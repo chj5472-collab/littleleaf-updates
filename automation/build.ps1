@@ -1,0 +1,47 @@
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$target = Get-Content release-target.json -Raw | ConvertFrom-Json
+$pkg = Get-Content automation/package.json -Raw | ConvertFrom-Json
+if ($pkg.version -ne $target.version) { throw 'Package version mismatch' }
+$name = "LittleLeaf-Setup-$($target.base)-x64.exe"
+$uri = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$($target.base)/$name"
+$base = Join-Path $env:RUNNER_TEMP $name
+Invoke-WebRequest $uri -OutFile $base
+if ((Get-FileHash $base).Hash -ne $target.baseSha256) { throw 'Base installer hash mismatch' }
+function Install-Game($file) {
+    $process = Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru
+    if ($process.ExitCode) { throw "Installation failed with $($process.ExitCode)" }
+    $link = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) '리틀리프.lnk'
+    $exe = (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath
+    return (Resolve-Path -LiteralPath $exe).Path
+}
+$previous = Install-Game $base
+$resources = Join-Path (Split-Path -Parent $previous) 'resources'
+New-Item -ItemType Directory -Path game | Out-Null
+Copy-Item "$resources/dist" game/dist -Recurse
+& npx.cmd --yes --package=@electron/asar@3.4.1 -- asar extract "$resources/app.asar" "$env:RUNNER_TEMP/leaf-app"
+Copy-Item "$env:RUNNER_TEMP/leaf-app/desktop" game/desktop -Recurse
+Copy-Item automation/package.json game/package.json
+Copy-Item automation/test-installed.cjs game/desktop/test-installed.cjs
+Copy-Item overlay/* game/ -Recurse -Force
+$jobs = (Resolve-Path 'game/dist/jobs-data.js').Path
+$text = [IO.File]::ReadAllText($jobs)
+$old = "qiCycle:{name:'기맥순환',min:40,max:10,type:'passive',icon:'wisdom'"
+$new = "qiCycle:{name:'기맥순환',min:40,max:10,type:'passive'"
+if ($text.Contains($old)) { [IO.File]::WriteAllText($jobs, $text.Replace($old, $new)) }
+$manifest = Get-Content automation/files.json -Raw | ConvertFrom-Json -AsHashtable
+foreach ($entry in $manifest.GetEnumerator()) {
+    if ((Get-FileHash -LiteralPath (Join-Path game $entry.Key)).Hash -ne $entry.Value) { throw "Game source mismatch: $($entry.Key)" }
+}
+Push-Location game
+& npm.cmd install --include=dev --no-audit --no-fund
+& npm.cmd run build:win
+$exe = (Resolve-Path "release/LittleLeaf-Setup-$($pkg.version)-x64.exe").Path
+$installed = Install-Game $exe
+& node.exe desktop/test-installed.cjs $installed
+$sha = [Convert]::ToBase64String([Convert]::FromHexString((Get-FileHash $exe -Algorithm SHA512).Hash))
+$metadata = Get-Content release/latest.yml -Raw
+if (!$metadata.Contains($sha) -or !$metadata.Contains((Split-Path $exe -Leaf))) { throw 'Update manifest hash mismatch' }
+Pop-Location
+New-Item -ItemType Directory -Path delivery | Out-Null
+Copy-Item -LiteralPath @($exe, "$exe.blockmap", 'game/release/latest.yml') -Destination delivery/

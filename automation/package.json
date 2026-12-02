@@ -1,0 +1,62 @@
+{
+  "name": "littleleaf-desktop",
+  "version": "1.0.398",
+  "productName": "리틀리프",
+  "description": "리틀리프 · 작은 숲의 모험",
+  "author": "LittleLeaf",
+  "private": true,
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "build:win": "electron-builder --win nsis --x64 --publish never",
+    "test:installed": "node desktop/test-installed.cjs"
+  },
+  "devDependencies": {
+    "electron": "43.x",
+    "electron-builder": "26.0.12",
+    "playwright-core": "1.58.2"
+  },
+  "build": {
+    "appId": "game.littleleaf.desktop",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop/main.cjs",
+      "desktop/asset-path.cjs",
+      "desktop/leaf.ico"
+    ],
+    "extraResources": [
+      {
+        "from": "dist",
+        "to": "dist",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "desktop/leaf.ico",
+      "executableName": "LittleLeaf"
+    },
+    "nsis": {
+      "artifactName": "LittleLeaf-Setup-${version}-x64.exe",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "shortcutName": "리틀리프",
+      "runAfterFinish": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "chj5472-collab",
+        "repo": "littleleaf-updates",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "6.6.2"
+  }
+}
