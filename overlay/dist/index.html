@@ -1,0 +1,184 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>리틀리프 · 작은 숲의 모험</title><link rel="stylesheet" href="game.css?v=card-stacks"><link rel="preload" as="image" href="assets/loading/forest.webp"><link rel="preload" as="image" href="assets/warrior/double-impact.webp"><link rel="stylesheet" href="title-screen.css?v=slot-entry"><link rel="preload" as="image" href="assets/archer/male-backstep.webp"><link rel="preload" as="image" href="assets/archer/female-backstep.webp"><link rel="preload" as="image" href="assets/archer/backstep-dust.webp"><link rel="preload" as="image" href="assets/archer/male-arrow-rain.webp"><link rel="preload" as="image" href="assets/archer/female-arrow-rain.webp"><link rel="preload" as="image" href="assets/archer/rain-rise.webp"><link rel="preload" as="image" href="assets/archer/rain-fall.webp"><link rel="preload" as="image" href="assets/archer/rain-hit.webp"><link rel="preload" as="image" href="assets/projectiles/throwing-stone.webp"><main id="game" inert><canvas id="world" tabindex="-1" aria-label="리틀리프 숲속 모험 게임"></canvas><video id="spiritCutin" muted playsinline preload="none" hidden aria-hidden="true"></video>
+<section class="location" aria-label="현재 맵 지도">
+<div class="map-heading"><small>리틀리프</small><strong id="mapName"></strong></div>
+<canvas id="localMap" width="360" height="88" aria-label="현재 지형과 캐릭터 위치"></canvas>
+</section>
+<div id="touchSkillList" hidden></div><nav class="topnav" aria-label="게임 메뉴"><button id="touchSkillToggle" class="navbutton">행동</button><button id="openSkills" class="navbutton">스킬 <kbd data-bind="skills"></kbd><b id="pointBadge">0</b></button><button id="openCharacter" class="navbutton">캐릭터</button><button id="openInventory" class="navbutton">인벤토리 <kbd data-bind="inventory"></kbd></button><button id="openSettings" class="navbutton">설정 <kbd data-bind="settings"></kbd></button></nav>
+<section id="kingHUD" hidden aria-label="보스 체력"><strong id="kingStatus"></strong> <span id="kingCards" hidden><img src="assets/projectiles/wildcard-stack.webp" alt="카드 스택" width="20" height="18"> <b id="kingCardCount"></b></span><div class="king-track"><i id="kingHP"></i></div></section><details id="questPanel" class="quest compact"><summary><span id="questTitle">숲의 부탁</span><span id="count"></span></summary><div class="quest-paper"><p id="questText"></p><progress id="questProgress" aria-label="퀘스트 진행도"></progress></div></details>
+<section class="status panel" aria-label="캐릭터 상태"><header class="vital-head"><b id="hudLevel"></b><strong id="stats"></strong><span id="hudJob"></span><span id="cardTempoStatus" hidden></span></header><div class="vital"><b>HP</b><div class="vital-track"><i id="hpBar"></i><span id="hpText"></span></div></div><div class="vital"><b>MP</b><div class="vital-track"><i id="mpBar"></i><span id="mpText"></span></div></div></section>
+<div id="xpTrack" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100"><i id="xpFill"></i><span id="xpLabel"></span></div>
+<div hidden><div id="jobSlots" class="job-slots" hidden><button class="slot job-slot" id="jobslot1" aria-label="직업 스킬 1"><kbd data-bind="job1"></kbd><img alt=""><span class="slot-state"></span><span class="slot-rank"></span></button><button class="slot job-slot" id="jobslot2" aria-label="직업 스킬 2"><kbd data-bind="job2"></kbd><img alt=""><span class="slot-state"></span><span class="slot-rank"></span></button><button class="slot job-slot" id="jobslot3" aria-label="직업 스킬 3"><kbd data-bind="job3"></kbd><img alt=""><span class="slot-state"></span><span class="slot-rank"></span></button><button class="slot job-slot" id="jobslot4" aria-label="직업 스킬 4"><kbd data-bind="job4"></kbd><img alt=""><span class="slot-state"></span><span class="slot-rank"></span></button><button class="slot job-slot" id="jobslot5" aria-label="직업 스킬 5" hidden><kbd data-bind="job5"></kbd><img alt=""><span class="slot-state"></span><span class="slot-rank"></span></button></div></div><div id="quickStack"><div id="quickBuffs"><span id="energyPalmTimer" role="img" hidden></span></div><div id="quickRack"><div id="extraQuickbar" aria-label="추가 퀵슬롯" hidden></div><div class="quickbar" aria-label="퀵슬롯"><button class="slot" id="basic" data-action="basic" aria-label="기본 공격" title="기본 공격"><kbd data-bind="basic"></kbd><img src="assets/basic.webp" alt=""><span class="slot-state"></span><span class="slot-rank"></span></button><button class="slot" id="skill" data-action="punch" aria-label="정권지르기" title="정권지르기"><kbd data-bind="punch"></kbd><img src="assets/punch.webp" alt=""><span class="slot-state"></span><span class="slot-rank"></span></button><button class="slot" id="rock" data-action="rock" aria-label="돌 던지기" title="돌 던지기"><kbd data-bind="rock"></kbd><img src="assets/rock.webp" alt=""><span class="slot-state"></span><span class="slot-rank"></span></button><button class="slot" id="highJump" data-action="highJump" aria-label="하이점프" title="하이점프"><kbd data-bind="highJump"></kbd><img src="assets/highJump.webp" alt=""><span class="slot-state"></span><span class="slot-rank"></span></button><button class="slot" id="potion" data-action="potion" aria-label="물약" title="물약"><kbd data-bind="potion"></kbd><img src="assets/potion.webp" alt=""><span class="slot-state"></span><span class="slot-rank"></span></button><button class="slot" id="talk" data-action="talk" aria-label="대화 및 상호작용" title="대화 및 상호작용"><kbd data-bind="talk"></kbd><img src="assets/talk.svg" alt=""><span class="slot-state"></span><span class="slot-rank"></span></button></div></div></div><div id="touch" role="group" aria-label="모바일 조작">
+ <div class="touch-dpad" role="group" aria-label="방향키">
+  <button type="button" data-key="left" aria-label="왼쪽">◀</button>
+  <button type="button" data-key="right" aria-label="오른쪽">▶</button>
+  <button type="button" data-key="jumpLeft" aria-label="왼쪽 대각선 점프">↖</button>
+  <button type="button" data-key="jumpRight" aria-label="오른쪽 대각선 점프">↗</button>
+  <button type="button" data-key="jump" aria-label="위 · 점프">▲</button>
+  <button type="button" data-key="dropThrough" aria-label="아래 · 발판 내려가기">▼</button>
+ </div>
+ <button type="button" class="touch-attack" data-key="basic"><img src="assets/basic.webp" alt="">기본공격</button>
+</div><div id="toast" role="status"></div>
+<div class="window-backdrop" id="menuBackdrop" hidden><section class="game-window" role="dialog" aria-modal="true" aria-labelledby="windowTitle" tabindex="-1"><header class="window-header"><div><span class="eyebrow" id="windowEyebrow">ADVENTURER</span><h2 id="windowTitle">모험가 스킬</h2></div><button id="closeMenu" class="close-button" aria-label="창 닫기">×</button></header>
+<div id="skillsPanel"><div id="skillQuickDock"></div><div class="skill-tabs"><button id="tabAdventurer" class="skill-tab">모험가</button><button id="tabJob" class="skill-tab">직업 / 전직</button><button id="tabQigong" class="skill-tab" hidden>기공사</button></div><div id="adventurerPane"><div class="skill-overview"><span>모험가 <b id="skillCharacterLevel"></b></span><span class="sp-label">남은 SP <b id="spCount"></b></span></div><div id="skillCards"></div><div class="window-note">모험가 SP · Lv.2–10 총 9 SP</div></div><div id="jobPane" hidden><p id="jobChoice" class="job-intro">Lv.10부터 별빛 수정숲 오른쪽의 전직 마을에서 교관과 대화해 전직할 수 있어요.</p><div id="jobLearned" hidden><div class="skill-overview"><span id="jobLevelLabel"></span><span id="jobSpLabel" class="sp-label">직업 SP <b id="jobSpCount"></b></span></div><div id="equipmentInfo" class="equipment-info"></div><div id="jobCards"></div><div id="jobSpNote" class="window-note">전직 1 SP + Lv.11–30 매 레벨 1 SP = 총 21 SP</div></div></div></div>
+<section id="portalPanel" hidden>
+<p>당신은 모험할 준비가 되었습니다. 당신이 선택한 길에 따라 향할 지역이 달라집니다.</p>
+<div class="job-portal-cards">
+<button type="button" class="character-card" id="portal-fighter"><img width="540" height="810" alt=""><span>격투가<small>솔바람 도장</small></span></button>
+<button type="button" class="character-card" id="portal-warrior"><img width="540" height="810" alt=""><span>전사<small>철벽성</small></span></button>
+<button type="button" class="character-card" id="portal-archer"><img width="540" height="810" alt=""><span>궁수<small>깊은숲</small></span></button>
+<button type="button" class="character-card" id="portal-mage"><img width="540" height="810" alt=""><span>마법사<small>아스트라</small></span></button>
+<button type="button" class="character-card" id="portal-water"><img width="540" height="810" alt=""><span>탄지로<small>우부야시키 저택</small></span></button>
+</div>
+</section>
+<section id="secondJobPanel" hidden>
+<div class="second-job-choice"><img id="secondJobPortrait" alt=""><div><p id="secondJobLabel">현재 직업</p><h3 id="secondJobName"></h3><p id="secondJobDescription">선택할 수 있는 2차 직업을 준비 중이에요.</p><button type="button" id="chooseQi" hidden>기공사로 전직</button></div></div>
+<div id="wildcardChoice" hidden><div class="second-job-choice"><img id="wildcardPortrait" alt="와일드카드"><div><p>격투가 · 2차 전직</p><h3>와일드카드</h3><p>가죽장갑과 카드 한 벌을 지닌 승부사.</p><button type="button" id="chooseWildcard">와일드카드로 전직</button></div></div></div>
+</section>
+<section id="kingGuidePanel" hidden>
+<div class="king-guide-layout">
+<dl class="king-guide-skills">
+<dt>슬라임 소환</dt><dd>왕관 모양 점액이 솟은 곳에 작은 슬라임이 3~5마리 나타나.</dd>
+<dt>착지 충격파</dt><dd>금빛 선이 뜨면 점프를 준비해. 착지 순간 양쪽으로 퍼지는 파도를 뛰어넘어.</dd>
+<dt>점액 연사</dt><dd>점액탄을 3발, 5발, 3발씩 쏴. 금빛 착지점을 벗어나야 3초 속박을 피할 수 있어.</dd>
+<dt>격분</dt><dd>체력이 30% 이하가 되면 한 번, 점액 연사에 이어 곧바로 충격파를 써.</dd>
+</dl>
+<div class="king-guide-portrait"><img src="assets/expedition/king-portrait.webp" alt="황금 왕관과 붉은 망토를 두른 킹슬라임"></div>
+</div>
+<footer class="king-guide-actions"><button id="cancelKingGuide" class="text-button">쉼터에 머물기</button><button id="enterKingGuide" class="invest-button">보스방 입장</button></footer>
+</section>
+<section id="npcDialogue" hidden><div class="speaker-art"><img id="speakerArt" alt=""></div><div class="speech-body"><p id="npcSpeech" aria-live="polite"></p><button type="button" id="speechNext" class="invest-button">다음 대화</button></div></section>
+<section id="mentorPanel" hidden>
+<p id="mentorLine"></p><p id="mentorDescription"></p><ul id="mentorItems"></ul>
+<p id="mentorNote" class="window-note"></p><button id="confirmJob" class="invest-button"></button> <button id="declineJob" class="text-button">대화 마치기</button>
+</section>
+<section id="villagerPanel" hidden><button type="button" id="acceptQuest" class="invest-button" hidden>퀘스트 수락</button> <button type="button" id="finishTalk" class="text-button">대화 마치기</button></section>
+<section id="characterPanel" hidden>
+<div class="skill-tabs character-tabs" aria-label="캐릭터 정보"><button class="skill-tab" id="tabEquipment">장비</button><button class="skill-tab" id="tabStats">스탯</button></div>
+<div id="characterDetails"></div>
+</section>
+<section id="inventoryPanel" hidden>
+<div id="inventoryDetails"></div>
+<footer class="inventory-footer">
+ <div class="inventory-coins" role="group" aria-label="보유 코인">
+  <img class="leaf-coin-icon" src="assets/leaf-coin.png?v=2" width="20" height="20" alt="">
+  <span id="inventoryCoins"></span>
+ </div>
+</footer>
+</section>
+<div id="settingsPanel" hidden><nav id="settingsHome" class="settings-home" aria-label="게임 메뉴">
+<button id="settingsTab-options">설정</button>
+<button id="returnToSlots">캐릭터 변경</button>
+<button id="settingsTab-test">테스트</button>
+<button id="settingsClose" class="menu-close">메뉴 닫기</button>
+</nav>
+<button id="settingsBack" class="text-button" hidden>게임 메뉴로 돌아가기</button>
+<nav id="settings-options" class="settings-home" hidden aria-label="설정 메뉴">
+<button id="settingsTab-keys">단축키</button>
+<button id="settingsTab-audio">음향</button>
+<button id="settingsTab-quickbar">퀵슬롯</button>
+</nav>
+<section id="settings-quickbar" hidden>
+ <label for="quickbarRows">표시할 퀵슬롯 줄 수</label>
+ <select id="quickbarRows"><option value="1">1줄</option><option value="2">2줄</option><option value="3">3줄</option><option value="4">4줄</option></select>
+ 
+</section>
+<nav id="settings-test" class="settings-home" hidden aria-label="테스트 메뉴">
+<button id="settingsTab-boost">레벨</button>
+<button id="settingsTab-secondAdvance">2차 전직</button>
+<button id="settingsTab-boss">보스</button>
+<button id="settingsTab-reselect">직업 재선택</button>
+<button id="settingsTab-reset">캐릭터 초기화</button>
+</nav>
+<section id="settings-secondAdvance" hidden><p class="window-note">선택한 직업의 1차 전직 상태로 바꾸고 30레벨과 증표 10개를 갖춰 전직관 앞으로 이동해요. 다른 직업을 고르면 직업 스킬과 장착 장비도 해당 직업의 초기 상태가 돼요.</p><nav id="secondAdvanceJobs" class="settings-home" aria-label="직업별 전직관"></nav></section>
+<section id="settings-boss" hidden><p id="testBossNote" class="window-note"></p><button id="testKingEntry" class="invest-button">킹슬라임</button></section>
+<section id="settings-boost" hidden><p id="boostNote"></p><button id="confirmBoost" class="reset-button">30레벨로 올리기</button> <button id="confirmBoost60" class="reset-button">60레벨로 올리기</button></section>
+<section id="settings-reselect" hidden>
+<p>10레벨 모험가가 되어 전직 포탈이 있는 갈림길로 이동해요.</p>
+<p id="reselectNote" class="window-note"></p>
+<button id="confirmReselect" class="reset-button">10레벨로 전직 갈림길 이동</button>
+</section><div id="settings-audio" hidden><div class="settings-heading">소리</div><div class="sound-options"><div><label for="sound-master">전체 음량</label><input type="range" min="0" max="10" step="1" id="sound-master"><output id="volume-master" for="sound-master">10</output></div><div><label for="sound-music">배경음악</label><input type="range" min="0" max="10" step="1" id="sound-music"><output id="volume-music" for="sound-music">10</output></div><div><label for="sound-effects">효과음</label><input type="range" min="0" max="10" step="1" id="sound-effects"><output id="volume-effects" for="sound-effects">10</output></div><div><label for="skill-dialogue">스킬 대사</label><input type="checkbox" id="skill-dialogue" checked style="width:1.3rem;height:1.3rem;justify-self:start"></div></div></div><div id="settings-reset" hidden><div class="reset-section"><button id="resetCharacter" class="reset-button">캐릭터 초기화 · 임시</button><div id="resetConfirmation" hidden><p>캐릭터·레벨·스킬·진행도·단축키를 모두 초기화합니다. 1레벨부터 다시 시작할까요?</p><button id="confirmReset" class="reset-button">초기화하고 다시 시작</button><button id="cancelReset" class="text-button">취소</button></div></div></div><div id="settings-keys"><div class="settings-heading"><span>단축키</span><button id="resetBindings" class="text-button">기본값 복원</button></div><div id="bindingRows"></div><p id="bindingStatus" hidden></p></div></div></section></div></main>
+<section id="titleScreen" aria-labelledby="gameTitle">
+ <div class="title-scene" aria-hidden="true">
+  <div class="title-landscape">
+   <div class="title-forest"></div>
+   <div class="title-sunlight"></div>
+   <div class="title-portal"></div>
+   <i style="--x:79%;--y:35%;--flight:9s;--delay:-3s;--size:3px;--direction:1"></i>
+   <i style="--x:69%;--y:51%;--flight:11s;--delay:-8s;--size:4px;--direction:-1"></i>
+   <i style="--x:61%;--y:68%;--flight:9.5s;--delay:-2s;--size:3px;--direction:1"></i>
+   <i style="--x:89%;--y:58%;--flight:12s;--delay:-6s;--size:4px;--direction:-1"></i>
+   <i style="--x:54%;--y:52%;--flight:10s;--delay:-7s;--size:2px;--direction:1"></i>
+   <i style="--x:74%;--y:77%;--flight:8.5s;--delay:-5s;--size:3px;--direction:-1"></i>
+   <b class="title-drifting-leaf" style="--x:62%;--y:15%;--flight:14s;--delay:-3s"></b>
+   <b class="title-drifting-leaf" style="--x:91%;--y:16%;--flight:17s;--delay:-12s"></b>
+  </div>
+ </div>
+ <button id="titleMusic" type="button" aria-pressed="false">음악 재생</button>
+ <div class="title-content">
+  <h1 id="gameTitle">
+   <span class="title-name">리틀리프</span>
+   <span class="title-subtitle">작은 숲의 모험</span>
+  </h1>
+  <div class="title-action">
+   <button id="titleStart" type="button">
+    <span class="title-leaf" aria-hidden="true"></span>
+    게임 시작
+   </button>
+  </div>
+ </div>
+</section>
+<section id="characterSlot" hidden aria-labelledby="slotTitle">
+ <button id="slotBack" class="selector-back" type="button">뒤로</button>
+ <h2 id="slotTitle" tabindex="-1">캐릭터 슬롯</h2>
+ <div id="slotPanel">
+  <div class="slot-character">
+   <h3 id="slotName" hidden></h3>
+   <div class="slot-stage">
+    <img src="assets/character-select/pedestal.webp" alt="" class="slot-pedestal">
+    <canvas id="slotPreview" width="360" height="400" aria-label="저장된 캐릭터의 인게임 외형" hidden></canvas>
+   </div>
+  </div>
+  <div class="slot-controls">
+   <div id="slotList" aria-label="캐릭터 슬롯 목록"></div>
+   <button id="enterSlot" type="button" disabled>게임 입장</button>
+   <button id="deleteSlot" type="button" disabled>캐릭터 삭제</button>
+   <p id="slotDeleteStatus" role="status" hidden></p>
+  </div>
+ </div>
+</section>
+<dialog id="deleteSlotDialog" aria-labelledby="deleteSlotTitle">
+ <form method="dialog">
+  <h2 id="deleteSlotTitle">캐릭터 삭제</h2>
+  <p id="deleteSlotMessage"></p>
+  <button value="cancel" autofocus>취소</button>
+  <button value="delete">삭제</button>
+ </form>
+</dialog>
+<section id="characterSelect" hidden aria-labelledby="characterSelectTitle">
+ <button id="characterSelectBack" class="selector-back" type="button">뒤로</button>
+ <h2 id="characterSelectTitle" tabindex="-1">캐릭터 선택</h2>
+ <div id="newCharacterCards" class="character-cards">
+  <button type="button" class="character-card" data-gender="male">
+   <img src="assets/character-select/male.webp" width="720" height="1080" alt="">
+   <span>남성 모험가</span>
+  </button>
+  <button type="button" class="character-card" data-gender="female">
+   <img src="assets/character-select/female.webp" width="720" height="1080" alt="">
+   <span>여성 모험가</span>
+  </button>
+ </div>
+ <form id="characterNameForm">
+  <label for="newCharacterName">캐릭터 이름</label>
+  <input id="newCharacterName" maxlength="12" required autocomplete="off">
+  <button id="createCharacter" type="submit" disabled>모험 시작</button>
+ </form>
+</section>
+<section id="loadingScreen" hidden>
+ <picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/loading/slime-king-still.webp">
+  <img class="loading-slimes" src="assets/loading/slime-king.gif" width="420" height="266" alt="">
+ </picture>
+ <span id="loadingMessage" role="status">불러오는 중</span>
+ <button id="retryLoading" type="button" hidden>다시 불러오기</button>
+</section>
+<script src="title-screen.js?v=slot-entry"></script><script src="jobs-data.js?v=card-snap"></script><script src="gear-look.js?v=twin-moon-18"></script><script src="audio.js?v=card-snap"></script><script src="archer.js?v=clear-rain"></script><script src="mage.js?v=orb-meteor"></script><script src="stats.js?v=qi-growth"></script><script src="loot.js?v=crown-drops"></script><script src="king-slime.js?v=card-stacks"></script><script src="fighter-hand-frames.js?v=larger-gloves"></script><script src="fighter.js?v=card-snap"></script><script src="adventurer.js?v=wildcard"></script><script src="game.js?v=card-snap"></script><script src="warrior-fx.js?v=shield-blue-spin"></script><script src="jobs.js?v=card-snap"></script><script src="water.js?v=royal-jelly"></script><script src="npc-dialogue.js?v=ready-second-job"></script><script src="ui.js?v=card-snap"></script></html>

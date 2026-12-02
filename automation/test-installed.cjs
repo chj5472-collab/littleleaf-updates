@@ -51,6 +51,36 @@ async function verify(executablePath) {
         await page.waitForTimeout(100);
       }
     }
+    // Render the shipped synthesis functions in Chromium without a speaker device.
+    const audioSource = fs.readFileSync(path.join(source, 'audio.js'), 'utf8');
+    const marker = ' return {enableCutinAudio,start,play,';
+    assert.ok(audioSource.includes(marker));
+    const offlineSource = audioSource.replace(marker, `
+      async function measureCue(cue) {
+        const offline = new OfflineAudioContext(1, 24000, 48000);
+        ctx = new Proxy(offline, { get(obj, key) {
+          if (key === 'state') return 'running';
+          const value = obj[key];
+          return typeof value === 'function' ? value.bind(obj) : value;
+        }});
+        effects = offline.createGain();
+        effects.connect(offline.destination);
+        play(cue);
+        const pcm = (await offline.startRendering()).getChannelData(0);
+        return pcm.reduce((sum, value) => sum + value * value, 0);
+      }
+      return {measureCue,enableCutinAudio,start,play,`);
+    const cues = ['cardSnap','cardSpinSweep','cardOrbitDeal','cardWhistle','cardSalvo',
+      'cardBurst','cardTempoReady','cardRicochet','cardCycloneThrow','cardCycloneWind'];
+    const energies = await page.evaluate(`(async () => { ${offlineSource}
+      const results = [];
+      for (const cue of ${JSON.stringify(cues)}) results.push(await leafSound.measureCue(cue));
+      return results;
+    })()`);
+    for (const [index, energy] of energies.entries()) {
+      assert.ok(Number.isFinite(energy) && energy > .001, 'Audible cue: ' + cues[index]);
+    }
+    console.log('PASS installed wildcard effects: ' + cues.join(', '));
     const duration = await page.evaluate(async () => {
       const bytes = await (await fetch('assets/music/fern-and-feather.mp3')).arrayBuffer();
       const ctx = new AudioContext();

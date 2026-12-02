@@ -1,0 +1,729 @@
+'use strict';
+
+const leafSound=(()=>{
+ const defaults={master:10,music:10,effects:10};
+ let prefs={...defaults},ctx,master,music,effects,clock,step=0,next=0,theme='forest',fieldTheme=theme;
+ let skillDialogue=true,dialogueBus;
+ let lastMusic=10;
+ const level=n=>Math.max(0,Math.min(10,Math.round(n)));
+ try{
+  const saved=JSON.parse(localStorage.getItem('little-leaf-audio'));
+  if(typeof saved?.skillDialogue==='boolean')skillDialogue=saved.skillDialogue;
+  for(const key of Object.keys(defaults)){
+   const value=saved?.[key];
+   if(typeof value==='boolean')prefs[key]=value?10:0;
+   else if(Number.isFinite(value))prefs[key]=level(value);
+  }
+  lastMusic=prefs.music||(Number.isFinite(saved?.lastMusic)&&level(saved.lastMusic))||10;
+ }catch{}
+ const tunes={
+  forest:[[72,76,79,76,74,77,81,77,76,79,84,79,74,77,79,null],[48,50,52,55],.34],
+  night:[[69,72,76,null,67,71,74,null,65,69,72,76,67,71,74,null],[45,43,41,43],.42],
+  training:[[72,74,76,79,77,76,74,72,69,72,74,76,74,72,67,null],[48,53,45,55],.29]
+ };
+ const titleMelody=[
+  72,null,76,79,81,null,79,null,74,null,76,79,76,null,74,null,
+  72,null,76,79,84,null,81,null,79,null,76,74,72,null,null,null
+ ];
+ const titleChords=[[48,55,64],[45,52,60],[41,48,60],[43,50,62]];
+ const sounds={swing1:[78,65,53],swing2:[83,71,56],jump:[57,69,77],hit:[47,39],skill:[64,76,71],portal:[67,72,76,84]};
+ function tone(note,at,length,volume,type,destination,attack=.015){
+  const oscillator=ctx.createOscillator(),gain=ctx.createGain();
+  oscillator.type=type;
+  oscillator.frequency.value=440*2**((note-69)/12);
+  gain.gain.setValueAtTime(.0001,at);
+  gain.gain.exponentialRampToValueAtTime(volume,at+attack);
+  gain.gain.exponentialRampToValueAtTime(.0001,at+length);
+  oscillator.connect(gain);gain.connect(destination);
+  oscillator.start(at);oscillator.stop(at+length+.02);
+ }
+ const fieldTracks={
+  expedition:{file:'before-the-crown.mp3'},
+  kingCourt:{file:'crown-in-motion.mp3'},
+  warrior:{file:'ramparts-at-dusk.mp3'},
+  fighter:{file:'bamboo-footwork.mp3'},
+  archer:{file:'fern-and-feather.mp3'},
+  water:{file:'wisteria-at-night.mp3'}
+ };
+ let fieldSource,synthBus;
+ function stopFieldMusic(){
+  if(!fieldSource)return;
+  fieldSource.stop();
+  fieldSource.disconnect();
+  fieldSource=null;
+ }
+ function playFieldMusic(track){
+  if(fieldSource||track.loading||ctx.currentTime<(track.retryAt||0))return;
+  if(!track.buffer){
+   track.loading=true;
+   fetch('assets/music/'+track.file).then(response=>{
+    if(!response.ok)throw Error('Music unavailable');
+    return response.arrayBuffer();
+   }).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>{track.buffer=buffer;})
+    .catch(()=>{track.retryAt=ctx.currentTime+5;})
+    .finally(()=>{track.loading=false;tick();});
+   return;
+  }
+  fieldSource=ctx.createBufferSource();
+  fieldSource.buffer=track.buffer;
+  fieldSource.loop=true;
+  fieldSource.connect(music);
+  fieldSource.start();
+ }
+ function tick(){
+  if(ctx.state!=='running'||document.hidden||!prefs.music){stopFieldMusic();return;}
+  if(fieldTracks[theme]){playFieldMusic(fieldTracks[theme]);return;}
+  const [melody,bass,beat]=tunes[theme]??[titleMelody,null,.31];
+  if(next<ctx.currentTime)next=ctx.currentTime+.02;
+  while(next<ctx.currentTime+.3){
+   const note=melody[step%melody.length];
+   if(theme==='title'){
+    if(note!==null){
+     tone(note,next,beat*2.4,.083,'triangle',synthBus);
+     tone(note+12,next,beat*.67,.014,'sine',synthBus);
+    }
+    const chord=titleChords[Math.floor(step/8)%titleChords.length];
+    if(step%8===0)chord.forEach((pitch,i)=>{
+     tone(pitch,next+i*.045,beat*8.4,.038,'sine',synthBus,.27);
+    });
+    if(step%4===2)tone(chord[1]+12,next,beat*1.65,.024,'triangle',synthBus);
+   }else if(note!==null)tone(note,next,beat*.92,.095,'triangle',synthBus);
+   if(bass&&step%4===0){
+    const root=bass[Math.floor(step/4)%4];
+    tone(root,next,beat*2,.075,'sine',synthBus);
+    tone(root+7,next+beat*.5,beat*1.3,.031,'triangle',synthBus);
+   }
+   step++;next+=beat;
+  }
+ }
+ const waterClips=new Map();
+ function loadWaterClip(part){
+  if(!waterClips.has(part)){
+   const loading=fetch('assets/audio/'+part+'.mp3')
+    .then(response=>{if(!response.ok)throw Error('Missing water skill audio');return response.arrayBuffer();})
+    .then(bytes=>ctx.decodeAudioData(bytes))
+    .catch(()=>{waterClips.delete(part);return null;});
+   waterClips.set(part,loading);
+  }
+  return waterClips.get(part);
+ }
+ function start(){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  try{
+   if(!ctx){
+    ctx=new Audio();
+    music=ctx.createGain();
+    master=ctx.createGain();
+    effects=ctx.createGain();
+    master.gain.value=prefs.master/10;
+    music.gain.value=.42*prefs.music/10;
+    effects.gain.value=prefs.effects/10;
+    music.connect(master);effects.connect(master);master.connect(ctx.destination);
+    synthBus=ctx.createGain();
+    synthBus.connect(music);
+    dialogueBus=ctx.createGain();
+    dialogueBus.gain.value=skillDialogue?1:0;
+    dialogueBus.connect(effects);
+    for(const part of ['surface-dialogue','surface-splash','wheel-dialogue','wheel-splash','dance-dialogue','dance-splash','rain-dialogue','tide-dialogue','tide-splash','tide-wash'])loadWaterClip(part);
+    ctx.addEventListener('statechange',()=>document.dispatchEvent(new Event('leaf-audio-state')));
+   }
+   if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().then(tick).catch(()=>{});
+   if(!clock)clock=setInterval(tick,150);
+   tick();
+  }catch{}
+ }
+ let impactNoise;
+ function noiseBurst(at,duration,frequency,volume,type,attack=.008,peakHz=frequency,endHz=frequency){
+  if(!impactNoise){
+   impactNoise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.5),ctx.sampleRate);
+   const samples=impactNoise.getChannelData(0);
+   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+  }
+  const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  source.buffer=impactNoise;
+  filter.type=type;
+  filter.frequency.setValueAtTime(frequency,at);
+  if(peakHz!==frequency)filter.frequency.exponentialRampToValueAtTime(peakHz,at+attack);
+  if(endHz!==peakHz)filter.frequency.exponentialRampToValueAtTime(endHz,at+duration);
+  gain.gain.setValueAtTime(.001,at);
+  gain.gain.exponentialRampToValueAtTime(volume,at+attack);
+  gain.gain.exponentialRampToValueAtTime(.001,at+duration);
+  source.connect(filter);filter.connect(gain);gain.connect(effects);
+  source.start(at);source.stop(at+duration);
+ }
+ function lowImpact(at,duration,from,to,volume){
+  const wave=ctx.createOscillator(),gain=ctx.createGain();
+  wave.type='triangle';
+  wave.frequency.setValueAtTime(from,at);
+  wave.frequency.exponentialRampToValueAtTime(to,at+duration*.55);
+  gain.gain.setValueAtTime(.001,at);
+  gain.gain.exponentialRampToValueAtTime(volume,at+.009);
+  gain.gain.exponentialRampToValueAtTime(.001,at+duration);
+  wave.connect(gain);gain.connect(effects);
+  wave.start(at);wave.stop(at+duration);
+ }
+ function playImpact(name){
+  const now=ctx.currentTime;
+  if(name==='heavySlash'){
+   noiseBurst(now,.10,1550,.21,'bandpass');
+   const landing=now+.045;
+   lowImpact(landing,.34,126,45,.39);
+   noiseBurst(landing,.26,390,.27,'lowpass');
+   noiseBurst(landing+.012,.09,2300,.12,'bandpass');
+   return;
+  }
+  const last=name==='stoneFinal';
+  lowImpact(now,last?.34:.17,last?123:145,last?42:63,last?.36:.20);
+  noiseBurst(now,last?.30:.13,last?420:560,last?.29:.20,'lowpass');
+  noiseBurst(now+.008,.065,1850,last?.13:.085,'bandpass');
+ }
+ let lastEmber=-1,lastCardImpact=-1,lastCyclonePulse=-1;
+ function play(name){
+  if(!ctx||ctx.state!=='running'||!prefs.effects||document.hidden)return;
+  if(['heavySlash','stone','stoneFinal'].includes(name)){playImpact(name);return;}
+  const at=ctx.currentTime;
+  switch(name){
+  case 'cardSpinSweep':
+   for(let i=0;i<3;i++)noiseBurst(at+.021*i,.095,1400+i*320,.12,'bandpass',.014,3500,750);
+   return;
+  case 'cardOrbitDeal':
+   for(let i=0;i<5;i++)noiseBurst(at+i*.034,.042,1650+i*190,.13,'highpass');
+   tone(74,at+.13,.18,.046,'triangle',effects);return;
+  case 'cardWhistle':
+   noiseBurst(at,.085,1450,.14,'bandpass',.014,2700,950);return;
+  case 'cardSalvo':
+   for(let i=0;i<4;i++)noiseBurst(at+i*.018,.095,1600,.14,'bandpass',.012,3500,680);
+   lowImpact(at,.14,220,80,.14);return;
+  case 'cardBurst':
+   if(at-lastCardImpact<.055)return;
+   lastCardImpact=at;
+   noiseBurst(at,.12,2700,.24,'bandpass',.005,3200,550);
+   lowImpact(at,.15,158,54,.20);return;
+  case 'cardTempoReady':
+   for(const [i,n] of [69,76,81].entries())tone(n,at+.045*i,.16,.065,'triangle',effects);
+   return;
+  case 'cardRicochet':
+   tone(87,at,.075,.045,'triangle',effects);
+   noiseBurst(at+.02,.08,3100,.075,'bandpass',.008,3700,1000);return;
+  case 'cardCycloneThrow':
+   for(let i=0;i<5;i++)noiseBurst(at+i*.019,.08,1050+i*340,.13,'bandpass',.012,3300,1350);
+   return;
+  case 'cardCycloneWind':
+   if(at-lastCyclonePulse<.12)return;
+   lastCyclonePulse=at;
+   noiseBurst(at,.44,550,.19,'bandpass',.11,1600,480);
+   noiseBurst(at+.17,.12,2100,.09,'highpass');return;
+  case 'spiritGather':
+   // A low resonant fifth opens into bright overtones as the sphere fills.
+   tone(38,at,1.15,.14,'sine',effects,.69);
+   tone(45,at+.06,1.06,.085,'triangle',effects,.64);
+   for(const [i,note] of [62,69,74,81].entries())
+    tone(note,at+.20+i*.19,.35,.052,'sine',effects,.095);
+   noiseBurst(at+.70,.45,420,.17,'bandpass',.36,2360,1540);
+   return;
+  case 'spiritThrow':
+   lowImpact(at,.28,228,62,.31);
+   noiseBurst(at,.42,760,.28,'bandpass',.048,3000,260);
+   noiseBurst(at+.09,.19,2100,.13,'highpass',.025,3200,850);
+   return;
+  case 'spiritBlast':
+   noiseBurst(at,.09,2900,.30,'bandpass',.004,4100,630);
+   lowImpact(at+.012,.75,153,38,.44);
+   noiseBurst(at+.018,.47,860,.38,'lowpass',.024,2600,130);
+   for(const [i,pitch] of [99,77,58].entries()){
+    const echo=at+.13+i*.19;
+    lowImpact(echo,.28,pitch,37,.18-i*.035);
+    noiseBurst(echo,.24,1400,.13-i*.029,'bandpass',.016,1800,310);
+   }
+   return;
+  case 'energyPalmAwaken':
+   noiseBurst(at,.065,2100,.22,'bandpass',.005,2800,800);
+   lowImpact(at,.22,148,70,.22);
+   noiseBurst(at+.05,.42,310,.17,'bandpass',.30,2400,970);
+   for(const [i,note] of [60,67,74].entries())
+    tone(note,at+.08+i*.095,.38,.074,'sine',effects,.026);
+   return;
+  case 'vortexCharge':
+   noiseBurst(at,.35,330,.17,'bandpass',.27,1420,960);return;
+  case 'vortexRelease':
+   lowImpact(at,.14,510,130,.26);
+   noiseBurst(at,.16,2600,.23,'bandpass',.009,3200,570);return;
+  case 'vortexPull':
+   for(let i=0;i<3;i++){
+    noiseBurst(at+i*.32,.44,290+i*190,.16+i*.025,'bandpass',.30,1280+i*470,750+i*230);
+   }
+   lowImpact(at+.62,.43,74,230,.14);return;
+  case 'vortexBlast':
+   lowImpact(at,.48,174,40,.39);
+   noiseBurst(at,.38,1700,.34,'lowpass',.012,3400,190);
+   noiseBurst(at+.09,.38,2700,.13,'bandpass',.015,3100,510);return;
+  case 'qiRelease':
+  case 'qiHeavyRelease':{
+   const heavy=name==='qiHeavyRelease';
+   noiseBurst(at,heavy?.18:.10,1250,heavy?.20:.13,'bandpass',.008,2400,660);
+   lowImpact(at,heavy?.19:.10,heavy?410:580,heavy?105:220,heavy?.22:.14);
+   return;
+  }
+  case 'qiHit':
+  case 'qiHeavyHit':{
+   const heavy=name==='qiHeavyHit';
+   lowImpact(at,heavy?.22:.10,heavy?176:280,heavy?53:108,heavy?.29:.19);
+   noiseBurst(at,.06,2000,.12,'bandpass');
+   tone(heavy?70:81,at+.01,heavy?.16:.09,.07,'sine',effects);
+   return;
+  }
+  case 'kingSummon':
+   lowImpact(at,.13,240,520,.11);
+   lowImpact(at+.10,.16,305,620,.085);
+   return;
+  case 'kingVolley':
+   noiseBurst(at,.09,950,.09,'bandpass');
+   lowImpact(at+.015,.13,540,160,.16);
+   return;
+  case 'kingSplat':
+   lowImpact(at,.095,310,86,.12);
+   noiseBurst(at+.008,.075,1250,.09,'bandpass');
+   return;
+  case 'kingLanding':
+   lowImpact(at,.38,125,38,.33);
+   noiseBurst(at,.18,680,.20,'lowpass');
+   lowImpact(at+.055,.20,290,78,.11);
+   return;
+  case 'blackBladeDraw':
+   noiseBurst(at,.15,2700,.2,'bandpass',.007,4700,1100);
+   noiseBurst(at+.018,.19,850,.27,'bandpass',.023,2400,550);
+   return;
+  case 'rainBlink':
+   noiseBurst(at,.13,900,.23,'bandpass',.018,3100,450);
+   return;
+  case 'rainImpact':
+   noiseBurst(at,.19,2900,.31,'bandpass',.005,3800,660);
+   lowImpact(at,.115,230,81,.14);
+   return;
+  case 'rainVoice':
+  case 'tideWash':
+  case 'tideVoice':
+  case 'tideSplash':
+  case 'danceVoice':
+  case 'danceSplash':
+  case 'wheelVoice':
+  case 'wheelSplash':
+  case 'surfaceVoice':
+  case 'surfaceSplash':{
+   const spoken=name.endsWith('Voice');
+   const skill=name.replace(/Voice$|Splash$|Wash$/,'');
+   if(spoken&&!skillDialogue)return;
+   loadWaterClip(skill+(spoken?'-dialogue':name==='tideWash'?'-wash':'-splash')).then(buffer=>{
+    if(!buffer||document.hidden||ctx.state!=='running')return;
+    const elapsed=ctx.currentTime-at;
+    if(elapsed>=buffer.duration)return;
+    const source=ctx.createBufferSource();
+    source.buffer=buffer;source.connect(spoken?dialogueBus:effects);source.start(ctx.currentTime,elapsed);
+   });
+   return;
+  }
+  case 'level':
+   noiseBurst(at+.05,.44,800,.105,'bandpass',.14,1750,3200);
+   [72,76,79].forEach((note,i)=>tone(note,at+.12+i*.13,.18,.055,'sine',effects,.025));
+   tone(84,at+.60,.42,.12,'sine',effects,.006);
+   tone(96,at+.60,.19,.035,'sine',effects,.004);
+   return;
+  case 'meteorCast':
+   tone(55,at,.22,.09,'triangle',effects);
+   tone(74,at+.032,.18,.061,'sine',effects);
+   tone(86,at+.066,.16,.041,'sine',effects);
+   return;
+  case 'meteorFall':
+   noiseBurst(at,.42,2100,.12,'bandpass');
+   noiseBurst(at+.15,.34,970,.22,'lowpass');
+   lowImpact(at+.21,.28,245,71,.16);
+   return;
+  case 'meteorImpact':
+   lowImpact(at,.46,155,38,.40);
+   noiseBurst(at,.32,510,.35,'lowpass');
+   noiseBurst(at+.012,.095,2500,.21,'bandpass');
+   [0,.055,.14,.21].forEach((delay,i)=>noiseBurst(at+delay,.05,1750+i*310,.14-i*.023,'highpass'));
+   return;
+  case 'meteorCrackle':
+   noiseBurst(at,.12,800,.053,'bandpass');
+   noiseBurst(at+.06,.03,2600,.052,'highpass');
+   return;
+  case 'iceFreeze':
+   noiseBurst(at,.31,1300,.10,'bandpass');
+   [0,.038,.097,.12,.19,.265,.30].forEach((delay,i)=>{
+    noiseBurst(at+delay,.034,1700+i*340,.16,'highpass');
+    tone(78+i*2,at+delay,.085,.035,'triangle',effects,.003);
+   });
+   return;
+  case 'iceBurst':
+   lowImpact(at,.14,202,60,.26);
+   noiseBurst(at,.15,2500,.34,'highpass');
+   [0,.027,.064,.11,.17,.23].forEach((delay,i)=>{
+    noiseBurst(at+delay,.048,4200-i*260,.14-i*.014,'bandpass');
+    tone([97,105,89,101,95,86][i],at+delay,.15,.055-i*.006,'triangle',effects,.003);
+   });
+   return;
+  case 'fireballLaunch':
+   noiseBurst(at,.26,720,.27,'lowpass');
+   noiseBurst(at+.025,.19,1550,.19,'bandpass');
+   noiseBurst(at+.07,.16,2600,.11,'bandpass');
+   lowImpact(at,.19,155,77,.14);
+   return;
+  case 'fireballImpact':
+   lowImpact(at,.20,180,48,.26);
+   noiseBurst(at,.29,1200,.33,'lowpass');
+   noiseBurst(at+.015,.10,2500,.17,'bandpass');
+   noiseBurst(at+.11,.05,3300,.09,'highpass');
+   return;
+  case 'fireballEmber':
+   if(at-lastEmber<.18)return;
+   lastEmber=at;
+   noiseBurst(at,.28,840,.11,'lowpass');
+   for(const delay of [.016,.081,.19])noiseBurst(at+delay,.024,1800+Math.random()*1800,.10,'bandpass');
+   return;
+  case 'magicBoltRelease':
+   lowImpact(at,.15,260,660,.085);
+   for(const [delay,hz,volume] of [[0,1800,.17],[.019,3100,.20],[.048,2200,.16],[.062,4300,.19],[.102,2900,.15],[.132,3700,.10]]){
+    noiseBurst(at+delay,.027,hz,volume,'bandpass');
+   }
+   return;
+  case 'magicBoltImpact':
+   noiseBurst(at,.045,4300,.26,'highpass');
+   lowImpact(at,.085,330,90,.19);
+   noiseBurst(at+.018,.045,2400,.22,'bandpass');
+   noiseBurst(at+.059,.022,3700,.11,'bandpass');
+   return;
+  case 'staffBoltCharge':
+   lowImpact(at,.14,440,1047,.095);
+   tone(90,at+.042,.10,.046,'sine',effects,.022);
+   return;
+  case 'staffBoltLaunch':
+   lowImpact(at,.19,1340,280,.20);
+   lowImpact(at+.013,.17,680,165,.105);
+   noiseBurst(at,.10,2250,.060,'bandpass');
+   return;
+  case 'staffBoltImpact':
+   lowImpact(at,.12,240,68,.24);
+   noiseBurst(at,.065,1800,.15,'bandpass');
+   tone(88,at+.008,.16,.077,'sine',effects,.003);
+   tone(95,at+.021,.14,.032,'sine',effects,.004);
+   return;
+  case 'sharpEyes':{
+   const cry=ctx.createOscillator(),vibrato=ctx.createOscillator();
+   const depth=ctx.createGain(),envelope=ctx.createGain(),filter=ctx.createBiquadFilter();
+   cry.type='sawtooth';filter.type='bandpass';filter.frequency.value=2550;filter.Q.value=.95;
+   cry.frequency.setValueAtTime(1260,at);
+   cry.frequency.exponentialRampToValueAtTime(2260,at+.065);
+   cry.frequency.exponentialRampToValueAtTime(1830,at+.23);
+   cry.frequency.exponentialRampToValueAtTime(980,at+.54);
+   vibrato.frequency.value=33;depth.gain.value=48;
+   vibrato.connect(depth);depth.connect(cry.frequency);
+   envelope.gain.setValueAtTime(.001,at);
+   envelope.gain.exponentialRampToValueAtTime(.25,at+.035);
+   envelope.gain.exponentialRampToValueAtTime(.13,at+.26);
+   envelope.gain.exponentialRampToValueAtTime(.001,at+.55);
+   cry.connect(filter);filter.connect(envelope);envelope.connect(effects);
+   vibrato.start(at);cry.start(at);cry.stop(at+.56);vibrato.stop(at+.56);
+   noiseBurst(at+.03,.23,2900,.045,'bandpass');
+   return;
+  }
+  case 'ironGuardCharge':
+   tone(48,at,.24,.12,'sine',effects,.16);
+   tone(60,at+.045,.21,.08,'triangle',effects,.15);
+   tone(67,at+.105,.16,.05,'sine',effects,.09);
+   return;
+  case 'ironGuardShield':
+   lowImpact(at,.14,127,63,.30);
+   noiseBurst(at,.036,1750,.31,'bandpass');
+   noiseBurst(at+.013,.064,490,.18,'lowpass');
+   for(const [hz,length,volume] of [[289,.24,.14],[473,.20,.10],[746,.14,.065],[1119,.10,.048],[1677,.068,.025]]){
+    tone(69+12*Math.log2(hz/440),at+.003,length,volume,'sine',effects,.002);
+   }
+   return;
+  case 'megaCharge':
+   tone(43,at,.24,.15,'sine',effects,.17);
+   tone(55,at+.04,.19,.07,'triangle',effects,.12);
+   return;
+  case 'megaPing':
+   tone(88,at,.13,.15,'sine',effects,.004);
+   tone(100,at,.08,.052,'sine',effects,.003);
+   return;
+  case 'megaGround':
+   lowImpact(at,.29,125,40,.38);
+   noiseBurst(at,.18,660,.28,'lowpass');
+   noiseBurst(at,.064,2350,.17,'bandpass');
+   return;
+  case 'doubleHitHigh':
+   noiseBurst(at,.052,2400,.34,'bandpass');
+   lowImpact(at,.065,195,94,.19);
+   return;
+  case 'doubleHitLow':
+   noiseBurst(at,.064,1330,.34,'bandpass');
+   lowImpact(at,.12,142,59,.30);
+   return;
+  case 'playerHurt':
+   noiseBurst(at,.055,1450,.30,'bandpass');
+   lowImpact(at+.006,.16,174,65,.27);
+   noiseBurst(at+.012,.11,520,.20,'lowpass');
+   return;
+  case 'dualDoubleHigh':
+   noiseBurst(at,.055,2260,.28,'bandpass');
+   noiseBurst(at+.008,.044,1170,.13,'lowpass');
+   return;
+  case 'dualDoubleLow':
+   noiseBurst(at,.062,1680,.31,'bandpass');
+   noiseBurst(at+.012,.051,840,.17,'lowpass');
+   return;
+  case 'dualMegaCross':
+   noiseBurst(at,.034,2650,.21,'bandpass');
+   tone(82,at,.072,.065,'triangle',effects,.003);
+   return;
+  case 'dualMegaSlash':
+   noiseBurst(at,.13,1660,.32,'bandpass');
+   noiseBurst(at+.016,.087,2350,.21,'bandpass');
+   lowImpact(at+.012,.10,122,67,.16);
+   return;
+  case 'shieldMegaCharge':
+   tone(48,at,.29,.14,'sine',effects,.17);
+   tone(62,at+.055,.235,.095,'triangle',effects,.14);
+   tone(74,at+.13,.16,.074,'sine',effects,.09);
+   return;
+  case 'shieldMegaThrust':
+   noiseBurst(at,.15,2150,.36,'bandpass');
+   noiseBurst(at+.018,.11,950,.25,'lowpass');
+   return;
+  case 'shieldMegaHit':
+   noiseBurst(at,.055,2450,.33,'bandpass');
+   lowImpact(at+.004,.19,164,52,.38);
+   return;
+  case 'shieldDoubleSwing':
+   noiseBurst(at,.069,1850,.24,'bandpass');
+   noiseBurst(at+.007,.047,950,.10,'lowpass');
+   return;
+  case 'shieldDoubleReturn':
+   noiseBurst(at,.091,1410,.28,'bandpass');
+   noiseBurst(at+.011,.061,2340,.14,'bandpass');
+   return;
+  case 'shieldDoubleHit':
+   noiseBurst(at,.038,2250,.23,'bandpass');
+   lowImpact(at+.003,.082,183,81,.20);
+   return;
+  case 'swordShieldSwing':
+   noiseBurst(at,.09,1380,.26,'bandpass');
+   noiseBurst(at+.012,.056,2450,.14,'bandpass');
+   return;
+  case 'dualSlash':
+   noiseBurst(at,.084,1550,.25,'bandpass');
+   noiseBurst(at+.018,.065,820,.15,'lowpass');
+   return;
+  case 'dualThrust':
+   noiseBurst(at,.045,2300,.22,'bandpass');
+   noiseBurst(at+.009,.042,1080,.16,'lowpass');
+   return;
+  case 'dualContact':
+   noiseBurst(at,.045,1950,.24,'bandpass');
+   lowImpact(at+.005,.086,160,81,.23);
+   return;
+  case 'twinMoonSweep':
+  case 'twinMoonFinishSweep':{
+   const last=name==='twinMoonFinishSweep';
+   // A low rush swells under the steel overtone as the blade picks up speed.
+   noiseBurst(at,last?.30:.26,220,last?.43:.35,'lowpass',.10,last?1250:1050,330);
+   lowImpact(at+.065,last?.24:.19,last?122:139,last?49:62,last?.20:.15);
+   tone(last?64:67,at+.09,.13,.026,'triangle',effects,.035);
+   return;
+  }
+  case 'twinMoonWind':
+  case 'twinMoonFinishWind':{
+   const last=name==='twinMoonFinishWind';
+   noiseBurst(at,last?.27:.19,1400,last?.35:.28,'bandpass',.018,last?5400:4350,850);
+   noiseBurst(at+.025,last?.34:.21,2100,last?.19:.14,'highpass',.026,3800,1600);
+   return;
+  }
+  case 'greatswordSwing':
+   noiseBurst(at,.16,560,.32,'bandpass');
+   noiseBurst(at+.032,.17,910,.23,'lowpass');
+   lowImpact(at+.048,.19,106,49,.16);
+   return;
+  case 'flashStepWind':
+   noiseBurst(at,.17,1150,.36,'bandpass');
+   noiseBurst(at+.022,.12,3400,.28,'bandpass');
+   noiseBurst(at+.060,.13,1550,.20,'lowpass');
+   return;
+  case 'flashStepImpact':
+   lowImpact(at,.16,215,66,.36);
+   noiseBurst(at,.055,2550,.30,'bandpass');
+   noiseBurst(at+.008,.09,850,.21,'lowpass');
+   return;
+  case 'skybreakerWind':
+   noiseBurst(at,.22,700,.25,'bandpass');
+   noiseBurst(at+.045,.22,1500,.26,'bandpass');
+   noiseBurst(at+.10,.18,2800,.18,'bandpass');
+   return;
+  case 'skybreakerLanding':
+   lowImpact(at,.38,158,43,.48);
+   noiseBurst(at,.27,900,.34,'lowpass');
+   noiseBurst(at+.01,.09,2400,.23,'bandpass');
+   for(const [delay,pitch,volume] of [[.29,1850,.15],[.38,2550,.12],[.44,1580,.095],[.55,2350,.07]]){
+    noiseBurst(at+delay,.042,pitch,volume,'bandpass');
+    lowImpact(at+delay,.047,pitch*.24,pitch*.10,volume*.7);
+   }
+   return;
+  case 'galeKickSwing':
+   noiseBurst(at,.10,780,.18,'bandpass');
+   noiseBurst(at+.026,.075,2100,.13,'bandpass');
+   return;
+  case 'galeKickImpact':
+   lowImpact(at,.14,195,58,.34);
+   noiseBurst(at,.042,2350,.24,'bandpass');
+   noiseBurst(at+.007,.085,720,.16,'lowpass');
+   return;
+  case 'adventurerSwordSwing':
+   noiseBurst(at,.105,1550,.18,'bandpass');
+   noiseBurst(at+.012,.077,2900,.095,'bandpass');
+   return;
+  case 'adventurerPunch':
+   noiseBurst(at,.135,1100,.17,'bandpass');
+   noiseBurst(at+.045,.056,2150,.11,'bandpass');
+   return;
+  case 'adventurerPunchHit':
+   lowImpact(at,.14,190,64,.28);
+   noiseBurst(at,.07,1200,.19,'bandpass');
+   return;
+  case 'adventurerRock':
+   noiseBurst(at,.115,1750,.20,'bandpass');
+   lowImpact(at,.09,300,145,.11);
+   return;
+  case 'adventurerRockHit':
+   lowImpact(at,.095,365,135,.18);
+   noiseBurst(at,.045,2750,.20,'bandpass');
+   return;
+  case 'adventurerHighJump':
+   noiseBurst(at,.16,950,.16,'bandpass');
+   for(const [offset,note] of [[0,64],[.045,71],[.09,78]]){
+    tone(note,at+offset,.14,.13,'triangle',effects);
+   }
+   return;
+  }
+  if(name==='cardSnap'){noiseBurst(at,.023,2500,.42,'highpass');lowImpact(at,.025,690,250,.21);return;}
+  if(name==='fighterBasicSwing'){noiseBurst(at,.065,1450,.17,'bandpass');lowImpact(at+.012,.055,165,84,.12);return;}
+  if(name==='fighterPunch'){noiseBurst(at,.056,1050,.17,'bandpass');lowImpact(at,.082,155,69,.22);return;}
+  if(name==='bowRelease'){
+   lowImpact(at,.075,510,160,.18);
+   noiseBurst(at,.035,3200,.29,'highpass');
+   noiseBurst(at+.021,.115,2200,.25,'bandpass');
+   lowImpact(at+.026,.095,1590,780,.045);
+   return;
+  }
+  if(name==='arrowImpact'){
+   noiseBurst(at,.044,1850,.29,'bandpass');
+   lowImpact(at,.105,178,62,.31);
+   noiseBurst(at+.012,.06,680,.12,'lowpass');
+   return;
+  }
+  if(name==='goldPierceCharge'){
+   lowImpact(at,.53,145,790,.17);
+   for(const [i,note] of [55,62,69,76].entries())tone(note,at+i*.12,.15,.065,'sine',effects);
+   return;
+  }
+  if(name==='goldPierceFlight'){
+   noiseBurst(at,.19,2600,.15,'bandpass');
+   lowImpact(at,.20,1280,710,.06);
+   return;
+  }
+  if(name==='pierceDraw'){
+   lowImpact(at+.09,.46,128,412,.074);
+   noiseBurst(at+.15,.23,1070,.085,'bandpass');return;
+  }
+  if(name==='heavyArrow'){
+   noiseBurst(at,.035,3500,.34,'highpass');lowImpact(at,.16,365,82,.32);
+   noiseBurst(at+.016,.20,1950,.30,'bandpass');lowImpact(at+.03,.16,1730,670,.055);return;
+  }
+  if(name==='pierceHit'){
+   noiseBurst(at,.045,2440,.33,'bandpass');lowImpact(at,.14,175,51,.33);
+   noiseBurst(at+.022,.085,980,.18,'lowpass');return;
+  }
+  if(name==='rainStrike'){noiseBurst(at,.13,1150,.18,'bandpass');lowImpact(at,.13,180,82,.16);return;}
+  const notes=sounds[name];if(!notes)return;
+  notes.forEach((note,i)=>tone(note,ctx.currentTime+i*.035,name==='hit'?.075:.14,.075,name==='hit'?'triangle':'sine',effects));
+ }
+ function switchTheme(chosen){
+  if(chosen===theme)return;
+  theme=chosen;step=0;
+  if(ctx){
+   stopFieldMusic();
+   synthBus.disconnect();
+   synthBus=ctx.createGain();
+   synthBus.connect(music);
+   next=ctx.currentTime+.02;
+   tick();
+  }
+ }
+ function setTheme(index,job){
+  fieldTheme=fieldTracks[job]?job:index===2||index===4?'night':index>=5?'training':'forest';
+  if(theme!=='title')switchTheme(fieldTheme);
+ }
+ function startTitle(){
+  switchTheme('title');
+  start();
+ }
+ function leaveTitle(){
+  switchTheme(fieldTheme);
+ }
+ function savePreferences(){
+  try{localStorage.setItem('little-leaf-audio',JSON.stringify({...prefs,lastMusic,skillDialogue}));}catch{}
+ }
+ function setPreference(key,value){
+  prefs[key]=level(value);
+  if(key==='music'&&prefs.music)lastMusic=prefs.music;
+  savePreferences();
+  start();
+  if(master){
+   const bus={master,music,effects}[key];
+   bus.gain.setTargetAtTime(prefs[key]/10*(key==='music'?.42:1),ctx.currentTime,.012);
+  }
+  showLevel(key);
+ }
+ function showLevel(key){
+  document.getElementById('sound-'+key).value=prefs[key];
+  document.getElementById('volume-'+key).value=prefs[key];
+ }
+ function wireSettings(){
+  const toggle=document.getElementById('skill-dialogue');
+  toggle.checked=skillDialogue;
+  toggle.onchange=()=>{
+   skillDialogue=toggle.checked;
+   if(dialogueBus)dialogueBus.gain.value=skillDialogue?1:0;
+   savePreferences();
+  };
+  for(const key of Object.keys(defaults)){
+   const input=document.getElementById('sound-'+key);
+   input.disabled=!(window.AudioContext||window.webkitAudioContext);
+   showLevel(key);
+   input.oninput=()=>setPreference(key,Number(input.value));
+   if(key==='effects')input.onchange=()=>play('portal');
+  }
+ }
+ function resumeGameAudio(event){
+  if(!event.isTrusted||!started||window.leafLoading||ctx?.state==='running')return;
+  start();
+ }
+ window.addEventListener('pointerup',resumeGameAudio,true);
+ window.addEventListener('touchend',resumeGameAudio,{capture:true,passive:true});
+ window.addEventListener('keydown',resumeGameAudio,true);
+
+ let cutinSource;
+ function enableCutinAudio(clip){
+  if(!ctx || ctx.state!=='running')return;
+  try{
+   if(!cutinSource){
+    cutinSource=ctx.createMediaElementSource(clip);
+    cutinSource.connect(effects);
+   }
+   clip.muted=false;
+  }catch{clip.muted=true;}
+ }
+ return {enableCutinAudio,start,play,setTheme,wireSettings,startTitle,leaveTitle,musicEnabled:()=>prefs.music,
+  setMusic:value=>setPreference('music',value?lastMusic:0),musicPlaying:()=>prefs.music&&ctx?.state==='running'};
+})();

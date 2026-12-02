@@ -1,0 +1,147 @@
+'use strict';
+const JOBS={
+ warrior:{name:'전사',weapon:'수련용 철검',armor:'수련용 흉갑',atk:8,def:3,hp:150,growth:5,color:'#dfae7d',description:'검으로 연속 공격하고, 튼튼한 체력과 방어기로 버티는 근접 전투.',skills:['doubleAttack','vitality','megaSlash','ironGuard','earthQuake']},
+ archer:{name:'궁수',weapon:'수련용 장궁',armor:'수련용 가죽옷',atk:7,def:2,hp:110,growth:4,color:'#a9ca8a',description:'멀리서 화살을 연사하고, 관통 사격과 백스텝으로 거리를 유지.',skills:['twinShot','keenEye','piercingShot','windStep','arrowRain']},
+ mage:{name:'마법사',weapon:'수련용 지팡이',armor:'수련용 로브',atk:9,def:1,hp:90,growth:3,color:'#aebce4',description:'풍부한 마나로 폭발과 빙결 마법을 사용하며 넓은 범위를 제압.',skills:['magicBolt','wisdom','fireball','frostNova','meteor']}
+};
+JOBS.water={name:'탄지로',weapon:'흑도',armor:'청류 대원복',def:2,hp:120,growth:4,color:'#80d6eb',description:'물결을 두른 검으로 싸우는 검객.',skills:['waterSurface', 'waterWheel', 'waterDance', 'waterTide', 'waterRain']};
+JOBS.fighter={name:'격투가',armor:'격투 수련복',def:2,hp:130,growth:5,color:'#ecd0a1',description:'주먹과 발을 쓰며 순보로 적의 빈틈을 파고드는 근접 전투.',skills:['fistChain','solidBody','galeKick','flashStep','skybreaker']};
+JOBS.fighter.advancements={qigong:{name:'기공사'},wildcard:{name:'와일드카드'}};
+function currentJobName(character){
+ const job=JOBS[character.job];
+ return job?.advancements?.[character.secondJob]?.name??job?.name??'모험가';
+}
+const MENTORS={warrior:{x:620,name:'전사 교관 브란',line:'힘으로 밀어붙일지, 빠르게 파고들지, 방패로 버틸지 직접 골라 봐.'},mage:{x:920,name:'마법사 교관 세라',line:'같은 마력이라도 어떤 도구에 담느냐에 따라 전투가 달라져.'},archer:{x:945,name:'궁수 교관 리안',line:'연사, 사거리, 한 발의 위력. 네가 편한 거리에서 싸워 봐.'}};
+MENTORS.water={x:780,name:'토미오카 기유',line:'물결의 다섯 형을 배우러 왔군. 흑도와 대원복을 받아라.'};
+MENTORS.fighter={x:780,name:'격투 사범 단',line:'발은 가볍게, 주먹은 단단하게. 네 손에 맞는 장갑을 골라 보렴.'};
+const JOB_ITEMS={
+ warrior:{
+  greatsword:{name:'거대한 대검',atk:19,interval:.88,range:155},
+  dualBlades:{name:'쌍검',atk:1,interval:.28,range:100},
+  swordShield:{name:'검과 방패',atk:8,interval:.45,range:110,def:5}
+ },
+ mage:{
+  staff:{name:'수련용 지팡이',atk:9,interval:.42,range:670},
+  spellbook:{name:'마법서',atk:2,interval:.28,range:570},
+  distanceStaff:{name:'디스턴스 스태프',atk:22,interval:.81,range:1120},
+  orb:{name:'마력 보주',atk:8,interval:.48,range:720,mp:35}
+ },
+ archer:{
+  shortbow:{name:'단궁',atk:2,interval:.29,range:530},
+  longbow:{name:'장궁',atk:7,interval:.42,range:1050},
+  crossbow:{name:'쇠뇌',atk:18,interval:.73,range:780,pierce:2}
+ }
+};
+JOB_ITEMS.water={blackBlade:{name:'흑도',atk:12,interval:.43,range:135}};
+JOB_ITEMS.fighter={
+ handWrap:{name:'맨손붕대',atk:2,interval:.29,range:105},
+ leatherFist:{name:'가죽장갑',atk:8,interval:.43,range:115},
+ ironFist:{name:'철장갑',atk:20,interval:.73,range:125}
+};
+const qiMasterWeapons={handWrap:JOB_ITEMS.fighter.handWrap};
+const wildcardWeapons={leatherFist:JOB_ITEMS.fighter.leatherFist};
+const currentWeapons=()=>isQiMaster()?qiMasterWeapons:isWildcard()?wildcardWeapons:(JOB_ITEMS[p.job]??{});
+const currentArmor=()=>isQiMaster()||isWildcard()?null:(JOBS[p.job]?.armor??null);
+const equippedWeapon=()=>currentWeapons()[p.equipment?.weapon];
+function applyQiMasterEquipment(){
+ // Preserve an explicitly empty weapon slot on existing characters.
+ if(p.equipment.weapon!=null)p.equipment.weapon='handWrap';
+ p.equipment.armor=false;
+}
+const fighterConditioning=()=>p.job==='fighter'?(p.jobSkills?.solidBody??0):0;
+const attackInterval=()=>(equippedWeapon()?.interval??.42)/(1+(statValue('dexterity')+fighterConditioning()*3)*(p.job==='fighter'?.012:0))/(energyPalmTime>0&&isQiMaster()?JOB_SKILLS.energyPalm.speed:1)/cardTempoSpeed();
+const defense=()=>p.job?JOBS[p.job].def+(p.equipment.armor?2:0)+(equippedWeapon()?.def??0):0;
+const JOB_SKILLS={
+ doubleAttack:{name:'더블 어택',min:10,max:5,mp:12,cd:1.1,type:'active',desc:r=>'적을 2회 베기 · 각 타격 공격력 '+Math.round((.7+.14*r)*100)+'%'},
+ vitality:{name:'HP 증가',min:12,max:4,mp:0,type:'passive',desc:r=>'최대 HP +'+r*30+' · 투자 즉시 적용'},
+ megaSlash:{name:'메가 슬래쉬',min:16,max:4,mp:24,cd:3,type:'active',desc:r=>'0.5초 준비 후 전방 광역 베기 · 공격력 '+Math.round((2+.4*r)*100)+'%'},
+ ironGuard:{name:'아이언 가드',min:20,max:4,mp:18,cd:12,type:'active',desc:r=>(4+r)+'초간 받는 피해 '+r*12+'% 감소'},
+ earthQuake:{name:'쌍월참',icon:'twinMoon',min:25,max:4,mp:35,cd:7,type:'active',desc:r=>'주변의 적을 두 번 베기 · 타격당 공격력 '+(200+r*50)+'% · 마지막 타격 '+(1+r*.25)+'초 기절'},
+ twinShot:{name:'더블 샷',min:10,max:5,mp:12,cd:1.2,type:'active',desc:r=>'화살 2발 연사 · 각 발 공격력 '+Math.round((.65+.12*r)*100)+'%'},
+ keenEye:{name:'샤프 아이즈',min:12,max:4,mp:14,cd:16,type:'active',desc:r=>(8+r)+'초 동안 모든 공격 피해 +'+r*8+'%'},
+ piercingShot:{name:'피어싱 샷',min:16,max:4,mp:24,cd:3,type:'active',desc:r=>'최대 3마리 관통 · 공격력 '+Math.round((1.3+.3*r)*100)+'%'},
+ windStep:{name:'백스텝',min:20,max:4,mp:18,cd:10,type:'active',desc:r=>'뒤로 '+(150+r*25)+'만큼 도약 · '+(.4+r*.15).toFixed(2)+'초 무적'},
+ arrowRain:{name:'애로우 레인',min:25,max:4,mp:35,cd:7,type:'active',desc:r=>'주변 적 최대 3마리의 머리 위로 낙하 · 2회 타격 · 타격당 공격력 '+Math.round((.9+.18*r)*50)+'%'},
+ magicBolt:{name:'매직 볼트',min:10,max:5,mp:12,cd:1.1,type:'active',desc:r=>'가장 가까운 적 1마리 추적 · 사거리 맵 너비의 절반 · 공격력 '+Math.round((1.35+.25*r)*100)+'%'},
+ wisdom:{name:'마력 증폭',min:12,max:4,mp:0,type:'passive',desc:r=>'최대 MP +'+r*25+' · 주문력 +'+r*4},
+ fireball:{name:'파이어볼',min:16,max:4,mp:24,cd:3,type:'active',desc:r=>'명중 시 주변 폭발 · 3초 화상 · 공격력 '+Math.round((1.5+.3*r)*100)+'%'},
+ frostNova:{name:'얼음 방패',min:20,max:4,mp:22,cd:5,type:'active',desc:r=>(5+r)+'초간 피해 흡수 · 재사용, 파괴 또는 만료 시 얼음 파편 폭발'},
+ meteor:{name:'메테오',min:25,max:4,mp:40,cd:8,type:'active',desc:r=>'0.5초 뒤 광역 운석 · 충돌 지면 3초 점화 · 3초 화상 · 공격력 '+Math.round((3+.6*r)*100)+'%'}
+};
+Object.assign(JOB_SKILLS,{waterSurface:{name:'수면 베기',min:10,max:5,type:'active',mp:12,cd:1.5,desc:r=>'전방 최대 2마리를 각각 2회 베기'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterSurface',r)*100)+'%'},waterWheel:{name:'물방아',min:12,max:4,type:'active',mp:16,cd:3,desc:r=>'앞으로 도약하며 주변을 3회 베기'+' · 타격당 공격력 '+Math.round(wheelHitMultiplier(r)*100)+'%'},waterDance:{name:'굽이춤',min:16,max:4,type:'active',mp:22,cd:4,desc:r=>'가까운 적에게 순보하며 3회 베기 · 한 적에게는 좌우 교차'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterDance',r)*100)+'%'},waterTide:{name:'들이찬 파도',min:20,max:4,type:'active',mp:28,cd:5,desc:r=>'짧게 돌진해 발도하고 화면 절반을 휩쓰는 파도로 4회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterTide',r)*100)+'%'},waterRain:{name:'가뭄의 단비',min:25,max:4,type:'active',mp:35,cd:7,desc:r=>'화면 안에서 현재 체력이 가장 높은 적에게 순간이동 · 검이 지나가는 경로 위아래의 적을 최대 5마리까지 멈추고 착지 후 1회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterRain',r)*100)+'%'}});
+Object.assign(JOB_SKILLS,{
+ cardTempo:{name:'카드 템포',min:30,max:5,type:'passive',icon:'projectiles/ricochet-card',desc:r=>'기본공격 10회 시 공속 '+(100+20*r)+'% · 10초 지속, 기본공격 시 갱신 · 5스택 이상인 적에 스택 부여 시 20% 확률로 카드가 튕겨 공격력 60% 피해 및 1스택 · 마스터 시 공격력 +10%'},
+ cardCyclone:{name:'카드 회오리',min:30,max:5,mp:24,cd:8,type:'active',desc:r=>'전방에 4초간 카드 회오리 생성 · 0.5초마다 범위 내 모든 적에게 공격력 '+(40+8*r)+'% 피해 및 1스택'},
+ cardOrbit:{name:'카드 오빗',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'카드 10장 소환 · 0.5초마다 현재 HP가 높은 적 추격 · 재사용 시 남은 카드 일제 발사 · 적중 시 공격력 '+(40+6*r)+'% 및 2스택'},
+ cardSpin:{name:'카드 스핀',icon:'projectiles/wildcard-stack',min:30,max:5,mp:16,cd:4,type:'active',desc:r=>'전진하며 두 번 회전 · 회전마다 8방향으로 카드 발사 · 적중한 적에게 회전당 3스택 · 한 장당 공격력 '+(40+6*r)+'%'},
+ cardSnap:{name:'카드 스냅',icon:'projectiles/wildcard-stack',min:30,max:5,mp:12,cd:3,type:'active',desc:r=>'카드가 박힌 모든 몬스터의 스택을 소모 · 카드 한 장당 공격력 '+cardSnapPercent(r)+'%'},
+ spiritBomb:{name:'원기옥',min:50,max:6,mp:150,cd:60,type:'active',hits:8,maxTargets:10,desc:r=>'전방 지면에서 폭발 · 최대 10마리 · 타격당 공격력 '+qiPercent('spiritBomb',r)+'% × 8타'},
+ energyPalm:{name:'에너지파',min:44,max:15,mp:70,cd:20,duration:10,speed:1.15,type:'active',desc:r=>'10초간 공격속도 +15% · 강화 기본공격 최대 3마리, '+qiPercent('energyPalm',r)+'% × 2타 · 재입력 시 3초간 0.2초마다 최대 5마리에 '+qiPercent('energyPalm',r,true)+'%'},
+ qiVortex:{name:'흑류기공',min:38,max:15,mp:50,cd:15,type:'active',hits:8,desc:r=>'최대 사거리 또는 비행 중 재입력 시 흡입 · 폭발 시 공격력 '+qiPercent('qiVortex',r)+'% × 8타'},
+ qiCycle:{name:'기맥순환',min:40,max:10,type:'passive',desc:r=>'기본공격 3회 명중 시 MP '+qiCycleRecovery(r)+' 회복 · 최대 MP +'+qiCycleMaxMP(r)+' · 공격 동작당 1회 적립'},
+ innerQi:{name:'내면의 기',min:35,max:10,type:'passive',desc:r=>'힘 +'+r+' · 체력 +'+r+' · 10랭크 달성 시 공격력 +10%'},
+ qiVolley:{name:'연환기탄',min:32,max:15,mp:25,cd:8,type:'active',desc:r=>'기탄 12발 동시 방출 · 주변 모든 방향의 적을 두 발씩 추적 · 대상 처치 시 재조준 · 기탄당 공격력 '+qiPercent('qiVolley',r)+'%'},
+ qiWave:{name:'기공파',min:30,max:20,mp:10,cd:2,type:'active',desc:r=>'지상에서 양손으로 거대한 백색 기공파를 발사 · 최대 3마리 · 타격당 공격력 '+qiPercent('qiWave',r)+'% × 2타'},
+ fistChain:{name:'연환권',min:10,max:5,mp:14,cd:1.5,type:'active',desc:r=>'전방 적 1마리에게 주먹 5연타 · 타격당 공격력 '+(29+7*r)+'%'},
+ solidBody:{name:'굳건한 신체',min:12,max:4,mp:0,type:'passive',desc:r=>'공격력 +'+r*3+' · 민첩 +'+r*3+' (기본 공격 속도 증가)'},
+ galeKick:{name:'질풍각',min:16,max:4,mp:22,cd:3,type:'active',desc:r=>'전방으로 도약하며 최대 3마리에게 회전 발차기 2회 · 타격당 공격력 '+(76+16*r)+'%'},
+ flashStep:{name:'순보',min:20,max:4,mp:22,cd:4,type:'active',desc:r=>'가장 가까운 적 1마리에게 돌진 · 높이 차이 최대 280 · 공격력 '+(170+34*r)+'%'},
+ skybreaker:{name:'천붕권',min:25,max:4,mp:36,cd:7,type:'active',desc:r=>'도약 후 전방 지면 강타 · 공격력 '+(410+72*r)+'%'}
+});
+let jobCooldowns={},jobEvents=[],jobFX=[],energyPalmTime=0,guardTime=0,selectedJob=null,skillTab='adventurer';
+const qiMasteryLevel=60;
+const qiCycleRecovery=rank=>5*rank;
+const qiCycleMaxMP=rank=>30*rank;
+const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energyPalm','spiritBomb'];
+const cardSnapPercent=rank=>20+10*rank;
+function advancementSkills(){return isQiMaster()?qiMasterSkills:isWildcard()?['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone']:[];}
+function advancementPoints(){
+ if(isQiMaster())return qiPoints();
+ if(!isWildcard()||p.level<30)return 0;
+ return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-advancementSkills().reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
+}
+function initQiRanks(){for(const id of qiMasterSkills)p.jobSkills[id]=0;}
+function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(id==='spiritBomb'?2*(rank-1):0);}
+function qiPoints(){
+ if(!isQiMaster()||p.level<30)return 0;
+ return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-qiMasterSkills.reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
+}
+// Values are percentages per hit.
+function qiPercent(id,rank,stream=false){
+ switch(id){
+  case 'qiWave':return 150+10*rank;
+  case 'qiVolley':return 150+10*rank;
+  case 'qiVortex':return 95+7*rank;
+  case 'energyPalm':return stream?60+4*rank:105+5*rank;
+  case 'spiritBomb':return 380+20*rank;
+ }
+}
+function innerQiRank(){return isQiMaster()?(p.jobSkills?.innerQi||0):0;}
+const jobSkillIds=()=>p.job?(p.level>=30?[...JOBS[p.job].skills,...advancementSkills()]:JOBS[p.job].skills):[];
+const activeJobSkills=()=>jobSkillIds().filter(id=>JOB_SKILLS[id].type==='active');
+const jobBudget=()=>p.job?1+Math.max(0,Math.min(30,p.level)-10):0;
+const jobPoints=()=>jobBudget()-jobSkillIds().reduce((sum,id)=>sum+(advancementSkills().includes(id)?0:p.jobSkills?.[id]||0),0);
+function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];return j.hp+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);}
+function attackPowerMultiplier(){return (cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
+function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
+if(isQiMaster()){
+ const maxSpiritRank=Math.max(0,1+Math.floor((p.level-JOB_SKILLS.spiritBomb.min)/2));
+ p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
+ if(qiPoints()<0)initQiRanks();
+}
+const weapons=Object.keys(JOB_ITEMS[p.job]??{});
+const legacy=p.job&&p.equipment?.weapon===JOBS[p.job].weapon;
+const legacyWeapon={warrior:'swordShield',archer:'longbow',mage:'staff'}[p.job];
+p.equipment={weapon:legacy?legacyWeapon:weapons.includes(p.equipment?.weapon)?p.equipment.weapon:null,armor:p.job&&[true,JOBS[p.job].armor].includes(p.equipment?.armor)?true:false};
+if(isQiMaster())applyQiMasterEquipment();
+if(isWildcard()){if(advancementPoints()<0)for(const id of advancementSkills())p.jobSkills[id]=0;if(p.equipment.weapon)p.equipment.weapon='leatherFist';p.equipment.armor=false;}
+}
+function trainingStats(){
+ const map=MAPS[p.map];
+ const growth=p.job&&p.map>=2?Math.max(0,p.level-Math.max(10,map.min)):0;
+ return {level:map.min+growth,hp:map.hp+growth*13,xp:map.xp+growth*12,touch:map.touch+Math.floor(growth/3)};
+}
+
+// World-space reach from the caster to an enemy standing on the same or another platform.
+const twinMoonReach={up:240,side:160,down:80};
