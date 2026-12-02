@@ -32,8 +32,8 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
  if(id==='qiWave'&&(p.vy!==0||(p.y<GROUND&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12))))return false;
  if(id==='cardSnap'&&!mobs.some(m=>m.alive&&m.cardStacks>0)){msg('카드가 박힌 몬스터가 없어요.');return false;}
- const barrageTarget=id==='cardBarrage'?mobs.find(m=>m.king&&m.alive&&m.hp>0):null;
- if(id==='cardBarrage'&&!barrageTarget){msg('52연사는 보스를 대상으로 사용해요.');return false;}
+ const barrageTarget=id==='cardBarrage'?selectCardBarrageTarget():null;
+ if(id==='cardBarrage'&&!barrageTarget){msg('52연사 범위 안에 적이 없어요.');return false;}
  const handTarget=id==='deadHand'?selectDeadHandTarget():null;
  if(id==='deadHand'&&!handTarget){msg('카드가 박힌 몬스터가 없어요.');return false;}
  const rainTarget=id==='waterRain'?rainPrimary():null;

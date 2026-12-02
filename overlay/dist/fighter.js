@@ -1267,6 +1267,19 @@ function updateHiddenReturn(card,dt){
 const barrageFlight=.34;
 const barrageLaunches=Array.from({length:52},(_,i)=>
  i===51?3.18:.24+2.18*(1-Math.pow(1-i/50,1.32)));
+function selectCardBarrageTarget(){
+ const radius=5*124*fieldArtScale.player;
+ let target=null,nearest=Infinity;
+ for(const m of mobs){
+  if(!m.alive||m.hp<=0)continue;
+  const distance=Math.hypot(m.x-p.x,m.y-p.y);
+  if(distance>radius)continue;
+  if(!target||m.hp>target.hp||(m.hp===target.hp&&distance<nearest)){
+   target=m;nearest=distance;
+  }
+ }
+ return target;
+}
 function beginCardBarrage(a,target,rank){
  const dir=Math.sign(target.x-p.x)||p.dir;
  Object.assign(a,{target,dir,hit:true,pulses:0,duration:3.94,cutin:true,wait:0,

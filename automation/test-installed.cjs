@@ -114,22 +114,36 @@ async function verify(executablePath) {
       p.equipment={weapon:'leatherFist',armor:false};
       p.jobSkills.cardBarrage=6;p.jobSkills.hiddenHand=5;p.mp=300;
       action=null;cool=0;menuOpen=null;jobCooldowns={};
-      const minion={alive:true,kingMinion:true,hp:10000,x:p.x+10,y:p.y};
-      mobs=[minion];
-      if(castJobSkill('cardBarrage')||p.mp!==300||jobCooldowns.cardBarrage)throw Error('Boss gate');
-      const boss={alive:true,king:true,hp:1e9,x:p.x+140,y:p.y,cardStacks:0};
-      mobs.push(boss);
-      if(!castJobSkill('cardBarrage')||!action.cutin||!$('spiritCutin').src.includes('wildcard-female-fan'))throw Error('Cut-in');
+      openMenu('skills');showSkillTab('advancement');
+      document.querySelector('#jobcard-cardBarrage img').click();
+      document.querySelector('#bindingRows [data-code="KeyJ"]').click();
+      const control=keyboardControl('cardBarrage');
+      if(controlOnKey('KeyJ')!==control||typeof ACTIONS[control]!=='function')throw Error('Skill menu assignment');
+      restoreCharacterSlot(activeCharacterSlot);
+      initializeCharacterState();
+      if(controlOnKey('KeyJ')!==control)throw Error('Saved ultimate key');
+      closeMenu();
+      const weak={alive:true,hp:20000,x:p.x+15,y:p.y};
+      const strong={alive:true,hp:1e9,x:p.x+140,y:p.y,cardStacks:0};
+      const far={alive:true,hp:2e9,x:p.x+620,y:p.y};
+      const dead={alive:false,hp:3e9,x:p.x,y:p.y};
+      mobs=[far,dead];
+      if(castJobSkill('cardBarrage')||p.mp!==300||jobCooldowns.cardBarrage)throw Error('Range gate');
+      mobs=[weak,strong,far,dead,{...weak,king:true}];
+      if(selectCardBarrageTarget()!==strong)throw Error('Highest current HP regardless of boss flag');
+      mobs=[weak,strong,far];
+      ACTIONS[controlOnKey('KeyJ')]();
+      if(!action?.cutin||action.target!==strong||!$('spiritCutin').src.includes('wildcard-female-fan'))throw Error('Bound key cast on ordinary monster');
       closeSpiritCutin();action.cutin=false;
       for(let frame=0;frame<241;frame++){
         action.elapsed=frame/60;updateCardBarrage(action);
-        if(boss.cardStacks!==Math.floor(action.pulses/4))throw Error('Stack timing');
+        if(strong.cardStacks!==Math.floor(action.pulses/4))throw Error('Stack timing');
       }
-      const result=[action.pulses,boss.cardStacks,minion.hp,projectiles.some(r=>r.kind==='ricochetCard')];
+      const result=[action.pulses,strong.cardStacks,weak.hp,projectiles.some(r=>r.kind==='ricochetCard')];
       action=null;return result;
     });
-    assert.deepEqual(ultimate,[52,13,10000,false]);
-    console.log('PASS: both cut-in audio tracks, boss gate, 52 hits, 13 stacks and no minion damage.');
+    assert.deepEqual(ultimate,[52,13,20000,false]);
+    console.log('PASS: both cut-in audio tracks, skill-menu binding, highest-HP target, range gate and 52 hits / 13 stacks.');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();

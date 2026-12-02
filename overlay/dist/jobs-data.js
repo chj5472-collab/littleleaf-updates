@@ -72,7 +72,7 @@ Object.assign(JOB_SKILLS,{waterSurface:{name:'수면 베기',min:10,max:5,type:'
 Object.assign(JOB_SKILLS,{
  cardTempo:{name:'카드 템포',min:30,max:5,type:'passive',icon:'projectiles/ricochet-card',desc:r=>'기본공격 10회 시 공속 '+(100+20*r)+'% · 10초 지속, 기본공격 시 갱신 · 기본공격 2장 '+(12*r)+'% / 3장 '+(2*r)+'% · 마스터 시 공격력 +10%'},
  hiddenHand:{name:'히든 패',min:30,max:1,type:'passive',icon:'hiddenHand',desc:()=>'5스택 이상인 적에 스택 부여 시 50% 확률로 카드가 튕겨 공격력 60% 피해 및 1스택 · 스냅으로 소모한 스택의 절반(내림)을 무작위 다른 적에게 이전 · 혼자 남으면 자신에게 반환'},
- cardBarrage:{name:'52연사',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'보스 한 마리에게 공격력 '+(45+5*r)+'% × 52타 · 4타마다 1스택 (최대 13)'},
+ cardBarrage:{name:'52연사',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'캐릭터 키 5배 반경 내 현재 HP가 가장 높은 적 한 마리에게 공격력 '+(45+5*r)+'% × 52타 · 4타마다 1스택 (최대 13)'},
  deadHand:{name:'데드맨즈 핸드',min:30,max:5,mp:26,cd:10,type:'active',desc:r=>'최다 스택 적을 조준 · 동률은 현재 HP 우선 · 전 스택 소모, 장당 공격력 '+cardSnapPercent(r)+'% · 생존 시 12스택 반환'},
  cardCyclone:{name:'카드 회오리',min:30,max:5,mp:24,cd:8,type:'active',desc:r=>'전방에 4초간 카드 회오리 생성 · 0.2초마다 범위 내 모든 적에게 공격력 '+(40+8*r)+'% 피해 및 1스택'},
  cardOrbit:{name:'카드 오빗',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'카드 10장 소환 · 0.3초마다 현재 HP가 높은 적 추격 · 재사용 시 남은 카드 일제 발사 · 적중 시 공격력 '+(40+6*r)+'% 및 2스택'},
@@ -97,7 +97,8 @@ const qiCycleRecovery=rank=>5*rank;
 const qiCycleMaxMP=rank=>30*rank;
 const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energyPalm','spiritBomb'];
 const cardSnapPercent=rank=>20+10*rank;
-function advancementSkills(){return isQiMaster()?qiMasterSkills:isWildcard()?['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage']:[];}
+const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
+function advancementSkills(){return isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:[];}
 function advancementPoints(){
  if(isQiMaster())return qiPoints();
  if(!isWildcard()||p.level<30)return 0;

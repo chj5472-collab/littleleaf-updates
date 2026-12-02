@@ -348,8 +348,9 @@ function quickAction(index){
  if(index>=quickConfig.rows*6)return null;
  return quickConfig.slots[index];
 }
-const jobControlCount=Math.max(8,...Object.entries(JOBS).map(([job,def])=>
- [...def.skills,...(job==='fighter'?qiMasterSkills:[])].filter(id=>JOB_SKILLS[id].type==='active').length));
+const jobSkillSets=[...Object.values(JOBS).map(job=>job.skills),
+ [...JOBS.fighter.skills,...qiMasterSkills],[...JOBS.fighter.skills,...wildcardSkills]];
+const jobControlCount=Math.max(8,...jobSkillSets.map(skills=>skills.filter(id=>JOB_SKILLS[id].type==='active').length));
 const jobControls=Array.from({length:jobControlCount},(_,i)=>'job'+(i+1));
 const DEFAULT_BINDINGS={left:'ArrowLeft',right:'ArrowRight',jump:'ArrowUp',dropThrough:'ArrowDown',basic:'KeyX',punch:'KeyC',rock:'KeyZ',highJump:'KeyV',talk:'Space',potion:'KeyH',...FIXED_BINDINGS,skills:'KeyK',equipment:'KeyO',inventory:'KeyI',stats:'KeyP',...Object.fromEntries(jobControls.map(id=>[id,null])),job1:'KeyA',job2:'KeyS',job3:'KeyD',job4:'KeyF',job5:'KeyG',job6:'KeyR',job7:null,job8:'KeyT',...quickDefaults};
 const skillBudget=()=>Math.max(0,Math.min(10,p.level)-1);
