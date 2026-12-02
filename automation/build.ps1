@@ -9,11 +9,21 @@ $base = Join-Path $env:RUNNER_TEMP $name
 Invoke-WebRequest $uri -OutFile $base
 if ((Get-FileHash $base).Hash -ne $target.baseSha256) { throw 'Base installer hash mismatch' }
 function Install-Game($file) {
-    $process = Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru
+    $dir = Join-Path $env:RUNNER_TEMP 'LittleLeafInstalled'
+    $process = Start-Process -FilePath $file -ArgumentList "/S /D=$dir" -Wait -PassThru
     if ($process.ExitCode) { throw "Installation failed with $($process.ExitCode)" }
-    $link = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) '리틀리프.lnk'
-    $exe = (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath
-    return (Resolve-Path -LiteralPath $exe).Path
+    $roots = @($dir, "$env:LOCALAPPDATA/Programs", "$env:ProgramFiles", "${env:ProgramFiles(x86)}")
+    foreach ($root in $roots) {
+        $folders = @($root) + @(Get-ChildItem $root -Directory -ErrorAction SilentlyContinue |
+            Where-Object Name -Match 'LittleLeaf|리틀리프' | Select-Object -ExpandProperty FullName)
+        foreach ($folder in $folders) {
+            if (Test-Path "$folder/resources/app.asar") {
+                $app = Get-ChildItem $folder -Filter '*.exe' | Where-Object Name -NotMatch '^(Uninstall|unins|elevate|chrome)' | Select-Object -First 1
+                if ($app) { return $app.FullName }
+            }
+        }
+    }
+    throw "Installed game executable missing in runner profile"
 }
 $previous = Install-Game $base
 $resources = Join-Path (Split-Path -Parent $previous) 'resources'
