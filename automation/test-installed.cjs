@@ -35,9 +35,21 @@ async function verify(executablePath) {
   try {
     let page = await launch();
     for (const expected of [true, false]) {
-      await page.keyboard.press('F11');
-      await page.waitForTimeout(300);
-      assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isFullScreen()), expected);
+      // F11 is handled by Electron's native window before renderer input.
+      await app.evaluate(({ BrowserWindow }) => {
+        const win = BrowserWindow.getAllWindows()[0];
+        win.show();
+        win.focus();
+        win.webContents.focus();
+      });
+      const pid = app.process().pid;
+      const command = `$ws = New-Object -ComObject WScript.Shell; if (!$ws.AppActivate(${pid})) { throw 'Cannot focus game window' }; Start-Sleep -Milliseconds 250; $ws.SendKeys('{F11}')`;
+      require('node:child_process').execFileSync('powershell.exe', ['-NoProfile', '-Command', command]);
+      const deadline = Date.now() + 8000;
+      while (await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isFullScreen()) !== expected) {
+        assert.ok(Date.now() < deadline, 'Native F11 should set fullscreen to ' + expected);
+        await page.waitForTimeout(100);
+      }
     }
     const duration = await page.evaluate(async () => {
       const bytes = await (await fetch('assets/music/fern-and-feather.mp3')).arrayBuffer();
