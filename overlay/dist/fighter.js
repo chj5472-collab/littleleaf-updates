@@ -1118,7 +1118,7 @@ function cardTempoSpeed(){return cardTempoRemaining>0?1+cardTempoRank()*.2:1;}
 function addWildStacks(source,count,canBounce=true){
  const before=source.cardStacks||0;
  source.cardStacks=before+count;
- if(!canBounce||!isWildcard()||!p.jobSkills.hiddenHand||before<5||Math.random()>=.30)return;
+ if(!canBounce||!isWildcard()||!p.jobSkills.hiddenHand||before<5||Math.random()>=.50)return;
  const others=mobs.filter(m=>m!==source&&m.alive&&m.hp>0);
  const eligible=others.filter(m=>(m.cardStacks||0)<source.cardStacks);
  if(others.length&&!eligible.length)return;
@@ -1149,7 +1149,7 @@ function drawRicochet(card){
  ctx.drawImage(image,-19,-19,38,38);ctx.restore();
 }
 
-const cycloneTravel=.20,cycloneDuration=4,cycloneTick=.5;
+const cycloneTravel=.20,cycloneDuration=4,cycloneTick=.2;
 const cycloneWidth=327,cycloneHeight=255;
 function updateCardCyclone(storm,dt){
  storm.age+=storm.firstStep??dt;
@@ -1228,22 +1228,21 @@ function drawDeadHand(a){
  ctx.restore();
 }
 
-function randomHiddenTarget(){
- const living=mobs.filter(m=>m.alive&&m.hp>0);
- return living.length?living[Math.floor(Math.random()*living.length)]:null;
+function randomHiddenTarget(source){
+ const others=mobs.filter(m=>m!==source&&m.alive&&m.hp>0);
+ if(others.length)return others[Math.floor(Math.random()*others.length)];
+ return source.alive&&source.hp>0?source:null;
 }
-function releaseHiddenHand(source){
- for(let i=0;i<7;i++){
-  const target=source.alive?source:randomHiddenTarget();
-  if(!target)return;
-  const x=source.x+(i-3)*12,y=source.y-monsterHitHeight(source)*.54;
-  projectiles.push({kind:'hiddenReturn',target,x,y,startX:x,startY:y,age:0,life:1,
-   duration:.48,lift:40+12*(3-Math.abs(i-3)),colorRow:i%2,dir:p.dir,angle:0});
- }
+function releaseHiddenHand(source,count){
+ const target=randomHiddenTarget(source);
+ if(!target)return;
+ const x=source.x,y=source.y-monsterHitHeight(source)*.54;
+ projectiles.push({kind:'hiddenReturn',source,target,count,x,y,startX:x,startY:y,age:0,life:1,
+  duration:.48,lift:65,colorRow:0,dir:p.dir,angle:0});
 }
 function updateHiddenReturn(card,dt){
  if(!card.target.alive){
-  card.target=randomHiddenTarget();
+  card.target=randomHiddenTarget(card.source);
   if(!card.target){card.life=0;return;}
   card.startX=card.x;card.startY=card.y;card.age=0;
  }
@@ -1254,5 +1253,5 @@ function updateHiddenReturn(card,dt){
  card.x=card.startX+dx*t;
  card.y=card.startY+dy*t-card.lift*Math.sin(Math.PI*t);
  card.angle=Math.atan2(dy-card.lift*Math.PI*Math.cos(Math.PI*t),dx);
- if(t===1){card.life=0;addWildStacks(m,1,false);}
+ if(t===1){card.life=0;addWildStacks(m,card.count,false);}
 }

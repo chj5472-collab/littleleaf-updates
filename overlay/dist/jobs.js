@@ -246,11 +246,12 @@ function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=basicPower(),d
    detonated=true;
    const stacks=m.cardStacks;
    m.cardStacks=0;
-   if(stacks>=12&&p.jobSkills.hiddenHand)returns.push(m);
+   const transfer=Math.floor(stacks/2);
+   if(transfer&&p.jobSkills.hiddenHand)returns.push({source:m,count:transfer});
    fx('cardTear',m.x,m.y-monsterHitHeight(m)*.54,1,.34);
    damageMob(m,id,Math.sign(m.x-p.x)||dir,power*cardSnapPercent(r)/100*stacks,0,false);
   }
-  for(const source of returns)releaseHiddenHand(source);
+  for(const {source,count} of returns)releaseHiddenHand(source,count);
   if(detonated)leafSound.play('cardBurst');
   return;
  }
