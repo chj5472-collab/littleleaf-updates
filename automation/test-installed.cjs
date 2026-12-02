@@ -138,28 +138,41 @@ async function verify(executablePath) {
       if(Math.abs(barrageLaunches[51]-barrageLaunches[0]-5)>1e-8)throw Error('Five-second firing window');
       for(let frame=0;frame<=360;frame++){
         action.elapsed=frame/60;updateCardBarrage(action);
-        if(strong.cardStacks!==Math.floor(action.pulses/4))throw Error('Stack timing');
+        if(strong.cardStacks!==action.pulses)throw Error('Stack timing');
       }
       const result=[action.pulses,strong.cardStacks,weak.hp,projectiles.some(r=>r.kind==='ricochetCard')];
-      action=null;projectiles=[];
+      const trial={...action,elapsed:0,pulses:0,hits:0,target:strong};
+      const fullDuration=trial.duration;
+      strong.alive=false;strong.king=true;
+      weak.hp=1e8;weak.cardStacks=0;
+      trial.elapsed=.6;updateCardBarrage(trial);
+      if(trial.target!==weak||weak.cardStacks!==1)throw Error('Boss to ordinary retarget');
+      weak.alive=false;
+      trial.elapsed=2;updateCardBarrage(trial);
+      const missed=trial.pulses-trial.hits;
+      if(trial.target||missed<1||trial.duration!==fullDuration)throw Error('Empty field interrupted barrage');
+      strong.alive=true;strong.cardStacks=0;
+      trial.elapsed=6;updateCardBarrage(trial);
+      if(trial.target!==strong||trial.pulses!==52||trial.hits!==52-missed||strong.cardStacks!==trial.hits-1)throw Error('Barrage reacquisition');
+      strong.king=false;action=null;projectiles=[];
       mobs=[strong];strong.cardStacks=0;
       const hp=strong.hp;
       const storm={x:strong.x-450,y:strong.y,dir:-1,age:0,pulses:0,life:1,amount:1};
       for(let tick=1;tick<=20;tick++){
         updateCardCyclone(storm,tick===1?.4:.2);
-        if(projectiles.length!==4||storm.pulses!==tick)throw Error('Four cards per cyclone tick');
+        if(projectiles.length!==(tick%2===0?4:0)||storm.pulses!==tick)throw Error('Four cards per cyclone tick');
         for(const card of projectiles){
           if(card.target!==strong)throw Error('Wrong cyclone target');
           updateOrbitShot(card,3);
         }
-        if(strong.cardStacks!==tick*4||strong.hp!==hp||projectiles.some(c=>c.life!==0))throw Error('Cyclone stack-only impact');
+        if(strong.cardStacks!==Math.floor(tick/2)*4||strong.hp!==hp||projectiles.some(c=>c.life!==0))throw Error('Cyclone stack-only impact');
         projectiles=[];
       }
       if(storm.life!==0)throw Error('Cyclone did not finish');
       return result;
     });
-    assert.deepEqual(ultimate,[52,13,20000,false]);
-    console.log('PASS: both cut-in audio tracks, skill-menu binding, highest-HP target, range gate and 52 hits / 13 stacks.');
+    assert.deepEqual(ultimate,[52,52,20000,false]);
+    console.log('PASS: both cut-in audio tracks, skill-menu binding, highest-HP target, range gate and 52 hits / 52 stacks, target reacquisition and 0.4-second cyclone volleys.');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();

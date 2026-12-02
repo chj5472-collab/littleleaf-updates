@@ -1196,7 +1196,7 @@ function updateCardCyclone(storm,dt){
    damageMob(m,'cardCyclone',storm.dir,storm.amount);
    if(m.alive)m.knock=knock;
   }
-  fireCycloneCards(storm);
+  if(storm.pulses%2===0)fireCycloneCards(storm);
  }
  if(storm.pulses===cycloneDuration/cycloneTick)storm.life=0;
 }
@@ -1302,28 +1302,37 @@ function selectCardBarrageTarget(){
 }
 function beginCardBarrage(a,target,rank){
  const dir=Math.sign(target.x-p.x)||p.dir;
- Object.assign(a,{target,dir,hit:true,pulses:0,duration:barrageLaunches[51]+barrageFlight+.42,cutin:true,wait:0,
+ Object.assign(a,{target,dir,hit:true,pulses:0,hits:0,duration:barrageLaunches[51]+barrageFlight+.42,cutin:true,wait:0,
   startX:p.x,endX:Math.max(35,Math.min(WORLD-35,target.x-dir*124)),
   amount:basicPower()*(45+5*rank)/100});
  p.dir=dir;
  playUltimateCutin(a,'assets/fighter/wildcard-'+(custom.gender==='female'?'female':'male')+'-fan.mp4');
 }
+function refreshBarrageTarget(a){
+ if(a.target?.alive&&a.target.hp>0&&mobs.includes(a.target))return;
+ a.target=selectCardBarrageTarget();
+ if(a.target)p.dir=a.dir=Math.sign(a.target.x-p.x)||a.dir;
+}
 function updateCardBarrage(a){
- const m=a.target;
- if(!m.alive||!mobs.includes(m)){a.duration=a.elapsed;return;}
  const approach=Math.min(1,a.elapsed/.24);
  p.x=a.startX+(a.endX-a.startX)*approach;
- while(a.pulses<52&&a.elapsed>=barrageLaunches[a.pulses]+barrageFlight&&m.alive){
+ refreshBarrageTarget(a);
+ while(a.pulses<52&&a.elapsed>=barrageLaunches[a.pulses]+barrageFlight){
   a.pulses++;
+  const m=a.target;
+  if(!m)continue;
+  a.hits++;
+  addWildStacks(m,1,false);
   damageMob(m,'cardBarrage',a.dir,a.amount,0,false,(a.pulses%4)*10);
-  if(m.alive&&a.pulses%4===0)addWildStacks(m,1,false);
   if(a.pulses===52)leafSound.play('cardBurst');
   else if(a.pulses%4===1)leafSound.play('cardWhistle');
+  if(!m.alive)refreshBarrageTarget(a);
  }
 }
 function drawCardBarrage(a){
- if(a.cutin||!a.target.alive)return;
- const t=a.elapsed,dir=a.dir,tx=a.target.x,ty=a.target.y-monsterHitHeight(a.target)*.52;
+ if(a.cutin)return;
+ const t=a.elapsed,dir=a.dir;
+ const tx=a.target?.x??p.x+160*dir,ty=a.target?a.target.y-monsterHitHeight(a.target)*.52:p.y-66;
  const sx=p.x+dir*25,sy=p.y-66;
  for(let i=0;i<52;i++){
   const u=(t-barrageLaunches[i])/barrageFlight;
@@ -1339,7 +1348,7 @@ function drawCardBarrage(a){
   ctx.fillStyle=trail;ctx.beginPath();ctx.moveTo(-36,0);ctx.lineTo(0,-3);ctx.lineTo(0,3);ctx.fill();ctx.restore();
   drawWildcardCard({x,y,angle:tangent,colorRow:i%2,age:u*barrageFlight},ace?1.5:1);
  }
- if(a.pulses>0){
+ if(a.hits>0&&a.target){
   ctx.save();ctx.translate(tx,ty);
   if(a.pulses===52){
    const phase=Math.min(1,(t-barrageLaunches[51]-barrageFlight)/.42);
@@ -1349,6 +1358,6 @@ function drawCardBarrage(a){
    ctx.strokeText('♠',0,0);ctx.fillStyle='#8b142e';ctx.fillText('♠',0,0);ctx.restore();
   }
   ctx.textAlign='center';ctx.font='bold 18px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#331622';ctx.fillStyle='#ffe8aa';
-  const label=a.pulses+' HIT';ctx.strokeText(label,0,-48);ctx.fillText(label,0,-48);ctx.restore();
+  const label=a.hits+' HIT';ctx.strokeText(label,0,-48);ctx.fillText(label,0,-48);ctx.restore();
  }
 }
