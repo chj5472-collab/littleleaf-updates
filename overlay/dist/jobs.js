@@ -32,6 +32,8 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
  if(id==='qiWave'&&(p.vy!==0||(p.y<GROUND&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12))))return false;
  if(id==='cardSnap'&&!mobs.some(m=>m.alive&&m.cardStacks>0)){msg('카드가 박힌 몬스터가 없어요.');return false;}
+ const handTarget=id==='deadHand'?selectDeadHandTarget():null;
+ if(id==='deadHand'&&!handTarget){msg('카드가 박힌 몬스터가 없어요.');return false;}
  const rainTarget=id==='waterRain'?rainPrimary():null;
  if(id==='waterRain'&&(!rainTarget||kingFight?.sticky)){msg(kingFight?.sticky?'점액에 붙잡혀 이동할 수 없어요.':'주변에 대상이 없어요.');return false;}
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
@@ -45,8 +47,13 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   action.duration=.42;action.hit=true;leafSound.play('cardOrbitDeal');
   projectiles.push({kind:'orbitDeck',life:1,age:0,timer:0,slots:Array.from({length:10},(_,i)=>i),amount:basicPower()*(40+6*rank)/100});
  }
+ if(id==='deadHand'){
+  Object.assign(action,{target:handTarget,targetX:handTarget.x,targetY:handTarget.y,
+   dir:Math.sign(handTarget.x-p.x)||p.dir,duration:2.2,impactAt:1.75});
+  p.dir=action.dir;
+ }
  if(id==='cardCyclone'){action.duration=.56;action.impactAt=.28;}
- if(id==='cardSpin'){action.duration=.96;action.hit=true;}
+ if(id==='cardSpin'){action.duration=.64;action.hit=true;}
  if(id==='cardSnap'){action.duration=.64;action.impactAt=.32;}
  if(id==='spiritBomb')beginSpiritBomb(action);
  if(id==='energyPalm'){action.duration=.48;action.impactAt=.22;}
@@ -208,6 +215,16 @@ function hitTwinMoon(a,finishing){
  }
 }
 function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=basicPower(),dir=a.dir,x=p.x,y=p.y;
+ if(id==='deadHand'){
+  const m=a.target;
+  if(!m?.alive||!mobs.includes(m)||!m.cardStacks)return;
+  const spent=m.cardStacks;
+  m.cardStacks=0;
+  damageMob(m,id,dir,power*spent*cardSnapPercent(r)/100,0,false);
+  leafSound.play('cardBurst');
+  if(m.alive)addWildStacks(m,12,false);
+  return;
+ }
  if(id==='cardCyclone'){
   projectiles.push({kind:id,x:Math.max(35,Math.min(WORLD-35,x+dir*166)),y,
    handX:x+dir*34,handY:y-62,dir,age:0,pulses:0,life:1,
@@ -223,14 +240,17 @@ function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=basicPower(),d
  if(id==='cardSnap'){
   leafSound.play('cardSnap');
   let detonated=false;
+  const returns=[];
   for(const m of mobs){
    if(!m.alive||!m.cardStacks)continue;
    detonated=true;
    const stacks=m.cardStacks;
    m.cardStacks=0;
+   if(stacks>=12&&p.jobSkills.hiddenHand)returns.push(m);
    fx('cardTear',m.x,m.y-monsterHitHeight(m)*.54,1,.34);
    damageMob(m,id,Math.sign(m.x-p.x)||dir,power*cardSnapPercent(r)/100*stacks,0,false);
   }
+  for(const source of returns)releaseHiddenHand(source);
   if(detonated)leafSound.play('cardBurst');
   return;
  }
@@ -323,6 +343,7 @@ function moveBackstep(action,previousElapsed){
 function updateJobCombat(dt){energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
 function incomingDamage(raw){return Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));}
 function drawJobCombat(){
+ if(action?.kind==='deadHand')drawDeadHand(action);
  if(action?.kind==='energyStream'||(action?.beamForm!=null&&action.hit))drawEnergyBeam(action);
  if(action?.qiForm!=null&&action.beamForm==null&&!action.hit&&action.elapsed>=action.impactAt*.45){
   const point=qiPalmOrigin(action);
@@ -340,6 +361,7 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
+ if(f.kind==='cardSpinBurst'){drawCardSpinBurst(f);continue;}
  if(f.kind==='orbitImpact'){
   if(typeof Image!=='undefined'){
    const im=portraitLayer('orbit-impact','projectiles');

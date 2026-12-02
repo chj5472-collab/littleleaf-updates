@@ -547,7 +547,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   if(hasBasicBolt(weapon))images.push(...['glint','rune','flight','impact'].map(part=>staffBoltArt(part,weapon==='distanceStaff',weapon==='spellbook',weapon==='orb')));
  }else if(isWildcard()){
   images=wildcardViews.map(view=>fighterImage('wild-'+view));
-  images.push(portraitLayer('wildcard-flight','projectiles'),portraitLayer('wildcard-stack','projectiles'),portraitLayer('orbit-impact','projectiles'),portraitLayer('card-cyclone','projectiles'),portraitLayer('ricochet-card','projectiles'),portraitLayer('card-tear','projectiles'));
+  images.push(portraitLayer('wildcard-flight','projectiles'),portraitLayer('wildcard-stack','projectiles'),portraitLayer('orbit-impact','projectiles'),portraitLayer('card-cyclone','projectiles'),portraitLayer('dead-hand','projectiles'),portraitLayer('dead-draw','projectiles'),portraitLayer('ricochet-card','projectiles'),portraitLayer('card-tear','projectiles'));
   images.push(...['chain-impact','gale-trail','flash-fx','sky-fx'].map(fighterImage));
  }else if(p.job==='fighter'){
   const views=['front','side','motion','belt','skills','chain','gale','flashStep','skybreaker',
@@ -1146,6 +1146,10 @@ function hud(){
 function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const backstepping=action?.kind==='windStep';if(action){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
+ if(action.kind==='deadHand'&&action.target.alive){
+  action.targetX=action.target.x;action.targetY=action.target.y;
+  if(previousElapsed<.55&&action.elapsed>=.55)leafSound.play('cardSnap');
+ }
  if(action.kind==='cardSpin')updateCardSpin(action,previousElapsed);
  if(action.kind==='spiritBomb')updateSpiritBomb(action);
  if(action.kind==='energyStream')advanceEnergyStream(action);
@@ -1181,7 +1185,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  if(!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;diagonalJumpDirection=0;}}
 if(action?.motion&&!kingFight?.sticky)moveFighterAttack(action);
 updateKingAttacks(dt);
-for(const r of projectiles){if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;r.life-=dt;
+for(const r of projectiles){if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;r.life-=dt;
  if((r.gold||r.bluePierce)&&r.kind==='piercing'&&r.life>0){
   const age=r.startLife-r.life;
   if(age>=(r.nextFlightSound??.09)){
@@ -1203,10 +1207,7 @@ if(r.staffBolt){
  fx('staffBoltImpact',Math.max(target.x-22,Math.min(target.x+22,r.x)),Math.max(target.y-68,Math.min(target.y+8,r.y)),r.dir,.22,r.gold,r.blue,r.purple);
  leafSound.play('staffBoltImpact');
 }
-if(r.kind==='wildcardCard'){
- if(!r.spinTargets)addWildStacks(target,1);
- else if(!r.spinTargets.has(target)){r.spinTargets.add(target);addWildStacks(target,3);}
-}
+if(r.kind==='wildcardCard')addWildStacks(target,1);
 damageMob(target,r.kind==='wildcardCard'?'basic':r.kind||'rock',r.dir,r.amount??damage('rock'),0,!r.staffBolt);r.hits.add(target);if(r.hits.size>=(r.pierce||1)){r.life=0;break;}}}projectiles=projectiles.filter(r=>r.life>0);
 const mobArt=MAPS[p.map].monsterArt,oni=mobArt?.oni;
 for(const m of mobs){if(m.alive&&rainHolds(m))continue;if(!m.alive){m.t-=dt;m.death=Math.max(0,m.death-dt);m.x+=m.knock*dt;m.knock*=Math.exp(-10*dt);if(m.t<=0&&!m.king&&!m.kingMinion){m.alive=true;Object.assign(m,trainingStats());m.maxHP=m.hp;m.burn=null;m.shock=0;m.x=m.home;m.stun=0;m.hurt=0;m.recoil=0;m.knock=0;}continue;}tickBurn(m,dt);if(!m.alive)continue;if(m.king){m.hurt=Math.max(0,m.hurt-dt);m.knock=0;continue;}m.shock=Math.max(0,(m.shock||0)-dt);m.stun=Math.max(0,(m.stun||0)-dt);m.hurt=Math.max(0,m.hurt-dt);m.recoil*=Math.exp(-10*dt);const beforePatrol=m.x;m.x+=m.knock*dt;m.knock*=Math.exp(-9*dt);if(m.hurt<=0&&m.stun<=0&&m.oniStrike==null){if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*dt;else m.x+=(m.home+Math.sin(time*.7+m.seed)*52-m.x)*Math.min(1,dt*2);}m.x=m.kingMinion?Math.max(40,Math.min(WORLD-40,m.x)):Math.max(500,Math.min(WORLD-280,m.x));if(mobArt){
@@ -2045,6 +2046,7 @@ function drawThrownStone(r){
 }
 function drawAdventureObjects(){drawJobCombat();for(const projectile of projectiles){
  if(projectile.kind==='cardCyclone'){drawCardCyclone(projectile);continue;}
+ if(projectile.kind==='hiddenReturn'){drawWildcardCard(projectile);continue;}
  if(projectile.kind==='ricochetCard'){drawRicochet(projectile);continue;}
  if(projectile.kind==='orbitDeck'){for(const slot of projectile.slots)drawWildcardCard(orbitCardPose(projectile,slot));continue;}
  if(projectile.kind==='orbitShot'||projectile.kind==='wildcardCard'){drawWildcardCard(projectile);continue;}

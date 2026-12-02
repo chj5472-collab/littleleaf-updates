@@ -70,10 +70,12 @@ const JOB_SKILLS={
 };
 Object.assign(JOB_SKILLS,{waterSurface:{name:'수면 베기',min:10,max:5,type:'active',mp:12,cd:1.5,desc:r=>'전방 최대 2마리를 각각 2회 베기'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterSurface',r)*100)+'%'},waterWheel:{name:'물방아',min:12,max:4,type:'active',mp:16,cd:3,desc:r=>'앞으로 도약하며 주변을 3회 베기'+' · 타격당 공격력 '+Math.round(wheelHitMultiplier(r)*100)+'%'},waterDance:{name:'굽이춤',min:16,max:4,type:'active',mp:22,cd:4,desc:r=>'가까운 적에게 순보하며 3회 베기 · 한 적에게는 좌우 교차'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterDance',r)*100)+'%'},waterTide:{name:'들이찬 파도',min:20,max:4,type:'active',mp:28,cd:5,desc:r=>'짧게 돌진해 발도하고 화면 절반을 휩쓰는 파도로 4회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterTide',r)*100)+'%'},waterRain:{name:'가뭄의 단비',min:25,max:4,type:'active',mp:35,cd:7,desc:r=>'화면 안에서 현재 체력이 가장 높은 적에게 순간이동 · 검이 지나가는 경로 위아래의 적을 최대 5마리까지 멈추고 착지 후 1회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterRain',r)*100)+'%'}});
 Object.assign(JOB_SKILLS,{
- cardTempo:{name:'카드 템포',min:30,max:5,type:'passive',icon:'projectiles/ricochet-card',desc:r=>'기본공격 10회 시 공속 '+(100+20*r)+'% · 10초 지속, 기본공격 시 갱신 · 5스택 이상인 적에 스택 부여 시 20% 확률로 카드가 튕겨 공격력 60% 피해 및 1스택 · 마스터 시 공격력 +10%'},
+ cardTempo:{name:'카드 템포',min:30,max:5,type:'passive',icon:'projectiles/ricochet-card',desc:r=>'기본공격 10회 시 공속 '+(100+20*r)+'% · 10초 지속, 기본공격 시 갱신 · 기본공격 2장 '+(12*r)+'% / 3장 '+(2*r)+'% · 마스터 시 공격력 +10%'},
+ hiddenHand:{name:'히든 패',min:30,max:1,type:'passive',icon:'hiddenHand',desc:()=>'5스택 이상인 적에 스택 부여 시 30% 확률로 카드가 튕겨 공격력 60% 피해 및 1스택 · 스냅으로 12스택 이상 폭발 시 7장 반환 · 처치 시 생존 적에게 무작위 분배'},
+ deadHand:{name:'데드맨즈 핸드',min:30,max:5,mp:26,cd:10,type:'active',desc:r=>'최다 스택 적을 조준 · 동률은 현재 HP 우선 · 전 스택 소모, 장당 공격력 '+cardSnapPercent(r)+'% · 생존 시 12스택 반환'},
  cardCyclone:{name:'카드 회오리',min:30,max:5,mp:24,cd:8,type:'active',desc:r=>'전방에 4초간 카드 회오리 생성 · 0.5초마다 범위 내 모든 적에게 공격력 '+(40+8*r)+'% 피해 및 1스택'},
- cardOrbit:{name:'카드 오빗',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'카드 10장 소환 · 0.5초마다 현재 HP가 높은 적 추격 · 재사용 시 남은 카드 일제 발사 · 적중 시 공격력 '+(40+6*r)+'% 및 2스택'},
- cardSpin:{name:'카드 스핀',icon:'projectiles/wildcard-stack',min:30,max:5,mp:16,cd:4,type:'active',desc:r=>'전진하며 두 번 회전 · 회전마다 8방향으로 카드 발사 · 적중한 적에게 회전당 3스택 · 한 장당 공격력 '+(40+6*r)+'%'},
+ cardOrbit:{name:'카드 오빗',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'카드 10장 소환 · 0.3초마다 현재 HP가 높은 적 추격 · 재사용 시 남은 카드 일제 발사 · 적중 시 공격력 '+(40+6*r)+'% 및 2스택'},
+ cardSpin:{name:'카드 스핀',icon:'projectiles/wildcard-stack',min:30,max:5,mp:16,cd:4,type:'active',desc:r=>'전진하며 두 번 회전 · 회전마다 주변 최대 5마리를 한 번씩 타격 · 적중당 3스택 · 타격당 공격력 '+(40+6*r)+'%'},
  cardSnap:{name:'카드 스냅',icon:'projectiles/wildcard-stack',min:30,max:5,mp:12,cd:3,type:'active',desc:r=>'카드가 박힌 모든 몬스터의 스택을 소모 · 카드 한 장당 공격력 '+cardSnapPercent(r)+'%'},
  spiritBomb:{name:'원기옥',min:50,max:6,mp:150,cd:60,type:'active',hits:8,maxTargets:10,desc:r=>'전방 지면에서 폭발 · 최대 10마리 · 타격당 공격력 '+qiPercent('spiritBomb',r)+'% × 8타'},
  energyPalm:{name:'에너지파',min:44,max:15,mp:70,cd:20,duration:10,speed:1.15,type:'active',desc:r=>'10초간 공격속도 +15% · 강화 기본공격 최대 3마리, '+qiPercent('energyPalm',r)+'% × 2타 · 재입력 시 3초간 0.2초마다 최대 5마리에 '+qiPercent('energyPalm',r,true)+'%'},
@@ -94,7 +96,7 @@ const qiCycleRecovery=rank=>5*rank;
 const qiCycleMaxMP=rank=>30*rank;
 const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energyPalm','spiritBomb'];
 const cardSnapPercent=rank=>20+10*rank;
-function advancementSkills(){return isQiMaster()?qiMasterSkills:isWildcard()?['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone']:[];}
+function advancementSkills(){return isQiMaster()?qiMasterSkills:isWildcard()?['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand']:[];}
 function advancementPoints(){
  if(isQiMaster())return qiPoints();
  if(!isWildcard()||p.level<30)return 0;

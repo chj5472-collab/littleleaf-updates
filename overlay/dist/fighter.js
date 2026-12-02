@@ -192,12 +192,14 @@ function fighterEightFrameSkillPose(attack){
  if(motion)return motion.starts.filter(start=>attack.elapsed>=start).length;
  return attack.elapsed>.61?7:attack.elapsed>.56?6:attack.chainFrame??0;
 }
-const wildcardViews=['cardCyclone','cardOrbit','cardSpin','front','side','jump','rock','punch',...Object.keys(wildcardMotionHeights),...Object.keys(wildcardSkillHeights)];
+const wildcardViews=['deadHand','cardCyclone','cardOrbit','cardSpin','front','side','jump','rock','punch',...Object.keys(wildcardMotionHeights),...Object.keys(wildcardSkillHeights)];
 let nextWildcardBasic=1;
 function isWildcard(){return p.job==='fighter'&&p.secondJob==='wildcard';}
 function drawWildcard(g,x,y,scale,walk,attack){
  let view='side',frame=0;
- if(attack?.kind==='cardCyclone'){
+ if(attack?.kind==='deadHand'){
+  view='deadHand';frame=attack.elapsed<.22?0:attack.elapsed<.49?1:attack.elapsed<.66?2:3;
+ }else if(attack?.kind==='cardCyclone'){
   view='cardCyclone';frame=Math.min(3,Math.floor(4*attack.elapsed/attack.duration));
  }else if(attack?.kind==='cardOrbit'){
   view='cardOrbit';frame=attack.command?3:Math.min(2,Math.floor(attack.elapsed*3/attack.duration));
@@ -227,9 +229,9 @@ function drawWildcard(g,x,y,scale,walk,attack){
  if(!image?.naturalWidth)return false;
  const height=124*scale/.85;
  g.save();g.translate(x,y);g.scale(attack?.dir??p.dir,1);g.imageSmoothingEnabled=false;
- if(view==='cardOrbit'||view==='cardCyclone'){
+ if(view==='cardOrbit'||view==='cardCyclone'||view==='deadHand'){
   const w=image.naturalWidth/4,h=image.naturalHeight;
-  const unit=height/(view==='cardCyclone'?h-12:custom.gender==='female'?393:380);
+  const unit=height/(view==='deadHand'?h*.9:view==='cardCyclone'?h-12:custom.gender==='female'?393:380);
   g.drawImage(image,frame*w,0,w,h,-w*unit/2,-(h-5)*unit,w*unit,h*unit);
  }else if(view==='cardSpin'||wildcardSkillHeights[view]){
   const unit=height/(view==='cardSpin'?298:wildcardSkillHeights[view][custom.gender==='female'?1:0]);
@@ -257,9 +259,25 @@ function launchWildcardCard(attack){
  const female=custom.gender==='female';
  const [handX,handY]=wildcardReleaseHands[female?'female':'male'][variant-1];
  const unit=124*fieldArtScale.player/wildcardMotionHeights['basic'+variant][female?1:0];
- addPlayerProjectile({kind:'wildcardCard',dir:attack.dir,x:p.x+attack.dir*(handX-128)*unit,
-  y:p.y+(handY-220)*unit,fieldOrigin:true,forwardOrigin:p.x,
-  colorRow:Math.random()<.5?0:1,vx:attack.dir*720,life:.65,trail:[],amount:damage('basic')});
+ const rank=cardTempoRank(),roll=rank?Math.random():1;
+ const count=roll<rank*.02?3:roll<rank*.14?2:1;
+ for(let i=0;i<count;i++){
+  const offset=i===0?0:i===1?-8:8;
+  addPlayerProjectile({kind:'wildcardCard',dir:attack.dir,x:p.x+attack.dir*(handX-128)*unit,
+  y:p.y+(handY-220)*unit+offset,fieldOrigin:true,forwardOrigin:p.x,
+  colorRow:Math.random()<.5?0:1,vx:attack.dir*(720-i*45),life:.65,trail:[],amount:damage('basic')});
+ }
+}
+const spinTravelRadius=240*.48*1.5;
+const spinHitRadius=(spinTravelRadius+18)*1.10;
+function drawCardSpinBurst(burst){
+ const age=burst.max-burst.life;
+ const radius=spinTravelRadius*age/burst.max;
+ for(let i=0;i<8;i++){
+  const angle=i*Math.PI/4;
+  drawWildcardCard({x:burst.x+Math.cos(angle)*radius,y:burst.y+Math.sin(angle)*radius,
+   angle,colorRow:i%2,age},1.5);
+ }
 }
 function updateCardSpin(attack,previous){
  const end=Math.min(attack.elapsed,attack.duration);
@@ -270,24 +288,33 @@ function updateCardSpin(attack,previous){
   const release=phase*attack.duration;
   if(previous>=release||end<release)continue;
   const x=xAt(release),y=p.y-60*fieldArtScale.player;
-  const spinTargets=new Set();
-  for(let i=0;i<8;i++){
-   const angle=i*Math.PI/4;
-   addPlayerProjectile({kind:'wildcardCard',angle,spinTargets,dir:Math.sign(Math.cos(angle))||attack.dir,
-    x,y,vx:Math.cos(angle)*240,vy:Math.sin(angle)*240,colorRow:i%2,
-    fieldOrigin:true,life:.48,trail:[],amount:basicPower()*(40+6*p.jobSkills.cardSpin)/100});
+  fx('cardSpinBurst',x,y,attack.dir,.32);
+  const targets=[];
+  for(const m of mobs){
+   if(!m.alive)continue;
+   const height=monsterHitHeight(m);
+   const dx=Math.max(0,Math.abs(m.x-x)-monsterHitHalfWidth(m,height));
+   const dy=Math.max(0,m.y-height-y,y-m.y);
+   if(Math.hypot(dx,dy)<=spinHitRadius)targets.push(m);
+  }
+  const distance=m=>Math.hypot(m.x-x,m.y-monsterHitHeight(m)/2-y);
+  targets.sort((a,b)=>distance(a)-distance(b));
+  const amount=basicPower()*(40+6*p.jobSkills.cardSpin)/100;
+  for(const m of targets.slice(0,5)){
+   addWildStacks(m,3);
+   damageMob(m,'cardSpin',Math.sign(m.x-x)||attack.dir,amount);
   }
   leafSound.play('cardSpinSweep');
  }
  p.x=xAt(end);
 }
-function drawWildcardCard(card){
+function drawWildcardCard(card,scale=1){
  if(typeof Image==='undefined')return;
  const image=portraitLayer('wildcard-flight','projectiles');
  if(!image.complete||!image.naturalWidth)return;
  const frame=Math.floor((card.age??(card.startLife-card.life))*16)%4;
  ctx.save();ctx.translate(card.x,card.y);if(card.angle!=null)ctx.rotate(card.angle);else ctx.scale(card.dir,1);ctx.imageSmoothingEnabled=false;
- ctx.drawImage(image,frame*320,card.colorRow*192,320,192,-22,-10,34,20);
+ ctx.drawImage(image,frame*320,card.colorRow*192,320,192,-22*scale,-10*scale,34*scale,20*scale);
  ctx.restore();
 }
 function isQiMaster(){return p.job==='fighter'&&p.secondJob==='qigong';}
@@ -1044,12 +1071,13 @@ function fireOrbitCards(deck,all){
  leafSound.play(all?'cardSalvo':'cardWhistle');
  return true;
 }
+const orbitInterval=.3;
 function updateOrbitDeck(deck,dt){
  deck.age+=dt;
  deck.timer+=dt;
- while(deck.slots.length&&deck.timer>=.5){
-  if(!fireOrbitCards(deck,false)){deck.timer=.5;break;}
-  deck.timer-=.5;
+ while(deck.slots.length&&deck.timer+1e-9>=orbitInterval){
+  if(!fireOrbitCards(deck,false)){deck.timer=orbitInterval;break;}
+  deck.timer=Math.max(0,deck.timer-orbitInterval);
  }
 }
 function updateOrbitShot(card,dt){
@@ -1090,7 +1118,7 @@ function cardTempoSpeed(){return cardTempoRemaining>0?1+cardTempoRank()*.2:1;}
 function addWildStacks(source,count,canBounce=true){
  const before=source.cardStacks||0;
  source.cardStacks=before+count;
- if(!canBounce||!cardTempoRank()||before<5||Math.random()>=.2)return;
+ if(!canBounce||!isWildcard()||!p.jobSkills.hiddenHand||before<5||Math.random()>=.30)return;
  const others=mobs.filter(m=>m!==source&&m.alive&&m.hp>0);
  const eligible=others.filter(m=>(m.cardStacks||0)<source.cardStacks);
  if(others.length&&!eligible.length)return;
@@ -1122,7 +1150,7 @@ function drawRicochet(card){
 }
 
 const cycloneTravel=.20,cycloneDuration=4,cycloneTick=.5;
-const cycloneWidth=218,cycloneHeight=255;
+const cycloneWidth=327,cycloneHeight=255;
 function updateCardCyclone(storm,dt){
  storm.age+=storm.firstStep??dt;
  storm.firstStep=null;
@@ -1135,8 +1163,7 @@ function updateCardCyclone(storm,dt){
    if(!m.alive)continue;
    const h=monsterHitHeight(m);
    if(m.y-h>storm.y||m.y<storm.y-cycloneHeight)continue;
-   const elevation=Math.max(0,Math.min(1,(storm.y-m.y+h*.5)/cycloneHeight));
-   const radius=cycloneWidth*(.19+.31*elevation);
+   const radius=cycloneWidth*.55;
    if(Math.abs(m.x-storm.x)>radius+monsterHitHalfWidth(m,h))continue;
    addWildStacks(m,1);
    const knock=m.knock;
@@ -1166,4 +1193,66 @@ function drawCardCyclone(storm){
  ctx.globalAlpha*=Math.max(0,Math.min(1,(cycloneDuration-elapsed)/.18));
  ctx.drawImage(im,frame%4*w,Math.floor(frame/4)*h,w,h,-cycloneWidth*grow/2,-cycloneHeight*grow,cycloneWidth*grow,cycloneHeight*grow);
  ctx.restore();
+}
+
+function selectDeadHandTarget(){
+ let best=null;
+ for(const m of mobs){
+  if(!m.alive||!m.cardStacks)continue;
+  if(!best||m.cardStacks>best.cardStacks||(m.cardStacks===best.cardStacks&&m.hp>best.hp))best=m;
+ }
+ return best;
+}
+const deadHandFrames=[0,0,1,2,3,3,4,4,5,5,5,6,6,7,7,8,9,9,9,10,10,11,11,11,11];
+function drawDeadHand(a){
+ if(typeof Image==='undefined')return;
+ const t=a.elapsed,hand=t>=.95;
+ if(t<.18||(t>=.92&&!hand))return;
+ const image=portraitLayer(hand?'dead-hand':'dead-draw','projectiles');
+ if(!image.naturalWidth)return;
+ const w=image.naturalWidth/4,h=image.naturalHeight/(hand?3:1);
+ let x=a.targetX,y=a.targetY,size,frame;
+ if(hand){
+  frame=deadHandFrames[Math.min(24,Math.floor((t-.95)*20+1e-8))];
+  size=a.target.king?390:260;
+ }else{
+  frame=t<.38?0:t<.52?1:t<.66?2:3;
+  const progress=Math.min(1,Math.max(0,(t-.38)/.14));
+  x+=(p.x+44*a.dir-x)*progress;
+  y-=a.target.king?118:42;
+  y+=(p.y-76-y)*progress;
+  size=frame===3?54:46;
+ }
+ ctx.save();ctx.translate(x,y);ctx.scale(a.dir,1);
+ ctx.drawImage(image,frame%4*w,Math.floor(frame/4)*h,w,h,-size/2,-size,size,size);
+ ctx.restore();
+}
+
+function randomHiddenTarget(){
+ const living=mobs.filter(m=>m.alive&&m.hp>0);
+ return living.length?living[Math.floor(Math.random()*living.length)]:null;
+}
+function releaseHiddenHand(source){
+ for(let i=0;i<7;i++){
+  const target=source.alive?source:randomHiddenTarget();
+  if(!target)return;
+  const x=source.x+(i-3)*12,y=source.y-monsterHitHeight(source)*.54;
+  projectiles.push({kind:'hiddenReturn',target,x,y,startX:x,startY:y,age:0,life:1,
+   duration:.48,lift:40+12*(3-Math.abs(i-3)),colorRow:i%2,dir:p.dir,angle:0});
+ }
+}
+function updateHiddenReturn(card,dt){
+ if(!card.target.alive){
+  card.target=randomHiddenTarget();
+  if(!card.target){card.life=0;return;}
+  card.startX=card.x;card.startY=card.y;card.age=0;
+ }
+ const m=card.target;
+ card.age+=dt;
+ const t=Math.min(1,card.age/card.duration),dx=m.x-card.startX;
+ const dy=m.y-monsterHitHeight(m)*.54-card.startY;
+ card.x=card.startX+dx*t;
+ card.y=card.startY+dy*t-card.lift*Math.sin(Math.PI*t);
+ card.angle=Math.atan2(dy-card.lift*Math.PI*Math.cos(Math.PI*t),dx);
+ if(t===1){card.life=0;addWildStacks(m,1,false);}
 }
