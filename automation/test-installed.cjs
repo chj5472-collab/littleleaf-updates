@@ -135,12 +135,28 @@ async function verify(executablePath) {
       ACTIONS[controlOnKey('KeyJ')]();
       if(!action?.cutin||action.target!==strong||!$('spiritCutin').src.includes('wildcard-female-fan'))throw Error('Bound key cast on ordinary monster');
       closeSpiritCutin();action.cutin=false;
-      for(let frame=0;frame<241;frame++){
+      if(Math.abs(barrageLaunches[51]-barrageLaunches[0]-5)>1e-8)throw Error('Five-second firing window');
+      for(let frame=0;frame<=360;frame++){
         action.elapsed=frame/60;updateCardBarrage(action);
         if(strong.cardStacks!==Math.floor(action.pulses/4))throw Error('Stack timing');
       }
       const result=[action.pulses,strong.cardStacks,weak.hp,projectiles.some(r=>r.kind==='ricochetCard')];
-      action=null;return result;
+      action=null;projectiles=[];
+      mobs=[strong];strong.cardStacks=0;
+      const hp=strong.hp;
+      const storm={x:strong.x-450,y:strong.y,dir:-1,age:0,pulses:0,life:1,amount:1};
+      for(let tick=1;tick<=20;tick++){
+        updateCardCyclone(storm,tick===1?.4:.2);
+        if(projectiles.length!==4||storm.pulses!==tick)throw Error('Four cards per cyclone tick');
+        for(const card of projectiles){
+          if(card.target!==strong)throw Error('Wrong cyclone target');
+          updateOrbitShot(card,3);
+        }
+        if(strong.cardStacks!==tick*4||strong.hp!==hp||projectiles.some(c=>c.life!==0))throw Error('Cyclone stack-only impact');
+        projectiles=[];
+      }
+      if(storm.life!==0)throw Error('Cyclone did not finish');
+      return result;
     });
     assert.deepEqual(ultimate,[52,13,20000,false]);
     console.log('PASS: both cut-in audio tracks, skill-menu binding, highest-HP target, range gate and 52 hits / 13 stacks.');

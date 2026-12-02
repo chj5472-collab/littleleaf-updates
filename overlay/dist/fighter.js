@@ -200,7 +200,7 @@ function drawWildcard(g,x,y,scale,walk,attack){
  if(attack?.kind==='cardBarrage'){
   view='cardBarrage';
   const t=attack.elapsed;
-  frame=t<.24?Math.min(3,Math.floor(t/.06)):t<2.78?4+Math.floor((t-.24)*22)%8:t<3.18?12:t<3.32?13:t<3.62?14:15;
+  frame=t<.24?Math.min(3,Math.floor(t/.06)):t<barrageLaunches[50]?4+Math.floor((t-.24)*14)%8:t<barrageLaunches[51]?12:t<barrageLaunches[51]+.12?13:t<barrageLaunches[51]+barrageFlight+.1?14:15;
  }else if(attack?.kind==='deadHand'){
   view='deadHand';frame=attack.elapsed<.22?0:attack.elapsed<.49?1:attack.elapsed<.66?2:3;
  }else if(attack?.kind==='cardCyclone'){
@@ -1087,10 +1087,14 @@ function updateOrbitDeck(deck,dt){
   deck.timer=Math.max(0,deck.timer-orbitInterval);
  }
 }
+function randomCycloneTarget(){
+ const candidates=mobs.filter(m=>m.alive&&m.hp>0);
+ return candidates[Math.floor(Math.random()*candidates.length)];
+}
 function updateOrbitShot(card,dt){
  card.age+=dt;
  if(!card.target?.alive||card.target.hp<=0){
-  card.target=orbitTarget(card.x,card.y)||orbitTarget(p.x,p.y-58);
+  card.target=card.kind==='cycloneShot'?randomCycloneTarget():orbitTarget(card.x,card.y)||orbitTarget(p.x,p.y-58);
   if(!card.target){card.life=0;return;}
  }
  const m=card.target,dx=m.x-card.x,dy=m.y-monsterHitHeight(m)/2-card.y;
@@ -1100,6 +1104,10 @@ function updateOrbitShot(card,dt){
   card.x+=dx*step/distance;card.y+=dy*step/distance;return;
  }
  card.life=0;
+ if(card.kind==='cycloneShot'){
+  addWildStacks(m,1,false);
+  return;
+ }
  leafSound.play('cardBurst');
  fx('orbitImpact',m.x,m.y-monsterHitHeight(m)/2,1,.30);
  addWildStacks(m,2);
@@ -1158,6 +1166,17 @@ function drawRicochet(card){
 
 const cycloneTravel=.20,cycloneDuration=4,cycloneTick=.2;
 const cycloneWidth=327,cycloneHeight=255;
+// World-space offsets stay on the same sides when the caster faces left.
+const cycloneCardPorts=[[-.33,-.80],[-.48,-.45],[.33,-.80],[.48,-.45]];
+function fireCycloneCards(storm){
+ for(const [side,top] of cycloneCardPorts){
+  const target=randomCycloneTarget();
+  if(!target)return;
+  const x=storm.x+side*cycloneWidth,y=storm.y+top*cycloneHeight;
+  projectiles.push({kind:'cycloneShot',x,y,target,life:1,age:0,colorRow:side<0?0:1,
+   angle:Math.atan2(target.y-monsterHitHeight(target)/2-y,target.x-x)});
+ }
+}
 function updateCardCyclone(storm,dt){
  storm.age+=storm.firstStep??dt;
  storm.firstStep=null;
@@ -1177,6 +1196,7 @@ function updateCardCyclone(storm,dt){
    damageMob(m,'cardCyclone',storm.dir,storm.amount);
    if(m.alive)m.knock=knock;
   }
+  fireCycloneCards(storm);
  }
  if(storm.pulses===cycloneDuration/cycloneTick)storm.life=0;
 }
@@ -1266,7 +1286,7 @@ function updateHiddenReturn(card,dt){
 // Launch time and contact time share one clock for the visible deck and its hits.
 const barrageFlight=.34;
 const barrageLaunches=Array.from({length:52},(_,i)=>
- i===51?3.18:.24+2.18*(1-Math.pow(1-i/50,1.32)));
+ i===51?5.24:.24+4.72*i/50);
 function selectCardBarrageTarget(){
  const radius=5*124*fieldArtScale.player;
  let target=null,nearest=Infinity;
@@ -1282,7 +1302,7 @@ function selectCardBarrageTarget(){
 }
 function beginCardBarrage(a,target,rank){
  const dir=Math.sign(target.x-p.x)||p.dir;
- Object.assign(a,{target,dir,hit:true,pulses:0,duration:3.94,cutin:true,wait:0,
+ Object.assign(a,{target,dir,hit:true,pulses:0,duration:barrageLaunches[51]+barrageFlight+.42,cutin:true,wait:0,
   startX:p.x,endX:Math.max(35,Math.min(WORLD-35,target.x-dir*124)),
   amount:basicPower()*(45+5*rank)/100});
  p.dir=dir;

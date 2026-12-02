@@ -1187,7 +1187,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  if(!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;diagonalJumpDirection=0;}}
 if(action?.motion&&!kingFight?.sticky)moveFighterAttack(action);
 updateKingAttacks(dt);
-for(const r of projectiles){if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;r.life-=dt;
+for(const r of projectiles){if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'||r.kind==='cycloneShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;r.life-=dt;
  if((r.gold||r.bluePierce)&&r.kind==='piercing'&&r.life>0){
   const age=r.startLife-r.life;
   if(age>=(r.nextFlightSound??.09)){
@@ -2051,7 +2051,7 @@ function drawAdventureObjects(){drawJobCombat();for(const projectile of projecti
  if(projectile.kind==='hiddenReturn'){drawWildcardCard(projectile);continue;}
  if(projectile.kind==='ricochetCard'){drawRicochet(projectile);continue;}
  if(projectile.kind==='orbitDeck'){for(const slot of projectile.slots)drawWildcardCard(orbitCardPose(projectile,slot));continue;}
- if(projectile.kind==='orbitShot'||projectile.kind==='wildcardCard'){drawWildcardCard(projectile);continue;}
+ if(projectile.kind==='orbitShot'||projectile.kind==='cycloneShot'||projectile.kind==='wildcardCard'){drawWildcardCard(projectile);continue;}
  if(projectile.kind==='qiVortex'){
   const age=projectile.startLife-projectile.life;
   const size=age<vortexFlight?84:Math.min(330,84+(age-vortexFlight)*1550);
