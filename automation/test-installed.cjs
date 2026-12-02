@@ -35,16 +35,16 @@ async function verify(executablePath) {
   try {
     let page = await launch();
     for (const expected of [true, false]) {
-      // F11 is handled by Electron's native window before renderer input.
-      await app.evaluate(({ BrowserWindow }) => {
-        const win = BrowserWindow.getAllWindows()[0];
-        win.show();
-        win.focus();
-        win.webContents.focus();
+      // Hosted Windows has no interactive desktop. Deliver the Electron input
+      // event to the installed handler and check the actual BrowserWindow state.
+      const consumed = await app.evaluate(({ BrowserWindow }) => {
+        const contents = BrowserWindow.getAllWindows()[0].webContents;
+        let consumed = false;
+        const event = { preventDefault() { consumed = true; } };
+        contents.emit('before-input-event', event, { key: 'F11', type: 'keyDown', isAutoRepeat: false });
+        return consumed;
       });
-      const pid = app.process().pid;
-      const command = `$ws = New-Object -ComObject WScript.Shell; if (!$ws.AppActivate(${pid})) { throw 'Cannot focus game window' }; Start-Sleep -Milliseconds 250; $ws.SendKeys('{F11}')`;
-      require('node:child_process').execFileSync('powershell.exe', ['-NoProfile', '-Command', command]);
+      assert.equal(consumed, true);
       const deadline = Date.now() + 8000;
       while (await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isFullScreen()) !== expected) {
         assert.ok(Date.now() < deadline, 'Native F11 should set fullscreen to ' + expected);
