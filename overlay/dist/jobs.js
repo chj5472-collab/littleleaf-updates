@@ -6,7 +6,7 @@ function setFirstJob(id){
  p.secondJob=null;
 }
 function advanceJob(id){if(!started||p.level<10||p.job||!JOBS[id]||menuOpen!=='mentor'||selectedJob!==id||nearbyMentor()!==id)return false;setFirstJob(id);p.hp=maxHP();p.mp=maxMP();jobCooldowns={};jobEvents=[];jobFX=[];guardTime=0;selectedJob=null;skillTab='job';closeMenu();advancementStarted=performance.now();prepareChangedPlayerArt();save();refreshMenus();hud();msg(JOBS[id].name+' 전직 완료 · 직업 SP +1 · 인벤토리에 장비 지급');return true;}
-function learnJobSkill(id){const def=JOB_SKILLS[id];if(!started||!p.job||!jobSkillIds().includes(id)||!def||p.level<qiRequiredLevel(id,(p.jobSkills[id]||0)+1)||(advancementSkills().includes(id)?advancementPoints():jobPoints())<1||p.jobSkills[id]>=def.max)return false;const oldHP=maxHP(),oldMP=maxMP();p.jobSkills[id]++;if(p.jobSkills[id]===1)learnedQuickSkill(id);p.hp=Math.min(maxHP(),p.hp+maxHP()-oldHP);p.mp=Math.min(maxMP(),p.mp+maxMP()-oldMP);save();refreshMenus();hud();return true;}
+function learnJobSkill(id){const def=JOB_SKILLS[id];if(!started||!p.job||!jobSkillIds().includes(id)||!def||p.level<qiRequiredLevel(id,(p.jobSkills[id]||0)+1)||(advancementSkills().includes(id)?advancementPoints():jobPoints())<1||p.jobSkills[id]>=def.max)return false;const oldHP=maxHP(),oldMP=maxMP();p.jobSkills[id]=(p.jobSkills[id]||0)+1;if(p.jobSkills[id]===1)learnedQuickSkill(id);p.hp=Math.min(maxHP(),p.hp+maxHP()-oldHP);p.mp=Math.min(maxMP(),p.mp+maxMP()-oldMP);save();refreshMenus();hud();return true;}
 function useJobSlot(index){const id=activeJobSkills()[index];if(id)castJobSkill(id);else if(!p.job)msg('Lv.10부터 파란 포탈 너머의 교관에게 전직할 수 있어요.');}
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='cardOrbit'&&started&&!menuOpen&&rank&&isWildcard()&&equippedWeapon()){
@@ -32,6 +32,8 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
  if(id==='qiWave'&&(p.vy!==0||(p.y<GROUND&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12))))return false;
  if(id==='cardSnap'&&!mobs.some(m=>m.alive&&m.cardStacks>0)){msg('카드가 박힌 몬스터가 없어요.');return false;}
+ const barrageTarget=id==='cardBarrage'?mobs.find(m=>m.king&&m.alive&&m.hp>0):null;
+ if(id==='cardBarrage'&&!barrageTarget){msg('52연사는 보스를 대상으로 사용해요.');return false;}
  const handTarget=id==='deadHand'?selectDeadHandTarget():null;
  if(id==='deadHand'&&!handTarget){msg('카드가 박힌 몬스터가 없어요.');return false;}
  const rainTarget=id==='waterRain'?rainPrimary():null;
@@ -55,6 +57,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='cardCyclone'){action.duration=.56;action.impactAt=.28;}
  if(id==='cardSpin'){action.duration=.64;action.hit=true;}
  if(id==='cardSnap'){action.duration=.64;action.impactAt=.32;}
+ if(id==='cardBarrage')beginCardBarrage(action,barrageTarget,rank);
  if(id==='spiritBomb')beginSpiritBomb(action);
  if(id==='energyPalm'){action.duration=.48;action.impactAt=.22;}
  if(id==='qiVolley'){
@@ -344,6 +347,7 @@ function moveBackstep(action,previousElapsed){
 function updateJobCombat(dt){energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
 function incomingDamage(raw){return Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));}
 function drawJobCombat(){
+ if(action?.kind==='cardBarrage')drawCardBarrage(action);
  if(action?.kind==='deadHand')drawDeadHand(action);
  if(action?.kind==='energyStream'||(action?.beamForm!=null&&action.hit))drawEnergyBeam(action);
  if(action?.qiForm!=null&&action.beamForm==null&&!action.hit&&action.elapsed>=action.impactAt*.45){

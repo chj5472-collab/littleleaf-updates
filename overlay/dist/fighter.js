@@ -192,12 +192,16 @@ function fighterEightFrameSkillPose(attack){
  if(motion)return motion.starts.filter(start=>attack.elapsed>=start).length;
  return attack.elapsed>.61?7:attack.elapsed>.56?6:attack.chainFrame??0;
 }
-const wildcardViews=['deadHand','cardCyclone','cardOrbit','cardSpin','front','side','jump','rock','punch',...Object.keys(wildcardMotionHeights),...Object.keys(wildcardSkillHeights)];
+const wildcardViews=['cardBarrage','deadHand','cardCyclone','cardOrbit','cardSpin','front','side','jump','rock','punch',...Object.keys(wildcardMotionHeights),...Object.keys(wildcardSkillHeights)];
 let nextWildcardBasic=1;
 function isWildcard(){return p.job==='fighter'&&p.secondJob==='wildcard';}
 function drawWildcard(g,x,y,scale,walk,attack){
  let view='side',frame=0;
- if(attack?.kind==='deadHand'){
+ if(attack?.kind==='cardBarrage'){
+  view='cardBarrage';
+  const t=attack.elapsed;
+  frame=t<.24?Math.min(3,Math.floor(t/.06)):t<2.78?4+Math.floor((t-.24)*22)%8:t<3.18?12:t<3.32?13:t<3.62?14:15;
+ }else if(attack?.kind==='deadHand'){
   view='deadHand';frame=attack.elapsed<.22?0:attack.elapsed<.49?1:attack.elapsed<.66?2:3;
  }else if(attack?.kind==='cardCyclone'){
   view='cardCyclone';frame=Math.min(3,Math.floor(4*attack.elapsed/attack.duration));
@@ -229,7 +233,10 @@ function drawWildcard(g,x,y,scale,walk,attack){
  if(!image?.naturalWidth)return false;
  const height=124*scale/.85;
  g.save();g.translate(x,y);g.scale(attack?.dir??p.dir,1);g.imageSmoothingEnabled=false;
- if(view==='cardOrbit'||view==='cardCyclone'||view==='deadHand'){
+ if(view==='cardBarrage'){
+  const w=image.naturalWidth/8,h=image.naturalHeight/2,unit=height/(h*.9);
+  g.drawImage(image,frame%8*w,Math.floor(frame/8)*h,w,h,-w*unit/2,-h*unit,w*unit,h*unit);
+ }else if(view==='cardOrbit'||view==='cardCyclone'||view==='deadHand'){
   const w=image.naturalWidth/4,h=image.naturalHeight;
   const unit=height/(view==='deadHand'?h*.9:view==='cardCyclone'?h-12:custom.gender==='female'?393:380);
   g.drawImage(image,frame*w,0,w,h,-w*unit/2,-(h-5)*unit,w*unit,h*unit);
@@ -848,15 +855,15 @@ const spiritCompression=.15;
 const spiritBurstDuration=.86;
 const spiritReducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function beginSpiritBomb(a){
- const clip=$('spiritCutin');
  Object.assign(a,{hit:true,amount:basicPower()*qiPercent('spiritBomb',p.jobSkills.spiritBomb)/100,pulses:0,duration:2.95,originY:p.y,landingY:spiritCastFloorY(),apex:p.y-Math.min(210,Math.max(100,p.y-270)),cutin:true,wait:0});
  p.vy=0;
+ const clipName=custom.gender==='female'?'spirit-cutin-female':'spirit-cutin';
+ playUltimateCutin(a,'assets/fighter/'+clipName+'.mp4?v=eye-burst');
+}
+function playUltimateCutin(a,src){
+ const clip=$('spiritCutin');
  if(!clip?.play){a.cutin=false;return;}
- const gender=custom.gender==='female'?'female':'male';
- if(clip.dataset.gender!==gender){
-  clip.src=gender==='female'?'assets/fighter/spirit-cutin-female.mp4?v=eye-burst':'assets/fighter/spirit-cutin.mp4?v=eye-burst';
-  clip.dataset.gender=gender;
- }
+ if(clip.getAttribute('src')!==src)clip.src=src;
  clip.currentTime=0;
  clip.hidden=false;
  $('game').classList.add('spirit-playing');
@@ -879,7 +886,7 @@ function waitingForSpiritCutin(a,dt){
  if(!started||!a?.cutin){closeSpiritCutin();return false;}
  a.wait+=dt;
  if(!a.clipFailed&&!clip.ended&&a.wait<6){
-  jobCooldowns.spiritBomb=Math.max(0,jobCooldowns.spiritBomb-dt);
+  jobCooldowns[a.kind]=Math.max(0,(jobCooldowns[a.kind]||0)-dt);
   return true;
  }
  closeSpiritCutin();a.cutin=false;return false;
@@ -1254,4 +1261,61 @@ function updateHiddenReturn(card,dt){
  card.y=card.startY+dy*t-card.lift*Math.sin(Math.PI*t);
  card.angle=Math.atan2(dy-card.lift*Math.PI*Math.cos(Math.PI*t),dx);
  if(t===1){card.life=0;addWildStacks(m,card.count,false);}
+}
+
+// Launch time and contact time share one clock for the visible deck and its hits.
+const barrageFlight=.34;
+const barrageLaunches=Array.from({length:52},(_,i)=>
+ i===51?3.18:.24+2.18*(1-Math.pow(1-i/50,1.32)));
+function beginCardBarrage(a,target,rank){
+ const dir=Math.sign(target.x-p.x)||p.dir;
+ Object.assign(a,{target,dir,hit:true,pulses:0,duration:3.94,cutin:true,wait:0,
+  startX:p.x,endX:Math.max(35,Math.min(WORLD-35,target.x-dir*124)),
+  amount:basicPower()*(45+5*rank)/100});
+ p.dir=dir;
+ playUltimateCutin(a,'assets/fighter/wildcard-'+(custom.gender==='female'?'female':'male')+'-fan.mp4');
+}
+function updateCardBarrage(a){
+ const m=a.target;
+ if(!m.alive||!mobs.includes(m)){a.duration=a.elapsed;return;}
+ const approach=Math.min(1,a.elapsed/.24);
+ p.x=a.startX+(a.endX-a.startX)*approach;
+ while(a.pulses<52&&a.elapsed>=barrageLaunches[a.pulses]+barrageFlight&&m.alive){
+  a.pulses++;
+  damageMob(m,'cardBarrage',a.dir,a.amount,0,false,(a.pulses%4)*10);
+  if(m.alive&&a.pulses%4===0)addWildStacks(m,1,false);
+  if(a.pulses===52)leafSound.play('cardBurst');
+  else if(a.pulses%4===1)leafSound.play('cardWhistle');
+ }
+}
+function drawCardBarrage(a){
+ if(a.cutin||!a.target.alive)return;
+ const t=a.elapsed,dir=a.dir,tx=a.target.x,ty=a.target.y-monsterHitHeight(a.target)*.52;
+ const sx=p.x+dir*25,sy=p.y-66;
+ for(let i=0;i<52;i++){
+  const u=(t-barrageLaunches[i])/barrageFlight;
+  if(u<0||u>1)continue;
+  const angle=i*2.39996,ace=i===51;
+  const dx=ace?0:Math.cos(angle)*175*dir,dy=ace?-15:Math.sin(angle)*118;
+  const arc=Math.sin(Math.PI*u);
+  const x=sx+(tx-sx)*u+dx*arc,y=sy+(ty-sy)*u+dy*arc;
+  const tangent=Math.atan2(ty-sy+Math.PI*dy*Math.cos(Math.PI*u),tx-sx+Math.PI*dx*Math.cos(Math.PI*u));
+  ctx.save();ctx.translate(x,y);ctx.rotate(tangent);
+  const trail=ctx.createLinearGradient(-36,0,0,0);
+  trail.addColorStop(0,'transparent');trail.addColorStop(1,ace?'#ffe4a3':'#ef5851');
+  ctx.fillStyle=trail;ctx.beginPath();ctx.moveTo(-36,0);ctx.lineTo(0,-3);ctx.lineTo(0,3);ctx.fill();ctx.restore();
+  drawWildcardCard({x,y,angle:tangent,colorRow:i%2,age:u*barrageFlight},ace?1.5:1);
+ }
+ if(a.pulses>0){
+  ctx.save();ctx.translate(tx,ty);
+  if(a.pulses===52){
+   const phase=Math.min(1,(t-barrageLaunches[51]-barrageFlight)/.42);
+   ctx.save();ctx.globalAlpha=1-phase;ctx.scale(1+phase,1+phase);
+   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 92px serif';
+   ctx.shadowColor='#ff394e';ctx.shadowBlur=16;ctx.lineWidth=4;ctx.strokeStyle='#ffdc92';
+   ctx.strokeText('♠',0,0);ctx.fillStyle='#8b142e';ctx.fillText('♠',0,0);ctx.restore();
+  }
+  ctx.textAlign='center';ctx.font='bold 18px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#331622';ctx.fillStyle='#ffe8aa';
+  const label=a.pulses+' HIT';ctx.strokeText(label,0,-48);ctx.fillText(label,0,-48);ctx.restore();
+ }
 }

@@ -101,6 +101,35 @@ async function verify(executablePath) {
     await page.locator('#slotList button').filter({ hasText: '설치확인' }).click();
     await page.locator('#enterSlot').click();
     await page.waitForFunction(() => started && custom.name === '설치확인' && custom.gender === 'female');
+    const ultimate = await page.evaluate(async () => {
+      for (const gender of ['female','male']) {
+        const audio = new AudioContext();
+        try {
+          const bytes = await (await fetch('assets/fighter/wildcard-'+gender+'-fan.mp4')).arrayBuffer();
+          const track = await audio.decodeAudioData(bytes);
+          if (track.duration < 1.9 || !track.getChannelData(0).some(v=>Math.abs(v)>.005)) throw Error('Missing cut-in audio '+gender);
+        } finally { await audio.close(); }
+      }
+      p.job='fighter';p.secondJob='wildcard';p.level=60;
+      p.equipment={weapon:'leatherFist',armor:false};
+      p.jobSkills.cardBarrage=6;p.jobSkills.hiddenHand=5;p.mp=300;
+      action=null;cool=0;menuOpen=null;jobCooldowns={};
+      const minion={alive:true,kingMinion:true,hp:10000,x:p.x+10,y:p.y};
+      mobs=[minion];
+      if(castJobSkill('cardBarrage')||p.mp!==300||jobCooldowns.cardBarrage)throw Error('Boss gate');
+      const boss={alive:true,king:true,hp:1e9,x:p.x+140,y:p.y,cardStacks:0};
+      mobs.push(boss);
+      if(!castJobSkill('cardBarrage')||!action.cutin||!$('spiritCutin').src.includes('wildcard-female-fan'))throw Error('Cut-in');
+      closeSpiritCutin();action.cutin=false;
+      for(let frame=0;frame<241;frame++){
+        action.elapsed=frame/60;updateCardBarrage(action);
+        if(boss.cardStacks!==Math.floor(action.pulses/4))throw Error('Stack timing');
+      }
+      const result=[action.pulses,boss.cardStacks,minion.hp,projectiles.some(r=>r.kind==='ricochetCard')];
+      action=null;return result;
+    });
+    assert.deepEqual(ultimate,[52,13,10000,false]);
+    console.log('PASS: both cut-in audio tracks, boss gate, 52 hits, 13 stacks and no minion damage.');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();

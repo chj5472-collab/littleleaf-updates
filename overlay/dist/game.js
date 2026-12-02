@@ -1150,6 +1150,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   action.targetX=action.target.x;action.targetY=action.target.y;
   if(previousElapsed<.55&&action.elapsed>=.55)leafSound.play('cardSnap');
  }
+ if(action.kind==='cardBarrage')updateCardBarrage(action);
  if(action.kind==='cardSpin')updateCardSpin(action,previousElapsed);
  if(action.kind==='spiritBomb')updateSpiritBomb(action);
  if(action.kind==='energyStream')advanceEnergyStream(action);
