@@ -773,33 +773,32 @@ function drawGaleTrail(g,frame,unit){
 function isBreaker(){return p.job==='fighter'&&p.secondJob==='breaker';}
 const breakerSkillViews={fistChain:'chain',galeKick:'gale',flashStep:'flash',skybreaker:'sky'};
 const breakerViews=['front','side','walk','basic','idle','rock','punch','jump','highjump',...breakerSkills,...Object.values(breakerSkillViews)];
-// Frame starts as fractions of one attack cycle. Contacts correspond to the authored poses.
-const breakerPoseStarts=[0,.07,.15,.23,.31,.40,.47,.54,.63,.70,.78,.87];
-const breakerHitFrames=[2,4,5,7,8,10];
+// Each range contains only the authored poses for one press.
+const breakerStrikes=[[0,1,2],[3,4],[5,6],[7,8],[9,10,11]];
 const breakerBlastReach=372,breakerBlastHeight=170;
+let breakerNextStrike=0;
 function advanceBreakerAttack(a,previous){
  const phase=a.elapsed/a.duration,last=previous/a.duration;
- if(!kingFight?.sticky){
-  const travel=t=>Math.max(0,Math.min(1,t/.15));
+ if(a.strike===0&&!kingFight?.sticky){
+  const travel=t=>Math.min(1,t/.60);
   p.x=Math.max(35,Math.min(WORLD-35,p.x+a.dir*a.dashLength*(travel(phase)-travel(last))));
  }
- for(const frame of breakerHitFrames){
-  const at=breakerPoseStarts[frame];
-  if(last>=at||phase<at)continue;
-  const finish=frame===10;
-  leafSound.play(finish?'breakerDetonate':frame===2?'breakerDrive':'breakerJab');
-  if(finish){
-   const x=p.x+a.dir*39,y=p.y-74;
-   fx('breakerBlast',x,y,a.dir,.38);
-   for(const m of mobs){
-    const dx=(m.x-x)*a.dir,h=monsterHitHeight(m);
-    if(m.alive&&dx>=-20&&dx<=breakerBlastReach&&m.y>=y-breakerBlastHeight/2&&m.y-h<=y+breakerBlastHeight/2)
-     damageMob(m,'basic',a.dir,a.power,0,false);
-   }
-  }else{
-   const target=fighterTargets(a.dir,125,95,1)[0];
-   if(target){damageMob(target,'basic',a.dir,a.power*(frame===2?.5:.25),.08,false);target.knock=0;}
+ const contact=[.67,.50,.45,.50,.34][a.strike];
+ if(last>=contact||phase<contact)return;
+ if(a.strike===4){
+  leafSound.play('breakerDetonate');
+  const x=p.x+a.dir*39,y=p.y-74;
+  fx('breakerBlast',x,y,a.dir,.38);
+  for(const m of mobs){
+   if(!m.alive)continue;
+   const dx=(m.x-x)*a.dir,h=monsterHitHeight(m);
+   if(dx>=-20&&dx<=breakerBlastReach&&m.y>=y-breakerBlastHeight/2&&m.y-h<=y+breakerBlastHeight/2)
+    damageMob(m,'basic',a.dir,a.power,0,false);
   }
+ }else{
+  leafSound.play(a.strike===0?'breakerDrive':'breakerJab');
+  const target=fighterTargets(a.dir,125,95,1)[0];
+  if(target){damageMob(target,'basic',a.dir,a.power*(a.strike===0?.5:1/3),.08,false);target.knock=0;}
  }
 }
 function drawBreaker(g,x,y,scale,walk,attack){
@@ -816,7 +815,7 @@ function drawBreaker(g,x,y,scale,walk,attack){
   height=chain?335:fighterMotionSheets[attack.kind].height;
  }else if(attack?.kind==='basic'){
   view='basic';cell=256;cols=6;anchor=241;height=211;
-  frame=Math.max(0,breakerPoseStarts.filter(t=>t<=attack.elapsed/attack.duration).length-1);
+  const poses=breakerStrikes[attack.strike];frame=poses[Math.min(poses.length-1,Math.floor(attack.elapsed/attack.duration*poses.length))];
  }else if(attack&&['punch','rock'].includes(attack.kind)){
   view=attack.kind;frame=fighterAttackFrame(attack);
  }else if(highJumpFrame>=0&&highJumpFrame<4){
@@ -1449,12 +1448,12 @@ function drawCardBarrage(a){
  }
 }
 
-const grabRange=740,grabInputWindow=.45;
+const grabRange=1040,grabVerticalReach=175,grabWindup=.10;
 function startBreakerSkill(a,rank){
  a.hit=true;a.power=basicPower();a.rank=rank;
  if(a.kind==='deadBolt'){a.duration=.80;leafSound.play('breakerDrive');return;}
  a.duration=2.5;a.phase='launch';a.phaseAt=0;a.x=p.x+32*a.dir;a.y=p.y-58;
- a.origin=a.x;leafSound.play('breakerDrive');
+ a.origin=a.x;a.originY=a.y;leafSound.play('breakerDrive');
 }
 function setGrabPhase(a,phase){
  a.phase=phase;a.phaseAt=a.elapsed;
@@ -1462,13 +1461,16 @@ function setGrabPhase(a,phase){
 function releaseGrab(a){
  a.target=null;a.fromX=a.x;a.fromY=a.y;setGrabPhase(a,'retract');
 }
-function tightenGrab(a,self){
- a.self=self;setGrabPhase(a,'tighten');leafSound.play('breakerClang');
+function beginGrabPull(a){
+ const m=a.target;
+ a.self=Boolean(m.king||a.selfRequested);
+ const mover=a.self?p:m;
+ a.startX=mover.x;a.startY=mover.y;a.travel=Math.max(.16,Math.min(.48,Math.abs(m.x-p.x)/1450));
+ setGrabPhase(a,'pull');leafSound.play('breakerClang');
 }
 function grabPose(a){
  const t=a.elapsed-a.phaseAt;
  if(a.phase==='launch')return Math.min(2,Math.floor(t/.065));
- if(a.phase==='latched'||a.phase==='tighten')return 3;
  if(a.phase==='pull')return (a.self?8:4)+Math.min(3,Math.floor(t/a.travel*4));
  return a.self?11:7;
 }
@@ -1489,16 +1491,28 @@ function advanceBreakerSkill(a,previous){
  const t=a.elapsed-a.phaseAt,m=a.target;
  if(m&&(!m.alive||!mobs.includes(m))){releaseGrab(a);return;}
  if(a.phase==='launch'){
-  if(t<.10)return;
-  const next=a.origin+a.dir*Math.min(grabRange,(t-.10)*1650);
-  const targets=mobs.filter(m=>m.alive&&(m.x-p.x)*a.dir>=0&&segmentCrossesMonster(m,a.x,a.y,next,a.y,12,13));
-  const edge=m=>(m.x-a.origin)*a.dir-monsterHitHalfWidth(m,monsterHitHeight(m))-12;
-  targets.sort((one,two)=>edge(one)-edge(two));
-  if(!targets.length){a.x=next;if(Math.abs(next-a.origin)>=grabRange)releaseGrab(a);return;}
-  a.target=targets[0];a.x=a.origin+a.dir*Math.max(0,edge(a.target));a.offsetX=a.x-a.target.x;a.offsetY=a.y-a.target.y;
+  if(t<grabWindup)return;
+  const distance=Math.min(grabRange,(t-grabWindup)*1650);
+  const progress=(a.x-a.origin)*a.dir;
+  let target=null,nearest=Infinity;
+  for(const mob of mobs){
+   if(!mob.alive||(mob.x-p.x)*a.dir<0)continue;
+   const h=monsterHitHeight(mob),w=monsterHitHalfWidth(mob,h);
+   const center=(mob.x-a.origin)*a.dir;
+   if(center+w+24<progress||mob.y<a.originY-grabVerticalReach||mob.y-h>a.originY+grabVerticalReach)continue;
+   const edge=Math.max(0,center-w-18);
+   if(edge<=grabRange&&edge<nearest){target=mob;nearest=edge;}
+  }
+  a.x=a.origin+distance*a.dir;
+  if(target){
+   const aim=Math.max(target.y-monsterHitHeight(target)*.85,Math.min(target.y-monsterHitHeight(target)*.18,a.originY));
+   a.y+=(aim-a.y)*Math.min(1,(distance-progress)/Math.max(1,nearest-progress));
+  }
+  if(!target||distance<nearest){if(distance>=grabRange)releaseGrab(a);return;}
+  a.target=target;a.x=a.origin+a.dir*nearest;a.offsetX=a.x-target.x;a.offsetY=a.y-target.y;
   damageMob(a.target,'ironGrab',a.dir,a.power*(.8+.12*a.rank),.12);a.target.knock=0;
   if(!a.target.alive){releaseGrab(a);return;}
-  if(a.target.king)tightenGrab(a,true);else setGrabPhase(a,'latched');
+  beginGrabPull(a);
   return;
  }
  if(a.phase==='retract'){
@@ -1506,13 +1520,6 @@ function advanceBreakerSkill(a,previous){
   if(u===1)a.duration=a.elapsed;return;
  }
  a.x=m.x+a.offsetX;a.y=m.y+a.offsetY;
- if(a.phase==='latched'){if(t>=grabInputWindow)tightenGrab(a,false);return;}
- if(a.phase==='tighten'){
-  if(t<.11)return;
-  const mover=a.self?p:m;
-  a.startX=mover.x;a.startY=mover.y;a.travel=Math.max(.16,Math.min(.4,Math.abs(m.x-p.x)/1450));
-  setGrabPhase(a,'pull');return;
- }
  const u=Math.min(1,t/a.travel),ease=u*u*(3-2*u);
  const space=monsterHitHalfWidth(m,monsterHitHeight(m))+30;
  const mover=a.self?p:m,goalX=a.self?m.x-a.dir*space:p.x+a.dir*space;
@@ -1530,7 +1537,7 @@ function drawIronGrab(a){
  const hx=p.x+32*a.dir,hy=p.y-58,dx=(a.x-hx)*a.dir,dy=a.y-hy;
  const t=a.elapsed-a.phaseAt;
  if(a.phase==='launch'&&t<.10)return;
- const sag=a.phase==='latched'?26*Math.min(1,t/.25):a.phase==='tighten'&&!a.target?.king?26*Math.max(0,1-t/.11):0;
+ const sag=a.phase==='pull'?8*Math.max(0,1-t/.06):0;
  ctx.save();ctx.translate(hx,hy);ctx.scale(a.dir,1);
  ctx.beginPath();
  for(let i=0;i<=40;i++){
@@ -1545,7 +1552,7 @@ function drawIronGrab(a){
   const stamp=(row,frame,x,y,w,h)=>ctx.drawImage(particles,frame*64,row*64,64,64,x,y,w,h);
   const frame=Math.floor(t*22)%3;
   if(a.phase==='launch'){stamp(0,frame,-12,-22,45,37);stamp(1,frame,dx*.43-10,dy*.43-25,29,32);}
-  if(a.phase==='tighten')stamp(0,frame,dx-14,dy-22,40,32);
+  if(a.phase==='pull'&&t<.09)stamp(0,frame,dx-14,dy-22,40,32);
   if(a.phase==='pull')stamp(2,frame,a.self?-30:dx-30,(a.self?0:dy)+35,65,32);
  }
  ctx.restore();

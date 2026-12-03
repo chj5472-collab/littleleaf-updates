@@ -9,8 +9,8 @@ function advanceJob(id){if(!started||p.level<10||p.job||!JOBS[id]||menuOpen!=='m
 function learnJobSkill(id){const def=JOB_SKILLS[id];if(!started||!p.job||!jobSkillIds().includes(id)||!def||p.level<qiRequiredLevel(id,(p.jobSkills[id]||0)+1)||(advancementSkills().includes(id)?advancementPoints():jobPoints())<1||p.jobSkills[id]>=def.max)return false;const oldHP=maxHP(),oldMP=maxMP();p.jobSkills[id]=(p.jobSkills[id]||0)+1;if(p.jobSkills[id]===1)learnedQuickSkill(id);p.hp=Math.min(maxHP(),p.hp+maxHP()-oldHP);p.mp=Math.min(maxMP(),p.mp+maxMP()-oldMP);save();refreshMenus();hud();return true;}
 function useJobSlot(index){const id=activeJobSkills()[index];if(id)castJobSkill(id);else if(!p.job)msg('Lv.10부터 파란 포탈 너머의 교관에게 전직할 수 있어요.');}
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
- if(id==='ironGrab'&&started&&!menuOpen&&isBreaker()&&action?.kind===id&&action.phase==='latched'&&action.target?.alive&&action.elapsed-action.phaseAt<grabInputWindow){
-  tightenGrab(action,true);return true;
+ if(id==='ironGrab'&&started&&!menuOpen&&isBreaker()&&action?.kind===id&&action.phase==='launch'&&action.elapsed>=grabWindup){
+  action.selfRequested=true;return true;
  }
  if(id==='cardOrbit'&&started&&!menuOpen&&rank&&isWildcard()&&equippedWeapon()){
   const deck=projectiles.find(r=>r.kind==='orbitDeck'&&r.life>0);
