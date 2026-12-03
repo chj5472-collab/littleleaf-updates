@@ -1610,7 +1610,7 @@ function chooseUpperTarget(){
  return best;
 }
 function startGroundUpper(a,m){
- a.target=m;a.linked=m===grabFollowTarget;grabFollowTarget=null;grabFollowSeconds=0;
+ a.target=m;a.contactX=m.x;a.linked=m===grabFollowTarget;grabFollowTarget=null;grabFollowSeconds=0;
  a.dir=Math.sign(m.x-p.x)||p.dir;p.dir=a.dir;
  a.startX=p.x;a.startY=p.y;a.floor=m.king?GROUND:(m.base??m.y);
  a.space=Math.min(70,monsterHitHalfWidth(m,monsterHitHeight(m))*.63+16);
@@ -1630,30 +1630,32 @@ function upperPose(a){
 function advanceGroundUpper(a){
  const m=a.target,t=a.elapsed;
  if(a.finished)return;
- if(!m.alive||!mobs.includes(m)){a.duration=t;return;}
+ if(m?.alive&&mobs.includes(m))a.contactX=m.x;
+ else a.target=null;
  const clampX=x=>Math.max(36,Math.min(WORLD-36,x));
  if(t<a.entry){
-  const u=t/a.entry;p.x=clampX(a.startX+(m.x-a.dir*a.space-a.startX)*u);
+  const u=t/a.entry;p.x=clampX(a.startX+(a.contactX-a.dir*a.space-a.startX)*u);
   p.y=a.startY+(a.floor-a.startY)*u;p.vy=0;return;
  }
  if(a.dragX==null){
-  a.dragX=clampX(m.x-a.dir*a.space);
-  const ledge=platforms.find(b=>b.y===a.floor&&m.x>=b.x&&m.x<=b.x+b.w);
+  a.dragX=clampX(a.contactX-a.dir*a.space);
+  const ledge=platforms.find(b=>b.y===a.floor&&a.contactX>=b.x&&a.contactX<=b.x+b.w);
   const limit=a.dir>0?(ledge?ledge.x+ledge.w-12:WORLD-36):(ledge?ledge.x+12:36);
-  a.distance=Math.max(0,Math.min(235,(limit-m.x)*a.dir));
-  fx('upperContact',m.x,a.floor,a.dir,.20);
+  a.distance=Math.max(0,Math.min(235,(limit-a.contactX)*a.dir));
+  fx('upperContact',a.contactX,a.floor,a.dir,.20);
  }
  const u=Math.min(1,(t-a.entry)/.50);
  p.x=clampX(a.dragX+a.dir*a.distance*u);p.y=a.floor;p.vy=0;
- m.x=clampX(p.x+a.dir*a.space);m.y=a.floor;m.knock=0;m.home=m.x;m.base=a.floor;
+ a.contactX=clampX(p.x+a.dir*a.space);
+ if(a.target){m.x=a.contactX;m.y=a.floor;m.knock=0;m.home=m.x;m.base=a.floor;}
  const pulses=Math.min(3,1+Math.floor((t-a.entry)/.18));
- while(a.scrapes<pulses&&m.alive){
+ while(a.scrapes<pulses){
   a.scrapes++;leafSound.play('groundScrape');
-  damageMob(m,'groundUpper',a.dir,a.power*(.18+.04*a.rank),.14,false);m.knock=0;
+  if(a.target&&m.alive){damageMob(m,'groundUpper',a.dir,a.power*(.18+.04*a.rank),.14,false);m.knock=0;}
  }
- if(t>=a.finish&&m.alive){
-  a.finished=true;fx('upperEruption',m.x,a.floor,a.dir,.72);leafSound.play('groundBurst');
-  damageMob(m,'groundUpper',a.dir,a.power*(2+.35*a.rank),.40,false);
+ if(t>=a.finish){
+  a.finished=true;fx('upperEruption',a.contactX,a.floor,a.dir,.72);leafSound.play('groundBurst');
+  if(a.target&&m.alive)damageMob(m,'groundUpper',a.dir,a.power*(2+.35*a.rank),.40,false);
  }
 }
 function drawUpperSheet(name,frame,x,y,dir,w,h,anchor){

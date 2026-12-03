@@ -363,7 +363,7 @@ function drawJobCombat(){
  if(action?.kind==='groundUpper'){
   const a=action,t=a.elapsed;
   if(t<a.entry)drawUpperSheet('ground-trail',Math.min(3,Math.floor(t/a.entry*4)),p.x,p.y,a.dir,120,85,.95);
-  else if(t<a.finish)drawUpperSheet('ground-trail',8+Math.floor((t-a.entry)*18)%4,a.target.x,a.floor,a.dir,170,98,.86);
+  else if(t<a.finish)drawUpperSheet('ground-trail',8+Math.floor((t-a.entry)*18)%4,a.contactX,a.floor,a.dir,170,98,.86);
  }
  if(action?.kind==='ironGrab')drawIronGrab(action);
  if(action?.kind==='cardBarrage')drawCardBarrage(action);

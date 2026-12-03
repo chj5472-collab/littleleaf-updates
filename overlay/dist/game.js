@@ -822,7 +822,7 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
  if(kind==='basic'&&isBreaker()){
   action.breaker=true;action.hit=true;action.power=damage('basic');
   action.strike=breakerNextStrike;breakerNextStrike=(breakerNextStrike+1)%breakerStrikeCount;
-  action.pendingPresses=0;action.duration=attackInterval()*(action.strike===4?.88:.62);
+  action.duration=attackInterval()*(action.strike===4?.88:.62);
   const closest=fighterTargets(action.dir,190,95,1)[0];
   action.dashLength=closest?Math.max(0,Math.min(78,(closest.x-p.x)*action.dir-42)):78;
   leafSound.play('fighterBasicSwing');
@@ -873,12 +873,7 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
  }
  if(p.job==='mage'&&(!p.equipment?.weapon||p.equipment.weapon==='spellbook'||kind==='rock'||kind==='punch'))action.impactAt=action.duration/2;
  cool=action.breaker?action.duration:kind==='basic'?attackInterval():kind==='punch'?.52:.42;save();}
-function hit(){
- if(started&&!menuOpen&&action?.breaker){
-  action.pendingPresses=Math.min(4,action.pendingPresses+1);return;
- }
- beginAttack('basic');
-}function punch(){beginAttack('punch');}function throwRock(){beginAttack('rock');}
+function hit(){beginAttack('basic');}function punch(){beginAttack('punch');}function throwRock(){beginAttack('rock');}
 const STARTER_SLIMES=typeof Image==='undefined'?[]:['grass','mushroom','crystal'].map(name=>{
  const image=new Image();
  image.src='assets/slimes/'+name+'.webp';
@@ -1213,10 +1208,9 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   hitTwinMoon(action,true);
  }
  if(backstepping)moveBackstep(action,previousElapsed);if(action.elapsed>=action.duration){
- const buffered=action.breaker?action.pendingPresses:0;action=null;
- if(buffered&&isBreaker()){cool=0;beginAttack('basic');action.pendingPresses=buffered-1;}
+ action=null;
  if(vortexCasting)movementLocked=false;}}immune=Math.max(0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
- d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*260*(action?.35:1);if(d&&!action)p.dir=d;if(!isBreaker()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
+ d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*260*(action?.35:1);if(d&&!action)p.dir=d;if(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id]))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
  if(action?.kind!=='groundUpper'&&!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;diagonalJumpDirection=0;}}
 if(action?.motion&&!kingFight?.sticky)moveFighterAttack(action);
 if(!(action?.kind==='groundUpper'&&action.target?.king&&action.dragX!=null&&!action.finished))updateKingAttacks(dt);
