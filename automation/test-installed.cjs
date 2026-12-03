@@ -228,6 +228,20 @@ async function verify(executablePath) {
     });
     assert.deepEqual(ultimate,[52,52,20000,false]);
     console.log('PASS: both cut-in audio tracks, skill-menu binding, highest-HP target, range gate and 52 hits / 52 stacks, target reacquisition and 0.4-second cyclone volleys.');
+    await page.evaluate(() => {
+      p.job='fighter';p.secondJob='breaker';p.level=45;p.equipment={weapon:'ironFist',armor:true};
+      p.jobSkills.redline=1;p.mp=300;action=null;cool=0;jobCooldowns={};jobEvents=[];jobFX=[];mobs=[];
+      openMenu('skills');showSkillTab('advancement');
+      const card=document.querySelector('#jobcard-redline');
+      if(!card||!card.textContent.includes('레드라인'))throw Error('Redline missing in skill window');
+      closeMenu();
+      if(!castJobSkill('redline'))throw Error('Redline cast failed');
+      action.elapsed=1.12;advanceBreakerSkill(action,0);
+      if(action.pins!==3||!castJobSkill('redline')||!action.perfect)throw Error('Redline perfect timing');
+      action.elapsed+=.10;advanceBreakerSkill(action,1.12);
+      if(!jobFX.some(f=>f.kind==='redlineWave'&&f.perfect)||!jobEvents.some(e=>e.kind==='redlineGround'))throw Error('Redline eruption missing');
+    });
+    console.log('PASS: installed Redline skill window, three pins, perfect recast and eruption.');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();

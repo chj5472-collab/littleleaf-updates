@@ -772,7 +772,7 @@ function drawGaleTrail(g,frame,unit){
 
 function isBreaker(){return p.job==='fighter'&&p.secondJob==='breaker';}
 const breakerSkillViews={fistChain:'chain',galeKick:'gale',flashStep:'flash',skybreaker:'sky'};
-const breakerViews=['front','side','walk','basic','idle','rock','punch','jump','highjump',...breakerSkills.filter(id=>JOB_SKILLS[id].type==='active'),...Object.values(breakerSkillViews)];
+const breakerViews=['front','side','walk','basic','idle','rock','punch','jump','highjump',...breakerSkills.filter(id=>JOB_SKILLS[id].type==='active'&&id!=='impactLoad'),...Object.values(breakerSkillViews)];
 // Frames cover guard, wind-up, impact, recoil and return for each individual strike.
 const breakerStrikeCount=5;
 const breakerContacts=[.60,.45,.45,.50,.43];
@@ -786,6 +786,25 @@ function breakerAttackFrame(attack,gender){
   pose=phase<contact?(windup<.25?0:1):recovery<.32?2:recovery<.68?3:4;
  }
  return attack.strike*5+pose;
+}
+let ironRounds=0,ironRoundsArmed=false;
+function armIronRounds(){
+ if(ironRoundsArmed){msg('이미 격발 준비가 됐어요.');return false;}
+ if(ironRounds<3){msg('철갑탄이 3스택 필요해요.');return false;}
+ ironRounds-=3;ironRoundsArmed=true;buildPistonStack();leafSound.play('breakerClangHeavy');return true;
+}
+function breakerBlastContact(target,dir,earn){
+ const rank=p.jobSkills?.impactLoad;if(!target||!rank||!isBreaker())return;
+ if(earn)ironRounds=Math.min(10,ironRounds+1);
+ if(!ironRoundsArmed)return;
+ ironRoundsArmed=false;
+ const amount=basicPower()*(.4+.1*rank);
+ for(let i=1;i<=3;i++)jobEvents.push({kind:'ironRound',target,delay:i*.2,amount,dir});
+}
+function detonateIronRound(e){
+ if(!e.target.alive||!mobs.includes(e.target))return;
+ fx('missileImpact',e.target.x,e.target.y-monsterHitHeight(e.target)*.5,e.dir,.22);
+ leafSound.play('missileImpact');damageMob(e.target,'impactLoad',e.dir,e.amount,.05,false);
 }
 const breakerBlastReach=372,breakerBlastHeight=170;
 let breakerNextStrike=0;
@@ -801,12 +820,15 @@ function advanceBreakerAttack(a,previous){
   leafSound.play('breakerDetonate');
   const x=p.x+a.dir*39,y=p.y-74;
   fx('breakerBlast',x,y,a.dir,.38);
+  let primary=null;
   for(const m of mobs){
    if(!m.alive)continue;
    const dx=(m.x-x)*a.dir,h=monsterHitHeight(m);
-   if(dx>=-20&&dx<=breakerBlastReach&&m.y>=y-breakerBlastHeight/2&&m.y-h<=y+breakerBlastHeight/2)
-    damageMob(m,'basic',a.dir,a.power,0,false);
+   if(dx>=-20&&dx<=breakerBlastReach&&m.y>=y-breakerBlastHeight/2&&m.y-h<=y+breakerBlastHeight/2){
+    primary??=m;damageMob(m,'basic',a.dir,a.power,0,false);
+   }
   }
+  breakerBlastContact(primary,a.dir,true);
  }else{
   leafSound.play(a.strike===0?'breakerDrive':'breakerJab');
   const target=fighterTargets(a.dir,125,95,1)[0];
@@ -820,6 +842,8 @@ function drawBreaker(g,x,y,scale,walk,attack){
  if(attack?.kind==='ironGrab'&&attack.upperBuffered&&attack.phase==='pull'){
   view='groundUpper';cell=320;cols=4;anchor=285;height=205;
   frame=4+Math.min(2,Math.floor(3*(attack.elapsed-attack.phaseAt)/attack.travel));
+ }else if(attack?.kind==='redline'){
+  view='redline';cell=512;cols=3;anchor=421;height=205;frame=redlinePose(attack);
  }else if(attack&&breakerSkills.includes(attack.kind)){
   view=attack.kind;cell=320;cols=4;anchor=285;height=205;
   frame=view==='homingMissile'?(attack.elapsed<.32?Math.floor(attack.elapsed/.08):attack.elapsed>=1.50?7:attack.shots===0?4:5+(attack.shots%2)):view==='groundUpper'?upperPose(attack):view==='deadBolt'?Math.min(7,Math.floor(attack.elapsed/attack.duration*8)):grabPose(attack);
@@ -1466,6 +1490,7 @@ function drawCardBarrage(a){
 const grabRange=1040,grabVerticalReach=175,grabWindup=.10,grabPullDelay=.15;
 function startBreakerSkill(a,rank){
  a.hit=true;a.power=basicPower();a.rank=rank;
+ if(a.kind==='redline'){a.duration=2.05;a.pins=0;leafSound.play('breakerClangHeavy');return;}
  if(a.kind==='homingMissile'){a.duration=1.62;a.shots=0;leafSound.play('breakerClang');return;}
  if(a.kind==='deadBolt'){a.duration=.80;leafSound.play('breakerDrive');return;}
  a.duration=2.5;a.phase='launch';a.phaseAt=0;a.x=p.x+32*a.dir;a.y=p.y-58;
@@ -1491,7 +1516,37 @@ function grabPose(a){
  if(a.phase==='pull')return (a.self?8:4)+Math.min(3,Math.floor(t/a.travel*4));
  return a.self?11:7;
 }
+function redlinePose(a){
+ if(a.firedAt!=null){const t=a.elapsed-a.firedAt;return t<.08?6:t<.32?7:8;}
+ return a.pins?2+a.pins:Math.min(2,Math.floor(a.elapsed/.12));
+}
+const redlinePins=[.36,.72,1.08],redlineWindow=.30;
+function releaseRedline(a){
+ a.firedAt=a.elapsed;
+ a.perfect=a.elapsed>=redlinePins[2]&&a.elapsed<redlinePins[2]+redlineWindow;
+ a.duration=a.elapsed+.52;
+}
+function redlineTargets(x,y,dir,reach,height){
+ return mobs.filter(m=>m.alive&&segmentCrossesMonster(m,x,y,x+dir*reach,y,0,height));
+}
+function redlineImpact(a){
+ const x=p.x+58*a.dir,y=p.y-51,width=a.perfect?382:200+36*a.pins;
+ const targets=redlineTargets(x,y,a.dir,width,a.perfect?68:43);
+ breakerBlastContact(targets[0],a.dir,false);
+ for(const m of targets)damageMob(m,'redline',a.dir,a.power*(a.perfect?2.8+.4*a.rank:1+.2*a.rank+.25*a.pins),.20,false);
+ jobFX.push({kind:'redlineWave',x,y,dir:a.dir,width,perfect:a.perfect,life:.64,max:.64});
+ leafSound.play(a.perfect?'redlineBurst':'breakerDetonate');
+ if(a.perfect)jobEvents.push({kind:'redlineGround',delay:.32,x,y:p.y-12,dir:a.dir,width,amount:a.power*(.75+.15*a.rank)});
+}
 function advanceBreakerSkill(a,previous){
+ if(a.kind==='redline'){
+  if(a.firedAt==null){
+   while(a.pins<3&&a.elapsed>=redlinePins[a.pins]){a.pins++;leafSound.play('redlinePin'+a.pins);}
+   if(a.elapsed>=1.68)releaseRedline(a);
+  }
+  if(a.firedAt!=null&&!a.impacted&&a.elapsed>=a.firedAt+.08){a.impacted=true;redlineImpact(a);}
+  return;
+ }
  if(a.kind==='homingMissile'){
   while(a.shots<12&&a.elapsed+1e-8>=.32+a.shots*.1){fireBreakerMissile(a);a.shots++;}
   return;
@@ -1505,8 +1560,9 @@ function advanceBreakerSkill(a,previous){
   if(previous<.48&&a.elapsed>=.48){
    const x=p.x+55*a.dir,y=p.y-70;
    leafSound.play('breakerDetonate');fx('deadBoltBlast',x,y,a.dir,.42);
-   for(const m of mobs)if(m.alive&&segmentCrossesMonster(m,x,y,x+breakerBlastReach*1.5*a.dir,y,0,breakerBlastHeight*.85))
-    damageMob(m,'deadBolt',a.dir,a.power*(1.5+.20*a.rank),.18,false);
+   const targets=mobs.filter(m=>m.alive&&segmentCrossesMonster(m,x,y,x+breakerBlastReach*1.5*a.dir,y,0,breakerBlastHeight*.85));
+   breakerBlastContact(targets[0],a.dir,true);
+   for(const m of targets)damageMob(m,'deadBolt',a.dir,a.power*(1.5+.20*a.rank),.18,false);
   }
   return;
  }
@@ -1672,7 +1728,9 @@ function advanceGroundUpper(a){
  }
  if(t>=a.finish){
   a.finished=true;fx('upperEruption',a.contactX,a.floor,a.dir,.72);leafSound.play('groundBurst');
-  for(const enemy of groundUpperTargets(a,148,242,360))damageMob(enemy,'groundUpper',a.dir,a.power*(2+.35*a.rank),.40,false);
+  const targets=groundUpperTargets(a,148,242,360);
+  breakerBlastContact(targets[0],a.dir,true);
+  for(const enemy of targets)damageMob(enemy,'groundUpper',a.dir,a.power*(2+.35*a.rank),.40,false);
  }
 }
 function drawUpperSheet(name,frame,x,y,dir,w,h,anchor){
@@ -1708,6 +1766,7 @@ function updateBreakerMissile(r,dt){
    const h=monsterHitHeight(other);
    return {other,distance:Math.hypot(Math.max(0,Math.abs(tx-other.x)-monsterHitHalfWidth(other,h)),Math.max(0,other.y-h-ty,ty-other.y))};
   }).filter(hit=>hit.distance<=85).sort((a,b)=>a.distance-b.distance);
+  breakerBlastContact(m,r.dir,false);
   for(const enemy of [m,...nearby.slice(0,2).map(hit=>hit.other)])damageMob(enemy,'homingMissile',r.dir,r.amount,.08,false);
   fx('missileImpact',tx,ty,r.dir,.31);leafSound.play('missileImpact');r.life=0;return;
  }

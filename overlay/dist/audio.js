@@ -197,6 +197,18 @@ const leafSound=(()=>{
   case 'breakerJab':
    noiseBurst(at,.055,1500,.14,'bandpass',.002);
    lowImpact(at,.10,name==='breakerDrive'?177:223,68,.21);return;
+  case 'redlinePin1':case 'redlinePin2':case 'redlinePin3':{
+   const pin=Number(name.slice(-1));lowImpact(at,.09,140+18*pin,66,.17);
+   noiseBurst(at,.055,2200,.12,'highpass',.002);
+   tone(64+pin*5,at+.012,.09+pin*.03,.10,'triangle',effects,.002);
+   if(pin===3)tone(90,at+.048,.17,.095,'sine',effects,.002);return;
+  }
+  case 'redlineBurst':
+   noiseBurst(at,.07,2900,.30,'highpass',.002);lowImpact(at,.45,166,32,.48);
+   noiseBurst(at+.02,.3,1200,.30,'lowpass',.012,2200,230);return;
+  case 'redlineRubble':
+   lowImpact(at,.23,103,40,.24);
+   for(let i=0;i<4;i++)noiseBurst(at+i*.045,.07,1350-i*180,.10,'bandpass');return;
   case 'missileLaunch':
    noiseBurst(at,.048,2300,.13,'highpass',.002);lowImpact(at,.08,165,70,.12);return;
   case 'missileFlight':

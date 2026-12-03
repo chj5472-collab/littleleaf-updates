@@ -590,7 +590,7 @@ function cameraForPlayer(){
  return WORLD<W?(WORLD-W)/2:Math.max(0,Math.min(WORLD-W,p.x-W*.4));
 }
 function loadMap(index,fromRight=false,testVisit=null){
- breakerNextStrike=0;pistonStacks=pistonSeconds=grabFollowSeconds=0;grabFollowTarget=null;
+ ironRounds=0;ironRoundsArmed=false;breakerNextStrike=0;pistonStacks=pistonSeconds=grabFollowSeconds=0;grabFollowTarget=null;
  closeSpiritCutin();
  secondJobTestVisit=testVisit;
  levelUpPending=false;levelUpStarted=null;advancementStarted=null;
@@ -1123,6 +1123,8 @@ document.querySelectorAll('#touch [data-key]').forEach(button=>{
 });
 function hud(){
  const map=MAPS[p.map];
+ const ammo=$('ironRoundBadge');ammo.hidden=!isBreaker()||!p.jobSkills?.impactLoad;
+ if(!ammo.hidden)ammo.textContent='철갑탄 '+ironRounds+'/10'+(ironRoundsArmed?' · 격발 준비':'');
  const tempo=$('cardTempoBadge');
  const piston=pistonRank();tempo.hidden=!cardTempoRank()&&!piston;
  if(!tempo.hidden){
@@ -2073,8 +2075,17 @@ function drawThrownStone(r){
  ctx.drawImage(image,frame%3*512,Math.floor(frame/3)*512,512,512,-10,-10,20,20);
  ctx.restore();
 }
-function drawAdventureObjects(){drawJobCombat();for(const projectile of projectiles){
- if(projectile.kind==='homingMissile'){drawBreakerMissile(projectile);continue;}
+function drawAdventureObjects(){drawJobCombat();
+ const marked=new Set();
+ for(const projectile of projectiles){
+ if(projectile.kind==='homingMissile'){
+  const m=projectile.target;
+  if(m?.alive&&!marked.has(m)){
+   marked.add(m);const im=portraitLayer('missile-lock','projectiles'),h=monsterHitHeight(m),size=Math.max(34,Math.min(112,h*.75));
+   if(im?.naturalWidth)ctx.drawImage(im,m.x-size/2,m.y-h*.5-size/2,size,size);
+  }
+  drawBreakerMissile(projectile);continue;
+ }
  if(projectile.kind==='cardCyclone'){drawCardCyclone(projectile);continue;}
  if(projectile.kind==='hiddenReturn'){drawWildcardCard(projectile);continue;}
  if(projectile.kind==='ricochetCard'){drawRicochet(projectile);continue;}
