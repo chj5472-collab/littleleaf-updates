@@ -106,6 +106,13 @@ async function verify(executablePath) {
         const audio = new AudioContext();
         try {
           const bytes = await (await fetch('assets/fighter/wildcard-'+gender+'-fan.mp4')).arrayBuffer();
+          const clip=document.createElement('video');
+          clip.id='spiritCutin';clip.src='assets/fighter/wildcard-'+gender+'-fan.mp4';
+          clip.preload='none';document.body.append(clip);
+          try {
+            if(gender==='male'&&getComputedStyle(clip).objectPosition!=='50% 0%')throw Error('Male portrait must keep the top of the frame');
+            if(gender==='female'&&getComputedStyle(clip).objectPosition!=='50% 52%')throw Error('Female portrait framing changed');
+          } finally {clip.remove();}
           const track = await audio.decodeAudioData(bytes);
           if (track.duration < 1.9 || !track.getChannelData(0).some(v=>Math.abs(v)>.005)) throw Error('Missing cut-in audio '+gender);
         } finally { await audio.close(); }
