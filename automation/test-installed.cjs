@@ -169,6 +169,19 @@ async function verify(executablePath) {
         projectiles=[];
       }
       if(storm.life!==0)throw Error('Cyclone did not finish');
+      resetCardTempo();p.jobSkills.cardTempo=0;hud();
+      const badge=$('cardTempoBadge'),count=$('cardTempoStacks'),seconds=$('cardTempoSeconds');
+      if(!badge.hidden||badge.parentElement!==$('quickBuffs'))throw Error('Tempo visibility or location');
+      p.jobSkills.cardTempo=5;
+      for(let i=0;i<=10;i++){
+        if(i)advanceCardTempo();
+        hud();
+        if(badge.hidden||count.textContent!==String(i)||seconds.hidden!==(i<10))throw Error('Tempo stack '+i);
+      }
+      if($('cardTempoIcon').getAttribute('src')!==jobSkillIcon('cardTempo')||!badge.title.includes('200%'))throw Error('Tempo icon or speed');
+      tickCardTempo(4);hud();if(seconds.textContent!=='6초')throw Error('Tempo countdown');
+      advanceCardTempo();hud();if(seconds.textContent!=='10초')throw Error('Tempo refresh');
+      tickCardTempo(10);hud();if(count.textContent!=='0'||!seconds.hidden)throw Error('Tempo expiration');
       return result;
     });
     assert.deepEqual(ultimate,[52,52,20000,false]);

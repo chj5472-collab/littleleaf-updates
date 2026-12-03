@@ -1110,9 +1110,19 @@ document.querySelectorAll('#touch [data-key]').forEach(button=>{
 });
 function hud(){
  const map=MAPS[p.map];
- const tempo=$('cardTempoStatus');
+ const tempo=$('cardTempoBadge');
  tempo.hidden=!cardTempoRank();
- if(!tempo.hidden)tempo.textContent=cardTempoRemaining>0?'공속 '+Math.round(cardTempoSpeed()*100)+'% · '+Math.ceil(cardTempoRemaining)+'초':'카드 템포 '+cardTempoCount+'/10';
+ if(!tempo.hidden){
+  const icon=$('cardTempoIcon'),stacks=$('cardTempoStacks'),seconds=$('cardTempoSeconds');
+  if(!icon.getAttribute('src'))icon.src=jobSkillIcon('cardTempo');
+  const count=String(cardTempoCount),active=cardTempoRemaining>0,remaining=Math.ceil(cardTempoRemaining)+'초';
+  if(stacks.textContent!==count)stacks.textContent=count;
+  seconds.hidden=!active;
+  if(active&&seconds.textContent!==remaining)seconds.textContent=remaining;
+  tempo.classList.toggle('active',active);
+  const label='카드 템포 '+count+'/10'+(active?' · 공속 '+Math.round(cardTempoSpeed()*100)+'% · '+remaining:'');
+  if(tempo.title!==label){tempo.title=label;tempo.setAttribute('aria-label',label);}
+ }
  const timer=$('energyPalmTimer');
  timer.hidden=energyPalmTime<=0||!isQiMaster();
  if(!timer.hidden){
