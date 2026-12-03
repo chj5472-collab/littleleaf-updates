@@ -163,6 +163,7 @@ async function verify(executablePath) {
       if(trial.target!==strong||trial.pulses!==52||trial.hits!==52-missed||strong.cardStacks!==trial.hits-1)throw Error('Barrage reacquisition');
       strong.king=false;action=null;projectiles=[];
       mobs=[strong];strong.cardStacks=0;
+      p.jobSkills.hiddenHand=0;
       const hp=strong.hp;
       const storm={x:strong.x-450,y:strong.y,dir:-1,age:0,pulses:0,life:1,amount:1};
       for(let tick=1;tick<=20;tick++){
@@ -172,10 +173,25 @@ async function verify(executablePath) {
           if(card.target!==strong)throw Error('Wrong cyclone target');
           updateOrbitShot(card,3);
         }
-        if(strong.cardStacks!==Math.floor(tick/2)*4||strong.hp!==hp||projectiles.some(c=>c.life!==0))throw Error('Cyclone stack-only impact');
+        if(strong.cardStacks!==Math.floor(tick/2)*4||strong.hp!==hp-Math.floor(tick/2)*4*storm.amount||projectiles.some(c=>c.life!==0))throw Error('Cyclone card damage and stacks');
         projectiles=[];
       }
       if(storm.life!==0)throw Error('Cyclone did not finish');
+      p.jobSkills.hiddenHand=5;
+      weak.alive=true;weak.cardStacks=0;strong.cardStacks=4;mobs=[strong,weak];
+      const originalRandom=Math.random;
+      try {
+        Math.random=()=>0;
+        fireCycloneCards(storm);
+        const shots=projectiles.splice(0);
+        updateOrbitShot(shots[0],3);
+        if(strong.cardStacks!==5||projectiles.length)throw Error('Premature Hidden Hand');
+        updateOrbitShot(shots[1],3);
+        if(strong.cardStacks!==6||projectiles.length!==1||projectiles[0].kind!=='ricochetCard'||projectiles[0].target!==weak)throw Error('Cyclone Hidden Hand target');
+        const bounce=projectiles.pop(),before=weak.hp;
+        updateRicochet(bounce,3);
+        if(weak.cardStacks!==1||weak.hp!==before-bounce.amount||projectiles.length)throw Error('Cyclone Hidden Hand impact');
+      } finally {Math.random=originalRandom;}
       resetCardTempo();p.jobSkills.cardTempo=0;hud();
       const badge=$('cardTempoBadge'),count=$('cardTempoStacks'),seconds=$('cardTempoSeconds');
       if(!badge.hidden||badge.parentElement!==$('quickBuffs'))throw Error('Tempo visibility or location');

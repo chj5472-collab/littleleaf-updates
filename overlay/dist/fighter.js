@@ -1104,14 +1104,11 @@ function updateOrbitShot(card,dt){
   card.x+=dx*step/distance;card.y+=dy*step/distance;return;
  }
  card.life=0;
- if(card.kind==='cycloneShot'){
-  addWildStacks(m,1,false);
-  return;
- }
+ const cyclone=card.kind==='cycloneShot';
  leafSound.play('cardBurst');
  fx('orbitImpact',m.x,m.y-monsterHitHeight(m)/2,1,.30);
- addWildStacks(m,2);
- damageMob(m,'cardOrbit',Math.sign(dx)||p.dir,card.amount,0,false);
+ addWildStacks(m,cyclone?1:2);
+ damageMob(m,cyclone?'cardCyclone':'cardOrbit',Math.sign(dx)||p.dir,card.amount,0,false);
 }
 
 let cardTempoCount=0,cardTempoRemaining=0;
@@ -1173,7 +1170,7 @@ function fireCycloneCards(storm){
   const target=randomCycloneTarget();
   if(!target)return;
   const x=storm.x+side*cycloneWidth,y=storm.y+top*cycloneHeight;
-  projectiles.push({kind:'cycloneShot',x,y,target,life:1,age:0,colorRow:side<0?0:1,
+  projectiles.push({kind:'cycloneShot',x,y,target,amount:storm.amount,life:1,age:0,colorRow:side<0?0:1,
    angle:Math.atan2(target.y-monsterHitHeight(target)/2-y,target.x-x)});
  }
 }

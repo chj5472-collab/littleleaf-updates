@@ -74,7 +74,7 @@ Object.assign(JOB_SKILLS,{
  hiddenHand:{name:'히든 패',min:30,max:1,type:'passive',icon:'hiddenHand',desc:()=>'5스택 이상인 적에 스택 부여 시 50% 확률로 카드가 튕겨 공격력 60% 피해 및 1스택 · 스냅으로 소모한 스택의 절반(내림)을 무작위 다른 적에게 이전 · 혼자 남으면 자신에게 반환'},
  cardBarrage:{name:'52연사',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'캐릭터 키 5배 반경 내 현재 HP가 가장 높은 적에게 5초간 연사 · 공격력 '+(45+5*r)+'% × 52타 · 적중마다 1스택 · 대상 처치 시 재조준'},
  deadHand:{name:'데드맨즈 핸드',min:30,max:5,mp:26,cd:10,type:'active',desc:r=>'최다 스택 적을 조준 · 동률은 현재 HP 우선 · 전 스택 소모, 장당 공격력 '+cardSnapPercent(r)+'% · 생존 시 12스택 반환'},
- cardCyclone:{name:'카드 회오리',min:30,max:5,mp:24,cd:8,type:'active',desc:r=>'전방에 4초간 카드 회오리 생성 · 0.2초마다 범위 내 모든 적에게 공격력 '+(40+8*r)+'% 피해 및 1스택 · 0.4초마다 네 방향에서 임의의 적에게 카드 발사 (장당 1스택)'},
+ cardCyclone:{name:'카드 회오리',min:30,max:5,mp:24,cd:8,type:'active',desc:r=>'전방에 4초간 카드 회오리 생성 · 0.2초마다 범위 내 모든 적에게 공격력 '+(40+8*r)+'% 피해 및 1스택 · 0.4초마다 네 방향에서 임의의 적에게 카드 발사 (장당 공격력 '+(40+8*r)+'% 피해 및 1스택 · 히든 패 발동 가능)'},
  cardOrbit:{name:'카드 오빗',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'카드 10장 소환 · 0.3초마다 현재 HP가 높은 적 추격 · 재사용 시 남은 카드 일제 발사 · 적중 시 공격력 '+(40+6*r)+'% 및 2스택'},
  cardSpin:{name:'카드 스핀',icon:'projectiles/wildcard-stack',min:30,max:5,mp:16,cd:4,type:'active',desc:r=>'전진하며 두 번 회전 · 회전마다 주변 최대 5마리를 한 번씩 타격 · 적중당 3스택 · 타격당 공격력 '+(40+6*r)+'%'},
  cardSnap:{name:'카드 스냅',icon:'projectiles/wildcard-stack',min:30,max:5,mp:12,cd:3,type:'active',desc:r=>'카드가 박힌 모든 몬스터의 스택을 소모 · 카드 한 장당 공격력 '+cardSnapPercent(r)+'%'},
