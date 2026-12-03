@@ -9,6 +9,11 @@ function advanceJob(id){if(!started||p.level<10||p.job||!JOBS[id]||menuOpen!=='m
 function learnJobSkill(id){const def=JOB_SKILLS[id];if(!started||!p.job||!jobSkillIds().includes(id)||!def||p.level<qiRequiredLevel(id,(p.jobSkills[id]||0)+1)||(advancementSkills().includes(id)?advancementPoints():jobPoints())<1||p.jobSkills[id]>=def.max)return false;const oldHP=maxHP(),oldMP=maxMP();p.jobSkills[id]=(p.jobSkills[id]||0)+1;if(p.jobSkills[id]===1)learnedQuickSkill(id);p.hp=Math.min(maxHP(),p.hp+maxHP()-oldHP);p.mp=Math.min(maxMP(),p.mp+maxMP()-oldMP);save();refreshMenus();hud();return true;}
 function useJobSlot(index){const id=activeJobSkills()[index];if(id)castJobSkill(id);else if(!p.job)msg('Lv.10부터 파란 포탈 너머의 교관에게 전직할 수 있어요.');}
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
+ const follow=id==='groundUpper'&&action?.kind==='ironGrab'&&action.self;
+ if(follow&&action.phase==='pull'&&started&&!menuOpen&&rank&&!jobCooldowns[id]&&p.mp>=def.mp){
+  action.upperBuffered=true;return true;
+ }
+ const canChain=follow&&action.phase==='retract'&&grabFollowTarget?.alive;
  if(id==='ironGrab'&&started&&!menuOpen&&isBreaker()&&action?.kind===id&&action.phase==='launch'&&action.elapsed>=grabWindup){
   action.selfRequested=true;return true;
  }
@@ -30,7 +35,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   const orb=projectiles.find(r=>r.kind===id&&!r.pulling&&r.life>0);
   if(orb){startVortexPull(orb);return true;}
  }
- if(!started||menuOpen||action||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
+ if(!started||menuOpen||(action&&!canChain)||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
  if(id==='qiWave'&&(p.vy!==0||(p.y<GROUND&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12))))return false;
@@ -41,9 +46,13 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='deadHand'&&!handTarget){msg('카드가 박힌 몬스터가 없어요.');return false;}
  const rainTarget=id==='waterRain'?rainPrimary():null;
  if(id==='waterRain'&&(!rainTarget||kingFight?.sticky)){msg(kingFight?.sticky?'점액에 붙잡혀 이동할 수 없어요.':'주변에 대상이 없어요.');return false;}
+ const upperTarget=id==='groundUpper'?chooseUpperTarget():null;
+ if(id==='groundUpper'&&(!upperTarget||kingFight?.sticky)){msg(upperTarget?'점액에 붙잡혀 있어요.':'전방에 돌진할 대상이 없어요.');return false;}
+ buildPistonStack();
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
  }
+ if(id==='groundUpper'){action.hit=true;action.rank=rank;startGroundUpper(action,upperTarget);return true;}
  if(breakerSkills.includes(id)){startBreakerSkill(action,rank);return true;}
  if(id==='qiVortex'){
   action.duration=.84;action.impactAt=.36;
@@ -351,6 +360,11 @@ function moveBackstep(action,previousElapsed){
 function updateJobCombat(dt){energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
 function incomingDamage(raw){return Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));}
 function drawJobCombat(){
+ if(action?.kind==='groundUpper'){
+  const a=action,t=a.elapsed;
+  if(t<a.entry)drawUpperSheet('ground-trail',Math.min(3,Math.floor(t/a.entry*4)),p.x,p.y,a.dir,120,85,.95);
+  else if(t<a.finish)drawUpperSheet('ground-trail',8+Math.floor((t-a.entry)*18)%4,a.target.x,a.floor,a.dir,170,98,.86);
+ }
  if(action?.kind==='ironGrab')drawIronGrab(action);
  if(action?.kind==='cardBarrage')drawCardBarrage(action);
  if(action?.kind==='deadHand')drawDeadHand(action);
@@ -371,6 +385,10 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
+ if(f.kind==='upperContact'||f.kind==='upperEruption'){
+  const blast=f.kind==='upperEruption';
+  drawUpperSheet(blast?'ground-eruption':'ground-trail',blast?Math.min(15,Math.floor(t*16)):4+Math.min(3,Math.floor(t*4)),f.x,f.y+4,dir,blast?390:150,blast?376:108,blast?.38:.50);continue;
+ }
  if(f.kind==='deadBoltBlast'){
   const art=portraitLayer('deadbolt-blast','projectiles'),frame=Math.min(7,Math.floor(t*8));
   if(art?.naturalWidth){ctx.save();ctx.translate(f.x,f.y);ctx.scale(dir,1);ctx.drawImage(art,frame%2*320,Math.floor(frame/2)*160,320,160,0,-breakerBlastHeight*.85,breakerBlastReach*1.5,breakerBlastHeight*1.7);ctx.restore();}

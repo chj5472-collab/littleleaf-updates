@@ -70,7 +70,7 @@ async function verify(executablePath) {
         return pcm.reduce((sum, value) => sum + value * value, 0);
       }
       return {measureCue,enableCutinAudio,start,play,`);
-    const cues = ['breakerClang','breakerClangHeavy','breakerDrive','breakerJab','breakerDetonate','cardSnap','cardSpinSweep','cardOrbitDeal','cardWhistle','cardSalvo',
+    const cues = ['groundScrape','groundBurst','breakerClang','breakerClangHeavy','breakerDrive','breakerJab','breakerDetonate','cardSnap','cardSpinSweep','cardOrbitDeal','cardWhistle','cardSalvo',
       'cardBurst','cardTempoReady','cardRicochet','cardCycloneThrow','cardCycloneWind'];
     const energies = await page.evaluate(`(async () => { ${offlineSource}
       const results = [];

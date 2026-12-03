@@ -87,6 +87,8 @@ Object.assign(JOB_SKILLS,{
  qiVolley:{name:'연환기탄',min:32,max:15,mp:25,cd:8,type:'active',desc:r=>'기탄 12발 동시 방출 · 주변 모든 방향의 적을 두 발씩 추적 · 대상 처치 시 재조준 · 기탄당 공격력 '+qiPercent('qiVolley',r)+'%'},
  qiWave:{name:'기공파',min:30,max:20,mp:10,cd:2,type:'active',desc:r=>'지상에서 양손으로 거대한 백색 기공파를 발사 · 최대 3마리 · 타격당 공격력 '+qiPercent('qiWave',r)+'% × 2타'},
  deadBolt:{name:'데드 볼트',min:30,max:5,mp:18,cd:4,type:'active',desc:r=>'철주먹으로 찌른 뒤 피스톤을 폭발시킨다. 직격 '+(70+8*r)+'% · 전방 폭발 '+(150+20*r)+'%'},
+ groundUpper:{name:'그라운드 어퍼컷',min:30,max:5,mp:22,cd:6,type:'active',desc:r=>'전방 같은 층 우선 돌진 · 지면 긁기 3회 × '+(18+4*r)+'% · 어퍼컷 '+(200+35*r)+'%. 아이언 그랩으로 날아간 직후 같은 적에게 연계.'},
+ pistonDrive:{name:'피스톤 드라이브',min:30,max:5,type:'passive',desc:r=>'기본공격·스킬 사용당 공격력 +1% (최대 20중첩). '+(4+r)+'초간 유지, 사용 시 갱신. 만렙 시 공격력 +10%.'},
  ironGrab:{name:'아이언 그랩',min:30,max:5,mp:14,cd:5,type:'active',desc:r=>'와이어 주먹 명중 시 '+(80+12*r)+'% 피해. 전방 위아래의 적을 포착해 명중 0.15초 후 끌어온다. 와이어가 날아가는 중에 다시 누르면 내가 적에게 날아간다. 보스에게는 자동으로 날아간다.'},
  fistChain:{name:'연환권',min:10,max:5,mp:14,cd:1.5,type:'active',desc:r=>'전방 적 1마리에게 주먹 5연타 · 타격당 공격력 '+(29+7*r)+'%'},
  solidBody:{name:'굳건한 신체',min:12,max:4,mp:0,type:'passive',desc:r=>'공격력 +'+r*3+' · 민첩 +'+r*3+' (기본 공격 속도 증가)'},
@@ -101,7 +103,7 @@ const qiCycleMaxMP=rank=>30*rank;
 const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energyPalm','spiritBomb'];
 const cardSnapPercent=rank=>20+10*rank;
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
-const breakerSkills=['deadBolt','ironGrab'];
+const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive'];
 function advancementSkills(){return isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
  if(isQiMaster())return qiPoints();
@@ -130,7 +132,7 @@ const activeJobSkills=()=>jobSkillIds().filter(id=>JOB_SKILLS[id].type==='active
 const jobBudget=()=>p.job?1+Math.max(0,Math.min(30,p.level)-10):0;
 const jobPoints=()=>jobBudget()-jobSkillIds().reduce((sum,id)=>sum+(advancementSkills().includes(id)?0:p.jobSkills?.[id]||0),0);
 function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];return j.hp+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);}
-function attackPowerMultiplier(){return (cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function attackPowerMultiplier(){const rank=pistonRank();return (1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
 function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()){

@@ -197,6 +197,17 @@ const leafSound=(()=>{
   case 'breakerJab':
    noiseBurst(at,.055,1500,.14,'bandpass',.002);
    lowImpact(at,.10,name==='breakerDrive'?177:223,68,.21);return;
+  case 'groundScrape':
+   noiseBurst(at,.19,690,.22,'bandpass',.014,1700,520);
+   noiseBurst(at+.018,.15,220,.19,'lowpass');
+   for(let i=0;i<4;i++)noiseBurst(at+.029+i*.032,.022,1850-170*i,.075,'highpass',.002);
+   return;
+  case 'groundBurst':
+   lowImpact(at,.45,158,32,.55);noiseBurst(at,.045,3150,.32,'highpass',.002);
+   noiseBurst(at+.012,.40,1050,.36,'lowpass',.012,2450,160);
+   lowImpact(at+.075,.28,94,43,.24);
+   for(let i=0;i<5;i++){const delay=.13+i*.057;lowImpact(at+delay,.066,180-i*12,65,.095);noiseBurst(at+delay,.034,1600-i*170,.09,'bandpass');}
+   return;
   case 'breakerDetonate':
    noiseBurst(at,.045,3600,.32,'highpass',.001);
    lowImpact(at,.32,172,34,.47);

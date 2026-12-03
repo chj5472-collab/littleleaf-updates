@@ -772,7 +772,7 @@ function drawGaleTrail(g,frame,unit){
 
 function isBreaker(){return p.job==='fighter'&&p.secondJob==='breaker';}
 const breakerSkillViews={fistChain:'chain',galeKick:'gale',flashStep:'flash',skybreaker:'sky'};
-const breakerViews=['front','side','walk','basic','idle','rock','punch','jump','highjump',...breakerSkills,...Object.values(breakerSkillViews)];
+const breakerViews=['front','side','walk','basic','idle','rock','punch','jump','highjump',...breakerSkills.filter(id=>JOB_SKILLS[id].type==='active'),...Object.values(breakerSkillViews)];
 // Frames cover guard, wind-up, impact, recoil and return for each individual strike.
 const breakerStrikeCount=5;
 const breakerContacts=[.60,.45,.45,.50,.43];
@@ -817,9 +817,12 @@ function drawBreaker(g,x,y,scale,walk,attack){
  const gender=custom.gender==='female'?'female':'male';
  const highJumpFrame=fighterHighJump?fighterSkillFrame(walk,attack)-8:-1;
  let view='side',frame=0,cell=512,cols=7,anchor=480,height;
- if(attack&&breakerSkills.includes(attack.kind)){
+ if(attack?.kind==='ironGrab'&&attack.upperBuffered&&attack.phase==='pull'){
+  view='groundUpper';cell=320;cols=4;anchor=285;height=205;
+  frame=4+Math.min(2,Math.floor(3*(attack.elapsed-attack.phaseAt)/attack.travel));
+ }else if(attack&&breakerSkills.includes(attack.kind)){
   view=attack.kind;cell=320;cols=4;anchor=285;height=205;
-  frame=view==='deadBolt'?Math.min(7,Math.floor(attack.elapsed/attack.duration*8)):grabPose(attack);
+  frame=view==='groundUpper'?upperPose(attack):view==='deadBolt'?Math.min(7,Math.floor(attack.elapsed/attack.duration*8)):grabPose(attack);
  }else if(attack&&Object.hasOwn(breakerSkillViews,attack.kind)){
   view=breakerSkillViews[attack.kind];frame=fighterEightFrameSkillPose(attack);
   const chain=attack.kind==='fistChain';
@@ -1488,6 +1491,7 @@ function grabPose(a){
  return a.self?11:7;
 }
 function advanceBreakerSkill(a,previous){
+ if(a.kind==='groundUpper'){advanceGroundUpper(a);return;}
  if(a.kind==='deadBolt'){
   if(previous<.26&&a.elapsed>=.26){
    const target=fighterTargets(a.dir,155,100,1)[0];
@@ -1551,7 +1555,9 @@ function advanceBreakerSkill(a,previous){
  else {m.knock=0;a.x=m.x+a.offsetX;a.y=m.y+a.offsetY;}
  if(u===1){
   if(!a.self){m.home=m.x;m.base=Math.min(GROUND,...platforms.filter(b=>m.x>=b.x&&m.x<=b.x+b.w&&b.y>=m.y-2).map(b=>b.y));m.y=m.base;m.stun=.25;}
+  if(a.self){grabFollowTarget=m;grabFollowSeconds=.55;}
   releaseGrab(a);
+  if(a.upperBuffered)castJobSkill('groundUpper');
  }
 }
 function drawIronGrab(a){
@@ -1577,4 +1583,81 @@ function drawIronGrab(a){
   if(a.phase==='pull')stamp(2,frame,a.self?-30:dx-30,(a.self?0:dy)+35,65,32);
  }
  ctx.restore();
+}
+
+let pistonStacks=0,pistonSeconds=0,grabFollowTarget=null,grabFollowSeconds=0;
+function pistonRank(){return isBreaker()?(p.jobSkills?.pistonDrive||0):0;}
+function buildPistonStack(){
+ const rank=pistonRank();
+ if(rank){pistonStacks=Math.min(20,pistonStacks+1);pistonSeconds=4+rank;}
+}
+function tickBreakerState(dt){
+ pistonSeconds=Math.max(0,pistonSeconds-dt);
+ if(!pistonSeconds)pistonStacks=0;
+ grabFollowSeconds=Math.max(0,grabFollowSeconds-dt);
+ if(!grabFollowSeconds)grabFollowTarget=null;
+}
+function chooseUpperTarget(){
+ if(grabFollowTarget?.alive&&mobs.includes(grabFollowTarget))return grabFollowTarget;
+ const floor=platforms.filter(b=>p.x>=b.x&&p.x<=b.x+b.w&&b.y>=p.y-8).reduce((y,b)=>Math.min(y,b.y),GROUND);
+ let best=null,bestScore=Infinity;
+ for(const m of mobs){
+  const dx=(m.x-p.x)*p.dir,dy=Math.abs(m.y-p.y);
+  if(!m.alive||dx<0||dx>840||dy>380)continue;
+  const score=(Math.abs((m.base??m.y)-floor)<12?0:1200)+Math.hypot(dx,dy);
+  if(score<bestScore){best=m;bestScore=score;}
+ }
+ return best;
+}
+function startGroundUpper(a,m){
+ a.target=m;a.linked=m===grabFollowTarget;grabFollowTarget=null;grabFollowSeconds=0;
+ a.dir=Math.sign(m.x-p.x)||p.dir;p.dir=a.dir;
+ a.startX=p.x;a.startY=p.y;a.floor=m.king?GROUND:(m.base??m.y);
+ a.space=Math.min(70,monsterHitHalfWidth(m,monsterHitHeight(m))*.63+16);
+ a.entry=a.linked?0:Math.max(.16,Math.min(.48,Math.hypot(m.x-p.x,a.floor-p.y)/1600));
+ a.dragStart=a.entry;a.finish=a.entry+.60;a.duration=a.finish+.34;
+ a.scrapes=0;a.power=basicPower();p.vy=0;
+ leafSound.play(a.linked?'breakerClang':'breakerDrive');
+}
+function upperPose(a){
+ const t=a.elapsed;
+ if(t<a.entry)return Math.min(3,Math.floor(t/a.entry*4));
+ if(t<a.dragStart+.09)return a.linked?7:8;
+ if(t<a.finish-.10)return 8+Math.floor((t-a.dragStart)*15)%4;
+ if(t<a.finish)return t<a.finish-.05?12:13;
+ return t<a.finish+.20?14:15;
+}
+function advanceGroundUpper(a){
+ const m=a.target,t=a.elapsed;
+ if(a.finished)return;
+ if(!m.alive||!mobs.includes(m)){a.duration=t;return;}
+ const clampX=x=>Math.max(36,Math.min(WORLD-36,x));
+ if(t<a.entry){
+  const u=t/a.entry;p.x=clampX(a.startX+(m.x-a.dir*a.space-a.startX)*u);
+  p.y=a.startY+(a.floor-a.startY)*u;p.vy=0;return;
+ }
+ if(a.dragX==null){
+  a.dragX=clampX(m.x-a.dir*a.space);
+  const ledge=platforms.find(b=>b.y===a.floor&&m.x>=b.x&&m.x<=b.x+b.w);
+  const limit=a.dir>0?(ledge?ledge.x+ledge.w-12:WORLD-36):(ledge?ledge.x+12:36);
+  a.distance=Math.max(0,Math.min(235,(limit-m.x)*a.dir));
+  fx('upperContact',m.x,a.floor,a.dir,.20);
+ }
+ const u=Math.min(1,(t-a.entry)/.50);
+ p.x=clampX(a.dragX+a.dir*a.distance*u);p.y=a.floor;p.vy=0;
+ m.x=clampX(p.x+a.dir*a.space);m.y=a.floor;m.knock=0;m.home=m.x;m.base=a.floor;
+ const pulses=Math.min(3,1+Math.floor((t-a.entry)/.18));
+ while(a.scrapes<pulses&&m.alive){
+  a.scrapes++;leafSound.play('groundScrape');
+  damageMob(m,'groundUpper',a.dir,a.power*(.18+.04*a.rank),.14,false);m.knock=0;
+ }
+ if(t>=a.finish&&m.alive){
+  a.finished=true;fx('upperEruption',m.x,a.floor,a.dir,.72);leafSound.play('groundBurst');
+  damageMob(m,'groundUpper',a.dir,a.power*(2+.35*a.rank),.40,false);
+ }
+}
+function drawUpperSheet(name,frame,x,y,dir,w,h,anchor){
+ const im=portraitLayer(name,'projectiles');if(!im?.naturalWidth)return;
+ ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+ ctx.drawImage(im,(frame%4)*256,Math.floor(frame/4)*256,256,256,-anchor*w,-h,w,h);ctx.restore();
 }
