@@ -824,9 +824,8 @@ function drawBreaker(g,x,y,scale,walk,attack){
   frame=p.vy===0?(adventurerLandingTime>.07?5:adventurerLandingTime>.025?6:5):p.vy<-555?0:p.vy<-375?1:p.vy<-115?2:p.vy<135?3:p.vy<490?4:5;
  }else if(walk){view='walk';frame=Math.floor(time*12)%6;}
  const idlePhase=fighterIdleTime%5;
- if(view==='side'&&fighterIdleTime>=5){
-  if(idlePhase<.8){view='idle';cell=256;cols=8;anchor=241;height=211;frame=Math.floor(idlePhase*10);}
-  else if(idlePhase<1.12){view='flash';cell=640;cols=4;anchor=540;height=fighterMotionSheets.flashStep.height;frame=Math.min(7,Math.floor((idlePhase-.8)*25));}
+ if(view==='side'&&fighterIdleTime>=5&&idlePhase<.8){
+  view='idle';cell=256;cols=8;anchor=241;height=211;frame=Math.floor(idlePhase*10);
  }
  let image=fighterImage('breaker-'+view);
  if(!image?.naturalWidth){view='side';image=fighterImage('breaker-side');}

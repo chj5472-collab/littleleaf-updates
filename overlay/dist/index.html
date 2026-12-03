@@ -7,6 +7,7 @@
 #cardTempoStacks{bottom:0;right:0}
 #cardTempoSeconds{top:0;left:0;font-size:10px}
 #cardTempoBadge.active{border-color:#ffd170;box-shadow:0 0 4px #ffb43f}
+#advancementCards{grid-template-columns:repeat(3,minmax(0,1fr))}#advancementCards:has(#chooseWildcard[hidden]){grid-template-columns:minmax(0,15rem);justify-content:center}@media(max-width:540px){#advancementCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><main id="game" inert><canvas id="world" tabindex="-1" aria-label="리틀리프 숲속 모험 게임"></canvas><video id="spiritCutin" muted playsinline preload="none" hidden aria-hidden="true"></video>
 <section class="location" aria-label="현재 맵 지도">
 <div class="map-heading"><small>리틀리프</small><strong id="mapName"></strong></div>
@@ -40,9 +41,12 @@
 </div>
 </section>
 <section id="secondJobPanel" hidden>
-<div class="second-job-choice"><img id="secondJobPortrait" alt=""><div><p id="secondJobLabel">현재 직업</p><h3 id="secondJobName"></h3><p id="secondJobDescription">선택할 수 있는 2차 직업을 준비 중이에요.</p><button type="button" id="chooseQi" hidden>기공사로 전직</button></div></div>
-<div id="wildcardChoice" hidden><div class="second-job-choice"><img id="wildcardPortrait" alt="와일드카드"><div><p>격투가 · 2차 전직</p><h3>와일드카드</h3><p>가죽장갑과 카드 한 벌을 지닌 승부사.</p><button type="button" id="chooseWildcard">와일드카드로 전직</button></div></div></div>
-<div id="breakerChoice" hidden><div class="second-job-choice"><img id="breakerPortrait" alt="브레이커"><div><p>격투가 · 2차 전직</p><h3>브레이커</h3><p>피스톤 철장갑으로 묵직한 일격을 꽂는 근접 격투가.</p><button type="button" id="chooseBreaker">브레이커로 전직</button></div></div></div>
+<div class="job-portal-cards" id="advancementCards">
+<button type="button" class="character-card" id="chooseQi"><img width="540" height="810" alt=""><span><b id="firstAdvancementName">기공사</b><small id="firstAdvancementType">맨손붕대 · 기공</small></span></button>
+<button type="button" class="character-card" id="chooseWildcard"><img width="540" height="810" alt=""><span>와일드카드<small>가죽장갑 · 카드</small></span></button>
+<button type="button" class="character-card" id="chooseBreaker"><img width="540" height="810" alt=""><span>브레이커<small>철장갑 · 파일벙커</small></span></button>
+</div>
+<p id="secondJobDescription" hidden>선택할 수 있는 2차 직업을 준비 중이에요.</p>
 </section>
 <section id="kingGuidePanel" hidden>
 <div class="king-guide-layout">

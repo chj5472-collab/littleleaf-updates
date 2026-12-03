@@ -880,11 +880,11 @@
  "dist/assets/wisdom.webp": "e4cf94d8d6209e53f12fef80c4336639c866535ea5905022d8d6c4b9da88428d",
  "dist/audio.js": "30af7e28620b1e504a28da7a0d66b6fd3a01f7e4697ecf71cb0615bd3e078fa1",
  "dist/fighter-hand-frames.js": "9c23b55644b53f16dd361f7758233b6f692accc58f8b1f2df7fadbc0f1b61f7f",
- "dist/fighter.js": "4118b8ac805ad9293cffd5d6eafff15bbb617ed90857b542a4f72fb1b44e6912",
+ "dist/fighter.js": "b44b81325d013209063d9a32516ec727c6c61ead1f584f2307455018363d614f",
  "dist/game.css": "f1cdf93b3f67ed23aad29657299859afc7536fa1f964a933a09c1d74e2551860",
  "dist/game.js": "2e416ed06d779dc1e44670ca00ef9cda90dc19a7d834b24e77b1e7af12954478",
  "dist/gear-look.js": "e27aee7155bbc9b7cfa15115962d3f9ee415d3f97e4b54ba0102e2257d5f9c99",
- "dist/index.html": "e34b058de231d0a9d585123f4235410d83b7f9cc6e1542d068ee2b85f3795679",
+ "dist/index.html": "42740eba12ece5f32fffd89e8786767535c3eb67610341c87473e5a669e15927",
  "dist/jobs-data.js": "e8972ddf8325df051963c7b378c214923e851469ebba588e2d8ef5e3b0fa2ea1",
  "dist/jobs.js": "66b89d47b29454b7763e7ac45b46d4754c71afc40b77d8465889559fb7c333f7",
  "dist/king-slime.js": "7e900ecb02f9043f437c3ca995659b5adf1d944ca77618b0bcb88e8d6a746c91",
@@ -894,7 +894,7 @@
  "dist/stats.js": "4db3085569ef6e6b7ad349489a9682a4d305348f9737984ba2a87231b93a2b39",
  "dist/title-screen.css": "7fcfbefbc9e2641ddbde47ac80cdd31d8fbf67efedd38ea37e7fe424e5185440",
  "dist/title-screen.js": "12a00b1eb6d1c307f8b449ddd99adca8d75046d1f49bcf7fbcb92cb8b11a796c",
- "dist/ui.js": "82dfadfa1eeea330396cd01848371ff8275f43dab1c4ece5bb9095163140b6ff",
+ "dist/ui.js": "2e24fa35b6688f78f6f1b9fac8ebcb8b67261a1fb6e35d11fe5e195aa8a0d9b4",
  "dist/warrior-fx.js": "e619e95bbbcf3233f939f6c8ce8d9a2a4b66253243459b2609d08e573c83e7b7",
  "dist/water.js": "5cd94027f80412d09302567259295bfa0a98da483e09ef2087822d7fce1abb78"
 }

@@ -101,6 +101,25 @@ async function verify(executablePath) {
     await page.locator('#slotList button').filter({ hasText: '설치확인' }).click();
     await page.locator('#enterSlot').click();
     await page.waitForFunction(() => started && custom.name === '설치확인' && custom.gender === 'female');
+    // Exercise the entire portrait button, including artwork loading and the existing eligibility gate.
+    const breakerCard = await page.evaluate(async () => {
+      const slot = characterSlotKey(activeCharacterSlot);
+      const before = localStorage.getItem(slot);
+      try {
+        p.job='fighter';p.secondJob=null;p.level=30;p.map=KING_WELCOME;p.kingTokens=KING_TOKEN_GOAL;
+        initializeCharacterState();openMenu('secondJob');
+        const cards = Array.from(document.querySelectorAll('#advancementCards button.character-card'));
+        await Promise.all(cards.map(card=>card.querySelector('img').decode()));
+        if(cards.length!==3||cards.some(card=>card.hidden||card.disabled))return false;
+        document.querySelector('#chooseBreaker img').click();
+        return p.secondJob==='breaker' && p.equipment.weapon==='ironFist';
+      } finally {
+        if(menuOpen)closeMenu();
+        localStorage.setItem(slot,before);
+        restoreCharacterSlot(activeCharacterSlot);initializeCharacterState();
+      }
+    });
+    assert.equal(breakerCard,true);
     const ultimate = await page.evaluate(async () => {
       for (const gender of ['female','male']) {
         const audio = new AudioContext();

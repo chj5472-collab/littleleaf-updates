@@ -49,25 +49,19 @@ function openMenu(type,turnedIn=false,portalJob=null){
  $('npcDialogue').hidden=!speaking;
  if(speaking)startConversation(type,turnedIn);
  if(type==='secondJob'){
-  const portrait=$('secondJobPortrait');
-  const job=p.job;
-  const qigong=job==='fighter';
-  const canChoose=qigong&&!p.secondJob&&welcomeSelectionReady();
-  $('chooseQi').hidden=!canChoose;
-  $('wildcardChoice').hidden=!qigong;
-  $('chooseWildcard').hidden=!canChoose;
-  $('breakerChoice').hidden=!qigong;
-  $('chooseBreaker').hidden=!canChoose;
-  if(qigong)$('breakerPortrait').src='assets/job-cards/breaker-'+(custom.gender==='female'?'female':'male')+'.webp';
-  if(qigong)$('wildcardPortrait').src='assets/job-cards/wildcard-'+(custom.gender==='female'?'female':'male')+'.webp';
-  if(qigong)for(const view of qiViews)fighterImage('qi-'+view);
-  const cardJob=qigong?'qigong':job;
+  const fighter=p.job==='fighter';
+  const canChoose=fighter&&!p.secondJob&&welcomeSelectionReady();
   const gender=custom.gender==='female'?'female':'male';
-  portrait.src=cardJob==='water'?'assets/job-cards/water.webp':'assets/job-cards/'+cardJob+'-'+gender+'.webp';
-  portrait.alt=currentJobName({job,secondJob:qigong?'qigong':null});
-  $('secondJobLabel').textContent=qigong?'격투가 · 2차 전직':'전직 계열';
-  $('secondJobName').textContent=currentJobName({job,secondJob:qigong?'qigong':null});
-  $('secondJobDescription').textContent=qigong?'손끝에 기를 모아 장력으로 펼치는 무인.':'선택할 수 있는 2차 직업을 준비 중이에요.';
+  for(const [buttonId,job] of [['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker']]){
+   const card=$(buttonId);
+   card.hidden=!fighter&&buttonId!=='chooseQi';
+   card.disabled=!canChoose;
+   if(!card.hidden)card.querySelector('img').src='assets/job-cards/'+job+(job==='water'?'':'-'+gender)+'.webp';
+  }
+  $('firstAdvancementName').textContent=fighter?'기공사':currentJobName(p);
+  $('firstAdvancementType').hidden=!fighter;
+  $('secondJobDescription').hidden=fighter;
+  if(fighter)for(const view of qiViews)fighterImage('qi-'+view);
  }
  if(type==='settings')showSettingsCategory(null);
  if(type==='portal'){
