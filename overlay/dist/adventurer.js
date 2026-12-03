@@ -1,0 +1,733 @@
+'use strict';
+
+// The resting silhouette fits a 32 × 48 frame, with its origin at the feet.
+const ADVENTURER_HEAD=[
+ '......ooooooo.....',
+ '....ooHHHHhhhoo...',
+ '...oHHhhHHhhhdho..',
+ '..oHHhhhHhhhdhdho.',
+ '..oHhhhhhhdhhddho.',
+ '.oHhhhhhhdsssddho.',
+ '.ohhhddhdslsssdo..',
+ '.ohhdssdsllsssdo..',
+ '..odssllslessseo..',
+ '..odssllslelsseo..',
+ '...osssssslsrrro..',
+ '...ossrsssssssso..',
+ '....otssssssmso...',
+ '.....ootssssso....',
+ '.......ooooo......'
+];
+const ADVENTURER_TUNIC=[
+ '...ooooooo...',
+ '..ocllcllco..',
+ '.olcslllscco.',
+ '.olccslsccdo.',
+ '.occllslcddo.',
+ '.occlllscddo.',
+ '.occlccssddo.',
+ '.occlcccsddo.',
+ '.odddcccsddo.',
+ '.obbbbbbbbbo.',
+ '.obbbggbbbbo.',
+ '.olccggccddo.',
+ '.occccccdddo.',
+ '..ooooooooo..'
+];
+const ADVENTURER_BOOT=[
+ '.ooo.',
+ '.opp.',
+ '.opl.',
+ '.opl.',
+ '.opd.',
+ '.opd.',
+ 'oopdo',
+ 'obboo',
+ 'ooooo'
+];
+
+function drawAdventurerHairpin(pixel,x,y,unit){
+ pixel(x,y+unit,4*unit,2*unit,'#34473c');
+ pixel(x+unit,y,3*unit,2*unit,'#a7cc78');
+ pixel(x+2*unit,y,2*unit,unit,'#e9efb1');
+}
+
+function drawAdventurer(g,x,y,scale,walk,pose){
+ const facing=pose?.dir??(g===ctx?p.dir:1);
+ const unit=g===ctx?3*scale/.85:Math.min(3*scale/.85,(y-4)/46);
+ const stride=walk?Math.sin(walk):0;
+ const front=Math.round(stride*2),step=walk?Math.round(Math.abs(stride)*2):0;
+ const airborne=g===ctx&&Math.abs(p.vy)>40;
+ const progress=pose?Math.min(1,pose.elapsed/pose.duration):0;
+ const swing=pose?Math.sin(progress*Math.PI):0;
+ const punch=pose?.kind==='punch';
+ const throwing=pose?.kind==='rock';
+ const coat=custom.outfit,hair=custom.hair;
+ const line='#32323c',skin='#efbf99',shadow='#c78972',shine='#ffe0b1';
+ const skinPalette={o:line,s:skin,l:shine,t:shadow,r:'#dc957f',e:'#34333f',m:'#a46d5c'};
+ const headPalette={...skinPalette,h:hair,H:shade(hair,37),d:shade(hair,-25)};
+ const tunicPalette={o:line,c:coat,l:shade(coat,32),d:shade(coat,-25),s:'#ecdebd',b:'#756053',g:'#e7ba74'};
+ const bootPalette={o:line,p:'#586277',l:'#7b8790',d:'#444b63',b:'#8f6b5d'};
+
+ g.save();
+ g.translate(Math.round(x/2)*2,Math.round(y/2)*2);
+ g.scale(facing*unit,unit);
+ const pixel=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h);};
+ if(!airborne)pixel(-8,-1,16,1,'#38554855');
+
+ const bob=airborne?-1:-step;
+ if(Number(custom.style)===2){
+  pixel(-10,-34+bob,5,20,line);pixel(-9,-32+bob,4,16,hair);
+  pixel(6,-33+bob,4,18,line);pixel(6,-32+bob,3,13,shade(hair,-18));
+  pixel(-8,-28+bob,1,9,shade(hair,30));
+ }
+ const tuck=airborne?2:0;
+ sprite(g,ADVENTURER_BOOT,-6-front,-10-tuck,1,bootPalette);
+ sprite(g,ADVENTURER_BOOT,1+front,-9-tuck-Math.max(0,-front),1,bootPalette);
+
+ // Far sleeve and hand move opposite the forward leg.
+ pixel(-8-front,-20+bob,4,8,line);
+ pixel(-7-front,-19+bob,3,4,shade(coat,-20));
+ pixel(-7-front,-15+bob,2,2,shadow);
+ sprite(g,ADVENTURER_TUNIC,-6,-24+bob,1,tunicPalette);
+ pixel(-2,-27+bob,6,4,line);
+ pixel(-1,-27+bob,4,3,shadow);
+
+ const handX=Math.round(7+front+(pose?swing*(punch?11:5):0));
+ const handY=Math.round(-14+bob-(pose?swing*(throwing?8:punch?3:4):0));
+ for(let i=0;i<=5;i++){
+  const t=i/5,xx=Math.round(4+(handX-4)*t),yy=Math.round(-20+bob+(handY+20-bob)*t);
+  pixel(xx,yy,4,4,line);
+  pixel(xx+1,yy+1,2,2,t<.65?coat:skin);
+ }
+ pixel(handX,handY,4,4,line);
+ pixel(handX+1,handY+1,2,2,shine);
+ if(throwing&&progress<.34){
+  pixel(handX+3,handY-4,5,5,'#59656b');
+  pixel(handX+4,handY-4,2,2,'#bdc3ae');
+ }
+ if(pose?.kind==='basic'){
+  g.save();
+  g.translate(handX+2,handY+1);
+  g.rotate(-.43+progress*1.95);
+  pixel(0,-10,3,9,line);pixel(1,-11,1,9,'#bfe1db');
+  pixel(2,-8,1,6,'#8fb9b3');pixel(-1,-2,5,1,'#d2aa70');
+  g.restore();
+ }
+
+ sprite(g,ADVENTURER_HEAD,-9,-41+bob,1,headPalette);
+ if(custom.gender==='female')drawAdventurerHairpin(pixel,-6,-34+bob,1);
+ if(Number(custom.style)===1){
+  pixel(-5,-42+bob,2,4,hair);pixel(-1,-43+bob,2,4,shade(hair,26));
+  pixel(2,-42+bob,2,4,hair);
+ }
+ g.restore();
+}
+
+// Full-resolution layers share a 611 × 1507 canvas and the same foot anchor.
+const ADVENTURER_LAYERS=typeof Image==='undefined'?null:Object.fromEntries(
+ ['head','leg-back','leg-front','torso','sword-arm','sword'].map(part=>{
+  const asset=new Image();
+  asset.src='assets/adventurer/'+part+'.png';
+  return [part,asset];
+ })
+);
+
+// Sword angles are relative to its downward resting grip direction.
+const ADVENTURER_SWING=[
+ [0,0,0,0,0], [.23,.36,-.10,-20,.62], [.36,-.54,.10,12,-.94],
+ [.55,-.83,.14,22,-1.06], [.72,-.45,.055,10,-.55], [1,0,0,0,0]
+];
+
+function adventurerSwing(progress){
+ const index=ADVENTURER_SWING.findIndex(frame=>frame[0]>=progress);
+ if(index<=0)return ADVENTURER_SWING[index===0?0:ADVENTURER_SWING.length-1].slice(1);
+ const from=ADVENTURER_SWING[index-1],to=ADVENTURER_SWING[index];
+ const t=(progress-from[0])/(to[0]-from[0]);
+ return from.slice(1).map((value,i)=>value+(to[i+1]-value)*t);
+}
+
+function adventurerLayerPose(walk,pose,airborne,clock){
+ const stride=walk?Math.sin(walk):0;
+ const progress=pose?Math.min(1,pose.elapsed/pose.duration):0;
+ const punch=pose?.kind==='punch',throwing=pose?.kind==='rock';
+ const strike=pose?Math.sin(progress*Math.PI):0;
+ const [sword,lean,reach,arm]=pose?.kind==='basic'?adventurerSwing(progress):[
+  stride*.07,punch?strike*.15:0,punch?strike*58:0,
+  punch?-strike*1.35:throwing?(progress<.45?1.8:-1.3)*strike:stride*.17
+ ];
+ return {
+  bob:airborne?-28:walk?-Math.abs(stride)*19:-6*(1+Math.sin(clock*4)),
+  lean:lean+(walk ? .075 : 0),
+  backLeg:airborne ? .24 :stride*.30,
+  frontLeg:airborne ? -.24 :-stride*.30,
+  sword,
+  arm,
+  reach,
+  showSword:pose?.kind!=='punch'&&pose?.kind!=='rock'
+ };
+}
+
+const ADVENTURER_VARIANTS=new Map();
+
+function adventurerVariantImage(base,key){
+ if(!key)return ADVENTURER_LAYERS[base];
+ const id=base+'-'+key;
+ if(!ADVENTURER_VARIANTS.has(id)){
+  const image=new Image();
+  image.src='assets/adventurer/'+id+'.png';
+  ADVENTURER_VARIANTS.set(id,image);
+ }
+ return ADVENTURER_VARIANTS.get(id);
+}
+
+function adventurerVariant(base,key){
+ const image=adventurerVariantImage(base,key);
+ return image.complete&&image.naturalWidth?image:ADVENTURER_LAYERS[base];
+}
+
+function adventurerAppearance({style,hair,outfit}){
+ const shape=[0,1,2].includes(Number(style))?Number(style):0;
+ const color=Math.max(0,['#654b49','#e5be7b','#9b778f','#4a6572'].indexOf(hair));
+ const cloth=Math.max(0,['#7c9f83','#cf8a91','#7b9bb6','#b49ac7'].indexOf(outfit));
+ return {head:shape||color?shape+'-'+color:null,tunic:cloth||null};
+}
+
+function drawLayeredAdventurer(g,x,y,scale,walk,pose){
+ if(!ADVENTURER_LAYERS||!Object.values(ADVENTURER_LAYERS).every(img=>img.complete&&img.naturalWidth))return false;
+ const facing=pose?.dir??(g===ctx?p.dir:1);
+ const height=g===ctx?124*scale/.85:Math.min(y-4,124*scale/.85);
+ const unit=height/1507;
+ const frame=adventurerLayerPose(walk,pose,g===ctx&&Math.abs(p.vy)>40,time);
+ const {sword}=ADVENTURER_LAYERS;
+ const appearance=adventurerAppearance(custom);
+ const head=adventurerVariant('head',appearance.head);
+ const torso=adventurerVariant('torso',appearance.tunic);
+ const arm=adventurerVariant('sword-arm',appearance.tunic);
+ g.save();
+ g.imageSmoothingEnabled=true;
+ g.imageSmoothingQuality='medium';
+ g.translate(x,y);
+ if(g===ctx&&!pose&&!walk&&!p.vy&&!adventurerLandingTime&&adventurerHitTime>0)g.rotate(-facing*adventurerHitTime*.65);
+ g.scale(facing*unit,unit);
+ g.translate(-295,-1507);
+ for(const [part,pivot,angle] of [['leg-back',232,frame.backLeg],['leg-front',353,frame.frontLeg]]){
+  g.save();
+  g.translate(pivot,1045);g.rotate(angle);g.translate(-pivot,-1045);
+  g.drawImage(ADVENTURER_LAYERS[part],0,0);
+  g.restore();
+ }
+ g.translate(287+frame.reach,1054+frame.bob);g.rotate(frame.lean);g.translate(-287,-1054);
+ g.drawImage(torso,0,0);
+ g.save();
+ g.translate(428,671);g.rotate(frame.arm);g.translate(-428,-671);
+ if(frame.showSword){
+  g.save();
+  g.translate(490,988);g.rotate(frame.sword);g.translate(-490,-988);
+  g.drawImage(sword,0,0);
+  g.restore();
+ }
+ g.drawImage(arm,0,0);
+ g.restore();
+ g.drawImage(head,0,0);
+ if(custom.gender==='female')drawAdventurerHairpin((x,y,w,h,color)=>block(g,x,y,w,h,color),136,231,14);
+ g.restore();
+ return true;
+}
+
+
+const adventurerActionHeights={attack:[310,310],jump:[317,307],punch:[333,332],rock:[324,322],idle:[338,334]};
+function adventurerClipVersion(state,fallback){
+ if(['punch','rock','idle'].includes(state))return '?v=novice-side-six';
+ return adventurerActionHeights[state]?'?v=novice-action-2':state==='walk'?'?v=novice-six':fallback;
+}
+const ADVENTURER_CLIPS=typeof Image==='undefined'?null:Object.fromEntries(
+ ['idle','hit','walk','attack','jump','punch','rock'].map(state=>{
+  const image=new Image();
+  image.src='assets/adventurer/motion/'+state+'.webp'+adventurerClipVersion(state,'?v=male-rework');
+  return [state,image];
+ })
+);
+const FEMALE_ADVENTURER_CLIPS=typeof Image==='undefined'?null:Object.fromEntries(
+ Object.keys(ADVENTURER_CLIPS).map(state=>{
+  const image=new Image();
+  image.src='assets/adventurer/motion/female/'+state+'.webp'+adventurerClipVersion(state,'?v=entry');
+  return [state,image];
+ })
+);
+let adventurerHitTime=0;
+let adventurerLandingTime=0;
+
+let playerHitFlashUntil=0;
+function recordAdventurerHit(amount){
+ if(!(amount>0))return;
+ playerHitFlashUntil=time+.48;
+ leafSound.play('playerHurt');
+ if(!action&&!p.vx&&!p.vy&&!adventurerLandingTime&&(!p.job||p.job==='fighter'))adventurerHitTime=.32;
+}
+
+function adventurerMotionFrame(walk,attack,vertical,hit,clock,airborne=false,landing=false,female=false){
+ if(attack){
+  const impact=attack.impactAt??.12;
+  const state=attack.kind==='basic'?'attack':attack.kind;
+  const contact=3;
+  const count=state==='attack'?7:6;
+  const index=attack.elapsed<impact?Math.floor(contact*attack.elapsed/impact):
+   Math.min(count-1,contact+Math.floor((count-contact)*(attack.elapsed-impact)/(attack.duration-impact)));
+  return {state,index};
+ }
+ if(airborne||vertical<-45)return {state:'jump',index:vertical<-580?0:vertical<-400?1:vertical<-140?2:vertical<140?3:vertical<380?4:5};
+ if(landing)return {state:'jump',index:6};
+ if(walk)return {state:'walk',index:Math.floor(clock*10)%6};
+ if(hit>0)return {state:'hit',index:female?(hit>.24?1:hit>.12?2:3):(hit>.24?0:hit>.15?1:hit>.07?2:3)};
+ return {state:'idle',index:Math.floor(clock*3)%6};
+}
+
+function drawApprovedAdventurer(g,x,y,scale,walk,attack){
+ const appearance=adventurerAppearance(custom);
+ const female=custom.gender==='female';
+ const clips=female?FEMALE_ADVENTURER_CLIPS:ADVENTURER_CLIPS;
+ // The full-frame art represents the default appearance. Layered art supports custom variants.
+ const defaultHead=female?'2-0':null;
+ if(!clips||appearance.head!==defaultHead||appearance.tunic||
+  (attack&&!['basic','punch','rock'].includes(attack.kind)))return false;
+ const inWorld=g===ctx;
+ const airborne=inWorld&&p.y<GROUND-.01&&!platforms.some(b=>
+  Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12);
+ const pose=adventurerMotionFrame(walk,attack,inWorld?p.vy:0,inWorld?adventurerHitTime:0,time,airborne,inWorld&&adventurerLandingTime>0,female);
+ const clip=clips[pose.state];
+ if(!clip.complete||!clip.naturalWidth)return pose.state==='walk';
+ const heights=adventurerActionHeights[pose.state];
+ const [width,height,anchorX,anchorY,artHeight]=heights?[400,400,200,380,heights[female?1:0]]:pose.state==='walk'?[320,360,160,350,female?330:333]:[300,320,150,290,206];
+ const unit=Math.min(124*scale/.85,inWorld?Infinity:y-4)/artHeight;
+ const facing=inWorld?(attack?.dir??p.dir):1;
+ g.save();
+ g.imageSmoothingEnabled=false;
+ g.imageSmoothingQuality='medium';
+ g.translate(x,y);
+ g.scale(facing,1);
+ g.drawImage(clip,width*pose.index,0,width,height,
+  -anchorX*unit,-anchorY*unit,width*unit,height*unit);
+ g.restore();
+ return true;
+}
+
+const frontArt=new Map();
+
+function portraitLayer(id,folder='adventurer/portrait'){
+ const path='assets/'+folder+'/'+id+'.webp';
+ if(!frontArt.has(path)){
+  const image=new Image();
+  const newStaffMotion=folder==='mage'&&/^(male|female)-staff-(walk|jump|punch|rock)$/.test(id);
+  const distanceMotion=folder==='mage'&&/^(male|female)-distanceStaff-(walk|jump|rock|punch)$/.test(id);
+  const bookMotion=folder==='mage'&&/^(male|female)-spellbook-(walk|jump|rock|punch)$/.test(id);
+  image.src=path+(folder==='water'&&['walk','rock','punch','jump'].includes(id)?'?v=frames-2':bookMotion?'?v=spellbook-actions':distanceMotion?'?v=distance-arm-motion':newStaffMotion?'?v=staff-motion-v4':path==='assets/adventurer/portrait/female-front.webp'?'?v=novice':path==='assets/warrior/female-greatsword-walk.webp'?'?v=2':'');
+  frontArt.set(path,image);
+ }
+ return frontArt.get(path);
+}
+
+function adventurerPortraitImages(){
+ if(typeof Image==='undefined')return [];
+ const {head,tunic}=adventurerAppearance(custom);
+ return [portraitLayer('outfit-'+(tunic??0)),portraitLayer('head-'+(head??'0-0'))];
+}
+
+function drawAdventurerPortrait(g,x,y,height=232){
+ const layers=adventurerPortraitImages();
+ if(!layers.length)return false;
+ // Keep the frontal preview while a newly selected variation loads.
+ const defaults=defaultPortraitImages();
+ if(!defaults.every(image=>image.complete&&image.naturalWidth))return false;
+ const width=height*692/1400;
+ g.save();
+ g.imageSmoothingEnabled=true;
+ g.imageSmoothingQuality='medium';
+ layers.forEach((image,i)=>{
+  const ready=image.complete&&image.naturalWidth?image:defaults[i];
+  g.drawImage(ready,x-width/2,y-height,width,height);
+ });
+ if(custom.gender==='female'){
+  drawAdventurerHairpin((x,y,w,h,color)=>block(g,x,y,w,h,color),
+   x-width/2+width*.36,y-height+height*.14,height*.01);
+ }
+ g.restore();
+ return true;
+}
+
+
+function noviceFrontPortrait(){
+ if(typeof Image==='undefined'||p.job)return null;
+ const appearance=adventurerAppearance(custom);
+ const female=custom.gender==='female';
+ return appearance.head===(female?'2-0':null)&&!appearance.tunic?portraitLayer(female?'female-front':'male-front'):null;
+}
+
+function equippedFrontImage(){
+ if(p.job==='water')return typeof Image==='undefined'?null:portraitLayer('front','water');
+ if(p.job==='mage')return mageAppearanceImage('front');
+ if(isBreaker())return fighterImage('breaker-front');
+ if(isWildcard())return fighterImage('wild-front');
+ if(isQiMaster())return fighterImage('qi-front');
+ if(p.job==='fighter')return fighterEquipmentArt(true)??fighterImage('front');
+ if(p.job==='archer'){
+  const weapon=p.equipment?.weapon;
+  if(typeof Image==='undefined'||!Object.hasOwn(JOB_ITEMS.archer,weapon))return null;
+  const gender=custom.gender==='female'?'female':'male';
+  return portraitLayer(gender+'-'+weapon,'archer');
+ }
+ if(p.job!=='warrior')return noviceFrontPortrait();
+ return warriorImage(false);
+}
+
+function warriorImage(side){
+ const weapon=p.equipment?.weapon;
+ if(typeof Image==='undefined')return null;
+ const stance=['greatsword','dualBlades','swordShield'].includes(weapon)?weapon:'unarmed';
+ const gender=custom.gender==='female'?'female':'male';
+ return portraitLayer(gender+'-'+stance+(side&&stance!=='unarmed'?'-side':''),'warrior');
+}
+
+function unarmedBasicFrame(pose){
+ const impact=pose.impactAt??.12;
+ return pose.elapsed<impact?Math.min(2,Math.floor(pose.elapsed/impact*3)):
+  3+Math.min(2,Math.floor((pose.elapsed-impact)/(pose.duration-impact)*3));
+}
+
+function drawUnarmedWarrior(g,x,y,scale,walk,pose){
+ if(typeof Image==='undefined')return false;
+ let motion,frame;
+ if(pose?.kind==='basic'){
+  motion='basic';
+  frame=unarmedBasicFrame(pose);
+ }else if(pose)return false;
+ else if(p.vy||adventurerLandingTime){
+  motion='jump';
+  frame=p.vy<-590?0:p.vy<-410?1:p.vy<-130?2:p.vy<150&&p.vy!==0?3:p.vy!==0?4:5;
+ }else if(walk){
+  motion='walk';frame=Math.floor(time*12)%8;
+ }else return false;
+ const image=portraitLayer((custom.gender==='female'?'female':'male')+'-unarmed-'+motion,'warrior');
+ if(!image.complete||!image.naturalWidth)return false;
+ const columns=motion==='walk'?4:3;
+ const unit=124*scale/(.85*(motion==='walk'?415:460));
+ g.save();g.translate(x,y);g.scale(pose?.dir??p.dir,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,(frame%columns)*512,Math.floor(frame/columns)*512,512,512,-256*unit,-492*unit,512*unit,512*unit);
+ g.restore();
+ return true;
+}
+
+const greatswordBodyHeight={
+ male:{walk:348,jump:365,down:310,up:310,rock:450,punch:416,doubleAttack:295,megaSlash:290,ironGuard:440},
+ female:{walk:310,jump:405,down:316,up:316,rock:443,punch:416,doubleAttack:340,megaSlash:300,ironGuard:418}
+};
+
+const megaSlashFrames=[0,.10,.22,.33,.48,.60,.68,.80];
+const megaChargeStart=.33,megaPingAt=.56;
+const greatswordDoubleFrames=[0,.11,.20,.295,.36,.43,.495,.56];
+const greatswordFrameStarts=[0,.27,.49,.68,.80,.88];
+
+const greatswordSwingStart={down:.72,up:.67};
+function drawGreatswordTrail(g,pose,scale){
+ const trail=portraitLayer('greatsword-trail','warrior');
+ const motion=pose.greatswordMotion;
+ const progress=pose.elapsed/pose.duration;
+ const start=greatswordSwingStart[motion];
+ if(!trail.complete||!trail.naturalWidth||progress<start)return;
+ const phase=(progress-start)/(1-start);
+ const column=phase<.22?0:phase<.72?1:2;
+ const size=178*scale/.85;
+ g.globalAlpha=.65*(column===2?Math.min(1,(1-phase)*4):1);
+ g.drawImage(trail,column*512,motion==='up'?512:0,512,512,-size*.39,-size*.90,size,size);
+ g.globalAlpha=1;
+}
+
+function drawGreatswordMotion(g,x,y,scale,walk,pose){
+ let motion,frame;
+ if(pose?.kind==='basic'){
+  motion=pose.greatswordMotion||'down';
+  frame=greatswordFrameStarts.filter(start=>pose.elapsed>=start*pose.duration).length-1;
+ }else if(pose?.kind==='ironGuard'){
+  motion='ironGuard';
+  frame=ironGuardFrames.filter(start=>pose.elapsed>=start).length-1;
+ }else if(pose?.greatswordMega){
+  motion='megaSlash';
+  frame=megaSlashFrames.filter(start=>pose.elapsed>=start).length-1;
+ }else if(pose?.greatswordDouble){
+  motion='doubleAttack';
+  frame=greatswordDoubleFrames.filter(start=>pose.elapsed>=start).length-1;
+ }else if(pose?.kind==='rock'||pose?.kind==='punch'){
+  motion=pose.kind;
+  frame=Math.min(5,Math.floor(6*pose.elapsed/pose.duration+1e-8));
+ }else if(pose)return false;
+ else if(p.vy||adventurerLandingTime){
+  motion='jump';
+  frame=p.vy<-590?0:p.vy<-410?1:p.vy<-130?2:p.vy<150&&p.vy!==0?3:p.vy!==0?4:5;
+ }else if(walk){
+  motion='walk';
+  frame=Math.floor(time*9)%6;
+ }else return false;
+ if(typeof Image==='undefined')return true;
+ const gender=custom.gender==='female'?'female':'male';
+ const image=portraitLayer(gender+'-greatsword-'+motion+(pose?.kind==='basic'?'-v2':''),'warrior');
+ if(!image.complete||!image.naturalWidth)return true;
+ const unit=124*scale/(.85*greatswordBodyHeight[gender][motion]);
+ g.save();
+ g.translate(x,y);
+ g.scale(pose?.dir??p.dir,1);
+ g.imageSmoothingEnabled=false;
+ if(pose?.greatswordDouble){
+  const trail=portraitLayer('double-trail','warrior');
+  if(frame>=3&&trail.complete&&trail.naturalWidth){
+   const col=Math.min(3,frame-3),sw=trail.naturalWidth/4,sh=trail.naturalHeight;
+   const size=156*scale/.85;
+   g.save();
+   g.globalAlpha*=frame===7?.30:.86;
+   g.drawImage(trail,col*sw,0,sw,sh,-size*.32,-size*1.05,size,size*1.1);
+   g.restore();
+  }
+ }
+ if(pose?.greatswordMotion)drawGreatswordTrail(g,pose,scale);
+ const columns=(motion==='doubleAttack'||motion==='megaSlash')?4:3;
+ g.drawImage(image,frame%columns*1024,Math.floor(frame/columns)*640,1024,640,-512*unit,-620*unit,1024*unit,640*unit);
+ if(pose?.greatswordMega&&pose.elapsed>=megaChargeStart&&pose.elapsed<megaSlashFrames[5]){
+  const charge=portraitLayer('mega-charge-v2','warrior');
+  if(charge.complete&&charge.naturalWidth){
+   const column=pose.elapsed>=megaPingAt?3:pose.elapsed>=.50?2:pose.elapsed>=.41?1:0;
+   const tipX=(gender==='female'?-239:-243)*unit;
+   const tipY=(gender==='female'?-168:-151)*unit;
+   const width=charge.naturalWidth/4;
+   g.drawImage(charge,column*width,0,width,charge.naturalHeight,tipX-74,tipY-74,148,148);
+  }
+ }
+ g.restore();
+ return true;
+}
+
+const dualBladeAttacks=['leftSlash','rightSlash','leftThrust','rightThrust'];
+const dualBladeImpactFrame=3;
+const dualMegaFrames=[0,.08,.16,.25,.36,.42,.49,.57];
+const dualDoubleFrames=[0,.07,.125,.17,.215,.255,.315,.38];
+const dualBladeBodyHeight={
+ male:{walk:405,slash:322,thrust:332,double:414,mega:414,ironGuard:403,jump:259,rock:254,punch:265},
+ female:{walk:413,slash:323,thrust:325,double:408,mega:407,ironGuard:402,jump:258,rock:260,punch:260}
+};
+
+function drawDualBladeMotion(g,x,y,scale,walk,pose){
+ const variant=pose?.dualBladeAttack;
+ const guarding=pose?.kind==='ironGuard';
+ const skill=pose?.dualBladeSkill?pose.kind:null;
+ const jumping=!pose&&(p.vy||adventurerLandingTime);
+ if(!guarding&&!pose?.dualMega&&!skill&&!jumping&&!pose?.dualDouble&&variant===undefined&&(!walk||pose))return false;
+ if(typeof Image==='undefined')return false;
+ const gender=custom.gender==='female'?'female':'male';
+ const motion=guarding?'ironGuard':pose?.dualMega?'mega':skill||(jumping?'jump':pose?.dualDouble?'double':variant===undefined?'walk':variant.endsWith('Slash')?'slash':'thrust');
+ const image=portraitLayer(gender+'-dualBlades-'+motion,'warrior');
+ if(!image.complete||!image.naturalWidth)return true;
+ const unit=124*scale/(.85*dualBladeBodyHeight[gender][motion]);
+ let column,row;
+ if(jumping){
+  column=p.vy<-610?0:p.vy<-485?1:p.vy<-210?2:p.vy<95&&p.vy!==0?3:p.vy!==0?4:5;
+  row=0;
+ }else if(skill){
+  column=Math.min(5,Math.floor(pose.elapsed/pose.duration*6+1e-8));
+  row=0;
+ }else if(guarding){
+  const frame=[0,.075,.145,ironGuardFrames[4],.45,.525].filter(start=>pose.elapsed>=start).length-1;
+  column=frame%3;
+  row=Math.floor(frame/3);
+ }else if(motion==='mega'){
+  const frame=dualMegaFrames.filter(start=>pose.elapsed>=start).length-1;
+  column=frame%4;row=Math.floor(frame/4);
+ }else if(motion==='walk'||motion==='double'){
+  const frame=pose?.dualDouble?dualDoubleFrames.filter(start=>pose.elapsed>=start).length-1:Math.floor(time*12)%8;
+  column=frame%4;
+  row=Math.floor(frame/4);
+ }else{
+  column=Math.min(5,Math.floor(pose.elapsed/pose.duration*6+1e-8));
+  row=variant.startsWith('right')?1:0;
+ }
+ g.save();
+ g.translate(x,y);g.scale(pose?.dir??p.dir,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,column*512,row*512,512,512,-256*unit,-492*unit,512*unit,512*unit);
+ g.restore();
+ return true;
+}
+
+const swordShieldSlashPhase=.5;
+const swordShieldGuardFrames=[0,.075,.145,.215,.4,.49];
+const swordShieldGuardHeight={male:452,female:449};
+const shieldMegaFrames=[0,.08,.16,.29,.46,.52,.58,.68];
+const shieldDoubleFrames=[0,.065,.13,.175,.215,.255,.315,.38];
+
+function drawSwordShieldMotion(g,x,y,scale,walk,pose){
+ if(typeof Image==='undefined')return false;
+ const guarding=pose?.kind==='ironGuard';
+ const motion=guarding?'ironGuard':pose?.shieldMega?'mega':pose?.shieldDouble?'double':pose?.swordShieldBasic?'slash':pose?.swordShieldSkill?pose.kind:pose?null:
+  p.vy||adventurerLandingTime?'jump':walk?'walk':null;
+ if(!motion)return false;
+ const gender=custom.gender==='female'?'female':'male';
+ const image=portraitLayer(gender+'-swordShield-'+motion,'warrior');
+ if(!image.complete||!image.naturalWidth)return false;
+ const height=guarding?swordShieldGuardHeight[gender]:motion==='mega'?414:motion==='double'?(gender==='male'?430:416):motion==='slash'?392:motion==='walk'?414:gender==='female'?273:276;
+ const unit=124*scale/(.85*height);
+ let frame;
+ if(guarding)frame=swordShieldGuardFrames.filter(start=>pose.elapsed>=start).length-1;
+ else if(motion==='mega')frame=shieldMegaFrames.filter(start=>pose.elapsed>=start).length-1;
+ else if(motion==='double')frame=shieldDoubleFrames.filter(start=>pose.elapsed>=start).length-1;
+ else if(motion==='walk')frame=Math.floor(time*12)%8;
+ else if(motion==='jump')frame=p.vy<-610?0:p.vy<-485?1:p.vy<-210?2:p.vy<95&&p.vy!==0?3:p.vy!==0?4:5;
+ else frame=Math.min(5,Math.floor(pose.elapsed/pose.duration*6+1e-8));
+ const columns=motion==='walk'||motion==='double'||motion==='mega'?4:guarding||motion==='slash'?3:6;
+ g.save();
+ g.translate(x,y);
+ g.scale(pose?.dir??p.dir,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,frame%columns*512,Math.floor(frame/columns)*512,512,512,-256*unit,-492*unit,512*unit,512*unit);
+ if(motion==='mega'&&frame>=2&&frame<4){
+  const charge=portraitLayer('shield-mega-charge','warrior');
+  if(charge.complete&&charge.naturalWidth){
+   const progress=(pose.elapsed-shieldMegaFrames[2])/(shieldMegaFrames[4]-shieldMegaFrames[2]);
+   const stage=Math.min(3,Math.floor(progress*4));
+   g.drawImage(charge,stage%2*640,Math.floor(stage/2)*640,640,640,-41*scale/.85,-93*scale/.85,65*scale/.85,65*scale/.85);
+  }
+ }
+ if(motion==='slash'){
+  const progress=pose.elapsed/pose.duration-swordShieldSlashPhase;
+  if(progress>=0&&progress<.27){
+   g.globalAlpha*=.78*(1-progress/.27);
+   g.fillStyle='#dfedf0';
+   const ratio=scale/.85;
+   g.scale(ratio,ratio);
+   g.beginPath();
+   g.moveTo(45,-86);
+   g.quadraticCurveTo(88,-66,72,-35);
+   g.quadraticCurveTo(79,-62,45,-86);
+   g.fill();
+  }
+ }
+ g.restore();
+ return true;
+}
+
+const idleStillDuration=5;
+const weaponIdleMotionDuration=1;
+const warriorIdleFrames=[0,.13,.29,.46,.63,.82];
+const warriorIdleHeight={
+ male:{greatsword:648,dualBlades:444,swordShield:609},
+ female:{greatsword:647,dualBlades:464,swordShield:467}
+};
+let weaponIdleTime=0;
+let idleWeapon=null;
+
+function updateWeaponIdle(dt){
+ const weapon=p.job==='warrior'||(p.job==='mage'&&['staff','distanceStaff','spellbook','orb'].includes(p.equipment?.weapon))||(p.job==='archer'&&['shortbow','longbow','crossbow'].includes(p.equipment?.weapon))?p.equipment?.weapon:null;
+ if(weapon!==idleWeapon||!weapon||action||p.vx||p.vy||
+    adventurerLandingTime>0||time<playerHitFlashUntil){
+  weaponIdleTime=0;
+ }else{
+  weaponIdleTime=(weaponIdleTime+dt)%(idleStillDuration+(weapon==='orb'?orbIdleDuration:weapon==='spellbook'?spellbookIdleDuration:weapon==='staff'?staffIdleDuration:weapon==='longbow'?longbowIdleDuration:weaponIdleMotionDuration));
+ }
+ idleWeapon=weapon;
+}
+
+function drawWarriorIdle(g,x,y,scale,weapon){
+ if(!weapon||typeof Image==='undefined')return false;
+ const gender=custom.gender==='female'?'female':'male';
+ const bodyHeight=warriorIdleHeight[gender][weapon];
+ if(!bodyHeight)return false;
+ const image=portraitLayer(gender+'-'+weapon+'-idle','warrior');
+ if(weapon!==idleWeapon||weaponIdleTime<idleStillDuration||
+    !image.complete||!image.naturalWidth)return false;
+ const elapsed=weaponIdleTime-idleStillDuration;
+ const frame=warriorIdleFrames.filter(start=>elapsed>=start).length-1;
+ const width=image.naturalWidth/3,height=image.naturalHeight/2;
+ const unit=124*scale/(.85*bodyHeight);
+ g.save();
+ g.translate(x,y);
+ g.scale(p.dir,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,frame%3*width,Math.floor(frame/3)*height,width,height,
+  -width*unit/2,-(height-12)*unit,width*unit,height*unit);
+ g.restore();
+ return true;
+}
+
+// Exposure times and the foot anchor come from the approved 18-frame animation.
+const twinMoonFrames=[0,.14,.27,.39,.47,.54,.60,.66,.73,.79,.85,.90,.96,1.01,1.06,1.11,1.16,1.24];
+const shortBladeSpinFrames=[0,.27,.60,.66,.73,.79,.85,.96,1.06,1.11,1.16,1.24];
+const twinMoonDuration=1.60;
+function drawTwinMoon(g,x,y,scale,pose){
+ if(typeof Image==='undefined')return false;
+ const gender=custom.gender==='female'?'female':'male';
+ const weapon=pose.spinWeapon??p.equipment?.weapon;
+ const great=weapon==='greatsword';
+ const image=portraitLayer(gender+'-'+weapon+(great?'-twinMoon-v2':'-twinMoon'),'warrior');
+ if(!image.complete||!image.naturalWidth)return false;
+ const frame=(great?twinMoonFrames:shortBladeSpinFrames).filter(start=>pose.elapsed>=start).length-1;
+ const shield=weapon==='swordShield';
+ const bodyHeight=shield?(gender==='female'?220:232):(gender==='female'?203:211);
+ const unit=(124*scale/.85)*(great?(gender==='female'?1.02:.99)/248:1/bodyHeight);
+ const anchor=great?251:shield?248:243;
+ const width=image.naturalWidth/6,height=image.naturalHeight/(great?3:2);
+ g.save();
+ g.translate(x,y);
+ g.scale(pose.dir,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,frame%6*width,Math.floor(frame/6)*height,width,height,
+  -width/2*unit,-anchor*unit,width*unit,height*unit);
+ g.restore();
+ return true;
+}
+
+function drawFieldWarrior(g,x,y,scale,walk,pose){
+ if(pose?.kind==='earthQuake'){
+  if(drawTwinMoon(g,x,y,scale,pose))return;
+  pose=null;
+ }
+ if(p.equipment?.weapon==='swordShield'&&drawSwordShieldMotion(g,x,y,scale,walk,pose))return;
+ if(p.equipment?.weapon==='dualBlades'&&drawDualBladeMotion(g,x,y,scale,walk,pose))return;
+ if(p.equipment?.weapon==='greatsword'&&drawGreatswordMotion(g,x,y,scale,walk,pose))return;
+ if(!p.equipment?.weapon&&drawUnarmedWarrior(g,x,y,scale,walk,pose))return;
+ if(!pose&&!walk&&!p.vy&&!adventurerLandingTime&&time>=playerHitFlashUntil&&
+    drawWarriorIdle(g,x,y,scale,p.equipment?.weapon))return;
+ const image=warriorImage(true);
+ if(!image?.complete||!image.naturalWidth)return;
+ const height=124*scale/.85,width=height*image.naturalWidth/image.naturalHeight;
+ const waitingForShieldMotion=p.equipment?.weapon==='swordShield'&&pose?.kind==='ironGuard';
+ const swing=pose&&!waitingForShieldMotion?Math.sin(Math.PI*Math.min(1,pose.elapsed/pose.duration)):0;
+ g.save();
+ g.translate(x,y-(walk?Math.abs(Math.sin(walk))*3:0));
+ g.scale(pose?.dir??p.dir,1);
+ g.rotate(swing*.12);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,-width/2,-height,width,height);
+ g.restore();
+}
+
+function drawCharacterFront(g,x,y,scale){
+ const image=equippedFrontImage();
+ const height=124*scale/.85;
+ if(image?.complete&&image.naturalWidth){
+  const width=height*image.naturalWidth/image.naturalHeight;
+  g.drawImage(image,x-width/2,y-height,width,height);
+  return;
+ }
+ if(image||p.job==='mage'||p.job==='warrior'||p.job==='fighter')return;
+ if(!p.job&&drawAdventurerPortrait(g,x,y,height))return;
+ hero(g,x,y,scale,0,null,false,true);
+}
+
+function characterFrontImages(){
+ const image=equippedFrontImage();
+ if(image)return [image];
+ if(p.job)return [];
+ return [...new Set([...adventurerPortraitImages(),...defaultPortraitImages()])];
+}
+
+function defaultPortraitImages(){
+ if(typeof Image==='undefined')return [];
+ return [portraitLayer('outfit-0'),portraitLayer('head-0-0')];
+}

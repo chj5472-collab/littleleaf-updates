@@ -184,6 +184,26 @@ const leafSound=(()=>{
   if(['heavySlash','stone','stoneFinal'].includes(name)){playImpact(name);return;}
   const at=ctx.currentTime;
   switch(name){
+  case 'breakerClang':
+  case 'breakerClangHeavy':{
+   const heavy=name==='breakerClangHeavy';
+   noiseBurst(at,.038,3300,.23,'highpass',.001);
+   lowImpact(at,.11,heavy?148:185,68,.23);
+   for(const [note,duration,gain] of [[86,.20,.12],[94,.14,.068],[101,.085,.042]])
+    tone(note-(heavy?3:0),at+.003,duration*(heavy?1.35:1),gain,'sine',effects,.002);
+   return;
+  }
+  case 'breakerDrive':
+  case 'breakerJab':
+   noiseBurst(at,.055,1500,.14,'bandpass',.002);
+   lowImpact(at,.10,name==='breakerDrive'?177:223,68,.21);return;
+  case 'breakerDetonate':
+   noiseBurst(at,.045,3600,.32,'highpass',.001);
+   lowImpact(at,.32,172,34,.47);
+   noiseBurst(at+.014,.26,900,.31,'lowpass',.004,2200,180);
+   lowImpact(at+.055,.22,89,36,.19);
+   for(let i=0;i<3;i++)noiseBurst(at+.07+i*.035,.025,2400-i*300,.065,'bandpass',.002);
+   return;
   case 'cardSpinSweep':
    for(let i=0;i<3;i++)noiseBurst(at+.021*i,.095,1400+i*320,.12,'bandpass',.014,3500,750);
    return;

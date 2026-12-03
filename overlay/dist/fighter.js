@@ -724,6 +724,14 @@ function updateFighterIdle(dt){
   fighterIdleTime=0;
   return;
  }
+ if(isBreaker()){
+  const before=fighterIdleTime;
+  fighterIdleTime+=dt;
+  for(const [offset,cue] of [[.2,'breakerClang'],[.5,'breakerClangHeavy']]){
+   if(Math.floor((before-offset)/5)<Math.floor((fighterIdleTime-offset)/5)&&fighterIdleTime>=5)leafSound.play(cue);
+  }
+  return;
+ }
  if(isWildcard()){
   fighterIdleTime+=dt;
   if(fighterIdleTime>=2*wildcardIdleInterval){
@@ -762,7 +770,87 @@ function drawGaleTrail(g,frame,unit){
    }
 }
 
+function isBreaker(){return p.job==='fighter'&&p.secondJob==='breaker';}
+const breakerSkillViews={fistChain:'chain',galeKick:'gale',flashStep:'flash',skybreaker:'sky'};
+const breakerViews=['front','side','walk','basic','idle','rock','punch','jump','highjump',...Object.values(breakerSkillViews)];
+// Frame starts as fractions of one attack cycle. Contacts correspond to the authored poses.
+const breakerPoseStarts=[0,.07,.15,.23,.31,.40,.47,.54,.63,.70,.78,.87];
+const breakerHitFrames=[2,4,5,7,8,10];
+const breakerBlastReach=372,breakerBlastHeight=170;
+function advanceBreakerAttack(a,previous){
+ const phase=a.elapsed/a.duration,last=previous/a.duration;
+ if(!kingFight?.sticky){
+  const travel=t=>Math.max(0,Math.min(1,t/.15));
+  p.x=Math.max(35,Math.min(WORLD-35,p.x+a.dir*a.dashLength*(travel(phase)-travel(last))));
+ }
+ for(const frame of breakerHitFrames){
+  const at=breakerPoseStarts[frame];
+  if(last>=at||phase<at)continue;
+  const finish=frame===10;
+  leafSound.play(finish?'breakerDetonate':frame===2?'breakerDrive':'breakerJab');
+  if(finish){
+   const x=p.x+a.dir*39,y=p.y-74;
+   fx('breakerBlast',x,y,a.dir,.38);
+   for(const m of mobs){
+    const dx=(m.x-x)*a.dir,h=monsterHitHeight(m);
+    if(m.alive&&dx>=-20&&dx<=breakerBlastReach&&m.y>=y-breakerBlastHeight/2&&m.y-h<=y+breakerBlastHeight/2)
+     damageMob(m,'basic',a.dir,a.power,0,false);
+   }
+  }else{
+   const target=fighterTargets(a.dir,125,95,1)[0];
+   if(target){damageMob(target,'basic',a.dir,a.power*(frame===2?.5:.25),.08,false);target.knock=0;}
+  }
+ }
+}
+function drawBreaker(g,x,y,scale,walk,attack){
+ const gender=custom.gender==='female'?'female':'male';
+ const highJumpFrame=fighterHighJump?fighterSkillFrame(walk,attack)-8:-1;
+ let view='side',frame=0,cell=512,cols=7,anchor=480,height;
+ if(attack&&Object.hasOwn(breakerSkillViews,attack.kind)){
+  view=breakerSkillViews[attack.kind];frame=fighterEightFrameSkillPose(attack);
+  const chain=attack.kind==='fistChain';
+  cell=chain?480:640;cols=4;anchor=chain?450:540;
+  height=chain?335:fighterMotionSheets[attack.kind].height;
+ }else if(attack?.kind==='basic'){
+  view='basic';cell=256;cols=6;anchor=241;height=211;
+  frame=Math.max(0,breakerPoseStarts.filter(t=>t<=attack.elapsed/attack.duration).length-1);
+ }else if(attack&&['punch','rock'].includes(attack.kind)){
+  view=attack.kind;frame=fighterAttackFrame(attack);
+ }else if(highJumpFrame>=0&&highJumpFrame<4){
+  view='highjump';frame=highJumpFrame;
+  cell=362;cols=4;anchor=348;height=315;
+ }else if(p.vy||adventurerLandingTime){
+  view='jump';
+  frame=p.vy===0?(adventurerLandingTime>.07?5:adventurerLandingTime>.025?6:5):p.vy<-555?0:p.vy<-375?1:p.vy<-115?2:p.vy<135?3:p.vy<490?4:5;
+ }else if(walk){view='walk';frame=Math.floor(time*12)%6;}
+ const idlePhase=fighterIdleTime%5;
+ if(view==='side'&&fighterIdleTime>=5){
+  if(idlePhase<.8){view='idle';cell=256;cols=8;anchor=241;height=211;frame=Math.floor(idlePhase*10);}
+  else if(idlePhase<1.12){view='flash';cell=640;cols=4;anchor=540;height=fighterMotionSheets.flashStep.height;frame=Math.min(7,Math.floor((idlePhase-.8)*25));}
+ }
+ let image=fighterImage('breaker-'+view);
+ if(!image?.naturalWidth){view='side';image=fighterImage('breaker-side');}
+ if(!image?.naturalWidth)return false;
+ g.save();g.translate(x,y);g.scale(attack?.dir??p.dir,1);g.imageSmoothingEnabled=false;
+ if(view==='side'){
+  const h=124*scale/.85,w=h*image.naturalWidth/image.naturalHeight;
+  g.drawImage(image,-w/2,-h,w,h);
+ }else{
+  const unit=124*scale/(.85*(height??fighterFieldHeights[gender][view]));
+  g.drawImage(image,frame%cols*cell,Math.floor(frame/cols)*cell,cell,cell,-cell/2*unit,-anchor*unit,cell*unit,cell*unit);
+  if(view==='gale')drawGaleTrail(g,frame,unit);
+  if(view==='idle'){
+   const second=idlePhase>=.5,t=idlePhase-(second?.5:.2);
+   if(t>=0&&t<.20){
+    const sparks=portraitLayer('breaker-sparks','projectiles');
+    if(sparks?.naturalWidth)g.drawImage(sparks,Math.min(3,Math.floor(t*20))*320,second?160:0,320,160,-80*unit,-177*unit,172*unit,86*unit);
+   }
+  }
+ }
+ g.restore();return true;
+}
 function drawFighterSprite(g,x,y,scale,walk,attack){
+ if(isBreaker())return drawBreaker(g,x,y,scale,walk,attack);
  if(isWildcard())return drawWildcard(g,x,y,scale,walk,attack);
  if(isQiMaster()&&drawQiPose(g,x,y,scale,walk,attack))return true;
  const motion=fighterMotionSheets[attack?.kind];

@@ -56,6 +56,9 @@ function openMenu(type,turnedIn=false,portalJob=null){
   $('chooseQi').hidden=!canChoose;
   $('wildcardChoice').hidden=!qigong;
   $('chooseWildcard').hidden=!canChoose;
+  $('breakerChoice').hidden=!qigong;
+  $('chooseBreaker').hidden=!canChoose;
+  if(qigong)$('breakerPortrait').src='assets/job-cards/breaker-'+(custom.gender==='female'?'female':'male')+'.webp';
   if(qigong)$('wildcardPortrait').src='assets/job-cards/wildcard-'+(custom.gender==='female'?'female':'male')+'.webp';
   if(qigong)for(const view of qiViews)fighterImage('qi-'+view);
   const cardJob=qigong?'qigong':job;
@@ -81,14 +84,15 @@ function openMenu(type,turnedIn=false,portalJob=null){
 }
 $('chooseQi').onclick=()=>chooseFighterAdvancement('qigong');
 $('chooseWildcard').onclick=()=>chooseFighterAdvancement('wildcard');
+$('chooseBreaker').onclick=()=>chooseFighterAdvancement('breaker');
 function chooseFighterAdvancement(id){
  if(menuOpen!=='secondJob'||p.job!=='fighter'||!welcomeSelectionReady()||p.secondJob)return;
  const previousMaxMP=maxMP();
  p.secondJob=id;
  if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
- else {p.equipment={weapon:'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
+ else {p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);
- skillTab='advancement';
+ skillTab=advancementSkills().length?'advancement':'job';
  prepareChangedPlayerArt();save();closeMenu();hud();msg(currentJobName(p)+'로 전직했어요!');
 }
 function closeMenu(){selectedQuickSkill=null;$('quickStack').append($('quickRack'));$('resetConfirmation').hidden=true;menuOpen=null;capturing=null;clearHeldInputs();$('menuBackdrop').hidden=true;previousFocus?.focus?.();}

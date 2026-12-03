@@ -6,7 +6,7 @@ const JOBS={
 };
 JOBS.water={name:'탄지로',weapon:'흑도',armor:'청류 대원복',def:2,hp:120,growth:4,color:'#80d6eb',description:'물결을 두른 검으로 싸우는 검객.',skills:['waterSurface', 'waterWheel', 'waterDance', 'waterTide', 'waterRain']};
 JOBS.fighter={name:'격투가',armor:'격투 수련복',def:2,hp:130,growth:5,color:'#ecd0a1',description:'주먹과 발을 쓰며 순보로 적의 빈틈을 파고드는 근접 전투.',skills:['fistChain','solidBody','galeKick','flashStep','skybreaker']};
-JOBS.fighter.advancements={qigong:{name:'기공사'},wildcard:{name:'와일드카드'}};
+JOBS.fighter.advancements={qigong:{name:'기공사'},wildcard:{name:'와일드카드'},breaker:{name:'브레이커'}};
 function currentJobName(character){
  const job=JOBS[character.job];
  return job?.advancements?.[character.secondJob]?.name??job?.name??'모험가';
@@ -40,8 +40,9 @@ JOB_ITEMS.fighter={
 };
 const qiMasterWeapons={handWrap:JOB_ITEMS.fighter.handWrap};
 const wildcardWeapons={leatherFist:JOB_ITEMS.fighter.leatherFist};
-const currentWeapons=()=>isQiMaster()?qiMasterWeapons:isWildcard()?wildcardWeapons:(JOB_ITEMS[p.job]??{});
-const currentArmor=()=>isQiMaster()||isWildcard()?null:(JOBS[p.job]?.armor??null);
+const breakerWeapons={ironFist:JOB_ITEMS.fighter.ironFist};
+const currentWeapons=()=>isQiMaster()?qiMasterWeapons:isWildcard()?wildcardWeapons:isBreaker()?breakerWeapons:(JOB_ITEMS[p.job]??{});
+const currentArmor=()=>isQiMaster()||isWildcard()||isBreaker()?null:(JOBS[p.job]?.armor??null);
 const equippedWeapon=()=>currentWeapons()[p.equipment?.weapon];
 function applyQiMasterEquipment(){
  // Preserve an explicitly empty weapon slot on existing characters.
@@ -139,6 +140,7 @@ const legacy=p.job&&p.equipment?.weapon===JOBS[p.job].weapon;
 const legacyWeapon={warrior:'swordShield',archer:'longbow',mage:'staff'}[p.job];
 p.equipment={weapon:legacy?legacyWeapon:weapons.includes(p.equipment?.weapon)?p.equipment.weapon:null,armor:p.job&&[true,JOBS[p.job].armor].includes(p.equipment?.armor)?true:false};
 if(isQiMaster())applyQiMasterEquipment();
+if(isBreaker()){if(p.equipment.weapon)p.equipment.weapon='ironFist';p.equipment.armor=false;}
 if(isWildcard()){if(advancementPoints()<0)for(const id of advancementSkills())p.jobSkills[id]=0;if(p.equipment.weapon)p.equipment.weapon='leatherFist';p.equipment.armor=false;}
 }
 function trainingStats(){

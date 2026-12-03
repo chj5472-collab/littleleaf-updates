@@ -546,6 +546,10 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images.push(portraitLayer('ice-shield-cast','mage'),portraitLayer('ice-shield-burst','mage'));
   images.push(...['portal','flight','impact','burn'].map(part=>portraitLayer('fireball-'+part,'mage')));
   if(hasBasicBolt(weapon))images.push(...['glint','rune','flight','impact'].map(part=>staffBoltArt(part,weapon==='distanceStaff',weapon==='spellbook',weapon==='orb')));
+ }else if(isBreaker()){
+  images=breakerViews.map(view=>fighterImage('breaker-'+view));
+  images.push(...['breaker-sparks','breaker-blast'].map(v=>portraitLayer(v,'projectiles')));
+  images.push(...['chain-impact','gale-trail','flash-fx','sky-fx'].map(fighterImage));
  }else if(isWildcard()){
   images=wildcardViews.map(view=>fighterImage('wild-'+view));
   images.push(portraitLayer('wildcard-flight','projectiles'),portraitLayer('wildcard-stack','projectiles'),portraitLayer('orbit-impact','projectiles'),portraitLayer('card-cyclone','projectiles'),portraitLayer('dead-hand','projectiles'),portraitLayer('dead-draw','projectiles'),portraitLayer('ricochet-card','projectiles'),portraitLayer('card-tear','projectiles'));
@@ -814,6 +818,13 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
    action.swordShieldSkill=true;
   }
  }
+ if(kind==='basic'&&isBreaker()){
+  action.breaker=true;action.hit=true;action.power=damage('basic');
+  action.duration=Math.max(.65,attackInterval()*1.65);
+  const closest=fighterTargets(action.dir,190,95,1)[0];
+  action.dashLength=closest?Math.max(0,Math.min(78,(closest.x-p.x)*action.dir-42)):78;
+  leafSound.play('fighterBasicSwing');
+ }
  if(kind==='basic'&&isWildcard()){
   action.wildcardBasic=nextWildcardBasic;
   nextWildcardBasic=nextWildcardBasic%4+1;
@@ -1042,7 +1053,7 @@ function applyHit(a){
  }
  if(connected)leafSound.play('dualContact');}
 function skillLocksMovement(){
- return Boolean(action&&action.kind!=='basic');
+ return Boolean(action&&(action.kind!=='basic'||action.breaker));
 }
 function jump(){if(!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;if(Math.abs(p.vy)<.01){fighterHighJump=false;p.vy=-650;leafSound.play('jump');return true;}}
 function diagonalJump(direction){if(jump())diagonalJumpDirection=direction;}
@@ -1188,6 +1199,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   action.swingPlayed=true;
   leafSound.play('greatswordSwing');
  }
+ if(action.breaker)advanceBreakerAttack(action,previousElapsed);
  moveFighterAttack(action);if(!action.hit&&action.elapsed>=(action.impactAt??.12)){action.hit=true;applyHit(action);}
  if(action.kind==='earthQuake'&&previousElapsed<twinMoonFrames[14]&&action.elapsed>=twinMoonFrames[14]){
   hitTwinMoon(action,true);

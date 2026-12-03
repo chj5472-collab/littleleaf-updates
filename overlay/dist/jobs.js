@@ -366,6 +366,16 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
+ if(f.kind==='breakerBlast'){
+  const art=portraitLayer('breaker-blast','projectiles');
+  if(art?.naturalWidth){
+   const frame=Math.min(7,Math.floor(t*8));
+   ctx.save();ctx.translate(f.x,f.y);ctx.scale(dir,1);
+   ctx.drawImage(art,frame%2*320,Math.floor(frame/2)*160,320,160,0,-breakerBlastHeight/2,breakerBlastReach,breakerBlastHeight);
+   ctx.restore();
+  }
+  continue;
+ }
  if(f.kind==='cardSpinBurst'){drawCardSpinBurst(f);continue;}
  if(f.kind==='orbitImpact'){
   if(typeof Image!=='undefined'){
