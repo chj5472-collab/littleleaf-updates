@@ -48,6 +48,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='waterRain'&&(!rainTarget||kingFight?.sticky)){msg(kingFight?.sticky?'점액에 붙잡혀 이동할 수 없어요.':'주변에 대상이 없어요.');return false;}
  const upperTarget=id==='groundUpper'?chooseUpperTarget():null;
  if(id==='groundUpper'&&(!upperTarget||kingFight?.sticky)){msg(upperTarget?'점액에 붙잡혀 있어요.':'전방에 돌진할 대상이 없어요.');return false;}
+ if(id==='homingMissile'&&!mobs.some(m=>m.alive)){msg('미사일이 조준할 적이 없어요.');return false;}
  buildPistonStack();
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
@@ -385,6 +386,10 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
+ if(f.kind==='missileLaunch'||f.kind==='missileImpact'){
+  const blast=f.kind==='missileImpact',size=blast?150:54;
+  drawMissilePart(blast?3:0,Math.floor(t*6),f.x,f.y,size,size,dir>0?0:Math.PI);continue;
+ }
  if(f.kind==='upperContact'||f.kind==='upperEruption'){
   const blast=f.kind==='upperEruption';
   drawUpperSheet(blast?'ground-eruption':'ground-trail',blast?Math.min(15,Math.floor(t*16)):4+Math.min(3,Math.floor(t*4)),f.x,f.y+4,dir,blast?390:150,blast?376:108,blast?.38:.50);continue;

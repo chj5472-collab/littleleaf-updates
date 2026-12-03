@@ -87,7 +87,8 @@ Object.assign(JOB_SKILLS,{
  qiVolley:{name:'연환기탄',min:32,max:15,mp:25,cd:8,type:'active',desc:r=>'기탄 12발 동시 방출 · 주변 모든 방향의 적을 두 발씩 추적 · 대상 처치 시 재조준 · 기탄당 공격력 '+qiPercent('qiVolley',r)+'%'},
  qiWave:{name:'기공파',min:30,max:20,mp:10,cd:2,type:'active',desc:r=>'지상에서 양손으로 거대한 백색 기공파를 발사 · 최대 3마리 · 타격당 공격력 '+qiPercent('qiWave',r)+'% × 2타'},
  deadBolt:{name:'데드 볼트',min:30,max:5,mp:18,cd:4,type:'active',desc:r=>'철주먹으로 찌른 뒤 피스톤을 폭발시킨다. 직격 '+(70+8*r)+'% · 전방 폭발 '+(150+20*r)+'%'},
- groundUpper:{name:'그라운드 어퍼컷',min:30,max:5,mp:22,cd:6,type:'active',desc:r=>'전방 같은 층 우선 돌진 · 지면 긁기 3회 × '+(18+4*r)+'% · 어퍼컷 '+(200+35*r)+'%. 아이언 그랩으로 날아간 직후 같은 적에게 연계.'},
+ homingMissile:{name:'호밍 미사일',min:30,max:5,mp:26,cd:9,type:'active',desc:r=>'0.1초마다 1발씩 12발 발사. 보스 우선 유도 · 발당 '+(34+6*r)+'% 피해 · 폭발당 최대 3마리.'},
+ groundUpper:{name:'그라운드 어퍼컷',min:30,max:5,mp:22,cd:6,type:'active',desc:r=>'전방 같은 층 우선 돌진 · 지면 긁기 3회 × '+(18+4*r)+'% · 어퍼컷 '+(200+35*r)+'%. 긁기와 폭발은 타격마다 최대 5마리. 아이언 그랩으로 날아간 직후 같은 적에게 연계.'},
  pistonDrive:{name:'피스톤 드라이브',min:30,max:5,type:'passive',desc:r=>'기본공격·스킬 사용당 공격력 +1% (최대 20중첩). '+(4+r)+'초간 유지, 사용 시 갱신. 만렙 시 공격력 +10%.'},
  ironGrab:{name:'아이언 그랩',min:30,max:5,mp:14,cd:5,type:'active',desc:r=>'와이어 주먹 명중 시 '+(80+12*r)+'% 피해. 전방 위아래의 적을 포착해 명중 0.15초 후 끌어온다. 와이어가 날아가는 중에 다시 누르면 내가 적에게 날아간다. 보스에게는 자동으로 날아간다.'},
  fistChain:{name:'연환권',min:10,max:5,mp:14,cd:1.5,type:'active',desc:r=>'전방 적 1마리에게 주먹 5연타 · 타격당 공격력 '+(29+7*r)+'%'},
@@ -103,7 +104,7 @@ const qiCycleMaxMP=rank=>30*rank;
 const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energyPalm','spiritBomb'];
 const cardSnapPercent=rank=>20+10*rank;
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
-const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive'];
+const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile'];
 function advancementSkills(){return isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
  if(isQiMaster())return qiPoints();

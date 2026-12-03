@@ -822,7 +822,7 @@ function drawBreaker(g,x,y,scale,walk,attack){
   frame=4+Math.min(2,Math.floor(3*(attack.elapsed-attack.phaseAt)/attack.travel));
  }else if(attack&&breakerSkills.includes(attack.kind)){
   view=attack.kind;cell=320;cols=4;anchor=285;height=205;
-  frame=view==='groundUpper'?upperPose(attack):view==='deadBolt'?Math.min(7,Math.floor(attack.elapsed/attack.duration*8)):grabPose(attack);
+  frame=view==='homingMissile'?(attack.elapsed<.32?Math.floor(attack.elapsed/.08):attack.elapsed>=1.50?7:attack.shots===0?4:5+(attack.shots%2)):view==='groundUpper'?upperPose(attack):view==='deadBolt'?Math.min(7,Math.floor(attack.elapsed/attack.duration*8)):grabPose(attack);
  }else if(attack&&Object.hasOwn(breakerSkillViews,attack.kind)){
   view=breakerSkillViews[attack.kind];frame=fighterEightFrameSkillPose(attack);
   const chain=attack.kind==='fistChain';
@@ -1466,6 +1466,7 @@ function drawCardBarrage(a){
 const grabRange=1040,grabVerticalReach=175,grabWindup=.10,grabPullDelay=.15;
 function startBreakerSkill(a,rank){
  a.hit=true;a.power=basicPower();a.rank=rank;
+ if(a.kind==='homingMissile'){a.duration=1.62;a.shots=0;leafSound.play('breakerClang');return;}
  if(a.kind==='deadBolt'){a.duration=.80;leafSound.play('breakerDrive');return;}
  a.duration=2.5;a.phase='launch';a.phaseAt=0;a.x=p.x+32*a.dir;a.y=p.y-58;
  a.origin=a.x;a.originY=a.y;leafSound.play('breakerDrive');
@@ -1491,6 +1492,10 @@ function grabPose(a){
  return a.self?11:7;
 }
 function advanceBreakerSkill(a,previous){
+ if(a.kind==='homingMissile'){
+  while(a.shots<12&&a.elapsed+1e-8>=.32+a.shots*.1){fireBreakerMissile(a);a.shots++;}
+  return;
+ }
  if(a.kind==='groundUpper'){advanceGroundUpper(a);return;}
  if(a.kind==='deadBolt'){
   if(previous<.26&&a.elapsed>=.26){
@@ -1627,6 +1632,15 @@ function upperPose(a){
  if(t<a.finish)return t<a.finish-.05?12:13;
  return t<a.finish+.20?14:15;
 }
+function groundUpperTargets(a,back,front,height){
+ const targets=mobs.filter(m=>{
+  if(!m.alive)return false;
+  const h=monsterHitHeight(m),half=monsterHitHalfWidth(m,h),dx=(m.x-a.contactX)*a.dir;
+  return dx+half>=-back&&dx-half<=front&&m.y>=a.floor-height&&m.y-h<=a.floor+8;
+ });
+ const distance=m=>Math.hypot(m.x-a.contactX,m.y-a.floor);
+ return targets.sort((l,r)=>Number(r===a.target)-Number(l===a.target)||distance(l)-distance(r)).slice(0,5);
+}
 function advanceGroundUpper(a){
  const m=a.target,t=a.elapsed;
  if(a.finished)return;
@@ -1651,15 +1665,62 @@ function advanceGroundUpper(a){
  const pulses=Math.min(3,1+Math.floor((t-a.entry)/.18));
  while(a.scrapes<pulses){
   a.scrapes++;leafSound.play('groundScrape');
-  if(a.target&&m.alive){damageMob(m,'groundUpper',a.dir,a.power*(.18+.04*a.rank),.14,false);m.knock=0;}
+  for(const enemy of groundUpperTargets(a,145,32,80)){
+   damageMob(enemy,'groundUpper',a.dir,a.power*(.18+.04*a.rank),.14,false);
+   if(enemy===a.target)enemy.knock=0;
+  }
  }
  if(t>=a.finish){
   a.finished=true;fx('upperEruption',a.contactX,a.floor,a.dir,.72);leafSound.play('groundBurst');
-  if(a.target&&m.alive)damageMob(m,'groundUpper',a.dir,a.power*(2+.35*a.rank),.40,false);
+  for(const enemy of groundUpperTargets(a,148,242,360))damageMob(enemy,'groundUpper',a.dir,a.power*(2+.35*a.rank),.40,false);
  }
 }
 function drawUpperSheet(name,frame,x,y,dir,w,h,anchor){
  const im=portraitLayer(name,'projectiles');if(!im?.naturalWidth)return;
  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
  ctx.drawImage(im,(frame%4)*256,Math.floor(frame/4)*256,256,256,-anchor*w,-h,w,h);ctx.restore();
+}
+
+function missileTarget(){
+ const living=mobs.filter(m=>m.alive);
+ return living.find(m=>m.king)||living[Math.floor(Math.random()*living.length)];
+}
+function fireBreakerMissile(a){
+ const target=missileTarget(),dir=a.dir,x=p.x+dir*51,y=p.y-68;
+ const spread=(a.shots%3-1)*.24;
+ projectiles.push({kind:'homingMissile',target,x,y,dir,angle:(dir>0?0:Math.PI)+spread,age:0,life:5,trail:[],amount:a.power*(.34+.06*a.rank)});
+ fx('missileLaunch',x,y,dir,.12);leafSound.play('missileLaunch');
+}
+function updateBreakerMissile(r,dt){
+ r.age+=dt;r.life-=dt;
+ if(!r.target?.alive||!mobs.includes(r.target))r.target=missileTarget();
+ const m=r.target;
+ const tx=m?.x??r.x+r.dir*90,ty=m?m.y-monsterHitHeight(m)*.5:r.y;
+ const dx=tx-r.x,dy=ty-r.y,d=Math.hypot(dx,dy),speed=760+Math.min(440,r.age*800);
+ const aim=Math.atan2(dy,dx),delta=Math.atan2(Math.sin(aim-r.angle),Math.cos(aim-r.angle));
+ r.angle+=Math.sign(delta)*Math.min(Math.abs(delta),dt*11);
+ if(!r.trail.length||Math.hypot(r.x-r.trail[0].x,r.y-r.trail[0].y)>12){
+  r.trail.unshift({x:r.x,y:r.y});if(r.trail.length>5)r.trail.pop();
+ }
+ if(!r.flightSound&&r.age>=.055){r.flightSound=true;leafSound.play('missileFlight');}
+ if(m&&d<=speed*dt+9){
+  const nearby=mobs.filter(other=>other.alive&&other!==m).map(other=>{
+   const h=monsterHitHeight(other);
+   return {other,distance:Math.hypot(Math.max(0,Math.abs(tx-other.x)-monsterHitHalfWidth(other,h)),Math.max(0,other.y-h-ty,ty-other.y))};
+  }).filter(hit=>hit.distance<=85).sort((a,b)=>a.distance-b.distance);
+  for(const enemy of [m,...nearby.slice(0,2).map(hit=>hit.other)])damageMob(enemy,'homingMissile',r.dir,r.amount,.08,false);
+  fx('missileImpact',tx,ty,r.dir,.31);leafSound.play('missileImpact');r.life=0;return;
+ }
+ r.x+=Math.cos(r.angle)*speed*dt;r.y+=Math.sin(r.angle)*speed*dt;
+}
+function drawMissilePart(row,frame,x,y,width,height,angle=0){
+ const art=portraitLayer('homing-missile','projectiles');if(!art?.naturalWidth)return;
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ ctx.drawImage(art,Math.min(5,frame)*128,row*128,128,128,-width/2,-height/2,width,height);ctx.restore();
+}
+function drawBreakerMissile(r){
+ for(let i=r.trail.length-1;i>=0;i--){
+  const puff=r.trail[i];drawMissilePart(2,i+1,puff.x,puff.y,23,23,r.angle);
+ }
+ drawMissilePart(1,Math.floor(r.age*24)%6,r.x,r.y,46,46,r.angle);
 }
