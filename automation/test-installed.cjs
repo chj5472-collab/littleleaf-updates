@@ -110,7 +110,7 @@ async function verify(executablePath) {
           clip.id='spiritCutin';clip.src='assets/fighter/wildcard-'+gender+'-fan.mp4';
           clip.preload='none';document.body.append(clip);
           try {
-            if(gender==='male'&&getComputedStyle(clip).objectPosition!=='50% 0%')throw Error('Male portrait must keep the top of the frame');
+            if(gender==='male'&&getComputedStyle(clip).objectFit!=='contain')throw Error('Male cut-in must show the entire frame');
             if(gender==='female'&&getComputedStyle(clip).objectPosition!=='50% 52%')throw Error('Female portrait framing changed');
           } finally {clip.remove();}
           const track = await audio.decodeAudioData(bytes);
