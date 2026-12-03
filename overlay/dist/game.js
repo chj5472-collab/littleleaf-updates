@@ -821,7 +821,7 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
  }
  if(kind==='basic'&&isBreaker()){
   action.breaker=true;action.hit=true;action.power=damage('basic');
-  action.strike=breakerNextStrike;breakerNextStrike=(breakerNextStrike+1)%breakerStrikes.length;
+  action.strike=breakerNextStrike;breakerNextStrike=(breakerNextStrike+1)%breakerStrikeCount;
   action.pendingPresses=0;action.duration=attackInterval()*(action.strike===4?.88:.62);
   const closest=fighterTargets(action.dir,190,95,1)[0];
   action.dashLength=closest?Math.max(0,Math.min(78,(closest.x-p.x)*action.dir-42)):78;

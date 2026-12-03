@@ -773,8 +773,20 @@ function drawGaleTrail(g,frame,unit){
 function isBreaker(){return p.job==='fighter'&&p.secondJob==='breaker';}
 const breakerSkillViews={fistChain:'chain',galeKick:'gale',flashStep:'flash',skybreaker:'sky'};
 const breakerViews=['front','side','walk','basic','idle','rock','punch','jump','highjump',...breakerSkills,...Object.values(breakerSkillViews)];
-// Each range contains only the authored poses for one press.
-const breakerStrikes=[[0,1,2],[3,4],[5,6],[7,8],[9,10,11]];
+// Frames cover guard, wind-up, impact, recoil and return for each individual strike.
+const breakerStrikeCount=5;
+const breakerContacts=[.60,.45,.45,.50,.43];
+function breakerAttackFrame(attack,gender){
+ const phase=attack.elapsed/attack.duration,contact=breakerContacts[attack.strike];
+ const windup=phase/contact,recovery=(phase-contact)/(1-contact);
+ let pose;
+ if(gender==='female'){
+  pose=phase<contact?(windup<.24?0:windup<.58?1:2):recovery<.35?3:recovery<.80?4:0;
+ }else{
+  pose=phase<contact?(windup<.25?0:1):recovery<.32?2:recovery<.68?3:4;
+ }
+ return attack.strike*5+pose;
+}
 const breakerBlastReach=372,breakerBlastHeight=170;
 let breakerNextStrike=0;
 function advanceBreakerAttack(a,previous){
@@ -783,7 +795,7 @@ function advanceBreakerAttack(a,previous){
   const travel=t=>Math.min(1,t/.60);
   p.x=Math.max(35,Math.min(WORLD-35,p.x+a.dir*a.dashLength*(travel(phase)-travel(last))));
  }
- const contact=[.67,.50,.45,.50,.34][a.strike];
+ const contact=breakerContacts[a.strike];
  if(last>=contact||phase<contact)return;
  if(a.strike===4){
   leafSound.play('breakerDetonate');
@@ -814,8 +826,8 @@ function drawBreaker(g,x,y,scale,walk,attack){
   cell=chain?480:640;cols=4;anchor=chain?450:540;
   height=chain?335:fighterMotionSheets[attack.kind].height;
  }else if(attack?.kind==='basic'){
-  view='basic';cell=256;cols=6;anchor=241;height=211;
-  const poses=breakerStrikes[attack.strike];frame=poses[Math.min(poses.length-1,Math.floor(attack.elapsed/attack.duration*poses.length))];
+  view='basic';cell=320;cols=5;anchor=290;height=211;
+  frame=breakerAttackFrame(attack,gender);
  }else if(attack&&['punch','rock'].includes(attack.kind)){
   view=attack.kind;frame=fighterAttackFrame(attack);
  }else if(highJumpFrame>=0&&highJumpFrame<4){
@@ -1448,7 +1460,7 @@ function drawCardBarrage(a){
  }
 }
 
-const grabRange=1040,grabVerticalReach=175,grabWindup=.10;
+const grabRange=1040,grabVerticalReach=175,grabWindup=.10,grabPullDelay=.15;
 function startBreakerSkill(a,rank){
  a.hit=true;a.power=basicPower();a.rank=rank;
  if(a.kind==='deadBolt'){a.duration=.80;leafSound.play('breakerDrive');return;}
@@ -1471,6 +1483,7 @@ function beginGrabPull(a){
 function grabPose(a){
  const t=a.elapsed-a.phaseAt;
  if(a.phase==='launch')return Math.min(2,Math.floor(t/.065));
+ if(a.phase==='hooked')return 3;
  if(a.phase==='pull')return (a.self?8:4)+Math.min(3,Math.floor(t/a.travel*4));
  return a.self?11:7;
 }
@@ -1512,7 +1525,8 @@ function advanceBreakerSkill(a,previous){
   a.target=target;a.x=a.origin+a.dir*nearest;a.offsetX=a.x-target.x;a.offsetY=a.y-target.y;
   damageMob(a.target,'ironGrab',a.dir,a.power*(.8+.12*a.rank),.12);a.target.knock=0;
   if(!a.target.alive){releaseGrab(a);return;}
-  beginGrabPull(a);
+  if(a.target.king||a.selfRequested)beginGrabPull(a);
+  else setGrabPhase(a,'hooked');
   return;
  }
  if(a.phase==='retract'){
@@ -1520,7 +1534,14 @@ function advanceBreakerSkill(a,previous){
   if(u===1)a.duration=a.elapsed;return;
  }
  a.x=m.x+a.offsetX;a.y=m.y+a.offsetY;
- const u=Math.min(1,t/a.travel),ease=u*u*(3-2*u);
+ let pullTime=t;
+ if(a.phase==='hooked'){
+  if(t<grabPullDelay)return;
+  beginGrabPull(a);
+  pullTime=t-grabPullDelay;
+  a.phaseAt-=pullTime;
+ }
+ const u=Math.min(1,pullTime/a.travel),ease=u*u*(3-2*u);
  const space=monsterHitHalfWidth(m,monsterHitHeight(m))+30;
  const mover=a.self?p:m,goalX=a.self?m.x-a.dir*space:p.x+a.dir*space;
  const goalY=a.self?Math.min(GROUND,m.y):p.y;

@@ -87,7 +87,7 @@ Object.assign(JOB_SKILLS,{
  qiVolley:{name:'연환기탄',min:32,max:15,mp:25,cd:8,type:'active',desc:r=>'기탄 12발 동시 방출 · 주변 모든 방향의 적을 두 발씩 추적 · 대상 처치 시 재조준 · 기탄당 공격력 '+qiPercent('qiVolley',r)+'%'},
  qiWave:{name:'기공파',min:30,max:20,mp:10,cd:2,type:'active',desc:r=>'지상에서 양손으로 거대한 백색 기공파를 발사 · 최대 3마리 · 타격당 공격력 '+qiPercent('qiWave',r)+'% × 2타'},
  deadBolt:{name:'데드 볼트',min:30,max:5,mp:18,cd:4,type:'active',desc:r=>'철주먹으로 찌른 뒤 피스톤을 폭발시킨다. 직격 '+(70+8*r)+'% · 전방 폭발 '+(150+20*r)+'%'},
- ironGrab:{name:'아이언 그랩',min:30,max:5,mp:14,cd:5,type:'active',desc:r=>'와이어 주먹 명중 시 '+(80+12*r)+'% 피해. 전방 위아래의 적을 포착해 즉시 끌어온다. 와이어가 날아가는 중에 다시 누르면 내가 적에게 날아간다. 보스에게는 자동으로 날아간다.'},
+ ironGrab:{name:'아이언 그랩',min:30,max:5,mp:14,cd:5,type:'active',desc:r=>'와이어 주먹 명중 시 '+(80+12*r)+'% 피해. 전방 위아래의 적을 포착해 명중 0.15초 후 끌어온다. 와이어가 날아가는 중에 다시 누르면 내가 적에게 날아간다. 보스에게는 자동으로 날아간다.'},
  fistChain:{name:'연환권',min:10,max:5,mp:14,cd:1.5,type:'active',desc:r=>'전방 적 1마리에게 주먹 5연타 · 타격당 공격력 '+(29+7*r)+'%'},
  solidBody:{name:'굳건한 신체',min:12,max:4,mp:0,type:'passive',desc:r=>'공격력 +'+r*3+' · 민첩 +'+r*3+' (기본 공격 속도 증가)'},
  galeKick:{name:'질풍각',min:16,max:4,mp:22,cd:3,type:'active',desc:r=>'전방으로 도약하며 최대 3마리에게 회전 발차기 2회 · 타격당 공격력 '+(76+16*r)+'%'},
