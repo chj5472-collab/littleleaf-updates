@@ -772,7 +772,7 @@ function drawGaleTrail(g,frame,unit){
 
 function isBreaker(){return p.job==='fighter'&&p.secondJob==='breaker';}
 const breakerSkillViews={fistChain:'chain',galeKick:'gale',flashStep:'flash',skybreaker:'sky'};
-const breakerViews=['front','side','walk','basic','idle','rock','punch','jump','highjump',...Object.values(breakerSkillViews)];
+const breakerViews=['front','side','walk','basic','idle','rock','punch','jump','highjump',...breakerSkills,...Object.values(breakerSkillViews)];
 // Frame starts as fractions of one attack cycle. Contacts correspond to the authored poses.
 const breakerPoseStarts=[0,.07,.15,.23,.31,.40,.47,.54,.63,.70,.78,.87];
 const breakerHitFrames=[2,4,5,7,8,10];
@@ -806,7 +806,10 @@ function drawBreaker(g,x,y,scale,walk,attack){
  const gender=custom.gender==='female'?'female':'male';
  const highJumpFrame=fighterHighJump?fighterSkillFrame(walk,attack)-8:-1;
  let view='side',frame=0,cell=512,cols=7,anchor=480,height;
- if(attack&&Object.hasOwn(breakerSkillViews,attack.kind)){
+ if(attack&&breakerSkills.includes(attack.kind)){
+  view=attack.kind;cell=320;cols=4;anchor=285;height=205;
+  frame=view==='deadBolt'?Math.min(7,Math.floor(attack.elapsed/attack.duration*8)):grabPose(attack);
+ }else if(attack&&Object.hasOwn(breakerSkillViews,attack.kind)){
   view=breakerSkillViews[attack.kind];frame=fighterEightFrameSkillPose(attack);
   const chain=attack.kind==='fistChain';
   cell=chain?480:640;cols=4;anchor=chain?450:540;
@@ -1444,4 +1447,106 @@ function drawCardBarrage(a){
   ctx.textAlign='center';ctx.font='bold 18px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#331622';ctx.fillStyle='#ffe8aa';
   const label=a.hits+' HIT';ctx.strokeText(label,0,-48);ctx.fillText(label,0,-48);ctx.restore();
  }
+}
+
+const grabRange=740,grabInputWindow=.45;
+function startBreakerSkill(a,rank){
+ a.hit=true;a.power=basicPower();a.rank=rank;
+ if(a.kind==='deadBolt'){a.duration=.80;leafSound.play('breakerDrive');return;}
+ a.duration=2.5;a.phase='launch';a.phaseAt=0;a.x=p.x+32*a.dir;a.y=p.y-58;
+ a.origin=a.x;leafSound.play('breakerDrive');
+}
+function setGrabPhase(a,phase){
+ a.phase=phase;a.phaseAt=a.elapsed;
+}
+function releaseGrab(a){
+ a.target=null;a.fromX=a.x;a.fromY=a.y;setGrabPhase(a,'retract');
+}
+function tightenGrab(a,self){
+ a.self=self;setGrabPhase(a,'tighten');leafSound.play('breakerClang');
+}
+function grabPose(a){
+ const t=a.elapsed-a.phaseAt;
+ if(a.phase==='launch')return Math.min(2,Math.floor(t/.065));
+ if(a.phase==='latched'||a.phase==='tighten')return 3;
+ if(a.phase==='pull')return (a.self?8:4)+Math.min(3,Math.floor(t/a.travel*4));
+ return a.self?11:7;
+}
+function advanceBreakerSkill(a,previous){
+ if(a.kind==='deadBolt'){
+  if(previous<.26&&a.elapsed>=.26){
+   const target=fighterTargets(a.dir,155,100,1)[0];
+   if(target){damageMob(target,'deadBolt',a.dir,a.power*(.70+.08*a.rank),.24);target.knock=0;}
+  }
+  if(previous<.48&&a.elapsed>=.48){
+   const x=p.x+55*a.dir,y=p.y-70;
+   leafSound.play('breakerDetonate');fx('deadBoltBlast',x,y,a.dir,.42);
+   for(const m of mobs)if(m.alive&&segmentCrossesMonster(m,x,y,x+breakerBlastReach*1.5*a.dir,y,0,breakerBlastHeight*.85))
+    damageMob(m,'deadBolt',a.dir,a.power*(1.5+.20*a.rank),.18,false);
+  }
+  return;
+ }
+ const t=a.elapsed-a.phaseAt,m=a.target;
+ if(m&&(!m.alive||!mobs.includes(m))){releaseGrab(a);return;}
+ if(a.phase==='launch'){
+  if(t<.10)return;
+  const next=a.origin+a.dir*Math.min(grabRange,(t-.10)*1650);
+  const targets=mobs.filter(m=>m.alive&&(m.x-p.x)*a.dir>=0&&segmentCrossesMonster(m,a.x,a.y,next,a.y,12,13));
+  const edge=m=>(m.x-a.origin)*a.dir-monsterHitHalfWidth(m,monsterHitHeight(m))-12;
+  targets.sort((one,two)=>edge(one)-edge(two));
+  if(!targets.length){a.x=next;if(Math.abs(next-a.origin)>=grabRange)releaseGrab(a);return;}
+  a.target=targets[0];a.x=a.origin+a.dir*Math.max(0,edge(a.target));a.offsetX=a.x-a.target.x;a.offsetY=a.y-a.target.y;
+  damageMob(a.target,'ironGrab',a.dir,a.power*(.8+.12*a.rank),.12);a.target.knock=0;
+  if(!a.target.alive){releaseGrab(a);return;}
+  if(a.target.king)tightenGrab(a,true);else setGrabPhase(a,'latched');
+  return;
+ }
+ if(a.phase==='retract'){
+  const u=Math.min(1,t/.16);a.x=a.fromX+(p.x+32*a.dir-a.fromX)*u;a.y=a.fromY+(p.y-58-a.fromY)*u;
+  if(u===1)a.duration=a.elapsed;return;
+ }
+ a.x=m.x+a.offsetX;a.y=m.y+a.offsetY;
+ if(a.phase==='latched'){if(t>=grabInputWindow)tightenGrab(a,false);return;}
+ if(a.phase==='tighten'){
+  if(t<.11)return;
+  const mover=a.self?p:m;
+  a.startX=mover.x;a.startY=mover.y;a.travel=Math.max(.16,Math.min(.4,Math.abs(m.x-p.x)/1450));
+  setGrabPhase(a,'pull');return;
+ }
+ const u=Math.min(1,t/a.travel),ease=u*u*(3-2*u);
+ const space=monsterHitHalfWidth(m,monsterHitHeight(m))+30;
+ const mover=a.self?p:m,goalX=a.self?m.x-a.dir*space:p.x+a.dir*space;
+ const goalY=a.self?Math.min(GROUND,m.y):p.y;
+ mover.x=Math.max(35,Math.min(WORLD-35,a.startX+(goalX-a.startX)*ease));
+ mover.y=a.startY+(goalY-a.startY)*ease;
+ if(a.self)p.vy=0;
+ else {m.knock=0;a.x=m.x+a.offsetX;a.y=m.y+a.offsetY;}
+ if(u===1){
+  if(!a.self){m.home=m.x;m.base=Math.min(GROUND,...platforms.filter(b=>m.x>=b.x&&m.x<=b.x+b.w&&b.y>=m.y-2).map(b=>b.y));m.y=m.base;m.stun=.25;}
+  releaseGrab(a);
+ }
+}
+function drawIronGrab(a){
+ const hx=p.x+32*a.dir,hy=p.y-58,dx=(a.x-hx)*a.dir,dy=a.y-hy;
+ const t=a.elapsed-a.phaseAt;
+ if(a.phase==='launch'&&t<.10)return;
+ const sag=a.phase==='latched'?26*Math.min(1,t/.25):a.phase==='tighten'&&!a.target?.king?26*Math.max(0,1-t/.11):0;
+ ctx.save();ctx.translate(hx,hy);ctx.scale(a.dir,1);
+ ctx.beginPath();
+ for(let i=0;i<=40;i++){
+  const u=i/40,wave=a.phase==='launch'?8*Math.sin(u*12-t*30):0;
+  const y=dy*u+(wave+sag)*Math.sin(Math.PI*u);
+  if(i)ctx.lineTo(dx*u,y);else ctx.moveTo(0,0);
+ }
+ ctx.strokeStyle='#332c30';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#bcb2a3';ctx.lineWidth=2;ctx.stroke();
+ const fist=portraitLayer('iron-fist','projectiles'),particles=portraitLayer('iron-particles','projectiles');
+ if(fist?.naturalWidth)ctx.drawImage(fist,dx-5,dy-13,42,26);
+ if(particles?.naturalWidth){
+  const stamp=(row,frame,x,y,w,h)=>ctx.drawImage(particles,frame*64,row*64,64,64,x,y,w,h);
+  const frame=Math.floor(t*22)%3;
+  if(a.phase==='launch'){stamp(0,frame,-12,-22,45,37);stamp(1,frame,dx*.43-10,dy*.43-25,29,32);}
+  if(a.phase==='tighten')stamp(0,frame,dx-14,dy-22,40,32);
+  if(a.phase==='pull')stamp(2,frame,a.self?-30:dx-30,(a.self?0:dy)+35,65,32);
+ }
+ ctx.restore();
 }

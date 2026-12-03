@@ -349,7 +349,7 @@ function quickAction(index){
  return quickConfig.slots[index];
 }
 const jobSkillSets=[...Object.values(JOBS).map(job=>job.skills),
- [...JOBS.fighter.skills,...qiMasterSkills],[...JOBS.fighter.skills,...wildcardSkills]];
+ [...JOBS.fighter.skills,...qiMasterSkills],[...JOBS.fighter.skills,...wildcardSkills],[...JOBS.fighter.skills,...breakerSkills]];
 const jobControlCount=Math.max(8,...jobSkillSets.map(skills=>skills.filter(id=>JOB_SKILLS[id].type==='active').length));
 const jobControls=Array.from({length:jobControlCount},(_,i)=>'job'+(i+1));
 const DEFAULT_BINDINGS={left:'ArrowLeft',right:'ArrowRight',jump:'ArrowUp',dropThrough:'ArrowDown',basic:'KeyX',punch:'KeyC',rock:'KeyZ',highJump:'KeyV',talk:'Space',potion:'KeyH',...FIXED_BINDINGS,skills:'KeyK',equipment:'KeyO',inventory:'KeyI',stats:'KeyP',...Object.fromEntries(jobControls.map(id=>[id,null])),job1:'KeyA',job2:'KeyS',job3:'KeyD',job4:'KeyF',job5:'KeyG',job6:'KeyR',job7:null,job8:'KeyT',...quickDefaults};
@@ -548,7 +548,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   if(hasBasicBolt(weapon))images.push(...['glint','rune','flight','impact'].map(part=>staffBoltArt(part,weapon==='distanceStaff',weapon==='spellbook',weapon==='orb')));
  }else if(isBreaker()){
   images=breakerViews.map(view=>fighterImage('breaker-'+view));
-  images.push(...['breaker-sparks','breaker-blast'].map(v=>portraitLayer(v,'projectiles')));
+  images.push(...['breaker-sparks','breaker-blast','deadbolt-blast','iron-fist','iron-particles'].map(v=>portraitLayer(v,'projectiles')));
   images.push(...['chain-impact','gale-trail','flash-fx','sky-fx'].map(fighterImage));
  }else if(isWildcard()){
   images=wildcardViews.map(view=>fighterImage('wild-'+view));
@@ -1199,6 +1199,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   action.swingPlayed=true;
   leafSound.play('greatswordSwing');
  }
+ if(breakerSkills.includes(action.kind))advanceBreakerSkill(action,previousElapsed);
  if(action.breaker)advanceBreakerAttack(action,previousElapsed);
  moveFighterAttack(action);if(!action.hit&&action.elapsed>=(action.impactAt??.12)){action.hit=true;applyHit(action);}
  if(action.kind==='earthQuake'&&previousElapsed<twinMoonFrames[14]&&action.elapsed>=twinMoonFrames[14]){
@@ -1206,7 +1207,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  }
  if(backstepping)moveBackstep(action,previousElapsed);if(action.elapsed>=action.duration){action=null;if(vortexCasting)movementLocked=false;}}immune=Math.max(0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
  d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*260*(action?.35:1);if(d&&!action)p.dir=d;if(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id]))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
- if(!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;diagonalJumpDirection=0;}}
+ if(!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;diagonalJumpDirection=0;}}
 if(action?.motion&&!kingFight?.sticky)moveFighterAttack(action);
 updateKingAttacks(dt);
 for(const r of projectiles){if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'||r.kind==='cycloneShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;r.life-=dt;
@@ -1234,7 +1235,7 @@ if(r.staffBolt){
 if(r.kind==='wildcardCard')addWildStacks(target,1);
 damageMob(target,r.kind==='wildcardCard'?'basic':r.kind||'rock',r.dir,r.amount??damage('rock'),0,!r.staffBolt);r.hits.add(target);if(r.hits.size>=(r.pierce||1)){r.life=0;break;}}}projectiles=projectiles.filter(r=>r.life>0);
 const mobArt=MAPS[p.map].monsterArt,oni=mobArt?.oni;
-for(const m of mobs){if(m.alive&&rainHolds(m))continue;if(!m.alive){m.t-=dt;m.death=Math.max(0,m.death-dt);m.x+=m.knock*dt;m.knock*=Math.exp(-10*dt);if(m.t<=0&&!m.king&&!m.kingMinion){m.alive=true;Object.assign(m,trainingStats());m.maxHP=m.hp;m.burn=null;m.shock=0;m.x=m.home;m.stun=0;m.hurt=0;m.recoil=0;m.knock=0;}continue;}tickBurn(m,dt);if(!m.alive)continue;if(m.king){m.hurt=Math.max(0,m.hurt-dt);m.knock=0;continue;}m.shock=Math.max(0,(m.shock||0)-dt);m.stun=Math.max(0,(m.stun||0)-dt);m.hurt=Math.max(0,m.hurt-dt);m.recoil*=Math.exp(-10*dt);const beforePatrol=m.x;m.x+=m.knock*dt;m.knock*=Math.exp(-9*dt);if(m.hurt<=0&&m.stun<=0&&m.oniStrike==null){if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*dt;else m.x+=(m.home+Math.sin(time*.7+m.seed)*52-m.x)*Math.min(1,dt*2);}m.x=m.kingMinion?Math.max(40,Math.min(WORLD-40,m.x)):Math.max(500,Math.min(WORLD-280,m.x));if(mobArt){
+for(const m of mobs){if(m.alive&&rainHolds(m))continue;if(!m.alive){m.t-=dt;m.death=Math.max(0,m.death-dt);m.x+=m.knock*dt;m.knock*=Math.exp(-10*dt);if(m.t<=0&&!m.king&&!m.kingMinion){m.alive=true;Object.assign(m,trainingStats());m.maxHP=m.hp;m.burn=null;m.shock=0;m.x=m.home;m.stun=0;m.hurt=0;m.recoil=0;m.knock=0;}continue;}tickBurn(m,dt);if(!m.alive)continue;if(m.king){m.hurt=Math.max(0,m.hurt-dt);m.knock=0;continue;}m.shock=Math.max(0,(m.shock||0)-dt);m.stun=Math.max(0,(m.stun||0)-dt);m.hurt=Math.max(0,m.hurt-dt);m.recoil*=Math.exp(-10*dt);if(action?.kind==='ironGrab'&&action.target===m&&action.phase!=='retract'){m.knock=0;continue;}const beforePatrol=m.x;m.x+=m.knock*dt;m.knock*=Math.exp(-9*dt);if(m.hurt<=0&&m.stun<=0&&m.oniStrike==null){if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*dt;else m.x+=(m.home+Math.sin(time*.7+m.seed)*52-m.x)*Math.min(1,dt*2);}m.x=m.kingMinion?Math.max(40,Math.min(WORLD-40,m.x)):Math.max(Math.min(500,m.home),Math.min(Math.max(WORLD-280,m.home),m.x));if(mobArt){
  if(m.base!==GROUND){
   const ledge=platforms.find(b=>b.y===m.base&&m.home>=b.x&&m.home<=b.x+b.w);
   if(ledge)m.x=Math.max(ledge.x+12,Math.min(ledge.x+ledge.w-12,m.x));

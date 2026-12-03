@@ -9,6 +9,9 @@ function advanceJob(id){if(!started||p.level<10||p.job||!JOBS[id]||menuOpen!=='m
 function learnJobSkill(id){const def=JOB_SKILLS[id];if(!started||!p.job||!jobSkillIds().includes(id)||!def||p.level<qiRequiredLevel(id,(p.jobSkills[id]||0)+1)||(advancementSkills().includes(id)?advancementPoints():jobPoints())<1||p.jobSkills[id]>=def.max)return false;const oldHP=maxHP(),oldMP=maxMP();p.jobSkills[id]=(p.jobSkills[id]||0)+1;if(p.jobSkills[id]===1)learnedQuickSkill(id);p.hp=Math.min(maxHP(),p.hp+maxHP()-oldHP);p.mp=Math.min(maxMP(),p.mp+maxMP()-oldMP);save();refreshMenus();hud();return true;}
 function useJobSlot(index){const id=activeJobSkills()[index];if(id)castJobSkill(id);else if(!p.job)msg('Lv.10부터 파란 포탈 너머의 교관에게 전직할 수 있어요.');}
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
+ if(id==='ironGrab'&&started&&!menuOpen&&isBreaker()&&action?.kind===id&&action.phase==='latched'&&action.target?.alive&&action.elapsed-action.phaseAt<grabInputWindow){
+  tightenGrab(action,true);return true;
+ }
  if(id==='cardOrbit'&&started&&!menuOpen&&rank&&isWildcard()&&equippedWeapon()){
   const deck=projectiles.find(r=>r.kind==='orbitDeck'&&r.life>0);
   if(deck){
@@ -41,6 +44,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
  }
+ if(breakerSkills.includes(id)){startBreakerSkill(action,rank);return true;}
  if(id==='qiVortex'){
   action.duration=.84;action.impactAt=.36;
   leafSound.play('vortexCharge');
@@ -347,6 +351,7 @@ function moveBackstep(action,previousElapsed){
 function updateJobCombat(dt){energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
 function incomingDamage(raw){return Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));}
 function drawJobCombat(){
+ if(action?.kind==='ironGrab')drawIronGrab(action);
  if(action?.kind==='cardBarrage')drawCardBarrage(action);
  if(action?.kind==='deadHand')drawDeadHand(action);
  if(action?.kind==='energyStream'||(action?.beamForm!=null&&action.hit))drawEnergyBeam(action);
@@ -366,6 +371,11 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
+ if(f.kind==='deadBoltBlast'){
+  const art=portraitLayer('deadbolt-blast','projectiles'),frame=Math.min(7,Math.floor(t*8));
+  if(art?.naturalWidth){ctx.save();ctx.translate(f.x,f.y);ctx.scale(dir,1);ctx.drawImage(art,frame%2*320,Math.floor(frame/2)*160,320,160,0,-breakerBlastHeight*.85,breakerBlastReach*1.5,breakerBlastHeight*1.7);ctx.restore();}
+  continue;
+ }
  if(f.kind==='breakerBlast'){
   const art=portraitLayer('breaker-blast','projectiles');
   if(art?.naturalWidth){
