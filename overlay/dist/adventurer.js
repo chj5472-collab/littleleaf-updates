@@ -700,6 +700,8 @@ function drawDarkKnight(g,x,y,scale,walk,pose){
  if(pose?.kind==='rock'||pose?.kind==='punch'){
   motion=pose.kind;
   frame=Math.min(5,Math.floor(6*pose.elapsed/pose.duration));
+ }else if(pose?.kind==='crossfire'){
+  motion='crossfire';frame=Math.min(11,Math.floor(pose.elapsed/pose.duration*12));
  }else if(pose?.darkCut!=null){
   motion=darkKnightCuts[pose.darkCut];
   frame=Math.min(7,Math.floor(8*pose.elapsed/pose.duration));
@@ -727,6 +729,9 @@ function drawDarkKnight(g,x,y,scale,walk,pose){
   const col=Math.floor((phase+.16)*16);
   if(col>=0&&col<6&&trail.naturalWidth){
    const spin=pose.darkCut===3;
+   g.translate(0,-height*.5);
+   g.scale(darkCutScale,darkCutScale);
+   g.translate(0,height*.5);
    g.drawImage(trail,col*192,pose.darkCut*192,192,192,
     height*(spin?-.87:-.04),-height*1.03,height*(spin?1.74:1.02),height*1.1);
   }
@@ -735,7 +740,7 @@ function drawDarkKnight(g,x,y,scale,walk,pose){
 }
 
 function drawFieldWarrior(g,x,y,scale,walk,pose){
- if(isDarkKnight()&&(!pose||pose.darkCut!=null||pose.kind==='rock'||pose.kind==='punch')){
+ if(isDarkKnight()&&(!pose||pose.kind==='crossfire'||pose.darkCut!=null||pose.kind==='rock'||pose.kind==='punch')){
   drawDarkKnight(g,x,y,scale,walk,pose);return;
  }
  if(pose?.kind==='earthQuake'){

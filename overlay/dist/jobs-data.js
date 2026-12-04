@@ -88,6 +88,7 @@ Object.assign(JOB_SKILLS,{
  innerQi:{name:'내면의 기',min:35,max:10,type:'passive',desc:r=>'힘 +'+r+' · 체력 +'+r+' · 10랭크 달성 시 공격력 +10%'},
  qiVolley:{name:'연환기탄',min:32,max:15,mp:25,cd:8,type:'active',desc:r=>'기탄 12발 동시 방출 · 주변 모든 방향의 적을 두 발씩 추적 · 대상 처치 시 재조준 · 기탄당 공격력 '+qiPercent('qiVolley',r)+'%'},
  qiWave:{name:'기공파',min:30,max:20,mp:10,cd:2,type:'active',desc:r=>'지상에서 양손으로 거대한 백색 기공파를 발사 · 최대 3마리 · 타격당 공격력 '+qiPercent('qiWave',r)+'% × 2타'},
+ crossfire:{name:'흑염십자참',icon:'dark-knight/crossfire-icon',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'전방으로 불타는 X자 검기를 날려 관통 · 공격력 '+(160+20*r)+'%'},
  deadBolt:{name:'데드 볼트',min:30,max:5,mp:18,cd:4,type:'active',desc:r=>'철주먹으로 찌른 뒤 피스톤을 폭발시킨다. 직격 '+(70+8*r)+'% · 전방 폭발 '+(150+20*r)+'%'},
  homingMissile:{name:'호밍 미사일',min:30,max:5,mp:26,cd:9,type:'active',desc:r=>'0.1초마다 1발씩 12발 발사. 보스 우선 유도 · 발당 '+(34+6*r)+'% 피해 · 폭발당 최대 3마리.'},
  groundUpper:{name:'그라운드 어퍼컷',min:30,max:5,mp:22,cd:6,type:'active',desc:r=>'전방 같은 층 우선 돌진 · 지면 긁기 3회 × '+(18+4*r)+'% · 어퍼컷 '+(200+35*r)+'%. 긁기와 폭발은 타격마다 최대 5마리. 아이언 그랩으로 날아간 직후 같은 적에게 연계.'},
@@ -110,10 +111,12 @@ const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energy
 const cardSnapPercent=rank=>20+10*rank;
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
-function advancementSkills(){return isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+const darkKnightSkills=['crossfire'];
+const darkCutScale=1.5;
+function advancementSkills(){return isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
  if(isQiMaster())return qiPoints();
- if((!isWildcard()&&!isBreaker())||p.level<30)return 0;
+ if((!isWildcard()&&!isBreaker()&&!isDarkKnight())||p.level<30)return 0;
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-advancementSkills().reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
 }
 function initQiRanks(){for(const id of qiMasterSkills)p.jobSkills[id]=0;}

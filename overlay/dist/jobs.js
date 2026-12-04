@@ -58,6 +58,10 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
  }
+ if(id==='crossfire'){
+  action.duration=1.08;action.impactAt=.90;
+  return true;
+ }
  if(id==='groundUpper'){action.hit=true;action.rank=rank;startGroundUpper(action,upperTarget);return true;}
  if(breakerSkills.includes(id)){startBreakerSkill(action,rank);return true;}
  if(id==='qiVortex'){
@@ -237,6 +241,11 @@ function hitTwinMoon(a,finishing){
  }
 }
 function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=basicPower(),dir=a.dir,x=p.x,y=p.y;
+ if(id==='crossfire'){
+  jobFX.push({kind:id,x:x+dir*52,y:y-65,dir,life:.85,max:.85,targets:new Set(),amount:power*(160+20*r)/100});
+  leafSound.play('crossfireRelease');
+  return;
+ }
  if(id==='deadHand'){
   const m=a.target;
   if(!m?.alive||!mobs.includes(m)||!m.cardStacks)return;
@@ -363,7 +372,18 @@ function moveBackstep(action,previousElapsed){
  const distance=150+25*p.jobSkills.windStep;
  p.x=Math.max(35,Math.min(WORLD-35,p.x-action.dir*distance*(progress(action.elapsed)-progress(previousElapsed))));
 }
-function updateJobCombat(dt){energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
+function advanceCrossfire(wave,dt){
+ const previous=wave.x;
+ wave.x+=wave.dir*680*Math.min(dt,wave.life);
+ for(const mob of mobs){
+  if(!mob.alive||wave.targets.has(mob)||Math.abs(mob.y-45-wave.y)>80)continue;
+  const along=(mob.x-previous)*wave.dir;
+  if(along<0||along>Math.abs(wave.x-previous)+178)continue;
+  wave.targets.add(mob);
+  damageMob(mob,'crossfire',wave.dir,wave.amount);
+ }
+}
+function updateJobCombat(dt){energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
  if(e.kind==='ironRound')detonateIronRound(e);if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
 function incomingDamage(raw){return Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));}
 function redlineSheet(page){
@@ -414,7 +434,18 @@ function drawTwinImpactEffect(f,t){
  ctx.drawImage(image,sx+anchorX,sy,w-anchorX,h,0,-anchorY*scale,frontWidth,h*scale);
  ctx.restore();
 }
+function drawCrossfire(frame,x,y,dir){
+ const image=portraitLayer('crossfire-wave','dark-knight');
+ if(!image.naturalWidth)return;
+ ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+ ctx.drawImage(image,frame%4*320,Math.floor(frame/4)*256,320,256,0,-80,200,160);
+ ctx.restore();
+}
 function drawJobCombat(){
+ if(action?.kind==='crossfire'&&action.elapsed>=.18&&!action.hit){
+  const frame=action.elapsed<.45?0:action.elapsed<.53?1:action.elapsed<.63?2:action.elapsed<.76?3:4;
+  drawCrossfire(frame,p.x+action.dir*52,p.y-65,action.dir);
+ }
  if(action?.kind==='groundUpper'){
   const a=action,t=a.elapsed;
   if(t<a.entry)drawUpperSheet('ground-trail',Math.min(3,Math.floor(t/a.entry*4)),p.x,p.y,a.dir,120,85,.95);
@@ -440,6 +471,7 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
+ if(f.kind==='crossfire'){drawCrossfire(5+Math.floor(t*12)%3,f.x,f.y,dir);continue;}
  if(f.kind==='twinPunch'||f.kind==='twinEruption')continue;
  if(f.kind==='redlineWave'){
   drawRedlineWave(f,t);

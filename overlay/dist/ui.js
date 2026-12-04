@@ -85,7 +85,10 @@ function chooseAdvancement(id){
  if(menuOpen!=='secondJob'||!Object.hasOwn(JOBS[p.job]?.advancements??{},id)||!welcomeSelectionReady()||p.secondJob)return;
  const previousMaxMP=maxMP();
  p.secondJob=id;
- if(isDarkKnight())p.equipment={...p.equipment,weapon:"greatsword"};
+ if(isDarkKnight()){
+  p.equipment={...p.equipment,weapon:'greatsword'};
+  p.jobSkills.crossfire=0;
+ }
  else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
  else {p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);
@@ -173,7 +176,7 @@ function refreshCharacter(){
  const details=$('characterDetails'),job=JOBS[p.job],weapon=equippedWeapon(),armor=p.equipment?.armor;
  details.replaceChildren();
  if(characterTab==='Stats'){
-  const rows=[['레벨',p.level],['직업',currentJobName(p)],['HP',p.hp+' / '+maxHP()],['MP',Math.floor(p.mp)+' / '+maxMP()],[p.job==='mage'?'주문력':'공격력',basicPower().toFixed(1)],['방어력',defense()],['기본 공격 간격',attackInterval().toFixed(2)+'초'],['기본 공격 사거리',weapon?.range??(p.job==='warrior'||p.job==='fighter'||!job?105:670)],['모험가 SP',skillPoints()],['직업 SP',jobPoints()]];
+  const rows=[['레벨',p.level],['직업',currentJobName(p)],['HP',p.hp+' / '+maxHP()],['MP',Math.floor(p.mp)+' / '+maxMP()],[p.job==='mage'?'주문력':'공격력',basicPower().toFixed(1)],['방어력',defense()],['기본 공격 간격',attackInterval().toFixed(2)+'초'],['기본 공격 사거리',isDarkKnight()?(weapon?.range??105)*darkCutScale:weapon?.range??(p.job==='warrior'||p.job==='fighter'||!job?105:670)],['모험가 SP',skillPoints()],['직업 SP',jobPoints()]];
   const summary=document.createElement('dl');
   summary.className='character-summary';
   for(const [label,value] of rows){

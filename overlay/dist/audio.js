@@ -423,6 +423,11 @@ const leafSound=(()=>{
     tone([97,105,89,101,95,86][i],at+delay,.15,.055-i*.006,'triangle',effects,.003);
    });
    return;
+  case 'crossfireRelease':
+   noiseBurst(at,.26,820,.14,'lowpass');
+   noiseBurst(at+.035,.18,1650,.075,'bandpass');
+   noiseBurst(at+.12,.05,2500,.045,'highpass');
+   return;
   case 'fireballLaunch':
    noiseBurst(at,.26,720,.27,'lowpass');
    noiseBurst(at+.025,.19,1550,.19,'bandpass');

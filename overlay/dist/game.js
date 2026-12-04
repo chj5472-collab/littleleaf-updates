@@ -349,7 +349,7 @@ function quickAction(index){
  return quickConfig.slots[index];
 }
 const jobSkillSets=[...Object.values(JOBS).map(job=>job.skills),
- [...JOBS.fighter.skills,...qiMasterSkills],[...JOBS.fighter.skills,...wildcardSkills],[...JOBS.fighter.skills,...breakerSkills]];
+ [...JOBS.warrior.skills,...darkKnightSkills],[...JOBS.fighter.skills,...qiMasterSkills],[...JOBS.fighter.skills,...wildcardSkills],[...JOBS.fighter.skills,...breakerSkills]];
 const jobControlCount=Math.max(8,...jobSkillSets.map(skills=>skills.filter(id=>JOB_SKILLS[id].type==='active').length));
 const jobControls=Array.from({length:jobControlCount},(_,i)=>'job'+(i+1));
 const DEFAULT_BINDINGS={left:'ArrowLeft',right:'ArrowRight',jump:'ArrowUp',dropThrough:'ArrowDown',basic:'KeyX',punch:'KeyC',rock:'KeyZ',highJump:'KeyV',talk:'Space',potion:'KeyH',...FIXED_BINDINGS,skills:'KeyK',equipment:'KeyO',inventory:'KeyI',stats:'KeyP',...Object.fromEntries(jobControls.map(id=>[id,null])),job1:'KeyA',job2:'KeyS',job3:'KeyD',job4:'KeyF',job5:'KeyG',job6:'KeyR',job7:null,job8:'KeyT',...quickDefaults};
@@ -547,8 +547,8 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images.push(...['portal','flight','impact','burn'].map(part=>portraitLayer('fireball-'+part,'mage')));
   if(hasBasicBolt(weapon))images.push(...['glint','rune','flight','impact'].map(part=>staffBoltArt(part,weapon==='distanceStaff',weapon==='spellbook',weapon==='orb')));
  }else if(isDarkKnight()){
-  images=['front','side','walk','jump','high-jump','punch','rock','idle',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
-  images.push(portraitLayer('slash-trails','dark-knight'));
+  images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
+  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'));
   const combat=['down-v2','up-v2','ironGuard','megaSlash','doubleAttack','twinMoon-v2'];
   images.push(...combat.map(id=>portraitLayer(gender+'-greatsword-'+id,'warrior')));
   images.push(...['greatsword-trail','double-trail','mega-charge-v2'].map(id=>portraitLayer(id,'warrior')));
@@ -1073,7 +1073,10 @@ function applyHit(a){
  const staffThrow=p.job==='mage'&&p.equipment?.weapon==='staff';
  const reach=a.greatswordSkill?42:a.swordShieldSkill?50:a.dualBladeSkill?49:a.crossbow?67:a.shortbow?43:staffThrow?(custom.gender==='female'?74:72):p.job==='mage'?52:38;
  const height=a.greatswordSkill?95:a.swordShieldSkill?79:a.dualBladeSkill?81:a.shortbow?82:staffThrow?(custom.gender==='female'?89:82):p.job==='mage'?67:(p.job==='fighter'||!p.job||a.longbow||a.crossbow)?78:34;
- launchRock(a.dir,reach,height);return;}let connected=false;for(const m of mobs)if(m.alive&&Math.abs(m.x-p.x)<(a.kind==='punch'?145:equippedWeapon()?.range??105)&&Math.abs(m.y-p.y)<65&&(m.x-p.x)*a.dir>-22){
+ launchRock(a.dir,reach,height);return;}
+ const scale=a.darkCut!=null?darkCutScale:1;
+ const reach=(a.kind==='punch'?145:equippedWeapon()?.range??105)*scale;
+ let connected=false;for(const m of mobs)if(m.alive&&Math.abs(m.x-p.x)<reach&&Math.abs(m.y-p.y)<65*scale&&(m.x-p.x)*a.dir>-22*scale){
  damageMob(m,a.kind,a.dir,undefined,0,!a.dualBladeAttack);
  if(a.dualBladeAttack)connected=true;
  }
@@ -1208,6 +1211,9 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   if(previousElapsed<.55&&action.elapsed>=.55)leafSound.play('cardSnap');
  }
  if(action.kind==='cardBarrage')updateCardBarrage(action);
+ if(action.kind==='crossfire'){
+  for(const cue of [.18,.45,.81])if(previousElapsed<cue&&action.elapsed>=cue)leafSound.play('greatswordSwing');
+ }
  if(action.kind==='cardSpin')updateCardSpin(action,previousElapsed);
  if(action.kind==='spiritBomb')updateSpiritBomb(action);
  if(action.kind==='energyStream')advanceEnergyStream(action);
