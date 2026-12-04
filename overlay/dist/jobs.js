@@ -369,15 +369,19 @@ function incomingDamage(raw){return Math.max(1,Math.round((raw-defense())*(guard
 function redlineSheet(page){
  return portraitLayer(page?'redline-wave-'+page:'redline-wave','projectiles');
 }
+function redlinePlacement(f){
+ const cameraX=Math.floor(cam/2)*2;
+ const origin=Math.max(cameraX+12,Math.min(cameraX+W-12,f.x));
+ const available=f.dir>0?cameraX+W-origin:origin-cameraX;
+ const scale=Math.min(f.width*3/1140,available/1204,(H-f.y-2)/192,(f.y-2)/245);
+ return {origin,scale};
+}
 function drawRedlineWave(f,t){
  const frame=Math.max(0,Math.min(47,Math.floor(t*48)));
  const image=redlineSheet(Math.floor(frame/6));
  if(!image?.naturalWidth)return;
  const w=image.naturalWidth/3,h=image.naturalHeight/2,index=frame%6;
- const cameraX=Math.floor(cam/2)*2;
- const origin=Math.max(cameraX+12,Math.min(cameraX+W-12,f.x));
- const available=f.dir>0?cameraX+W-origin:origin-cameraX;
- const scale=Math.min(f.width*3/1140,available/1204,(H-f.y-2)/192,(f.y-2)/245);
+ const {origin,scale}=redlinePlacement(f);
  if(scale<=0)return;
  ctx.save();ctx.translate(origin,f.y);ctx.scale(f.dir*scale,scale);
  ctx.drawImage(image,index%3*w,Math.floor(index/3)*h,w,h,-44,-273,w,h);

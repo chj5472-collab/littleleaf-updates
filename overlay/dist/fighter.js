@@ -793,9 +793,8 @@ function armIronRounds(){
  if(ironRounds<3){msg('철갑탄이 3스택 필요해요.');return false;}
  ironRounds-=3;ironRoundsArmed=true;buildPistonStack();leafSound.play('breakerClangHeavy');return true;
 }
-function breakerBlastContact(target,dir,earn){
+function breakerBlastContact(target,dir){
  const rank=p.jobSkills?.impactLoad;if(!target||!rank||!isBreaker())return;
- if(earn)ironRounds=Math.min(10,ironRounds+1);
  if(!ironRoundsArmed)return;
  ironRoundsArmed=false;
  const amount=basicPower()*(.4+.1*rank);
@@ -828,7 +827,7 @@ function advanceBreakerAttack(a,previous){
     primary??=m;damageMob(m,'basic',a.dir,a.power,0,false);
    }
   }
-  breakerBlastContact(primary,a.dir,true);
+  breakerBlastContact(primary,a.dir);
  }else{
   leafSound.play(a.strike===0?'breakerDrive':'breakerJab');
   const target=fighterTargets(a.dir,125,95,1)[0];
@@ -1550,7 +1549,7 @@ function redlineTargets(x,y,dir,reach,height){
 }
 function breakerMultiHit(candidates,limit,hits,interval,total,kind,dir,origin,stun,hold=false){
  const targets=candidates.sort((a,b)=>Math.abs(a.x-origin)-Math.abs(b.x-origin)).slice(0,limit);
- breakerBlastContact(targets[0],dir,false);
+ breakerBlastContact(targets[0],dir);
  const event={kind:'breakerPulse',targets,skill:kind,dir,origin,stun,hold,amount:total/hits};
  for(let i=0;i<hits;i++){
   if(i===0)applyBreakerPulse(event,0);
@@ -1565,12 +1564,26 @@ function applyBreakerPulse(e,index){
   if(e.hold)m.knock=0;
  }
 }
+// Frame-space bounds of the visible wave, sampled in 32-pixel strips across all 48 frames.
+const redlineStrips=[[0,32,-67,49],[32,32,-65,52],[64,32,-85,55],[96,32,-79,66],[128,32,-101,79],[160,32,-105,82],[192,32,-120,93],[224,32,-130,102],[256,32,-153,108],[288,32,-146,110],[320,32,-166,121],[352,32,-175,122],[384,32,-178,117],[416,32,-179,116],[448,32,-168,125],[480,32,-176,133],[512,32,-187,140],[544,32,-193,132],[576,32,-196,141],[608,32,-229,144],[640,32,-233,150],[672,32,-231,169],[704,32,-222,172],[736,32,-231,172],[768,32,-232,165],[800,32,-232,174],[832,32,-237,173],[864,32,-237,171],[896,32,-239,172],[928,32,-240,160],[960,32,-233,151],[992,32,-204,145],[1024,32,-215,135],[1056,32,-185,98],[1088,32,-118,81],[1120,5,-33,-12]];
+function redlineWaveTargets(wave){
+ const {origin,scale}=redlinePlacement(wave);
+ if(scale<=0)return [];
+ return mobs.filter(m=>{
+  if(!m.alive)return false;
+  const height=monsterHitHeight(m),half=monsterHitHalfWidth(m,height)/scale;
+  const center=(m.x-origin)*wave.dir/scale,feet=(m.y-wave.y)/scale;
+  return redlineStrips.some(([x,width,top,bottom])=>
+   center+half>=x&&center-half<=x+width&&feet>=top&&feet-height/scale<=bottom);
+ });
+}
 function redlineImpact(a){
  const x=p.x+58*a.dir,y=p.y-51,width=a.perfect?382:200+36*a.pins;
- const targets=redlineTargets(x,y,a.dir,width,a.perfect?68:43);
+ const wave={kind:'redlineWave',x,y,dir:a.dir,width,perfect:a.perfect,life:.80,max:.80};
+ const targets=redlineWaveTargets(wave);
  const total=a.power*(a.perfect?2.8+.4*a.rank+.75+.15*a.rank:1+.2*a.rank+.25*a.pins);
  breakerMultiHit(targets,8,3,.12,total,'redline',a.dir,x,.20);
- jobFX.push({kind:'redlineWave',x,y,dir:a.dir,width,perfect:a.perfect,life:.80,max:.80});
+ jobFX.push(wave);
  leafSound.play(a.perfect?'redlineBurst':'breakerDetonate');
  if(a.perfect)jobEvents.push({kind:'redlineRubbleSound',delay:.24});
 }
@@ -1627,7 +1640,7 @@ function advanceBreakerSkill(a,previous){
    const x=p.x+55*a.dir,y=p.y-70;
    leafSound.play('breakerDetonate');fx('deadBoltBlast',x,y,a.dir,.42);
    const targets=mobs.filter(m=>m.alive&&segmentCrossesMonster(m,x,y,x+breakerBlastReach*1.5*a.dir,y,0,breakerBlastHeight*.85));
-   breakerBlastContact(targets[0],a.dir,true);
+   breakerBlastContact(targets[0],a.dir);
    for(const m of targets)damageMob(m,'deadBolt',a.dir,a.power*(1.5+.20*a.rank),.18,false);
   }
   return;
@@ -1795,7 +1808,7 @@ function advanceGroundUpper(a){
  if(t>=a.finish){
   a.finished=true;fx('upperEruption',a.contactX,a.floor,a.dir,.72);leafSound.play('groundBurst');
   const targets=groundUpperTargets(a,148,242,360);
-  breakerBlastContact(targets[0],a.dir,true);
+  breakerBlastContact(targets[0],a.dir);
   for(const enemy of targets)damageMob(enemy,'groundUpper',a.dir,a.power*(2+.35*a.rank),.40,false);
  }
 }
@@ -1832,7 +1845,7 @@ function updateBreakerMissile(r,dt){
    const h=monsterHitHeight(other);
    return {other,distance:Math.hypot(Math.max(0,Math.abs(tx-other.x)-monsterHitHalfWidth(other,h)),Math.max(0,other.y-h-ty,ty-other.y))};
   }).filter(hit=>hit.distance<=85).sort((a,b)=>a.distance-b.distance);
-  breakerBlastContact(m,r.dir,false);
+  breakerBlastContact(m,r.dir);
   for(const enemy of [m,...nearby.slice(0,2).map(hit=>hit.other)])damageMob(enemy,'homingMissile',r.dir,r.amount,.08,false);
   fx('missileImpact',tx,ty,r.dir,.31);leafSound.play('missileImpact');r.life=0;return;
  }

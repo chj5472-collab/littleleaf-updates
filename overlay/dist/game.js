@@ -1002,7 +1002,9 @@ function drawMobHealth(m,height=82){
  block(ctx,m.x-22,m.y-height+2,44*Math.max(0,m.hp)/m.maxHP,2,'#e6ca7b');
 }
 
-function damageMob(m,kind,dir,amount=damage(kind),stun=0,sound=true,numberOffset=0){if(!m.alive)return;if(kind==='fireball'||kind==='meteor')m.burn={time:3,ticks:3,fireball:kind==='fireball',amount:Math.max(1,amount*.035)};
+function damageMob(m,kind,dir,amount=damage(kind),stun=0,sound=true,numberOffset=0){if(!m.alive)return;
+ if(amount>0&&isBreaker()&&p.jobSkills?.impactLoad&&kind!=='impactLoad'&&kind!=='burn')ironRounds=Math.min(10,ironRounds+1);
+ if(kind==='fireball'||kind==='meteor')m.burn={time:3,ticks:3,fireball:kind==='fireball',amount:Math.max(1,amount*.035)};
 if(kind==='waterSurface'||kind==='waterWheel'){
  const height=monsterHitHeight(m);
  fx(kind+'SplashHit',m.x,m.y-height*.5,dir,kind==='waterWheel'?.34:.22);

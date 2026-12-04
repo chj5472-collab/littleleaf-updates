@@ -2,6 +2,9 @@
 #spiritCutin[src$="/wildcard-male-fan.mp4"]{object-fit:contain;object-position:center;background:#090807}
 #game.breaker-cutin #world{visibility:visible;background:transparent}
 #game.breaker-cutin #spiritCutin{object-fit:contain;object-position:center}
+#menuBackdrop .game-window:has(> #skillsPanel:not([hidden])){display:flex;flex-direction:column;overflow:hidden}
+#menuBackdrop .game-window:has(> #skillsPanel:not([hidden]))>.window-header{flex:none}
+#skillsPanel:not([hidden]){min-height:0;overflow-y:auto;overscroll-behavior:contain}
 #ironRoundBadge{align-self:flex-end;box-sizing:border-box;display:flex;flex-direction:column-reverse;justify-content:space-between;width:27px;height:85px;padding:4px 3px;border:2px solid #88684c;border-radius:2px;background:linear-gradient(90deg,#473a31,#211e1d 25%,#302923 78%,#584637);box-shadow:inset 0 0 0 1px #120e0d,0 1px 2px #0009}
 #ironRoundBadge[hidden]{display:none}
 #ironRoundBadge i{display:block;height:6px;width:100%;clip-path:polygon(0 0,16% 0,16% 16%,72% 16%,100% 50%,72% 84%,16% 84%,16% 100%,0 100%);background:linear-gradient(#817971,#635f59 38%,#453e39 65%,#302925)}
