@@ -269,6 +269,9 @@ async function verify(executablePath) {
       mobs=Array.from({length:14},(_,i)=>Object.assign(spawn(p.x+200+i),{hp:1e8,maxHP:1e8}));
       ACTIONS[controlOnKey('KeyJ')]();
       if(action?.kind!=='twinImpact')throw Error('Breaker ultimate shortcut');
+      const clip=$('spiritCutin');
+      if(!action.cutin||clip.hidden||!clip.src.endsWith('breaker-'+custom.gender+'-cutin.mp4')||getComputedStyle(c).visibility!=='visible')throw Error('Breaker cut-in layers');
+      closeSpiritCutin();action.cutin=false;
       const punches=mobs.map(()=>0),final=mobs.map(()=>0);
       let eruptions=0;
       for(let i=1;i<=205;i++){

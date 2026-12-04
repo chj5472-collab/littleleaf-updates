@@ -997,6 +997,7 @@ function playUltimateCutin(a,src){
  if(clip.getAttribute('src')!==src)clip.src=src;
  clip.currentTime=0;
  clip.hidden=false;
+ $('game').classList.toggle('breaker-cutin',a.kind==='twinImpact');
  $('game').classList.add('spirit-playing');
  leafSound.enableCutinAudio(clip);
  clip.play().catch(()=>{
@@ -1010,7 +1011,7 @@ function closeSpiritCutin(){
  const clip=$('spiritCutin');
  if(!clip||clip.hidden||!clip.pause)return;
  clip.pause();clip.hidden=true;
- $('game').classList.remove('spirit-playing');
+ $('game').classList.remove('spirit-playing','breaker-cutin');
 }
 function waitingForSpiritCutin(a,dt){
  const clip=$('spiritCutin');
@@ -1505,7 +1506,8 @@ function startBreakerSkill(a,rank){
   const female=custom.gender==='female';
   a.impactX=a.back+(female?132:150)*a.dir;a.impactY=GROUND;
   for(const b of platforms)if(a.impactX>=b.x-12&&a.impactX<=b.x+b.w+12&&b.y>=a.floor-5)a.impactY=Math.min(a.impactY,b.y);
-  a.wireDrop=female?32:43;a.duration=3.47;a.punches=0;leafSound.play('breakerDrive');return;
+  a.wireDrop=female?32:43;a.duration=3.47;a.punches=0;a.cutin=true;a.wait=0;
+  playUltimateCutin(a,'assets/fighter/breaker-'+(female?'female':'male')+'-cutin.mp4');return;
  }
  if(a.kind==='redline'){for(let page=0;page<8;page++)redlineSheet(page);a.duration=2.05;a.pins=0;leafSound.play('redlineSteam');leafSound.play('breakerClangHeavy');return;}
  if(a.kind==='homingMissile'){a.duration=1.62;a.shots=0;leafSound.play('breakerClang');return;}
@@ -1575,6 +1577,8 @@ function redlineImpact(a){
 const twinFrames=[0,.10,.19,.36,.51,.68,.84,1.01,1.17,1.35,1.55,1.70,1.96,2.12,2.28,2.48];
 function twinPose(t){return Math.max(0,twinFrames.findLastIndex(at=>at<=t));}
 function advanceTwinImpact(a,previous){
+ if(a.cutin)return;
+ if(previous===0)leafSound.play('breakerDrive');
  const t=a.elapsed,progress=(start,length)=>Math.max(0,Math.min(1,(t-start)/length));
  const jump=progress(1.62,.43),drop=progress(2.12,.36);
  p.x=a.origin+a.dash*a.dir*progress(.14,.22)+(a.back-a.front)*jump;

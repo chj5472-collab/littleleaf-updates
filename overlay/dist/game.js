@@ -1827,6 +1827,14 @@ function drawPlayerArt(drawArt){
 }
 
 function draw(){
+ if(action?.kind==='twinImpact'&&action.cutin){
+  prepareWorldCanvas();
+  ctx.clearRect(0,0,W,H);
+  ctx.save();ctx.translate(-Math.floor(cam/2)*2,0);
+  drawPlayerArt(()=>hero(ctx,p.x,p.y,.85,0,action));
+  text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');
+  ctx.restore();return;
+ }
  // Starter maps use the new scenery as a group so a partially loaded map cannot flash the legacy art.
  if(starterSceneImages(p.map).some(image=>!image.complete||!image.naturalWidth))return;
  const currentMap=MAPS[p.map];
