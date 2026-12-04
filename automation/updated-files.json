@@ -1,6 +1,14 @@
 {
+  "dist/adventurer.js": "cb056834f22b0439144e4a832190c6694a8475e84ea8623e27d9e3d278e7a2a7",
+  "dist/assets/dark-knight/female-grasp.webp": "c013c31df5a77c019a01cfa00cca6078e95d955bd2be01832bf27a36aea0f508",
+  "dist/assets/dark-knight/grasp-icon.webp": "13b1db11bffae873fb347bbbf5a4b7298515d09150141e7d30ba24e882f8d4d4",
+  "dist/assets/dark-knight/grasp-wave.webp": "de31f3c81ccd7cb5737088059d48036e063247caae0edf0d8e3075e85c5b0da3",
+  "dist/assets/dark-knight/male-grasp.webp": "b57b3a4747edd67e7427eef13d0c1f81f1af24265f1551aed69367510c90d0a6",
   "dist/assets/dark-knight/soul-crossfire.webp": "151e2d4c37643e66beae2ec46b276ec5700c431a7e68059f7a1711795af5a66d",
-  "dist/game.js": "c2e9e2ace74995769bf7373cc83a70489427697ccdd40e79bf07287a42d8701e",
-  "dist/jobs-data.js": "2e36edd4d1f1cabd90025bf661f041f712d15d5b198fa64769005ab152a52b37",
-  "dist/jobs.js": "28687047fd90282afac49c3c558de79efd34f12c166ed5e12317a779be976f78"
+  "dist/assets/dark-knight/soul-grasp-wave.webp": "70c60e33a5dc8020fa8dd1b4712a9445f843e85a8f41dd9caf7f90a1a2632e9c",
+  "dist/audio.js": "6d0fb12c0ca8e01c1d1d2895ffca13cdb53512de7509cc4c3c3de5f1559f4bb7",
+  "dist/game.js": "0c61d88b2a744cb227daf9c3a29a6cca6e7a75f2d52df3d662d55e08bace5939",
+  "dist/jobs-data.js": "073125511dcca5208fc03df0a89a80ca17ac389895e5018851f4cca25bf5a7b9",
+  "dist/jobs.js": "4a9722fd5cb3ee3ab86706e2d6eb80e16c85b9d8c01ba0c5a4c37107ca780d6a",
+  "dist/ui.js": "30bfaabe6f60ec4cdf47e4ee4e30854d7925eeecd3619dff3c40cc42eeb7fab5"
 }

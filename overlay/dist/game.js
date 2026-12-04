@@ -547,8 +547,8 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images.push(...['portal','flight','impact','burn'].map(part=>portraitLayer('fireball-'+part,'mage')));
   if(hasBasicBolt(weapon))images.push(...['glint','rune','flight','impact'].map(part=>staffBoltArt(part,weapon==='distanceStaff',weapon==='spellbook',weapon==='orb')));
  }else if(isDarkKnight()){
-  images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
-  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'),portraitLayer('soul-crossfire','dark-knight'));
+  images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire','grasp',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
+  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'),portraitLayer('soul-crossfire','dark-knight'),portraitLayer('grasp-wave','dark-knight'),portraitLayer('soul-grasp-wave','dark-knight'));
   const combat=['down-v2','up-v2','ironGuard','megaSlash','doubleAttack','twinMoon-v2'];
   images.push(...combat.map(id=>portraitLayer(gender+'-greatsword-'+id,'warrior')));
   images.push(...['greatsword-trail','double-trail','mega-charge-v2'].map(id=>portraitLayer(id,'warrior')));
@@ -1210,6 +1210,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   action.targetX=action.target.x;action.targetY=action.target.y;
   if(previousElapsed<.55&&action.elapsed>=.55)leafSound.play('cardSnap');
  }
+ if(action.kind==='abyssGrasp')advanceGrasp(action,previousElapsed);
  if(action.kind==='cardBarrage')updateCardBarrage(action);
  if(action.kind==='crossfire'){
   for(const cue of [.18,.45,.81])if(previousElapsed<cue&&action.elapsed>=cue)leafSound.play('greatswordSwing');
@@ -1256,7 +1257,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*260*(action?.35:1);if(d&&!action)p.dir=d;if(!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
  if(!(action?.kind==='twinImpact'&&action.elapsed<=2.68)&&action?.kind!=='groundUpper'&&!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;diagonalJumpDirection=0;}}
 if(action?.motion&&!kingFight?.sticky)moveFighterAttack(action);
-if(!(action?.kind==='groundUpper'&&action.target?.king&&action.dragX!=null&&!action.finished))updateKingAttacks(dt);
+if(!(action?.kind==='groundUpper'&&action.target?.king&&action.dragX!=null&&!action.finished)&&!(action?.kind==='abyssGrasp'&&action.elapsed>=graspWindup&&action.victims.some(v=>v.m.king&&v.m.alive)))updateKingAttacks(dt);
 for(const r of projectiles){if(r.kind==='homingMissile'){updateBreakerMissile(r,dt);continue;}if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'||r.kind==='cycloneShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;r.life-=dt;
  if((r.gold||r.bluePierce)&&r.kind==='piercing'&&r.life>0){
   const age=r.startLife-r.life;
@@ -1282,7 +1283,7 @@ if(r.staffBolt){
 if(r.kind==='wildcardCard')addWildStacks(target,1);
 damageMob(target,r.kind==='wildcardCard'?'basic':r.kind||'rock',r.dir,r.amount??damage('rock'),0,!r.staffBolt);r.hits.add(target);if(r.hits.size>=(r.pierce||1)){r.life=0;break;}}}projectiles=projectiles.filter(r=>r.life>0);
 const mobArt=MAPS[p.map].monsterArt,oni=mobArt?.oni;
-for(const m of mobs){if(m.alive&&rainHolds(m))continue;if(!m.alive){m.t-=dt;m.death=Math.max(0,m.death-dt);m.x+=m.knock*dt;m.knock*=Math.exp(-10*dt);if(m.t<=0&&!m.king&&!m.kingMinion){m.alive=true;Object.assign(m,trainingStats());m.maxHP=m.hp;m.burn=null;m.shock=0;m.x=m.home;m.stun=0;m.hurt=0;m.recoil=0;m.knock=0;}continue;}tickBurn(m,dt);if(!m.alive)continue;if(m.king){m.hurt=Math.max(0,m.hurt-dt);m.knock=0;continue;}m.shock=Math.max(0,(m.shock||0)-dt);m.stun=Math.max(0,(m.stun||0)-dt);m.hurt=Math.max(0,m.hurt-dt);m.recoil*=Math.exp(-10*dt);if(action?.target===m&&((action.kind==='ironGrab'&&action.phase!=='retract')||(action.kind==='groundUpper'&&action.dragX!=null&&!action.finished))){m.knock=0;continue;}const beforePatrol=m.x;m.x+=m.knock*dt;m.knock*=Math.exp(-9*dt);if(m.hurt<=0&&m.stun<=0&&m.oniStrike==null){if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*dt;else m.x+=(m.home+Math.sin(time*.7+m.seed)*52-m.x)*Math.min(1,dt*2);}m.x=m.kingMinion?Math.max(40,Math.min(WORLD-40,m.x)):Math.max(Math.min(500,m.home),Math.min(Math.max(WORLD-280,m.home),m.x));if(mobArt){
+for(const m of mobs){if(m.alive&&(rainHolds(m)||graspHolds(m)))continue;if(!m.alive){m.t-=dt;m.death=Math.max(0,m.death-dt);m.x+=m.knock*dt;m.knock*=Math.exp(-10*dt);if(m.t<=0&&!m.king&&!m.kingMinion){m.alive=true;Object.assign(m,trainingStats());m.maxHP=m.hp;m.burn=null;m.shock=0;m.x=m.home;m.stun=0;m.hurt=0;m.recoil=0;m.knock=0;}continue;}tickBurn(m,dt);if(!m.alive)continue;if(m.king){m.hurt=Math.max(0,m.hurt-dt);m.knock=0;continue;}m.shock=Math.max(0,(m.shock||0)-dt);m.stun=Math.max(0,(m.stun||0)-dt);m.hurt=Math.max(0,m.hurt-dt);m.recoil*=Math.exp(-10*dt);if(action?.target===m&&((action.kind==='ironGrab'&&action.phase!=='retract')||(action.kind==='groundUpper'&&action.dragX!=null&&!action.finished))){m.knock=0;continue;}const beforePatrol=m.x;m.x+=m.knock*dt;m.knock*=Math.exp(-9*dt);if(m.hurt<=0&&m.stun<=0&&m.oniStrike==null){if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*dt;else m.x+=(m.home+Math.sin(time*.7+m.seed)*52-m.x)*Math.min(1,dt*2);}m.x=m.kingMinion?Math.max(40,Math.min(WORLD-40,m.x)):Math.max(Math.min(500,m.home),Math.min(Math.max(WORLD-280,m.home),m.x));if(mobArt){
  if(m.base!==GROUND){
   const ledge=platforms.find(b=>b.y===m.base&&m.home>=b.x&&m.home<=b.x+b.w);
   if(ledge)m.x=Math.max(ledge.x+12,Math.min(ledge.x+ledge.w-12,m.x));
