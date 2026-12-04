@@ -10,7 +10,7 @@ function learnJobSkill(id){const def=JOB_SKILLS[id];if(!started||!p.job||!jobSki
 function useJobSlot(index){const id=activeJobSkills()[index];if(id)castJobSkill(id);else if(!p.job)msg('Lv.10부터 파란 포탈 너머의 교관에게 전직할 수 있어요.');}
 function offerSoul(mob){
  const rank=soulRank();
- if(!rank||Math.random()>=rank*14/100)return;
+ if(!rank||Math.random()>=rank*16/100)return;
  soulDrops.push({x:mob.x,y:mob.y-30,age:0});
  leafSound.play('soulDrop');
 }
@@ -405,13 +405,13 @@ function moveBackstep(action,previousElapsed){
  const distance=150+25*p.jobSkills.windStep;
  p.x=Math.max(35,Math.min(WORLD-35,p.x-action.dir*distance*(progress(action.elapsed)-progress(previousElapsed))));
 }
-const graspWindup=.48,graspTick=.3,graspTicks=4;
+const graspWindup=.48,graspTick=.3,graspTicks=6;
 function selectGraspTargets(){
  return mobs.filter(m=>m.alive&&(m.x-p.x)*p.dir>=0&&(m.x-p.x)*p.dir<=520&&Math.abs(m.y-p.y)<=145)
   .sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x)).slice(0,5);
 }
 function startGrasp(a,targets,rank){
- a.hit=true;a.duration=1.88;a.ticks=0;
+ a.hit=true;a.duration=graspWindup+graspTicks*graspTick+.20;a.ticks=0;
  a.victims=targets.map(m=>({m,x:m.x,y:m.y}));
  const far=targets[targets.length-1];
  a.fromX=far.x;a.fromY=far.base??far.y;
@@ -421,7 +421,7 @@ function startGrasp(a,targets,rank){
  leafSound.play('graspRise');
 }
 function graspFrame(t){
- return t<.10?0:t<.22?1:t<.34?2:t<graspWindup?3:t<.78?4:t<1.20?5:t<1.68?6:7;
+ return t<.10?0:t<.22?1:t<.34?2:t<graspWindup?3:t<.93?4:t<1.56?5:t<2.28?6:7;
 }
 function graspProgress(t){return Math.max(0,Math.min(1,(t-graspWindup)/(graspTicks*graspTick)));}
 function graspHolds(m){return action?.kind==='abyssGrasp'&&action.elapsed>=graspWindup&&action.victims.some(v=>v.m===m);}
