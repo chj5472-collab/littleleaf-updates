@@ -40,6 +40,8 @@ $old = "qiCycle:{name:'기맥순환',min:40,max:10,type:'passive',icon:'wisdom'"
 $new = "qiCycle:{name:'기맥순환',min:40,max:10,type:'passive'"
 if ($text.Contains($old)) { [IO.File]::WriteAllText($jobs, $text.Replace($old, $new)) }
 $manifest = Get-Content automation/files.json -Raw | ConvertFrom-Json -AsHashtable
+$updatedFiles = Get-Content automation/updated-files.json -Raw | ConvertFrom-Json -AsHashtable
+foreach ($entry in $updatedFiles.GetEnumerator()) { $manifest[$entry.Key] = $entry.Value }
 foreach ($entry in $manifest.GetEnumerator()) {
     if ((Get-FileHash -LiteralPath (Join-Path game $entry.Key)).Hash -ne $entry.Value) { throw "Game source mismatch: $($entry.Key)" }
 }

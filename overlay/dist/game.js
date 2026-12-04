@@ -548,7 +548,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   if(hasBasicBolt(weapon))images.push(...['glint','rune','flight','impact'].map(part=>staffBoltArt(part,weapon==='distanceStaff',weapon==='spellbook',weapon==='orb')));
  }else if(isDarkKnight()){
   images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
-  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'));
+  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'),portraitLayer('soul-crossfire','dark-knight'));
   const combat=['down-v2','up-v2','ironGuard','megaSlash','doubleAttack','twinMoon-v2'];
   images.push(...combat.map(id=>portraitLayer(gender+'-greatsword-'+id,'warrior')));
   images.push(...['greatsword-trail','double-trail','mega-charge-v2'].map(id=>portraitLayer(id,'warrior')));
@@ -817,7 +817,6 @@ let waterComboStep=-1;
 function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const def=SKILLS[kind];if(def&&!p.skills[kind])return msg('스킬창에서 '+def.name+'를 배워 주세요.');if(kind==='punch'&&skillCool>0||kind==='rock'&&rockCool>0)return;const cost=def?.mp||0;if(p.mp<cost)return msg('MP 부족');p.mp-=cost;buildPistonStack();if(kind==='punch'){skillCool=2.4;leafSound.play('adventurerPunch');}if(kind==='rock')rockCool=1.2;
  if(kind==='basic')advanceCardTempo();
  action={kind,dir:p.dir,elapsed:0,duration:kind==='punch'?.46:kind==='rock'?.4:attackInterval()*.81,hit:false};
- if(kind==='punch'||kind==='rock')empowerWithSouls(action);
  if(kind==='basic'&&isDarkKnight()){
   action.darkCut=nextDarkKnightCut;
   nextDarkKnightCut=(nextDarkKnightCut+1)%darkKnightCuts.length;
@@ -1074,11 +1073,11 @@ function applyHit(a){
  const staffThrow=p.job==='mage'&&p.equipment?.weapon==='staff';
  const reach=a.greatswordSkill?42:a.swordShieldSkill?50:a.dualBladeSkill?49:a.crossbow?67:a.shortbow?43:staffThrow?(custom.gender==='female'?74:72):p.job==='mage'?52:38;
  const height=a.greatswordSkill?95:a.swordShieldSkill?79:a.dualBladeSkill?81:a.shortbow?82:staffThrow?(custom.gender==='female'?89:82):p.job==='mage'?67:(p.job==='fighter'||!p.job||a.longbow||a.crossbow)?78:34;
- launchRock(a.dir,reach,height,a.soulPower?damage('rock',a.soulPower):undefined);return;}
+ launchRock(a.dir,reach,height);return;}
  const scale=a.darkCut!=null?darkCutScale:1;
  const reach=(a.kind==='punch'?145:equippedWeapon()?.range??105)*scale;
  let connected=false;for(const m of mobs)if(m.alive&&Math.abs(m.x-p.x)<reach&&Math.abs(m.y-p.y)<65*scale&&(m.x-p.x)*a.dir>-22*scale){
- damageMob(m,a.kind,a.dir,a.soulPower?damage(a.kind,a.soulPower):undefined,0,!a.dualBladeAttack);
+ damageMob(m,a.kind,a.dir,undefined,0,!a.dualBladeAttack);
  if(a.dualBladeAttack)connected=true;
  }
  if(connected)leafSound.play('dualContact');}
@@ -1096,7 +1095,7 @@ function dropThrough(){
  p.y+=2;
  p.vy=110;
 }
-function highJump(){if(!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;if(!p.skills.highJump)return msg('스킬창에서 하이점프를 배워 주세요.');if(jumpCool>0||Math.abs(p.vy)>.01)return;buildPistonStack();const leap={};empowerWithSouls(leap);fighterHighJump=p.job==='fighter'||isDarkKnight();p.vy=-1000*(leap.soulPower?Math.sqrt(1.5):1);leafSound.play('adventurerHighJump');jumpCool=2;jumpFX=.6;}
+function highJump(){if(!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;if(!p.skills.highJump)return msg('스킬창에서 하이점프를 배워 주세요.');if(jumpCool>0||Math.abs(p.vy)>.01)return;buildPistonStack();fighterHighJump=p.job==='fighter'||isDarkKnight();p.vy=-1000;leafSound.play('adventurerHighJump');jumpCool=2;jumpFX=.6;}
 $('skill').onclick=punch;$('rock').onclick=throwRock;$('highJump').onclick=highJump;$('basic').onclick=hit;
 const ACTIONS={jump,jumpLeft:()=>diagonalJump(-1),jumpRight:()=>diagonalJump(1),dropThrough,basic:hit,punch,rock:throwRock,highJump,talk,potion,skills:()=>openMenu('skills'),settings:()=>openMenu('settings'),equipment:()=>openCharacterTab('Equipment'),inventory:()=>openMenu('inventory'),stats:()=>openCharacterTab('Stats'),...Object.fromEntries(jobControls.map((id,i)=>[id,()=>useJobSlot(i)]))};
 function handleKeyDown(e){
