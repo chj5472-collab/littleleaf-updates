@@ -52,7 +52,7 @@ function applyQiMasterEquipment(){
  p.equipment.armor=false;
 }
 const fighterConditioning=()=>p.job==='fighter'?(p.jobSkills?.solidBody??0):0;
-const attackInterval=()=>(equippedWeapon()?.interval??.42)/(1+(statValue('dexterity')+fighterConditioning()*3)*(p.job==='fighter'?.012:0))/(energyPalmTime>0&&isQiMaster()?JOB_SKILLS.energyPalm.speed:1)/cardTempoSpeed();
+const attackInterval=()=>(equippedWeapon()?.interval??.42)/(1+(statValue('dexterity')+fighterConditioning()*3)*(p.job==='fighter'?.012:0))/(energyPalmTime>0&&isQiMaster()?JOB_SKILLS.energyPalm.speed:1)/cardTempoSpeed()/(isDarkKnight()?1.5:1);
 const defense=()=>p.job?JOBS[p.job].def+(p.equipment.armor?2:0)+(equippedWeapon()?.def??0):0;
 const JOB_SKILLS={
  doubleAttack:{name:'더블 어택',min:10,max:5,mp:12,cd:1.1,type:'active',desc:r=>'적을 2회 베기 · 각 타격 공격력 '+Math.round((.7+.14*r)*100)+'%'},

@@ -729,8 +729,12 @@ function drawDarkKnight(g,x,y,scale,walk,pose){
   const col=Math.floor((phase+.16)*16);
   if(col>=0&&col<6&&trail.naturalWidth){
    const spin=pose.darkCut===3;
-   g.translate(0,-height*.5);
-   g.scale(darkCutScale,darkCutScale);
+   const trailScale=darkCutScale*1.5;
+   // Enlarge around the trail center, then pull forward slashes toward the sword.
+   const centerX=spin?0:height*.47;
+   g.translate(centerX*darkCutScale-(spin?0:height*.14),-height*.5);
+   g.scale(trailScale,trailScale);
+   g.translate(-centerX,0);
    g.translate(0,height*.5);
    g.drawImage(trail,col*192,pose.darkCut*192,192,192,
     height*(spin?-.87:-.04),-height*1.03,height*(spin?1.74:1.02),height*1.1);
