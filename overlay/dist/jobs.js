@@ -405,13 +405,13 @@ function moveBackstep(action,previousElapsed){
  const distance=150+25*p.jobSkills.windStep;
  p.x=Math.max(35,Math.min(WORLD-35,p.x-action.dir*distance*(progress(action.elapsed)-progress(previousElapsed))));
 }
-const graspWindup=.48,graspTick=.3,graspTicks=6;
+const graspWindup=.48,graspTick=.3,graspPull=.7,graspTicks=Math.floor(graspPull/graspTick);
 function selectGraspTargets(){
  return mobs.filter(m=>m.alive&&(m.x-p.x)*p.dir>=0&&(m.x-p.x)*p.dir<=520&&Math.abs(m.y-p.y)<=145)
   .sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x)).slice(0,5);
 }
 function startGrasp(a,targets,rank){
- a.hit=true;a.duration=graspWindup+graspTicks*graspTick+.20;a.ticks=0;
+ a.hit=true;a.duration=graspWindup+graspPull+.20;a.ticks=0;
  a.victims=targets.map(m=>({m,x:m.x,y:m.y}));
  const far=targets[targets.length-1];
  a.fromX=far.x;a.fromY=far.base??far.y;
@@ -421,9 +421,9 @@ function startGrasp(a,targets,rank){
  leafSound.play('graspRise');
 }
 function graspFrame(t){
- return t<.10?0:t<.22?1:t<.34?2:t<graspWindup?3:t<.93?4:t<1.56?5:t<2.28?6:7;
+ return t<.10?0:t<.22?1:t<.34?2:t<graspWindup?3:graspProgress(t)<.25?4:graspProgress(t)<.6?5:graspProgress(t)<1?6:7;
 }
-function graspProgress(t){return Math.max(0,Math.min(1,(t-graspWindup)/(graspTicks*graspTick)));}
+function graspProgress(t){return Math.max(0,Math.min(1,(t-graspWindup)/graspPull));}
 function graspHolds(m){return action?.kind==='abyssGrasp'&&action.elapsed>=graspWindup&&action.victims.some(v=>v.m===m);}
 function advanceGrasp(a,previous){
  if(a.elapsed<graspWindup)return;
@@ -431,13 +431,14 @@ function advanceGrasp(a,previous){
   for(const v of a.victims){v.x=v.m.x;v.y=v.m.y;}
   leafSound.play('graspClench');
  }
+ if(previous<graspWindup+graspPull&&a.elapsed>=graspWindup+graspPull)leafSound.play('graspFinish');
  const progress=graspProgress(a.elapsed);
  for(const {m,x,y} of a.victims)if(m.alive){
   m.x=x+(a.toX-x)*progress;m.y=y+(a.toY-y)*progress;m.knock=0;
   if(progress===1){m.x=a.toX;m.y=a.toY;m.home=a.toX;m.base=a.toY;m.stun=Math.max(m.stun||0,.3);}
  }
  while(a.ticks<graspTicks&&a.elapsed+1e-9>=graspWindup+(a.ticks+1)*graspTick){
-  a.ticks++;leafSound.play(a.ticks===graspTicks?'graspFinish':'graspDrag');
+  a.ticks++;leafSound.play('graspDrag');
   for(const {m} of a.victims)if(m.alive){damageMob(m,'abyssGrasp',a.dir,a.amount,.30,false);m.knock=0;}
  }
 }

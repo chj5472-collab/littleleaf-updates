@@ -696,7 +696,7 @@ function drawDarkKnightFrame(g,image,frame,height){
 }
 
 function drawDarkKnight(g,x,y,scale,walk,pose){
- let motion='idle', frame=0;
+ let motion='side', frame=0;
  if(pose?.kind==='rock'||pose?.kind==='punch'){
   motion=pose.kind;
   frame=Math.min(5,Math.floor(6*pose.elapsed/pose.duration));
@@ -715,7 +715,7 @@ function drawDarkKnight(g,x,y,scale,walk,pose){
   motion='walk';
   frame=Math.floor(time*9)%6;
  }else if(weaponIdleTime>=idleStillDuration){
-  frame=Math.min(7,Math.floor(8*(weaponIdleTime-idleStillDuration)/weaponIdleMotionDuration));
+  motion='idle';frame=Math.min(7,Math.floor(8*(weaponIdleTime-idleStillDuration)/weaponIdleMotionDuration));
  }
  const image=darkKnightImage(motion);
  if(!image?.naturalWidth)return;
@@ -724,7 +724,10 @@ function drawDarkKnight(g,x,y,scale,walk,pose){
  g.translate(x,y);
  g.scale(pose?.dir??p.dir,1);
  g.imageSmoothingEnabled=false;
- drawDarkKnightFrame(g,image,frame,height);
+ if(motion==='side'){
+  const unit=height/164,bodyHeight=170*unit,width=bodyHeight*image.naturalWidth/image.naturalHeight;
+  g.drawImage(image,35*unit-width,3*unit-bodyHeight,width,bodyHeight);
+ }else drawDarkKnightFrame(g,image,frame,height);
  if(pose?.darkCut!=null){
   const trail=portraitLayer('slash-trails','dark-knight');
   const phase=(pose.elapsed-pose.impactAt)/pose.duration;
