@@ -240,15 +240,24 @@ async function verify(executablePath) {
       if(mag.hidden||mag.querySelectorAll('i.loaded').length!==10||mag.children.length!==10)throw Error('Full magazine HUD');
       if(!castJobSkill('impactLoad'))throw Error('Magazine arming');
       hud();if(mag.querySelectorAll('i.loaded').length!==7||!mag.classList.contains('armed'))throw Error('Magazine consumption HUD');
+      ironRoundsArmed=false;p.dir=1;p.x=750;p.y=GROUND;
+      mobs=Array.from({length:14},(_,i)=>Object.assign(spawn(p.x+100+i),{hp:1e8,maxHP:1e8}));
       if(!castJobSkill('redline'))throw Error('Redline cast failed');
       action.elapsed=1.12;advanceBreakerSkill(action,0);
       if(action.pins!==3||!castJobSkill('redline')||!action.perfect)throw Error('Redline perfect timing');
-      action.elapsed+=.10;advanceBreakerSkill(action,1.12);
-      if(!jobFX.some(f=>f.kind==='redlineWave'&&f.perfect)||!jobEvents.some(e=>e.kind==='redlineGround'))throw Error('Redline eruption missing');
+      const counts=mobs.map(()=>0);
+      for(let i=0;i<26;i++){
+        const hp=mobs.map(m=>m.hp);
+        if(i===0){action.elapsed+=.10;advanceBreakerSkill(action,1.12);}
+        updateJobCombat(1/60);
+        mobs.forEach((m,j)=>{if(m.hp<hp[j])counts[j]++;});
+      }
+      if(!jobFX.some(f=>f.kind==='redlineWave'&&f.perfect)||counts.some((v,i)=>v!==(i<8?3:0)))throw Error('Redline 8 x 3: '+counts);
+
     });
     console.log('PASS: installed Redline skill window, three pins, perfect recast and eruption.');
     await page.evaluate(async () => {
-      for(const name of ['fighter/female-breaker-twinImpact','fighter/male-breaker-twinImpact','projectiles/twin-punch','projectiles/twin-eruption','twinImpact']){
+      for(const name of ['fighter/female-breaker-twinImpact','fighter/male-breaker-twinImpact',...Array.from({length:4},(_,i)=>'projectiles/twin-punch-hd-'+i),...Array.from({length:10},(_,i)=>'projectiles/twin-eruption-hd-'+i),'twinImpact']){
         const img=new Image();img.src='assets/'+name+'.webp';await img.decode();
       }
       p.level=60;p.jobSkills.twinImpact=6;p.mp=300;p.x=750;p.y=GROUND;p.vy=0;p.dir=1;
@@ -257,15 +266,19 @@ async function verify(executablePath) {
       document.querySelector('#jobcard-twinImpact img').click();
       document.querySelector('#bindingRows [data-code="KeyJ"]').click();
       closeMenu();
-      const m=spawn(p.x+200);m.y=p.y;m.hp=m.maxHP=1e8;mobs=[m];
+      mobs=Array.from({length:14},(_,i)=>Object.assign(spawn(p.x+200+i),{hp:1e8,maxHP:1e8}));
       ACTIONS[controlOnKey('KeyJ')]();
       if(action?.kind!=='twinImpact')throw Error('Breaker ultimate shortcut');
-      let hits=0;
-      for(let i=1;i<=200;i++){
-        const before=m.hp,previous=action.elapsed;action.elapsed=i/60;advanceBreakerSkill(action,previous);
-        if(m.hp<before)hits++;
+      const punches=mobs.map(()=>0),final=mobs.map(()=>0);
+      let eruptions=0;
+      for(let i=1;i<=205;i++){
+        const hp=mobs.map(m=>m.hp),previous=action.elapsed;action.elapsed=i/60;advanceBreakerSkill(action,previous);
+        if(!eruptions&&jobFX.some(f=>f.kind==='twinEruption'))eruptions++;
+        updateJobCombat(1/60);
+        mobs.forEach((m,j)=>{if(m.hp<hp[j])(i<156?punches:final)[j]++;});
       }
-      if(hits!==5||action.punches!==4||jobFX.filter(f=>f.kind==='twinEruption').length!==1)throw Error('Breaker ultimate four punches and ground blast: '+hits);
+      if(action.punches!==4||eruptions!==1||punches.some((v,i)=>v!==(i<5?8:0))||final.some((v,i)=>v!==(i<12?8:0)))throw Error('Twin Impact hits: '+punches+' / '+final);
+
     });
     console.log('PASS: both Breaker ultimate sheets, shortcut, four impacts, wire landing and final eruption.');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');

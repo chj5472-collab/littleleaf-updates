@@ -1494,6 +1494,8 @@ const grabRange=1040,grabVerticalReach=175,grabWindup=.10,grabPullDelay=.15;
 function startBreakerSkill(a,rank){
  a.hit=true;a.power=basicPower();a.rank=rank;
  if(a.kind==='twinImpact'){
+  for(let page=0;page<10;page++)twinImpactSheet('eruption',page);
+  for(let hit=0;hit<4;hit++)twinImpactSheet('punch',hit);
   const ledge=platforms.find(b=>Math.abs(b.y-p.y)<2&&p.x>=b.x-12&&p.x<=b.x+b.w+12);
   const end=a.dir>0?(ledge?ledge.x+ledge.w:WORLD-35):(ledge?ledge.x:35);
   const enemy=fighterTargets(a.dir,420,110,1)[0];
@@ -1505,7 +1507,7 @@ function startBreakerSkill(a,rank){
   for(const b of platforms)if(a.impactX>=b.x-12&&a.impactX<=b.x+b.w+12&&b.y>=a.floor-5)a.impactY=Math.min(a.impactY,b.y);
   a.wireDrop=female?32:43;a.duration=3.47;a.punches=0;leafSound.play('breakerDrive');return;
  }
- if(a.kind==='redline'){a.duration=2.05;a.pins=0;leafSound.play('breakerClangHeavy');return;}
+ if(a.kind==='redline'){for(let page=0;page<8;page++)redlineSheet(page);a.duration=2.05;a.pins=0;leafSound.play('redlineSteam');leafSound.play('breakerClangHeavy');return;}
  if(a.kind==='homingMissile'){a.duration=1.62;a.shots=0;leafSound.play('breakerClang');return;}
  if(a.kind==='deadBolt'){a.duration=.80;leafSound.play('breakerDrive');return;}
  a.duration=2.5;a.phase='launch';a.phaseAt=0;a.x=p.x+32*a.dir;a.y=p.y-58;
@@ -1544,14 +1546,31 @@ function releaseRedline(a){
 function redlineTargets(x,y,dir,reach,height){
  return mobs.filter(m=>m.alive&&segmentCrossesMonster(m,x,y,x+dir*reach,y,0,height));
 }
+function breakerMultiHit(candidates,limit,hits,interval,total,kind,dir,origin,stun,hold=false){
+ const targets=candidates.sort((a,b)=>Math.abs(a.x-origin)-Math.abs(b.x-origin)).slice(0,limit);
+ breakerBlastContact(targets[0],dir,false);
+ const event={kind:'breakerPulse',targets,skill:kind,dir,origin,stun,hold,amount:total/hits};
+ for(let i=0;i<hits;i++){
+  if(i===0)applyBreakerPulse(event,0);
+  else jobEvents.push({...event,delay:interval*i,index:i});
+ }
+}
+function applyBreakerPulse(e,index){
+ for(const m of e.targets){
+  if(!m.alive)continue;
+  const dir=e.skill==='twinImpact'&&!e.hold?Math.sign(m.x-e.origin)||e.dir:e.dir;
+  damageMob(m,e.skill,dir,e.amount,e.stun,false,14*(index%3));
+  if(e.hold)m.knock=0;
+ }
+}
 function redlineImpact(a){
  const x=p.x+58*a.dir,y=p.y-51,width=a.perfect?382:200+36*a.pins;
  const targets=redlineTargets(x,y,a.dir,width,a.perfect?68:43);
- breakerBlastContact(targets[0],a.dir,false);
- for(const m of targets)damageMob(m,'redline',a.dir,a.power*(a.perfect?2.8+.4*a.rank:1+.2*a.rank+.25*a.pins),.20,false);
+ const total=a.power*(a.perfect?2.8+.4*a.rank+.75+.15*a.rank:1+.2*a.rank+.25*a.pins);
+ breakerMultiHit(targets,8,3,.12,total,'redline',a.dir,x,.20);
  jobFX.push({kind:'redlineWave',x,y,dir:a.dir,width,perfect:a.perfect,life:.80,max:.80});
  leafSound.play(a.perfect?'redlineBurst':'breakerDetonate');
- if(a.perfect)jobEvents.push({kind:'redlineGround',delay:.32,x,y:p.y-12,dir:a.dir,width,amount:a.power*(.75+.15*a.rank)});
+ if(a.perfect)jobEvents.push({kind:'redlineRubbleSound',delay:.24});
 }
 const twinFrames=[0,.10,.19,.36,.51,.68,.84,1.01,1.17,1.35,1.55,1.70,1.96,2.12,2.28,2.48];
 function twinPose(t){return Math.max(0,twinFrames.findLastIndex(at=>at<=t));}
@@ -1568,18 +1587,16 @@ function advanceTwinImpact(a,previous){
  while(a.punches<4&&t>=beats[a.punches]){
   const index=a.punches++,x=a.front+52*a.dir,y=a.floor-58,w=240+index*35;
   jobFX.push({kind:'twinPunch',index,x,y,dir:a.dir,width:w,life:.32,max:.32});
-  leafSound.play(index===3?'redlineBurst':'breakerDetonate');
+  leafSound.play('twinPunchHit');
   const targets=redlineTargets(x,y,a.dir,w,68);
-  breakerBlastContact(targets[0],a.dir,false);
-  for(const m of targets){damageMob(m,'twinImpact',a.dir,a.power*(1.6+.2*a.rank),.16,false);m.knock=0;}
+  breakerMultiHit(targets,5,2,.085,a.power*(1.6+.2*a.rank),'twinImpact',a.dir,x,.16,true);
  }
  if(previous<2.12&&t>=2.12)leafSound.play('breakerDrive');
  if(previous<2.48&&t>=2.48)leafSound.play('breakerClangHeavy');
  if(previous<2.60&&t>=2.60){
-  fx('twinEruption',a.impactX,a.impactY,a.dir,1.04);leafSound.play('groundBurst');
+  fx('twinEruption',a.impactX,a.impactY,a.dir,1.04);leafSound.play('twinFinalBlast');
   const targets=mobs.filter(m=>m.alive&&Math.abs(m.x-a.impactX)<=700+monsterHitHalfWidth(m,monsterHitHeight(m))&&m.y>=a.impactY-580&&m.y-monsterHitHeight(m)<=a.impactY+24);
-  breakerBlastContact(targets[0],a.dir,false);
-  for(const m of targets)damageMob(m,'twinImpact',Math.sign(m.x-a.impactX)||a.dir,a.power*(9.5+1.25*a.rank),.38,false);
+  breakerMultiHit(targets,12,8,.10,a.power*(9.5+1.25*a.rank),'twinImpact',a.dir,a.impactX,.38);
  }
 }
 function advanceBreakerSkill(a,previous){

@@ -198,11 +198,21 @@ const leafSound=(()=>{
    noiseBurst(at,.055,1500,.14,'bandpass',.002);
    lowImpact(at,.10,name==='breakerDrive'?177:223,68,.21);return;
   case 'redlinePin1':case 'redlinePin2':case 'redlinePin3':{
-   const pin=Number(name.slice(-1));lowImpact(at,.09,140+18*pin,66,.17);
+   const pin=Number(name.slice(-1));noiseBurst(at,.23,1800,.08+pin*.013,'bandpass',.018,2500+pin*300,1300);lowImpact(at,.09,140+18*pin,66,.17);
    noiseBurst(at,.055,2200,.12,'highpass',.002);
    tone(64+pin*5,at+.012,.09+pin*.03,.10,'triangle',effects,.002);
    if(pin===3)tone(90,at+.048,.17,.095,'sine',effects,.002);return;
   }
+  case 'redlineSteam':
+   noiseBurst(at,.32,1600,.14,'bandpass',.048,3200,1800);return;
+  case 'twinPunchHit':
+   lowImpact(at,.14,185,50,.32);noiseBurst(at,.045,1950,.19,'bandpass',.002);
+   lowImpact(at+.085,.12,125,44,.22);noiseBurst(at+.085,.06,940,.13,'lowpass');return;
+  case 'twinFinalBlast':
+   noiseBurst(at,.06,3200,.29,'highpass',.002);lowImpact(at,.54,155,30,.44);
+   noiseBurst(at+.025,.64,900,.30,'lowpass',.009,2300,160);
+   for(let i=1;i<8;i++){lowImpact(at+.10*i,.115,115-i*5,37,.17-i*.012);noiseBurst(at+.10*i,.07,1200-i*70,.085,'bandpass');}
+   return;
   case 'redlineBurst':
    noiseBurst(at,.07,2900,.30,'highpass',.002);lowImpact(at,.45,166,32,.48);
    noiseBurst(at+.02,.3,1200,.30,'lowpass',.012,2200,230);return;

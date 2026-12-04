@@ -587,7 +587,16 @@ function prepareChangedPlayerArt(){
 }
 
 function cameraForPlayer(){
- return WORLD<W?(WORLD-W)/2:Math.max(0,Math.min(WORLD-W,p.x-W*.4));
+ if(WORLD<W)return (WORLD-W)/2;
+ const normal=p.x-W*.4;
+ const wave=jobFX?.find(f=>f.kind==='redlineWave');
+ const charging=action?.kind==='redline';
+ if(!wave&&!charging)return Math.max(0,Math.min(WORLD-W,normal));
+ const dir=wave?.dir??action.dir,origin=wave?.x??p.x+dir*58;
+ const target=dir>0?Math.min(origin+1204-W,p.x-126):Math.max(origin-1204,p.x+126-W);
+ const progress=wave?Math.min(1,wave.life/.18):Math.min(1,action.elapsed/.40);
+ const blend=progress*progress*(3-2*progress);
+ return Math.max(0,Math.min(WORLD-W,normal+(target-normal)*blend));
 }
 function loadMap(index,fromRight=false,testVisit=null){
  ironRounds=0;ironRoundsArmed=false;breakerNextStrike=0;pistonStacks=pistonSeconds=grabFollowSeconds=0;grabFollowTarget=null;
@@ -1882,6 +1891,9 @@ if(guardTime>0)drawPlayerArt(()=>drawIronGuard(action,true));
 if(action?.spinWeapon)drawTwinMoonGale(action,true);
 drawAdvancement();
 if(action?.kind==='waterRain')drawRainTrail(ctx,action);
+for(const f of jobFX){
+ if(f.kind==='twinPunch'||f.kind==='twinEruption')drawTwinImpactEffect(f,1-f.life/f.max);
+}
 const flashRemaining=playerHitFlashUntil-time;
 if(flashRemaining>0||action||p.vx||p.vy||adventurerLandingTime||adventurerHitTime>0||immune<=0||Math.floor(time*12)%2===0){
  ctx.save();

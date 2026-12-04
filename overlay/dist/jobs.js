@@ -363,11 +363,53 @@ function moveBackstep(action,previousElapsed){
  const distance=150+25*p.jobSkills.windStep;
  p.x=Math.max(35,Math.min(WORLD-35,p.x-action.dir*distance*(progress(action.elapsed)-progress(previousElapsed))));
 }
-function updateJobCombat(dt){energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='redlineGround'){
- leafSound.play('redlineRubble');
- for(const m of redlineTargets(e.x,e.y,e.dir,e.width,40))damageMob(m,'redline',e.dir,e.amount,.12,false);
- }if(e.kind==='ironRound')detonateIronRound(e);if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
+function updateJobCombat(dt){energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
+ if(e.kind==='ironRound')detonateIronRound(e);if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
 function incomingDamage(raw){return Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));}
+function redlineSheet(page){
+ return portraitLayer(page?'redline-wave-'+page:'redline-wave','projectiles');
+}
+function drawRedlineWave(f,t){
+ const frame=Math.max(0,Math.min(47,Math.floor(t*48)));
+ const image=redlineSheet(Math.floor(frame/6));
+ if(!image?.naturalWidth)return;
+ const w=image.naturalWidth/3,h=image.naturalHeight/2,index=frame%6;
+ const cameraX=Math.floor(cam/2)*2;
+ const origin=Math.max(cameraX+12,Math.min(cameraX+W-12,f.x));
+ const available=f.dir>0?cameraX+W-origin:origin-cameraX;
+ const scale=Math.min(f.width*3/1140,available/1204,(H-f.y-2)/192,(f.y-2)/245);
+ if(scale<=0)return;
+ ctx.save();ctx.translate(origin,f.y);ctx.scale(f.dir*scale,scale);
+ ctx.drawImage(image,index%3*w,Math.floor(index/3)*h,w,h,-44,-273,w,h);
+ ctx.restore();
+}
+function twinImpactSheet(kind,page){
+ return portraitLayer('twin-'+kind+'-hd-'+page,'projectiles');
+}
+function drawTwinImpactEffect(f,t){
+ const eruption=f.kind==='twinEruption';
+ const frames=eruption?60:16;
+ const frame=Math.max(0,Math.min(frames-1,Math.floor(t*frames)));
+ const page=eruption?Math.floor(frame/6):f.index;
+ const image=twinImpactSheet(eruption?'eruption':'punch',page);
+ if(!image?.naturalWidth)return;
+ const cols=eruption?3:4,rows=eruption?2:4;
+ const w=image.naturalWidth/cols,h=image.naturalHeight/rows;
+ const cell=eruption?frame%6:frame,sx=cell%cols*w,sy=Math.floor(cell/cols)*h;
+ const left=Math.floor(cam/2)*2+8,right=left+W-16;
+ const x=Math.max(left+1,Math.min(right-1,f.x));
+ const anchorY=eruption?470:h/2;
+ const scale=Math.min(eruption?1:f.width/360,(f.y-6)/anchorY,(H-f.y-6)/(h-anchorY));
+ if(scale<=0)return;
+ ctx.save();ctx.translate(x,f.y);ctx.scale(f.dir,1);
+ const forward=f.dir>0?right-x:x-left,back=right-left-forward;
+ // Keep the epicentre on the impact and fit each wing into its own side of the view.
+ const anchorX=eruption?w/2:36;
+ const rearWidth=Math.min(back,anchorX*scale),frontWidth=Math.min(forward,(w-anchorX)*scale);
+ ctx.drawImage(image,sx,sy,anchorX,h,-rearWidth,-anchorY*scale,rearWidth,h*scale);
+ ctx.drawImage(image,sx+anchorX,sy,w-anchorX,h,0,-anchorY*scale,frontWidth,h*scale);
+ ctx.restore();
+}
 function drawJobCombat(){
  if(action?.kind==='groundUpper'){
   const a=action,t=a.elapsed;
@@ -394,23 +436,9 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
- if(f.kind==='twinPunch'||f.kind==='twinEruption'){
-  const eruption=f.kind==='twinEruption',im=portraitLayer(eruption?'twin-eruption':'twin-punch','projectiles');
-  if(im?.naturalWidth){
-   const frame=eruption?Math.min(15,Math.floor(t*16)):4*f.index+Math.min(3,Math.floor(t*4));
-   const w=eruption?1420:f.width,h=eruption?630:w*.62;
-   ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);
-   ctx.drawImage(im,frame%4*192,Math.floor(frame/4)*192,192,192,eruption?-w/2:0,eruption?-h:-h/2,w,h);ctx.restore();
-  }
-  continue;
- }
+ if(f.kind==='twinPunch'||f.kind==='twinEruption')continue;
  if(f.kind==='redlineWave'){
-  const im=portraitLayer('redline-wave','projectiles');
-  if(im?.naturalWidth){
-   const frame=Math.min(23,Math.floor(t*24)),w=im.naturalWidth/6,h=im.naturalHeight/4,width=f.width*3;
-   ctx.save();ctx.translate(f.x,f.y);ctx.scale(dir,1);
-   ctx.drawImage(im,(frame%6)*w,Math.floor(frame/6)*h,w,h,0,-width*.31,width,width*.50);ctx.restore();
-  }
+  drawRedlineWave(f,t);
   continue;
  }
  if(f.kind==='missileLaunch'||f.kind==='missileImpact'){
