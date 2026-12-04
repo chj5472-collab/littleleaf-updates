@@ -394,8 +394,12 @@ function drawJobCombat(){
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
  if(f.kind==='redlineWave'){
-  const im=portraitLayer('redline-wave','projectiles'),frame=Math.min(f.perfect?15:7,Math.floor(t*(f.perfect?16:8)));
-  if(im?.naturalWidth){ctx.save();ctx.translate(f.x,f.y);ctx.scale(dir,1);ctx.drawImage(im,(frame%4)*384,Math.floor(frame/4)*192,384,192,0,-f.width*.31,f.width,f.width*.50);ctx.restore();}
+  const im=portraitLayer('redline-wave','projectiles');
+  if(im?.naturalWidth){
+   const frame=Math.min(23,Math.floor(t*24)),w=im.naturalWidth/6,h=im.naturalHeight/4,width=f.width*3;
+   ctx.save();ctx.translate(f.x,f.y);ctx.scale(dir,1);
+   ctx.drawImage(im,(frame%6)*w,Math.floor(frame/6)*h,w,h,0,-width*.31,width,width*.50);ctx.restore();
+  }
   continue;
  }
  if(f.kind==='missileLaunch'||f.kind==='missileImpact'){

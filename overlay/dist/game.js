@@ -1124,7 +1124,14 @@ document.querySelectorAll('#touch [data-key]').forEach(button=>{
 function hud(){
  const map=MAPS[p.map];
  const ammo=$('ironRoundBadge');ammo.hidden=!isBreaker()||!p.jobSkills?.impactLoad;
- if(!ammo.hidden)ammo.textContent='철갑탄 '+ironRounds+'/10'+(ironRoundsArmed?' · 격발 준비':'');
+ if(!ammo.hidden){
+  const label='철갑탄 '+ironRounds+'/10'+(ironRoundsArmed?' · 격발 준비':'');
+  if(ammo.title!==label){
+   ammo.title=label;ammo.setAttribute('aria-valuenow',String(ironRounds));ammo.setAttribute('aria-valuetext',label);
+   ammo.classList.toggle('armed',ironRoundsArmed);
+   Array.from(ammo.children).forEach((round,i)=>round.classList.toggle('loaded',i<ironRounds));
+  }
+ }
  const tempo=$('cardTempoBadge');
  const piston=pistonRank();tempo.hidden=!cardTempoRank()&&!piston;
  if(!tempo.hidden){

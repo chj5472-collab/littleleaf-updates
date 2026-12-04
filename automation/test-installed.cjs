@@ -235,6 +235,11 @@ async function verify(executablePath) {
       const card=document.querySelector('#jobcard-redline');
       if(!card||!card.textContent.includes('레드라인'))throw Error('Redline missing in skill window');
       closeMenu();
+      p.jobSkills.impactLoad=1;ironRounds=10;ironRoundsArmed=false;hud();
+      const mag=$('ironRoundBadge');
+      if(mag.hidden||mag.querySelectorAll('i.loaded').length!==10||mag.children.length!==10)throw Error('Full magazine HUD');
+      if(!castJobSkill('impactLoad'))throw Error('Magazine arming');
+      hud();if(mag.querySelectorAll('i.loaded').length!==7||!mag.classList.contains('armed'))throw Error('Magazine consumption HUD');
       if(!castJobSkill('redline'))throw Error('Redline cast failed');
       action.elapsed=1.12;advanceBreakerSkill(action,0);
       if(action.pins!==3||!castJobSkill('redline')||!action.perfect)throw Error('Redline perfect timing');

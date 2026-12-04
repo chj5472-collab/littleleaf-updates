@@ -1534,7 +1534,7 @@ function redlineImpact(a){
  const targets=redlineTargets(x,y,a.dir,width,a.perfect?68:43);
  breakerBlastContact(targets[0],a.dir,false);
  for(const m of targets)damageMob(m,'redline',a.dir,a.power*(a.perfect?2.8+.4*a.rank:1+.2*a.rank+.25*a.pins),.20,false);
- jobFX.push({kind:'redlineWave',x,y,dir:a.dir,width,perfect:a.perfect,life:.64,max:.64});
+ jobFX.push({kind:'redlineWave',x,y,dir:a.dir,width,perfect:a.perfect,life:.80,max:.80});
  leafSound.play(a.perfect?'redlineBurst':'breakerDetonate');
  if(a.perfect)jobEvents.push({kind:'redlineGround',delay:.32,x,y:p.y-12,dir:a.dir,width,amount:a.power*(.75+.15*a.rank)});
 }
