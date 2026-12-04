@@ -842,6 +842,9 @@ function drawBreaker(g,x,y,scale,walk,attack){
  if(attack?.kind==='ironGrab'&&attack.upperBuffered&&attack.phase==='pull'){
   view='groundUpper';cell=320;cols=4;anchor=285;height=205;
   frame=4+Math.min(2,Math.floor(3*(attack.elapsed-attack.phaseAt)/attack.travel));
+ }else if(attack?.kind==='twinImpact'){
+  if(attack.elapsed<2.82){view='twinImpact';cell=512;cols=4;anchor=317;height=205;frame=twinPose(attack.elapsed);}
+  else if(p.vy){view='jump';frame=4;}
  }else if(attack?.kind==='redline'){
   view='redline';cell=512;cols=3;anchor=421;height=205;frame=redlinePose(attack);
  }else if(attack&&breakerSkills.includes(attack.kind)){
@@ -877,7 +880,7 @@ function drawBreaker(g,x,y,scale,walk,attack){
   g.drawImage(image,-w/2,-h,w,h);
  }else{
   const unit=124*scale/(.85*(height??fighterFieldHeights[gender][view]));
-  g.drawImage(image,frame%cols*cell,Math.floor(frame/cols)*cell,cell,cell,-cell/2*unit,-anchor*unit,cell*unit,cell*unit);
+  g.drawImage(image,frame%cols*cell,Math.floor(frame/cols)*cell,cell,cell,-(view==='twinImpact'?150:cell/2)*unit,-anchor*unit,cell*unit,cell*unit);
   if(view==='gale')drawGaleTrail(g,frame,unit);
   if(view==='idle'){
    const second=idlePhase>=.5,t=idlePhase-(second?.5:.2);
@@ -1490,6 +1493,18 @@ function drawCardBarrage(a){
 const grabRange=1040,grabVerticalReach=175,grabWindup=.10,grabPullDelay=.15;
 function startBreakerSkill(a,rank){
  a.hit=true;a.power=basicPower();a.rank=rank;
+ if(a.kind==='twinImpact'){
+  const ledge=platforms.find(b=>Math.abs(b.y-p.y)<2&&p.x>=b.x-12&&p.x<=b.x+b.w+12);
+  const end=a.dir>0?(ledge?ledge.x+ledge.w:WORLD-35):(ledge?ledge.x:35);
+  const enemy=fighterTargets(a.dir,420,110,1)[0];
+  const distance=enemy?Math.max(0,(enemy.x-p.x)*a.dir-65):245;
+  a.origin=p.x;a.floor=p.y;a.dash=Math.max(0,Math.min(245,distance,(end-p.x)*a.dir));
+  a.front=a.origin+a.dir*a.dash;a.back=Math.max(35,Math.min(WORLD-35,a.front-125*a.dir));
+  const female=custom.gender==='female';
+  a.impactX=a.back+(female?132:150)*a.dir;a.impactY=GROUND;
+  for(const b of platforms)if(a.impactX>=b.x-12&&a.impactX<=b.x+b.w+12&&b.y>=a.floor-5)a.impactY=Math.min(a.impactY,b.y);
+  a.wireDrop=female?32:43;a.duration=3.47;a.punches=0;leafSound.play('breakerDrive');return;
+ }
  if(a.kind==='redline'){a.duration=2.05;a.pins=0;leafSound.play('breakerClangHeavy');return;}
  if(a.kind==='homingMissile'){a.duration=1.62;a.shots=0;leafSound.play('breakerClang');return;}
  if(a.kind==='deadBolt'){a.duration=.80;leafSound.play('breakerDrive');return;}
@@ -1538,7 +1553,37 @@ function redlineImpact(a){
  leafSound.play(a.perfect?'redlineBurst':'breakerDetonate');
  if(a.perfect)jobEvents.push({kind:'redlineGround',delay:.32,x,y:p.y-12,dir:a.dir,width,amount:a.power*(.75+.15*a.rank)});
 }
+const twinFrames=[0,.10,.19,.36,.51,.68,.84,1.01,1.17,1.35,1.55,1.70,1.96,2.12,2.28,2.48];
+function twinPose(t){return Math.max(0,twinFrames.findLastIndex(at=>at<=t));}
+function advanceTwinImpact(a,previous){
+ const t=a.elapsed,progress=(start,length)=>Math.max(0,Math.min(1,(t-start)/length));
+ const jump=progress(1.62,.43),drop=progress(2.12,.36);
+ p.x=a.origin+a.dash*a.dir*progress(.14,.22)+(a.back-a.front)*jump;
+ if(t<=2.68){
+  p.y=a.floor-138*Math.sin(jump*Math.PI/2);
+  p.y+=(a.impactY-a.wireDrop-(a.floor-138))*drop;p.vy=0;
+ }
+ if(t>2.68&&previous<=2.68)p.vy=0;
+ const beats=[.36,.68,1.01,1.35];
+ while(a.punches<4&&t>=beats[a.punches]){
+  const index=a.punches++,x=a.front+52*a.dir,y=a.floor-58,w=240+index*35;
+  jobFX.push({kind:'twinPunch',index,x,y,dir:a.dir,width:w,life:.32,max:.32});
+  leafSound.play(index===3?'redlineBurst':'breakerDetonate');
+  const targets=redlineTargets(x,y,a.dir,w,68);
+  breakerBlastContact(targets[0],a.dir,false);
+  for(const m of targets){damageMob(m,'twinImpact',a.dir,a.power*(1.6+.2*a.rank),.16,false);m.knock=0;}
+ }
+ if(previous<2.12&&t>=2.12)leafSound.play('breakerDrive');
+ if(previous<2.48&&t>=2.48)leafSound.play('breakerClangHeavy');
+ if(previous<2.60&&t>=2.60){
+  fx('twinEruption',a.impactX,a.impactY,a.dir,1.04);leafSound.play('groundBurst');
+  const targets=mobs.filter(m=>m.alive&&Math.abs(m.x-a.impactX)<=700+monsterHitHalfWidth(m,monsterHitHeight(m))&&m.y>=a.impactY-580&&m.y-monsterHitHeight(m)<=a.impactY+24);
+  breakerBlastContact(targets[0],a.dir,false);
+  for(const m of targets)damageMob(m,'twinImpact',Math.sign(m.x-a.impactX)||a.dir,a.power*(9.5+1.25*a.rank),.38,false);
+ }
+}
 function advanceBreakerSkill(a,previous){
+ if(a.kind==='twinImpact'){advanceTwinImpact(a,previous);return;}
  if(a.kind==='redline'){
   if(a.firedAt==null){
    while(a.pins<3&&a.elapsed>=redlinePins[a.pins]){a.pins++;leafSound.play('redlinePin'+a.pins);}

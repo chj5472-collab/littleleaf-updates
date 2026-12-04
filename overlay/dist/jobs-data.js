@@ -89,6 +89,7 @@ Object.assign(JOB_SKILLS,{
  deadBolt:{name:'데드 볼트',min:30,max:5,mp:18,cd:4,type:'active',desc:r=>'철주먹으로 찌른 뒤 피스톤을 폭발시킨다. 직격 '+(70+8*r)+'% · 전방 폭발 '+(150+20*r)+'%'},
  homingMissile:{name:'호밍 미사일',min:30,max:5,mp:26,cd:9,type:'active',desc:r=>'0.1초마다 1발씩 12발 발사. 보스 우선 유도 · 발당 '+(34+6*r)+'% 피해 · 폭발당 최대 3마리.'},
  groundUpper:{name:'그라운드 어퍼컷',min:30,max:5,mp:22,cd:6,type:'active',desc:r=>'전방 같은 층 우선 돌진 · 지면 긁기 3회 × '+(18+4*r)+'% · 어퍼컷 '+(200+35*r)+'%. 긁기와 폭발은 타격마다 최대 5마리. 아이언 그랩으로 날아간 직후 같은 적에게 연계.'},
+ twinImpact:{name:'트윈 임팩트',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'돌진 후 좌우 교대 폭발 펀치 4회(각 '+(160+20*r)+'%). 뒤로 도약해 와이어 철주먹 두 개를 지면에 박고 '+(950+125*r)+'% 광역 폭발.'},
  redline:{name:'레드라인',min:40,max:5,mp:30,cd:12,type:'active',desc:r=>'스킬을 다시 눌러 정권 발사. 세 번째 대못이 튀어나올 때 재입력하면 전방 대폭발 '+(280+40*r)+'%와 지면 폭발 '+(75+15*r)+'%. 늦으면 일반 정권이 자동 발사된다.'},
  impactLoad:{name:'격발 장전',min:30,max:5,mp:0,cd:0,type:'active',icon:'deadBolt',desc:r=>'기본공격 5타·데드 볼트·그라운드 어퍼컷의 마지막 폭발 적중 시 철갑탄 +1(최대 10). 사용 시 3발을 장전해 다음 폭발 적중 대상 하나에 0.2초 간격으로 '+(40+10*r)+'% 피해 3회. 호밍 미사일도 격발 가능. 만렙 시 최대 HP +20%.'},
  pistonDrive:{name:'피스톤 드라이브',min:30,max:5,type:'passive',desc:r=>'기본공격·스킬 사용당 공격력 +1% (최대 20중첩). '+(4+r)+'초간 유지, 사용 시 갱신. 만렙 시 공격력 +10%.'},
@@ -106,7 +107,7 @@ const qiCycleMaxMP=rank=>30*rank;
 const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energyPalm','spiritBomb'];
 const cardSnapPercent=rank=>20+10*rank;
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
-const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline'];
+const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
 function advancementSkills(){return isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
  if(isQiMaster())return qiPoints();
@@ -114,7 +115,7 @@ function advancementPoints(){
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-advancementSkills().reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
 }
 function initQiRanks(){for(const id of qiMasterSkills)p.jobSkills[id]=0;}
-function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['spiritBomb','cardBarrage'].includes(id)?2*(rank-1):0);}
+function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['spiritBomb','cardBarrage','twinImpact'].includes(id)?2*(rank-1):0);}
 function qiPoints(){
  if(!isQiMaster()||p.level<30)return 0;
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-qiMasterSkills.reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);

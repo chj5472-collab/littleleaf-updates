@@ -50,6 +50,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='deadHand'&&!handTarget){msg('카드가 박힌 몬스터가 없어요.');return false;}
  const rainTarget=id==='waterRain'?rainPrimary():null;
  if(id==='waterRain'&&(!rainTarget||kingFight?.sticky)){msg(kingFight?.sticky?'점액에 붙잡혀 이동할 수 없어요.':'주변에 대상이 없어요.');return false;}
+ if(id==='twinImpact'&&(kingFight?.sticky||p.vy!==0)){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  const upperTarget=id==='groundUpper'?chooseUpperTarget():null;
  if(id==='groundUpper'&&(!upperTarget||kingFight?.sticky)){msg(upperTarget?'점액에 붙잡혀 있어요.':'전방에 돌진할 대상이 없어요.');return false;}
  if(id==='homingMissile'&&!mobs.some(m=>m.alive)){msg('미사일이 조준할 적이 없어요.');return false;}
@@ -393,6 +394,16 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
+ if(f.kind==='twinPunch'||f.kind==='twinEruption'){
+  const eruption=f.kind==='twinEruption',im=portraitLayer(eruption?'twin-eruption':'twin-punch','projectiles');
+  if(im?.naturalWidth){
+   const frame=eruption?Math.min(15,Math.floor(t*16)):4*f.index+Math.min(3,Math.floor(t*4));
+   const w=eruption?1420:f.width,h=eruption?630:w*.62;
+   ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);
+   ctx.drawImage(im,frame%4*192,Math.floor(frame/4)*192,192,192,eruption?-w/2:0,eruption?-h:-h/2,w,h);ctx.restore();
+  }
+  continue;
+ }
  if(f.kind==='redlineWave'){
   const im=portraitLayer('redline-wave','projectiles');
   if(im?.naturalWidth){

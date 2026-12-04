@@ -247,6 +247,27 @@ async function verify(executablePath) {
       if(!jobFX.some(f=>f.kind==='redlineWave'&&f.perfect)||!jobEvents.some(e=>e.kind==='redlineGround'))throw Error('Redline eruption missing');
     });
     console.log('PASS: installed Redline skill window, three pins, perfect recast and eruption.');
+    await page.evaluate(async () => {
+      for(const name of ['fighter/female-breaker-twinImpact','fighter/male-breaker-twinImpact','projectiles/twin-punch','projectiles/twin-eruption','twinImpact']){
+        const img=new Image();img.src='assets/'+name+'.webp';await img.decode();
+      }
+      p.level=60;p.jobSkills.twinImpact=6;p.mp=300;p.x=750;p.y=GROUND;p.vy=0;p.dir=1;
+      action=null;cool=0;jobCooldowns={};jobEvents=[];jobFX=[];ironRoundsArmed=false;
+      openMenu('skills');showSkillTab('advancement');
+      document.querySelector('#jobcard-twinImpact img').click();
+      document.querySelector('#bindingRows [data-code="KeyJ"]').click();
+      closeMenu();
+      const m=spawn(p.x+200);m.y=p.y;m.hp=m.maxHP=1e8;mobs=[m];
+      ACTIONS[controlOnKey('KeyJ')]();
+      if(action?.kind!=='twinImpact')throw Error('Breaker ultimate shortcut');
+      let hits=0;
+      for(let i=1;i<=200;i++){
+        const before=m.hp,previous=action.elapsed;action.elapsed=i/60;advanceBreakerSkill(action,previous);
+        if(m.hp<before)hits++;
+      }
+      if(hits!==5||action.punches!==4||jobFX.filter(f=>f.kind==='twinEruption').length!==1)throw Error('Breaker ultimate four punches and ground blast: '+hits);
+    });
+    console.log('PASS: both Breaker ultimate sheets, shortcut, four impacts, wire landing and final eruption.');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();
