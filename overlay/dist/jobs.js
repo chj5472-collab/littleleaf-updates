@@ -240,9 +240,11 @@ function hitTwinMoon(a,finishing){
   if(!finishing&&m.alive)m.knock=0;
  }
 }
+const crossfireStartOffset=20;
+const crossfireScale=1.5;
 function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=basicPower(),dir=a.dir,x=p.x,y=p.y;
  if(id==='crossfire'){
-  jobFX.push({kind:id,x:x+dir*52,y:y-65,dir,life:.85,max:.85,targets:new Set(),amount:power*(160+20*r)/100});
+  jobFX.push({kind:id,x:x+dir*crossfireStartOffset,y:y-65,dir,life:.85,max:.85,targets:new Set(),amount:power*(160+20*r)/100});
   leafSound.play('crossfireRelease');
   return;
  }
@@ -376,9 +378,9 @@ function advanceCrossfire(wave,dt){
  const previous=wave.x;
  wave.x+=wave.dir*680*Math.min(dt,wave.life);
  for(const mob of mobs){
-  if(!mob.alive||wave.targets.has(mob)||Math.abs(mob.y-45-wave.y)>80)continue;
+  if(!mob.alive||wave.targets.has(mob)||Math.abs(mob.y-45-wave.y)>80*crossfireScale)continue;
   const along=(mob.x-previous)*wave.dir;
-  if(along<0||along>Math.abs(wave.x-previous)+178)continue;
+  if(along<0||along>Math.abs(wave.x-previous)+178*crossfireScale)continue;
   wave.targets.add(mob);
   damageMob(mob,'crossfire',wave.dir,wave.amount);
  }
@@ -438,13 +440,14 @@ function drawCrossfire(frame,x,y,dir){
  const image=portraitLayer('crossfire-wave','dark-knight');
  if(!image.naturalWidth)return;
  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+ ctx.scale(crossfireScale,crossfireScale);
  ctx.drawImage(image,frame%4*320,Math.floor(frame/4)*256,320,256,0,-80,200,160);
  ctx.restore();
 }
 function drawJobCombat(){
  if(action?.kind==='crossfire'&&action.elapsed>=.18&&!action.hit){
   const frame=action.elapsed<.45?0:action.elapsed<.53?1:action.elapsed<.63?2:action.elapsed<.76?3:4;
-  drawCrossfire(frame,p.x+action.dir*52,p.y-65,action.dir);
+  drawCrossfire(frame,p.x+action.dir*crossfireStartOffset,p.y-65,action.dir);
  }
  if(action?.kind==='groundUpper'){
   const a=action,t=a.elapsed;
