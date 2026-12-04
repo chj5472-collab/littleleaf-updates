@@ -108,11 +108,18 @@ async function verify(executablePath) {
       try {
         p.job='fighter';p.secondJob=null;p.level=30;p.map=KING_WELCOME;p.kingTokens=KING_TOKEN_GOAL;
         initializeCharacterState();openMenu('secondJob');
-        const cards = Array.from(document.querySelectorAll('#advancementCards button.character-card'));
+        const cards = Array.from(document.querySelectorAll('#advancementCards button.character-card:not([hidden])'));
         await Promise.all(cards.map(card=>card.querySelector('img').decode()));
         if(cards.length!==3||cards.some(card=>card.hidden||card.disabled))return false;
         document.querySelector('#chooseBreaker img').click();
-        return p.secondJob==='breaker' && p.equipment.weapon==='ironFist';
+        if(p.secondJob!=='breaker'||p.equipment.weapon!=='ironFist')return false;
+        p.job='warrior';p.secondJob=null;initializeCharacterState();openMenu('secondJob');
+        const warriorCards=document.querySelectorAll('#advancementCards button.character-card:not([hidden])');
+        if(warriorCards.length!==1||warriorCards[0].id!=='chooseDarkKnight')return false;
+        await warriorCards[0].querySelector('img').decode();
+        warriorCards[0].click();
+        await Promise.all(playerEntryImages().map(image=>image.decode()));
+        return isDarkKnight()&&p.equipment.weapon==='greatsword';
       } finally {
         if(menuOpen)closeMenu();
         localStorage.setItem(slot,before);

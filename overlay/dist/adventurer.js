@@ -364,6 +364,7 @@ function noviceFrontPortrait(){
 }
 
 function equippedFrontImage(){
+ if(isDarkKnight())return darkKnightImage("front");
  if(p.job==='water')return typeof Image==='undefined'?null:portraitLayer('front','water');
  if(p.job==='mage')return mageAppearanceImage('front');
  if(isBreaker())return fighterImage('breaker-front');
@@ -470,7 +471,7 @@ function drawGreatswordMotion(g,x,y,scale,walk,pose){
  }else return false;
  if(typeof Image==='undefined')return true;
  const gender=custom.gender==='female'?'female':'male';
- const image=portraitLayer(gender+'-greatsword-'+motion+(pose?.kind==='basic'?'-v2':''),'warrior');
+ const image=isDarkKnight()?darkKnightImage(motion):portraitLayer(gender+'-greatsword-'+motion+(pose?.kind==='basic'?'-v2':''),'warrior');
  if(!image.complete||!image.naturalWidth)return true;
  const unit=124*scale/(.85*greatswordBodyHeight[gender][motion]);
  g.save();
@@ -490,7 +491,8 @@ function drawGreatswordMotion(g,x,y,scale,walk,pose){
  }
  if(pose?.greatswordMotion)drawGreatswordTrail(g,pose,scale);
  const columns=(motion==='doubleAttack'||motion==='megaSlash')?4:3;
- g.drawImage(image,frame%columns*1024,Math.floor(frame/columns)*640,1024,640,-512*unit,-620*unit,1024*unit,640*unit);
+ if(isDarkKnight())drawDarkKnightFrame(g,image,motion==='ironGuard'?Math.min(7,Math.floor(8*pose.elapsed/pose.duration)):frame,124*scale/.85);
+ else g.drawImage(image,frame%columns*1024,Math.floor(frame/columns)*640,1024,640,-512*unit,-620*unit,1024*unit,640*unit);
  if(pose?.greatswordMega&&pose.elapsed>=megaChargeStart&&pose.elapsed<megaSlashFrames[5]){
   const charge=portraitLayer('mega-charge-v2','warrior');
   if(charge.complete&&charge.naturalWidth){
@@ -664,7 +666,7 @@ function drawTwinMoon(g,x,y,scale,pose){
  const gender=custom.gender==='female'?'female':'male';
  const weapon=pose.spinWeapon??p.equipment?.weapon;
  const great=weapon==='greatsword';
- const image=portraitLayer(gender+'-'+weapon+(great?'-twinMoon-v2':'-twinMoon'),'warrior');
+ const image=isDarkKnight()?darkKnightImage('earthQuake'):portraitLayer(gender+'-'+weapon+(great?'-twinMoon-v2':'-twinMoon'),'warrior');
  if(!image.complete||!image.naturalWidth)return false;
  const frame=(great?twinMoonFrames:shortBladeSpinFrames).filter(start=>pose.elapsed>=start).length-1;
  const shield=weapon==='swordShield';
@@ -676,13 +678,66 @@ function drawTwinMoon(g,x,y,scale,pose){
  g.translate(x,y);
  g.scale(pose.dir,1);
  g.imageSmoothingEnabled=false;
- g.drawImage(image,frame%6*width,Math.floor(frame/6)*height,width,height,
+ if(isDarkKnight())drawDarkKnightFrame(g,image,Math.min(7,Math.floor(frame*8/twinMoonFrames.length)),124*scale/.85);
+ else g.drawImage(image,frame%6*width,Math.floor(frame/6)*height,width,height,
   -width/2*unit,-anchor*unit,width*unit,height*unit);
  g.restore();
  return true;
 }
 
+function darkKnightImage(view){
+ if(typeof Image==='undefined')return null;
+ return portraitLayer((custom.gender==='female'?'female':'male')+'-'+view,'dark-knight');
+}
+
+function drawDarkKnightFrame(g,image,frame,height){
+ const unit=height/164;
+ g.drawImage(image,256*frame,0,256,224,-128*unit,-204*unit,256*unit,224*unit);
+}
+
+function drawDarkKnight(g,x,y,scale,walk,pose){
+ let motion='idle', frame=0;
+ if(pose?.kind==='rock'||pose?.kind==='punch'){
+  motion=pose.kind;
+  frame=Math.min(5,Math.floor(6*pose.elapsed/pose.duration));
+ }else if(pose?.darkCut!=null){
+  motion=darkKnightCuts[pose.darkCut];
+  frame=Math.min(7,Math.floor(8*pose.elapsed/pose.duration));
+ }else if(!pose&&(p.vy||adventurerLandingTime)){
+  motion=fighterHighJump?'high-jump':'jump';
+  const speed=p.vy/(fighterHighJump?1000:650);
+  frame=p.vy===0?5:speed<-.78?0:speed<-.35?1:speed<0?2:speed<.34?3:4;
+ }else if(walk&&!pose){
+  motion='walk';
+  frame=Math.floor(time*9)%6;
+ }else if(weaponIdleTime>=idleStillDuration){
+  frame=Math.min(7,Math.floor(8*(weaponIdleTime-idleStillDuration)/weaponIdleMotionDuration));
+ }
+ const image=darkKnightImage(motion);
+ if(!image?.naturalWidth)return;
+ const height=124*scale/.85;
+ g.save();
+ g.translate(x,y);
+ g.scale(pose?.dir??p.dir,1);
+ g.imageSmoothingEnabled=false;
+ drawDarkKnightFrame(g,image,frame,height);
+ if(pose?.darkCut!=null){
+  const trail=portraitLayer('slash-trails','dark-knight');
+  const phase=(pose.elapsed-pose.impactAt)/pose.duration;
+  const col=Math.floor((phase+.16)*16);
+  if(col>=0&&col<6&&trail.naturalWidth){
+   const spin=pose.darkCut===3;
+   g.drawImage(trail,col*192,pose.darkCut*192,192,192,
+    height*(spin?-.87:-.04),-height*1.03,height*(spin?1.74:1.02),height*1.1);
+  }
+ }
+ g.restore();
+}
+
 function drawFieldWarrior(g,x,y,scale,walk,pose){
+ if(isDarkKnight()&&(!pose||pose.darkCut!=null||pose.kind==='rock'||pose.kind==='punch')){
+  drawDarkKnight(g,x,y,scale,walk,pose);return;
+ }
  if(pose?.kind==='earthQuake'){
   if(drawTwinMoon(g,x,y,scale,pose))return;
   pose=null;

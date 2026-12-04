@@ -50,17 +50,18 @@ function openMenu(type,turnedIn=false,portalJob=null){
  if(speaking)startConversation(type,turnedIn);
  if(type==='secondJob'){
   const fighter=p.job==='fighter';
-  const canChoose=fighter&&!p.secondJob&&welcomeSelectionReady();
+  const warrior=p.job==='warrior';
+  const canChoose=(fighter||warrior)&&!p.secondJob&&welcomeSelectionReady();
   const gender=custom.gender==='female'?'female':'male';
-  for(const [buttonId,job] of [['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker']]){
+  for(const [buttonId,job] of [['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker'],['chooseDarkKnight','darkKnight']]){
    const card=$(buttonId);
-   card.hidden=!fighter&&buttonId!=='chooseQi';
+   card.hidden=warrior?job!=='darkKnight':job==='darkKnight'||(!fighter&&buttonId!=='chooseQi');
    card.disabled=!canChoose;
    if(!card.hidden)card.querySelector('img').src='assets/job-cards/'+job+(job==='water'?'':'-'+gender)+'.webp';
   }
   $('firstAdvancementName').textContent=fighter?'기공사':currentJobName(p);
   $('firstAdvancementType').hidden=!fighter;
-  $('secondJobDescription').hidden=fighter;
+  $('secondJobDescription').hidden=fighter||warrior;
   if(fighter)for(const view of qiViews)fighterImage('qi-'+view);
  }
  if(type==='settings')showSettingsCategory(null);
@@ -76,14 +77,16 @@ function openMenu(type,turnedIn=false,portalJob=null){
  }
  refreshMenus();$(type==='settings'?'settingsTab-options':type==='kingGuide'?'enterKingGuide':'closeMenu').focus();
 }
-$('chooseQi').onclick=()=>chooseFighterAdvancement('qigong');
-$('chooseWildcard').onclick=()=>chooseFighterAdvancement('wildcard');
-$('chooseBreaker').onclick=()=>chooseFighterAdvancement('breaker');
-function chooseFighterAdvancement(id){
- if(menuOpen!=='secondJob'||p.job!=='fighter'||!welcomeSelectionReady()||p.secondJob)return;
+$('chooseQi').onclick=()=>chooseAdvancement('qigong');
+$('chooseWildcard').onclick=()=>chooseAdvancement('wildcard');
+$('chooseBreaker').onclick=()=>chooseAdvancement('breaker');
+$('chooseDarkKnight').onclick=()=>chooseAdvancement('darkKnight');
+function chooseAdvancement(id){
+ if(menuOpen!=='secondJob'||!Object.hasOwn(JOBS[p.job]?.advancements??{},id)||!welcomeSelectionReady()||p.secondJob)return;
  const previousMaxMP=maxMP();
  p.secondJob=id;
- if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
+ if(isDarkKnight())p.equipment={...p.equipment,weapon:"greatsword"};
+ else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
  else {p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);
  skillTab=advancementSkills().length?'advancement':'job';
