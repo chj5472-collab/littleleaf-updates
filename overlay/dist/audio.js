@@ -423,6 +423,12 @@ const leafSound=(()=>{
     tone([97,105,89,101,95,86][i],at+delay,.15,.055-i*.006,'triangle',effects,.003);
    });
    return;
+  case 'soulDrop':
+   tone(700,at,.12,.06,'sine',effects,.006);
+   tone(460,at+.065,.18,.045,'triangle',effects,.008);return;
+  case 'soulAbsorb':
+   noiseBurst(at,.12,1500,.04,'bandpass');
+   [410,620,830].forEach((hz,i)=>tone(hz,at+i*.045,.17,.047,'sine',effects,.01));return;
   case 'crossfireRelease':
    noiseBurst(at,.26,820,.14,'lowpass');
    noiseBurst(at+.035,.18,1650,.075,'bandpass');
