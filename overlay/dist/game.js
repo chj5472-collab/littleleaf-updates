@@ -547,8 +547,8 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images.push(...['portal','flight','impact','burn'].map(part=>portraitLayer('fireball-'+part,'mage')));
   if(hasBasicBolt(weapon))images.push(...['glint','rune','flight','impact'].map(part=>staffBoltArt(part,weapon==='distanceStaff',weapon==='spellbook',weapon==='orb')));
  }else if(isDarkKnight()){
-  images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire','grasp',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
-  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'),portraitLayer('soul-crossfire','dark-knight'),portraitLayer('grasp-wave','dark-knight'),portraitLayer('soul-grasp-wave','dark-knight'));
+  images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire','grasp','shadow-blade',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
+  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'),portraitLayer('soul-crossfire','dark-knight'),portraitLayer('grasp-wave','dark-knight'),portraitLayer('soul-grasp-wave','dark-knight'),portraitLayer('shadow-blades','dark-knight'),portraitLayer('soul-shadow-blades','dark-knight'));
   const combat=['down-v2','up-v2','ironGuard','megaSlash','doubleAttack','twinMoon-v2'];
   images.push(...combat.map(id=>portraitLayer(gender+'-greatsword-'+id,'warrior')));
   images.push(...['greatsword-trail','double-trail','mega-charge-v2'].map(id=>portraitLayer(id,'warrior')));
@@ -1210,6 +1210,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   action.targetX=action.target.x;action.targetY=action.target.y;
   if(previousElapsed<.55&&action.elapsed>=.55)leafSound.play('cardSnap');
  }
+ if(action.kind==='shadowBlade')advanceShadowBlade(action,previousElapsed);
  if(action.kind==='abyssGrasp')advanceGrasp(action,previousElapsed);
  if(action.kind==='cardBarrage')updateCardBarrage(action);
  if(action.kind==='crossfire'){

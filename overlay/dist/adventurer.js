@@ -700,6 +700,8 @@ function drawDarkKnight(g,x,y,scale,walk,pose){
  if(pose?.kind==='rock'||pose?.kind==='punch'){
   motion=pose.kind;
   frame=Math.min(5,Math.floor(6*pose.elapsed/pose.duration));
+ }else if(pose?.kind==='shadowBlade'){
+  motion='shadow-blade';frame=Math.min(7,Math.floor(pose.elapsed/.14));
  }else if(pose?.kind==='abyssGrasp'){
   motion='grasp';frame=graspFrame(pose.elapsed);
  }else if(pose?.kind==='crossfire'){
@@ -749,7 +751,7 @@ function drawDarkKnight(g,x,y,scale,walk,pose){
 }
 
 function drawFieldWarrior(g,x,y,scale,walk,pose){
- if(isDarkKnight()&&(!pose||pose.kind==='abyssGrasp'||pose.kind==='crossfire'||pose.darkCut!=null||pose.kind==='rock'||pose.kind==='punch')){
+ if(isDarkKnight()&&(!pose||pose.kind==='shadowBlade'||pose.kind==='abyssGrasp'||pose.kind==='crossfire'||pose.darkCut!=null||pose.kind==='rock'||pose.kind==='punch')){
   drawDarkKnight(g,x,y,scale,walk,pose);return;
  }
  if(pose?.kind==='earthQuake'){

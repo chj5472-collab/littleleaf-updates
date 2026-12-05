@@ -78,12 +78,18 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='twinImpact'&&(kingFight?.sticky||p.vy!==0)){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  const upperTarget=id==='groundUpper'?chooseUpperTarget():null;
  if(id==='groundUpper'&&(!upperTarget||kingFight?.sticky)){msg(upperTarget?'점액에 붙잡혀 있어요.':'전방에 돌진할 대상이 없어요.');return false;}
+ const bladeTargets=id==='shadowBlade'?mobs.filter(m=>m.alive&&Math.hypot((m.x-p.x)/420,(m.y-p.y)/170)<=1):null;
+ if(bladeTargets&&(p.vy!==0||!bladeTargets.length)){msg(p.vy!==0?'지면에서 사용할 수 있어요.':'주변에 대상이 없어요.');return false;}
  const graspTargets=id==='abyssGrasp'?selectGraspTargets():null;
  if(graspTargets&&!graspTargets.length){msg('전방에 끌어올 적이 없어요.');return false;}
  if(id==='homingMissile'&&!mobs.some(m=>m.alive)){msg('미사일이 조준할 적이 없어요.');return false;}
  buildPistonStack();
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};empowerWithSouls(action);if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
+ }
+ if(id==='shadowBlade'){
+  Object.assign(action,{hit:true,duration:1.12,victims:bladeTargets.map(m=>({m,x:m.x,y:m.y})),amount:(action.soulPower??basicPower())*(1.5+.3*rank)});
+  return true;
  }
  if(id==='abyssGrasp'){
   startGrasp(action,graspTargets,rank);
@@ -443,6 +449,23 @@ function advanceGrasp(a,previous){
   for(const {m} of a.victims)if(m.alive){damageMob(m,'abyssGrasp',a.dir,a.amount,.30,false);m.knock=0;}
  }
 }
+function advanceShadowBlade(a,previous){
+ if(previous<.42&&a.elapsed>=.42)leafSound.play('shadowPlant');
+ if(previous<.58){
+  for(const v of a.victims)if(v.m.alive){v.x=v.m.x;v.y=v.m.y;}
+  if(a.elapsed>=.58){
+   leafSound.play('shadowErupt');
+   for(const {m} of a.victims)if(m.alive)damageMob(m,'shadowBlade',Math.sign(m.x-p.x)||a.dir,a.amount,.2,false);
+  }
+ }
+}
+function drawShadowBlades(a){
+ if(a.elapsed<.42)return;
+ const image=portraitLayer(a.soulPower?'soul-shadow-blades':'shadow-blades','dark-knight');
+ if(!image.naturalWidth)return;
+ const frame=Math.min(7,Math.floor((a.elapsed-.42)/.08));
+ for(const {x,y} of a.victims)ctx.drawImage(image,224*frame,0,224,224,x-90,y-164,180,180);
+}
 function drawGrasp(a){
  const image=portraitLayer(a.soulPower?'soul-grasp-wave':'grasp-wave','dark-knight');
  if(!image.naturalWidth)return;
@@ -522,6 +545,7 @@ function drawCrossfire(frame,x,y,dir,empowered){
  ctx.restore();
 }
 function drawJobCombat(){
+ if(action?.kind==='shadowBlade')drawShadowBlades(action);
  if(action?.kind==='abyssGrasp')drawGrasp(action);
  if(soulDrops.length){
   const art=portraitLayer('soul-motion','dark-knight');

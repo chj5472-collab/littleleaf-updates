@@ -1,16 +1,21 @@
 {
-  "dist/adventurer.js": "4aaa8b8fa54407a24cc26a78e4d9b80847fcb0bcd7337f8e6bea9173b0f9970f",
+  "dist/adventurer.js": "1afda505984b5de62aafc5e997f47d73896fd447594b0ed8a13a45ffa46bbf01",
   "dist/assets/dark-knight/female-grasp.webp": "c013c31df5a77c019a01cfa00cca6078e95d955bd2be01832bf27a36aea0f508",
+  "dist/assets/dark-knight/female-shadow-blade.webp": "30fa809f667552547d46c7ddd3de6c1ceb7eb21d6d69c82dd1179613ce06d902",
   "dist/assets/dark-knight/female-side.webp": "1f8bda4804a2efc3eebd1a9fa75f204a87ef456f9634761f33bb72658996dcc4",
   "dist/assets/dark-knight/grasp-icon.webp": "13b1db11bffae873fb347bbbf5a4b7298515d09150141e7d30ba24e882f8d4d4",
   "dist/assets/dark-knight/grasp-wave.webp": "de31f3c81ccd7cb5737088059d48036e063247caae0edf0d8e3075e85c5b0da3",
   "dist/assets/dark-knight/male-grasp.webp": "b57b3a4747edd67e7427eef13d0c1f81f1af24265f1551aed69367510c90d0a6",
+  "dist/assets/dark-knight/male-shadow-blade.webp": "c51f0024af50ab3da26364163fde60a6f0887d67a2a0a6ed25e72bb402047168",
   "dist/assets/dark-knight/male-side.webp": "917a8067d9e92984fe5f8a5cf28821248f0acd29bb7436a7c29549d4d144a7b6",
+  "dist/assets/dark-knight/shadow-blade-icon.webp": "1764f04cc2029004e7e7fc0127c62d134db81fe1dd4fc320f0176a41f7e84326",
+  "dist/assets/dark-knight/shadow-blades.webp": "a6a7c5b6679258210bf979723053f3d5974c0faad0832fb98f4d55a0f0121e9a",
   "dist/assets/dark-knight/soul-crossfire.webp": "151e2d4c37643e66beae2ec46b276ec5700c431a7e68059f7a1711795af5a66d",
   "dist/assets/dark-knight/soul-grasp-wave.webp": "70c60e33a5dc8020fa8dd1b4712a9445f843e85a8f41dd9caf7f90a1a2632e9c",
-  "dist/audio.js": "6d0fb12c0ca8e01c1d1d2895ffca13cdb53512de7509cc4c3c3de5f1559f4bb7",
-  "dist/game.js": "0c61d88b2a744cb227daf9c3a29a6cca6e7a75f2d52df3d662d55e08bace5939",
-  "dist/jobs-data.js": "5e9054988379f9d5afc95a800eba370a358f82f544c028a8dd9e43cffe29f36b",
-  "dist/jobs.js": "7bd45afd3973c951c610ddf1058e186c6ef06c5355fd339096ddb4bc8afd006b",
-  "dist/ui.js": "30bfaabe6f60ec4cdf47e4ee4e30854d7925eeecd3619dff3c40cc42eeb7fab5"
+  "dist/assets/dark-knight/soul-shadow-blades.webp": "e54ea66a9743d04752a940bd078e19f40a19f1e4f808e269bd5f6ac3c2821b62",
+  "dist/audio.js": "ae5051a25b06906c642027af482a6cc502a521a1faa04bbeba8abfeb58a98ab9",
+  "dist/game.js": "80a75a996937bf4927cbf9563bfeac6de0a3e95876d43568086a4737c9f00290",
+  "dist/jobs-data.js": "a039e040f788aa9c681ca06fb54e03af078d2b5decc9b0088b459269403bafee",
+  "dist/jobs.js": "4da33172b5be2cef3244a49b450025c3d49cde494c6ee45a4d70fbd7dff7b42d",
+  "dist/ui.js": "71d7092e1b9a252a313fc7ff6343c7180099847a338828288df4d217bd27e58d"
 }

@@ -423,6 +423,13 @@ const leafSound=(()=>{
     tone([97,105,89,101,95,86][i],at+delay,.15,.055-i*.006,'triangle',effects,.003);
    });
    return;
+  case 'shadowPlant':
+   lowImpact(at,.23,165,44,.32);noiseBurst(at,.09,1350,.22,'bandpass');
+   tone(79,at+.01,.16,.065,'triangle',effects,.003);
+   noiseBurst(at+.06,.19,540,.13,'lowpass');return;
+  case 'shadowErupt':
+   noiseBurst(at,.14,2600,.19,'highpass');lowImpact(at+.04,.13,134,57,.18);
+   [70,78,86].forEach((n,i)=>tone(n,at+.023*i,.13,.044,'triangle',effects,.006));return;
   case 'graspRise':
    lowImpact(at,.28,130,46,.22);noiseBurst(at+.04,.24,880,.15,'lowpass');return;
   case 'graspClench':

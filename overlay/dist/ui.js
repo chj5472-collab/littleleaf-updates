@@ -89,6 +89,7 @@ function chooseAdvancement(id){
   p.equipment={...p.equipment,weapon:'greatsword'};
   p.jobSkills.crossfire=0;
   p.jobSkills.abyssGrasp=0;
+  p.jobSkills.shadowBlade=0;
   p.jobSkills.soulHarvest=0;
  }
  else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
