@@ -291,6 +291,23 @@ async function verify(executablePath) {
 
     });
     console.log('PASS: both Breaker ultimate sheets, shortcut, four impacts, wire landing and final eruption.');
+    await page.evaluate(async () => {
+      for(const id of ['male-roar','female-roar','roar-spirit','roar-icon']){
+        const img=new Image();img.src='assets/dark-knight/'+id+'.webp';await img.decode();
+      }
+      p.job='warrior';p.secondJob='darkKnight';p.equipment.weapon='greatsword';
+      p.jobSkills={deathRoar:5};p.mp=300;p.x=750;p.y=GROUND;
+      action=null;cool=0;jobCooldowns={};soulTimers=[];roarBuffTime=0;
+      mobs=[-160,160,350].map(dx=>Object.assign(spawn(p.x+dx),{x:p.x+dx,y:p.y,hp:100000,maxHP:100000,alive:true}));
+      const base=basicPower();
+      if(!castJobSkill('deathRoar'))throw Error('Roar cast');
+      action.elapsed=action.impactAt;applyHit(action);
+      if(mobs[0].hp>=100000||mobs[1].hp>=100000||mobs[2].hp!==100000)throw Error('Roar radius');
+      if(soulTimers.length!==20||Math.abs(basicPower()/base-1.44)>.00001)throw Error('Roar full souls and attack buff');
+      updateSouls(10);
+      if(soulTimers.length!==20||Math.abs(basicPower()/base-1.2)>.00001)throw Error('Roar buff expiry');
+    });
+    console.log('PASS: installed roar sprites, cast, surrounding damage, 20 souls and timed buff.');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();

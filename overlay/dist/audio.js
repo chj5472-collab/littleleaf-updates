@@ -423,6 +423,15 @@ const leafSound=(()=>{
     tone([97,105,89,101,95,86][i],at+delay,.15,.055-i*.006,'triangle',effects,.003);
    });
    return;
+  case 'deathRoar':
+   lowImpact(at,.82,128,38,.30);
+   noiseBurst(at,.56,520,.22,'bandpass');
+   noiseBurst(at+.08,.42,1120,.13,'bandpass');
+   [0,.16,.34].forEach((delay,i)=>{
+    lowImpact(at+delay,.43,102-i*8,45,.17/(i+1));
+    tone(41-i*2,at+delay,.46,.075/(i+1),'sawtooth',effects,.055);
+   });
+   return;
   case 'shadowPlant':
    lowImpact(at,.23,165,44,.32);noiseBurst(at,.09,1350,.22,'bandpass');
    tone(79,at+.01,.16,.065,'triangle',effects,.003);

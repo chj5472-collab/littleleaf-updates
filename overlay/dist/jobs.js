@@ -15,7 +15,8 @@ function offerSoul(mob){
  leafSound.play('soulDrop');
 }
 function updateSouls(dt){
- if(!soulRank()){soulTimers.length=0;soulDrops.length=0;return;}
+ roarBuffTime=Math.max(0,roarBuffTime-dt);
+ if(!isDarkKnight()){roarBuffTime=0;soulTimers.length=0;soulDrops.length=0;return;}
  soulTimers=soulTimers.map(t=>t-dt).filter(t=>t>0);
  soulDrops=soulDrops.filter(s=>{
   s.age+=dt;
@@ -28,7 +29,7 @@ function updateSouls(dt){
  });
 }
 function empowerWithSouls(a){
- if(!soulRank()||!darkKnightSkills.includes(a.kind)||JOB_SKILLS[a.kind]?.type!=='active'||soulTimers.length<5)return;
+ if(a.kind==='deathRoar'||!isDarkKnight()||!darkKnightSkills.includes(a.kind)||JOB_SKILLS[a.kind]?.type!=='active'||soulTimers.length<5)return;
  a.soulPower=basicPower()*1.5;
  soulTimers.splice(0,5);
  floats.push({x:p.x,y:p.y-108,t:1,txt:'영혼 강화',color:'#ddabff'});
@@ -86,6 +87,10 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  buildPistonStack();
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};empowerWithSouls(action);if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
+ }
+ if(id==='deathRoar'){
+  Object.assign(action,{duration:1.12,impactAt:.56,roarPower:basicPower()*(1.8+.3*rank)});
+  return true;
  }
  if(id==='shadowBlade'){
   Object.assign(action,{hit:true,duration:1.12,victims:bladeTargets.map(m=>({m,x:m.x,y:m.y})),amount:(action.soulPower??basicPower())*(1.5+.3*rank)});
@@ -399,6 +404,13 @@ function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=a.soulPower??b
   }
   immune=Math.max(immune,.4+.15*r);
   break;
+ case 'deathRoar':
+  leafSound.play('deathRoar');
+  for(const m of mobs)if(m.alive&&Math.hypot((m.x-p.x)/270,(m.y-p.y)/135)<=1)
+   damageMob(m,'deathRoar',Math.sign(m.x-p.x)||dir,a.roarPower,.25,false);
+  soulTimers=Array(20).fill(30);roarBuffTime=10;
+  floats.push({x:p.x,y:p.y-108,t:1,txt:'공격력 증가 · 영혼 20',color:'#85dfff'});
+  break;
  case 'arrowRain':castArrowRain(r,power,dir,a.longbow,a.crossbow);break;
  case 'magicBolt':launchMagicBolt(dir,power*(1.35+.25*r));break;
  case 'fireball':launchMageShot('fireball',dir,power*(1.5+.3*r));break;
@@ -544,7 +556,25 @@ function drawCrossfire(frame,x,y,dir,empowered){
  ctx.drawImage(image,frame%4*320,Math.floor(frame/4)*256,320,256,0,-80,200,160);
  ctx.restore();
 }
+function drawRoar(){
+ const casting=action?.kind==='deathRoar';
+ if(!casting&&(!isDarkKnight()||roarBuffTime<=0))return;
+ const image=portraitLayer('roar-spirit','dark-knight');
+ if(!image.naturalWidth)return;
+ const frame=casting?Math.min(7,Math.floor(action.elapsed/.14)):7;
+ const size=casting?290:88;
+ ctx.save();ctx.translate(p.x,p.y);ctx.scale(casting?action.dir:p.dir,1);
+ if(!casting)ctx.globalAlpha=Math.min(1,roarBuffTime)*(.48+.08*Math.sin(time*5));
+ ctx.drawImage(image,frame*256,0,256,256,-size/2,-size*.88,size,size);
+ if(casting&&action.elapsed>=.56&&action.elapsed<.88){
+  const t=(action.elapsed-.56)/.32;
+  ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle='#77dfff';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(0,-6,24+t*246,4+t*30,0,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.restore();
+}
 function drawJobCombat(){
+ drawRoar();
  if(action?.kind==='shadowBlade')drawShadowBlades(action);
  if(action?.kind==='abyssGrasp')drawGrasp(action);
  if(soulDrops.length){

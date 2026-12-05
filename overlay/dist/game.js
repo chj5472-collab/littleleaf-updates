@@ -547,8 +547,8 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images.push(...['portal','flight','impact','burn'].map(part=>portraitLayer('fireball-'+part,'mage')));
   if(hasBasicBolt(weapon))images.push(...['glint','rune','flight','impact'].map(part=>staffBoltArt(part,weapon==='distanceStaff',weapon==='spellbook',weapon==='orb')));
  }else if(isDarkKnight()){
-  images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire','grasp','shadow-blade',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
-  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'),portraitLayer('soul-crossfire','dark-knight'),portraitLayer('grasp-wave','dark-knight'),portraitLayer('soul-grasp-wave','dark-knight'),portraitLayer('shadow-blades','dark-knight'),portraitLayer('soul-shadow-blades','dark-knight'));
+  images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire','grasp','shadow-blade','roar',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
+  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'),portraitLayer('soul-crossfire','dark-knight'),portraitLayer('grasp-wave','dark-knight'),portraitLayer('soul-grasp-wave','dark-knight'),portraitLayer('shadow-blades','dark-knight'),portraitLayer('soul-shadow-blades','dark-knight'),portraitLayer('roar-spirit','dark-knight'));
   const combat=['down-v2','up-v2','ironGuard','megaSlash','doubleAttack','twinMoon-v2'];
   images.push(...combat.map(id=>portraitLayer(gender+'-greatsword-'+id,'warrior')));
   images.push(...['greatsword-trail','double-trail','mega-charge-v2'].map(id=>portraitLayer(id,'warrior')));
@@ -1160,7 +1160,7 @@ function hud(){
   }
  }
  const tempo=$('cardTempoBadge');
- const piston=pistonRank(),soul=soulRank();tempo.hidden=!cardTempoRank()&&!piston&&!soul;
+ const piston=pistonRank(),soul=soulRank()||(isDarkKnight()&&soulTimers.length?1:0);tempo.hidden=!cardTempoRank()&&!piston&&!soul;
  if(!tempo.hidden){
   const icon=$('cardTempoIcon'),stacks=$('cardTempoStacks'),seconds=$('cardTempoSeconds');
   const iconPath=jobSkillIcon(soul?'soulHarvest':piston?'pistonDrive':'cardTempo');if(icon.getAttribute('src')!==iconPath)icon.src=iconPath;
@@ -2171,7 +2171,7 @@ function resetCharacter(){
  characterCreated=false;
  custom={name:'새싹',hair:'#654b49',outfit:'#7c9f83',style:0,gender:'male'};
  p={x:220,y:GROUND,vx:0,vy:0,dir:1,hp:100,level:1,xp:0,kills:0,potions:5,kingTokens:0,claimed:false,skillLearned:false,mp:50,map:0,mapKills:MAPS.map(()=>0),questAccepted:MAPS.map(()=>false),rewards:MAPS.map(()=>false),skills:{punch:0,rock:0,highJump:0}};
- soulTimers=[];soulDrops=[];initializeStats();initializeLoot();p.job=null;p.jobSkills={};p.equipment=null;jobCooldowns={};jobEvents=[];jobFX=[];guardTime=0;energyPalmTime=0;sharpEyesTime=0;iceShield=null;meteorFires=[];selectedJob=null;skillTab='adventurer';bindings={...DEFAULT_BINDINGS};menuOpen=null;capturing=null;started=false;action=null;skillCool=0;rockCool=0;jumpCool=0;jumpFX=0;cool=0;attack=0;immune=0;toastTimer=0;saveTimer=0;
+ soulTimers=[];soulDrops=[];roarBuffTime=0;initializeStats();initializeLoot();p.job=null;p.jobSkills={};p.equipment=null;jobCooldowns={};jobEvents=[];jobFX=[];guardTime=0;energyPalmTime=0;sharpEyesTime=0;iceShield=null;meteorFires=[];selectedJob=null;skillTab='adventurer';bindings={...DEFAULT_BINDINGS};menuOpen=null;capturing=null;started=false;action=null;skillCool=0;rockCool=0;jumpCool=0;jumpFX=0;cool=0;attack=0;immune=0;toastTimer=0;saveTimer=0;
  restoreCharacterQuickbar();
  if(typeof resetQuickbarView==='function')resetQuickbarView();
  loadMap(0);$('toast').style.opacity=0;$('menuBackdrop').hidden=true;$('resetConfirmation').hidden=true;refreshMenus();hud();save();window.showCharacterSlotsAfterReset?.();
