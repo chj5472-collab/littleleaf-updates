@@ -298,11 +298,12 @@ async function verify(executablePath) {
       p.job='warrior';p.secondJob='darkKnight';p.equipment.weapon='greatsword';
       p.jobSkills={deathRoar:5};p.mp=300;p.x=750;p.y=GROUND;
       action=null;cool=0;jobCooldowns={};soulTimers=[];roarBuffTime=0;
-      mobs=[-160,160,350].map(dx=>Object.assign(spawn(p.x+dx),{x:p.x+dx,y:p.y,hp:100000,maxHP:100000,alive:true}));
+      const offsets=[[-270,0],[270,0],[0,-260],[0,260],[-185,-185],[185,185],[192,192],[0,-271]];
+      mobs=offsets.map(([dx,dy])=>Object.assign(spawn(p.x+dx),{x:p.x+dx,y:p.y+dy,hp:100000,maxHP:100000,alive:true}));
       const base=basicPower();
       if(!castJobSkill('deathRoar'))throw Error('Roar cast');
-      action.elapsed=action.impactAt;applyHit(action);
-      if(mobs[0].hp>=100000||mobs[1].hp>=100000||mobs[2].hp!==100000)throw Error('Roar radius');
+      if(!action.hit||mobs.some((m,i)=>Math.abs(m.hp-(100000-(i<6?base*3.3:0)))>.00001))
+        throw Error('Roar must hit immediately, once, across its full circle');
       if(soulTimers.length!==20||Math.abs(basicPower()/base-1.44)>.00001)throw Error('Roar full souls and attack buff');
       updateSouls(10);
       if(soulTimers.length!==20||Math.abs(basicPower()/base-1.2)>.00001)throw Error('Roar buff expiry');

@@ -89,7 +89,16 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
  }
  if(id==='deathRoar'){
-  Object.assign(action,{duration:1.12,impactAt:.56,roarPower:basicPower()*(1.8+.3*rank)});
+  // Start on the open-mouth frame. Resolve the whole pulse on this input.
+  Object.assign(action,{duration:1.12,elapsed:roarOnset,hit:true,originX:p.x,originY:p.y});
+  const amount=basicPower()*(1.8+.3*rank);
+  leafSound.play('deathRoar');
+  for(const m of mobs){
+   if(m.alive&&Math.hypot(m.x-p.x,m.y-p.y)<=roarRadius)
+    damageMob(m,id,Math.sign(m.x-p.x)||action.dir,amount,.25,false);
+  }
+  soulTimers=Array(20).fill(30);roarBuffTime=10;
+  floats.push({x:p.x,y:p.y-108,t:1,txt:'공격력 증가 · 영혼 20',color:'#85dfff'});
   return true;
  }
  if(id==='shadowBlade'){
@@ -404,13 +413,6 @@ function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=a.soulPower??b
   }
   immune=Math.max(immune,.4+.15*r);
   break;
- case 'deathRoar':
-  leafSound.play('deathRoar');
-  for(const m of mobs)if(m.alive&&Math.hypot((m.x-p.x)/270,(m.y-p.y)/135)<=1)
-   damageMob(m,'deathRoar',Math.sign(m.x-p.x)||dir,a.roarPower,.25,false);
-  soulTimers=Array(20).fill(30);roarBuffTime=10;
-  floats.push({x:p.x,y:p.y-108,t:1,txt:'공격력 증가 · 영혼 20',color:'#85dfff'});
-  break;
  case 'arrowRain':castArrowRain(r,power,dir,a.longbow,a.crossbow);break;
  case 'magicBolt':launchMagicBolt(dir,power*(1.35+.25*r));break;
  case 'fireball':launchMageShot('fireball',dir,power*(1.5+.3*r));break;
@@ -556,20 +558,22 @@ function drawCrossfire(frame,x,y,dir,empowered){
  ctx.drawImage(image,frame%4*320,Math.floor(frame/4)*256,320,256,0,-80,200,160);
  ctx.restore();
 }
+const roarRadius=270,roarOnset=.56;
 function drawRoar(){
  const casting=action?.kind==='deathRoar';
  if(!casting&&(!isDarkKnight()||roarBuffTime<=0))return;
  const image=portraitLayer('roar-spirit','dark-knight');
- if(!image.naturalWidth)return;
  const frame=casting?Math.min(7,Math.floor(action.elapsed/.14)):7;
  const size=casting?290:88;
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(casting?action.dir:p.dir,1);
  if(!casting)ctx.globalAlpha=Math.min(1,roarBuffTime)*(.48+.08*Math.sin(time*5));
- ctx.drawImage(image,frame*256,0,256,256,-size/2,-size*.88,size,size);
- if(casting&&action.elapsed>=.56&&action.elapsed<.88){
-  const t=(action.elapsed-.56)/.32;
+ if(image.naturalWidth)ctx.drawImage(image,frame*256,0,256,256,-size/2,-size*.88,size,size);
+ if(casting&&action.elapsed<roarOnset+.32){
+  const t=(action.elapsed-roarOnset)/.32;
+  ctx.translate((action.originX-p.x)*action.dir,action.originY-p.y);
   ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle='#77dfff';ctx.lineWidth=3;
-  ctx.beginPath();ctx.ellipse(0,-6,24+t*246,4+t*30,0,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,roarRadius,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='rgba(75,173,255,.10)';ctx.fill();
  }
  ctx.restore();
 }
