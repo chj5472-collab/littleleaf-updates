@@ -54,7 +54,9 @@ function drawMageMotion(g,x,y,scale,walk,pose){
  const boltCast=hasBasicBolt(p.equipment?.weapon);
  if(motion==='fireball'&&boltCast)motion='magicBolt';
  if(motion==='meteor'&&p.equipment?.weapon==='staff')motion='frostNova';
- if(motion==='meteor'&&p.equipment?.weapon==='distanceStaff'){
+ if(elementalSkills.includes(motion)&&isElementalMaster()){
+  frame=Math.min(5,Math.floor(6*pose.elapsed/pose.duration));
+ }else if(motion==='meteor'&&p.equipment?.weapon==='distanceStaff'){
   frame=distanceMeteorFrame(pose);
  }else if(motion==='meteor'&&p.equipment?.weapon==='spellbook'){
   frame=bookMeteorFrame(pose);
@@ -136,6 +138,11 @@ function drawFieldMage(g,x,y,scale,walk,pose){
  if(pose)g.rotate(Math.sin(Math.PI*pose.elapsed/pose.duration)*.055);
  g.imageSmoothingEnabled=false;
  g.drawImage(image,-width/2,-height,width,height);
+ if(isElementalMaster()&&p.equipment?.weapon==='distanceStaff'&&p.jobSkills?.elementBurst){
+  const el=burstElements[nextBurstIndex()];
+  const rune=portraitLayer('fx-'+el,'elemental-master');
+  if(rune.complete&&rune.naturalWidth)g.drawImage(rune,0,0,192,192,width*.20,-height*.97,height*.19,height*.19);
+ }
  g.restore();
 }
 
@@ -503,4 +510,111 @@ function drawPrism(a){
  ctx.drawImage(sheet,56,sy,583,70,seam1,-35*k,seam2-seam1,70*k);
  ctx.drawImage(sheet,639,sy,125,70,seam2,-35*k,125*k,70*k);
  ctx.restore();
+}
+
+const burstElements=['fire','earth','ice','volt'];
+const elementNames=['불','땅','얼음','전기'];
+const elementColors={fire:'#ff8b31',earth:'#c99149',ice:'#92f1ff',volt:'#ffeb62'};
+function nextBurstIndex(){return Number.isInteger(p.burstIndex)&&p.burstIndex>=0&&p.burstIndex<4?p.burstIndex:0;}
+function elementalTargets(x,y,radius,limit,filter=()=>true){
+ const distance=m=>Math.hypot(m.x-x,m.y-y);
+ return mobs.filter(m=>m.alive&&filter(m)&&distance(m)<=radius).sort((a,b)=>distance(a)-distance(b)).slice(0,limit);
+}
+function elementalArt(sheet,frame,x,y,w,h=w,angle=0){
+ const image=portraitLayer('fx-'+sheet,'elemental-master');
+ if(!image.complete||!image.naturalWidth)return;
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(image,192*frame,0,192,192,-w/2,-h/2,w,h);ctx.restore();
+}
+function elementAimY(m){return m.y-monsterHitHeight(m)*.5;}
+function queueElementFx(data,duration){
+ jobFX.push({...data,elementFx:true,life:duration,max:duration});
+}
+function igniteElementTarget(m,amount){
+ if(m.alive)m.burn={time:3,ticks:3,amount:Math.max(1,amount*.12),fireball:true};
+}
+function elementHit(m,element,a){
+ if(!m?.alive)return;
+ damageMob(m,'elementBurst',a.dir,a.amount,0,false);
+ if(element==='fire')igniteElementTarget(m,a.amount);
+}
+function elementFlight(element,origin,target,a,visited){
+ const speed=element==='volt'?2100:element==='earth'?760:610;
+ const duration=Math.max(.09,Math.hypot(target.x-origin.x,elementAimY(target)-origin.y)/speed);
+ queueElementFx({phase:'flight',element,x:origin.x,y:origin.y,target,dir:a.dir,amount:a.amount,visited},duration);
+}
+function startElementSkill(a,target){
+ a.duration=.86;a.impactAt=a.kind==='emberBloom'?.59:.45;
+ a.x=p.x+a.dir*115;a.y=p.y-85;
+ if(a.kind==='elementBurst'){
+  a.element=burstElements[nextBurstIndex()];p.burstIndex=(nextBurstIndex()+1)%4;a.target=target;
+  leafSound.play('elementMark');
+ }else leafSound.play('bloomKindle');
+}
+function releaseElementSkill(a,rank){
+ a.amount=basicPower()*(1.05+.18*rank);
+ if(a.kind==='emberBloom'){
+  const targets=elementalTargets(a.x,a.y+55,610,8);
+  queueElementFx({phase:'bloom',x:a.x,y:a.y},.42);
+  leafSound.play('bloomVolley');
+  for(const m of targets)elementFlight('fire',{x:a.x,y:a.y},m,a);
+  return;
+ }
+ const m=a.target;if(!m?.alive)return;
+ const el=a.element,x=m.x,y=elementAimY(m),ground=m.y;
+ const others=elementalTargets(x,ground,255,8,n=>n!==m);
+ queueElementFx({phase:'burst',element:el,x,y:el==='ice'?ground-18:y},.5);
+ leafSound.play('element-'+el);
+ if(el==='ice')for(const n of [m,...others])n.frostUntil=time+2.5;
+ elementHit(m,el,a);
+ if(el==='volt'){
+  if(others.length)elementFlight(el,{x,y},others[0],a,new Set([m,others[0]]));
+ }else if(el==='ice'){
+  for(let i=-2;i<=2;i++){
+   const angle=i*.30;
+   queueElementFx({phase:'shard',element:el,x,y,dx:a.dir*Math.cos(angle)*250,dy:Math.sin(angle)*250,dir:a.dir,amount:a.amount,seen:a.iceHits??=new Set([m])},.34);
+  }
+ }else for(const n of others)elementFlight(el,{x,y},n,a);
+}
+function advanceElementFx(f,dt){
+ if(f.phase==='shard'){
+  const t=1-f.life/f.max,u=Math.min(1,t+dt/f.max);
+  for(const m of mobs)if(m.alive&&!f.seen.has(m)&&segmentCrossesMonster(m,f.x+f.dx*t,f.y+f.dy*t,f.x+f.dx*u,f.y+f.dy*u,8,8)){
+   f.seen.add(m);elementHit(m,'ice',f);
+  }
+ }
+ if(f.phase!=='flight'||f.life>dt||!f.target.alive)return;
+ const m=f.target,x=m.x,y=elementAimY(m);elementHit(m,f.element,f);
+ queueElementFx({phase:'impact',element:f.element,x,y},.20);
+ if(f.element==='fire')leafSound.play('elementSizzle');
+ if(f.element==='volt'&&f.visited.size<8){
+  const next=elementalTargets(x,m.y,255,1,n=>!f.visited.has(n))[0];
+  if(next){f.visited.add(next);elementFlight('volt',{x,y},next,f,f.visited);leafSound.play('elementArc');}
+ }
+}
+function drawElementCast(a){
+ if(a.hit)return;
+ const t=Math.min(.999,a.elapsed/a.impactAt);
+ if(a.kind==='emberBloom'){elementalArt('bloom',Math.floor(t*4),a.x,a.y,26+104*t);return;}
+ if(a.target?.alive)elementalArt(a.element,0,a.target.x,elementAimY(a.target),55+t*26);
+}
+function drawElementFx(f,t){
+ if(f.phase==='bloom')return elementalArt('bloom',4,f.x,f.y,140-24*t);
+ if(f.phase==='burst')return elementalArt(f.element,Math.min(3,1+Math.floor(t*3)),f.x,f.y,90+t*(f.element==='ice'?300:56));
+ if(f.phase==='impact')return elementalArt(f.element==='fire'?'bloom':f.element,f.element==='fire'?6:1,f.x,f.y,38+18*t);
+ if(f.phase==='shard'){
+  const x=f.x+f.dx*t,y=f.y+f.dy*t;
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(f.dy,f.dx));ctx.fillStyle='#66c8ff';
+  ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-9,-5);ctx.lineTo(-14,1);ctx.lineTo(-7,5);ctx.fill();ctx.fillStyle='#e0fbff';ctx.fillRect(-6,-2,12,2);ctx.restore();return;
+ }
+ const tx=f.target.x,ty=elementAimY(f.target),dx=tx-f.x,dy=ty-f.y;
+ if(f.element==='volt'){
+  ctx.save();ctx.strokeStyle='#ad69ef';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(f.x,f.y);
+  for(let i=1;i<=8;i++)ctx.lineTo(f.x+dx*i/8,f.y+dy*i/8+(i===8?0:Math.sin(i*7+Math.floor(t*5))*10));
+  ctx.stroke();ctx.strokeStyle='#fff4a0';ctx.lineWidth=2;ctx.stroke();ctx.restore();return;
+ }
+ const arc=f.element==='fire'?34:0,x=f.x+t*dx,y=f.y+t*dy-arc*Math.sin(t*Math.PI);
+ const angle=Math.atan2(dy-arc*Math.PI*Math.cos(t*Math.PI),dx);
+ if(f.element==='fire')return elementalArt('bloom',5,x,y,57,38,angle);
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.drawImage(portraitLayer('stone-chip','elemental-master'),-18,-10,36,20);ctx.restore();
 }

@@ -120,12 +120,15 @@ async function verify(executablePath) {
         await mageCards[0].querySelector('img').decode();
         mageCards[0].click();
         if(!isElementalMaster()||p.equipment.weapon!=='distanceStaff')return false;
+        if(!learnJobSkill('elementBurst')||!activeJobSkills().includes('elementBurst'))return false;
+        p.level=32;
+        if(!learnJobSkill('emberBloom')||!activeJobSkills().includes('emberBloom'))return false;
         const previousGender=custom.gender;
         for(const gender of ['male','female']){
           custom.gender=gender;
           await Promise.all(playerEntryImages().map(image=>image.decode()));
           const context=document.createElement('canvas').getContext('2d');
-          for(const kind of ['basic','punch','rock','magicBolt','fireball','frostNova','meteor']){
+          for(const kind of ['basic','punch','rock','magicBolt','fireball','frostNova','meteor','elementBurst','emberBloom']){
             for(let phase=0;phase<12;phase++){
               if(!drawMageMotion(context,100,100,.85,0,{kind,elapsed:phase/12,duration:1,dir:1}))return false;
             }

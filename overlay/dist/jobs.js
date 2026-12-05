@@ -81,6 +81,8 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='groundUpper'&&(!upperTarget||kingFight?.sticky)){msg(upperTarget?'점액에 붙잡혀 있어요.':'전방에 돌진할 대상이 없어요.');return false;}
  const bladeTargets=id==='shadowBlade'?mobs.filter(m=>m.alive&&Math.hypot((m.x-p.x)/420,(m.y-p.y)/170)<=1):null;
  if(bladeTargets&&(p.vy!==0||!bladeTargets.length)){msg(p.vy!==0?'지면에서 사용할 수 있어요.':'주변에 대상이 없어요.');return false;}
+ const burstTarget=id==='elementBurst'?elementalTargets(p.x,p.y,equippedWeapon().range,1,m=>(m.x-p.x)*p.dir>0&&Math.abs(m.y-p.y)<170)[0]:null;
+ if(id==='elementBurst'&&!burstTarget){msg('전방에 원소 문양을 새길 적이 없어요.');return false;}
  const graspTargets=id==='abyssGrasp'?selectGraspTargets():null;
  if(graspTargets&&!graspTargets.length){msg('전방에 끌어올 적이 없어요.');return false;}
  if(id==='homingMissile'&&!mobs.some(m=>m.alive)){msg('미사일이 조준할 적이 없어요.');return false;}
@@ -88,6 +90,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};empowerWithSouls(action);if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
  }
+ if(elementalSkills.includes(id)){startElementSkill(action,burstTarget);return true;}
  if(id==='abyssJudgment'){
   const power=action.soulPower??basicPower();
   Object.assign(action,{duration:3,hit:true,cutin:true,wait:0,originX:p.x,originY:p.y,
@@ -300,6 +303,7 @@ const crossfireStartOffset=20;
 const crossfireHitScale=1.5;
 const crossfireVisualScale=2.25;
 function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=a.soulPower??basicPower(),dir=a.dir,x=p.x,y=p.y;
+ if(elementalSkills.includes(id)){releaseElementSkill(a,r);return;}
  if(id==='spectralCavalry'){
   leafSound.play('cavalryPortal');
   for(let i=0;i<3;i++){
@@ -573,7 +577,7 @@ function advanceCrossfire(wave,dt){
   damageMob(mob,'crossfire',wave.dir,wave.amount);
  }
 }
-function updateJobCombat(dt){updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
+function updateJobCombat(dt){updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.elementFx)advanceElementFx(f,dt);if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
  if(e.kind==='ironRound')detonateIronRound(e);if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
 function incomingDamage(raw){return Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));}
 function redlineSheet(page){
@@ -659,6 +663,7 @@ function drawRoar(){
  ctx.restore();
 }
 function drawJobCombat(){
+ if(elementalSkills.includes(action?.kind))drawElementCast(action);
  drawRoar();
  if(action?.kind==='shadowBlade')drawShadowBlades(action);
  if(action?.kind==='abyssGrasp')drawGrasp(action);
@@ -699,6 +704,7 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
+ if(f.elementFx){drawElementFx(f,t);continue;}
  if(f.kind==='crossfire'){drawCrossfire(f.empowered?5+Math.min(6,Math.floor(t*7)):5+Math.floor(t*12)%3,f.x,f.y,dir,f.empowered);continue;}
  if(f.kind==='spectralCavalry'||f.kind==='twinPunch'||f.kind==='twinEruption')continue;
  if(f.kind==='redlineWave'){

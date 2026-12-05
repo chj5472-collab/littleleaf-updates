@@ -96,6 +96,8 @@ Object.assign(JOB_SKILLS,{
  deathRoar:{name:'데스나이트의 포효',icon:'dark-knight/roar-icon',min:40,max:5,mp:35,cd:24,type:'active',desc:r=>'반경 405 안의 가까운 적 최대 6마리를 즉시, 0.2초, 0.4초에 타격 · 1타당 공격력 '+(180+r*30)+'% 피해 · 10초간 공격력 +'+(10+2*r)+'% · 영혼 20개 충전'},
  shadowBlade:{name:'그림자 칼날',icon:'dark-knight/shadow-blade-icon',min:35,max:5,mp:22,cd:8,type:'active',desc:r=>'주변 적의 발밑에서 검은 칼날이 솟아 공격력 '+(150+30*r)+'% 피해 · 영혼 강화 시 피해 +50%'},
  abyssGrasp:{name:'심연의 손아귀',icon:'dark-knight/grasp-icon',min:30,max:5,mp:20,cd:7,type:'active',desc:r=>'전방 최대 5마리를 한곳으로 끌어당기며 0.3초마다 공격력 '+(40+10*r)+'% 피해 (2회)'},
+ elementBurst:{name:'원소 폭발',icon:'elemental-master/icon-fire',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'불 → 땅 → 얼음 → 전기 순환 · 점화 전파 / 돌 파편 / 감속과 얼음 파편 / 연쇄 전류 · 타격당 '+(105+18*r)+'%'},
+ emberBloom:{name:'화염 개화',icon:'elemental-master/icon-bloom',min:30,max:5,mp:22,cd:7,type:'active',desc:r=>'전방의 불씨를 키워 주변 최대 8마리에게 파이어볼을 한 발씩 발사 · '+(105+18*r)+'% 피해와 3초 점화'},
  crossfire:{name:'흑염십자참',icon:'dark-knight/crossfire-icon',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'전방으로 불타는 X자 검기를 날려 관통 · 공격력 '+(160+20*r)+'%'},
  deadBolt:{name:'데드 볼트',min:30,max:5,mp:18,cd:4,type:'active',desc:r=>'철주먹으로 찌른 뒤 피스톤을 폭발시킨다. 직격 '+(70+8*r)+'% · 전방 폭발 '+(150+20*r)+'%'},
  homingMissile:{name:'호밍 미사일',min:30,max:5,mp:26,cd:9,type:'active',desc:r=>'0.1초마다 1발씩 12발 발사. 보스 우선 유도 · 발당 '+(34+6*r)+'% 피해 · 폭발당 최대 3마리.'},
@@ -119,14 +121,15 @@ const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energy
 const cardSnapPercent=rank=>20+10*rank;
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
+const elementalSkills=['elementBurst','emberBloom'];
 const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','deathRoar','spectralCavalry','abyssJudgment'];
 let soulTimers=[], soulDrops=[], roarBuffTime=0;
 function soulRank(){return isDarkKnight()?(p.jobSkills?.soulHarvest||0):0;}
 const darkCutScale=1.5;
-function advancementSkills(){return isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function advancementSkills(){return isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
  if(isQiMaster())return qiPoints();
- if((!isWildcard()&&!isBreaker()&&!isDarkKnight())||p.level<30)return 0;
+ if((!isWildcard()&&!isBreaker()&&!isDarkKnight()&&!isElementalMaster())||p.level<30)return 0;
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-advancementSkills().reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
 }
 function initQiRanks(){for(const id of qiMasterSkills)p.jobSkills[id]=0;}

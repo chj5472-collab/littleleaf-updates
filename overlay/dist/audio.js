@@ -179,11 +179,36 @@ const leafSound=(()=>{
   noiseBurst(now+.008,.065,1850,last?.13:.085,'bandpass');
  }
  let lastEmber=-1,lastCardImpact=-1,lastCyclonePulse=-1;
+ let lastElementImpact=-1;
  function play(name){
   if(!ctx||ctx.state!=='running'||!prefs.effects||document.hidden)return;
   if(['heavySlash','stone','stoneFinal'].includes(name)){playImpact(name);return;}
   const at=ctx.currentTime;
   switch(name){
+  case 'elementMark':
+   tone(79,at,.13,.07,'sine',effects);tone(86,at+.055,.16,.06,'triangle',effects);return;
+  case 'element-fire':
+   lowImpact(at,.24,158,48,.23);noiseBurst(at,.44,1600,.30,'bandpass',.014,2300,540);
+   for(const delay of [.06,.14,.23])noiseBurst(at+delay,.04,3400,.12,'highpass');return;
+  case 'element-earth':
+   lowImpact(at,.28,126,36,.34);
+   for(const delay of [0,.06,.11,.20])noiseBurst(at+delay,.09,840,.23,'bandpass',.001,1500,320);return;
+  case 'element-ice':
+   noiseBurst(at,.15,3800,.18,'highpass',.003);
+   for(const [i,n] of [85,92,97,104].entries())tone(n,at+i*.039,.24,.095,'sine',effects,.002);return;
+  case 'element-volt':case 'elementArc':
+   for(const delay of [0,.023,.07])noiseBurst(at+delay,.038,3200,.18,'highpass',.001);
+   lowImpact(at,.12,520,85,.12);return;
+  case 'bloomKindle':
+   noiseBurst(at,.48,750,.24,'bandpass',.15,650,2400);
+   for(const delay of [0,.09,.18,.29])noiseBurst(at+delay,.035,3100,.11,'highpass');return;
+  case 'bloomVolley':
+   lowImpact(at,.32,180,48,.31);
+   for(const delay of [0,.065,.13])noiseBurst(at+delay,.27,1250,.22,'bandpass',.024,2200,540);return;
+  case 'elementSizzle':
+   if(at-lastElementImpact<.055)return;
+   lastElementImpact=at;lowImpact(at,.12,165,58,.16);
+   noiseBurst(at,.22,2200,.20,'bandpass',.004,2900,850);return;
   case 'breakerClang':
   case 'breakerClangHeavy':{
    const heavy=name==='breakerClangHeavy';
