@@ -6,6 +6,8 @@ const JOBS={
 };
 JOBS.water={name:'탄지로',weapon:'흑도',armor:'청류 대원복',def:2,hp:120,growth:4,color:'#80d6eb',description:'물결을 두른 검으로 싸우는 검객.',skills:['waterSurface', 'waterWheel', 'waterDance', 'waterTide', 'waterRain']};
 JOBS.fighter={name:'격투가',armor:'격투 수련복',def:2,hp:130,growth:5,color:'#ecd0a1',description:'주먹과 발을 쓰며 순보로 적의 빈틈을 파고드는 근접 전투.',skills:['fistChain','solidBody','galeKick','flashStep','skybreaker']};
+JOBS.mage.advancements={elementalMaster:{name:'엘리멘탈 마스터'}};
+function isElementalMaster(){return p.job==='mage'&&p.secondJob==='elementalMaster';}
 JOBS.warrior.advancements={darkKnight:{name:'다크나이트'}};
 function isDarkKnight(){return p.job==='warrior'&&p.secondJob==='darkKnight';}
 JOBS.fighter.advancements={qigong:{name:'기공사'},wildcard:{name:'와일드카드'},breaker:{name:'브레이커'}};
@@ -43,7 +45,7 @@ JOB_ITEMS.fighter={
 const qiMasterWeapons={handWrap:JOB_ITEMS.fighter.handWrap};
 const wildcardWeapons={leatherFist:JOB_ITEMS.fighter.leatherFist};
 const breakerWeapons={ironFist:JOB_ITEMS.fighter.ironFist};
-const currentWeapons=()=>isDarkKnight()?{greatsword:JOB_ITEMS.warrior.greatsword}:isQiMaster()?qiMasterWeapons:isWildcard()?wildcardWeapons:isBreaker()?breakerWeapons:(JOB_ITEMS[p.job]??{});
+const currentWeapons=()=>isElementalMaster()?{distanceStaff:JOB_ITEMS.mage.distanceStaff}:isDarkKnight()?{greatsword:JOB_ITEMS.warrior.greatsword}:isQiMaster()?qiMasterWeapons:isWildcard()?wildcardWeapons:isBreaker()?breakerWeapons:(JOB_ITEMS[p.job]??{});
 const currentArmor=()=>isQiMaster()||isWildcard()||isBreaker()?null:(JOBS[p.job]?.armor??null);
 const equippedWeapon=()=>currentWeapons()[p.equipment?.weapon];
 function applyQiMasterEquipment(){

@@ -113,6 +113,25 @@ async function verify(executablePath) {
         if(cards.length!==3||cards.some(card=>card.hidden||card.disabled))return false;
         document.querySelector('#chooseBreaker img').click();
         if(p.secondJob!=='breaker'||p.equipment.weapon!=='ironFist')return false;
+        p.job='mage';p.secondJob=null;initializeCharacterState();openMenu('secondJob');
+        const mageCards=document.querySelectorAll('#advancementCards button.character-card:not([hidden])');
+        if(mageCards.length!==1)return false;
+        if(mageCards[0].id!=='chooseElemental')return false;
+        await mageCards[0].querySelector('img').decode();
+        mageCards[0].click();
+        if(!isElementalMaster()||p.equipment.weapon!=='distanceStaff')return false;
+        const previousGender=custom.gender;
+        for(const gender of ['male','female']){
+          custom.gender=gender;
+          await Promise.all(playerEntryImages().map(image=>image.decode()));
+          const context=document.createElement('canvas').getContext('2d');
+          for(const kind of ['basic','punch','rock','magicBolt','fireball','frostNova','meteor']){
+            for(let phase=0;phase<12;phase++){
+              if(!drawMageMotion(context,100,100,.85,0,{kind,elapsed:phase/12,duration:1,dir:1}))return false;
+            }
+          }
+        }
+        custom.gender=previousGender;
         p.job='warrior';p.secondJob=null;initializeCharacterState();openMenu('secondJob');
         const warriorCards=document.querySelectorAll('#advancementCards button.character-card:not([hidden])');
         if(warriorCards.length!==1||warriorCards[0].id!=='chooseDarkKnight')return false;
