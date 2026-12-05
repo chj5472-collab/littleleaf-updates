@@ -547,8 +547,8 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images.push(...['portal','flight','impact','burn'].map(part=>portraitLayer('fireball-'+part,'mage')));
   if(hasBasicBolt(weapon))images.push(...['glint','rune','flight','impact'].map(part=>staffBoltArt(part,weapon==='distanceStaff',weapon==='spellbook',weapon==='orb')));
  }else if(isDarkKnight()){
-  images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire','grasp','shadow-blade','roar',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
-  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'),portraitLayer('soul-crossfire','dark-knight'),portraitLayer('grasp-wave','dark-knight'),portraitLayer('soul-grasp-wave','dark-knight'),portraitLayer('shadow-blades','dark-knight'),portraitLayer('soul-shadow-blades','dark-knight'),portraitLayer('roar-spirit','dark-knight'));
+  images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire','grasp','shadow-blade','roar','cavalry',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
+  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'),portraitLayer('soul-crossfire','dark-knight'),portraitLayer('grasp-wave','dark-knight'),portraitLayer('soul-grasp-wave','dark-knight'),portraitLayer('shadow-blades','dark-knight'),portraitLayer('soul-shadow-blades','dark-knight'),portraitLayer('roar-spirit','dark-knight'),...[0,1,2].map(i=>portraitLayer('cavalry-'+i,'dark-knight')));
   const combat=['down-v2','up-v2','ironGuard','megaSlash','doubleAttack','twinMoon-v2'];
   images.push(...combat.map(id=>portraitLayer(gender+'-greatsword-'+id,'warrior')));
   images.push(...['greatsword-trail','double-trail','mega-charge-v2'].map(id=>portraitLayer(id,'warrior')));
@@ -1927,6 +1927,7 @@ if(action?.spinWeapon)drawTwinMoonGale(action,true);
 drawAdvancement();
 if(action?.kind==='waterRain')drawRainTrail(ctx,action);
 for(const f of jobFX){
+ if(f.kind==='spectralCavalry')drawCavalry(f);
  if(f.kind==='twinPunch'||f.kind==='twinEruption')drawTwinImpactEffect(f,1-f.life/f.max);
 }
 const flashRemaining=playerHitFlashUntil-time;

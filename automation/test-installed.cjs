@@ -70,7 +70,7 @@ async function verify(executablePath) {
         return pcm.reduce((sum, value) => sum + value * value, 0);
       }
       return {measureCue,enableCutinAudio,start,play,`);
-    const cues = ['groundScrape','groundBurst','breakerClang','breakerClangHeavy','breakerDrive','breakerJab','breakerDetonate','cardSnap','cardSpinSweep','cardOrbitDeal','cardWhistle','cardSalvo',
+    const cues = ['cavalryPortal','cavalryHooves','cavalrySmoke','groundScrape','groundBurst','breakerClang','breakerClangHeavy','breakerDrive','breakerJab','breakerDetonate','cardSnap','cardSpinSweep','cardOrbitDeal','cardWhistle','cardSalvo',
       'cardBurst','cardTempoReady','cardRicochet','cardCycloneThrow','cardCycloneWind'];
     const energies = await page.evaluate(`(async () => { ${offlineSource}
       const results = [];
@@ -309,6 +309,25 @@ async function verify(executablePath) {
       if(soulTimers.length!==20||Math.abs(basicPower()/base-1.2)>.00001)throw Error('Roar buff expiry');
     });
     console.log('PASS: installed roar sprites, cast, surrounding damage, 20 souls and timed buff.');
+    await page.evaluate(async () => {
+      for(const [name,w,h] of [['male-cavalry',1024,224],['female-cavalry',1024,224],
+        ...[0,1,2].map(i=>['cavalry-'+i,1280,576]),['cavalry-icon',96,96]]){
+        const img=new Image();img.src='assets/dark-knight/'+name+'.webp';await img.decode();
+        if(img.naturalWidth!==w||img.naturalHeight!==h)throw Error('Cavalry sheet: '+name);
+      }
+      for(const dir of [-1,1]){
+        p.dir=dir;p.x=800;p.y=GROUND;p.mp=300;p.jobSkills.spectralCavalry=1;
+        action=null;cool=0;jobCooldowns={};jobEvents=[];jobFX=[];soulTimers=[];roarBuffTime=0;
+        mobs=[120,440,-360,950].map(dx=>Object.assign(spawn(p.x+dx*dir),{x:p.x+dx*dir,y:p.y,alive:true,hp:100000,maxHP:100000}));
+        const amount=basicPower()*1.2;
+        if(!castJobSkill('spectralCavalry'))throw Error('Cavalry cast');
+        action.elapsed=action.impactAt;applyHit(action);
+        if(jobFX.length!==3||jobFX.some((f,i)=>f.age!==-i*.32||(f.x-p.x)*dir>=0))throw Error('Cavalry portal or stagger');
+        for(let i=0;i<180;i++)updateJobCombat(1/60);
+        if(jobFX.some(f=>f.kind==='spectralCavalry')||mobs.some((m,i)=>Math.abs(m.hp-(100000-(i<2?3*amount:0)))>.001))throw Error('Cavalry charge damage or expiry');
+      }
+    });
+    console.log('PASS: installed cavalry sprites, stagger, both directions, three piercing hits and smoke expiry.');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();

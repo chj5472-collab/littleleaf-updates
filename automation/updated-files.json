@@ -1,11 +1,17 @@
 {
-  "dist/adventurer.js": "7ee4419cb372f7892d4f51b0cca8a4aa5908ba185d2f1679f313c2bcba372226",
+  "dist/adventurer.js": "8db1e3ceb6abfa7f5f659ea0a8479c7824bd71450c5521f1d72acdb026af175a",
+  "dist/assets/dark-knight/cavalry-0.webp": "d1eee55cab39157cc9cbbb10cc9ec9590797a7d033fbd04ada16755fde82cb56",
+  "dist/assets/dark-knight/cavalry-1.webp": "5fc61c423ca30b978c492d9190035a1c9c3665ad695d1ba682eb30ad310784f0",
+  "dist/assets/dark-knight/cavalry-2.webp": "f6f81e45605ca873ec56953fc7cdaa17bab35fef1a20069cd2c419c77bdcc8a3",
+  "dist/assets/dark-knight/cavalry-icon.webp": "d8e02a0395336d7b8fe3c1405ed692f075d5b99f1381a1004041893b2dcb4fe4",
+  "dist/assets/dark-knight/female-cavalry.webp": "1407ac4e00aa84567d5742657a4691a775eca3af5faac91fef4aca14e5186f85",
   "dist/assets/dark-knight/female-grasp.webp": "c013c31df5a77c019a01cfa00cca6078e95d955bd2be01832bf27a36aea0f508",
   "dist/assets/dark-knight/female-roar.webp": "c792cc31706ebb982fbfaa00ec980c76eabfb4ee20c7386cee8063caf1617513",
   "dist/assets/dark-knight/female-shadow-blade.webp": "30fa809f667552547d46c7ddd3de6c1ceb7eb21d6d69c82dd1179613ce06d902",
   "dist/assets/dark-knight/female-side.webp": "1f8bda4804a2efc3eebd1a9fa75f204a87ef456f9634761f33bb72658996dcc4",
   "dist/assets/dark-knight/grasp-icon.webp": "13b1db11bffae873fb347bbbf5a4b7298515d09150141e7d30ba24e882f8d4d4",
   "dist/assets/dark-knight/grasp-wave.webp": "de31f3c81ccd7cb5737088059d48036e063247caae0edf0d8e3075e85c5b0da3",
+  "dist/assets/dark-knight/male-cavalry.webp": "e381753a6b17f23a57ef5ec718b025b7c514bc1068ef8d7161acdb4bd311a2b3",
   "dist/assets/dark-knight/male-grasp.webp": "b57b3a4747edd67e7427eef13d0c1f81f1af24265f1551aed69367510c90d0a6",
   "dist/assets/dark-knight/male-roar.webp": "193c4bbade22ec6d243a0b573630f057753ea8a068ebdc055fe859f63924cffd",
   "dist/assets/dark-knight/male-shadow-blade.webp": "c51f0024af50ab3da26364163fde60a6f0887d67a2a0a6ed25e72bb402047168",
@@ -17,9 +23,9 @@
   "dist/assets/dark-knight/soul-crossfire.webp": "151e2d4c37643e66beae2ec46b276ec5700c431a7e68059f7a1711795af5a66d",
   "dist/assets/dark-knight/soul-grasp-wave.webp": "70c60e33a5dc8020fa8dd1b4712a9445f843e85a8f41dd9caf7f90a1a2632e9c",
   "dist/assets/dark-knight/soul-shadow-blades.webp": "e54ea66a9743d04752a940bd078e19f40a19f1e4f808e269bd5f6ac3c2821b62",
-  "dist/audio.js": "bf2f9ea3b0ed1a970a957ab89c83ce12cef49b23084530f75c9c9abb0d3c640c",
-  "dist/game.js": "089ba6bb4c209283c61f2b182c976ffc492f858b176384cd66ae424c08aea490",
-  "dist/jobs-data.js": "1074cf6ee57ec8837d3a25f2435c4211140457ad2f9f1254aaf08e6cda3fbbc6",
-  "dist/jobs.js": "245a8749d6175056cdee32c598b2a354fa626aa67c75b61a6213af3cc2973e62",
-  "dist/ui.js": "14b3e4b8a77ef8690bfcc48a0430b18f88de8bfd28b9c55d10394aba149e4f0e"
+  "dist/audio.js": "9d65752d8f2ec0652344433659ef193f34618874640ce6309310a19734185bb5",
+  "dist/game.js": "84c8e64e8c43b047ec1bee4e068b2b307dcacd0442c3cf20fc65bebcb6de58ef",
+  "dist/jobs-data.js": "fd1d32006ded71b125d17f80b20d064c65ca2775bedf88c16211ca2f9e10f665",
+  "dist/jobs.js": "f419dc088e083d95f84d74a81d6d72df1642bce6aaf814d35539bdde02603e3c",
+  "dist/ui.js": "d0ef1b1665558ee9c9276ccf4642f66b6764222baf877a5af605cafcab4edc47"
 }

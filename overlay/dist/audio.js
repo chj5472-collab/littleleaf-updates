@@ -423,6 +423,17 @@ const leafSound=(()=>{
     tone([97,105,89,101,95,86][i],at+delay,.15,.055-i*.006,'triangle',effects,.003);
    });
    return;
+  case 'cavalryPortal':
+   noiseBurst(at,.52,560,.21,'bandpass',.08,1050,170);
+   lowImpact(at+.10,.48,138,34,.24);tone(36,at,.49,.08,'sawtooth',effects,.08);return;
+  case 'cavalryHooves':
+   [0,.082].forEach((delay,i)=>{
+    lowImpact(at+delay,.115,150-i*22,56,.16-i*.025);
+    noiseBurst(at+delay,.043,1150+i*340,.11,'bandpass');
+   });return;
+  case 'cavalrySmoke':
+   noiseBurst(at,.39,3300,.18,'bandpass',.012,3100,520);
+   noiseBurst(at+.08,.32,960,.09,'lowpass');return;
   case 'deathRoar':
    lowImpact(at,.82,128,38,.30);
    noiseBurst(at,.56,520,.22,'bandpass');

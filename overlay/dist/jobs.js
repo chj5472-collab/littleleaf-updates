@@ -88,6 +88,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};empowerWithSouls(action);if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
  }
+ if(id==='spectralCavalry'){action.duration=.66;action.impactAt=.28;return true;}
  if(id==='deathRoar'){
   // Start on the open-mouth frame. Resolve the whole pulse on this input.
   Object.assign(action,{duration:1.12,elapsed:roarOnset,hit:true,originX:p.x,originY:p.y});
@@ -295,6 +296,15 @@ const crossfireStartOffset=20;
 const crossfireHitScale=1.5;
 const crossfireVisualScale=2.25;
 function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=a.soulPower??basicPower(),dir=a.dir,x=p.x,y=p.y;
+ if(id==='spectralCavalry'){
+  leafSound.play('cavalryPortal');
+  for(let i=0;i<3;i++){
+   const delay=i*.32;
+   jobFX.push({kind:id,x:x-dir*150,y,dir,age:-delay,life:cavalryEnd+delay,
+    max:cavalryEnd+delay,amount:power*(1+.2*r),struck:new Set()});
+  }
+  return;
+ }
  if(id==='crossfire'){
   jobFX.push({kind:id,empowered:!!a.soulPower,x:x+dir*crossfireStartOffset,y:y-65,dir,life:.85,max:.85,targets:new Set(),amount:power*(160+20*r)/100});
   leafSound.play('crossfireRelease');
@@ -488,6 +498,37 @@ function drawGrasp(a){
  ctx.save();ctx.translate(x,y);ctx.scale(a.dir*scale,scale);
  ctx.drawImage(image,graspFrame(a.elapsed)*320,0,320,240,-160,-232,320,240);ctx.restore();
 }
+const cavalryEntry=.48,cavalryFade=1.7,cavalryEnd=2.18;
+function cavalryTravel(age){return Math.max(0,age-cavalryEntry)*590;}
+function advanceCavalry(f,dt){
+ const previous=f.age;
+ f.age+=dt;
+ if(f.age<cavalryEntry)return;
+ if(previous<cavalryFade){
+  const start=cavalryTravel(previous),end=cavalryTravel(Math.min(f.age,cavalryFade));
+  for(const m of mobs){
+   const distance=(m.x-f.x)*f.dir;
+   if(!m.alive||f.struck.has(m)||distance<start-40||distance>end+85||Math.abs(m.y-f.y)>106)continue;
+   f.struck.add(m);damageMob(m,f.kind,f.dir,f.amount,.16,false);
+  }
+  const beat=t=>Math.floor((t-cavalryEntry)/.39);
+  if(beat(Math.min(f.age,cavalryFade))>beat(previous))leafSound.play('cavalryHooves');
+  if(f.age>=cavalryFade)leafSound.play('cavalrySmoke');
+ }
+}
+function drawCavalry(f){
+ if(f.age<0)return;
+ const age=f.age;
+ const frame=age<cavalryEntry?Math.min(7,Math.floor(age/.06)):
+  age<cavalryFade?8+Math.floor((age-cavalryEntry)/.065)%8:
+  16+Math.min(7,Math.floor((age-cavalryFade)/.06));
+ const image=portraitLayer('cavalry-'+Math.floor(frame/8),'dark-knight');
+ if(!image.naturalWidth)return;
+ // A fully visible rider spans about 168 source pixels from hoof to helm.
+ const scale=2.5*124*fieldArtScale.player/168;
+ ctx.save();ctx.translate(f.x+f.dir*cavalryTravel(age),f.y);ctx.scale(f.dir*scale,scale);
+ ctx.drawImage(image,frame%4*320,Math.floor(frame%8/4)*288,320,288,-160,-253,320,288);ctx.restore();
+}
 function advanceCrossfire(wave,dt){
  const previous=wave.x;
  wave.x+=wave.dir*680*Math.min(dt,wave.life);
@@ -499,7 +540,7 @@ function advanceCrossfire(wave,dt){
   damageMob(mob,'crossfire',wave.dir,wave.amount);
  }
 }
-function updateJobCombat(dt){updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
+function updateJobCombat(dt){updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
  if(e.kind==='ironRound')detonateIronRound(e);if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
 function incomingDamage(raw){return Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));}
 function redlineSheet(page){
@@ -619,7 +660,7 @@ function drawJobCombat(){
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
  if(f.kind==='crossfire'){drawCrossfire(f.empowered?5+Math.min(6,Math.floor(t*7)):5+Math.floor(t*12)%3,f.x,f.y,dir,f.empowered);continue;}
- if(f.kind==='twinPunch'||f.kind==='twinEruption')continue;
+ if(f.kind==='spectralCavalry'||f.kind==='twinPunch'||f.kind==='twinEruption')continue;
  if(f.kind==='redlineWave'){
   drawRedlineWave(f,t);
   continue;
