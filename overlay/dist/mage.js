@@ -56,6 +56,8 @@ function drawMageMotion(g,x,y,scale,walk,pose){
  if(motion==='meteor'&&p.equipment?.weapon==='staff')motion='frostNova';
  if(motion==='earthBarrage'&&isElementalMaster()){
   frame=earthBarrageFrame(pose);
+ }else if(motion==='lightningJudgment'&&isElementalMaster()){
+  frame=lightningJudgmentFrame(pose);
  }else if(elementalCasts.includes(motion)&&isElementalMaster()){
   frame=Math.min(5,Math.floor(6*pose.elapsed/pose.duration));
  }else if(motion==='meteor'&&p.equipment?.weapon==='distanceStaff'){
@@ -116,13 +118,14 @@ function drawMageMotion(g,x,y,scale,walk,pose){
  if(p.equipment?.weapon==='spellbook'&&motion==='idle')referenceHeight=276;
  if(p.equipment?.weapon==='spellbook'&&motion==='basic')referenceHeight=female?408:411;
  if(p.equipment?.weapon==='spellbook'&&motion==='magicBolt')referenceHeight=female?410:411;
- const elementalHeight=motion==='earthBarrage'?(female?245:247):205;
+ const anchoredElemental=motion==='earthBarrage'||motion==='lightningJudgment';
+ const elementalHeight=anchoredElemental?(female?245:247):205;
  const unit=124*scale/(.85*(elemental?elementalHeight:referenceHeight));
  g.save();
  g.translate(x,y);
  g.scale(pose?.dir??p.dir,1);
  g.imageSmoothingEnabled=false;
- const anchorX=motion==='earthBarrage'?136:cell/2;
+ const anchorX=anchoredElemental?136:cell/2;
  g.drawImage(sheet,frame*cell,0,cell,cell,-anchorX*unit,-(cell-8)*unit,cell*unit,cell*unit);
  if(pose?.staffBolt&&motion==='basic')drawStaffCast(g,frame,female,scale);
  g.restore();
@@ -552,6 +555,7 @@ function elementFlight(element,origin,target,a,visited){
  queueElementFx({phase:'flight',element,x:origin.x,y:origin.y,target,dir:a.dir,amount:a.amount,visited},duration);
 }
 function startElementSkill(a,target){
+ if(a.kind==='lightningJudgment'){startLightningJudgment(a,target);return;}
  if(a.kind==='earthBarrage'){startEarthBarrage(a);return;}
  if(a.kind==='glacierRain'){
   a.duration=.95;a.impactAt=.49;leafSound.play('glacierWind');return;
@@ -564,6 +568,7 @@ function startElementSkill(a,target){
  }else leafSound.play('bloomKindle');
 }
 function releaseElementSkill(a,rank){
+ if(a.kind==='lightningJudgment'){releaseLightningJudgment(a,rank);return;}
  if(a.kind==='earthBarrage'){releaseEarthBarrage(a,rank);return;}
  if(a.kind==='glacierRain'){releaseGlacierRain(a,rank);return;}
  a.amount=basicPower()*(1.05+.18*rank);
@@ -606,6 +611,7 @@ function releaseGlacierRain(a,rank){
  }
 }
 function advanceElementFx(f,dt){
+ if(advanceLightningJudgmentFx(f,dt))return;
  if(advanceEarthBarrageFx(f,dt))return;
  if(f.phase==='glacierFall'){
   // Play the falling cue at the delayed launch, not during the earlier casting pose.
@@ -636,13 +642,14 @@ function advanceElementFx(f,dt){
  }
 }
 function drawElementCast(a){
- if(a.kind==='earthBarrage')return;
+ if(a.kind==='earthBarrage'||a.kind==='lightningJudgment')return;
  if(a.hit)return;
  const t=Math.min(.999,a.elapsed/a.impactAt);
  if(a.kind==='emberBloom'){elementalArt('bloom',Math.floor(t*4),a.x,a.y,26+104*t);return;}
  if(a.target?.alive)elementalArt(a.element,0,a.target.x,elementAimY(a.target),55+t*26);
 }
 function drawElementFx(f,t){
+ if(drawLightningJudgmentFx(f,t))return;
  if(drawEarthBarrageFx(f,t))return;
  if(f.phase==='glacierFall'){
   const u=(f.max*t-f.delay)/f.fall;if(u<0)return;

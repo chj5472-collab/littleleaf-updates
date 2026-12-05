@@ -543,7 +543,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images=views.map(view=>mageAppearanceImage(view,weapon));
   if(isElementalMaster()&&weapon==='distanceStaff'){
    images.push(...elementalCasts.map(view=>mageAppearanceImage(view,weapon)));
-   images.push(...['prism-beam','stone-chip','fx-bloom','fx-glacier','earth-circle','fx-earth-barrage',...burstElements.map(el=>'fx-'+el)].map(id=>portraitLayer(id,'elemental-master')));
+   images.push(...['prism-beam','stone-chip','fx-bloom','fx-glacier','earth-circle','fx-earth-barrage','lightning-circle','fx-lightning-strike','fx-lightning-shock',...burstElements.map(el=>'fx-'+el)].map(id=>portraitLayer(id,'elemental-master')));
   }
   images.push(...['portal','flight','impact'].map(part=>portraitLayer('magic-bolt-'+part,'mage')));
   images.push(portraitLayer('meteor-effects','mage'));
@@ -609,6 +609,7 @@ function cameraForPlayer(){
  return Math.max(0,Math.min(WORLD-W,normal+(target-normal)*blend));
 }
 function loadMap(index,fromRight=false,testVisit=null){
+ clearElementalShocks();
  ironRounds=0;ironRoundsArmed=false;breakerNextStrike=0;pistonStacks=pistonSeconds=grabFollowSeconds=0;grabFollowTarget=null;
  closeSpiritCutin();
  secondJobTestVisit=testVisit;
@@ -1028,7 +1029,7 @@ if(kind==='waterSurface'||kind==='waterWheel'){
  fx(kind+'SplashHit',m.x,m.y-height*.5,dir,kind==='waterWheel'?.34:.22);
 }
 if(kind==='lightning')m.shock=.36;
-m.hp=Math.max(0,m.hp-amount);if(kind!=='burn'){if(m.oniStrike!=null)m.oniStrike=null;if(sound&&kind!=='fireball')leafSound.play(kind==='lightning'?'magicBoltImpact':kind==='piercing'?'pierceHit':kind==='arrow'?'arrowImpact':kind==='punch'?'adventurerPunchHit':kind==='rock'?'adventurerRockHit':'hit');const strong=['punch','megaSlash','earthQuake','meteor'].includes(kind);m.stun=Math.max(m.stun||0,stun);m.hurt=.32;m.knock=dir*(strong?470:kind==='rock'?260:200);m.recoil=strong?17:9;}floats.push({x:m.x,y:m.y-75-numberOffset,t:1,damage:'monster',txt:String(Math.round(amount)),color:kind==='burn'?'#f69b55':amount>40?'#efaa55':kind==='rock'?'#b9d8ef':'#fff5cf'});if(m.hp<=0){offerSoul(m);m.cardStacks=0;m.alive=false;m.t=7;m.death=monsterDeathDuration(m);m.oniStrike=null;if(m.king){defeatKingSlime();return;}if(m.kingMinion)return;dropRewards(m);p.kills++;if(p.questAccepted[p.map]&&!p.rewards[p.map])p.mapKills[p.map]++;gainXP(m.xp);save();}}
+m.hp=Math.max(0,m.hp-amount);if(kind!=='burn'){if(m.oniStrike!=null)m.oniStrike=null;if(sound&&kind!=='fireball')leafSound.play(kind==='lightning'?'magicBoltImpact':kind==='piercing'?'pierceHit':kind==='arrow'?'arrowImpact':kind==='punch'?'adventurerPunchHit':kind==='rock'?'adventurerRockHit':'hit');const strong=['punch','megaSlash','earthQuake','meteor'].includes(kind);m.stun=Math.max(m.stun||0,stun);m.hurt=.32;m.knock=dir*(strong?470:kind==='rock'?260:200);m.recoil=strong?17:9;}floats.push({x:m.x,y:m.y-75-numberOffset,t:1,damage:'monster',txt:String(Math.round(amount)),color:kind==='burn'?'#f69b55':amount>40?'#efaa55':kind==='rock'?'#b9d8ef':'#fff5cf'});if(m.hp<=0){delete m.elementalShock;offerSoul(m);m.cardStacks=0;m.alive=false;m.t=7;m.death=monsterDeathDuration(m);m.oniStrike=null;if(m.king){defeatKingSlime();return;}if(m.kingMinion)return;dropRewards(m);p.kills++;if(p.questAccepted[p.map]&&!p.rewards[p.map])p.mapKills[p.map]++;gainXP(m.xp);save();}}
 function launchRock(dir,reach,height,amount){
  const scale=fieldArtScale.player;
  projectiles.push({kind:'rock',amount,x:p.x+dir*reach*scale,y:p.y-height*scale,
@@ -1211,6 +1212,7 @@ function hud(){
 function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const backstepping=action?.kind==='windStep';if(action){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
+ if(action.kind==='lightningJudgment')advanceLightningJudgment(action,previousElapsed);
  if(action.kind==='deadHand'&&action.target.alive){
   action.targetX=action.target.x;action.targetY=action.target.y;
   if(previousElapsed<.55&&action.elapsed>=.55)leafSound.play('cardSnap');

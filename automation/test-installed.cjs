@@ -84,6 +84,9 @@ async function verify(executablePath) {
     const earthAudio = require('./test-earth-audio.cjs');
     const earthMetrics = await page.evaluate(earthAudio.browserExpression());
     console.log('PASS installed earth audio PCM, dense barrage peak, onset, tail, and mute:', JSON.stringify(earthMetrics));
+    const lightningAudio = require('./test-lightning-audio.cjs');
+    const lightningMetrics = await page.evaluate(lightningAudio.browserExpression());
+    console.log('PASS installed lightning audio PCM, eight-target volume, onset, tails and mute:', JSON.stringify(lightningMetrics));
     const duration = await page.evaluate(async () => {
       const bytes = await (await fetch('assets/music/fern-and-feather.mp3')).arrayBuffer();
       const ctx = new AudioContext();
@@ -128,14 +131,15 @@ async function verify(executablePath) {
         if(!learnJobSkill('emberBloom')||!activeJobSkills().includes('emberBloom'))return false;
         if(!learnJobSkill('glacierRain')||!activeJobSkills().includes('glacierRain'))return false;
         if(!learnJobSkill('earthBarrage')||!activeJobSkills().includes('earthBarrage'))return false;
+        if(!learnJobSkill('lightningJudgment')||!activeJobSkills().includes('lightningJudgment'))return false;
         const previousGender=custom.gender;
         for(const gender of ['male','female']){
           custom.gender=gender;
           await Promise.all(playerEntryImages().map(image=>image.decode()));
           const context=document.createElement('canvas').getContext('2d');
-          for(const kind of ['basic','punch','rock','magicBolt','fireball','frostNova','meteor','elementBurst','emberBloom','glacierRain','earthBarrage']){
+          for(const kind of ['basic','punch','rock','magicBolt','fireball','frostNova','meteor','elementBurst','emberBloom','glacierRain','earthBarrage','lightningJudgment']){
             for(let phase=0;phase<12;phase++){
-              const duration=kind==='earthBarrage'?3.35:1;
+              const duration=kind==='earthBarrage'?3.35:kind==='lightningJudgment'?2.08:1;
               for(const dir of [-1,1])if(!drawMageMotion(context,100,100,.85,0,{kind,elapsed:phase/12*duration,duration,dir}))return false;
             }
           }
@@ -155,6 +159,55 @@ async function verify(executablePath) {
       }
     });
     assert.equal(breakerCard,true);
+    const lightning = await page.evaluate(async () => {
+      const key=characterSlotKey(activeCharacterSlot),saved=localStorage.getItem(key),gender=custom.gender;
+      const sound=leafSound.play;
+      try {
+        p.job='mage';p.secondJob='elementalMaster';p.level=60;p.equipment={weapon:'distanceStaff',armor:true};
+        p.jobSkills={lightningJudgment:5};initializeCharacterState();loadMap(2);
+        const poses=[0,.18,.34,.52,.76,1.15,1.43,1.75];let rendered=0;
+        for(const sex of ['male','female']){
+          custom.gender=sex;await Promise.all(playerEntryImages().map(image=>image.decode()));
+          const canvas=document.createElement('canvas');canvas.width=360;canvas.height=360;
+          const g=canvas.getContext('2d');
+          for(const dir of [-1,1])for(const elapsed of poses){
+            g.clearRect(0,0,360,360);
+            if(!drawMageMotion(g,180,320,.85,0,{kind:'lightningJudgment',elapsed,duration:2.08,dir}))throw Error('Lightning motion missing');
+            const rgba=g.getImageData(0,0,360,360).data;
+            let visible=0;for(let i=3;i<rgba.length;i+=4)if(rgba[i]>32)visible++;
+            if(visible<600)throw Error('Blank lightning frame');rendered++;
+          }
+        }
+        const icon=new Image();icon.src=jobSkillIcon('lightningJudgment');await icon.decode();
+        if(icon.naturalWidth!==240||icon.naturalHeight!==240)throw Error('Lightning icon size');
+        const dimensions={'lightning-circle':[1254,1254],'fx-lightning-strike':[3392,552],'fx-lightning-shock':[3552,444]};
+        for(const [name,size] of Object.entries(dimensions)){
+          const image=portraitLayer(name,'elemental-master');
+          if(image.naturalWidth!==size[0]||image.naturalHeight!==size[1])throw Error('Lightning texture dimensions: '+name);
+        }
+        custom.gender='male';p.x=400;p.y=GROUND;p.vx=p.vy=0;p.dir=1;p.mp=maxMP();p.hp=maxHP();
+        cam=cameraForPlayer();menuOpen=null;action=null;cool=0;jobCooldowns={};immune=9999;
+        mobs=Array.from({length:10},(_,i)=>({...spawn(590+i*55),x:590+i*55,home:590+i*55,y:GROUND,base:GROUND,hp:1e8,maxHP:1e8,alive:true,stun:20,knock:0}));
+        const cues=[];leafSound.play=name=>cues.push(name);
+        if(!castJobSkill('lightningJudgment'))throw Error('Lightning cast rejected');
+        function advance(seconds){while(seconds>1e-8){const dt=Math.min(.01,seconds);update(dt);seconds-=dt;}}
+        advance(1.28);
+        if(mobs.some(m=>m.hp!==1e8))throw Error('Lightning damage before contact');
+        advance(.04);
+        const struck=mobs.filter(m=>m.hp<1e8);
+        if(struck.length!==8||struck.some(m=>m.elementalShock?.element!=='volt'))throw Error('Lightning target cap or shock state');
+        if(cues.filter(name=>name==='lightningStrike').length!==1||cues.filter(name=>name==='hit').length!==1)throw Error('Lightning sound multiplied by targets');
+        draw();
+        advance(4.1);
+        if(mobs.some(m=>m.elementalShock)||jobFX.some(f=>f.phase==='lightningTarget'))throw Error('Lightning cleanup');
+        return {rendered,targets:struck.length,icon:'240x240',expired:true};
+      } finally {
+        leafSound.play=sound;custom.gender=gender;
+        localStorage.setItem(key,saved);restoreCharacterSlot(activeCharacterSlot);initializeCharacterState();loadMap(p.map);
+      }
+    });
+    assert.equal(lightning.rendered,32);
+    console.log('PASS installed lightning images, 32 native motion frames, icon, eight-target combat and shock expiry:',JSON.stringify(lightning));
     const ultimate = await page.evaluate(async () => {
       for (const gender of ['female','male']) {
         const audio = new AudioContext();

@@ -181,6 +181,7 @@ const leafSound=(()=>{
  let lastEmber=-1,lastCardImpact=-1,lastCyclonePulse=-1;
  let lastGlacierFall=-1,lastGlacierBreak=-1;
  let lastEarthGate=-Infinity,lastEarthLaunch=-Infinity,lastEarthImpact=-Infinity;
+ let lastLightningCharge=-Infinity,lastLightningStrike=-Infinity,lastLightningShock=-Infinity;
  let lastElementImpact=-1;
  function play(name){
   if(!ctx||ctx.state!=='running'||!prefs.effects||document.hidden)return;
@@ -228,6 +229,38 @@ const leafSound=(()=>{
    for(const [i,delay] of [.05,.105,.17].entries())
     noiseBurst(at+delay+Math.random()*.012,.038,1300+Math.random()*1800,
      .055-i*.016,'bandpass',.002);
+   return;
+  }
+  case 'lightningCharge':
+   if(at+.000001<lastLightningCharge+.8)return;
+   lastLightningCharge=at;
+   // A rising electrical field belongs to the cast, not to each overhead circle.
+   noiseBurst(at,.46,580,.10,'bandpass',.14,2400,4200);
+   noiseBurst(at+.19,.25,3500,.035,'highpass',.04,4800,6200);
+   lowImpact(at,.32,150,74,.055);
+   for(const [i,n] of [79,86,91].entries())tone(n,at+.08+i*.105,.24,.020-i*.003,'sine',effects,.035);
+   for(const delay of [.11,.24,.37])noiseBurst(at+delay,.036,4200,.035,'highpass',.001);
+   return;
+  case 'lightningStrike':
+   if(at+.000001<lastLightningStrike+.65)return;
+   lastLightningStrike=at;
+   // One snap and a low thunder tail cover a simultaneous eight-target impact.
+   noiseBurst(at,.038,5200,.22,'highpass',.001);
+   lowImpact(at+.006,.48,124,31,.24);
+   noiseBurst(at+.014,.19,1250,.15,'bandpass',.003,2350,330);
+   noiseBurst(at+.075,.42,280,.14,'lowpass',.035,620,105);
+   noiseBurst(at+.22,.33,180,.07,'lowpass',.04,260,80);
+   noiseBurst(at+.095,.06,3100,.06,'highpass',.001);
+   return;
+  case 'lightningShock':{
+   if(at+.000001<lastLightningShock+.45)return;
+   lastLightningShock=at;
+   // Short restrained crackles can repeat without masking the next attack.
+   const pitch=.92+Math.random()*.16;
+   noiseBurst(at,.032,3800*pitch,.065,'highpass',.001);
+   noiseBurst(at+.058,.027,4900*pitch,.040,'highpass',.001);
+   noiseBurst(at+.112,.035,2900*pitch,.028,'bandpass',.001,4600*pitch,1700*pitch);
+   lowImpact(at,.09,740*pitch,170*pitch,.022);
    return;
   }
   case 'glacierWind':

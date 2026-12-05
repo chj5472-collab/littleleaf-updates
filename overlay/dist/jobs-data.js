@@ -99,6 +99,7 @@ Object.assign(JOB_SKILLS,{
  seasonCrown:{name:'사계의 왕관',icon:'elemental-master/icon-crown',min:30,max:5,type:'passive',desc:r=>'원소 폭발 네 속성 적중 시 프리즘 광선 마지막 타격이 주변 최대 4마리에게 굴절 · 갈래당 공격력 '+(30+10*r)+'% · 만렙 시 상시 공격력 +10%'},
  elementBurst:{name:'원소 폭발',icon:'elemental-master/icon-fire',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'불 → 땅 → 얼음 → 전기 순환 · 점화 전파 / 돌 파편 / 감속과 얼음 파편 / 연쇄 전류 · 타격당 '+(105+18*r)+'%'},
  glacierRain:{name:'빙하 폭우',icon:'elemental-master/icon-glacier',min:30,max:5,mp:28,cd:10,type:'active',desc:r=>'화면 안에 얼음 덩어리가 대각선으로 쏟아져 최대 10마리에게 공격력 '+(160+22*r)+'% 피해'},
+ lightningJudgment:{name:'낙뢰 심판',icon:'elemental-master/icon-lightning-judgment',min:30,max:5,mp:36,cd:14,type:'active',desc:r=>'화면 안 최대 8마리의 머리 위 마법진에서 낙뢰 · 공격력 '+(260+48*r)+'% 피해 · 4초 감전 원소 상태 · 시전 중 이동 불가'},
  earthBarrage:{name:'대지 포화',icon:'elemental-master/icon-earth-barrage',min:30,max:5,mp:32,cd:12,type:'active',desc:r=>'등 뒤의 회전 마법진에서 전방으로 바위 연사 · 최대 6마리에게 8회까지 타격 · 타격당 공격력 '+(40+6*r)+'% · 시전 중 이동 불가'},
  emberBloom:{name:'화염 개화',icon:'elemental-master/icon-bloom',min:30,max:5,mp:22,cd:7,type:'active',desc:r=>'전방의 불씨를 키워 주변 최대 8마리에게 파이어볼을 한 발씩 발사 · '+(105+18*r)+'% 피해와 3초 점화'},
  crossfire:{name:'흑염십자참',icon:'dark-knight/crossfire-icon',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'전방으로 불타는 X자 검기를 날려 관통 · 공격력 '+(160+20*r)+'%'},
@@ -124,7 +125,7 @@ const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energy
 const cardSnapPercent=rank=>20+10*rank;
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
-const elementalCasts=['elementBurst','emberBloom','glacierRain','earthBarrage'];
+const elementalCasts=['elementBurst','emberBloom','glacierRain','earthBarrage','lightningJudgment'];
 const elementalSkills=[...elementalCasts,'seasonCrown'];
 function seasonCrownRank(){return isElementalMaster()?(p.jobSkills?.seasonCrown||0):0;}
 const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','deathRoar','spectralCavalry','abyssJudgment'];

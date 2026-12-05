@@ -34,6 +34,7 @@ Copy-Item "$env:RUNNER_TEMP/leaf-app/desktop" game/desktop -Recurse
 Copy-Item automation/package.json game/package.json
 Copy-Item automation/test-installed.cjs game/desktop/test-installed.cjs
 Copy-Item automation/test-earth-audio.cjs game/desktop/test-earth-audio.cjs
+Copy-Item automation/test-lightning-audio.cjs game/desktop/test-lightning-audio.cjs
 Copy-Item overlay/* game/ -Recurse -Force
 $jobs = (Resolve-Path 'game/dist/jobs-data.js').Path
 $text = [IO.File]::ReadAllText($jobs)
@@ -49,6 +50,8 @@ foreach ($entry in $manifest.GetEnumerator()) {
 & node.exe automation/test-glacier.cjs game/dist
 & node.exe automation/test-earth-barrage.cjs game/dist
 & node.exe automation/test-earth-audio.cjs game/dist/audio.js
+& node.exe automation/test-lightning-judgment.cjs game/dist
+& node.exe automation/test-lightning-audio.cjs game/dist/audio.js
 Push-Location game
 & npm.cmd install --include=dev --no-audit --no-fund
 & npm.cmd run build:win
