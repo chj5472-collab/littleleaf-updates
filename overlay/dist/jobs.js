@@ -97,14 +97,11 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  }
  if(id==='spectralCavalry'){action.duration=.66;action.impactAt=.28;return true;}
  if(id==='deathRoar'){
-  // Start on the open-mouth frame. Resolve the whole pulse on this input.
-  Object.assign(action,{duration:1.12,elapsed:roarOnset,hit:true,originX:p.x,originY:p.y});
-  const amount=basicPower()*(1.8+.3*rank);
-  leafSound.play('deathRoar');
-  for(const m of mobs){
-   if(m.alive&&Math.hypot(m.x-p.x,m.y-p.y)<=roarRadius)
-    damageMob(m,id,Math.sign(m.x-p.x)||action.dir,amount,.25,false);
-  }
+  const targets=mobs.filter(m=>m.alive).map(m=>({m,distance:Math.hypot(m.x-p.x,m.y-p.y)}))
+   .filter(v=>v.distance<=roarRadius).sort((a,b)=>a.distance-b.distance).slice(0,6).map(v=>v.m);
+  Object.assign(action,{duration:1.12,elapsed:roarOnset,hit:true,originX:p.x,originY:p.y,
+   targets,roarHits:0,amount:basicPower()*(1.8+.3*rank)});
+  leafSound.play('deathRoar');advanceRoar(action);
   soulTimers=Array(20).fill(30);roarBuffTime=10;
   floats.push({x:p.x,y:p.y-108,t:1,txt:'공격력 증가 · 영혼 20',color:'#85dfff'});
   return true;
@@ -635,7 +632,14 @@ function drawCrossfire(frame,x,y,dir,empowered){
  ctx.drawImage(image,frame%4*320,Math.floor(frame/4)*256,320,256,0,-80,200,160);
  ctx.restore();
 }
-const roarRadius=270,roarOnset=.56;
+const roarRadius=405,roarOnset=.56,roarInterval=.20;
+function advanceRoar(a){
+ while(a.roarHits<3&&a.elapsed+1e-9>=roarOnset+a.roarHits*roarInterval){
+  a.roarHits++;
+  for(const m of a.targets)if(m.alive)
+   damageMob(m,a.kind,Math.sign(m.x-a.originX)||a.dir,a.amount,.25,false);
+ }
+}
 function drawRoar(){
  const casting=action?.kind==='deathRoar';
  if(!casting&&(!isDarkKnight()||roarBuffTime<=0))return;
@@ -645,8 +649,8 @@ function drawRoar(){
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(casting?action.dir:p.dir,1);
  if(!casting)ctx.globalAlpha=Math.min(1,roarBuffTime)*(.48+.08*Math.sin(time*5));
  if(image.naturalWidth)ctx.drawImage(image,frame*256,0,256,256,-size/2,-size*.88,size,size);
- if(casting&&action.elapsed<roarOnset+.32){
-  const t=(action.elapsed-roarOnset)/.32;
+ if(casting){
+  const t=Math.max(0,Math.min(1,(action.elapsed-roarOnset-(action.roarHits-1)*roarInterval)/roarInterval));
   ctx.translate((action.originX-p.x)*action.dir,action.originY-p.y);
   ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle='#77dfff';ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(0,0,roarRadius,0,Math.PI*2);ctx.stroke();

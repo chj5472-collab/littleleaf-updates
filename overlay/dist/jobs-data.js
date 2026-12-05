@@ -91,7 +91,7 @@ Object.assign(JOB_SKILLS,{
  soulHarvest:{name:'영혼 수확',icon:'dark-knight/soul-icon',min:30,max:5,type:'passive',desc:r=>'처치 시 '+(16*r)+'%로 영혼 드롭 · 1초 뒤 자동 흡수 · 영혼당 공격력 +1% (30초, 최대 20개) · 5개로 다음 다크나이트 공격 스킬 피해 +50% · 만렙 공격력 +10%'},
  abyssJudgment:{name:'심연의 심판',icon:'dark-knight/judgment-icon',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'데스나이트를 소환해 전방을 두 번 베고 지면을 강타 · 베기 각각 '+(220+40*r)+'%, 강타 '+(650+110*r)+'%'},
  spectralCavalry:{name:'망령 기병대',icon:'dark-knight/cavalry-icon',min:45,max:5,mp:32,cd:16,type:'active',desc:r=>'기마병 3기가 전방으로 돌진 · 기마병마다 적 1회 관통 타격 · 기당 공격력 '+(100+20*r)+'%'},
- deathRoar:{name:'데스나이트의 포효',icon:'dark-knight/roar-icon',min:40,max:5,mp:35,cd:24,type:'active',desc:r=>'즉시 360도 범위의 모든 적에게 한 번, 공격력 '+(180+r*30)+'% 피해 · 10초간 공격력 +'+(10+2*r)+'% · 영혼 20개 충전'},
+ deathRoar:{name:'데스나이트의 포효',icon:'dark-knight/roar-icon',min:40,max:5,mp:35,cd:24,type:'active',desc:r=>'반경 405 안의 가까운 적 최대 6마리를 즉시, 0.2초, 0.4초에 타격 · 1타당 공격력 '+(180+r*30)+'% 피해 · 10초간 공격력 +'+(10+2*r)+'% · 영혼 20개 충전'},
  shadowBlade:{name:'그림자 칼날',icon:'dark-knight/shadow-blade-icon',min:35,max:5,mp:22,cd:8,type:'active',desc:r=>'주변 적의 발밑에서 검은 칼날이 솟아 공격력 '+(150+30*r)+'% 피해 · 영혼 강화 시 피해 +50%'},
  abyssGrasp:{name:'심연의 손아귀',icon:'dark-knight/grasp-icon',min:30,max:5,mp:20,cd:7,type:'active',desc:r=>'전방 최대 5마리를 한곳으로 끌어당기며 0.3초마다 공격력 '+(40+10*r)+'% 피해 (2회)'},
  crossfire:{name:'흑염십자참',icon:'dark-knight/crossfire-icon',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'전방으로 불타는 X자 검기를 날려 관통 · 공격력 '+(160+20*r)+'%'},

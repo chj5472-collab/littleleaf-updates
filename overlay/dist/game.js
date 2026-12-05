@@ -1210,6 +1210,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   action.targetX=action.target.x;action.targetY=action.target.y;
   if(previousElapsed<.55&&action.elapsed>=.55)leafSound.play('cardSnap');
  }
+ if(action.kind==='deathRoar')advanceRoar(action);
  if(action.kind==='abyssJudgment')advanceJudgment(action,previousElapsed);
  if(action.kind==='shadowBlade')advanceShadowBlade(action,previousElapsed);
  if(action.kind==='abyssGrasp')advanceGrasp(action,previousElapsed);
