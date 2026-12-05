@@ -13,7 +13,7 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const overlay = path.join(root, 'overlay', 'dist');
 const scripts = [
-  'jobs-data.js', 'gear-look.js', 'audio.js', 'archer.js', 'mage.js',
+  'jobs-data.js', 'gear-look.js', 'audio.js', 'archer.js', 'mage.js', 'earth-barrage.js',
   'stats.js', 'loot.js', 'king-slime.js', 'fighter-hand-frames.js',
   'fighter.js', 'adventurer.js', 'game.js', 'warrior-fx.js', 'jobs.js', 'water.js',
 ];
@@ -125,7 +125,7 @@ game.run(`
   assert.equal(castJobSkill('glacierRain'),false,'Unlearned skill must not cast');
   assert.equal(p.mp,initialMP);
   learnGlacier();
-  assert.equal(activeJobSkills().slice(-3).join(','),'elementBurst,emberBloom,glacierRain');
+  assert.equal(activeJobSkills().filter(id=>['elementBurst','emberBloom','glacierRain'].includes(id)).join(','),'elementBurst,emberBloom,glacierRain');
   const slot=quickConfig.slots.indexOf('glacierRain');
   assert.ok(slot>=0&&slot<quickConfig.rows*6,'Learning exposes the skill in a quickslot');
   const legacyKey=bindings[quickKeys[slot]];

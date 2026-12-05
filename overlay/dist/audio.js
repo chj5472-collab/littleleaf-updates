@@ -180,6 +180,7 @@ const leafSound=(()=>{
  }
  let lastEmber=-1,lastCardImpact=-1,lastCyclonePulse=-1;
  let lastGlacierFall=-1,lastGlacierBreak=-1;
+ let lastEarthGate=-Infinity,lastEarthLaunch=-Infinity,lastEarthImpact=-Infinity;
  let lastElementImpact=-1;
  function play(name){
   if(!ctx||ctx.state!=='running'||!prefs.effects||document.hidden)return;
@@ -194,6 +195,41 @@ const leafSound=(()=>{
   case 'element-earth':
    lowImpact(at,.28,126,36,.34);
    for(const delay of [0,.06,.11,.20])noiseBurst(at+delay,.09,840,.23,'bandpass',.001,1500,320);return;
+  case 'earthGate':
+   if(at+.000001<lastEarthGate+.8)return;
+   lastEarthGate=at;
+   lowImpact(at,.66,92,32,.24);
+   noiseBurst(at,.48,285,.21,'lowpass',.09,700,180);
+   noiseBurst(at+.27,.42,720,.11,'bandpass',.075,1250,320);
+   tone(43,at+.08,.84,.027,'sine',effects,.12);
+   tone(50,at+.13,.72,.019,'sine',effects,.11);
+   for(const [i,delay] of [.07,.19,.32,.52].entries())
+    noiseBurst(at+delay,.06,1450+i*180,.055-i*.009,'bandpass',.004);
+   return;
+  case 'earthLaunch':{
+   // Many visible stones share a restrained, varied stream of launch sounds.
+   if(at+.000001<lastEarthLaunch+.10)return;
+   lastEarthLaunch=at;
+   const weight=.88+Math.random()*.24;
+   lowImpact(at,.115,136*weight,52*weight,.085);
+   noiseBurst(at,.19,520*weight,.12,'bandpass',.018,1680*weight,500*weight);
+   noiseBurst(at+.018,.155,1900*weight,.045,'highpass',.026,2600*weight,950*weight);
+   noiseBurst(at+.035,.055,970*weight,.060,'bandpass',.002);
+   return;
+  }
+  case 'earthImpact':{
+   // The impact throttle is independent so launches cannot suppress contact feedback.
+   if(at+.000001<lastEarthImpact+1/12)return;
+   lastEarthImpact=at;
+   const weight=.85+Math.random()*.30;
+   lowImpact(at,.18,118*weight,41*weight,.14);
+   noiseBurst(at,.048,2000*weight,.13,'bandpass',.001,2800*weight,900*weight);
+   noiseBurst(at+.006,.18,580*weight,.10,'lowpass',.005,1100*weight,220*weight);
+   for(const [i,delay] of [.05,.105,.17].entries())
+    noiseBurst(at+delay+Math.random()*.012,.038,1300+Math.random()*1800,
+     .055-i*.016,'bandpass',.002);
+   return;
+  }
   case 'glacierWind':
    noiseBurst(at,.62,1750,.17,'bandpass',.09,740,3200);
    tone(91,at+.17,.35,.045,'sine',effects);return;

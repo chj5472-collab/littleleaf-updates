@@ -71,7 +71,7 @@ async function verify(executablePath) {
       }
       return {measureCue,enableCutinAudio,start,play,`);
     const cues = ['judgmentPortal','judgmentSweep','judgmentReturn','judgmentFracture','cavalryPortal','cavalryHooves','cavalrySmoke','groundScrape','groundBurst','breakerClang','breakerClangHeavy','breakerDrive','breakerJab','breakerDetonate','cardSnap','cardSpinSweep','cardOrbitDeal','cardWhistle','cardSalvo',
-      'cardBurst','cardTempoReady','cardRicochet','cardCycloneThrow','cardCycloneWind','glacierWind','glacierFall','glacierBreak'];
+      'cardBurst','cardTempoReady','cardRicochet','cardCycloneThrow','cardCycloneWind','glacierWind','glacierFall','glacierBreak','earthGate','earthLaunch','earthImpact'];
     const energies = await page.evaluate(`(async () => { ${offlineSource}
       const results = [];
       for (const cue of ${JSON.stringify(cues)}) results.push(await leafSound.measureCue(cue));
@@ -81,6 +81,9 @@ async function verify(executablePath) {
       assert.ok(Number.isFinite(energy) && energy > .001, 'Audible cue: ' + cues[index]);
     }
     console.log('PASS installed wildcard effects: ' + cues.join(', '));
+    const earthAudio = require('./test-earth-audio.cjs');
+    const earthMetrics = await page.evaluate(earthAudio.browserExpression());
+    console.log('PASS installed earth audio PCM, dense barrage peak, onset, tail, and mute:', JSON.stringify(earthMetrics));
     const duration = await page.evaluate(async () => {
       const bytes = await (await fetch('assets/music/fern-and-feather.mp3')).arrayBuffer();
       const ctx = new AudioContext();
@@ -124,14 +127,16 @@ async function verify(executablePath) {
         p.level=32;
         if(!learnJobSkill('emberBloom')||!activeJobSkills().includes('emberBloom'))return false;
         if(!learnJobSkill('glacierRain')||!activeJobSkills().includes('glacierRain'))return false;
+        if(!learnJobSkill('earthBarrage')||!activeJobSkills().includes('earthBarrage'))return false;
         const previousGender=custom.gender;
         for(const gender of ['male','female']){
           custom.gender=gender;
           await Promise.all(playerEntryImages().map(image=>image.decode()));
           const context=document.createElement('canvas').getContext('2d');
-          for(const kind of ['basic','punch','rock','magicBolt','fireball','frostNova','meteor','elementBurst','emberBloom','glacierRain']){
+          for(const kind of ['basic','punch','rock','magicBolt','fireball','frostNova','meteor','elementBurst','emberBloom','glacierRain','earthBarrage']){
             for(let phase=0;phase<12;phase++){
-              if(!drawMageMotion(context,100,100,.85,0,{kind,elapsed:phase/12,duration:1,dir:1}))return false;
+              const duration=kind==='earthBarrage'?3.35:1;
+              for(const dir of [-1,1])if(!drawMageMotion(context,100,100,.85,0,{kind,elapsed:phase/12*duration,duration,dir}))return false;
             }
           }
         }

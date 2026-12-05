@@ -543,7 +543,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images=views.map(view=>mageAppearanceImage(view,weapon));
   if(isElementalMaster()&&weapon==='distanceStaff'){
    images.push(...elementalCasts.map(view=>mageAppearanceImage(view,weapon)));
-   images.push(...['prism-beam','stone-chip','fx-bloom','fx-glacier',...burstElements.map(el=>'fx-'+el)].map(id=>portraitLayer(id,'elemental-master')));
+   images.push(...['prism-beam','stone-chip','fx-bloom','fx-glacier','earth-circle','fx-earth-barrage',...burstElements.map(el=>'fx-'+el)].map(id=>portraitLayer(id,'elemental-master')));
   }
   images.push(...['portal','flight','impact'].map(part=>portraitLayer('magic-bolt-'+part,'mage')));
   images.push(portraitLayer('meteor-effects','mage'));
@@ -1929,6 +1929,7 @@ drawMapDecorations();drawMeteorFires();if(kingFight)drawKingCourtEffects();if(p.
   block(ctx,xx+30,yy-2,8,14,routeColors[2]);
  }
 }if(m.hurt>0){block(ctx,xx+18,yy+38,8,4,'#35453e');block(ctx,xx+42,yy+38,8,4,'#35453e');}ctx.restore();drawFireballBurn(m);drawMobHealth(m);});}
+if(action?.kind==='earthBarrage')drawEarthBarrageBack(action);
 if(seasonCrownRank())drawSeasonCrystals();
 if(action?.kind==='abyssJudgment')drawJudgment(action);
 if(energyPalmTime>0&&isQiMaster())drawPlayerArt(drawPalmAura);

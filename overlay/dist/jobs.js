@@ -83,6 +83,10 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(bladeTargets&&(p.vy!==0||!bladeTargets.length)){msg(p.vy!==0?'지면에서 사용할 수 있어요.':'주변에 대상이 없어요.');return false;}
  const burstTarget=id==='elementBurst'?elementalTargets(p.x,p.y,equippedWeapon().range,1,m=>(m.x-p.x)*p.dir>0&&Math.abs(m.y-p.y)<170)[0]:null;
  if(id==='elementBurst'&&!burstTarget){msg('전방에 원소 문양을 새길 적이 없어요.');return false;}
+ if(id==='earthBarrage'){
+  const grounded=Math.abs(p.vy)<=.01&&(Math.abs(p.y-GROUND)<.01||platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12));
+  if(!grounded){msg('지면에서 사용할 수 있어요.');return false;}
+ }
  const graspTargets=id==='abyssGrasp'?selectGraspTargets():null;
  if(graspTargets&&!graspTargets.length){msg('전방에 끌어올 적이 없어요.');return false;}
  if(id==='homingMissile'&&!mobs.some(m=>m.alive)){msg('미사일이 조준할 적이 없어요.');return false;}
