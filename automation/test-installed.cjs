@@ -185,6 +185,13 @@ async function verify(executablePath) {
           const image=portraitLayer(name,'elemental-master');
           if(image.naturalWidth!==size[0]||image.naturalHeight!==size[1])throw Error('Lightning texture dimensions: '+name);
         }
+        // Image decoding can finish before the scene loader's minimum display time.
+        // Wait for the real loading gate instead of advancing a paused game.
+        const readyDeadline=performance.now()+20000;
+        while(window.leafLoading){
+          if(performance.now()>readyDeadline)throw Error('Lightning scene did not finish loading');
+          await new Promise(resolve=>setTimeout(resolve,25));
+        }
         custom.gender='male';p.x=400;p.y=GROUND;p.vx=p.vy=0;p.dir=1;p.mp=maxMP();p.hp=maxHP();
         cam=cameraForPlayer();menuOpen=null;action=null;cool=0;jobCooldowns={};immune=9999;
         mobs=Array.from({length:10},(_,i)=>({...spawn(590+i*55),x:590+i*55,home:590+i*55,y:GROUND,base:GROUND,hp:1e8,maxHP:1e8,alive:true,stun:20,knock:0}));
@@ -192,10 +199,11 @@ async function verify(executablePath) {
         if(!castJobSkill('lightningJudgment'))throw Error('Lightning cast rejected');
         function advance(seconds){while(seconds>1e-8){const dt=Math.min(.01,seconds);update(dt);seconds-=dt;}}
         advance(1.28);
+        if(!action||Math.abs(action.elapsed-1.28)>.00001)throw Error('Lightning timeline did not advance: '+JSON.stringify({loading:window.leafLoading,elapsed:action?.elapsed,menu:menuOpen}));
         if(mobs.some(m=>m.hp!==1e8))throw Error('Lightning damage before contact');
         advance(.04);
         const struck=mobs.filter(m=>m.hp<1e8);
-        if(struck.length!==8||struck.some(m=>m.elementalShock?.element!=='volt'))throw Error('Lightning target cap or shock state');
+        if(struck.length!==8||struck.some(m=>m.elementalShock?.element!=='volt'))throw Error('Lightning target cap or shock state: '+JSON.stringify({hitCount:struck.length,selected:action?.lightningJudgment?.victims.length,elapsed:action?.elapsed,loading:window.leafLoading}));
         if(cues.filter(name=>name==='lightningStrike').length!==1||cues.filter(name=>name==='hit').length!==1)throw Error('Lightning sound multiplied by targets');
         draw();
         advance(4.1);
@@ -208,6 +216,7 @@ async function verify(executablePath) {
     });
     assert.equal(lightning.rendered,32);
     console.log('PASS installed lightning images, 32 native motion frames, icon, eight-target combat and shock expiry:',JSON.stringify(lightning));
+    await page.waitForFunction(()=>!window.leafLoading);
     const ultimate = await page.evaluate(async () => {
       for (const gender of ['female','male']) {
         const audio = new AudioContext();
