@@ -96,6 +96,7 @@ Object.assign(JOB_SKILLS,{
  deathRoar:{name:'데스나이트의 포효',icon:'dark-knight/roar-icon',min:40,max:5,mp:35,cd:24,type:'active',desc:r=>'반경 405 안의 가까운 적 최대 6마리를 즉시, 0.2초, 0.4초에 타격 · 1타당 공격력 '+(180+r*30)+'% 피해 · 10초간 공격력 +'+(10+2*r)+'% · 영혼 20개 충전'},
  shadowBlade:{name:'그림자 칼날',icon:'dark-knight/shadow-blade-icon',min:35,max:5,mp:22,cd:8,type:'active',desc:r=>'주변 적의 발밑에서 검은 칼날이 솟아 공격력 '+(150+30*r)+'% 피해 · 영혼 강화 시 피해 +50%'},
  abyssGrasp:{name:'심연의 손아귀',icon:'dark-knight/grasp-icon',min:30,max:5,mp:20,cd:7,type:'active',desc:r=>'전방 최대 5마리를 한곳으로 끌어당기며 0.3초마다 공격력 '+(40+10*r)+'% 피해 (2회)'},
+ seasonCrown:{name:'사계의 왕관',icon:'elemental-master/icon-crown',min:30,max:5,type:'passive',desc:r=>'원소 폭발 네 속성 적중 시 프리즘 광선 마지막 타격이 주변 최대 4마리에게 굴절 · 갈래당 공격력 '+(30+10*r)+'% · 만렙 시 상시 공격력 +10%'},
  elementBurst:{name:'원소 폭발',icon:'elemental-master/icon-fire',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'불 → 땅 → 얼음 → 전기 순환 · 점화 전파 / 돌 파편 / 감속과 얼음 파편 / 연쇄 전류 · 타격당 '+(105+18*r)+'%'},
  emberBloom:{name:'화염 개화',icon:'elemental-master/icon-bloom',min:30,max:5,mp:22,cd:7,type:'active',desc:r=>'전방의 불씨를 키워 주변 최대 8마리에게 파이어볼을 한 발씩 발사 · '+(105+18*r)+'% 피해와 3초 점화'},
  crossfire:{name:'흑염십자참',icon:'dark-knight/crossfire-icon',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'전방으로 불타는 X자 검기를 날려 관통 · 공격력 '+(160+20*r)+'%'},
@@ -121,7 +122,9 @@ const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energy
 const cardSnapPercent=rank=>20+10*rank;
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
-const elementalSkills=['elementBurst','emberBloom'];
+const elementalCasts=['elementBurst','emberBloom'];
+const elementalSkills=[...elementalCasts,'seasonCrown'];
+function seasonCrownRank(){return isElementalMaster()?(p.jobSkills?.seasonCrown||0):0;}
 const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','deathRoar','spectralCavalry','abyssJudgment'];
 let soulTimers=[], soulDrops=[], roarBuffTime=0;
 function soulRank(){return isDarkKnight()?(p.jobSkills?.soulHarvest||0):0;}
@@ -154,7 +157,7 @@ const activeJobSkills=()=>jobSkillIds().filter(id=>JOB_SKILLS[id].type==='active
 const jobBudget=()=>p.job?1+Math.max(0,Math.min(30,p.level)-10):0;
 const jobPoints=()=>jobBudget()-jobSkillIds().reduce((sum,id)=>sum+(advancementSkills().includes(id)?0:p.jobSkills?.[id]||0),0);
 function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()&&p.jobSkills?.impactLoad===5?Math.floor(hp*1.2):hp;}
-function attackPowerMultiplier(){const rank=pistonRank();return (1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===5?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+(10+2*(p.jobSkills.deathRoar||0))/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function attackPowerMultiplier(){const rank=pistonRank();return (seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===5?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+(10+2*(p.jobSkills.deathRoar||0))/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
 function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()){

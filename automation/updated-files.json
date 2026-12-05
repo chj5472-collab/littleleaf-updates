@@ -52,6 +52,7 @@
   "dist/assets/elemental-master/fx-ice.webp": "110ce690aee882673c4b35ae87b1c21403471ac2b98c095de3335fcc46e6b53f",
   "dist/assets/elemental-master/fx-volt.webp": "1e238acfb22874d20ebe5a8d8a182209f382c175941f9d622a26433cddb71833",
   "dist/assets/elemental-master/icon-bloom.webp": "21d239d38623077f9efeb7b1a25cb7832c35bc54303752c292def591d33746c8",
+  "dist/assets/elemental-master/icon-crown.webp": "1ed8f49b49f6e0ef8338178847950d585619642e33779c687f7b978154d7edff",
   "dist/assets/elemental-master/icon-fire.webp": "a2f4460a6c72407e5d2a6c3bea95c227f7aee9f9510c91063a10473c89d55d17",
   "dist/assets/elemental-master/male-basic.webp": "ce2fdff32a4a2381366b89ecdc49aa7556270149c7657aa47d45c7c6cdee30b5",
   "dist/assets/elemental-master/male-elementBurst.webp": "5acd918741e54a15a889cb71f9e058b99d2aaa1d42f1f49c8cc56366df5a37b0",
@@ -72,10 +73,10 @@
   "dist/assets/job-cards/elementalMaster-male.webp": "924daab1578d3e4d34e59152ab3feebb55fd800a87cc82751bcdd70c9622c816",
   "dist/audio.js": "32a8a05002dcc63ee36906fe2f0166d76fa5b18aa12a52718af6ae32464845a3",
   "dist/fighter.js": "a5ce1e4634509560cf7b9f5a98dd8bfdaaedc0886ce815f6258b1be0794c8f5f",
-  "dist/game.js": "7955975a8283d7e8986601a4c12e5f0a8637f2b04cea76904f24e7535b3f3e8a",
+  "dist/game.js": "5110c80fac9b2b82fae73b633c2d52de4bf0a6f86e6ddde3bf31053f5df8a319",
   "dist/index.html": "9ded417fce663023702036b5aa04af664be786874822215852413e3ce724834b",
-  "dist/jobs-data.js": "019ab3a0ec84530bca9ca374c5abbc8652d45a1d85c8f6849e430bc557365bfc",
-  "dist/jobs.js": "330d39b7ab403085a5fe80dab417f548545ab3d2df142b593b7094d91319414f",
-  "dist/mage.js": "63febcf21c3abbf073aa21b26d7974abf85d32d729defd8d88b10b4ce51904b5",
-  "dist/ui.js": "76c3323c080a8e4511d5a7bcd7c28d0ec5463edc89d1409fe288e398a8e6b796"
+  "dist/jobs-data.js": "456efc3196ac7bcccc548c95d6a987e8974a0aa43bee5fb50e00e273e3f221cb",
+  "dist/jobs.js": "cbfe799c772596261d4ff122c17a521e384ef719fe48185124b6e33db5c536b0",
+  "dist/mage.js": "a84d41351c341145ec3c330486f38465df01a4ba6b5283471f6a8923a407c06d",
+  "dist/ui.js": "2814d0b1a79cc68a644a396efe6ae66441be3fad78bfa1105d51b81ca71b7838"
 }

@@ -54,7 +54,7 @@ function drawMageMotion(g,x,y,scale,walk,pose){
  const boltCast=hasBasicBolt(p.equipment?.weapon);
  if(motion==='fireball'&&boltCast)motion='magicBolt';
  if(motion==='meteor'&&p.equipment?.weapon==='staff')motion='frostNova';
- if(elementalSkills.includes(motion)&&isElementalMaster()){
+ if(elementalCasts.includes(motion)&&isElementalMaster()){
   frame=Math.min(5,Math.floor(6*pose.elapsed/pose.duration));
  }else if(motion==='meteor'&&p.equipment?.weapon==='distanceStaff'){
   frame=distanceMeteorFrame(pose);
@@ -483,7 +483,10 @@ function advancePrism(a){
   a.prismTicks++;
   const m=a.prismTarget;
   if(m?.alive){
+   const crowned=a.prismTicks===3&&p.crownMask===15&&seasonCrownRank();
+   const impactY=elementAimY(m);
    damageMob(m,'basic',a.dir,a.prismPower,0,false);
+   if(crowned)refractSeasonCrown(a,m,impactY);
    leafSound.play('staffBoltImpact');
   }
  }
@@ -566,6 +569,7 @@ function releaseElementSkill(a,rank){
  queueElementFx({phase:'burst',element:el,x,y:el==='ice'?ground-18:y},.5);
  leafSound.play('element-'+el);
  if(el==='ice')for(const n of [m,...others])n.frostUntil=time+2.5;
+ if(seasonCrownRank())p.crownMask=(p.crownMask|0)|(1<<burstElements.indexOf(el));
  elementHit(m,el,a);
  if(el==='volt'){
   if(others.length)elementFlight(el,{x,y},others[0],a,new Set([m,others[0]]));
@@ -599,6 +603,11 @@ function drawElementCast(a){
  if(a.target?.alive)elementalArt(a.element,0,a.target.x,elementAimY(a.target),55+t*26);
 }
 function drawElementFx(f,t){
+ if(f.phase==='crownRay'){
+  ctx.save();ctx.globalAlpha=1-t;ctx.strokeStyle=elementColors[f.element];
+  ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.endX,f.endY);ctx.stroke();
+  ctx.lineWidth=1.5;ctx.strokeStyle='#fff9de';ctx.stroke();ctx.restore();return;
+ }
  if(f.phase==='bloom')return elementalArt('bloom',4,f.x,f.y,140-24*t);
  if(f.phase==='burst')return elementalArt(f.element,Math.min(3,1+Math.floor(t*3)),f.x,f.y,90+t*(f.element==='ice'?300:56));
  if(f.phase==='impact')return elementalArt(f.element==='fire'?'bloom':f.element,f.element==='fire'?6:1,f.x,f.y,38+18*t);
@@ -617,4 +626,38 @@ function drawElementFx(f,t){
  const angle=Math.atan2(dy-arc*Math.PI*Math.cos(t*Math.PI),dx);
  if(f.element==='fire')return elementalArt('bloom',5,x,y,57,38,angle);
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.drawImage(portraitLayer('stone-chip','elemental-master'),-18,-10,36,20);ctx.restore();
+}
+
+function refractSeasonCrown(a,primary,y){
+ const amount=basicPower()*(.30+.10*seasonCrownRank());
+ p.crownMask=0;
+ const nearby=elementalTargets(primary.x,primary.y,340,4,m=>m!==primary);
+ for(let i=0;i<4;i++){
+  const m=nearby[i],angle=(i-1.5)*.48;
+  queueElementFx({phase:'crownRay',element:burstElements[i],x:primary.x,y,
+   endX:m?.x??primary.x+a.dir*115*Math.cos(angle),endY:m?elementAimY(m):y+115*Math.sin(angle)},.29);
+  if(m?.alive)damageMob(m,'seasonCrown',a.dir,amount,0,false);
+ }
+ leafSound.play('element-ice');
+}
+function drawSeasonCrystals(){
+ const mask=p.crownMask|0;
+ if(!mask)return;
+ const facing=action?.dir??p.dir,scale=fieldArtScale.player;
+ const staff=mask===15&&action?.prism;
+ ctx.save();
+ for(let i=0;i<4;i++){
+  if(!(mask&(1<<i)))continue;
+  const col=i-1.5;
+  let x=p.x+scale*facing*(-30+col*10),y=p.y+scale*(-97+Math.abs(col)*6+2*Math.sin(time*3+i));
+  if(staff){
+   const frame=prismPoseFrame(action.elapsed);
+   const gx=[22,44,84,84,83,48][frame],gy=[179,168,122,115,115,151][frame];
+   x=p.x+scale*facing*(gx*124/205+col*9);y=p.y+scale*(-gy*124/205-13+Math.abs(col)*5);
+  }
+  ctx.fillStyle=elementColors[burstElements[i]];
+  ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+4,y);ctx.lineTo(x,y+5);ctx.lineTo(x-4,y);ctx.fill();
+  ctx.fillStyle='#fff5dd';ctx.fillRect(x-1,y-3,2,2);
+ }
+ ctx.restore();
 }

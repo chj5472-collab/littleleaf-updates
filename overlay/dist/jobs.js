@@ -90,7 +90,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};empowerWithSouls(action);if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
  }
- if(elementalSkills.includes(id)){startElementSkill(action,burstTarget);return true;}
+ if(elementalCasts.includes(id)){startElementSkill(action,burstTarget);return true;}
  if(id==='abyssJudgment'){
   const power=action.soulPower??basicPower();
   Object.assign(action,{duration:3,hit:true,cutin:true,wait:0,originX:p.x,originY:p.y,
@@ -303,7 +303,7 @@ const crossfireStartOffset=20;
 const crossfireHitScale=1.5;
 const crossfireVisualScale=2.25;
 function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=a.soulPower??basicPower(),dir=a.dir,x=p.x,y=p.y;
- if(elementalSkills.includes(id)){releaseElementSkill(a,r);return;}
+ if(elementalCasts.includes(id)){releaseElementSkill(a,r);return;}
  if(id==='spectralCavalry'){
   leafSound.play('cavalryPortal');
   for(let i=0;i<3;i++){
@@ -663,7 +663,7 @@ function drawRoar(){
  ctx.restore();
 }
 function drawJobCombat(){
- if(elementalSkills.includes(action?.kind))drawElementCast(action);
+ if(elementalCasts.includes(action?.kind))drawElementCast(action);
  drawRoar();
  if(action?.kind==='shadowBlade')drawShadowBlades(action);
  if(action?.kind==='abyssGrasp')drawGrasp(action);
