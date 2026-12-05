@@ -541,6 +541,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   if(hasStaffBolt(weapon))views.push('idle','magicBolt','frostNova');
   if(weapon==='distanceStaff'||weapon==='spellbook')views.push('meteor');
   images=views.map(view=>mageAppearanceImage(view,weapon));
+  if(isElementalMaster()&&weapon==='distanceStaff')images.push(portraitLayer('prism-beam','elemental-master'));
   images.push(...['portal','flight','impact'].map(part=>portraitLayer('magic-bolt-'+part,'mage')));
   images.push(portraitLayer('meteor-effects','mage'));
   images.push(portraitLayer('ice-shield-cast','mage'),portraitLayer('ice-shield-burst','mage'));
@@ -880,7 +881,8 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
   action.longbow=true;
   action.impactAt=action.duration*longbowMotion[kind].contact/8;
  }
- if(p.job==='mage'&&hasBasicBolt(p.equipment?.weapon)&&kind==='basic'){
+ if(kind==='basic'&&isElementalMaster()&&p.equipment?.weapon==='distanceStaff')startPrism(action);
+ else if(p.job==='mage'&&hasBasicBolt(p.equipment?.weapon)&&kind==='basic'){
   action.staffBolt=true;action.impactAt=action.duration*(p.equipment.weapon==='orb'?4/6:.5);leafSound.play('staffBoltCharge');
  }
  if(p.job==='water'){
@@ -1249,6 +1251,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   leafSound.play('greatswordSwing');
  }
  if(breakerSkills.includes(action.kind))advanceBreakerSkill(action,previousElapsed);
+ if(action.prism)advancePrism(action);
  if(action.breaker)advanceBreakerAttack(action,previousElapsed);
  moveFighterAttack(action);if(!action.hit&&action.elapsed>=(action.impactAt??.12)){action.hit=true;applyHit(action);}
  if(action.kind==='earthQuake'&&previousElapsed<twinMoonFrames[14]&&action.elapsed>=twinMoonFrames[14]){
@@ -1940,6 +1943,7 @@ if(flashRemaining>0||action||p.vx||p.vy||adventurerLandingTime||adventurerHitTim
  drawPlayerArt(()=>hero(ctx,p.x,p.y,.85,p.vx?time*12:0,action));
  ctx.restore();
 }
+if(action?.prism)drawPrism(action);
 if(action?.kind==='spiritBomb')drawSpiritEffects(action);
 if(action?.spinWeapon)drawTwinMoonGale(action,false);
 if(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3)text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');if(kingFight?.sticky)drawPlayerArt(drawKingSlimeDebuff);

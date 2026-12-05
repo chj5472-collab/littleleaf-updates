@@ -5,8 +5,7 @@ function mageAppearanceImage(view,weapon=p.equipment?.weapon){
  const appearance=Object.hasOwn(JOB_ITEMS.mage,weapon)?weapon:'unequipped';
  const gender=custom.gender==='female'?'female':'male';
  if(isElementalMaster()&&appearance==='distanceStaff'){
-  const sheet=view==='basic'?'magicBolt':view==='idle'?'side':view;
-  return portraitLayer(gender+'-'+sheet,'elemental-master');
+  return portraitLayer(gender+'-'+view,'elemental-master');
  }
  if(appearance==='orb'&&view==='magicBolt')view='forwardCast';
  return portraitLayer(gender+'-'+appearance+'-'+view,'mage');
@@ -80,7 +79,7 @@ function drawMageMotion(g,x,y,scale,walk,pose){
  }else return false;
  const elemental=isElementalMaster()&&p.equipment?.weapon==='distanceStaff';
  if(elemental){
-  if(motion==='idle')return false;
+  if(motion==='basic')frame=prismPoseFrame(pose.elapsed);
   if(motion==='walk')frame=Math.floor(walk)%6;
   if(motion==='jump')frame=adventurerLandingTime?5:p.vy < -540?0:p.vy < -260?1:p.vy<0?2:p.vy<260?3:4;
   if(motion==='rock'||motion==='punch')frame=Math.min(5,Math.floor(6*pose.elapsed/pose.duration));
@@ -451,4 +450,57 @@ function drawFallingMeteor(f,t){
  // Follow the leading tip as the rock grows across the approved flight frames.
  const noseX=[.59,.75,.86,.93,.96],noseY=[.52,.66,.78,.88,.96];
  drawMeteorArt('flight',frame,x,y,246,244,f.dir,noseX[frame],noseY[frame]);
+}
+
+// Seconds from button press. The beam is visible from .12 to .92.
+const prismHitTimes=[.12,.48,.84];
+function prismPoseFrame(elapsed){
+ return [0,.06,.12,.32,.60,.92].findLastIndex(t=>elapsed>=t);
+}
+function startPrism(a){
+ a.prism=true;
+ a.hit=true;
+ a.duration=1.02;
+ a.prismTicks=0;
+ a.prismRange=equippedWeapon().range;
+ a.prismPower=damage('basic')/3;
+ leafSound.play('staffBoltCharge');
+}
+function advancePrism(a){
+ while(a.prismTicks<3&&a.elapsed>=prismHitTimes[a.prismTicks]){
+  if(a.prismTicks===0){
+   a.prismTarget=mobs.filter(m=>m.alive&&(m.x-p.x)*a.dir>0&&Math.abs(m.y-p.y)<170&&
+    Math.hypot(m.x-p.x,m.y-p.y)<=a.prismRange).sort((l,r)=>Math.hypot(l.x-p.x,l.y-p.y)-Math.hypot(r.x-p.x,r.y-p.y))[0];
+   leafSound.play('staffBoltLaunch');
+  }
+  a.prismTicks++;
+  const m=a.prismTarget;
+  if(m?.alive){
+   damageMob(m,'basic',a.dir,a.prismPower,0,false);
+   leafSound.play('staffBoltImpact');
+  }
+ }
+}
+function drawPrism(a){
+ if(a.elapsed<.12||a.elapsed>=.92)return;
+ const sheet=portraitLayer('prism-beam','elemental-master');
+ if(!sheet.complete||!sheet.naturalWidth)return;
+ const frame=prismPoseFrame(a.elapsed)-2;
+ const gems=custom.gender==='female'?[[86,123],[84,116],[84,116]]:[[84,122],[83,114],[82,115]];
+ const [dx,dy]=gems[frame],unit=124*fieldArtScale.player/205;
+ const x=p.x+a.dir*dx*unit,y=p.y-dy*unit;
+ const m=a.prismTarget;
+ const endX=m?m.x:p.x+a.dir*a.prismRange,endY=m?m.y-monsterHitHeight(m)*.5:y;
+ const dist=Math.hypot(endX-x,endY-y);
+ if(dist<1)return;
+ const row=a.elapsed<.21?0:a.elapsed<.48?1:a.elapsed<.57?2:a.elapsed<.84?3:a.elapsed<.90?4:5;
+ const sy=row*70;
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(endY-y,endX-x));ctx.imageSmoothingEnabled=false;
+ // Keep the emitter and impact at constant size even at point-blank range.
+ const k=Math.min(.46,dist/130);
+ const seam1=28*k,seam2=dist-55*k;
+ ctx.drawImage(sheet,0,sy,56,70,-28*k,-35*k,56*k,70*k);
+ ctx.drawImage(sheet,56,sy,583,70,seam1,-35*k,seam2-seam1,70*k);
+ ctx.drawImage(sheet,639,sy,125,70,seam2,-35*k,125*k,70*k);
+ ctx.restore();
 }
