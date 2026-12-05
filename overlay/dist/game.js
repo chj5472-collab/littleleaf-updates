@@ -543,7 +543,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images=views.map(view=>mageAppearanceImage(view,weapon));
   if(isElementalMaster()&&weapon==='distanceStaff'){
    images.push(...elementalCasts.map(view=>mageAppearanceImage(view,weapon)));
-   images.push(...['prism-beam','stone-chip','fx-bloom',...burstElements.map(el=>'fx-'+el)].map(id=>portraitLayer(id,'elemental-master')));
+   images.push(...['prism-beam','stone-chip','fx-bloom','fx-glacier',...burstElements.map(el=>'fx-'+el)].map(id=>portraitLayer(id,'elemental-master')));
   }
   images.push(...['portal','flight','impact'].map(part=>portraitLayer('magic-bolt-'+part,'mage')));
   images.push(portraitLayer('meteor-effects','mage'));

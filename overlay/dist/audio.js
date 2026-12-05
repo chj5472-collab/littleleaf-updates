@@ -179,6 +179,7 @@ const leafSound=(()=>{
   noiseBurst(now+.008,.065,1850,last?.13:.085,'bandpass');
  }
  let lastEmber=-1,lastCardImpact=-1,lastCyclonePulse=-1;
+ let lastGlacierFall=-1,lastGlacierBreak=-1;
  let lastElementImpact=-1;
  function play(name){
   if(!ctx||ctx.state!=='running'||!prefs.effects||document.hidden)return;
@@ -193,6 +194,22 @@ const leafSound=(()=>{
   case 'element-earth':
    lowImpact(at,.28,126,36,.34);
    for(const delay of [0,.06,.11,.20])noiseBurst(at+delay,.09,840,.23,'bandpass',.001,1500,320);return;
+  case 'glacierWind':
+   noiseBurst(at,.62,1750,.17,'bandpass',.09,740,3200);
+   tone(91,at+.17,.35,.045,'sine',effects);return;
+  case 'glacierFall':
+   if(at-lastGlacierFall<.17)return;
+   lastGlacierFall=at;
+   noiseBurst(at,.44,1100,.10,'bandpass',.20,3100,1500);
+   noiseBurst(at+.10,.24,4400,.023,'highpass',.035,6100,3500);
+   tone(105+Math.random()*2,at+.14,.13,.012,'sine',effects,.006);return;
+  case 'glacierBreak':
+   if(at-lastGlacierBreak<.13)return;
+   lastGlacierBreak=at;
+   lowImpact(at,.11,125,53,.16);noiseBurst(at,.08,2750,.23,'highpass',.001);
+   for(const [i,n] of [90,100,94].entries())tone(n+Math.random()*3,at+i*.036,.12,.048,'triangle',effects,.001);
+   for(const [i,delay] of [.06,.14].entries())noiseBurst(at+delay,.085,4800,i?.025:.040,'highpass',.001,5200,2300);
+   return;
   case 'element-ice':
    noiseBurst(at,.15,3800,.18,'highpass',.003);
    for(const [i,n] of [85,92,97,104].entries())tone(n,at+i*.039,.24,.095,'sine',effects,.002);return;

@@ -45,6 +45,7 @@ foreach ($entry in $updatedFiles.GetEnumerator()) { $manifest[$entry.Key] = $ent
 foreach ($entry in $manifest.GetEnumerator()) {
     if ((Get-FileHash -LiteralPath (Join-Path game $entry.Key)).Hash -ne $entry.Value) { throw "Game source mismatch: $($entry.Key)" }
 }
+& node.exe automation/test-glacier.cjs game/dist
 Push-Location game
 & npm.cmd install --include=dev --no-audit --no-fund
 & npm.cmd run build:win

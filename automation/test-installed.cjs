@@ -71,7 +71,7 @@ async function verify(executablePath) {
       }
       return {measureCue,enableCutinAudio,start,play,`);
     const cues = ['judgmentPortal','judgmentSweep','judgmentReturn','judgmentFracture','cavalryPortal','cavalryHooves','cavalrySmoke','groundScrape','groundBurst','breakerClang','breakerClangHeavy','breakerDrive','breakerJab','breakerDetonate','cardSnap','cardSpinSweep','cardOrbitDeal','cardWhistle','cardSalvo',
-      'cardBurst','cardTempoReady','cardRicochet','cardCycloneThrow','cardCycloneWind'];
+      'cardBurst','cardTempoReady','cardRicochet','cardCycloneThrow','cardCycloneWind','glacierWind','glacierFall','glacierBreak'];
     const energies = await page.evaluate(`(async () => { ${offlineSource}
       const results = [];
       for (const cue of ${JSON.stringify(cues)}) results.push(await leafSound.measureCue(cue));
@@ -123,12 +123,13 @@ async function verify(executablePath) {
         if(!learnJobSkill('elementBurst')||!activeJobSkills().includes('elementBurst'))return false;
         p.level=32;
         if(!learnJobSkill('emberBloom')||!activeJobSkills().includes('emberBloom'))return false;
+        if(!learnJobSkill('glacierRain')||!activeJobSkills().includes('glacierRain'))return false;
         const previousGender=custom.gender;
         for(const gender of ['male','female']){
           custom.gender=gender;
           await Promise.all(playerEntryImages().map(image=>image.decode()));
           const context=document.createElement('canvas').getContext('2d');
-          for(const kind of ['basic','punch','rock','magicBolt','fireball','frostNova','meteor','elementBurst','emberBloom']){
+          for(const kind of ['basic','punch','rock','magicBolt','fireball','frostNova','meteor','elementBurst','emberBloom','glacierRain']){
             for(let phase=0;phase<12;phase++){
               if(!drawMageMotion(context,100,100,.85,0,{kind,elapsed:phase/12,duration:1,dir:1}))return false;
             }

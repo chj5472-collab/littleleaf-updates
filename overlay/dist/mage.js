@@ -526,8 +526,9 @@ function elementalTargets(x,y,radius,limit,filter=()=>true){
 function elementalArt(sheet,frame,x,y,w,h=w,angle=0){
  const image=portraitLayer('fx-'+sheet,'elemental-master');
  if(!image.complete||!image.naturalWidth)return;
+ const cell=image.naturalHeight;
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.imageSmoothingEnabled=false;
- ctx.drawImage(image,192*frame,0,192,192,-w/2,-h/2,w,h);ctx.restore();
+ ctx.drawImage(image,cell*frame,0,cell,cell,-w/2,-h/2,w,h);ctx.restore();
 }
 function elementAimY(m){return m.y-monsterHitHeight(m)*.5;}
 function queueElementFx(data,duration){
@@ -547,6 +548,9 @@ function elementFlight(element,origin,target,a,visited){
  queueElementFx({phase:'flight',element,x:origin.x,y:origin.y,target,dir:a.dir,amount:a.amount,visited},duration);
 }
 function startElementSkill(a,target){
+ if(a.kind==='glacierRain'){
+  a.duration=.95;a.impactAt=.49;leafSound.play('glacierWind');return;
+ }
  a.duration=.86;a.impactAt=a.kind==='emberBloom'?.59:.45;
  a.x=p.x+a.dir*115;a.y=p.y-85;
  if(a.kind==='elementBurst'){
@@ -555,6 +559,7 @@ function startElementSkill(a,target){
  }else leafSound.play('bloomKindle');
 }
 function releaseElementSkill(a,rank){
+ if(a.kind==='glacierRain'){releaseGlacierRain(a,rank);return;}
  a.amount=basicPower()*(1.05+.18*rank);
  if(a.kind==='emberBloom'){
   const targets=elementalTargets(a.x,a.y+55,610,8);
@@ -580,7 +585,34 @@ function releaseElementSkill(a,rank){
   }
  }else for(const n of others)elementFlight(el,{x,y},n,a);
 }
+function glacierVisible(m){
+ return m.alive&&m.x>=cam&&m.x<=cam+W&&m.y>=0&&elementAimY(m)<=H;
+}
+function releaseGlacierRain(a,rank){
+ const targets=elementalTargets(p.x,p.y,Infinity,10,glacierVisible);
+ const amount=basicPower()*(1.60+.22*rank);
+ for(let i=0;i<36;i++){
+  const target=i%3===0?targets[i/3]:null;
+  const x=target?.x??cam+W*((i*.61803398875+.07)%1);
+  const y=target?.y??GROUND;
+  const delay=i*.043,fall=.42+.09*(i%3);
+  queueElementFx({phase:'glacierFall',x,y,delay,fall,target,amount,dir:a.dir,size:61+(i%4)*14},delay+fall);
+ }
+}
 function advanceElementFx(f,dt){
+ if(f.phase==='glacierFall'){
+  // Play the falling cue at the delayed launch, not during the earlier casting pose.
+  if(!f.fallSoundPlayed&&f.max-f.life+dt>=f.delay){
+   f.fallSoundPlayed=true;leafSound.play('glacierFall');
+  }
+  if(f.target&&glacierVisible(f.target)){f.x=f.target.x;f.y=f.target.y;}
+  if(f.life<=dt){
+   queueElementFx({phase:'glacierBreak',x:f.x,y:f.y,size:f.size},.31);
+   if(f.target&&glacierVisible(f.target))damageMob(f.target,'glacierRain',f.dir,f.amount,0,false);
+   leafSound.play('glacierBreak');
+  }
+  return;
+ }
  if(f.phase==='shard'){
   const t=1-f.life/f.max,u=Math.min(1,t+dt/f.max);
   for(const m of mobs)if(m.alive&&!f.seen.has(m)&&segmentCrossesMonster(m,f.x+f.dx*t,f.y+f.dy*t,f.x+f.dx*u,f.y+f.dy*u,8,8)){
@@ -603,6 +635,15 @@ function drawElementCast(a){
  if(a.target?.alive)elementalArt(a.element,0,a.target.x,elementAimY(a.target),55+t*26);
 }
 function drawElementFx(f,t){
+ if(f.phase==='glacierFall'){
+  const u=(f.max*t-f.delay)/f.fall;if(u<0)return;
+  const above=(1-u)*(f.y+f.size);
+  elementalArt('glacier',Math.min(3,Math.floor(u*4)),f.x-above*.76,f.y-above-f.size*.32,f.size);
+  return;
+ }
+ if(f.phase==='glacierBreak'){
+  elementalArt('glacier',4+Math.min(3,Math.floor(t*4)),f.x,f.y-f.size*.42,f.size*1.35);return;
+ }
  if(f.phase==='crownRay'){
   ctx.save();ctx.globalAlpha=1-t;ctx.strokeStyle=elementColors[f.element];
   ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.endX,f.endY);ctx.stroke();
