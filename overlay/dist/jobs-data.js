@@ -89,6 +89,7 @@ Object.assign(JOB_SKILLS,{
  qiVolley:{name:'연환기탄',min:32,max:15,mp:25,cd:8,type:'active',desc:r=>'기탄 12발 동시 방출 · 주변 모든 방향의 적을 두 발씩 추적 · 대상 처치 시 재조준 · 기탄당 공격력 '+qiPercent('qiVolley',r)+'%'},
  qiWave:{name:'기공파',min:30,max:20,mp:10,cd:2,type:'active',desc:r=>'지상에서 양손으로 거대한 백색 기공파를 발사 · 최대 3마리 · 타격당 공격력 '+qiPercent('qiWave',r)+'% × 2타'},
  soulHarvest:{name:'영혼 수확',icon:'dark-knight/soul-icon',min:30,max:5,type:'passive',desc:r=>'처치 시 '+(16*r)+'%로 영혼 드롭 · 1초 뒤 자동 흡수 · 영혼당 공격력 +1% (30초, 최대 20개) · 5개로 다음 다크나이트 공격 스킬 피해 +50% · 만렙 공격력 +10%'},
+ abyssJudgment:{name:'심연의 심판',icon:'dark-knight/judgment-icon',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'데스나이트를 소환해 전방을 두 번 베고 지면을 강타 · 베기 각각 '+(220+40*r)+'%, 강타 '+(650+110*r)+'%'},
  spectralCavalry:{name:'망령 기병대',icon:'dark-knight/cavalry-icon',min:45,max:5,mp:32,cd:16,type:'active',desc:r=>'기마병 3기가 전방으로 돌진 · 기마병마다 적 1회 관통 타격 · 기당 공격력 '+(100+20*r)+'%'},
  deathRoar:{name:'데스나이트의 포효',icon:'dark-knight/roar-icon',min:40,max:5,mp:35,cd:24,type:'active',desc:r=>'즉시 360도 범위의 모든 적에게 한 번, 공격력 '+(180+r*30)+'% 피해 · 10초간 공격력 +'+(10+2*r)+'% · 영혼 20개 충전'},
  shadowBlade:{name:'그림자 칼날',icon:'dark-knight/shadow-blade-icon',min:35,max:5,mp:22,cd:8,type:'active',desc:r=>'주변 적의 발밑에서 검은 칼날이 솟아 공격력 '+(150+30*r)+'% 피해 · 영혼 강화 시 피해 +50%'},
@@ -116,7 +117,7 @@ const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energy
 const cardSnapPercent=rank=>20+10*rank;
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
-const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','deathRoar','spectralCavalry'];
+const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','deathRoar','spectralCavalry','abyssJudgment'];
 let soulTimers=[], soulDrops=[], roarBuffTime=0;
 function soulRank(){return isDarkKnight()?(p.jobSkills?.soulHarvest||0):0;}
 const darkCutScale=1.5;
@@ -127,7 +128,7 @@ function advancementPoints(){
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-advancementSkills().reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
 }
 function initQiRanks(){for(const id of qiMasterSkills)p.jobSkills[id]=0;}
-function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['spiritBomb','cardBarrage','twinImpact'].includes(id)?2*(rank-1):0);}
+function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['spiritBomb','cardBarrage','twinImpact','abyssJudgment'].includes(id)?2*(rank-1):0);}
 function qiPoints(){
  if(!isQiMaster()||p.level<30)return 0;
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-qiMasterSkills.reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);

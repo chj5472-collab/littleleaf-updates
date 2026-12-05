@@ -91,6 +91,7 @@ function chooseAdvancement(id){
   p.jobSkills.abyssGrasp=0;
   p.jobSkills.shadowBlade=0;
   p.jobSkills.deathRoar=0;
+  p.jobSkills.abyssJudgment=0;
   p.jobSkills.spectralCavalry=0;
   p.jobSkills.soulHarvest=0;
  }

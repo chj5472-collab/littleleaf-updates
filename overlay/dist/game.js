@@ -547,8 +547,8 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images.push(...['portal','flight','impact','burn'].map(part=>portraitLayer('fireball-'+part,'mage')));
   if(hasBasicBolt(weapon))images.push(...['glint','rune','flight','impact'].map(part=>staffBoltArt(part,weapon==='distanceStaff',weapon==='spellbook',weapon==='orb')));
  }else if(isDarkKnight()){
-  images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire','grasp','shadow-blade','roar','cavalry',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
-  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'),portraitLayer('soul-crossfire','dark-knight'),portraitLayer('grasp-wave','dark-knight'),portraitLayer('soul-grasp-wave','dark-knight'),portraitLayer('shadow-blades','dark-knight'),portraitLayer('soul-shadow-blades','dark-knight'),portraitLayer('roar-spirit','dark-knight'),...[0,1,2].map(i=>portraitLayer('cavalry-'+i,'dark-knight')));
+  images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire','grasp','shadow-blade','roar','cavalry','judgment',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
+  images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'),portraitLayer('soul-crossfire','dark-knight'),portraitLayer('grasp-wave','dark-knight'),portraitLayer('soul-grasp-wave','dark-knight'),portraitLayer('shadow-blades','dark-knight'),portraitLayer('soul-shadow-blades','dark-knight'),portraitLayer('roar-spirit','dark-knight'),...[0,1,2].map(i=>portraitLayer('cavalry-'+i,'dark-knight')),...[0,1,2,3,4].map(i=>portraitLayer('judgment-'+i,'dark-knight')));
   const combat=['down-v2','up-v2','ironGuard','megaSlash','doubleAttack','twinMoon-v2'];
   images.push(...combat.map(id=>portraitLayer(gender+'-greatsword-'+id,'warrior')));
   images.push(...['greatsword-trail','double-trail','mega-charge-v2'].map(id=>portraitLayer(id,'warrior')));
@@ -1210,6 +1210,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   action.targetX=action.target.x;action.targetY=action.target.y;
   if(previousElapsed<.55&&action.elapsed>=.55)leafSound.play('cardSnap');
  }
+ if(action.kind==='abyssJudgment')advanceJudgment(action,previousElapsed);
  if(action.kind==='shadowBlade')advanceShadowBlade(action,previousElapsed);
  if(action.kind==='abyssGrasp')advanceGrasp(action,previousElapsed);
  if(action.kind==='cardBarrage')updateCardBarrage(action);
@@ -1854,7 +1855,7 @@ function drawPlayerArt(drawArt){
 }
 
 function draw(){
- if(action?.kind==='twinImpact'&&action.cutin){
+ if(action?.cutin&&(action.kind==='twinImpact'||action.kind==='abyssJudgment')){
   prepareWorldCanvas();
   ctx.clearRect(0,0,W,H);
   ctx.save();ctx.translate(-Math.floor(cam/2)*2,0);
@@ -1921,6 +1922,7 @@ drawMapDecorations();drawMeteorFires();if(kingFight)drawKingCourtEffects();if(p.
   block(ctx,xx+30,yy-2,8,14,routeColors[2]);
  }
 }if(m.hurt>0){block(ctx,xx+18,yy+38,8,4,'#35453e');block(ctx,xx+42,yy+38,8,4,'#35453e');}ctx.restore();drawFireballBurn(m);drawMobHealth(m);});}
+if(action?.kind==='abyssJudgment')drawJudgment(action);
 if(energyPalmTime>0&&isQiMaster())drawPlayerArt(drawPalmAura);
 if(guardTime>0)drawPlayerArt(()=>drawIronGuard(action,true));
 if(action?.spinWeapon)drawTwinMoonGale(action,true);

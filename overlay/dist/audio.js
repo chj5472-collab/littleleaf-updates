@@ -423,6 +423,19 @@ const leafSound=(()=>{
     tone([97,105,89,101,95,86][i],at+delay,.15,.055-i*.006,'triangle',effects,.003);
    });
    return;
+  case 'judgmentPortal':
+   lowImpact(at,.65,122,31,.27);noiseBurst(at,.45,430,.19,'bandpass',.075,980,220);
+   tone(31,at+.08,.52,.075,'sawtooth',effects,.06);return;
+  case 'judgmentSweep':
+   noiseBurst(at,.27,520,.27,'bandpass',.032,2380,690);
+   lowImpact(at+.06,.21,156,53,.19);tone(69,at+.09,.19,.046,'triangle',effects,.004);return;
+  case 'judgmentReturn':
+   noiseBurst(at,.32,730,.25,'bandpass',.045,3100,1050);
+   lowImpact(at+.06,.24,139,50,.22);tone(76,at+.10,.20,.05,'triangle',effects,.004);return;
+  case 'judgmentFracture':
+   lowImpact(at,.58,191,29,.40);noiseBurst(at,.16,2200,.28,'bandpass');
+   [0,.05,.13,.22,.34].forEach((delay,i)=>noiseBurst(at+delay,.14,1600-i*230,.15-i*.018,'bandpass'));
+   lowImpact(at+.18,.44,93,33,.20);return;
   case 'cavalryPortal':
    noiseBurst(at,.52,560,.21,'bandpass',.08,1050,170);
    lowImpact(at+.10,.48,138,34,.24);tone(36,at,.49,.08,'sawtooth',effects,.08);return;

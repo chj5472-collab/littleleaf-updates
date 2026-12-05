@@ -996,7 +996,7 @@ function playUltimateCutin(a,src){
  if(clip.getAttribute('src')!==src)clip.src=src;
  clip.currentTime=0;
  clip.hidden=false;
- $('game').classList.toggle('breaker-cutin',a.kind==='twinImpact');
+ $('game').classList.toggle('breaker-cutin',a.kind==='twinImpact'||a.kind==='abyssJudgment');
  $('game').classList.add('spirit-playing');
  leafSound.enableCutinAudio(clip);
  clip.play().catch(()=>{

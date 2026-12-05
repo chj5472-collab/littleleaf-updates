@@ -76,7 +76,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='deadHand'&&!handTarget){msg('카드가 박힌 몬스터가 없어요.');return false;}
  const rainTarget=id==='waterRain'?rainPrimary():null;
  if(id==='waterRain'&&(!rainTarget||kingFight?.sticky)){msg(kingFight?.sticky?'점액에 붙잡혀 이동할 수 없어요.':'주변에 대상이 없어요.');return false;}
- if(id==='twinImpact'&&(kingFight?.sticky||p.vy!==0)){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
+ if((id==='twinImpact'||id==='abyssJudgment')&&(kingFight?.sticky||p.vy!==0)){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  const upperTarget=id==='groundUpper'?chooseUpperTarget():null;
  if(id==='groundUpper'&&(!upperTarget||kingFight?.sticky)){msg(upperTarget?'점액에 붙잡혀 있어요.':'전방에 돌진할 대상이 없어요.');return false;}
  const bladeTargets=id==='shadowBlade'?mobs.filter(m=>m.alive&&Math.hypot((m.x-p.x)/420,(m.y-p.y)/170)<=1):null;
@@ -87,6 +87,13 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  buildPistonStack();
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};empowerWithSouls(action);if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
+ }
+ if(id==='abyssJudgment'){
+  const power=action.soulPower??basicPower();
+  Object.assign(action,{duration:3,hit:true,cutin:true,wait:0,originX:p.x,originY:p.y,
+   slashDamage:power*(220+40*rank)/100,slamDamage:power*(650+110*rank)/100});
+  playUltimateCutin(action,'assets/dark-knight/'+(custom.gender==='female'?'female':'male')+'-judgment.mp4');
+  return true;
  }
  if(id==='spectralCavalry'){action.duration=.66;action.impactAt=.28;return true;}
  if(id==='deathRoar'){
@@ -497,6 +504,35 @@ function drawGrasp(a){
  const scale=124*fieldArtScale.player*1.5/224;
  ctx.save();ctx.translate(x,y);ctx.scale(a.dir*scale,scale);
  ctx.drawImage(image,graspFrame(a.elapsed)*320,0,320,240,-160,-232,320,240);ctx.restore();
+}
+const judgmentBeats=[
+ {time:.9,sound:'judgmentSweep',reach:415,above:195},
+ {time:1.5,sound:'judgmentReturn',reach:415,above:265},
+ {time:2.3,sound:'judgmentFracture',reach:455,above:200,slam:true}
+];
+function advanceJudgment(a,previous){
+ if(a.cutin)return;
+ if(previous===0)leafSound.play('judgmentPortal');
+ for(const beat of judgmentBeats){
+  if(previous>=beat.time||a.elapsed<beat.time)continue;
+  leafSound.play(beat.sound);
+  for(const m of mobs){
+   if(!m.alive)continue;
+   const height=monsterHitHeight(m),width=monsterHitHalfWidth(m,height);
+   const along=(m.x-a.originX)*a.dir;
+   if(along+width<0||along-width>beat.reach||m.y<a.originY-beat.above||m.y-height>a.originY+38)continue;
+   damageMob(m,a.kind,a.dir,beat.slam?a.slamDamage:a.slashDamage,beat.slam?.38:.16,false);
+  }
+ }
+}
+function drawJudgment(a){
+ const frame=Math.min(29,Math.floor(a.elapsed*10)),cell=frame%6;
+ const image=portraitLayer('judgment-'+Math.floor(frame/6),'dark-knight');
+ if(!image.naturalWidth)return;
+ const scale=1.65;
+ ctx.save();ctx.translate(a.originX,a.originY);ctx.scale(a.dir*scale,scale);
+ ctx.drawImage(image,cell%3*384,Math.floor(cell/3)*320,384,320,-84,-303,384,320);
+ ctx.restore();
 }
 const cavalryEntry=.48,cavalryFade=1.7,cavalryEnd=2.18;
 function cavalryTravel(age){return Math.max(0,age-cavalryEntry)*590;}

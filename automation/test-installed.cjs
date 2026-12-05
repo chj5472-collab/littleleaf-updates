@@ -70,7 +70,7 @@ async function verify(executablePath) {
         return pcm.reduce((sum, value) => sum + value * value, 0);
       }
       return {measureCue,enableCutinAudio,start,play,`);
-    const cues = ['cavalryPortal','cavalryHooves','cavalrySmoke','groundScrape','groundBurst','breakerClang','breakerClangHeavy','breakerDrive','breakerJab','breakerDetonate','cardSnap','cardSpinSweep','cardOrbitDeal','cardWhistle','cardSalvo',
+    const cues = ['judgmentPortal','judgmentSweep','judgmentReturn','judgmentFracture','cavalryPortal','cavalryHooves','cavalrySmoke','groundScrape','groundBurst','breakerClang','breakerClangHeavy','breakerDrive','breakerJab','breakerDetonate','cardSnap','cardSpinSweep','cardOrbitDeal','cardWhistle','cardSalvo',
       'cardBurst','cardTempoReady','cardRicochet','cardCycloneThrow','cardCycloneWind'];
     const energies = await page.evaluate(`(async () => { ${offlineSource}
       const results = [];
@@ -328,6 +328,36 @@ async function verify(executablePath) {
       }
     });
     console.log('PASS: installed cavalry sprites, stagger, both directions, three piercing hits and smoke expiry.');
+    await page.evaluate(async () => {
+      const folder='assets/dark-knight/';
+      for(const key of ['male-judgment','female-judgment',...Array.from({length:5},(_,i)=>'judgment-'+i)]){
+        const img=new Image();img.src=folder+key+'.webp';await img.decode();
+        if(key.startsWith('judgment-')&&(img.naturalWidth!==1152||img.naturalHeight!==640))throw Error('Judgment frames');
+      }
+      for(const gender of ['male','female']){
+        const audio=new AudioContext(),url=folder+gender+'-judgment.mp4';
+        try{
+          const track=await audio.decodeAudioData(await (await fetch(url)).arrayBuffer());
+          if(track.duration<2.9||!track.getChannelData(0).some(v=>Math.abs(v)>.01))throw Error('Judgment cut-in audio');
+        }finally{await audio.close();}
+        custom.gender=gender;p.dir=gender==='male'?1:-1;p.x=800;p.y=GROUND;p.vy=0;
+        p.mp=300;p.jobSkills.abyssJudgment=6;action=null;cool=0;jobCooldowns={};soulTimers=[];
+        mobs=[170,-350,700].map(dx=>Object.assign(spawn(p.x+dx*p.dir),{x:p.x+dx*p.dir,y:p.y,hp:100000,maxHP:100000,alive:true,king:false}));
+        if(!castJobSkill('abyssJudgment'))throw Error('Judgment cast');
+        const a=action,clip=$('spiritCutin');
+        if(!a.cutin||clip.hidden||!clip.src.endsWith(url)||getComputedStyle(c).visibility!=='visible')throw Error('Judgment overlay or gender');
+        a.elapsed=2.5;advanceJudgment(a,0);
+        if(mobs[0].hp!==100000)throw Error('Early judgment impact');
+        closeSpiritCutin();a.cutin=false;a.elapsed=0;
+        const hits=[];
+        for(let i=1;i<=180;i++){
+          const before=mobs[0].hp,previous=a.elapsed;a.elapsed=i/60;advanceJudgment(a,previous);
+          if(mobs[0].hp<before)hits.push(before-mobs[0].hp);
+        }
+        if(hits.length!==3||Math.abs(hits[0]-hits[1])>.001||hits[2]<=hits[1]||mobs.slice(1).some(m=>m.hp!==100000))throw Error('Judgment three frontal hits: '+hits);
+      }
+    });
+    console.log('PASS: 30 judgment frames, both cut-ins and audio, two sword hits and stronger ground slam.');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();
