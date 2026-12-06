@@ -41,26 +41,17 @@ function releaseLightningJudgment(a,rank){
  if(hits){leafSound.play('lightningStrike');leafSound.play('hit');}
 }
 function applyElementalShock(m){
- if(!m?.alive)return;
- // An elemental state, distinct from the legacy magic-bolt flash. Reapplication refreshes it.
- m.elementalShock={element:'volt',remaining:lightningJudgmentSpec.shockDuration,elapsed:0,nextSound:.16};
+ return applyElementalStatus(m,'volt');
 }
 function tickElementalShock(dt){
- let crackle=false;
- for(const m of mobs){
-  const state=m.elementalShock;if(!state)continue;
-  if(!m.alive){delete m.elementalShock;continue;}
-  state.elapsed+=dt;state.remaining=Math.max(0,state.remaining-dt);
-  if(state.remaining<=0){delete m.elementalShock;continue;}
-  if(state.elapsed>=state.nextSound){
-   state.nextSound=state.elapsed+.5;
-   if(glacierVisible(m))crackle=true;
-  }
- }
- // One restrained crackle for the active group, including bosses, rather than eight layers.
- if(crackle)leafSound.play('lightningShock');
+ tickElementalStatuses(dt);
 }
-function clearElementalShocks(){for(const m of mobs)delete m.elementalShock;}
+function clearElementalShocks(){
+ for(const m of mobs){
+  delete m.elementalShock;
+  if(m.elementalStates){delete m.elementalStates.volt;if(!Object.keys(m.elementalStates).length)delete m.elementalStates;}
+ }
+}
 function lightningJudgmentFrame(a){
  return Math.max(0,Math.min(7,lightningCastStarts.findLastIndex(start=>start<=a.elapsed)));
 }
@@ -116,7 +107,6 @@ function drawElementalShocks(){
   const alpha=lightningSmooth(state.elapsed/.08)*lightningSmooth(state.remaining/.32);
   ctx.save();ctx.globalAlpha*=alpha*.88;ctx.imageSmoothingEnabled=false;
   ctx.drawImage(sheet,frame*444,0,444,444,m.x-width/2,elementAimY(m)-drawHeight/2,width,drawHeight);
-  ctx.globalAlpha=alpha;ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#ffe78a';
-  ctx.fillText('감전',m.x,m.y-height-17);ctx.restore();
+  ctx.restore();
  }
 }

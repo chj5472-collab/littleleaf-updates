@@ -13,7 +13,7 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const overlay = path.join(root, 'overlay', 'dist');
 const scripts = [
-  'jobs-data.js', 'gear-look.js', 'audio.js', 'archer.js', 'mage.js', 'earth-barrage.js', 'lightning-judgment.js',
+  'jobs-data.js', 'gear-look.js', 'audio.js', 'archer.js', 'mage.js', 'elemental-status.js', 'season-crown.js', 'earth-barrage.js', 'lightning-judgment.js',
   'stats.js', 'loot.js', 'king-slime.js', 'fighter-hand-frames.js',
   'fighter.js', 'adventurer.js', 'game.js', 'warrior-fx.js', 'jobs.js', 'water.js',
 ];
@@ -95,8 +95,13 @@ function boot() {
     const cues=[];leafSound.play=name=>cues.push({name,at:time});
     const hits=[];const realDamageMob=damageMob;
     damageMob=function(m,kind,...args){
-      if(kind==='glacierRain')hits.push({m,at:time,amount:args[1]});
-      return realDamageMob(m,kind,...args);
+      const before=m.hp;
+      const result=realDamageMob(m,kind,...args);
+      if(kind==='glacierRain'){
+        hits.push({m,at:time,amount:args[1],before,after:m.hp});
+        if(m.testStationary){m.knock=0;m.recoil=0;}
+      }
+      return result;
     };
     function advance(seconds){
       while(seconds>1e-9){const dt=Math.min(.01,seconds);update(dt);seconds-=dt;}
@@ -106,7 +111,7 @@ function boot() {
     }
     function testMonster(x,y=GROUND){
       return {...spawn(x),x,home:x,y,base:y,hp:100000,maxHP:100000,
-        alive:true,stun:100,knock:0};
+        alive:true,stun:100,knock:0,testStationary:true};
     }
     function populate(){
       const visible=Array.from({length:16},(_,i)=>testMonster(cam+60+i*75,i%2?GROUND:260));
@@ -156,19 +161,23 @@ game.run(`
   const falls=jobFX.filter(f=>f.phase==='glacierFall');
   assert.equal(falls.length,36,'Dense screen-wide shower is spawned');
   const targets=falls.filter(f=>f.target).map(f=>f.target);
+  assert.equal(targets.length,36,'Every falling ice chunk carries a target and its own damage');
   assert.equal(new Set(targets).size,10,'A cast can select only ten unique targets');
   assert.ok(targets.some(m=>m.y===GROUND)&&targets.some(m=>m.y!==GROUND),'Both elevations are covered');
   assert.ok(targets.every(m=>fixture.visible.includes(m)),'Outside monsters are never selected');
-  advance(.36);
-  assert.equal(hits.length,0,'Target damage waits for the first collision');
-  advance(.12);
+  advance(.48);
   assert.equal(action,null,'Casting pose ends independently of the shower');
   assert.equal(skillLocksMovement(),false);
   assert.equal(castJobSkill('glacierRain'),false,'Cooldown also blocks after the pose ends');
   advance(2.1);
-  assert.equal(hits.length,10,'Exactly one collision per chosen target');
-  assert.equal(new Set(hits.map(hit=>hit.m)).size,10,'No target is struck twice');
-  for(const m of targets)assert.ok(Math.abs(100000-m.hp-expected)<1e-8,'Rank-five damage is 270%');
+  assert.ok(hits.length>=36,'All 36 ice chunks can deal damage, including repeated hits on one monster');
+  assert.equal(new Set(hits.map(hit=>hit.m)).size,10,'Repeated chunks remain capped to ten unique targets');
+  for(const m of new Set(targets)){
+    const contacts=hits.filter(hit=>hit.m===m);
+    assert.ok(contacts.length>=3,'Each target can take damage from later independent chunks');
+    assert.ok(Math.abs(100000-m.hp-expected*contacts.length)<1e-7,'Every rank-five chunk deals 270% through real HP loss');
+  }
+  for(const hit of hits)assert.ok(Math.abs(hit.before-hit.after-expected)<1e-8,'Every actual collision deals the complete per-chunk damage');
   for(const m of mobs.filter(m=>!targets.includes(m)))assert.equal(m.hp,100000,'No extra or offscreen victims');
   assert.equal(jobFX.length,0,'Rain and shattering effects fully expire');
   assert.equal(cues.filter(c=>c.name==='glacierFall').length,36,'Each meteor requests its falling cue once');
@@ -206,7 +215,8 @@ game.run(`
   assert.equal(hits.some(hit=>hit.m===alreadyDead),false,'A dead target cannot be hit again');
   assert.equal(hits.filter(hit=>hit.m===fragile).length,1,'Lethal damage is delivered once');
   assert.equal(fragile.alive,false);
-  assert.equal(hits.length,9,'A target dying before impact does not create an extra victim');
+  assert.equal(new Set(hits.map(hit=>hit.m)).size,9,'A target dying before impact does not create an extra victim');
+  assert.ok(hits.length>9,'Surviving targets still receive damage from later ice chunks');
   assert.equal(jobFX.length,0,'Dead targets do not keep rain alive');
 
   action=null;cool=0;jobCooldowns={};p.mp=maxMP();populate();
@@ -219,3 +229,31 @@ game.run(`
   assert.equal(cues.filter(c=>c.name==='glacierFall'||c.name==='glacierBreak').length,0,'No orphaned rain sounds after map reset');
 `);
 console.log('PASS glacier target death, lethal hit, and map-reset cleanup');
+
+// A single physical chunk is not a shared once-per-cast damage gate.
+game = boot();
+game.run(`
+  learnGlacier();const target=testMonster(p.x+250);mobs=[target];
+  castJobSkill('glacierRain');advance(.51);
+  const chunk=jobFX.find(f=>f.phase==='glacierFall');
+  assert.ok(chunk);jobFX=[chunk];advance(3);
+  assert.equal(hits.length,1,'One ice chunk cannot damage the same monster repeatedly across frames');
+  assert.ok(activeElementalElements(target).includes('ice'),'A real ice collision applies the ice elemental status');
+
+  action=null;cool=0;jobCooldowns={};p.mp=maxMP();hits.length=0;
+  castJobSkill('glacierRain');advance(3.1);
+  assert.equal(hits.length,36,'All 36 independently falling chunks can damage the same surviving monster');
+  assert.ok(hits.every(h=>h.m===target));
+  assert.equal(jobFX.length,0);
+`);
+console.log('PASS glacier each chunk hits once, later chunks hit again, and collisions apply ice status');
+
+game = boot();
+game.run(`
+  learnGlacier();const target=testMonster(p.x+250);mobs=[target];
+  castJobSkill('glacierRain');advance(.51);update(2.6);
+  assert.equal(hits.length,36,'Swept ice collisions survive a frame crossing the whole falling path');
+  const previousHits=hits.length;advance(.5);
+  assert.equal(hits.length,previousHits,'Expired chunks cannot replay their damage');
+`);
+console.log('PASS glacier swept collisions preserve all independent impacts during a large update');

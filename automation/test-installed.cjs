@@ -82,6 +82,61 @@ async function verifySkillDragWheel(page) {
   await page.waitForFunction(() => !window.leafLoading);
 }
 
+async function verifyElementalReactions(page) {
+  const result = await page.evaluate(async () => {
+    const slot=characterSlotKey(activeCharacterSlot),saved=localStorage.getItem(slot);
+    try {
+      if(menuOpen)closeMenu();
+      p.job='mage';p.secondJob='elementalMaster';p.level=60;
+      p.equipment={weapon:'distanceStaff',armor:true};p.jobSkills={elementBurst:5,seasonCrown:5};
+      initializeCharacterState();loadMap(2);
+      await Promise.all(playerEntryImages().map(image=>image.decode()));
+      const deadline=performance.now()+20000;
+      while(window.leafLoading){
+        if(performance.now()>deadline)throw Error('Elemental reaction scene did not finish loading');
+        await new Promise(resolve=>setTimeout(resolve,25));
+      }
+      p.x=400;p.y=GROUND;p.vx=p.vy=0;p.dir=1;p.mp=maxMP();p.hp=maxHP();
+      cam=cameraForPlayer();menuOpen=null;action=null;cool=0;jobCooldowns={};immune=9999;
+      p.crownMask=0;p.crownOrder=[];
+      const target=x=>({...spawn(x),x,home:x,y:GROUND,base:GROUND,hp:1e8,maxHP:1e8,alive:true,stun:100,knock:0});
+      const dual=target(580),volt=target(760),clean=target(920);mobs=[dual,volt,clean];
+      applyElementalStatus(dual,'fire');applyElementalStatus(dual,'ice');applyElementalStatus(volt,'volt');
+      if(!castJobSkill('elementBurst'))throw Error('Native elemental burst rejected');
+      function advance(seconds){while(seconds>1e-8){const dt=Math.min(.01,seconds);update(dt);seconds-=dt;}}
+      advance(.46);
+      const bursts=jobFX.filter(f=>f.phase==='burst');
+      const own=m=>bursts.filter(f=>f.target===m).map(f=>f.element).sort().join(',');
+      if(own(dual)!=='fire,ice'||own(volt)!=='volt'||own(clean)!=='')throw Error('Native per-monster explosion mismatch');
+      if(seasonCrownElements().length!==3)throw Error('Native elemental charges missing');
+      chargeSeasonCrown('earth');
+      const elements=seasonCrownElements();
+      const frame=angle=>{
+        ctx.save();ctx.resetTransform();ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);
+        drawSeasonCrownRune(200,200,160,angle,elements);
+        const pixels=ctx.getImageData(100,100,200,200).data;ctx.restore();return pixels;
+      };
+      const first=frame(0),second=frame(Math.PI/4);
+      let visible=0,different=0;
+      for(let i=3;i<first.length;i+=4){if(first[i]>32)visible++;if(first[i]!==second[i])different++;}
+      if(visible<1500||different<300)throw Error('Four-element crown circle is blank or not rotating');
+      action=null;cool=0;jobFX=[];mobs=[target(720)];hit();advance(.13);
+      if(!jobFX.some(f=>f.phase==='crownOrbit')||mobs[0].hp!==1e8)throw Error('Native crown did not launch a travelling projectile');
+      advance(.55);
+      if(mobs[0].hp===1e8||activeElementalElements(mobs[0]).length!==4)throw Error('Native crown contact missing damage or four statuses');
+      draw();
+      return {explosions:bursts.length,chargedElements:elements.length,visiblePixels:visible,rotatedPixels:different,contactElements:activeElementalElements(mobs[0]).length};
+    } finally {
+      if(menuOpen)closeMenu();
+      localStorage.setItem(slot,saved);restoreCharacterSlot(activeCharacterSlot);
+      initializeCharacterState();restoreCharacterQuickbar();loadMap(p.map);hud();
+    }
+  });
+  assert.equal(result.explosions,3);assert.equal(result.chargedElements,4);assert.equal(result.contactElements,4);
+  console.log('PASS installed per-monster elemental explosions, four rune artwork, rotation and travelling crown collision:',JSON.stringify(result));
+  await page.waitForFunction(() => !window.leafLoading);
+}
+
 async function verify(executablePath) {
   const source = path.join(__dirname, '..', 'dist');
   console.log('Verified installed game files:', verifyAssets(source, path.join(path.dirname(executablePath), 'resources', 'dist')));
@@ -280,6 +335,7 @@ async function verify(executablePath) {
     console.log('PASS installed lightning images, 32 native motion frames, icon, eight-target combat and shock expiry:',JSON.stringify(lightning));
     await page.waitForFunction(()=>!window.leafLoading);
     await verifySkillDragWheel(page);
+    await verifyElementalReactions(page);
     const ultimate = await page.evaluate(async () => {
       for (const gender of ['female','male']) {
         const audio = new AudioContext();

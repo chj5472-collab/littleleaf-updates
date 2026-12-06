@@ -97,7 +97,7 @@ function chooseAdvancement(id){
   p.jobSkills.spectralCavalry=0;
   p.jobSkills.soulHarvest=0;
  }
- else if(isElementalMaster()){p.equipment={...p.equipment,weapon:'distanceStaff'};p.burstIndex=0;p.crownMask=0;for(const id of elementalSkills)p.jobSkills[id]=0;}
+ else if(isElementalMaster()){p.equipment={...p.equipment,weapon:'distanceStaff'};p.burstIndex=0;p.crownMask=0;p.crownOrder=[];for(const id of elementalSkills)p.jobSkills[id]=0;}
  else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
  else {p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);

@@ -55,6 +55,7 @@ function advanceEarthBarrageFx(f,dt){
   const height=monsterHitHeight(m),halfWidth=monsterHitHalfWidth(m,height);
   const impactX=Math.max(Math.min(x0,x1),Math.min(Math.max(x0,x1),m.x-f.dir*halfWidth));
   damageMob(m,'earthBarrage',f.dir,f.amount,0,false);
+  applyElementalStatus(m,'earth',f.amount);
   queueElementFx({phase:'earthImpact',x:impactX,y:f.y,dir:f.dir,size:f.size*1.15},.44);
   leafSound.play('earthImpact');
  }

@@ -146,9 +146,9 @@ function drawFieldMage(g,x,y,scale,walk,pose){
  g.imageSmoothingEnabled=false;
  g.drawImage(image,-width/2,-height,width,height);
  if(isElementalMaster()&&p.equipment?.weapon==='distanceStaff'&&p.jobSkills?.elementBurst){
-  const el=burstElements[nextBurstIndex()];
-  const rune=portraitLayer('fx-'+el,'elemental-master');
-  if(rune.complete&&rune.naturalWidth)g.drawImage(rune,0,0,192,192,width*.20,-height*.97,height*.19,height*.19);
+  const el=seasonCrownElements()[0];
+  const rune=el?portraitLayer('fx-'+el,'elemental-master'):null;
+  if(rune?.complete&&rune.naturalWidth)g.drawImage(rune,0,0,192,192,width*.20,-height*.97,height*.19,height*.19);
  }
  g.restore();
 }
@@ -478,9 +478,11 @@ function startPrism(a){
  a.prismTicks=0;
  a.prismRange=equippedWeapon().range;
  a.prismPower=damage('basic')/3;
+ prepareSeasonCrownPrism(a);
  leafSound.play('staffBoltCharge');
 }
 function advancePrism(a){
+ if(advanceSeasonCrownPrism(a))return;
  while(a.prismTicks<3&&a.elapsed>=prismHitTimes[a.prismTicks]){
   if(a.prismTicks===0){
    a.prismTarget=mobs.filter(m=>m.alive&&(m.x-p.x)*a.dir>0&&Math.abs(m.y-p.y)<170&&
@@ -490,7 +492,7 @@ function advancePrism(a){
   a.prismTicks++;
   const m=a.prismTarget;
   if(m?.alive){
-   const crowned=a.prismTicks===3&&p.crownMask===15&&seasonCrownRank();
+   const crowned=a.prismTicks===3&&a.crownElements?.length>0&&a.crownElements.length<4&&seasonCrownRank();
    const impactY=elementAimY(m);
    damageMob(m,'basic',a.dir,a.prismPower,0,false);
    if(crowned)refractSeasonCrown(a,m,impactY);
@@ -499,6 +501,7 @@ function advancePrism(a){
  }
 }
 function drawPrism(a){
+ if(a.crownOrbit)return;
  if(a.elapsed<.12||a.elapsed>=.92)return;
  const sheet=portraitLayer('prism-beam','elemental-master');
  if(!sheet.complete||!sheet.naturalWidth)return;
@@ -525,7 +528,6 @@ function drawPrism(a){
 const burstElements=['fire','earth','ice','volt'];
 const elementNames=['불','땅','얼음','전기'];
 const elementColors={fire:'#ff8b31',earth:'#c99149',ice:'#92f1ff',volt:'#ffeb62'};
-function nextBurstIndex(){return Number.isInteger(p.burstIndex)&&p.burstIndex>=0&&p.burstIndex<4?p.burstIndex:0;}
 function elementalTargets(x,y,radius,limit,filter=()=>true){
  const distance=m=>Math.hypot(m.x-x,m.y-y);
  return mobs.filter(m=>m.alive&&filter(m)&&distance(m)<=radius).sort((a,b)=>distance(a)-distance(b)).slice(0,limit);
@@ -542,17 +544,24 @@ function queueElementFx(data,duration){
  jobFX.push({...data,elementFx:true,life:duration,max:duration});
 }
 function igniteElementTarget(m,amount){
- if(m.alive)m.burn={time:3,ticks:3,amount:Math.max(1,amount*.12),fireball:true};
+ applyElementalStatus(m,'fire',amount);
 }
 function elementHit(m,element,a){
  if(!m?.alive)return;
- damageMob(m,'elementBurst',a.dir,a.amount,0,false);
- if(element==='fire')igniteElementTarget(m,a.amount);
+ damageMob(m,a.sourceSkill||'elementBurst',a.dir,a.amount,0,false);
+ applyElementalStatus(m,element,a.amount);
 }
 function elementFlight(element,origin,target,a,visited){
  const speed=element==='volt'?2100:element==='earth'?760:610;
  const duration=Math.max(.09,Math.hypot(target.x-origin.x,elementAimY(target)-origin.y)/speed);
- queueElementFx({phase:'flight',element,x:origin.x,y:origin.y,target,dir:a.dir,amount:a.amount,visited},duration);
+ queueElementFx({phase:'flight',element,x:origin.x,y:origin.y,target,dir:a.dir,amount:a.amount,sourceSkill:a.sourceSkill||a.kind,visited},duration);
+}
+function elementBurstTargetPresent(m,dir=p.dir){
+ return glacierVisible(m)&&mobs.includes(m)&&(m.x-p.x)*dir>0&&Math.abs(m.y-p.y)<170&&
+  Math.hypot(m.x-p.x,m.y-p.y)<=equippedWeapon().range&&activeElementalElements(m).length>0;
+}
+function selectElementBurstTargets(){
+ return elementalTargets(p.x,p.y,equippedWeapon().range,Infinity,m=>elementBurstTargetPresent(m));
 }
 function startElementSkill(a,target){
  if(a.kind==='lightningJudgment'){startLightningJudgment(a,target);return;}
@@ -563,7 +572,7 @@ function startElementSkill(a,target){
  a.duration=.86;a.impactAt=a.kind==='emberBloom'?.59:.45;
  a.x=p.x+a.dir*115;a.y=p.y-85;
  if(a.kind==='elementBurst'){
-  a.element=burstElements[nextBurstIndex()];p.burstIndex=(nextBurstIndex()+1)%4;a.target=target;
+  a.burstTargets=Array.isArray(target)?target:[];
   leafSound.play('elementMark');
  }else leafSound.play('bloomKindle');
 }
@@ -579,38 +588,40 @@ function releaseElementSkill(a,rank){
   for(const m of targets)elementFlight('fire',{x:a.x,y:a.y},m,a);
   return;
  }
- const m=a.target;if(!m?.alive)return;
- const el=a.element,x=m.x,y=elementAimY(m),ground=m.y;
- const others=elementalTargets(x,ground,255,8,n=>n!==m);
- queueElementFx({phase:'burst',element:el,x,y:el==='ice'?ground-18:y},.5);
- leafSound.play('element-'+el);
- if(el==='ice')for(const n of [m,...others])n.frostUntil=time+2.5;
- if(seasonCrownRank())p.crownMask=(p.crownMask|0)|(1<<burstElements.indexOf(el));
- elementHit(m,el,a);
- if(el==='volt'){
-  if(others.length)elementFlight(el,{x,y},others[0],a,new Set([m,others[0]]));
- }else if(el==='ice'){
-  for(let i=-2;i<=2;i++){
-   const angle=i*.30;
-   queueElementFx({phase:'shard',element:el,x,y,dx:a.dir*Math.cos(angle)*250,dy:Math.sin(angle)*250,dir:a.dir,amount:a.amount,seen:a.iceHits??=new Set([m])},.34);
-  }
- }else for(const n of others)elementFlight(el,{x,y},n,a);
+ // Snapshot each monster's own live ailments before any damage or death cleanup.
+ const victims=(a.burstTargets||[]).filter(m=>elementBurstTargetPresent(m,a.dir))
+  .map(m=>({m,elements:activeElementalElements(m),x:m.x,y:elementAimY(m),ground:m.y}));
+ const sounded=new Set();let charged=false;
+ for(const {m,elements,x,y,ground} of victims)for(let i=0;i<elements.length;i++){
+  const el=elements[i];
+  queueElementFx({phase:'burst',element:el,target:m,x:x+(i-(elements.length-1)/2)*18,y:el==='ice'?ground-18:y},.5);
+  damageMob(m,'elementBurst',a.dir,a.amount,0,false,i*16);
+  if(!sounded.has(el)){leafSound.play('element-'+el);sounded.add(el);}
+  if(chargeSeasonCrown(el))charged=true;
+ }
+ if(charged)save();
 }
 function glacierVisible(m){
  return m.alive&&m.x>=cam&&m.x<=cam+W&&m.y>=0&&elementAimY(m)<=H;
 }
 function releaseGlacierRain(a,rank){
  const targets=elementalTargets(p.x,p.y,Infinity,10,glacierVisible);
+ const cast={targets:new Set(targets)};
  const amount=basicPower()*(1.60+.22*rank);
  for(let i=0;i<36;i++){
-  const target=i%3===0?targets[i/3]:null;
+  const target=targets.length?targets[i%targets.length]:null;
   const x=target?.x??cam+W*((i*.61803398875+.07)%1);
   const y=target?.y??GROUND;
   const delay=i*.043,fall=.42+.09*(i%3);
-  queueElementFx({phase:'glacierFall',x,y,delay,fall,target,amount,dir:a.dir,size:61+(i%4)*14},delay+fall);
+  queueElementFx({phase:'glacierFall',x,y,delay,fall,target,cast,hitSet:new Set(),amount,dir:a.dir,size:61+(i%4)*14},delay+fall);
  }
 }
+function glacierFallPosition(f,age){
+ const u=Math.max(0,Math.min(1,(age-f.delay)/f.fall)),above=(1-u)*(f.y+f.size);
+ return {x:f.x-above*.76,y:f.y-above-f.size*.32,u};
+}
 function advanceElementFx(f,dt){
+ if(advanceSeasonCrownFx(f,dt))return;
  if(advanceLightningJudgmentFx(f,dt))return;
  if(advanceEarthBarrageFx(f,dt))return;
  if(f.phase==='glacierFall'){
@@ -619,9 +630,19 @@ function advanceElementFx(f,dt){
    f.fallSoundPlayed=true;leafSound.play('glacierFall');
   }
   if(f.target&&glacierVisible(f.target)){f.x=f.target.x;f.y=f.target.y;}
+  const age=f.max-f.life,nextAge=age+dt;
+  if(nextAge>=f.delay){
+   const from=f.previousPosition||glacierFallPosition(f,age),to=glacierFallPosition(f,nextAge);
+   for(const m of f.cast.targets)if(glacierVisible(m)&&mobs.includes(m)&&!f.hitSet.has(m)&&
+    segmentCrossesMonster(m,from.x,from.y,to.x,to.y,f.size*.20,f.size*.23)){
+    f.hitSet.add(m);
+    damageMob(m,'glacierRain',f.dir,f.amount,0,false);
+    applyElementalStatus(m,'ice',f.amount);
+   }
+   f.previousPosition=to;
+  }
   if(f.life<=dt){
    queueElementFx({phase:'glacierBreak',x:f.x,y:f.y,size:f.size},.31);
-   if(f.target&&glacierVisible(f.target))damageMob(f.target,'glacierRain',f.dir,f.amount,0,false);
    leafSound.play('glacierBreak');
   }
   return;
@@ -646,15 +667,19 @@ function drawElementCast(a){
  if(a.hit)return;
  const t=Math.min(.999,a.elapsed/a.impactAt);
  if(a.kind==='emberBloom'){elementalArt('bloom',Math.floor(t*4),a.x,a.y,26+104*t);return;}
- if(a.target?.alive)elementalArt(a.element,0,a.target.x,elementAimY(a.target),55+t*26);
+ for(const m of a.burstTargets||[])if(elementBurstTargetPresent(m,a.dir)){
+  const elements=activeElementalElements(m);
+  for(let i=0;i<elements.length;i++)elementalArt(elements[i],0,m.x+(i-(elements.length-1)/2)*34,elementAimY(m),42+t*18);
+ }
 }
 function drawElementFx(f,t){
+ if(drawSeasonCrownFx(f,t))return;
  if(drawLightningJudgmentFx(f,t))return;
  if(drawEarthBarrageFx(f,t))return;
  if(f.phase==='glacierFall'){
-  const u=(f.max*t-f.delay)/f.fall;if(u<0)return;
-  const above=(1-u)*(f.y+f.size);
-  elementalArt('glacier',Math.min(3,Math.floor(u*4)),f.x-above*.76,f.y-above-f.size*.32,f.size);
+  if(f.max*t<f.delay)return;
+  const {x,y,u}=glacierFallPosition(f,f.max*t);
+  elementalArt('glacier',Math.min(3,Math.floor(u*4)),x,y,f.size);
   return;
  }
  if(f.phase==='glacierBreak'){
@@ -683,38 +708,4 @@ function drawElementFx(f,t){
  const angle=Math.atan2(dy-arc*Math.PI*Math.cos(t*Math.PI),dx);
  if(f.element==='fire')return elementalArt('bloom',5,x,y,57,38,angle);
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.drawImage(portraitLayer('stone-chip','elemental-master'),-18,-10,36,20);ctx.restore();
-}
-
-function refractSeasonCrown(a,primary,y){
- const amount=basicPower()*(.30+.10*seasonCrownRank());
- p.crownMask=0;
- const nearby=elementalTargets(primary.x,primary.y,340,4,m=>m!==primary);
- for(let i=0;i<4;i++){
-  const m=nearby[i],angle=(i-1.5)*.48;
-  queueElementFx({phase:'crownRay',element:burstElements[i],x:primary.x,y,
-   endX:m?.x??primary.x+a.dir*115*Math.cos(angle),endY:m?elementAimY(m):y+115*Math.sin(angle)},.29);
-  if(m?.alive)damageMob(m,'seasonCrown',a.dir,amount,0,false);
- }
- leafSound.play('element-ice');
-}
-function drawSeasonCrystals(){
- const mask=p.crownMask|0;
- if(!mask)return;
- const facing=action?.dir??p.dir,scale=fieldArtScale.player;
- const staff=mask===15&&action?.prism;
- ctx.save();
- for(let i=0;i<4;i++){
-  if(!(mask&(1<<i)))continue;
-  const col=i-1.5;
-  let x=p.x+scale*facing*(-30+col*10),y=p.y+scale*(-97+Math.abs(col)*6+2*Math.sin(time*3+i));
-  if(staff){
-   const frame=prismPoseFrame(action.elapsed);
-   const gx=[22,44,84,84,83,48][frame],gy=[179,168,122,115,115,151][frame];
-   x=p.x+scale*facing*(gx*124/205+col*9);y=p.y+scale*(-gy*124/205-13+Math.abs(col)*5);
-  }
-  ctx.fillStyle=elementColors[burstElements[i]];
-  ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+4,y);ctx.lineTo(x,y+5);ctx.lineTo(x-4,y);ctx.fill();
-  ctx.fillStyle='#fff5dd';ctx.fillRect(x-1,y-3,2,2);
- }
- ctx.restore();
 }

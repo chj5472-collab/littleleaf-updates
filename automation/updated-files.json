@@ -237,13 +237,15 @@
   "dist/assets/spiritBomb.webp": "2d7a827dad7db3d9950ef53850ff448b93b98e151620789ce03d2c43f0fbc904",
   "dist/assets/twinImpact.webp": "1dd1c59dd3873fd5951981b02f7c4b1c903baf4c5cafa11be595d3ca684901fb",
   "dist/audio.js": "41f7b321e83501a57a6314507c6ff36d80c4255adf98edcbeab2110e21ecc49a",
-  "dist/earth-barrage.js": "3461fd372557392a719c73f55a835aeaaf4a222148c8a9c489dba8fb6e73cb72",
+  "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
+  "dist/elemental-status.js": "78c86af505962b62db214093dec3544e7870b8c4e0ec3bf49192a47adfde757a",
   "dist/fighter.js": "a5ce1e4634509560cf7b9f5a98dd8bfdaaedc0886ce815f6258b1be0794c8f5f",
-  "dist/game.js": "a1563f343a9b644392cb786b291f5ed50601ab5c3bfe2e717938ab4e49bb72dc",
-  "dist/index.html": "1552097a678aaf94a043bd6365d2855bcad92e730e6cf0372b3aa7dff0521e1d",
-  "dist/jobs-data.js": "c176d0f5e25923a7050b9d5abb39ac68c916178d9adf36b36fbde140a10b970e",
-  "dist/jobs.js": "94f029b4ab650ef11016ad827ef22dce79523e47799d4d20688470f8479b703d",
-  "dist/lightning-judgment.js": "e517fe2970a3592a01deddf1f9d704218d9ac36f3eecba3fd8e3e58272289fc4",
-  "dist/mage.js": "15595540f2b59ae6a820027a9b9d1cf6cdb8edfb5b14fc93fb47f5cb69f38f72",
-  "dist/ui.js": "f67e34b8ea8b4b71515eeee573e40bda50b712232fec57996ef50724b057c9af"
+  "dist/game.js": "a8edf0055a6d73d05fdb3d51c4d675d7711dd8456c6fd698ab03d18eac42e375",
+  "dist/index.html": "051a7ea777d1cf4163a6edaed01d1dc2a3201745a2f3c278082ea503efab6426",
+  "dist/jobs-data.js": "6b8c6fb0ecfdb216758907e8473eae4b1a7c44066d4b76107020e47359f61d2b",
+  "dist/jobs.js": "5dc1b945eaf1c0573a20effccbabb3b4fe06d4afb7a3b63f9e128f82207ff6a8",
+  "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
+  "dist/mage.js": "cf7f5a28820ce7c6aac7f3ab4d25399680b199515e409a1df1ed0ecf498e5a86",
+  "dist/season-crown.js": "3695eaf406950a4ee042a2f6d22ad733c236f7d23945b1a3cb5a575e8df2120d",
+  "dist/ui.js": "08a27d5bbb8c206c0e273c6ed9ead2ba82c3569d9159b9c4fcb9cea97be5500c"
 }

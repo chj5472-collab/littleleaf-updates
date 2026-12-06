@@ -52,6 +52,7 @@ foreach ($entry in $manifest.GetEnumerator()) {
 & node.exe automation/test-earth-audio.cjs game/dist/audio.js
 & node.exe automation/test-lightning-judgment.cjs game/dist
 & node.exe automation/test-lightning-audio.cjs game/dist/audio.js
+& node.exe automation/test-elemental-reactions.cjs game/dist
 Push-Location game
 & npm.cmd install --include=dev --no-audit --no-fund
 & npm.cmd run build:win
