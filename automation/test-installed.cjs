@@ -20,6 +20,68 @@ function verifyAssets(source, installed) {
   return count;
 }
 
+async function verifySkillDragWheel(page) {
+  const before = await page.evaluate(() => ({
+    key: characterSlotKey(activeCharacterSlot),
+    saved: localStorage.getItem(characterSlotKey(activeCharacterSlot)),
+    skillTab
+  }));
+  try {
+    await page.evaluate(() => {
+      if(menuOpen)closeMenu();
+      p.job='mage';p.secondJob='elementalMaster';p.level=60;
+      p.equipment={weapon:'distanceStaff',armor:true};p.jobSkills={lightningJudgment:1};
+      initializeCharacterState();openMenu('skills');showSkillTab('advancement');
+    });
+    const icon = page.locator('#jobcard-lightningJudgment img');
+    await icon.scrollIntoViewIfNeeded();
+    const start = await page.locator('#skillsPanel').evaluate(panel => panel.scrollTop);
+    assert.ok(start > 120, 'The lower skill must require scrolling to reach the keyboard');
+    const point = await icon.boundingBox();
+    assert.ok(point, 'The learned lightning skill icon must be visible');
+    await page.mouse.move(point.x + point.width / 2, point.y + point.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(point.x + point.width / 2 + 8, point.y + point.height / 2);
+    assert.equal(await page.locator('.binding-ghost').count(), 1);
+    await page.mouse.wheel(0, -120);
+    await page.waitForFunction(top => $('skillsPanel').scrollTop < top - 1, start);
+    const up = await page.locator('#skillsPanel').evaluate(panel => panel.scrollTop);
+    await page.mouse.wheel(0, 120);
+    await page.waitForFunction(top => $('skillsPanel').scrollTop > top + 1, up);
+    assert.equal(await page.locator('.binding-ghost').count(), 1, 'Wheel input must preserve the held icon');
+    assert.equal(await page.locator('.game-window').evaluate(panel => panel.scrollTop), 0, 'The outer window must remain fixed');
+    await page.mouse.wheel(0, -10000);
+    await page.waitForFunction(() => $('skillsPanel').scrollTop === 0);
+    const key = await page.locator('#bindingRows [data-code="KeyJ"]').boundingBox();
+    assert.ok(key, 'The keyboard must be visible after scrolling up');
+    await page.mouse.move(key.x + key.width / 2, key.y + key.height / 2, { steps: 4 });
+    assert.equal(await page.locator('#bindingRows [data-code="KeyJ"].binding-hover').count(), 1);
+    await page.mouse.up();
+    await page.waitForFunction(() => controlOnKey('KeyJ') === keyboardControl('lightningJudgment'));
+    assert.equal(await page.locator('.binding-ghost, .binding-hover').count(), 0, 'Drop must clean up the drag');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem(characterSlotKey(activeCharacterSlot))).p.bindings[keyboardControl('lightningJudgment')]), 'KeyJ');
+
+    const panel = await page.locator('#skillsPanel').boundingBox();
+    await page.mouse.move(panel.x + panel.width * .75, panel.y + panel.height - 24);
+    await page.mouse.wheel(0, 240);
+    await page.waitForFunction(() => $('skillsPanel').scrollTop > 0);
+    assert.equal(await page.locator('.binding-ghost').count(), 0, 'Ordinary wheel input after release must not start another drag');
+    await icon.click();
+    await page.locator('#bindingRows [data-code="KeyL"]').click();
+    assert.equal(await page.evaluate(() => controlOnKey('KeyL') === keyboardControl('lightningJudgment')), true, 'Click-to-bind must still work');
+    console.log('PASS installed skill drag: native wheel up/down, fixed outer window, lower skill drop, saved key, normal scrolling and click assignment.');
+  } finally {
+    await page.mouse.up();
+    await page.evaluate(before => {
+      if(menuOpen)closeMenu();
+      localStorage.setItem(before.key,before.saved);
+      restoreCharacterSlot(activeCharacterSlot);initializeCharacterState();restoreCharacterQuickbar();
+      skillTab=before.skillTab;loadMap(p.map);hud();
+    }, before);
+  }
+  await page.waitForFunction(() => !window.leafLoading);
+}
+
 async function verify(executablePath) {
   const source = path.join(__dirname, '..', 'dist');
   console.log('Verified installed game files:', verifyAssets(source, path.join(path.dirname(executablePath), 'resources', 'dist')));
@@ -217,6 +279,7 @@ async function verify(executablePath) {
     assert.equal(lightning.rendered,32);
     console.log('PASS installed lightning images, 32 native motion frames, icon, eight-target combat and shock expiry:',JSON.stringify(lightning));
     await page.waitForFunction(()=>!window.leafLoading);
+    await verifySkillDragWheel(page);
     const ultimate = await page.evaluate(async () => {
       for (const gender of ['female','male']) {
         const audio = new AudioContext();

@@ -384,7 +384,8 @@ function dragControl(element,id,enabled=()=>true){
  element.ondragstart=e=>e.preventDefault();
  element.onpointerdown=down=>{
   if(down.pointerType==='touch'||!down.isPrimary||down.button!==0||!enabled()||!id||Object.hasOwn(FIXED_BINDINGS,id))return;
-  const panel=element.closest('.game-window'),scope=new AbortController();
+  // Skills scroll inside the fixed dialog; settings scroll the dialog itself.
+  const panel=element.closest('#skillsPanel, .game-window'),scope=new AbortController();
   const options={signal:scope.signal};
   let ghost=null,target=null,x=down.clientX,y=down.clientY;
   function highlight(){
@@ -413,7 +414,7 @@ function dragControl(element,id,enabled=()=>true){
    highlight();
   },options);
   window.addEventListener('wheel',e=>{
-   if(e.ctrlKey||!e.deltaY)return;
+   if(!panel||e.ctrlKey||!e.deltaY)return;
    showGhost();
    e.preventDefault();
    const unit=e.deltaMode===1?16:e.deltaMode===2?panel.clientHeight:1;
