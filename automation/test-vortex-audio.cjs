@@ -63,13 +63,13 @@ async function browserProbe(audioUrl){
  const create=new Function('window','document','localStorage','Math','__audioContext',
   source.replace(marker,setup+marker)+'\nreturn leafSound;');
  function measure(samples,sampleRate){
-  let peak=0,sum=0,first=-1,last=-1;
+  let peak=0,sum=0,first=-1,last=-1,peakAt=-1;
   for(let i=0;i<samples.length;i++){
    const v=samples[i],m=Math.abs(v);if(!Number.isFinite(m))throw Error('Nonfinite vortex audio');
-   peak=Math.max(peak,m);sum+=v*v;
+   if(m>peak){peak=m;peakAt=i;}sum+=v*v;
    if(m>.0001){if(first<0)first=i;last=i;}
   }
-  return {peak,rms:Math.sqrt(sum/samples.length),first:first<0?null:first/sampleRate,last:last<0?null:last/sampleRate};
+  return {peak,rms:Math.sqrt(sum/samples.length),first:first<0?null:first/sampleRate,last:last<0?null:last/sampleRate,peakAt:peakAt<0?null:peakAt/sampleRate};
  }
  async function render(events,settings={}){
   const sampleRate=48000,seconds=7;
@@ -84,15 +84,15 @@ async function browserProbe(audioUrl){
   for(const event of [...events].sort((a,b)=>a.at-b.at)){now=event.at;sound.play(event.cue);}
   return measure((await offline.startRendering()).getChannelData(0),sampleRate);
  }
- const metrics={},tail={vortexGate:.49,vortexRise:1.12,vortexGather:.63,vortexFall:.39,vortexImpact:.78};
+ const metrics={},failures=[],tail={vortexGate:.49,vortexRise:1.12,vortexGather:.63,vortexFall:.39,vortexImpact:.78};
  for(const cue of ['vortexGate','vortexRise','vortexGather','vortexFall','vortexImpact']){
   const result=metrics[cue]=await render([{cue,at:.1}]);
-  if(result.rms<.0007||result.peak>=.85)throw Error(cue+' is silent or too loud');
-  if(result.first<.099||result.first>.125)throw Error(cue+' onset is mistimed');
-  if(result.last===null||result.last>.1+tail[cue])throw Error(cue+' tail is too long');
+  if(result.rms<.0007||result.peak>=.85)failures.push(cue+' is silent or too loud (min RMS .0007, max peak .85)');
+  if(result.first<.099||result.first>.125)failures.push(cue+' onset is mistimed');
+  if(result.last===null||result.last>.1+tail[cue])failures.push(cue+' tail is too long (max '+(.1+tail[cue])+')');
   const duplicate=metrics[cue+'TwelveTargets']=await render(Array.from({length:12},()=>({cue,at:.1})));
   if(Math.abs(duplicate.peak-result.peak)>.000001||Math.abs(duplicate.rms-result.rms)>.000001)
-   throw Error(cue+' multiplies simultaneous target volume');
+   failures.push(cue+' multiplies simultaneous target volume');
  }
  const attack=[{cue:'vortexGate',at:0},{cue:'vortexRise',at:5/12},{cue:'vortexGather',at:14/12},
   {cue:'vortexFall',at:19/12},{cue:'vortexImpact',at:23/12}];
@@ -100,21 +100,24 @@ async function browserProbe(audioUrl){
  attack.push({cue:'hit',at:23/12});
  for(let at=5/12+.16;at<23/12+4;at+=.5)for(let target=0;target<12;target++)attack.push({cue:'lightningShock',at});
  metrics.fullCast=await render(attack);
- if(metrics.fullCast.peak>=.9||metrics.fullCast.rms<.004)throw Error('Ultimate, hit feedback and twelve-target shock clip or are silent');
+ if(metrics.fullCast.peak>=.9||metrics.fullCast.rms<.004)failures.push('Ultimate, hit feedback and twelve-target shock clip or are silent (min RMS .004, max peak .9)');
  for(const key of ['master','effects']){
   metrics[key+'Muted']=await render(attack,{[key]:0});
-  if(metrics[key+'Muted'].peak!==0)throw Error(key+' mute leaked ultimate audio');
+  if(metrics[key+'Muted'].peak!==0)failures.push(key+' mute leaked ultimate audio');
  }
  const decoder=new OfflineAudioContext(2,1,48000);
  for(const gender of ['male','female']){
+  try{
   const clip=await fetch('assets/elemental-master/'+gender+'-vortex-cutin.mp4',{cache:'no-store'});
   if(!clip.ok)throw Error('Missing '+gender+' ultimate cut-in');
   const buffer=await decoder.decodeAudioData(await clip.arrayBuffer());
   const channels=[];for(let c=0;c<buffer.numberOfChannels;c++)channels.push(measure(buffer.getChannelData(c),buffer.sampleRate));
-  if(buffer.numberOfChannels!==2||buffer.duration<3||buffer.duration>3.1)throw Error('Cut-in audio format/duration mismatch');
-  for(const c of channels)if(c.peak>=.88||c.rms<.04)throw Error('Cut-in audio is quiet or clips');
+  if(buffer.numberOfChannels!==2||buffer.duration<3||buffer.duration>3.1)failures.push(gender+' cut-in audio format/duration mismatch');
+  for(const c of channels)if(c.peak>=.88||c.rms<.04)failures.push(gender+' cut-in audio is quiet or clips (min RMS .04, max peak .88)');
   metrics[gender+'Cutin']={duration:buffer.duration,sampleRate:buffer.sampleRate,channels};
+  }catch(error){failures.push(gender+' cut-in decode: '+error.message);}
  }
+ if(failures.length)throw Error('Vortex audio PCM verification failed: '+JSON.stringify({failures,metrics}));
  return metrics;
 }
 function browserExpression(audioUrl='audio.js'){return '('+browserProbe.toString()+')('+JSON.stringify(audioUrl)+')';}

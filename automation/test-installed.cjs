@@ -231,8 +231,15 @@ async function verify(executablePath) {
     const lightningMetrics = await page.evaluate(lightningAudio.browserExpression());
     console.log('PASS installed lightning audio PCM, eight-target volume, onset, tails and mute:', JSON.stringify(lightningMetrics));
     const vortexAudio = require('./test-vortex-audio.cjs');
-    const vortexMetrics = await page.evaluate(vortexAudio.browserExpression());
-    console.log('PASS installed elemental vortex audio PCM, complete cast, onset, tails and mute:', JSON.stringify(vortexMetrics));
+    let vortexAudioError;
+    try {
+      const vortexMetrics = await page.evaluate(vortexAudio.browserExpression());
+      console.log('PASS installed elemental vortex audio PCM, complete cast, onset, tails and mute:', JSON.stringify(vortexMetrics));
+    } catch (error) {
+      // Retain the release gate while also exercising the native cinematic and combat path.
+      vortexAudioError=error;
+      console.error('Elemental vortex audio verification failed:',error.message);
+    }
     const duration = await page.evaluate(async () => {
       const bytes = await (await fetch('assets/music/fern-and-feather.mp3')).arrayBuffer();
       const ctx = new AudioContext();
@@ -366,6 +373,7 @@ async function verify(executablePath) {
     await verifySkillDragWheel(page);
     await verifyElementalReactions(page);
     await verifyElementalVortex(page);
+    if(vortexAudioError)throw vortexAudioError;
     const ultimate = await page.evaluate(async () => {
       for (const gender of ['female','male']) {
         const audio = new AudioContext();
