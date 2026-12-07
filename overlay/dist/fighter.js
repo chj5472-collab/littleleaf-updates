@@ -997,6 +997,7 @@ function playUltimateCutin(a,src){
  clip.currentTime=0;
  clip.hidden=false;
  $('game').classList.toggle('breaker-cutin',a.kind==='twinImpact'||a.kind==='abyssJudgment');
+ $('game').classList.toggle('elemental-cutin',a.kind==='elementalVortex');
  $('game').classList.add('spirit-playing');
  leafSound.enableCutinAudio(clip);
  clip.play().catch(()=>{
@@ -1010,7 +1011,7 @@ function closeSpiritCutin(){
  const clip=$('spiritCutin');
  if(!clip||clip.hidden||!clip.pause)return;
  clip.pause();clip.hidden=true;
- $('game').classList.remove('spirit-playing','breaker-cutin');
+ $('game').classList.remove('spirit-playing','breaker-cutin','elemental-cutin');
 }
 function waitingForSpiritCutin(a,dt){
  const clip=$('spiritCutin');

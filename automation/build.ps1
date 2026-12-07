@@ -35,6 +35,8 @@ Copy-Item automation/package.json game/package.json
 Copy-Item automation/test-installed.cjs game/desktop/test-installed.cjs
 Copy-Item automation/test-earth-audio.cjs game/desktop/test-earth-audio.cjs
 Copy-Item automation/test-lightning-audio.cjs game/desktop/test-lightning-audio.cjs
+Copy-Item automation/test-vortex-audio.cjs game/desktop/test-vortex-audio.cjs
+Copy-Item automation/test-vortex-installed.cjs game/desktop/test-vortex-installed.cjs
 Copy-Item overlay/* game/ -Recurse -Force
 $jobs = (Resolve-Path 'game/dist/jobs-data.js').Path
 $text = [IO.File]::ReadAllText($jobs)
@@ -53,6 +55,8 @@ foreach ($entry in $manifest.GetEnumerator()) {
 & node.exe automation/test-lightning-judgment.cjs game/dist
 & node.exe automation/test-lightning-audio.cjs game/dist/audio.js
 & node.exe automation/test-elemental-reactions.cjs game/dist
+& node.exe automation/test-elemental-vortex.cjs game/dist
+& node.exe automation/test-vortex-audio.cjs game/dist/audio.js
 Push-Location game
 & npm.cmd install --include=dev --no-audit --no-fund
 & npm.cmd run build:win

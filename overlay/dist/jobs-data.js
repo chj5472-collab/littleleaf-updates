@@ -100,6 +100,7 @@ Object.assign(JOB_SKILLS,{
  elementBurst:{name:'원소 폭발',icon:'elemental-master/icon-fire',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'전방의 적마다 걸린 원소 상태를 모두 폭발 · 원소 하나당 공격력 '+(105+18*r)+'% · 원소 상태가 없는 적은 제외'},
  glacierRain:{name:'빙하 폭우',icon:'elemental-master/icon-glacier',min:30,max:5,mp:28,cd:10,type:'active',desc:r=>'화면 안 최대 10마리에게 얼음 폭우 · 얼음 덩어리마다 공격력 '+(160+22*r)+'%로 개별 타격 · 4초 얼음 상태와 감속'},
  lightningJudgment:{name:'낙뢰 심판',icon:'elemental-master/icon-lightning-judgment',min:30,max:5,mp:36,cd:14,type:'active',desc:r=>'화면 안 최대 8마리의 머리 위 마법진에서 낙뢰 · 공격력 '+(260+48*r)+'% 피해 · 4초 감전 원소 상태 · 시전 중 이동 불가'},
+ elementalVortex:{name:'원소의 용오름',icon:'elemental-master/icon-vortex',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'전방 십자 마법진에서 원소 파편 상승 · 최대 12마리에게 '+(80+20*r)+'% × 7타 후 거대한 원소 구체 낙하 '+(700+150*r)+'% · 적중 시 불·얼음·돌·감전 모두 부여 · 시전 중 이동 불가'},
  earthBarrage:{name:'대지 포화',icon:'elemental-master/icon-earth-barrage',min:30,max:5,mp:32,cd:12,type:'active',desc:r=>'등 뒤의 회전 마법진에서 전방으로 바위 연사 · 최대 6마리에게 8회까지 타격 · 타격당 공격력 '+(40+6*r)+'% · 4초 돌 상태 · 시전 중 이동 불가'},
  emberBloom:{name:'화염 개화',icon:'elemental-master/icon-bloom',min:30,max:5,mp:22,cd:7,type:'active',desc:r=>'전방의 불씨를 키워 주변 최대 8마리에게 파이어볼을 한 발씩 발사 · '+(105+18*r)+'% 피해와 3초 불 상태(점화)'},
  crossfire:{name:'흑염십자참',icon:'dark-knight/crossfire-icon',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'전방으로 불타는 X자 검기를 날려 관통 · 공격력 '+(160+20*r)+'%'},
@@ -125,7 +126,7 @@ const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energy
 const cardSnapPercent=rank=>20+10*rank;
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
-const elementalCasts=['elementBurst','emberBloom','glacierRain','earthBarrage','lightningJudgment'];
+const elementalCasts=['elementBurst','emberBloom','glacierRain','earthBarrage','lightningJudgment','elementalVortex'];
 const elementalSkills=[...elementalCasts,'seasonCrown'];
 function seasonCrownRank(){return isElementalMaster()?(p.jobSkills?.seasonCrown||0):0;}
 const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','deathRoar','spectralCavalry','abyssJudgment'];
@@ -139,7 +140,7 @@ function advancementPoints(){
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-advancementSkills().reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
 }
 function initQiRanks(){for(const id of qiMasterSkills)p.jobSkills[id]=0;}
-function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['spiritBomb','cardBarrage','twinImpact','abyssJudgment'].includes(id)?2*(rank-1):0);}
+function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['spiritBomb','cardBarrage','twinImpact','abyssJudgment','elementalVortex'].includes(id)?2*(rank-1):0);}
 function qiPoints(){
  if(!isQiMaster()||p.level<30)return 0;
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-qiMasterSkills.reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
@@ -169,6 +170,7 @@ if(isQiMaster()){
  if(qiPoints()<0)initQiRanks();
 }
 const weapons=Object.keys(JOB_ITEMS[p.job]??{});
+if(isElementalMaster())p.jobSkills.elementalVortex=Math.min(p.jobSkills.elementalVortex||0,Math.max(0,1+Math.floor((p.level-JOB_SKILLS.elementalVortex.min)/2)));
 const legacy=p.job&&p.equipment?.weapon===JOBS[p.job].weapon;
 const legacyWeapon={warrior:'swordShield',archer:'longbow',mage:'staff'}[p.job];
 p.equipment={weapon:legacy?legacyWeapon:weapons.includes(p.equipment?.weapon)?p.equipment.weapon:null,armor:p.job&&[true,JOBS[p.job].armor].includes(p.equipment?.armor)?true:false};

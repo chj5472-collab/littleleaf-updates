@@ -182,12 +182,70 @@ const leafSound=(()=>{
  let lastGlacierFall=-1,lastGlacierBreak=-1;
  let lastEarthGate=-Infinity,lastEarthLaunch=-Infinity,lastEarthImpact=-Infinity;
  let lastLightningCharge=-Infinity,lastLightningStrike=-Infinity,lastLightningShock=-Infinity;
+ const vortexCueGap={vortexGate:.8,vortexRise:1.1,vortexGather:.7,vortexFall:.5,vortexImpact:.8};
+ const lastVortexCue=Object.fromEntries(Object.keys(vortexCueGap).map(name=>[name,-Infinity]));
  let lastElementImpact=-1;
  function play(name){
   if(!ctx||ctx.state!=='running'||!prefs.effects||document.hidden)return;
   if(['heavySlash','stone','stoneFinal'].includes(name)){playImpact(name);return;}
   const at=ctx.currentTime;
+  // One elemental sound belongs to the cast, independently of its target count.
+  const vortexGap=vortexCueGap[name];
+  if(vortexGap){
+   if(at+.000001<lastVortexCue[name]+vortexGap)return;
+   lastVortexCue[name]=at;
+  }
   switch(name){
+  case 'vortexGate':
+   lowImpact(at,.34,132,47,.19);
+   noiseBurst(at,.29,430,.11,'bandpass',.055,1540,380);
+   for(const [i,note] of [62,69,74,81].entries()){
+    tone(note,at+i*.045,.30,.030-i*.003,'sine',effects,.008);
+    noiseBurst(at+i*.045,.035,1900+i*560,.025,'highpass',.002);
+   }
+   return;
+  case 'vortexRise':
+   // A continuous rising rush is braided with fire, ice, stone and electric grains.
+   for(let i=0;i<4;i++){
+    noiseBurst(at+i*.18,.43,510+i*160,.115,'bandpass',.16,1800+i*650,2400+i*520);
+    lowImpact(at+i*.20,.24,74+i*16,148+i*31,.042);
+   }
+   for(let i=0;i<9;i++){
+    noiseBurst(at+.025+i*.091,.045,780+(i%4)*730,.041,'bandpass',.003);
+    if(i%2===0)tone(88+(i%3)*5,at+.06+i*.091,.15,.018,'sine',effects,.003);
+   }
+   noiseBurst(at+.37,.032,4800,.055,'highpass',.001);
+   noiseBurst(at+.69,.028,5600,.043,'highpass',.001);
+   return;
+  case 'vortexGather':
+   lowImpact(at,.48,67,168,.095);
+   noiseBurst(at,.40,1300,.09,'bandpass',.18,2900,4200);
+   noiseBurst(at+.19,.26,3400,.045,'highpass',.06,5100,6200);
+   for(const [i,note] of [79,86,91].entries()){
+    tone(note,at+i*.065,.47-i*.035,.036-i*.006,'sine',effects,.045);
+    tone(note+12,at+.035+i*.065,.23,.010,'triangle',effects,.008);
+   }
+   return;
+  case 'vortexFall':
+   noiseBurst(at,.33,4200,.22,'bandpass',.02,5100,390);
+   noiseBurst(at+.055,.25,1700,.13,'lowpass',.025,2300,190);
+   lowImpact(at,.34,320,66,.15);
+   for(const delay of [.035,.12,.205])noiseBurst(at+delay,.026,3800,.045,'highpass',.001);
+   return;
+  case 'vortexImpact':
+   // The initial fracture has a weighted bass body and four distinct debris tails.
+   lowImpact(at,.56,164,31,.30);
+   noiseBurst(at,.36,1400,.23,'lowpass',.006,2700,170);
+   noiseBurst(at,.065,4600,.13,'highpass',.001);
+   lowImpact(at+.18,.49,78,29,.11);
+   for(const [i,delay] of [.055,.15,.26,.38].entries()){
+    noiseBurst(at+delay,.105,1380-i*230,.09-i*.016,'bandpass',.002,2100-i*260,430-i*70);
+    tone([94,102,89,97][i],at+delay,.25,.030-i*.004,'sine',effects,.003);
+   }
+   for(const [i,delay] of [.018,.071,.125,.21].entries())
+    noiseBurst(at+delay,.025,5300-i*400,.055-i*.008,'highpass',.001);
+   noiseBurst(at+.28,.35,860,.055,'bandpass',.025,1700,410);
+   return;
   case 'elementMark':
    tone(79,at,.13,.07,'sine',effects);tone(86,at+.055,.16,.06,'triangle',effects);return;
   case 'element-fire':

@@ -544,6 +544,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images.push(portraitLayer('status-elements','elemental-master'));
   if(isElementalMaster()&&weapon==='distanceStaff'){
    images.push(...elementalCasts.map(view=>mageAppearanceImage(view,weapon)));
+   images.push(...elementalVortexAssets());
    images.push(...['prism-beam','stone-chip','fx-bloom','fx-glacier','earth-circle','fx-earth-barrage','lightning-circle','fx-lightning-strike','fx-lightning-shock',...burstElements.map(el=>'fx-'+el)].map(id=>portraitLayer(id,'elemental-master')));
   }
   images.push(...['portal','flight','impact'].map(part=>portraitLayer('magic-bolt-'+part,'mage')));
@@ -1214,6 +1215,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
  if(action.kind==='lightningJudgment')advanceLightningJudgment(action,previousElapsed);
+ if(action.kind==='elementalVortex')advanceElementalVortex(action,previousElapsed);
  if(action.kind==='deadHand'&&action.target.alive){
   action.targetX=action.target.x;action.targetY=action.target.y;
   if(previousElapsed<.55&&action.elapsed>=.55)leafSound.play('cardSnap');
@@ -1953,6 +1955,7 @@ if(flashRemaining>0||action||p.vx||p.vy||adventurerLandingTime||adventurerHitTim
 }
 if(action?.prism)drawPrism(action);
 if(action?.kind==='spiritBomb')drawSpiritEffects(action);
+if(action?.kind==='elementalVortex')drawElementalVortex(action);
 if(action?.spinWeapon)drawTwinMoonGale(action,false);
 if(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3)text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');if(kingFight?.sticky)drawPlayerArt(drawKingSlimeDebuff);
 drawLevelUp();drawDrops();drawAdventureObjects();for(const f of floats){if(f.damage&&drawDamageDigits(f))continue;text(ctx,f.txt,f.x+2,f.y+2,22,'#485345');text(ctx,f.txt,f.x,f.y,22,f.color);}text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');ctx.restore();for(let i=0;i<18;i++){const x=(i*197+Math.sin(time*.4+i)*50-cam*.5+5000)%W,y=180+(i*53)%350+Math.sin(time+i)*12;block(ctx,x,y,4,4,'#f7ecc0');}if(p.map===0)for(let i=0;i<10;i++){

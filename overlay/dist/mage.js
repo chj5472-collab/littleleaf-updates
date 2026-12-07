@@ -54,7 +54,9 @@ function drawMageMotion(g,x,y,scale,walk,pose){
  const boltCast=hasBasicBolt(p.equipment?.weapon);
  if(motion==='fireball'&&boltCast)motion='magicBolt';
  if(motion==='meteor'&&p.equipment?.weapon==='staff')motion='frostNova';
- if(motion==='earthBarrage'&&isElementalMaster()){
+ if(motion==='elementalVortex'&&isElementalMaster()){
+  frame=elementalVortexFrame(pose);
+ }else if(motion==='earthBarrage'&&isElementalMaster()){
   frame=earthBarrageFrame(pose);
  }else if(motion==='lightningJudgment'&&isElementalMaster()){
   frame=lightningJudgmentFrame(pose);
@@ -118,14 +120,14 @@ function drawMageMotion(g,x,y,scale,walk,pose){
  if(p.equipment?.weapon==='spellbook'&&motion==='idle')referenceHeight=276;
  if(p.equipment?.weapon==='spellbook'&&motion==='basic')referenceHeight=female?408:411;
  if(p.equipment?.weapon==='spellbook'&&motion==='magicBolt')referenceHeight=female?410:411;
- const anchoredElemental=motion==='earthBarrage'||motion==='lightningJudgment';
+ const anchoredElemental=motion==='earthBarrage'||motion==='lightningJudgment'||motion==='elementalVortex';
  const elementalHeight=anchoredElemental?(female?245:247):205;
  const unit=124*scale/(.85*(elemental?elementalHeight:referenceHeight));
  g.save();
  g.translate(x,y);
  g.scale(pose?.dir??p.dir,1);
  g.imageSmoothingEnabled=false;
- const anchorX=anchoredElemental?136:cell/2;
+ const anchorX=motion==='elementalVortex'?160:anchoredElemental?136:cell/2;
  g.drawImage(sheet,frame*cell,0,cell,cell,-anchorX*unit,-(cell-8)*unit,cell*unit,cell*unit);
  if(pose?.staffBolt&&motion==='basic')drawStaffCast(g,frame,female,scale);
  g.restore();
@@ -564,6 +566,7 @@ function selectElementBurstTargets(){
  return elementalTargets(p.x,p.y,equippedWeapon().range,Infinity,m=>elementBurstTargetPresent(m));
 }
 function startElementSkill(a,target){
+ if(a.kind==='elementalVortex'){beginElementalVortex(a,p.jobSkills.elementalVortex);return;}
  if(a.kind==='lightningJudgment'){startLightningJudgment(a,target);return;}
  if(a.kind==='earthBarrage'){startEarthBarrage(a);return;}
  if(a.kind==='glacierRain'){
@@ -577,6 +580,7 @@ function startElementSkill(a,target){
  }else leafSound.play('bloomKindle');
 }
 function releaseElementSkill(a,rank){
+ if(a.kind==='elementalVortex')return;
  if(a.kind==='lightningJudgment'){releaseLightningJudgment(a,rank);return;}
  if(a.kind==='earthBarrage'){releaseEarthBarrage(a,rank);return;}
  if(a.kind==='glacierRain'){releaseGlacierRain(a,rank);return;}
@@ -663,7 +667,7 @@ function advanceElementFx(f,dt){
  }
 }
 function drawElementCast(a){
- if(a.kind==='earthBarrage'||a.kind==='lightningJudgment')return;
+ if(a.kind==='earthBarrage'||a.kind==='lightningJudgment'||a.kind==='elementalVortex')return;
  if(a.hit)return;
  const t=Math.min(.999,a.elapsed/a.impactAt);
  if(a.kind==='emberBloom'){elementalArt('bloom',Math.floor(t*4),a.x,a.y,26+104*t);return;}

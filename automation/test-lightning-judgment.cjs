@@ -15,7 +15,7 @@ const candidates = explicitBase ? [path.resolve(explicitBase)] : [path.join(root
 const base = candidates.find(dir => fs.existsSync(path.join(dir, 'game.js')));
 assert.ok(base, 'Pass an assembled dist directory or set LITTLELEAF_BASE_DIST');
 const scripts = [
-  'jobs-data.js', 'gear-look.js', 'audio.js', 'archer.js', 'mage.js', 'elemental-status.js', 'season-crown.js', 'earth-barrage.js', 'lightning-judgment.js',
+  'jobs-data.js', 'gear-look.js', 'audio.js', 'archer.js', 'mage.js', 'elemental-status.js', 'season-crown.js', 'earth-barrage.js', 'lightning-judgment.js', 'elemental-vortex.js',
   'stats.js', 'loot.js', 'king-slime.js', 'fighter-hand-frames.js',
   'fighter.js', 'adventurer.js', 'game.js', 'warrior-fx.js', 'jobs.js', 'water.js',
 ];
@@ -90,7 +90,7 @@ check('lightning learning, quickslot, direct key, MP, cooldown, movement lock, e
   assert.equal(castJobSkill('lightningJudgment'),false,'An unlearned skill cannot cast');
   assert.equal(p.mp,initialMP);learnLightning();
   assert.equal(activeJobSkills().filter(id=>elementalCasts.includes(id)).join(','),
-    'elementBurst,emberBloom,glacierRain,earthBarrage,lightningJudgment','The new skill follows existing active skills');
+    'elementBurst,emberBloom,glacierRain,earthBarrage,lightningJudgment,elementalVortex','Lightning keeps its position before the ultimate');
   const slot=quickConfig.slots.indexOf('lightningJudgment');
   assert.ok(slot>=0&&slot<quickConfig.rows*6,'Learning exposes a visible quickslot');
   p.directKeys=false;

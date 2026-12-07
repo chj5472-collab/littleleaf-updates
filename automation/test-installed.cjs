@@ -4,6 +4,7 @@ const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
+const { verifyElementalVortex } = require('./test-vortex-installed.cjs');
 
 function verifyAssets(source, installed) {
   let count = 0;
@@ -229,6 +230,9 @@ async function verify(executablePath) {
     const lightningAudio = require('./test-lightning-audio.cjs');
     const lightningMetrics = await page.evaluate(lightningAudio.browserExpression());
     console.log('PASS installed lightning audio PCM, eight-target volume, onset, tails and mute:', JSON.stringify(lightningMetrics));
+    const vortexAudio = require('./test-vortex-audio.cjs');
+    const vortexMetrics = await page.evaluate(vortexAudio.browserExpression());
+    console.log('PASS installed elemental vortex audio PCM, complete cast, onset, tails and mute:', JSON.stringify(vortexMetrics));
     const duration = await page.evaluate(async () => {
       const bytes = await (await fetch('assets/music/fern-and-feather.mp3')).arrayBuffer();
       const ctx = new AudioContext();
@@ -361,6 +365,7 @@ async function verify(executablePath) {
     await page.waitForFunction(()=>!window.leafLoading);
     await verifySkillDragWheel(page);
     await verifyElementalReactions(page);
+    await verifyElementalVortex(page);
     const ultimate = await page.evaluate(async () => {
       for (const gender of ['female','male']) {
         const audio = new AudioContext();

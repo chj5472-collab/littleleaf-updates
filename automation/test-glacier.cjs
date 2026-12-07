@@ -13,7 +13,7 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const overlay = path.join(root, 'overlay', 'dist');
 const scripts = [
-  'jobs-data.js', 'gear-look.js', 'audio.js', 'archer.js', 'mage.js', 'elemental-status.js', 'season-crown.js', 'earth-barrage.js', 'lightning-judgment.js',
+  'jobs-data.js', 'gear-look.js', 'audio.js', 'archer.js', 'mage.js', 'elemental-status.js', 'season-crown.js', 'earth-barrage.js', 'lightning-judgment.js', 'elemental-vortex.js',
   'stats.js', 'loot.js', 'king-slime.js', 'fighter-hand-frames.js',
   'fighter.js', 'adventurer.js', 'game.js', 'warrior-fx.js', 'jobs.js', 'water.js',
 ];
