@@ -15,7 +15,11 @@ async function verify(executablePath){
   app=await electron.launch({executablePath,env:{...process.env,LITTLELEAF_TEST_PROFILE:profile}});
   const page=await app.firstWindow();
   page.on('pageerror',error=>errors.push(error.message));
-  page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
+  page.on('console',message=>{
+   if(message.type()!=='error')return;
+   const location=message.location();
+   errors.push(message.text()+(location.url?' at '+location.url+':'+(location.lineNumber+1)+':'+(location.columnNumber+1):''));
+  });
   await page.locator('#titleStart').waitFor();
   assert.equal(page.url(),'leaf://game/index.html');
   return page;
