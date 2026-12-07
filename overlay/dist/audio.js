@@ -200,6 +200,25 @@ const leafSound=(()=>{
    lastVortexCue[name]=at;
   }
   switch(name){
+  case 'druidSeedCast':
+   noiseBurst(at,.20,620,.065,'bandpass',.035,1850,900);
+   for(const [i,note] of [72,79,84].entries())tone(note,at+i*.045,.20,.045,'sine',effects,.018);
+   return;
+  case 'druidSeedShot':
+   lowImpact(at,.10,1020,420,.105);
+   tone(91,at+.008,.12,.055,'sine',effects,.008);
+   noiseBurst(at,.075,2400,.055,'bandpass',.008,3600,1500);
+   return;
+  case 'druidSeedImpact':
+   lowImpact(at,.095,370,180,.085);
+   noiseBurst(at,.085,1350,.07,'bandpass',.009,2300,700);
+   tone(79,at+.012,.12,.035,'sine',effects,.012);
+   return;
+  case 'druidFlowerWind':
+   noiseBurst(at,.46,800,.035,'bandpass',.14,1700,520);
+   tone(88,at+.12,.28,.018,'sine',effects,.05);
+   tone(95,at+.25,.22,.014,'sine',effects,.04);
+   return;
   case 'vortexGate':
    lowImpact(at,.34,132,47,.19);
    noiseBurst(at,.29,430,.11,'bandpass',.055,1540,380);

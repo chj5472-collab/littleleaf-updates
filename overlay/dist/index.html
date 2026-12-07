@@ -19,6 +19,10 @@
 #cardTempoSeconds{top:0;left:0;font-size:10px}
 #cardTempoBadge.active{border-color:#ffd170;box-shadow:0 0 4px #ffb43f}
 #advancementCards{grid-template-columns:repeat(3,minmax(0,1fr))}#advancementCards:has(#chooseWildcard[hidden]){grid-template-columns:minmax(0,15rem);justify-content:center}@media(max-width:540px){#advancementCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#chooseDruid{background:radial-gradient(ellipse at 50% 42%,#a4bb6b 0%,#445c3d 42%,#182c25 83%);border-color:#9eaf70;isolation:isolate}
+#chooseDruid::before{content:"";position:absolute;inset:5%;border:1px solid #e2dfa35c;border-radius:45% 45% 12% 12%;pointer-events:none;z-index:-1}
+#chooseDruid img{object-fit:contain;object-position:center 38%;padding:8% 13% 20%;filter:drop-shadow(0 5px 9px #10261bcc);box-sizing:border-box}
+#chooseDruid span{background:linear-gradient(transparent,#0e2119eb 44%);color:#f6f2cf}
 </style><main id="game" inert><canvas id="world" tabindex="-1" aria-label="리틀리프 숲속 모험 게임"></canvas><video id="spiritCutin" muted playsinline preload="none" hidden aria-hidden="true"></video>
 <section class="location" aria-label="현재 맵 지도">
 <div class="map-heading"><small>리틀리프</small><strong id="mapName"></strong></div>
@@ -57,6 +61,7 @@
 <button type="button" class="character-card" id="chooseWildcard"><img width="540" height="810" alt=""><span>와일드카드<small>가죽장갑 · 카드</small></span></button>
 <button type="button" class="character-card" id="chooseDarkKnight" hidden><img width="540" height="810" alt=""><span>다크나이트<small>전사 · 대검</small></span></button>
 <button type="button" class="character-card" id="chooseElemental" hidden><img width="540" height="810" alt=""><span>엘리멘탈 마스터<small>마법사 · 디스턴스 스태프</small></span></button>
+<button type="button" class="character-card" id="chooseDruid" hidden><img width="540" height="810" alt=""><span>드루이드<small>마법사 · 지팡이 · 씨앗 연속 광선</small></span></button>
 <button type="button" class="character-card" id="chooseBreaker"><img width="540" height="810" alt=""><span>브레이커<small>철장갑 · 파일벙커</small></span></button>
 </div>
 <p id="secondJobDescription" hidden>선택할 수 있는 2차 직업을 준비 중이에요.</p>
@@ -208,4 +213,4 @@
  <span id="loadingMessage" role="status">불러오는 중</span>
  <button id="retryLoading" type="button" hidden>다시 불러오기</button>
 </section>
-<script src="title-screen.js?v=slot-entry"></script><script src="jobs-data.js?v=vortex-455"></script><script src="gear-look.js?v=twin-moon-18"></script><script src="audio.js?v=vortex-455"></script><script src="archer.js?v=clear-rain"></script><script src="mage.js?v=vortex-455"></script><script src="elemental-status.js?v=crown-454"></script><script src="season-crown.js?v=crown-454"></script><script src="earth-barrage.js?v=elemental-453"></script><script src="lightning-judgment.js?v=elemental-453"></script><script src="elemental-vortex.js?v=vortex-455"></script><script src="stats.js?v=qi-growth"></script><script src="loot.js?v=crown-drops"></script><script src="king-slime.js?v=card-stacks"></script><script src="fighter-hand-frames.js?v=larger-gloves"></script><script src="fighter.js?v=vortex-455"></script><script src="adventurer.js?v=wildcard"></script><script src="game.js?v=vortex-455"></script><script src="warrior-fx.js?v=shield-blue-spin"></script><script src="jobs.js?v=vortex-455"></script><script src="water.js?v=royal-jelly"></script><script src="npc-dialogue.js?v=ready-second-job"></script><script src="ui.js?v=crown-454"></script></html>
+<script src="title-screen.js?v=slot-entry"></script><script src="jobs-data.js?v=druid-456"></script><script src="gear-look.js?v=twin-moon-18"></script><script src="audio.js?v=druid-456"></script><script src="archer.js?v=clear-rain"></script><script src="mage.js?v=druid-456"></script><script src="druid.js?v=druid-456"></script><script src="elemental-status.js?v=crown-454"></script><script src="season-crown.js?v=crown-454"></script><script src="earth-barrage.js?v=elemental-453"></script><script src="lightning-judgment.js?v=elemental-453"></script><script src="elemental-vortex.js?v=vortex-455"></script><script src="stats.js?v=qi-growth"></script><script src="loot.js?v=crown-drops"></script><script src="king-slime.js?v=card-stacks"></script><script src="fighter-hand-frames.js?v=larger-gloves"></script><script src="fighter.js?v=vortex-455"></script><script src="adventurer.js?v=wildcard"></script><script src="game.js?v=druid-456"></script><script src="warrior-fx.js?v=shield-blue-spin"></script><script src="jobs.js?v=druid-456"></script><script src="water.js?v=royal-jelly"></script><script src="npc-dialogue.js?v=ready-second-job"></script><script src="ui.js?v=druid-456"></script></html>

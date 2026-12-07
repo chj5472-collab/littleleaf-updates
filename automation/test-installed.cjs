@@ -274,8 +274,8 @@ async function verify(executablePath) {
         if(p.secondJob!=='breaker'||p.equipment.weapon!=='ironFist')return false;
         p.job='mage';p.secondJob=null;initializeCharacterState();openMenu('secondJob');
         const mageCards=document.querySelectorAll('#advancementCards button.character-card:not([hidden])');
-        if(mageCards.length!==1)return false;
-        if(mageCards[0].id!=='chooseElemental')return false;
+        if(mageCards.length!==2)return false;
+        if(mageCards[0].id!=='chooseElemental'||mageCards[1].id!=='chooseDruid')return false;
         await mageCards[0].querySelector('img').decode();
         mageCards[0].click();
         if(!isElementalMaster()||p.equipment.weapon!=='distanceStaff')return false;

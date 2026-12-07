@@ -37,6 +37,8 @@ Copy-Item automation/test-earth-audio.cjs game/desktop/test-earth-audio.cjs
 Copy-Item automation/test-lightning-audio.cjs game/desktop/test-lightning-audio.cjs
 Copy-Item automation/test-vortex-audio.cjs game/desktop/test-vortex-audio.cjs
 Copy-Item automation/test-vortex-installed.cjs game/desktop/test-vortex-installed.cjs
+Copy-Item automation/test-druid-installed.cjs game/desktop/test-druid-installed.cjs
+Copy-Item automation/test-druid-audio.cjs game/desktop/test-druid-audio.cjs
 Copy-Item overlay/* game/ -Recurse -Force
 $jobs = (Resolve-Path 'game/dist/jobs-data.js').Path
 $text = [IO.File]::ReadAllText($jobs)
@@ -57,12 +59,15 @@ foreach ($entry in $manifest.GetEnumerator()) {
 & node.exe automation/test-elemental-reactions.cjs game/dist
 & node.exe automation/test-elemental-vortex.cjs game/dist
 & node.exe automation/test-vortex-audio.cjs game/dist/audio.js
+& node.exe automation/test-druid.cjs game/dist
+& node.exe automation/test-druid-audio.cjs game/dist/audio.js
 Push-Location game
 & npm.cmd install --include=dev --no-audit --no-fund
 & npm.cmd run build:win
 $exe = (Resolve-Path "release/LittleLeaf-Setup-$($pkg.version)-x64.exe").Path
 $installed = Install-Game $exe
 & node.exe desktop/test-installed.cjs $installed
+& node.exe desktop/test-druid-installed.cjs $installed
 $sha = [Convert]::ToBase64String([Convert]::FromHexString((Get-FileHash $exe -Algorithm SHA512).Hash))
 $metadata = Get-Content release/latest.yml -Raw
 if (!$metadata.Contains($sha) -or !$metadata.Contains((Split-Path $exe -Leaf))) { throw 'Update manifest hash mismatch' }

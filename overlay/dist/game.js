@@ -540,7 +540,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   if(weapon==='orb')views.push('idle','magicBolt','frostNova','meteor');
   if(hasStaffBolt(weapon))views.push('idle','magicBolt','frostNova');
   if(weapon==='distanceStaff'||weapon==='spellbook')views.push('meteor');
-  images=views.map(view=>mageAppearanceImage(view,weapon));
+  images=isDruid()?druidEntryImages():views.map(view=>mageAppearanceImage(view,weapon));
   images.push(portraitLayer('status-elements','elemental-master'));
   if(isElementalMaster()&&weapon==='distanceStaff'){
    images.push(...elementalCasts.map(view=>mageAppearanceImage(view,weapon)));
@@ -612,6 +612,7 @@ function cameraForPlayer(){
 }
 function loadMap(index,fromRight=false,testVisit=null){
  clearElementalStatuses();
+ resetDruidState();
  ironRounds=0;ironRoundsArmed=false;breakerNextStrike=0;pistonStacks=pistonSeconds=grabFollowSeconds=0;grabFollowTarget=null;
  closeSpiritCutin();
  secondJobTestVisit=testVisit;
@@ -887,7 +888,8 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
   action.longbow=true;
   action.impactAt=action.duration*longbowMotion[kind].contact/8;
  }
- if(kind==='basic'&&isElementalMaster()&&p.equipment?.weapon==='distanceStaff')startPrism(action);
+ if(kind==='basic'&&isDruid())startDruidAttack(action);
+ else if(kind==='basic'&&isElementalMaster()&&p.equipment?.weapon==='distanceStaff')startPrism(action);
  else if(p.job==='mage'&&hasBasicBolt(p.equipment?.weapon)&&kind==='basic'){
   action.staffBolt=true;action.impactAt=action.duration*(p.equipment.weapon==='orb'?4/6:.5);leafSound.play('staffBoltCharge');
  }
@@ -902,7 +904,7 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
   }
  }
  if(p.job==='mage'&&(!p.equipment?.weapon||p.equipment.weapon==='spellbook'||kind==='rock'||kind==='punch'))action.impactAt=action.duration/2;
- cool=action.breaker?action.duration:kind==='basic'?attackInterval():kind==='punch'?.52:.42;save();}
+ cool=action.druidSeed?Math.max(attackInterval(),action.duration):action.breaker?action.duration:kind==='basic'?attackInterval():kind==='punch'?.52:.42;save();}
 function hit(){beginAttack('basic');}function punch(){beginAttack('punch');}function throwRock(){beginAttack('rock');}
 const STARTER_SLIMES=typeof Image==='undefined'?[]:['grass','mushroom','crystal'].map(name=>{
  const image=new Image();
@@ -1090,7 +1092,7 @@ function applyHit(a){
  }
  if(connected)leafSound.play('dualContact');}
 function skillLocksMovement(){
- return Boolean(action&&(action.kind!=='basic'||action.breaker));
+ return Boolean(action&&(action.kind!=='basic'||action.breaker||action.druidSeed));
 }
 function jump(){if(!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;if(Math.abs(p.vy)<.01){fighterHighJump=false;p.vy=-650;leafSound.play('jump');return true;}}
 function diagonalJump(direction){if(jump())diagonalJumpDirection=direction;}
@@ -1214,6 +1216,7 @@ function hud(){
 function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const backstepping=action?.kind==='windStep';if(action){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
+  if(action.druidSeed)advanceDruidAttack(action);
  if(action.kind==='lightningJudgment')advanceLightningJudgment(action,previousElapsed);
  if(action.kind==='elementalVortex')advanceElementalVortex(action,previousElapsed);
  if(action.kind==='deadHand'&&action.target.alive){
@@ -1307,7 +1310,7 @@ for(const m of mobs){if(m.alive&&(rainHolds(m)||graspHolds(m)))continue;if(!m.al
  if(time<(m.strikeEnd||0))m.facing=m.strikeFacing;
 }
 const touchesPlayer=oni?updateOniStrike(m,oni,dt):m.hurt<=0&&m.stun<=0&&immune<=0&&Math.abs(m.x-p.x)<32&&Math.abs(m.y-p.y)<42;
-if(touchesPlayer){if(!oni&&mobArt){m.strikeEnd=time+.4;m.strikeFacing=m.facing=Math.sign(p.x-m.x)||-1;}const dmg=Math.ceil(absorbIceDamage(incomingDamage(m.touch)));p.hp-=dmg;recordAdventurerHit(dmg);immune=1.2;showPlayerDamage(dmg);if(p.hp<=0){p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{loadMap(p.map);msg(fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!');}break;}}}updateWeaponIdle(dt);collectDrops(dt);cam=cameraForPlayer();for(const f of floats){f.y-=40*dt;f.t-=dt;}floats=floats.filter(f=>f.t>0);if(kingFight)mobs=mobs.filter(m=>m.king||m.alive||m.death>0);refreshKingHUD();saveTimer+=dt;if(saveTimer>3){save();saveTimer=0;}hud();}
+if(touchesPlayer){if(!oni&&mobArt){m.strikeEnd=time+.4;m.strikeFacing=m.facing=Math.sign(p.x-m.x)||-1;}const dmg=Math.ceil(absorbIceDamage(incomingDamage(m.touch)));p.hp-=dmg;recordAdventurerHit(dmg);immune=1.2;showPlayerDamage(dmg);if(p.hp<=0){p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{loadMap(p.map);msg(fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!');}break;}}}updateWeaponIdle(dt);updateDruidIdle(dt);collectDrops(dt);cam=cameraForPlayer();for(const f of floats){f.y-=40*dt;f.t-=dt;}floats=floats.filter(f=>f.t>0);if(kingFight)mobs=mobs.filter(m=>m.king||m.alive||m.death>0);refreshKingHUD();saveTimer+=dt;if(saveTimer>3){save();saveTimer=0;}hud();}
 loadMap(p.map);
 
 const WARM={'#a8cbbb':'#c3cfa3','#afd0bb':'#d0d6a3','#b8d5bf':'#d8dcad','#c1d9bd':'#e0dfb1','#caddbe':'#e7dfb4','#d1dfbd':'#eee2b8','#315f55':'#6d6c48','#44816a':'#8c9155','#76a66f':'#b5bc6e','#65958b':'#a1a57b','#78a999':'#b2b48a','#8abb9e':'#c6c697','#a3c367':'#c9c36e'};
@@ -1954,6 +1957,7 @@ if(flashRemaining>0||action||p.vx||p.vy||adventurerLandingTime||adventurerHitTim
  ctx.restore();
 }
 if(action?.prism)drawPrism(action);
+if(action?.druidSeed)drawDruidAttack(action);
 if(action?.kind==='spiritBomb')drawSpiritEffects(action);
 if(action?.kind==='elementalVortex')drawElementalVortex(action);
 if(action?.spinWeapon)drawTwinMoonGale(action,false);

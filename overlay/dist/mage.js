@@ -2,6 +2,7 @@
 
 function mageAppearanceImage(view,weapon=p.equipment?.weapon){
  if(typeof Image==='undefined')return null;
+ if(isDruid())return druidAppearanceImage(view);
  const appearance=Object.hasOwn(JOB_ITEMS.mage,weapon)?weapon:'unequipped';
  const gender=custom.gender==='female'?'female':'male';
  if(isElementalMaster()&&appearance==='distanceStaff'){
@@ -135,6 +136,7 @@ function drawMageMotion(g,x,y,scale,walk,pose){
 }
 
 function drawFieldMage(g,x,y,scale,walk,pose){
+ if(isDruid()&&drawFieldDruid(g,x,y,scale,walk,pose))return;
  if(drawMageMotion(g,x,y,scale,walk,pose))return;
  const image=mageAppearanceImage('side');
  if(!image?.complete||!image.naturalWidth)return;
@@ -325,6 +327,7 @@ const orbCastCenters={"male": [[53, 145], [63, 182], [93, 190], [103, 191], [115
 function orbCastFrame(pose){return Math.min(5,Math.floor(6*pose.elapsed/pose.duration));}
 function orbCastHeight(female){return female?316:318;}
 function boltCastOrigin(dir,frame=p.equipment?.weapon==='orb'?4:2){
+ if(isDruid())return druidCastOrigin(dir,frame);
  if(p.equipment?.weapon==='orb'){
   const female=custom.gender==='female';
   const [forward,height]=orbCastCenters[female?'female':'male'][frame];
@@ -424,7 +427,8 @@ const orbMeteorCenters={"male": [[32, 224], [33, 220], [57, 194], [69, 120], [61
 function orbMeteorHeight(){return custom.gender==='female'?198:202;}
 function drawMeteorSigil(a){
  let origin;
- if(p.equipment?.weapon==='staff'){
+ if(isDruid())origin=druidMeteorOrigin(a);
+ else if(p.equipment?.weapon==='staff'){
   const gender=custom.gender==='female'?'female':'male';
   const [x,y]=raisedStaffGem[gender][raisedStaffFrame(a)];
   const unit=124/raisedStaffHeight();

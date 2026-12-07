@@ -54,11 +54,16 @@ function openMenu(type,turnedIn=false,portalJob=null){
   const mage=p.job==='mage';
   const canChoose=(fighter||warrior||mage)&&!p.secondJob&&welcomeSelectionReady();
   const gender=custom.gender==='female'?'female':'male';
-  for(const [buttonId,job] of [['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker'],['chooseDarkKnight','darkKnight'],['chooseElemental','elementalMaster']]){
+  const choices=mage?['elementalMaster','druid']:warrior?['darkKnight']:fighter?['qigong','wildcard','breaker']:[p.job];
+  for(const [buttonId,job] of [['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker'],['chooseDarkKnight','darkKnight'],['chooseElemental','elementalMaster'],['chooseDruid','druid']]){
    const card=$(buttonId);
-   card.hidden=mage?job!=='elementalMaster':job==='elementalMaster'||(warrior?job!=='darkKnight':job==='darkKnight'||(!fighter&&buttonId!=='chooseQi'));
+   card.hidden=!choices.includes(job);
    card.disabled=!canChoose;
-   if(!card.hidden)card.querySelector('img').src='assets/job-cards/'+job+(job==='water'?'':'-'+gender)+'.webp';
+   if(!card.hidden){
+    const portrait=card.querySelector('img');
+    portrait.src=job==='druid'?'assets/druid/'+gender+'-portrait.webp':'assets/job-cards/'+job+(job==='water'?'':'-'+gender)+'.webp';
+    portrait.alt=job==='druid'?(gender==='female'?'여자':'남자')+' 드루이드':'';
+   }
   }
   $('firstAdvancementName').textContent=fighter?'기공사':currentJobName(p);
   $('firstAdvancementType').hidden=!fighter;
@@ -82,6 +87,7 @@ $('chooseQi').onclick=()=>chooseAdvancement('qigong');
 $('chooseWildcard').onclick=()=>chooseAdvancement('wildcard');
 $('chooseBreaker').onclick=()=>chooseAdvancement('breaker');
 $('chooseElemental').onclick=()=>chooseAdvancement('elementalMaster');
+$('chooseDruid').onclick=()=>chooseAdvancement('druid');
 $('chooseDarkKnight').onclick=()=>chooseAdvancement('darkKnight');
 function chooseAdvancement(id){
  if(menuOpen!=='secondJob'||!Object.hasOwn(JOBS[p.job]?.advancements??{},id)||!welcomeSelectionReady()||p.secondJob)return;
@@ -98,6 +104,7 @@ function chooseAdvancement(id){
   p.jobSkills.soulHarvest=0;
  }
  else if(isElementalMaster()){p.equipment={...p.equipment,weapon:'distanceStaff'};p.burstIndex=0;resetSeasonCrown();for(const id of elementalSkills)p.jobSkills[id]=0;}
+  else if(isDruid()){p.equipment={...p.equipment,weapon:'staff'};resetSeasonCrown();resetDruidState();}
  else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
  else {p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);
