@@ -44,6 +44,7 @@ function openMenu(type,turnedIn=false,portalJob=null){
  $('windowTitle').textContent={secondJob:'2차 전직 선택',kingGuide:'킹슬라임',skills:'스킬',settings:'설정',mentor:MENTORS[selectedJob]?.name,character:'캐릭터',inventory:'인벤토리',portal:portalJob==='water'?'벚꽃 포탈':'파란 포탈',villager:p.map===KING_WELCOME?MENTORS[p.job]?.name:p.map===KING_LOBBY?STRANGER_NAME:fieldNpcName()}[type];
  $('windowEyebrow').textContent=type==='kingGuide'?'Lv. 30 · 보스 안내':'LITTLE LEAF';
  document.querySelector('.game-window').classList.toggle('settings-window',type==='settings');
+ document.querySelector('.game-window').classList.toggle('selection-window',type==='portal'||type==='secondJob');
  const speaking=type==='villager'||type==='mentor';
  $('menuBackdrop').classList.toggle('talk-backdrop',speaking);
  $('npcDialogue').hidden=!speaking;
@@ -61,7 +62,7 @@ function openMenu(type,turnedIn=false,portalJob=null){
    card.disabled=!canChoose;
    if(!card.hidden){
     const portrait=card.querySelector('img');
-    portrait.src=job==='druid'?'assets/druid/'+gender+'-portrait.webp':'assets/job-cards/'+job+(job==='water'?'':'-'+gender)+'.webp';
+    portrait.src=job==='druid'?'assets/job-cards/druid-'+gender+'.jpg':'assets/job-cards/'+job+(job==='water'?'':'-'+gender)+'.webp';
     portrait.alt=job==='druid'?(gender==='female'?'여자':'남자')+' 드루이드':'';
    }
   }

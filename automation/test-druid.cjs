@@ -101,7 +101,7 @@ check('druid choice card selects the correct advancement and survives save initi
  for(const gender of ['male','female']){
   custom.gender=gender;p.secondJob=null;p.equipment.weapon='orb';p.map=KING_WELCOME;p.kingTokens=KING_TOKEN_GOAL;menuOpen=null;
   openMenu('secondJob');assert.equal($('chooseDruid').hidden,false);assert.equal($('chooseDruid').disabled,false);
-  assert.ok($('chooseDruid').querySelector('img').src.endsWith(gender+'-portrait.webp'));
+  assert.ok($('chooseDruid').querySelector('img').src.endsWith('assets/job-cards/druid-'+gender+'.jpg'));
   assert.equal($('chooseElemental').hidden,false);assert.equal($('chooseDarkKnight').hidden,true);
   $('chooseDruid').onclick();assert.equal(isDruid(),true);assert.equal(p.equipment.weapon,'staff');
   assert.equal(currentJobName(p),'드루이드');assert.equal(menuOpen,null);initJobState();save();

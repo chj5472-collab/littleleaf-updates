@@ -242,13 +242,13 @@
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "779c17d7b6419fd21448ba46c6fd30f8e6d384d9c81b6b152cc25fa58d92b33a",
   "dist/game.js": "11b49a228507f9d025c5f8d25cbc5b6fb167994f6a2e8005b993414c1aeacad5",
-  "dist/index.html": "d752b3e70ecdc130040ce7d19a85bf8d99fa17e7650f9da861cecec52619cf6a",
+  "dist/index.html": "761638d67044b4938e057e7d5a44e33f95ef45ca118661fd0e20bb37dbc95fe0",
   "dist/jobs-data.js": "39ad4d6eecf4359a38e5634ac96ce700463660804bf75972fd966b5780d0faab",
   "dist/jobs.js": "00eb91153b7888fe2a3b1e41d3e2a1b59e66841a863a6cb64838609e5b21b1d1",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "82119b973ef3266bc4df1a902a6ce738d79f68f4f50215032abe3e72ac4abdde",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
-  "dist/ui.js": "1029b164a50bfc47292ae6a2ff0196553d03659c0eb918a8c98b9cd0fa6490fd",
+  "dist/ui.js": "bdfb2f62c964f72ccebb9012659747f8a4396623018da31b5fd995dce4e4f1a7",
   "dist/assets/elemental-master/female-elementalVortex.webp": "EB0F105A712472D1FD486B377C01AD76E4EB4EED563086918AE1BD12DE8A77AF",
   "dist/assets/elemental-master/female-vortex-cutin.mp4": "17D76D1AFDA09B02824B83DCADA034A59A0AEA853A769262D27F83DC83CE550C",
   "dist/assets/elemental-master/icon-vortex.webp": "87A69863D0633824D5A452738CD12B067651A82BBE9CF04DFF680FF0C4A23704",
@@ -285,5 +285,7 @@
   "dist/assets/druid/garden/fertilizer.webp": "e8f501e722deb4cb8673af5590686b3926f73b46be5b80faac216b7218f5f119",
   "dist/assets/druid/garden/attack.webp": "6a5691f307ba3eb3b1ec7b380b295d92c81c431626be8d261de897f8bf6a3065",
   "dist/assets/druid/garden/icon.webp": "e09c224a3cebdaa76caddba2d29a4a6b17243891c2fa5f4ec847a4df52f16a9d",
-  "dist/assets/druid/garden/idle.webp": "8578b74e54a34abe7b775cd18ae21848c65c8d1b3a196e38c6dfe9d398646c6a"
+  "dist/assets/druid/garden/idle.webp": "8578b74e54a34abe7b775cd18ae21848c65c8d1b3a196e38c6dfe9d398646c6a",
+  "dist/assets/job-cards/druid-male.jpg": "19998551c3486289f3fb3ca684096f5e8465ce75b4d8e7b5d202d071c34e9d9b",
+  "dist/assets/job-cards/druid-female.jpg": "f0b974321eb0f2d536151db4aec77756a1d72b579a21c7278c7b0ed1aed621d7"
 }

@@ -8,6 +8,76 @@ const os=require('node:os');
 const path=require('node:path');
 const {browserExpression}=require('./test-druid-audio.cjs');
 
+async function verifySelectionLayout(app,page){
+ const originalSize=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].getContentSize());
+ const sizes=[[1280,720],[1024,600],[390,844],[844,390]],results=[];
+ const cases=[
+  {mode:'secondJob',job:'mage',gender:'male',ids:['chooseElemental','chooseDruid']},
+  {mode:'secondJob',job:'mage',gender:'female',ids:['chooseElemental','chooseDruid']},
+  {mode:'secondJob',job:'fighter',gender:'male',ids:['chooseQi','chooseWildcard','chooseBreaker']},
+  {mode:'portal',job:null,gender:'female',ids:['portal-fighter','portal-warrior','portal-archer','portal-mage']}
+ ];
+ async function resize(size){
+  await app.evaluate(({BrowserWindow},size)=>BrowserWindow.getAllWindows()[0].setContentSize(...size),size);
+  await page.waitForFunction(size=>innerWidth===size[0]&&innerHeight===size[1],size);
+ }
+ try{
+  for(const size of sizes){
+   await resize(size);
+   for(const testCase of cases){
+    const result=await page.evaluate(async({mode,job,gender,ids})=>{
+     const label=innerWidth+'x'+innerHeight+' '+(job||'first job')+' '+gender;
+     const expect=(ok,message)=>{if(!ok)throw Error(label+': '+message);};
+     if(menuOpen)closeMenu();
+     custom.gender=gender;p.job=job;p.secondJob=null;p.level=job?60:10;
+     p.map=job?KING_WELCOME:JOB_GATE;p.kingTokens=KING_TOKEN_GOAL;
+     initializeCharacterState();openMenu(mode);
+     const panel=$(mode==='portal'?'portalPanel':'secondJobPanel');
+     const grid=panel.querySelector('.job-portal-cards'),dialog=panel.closest('.game-window');
+     const cards=[...grid.querySelectorAll('button.character-card:not([hidden])')];
+     expect(cards.map(card=>card.id).join(',')===ids.join(','),'All expected choices are visible');
+     expect(cards.every(card=>!card.disabled),'Choices are enabled');
+     await Promise.all(cards.map(card=>card.querySelector('img').decode()));
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     const bounds=element=>element.getBoundingClientRect();
+     const inside=(rect,outer)=>rect.left>=outer.left-1&&rect.right<=outer.right+1&&rect.top>=outer.top-1&&rect.bottom<=outer.bottom+1;
+     const viewport={left:0,top:0,right:innerWidth,bottom:innerHeight},dialogBox=bounds(dialog),panelBox=bounds(panel);
+     const boxes=cards.map(bounds);
+     expect(inside(dialogBox,viewport),'The complete selection dialog fits the viewport');
+     expect(inside(bounds($('closeMenu')),viewport),'The close button is visible without scrolling');
+     for(let i=0;i<cards.length;i++){
+      expect(boxes[i].width>0&&boxes[i].height>0,'Each choice has a visible size');
+      expect(Math.abs(boxes[i].top-boxes[0].top)<=1,'All choices share one horizontal row');
+      expect(!i||boxes[i].left>=boxes[i-1].right-1,'Adjacent choices do not overlap');
+      expect(inside(boxes[i],viewport)&&inside(boxes[i],dialogBox)&&inside(boxes[i],panelBox),'Every complete card fits the viewport and selection panel');
+     }
+     for(const element of [dialog,panel,grid,...cards]){
+      expect(element.scrollWidth<=element.clientWidth+2&&element.scrollHeight<=element.clientHeight+2,'Selection content does not need scrolling: '+(element.id||element.className));
+      expect(element.scrollTop===0&&element.scrollLeft===0,'Selection starts fully visible without a scroll offset');
+     }
+     let click=null;
+     if(job==='mage'){
+      const portrait=$('chooseDruid').querySelector('img'),box=bounds(portrait);
+      expect(portrait.src.endsWith('/assets/job-cards/druid-'+gender+'.jpg'),'Druid card uses the supplied gender artwork');
+      expect(inside(box,viewport),'Druid artwork is visible for native clicking');
+      click={x:box.left+box.width/2,y:box.top+box.height/2};
+     }
+     return {label,cards:cards.length,click};
+    },testCase);
+    if(result.click){
+     await page.mouse.click(result.click.x,result.click.y);
+     assert.equal(await page.evaluate(()=>isDruid()&&p.equipment.weapon==='staff'&&!menuOpen),true,result.label+': Native image click selects druid');
+    }
+    results.push({viewport:size.join('x'),job:testCase.job||'first job',gender:testCase.gender,cards:result.cards});
+   }
+  }
+ }finally{
+  await page.evaluate(()=>{if(menuOpen)closeMenu();});
+  await resize(originalSize);
+ }
+ console.log('PASS installed horizontal job cards, supplied druid artwork, no scrolling and native image selection:',JSON.stringify(results));
+}
+
 async function verify(executablePath){
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'littleleaf-druid-test-')),errors=[];
  let app;
@@ -34,6 +104,7 @@ async function verify(executablePath){
   await page.locator('#newCharacterName').fill('드루이드검증');
   await page.locator('#createCharacter').click();
   await page.waitForFunction(()=>started&&characterCreated&&!window.leafLoading);
+  await verifySelectionLayout(app,page);
   const native=await page.evaluate(async()=>{
    const expect=(ok,message)=>{if(!ok)throw Error(message);};
    async function ready(){
@@ -62,7 +133,7 @@ async function verify(executablePath){
     expect(cards.length===2&&cards.map(card=>card.id).sort().join(',')==='chooseDruid,chooseElemental','Both mage advancement choices must be visible');
     expect(cards.every(card=>!card.disabled),'Eligible mage advancement cards must be enabled');
     await Promise.all(cards.map(card=>card.querySelector('img').decode()));
-    expect($('chooseDruid').querySelector('img').src.endsWith('/'+gender+'-portrait.webp'),'Druid card portrait follows gender');
+    expect($('chooseDruid').querySelector('img').src.endsWith('/assets/job-cards/druid-'+gender+'.jpg'),'Druid card portrait follows gender');
     $('chooseDruid').querySelector('img').click();
     expect(isDruid()&&p.equipment.weapon==='staff','Druid portrait selects the real advancement');
     const images=druidEntryImages();
