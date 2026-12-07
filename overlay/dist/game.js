@@ -358,6 +358,7 @@ let bindings={...DEFAULT_BINDINGS},menuOpen=null,capturing=null;
 const validKey=code=>/^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|Space)$/.test(code);
 
 function initializeCharacterState(){
+ resetDruidGarden();
  p.level=Math.max(1,Math.min(isQiMaster()?70:characterLevelCap(),Number(p.level)||1));p.map=Math.max(0,Math.min(MAPS.length-1,Math.floor(Number(p.map))||0));if(p.level<MAPS[p.map].min&&!MAPS[p.map].job)p.map=0;
  initJobState();initializeSeasonCrownState();initializeStats();initializeLoot();
  if(p.map===KING_COURT||(p.map===KING_LOBBY&&!p.job))p.map=p.job?KING_LOBBY:JOB_GATE;
@@ -540,7 +541,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   if(weapon==='orb')views.push('idle','magicBolt','frostNova','meteor');
   if(hasStaffBolt(weapon))views.push('idle','magicBolt','frostNova');
   if(weapon==='distanceStaff'||weapon==='spellbook')views.push('meteor');
-  images=isDruid()?druidEntryImages():views.map(view=>mageAppearanceImage(view,weapon));
+  images=isDruid()?[...druidEntryImages(),...druidGardenImages()]:views.map(view=>mageAppearanceImage(view,weapon));
   images.push(portraitLayer('status-elements','elemental-master'));
   if(isElementalMaster()&&weapon==='distanceStaff'){
    images.push(...elementalCasts.map(view=>mageAppearanceImage(view,weapon)));
@@ -613,6 +614,7 @@ function cameraForPlayer(){
 function loadMap(index,fromRight=false,testVisit=null){
  clearElementalStatuses();
  resetDruidState();
+ resetDruidGarden();
  ironRounds=0;ironRoundsArmed=false;breakerNextStrike=0;pistonStacks=pistonSeconds=grabFollowSeconds=0;grabFollowTarget=null;
  closeSpiritCutin();
  secondJobTestVisit=testVisit;
@@ -1033,7 +1035,7 @@ if(kind==='waterSurface'||kind==='waterWheel'){
  fx(kind+'SplashHit',m.x,m.y-height*.5,dir,kind==='waterWheel'?.34:.22);
 }
 if(kind==='lightning')m.shock=.36;
-m.hp=Math.max(0,m.hp-amount);if(kind!=='burn'){if(m.oniStrike!=null)m.oniStrike=null;if(sound&&kind!=='fireball')leafSound.play(kind==='lightning'?'magicBoltImpact':kind==='piercing'?'pierceHit':kind==='arrow'?'arrowImpact':kind==='punch'?'adventurerPunchHit':kind==='rock'?'adventurerRockHit':'hit');const strong=['punch','megaSlash','earthQuake','meteor'].includes(kind);m.stun=Math.max(m.stun||0,stun);m.hurt=.32;m.knock=dir*(strong?470:kind==='rock'?260:200);m.recoil=strong?17:9;}floats.push({x:m.x,y:m.y-75-numberOffset,t:1,damage:'monster',txt:String(Math.round(amount)),color:kind==='burn'?'#f69b55':amount>40?'#efaa55':kind==='rock'?'#b9d8ef':'#fff5cf'});if(m.hp<=0){clearElementalStatuses(m);offerSoul(m);m.cardStacks=0;m.alive=false;m.t=7;m.death=monsterDeathDuration(m);m.oniStrike=null;if(m.king){defeatKingSlime();return;}if(m.kingMinion)return;dropRewards(m);p.kills++;if(p.questAccepted[p.map]&&!p.rewards[p.map])p.mapKills[p.map]++;gainXP(m.xp);save();}}
+m.hp=Math.max(0,m.hp-amount);if(kind!=='burn'){if(m.oniStrike!=null)m.oniStrike=null;if(sound&&kind!=='fireball')leafSound.play(kind==='lightning'?'magicBoltImpact':kind==='piercing'?'pierceHit':kind==='arrow'?'arrowImpact':kind==='punch'?'adventurerPunchHit':kind==='rock'?'adventurerRockHit':'hit');const strong=['punch','megaSlash','earthQuake','meteor'].includes(kind);m.stun=Math.max(m.stun||0,stun);m.hurt=.32;m.knock=dir*(strong?470:kind==='rock'?260:200);m.recoil=strong?17:9;}floats.push({x:m.x,y:m.y-75-numberOffset,t:1,damage:'monster',txt:String(Math.round(amount)),color:kind==='burn'?'#f69b55':amount>40?'#efaa55':kind==='rock'?'#b9d8ef':'#fff5cf'});if(m.hp<=0){clearElementalStatuses(m);offerSoul(m);m.cardStacks=0;m.alive=false;offerDruidFertilizer(m);m.t=7;m.death=monsterDeathDuration(m);m.oniStrike=null;if(m.king){defeatKingSlime();return;}if(m.kingMinion)return;dropRewards(m);p.kills++;if(p.questAccepted[p.map]&&!p.rewards[p.map])p.mapKills[p.map]++;gainXP(m.xp);save();}}
 function launchRock(dir,reach,height,amount){
  const scale=fieldArtScale.player;
  projectiles.push({kind:'rock',amount,x:p.x+dir*reach*scale,y:p.y-height*scale,
@@ -1169,6 +1171,16 @@ function hud(){
    Array.from(ammo.children).forEach((round,i)=>round.classList.toggle('loaded',i<ironRounds));
   }
  }
+ const gardenBadge=$('druidGardenBadge'),gardenRank=druidGardenRank();
+ gardenBadge.hidden=!started||!gardenRank;
+ if(!gardenBadge.hidden){
+  const flowers=druidGardenPlants.filter(plant=>plant.state==='flower').length;
+  const seeds=druidGardenPlants.length-flowers,cap=gardenRank+1;
+  const label='씨앗 '+seeds+' · 꽃 '+flowers+' / '+cap,count=$('druidGardenCount');
+  if(count.textContent!==label)count.textContent=label;
+  gardenBadge.title='생명의 정원 · '+label+' · 지도에서 초록 점은 씨앗, 노란 점은 꽃';
+  gardenBadge.setAttribute('aria-label',gardenBadge.title);
+ }
  const tempo=$('cardTempoBadge');
  const piston=pistonRank(),soul=soulRank()||(isDarkKnight()&&soulTimers.length?1:0);tempo.hidden=!cardTempoRank()&&!piston&&!soul;
  if(!tempo.hidden){
@@ -1300,7 +1312,7 @@ if(r.staffBolt){
 if(r.kind==='wildcardCard')addWildStacks(target,1);
 damageMob(target,r.kind==='wildcardCard'?'basic':r.kind||'rock',r.dir,r.amount??damage('rock'),0,!r.staffBolt);r.hits.add(target);if(r.hits.size>=(r.pierce||1)){r.life=0;break;}}}projectiles=projectiles.filter(r=>r.life>0);
 const mobArt=MAPS[p.map].monsterArt,oni=mobArt?.oni;
-for(const m of mobs){if(m.alive&&(rainHolds(m)||graspHolds(m)))continue;if(!m.alive){m.t-=dt;m.death=Math.max(0,m.death-dt);m.x+=m.knock*dt;m.knock*=Math.exp(-10*dt);if(m.t<=0&&!m.king&&!m.kingMinion){m.alive=true;Object.assign(m,trainingStats());m.maxHP=m.hp;clearElementalStatuses(m);m.shock=0;m.x=m.home;m.stun=0;m.hurt=0;m.recoil=0;m.knock=0;}continue;}tickBurn(m,dt);if(!m.alive)continue;if(m.king){m.hurt=Math.max(0,m.hurt-dt);m.knock=0;continue;}m.shock=Math.max(0,(m.shock||0)-dt);m.stun=Math.max(0,(m.stun||0)-dt);m.hurt=Math.max(0,m.hurt-dt);m.recoil*=Math.exp(-10*dt);if(action?.target===m&&((action.kind==='ironGrab'&&action.phase!=='retract')||(action.kind==='groundUpper'&&action.dragX!=null&&!action.finished))){m.knock=0;continue;}const patrolDt=m.frostUntil>time?dt*.55:dt;const beforePatrol=m.x;m.x+=m.knock*dt;m.knock*=Math.exp(-9*dt);if(m.hurt<=0&&m.stun<=0&&m.oniStrike==null){if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*patrolDt;else m.x+=(m.home+Math.sin(time*.7+m.seed)*52-m.x)*Math.min(1,patrolDt*2);}m.x=m.kingMinion?Math.max(40,Math.min(WORLD-40,m.x)):Math.max(Math.min(500,m.home),Math.min(Math.max(WORLD-280,m.home),m.x));if(mobArt){
+for(const m of mobs){if(m.alive&&(rainHolds(m)||graspHolds(m)))continue;if(!m.alive){m.t-=dt;m.death=Math.max(0,m.death-dt);m.x+=m.knock*dt;m.knock*=Math.exp(-10*dt);if(m.t<=0&&!m.king&&!m.kingMinion){m.alive=true;m.gardenFertilizerDropped=false;Object.assign(m,trainingStats());m.maxHP=m.hp;clearElementalStatuses(m);m.shock=0;m.x=m.home;m.stun=0;m.hurt=0;m.recoil=0;m.knock=0;}continue;}tickBurn(m,dt);if(!m.alive)continue;if(m.king){m.hurt=Math.max(0,m.hurt-dt);m.knock=0;continue;}m.shock=Math.max(0,(m.shock||0)-dt);m.stun=Math.max(0,(m.stun||0)-dt);m.hurt=Math.max(0,m.hurt-dt);m.recoil*=Math.exp(-10*dt);if(action?.target===m&&((action.kind==='ironGrab'&&action.phase!=='retract')||(action.kind==='groundUpper'&&action.dragX!=null&&!action.finished))){m.knock=0;continue;}const patrolDt=m.frostUntil>time?dt*.55:dt;const beforePatrol=m.x;m.x+=m.knock*dt;m.knock*=Math.exp(-9*dt);if(m.hurt<=0&&m.stun<=0&&m.oniStrike==null){if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*patrolDt;else m.x+=(m.home+Math.sin(time*.7+m.seed)*52-m.x)*Math.min(1,patrolDt*2);}m.x=m.kingMinion?Math.max(40,Math.min(WORLD-40,m.x)):Math.max(Math.min(500,m.home),Math.min(Math.max(WORLD-280,m.home),m.x));if(mobArt){
  if(m.base!==GROUND){
   const ledge=platforms.find(b=>b.y===m.base&&m.home>=b.x&&m.home<=b.x+b.w);
   if(ledge)m.x=Math.max(ledge.x+12,Math.min(ledge.x+ledge.w-12,m.x));
@@ -1310,7 +1322,7 @@ for(const m of mobs){if(m.alive&&(rainHolds(m)||graspHolds(m)))continue;if(!m.al
  if(time<(m.strikeEnd||0))m.facing=m.strikeFacing;
 }
 const touchesPlayer=oni?updateOniStrike(m,oni,dt):m.hurt<=0&&m.stun<=0&&immune<=0&&Math.abs(m.x-p.x)<32&&Math.abs(m.y-p.y)<42;
-if(touchesPlayer){if(!oni&&mobArt){m.strikeEnd=time+.4;m.strikeFacing=m.facing=Math.sign(p.x-m.x)||-1;}const dmg=Math.ceil(absorbIceDamage(incomingDamage(m.touch)));p.hp-=dmg;recordAdventurerHit(dmg);immune=1.2;showPlayerDamage(dmg);if(p.hp<=0){p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{loadMap(p.map);msg(fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!');}break;}}}updateWeaponIdle(dt);updateDruidIdle(dt);collectDrops(dt);cam=cameraForPlayer();for(const f of floats){f.y-=40*dt;f.t-=dt;}floats=floats.filter(f=>f.t>0);if(kingFight)mobs=mobs.filter(m=>m.king||m.alive||m.death>0);refreshKingHUD();saveTimer+=dt;if(saveTimer>3){save();saveTimer=0;}hud();}
+if(touchesPlayer){if(!oni&&mobArt){m.strikeEnd=time+.4;m.strikeFacing=m.facing=Math.sign(p.x-m.x)||-1;}const dmg=Math.ceil(absorbIceDamage(incomingDamage(m.touch)));p.hp-=dmg;recordAdventurerHit(dmg);immune=1.2;showPlayerDamage(dmg);if(p.hp<=0){p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{loadMap(p.map);msg(fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!');}break;}}}updateWeaponIdle(dt);updateDruidIdle(dt);updateDruidGarden(dt);collectDrops(dt);cam=cameraForPlayer();for(const f of floats){f.y-=40*dt;f.t-=dt;}floats=floats.filter(f=>f.t>0);if(kingFight)mobs=mobs.filter(m=>m.king||m.alive||m.death>0);refreshKingHUD();saveTimer+=dt;if(saveTimer>3){save();saveTimer=0;}hud();}
 loadMap(p.map);
 
 const WARM={'#a8cbbb':'#c3cfa3','#afd0bb':'#d0d6a3','#b8d5bf':'#d8dcad','#c1d9bd':'#e0dfb1','#caddbe':'#e7dfb4','#d1dfbd':'#eee2b8','#315f55':'#6d6c48','#44816a':'#8c9155','#76a66f':'#b5bc6e','#65958b':'#a1a57b','#78a999':'#b2b48a','#8abb9e':'#c6c697','#a3c367':'#c9c36e'};
@@ -1962,7 +1974,7 @@ if(action?.kind==='spiritBomb')drawSpiritEffects(action);
 if(action?.kind==='elementalVortex')drawElementalVortex(action);
 if(action?.spinWeapon)drawTwinMoonGale(action,false);
 if(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3)text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');if(kingFight?.sticky)drawPlayerArt(drawKingSlimeDebuff);
-drawLevelUp();drawDrops();drawAdventureObjects();for(const f of floats){if(f.damage&&drawDamageDigits(f))continue;text(ctx,f.txt,f.x+2,f.y+2,22,'#485345');text(ctx,f.txt,f.x,f.y,22,f.color);}text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');ctx.restore();for(let i=0;i<18;i++){const x=(i*197+Math.sin(time*.4+i)*50-cam*.5+5000)%W,y=180+(i*53)%350+Math.sin(time+i)*12;block(ctx,x,y,4,4,'#f7ecc0');}if(p.map===0)for(let i=0;i<10;i++){
+drawLevelUp();drawDrops();drawDruidGarden();drawAdventureObjects();for(const f of floats){if(f.damage&&drawDamageDigits(f))continue;text(ctx,f.txt,f.x+2,f.y+2,22,'#485345');text(ctx,f.txt,f.x,f.y,22,f.color);}text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');ctx.restore();for(let i=0;i<18;i++){const x=(i*197+Math.sin(time*.4+i)*50-cam*.5+5000)%W,y=180+(i*53)%350+Math.sin(time+i)*12;block(ctx,x,y,4,4,'#f7ecc0');}if(p.map===0)for(let i=0;i<10;i++){
  const drift=i*149+time*(14+i%3*3)-cam*.45;
  const x=((drift%(W+50))+(W+50))%(W+50)-25;
  const y=295+(i*37)%220+Math.sin(time*.92+i)*15;
@@ -1996,6 +2008,10 @@ function drawLocalMap(){
  g.fillStyle='#ff9989';
  for(const m of mobs)if(m.alive){
   g.beginPath();g.arc(xPos(m.x),yPos(m.y)-3,1.8,0,Math.PI*2);g.fill();
+ }
+ if(druidGardenRank())for(const plant of druidGardenPlants){
+  g.fillStyle=plant.state==='flower'?'#ffe16f':'#a7db64';
+  g.beginPath();g.arc(xPos(plant.x),yPos(plant.y)-2,plant.state==='flower'?2.2:1.7,0,Math.PI*2);g.fill();
  }
  const map=MAPS[p.map];
  const portals=[];

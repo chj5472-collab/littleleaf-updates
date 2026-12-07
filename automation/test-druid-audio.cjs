@@ -11,7 +11,7 @@ const setup=`
  master.gain.value=prefs.master/10;effects.gain.value=prefs.effects/10;
  effects.connect(master);master.connect(ctx.destination);
 `;
-const tails={druidSeedCast:.35,druidSeedShot:.20,druidSeedImpact:.20,druidFlowerWind:.55};
+const tails={druidSeedCast:.35,druidSeedShot:.20,druidSeedImpact:.20,druidFlowerWind:.55,gardenSow:.20,gardenAbsorb:.25,gardenBloom:.32,gardenShot:.15};
 
 function schedulingCheck(source){
  assert.ok(source.includes(marker),'Find public audio API');
@@ -71,6 +71,11 @@ function schedulingCheck(source){
  const volley=make();
  for(let i=0;i<4;i++){volley.context.currentTime=3+i*.2;volley.play('druidSeedShot');}
  assert.equal(volley.starts.length,voices.druidSeedShot*4,'All four 0.2-second seed shots remain audible');
+ const garden=make();
+ for(let i=0;i<6;i++)garden.play('gardenShot');
+ assert.equal(garden.starts.length,voices.gardenShot,'Six simultaneous flowers coalesce their shot cue');
+ garden.context.currentTime+=.2;garden.play('gardenShot');
+ assert.equal(garden.starts.length,voices.gardenShot*2,'A later independent flower shot remains audible');
  const unavailable=vm.createContext({window:{addEventListener(){}},document:{hidden:false},localStorage:{getItem:()=>null}});
  vm.runInContext(source,unavailable);
  vm.runInContext("leafSound.start();['druidSeedCast','druidSeedShot','druidSeedImpact','druidFlowerWind'].forEach(leafSound.play)",unavailable);
@@ -107,7 +112,7 @@ async function browserProbe(audioUrl){
   }
   return {peak,rms:Math.sqrt(sum/samples.length),first:first<0?null:first/rate,last:last<0?null:last/rate};
  }
- const tails={druidSeedCast:.35,druidSeedShot:.20,druidSeedImpact:.20,druidFlowerWind:.55};
+ const tails={druidSeedCast:.35,druidSeedShot:.20,druidSeedImpact:.20,druidFlowerWind:.55,gardenSow:.20,gardenAbsorb:.25,gardenBloom:.32,gardenShot:.15};
  const metrics={},failures=[];
  for(const [cue,tail] of Object.entries(tails)){
   const value=metrics[cue]=await render([{cue,at:.25}]);
@@ -118,6 +123,9 @@ async function browserProbe(audioUrl){
  const attack=[{cue:'druidSeedCast',at:.1},{cue:'druidFlowerWind',at:1.25}];
  for(let i=0;i<4;i++)attack.push({cue:'druidSeedShot',at:.35+i*.2},{cue:'druidSeedImpact',at:.39+i*.2});
  metrics.fullVolley=await render(attack);
+ const gardenVolley=Array.from({length:6},()=>({cue:'gardenShot',at:.4}));
+ metrics.sixFlowers=await render([...gardenVolley,{cue:'gardenAbsorb',at:.1},{cue:'gardenBloom',at:.22}]);
+ if(metrics.sixFlowers.peak>=.8||metrics.sixFlowers.rms<.0001)failures.push('Six-flower volley is silent or clips');
  if(metrics.fullVolley.peak>=.8||metrics.fullVolley.rms<.0005)failures.push('Four-shot volley is silent or clips');
  for(const bus of ['master','effects']){
   const value=metrics[bus+'Muted']=await render(attack,{[bus]:0});

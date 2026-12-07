@@ -76,6 +76,7 @@ const JOB_SKILLS={
 };
 Object.assign(JOB_SKILLS,{waterSurface:{name:'수면 베기',min:10,max:5,type:'active',mp:12,cd:1.5,desc:r=>'전방 최대 2마리를 각각 2회 베기'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterSurface',r)*100)+'%'},waterWheel:{name:'물방아',min:12,max:4,type:'active',mp:16,cd:3,desc:r=>'앞으로 도약하며 주변을 3회 베기'+' · 타격당 공격력 '+Math.round(wheelHitMultiplier(r)*100)+'%'},waterDance:{name:'굽이춤',min:16,max:4,type:'active',mp:22,cd:4,desc:r=>'가까운 적에게 순보하며 3회 베기 · 한 적에게는 좌우 교차'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterDance',r)*100)+'%'},waterTide:{name:'들이찬 파도',min:20,max:4,type:'active',mp:28,cd:5,desc:r=>'짧게 돌진해 발도하고 화면 절반을 휩쓰는 파도로 4회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterTide',r)*100)+'%'},waterRain:{name:'가뭄의 단비',min:25,max:4,type:'active',mp:35,cd:7,desc:r=>'화면 안에서 현재 체력이 가장 높은 적에게 순간이동 · 검이 지나가는 경로 위아래의 적을 최대 5마리까지 멈추고 착지 후 1회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterRain',r)*100)+'%'}});
 Object.assign(JOB_SKILLS,{
+ druidGarden:{name:'생명의 정원',icon:'druid/garden/icon',min:30,max:5,type:'passive',desc:r=>'6초마다 맵 곳곳에 씨앗 생성 · 씨앗과 꽃 최대 '+(r+1)+'개 · 처치한 몬스터의 비료를 주변 300 범위에서 자동 흡수해 개화 · 꽃은 주변 480 범위의 적에게 2초마다 공격력 '+(40+12*r)+'% 광선 · 비료 30초 유지 · 맵 이동 시 정원 초기화'},
  cardTempo:{name:'카드 템포',min:30,max:5,type:'passive',icon:'projectiles/ricochet-card',desc:r=>'기본공격 10회 시 공속 '+(100+20*r)+'% · 10초 지속, 기본공격 시 갱신 · 기본공격 2장 '+(12*r)+'% / 3장 '+(2*r)+'% · 마스터 시 공격력 +10%'},
  hiddenHand:{name:'히든 패',min:30,max:1,type:'passive',icon:'hiddenHand',desc:()=>'5스택 이상인 적에 스택 부여 시 50% 확률로 카드가 튕겨 공격력 60% 피해 및 1스택 · 스냅으로 소모한 스택의 절반(내림)을 무작위 다른 적에게 이전 · 혼자 남으면 자신에게 반환'},
  cardBarrage:{name:'52연사',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'캐릭터 키 5배 반경 내 현재 HP가 가장 높은 적에게 5초간 연사 · 공격력 '+(45+5*r)+'% × 52타 · 적중마다 1스택 · 대상 처치 시 재조준'},
@@ -129,15 +130,16 @@ const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
 const elementalCasts=['elementBurst','emberBloom','glacierRain','earthBarrage','lightningJudgment','elementalVortex'];
 const elementalSkills=[...elementalCasts,'seasonCrown'];
+const druidSkills=['druidGarden'];
 function seasonCrownRank(){return isElementalMaster()?(p.jobSkills?.seasonCrown||0):0;}
 const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','deathRoar','spectralCavalry','abyssJudgment'];
 let soulTimers=[], soulDrops=[], roarBuffTime=0;
 function soulRank(){return isDarkKnight()?(p.jobSkills?.soulHarvest||0):0;}
 const darkCutScale=1.5;
-function advancementSkills(){return isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function advancementSkills(){return isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
  if(isQiMaster())return qiPoints();
- if((!isWildcard()&&!isBreaker()&&!isDarkKnight()&&!isElementalMaster())||p.level<30)return 0;
+ if((!isWildcard()&&!isBreaker()&&!isDarkKnight()&&!isElementalMaster()&&!isDruid())||p.level<30)return 0;
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-advancementSkills().reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
 }
 function initQiRanks(){for(const id of qiMasterSkills)p.jobSkills[id]=0;}
@@ -177,6 +179,7 @@ const legacyWeapon={warrior:'swordShield',archer:'longbow',mage:'staff'}[p.job];
 p.equipment={weapon:legacy?legacyWeapon:weapons.includes(p.equipment?.weapon)?p.equipment.weapon:null,armor:p.job&&[true,JOBS[p.job].armor].includes(p.equipment?.armor)?true:false};
 if(isQiMaster())applyQiMasterEquipment();
 if(isDruid()&&p.equipment.weapon)p.equipment.weapon='staff';
+if(isDruid()&&advancementPoints()<0)p.jobSkills.druidGarden=0;
 if(isBreaker()){if(p.equipment.weapon)p.equipment.weapon='ironFist';p.equipment.armor=false;}
 if(isWildcard()){if(advancementPoints()<0)for(const id of advancementSkills())p.jobSkills[id]=0;if(p.equipment.weapon)p.equipment.weapon='leatherFist';p.equipment.armor=false;}
 }

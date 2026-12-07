@@ -1,0 +1,915 @@
+{
+  "version": 1,
+  "skillId": "druidGarden",
+  "textures": {
+    "seed": {
+      "src": "assets/druid/garden/seed.webp",
+      "width": 1774,
+      "height": 887,
+      "sha256": "afb3459b2dfe8ce2e79e73fb0db837500af1a92f2287e4143ad2e83713cd52da",
+      "sourceFile": "exec-78163b5c-8821-45ab-9483-a956e6c52c0d.png",
+      "sourceSha256": "85a5457a7748d4e3dc561c7b735e8d5ab3f6c4e3209137aeceeda4576b371a9a",
+      "decodedRgbaSha256": "2b7948c2e1b916431893fdcb13da19340652ebedd0e72a3903dbf89c02bc5c2b"
+    },
+    "fertilizer": {
+      "src": "assets/druid/garden/fertilizer.webp",
+      "width": 1774,
+      "height": 887,
+      "sha256": "e8f501e722deb4cb8673af5590686b3926f73b46be5b80faac216b7218f5f119",
+      "sourceFile": "exec-67998f1c-efc8-40a4-ba8f-8de1710b3623.png",
+      "sourceSha256": "2cd5b7e8cdb0ed4b484bb1d90656addcd6a88b9236caa4461dbf64a5d0315ea0",
+      "decodedRgbaSha256": "fd39d7a73ed615404db9e4109e41986f5fb880eb03cd4b9b497e06be23c4eda5"
+    },
+    "growth": {
+      "src": "assets/druid/garden/growth.webp",
+      "width": 1774,
+      "height": 887,
+      "sha256": "5876d663d710be9921c71523795ac5b5d5584560abf9e831d2a475335a2dcf7c",
+      "sourceFile": "exec-1811e877-3414-4fb4-800b-fe7aff3748e5.png",
+      "sourceSha256": "3b210c23d312955ce09698e767710e5944777b9b5f5b947ceff241142b1f97c5",
+      "decodedRgbaSha256": "401f33eb5676324dd41b3f7256ce7af30e0a097d6c54037b79fc27acf334f736"
+    },
+    "idle": {
+      "src": "assets/druid/garden/idle.webp",
+      "width": 1774,
+      "height": 887,
+      "sha256": "8578b74e54a34abe7b775cd18ae21848c65c8d1b3a196e38c6dfe9d398646c6a",
+      "sourceFile": "exec-97c54d47-618c-4edc-8329-8ca0520a7687.png",
+      "sourceSha256": "8d3a6b3d3eaa0b5f278a76b1048a864c5a7fd19f9e764b58b2fa17c0abaa6e8a",
+      "decodedRgbaSha256": "6afa58df9863439e1bed42eb4d7cba29463bb9fea165d1db9ce4398be3c64b91"
+    },
+    "attack": {
+      "src": "assets/druid/garden/attack.webp",
+      "width": 1774,
+      "height": 887,
+      "sha256": "6a5691f307ba3eb3b1ec7b380b295d92c81c431626be8d261de897f8bf6a3065",
+      "sourceFile": "exec-e3f17b8f-91e6-4767-b28e-2d49e2a79d51.png",
+      "sourceSha256": "b1c89d5760117f29782e759ba98008dd821637994495e4a8c8c23290cbbee047",
+      "decodedRgbaSha256": "29c478523031b963416126a3ed42ab1fe641a5a35f7a0440253c3798ef4b7559"
+    },
+    "icon": {
+      "src": "assets/druid/garden/icon.webp",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "e09c224a3cebdaa76caddba2d29a4a6b17243891c2fa5f4ec847a4df52f16a9d",
+      "sourceFile": "exec-6773f0d5-4c7b-4069-8dff-602aeb967728.png",
+      "sourceSha256": "24a0ef25b7e223a5d3ae1a64d56f6c0550d4fbb0a09483b49eac5ef06f9bf955",
+      "decodedRgbaSha256": "5a243b21c5e1d9a4f531bc1b5f960a8a29258e63de868ff9cb2fbe164c01a259"
+    }
+  },
+  "sequences": {
+    "seed": {
+      "id": "seed",
+      "label": "씨앗 생성·착지·대기",
+      "imageId": "seed",
+      "referenceHeight": 153,
+      "displayHeight": 20,
+      "anchorMode": "ground",
+      "frames": [
+        {
+          "sourceRect": {
+            "x": 113,
+            "y": 103,
+            "w": 218,
+            "h": 195
+          },
+          "anchor": {
+            "x": 107,
+            "y": 276
+          },
+          "referenceHeight": 153,
+          "durationMs": 80,
+          "footAnchor": {
+            "x": 107,
+            "y": 276
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 562,
+            "y": 112,
+            "w": 205,
+            "h": 273
+          },
+          "anchor": {
+            "x": 102.5,
+            "y": 267
+          },
+          "referenceHeight": 153,
+          "durationMs": 70,
+          "footAnchor": {
+            "x": 102.5,
+            "y": 267
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 962,
+            "y": 245,
+            "w": 290,
+            "h": 151
+          },
+          "anchor": {
+            "x": 142.9,
+            "y": 144
+          },
+          "referenceHeight": 153,
+          "durationMs": 65,
+          "footAnchor": {
+            "x": 142.9,
+            "y": 144
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 1440,
+            "y": 221,
+            "w": 215,
+            "h": 170
+          },
+          "anchor": {
+            "x": 109.3,
+            "y": 171
+          },
+          "referenceHeight": 153,
+          "durationMs": 75,
+          "footAnchor": {
+            "x": 109.3,
+            "y": 171
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 141,
+            "y": 642,
+            "w": 168,
+            "h": 167
+          },
+          "anchor": {
+            "x": 79.8,
+            "y": 159
+          },
+          "referenceHeight": 153,
+          "durationMs": 130,
+          "footAnchor": {
+            "x": 79.8,
+            "y": 159
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 584,
+            "y": 643,
+            "w": 168,
+            "h": 165
+          },
+          "anchor": {
+            "x": 80.1,
+            "y": 158
+          },
+          "referenceHeight": 153,
+          "durationMs": 180,
+          "footAnchor": {
+            "x": 80.1,
+            "y": 158
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 1026,
+            "y": 615,
+            "w": 171,
+            "h": 193
+          },
+          "anchor": {
+            "x": 80.5,
+            "y": 186
+          },
+          "referenceHeight": 153,
+          "durationMs": 180,
+          "footAnchor": {
+            "x": 80.5,
+            "y": 186
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 1472,
+            "y": 643,
+            "w": 166,
+            "h": 166
+          },
+          "anchor": {
+            "x": 78,
+            "y": 159
+          },
+          "referenceHeight": 153,
+          "durationMs": 180,
+          "footAnchor": {
+            "x": 78,
+            "y": 159
+          }
+        }
+      ],
+      "durationMs": 960,
+      "phases": {
+        "landing": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "waiting": [
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    },
+    "fertilizer": {
+      "id": "fertilizer",
+      "label": "비료 낙하·끌림·흡수",
+      "imageId": "fertilizer",
+      "referenceHeight": 110,
+      "displayHeight": 13,
+      "anchorMode": "center",
+      "frames": [
+        {
+          "sourceRect": {
+            "x": 123,
+            "y": 52,
+            "w": 205,
+            "h": 290
+          },
+          "anchor": {
+            "x": 103.3,
+            "y": 181.9
+          },
+          "referenceHeight": 110,
+          "durationMs": 70
+        },
+        {
+          "sourceRect": {
+            "x": 538,
+            "y": 157,
+            "w": 239,
+            "h": 226
+          },
+          "anchor": {
+            "x": 126.5,
+            "y": 137
+          },
+          "referenceHeight": 110,
+          "durationMs": 70
+        },
+        {
+          "sourceRect": {
+            "x": 956,
+            "y": 205,
+            "w": 306,
+            "h": 194
+          },
+          "anchor": {
+            "x": 154,
+            "y": 133.4
+          },
+          "referenceHeight": 110,
+          "durationMs": 80
+        },
+        {
+          "sourceRect": {
+            "x": 1430,
+            "y": 212,
+            "w": 236,
+            "h": 189
+          },
+          "anchor": {
+            "x": 123.1,
+            "y": 130.1
+          },
+          "referenceHeight": 110,
+          "durationMs": 240
+        },
+        {
+          "sourceRect": {
+            "x": 38,
+            "y": 639,
+            "w": 318,
+            "h": 181
+          },
+          "anchor": {
+            "x": 230.6,
+            "y": 89.9
+          },
+          "referenceHeight": 110,
+          "durationMs": 70
+        },
+        {
+          "sourceRect": {
+            "x": 468,
+            "y": 639,
+            "w": 375,
+            "h": 185
+          },
+          "anchor": {
+            "x": 283.9,
+            "y": 84.3
+          },
+          "referenceHeight": 110,
+          "durationMs": 70
+        },
+        {
+          "sourceRect": {
+            "x": 929,
+            "y": 652,
+            "w": 355,
+            "h": 176
+          },
+          "anchor": {
+            "x": 229.2,
+            "y": 83.4
+          },
+          "referenceHeight": 110,
+          "durationMs": 70
+        },
+        {
+          "sourceRect": {
+            "x": 1431,
+            "y": 655,
+            "w": 225,
+            "h": 159
+          },
+          "anchor": {
+            "x": 146,
+            "y": 77
+          },
+          "referenceHeight": 110,
+          "durationMs": 110
+        }
+      ],
+      "durationMs": 780,
+      "phases": {
+        "falling": [
+          0,
+          1,
+          2
+        ],
+        "waiting": [
+          3
+        ],
+        "pulling": [
+          4,
+          5,
+          6
+        ],
+        "absorption": [
+          7
+        ]
+      }
+    },
+    "growth": {
+      "id": "growth",
+      "label": "영양 흡수·발아·개화",
+      "imageId": "growth",
+      "referenceHeight": 270,
+      "displayHeight": 52,
+      "anchorMode": "ground",
+      "frames": [
+        {
+          "sourceRect": {
+            "x": 116,
+            "y": 155,
+            "w": 222,
+            "h": 227
+          },
+          "anchor": {
+            "x": 106.4,
+            "y": 220
+          },
+          "referenceHeight": 270,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 106.4,
+            "y": 220
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 563,
+            "y": 164,
+            "w": 196,
+            "h": 220
+          },
+          "anchor": {
+            "x": 104,
+            "y": 212
+          },
+          "referenceHeight": 270,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 104,
+            "y": 212
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 1020,
+            "y": 175,
+            "w": 177,
+            "h": 209
+          },
+          "anchor": {
+            "x": 86.6,
+            "y": 201
+          },
+          "referenceHeight": 270,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 86.6,
+            "y": 201
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 1444,
+            "y": 163,
+            "w": 200,
+            "h": 221
+          },
+          "anchor": {
+            "x": 107.8,
+            "y": 213
+          },
+          "referenceHeight": 270,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 107.8,
+            "y": 213
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 106,
+            "y": 570,
+            "w": 229,
+            "h": 256
+          },
+          "anchor": {
+            "x": 117.5,
+            "y": 249
+          },
+          "referenceHeight": 270,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 117.5,
+            "y": 249
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 540,
+            "y": 553,
+            "w": 241,
+            "h": 273
+          },
+          "anchor": {
+            "x": 127.6,
+            "y": 266
+          },
+          "referenceHeight": 270,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 127.6,
+            "y": 266
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 982,
+            "y": 546,
+            "w": 248,
+            "h": 280
+          },
+          "anchor": {
+            "x": 128.1,
+            "y": 273
+          },
+          "referenceHeight": 270,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 128.1,
+            "y": 273
+          },
+          "flowerAnchor": {
+            "x": 150.5,
+            "y": 76.3
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 1420,
+            "y": 543,
+            "w": 264,
+            "h": 283
+          },
+          "anchor": {
+            "x": 133,
+            "y": 276
+          },
+          "referenceHeight": 270,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 133,
+            "y": 276
+          },
+          "flowerAnchor": {
+            "x": 182.8,
+            "y": 81.9
+          }
+        }
+      ],
+      "durationMs": 800
+    },
+    "idle": {
+      "id": "idle",
+      "label": "노란 꽃 대기",
+      "imageId": "idle",
+      "referenceHeight": 267,
+      "displayHeight": 52,
+      "anchorMode": "ground",
+      "frames": [
+        {
+          "sourceRect": {
+            "x": 108,
+            "y": 128,
+            "w": 238,
+            "h": 278
+          },
+          "anchor": {
+            "x": 116.3,
+            "y": 271
+          },
+          "referenceHeight": 267,
+          "durationMs": 150,
+          "footAnchor": {
+            "x": 116.3,
+            "y": 271
+          },
+          "flowerAnchor": {
+            "x": 160.1,
+            "y": 78.6
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 546,
+            "y": 125,
+            "w": 232,
+            "h": 281
+          },
+          "anchor": {
+            "x": 121.2,
+            "y": 274
+          },
+          "referenceHeight": 267,
+          "durationMs": 150,
+          "footAnchor": {
+            "x": 121.2,
+            "y": 274
+          },
+          "flowerAnchor": {
+            "x": 136.9,
+            "y": 80.5
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 991,
+            "y": 121,
+            "w": 228,
+            "h": 286
+          },
+          "anchor": {
+            "x": 118.3,
+            "y": 278
+          },
+          "referenceHeight": 267,
+          "durationMs": 150,
+          "footAnchor": {
+            "x": 118.3,
+            "y": 278
+          },
+          "flowerAnchor": {
+            "x": 116.3,
+            "y": 80.7
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 1427,
+            "y": 125,
+            "w": 231,
+            "h": 281
+          },
+          "anchor": {
+            "x": 125.5,
+            "y": 274
+          },
+          "referenceHeight": 267,
+          "durationMs": 150,
+          "footAnchor": {
+            "x": 125.5,
+            "y": 274
+          },
+          "flowerAnchor": {
+            "x": 133.7,
+            "y": 78.8
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 109,
+            "y": 569,
+            "w": 234,
+            "h": 283
+          },
+          "anchor": {
+            "x": 115.9,
+            "y": 274
+          },
+          "referenceHeight": 267,
+          "durationMs": 150,
+          "footAnchor": {
+            "x": 115.9,
+            "y": 274
+          },
+          "flowerAnchor": {
+            "x": 156.3,
+            "y": 79.7
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 546,
+            "y": 565,
+            "w": 239,
+            "h": 287
+          },
+          "anchor": {
+            "x": 120.5,
+            "y": 278
+          },
+          "referenceHeight": 267,
+          "durationMs": 150,
+          "footAnchor": {
+            "x": 120.5,
+            "y": 278
+          },
+          "flowerAnchor": {
+            "x": 163.1,
+            "y": 81.4
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 990,
+            "y": 568,
+            "w": 244,
+            "h": 284
+          },
+          "anchor": {
+            "x": 119.8,
+            "y": 275
+          },
+          "referenceHeight": 267,
+          "durationMs": 150,
+          "footAnchor": {
+            "x": 119.8,
+            "y": 275
+          },
+          "flowerAnchor": {
+            "x": 166.1,
+            "y": 75
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 1428,
+            "y": 568,
+            "w": 236,
+            "h": 284
+          },
+          "anchor": {
+            "x": 124.6,
+            "y": 275
+          },
+          "referenceHeight": 267,
+          "durationMs": 150,
+          "footAnchor": {
+            "x": 124.6,
+            "y": 275
+          },
+          "flowerAnchor": {
+            "x": 153.8,
+            "y": 81.3
+          }
+        }
+      ],
+      "durationMs": 1200
+    },
+    "attack": {
+      "id": "attack",
+      "label": "노란 꽃 조준·광선 발사",
+      "imageId": "attack",
+      "referenceHeight": 296,
+      "displayHeight": 52,
+      "anchorMode": "ground",
+      "frames": [
+        {
+          "sourceRect": {
+            "x": 63,
+            "y": 79,
+            "w": 284,
+            "h": 311
+          },
+          "anchor": {
+            "x": 137.2,
+            "y": 303
+          },
+          "referenceHeight": 296,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 137.2,
+            "y": 303
+          },
+          "flowerAnchor": {
+            "x": 193.9,
+            "y": 90.4
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 511,
+            "y": 90,
+            "w": 296,
+            "h": 300
+          },
+          "anchor": {
+            "x": 134.7,
+            "y": 292
+          },
+          "referenceHeight": 296,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 134.7,
+            "y": 292
+          },
+          "flowerAnchor": {
+            "x": 222.2,
+            "y": 82.4
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 951,
+            "y": 87,
+            "w": 294,
+            "h": 303
+          },
+          "anchor": {
+            "x": 136.3,
+            "y": 295
+          },
+          "referenceHeight": 296,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 136.3,
+            "y": 295
+          },
+          "flowerAnchor": {
+            "x": 197.1,
+            "y": 85.7
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 1386,
+            "y": 77,
+            "w": 293,
+            "h": 313
+          },
+          "anchor": {
+            "x": 144.5,
+            "y": 305
+          },
+          "referenceHeight": 296,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 144.5,
+            "y": 305
+          },
+          "flowerAnchor": {
+            "x": 194.8,
+            "y": 104.1
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 53,
+            "y": 527,
+            "w": 370,
+            "h": 308
+          },
+          "anchor": {
+            "x": 146.7,
+            "y": 299
+          },
+          "referenceHeight": 296,
+          "durationMs": 80,
+          "footAnchor": {
+            "x": 146.7,
+            "y": 299
+          },
+          "flowerAnchor": {
+            "x": 191.1,
+            "y": 103.3
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 496,
+            "y": 526,
+            "w": 320,
+            "h": 309
+          },
+          "anchor": {
+            "x": 148.7,
+            "y": 300
+          },
+          "referenceHeight": 296,
+          "durationMs": 80,
+          "footAnchor": {
+            "x": 148.7,
+            "y": 300
+          },
+          "flowerAnchor": {
+            "x": 163.6,
+            "y": 102
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 937,
+            "y": 524,
+            "w": 273,
+            "h": 311
+          },
+          "anchor": {
+            "x": 149.7,
+            "y": 302
+          },
+          "referenceHeight": 296,
+          "durationMs": 100,
+          "footAnchor": {
+            "x": 149.7,
+            "y": 302
+          },
+          "flowerAnchor": {
+            "x": 170.5,
+            "y": 94
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 1375,
+            "y": 523,
+            "w": 259,
+            "h": 312
+          },
+          "anchor": {
+            "x": 154.9,
+            "y": 303
+          },
+          "referenceHeight": 296,
+          "durationMs": 140,
+          "footAnchor": {
+            "x": 154.9,
+            "y": 303
+          },
+          "flowerAnchor": {
+            "x": 171,
+            "y": 89.5
+          }
+        }
+      ],
+      "durationMs": 800,
+      "impactMs": 400,
+      "beamFrames": [
+        4,
+        5
+      ]
+    }
+  },
+  "icon": "assets/druid/garden/icon.webp"
+}

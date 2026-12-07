@@ -188,11 +188,18 @@ const leafSound=(()=>{
  let lastLightningCharge=-Infinity,lastLightningStrike=-Infinity,lastLightningShock=-Infinity;
  const vortexCueGap={vortexGate:.8,vortexRise:1.1,vortexGather:.7,vortexFall:.5,vortexImpact:.8};
  const lastVortexCue=Object.fromEntries(Object.keys(vortexCueGap).map(name=>[name,-Infinity]));
+ const gardenCueGap={gardenSow:.10,gardenAbsorb:.06,gardenBloom:.08,gardenShot:.065};
+ const lastGardenCue=Object.fromEntries(Object.keys(gardenCueGap).map(name=>[name,-Infinity]));
  let lastElementImpact=-1;
  function play(name){
   if(!ctx||ctx.state!=='running'||!prefs.effects||document.hidden)return;
   if(['heavySlash','stone','stoneFinal'].includes(name)){playImpact(name);return;}
   const at=ctx.currentTime;
+  const gardenGap=gardenCueGap[name];
+  if(gardenGap){
+   if(at+.000001<lastGardenCue[name]+gardenGap)return;
+   lastGardenCue[name]=at;
+  }
   // One elemental sound belongs to the cast, independently of its target count.
   const vortexGap=vortexCueGap[name];
   if(vortexGap){
@@ -200,6 +207,25 @@ const leafSound=(()=>{
    lastVortexCue[name]=at;
   }
   switch(name){
+  case 'gardenSow':
+   lowImpact(at,.12,260,120,.04);
+   noiseBurst(at,.10,500,.035,'lowpass',.012,800,340);
+   tone(76,at+.025,.13,.026,'sine',effects,.014);
+   return;
+  case 'gardenAbsorb':
+   noiseBurst(at,.20,600,.025,'bandpass',.025,1800,2400);
+   tone(79,at,.18,.022,'sine',effects,.02);
+   tone(86,at+.04,.16,.017,'sine',effects,.018);
+   return;
+  case 'gardenBloom':
+   for(const [i,note] of [76,83,88].entries())tone(note,at+i*.035,.20,.022,'sine',effects,.018);
+   noiseBurst(at,.18,1200,.018,'bandpass',.04,1900,800);
+   return;
+  case 'gardenShot':
+   lowImpact(at,.08,1100,500,.06);
+   tone(91,at+.006,.09,.03,'sine',effects,.008);
+   noiseBurst(at,.06,2500,.025,'bandpass',.008,3400,1700);
+   return;
   case 'druidSeedCast':
    noiseBurst(at,.20,620,.065,'bandpass',.035,1850,900);
    for(const [i,note] of [72,79,84].entries())tone(note,at+i*.045,.20,.045,'sine',effects,.018);

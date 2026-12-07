@@ -14,7 +14,7 @@ const candidates = explicit ? [path.resolve(explicit), path.resolve(explicit, 'd
 const base = candidates.find(dir => fs.existsSync(path.join(dir, 'game.js')));
 assert.ok(base, 'Pass an assembled dist directory or set LITTLELEAF_BASE_DIST');
 const sourcePath = file => fs.existsSync(path.join(overlay, file)) ? path.join(overlay, file) : path.join(base, file);
-const scripts = ['jobs-data.js', 'gear-look.js', 'audio.js', 'archer.js', 'mage.js', 'druid.js',
+const scripts = ['jobs-data.js', 'gear-look.js', 'audio.js', 'archer.js', 'mage.js', 'druid.js', 'druid-garden-art.js', 'druid-garden.js',
  'elemental-status.js', 'season-crown.js', 'earth-barrage.js', 'lightning-judgment.js', 'elemental-vortex.js',
  'stats.js', 'loot.js', 'king-slime.js', 'fighter-hand-frames.js', 'fighter.js', 'adventurer.js',
  'game.js', 'warrior-fx.js', 'jobs.js', 'water.js'];
