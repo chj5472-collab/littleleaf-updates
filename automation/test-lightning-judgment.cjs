@@ -98,6 +98,7 @@ check('lightning learning, quickslot, direct key, MP, cooldown, movement lock, e
   const key='Digit5';assert.equal(placeOnKeyboard(keyboardControl('lightningJudgment'),key),true);
   p.mp=35;assert.equal(castJobSkill('lightningJudgment'),false);assert.equal(action,null);assert.equal(p.mp,35);
   assert.ok(!jobCooldowns.lightningJudgment);
+  assert.equal(learnJobSkill('seasonCrown'),true,'Learn the passive before checking its retained charges');
   p.mp=maxMP();p.crownMask=5;
   const selected=selectLightningTargets(),expected=basicPower()*5,beforeMP=p.mp,startX=p.x;
   assert.equal(selected.length,8);assert.equal(new Set(selected).size,8);

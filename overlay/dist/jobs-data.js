@@ -96,7 +96,7 @@ Object.assign(JOB_SKILLS,{
  deathRoar:{name:'데스나이트의 포효',icon:'dark-knight/roar-icon',min:40,max:5,mp:35,cd:24,type:'active',desc:r=>'반경 405 안의 가까운 적 최대 6마리를 즉시, 0.2초, 0.4초에 타격 · 1타당 공격력 '+(180+r*30)+'% 피해 · 10초간 공격력 +'+(10+2*r)+'% · 영혼 20개 충전'},
  shadowBlade:{name:'그림자 칼날',icon:'dark-knight/shadow-blade-icon',min:35,max:5,mp:22,cd:8,type:'active',desc:r=>'주변 적의 발밑에서 검은 칼날이 솟아 공격력 '+(150+30*r)+'% 피해 · 영혼 강화 시 피해 +50%'},
  abyssGrasp:{name:'심연의 손아귀',icon:'dark-knight/grasp-icon',min:30,max:5,mp:20,cd:7,type:'active',desc:r=>'전방 최대 5마리를 한곳으로 끌어당기며 0.3초마다 공격력 '+(40+10*r)+'% 피해 (2회)'},
- seasonCrown:{name:'사계의 왕관',icon:'elemental-master/icon-crown',min:30,max:5,type:'passive',desc:r=>'원소 폭발로 해당 속성 충전 · 1~3속성: 왼쪽 첫 속성으로 최대 4갈래 공격 및 상태 부여, 갈래당 '+(30+10*r)+'% · 4속성: 회전하는 4원소 마법진 기본공격 · 충전 유지 · 만렙 공격력 +10%'},
+ seasonCrown:{name:'사계의 왕관',icon:'elemental-master/icon-crown',min:30,max:5,type:'passive',desc:r=>'원소 폭발로 해당 속성 충전 · 기본공격마다 왼쪽 원소 1개 소모, 해당 속성으로 최대 4갈래 공격 및 상태 부여 · 갈래당 '+(30+10*r)+'% · 4속성 완성: 10초간 회전 마법진 기본공격, 종료 시 충전 초기화 · 만렙 공격력 +10%'},
  elementBurst:{name:'원소 폭발',icon:'elemental-master/icon-fire',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'전방의 적마다 걸린 원소 상태를 모두 폭발 · 원소 하나당 공격력 '+(105+18*r)+'% · 원소 상태가 없는 적은 제외'},
  glacierRain:{name:'빙하 폭우',icon:'elemental-master/icon-glacier',min:30,max:5,mp:28,cd:10,type:'active',desc:r=>'화면 안 최대 10마리에게 얼음 폭우 · 얼음 덩어리마다 공격력 '+(160+22*r)+'%로 개별 타격 · 4초 얼음 상태와 감속'},
  lightningJudgment:{name:'낙뢰 심판',icon:'elemental-master/icon-lightning-judgment',min:30,max:5,mp:36,cd:14,type:'active',desc:r=>'화면 안 최대 8마리의 머리 위 마법진에서 낙뢰 · 공격력 '+(260+48*r)+'% 피해 · 4초 감전 원소 상태 · 시전 중 이동 불가'},

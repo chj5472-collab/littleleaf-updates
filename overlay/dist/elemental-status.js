@@ -7,6 +7,30 @@ const elementalStatusSpec={
  volt:{duration:4,label:'감전',color:'#ffe78a'}
 };
 
+const elementalStatusIconCells={fire:[0,0],ice:[1,0],earth:[0,1],volt:[1,1]};
+function drawElementalStatusIcon(element,x,y,size,remaining=null){
+ const cell=elementalStatusIconCells[element];if(!cell||typeof Image==='undefined')return;
+ const atlas=portraitLayer('status-elements','elemental-master');
+ if(!atlas?.complete||!atlas.naturalWidth){elementalArt(element,0,x,y,size);return;}
+ const width=atlas.naturalWidth/2,height=atlas.naturalHeight/2;
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(atlas,cell[0]*width,cell[1]*height,width,height,x-size/2,y-size/2,size,size);
+ if(Number.isFinite(remaining)){
+  const fraction=Math.max(0,Math.min(1,remaining/elementalStatusSpec[element].duration));
+  ctx.strokeStyle=elementalStatusSpec[element].color;ctx.lineWidth=1.5;ctx.globalAlpha*=.85;
+  ctx.beginPath();ctx.arc(x,y,size*.46,-Math.PI/2,-Math.PI/2+Math.PI*2*fraction);ctx.stroke();
+ }
+ ctx.restore();
+}
+
+function elementalStatusRemaining(m,element){
+ if(m.elementalStates?.[element]?.remaining>0)return m.elementalStates[element].remaining;
+ if(element==='fire')return Math.max(0,m.burn?.time||0);
+ if(element==='ice')return Math.max(0,(m.frostUntil||0)-time);
+ if(element==='volt')return Math.max(0,m.elementalShock?.remaining||0);
+ return 0;
+}
+
 function applyElementalStatus(m,element,amount=0){
  if(!m?.alive||!Object.hasOwn(elementalStatusSpec,element))return false;
  const state={element,remaining:elementalStatusSpec[element].duration,elapsed:0};
@@ -91,11 +115,9 @@ function drawElementalStatuses(){
     ctx.lineTo(x+2,y+4);ctx.lineTo(x-4,y+3);ctx.closePath();ctx.fill();ctx.stroke();
    }
   }
-  ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.lineWidth=3;ctx.strokeStyle='#213a40';
   for(let i=0;i<elements.length;i++){
-   const spec=elementalStatusSpec[elements[i]],x=m.x+(i-(elements.length-1)/2)*31,y=m.y-height-17;
-   ctx.strokeText(spec.label,x,y);ctx.fillStyle=spec.color;ctx.fillText(spec.label,x,y);
+   const element=elements[i],x=m.x+(i-(elements.length-1)/2)*32,y=m.y-height-23;
+   drawElementalStatusIcon(element,x,y,38,elementalStatusRemaining(m,element));
   }
   ctx.restore();
  }

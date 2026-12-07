@@ -54,7 +54,7 @@ function boot() {
     p.equipment={weapon:'distanceStaff',armor:true};p.jobSkills={};
     initJobState();loadMap(2);restoreCharacterQuickbar();
     p.x=1000;p.y=GROUND;p.vx=0;p.vy=0;p.dir=1;p.mp=maxMP();p.hp=maxHP();
-    cam=cameraForPlayer();immune=999;action=null;cool=0;jobCooldowns={};mobs=[];p.crownMask=0;p.crownOrder=[];p.burstIndex=0;
+    cam=cameraForPlayer();immune=999;action=null;cool=0;jobCooldowns={};mobs=[];p.crownMask=0;p.crownOrder=[];p.crownBoostRemaining=0;p.burstIndex=0;
     const cues=[];leafSound.play=name=>cues.push({name,at:time});
     const hits=[];const realDamageMob=damageMob;
     damageMob=function(m,kind,dir,amount,...rest){
@@ -166,24 +166,56 @@ check('fire, ice, earth and lightning skill contacts apply independent coexistin
   advance(1);assert.deepEqual(statuses(target),[]);
 `);
 
-check('partial crown refraction uses the leftmost charged element and keeps acquisition order', `
+check('partial crown consumes the leftmost charge once per basic and keeps that element through refraction', `
   learn('seasonCrown');
   for(const element of ['fire','ice','earth'])chargeSeasonCrown(element);
   chargeSeasonCrown('fire');
   assert.deepEqual([...seasonCrownElements()],['fire','ice','earth']);
   const primary=testMonster(p.x+150),secondary=testMonster(p.x+310);mobs=[primary,secondary];
-  hit();assert.equal(action?.prism,true);advance(.9);
+  hit();assert.equal(action?.prism,true);advance(.11);
+  assert.deepEqual([...seasonCrownElements()],['fire','ice','earth'],'Windup does not spend a charge before launch');
+  advance(.02);
+  assert.deepEqual([...seasonCrownElements()],['ice','earth'],'The first basic spends only the leftmost fire charge');
+  advance(.8);
   assert.ok(actualHits('basic').filter(h=>h.m===primary).length>0);
-  assert.ok(actualHits('seasonCrown').some(h=>h.m===secondary),'A partial crown already splits the basic attack');
-  assert.deepEqual(statuses(secondary),['fire'],'Every split carries the leftmost charged fire element');
+  assert.ok(actualHits('seasonCrown').some(h=>h.m===secondary),'A partial crown splits the basic attack');
+  assert.deepEqual(statuses(secondary),['fire'],'Later refraction keeps fire after the displayed fire charge is consumed');
   assert.ok(effects.filter(f=>f.phase==='crownRay').every(f=>f.element==='fire'));
-  assert.deepEqual([...seasonCrownElements()],['fire','ice','earth'],'Partial basic attacks preserve charge order');
+  assert.deepEqual([...seasonCrownElements()],['ice','earth'],'Three beam ticks do not spend three charges');
 
-  resetCast();jobFX=[];hits.length=0;effects.length=0;clearElementalStatuses(secondary);secondary.burn=null;
-  p.crownMask=0;p.crownOrder=[];chargeSeasonCrown('ice');chargeSeasonCrown('fire');
+  for(const [element,remaining] of [['ice',['earth']],['earth',[]]]){
+    resetCast();jobFX=[];hits.length=0;effects.length=0;
+    clearElementalStatuses(primary);clearElementalStatuses(secondary);
+    hit();advance(.9);
+    assert.deepEqual(statuses(secondary),[element],'The next basic uses the next leftmost charge');
+    assert.ok(effects.filter(f=>f.phase==='crownRay').every(f=>f.element===element));
+    assert.deepEqual([...seasonCrownElements()],remaining);
+  }
+  resetCast();jobFX=[];hits.length=0;effects.length=0;clearElementalStatuses(primary);clearElementalStatuses(secondary);
   hit();advance(.9);
-  assert.deepEqual(statuses(secondary),['ice'],'Changing the leftmost charge changes the split status');
-  assert.ok(effects.filter(f=>f.phase==='crownRay').every(f=>f.element==='ice'));
+  assert.equal(actualHits('seasonCrown').length,0,'An empty crown adds no elemental refraction');
+  assert.deepEqual(statuses(secondary),[]);
+`);
+
+check('a missed basic consumes one charge at launch and saves the shortened queue', `
+  learn('seasonCrown');chargeSeasonCrown('ice');chargeSeasonCrown('fire');mobs=[];
+  hit();advance(.13);
+  assert.deepEqual([...seasonCrownElements()],['fire'],'A missed basic still spends the launched ice charge');
+  advance(1);
+  assert.deepEqual([...seasonCrownElements()],['fire']);
+  assert.equal(actualHits('seasonCrown').length,0);
+  const saved=JSON.parse(localStorage.getItem(characterSlotKey(activeCharacterSlot)));
+  assert.deepEqual(saved.p.crownOrder,['fire'],'A reload must not restore the spent charge');
+`);
+
+check('four real elemental explosions activate one ten-second crown window', `
+  learn('elementBurst');learn('seasonCrown');
+  const target=testMonster(p.x+200);mobs=[target];
+  for(const element of ['fire','earth','ice','volt'])applyElementalStatus(target,element);
+  assert.equal(castJobSkill('elementBurst'),true);advance(.46);
+  assert.equal(effects.filter(f=>f.phase==='burst').length,4);
+  assert.equal(p.crownMask,15);assert.equal(seasonCrownElements().length,4);
+  assert.ok(seasonCrownBoostTime()>9.9&&seasonCrownBoostTime()<=10,'The fourth actual explosion starts a ten-second boost');
 `);
 
 for(const facing of [-1,1])check('full crown rotates forward and collides once per target facing '+facing, `
@@ -212,19 +244,73 @@ for(const facing of [-1,1])check('full crown rotates forward and collides once p
   for(const m of [...ahead.slice(4),behind,above])assert.equal(m.hp,1000000,'The projectile cannot hit behind, outside its lane, or beyond its cap');
   advance(ring.life+.02);
   assert.ok(!jobFX.some(f=>f.phase==='crownOrbit'),'Travelling circles expire at their range');
-  assert.equal(p.crownMask,15,'The completed crown stays charged for following basic attacks');
+  assert.equal(p.crownMask,15,'Basic attacks do not spend individual charges during the timed boost');
+  assert.ok(seasonCrownBoostTime()>0&&seasonCrownBoostTime()<10,'The boost timer continues to elapse after firing');
 `);
 
-check('crown order survives saves and legacy masks migrate without duplicating elements', `
+check('the crown lasts exactly ten gameplay seconds without refresh and already launched circles finish', `
+  learn('elementBurst');learn('seasonCrown');
+  for(const element of ['fire','ice','earth','volt'])chargeSeasonCrown(element);
+  close(seasonCrownBoostTime(),10,'Four unique charges activate ten seconds');
+  advance(4);close(seasonCrownBoostTime(),6,'The timer counts down during gameplay');
+  const target=testMonster(p.x+200);mobs=[target];applyElementalStatus(target,'fire');
+  assert.equal(castJobSkill('elementBurst'),true);advance(.46);
+  assert.ok(effects.some(f=>f.phase==='burst'&&f.element==='fire'));
+  close(seasonCrownBoostTime(),5.54,'Another real explosion during the boost does not refresh its duration');
+  resetCast();mobs=[];jobFX=[];effects.length=0;
+  advance(seasonCrownBoostTime()-.15);hit();advance(.13);
+  const launched=jobFX.find(f=>f.phase==='crownOrbit');assert.ok(launched,'A circle can still launch just before expiry');
+  assert.ok(seasonCrownBoostTime()>0&&seasonCrownBoostTime()<.03);
+  advance(.04);
+  assert.equal(seasonCrownBoostTime(),0);assert.equal(p.crownMask,0);
+  assert.deepEqual([...seasonCrownElements()],[],'All four displayed charges clear when the boost ends');
+  assert.ok(jobFX.includes(launched)&&launched.life>0,'An emitted projectile finishes its own flight after buff expiry');
+  const emitted=effects.filter(f=>f.phase==='crownOrbit').length;
+  resetCast();hit();advance(.13);
+  assert.equal(action?.crownOrbit,false,'An attack after expiry uses the ordinary basic beam');
+  assert.equal(effects.filter(f=>f.phase==='crownOrbit').length,emitted,'Expired boosts cannot emit a new circle');
+  assert.equal(chargeSeasonCrown('earth'),true);
+  assert.deepEqual([...seasonCrownElements()],['earth'],'A new charge cycle can begin after expiry');
+`);
+
+check('a boost expiring during windup cannot launch another circle', `
+  learn('seasonCrown');for(const element of ['fire','ice','earth','volt'])chargeSeasonCrown(element);
+  const target=testMonster(p.x+230);mobs=[target];
+  advance(9.95);hit();assert.equal(action?.crownOrbit,true);
+  advance(.13);
+  assert.equal(seasonCrownBoostTime(),0);assert.equal(action?.crownOrbit,false);
+  assert.equal(effects.filter(f=>f.phase==='crownOrbit').length,0,'The actual launch frame checks whether the timed boost is still live');
+  assert.ok(actualHits('basic').some(h=>h.m===target),'The attack falls back to a normal basic hit');
+  assert.deepEqual(statuses(target),[],'An expired boost does not give the ordinary attack four statuses');
+`);
+
+check('crown order and remaining boost time survive saves without restarting the ten seconds', `
   learn('seasonCrown');chargeSeasonCrown('ice');chargeSeasonCrown('fire');chargeSeasonCrown('earth');
-  save();const saved=JSON.parse(localStorage.getItem(characterSlotKey(activeCharacterSlot)));
-  assert.deepEqual(saved.p.crownOrder,['ice','fire','earth']);
+  save();const partial=JSON.parse(localStorage.getItem(characterSlotKey(activeCharacterSlot)));
+  assert.deepEqual(partial.p.crownOrder,['ice','fire','earth']);
   p.crownOrder=[];p.crownMask=0;restoreCharacterSlot(activeCharacterSlot);initializeCharacterState();
   assert.deepEqual([...seasonCrownElements()],['ice','fire','earth'],'Reloaded charges retain their visible leftmost element');
-  delete p.crownOrder;p.crownMask=15;
-  assert.equal(new Set(seasonCrownElements()).size,4,'Old mask-only saves recover all four original charges');
-  assert.equal(seasonCrownElements().length,4);
-  chargeSeasonCrown('ice');assert.equal(seasonCrownElements().length,4);
+  chargeSeasonCrown('volt');advance(3.25);save();
+  const saved=JSON.parse(localStorage.getItem(characterSlotKey(activeCharacterSlot)));
+  close(saved.p.crownBoostRemaining,6.75,'The save records the remaining boost time');
+  p.crownOrder=[];p.crownMask=0;p.crownBoostRemaining=0;
+  restoreCharacterSlot(activeCharacterSlot);initializeCharacterState();
+  close(seasonCrownBoostTime(),6.75,'Reloading does not grant a fresh ten seconds');
+  advance(6.74);assert.ok(seasonCrownBoostTime()>0&&seasonCrownBoostTime()<.02);
+  advance(.02);assert.equal(seasonCrownBoostTime(),0);assert.equal(p.crownMask,0);
+  assert.deepEqual([...seasonCrownElements()],[]);
+`);
+
+check('legacy full crowns migrate once and expired saved full crowns cannot restart', `
+  learn('seasonCrown');delete p.crownOrder;delete p.crownBoostRemaining;p.crownMask=15;
+  initializeSeasonCrownState();
+  assert.equal(new Set(seasonCrownElements()).size,4);assert.equal(seasonCrownElements().length,4);
+  close(seasonCrownBoostTime(),10,'A v453 full crown gains one bounded migration window');
+  advance(2);initializeSeasonCrownState();
+  close(seasonCrownBoostTime(),8,'Repeated initialization does not restart the timer');
+  p.crownBoostRemaining=0;initializeSeasonCrownState();
+  assert.equal(p.crownMask,0);assert.deepEqual([...seasonCrownElements()],[]);
+  assert.equal(seasonCrownBoostTime(),0,'An explicitly expired saved boost remains expired');
 `);
 
 check('elemental statuses and pending crown projectiles clear on death, map changes and character reset', `

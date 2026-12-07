@@ -98,7 +98,7 @@ async function verifyElementalReactions(page) {
       }
       p.x=400;p.y=GROUND;p.vx=p.vy=0;p.dir=1;p.mp=maxMP();p.hp=maxHP();
       cam=cameraForPlayer();menuOpen=null;action=null;cool=0;jobCooldowns={};immune=9999;
-      p.crownMask=0;p.crownOrder=[];
+      p.crownMask=0;p.crownOrder=[];p.crownBoostRemaining=0;
       const target=x=>({...spawn(x),x,home:x,y:GROUND,base:GROUND,hp:1e8,maxHP:1e8,alive:true,stun:100,knock:0});
       const dual=target(580),volt=target(760),clean=target(920);mobs=[dual,volt,clean];
       applyElementalStatus(dual,'fire');applyElementalStatus(dual,'ice');applyElementalStatus(volt,'volt');
@@ -109,8 +109,26 @@ async function verifyElementalReactions(page) {
       const own=m=>bursts.filter(f=>f.target===m).map(f=>f.element).sort().join(',');
       if(own(dual)!=='fire,ice'||own(volt)!=='volt'||own(clean)!=='')throw Error('Native per-monster explosion mismatch');
       if(seasonCrownElements().length!==3)throw Error('Native elemental charges missing');
-      chargeSeasonCrown('earth');
+      action=null;cool=0;jobFX=[];mobs=[target(580),target(760)];hit();advance(.13);
+      if(seasonCrownElements().join(',')!=='ice,volt')throw Error('Native basic did not consume its leftmost fire charge');
+      advance(.74);
+      if(!activeElementalElements(mobs[1]).includes('fire')||seasonCrownElements().length!==2)throw Error('Consumed fire was lost before refraction or spent more than once');
+      chargeSeasonCrown('fire');chargeSeasonCrown('earth');
+      if(Math.abs(seasonCrownBoostTime()-10)>.00001)throw Error('Native fourth charge did not start ten seconds');
       const elements=seasonCrownElements();
+      const atlas=portraitLayer('status-elements','elemental-master');await atlas.decode();
+      if(!atlas.naturalWidth||!atlas.naturalHeight)throw Error('Elemental status atlas failed to decode');
+      const iconPixels=[],iconFingerprints=[];
+      for(const element of ['fire','ice','earth','volt']){
+        ctx.save();ctx.resetTransform();ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);
+        drawElementalStatusIcon(element,64,64,32);
+        const pixels=ctx.getImageData(48,48,32,32).data;ctx.restore();
+        let count=0,hash=2166136261;
+        for(let i=0;i<pixels.length;i++){hash=Math.imul(hash^pixels[i],16777619);if(i%4===3&&pixels[i]>32)count++;}
+        if(count<80)throw Error('Blank or unreadable elemental status icon: '+element);
+        iconPixels.push(count);iconFingerprints.push(hash>>>0);
+      }
+      if(new Set(iconFingerprints).size!==4)throw Error('Status icons are not distinct');
       const frame=angle=>{
         ctx.save();ctx.resetTransform();ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);
         drawSeasonCrownRune(200,200,160,angle,elements);
@@ -124,16 +142,23 @@ async function verifyElementalReactions(page) {
       if(!jobFX.some(f=>f.phase==='crownOrbit')||mobs[0].hp!==1e8)throw Error('Native crown did not launch a travelling projectile');
       advance(.55);
       if(mobs[0].hp===1e8||activeElementalElements(mobs[0]).length!==4)throw Error('Native crown contact missing damage or four statuses');
+      const contactElements=activeElementalElements(mobs[0]).length;
       draw();
-      return {explosions:bursts.length,chargedElements:elements.length,visiblePixels:visible,rotatedPixels:different,contactElements:activeElementalElements(mobs[0]).length};
+      advance(seasonCrownBoostTime()-.01);
+      if(!(seasonCrownBoostTime()>0)||p.crownMask!==15)throw Error('Native crown expired before its ten-second duration');
+      advance(.02);
+      if(seasonCrownBoostTime()!==0||p.crownMask!==0||seasonCrownElements().length)throw Error('Native crown did not clear after ten seconds');
+      action=null;cool=0;jobFX=[];hit();advance(.13);
+      if(action?.crownOrbit||jobFX.some(f=>f.phase==='crownOrbit'))throw Error('Native basic stayed transformed after expiry');
+      return {explosions:bursts.length,chargedElements:elements.length,visiblePixels:visible,rotatedPixels:different,contactElements,iconPixels,expired:true};
     } finally {
       if(menuOpen)closeMenu();
       localStorage.setItem(slot,saved);restoreCharacterSlot(activeCharacterSlot);
       initializeCharacterState();restoreCharacterQuickbar();loadMap(p.map);hud();
     }
   });
-  assert.equal(result.explosions,3);assert.equal(result.chargedElements,4);assert.equal(result.contactElements,4);
-  console.log('PASS installed per-monster elemental explosions, four rune artwork, rotation and travelling crown collision:',JSON.stringify(result));
+  assert.equal(result.explosions,3);assert.equal(result.chargedElements,4);assert.equal(result.contactElements,4);assert.equal(result.expired,true);assert.equal(result.iconPixels.length,4);
+  console.log('PASS installed elemental explosions, charge consumption, ten-second crown expiry, four status icons, rotation and projectile collision:',JSON.stringify(result));
   await page.waitForFunction(() => !window.leafLoading);
 }
 

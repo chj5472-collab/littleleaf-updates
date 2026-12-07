@@ -1,6 +1,6 @@
 'use strict';
 
-const seasonCrownSpec={consumeFull:false,speed:760,targetLimit:4,size:108};
+const seasonCrownSpec={duration:10,speed:760,targetLimit:4,size:108};
 
 // The stored order is the visible left-to-right order, independent of facing.
 // Older characters only have the bit mask, so append their missing entries in legacy order.
@@ -13,22 +13,64 @@ function seasonCrownElements(){
  for(let i=0;i<burstElements.length;i++)if((mask&(1<<i))&&!order.includes(burstElements[i]))order.push(burstElements[i]);
  return order;
 }
+function seasonCrownBoostTime(){
+ return Number.isFinite(p.crownBoostRemaining)?Math.max(0,Math.min(seasonCrownSpec.duration,p.crownBoostRemaining)):0;
+}
+function resetSeasonCrown(){
+ p.crownMask=0;p.crownOrder=[];p.crownBoostRemaining=0;
+}
+function initializeSeasonCrownState(){
+ if(!seasonCrownRank()){resetSeasonCrown();return;}
+ const order=seasonCrownElements(),legacy=!Object.hasOwn(p,'crownBoostRemaining');
+ p.crownOrder=order;p.crownMask=order.reduce((mask,element)=>mask|(1<<burstElements.indexOf(element)),0);
+ if(order.length===4){
+  // Only old saves without a timer receive a fresh activation. A saved expiry is final.
+  const remaining=legacy?seasonCrownSpec.duration:seasonCrownBoostTime();
+  if(remaining>0)p.crownBoostRemaining=remaining;
+  else resetSeasonCrown();
+ }else p.crownBoostRemaining=0;
+}
+function tickSeasonCrown(dt){
+ if(!seasonCrownRank()){
+  if(p.crownMask||p.crownBoostRemaining)resetSeasonCrown();
+  return;
+ }
+ const remaining=seasonCrownBoostTime();if(!remaining)return;
+ p.crownBoostRemaining=Math.max(0,remaining-Math.max(0,dt));
+ if(p.crownBoostRemaining<=1e-9){resetSeasonCrown();save();}
+}
 function chargeSeasonCrown(element){
  const index=burstElements.indexOf(element);
- if(!seasonCrownRank()||index<0)return false;
+ if(!seasonCrownRank()||index<0||seasonCrownBoostTime()>0)return false;
  const order=seasonCrownElements(),fresh=!order.includes(element);
  if(fresh)order.push(element);
  p.crownMask=((p.crownMask|0)&15)|(1<<index);p.crownOrder=order;
+ if(fresh&&order.length===4)p.crownBoostRemaining=seasonCrownSpec.duration;
  return fresh;
 }
 function prepareSeasonCrownPrism(a){
+ initializeSeasonCrownState();
  a.crownElements=seasonCrownRank()?seasonCrownElements():[];
- a.crownOrbit=a.crownElements.length===4;
+ a.crownOrbit=seasonCrownBoostTime()>0&&a.crownElements.length===4;
  a.crownLaunched=false;
 }
 function advanceSeasonCrownPrism(a){
- if(!a.crownOrbit)return false;
- if(a.crownLaunched||a.elapsed<prismHitTimes[0])return true;
+ if(a.crownLaunched||a.elapsed<prismHitTimes[0])return !!a.crownOrbit;
+ if(a.crownOrbit&&seasonCrownBoostTime()<=0){
+  // Expiry during the windup restores an ordinary beam; airborne circles are independent.
+  a.crownOrbit=false;a.crownElements=[];
+ }
+ if(!a.crownOrbit){
+  a.crownLaunched=true;
+  const order=seasonCrownElements(),element=a.crownElements?.[0];
+  if(element&&seasonCrownBoostTime()<=0&&order[0]===element){
+   order.shift();p.crownOrder=order;
+   p.crownMask=order.reduce((mask,el)=>mask|(1<<burstElements.indexOf(el)),0);
+   // The attack keeps its captured element until its final refraction, even on a miss.
+   save();
+  }else a.crownElements=[];
+  return false;
+ }
  a.crownLaunched=true;a.prismTicks=3;
  const scale=fieldArtScale.player,dir=a.dir<0?-1:1;
  const [dx,dy]=custom.gender==='female'?[86,123]:[84,122],unit=124*scale/205;
@@ -37,7 +79,6 @@ function advanceSeasonCrownPrism(a){
  queueElementFx({phase:'crownOrbit',x,y,originX:p.x,dir,distance,speed,
   range:a.prismRange,size:seasonCrownSpec.size*scale,amount:a.prismPower*3,
   elements:[...a.crownElements],hitSet:new Set()},distance/speed);
- if(seasonCrownSpec.consumeFull){p.crownMask=0;p.crownOrder=[];save();}
  leafSound.play('staffBoltLaunch');
  return true;
 }
@@ -92,7 +133,7 @@ function drawSeasonCrownRune(x,y,size,rotation,elements,alpha=1){
   ctx.strokeStyle=elementColors[element];ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(ex,ey);ctx.stroke();
   // Each symbol keeps its readable face while the four cardinal positions orbit the center.
-  elementalArt(element,0,ex,ey,size*.40);
+  drawElementalStatusIcon(element,ex,ey,size*.40);
  }
  ctx.fillStyle='#fff9df';ctx.beginPath();ctx.arc(0,0,size*.045,0,Math.PI*2);ctx.fill();
  ctx.restore();
@@ -117,13 +158,22 @@ function drawSeasonCrownFx(f,t){
 }
 function drawSeasonCrystals(){
  const elements=seasonCrownElements();if(!elements.length)return;
- const scale=fieldArtScale.player,spacing=23*scale,y=p.y-153*scale;
+ const remaining=seasonCrownBoostTime(),scale=fieldArtScale.player,spacing=30*scale,y=p.y-164*scale;
  for(let i=0;i<elements.length;i++){
   const x=p.x+(i-(elements.length-1)/2)*spacing;
-  elementalArt(elements[i],0,x,y+Math.sin(time*3+i)*1.5,27*scale);
-  if(i===0&&elements.length<4){
+  drawElementalStatusIcon(elements[i],x,y+Math.sin(time*3+i)*1.5,40*scale);
+  if(i===0&&!remaining){
    ctx.save();ctx.strokeStyle=elementColors[elements[i]];ctx.lineWidth=2;
-   ctx.beginPath();ctx.moveTo(x-6*scale,y+13*scale);ctx.lineTo(x+6*scale,y+13*scale);ctx.stroke();ctx.restore();
+   ctx.beginPath();ctx.moveTo(x-8*scale,y+17*scale);ctx.lineTo(x+8*scale,y+17*scale);ctx.stroke();ctx.restore();
   }
+ }
+ if(remaining){
+  const width=116*scale,top=y+19*scale;
+  ctx.save();ctx.fillStyle='#213a40';ctx.fillRect(p.x-width/2,top,width,4*scale);
+  ctx.fillStyle='#ffdc88';ctx.fillRect(p.x-width/2,top,width*remaining/seasonCrownSpec.duration,3*scale);
+  ctx.font='600 '+Math.max(11,Math.round(13*scale))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.lineWidth=3;ctx.strokeStyle='#213a40';
+  const label=remaining.toFixed(1)+'s';ctx.strokeText(label,p.x,y-24*scale);ctx.fillText(label,p.x,y-24*scale);
+  ctx.restore();
  }
 }
