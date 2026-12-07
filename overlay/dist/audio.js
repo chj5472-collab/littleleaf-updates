@@ -29,6 +29,8 @@ const leafSound=(()=>{
  const sounds={swing1:[78,65,53],swing2:[83,71,56],jump:[57,69,77],hit:[47,39],skill:[64,76,71],portal:[67,72,76,84]};
  function tone(note,at,length,volume,type,destination,attack=.015){
   const oscillator=ctx.createOscillator(),gain=ctx.createGain();
+  // A scheduled source must never see GainNode's default unity gain before its envelope.
+  gain.gain.value=0;
   oscillator.type=type;
   oscillator.frequency.value=440*2**((note-69)/12);
   gain.gain.setValueAtTime(.0001,at);
@@ -141,6 +143,7 @@ const leafSound=(()=>{
    for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
   }
   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  gain.gain.value=0;
   source.buffer=impactNoise;
   filter.type=type;
   filter.frequency.setValueAtTime(frequency,at);
@@ -154,6 +157,7 @@ const leafSound=(()=>{
  }
  function lowImpact(at,duration,from,to,volume){
   const wave=ctx.createOscillator(),gain=ctx.createGain();
+  gain.gain.value=0;
   wave.type='triangle';
   wave.frequency.setValueAtTime(from,at);
   wave.frequency.exponentialRampToValueAtTime(to,at+duration*.55);

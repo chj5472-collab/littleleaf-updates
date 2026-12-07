@@ -10,7 +10,14 @@ async function verifyElementalVortex(page){
   const originalSound=leafSound.play,originalDamage=damageMob;
   const expect=(ok,message)=>{if(!ok)throw Error(message);};
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-  async function until(check,message,limit=8000){const deadline=performance.now()+limit;while(!check()){if(performance.now()>deadline)throw Error(message);await delay(20);}}
+  async function until(check,message,limit=8000){const deadline=performance.now()+limit;while(!check()){if(performance.now()>deadline)throw Error(typeof message==='function'?message():message);await delay(20);}}
+  function mediaState(clip){
+   const ranges=value=>Array.from({length:value.length},(_,i)=>[value.start(i),value.end(i)]);
+   return {src:clip.currentSrc||clip.src,currentTime:clip.currentTime,duration:clip.duration,
+    readyState:clip.readyState,networkState:clip.networkState,paused:clip.paused,ended:clip.ended,seeking:clip.seeking,
+    buffered:ranges(clip.buffered),seekable:ranges(clip.seekable),decodedFrames:clip.getVideoPlaybackQuality?.().totalVideoFrames??null,
+    error:clip.error?{code:clip.error.code,message:clip.error.message}:null};
+  }
   const hold='vortex-native-test';
   try{
    if(menuOpen)closeMenu();
@@ -39,13 +46,25 @@ async function verifyElementalVortex(page){
    const media=[];
    for(const sex of ['male','female']){
     const url='assets/elemental-master/'+sex+'-vortex-cutin.mp4';
-    const clip=document.createElement('video');clip.muted=true;clip.preload='auto';clip.src=url;clip.load();
+    const clip=document.createElement('video');clip.muted=true;clip.playsInline=true;clip.preload='auto';
+    // Decode a real, composited video through ordinary linear playback. The
+    // game's custom asset protocol is not required to support arbitrary seeks.
+    clip.style.cssText='position:fixed;left:8px;top:8px;width:160px;height:90px;z-index:2147483647;pointer-events:none';
+    document.body.append(clip);clip.src=url;clip.load();
     const audio=new AudioContext();
     try{
-     await until(()=>clip.readyState>=2,'Cut-in video did not decode: '+sex);
+     const diagnostic=message=>()=>message+': '+sex+' '+JSON.stringify(mediaState(clip));
+     await until(()=>clip.readyState>=2,diagnostic('Cut-in video did not decode'));
      expect(clip.videoWidth===910&&clip.videoHeight===512,'Cut-in source picture dimensions were changed');
      expect(clip.duration>3&&clip.duration<3.1,'Cut-in source duration was changed');
-     clip.currentTime=1.5;await until(()=>!clip.seeking&&Math.abs(clip.currentTime-1.5)<.02,'Cut-in video seek did not decode: '+sex);
+     let playSettled=false,playError=null;
+     clip.play().then(()=>{playSettled=true;},error=>{playError=String(error);playSettled=true;});
+     await until(()=>playSettled,diagnostic('Cut-in muted playback did not start'));
+     expect(!playError,'Cut-in muted playback rejected: '+sex+' '+playError+' '+JSON.stringify(mediaState(clip)));
+     await until(()=>clip.currentTime>=1.5&&clip.readyState>=2,diagnostic('Cut-in linear playback did not decode a later frame'));
+     clip.pause();
+     const decodedFrames=clip.getVideoPlaybackQuality?.().totalVideoFrames;
+     expect(decodedFrames==null||decodedFrames>5,'Cut-in did not decode successive frames: '+sex+' '+JSON.stringify(mediaState(clip)));
      const sample=document.createElement('canvas');sample.width=160;sample.height=90;
      const sampleContext=sample.getContext('2d');sampleContext.drawImage(clip,0,0,160,90);
      const rgba=sampleContext.getImageData(0,0,160,90).data,fp=fingerprint(rgba),colors=new Set();let light=0;
@@ -57,8 +76,8 @@ async function verifyElementalVortex(page){
      for(const v of pcm){expect(Number.isFinite(v),'Nonfinite cinematic audio sample');peak=Math.max(peak,Math.abs(v));sum+=v*v;}
      const rms=Math.sqrt(sum/pcm.length);
      expect(track.duration>3&&track.duration<3.15&&rms>.002&&peak<.99,'Cinematic audio is missing, clipped or has a wrong duration');
-     media.push({gender:sex,width:clip.videoWidth,height:clip.videoHeight,duration:clip.duration,audioDuration:track.duration,channels:track.numberOfChannels,peak,rms,videoPixels:fp.visible});
-    }finally{clip.pause();clip.removeAttribute('src');clip.load();await audio.close();}
+     media.push({gender:sex,width:clip.videoWidth,height:clip.videoHeight,duration:clip.duration,audioDuration:track.duration,channels:track.numberOfChannels,peak,rms,videoPixels:fp.visible,sampledAt:clip.currentTime,decodedFrames});
+    }finally{clip.pause();clip.removeAttribute('src');clip.load();clip.remove();await audio.close();}
    }
    // Register through the visible skill window, exercising the actual icon and binding UI.
    menuOpen=null;openMenu('skills');showSkillTab('advancement');
@@ -81,13 +100,14 @@ async function verifyElementalVortex(page){
     expect(cast?.kind==='elementalVortex'&&cast.cutin,'Bound ultimate did not start its cinematic');expect(p.mp===beforeMP-150&&jobCooldowns.elementalVortex===60,'Native ultimate costs');
     const clip=$('spiritCutin');expect(clip.src.includes('/'+sex+'-vortex-cutin.mp4'),'Wrong gender cinematic');
     menuOpen=hold;
-    await until(()=>clip.readyState>=2&&!clip.paused,'Native cinematic did not play');
+    const diagnostic=message=>()=>message+': '+sex+' '+JSON.stringify({...mediaState(clip),castActive:action===cast,cutin:cast.cutin,elapsed:cast.elapsed,wait:cast.wait,clipFailed:cast.clipFailed??false});
+    await until(()=>clip.readyState>=2&&!clip.paused,diagnostic('Native cinematic did not play'));
     const firstTime=clip.currentTime;await delay(120);
     expect(clip.currentTime>firstTime&&action===cast&&cast.cutin&&cast.elapsed===0&&hits.length===0,'Cinematic must advance while combat remains frozen');
     expect(p.x===startX&&skillLocksMovement(),'Cinematic movement lock');
-    // Seek close to the end, then let the real ended signal release the game's cut-in gate.
-    clip.currentTime=Math.max(0,clip.duration-.04);
-    await until(()=>clip.ended||!cast.cutin,'Native cinematic end did not release');update(0);
+    // Let the complete source clip play naturally, exactly as it does for a
+    // player. Only the genuine ended signal can satisfy this media assertion.
+    await until(()=>clip.ended,diagnostic('Native cinematic did not finish linear playback'));update(0);
     expect(!cast.cutin&&clip.hidden,'Cut-in did not close at its real end');
     // Sample every shipped effect cell through the production draw function.
     const rendered=new Set(),originalX=cast.originX,originalY=cast.originY;
