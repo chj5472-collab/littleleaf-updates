@@ -12,8 +12,8 @@ async function verifySelectionLayout(app,page){
  const originalSize=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].getContentSize());
  const sizes=[[1280,720],[1024,600],[390,844],[844,390]],results=[];
  const cases=[
-  {mode:'secondJob',job:'mage',gender:'male',ids:['chooseElemental','chooseDruid']},
-  {mode:'secondJob',job:'mage',gender:'female',ids:['chooseElemental','chooseDruid']},
+  {mode:'secondJob',job:'mage',gender:'male',ids:['chooseElemental','chooseDruid','chooseScholar']},
+  {mode:'secondJob',job:'mage',gender:'female',ids:['chooseElemental','chooseDruid','chooseScholar']},
   {mode:'secondJob',job:'fighter',gender:'male',ids:['chooseQi','chooseWildcard','chooseBreaker']},
   {mode:'portal',job:null,gender:'female',ids:['portal-fighter','portal-warrior','portal-archer','portal-mage']}
  ];
@@ -130,7 +130,7 @@ async function verify(executablePath){
     custom.gender=gender;p.job='mage';p.secondJob=null;p.level=60;p.map=KING_WELCOME;p.kingTokens=KING_TOKEN_GOAL;
     initializeCharacterState();openMenu('secondJob');
     const cards=[...document.querySelectorAll('#advancementCards button.character-card:not([hidden])')];
-    expect(cards.length===2&&cards.map(card=>card.id).sort().join(',')==='chooseDruid,chooseElemental','Both mage advancement choices must be visible');
+    expect(cards.length===3&&cards.map(card=>card.id).sort().join(',')==='chooseDruid,chooseElemental,chooseScholar','All mage advancement choices must be visible');
     expect(cards.every(card=>!card.disabled),'Eligible mage advancement cards must be enabled');
     await Promise.all(cards.map(card=>card.querySelector('img').decode()));
     expect($('chooseDruid').querySelector('img').src.endsWith('/assets/job-cards/druid-'+gender+'.jpg'),'Druid card portrait follows gender');

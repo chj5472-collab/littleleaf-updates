@@ -6,8 +6,9 @@ const JOBS={
 };
 JOBS.water={name:'탄지로',weapon:'흑도',armor:'청류 대원복',def:2,hp:120,growth:4,color:'#80d6eb',description:'물결을 두른 검으로 싸우는 검객.',skills:['waterSurface', 'waterWheel', 'waterDance', 'waterTide', 'waterRain']};
 JOBS.fighter={name:'격투가',armor:'격투 수련복',def:2,hp:130,growth:5,color:'#ecd0a1',description:'주먹과 발을 쓰며 순보로 적의 빈틈을 파고드는 근접 전투.',skills:['fistChain','solidBody','galeKick','flashStep','skybreaker']};
-JOBS.mage.advancements={elementalMaster:{name:'엘리멘탈 마스터'},druid:{name:'드루이드'}};
+JOBS.mage.advancements={elementalMaster:{name:'엘리멘탈 마스터'},druid:{name:'드루이드'},scholar:{name:'마도학자'}};
 function isElementalMaster(){return p.job==='mage'&&p.secondJob==='elementalMaster';}
+function isScholar(){return p.job==='mage'&&p.secondJob==='scholar';}
 function isDruid(){return p.job==='mage'&&p.secondJob==='druid';}
 JOBS.warrior.advancements={darkKnight:{name:'다크나이트'}};
 function isDarkKnight(){return p.job==='warrior'&&p.secondJob==='darkKnight';}

@@ -5,6 +5,7 @@ function mageAppearanceImage(view,weapon=p.equipment?.weapon){
  if(isDruid())return druidAppearanceImage(view);
  const appearance=Object.hasOwn(JOB_ITEMS.mage,weapon)?weapon:'unequipped';
  const gender=custom.gender==='female'?'female':'male';
+ if(isScholar()&&(view==='front'||view==='side'))return portraitLayer(gender+'-'+view,'scholar');
  if(isElementalMaster()&&appearance==='distanceStaff'){
   return portraitLayer(gender+'-'+view,'elemental-master');
  }
@@ -137,7 +138,7 @@ function drawMageMotion(g,x,y,scale,walk,pose){
 
 function drawFieldMage(g,x,y,scale,walk,pose){
  if(isDruid()&&drawFieldDruid(g,x,y,scale,walk,pose))return;
- if(drawMageMotion(g,x,y,scale,walk,pose))return;
+ if(!isScholar()&&drawMageMotion(g,x,y,scale,walk,pose))return;
  const image=mageAppearanceImage('side');
  if(!image?.complete||!image.naturalWidth)return;
  const height=124*scale/.85;
