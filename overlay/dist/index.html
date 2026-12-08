@@ -32,7 +32,7 @@
 .selection-window .job-portal-cards small{font-size:clamp(10px,1.15vw,12px);line-height:1.3}
 .selection-window .job-portal-cards .character-card:is(:hover,:focus-visible,:active){transform:none}
 .selection-window #chooseDruid{border-color:#9eaf70;background:#182c25}
-.selection-window #chooseScholar img,.selection-window #chooseDruid img{aspect-ratio:3/4;padding:0;filter:none}
+.selection-window #chooseScholar img,.selection-window #chooseDruid img,.selection-window #chooseYokai img{aspect-ratio:3/4;padding:0;filter:none}
 @media(max-width:600px),(max-height:450px){
  #game .game-window.selection-window{padding:12px}
  .selection-window>.window-header{padding-bottom:8px}
@@ -81,6 +81,7 @@
 <button type="button" class="character-card" id="chooseElemental" hidden><img width="540" height="810" alt=""><span>엘리멘탈 마스터<small>마법사 · 디스턴스 스태프</small></span></button>
 <button type="button" class="character-card" id="chooseDruid" hidden><img width="1086" height="1448" alt=""><span>드루이드<small>마법사 · 지팡이 · 씨앗 연속 광선</small></span></button>
 <button type="button" class="character-card" id="chooseScholar" hidden><img width="1086" height="1448" alt=""><span>마도학자<small>마법사 · 마법 빗자루</small></span></button>
+<button type="button" class="character-card" id="chooseYokai" hidden><img width="768" height="1024" alt=""><span>요괴술사<small>마법사 · 오브</small></span></button>
 <button type="button" class="character-card" id="chooseBreaker"><img width="540" height="810" alt=""><span>브레이커<small>철장갑 · 파일벙커</small></span></button>
 </div>
 <p id="secondJobDescription" hidden>선택할 수 있는 2차 직업을 준비 중이에요.</p>
@@ -232,5 +233,5 @@
  <span id="loadingMessage" role="status">불러오는 중</span>
  <button id="retryLoading" type="button" hidden>다시 불러오기</button>
 </section>
-<script src="title-screen.js?v=slot-entry"></script><script src="jobs-data.js?v=link-459"></script><script src="gear-look.js?v=twin-moon-18"></script><script src="audio.js?v=link-459"></script><script src="archer.js?v=clear-rain"></script><script src="mage.js?v=druid-456"></script><script src="druid.js?v=link-459"></script><script src="druid-garden-art.js?v=garden-457"></script><script src="druid-garden.js?v=garden-457"></script><script src="druid-link-art.js?v=link-459"></script><script src="druid-thorn.js"></script>
-<script src="druid-link.js?v=link-459"></script><script src="elemental-status.js?v=crown-454"></script><script src="season-crown.js?v=crown-454"></script><script src="earth-barrage.js?v=elemental-453"></script><script src="lightning-judgment.js?v=elemental-453"></script><script src="elemental-vortex.js?v=vortex-455"></script><script src="stats.js?v=qi-growth"></script><script src="loot.js?v=crown-drops"></script><script src="king-slime.js?v=card-stacks"></script><script src="fighter-hand-frames.js?v=larger-gloves"></script><script src="fighter.js?v=vortex-455"></script><script src="adventurer.js?v=wildcard"></script><script src="game.js?v=link-459"></script><script src="warrior-fx.js?v=shield-blue-spin"></script><script src="jobs.js?v=link-459"></script><script src="water.js?v=royal-jelly"></script><script src="npc-dialogue.js?v=ready-second-job"></script><script src="ui.js?v=link-459"></script></html>
+<script src="title-screen.js?v=slot-entry"></script><script src="jobs-data.js?v=yokai-476"></script><script src="gear-look.js?v=twin-moon-18"></script><script src="audio.js?v=yokai-476"></script><script src="archer.js?v=clear-rain"></script><script src="mage.js?v=yokai-476"></script><script src="yokai-art.js?v=yokai-476"></script><script src="yokai.js?v=yokai-476"></script><script src="druid.js?v=link-459"></script><script src="druid-garden-art.js?v=garden-457"></script><script src="druid-garden.js?v=garden-457"></script><script src="druid-link-art.js?v=link-459"></script><script src="druid-thorn.js"></script>
+<script src="druid-link.js?v=link-459"></script><script src="elemental-status.js?v=crown-454"></script><script src="season-crown.js?v=crown-454"></script><script src="earth-barrage.js?v=elemental-453"></script><script src="lightning-judgment.js?v=elemental-453"></script><script src="elemental-vortex.js?v=vortex-455"></script><script src="stats.js?v=qi-growth"></script><script src="loot.js?v=crown-drops"></script><script src="king-slime.js?v=card-stacks"></script><script src="fighter-hand-frames.js?v=larger-gloves"></script><script src="fighter.js?v=vortex-455"></script><script src="adventurer.js?v=yokai-476"></script><script src="game.js?v=yokai-476"></script><script src="warrior-fx.js?v=shield-blue-spin"></script><script src="jobs.js?v=link-459"></script><script src="water.js?v=royal-jelly"></script><script src="npc-dialogue.js?v=ready-second-job"></script><script src="ui.js?v=yokai-476"></script></html>

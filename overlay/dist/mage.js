@@ -2,6 +2,7 @@
 
 function mageAppearanceImage(view,weapon=p.equipment?.weapon){
  if(typeof Image==='undefined')return null;
+ if(isYokai())return yokaiAppearanceImage(view);
  if(isDruid())return druidAppearanceImage(view);
  const appearance=Object.hasOwn(JOB_ITEMS.mage,weapon)?weapon:'unequipped';
  const gender=custom.gender==='female'?'female':'male';
@@ -157,6 +158,7 @@ function drawScholarMotion(g,x,y,scale,walk,pose){
  g.restore();return true;
 }
 function drawFieldMage(g,x,y,scale,walk,pose){
+ if(isYokai()){drawFieldYokai(g,x,y,scale,walk,pose);return;}
  if(isDruid()&&drawFieldDruid(g,x,y,scale,walk,pose))return;
  if(isScholar()&&drawScholarMotion(g,x,y,scale,walk,pose))return;
  if(!isScholar()&&drawMageMotion(g,x,y,scale,walk,pose))return;
@@ -202,6 +204,7 @@ function elementalGemOffset(motion,frame){
  return elementalGem[motion][custom.gender==='female'?'female':'male'][frame].map(n=>n*124/205);
 }
 function basicCastGem(frame,female){
+ if(isYokai())return yokaiBasicGem(frame,female);
  if(isElementalMaster()&&p.equipment.weapon==='distanceStaff')return elementalGemOffset('cast',frame);
  const gender=female?'female':'male';
  if(p.equipment.weapon==='orb')return orbCenters[gender][frame].map(v=>v*124/orbBasicHeight(female));
@@ -361,6 +364,7 @@ const orbCastCenters={"male": [[53, 145], [63, 182], [93, 190], [103, 191], [115
 function orbCastFrame(pose){return Math.min(5,Math.floor(6*pose.elapsed/pose.duration));}
 function orbCastHeight(female){return female?316:318;}
 function boltCastOrigin(dir,frame=p.equipment?.weapon==='orb'?4:2){
+ if(isYokai())return yokaiCastOrigin(dir,frame);
  if(p.equipment?.weapon==='broom')return {x:p.x+dir*61*fieldArtScale.player,y:p.y-57*fieldArtScale.player};
  if(isDruid())return druidCastOrigin(dir,frame);
  if(p.equipment?.weapon==='orb'){
@@ -463,7 +467,8 @@ const orbMeteorCenters={"male": [[32, 224], [33, 220], [57, 194], [69, 120], [61
 function orbMeteorHeight(){return custom.gender==='female'?198:202;}
 function drawMeteorSigil(a){
  let origin;
- if(isDruid())origin=druidMeteorOrigin(a);
+ if(isYokai())origin=yokaiMeteorOrigin(a);
+ else if(isDruid())origin=druidMeteorOrigin(a);
  else if(p.equipment?.weapon==='staff'){
   const gender=custom.gender==='female'?'female':'male';
   const [x,y]=raisedStaffGem[gender][raisedStaffFrame(a)];

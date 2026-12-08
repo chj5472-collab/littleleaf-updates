@@ -786,6 +786,7 @@ function drawFieldWarrior(g,x,y,scale,walk,pose){
 }
 
 function drawCharacterFront(g,x,y,scale){
+ if(isYokai()){drawYokaiFront(g,x,y,scale);return;}
  const image=equippedFrontImage();
  const height=124*scale/.85;
  if(image?.complete&&image.naturalWidth){

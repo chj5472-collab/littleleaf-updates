@@ -543,7 +543,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   if(weapon==='orb')views.push('idle','magicBolt','frostNova','meteor');
   if(hasStaffBolt(weapon))views.push('idle','magicBolt','frostNova');
   if(weapon==='distanceStaff'||weapon==='spellbook')views.push('meteor');
-  images=isDruid()?[...druidEntryImages(),...druidGardenImages(),...druidLinkImages()]:views.map(view=>mageAppearanceImage(view,weapon));
+  images=isYokai()?yokaiEntryImages():isDruid()?[...druidEntryImages(),...druidGardenImages(),...druidLinkImages()]:views.map(view=>mageAppearanceImage(view,weapon));
   if(isScholar())images.push(portraitLayer('star','scholar'));
   images.push(portraitLayer('status-elements','elemental-master'));
   if(isElementalMaster()&&weapon==='distanceStaff'){
@@ -617,6 +617,7 @@ function cameraForPlayer(){
 function loadMap(index,fromRight=false,testVisit=null){
  const keepFairy=isScholar()&&!!fairy;
  clearElementalStatuses();
+ if(typeof resetYokaiState==='function')resetYokaiState();
  resetDruidState();
  resetDruidGarden();
  resetDruidLink();resetScholarFlight();
@@ -1080,6 +1081,11 @@ function applyHit(a){
  if(a.swordShieldBasic)leafSound.play('swordShieldSwing');
  if(a.dualBladeAttack)leafSound.play(a.dualBladeAttack.endsWith('Thrust')?'dualThrust':'dualSlash');
  if(a.kind==='basic'&&!p.job)leafSound.play('adventurerSwordSwing');if(JOB_SKILLS[a.kind]){applyJobSkill(a);return;}if(a.kind==='basic'&&p.job==='archer'&&equippedWeapon()){launchArcherArrow(a.dir,damage('basic'),false,a.longbow?p.y-80:a.shortbow?p.y-77:undefined);return;}if(a.kind==='basic'&&p.job==='mage'&&equippedWeapon()){launchMageShot('bolt',a.dir,damage('basic'));return;}if(a.kind==='rock'){leafSound.play('adventurerRock');
+ if(isYokai()){
+  const origin=yokaiRockOrigin(a.dir),scale=fieldArtScale.player;
+  launchRock(a.dir,(origin.x-p.x)*a.dir/scale,(p.y-origin.y)/scale);
+  return;
+ }
  if(p.job==='mage'&&['distanceStaff','spellbook'].includes(p.equipment?.weapon)){
   const female=custom.gender==='female';
   const book=p.equipment.weapon==='spellbook';

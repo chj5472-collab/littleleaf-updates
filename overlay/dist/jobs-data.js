@@ -6,10 +6,11 @@ const JOBS={
 };
 JOBS.water={name:'탄지로',weapon:'흑도',armor:'청류 대원복',def:2,hp:120,growth:4,color:'#80d6eb',description:'물결을 두른 검으로 싸우는 검객.',skills:['waterSurface', 'waterWheel', 'waterDance', 'waterTide', 'waterRain']};
 JOBS.fighter={name:'격투가',armor:'격투 수련복',def:2,hp:130,growth:5,color:'#ecd0a1',description:'주먹과 발을 쓰며 순보로 적의 빈틈을 파고드는 근접 전투.',skills:['fistChain','solidBody','galeKick','flashStep','skybreaker']};
-JOBS.mage.advancements={elementalMaster:{name:'엘리멘탈 마스터'},druid:{name:'드루이드'},scholar:{name:'마도학자'}};
+JOBS.mage.advancements={elementalMaster:{name:'엘리멘탈 마스터'},druid:{name:'드루이드'},scholar:{name:'마도학자'},yokai:{name:'요괴술사',description:'요괴와 교감하는 오브 마법사입니다. 전용 외형과 기본 동작으로 모험하며 마법사 1차 스킬을 이어 사용합니다.'}};
 function isElementalMaster(){return p.job==='mage'&&p.secondJob==='elementalMaster';}
 function isScholar(){return p.job==='mage'&&p.secondJob==='scholar';}
 function isDruid(){return p.job==='mage'&&p.secondJob==='druid';}
+function isYokai(){return p.job==='mage'&&p.secondJob==='yokai';}
 JOBS.warrior.advancements={darkKnight:{name:'다크나이트'}};
 function isDarkKnight(){return p.job==='warrior'&&p.secondJob==='darkKnight';}
 JOBS.fighter.advancements={qigong:{name:'기공사'},wildcard:{name:'와일드카드'},breaker:{name:'브레이커'}};
@@ -48,7 +49,8 @@ const qiMasterWeapons={handWrap:JOB_ITEMS.fighter.handWrap};
 const wildcardWeapons={leatherFist:JOB_ITEMS.fighter.leatherFist};
 const breakerWeapons={ironFist:JOB_ITEMS.fighter.ironFist};
 const scholarWeapons={broom:{...JOB_ITEMS.mage.spellbook,name:'마법 빗자루'}};
-const currentWeapons=()=>isScholar()?scholarWeapons:isDruid()?{staff:JOB_ITEMS.mage.staff}:isElementalMaster()?{distanceStaff:JOB_ITEMS.mage.distanceStaff}:isDarkKnight()?{greatsword:JOB_ITEMS.warrior.greatsword}:isQiMaster()?qiMasterWeapons:isWildcard()?wildcardWeapons:isBreaker()?breakerWeapons:(JOB_ITEMS[p.job]??{});
+const yokaiWeapons={orb:JOB_ITEMS.mage.orb};
+const currentWeapons=()=>isYokai()?yokaiWeapons:isScholar()?scholarWeapons:isDruid()?{staff:JOB_ITEMS.mage.staff}:isElementalMaster()?{distanceStaff:JOB_ITEMS.mage.distanceStaff}:isDarkKnight()?{greatsword:JOB_ITEMS.warrior.greatsword}:isQiMaster()?qiMasterWeapons:isWildcard()?wildcardWeapons:isBreaker()?breakerWeapons:(JOB_ITEMS[p.job]??{});
 const currentArmor=()=>isQiMaster()||isWildcard()||isBreaker()?null:(JOBS[p.job]?.armor??null);
 const equippedWeapon=()=>currentWeapons()[p.equipment?.weapon];
 function applyQiMasterEquipment(){
@@ -197,7 +199,9 @@ if(isQiMaster()){
 }
 if(isScholar()&&p.level>=30)for(const id of scholarBasics)p.jobSkills[id]=1;
 if(isScholar()&&p.equipment?.weapon)p.equipment.weapon='broom';
-const weapons=Object.keys(isScholar()?scholarWeapons:JOB_ITEMS[p.job]??{});
+// Keep an explicitly empty weapon slot; restore any equipped yokai weapon as its orb.
+if(isYokai()&&p.equipment?.weapon)p.equipment.weapon='orb';
+const weapons=Object.keys(isYokai()?yokaiWeapons:isScholar()?scholarWeapons:JOB_ITEMS[p.job]??{});
 if(isElementalMaster())p.jobSkills.elementalVortex=Math.min(p.jobSkills.elementalVortex||0,Math.max(0,1+Math.floor((p.level-JOB_SKILLS.elementalVortex.min)/2)));
 const legacy=p.job&&p.equipment?.weapon===JOBS[p.job].weapon;
 const legacyWeapon={warrior:'swordShield',archer:'longbow',mage:'staff'}[p.job];
