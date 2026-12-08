@@ -784,6 +784,15 @@ const leafSound=(()=>{
    lowImpact(at,.14,440,1047,.095);
    tone(90,at+.042,.10,.046,'sine',effects,.022);
    return;
+  case 'scholarLift': case 'scholarLand':
+   noiseBurst(at,.21,1150,.085,'bandpass');tone(71,at,.12,.075,'sine',effects);
+   tone(name==='scholarLift'?83:64,at+.07,.16,.064,'sine',effects);return;
+  case 'scholarMark':
+   tone(90,at,.12,.065,'sine',effects,.005);return;
+  case 'scholarLink':
+   [76,83,88].forEach((n,i)=>tone(n,at+i*.045,.15,.08,'triangle',effects,.005));return;
+  case 'scholarBurst':
+   lowImpact(at,.17,680,120,.13);tone(95,at+.03,.34,.07,'sine',effects);return;
   case 'scholarStar':
    tone(88,at,.11,.13,'triangle',effects,.004);
    tone(95,at+.028,.18,.08,'sine',effects,.006);

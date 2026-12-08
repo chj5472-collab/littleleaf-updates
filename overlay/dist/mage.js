@@ -138,6 +138,7 @@ function drawMageMotion(g,x,y,scale,walk,pose){
 
 const scholarFrames={walk:6,jump:6,idle:12,basic:6,punch:6,rock:6,magicBolt:4,frostNova:4,meteor:5};
 function drawScholarMotion(g,x,y,scale,walk,pose){
+ if(drawScholarSkillPose(g,x,y,scale,pose))return true;
  let motion=pose?.kind,frame;
  if(motion==='fireball')motion='magicBolt';
  if(pose&&scholarFrames[motion])frame=Math.floor(scholarFrames[motion]*pose.elapsed/pose.duration);
@@ -743,4 +744,95 @@ function drawElementFx(f,t){
  const angle=Math.atan2(dy-arc*Math.PI*Math.cos(t*Math.PI),dx);
  if(f.element==='fire')return elementalArt('bloom',5,x,y,57,38,angle);
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.drawImage(portraitLayer('stone-chip','elemental-master'),-18,-10,36,20);ctx.restore();
+}
+
+let scholarFlight=false, scholarInput=null, constellationTrails=[];
+function resetScholarFlight(){
+ scholarFlight=false;constellationTrails=[];
+}
+function withScholarInput(source,perform){
+ scholarInput=source;
+ try{return perform();}finally{scholarInput=null;}
+}
+function constellationPoint(m){return {x:m.x,y:m.y-monsterHitHeight(m)*.5};}
+function markConstellation(a){
+ const limit=Math.min(8,3+Math.floor((a.elapsed+.00001)/.6));
+ const distance=m=>{const q=constellationPoint(m);return Math.hypot(q.x-p.x,q.y-p.y+52);};
+ const available=mobs.filter(m=>m.alive&&distance(m)<=620).sort((m,n)=>distance(m)-distance(n));
+ const kept=a.targets.filter(m=>available.includes(m));
+ const added=available.filter(m=>!kept.includes(m)).slice(0,limit-kept.length);
+ a.targets=kept.concat(added);
+ if(added.length)leafSound.play('scholarMark');
+}
+function releaseConstellation(a){
+ if(!a||a.kind!=='constellation'||a.released)return;
+ markConstellation(a);a.released=true;a.elapsed=0;a.duration=.50;
+ constellationTrails.push({age:0,hit:false,points:a.targets.map(m=>({...constellationPoint(m),m})),amount:basicPower()*1.6,dir:a.dir});
+ leafSound.play('scholarLink');
+}
+function releaseScholarInput(source){
+ if(action?.kind==='constellation'&&action.source===source)releaseConstellation(action);
+}
+function startScholarSkill(id){
+ const def=JOB_SKILLS[id];
+ if(id==='broomFlight'){
+  scholarFlight=!scholarFlight;p.vy=0;
+  if(scholarFlight)p.y=Math.max(55,p.y-14);
+  leafSound.play(scholarFlight?'scholarLift':'scholarLand');
+ }else{
+  const a={kind:id,dir:p.dir,elapsed:0,duration:4,hit:true,targets:[],source:scholarInput};
+  markConstellation(a);
+  if(!a.targets.length){msg('주변에 별자리로 이을 몬스터가 없어요.');return false;}
+  action=a;if(a.source===null)releaseConstellation(a);
+ }
+ p.mp-=def.mp;jobCooldowns[id]=def.cd;return true;
+}
+function tickConstellation(dt){
+ for(const t of constellationTrails){
+  t.age+=dt;
+  if(!t.hit&&t.age>=.18){
+   t.hit=true;leafSound.play('scholarBurst');
+   for(const q of t.points)if(q.m.alive)damageMob(q.m,'constellation',t.dir,t.amount,0,false);
+  }
+ }
+ constellationTrails=constellationTrails.filter(t=>t.age<1.36);
+}
+function drawScholarSkillPose(g,x,y,scale,pose){
+ const cast=pose?.kind==='constellation';
+ if(!cast&&!scholarFlight)return false;
+ const sheet=mageAppearanceImage('skills');
+ if(!sheet?.complete||!sheet.naturalWidth)return false;
+ const row=cast?(scholarFlight?5:4):p.vy<0?1:p.vy>0?2:p.vx?3:0;
+ const frame=cast?(pose.released?Math.min(5,3+Math.floor(pose.elapsed*6)):Math.min(2,Math.floor(pose.elapsed*8))):Math.floor(time*8)%4;
+ const u=124*scale/(132*.85);
+ g.save();g.translate(x,y);g.scale(pose?.dir??p.dir,1);g.imageSmoothingEnabled=false;
+ g.drawImage(sheet,frame*256,row*256,256,256,-128*u,-248*u,256*u,256*u);g.restore();return true;
+}
+function drawConstellation(){
+ if(!constellationTrails.length&&action?.kind!=='constellation')return;
+ const sheet=portraitLayer('constellation-fx','scholar');
+ function stamp(row,frame,q,size){
+  if(sheet?.complete&&sheet.naturalWidth)ctx.drawImage(sheet,128*frame,128*row,128,128,q.x-size/2,q.y-size/2,size,size);
+ }
+ ctx.save();
+ if(action?.kind==='constellation'&&!action.released){
+  for(const m of action.targets)stamp(0,Math.floor(time*8)%4,constellationPoint(m),74);
+ }
+ for(const t of constellationTrails){
+  ctx.save();ctx.globalAlpha=Math.min(1,(1.36-t.age)*2);
+  const progress=Math.min(1,t.age/.18)*Math.max(0,t.points.length-1);
+  ctx.beginPath();
+  t.points.forEach((q,i)=>{
+   if(!i){ctx.moveTo(q.x,q.y);return;}
+   const prev=t.points[i-1],k=Math.max(0,Math.min(1,progress-i+1));
+   if(k)ctx.lineTo(prev.x+(q.x-prev.x)*k,prev.y+(q.y-prev.y)*k);
+  });
+  ctx.strokeStyle='#292651';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='#ffe5a0';ctx.lineWidth=2;ctx.stroke();
+  for(const q of t.points){
+   const burst=t.age>=.18&&t.age<.5;
+   stamp(burst?2:t.age<.18?0:3,Math.min(3,Math.floor((burst?t.age-.18:t.age)*12)),q,burst?104:76);
+  }
+  ctx.restore();
+ }
+ ctx.restore();
 }

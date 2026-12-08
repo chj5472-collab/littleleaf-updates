@@ -359,7 +359,7 @@ const validKey=code=>/^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|Space)$/.t
 
 function initializeCharacterState(){
  resetDruidGarden();
- resetDruidLink();
+ resetDruidLink();resetScholarFlight();
  p.level=Math.max(1,Math.min(isQiMaster()?70:characterLevelCap(),Number(p.level)||1));p.map=Math.max(0,Math.min(MAPS.length-1,Math.floor(Number(p.map))||0));if(p.level<MAPS[p.map].min&&!MAPS[p.map].job)p.map=0;
  initJobState();initializeSeasonCrownState();initializeStats();initializeLoot();
  if(p.map===KING_COURT||(p.map===KING_LOBBY&&!p.job))p.map=p.job?KING_LOBBY:JOB_GATE;
@@ -464,7 +464,7 @@ function assignKey(id,code){
 }
 const keys=new Set(), touchActions=new Map();
 let diagonalJumpDirection=0;
-function clearHeldInputs(){keys.clear();touchActions.clear();diagonalJumpDirection=0;}
+function clearHeldInputs(){if(action?.kind==='constellation'&&!action.released)action=null;keys.clear();touchActions.clear();diagonalJumpDirection=0;}
 let platforms=[],mobs=[],floats=[],projectiles=[],rockCool=0,jumpCool=0,jumpFX=0,saveTimer=0;
 function spawn(x,y=GROUND){const stats=trainingStats();return{x,y,base:y,level:stats.level,hp:stats.hp,maxHP:stats.hp,xp:stats.xp,touch:stats.touch,stun:0,alive:true,t:0,seed:Math.random()*6,home:x,hurt:0,knock:0,recoil:0,death:0};}
 function starterSceneImages(index){
@@ -618,7 +618,7 @@ function loadMap(index,fromRight=false,testVisit=null){
  clearElementalStatuses();
  resetDruidState();
  resetDruidGarden();
- resetDruidLink();
+ resetDruidLink();resetScholarFlight();
  ironRounds=0;ironRoundsArmed=false;breakerNextStrike=0;pistonStacks=pistonSeconds=grabFollowSeconds=0;grabFollowTarget=null;
  closeSpiritCutin();
  secondJobTestVisit=testVisit;
@@ -1101,9 +1101,10 @@ function applyHit(a){
 function skillLocksMovement(){
  return Boolean(action&&(action.kind!=='basic'||action.breaker||action.druidSeed));
 }
-function jump(){if(!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;if(Math.abs(p.vy)<.01){fighterHighJump=false;p.vy=-650;leafSound.play('jump');return true;}}
+function jump(){if(scholarFlight)return; if(!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;if(Math.abs(p.vy)<.01){fighterHighJump=false;p.vy=-650;leafSound.play('jump');return true;}}
 function diagonalJump(direction){if(jump())diagonalJumpDirection=direction;}
 function dropThrough(){
+ if(scholarFlight)return;
  if(!started||menuOpen||kingFight?.sticky||skillLocksMovement()||Math.abs(p.vy)>.01)return;
  if(travelPortal())return;
  const standing=platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12);
@@ -1145,10 +1146,10 @@ function handleKeyDown(e){
  }
  if(menuOpen)return;
  keys.add(e.code);
- if(!e.repeat)ACTIONS[id]?.();
+ if(!e.repeat)withScholarInput(e.code,()=>ACTIONS[id]?.());
 }
 window.addEventListener('keydown',handleKeyDown);
-window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('keyup',e=>{keys.delete(e.code);releaseScholarInput(e.code);});
 window.addEventListener('blur',clearHeldInputs);
 document.querySelectorAll('#touch [data-key]').forEach(button=>{
  const id=button.dataset.key;
@@ -1157,10 +1158,10 @@ document.querySelectorAll('#touch [data-key]').forEach(button=>{
   e.preventDefault();
   button.setPointerCapture(e.pointerId);
   touchActions.set(id,e.pointerId);
-  ACTIONS[id]?.();
+  withScholarInput(e.pointerId,()=>ACTIONS[id]?.());
  };
  const release=e=>{
-  if(touchActions.get(id)===e.pointerId)touchActions.delete(id);
+  releaseScholarInput(e.pointerId);if(touchActions.get(id)===e.pointerId)touchActions.delete(id);
  };
  button.onpointerup=button.onpointercancel=button.onlostpointercapture=release;
  button.onclick=e=>{if(e.detail===0)ACTIONS[id]?.();};
@@ -1230,9 +1231,10 @@ function hud(){
  renderQuestBoard(map);
  updateQuickbar();
 }
-function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const backstepping=action?.kind==='windStep';if(action){
+function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const backstepping=action?.kind==='windStep';if(action){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
+ if(action.kind==='constellation'&&!action.released){markConstellation(action);if(action.elapsed>=3)releaseConstellation(action);}
   if(action.druidSeed)advanceDruidAttack(action);
  if(action.kind==='lightningJudgment')advanceLightningJudgment(action,previousElapsed);
  if(action.kind==='druidSun')advanceSunflower(action);
@@ -1290,7 +1292,12 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  action=null;
  if(vortexCasting)movementLocked=false;}}immune=Math.max(0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
  d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*260*(action?.35:1);if(d&&!action)p.dir=d;if(!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
- if(!(action?.kind==='twinImpact'&&action.elapsed<=2.68)&&action?.kind!=='groundUpper'&&!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;diagonalJumpDirection=0;}}
+ if(scholarFlight&&isScholar()){
+  const up=keys.has(bindings.jump)||touchActions.has('jump')||touchActions.has('jumpLeft')||touchActions.has('jumpRight');
+  const down=keys.has(bindings.dropThrough)||touchActions.has('dropThrough');
+  p.vy=movementLocked||stuckX!==null?0:(Number(down)-Number(up))*240;
+  p.y=Math.min(GROUND,Math.max(55,p.y+p.vy*dt));
+ }else if(!(action?.kind==='twinImpact'&&action.elapsed<=2.68)&&action?.kind!=='groundUpper'&&!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;diagonalJumpDirection=0;}}
 if(action?.motion&&!kingFight?.sticky)moveFighterAttack(action);
 if(!(action?.kind==='groundUpper'&&action.target?.king&&action.dragX!=null&&!action.finished)&&!(action?.kind==='abyssGrasp'&&action.elapsed>=graspWindup&&action.victims.some(v=>v.m.king&&v.m.alive)))updateKingAttacks(kingFight?.king?.frostUntil>time?dt*.55:dt);
 for(const r of projectiles){if(r.kind==='homingMissile'){updateBreakerMissile(r,dt);continue;}if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'||r.kind==='cycloneShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;r.life-=dt;
@@ -1980,7 +1987,7 @@ if(action?.kind==='spiritBomb')drawSpiritEffects(action);
 if(action?.kind==='elementalVortex')drawElementalVortex(action);
 if(action?.spinWeapon)drawTwinMoonGale(action,false);
 if(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3)text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');if(kingFight?.sticky)drawPlayerArt(drawKingSlimeDebuff);
-drawLevelUp();drawDrops();drawDruidGarden();drawDruidLink();drawAdventureObjects();for(const f of floats){if(f.damage&&drawDamageDigits(f))continue;text(ctx,f.txt,f.x+2,f.y+2,22,'#485345');text(ctx,f.txt,f.x,f.y,22,f.color);}text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');ctx.restore();for(let i=0;i<18;i++){const x=(i*197+Math.sin(time*.4+i)*50-cam*.5+5000)%W,y=180+(i*53)%350+Math.sin(time+i)*12;block(ctx,x,y,4,4,'#f7ecc0');}if(p.map===0)for(let i=0;i<10;i++){
+drawLevelUp();drawDrops();drawConstellation();drawDruidGarden();drawDruidLink();drawAdventureObjects();for(const f of floats){if(f.damage&&drawDamageDigits(f))continue;text(ctx,f.txt,f.x+2,f.y+2,22,'#485345');text(ctx,f.txt,f.x,f.y,22,f.color);}text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');ctx.restore();for(let i=0;i<18;i++){const x=(i*197+Math.sin(time*.4+i)*50-cam*.5+5000)%W,y=180+(i*53)%350+Math.sin(time+i)*12;block(ctx,x,y,4,4,'#f7ecc0');}if(p.map===0)for(let i=0;i<10;i++){
  const drift=i*149+time*(14+i%3*3)-cam*.45;
  const x=((drift%(W+50))+(W+50))%(W+50)-25;
  const y=295+(i*37)%220+Math.sin(time*.92+i)*15;

@@ -107,7 +107,7 @@ function chooseAdvancement(id){
  }
  else if(isElementalMaster()){p.equipment={...p.equipment,weapon:'distanceStaff'};p.burstIndex=0;resetSeasonCrown();for(const id of elementalSkills)p.jobSkills[id]=0;}
   else if(isDruid()){p.equipment={...p.equipment,weapon:'staff'};for(const id of druidSkills)p.jobSkills[id]=0;resetSeasonCrown();resetDruidState();resetDruidGarden();resetDruidLink();}
- else if(isScholar()){p.equipment={...p.equipment,weapon:'broom'};}
+ else if(isScholar()){for(const id of scholarSkills)p.jobSkills[id]=1;p.equipment={...p.equipment,weapon:'broom'};}
  else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
  else {p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);
@@ -564,6 +564,11 @@ $('touchSkillToggle').onclick=()=>{
   const art=controlArt(keyboardControl(id)),button=document.createElement('button'),img=document.createElement('img');
   img.src=art.icon;img.alt='';button.append(img,art.label);
   button.onclick=()=>{list.hidden=true;ACTIONS[keyboardControl(id)]?.();};
+  if(id==='constellation'){
+   button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);withScholarInput(e.pointerId,()=>castJobSkill(id));};
+   button.onpointerup=button.onpointercancel=e=>{releaseScholarInput(e.pointerId);list.hidden=true;};
+   button.onclick=e=>{if(e.detail===0){castJobSkill(id);list.hidden=true;}};
+  }
   list.append(button);
  }
 };
