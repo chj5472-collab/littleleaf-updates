@@ -1234,7 +1234,7 @@ function hud(){
 function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const backstepping=action?.kind==='windStep';if(action){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
- if(action.kind==='constellation'&&!action.released){markConstellation(action);if(action.elapsed>=3)releaseConstellation(action);}
+ if(action.kind==='constellation'&&!action.released){markConstellation(action);if(action.elapsed+.000001>=2)releaseConstellation(action);}
   if(action.druidSeed)advanceDruidAttack(action);
  if(action.kind==='lightningJudgment')advanceLightningJudgment(action,previousElapsed);
  if(action.kind==='druidSun')advanceSunflower(action);
@@ -1308,11 +1308,15 @@ for(const r of projectiles){if(r.kind==='homingMissile'){updateBreakerMissile(r,
    r.nextFlightSound=age+.21;
   }
  }
- r.trail.unshift({x:r.x,y:r.y});r.trail.length=Math.min(r.trail.length,4);if(r.target){updateMagicBolt(r,dt);continue;}const oldY=r.y;guideArrow(r,dt);r.x+=r.vx*dt;r.y+=(r.vy||0)*dt;if(r.kind==='rock'){
+ r.trail.unshift({x:r.x,y:r.y});r.trail.length=Math.min(r.trail.length,4);if(r.target){updateMagicBolt(r,dt);continue;}const oldY=r.y;
+ if(r.scholarStar&&r.starAim?.alive){
+  const q=constellationPoint(r.starAim),dx=q.x-r.x,dy=q.y-r.y,distance=Math.hypot(dx,dy);
+  if(distance>0){r.vx=r.speed*dx/distance;r.vy=r.speed*dy/distance;}
+ }else guideArrow(r,dt);r.x+=r.vx*dt;r.y+=(r.vy||0)*dt;if(r.kind==='rock'){
   const progress=Math.min(1,(1.15-r.life)/.20);
   r.y=r.releaseY+(r.flightY-r.releaseY)*progress;
  }
- r.hits??=new Set();const targets=mobs.filter(m=>m.alive&&!r.hits.has(m)&&(r.forwardOrigin==null||(m.x-r.forwardOrigin)*r.dir>0)&&((r.kind==='rock'||r.kind==='wildcardCard')?segmentCrossesMonster(m,oldX,oldY,r.x,r.y,8,8):m.y-30>=Math.min(oldY,r.y)-38&&m.y-30<=Math.max(oldY,r.y)+38&&m.x>=Math.min(oldX,r.x)-22&&m.x<=Math.max(oldX,r.x)+22)).sort((a,b)=>Math.abs(a.x-oldX)-Math.abs(b.x-oldX));for(const target of targets){if(r.kind==='fireball'){areaHit('fireball',target.x,target.y,140,r.amount,r.dir);fx('fireballImpact',target.x,target.y-30,r.dir,.36);leafSound.play('fireballImpact');r.life=0;break;}if(r.twin||r.kind==='piercing'){
+ r.hits??=new Set();const targets=mobs.filter(m=>m.alive&&!r.hits.has(m)&&(r.forwardOrigin==null||(m.x-r.forwardOrigin)*r.dir>0)&&((r.scholarStar||r.kind==='rock'||r.kind==='wildcardCard')?segmentCrossesMonster(m,oldX,oldY,r.x,r.y,8,8):m.y-30>=Math.min(oldY,r.y)-38&&m.y-30<=Math.max(oldY,r.y)+38&&m.x>=Math.min(oldX,r.x)-22&&m.x<=Math.max(oldX,r.x)+22)).sort((a,b)=>Math.abs(a.x-oldX)-Math.abs(b.x-oldX));for(const target of targets){if(r.kind==='fireball'){areaHit('fireball',target.x,target.y,140,r.amount,r.dir);fx('fireballImpact',target.x,target.y-30,r.dir,.36);leafSound.play('fireballImpact');r.life=0;break;}if(r.twin||r.kind==='piercing'){
  const hitX=Math.max(target.x-22,Math.min(target.x+22,r.x));
  const hitY=Math.max(target.y-68,Math.min(target.y+8,r.y));
  fx(r.blueRound?'doubleShotBlueImpact':r.twin?'doubleShotImpact':r.bluePierce?'pierceBlueImpact':'pierceImpact',hitX,hitY,r.dir,.19,r.gold);
@@ -2216,7 +2220,7 @@ function drawAdventureObjects(){drawJobCombat();
   if(star.complete&&star.naturalWidth){
    const frame=Math.min(2,Math.floor((r.startLife-r.life)*28));
    const phase=frame<2?frame:2+Math.floor((r.startLife-r.life)*16)%4;
-   ctx.save();ctx.translate(r.x,r.y);ctx.scale(r.dir,1);
+   ctx.save();ctx.translate(r.x,r.y);ctx.rotate(Math.atan2(r.vy||0,r.vx));ctx.scale(scholarEffectScale,scholarEffectScale);
    ctx.drawImage(star,phase*96,0,96,96,-33,-20,40,40);ctx.restore();
   }
   continue;

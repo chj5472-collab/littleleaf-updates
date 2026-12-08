@@ -80,7 +80,7 @@ Object.assign(JOB_SKILLS,{waterSurface:{name:'수면 베기',min:10,max:5,type:'
 Object.assign(JOB_SKILLS,{
  broomFlight:{name:'빗자루 타기',icon:'scholar/flight-icon',min:30,max:1,mp:0,cd:.4,type:'active',desc:()=>'빗자루를 타고 상하좌우로 비행합니다. 다시 사용하면 내려옵니다.'},
  tailStar:{name:'꼬리별',icon:'scholar/tailstar-icon',min:30,max:5,type:'passive',desc:r=>'별자리 잇기로 연결한 적 수보다 하나 적은 꼬리별을 모읍니다. 최대 '+r+'개. 기본공격 시 범위 안에 보스가 있으면 모든 꼬리별이 같은 보스를 추적하며 별마다 기본 별탄 피해의 60%를 줍니다.'},
- constellation:{name:'별자리 잇기',icon:'scholar/constellation-icon',min:30,max:1,mp:12,cd:5,type:'active',desc:()=>'주변 적 3명을 별로 연결해 공격력 160%로 폭발시킵니다. 0.6초마다 대상이 늘어 최대 3초에 8명을 연결합니다.'},
+ constellation:{name:'별자리 잇기',icon:'scholar/constellation-icon',min:30,max:1,mp:12,cd:5,type:'active',desc:()=>'주변 적 3명을 별로 연결해 공격력 160%로 폭발시킵니다. 0.4초마다 대상이 늘어 최대 2초에 8명을 연결합니다.'},
  druidLinkBeam:{name:'태양꽃 광선',icon:'druid/garden/icon',min:30,max:5,mp:20,cd:8,type:'active',desc:r=>'전방에 거대한 노란 꽃 소환 · 서로 다른 적을 우선하는 광선 3발 연사 · 첫 적 관통 후 두 번째 적에 닿으면 둘을 3초간 연결 · 각 적중 공격력 '+(60+12*r)+'% · 연결된 두 적에게 0.4초마다 각각 '+(12+3*r)+'% 지속 피해 · 시전 중 이동 불가'},
  druidRafflesia:{name:'라플레시아 독무',icon:'druid/thorn/icon',min:30,max:5,mp:22,cd:15,type:'active',desc:r=>'15초간 꽃 소환 · 1.5초마다 주변에 공격력 '+(80+12*r)+'% 피해 및 독 1중첩 · 10초 동안 0.5초마다 분사 피해의 20% × 중첩 수(최대 5) · 재적중 시 지속시간 갱신'},
  druidDew:{name:'푸른 이슬',icon:'druid/garden/icon',min:35,max:5,type:'passive',desc:r=>'최대 체력 +'+(100*r)+' · 꽃 소멸 1초 뒤 이슬이 날아와 최대 체력의 '+(2*r)+'% 회복 · 초과 회복은 최대 체력 20%까지 보호막으로 전환'},

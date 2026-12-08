@@ -267,7 +267,11 @@ function launchMageShot(kind,dir,amount){
   if(target)shot.x=p.x+dir*Math.min(40,Math.abs(target.x-p.x)*.5);
  }
  if(kind==='bolt'&&p.equipment.weapon==='broom'){
-  shoot(kind,dir,amount,{fieldOrigin:true,scholarStar:true,x:p.x+dir*37*fieldArtScale.player,y:p.y-84*fieldArtScale.player,life:range/speed,guidance:0});
+  const x=p.x+dir*37*fieldArtScale.player,y=p.y-84*fieldArtScale.player;
+  const aim=mobs.filter(m=>m.alive&&(m.x-p.x)*dir>=0)
+   .map(m=>({m,distance:Math.hypot(m.x-x,constellationPoint(m).y-y)}))
+   .filter(entry=>entry.distance<=range).sort((a,b)=>a.distance-b.distance)[0]?.m;
+  shoot(kind,dir,amount,{fieldOrigin:true,scholarStar:true,starAim:aim,x,y,life:range/speed,speed,guidance:0});
   launchTailStars(amount);leafSound.play('scholarStar');
   return;
  }
@@ -326,7 +330,9 @@ function updateIceShield(dt){
  if(iceShield.time<=0)breakIceShield();
 }
 
+const scholarEffectScale=1.5;
 function drawMageSpellArt(asset,frame,x,y,size,angle=0){
+ if(isScholar())size*=scholarEffectScale;
  if(typeof Image==='undefined')return;
  const image=portraitLayer(asset,'mage');
  if(!image.complete||!image.naturalWidth)return;
@@ -444,6 +450,7 @@ function drawMeteorArt(row,frame,x,y,width,height,dir=1,anchorX=.5,anchorY=1){
  if(typeof Image==='undefined')return;
  const sheet=portraitLayer('meteor-effects','mage');
  if(!sheet.complete||!sheet.naturalWidth)return;
+ if(isScholar()){width*=scholarEffectScale;height*=scholarEffectScale;}
  const [top,h]=meteorArtRows[row];
  const left=Math.round(frame*sheet.naturalWidth/5);
  const right=Math.round((frame+1)*sheet.naturalWidth/5);
@@ -756,7 +763,7 @@ function withScholarInput(source,perform){
 }
 function constellationPoint(m){return {x:m.x,y:m.y-monsterHitHeight(m)*.5};}
 function markConstellation(a){
- const limit=Math.min(8,3+Math.floor((a.elapsed+.00001)/.6));
+ const limit=Math.min(8,3+Math.floor((a.elapsed+.00001)/.4));
  const distance=m=>{const q=constellationPoint(m);return Math.hypot(q.x-p.x,q.y-p.y+52);};
  const available=mobs.filter(m=>m.alive&&distance(m)<=620).sort((m,n)=>distance(m)-distance(n));
  const kept=a.targets.filter(m=>available.includes(m));
@@ -816,6 +823,7 @@ function drawConstellation(){
  if(!constellationTrails.length&&action?.kind!=='constellation')return;
  const sheet=portraitLayer('constellation-fx','scholar');
  function stamp(row,frame,q,size){
+  size*=scholarEffectScale;
   if(sheet?.complete&&sheet.naturalWidth)ctx.drawImage(sheet,128*frame,128*row,128,128,q.x-size/2,q.y-size/2,size,size);
  }
  ctx.save();
@@ -831,7 +839,7 @@ function drawConstellation(){
    const prev=t.points[i-1],k=Math.max(0,Math.min(1,progress-i+1));
    if(k)ctx.lineTo(prev.x+(q.x-prev.x)*k,prev.y+(q.y-prev.y)*k);
   });
-  ctx.strokeStyle='#292651';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='#ffe5a0';ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle='#292651';ctx.lineWidth=6*scholarEffectScale;ctx.stroke();ctx.strokeStyle='#ffe5a0';ctx.lineWidth=2*scholarEffectScale;ctx.stroke();
   for(const q of t.points){
    const burst=t.age>=.18&&t.age<.5;
    stamp(burst?2:t.age<.18?0:3,Math.min(3,Math.floor((burst?t.age-.18:t.age)*12)),q,burst?104:76);
@@ -896,6 +904,7 @@ function drawTailStars(){
  if(!tailFollowers.length&&!tailShots.length&&!tailHits.length)return;
  const im=portraitLayer('tailstar','scholar');if(!im?.complete||!im.naturalWidth)return;
  function stamp(s,row,frame,size,angle=0){
+  size*=scholarEffectScale;
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(angle);
   ctx.drawImage(im,frame*96,row*96,96,96,-size/2,-size/2,size,size);ctx.restore();
  }
