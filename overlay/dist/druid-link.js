@@ -53,11 +53,11 @@ function druidLinkCue(name) {
  if (typeof leafSound !== 'undefined' && typeof leafSound.play === 'function') leafSound.play(name);
 }
 
-function resetDruidLink() {
+function resetDruidLink(clearSummons = true) {
+ if (clearSummons && typeof clearThorns === 'function') clearThorns();
  druidLinkFlowers.length = druidLinkBolts.length = druidLinkTethers.length = 0;
  druidLinkImpacts.length = druidLinkFades.length = 0;
  druidLinkClock = 0; druidLinkNextId = 1; druidLinkLastTickSound = -Infinity;
- druidLinkMonsterLives = new WeakMap();
  druidLinkMap = p?.map ?? null;
  druidLinkOwner = p;
  druidLinkSlot = activeCharacterSlot;
@@ -130,7 +130,7 @@ function startDruidLinkSkill(cast) {
  const power = Math.max(0, Number(basicPower()) || 0);
  const flower = {id: druidLinkNextId++, map: p.map, owner: p, slot: activeCharacterSlot,
   ...point, dir, gender, power, settings, casterX: p.x, casterY: p.y,
-  bornAt: druidLinkClock, age: 0, nextShot: 0, shots: 0};
+  primaryTargets: new Set(), bornAt: druidLinkClock, age: 0, nextShot: 0, shots: 0};
  // The cooldown normally outlasts every flower; this also enforces the visual
  // count when a developer or a future cooldown-reset effect starts another cast.
  druidLinkFlowers.length = 0;
@@ -169,10 +169,9 @@ function druidLinkTargetAllowed(bolt, monster) {
  const half = monsterHitHalfWidth(monster, monsterHitHeight(monster));
  // A very close enemy may overlap the core; allow its body in front of the head
  // while keeping the flight itself forward, even when aiming steeply downward.
- if ((monster.x - bolt.x) * bolt.dir + half + bolt.settings.hitPadding < -1e-6) return false;
+ if (!bolt.first && (monster.x - bolt.x) * bolt.dir + half + bolt.settings.hitPadding < -1e-6) return false;
  if (bolt.first) {
-  if ((monster.x - bolt.first.x) * bolt.dir < -1e-6 ||
-   Math.abs(monster.y - bolt.first.y) > bolt.settings.verticalRange) return false;
+  if (Math.abs(monster.y - bolt.first.y) > bolt.settings.verticalRange) return false;
   const a = druidLinkTargetPoint(bolt.first), b = druidLinkTargetPoint(monster);
   if (Math.hypot(a.x - b.x, a.y - b.y) > bolt.settings.chainRange) return false;
  }
@@ -185,8 +184,9 @@ function druidLinkAcquireTarget(bolt) {
   if (!druidLinkTargetAllowed(bolt, monster)) continue;
   const point = druidLinkTargetPoint(monster);
   const distance = Math.hypot(point.x - bolt.x, point.y - bolt.y);
-  if (distance + bolt.travelled > bolt.settings.range + 1e-6 || distance >= bestDistance) continue;
-  best = monster; bestDistance = distance;
+  const preference = !bolt.contacts && bolt.flower.primaryTargets.has(monster) ? 10000 : 0;
+  if (distance + bolt.travelled > bolt.settings.range + 1e-6 || distance + preference >= bestDistance) continue;
+  best = monster; bestDistance = distance + preference;
  }
  return best;
 }
@@ -195,7 +195,7 @@ function druidLinkAim(bolt) {
  if (!druidLinkTargetAllowed(bolt, bolt.target)) bolt.target = druidLinkAcquireTarget(bolt);
  if (bolt.target) {
   const point = druidLinkTargetPoint(bolt.target);
-  const dx = bolt.dir * Math.max(.5, (point.x - bolt.x) * bolt.dir);
+  const dx = bolt.first ? point.x - bolt.x : bolt.dir * Math.max(.5, (point.x - bolt.x) * bolt.dir);
   const dy = point.y - bolt.y, length = Math.hypot(dx, dy);
   bolt.vx = dx / length * bolt.settings.speed;
   bolt.vy = dy / length * bolt.settings.speed;
@@ -216,6 +216,7 @@ function releaseDruidLinkBolt(flower, shot) {
   bornAt: flower.bornAt + flower.settings.shotTimes[shot], age: 0, shot,
   first: null, firstLife: null, contacts: 0, hitSet: new Set(), target: null, travelled: 0};
  druidLinkAim(bolt);
+ if (bolt.target) flower.primaryTargets.add(bolt.target);
  druidLinkBolts.push(bolt);
  flower.shots++;
  druidLinkCue('linkBeamFire');
@@ -277,6 +278,7 @@ function advanceDruidLinkBolt(bolt, dt, at) {
   const x1 = bolt.x + bolt.vx * travelTime, y1 = bolt.y + bolt.vy * travelTime;
   let closest = null, fraction = Infinity;
   for (const monster of mobs) {
+   if (bolt.target && monster !== bolt.target) continue;
    if (!druidLinkTargetAllowed(bolt, monster)) continue;
    const contact = druidLinkSegmentContact(monster, bolt.x, bolt.y, x1, y1, bolt.settings.hitPadding);
    if (contact !== null && contact < fraction) { closest = monster; fraction = contact; }
@@ -355,8 +357,9 @@ function advanceDruidLinkTether(tether, until) {
 }
 
 function updateDruidLink(dt) {
+ if (typeof updateThorn === 'function') updateThorn(dt);
  druidLinkContext();
- if (!started || !druidLinkRank() || p.hp <= 0) { resetDruidLink(); return; }
+ if (!started || !druidLinkRank() || p.hp <= 0) { resetDruidLink(false); return; }
  if (menuOpen || (typeof window !== 'undefined' && window.leafLoading) || action?.cutin) return;
  if (!(dt > 0) || !Number.isFinite(dt)) return;
  let remaining = Math.min(dt, 60);
@@ -434,6 +437,7 @@ function drawDruidLinkCast(g, x, y, scale, walk, pose) {
 }
 
 function drawDruidLink() {
+ if (typeof drawThorn === 'function') drawThorn();
  druidLinkContext();
  for (const flower of druidLinkFlowers) {
   const visual = druidLinkFlowerVisual(flower);

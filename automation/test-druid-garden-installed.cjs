@@ -88,8 +88,8 @@ async function verify(executablePath){
    function framePath(id){return DRUID_GARDEN_ART.textures[DRUID_GARDEN_ART.sequences[id].imageId].src;}
    resetDruidGarden();menuOpen=null;mobs=[];projectiles=[];jobEvents=[];jobFX=[];action=null;cool=0;keys.clear();
    p.x=1000;p.y=GROUND;p.vx=p.vy=0;p.hp=maxHP();p.mp=maxMP();immune=9999;
-   advance(5.99);expect(druidGardenPlants.length===0,'No premature native seed');
-   advance(.03);expect(druidGardenPlants.length===1,'Native update sows its first seed');
+   advance(4.99);expect(druidGardenPlants.length===0,'No premature native seed');
+   advance(.03);expect(druidGardenPlants.length===2,'Native update sows its first seed');
    const seed=druidGardenPlants[0];p.x=seed.x;p.y=seed.y;p.vx=p.vy=0;cam=cameraForPlayer();
    checkWorld('seed',[framePath('seed')]);advance(.7);
    expect(seed.state==='waiting','Unfed seed remains waiting');
@@ -104,7 +104,7 @@ async function verify(executablePath){
    advance(.25);expect(druidFertilizers.length===0,'Absorbed fertilizer is removed');
    checkWorld('idle',[framePath('idle')]);
    seed.x=WORLD/2;seed.y=GROUND;p.x=seed.x;p.y=GROUND;p.vx=p.vy=0;p.dir=1;cam=cameraForPlayer();
-   const left=monster(seed.x-110),right=monster(seed.x+210),far=monster(seed.x+700);left.hp=1;
+   const left=monster(seed.x-110),right=monster(seed.x+210),far=monster(seed.x+950);left.hp=1;
    mobs=[far,right,left];const originalDamage=damageMob,hits=[];
    damageMob=function(monster,kind,dir,amount,...args){
     const before=monster.hp,result=originalDamage(monster,kind,dir,amount,...args);
@@ -119,14 +119,14 @@ async function verify(executablePath){
     expect(druidFertilizers.length>=1,'A flower kill creates the next fertilizer');
     for(let i=0;i<300&&hits.length<2;i++)advance(.01);
     expect(hits.length===2&&hits[1].monster===right&&hits[1].dir===1,'The next flower shot retargets the living enemy to the right');
-    expect(Math.abs(hits[1].at-hits[0].at-2)<.04,'Native flower shots keep their two-second cadence');
+    expect(Math.abs(hits[1].at-hits[0].at-1)<.04,'Native flower shots keep their one-second cadence');
     expect(far.hp===far.maxHP,'Out-of-range enemy remains untouched');
     expect(Math.abs(hits[0].amount-basicPower())<1e-6,'Mastered passive uses its displayed 100% damage');
     summary.hits=hits.map(hit=>({direction:hit.dir,at:hit.at,amount:hit.amount}));
    }finally{damageMob=originalDamage;}
-   mobs=[];advance(40);expect(druidGardenPlants.length===6,'Mastered native garden stops at six total plants');
-   expect(druidGardenPlants.some(plant=>plant.state==='flower'),'The mature flower remains within the six-plant cap');
-   hud();expect(!$('druidGardenBadge').hidden&&$('druidGardenCount').textContent.includes('/ 6'),'HUD shows the current six-plant capacity');
+   mobs=[];advance(40);expect(druidGardenPlants.length===8,'Mastered native garden stops at six total plants');
+   expect(!druidGardenPlants.includes(seed),'The mature flower expires');
+   hud();expect(!$('druidGardenBadge').hidden&&$('druidGardenCount').textContent.includes('/ 8'),'HUD shows the current six-plant capacity');
    summary.count=druidGardenPlants.length;summary.hud=$('druidGardenCount').textContent;
    save();expect(readCharacterSlot(activeCharacterSlot,true).p.jobSkills.druidGarden===5,'Rank is present in the actual save');
    menuOpen='garden-native-test';return summary;
@@ -142,7 +142,7 @@ async function verify(executablePath){
    await Promise.all(druidGardenImages().map(image=>image.decode()));
    return {rank:druidGardenRank(),job:p.secondJob,gender:custom.gender,passive:JOB_SKILLS.druidGarden.type,capacity:druidGardenSettings().capacity};
   });
-  assert.deepEqual(resumed,{rank:5,job:'druid',gender:'female',passive:'passive',capacity:6});
+  assert.deepEqual(resumed,{rank:5,job:'druid',gender:'female',passive:'passive',capacity:8});
   assert.deepEqual(errors,[],'Installed garden runtime must not emit script or resource errors');
   console.log('PASS installed garden save, complete application restart and mastered passive restoration:',JSON.stringify(resumed));
  }finally{

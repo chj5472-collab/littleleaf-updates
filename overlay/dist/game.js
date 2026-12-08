@@ -1177,7 +1177,7 @@ function hud(){
  gardenBadge.hidden=!started||!gardenRank;
  if(!gardenBadge.hidden){
   const flowers=druidGardenPlants.filter(plant=>plant.state==='flower').length;
-  const seeds=druidGardenPlants.length-flowers,cap=gardenRank+1;
+  const seeds=druidGardenPlants.length-flowers,cap=druidGardenSettings(gardenRank).capacity;
   const label='씨앗 '+seeds+' · 꽃 '+flowers+' / '+cap,count=$('druidGardenCount');
   if(count.textContent!==label)count.textContent=label;
   gardenBadge.title='생명의 정원 · '+label+' · 지도에서 초록 점은 씨앗, 노란 점은 꽃';

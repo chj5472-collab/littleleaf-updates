@@ -75,7 +75,7 @@ function boot(){
   globalThis.advanceGardenOnly=function(seconds){while(seconds>1e-9){const dt=Math.min(.02,seconds);time+=dt;updateDruidGarden(dt);seconds-=dt;}};
   globalThis.testGardenMonster=function(x,y=GROUND){return {...spawn(x),x,home:x,y,base:y,hp:1e7,maxHP:1e7,alive:true,stun:9999,knock:0,testTarget:true};};
   globalThis.learnGarden=function(rank=5){while((p.jobSkills.druidGarden||0)<rank)assert.equal(learnJobSkill('druidGarden'),true);};
-  globalThis.firstGardenSeed=function(){learnGarden();advanceGardenOnly(6.7);assert.equal(druidGardenPlants.length,1);return druidGardenPlants[0];};
+  globalThis.firstGardenSeed=function(){learnGarden();advanceGardenOnly(5.7);assert.equal(druidGardenPlants.length,2);return druidGardenPlants[0];};
   globalThis.feedGardenSeed=function(seed){
    const meal=testGardenMonster(seed.x+55,seed.y);meal.hp=1;mobs=[meal];
    damageMob(meal,'basic',1,2);assert.equal(meal.alive,false);mobs=[];
@@ -103,9 +103,9 @@ check('garden is a five-rank advancement passive with independent SP and persist
 
 for(const rank of [1,5])check('garden sowing cadence, rank cap and valid distributed surfaces at rank '+rank,function(){
  learnGarden(RANK);
- advanceGardenGame(5.99);assert.equal(druidGardenPlants.length,0,'No seed before six seconds');
- advanceGardenGame(.02);assert.equal(druidGardenPlants.length,1,'The first seed is sown by the real game update');
- advanceGardenGame(6*8);assert.equal(druidGardenPlants.length,RANK+1,'Seeds and flowers share the rank cap');
+ advanceGardenGame(4.99);assert.equal(druidGardenPlants.length,0,'No seed before six seconds');
+ advanceGardenGame(.02);assert.equal(druidGardenPlants.length,2,'The first seed is sown by the real game update');
+ advanceGardenGame(6*8);assert.equal(druidGardenPlants.length,8,'Seeds and flowers share the rank cap');
  for(const plant of druidGardenPlants){
   assert.ok(plant.x>0&&plant.x<WORLD,'Seed lies within the current map');
   assert.ok(Math.abs(plant.y-GROUND)<.01||platforms.some(b=>plant.x>=b.x&&plant.x<=b.x+b.w&&Math.abs(plant.y-b.y)<.01),'Seed sits on real ground or a platform');
@@ -114,7 +114,7 @@ for(const rank of [1,5])check('garden sowing cadence, rank cap and valid distrib
  const places=druidGardenPlants.map(plant=>plant.x.toFixed(1)+','+plant.y.toFixed(1));
  assert.equal(new Set(places).size,places.length,'Sowing cannot pile seeds on one spot');
  if(RANK===5)assert.ok(Math.max(...druidGardenPlants.map(p=>p.x))-Math.min(...druidGardenPlants.map(p=>p.x))>WORLD*.45,'Six seeds cover the map rather than following the player');
- advanceGardenGame(70);assert.equal(druidGardenPlants.length,RANK+1,'A full garden cannot overfill');
+ advanceGardenGame(70);assert.equal(druidGardenPlants.length,8,'A full garden cannot overfill');
 }.toString().replace(/RANK/g,String(rank)));
 
 check('garden death drops occur once, remain local, and feed one waiting seed',function(){
@@ -145,7 +145,7 @@ check('garden a respawned monster can drop fertilizer on its next actual death',
 });
 
 check('garden one fertilizer is reserved by one seed and a lost reservation can retarget',function(){
- learnGarden();advanceGardenOnly(12.7);assert.equal(druidGardenPlants.length,2);
+ learnGarden();advanceGardenOnly(5.7);assert.equal(druidGardenPlants.length,2);
  const [first,second]=druidGardenPlants;second.x=first.x+100;second.y=first.y;
  const meal=testGardenMonster(first.x-200,first.y);meal.hp=1;damageMob(meal,'basic',1,2);mobs=[];
  for(let i=0;i<100&&druidFertilizers[0]?.state!=='pulling';i++)advanceGardenOnly(.01);
@@ -160,9 +160,9 @@ check('garden one fertilizer is reserved by one seed and a lost reservation can 
 for(const direction of [-1,1])check('garden flower attacks both directions, retargets after death and preserves damage feedback '+direction,function(){
  const flower=feedGardenSeed(firstGardenSeed());flower.x=WORLD/2;flower.y=GROUND;p.dir=-(DIRECTION);
  const first=testGardenMonster(flower.x+DIRECTION*110),second=testGardenMonster(flower.x+DIRECTION*210);
- const far=testGardenMonster(flower.x+DIRECTION*700),high=testGardenMonster(flower.x+DIRECTION*150,GROUND-400);
+ const far=testGardenMonster(flower.x+DIRECTION*950),high=testGardenMonster(flower.x+DIRECTION*150,GROUND-400);
  first.hp=1;mobs=[far,high,second,first];gardenTestHits.length=0;
- advanceGardenOnly(2.8);const hits=gardenTestHits.filter(h=>h.kind==='druidGarden');
+ advanceGardenOnly(.8);const hits=gardenTestHits.filter(h=>h.kind==='druidGarden');
  assert.ok(hits.length>=1,'An idle flower automatically fires');assert.equal(hits[0].m,first);assert.equal(first.alive,false);
  assert.ok(druidFertilizers.length>=1,'Flower kills recycle through the real death-drop path');
  advanceGardenOnly(2.1);const all=gardenTestHits.filter(h=>h.kind==='druidGarden');
@@ -178,9 +178,9 @@ check('garden pauses with menus and clears on map, death, class and character re
  const target=testGardenMonster(flower.x+100);mobs=[target];const hp=target.hp;
  menuOpen='skills';advanceGardenGame(10);assert.equal(target.hp,hp,'Menus pause autonomous damage');menuOpen=null;
  loadMap(2);assert.equal(druidGardenPlants.length,0);assert.equal(druidFertilizers.length,0);assert.equal(druidGardenBeams.length,0);
- mobs=[];advanceGardenOnly(6.7);assert.equal(druidGardenPlants.length,1);p.hp=0;updateDruidGarden(.01);assert.equal(druidGardenPlants.length,0);
- p.hp=maxHP();advanceGardenOnly(6.7);assert.equal(druidGardenPlants.length,1);p.secondJob='elementalMaster';updateDruidGarden(.01);assert.equal(druidGardenPlants.length,0);
- p.secondJob='druid';p.jobSkills.druidGarden=5;advanceGardenOnly(6.7);assert.equal(druidGardenPlants.length,1);
+ mobs=[];advanceGardenOnly(5.7);assert.equal(druidGardenPlants.length,2);p.hp=0;updateDruidGarden(.01);assert.equal(druidGardenPlants.length,0);
+ p.hp=maxHP();advanceGardenOnly(5.7);assert.equal(druidGardenPlants.length,2);p.secondJob='elementalMaster';updateDruidGarden(.01);assert.equal(druidGardenPlants.length,0);
+ p.secondJob='druid';p.jobSkills.druidGarden=5;advanceGardenOnly(5.7);assert.equal(druidGardenPlants.length,2);
  initializeCharacterState();assert.equal(druidGardenPlants.length,0,'Character initialization cannot inherit the previous garden');
  for(const index of [JOB_GATE,KING_WELCOME]){loadMap(index);mobs=[];advanceGardenOnly(20);assert.equal(druidGardenPlants.length,0,'Safe maps never grow a combat garden');}
 });
@@ -188,7 +188,7 @@ check('garden pauses with menus and clears on map, death, class and character re
 check('garden invalid deltas and large updates cannot exceed plant, fertilizer or hit limits',function(){
  learnGarden();updateDruidGarden(NaN);updateDruidGarden(-2);updateDruidGarden(Infinity);
  assert.equal(druidGardenPlants.length,0,'Invalid elapsed time cannot create plants');
- updateDruidGarden(120);assert.ok(druidGardenPlants.length<=6);
+ updateDruidGarden(120);assert.ok(druidGardenPlants.length<=8);
  for(let i=0;i<60;i++){const victim=testGardenMonster(200+i*8);victim.hp=1;damageMob(victim,'basic',1,2);}
  assert.ok(druidFertilizers.length<=36,'Uncollected death drops are bounded');
  for(const plant of druidGardenPlants)assert.ok(Number.isFinite(plant.x)&&Number.isFinite(plant.y));

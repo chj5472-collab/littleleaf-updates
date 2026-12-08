@@ -153,11 +153,10 @@ async function verify(executablePath){
      expect(druidLinkTethers.length>0&&ticks().length===0,'Only the second distinct contact establishes the link');
      world(dir+'-connected',['tether','endpoint']);advance(.38);
      expect(ticks().length===0,'Connection damage waits its first 0.4-second interval');advance(5);
-     const direct=[a,b].map(target=>impact().filter(h=>h.monster===target).length),periodic=[a,b].map(target=>ticks().filter(h=>h.monster===target).length);
+     const direct=[a,b,third].map(target=>impact().filter(h=>h.monster===target).length),periodic=[a,b,third].map(target=>ticks().filter(h=>h.monster===target).length);
      expect(maximumFlowers===1&&flower.shots===3&&heads.size===3,'One native flower emits exactly three travelling heads');
-     expect(direct.every(count=>count===3)&&periodic.every(count=>count===21),'Each endpoint receives exactly three impacts and seven ticks per link');
-     expect(hits.length===48&&[a,b].every(target=>Math.abs(target.maxHP-target.hp-power*(3*1.2+21*.27))<1e-5),'Actual HP loss contains no additional hidden damage');
-     expect(hits.every(h=>h.monster===a||h.monster===b)&&third.hp===third.maxHP,'A completed pair cannot chain to a third monster');
+     expect(flower.primaryTargets.size===3&&direct.every(count=>count>0),'Each ray has a distinct first target');
+     expect(hits.length===48&&[a,b,third].every((target,i)=>periodic[i]===7*direct[i]&&Math.abs(target.maxHP-target.hp-power*(direct[i]*1.2+periodic[i]*.27))<1e-5),'Impacts and ticks match actual HP loss');
      expect(druidLinkTethers.length===0,'The three-second links expire');
      summary.combat.push({direction:dir,shots:flower.shots,direct,periodic,damage:power*(3*1.2+21*.27)});
     }

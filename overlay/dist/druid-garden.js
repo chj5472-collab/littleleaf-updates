@@ -13,9 +13,9 @@ function druidGardenRank() {
 
 function druidGardenSettings(rank = druidGardenRank()) {
  rank = Math.max(0, Math.min(5, Math.floor(Number(rank) || 0)));
- return {rank, capacity: rank ? rank + 1 : 0, sowInterval: 6,
-  fertilizerRange: 300, fertilizerVerticalRange: 150, fertilizerLife: 30, maxFertilizers: 36,
-  attackRange: 480, attackVerticalRange: 180, attackInterval: 2,
+ return {rank, capacity: rank ? 8 : 0, sowInterval: 5,
+  fertilizerRange: 600, fertilizerVerticalRange: 300, fertilizerLife: 15, maxFertilizers: 36,
+  attackRange: 720, attackVerticalRange: 270, attackInterval: 1,
   damageMultiplier: (40 + 12 * rank) / 100};
 }
 
@@ -291,13 +291,14 @@ function updateDruidGarden(dt) {
   const step = Math.min(.05, remaining); remaining -= step;
   for (const beam of druidGardenBeams) beam.age += step;
   druidGardenBeams = druidGardenBeams.filter(beam => beam.age < .16 - 1e-8);
+  druidGardenPlants = druidGardenPlants.filter(plant => plant.state !== "flower" || plant.stateAge + step < 15 - 1e-8);
   for (const plant of druidGardenPlants) advanceDruidGardenPlant(plant, step, settings);
   druidFertilizers = druidFertilizers.filter(fertilizer => advanceDruidFertilizer(fertilizer, step, settings));
   if (druidGardenPlants.length >= settings.capacity) { druidGardenSowElapsed = 0; continue; }
   druidGardenSowElapsed += step;
   if (druidGardenSowElapsed >= settings.sowInterval - 1e-8) {
    druidGardenSowElapsed = Math.max(0, druidGardenSowElapsed - settings.sowInterval);
-   sowDruidGardenSeed();
+   for (let i=0; i<2 && druidGardenPlants.length<settings.capacity; i++) sowDruidGardenSeed();
   }
  }
 }
