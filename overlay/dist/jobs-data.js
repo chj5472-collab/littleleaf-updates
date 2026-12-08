@@ -79,7 +79,7 @@ Object.assign(JOB_SKILLS,{
  druidLinkBeam:{name:'태양꽃 광선',icon:'druid/garden/icon',min:30,max:5,mp:20,cd:8,type:'active',desc:r=>'전방에 거대한 노란 꽃 소환 · 서로 다른 적을 우선하는 광선 3발 연사 · 첫 적 관통 후 두 번째 적에 닿으면 둘을 3초간 연결 · 각 적중 공격력 '+(60+12*r)+'% · 연결된 두 적에게 0.4초마다 각각 '+(12+3*r)+'% 지속 피해 · 시전 중 이동 불가'},
  druidThorn:{name:'가시 식물 소환',icon:'druid/thorn/icon',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'20초간 가시 식물 소환 · 최대 3개 · 2초마다 한 적에게 가시 3연발 · 가시당 공격력 '+(40+10*r)+'%'},
  druidBond:{name:'숲의 유대',icon:'druid/garden/icon',min:30,max:5,type:'passive',desc:r=>'소환수 피해 +'+(6*r)+'% · 5랭크 달성 시 캐릭터 공격력 +10%'},
- druidGarden:{name:'생명의 정원',icon:'druid/garden/icon',min:30,max:5,type:'passive',desc:r=>'5초마다 씨앗 2개 · 씨앗과 꽃 최대 8개 · 처치한 몬스터의 비료를 주변 600 범위에서 자동 흡수해 개화 · 꽃은 15초 동안 주변 720 범위의 적에게 1초마다 공격력 '+(40+12*r)+'% 광선 · 비료 15초 유지 · 맵 이동 시 정원 초기화'},
+ druidGarden:{name:'생명의 정원',icon:'druid/garden/icon',min:30,max:5,type:'passive',desc:r=>'5초마다 씨앗 2개 · 씨앗과 꽃 최대 8개 · 처치한 몬스터의 비료를 주변 600 범위에서 자동 흡수해 개화 · 꽃은 15초 동안 주변 720 범위의 적에게 1초마다 공격력 '+(40+12*r)+'% 광선 · 보스 전투 중 5초마다 비료 3개 추가 · 비료 15초 유지 · 맵 이동 시 정원 초기화'},
  cardTempo:{name:'카드 템포',min:30,max:5,type:'passive',icon:'projectiles/ricochet-card',desc:r=>'기본공격 10회 시 공속 '+(100+20*r)+'% · 10초 지속, 기본공격 시 갱신 · 기본공격 2장 '+(12*r)+'% / 3장 '+(2*r)+'% · 마스터 시 공격력 +10%'},
  hiddenHand:{name:'히든 패',min:30,max:1,type:'passive',icon:'hiddenHand',desc:()=>'5스택 이상인 적에 스택 부여 시 50% 확률로 카드가 튕겨 공격력 60% 피해 및 1스택 · 스냅으로 소모한 스택의 절반(내림)을 무작위 다른 적에게 이전 · 혼자 남으면 자신에게 반환'},
  cardBarrage:{name:'52연사',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'캐릭터 키 5배 반경 내 현재 HP가 가장 높은 적에게 5초간 연사 · 공격력 '+(45+5*r)+'% × 52타 · 적중마다 1스택 · 대상 처치 시 재조준'},

@@ -3,6 +3,7 @@
 // The garden belongs to one active character and one map. Only the learned rank is saved.
 let druidGardenPlants = [], druidFertilizers = [], druidGardenBeams = [];
 let druidGardenSowElapsed = 0, druidGardenNextPlant = 1, druidGardenNextFertilizer = 1;
+let gardenBoss = null, gardenBossElapsed = 0;
 let druidGardenMap = null, druidGardenOwner = null, druidGardenSlot = null, druidGardenSown = 0;
 const druidGardenImageCache = new Map();
 
@@ -31,6 +32,7 @@ function resetDruidGarden() {
  druidFertilizers.length = 0;
  druidGardenBeams.length = 0;
  druidGardenSowElapsed = 0;
+ gardenBoss = null; gardenBossElapsed = 0;
  druidGardenNextPlant = druidGardenNextFertilizer = 1;
  druidGardenSown = 0;
  druidGardenMap = p?.map ?? null;
@@ -157,14 +159,27 @@ function offerDruidFertilizer(monster) {
   !started || !druidGardenRank() || p.hp <= 0 || !druidGardenCombatMap(true)) return false;
  druidGardenContext();
  monster.gardenFertilizerDropped = true;
- const settings = druidGardenSettings();
+ dropGardenFertilizer(monster, druidGardenSettings());
+ return true;
+}
+
+function dropGardenFertilizer(monster, settings, offset = 0) {
  while (druidFertilizers.length >= settings.maxFertilizers) releaseDruidFertilizer(druidFertilizers.shift());
- const x = Math.max(24, Math.min(WORLD - 24, Number(monster.x) || 24));
+ const x = Math.max(24, Math.min(WORLD - 24, (Number(monster.x) || 24) + offset));
  const groundY = Number.isFinite(monster.base) ? monster.base : Number.isFinite(monster.y) ? monster.y : GROUND;
  const startY = Math.min(Number.isFinite(monster.y) ? monster.y - 24 : groundY - 24, groundY - 7);
  druidFertilizers.push({id: druidGardenNextFertilizer++, map: p.map, x, y: startY,
   groundY, startY, age: 0, stateAge: 0, state: 'dropping', targetId: null, dir: 1});
- return true;
+}
+
+function advanceGardenBossDrops(dt, settings) {
+ const boss = p.map === KING_COURT && kingFight?.king?.alive ? kingFight.king : null;
+ if (boss !== gardenBoss) { gardenBoss = boss; gardenBossElapsed = 0; }
+ if (!boss) return;
+ gardenBossElapsed += dt;
+ if (gardenBossElapsed < 5 - 1e-8) return;
+ gardenBossElapsed = Math.max(0, gardenBossElapsed - 5);
+ for (const offset of [-48, 0, 48]) dropGardenFertilizer(boss, settings, offset);
 }
 
 function druidGardenReserveFertilizer(fertilizer, settings) {
@@ -294,6 +309,7 @@ function updateDruidGarden(dt) {
   druidGardenPlants = druidGardenPlants.filter(plant => plant.state !== "flower" || plant.stateAge + step < 15 - 1e-8);
   for (const plant of druidGardenPlants) advanceDruidGardenPlant(plant, step, settings);
   druidFertilizers = druidFertilizers.filter(fertilizer => advanceDruidFertilizer(fertilizer, step, settings));
+  advanceGardenBossDrops(step, settings);
   if (druidGardenPlants.length >= settings.capacity) { druidGardenSowElapsed = 0; continue; }
   druidGardenSowElapsed += step;
   if (druidGardenSowElapsed >= settings.sowInterval - 1e-8) {

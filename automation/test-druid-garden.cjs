@@ -194,4 +194,15 @@ check('garden invalid deltas and large updates cannot exceed plant, fertilizer o
  for(const plant of druidGardenPlants)assert.ok(Number.isFinite(plant.x)&&Number.isFinite(plant.y));
 });
 
+check('the living boss drops three fertilizers every five active seconds',function(){
+ learnGarden(); p.map=KING_COURT;
+ kingFight={king:testGardenMonster(900)};
+ advanceGardenOnly(4.99); assert.equal(druidGardenNextFertilizer,1);
+ menuOpen='skills'; advanceGardenOnly(10); menuOpen=null;
+ advanceGardenOnly(.01); assert.equal(druidGardenNextFertilizer,4);
+ assert.equal(druidFertilizers.length,3);
+ advanceGardenOnly(5); assert.equal(druidGardenNextFertilizer,7);
+ kingFight.king.alive=false; advanceGardenOnly(5); assert.equal(druidFertilizers.length,0);
+});
+
 console.log('All druid garden integration regressions passed.');
