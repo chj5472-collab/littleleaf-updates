@@ -77,6 +77,7 @@ const JOB_SKILLS={
 Object.assign(JOB_SKILLS,{waterSurface:{name:'수면 베기',min:10,max:5,type:'active',mp:12,cd:1.5,desc:r=>'전방 최대 2마리를 각각 2회 베기'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterSurface',r)*100)+'%'},waterWheel:{name:'물방아',min:12,max:4,type:'active',mp:16,cd:3,desc:r=>'앞으로 도약하며 주변을 3회 베기'+' · 타격당 공격력 '+Math.round(wheelHitMultiplier(r)*100)+'%'},waterDance:{name:'굽이춤',min:16,max:4,type:'active',mp:22,cd:4,desc:r=>'가까운 적에게 순보하며 3회 베기 · 한 적에게는 좌우 교차'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterDance',r)*100)+'%'},waterTide:{name:'들이찬 파도',min:20,max:4,type:'active',mp:28,cd:5,desc:r=>'짧게 돌진해 발도하고 화면 절반을 휩쓰는 파도로 4회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterTide',r)*100)+'%'},waterRain:{name:'가뭄의 단비',min:25,max:4,type:'active',mp:35,cd:7,desc:r=>'화면 안에서 현재 체력이 가장 높은 적에게 순간이동 · 검이 지나가는 경로 위아래의 적을 최대 5마리까지 멈추고 착지 후 1회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterRain',r)*100)+'%'}});
 Object.assign(JOB_SKILLS,{
  druidLinkBeam:{name:'태양꽃 광선',icon:'druid/garden/icon',min:30,max:5,mp:20,cd:8,type:'active',desc:r=>'전방에 거대한 노란 꽃 소환 · 서로 다른 적을 우선하는 광선 3발 연사 · 첫 적 관통 후 두 번째 적에 닿으면 둘을 3초간 연결 · 각 적중 공격력 '+(60+12*r)+'% · 연결된 두 적에게 0.4초마다 각각 '+(12+3*r)+'% 지속 피해 · 시전 중 이동 불가'},
+ druidRafflesia:{name:'라플레시아 독무',icon:'druid/thorn/icon',min:30,max:5,mp:22,cd:15,type:'active',desc:r=>'15초간 꽃 소환 · 1.5초마다 주변에 공격력 '+(80+12*r)+'% 피해 및 독 1중첩 · 10초 동안 0.5초마다 분사 피해의 20% × 중첩 수(최대 5) · 재적중 시 지속시간 갱신'},
  druidThorn:{name:'가시 식물 소환',icon:'druid/thorn/icon',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'20초간 가시 식물 소환 · 최대 3개 · 2초마다 한 적에게 가시 3연발 · 가시당 공격력 '+(40+10*r)+'%'},
  druidBond:{name:'숲의 유대',icon:'druid/garden/icon',min:30,max:5,type:'passive',desc:r=>'소환수 피해 +'+(6*r)+'% · 5랭크 달성 시 캐릭터 공격력 +10%'},
  druidGarden:{name:'생명의 정원',icon:'druid/garden/icon',min:30,max:5,type:'passive',desc:r=>'5초마다 씨앗 2개 · 씨앗과 꽃 최대 8개 · 처치한 몬스터의 비료를 주변 600 범위에서 자동 흡수해 개화 · 꽃은 15초 동안 주변 720 범위의 적에게 1초마다 공격력 '+(40+12*r)+'% 광선 · 보스 전투 중 5초마다 비료 3개 추가 · 비료 15초 유지 · 맵 이동 시 정원 초기화'},
@@ -133,7 +134,7 @@ const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
 const elementalCasts=['elementBurst','emberBloom','glacierRain','earthBarrage','lightningJudgment','elementalVortex'];
 const elementalSkills=[...elementalCasts,'seasonCrown'];
-const druidSkills=['druidLinkBeam','druidGarden','druidThorn','druidBond'];
+const druidSkills=['druidLinkBeam','druidGarden','druidThorn','druidBond','druidRafflesia'];
 function seasonCrownRank(){return isElementalMaster()?(p.jobSkills?.seasonCrown||0):0;}
 const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','deathRoar','spectralCavalry','abyssJudgment'];
 let soulTimers=[], soulDrops=[], roarBuffTime=0;

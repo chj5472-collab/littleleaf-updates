@@ -107,7 +107,7 @@ check('druid choice card selects the correct advancement and survives save initi
   assert.equal(currentJobName(p),'드루이드');assert.equal(menuOpen,null);initJobState();save();
   assert.equal(readCharacterSlot(activeCharacterSlot,true).p.secondJob,'druid');
   restoreCharacterSlot(activeCharacterSlot,true);initializeCharacterState();assert.equal(isDruid(),true);
-  assert.equal(p.equipment.weapon,'staff');assert.deepEqual(activeJobSkills(),['magicBolt','fireball','frostNova','meteor','druidLinkBeam','druidThorn']);
+  assert.equal(p.equipment.weapon,'staff');assert.deepEqual(activeJobSkills(),['magicBolt','fireball','frostNova','meteor','druidLinkBeam','druidThorn','druidRafflesia']);
  }
  p.secondJob=null;p.kingTokens=0;p.map=KING_WELCOME;menuOpen='secondJob';chooseAdvancement('druid');assert.equal(p.secondJob,null,'Normal advancement requirements still apply');
 `);

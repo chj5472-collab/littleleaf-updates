@@ -243,8 +243,8 @@
   "dist/fighter.js": "779c17d7b6419fd21448ba46c6fd30f8e6d384d9c81b6b152cc25fa58d92b33a",
   "dist/game.js": "c13b48053fb391a2133c24a37fd3a10369b540c87568095b8ff9dd47a5db0708",
   "dist/index.html": "2b928739c0db4ecc659167192e71abc24d0b4384e09b5e3d797274d9b1413f20",
-  "dist/jobs-data.js": "67ee8cec34a2b9b22b2b447e7273db538661b312971c2ff4d7c9cf63c763da1e",
-  "dist/jobs.js": "d3b2bf4c5f76458d47e27301237fb7bb559f513121ace55b5354fabf7dc374cb",
+  "dist/jobs-data.js": "8be4f5c2fc1786176e98ba56e0a38d58811c152d0ac858282f374c3abbf10950",
+  "dist/jobs.js": "a2f61ddce6656796f185692f1607b7e0f29f88feb3bce06f7029d5f075382d83",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "82119b973ef3266bc4df1a902a6ce738d79f68f4f50215032abe3e72ac4abdde",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
@@ -259,7 +259,7 @@
   "dist/assets/elemental-master/vortex-2.webp": "6214CBAE62C61EB7A10819343C30F6AA7D54A1FA30C63FE14BF43A4A00DCF6F2",
   "dist/assets/elemental-master/vortex-3.webp": "9EEBA72B6ADA0D2D26AE6E0DDF6576813B5AEB5BA71B6F2295A7E30C23EB10E6",
   "dist/elemental-vortex.js": "9878343441145e215da8b8ef390bda9c12ea6a8f101698be9c06dfc35eafc2b4",
-  "dist/druid.js": "943495d6309c42ed68d94bb322ed3ff4feaf5fe27cab1c983567b625f046f2d8",
+  "dist/druid.js": "274ace8eaa77eb831360b4441c246524be4f7486ace17b6cbead75d477dad367",
   "dist/assets/druid/male-portrait.webp": "5668e593269c5e6f90c565dd3bdb9074ac41a8f33608f19b53b99b1bd69c0896",
   "dist/assets/druid/female-portrait.webp": "fd183e3e279229f2252b77c503d1012ea2eb6f23c90f907f8abbcbf74d7fd67e",
   "dist/assets/druid/female-idle.webp": "c23f4e6dab11fd5c02211b42df01ff580a0f088c24bd31ccec845e41d328e072",
@@ -295,10 +295,11 @@
   "dist/assets/druid/link-beam/giant-flower.png": "7be958ea504ec5270649c5b4fe5c42c04870443f5de6d6d9f8b9778de51e78a1",
   "dist/assets/druid/link-beam/female-cast.png": "fbb2334f24be7b78b80ca61a46eeb0ce93b437fcd89892b372e95bbcb35c3917",
   "dist/assets/druid/link-beam/beam-effects.png": "9a81d23e42c676ca0c9d0030ca110bcbb79c89d80eee35080efd68fcacadaf31",
-  "dist/druid-thorn.js": "5eedc4804713807aaac0d60dc8bad590f89cc697bc3310eb6b8f880d9bf73e0a",
+  "dist/druid-thorn.js": "f014f7ac7cdae248ff301059dc7710c67cff6a5a9f4cbd1ac8f5a6519fbe1a2a",
   "dist/assets/druid/thorn/female-cast.webp": "f7074b49d07c30ff6e65560488a710e69213c3d9b3d29328e2d099d44cdb9620",
   "dist/assets/druid/thorn/male-cast.webp": "604dcc3667bfb3d705fed98022dd30eafe076c8c0446cbd611e3050794b20c0a",
   "dist/assets/druid/thorn/thorn-effects.webp": "6ff55500054a52e3e612bea51e7bd9daf9631c7fde08af0deac6d954e4dca838",
   "dist/assets/druid/thorn/thorn-plant.webp": "dfefda0e60eaf6bb23c402d9855c303bc926f1695e024606c52919285bf8537f",
-  "dist/assets/druid/thorn/icon.webp": "4f5a132efe532a93d6369e5190efa7669a10dadc3e96528c71dfec48e36b9600"
+  "dist/assets/druid/thorn/icon.webp": "4f5a132efe532a93d6369e5190efa7669a10dadc3e96528c71dfec48e36b9600",
+  "dist/assets/druid/rafflesia.webp": "39ca49ac7007e466dcc176f23db8cb1334cfaa936623708b61c6dccd7cadd5ab"
 }

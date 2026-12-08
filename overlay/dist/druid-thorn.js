@@ -3,6 +3,7 @@ const thornArt = {"textures":{"male-cast":{"src":"assets/druid/thorn/male-cast.w
 const thornPlants=[], thornShots=[], thornFx=[], thornImages=new Map();
 let thornOwner, thornMap, thornSlot;
 function clearThorns(){
+ raffFlower=null;raffPoison.clear();
  thornPlants.length=thornShots.length=thornFx.length=0;
  thornOwner=p; thornMap=p.map; thornSlot=activeCharacterSlot;
 }
@@ -75,12 +76,12 @@ function advanceThorns(dt){
 }
 function updateThorn(dt){
  thornContext();
- if(!started||!isDruid()||!p.jobSkills?.druidThorn||p.hp<=0){clearThorns();return;}
+ if(!started||!isDruid()||(!p.jobSkills?.druidThorn&&!p.jobSkills?.druidRafflesia)||p.hp<=0){clearThorns();return;}
  if(menuOpen||window.leafLoading||action?.cutin||!Number.isFinite(dt))return;
- for(let left=Math.min(dt,60);left>1e-8;left-=.025)advanceThorns(Math.min(left,.025));
+ for(let left=Math.min(dt,60);left>1e-8;left-=.025){const step=Math.min(left,.025);advanceThorns(step);advanceRafflesia(step);}
 }
 function drawThorn(){
- thornContext();
+ thornContext();drawRafflesia();
  for(const plant of thornPlants){
   const since=plant.age-plant.lastShot;
   const [clip,age]=plant.age<.8?['plantGrow',plant.age]:plant.age>=19.6?['plantFade',plant.age-19.6]:since<.5?['plantFire',since+.15]:['plantIdle',plant.age];
@@ -88,4 +89,68 @@ function drawThorn(){
  }
  for(const shot of thornShots)paintThorn(ctx,'thornFlight',shot.age,shot.x,shot.y,18,1,shot.angle);
  for(const fx of thornFx)paintThorn(ctx,fx.clip,fx.age,fx.x,fx.y,fx.height,fx.dir);
+}
+
+let raffFlower=null;
+const raffPoison=new Map();
+function startRafflesia(cast,rank){
+ thornContext();
+ const point=druidLinkPlacement(cast.dir,{verticalRange:200});
+ raffFlower={...point,age:0,next:1.5,power:druidSummonPower()*(.8+.12*rank)};
+ Object.assign(cast,{duration:1.1,hit:true});
+ leafSound.play('gardenSow');
+}
+function advanceRafflesia(dt){
+ // Resolve an existing tick before a spray landing at the same instant.
+ for(const [enemy,status] of raffPoison){
+  if(!druidLinkLiving(enemy)||status.life!==druidLinkMonsterLife(enemy)){raffPoison.delete(enemy);continue;}
+  status.left-=dt;status.tick-=dt;
+  if(status.tick<=1e-8){
+   damageMob(enemy,'rafflesiaPoison',status.dir,status.power*status.stacks*.2,0,false);
+   status.tick+=.5;
+  }
+  if(status.left<=1e-8||!druidLinkLiving(enemy))raffPoison.delete(enemy);
+ }
+ const flower=raffFlower;if(!flower)return;
+ flower.age+=dt;
+ if(flower.age>=flower.next-1e-8){
+  flower.next+=1.5;leafSound.play('gardenShot');
+  for(const enemy of mobs){
+   if(!druidLinkLiving(enemy))continue;
+   const point=druidLinkTargetPoint(enemy);
+   if(Math.hypot(point.x-flower.x,point.y-flower.y+40)>215)continue;
+   const dir=point.x<flower.x?-1:1;
+   damageMob(enemy,'druidRafflesia',dir,flower.power,0,false);
+   if(!druidLinkLiving(enemy))continue;
+   const life=druidLinkMonsterLife(enemy),old=raffPoison.get(enemy);
+   const status=old?.life===life?old:{life,stacks:0,tick:.5};
+   Object.assign(status,{left:10,dir,power:flower.power,stacks:Math.min(5,status.stacks+1)});
+   raffPoison.set(enemy,status);
+  }
+ }
+ if(flower.age>=15-1e-8)raffFlower=null;
+}
+function drawRafflesia(){
+ const f=raffFlower;
+ if(f){
+  const src='assets/druid/rafflesia.webp';
+  if(!thornImages.has(src)){const im=new Image();im.src=src;thornImages.set(src,im);}
+  const im=thornImages.get(src),phase=f.age%1.5;
+  const frame=f.age<.2?0:f.age<.45?1:phase>1.35?4:phase>1.2?3:f.age>=1.5&&phase<.18?5:f.age>=1.5&&phase<.43?6:2;
+  if(im.complete&&im.naturalWidth)ctx.drawImage(im,frame%4*160,Math.floor(frame/4)*160,160,160,f.x-73,f.y-137,146,146);
+  if(f.age>=1.5&&phase<.55){
+   const t=phase/.55;ctx.save();ctx.globalAlpha=.75*(1-t);
+   for(let i=0;i<48;i++){
+    const a=i*2.39996,r=215*t*(.65+.35*(i%7)/6);
+    ctx.fillStyle=i%4?'#c1de47':'#9666a5';
+    ctx.fillRect(f.x+Math.cos(a)*r,f.y-40+Math.sin(a)*r,3+i%5,3+i%5);
+   }
+   ctx.restore();
+  }
+ }
+ for(const [enemy,s] of raffPoison){
+  const at=druidLinkTargetPoint(enemy);ctx.save();ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+  ctx.fillStyle='#301536';ctx.fillText('독 ×'+s.stacks,at.x+1,enemy.y-monsterHitHeight(enemy)-7);
+  ctx.fillStyle='#c1ed64';ctx.fillText('독 ×'+s.stacks,at.x,enemy.y-monsterHitHeight(enemy)-8);ctx.restore();
+ }
 }
