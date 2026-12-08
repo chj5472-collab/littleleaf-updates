@@ -105,7 +105,7 @@ function chooseAdvancement(id){
   p.jobSkills.soulHarvest=0;
  }
  else if(isElementalMaster()){p.equipment={...p.equipment,weapon:'distanceStaff'};p.burstIndex=0;resetSeasonCrown();for(const id of elementalSkills)p.jobSkills[id]=0;}
-  else if(isDruid()){p.equipment={...p.equipment,weapon:'staff'};p.jobSkills.druidGarden=0;resetSeasonCrown();resetDruidState();resetDruidGarden();}
+  else if(isDruid()){p.equipment={...p.equipment,weapon:'staff'};for(const id of druidSkills)p.jobSkills[id]=0;resetSeasonCrown();resetDruidState();resetDruidGarden();resetDruidLink();}
  else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
  else {p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);
@@ -125,7 +125,21 @@ $('resetCharacter').onclick=()=>{capturing=null;refreshMenus();$('resetConfirmat
 $('cancelReset').onclick=()=>{$('resetConfirmation').hidden=true;$('resetCharacter').focus();};
 $('confirmReset').onclick=resetCharacter;
 
+let druidLinkIconData='';
 function jobSkillIcon(id){
+ if(id==='druidLinkBeam'){
+  if(druidLinkIconData)return druidLinkIconData;
+  const image=druidLinkImage(DRUID_LINK_ART.icon.imageId);
+  if(image?.complete&&image.naturalWidth){
+   const {x,y,w,h}=DRUID_LINK_ART.icon.sourceRect;
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+   const g=canvas.getContext('2d'),size=116,scale=Math.min(size/w,size/h);
+   g.imageSmoothingEnabled=false;
+   g.drawImage(image,x,y,w,h,(128-w*scale)/2,(128-h*scale)/2,w*scale,h*scale);
+   druidLinkIconData=canvas.toDataURL('image/png');
+   return druidLinkIconData;
+  }
+ }
  return 'assets/'+(JOB_SKILLS[id]?.icon||id)+'.webp';
 }
 let jobCardsKey='';
@@ -144,7 +158,7 @@ function refreshJobPanel(){
 
  const ids=second?jobSkillIds().filter(id=>!job.skills.includes(id)):job.skills,cardsKey=ids.join(',');
  if(jobCardsKey!==cardsKey){$('jobCards').replaceChildren();for(const id of ids){const def=JOB_SKILLS[id],card=document.createElement('article');card.id='jobcard-'+id;card.className='skill-card';card.innerHTML='<img src="'+jobSkillIcon(id)+'" alt=""><div><h3>'+def.name+'<span class="rank-label"></span></h3><div class="skill-meta"></div></div><button class="invest-button" aria-label="'+def.name+' 1포인트 투자"></button>';if(def.type==='active')wireSkillIcon(card,id);card.querySelector('button').onclick=()=>learnJobSkill(id);$('jobCards').append(card);}jobCardsKey=cardsKey;}
- for(const id of ids){const def=JOB_SKILLS[id],rank=p.jobSkills[id]||0,card=$('jobcard-'+id),button=card.querySelector('button');card.querySelector('.rank-label').textContent=rank+' / '+def.max;card.querySelector('.skill-meta').textContent='Lv.'+def.min+' · '+(def.type==='passive'?'패시브':'MP '+def.mp+' · '+def.cd+'초')+' · '+def.desc(Math.max(1,rank));const required=qiRequiredLevel(id,rank+1);button.disabled=p.level<required||rank>=def.max||(second?advancementPoints():jobPoints())<1;button.textContent=rank>=def.max?'MAX':p.level<required?'Lv.'+required:'＋ 1 SP';card.querySelector('img').style.filter=rank?'':'grayscale(1)';}
+ for(const id of ids){const def=JOB_SKILLS[id],rank=p.jobSkills[id]||0,card=$('jobcard-'+id),button=card.querySelector('button');card.querySelector('.rank-label').textContent=rank+' / '+def.max;card.querySelector('.skill-meta').textContent='Lv.'+def.min+' · '+(def.type==='passive'?'패시브':'MP '+def.mp+' · '+def.cd+'초')+' · '+def.desc(Math.max(1,rank));const required=qiRequiredLevel(id,rank+1);button.disabled=p.level<required||rank>=def.max||(second?advancementPoints():jobPoints())<1;button.textContent=rank>=def.max?'MAX':p.level<required?'Lv.'+required:'＋ 1 SP';const icon=card.querySelector('img'),path=jobSkillIcon(id);if(icon.getAttribute('src')!==path)icon.src=path;icon.style.filter=rank?'':'grayscale(1)';}
 }
 function updateJobSlots(){const skills=activeJobSkills();$('jobSlots').hidden=!p.job;for(let i=0;i<5;i++){const slot=$('jobslot'+(i+1)),id=skills[i];slot.hidden=!id;let timer=$('quickBuff'+i);if(timer)timer.hidden=true;if(!id||!p.job)continue;const def=JOB_SKILLS[id],rank=p.jobSkills[id],cd=jobCooldowns[id]||0,img=slot.querySelector('img');const path=jobSkillIcon(id);if(img.getAttribute('src')!==path)img.src=path;slot.classList.toggle('locked',!rank);slot.classList.toggle('cooling',cd>0);slot.querySelector('.slot-state').textContent=rank?(cd>0?cd.toFixed(1):''):'·';
  if(!timer){timer=document.createElement('span');timer.className='buff-clock';timer.id='quickBuff'+i;$('quickBuffs').append(timer);}

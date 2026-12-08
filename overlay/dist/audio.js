@@ -190,6 +190,8 @@ const leafSound=(()=>{
  const lastVortexCue=Object.fromEntries(Object.keys(vortexCueGap).map(name=>[name,-Infinity]));
  const gardenCueGap={gardenSow:.10,gardenAbsorb:.06,gardenBloom:.08,gardenShot:.065};
  const lastGardenCue=Object.fromEntries(Object.keys(gardenCueGap).map(name=>[name,-Infinity]));
+ const linkCueGap={linkFlowerSummon:.16,linkBeamPierce:.05,linkBeamLock:.06,linkBeamTick:.08,linkBeamFade:.12};
+ const lastLinkCue=Object.fromEntries(Object.keys(linkCueGap).map(name=>[name,-Infinity]));
  let lastElementImpact=-1;
  function play(name){
   if(!ctx||ctx.state!=='running'||!prefs.effects||document.hidden)return;
@@ -200,6 +202,12 @@ const leafSound=(()=>{
    if(at+.000001<lastGardenCue[name]+gardenGap)return;
    lastGardenCue[name]=at;
   }
+  // Co-located contacts share a light pulse; each of the three launches remains independent.
+  const linkGap=linkCueGap[name];
+  if(linkGap){
+   if(at+.000001<lastLinkCue[name]+linkGap)return;
+   lastLinkCue[name]=at;
+  }
   // One elemental sound belongs to the cast, independently of its target count.
   const vortexGap=vortexCueGap[name];
   if(vortexGap){
@@ -207,6 +215,39 @@ const leafSound=(()=>{
    lastVortexCue[name]=at;
   }
   switch(name){
+  case 'linkFlowerSummon':
+   lowImpact(at,.32,110,55,.065);
+   noiseBurst(at,.42,430,.052,'bandpass',.09,1500,650);
+   for(const [i,note] of [72,79,84,91].entries())tone(note,at+i*.045,.34-i*.02,.032-i*.003,'sine',effects,.025);
+   return;
+  case 'linkBeamFire':
+   lowImpact(at,.17,1600,430,.16);
+   noiseBurst(at,.18,1900,.11,'bandpass',.006,4300,1200);
+   tone(86,at+.008,.19,.052,'sine',effects,.005);
+   tone(98,at+.018,.12,.021,'triangle',effects,.004);
+   return;
+  case 'linkBeamPierce':
+   noiseBurst(at,.085,3200,.042,'highpass',.003,5000,2200);
+   tone(103,at,.07,.018,'sine',effects,.003);
+   lowImpact(at,.055,950,480,.035);
+   return;
+  case 'linkBeamLock':
+   lowImpact(at,.08,740,330,.052);
+   tone(84,at,.14,.036,'sine',effects,.004);
+   tone(91,at+.018,.16,.022,'triangle',effects,.008);
+   noiseBurst(at,.10,1700,.028,'bandpass',.006,2800,1000);
+   return;
+  case 'linkBeamTick':
+   tone(88,at,.085,.014,'sine',effects,.007);
+   tone(95,at+.012,.075,.009,'sine',effects,.008);
+   noiseBurst(at,.055,2100,.012,'bandpass',.008,3000,1700);
+   lowImpact(at,.07,620,420,.018);
+   return;
+  case 'linkBeamFade':
+   noiseBurst(at,.26,2200,.026,'bandpass',.035,3200,600);
+   tone(93,at,.18,.016,'sine',effects,.02);
+   tone(86,at+.055,.20,.012,'sine',effects,.02);
+   return;
   case 'gardenSow':
    lowImpact(at,.12,260,120,.04);
    noiseBurst(at,.10,500,.035,'lowpass',.012,800,340);

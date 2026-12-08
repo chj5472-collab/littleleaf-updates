@@ -1,0 +1,467 @@
+'use strict';
+
+// A cast owns one rooted flower. Each travelling head owns its hit set, and a
+// completed link owns exactly two living monster references (never the flower).
+let druidLinkFlowers = [], druidLinkBolts = [], druidLinkTethers = [];
+let druidLinkImpacts = [], druidLinkFades = [];
+let druidLinkMap = null, druidLinkOwner = null, druidLinkSlot = null;
+let druidLinkClock = 0, druidLinkNextId = 1, druidLinkLastTickSound = -Infinity;
+let druidLinkMonsterLives = new WeakMap();
+const druidLinkImageCache = new Map();
+const DRUID_LINK_SHOT_TIMES = Object.freeze([.96, 1.22, 1.48]);
+
+function druidLinkRank() {
+ return typeof isDruid === 'function' && isDruid() ?
+  Math.max(0, Math.min(5, Math.floor(Number(p.jobSkills?.druidLinkBeam) || 0))) : 0;
+}
+
+function druidLinkSettings(rank = druidLinkRank()) {
+ rank = Math.max(0, Math.min(5, Math.floor(Number(rank) || 0)));
+ return {rank, duration: 1.8, shotTimes: DRUID_LINK_SHOT_TIMES, flowerHeight: 178,
+  flowerLife: 2.7, flowerFade: .28, speed: 1100, range: 950, chainRange: 480,
+  verticalRange: 180, hitPadding: 6, tickInterval: .4, tetherDuration: 3,
+  impactMultiplier: (60 + 12 * rank) / 100, tickMultiplier: (12 + 3 * rank) / 100};
+}
+
+function druidLinkImage(id) {
+ const definition = DRUID_LINK_ART.textures[id];
+ if (!definition || typeof Image === 'undefined') return null;
+ if (!druidLinkImageCache.has(id)) {
+  const image = new Image();
+  image.src = definition.src;
+  druidLinkImageCache.set(id, image);
+ }
+ return druidLinkImageCache.get(id);
+}
+
+function druidLinkImages() {
+ return Object.keys(DRUID_LINK_ART.textures).map(druidLinkImage).filter(Boolean);
+}
+
+function druidLinkFrame(name, seconds, loop = false) {
+ const clip = DRUID_LINK_ART.clips[name];
+ let elapsed = Math.max(0, Number(seconds) || 0) * 1000;
+ if (loop && clip.durationMs > 0) elapsed %= clip.durationMs;
+ for (let index = 0; index < clip.frames.length; index++) {
+  elapsed -= clip.frames[index].durationMs;
+  if (elapsed < -1e-6) return index;
+ }
+ return clip.frames.length - 1;
+}
+
+function druidLinkCue(name) {
+ if (typeof leafSound !== 'undefined' && typeof leafSound.play === 'function') leafSound.play(name);
+}
+
+function resetDruidLink() {
+ druidLinkFlowers.length = druidLinkBolts.length = druidLinkTethers.length = 0;
+ druidLinkImpacts.length = druidLinkFades.length = 0;
+ druidLinkClock = 0; druidLinkNextId = 1; druidLinkLastTickSound = -Infinity;
+ druidLinkMonsterLives = new WeakMap();
+ druidLinkMap = p?.map ?? null;
+ druidLinkOwner = p;
+ druidLinkSlot = activeCharacterSlot;
+}
+
+function druidLinkContext() {
+ if (druidLinkMap !== p.map || druidLinkOwner !== p || druidLinkSlot !== activeCharacterSlot) {
+  resetDruidLink();
+ }
+}
+
+function druidLinkLiving(monster) {
+ return !!monster && monster.alive && monster.hp > 0 && mobs.includes(monster);
+}
+
+function druidLinkMonsterLife(monster) { return druidLinkMonsterLives.get(monster) || 0; }
+
+// damageMob calls this on death before a pooled monster can respawn in the same
+// outer update. Position, HP and object identity cannot safely identify a life.
+function invalidateDruidLinkMonster(monster) {
+ if (monster) druidLinkMonsterLives.set(monster, druidLinkMonsterLife(monster) + 1);
+}
+
+function druidLinkTargetPoint(monster) {
+ return {x: monster.x, y: monster.y - monsterHitHeight(monster) * .5};
+}
+
+function druidLinkGround() {
+ if (Math.abs(Number(p.vy) || 0) > .01) return null;
+ if (Math.abs(p.y - GROUND) <= 1) return {x: 0, y: GROUND, w: WORLD, ground: true};
+ return platforms.find(ledge => Number.isFinite(ledge.x) && Number.isFinite(ledge.y) &&
+  ledge.w > 0 && Math.abs(p.y - ledge.y) <= 1 && p.x > ledge.x - 12 && p.x < ledge.x + ledge.w + 12) || null;
+}
+
+function canStartDruidLinkSkill() {
+ return !!(started && !menuOpen && p.hp > 0 && druidLinkRank() && druidLinkGround());
+}
+
+function druidLinkPlacement(dir, settings) {
+ const ground = druidLinkGround();
+ if (!ground) return null;
+ let distance = 76;
+ // A close frontal monster must not be skipped just because this flower is large.
+ // The blossom core protrudes about 18 pixels beyond its root at this scale.
+ for (const monster of mobs) {
+  if (!druidLinkLiving(monster) || Math.abs(monster.y - p.y) > settings.verticalRange) continue;
+  const forward = (monster.x - p.x) * dir;
+  if (forward <= 0) continue;
+  const half = monsterHitHalfWidth(monster, monsterHitHeight(monster));
+  distance = Math.min(distance, Math.max(4, forward - half - 26));
+ }
+ let x = Math.max(1, Math.min(WORLD - 1, p.x + dir * distance));
+ let y = ground.y;
+ if (!ground.ground) {
+  const inset = Math.min(2, ground.w / 4);
+  const onLedge = Math.max(ground.x + inset, Math.min(ground.x + ground.w - inset, x));
+  if ((onLedge - p.x) * dir >= -1e-6) x = Math.max(1, Math.min(WORLD - 1, onLedge));
+  else y = GROUND;
+ }
+ return {x, y};
+}
+
+function startDruidLinkSkill(cast) {
+ if (cast?.kind !== 'druidLinkBeam' || !canStartDruidLinkSkill()) return false;
+ druidLinkContext();
+ const settings = druidLinkSettings(), dir = cast.dir < 0 ? -1 : 1;
+ const point = druidLinkPlacement(dir, settings);
+ if (!point) return false;
+ const gender = custom.gender === 'female' ? 'female' : 'male';
+ const power = Math.max(0, Number(basicPower()) || 0);
+ const flower = {id: druidLinkNextId++, map: p.map, owner: p, slot: activeCharacterSlot,
+  ...point, dir, gender, power, settings, casterX: p.x, casterY: p.y,
+  bornAt: druidLinkClock, age: 0, nextShot: 0, shots: 0};
+ // The cooldown normally outlasts every flower; this also enforces the visual
+ // count when a developer or a future cooldown-reset effect starts another cast.
+ druidLinkFlowers.length = 0;
+ druidLinkFlowers.push(flower);
+ Object.assign(cast, {hit: true, duration: settings.duration, druidLink: true,
+  linkGender: gender, linkFlowerId: flower.id, linkPower: power,
+  linkMap: p.map, linkOwner: p, linkSlot: activeCharacterSlot});
+ if (typeof resetDruidState === 'function') resetDruidState();
+ druidLinkCue('linkFlowerSummon');
+ return true;
+}
+
+function druidLinkFlowerVisual(flower, age = flower.age) {
+ // The first 80 ms of the firing clip is anticipation. Its second frame is the
+ // actual flash, exactly when the independently timed moving head is released.
+ for (let shot = flower.settings.shotTimes.length - 1; shot >= 0; shot--) {
+  const begin = flower.settings.shotTimes[shot] - .08;
+  if (age >= begin - 1e-8) return {name: 'flowerFire', index: druidLinkFrame('flowerFire', age - begin)};
+ }
+ return {name: 'flowerGrow', index: druidLinkFrame('flowerGrow', age)};
+}
+
+function druidLinkFlowerPoint(flower, age = flower.age) {
+ const visual = druidLinkFlowerVisual(flower, age);
+ const clip = DRUID_LINK_ART.clips[visual.name], frame = clip.frames[visual.index];
+ const unit = flower.settings.flowerHeight / clip.referenceHeight;
+ const muzzle = frame.muzzleAnchor || frame.anchor;
+ return {x: flower.x + flower.dir * (muzzle.x - frame.anchor.x) * unit,
+  y: flower.y + (muzzle.y - frame.anchor.y) * unit};
+}
+
+function druidLinkTargetAllowed(bolt, monster) {
+ if (!druidLinkLiving(monster) || bolt.hitSet.has(monster) ||
+  (monster.x - bolt.casterX) * bolt.dir <= 0 ||
+  Math.abs(monster.y - bolt.flower.y) > bolt.settings.verticalRange) return false;
+ const half = monsterHitHalfWidth(monster, monsterHitHeight(monster));
+ // A very close enemy may overlap the core; allow its body in front of the head
+ // while keeping the flight itself forward, even when aiming steeply downward.
+ if ((monster.x - bolt.x) * bolt.dir + half + bolt.settings.hitPadding < -1e-6) return false;
+ if (bolt.first) {
+  if ((monster.x - bolt.first.x) * bolt.dir < -1e-6 ||
+   Math.abs(monster.y - bolt.first.y) > bolt.settings.verticalRange) return false;
+  const a = druidLinkTargetPoint(bolt.first), b = druidLinkTargetPoint(monster);
+  if (Math.hypot(a.x - b.x, a.y - b.y) > bolt.settings.chainRange) return false;
+ }
+ return true;
+}
+
+function druidLinkAcquireTarget(bolt) {
+ let best = null, bestDistance = Infinity;
+ for (const monster of mobs) {
+  if (!druidLinkTargetAllowed(bolt, monster)) continue;
+  const point = druidLinkTargetPoint(monster);
+  const distance = Math.hypot(point.x - bolt.x, point.y - bolt.y);
+  if (distance + bolt.travelled > bolt.settings.range + 1e-6 || distance >= bestDistance) continue;
+  best = monster; bestDistance = distance;
+ }
+ return best;
+}
+
+function druidLinkAim(bolt) {
+ if (!druidLinkTargetAllowed(bolt, bolt.target)) bolt.target = druidLinkAcquireTarget(bolt);
+ if (bolt.target) {
+  const point = druidLinkTargetPoint(bolt.target);
+  const dx = bolt.dir * Math.max(.5, (point.x - bolt.x) * bolt.dir);
+  const dy = point.y - bolt.y, length = Math.hypot(dx, dy);
+  bolt.vx = dx / length * bolt.settings.speed;
+  bolt.vy = dy / length * bolt.settings.speed;
+ } else if (!Number.isFinite(bolt.vx) || !Number.isFinite(bolt.vy)) {
+  bolt.vx = bolt.dir * bolt.settings.speed; bolt.vy = 0;
+ }
+ bolt.angle = Math.atan2(bolt.vy, bolt.vx);
+}
+
+function releaseDruidLinkBolt(flower, shot) {
+ const origin = druidLinkFlowerPoint(flower, flower.settings.shotTimes[shot]);
+ const bolt = {id: druidLinkNextId++, flowerId: flower.id, flower,
+  map: flower.map, dir: flower.dir, settings: flower.settings,
+  casterX: flower.casterX, casterY: flower.casterY,
+  x: origin.x, y: origin.y, originX: origin.x, originY: origin.y,
+  power: flower.power, impactPower: flower.power * flower.settings.impactMultiplier,
+  tickPower: flower.power * flower.settings.tickMultiplier,
+  bornAt: flower.bornAt + flower.settings.shotTimes[shot], age: 0, shot,
+  first: null, firstLife: null, contacts: 0, hitSet: new Set(), target: null, travelled: 0};
+ druidLinkAim(bolt);
+ druidLinkBolts.push(bolt);
+ flower.shots++;
+ druidLinkCue('linkBeamFire');
+ return bolt;
+}
+
+// Slab intersection returns the chronological contact fraction, so a fast head
+// cannot skip a narrow enemy or hit a farther enemy first because of array order.
+function druidLinkSegmentContact(monster, x0, y0, x1, y1, padding) {
+ const height = monsterHitHeight(monster), half = monsterHitHalfWidth(monster, height);
+ const low = [monster.x - half - padding, monster.y - height - padding];
+ const high = [monster.x + half + padding, monster.y + padding];
+ const from = [x0, y0], delta = [x1 - x0, y1 - y0];
+ let enter = 0, leave = 1;
+ for (let axis = 0; axis < 2; axis++) {
+  if (Math.abs(delta[axis]) < 1e-10) {
+   if (from[axis] < low[axis] || from[axis] > high[axis]) return null;
+  } else {
+   let a = (low[axis] - from[axis]) / delta[axis];
+   let b = (high[axis] - from[axis]) / delta[axis];
+   if (a > b) [a, b] = [b, a];
+   enter = Math.max(enter, a); leave = Math.min(leave, b);
+   if (enter > leave + 1e-9) return null;
+  }
+ }
+ return enter >= 0 && enter <= 1 ? enter : null;
+}
+
+function druidLinkFirstStillValid(bolt) {
+ if (!bolt.first) return false;
+ if (!druidLinkLiving(bolt.first) || druidLinkMonsterLife(bolt.first) !== bolt.firstLife) {
+  bolt.first = null; bolt.firstLife = null; bolt.target = null;
+  return false;
+ }
+ return true;
+}
+
+function lockDruidLinkBolt(bolt, second, at) {
+ const a = bolt.first, b = second;
+ if (!druidLinkFirstStillValid(bolt) || !druidLinkLiving(b) || a === b) return false;
+ const tether = {id: druidLinkNextId++, boltId: bolt.id, flowerId: bolt.flowerId,
+  a, b, aLife: druidLinkMonsterLife(a), bLife: druidLinkMonsterLife(b), dir: bolt.dir, power: bolt.tickPower,
+  settings: bolt.settings, bornAt: at, age: 0, ticks: 0,
+  nextTick: bolt.settings.tickInterval,
+  lastA: druidLinkTargetPoint(a), lastB: druidLinkTargetPoint(b)};
+ druidLinkTethers.push(tether);
+ druidLinkCue('linkBeamLock');
+ return true;
+}
+
+function advanceDruidLinkBolt(bolt, dt, at) {
+ druidLinkFirstStillValid(bolt);
+ let remaining = dt, elapsed = 0, contacts = 0;
+ while (remaining > 1e-9 && contacts <= mobs.length) {
+  druidLinkAim(bolt);
+  const distance = Math.min(bolt.settings.speed * remaining, bolt.settings.range - bolt.travelled);
+  if (distance <= 1e-6) return false;
+  const travelTime = distance / bolt.settings.speed;
+  const x1 = bolt.x + bolt.vx * travelTime, y1 = bolt.y + bolt.vy * travelTime;
+  let closest = null, fraction = Infinity;
+  for (const monster of mobs) {
+   if (!druidLinkTargetAllowed(bolt, monster)) continue;
+   const contact = druidLinkSegmentContact(monster, bolt.x, bolt.y, x1, y1, bolt.settings.hitPadding);
+   if (contact !== null && contact < fraction) { closest = monster; fraction = contact; }
+  }
+  if (!closest) {
+   bolt.x = x1; bolt.y = y1; bolt.travelled += distance;
+   elapsed += travelTime; remaining -= travelTime;
+   break;
+  }
+  const used = travelTime * fraction;
+  bolt.x += bolt.vx * used; bolt.y += bolt.vy * used;
+  bolt.travelled += distance * fraction;
+  elapsed += used; remaining = Math.max(0, remaining - used);
+  const hitAt = at + elapsed;
+  bolt.hitSet.add(closest); bolt.contacts++; contacts++;
+  druidLinkImpacts.push({x: bolt.x, y: bolt.y, angle: bolt.angle, bornAt: hitAt, age: 0});
+  const hadFirst = druidLinkFirstStillValid(bolt);
+  damageMob(closest, 'druidLinkBeam', bolt.dir, bolt.impactPower, 0, false);
+  druidLinkCue('linkBeamPierce');
+  if (bolt.contacts >= 2) {
+   // Count contacts separately from living endpoints. The second contact ends
+   // this head even if its first target died; it can never rebase into B -> C.
+   if (hadFirst && druidLinkFirstStillValid(bolt) && druidLinkLiving(closest)) {
+    lockDruidLinkBolt(bolt, closest, hitAt);
+   }
+   return false;
+  } else if (druidLinkLiving(closest)) {
+   bolt.first = closest; bolt.firstLife = druidLinkMonsterLife(closest);
+  }
+  bolt.target = null;
+  // A contact may happen at t=0 inside overlapping bodies. hitSet guarantees
+  // progress without a spatial jump that could otherwise skip the next body.
+ }
+ bolt.age = at + dt - bolt.bornAt;
+ return bolt.travelled < bolt.settings.range - 1e-6 && bolt.age < 2;
+}
+
+function druidLinkEndpointsValid(tether) {
+ if (!druidLinkLiving(tether.a) || !druidLinkLiving(tether.b) || tether.a === tether.b ||
+  druidLinkMonsterLife(tether.a) !== tether.aLife || druidLinkMonsterLife(tether.b) !== tether.bLife) return false;
+ return true;
+}
+
+function endDruidLinkTether(tether, at) {
+ druidLinkFades.push({a: {...tether.lastA}, b: {...tether.lastB}, bornAt: at, age: 0});
+ druidLinkCue('linkBeamFade');
+}
+
+function advanceDruidLinkTether(tether, until) {
+ if (!druidLinkEndpointsValid(tether)) { endDruidLinkTether(tether, until); return false; }
+ tether.lastA = druidLinkTargetPoint(tether.a); tether.lastB = druidLinkTargetPoint(tether.b);
+ tether.age = until - tether.bornAt;
+ const through = Math.min(tether.age, tether.settings.tetherDuration);
+ while (tether.nextTick <= through + 1e-8) {
+  if (!druidLinkEndpointsValid(tether)) { endDruidLinkTether(tether, until); return false; }
+  const tickAt = tether.bornAt + tether.nextTick;
+  // Keep normal hit flash / reward / boss handling without perpetual knockback.
+  for (const monster of [tether.a, tether.b]) {
+   const knock = monster.knock, stun = monster.stun, strike = monster.oniStrike;
+   damageMob(monster, 'druidLinkBeam', tether.dir, tether.power, 0, false);
+   if (monster.alive) {
+    monster.knock = knock; monster.stun = stun; monster.oniStrike = strike;
+   }
+  }
+  tether.ticks++;
+  tether.nextTick = (tether.ticks + 1) * tether.settings.tickInterval;
+  if (tickAt - druidLinkLastTickSound >= .08 - 1e-8) {
+   druidLinkLastTickSound = tickAt; druidLinkCue('linkBeamTick');
+  }
+  if (!druidLinkEndpointsValid(tether)) { endDruidLinkTether(tether, tickAt); return false; }
+ }
+ if (tether.age >= tether.settings.tetherDuration - 1e-8) {
+  endDruidLinkTether(tether, tether.bornAt + tether.settings.tetherDuration); return false;
+ }
+ return true;
+}
+
+function updateDruidLink(dt) {
+ druidLinkContext();
+ if (!started || !druidLinkRank() || p.hp <= 0) { resetDruidLink(); return; }
+ if (menuOpen || (typeof window !== 'undefined' && window.leafLoading) || action?.cutin) return;
+ if (!(dt > 0) || !Number.isFinite(dt)) return;
+ let remaining = Math.min(dt, 60);
+ while (remaining > 1e-8) {
+  if (!druidLinkFlowers.length && !druidLinkBolts.length && !druidLinkTethers.length &&
+   !druidLinkImpacts.length && !druidLinkFades.length) { druidLinkClock += remaining; break; }
+  let step = Math.min(.025, remaining);
+  for (const flower of druidLinkFlowers) {
+   const event = flower.settings.shotTimes[flower.nextShot];
+   if (event !== undefined) {
+    const gap = flower.bornAt + event - druidLinkClock;
+    if (gap > 1e-8) step = Math.min(step, gap);
+   }
+  }
+  const end = druidLinkClock + step;
+  druidLinkBolts = druidLinkBolts.filter(bolt => advanceDruidLinkBolt(bolt, step, druidLinkClock));
+  druidLinkTethers = druidLinkTethers.filter(tether => advanceDruidLinkTether(tether, end));
+  druidLinkClock = end; remaining -= step;
+  for (const flower of druidLinkFlowers) {
+   flower.age = end - flower.bornAt;
+   while (flower.nextShot < flower.settings.shotTimes.length &&
+    flower.age >= flower.settings.shotTimes[flower.nextShot] - 1e-8) {
+    releaseDruidLinkBolt(flower, flower.nextShot++);
+   }
+  }
+  druidLinkFlowers = druidLinkFlowers.filter(flower => flower.age < flower.settings.flowerLife);
+  for (const impact of druidLinkImpacts) impact.age = end - impact.bornAt;
+  for (const fade of druidLinkFades) fade.age = end - fade.bornAt;
+  druidLinkImpacts = druidLinkImpacts.filter(impact => impact.age < .24 - 1e-8);
+  druidLinkFades = druidLinkFades.filter(fade => fade.age < .4 - 1e-8);
+ }
+}
+
+function paintDruidLinkFrame(g, name, index, x, y, height, dir = 1, angle = 0, opacity = 1) {
+ const clip = DRUID_LINK_ART.clips[name], frame = clip?.frames[index];
+ const image = clip && druidLinkImage(clip.imageId);
+ if (!frame || !image?.complete || !image.naturalWidth) return false;
+ const rect = frame.sourceRect, unit = height / clip.referenceHeight;
+ g.save(); g.translate(x, y); g.rotate(angle); g.scale(dir, 1);
+ g.globalAlpha *= Math.max(0, Math.min(1, opacity));
+ g.imageSmoothingEnabled = false;
+ g.drawImage(image, rect.x, rect.y, rect.w, rect.h,
+  -frame.anchor.x * unit, -frame.anchor.y * unit, rect.w * unit, rect.h * unit);
+ g.restore();
+ return true;
+}
+
+function paintDruidLinkSegment(g, name, seconds, a, b, height, opacity = 1) {
+ const clip = DRUID_LINK_ART.clips[name];
+ const frame = clip.frames[druidLinkFrame(name, seconds, clip.loop)];
+ const image = druidLinkImage(clip.imageId), length = Math.hypot(b.x - a.x, b.y - a.y);
+ if (!image?.complete || !image.naturalWidth || length < .1) return false;
+ const rect = frame.sourceRect;
+ const reference = frame.referenceLength || clip.referenceWidth || rect.w;
+ const start = frame.startAnchor || {x: frame.anchor.x - reference / 2, y: frame.anchor.y};
+ g.save(); g.translate(a.x, a.y); g.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+ g.scale(length / reference, height / clip.referenceHeight);
+ g.globalAlpha *= Math.max(0, Math.min(1, opacity));
+ g.imageSmoothingEnabled = false;
+ g.drawImage(image, rect.x, rect.y, rect.w, rect.h, -start.x, -start.y, rect.w, rect.h);
+ g.restore();
+ return true;
+}
+
+function drawDruidLinkCast(g, x, y, scale, walk, pose) {
+ if (pose?.kind !== 'druidLinkBeam' || !isDruid()) return false;
+ const name = (pose.linkGender || (custom.gender === 'female' ? 'female' : 'male')) + 'Cast';
+ const clip = DRUID_LINK_ART.clips[name];
+ const elapsed = Math.max(0, Number(pose.elapsed) || 0) * clip.durationMs / 1000 /
+  Math.max(.001, Number(pose.duration) || 1.8);
+ paintDruidLinkFrame(g, name, druidLinkFrame(name, elapsed), x, y,
+  124 * scale / .85, pose.dir < 0 ? -1 : 1);
+ // Preload owns readiness; never substitute another class's sprite during a cast.
+ return true;
+}
+
+function drawDruidLink() {
+ druidLinkContext();
+ for (const flower of druidLinkFlowers) {
+  const visual = druidLinkFlowerVisual(flower);
+  const opacity = Math.min(1, (flower.settings.flowerLife - flower.age) / flower.settings.flowerFade);
+  paintDruidLinkFrame(ctx, visual.name, visual.index, flower.x, flower.y,
+   flower.settings.flowerHeight, flower.dir, 0, opacity);
+ }
+ for (const fade of druidLinkFades) {
+  paintDruidLinkSegment(ctx, 'dissolve', fade.age, fade.a, fade.b, 28, Math.min(1, (1 - fade.age / .4) * 1.6));
+ }
+ for (const bolt of druidLinkBolts) {
+  const origin = druidLinkFlowerPoint(bolt.flower);
+  paintDruidLinkSegment(ctx, 'tether', bolt.age, origin, bolt, 14, .9);
+  paintDruidLinkFrame(ctx, 'beamHead', druidLinkFrame('beamHead', bolt.age, true),
+   bolt.x, bolt.y, 44, 1, bolt.angle);
+ }
+ for (const tether of druidLinkTethers) {
+  if (!druidLinkEndpointsValid(tether)) continue;
+  const a = druidLinkTargetPoint(tether.a), b = druidLinkTargetPoint(tether.b);
+  const phase = tether.age + (tether.id % 3) * .09;
+  const thickness = 28 * (1 + .055 * Math.sin(phase * 22));
+  paintDruidLinkSegment(ctx, 'tether', phase, a, b, thickness);
+  const frame = druidLinkFrame('endpoint', phase, true);
+  paintDruidLinkFrame(ctx, 'endpoint', frame, a.x, a.y, 52);
+  paintDruidLinkFrame(ctx, 'endpoint', frame, b.x, b.y, 52);
+ }
+ for (const impact of druidLinkImpacts) {
+  paintDruidLinkFrame(ctx, 'pierce', druidLinkFrame('pierce', impact.age),
+   impact.x, impact.y, 65, 1, impact.angle);
+ }
+}
