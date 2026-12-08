@@ -856,8 +856,10 @@ function tailCandidates(){
 }
 function launchTailStars(amount){
  if(!isScholar()||!tailFollowers.length)return;
- const candidates=tailCandidates().map(m=>({m,key:Math.random()}))
-  .sort((a,b)=>Number(!!b.m.king)-Number(!!a.m.king)||a.key-b.key).map(entry=>entry.m);
+ const available=tailCandidates();
+ const boss=available.find(m=>m.king);
+ const candidates=boss?[boss]:available.map(m=>({m,key:Math.random()}))
+  .sort((a,b)=>a.key-b.key).map(entry=>entry.m);
  if(!candidates.length)return;
  tailFollowers.forEach((s,i)=>tailShots.push({...s,target:candidates[i%candidates.length],age:-.045*i,angle:-Math.PI/2,amount:amount*.6}));
  tailFollowers=[];leafSound.play('tailLaunch');
@@ -873,9 +875,9 @@ function tickTailStars(dt){
  for(const s of tailShots){
   s.age+=dt;if(s.age<0)continue;
   if(!s.target.alive){
-   const available=tailCandidates(),priority=available.filter(m=>m.king),pool=priority.length?priority:available;
+   const pool=tailCandidates();
    if(!pool.length){s.done=true;continue;}
-   s.target=pool[Math.floor(Math.random()*pool.length)];
+   s.target=pool.find(m=>m.king)||pool[Math.floor(Math.random()*pool.length)];
   }
   const q=constellationPoint(s.target),dx=q.x-s.x,dy=q.y-s.y,dist=Math.hypot(dx,dy);
   const step=(480+Math.min(1,s.age)*420)*dt;
