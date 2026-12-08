@@ -873,6 +873,8 @@ function launchTailStars(amount){
  tailFollowers=[];leafSound.play('tailLaunch');
 }
 function tickTailStars(dt){
+ const mastery=JOB_SKILLS.tailStar.max;
+ if(tailFollowers.length===mastery&&p.jobSkills?.tailStar===mastery)launchTailStars(damage('basic'));
  for(const s of tailFollowers){
   s.age+=dt;
   const x=p.x-p.dir*(34+27*Math.sin(time*(1.35+s.slot*.12)+s.phase));
