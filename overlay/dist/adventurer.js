@@ -625,12 +625,12 @@ let weaponIdleTime=0;
 let idleWeapon=null;
 
 function updateWeaponIdle(dt){
- const weapon=p.job==='warrior'||(p.job==='mage'&&['staff','distanceStaff','spellbook','orb'].includes(p.equipment?.weapon))||(p.job==='archer'&&['shortbow','longbow','crossbow'].includes(p.equipment?.weapon))?p.equipment?.weapon:null;
+ const weapon=p.job==='warrior'||(p.job==='mage'&&['staff','distanceStaff','spellbook','orb','broom'].includes(p.equipment?.weapon))||(p.job==='archer'&&['shortbow','longbow','crossbow'].includes(p.equipment?.weapon))?p.equipment?.weapon:null;
  if(weapon!==idleWeapon||!weapon||action||p.vx||p.vy||
     adventurerLandingTime>0||time<playerHitFlashUntil){
   weaponIdleTime=0;
  }else{
-  weaponIdleTime=(weaponIdleTime+dt)%(idleStillDuration+(weapon==='orb'?orbIdleDuration:weapon==='spellbook'?spellbookIdleDuration:weapon==='staff'?staffIdleDuration:weapon==='longbow'?longbowIdleDuration:weaponIdleMotionDuration));
+  weaponIdleTime=(weaponIdleTime+dt)%(idleStillDuration+(weapon==='broom'?2.4:weapon==='orb'?orbIdleDuration:weapon==='spellbook'?spellbookIdleDuration:weapon==='staff'?staffIdleDuration:weapon==='longbow'?longbowIdleDuration:weaponIdleMotionDuration));
  }
  idleWeapon=weapon;
 }

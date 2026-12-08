@@ -5,7 +5,7 @@ function mageAppearanceImage(view,weapon=p.equipment?.weapon){
  if(isDruid())return druidAppearanceImage(view);
  const appearance=Object.hasOwn(JOB_ITEMS.mage,weapon)?weapon:'unequipped';
  const gender=custom.gender==='female'?'female':'male';
- if(isScholar()&&(view==='front'||view==='side'))return portraitLayer(gender+'-'+view,'scholar');
+ if(isScholar())return portraitLayer(gender+'-'+view,'scholar');
  if(isElementalMaster()&&appearance==='distanceStaff'){
   return portraitLayer(gender+'-'+view,'elemental-master');
  }
@@ -136,8 +136,28 @@ function drawMageMotion(g,x,y,scale,walk,pose){
  return true;
 }
 
+const scholarFrames={walk:6,jump:6,idle:12,basic:6,punch:6,rock:6,magicBolt:4,frostNova:4,meteor:5};
+function drawScholarMotion(g,x,y,scale,walk,pose){
+ let motion=pose?.kind,frame;
+ if(motion==='fireball')motion='magicBolt';
+ if(pose&&scholarFrames[motion])frame=Math.floor(scholarFrames[motion]*pose.elapsed/pose.duration);
+ else if(p.vy||adventurerLandingTime){
+  motion='jump';
+  frame=adventurerLandingTime?5:p.vy < -540?0:p.vy < -260?1:p.vy<0?2:p.vy<260?3:4;
+ }else if(walk){motion='walk';frame=Math.floor(Math.abs(walk))%6;}
+ else if(weaponIdleTime>=idleStillDuration){motion='idle';frame=Math.floor((weaponIdleTime-idleStillDuration)*5);}
+ else return false;
+ const sheet=mageAppearanceImage(motion);
+ if(!sheet?.complete||!sheet.naturalWidth)return false;
+ frame=Math.min(scholarFrames[motion]-1,Math.max(0,frame));
+ const unit=124*scale/(132*.85);
+ g.save();g.translate(x,y);g.scale(pose?.dir??p.dir,1);g.imageSmoothingEnabled=false;
+ g.drawImage(sheet,frame*256,0,256,256,-128*unit,-248*unit,256*unit,256*unit);
+ g.restore();return true;
+}
 function drawFieldMage(g,x,y,scale,walk,pose){
  if(isDruid()&&drawFieldDruid(g,x,y,scale,walk,pose))return;
+ if(isScholar()&&drawScholarMotion(g,x,y,scale,walk,pose))return;
  if(!isScholar()&&drawMageMotion(g,x,y,scale,walk,pose))return;
  const image=mageAppearanceImage('side');
  if(!image?.complete||!image.naturalWidth)return;
@@ -245,6 +265,11 @@ function launchMageShot(kind,dir,amount){
   shot.forwardOrigin=p.x;
   if(target)shot.x=p.x+dir*Math.min(40,Math.abs(target.x-p.x)*.5);
  }
+ if(kind==='bolt'&&p.equipment.weapon==='broom'){
+  shoot(kind,dir,amount,{fieldOrigin:true,scholarStar:true,x:p.x+dir*37*fieldArtScale.player,y:p.y-84*fieldArtScale.player,life:range/speed,guidance:0});
+  leafSound.play('scholarStar');
+  return;
+ }
  if(kind==='bolt'&&hasBasicBolt(p.equipment.weapon)){
   const purple=p.equipment.weapon==='orb';
   const [x,height]=basicCastGem(purple?4:2,custom.gender==='female');
@@ -328,6 +353,7 @@ const orbCastCenters={"male": [[53, 145], [63, 182], [93, 190], [103, 191], [115
 function orbCastFrame(pose){return Math.min(5,Math.floor(6*pose.elapsed/pose.duration));}
 function orbCastHeight(female){return female?316:318;}
 function boltCastOrigin(dir,frame=p.equipment?.weapon==='orb'?4:2){
+ if(p.equipment?.weapon==='broom')return {x:p.x+dir*61*fieldArtScale.player,y:p.y-57*fieldArtScale.player};
  if(isDruid())return druidCastOrigin(dir,frame);
  if(p.equipment?.weapon==='orb'){
   const female=custom.gender==='female';

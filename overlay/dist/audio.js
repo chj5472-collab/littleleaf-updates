@@ -784,6 +784,10 @@ const leafSound=(()=>{
    lowImpact(at,.14,440,1047,.095);
    tone(90,at+.042,.10,.046,'sine',effects,.022);
    return;
+  case 'scholarStar':
+   tone(88,at,.11,.13,'triangle',effects,.004);
+   tone(95,at+.028,.18,.08,'sine',effects,.006);
+   return;
   case 'staffBoltLaunch':
    lowImpact(at,.19,1340,280,.20);
    lowImpact(at+.013,.17,680,165,.105);

@@ -538,11 +538,13 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  if(p.job==='water')images.push(...['side','walk','rock','punch','jump','waterSurface','surface-wave','hit-splashes','wheel-motion','wheel-wave','tide-motion','tide-tsunami','rain-motion','rain-trail','dance-motion','dance-waves','basic-0','basic-1','basic-2','basic-3','basic-4','basic-glints'].map(id=>portraitLayer(id,'water')));
  if(p.job==='mage'){
   const views=['front','side','walk','jump','punch','rock'];
+  if(weapon==='broom')views.push('basic','idle','magicBolt','frostNova','meteor');
   if(!weapon||hasBasicBolt(weapon))views.push('basic');
   if(weapon==='orb')views.push('idle','magicBolt','frostNova','meteor');
   if(hasStaffBolt(weapon))views.push('idle','magicBolt','frostNova');
   if(weapon==='distanceStaff'||weapon==='spellbook')views.push('meteor');
   images=isDruid()?[...druidEntryImages(),...druidGardenImages(),...druidLinkImages()]:views.map(view=>mageAppearanceImage(view,weapon));
+  if(isScholar())images.push(portraitLayer('star','scholar'));
   images.push(portraitLayer('status-elements','elemental-master'));
   if(isElementalMaster()&&weapon==='distanceStaff'){
    images.push(...elementalCasts.map(view=>mageAppearanceImage(view,weapon)));
@@ -892,7 +894,8 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
   action.longbow=true;
   action.impactAt=action.duration*longbowMotion[kind].contact/8;
  }
- if(kind==='basic'&&isDruid())startDruidAttack(action);
+ if(kind==='basic'&&isScholar())action.impactAt=action.duration*.5;
+ else if(kind==='basic'&&isDruid())startDruidAttack(action);
  else if(kind==='basic'&&isElementalMaster()&&p.equipment?.weapon==='distanceStaff')startPrism(action);
  else if(p.job==='mage'&&hasBasicBolt(p.equipment?.weapon)&&kind==='basic'){
   action.staffBolt=true;action.impactAt=action.duration*(p.equipment.weapon==='orb'?4/6:.5);leafSound.play('staffBoltCharge');
@@ -2201,6 +2204,16 @@ function drawAdventureObjects(){drawJobCombat();
  }
  const blend=Math.max(0,1-((projectile.startLife??projectile.life)-projectile.life)/.14);
  const r=blend>0&&projectile.startLife!=null?{...projectile,x:projectile.x+projectile.artOffsetX*blend,y:projectile.y+projectile.artOffsetY*blend}:projectile;
+ if(r.scholarStar){
+  const star=portraitLayer('star','scholar');
+  if(star.complete&&star.naturalWidth){
+   const frame=Math.min(2,Math.floor((r.startLife-r.life)*28));
+   const phase=frame<2?frame:2+Math.floor((r.startLife-r.life)*16)%4;
+   ctx.save();ctx.translate(r.x,r.y);ctx.scale(r.dir,1);
+   ctx.drawImage(star,phase*96,0,96,96,-33,-20,40,40);ctx.restore();
+  }
+  continue;
+ }
  if(r.staffBolt){drawStaffBoltFrame('flight',Math.floor((r.startLife-r.life)*16)%4,r.x,r.y,25,Math.atan2(r.vy||0,r.vx),r.gold,r.blue,r.purple);continue;}
  if(r.kind==='fireball'){drawMageSpellArt('fireball-flight',Math.floor((r.startLife-r.life)*14)%4,r.x,r.y,52,Math.atan2(r.vy||0,r.vx));continue;}
  if(r.kind==='lightning'){const previous=r.trail[0],angle=previous?Math.atan2(r.y-previous.y,r.x-previous.x):r.dir<0?Math.PI:0;drawMageSpellArt('magic-bolt-flight',Math.floor((r.startLife-r.life)*20)%6,r.x,r.y,62,angle);continue;}const color=r.kind==='bolt'?'#b6c7f3':r.kind==='piercing'?'#d5f0c2':'#b5c1a9';if(r.kind==='arrow'||r.kind==='piercing'){drawFlyingArrow(r);}else if(r.kind==='bolt'){block(ctx,r.x-11,r.y-9,22,18,color);block(ctx,r.x-5,r.y-5,10,10,'#fff3c5');}else{drawThrownStone(r);}}

@@ -47,7 +47,8 @@ JOB_ITEMS.fighter={
 const qiMasterWeapons={handWrap:JOB_ITEMS.fighter.handWrap};
 const wildcardWeapons={leatherFist:JOB_ITEMS.fighter.leatherFist};
 const breakerWeapons={ironFist:JOB_ITEMS.fighter.ironFist};
-const currentWeapons=()=>isDruid()?{staff:JOB_ITEMS.mage.staff}:isElementalMaster()?{distanceStaff:JOB_ITEMS.mage.distanceStaff}:isDarkKnight()?{greatsword:JOB_ITEMS.warrior.greatsword}:isQiMaster()?qiMasterWeapons:isWildcard()?wildcardWeapons:isBreaker()?breakerWeapons:(JOB_ITEMS[p.job]??{});
+const scholarWeapons={broom:{...JOB_ITEMS.mage.spellbook,name:'마법 빗자루'}};
+const currentWeapons=()=>isScholar()?scholarWeapons:isDruid()?{staff:JOB_ITEMS.mage.staff}:isElementalMaster()?{distanceStaff:JOB_ITEMS.mage.distanceStaff}:isDarkKnight()?{greatsword:JOB_ITEMS.warrior.greatsword}:isQiMaster()?qiMasterWeapons:isWildcard()?wildcardWeapons:isBreaker()?breakerWeapons:(JOB_ITEMS[p.job]??{});
 const currentArmor=()=>isQiMaster()||isWildcard()||isBreaker()?null:(JOBS[p.job]?.armor??null);
 const equippedWeapon=()=>currentWeapons()[p.equipment?.weapon];
 function applyQiMasterEquipment(){
@@ -183,7 +184,8 @@ if(isQiMaster()){
  p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
  if(qiPoints()<0)initQiRanks();
 }
-const weapons=Object.keys(JOB_ITEMS[p.job]??{});
+if(isScholar()&&p.equipment?.weapon)p.equipment.weapon='broom';
+const weapons=Object.keys(isScholar()?scholarWeapons:JOB_ITEMS[p.job]??{});
 if(isElementalMaster())p.jobSkills.elementalVortex=Math.min(p.jobSkills.elementalVortex||0,Math.max(0,1+Math.floor((p.level-JOB_SKILLS.elementalVortex.min)/2)));
 const legacy=p.job&&p.equipment?.weapon===JOBS[p.job].weapon;
 const legacyWeapon={warrior:'swordShield',archer:'longbow',mage:'staff'}[p.job];

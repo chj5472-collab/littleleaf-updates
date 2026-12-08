@@ -178,9 +178,9 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='frostNova'&&p.equipment.weapon==='distanceStaff')action.impactAt=action.duration/2;
  if(id==='meteor'&&p.equipment.weapon==='distanceStaff')action.impactAt=action.duration*.45;
  if(id==='meteor'&&p.equipment.weapon==='orb')action.impactAt=action.duration*5/6;
- if(id==='meteor'&&p.equipment.weapon==='spellbook')action.impactAt=action.duration*4/5;
+ if(id==='meteor'&&['spellbook','broom'].includes(p.equipment.weapon))action.impactAt=action.duration*4/5;
  if(id==='meteor')leafSound.play('meteorCast');
- if((id==='magicBolt'||id==='fireball')&&hasBasicBolt(p.equipment.weapon))action.impactAt=action.duration*(p.equipment.weapon==='orb'?4/6:.5);
+ if((id==='magicBolt'||id==='fireball')&&(hasBasicBolt(p.equipment.weapon)||p.equipment.weapon==='broom'))action.impactAt=action.duration*(p.equipment.weapon==='orb'?4/6:.5);
  if(id==='piercingShot'&&['longbow','crossbow'].includes(p.equipment.weapon)){
   if(p.equipment.weapon==='crossbow')action.crossbow=true;
   else action.longbow=true;
