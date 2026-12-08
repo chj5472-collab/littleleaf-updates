@@ -1099,7 +1099,7 @@ function applyHit(a){
  }
  if(connected)leafSound.play('dualContact');}
 function skillLocksMovement(){
- return Boolean(action&&(action.kind!=='basic'||action.breaker||action.druidSeed));
+ return Boolean(action&&action.kind!=='meteorChalk'&&(action.kind!=='basic'||action.breaker||action.druidSeed));
 }
 function jump(){if(scholarFlight)return; if(!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;if(Math.abs(p.vy)<.01){fighterHighJump=false;p.vy=-650;leafSound.play('jump');return true;}}
 function diagonalJump(direction){if(jump())diagonalJumpDirection=direction;}
@@ -1234,6 +1234,7 @@ function hud(){
 function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const backstepping=action?.kind==='windStep';if(action){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
+ if(action.kind==='giantStar'&&!action.thrown&&action.elapsed>=.38){action.thrown=true;throwGiantStar(action.dir);}
  if(action.kind==='constellation'&&!action.released){markConstellation(action);if(action.elapsed+.000001>=2)releaseConstellation(action);}
   if(action.druidSeed)advanceDruidAttack(action);
  if(action.kind==='lightningJudgment')advanceLightningJudgment(action,previousElapsed);
@@ -1291,7 +1292,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  if(backstepping)moveBackstep(action,previousElapsed);if(action.elapsed>=action.duration){
  action=null;
  if(vortexCasting)movementLocked=false;}}immune=Math.max(0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
- d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*260*(action?.35:1);if(d&&!action)p.dir=d;if(!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
+ d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*260*(action&&action.kind!=='meteorChalk'?.35:1);if(d&&(!action||action.kind==='meteorChalk'))p.dir=d;if(!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
  if(scholarFlight&&isScholar()){
   const up=keys.has(bindings.jump)||touchActions.has('jump')||touchActions.has('jumpLeft')||touchActions.has('jumpRight');
   const down=keys.has(bindings.dropThrough)||touchActions.has('dropThrough');

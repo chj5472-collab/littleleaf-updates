@@ -791,6 +791,20 @@ const leafSound=(()=>{
    tone(90,at,.12,.065,'sine',effects,.005);return;
   case 'scholarLink':
    [76,83,88].forEach((n,i)=>tone(n,at+i*.045,.15,.08,'triangle',effects,.005));return;
+  case 'chalkWrite':
+   noiseBurst(at,.26,3200,.065,'bandpass');tone(90,at+.04,.22,.055,'sine',effects);return;
+  case 'chalkChain':
+   [81,85,88,93].forEach((n,i)=>{tone(n,at+i*.09,.10,.065,'triangle',effects);noiseBurst(at+i*.09,.045,2800,.035,'bandpass');});return;
+  case 'giantWindup':
+   [55,62,67].forEach((n,i)=>tone(n,at+i*.08,.21,.055,'triangle',effects));return;
+  case 'giantThrow':
+   lowImpact(at,.28,680,110,.16);noiseBurst(at,.22,1350,.085,'bandpass');return;
+  case 'giantVolley':
+   [88,93,97].forEach((n,i)=>tone(n,at+i*.025,.09,.036,'sine',effects));return;
+  case 'giantContact':
+   lowImpact(at,.075,480,190,.07);return;
+  case 'giantHit':
+   tone(94,at,.075,.035,'triangle',effects,.004);return;
   case 'tailGather':
    [81,88,93].forEach((n,i)=>tone(n,at+.05*i,.15,.055,'sine',effects));return;
   case 'tailLaunch':

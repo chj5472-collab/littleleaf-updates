@@ -755,7 +755,7 @@ function drawElementFx(f,t){
 
 let scholarFlight=false, scholarInput=null, constellationTrails=[];
 function resetScholarFlight(){
- scholarFlight=false;constellationTrails=[];tailFollowers=[];tailShots=[];tailHits=[];
+ scholarFlight=false;constellationTrails=[];chalkLines=[];giantStars=[];giantShots=[];spellBursts=[];tailFollowers=[];tailShots=[];tailHits=[];
 }
 function withScholarInput(source,perform){
  scholarInput=source;
@@ -782,7 +782,15 @@ function releaseScholarInput(source){
 }
 function startScholarSkill(id){
  const def=JOB_SKILLS[id];
- if(id==='broomFlight'){
+ if(id==='meteorChalk'){
+  if(!scholarFlight){scholarFlight=true;p.vy=0;p.y=Math.max(55,p.y-14);leafSound.play('scholarLift');}
+  action={kind:id,dir:p.dir,elapsed:0,duration:2,hit:true};
+  chalkLines.push({points:[chalkTip(0)],age:0,pulse:0,next:0,hits:new Set(),power:basicPower()});
+  leafSound.play('chalkWrite');
+ }else if(id==='giantStar'){
+  action={kind:id,dir:p.dir,elapsed:0,duration:.76,hit:true};
+  leafSound.play('giantWindup');
+ }else if(id==='broomFlight'){
   scholarFlight=!scholarFlight;p.vy=0;
   if(scholarFlight)p.y=Math.max(55,p.y-14);
   leafSound.play(scholarFlight?'scholarLift':'scholarLand');
@@ -795,7 +803,7 @@ function startScholarSkill(id){
  p.mp-=def.mp;jobCooldowns[id]=def.cd;return true;
 }
 function tickConstellation(dt){
- tickTailStars(dt);
+ tickScholarSpells(dt);tickTailStars(dt);
  for(const t of constellationTrails){
   t.age+=dt;
   if(!t.hit&&t.age>=.18){
@@ -807,6 +815,14 @@ function tickConstellation(dt){
  constellationTrails=constellationTrails.filter(t=>t.age<1.36);
 }
 function drawScholarSkillPose(g,x,y,scale,pose){
+ if(pose?.kind==='meteorChalk'||pose?.kind==='giantStar'){
+  const chalk=pose.kind==='meteorChalk',sheet=mageAppearanceImage(chalk?'broom-chalk':scholarFlight?'giant-flight':'giant-ground');
+  if(sheet?.complete&&sheet.naturalWidth){
+   const frame=chalk?Math.floor(pose.elapsed*9)%8:Math.min(7,Math.floor(pose.elapsed/pose.duration*8)),u=124*scale/(132*.85);
+   g.save();g.translate(x,y);g.scale(chalk?p.dir:pose.dir,1);g.imageSmoothingEnabled=false;
+   g.drawImage(sheet,frame*256,0,256,256,-128*u,-248*u,256*u,256*u);g.restore();return true;
+  }
+ }
  const cast=pose?.kind==='constellation';
  if(!cast&&!scholarFlight)return false;
  const sheet=mageAppearanceImage('skills');
@@ -819,7 +835,7 @@ function drawScholarSkillPose(g,x,y,scale,pose){
  g.drawImage(sheet,frame*256,row*256,256,256,-128*u,-248*u,256*u,256*u);g.restore();return true;
 }
 function drawConstellation(){
- drawTailStars();
+ drawScholarSpells();drawTailStars();
  if(!constellationTrails.length&&action?.kind!=='constellation')return;
  const sheet=portraitLayer('constellation-fx','scholar');
  function stamp(row,frame,q,size){
@@ -913,4 +929,103 @@ function drawTailStars(){
  for(const s of tailFollowers)stamp(s,s.age<.32?0:1,s.age<.32?Math.floor(s.age/.08):Math.floor(time*6+s.phase)%4,19);
  for(const s of tailShots)stamp(s,s.age<0?1:2,Math.min(3,Math.max(0,Math.floor(s.age*14))),s.age<0?19:34,s.age<0?0:s.angle);
  for(const h of tailHits)stamp(h,3,Math.min(3,Math.floor(h.age/.08)),36);
+}
+
+const chalkTips={"male": [[65, 216], [64, 213], [63, 210], [64, 212], [64, 215], [66, 219], [69, 222], [67, 220]], "female": [[67, 219], [66, 215], [64, 212], [65, 213], [66, 218], [68, 221], [69, 224], [68, 221]]};
+let chalkLines=[],giantStars=[],giantShots=[],spellBursts=[];
+function chalkTip(age){
+ const pair=(chalkTips[custom.gender]||chalkTips.male)[Math.floor(age*9)%8],u=124/132*fieldArtScale.player;
+ return {x:p.x+(pair[0]-128)*u*p.dir,y:p.y+(pair[1]-248)*u};
+}
+function throwGiantStar(dir){
+ const x=p.x+dir*48,y=p.y-65;
+ giantStars.push({x,y,originY:y,dir,age:0,volley:0,power:basicPower(),contacts:new Map()});
+ leafSound.play('giantThrow');
+}
+function satelliteAt(s,i){
+ const phase=s.age*4+i*2*Math.PI/3;
+ return {x:s.x+84*Math.cos(phase),y:s.y+56*Math.sin(phase)};
+}
+function giantTargets(x,y){
+ const nearby=mobs.filter(m=>m.alive&&Math.hypot(m.x-x,constellationPoint(m).y-y)<=720);
+ const boss=nearby.find(m=>m.king);
+ return boss?[boss]:nearby;
+}
+function tickChalk(line,dt){
+ line.age+=dt;
+ if(line.age<=2+dt&&action?.kind==='meteorChalk'){
+  const point=chalkTip(Math.min(2,line.age)),last=line.points.at(-1);
+  if(Math.hypot(point.x-last.x,point.y-last.y)>=14)line.points.push(point);
+ }
+ const pulse=Math.min(6,Math.floor((line.age-2+.000001)/1.5));
+ if(pulse<1)return;
+ if(pulse>line.pulse){line.pulse=pulse;line.next=0;line.hits.clear();leafSound.play('chalkChain');}
+ const progress=Math.min(1,(line.age-2-pulse*1.5+.000001)/.39);
+ const end=Math.min(line.points.length,1+Math.floor(progress*(line.points.length-1)));
+ while(line.next<end){
+  const q=line.points[line.next++];spellBursts.push({...q,age:0,kind:'chalk'});
+  for(const m of mobs)if(m.alive&&!line.hits.has(m)&&segmentCrossesMonster(m,q.x,q.y,q.x,q.y,26,26)){
+   line.hits.add(m);damageMob(m,'meteorChalk',Math.sign(m.x-p.x)||p.dir,line.power*.85,0,false);
+  }
+ }
+}
+function tickScholarSpells(dt){
+ for(const line of chalkLines)tickChalk(line,dt);
+ chalkLines=chalkLines.filter(line=>line.age<12);
+ for(const s of giantStars){
+  const oldX=s.x,oldY=s.y;s.age+=dt;s.x+=s.dir*135*dt;s.y=s.originY-58*Math.sin(s.age*1.75);
+  let impact=false;
+  for(const m of mobs)if(m.alive&&s.age+.000001>=(s.contacts.get(m)||0)&&segmentCrossesMonster(m,oldX,oldY,s.x,s.y,66,60)){
+   damageMob(m,'giantStar',s.dir,s.power*.55,0,false);s.contacts.set(m,s.age+.2);
+   spellBursts.push({...constellationPoint(m),age:0,kind:'contact'});impact=true;
+  }
+  if(impact)leafSound.play('giantContact');
+  const volley=Math.floor((s.age+.000001)*2);
+  if(volley>s.volley){
+   s.volley=volley;const pool=giantTargets(s.x,s.y);
+   if(pool.length){
+    for(let i=0;i<3;i++)giantShots.push({...satelliteAt(s,i),target:pool[(volley+i)%pool.length],age:0,angle:s.dir<0?Math.PI:0,power:s.power*.4});
+    leafSound.play('giantVolley');
+   }
+  }
+ }
+ giantStars=giantStars.filter(s=>s.x>=0&&s.x<=WORLD);
+ let hit=false;
+ for(const shot of giantShots){
+  shot.age+=dt;
+  if(!shot.target.alive||!mobs.includes(shot.target)){shot.target=giantTargets(shot.x,shot.y)[0];if(!shot.target){shot.done=true;continue;}}
+  const q=constellationPoint(shot.target),dx=q.x-shot.x,dy=q.y-shot.y,dist=Math.hypot(dx,dy);
+  shot.angle=Math.atan2(dy,dx);
+  if(dist<=820*dt+7){
+   shot.done=true;damageMob(shot.target,'giantMeteor',Math.sign(dx)||p.dir,shot.power,0,false);
+   spellBursts.push({...q,age:0,kind:'meteor'});hit=true;
+  }else{shot.x+=820*dt*dx/dist;shot.y+=820*dt*dy/dist;}
+ }
+ if(hit)leafSound.play('giantHit');
+ giantShots=giantShots.filter(s=>!s.done&&s.age<3);
+ for(const burst of spellBursts)burst.age+=dt;
+ spellBursts=spellBursts.filter(b=>b.age<.22);
+}
+function drawScholarSpells(){
+ if(!chalkLines.length&&!giantStars.length&&!giantShots.length&&!spellBursts.length&&action?.kind!=='giantStar')return;
+ function stamp(chalk,row,frame,q,size,angle=0){
+  const im=portraitLayer(chalk?'meteor-chalk-fx':'giant-fx','scholar'),cell=chalk?96:128;
+  if(!im?.complete||!im.naturalWidth)return;
+  ctx.save();ctx.translate(q.x,q.y);ctx.rotate(angle);ctx.drawImage(im,frame*cell,row*cell,cell,cell,-size/2,-size/2,size,size);ctx.restore();
+ }
+ const frame=Math.floor(time*9)%4;
+ for(const line of chalkLines){
+  ctx.save();ctx.globalAlpha=Math.min(1,(12-line.age)*4);ctx.beginPath();
+  line.points.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));
+  ctx.lineWidth=5;ctx.strokeStyle='#7353ad';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#d1c2ff';ctx.stroke();
+  line.points.forEach((q,i)=>{if(i%3===0)stamp(true,1,(i+frame)%4,q,25);});
+  if(line.age<2)stamp(true,0,frame,line.points.at(-1),33);ctx.restore();
+ }
+ if(action?.kind==='giantStar'&&!action.thrown)stamp(false,0,frame,{x:p.x+action.dir*38,y:p.y-68},24+action.elapsed*210);
+ for(const s of giantStars){
+  stamp(false,0,Math.floor(s.age*8)%4,s,162);
+  for(let i=0;i<3;i++)stamp(false,1,frame,satelliteAt(s,i),39,s.age*4+i*2*Math.PI/3+Math.PI/2);
+ }
+ for(const q of giantShots)stamp(false,1,frame,q,48,q.angle);
+ for(const b of spellBursts)stamp(b.kind==='chalk',2,Math.min(3,Math.floor(b.age/.055)),b,b.kind==='chalk'?64:b.kind==='contact'?60:38);
 }
