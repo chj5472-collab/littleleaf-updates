@@ -55,8 +55,8 @@ function openMenu(type,turnedIn=false,portalJob=null){
   const mage=p.job==='mage';
   const canChoose=(fighter||warrior||mage)&&!p.secondJob&&welcomeSelectionReady();
   const gender=custom.gender==='female'?'female':'male';
-  const choices=mage?['elementalMaster','druid']:warrior?['darkKnight']:fighter?['qigong','wildcard','breaker']:[p.job];
-  for(const [buttonId,job] of [['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker'],['chooseDarkKnight','darkKnight'],['chooseElemental','elementalMaster'],['chooseDruid','druid']]){
+  const choices=mage?['elementalMaster','druid','scholar']:warrior?['darkKnight']:fighter?['qigong','wildcard','breaker']:[p.job];
+  for(const [buttonId,job] of [['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker'],['chooseDarkKnight','darkKnight'],['chooseElemental','elementalMaster'],['chooseDruid','druid'],['chooseScholar','scholar']]){
    const card=$(buttonId);
    card.hidden=!choices.includes(job);
    card.disabled=!canChoose;
@@ -88,6 +88,7 @@ $('chooseQi').onclick=()=>chooseAdvancement('qigong');
 $('chooseWildcard').onclick=()=>chooseAdvancement('wildcard');
 $('chooseBreaker').onclick=()=>chooseAdvancement('breaker');
 $('chooseElemental').onclick=()=>chooseAdvancement('elementalMaster');
+$('chooseScholar').onclick=()=>chooseAdvancement('scholar');
 $('chooseDruid').onclick=()=>chooseAdvancement('druid');
 $('chooseDarkKnight').onclick=()=>chooseAdvancement('darkKnight');
 function chooseAdvancement(id){
@@ -106,6 +107,7 @@ function chooseAdvancement(id){
  }
  else if(isElementalMaster()){p.equipment={...p.equipment,weapon:'distanceStaff'};p.burstIndex=0;resetSeasonCrown();for(const id of elementalSkills)p.jobSkills[id]=0;}
   else if(isDruid()){p.equipment={...p.equipment,weapon:'staff'};for(const id of druidSkills)p.jobSkills[id]=0;resetSeasonCrown();resetDruidState();resetDruidGarden();resetDruidLink();}
+ else if(isScholar()){p.equipment={...p.equipment,weapon:'spellbook'};}
  else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
  else {p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);
