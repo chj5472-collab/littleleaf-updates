@@ -227,7 +227,7 @@ function fireDruidGardenFlower(plant, settings) {
  druidGardenBeams.push({origin, end, age: 0, hit: true, dir: plant.dir, plantId: plant.id});
  const knock = target.knock, stun = target.stun, recoil = target.recoil, strike = target.oniStrike;
  // Use ordinary combat rewards, damage numbers and hurt flash without juggling enemies indefinitely.
- damageMob(target, 'druidGarden', plant.dir, basicPower() * settings.damageMultiplier, 0, false);
+ damageMob(target, 'druidGarden', plant.dir, druidSummonPower() * settings.damageMultiplier, 0, false);
  target.knock = knock; target.stun = stun; target.recoil = recoil;
  if (target.alive) target.oniStrike = strike;
  plant.shots++;

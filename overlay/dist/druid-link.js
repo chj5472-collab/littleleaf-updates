@@ -127,7 +127,7 @@ function startDruidLinkSkill(cast) {
  const point = druidLinkPlacement(dir, settings);
  if (!point) return false;
  const gender = custom.gender === 'female' ? 'female' : 'male';
- const power = Math.max(0, Number(basicPower()) || 0);
+ const power = Math.max(0, Number(druidSummonPower()) || 0);
  const flower = {id: druidLinkNextId++, map: p.map, owner: p, slot: activeCharacterSlot,
   ...point, dir, gender, power, settings, casterX: p.x, casterY: p.y,
   primaryTargets: new Set(), bornAt: druidLinkClock, age: 0, nextShot: 0, shots: 0};

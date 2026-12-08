@@ -78,6 +78,7 @@ Object.assign(JOB_SKILLS,{waterSurface:{name:'수면 베기',min:10,max:5,type:'
 Object.assign(JOB_SKILLS,{
  druidLinkBeam:{name:'태양꽃 광선',icon:'druid/garden/icon',min:30,max:5,mp:20,cd:8,type:'active',desc:r=>'전방에 거대한 노란 꽃 소환 · 서로 다른 적을 우선하는 광선 3발 연사 · 첫 적 관통 후 두 번째 적에 닿으면 둘을 3초간 연결 · 각 적중 공격력 '+(60+12*r)+'% · 연결된 두 적에게 0.4초마다 각각 '+(12+3*r)+'% 지속 피해 · 시전 중 이동 불가'},
  druidThorn:{name:'가시 식물 소환',icon:'druid/thorn/icon',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'20초간 가시 식물 소환 · 최대 3개 · 2초마다 한 적에게 가시 3연발 · 가시당 공격력 '+(40+10*r)+'%'},
+ druidBond:{name:'숲의 유대',icon:'druid/garden/icon',min:30,max:5,type:'passive',desc:r=>'소환수 피해 +'+(6*r)+'% · 5랭크 달성 시 캐릭터 공격력 +10%'},
  druidGarden:{name:'생명의 정원',icon:'druid/garden/icon',min:30,max:5,type:'passive',desc:r=>'5초마다 씨앗 2개 · 씨앗과 꽃 최대 8개 · 처치한 몬스터의 비료를 주변 600 범위에서 자동 흡수해 개화 · 꽃은 15초 동안 주변 720 범위의 적에게 1초마다 공격력 '+(40+12*r)+'% 광선 · 비료 15초 유지 · 맵 이동 시 정원 초기화'},
  cardTempo:{name:'카드 템포',min:30,max:5,type:'passive',icon:'projectiles/ricochet-card',desc:r=>'기본공격 10회 시 공속 '+(100+20*r)+'% · 10초 지속, 기본공격 시 갱신 · 기본공격 2장 '+(12*r)+'% / 3장 '+(2*r)+'% · 마스터 시 공격력 +10%'},
  hiddenHand:{name:'히든 패',min:30,max:1,type:'passive',icon:'hiddenHand',desc:()=>'5스택 이상인 적에 스택 부여 시 50% 확률로 카드가 튕겨 공격력 60% 피해 및 1스택 · 스냅으로 소모한 스택의 절반(내림)을 무작위 다른 적에게 이전 · 혼자 남으면 자신에게 반환'},
@@ -132,7 +133,7 @@ const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
 const elementalCasts=['elementBurst','emberBloom','glacierRain','earthBarrage','lightningJudgment','elementalVortex'];
 const elementalSkills=[...elementalCasts,'seasonCrown'];
-const druidSkills=['druidLinkBeam','druidGarden','druidThorn'];
+const druidSkills=['druidLinkBeam','druidGarden','druidThorn','druidBond'];
 function seasonCrownRank(){return isElementalMaster()?(p.jobSkills?.seasonCrown||0):0;}
 const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','deathRoar','spectralCavalry','abyssJudgment'];
 let soulTimers=[], soulDrops=[], roarBuffTime=0;
@@ -166,7 +167,9 @@ const activeJobSkills=()=>jobSkillIds().filter(id=>JOB_SKILLS[id].type==='active
 const jobBudget=()=>p.job?1+Math.max(0,Math.min(30,p.level)-10):0;
 const jobPoints=()=>jobBudget()-jobSkillIds().reduce((sum,id)=>sum+(advancementSkills().includes(id)?0:p.jobSkills?.[id]||0),0);
 function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()&&p.jobSkills?.impactLoad===5?Math.floor(hp*1.2):hp;}
-function attackPowerMultiplier(){const rank=pistonRank();return (seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===5?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+(10+2*(p.jobSkills.deathRoar||0))/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function druidBondRank(){return isDruid()?Math.max(0,Math.min(5,Math.floor(Number(p.jobSkills?.druidBond)||0))):0;}
+function druidSummonPower(){return basicPower()*(1+.06*druidBondRank());}
+function attackPowerMultiplier(){const rank=pistonRank();return (druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===5?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+(10+2*(p.jobSkills.deathRoar||0))/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
 function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()){

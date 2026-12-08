@@ -13,7 +13,7 @@ function startThorn(cast,rank){
  thornContext();
  const point=druidLinkPlacement(cast.dir,{verticalRange:240});
  if(thornPlants.length>=3) thornPlants.shift();
- thornPlants.push({...point,dir:cast.dir,age:0,nextBurst:2,remaining:0,nextShot:0,power:basicPower()*(.4+.1*rank),lastShot:-10});
+ thornPlants.push({...point,dir:cast.dir,age:0,nextBurst:2,remaining:0,nextShot:0,power:druidSummonPower()*(.4+.1*rank),lastShot:-10});
  Object.assign(cast,{duration:thornArt.clips.maleCast.frames.reduce((n,f)=>n+f.durationMs,0)/1000,hit:true});
  thornFx.push({...point,clip:'summon',age:0,height:100});
  leafSound.play('gardenSow');
