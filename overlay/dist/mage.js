@@ -268,7 +268,7 @@ function launchMageShot(kind,dir,amount){
  }
  if(kind==='bolt'&&p.equipment.weapon==='broom'){
   shoot(kind,dir,amount,{fieldOrigin:true,scholarStar:true,x:p.x+dir*37*fieldArtScale.player,y:p.y-84*fieldArtScale.player,life:range/speed,guidance:0});
-  leafSound.play('scholarStar');
+  launchTailStars(amount);leafSound.play('scholarStar');
   return;
  }
  if(kind==='bolt'&&hasBasicBolt(p.equipment.weapon)){
@@ -748,7 +748,7 @@ function drawElementFx(f,t){
 
 let scholarFlight=false, scholarInput=null, constellationTrails=[];
 function resetScholarFlight(){
- scholarFlight=false;constellationTrails=[];
+ scholarFlight=false;constellationTrails=[];tailFollowers=[];tailShots=[];tailHits=[];
 }
 function withScholarInput(source,perform){
  scholarInput=source;
@@ -788,10 +788,12 @@ function startScholarSkill(id){
  p.mp-=def.mp;jobCooldowns[id]=def.cd;return true;
 }
 function tickConstellation(dt){
+ tickTailStars(dt);
  for(const t of constellationTrails){
   t.age+=dt;
   if(!t.hit&&t.age>=.18){
    t.hit=true;leafSound.play('scholarBurst');
+   gatherTailStars(t.points.filter(q=>q.m.alive));
    for(const q of t.points)if(q.m.alive)damageMob(q.m,'constellation',t.dir,t.amount,0,false);
   }
  }
@@ -802,13 +804,15 @@ function drawScholarSkillPose(g,x,y,scale,pose){
  if(!cast&&!scholarFlight)return false;
  const sheet=mageAppearanceImage('skills');
  if(!sheet?.complete||!sheet.naturalWidth)return false;
- const row=cast?(scholarFlight?5:4):p.vy<0?1:p.vy>0?2:p.vx?3:0;
- const frame=cast?(pose.released?Math.min(5,3+Math.floor(pose.elapsed*6)):Math.min(2,Math.floor(pose.elapsed*8))):Math.floor(time*8)%4;
+ const ridingShot=scholarFlight&&pose?.kind==='basic';
+ const row=ridingShot?5:cast?(scholarFlight?5:4):p.vy<0?1:p.vy>0?2:p.vx?3:0;
+ const frame=ridingShot?Math.min(5,Math.floor(6*pose.elapsed/pose.duration)):cast?(pose.released?Math.min(5,3+Math.floor(pose.elapsed*6)):Math.min(2,Math.floor(pose.elapsed*8))):Math.floor(time*8)%4;
  const u=124*scale/(132*.85);
  g.save();g.translate(x,y);g.scale(pose?.dir??p.dir,1);g.imageSmoothingEnabled=false;
  g.drawImage(sheet,frame*256,row*256,256,256,-128*u,-248*u,256*u,256*u);g.restore();return true;
 }
 function drawConstellation(){
+ drawTailStars();
  if(!constellationTrails.length&&action?.kind!=='constellation')return;
  const sheet=portraitLayer('constellation-fx','scholar');
  function stamp(row,frame,q,size){
@@ -835,4 +839,65 @@ function drawConstellation(){
   ctx.restore();
  }
  ctx.restore();
+}
+
+let tailFollowers=[],tailShots=[],tailHits=[];
+function gatherTailStars(points){
+ const cap=isScholar()?p.jobSkills?.tailStar||0:0;
+ const gain=Math.min(cap-tailFollowers.length,points.length-1);
+ for(let i=0;i<gain;i++){
+  const slot=tailFollowers.length;
+  tailFollowers.push({x:points[i+1].x,y:points[i+1].y,age:0,slot,phase:slot*2.4+Math.random()*.5});
+ }
+ if(gain>0)leafSound.play('tailGather');
+}
+function tailCandidates(){
+ return mobs.filter(m=>m.alive&&Math.hypot(m.x-p.x,constellationPoint(m).y-p.y+50)<=720);
+}
+function launchTailStars(amount){
+ if(!isScholar()||!tailFollowers.length)return;
+ const candidates=tailCandidates().map(m=>({m,key:Math.random()}))
+  .sort((a,b)=>Number(!!b.m.king)-Number(!!a.m.king)||a.key-b.key).map(entry=>entry.m);
+ if(!candidates.length)return;
+ tailFollowers.forEach((s,i)=>tailShots.push({...s,target:candidates[i%candidates.length],age:-.045*i,angle:-Math.PI/2,amount:amount*.6}));
+ tailFollowers=[];leafSound.play('tailLaunch');
+}
+function tickTailStars(dt){
+ for(const s of tailFollowers){
+  s.age+=dt;
+  const x=p.x-p.dir*(34+27*Math.sin(time*(1.35+s.slot*.12)+s.phase));
+  const y=p.y-70+26*Math.sin(time*(1.7+s.slot*.09)+s.phase*1.31);
+  const follow=1-Math.exp(-dt*(5.5+s.slot*.5));
+  s.x+=(x-s.x)*follow;s.y+=(y-s.y)*follow;
+ }
+ for(const s of tailShots){
+  s.age+=dt;if(s.age<0)continue;
+  if(!s.target.alive){
+   const available=tailCandidates(),priority=available.filter(m=>m.king),pool=priority.length?priority:available;
+   if(!pool.length){s.done=true;continue;}
+   s.target=pool[Math.floor(Math.random()*pool.length)];
+  }
+  const q=constellationPoint(s.target),dx=q.x-s.x,dy=q.y-s.y,dist=Math.hypot(dx,dy);
+  const step=(480+Math.min(1,s.age)*420)*dt;
+  if(dist<=step+9){
+   s.done=true;tailHits.push({...q,age:0});
+   damageMob(s.target,'tailStar',Math.sign(dx)||p.dir,s.amount,0,false);leafSound.play('tailHit');continue;
+  }
+  const angle=Math.atan2(dy,dx)-Math.cos(s.phase)*.65*Math.exp(-s.age*4);
+  s.angle=angle;s.x+=Math.cos(angle)*step;s.y+=Math.sin(angle)*step;
+ }
+ tailShots=tailShots.filter(s=>!s.done&&s.age<3);
+ for(const h of tailHits)h.age+=dt;
+ tailHits=tailHits.filter(h=>h.age<.32);
+}
+function drawTailStars(){
+ if(!tailFollowers.length&&!tailShots.length&&!tailHits.length)return;
+ const im=portraitLayer('tailstar','scholar');if(!im?.complete||!im.naturalWidth)return;
+ function stamp(s,row,frame,size,angle=0){
+  ctx.save();ctx.translate(s.x,s.y);ctx.rotate(angle);
+  ctx.drawImage(im,frame*96,row*96,96,96,-size/2,-size/2,size,size);ctx.restore();
+ }
+ for(const s of tailFollowers)stamp(s,s.age<.32?0:1,s.age<.32?Math.floor(s.age/.08):Math.floor(time*6+s.phase)%4,19);
+ for(const s of tailShots)stamp(s,s.age<0?1:2,Math.min(3,Math.max(0,Math.floor(s.age*14))),s.age<0?19:34,s.age<0?0:s.angle);
+ for(const h of tailHits)stamp(h,3,Math.min(3,Math.floor(h.age/.08)),36);
 }

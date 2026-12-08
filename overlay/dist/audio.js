@@ -791,6 +791,12 @@ const leafSound=(()=>{
    tone(90,at,.12,.065,'sine',effects,.005);return;
   case 'scholarLink':
    [76,83,88].forEach((n,i)=>tone(n,at+i*.045,.15,.08,'triangle',effects,.005));return;
+  case 'tailGather':
+   [81,88,93].forEach((n,i)=>tone(n,at+.05*i,.15,.055,'sine',effects));return;
+  case 'tailLaunch':
+   noiseBurst(at,.09,2600,.042,'bandpass');tone(88,at,.14,.055,'triangle',effects);return;
+  case 'tailHit':
+   tone(96,at,.11,.044,'sine',effects,.004);noiseBurst(at,.055,3300,.025,'bandpass');return;
   case 'scholarBurst':
    lowImpact(at,.17,680,120,.13);tone(95,at+.03,.34,.07,'sine',effects);return;
   case 'scholarStar':
