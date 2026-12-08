@@ -68,7 +68,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
  if(id==='impactLoad')return armIronRounds();
- if((id==='druidThorn'||id==='druidRafflesia')&&!druidLinkGround()){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
+ if((['druidThorn','druidRafflesia','druidRain','druidSun'].includes(id))&&!druidLinkGround()){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  if(id==='druidLinkBeam'&&!canStartDruidLinkSkill()){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  if(id==='qiWave'&&(p.vy!==0||(p.y<GROUND&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12))))return false;
  if(id==='cardSnap'&&!mobs.some(m=>m.alive&&m.cardStacks>0)){msg('카드가 박힌 몬스터가 없어요.');return false;}
@@ -99,6 +99,8 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
  }
  if(id==='druidRafflesia'){startRafflesia(action,rank);return true;}
+ if(id==='druidRain'){jobCooldowns[id]=def.cd-rank;startGrowthRain(action);return true;}
+ if(id==='druidSun'){startSunflower(action,rank);return true;}
  if(id==='druidThorn'){startThorn(action,rank);return true;}
  if(id==='druidLinkBeam'){startDruidLinkSkill(action);return true;}
  if(elementalCasts.includes(id)){startElementSkill(action,id==='lightningJudgment'?lightningTargets:burstTarget);return true;}
@@ -590,7 +592,7 @@ function advanceCrossfire(wave,dt){
 }
 function updateJobCombat(dt){tickSeasonCrown(dt);tickElementalStatuses(dt);updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.elementFx)advanceElementFx(f,dt);if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
  if(e.kind==='ironRound')detonateIronRound(e);if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
-function incomingDamage(raw){return Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));}
+function incomingDamage(raw){const damage=Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));if(!druidDewRank()||typeof dewBarrier==='undefined')return damage;const absorbed=Math.min(damage,dewBarrier);dewBarrier-=absorbed;return damage-absorbed;}
 function redlineSheet(page){
  return portraitLayer(page?'redline-wave-'+page:'redline-wave','projectiles');
 }

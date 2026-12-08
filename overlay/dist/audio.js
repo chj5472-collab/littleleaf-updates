@@ -215,6 +215,15 @@ const leafSound=(()=>{
    lastVortexCue[name]=at;
   }
   switch(name){
+  case 'dewLand':tone(87,at,.12,.014,'sine',effects,.014);return;
+  case 'dewHeal':case 'dewBarrier':
+   tone(79,at,.16,.032,'sine',effects,.015);tone(name==='dewBarrier'?98:91,at+.08,.26,.028,'sine',effects,.025);return;
+  case 'growthShower':
+   noiseBurst(at,1.25,1800,.07,'bandpass',.12,3400,900);
+   for(const [i,n] of [76,81,86,93].entries())tone(n,at+i*.095,.34,.025,'sine',effects,.03);return;
+  case 'sunAwaken':lowImpact(at,.7,140,65,.09);tone(67,at,.85,.045,'triangle',effects,.1);return;
+  case 'sunStream':noiseBurst(at,.52,950,.06,'bandpass',.055,3200,1350);tone(74,at,.5,.035,'sine',effects,.035);return;
+  case 'sunBurst':lowImpact(at,.85,190,38,.26);noiseBurst(at,.82,850,.18,'lowpass',.005,5000,280);tone(91,at+.12,.55,.035,'sine',effects,.03);return;
   case 'linkFlowerSummon':
    lowImpact(at,.32,110,55,.065);
    noiseBurst(at,.42,430,.052,'bandpass',.09,1500,650);

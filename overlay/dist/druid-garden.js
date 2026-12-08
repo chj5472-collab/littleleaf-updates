@@ -282,7 +282,7 @@ function advanceDruidGardenPlant(plant, dt, settings) {
   }
   if (plant.attack.age >= druidGardenDuration('attack') - 1e-8) plant.attack = null;
  }
- plant.cooldown = Math.max(0, plant.cooldown - dt);
+ plant.cooldown = Math.max(0, plant.cooldown - dt/(typeof rainFactor==="function"?rainFactor():1));
 }
 
 function updateDruidGarden(dt) {
@@ -306,7 +306,10 @@ function updateDruidGarden(dt) {
   const step = Math.min(.05, remaining); remaining -= step;
   for (const beam of druidGardenBeams) beam.age += step;
   druidGardenBeams = druidGardenBeams.filter(beam => beam.age < .16 - 1e-8);
-  druidGardenPlants = druidGardenPlants.filter(plant => plant.state !== "flower" || plant.stateAge + step < 15 - 1e-8);
+  druidGardenPlants = druidGardenPlants.filter(plant => {
+   if(plant.state !== "flower" || plant.stateAge+step < 15-1e-8)return true;
+   leaveDew(plant);return false;
+  });
   for (const plant of druidGardenPlants) advanceDruidGardenPlant(plant, step, settings);
   druidFertilizers = druidFertilizers.filter(fertilizer => advanceDruidFertilizer(fertilizer, step, settings));
   advanceGardenBossDrops(step, settings);
@@ -325,7 +328,7 @@ function paintDruidGardenFrame(g, name, frameIndex, x, y, height, dir = 1, opaci
  if (!image?.complete || !image.naturalWidth || !frame) return false;
  const rect = frame.sourceRect, anchor = frame.anchor || frame.footAnchor;
  const unit = height / (frame.referenceHeight || sequence.referenceHeight);
- g.save(); g.translate(x, y); g.scale(dir, 1); g.globalAlpha *= Math.max(0, Math.min(1, opacity));
+ g.save(); if(typeof growthRain!=="undefined"&&growthRain>0&&(name==="attack"||name==="idle")){g.shadowColor="#bbff80";g.shadowBlur=4;} g.translate(x, y); g.scale(dir, 1); g.globalAlpha *= Math.max(0, Math.min(1, opacity));
  g.imageSmoothingEnabled = false;
  g.drawImage(image, rect.x, rect.y, rect.w, rect.h,
   -anchor.x * unit, -anchor.y * unit, rect.w * unit, rect.h * unit);

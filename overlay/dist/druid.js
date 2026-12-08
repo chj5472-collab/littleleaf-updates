@@ -98,6 +98,7 @@ function druidPose(walk, pose) {
 
 function drawFieldDruid(g, x, y, scale, walk, pose) {
  if (!isDruid()) return false;
+ if(pose?.kind==='druidRain'||pose?.kind==='druidSun')return drawAwakeningPose(g,x,y,scale,pose);
  if ((pose?.kind === 'druidThorn' || pose?.kind === 'druidRafflesia')) return drawThornCast(g,x,y,scale,pose);
  if (pose?.kind === 'druidLinkBeam' && drawDruidLinkCast(g, x, y, scale, walk, pose)) return true;
  const state = druidPose(walk, pose);

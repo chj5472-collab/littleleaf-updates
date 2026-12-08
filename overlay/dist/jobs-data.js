@@ -78,6 +78,9 @@ Object.assign(JOB_SKILLS,{waterSurface:{name:'수면 베기',min:10,max:5,type:'
 Object.assign(JOB_SKILLS,{
  druidLinkBeam:{name:'태양꽃 광선',icon:'druid/garden/icon',min:30,max:5,mp:20,cd:8,type:'active',desc:r=>'전방에 거대한 노란 꽃 소환 · 서로 다른 적을 우선하는 광선 3발 연사 · 첫 적 관통 후 두 번째 적에 닿으면 둘을 3초간 연결 · 각 적중 공격력 '+(60+12*r)+'% · 연결된 두 적에게 0.4초마다 각각 '+(12+3*r)+'% 지속 피해 · 시전 중 이동 불가'},
  druidRafflesia:{name:'라플레시아 독무',icon:'druid/thorn/icon',min:30,max:5,mp:22,cd:15,type:'active',desc:r=>'15초간 꽃 소환 · 1.5초마다 주변에 공격력 '+(80+12*r)+'% 피해 및 독 1중첩 · 10초 동안 0.5초마다 분사 피해의 20% × 중첩 수(최대 5) · 재적중 시 지속시간 갱신'},
+ druidDew:{name:'푸른 이슬',icon:'druid/garden/icon',min:35,max:5,type:'passive',desc:r=>'최대 체력 +'+(100*r)+' · 꽃 소멸 1초 뒤 이슬이 날아와 최대 체력의 '+(2*r)+'% 회복 · 초과 회복은 최대 체력 20%까지 보호막으로 전환'},
+ druidRain:{name:'성장의 단비',icon:'druid/awakening/rain-icon',min:40,max:5,mp:30,cd:18,type:'active',desc:r=>'6초 동안 정원 꽃·가시·독무의 공격 간격 30% 감소 · 태양꽃과 선플라워 피해 +30% · 랭크마다 재사용 대기시간 1초 감소'},
+ druidSun:{name:'선플라워',icon:'druid/awakening/sun-icon',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'거대한 해바라기가 5초간 0.5초마다 공격력 '+(55+10*r)+'% 광선 피해 · 마지막 폭발 '+(500+100*r)+'%'},
  druidThorn:{name:'가시 식물 소환',icon:'druid/thorn/icon',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'20초간 가시 식물 소환 · 최대 3개 · 2초마다 한 적에게 가시 3연발 · 가시당 공격력 '+(40+10*r)+'%'},
  druidBond:{name:'숲의 유대',icon:'druid/garden/icon',min:30,max:5,type:'passive',desc:r=>'소환수 피해 +'+(6*r)+'% · 5랭크 달성 시 캐릭터 공격력 +10%'},
  druidGarden:{name:'생명의 정원',icon:'druid/garden/icon',min:30,max:5,type:'passive',desc:r=>'5초마다 씨앗 2개 · 씨앗과 꽃 최대 8개 · 처치한 몬스터의 비료를 주변 600 범위에서 자동 흡수해 개화 · 꽃은 15초 동안 주변 720 범위의 적에게 1초마다 공격력 '+(40+12*r)+'% 광선 · 보스 전투 중 5초마다 비료 3개 추가 · 비료 15초 유지 · 맵 이동 시 정원 초기화'},
@@ -134,7 +137,7 @@ const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
 const elementalCasts=['elementBurst','emberBloom','glacierRain','earthBarrage','lightningJudgment','elementalVortex'];
 const elementalSkills=[...elementalCasts,'seasonCrown'];
-const druidSkills=['druidLinkBeam','druidGarden','druidThorn','druidBond','druidRafflesia'];
+const druidSkills=['druidLinkBeam','druidGarden','druidThorn','druidBond','druidRafflesia','druidDew','druidRain','druidSun'];
 function seasonCrownRank(){return isElementalMaster()?(p.jobSkills?.seasonCrown||0):0;}
 const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','deathRoar','spectralCavalry','abyssJudgment'];
 let soulTimers=[], soulDrops=[], roarBuffTime=0;
@@ -147,7 +150,7 @@ function advancementPoints(){
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-advancementSkills().reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
 }
 function initQiRanks(){for(const id of qiMasterSkills)p.jobSkills[id]=0;}
-function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['spiritBomb','cardBarrage','twinImpact','abyssJudgment','elementalVortex'].includes(id)?2*(rank-1):0);}
+function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['spiritBomb','cardBarrage','twinImpact','abyssJudgment','elementalVortex','druidSun'].includes(id)?2*(rank-1):0);}
 function qiPoints(){
  if(!isQiMaster()||p.level<30)return 0;
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-qiMasterSkills.reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
@@ -167,7 +170,8 @@ const jobSkillIds=()=>p.job?(p.level>=30?[...JOBS[p.job].skills,...advancementSk
 const activeJobSkills=()=>jobSkillIds().filter(id=>JOB_SKILLS[id].type==='active');
 const jobBudget=()=>p.job?1+Math.max(0,Math.min(30,p.level)-10):0;
 const jobPoints=()=>jobBudget()-jobSkillIds().reduce((sum,id)=>sum+(advancementSkills().includes(id)?0:p.jobSkills?.[id]||0),0);
-function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()&&p.jobSkills?.impactLoad===5?Math.floor(hp*1.2):hp;}
+function druidDewRank(){return isDruid()?Math.min(5,Math.max(0,Number(p.jobSkills?.druidDew)||0)):0;}
+function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+100*druidDewRank()+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()&&p.jobSkills?.impactLoad===5?Math.floor(hp*1.2):hp;}
 function druidBondRank(){return isDruid()?Math.max(0,Math.min(5,Math.floor(Number(p.jobSkills?.druidBond)||0))):0;}
 function druidSummonPower(){return basicPower()*(1+.06*druidBondRank());}
 function attackPowerMultiplier(){const rank=pistonRank();return (druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===5?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+(10+2*(p.jobSkills.deathRoar||0))/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}

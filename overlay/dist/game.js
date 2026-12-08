@@ -349,7 +349,7 @@ function quickAction(index){
  return quickConfig.slots[index];
 }
 const jobSkillSets=[...Object.values(JOBS).map(job=>job.skills),
- [...JOBS.mage.skills,...elementalSkills],[...JOBS.warrior.skills,...darkKnightSkills],[...JOBS.fighter.skills,...qiMasterSkills],[...JOBS.fighter.skills,...wildcardSkills],[...JOBS.fighter.skills,...breakerSkills]];
+ [...JOBS.mage.skills,...druidSkills],[...JOBS.mage.skills,...elementalSkills],[...JOBS.warrior.skills,...darkKnightSkills],[...JOBS.fighter.skills,...qiMasterSkills],[...JOBS.fighter.skills,...wildcardSkills],[...JOBS.fighter.skills,...breakerSkills]];
 const jobControlCount=Math.max(8,...jobSkillSets.map(skills=>skills.filter(id=>JOB_SKILLS[id].type==='active').length));
 const jobControls=Array.from({length:jobControlCount},(_,i)=>'job'+(i+1));
 const DEFAULT_BINDINGS={left:'ArrowLeft',right:'ArrowRight',jump:'ArrowUp',dropThrough:'ArrowDown',basic:'KeyX',punch:'KeyC',rock:'KeyZ',highJump:'KeyV',talk:'Space',potion:'KeyH',...FIXED_BINDINGS,skills:'KeyK',equipment:'KeyO',inventory:'KeyI',stats:'KeyP',...Object.fromEntries(jobControls.map(id=>[id,null])),job1:'KeyA',job2:'KeyS',job3:'KeyD',job4:'KeyF',job5:'KeyG',job6:'KeyR',job7:null,job8:'KeyT',...quickDefaults};
@@ -1219,7 +1219,7 @@ function hud(){
  $('stats').textContent=custom.name;
  $('hudJob').textContent=currentJobName(p);
  const hpLimit=maxHP(),mpLimit=maxMP();
- $('hpText').textContent=Math.ceil(p.hp)+' / '+hpLimit;
+ $('hpText').textContent=Math.ceil(p.hp)+' / '+hpLimit+(typeof dewBarrier!=='undefined'&&dewBarrier>0?' (+보호막 '+Math.ceil(dewBarrier)+')':'');
  $('mpText').textContent=Math.floor(p.mp)+' / '+mpLimit;
  $('hpBar').style.width=(p.hp/hpLimit*100)+'%';
  $('mpBar').style.width=(p.mp/mpLimit*100)+'%';
@@ -1232,6 +1232,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  action.elapsed+=dt;
   if(action.druidSeed)advanceDruidAttack(action);
  if(action.kind==='lightningJudgment')advanceLightningJudgment(action,previousElapsed);
+ if(action.kind==='druidSun')advanceSunflower(action);
  if(action.kind==='elementalVortex')advanceElementalVortex(action,previousElapsed);
  if(action.kind==='deadHand'&&action.target.alive){
   action.targetX=action.target.x;action.targetY=action.target.y;

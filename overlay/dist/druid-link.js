@@ -54,6 +54,7 @@ function druidLinkCue(name) {
 }
 
 function resetDruidLink(clearSummons = true) {
+ if(clearSummons)resetAwakening();
  if (clearSummons && typeof clearThorns === 'function') clearThorns();
  druidLinkFlowers.length = druidLinkBolts.length = druidLinkTethers.length = 0;
  druidLinkImpacts.length = druidLinkFades.length = 0;
@@ -133,6 +134,7 @@ function startDruidLinkSkill(cast) {
   primaryTargets: new Set(), bornAt: druidLinkClock, age: 0, nextShot: 0, shots: 0};
  // The cooldown normally outlasts every flower; this also enforces the visual
  // count when a developer or a future cooldown-reset effect starts another cast.
+ for(const old of druidLinkFlowers)leaveDew(old);
  druidLinkFlowers.length = 0;
  druidLinkFlowers.push(flower);
  Object.assign(cast, {hit: true, duration: settings.duration, druidLink: true,
@@ -296,7 +298,7 @@ function advanceDruidLinkBolt(bolt, dt, at) {
   bolt.hitSet.add(closest); bolt.contacts++; contacts++;
   druidLinkImpacts.push({x: bolt.x, y: bolt.y, angle: bolt.angle, bornAt: hitAt, age: 0});
   const hadFirst = druidLinkFirstStillValid(bolt);
-  damageMob(closest, 'druidLinkBeam', bolt.dir, bolt.impactPower, 0, false);
+  damageMob(closest, 'druidLinkBeam', bolt.dir, bolt.impactPower*(growthRain>0?1.3:1), 0, false);
   druidLinkCue('linkBeamPierce');
   if (bolt.contacts >= 2) {
    // Count contacts separately from living endpoints. The second contact ends
@@ -338,7 +340,7 @@ function advanceDruidLinkTether(tether, until) {
   // Keep normal hit flash / reward / boss handling without perpetual knockback.
   for (const monster of [tether.a, tether.b]) {
    const knock = monster.knock, stun = monster.stun, strike = monster.oniStrike;
-   damageMob(monster, 'druidLinkBeam', tether.dir, tether.power, 0, false);
+   damageMob(monster, 'druidLinkBeam', tether.dir, tether.power*(growthRain>0?1.3:1), 0, false);
    if (monster.alive) {
     monster.knock = knock; monster.stun = stun; monster.oniStrike = strike;
    }
@@ -357,6 +359,7 @@ function advanceDruidLinkTether(tether, until) {
 }
 
 function updateDruidLink(dt) {
+ updateAwakening(dt);
  if (typeof updateThorn === 'function') updateThorn(dt);
  druidLinkContext();
  if (!started || !druidLinkRank() || p.hp <= 0) { resetDruidLink(false); return; }
@@ -385,6 +388,7 @@ function updateDruidLink(dt) {
     releaseDruidLinkBolt(flower, flower.nextShot++);
    }
   }
+  for(const old of druidLinkFlowers)if(old.age>=old.settings.flowerLife)leaveDew(old);
   druidLinkFlowers = druidLinkFlowers.filter(flower => flower.age < flower.settings.flowerLife);
   for (const impact of druidLinkImpacts) impact.age = end - impact.bornAt;
   for (const fade of druidLinkFades) fade.age = end - fade.bornAt;
@@ -398,7 +402,7 @@ function paintDruidLinkFrame(g, name, index, x, y, height, dir = 1, angle = 0, o
  const image = clip && druidLinkImage(clip.imageId);
  if (!frame || !image?.complete || !image.naturalWidth) return false;
  const rect = frame.sourceRect, unit = height / clip.referenceHeight;
- g.save(); g.translate(x, y); g.rotate(angle); g.scale(dir, 1);
+ g.save(); if(growthRain>0&&name.startsWith("flower")){g.shadowColor="#bbff80";g.shadowBlur=4;} g.translate(x, y); g.rotate(angle); g.scale(dir, 1);
  g.globalAlpha *= Math.max(0, Math.min(1, opacity));
  g.imageSmoothingEnabled = false;
  g.drawImage(image, rect.x, rect.y, rect.w, rect.h,
@@ -437,6 +441,7 @@ function drawDruidLinkCast(g, x, y, scale, walk, pose) {
 }
 
 function drawDruidLink() {
+ drawAwakening();
  if (typeof drawThorn === 'function') drawThorn();
  druidLinkContext();
  for (const flower of druidLinkFlowers) {
@@ -468,4 +473,131 @@ function drawDruidLink() {
   paintDruidLinkFrame(ctx, 'pierce', druidLinkFrame('pierce', impact.age),
    impact.x, impact.y, 65, 1, impact.angle);
  }
+}
+
+const dewDrops = [];
+const awakeningSheets = new Map();
+let growthRain = 0, dewBarrier = 0;
+function resetAwakening(){
+ dewDrops.length=0; growthRain=0; dewBarrier=0;
+}
+function leaveDew(plant){
+ if(!plant || !druidDewRank() || p.hp<=0)return;
+ dewDrops.push({x:plant.x,y:plant.y-14,age:0});
+ leafSound.play('dewLand');
+}
+function collectDew(){
+ const max=maxHP(),amount=max*.02*druidDewRank(),overflow=Math.max(0,p.hp+amount-max);
+ p.hp=Math.min(max,p.hp+amount);
+ dewBarrier=Math.min(max*.2,dewBarrier+overflow);
+ leafSound.play(overflow>0?'dewBarrier':'dewHeal');
+}
+function updateAwakening(dt){
+ if(!started||p.hp<=0||!isDruid()){resetAwakening();return;}
+ if(menuOpen||action?.cutin||window.leafLoading||!Number.isFinite(dt)||dt<=0)return;
+ growthRain=Math.max(0,growthRain-dt);
+ for(let i=dewDrops.length-1;i>=0;i--){
+  const drop=dewDrops[i];drop.age+=dt;
+  if(drop.age<=1)continue;
+  const dx=p.x-drop.x,dy=p.y-48-drop.y,d=Math.hypot(dx,dy);
+  const step=Math.min(dt,drop.age-1)*Math.min(1500,450+(drop.age-1)*600);
+  if(d<=step+3){collectDew();dewDrops.splice(i,1);}
+  else{drop.x+=dx*step/d;drop.y+=dy*step/d;}
+ }
+}
+function rainFactor(){return growthRain>0?.7:1;}
+function startGrowthRain(cast){
+ growthRain=6; Object.assign(cast,{duration:1.1,hit:true});
+ leafSound.play('growthShower');
+}
+function awakeningSheet(g,id,frame,x,y,w,h,dir=1,alpha=1){
+ if(!awakeningSheets.has(id)){const im=new Image();im.src='assets/druid/awakening/'+id+'.webp';awakeningSheets.set(id,im);}
+ const im=awakeningSheets.get(id);if(!im.complete||!im.naturalWidth)return;
+ const cw=im.naturalWidth/4,ch=im.naturalHeight/2;
+ g.save();g.globalAlpha*=alpha;g.translate(x,y);g.scale(dir,1);g.imageSmoothingEnabled=false;
+ g.drawImage(im,(frame%4)*cw,Math.floor(frame/4)*ch,cw,ch,-w/2,-h,w,h);g.restore();
+}
+function drawAwakeningPose(g,x,y,scale,pose){
+ const sun=pose.kind==='druidSun',t=pose.elapsed;
+ const frame=sun?(t<1?Math.min(3,Math.floor(t*4)):t<6?4+Math.floor(t*6)%2:t<6.55?6:7):Math.min(7,Math.floor(t*8/1.1));
+ const gender=custom.gender==='female'?'female':'male';
+ awakeningSheet(g,(sun?'sun-':'rain-')+gender,frame,x,y+17*scale,117*scale,156*scale,pose.dir);return true;
+}
+function solarGeometry(cast){
+ const ax=cast.originX-82*cast.dir,ay=cast.originY-225;
+ const bx=cast.originX+650*cast.dir,by=cast.originY-26;
+ return {ax,ay,bx,by,dx:bx-ax,dy:by-ay};
+}
+function startSunflower(cast,rank){
+ Object.assign(cast,{duration:7,hit:true,cutin:true,wait:0,originX:p.x,originY:p.y,nextPulse:0,rank,power:druidSummonPower(),exploded:false});
+ p.vx=p.vy=0;leafSound.play('sunAwaken');
+ playUltimateCutin(cast,'assets/druid/awakening/'+(custom.gender==='female'?'female':'male')+'.mp4');
+}
+function hitSunflower(a,explosion){
+ const {ax,ay,bx,by,dx,dy}=solarGeometry(a);
+ const power=a.power*(explosion?5+a.rank:0.55+.1*a.rank)*(growthRain>0?1.3:1);
+ for(const m of mobs){
+  if(!druidLinkLiving(m))continue;
+  const point=druidLinkTargetPoint(m);
+  const t=explosion?1:Math.max(0,Math.min(1,((point.x-ax)*dx+(point.y-ay)*dy)/(dx*dx+dy*dy)));
+  const h=monsterHitHeight(m),hw=monsterHitHalfWidth(m,h);
+  const gapX=Math.max(0,Math.abs(point.x-(ax+t*dx))-hw),gapY=Math.max(0,Math.abs(point.y-(ay+t*dy))-h*.5);
+  if(Math.hypot(gapX,gapY)<=(explosion?135:25))damageMob(m,'druidSun',a.dir,power,0,false);
+ }
+}
+function advanceSunflower(a){
+ while(a.nextPulse<10&&a.elapsed>=1+a.nextPulse*.5){
+  hitSunflower(a,false);leafSound.play('sunStream');a.nextPulse++;
+ }
+ if(!a.exploded&&a.elapsed>=6){a.exploded=true;hitSunflower(a,true);leafSound.play('sunBurst');}
+ if(!a.dewLeft&&a.elapsed>=a.duration){a.dewLeft=true;leaveDew({x:a.originX-91*a.dir,y:a.originY});}
+}
+function drawSunflower(a){
+ const t=a.elapsed,{ax,ay,bx,by,dx,dy}=solarGeometry(a);
+ awakeningSheet(ctx,'sun-flower',t<1?Math.min(7,Math.floor(t*8)):6+Math.floor(t*7)%2,a.originX-93*a.dir,a.originY+10,310,310,a.dir,Math.min(1,(7-t)*2));
+ if(t>=1&&t<6.32){
+  const length=Math.min(1,(t-1)*8),fade=Math.min(1,(6.32-t)/.32);
+  ctx.save();ctx.globalAlpha*=fade;
+  for(const [width,color] of [[26,'#e89a22'],[18,'#ffce46'],[10,'#ffe981'],[4,'#fffdeb']]){
+   ctx.beginPath();
+   for(const sign of [1,-1])for(let j=0;j<=20;j++){
+    const u=(sign===1?j:20-j)/20,w=width*fade*Math.min(1,Math.sqrt((1-u)*7))*(1+.07*Math.sin(18*t+u*8));
+    const x=ax+dx*u*length-sign*w*dy/Math.hypot(dx,dy),y=ay+dy*u*length+sign*w*dx/Math.hypot(dx,dy);
+    if(sign===1&&j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+   }
+   ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  }
+  const x=ax+dx*length,y=ay+dy*length,r=23+4*Math.sin(t*12)+24*Math.min(1,Math.max(0,(t-5.7)/.3));
+  const glow=ctx.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'#fffbe4');glow.addColorStop(.35,'#ffd154');glow.addColorStop(1,'rgba(255,170,35,0)');ctx.fillStyle=glow;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();
+ }
+ if(t>=5.85){
+  const index=Math.min(7,(t-5.85)*7),f=Math.floor(index),mix=index-f,alpha=Math.min(1,(t-5.85)*5);
+  awakeningSheet(ctx,'sun-impact',f,bx,by+128,256,256,1,alpha*(1-mix));
+  if(mix)awakeningSheet(ctx,'sun-impact',Math.min(7,f+1),bx,by+128,256,256,1,alpha*mix);
+ }
+}
+function rainBadge(x,y,height){
+ ctx.save();ctx.translate(x,y);ctx.strokeStyle='#ffe272';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-2,25,6,0,0,Math.PI*2);ctx.stroke();
+ ctx.translate(0,-height);ctx.fillStyle='#ffdd53';ctx.strokeStyle='#463a19';ctx.beginPath();
+ ctx.moveTo(0,6);ctx.lineTo(-2,0);ctx.quadraticCurveTo(-12,0,-11,-9);ctx.quadraticCurveTo(-3,-9,0,-3);ctx.quadraticCurveTo(5,-10,12,-9);ctx.quadraticCurveTo(12,0,2,1);ctx.lineTo(2,6);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+}
+function drawAwakening(){
+ if(!isDruid())return;
+ if(action?.kind==='druidSun'&&!action.cutin)drawSunflower(action);
+ if(growthRain>0){
+  const mark=(plant,h)=>{rainBadge(plant.x,plant.y,h);};
+  for(const plant of druidGardenPlants)if(plant.state==='flower')mark(plant,64);
+  if(typeof thornPlants!=='undefined')for(const plant of thornPlants)mark(plant,105);
+  if(typeof raffFlower!=='undefined'&&raffFlower)mark(raffFlower,130);
+  for(const plant of druidLinkFlowers)mark(plant,165);
+  if(action?.kind==='druidSun')rainBadge(action.originX-93*action.dir,action.originY,310);
+  const elapsed=6-growthRain,frame=Math.min(7,Math.floor(elapsed*8));
+  if(elapsed<1)for(let i=0;i<4;i++)awakeningSheet(ctx,'rain',frame,cam+(i+.5)*W/4,GROUND+4,W/4,330,1,.66);
+ }
+ ctx.save();
+ for(const d of dewDrops){
+  const y=d.y-3*Math.sin(d.age*5);ctx.fillStyle='#59cfff';ctx.beginPath();ctx.moveTo(d.x,y-8);ctx.quadraticCurveTo(d.x+12,y+8,d.x,y+8);ctx.quadraticCurveTo(d.x-11,y+7,d.x,y-8);ctx.fill();ctx.fillStyle='#edffff';ctx.fillRect(d.x+1,y,3,3);
+ }
+ if(dewBarrier>0){ctx.strokeStyle='#8adff6';ctx.globalAlpha=.55;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y-49,39,55,0,0,Math.PI*2);ctx.stroke();}
+ ctx.restore();
 }

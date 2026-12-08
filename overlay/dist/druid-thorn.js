@@ -13,7 +13,7 @@ function thornContext(){
 function startThorn(cast,rank){
  thornContext();
  const point=druidLinkPlacement(cast.dir,{verticalRange:240});
- if(thornPlants.length>=3) thornPlants.shift();
+ if(thornPlants.length>=3)leaveDew(thornPlants.shift());
  thornPlants.push({...point,dir:cast.dir,age:0,nextBurst:2,remaining:0,nextShot:0,power:druidSummonPower()*(.4+.1*rank),lastShot:-10});
  Object.assign(cast,{duration:thornArt.clips.maleCast.frames.reduce((n,f)=>n+f.durationMs,0)/1000,hit:true});
  thornFx.push({...point,clip:'summon',age:0,height:100});
@@ -30,7 +30,7 @@ function paintThorn(g,name,age,x,y,height,dir=1,angle=0){
  if(!thornImages.has(tex.src)){const im=new Image();im.src=tex.src;thornImages.set(tex.src,im);}
  const im=thornImages.get(tex.src);if(!im.complete||!im.naturalWidth)return;
  const f=thornFrame(name,age),r=f.sourceRect,k=height/clip.referenceHeight,z=tex.ratio;
- g.save();g.translate(x,y);g.rotate(angle);g.scale(dir,1);g.imageSmoothingEnabled=false;
+ g.save();if(growthRain>0&&name.startsWith("plant")){g.shadowColor="#bbff80";g.shadowBlur=4;}g.translate(x,y);g.rotate(angle);g.scale(dir,1);g.imageSmoothingEnabled=false;
  g.drawImage(im,r.x*z,r.y*z,r.w*z,r.h*z,-f.anchor.x*k,-f.anchor.y*k,r.w*k,r.h*k);g.restore();
 }
 function drawThornCast(g,x,y,scale,pose){
@@ -39,7 +39,7 @@ function drawThornCast(g,x,y,scale,pose){
 function validThornTarget(s){return druidLinkLiving(s.target)&&druidLinkMonsterLife(s.target)===s.life;}
 function advanceThorns(dt){
  for(const plant of thornPlants){
-  plant.age+=dt;
+  plant.age+=dt;plant.nextBurst-=dt*(1/rainFactor()-1);
   if(plant.age>=20-1e-8)continue;
   if(plant.age>=plant.nextBurst-1e-8){
    plant.nextBurst+=2;
@@ -61,7 +61,7 @@ function advanceThorns(dt){
    thornFx.push({x,y,dir:plant.dir,clip:'muzzle',height:34,age:0});leafSound.play('gardenShot');
   }
  }
- for(let i=thornPlants.length-1;i>=0;i--)if(thornPlants[i].age>=20-1e-8)thornPlants.splice(i,1);
+ for(let i=thornPlants.length-1;i>=0;i--)if(thornPlants[i].age>=20-1e-8)leaveDew(thornPlants.splice(i,1)[0]);
  for(let i=thornShots.length-1;i>=0;i--){
   const shot=thornShots[i];shot.age+=dt;
   if(!validThornTarget(shot)||shot.age>2){thornShots.splice(i,1);continue;}
@@ -96,6 +96,7 @@ const raffPoison=new Map();
 function startRafflesia(cast,rank){
  thornContext();
  const point=druidLinkPlacement(cast.dir,{verticalRange:200});
+ if(raffFlower)leaveDew(raffFlower);
  raffFlower={...point,age:0,next:1.5,power:druidSummonPower()*(.8+.12*rank)};
  Object.assign(cast,{duration:1.1,hit:true});
  leafSound.play('gardenSow');
@@ -112,7 +113,7 @@ function advanceRafflesia(dt){
   if(status.left<=1e-8||!druidLinkLiving(enemy))raffPoison.delete(enemy);
  }
  const flower=raffFlower;if(!flower)return;
- flower.age+=dt;
+ flower.age+=dt;flower.next-=dt*(1/rainFactor()-1);
  if(flower.age>=flower.next-1e-8){
   flower.next+=1.5;leafSound.play('gardenShot');
   for(const enemy of mobs){
@@ -128,7 +129,7 @@ function advanceRafflesia(dt){
    raffPoison.set(enemy,status);
   }
  }
- if(flower.age>=15-1e-8)raffFlower=null;
+ if(flower.age>=15-1e-8){leaveDew(flower);raffFlower=null;}
 }
 function drawRafflesia(){
  const f=raffFlower;
@@ -137,7 +138,7 @@ function drawRafflesia(){
   if(!thornImages.has(src)){const im=new Image();im.src=src;thornImages.set(src,im);}
   const im=thornImages.get(src),phase=f.age%1.5;
   const frame=f.age<.2?0:f.age<.45?1:phase>1.35?4:phase>1.2?3:f.age>=1.5&&phase<.18?5:f.age>=1.5&&phase<.43?6:2;
-  if(im.complete&&im.naturalWidth)ctx.drawImage(im,frame%4*160,Math.floor(frame/4)*160,160,160,f.x-73,f.y-137,146,146);
+  if(im.complete&&im.naturalWidth){ctx.save();if(growthRain>0){ctx.shadowColor="#bbff80";ctx.shadowBlur=4;}ctx.drawImage(im,frame%4*160,Math.floor(frame/4)*160,160,160,f.x-73,f.y-137,146,146);ctx.restore();}
   if(f.age>=1.5&&phase<.55){
    const t=phase/.55;ctx.save();ctx.globalAlpha=.75*(1-t);
    for(let i=0;i<48;i++){
