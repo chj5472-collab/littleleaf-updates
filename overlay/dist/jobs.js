@@ -35,6 +35,7 @@ function empowerWithSouls(a){
  floats.push({x:p.x,y:p.y-108,t:1,txt:'영혼 강화',color:'#ddabff'});
 }
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
+ if(id==='scholarFairy'&&started&&!menuOpen&&isScholar()&&fairy){dismissScholarFairy();return true;}
  if(id==='redline'&&started&&!menuOpen&&action?.kind===id&&action.firedAt==null){
   releaseRedline(action);return true;
  }

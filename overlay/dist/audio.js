@@ -791,6 +791,12 @@ const leafSound=(()=>{
    tone(90,at,.12,.065,'sine',effects,.005);return;
   case 'scholarLink':
    [76,83,88].forEach((n,i)=>tone(n,at+i*.045,.15,.08,'triangle',effects,.005));return;
+  case 'whaleSurface':
+   tone(53,at,.55,.075,'sine',effects,.09);tone(65,at+.15,.63,.055,'sine',effects,.12);return;
+  case 'whaleSplash':
+   lowImpact(at,.35,168,43,.23);noiseBurst(at,.19,1900,.17,'bandpass');
+   noiseBurst(at+.06,.46,940,.13,'lowpass');noiseBurst(at+.17,.34,3400,.065,'highpass');
+   tone(34,at+.015,.26,.095,'sine',effects,.008);return;
   case 'fairySummon':
    [78,85,90,97].forEach((n,i)=>tone(n,at+i*.055,.24,.06,'sine',effects));return;
   case 'fairyWings':

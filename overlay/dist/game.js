@@ -349,7 +349,7 @@ function quickAction(index){
  return quickConfig.slots[index];
 }
 const jobSkillSets=[...Object.values(JOBS).map(job=>job.skills),
- [...JOBS.mage.skills,...druidSkills],[...JOBS.mage.skills,...elementalSkills],[...JOBS.warrior.skills,...darkKnightSkills],[...JOBS.fighter.skills,...qiMasterSkills],[...JOBS.fighter.skills,...wildcardSkills],[...JOBS.fighter.skills,...breakerSkills]];
+ [...JOBS.mage.skills,...scholarSkills],[...JOBS.mage.skills,...druidSkills],[...JOBS.mage.skills,...elementalSkills],[...JOBS.warrior.skills,...darkKnightSkills],[...JOBS.fighter.skills,...qiMasterSkills],[...JOBS.fighter.skills,...wildcardSkills],[...JOBS.fighter.skills,...breakerSkills]];
 const jobControlCount=Math.max(8,...jobSkillSets.map(skills=>skills.filter(id=>JOB_SKILLS[id].type==='active').length));
 const jobControls=Array.from({length:jobControlCount},(_,i)=>'job'+(i+1));
 const DEFAULT_BINDINGS={left:'ArrowLeft',right:'ArrowRight',jump:'ArrowUp',dropThrough:'ArrowDown',basic:'KeyX',punch:'KeyC',rock:'KeyZ',highJump:'KeyV',talk:'Space',potion:'KeyH',...FIXED_BINDINGS,skills:'KeyK',equipment:'KeyO',inventory:'KeyI',stats:'KeyP',...Object.fromEntries(jobControls.map(id=>[id,null])),job1:'KeyA',job2:'KeyS',job3:'KeyD',job4:'KeyF',job5:'KeyG',job6:'KeyR',job7:null,job8:'KeyT',...quickDefaults};
@@ -615,6 +615,7 @@ function cameraForPlayer(){
  return Math.max(0,Math.min(WORLD-W,normal+(target-normal)*blend));
 }
 function loadMap(index,fromRight=false,testVisit=null){
+ const keepFairy=isScholar()&&!!fairy;
  clearElementalStatuses();
  resetDruidState();
  resetDruidGarden();
@@ -628,7 +629,7 @@ function loadMap(index,fromRight=false,testVisit=null){
  fighterIdleTime=0;
  fighterHighJump=false;
  if(started&&p.map!==index)window.startLeafLoading?.($('game'),()=>{draw();$('world').focus();},mapEntryImages(index));
- qiCycleHits=0;playerHitFlashUntil=0;greatswordChainUntil=-Infinity;nextDarkKnightCut=0;waterComboStep=-1;qiComboStep=-1;nextWildcardBasic=1;kingFight=null;adventurerHitTime=0;adventurerLandingTime=0;jobEvents=[];jobFX=[];guardTime=0;energyPalmTime=0;sharpEyesTime=0;iceShield=null;meteorFires=[];drops=[];soulDrops=[];p.map=index;leafSound.setTheme(index,MAPS[index].music??(MAPS[index].room?MAPS[index].job:MAPS[index].scenery?.job));if(started)leafSound.play('portal');platforms=MAPS[index].platforms;mobs=[];if(!isSafeMap())for(let x=740;x<WORLD-300;x+=MAPS[index].capitalStage!=null?165:310)mobs.push(spawn(x));if(!isSafeMap())platforms.forEach(b=>mobs.push(spawn(b.x+b.w/2,b.y)));p.x=fromRight?WORLD-210:220;p.y=GROUND;p.vy=0;p.vx=0;action=null;projectiles=[];floats=[];clearHeldInputs();immune=1;if(index===KING_COURT)spawnKingSlime();cam=cameraForPlayer();refreshKingHUD();save();}
+ qiCycleHits=0;playerHitFlashUntil=0;greatswordChainUntil=-Infinity;nextDarkKnightCut=0;waterComboStep=-1;qiComboStep=-1;nextWildcardBasic=1;kingFight=null;adventurerHitTime=0;adventurerLandingTime=0;jobEvents=[];jobFX=[];guardTime=0;energyPalmTime=0;sharpEyesTime=0;iceShield=null;meteorFires=[];drops=[];soulDrops=[];p.map=index;leafSound.setTheme(index,MAPS[index].music??(MAPS[index].room?MAPS[index].job:MAPS[index].scenery?.job));if(started)leafSound.play('portal');platforms=MAPS[index].platforms;mobs=[];if(!isSafeMap())for(let x=740;x<WORLD-300;x+=MAPS[index].capitalStage!=null?165:310)mobs.push(spawn(x));if(!isSafeMap())platforms.forEach(b=>mobs.push(spawn(b.x+b.w/2,b.y)));p.x=fromRight?WORLD-210:220;p.y=GROUND;p.vy=0;p.vx=0;action=null;projectiles=[];floats=[];clearHeldInputs();immune=1;if(index===KING_COURT)spawnKingSlime();if(keepFairy)summonScholarFairy();cam=cameraForPlayer();refreshKingHUD();save();}
 function msg(t){$('toast').textContent=t;toastTimer=4;$('toast').style.opacity=1;}
 function save(){if(activeCharacterSlot===null)return;try{localStorage.setItem(characterSlotKey(activeCharacterSlot),JSON.stringify({characterCreated,custom,p:{level:p.level,xp:p.xp,kills:p.kills,potions:p.potions,coins:p.coins,loot:p.loot,hp:p.hp,mp:p.mp,map:kingFight?.returnMap??p.map,mapLayoutVersion:MAP_LAYOUT_VERSION,kingVictories:p.kingVictories,kingGuideSeen:p.kingGuideSeen===true,kingTokens:p.kingTokens,mapKills:p.mapKills,questAccepted:p.questAccepted,rewards:p.rewards,claimed:p.claimed,skillLearned:p.skillLearned,quickbarVersion:p.quickbarVersion,desktopQuickbar:p.desktopQuickbar,mobileQuickbar:p.mobileQuickbar,skills:p.skills,bindings,bindingVersion:4,directKeys:p.directKeys,job:p.job,secondJob:p.secondJob,burstIndex:p.burstIndex,crownMask:p.crownMask,crownOrder:p.crownOrder,crownBoostRemaining:p.crownBoostRemaining,jobSkills:p.jobSkills,equipment:p.equipment,stats:p.stats}}));}catch{}}
 function round(g,x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}function ellipse(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}function text(g,t,x,y,size,color,align='center'){g.font=`600 ${size}px system-ui`;g.textAlign=align;g.fillStyle=color;g.fillText(t,x,y);}

@@ -272,6 +272,7 @@ function launchMageShot(kind,dir,amount){
    .map(m=>({m,distance:Math.hypot(m.x-x,constellationPoint(m).y-y)}))
    .filter(entry=>entry.distance<=range).sort((a,b)=>a.distance-b.distance)[0]?.m;
   shoot(kind,dir,amount,{fieldOrigin:true,scholarStar:true,starAim:aim,x,y,life:range/speed,speed,guidance:0});
+  if(fairy)fairyVolley(fairy,fairyTargets(fairy,720*fairyScale));
   launchTailStars(amount);leafSound.play('scholarStar');
   return;
  }
@@ -755,7 +756,7 @@ function drawElementFx(f,t){
 
 let scholarFlight=false, scholarInput=null, constellationTrails=[];
 function resetScholarFlight(){
- scholarFlight=false;fairy=null;fairyPortals=[];constellationTrails=[];chalkLines=[];giantStars=[];giantShots=[];spellBursts=[];tailFollowers=[];tailShots=[];tailHits=[];
+ scholarFlight=false;fairy=null;fairyPortals=[];starWhales=[];constellationTrails=[];chalkLines=[];giantStars=[];giantShots=[];spellBursts=[];tailFollowers=[];tailShots=[];tailHits=[];
 }
 function withScholarInput(source,perform){
  scholarInput=source;
@@ -782,7 +783,11 @@ function releaseScholarInput(source){
 }
 function startScholarSkill(id){
  const def=JOB_SKILLS[id];
- if(id==='scholarFairy'){
+ if(id==='starWhale'){
+  action={kind:id,dir:p.dir,elapsed:0,duration:1.35,hit:true};
+  const x=Math.max(32,Math.min(WORLD-32,p.x+280*p.dir));
+  startStarWhale(x,meteorLandingY(x,p.y),p.dir,1);
+ }else if(id==='scholarFairy'){
   action={kind:id,dir:p.dir,elapsed:0,duration:.72,hit:true};
   summonScholarFairy();
  }else if(id==='meteorChalk'){
@@ -806,7 +811,7 @@ function startScholarSkill(id){
  p.mp-=def.mp;jobCooldowns[id]=def.cd;return true;
 }
 function tickConstellation(dt){
- tickFairy(dt);tickScholarSpells(dt);tickTailStars(dt);
+ tickStarWhales(dt);tickFairy(dt);tickScholarSpells(dt);tickTailStars(dt);
  for(const t of constellationTrails){
   t.age+=dt;
   if(!t.hit&&t.age>=.18){
@@ -818,10 +823,10 @@ function tickConstellation(dt){
  constellationTrails=constellationTrails.filter(t=>t.age<1.36);
 }
 function drawScholarSkillPose(g,x,y,scale,pose){
- if(pose?.kind==='meteorChalk'||pose?.kind==='giantStar'||pose?.kind==='scholarFairy'){
-  const chalk=pose.kind==='meteorChalk',sheet=mageAppearanceImage(pose.kind==='scholarFairy'?(scholarFlight?'fairy-flight':'fairy-ground'):chalk?'broom-chalk':scholarFlight?'giant-flight':'giant-ground');
+ if(pose?.kind==='starWhale'||pose?.kind==='meteorChalk'||pose?.kind==='giantStar'||pose?.kind==='scholarFairy'){
+  const chalk=pose.kind==='meteorChalk',sheet=mageAppearanceImage(pose.kind==='starWhale'?(scholarFlight?'whale-flight':'whale-ground'):pose.kind==='scholarFairy'?(scholarFlight?'fairy-flight':'fairy-ground'):chalk?'broom-chalk':scholarFlight?'giant-flight':'giant-ground');
   if(sheet?.complete&&sheet.naturalWidth){
-   const frame=chalk?Math.floor(pose.elapsed*9)%8:Math.min(7,Math.floor(pose.elapsed/pose.duration*8)),u=124*scale/(132*.85);
+   const frame=chalk?Math.floor(pose.elapsed*9)%8:pose.kind==='starWhale'?Math.min(9,Math.floor(pose.elapsed/pose.duration*10)):Math.min(7,Math.floor(pose.elapsed/pose.duration*8)),u=124*scale/(132*.85);
    g.save();g.translate(x,y);g.scale(chalk?p.dir:pose.dir,1);g.imageSmoothingEnabled=false;
    g.drawImage(sheet,frame*256,0,256,256,-128*u,-248*u,256*u,256*u);g.restore();return true;
   }
@@ -838,7 +843,7 @@ function drawScholarSkillPose(g,x,y,scale,pose){
  g.drawImage(sheet,frame*256,row*256,256,256,-128*u,-248*u,256*u,256*u);g.restore();return true;
 }
 function drawConstellation(){
- drawScholarSpells();drawTailStars();drawFairy();
+ drawStarWhales();drawScholarSpells();drawTailStars();drawFairy();
  if(!constellationTrails.length&&action?.kind!=='constellation')return;
  const sheet=portraitLayer('constellation-fx','scholar');
  function stamp(row,frame,q,size){
@@ -1037,7 +1042,7 @@ let fairy=null,fairyPortals=[];
 const fairyScale=.7;
 function summonScholarFairy(){
  const x=p.x+p.dir*38,y=p.y-85;
- fairy={x,y,dir:p.dir,homeX:x,homeY:y,age:0,nextCast:3,nextBasic:1.5,nextWings:1.2,stock:[],castUntil:0,warpUntil:.32,pending:false,line:null};
+ fairy={x,y,dir:p.dir,homeX:x,homeY:y,age:0,nextCast:3,nextWings:1.2,stock:[],castUntil:0,warpUntil:.32,pending:false,line:null};
  fairyPortals.push({x,y,age:0,row:0});leafSound.play('fairySummon');
 }
 function fairyTargets(f,radius){
@@ -1058,12 +1063,15 @@ function fairyVolley(f,pool){
  f.stock=[];leafSound.play('tailLaunch');
 }
 function rollFairySpell(f){
- const id=['constellation','meteorChalk','giantStar'][Math.floor(Math.random()*3)];
+ const spells=['constellation','meteorChalk','giantStar','starWhale'];
+ const id=spells[Math.floor(Math.random()*spells.length)];
  if(id==='meteorChalk'){f.pending=true;return;}
- const targets=fairyTargets(f,(id==='constellation'?620:WORLD)*fairyScale);
- if(!targets.length)return;
+ const targets=fairyTargets(f,(id==='constellation'?620:id==='starWhale'?540:WORLD)*fairyScale);
+ if(!targets.length||!spendFairyMana(id))return;
  const target=targets[0];f.dir=Math.sign(target.x-f.x)||f.dir;f.castUntil=f.age+.48;
- if(id==='constellation'){
+ if(id==='starWhale'){
+  startStarWhale(target.x,target.y,f.dir,fairyScale);
+ }else if(id==='constellation'){
   const points=targets.slice(0,8).map(m=>({...constellationPoint(m),m,scale:fairyScale}));
   constellationTrails.push({owner:f,scale:fairyScale,age:0,hit:false,points,amount:basicPower()*1.6*fairyScale,dir:f.dir});
   leafSound.play('scholarLink');
@@ -1078,7 +1086,7 @@ function tickFairy(dt){
  fairyPortals=fairyPortals.filter(e=>e.age<.42);
  const f=fairy;if(!f)return;
  f.age+=dt;
- if(f.age>=30){fairyPortals.push({x:f.x,y:f.y,age:0,row:0});leafSound.play('fairyDismiss');fairy=null;return;}
+
  if(Math.hypot(f.x-p.x,f.y-p.y+70)>750){
   fairyPortals.push({x:f.x,y:f.y,age:0,row:1});f.x=p.x+p.dir*34;f.y=p.y-78;f.homeX=f.x;f.homeY=f.y;f.line=null;
   fairyPortals.push({x:f.x,y:f.y,age:0,row:1});f.warpUntil=f.age+.4;leafSound.play('fairyWarp');
@@ -1097,7 +1105,7 @@ function tickFairy(dt){
    moveFairy(f,q.x,q.y,dt);
    const pad=26*fairyScale;
    if(segmentCrossesMonster(target,f.x,f.y,f.x,f.y,pad,pad)){
-    f.pending=false;f.castUntil=f.age+.4;
+    f.pending=false;if(!spendFairyMana('meteorChalk'))return;f.castUntil=f.age+.4;
     f.line={owner:f,cx:q.x,cy:q.y,dir:f.dir,scale:fairyScale,points:[{x:f.x,y:f.y,scale:fairyScale}],age:0,pulse:0,next:0,hits:new Set(),power:basicPower()*fairyScale};
     chalkLines.push(f.line);leafSound.play('chalkWrite');
    }
@@ -1110,15 +1118,7 @@ function tickFairy(dt){
   s.y+=(f.y-7+12*Math.cos(f.age*1.9+s.phase)-s.y)*follow;
  }
  if(f.stock.length===5&&p.jobSkills.tailStar===5)fairyVolley(f,fairyTargets(f,720*fairyScale));
- if(f.age>=f.nextBasic){
-  f.nextBasic=f.age+1.5;
-  const pool=fairyTargets(f,(equippedWeapon()?.range||670)*fairyScale);
-  if(pool.length&&!f.pending&&!f.line&&f.age>=f.castUntil){
-   const m=pool[0];f.dir=Math.sign(m.x-f.x)||f.dir;f.castUntil=f.age+.24;
-   shoot('bolt',f.dir,damage('basic')*fairyScale,{fieldOrigin:true,scholarStar:true,fairyBolt:true,x:f.x,y:f.y,starAim:m,speed:760,life:(equippedWeapon()?.range||670)*fairyScale/760,guidance:0});
-   fairyVolley(f,fairyTargets(f,720*fairyScale));
-  }
- }
+
 }
 function drawFairy(){
  const f=fairy;
@@ -1132,6 +1132,58 @@ function drawFairy(){
  if(!f)return;
  const row=f.age<f.warpUntil?3:f.age<f.castUntil?2:f.pending||f.line||fairyTargets(f,850).length?1:0;
  const frame=row===3?Math.min(3,Math.max(0,3-Math.floor((f.warpUntil-f.age)*10))):Math.floor(f.age*10)%4;
- tile('fairy',96,row,frame,f.x,f.y,31,f.dir);
+ tile('fairy',96,row,frame,f.x,f.y,62,f.dir);
  for(const s of f.stock)tile('tailstar',96,s.age<.32?0:1,Math.floor((s.age+s.phase)*7)%4,s.x,s.y,19*scholarEffectScale*fairyScale);
+}
+
+function dismissScholarFairy(){
+ fairyPortals.push({x:fairy.x,y:fairy.y,age:0,row:0});fairy=null;
+ leafSound.play('fairyDismiss');
+}
+function spendFairyMana(id){
+ const cost=JOB_SKILLS[id].mp*fairyScale;
+ if(p.mp+1e-9<cost)return false;
+ p.mp=Math.max(0,p.mp-cost);return true;
+}
+
+let starWhales=[];
+function startStarWhale(x,y,dir,scale){
+ starWhales.push({x,y,dir,scale,age:0,landed:false,power:basicPower()*6.5*scale});
+ leafSound.play('whaleSurface');
+}
+function tickStarWhales(dt){
+ for(const w of starWhales){
+  w.age+=dt;
+  if(w.landed||w.age+1e-8<2.8)continue;
+  w.landed=true;leafSound.play('whaleSplash');
+  for(const m of mobs)if(m.alive&&segmentCrossesMonster(m,w.x,w.y,w.x,w.y,240*w.scale,95*w.scale)){
+   damageMob(m,'starWhale',w.dir,w.power,0,false);
+  }
+ }
+ starWhales=starWhales.filter(w=>w.age<4.4);
+}
+function drawStarWhales(){
+ if(!starWhales.length)return;
+ const im=portraitLayer('star-whale-fx','scholar');if(!im?.complete||!im.naturalWidth)return;
+ for(const w of starWhales){
+  ctx.save();ctx.translate(w.x,w.y);ctx.scale(w.dir*w.scale,w.scale);ctx.imageSmoothingEnabled=false;
+  const t=w.age;
+  function tile(row,col,x,y,size,height=size){
+   ctx.drawImage(im,col*320,row*320,320,320,x-size/2,y-height/2,size,height);
+  }
+  ctx.save();ctx.globalAlpha*=Math.min(1,(4.4-t)/.55);
+  tile(1,Math.min(3,Math.floor(t*5)),-35,0,480*Math.min(1,.12+t/.65),300);ctx.restore();
+  if(t>=.55&&t<2.8){
+   const u=(t-.55)/2.25,stage=u<.30?0:u<.48?1:u<.64?2:3;
+   ctx.save();ctx.beginPath();ctx.rect(-500,-550,1000,550);ctx.clip();
+   tile(0,stage,-228+228*u,116-314*Math.sin(Math.PI*u),300);ctx.restore();
+  }
+  if(w.landed){
+   const a=t-2.8,stage=a<.11?0:a<.38?1:a<.76?2:3;
+   ctx.save();ctx.globalAlpha*=Math.max(0,Math.min(1,(1.38-a)/.48));
+   const size=stage<2?235+200*Math.min(a,.38):385+58*a;
+   tile(2,stage,0,-size*[.43,.42,.25,.15][stage],size);ctx.restore();
+  }
+  ctx.restore();
+ }
 }
