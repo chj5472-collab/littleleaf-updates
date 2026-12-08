@@ -783,7 +783,10 @@ function releaseScholarInput(source){
 }
 function startScholarSkill(id){
  const def=JOB_SKILLS[id];
- if(id==='starWhale'){
+ if(id==='lastWish'){
+  action={kind:id,dir:p.dir,elapsed:0,duration:7.5,hit:true,cutin:true,wait:0,pulses:0,power:basicPower(),x:p.x+200*p.dir,y:p.y-70};
+  playUltimateCutin(action,'assets/scholar/'+(custom.gender==='female'?'female':'male')+'-wish.mp4');
+ }else if(id==='starWhale'){
   action={kind:id,dir:p.dir,elapsed:0,duration:1.35,hit:true};
   const x=Math.max(32,Math.min(WORLD-32,p.x+280*p.dir));
   startStarWhale(x,meteorLandingY(x,p.y),p.dir,1);
@@ -823,10 +826,10 @@ function tickConstellation(dt){
  constellationTrails=constellationTrails.filter(t=>t.age<1.36);
 }
 function drawScholarSkillPose(g,x,y,scale,pose){
- if(pose?.kind==='starWhale'||pose?.kind==='meteorChalk'||pose?.kind==='giantStar'||pose?.kind==='scholarFairy'){
-  const chalk=pose.kind==='meteorChalk',sheet=mageAppearanceImage(pose.kind==='starWhale'?(scholarFlight?'whale-flight':'whale-ground'):pose.kind==='scholarFairy'?(scholarFlight?'fairy-flight':'fairy-ground'):chalk?'broom-chalk':scholarFlight?'giant-flight':'giant-ground');
+ if(pose?.kind==='lastWish'||pose?.kind==='starWhale'||pose?.kind==='meteorChalk'||pose?.kind==='giantStar'||pose?.kind==='scholarFairy'){
+  const chalk=pose.kind==='meteorChalk',sheet=mageAppearanceImage(pose.kind==='lastWish'?(scholarFlight?'wish-flight':'wish-ground'):pose.kind==='starWhale'?(scholarFlight?'whale-flight':'whale-ground'):pose.kind==='scholarFairy'?(scholarFlight?'fairy-flight':'fairy-ground'):chalk?'broom-chalk':scholarFlight?'giant-flight':'giant-ground');
   if(sheet?.complete&&sheet.naturalWidth){
-   const frame=chalk?Math.floor(pose.elapsed*9)%8:pose.kind==='starWhale'?Math.min(9,Math.floor(pose.elapsed/pose.duration*10)):Math.min(7,Math.floor(pose.elapsed/pose.duration*8)),u=124*scale/(132*.85);
+   const frame=chalk?Math.floor(pose.elapsed*9)%8:pose.kind==='lastWish'?Math.min(11,Math.floor(pose.elapsed*4.45)):pose.kind==='starWhale'?Math.min(9,Math.floor(pose.elapsed/pose.duration*10)):Math.min(7,Math.floor(pose.elapsed/pose.duration*8)),u=124*scale/(132*.85);
    g.save();g.translate(x,y);g.scale(chalk?p.dir:pose.dir,1);g.imageSmoothingEnabled=false;
    g.drawImage(sheet,frame*256,0,256,256,-128*u,-248*u,256*u,256*u);g.restore();return true;
   }
@@ -843,6 +846,7 @@ function drawScholarSkillPose(g,x,y,scale,pose){
  g.drawImage(sheet,frame*256,row*256,256,256,-128*u,-248*u,256*u,256*u);g.restore();return true;
 }
 function drawConstellation(){
+ if(action?.kind==='lastWish'&&!action.cutin)drawLastWish(action);
  drawStarWhales();drawScholarSpells();drawTailStars();drawFairy();
  if(!constellationTrails.length&&action?.kind!=='constellation')return;
  const sheet=portraitLayer('constellation-fx','scholar');
@@ -1186,4 +1190,45 @@ function drawStarWhales(){
   }
   ctx.restore();
  }
+}
+function tickLastWish(a){
+ const nearby=mobs.filter(m=>m.alive&&Math.hypot(m.x-p.x,constellationPoint(m).y-p.y+64)<880);
+ if(!a.touched){
+  const target=nearby.find(m=>m.king)||nearby.reduce((best,m)=>!best||m.hp>best.hp?m:best,null);
+  if(target){a.x=target.x;a.y=target.y-monsterHitHeight(target);}
+ }
+ while(a.pulses<6&&a.elapsed>=2.3+a.pulses*.45){
+  a.pulses++;leafSound.play('wishRain');
+  for(const m of nearby)if(m.alive)damageMob(m,'lastWish',a.dir,a.power*.85,0,false);
+ }
+ if(a.elapsed>=5.5&&!a.touched){a.touched=true;leafSound.play('wishTouch');}
+ if(a.elapsed>=5.98&&!a.dawn){
+  a.dawn=true;leafSound.play('wishDawn');
+  for(const m of mobs)if(m.alive&&segmentCrossesMonster(m,a.x,a.y,a.x,a.y,350,205))damageMob(m,'lastWish',a.dir,a.power*9,0,false);
+ }
+}
+function drawLastWish(a){
+ const t=a.elapsed;
+ function stamp(asset,i,x,y,w,h=w){
+  const im=portraitLayer(asset,'scholar');if(!im?.complete||!im.naturalWidth)return;
+  const c=im.naturalWidth/4;ctx.drawImage(im,i%4*c,Math.floor(i/4)*c,c,c,x-w/2,y-h/2,w,h);
+ }
+ ctx.save();ctx.fillStyle='rgba(8,8,29,'+(.64*Math.min(1,t/.6,Math.max(0,(7.5-t)/1.5)))+')';ctx.fillRect(cam,0,W,H);
+ const hand=p.x+36*a.dir,hy=p.y-87;
+ if(t<2.1)stamp('fairy',8+Math.floor(t*7)%4,hand+a.dir*(20+45*Math.max(0,1-t)),hy-18,45);
+ for(let i=0;i<84;i++){
+  const age=t-(2.3+2.35*Math.pow(i/83,.64)),life=.5+(i%7)*.07;
+  if(age<0||age>life)continue;
+  const u=age/life,x=cam+(i*353)%(W+280)-u*230,y=H*(u*1.2-.18);
+  stamp('wish-meteors',8+Math.min(7,Math.floor(u*8)),x,y,40+(i%3)*41);
+ }
+ if(t>=.35&&t<5.98){
+  const u=Math.max(0,Math.min(1,(t-1.65)/3.85));
+  stamp('wish-meteors',3+Math.floor(t*8)%5,hand+(a.x-hand)*u,hy+(a.y-hy)*u-200*Math.sin(Math.PI*u),38);
+ }
+ if(t>=5.98){
+  const u=Math.min(1,(t-5.98)/1.5);ctx.globalAlpha*=Math.min(1,(1-u)*5);
+  stamp('dawn-nova',Math.min(15,Math.floor(u*16)),a.x,a.y,130+650*Math.min(1,u*2.5),100+390*Math.min(1,u*2.5));
+ }
+ ctx.restore();
 }

@@ -997,7 +997,7 @@ function playUltimateCutin(a,src){
  clip.currentTime=0;
  clip.hidden=false;
  $('game').classList.toggle('breaker-cutin',a.kind==='twinImpact'||a.kind==='abyssJudgment');
- $('game').classList.toggle('elemental-cutin',a.kind==='elementalVortex');
+ $('game').classList.toggle('elemental-cutin',a.kind==='elementalVortex'||a.kind==='lastWish');
  $('game').classList.add('spirit-playing');
  leafSound.enableCutinAudio(clip);
  clip.play().catch(()=>{

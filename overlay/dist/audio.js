@@ -791,6 +791,12 @@ const leafSound=(()=>{
    tone(90,at,.12,.065,'sine',effects,.005);return;
   case 'scholarLink':
    [76,83,88].forEach((n,i)=>tone(n,at+i*.045,.15,.08,'triangle',effects,.005));return;
+  case 'wishRain':
+   noiseBurst(at,.29,2600,.07,'bandpass');tone(93,at+.09,.19,.05,'sine',effects);return;
+  case 'wishTouch':
+   tone(96,at,.42,.085,'sine',effects);return;
+  case 'wishDawn':
+   lowImpact(at,.45,240,48,.19);[55,62,67,71].forEach((n,i)=>tone(n,at+i*.026,.72,.055,'sine',effects));return;
   case 'whaleSurface':
    tone(53,at,.55,.075,'sine',effects,.09);tone(65,at+.15,.63,.055,'sine',effects,.12);return;
   case 'whaleSplash':
