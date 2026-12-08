@@ -2221,7 +2221,7 @@ function drawAdventureObjects(){drawJobCombat();
   if(star.complete&&star.naturalWidth){
    const frame=Math.min(2,Math.floor((r.startLife-r.life)*28));
    const phase=frame<2?frame:2+Math.floor((r.startLife-r.life)*16)%4;
-   ctx.save();ctx.translate(r.x,r.y);ctx.rotate(Math.atan2(r.vy||0,r.vx));ctx.scale(scholarEffectScale,scholarEffectScale);
+   ctx.save();ctx.translate(r.x,r.y);ctx.rotate(Math.atan2(r.vy||0,r.vx));ctx.scale(scholarEffectScale*(r.fairyBolt?fairyScale:1),scholarEffectScale*(r.fairyBolt?fairyScale:1));
    ctx.drawImage(star,phase*96,0,96,96,-33,-20,40,40);ctx.restore();
   }
   continue;

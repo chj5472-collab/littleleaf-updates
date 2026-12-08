@@ -79,6 +79,7 @@ const JOB_SKILLS={
 Object.assign(JOB_SKILLS,{waterSurface:{name:'수면 베기',min:10,max:5,type:'active',mp:12,cd:1.5,desc:r=>'전방 최대 2마리를 각각 2회 베기'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterSurface',r)*100)+'%'},waterWheel:{name:'물방아',min:12,max:4,type:'active',mp:16,cd:3,desc:r=>'앞으로 도약하며 주변을 3회 베기'+' · 타격당 공격력 '+Math.round(wheelHitMultiplier(r)*100)+'%'},waterDance:{name:'굽이춤',min:16,max:4,type:'active',mp:22,cd:4,desc:r=>'가까운 적에게 순보하며 3회 베기 · 한 적에게는 좌우 교차'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterDance',r)*100)+'%'},waterTide:{name:'들이찬 파도',min:20,max:4,type:'active',mp:28,cd:5,desc:r=>'짧게 돌진해 발도하고 화면 절반을 휩쓰는 파도로 4회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterTide',r)*100)+'%'},waterRain:{name:'가뭄의 단비',min:25,max:4,type:'active',mp:35,cd:7,desc:r=>'화면 안에서 현재 체력이 가장 높은 적에게 순간이동 · 검이 지나가는 경로 위아래의 적을 최대 5마리까지 멈추고 착지 후 1회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterRain',r)*100)+'%'}});
 Object.assign(JOB_SKILLS,{
  broomFlight:{name:'빗자루 타기',icon:'scholar/flight-icon',min:30,max:1,mp:0,cd:.4,type:'active',desc:()=>'빗자루를 타고 상하좌우로 비행합니다. 다시 사용하면 내려옵니다.'},
+ scholarFairy:{name:'별빛 요정 소환',icon:'scholar/fairy-icon',min:30,max:1,mp:30,cd:30,type:'active',desc:()=>'30초간 독립 비행하는 요정 한 마리를 소환합니다. 3초마다 무작위 공격 마법을 70% 크기·범위·피해로 사용하고, 보스를 우선하며 별도의 꼬리별을 모읍니다.'},
  meteorChalk:{name:'유성 분필',icon:'scholar/meteor-chalk-fx-icon',min:30,max:1,mp:18,cd:12,type:'active',desc:()=>'자동 탑승 후 2초간 이동 경로를 그립니다. 완성된 선이 10초 동안 남아 1.5초마다 연쇄 폭발합니다.'},
  giantStar:{name:'거대 별 투척',icon:'scholar/giant-fx-icon',min:30,max:1,mp:24,cd:10,type:'active',desc:()=>'맵 끝까지 S자로 날아가는 별을 던집니다. 접촉 중 0.2초마다 타격하며 0.5초마다 유성별 3개가 적을 추적합니다. 보스가 있으면 모두 보스를 노립니다.'},
  tailStar:{name:'꼬리별',icon:'scholar/tailstar-icon',min:30,max:5,type:'passive',desc:r=>'별자리 잇기로 연결한 적 수보다 하나 적은 꼬리별을 모읍니다. 최대 '+r+'개. 기본공격 시 범위 안에 보스가 있으면 모든 꼬리별이 같은 보스를 추적하며 별마다 기본 별탄 피해의 60%를 줍니다.'+(r===5?' 꼬리별 5개가 모이면 자동으로 발사합니다.':'')},
@@ -144,7 +145,7 @@ const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
 const elementalCasts=['elementBurst','emberBloom','glacierRain','earthBarrage','lightningJudgment','elementalVortex'];
 const elementalSkills=[...elementalCasts,'seasonCrown'];
-const scholarBasics=['broomFlight','constellation','meteorChalk','giantStar'];
+const scholarBasics=['broomFlight','constellation','meteorChalk','giantStar','scholarFairy'];
 const scholarSkills=[...scholarBasics,'tailStar'];
 const druidSkills=['druidLinkBeam','druidGarden','druidThorn','druidBond','druidRafflesia','druidDew','druidRain','druidSun'];
 function seasonCrownRank(){return isElementalMaster()?(p.jobSkills?.seasonCrown||0):0;}

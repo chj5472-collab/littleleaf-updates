@@ -755,7 +755,7 @@ function drawElementFx(f,t){
 
 let scholarFlight=false, scholarInput=null, constellationTrails=[];
 function resetScholarFlight(){
- scholarFlight=false;constellationTrails=[];chalkLines=[];giantStars=[];giantShots=[];spellBursts=[];tailFollowers=[];tailShots=[];tailHits=[];
+ scholarFlight=false;fairy=null;fairyPortals=[];constellationTrails=[];chalkLines=[];giantStars=[];giantShots=[];spellBursts=[];tailFollowers=[];tailShots=[];tailHits=[];
 }
 function withScholarInput(source,perform){
  scholarInput=source;
@@ -782,7 +782,10 @@ function releaseScholarInput(source){
 }
 function startScholarSkill(id){
  const def=JOB_SKILLS[id];
- if(id==='meteorChalk'){
+ if(id==='scholarFairy'){
+  action={kind:id,dir:p.dir,elapsed:0,duration:.72,hit:true};
+  summonScholarFairy();
+ }else if(id==='meteorChalk'){
   if(!scholarFlight){scholarFlight=true;p.vy=0;p.y=Math.max(55,p.y-14);leafSound.play('scholarLift');}
   action={kind:id,dir:p.dir,elapsed:0,duration:2,hit:true};
   chalkLines.push({points:[chalkTip(0)],age:0,pulse:0,next:0,hits:new Set(),power:basicPower()});
@@ -803,20 +806,20 @@ function startScholarSkill(id){
  p.mp-=def.mp;jobCooldowns[id]=def.cd;return true;
 }
 function tickConstellation(dt){
- tickScholarSpells(dt);tickTailStars(dt);
+ tickFairy(dt);tickScholarSpells(dt);tickTailStars(dt);
  for(const t of constellationTrails){
   t.age+=dt;
   if(!t.hit&&t.age>=.18){
    t.hit=true;leafSound.play('scholarBurst');
-   gatherTailStars(t.points.filter(q=>q.m.alive));
+   if(!t.owner||t.owner===fairy)gatherTailStars(t.points.filter(q=>q.m.alive),t.owner?.stock??tailFollowers);
    for(const q of t.points)if(q.m.alive)damageMob(q.m,'constellation',t.dir,t.amount,0,false);
   }
  }
  constellationTrails=constellationTrails.filter(t=>t.age<1.36);
 }
 function drawScholarSkillPose(g,x,y,scale,pose){
- if(pose?.kind==='meteorChalk'||pose?.kind==='giantStar'){
-  const chalk=pose.kind==='meteorChalk',sheet=mageAppearanceImage(chalk?'broom-chalk':scholarFlight?'giant-flight':'giant-ground');
+ if(pose?.kind==='meteorChalk'||pose?.kind==='giantStar'||pose?.kind==='scholarFairy'){
+  const chalk=pose.kind==='meteorChalk',sheet=mageAppearanceImage(pose.kind==='scholarFairy'?(scholarFlight?'fairy-flight':'fairy-ground'):chalk?'broom-chalk':scholarFlight?'giant-flight':'giant-ground');
   if(sheet?.complete&&sheet.naturalWidth){
    const frame=chalk?Math.floor(pose.elapsed*9)%8:Math.min(7,Math.floor(pose.elapsed/pose.duration*8)),u=124*scale/(132*.85);
    g.save();g.translate(x,y);g.scale(chalk?p.dir:pose.dir,1);g.imageSmoothingEnabled=false;
@@ -835,11 +838,11 @@ function drawScholarSkillPose(g,x,y,scale,pose){
  g.drawImage(sheet,frame*256,row*256,256,256,-128*u,-248*u,256*u,256*u);g.restore();return true;
 }
 function drawConstellation(){
- drawScholarSpells();drawTailStars();
+ drawScholarSpells();drawTailStars();drawFairy();
  if(!constellationTrails.length&&action?.kind!=='constellation')return;
  const sheet=portraitLayer('constellation-fx','scholar');
  function stamp(row,frame,q,size){
-  size*=scholarEffectScale;
+  size*=scholarEffectScale*(q.scale||1);
   if(sheet?.complete&&sheet.naturalWidth)ctx.drawImage(sheet,128*frame,128*row,128,128,q.x-size/2,q.y-size/2,size,size);
  }
  ctx.save();
@@ -855,7 +858,7 @@ function drawConstellation(){
    const prev=t.points[i-1],k=Math.max(0,Math.min(1,progress-i+1));
    if(k)ctx.lineTo(prev.x+(q.x-prev.x)*k,prev.y+(q.y-prev.y)*k);
   });
-  ctx.strokeStyle='#292651';ctx.lineWidth=6*scholarEffectScale;ctx.stroke();ctx.strokeStyle='#ffe5a0';ctx.lineWidth=2*scholarEffectScale;ctx.stroke();
+  ctx.strokeStyle='#292651';ctx.lineWidth=6*scholarEffectScale*(t.scale||1);ctx.stroke();ctx.strokeStyle='#ffe5a0';ctx.lineWidth=2*scholarEffectScale*(t.scale||1);ctx.stroke();
   for(const q of t.points){
    const burst=t.age>=.18&&t.age<.5;
    stamp(burst?2:t.age<.18?0:3,Math.min(3,Math.floor((burst?t.age-.18:t.age)*12)),q,burst?104:76);
@@ -866,12 +869,12 @@ function drawConstellation(){
 }
 
 let tailFollowers=[],tailShots=[],tailHits=[];
-function gatherTailStars(points){
+function gatherTailStars(points,stock=tailFollowers){
  const cap=isScholar()?p.jobSkills?.tailStar||0:0;
- const gain=Math.min(cap-tailFollowers.length,points.length-1);
+ const gain=Math.min(cap-stock.length,points.length-1);
  for(let i=0;i<gain;i++){
-  const slot=tailFollowers.length;
-  tailFollowers.push({x:points[i+1].x,y:points[i+1].y,age:0,slot,phase:slot*2.4+Math.random()*.5});
+  const slot=stock.length;
+  stock.push({x:points[i+1].x,y:points[i+1].y,age:0,slot,phase:slot*2.4+Math.random()*.5});
  }
  if(gain>0)leafSound.play('tailGather');
 }
@@ -901,14 +904,14 @@ function tickTailStars(dt){
  for(const s of tailShots){
   s.age+=dt;if(s.age<0)continue;
   if(!s.target.alive){
-   const pool=tailCandidates();
+   const pool=s.fairyShot?giantTargets(s.x,s.y,.7):tailCandidates();
    if(!pool.length){s.done=true;continue;}
    s.target=pool.find(m=>m.king)||pool[Math.floor(Math.random()*pool.length)];
   }
   const q=constellationPoint(s.target),dx=q.x-s.x,dy=q.y-s.y,dist=Math.hypot(dx,dy);
   const step=(480+Math.min(1,s.age)*420)*dt;
   if(dist<=step+9){
-   s.done=true;tailHits.push({...q,age:0});
+   s.done=true;tailHits.push({...q,age:0,scale:s.scale});
    damageMob(s.target,'tailStar',Math.sign(dx)||p.dir,s.amount,0,false);leafSound.play('tailHit');continue;
   }
   const angle=Math.atan2(dy,dx)-Math.cos(s.phase)*.65*Math.exp(-s.age*4);
@@ -922,7 +925,7 @@ function drawTailStars(){
  if(!tailFollowers.length&&!tailShots.length&&!tailHits.length)return;
  const im=portraitLayer('tailstar','scholar');if(!im?.complete||!im.naturalWidth)return;
  function stamp(s,row,frame,size,angle=0){
-  size*=scholarEffectScale;
+  size*=scholarEffectScale*(s.scale||1);
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(angle);
   ctx.drawImage(im,frame*96,row*96,96,96,-size/2,-size/2,size,size);ctx.restore();
  }
@@ -944,18 +947,18 @@ function throwGiantStar(dir){
 }
 function satelliteAt(s,i){
  const phase=s.age*4+i*2*Math.PI/3;
- return {x:s.x+84*Math.cos(phase),y:s.y+56*Math.sin(phase)};
+ return {x:s.x+84*(s.scale||1)*Math.cos(phase),y:s.y+56*(s.scale||1)*Math.sin(phase),scale:s.scale};
 }
-function giantTargets(x,y){
- const nearby=mobs.filter(m=>m.alive&&Math.hypot(m.x-x,constellationPoint(m).y-y)<=720);
+function giantTargets(x,y,scale=1){
+ const nearby=mobs.filter(m=>m.alive&&Math.hypot(m.x-x,constellationPoint(m).y-y)<=720*scale);
  const boss=nearby.find(m=>m.king);
  return boss?[boss]:nearby;
 }
 function tickChalk(line,dt){
  line.age+=dt;
- if(line.age<=2+dt&&action?.kind==='meteorChalk'){
-  const point=chalkTip(Math.min(2,line.age)),last=line.points.at(-1);
-  if(Math.hypot(point.x-last.x,point.y-last.y)>=14)line.points.push(point);
+ if(line.age<=2+dt&&(line.owner?line.owner===fairy&&fairy.line===line:action?.kind==='meteorChalk')){
+  const point=line.owner?{x:line.owner.x,y:line.owner.y}:chalkTip(Math.min(2,line.age)),last=line.points.at(-1);
+  if(Math.hypot(point.x-last.x,point.y-last.y)>=14)line.points.push({...point,scale:line.scale});
  }
  const pulse=Math.min(6,Math.floor((line.age-2+.000001)/1.5));
  if(pulse<1)return;
@@ -963,8 +966,8 @@ function tickChalk(line,dt){
  const progress=Math.min(1,(line.age-2-pulse*1.5+.000001)/.39);
  const end=Math.min(line.points.length,1+Math.floor(progress*(line.points.length-1)));
  while(line.next<end){
-  const q=line.points[line.next++];spellBursts.push({...q,age:0,kind:'chalk'});
-  for(const m of mobs)if(m.alive&&!line.hits.has(m)&&segmentCrossesMonster(m,q.x,q.y,q.x,q.y,26,26)){
+  const q=line.points[line.next++];spellBursts.push({...q,age:0,kind:'chalk',scale:line.scale});
+  for(const m of mobs)if(m.alive&&!line.hits.has(m)&&segmentCrossesMonster(m,q.x,q.y,q.x,q.y,26*(line.scale||1),26*(line.scale||1))){
    line.hits.add(m);damageMob(m,'meteorChalk',Math.sign(m.x-p.x)||p.dir,line.power*.85,0,false);
   }
  }
@@ -973,32 +976,32 @@ function tickScholarSpells(dt){
  for(const line of chalkLines)tickChalk(line,dt);
  chalkLines=chalkLines.filter(line=>line.age<12);
  for(const s of giantStars){
-  const oldX=s.x,oldY=s.y;s.age+=dt;s.x+=s.dir*135*dt;s.y=s.originY-58*Math.sin(s.age*1.75);
+  const oldX=s.x,oldY=s.y;s.age+=dt;s.x+=s.dir*135*dt;s.y=s.originY-58*(s.scale||1)*Math.sin(s.age*1.75);
   let impact=false;
-  for(const m of mobs)if(m.alive&&s.age+.000001>=(s.contacts.get(m)||0)&&segmentCrossesMonster(m,oldX,oldY,s.x,s.y,66,60)){
+  for(const m of mobs)if(m.alive&&s.age+.000001>=(s.contacts.get(m)||0)&&segmentCrossesMonster(m,oldX,oldY,s.x,s.y,66*(s.scale||1),60*(s.scale||1))){
    damageMob(m,'giantStar',s.dir,s.power*.55,0,false);s.contacts.set(m,s.age+.2);
-   spellBursts.push({...constellationPoint(m),age:0,kind:'contact'});impact=true;
+   spellBursts.push({...constellationPoint(m),age:0,kind:'contact',scale:s.scale});impact=true;
   }
   if(impact)leafSound.play('giantContact');
   const volley=Math.floor((s.age+.000001)*2);
   if(volley>s.volley){
-   s.volley=volley;const pool=giantTargets(s.x,s.y);
+   s.volley=volley;const pool=giantTargets(s.x,s.y,s.scale);
    if(pool.length){
-    for(let i=0;i<3;i++)giantShots.push({...satelliteAt(s,i),target:pool[(volley+i)%pool.length],age:0,angle:s.dir<0?Math.PI:0,power:s.power*.4});
+    for(let i=0;i<3;i++)giantShots.push({...satelliteAt(s,i),scale:s.scale,target:pool[(volley+i)%pool.length],age:0,angle:s.dir<0?Math.PI:0,power:s.power*.4});
     leafSound.play('giantVolley');
    }
   }
  }
- giantStars=giantStars.filter(s=>s.x>=0&&s.x<=WORLD);
+ giantStars=giantStars.filter(s=>s.x>=0&&s.x<=WORLD&&(s.limit==null||(s.x-s.startX)*s.dir<=s.limit));
  let hit=false;
  for(const shot of giantShots){
   shot.age+=dt;
-  if(!shot.target.alive||!mobs.includes(shot.target)){shot.target=giantTargets(shot.x,shot.y)[0];if(!shot.target){shot.done=true;continue;}}
+  if(!shot.target.alive||!mobs.includes(shot.target)){shot.target=giantTargets(shot.x,shot.y,shot.scale)[0];if(!shot.target){shot.done=true;continue;}}
   const q=constellationPoint(shot.target),dx=q.x-shot.x,dy=q.y-shot.y,dist=Math.hypot(dx,dy);
   shot.angle=Math.atan2(dy,dx);
   if(dist<=820*dt+7){
    shot.done=true;damageMob(shot.target,'giantMeteor',Math.sign(dx)||p.dir,shot.power,0,false);
-   spellBursts.push({...q,age:0,kind:'meteor'});hit=true;
+   spellBursts.push({...q,age:0,kind:'meteor',scale:shot.scale});hit=true;
   }else{shot.x+=820*dt*dx/dist;shot.y+=820*dt*dy/dist;}
  }
  if(hit)leafSound.play('giantHit');
@@ -1011,13 +1014,13 @@ function drawScholarSpells(){
  function stamp(chalk,row,frame,q,size,angle=0){
   const im=portraitLayer(chalk?'meteor-chalk-fx':'giant-fx','scholar'),cell=chalk?96:128;
   if(!im?.complete||!im.naturalWidth)return;
-  ctx.save();ctx.translate(q.x,q.y);ctx.rotate(angle);ctx.drawImage(im,frame*cell,row*cell,cell,cell,-size/2,-size/2,size,size);ctx.restore();
+  size*=q.scale||1;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(angle);ctx.drawImage(im,frame*cell,row*cell,cell,cell,-size/2,-size/2,size,size);ctx.restore();
  }
  const frame=Math.floor(time*9)%4;
  for(const line of chalkLines){
   ctx.save();ctx.globalAlpha=Math.min(1,(12-line.age)*4);ctx.beginPath();
   line.points.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));
-  ctx.lineWidth=5;ctx.strokeStyle='#7353ad';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#d1c2ff';ctx.stroke();
+  ctx.lineWidth=5*(line.scale||1);ctx.strokeStyle='#7353ad';ctx.stroke();ctx.lineWidth=2*(line.scale||1);ctx.strokeStyle='#d1c2ff';ctx.stroke();
   line.points.forEach((q,i)=>{if(i%3===0)stamp(true,1,(i+frame)%4,q,25);});
   if(line.age<2)stamp(true,0,frame,line.points.at(-1),33);ctx.restore();
  }
@@ -1028,4 +1031,107 @@ function drawScholarSpells(){
  }
  for(const q of giantShots)stamp(false,1,frame,q,48,q.angle);
  for(const b of spellBursts)stamp(b.kind==='chalk',2,Math.min(3,Math.floor(b.age/.055)),b,b.kind==='chalk'?64:b.kind==='contact'?60:38);
+}
+
+let fairy=null,fairyPortals=[];
+const fairyScale=.7;
+function summonScholarFairy(){
+ const x=p.x+p.dir*38,y=p.y-85;
+ fairy={x,y,dir:p.dir,homeX:x,homeY:y,age:0,nextCast:3,nextBasic:1.5,nextWings:1.2,stock:[],castUntil:0,warpUntil:.32,pending:false,line:null};
+ fairyPortals.push({x,y,age:0,row:0});leafSound.play('fairySummon');
+}
+function fairyTargets(f,radius){
+ return mobs.filter(m=>m.alive&&Math.hypot(m.x-f.x,constellationPoint(m).y-f.y)<=radius)
+  .sort((a,b)=>Number(!!b.king)-Number(!!a.king)||Math.hypot(a.x-f.x,constellationPoint(a).y-f.y)-Math.hypot(b.x-f.x,constellationPoint(b).y-f.y));
+}
+function moveFairy(f,x,y,dt){
+ const dx=x-f.x,dy=y-f.y,d=Math.hypot(dx,dy);
+ if(d<1)return;
+ const step=Math.min(1,260*dt/d);f.x+=dx*step;f.y+=dy*step;
+ if(Math.abs(dx)>2)f.dir=Math.sign(dx);
+}
+function fairyVolley(f,pool){
+ if(!f.stock.length||!pool.length)return;
+ const boss=pool.find(m=>m.king);
+ const targets=boss?[boss]:pool.map(m=>({m,key:Math.random()})).sort((a,b)=>a.key-b.key).map(e=>e.m);
+ f.stock.forEach((s,i)=>tailShots.push({...s,target:targets[i%targets.length],age:-i*.045,angle:0,amount:damage('basic')*.6*fairyScale,scale:fairyScale,fairyShot:true}));
+ f.stock=[];leafSound.play('tailLaunch');
+}
+function rollFairySpell(f){
+ const id=['constellation','meteorChalk','giantStar'][Math.floor(Math.random()*3)];
+ if(id==='meteorChalk'){f.pending=true;return;}
+ const targets=fairyTargets(f,(id==='constellation'?620:WORLD)*fairyScale);
+ if(!targets.length)return;
+ const target=targets[0];f.dir=Math.sign(target.x-f.x)||f.dir;f.castUntil=f.age+.48;
+ if(id==='constellation'){
+  const points=targets.slice(0,8).map(m=>({...constellationPoint(m),m,scale:fairyScale}));
+  constellationTrails.push({owner:f,scale:fairyScale,age:0,hit:false,points,amount:basicPower()*1.6*fairyScale,dir:f.dir});
+  leafSound.play('scholarLink');
+ }else{
+  const x=f.x,y=f.y;
+  giantStars.push({x,y,startX:x,originY:y,limit:(f.dir>0?WORLD-x:x)*fairyScale,dir:f.dir,scale:fairyScale,age:0,volley:0,power:basicPower()*fairyScale,contacts:new Map()});
+  leafSound.play('giantThrow');
+ }
+}
+function tickFairy(dt){
+ for(const e of fairyPortals)e.age+=dt;
+ fairyPortals=fairyPortals.filter(e=>e.age<.42);
+ const f=fairy;if(!f)return;
+ f.age+=dt;
+ if(f.age>=30){fairyPortals.push({x:f.x,y:f.y,age:0,row:0});leafSound.play('fairyDismiss');fairy=null;return;}
+ if(Math.hypot(f.x-p.x,f.y-p.y+70)>750){
+  fairyPortals.push({x:f.x,y:f.y,age:0,row:1});f.x=p.x+p.dir*34;f.y=p.y-78;f.homeX=f.x;f.homeY=f.y;f.line=null;
+  fairyPortals.push({x:f.x,y:f.y,age:0,row:1});f.warpUntil=f.age+.4;leafSound.play('fairyWarp');
+ }
+ const enemies=fairyTargets(f,850),target=enemies[0];
+ if(f.age+.000001>=f.nextCast){
+  f.nextCast+=3;
+  if(target){f.pending=false;rollFairySpell(f);}
+ }
+ if(f.line&&f.line.age>=2)f.line=null;
+ if(f.line){
+  const a=f.line.age;moveFairy(f,f.line.cx+f.line.dir*(a-.8)*72,f.line.cy+18*Math.sin(a*5),dt);
+ }else if(target){
+  const q=constellationPoint(target);
+  if(f.pending){
+   moveFairy(f,q.x,q.y,dt);
+   const pad=26*fairyScale;
+   if(segmentCrossesMonster(target,f.x,f.y,f.x,f.y,pad,pad)){
+    f.pending=false;f.castUntil=f.age+.4;
+    f.line={owner:f,cx:q.x,cy:q.y,dir:f.dir,scale:fairyScale,points:[{x:f.x,y:f.y,scale:fairyScale}],age:0,pulse:0,next:0,hits:new Set(),power:basicPower()*fairyScale};
+    chalkLines.push(f.line);leafSound.play('chalkWrite');
+   }
+  }else moveFairy(f,q.x-65+40*Math.sin(f.age*1.4),q.y-42+24*Math.cos(f.age*1.15),dt);
+ }else moveFairy(f,f.homeX+74*Math.sin(f.age*.8),f.homeY+27*Math.cos(f.age*1.3),dt);
+ if(f.age>=f.nextWings){leafSound.play('fairyWings');f.nextWings=f.age+2.6;}
+ for(const s of f.stock){
+  s.age+=dt;const follow=1-Math.exp(-dt*6);
+  s.x+=(f.x-18*f.dir+16*Math.sin(f.age*1.5+s.phase)-s.x)*follow;
+  s.y+=(f.y-7+12*Math.cos(f.age*1.9+s.phase)-s.y)*follow;
+ }
+ if(f.stock.length===5&&p.jobSkills.tailStar===5)fairyVolley(f,fairyTargets(f,720*fairyScale));
+ if(f.age>=f.nextBasic){
+  f.nextBasic=f.age+1.5;
+  const pool=fairyTargets(f,(equippedWeapon()?.range||670)*fairyScale);
+  if(pool.length&&!f.pending&&!f.line&&f.age>=f.castUntil){
+   const m=pool[0];f.dir=Math.sign(m.x-f.x)||f.dir;f.castUntil=f.age+.24;
+   shoot('bolt',f.dir,damage('basic')*fairyScale,{fieldOrigin:true,scholarStar:true,fairyBolt:true,x:f.x,y:f.y,starAim:m,speed:760,life:(equippedWeapon()?.range||670)*fairyScale/760,guidance:0});
+   fairyVolley(f,fairyTargets(f,720*fairyScale));
+  }
+ }
+}
+function drawFairy(){
+ const f=fairy;
+ if(!f&&!fairyPortals.length)return;
+ function tile(name,cell,row,col,x,y,size,dir=1){
+  const im=portraitLayer(name,'scholar');if(!im?.complete||!im.naturalWidth)return;
+  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(im,col*cell,row*cell,cell,cell,-size/2,-size/2,size,size);ctx.restore();
+ }
+ for(const e of fairyPortals)tile('summon-and-warp',64,e.row,Math.min(7,Math.floor(e.age*20)),e.x,e.y,52);
+ if(!f)return;
+ const row=f.age<f.warpUntil?3:f.age<f.castUntil?2:f.pending||f.line||fairyTargets(f,850).length?1:0;
+ const frame=row===3?Math.min(3,Math.max(0,3-Math.floor((f.warpUntil-f.age)*10))):Math.floor(f.age*10)%4;
+ tile('fairy',96,row,frame,f.x,f.y,31,f.dir);
+ for(const s of f.stock)tile('tailstar',96,s.age<.32?0:1,Math.floor((s.age+s.phase)*7)%4,s.x,s.y,19*scholarEffectScale*fairyScale);
 }

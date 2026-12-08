@@ -791,6 +791,14 @@ const leafSound=(()=>{
    tone(90,at,.12,.065,'sine',effects,.005);return;
   case 'scholarLink':
    [76,83,88].forEach((n,i)=>tone(n,at+i*.045,.15,.08,'triangle',effects,.005));return;
+  case 'fairySummon':
+   [78,85,90,97].forEach((n,i)=>tone(n,at+i*.055,.24,.06,'sine',effects));return;
+  case 'fairyWings':
+   noiseBurst(at,.045,3200,.016,'bandpass');noiseBurst(at+.08,.04,3500,.013,'bandpass');return;
+  case 'fairyWarp':
+   [93,81,98].forEach((n,i)=>tone(n,at+i*.045,.12,.045,'sine',effects));return;
+  case 'fairyDismiss':
+   [90,85,78].forEach((n,i)=>tone(n,at+i*.055,.20,.04,'sine',effects));return;
   case 'chalkWrite':
    noiseBurst(at,.26,3200,.065,'bandpass');tone(90,at+.04,.22,.055,'sine',effects);return;
   case 'chalkChain':
