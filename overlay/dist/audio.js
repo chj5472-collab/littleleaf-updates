@@ -309,6 +309,14 @@ const leafSound=(()=>{
    noiseBurst(at,.07,2300,.045,'bandpass',.008,3300,1000);
    tone(88,at+.01,.14,.025,'sine',effects,.012);
    return;
+  case 'inkScroll':
+   noiseBurst(at,.18,1600,.048,'bandpass',.016,2800,820);return;
+  case 'inkMove':
+   noiseBurst(at,.15,1400,.043,'bandpass',.02,720,2600);return;
+  case 'inkSplash':
+   noiseBurst(at,.10,720,.052,'lowpass',.004,2300,420);return;
+  case 'inkPulse':
+   tone(51,at,.085,.02,'sine',effects,.008);return;
   case 'foxArrival':
    [89,96,101].forEach((n,i)=>tone(n,at+i*.075,.24,.035,'sine',effects,.018));return;
   case 'gobArrival':case 'gobCrash':

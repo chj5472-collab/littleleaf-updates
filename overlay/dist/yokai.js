@@ -66,7 +66,7 @@ function paintYokaiSequence(g, sequence, index, displayHeight, opacity = 1, useF
 }
 
 function resetYokaiState() {
- goblin=null;goblinClones.length=0;summonBursts.length=0;
+ inkSpirits.length=0;goblin=null;goblinClones.length=0;summonBursts.length=0;
  kamaitachiPack.length=0;
  if(fox){fox.cast=null;fox.shots=[];}
  yokaiIdleTime = 0;
@@ -143,6 +143,7 @@ function drawFieldYokai(g, x, y, scale, walk = 0, pose = null) {
  g.save();
  g.translate(x, y);
  g.scale(pose?.dir ?? p.dir, 1);
+ if(pose?.inkScroll&&inkFrame(g,yokaiGender()==='female'?1:0,Math.min(7,Math.floor(pose.elapsed/.1)),-height*.50,-height*1.08,height*1.13,height*1.13)){g.restore();return true;}
  const casting=pose?.talismanThrow;
  const unit=height/140;
  if(!casting||!drawTalisman(g,yokaiGender()+'-throw',pose.elapsed/.06,-105*unit,-183*unit,220*unit,200*unit))
@@ -319,7 +320,7 @@ function updateYokaiProjectile(flame, dt) {
  } while (remaining > 1e-9);
 }
 function updateYokaiEffects(dt) {
- updateGoblin(dt);
+ updateInk(dt);updateGoblin(dt);
  updateFox(dt);
  updateKamaitachi(dt);
  if (!isYokai() || p.hp <= 0) {
@@ -360,7 +361,7 @@ function drawYokaiProjectile(flame) {
 function drawYokaiEffects() {
  drawSummonBursts();drawGoblin();
  drawFox();
- drawKamaitachi();
+ drawKamaitachi();drawInk();
  const sequence = YOKAI_ART.effects.impact;
  for (const effect of yokaiImpacts) {
   ctx.save();
@@ -788,5 +789,81 @@ function drawGoblin(){
    const u=Math.min(1,Math.max(0,(t-1.31)/.17));
    goblinSprite(19,Math.min(5,Math.floor((t-1.18)/.05)),a.x+(g.x+g.dir*32-a.x)*u,a.y+(g.y-40-a.y)*u,198-130*u,198-130*u,g.dir);
   }
+ }
+}
+
+const inkSpirits=[];
+let inkArt=null;
+function inkFrame(g,row,frame,x,y,w,h){
+ if(!inkArt){inkArt=new Image();inkArt.src='assets/yokai/ink-motions.webp';}
+ if(!inkArt.naturalWidth)return false;
+ g.drawImage(inkArt,128*frame,128*row,128,128,x,y,w,h);return true;
+}
+function inkTarget(x,y,exclude){
+ const claimed=new Set(inkSpirits.map(s=>s.target));
+ return mobs.filter(m=>m!==exclude&&yokaiLiveTarget(m)&&!claimed.has(m)&&Math.hypot(m.x-x,m.y-y)<=720)
+  .sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
+}
+function castInkScroll(){
+ const x=p.x+p.dir*31,y=p.y-62;
+ if(!inkTarget(x,y)){msg('주변에 먹을 묻힐 몬스터가 없어요.');return false;}
+ const def=JOB_SKILLS.inkScroll;
+ p.mp-=def.mp;jobCooldowns.inkScroll=def.cd;
+ action={kind:'forwardCast',dir:p.dir,elapsed:0,duration:.8,hit:true,inkScroll:true};
+ for(let i=0;i<3;i++){
+  const target=inkTarget(x,y);if(!target)break;
+  inkSpirits.push({target,x,y,dir:p.dir,lane:i-1,age:0,phase:'scroll',owner:p,map:p.map,slot:activeCharacterSlot,
+   power:Math.max(1,Math.round(yokaiSummonPower()*.45))});
+ }
+ leafSound.play('inkScroll');return true;
+}
+function updateInk(dt){
+ for(const s of [...inkSpirits]){
+  const remove=()=>{const i=inkSpirits.indexOf(s);if(i>=0)inkSpirits.splice(i,1);};
+  if(!isYokai()||p.hp<=0||p!==s.owner||p.map!==s.map||activeCharacterSlot!==s.slot){remove();continue;}
+  s.age+=dt;
+  if(s.phase==='stain'){
+   const end=Math.min(s.age,8);
+   while(s.nextTick<=end+1e-8&&yokaiLiveTarget(s.target)){
+    s.nextTick+=1;damageMob(s.target,'burn',s.dir,s.power,0,false);leafSound.play('inkPulse');
+   }
+   if(!yokaiLiveTarget(s.target)&&s.age<=8+1e-8){
+    const point=yokaiAim(s.target),next=inkTarget(point.x,point.y,s.target);
+    if(next){Object.assign(s,point,{target:next,phase:'transfer',age:0});leafSound.play('inkMove');continue;}
+   }
+   if(s.age>=8||!yokaiLiveTarget(s.target)||!mobs.includes(s.target))remove();
+   continue;
+  }
+  if(!yokaiLiveTarget(s.target)||!mobs.includes(s.target)){
+   s.target=inkTarget(s.x,s.y,s.target);if(!s.target){remove();continue;}
+  }
+  if(s.phase==='scroll'){
+   if(s.age<.48)continue;
+   s.phase='flight';s.age=0;s.y+=s.lane*12;
+  }
+  const point=yokaiAim(s.target),dx=point.x-s.x,dy=point.y-s.y;
+  const distance=Math.hypot(dx,dy),step=dt*(s.phase==='transfer'?580:425);
+  s.dir=Math.sign(dx)||s.dir;
+  if(distance<=step){Object.assign(s,point,{phase:'stain',age:0,nextTick:1});leafSound.play('inkSplash');}
+  else {s.x+=dx/distance*step;s.y+=dy/distance*step;}
+ }
+}
+function drawInk(){
+ let scrollDrawn=false;
+ for(const s of inkSpirits){
+  if(s.phase==='scroll'){
+   if(!scrollDrawn&&s.age>=.31){ctx.save();ctx.translate(s.x,s.y);ctx.scale(s.dir,1);
+    inkFrame(ctx,2,Math.min(3,Math.floor((s.age-.31)/.043)),-21,-38,52,48);ctx.restore();scrollDrawn=true;}
+   continue;
+  }
+  const stain=s.phase==='stain',point=stain?yokaiAim(s.target):s;
+  ctx.save();ctx.translate(point.x,point.y);ctx.scale(s.dir,1);
+  if(stain){
+   if(s.age<.2)inkFrame(ctx,4,Math.min(3,Math.floor(s.age/.05)),-20,-24,40,40);
+   else if(s.age<.5)inkFrame(ctx,5,Math.min(3,Math.floor((s.age-.2)/.075)),-20,-22,40,40);
+   else inkFrame(ctx,6,Math.min(3,Math.floor((s.age%1)/.075)),-20,-22,40,40);
+  }else if(s.phase==='transfer')inkFrame(ctx,7,Math.min(2,Math.floor(s.age/.07)),-24,-20,48,40);
+  else inkFrame(ctx,3,Math.floor(s.age*12)%4,-26,-26+Math.sin(s.age*9+s.lane)*3,52,52);
+  ctx.restore();
  }
 }

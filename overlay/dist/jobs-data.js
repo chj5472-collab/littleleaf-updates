@@ -62,8 +62,9 @@ const fighterConditioning=()=>p.job==='fighter'?(p.jobSkills?.solidBody??0):0;
 const attackInterval=()=>(equippedWeapon()?.interval??.42)/(1+(statValue('dexterity')+fighterConditioning()*3)*(p.job==='fighter'?.012:0))/(energyPalmTime>0&&isQiMaster()?JOB_SKILLS.energyPalm.speed:1)/cardTempoSpeed()/(isDarkKnight()?1.5:1);
 const defense=()=>p.job?JOBS[p.job].def+(p.equipment.armor?2:0)+(equippedWeapon()?.def??0):0;
 const foxSkills=['foxSummon','foxGather'];
-const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','yokaiBond'];
+const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','yokaiBond'];
 const JOB_SKILLS={
+ inkScroll:{name:'먹귀신',icon:'yokai/ink-icon',type:'active',min:30,max:1,mp:18,cd:10,desc:()=>'두루마리에서 먹귀신이 나와 최대 세 마리에게 먹을 묻힙니다. 8초간 매초 소환수 공격력의 45% 피해를 주며, 그 안에 처치하면 가까운 적 하나에게 옮겨갑니다.'},
  goblinSummon:{name:'도깨비 소환',icon:'yokai/goblin-icon',min:30,max:3,mp:15,cd:2,type:'active',desc:()=>'빨간 방망이를 든 도깨비를 소환합니다. 레벨마다 삼연격, 분신 돌진, 거대 방망이를 차례로 익힙니다.'},
  kamaitachi:{name:'가마이타치',icon:'yokai/kamaitachi-icon',min:30,max:1,mp:22,cd:9,type:'active',desc:()=>'낫족제비 세 마리가 각각 0.8초마다 다섯 번 벱니다. 보스에게 집중하고 쓰러진 적을 떠나 남은 타격을 이어갑니다.'},
  yokaiBond:{name:'백귀의 유대',icon:'yokai/fox-icon',min:30,max:1,mp:0,cd:0,type:'passive',desc:()=>'상시 소환수 한 마리마다 소환수 공격력 +10%. 마스터 시 요괴술사 공격력 +10%.'},
