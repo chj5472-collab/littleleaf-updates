@@ -666,11 +666,18 @@ function drawKamaitachi(){
 let goblin=null, goblinArt=null;
 const summonBursts=[], goblinClones=[];
 const goblinMoves=['삼연격','분신 돌진','거대 방망이'];
+// Foot contact in the 120px atlas cells. Effects keep their original ground origin.
+const goblinFootY=[
+ [117],[107,107,106,106,107,107,105,107],null,
+ [109,109,109,109,110,110,110,110],[111,112,112,112,112,112,112,112],
+ [110,110,110,110,110,111,110,110],[100,100,100,100,110,110,109,110],
+ [108,108,108,108,108,108,108,108],[113,113,113,113,113,113,113,113]
+];
 function goblinSprite(row,frame,x,y,w,h,dir=1){
  if(!goblinArt){goblinArt=new Image();goblinArt.src='assets/yokai/goblin-motions.webp';}
  if(!goblinArt.naturalWidth)return;
  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.imageSmoothingEnabled=false;
- ctx.drawImage(goblinArt,120*Math.floor(frame),120*row,120,120,-w/2,-h,w,h);ctx.restore();
+ ctx.drawImage(goblinArt,120*Math.floor(frame),120*row,120,120,-w/2,-h*(goblinFootY[row]?.[Math.floor(frame)]??120)/120,w,h);ctx.restore();
 }
 function summonBurst(kind,x,y){
  summonBursts.push({kind,x,y,t:0});
@@ -685,10 +692,10 @@ function castGoblin(){
  gatherGoblin();summonBurst(21,goblin.x,goblin.y);
  p.mp-=JOB_SKILLS.goblinSummon.mp;jobCooldowns.goblinSummon=JOB_SKILLS.goblinSummon.cd;return true;
 }
-function goblinGravity(unit,dt){
+function goblinGravity(unit,dt,dropToY=-Infinity){
  const old=unit.y;unit.vy+=1450*dt;unit.y+=unit.vy*dt;
  let floor=GROUND;
- for(const b of platforms)if(unit.x>=b.x&&unit.x<=b.x+b.w&&old<=b.y+1&&unit.y>=b.y)floor=Math.min(floor,b.y);
+ for(const b of platforms)if(b.y>=dropToY&&unit.x>=b.x&&unit.x<=b.x+b.w&&old<=b.y+1&&unit.y>=b.y)floor=Math.min(floor,b.y);
  if(unit.y>=floor){unit.y=floor;unit.vy=0;}
 }
 function goblinHit(x,y,range,height,factor,dir){
@@ -748,12 +755,12 @@ function updateGoblin(dt){
   return;
  }
  g.wait=Math.max(0,g.wait-dt);
- g.target=mobs.filter(m=>yokaiLiveTarget(m)&&Math.abs(m.y-g.y)<175&&Math.abs(m.x-g.x)<500).sort((a,b)=>Math.abs(a.x-g.x)-Math.abs(b.x-g.x))[0];
+ g.target=mobs.filter(m=>yokaiLiveTarget(m)&&Math.abs(m.x-g.x)<500).sort((a,b)=>Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y))[0];
  const dx=(g.target?g.target.x:p.x-p.dir*70)-g.x,dy=(g.target?g.target.y:p.y)-g.y;
  g.walk=Math.abs(dx)>(g.target?45:10);if(Math.abs(dx)>3)g.dir=Math.sign(dx);
  if(g.walk)g.x+=g.dir*Math.min(Math.abs(dx),225*dt);
  if(dy < -40&&!g.vy&&Math.abs(dx)<160)g.vy=-650;
- goblinGravity(g,dt);
+ goblinGravity(g,dt,dy>40?(g.target?.y??p.y)-5:-Infinity);
  if(g.target&&!g.walk&&!g.vy&&Math.abs(dy)<55&&!g.wait){
   const rank=p.jobSkills.goblinSummon;
   if(g.special)for(let k=0;k<rank;k++)if(startGoblinMove((g.next+k)%rank))return;
