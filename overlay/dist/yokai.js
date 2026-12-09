@@ -313,6 +313,7 @@ function updateYokaiProjectile(flame, dt) {
  } while (remaining > 1e-9);
 }
 function updateYokaiEffects(dt) {
+ updateFox(dt);
  if (!isYokai() || p.hp <= 0) {
   if (yokaiVolleys.size || yokaiImpacts.length || yokaiIdleTime) resetYokaiState();
   return;
@@ -349,6 +350,7 @@ function drawYokaiProjectile(flame) {
  ctx.restore();
 }
 function drawYokaiEffects() {
+ drawFox();
  const sequence = YOKAI_ART.effects.impact;
  for (const effect of yokaiImpacts) {
   ctx.save();
@@ -375,7 +377,7 @@ function castFoxCommand(id) {
 }
 function updateFox(dt) {
  if(fox&&(!isYokai()||p.hp<=0||fox.owner!==p||fox.slot!==activeCharacterSlot))fox=null;
- const bar=document.getElementById('foxBar');
+ const bar=typeof document==='undefined'?null:document.getElementById?.('foxBar');
  if(bar)bar.hidden=!fox;
  if(!fox)return;
  if(fox.map!==p.map||Math.abs(fox.x-p.x)>850)gatherFox();
