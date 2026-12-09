@@ -36,7 +36,7 @@ function empowerWithSouls(a){
 }
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(started&&!menuOpen&&rank&&isYokai()&&p.hp>0){
-  if(id==='samgwi'&&samgwiCast&&samgwiCast.t>=2.88&&samgwiCast.burst==null){finishSamgwi();return true;}
+  if(id==='samgwi'&&samgwiCast&&samgwiCast.t>=4.79&&samgwiCast.burst==null){finishSamgwi();return true;}
   if(dismissYokai(id))return true;
  }
  if(id==='scholarFairy'&&started&&!menuOpen&&isScholar()&&fairy){dismissScholarFairy();return true;}

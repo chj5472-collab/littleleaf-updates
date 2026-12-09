@@ -243,8 +243,8 @@
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
   "dist/game.js": "2e799f3a70fa741c7c0f0bf0c230ae8174a3c4ff326c19b2890946b4cceda23a",
   "dist/index.html": "41a665236fb262d3a4f9fd863e0bc19b3641b0c3e8b6de04f6741f13d6f7758c",
-  "dist/jobs-data.js": "44d55e66d1ef3e730de4f3a8424580e96b49b9524507acc15d1ff46f592fb7c0",
-  "dist/jobs.js": "523538d15a823200377c1e6d5fc7c41993ae057d9f74f53fc97d8adc239f0a21",
+  "dist/jobs-data.js": "23ae4b755f1bca8b21ab8ca0c8b1c2e078bcb207100902536aa1fec1420791c0",
+  "dist/jobs.js": "c10326cb5ef68c7741bda059f1cf57b11d501c66a9bdff70f36425d5cb9cd6bb",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "532011f1510f8e8aa89dca72c9aab0b257373beb242b11a1c5e1c966d90f5de9",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
@@ -395,7 +395,7 @@
   "dist/assets/yokai/male-walk.webp": "8b68d02b0a05ed8503e7e68b93781a3673a9804600a4b2f88c5969dfc801acab",
   "dist/assets/yokai/manifest.json": "ace157f1fc3ff06cd2bb32dcbcd37397bc58faa2d5d1fa1ca91186f3fdf86b07",
   "dist/yokai-art.js": "0fc9fe28fcb3d831a858b9d7477441512d43b3599e1507342114b70f3e47b691",
-  "dist/yokai.js": "67bfc08d0093d9f6f2048c95aee99fdc3451c99490cf8e98a01ae54743deb873",
+  "dist/yokai.js": "434a6a482142a7151c008f2db565dc7f84b63d5e7ad39d3dd2f7619b72a6c7d8",
   "dist/assets/yokai/female-forward.webp": "3e197c0c0a393c3609207621cdc49d6b5d80af3fa3dfd9b2a294af19af49b7c6",
   "dist/assets/yokai/female-ice.webp": "6d750062e4ea83b96c2c24d67f9fba6905bbc61577d9e9fac806b992843b5398",
   "dist/assets/yokai/female-meteor.webp": "42650f3df495de655da9d2f3487291541ca05150254952ce12d31d62a2d1cc67",
@@ -433,5 +433,7 @@
   "dist/assets/yokai/ink-motions.webp": "bc83f0045e3c10160433c29acdc37d0cece34c62efabd4711609bd1eff3399fe",
   "dist/assets/yokai/crow-icon.webp": "701a9c7758763b41f265e0e4a1cb26c72e559573bd00bab6bcabbb15a540e9a7",
   "dist/assets/yokai/crow-atlas.webp": "9bdf03a69333f2c5f0ea5f1929c8c52026c9c47797444532b38f9b1b6367dd3f",
-  "dist/assets/yokai/samgwi.webp": "407b87797e602f2bf12e1669b59d449223b846e25b35fd57dab40992e4b03425"
+  "dist/assets/yokai/samgwi.webp": "407b87797e602f2bf12e1669b59d449223b846e25b35fd57dab40992e4b03425",
+  "dist/assets/yokai/samgwi-adults.webp": "c56ba50ad334d851de8cad1a090822eea3faf9578638a63c3490977986c75bcb",
+  "dist/assets/yokai/samgwi-effects.webp": "4474502e9be83b2616ddccc41c7cc47000908db5eb56006a0c83b5c0f3aa504a"
 }

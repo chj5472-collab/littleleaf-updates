@@ -1040,7 +1040,7 @@ function drawCrow(){
  }
 }
 
-let samgwiCast=null,samgwiArt=null;
+let samgwiCast=null,samgwiArt=null,samgwiAdults=null;
 function dismissYokai(id){
  let unit;
  if(id==='foxSummon'&&fox){unit=fox;fox=null;}
@@ -1057,8 +1057,8 @@ function startSamgwi(){
  if(!target){msg('가까운 곳에 공격할 적이 없어요.');return false;}
  const dir=Math.sign(target.x-p.x)||p.dir;
  p.dir=dir;
- action={kind:'samgwi',dir,elapsed:0,duration:4.55,hit:true};
- samgwiCast={owner:p,map:p.map,slot:activeCharacterSlot,target,dir,t:0,burst:null,x:target.x,y:yokaiAim(target).y};
+ action={kind:'samgwi',dir,elapsed:0,duration:6.15,hit:true};
+ samgwiCast={owner:p,map:p.map,slot:activeCharacterSlot,target,dir,t:0,burst:null,x:target.x,y:yokaiAim(target).y,ground:target.y};
  p.mp-=JOB_SKILLS.samgwi.mp;jobCooldowns.samgwi=JOB_SKILLS.samgwi.cd;
  leafSound.play('yokaiCharge');return true;
 }
@@ -1075,41 +1075,52 @@ function updateSamgwi(dt){
   samgwiCast=null;if(action?.kind==='samgwi')action=null;return;
  }
  const old=s.t;s.t+=dt;
- if(s.burst==null&&yokaiLiveTarget(s.target)){s.x=s.target.x;s.y=yokaiAim(s.target).y;}
- for(const [at,cue,factor] of [[.82,'weaselWind',0],[1.05,'foxScratchA',.85],[1.64,'gobCharge',0],[1.94,'gobCrash',1.5],[2.51,'crowWing',0],[2.88,'crowZap',1.1]]){
+ if(s.burst==null&&yokaiLiveTarget(s.target)){s.x=s.target.x;s.y=yokaiAim(s.target).y;s.ground=s.target.y;}
+ for(const [at,cue,factor] of [[.52,'yokaiLaunch',0],[1.2,'yokaiImpact',.85],[2.36,'gobCharge',0],[3.16,'gobCrash',1.5],[4.15,'crowWing',0],[4.79,'crowZap',1.1]]){
   if(old<at&&s.t>=at){leafSound.play(cue);if(factor&&yokaiLiveTarget(s.target))damageMob(s.target,'basic',s.dir,Math.max(1,Math.round(yokaiSummonPower()*factor)),0,false);}
  }
- if(s.burst==null&&s.t>=3.52)finishSamgwi();
+ if(s.burst==null&&s.t>=5.25)finishSamgwi();
  if(s.burst!=null&&s.t-s.burst>=.85)samgwiCast=null;
 }
 function drawSamgwi(){
- const s=samgwiCast,{t,x,y,dir}=s;
- const ramp=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
- ctx.save();
- if(t<.8){
-  const u=ramp(t,.26,.8),ox=p.x+dir*45,oy=p.y-75;
-  ctx.fillStyle='#ffe49c';ctx.shadowColor='#ff8247';ctx.shadowBlur=12;ctx.beginPath();
-  ctx.arc(ox+(x-ox)*u,oy+(y-oy)*u-24*Math.sin(Math.PI*u),6,0,Math.PI*2);ctx.fill();
+ const s=samgwiCast,t=s.t;
+ if(!samgwiArt){samgwiArt=new Image();samgwiArt.src='assets/yokai/samgwi-effects.webp';}
+ if(!samgwiAdults){samgwiAdults=new Image();samgwiAdults.src='assets/yokai/samgwi-adults.webp';}
+ const progress=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+ const peak=330*vortexScale;
+ // Keep the full composition visible, including the overhead dive and the outermost sparks.
+ const left=Math.floor(cam/2)*2, floor=s.ground;
+ const x=Math.max(left+peak/2+8,Math.min(left+W-peak/2-8,s.x));
+ const y=Math.max(peak*.82+8,Math.min(H-peak*.18-8,floor));
+ function frame(sheet,cols,index,cx,cy,size,opacity=1,flip=1){
+  if(!sheet.naturalWidth||opacity<=0)return;
+  ctx.save();ctx.translate(cx,cy);ctx.scale(flip,1);ctx.globalAlpha*=opacity;ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(sheet,index%cols*208,Math.floor(index/cols)*208,208,208,-size/2,-size/2,size,size);ctx.restore();
  }
- if(t>=.75&&t<2.90){
-  const r=t<1?23:t<1.94?48:22;
-  ctx.shadowBlur=12;ctx.shadowColor=ctx.strokeStyle=t<1?'#ff8254':'#62dfff';ctx.lineWidth=3;
-  ctx.beginPath();ctx.ellipse(x,y,r,r*.83,t*.65,0,Math.PI*2);ctx.stroke();
+ const side=s.dir;
+ if(t<2.12)frame(samgwiAdults,4,t<.34?0:t<.72?1:t<1.5?2:3,x-side*145,y-71,181,progress(0,.18)*(1-progress(1.76,2.12)),side);
+ if(t>=1.98&&t<3.88)frame(samgwiAdults,4,t<2.38?4:t<3.16?5:t<3.42?6:7,x-side*77,y-86,182+34*progress(1.98,2.5),progress(1.98,2.2)*(1-progress(3.54,3.88)),side);
+ if(t>=3.66&&t<5.04){
+  const drop=progress(4.37,4.79);
+  frame(samgwiAdults,4,t<4.13?8:t<4.37?9:t<4.79?10:11,x,y-281+drop*drop*204,151,progress(3.66,3.86)*(1-progress(4.86,5.04)),side);
  }
- ctx.restore();
- if(t>=.61&&t<1.53){
-  const u=ramp(t,.61,1.53);
-  if(!foxAtlas){foxAtlas=new Image();foxAtlas.src='assets/yokai/fox-motion.webp';}
-  if(foxAtlas.naturalWidth){ctx.save();ctx.translate(x+dir*(u-.5)*285,y-20*Math.sin(Math.PI*u));ctx.scale(dir,1);
-   ctx.drawImage(foxAtlas,160*Math.min(3,Math.floor(u*5)),144,160,144,-70,-48,140,126);ctx.restore();}
+ if(t<.52)return;
+ // Each wisp has its own departure and an evenly spaced destination on the ground ring.
+ for(let i=0;i<9;i++){
+  const start=.52+i*.045,u=progress(start,start+.42);
+  if(t<start||t>=start+.48)continue;
+  const angle=i*Math.PI*2/9,tx=x+Math.cos(angle)*96,ty=y+Math.sin(angle)*24;
+  const px=x-side*102+(tx-x+side*102)*u,py=y-86+(ty-y+86)*u-42*Math.sin(Math.PI*u);
+  const flame=YOKAI_ART.effects.ghostflame;
+  ctx.save();ctx.translate(px,py);ctx.scale(side,1);
+  paintYokaiSequence(ctx,flame,yokaiFrameAt(flame,(t-start)*1000,true),30,1-progress(start+.42,start+.48),false);
+  ctx.restore();
  }
- if(t>=1.28&&t<2.47){const u=ramp(t,1.28,1.94);goblinSprite(6,Math.min(7,Math.floor(u*6)+(t>2.14?1:0)),x-dir*(84-47*u),y+51-26*Math.sin(Math.PI*u),82,82,dir);}
- if(t>=2.08&&t<2.96){const u=ramp(t,2.48,2.88);crowSprite(1,Math.floor(t*14)%8,x-dir*(1-u)*135,y-(1-u*u)*116,53,dir,.7*u*dir);}
- if(t>=2.84){
-  if(!samgwiArt){samgwiArt=new Image();samgwiArt.src='assets/yokai/samgwi.webp';}
-  const age=s.burst==null?0:t-s.burst;
-  const i=s.burst==null?(t>3.23?1:0):Math.min(5,2+Math.floor(age*5));
-  const size=[110,80,175,242,210,143][i];
-  if(samgwiArt.naturalWidth){ctx.save();ctx.globalAlpha*=1-ramp(age,.58,.85);ctx.drawImage(samgwiArt,i%3*192,Math.floor(i/3)*192,192,192,x-size/2,y-size/2,size,size);ctx.restore();}
- }
+
+ let k,size;
+ if(t<2.08){k=Math.min(5,Math.floor(progress(.52,1.57)*6));size=238;}
+ else if(t<3.68){k=6+(t<2.53?0:t<2.84?1:t<3.16?2:t<3.28?3:t<3.45?4:5);size=238+55*progress(2.84,3.45);}
+ else if(s.burst==null){k=12+(t<4.0?0:t<4.24?1:t<4.5?2:t<4.79?3:t<4.92?4:5);size=293;}
+ else {const age=t-s.burst;k=18+Math.min(5,Math.floor(age/.14));size=293+(peak-293)*Math.min(1,age/.28);}
+ frame(samgwiArt,6,k,x,y-size*.32,size,s.burst==null?1:1-progress(s.burst+.7,s.burst+.85),side);
 }
