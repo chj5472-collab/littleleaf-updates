@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "a51ab504c2f63cea908bf6571981d8252deefd054912d3bb2af43dd6e5ce113b",
+  "dist/adventurer.js": "2313e3f0a37aa6066cd9961045621572545ceb10a5f4b8fcb79af7d9e7e65532",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -241,7 +241,7 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "faaa652476be1e27fd2726901a71e723dc0734a2fcb230696cca887a6b89be4a",
+  "dist/game.js": "f1f410f87a9208a33b571e7afdc6b249e53d5edda5a9e43f8b811fd829c9750e",
   "dist/index.html": "72e7684d482f3f69ff23311c2ad3a1aa63f9011ffb79abe677b6faccbd0f6e73",
   "dist/jobs-data.js": "1c8e729b8f5ec640a69ab60c0333b33144d09b166f2f28b07f27b759aaf4e047",
   "dist/jobs.js": "c12d87f55dfa6a6e4a5a085c34728b93a61240792fb5a7acd66d8e5b8f6ade59",
@@ -500,5 +500,9 @@
   "dist/assets/blade-dancer/male-rock.webp": "e51e15439d164fc6a4ef52862893eb8322d6373585d1a95b6b3c65bf2854a412",
   "dist/assets/blade-dancer/female-punch.webp": "d67e8eeb8c45a18636193283c53d80c5820b27bb91136019a59cddc7a12f530f",
   "dist/assets/blade-dancer/male-twinMoon.webp": "4374ae479b156de35bd3f5a52bb4839506ae52ec3a2f8310e30f4eef9693d61c",
-  "dist/assets/blade-dancer/male-double.webp": "8de73559403b77c5c4f70b6a347a9306661997fe1416c28d3a05cc7bb4ec9290"
+  "dist/assets/blade-dancer/male-double.webp": "8de73559403b77c5c4f70b6a347a9306661997fe1416c28d3a05cc7bb4ec9290",
+  "dist/assets/blade-dancer/male-thrust.webp": "5a180f27d4aaf3ac24ae74e59325f95086e81c019271b4895920fa10bb1ad2f4",
+  "dist/assets/blade-dancer/female-thrust.webp": "ad571e6a9d57584c72135b007cb162e5fe955f68a33018242673944077b5bd4f",
+  "dist/assets/blade-dancer/female-slash.webp": "047688de8b6bad9b3714e9f8025bcec300ec9aede6a356df2d74682dc23bc9a1",
+  "dist/assets/blade-dancer/male-slash.webp": "9f0197d94359f6421680c2416a96a63001baef2bd650f0d708ad415167e83bbe"
 }

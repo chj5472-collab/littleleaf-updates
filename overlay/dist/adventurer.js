@@ -526,7 +526,7 @@ function drawDualBladeMotion(g,x,y,scale,walk,pose){
  if(typeof Image==='undefined')return false;
  const gender=custom.gender==='female'?'female':'male';
  const motion=guarding?'ironGuard':pose?.dualMega?'mega':skill||(jumping?'jump':pose?.dualDouble?'double':variant===undefined?'walk':variant.endsWith('Slash')?'slash':'thrust');
- const classArt=isBladeDancer()&&(guarding||pose?.dualDouble||pose?.dualMega);
+ const classArt=isBladeDancer()&&(variant!==undefined||guarding||pose?.dualDouble||pose?.dualMega);
  const image=classArt?bladeDancerImage(motion):portraitLayer(gender+'-dualBlades-'+motion,'warrior');
  if(!image.complete||!image.naturalWidth)return true;
  const unit=124*scale/(.85*dualBladeBodyHeight[gender][motion]);
@@ -555,7 +555,7 @@ function drawDualBladeMotion(g,x,y,scale,walk,pose){
  g.save();
  g.translate(x,y);g.scale(pose?.dir??p.dir,1);
  g.imageSmoothingEnabled=false;
- const cell=classArt?256:512;
+ const cell=classArt&&variant===undefined?256:512;
  g.drawImage(image,column*cell,row*cell,cell,cell,-256*unit,-492*unit,512*unit,512*unit);
  g.restore();
  return true;

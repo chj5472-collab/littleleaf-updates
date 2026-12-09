@@ -578,8 +578,8 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images.push(fighterEquipmentArt(false,weapon),fighterEquipmentArt(true,weapon));
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
-  images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isBladeDancer())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon'].map(bladeDancerImage));
+  if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
+  if(isBladeDancer())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','slash','thrust'].map(bladeDancerImage));
   if(group.effects)images.push(...group.effects.split(' ').map(id=>portraitLayer(id,p.job)));
  }else if(!p.job){
   const appearance=adventurerAppearance(custom);
