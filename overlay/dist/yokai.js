@@ -467,9 +467,9 @@ function drawFox(){
 }
 
 const foxMoves=[
- {name:'여우불',icon:'🔥',duration:.82,cooldown:5,cues:[.18,.30,.42,.54,.66]},
- {name:'칼날꼬리',icon:'🌪',duration:.72,cooldown:7,cues:[.22,.36,.50]},
- {name:'구미옥',icon:'🔮',duration:1.08,cooldown:14,cues:[.88]}
+ {name:'여우불',icon:'🔥',duration:.82,cooldown:7.5,cues:[.18,.30,.42,.54,.66]},
+ {name:'칼날꼬리',icon:'🌪',duration:.72,cooldown:10.5,cues:[.22,.36,.50]},
+ {name:'구미옥',icon:'🔮',duration:1.08,cooldown:21,cues:[.88]}
 ];
 function startFoxMove(i){
  const move=foxMoves[i];
@@ -708,7 +708,7 @@ function startGoblinMove(i){
  const g=goblin;
  if(!g||!started||menuOpen||!isYokai()||g.cast||g.vy||i>=p.jobSkills.goblinSummon||g.ready[i]>g.age)return false;
  g.cast={i,t:0,x:g.target&&yokaiLiveTarget(g.target)?g.target.x:g.x+g.dir*95,y:g.target&&yokaiLiveTarget(g.target)?g.target.y:g.y};
- g.ready[i]=g.age+[5,9,13][i];g.next=(i+1)%Math.max(1,p.jobSkills.goblinSummon);g.special=false;
+ g.ready[i]=g.age+[7.5,13.5,19.5][i];g.next=(i+1)%Math.max(1,p.jobSkills.goblinSummon);g.special=false;
  if(i===1)for(const dir of [-1,1]){
   const clone={x:g.x+dir*24,y:g.y,dir,vy:0,t:0,hit:.28};
   goblinClones.push(clone);summonBurst(15,clone.x,clone.y);
@@ -903,7 +903,7 @@ function startCrowMove(i){
  if(!targets.length)return false;
  crow.dir=Math.sign(targets[0].x-crow.x)||crow.dir;
  crow.cast={i,t:0,dir:crow.dir,contacts:new Set(),target:targets[0]};
- crow.ready[i]=crow.age+[5,8,10][i];crow.next=(i+1)%p.jobSkills.crowSummon;crow.special=false;
+ crow.ready[i]=crow.age+[7.5,12,15][i];crow.next=(i+1)%p.jobSkills.crowSummon;crow.special=false;
  leafSound.play(i===1?'crowVortex':'crowCall');return true;
 }
 function launchCrowShots(mini,target){
