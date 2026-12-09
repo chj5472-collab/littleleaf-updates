@@ -67,7 +67,7 @@ function paintYokaiSequence(g, sequence, index, displayHeight, opacity = 1, useF
 }
 
 function resetYokaiState() {
- inkSpirits.length=0;crow=null;goblin=null;goblinClones.length=0;summonBursts.length=0;
+ samgwiCast=null;inkSpirits.length=0;crow=null;goblin=null;goblinClones.length=0;summonBursts.length=0;
  kamaitachiPack.length=0;
  if(fox){fox.cast=null;fox.shots=[];}
  yokaiIdleTime = 0;
@@ -145,6 +145,12 @@ function drawFieldYokai(g, x, y, scale, walk = 0, pose = null) {
  g.translate(x, y);
  g.scale(pose?.dir ?? p.dir, 1);
  if(pose?.inkScroll&&inkFrame(g,yokaiGender()==='female'?1:0,Math.min(7,Math.floor(pose.elapsed/.1)),-height*.50,-height*1.08,height*1.13,height*1.13)){g.restore();return true;}
+ if(samgwiCast&&pose?.kind==='samgwi'){
+  const t=samgwiCast.t,end=samgwiCast.burst;
+  const clip=yokaiClip(end==null?'forward':'punch');
+  const frame=end==null?Math.min(5,Math.floor(t*10)):Math.min(7,4+Math.floor((t-end)*7));
+  paintYokaiSequence(g,clip,frame,height);g.restore();return true;
+ }
  const casting=pose?.talismanThrow;
  const unit=height/140;
  if(!casting||!drawTalisman(g,yokaiGender()+'-throw',pose.elapsed/.06,-105*unit,-183*unit,220*unit,200*unit))
@@ -321,8 +327,8 @@ function updateYokaiProjectile(flame, dt) {
  } while (remaining > 1e-9);
 }
 function updateYokaiEffects(dt) {
- updateInk(dt);updateGoblin(dt);updateCrow(dt);
- updateFox(dt);
+ updateInk(dt);updateSamgwi(dt);
+ if(!samgwiCast){updateGoblin(dt);updateCrow(dt);updateFox(dt);}
  updateKamaitachi(dt);
  if (!isYokai() || p.hp <= 0) {
   if (yokaiVolleys.size || yokaiImpacts.length || yokaiIdleTime) resetYokaiState();
@@ -360,8 +366,8 @@ function drawYokaiProjectile(flame) {
  ctx.restore();
 }
 function drawYokaiEffects() {
- drawSummonBursts();drawGoblin();drawCrow();
- drawFox();
+ drawSummonBursts();
+ if(samgwiCast)drawSamgwi();else{drawGoblin();drawCrow();drawFox();}
  drawKamaitachi();drawInk();
  const sequence = YOKAI_ART.effects.impact;
  for (const effect of yokaiImpacts) {
@@ -1031,5 +1037,79 @@ function drawCrow(){
    for(let i=1;i<6;i++){const u=i/6,v=Math.sin(i*3+e.t*55)*.045;ctx.lineTo(e.x+dx*u-dy*v,e.y+dy*u+dx*v);}
    ctx.lineTo(e.end.x,e.end.y);ctx.strokeStyle='#7dc8ff';ctx.lineWidth=3*yokaiEffectScale;ctx.globalAlpha*=1-e.t/.3;ctx.stroke();ctx.lineWidth=yokaiEffectScale;ctx.strokeStyle='white';ctx.stroke();ctx.restore();
   }else{let f=Math.min(3,Math.floor(e.t/.075));if(e.row===12)f=2+Math.min(1,Math.floor(e.t/.15));if(e.row===9)f=Math.min(1,f);crowSprite(e.row,f,e.x,e.y,e.size);}
+ }
+}
+
+let samgwiCast=null,samgwiArt=null;
+function dismissYokai(id){
+ let unit;
+ if(id==='foxSummon'&&fox){unit=fox;fox=null;}
+ else if(id==='goblinSummon'&&goblin){unit=goblin;goblin=null;goblinClones.length=0;}
+ else if(id==='crowSummon'&&crow){unit=crow;crow=null;}
+ else return false;
+ summonBurst(16,unit.x,unit.y);
+ jobCooldowns[id]=0;
+ return true;
+}
+function startSamgwi(){
+ if(!fox||!goblin||!crow){msg('구미호, 도깨비, 벼락치를 모두 소환해 주세요.');return false;}
+ const target=crowTargets(p.x,p.y-50,680)[0];
+ if(!target){msg('가까운 곳에 공격할 적이 없어요.');return false;}
+ const dir=Math.sign(target.x-p.x)||p.dir;
+ p.dir=dir;
+ action={kind:'samgwi',dir,elapsed:0,duration:4.55,hit:true};
+ samgwiCast={owner:p,map:p.map,slot:activeCharacterSlot,target,dir,t:0,burst:null,x:target.x,y:yokaiAim(target).y};
+ p.mp-=JOB_SKILLS.samgwi.mp;jobCooldowns.samgwi=JOB_SKILLS.samgwi.cd;
+ leafSound.play('yokaiCharge');return true;
+}
+function finishSamgwi(){
+ const s=samgwiCast;
+ s.burst=s.t;
+ if(action?.kind==='samgwi')action.duration=action.elapsed+.85;
+ leafSound.play('crowThunder');leafSound.play('yokaiImpact');
+ for(const m of crowTargets(s.x,s.y,132))damageMob(m,'basic',s.dir,Math.max(1,Math.round(yokaiSummonPower()*3)),0,false);
+}
+function updateSamgwi(dt){
+ const s=samgwiCast;if(!s)return;
+ if(!fox||!goblin||!crow||s.owner!==p||s.map!==p.map||s.slot!==activeCharacterSlot||!isYokai()||p.hp<=0){
+  samgwiCast=null;if(action?.kind==='samgwi')action=null;return;
+ }
+ const old=s.t;s.t+=dt;
+ if(s.burst==null&&yokaiLiveTarget(s.target)){s.x=s.target.x;s.y=yokaiAim(s.target).y;}
+ for(const [at,cue,factor] of [[.82,'weaselWind',0],[1.05,'foxScratchA',.85],[1.64,'gobCharge',0],[1.94,'gobCrash',1.5],[2.51,'crowWing',0],[2.88,'crowZap',1.1]]){
+  if(old<at&&s.t>=at){leafSound.play(cue);if(factor&&yokaiLiveTarget(s.target))damageMob(s.target,'basic',s.dir,Math.max(1,Math.round(yokaiSummonPower()*factor)),0,false);}
+ }
+ if(s.burst==null&&s.t>=3.52)finishSamgwi();
+ if(s.burst!=null&&s.t-s.burst>=.85)samgwiCast=null;
+}
+function drawSamgwi(){
+ const s=samgwiCast,{t,x,y,dir}=s;
+ const ramp=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
+ ctx.save();
+ if(t<.8){
+  const u=ramp(t,.26,.8),ox=p.x+dir*45,oy=p.y-75;
+  ctx.fillStyle='#ffe49c';ctx.shadowColor='#ff8247';ctx.shadowBlur=12;ctx.beginPath();
+  ctx.arc(ox+(x-ox)*u,oy+(y-oy)*u-24*Math.sin(Math.PI*u),6,0,Math.PI*2);ctx.fill();
+ }
+ if(t>=.75&&t<2.90){
+  const r=t<1?23:t<1.94?48:22;
+  ctx.shadowBlur=12;ctx.shadowColor=ctx.strokeStyle=t<1?'#ff8254':'#62dfff';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(x,y,r,r*.83,t*.65,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.restore();
+ if(t>=.61&&t<1.53){
+  const u=ramp(t,.61,1.53);
+  if(!foxAtlas){foxAtlas=new Image();foxAtlas.src='assets/yokai/fox-motion.webp';}
+  if(foxAtlas.naturalWidth){ctx.save();ctx.translate(x+dir*(u-.5)*285,y-20*Math.sin(Math.PI*u));ctx.scale(dir,1);
+   ctx.drawImage(foxAtlas,160*Math.min(3,Math.floor(u*5)),144,160,144,-70,-48,140,126);ctx.restore();}
+ }
+ if(t>=1.28&&t<2.47){const u=ramp(t,1.28,1.94);goblinSprite(6,Math.min(7,Math.floor(u*6)+(t>2.14?1:0)),x-dir*(84-47*u),y+51-26*Math.sin(Math.PI*u),82,82,dir);}
+ if(t>=2.08&&t<2.96){const u=ramp(t,2.48,2.88);crowSprite(1,Math.floor(t*14)%8,x-dir*(1-u)*135,y-(1-u*u)*116,53,dir,.7*u*dir);}
+ if(t>=2.84){
+  if(!samgwiArt){samgwiArt=new Image();samgwiArt.src='assets/yokai/samgwi.webp';}
+  const age=s.burst==null?0:t-s.burst;
+  const i=s.burst==null?(t>3.23?1:0):Math.min(5,2+Math.floor(age*5));
+  const size=[110,80,175,242,210,143][i];
+  if(samgwiArt.naturalWidth){ctx.save();ctx.globalAlpha*=1-ramp(age,.58,.85);ctx.drawImage(samgwiArt,i%3*192,Math.floor(i/3)*192,192,192,x-size/2,y-size/2,size,size);ctx.restore();}
  }
 }

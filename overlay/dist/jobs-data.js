@@ -62,14 +62,15 @@ const fighterConditioning=()=>p.job==='fighter'?(p.jobSkills?.solidBody??0):0;
 const attackInterval=()=>(equippedWeapon()?.interval??.42)/(1+(statValue('dexterity')+fighterConditioning()*3)*(p.job==='fighter'?.012:0))/(energyPalmTime>0&&isQiMaster()?JOB_SKILLS.energyPalm.speed:1)/cardTempoSpeed()/(isDarkKnight()?1.5:1);
 const defense=()=>p.job?JOBS[p.job].def+(p.equipment.armor?2:0)+(equippedWeapon()?.def??0):0;
 const foxSkills=['foxSummon','foxGather'];
-const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','crowSummon','yokaiBond'];
+const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','crowSummon','yokaiBond','samgwi'];
 const JOB_SKILLS={
+ samgwi:{name:'삼귀합격',icon:'yokai/crow-icon',min:30,max:1,mp:28,cd:24,type:'active',desc:()=>'구미호, 도깨비, 벼락치가 한 적을 연속 공격합니다. 인장이 맺히면 다시 눌러 폭발시킵니다. 잠시 후 자동 폭발합니다.'},
  inkScroll:{name:'먹귀신',icon:'yokai/ink-icon',type:'active',min:30,max:1,mp:18,cd:10,desc:()=>'두루마리에서 먹귀신이 나와 최대 세 마리에게 먹을 묻힙니다. 8초간 매초 소환수 공격력의 45% 피해를 주며, 그 안에 처치하면 가까운 적 하나에게 옮겨갑니다.'},
- crowSummon:{name:'벼락치 소환',icon:'yokai/crow-icon',type:'active',min:30,max:3,mp:15,cd:2,desc:()=>'벼락치를 불러 유도 깃털 세 장으로 공격합니다. 깃털은 2초 동안 매초 주변 한 마리까지 감전시킵니다. 레벨마다 낙뢰, 우레용오름, 버드 스트라이크를 익힙니다.'},
- goblinSummon:{name:'도깨비 소환',icon:'yokai/goblin-icon',min:30,max:3,mp:15,cd:2,type:'active',desc:()=>'빨간 방망이를 든 도깨비를 소환합니다. 레벨마다 삼연격, 분신 돌진, 거대 방망이를 차례로 익힙니다.'},
+ crowSummon:{name:'벼락치 소환',icon:'yokai/crow-icon',type:'active',min:30,max:3,mp:15,cd:2,desc:()=>'다시 누르면 소환을 해제합니다. 벼락치를 불러 유도 깃털 세 장으로 공격합니다. 깃털은 2초 동안 매초 주변 한 마리까지 감전시킵니다. 레벨마다 낙뢰, 우레용오름, 버드 스트라이크를 익힙니다.'},
+ goblinSummon:{name:'도깨비 소환',icon:'yokai/goblin-icon',min:30,max:3,mp:15,cd:2,type:'active',desc:()=>'다시 누르면 소환을 해제합니다. 빨간 방망이를 든 도깨비를 소환합니다. 레벨마다 삼연격, 분신 돌진, 거대 방망이를 차례로 익힙니다.'},
  kamaitachi:{name:'가마이타치',icon:'yokai/kamaitachi-icon',min:30,max:1,mp:22,cd:9,type:'active',desc:()=>'낫족제비 세 마리가 각각 0.8초마다 다섯 번 벱니다. 보스에게 집중하고 쓰러진 적을 떠나 남은 타격을 이어갑니다.'},
  yokaiBond:{name:'백귀의 유대',icon:'yokai/fox-icon',min:30,max:1,mp:0,cd:0,type:'passive',desc:()=>'상시 소환수 한 마리마다 소환수 공격력 +10%. 마스터 시 요괴술사 공격력 +10%.'},
- foxSummon:{name:'구미호 소환',icon:'yokai/fox-icon',min:30,max:3,mp:12,cd:2,type:'active',desc:()=>'세 꼬리 구미호를 소환합니다. 1레벨 여우불, 2레벨 칼날꼬리, 3레벨 구미옥을 익힙니다. 자동 전투에서 기본 할퀴기와 스킬을 번갈아 사용합니다.'},
+ foxSummon:{name:'구미호 소환',icon:'yokai/fox-icon',min:30,max:3,mp:12,cd:2,type:'active',desc:()=>'다시 누르면 소환을 해제합니다. 세 꼬리 구미호를 소환합니다. 1레벨 여우불, 2레벨 칼날꼬리, 3레벨 구미옥을 익힙니다. 자동 전투에서 기본 할퀴기와 스킬을 번갈아 사용합니다.'},
  foxGather:{name:'집합',icon:'yokai/fx-orb-charge',min:30,max:1,mp:0,cd:1,type:'active',desc:()=>'소환수를 바라보는 방향 바로 앞으로 순간이동시킵니다.'},
  doubleAttack:{name:'더블 어택',min:10,max:5,mp:12,cd:1.1,type:'active',desc:r=>'적을 2회 베기 · 각 타격 공격력 '+Math.round((.7+.14*r)*100)+'%'},
  vitality:{name:'HP 증가',min:12,max:4,mp:0,type:'passive',desc:r=>'최대 HP +'+r*30+' · 투자 즉시 적용'},

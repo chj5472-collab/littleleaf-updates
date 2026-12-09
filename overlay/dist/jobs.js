@@ -35,6 +35,10 @@ function empowerWithSouls(a){
  floats.push({x:p.x,y:p.y-108,t:1,txt:'영혼 강화',color:'#ddabff'});
 }
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
+ if(started&&!menuOpen&&rank&&isYokai()&&p.hp>0){
+  if(id==='samgwi'&&samgwiCast&&samgwiCast.t>=2.88&&samgwiCast.burst==null){finishSamgwi();return true;}
+  if(dismissYokai(id))return true;
+ }
  if(id==='scholarFairy'&&started&&!menuOpen&&isScholar()&&fairy){dismissScholarFairy();return true;}
  if(id==='redline'&&started&&!menuOpen&&action?.kind===id&&action.firedAt==null){
   releaseRedline(action);return true;
@@ -68,6 +72,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain)||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='samgwi')return startSamgwi();
  if(id==='inkScroll')return castInkScroll();
  if(id==='crowSummon')return castCrow();
  if(id==='goblinSummon')return castGoblin();
