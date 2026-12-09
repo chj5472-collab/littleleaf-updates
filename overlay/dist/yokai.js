@@ -1137,6 +1137,7 @@ function paradeImage(key){
 }
 function startNightParade(){
  const def=JOB_SKILLS.nightParade;
+ for(let i=0;i<12;i++)paradeImage("runner-"+i);
  for(const key of [0,1,2,3,4,5,yokaiGender()])paradeImage(key);
  const floor=platforms.filter(b=>p.x>=b.x&&p.x<=b.x+b.w&&b.y>=p.y-1).sort((a,b)=>a.y-b.y)[0];
  action={kind:'nightParade',cutin:true,wait:0,elapsed:0,duration:8.68,hit:true,x:p.x+p.dir*52,dir:p.dir,ground:floor?.y??GROUND,map:p.map};
@@ -1147,14 +1148,16 @@ function advanceNightParade(a,old){
  if(a.map!==p.map||!isYokai()||p.hp<=0){a.duration=a.elapsed;return;}
  const cues=[[.001,'paradeGate'],[.92,'talismanPop'],[1.58,'paradeBell'],[1.97,'paradeHorde'],[2.77,'paradeHorde'],[3.57,'paradeHorde'],[4.37,'paradeHorde'],[5.17,'paradeHorde'],[5.97,'paradeHorde'],[7.65,'gobCrash'],[8.21,'paradeGate']];
  for(const [at,name] of cues)if(old<at&&a.elapsed>=at)leafSound.play(name);
- for(const at of [2.1,3.2,4.3,5.4,6.5,7.65]){
-  if(old>=at||a.elapsed<at)continue;
-  const reach=at===7.65?545:Math.min(545,230+(at-2.1)*215);
-  for(const m of mobs){const dx=(m.x-a.x)*a.dir;
-   if(yokaiLiveTarget(m)&&dx>=0&&dx<=reach&&Math.abs(m.y-a.ground)<=48)
-    damageMob(m,'basic',a.dir,Math.max(1,Math.round(yokaiSummonPower()*(at===7.65?4:1.05))),0,false);
-  }
+ function strike(reach,factor){
+  const targets=mobs.filter(m=>yokaiLiveTarget(m)&&(m.x-a.x)*a.dir>=0&&(m.x-a.x)*a.dir<=reach&&Math.abs(m.y-a.ground)<=48)
+   .sort((l,r)=>(l.x-r.x)*a.dir).slice(0,12);
+  for(const m of targets)damageMob(m,'basic',a.dir,Math.max(1,Math.round(yokaiSummonPower()*factor)),0,false);
  }
+ for(let tick=0;tick<17;tick++){
+  const at=1.84+tick*.3;
+  if(old<at&&a.elapsed>=at)strike(Math.min(709,150+tick*145),1.05);
+ }
+ if(old<7.65&&a.elapsed>=7.65)strike(709,4);
 }
 function drawNightParade(a){
  // Replay the running poses in successive waves from 1.84s until 6.84s.
@@ -1163,5 +1166,21 @@ function drawNightParade(a){
  const sheet=paradeImage(Math.floor(i/4));
  if(!sheet.naturalWidth||a.map!==p.map)return;
  ctx.save();ctx.translate(a.x,a.ground);ctx.scale(a.dir,1);ctx.imageSmoothingEnabled=true;
- ctx.drawImage(sheet,i%2*768,Math.floor(i%4/2)*372,768,372,-186,-295,742.5,305);ctx.restore();
+ ctx.scale(1.3,1.3);
+ if(t>=1.84&&t<6.84){
+  // Show only the doorway during the rush. Each creature travels independently.
+  ctx.drawImage(sheet,i%2*768,Math.floor(i%4/2)*372,285,372,-186,-295,742.5*285/768,305);
+ }else ctx.drawImage(sheet,i%2*768,Math.floor(i%4/2)*372,768,372,-186,-295,742.5,305);
+ for(let n=0;n<30;n++){
+  const age=t-1.84-n/6;
+  if(age<0||age>=1.02)continue;
+  const kind=n*7%12,runner=paradeImage('runner-'+kind);
+  if(!runner.naturalWidth)continue;
+  const frame=Math.floor(age*12+n)%4;
+  const height=kind===10?110:kind===6||kind===9?73:82;
+  const air=kind===6||kind===9?70:0;
+  ctx.save();ctx.globalAlpha*=Math.min(1,age*15,(1.02-age)*9);
+  ctx.drawImage(runner,frame%2*224,Math.floor(frame/2)*168,224,168,age*510-30,-height-air-(n%3)*5,height*4/3,height);ctx.restore();
+ }
+ ctx.restore();
 }
