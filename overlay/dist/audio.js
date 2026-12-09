@@ -309,6 +309,18 @@ const leafSound=(()=>{
    noiseBurst(at,.07,2300,.045,'bandpass',.008,3300,1000);
    tone(88,at+.01,.14,.025,'sine',effects,.012);
    return;
+  case 'foxArrival':
+   [89,96,101].forEach((n,i)=>tone(n,at+i*.075,.24,.035,'sine',effects,.018));return;
+  case 'gobArrival':case 'gobCrash':
+   noiseBurst(at,.26,680,.13,'lowpass',.004,2300,180);
+   tone(38,at,.26,.075,'triangle',effects,.005);return;
+  case 'gobCloud':
+   noiseBurst(at,.15,1200,.065,'bandpass',.012,1700,420);return;
+  case 'gobCharge':
+   [58,65,72].forEach((n,i)=>tone(n,at+i*.1,.17,.035,'triangle',effects,.03));return;
+  case 'gobThump':
+   noiseBurst(at,.085,680,.09,'lowpass',.002,1700,330);
+   tone(46,at,.11,.05,'triangle',effects,.002);return;
   case 'weaselWind':
    noiseBurst(at,.24,1400,.07,'bandpass',.025,900,3800);
    tone(93,at+.04,.13,.02,'sine',effects,.012);return;

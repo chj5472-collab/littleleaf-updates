@@ -66,6 +66,7 @@ function paintYokaiSequence(g, sequence, index, displayHeight, opacity = 1, useF
 }
 
 function resetYokaiState() {
+ goblin=null;goblinClones.length=0;summonBursts.length=0;
  kamaitachiPack.length=0;
  if(fox){fox.cast=null;fox.shots=[];}
  yokaiIdleTime = 0;
@@ -318,6 +319,7 @@ function updateYokaiProjectile(flame, dt) {
  } while (remaining > 1e-9);
 }
 function updateYokaiEffects(dt) {
+ updateGoblin(dt);
  updateFox(dt);
  updateKamaitachi(dt);
  if (!isYokai() || p.hp <= 0) {
@@ -356,6 +358,7 @@ function drawYokaiProjectile(flame) {
  ctx.restore();
 }
 function drawYokaiEffects() {
+ drawSummonBursts();drawGoblin();
  drawFox();
  drawKamaitachi();
  const sequence = YOKAI_ART.effects.impact;
@@ -374,9 +377,11 @@ function gatherFox() {
   cast:null,needsBasic:true,swing:0,target:null,wait:.25,row:0,frame:3,map:p.map});
 }
 function castFoxCommand(id) {
- if(id==='foxGather'&&!fox){msg('먼저 구미호를 소환해 주세요.');return false;}
- fox ??= {owner:p,slot:activeCharacterSlot,age:0,shots:[],nextSkill:0,ready:[0,0,0]};
- gatherFox();
+ if(id==='foxGather'&&!fox&&!goblin){msg('먼저 소환수를 불러 주세요.');return false;}
+ if(id==='foxGather'&&goblin)gatherGoblin();
+ if(id==='foxSummon')fox ??= {owner:p,slot:activeCharacterSlot,age:0,shots:[],nextSkill:0,ready:[0,0,0]};
+ if(fox)gatherFox();
+ if(id==='foxSummon')summonBurst(20,fox.x,fox.y);
  p.mp-=JOB_SKILLS[id].mp;
  jobCooldowns[id]=JOB_SKILLS[id].cd;
  leafSound.play('yokaiFox');
@@ -576,7 +581,7 @@ function drawTalisman(g,name,frame,x,y,width,height,count=8){
  return true;
 }
 function yokaiSummonPower(){
- const companions=[fox].filter(s=>s&&s.owner===p&&s.slot===activeCharacterSlot&&s.map===p.map);
+ const companions=[fox,goblin].filter(s=>s&&s.owner===p&&s.slot===activeCharacterSlot&&s.map===p.map);
  return basicPower()*(1+(p.jobSkills?.yokaiBond?companions.length*.1:0));
 }
 function assignWeasels(){
@@ -654,5 +659,134 @@ function drawKamaitachi(){
    drawTalisman(ctx,color+'-'+clip,frame,-46,-32,92,64);
   }
   ctx.restore();
+ }
+}
+
+let goblin=null, goblinArt=null;
+const summonBursts=[], goblinClones=[];
+const goblinMoves=['삼연격','분신 돌진','거대 방망이'];
+function goblinSprite(row,frame,x,y,w,h,dir=1){
+ if(!goblinArt){goblinArt=new Image();goblinArt.src='assets/yokai/goblin-motions.webp';}
+ if(!goblinArt.naturalWidth)return;
+ ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(goblinArt,120*Math.floor(frame),120*row,120,120,-w/2,-h,w,h);ctx.restore();
+}
+function summonBurst(kind,x,y){
+ summonBursts.push({kind,x,y,t:0});
+ leafSound.play(kind===20?'foxArrival':kind===21?'gobArrival':'gobCloud');
+}
+function gatherGoblin(){
+ Object.assign(goblin,{x:Math.max(16,Math.min(WORLD-16,p.x+p.dir*72)),y:p.y,dir:p.dir,vy:0,cast:null,map:p.map});
+ goblinClones.length=0;
+}
+function castGoblin(){
+ goblin??={owner:p,slot:activeCharacterSlot,age:0,ready:[0,0,0],next:0,basic:0,wait:.55,special:false};
+ gatherGoblin();summonBurst(21,goblin.x,goblin.y);
+ p.mp-=JOB_SKILLS.goblinSummon.mp;jobCooldowns.goblinSummon=JOB_SKILLS.goblinSummon.cd;return true;
+}
+function goblinGravity(unit,dt){
+ const old=unit.y;unit.vy+=1450*dt;unit.y+=unit.vy*dt;
+ let floor=GROUND;
+ for(const b of platforms)if(unit.x>=b.x&&unit.x<=b.x+b.w&&old<=b.y+1&&unit.y>=b.y)floor=Math.min(floor,b.y);
+ if(unit.y>=floor){unit.y=floor;unit.vy=0;}
+}
+function goblinHit(x,y,range,height,factor,dir){
+ for(const m of mobs)if(yokaiLiveTarget(m)&&Math.abs(m.x-x)<=range&&Math.abs(m.y-y)<=height)
+  damageMob(m,'basic',dir,Math.max(1,Math.round(yokaiSummonPower()*factor)),0,false);
+}
+function startGoblinMove(i){
+ const g=goblin;
+ if(!g||!started||menuOpen||!isYokai()||g.cast||g.vy||i>=p.jobSkills.goblinSummon||g.ready[i]>g.age)return false;
+ g.cast={i,t:0,x:g.target&&yokaiLiveTarget(g.target)?g.target.x:g.x+g.dir*95,y:g.target&&yokaiLiveTarget(g.target)?g.target.y:g.y};
+ g.ready[i]=g.age+[5,9,13][i];g.next=(i+1)%Math.max(1,p.jobSkills.goblinSummon);g.special=false;
+ if(i===1)for(const dir of [-1,1]){
+  const clone={x:g.x+dir*24,y:g.y,dir,vy:0,t:0,hit:.28};
+  goblinClones.push(clone);summonBurst(15,clone.x,clone.y);
+ }
+ return true;
+}
+function updateGoblin(dt){
+ const g=goblin;
+ for(let i=summonBursts.length-1;i>=0;i--)if((summonBursts[i].t+=dt)>=.56)summonBursts.splice(i,1);
+ if(g&&(!isYokai()||p.hp<=0||p!==g.owner||g.slot!==activeCharacterSlot)){goblin=null;goblinClones.length=0;}
+ const bar=typeof document==='undefined'?null:document.getElementById?.('goblinBar');
+ if(bar)bar.hidden=!goblin;
+ if(!goblin)return;
+ if(g.map!==p.map||Math.abs(g.x-p.x)>900)gatherGoblin();
+ g.age+=dt;
+ if(bar?.querySelectorAll)for(const b of bar.querySelectorAll('[data-gob]')){
+  const i=Number(b.dataset.gob),left=Math.ceil(g.ready[i]-g.age);
+  b.disabled=i>=p.jobSkills.goblinSummon||left>0||!!g.cast;
+  b.textContent=i>=p.jobSkills.goblinSummon?'🔒':left>0?String(left):['💥','👥','🔨'][i];b.onclick=()=>startGoblinMove(i);
+ }
+ for(let i=goblinClones.length-1;i>=0;i--){
+  const c=goblinClones[i];c.t+=dt;
+  const old=c.x;c.x+=c.dir*245*dt;
+  if(c.x<12||c.x>WORLD-12){c.x=Math.max(12,Math.min(WORLD-12,c.x));c.dir*=-1;}
+  else for(const b of platforms){
+   if(c.y<=b.y+2||c.y-30>=b.y+(b.h||12))continue;
+   if(old<b.x&&c.x>=b.x||old>b.x+b.w&&c.x<=b.x+b.w){c.x=old;c.dir*=-1;break;}
+  }
+  goblinGravity(c,dt);c.hit-=dt;
+  if(c.hit<=0){c.hit+=.32;goblinHit(c.x,c.y,56,55,.6,c.dir);}
+  if(c.t>=3){summonBurst(16,c.x,c.y);goblinClones.splice(i,1);}
+ }
+ if(g.cast){
+  const a=g.cast,old=a.t;a.t+=dt;
+  const crossed=t=>old<t&&a.t>=t;
+  if(a.i<0&&crossed(.26)){leafSound.play('gobThump');goblinHit(g.x+g.dir*38,g.y,55,65,.85,g.dir);}
+  if(a.i===0){
+   if(crossed(.44))leafSound.play('gobCharge');
+   for(const t of [.13,.36,1.02])if(crossed(t)){const last=t===1.02;leafSound.play(last?'gobCrash':'gobThump');goblinHit(g.x+g.dir*40,g.y,last?145:75,80,last?2.4:.8,g.dir);}
+  }
+  if(a.i===2){
+   if(crossed(.16)||crossed(1.29))leafSound.play('weaselWind');
+   if(crossed(.99)){leafSound.play('gobCrash');goblinHit(a.x,a.y,126,170,3,g.dir);}
+  }
+  if(a.t>=(a.i<0?.52:[1.34,.56,1.65][a.i])){g.cast=null;g.wait=.28;if(a.i<0)g.special=true;}
+  return;
+ }
+ g.wait=Math.max(0,g.wait-dt);
+ g.target=mobs.filter(m=>yokaiLiveTarget(m)&&Math.abs(m.y-g.y)<175&&Math.abs(m.x-g.x)<500).sort((a,b)=>Math.abs(a.x-g.x)-Math.abs(b.x-g.x))[0];
+ const dx=(g.target?g.target.x:p.x-p.dir*70)-g.x,dy=(g.target?g.target.y:p.y)-g.y;
+ g.walk=Math.abs(dx)>(g.target?45:10);if(Math.abs(dx)>3)g.dir=Math.sign(dx);
+ if(g.walk)g.x+=g.dir*Math.min(Math.abs(dx),225*dt);
+ if(dy < -40&&!g.vy&&Math.abs(dx)<160)g.vy=-650;
+ goblinGravity(g,dt);
+ if(g.target&&!g.walk&&!g.vy&&Math.abs(dy)<55&&!g.wait){
+  const rank=p.jobSkills.goblinSummon;
+  if(g.special)for(let k=0;k<rank;k++)if(startGoblinMove((g.next+k)%rank))return;
+  g.cast={i:-1,t:0,style:g.basic++%3};
+ }
+}
+function drawSummonBursts(){
+ for(const b of summonBursts){
+  const large=b.kind>=20,frames=large?8:6;
+  goblinSprite(b.kind,Math.min(frames-1,Math.floor(b.t/.56*frames)),b.x,b.y+4,large?174:93,large?170:88);
+ }
+}
+function drawGoblin(){
+ const g=goblin;if(!g)return;
+ for(const c of goblinClones)goblinSprite(7,Math.floor(c.t*15)%8,c.x,c.y,94,94,c.dir);
+ const a=g.cast,t=a?.t||0;
+ let row=g.vy?2:g.walk?1:0,f=row?Math.floor(g.age*12)%8:0;
+ const x=g.x+g.dir*40;
+ if(a?.i===-1){row=3+a.style;f=Math.min(7,Math.floor(t/.065));}
+ if(a?.i===0){row=6;f=[.1,.21,.32,.44,.59,.99,1.15].filter(v=>t>=v).length;}
+ if(a?.i===2){row=8;f=t<.23?Math.min(3,Math.floor(t/.06)):t<1.32?3:Math.min(7,4+Math.floor((t-1.32)/.08));}
+ goblinSprite(row,f,g.x,g.y,94,94,g.dir);
+ if(a?.i===-1&&t>=.18)goblinSprite(9+a.style,Math.min(5,Math.floor((t-.18)/.055)),x,g.y+3,98,98,g.dir);
+ if(a?.i===0){
+  if(t>=.55&&t<1)goblinSprite(12,Math.min(5,Math.floor((t-.55)/.075)),g.x+g.dir*5,g.y-62,58,58);
+  const at=t>=1.02?1.02:t>=.36?.36:.13,age=t-at;
+  if(age>=0&&age<.28){const size=at===1.02?218:103;goblinSprite(at===1.02?14:13,Math.floor(age/.047),x,g.y+4,size,size);}
+ }
+ if(a?.i===2){
+  if(t>=.18&&t<.34)goblinSprite(17,Math.min(5,Math.floor((t-.18)/.027)),g.x+g.dir*40,g.y-65-(t-.18)*440,62,62,g.dir);
+  if(t>=.84&&t<1.18)goblinSprite(18,Math.min(5,Math.floor((t-.84)/.052)),a.x,a.y-Math.max(0,(.99-t)*900),198,198);
+  if(t>=1.18&&t<1.48){
+   const u=Math.min(1,Math.max(0,(t-1.31)/.17));
+   goblinSprite(19,Math.min(5,Math.floor((t-1.18)/.05)),a.x+(g.x+g.dir*32-a.x)*u,a.y+(g.y-40-a.y)*u,198-130*u,198-130*u,g.dir);
+  }
  }
 }
