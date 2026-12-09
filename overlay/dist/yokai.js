@@ -1040,7 +1040,7 @@ function drawCrow(){
  }
 }
 
-const samgwiSpeed=1.5,samgwiEffectSize=2;
+const samgwiSpeed=1.5,samgwiEffectSize=3;
 let samgwiCast=null,samgwiArt=null,samgwiAdults=null;
 function dismissYokai(id){
  let unit;
@@ -1054,12 +1054,12 @@ function dismissYokai(id){
 }
 function startSamgwi(){
  if(!fox||!goblin||!crow){msg('구미호, 도깨비, 벼락치를 모두 소환해 주세요.');return false;}
- const target=crowTargets(p.x,p.y-50,680)[0];
- if(!target){msg('가까운 곳에 공격할 적이 없어요.');return false;}
- const dir=Math.sign(target.x-p.x)||p.dir;
- p.dir=dir;
+ const dir=p.dir;
+ const floor=platforms.filter(b=>p.x>=b.x-12&&p.x<=b.x+b.w+12&&b.y>=p.y-1).sort((a,b)=>a.y-b.y)[0];
+ const ground=floor?.y??GROUND;
+ const x=Math.max(floor?.x??0,Math.min(floor?floor.x+floor.w:WORLD,p.x+dir*260));
  action={kind:'samgwi',dir,elapsed:0,duration:6.15/samgwiSpeed,hit:true};
- samgwiCast={owner:p,map:p.map,slot:activeCharacterSlot,target,dir,t:0,burst:null,x:target.x,y:yokaiAim(target).y,ground:target.y};
+ samgwiCast={owner:p,map:p.map,slot:activeCharacterSlot,dir,t:0,burst:null,x,ground};
  p.mp-=JOB_SKILLS.samgwi.mp;jobCooldowns.samgwi=JOB_SKILLS.samgwi.cd;
  leafSound.play('yokaiCharge');return true;
 }
@@ -1068,7 +1068,7 @@ function finishSamgwi(){
  s.burst=s.t;
  if(action?.kind==='samgwi')action.duration=action.elapsed+.85/samgwiSpeed;
  leafSound.play('crowThunder');leafSound.play('yokaiImpact');
- for(const m of crowTargets(s.x,s.y,132))damageMob(m,'basic',s.dir,Math.max(1,Math.round(yokaiSummonPower()*3)),0,false);
+ goblinHit(s.x,s.ground,132,42,3,s.dir);
 }
 function updateSamgwi(dt){
  const s=samgwiCast;if(!s)return;
@@ -1076,9 +1076,8 @@ function updateSamgwi(dt){
   samgwiCast=null;if(action?.kind==='samgwi')action=null;return;
  }
  const old=s.t;s.t+=dt*samgwiSpeed;
- if(s.burst==null&&yokaiLiveTarget(s.target)){s.x=s.target.x;s.y=yokaiAim(s.target).y;s.ground=s.target.y;}
  for(const [at,cue,factor] of [[.52,'yokaiLaunch',0],[1.2,'yokaiImpact',.85],[2.36,'gobCharge',0],[3.16,'gobCrash',1.5],[4.15,'crowWing',0],[4.79,'crowZap',1.1]]){
-  if(old<at&&s.t>=at){leafSound.play(cue);if(factor&&yokaiLiveTarget(s.target))damageMob(s.target,'basic',s.dir,Math.max(1,Math.round(yokaiSummonPower()*factor)),0,false);}
+  if(old<at&&s.t>=at){leafSound.play(cue);if(factor)goblinHit(s.x,s.ground,132,42,factor,s.dir);}
  }
  if(s.burst==null&&s.t>=5.25)finishSamgwi();
  if(s.burst!=null&&s.t-s.burst>=.85)samgwiCast=null;
@@ -1089,11 +1088,7 @@ function drawSamgwi(){
  if(!samgwiAdults){samgwiAdults=Array.from({length:3},(_,i)=>{const image=new Image();image.src='assets/yokai/samgwi-adults-'+i+'.webp';return image;});}
  const progress=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
  const peak=330*vortexScale*samgwiEffectSize;
- const peakHeight=Math.min(peak,H-16);
- // Keep the full composition visible, including the overhead dive and the outermost sparks.
- const left=Math.floor(cam/2)*2, floor=s.ground;
- const x=Math.max(left+peak/2+8,Math.min(left+W-peak/2-8,s.x));
- const y=Math.max(peakHeight*.82+8,Math.min(H-peakHeight*.18-8,floor));
+ const x=s.x,y=s.ground;
  function frame(sheet,cols,index,cx,cy,size,opacity=1,flip=1,height=size){
   const image=sheet[Math.floor(index/4)];
   if(!image.naturalWidth||opacity<=0)return;
@@ -1125,6 +1120,6 @@ function drawSamgwi(){
  else if(t<3.68){k=6+(t<2.53?0:t<2.84?1:t<3.16?2:t<3.28?3:t<3.45?4:5);size=(238+55*progress(2.84,3.45))*samgwiEffectSize;}
  else if(s.burst==null){k=12+(t<4.0?0:t<4.24?1:t<4.5?2:t<4.79?3:t<4.92?4:5);size=293*samgwiEffectSize;}
  else {const age=t-s.burst;k=18+Math.min(5,Math.floor(age/.14));size=293*samgwiEffectSize+(peak-293*samgwiEffectSize)*Math.min(1,age/.28);}
- const height=Math.min(size,peakHeight);
- frame(samgwiArt,6,k,x,y-height*.32,size,s.burst==null?1:1-progress(s.burst+.7,s.burst+.85),side,height);
+ const height=size;
+ frame(samgwiArt,6,k,x,y-height*.07,size,s.burst==null?1:1-progress(s.burst+.7,s.burst+.85),side,height);
 }
