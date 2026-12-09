@@ -621,7 +621,7 @@ function startElementSkill(a,target){
   a.duration=.95;a.impactAt=.49;leafSound.play('glacierWind');return;
  }
  a.duration=.86;a.impactAt=a.kind==='emberBloom'?.59:.45;
- a.x=p.x+a.dir*115;a.y=p.y-85;
+ a.x=p.x+a.dir*(a.kind==='emberBloom'?190:115);a.y=p.y-(a.kind==='emberBloom'?48:85);
  if(a.kind==='elementBurst'){
   a.burstTargets=Array.isArray(target)?target:[];
   leafSound.play('elementMark');
@@ -634,10 +634,15 @@ function releaseElementSkill(a,rank){
  if(a.kind==='glacierRain'){releaseGlacierRain(a,rank);return;}
  a.amount=basicPower()*(1.05+.18*rank);
  if(a.kind==='emberBloom'){
-  const targets=elementalTargets(a.x,a.y+55,610,8);
-  queueElementFx({phase:'bloom',x:a.x,y:a.y},.42);
-  leafSound.play('bloomVolley');
-  for(const m of targets)elementFlight('fire',{x:a.x,y:a.y},m,a);
+  // Forward eruption: single radial blast, no homing fire projectiles.
+  const radius=255,targets=elementalTargets(a.x,a.y+45,radius,10);
+  queueElementFx({phase:'emberExplosion',x:a.x,y:a.y,radius},.72);
+  queueElementFx({phase:'emberScorch',x:a.x,y:a.y,radius},1.45);
+  leafSound.play('bloomVolley');leafSound.play('element-fire');
+  for(const m of targets){
+   damageMob(m,'emberBloom',a.dir,a.amount,0,false);
+   if(m.alive)applyElementalStatus(m,'fire',a.amount);
+  }
   return;
  }
  // Snapshot each monster's own live ailments before any damage or death cleanup.
@@ -718,13 +723,48 @@ function drawElementCast(a){
  if(a.kind==='earthBarrage'||a.kind==='lightningJudgment'||a.kind==='elementalVortex')return;
  if(a.hit)return;
  const t=Math.min(.999,a.elapsed/a.impactAt);
- if(a.kind==='emberBloom'){elementalArt('bloom',Math.floor(t*4),a.x,a.y,26+104*t);return;}
+ if(a.kind==='emberBloom'){elementalArt('bloom',Math.floor(t*4),a.x,a.y,70+150*t);elementalArt('fire',Math.min(3,Math.floor(t*4)),a.x,a.y-42*t,72+175*t);return;}
  for(const m of a.burstTargets||[])if(elementBurstTargetPresent(m,a.dir)){
   const elements=activeElementalElements(m);
   for(let i=0;i<elements.length;i++)elementalArt(elements[i],0,m.x+(i-(elements.length-1)/2)*34,elementAimY(m),42+t*18);
  }
 }
+function drawEmberExplosion(f,t){
+ const blast=f.phase==='emberExplosion',r=f.radius||255;
+ ctx.save();ctx.translate(f.x,f.y+45);ctx.imageSmoothingEnabled=false;
+ if(blast){
+  const u=Math.min(1,t*2.2),fade=Math.max(0,1-t);
+  const glow=ctx.createRadialGradient(0,-38,1,0,-38,r*(.3+u*.7));
+  glow.addColorStop(0,'rgba(255,250,204,'+(.82*fade)+')');
+  glow.addColorStop(.24,'rgba(255,160,27,'+(.72*fade)+')');
+  glow.addColorStop(.7,'rgba(231,55,8,'+(.33*fade)+')');
+  glow.addColorStop(1,'rgba(231,55,8,0)');
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,-38,r*(.3+u*.7),0,Math.PI*2);ctx.fill();
+  for(let j=0;j<3;j++){
+   ctx.globalAlpha=fade*(1-j*.2);ctx.strokeStyle=['#fff2ad','#ffad2a','#e94a13'][j];
+   ctx.lineWidth=8-j*2;ctx.beginPath();ctx.ellipse(0,5,r*u*(.68+j*.16),26+u*(28+j*10),0,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.globalAlpha=fade;
+  for(let i=0;i<13;i++){
+   const angle=i*Math.PI*2/13+Math.sin(i*5)*.14,rr=r*(.2+u*(.45+(i%4)*.09));
+   const x=Math.cos(angle)*rr,y=Math.sin(angle)*rr*.38-55*(1-u),h=(60+(i%5)*20)*(.6+.4*u);
+   ctx.fillStyle=['#fff3af','#ffaf25','#f45b16'][i%3];
+   ctx.beginPath();ctx.moveTo(x-18,y+14);ctx.quadraticCurveTo(x-20,y-h*.55,x+Math.sin(i*2)*12,y-h);ctx.quadraticCurveTo(x+21,y-h*.4,x+18,y+14);ctx.closePath();ctx.fill();
+  }
+ }else{
+  ctx.globalAlpha=Math.max(0,(1-t)*.68);ctx.strokeStyle='#ff6b17';ctx.lineWidth=4*(1-t)+1;
+  ctx.beginPath();ctx.ellipse(0,7,r*.8,40,0,0,Math.PI*2);ctx.stroke();
+  for(let i=0;i<12;i++){
+   const a=i*2*Math.PI/12,rr=r*(.22+(i%4)*.18),x=Math.cos(a)*rr,y=Math.sin(a)*rr*.18;
+   ctx.fillStyle=i%2?'#ffb12a':'#e94b14';
+   ctx.beginPath();ctx.moveTo(x-9,y+5);ctx.lineTo(x+10,y+5);ctx.lineTo(x+2,y-15-13*Math.sin((t*4+i)*2)**2);ctx.fill();
+  }
+ }
+ ctx.restore();
+ if(blast)elementalArt('bloom',4+Math.min(3,Math.floor(t*4)),f.x,f.y-25,210+r*t*.75);
+}
 function drawElementFx(f,t){
+ if(f.phase==='emberExplosion'||f.phase==='emberScorch')return drawEmberExplosion(f,t);
  if(drawSeasonCrownFx(f,t))return;
  if(drawLightningJudgmentFx(f,t))return;
  if(drawEarthBarrageFx(f,t))return;
