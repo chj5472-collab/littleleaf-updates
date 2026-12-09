@@ -62,8 +62,9 @@ const fighterConditioning=()=>p.job==='fighter'?(p.jobSkills?.solidBody??0):0;
 const attackInterval=()=>(equippedWeapon()?.interval??.42)/(1+(statValue('dexterity')+fighterConditioning()*3)*(p.job==='fighter'?.012:0))/(energyPalmTime>0&&isQiMaster()?JOB_SKILLS.energyPalm.speed:1)/cardTempoSpeed()/(isDarkKnight()?1.5:1);
 const defense=()=>p.job?JOBS[p.job].def+(p.equipment.armor?2:0)+(equippedWeapon()?.def??0):0;
 const foxSkills=['foxSummon','foxGather'];
-const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','crowSummon','yokaiBond','samgwi'];
+const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','crowSummon','yokaiBond','samgwi','nightParade'];
 const JOB_SKILLS={
+ nightParade:{name:'백귀야행',icon:'yokai/parade-icon',min:40,max:1,mp:60,cd:75,type:'active',desc:()=>'전방에 귀문을 열어 요괴 행렬로 같은 층의 적을 연속 타격하고 거대한 귀신 손으로 내려칩니다.'},
  samgwi:{name:'삼귀합격',icon:'yokai/crow-icon',min:30,max:1,mp:28,cd:24,type:'active',desc:()=>'시전 시 바라본 방향의 같은 층에 세 소환수가 아홉 여우불, 도깨비 강타, 성조의 수직 강하를 잇습니다. 성조가 착지하면 다시 눌러 폭발시킵니다. 잠시 후 자동 폭발합니다.'},
  inkScroll:{name:'먹귀신',icon:'yokai/ink-icon',type:'active',min:30,max:1,mp:18,cd:10,desc:()=>'두루마리에서 먹귀신이 나와 최대 세 마리에게 먹을 묻힙니다. 8초간 매초 소환수 공격력의 45% 피해를 주며, 그 안에 처치하면 가까운 적 하나에게 옮겨갑니다.'},
  crowSummon:{name:'벼락치 소환',icon:'yokai/crow-icon',type:'active',min:30,max:3,mp:15,cd:2,desc:()=>'다시 누르면 소환을 해제합니다. 벼락치를 불러 유도 깃털 세 장으로 공격합니다. 깃털은 2초 동안 매초 주변 한 마리까지 감전시킵니다. 레벨마다 낙뢰, 우레용오름, 버드 스트라이크를 익힙니다.'},

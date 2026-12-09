@@ -323,6 +323,19 @@ const leafSound=(()=>{
    noiseBurst(at,.06,2300,.04,'bandpass',.002,3100,1100);return;
   case 'crowVolley':case 'crowVortex':
    for(let i=0;i<3;i++)noiseBurst(at+i*.055,.13,1450,.038,'bandpass',.014,950,3400);return;
+  case 'paradeGate':
+   noiseBurst(at,.46,230,.065,'lowpass',.02,500,75);tone(30,at,.54,.043,'triangle',effects,.05);return;
+  case 'paradeBell':
+   for(const [i,n] of [94,101,106].entries())tone(n,at+i*.035,.45,.022/(i+1),'sine',effects,.003);return;
+  case 'paradeHorde':
+   for(let i=0;i<5;i++){
+    const t=at+i*.115,base=[84,210,112,360,145][i],voice=ctx.createOscillator(),throat=ctx.createBiquadFilter(),gain=ctx.createGain();
+    voice.type='sawtooth';voice.frequency.setValueAtTime(base,t);voice.frequency.exponentialRampToValueAtTime(base*1.85,t+.08);voice.frequency.exponentialRampToValueAtTime(base*.65,t+.35);
+    throat.type='bandpass';throat.Q.value=4;throat.frequency.setValueAtTime(700+i*220,t);throat.frequency.exponentialRampToValueAtTime(430+i*92,t+.35);
+    gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.067,t+.046);gain.gain.exponentialRampToValueAtTime(.0001,t+.38);
+    voice.connect(throat);throat.connect(gain);gain.connect(effects);voice.start(t);voice.stop(t+.39);
+    noiseBurst(t,.075,180,.045,'lowpass',.003,510,80);
+   }return;
   case 'crowThunder':
    noiseBurst(at,.23,1100,.065,'lowpass',.002,3800,360);
    tone(43,at+.012,.21,.045,'triangle',effects,.007);return;

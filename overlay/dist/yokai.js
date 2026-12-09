@@ -145,6 +145,11 @@ function drawFieldYokai(g, x, y, scale, walk = 0, pose = null) {
  g.translate(x, y);
  g.scale(pose?.dir ?? p.dir, 1);
  if(pose?.inkScroll&&inkFrame(g,yokaiGender()==='female'?1:0,Math.min(7,Math.floor(pose.elapsed/.1)),-height*.50,-height*1.08,height*1.13,height*1.13)){g.restore();return true;}
+ if(pose?.kind==='nightParade'){
+  const sheet=paradeImage(yokaiGender());
+  if(sheet.naturalWidth){const i=[.28,.55,.9,1.5,2.1,4.45,5.18].filter(t=>pose.elapsed>=t).length;
+   g.drawImage(sheet,i%4*230,Math.floor(i/4)*230,230,230,-height*.5,-height,height,height);g.restore();return true;}
+ }
  if(samgwiCast&&pose?.kind==='samgwi'){
   const t=samgwiCast.t,end=samgwiCast.burst;
   const clip=yokaiClip(end==null?'forward':'punch');
@@ -366,6 +371,7 @@ function drawYokaiProjectile(flame) {
  ctx.restore();
 }
 function drawYokaiEffects() {
+ if(action?.kind==='nightParade')drawNightParade(action);
  drawSummonBursts();
  if(samgwiCast)drawSamgwi();else{drawGoblin();drawCrow();drawFox();}
  drawKamaitachi();drawInk();
@@ -1122,4 +1128,36 @@ function drawSamgwi(){
  else {const age=t-s.burst;k=18+Math.min(5,Math.floor(age/.14));size=293*samgwiEffectSize+(peak-293*samgwiEffectSize)*Math.min(1,age/.28);}
  const height=size;
  frame(samgwiArt,6,k,x,y-height*.07,size,s.burst==null?1:1-progress(s.burst+.7,s.burst+.85),side,height);
+}
+
+const paradeSheets=new Map();
+function paradeImage(key){
+ if(!paradeSheets.has(key)){const image=new Image();image.src='assets/yokai/parade-'+key+'.webp';paradeSheets.set(key,image);}
+ return paradeSheets.get(key);
+}
+function startNightParade(){
+ const def=JOB_SKILLS.nightParade;
+ for(const key of [0,1,2,3,4,5,yokaiGender()])paradeImage(key);
+ const floor=platforms.filter(b=>p.x>=b.x&&p.x<=b.x+b.w&&b.y>=p.y-1).sort((a,b)=>a.y-b.y)[0];
+ action={kind:'nightParade',elapsed:0,duration:5.52,hit:true,x:p.x+p.dir*35,dir:p.dir,ground:floor?.y??GROUND,map:p.map};
+ p.mp-=def.mp;jobCooldowns.nightParade=def.cd;leafSound.play('paradeGate');return true;
+}
+function advanceNightParade(a,old){
+ if(a.map!==p.map||!isYokai()||p.hp<=0){a.duration=a.elapsed;return;}
+ const cues=[[.92,'talismanPop'],[1.58,'paradeBell'],[1.97,'paradeHorde'],[2.77,'paradeHorde'],[3.53,'paradeHorde'],[4.5,'gobCrash'],[5.05,'paradeGate']];
+ for(const [at,name] of cues)if(old<at&&a.elapsed>=at)leafSound.play(name);
+ for(const at of [2.1,2.48,2.86,3.24,3.62,4.5]){
+  if(old>=at||a.elapsed<at)continue;
+  const reach=at===4.5?1400:Math.min(1400,480+(at-2.1)*620);
+  for(const m of mobs){const dx=(m.x-a.x)*a.dir;
+   if(yokaiLiveTarget(m)&&dx>=0&&dx<=reach&&Math.abs(m.y-a.ground)<=48)
+    damageMob(m,'basic',a.dir,Math.max(1,Math.round(yokaiSummonPower()*(at===4.5?4:1.05))),0,false);
+  }
+ }
+}
+function drawNightParade(a){
+ const i=Math.min(23,Math.floor(a.elapsed/.23)),sheet=paradeImage(Math.floor(i/4));
+ if(!sheet.naturalWidth||a.map!==p.map)return;
+ ctx.save();ctx.translate(a.x,a.ground);ctx.scale(a.dir,1);ctx.imageSmoothingEnabled=true;
+ ctx.drawImage(sheet,i%2*768,Math.floor(i%4/2)*372,768,372,0,-590,1485,610);ctx.restore();
 }
