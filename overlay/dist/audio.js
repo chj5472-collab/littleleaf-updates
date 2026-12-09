@@ -773,12 +773,22 @@ const leafSound=(()=>{
    lowImpact(at,.65,122,31,.27);noiseBurst(at,.45,430,.19,'bandpass',.075,980,220);
    tone(31,at+.08,.52,.075,'sawtooth',effects,.06);return;
   case 'judgmentSweep':
+   [72,79,86].forEach((note,i)=>tone(note,at+i*.029,.16,.042-i*.007,'triangle',effects,.003));
+   noiseBurst(at+.038,.115,1300,.18,'highpass',.012,5100,2500);
    noiseBurst(at,.27,520,.27,'bandpass',.032,2380,690);
    lowImpact(at+.06,.21,156,53,.19);tone(69,at+.09,.19,.046,'triangle',effects,.004);return;
   case 'judgmentReturn':
+   [87,80,68].forEach((note,i)=>tone(note,at+i*.035,.20,.043-i*.007,'triangle',effects,.003));
+   noiseBurst(at+.025,.21,4200,.16,'bandpass',.009,5300,430);
    noiseBurst(at,.32,730,.25,'bandpass',.045,3100,1050);
    lowImpact(at+.06,.24,139,50,.22);tone(76,at+.10,.20,.05,'triangle',effects,.004);return;
   case 'judgmentFracture':
+   [91,83,88,76,79,68].forEach((note,i)=>{
+    const echo=at+.035+i*.055;
+    tone(note,echo,.17,.047-i*.005,'triangle',effects,.002);
+    noiseBurst(echo,.056,3800-i*320,.095-i*.01,'highpass');
+   });
+   lowImpact(at+.32,.38,74,27,.13);
    lowImpact(at,.58,191,29,.40);noiseBurst(at,.16,2200,.28,'bandpass');
    [0,.05,.13,.22,.34].forEach((delay,i)=>noiseBurst(at+delay,.14,1600-i*230,.15-i*.018,'bandpass'));
    lowImpact(at+.18,.44,93,33,.20);return;
