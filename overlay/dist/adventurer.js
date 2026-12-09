@@ -526,7 +526,8 @@ function drawDualBladeMotion(g,x,y,scale,walk,pose){
  if(typeof Image==='undefined')return false;
  const gender=custom.gender==='female'?'female':'male';
  const motion=guarding?'ironGuard':pose?.dualMega?'mega':skill||(jumping?'jump':pose?.dualDouble?'double':variant===undefined?'walk':variant.endsWith('Slash')?'slash':'thrust');
- const image=portraitLayer(gender+'-dualBlades-'+motion,'warrior');
+ const classArt=isBladeDancer()&&(guarding||pose?.dualDouble||pose?.dualMega);
+ const image=classArt?bladeDancerImage(motion):portraitLayer(gender+'-dualBlades-'+motion,'warrior');
  if(!image.complete||!image.naturalWidth)return true;
  const unit=124*scale/(.85*dualBladeBodyHeight[gender][motion]);
  let column,row;
@@ -554,7 +555,8 @@ function drawDualBladeMotion(g,x,y,scale,walk,pose){
  g.save();
  g.translate(x,y);g.scale(pose?.dir??p.dir,1);
  g.imageSmoothingEnabled=false;
- g.drawImage(image,column*512,row*512,512,512,-256*unit,-492*unit,512*unit,512*unit);
+ const cell=classArt?256:512;
+ g.drawImage(image,column*cell,row*cell,cell,cell,-256*unit,-492*unit,512*unit,512*unit);
  g.restore();
  return true;
 }
@@ -667,7 +669,8 @@ function drawTwinMoon(g,x,y,scale,pose){
  const gender=custom.gender==='female'?'female':'male';
  const weapon=pose.spinWeapon??p.equipment?.weapon;
  const great=weapon==='greatsword';
- const image=isDarkKnight()?darkKnightImage('earthQuake'):portraitLayer(gender+'-'+weapon+(great?'-twinMoon-v2':'-twinMoon'),'warrior');
+ const dancer=isBladeDancer()&&weapon==='dualBlades';
+ const image=dancer?bladeDancerImage('twinMoon'):isDarkKnight()?darkKnightImage('earthQuake'):portraitLayer(gender+'-'+weapon+(great?'-twinMoon-v2':'-twinMoon'),'warrior');
  if(!image.complete||!image.naturalWidth)return false;
  const frame=(great?twinMoonFrames:shortBladeSpinFrames).filter(start=>pose.elapsed>=start).length-1;
  const shield=weapon==='swordShield';
@@ -675,13 +678,14 @@ function drawTwinMoon(g,x,y,scale,pose){
  const unit=(124*scale/.85)*(great?(gender==='female'?1.02:.99)/248:1/bodyHeight);
  const anchor=great?251:shield?248:243;
  const width=image.naturalWidth/6,height=image.naturalHeight/(great?3:2);
+ const drawWidth=dancer?width*2:width,drawHeight=dancer?height*2:height;
  g.save();
  g.translate(x,y);
  g.scale(pose.dir,1);
  g.imageSmoothingEnabled=false;
  if(isDarkKnight())drawDarkKnightFrame(g,image,Math.min(7,Math.floor(frame*8/twinMoonFrames.length)),124*scale/.85);
  else g.drawImage(image,frame%6*width,Math.floor(frame/6)*height,width,height,
-  -width/2*unit,-anchor*unit,width*unit,height*unit);
+  -drawWidth/2*unit,-anchor*unit,drawWidth*unit,drawHeight*unit);
  g.restore();
  return true;
 }
@@ -778,8 +782,33 @@ function drawBladeDancer(g,x,y,scale,walk){
  g.restore();
 }
 
+function drawBladeDancerBasicMotion(g,x,y,scale,pose){
+ const view=pose?.kind??'jump';
+ const image=bladeDancerImage(view);
+ if(!image?.naturalWidth)return;
+ let frame;
+ if(pose){
+  const impact=pose.impactAt??pose.duration*2/3;
+  frame=pose.elapsed<impact/2?0:pose.elapsed<impact?1:pose.elapsed<(impact+pose.duration)/2?2:3;
+ }else{
+  frame=adventurerLandingTime>0&&!p.vy?3:p.vy<-600?0:p.vy<-180?1:2;
+ }
+ const unit=124*scale/(.85*200);
+ g.save();
+ g.translate(x,y);
+ g.scale(pose?.dir??p.dir,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,frame*256,0,256,256,-128*unit,-248*unit,256*unit,256*unit);
+ g.restore();
+}
+
 function drawFieldWarrior(g,x,y,scale,walk,pose){
- if(isBladeDancer()&&!pose){drawBladeDancer(g,x,y,scale,walk);return;}
+ if(isBladeDancer()){
+  if((!pose&&(p.vy||adventurerLandingTime))||pose?.kind==='rock'||pose?.kind==='punch'){
+   drawBladeDancerBasicMotion(g,x,y,scale,pose);return;
+  }
+  if(!pose){drawBladeDancer(g,x,y,scale,walk);return;}
+ }
  if(isDarkKnight()&&(!pose||pose.kind==='abyssJudgment'||pose.kind==='spectralCavalry'||pose.kind==='deathRoar'||pose.kind==='shadowBlade'||pose.kind==='abyssGrasp'||pose.kind==='crossfire'||pose.darkCut!=null||pose.kind==='rock'||pose.kind==='punch')){
   drawDarkKnight(g,x,y,scale,walk,pose);return;
  }
