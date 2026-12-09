@@ -309,6 +309,10 @@ const leafSound=(()=>{
    noiseBurst(at,.07,2300,.045,'bandpass',.008,3300,1000);
    tone(88,at+.01,.14,.025,'sine',effects,.012);
    return;
+  case 'foxScratchA': case 'foxScratchB':
+   noiseBurst(at,.10,2400,.096,'bandpass',.004,name==='foxScratchA'?4400:5100,1150);
+   tone(name==='foxScratchA'?89:94,at+.018,.06,.022,'triangle',effects,.005);
+   return;
   case 'yokaiFox':
    for(const [i,note] of [88,95,100].entries())tone(note,at+i*.075,.23,.022,'sine',effects,.025);
    return;

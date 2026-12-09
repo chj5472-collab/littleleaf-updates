@@ -68,6 +68,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain)||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(foxSkills.includes(id))return castFoxCommand(id);
  if(scholarSkills.includes(id))return startScholarSkill(id);
  if(id==='impactLoad')return armIronRounds();
  if((['druidThorn','druidRafflesia','druidRain','druidSun'].includes(id))&&!druidLinkGround()){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}

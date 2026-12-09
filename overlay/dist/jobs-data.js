@@ -61,7 +61,10 @@ function applyQiMasterEquipment(){
 const fighterConditioning=()=>p.job==='fighter'?(p.jobSkills?.solidBody??0):0;
 const attackInterval=()=>(equippedWeapon()?.interval??.42)/(1+(statValue('dexterity')+fighterConditioning()*3)*(p.job==='fighter'?.012:0))/(energyPalmTime>0&&isQiMaster()?JOB_SKILLS.energyPalm.speed:1)/cardTempoSpeed()/(isDarkKnight()?1.5:1);
 const defense=()=>p.job?JOBS[p.job].def+(p.equipment.armor?2:0)+(equippedWeapon()?.def??0):0;
+const foxSkills=['foxSummon','foxGather'];
 const JOB_SKILLS={
+ foxSummon:{name:'구미호 소환',icon:'yokai/fox-icon',min:30,max:1,mp:12,cd:2,type:'active',desc:()=>'세 꼬리 구미호를 소환합니다. 가까운 적을 찾아 달려가 두 앞발로 차례로 할큅니다.'},
+ foxGather:{name:'집합',icon:'yokai/fx-orb-charge',min:30,max:1,mp:0,cd:1,type:'active',desc:()=>'소환수를 바라보는 방향 바로 앞으로 순간이동시킵니다.'},
  doubleAttack:{name:'더블 어택',min:10,max:5,mp:12,cd:1.1,type:'active',desc:r=>'적을 2회 베기 · 각 타격 공격력 '+Math.round((.7+.14*r)*100)+'%'},
  vitality:{name:'HP 증가',min:12,max:4,mp:0,type:'passive',desc:r=>'최대 HP +'+r*30+' · 투자 즉시 적용'},
  megaSlash:{name:'메가 슬래쉬',min:16,max:4,mp:24,cd:3,type:'active',desc:r=>'0.5초 준비 후 전방 광역 베기 · 공격력 '+Math.round((2+.4*r)*100)+'%'},
@@ -157,7 +160,7 @@ const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','de
 let soulTimers=[], soulDrops=[], roarBuffTime=0;
 function soulRank(){return isDarkKnight()?(p.jobSkills?.soulHarvest||0):0;}
 const darkCutScale=1.5;
-function advancementSkills(){return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function advancementSkills(){if(isYokai())return foxSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
  if(isScholar()&&p.level>=30)return Math.max(0,Math.min(5,1+3*(p.level-30))-(p.jobSkills?.tailStar||0));
  if(isQiMaster())return qiPoints();
@@ -197,6 +200,7 @@ if(isQiMaster()){
  p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
  if(qiPoints()<0)initQiRanks();
 }
+if(isYokai()&&p.level>=30)for(const id of foxSkills)p.jobSkills[id]=1;
 if(isScholar()&&p.level>=30)for(const id of scholarBasics)p.jobSkills[id]=1;
 if(isScholar()&&p.equipment?.weapon)p.equipment.weapon='broom';
 // Keep an explicitly empty weapon slot; restore any equipped yokai weapon as its orb.

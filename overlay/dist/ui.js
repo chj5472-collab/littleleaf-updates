@@ -110,7 +110,7 @@ function chooseAdvancement(id){
  else if(isElementalMaster()){p.equipment={...p.equipment,weapon:'distanceStaff'};p.burstIndex=0;resetSeasonCrown();for(const id of elementalSkills)p.jobSkills[id]=0;}
   else if(isDruid()){p.equipment={...p.equipment,weapon:'staff'};for(const id of druidSkills)p.jobSkills[id]=0;resetSeasonCrown();resetDruidState();resetDruidGarden();resetDruidLink();}
  else if(isScholar()){for(const id of scholarBasics)p.jobSkills[id]=1;p.equipment={...p.equipment,weapon:'broom'};}
- else if(isYokai()){p.equipment={...p.equipment,weapon:'orb'};resetYokaiState();}
+ else if(isYokai()){for(const id of foxSkills)p.jobSkills[id]=1;p.equipment={...p.equipment,weapon:'orb'};resetYokaiState();}
  else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
  else {p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);

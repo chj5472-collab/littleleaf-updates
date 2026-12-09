@@ -357,3 +357,72 @@ function drawYokaiEffects() {
   ctx.restore();
  }
 }
+
+let fox = null;
+let foxAtlas;
+function gatherFox() {
+ Object.assign(fox,{x:Math.max(18,Math.min(WORLD-18,p.x+p.dir*46)),y:p.y,dir:p.dir,vy:0,
+  swing:0,target:null,wait:.25,row:0,frame:3,map:p.map});
+}
+function castFoxCommand(id) {
+ if(id==='foxGather'&&!fox){msg('먼저 구미호를 소환해 주세요.');return false;}
+ fox ??= {owner:p,slot:activeCharacterSlot,age:0};
+ gatherFox();
+ p.mp-=JOB_SKILLS[id].mp;
+ jobCooldowns[id]=JOB_SKILLS[id].cd;
+ leafSound.play('yokaiFox');
+ return true;
+}
+function updateFox(dt) {
+ if(fox&&(!isYokai()||p.hp<=0||fox.owner!==p||fox.slot!==activeCharacterSlot))fox=null;
+ const bar=document.getElementById('foxBar');
+ if(bar)bar.hidden=!fox;
+ if(!fox)return;
+ if(fox.map!==p.map||Math.abs(fox.x-p.x)>850)gatherFox();
+ fox.age+=dt;
+ fox.wait=Math.max(0,fox.wait-dt);
+ if(fox.swing>0){
+  const previous=fox.swing;
+  fox.swing+=dt;
+  for(const [at,cue] of [[.13,'foxScratchA'],[.29,'foxScratchB']]){
+   if(previous>=at||fox.swing<at)continue;
+   leafSound.play(cue);
+   const m=fox.target;
+   if(yokaiLiveTarget(m)&&Math.abs(m.x-fox.x)<70&&Math.abs(m.y-fox.y)<65)
+    damageMob(m,'basic',fox.dir,Math.max(1,Math.round(basicPower()*.55)),0,false);
+  }
+  fox.frame=Math.min(3,Math.floor(fox.swing/.14));
+  if(fox.swing>=.56){fox.swing=0;fox.wait=.46;}
+  return;
+ }
+ let target=null,nearest=460;
+ for(const m of mobs){
+  if(!yokaiLiveTarget(m)||Math.abs(m.y-fox.y)>145)continue;
+  const distance=Math.hypot(m.x-fox.x,m.y-fox.y);
+  if(distance<nearest){nearest=distance;target=m;}
+ }
+ const dx=(target?target.x:p.x-p.dir*44)-fox.x;
+ const dy=(target?target.y:p.y)-fox.y;
+ const close=Math.abs(dx)<(target?39:9);
+ if(!close)fox.dir=Math.sign(dx);
+ if(target&&close&&Math.abs(dy)<45&&!fox.vy&&!fox.wait){
+  fox.target=target;fox.dir=Math.sign(dx)||fox.dir;fox.swing=.001;fox.row=1;fox.frame=0;return;
+ }
+ if(!close)fox.x+=fox.dir*Math.min(Math.abs(dx),dt*245);
+ if(dy < -35&&Math.abs(dx)<170&&!fox.vy)fox.vy=-660;
+ const old=fox.y;
+ fox.vy+=1500*dt;fox.y+=fox.vy*dt;
+ let floor=GROUND;
+ for(const b of platforms)if(fox.x>=b.x&&fox.x<=b.x+b.w&&old<=b.y+1&&fox.y>=b.y&&dy<45)floor=Math.min(floor,b.y);
+ if(fox.y>=floor){fox.y=floor;fox.vy=0;}
+ fox.row=fox.vy?2:0;
+ fox.frame=fox.vy?(fox.vy < -220?1:fox.vy<160?2:3):close?3:Math.floor(fox.age*11)%4;
+}
+function drawFox(){
+ if(!fox)return;
+ if(!foxAtlas){foxAtlas=new Image();foxAtlas.src='assets/yokai/fox-motion.webp';}
+ if(!foxAtlas.complete||!foxAtlas.naturalWidth)return;
+ ctx.save();ctx.translate(fox.x,fox.y);ctx.scale(fox.dir,1);ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(foxAtlas,fox.frame*160,fox.row*144,160,144,-32,-57.6,64,57.6);
+ ctx.restore();
+}
