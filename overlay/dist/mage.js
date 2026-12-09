@@ -238,6 +238,7 @@ function drawStaffCast(g,frame,female,scale){
  g.restore();
 }
 function drawStaffBoltFrame(part,frame,x,y,size,angle=0,gold=false,blue=false,purple=false){
+ if(typeof isYokai==="function"&&isYokai())size*=yokaiEffectScale;
  if(typeof Image==='undefined')return;
  const sheet=staffBoltArt(part,gold,blue,purple);
  if(!sheet.complete||!sheet.naturalWidth)return;
@@ -336,6 +337,7 @@ function updateIceShield(dt){
 
 const scholarEffectScale=1.5;
 function drawMageSpellArt(asset,frame,x,y,size,angle=0){
+ if(typeof isYokai==="function"&&isYokai())size*=yokaiEffectScale;
  if(isScholar())size*=scholarEffectScale;
  if(typeof Image==='undefined')return;
  const image=portraitLayer(asset,'mage');
@@ -452,6 +454,7 @@ const meteorArtRows={
  sigil:[0,282],flight:[284,278],impact:[565,257],ground:[892,219]
 };
 function drawMeteorArt(row,frame,x,y,width,height,dir=1,anchorX=.5,anchorY=1){
+ if(typeof isYokai==="function"&&isYokai()){width*=yokaiEffectScale;height*=yokaiEffectScale;}
  if(typeof Image==='undefined')return;
  const sheet=portraitLayer('meteor-effects','mage');
  if(!sheet.complete||!sheet.naturalWidth)return;

@@ -1,3 +1,4 @@
+const yokaiEffectScale=2;
 // 요괴술사: orb poses, the fox greeting, and three shared-target ghostflames.
 // Frame metadata is packaged separately so the desktop file:// build needs no fetch.
 const yokaiImages = new Map();
@@ -134,7 +135,7 @@ function drawYokaiCharge(g, state, height) {
  // This approved effect includes an orb core: lighten the painted orb instead of covering its charged frame.
  g.globalCompositeOperation = 'screen';
  g.translate(local.x, local.y);
- paintYokaiSequence(g, sequence, yokaiFrameAt(sequence, elapsed), diameter, .9, false);
+ paintYokaiSequence(g, sequence, yokaiFrameAt(sequence, elapsed), diameter*yokaiEffectScale, .9, false);
  g.restore();
 }
 function drawFieldYokai(g, x, y, scale, walk = 0, pose = null) {
@@ -344,7 +345,7 @@ function drawYokaiProjectile(flame) {
  ctx.save();
  if (flame.trail.length > 1) {
   ctx.strokeStyle = flame.lane === 0 ? 'rgba(184,140,255,.35)' : 'rgba(90,239,239,.32)';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2*yokaiEffectScale;
   ctx.beginPath();
   ctx.moveTo(flame.trail[0].x, flame.trail[0].y);
   for (let i = 1; i < flame.trail.length; i++) ctx.lineTo(flame.trail[i].x, flame.trail[i].y);
@@ -354,7 +355,7 @@ function drawYokaiProjectile(flame) {
  ctx.translate(flame.x, flame.y);
  ctx.rotate(Math.atan2(flame.vy, flame.vx));
  const emptyFade = flame.target ? 1 : Math.min(1, (flame.curve.duration - flame.curve.elapsed) / .12);
- paintYokaiSequence(ctx, sequence, yokaiFrameAt(sequence, flame.age * 1000, true), sequence?.displayHeight || 28,
+ paintYokaiSequence(ctx, sequence, yokaiFrameAt(sequence, flame.age * 1000, true), (sequence?.displayHeight || 28)*yokaiEffectScale,
   Math.max(0, Math.min(1, flame.life / .12, emptyFade)), false);
  ctx.restore();
 }
@@ -366,7 +367,7 @@ function drawYokaiEffects() {
  for (const effect of yokaiImpacts) {
   ctx.save();
   ctx.translate(effect.x, effect.y);
-  paintYokaiSequence(ctx, sequence, yokaiFrameAt(sequence, effect.age * 1000), sequence?.displayHeight || 42, 1, false);
+  paintYokaiSequence(ctx, sequence, yokaiFrameAt(sequence, effect.age * 1000), (sequence?.displayHeight || 42)*yokaiEffectScale, 1, false);
   ctx.restore();
  }
 }
@@ -455,7 +456,7 @@ function drawFox(){
  if(!fox)return;
  if(!foxAtlas){foxAtlas=new Image();foxAtlas.src='assets/yokai/fox-motion.webp';}
  if(!foxAtlas.complete||!foxAtlas.naturalWidth)return;
- ctx.save();ctx.translate(fox.x,fox.y);ctx.scale(fox.dir,1);ctx.imageSmoothingEnabled=false;
+ ctx.save();ctx.translate(fox.x,fox.y);ctx.scale(fox.dir*yokaiEffectScale,yokaiEffectScale);ctx.imageSmoothingEnabled=false;
  if(fox.cast?.i===1){
   const phase=Math.min(1,fox.cast.age/foxMoves[1].duration);
   ctx.translate(0,-24-52*Math.sin(Math.PI*phase));ctx.rotate(phase*Math.PI*2);ctx.translate(0,24);
@@ -551,7 +552,7 @@ function drawFoxMagic(){
  if(!foxMagicAtlas){foxMagicAtlas=new Image();foxMagicAtlas.src='assets/yokai/fox-magic.webp';}
  if(!foxMagicAtlas.complete||!foxMagicAtlas.naturalWidth)return;
  function frame(row,col,x,y,w,h,angle=0,anchor=.5){
-  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.imageSmoothingEnabled=false;
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(yokaiEffectScale,yokaiEffectScale);ctx.imageSmoothingEnabled=false;
   ctx.drawImage(foxMagicAtlas,144*col,144*row,144,144,-w*anchor,-h/2,w,h);ctx.restore();
  }
  const cast=fox.cast,x=fox.x+24*fox.dir,y=fox.y-31;
@@ -651,7 +652,7 @@ function drawKamaitachi(){
  for(const w of kamaitachiPack){
   if(w.phase==='hold')continue;
   const color=talismanColors[w.color];
-  ctx.save();ctx.translate(w.x,w.y);ctx.scale(w.dir,1);
+  ctx.save();ctx.translate(w.x,w.y);ctx.scale(w.dir*yokaiEffectScale,yokaiEffectScale);
   if(w.phase==='paper')drawTalisman(ctx,color+'-paper',Math.floor(w.clock/.045)%8,-18,-16,36,32);
   else if(w.phase==='smoke')drawTalisman(ctx,'smoke',w.clock/.028,-32,-32,64,64,9);
   else {
@@ -677,7 +678,7 @@ const goblinFootY=[
 function goblinSprite(row,frame,x,y,w,h,dir=1){
  if(!goblinArt){goblinArt=new Image();goblinArt.src='assets/yokai/goblin-motions.webp';}
  if(!goblinArt.naturalWidth)return;
- ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.imageSmoothingEnabled=false;
+ ctx.save();ctx.translate(x,y);ctx.scale(dir*yokaiEffectScale,yokaiEffectScale);ctx.imageSmoothingEnabled=false;
  ctx.drawImage(goblinArt,120*Math.floor(frame),120*row,120,120,-w/2,-h*(goblinFootY[row]?.[Math.floor(frame)]??120)/120,w,h);ctx.restore();
 }
 function summonBurst(kind,x,y){
@@ -860,12 +861,12 @@ function drawInk(){
  let scrollDrawn=false;
  for(const s of inkSpirits){
   if(s.phase==='scroll'){
-   if(!scrollDrawn&&s.age>=.31){ctx.save();ctx.translate(s.x,s.y);ctx.scale(s.dir,1);
+   if(!scrollDrawn&&s.age>=.31){ctx.save();ctx.translate(s.x,s.y);ctx.scale(s.dir*yokaiEffectScale,yokaiEffectScale);
     inkFrame(ctx,2,Math.min(3,Math.floor((s.age-.31)/.043)),-21,-38,52,48);ctx.restore();scrollDrawn=true;}
    continue;
   }
   const stain=s.phase==='stain',point=stain?yokaiAim(s.target):s;
-  ctx.save();ctx.translate(point.x,point.y);ctx.scale(s.dir,1);
+  ctx.save();ctx.translate(point.x,point.y);ctx.scale(s.dir*yokaiEffectScale,yokaiEffectScale);
   if(stain){
    if(s.age<.2)inkFrame(ctx,4,Math.min(3,Math.floor(s.age/.05)),-20,-24,40,40);
    else if(s.age<.5)inkFrame(ctx,5,Math.min(3,Math.floor((s.age-.2)/.075)),-20,-22,40,40);
@@ -908,10 +909,12 @@ function startCrowMove(i){
 function launchCrowShots(mini,target){
  const n=mini?6:3,targets=crowTargets(crow.x,crow.y,650);
  if(!targets.length)return;
+ if(!mini&&targets.includes(target)){targets.splice(targets.indexOf(target),1);targets.unshift(target);}
+ const volley=mini?null:Symbol();
  for(let i=0;i<n;i++){
-  const m=mini?targets[i%targets.length]:yokaiLiveTarget(target)?target:targets[0];
+  const m=targets[i%targets.length];
   const lane=i-(n-1)/2;
-  crow.shots.push({mini,target:m,x:crow.x+crow.dir*20,y:crow.y+lane*4,t:0,lane,dir:crow.dir,
+  crow.shots.push({mini,volley,target:m,x:crow.x+crow.dir*20,y:crow.y+lane*4,t:0,lane,dir:crow.dir,
    vx:crow.dir*175,vy:lane*(mini?45:160),locked:false});
  }
  leafSound.play(mini?'crowVolley':'crowWing');
@@ -920,7 +923,17 @@ function advanceCrowShots(dt){
  const c=crow;
  for(const s of [...c.shots]){
   s.t+=dt;const oldX=s.x,oldY=s.y;
-  if(!s.locked&&(!yokaiLiveTarget(s.target)||!mobs.includes(s.target)))s.target=crowTargets(s.x,s.y,650)[0];
+  if(!s.locked&&(!yokaiLiveTarget(s.target)||!mobs.includes(s.target))){
+   const choices=crowTargets(s.x,s.y,650);
+   if(!s.mini){
+    const load=new Map();
+    for(const other of [...c.shots,...c.marks])if(other!==s&&other.volley===s.volley){
+     const m=other.target||other.m;load.set(m,(load.get(m)||0)+1);
+    }
+    choices.sort((a,b)=>(load.get(a)||0)-(load.get(b)||0));
+   }
+   s.target=choices[0];
+  }
   if(!s.locked&&s.target){
    const aim=yokaiAim(s.target),dx=aim.x-s.x,dy=aim.y-s.y,d=Math.hypot(dx,dy)||1;
    if(s.mini&&s.t>=.24){s.vx=dx/d*850;s.vy=dy/d*850;s.locked=true;}
@@ -938,7 +951,7 @@ function advanceCrowShots(dt){
   if(hit){
    const q=yokaiAim(hit);
    if(s.mini){crowEffect(12,q.x,q.y,68);crowHit(hit,1.15);leafSound.play('crowZap');}
-   else {c.marks.push({m:hit,lane:s.lane,t:0,tick:1});leafSound.play('crowPin');}
+   else {c.marks.push({m:hit,volley:s.volley,lane:s.lane,t:0,tick:1});leafSound.play('crowPin');}
   }
   if(hit||s.t>3||(!s.locked&&!s.target))c.shots.splice(c.shots.indexOf(s),1);
  }
@@ -996,7 +1009,7 @@ function updateCrow(dt){
 function crowSprite(row,frame,x,y,size,dir=1,angle=0){
  if(!crowAtlas){crowAtlas=new Image();crowAtlas.src='assets/yokai/crow-atlas.webp';}
  if(!crowAtlas.naturalWidth)return;
- ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(dir,1);ctx.imageSmoothingEnabled=false;
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(dir*yokaiEffectScale,yokaiEffectScale);ctx.imageSmoothingEnabled=false;
  ctx.drawImage(crowAtlas,112*frame,112*row,112,112,-size/2,-size/2,size,size);ctx.restore();
 }
 function drawCrow(){
@@ -1016,7 +1029,7 @@ function drawCrow(){
  for(const e of c.effects){
   if(e.end){ctx.save();ctx.beginPath();ctx.moveTo(e.x,e.y);const dx=e.end.x-e.x,dy=e.end.y-e.y;
    for(let i=1;i<6;i++){const u=i/6,v=Math.sin(i*3+e.t*55)*.045;ctx.lineTo(e.x+dx*u-dy*v,e.y+dy*u+dx*v);}
-   ctx.lineTo(e.end.x,e.end.y);ctx.strokeStyle='#7dc8ff';ctx.lineWidth=3;ctx.globalAlpha*=1-e.t/.3;ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle='white';ctx.stroke();ctx.restore();
+   ctx.lineTo(e.end.x,e.end.y);ctx.strokeStyle='#7dc8ff';ctx.lineWidth=3*yokaiEffectScale;ctx.globalAlpha*=1-e.t/.3;ctx.stroke();ctx.lineWidth=yokaiEffectScale;ctx.strokeStyle='white';ctx.stroke();ctx.restore();
   }else{let f=Math.min(3,Math.floor(e.t/.075));if(e.row===12)f=2+Math.min(1,Math.floor(e.t/.15));if(e.row===9)f=Math.min(1,f);crowSprite(e.row,f,e.x,e.y,e.size);}
  }
 }
