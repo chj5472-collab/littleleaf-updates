@@ -553,12 +553,28 @@ function advanceJudgment(a,previous){
  }
 }
 function drawJudgment(a){
- const frame=Math.min(29,Math.floor(a.elapsed*10)),cell=frame%6;
- const image=portraitLayer('judgment-'+Math.floor(frame/6),'dark-knight');
+ const t=a.elapsed;
+ const stage=t<1.16?'rise':t<1.80?'reverse':'ground';
+ const frame=stage==='rise'?(t<.48?0:t<.9?1:t<1.02?2:3):
+  stage==='reverse'?(t<1.32?0:t<1.50?1:t<1.64?2:3):
+  t<1.99?0:t<2.30?1:t<2.50?2:3;
+ const image=portraitLayer('judgment-hd-'+stage,'dark-knight');
  if(!image.naturalWidth)return;
- const scale=1.65;
- ctx.save();ctx.translate(a.originX,a.originY);ctx.scale(a.dir*scale,scale);
- ctx.drawImage(image,cell%3*384,Math.floor(cell/3)*320,384,320,-84,-303,384,320);
+ const progress=(start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)));
+ const height=278*1.3,width=height*1370/1148;
+ const lunge=22*progress(.83,.9)+32*progress(1.42,1.5)+16*progress(2.22,2.3);
+ const rise=18*progress(1.99,2.18)*(1-progress(2.22,2.3));
+ ctx.save();ctx.translate(a.originX,a.originY);ctx.scale(a.dir,1);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.globalAlpha*=progress(0,.22)*(1-progress(2.79,3));
+ ctx.drawImage(image,frame%2*720,Math.floor(frame/2)*600,720,600,
+  -44+lunge,-height+4-rise,width,height);
+ if(t>=2.3){
+  const u=progress(2.3,2.87);
+  ctx.globalAlpha*=1-u;
+  ctx.beginPath();ctx.ellipse(300,0,18+147*u,3+11*u,0,0,2*Math.PI);
+  ctx.strokeStyle='#b494ff';ctx.lineWidth=2+5*(1-u);ctx.stroke();
+ }
  ctx.restore();
 }
 const cavalryEntry=.48,cavalryFade=1.7,cavalryEnd=2.18;
@@ -571,7 +587,7 @@ function advanceCavalry(f,dt){
   const start=cavalryTravel(previous),end=cavalryTravel(Math.min(f.age,cavalryFade));
   for(const m of mobs){
    const distance=(m.x-f.x)*f.dir;
-   if(!m.alive||f.struck.has(m)||distance<start-40||distance>end+85||Math.abs(m.y-f.y)>106)continue;
+   if(!m.alive||f.struck.has(m)||distance<start-40||distance>end+85||m.y<f.y-180||m.y>f.y+106)continue;
    f.struck.add(m);damageMob(m,f.kind,f.dir,f.amount,.16,false);
   }
   const beat=t=>Math.floor((t-cavalryEntry)/.39);

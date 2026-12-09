@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "64a1508b309c8ff13f9fc63be2cc4a31d97801a1e7f34185238747fb8c4341f8",
+  "dist/adventurer.js": "c6f6e79dc35b9a613a0adf9047ad05f951800215bcb53cb5d7e00a76e0c81095",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -23,7 +23,7 @@
   "dist/assets/dark-knight/female-idle.webp": "4E790378AF709C665D04B22C9899D999F4941DEB0F836AA2406E8F3D82B1929A",
   "dist/assets/dark-knight/female-ironGuard.webp": "64E94DC341C681DAB9D3741DF80B78E74A76008954E6FEC5CEC6D5F94A31F592",
   "dist/assets/dark-knight/female-judgment.mp4": "B39BD5A2C5D524B73A6DE4FA5C3D4815010465F78478167CAEEA380508148BA6",
-  "dist/assets/dark-knight/female-judgment.webp": "A61303744D623CD9420D0C5C279CCF25F04FCE3E824B49FDA5569B289D4EBCFD",
+  "dist/assets/dark-knight/female-judgment.webp": "83ad9250bc5e43075421531171a274a6503bbff9decf3421ffdcfa17f014b78d",
   "dist/assets/dark-knight/female-jump.webp": "9252883554C3AE1CD96BB50B1646F40B91B49112818E6885F6C00BBDA3F47DB5",
   "dist/assets/dark-knight/female-megaSlash.webp": "AF302A0B2C49674FBA5D0F2E2D2AB1FADA52A8B35FC8AE0719860133BA9845F3",
   "dist/assets/dark-knight/female-punch.webp": "36A6B399C72179B3B34E064EB66E30B32A55596BB3C2D260212C9B91ED67FB3A",
@@ -54,7 +54,7 @@
   "dist/assets/dark-knight/male-idle.webp": "1960F7443064C1F2A37DA652FEA2232F749FC10422E0A83E35F8A50E1E5528B7",
   "dist/assets/dark-knight/male-ironGuard.webp": "A60F51CF3AFBA8FD8619BB40192E0B5EA1B4EDB6CE358A4CE1D66CB7C0509AA2",
   "dist/assets/dark-knight/male-judgment.mp4": "7B14BFC9A0B19891870F8634973B9092EFA7BDF85FEE43F88CEB181402A24508",
-  "dist/assets/dark-knight/male-judgment.webp": "94F032AC61445A1AE24F2212A12C7C7F69F3860333D1F689901763A49B332788",
+  "dist/assets/dark-knight/male-judgment.webp": "3dcd27e483a70888a596b16cea38f2ecd6511fa5660af9b6c25e980bb1d38fec",
   "dist/assets/dark-knight/male-jump.webp": "2FE5F43DF42E2E578AF90D0D3270AD93741383DCC256C42F151932BFBB8A2263",
   "dist/assets/dark-knight/male-megaSlash.webp": "6E17C2C260F9BD2121E33609DB675B690C7CD84D68C4C5A39C1CE4D70EDF715C",
   "dist/assets/dark-knight/male-punch.webp": "19C11A3DAC7154C64FE899B32525C269442C51D01CC22F11708DA45CB989080F",
@@ -241,10 +241,10 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "c2416de5071f0ea813e19b69f20d50fca1098f341173fd9dcc82f31e0947c4fd",
+  "dist/game.js": "8696f47e7ed3ced6b06cc45ce4eea7c7edc8d68537dfce08f5e8a800f582c67f",
   "dist/index.html": "41a665236fb262d3a4f9fd863e0bc19b3641b0c3e8b6de04f6741f13d6f7758c",
   "dist/jobs-data.js": "fafbdfee6d515d1c6261f4db0a97718e9ad6345a765e07fb54720e87388d447f",
-  "dist/jobs.js": "b9b5f36400226b4b48486cbd294e6e92343db584303b92094ec7ff443672afab",
+  "dist/jobs.js": "9d8e72f2a58d7789acb0dc2ca435068d7ce6de8ba3dc02c924d4012bd8af77be",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "532011f1510f8e8aa89dca72c9aab0b257373beb242b11a1c5e1c966d90f5de9",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
@@ -472,5 +472,8 @@
   "dist/assets/yokai/parade-hand-2.webp": "e14602901a132dc53c1fa122cee5493e73e60da491a2faf0dd4593f8204f2dc5",
   "dist/assets/yokai/parade-hand-1.webp": "28719c930fadbdd84312a1349144bb580841cd507076228bb58121eab24a27f5",
   "dist/assets/yokai/parade-hand-3.webp": "0cdb7f7d57f3c6675d8c4e48ae5c824affb41ff9b0b0b43aa9d922167a33af05",
-  "dist/assets/yokai/parade-gate-hd.webp": "227e908f71cb16cbbc4965c13ded0f423a11a0ee680ad27bf2caa638e839552a"
+  "dist/assets/yokai/parade-gate-hd.webp": "227e908f71cb16cbbc4965c13ded0f423a11a0ee680ad27bf2caa638e839552a",
+  "dist/assets/dark-knight/judgment-hd-ground.webp": "71c241b48e5dcbae2f424917e58fe7ede87c775f6c96773d221ab18d3183dffe",
+  "dist/assets/dark-knight/judgment-hd-reverse.webp": "cc7fcb86513dcd45f1fb13e0d09a62e203ff2be75a1258497cc38a602f52b3d8",
+  "dist/assets/dark-knight/judgment-hd-rise.webp": "962526643227988276dfce7278b2336b3659d89956d70aec4bcfd9c86d07b506"
 }

@@ -702,7 +702,7 @@ function drawDarkKnight(g,x,y,scale,walk,pose){
   frame=Math.min(5,Math.floor(6*pose.elapsed/pose.duration));
  }else if(pose?.kind==='abyssJudgment'){
   motion='judgment';
-  frame=pose.cutin?0:pose.elapsed<.54?1:pose.elapsed<1.35?2:pose.elapsed<1.8?3:pose.elapsed<2.3?4:5;
+  frame=pose.cutin||pose.elapsed<.9?0:pose.elapsed<1.16?1:pose.elapsed<1.5?2:pose.elapsed<1.99?3:pose.elapsed<2.3?4:5;
  }else if(pose?.kind==='spectralCavalry'){
   motion='cavalry';frame=Math.min(3,Math.floor(pose.elapsed/.14));
  }else if(pose?.kind==='deathRoar'){

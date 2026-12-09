@@ -584,6 +584,7 @@ async function verify(executablePath) {
         p.dir=dir;p.x=800;p.y=GROUND;p.mp=300;p.jobSkills.spectralCavalry=1;
         action=null;cool=0;jobCooldowns={};jobEvents=[];jobFX=[];soulTimers=[];roarBuffTime=0;
         mobs=[120,440,-360,950].map(dx=>Object.assign(spawn(p.x+dx*dir),{x:p.x+dx*dir,y:p.y,alive:true,hp:100000,maxHP:100000}));
+        mobs[1].base=mobs[1].y=p.y-180;
         const amount=basicPower()*1.2;
         if(!castJobSkill('spectralCavalry'))throw Error('Cavalry cast');
         action.elapsed=action.impactAt;applyHit(action);
@@ -595,9 +596,9 @@ async function verify(executablePath) {
     console.log('PASS: installed cavalry sprites, stagger, both directions, three piercing hits and smoke expiry.');
     await page.evaluate(async () => {
       const folder='assets/dark-knight/';
-      for(const key of ['male-judgment','female-judgment',...Array.from({length:5},(_,i)=>'judgment-'+i)]){
+      for(const key of ['male-judgment','female-judgment',...['rise','reverse','ground'].map(stage=>'judgment-hd-'+stage)]){
         const img=new Image();img.src=folder+key+'.webp';await img.decode();
-        if(key.startsWith('judgment-')&&(img.naturalWidth!==1152||img.naturalHeight!==640))throw Error('Judgment frames');
+        if(key.startsWith('judgment-')&&(img.naturalWidth!==1440||img.naturalHeight!==1200))throw Error('Judgment frames');
       }
       for(const gender of ['male','female']){
         const audio=new AudioContext(),url=folder+gender+'-judgment.mp4';
