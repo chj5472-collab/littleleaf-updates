@@ -1138,7 +1138,7 @@ function paradeImage(key){
 function startNightParade(){
  const def=JOB_SKILLS.nightParade;
  for(let i=0;i<12;i++)paradeImage("runner-"+i);
- for(const key of [0,1,2,3,4,5,yokaiGender()])paradeImage(key);
+ for(const key of ['gate-hd','hand-0','hand-1','hand-2','hand-3',yokaiGender()])paradeImage(key);
  const floor=platforms.filter(b=>p.x>=b.x&&p.x<=b.x+b.w&&b.y>=p.y-1).sort((a,b)=>a.y-b.y)[0];
  action={kind:'nightParade',cutin:true,wait:0,elapsed:0,duration:8.68,hit:true,x:p.x+p.dir*52,dir:p.dir,ground:floor?.y??GROUND,map:p.map};
  p.mp-=def.mp;jobCooldowns.nightParade=def.cd;
@@ -1160,27 +1160,52 @@ function advanceNightParade(a,old){
  if(old<7.65&&a.elapsed>=7.65)strike(709,4);
 }
 function drawNightParade(a){
- // Replay the running poses in successive waves from 1.84s until 6.84s.
+ if(a.map!==p.map)return;
  const t=a.elapsed;
- const i=t<1.84?Math.floor(t/.23):t<6.84?8+Math.floor((t-1.84)*4.8)%8:Math.min(23,16+Math.floor((t-6.84)/.23));
- const sheet=paradeImage(Math.floor(i/4));
- if(!sheet.naturalWidth||a.map!==p.map)return;
- ctx.save();ctx.translate(a.x,a.ground);ctx.scale(a.dir,1);ctx.imageSmoothingEnabled=true;
- ctx.scale(1.3,1.3);
- if(t>=1.84&&t<6.84){
-  // Show only the doorway during the rush. Each creature travels independently.
-  ctx.drawImage(sheet,i%2*768,Math.floor(i%4/2)*372,285,372,-186,-295,742.5*285/768,305);
- }else ctx.drawImage(sheet,i%2*768,Math.floor(i%4/2)*372,768,372,-186,-295,742.5,305);
- for(let n=0;n<30;n++){
-  const age=t-1.84-n/6;
+ const ramp=(start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)));
+ ctx.save();ctx.translate(a.x,a.ground);ctx.scale(a.dir*1.3,1.3);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ const gate=paradeImage('gate-hd');
+ const opening=ramp(0,.72)*(1-ramp(8.36,8.68));
+ if(gate.naturalWidth&&opening>0){
+  const height=278,width=height*gate.naturalWidth/gate.naturalHeight*(.25+.75*opening);
+  ctx.save();ctx.globalAlpha*=opening;ctx.drawImage(gate,-width/2,-height,width,height);ctx.restore();
+ }
+ for(let n=0;n<90;n++){
+  const age=t-1.84-n/18;
   if(age<0||age>=1.02)continue;
   const kind=n*7%12,runner=paradeImage('runner-'+kind);
   if(!runner.naturalWidth)continue;
-  const frame=Math.floor(age*12+n)%4;
-  const height=kind===10?110:kind===6||kind===9?73:82;
-  const air=kind===6||kind===9?70:0;
+  const frame=Math.floor(age*12+n)%4,lane=(n*5+Math.floor(n/12))%7;
+  const flying=kind===6||kind===9;
+  const height=(kind===10?110:flying?73:82)*(.86+.035*lane);
+  const y=-height-(flying?64:0)-lane*4;
   ctx.save();ctx.globalAlpha*=Math.min(1,age*15,(1.02-age)*9);
-  ctx.drawImage(runner,frame%2*224,Math.floor(frame/2)*168,224,168,age*510-30,-height-air-(n%3)*5,height*4/3,height);ctx.restore();
+  ctx.drawImage(runner,frame%2*224,Math.floor(frame/2)*168,224,168,age*(472+lane*13)-30,y,height*4/3,height);ctx.restore();
+ }
+ if(t>=6.84&&t<8.53){
+  const reach=ramp(6.84,7.18)*(1-ramp(8.03,8.53));
+  const fall=ramp(7.39,7.65),lift=ramp(7.06,7.39);
+  const pose=t<7.12?0:t<7.65?1:t<7.84?2:3;
+  const hand=paradeImage('hand-'+pose);
+  if(hand.naturalWidth){
+   const width=365*reach,height=width*hand.naturalHeight/hand.naturalWidth;
+   const bottom=(-72-100*lift)*(1-fall*fall)-64*ramp(8.03,8.53);
+   ctx.save();ctx.globalAlpha*=Math.min(1,reach*3);
+   ctx.drawImage(hand,-12,bottom-height,width,height);ctx.restore();
+  }
+ }
+ if(t>=7.65&&t<8.21){
+  const u=ramp(7.65,8.21);
+  ctx.save();ctx.globalAlpha*=1-u;
+  ctx.beginPath();ctx.ellipse(249,-2,34+220*u,4+19*u,0,0,Math.PI*2);
+  ctx.lineWidth=6*(1-u)+1;ctx.strokeStyle='#ffd475';ctx.stroke();
+  for(let i=0;i<22;i++){
+   const direction=i%2?1:-1,distance=25+(i*53)%182;
+   const x=249+direction*distance*u,y=-4-(27+i%5*10)*4*u*(1-u);
+   ctx.fillStyle=i%3?'#e8ad64':'#fff3bf';ctx.fillRect(x,y,4+i%4,3+i%3);
+  }
+  ctx.restore();
  }
  ctx.restore();
 }

@@ -395,7 +395,7 @@
   "dist/assets/yokai/male-walk.webp": "8b68d02b0a05ed8503e7e68b93781a3673a9804600a4b2f88c5969dfc801acab",
   "dist/assets/yokai/manifest.json": "ace157f1fc3ff06cd2bb32dcbcd37397bc58faa2d5d1fa1ca91186f3fdf86b07",
   "dist/yokai-art.js": "0fc9fe28fcb3d831a858b9d7477441512d43b3599e1507342114b70f3e47b691",
-  "dist/yokai.js": "0672acec718d8c29693cd253f9b4ccf2c1a9a8eef34f39229e5c1b38eb3bf417",
+  "dist/yokai.js": "72b58ca82131e8201bd724fbb4d1ece3358515fd889996ae8828f9ffa36071c1",
   "dist/assets/yokai/female-forward.webp": "3e197c0c0a393c3609207621cdc49d6b5d80af3fa3dfd9b2a294af19af49b7c6",
   "dist/assets/yokai/female-ice.webp": "6d750062e4ea83b96c2c24d67f9fba6905bbc61577d9e9fac806b992843b5398",
   "dist/assets/yokai/female-meteor.webp": "42650f3df495de655da9d2f3487291541ca05150254952ce12d31d62a2d1cc67",
@@ -467,5 +467,10 @@
   "dist/assets/yokai/parade-runner-8.webp": "cde4108bc842a1b5c49a3a1d2a65f6003c6ca9ed2a7a305a2066ac21836062c2",
   "dist/assets/yokai/parade-runner-9.webp": "9523373bcd26bc5cc47e43471e69d217efcd6413f3aeae431078793227c01a61",
   "dist/assets/yokai/parade-runner-10.webp": "df697d72b39eee38eea0c9eae95ebaef934b7fbadaee091934d676fb06a4fac2",
-  "dist/assets/yokai/parade-runner-11.webp": "4a97409ad5b0fedb62ae15d6c09f2c8894d5e6ade7e31c9050ad2e0d7ce7708a"
+  "dist/assets/yokai/parade-runner-11.webp": "4a97409ad5b0fedb62ae15d6c09f2c8894d5e6ade7e31c9050ad2e0d7ce7708a",
+  "dist/assets/yokai/parade-hand-0.webp": "b82b53fc002eb9a1fc3177173fa6009c6684e882ee02266c0a01fbabd90df246",
+  "dist/assets/yokai/parade-hand-2.webp": "e14602901a132dc53c1fa122cee5493e73e60da491a2faf0dd4593f8204f2dc5",
+  "dist/assets/yokai/parade-hand-1.webp": "28719c930fadbdd84312a1349144bb580841cd507076228bb58121eab24a27f5",
+  "dist/assets/yokai/parade-hand-3.webp": "0cdb7f7d57f3c6675d8c4e48ae5c824affb41ff9b0b0b43aa9d922167a33af05",
+  "dist/assets/yokai/parade-gate-hd.webp": "227e908f71cb16cbbc4965c13ded0f423a11a0ee680ad27bf2caa638e839552a"
 }
