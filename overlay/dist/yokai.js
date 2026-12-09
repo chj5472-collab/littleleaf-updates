@@ -1040,6 +1040,7 @@ function drawCrow(){
  }
 }
 
+const samgwiSpeed=1.5,samgwiEffectSize=2;
 let samgwiCast=null,samgwiArt=null,samgwiAdults=null;
 function dismissYokai(id){
  let unit;
@@ -1057,7 +1058,7 @@ function startSamgwi(){
  if(!target){msg('가까운 곳에 공격할 적이 없어요.');return false;}
  const dir=Math.sign(target.x-p.x)||p.dir;
  p.dir=dir;
- action={kind:'samgwi',dir,elapsed:0,duration:6.15,hit:true};
+ action={kind:'samgwi',dir,elapsed:0,duration:6.15/samgwiSpeed,hit:true};
  samgwiCast={owner:p,map:p.map,slot:activeCharacterSlot,target,dir,t:0,burst:null,x:target.x,y:yokaiAim(target).y,ground:target.y};
  p.mp-=JOB_SKILLS.samgwi.mp;jobCooldowns.samgwi=JOB_SKILLS.samgwi.cd;
  leafSound.play('yokaiCharge');return true;
@@ -1065,7 +1066,7 @@ function startSamgwi(){
 function finishSamgwi(){
  const s=samgwiCast;
  s.burst=s.t;
- if(action?.kind==='samgwi')action.duration=action.elapsed+.85;
+ if(action?.kind==='samgwi')action.duration=action.elapsed+.85/samgwiSpeed;
  leafSound.play('crowThunder');leafSound.play('yokaiImpact');
  for(const m of crowTargets(s.x,s.y,132))damageMob(m,'basic',s.dir,Math.max(1,Math.round(yokaiSummonPower()*3)),0,false);
 }
@@ -1074,7 +1075,7 @@ function updateSamgwi(dt){
  if(!fox||!goblin||!crow||s.owner!==p||s.map!==p.map||s.slot!==activeCharacterSlot||!isYokai()||p.hp<=0){
   samgwiCast=null;if(action?.kind==='samgwi')action=null;return;
  }
- const old=s.t;s.t+=dt;
+ const old=s.t;s.t+=dt*samgwiSpeed;
  if(s.burst==null&&yokaiLiveTarget(s.target)){s.x=s.target.x;s.y=yokaiAim(s.target).y;s.ground=s.target.y;}
  for(const [at,cue,factor] of [[.52,'yokaiLaunch',0],[1.2,'yokaiImpact',.85],[2.36,'gobCharge',0],[3.16,'gobCrash',1.5],[4.15,'crowWing',0],[4.79,'crowZap',1.1]]){
   if(old<at&&s.t>=at){leafSound.play(cue);if(factor&&yokaiLiveTarget(s.target))damageMob(s.target,'basic',s.dir,Math.max(1,Math.round(yokaiSummonPower()*factor)),0,false);}
@@ -1087,15 +1088,16 @@ function drawSamgwi(){
  if(!samgwiArt){samgwiArt=new Image();samgwiArt.src='assets/yokai/samgwi-effects.webp';}
  if(!samgwiAdults){samgwiAdults=new Image();samgwiAdults.src='assets/yokai/samgwi-adults.webp';}
  const progress=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
- const peak=330*vortexScale;
+ const peak=330*vortexScale*samgwiEffectSize;
+ const peakHeight=Math.min(peak,H-16);
  // Keep the full composition visible, including the overhead dive and the outermost sparks.
  const left=Math.floor(cam/2)*2, floor=s.ground;
  const x=Math.max(left+peak/2+8,Math.min(left+W-peak/2-8,s.x));
- const y=Math.max(peak*.82+8,Math.min(H-peak*.18-8,floor));
- function frame(sheet,cols,index,cx,cy,size,opacity=1,flip=1){
+ const y=Math.max(peakHeight*.82+8,Math.min(H-peakHeight*.18-8,floor));
+ function frame(sheet,cols,index,cx,cy,size,opacity=1,flip=1,height=size){
   if(!sheet.naturalWidth||opacity<=0)return;
   ctx.save();ctx.translate(cx,cy);ctx.scale(flip,1);ctx.globalAlpha*=opacity;ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(sheet,index%cols*208,Math.floor(index/cols)*208,208,208,-size/2,-size/2,size,size);ctx.restore();
+  ctx.drawImage(sheet,index%cols*208,Math.floor(index/cols)*208,208,208,-size/2,-height/2,size,height);ctx.restore();
  }
  const side=s.dir;
  if(t<2.12)frame(samgwiAdults,4,t<.34?0:t<.72?1:t<1.5?2:3,x-side*145,y-71,181,progress(0,.18)*(1-progress(1.76,2.12)),side);
@@ -1109,18 +1111,19 @@ function drawSamgwi(){
  for(let i=0;i<9;i++){
   const start=.52+i*.045,u=progress(start,start+.42);
   if(t<start||t>=start+.48)continue;
-  const angle=i*Math.PI*2/9,tx=x+Math.cos(angle)*96,ty=y+Math.sin(angle)*24;
+  const angle=i*Math.PI*2/9,tx=x+Math.cos(angle)*96*samgwiEffectSize,ty=y+Math.sin(angle)*24*samgwiEffectSize;
   const px=x-side*102+(tx-x+side*102)*u,py=y-86+(ty-y+86)*u-42*Math.sin(Math.PI*u);
   const flame=YOKAI_ART.effects.ghostflame;
   ctx.save();ctx.translate(px,py);ctx.scale(side,1);
-  paintYokaiSequence(ctx,flame,yokaiFrameAt(flame,(t-start)*1000,true),30,1-progress(start+.42,start+.48),false);
+  paintYokaiSequence(ctx,flame,yokaiFrameAt(flame,(t-start)*1000,true),30*samgwiEffectSize,1-progress(start+.42,start+.48),false);
   ctx.restore();
  }
 
  let k,size;
- if(t<2.08){k=Math.min(5,Math.floor(progress(.52,1.57)*6));size=238;}
- else if(t<3.68){k=6+(t<2.53?0:t<2.84?1:t<3.16?2:t<3.28?3:t<3.45?4:5);size=238+55*progress(2.84,3.45);}
- else if(s.burst==null){k=12+(t<4.0?0:t<4.24?1:t<4.5?2:t<4.79?3:t<4.92?4:5);size=293;}
- else {const age=t-s.burst;k=18+Math.min(5,Math.floor(age/.14));size=293+(peak-293)*Math.min(1,age/.28);}
- frame(samgwiArt,6,k,x,y-size*.32,size,s.burst==null?1:1-progress(s.burst+.7,s.burst+.85),side);
+ if(t<2.08){k=Math.min(5,Math.floor(progress(.52,1.57)*6));size=238*samgwiEffectSize;}
+ else if(t<3.68){k=6+(t<2.53?0:t<2.84?1:t<3.16?2:t<3.28?3:t<3.45?4:5);size=(238+55*progress(2.84,3.45))*samgwiEffectSize;}
+ else if(s.burst==null){k=12+(t<4.0?0:t<4.24?1:t<4.5?2:t<4.79?3:t<4.92?4:5);size=293*samgwiEffectSize;}
+ else {const age=t-s.burst;k=18+Math.min(5,Math.floor(age/.14));size=293*samgwiEffectSize+(peak-293*samgwiEffectSize)*Math.min(1,age/.28);}
+ const height=Math.min(size,peakHeight);
+ frame(samgwiArt,6,k,x,y-height*.32,size,s.burst==null?1:1-progress(s.burst+.7,s.burst+.85),side,height);
 }
