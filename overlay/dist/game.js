@@ -556,6 +556,9 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images.push(portraitLayer('ice-shield-cast','mage'),portraitLayer('ice-shield-burst','mage'));
   images.push(...['portal','flight','impact','burn'].map(part=>portraitLayer('fireball-'+part,'mage')));
   if(hasBasicBolt(weapon))images.push(...['glint','rune','flight','impact'].map(part=>staffBoltArt(part,weapon==='distanceStaff',weapon==='spellbook',weapon==='orb')));
+ }else if(isBladeDancer()){
+  images=['front','side','walk'].map(view=>portraitLayer(gender+'-'+view,'blade-dancer'));
+  images.push(...['male','female'].map(g=>portraitLayer(g+'-card','job-cards')));
  }else if(isDarkKnight()){
   images=['front','side','walk','jump','high-jump','punch','rock','idle','crossfire','grasp','shadow-blade','roar','cavalry','judgment',...darkKnightCuts,'doubleAttack','earthQuake','ironGuard','megaSlash'].map(darkKnightImage);
   images.push(portraitLayer('slash-trails','dark-knight'),portraitLayer('crossfire-wave','dark-knight'),portraitLayer('soul-crossfire','dark-knight'),portraitLayer('grasp-wave','dark-knight'),portraitLayer('soul-grasp-wave','dark-knight'),portraitLayer('shadow-blades','dark-knight'),portraitLayer('soul-shadow-blades','dark-knight'),portraitLayer('roar-spirit','dark-knight'),...[0,1,2].map(i=>portraitLayer('cavalry-'+i,'dark-knight')),...['rise','reverse','ground'].flatMap(stage=>['judgment-hd-','judgment-impact-'].map(prefix=>portraitLayer(prefix+stage,'dark-knight'))));

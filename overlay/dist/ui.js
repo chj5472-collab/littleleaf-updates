@@ -55,8 +55,8 @@ function openMenu(type,turnedIn=false,portalJob=null){
   const mage=p.job==='mage';
   const canChoose=(fighter||warrior||mage)&&!p.secondJob&&welcomeSelectionReady();
   const gender=custom.gender==='female'?'female':'male';
-  const choices=mage?['elementalMaster','druid','scholar','yokai']:warrior?['darkKnight']:fighter?['qigong','wildcard','breaker']:[p.job];
-  for(const [buttonId,job] of [['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker'],['chooseDarkKnight','darkKnight'],['chooseElemental','elementalMaster'],['chooseDruid','druid'],['chooseScholar','scholar'],['chooseYokai','yokai']]){
+  const choices=mage?['elementalMaster','druid','scholar','yokai']:warrior?['darkKnight','bladeDancer']:fighter?['qigong','wildcard','breaker']:[p.job];
+  for(const [buttonId,job] of [['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker'],['chooseDarkKnight','darkKnight'],['chooseBladeDancer','bladeDancer'],['chooseElemental','elementalMaster'],['chooseDruid','druid'],['chooseScholar','scholar'],['chooseYokai','yokai']]){
    const card=$(buttonId);
    card.hidden=!choices.includes(job);
    card.disabled=!canChoose;
@@ -93,11 +93,13 @@ $('chooseScholar').onclick=()=>chooseAdvancement('scholar');
 $('chooseDruid').onclick=()=>chooseAdvancement('druid');
 $('chooseYokai').onclick=()=>chooseAdvancement('yokai');
 $('chooseDarkKnight').onclick=()=>chooseAdvancement('darkKnight');
+$('chooseBladeDancer').onclick=()=>chooseAdvancement('bladeDancer');
 function chooseAdvancement(id){
  if(menuOpen!=='secondJob'||!Object.hasOwn(JOBS[p.job]?.advancements??{},id)||!welcomeSelectionReady()||p.secondJob)return;
  const previousMaxMP=maxMP();
  p.secondJob=id;
- if(isDarkKnight()){
+ if(isBladeDancer())p.equipment={...p.equipment,weapon:'dualBlades'};
+ else if(isDarkKnight()){
   p.equipment={...p.equipment,weapon:'greatsword'};
   p.jobSkills.crossfire=0;
   p.jobSkills.abyssGrasp=0;
