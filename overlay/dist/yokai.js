@@ -66,7 +66,7 @@ function paintYokaiSequence(g, sequence, index, displayHeight, opacity = 1, useF
 }
 
 function resetYokaiState() {
- inkSpirits.length=0;goblin=null;goblinClones.length=0;summonBursts.length=0;
+ inkSpirits.length=0;crow=null;goblin=null;goblinClones.length=0;summonBursts.length=0;
  kamaitachiPack.length=0;
  if(fox){fox.cast=null;fox.shots=[];}
  yokaiIdleTime = 0;
@@ -320,7 +320,7 @@ function updateYokaiProjectile(flame, dt) {
  } while (remaining > 1e-9);
 }
 function updateYokaiEffects(dt) {
- updateInk(dt);updateGoblin(dt);
+ updateInk(dt);updateGoblin(dt);updateCrow(dt);
  updateFox(dt);
  updateKamaitachi(dt);
  if (!isYokai() || p.hp <= 0) {
@@ -359,7 +359,7 @@ function drawYokaiProjectile(flame) {
  ctx.restore();
 }
 function drawYokaiEffects() {
- drawSummonBursts();drawGoblin();
+ drawSummonBursts();drawGoblin();drawCrow();
  drawFox();
  drawKamaitachi();drawInk();
  const sequence = YOKAI_ART.effects.impact;
@@ -378,7 +378,8 @@ function gatherFox() {
   cast:null,needsBasic:true,swing:0,target:null,wait:.25,row:0,frame:3,map:p.map});
 }
 function castFoxCommand(id) {
- if(id==='foxGather'&&!fox&&!goblin){msg('먼저 소환수를 불러 주세요.');return false;}
+ if(id==='foxGather'&&!fox&&!goblin&&!crow){msg('먼저 소환수를 불러 주세요.');return false;}
+ if(id==='foxGather'&&crow)gatherCrow();
  if(id==='foxGather'&&goblin)gatherGoblin();
  if(id==='foxSummon')fox ??= {owner:p,slot:activeCharacterSlot,age:0,shots:[],nextSkill:0,ready:[0,0,0]};
  if(fox)gatherFox();
@@ -582,7 +583,7 @@ function drawTalisman(g,name,frame,x,y,width,height,count=8){
  return true;
 }
 function yokaiSummonPower(){
- const companions=[fox,goblin].filter(s=>s&&s.owner===p&&s.slot===activeCharacterSlot&&s.map===p.map);
+ const companions=[fox,goblin,crow].filter(s=>s&&s.owner===p&&s.slot===activeCharacterSlot&&s.map===p.map);
  return basicPower()*(1+(p.jobSkills?.yokaiBond?companions.length*.1:0));
 }
 function assignWeasels(){
@@ -872,5 +873,150 @@ function drawInk(){
   }else if(s.phase==='transfer')inkFrame(ctx,7,Math.min(2,Math.floor(s.age/.07)),-24,-20,48,40);
   else inkFrame(ctx,3,Math.floor(s.age*12)%4,-26,-26+Math.sin(s.age*9+s.lane)*3,52,52);
   ctx.restore();
+ }
+}
+
+let crow=null,crowAtlas=null;
+function gatherCrow(){
+ Object.assign(crow,{x:p.x+p.dir*48,y:p.y-92,dir:p.dir,cast:null,map:p.map,shots:[],marks:[],effects:[]});
+}
+function castCrow(){
+ crow??={owner:p,slot:activeCharacterSlot,age:0,ready:[0,0,0],next:0,special:false};
+ gatherCrow();crow.cast={i:-2,t:0};crow.wait=.2;
+ p.mp-=JOB_SKILLS.crowSummon.mp;jobCooldowns.crowSummon=JOB_SKILLS.crowSummon.cd;
+ leafSound.play('crowCall');return true;
+}
+function crowTargets(x,y,r,exclude){
+ return mobs.filter(m=>m!==exclude&&yokaiLiveTarget(m)&&Math.hypot(m.x-x,yokaiAim(m).y-y)<=r)
+  .sort((a,b)=>Math.hypot(a.x-x,yokaiAim(a).y-y)-Math.hypot(b.x-x,yokaiAim(b).y-y));
+}
+function crowHit(m,factor){
+ if(yokaiLiveTarget(m))damageMob(m,'basic',crow.dir,Math.max(1,Math.round(yokaiSummonPower()*factor)),0,false);
+}
+function crowEffect(row,x,y,size,end=null){
+ crow.effects.push({row,x,y,size,end,t:0});
+}
+function startCrowMove(i){
+ if(!crow||crow.cast||!started||menuOpen||!isYokai()||i>=p.jobSkills.crowSummon||crow.ready[i]>crow.age)return false;
+ const targets=crowTargets(crow.x,crow.y,600);
+ if(!targets.length)return false;
+ crow.dir=Math.sign(targets[0].x-crow.x)||crow.dir;
+ crow.cast={i,t:0,dir:crow.dir,contacts:new Set(),target:targets[0]};
+ crow.ready[i]=crow.age+[5,8,10][i];crow.next=(i+1)%p.jobSkills.crowSummon;crow.special=false;
+ leafSound.play(i===1?'crowVortex':'crowCall');return true;
+}
+function launchCrowShots(mini,target){
+ const n=mini?6:3,targets=crowTargets(crow.x,crow.y,650);
+ if(!targets.length)return;
+ for(let i=0;i<n;i++){
+  const m=mini?targets[i%targets.length]:yokaiLiveTarget(target)?target:targets[0];
+  const lane=i-(n-1)/2;
+  crow.shots.push({mini,target:m,x:crow.x+crow.dir*20,y:crow.y+lane*4,t:0,lane,dir:crow.dir,
+   vx:crow.dir*175,vy:lane*(mini?45:160),locked:false});
+ }
+ leafSound.play(mini?'crowVolley':'crowWing');
+}
+function advanceCrowShots(dt){
+ const c=crow;
+ for(const s of [...c.shots]){
+  s.t+=dt;const oldX=s.x,oldY=s.y;
+  if(!s.locked&&(!yokaiLiveTarget(s.target)||!mobs.includes(s.target)))s.target=crowTargets(s.x,s.y,650)[0];
+  if(!s.locked&&s.target){
+   const aim=yokaiAim(s.target),dx=aim.x-s.x,dy=aim.y-s.y,d=Math.hypot(dx,dy)||1;
+   if(s.mini&&s.t>=.24){s.vx=dx/d*850;s.vy=dy/d*850;s.locked=true;}
+   if(!s.mini){const blend=Math.min(1,dt*5);s.vx+=(dx/d*490-s.vx)*blend;s.vy+=(dy/d*490-s.vy)*blend;}
+  }
+  s.x+=s.vx*dt;s.y+=s.vy*dt;
+  const dx=s.x-oldX,dy=s.y-oldY,dd=dx*dx+dy*dy||1;
+  const candidates=s.mini?(s.locked?crowTargets(oldX,oldY,Math.sqrt(dd)+70):[]):[s.target];
+  let hit=null,first=Infinity;
+  for(const m of candidates){
+   if(!yokaiLiveTarget(m))continue;
+   const q=yokaiAim(m),u=Math.max(0,Math.min(1,((q.x-oldX)*dx+(q.y-oldY)*dy)/dd));
+   if(u<first&&Math.hypot(q.x-oldX-u*dx,q.y-oldY-u*dy)<18){hit=m;first=u;}
+  }
+  if(hit){
+   const q=yokaiAim(hit);
+   if(s.mini){crowEffect(12,q.x,q.y,68);crowHit(hit,1.15);leafSound.play('crowZap');}
+   else {c.marks.push({m:hit,lane:s.lane,t:0,tick:1});leafSound.play('crowPin');}
+  }
+  if(hit||s.t>3||(!s.locked&&!s.target))c.shots.splice(c.shots.indexOf(s),1);
+ }
+}
+function updateCrow(dt){
+ if(crow&&(!isYokai()||p.hp<=0||p!==crow.owner||crow.slot!==activeCharacterSlot))crow=null;
+ const bar=typeof document==='undefined'?null:document.getElementById?.('crowBar');
+ if(bar)bar.hidden=!crow;
+ const c=crow;if(!c)return;
+ if(c.map!==p.map||Math.abs(c.x-p.x)>1000)gatherCrow();
+ c.age+=dt;
+ if(bar?.querySelectorAll)for(const button of bar.querySelectorAll('[data-crow]')){
+  const i=Number(button.dataset.crow),left=Math.ceil(c.ready[i]-c.age),locked=i>=p.jobSkills.crowSummon;
+  button.disabled=locked||left>0||!!c.cast;button.textContent=locked?'🔒':left>0?String(left):['⚡','🌪','🪶'][i];button.onclick=()=>startCrowMove(i);
+ }
+ for(const e of c.effects)e.t+=dt;c.effects=c.effects.filter(e=>e.t<.3);
+ for(const mark of [...c.marks]){
+  mark.t+=dt;
+  while(mark.tick<=2&&mark.t+1e-8>=mark.tick&&yokaiLiveTarget(mark.m)){
+   const q=yokaiAim(mark.m),other=crowTargets(q.x,q.y,190,mark.m)[0];
+   if(other){crowEffect(-1,q.x,q.y,0,yokaiAim(other));crowHit(other,.27);}
+   crowEffect(5,q.x,q.y,48);crowHit(mark.m,.4);leafSound.play('crowZap');mark.tick++;
+  }
+  if(mark.tick>2||!yokaiLiveTarget(mark.m)||!mobs.includes(mark.m))c.marks.splice(c.marks.indexOf(mark),1);
+ }
+ advanceCrowShots(dt);
+ const a=c.cast;
+ if(a){
+  const old=a.t;a.t+=dt;const crossed=v=>old<v&&a.t+1e-8>=v;
+  if(a.i===-1&&crossed(.26))launchCrowShots(false,a.target);
+  if(a.i===0&&crossed(.32))for(const m of crowTargets(c.x,c.y,600).slice(0,3)){
+   const q=yokaiAim(m);crowEffect(4,q.x,q.y-55,148);crowEffect(5,q.x,q.y,72);crowHit(m,1.7);leafSound.play('crowThunder');
+  }
+  if(a.i===1){
+   c.x=Math.max(12,Math.min(WORLD-12,c.x+a.dir*260*dt));
+   for(const m of crowTargets(c.x,c.y,53))if(!a.contacts.has(m)){a.contacts.add(m);const q=yokaiAim(m);crowEffect(9,q.x,q.y,56);crowHit(m,.8);leafSound.play('crowPin');}
+   for(const at of [.5,1,1.5,2])if(crossed(at)){
+    for(const m of crowTargets(c.x,c.y,245).slice(0,4)){crowEffect(-1,c.x,c.y,0,yokaiAim(m));crowHit(m,.55);}
+    leafSound.play('crowZap');
+   }
+  }
+  if(a.i===2&&crossed(.23))launchCrowShots(true,a.target);
+  if(a.t+1e-8>=(a.i===1?2:a.i===-2?.58:.57)){c.cast=null;c.wait=.35;if(a.i===-1)c.special=true;}
+  return;
+ }
+ const target=crowTargets(c.x,c.y,510)[0];
+ const tx=target?target.x-c.dir*56:p.x-p.dir*72,ty=target?yokaiAim(target).y-22:p.y-92;
+ const dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy)||1,k=Math.min(1,255*dt/d);c.x+=dx*k;c.y+=dy*k;
+ c.dir=Math.sign((target?target.x:p.x)-c.x)||c.dir;c.wait=Math.max(0,c.wait-dt);
+ if(Math.floor((c.age-dt)/.8)!==Math.floor(c.age/.8))leafSound.play('crowFlutter');
+ if(!target||d>145||c.wait)return;
+ if(c.special)for(let k=0;k<p.jobSkills.crowSummon;k++)if(startCrowMove((c.next+k)%p.jobSkills.crowSummon))return;
+ c.cast={i:-1,t:0,target};
+}
+function crowSprite(row,frame,x,y,size,dir=1,angle=0){
+ if(!crowAtlas){crowAtlas=new Image();crowAtlas.src='assets/yokai/crow-atlas.webp';}
+ if(!crowAtlas.naturalWidth)return;
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(dir,1);ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(crowAtlas,112*frame,112*row,112,112,-size/2,-size/2,size,size);ctx.restore();
+}
+function drawCrow(){
+ const c=crow;if(!c)return;
+ const a=c.cast,t=a?.t||0;
+ let row=1,frame=Math.floor(c.age*12)%8,size=72;
+ if(a?.i===-2){row=0;frame=Math.min(5,Math.floor(t*11));size=112;}
+ if(a?.i===-1){row=2;frame=Math.min(7,Math.floor(t*15));}
+ if(a?.i===0||a?.i===2){row=a.i===0?3:10;frame=Math.min(3,Math.floor(t*8));}
+ if(a?.i===1){const f=Math.floor(t*18)%8;row=6+Math.floor(f/4);frame=f%4;crowSprite(8,f%4,c.x,c.y,110,c.dir);}
+ crowSprite(row,frame,c.x,c.y,size,c.dir);
+ for(const s of c.shots){
+  const row=s.mini?(s.locked?12:11):13,frame=s.mini?(s.locked?Math.floor(s.t*16)%2:Math.min(3,Math.floor(s.t/.06))):Math.floor(s.t*16)%2;
+  crowSprite(row,frame,s.x,s.y,s.mini?48:36,1,Math.atan2(s.vy,s.vx));
+ }
+ for(const m of c.marks){const q=yokaiAim(m.m);crowSprite(13,Math.floor(m.t*14)%2,q.x+m.lane*8,q.y-10,32,1,Math.PI/2+m.lane*.6);}
+ for(const e of c.effects){
+  if(e.end){ctx.save();ctx.beginPath();ctx.moveTo(e.x,e.y);const dx=e.end.x-e.x,dy=e.end.y-e.y;
+   for(let i=1;i<6;i++){const u=i/6,v=Math.sin(i*3+e.t*55)*.045;ctx.lineTo(e.x+dx*u-dy*v,e.y+dy*u+dx*v);}
+   ctx.lineTo(e.end.x,e.end.y);ctx.strokeStyle='#7dc8ff';ctx.lineWidth=3;ctx.globalAlpha*=1-e.t/.3;ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle='white';ctx.stroke();ctx.restore();
+  }else{let f=Math.min(3,Math.floor(e.t/.075));if(e.row===12)f=2+Math.min(1,Math.floor(e.t/.15));if(e.row===9)f=Math.min(1,f);crowSprite(e.row,f,e.x,e.y,e.size);}
  }
 }

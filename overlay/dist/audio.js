@@ -317,6 +317,20 @@ const leafSound=(()=>{
    noiseBurst(at,.10,720,.052,'lowpass',.004,2300,420);return;
   case 'inkPulse':
    tone(51,at,.085,.02,'sine',effects,.008);return;
+  case 'crowFlutter':case 'crowWing':
+   noiseBurst(at,.10,1300,name==='crowFlutter'?.012:.055,'bandpass',.014,1800,750);return;
+  case 'crowPin':
+   noiseBurst(at,.06,2300,.04,'bandpass',.002,3100,1100);return;
+  case 'crowVolley':case 'crowVortex':
+   for(let i=0;i<3;i++)noiseBurst(at+i*.055,.13,1450,.038,'bandpass',.014,950,3400);return;
+  case 'crowThunder':
+   noiseBurst(at,.23,1100,.065,'lowpass',.002,3800,360);
+   tone(43,at+.012,.21,.045,'triangle',effects,.007);return;
+  case 'crowCall':
+   tone(78,at,.12,.035,'triangle',effects,.01);tone(92,at+.07,.14,.026,'sine',effects,.015);return;
+  case 'crowZap':
+   noiseBurst(at,.085,2100,.055,'bandpass',.002,5100,850);
+   tone(69,at,.055,.024,'sawtooth',effects,.003);return;
   case 'foxArrival':
    [89,96,101].forEach((n,i)=>tone(n,at+i*.075,.24,.035,'sine',effects,.018));return;
   case 'gobArrival':case 'gobCrash':

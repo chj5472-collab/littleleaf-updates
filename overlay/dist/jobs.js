@@ -69,6 +69,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
  if(id==='inkScroll')return castInkScroll();
+ if(id==='crowSummon')return castCrow();
  if(id==='goblinSummon')return castGoblin();
  if(id==='kamaitachi')return castKamaitachi();
  if(foxSkills.includes(id))return castFoxCommand(id);

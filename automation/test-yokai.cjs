@@ -237,7 +237,7 @@ for (const gender of ['male', 'female']) for (const direction of [-1, 1])
 `);
 
 check('yokai equipped orb restores and exposes the four existing mage actions', `
- assert.deepEqual(activeJobSkills(),['magicBolt','fireball','frostNova','meteor','foxSummon','foxGather','kamaitachi','goblinSummon','inkScroll']);
+ assert.deepEqual(activeJobSkills(),['magicBolt','fireball','frostNova','meteor','foxSummon','foxGather','kamaitachi','goblinSummon','inkScroll','crowSummon']);
  p.equipment.weapon='staff';initJobState();assert.equal(p.equipment.weapon,'orb');
  assert.equal(currentJobName(p),'요괴술사');save();
  assert.equal(readCharacterSlot(activeCharacterSlot,true).p.secondJob,'yokai');
