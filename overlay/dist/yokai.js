@@ -1085,8 +1085,8 @@ function updateSamgwi(dt){
 }
 function drawSamgwi(){
  const s=samgwiCast,t=s.t;
- if(!samgwiArt){samgwiArt=new Image();samgwiArt.src='assets/yokai/samgwi-effects.webp';}
- if(!samgwiAdults){samgwiAdults=new Image();samgwiAdults.src='assets/yokai/samgwi-adults.webp';}
+ if(!samgwiArt){samgwiArt=Array.from({length:6},(_,i)=>{const image=new Image();image.src='assets/yokai/samgwi-effects-'+i+'.webp';return image;});}
+ if(!samgwiAdults){samgwiAdults=Array.from({length:3},(_,i)=>{const image=new Image();image.src='assets/yokai/samgwi-adults-'+i+'.webp';return image;});}
  const progress=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
  const peak=330*vortexScale*samgwiEffectSize;
  const peakHeight=Math.min(peak,H-16);
@@ -1095,16 +1095,17 @@ function drawSamgwi(){
  const x=Math.max(left+peak/2+8,Math.min(left+W-peak/2-8,s.x));
  const y=Math.max(peakHeight*.82+8,Math.min(H-peakHeight*.18-8,floor));
  function frame(sheet,cols,index,cx,cy,size,opacity=1,flip=1,height=size){
-  if(!sheet.naturalWidth||opacity<=0)return;
-  ctx.save();ctx.translate(cx,cy);ctx.scale(flip,1);ctx.globalAlpha*=opacity;ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(sheet,index%cols*208,Math.floor(index/cols)*208,208,208,-size/2,-height/2,size,height);ctx.restore();
+  const image=sheet[Math.floor(index/4)];
+  if(!image.naturalWidth||opacity<=0)return;
+  ctx.save();ctx.translate(cx,cy);ctx.scale(flip,1);ctx.globalAlpha*=opacity;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  ctx.drawImage(image,index%2*768,Math.floor(index%4/2)*512,768,512,-size/2,-height/2,size,height*2/3);ctx.restore();
  }
  const side=s.dir;
- if(t<2.12)frame(samgwiAdults,4,t<.34?0:t<.72?1:t<1.5?2:3,x-side*145,y-71,181,progress(0,.18)*(1-progress(1.76,2.12)),side);
- if(t>=1.98&&t<3.88)frame(samgwiAdults,4,t<2.38?4:t<3.16?5:t<3.42?6:7,x-side*77,y-86,182+34*progress(1.98,2.5),progress(1.98,2.2)*(1-progress(3.54,3.88)),side);
+ if(t<2.12)frame(samgwiAdults,4,t<.34?0:t<.72?1:t<1.5?2:3,x-side*145,y-142,362,progress(0,.18)*(1-progress(1.76,2.12)),side);
+ if(t>=1.98&&t<3.88)frame(samgwiAdults,4,t<2.38?4:t<3.16?5:t<3.42?6:7,x-side*77,y-172,364+68*progress(1.98,2.5),progress(1.98,2.2)*(1-progress(3.54,3.88)),side);
  if(t>=3.66&&t<5.04){
   const drop=progress(4.37,4.79);
-  frame(samgwiAdults,4,t<4.13?8:t<4.37?9:t<4.79?10:11,x,y-281+drop*drop*204,151,progress(3.66,3.86)*(1-progress(4.86,5.04)),side);
+  frame(samgwiAdults,4,t<4.13?8:t<4.37?9:t<4.79?10:11,x,y-291+drop*drop*150,302,progress(3.66,3.86)*(1-progress(4.86,5.04)),side);
  }
  if(t<.52)return;
  // Each wisp has its own departure and an evenly spaced destination on the ground ring.

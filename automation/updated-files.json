@@ -395,7 +395,7 @@
   "dist/assets/yokai/male-walk.webp": "8b68d02b0a05ed8503e7e68b93781a3673a9804600a4b2f88c5969dfc801acab",
   "dist/assets/yokai/manifest.json": "ace157f1fc3ff06cd2bb32dcbcd37397bc58faa2d5d1fa1ca91186f3fdf86b07",
   "dist/yokai-art.js": "0fc9fe28fcb3d831a858b9d7477441512d43b3599e1507342114b70f3e47b691",
-  "dist/yokai.js": "4b14a4880f3f980c71b8c2f3729df7bbe2f5c35f8311342aeabf2761b2b16900",
+  "dist/yokai.js": "c5d3ed7748f178091fadee92396dc9a2f78216000f41acf7ec4368a0f6ddda42",
   "dist/assets/yokai/female-forward.webp": "3e197c0c0a393c3609207621cdc49d6b5d80af3fa3dfd9b2a294af19af49b7c6",
   "dist/assets/yokai/female-ice.webp": "6d750062e4ea83b96c2c24d67f9fba6905bbc61577d9e9fac806b992843b5398",
   "dist/assets/yokai/female-meteor.webp": "42650f3df495de655da9d2f3487291541ca05150254952ce12d31d62a2d1cc67",
@@ -435,5 +435,14 @@
   "dist/assets/yokai/crow-atlas.webp": "9bdf03a69333f2c5f0ea5f1929c8c52026c9c47797444532b38f9b1b6367dd3f",
   "dist/assets/yokai/samgwi.webp": "407b87797e602f2bf12e1669b59d449223b846e25b35fd57dab40992e4b03425",
   "dist/assets/yokai/samgwi-adults.webp": "c56ba50ad334d851de8cad1a090822eea3faf9578638a63c3490977986c75bcb",
-  "dist/assets/yokai/samgwi-effects.webp": "4474502e9be83b2616ddccc41c7cc47000908db5eb56006a0c83b5c0f3aa504a"
+  "dist/assets/yokai/samgwi-effects.webp": "4474502e9be83b2616ddccc41c7cc47000908db5eb56006a0c83b5c0f3aa504a",
+  "dist/assets/yokai/samgwi-adults-0.webp": "750ede0902eb0fcc85f7aac653381ce9925e1ab4b48cbd9ee7b236757471c787",
+  "dist/assets/yokai/samgwi-adults-1.webp": "1aa541e3c14fefdfdd01e3c41ac5ae5c26b8c9c979c4324a1189b6fcb81291a0",
+  "dist/assets/yokai/samgwi-adults-2.webp": "5074475c2848790273c779e43de7dab4ea2196b4dcce3c095d8af36f7bdeecc6",
+  "dist/assets/yokai/samgwi-effects-0.webp": "74168fcf08462824ffbbd6b7c57fe4311e6ed9f703e8d4da08076fe8c93e5719",
+  "dist/assets/yokai/samgwi-effects-1.webp": "4eda139f20b65b83000feb853280e53f6ada407c7b873c152ac2e32667e08c39",
+  "dist/assets/yokai/samgwi-effects-2.webp": "ba9c17147ce7c575ae819b0bf9ad29fa9d513efb9819b0428c985a2f1b2996f6",
+  "dist/assets/yokai/samgwi-effects-3.webp": "b84abc65959c0bd75f9300831167b9e878a69e705dd62ba1358b83e00c1bfd3d",
+  "dist/assets/yokai/samgwi-effects-4.webp": "77c8e43adc37ddcd09d3426bcde93bc63b20459d2cac5c956f4f8f2e005d8cd1",
+  "dist/assets/yokai/samgwi-effects-5.webp": "e45f276352132996fa33aa1bbd175e221cdb67132fabc70baa100da5c04b225f"
 }
