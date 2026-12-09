@@ -242,7 +242,7 @@
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
   "dist/game.js": "9b19d76f0a4c575631f7346e42686ab4d6fda31e76b802741a06a5b365bcb353",
-  "dist/index.html": "e013998902d825dbd42a7aa1a60fb2b9921bf8233be72afd7bf7aa39406c6905",
+  "dist/index.html": "ff066018290934a48a8b88571f8071293ff1e73eb9b0bced3bd7b45eb7911bdf",
   "dist/jobs-data.js": "aaddb845caf2334e94a4b09b4872ffd305a6dcea447e7f3080fdae601f86a4d3",
   "dist/jobs.js": "e2c9f038f9a3a653e9fdfcc8ad76bb8b57613b78a6d56d3e345c6095d5fe13da",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
@@ -393,7 +393,13 @@
   "dist/assets/yokai/male-rock.webp": "c0ea48abfa24d99b20f4640be77ed0c0310ee4d6f4a460e2aa0a32543f15f7dd",
   "dist/assets/yokai/male-side.webp": "90f0770564304fe77c75e6337149a03759c3ae400649c4594736ed9790cf4988",
   "dist/assets/yokai/male-walk.webp": "8b68d02b0a05ed8503e7e68b93781a3673a9804600a4b2f88c5969dfc801acab",
-  "dist/assets/yokai/manifest.json": "f6a5d6edf8bda7fdd5565b6165983356f1120f5d80beb953cb0545ca907d3af0",
-  "dist/yokai-art.js": "7b2932030ac7469cd7db6b017c9238a1cb82e924bc4bde421eaa2862fddb22dd",
-  "dist/yokai.js": "32d8e4c7e6451ec511d8b9fe0a94c9fed0564d19011a53bb56fe3ae37910c9d8"
+  "dist/assets/yokai/manifest.json": "14eb0a3e1f0c10acc744523b3d6f0f6109a63d5c01ad9f1a3fe54f3cfd8c3d38",
+  "dist/yokai-art.js": "aa99dd614b78bcdf0ca21b295685695af286e3a24c983c551c2d09cac1cdd3f1",
+  "dist/yokai.js": "ecc7ed19ddbad44a808b7c91dd009af502e52138aa3a7ad8ac3b92276fc88c78",
+  "dist/assets/yokai/female-forward.webp": "3e197c0c0a393c3609207621cdc49d6b5d80af3fa3dfd9b2a294af19af49b7c6",
+  "dist/assets/yokai/female-ice.webp": "6d750062e4ea83b96c2c24d67f9fba6905bbc61577d9e9fac806b992843b5398",
+  "dist/assets/yokai/female-meteor.webp": "42650f3df495de655da9d2f3487291541ca05150254952ce12d31d62a2d1cc67",
+  "dist/assets/yokai/male-forward.webp": "145916fbb7a42e42c0dd5c4fd041d7fff143fb16475b3bc08f75b9936924fbda",
+  "dist/assets/yokai/male-ice.webp": "ff4cef6813a269863cafcb7fad4877b6d13c7665ebe2bc409ed47d98d9dfb12a",
+  "dist/assets/yokai/male-meteor.webp": "228cf0a1784f61f3f80fe43549807701176721871861f4a2b7e872080d614971"
 }

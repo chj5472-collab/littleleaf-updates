@@ -4,8 +4,8 @@ const yokaiImages = new Map();
 
 function yokaiGender(gender = custom.gender) { return gender === 'female' ? 'female' : 'male'; }
 function yokaiMotionName(motion) {
- return ({fireball:'basic', magicBolt:'basic', forwardCast:'basic', forward:'basic',
-  frostNova:'basic', iceShield:'basic', ice:'basic', meteor:'basic'})[motion] || motion;
+ return ({fireball:'forward', magicBolt:'forward', forwardCast:'forward',
+  frostNova:'ice', iceShield:'ice'})[motion] || motion;
 }
 function yokaiClip(motion, gender = custom.gender) {
  return YOKAI_ART.clips[yokaiGender(gender) + '-' + yokaiMotionName(motion)] || null;
@@ -121,13 +121,13 @@ function yokaiBasicGem(frame, female) {
  return [point.x, -point.y];
 }
 function yokaiCastOrigin(direction, frame = 4) {
- return yokaiAnchorOrigin('basic', yokaiBasicFrame(frame), direction);
+ return yokaiAnchorOrigin('forward', frame, direction);
 }
 function yokaiMeteorOrigin(pose) {
- const clip = yokaiClip('basic');
+ const clip = yokaiClip('meteor');
  const index = yokaiFrameAt(clip, (pose.elapsed || 0) * yokaiSequenceDuration(clip) / Math.max(.001, pose.duration));
  // Meteor sigils already render inside drawPlayerArt's scale transform.
- return yokaiAnchorOrigin('basic', index, pose.dir, false);
+ return yokaiAnchorOrigin('meteor', index, pose.dir, false);
 }
 function yokaiRockOrigin(direction) {
  return yokaiAnchorOrigin('rock', 4, direction, true, custom.gender, 'projectileAnchor');

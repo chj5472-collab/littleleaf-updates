@@ -10,11 +10,13 @@ const path=require('node:path');
 
 async function exerciseYokaiRuntime(){
  const expect=(ok,message)=>{if(!ok)throw Error(message);};
+ const near=(actual,expected,message)=>expect(Math.abs(actual-expected)<.01,message+' ('+actual+' vs '+expected+')');
  const gender=custom.gender,summary={gender,assets:0,rendered:[],combat:[],spells:[]};
  expect(isYokai()&&p.equipment.weapon==='orb','Native advancement selects the orb class');
  expect(currentJobName(p)==='요괴술사','The class name reaches the actual character state');
  expect(activeJobSkills().join(',')==='magicBolt,fireball,frostNova,meteor','The four mage spells remain available');
  expect(yokaiClip('basic').frames.length===12,'The approved twelve-frame basic motion is packaged');
+ for(const motion of ['forward','ice','meteor'])expect(yokaiClip(motion)?.frames.length===6,'The dedicated '+motion+' motion has six frames');
  menuOpen='yokai-native-art';
  const images=yokaiEntryImages();
  await Promise.all(images.map(image=>image.decode()));
@@ -23,19 +25,31 @@ async function exerciseYokaiRuntime(){
 
  const canvas=document.createElement('canvas');canvas.width=480;canvas.height=480;
  const g=canvas.getContext('2d',{willReadFrequently:true}),originalDraw=g.drawImage;
- let imageCalls=[];
- g.drawImage=function(image,...args){imageCalls.push(image?.src||'');return originalDraw.call(this,image,...args);};
- function paint(motion,front=false){
+ let imageCalls=[],drawnOrb=null;
+ g.drawImage=function(image,...args){imageCalls.push({src:image?.src||'',args,transform:g.getTransform()});return originalDraw.call(this,image,...args);};
+ function paint(motion,front=false,expectedFrame=null){
   imageCalls=[];g.clearRect(0,0,480,480);
   if(front)drawCharacterFront(g,240,400,.85);
   else hero(g,240,400,.85,p.vx?time*12:0,action);
   const pixels=g.getImageData(0,0,480,480).data;let visible=0,hash=2166136261;
   for(let i=0;i<pixels.length;i+=4){if(pixels[i+3]>24)visible++;hash=Math.imul(hash^pixels[i],16777619);hash=Math.imul(hash^pixels[i+3],16777619);}
   expect(visible>100,gender+' '+motion+' renders a visible character');
-  expect(imageCalls.some(src=>src.endsWith('/assets/yokai/'+gender+'-'+motion+'.webp')),gender+' '+motion+' reaches the real character renderer');
+  const body=imageCalls.find(call=>call.src.endsWith('/assets/yokai/'+gender+'-'+motion+'.webp'));
+  expect(body,gender+' '+motion+' reaches the real character renderer');
+  if(expectedFrame!==null){
+   const frame=YOKAI_ART.clips[gender+'-'+motion].frames[expectedFrame],rect=frame.sourceRect;
+   const [sx,sy,sw,sh,dx,dy,dw,dh]=body.args;
+   expect(sx===rect.x&&sy===rect.y&&sw===rect.w&&sh===rect.h,motion+' renders frame '+expectedFrame+' at its actual cast time');
+   // Derive the visible orb from the draw call, independently of the origin helpers.
+   const ox=dx+frame.orbAnchor.x*dw/sw,oy=dy+frame.orbAnchor.y*dh/sh,t=body.transform;
+   const x=t.a*ox+t.c*oy+t.e-240,y=t.b*ox+t.d*oy+t.f-400;
+   drawnOrb={local:{x:p.x+x,y:p.y+y},world:{x:p.x+x*fieldArtScale.player,y:p.y+y*fieldArtScale.player}};
+  }
   summary.rendered.push(motion);return hash>>>0;
  }
- const damage=damageMob,hits=[],seen=new Set();
+ const damage=damageMob,originalShoot=shoot,originalApply=applyJobSkill;
+ const originalSpellArt=drawMageSpellArt,originalMeteorArt=drawMeteorArt;
+ const hits=[],seen=new Set(),shots=[],releases=[],effects=[];
  damageMob=function(monster,kind,...args){
   const before=monster.hp,result=damage(monster,kind,...args);
   if(monster.yokaiTestId&&monster.hp<before){
@@ -43,6 +57,19 @@ async function exerciseYokaiRuntime(){
    monster.knock=0;monster.recoil=0;
   }
   return result;
+ };
+ shoot=function(kind,dir,amount,extra={}){
+  shots.push({kind,dir,x:extra.x,y:extra.y,elapsed:action?.elapsed});
+  return originalShoot(kind,dir,amount,extra);
+ };
+ applyJobSkill=function(cast){
+  releases.push({kind:cast.kind,elapsed:cast.elapsed});return originalApply(cast);
+ };
+ drawMageSpellArt=function(asset,frame,x,y,...args){
+  effects.push({asset,frame,x,y});return originalSpellArt(asset,frame,x,y,...args);
+ };
+ drawMeteorArt=function(row,frame,x,y,...args){
+  effects.push({asset:'meteor-'+row,frame,x,y});return originalMeteorArt(row,frame,x,y,...args);
  };
  function advance(seconds){
   while(seconds>1e-9){const dt=Math.min(.01,seconds);update(dt);seconds-=dt;for(const r of projectiles)if(r.life>0)seen.add(r);}
@@ -53,7 +80,7 @@ async function exerciseYokaiRuntime(){
  }
  function fixture(){
   action=null;cool=0;skillCool=0;rockCool=0;jobCooldowns={};jobEvents=[];jobFX=[];projectiles=[];iceShield=null;meteorFires=[];
-  keys.clear();touchActions.clear();hits.length=0;seen.clear();mobs=[];
+  keys.clear();touchActions.clear();hits.length=0;seen.clear();shots.length=0;releases.length=0;effects.length=0;mobs=[];
   p.x=WORLD/2;p.y=GROUND;p.vx=p.vy=0;p.dir=1;p.hp=maxHP();p.mp=maxMP();immune=9999;
   adventurerLandingTime=0;adventurerHitTime=0;playerHitFlashUntil=0;cam=cameraForPlayer();menuOpen=null;
  }
@@ -83,16 +110,49 @@ async function exerciseYokaiRuntime(){
   expect(seen.size===1&&hits.length===1&&hits[0].target==='ordinary'&&hits[0].kind==='bolt'&&hits[0].loss>0,'One basic attack produces exactly one ordinary orb hit');
   summary.combat.push({case:'ordinary-orb',projectiles:seen.size,hits:hits.length});
 
-  for(const skill of ['magicBolt','fireball','frostNova','meteor']){
-   fixture();mobs=[monster('spell-target',420)];
+  for(const [skill,motion,releaseFrame,shotKind,dir] of [
+   ['magicBolt','forward',4,'lightning',1],['fireball','forward',4,'fireball',-1],
+   ['frostNova','ice',4,null,1],['meteor','meteor',5,null,-1]
+  ]){
+   fixture();p.dir=dir;mobs=[monster('spell-target',420*dir)];
    const before=p.mp;
    expect(castJobSkill(skill),'The learned '+skill+' spell starts');
-   expect(action?.kind===skill&&p.mp<before&&jobCooldowns[skill]>0,skill+' keeps real cost and cooldown');
-   advance(.1);expect(action?.kind===skill,skill+' remains in its native casting animation');paint('basic');
-   expect(p.equipment.weapon==='orb',skill+' preserves the orb');summary.spells.push(skill);
+   const cast=action,releaseAt=cast.duration*releaseFrame/6;
+   expect(cast.kind===skill&&p.mp===before-JOB_SKILLS[skill].mp&&jobCooldowns[skill]===JOB_SKILLS[skill].cd,skill+' keeps real cost and cooldown');
+   near(cast.impactAt,releaseAt,skill+' retains its original orb release timing');
+   for(let frame=0;frame<6;frame++){
+    advance(cast.duration*(frame+.5)/6-cast.elapsed);
+    expect(action===cast,skill+' remains in its native casting animation');paint(motion,false,frame);
+    effects.length=0;drawJobCombat();
+    const asset=motion==='meteor'?'meteor-sigil':skill==='fireball'?'fireball-portal':'magic-bolt-portal';
+    if(motion==='meteor'||motion==='forward'&&!cast.hit){
+     const effect=effects.find(entry=>entry.asset===asset),origin=motion==='meteor'?drawnOrb.local:drawnOrb.world;
+     expect(effect,skill+' renders its existing casting effect');
+     near(effect.x,origin.x,skill+' effect x follows the visible orb at frame '+frame);
+     near(effect.y,origin.y,skill+' effect y follows the visible orb at frame '+frame);
+    }
+    if(frame===releaseFrame-1){
+     advance(releaseAt-.001-cast.elapsed);
+     expect(releases.length===0&&shots.length===0&&!iceShield&&!jobEvents.some(event=>event.kind==='meteorHit'),skill+' does not release before its casting frame');
+     advance(.002);paint(motion,false,releaseFrame);
+     expect(releases.length===1&&releases[0].kind===skill,skill+' releases exactly once at its casting frame');
+     expect(releases[0].elapsed>=releaseAt&&releases[0].elapsed<=releaseAt+.002,skill+' releases at the expected animation boundary');
+     if(shotKind){
+      expect(shots.length===1&&shots[0].kind===shotKind,skill+' releases the existing projectile');
+      near(shots[0].x,drawnOrb.world.x,skill+' projectile launches from the visible orb x');
+      near(shots[0].y,drawnOrb.world.y,skill+' projectile launches from the visible orb y');
+     }else if(skill==='frostNova')expect(iceShield?.capacity>0,'The ice shield activates on the fifth frame');
+     else expect(jobEvents.some(event=>event.kind==='meteorHit'),'The meteor fall starts on the sixth frame');
+    }
+   }
+   expect(releases.length===1,skill+' keeps a single release through its complete motion');
+   expect(p.equipment.weapon==='orb',skill+' preserves the orb');summary.spells.push({skill,motion,frames:6,releaseFrame});
   }
   fixture();save();menuOpen='yokai-native-complete';return summary;
- }finally{damageMob=damage;g.drawImage=originalDraw;}
+ }finally{
+  damageMob=damage;shoot=originalShoot;applyJobSkill=originalApply;
+  drawMageSpellArt=originalSpellArt;drawMeteorArt=originalMeteorArt;g.drawImage=originalDraw;
+ }
 }
 
 async function verify(executablePath){
@@ -129,7 +189,7 @@ async function verify(executablePath){
    results.push(await page.evaluate(exerciseYokaiRuntime));
   }
   assert.notEqual(results[0].frontHash,results[1].frontHash,'The two genders render distinct approved characters');
-  console.log('PASS installed yokai cards, basic body motions, one ordinary orb hit and retained mage spells:',JSON.stringify(results));
+  console.log('PASS installed yokai cards, basic motions, one orb hit, dedicated six-frame mage casts and visible-orb release origins:',JSON.stringify(results));
 
   const switched=await page.evaluate(()=>{
    const expect=(ok,message)=>{if(!ok)throw Error(message);};

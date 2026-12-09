@@ -102,6 +102,48 @@
       "height": 1116,
       "sha256": "bed7788e94c3311665d95d460d385b35b37018758373d71ee985e09d9fcfa940",
       "transparent": true
+    },
+    "male-forward": {
+      "src": "assets/yokai/male-forward.webp",
+      "width": 1108,
+      "height": 778,
+      "sha256": "145916fbb7a42e42c0dd5c4fd041d7fff143fb16475b3bc08f75b9936924fbda",
+      "transparent": true
+    },
+    "male-ice": {
+      "src": "assets/yokai/male-ice.webp",
+      "width": 1048,
+      "height": 770,
+      "sha256": "ff4cef6813a269863cafcb7fad4877b6d13c7665ebe2bc409ed47d98d9dfb12a",
+      "transparent": true
+    },
+    "male-meteor": {
+      "src": "assets/yokai/male-meteor.webp",
+      "width": 928,
+      "height": 768,
+      "sha256": "228cf0a1784f61f3f80fe43549807701176721871861f4a2b7e872080d614971",
+      "transparent": true
+    },
+    "female-forward": {
+      "src": "assets/yokai/female-forward.webp",
+      "width": 1160,
+      "height": 774,
+      "sha256": "3e197c0c0a393c3609207621cdc49d6b5d80af3fa3dfd9b2a294af19af49b7c6",
+      "transparent": true
+    },
+    "female-ice": {
+      "src": "assets/yokai/female-ice.webp",
+      "width": 1140,
+      "height": 772,
+      "sha256": "6d750062e4ea83b96c2c24d67f9fba6905bbc61577d9e9fac806b992843b5398",
+      "transparent": true
+    },
+    "female-meteor": {
+      "src": "assets/yokai/female-meteor.webp",
+      "width": 972,
+      "height": 776,
+      "sha256": "42650f3df495de655da9d2f3487291541ca05150254952ce12d31d62a2d1cc67",
+      "transparent": true
     }
   },
   "clips": {
@@ -3518,6 +3560,1326 @@
         7,
         8
       ]
+    },
+    "male-forward": {
+      "id": "male-forward",
+      "imageId": "male-forward",
+      "referenceHeight": 338,
+      "displayHeight": 124,
+      "durationMs": 600,
+      "frames": [
+        {
+          "sourceRect": {
+            "x": 0,
+            "y": 0,
+            "w": 277,
+            "h": 389
+          },
+          "anchor": {
+            "x": 128.0,
+            "y": 363
+          },
+          "referenceHeight": 338,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 90,
+            "y": 9,
+            "w": 186,
+            "h": 340
+          },
+          "footAnchor": {
+            "x": 128.0,
+            "y": 363
+          },
+          "orbAnchor": {
+            "x": 182.0,
+            "y": 197.0
+          },
+          "orbDiameter": 48.0,
+          "orbBounds": {
+            "x": 158.0,
+            "y": 173.0,
+            "w": 48.0,
+            "h": 48.0
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 277,
+            "y": 0,
+            "w": 277,
+            "h": 389
+          },
+          "anchor": {
+            "x": 130.0,
+            "y": 364
+          },
+          "referenceHeight": 338,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 452,
+            "y": 8,
+            "w": 194,
+            "h": 341
+          },
+          "footAnchor": {
+            "x": 130.0,
+            "y": 364
+          },
+          "orbAnchor": {
+            "x": 191.0,
+            "y": 168.0
+          },
+          "orbDiameter": 48.0,
+          "orbBounds": {
+            "x": 167.0,
+            "y": 144.0,
+            "w": 48.0,
+            "h": 48.0
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 554,
+            "y": 0,
+            "w": 277,
+            "h": 389
+          },
+          "anchor": {
+            "x": 130.0,
+            "y": 364
+          },
+          "referenceHeight": 338,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 812,
+            "y": 8,
+            "w": 215,
+            "h": 341
+          },
+          "footAnchor": {
+            "x": 130.0,
+            "y": 364
+          },
+          "orbAnchor": {
+            "x": 211.0,
+            "y": 168.0
+          },
+          "orbDiameter": 48.0,
+          "orbBounds": {
+            "x": 187.0,
+            "y": 144.0,
+            "w": 48.0,
+            "h": 48.0
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 831,
+            "y": 0,
+            "w": 277,
+            "h": 389
+          },
+          "anchor": {
+            "x": 128.0,
+            "y": 364
+          },
+          "referenceHeight": 338,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1175,
+            "y": 8,
+            "w": 224,
+            "h": 341
+          },
+          "footAnchor": {
+            "x": 128.0,
+            "y": 364
+          },
+          "orbAnchor": {
+            "x": 219.0,
+            "y": 162.0
+          },
+          "orbDiameter": 48.0,
+          "orbBounds": {
+            "x": 195.0,
+            "y": 138.0,
+            "w": 48.0,
+            "h": 48.0
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 0,
+            "y": 389,
+            "w": 277,
+            "h": 389
+          },
+          "anchor": {
+            "x": 130.0,
+            "y": 364
+          },
+          "referenceHeight": 338,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1536,
+            "y": 8,
+            "w": 229,
+            "h": 341
+          },
+          "footAnchor": {
+            "x": 130.0,
+            "y": 364
+          },
+          "orbAnchor": {
+            "x": 225.0,
+            "y": 162.0
+          },
+          "orbDiameter": 48.0,
+          "orbBounds": {
+            "x": 201.0,
+            "y": 138.0,
+            "w": 48.0,
+            "h": 48.0
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 277,
+            "y": 389,
+            "w": 277,
+            "h": 389
+          },
+          "anchor": {
+            "x": 130.0,
+            "y": 364
+          },
+          "referenceHeight": 338,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1898,
+            "y": 8,
+            "w": 228,
+            "h": 341
+          },
+          "footAnchor": {
+            "x": 130.0,
+            "y": 364
+          },
+          "orbAnchor": {
+            "x": 224.0,
+            "y": 162.0
+          },
+          "orbDiameter": 48.0,
+          "orbBounds": {
+            "x": 200.0,
+            "y": 138.0,
+            "w": 48.0,
+            "h": 48.0
+          }
+        }
+      ],
+      "sourceFile": "exec-d98336c5-1820-4b67-8f42-dc971052b420.png"
+    },
+    "male-ice": {
+      "id": "male-ice",
+      "imageId": "male-ice",
+      "referenceHeight": 332,
+      "displayHeight": 124,
+      "durationMs": 600,
+      "frames": [
+        {
+          "sourceRect": {
+            "x": 0,
+            "y": 0,
+            "w": 262,
+            "h": 385
+          },
+          "anchor": {
+            "x": 118.0,
+            "y": 357
+          },
+          "referenceHeight": 332,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 81,
+            "y": 12,
+            "w": 177,
+            "h": 333
+          },
+          "footAnchor": {
+            "x": 118.0,
+            "y": 357
+          },
+          "orbAnchor": {
+            "x": 173.0,
+            "y": 186.0
+          },
+          "orbDiameter": 47.1,
+          "orbBounds": {
+            "x": 149.4,
+            "y": 162.4,
+            "w": 47.1,
+            "h": 47.1
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 262,
+            "y": 0,
+            "w": 262,
+            "h": 385
+          },
+          "anchor": {
+            "x": 118.0,
+            "y": 357
+          },
+          "referenceHeight": 332,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 444,
+            "y": 12,
+            "w": 188,
+            "h": 333
+          },
+          "footAnchor": {
+            "x": 118.0,
+            "y": 357
+          },
+          "orbAnchor": {
+            "x": 181.0,
+            "y": 151.0
+          },
+          "orbDiameter": 47.1,
+          "orbBounds": {
+            "x": 157.4,
+            "y": 127.5,
+            "w": 47.1,
+            "h": 47.1
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 524,
+            "y": 0,
+            "w": 262,
+            "h": 385
+          },
+          "anchor": {
+            "x": 121.0,
+            "y": 357
+          },
+          "referenceHeight": 332,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 803,
+            "y": 12,
+            "w": 195,
+            "h": 333
+          },
+          "footAnchor": {
+            "x": 121.0,
+            "y": 357
+          },
+          "orbAnchor": {
+            "x": 188.0,
+            "y": 131.0
+          },
+          "orbDiameter": 47.1,
+          "orbBounds": {
+            "x": 164.4,
+            "y": 107.5,
+            "w": 47.1,
+            "h": 47.1
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 786,
+            "y": 0,
+            "w": 262,
+            "h": 385
+          },
+          "anchor": {
+            "x": 126.0,
+            "y": 357
+          },
+          "referenceHeight": 332,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1160,
+            "y": 12,
+            "w": 201,
+            "h": 333
+          },
+          "footAnchor": {
+            "x": 126.0,
+            "y": 357
+          },
+          "orbAnchor": {
+            "x": 194.0,
+            "y": 95.0
+          },
+          "orbDiameter": 47.1,
+          "orbBounds": {
+            "x": 170.4,
+            "y": 71.5,
+            "w": 47.1,
+            "h": 47.1
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 0,
+            "y": 385,
+            "w": 262,
+            "h": 385
+          },
+          "anchor": {
+            "x": 131.0,
+            "y": 361
+          },
+          "referenceHeight": 332,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1516,
+            "y": 8,
+            "w": 214,
+            "h": 337
+          },
+          "footAnchor": {
+            "x": 131.0,
+            "y": 361
+          },
+          "orbAnchor": {
+            "x": 206.0,
+            "y": 59.0
+          },
+          "orbDiameter": 47.1,
+          "orbBounds": {
+            "x": 182.4,
+            "y": 35.5,
+            "w": 47.1,
+            "h": 47.1
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 262,
+            "y": 385,
+            "w": 262,
+            "h": 385
+          },
+          "anchor": {
+            "x": 131.0,
+            "y": 361
+          },
+          "referenceHeight": 332,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1878,
+            "y": 8,
+            "w": 214,
+            "h": 337
+          },
+          "footAnchor": {
+            "x": 131.0,
+            "y": 361
+          },
+          "orbAnchor": {
+            "x": 206.0,
+            "y": 59.0
+          },
+          "orbDiameter": 47.1,
+          "orbBounds": {
+            "x": 182.4,
+            "y": 35.5,
+            "w": 47.1,
+            "h": 47.1
+          }
+        }
+      ],
+      "sourceFile": "exec-ac445430-4010-45d2-8f5b-a6d35c8f43f0.png"
+    },
+    "male-meteor": {
+      "id": "male-meteor",
+      "imageId": "male-meteor",
+      "referenceHeight": 288,
+      "displayHeight": 124,
+      "durationMs": 600,
+      "frames": [
+        {
+          "sourceRect": {
+            "x": 0,
+            "y": 0,
+            "w": 232,
+            "h": 384
+          },
+          "anchor": {
+            "x": 110.0,
+            "y": 359
+          },
+          "referenceHeight": 288,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 98,
+            "y": 3,
+            "w": 155,
+            "h": 336
+          },
+          "footAnchor": {
+            "x": 110.0,
+            "y": 359
+          },
+          "orbAnchor": {
+            "x": 151.0,
+            "y": 65.0
+          },
+          "orbDiameter": 40.9,
+          "orbBounds": {
+            "x": 130.6,
+            "y": 44.5,
+            "w": 40.9,
+            "h": 40.9
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 232,
+            "y": 0,
+            "w": 232,
+            "h": 384
+          },
+          "anchor": {
+            "x": 110.0,
+            "y": 341
+          },
+          "referenceHeight": 288,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 460,
+            "y": 21,
+            "w": 168,
+            "h": 318
+          },
+          "footAnchor": {
+            "x": 110.0,
+            "y": 341
+          },
+          "orbAnchor": {
+            "x": 161.0,
+            "y": 67.0
+          },
+          "orbDiameter": 40.9,
+          "orbBounds": {
+            "x": 140.6,
+            "y": 46.5,
+            "w": 40.9,
+            "h": 40.9
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 464,
+            "y": 0,
+            "w": 232,
+            "h": 384
+          },
+          "anchor": {
+            "x": 113.0,
+            "y": 312
+          },
+          "referenceHeight": 288,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 818,
+            "y": 50,
+            "w": 180,
+            "h": 289
+          },
+          "footAnchor": {
+            "x": 113.0,
+            "y": 312
+          },
+          "orbAnchor": {
+            "x": 175.0,
+            "y": 79.0
+          },
+          "orbDiameter": 40.9,
+          "orbBounds": {
+            "x": 154.6,
+            "y": 58.5,
+            "w": 40.9,
+            "h": 40.9
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 696,
+            "y": 0,
+            "w": 232,
+            "h": 384
+          },
+          "anchor": {
+            "x": 114.0,
+            "y": 310
+          },
+          "referenceHeight": 288,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1180,
+            "y": 52,
+            "w": 183,
+            "h": 287
+          },
+          "footAnchor": {
+            "x": 114.0,
+            "y": 310
+          },
+          "orbAnchor": {
+            "x": 177.0,
+            "y": 146.0
+          },
+          "orbDiameter": 40.9,
+          "orbBounds": {
+            "x": 156.6,
+            "y": 125.5,
+            "w": 40.9,
+            "h": 40.9
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 0,
+            "y": 384,
+            "w": 232,
+            "h": 384
+          },
+          "anchor": {
+            "x": 118.0,
+            "y": 304
+          },
+          "referenceHeight": 288,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1538,
+            "y": 58,
+            "w": 184,
+            "h": 281
+          },
+          "footAnchor": {
+            "x": 118.0,
+            "y": 304
+          },
+          "orbAnchor": {
+            "x": 180.0,
+            "y": 203.0
+          },
+          "orbDiameter": 40.9,
+          "orbBounds": {
+            "x": 159.6,
+            "y": 182.6,
+            "w": 40.9,
+            "h": 40.9
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 232,
+            "y": 384,
+            "w": 232,
+            "h": 384
+          },
+          "anchor": {
+            "x": 121.0,
+            "y": 297
+          },
+          "referenceHeight": 288,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1897,
+            "y": 65,
+            "w": 179,
+            "h": 274
+          },
+          "footAnchor": {
+            "x": 121.0,
+            "y": 297
+          },
+          "orbAnchor": {
+            "x": 174.0,
+            "y": 245.0
+          },
+          "orbDiameter": 40.9,
+          "orbBounds": {
+            "x": 153.6,
+            "y": 224.6,
+            "w": 40.9,
+            "h": 40.9
+          }
+        }
+      ],
+      "sourceFile": "exec-4d271f72-a0dd-412d-a3c1-2470e805d8e2.png"
+    },
+    "female-forward": {
+      "id": "female-forward",
+      "imageId": "female-forward",
+      "referenceHeight": 336,
+      "displayHeight": 124,
+      "durationMs": 600,
+      "frames": [
+        {
+          "sourceRect": {
+            "x": 0,
+            "y": 0,
+            "w": 290,
+            "h": 387
+          },
+          "anchor": {
+            "x": 135.0,
+            "y": 362
+          },
+          "referenceHeight": 336,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 82,
+            "y": 372,
+            "w": 195,
+            "h": 339
+          },
+          "footAnchor": {
+            "x": 135.0,
+            "y": 362
+          },
+          "orbAnchor": {
+            "x": 191.0,
+            "y": 196.0
+          },
+          "orbDiameter": 47.7,
+          "orbBounds": {
+            "x": 167.2,
+            "y": 172.2,
+            "w": 47.7,
+            "h": 47.7
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 290,
+            "y": 0,
+            "w": 290,
+            "h": 387
+          },
+          "anchor": {
+            "x": 137.0,
+            "y": 361
+          },
+          "referenceHeight": 336,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 444,
+            "y": 373,
+            "w": 202,
+            "h": 338
+          },
+          "footAnchor": {
+            "x": 137.0,
+            "y": 361
+          },
+          "orbAnchor": {
+            "x": 200.0,
+            "y": 160.0
+          },
+          "orbDiameter": 47.7,
+          "orbBounds": {
+            "x": 176.2,
+            "y": 136.2,
+            "w": 47.7,
+            "h": 47.7
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 580,
+            "y": 0,
+            "w": 290,
+            "h": 387
+          },
+          "anchor": {
+            "x": 141.0,
+            "y": 361
+          },
+          "referenceHeight": 336,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 801,
+            "y": 373,
+            "w": 227,
+            "h": 338
+          },
+          "footAnchor": {
+            "x": 141.0,
+            "y": 361
+          },
+          "orbAnchor": {
+            "x": 222.0,
+            "y": 160.0
+          },
+          "orbDiameter": 47.7,
+          "orbBounds": {
+            "x": 198.2,
+            "y": 136.2,
+            "w": 47.7,
+            "h": 47.7
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 870,
+            "y": 0,
+            "w": 290,
+            "h": 387
+          },
+          "anchor": {
+            "x": 144.0,
+            "y": 361
+          },
+          "referenceHeight": 336,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1161,
+            "y": 373,
+            "w": 238,
+            "h": 338
+          },
+          "footAnchor": {
+            "x": 144.0,
+            "y": 361
+          },
+          "orbAnchor": {
+            "x": 233.0,
+            "y": 160.0
+          },
+          "orbDiameter": 47.7,
+          "orbBounds": {
+            "x": 209.2,
+            "y": 136.2,
+            "w": 47.7,
+            "h": 47.7
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 0,
+            "y": 387,
+            "w": 290,
+            "h": 387
+          },
+          "anchor": {
+            "x": 143.0,
+            "y": 361
+          },
+          "referenceHeight": 336,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1524,
+            "y": 373,
+            "w": 241,
+            "h": 338
+          },
+          "footAnchor": {
+            "x": 143.0,
+            "y": 361
+          },
+          "orbAnchor": {
+            "x": 238.0,
+            "y": 160.0
+          },
+          "orbDiameter": 47.7,
+          "orbBounds": {
+            "x": 214.2,
+            "y": 136.2,
+            "w": 47.7,
+            "h": 47.7
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 290,
+            "y": 387,
+            "w": 290,
+            "h": 387
+          },
+          "anchor": {
+            "x": 145.0,
+            "y": 361
+          },
+          "referenceHeight": 336,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1884,
+            "y": 373,
+            "w": 242,
+            "h": 338
+          },
+          "footAnchor": {
+            "x": 145.0,
+            "y": 361
+          },
+          "orbAnchor": {
+            "x": 238.0,
+            "y": 160.0
+          },
+          "orbDiameter": 47.7,
+          "orbBounds": {
+            "x": 214.2,
+            "y": 136.2,
+            "w": 47.7,
+            "h": 47.7
+          }
+        }
+      ],
+      "sourceFile": "exec-d98336c5-1820-4b67-8f42-dc971052b420.png"
+    },
+    "female-ice": {
+      "id": "female-ice",
+      "imageId": "female-ice",
+      "referenceHeight": 331,
+      "displayHeight": 124,
+      "durationMs": 600,
+      "frames": [
+        {
+          "sourceRect": {
+            "x": 0,
+            "y": 0,
+            "w": 285,
+            "h": 386
+          },
+          "anchor": {
+            "x": 149.0,
+            "y": 356
+          },
+          "referenceHeight": 331,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 50,
+            "y": 376,
+            "w": 209,
+            "h": 333
+          },
+          "footAnchor": {
+            "x": 149.0,
+            "y": 356
+          },
+          "orbAnchor": {
+            "x": 204.0,
+            "y": 182.0
+          },
+          "orbDiameter": 47.0,
+          "orbBounds": {
+            "x": 180.5,
+            "y": 158.5,
+            "w": 47.0,
+            "h": 47.0
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 285,
+            "y": 0,
+            "w": 285,
+            "h": 386
+          },
+          "anchor": {
+            "x": 150.0,
+            "y": 358
+          },
+          "referenceHeight": 331,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 412,
+            "y": 374,
+            "w": 220,
+            "h": 335
+          },
+          "footAnchor": {
+            "x": 150.0,
+            "y": 358
+          },
+          "orbAnchor": {
+            "x": 213.0,
+            "y": 157.0
+          },
+          "orbDiameter": 47.0,
+          "orbBounds": {
+            "x": 189.5,
+            "y": 133.5,
+            "w": 47.0,
+            "h": 47.0
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 570,
+            "y": 0,
+            "w": 285,
+            "h": 386
+          },
+          "anchor": {
+            "x": 149.0,
+            "y": 356
+          },
+          "referenceHeight": 331,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 775,
+            "y": 376,
+            "w": 223,
+            "h": 333
+          },
+          "footAnchor": {
+            "x": 149.0,
+            "y": 356
+          },
+          "orbAnchor": {
+            "x": 215.0,
+            "y": 129.0
+          },
+          "orbDiameter": 47.0,
+          "orbBounds": {
+            "x": 191.5,
+            "y": 105.5,
+            "w": 47.0,
+            "h": 47.0
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 855,
+            "y": 0,
+            "w": 285,
+            "h": 386
+          },
+          "anchor": {
+            "x": 155.0,
+            "y": 357
+          },
+          "referenceHeight": 331,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1130,
+            "y": 375,
+            "w": 235,
+            "h": 334
+          },
+          "footAnchor": {
+            "x": 155.0,
+            "y": 357
+          },
+          "orbAnchor": {
+            "x": 225.0,
+            "y": 94.0
+          },
+          "orbDiameter": 47.0,
+          "orbBounds": {
+            "x": 201.5,
+            "y": 70.5,
+            "w": 47.0,
+            "h": 47.0
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 0,
+            "y": 386,
+            "w": 285,
+            "h": 386
+          },
+          "anchor": {
+            "x": 154.0,
+            "y": 362
+          },
+          "referenceHeight": 331,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1494,
+            "y": 370,
+            "w": 236,
+            "h": 338
+          },
+          "footAnchor": {
+            "x": 154.0,
+            "y": 362
+          },
+          "orbAnchor": {
+            "x": 228.0,
+            "y": 60.0
+          },
+          "orbDiameter": 47.0,
+          "orbBounds": {
+            "x": 204.5,
+            "y": 36.5,
+            "w": 47.0,
+            "h": 47.0
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 285,
+            "y": 386,
+            "w": 285,
+            "h": 386
+          },
+          "anchor": {
+            "x": 156.0,
+            "y": 361
+          },
+          "referenceHeight": 331,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1855,
+            "y": 370,
+            "w": 237,
+            "h": 338
+          },
+          "footAnchor": {
+            "x": 156.0,
+            "y": 361
+          },
+          "orbAnchor": {
+            "x": 229.0,
+            "y": 60.0
+          },
+          "orbDiameter": 47.0,
+          "orbBounds": {
+            "x": 205.5,
+            "y": 36.5,
+            "w": 47.0,
+            "h": 47.0
+          }
+        }
+      ],
+      "sourceFile": "exec-ac445430-4010-45d2-8f5b-a6d35c8f43f0.png"
+    },
+    "female-meteor": {
+      "id": "female-meteor",
+      "imageId": "female-meteor",
+      "referenceHeight": 300,
+      "displayHeight": 124,
+      "durationMs": 600,
+      "frames": [
+        {
+          "sourceRect": {
+            "x": 0,
+            "y": 0,
+            "w": 243,
+            "h": 388
+          },
+          "anchor": {
+            "x": 116.0,
+            "y": 362
+          },
+          "referenceHeight": 300,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 86,
+            "y": 365,
+            "w": 166,
+            "h": 340
+          },
+          "footAnchor": {
+            "x": 116.0,
+            "y": 362
+          },
+          "orbAnchor": {
+            "x": 163.0,
+            "y": 65.0
+          },
+          "orbDiameter": 42.6,
+          "orbBounds": {
+            "x": 141.7,
+            "y": 43.7,
+            "w": 42.6,
+            "h": 42.6
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 243,
+            "y": 0,
+            "w": 243,
+            "h": 388
+          },
+          "anchor": {
+            "x": 120.0,
+            "y": 346
+          },
+          "referenceHeight": 300,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 445,
+            "y": 381,
+            "w": 183,
+            "h": 323
+          },
+          "footAnchor": {
+            "x": 120.0,
+            "y": 346
+          },
+          "orbAnchor": {
+            "x": 176.0,
+            "y": 69.0
+          },
+          "orbDiameter": 42.6,
+          "orbBounds": {
+            "x": 154.7,
+            "y": 47.7,
+            "w": 42.6,
+            "h": 42.6
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 486,
+            "y": 0,
+            "w": 243,
+            "h": 388
+          },
+          "anchor": {
+            "x": 123.0,
+            "y": 325
+          },
+          "referenceHeight": 300,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 804,
+            "y": 402,
+            "w": 193,
+            "h": 303
+          },
+          "footAnchor": {
+            "x": 123.0,
+            "y": 325
+          },
+          "orbAnchor": {
+            "x": 189.0,
+            "y": 90.0
+          },
+          "orbDiameter": 42.6,
+          "orbBounds": {
+            "x": 167.7,
+            "y": 68.7,
+            "w": 42.6,
+            "h": 42.6
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 729,
+            "y": 0,
+            "w": 243,
+            "h": 388
+          },
+          "anchor": {
+            "x": 122.0,
+            "y": 321
+          },
+          "referenceHeight": 300,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1168,
+            "y": 406,
+            "w": 195,
+            "h": 299
+          },
+          "footAnchor": {
+            "x": 122.0,
+            "y": 321
+          },
+          "orbAnchor": {
+            "x": 189.0,
+            "y": 156.0
+          },
+          "orbDiameter": 42.6,
+          "orbBounds": {
+            "x": 167.7,
+            "y": 134.7,
+            "w": 42.6,
+            "h": 42.6
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 0,
+            "y": 388,
+            "w": 243,
+            "h": 388
+          },
+          "anchor": {
+            "x": 128.0,
+            "y": 315
+          },
+          "referenceHeight": 300,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1527,
+            "y": 412,
+            "w": 194,
+            "h": 292
+          },
+          "footAnchor": {
+            "x": 128.0,
+            "y": 315
+          },
+          "orbAnchor": {
+            "x": 191.0,
+            "y": 208.0
+          },
+          "orbDiameter": 42.6,
+          "orbBounds": {
+            "x": 169.7,
+            "y": 186.7,
+            "w": 42.6,
+            "h": 42.6
+          }
+        },
+        {
+          "sourceRect": {
+            "x": 243,
+            "y": 388,
+            "w": 243,
+            "h": 388
+          },
+          "anchor": {
+            "x": 126.0,
+            "y": 309
+          },
+          "referenceHeight": 300,
+          "durationMs": 100,
+          "originalRect": {
+            "x": 1891,
+            "y": 418,
+            "w": 184,
+            "h": 287
+          },
+          "footAnchor": {
+            "x": 126.0,
+            "y": 309
+          },
+          "orbAnchor": {
+            "x": 180.0,
+            "y": 256.0
+          },
+          "orbDiameter": 42.6,
+          "orbBounds": {
+            "x": 158.7,
+            "y": 234.7,
+            "w": 42.6,
+            "h": 42.6
+          }
+        }
+      ],
+      "sourceFile": "exec-4d271f72-a0dd-412d-a3c1-2470e805d8e2.png"
     }
   },
   "effects": {},
