@@ -237,6 +237,9 @@ for (const gender of ['male', 'female']) for (const direction of [-1, 1])
 `);
 
 check('yokai equipped orb restores and exposes the four existing mage actions', `
+ const paradeControl=keyboardControl('nightParade');
+ assert.ok(jobControls.includes(paradeControl),'Night Parade has a bindable keyboard control');
+ assert.equal(typeof ACTIONS[paradeControl],'function','Night Parade binding dispatches to a job slot');
  assert.deepEqual(activeJobSkills(),['magicBolt','fireball','frostNova','meteor','foxSummon','foxGather','kamaitachi','goblinSummon','inkScroll','crowSummon','samgwi','nightParade']);
  p.equipment.weapon='staff';initJobState();assert.equal(p.equipment.weapon,'orb');
  assert.equal(currentJobName(p),'요괴술사');save();
