@@ -147,7 +147,7 @@ function drawFieldYokai(g, x, y, scale, walk = 0, pose = null) {
  if(pose?.inkScroll&&inkFrame(g,yokaiGender()==='female'?1:0,Math.min(7,Math.floor(pose.elapsed/.1)),-height*.50,-height*1.08,height*1.13,height*1.13)){g.restore();return true;}
  if(pose?.kind==='nightParade'){
   const sheet=paradeImage(yokaiGender());
-  if(sheet.naturalWidth){const i=[.28,.55,.9,1.5,2.1,4.45,5.18].filter(t=>pose.elapsed>=t).length;
+  if(sheet.naturalWidth){const i=[.28,.55,.9,1.5,2.1,7.61,8.34].filter(t=>pose.elapsed>=t).length;
    g.drawImage(sheet,i%4*230,Math.floor(i/4)*230,230,230,-height*.5,-height,height,height);g.restore();return true;}
  }
  if(samgwiCast&&pose?.kind==='samgwi'){
@@ -1139,26 +1139,29 @@ function startNightParade(){
  const def=JOB_SKILLS.nightParade;
  for(const key of [0,1,2,3,4,5,yokaiGender()])paradeImage(key);
  const floor=platforms.filter(b=>p.x>=b.x&&p.x<=b.x+b.w&&b.y>=p.y-1).sort((a,b)=>a.y-b.y)[0];
- action={kind:'nightParade',cutin:true,wait:0,elapsed:0,duration:5.52,hit:true,x:p.x+p.dir*35,dir:p.dir,ground:floor?.y??GROUND,map:p.map};
+ action={kind:'nightParade',cutin:true,wait:0,elapsed:0,duration:8.68,hit:true,x:p.x+p.dir*52,dir:p.dir,ground:floor?.y??GROUND,map:p.map};
  p.mp-=def.mp;jobCooldowns.nightParade=def.cd;
  playUltimateCutin(action,'assets/yokai/'+yokaiGender()+'-parade.mp4');return true;
 }
 function advanceNightParade(a,old){
  if(a.map!==p.map||!isYokai()||p.hp<=0){a.duration=a.elapsed;return;}
- const cues=[[.001,'paradeGate'],[.92,'talismanPop'],[1.58,'paradeBell'],[1.97,'paradeHorde'],[2.77,'paradeHorde'],[3.53,'paradeHorde'],[4.5,'gobCrash'],[5.05,'paradeGate']];
+ const cues=[[.001,'paradeGate'],[.92,'talismanPop'],[1.58,'paradeBell'],[1.97,'paradeHorde'],[2.77,'paradeHorde'],[3.57,'paradeHorde'],[4.37,'paradeHorde'],[5.17,'paradeHorde'],[5.97,'paradeHorde'],[7.65,'gobCrash'],[8.21,'paradeGate']];
  for(const [at,name] of cues)if(old<at&&a.elapsed>=at)leafSound.play(name);
- for(const at of [2.1,2.48,2.86,3.24,3.62,4.5]){
+ for(const at of [2.1,3.2,4.3,5.4,6.5,7.65]){
   if(old>=at||a.elapsed<at)continue;
-  const reach=at===4.5?1400:Math.min(1400,480+(at-2.1)*620);
+  const reach=at===7.65?545:Math.min(545,230+(at-2.1)*215);
   for(const m of mobs){const dx=(m.x-a.x)*a.dir;
    if(yokaiLiveTarget(m)&&dx>=0&&dx<=reach&&Math.abs(m.y-a.ground)<=48)
-    damageMob(m,'basic',a.dir,Math.max(1,Math.round(yokaiSummonPower()*(at===4.5?4:1.05))),0,false);
+    damageMob(m,'basic',a.dir,Math.max(1,Math.round(yokaiSummonPower()*(at===7.65?4:1.05))),0,false);
   }
  }
 }
 function drawNightParade(a){
- const i=Math.min(23,Math.floor(a.elapsed/.23)),sheet=paradeImage(Math.floor(i/4));
+ // Replay the running poses in successive waves from 1.84s until 6.84s.
+ const t=a.elapsed;
+ const i=t<1.84?Math.floor(t/.23):t<6.84?8+Math.floor((t-1.84)*4.8)%8:Math.min(23,16+Math.floor((t-6.84)/.23));
+ const sheet=paradeImage(Math.floor(i/4));
  if(!sheet.naturalWidth||a.map!==p.map)return;
  ctx.save();ctx.translate(a.x,a.ground);ctx.scale(a.dir,1);ctx.imageSmoothingEnabled=true;
- ctx.drawImage(sheet,i%2*768,Math.floor(i%4/2)*372,768,372,0,-590,1485,610);ctx.restore();
+ ctx.drawImage(sheet,i%2*768,Math.floor(i%4/2)*372,768,372,-186,-295,742.5,305);ctx.restore();
 }
