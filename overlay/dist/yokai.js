@@ -66,6 +66,7 @@ function paintYokaiSequence(g, sequence, index, displayHeight, opacity = 1, useF
 }
 
 function resetYokaiState() {
+ if(fox){fox.cast=null;fox.shots=[];}
  yokaiIdleTime = 0;
  yokaiGeneration++;
  for (const group of yokaiVolleys) {
@@ -364,11 +365,11 @@ let fox = null;
 let foxAtlas;
 function gatherFox() {
  Object.assign(fox,{x:Math.max(18,Math.min(WORLD-18,p.x+p.dir*46)),y:p.y,dir:p.dir,vy:0,
-  swing:0,target:null,wait:.25,row:0,frame:3,map:p.map});
+  cast:null,needsBasic:true,swing:0,target:null,wait:.25,row:0,frame:3,map:p.map});
 }
 function castFoxCommand(id) {
  if(id==='foxGather'&&!fox){msg('먼저 구미호를 소환해 주세요.');return false;}
- fox ??= {owner:p,slot:activeCharacterSlot,age:0};
+ fox ??= {owner:p,slot:activeCharacterSlot,age:0,shots:[],nextSkill:0,ready:[0,0,0]};
  gatherFox();
  p.mp-=JOB_SKILLS[id].mp;
  jobCooldowns[id]=JOB_SKILLS[id].cd;
@@ -382,6 +383,16 @@ function updateFox(dt) {
  if(!fox)return;
  if(fox.map!==p.map||Math.abs(fox.x-p.x)>850)gatherFox();
  fox.age+=dt;
+ updateFoxShots(dt);
+ if(bar?.querySelectorAll)for(const button of bar.querySelectorAll("button[data-fox]")){
+  const i=Number(button.dataset.fox),left=Math.ceil(fox.ready[i]-fox.age);
+  const locked=i>=(p.jobSkills?.foxSummon||0);
+  button.disabled=locked||left>0||!!fox.cast||!!fox.swing||fox.needsBasic;
+  button.title=foxMoves[i].name+(locked?' · 구미호 소환 '+(i+1)+'레벨 필요':'');
+  button.textContent=locked?'🔒':left>0?String(left):foxMoves[i].icon;
+  button.onclick=()=>startFoxMove(i);
+ }
+ if(fox.cast){advanceFoxMove(dt);return;}
  fox.wait=Math.max(0,fox.wait-dt);
  if(fox.swing>0){
   const previous=fox.swing;
@@ -394,7 +405,7 @@ function updateFox(dt) {
     damageMob(m,'basic',fox.dir,Math.max(1,Math.round(basicPower()*.55)),0,false);
   }
   fox.frame=Math.min(3,Math.floor(fox.swing/.14));
-  if(fox.swing>=.56){fox.swing=0;fox.wait=.46;}
+  if(fox.swing>=.56){fox.needsBasic=false;fox.swing=0;fox.wait=.46;}
   return;
  }
  let target=null,nearest=460;
@@ -408,7 +419,14 @@ function updateFox(dt) {
  const close=Math.abs(dx)<(target?39:9);
  if(!close)fox.dir=Math.sign(dx);
  if(target&&close&&Math.abs(dy)<45&&!fox.vy&&!fox.wait){
-  fox.target=target;fox.dir=Math.sign(dx)||fox.dir;fox.swing=.001;fox.row=1;fox.frame=0;return;
+  fox.target=target;fox.dir=Math.sign(dx)||fox.dir;
+  if(!fox.needsBasic){
+   for(let offset=0;offset<foxMoves.length;offset++){
+    const i=(fox.nextSkill+offset)%foxMoves.length;
+    if(startFoxMove(i))return;
+   }
+  }
+  fox.swing=.001;fox.row=1;fox.frame=0;return;
  }
  if(!close)fox.x+=fox.dir*Math.min(Math.abs(dx),dt*245);
  if(dy < -35&&Math.abs(dx)<170&&!fox.vy)fox.vy=-660;
@@ -425,6 +443,106 @@ function drawFox(){
  if(!foxAtlas){foxAtlas=new Image();foxAtlas.src='assets/yokai/fox-motion.webp';}
  if(!foxAtlas.complete||!foxAtlas.naturalWidth)return;
  ctx.save();ctx.translate(fox.x,fox.y);ctx.scale(fox.dir,1);ctx.imageSmoothingEnabled=false;
+ if(fox.cast?.i===1){
+  const phase=Math.min(1,fox.cast.age/foxMoves[1].duration);
+  ctx.translate(0,-24-52*Math.sin(Math.PI*phase));ctx.rotate(phase*Math.PI*2);ctx.translate(0,24);
+ }
  ctx.drawImage(foxAtlas,fox.frame*160,fox.row*144,160,144,-32,-57.6,64,57.6);
+ ctx.restore();
+ drawFoxMagic();
+}
+
+const foxMoves=[
+ {name:'여우불',icon:'🔥',duration:.82,cooldown:5,cues:[.18,.30,.42,.54,.66]},
+ {name:'칼날꼬리',icon:'🌪',duration:.72,cooldown:7,cues:[.22,.36,.50]},
+ {name:'구미옥',icon:'🔮',duration:1.08,cooldown:14,cues:[.88]}
+];
+function startFoxMove(i){
+ const move=foxMoves[i];
+ if(!move||i>=(p.jobSkills?.foxSummon||0)||!started||menuOpen||!isYokai()||!fox||fox.slot!==activeCharacterSlot||fox.map!==p.map||fox.cast||fox.swing||fox.needsBasic||fox.vy||fox.ready[i]>fox.age)return false;
+ fox.nextSkill=(i+1)%foxMoves.length;fox.needsBasic=true;fox.cast={i,age:0};fox.ready[i]=fox.age+move.cooldown;
+ fox.row=i===1?2:1;fox.frame=i===1?2:0;
+ leafSound.play(i===2?'yokaiCharge':'yokaiFox');
+ return true;
+}
+function foxShot(kind,x,y,vx,vy,power,life){
+ fox.shots.push({kind,x,y,vx,vy,power,life,age:0,hits:new Set()});
+}
+function foxDamage(m,power,dir){
+ damageMob(m,'basic',dir,Math.max(1,Math.round(power)),0,false);
+}
+function advanceFoxMove(dt){
+ const cast=fox.cast,move=foxMoves[cast.i],before=cast.age;
+ cast.age+=dt;
+ for(const [k,t] of move.cues.entries()){
+  if(before>=t||cast.age<t)continue;
+  const dir=fox.dir,x=fox.x+dir*24,y=fox.y-31,power=basicPower();
+  if(cast.i===0){
+   for(const m of mobs)if(yokaiLiveTarget(m)&&segmentCrossesMonster(m,x,y,x+155*dir,y,4,20))foxDamage(m,power*.48,dir);
+   if(k===0)leafSound.play('yokaiLaunch');
+  }else if(cast.i===1){
+   foxShot('blade',fox.x,fox.y-32-46*Math.sin(Math.PI*t/move.duration),dir*445,65+k*28,power*.85,.92);
+   leafSound.play(k%2?'foxScratchB':'foxScratchA');
+  }else{
+   foxShot('orb',x+20*dir,y,dir*365,0,power*2.2,1.2);leafSound.play('yokaiLaunch');
+  }
+ }
+ if(cast.age>=move.duration){fox.cast=null;fox.wait=.15;}
+}
+function burstFoxOrb(s){
+ leafSound.play('yokaiImpact');
+ const targets=mobs.filter(yokaiLiveTarget);
+ for(const m of targets)if(Math.hypot(m.x-s.x,yokaiAim(m).y-s.y)<=104)foxDamage(m,s.power,Math.sign(s.vx));
+ foxShot('flash',s.x,s.y,0,0,0,.32);
+ for(let i=0;i<14;i++){
+  const a=i*Math.PI/7;
+  foxShot('wisp',s.x,s.y,215*Math.cos(a),215*Math.sin(a),s.power*.17,2.25);
+  fox.shots[fox.shots.length-1].target=targets[i%targets.length];
+ }
+}
+function updateFoxShots(dt){
+ for(const s of fox.shots.slice()){
+  const ox=s.x,oy=s.y;s.age+=dt;s.life-=dt;
+  if(s.kind==='flash')continue;
+  if(s.kind==='wisp'&&s.age>.18){
+   if(!yokaiLiveTarget(s.target))s.target=mobs.filter(yokaiLiveTarget).sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y))[0];
+   if(s.target){const aim=yokaiAim(s.target),a=Math.atan2(aim.y-s.y,aim.x-s.x);s.vx=325*Math.cos(a);s.vy=325*Math.sin(a);}
+  }
+  s.x+=s.vx*dt;s.y+=s.vy*dt;
+  for(const m of mobs){
+   if(!yokaiLiveTarget(m)||s.hits.has(m)||(s.kind==='wisp'&&(s.age<.18||s.target!==m)))continue;
+   const pad=s.kind==='orb'?20:s.kind==='blade'?12:6;
+   if(!segmentCrossesMonster(m,ox,oy,s.x,s.y,pad,pad))continue;
+   if(s.kind==='orb'){s.life=0;break;}
+   foxDamage(m,s.power,Math.sign(s.vx)||1);s.hits.add(m);
+   if(s.kind==='wisp'){s.life=0;break;}
+  }
+  if(s.kind==='orb'&&s.life<=0)burstFoxOrb(s);
+ }
+ fox.shots=fox.shots.filter(s=>s.life>0);
+}
+function drawFoxMagic(){
+ ctx.save();
+ function orb(x,y,r){
+  const glow=ctx.createRadialGradient(x-r*.22,y-r*.22,0,x,y,r);
+  glow.addColorStop(0,'#fff');glow.addColorStop(.35,'#abfffa');glow.addColorStop(.69,'#6d82ff');glow.addColorStop(.84,'#c387ff');glow.addColorStop(1,'transparent');
+  ctx.fillStyle=glow;ctx.fillRect(x-r,y-r,2*r,2*r);
+ }
+ const cast=fox.cast,x=fox.x+24*fox.dir,y=fox.y-30;
+ if(cast?.i===2&&cast.age<.88)orb(x+20*fox.dir,y,3+30*cast.age/.88);
+ if(cast?.i===0&&cast.age>=.16&&cast.age<.76){
+  ctx.save();ctx.translate(x,y);ctx.scale(fox.dir,1);
+  for(let i=0;i<19;i++){
+   const t=((i/19+cast.age*2)%1),wave=Math.sin(i*4.2+cast.age*18)*t*13;
+   orb(t*155,wave,4+t*17);
+  }
+  ctx.restore();
+ }
+ for(const s of fox.shots){
+  if(s.kind==='blade'){ctx.save();ctx.translate(s.x,s.y);ctx.scale(Math.sign(s.vx),1);ctx.fillStyle='#b7fff3';ctx.beginPath();ctx.moveTo(-12,-19);ctx.quadraticCurveTo(29,0,-12,21);ctx.quadraticCurveTo(8,0,-12,-19);ctx.fill();ctx.restore();}
+  else if(s.kind==='flash'){ctx.globalAlpha=s.life/.32;orb(s.x,s.y,20+84*s.age/.32);ctx.globalAlpha=1;}
+  else if(s.kind==='wisp'){orb(s.x-s.vx*.022,s.y-s.vy*.022,5);orb(s.x,s.y,9);}
+  else orb(s.x,s.y,31);
+ }
  ctx.restore();
 }
