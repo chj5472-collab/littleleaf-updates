@@ -13,6 +13,7 @@ async function verify(executablePath) {
   const page = await app.firstWindow();
   await page.locator('#titleStart').click();
   await page.locator('#slotList button').first().click();
+  await page.locator('[data-gender="male"]').click();
   await page.locator('#newCharacterName').fill('쌍검검증');
   await page.locator('#createCharacter').click();
   await page.waitForFunction(() => started && characterCreated && !window.leafLoading);
