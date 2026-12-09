@@ -395,7 +395,7 @@
   "dist/assets/yokai/male-walk.webp": "8b68d02b0a05ed8503e7e68b93781a3673a9804600a4b2f88c5969dfc801acab",
   "dist/assets/yokai/manifest.json": "ace157f1fc3ff06cd2bb32dcbcd37397bc58faa2d5d1fa1ca91186f3fdf86b07",
   "dist/yokai-art.js": "0fc9fe28fcb3d831a858b9d7477441512d43b3599e1507342114b70f3e47b691",
-  "dist/yokai.js": "4f86d1a7a90f62b5542fba8d1403ce7c79e4e5932cc69065b1fba99e10ba2b5d",
+  "dist/yokai.js": "9677478c96f3053c2a994053384f8697e6d34d1fbf1d2e608aee6e5655dcbfc7",
   "dist/assets/yokai/female-forward.webp": "3e197c0c0a393c3609207621cdc49d6b5d80af3fa3dfd9b2a294af19af49b7c6",
   "dist/assets/yokai/female-ice.webp": "6d750062e4ea83b96c2c24d67f9fba6905bbc61577d9e9fac806b992843b5398",
   "dist/assets/yokai/female-meteor.webp": "42650f3df495de655da9d2f3487291541ca05150254952ce12d31d62a2d1cc67",
@@ -410,5 +410,6 @@
   "dist/assets/yokai/fox-icon.webp": "d3d92968761a7224d097b2d755f0abbb9105d2df10d8ede888ecbbcad685b386",
   "dist/assets/yokai/fox-motion.webp": "85d7b62cc6e4f795c585e0d277cfeb03c772a8f2289c0995b4bcd41aea1b0235",
   "dist/assets/yokai/kamaitachi-icon.webp": "616e1bf6328c2feb2c15e552626dbdff931d083486fe9a23fab661c3b78cdc59",
-  "dist/assets/yokai/kamaitachi.webp": "cd7812ddfbf7ad4fe7dbbcf4627b6504714c916965b6f68711a5367f58a133ec"
+  "dist/assets/yokai/kamaitachi.webp": "cd7812ddfbf7ad4fe7dbbcf4627b6504714c916965b6f68711a5367f58a133ec",
+  "dist/assets/yokai/fox-magic.webp": "441ccd1dea379e3d8f5c81ded79e256306bda2d1e535957167003971d8894245"
 }
