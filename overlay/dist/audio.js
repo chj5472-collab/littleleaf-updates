@@ -312,7 +312,11 @@ const leafSound=(()=>{
   case 'weaselWind':
    noiseBurst(at,.24,1400,.07,'bandpass',.025,900,3800);
    tone(93,at+.04,.13,.02,'sine',effects,.012);return;
+  case 'talismanPop':
+   noiseBurst(at,.135,900,.09,'lowpass',.003,3400,420);
+   tone(55,at,.085,.05,'triangle',effects,.003);return;
   case 'weaselCut':
+   noiseBurst(at+.034,.055,3600,.045,'bandpass',.002,6100,1800);
    noiseBurst(at,.085,2600,.075,'bandpass',.004,5400,1350);
    tone(99,at+.015,.11,.026,'triangle',effects,.004);return;
   case 'foxScratchA': case 'foxScratchB':

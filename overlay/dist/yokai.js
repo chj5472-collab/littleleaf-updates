@@ -142,7 +142,10 @@ function drawFieldYokai(g, x, y, scale, walk = 0, pose = null) {
  g.save();
  g.translate(x, y);
  g.scale(pose?.dir ?? p.dir, 1);
- paintYokaiSequence(g, state.clip, state.frame, height);
+ const casting=pose?.talismanThrow;
+ const unit=height/140;
+ if(!casting||!drawTalisman(g,yokaiGender()+'-throw',pose.elapsed/.06,-105*unit,-183*unit,220*unit,200*unit))
+  paintYokaiSequence(g, state.clip, state.frame, height);
  drawYokaiCharge(g, state, height);
  g.restore();
  // Keep this character selected while the preload is still resolving.
@@ -562,7 +565,16 @@ function drawFoxMagic(){
 }
 
 const kamaitachiPack=[];
-let weaselSheet;
+const talismanSheets=new Map();
+const talismanColors=['black','white','brown'];
+function drawTalisman(g,name,frame,x,y,width,height,count=8){
+ let image=talismanSheets.get(name);
+ if(!image){image=new Image();image.src='assets/yokai/talismans/'+name+'.png';talismanSheets.set(name,image);}
+ if(!image.naturalWidth)return false;
+ const cell=image.naturalWidth/count;
+ g.drawImage(image,Math.min(count-1,Math.max(0,Math.floor(frame)))*cell,0,cell,image.naturalHeight,x,y,width,height);
+ return true;
+}
 function yokaiSummonPower(){
  const companions=[fox].filter(s=>s&&s.owner===p&&s.slot===activeCharacterSlot&&s.map===p.map);
  return basicPower()*(1+(p.jobSkills?.yokaiBond?companions.length*.1:0));
@@ -577,16 +589,16 @@ function assignWeasels(){
   if(!boss&&!living.includes(next)){
    next=living.slice().sort((a,b)=>(count.get(a)||0)-(count.get(b)||0)||Math.abs(a.x-w.x)-Math.abs(b.x-w.x))[0];
   }
-  if(next!==w.target){w.target=next;w.arrival=0;}
-  if(next){count.set(next,(count.get(next)||0)+1);w.x=next.x;w.y=yokaiAim(next).y;}
+  if(next!==w.target){w.target=next;if(next&&w.phase==='attack'&&w.remaining){w.phase='fly';w.clock=0;}}
+  if(next){count.set(next,(count.get(next)||0)+1);}
  }
 }
 function castKamaitachi(){
  if(!mobs.some(yokaiLiveTarget)){msg('주변에 공격할 몬스터가 없어요.');return false;}
  const def=JOB_SKILLS.kamaitachi;
  p.mp-=def.mp;jobCooldowns.kamaitachi=def.cd;
- action={kind:'forwardCast',dir:p.dir,elapsed:0,duration:.36,hit:true};
- for(let i=0;i<3;i++)kamaitachiPack.push({color:i,x:p.x,y:p.y-40,remaining:5,until:.8,arrival:0,impact:0,map:p.map,owner:p,slot:activeCharacterSlot});
+ action={kind:'forwardCast',dir:p.dir,elapsed:0,duration:.48,hit:true,talismanThrow:true};
+ for(let i=0;i<3;i++)kamaitachiPack.push({color:i,dir:p.dir,x:p.x+24*p.dir,y:p.y-62,phase:'hold',clock:-i*.035,remaining:5,until:0,impact:0,map:p.map,owner:p,slot:activeCharacterSlot});
  assignWeasels();leafSound.play('weaselWind');return true;
 }
 function updateKamaitachi(dt){
@@ -596,7 +608,23 @@ function updateKamaitachi(dt){
  assignWeasels();
  let struck=false;
  for(const w of kamaitachiPack){
-  w.arrival+=dt;w.impact=Math.max(0,w.impact-dt);
+  w.clock+=dt;w.impact=Math.max(0,w.impact-dt);
+  if(w.phase==='hold'){if(w.clock>=.24){w.phase='paper';w.clock=0;}continue;}
+  if(w.phase==='paper'){
+   w.x+=w.dir*245*dt;w.y+=(w.color-1)*78*dt;
+   if(w.clock>=.34){w.phase='smoke';w.clock=0;leafSound.play('talismanPop');}continue;
+  }
+  if(w.phase==='smoke'){if(w.clock>=.22){w.phase='emerge';w.clock=0;}continue;}
+  if(w.phase==='emerge'){w.x+=w.dir*67*dt;if(w.clock>=.32){w.phase='fly';w.clock=0;}continue;}
+  if(!w.target)continue;
+  const dx=w.target.x-w.dir*19-w.x,dy=yokaiAim(w.target).y+(w.color-1)*10-w.y;
+  const distance=Math.hypot(dx,dy),step=660*dt;
+  if(distance>step){w.x+=dx*step/distance;w.y+=dy*step/distance;
+   if(w.phase==='fly')w.dir=Math.sign(w.target.x-w.x)||w.dir;
+   continue;
+  }
+  w.x+=dx;w.y+=dy;
+  if(w.phase==='fly'){w.phase='attack';w.clock=0;w.until=0;}
   if(!w.remaining||!w.target)continue;
   w.until-=dt;
   while(w.until<=1e-8&&w.remaining&&w.target){
@@ -613,18 +641,18 @@ function updateKamaitachi(dt){
 }
 function drawKamaitachi(){
  if(!kamaitachiPack.length)return;
- if(!weaselSheet){weaselSheet=new Image();weaselSheet.src='assets/yokai/kamaitachi.webp';}
- if(!weaselSheet.naturalWidth)return;
  for(const w of kamaitachiPack){
-  const side=w.color===1?-1:1;
-  ctx.save();ctx.translate(w.x-side*18,w.y+(w.color-1)*17);ctx.scale(side,1);
-  const sprite=(row,col,x,y,width,height)=>ctx.drawImage(weaselSheet,col*112,row*84,112,84,x,y,width,height);
-  const arriving=w.arrival<.18;
-  const swing=w.impact>0||w.until<.15;
-  const frame=arriving?Math.min(3,Math.floor(w.arrival/.045)):swing?(w.impact>.14?2:w.impact>0?3:w.until<.075?1:0):3;
-  sprite(w.color*2+(swing&&!arriving?1:0),frame,-32,-21,47,35);
-  if(arriving)sprite(7,frame,-44,-16,53,29);
-  if(w.impact>0)sprite(6,Math.min(3,Math.floor((.24-w.impact)/.06)),2,-23,47,39);
+  if(w.phase==='hold')continue;
+  const color=talismanColors[w.color];
+  ctx.save();ctx.translate(w.x,w.y);ctx.scale(w.dir,1);
+  if(w.phase==='paper')drawTalisman(ctx,color+'-paper',Math.floor(w.clock/.045)%8,-18,-16,36,32);
+  else if(w.phase==='smoke')drawTalisman(ctx,'smoke',w.clock/.028,-32,-32,64,64,9);
+  else {
+   const striking=w.phase==='attack'&&w.impact>0;
+   const clip=striking?'hit':w.phase==='emerge'?'emerge':'fly';
+   const frame=striking?(.24-w.impact)/.03:Math.floor(w.clock/.04)%8;
+   drawTalisman(ctx,color+'-'+clip,frame,-46,-32,92,64);
+  }
   ctx.restore();
  }
 }
