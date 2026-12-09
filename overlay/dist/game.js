@@ -579,6 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
+  if(isBladeDancer())images.push(...['front','side','walk'].map(bladeDancerImage));
   if(group.effects)images.push(...group.effects.split(' ').map(id=>portraitLayer(id,p.job)));
  }else if(!p.job){
   const appearance=adventurerAppearance(custom);

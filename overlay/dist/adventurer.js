@@ -364,6 +364,7 @@ function noviceFrontPortrait(){
 }
 
 function equippedFrontImage(){
+ if(isBladeDancer())return bladeDancerImage("front");
  if(isDarkKnight())return darkKnightImage("front");
  if(p.job==='water')return typeof Image==='undefined'?null:portraitLayer('front','water');
  if(p.job==='mage')return mageAppearanceImage('front');
@@ -757,7 +758,28 @@ function drawDarkKnight(g,x,y,scale,walk,pose){
  g.restore();
 }
 
+function bladeDancerImage(view){
+ if(typeof Image==='undefined')return null;
+ return portraitLayer((custom.gender==='female'?'female':'male')+'-'+view,'blade-dancer');
+}
+
+function drawBladeDancer(g,x,y,scale,walk){
+ const moving=Boolean(walk)&&!p.vy;
+ const image=bladeDancerImage(moving?'walk':'side');
+ if(!image?.naturalWidth)return;
+ const width=image.naturalWidth/(moving?8:1),height=image.naturalHeight;
+ const frame=moving?Math.floor(Math.abs(walk))%8:0;
+ const unit=124*scale/(.85*(moving?196:height));
+ g.save();
+ g.translate(x,y);
+ g.scale(p.dir,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,frame*width,0,width,height,-width*unit/2,-height*unit,width*unit,height*unit);
+ g.restore();
+}
+
 function drawFieldWarrior(g,x,y,scale,walk,pose){
+ if(isBladeDancer()&&!pose){drawBladeDancer(g,x,y,scale,walk);return;}
  if(isDarkKnight()&&(!pose||pose.kind==='abyssJudgment'||pose.kind==='spectralCavalry'||pose.kind==='deathRoar'||pose.kind==='shadowBlade'||pose.kind==='abyssGrasp'||pose.kind==='crossfire'||pose.darkCut!=null||pose.kind==='rock'||pose.kind==='punch')){
   drawDarkKnight(g,x,y,scale,walk,pose);return;
  }
