@@ -65,6 +65,7 @@ const defense=()=>p.job?JOBS[p.job].def+(p.equipment.armor?2:0)+(equippedWeapon(
 const foxSkills=['foxSummon','foxGather'];
 const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','crowSummon','yokaiBond','samgwi','nightParade'];
 const JOB_SKILLS={
+ bladeFlurry:{name:'섬광 연참',icon:'blade-dancer/flurry-icon',min:30,max:1,type:'active',mp:12,cd:3,desc:()=>'쌍검으로 전방을 1초간 6회 벤다. 타격당 공격력 100%.'},
  nightParade:{name:'백귀야행',icon:'yokai/parade-icon',min:40,max:1,mp:60,cd:75,type:'active',desc:()=>'전방에 귀문을 열어 요괴 12종이 5초간 달려나와 0.3초마다 같은 층의 적 최대 12마리를 타격하고 거대한 귀신 손으로 내려칩니다.'},
  samgwi:{name:'삼귀합격',icon:'yokai/crow-icon',min:30,max:1,mp:28,cd:24,type:'active',desc:()=>'시전 시 바라본 방향의 같은 층에 세 소환수가 아홉 여우불, 도깨비 강타, 성조의 수직 강하를 잇습니다. 성조가 착지하면 다시 눌러 폭발시킵니다. 잠시 후 자동 폭발합니다.'},
  inkScroll:{name:'먹귀신',icon:'yokai/ink-icon',type:'active',min:30,max:1,mp:18,cd:10,desc:()=>'두루마리에서 먹귀신이 나와 최대 세 마리에게 먹을 묻힙니다. 8초간 매초 소환수 공격력의 45% 피해를 주며, 그 안에 처치하면 가까운 적 하나에게 옮겨갑니다.'},
@@ -169,7 +170,7 @@ const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','de
 let soulTimers=[], soulDrops=[], roarBuffTime=0;
 function soulRank(){return isDarkKnight()?(p.jobSkills?.soulHarvest||0):0;}
 const darkCutScale=1.5;
-function advancementSkills(){if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function advancementSkills(){if(isBladeDancer())return ['bladeFlurry'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
  if(isYokai()&&p.level>=30)return Math.max(0,1+3*(p.level-30)-yokaiSkills.reduce((spent,id)=>spent+(id==='foxGather'?0:p.jobSkills?.[id]||0),0));
  if(isScholar()&&p.level>=30)return Math.max(0,Math.min(5,1+3*(p.level-30))-(p.jobSkills?.tailStar||0));
@@ -210,6 +211,7 @@ if(isQiMaster()){
  p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
  if(qiPoints()<0)initQiRanks();
 }
+if(isBladeDancer()&&p.level>=30)p.jobSkills.bladeFlurry=1;
 if(isYokai()&&p.level>=30)p.jobSkills.foxGather=1;
 if(isScholar()&&p.level>=30)for(const id of scholarBasics)p.jobSkills[id]=1;
 if(isScholar()&&p.equipment?.weapon)p.equipment.weapon='broom';

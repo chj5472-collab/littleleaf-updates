@@ -290,6 +290,11 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
    }
   }
  }
+ if(id==='bladeFlurry'){
+  action.duration=1;
+  action.hit=true;
+  action.power=basicPower();
+ }
  if(id==='earthQuake'){
   action.spinWeapon=p.equipment.weapon;
   action.duration=twinMoonDuration;

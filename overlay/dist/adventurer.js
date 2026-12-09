@@ -803,6 +803,7 @@ function drawBladeDancerBasicMotion(g,x,y,scale,pose){
 }
 
 function drawFieldWarrior(g,x,y,scale,walk,pose){
+ if(isBladeDancer()&&pose?.kind==='bladeFlurry'){drawBladeFlurry(g,x,y,scale,pose);return;}
  if(isBladeDancer()){
   if((!pose&&(p.vy||adventurerLandingTime))||pose?.kind==='rock'||pose?.kind==='punch'){
    drawBladeDancerBasicMotion(g,x,y,scale,pose);return;
