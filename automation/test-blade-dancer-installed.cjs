@@ -37,13 +37,13 @@ async function verify(executablePath) {
    await card.click();
    await page.waitForFunction(() => isBladeDancer() && p.equipment.weapon === 'dualBlades' && !menuOpen && !window.leafLoading);
    await page.evaluate(async () => {
-    await Promise.all(['front','side','walk'].map(v => bladeDancerImage(v).decode()));
+    await Promise.all(['front','side','walk','slash','thrust'].map(v => bladeDancerImage(v).decode()));
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 240;
     const g = canvas.getContext('2d', {willReadFrequently:true});
-    function render(walk, front) {
+    function render(walk, front, pose=null) {
      g.clearRect(0,0,240,240);
-     hero(g,120,200,.85,walk,null,false,front);
+     hero(g,120,200,.85,walk,pose,false,front);
      if (!g.getImageData(0,0,240,240).data.some((v,i) => i%4===3 && v>128)) throw Error('Empty blade dancer');
      return canvas.toDataURL();
     }
@@ -54,6 +54,35 @@ async function verify(executablePath) {
      for (let i=0;i<8;i++) frames.add(render(8+i,false));
     }
     if (frames.size !== 18) throw Error('Expected distinct front, side and 16 walk views');
+    const variants = ['leftSlash','rightSlash','leftThrust','rightThrust'];
+    for (const dir of [-1,1]) {
+     p.dir = dir;
+     for (const variant of variants) {
+      const sample = Math.random;
+      try {
+       Math.random = () => (variants.indexOf(variant)+0.5)/4;
+       action = null;
+       cool = 0;
+       hit();
+      } finally { Math.random = sample; }
+      if (action?.dualBladeAttack !== variant || action.impactAt !== action.duration*3/6) throw Error('Unexpected basic attack or contact time');
+      const sheet = bladeDancerImage(variant.endsWith('Slash')?'slash':'thrust');
+      const row = variant.startsWith('right')?512:0;
+      const draws = [];
+      const draw = g.drawImage;
+      g.drawImage = function(image,...args) {
+       if (image === sheet) draws.push(args.slice(0,4).join(','));
+       return draw.call(this,image,...args);
+      };
+      try {
+       for (let i=0;i<6;i++) {
+        action.elapsed = action.duration*(i+.01)/6;
+        render(0,false,action);
+        if (draws[i] !== [512*i,row,512,512].join(',')) throw Error('Wrong Blade Dancer frame '+variant+' '+i);
+       }
+      } finally { g.drawImage = draw; action = null; }
+     }
+    }
     save();
     const saved = readCharacterSlot(activeCharacterSlot,true);
     if (saved.p.secondJob !== 'bladeDancer' || saved.p.equipment.weapon !== 'dualBlades') throw Error('Blade dancer save failed');
