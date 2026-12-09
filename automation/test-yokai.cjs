@@ -30,7 +30,7 @@ for (const [id, texture] of Object.entries({...art.textures, ...art.portraits}))
 }
 for (const gender of ['male', 'female']) {
  for (const [motion, count] of Object.entries({front:1, side:1, walk:8, jump:8, punch:8, rock:8,
-  basic:12, forward:6, ice:6, meteor:6})) {
+  basic:12, forward:6, ice:6, meteor:6, idle:8})) {
   const sequence = art.clips[gender + '-' + motion];
   assert.ok(sequence, gender + ' ' + motion + ' exists');
   assert.equal(sequence.frames.length, count, gender + ' ' + motion + ' is complete');
@@ -47,6 +47,11 @@ for (const sequence of [...Object.values(art.clips), ...Object.values(art.effect
  }
 }
 console.log('PASS yokai packaged appearance sprites, frame bounds, and available source hashes');
+for (const gender of ['male','female']) {
+ assert.equal(art.clips[gender+'-idle'].petCount,1,'The fox animation contains one continuous pet');
+ assert.equal(art.clips[gender+'-basic'].emitFrame,8,'The orb follows the hand before the ninth-frame release');
+}
+for (const effect of ['orbCharge','ghostflame','impact']) assert.equal(art.effects[effect].frames.length,6);
 
 function boot() {
  const elements = new Map(), storage = new Map();
@@ -86,6 +91,13 @@ function boot() {
   const originalApplyJobSkill=applyJobSkill;
   applyJobSkill=function(a){releases.push({kind:a.kind,elapsed:a.elapsed});return originalApplyJobSkill(a);};
   function advance(seconds){while(seconds>1e-9){const dt=Math.min(.01,seconds);update(dt);seconds-=dt;}}
+  function advanceFlames(seconds,moving=null){
+   while(seconds>1e-9){const dt=Math.min(.01,seconds);time+=dt;if(moving)moving(dt);
+    for(const flame of [...projectiles])if(flame.kind==='yokaiFlame')updateYokaiProjectile(flame,dt);
+    projectiles=projectiles.filter(r=>r.life>0);updateYokaiEffects(dt);seconds-=dt;}
+  }
+  function launch(){const a={kind:'basic',dir:p.dir,elapsed:0,duration:.1,hit:false};
+   assert.equal(startYokaiAttack(a),true);a.elapsed=a.emissionAt;advanceYokaiAttack(a);return a;}
   function monster(x,hp=1000000){return {...spawn(x),x,home:x,y:GROUND,base:GROUND,hp,maxHP:hp,
    alive:true,stun:100,knock:0,testTarget:true};}
   function close(a,b,label,tolerance=1e-6){assert.ok(Math.abs(a-b)<=tolerance,label+' ('+a+' vs '+b+')');}
@@ -104,7 +116,7 @@ function boot() {
     save(){stack.push([...matrix]);},restore(){matrix=stack.pop();},
     translate(x,y){matrix[4]+=matrix[0]*x+matrix[2]*y;matrix[5]+=matrix[1]*x+matrix[3]*y;},
     scale(x,y){matrix[0]*=x;matrix[1]*=x;matrix[2]*=y;matrix[3]*=y;},
-    drawImage(...args){calls.push({args,matrix:[...matrix]});}
+    drawImage(...args){calls.push({args,matrix:[...matrix],composite:g.globalCompositeOperation});}
    },{get:(target,key)=>key in target?target[key]:()=>{}});
    return {g,calls};
   }
@@ -117,22 +129,81 @@ function boot() {
 }
 function check(name, source) { boot().run(source, name); console.log('PASS ' + name); }
 
-check('yokai keeps the existing orb attack timing, one projectile, damage, and cooldown', `
- const target=monster(p.x+360);mobs=[target];const power=damage('basic'),interval=attackInterval(),mp=p.mp;
- beginAttack('basic');const cast=action;
- assert.equal(cast.kind,'basic');assert.equal(cast.staffBolt,true);assert.equal(cast.yokaiBasic,undefined);
- close(cast.duration,interval*.81,'The original attack duration is retained');
- close(cast.impactAt,cast.duration*4/6,'The original orb release point is retained');close(cool,interval,'The original cooldown is retained');
- assert.equal(p.mp,mp,'Basic attack does not consume mana');assert.equal(skillLocksMovement(),false);
- advance(cast.impactAt-.001);assert.equal(shots.length,0);
- advance(.002);assert.equal(shots.length,1);assert.equal(projectiles.length,1);
- const shot=shots[0];assert.equal(shot.kind,'bolt');assert.equal(shot.staffBolt,true);assert.equal(shot.purple,true);
- const [orbX,height]=yokaiBasicGem(4,false);
- close(shot.x,p.x+(orbX+staffRuneOffset)*fieldArtScale.player,'The existing rune launches at the new orb');
- close(shot.y,p.y-height*fieldArtScale.player,'The existing projectile shares the visible orb height');
- advance(1);assert.equal(hits.length,1);assert.equal(hits[0].m,target);assert.ok(hits[0].hurt>0);
- close(hits[0].amount,power,'Basic damage is unchanged');assert.equal(cue('staffBoltLaunch'),1);
- assert.equal(shots.length,1);assert.ok(!cues.some(c=>c.name.startsWith('yokai')));
+check('yokai actual basic releases three delayed flames; boss priority, no interception, and no legacy bolt', `
+ const ordinary=monster(p.x+160),boss=monster(p.x+540);boss.boss=true;
+ mobs=[ordinary,boss];const normalPower=damage('basic'),interval=attackInterval();
+ beginAttack('basic');assert.ok(action.yokaiBasic);assert.equal(action.hit,true);
+ close(action.duration,.72,'The complete twelve-frame orb motion runs');
+ close(cool,Math.max(interval,.72),'The next attack waits for the full motion');
+ advance(.479);assert.equal(projectiles.length,0,'The hand leads and the orb has not released yet');
+ advance(.002);assert.equal(projectiles.length,3,'One simultaneous three-flame volley');
+ const group=projectiles[0].group;assert.ok(projectiles.every(r=>r.kind==='yokaiFlame'&&r.group===group&&r.target===boss));
+ advance(1.6);assert.equal(hits.length,3);assert.ok(hits.every(h=>h.m===boss&&h.wasAlive&&h.hurt>0));
+ close(hits.reduce((sum,h)=>sum+h.amount,0),normalPower*Math.max(interval,.72)/interval,'The orb keeps its sustained base DPS');
+ assert.equal(ordinary.hp,ordinary.maxHP);assert.equal(cue('yokaiLaunch'),1);assert.equal(cue('yokaiImpact'),3);
+ assert.equal(projectiles.length,0);assert.equal(yokaiVolleys.size,0);
+`);
+
+check('yokai curves separate into three arcs and follow a moving target after grouped death retarget', `
+ const first=monster(p.x+460),backup=monster(p.x+500),boss=monster(p.x+630);boss.boss=true;boss.alive=false;
+ mobs=[first,backup,boss];launch();const flames=[...projectiles],release={x:flames[0].x,y:flames[0].y};
+ advanceFlames(.17);assert.equal(hits.length,0);
+ const aim=yokaiAim(first),dx=aim.x-release.x,dy=aim.y-release.y,length=Math.hypot(dx,dy);
+ const bends=flames.map(r=>((r.y-release.y)*dx-(r.x-release.x)*dy)/length);
+ assert.ok(bends[0]<-15&&bends[2]>15&&Math.abs(bends[1])>2,'All three paths visibly curve, including the middle S curve');
+ const before=flames.map(r=>({x:r.x,y:r.y}));first.alive=false;first.hp=0;boss.alive=true;
+ updateYokaiProjectile(flames[0],0);
+ assert.ok(flames.every(r=>r.target===boss),'Every surviving flame switches to the same priority boss');
+ flames.forEach((r,i)=>{close(r.x,before[i].x,'Retarget never teleports x');close(r.y,before[i].y,'Retarget never teleports y');});
+ advanceFlames(1.8,dt=>{boss.x+=28*dt;boss.y=GROUND+Math.sin(time*2)*8;});
+ assert.equal(hits.length,3);assert.ok(hits.every(h=>h.m===boss&&h.wasAlive));assert.equal(backup.hp,backup.maxHP);
+`);
+
+check('yokai killing blow redirects only the remaining flames and never damages a corpse twice', `
+ const first=monster(p.x+330,1),backup=monster(p.x+510);mobs=[first,backup];launch();
+ advanceFlames(2.4);
+ assert.equal(hits.filter(h=>h.m===first).length,1,'The first monster receives only its killing flame');
+ assert.equal(hits.filter(h=>h.m===backup).length,2,'The other two flames finish on the new target');
+ assert.ok(hits.every(h=>h.wasAlive&&h.before>0));assert.equal(projectiles.length,0);
+`);
+
+check('yokai a slow update emits exactly three once; range, expiry, and stale actions stay bounded', `
+ const outside=monster(p.x+721);mobs=[outside];
+ const a={kind:'basic',dir:1,elapsed:0};startYokaiAttack(a);a.elapsed=4;
+ advanceYokaiAttack(a);advanceYokaiAttack(a);advanceYokaiAttack(a);
+ assert.equal(projectiles.length,3);assert.ok(projectiles.every(r=>r.target===null));
+ advanceFlames(5);assert.equal(hits.length,0);assert.equal(projectiles.length,0);assert.equal(yokaiVolleys.size,0);
+ const stale={kind:'basic',dir:1,elapsed:0};startYokaiAttack(stale);resetYokaiState();stale.elapsed=1;
+ advanceYokaiAttack(stale);assert.equal(projectiles.length,0,'A reset cannot later emit an abandoned cast');
+`);
+
+check('yokai map change, class change, death, and explicit reset remove in-flight state', `
+ for(const mode of ['map','class','death','reset']){
+  p.secondJob='yokai';p.hp=maxHP();mobs=[monster(p.x+600)];projectiles=[];resetYokaiState();launch();
+  const flames=[...projectiles];advanceFlames(.05);
+  if(mode==='map')p.map=3;
+  if(mode==='class')p.secondJob='druid';
+  if(mode==='death')p.hp=0;
+  if(mode==='reset')resetYokaiState();
+  for(const flame of flames)updateYokaiProjectile(flame,.02);updateYokaiEffects(.02);
+  assert.ok(flames.every(r=>r.life===0&&r.finished),mode+' cleans every flame');
+  assert.equal(yokaiVolleys.size,0);assert.equal(yokaiImpacts.length,0);assert.equal(hits.length,0);p.map=2;
+ }
+`);
+
+check('yokai fox greets once after five still seconds and cancels for movement, air, action, and hit', `
+ updateYokaiIdle(4.999);assert.equal(yokaiPose().motion,'side');assert.equal(cue('yokaiFox'),0);
+ updateYokaiIdle(.002);assert.equal(yokaiPose().motion,'idle');assert.equal(yokaiPose().idle,true);assert.equal(cue('yokaiFox'),1);
+ const length=yokaiSequenceDuration(yokaiClip('idle'))/1000;
+ updateYokaiIdle(length-.002);assert.equal(yokaiPose().frame,7,'The last fox frame is reached once');
+ updateYokaiIdle(.002);assert.equal(yokaiPose().motion,'side');assert.equal(cue('yokaiFox'),1);
+ updateYokaiIdle(4.99);assert.equal(yokaiPose().motion,'side');updateYokaiIdle(.02);assert.equal(cue('yokaiFox'),2);
+ for(const reason of ['walk','air','action','hit']){
+  p.vx=p.vy=0;action=null;playerHitFlashUntil=0;resetYokaiState();updateYokaiIdle(5.01);
+  if(reason==='walk')p.vx=100;if(reason==='air')p.vy=-100;if(reason==='action')action={kind:'punch'};
+  if(reason==='hit')playerHitFlashUntil=time+1;
+  updateYokaiIdle(.01);assert.equal(yokaiIdleTime,0,reason+' dismisses the fox immediately');
+ }
 `);
 
 for (const gender of ['male', 'female']) for (const direction of [-1, 1])
@@ -213,7 +284,7 @@ check('yokai both genders retain every basic motion and show all six dedicated s
  }
 `);
 
-check('yokai basic glints retain their twelve-frame anchors and thrown rocks retain their release point', `
+check('yokai basic-orb helper retains its twelve-frame anchors and thrown rocks retain their release point', `
  for(const gender of ['male','female']){
   custom.gender=gender;
   for(const frame of [0,1,2,3,4,5]){
@@ -225,6 +296,50 @@ check('yokai basic glints retain their twelve-frame anchors and thrown rocks ret
   close(origin.x,p.x-(rock.projectileAnchor.x-rock.footAnchor.x)*rockUnit,'Thrown rock leaves the visible stone');
   close(origin.y,p.y+(rock.projectileAnchor.y-rock.footAnchor.y)*rockUnit,'Thrown rock uses its sprite height');
  }
+`);
+
+check('yokai flames prioritize and damage the actual king in KING_COURT using its real hitbox', `
+ loadMap(KING_COURT);const king=kingFight.king;king.testTarget=true;
+ p.x=king.x-600;p.y=GROUND;p.vx=p.vy=0;p.dir=1;p.hp=maxHP();p.mp=maxMP();immune=999;
+ const ordinary=monster(p.x+180);ordinary.kingMinion=true;mobs.push(ordinary);
+ const before=king.hp;beginAttack('basic');advance(.481);
+ assert.equal(projectiles.length,3);assert.ok(projectiles.every(r=>r.target===king));
+ assert.ok(monsterHitHeight(king)>68,'The unmodified boss hitbox is used');
+ advance(1.1);assert.equal(hits.filter(h=>h.m===king).length,3);assert.ok(king.hp<before);
+ assert.equal(ordinary.hp,ordinary.maxHP);assert.ok(king.alive&&kingFight);
+`);
+
+check('yokai removal of a still-alive target retargets the surviving group without a position jump', `
+ const removed=monster(p.x+430),next=monster(p.x-550);mobs=[removed,next];launch();advanceFlames(.12);
+ const flames=[...projectiles],positions=flames.map(r=>({x:r.x,y:r.y}));mobs=[next];
+ updateYokaiProjectile(flames[0],0);assert.ok(flames.every(r=>r.target===next));
+ flames.forEach((r,i)=>{close(r.x,positions[i].x,'Removal preserves x');close(r.y,positions[i].y,'Removal preserves y');});
+ advanceFlames(2);assert.equal(hits.length,3);assert.ok(hits.every(h=>h.m===next));assert.equal(removed.hp,removed.maxHP);
+`);
+
+check('yokai repeated attacks keep separate volleys and allow the next learned skill normally', `
+ const target=monster(p.x+700);mobs=[target];p.jobSkills.magicBolt=1;
+ beginAttack('basic');const first=action;advance(.2);beginAttack('basic');assert.equal(action,first,'The active motion cannot be restarted');
+ advance(.521);assert.equal(action,null);assert.equal(projectiles.length,3);
+ beginAttack('basic');const second=action;assert.notEqual(second,first);advance(.481);
+ assert.equal(new Set(projectiles.map(r=>r.group)).size,2,'Both attacks may travel concurrently without sharing state');
+ assert.equal(cue('yokaiLaunch'),2);advance(.241);assert.equal(action,null);
+ const mp=p.mp;assert.equal(castJobSkill('magicBolt'),true);assert.equal(p.mp,mp-JOB_SKILLS.magicBolt.mp);
+ advance(1.7);assert.equal(hits.filter(h=>h.kind==='basic').length,6);
+ assert.ok(hits.some(h=>h.kind==='lightning'&&h.m===target),'The following dedicated mage skill still hits');
+ assert.equal(cue('yokaiLaunch'),2);assert.equal(yokaiVolleys.size,0);
+`);
+
+check('yokai saved character switching clears live flames and the pending next attack', `
+ mobs=[monster(p.x+700)];beginAttack('basic');advance(.721);const flames=[...projectiles];
+ beginAttack('basic');advance(.1);const pending=action;assert.ok(!pending.yokaiFired);
+ save();const saved=readCharacterSlot(0,true);assert.equal(saved.p.secondJob,'yokai');
+ saved.custom.gender='female';localStorage.setItem(characterSlotKey(1),JSON.stringify(saved));
+ activateCharacterSlot(1);assert.equal(isYokai(),true);assert.equal(custom.gender,'female');
+ assert.ok(flames.every(r=>r.finished&&r.life===0));assert.equal(projectiles.length,0);
+ assert.equal(yokaiVolleys.size,0);assert.equal(yokaiImpacts.length,0);assert.equal(yokaiIdleTime,0);
+ pending.elapsed=1;advanceYokaiAttack(pending);assert.equal(projectiles.length,0,'The previous character cannot release a delayed attack');
+ advance(.4);assert.equal(hits.length,0);save();assert.equal(readCharacterSlot(1,true).p.equipment.weapon,'orb');
 `);
 
 check('yokai dedicated cast feet, portal origins, and raised meteor orb match both genders and directions', `
@@ -255,4 +370,4 @@ check('yokai dedicated cast feet, portal origins, and raised meteor orb match bo
  }
 `);
 
-console.log('All yokai dedicated-skill regression checks passed.');
+console.log('All yokai combat, fox-idle, and dedicated-skill regression checks passed.');

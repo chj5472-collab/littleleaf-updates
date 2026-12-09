@@ -897,6 +897,7 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
   action.impactAt=action.duration*longbowMotion[kind].contact/8;
  }
  if(kind==='basic'&&isScholar())action.impactAt=action.duration*.5;
+ else if(kind==='basic'&&isYokai()&&p.equipment?.weapon==='orb')startYokaiAttack(action);
  else if(kind==='basic'&&isDruid())startDruidAttack(action);
  else if(kind==='basic'&&isElementalMaster()&&p.equipment?.weapon==='distanceStaff')startPrism(action);
  else if(p.job==='mage'&&hasBasicBolt(p.equipment?.weapon)&&kind==='basic'){
@@ -913,7 +914,7 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
   }
  }
  if(p.job==='mage'&&(!p.equipment?.weapon||p.equipment.weapon==='spellbook'||kind==='rock'||kind==='punch'))action.impactAt=action.duration/2;
- cool=action.druidSeed?Math.max(attackInterval(),action.duration):action.breaker?action.duration:kind==='basic'?attackInterval():kind==='punch'?.52:.42;save();}
+ cool=(action.druidSeed||action.yokaiBasic)?Math.max(attackInterval(),action.duration):action.breaker?action.duration:kind==='basic'?attackInterval():kind==='punch'?.52:.42;save();}
 function hit(){beginAttack('basic');}function punch(){beginAttack('punch');}function throwRock(){beginAttack('rock');}
 const STARTER_SLIMES=typeof Image==='undefined'?[]:['grass','mushroom','crystal'].map(name=>{
  const image=new Image();
@@ -1073,6 +1074,7 @@ function segmentCrossesMonster(m,x0,y0,x1,y1,xPadding,yPadding,below=yPadding){
  return Math.min(a,b)<=m.y+yPadding&&Math.max(a,b)>=m.y-height-below;
 }
 function applyHit(a){
+ if(a.yokaiBasic)return;
  if(a.wildcardBasic!=null){launchWildcardCard(a);leafSound.play('fighterBasicSwing');return;}
  if(a.beamForm!=null){strikeEnergyBeam(a,false);return;}
  if(a.qiForm!=null){launchQiOrb(a);return;}
@@ -1106,7 +1108,7 @@ function applyHit(a){
  }
  if(connected)leafSound.play('dualContact');}
 function skillLocksMovement(){
- return Boolean(action&&action.kind!=='meteorChalk'&&(action.kind!=='basic'||action.breaker||action.druidSeed));
+ return Boolean(action&&action.kind!=='meteorChalk'&&(action.kind!=='basic'||action.breaker||action.druidSeed||action.yokaiBasic));
 }
 function jump(){if(scholarFlight)return; if(!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;if(Math.abs(p.vy)<.01){fighterHighJump=false;p.vy=-650;leafSound.play('jump');return true;}}
 function diagonalJump(direction){if(jump())diagonalJumpDirection=direction;}
@@ -1245,6 +1247,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  if(action.kind==='giantStar'&&!action.thrown&&action.elapsed>=.38){action.thrown=true;throwGiantStar(action.dir);}
  if(action.kind==='constellation'&&!action.released){markConstellation(action);if(action.elapsed+.000001>=2)releaseConstellation(action);}
   if(action.druidSeed)advanceDruidAttack(action);
+ if(action.yokaiBasic)advanceYokaiAttack(action);
  if(action.kind==='lightningJudgment')advanceLightningJudgment(action,previousElapsed);
  if(action.kind==='druidSun')advanceSunflower(action);
  if(action.kind==='elementalVortex')advanceElementalVortex(action,previousElapsed);
@@ -1309,7 +1312,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  }else if(!(action?.kind==='twinImpact'&&action.elapsed<=2.68)&&action?.kind!=='groundUpper'&&!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;diagonalJumpDirection=0;}}
 if(action?.motion&&!kingFight?.sticky)moveFighterAttack(action);
 if(!(action?.kind==='groundUpper'&&action.target?.king&&action.dragX!=null&&!action.finished)&&!(action?.kind==='abyssGrasp'&&action.elapsed>=graspWindup&&action.victims.some(v=>v.m.king&&v.m.alive)))updateKingAttacks(kingFight?.king?.frostUntil>time?dt*.55:dt);
-for(const r of projectiles){if(r.kind==='homingMissile'){updateBreakerMissile(r,dt);continue;}if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'||r.kind==='cycloneShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;r.life-=dt;
+for(const r of projectiles){if(r.kind==='yokaiFlame'){updateYokaiProjectile(r,dt);continue;}if(r.kind==='homingMissile'){updateBreakerMissile(r,dt);continue;}if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'||r.kind==='cycloneShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;r.life-=dt;
  if((r.gold||r.bluePierce)&&r.kind==='piercing'&&r.life>0){
   const age=r.startLife-r.life;
   if(age>=(r.nextFlightSound??.09)){
@@ -1348,7 +1351,7 @@ for(const m of mobs){if(m.alive&&(rainHolds(m)||graspHolds(m)))continue;if(!m.al
  if(time<(m.strikeEnd||0))m.facing=m.strikeFacing;
 }
 const touchesPlayer=oni?updateOniStrike(m,oni,dt):m.hurt<=0&&m.stun<=0&&immune<=0&&Math.abs(m.x-p.x)<32&&Math.abs(m.y-p.y)<42;
-if(touchesPlayer){if(!oni&&mobArt){m.strikeEnd=time+.4;m.strikeFacing=m.facing=Math.sign(p.x-m.x)||-1;}const dmg=Math.ceil(absorbIceDamage(incomingDamage(m.touch)));p.hp-=dmg;recordAdventurerHit(dmg);immune=1.2;showPlayerDamage(dmg);if(p.hp<=0){p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{loadMap(p.map);msg(fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!');}break;}}}updateWeaponIdle(dt);updateDruidIdle(dt);updateDruidGarden(dt);updateDruidLink(dt);collectDrops(dt);cam=cameraForPlayer();for(const f of floats){f.y-=40*dt;f.t-=dt;}floats=floats.filter(f=>f.t>0);if(kingFight)mobs=mobs.filter(m=>m.king||m.alive||m.death>0);refreshKingHUD();saveTimer+=dt;if(saveTimer>3){save();saveTimer=0;}hud();}
+if(touchesPlayer){if(!oni&&mobArt){m.strikeEnd=time+.4;m.strikeFacing=m.facing=Math.sign(p.x-m.x)||-1;}const dmg=Math.ceil(absorbIceDamage(incomingDamage(m.touch)));p.hp-=dmg;recordAdventurerHit(dmg);immune=1.2;showPlayerDamage(dmg);if(p.hp<=0){p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{loadMap(p.map);msg(fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!');}break;}}}updateWeaponIdle(dt);updateDruidIdle(dt);if(typeof updateYokaiIdle==='function')updateYokaiIdle(dt);if(typeof updateYokaiEffects==='function')updateYokaiEffects(dt);updateDruidGarden(dt);updateDruidLink(dt);collectDrops(dt);cam=cameraForPlayer();for(const f of floats){f.y-=40*dt;f.t-=dt;}floats=floats.filter(f=>f.t>0);if(kingFight)mobs=mobs.filter(m=>m.king||m.alive||m.death>0);refreshKingHUD();saveTimer+=dt;if(saveTimer>3){save();saveTimer=0;}hud();}
 loadMap(p.map);
 
 const WARM={'#a8cbbb':'#c3cfa3','#afd0bb':'#d0d6a3','#b8d5bf':'#d8dcad','#c1d9bd':'#e0dfb1','#caddbe':'#e7dfb4','#d1dfbd':'#eee2b8','#315f55':'#6d6c48','#44816a':'#8c9155','#76a66f':'#b5bc6e','#65958b':'#a1a57b','#78a999':'#b2b48a','#8abb9e':'#c6c697','#a3c367':'#c9c36e'};
@@ -2195,8 +2198,10 @@ function drawThrownStone(r){
  ctx.restore();
 }
 function drawAdventureObjects(){drawJobCombat();
+ if(typeof drawYokaiEffects==='function')drawYokaiEffects();
  const marked=new Set();
  for(const projectile of projectiles){
+ if(projectile.kind==='yokaiFlame'){drawYokaiProjectile(projectile);continue;}
  if(projectile.kind==='homingMissile'){
   const m=projectile.target;
   if(m?.alive&&!marked.has(m)){

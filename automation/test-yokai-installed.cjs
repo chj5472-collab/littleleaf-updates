@@ -16,6 +16,7 @@ async function exerciseYokaiRuntime(){
  expect(currentJobName(p)==='요괴술사','The class name reaches the actual character state');
  expect(activeJobSkills().join(',')==='magicBolt,fireball,frostNova,meteor','The four mage spells remain available');
  expect(yokaiClip('basic').frames.length===12,'The approved twelve-frame basic motion is packaged');
+ expect(yokaiClip('idle')?.frames.length===8,'The approved eight-frame fox greeting is packaged');
  for(const motion of ['forward','ice','meteor'])expect(yokaiClip(motion)?.frames.length===6,'The dedicated '+motion+' motion has six frames');
  menuOpen='yokai-native-art';
  const images=yokaiEntryImages();
@@ -41,15 +42,34 @@ async function exerciseYokaiRuntime(){
    const [sx,sy,sw,sh,dx,dy,dw,dh]=body.args;
    expect(sx===rect.x&&sy===rect.y&&sw===rect.w&&sh===rect.h,motion+' renders frame '+expectedFrame+' at its actual cast time');
    // Derive the visible orb from the draw call, independently of the origin helpers.
-   const ox=dx+frame.orbAnchor.x*dw/sw,oy=dy+frame.orbAnchor.y*dh/sh,t=body.transform;
-   const x=t.a*ox+t.c*oy+t.e-240,y=t.b*ox+t.d*oy+t.f-400;
-   drawnOrb={local:{x:p.x+x,y:p.y+y},world:{x:p.x+x*fieldArtScale.player,y:p.y+y*fieldArtScale.player}};
+   if(frame.orbAnchor){
+    const ox=dx+frame.orbAnchor.x*dw/sw,oy=dy+frame.orbAnchor.y*dh/sh,t=body.transform;
+    const x=t.a*ox+t.c*oy+t.e-240,y=t.b*ox+t.d*oy+t.f-400;
+    drawnOrb={local:{x:p.x+x,y:p.y+y},world:{x:p.x+x*fieldArtScale.player,y:p.y+y*fieldArtScale.player}};
+   }else drawnOrb=null;
   }
   summary.rendered.push(motion);return hash>>>0;
  }
+ function paintAdventureFX(effect,count){
+  const sequence=YOKAI_ART.effects[effect],texture=YOKAI_ART.textures[sequence.imageId],calls=[];
+  const original=ctx.drawImage;
+  ctx.drawImage=function(image,...args){
+   if(image?.src?.endsWith('/'+texture.src))calls.push({args,width:image.naturalWidth,height:image.naturalHeight});
+   return original.call(this,image,...args);
+  };
+  try{drawAdventureObjects();}finally{ctx.drawImage=original;}
+  expect(calls.length===count,'The actual adventure renderer draws '+count+' '+effect+' sprites');
+  for(const {args,width,height} of calls){
+   const [sx,sy,sw,sh,,,dw,dh]=args;
+   expect(args.length===8&&args.every(Number.isFinite)&&sw>0&&sh>0&&dw>0&&dh>0&&sx>=0&&sy>=0&&sx+sw<=width&&sy+sh<=height,effect+' uses a valid decoded-image crop');
+   expect(sequence.frames.some(({sourceRect:r})=>r.x===sx&&r.y===sy&&r.w===sw&&r.h===sh),effect+' draws a packaged animation frame');
+  }
+  (summary.fx??={})[effect]=calls.length;
+ }
  const damage=damageMob,originalShoot=shoot,originalApply=applyJobSkill;
  const originalSpellArt=drawMageSpellArt,originalMeteorArt=drawMeteorArt;
- const hits=[],seen=new Set(),shots=[],releases=[],effects=[];
+ const originalAdvanceYokai=advanceYokaiAttack,originalSound=leafSound.play;
+ const hits=[],seen=new Set(),shots=[],releases=[],effects=[],births=[],sounds=[];
  damageMob=function(monster,kind,...args){
   const before=monster.hp,result=damage(monster,kind,...args);
   if(monster.yokaiTestId&&monster.hp<before){
@@ -71,22 +91,51 @@ async function exerciseYokaiRuntime(){
  drawMeteorArt=function(row,frame,x,y,...args){
   effects.push({asset:'meteor-'+row,frame,x,y});return originalMeteorArt(row,frame,x,y,...args);
  };
+ advanceYokaiAttack=function(cast){
+  const before=projectiles.length,result=originalAdvanceYokai(cast);
+  for(const flame of projectiles.slice(before))births.push({flame,x:flame.x,y:flame.y,elapsed:cast.elapsed});
+  return result;
+ };
+ leafSound.play=function(name,...args){sounds.push(name);return originalSound.call(this,name,...args);};
+ function aliveFlames(){return projectiles.filter(r=>r.kind==='yokaiFlame'&&r.life>0&&!r.finished);}
  function advance(seconds){
   while(seconds>1e-9){const dt=Math.min(.01,seconds);update(dt);seconds-=dt;for(const r of projectiles)if(r.life>0)seen.add(r);}
  }
- function until(condition,message,maxSeconds=2){
+ function until(condition,message,maxSeconds=3){
   for(let elapsed=0;elapsed<maxSeconds&&!condition();elapsed+=.01)advance(.01);
   expect(condition(),message);
  }
  function fixture(){
+  resetYokaiState();
   action=null;cool=0;skillCool=0;rockCool=0;jobCooldowns={};jobEvents=[];jobFX=[];projectiles=[];iceShield=null;meteorFires=[];
-  keys.clear();touchActions.clear();hits.length=0;seen.clear();shots.length=0;releases.length=0;effects.length=0;mobs=[];
+  keys.clear();touchActions.clear();hits.length=0;seen.clear();shots.length=0;releases.length=0;effects.length=0;births.length=0;sounds.length=0;mobs=[];
   p.x=WORLD/2;p.y=GROUND;p.vx=p.vy=0;p.dir=1;p.hp=maxHP();p.mp=maxMP();immune=9999;
   adventurerLandingTime=0;adventurerHitTime=0;playerHitFlashUntil=0;cam=cameraForPlayer();menuOpen=null;
  }
- function monster(id,offset){
+ function monster(id,offset,boss=false){
   const x=p.x+offset;
-  return {...spawn(x),x,home:x,y:GROUND,base:GROUND,hp:1e8,maxHP:1e8,alive:true,stun:9999,knock:0,yokaiTestId:id};
+  // This supported boss marker keeps a field hitbox and avoids unrelated king encounter AI.
+  return {...spawn(x),x,home:x,y:GROUND,base:GROUND,hp:1e8,maxHP:1e8,alive:true,stun:9999,knock:0,boss,yokaiTestId:id};
+ }
+ function beginVolley(){
+  beginAttack('basic');
+  expect(action?.yokaiBasic,'The actual basic control starts the yokai attack');
+  const cast=action;
+  expect(cast.emissionAt>.2&&cast.emissionAt<cast.duration,'The orb animation delays projectile release');
+  advance(cast.emissionAt-.001);
+  expect(projectiles.length===0&&births.length===0&&hits.length===0,'The windup has no projectile or premature damage');
+  paint('basic',false,7);
+  expect(imageCalls.some(call=>call.src.endsWith('/'+YOKAI_ART.textures[YOKAI_ART.effects.orbCharge.imageId].src)),'The delayed orb charge reaches the actual renderer');
+  advance(.002);paint('basic',false,8);
+  const volley=aliveFlames();
+  expect(volley.length===3&&projectiles.length===3&&births.length===3&&shots.length===0,'One release emits exactly three ghostflames');
+  expect(new Set(volley.map(r=>r.group)).size===1,'All three flames share one targeting decision');
+  for(const birth of births){
+   near(birth.x,drawnOrb.world.x,'The ghostflame starts at the visible orb x');
+   near(birth.y,drawnOrb.world.y,'The ghostflame starts at the visible orb y');
+   expect(birth.elapsed>=cast.emissionAt&&birth.elapsed<=cast.emissionAt+.002,'The ghostflame launches at the ninth animation frame');
+  }
+  return {cast,volley};
  }
  try{
   fixture();summary.frontHash=paint('front',true);paint('side');
@@ -99,16 +148,59 @@ async function exerciseYokaiRuntime(){
    advance(.1);paint(motion);expect(p.equipment.weapon==='orb',motion+' preserves the orb');
   }
 
-  fixture();const target=monster('ordinary',420);mobs=[target];
-  beginAttack('basic');
-  expect(action?.kind==='basic'&&action.staffBolt,'Basic attack uses the existing orb firing logic');
-  advance(.1);expect(projectiles.length===0&&hits.length===0,'The orb fires after its normal windup');paint('basic');
-  until(()=>seen.size===1,'The basic attack releases its ordinary orb bolt');
-  const bolt=[...seen][0];
-  expect(bolt.kind==='bolt'&&bolt.staffBolt&&bolt.purple,'The existing purple orb projectile is used');
-  until(()=>hits.length===1,'The ordinary orb bolt actually hits its target');advance(.8);
-  expect(seen.size===1&&hits.length===1&&hits[0].target==='ordinary'&&hits[0].kind==='bolt'&&hits[0].loss>0,'One basic attack produces exactly one ordinary orb hit');
-  summary.combat.push({case:'ordinary-orb',projectiles:seen.size,hits:hits.length});
+  fixture();const ordinary=monster('ordinary',190),boss=monster('boss',440,true),another=monster('another',570);
+  mobs=[ordinary,another,boss];
+  const prioritized=beginVolley();
+  expect(prioritized.volley.every(r=>r.target===boss&&r.group.target===boss),'Every flame prioritizes the same farther boss');
+  const samples=prioritized.volley.map(r=>[{x:r.x,y:r.y}]);
+  for(let sample=0;sample<2;sample++){
+   advance(.08);
+   prioritized.volley.forEach((r,index)=>samples[index].push({x:r.x,y:r.y}));
+  }
+  expect(hits.length===0,'The three flames travel before contacting their target');
+  paintAdventureFX('ghostflame',3);
+  for(const [a,b,c] of samples){
+   const ux=b.x-a.x,uy=b.y-a.y,vx=c.x-b.x,vy=c.y-b.y;
+   expect(Math.hypot(ux,uy)>1&&Math.hypot(vx,vy)>1,'Each ghostflame visibly travels');
+   expect(Math.abs(ux*vy-uy*vx)/Math.hypot(ux,uy)/Math.hypot(vx,vy)>.005,'Each ghostflame changes direction along a curve');
+  }
+  until(()=>hits.length===3,'All three travelling flames contact the boss');
+  paintAdventureFX('impact',3);advance(.9);
+  expect(hits.length===3&&seen.size===3&&births.length===3,'One basic attack creates exactly three individual hits');
+  expect(hits.every(hit=>hit.target==='boss'&&hit.kind==='basic'&&hit.loss>0),'Only the selected boss takes the three hits');
+  expect(ordinary.hp===ordinary.maxHP&&another.hp===another.maxHP,'Other monsters cannot intercept the shared-target volley');
+  summary.combat.push({case:'curved-boss-volley',projectiles:seen.size,hits:hits.length});
+
+  fixture();const first=monster('first',350),survivor=monster('survivor',550);first.hp=1;mobs=[survivor,first];
+  const retargeted=beginVolley();
+  expect(retargeted.volley.every(r=>r.target===first),'Without a boss, every flame selects the nearest living enemy');
+  until(()=>!first.alive,'The first actual flame defeats the initial target');
+  const remaining=retargeted.volley.filter(r=>!r.finished);
+  expect(remaining.length===2&&remaining.every(r=>r.target===survivor&&r.group.target===survivor),'The two surviving flames retarget together after the actual kill');
+  until(()=>hits.length===3,'The retargeted volley completes all three contacts');advance(.9);
+  expect(hits.length===3&&seen.size===3&&births.length===3&&hits.filter(hit=>hit.target==='first').length===1&&hits.filter(hit=>hit.target==='survivor').length===2,'Retargeting neither loses nor duplicates a flame');
+  summary.combat.push({case:'retarget-after-kill',projectiles:seen.size,hits:hits.length});
+
+  fixture();advance(4.99);
+  expect(!yokaiPose().idle&&!sounds.includes('yokaiFox'),'The fox waits for the five-second idle delay');
+  advance(.02);expect(yokaiPose().idle,'The fox greeting begins after standing still');
+  const greeting=yokaiClip('idle'),greetingSeconds=yokaiSequenceDuration(greeting)/1000;
+  let frameStart=0;
+  for(let frame=0;frame<8;frame++){
+   advance(5+(frameStart+greeting.frames[frame].durationMs/2)/1000-yokaiIdleTime);
+   expect(yokaiPose().idle,'The greeting remains active through its complete sequence');paint('idle',false,frame);
+   frameStart+=greeting.frames[frame].durationMs;
+  }
+  advance(5+greetingSeconds+.01-yokaiIdleTime);
+  expect(!yokaiPose().idle&&yokaiIdleTime<.1&&sounds.filter(name=>name==='yokaiFox').length===1,'The fox greeting completes once and disappears');paint('side');
+  advance(4.8);expect(!yokaiPose().idle&&sounds.filter(name=>name==='yokaiFox').length===1,'A completed greeting waits before appearing again');
+  advance(.3);expect(yokaiPose().idle&&sounds.filter(name=>name==='yokaiFox').length===2,'A later idle period starts a new greeting once');
+  keys.add(bindings.right);advance(.04);keys.clear();
+  expect(!yokaiPose(p.vx?1:0).idle&&yokaiIdleTime===0,'Moving immediately cancels the fox greeting');paint('walk');
+  fixture();advance(5.1);expect(yokaiPose().idle,'The fox can appear after another quiet period');
+  beginAttack('basic');advance(.01);
+  expect(action?.yokaiBasic&&!yokaiPose(0,action).idle&&yokaiIdleTime===0,'Attacking immediately dismisses the fox');paint('basic');
+  summary.idle='eight rendered frames, delayed, completed once, cancelled on movement and attack';
 
   for(const [skill,motion,releaseFrame,shotKind,dir] of [
    ['magicBolt','forward',4,'lightning',1],['fireball','forward',4,'fireball',-1],
@@ -151,7 +243,8 @@ async function exerciseYokaiRuntime(){
   fixture();save();menuOpen='yokai-native-complete';return summary;
  }finally{
   damageMob=damage;shoot=originalShoot;applyJobSkill=originalApply;
-  drawMageSpellArt=originalSpellArt;drawMeteorArt=originalMeteorArt;g.drawImage=originalDraw;
+  drawMageSpellArt=originalSpellArt;drawMeteorArt=originalMeteorArt;
+  advanceYokaiAttack=originalAdvanceYokai;leafSound.play=originalSound;g.drawImage=originalDraw;
  }
 }
 
@@ -189,7 +282,7 @@ async function verify(executablePath){
    results.push(await page.evaluate(exerciseYokaiRuntime));
   }
   assert.notEqual(results[0].frontHash,results[1].frontHash,'The two genders render distinct approved characters');
-  console.log('PASS installed yokai cards, basic motions, one orb hit, dedicated six-frame mage casts and visible-orb release origins:',JSON.stringify(results));
+  console.log('PASS installed yokai cards, curved triple flames, shared boss/retarget decisions, fox greeting, dedicated mage casts and visible-orb release origins:',JSON.stringify(results));
 
   const switched=await page.evaluate(()=>{
    const expect=(ok,message)=>{if(!ok)throw Error(message);};
@@ -198,16 +291,18 @@ async function verify(executablePath){
    const second=JSON.parse(JSON.stringify(readCharacterSlot(originalSlot,true)));
    second.custom.name='전환검증';second.custom.gender='male';second.p.secondJob=null;
    localStorage.setItem(characterSlotKey(otherSlot),JSON.stringify(second));
-   mobs=[];projectiles=[];beginAttack('basic');
+   resetYokaiState();mobs=[];projectiles=[];beginAttack('basic');
    for(let i=0;i<80&&!projectiles.length;i++)update(.01);
-   expect(projectiles.length===1&&projectiles[0].kind==='bolt','The source character has one ordinary bolt before switching');
+   const departing=projectiles.filter(r=>r.kind==='yokaiFlame'&&r.life>0);
+   expect(departing.length===3,'The source character has a live volley before switching');
    activateCharacterSlot(otherSlot);
    expect(!isYokai()&&p.secondJob==null,'The second saved character is restored');
-   expect(projectiles.length===0,'The existing character-switch cleanup clears the projectile');
+   expect(projectiles.length===0&&yokaiVolleys.size===0&&yokaiImpacts.length===0&&yokaiIdleTime===0,'Character switching clears the volley, effects and fox state');
+   expect(departing.every(r=>r.finished&&r.life===0),'Previously travelling flames are invalidated');
    activateCharacterSlot(originalSlot);
    expect(isYokai()&&p.equipment.weapon==='orb'&&custom.gender==='female','Returning restores the saved female orb class');
    expect(projectiles.length===0,'Returning does not revive the previous attack');
-   save();menuOpen='yokai-restart';return {job:p.secondJob,gender:custom.gender,cleared:1};
+   save();menuOpen='yokai-restart';return {job:p.secondJob,gender:custom.gender,cleared:departing.length};
   });
   console.log('PASS installed yokai actual character-slot switching and in-flight cleanup:',JSON.stringify(switched));
   await app.close();app=null;page=await launch();
@@ -216,9 +311,9 @@ async function verify(executablePath){
   await page.waitForFunction(()=>started&&isYokai()&&custom.gender==='female'&&!window.leafLoading);
   const resumed=await page.evaluate(async()=>{
    await Promise.all(yokaiEntryImages().map(image=>image.decode()));
-   return {job:p.secondJob,name:currentJobName(p),gender:custom.gender,weapon:p.equipment.weapon,skills:activeJobSkills(),projectiles:projectiles.length};
+   return {job:p.secondJob,name:currentJobName(p),gender:custom.gender,weapon:p.equipment.weapon,skills:activeJobSkills(),projectiles:projectiles.length,volleys:yokaiVolleys.size,impacts:yokaiImpacts.length};
   });
-  assert.deepEqual(resumed,{job:'yokai',name:'요괴술사',gender:'female',weapon:'orb',skills:['magicBolt','fireball','frostNova','meteor'],projectiles:0});
+  assert.deepEqual(resumed,{job:'yokai',name:'요괴술사',gender:'female',weapon:'orb',skills:['magicBolt','fireball','frostNova','meteor'],projectiles:0,volleys:0,impacts:0});
   assert.deepEqual(errors,[],'The installed yokai class must not emit runtime or resource errors');
   console.log('PASS installed yokai full restart, saved class/gender/orb, retained mage spells and clean transient state:',JSON.stringify(resumed));
  }finally{

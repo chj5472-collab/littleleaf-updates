@@ -6,7 +6,7 @@ const JOBS={
 };
 JOBS.water={name:'탄지로',weapon:'흑도',armor:'청류 대원복',def:2,hp:120,growth:4,color:'#80d6eb',description:'물결을 두른 검으로 싸우는 검객.',skills:['waterSurface', 'waterWheel', 'waterDance', 'waterTide', 'waterRain']};
 JOBS.fighter={name:'격투가',armor:'격투 수련복',def:2,hp:130,growth:5,color:'#ecd0a1',description:'주먹과 발을 쓰며 순보로 적의 빈틈을 파고드는 근접 전투.',skills:['fistChain','solidBody','galeKick','flashStep','skybreaker']};
-JOBS.mage.advancements={elementalMaster:{name:'엘리멘탈 마스터'},druid:{name:'드루이드'},scholar:{name:'마도학자'},yokai:{name:'요괴술사',description:'요괴와 교감하는 오브 마법사입니다. 전용 외형과 기본 동작으로 모험하며 마법사 1차 스킬을 이어 사용합니다.'}};
+JOBS.mage.advancements={elementalMaster:{name:'엘리멘탈 마스터'},druid:{name:'드루이드'},scholar:{name:'마도학자'},yokai:{name:'요괴술사',description:'오브에서 나온 도깨비불 3개가 곡선을 그리며 같은 적을 추적합니다. 보스를 우선하며 대상이 쓰러지면 다른 적을 추적합니다. 대기 중 나타난 구미호를 한 번 쓰다듬어 보내 줍니다.'}};
 function isElementalMaster(){return p.job==='mage'&&p.secondJob==='elementalMaster';}
 function isScholar(){return p.job==='mage'&&p.secondJob==='scholar';}
 function isDruid(){return p.job==='mage'&&p.secondJob==='druid';}

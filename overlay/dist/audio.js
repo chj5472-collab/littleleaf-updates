@@ -295,6 +295,23 @@ const leafSound=(()=>{
    tone(88,at+.12,.28,.018,'sine',effects,.05);
    tone(95,at+.25,.22,.014,'sine',effects,.04);
    return;
+  case 'yokaiCharge':
+   noiseBurst(at,.26,650,.04,'bandpass',.05,1450,2100);
+   for(const [i,note] of [69,76,81].entries())tone(note,at+i*.06,.24,.03,'sine',effects,.035);
+   return;
+  case 'yokaiLaunch':
+   lowImpact(at,.15,480,1150,.075);
+   noiseBurst(at,.18,1900,.045,'bandpass',.025,3400,900);
+   for(const [i,note] of [88,93,100].entries())tone(note,at+i*.025,.12,.026,'sine',effects,.01);
+   return;
+  case 'yokaiImpact':
+   lowImpact(at,.10,420,150,.075);
+   noiseBurst(at,.07,2300,.045,'bandpass',.008,3300,1000);
+   tone(88,at+.01,.14,.025,'sine',effects,.012);
+   return;
+  case 'yokaiFox':
+   for(const [i,note] of [88,95,100].entries())tone(note,at+i*.075,.23,.022,'sine',effects,.025);
+   return;
   case 'vortexGate':
    lowImpact(at,.34,132,47,.19);
    noiseBurst(at,.29,430,.11,'bandpass',.055,1540,380);

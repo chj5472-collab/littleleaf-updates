@@ -1,6 +1,10 @@
-// 요괴술사 appearance release: the existing orb combat and mage skills keep their behavior.
-// Packaged frame metadata supplies foot and orb anchors without a runtime fetch.
+// 요괴술사: orb poses, the fox greeting, and three shared-target ghostflames.
+// Frame metadata is packaged separately so the desktop file:// build needs no fetch.
 const yokaiImages = new Map();
+const yokaiVolleys = new Set();
+const yokaiImpacts = [];
+let yokaiIdleTime = 0;
+let yokaiGeneration = 0;
 
 function yokaiGender(gender = custom.gender) { return gender === 'female' ? 'female' : 'male'; }
 function yokaiMotionName(motion) {
@@ -61,24 +65,52 @@ function paintYokaiSequence(g, sequence, index, displayHeight, opacity = 1, useF
  return true;
 }
 
-// Appearance selection is stateless; keep the map/character reset entry point.
-function resetYokaiState() {}
+function resetYokaiState() {
+ yokaiIdleTime = 0;
+ yokaiGeneration++;
+ for (const group of yokaiVolleys) {
+  group.cancelled = true;
+  for (const flame of group.members) { flame.life = 0; flame.finished = true; }
+  group.members.clear();
+ }
+ yokaiVolleys.clear();
+ yokaiImpacts.length = 0;
+}
+function updateYokaiIdle(dt) {
+ if (!isYokai() || p.hp <= 0 || action || p.vx || p.vy || adventurerLandingTime > 0 ||
+  time < playerHitFlashUntil || (typeof adventurerHitTime !== 'undefined' && adventurerHitTime > 0)) {
+  yokaiIdleTime = 0;
+  return;
+ }
+ const delay = (YOKAI_ART.runtimeIdleDelayMs || 5000) / 1000;
+ const length = yokaiSequenceDuration(yokaiClip('idle')) / 1000;
+ const period = delay + length, before = yokaiIdleTime, next = before + Math.max(0, dt);
+ // One greeting per complete idle cycle, including an update that crosses the whole greeting.
+ if (Math.floor((next - delay) / period) > Math.floor((before - delay) / period)) leafSound.play('yokaiFox');
+ yokaiIdleTime = next % period;
+}
 function yokaiPose(walk = 0, pose = null) {
  if (pose) {
-  const motion = yokaiMotionName(pose.kind), clip = yokaiClip(motion) || yokaiClip('side');
+  const motion = pose.yokaiBasic ? 'basic' : yokaiMotionName(pose.kind);
+  const clip = yokaiClip(motion) || yokaiClip('side');
   const elapsed = Math.max(0, pose.elapsed || 0) * yokaiSequenceDuration(clip) / Math.max(.001, pose.duration || .42);
-  return {clip, motion, frame:yokaiFrameAt(clip, elapsed), elapsed};
+  return {clip, motion, frame:yokaiFrameAt(clip, elapsed), idle:false, elapsed};
  }
  if (p.vy || adventurerLandingTime > 0) {
   const frame = adventurerLandingTime > 0 ? (adventurerLandingTime > .05 ? 6 : 7) :
    p.vy < -610 ? 0 : p.vy < -540 ? 1 : p.vy < -300 ? 2 : p.vy < -80 ? 3 : p.vy < 160 ? 4 : 5;
-  return {clip:yokaiClip('jump'), motion:'jump', frame, elapsed:0};
+  return {clip:yokaiClip('jump'), motion:'jump', frame, idle:false, elapsed:0};
  }
  if (walk) {
   const clip = yokaiClip('walk'), elapsed = Math.abs(walk) / 12 * 1000;
-  return {clip, motion:'walk', frame:yokaiFrameAt(clip, elapsed, true), elapsed};
+  return {clip, motion:'walk', frame:yokaiFrameAt(clip, elapsed, true), idle:false, elapsed};
  }
- return {clip:yokaiClip('side'), motion:'side', frame:0, elapsed:0};
+ const elapsed = yokaiIdleTime * 1000 - (YOKAI_ART.runtimeIdleDelayMs || 5000);
+ if (elapsed >= 0) {
+  const clip = yokaiClip('idle');
+  return {clip, motion:'idle', frame:yokaiFrameAt(clip, elapsed), idle:true, elapsed};
+ }
+ return {clip:yokaiClip('side'), motion:'side', frame:0, idle:false, elapsed:0};
 }
 function yokaiLocalAnchor(sequence, index, name, displayHeight) {
  const frame = yokaiFrame(sequence, index);
@@ -88,6 +120,20 @@ function yokaiLocalAnchor(sequence, index, name, displayHeight) {
  const unit = displayHeight / (frame.referenceHeight || sequence.referenceHeight);
  return {x:(anchor.x - foot.x) * unit, y:(anchor.y - foot.y) * unit};
 }
+function drawYokaiCharge(g, state, height) {
+ if (state.motion !== 'basic' || state.frame < 6 || state.frame > 9) return;
+ const sequence = YOKAI_ART.effects.orbCharge, frame = yokaiFrame(state.clip, state.frame);
+ if (!sequence || !frame) return;
+ const local = yokaiLocalAnchor(state.clip, state.frame, 'orbAnchor', height);
+ const diameter = frame.orbDiameter ? frame.orbDiameter * height / (frame.referenceHeight || state.clip.referenceHeight) : height * .14;
+ const elapsed = Math.max(0, state.elapsed - state.clip.frames.slice(0, 6).reduce((sum, f) => sum + f.durationMs, 0));
+ g.save();
+ // This approved effect includes an orb core: lighten the painted orb instead of covering its charged frame.
+ g.globalCompositeOperation = 'screen';
+ g.translate(local.x, local.y);
+ paintYokaiSequence(g, sequence, yokaiFrameAt(sequence, elapsed), diameter, .9, false);
+ g.restore();
+}
 function drawFieldYokai(g, x, y, scale, walk = 0, pose = null) {
  if (!isYokai()) return false;
  const state = yokaiPose(walk, pose), height = (YOKAI_ART.displayHeight || 124) * scale / .85;
@@ -95,11 +141,9 @@ function drawFieldYokai(g, x, y, scale, walk = 0, pose = null) {
  g.translate(x, y);
  g.scale(pose?.dir ?? p.dir, 1);
  paintYokaiSequence(g, state.clip, state.frame, height);
- if (pose?.kind === 'basic' && pose.staffBolt) {
-  const frame = Math.min(5, Math.max(0, Math.floor(6 * (pose.elapsed || 0) / Math.max(.001, pose.duration))));
-  drawStaffCast(g, frame, custom.gender === 'female', scale);
- }
+ drawYokaiCharge(g, state, height);
  g.restore();
+ // Keep this character selected while the preload is still resolving.
  return true;
 }
 function drawYokaiFront(g, x, y, scale) {
@@ -120,15 +164,196 @@ function yokaiBasicGem(frame, female) {
  const point = yokaiLocalAnchor(yokaiClip('basic', female ? 'female' : 'male'), yokaiBasicFrame(frame), 'orbAnchor', 124);
  return [point.x, -point.y];
 }
-function yokaiCastOrigin(direction, frame = 4) {
- return yokaiAnchorOrigin('forward', frame, direction);
-}
+function yokaiCastOrigin(direction, frame = 4) { return yokaiAnchorOrigin('forward', frame, direction); }
 function yokaiMeteorOrigin(pose) {
  const clip = yokaiClip('meteor');
  const index = yokaiFrameAt(clip, (pose.elapsed || 0) * yokaiSequenceDuration(clip) / Math.max(.001, pose.duration));
  // Meteor sigils already render inside drawPlayerArt's scale transform.
  return yokaiAnchorOrigin('meteor', index, pose.dir, false);
 }
-function yokaiRockOrigin(direction) {
- return yokaiAnchorOrigin('rock', 4, direction, true, custom.gender, 'projectileAnchor');
+function yokaiRockOrigin(direction) { return yokaiAnchorOrigin('rock', 4, direction, true, custom.gender, 'projectileAnchor'); }
+
+function yokaiBasicHitPower(power, interval, duration = .72) {
+ const seconds = Number.isFinite(interval) && interval > 0 ? Math.max(.05, interval) : .48;
+ // The longer hand/orb animation has the same sustained damage as the equipped orb.
+ return Math.max(0, Number(power) || 0) * Math.max(seconds, duration) / seconds / 3;
+}
+function startYokaiAttack(a) {
+ if (!isYokai() || p.equipment?.weapon !== 'orb' || a?.kind !== 'basic') return false;
+ const clip = yokaiClip('basic'), duration = yokaiSequenceDuration(clip) / 1000;
+ const emitFrame = Math.min(clip.frames.length - 1, Math.max(0, Math.floor(clip.emitFrame ?? 8)));
+ const emissionAt = clip.frames.slice(0, emitFrame).reduce((sum, frame) => sum + frame.durationMs, 0) / 1000;
+ const range = equippedWeapon()?.range;
+ Object.assign(a, {yokaiBasic:true, hit:true, duration, emissionAt, yokaiFired:false,
+  yokaiGeneration, yokaiMap:p.map, yokaiOwner:p, yokaiGender:yokaiGender(), yokaiEmitFrame:emitFrame,
+  yokaiRange:Number.isFinite(range) && range > 0 ? range : 720,
+  yokaiAmount:yokaiBasicHitPower(damage('basic'), attackInterval(), duration)});
+ yokaiIdleTime = 0;
+ leafSound.play('yokaiCharge');
+ return true;
+}
+function yokaiLiveTarget(target) { return !!target && target.alive && (target.hp == null || target.hp > 0); }
+function yokaiBoss(target) { return !!(target.king || target.boss || target.isBoss); }
+function yokaiChooseTarget(group) {
+ let chosen = null, bestDistance = Infinity, boss = false;
+ for (const monster of mobs) {
+  if (!yokaiLiveTarget(monster)) continue;
+  const distance = Math.hypot(monster.x - group.origin.x, monster.y - group.origin.y);
+  if (distance > group.range) continue;
+  const isBoss = yokaiBoss(monster);
+  if (!chosen || (isBoss && !boss) || (isBoss === boss && distance < bestDistance)) {
+   chosen = monster; bestDistance = distance; boss = isBoss;
+  }
+ }
+ return chosen;
+}
+function yokaiResolveTarget(group) {
+ if (group.cancelled) return null;
+ if (yokaiLiveTarget(group.target) && mobs.includes(group.target)) return group.target;
+ const next = yokaiChooseTarget(group);
+ if (next !== group.target) {
+  group.target = next;
+  group.revision++;
+  // Retarget the complete surviving volley together, even before each flame's next update.
+  for (const flame of group.members) flame.target = next;
+ }
+ return next;
+}
+function yokaiAim(target) { return {x:target.x, y:target.y - monsterHitHeight(target) * .52}; }
+function yokaiPlanCurve(flame, target) {
+ const end = target ? yokaiAim(target) : {x:flame.group.origin.x + flame.dir * flame.group.range, y:flame.group.release.y};
+ const dx = end.x - flame.x, dy = end.y - flame.y, distance = Math.max(1, Math.hypot(dx, dy));
+ const axis = {x:dx / distance, y:dy / distance};
+ const normal = {x:-axis.y * (Math.sign(axis.x) || 1), y:Math.abs(axis.x)};
+ const arc = Math.min(142, Math.max(44, distance * .24));
+ const firstBend = flame.lane === 0 ? -arc * .4 : arc * flame.lane;
+ const secondBend = flame.lane === 0 ? arc * .4 : arc * flame.lane;
+ let first = {x:flame.x + dx * .26 + normal.x * firstBend,
+  y:flame.y + dy * .26 + normal.y * firstBend};
+ if (flame.curve && Math.hypot(flame.vx, flame.vy) > .01) {
+  const speed = Math.hypot(flame.vx, flame.vy), reach = Math.min(100, distance * .28);
+  // A new curve begins at the current position and keeps the incoming tangent.
+  first = {x:flame.x + flame.vx / speed * reach, y:flame.y + flame.vy / speed * reach};
+ }
+ flame.curve = {start:{x:flame.x, y:flame.y}, first, axis, normal, distance, secondBend,
+  elapsed:0, duration:Math.max(.22, Math.min(1.25, distance / 820 + .13)), end};
+ flame.revision = flame.group.revision;
+}
+function advanceYokaiAttack(a) {
+ if (!a?.yokaiBasic || a.yokaiFired || a.yokaiGeneration !== yokaiGeneration ||
+  a.yokaiMap !== p.map || a.yokaiOwner !== p || !isYokai() || p.hp <= 0 || (a.elapsed || 0) + 1e-7 < a.emissionAt) return;
+ a.yokaiFired = true;
+ const release = yokaiAnchorOrigin('basic', a.yokaiEmitFrame, a.dir, true, a.yokaiGender);
+ const group = {origin:{x:p.x, y:p.y}, release, range:a.yokaiRange, dir:a.dir,
+  map:p.map, owner:p, generation:yokaiGeneration, target:null, revision:0, cancelled:false, members:new Set()};
+ group.target = yokaiChooseTarget(group);
+ yokaiVolleys.add(group);
+ for (const lane of [-1, 0, 1]) {
+  const flame = {kind:'yokaiFlame', x:release.x, y:release.y, vx:a.dir * 820, vy:0,
+   dir:a.dir, lane, amount:a.yokaiAmount, life:3, startLife:3, age:0, finished:false,
+   group, target:group.target, revision:group.revision, trail:[], trailAt:0};
+  group.members.add(flame);
+  yokaiPlanCurve(flame, group.target);
+  projectiles.push(flame);
+ }
+ leafSound.play('yokaiLaunch');
+}
+function finishYokaiProjectile(flame) {
+ if (flame.finished) return;
+ flame.finished = true;
+ flame.life = 0;
+ flame.group.members.delete(flame);
+ if (!flame.group.members.size) yokaiVolleys.delete(flame.group);
+}
+function hitYokaiTarget(flame, target) {
+ if (flame.finished || !yokaiLiveTarget(target)) return;
+ const point = yokaiAim(target), group = flame.group;
+ finishYokaiProjectile(flame);
+ yokaiImpacts.push({x:point.x, y:point.y, age:0,
+  life:yokaiSequenceDuration(YOKAI_ART.effects.impact) / 1000, map:p.map, owner:p, generation:yokaiGeneration});
+ damageMob(target, 'basic', Math.sign(flame.vx) || flame.dir, flame.amount, 0, true);
+ leafSound.play('yokaiImpact');
+ if (!group.cancelled && group.members.size) yokaiResolveTarget(group);
+}
+function updateYokaiProjectile(flame, dt) {
+ if (flame.finished || flame.life <= 0) { finishYokaiProjectile(flame); return; }
+ const group = flame.group;
+ if (!isYokai() || p.hp <= 0 || group.cancelled || group.map !== p.map || group.owner !== p || group.generation !== yokaiGeneration) {
+  finishYokaiProjectile(flame); return;
+ }
+ let remaining = Math.min(Math.max(0, Number(dt) || 0), flame.life);
+ // Follow the actual curve when a slow frame spans a large distance; never test a chord through unrelated mobs.
+ do {
+  const target = yokaiResolveTarget(group);
+  flame.target = target;
+  if (flame.revision !== group.revision) yokaiPlanCurve(flame, target);
+  if (remaining <= 0) break;
+  const step = Math.min(1 / 60, remaining), oldX = flame.x, oldY = flame.y, curve = flame.curve;
+  flame.age += step;
+  flame.life -= step;
+  curve.elapsed += step;
+  const t = Math.min(1, curve.elapsed / curve.duration), s = 1 - t;
+  const end = target ? yokaiAim(target) : curve.end;
+  const second = {x:end.x - curve.axis.x * curve.distance * .26 + curve.normal.x * curve.secondBend,
+   y:end.y - curve.axis.y * curve.distance * .26 + curve.normal.y * curve.secondBend};
+  flame.x = s * s * s * curve.start.x + 3 * s * s * t * curve.first.x + 3 * s * t * t * second.x + t * t * t * end.x;
+  flame.y = s * s * s * curve.start.y + 3 * s * s * t * curve.first.y + 3 * s * t * t * second.y + t * t * t * end.y;
+  flame.vx = (flame.x - oldX) / step;
+  flame.vy = (flame.y - oldY) / step;
+  if (flame.age >= flame.trailAt) {
+   flame.trail.push({x:oldX, y:oldY});
+   if (flame.trail.length > 7) flame.trail.shift();
+   flame.trailAt = flame.age + .025;
+  }
+  if (target && yokaiLiveTarget(target) && segmentCrossesMonster(target, oldX, oldY, flame.x, flame.y, 5, 5)) {
+   hitYokaiTarget(flame, target); return;
+  }
+  if (t >= 1 || flame.life <= 1e-7) { finishYokaiProjectile(flame); return; }
+  remaining -= step;
+ } while (remaining > 1e-9);
+}
+function updateYokaiEffects(dt) {
+ if (!isYokai() || p.hp <= 0) {
+  if (yokaiVolleys.size || yokaiImpacts.length || yokaiIdleTime) resetYokaiState();
+  return;
+ }
+ for (const group of yokaiVolleys) {
+  if (group.map === p.map && group.owner === p && group.generation === yokaiGeneration) continue;
+  group.cancelled = true;
+  for (const flame of [...group.members]) finishYokaiProjectile(flame);
+ }
+ for (let i = yokaiImpacts.length - 1; i >= 0; i--) {
+  const effect = yokaiImpacts[i];
+  effect.age += Math.max(0, dt);
+  if (effect.age >= effect.life || effect.map !== p.map || effect.owner !== p || effect.generation !== yokaiGeneration) yokaiImpacts.splice(i, 1);
+ }
+}
+function drawYokaiProjectile(flame) {
+ if (flame.finished || flame.life <= 0) return;
+ const sequence = YOKAI_ART.effects.ghostflame;
+ ctx.save();
+ if (flame.trail.length > 1) {
+  ctx.strokeStyle = flame.lane === 0 ? 'rgba(184,140,255,.35)' : 'rgba(90,239,239,.32)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(flame.trail[0].x, flame.trail[0].y);
+  for (let i = 1; i < flame.trail.length; i++) ctx.lineTo(flame.trail[i].x, flame.trail[i].y);
+  ctx.lineTo(flame.x, flame.y);
+  ctx.stroke();
+ }
+ ctx.translate(flame.x, flame.y);
+ ctx.rotate(Math.atan2(flame.vy, flame.vx));
+ const emptyFade = flame.target ? 1 : Math.min(1, (flame.curve.duration - flame.curve.elapsed) / .12);
+ paintYokaiSequence(ctx, sequence, yokaiFrameAt(sequence, flame.age * 1000, true), sequence?.displayHeight || 28,
+  Math.max(0, Math.min(1, flame.life / .12, emptyFade)), false);
+ ctx.restore();
+}
+function drawYokaiEffects() {
+ const sequence = YOKAI_ART.effects.impact;
+ for (const effect of yokaiImpacts) {
+  ctx.save();
+  ctx.translate(effect.x, effect.y);
+  paintYokaiSequence(ctx, sequence, yokaiFrameAt(sequence, effect.age * 1000), sequence?.displayHeight || 42, 1, false);
+  ctx.restore();
+ }
 }
