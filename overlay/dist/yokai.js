@@ -1139,12 +1139,13 @@ function startNightParade(){
  const def=JOB_SKILLS.nightParade;
  for(const key of [0,1,2,3,4,5,yokaiGender()])paradeImage(key);
  const floor=platforms.filter(b=>p.x>=b.x&&p.x<=b.x+b.w&&b.y>=p.y-1).sort((a,b)=>a.y-b.y)[0];
- action={kind:'nightParade',elapsed:0,duration:5.52,hit:true,x:p.x+p.dir*35,dir:p.dir,ground:floor?.y??GROUND,map:p.map};
- p.mp-=def.mp;jobCooldowns.nightParade=def.cd;leafSound.play('paradeGate');return true;
+ action={kind:'nightParade',cutin:true,wait:0,elapsed:0,duration:5.52,hit:true,x:p.x+p.dir*35,dir:p.dir,ground:floor?.y??GROUND,map:p.map};
+ p.mp-=def.mp;jobCooldowns.nightParade=def.cd;
+ playUltimateCutin(action,'assets/yokai/'+yokaiGender()+'-parade.mp4');return true;
 }
 function advanceNightParade(a,old){
  if(a.map!==p.map||!isYokai()||p.hp<=0){a.duration=a.elapsed;return;}
- const cues=[[.92,'talismanPop'],[1.58,'paradeBell'],[1.97,'paradeHorde'],[2.77,'paradeHorde'],[3.53,'paradeHorde'],[4.5,'gobCrash'],[5.05,'paradeGate']];
+ const cues=[[.001,'paradeGate'],[.92,'talismanPop'],[1.58,'paradeBell'],[1.97,'paradeHorde'],[2.77,'paradeHorde'],[3.53,'paradeHorde'],[4.5,'gobCrash'],[5.05,'paradeGate']];
  for(const [at,name] of cues)if(old<at&&a.elapsed>=at)leafSound.play(name);
  for(const at of [2.1,2.48,2.86,3.24,3.62,4.5]){
   if(old>=at||a.elapsed<at)continue;
