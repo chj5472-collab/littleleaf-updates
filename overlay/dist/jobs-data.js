@@ -62,7 +62,10 @@ const fighterConditioning=()=>p.job==='fighter'?(p.jobSkills?.solidBody??0):0;
 const attackInterval=()=>(equippedWeapon()?.interval??.42)/(1+(statValue('dexterity')+fighterConditioning()*3)*(p.job==='fighter'?.012:0))/(energyPalmTime>0&&isQiMaster()?JOB_SKILLS.energyPalm.speed:1)/cardTempoSpeed()/(isDarkKnight()?1.5:1);
 const defense=()=>p.job?JOBS[p.job].def+(p.equipment.armor?2:0)+(equippedWeapon()?.def??0):0;
 const foxSkills=['foxSummon','foxGather'];
+const yokaiSkills=[...foxSkills,'kamaitachi','yokaiBond'];
 const JOB_SKILLS={
+ kamaitachi:{name:'가마이타치',icon:'yokai/kamaitachi-icon',min:30,max:1,mp:22,cd:9,type:'active',desc:()=>'낫족제비 세 마리가 각각 0.8초마다 다섯 번 벱니다. 보스에게 집중하고 쓰러진 적을 떠나 남은 타격을 이어갑니다.'},
+ yokaiBond:{name:'백귀의 유대',icon:'yokai/fox-icon',min:30,max:1,mp:0,cd:0,type:'passive',desc:()=>'상시 소환수 한 마리마다 소환수 공격력 +10%. 마스터 시 요괴술사 공격력 +10%.'},
  foxSummon:{name:'구미호 소환',icon:'yokai/fox-icon',min:30,max:3,mp:12,cd:2,type:'active',desc:()=>'세 꼬리 구미호를 소환합니다. 1레벨 여우불, 2레벨 칼날꼬리, 3레벨 구미옥을 익힙니다. 자동 전투에서 기본 할퀴기와 스킬을 번갈아 사용합니다.'},
  foxGather:{name:'집합',icon:'yokai/fx-orb-charge',min:30,max:1,mp:0,cd:1,type:'active',desc:()=>'소환수를 바라보는 방향 바로 앞으로 순간이동시킵니다.'},
  doubleAttack:{name:'더블 어택',min:10,max:5,mp:12,cd:1.1,type:'active',desc:r=>'적을 2회 베기 · 각 타격 공격력 '+Math.round((.7+.14*r)*100)+'%'},
@@ -160,9 +163,9 @@ const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','de
 let soulTimers=[], soulDrops=[], roarBuffTime=0;
 function soulRank(){return isDarkKnight()?(p.jobSkills?.soulHarvest||0):0;}
 const darkCutScale=1.5;
-function advancementSkills(){if(isYokai())return foxSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function advancementSkills(){if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
- if(isYokai()&&p.level>=30)return Math.max(0,1+3*(p.level-30)-(p.jobSkills?.foxSummon||0));
+ if(isYokai()&&p.level>=30)return Math.max(0,1+3*(p.level-30)-yokaiSkills.reduce((spent,id)=>spent+(id==='foxGather'?0:p.jobSkills?.[id]||0),0));
  if(isScholar()&&p.level>=30)return Math.max(0,Math.min(5,1+3*(p.level-30))-(p.jobSkills?.tailStar||0));
  if(isQiMaster())return qiPoints();
  if((!isWildcard()&&!isBreaker()&&!isDarkKnight()&&!isElementalMaster()&&!isDruid())||p.level<30)return 0;
@@ -193,7 +196,7 @@ function druidDewRank(){return isDruid()?Math.min(5,Math.max(0,Number(p.jobSkill
 function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+100*druidDewRank()+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()&&p.jobSkills?.impactLoad===5?Math.floor(hp*1.2):hp;}
 function druidBondRank(){return isDruid()?Math.max(0,Math.min(5,Math.floor(Number(p.jobSkills?.druidBond)||0))):0;}
 function druidSummonPower(){return basicPower()*(1+.06*druidBondRank());}
-function attackPowerMultiplier(){const rank=pistonRank();return (druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===5?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+(10+2*(p.jobSkills.deathRoar||0))/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function attackPowerMultiplier(){const rank=pistonRank();return (isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===5?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+(10+2*(p.jobSkills.deathRoar||0))/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
 function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()){

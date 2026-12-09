@@ -66,6 +66,7 @@ function paintYokaiSequence(g, sequence, index, displayHeight, opacity = 1, useF
 }
 
 function resetYokaiState() {
+ kamaitachiPack.length=0;
  if(fox){fox.cast=null;fox.shots=[];}
  yokaiIdleTime = 0;
  yokaiGeneration++;
@@ -315,6 +316,7 @@ function updateYokaiProjectile(flame, dt) {
 }
 function updateYokaiEffects(dt) {
  updateFox(dt);
+ updateKamaitachi(dt);
  if (!isYokai() || p.hp <= 0) {
   if (yokaiVolleys.size || yokaiImpacts.length || yokaiIdleTime) resetYokaiState();
   return;
@@ -352,6 +354,7 @@ function drawYokaiProjectile(flame) {
 }
 function drawYokaiEffects() {
  drawFox();
+ drawKamaitachi();
  const sequence = YOKAI_ART.effects.impact;
  for (const effect of yokaiImpacts) {
   ctx.save();
@@ -402,7 +405,7 @@ function updateFox(dt) {
    leafSound.play(cue);
    const m=fox.target;
    if(yokaiLiveTarget(m)&&Math.abs(m.x-fox.x)<70&&Math.abs(m.y-fox.y)<65)
-    damageMob(m,'basic',fox.dir,Math.max(1,Math.round(basicPower()*.55)),0,false);
+    damageMob(m,'basic',fox.dir,Math.max(1,Math.round(yokaiSummonPower()*.55)),0,false);
   }
   fox.frame=Math.min(3,Math.floor(fox.swing/.14));
   if(fox.swing>=.56){fox.needsBasic=false;fox.swing=0;fox.wait=.46;}
@@ -476,7 +479,7 @@ function advanceFoxMove(dt){
  cast.age+=dt;
  for(const [k,t] of move.cues.entries()){
   if(before>=t||cast.age<t)continue;
-  const dir=fox.dir,x=fox.x+dir*24,y=fox.y-31,power=basicPower();
+  const dir=fox.dir,x=fox.x+dir*24,y=fox.y-31,power=yokaiSummonPower();
   if(cast.i===0){
    for(const m of mobs)if(yokaiLiveTarget(m)&&segmentCrossesMonster(m,x,y,x+155*dir,y,4,20))foxDamage(m,power*.48,dir);
    if(k===0)leafSound.play('yokaiLaunch');
@@ -545,4 +548,72 @@ function drawFoxMagic(){
   else orb(s.x,s.y,31);
  }
  ctx.restore();
+}
+
+const kamaitachiPack=[];
+let weaselSheet;
+function yokaiSummonPower(){
+ const companions=[fox].filter(s=>s&&s.owner===p&&s.slot===activeCharacterSlot&&s.map===p.map);
+ return basicPower()*(1+(p.jobSkills?.yokaiBond?companions.length*.1:0));
+}
+function assignWeasels(){
+ const living=mobs.filter(yokaiLiveTarget);
+ const boss=living.filter(yokaiBoss).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
+ const count=new Map();
+ for(const w of kamaitachiPack){
+  if(w.remaining<=0)continue;
+  let next=boss||w.target;
+  if(!boss&&!living.includes(next)){
+   next=living.slice().sort((a,b)=>(count.get(a)||0)-(count.get(b)||0)||Math.abs(a.x-w.x)-Math.abs(b.x-w.x))[0];
+  }
+  if(next!==w.target){w.target=next;w.arrival=0;}
+  if(next){count.set(next,(count.get(next)||0)+1);w.x=next.x;w.y=yokaiAim(next).y;}
+ }
+}
+function castKamaitachi(){
+ if(!mobs.some(yokaiLiveTarget)){msg('주변에 공격할 몬스터가 없어요.');return false;}
+ const def=JOB_SKILLS.kamaitachi;
+ p.mp-=def.mp;jobCooldowns.kamaitachi=def.cd;
+ action={kind:'forwardCast',dir:p.dir,elapsed:0,duration:.36,hit:true};
+ for(let i=0;i<3;i++)kamaitachiPack.push({color:i,x:p.x,y:p.y-40,remaining:5,until:.8,arrival:0,impact:0,map:p.map,owner:p,slot:activeCharacterSlot});
+ assignWeasels();leafSound.play('weaselWind');return true;
+}
+function updateKamaitachi(dt){
+ if(!kamaitachiPack.length)return;
+ const first=kamaitachiPack[0];
+ if(!isYokai()||p.hp<=0||p.map!==first.map||p!==first.owner||activeCharacterSlot!==first.slot){kamaitachiPack.length=0;return;}
+ assignWeasels();
+ let struck=false;
+ for(const w of kamaitachiPack){
+  w.arrival+=dt;w.impact=Math.max(0,w.impact-dt);
+  if(!w.remaining||!w.target)continue;
+  w.until-=dt;
+  while(w.until<=1e-8&&w.remaining&&w.target){
+   const victim=w.target;
+   w.remaining--;w.until+=.8;w.impact=.24;struck=true;
+   damageMob(victim,'basic',Math.sign(victim.x-p.x)||1,Math.max(1,Math.round(basicPower()*.7)),0,false);
+   if(!yokaiLiveTarget(victim))assignWeasels();
+  }
+ }
+ if(struck)leafSound.play('weaselCut');
+ for(let i=kamaitachiPack.length-1;i>=0;i--){
+  const w=kamaitachiPack[i];if(!w.target||(!w.remaining&&!w.impact))kamaitachiPack.splice(i,1);
+ }
+}
+function drawKamaitachi(){
+ if(!kamaitachiPack.length)return;
+ if(!weaselSheet){weaselSheet=new Image();weaselSheet.src='assets/yokai/kamaitachi.webp';}
+ if(!weaselSheet.naturalWidth)return;
+ for(const w of kamaitachiPack){
+  const side=w.color===1?-1:1;
+  ctx.save();ctx.translate(w.x-side*18,w.y+(w.color-1)*17);ctx.scale(side,1);
+  const sprite=(row,col,x,y,width,height)=>ctx.drawImage(weaselSheet,col*112,row*84,112,84,x,y,width,height);
+  const arriving=w.arrival<.18;
+  const swing=w.impact>0||w.until<.15;
+  const frame=arriving?Math.min(3,Math.floor(w.arrival/.045)):swing?(w.impact>.14?2:w.impact>0?3:w.until<.075?1:0):3;
+  sprite(w.color*2+(swing&&!arriving?1:0),frame,-32,-21,47,35);
+  if(arriving)sprite(7,frame,-44,-16,53,29);
+  if(w.impact>0)sprite(6,Math.min(3,Math.floor((.24-w.impact)/.06)),2,-23,47,39);
+  ctx.restore();
+ }
 }

@@ -14,7 +14,7 @@ async function exerciseYokaiRuntime(){
  const gender=custom.gender,summary={gender,assets:0,rendered:[],combat:[],spells:[]};
  expect(isYokai()&&p.equipment.weapon==='orb','Native advancement selects the orb class');
  expect(currentJobName(p)==='요괴술사','The class name reaches the actual character state');
- expect(activeJobSkills().join(',')==='magicBolt,fireball,frostNova,meteor,foxSummon,foxGather','The four mage spells remain available');
+ expect(activeJobSkills().join(',')==='magicBolt,fireball,frostNova,meteor,foxSummon,foxGather,kamaitachi','The four mage spells remain available');
  expect(yokaiClip('basic').frames.length===12,'The approved twelve-frame basic motion is packaged');
  expect(yokaiClip('idle')?.frames.length===8,'The approved eight-frame fox greeting is packaged');
  for(const motion of ['forward','ice','meteor'])expect(yokaiClip(motion)?.frames.length===6,'The dedicated '+motion+' motion has six frames');
@@ -313,7 +313,7 @@ async function verify(executablePath){
    await Promise.all(yokaiEntryImages().map(image=>image.decode()));
    return {job:p.secondJob,name:currentJobName(p),gender:custom.gender,weapon:p.equipment.weapon,skills:activeJobSkills(),projectiles:projectiles.length,volleys:yokaiVolleys.size,impacts:yokaiImpacts.length};
   });
-  assert.deepEqual(resumed,{job:'yokai',name:'요괴술사',gender:'female',weapon:'orb',skills:['magicBolt','fireball','frostNova','meteor','foxSummon','foxGather'],projectiles:0,volleys:0,impacts:0});
+  assert.deepEqual(resumed,{job:'yokai',name:'요괴술사',gender:'female',weapon:'orb',skills:['magicBolt','fireball','frostNova','meteor','foxSummon','foxGather','kamaitachi'],projectiles:0,volleys:0,impacts:0});
   assert.deepEqual(errors,[],'The installed yokai class must not emit runtime or resource errors');
   console.log('PASS installed yokai full restart, saved class/gender/orb, retained mage spells and clean transient state:',JSON.stringify(resumed));
  }finally{
