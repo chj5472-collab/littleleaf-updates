@@ -1149,7 +1149,7 @@ function advanceNightParade(a,old){
  const cues=[[.001,'paradeGate'],[.92,'talismanPop'],[1.58,'paradeBell'],[1.97,'paradeHorde'],[2.77,'paradeHorde'],[3.57,'paradeHorde'],[4.37,'paradeHorde'],[5.17,'paradeHorde'],[5.97,'paradeHorde'],[7.65,'gobCrash'],[8.21,'paradeGate']];
  for(const [at,name] of cues)if(old<at&&a.elapsed>=at)leafSound.play(name);
  function strike(reach,factor){
-  const targets=mobs.filter(m=>yokaiLiveTarget(m)&&(m.x-a.x)*a.dir>=0&&(m.x-a.x)*a.dir<=reach&&Math.abs(m.y-a.ground)<=48)
+  const targets=mobs.filter(m=>yokaiLiveTarget(m)&&(m.x-a.x)*a.dir>=0&&(m.x-a.x)*a.dir<=reach&&m.y>=a.ground-180&&m.y<=a.ground+48)
    .sort((l,r)=>(l.x-r.x)*a.dir).slice(0,12);
   for(const m of targets)damageMob(m,'basic',a.dir,Math.max(1,Math.round(yokaiSummonPower()*factor)),0,false);
  }
@@ -1159,7 +1159,7 @@ function advanceNightParade(a,old){
  }
  if(old<7.65&&a.elapsed>=7.65)strike(709,4);
 }
-function drawNightParade(a){
+function drawNightParadeGate(a){
  if(a.map!==p.map)return;
  const t=a.elapsed;
  const ramp=(start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)));
@@ -1171,6 +1171,14 @@ function drawNightParade(a){
   const height=278,width=height*gate.naturalWidth/gate.naturalHeight*(.25+.75*opening);
   ctx.save();ctx.globalAlpha*=opening;ctx.drawImage(gate,-width/2,-height,width,height);ctx.restore();
  }
+ ctx.restore();
+}
+function drawNightParade(a){
+ if(a.map!==p.map)return;
+ const t=a.elapsed;
+ const ramp=(start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)));
+ ctx.save();ctx.translate(a.x,a.ground);ctx.scale(a.dir*1.3,1.3);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  for(let n=0;n<90;n++){
   const age=t-1.84-n/18;
   if(age<0||age>=1.02)continue;

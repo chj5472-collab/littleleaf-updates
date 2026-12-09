@@ -1991,6 +1991,7 @@ for(const f of jobFX){
  if(f.kind==='spectralCavalry')drawCavalry(f);
  if(f.kind==='twinPunch'||f.kind==='twinEruption')drawTwinImpactEffect(f,1-f.life/f.max);
 }
+if(action?.kind==='nightParade')drawNightParadeGate(action);
 const flashRemaining=playerHitFlashUntil-time;
 if(flashRemaining>0||action||p.vx||p.vy||adventurerLandingTime||adventurerHitTime>0||immune<=0||Math.floor(time*12)%2===0){
  ctx.save();
