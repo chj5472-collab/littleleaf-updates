@@ -1,4 +1,5 @@
 'use strict';
+const holyAttackScale=2;
 const holyState={barrier:0,ticks:0,clock:0,serial:0,casts:new Map(),bursts:[]};
 function resetHoly(){
  Object.assign(holyState,{orb:null,barrier:0,ticks:0,clock:0,serial:0});
@@ -38,7 +39,7 @@ function advanceHoly(a,previous){
   while(a.ticks<3&&a.elapsed>=cues[a.ticks]){
    if(!a.ticks){
     leafSound.play('greatswordSwing');
-    for(const m of mobs)if(m.alive&&segmentCrossesMonster(m,p.x,p.y-90*scale,p.x+a.dir*223*scale,p.y-90*scale,0,93*scale))a.struck.add(m);
+    for(const m of mobs)if(m.alive&&segmentCrossesMonster(m,p.x,p.y-90*scale,p.x+a.dir*223*scale*holyAttackScale,p.y-90*scale,0,93*scale*holyAttackScale))a.struck.add(m);
    }
    for(const m of a.struck)if(m.alive){
     holyBurst(m,'hit'+a.ticks);
@@ -55,7 +56,7 @@ function advanceHoly(a,previous){
   const x=p.x;
   if(previous<=.25)leafSound.play('swordShieldSwing');
   p.x=Math.max(35,Math.min(WORLD-35,p.x+a.dir*distance));
-  for(const m of mobs)if(m.alive&&!a.struck.has(m)&&segmentCrossesMonster(m,x,p.y-58*scale,p.x+a.dir*65*scale,p.y-58*scale,12,65*scale)){
+  for(const m of mobs)if(m.alive&&!a.struck.has(m)&&segmentCrossesMonster(m,x,p.y-58*scale,p.x+a.dir*65*scale*holyAttackScale,p.y-58*scale,12*holyAttackScale,65*scale*holyAttackScale)){
    a.struck.add(m);damageMob(m,a.kind,a.dir,a.power*2,.18,true);
   }
  }
@@ -87,21 +88,24 @@ function drawHolyPose(g,x,y,scale,a){
  g.save();g.translate(x,y);g.scale(a.dir*unit,unit);
  g.drawImage(image,(frame%4)*320,(frame>>2)*320,320,320,-160,-300,320,320);g.restore();
  if(a.kind==='holySword'&&frame>=4&&frame<=6)
-  holyTile(g,'sword-fx',frame-2,1,x+a.dir*124*scale,y-113*scale,260*scale,260*scale,a.dir);
+  holyTile(g,'sword-fx',frame-2,1,x+a.dir*124*scale*holyAttackScale,y-113*scale,260*scale*holyAttackScale,260*scale*holyAttackScale,a.dir);
  if(a.kind==='holyShield'&&frame>=3&&frame<=6)
-  holyTile(g,'holy-fx',Math.min(3,frame-3),0,x+a.dir*82*scale,y-78*scale,192*scale,192*scale,a.dir);
+  holyTile(g,'holy-fx',Math.min(3,frame-3),0,x+a.dir*82*scale*holyAttackScale,y-78*scale,192*scale*holyAttackScale,192*scale*holyAttackScale,a.dir);
  return true;
 }
 function drawHolyWorld(g){
  drawHolyOrb(g);
  const s=fieldArtScale.player,phase=Math.floor(time*4)%4;
  if(holyState.ticks)holyTile(g,'holy-fx',phase,1,p.x+p.dir*22*s,p.y-61*s,82*s,82*s,p.dir);
- if(holyState.barrier>0)holyTile(g,'holy-fx',3,2,p.x,p.y-63*s,174*s,188*s);
+ if(holyState.barrier>0){
+  g.save();g.globalAlpha*=.28;
+  holyTile(g,'holy-fx',3,2,p.x,p.y-63*s,174*s,188*s);g.restore();
+ }
  for(const m of mobs)if(m.alive&&m.holyMark)holyTile(g,'holy-fx',phase%2,3,m.x,m.y-monsterHitHeight(m)-34,80,80);
  for(const b of holyState.bursts){
   g.save();g.globalAlpha*=Math.min(1,(.3-b.age)*12);
   if(b.type==='shard')holyTile(g,'holy-fx',b.age<.07?2:3,3,b.x,b.y,150,150);
-  else {const n=Number(b.type.slice(-1));holyTile(g,'sword-fx',n*2+1,2,b.x,b.y,56+n*22,56+n*22);}
+  else {const n=Number(b.type.slice(-1));holyTile(g,'sword-fx',n*2+1,2,b.x,b.y,(56+n*22)*holyAttackScale,(56+n*22)*holyAttackScale);}
   g.restore();
  }
 }
@@ -114,7 +118,7 @@ function orbBuffMultiplier(){
 function releaseHolyOrb(a){
  const s=fieldArtScale.player;
  holyState.orb={x:Math.max(16,Math.min(WORLD-16,p.x+a.dir*112*s)),floor:p.y,
-  y:p.y-79*s,rank:p.jobSkills.holyOrb,age:0,ticks:0,targets:[],marked:new WeakSet()};
+  y:p.y-104*s,rank:p.jobSkills.holyOrb,age:0,ticks:0,targets:[],marked:new WeakSet()};
  leafSound.play('dewHeal');
 }
 function tickHolyOrb(dt){
@@ -147,7 +151,7 @@ function drawHolyOrb(g){
  const art=portraitLayer('orb-loop','paladin'),rise=Math.min(1,.13+orb.age*4);
  g.save();g.globalAlpha*=Math.min(1,(10-orb.age)*5);
  if(art?.naturalWidth){
-  g.drawImage(art,frame*256+3,180,250,58,orb.x-.9*h,orb.floor-.31*h,1.8*h,.38*h);
+  g.drawImage(art,frame*256+3,180,250,58,orb.x-1.8*h,orb.floor-.50*h,3.6*h,.76*h);
   g.drawImage(art,frame*256+49,35,158,148,orb.x-.54*h*rise,orb.y-.51*h*rise,1.08*h*rise,1.02*h*rise);
  }
  function beam(x,y,support){
