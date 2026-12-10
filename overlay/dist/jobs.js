@@ -291,6 +291,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
    }
   }
  }
+ if(id==='bladeRing'){Object.assign(action,{duration:5,hit:true,ticks:0,power:basicPower()*.35});leafSound.play('twinMoonWind');}
  if(id==='spiralDash')startSpiral(action);
  if(id==='bladeFlurry'){
   action.duration=1;

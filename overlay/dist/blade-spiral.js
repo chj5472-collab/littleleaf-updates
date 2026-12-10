@@ -35,3 +35,41 @@ function drawSpiral(g,x,y,scale,a){
  if(fx?.naturalWidth){g.globalAlpha*=.76;g.drawImage(fx,col*192,row*192,192,192,-99,-72,198,144);}
  g.restore();
 }
+
+const bladeRingWidth=310;
+const bladeRingHeight=155;
+const bladeRingCenterY=-76;
+function drawBladeRing(g,x,y,scale,cast){
+ const frame=Math.floor(cast.elapsed*32)%16;
+ const sx=(frame%4)*160,sy=Math.floor(frame/4)*160;
+ const effect=portraitLayer('ring-fx','blade-dancer');
+ const body=portraitLayer(custom.gender==='female'?'ring-female':'ring-male','blade-dancer');
+ g.save();
+ g.translate(x,y);
+ g.scale(scale*p.dir,scale);
+ if(effect?.naturalWidth)g.drawImage(effect,sx,sy,160,80,-bladeRingWidth/2,bladeRingCenterY-bladeRingHeight/2,bladeRingWidth,bladeRingHeight/2);
+ if(body?.naturalWidth)g.drawImage(body,sx,sy,160,160,-80,-150,160,160);
+ if(effect?.naturalWidth)g.drawImage(effect,sx,sy+80,160,80,-bladeRingWidth/2,bladeRingCenterY,bladeRingWidth,bladeRingHeight/2);
+ g.restore();
+}
+function tickBladeRing(cast){
+ const due=Math.min(50,Math.floor((cast.elapsed+.000001)*10));
+ const scale=.85*fieldArtScale.player;
+ const cy=p.y+bladeRingCenterY*scale;
+ while(cast.ticks<due){
+  cast.ticks++;
+  if(cast.ticks%4===1)leafSound.play('dualSlash');
+  let connected=false;
+  for(const m of mobs){
+   if(!m.alive)continue;
+   const height=monsterHitHeight(m);
+   const dx=Math.max(0,Math.abs(m.x-p.x)-monsterHitHalfWidth(m,height))/(bladeRingWidth*.5*scale);
+   const dy=Math.max(0,m.y-height-cy,cy-m.y)/(bladeRingHeight*.27*scale);
+   if(dx*dx+dy*dy>1)continue;
+   damageMob(m,'bladeRing',Math.sign(m.x-p.x)||p.dir,cast.power,0,false);
+   m.knock=0;
+   connected=true;
+  }
+  if(connected&&cast.ticks%2===1)leafSound.play('dualContact');
+ }
+}

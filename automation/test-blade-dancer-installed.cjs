@@ -103,6 +103,19 @@ async function verify(executablePath) {
     if(spiralCharges()!==0)throw Error('Charge depletion');
     updateJobCombat(5);if(spiralCharges()!==1)throw Error('Charge recovery');
     for(let i=0;i<25;i++)gainBladeRhythm();
+    await Promise.all(['ring-male','ring-female','ring-fx'].map(id=>portraitLayer(id,'blade-dancer').decode()));
+    p.jobSkills.bladeRing=0;jobCooldowns.bladeRing=0;
+    action=null;cool=0;p.mp=maxMP();p.vy=0;
+    if(!learnJobSkill('bladeRing')||!castJobSkill('bladeRing')||skillLocksMovement())throw Error('Moving ring cast');
+    const ring=action,ringFrames=new Set();
+    for(let i=0;i<16;i++){
+     ring.elapsed=(i+.1)/32;
+     ringFrames.add(render(0,false,ring));
+    }
+    if(ringFrames.size!==16)throw Error('Ring animation frames');
+    ring.elapsed=ring.duration;
+    tickBladeRing(ring);
+    if(ring.ticks!==50)throw Error('Ring tick count');
     if(rhythmBonus()!==30)throw Error('Rhythm cap');
     action=null;
     save();

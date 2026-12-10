@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "cc53deaae8fa0386b8d5907478a7a88e4564814b8e070ffc0b83f2aa7cc37023",
+  "dist/adventurer.js": "4941c489c552c49571c92b1f85a99c11ea3aa809fb47e0e34345684c916df304",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -241,10 +241,10 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "f99da581abb30cfca1bd54f2a853a231d9cdae1658385959f3f25fd433535eb1",
+  "dist/game.js": "ad9f4c98772efc926e0fc5bc01f56a0bdde3141c52c1aa509011101dad57e1a3",
   "dist/index.html": "6bb96c048506778e4d5a563c7c099921b8b7b9a356c180ab7fc0c75001df2053",
-  "dist/jobs-data.js": "18755e07f3298a6633515370168d56ed881041674e3f1c5b581236f776522f78",
-  "dist/jobs.js": "430dc210cabfa119ae2e80289dbbdd43dbe5e3a36bce5875fbdb23f329698918",
+  "dist/jobs-data.js": "9ef109abe9c072471519e4371dca29fbd14dd4dbf15894fdaa35873d6d54072f",
+  "dist/jobs.js": "436a352d2183d99c70c921f120902f9d9d6ecaf213828239e8c39276c3b43de3",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "40699A9FE1282E29A2D73D1989DDA8141E60EDBA62C79523C6A174FE23D3122A",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
@@ -510,8 +510,12 @@
   "dist/assets/blade-dancer/male-flurry.webp": "a6e7f4de69bb2e2473caafb49bd0bc2949f3dd71d651a9c3546e6c8304a19186",
   "dist/assets/blade-dancer/female-flurry.webp": "3f613a4aa57d1f5241a56ecd0cca2d922b3a0f525be928147231694d609e6ff0",
   "dist/assets/blade-dancer/flurry-icon.webp": "39569da4f6c798bd596d3721fc5b688adb3cd2ea078e2c2fc9692407576beb8a",
-  "dist/blade-spiral.js": "4d10d26a552c60799cf5f01f5bee10af4b4757590a05f8388ef10cd961a0a8fd",
+  "dist/blade-spiral.js": "1b3d6a957ef6dbee9d1b9cf0fe7bd47624cee5c412f58a6a8d4941b519a1e62d",
   "dist/assets/blade-dancer/spiral-effect.webp": "469993e02c2f0d8f2853cdc60814f40ecb773c4649850b06a8ff9855b86705cc",
   "dist/assets/blade-dancer/spiral-body.webp": "0f50b3dcc5c0545e862e6ca7cad062d6b2b7fcaf7efd92f69c11ec6173ebe405",
-  "dist/assets/blade-dancer/spiral-icon.webp": "e67990824151e56d90508bc8a0c1442d0ff89177f19ef8f5e6d6528704eb0d7c"
+  "dist/assets/blade-dancer/spiral-icon.webp": "e67990824151e56d90508bc8a0c1442d0ff89177f19ef8f5e6d6528704eb0d7c",
+  "dist/assets/blade-dancer/ring-male.webp": "43caea3939fac6cc69ced2d50e7bf9397e8edcfc604c6fa0268b6af35823b9b7",
+  "dist/assets/blade-dancer/ring-female.webp": "4ad196524afbb1e72bb9b2bb2f9298c9570131f75c1dabde490193a6c3bc1a1e",
+  "dist/assets/blade-dancer/ring-icon.webp": "3fbfbbbb1ca49e5bbd427d4712179753898038fa8db600fbacb10f00d3c76b1b",
+  "dist/assets/blade-dancer/ring-fx.webp": "61aa3310be393bcaccb9dfbb684821f9c0b3267fa93d814680709b480dfe04fa"
 }
