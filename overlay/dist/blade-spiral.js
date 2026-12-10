@@ -1,10 +1,5 @@
 'use strict';
 const spiralFrameEnds=[.055,.095,.135,.175,.215,.255,.30,.365];
-const spiralRechargeSeconds=5;
-function rhythmRank(){return isBladeDancer()?p.jobSkills?.bladeRhythm||0:0;}
-function gainBladeRhythm(){if(rhythmRank())p.bladeStacks=Math.min(20,(p.bladeStacks||0)+1);}
-function rhythmBonus(){const rank=rhythmRank();return rank?(p.bladeStacks||0)+(rank===5?10:0):0;}
-function spiralCharges(){return 3-Math.ceil((p.spiralDebt||0)/spiralRechargeSeconds);}
 function startSpiral(a){
  const held=(key,raw)=>keys.has(bindings[key])||keys.has(raw)||touchActions.has(key);
  let x=Number(held('right','ArrowRight'))-Number(held('left','ArrowLeft'));
