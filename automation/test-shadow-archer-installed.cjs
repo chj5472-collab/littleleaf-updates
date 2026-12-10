@@ -48,7 +48,7 @@ async function verify(executablePath) {
      const frames=drawn.slice(-8);
      if(!frames.every(([src,x],i)=>src.endsWith('-'+kind+'.webp')&&x===i*256))throw Error('Incorrect '+kind+' frames');
     }
-    p.vy=0;adventurerLandingTime=0;
+    p.vy=0;adventurerLandingTime=0;weaponIdleTime=0;
     hero(g,100,160,.85,0,null,false,true);
     hero(g,100,160,.85,0,null,false,false);
     hero(g,100,160,.85,11,null,false,false);
