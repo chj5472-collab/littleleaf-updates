@@ -1246,6 +1246,7 @@ function hud(){
 function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const ringCast=action?.kind==='bladeRing'?action:null;const backstepping=action?.kind==='windStep';if(action){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
+ if(action.kind==='bladeStep')advanceBladeStep(action);
  if(action.kind==='spiralDash')advanceSpiral(action,previousElapsed);
  if(action.kind==='bladeFlurry')advanceBladeFlurry(action,previousElapsed);
  if(action.kind==='nightParade')advanceNightParade(action,previousElapsed);
@@ -1315,7 +1316,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   const down=keys.has(bindings.dropThrough)||touchActions.has('dropThrough');
   p.vy=movementLocked||stuckX!==null?0:(Number(down)-Number(up))*240;
   p.y=Math.min(GROUND,Math.max(55,p.y+p.vy*dt));
- }else if(action?.kind!=='spiralDash'&&!(action?.kind==='twinImpact'&&action.elapsed<=2.68)&&action?.kind!=='groundUpper'&&!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;diagonalJumpDirection=0;}}
+ }else if(action?.kind!=='bladeStep'&&action?.kind!=='spiralDash'&&!(action?.kind==='twinImpact'&&action.elapsed<=2.68)&&action?.kind!=='groundUpper'&&!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;diagonalJumpDirection=0;}}
 if(ringCast)tickBladeRing(ringCast);
 if(action?.motion&&!kingFight?.sticky)moveFighterAttack(action);
 if(!(action?.kind==='groundUpper'&&action.target?.king&&action.dragX!=null&&!action.finished)&&!(action?.kind==='abyssGrasp'&&action.elapsed>=graspWindup&&action.victims.some(v=>v.m.king&&v.m.alive)))updateKingAttacks(kingFight?.king?.frostUntil>time?dt*.55:dt);
@@ -1922,7 +1923,8 @@ function draw(){
   prepareWorldCanvas();
   ctx.clearRect(0,0,W,H);
   ctx.save();ctx.translate(-Math.floor(cam/2)*2,0);
-  drawPlayerArt(()=>hero(ctx,p.x,p.y,.85,0,action));
+  if(action?.kind==='bladeStep')drawBladeStepMarks(ctx,action);
+ drawPlayerArt(()=>hero(ctx,p.x,p.y,.85,0,action));
   text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');
   ctx.restore();return;
  }
@@ -2002,6 +2004,7 @@ const flashRemaining=playerHitFlashUntil-time;
 if(flashRemaining>0||action||p.vx||p.vy||adventurerLandingTime||adventurerHitTime>0||immune<=0||Math.floor(time*12)%2===0){
  ctx.save();
  if(flashRemaining>0&&Math.floor((.48-flashRemaining+.00001)/.08)%2===0)ctx.globalAlpha=.32;
+ if(action?.kind==='bladeStep')drawBladeStepMarks(ctx,action);
  drawPlayerArt(()=>hero(ctx,p.x,p.y,.85,p.vx?time*12:0,action));
  ctx.restore();
 }

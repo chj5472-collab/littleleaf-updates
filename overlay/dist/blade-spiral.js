@@ -95,3 +95,88 @@ function tickBladeRing(cast){
   if(connected&&cast.ticks%2===1)leafSound.play('dualContact');
  }
 }
+
+const bladeStepLegTime=.085;
+const bladeStepSpinTime=.38;
+
+function bladeStepTargets(rank){
+ const remaining=mobs.filter(m=>m.alive);
+ const route=[];
+ let x=p.x,y=p.y;
+ while(route.length<rank+2){
+  let best=-1,distance=Infinity;
+  for(let i=0;i<remaining.length;i++){
+   const m=remaining[i],dx=m.x-x,dy=m.y-y;
+   const d=Math.hypot(dx,dy*1.4);
+   if(d<=360&&d<distance){best=i;distance=d;}
+  }
+  if(best<0)break;
+  const [next]=remaining.splice(best,1);
+  route.push(next);x=next.x;y=next.y;
+ }
+ return route;
+}
+
+function startBladeStep(a,route,rank){
+ const stop=route.length*bladeStepLegTime;
+ Object.assign(a,{route,marks:[],leg:0,fromX:p.x,fromY:p.y,stop,
+  burstAt:stop+bladeStepSpinTime,duration:stop+bladeStepSpinTime+.24,
+  power:basicPower()*(1.8+.4*rank),hit:true});
+ p.vy=0;
+ leafSound.play('dualThrust');
+}
+
+function advanceBladeStep(a){
+ while(a.leg<a.route.length){
+  const m=a.route[a.leg];
+  const t=Math.max(0,Math.min(1,a.elapsed/bladeStepLegTime-a.leg));
+  const dir=Math.sign(m.x-a.fromX)||a.dir;
+  const endX=Math.max(35,Math.min(WORLD-35,m.x+dir*(monsterHitHalfWidth(m,monsterHitHeight(m))+32)));
+  const endY=Math.max(55,Math.min(GROUND,m.y));
+  p.dir=a.dir=dir;
+  p.x=a.fromX+(endX-a.fromX)*t;p.y=a.fromY+(endY-a.fromY)*t;
+  if(t<1)break;
+  if(m.alive)a.marks.push(m);
+  a.leg++;a.fromX=p.x;a.fromY=p.y;
+  leafSound.play(a.leg===a.route.length?'twinMoonWind':'dualSlash');
+ }
+ if(!a.burst&&a.elapsed>=a.burstAt){
+  a.burst=true;
+  for(const m of a.marks)if(m.alive)damageMob(m,'bladeStep',Math.sign(m.x-p.x)||a.dir,a.power,0,false);
+  leafSound.play('dualContact');
+ }
+}
+
+function drawBladeStepMarks(g,a){
+ const t=Math.max(0,(a.elapsed-a.burstAt)/.24);
+ g.save();
+ g.globalAlpha*=Math.max(0,1-t);
+ for(const m of a.marks){
+  const x=m.x,y=m.y-monsterHitHeight(m)*.55;
+  const length=a.burst?17+45*t:12;
+  for(const slope of [-.7,.7]){
+   g.beginPath();g.moveTo(x-length,y-length*slope);g.lineTo(x+length,y+length*slope);
+   g.strokeStyle=a.burst?'#84dcff':'#8465cc';g.lineWidth=a.burst?6:4;g.stroke();
+   g.strokeStyle='#f4efff';g.lineWidth=1.5;g.stroke();
+  }
+ }
+ g.restore();
+}
+
+function drawBladeStep(g,x,y,scale,a){
+ if(a.elapsed<a.stop){
+  drawDualBladeMotion(g,x,y,scale,0,{dir:a.dir,dualBladeAttack:'rightThrust',duration:1,elapsed:.55});
+ }else if(a.elapsed<a.burstAt){
+  const t=(a.elapsed-a.stop)/bladeStepSpinTime;
+  const frame=Math.min(15,Math.floor(t*16));
+  const body=portraitLayer(custom.gender==='female'?'ring-female':'ring-male','blade-dancer');
+  g.save();g.translate(x,y);g.scale(a.dir*scale,scale);
+  if(body?.naturalWidth)g.drawImage(body,frame%4*160,(frame>>2)*160,160,160,-80,-150,160,160);
+  for(const side of [-1,1]){
+   const angle=t*Math.PI*2*side;
+   g.beginPath();g.ellipse(side*28,-72,30,22,side*.5,angle,angle+2);
+   g.strokeStyle='#ccecff';g.lineWidth=2.5;g.stroke();
+  }
+  g.restore();
+ }else drawBladeDancer(g,x,y,scale,0);
+}

@@ -66,6 +66,7 @@ const foxSkills=['foxSummon','foxGather'];
 const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','crowSummon','yokaiBond','samgwi','nightParade'];
 const JOB_SKILLS={
  bladeRhythm:{name:'검무의 리듬',icon:'blade-dancer/flurry-icon',min:30,max:5,type:'passive',desc:()=>'기본공격 적중 또는 스킬 사용 시 공격력 +1% (최대 20중첩). 마스터 시 공격력 +10%.'},
+ bladeStep:{name:'칼끝걸음',icon:'blade-dancer/spiral-icon',min:30,max:6,type:'active',mp:24,cd:10,desc:r=>'최대 '+(r+2)+'마리를 연속으로 스쳐 검흔을 남긴다. 쌍검을 돌리고 멈추면 모든 검흔이 동시에 폭발해 공격력 '+(180+40*r)+'% 피해.'},
  bladeRing:{name:'선풍검무',icon:'blade-dancer/ring-icon',min:30,max:1,type:'active',mp:24,cd:12,desc:()=>'이동하면서 5초간 주변을 벤다. 0.1초마다 공격력 35% 피해.'},
  spiralDash:{name:'스파이럴 대쉬',icon:'blade-dancer/spiral-icon',min:30,max:1,type:'active',mp:8,cd:0,desc:()=>'입력한 방향으로 회전 돌진해 공격력 150% 피해. 최대 3회 충전, 5초마다 1회 회복.'},
  bladeFlurry:{name:'섬광 연참',icon:'blade-dancer/flurry-icon',min:30,max:1,type:'active',mp:12,cd:3,desc:()=>'쌍검으로 전방을 1초간 6회 벤다. 타격당 공격력 100%.'},
@@ -178,9 +179,9 @@ function rhythmRank(){return isBladeDancer()?p.jobSkills?.bladeRhythm||0:0;}
 function gainBladeRhythm(){if(rhythmRank())p.bladeStacks=Math.min(20,(p.bladeStacks||0)+1);}
 function rhythmBonus(){const rank=rhythmRank();return rank?(p.bladeStacks||0)+(rank===5?10:0):0;}
 function spiralCharges(){return 3-Math.ceil((p.spiralDebt||0)/spiralRechargeSeconds);}
-function advancementSkills(){if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function advancementSkills(){if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
- if(isBladeDancer()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.bladeRhythm||0)-(p.jobSkills?.spiralDash||0)-(p.jobSkills?.bladeRing||0));
+ if(isBladeDancer()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.bladeRhythm||0)-(p.jobSkills?.spiralDash||0)-(p.jobSkills?.bladeRing||0)-(p.jobSkills?.bladeStep||0));
  if(isYokai()&&p.level>=30)return Math.max(0,1+3*(p.level-30)-yokaiSkills.reduce((spent,id)=>spent+(id==='foxGather'?0:p.jobSkills?.[id]||0),0));
  if(isScholar()&&p.level>=30)return Math.max(0,Math.min(5,1+3*(p.level-30))-(p.jobSkills?.tailStar||0));
  if(isQiMaster())return qiPoints();

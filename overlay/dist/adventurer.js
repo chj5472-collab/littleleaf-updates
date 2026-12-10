@@ -803,6 +803,7 @@ function drawBladeDancerBasicMotion(g,x,y,scale,pose){
 }
 
 function drawFieldWarrior(g,x,y,scale,walk,pose){
+ if(pose?.kind==='bladeStep'){drawBladeStep(g,x,y,scale,pose);return;}
  if(pose?.kind==='bladeRing'){drawBladeRing(g,x,y,scale,pose);return;}
  if(pose?.kind==='spiralDash'){drawSpiral(g,x,y,scale,pose);return;}
  if(isBladeDancer()&&pose?.kind==='bladeFlurry'){drawBladeFlurry(g,x,y,scale,pose);return;}
