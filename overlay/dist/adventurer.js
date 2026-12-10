@@ -364,6 +364,7 @@ function noviceFrontPortrait(){
 }
 
 function equippedFrontImage(){
+ if(isPaladin())return paladinImage("front");
  if(isBladeDancer())return bladeDancerImage("front");
  if(isDarkKnight())return darkKnightImage("front");
  if(p.job==='water')return typeof Image==='undefined'?null:portraitLayer('front','water');
@@ -802,7 +803,31 @@ function drawBladeDancerBasicMotion(g,x,y,scale,pose){
  g.restore();
 }
 
+function paladinImage(view){
+ return typeof Image==='undefined'?null:portraitLayer((custom.gender==='female'?'female':'male')+'-'+view,'paladin');
+}
+function drawPaladin(g,x,y,scale,walk,pose){
+ let view='side',frame=0;
+ if(pose){
+  view=pose.kind;
+  frame=Math.min(5,Math.floor(pose.elapsed/pose.duration*6));
+ }else if(p.vy||adventurerLandingTime){
+  view='jump';
+  frame=p.vy<-610?0:p.vy<-485?1:p.vy<-210?2:p.vy!==0&&p.vy<95?3:p.vy!==0?4:5;
+ }else if(walk){
+  view='walk';frame=Math.floor(Math.abs(walk))%8;
+ }
+ const img=paladinImage(view);
+ if(!img?.naturalWidth)return false;
+ const idle=view==='side';
+ const unit=124*scale/(.85*(idle?img.naturalHeight:198));
+ const width=idle?img.naturalWidth:256,height=idle?img.naturalHeight:256;
+ g.save();g.translate(x,y);g.scale(pose?.dir??p.dir,1);g.imageSmoothingEnabled=false;
+ g.drawImage(img,frame*width,0,width,height,-width*unit/2,-(idle?height:240)*unit,width*unit,height*unit);
+ g.restore();return true;
+}
 function drawFieldWarrior(g,x,y,scale,walk,pose){
+ if(isPaladin()&&(!pose||pose.kind==='punch'||pose.kind==='rock')&&drawPaladin(g,x,y,scale,walk,pose))return;
  if(pose?.kind==='hundredFlash'){drawHundredBody(g,x,y,scale,pose);return;}
  if(pose?.kind==='moonGlaive'){drawGlaivePose(g,x,y,scale,pose);return;}
  if(pose?.kind==='bladeStep'){drawBladeStep(g,x,y,scale,pose);return;}
