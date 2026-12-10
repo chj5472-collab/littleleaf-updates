@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "87222ab7461ad9624ce1de23125bfa29fdee4b5cb1bfadd0e5aa36dd4ce9a78e",
+  "dist/adventurer.js": "0dfc69aab3cafce1f8eb63ba0cb94f3d558de9d799701cde742dd78fb4cc0347",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -241,7 +241,7 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "9b2fd80c99d3809be75a2a1a7eb269b01d0351a9589e2a479f9bca42bc3a6038",
+  "dist/game.js": "c605e2e6b7b5c845dcb899a98493b9b6cbe74df845ece0d657c0f212c6bdb4c8",
   "dist/index.html": "5372cac0d6db312d23e6b0e8ddeea0b5abbb94d4470c22659c4e05f10010cef0",
   "dist/jobs-data.js": "92f28e518f986068aa4aeffc13cc33121cbc11e74589fe4eef0118069f39e0c6",
   "dist/jobs.js": "a01c72b57bc826c5de64ec69b83f0b20849b873ef18bbe4aa0446b8a3d176dbc",
@@ -547,5 +547,13 @@
   "dist/assets/paladin/male-punch.webp": "7568753f812ce9cf413c827f03035e7e5517ca5f0a708a89711ff2d5b9527ed2",
   "dist/assets/paladin/male-rock.webp": "ed0108ada766afc23fe53ed907fefd3cc069faf1e233a38577931d39263b6f51",
   "dist/assets/paladin/male-side.webp": "d232ec34a56a49dc68cab0e18c21610cfbe3e67805bc51e23419eaaf48a2455e",
-  "dist/assets/paladin/male-walk.webp": "88dd922a9a9ea71c25240c74557f9b4c9875f637d6539fac44133aed380cbaa4"
+  "dist/assets/paladin/male-walk.webp": "88dd922a9a9ea71c25240c74557f9b4c9875f637d6539fac44133aed380cbaa4",
+  "dist/assets/paladin/female-double.webp": "482c25e89369996c57b967f52cf5d26b3735a8f684db058e1d29142278dce398",
+  "dist/assets/paladin/female-ironGuard.webp": "6fca5e6a2ab21577bfd65735a6c1ac4f16aa37137a6748449ca46d4028ed61c3",
+  "dist/assets/paladin/female-mega.webp": "f50b32b99df7e464b89d1001260e4bb9415910b7633be9a524e025ed1062a401",
+  "dist/assets/paladin/female-twinMoon.webp": "768791719cb432b253f6bb069b41555fc47a65a724674581aa615f510111994e",
+  "dist/assets/paladin/male-double.webp": "5d8c1e376a9165832b5d3c15d9eef57fa47ce5f1ee6243a067d6e37000c825f3",
+  "dist/assets/paladin/male-ironGuard.webp": "2f27fb27e1144133b633755efd87b7fa2d2d77ab8112cf315a5afab7c78f3e8f",
+  "dist/assets/paladin/male-mega.webp": "20dc45e74750267b8585b60120ee4e7662d171111e32f0f203a4c306c417b6f6",
+  "dist/assets/paladin/male-twinMoon.webp": "22a1ca965719a430a5690de7df3272e9bcd5545f3b3f4b3c4a7e4a06b07a1fa1"
 }

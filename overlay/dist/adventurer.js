@@ -575,7 +575,8 @@ function drawSwordShieldMotion(g,x,y,scale,walk,pose){
   p.vy||adventurerLandingTime?'jump':walk?'walk':null;
  if(!motion)return false;
  const gender=custom.gender==='female'?'female':'male';
- const image=portraitLayer(gender+'-swordShield-'+motion,'warrior');
+ const paladin=isPaladin()&&(guarding||pose?.shieldDouble||pose?.shieldMega);
+ const image=paladin?paladinImage(motion):portraitLayer(gender+'-swordShield-'+motion,'warrior');
  if(!image.complete||!image.naturalWidth)return false;
  const height=guarding?swordShieldGuardHeight[gender]:motion==='mega'?414:motion==='double'?(gender==='male'?430:416):motion==='slash'?392:motion==='walk'?414:gender==='female'?273:276;
  const unit=124*scale/(.85*height);
@@ -591,7 +592,8 @@ function drawSwordShieldMotion(g,x,y,scale,walk,pose){
  g.translate(x,y);
  g.scale(pose?.dir??p.dir,1);
  g.imageSmoothingEnabled=false;
- g.drawImage(image,frame%columns*512,Math.floor(frame/columns)*512,512,512,-256*unit,-492*unit,512*unit,512*unit);
+ if(paladin)drawPaladinSkillFrame(g,image,frame,columns,scale);
+ else g.drawImage(image,frame%columns*512,Math.floor(frame/columns)*512,512,512,-256*unit,-492*unit,512*unit,512*unit);
  if(motion==='mega'&&frame>=2&&frame<4){
   const charge=portraitLayer('shield-mega-charge','warrior');
   if(charge.complete&&charge.naturalWidth){
@@ -671,7 +673,8 @@ function drawTwinMoon(g,x,y,scale,pose){
  const weapon=pose.spinWeapon??p.equipment?.weapon;
  const great=weapon==='greatsword';
  const dancer=isBladeDancer()&&weapon==='dualBlades';
- const image=dancer?bladeDancerImage('twinMoon'):isDarkKnight()?darkKnightImage('earthQuake'):portraitLayer(gender+'-'+weapon+(great?'-twinMoon-v2':'-twinMoon'),'warrior');
+ const paladin=isPaladin()&&weapon==='swordShield';
+ const image=paladin?paladinImage('twinMoon'):dancer?bladeDancerImage('twinMoon'):isDarkKnight()?darkKnightImage('earthQuake'):portraitLayer(gender+'-'+weapon+(great?'-twinMoon-v2':'-twinMoon'),'warrior');
  if(!image.complete||!image.naturalWidth)return false;
  const frame=(great?twinMoonFrames:shortBladeSpinFrames).filter(start=>pose.elapsed>=start).length-1;
  const shield=weapon==='swordShield';
@@ -684,7 +687,8 @@ function drawTwinMoon(g,x,y,scale,pose){
  g.translate(x,y);
  g.scale(pose.dir,1);
  g.imageSmoothingEnabled=false;
- if(isDarkKnight())drawDarkKnightFrame(g,image,Math.min(7,Math.floor(frame*8/twinMoonFrames.length)),124*scale/.85);
+ if(paladin)drawPaladinSkillFrame(g,image,frame,6,scale);
+ else if(isDarkKnight())drawDarkKnightFrame(g,image,Math.min(7,Math.floor(frame*8/twinMoonFrames.length)),124*scale/.85);
  else g.drawImage(image,frame%6*width,Math.floor(frame/6)*height,width,height,
   -drawWidth/2*unit,-anchor*unit,drawWidth*unit,drawHeight*unit);
  g.restore();
@@ -803,6 +807,10 @@ function drawBladeDancerBasicMotion(g,x,y,scale,pose){
  g.restore();
 }
 
+function drawPaladinSkillFrame(g,image,frame,columns,scale){
+ const unit=124*scale/(.85*192);
+ g.drawImage(image,frame%columns*256,Math.floor(frame/columns)*256,256,256,-128*unit,-238*unit,256*unit,256*unit);
+}
 function paladinImage(view){
  return typeof Image==='undefined'?null:portraitLayer((custom.gender==='female'?'female':'male')+'-'+view,'paladin');
 }
