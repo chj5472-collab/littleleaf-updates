@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "f511e8a171479bb938ad8ca6000c878700eaaf3607bc91293dd837c5457fbcff",
+  "dist/adventurer.js": "dd10841d80ca3a096a95084634fad804d2dd0d963518adc658e6ec49c876aefb",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -241,14 +241,14 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "7aec98d012bdf0e462e9ddfe33486da88aea4d20a22ead356c3e61a32c4e7c89",
+  "dist/game.js": "1683f31542bfc3c263cf83c1a6e005c5c7a77347e03cd6f20b4d26031be81027",
   "dist/index.html": "b2a5b5ab28aa07ce3a823f22c9192aa9c960488dc95e6e855fe43d76a356016a",
-  "dist/jobs-data.js": "40555eb3d8f006477971d093eeff95a4645e180c496c98437db3df8138d6d2ed",
+  "dist/jobs-data.js": "8fc3496c0b240a1866c20ab0c0f4b7b648a30c2150b40f9a8a28dfc16f733cb8",
   "dist/jobs.js": "12f2b212cc21cda924cbd3219fd3f6b5eda67b67a40efa4ed82a571cccc19ad8",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "40699A9FE1282E29A2D73D1989DDA8141E60EDBA62C79523C6A174FE23D3122A",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
-  "dist/ui.js": "083f94565bae414027b03f997d8ab3a3d1e9a656e63aab35c2a37bf2c488ff33",
+  "dist/ui.js": "2467c106fc10f0945196ff934c7ade84826ad205c0b6feba834da45c42dd47f1",
   "dist/assets/elemental-master/female-elementalVortex.webp": "EB0F105A712472D1FD486B377C01AD76E4EB4EED563086918AE1BD12DE8A77AF",
   "dist/assets/elemental-master/female-vortex-cutin.mp4": "17D76D1AFDA09B02824B83DCADA034A59A0AEA853A769262D27F83DC83CE550C",
   "dist/assets/elemental-master/icon-vortex.webp": "87A69863D0633824D5A452738CD12B067651A82BBE9CF04DFF680FF0C4A23704",
@@ -678,5 +678,9 @@
   "dist/assets/shadow-archer/male-pierce.webp": "0a473038988430783bc268c4a2814161fd1925cc4b9b1f3d2cd1074b2acc180d",
   "dist/assets/shadow-archer/male-rain.webp": "93084f1f8440c2e5440b3d229b1b8c36bf24718fb80b2f4636c2ccf458eec497",
   "dist/assets/shadow-archer/male-triple.webp": "7bd5e282f1ed615ed6753b8a249050d0fba8c89188acc59f267ce525dc912f67",
-  "dist/assets/shadow-archer/male-twin.webp": "8fcc2a29a35c710a4907b12b917d65007d529f4f4f7496b4689542355db33a92"
+  "dist/assets/shadow-archer/male-twin.webp": "8fcc2a29a35c710a4907b12b917d65007d529f4f4f7496b4689542355db33a92",
+  "dist/assets/shadow-archer/male-step.webp": "1e26753496b58cff9cf87ea616f33431b3dd81b0e97c4908c2c818681c05ae44",
+  "dist/assets/shadow-archer/step-pad.webp": "9095bbea6e3b9e43ba17979d4027abc8c8dc0beec83fd6eecc0f5de1b08bfbec",
+  "dist/assets/shadow-archer/step-icon.webp": "4daf447a1b3a37fa4bd6c1284a5fb05c3a642b412f283efd0c42c0b3bcc1407d",
+  "dist/assets/shadow-archer/female-step.webp": "8861ec64d237e1ac051348650cc454d25684fb93988912f874fda011dbc1798b"
 }

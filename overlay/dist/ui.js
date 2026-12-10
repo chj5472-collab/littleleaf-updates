@@ -111,7 +111,7 @@ function chooseAdvancement(id){
   p.jobSkills.spectralCavalry=0;
   p.jobSkills.soulHarvest=0;
  }
- else if(isShadowArcher()){p.equipment={...p.equipment,weapon:'shortbow'};}
+ else if(isShadowArcher()){p.jobSkills.shadowStep=1;p.equipment={...p.equipment,weapon:'shortbow'};}
  else if(isPaladin()){Object.assign(p.jobSkills,{holySword:1,holyShard:0,holyShield:0,holyOrb:0,gungnir:0,archangel:0});p.equipment={...p.equipment,weapon:'swordShield'};}
  else if(isBladeDancer()){p.jobSkills.bladeFlurry=1;p.equipment={...p.equipment,weapon:'dualBlades'};}
  else if(isElementalMaster()){p.equipment={...p.equipment,weapon:'distanceStaff'};p.burstIndex=0;resetSeasonCrown();for(const id of elementalSkills)p.jobSkills[id]=0;}

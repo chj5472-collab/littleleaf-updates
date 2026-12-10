@@ -71,6 +71,7 @@ const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','crowSum
 function holyRank(){return isPaladin()?Math.min(5,p.jobSkills?.holyShard||0):0;}
 const JOB_SKILLS={
  holySword:{name:'홀리 소드',icon:'paladin/sword-icon',min:30,max:1,type:'active',mp:12,cd:3,desc:()=>'거대한 성검으로 전방을 한 번 베어 공격력 100%로 3회 타격한다.'},
+ shadowStep:{name:'그림자 걸음',icon:'shadow-archer/step-icon',min:30,max:1,type:'passive',desc:()=>'일반 점프 후 공중에서 점프를 한 번 더 누르면 그림자 발판을 딛고 다시 도약합니다.'},
  holyShard:{name:'성광의 파편',icon:'paladin/shard-icon',min:30,max:5,type:'passive',desc:r=>'스킬 적중 시 빛의 파편을 남긴다. 다음 스킬 적중 시 공격력 '+(40+12*r)+'% 추가 피해. 최대 체력 +'+100*r+' · 마스터 시 공격력 +10%.'},
  holyOrb:{name:'성스러운 구슬',icon:'paladin/orb-icon',min:30,max:5,type:'active',mp:28,cd:14,desc:r=>'10초간 주변 적 최대 5마리를 추적해 0.5초마다 공격력 '+(25+5*r)+'% 피해. 범위 안의 성기사는 공격력·방어력 +'+3*r+'%.'},
  archangel:{name:'대천사 강림',icon:'paladin/arch-icon',min:50,max:1,type:'active',mp:100,cd:60,desc:()=>'15초간 대천사로 변신합니다. 기본 공격으로 공격력 180%의 천상 검기를 발사합니다. 재사용하거나 시간이 다하면 전방에 5초간 심판의 빛이 내려 0.5초마다 공격력 80% 피해를 줍니다.'},
@@ -192,8 +193,9 @@ function rhythmRank(){return isBladeDancer()?p.jobSkills?.bladeRhythm||0:0;}
 function gainBladeRhythm(){if(rhythmRank())p.bladeStacks=Math.min(20,(p.bladeStacks||0)+1);}
 function rhythmBonus(){const rank=rhythmRank();return rank?(p.bladeStacks||0)+(rank===5?10:0):0;}
 function spiralCharges(){return 3-Math.ceil((p.spiralDebt||0)/spiralRechargeSeconds);}
-function advancementSkills(){if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function advancementSkills(){if(isShadowArcher())return ['shadowStep'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
+ if(isShadowArcher()&&p.level>=30)return 1+3*(Math.min(60,p.level)-30);
  if(isPaladin()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.holyShard||0)-(p.jobSkills?.holyShield||0)-(p.jobSkills?.holyOrb||0)-(p.jobSkills?.gungnir||0)-(p.jobSkills?.archangel||0));
  if(isBladeDancer()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.bladeRhythm||0)-(p.jobSkills?.spiralDash||0)-(p.jobSkills?.bladeRing||0)-(p.jobSkills?.bladeStep||0)-(p.jobSkills?.moonGlaive||0)-(p.jobSkills?.hundredFlash||0));
  if(isYokai()&&p.level>=30)return Math.max(0,1+3*(p.level-30)-yokaiSkills.reduce((spent,id)=>spent+(id==='foxGather'?0:p.jobSkills?.[id]||0),0));
@@ -235,6 +237,7 @@ if(isQiMaster()){
  p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
  if(qiPoints()<0)initQiRanks();
 }
+if(isShadowArcher()&&p.level>=30)p.jobSkills.shadowStep=1;
 if(isPaladin()&&p.level>=30)p.jobSkills.holySword=1;
 if(isBladeDancer()&&p.level>=30)p.jobSkills.bladeFlurry=1;
 if(isYokai()&&p.level>=30)p.jobSkills.foxGather=1;

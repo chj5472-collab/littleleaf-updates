@@ -817,7 +817,7 @@ function drawPaladinSkillFrame(g,image,frame,columns,scale){
 }
 const shadowCrowDuration=2.6;
 const shadowIdleCycle=idleStillDuration*2+shadowCrowDuration+1;
-const shadowViews=['front','side','walk','jump','rock','punch','crow','apple','triple','air-triple','focus','pierce','rain','backstep','twin'];
+const shadowViews=['front','side','walk','jump','rock','punch','crow','apple','triple','air-triple','focus','pierce','rain','backstep','twin','step'];
 function shadowArcherImage(view){
  return typeof Image==='undefined'?null:portraitLayer((custom.gender==='female'?'female':'male')+'-'+view,'shadow-archer');
 }
@@ -845,6 +845,8 @@ function drawShadowArcher(g,x,y,scale,walk,pose){
     motion='rain';frame=rainTimeline.findLast(([at])=>t>=at)[1];break;
    default:return false;
   }
+ }else if(shadowPad&&time-shadowPad.start<.39){
+  motion='step';frame=shadowStepFrame();
  }else if(p.vy||adventurerLandingTime){
   motion='jump';
   frame=p.vy===0?(adventurerLandingTime>.05?6:7):p.vy<-630?1:p.vy<-420?2:p.vy<-120?3:p.vy<140?4:5;

@@ -69,6 +69,17 @@ async function verify(executablePath) {
     action=null;p.vy=0;idleWeapon='shortbow';weaponIdleTime=idleStillDuration+1.3;
     hero(g,100,160,.85,0,null,false,false);
     if(!drawn.at(-1)[0].endsWith('-crow.webp'))throw Error('Crow idle');
+    action=null;p.y=GROUND;p.vy=0;
+    if(p.jobSkills.shadowStep!==1||!jump()||!shadowStepReady)throw Error('First shadow jump');
+    update(.016);
+    if(!jump()||!shadowPad||jump())throw Error('Double jump allowance');
+    const contact=shadowPad.y;
+    update(.03);if(p.y!==contact)throw Error('Shadow step contact');
+    for(let i=0;i<8;i++)update(.02);
+    if(p.y>=contact||jump())throw Error('Shadow step ascent');
+    for(let i=0;i<120&&p.vy!==0;i++)update(.016);
+    if(shadowPad||!jump()||!shadowStepReady)throw Error('Shadow step landing reset');
+    shadowStepReady=false;p.y=GROUND;p.vy=0;
     save();
     const saved=readCharacterSlot(activeCharacterSlot,true);
     if(saved.p.secondJob!=='shadowArcher'||saved.p.equipment.weapon!=='shortbow')throw Error('Shadow archer save');
