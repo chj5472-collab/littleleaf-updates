@@ -14,7 +14,7 @@ function glaiveContact(m,dir,power){
 }
 function strikeGlaivePath(b,x,y,radius,multiplier,once){
  for(const m of mobs){
-  if(!m.alive||(once&&b.hit.has(m))||!segmentCrossesMonster(m,x,y,b.x,b.y,radius,radius))continue;
+  if(!m.alive||(once&&b.hit.has(m))||!segmentCrossesMonster(m,x,y,b.x,b.y,radius*1.5,radius*1.5))continue;
   if(once)b.hit.add(m);
   glaiveContact(m,Math.sign(b.x-x)||b.dir,b.power*multiplier);
  }
@@ -25,7 +25,7 @@ function burstGlaive(b){
  strikeGlaivePath(b,b.x,b.y,135,2.2,true);
  for(let i=0;i<4;i++){
   const angle=(i+.5)*Math.PI/2;
-  glaiveShards.push({x:b.x,y:b.y,angle,power:b.power,hits:0,delay:.13,target:null});
+  glaiveShards.push({x:b.x,y:b.y,angle,power:b.power,hits:0,speed:190,launch:.13,bank:0,turn:i%2?1:-1,target:null});
  }
  leafSound.play('dualContact');
 }
@@ -70,8 +70,17 @@ function updateMainGlaive(b,dt){
 }
 function updateGlaiveShards(dt){
  for(const s of glaiveShards){
-  if(s.delay>0){
-   s.delay-=dt;s.x+=Math.cos(s.angle)*370*dt;s.y+=Math.sin(s.angle)*370*dt;continue;
+  if(s.bank>0){
+   s.bank=Math.max(0,s.bank-dt);
+   const progress=1-s.bank/.32;
+   s.speed=Math.max(135,s.speed-2250*dt);
+   s.angle+=s.turn*(1+7*progress)*dt;
+   s.x+=Math.cos(s.angle)*s.speed*dt;s.y+=Math.sin(s.angle)*s.speed*dt;
+   continue;
+  }
+  s.speed=Math.min(860,s.speed+1500*dt);
+  if(s.launch>0){
+   s.launch-=dt;s.x+=Math.cos(s.angle)*s.speed*dt;s.y+=Math.sin(s.angle)*s.speed*dt;continue;
   }
   if(!s.target?.alive){
    let nearest=Infinity;s.target=null;
@@ -83,13 +92,17 @@ function updateGlaiveShards(dt){
   }
   const m=s.target;if(!m)continue;
   const dx=m.x-s.x,dy=m.y-monsterHitHeight(m)/2-s.y,d=Math.hypot(dx,dy);
-  s.angle=Math.atan2(dy,dx);
-  const travel=Math.min(d,720*dt);
-  s.x+=Math.cos(s.angle)*travel;s.y+=Math.sin(s.angle)*travel;
-  if(d-travel>15)continue;
+  const delta=Math.atan2(Math.sin(Math.atan2(dy,dx)-s.angle),Math.cos(Math.atan2(dy,dx)-s.angle));
+  const maxTurn=(8+s.speed/Math.max(d,12))*dt;
+  s.angle+=Math.max(-maxTurn,Math.min(maxTurn,delta));
+  const travel=s.speed*dt;
+  const vx=Math.cos(s.angle),vy=Math.sin(s.angle);
+  s.x+=vx*travel;s.y+=vy*travel;
+  const closest=Math.max(0,Math.min(travel,dx*vx+dy*vy));
+  if(Math.hypot(dx-vx*closest,dy-vy*closest)>19)continue;
   s.hits++;glaiveContact(m,Math.sign(dx)||1,s.power*.7);
-  glaiveSparks.push({x:s.x,y:s.y,angle:s.angle,frame:s.hits,life:.14});
-  leafSound.play('dualContact');s.delay=.15;s.target=null;
+  glaiveSparks.push({x:s.x,y:s.y,angle:s.angle,frame:[3,9,11][s.hits-1],life:.14});
+  leafSound.play('dualContact');s.bank=.32;s.target=null;
  }
  glaiveShards=glaiveShards.filter(s=>s.hits<3);
 }
@@ -106,16 +119,26 @@ function drawGlaiveWorld(g){
  if(!sheet?.naturalWidth)return;
  function sprite(row,col,x,y,w,h,flip,angle){
   g.save();g.translate(x,y);g.rotate(angle);g.scale(flip,1);
-  g.drawImage(sheet,col*352,row*224,352,224,-w/2,-h/2,w,h);g.restore();
+  g.drawImage(sheet,col*364,row*364,364,364,-w/2,-h/2,w,h);g.restore();
  }
  const b=activeGlaive;
  if(b&&b.phase!=='windup'){
   const row={out:0,spin:1,burst:2,back:3}[b.phase];
   const col=row===2?Math.min(3,Math.floor(b.age*22)):Math.floor(b.age*18)%4;
-  sprite(row,col,b.x,b.y,row===2?330:260,row===2?212:168,row===3?-b.dir:b.dir,0);
+  sprite(row,col,b.x,b.y,row===2?495:390,row===2?426:336,row===3?-b.dir:b.dir,0);
  }
- for(const s of glaiveShards)sprite(4,0,s.x,s.y,90,55,1,s.angle+0.45);
- for(const s of glaiveSparks)sprite(4,s.frame,s.x,s.y,115,75,1,s.angle+0.45);
+ // Correct for the heading painted into each cell before rotating to the live velocity.
+ const headings=[-.4,-.4,-.4,0,.18,1.05,2.5,3.14,3.14,3.14,-2.6,0];
+ function shardSprite(s,frame,size){
+  sprite(4+Math.floor(frame/4),frame%4,s.x,s.y,size,size,1,s.angle-headings[frame]);
+ }
+ for(const s of glaiveShards){
+  let frame=s.speed<350?0:s.speed<600?1:2;
+  if(s.bank>0)frame=4+Math.min(3,Math.floor((.32-s.bank)/.08));
+  else if(s.hits>0)frame=s.speed<420?7:s.speed<650?8:10;
+  shardSprite(s,frame,122);
+ }
+ for(const s of glaiveSparks)shardSprite(s,s.frame,148);
 }
 function drawGlaivePose(g,x,y,scale,a){
  const body=portraitLayer('glaive-body','blade-dancer');
