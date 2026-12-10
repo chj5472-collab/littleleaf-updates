@@ -92,7 +92,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='deadHand'&&!handTarget){msg('카드가 박힌 몬스터가 없어요.');return false;}
  const rainTarget=id==='waterRain'?rainPrimary():null;
  if(id==='waterRain'&&(!rainTarget||kingFight?.sticky)){msg(kingFight?.sticky?'점액에 붙잡혀 이동할 수 없어요.':'주변에 대상이 없어요.');return false;}
- if((id==='twinImpact'||id==='abyssJudgment')&&(kingFight?.sticky||p.vy!==0)){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
+ if((id==='twinImpact'||id==='abyssJudgment'||id==='hundredFlash')&&(kingFight?.sticky||p.vy!==0)){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  const stepRoute=id==='bladeStep'?bladeStepTargets(rank):null;
  if(stepRoute&&(kingFight?.sticky||!stepRoute.length)){msg(kingFight?.sticky?'점액에 붙잡혀 이동할 수 없어요.':'주변에 스쳐 갈 적이 없어요.');return false;}
  const upperTarget=id==='groundUpper'?chooseUpperTarget():null;
@@ -295,6 +295,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   }
  }
  if(id==='bladeRing'){Object.assign(action,{duration:5,hit:true,ticks:0,power:basicPower()*.35});leafSound.play('twinMoonWind');}
+ if(id==='hundredFlash'){startHundred(action,rank);return true;}
  if(id==='moonGlaive'){startGlaive(action);return true;}
  if(id==='bladeStep')startBladeStep(action,stepRoute,rank);
  if(id==='spiralDash')startSpiral(action);

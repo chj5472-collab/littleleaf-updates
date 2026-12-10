@@ -803,6 +803,7 @@ function drawBladeDancerBasicMotion(g,x,y,scale,pose){
 }
 
 function drawFieldWarrior(g,x,y,scale,walk,pose){
+ if(pose?.kind==='hundredFlash'){drawHundredBody(g,x,y,scale,pose);return;}
  if(pose?.kind==='moonGlaive'){drawGlaivePose(g,x,y,scale,pose);return;}
  if(pose?.kind==='bladeStep'){drawBladeStep(g,x,y,scale,pose);return;}
  if(pose?.kind==='bladeRing'){drawBladeRing(g,x,y,scale,pose);return;}
