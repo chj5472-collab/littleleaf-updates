@@ -620,6 +620,9 @@ function drawSwordShieldMotion(g,x,y,scale,walk,pose){
  return true;
 }
 
+const paladinBasicViews=['basic-slash','basic-rise','basic-thrust'];
+let nextPaladinBasic=0;
+const paladinPrayerDuration=2.4;
 const idleStillDuration=5;
 const weaponIdleMotionDuration=1;
 const warriorIdleFrames=[0,.13,.29,.46,.63,.82];
@@ -636,7 +639,7 @@ function updateWeaponIdle(dt){
     adventurerLandingTime>0||time<playerHitFlashUntil){
   weaponIdleTime=0;
  }else{
-  weaponIdleTime=(weaponIdleTime+dt)%(idleStillDuration+(weapon==='broom'?2.4:weapon==='orb'?orbIdleDuration:weapon==='spellbook'?spellbookIdleDuration:weapon==='staff'?staffIdleDuration:weapon==='longbow'?longbowIdleDuration:weaponIdleMotionDuration));
+  weaponIdleTime=(weaponIdleTime+dt)%(idleStillDuration+(weapon==='swordShield'&&isPaladin()?paladinPrayerDuration:weapon==='broom'?2.4:weapon==='orb'?orbIdleDuration:weapon==='spellbook'?spellbookIdleDuration:weapon==='staff'?staffIdleDuration:weapon==='longbow'?longbowIdleDuration:weaponIdleMotionDuration));
  }
  idleWeapon=weapon;
 }
@@ -817,13 +820,15 @@ function paladinImage(view){
 function drawPaladin(g,x,y,scale,walk,pose){
  let view='side',frame=0;
  if(pose){
-  view=pose.kind;
+  view=pose.paladinAttack??pose.kind;
   frame=Math.min(5,Math.floor(pose.elapsed/pose.duration*6));
  }else if(p.vy||adventurerLandingTime){
   view='jump';
   frame=p.vy<-610?0:p.vy<-485?1:p.vy<-210?2:p.vy!==0&&p.vy<95?3:p.vy!==0?4:5;
  }else if(walk){
   view='walk';frame=Math.floor(Math.abs(walk))%8;
+ }else if(idleWeapon==='swordShield'&&weaponIdleTime>=idleStillDuration&&time>=playerHitFlashUntil){
+  view='prayer';frame=Math.min(11,Math.floor((weaponIdleTime-idleStillDuration)*12/paladinPrayerDuration));
  }
  const img=paladinImage(view);
  if(!img?.naturalWidth)return false;
@@ -835,7 +840,7 @@ function drawPaladin(g,x,y,scale,walk,pose){
  g.restore();return true;
 }
 function drawFieldWarrior(g,x,y,scale,walk,pose){
- if(isPaladin()&&(!pose||pose.kind==='punch'||pose.kind==='rock')&&drawPaladin(g,x,y,scale,walk,pose))return;
+ if(isPaladin()&&(!pose||pose.paladinAttack||pose.kind==='punch'||pose.kind==='rock')&&drawPaladin(g,x,y,scale,walk,pose))return;
  if(pose?.kind==='hundredFlash'){drawHundredBody(g,x,y,scale,pose);return;}
  if(pose?.kind==='moonGlaive'){drawGlaivePose(g,x,y,scale,pose);return;}
  if(pose?.kind==='bladeStep'){drawBladeStep(g,x,y,scale,pose);return;}

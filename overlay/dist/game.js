@@ -579,7 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon'].map(paladinImage));
+  if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer',...paladinBasicViews].map(paladinImage));
   if(isBladeDancer())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','slash','thrust','flurry'].map(bladeDancerImage),portraitLayer('flurry-fx','blade-dancer'),portraitLayer('spiral-body','blade-dancer'),portraitLayer('spiral-effect','blade-dancer'),...['ring-male','ring-female','ring-fx','step-marks','glaive-body','glaive-fx','hundred-blink','hundred-slash','hundred-burst','hundred-'+(custom.gender==='female'?'female':'male')].map(id=>portraitLayer(id,'blade-dancer')));
   if(group.effects)images.push(...group.effects.split(' ').map(id=>portraitLayer(id,p.job)));
  }else if(!p.job){
@@ -630,6 +630,7 @@ function loadMap(index,fromRight=false,testVisit=null){
  levelUpPending=false;levelUpStarted=null;advancementStarted=null;
  WORLD=MAPS[index].width??DEFAULT_WORLD_WIDTH;
  weaponIdleTime=0;
+ nextPaladinBasic=0;
  fighterIdleTime=0;
  fighterHighJump=false;
  if(started&&p.map!==index)window.startLeafLoading?.($('game'),()=>{draw();$('world').focus();},mapEntryImages(index));
@@ -888,6 +889,10 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
  }
  if(kind==='basic'&&p.job==='warrior'&&p.equipment?.weapon==='swordShield'){
   action.swordShieldBasic=true;
+  if(isPaladin()){
+   action.paladinAttack=paladinBasicViews[nextPaladinBasic];
+   nextPaladinBasic=(nextPaladinBasic+1)%paladinBasicViews.length;
+  }
   action.impactAt=action.duration*swordShieldSlashPhase;
  }
  if(p.job==='archer'&&p.equipment?.weapon==='crossbow'&&['basic','rock','punch'].includes(kind)){

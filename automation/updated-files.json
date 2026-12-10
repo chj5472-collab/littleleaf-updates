@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "0dfc69aab3cafce1f8eb63ba0cb94f3d558de9d799701cde742dd78fb4cc0347",
+  "dist/adventurer.js": "1707b29fab6975af692b529024decd7153fac29ffbd95de4afd7d9a62debe299",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -241,7 +241,7 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "c605e2e6b7b5c845dcb899a98493b9b6cbe74df845ece0d657c0f212c6bdb4c8",
+  "dist/game.js": "5f4bc9608045936f1f49ee2656767638ce65dc9aaf944f228bfbdb4342c17ed0",
   "dist/index.html": "5372cac0d6db312d23e6b0e8ddeea0b5abbb94d4470c22659c4e05f10010cef0",
   "dist/jobs-data.js": "92f28e518f986068aa4aeffc13cc33121cbc11e74589fe4eef0118069f39e0c6",
   "dist/jobs.js": "a01c72b57bc826c5de64ec69b83f0b20849b873ef18bbe4aa0446b8a3d176dbc",
@@ -555,5 +555,13 @@
   "dist/assets/paladin/male-double.webp": "5d8c1e376a9165832b5d3c15d9eef57fa47ce5f1ee6243a067d6e37000c825f3",
   "dist/assets/paladin/male-ironGuard.webp": "2f27fb27e1144133b633755efd87b7fa2d2d77ab8112cf315a5afab7c78f3e8f",
   "dist/assets/paladin/male-mega.webp": "20dc45e74750267b8585b60120ee4e7662d171111e32f0f203a4c306c417b6f6",
-  "dist/assets/paladin/male-twinMoon.webp": "22a1ca965719a430a5690de7df3272e9bcd5545f3b3f4b3c4a7e4a06b07a1fa1"
+  "dist/assets/paladin/male-twinMoon.webp": "22a1ca965719a430a5690de7df3272e9bcd5545f3b3f4b3c4a7e4a06b07a1fa1",
+  "dist/assets/paladin/female-basic-rise.webp": "adf7aefa6b95bb4e03641676d22867b15da0c83ab6a81728b2149a61095f1e92",
+  "dist/assets/paladin/female-basic-slash.webp": "4de3920aedccba9c0d286baf79980bdfdb94967eafbd83bd575b442944309fc5",
+  "dist/assets/paladin/female-basic-thrust.webp": "df402bf408f674cb314b7201b8953401fcc848f00b193741a64d13e3a981c635",
+  "dist/assets/paladin/female-prayer.webp": "f6db0459824fd03c2f8f29fb2df4c5fff8665c8727ad2ea396f4a19c169c9830",
+  "dist/assets/paladin/male-basic-rise.webp": "06d4d2a8f323ed8820f4a71a9ea06e09398d82f6c17b0752119d18858d811019",
+  "dist/assets/paladin/male-basic-slash.webp": "ead104f6b7a4a6fa7f14daceaf616f88339585ba42d47cd2a8017f1368bdfe51",
+  "dist/assets/paladin/male-basic-thrust.webp": "1de37b9e57bf98aa0c00a472d3e35a0f21685632625dc5d9191df81da5547a76",
+  "dist/assets/paladin/male-prayer.webp": "84c70b4c1df8d2644c41fb605752e9f4fb73892dcbc858bce1d1ed39ddd29ccc"
 }
