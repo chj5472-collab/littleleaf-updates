@@ -215,6 +215,22 @@ const leafSound=(()=>{
    lastVortexCue[name]=at;
   }
   switch(name){
+  case 'gungnirCall':
+   for(const [i,n] of [55,67,74,79].entries())tone(n,at+i*.047,.45,.034,'triangle',effects,.025);
+   return;
+  case 'gungnirFall':
+   noiseBurst(at,.48,700,.18,'bandpass',.05,3300,660);
+   lowImpact(at,.42,650,92,.15);
+   tone(91,at+.06,.32,.035,'sine',effects,.035);return;
+  case 'gungnirImpact':
+   lowImpact(at,.69,160,34,.32);
+   noiseBurst(at,.45,1350,.23,'lowpass',.006,5200,380);
+   for(const [i,n] of [79,86,91].entries())tone(n,at+i*.055,.54,.047,'triangle',effects,.008);
+   return;
+  case 'gungnirPulse':
+   noiseBurst(at,.25,2100,.035,'bandpass',.02,2500,950);
+   tone(74,at,.27,.032,'sine',effects,.025);
+   tone(86,at+.06,.28,.024,'sine',effects,.03);return;
   case 'dewLand':tone(87,at,.12,.014,'sine',effects,.014);return;
   case 'dewHeal':case 'dewBarrier':
    tone(79,at,.16,.032,'sine',effects,.015);tone(name==='dewBarrier'?98:91,at+.08,.26,.028,'sine',effects,.025);return;

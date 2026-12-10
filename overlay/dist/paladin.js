@@ -1,12 +1,17 @@
 'use strict';
 const holyAttackScale=2;
-const holyState={barrier:0,ticks:0,clock:0,serial:0,casts:new Map(),bursts:[]};
+const holyState={barrier:0,ticks:0,clock:0,serial:0,casts:new Map(),bursts:[],gungnir:null,gungnirBuffUntil:0};
 function resetHoly(){
- Object.assign(holyState,{orb:null,barrier:0,ticks:0,clock:0,serial:0});
+ Object.assign(holyState,{orb:null,gungnir:null,gungnirBuffUntil:0,barrier:0,ticks:0,clock:0,serial:0});
  holyState.casts.clear();holyState.bursts.length=0;
 }
 function beginHolyCast(a){
  holyState.casts.set(a.kind,++holyState.serial);
+ if(a.kind==='gungnir'){
+  Object.assign(a,{duration:.90,hit:true,power:basicPower()});
+  leafSound.play('gungnirCall');
+  return;
+ }
  if(a.kind==='holyOrb'){Object.assign(a,{duration:.8,hit:true});leafSound.play('dewHeal');return;}
  if(a.kind!=='holySword'&&a.kind!=='holyShield')return;
  Object.assign(a,{hit:true,duration:a.kind==='holySword'?.84:.72,power:basicPower(),ticks:0,struck:new Set()});
@@ -32,6 +37,10 @@ function markHolyTarget(m,kind,dir){
  }
 }
 function advanceHoly(a,previous){
+ if(a.kind==='gungnir'){
+  if(previous<.32&&a.elapsed>=.32)releaseGungnir(a);
+  return;
+ }
  if(a.kind==='holyOrb'){if(previous<.62&&a.elapsed>=.62)releaseHolyOrb(a);return;}
  const scale=fieldArtScale.player;
  if(a.kind==='holySword'){
@@ -65,6 +74,7 @@ function advanceHoly(a,previous){
 function tickHoly(dt){
  if(holyState.barrier>0)holyState.barrier=Math.min(holyState.barrier,maxHP()*.15);
  tickHolyOrb(dt);
+ tickGungnir(dt);
  for(const burst of holyState.bursts)burst.age+=dt;
  holyState.bursts=holyState.bursts.filter(b=>b.age<.3);
  if(!holyState.ticks)return;
@@ -85,9 +95,10 @@ function holyTile(g,name,column,row,x,y,w,h,dir=1){
  g.drawImage(sheet,column*192,row*192,192,192,-w/2,-h/2,w,h);g.restore();
 }
 function drawHolyPose(g,x,y,scale,a){
- const image=paladinImage(a.kind);
+ const image=paladinImage(a.kind==='gungnir'?'holySword':a.kind);
  if(!image?.naturalWidth)return false;
- const frame=Math.min(7,Math.floor(8*a.elapsed/a.duration)),unit=124*scale/(.85*137);
+ const phase=Math.min(7,Math.floor(8*a.elapsed/a.duration));
+ const frame=a.kind==='gungnir'?[0,1,2,3,3,3,3,7][phase]:phase,unit=124*scale/(.85*137);
  g.save();g.translate(x,y);g.scale(a.dir*unit,unit);
  g.drawImage(image,(frame%4)*320,(frame>>2)*320,320,320,-160,-300,320,320);g.restore();
  if(a.kind==='holySword'&&frame>=4&&frame<=6)
@@ -98,6 +109,7 @@ function drawHolyPose(g,x,y,scale,a){
 }
 function drawHolyWorld(g){
  drawHolyOrb(g);
+ drawGungnir(g);
  const s=fieldArtScale.player,phase=Math.floor(time*4)%4;
  if(holyState.ticks)holyTile(g,'holy-fx',phase,1,p.x+p.dir*22*s,p.y-61*s,82*s,82*s,p.dir);
  if(holyState.barrier>0){
@@ -244,5 +256,96 @@ function drawHolyOrb(g){
  }
  for(const m of orb.targets)if(m.alive)beam(m.x,m.y-monsterHitHeight(m)*.5,false);
  if(orbBuffMultiplier()>1)beam(p.x,p.y-.58*h,true);
+ g.restore();
+}
+
+const gungnirImages=['gungnir-spear','gungnir-fall','gungnir-impact','gungnir-pulse','gungnir-icon'];
+const gungnirFallTime=.46;
+const gungnirLifetime=10;
+const gungnirPulseHitAt=.45;
+
+function gungnirAttackMultiplier(){
+ return isPaladin()&&time<holyState.gungnirBuffUntil?1.08:1;
+}
+
+function releaseGungnir(a){
+ const height=124*fieldArtScale.player/.85;
+ const x=Math.max(24,Math.min(WORLD-24,p.x+a.dir*height*1.45));
+ const y=platforms.reduce((floor,b)=>
+  x>=b.x&&x<=b.x+b.w&&b.y>=p.y-2?Math.min(floor,b.y):floor,GROUND);
+ holyState.gungnir={x,y,dir:a.dir,height,age:0,power:a.power,landed:false,pulses:0};
+ leafSound.play('gungnirFall');
+}
+
+function gungnirHits(x,y,spear,range){
+ return Math.hypot((x-spear.x)/range,(y-spear.y)/(spear.height*.56))<=1;
+}
+
+function hitGungnirEnemies(spear,range,scale){
+ for(const m of mobs){
+  if(m.alive&&gungnirHits(m.x,m.y,spear,range)){
+   damageMob(m,'gungnir',Math.sign(m.x-spear.x)||spear.dir,spear.power*scale,0,false);
+   m.knock=0;
+  }
+ }
+}
+
+function tickGungnir(dt){
+ const spear=holyState.gungnir;
+ if(!spear)return;
+ spear.age=Math.min(gungnirFallTime+gungnirLifetime,spear.age+dt);
+ const age=spear.age-gungnirFallTime;
+ if(age<0)return;
+ if(!spear.landed){
+  spear.landed=true;
+  hitGungnirEnemies(spear,spear.height*1.19,3);
+  leafSound.play('gungnirImpact');
+ }
+ const range=spear.height*2.42;
+ while(spear.pulses<gungnirLifetime&&age+1e-8>=spear.pulses+gungnirPulseHitAt){
+  spear.pulses++;
+  leafSound.play('gungnirPulse');
+  hitGungnirEnemies(spear,range,.35);
+  if(p.hp>0&&gungnirHits(p.x,p.y,spear,range)){
+   const limit=maxHP(),before=p.hp;
+   p.hp=Math.min(limit,before+limit*.08);
+   const first=holyState.gungnirBuffUntil<=time;
+   holyState.gungnirBuffUntil=time+10;
+   if(first||p.hp>before)leafSound.play('dewHeal');
+  }
+ }
+ if(age>=gungnirLifetime-1e-8)holyState.gungnir=null;
+}
+
+function drawGungnirLayer(g,name,frame,size,anchorX,anchorY){
+ const sheet=portraitLayer(name,'paladin');
+ if(!sheet.naturalWidth)return;
+ g.drawImage(sheet,(frame%4)*224,Math.floor(frame/4)*224,224,224,
+  -size*anchorX/224,-size*anchorY/224,size,size);
+}
+
+function drawGungnir(g){
+ const spear=holyState.gungnir;
+ if(!spear)return;
+ const age=spear.age-gungnirFallTime;
+ const fall=Math.min(1,spear.age/gungnirFallTime),remaining=1-fall*fall;
+ const length=spear.height*4;
+ g.save();
+ g.translate(spear.x-spear.dir*length*remaining*.57,spear.y-length*remaining*.82);
+ g.scale(spear.dir,1);
+ g.imageSmoothingEnabled=true;
+ if(age<0){
+  drawGungnirLayer(g,'gungnir-fall',Math.min(7,Math.floor(fall*8)),length*1.07,186,184);
+ }else{
+  g.globalAlpha*=Math.min(1,(gungnirLifetime-age)*4);
+  drawGungnirLayer(g,'gungnir-pulse',Math.floor((age%1)*8),spear.height*6.25,112,160);
+ }
+ const image=portraitLayer('gungnir-spear','paladin');
+ if(image.naturalWidth){
+  // Normalized from the source sprite's tip and pommel, excluding transparent padding.
+  g.drawImage(image,-length*.585,-length*.83678,length*.66038,length*.85337);
+ }
+ if(age>=0&&age<.56)
+  drawGungnirLayer(g,'gungnir-impact',Math.min(7,Math.floor(age/.07)),spear.height*3.05,112,184);
  g.restore();
 }
