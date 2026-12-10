@@ -63,6 +63,7 @@ function advanceHoly(a,previous){
  if(previous<.55&&a.elapsed>=.55){holyState.ticks=10;holyState.clock=0;}
 }
 function tickHoly(dt){
+ if(holyState.barrier>0)holyState.barrier=Math.min(holyState.barrier,maxHP()*.15);
  tickHolyOrb(dt);
  for(const burst of holyState.bursts)burst.age+=dt;
  holyState.bursts=holyState.bursts.filter(b=>b.age<.3);
@@ -71,8 +72,10 @@ function tickHoly(dt){
  while(holyState.ticks&&holyState.clock+1e-8>=1){
   holyState.clock-=1;holyState.ticks--;
   const max=maxHP(),pulse=max*.05,heal=Math.min(pulse,Math.max(0,max-p.hp));
-  p.hp=Math.min(max,p.hp+heal);holyState.barrier+=pulse-heal;
-  leafSound.play(pulse>heal?'dewBarrier':'dewHeal');
+  p.hp=Math.min(max,p.hp+heal);
+  const previous=holyState.barrier;
+  holyState.barrier=Math.min(max*.15,previous+pulse-heal);
+  if(heal>0||holyState.barrier>previous)leafSound.play(holyState.barrier>previous?'dewBarrier':'dewHeal');
  }
 }
 function holyTile(g,name,column,row,x,y,w,h,dir=1){
@@ -144,25 +147,66 @@ function tickHolyOrb(dt){
  }
  if(orb.age>=10)holyState.orb=null;
 }
+function holySpark(g,x,y,r,color){
+ x=Math.round(x);y=Math.round(y);
+ g.fillStyle=color;g.fillRect(x-r,y-1,r*2+1,3);g.fillRect(x-1,y-r,3,r*2+1);
+ g.fillStyle='#fffde3';g.fillRect(x-1,y-1,3,3);
+}
+function drawOrbLights(g,orb,h,phase,rise){
+ const tau=Math.PI*2;
+ // Two counter-rotating dotted bands travel across the pearl at different inclinations.
+ for(let band=0;band<2;band++){
+  const tilt=band?.74:-.48,turn=band?-phase:phase*2;
+  for(let i=0;i<32;i++){
+   const a=tau*i/32+turn,u=Math.cos(a)*.54*h*rise,v=Math.sin(a)*.18*h*rise;
+   const x=orb.x+u*Math.cos(tilt)-v*Math.sin(tilt),y=orb.y+u*Math.sin(tilt)+v*Math.cos(tilt);
+   if(i%8===0)holySpark(g,x,y,3,band?'#ffd05b':'#fff1ad');
+   else{g.fillStyle=Math.sin(a)>0?'#fff0aa':'#bd904a';g.fillRect(Math.round(x),Math.round(y),2,2);}
+  }
+ }
+ for(let i=0;i<24;i++){
+  const a=tau*i/24+phase,x=orb.x+Math.cos(a)*1.7*h,y=orb.floor-.12*h+Math.sin(a)*.31*h;
+  if(i%4===0)holySpark(g,x,y,3,'#ffd874');
+  else{g.fillStyle='#ffdb7b';g.fillRect(Math.round(x),Math.round(y),2,3);}
+ }
+ for(let i=0;i<18;i++){
+  const t=(phase/tau+i*7/18)%1,a=i*2.4+Math.sin(phase)*.16;
+  const x=orb.x+Math.cos(a)*h*(1.35-.92*t),y=orb.floor-h*(.13+.96*t)+Math.sin(a)*.13*h;
+  g.fillStyle=i%3?'#ffe49c':'#fff8da';g.fillRect(Math.round(x),Math.round(y),2,i%3?3:6);
+ }
+}
 function drawHolyOrb(g){
  const orb=holyState.orb;
  if(!orb)return;
- const h=124*fieldArtScale.player,frame=Math.floor(orb.age*8)%6;
+ const h=124*fieldArtScale.player,step=Math.floor(orb.age*32)%48;
+ const phase=step*Math.PI/24,frame=Math.floor(step/4)%6;
  const art=portraitLayer('orb-loop','paladin'),rise=Math.min(1,.13+orb.age*4);
  g.save();g.globalAlpha*=Math.min(1,(10-orb.age)*5);
  if(art?.naturalWidth){
   g.drawImage(art,frame*256+3,180,250,58,orb.x-1.8*h,orb.floor-.50*h,3.6*h,.76*h);
   g.drawImage(art,frame*256+49,35,158,148,orb.x-.54*h*rise,orb.y-.51*h*rise,1.08*h*rise,1.02*h*rise);
  }
+ drawOrbLights(g,orb,h,phase,rise);
  function beam(x,y,support){
   const dx=x-orb.x,dy=y-orb.y;
   const bend=support?16:0;
   g.beginPath();g.moveTo(orb.x,orb.y);g.quadraticCurveTo(orb.x+dx*.5,orb.y+dy*.5+bend*2,x,y);
   g.lineWidth=support?4:3;g.strokeStyle=support?'#78ce8c':'#e5ac49';g.stroke();
   g.lineWidth=1.3;g.strokeStyle=support?'#d9ffbd':'#fffacc';g.stroke();
-  const t=orb.age*1.7%1;g.fillStyle=g.strokeStyle;
-  g.fillRect(orb.x+dx*t-2,orb.y+dy*t+4*bend*t*(1-t)-2,4,4);
-  g.fillRect(x-5,y-1,10,2);g.fillRect(x-1,y-5,2,10);
+  const angle=Math.atan2(dy,dx);
+  for(let i=0;i<4;i++){
+   const t=(step/24+i/4)%1,wave=Math.sin(t*Math.PI*4+phase)*3;
+   const px=orb.x+dx*t,py=orb.y+dy*t+4*bend*t*(1-t);
+   g.fillStyle=support?'#a0e9a0':'#ffce66';
+   g.fillRect(Math.round(px-Math.sin(angle)*wave),Math.round(py+Math.cos(angle)*wave),3,3);
+   holySpark(g,px,py,i===0?4:2,support?'#a5f7ab':'#fff3b2');
+  }
+  const pulse=(step%16)/16;
+  holySpark(g,x,y,Math.round(3+5*(1-pulse)),support?'#9de5a3':'#ffd878');
+  for(let i=0;i<6;i++){
+   const a=i*Math.PI/3+angle,r=3+11*pulse;
+   g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r),2,2);
+  }
  }
  for(const m of orb.targets)if(m.alive)beam(m.x,m.y-monsterHitHeight(m)*.5,false);
  if(orbBuffMultiplier()>1)beam(p.x,p.y-.58*h,true);
