@@ -8,6 +8,54 @@ function setFirstJob(id){
 function advanceJob(id){if(!started||p.level<10||p.job||!JOBS[id]||menuOpen!=='mentor'||selectedJob!==id||nearbyMentor()!==id)return false;setFirstJob(id);p.hp=maxHP();p.mp=maxMP();jobCooldowns={};jobEvents=[];jobFX=[];guardTime=0;selectedJob=null;skillTab='job';closeMenu();advancementStarted=performance.now();prepareChangedPlayerArt();save();refreshMenus();hud();msg(JOBS[id].name+' 전직 완료 · 직업 SP +1 · 인벤토리에 장비 지급');return true;}
 function learnJobSkill(id){const def=JOB_SKILLS[id];if(!started||!p.job||!jobSkillIds().includes(id)||!def||p.level<qiRequiredLevel(id,(p.jobSkills[id]||0)+1)||(advancementSkills().includes(id)?advancementPoints():jobPoints())<1||p.jobSkills[id]>=def.max)return false;const oldHP=maxHP(),oldMP=maxMP();p.jobSkills[id]=(p.jobSkills[id]||0)+1;if(p.jobSkills[id]===1)learnedQuickSkill(id);p.hp=Math.min(maxHP(),p.hp+maxHP()-oldHP);p.mp=Math.min(maxMP(),p.mp+maxMP()-oldMP);save();refreshMenus();hud();return true;}
 function useJobSlot(index){const id=activeJobSkills()[index];if(id)castJobSkill(id);else if(!p.job)msg('Lv.10부터 파란 포탈 너머의 교관에게 전직할 수 있어요.');}
+function drawShadeFrame(view,frame,x,y,size){
+ const image=portraitLayer(view,'shadow-archer');
+ if(image.naturalWidth)ctx.drawImage(image,frame*256,0,256,256,x-size/2,y-size/2,size,size);
+}
+function shadeTargets(origin,excluded){
+ return mobs.filter(m=>m.alive&&m!==excluded&&Math.hypot(m.x-origin.x,m.y-origin.y)<=650)
+  .sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y));
+}
+function splitShadowArrow(r,source){
+ const targets=shadeTargets(source,source);
+ if(!targets.length)return;
+ const y=source.y-monsterHitHeight(source)/2;
+ fx('shadeSplit',source.x,y,r.dir,.16);
+ for(const bend of [-1,1]){
+  const target=targets[bend===1&&targets.length>1?1:0];
+  addPlayerProjectile({fieldOrigin:true,kind:'shadeSeeker',x:source.x,y,vx:r.dir*300,vy:bend*340,
+   dir:r.dir,source,target,bend,age:0,life:2,startLife:2,amount:r.amount*.6,trail:[]});
+ }
+}
+function advanceShadeSeeker(r,dt){
+ r.life-=dt;r.age+=dt;
+ if(!r.target?.alive)r.target=shadeTargets(r,r.source)[0];
+ if(!r.target||r.life<=0){r.life=0;return;}
+ const m=r.target,dx=m.x-r.x,dy=m.y-monsterHitHeight(m)/2-r.y;
+ const distance=Math.hypot(dx,dy),step=790*dt;
+ if(distance<=Math.max(10,step)){
+  damageMob(m,'arrow',Math.sign(dx)||r.dir,r.amount);
+  markDarkTarget(m,r.dir);fx('shadowArrowImpact',m.x,m.y-monsterHitHeight(m)/2,r.dir,.18);
+  r.life=0;return;
+ }
+ const angle=Math.atan2(dy,dx)+r.bend*.85*Math.max(0,1-r.age/.22);
+ r.vx=790*Math.cos(angle);r.vy=790*Math.sin(angle);r.x+=r.vx*dt;r.y+=r.vy*dt;
+}
+function markDarkTarget(m,dir){
+ const rank=p.jobSkills?.blackShade;
+ if(!rank||!isShadowArcher()||!m.alive)return;
+ m.darkMarks=(m.darkMarks||0)+1;
+ if(m.darkMarks<5)return;
+ m.darkMarks=0;
+ jobFX.push({kind:'blackShade',target:m,dir:m.facing||dir,gender:custom.gender==='female'?'female':'male',
+  amount:basicPower()*(.8+.2*rank),life:.45,max:.45,struck:false});
+}
+function advanceApparition(f,dt){
+ if(f.struck||f.life-dt>f.max*.40)return;
+ f.struck=true;
+ if(!f.target.alive)return;
+ damageMob(f.target,'blackShade',f.dir,f.amount,0,false,22);leafSound.play('dualContact');
+}
 function offerSoul(mob){
  const rank=soulRank();
  if(!rank||Math.random()>=rank*16/100)return;
@@ -74,6 +122,11 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain)||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='shadowEnchant'){
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;shadowEnchantTime=10;
+  action={kind:id,dir:p.dir,elapsed:0,duration:.36,hit:true};
+  leafSound.play('soulAbsorb');save();return true;
+ }
  if(id==='archangel'){
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
   action={kind:id,dir:p.dir,elapsed:0,duration:.8,hit:true,cutin:true,wait:0};
@@ -663,7 +716,7 @@ function advanceCrossfire(wave,dt){
   damageMob(mob,'crossfire',wave.dir,wave.amount);
  }
 }
-function updateJobCombat(dt){if(p.spiralDebt)p.spiralDebt=Math.max(0,p.spiralDebt-dt);tickSeasonCrown(dt);tickElementalStatuses(dt);updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.elementFx)advanceElementFx(f,dt);if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
+function updateJobCombat(dt){shadowEnchantTime=Math.max(0,shadowEnchantTime-dt);if(p.spiralDebt)p.spiralDebt=Math.max(0,p.spiralDebt-dt);tickSeasonCrown(dt);tickElementalStatuses(dt);updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='blackShade')advanceApparition(f,dt);if(f.elementFx)advanceElementFx(f,dt);if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
  if(e.kind==='ironRound')detonateIronRound(e);if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
 function incomingDamage(raw){const damage=Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));if(isPaladin()&&holyState.barrier>0){const absorbed=Math.min(damage,holyState.barrier);holyState.barrier-=absorbed;return damage-absorbed;}if(!druidDewRank()||typeof dewBarrier==='undefined')return damage;const absorbed=Math.min(damage,dewBarrier);dewBarrier-=absorbed;return damage-absorbed;}
 function redlineSheet(page){
@@ -791,6 +844,14 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
+ if(f.kind==='shadeSplit'){drawShadeFrame('split-flash',Math.min(2,Math.floor(t*3)),f.x,f.y,65);continue;}
+ if(f.kind==='blackShade'){
+  const frame=Math.min(4,Math.floor(t*5)),target=f.target;
+  ctx.save();ctx.translate(target.x,target.y);ctx.scale(f.dir,1);
+  drawShadeFrame(f.gender+'-apparition',frame,-31,-39,100);
+  if(frame<3&&target.alive)drawShadeFrame('dark-marks',4,0,-monsterHitHeight(target)-19,30);
+  ctx.restore();continue;
+ }
  if(f.kind==='shadowArrowImpact'){drawShadowArrowFx('impact',Math.min(2,Math.floor(t*3)),f.x,f.y,0,100);continue;}
  if(f.elementFx){drawElementFx(f,t);continue;}
  if(f.kind==='crossfire'){drawCrossfire(f.empowered?5+Math.min(6,Math.floor(t*7)):5+Math.floor(t*12)%3,f.x,f.y,dir,f.empowered);continue;}

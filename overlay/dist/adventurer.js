@@ -817,7 +817,7 @@ function drawPaladinSkillFrame(g,image,frame,columns,scale){
 }
 const shadowCrowDuration=2.6;
 const shadowIdleCycle=idleStillDuration*2+shadowCrowDuration+1;
-const shadowViews=['front','side','walk','jump','rock','punch','crow','apple','triple','air-triple','focus','pierce','rain','backstep','twin','step'];
+const shadowViews=['front','side','walk','jump','rock','punch','crow','apple','triple','air-triple','focus','pierce','rain','backstep','twin','step','enchant'];
 function shadowArcherImage(view){
  return typeof Image==='undefined'?null:portraitLayer((custom.gender==='female'?'female':'male')+'-'+view,'shadow-archer');
 }
@@ -826,6 +826,7 @@ function drawShadowArcher(g,x,y,scale,walk,pose){
  if(pose){
   const t=pose.elapsed;
   switch(pose.kind){
+   case 'shadowEnchant':motion='enchant';frame=Math.min(3,Math.floor(t*4/pose.duration));break;
    case 'basic':
     if(pose.shadowShots==null)return false;
     motion=pose.airVolley?'air-triple':'triple';
