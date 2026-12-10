@@ -840,6 +840,7 @@ function drawPaladin(g,x,y,scale,walk,pose){
  g.restore();return true;
 }
 function drawFieldWarrior(g,x,y,scale,walk,pose){
+ if((pose?.kind==='holySword'||pose?.kind==='holyShield')&&drawHolyPose(g,x,y,scale,pose))return;
  if(isPaladin()&&(!pose||pose.paladinAttack||pose.kind==='punch'||pose.kind==='rock')&&drawPaladin(g,x,y,scale,walk,pose))return;
  if(pose?.kind==='hundredFlash'){drawHundredBody(g,x,y,scale,pose);return;}
  if(pose?.kind==='moonGlaive'){drawGlaivePose(g,x,y,scale,pose);return;}
