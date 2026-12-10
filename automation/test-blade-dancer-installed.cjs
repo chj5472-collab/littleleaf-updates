@@ -103,7 +103,7 @@ async function verify(executablePath) {
     if(spiralCharges()!==0)throw Error('Charge depletion');
     updateJobCombat(5);if(spiralCharges()!==1)throw Error('Charge recovery');
     for(let i=0;i<25;i++)gainBladeRhythm();
-    await Promise.all(['ring-male','ring-female','ring-fx'].map(id=>portraitLayer(id,'blade-dancer').decode()));
+    await Promise.all(['ring-male','ring-female'].map(id=>portraitLayer(id,'blade-dancer').decode()));
     p.jobSkills.bladeRing=0;jobCooldowns.bladeRing=0;
     action=null;cool=0;p.mp=maxMP();p.vy=0;
     if(!learnJobSkill('bladeRing')||!castJobSkill('bladeRing')||skillLocksMovement())throw Error('Moving ring cast');
@@ -113,6 +113,22 @@ async function verify(executablePath) {
      ringFrames.add(render(0,false,ring));
     }
     if(ringFrames.size!==16)throw Error('Ring animation frames');
+    const trailSamples=new Set();
+    for(const elapsed of [0,.137,1.85,3.72,4.99]){
+     g.clearRect(0,0,240,240);g.save();g.translate(120,155);g.scale(.7,.7);
+     drawBladeRingTrails(g,elapsed,false);
+     drawBladeRingTrails(g,elapsed,true);g.restore();
+     const pixels=g.getImageData(0,0,240,240).data;
+     let blue=0,mint=0;
+     for(let i=0;i<pixels.length;i+=4){
+      if(pixels[i+3]<180)continue;
+      if(pixels[i+2]>pixels[i+1]+40)blue++;
+      if(pixels[i+1]>pixels[i+2]+15)mint++;
+     }
+     if(blue<30||mint<30)throw Error('Missing blue or mint slash');
+     trailSamples.add(canvas.toDataURL());
+    }
+    if(trailSamples.size!==5)throw Error('Static slash trails');
     ring.elapsed=ring.duration;
     tickBladeRing(ring);
     if(ring.ticks!==50)throw Error('Ring tick count');
