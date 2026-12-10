@@ -188,25 +188,59 @@ function drawHolyOrb(g){
  }
  drawOrbLights(g,orb,h,phase,rise);
  function beam(x,y,support){
-  const dx=x-orb.x,dy=y-orb.y;
+  const dx=x-orb.x,dy=y-orb.y,length=Math.hypot(dx,dy);
+  const nx=length>0?-dy/length:0,ny=length>0?dx/length:1;
   const bend=support?16:0;
-  g.beginPath();g.moveTo(orb.x,orb.y);g.quadraticCurveTo(orb.x+dx*.5,orb.y+dy*.5+bend*2,x,y);
-  g.lineWidth=support?4:3;g.strokeStyle=support?'#78ce8c':'#e5ac49';g.stroke();
-  g.lineWidth=1.3;g.strokeStyle=support?'#d9ffbd':'#fffacc';g.stroke();
+  const rim=support?'#438d72':'#b96a30';
+  const light=support?'#92e7ad':'#ffc658';
+  const core=support?'#e4ffcf':'#fff5be';
+  const pulse=(orb.age*2)%1,flash=(1-pulse)**4;
+  const strength=Math.min(1,orb.age*12)*(1+flash*.65);
+  const age=Math.floor(orb.age*40)/40;
+  function pixel(t,offset,size){
+   const px=orb.x+dx*t+nx*offset;
+   const py=orb.y+dy*t+4*bend*t*(1-t)+ny*offset;
+   g.fillRect(Math.round(px-size/2),Math.round(py-size/2),size,size);
+  }
+
+  // Layer the rim and core so diagonal beams retain their bright center.
+  const segments=Math.max(1,Math.ceil(length/3));
+  for(let layer=0;layer<3;layer++){
+   g.fillStyle=[rim,light,core][layer];
+   for(let i=0;i<=segments;i++){
+    const t=i/segments;
+    const wave=.75+.25*Math.cos(t*25-age*38);
+    const taper=.45+.55*Math.sin(Math.PI*t)**.6;
+    const width=[15,10,5][layer]*(support?.78:1);
+    pixel(t,0,Math.max(3,Math.round(width*taper*wave*strength)));
+   }
+  }
+
+  // Two strands cross the beam while sparks stream from the pearl to the target.
+  const strandPixels=Math.min(54,Math.ceil(length/5));
+  for(let i=0;i<strandPixels;i++){
+   const t=(age*1.8+i/strandPixels)%1;
+   const wave=Math.sin(t*19-age*23)*(5+8*flash)*Math.sin(Math.PI*t);
+   g.fillStyle=light;pixel(t,wave,i%4===0?4:2);
+   g.fillStyle=core;pixel(t,-wave,i%4===0?3:2);
+  }
+  for(let i=0;i<12;i++){
+   const t=(age*2.7+i/12)%1;
+   const offset=(i%2?1:-1)*(7+i%4*3)*Math.sin(Math.PI*t);
+   g.fillStyle=i%3?light:core;pixel(t,offset,i%3?2:4);
+  }
+
+  holySpark(g,orb.x+dx*.045,orb.y+dy*.045,Math.round(4+4*flash),light);
+  holySpark(g,x,y,Math.round(4+7*flash),light);
   const angle=Math.atan2(dy,dx);
-  for(let i=0;i<4;i++){
-   const t=(step/24+i/4)%1,wave=Math.sin(t*Math.PI*4+phase)*3;
-   const px=orb.x+dx*t,py=orb.y+dy*t+4*bend*t*(1-t);
-   g.fillStyle=support?'#a0e9a0':'#ffce66';
-   g.fillRect(Math.round(px-Math.sin(angle)*wave),Math.round(py+Math.cos(angle)*wave),3,3);
-   holySpark(g,px,py,i===0?4:2,support?'#a5f7ab':'#fff3b2');
+  const alpha=g.globalAlpha;
+  g.globalAlpha*=1-pulse;
+  for(let i=0;i<12;i++){
+   const a=angle+i*Math.PI/6,r=6+pulse*(i%2?27:19);
+   g.fillStyle=i%2?light:core;
+   g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r),i%3?2:4,2);
   }
-  const pulse=(step%16)/16;
-  holySpark(g,x,y,Math.round(3+5*(1-pulse)),support?'#9de5a3':'#ffd878');
-  for(let i=0;i<6;i++){
-   const a=i*Math.PI/3+angle,r=3+11*pulse;
-   g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r),2,2);
-  }
+  g.globalAlpha=alpha;
  }
  for(const m of orb.targets)if(m.alive)beam(m.x,m.y-monsterHitHeight(m)*.5,false);
  if(orbBuffMultiplier()>1)beam(p.x,p.y-.58*h,true);
