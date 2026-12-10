@@ -243,7 +243,7 @@
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
   "dist/game.js": "9ea88840bbebb6de02ec59104e297a87755b45089094e3ee38722a908eebbc35",
   "dist/index.html": "420ab0e3c8949487a1ebe1af7f85abca28981aa9d35af73b9dbfab69fd2b1d52",
-  "dist/jobs-data.js": "6e9bcb6c035811074a5b14446334fe2388418e7b8429397ca00033ca233618f0",
+  "dist/jobs-data.js": "6b1b95e4afe7827b28d3ec074ee7dca069fb8c8697f896b0e968e69a6f08f546",
   "dist/jobs.js": "a01c72b57bc826c5de64ec69b83f0b20849b873ef18bbe4aa0446b8a3d176dbc",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "40699A9FE1282E29A2D73D1989DDA8141E60EDBA62C79523C6A174FE23D3122A",
@@ -533,5 +533,5 @@
   "dist/assets/blade-dancer/hundred-male.mp4": "0a2a92d22501f5a9616fdeae02c4bf4a3a2d9929b1fb9814e87a0010c1bcda36",
   "dist/assets/blade-dancer/hundred-male.webp": "99969b157aa7840c0b5062e1e7a0385001f6df4b6251e3b7fd70f98426a61c4a",
   "dist/assets/blade-dancer/hundred-slash.webp": "a9fae29308a424e12c462a5752b951373f02287c0ddd5f7ad54ecc219238f890",
-  "dist/blade-hundred.js": "d355cce16bbc7ba9f2a443b6631bacfedea073f215bd5f9ef4db736fa66d1bb3"
+  "dist/blade-hundred.js": "2332815043672b240ccf7a550e7ebb7c8814ec7f58d1c18ccc30dc09d661a778"
 }

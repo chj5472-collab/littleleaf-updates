@@ -1,10 +1,22 @@
 'use strict';
 const hundredPrep = .48, hundredEnd = hundredPrep + 10;
-const hundredAngles = [0, Math.PI, -.62, .72, -Math.PI/2];
+const hundredRadiusX=330, hundredRadiusY=178;
+const hundredBurstAt=hundredEnd+.45, hundredBurstTime=1.12;
+function hundredMark(index,offset){
+ // A coprime stride visits all sixteen bearings before any bearing repeats.
+ const angle=((offset+index*7)%16)*Math.PI/8;
+ const dx=Math.cos(angle),dy=Math.sin(angle);
+ const reach=1/Math.hypot(dx/hundredRadiusX,dy/hundredRadiusY);
+ const shift=.48*Math.sin(index*2.39996);
+ const x=-dy*reach*shift*hundredRadiusX/hundredRadiusY;
+ const y= dx*reach*shift*hundredRadiusY/hundredRadiusX;
+ return {angle,dx,dy,x,y,half:reach*Math.sqrt(1-shift*shift),row:index%5,
+  born:hundredPrep+10*Math.sqrt(index/99)};
+}
 function startHundred(a, rank) {
- const center = Math.min(WORLD-40, Math.max(40,p.x+a.dir*265));
- Object.assign(a,{hit:true, cutin:true, wait:0, duration:hundredEnd+.83, marks:[],
-  cx:center, cy:p.y-102, strike:basicPower()*(.16+.04*rank), burst:basicPower()*(4+rank), lastSound:-1});
+ const center = Math.min(WORLD-40, Math.max(40,p.x+a.dir*320));
+ Object.assign(a,{hit:true, cutin:true, wait:0, duration:hundredBurstAt+hundredBurstTime, marks:[], offset:Math.floor(Math.random()*16),
+  cx:center, cy:p.y-118, strike:basicPower()*(.16+.04*rank), burst:basicPower()*(4+rank), lastSound:-1});
  p.vx=0;
  playUltimateCutin(a,'assets/blade-dancer/hundred-'+(custom.gender==='female'?'female':'male')+'.mp4');
 }
@@ -12,7 +24,9 @@ function hundredDamage(a, power) {
  for(const m of mobs){
   if(!m.alive)continue;
   const h=monsterHitHeight(m);
-  if(Math.abs(m.x-a.cx)>245+monsterHitHalfWidth(m,h)||Math.abs(m.y-h/2-a.cy)>120+h/2)continue;
+  const dx=Math.max(0,Math.abs(m.x-a.cx)-monsterHitHalfWidth(m,h));
+  const dy=Math.max(0,Math.abs(m.y-h/2-a.cy)-h/2);
+  if((dx/hundredRadiusX)**2+(dy/hundredRadiusY)**2>1)continue;
   damageMob(m,'hundredFlash',0,power,0,false);
  }
 }
@@ -22,13 +36,11 @@ function advanceHundred(a){
  // The first stroke lands on departure and the hundredth at exactly ten seconds.
  const due=1+Math.floor(99*t*t+1e-8);
  while(a.marks.length<due){
-  const i=a.marks.length, row=i%5, angle=hundredAngles[row];
-  const mark={row,angle,x:a.cx+(Math.random()-.5)*(row===4?440:190),
-   y:a.cy+(Math.random()-.5)*(row<2?200:78),born:hundredPrep+10*Math.sqrt(i/99)};
-  a.marks.push(mark);hundredDamage(a,a.strike);
+  const i=a.marks.length;
+  a.marks.push(hundredMark(i,a.offset));hundredDamage(a,a.strike);
   if(a.elapsed-a.lastSound>=.085){leafSound.play(i%2?'dualSlash':'dualThrust');a.lastSound=a.elapsed;}
  }
- if(due===100&&!a.exploded){
+ if(a.elapsed>=hundredBurstAt&&!a.exploded){
   a.exploded=true;hundredDamage(a,a.burst);leafSound.play('dualContact');leafSound.play('qiHeavyRelease');
  }
 }
@@ -48,29 +60,55 @@ function drawHundredBody(g,x,y,scale,a){
  hundredFrame(g,'blink',8,4,Math.min(7,Math.floor(t*8)),gender+Number(returning),128,123);
  g.restore();
 }
+// Pixel shards keep their launch vectors across all 32 explosion frames.
+const hundredShards=Array.from({length:144},(_,i)=>{
+ const angle=i*2.399963, radius=.28+.72*((i*43)%139)/138;
+ return {dx:Math.cos(angle)*radius,dy:Math.sin(angle)*radius,size:2+i%4};
+});
+function drawHundredBurst(g,elapsed){
+ const frame=Math.min(31,Math.floor(elapsed/hundredBurstTime*32));
+ const t=frame/31,travel=1-(1-t)**2;
+ const cell=8+Math.min(3,Math.floor(t*5));
+ g.save();g.globalAlpha*=Math.min(1,(1-t)*2.2);
+ hundredFrame(g,'burst',4,3,cell%4,Math.floor(cell/4),660+120*travel,365+60*travel);
+ for(const [layer,color] of ['#306edf','#63dcff','#efffff'].entries()){
+  g.fillStyle=color;g.beginPath();
+  for(let i=layer;i<hundredShards.length;i+=3){
+   const s=hundredShards[i],r=.08+travel;
+   const x=Math.round(s.dx*r*383),y=Math.round(s.dy*r*211+22*t*t);
+   const tail=7+16*(1-t),w=s.size*(1-.55*t);
+   g.moveTo(x+s.dx*tail,y+s.dy*tail);g.lineTo(x-s.dy*w,y+s.dx*w);
+   g.lineTo(x-s.dx*tail,y-s.dy*tail);g.lineTo(x+s.dy*w,y-s.dx*w);g.closePath();
+   g.rect(x+6,y-5,2,2);
+  }
+  g.fill();
+ }
+ g.restore();
+}
 function drawHundredWorld(g,a){
  if(a.cutin||!a.marks.length)return;
  g.save();g.translate(a.cx,a.cy);g.scale(a.dir,1);
- if(!a.exploded){
-  for(const m of a.marks){
-   const age=a.elapsed-m.born;
-   g.save();g.translate((m.x-a.cx)*a.dir,m.y-a.cy);g.rotate(m.angle);
-   const length=m.row===4?198:m.row<2?292:235;
-   g.strokeStyle='rgba(115,212,255,.55)';g.lineWidth=1.5;g.beginPath();
-   g.moveTo(-length/2,0);g.lineTo(length/2,0);g.stroke();
-   if(age<.25)hundredFrame(g,'slash',6,6,Math.min(5,Math.floor(age*24)),0,length,55);
-   g.restore();
-  }
-  const m=a.marks[a.marks.length-1], phase=Math.min(1,(a.elapsed-m.born)/.21);
-  if(phase<1){
-   g.save();g.translate((m.x-a.cx)*a.dir+Math.cos(m.angle)*(phase-.5)*190,m.y-a.cy+Math.sin(m.angle)*(phase-.5)*150);
-   if(m.row===1)g.scale(-1,1);
-   hundredFrame(g,custom.gender==='female'?'female':'male',8,5,Math.floor(phase*8),m.row,110,116);g.restore();
-  }
- }else{
-  const t=a.elapsed-hundredEnd,f=Math.min(11,8+Math.floor(t*6));
-  if(t>.55)g.globalAlpha*=Math.max(0,(.83-t)/.28);
-  hundredFrame(g,'burst',4,3,f%4,Math.floor(f/4),560,320);
+ if(a.exploded){drawHundredBurst(g,a.elapsed-hundredBurstAt);g.restore();return;}
+ const hold=Math.max(0,Math.min(1,(a.elapsed-hundredEnd)/.45));
+ for(const m of a.marks){
+  const age=Math.max(0,a.elapsed-m.born);
+  g.save();g.translate(m.x,m.y);g.rotate(m.angle);
+  // A tapered incision leaves open space between the retained trails.
+  const width=age<.18?3:1+hold;
+  g.fillStyle=age<.18?'#efffff':('rgba(104,209,255,'+(.36+.49*hold)+')');
+  g.beginPath();g.moveTo(-m.half,0);g.lineTo(m.half*.18,-width);
+  g.lineTo(m.half,0);g.lineTo(-m.half*.23,width*.58);g.fill();
+  if(age<.21)hundredFrame(g,'slash',6,6,Math.floor(age/.21*6),0,m.half*2,62);
+  g.restore();
+ }
+ const m=a.marks[a.marks.length-1],phase=Math.min(1,Math.max(0,(a.elapsed-m.born)/.21));
+ if(phase<1){
+  const d=(phase*2-1)*m.half;
+  g.save();g.translate(m.x+d*m.dx,m.y+d*m.dy);
+  if(m.dx<0)g.scale(-1,1);
+  g.rotate(Math.atan2(m.dy,Math.abs(m.dx))*.58);
+  hundredFrame(g,custom.gender==='female'?'female':'male',8,5,Math.floor(phase*8),m.row,117,124);
+  g.restore();
  }
  g.restore();
 }
