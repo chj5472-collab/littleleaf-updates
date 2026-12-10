@@ -1,11 +1,12 @@
 'use strict';
 const holyState={barrier:0,ticks:0,clock:0,serial:0,casts:new Map(),bursts:[]};
 function resetHoly(){
- Object.assign(holyState,{barrier:0,ticks:0,clock:0,serial:0});
+ Object.assign(holyState,{orb:null,barrier:0,ticks:0,clock:0,serial:0});
  holyState.casts.clear();holyState.bursts.length=0;
 }
 function beginHolyCast(a){
  holyState.casts.set(a.kind,++holyState.serial);
+ if(a.kind==='holyOrb'){Object.assign(a,{duration:.8,hit:true});leafSound.play('dewHeal');return;}
  if(a.kind!=='holySword'&&a.kind!=='holyShield')return;
  Object.assign(a,{hit:true,duration:a.kind==='holySword'?.84:.72,power:basicPower(),ticks:0,struck:new Set()});
  leafSound.play('dewHeal');
@@ -15,7 +16,12 @@ function holyBurst(m,type){
 }
 function markHolyTarget(m,kind,dir){
  const cast=holyState.casts.get(kind),rank=holyRank();
- if(!rank||!cast||m.holyMark===cast)return;
+ if(!rank||!cast)return;
+ if(kind==='holyOrb'&&holyState.orb){
+  if(holyState.orb.marked.has(m))return;
+  holyState.orb.marked.add(m);
+ }
+ if(m.holyMark===cast)return;
  const marked=!!m.holyMark;
  m.holyMark=cast;
  if(marked){
@@ -25,6 +31,7 @@ function markHolyTarget(m,kind,dir){
  }
 }
 function advanceHoly(a,previous){
+ if(a.kind==='holyOrb'){if(previous<.62&&a.elapsed>=.62)releaseHolyOrb(a);return;}
  const scale=fieldArtScale.player;
  if(a.kind==='holySword'){
   const cues=[.39,.49,.59];
@@ -55,6 +62,7 @@ function advanceHoly(a,previous){
  if(previous<.55&&a.elapsed>=.55){holyState.ticks=10;holyState.clock=0;}
 }
 function tickHoly(dt){
+ tickHolyOrb(dt);
  for(const burst of holyState.bursts)burst.age+=dt;
  holyState.bursts=holyState.bursts.filter(b=>b.age<.3);
  if(!holyState.ticks)return;
@@ -85,6 +93,7 @@ function drawHolyPose(g,x,y,scale,a){
  return true;
 }
 function drawHolyWorld(g){
+ drawHolyOrb(g);
  const s=fieldArtScale.player,phase=Math.floor(time*4)%4;
  if(holyState.ticks)holyTile(g,'holy-fx',phase,1,p.x+p.dir*22*s,p.y-61*s,82*s,82*s,p.dir);
  if(holyState.barrier>0)holyTile(g,'holy-fx',3,2,p.x,p.y-63*s,174*s,188*s);
@@ -95,4 +104,63 @@ function drawHolyWorld(g){
   else {const n=Number(b.type.slice(-1));holyTile(g,'sword-fx',n*2+1,2,b.x,b.y,56+n*22,56+n*22);}
   g.restore();
  }
+}
+
+const orbReach=380;
+function orbBuffMultiplier(){
+ const orb=holyState.orb;
+ return orb&&Math.hypot(p.x-orb.x,p.y-orb.floor)<=orbReach?1+.03*orb.rank:1;
+}
+function releaseHolyOrb(a){
+ const s=fieldArtScale.player;
+ holyState.orb={x:Math.max(16,Math.min(WORLD-16,p.x+a.dir*112*s)),floor:p.y,
+  y:p.y-79*s,rank:p.jobSkills.holyOrb,age:0,ticks:0,targets:[],marked:new WeakSet()};
+ leafSound.play('dewHeal');
+}
+function tickHolyOrb(dt){
+ const orb=holyState.orb;
+ if(!orb)return;
+ orb.age=Math.min(10,orb.age+dt);
+ const distance=m=>Math.hypot(m.x-orb.x,m.y-monsterHitHeight(m)*.5-orb.y);
+ orb.targets=orb.targets.filter(m=>m.alive&&distance(m)<=orbReach);
+ if(orb.targets.length<5){
+  const candidates=mobs.filter(m=>m.alive&&!orb.targets.includes(m)&&distance(m)<=orbReach);
+  candidates.sort((a,b)=>distance(a)-distance(b));
+  orb.targets.push(...candidates.slice(0,5-orb.targets.length));
+ }
+ const due=Math.floor(orb.age*2+1e-8);
+ while(orb.ticks<due){
+  orb.ticks++;
+  const power=basicPower()*(.25+.05*orb.rank);
+  for(const m of orb.targets)if(m.alive){
+   damageMob(m,'holyOrb',Math.sign(m.x-orb.x)||p.dir,power,0,false);
+   m.knock=0;
+  }
+  if(orb.targets.length)leafSound.play('magicBoltImpact');
+ }
+ if(orb.age>=10)holyState.orb=null;
+}
+function drawHolyOrb(g){
+ const orb=holyState.orb;
+ if(!orb)return;
+ const h=124*fieldArtScale.player,frame=Math.floor(orb.age*8)%6;
+ const art=portraitLayer('orb-loop','paladin'),rise=Math.min(1,.13+orb.age*4);
+ g.save();g.globalAlpha*=Math.min(1,(10-orb.age)*5);
+ if(art?.naturalWidth){
+  g.drawImage(art,frame*256+3,180,250,58,orb.x-.9*h,orb.floor-.31*h,1.8*h,.38*h);
+  g.drawImage(art,frame*256+49,35,158,148,orb.x-.54*h*rise,orb.y-.51*h*rise,1.08*h*rise,1.02*h*rise);
+ }
+ function beam(x,y,support){
+  const dx=x-orb.x,dy=y-orb.y;
+  const bend=support?16:0;
+  g.beginPath();g.moveTo(orb.x,orb.y);g.quadraticCurveTo(orb.x+dx*.5,orb.y+dy*.5+bend*2,x,y);
+  g.lineWidth=support?4:3;g.strokeStyle=support?'#78ce8c':'#e5ac49';g.stroke();
+  g.lineWidth=1.3;g.strokeStyle=support?'#d9ffbd':'#fffacc';g.stroke();
+  const t=orb.age*1.7%1;g.fillStyle=g.strokeStyle;
+  g.fillRect(orb.x+dx*t-2,orb.y+dy*t+4*bend*t*(1-t)-2,4,4);
+  g.fillRect(x-5,y-1,10,2);g.fillRect(x-1,y-5,2,10);
+ }
+ for(const m of orb.targets)if(m.alive)beam(m.x,m.y-monsterHitHeight(m)*.5,false);
+ if(orbBuffMultiplier()>1)beam(p.x,p.y-.58*h,true);
+ g.restore();
 }
