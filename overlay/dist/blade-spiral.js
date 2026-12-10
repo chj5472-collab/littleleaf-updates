@@ -96,6 +96,7 @@ function tickBladeRing(cast){
  }
 }
 
+const bladeStepReadyTime=.5;
 const bladeStepLegTime=.085;
 const bladeStepSpinTime=.38;
 
@@ -118,28 +119,40 @@ function bladeStepTargets(rank){
 }
 
 function startBladeStep(a,route,rank){
- const stop=route.length*bladeStepLegTime;
- Object.assign(a,{route,marks:[],leg:0,fromX:p.x,fromY:p.y,stop,
+ const stop=bladeStepReadyTime+route.length*bladeStepLegTime;
+ Object.assign(a,{route,marks:[],trail:[],nextEcho:0,leg:0,fromX:p.x,fromY:p.y,stop,
   burstAt:stop+bladeStepSpinTime,duration:stop+bladeStepSpinTime+.24,
   power:basicPower()*(1.8+.4*rank),hit:true});
+ p.dir=a.dir=Math.sign(route[0].x-p.x)||p.dir;
  p.vy=0;
- leafSound.play('dualThrust');
 }
 
 function advanceBladeStep(a){
+ if(a.elapsed<bladeStepReadyTime)return;
+ if(!a.launched){a.launched=true;leafSound.play('dualThrust');}
+ const dashTime=a.elapsed-bladeStepReadyTime;
  while(a.leg<a.route.length){
   const m=a.route[a.leg];
-  const t=Math.max(0,Math.min(1,a.elapsed/bladeStepLegTime-a.leg));
+  const t=Math.max(0,Math.min(1,dashTime/bladeStepLegTime-a.leg));
   const dir=Math.sign(m.x-a.fromX)||a.dir;
   const endX=Math.max(35,Math.min(WORLD-35,m.x+dir*(monsterHitHalfWidth(m,monsterHitHeight(m))+32)));
   const endY=Math.max(55,Math.min(GROUND,m.y));
   p.dir=a.dir=dir;
   p.x=a.fromX+(endX-a.fromX)*t;p.y=a.fromY+(endY-a.fromY)*t;
+  // Sample along the actual dash segment even when a render frame spans a whole leg.
+  const legStart=a.leg*bladeStepLegTime;
+  while(a.nextEcho*.026<=Math.min(dashTime,legStart+bladeStepLegTime)){
+   const instant=a.nextEcho++*.026;
+   const u=Math.max(0,(instant-legStart)/bladeStepLegTime);
+   a.trail.push({x:a.fromX+(endX-a.fromX)*u,y:a.fromY+(endY-a.fromY)*u,
+    dir,time:instant+bladeStepReadyTime,dx:endX-a.fromX,dy:endY-a.fromY});
+  }
   if(t<1)break;
   if(m.alive)a.marks.push(m);
   a.leg++;a.fromX=p.x;a.fromY=p.y;
   leafSound.play(a.leg===a.route.length?'twinMoonWind':'dualSlash');
  }
+ a.trail=a.trail.filter(e=>a.elapsed-e.time<.17);
  if(!a.burst&&a.elapsed>=a.burstAt){
   a.burst=true;
   for(const m of a.marks)if(m.alive)damageMob(m,'bladeStep',Math.sign(m.x-p.x)||a.dir,a.power,0,false);
@@ -148,23 +161,47 @@ function advanceBladeStep(a){
 }
 
 function drawBladeStepMarks(g,a){
- const t=Math.max(0,(a.elapsed-a.burstAt)/.24);
+ const sheet=portraitLayer('step-marks','blade-dancer');
  g.save();
- g.globalAlpha*=Math.max(0,1-t);
- for(const m of a.marks){
-  const x=m.x,y=m.y-monsterHitHeight(m)*.55;
-  const length=a.burst?17+45*t:12;
-  for(const slope of [-.7,.7]){
-   g.beginPath();g.moveTo(x-length,y-length*slope);g.lineTo(x+length,y+length*slope);
-   g.strokeStyle=a.burst?'#84dcff':'#8465cc';g.lineWidth=a.burst?6:4;g.stroke();
-   g.strokeStyle='#f4efff';g.lineWidth=1.5;g.stroke();
+ g.imageSmoothingEnabled=false;
+ for(const e of a.trail){
+  const fade=Math.max(0,1-(a.elapsed-e.time)/.17);
+  g.save();g.translate(e.x,e.y);
+  const scale=.85*fieldArtScale.player;
+  g.globalAlpha*=.54*fade;
+  g.save();g.translate(0,-53*scale);g.rotate(Math.atan2(e.dy,e.dx));
+  for(let i=0;i<5;i++){
+   const h=i*4-8,reach=(38+i*6)*fade;
+   g.fillStyle=i%2?'#c5b6ff':'#80ecff';
+   g.beginPath();g.moveTo(-reach,h);g.lineTo(12,h-1.4);g.lineTo(5,h+2);g.fill();
+  }
+  g.restore();
+  drawDualBladeMotion(g,0,0,scale,0,{dir:e.dir,dualBladeAttack:'rightThrust',duration:1,elapsed:.55});
+  g.restore();
+ }
+ if(sheet?.naturalWidth){
+  const progress=Math.max(0,(a.elapsed-a.burstAt)/.24);
+  const frame=a.burst?Math.min(7,Math.floor(progress*8)):Math.floor(a.elapsed*16)%8;
+  const size=a.burst?264:116;
+  if(a.burst)g.globalAlpha*=Math.min(1,Math.max(0,(1-progress)*3));
+  for(const m of a.marks){
+   const cy=m.y-monsterHitHeight(m)*.55;
+   g.drawImage(sheet,frame*320,a.burst?320:0,320,320,m.x-size/2,cy-size/2,size,size);
   }
  }
  g.restore();
 }
 
 function drawBladeStep(g,x,y,scale,a){
- if(a.elapsed<a.stop){
+ if(a.elapsed<bladeStepReadyTime){
+  // Plant the back foot, lower the hips and shift the shoulders over the lead knee.
+  const frame=Math.min(7,Math.floor(a.elapsed*8/bladeStepReadyTime));
+  const weight=[0,.12,.32,.58,.82,1,.96,.91][frame];
+  g.save();g.translate(x,y);g.transform(1,0,-a.dir*.23*weight,1-.23*weight,-a.dir*7*weight*scale,0);
+  drawDualBladeMotion(g,0,0,scale,0,{dir:a.dir,dualBladeAttack:'leftThrust',duration:1,
+   elapsed:[.02,.04,.17,.20,.25,.32,.34,.36][frame]});
+  g.restore();
+ }else if(a.elapsed<a.stop){
   drawDualBladeMotion(g,x,y,scale,0,{dir:a.dir,dualBladeAttack:'rightThrust',duration:1,elapsed:.55});
  }else if(a.elapsed<a.burstAt){
   const t=(a.elapsed-a.stop)/bladeStepSpinTime;

@@ -132,6 +132,25 @@ async function verify(executablePath) {
     ring.elapsed=ring.duration;
     tickBladeRing(ring);
     if(ring.ticks!==50)throw Error('Ring tick count');
+    const stepSheet=portraitLayer('step-marks','blade-dancer');
+    await stepSheet.decode();
+    if(stepSheet.naturalWidth!==2560||stepSheet.naturalHeight!==640)throw Error('Blade Step effect sheet');
+    const origin={x:p.x,y:p.y,dir:p.dir,vy:p.vy};
+    const target={x:p.x+120,y:p.y,alive:true};
+    const stepCast={kind:'bladeStep',elapsed:0,dir:p.dir};
+    startBladeStep(stepCast,[target],1);
+    const readyFrames=new Set();
+    for(let i=0;i<8;i++){
+     stepCast.elapsed=(i+.2)*.5/8;
+     advanceBladeStep(stepCast);
+     readyFrames.add(render(0,false,stepCast));
+     if(p.x!==origin.x||p.y!==origin.y||stepCast.trail.length)throw Error('Dash launched during preparation');
+    }
+    if(readyFrames.size!==8)throw Error('Missing preparation poses');
+    stepCast.elapsed=.586;
+    advanceBladeStep(stepCast);
+    if(!stepCast.marks.includes(target)||stepCast.trail.length<3||stepCast.burst)throw Error('Missing dash marks or echoes');
+    Object.assign(p,origin);
     if(rhythmBonus()!==30)throw Error('Rhythm cap');
     action=null;
     save();
