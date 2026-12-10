@@ -21,7 +21,8 @@ function druidImage(id) {
 }
 function druidAppearanceImage(view, gender = custom.gender) {
  const name = druidGender(gender);
- if (view === 'front' || view === 'side') return druidImage(name);
+ if (view === 'front') return portraitLayer(name+'-front','druid');
+ if (view === 'side') return druidImage(name);
  return druidImage(druidClip(view, name)?.imageId);
 }
 function druidEntryImages() {

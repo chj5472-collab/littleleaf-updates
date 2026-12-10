@@ -136,6 +136,9 @@ async function verify(executablePath){
     expect($('chooseDruid').querySelector('img').src.endsWith('/assets/job-cards/druid-'+gender+'.jpg'),'Druid card portrait follows gender');
     $('chooseDruid').querySelector('img').click();
     expect(isDruid()&&p.equipment.weapon==='staff','Druid portrait selects the real advancement');
+    const front=equippedFrontImage();
+    await front.decode();
+    expect(front.src.endsWith('/assets/druid/'+gender+'-front.webp')&&front!==druidAppearanceImage('side'),'Slot and equipment use the gendered front sprite');
     const images=druidEntryImages();
     expect(images.length===Object.keys(DRUID_DATA.textures).length+2,'Every motion, effect and portrait is preloaded');
     await Promise.all(images.map(image=>image.decode()));

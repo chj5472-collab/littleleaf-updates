@@ -259,7 +259,7 @@
   "dist/assets/elemental-master/vortex-2.webp": "6214CBAE62C61EB7A10819343C30F6AA7D54A1FA30C63FE14BF43A4A00DCF6F2",
   "dist/assets/elemental-master/vortex-3.webp": "9EEBA72B6ADA0D2D26AE6E0DDF6576813B5AEB5BA71B6F2295A7E30C23EB10E6",
   "dist/elemental-vortex.js": "9878343441145e215da8b8ef390bda9c12ea6a8f101698be9c06dfc35eafc2b4",
-  "dist/druid.js": "966595351813ffde98a54f3ccaf9c78464270c14c77aae0611bfd92bdeac24ec",
+  "dist/druid.js": "4d2e01ab30dcc2ead1a0c72a80a6b221d97630e3496c815733ae841b5d5b8fad",
   "dist/assets/druid/male-portrait.webp": "5668e593269c5e6f90c565dd3bdb9074ac41a8f33608f19b53b99b1bd69c0896",
   "dist/assets/druid/female-portrait.webp": "fd183e3e279229f2252b77c503d1012ea2eb6f23c90f907f8abbcbf74d7fd67e",
   "dist/assets/druid/female-idle.webp": "c23f4e6dab11fd5c02211b42df01ff580a0f088c24bd31ccec845e41d328e072",
@@ -481,9 +481,9 @@
   "dist/assets/dark-knight/judgment-impact-rise.webp": "af007e554f4127f23b3e8f1fb2f60f168ef2b49c754f3b8f43000bb5b980c76d",
   "dist/assets/job-cards/bladeDancer-male.webp": "5ed0c2f31cb3d87db3732488347af3656d66c33d7be75b0447fbb0fd7fda4e89",
   "dist/assets/job-cards/bladeDancer-female.webp": "365f018b791972b8a94ff70c61fc9aed53d18ac73b34483f448c5fcebb7a00c9",
-  "dist/assets/blade-dancer/male-front.webp": "b3715f5f23ea5e36f51c38473c0fd5b0667ebdde47ee51c16e0d80da78c4ee73",
+  "dist/assets/blade-dancer/male-front.webp": "8a2dfe7a9be4d3184bf3e64d1adfecf2d1ea2fbc3a076bd090ee01dcfcbb1c3c",
   "dist/assets/blade-dancer/female-walk.webp": "a7b3cf41f3e5c9e0b69544453aacd36174d4caced550b86fddc9486184a16906",
-  "dist/assets/blade-dancer/female-front.webp": "012921dd2b7a775122bd509aabd9e735b56ff1b72de0d4d7926df6d1b4b85b03",
+  "dist/assets/blade-dancer/female-front.webp": "3b0481a17c3cb2e37b1b57d79bfdf675e887fdf16d814c051e2c5340ef6cb9c0",
   "dist/assets/blade-dancer/male-side.webp": "b329fb6147095687998b81e99d768a15d3187200d72286a2d5b91f5f01163cc7",
   "dist/assets/blade-dancer/male-walk.webp": "b1e13c80a1ed16510b44681e6c60f5ddd8baca5ada3bd46c03069177cee8db0c",
   "dist/assets/blade-dancer/female-side.webp": "8ab229a6bd98190a09181b3ee0d7f4ebd3a5bf29be4a23a985203c5615da0753",
@@ -518,5 +518,7 @@
   "dist/assets/blade-dancer/ring-female.webp": "4ad196524afbb1e72bb9b2bb2f9298c9570131f75c1dabde490193a6c3bc1a1e",
   "dist/assets/blade-dancer/ring-icon.webp": "3fbfbbbb1ca49e5bbd427d4712179753898038fa8db600fbacb10f00d3c76b1b",
   "dist/assets/blade-dancer/ring-fx.webp": "5ac79899cde3cf70f4b9b48a2b54541125dd6609310f864cd2b174a48258fd8e",
-  "dist/assets/blade-dancer/step-marks.webp": "4f6f78157ce85887064dde2dbd1b4041891615ede50f099572e8b453c2d01c57"
+  "dist/assets/blade-dancer/step-marks.webp": "4f6f78157ce85887064dde2dbd1b4041891615ede50f099572e8b453c2d01c57",
+  "dist/assets/druid/male-front.webp": "fe71c363d1fdfe70d26e7bee8fb03a47240a064493f0ef4bd9a15f4ace625615",
+  "dist/assets/druid/female-front.webp": "93e913d01baa3511a891673a2f5b892114609d96a56fdc14d6dbe3449b6ddfe9"
 }
