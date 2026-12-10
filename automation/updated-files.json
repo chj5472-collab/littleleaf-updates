@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "9aa21903e346abcdaef37e832ae7419a091b96fc752cbb27757c9eced730a940",
+  "dist/adventurer.js": "a67a0ed0e232f2afb4cc3d5edef236e193949dc4858bede7bc4bbd96d47036b4",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -241,10 +241,10 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "97726e07818359a20cfe73d77b3a1f592eb9d4b1afbe3dacf2697f0977b66a56",
-  "dist/index.html": "6bb96c048506778e4d5a563c7c099921b8b7b9a356c180ab7fc0c75001df2053",
-  "dist/jobs-data.js": "3e7da724619041138cb2294314fa8afa61537ec3e664bb37d314319cd4ac46b0",
-  "dist/jobs.js": "cf54dfedd976140450927ec2523ebb9dc7a64e4882f04fb57d25981967794de5",
+  "dist/game.js": "0fbbed170923753bfa519fc52ac3d4bd9617db60928f42c110f4b970a5952230",
+  "dist/index.html": "05b8a3f1da577c38c5638c17b7e9dd98e7f17014d8df241b5c13c3fbc36b813c",
+  "dist/jobs-data.js": "38b3ab43f51c06e74bc80ec5742620fc7d91d7d5ed9a3d8aef89113e48081eaa",
+  "dist/jobs.js": "01782dd092fdca58a46d6b4a383f64187991484521883488d7836ea62bd3215a",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "40699A9FE1282E29A2D73D1989DDA8141E60EDBA62C79523C6A174FE23D3122A",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
@@ -520,5 +520,9 @@
   "dist/assets/blade-dancer/ring-fx.webp": "5ac79899cde3cf70f4b9b48a2b54541125dd6609310f864cd2b174a48258fd8e",
   "dist/assets/blade-dancer/step-marks.webp": "f3189753c01324e159d89234c77edf4a64b116a7134981f3b90a35ae9910a7ea",
   "dist/assets/druid/male-front.webp": "fe71c363d1fdfe70d26e7bee8fb03a47240a064493f0ef4bd9a15f4ace625615",
-  "dist/assets/druid/female-front.webp": "93e913d01baa3511a891673a2f5b892114609d96a56fdc14d6dbe3449b6ddfe9"
+  "dist/assets/druid/female-front.webp": "93e913d01baa3511a891673a2f5b892114609d96a56fdc14d6dbe3449b6ddfe9",
+  "dist/blade-glaive.js": "5bee03e113f05bd6a7cc3baf8d9573c64857757333c3cd6006bfbb204112aece",
+  "dist/assets/blade-dancer/glaive-fx.webp": "9eb151fcfd2040646aeb722c115efab3e2cc5070bc3489b9333aaac4486d38d3",
+  "dist/assets/blade-dancer/glaive-body.webp": "fcc09676a73656c0cde44406b7c5f0c492e333e8bc8920c874f4882ef094cc05",
+  "dist/assets/blade-dancer/glaive-icon.webp": "39656f2e81b1a0e045d5557122408167b4dafd3778e619fd7f1c7a2b9b16e2d8"
 }

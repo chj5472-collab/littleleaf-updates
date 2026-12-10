@@ -151,6 +151,17 @@ async function verify(executablePath) {
     advanceBladeStep(stepCast);
     if(!stepCast.marks.includes(target)||stepCast.trail.length<3||stepCast.burst)throw Error('Missing dash marks or echoes');
     Object.assign(p,origin);
+    await Promise.all(['glaive-body','glaive-fx','glaive-icon'].map(id=>portraitLayer(id,'blade-dancer').decode()));
+    action=null;cool=0;p.mp=maxMP();jobCooldowns.moonGlaive=0;
+    if(!learnJobSkill('moonGlaive')||!castJobSkill('moonGlaive'))throw Error('Glaive unlock and cast');
+    render(0,false,action);
+    const afterThrow=p.mp;
+    updateMainGlaive(activeGlaive,.15);updateMainGlaive(activeGlaive,.5);
+    if(activeGlaive.phase!=='spin'||!castJobSkill('moonGlaive')||p.mp!==afterThrow)throw Error('Glaive reactivation');
+    if(activeGlaive.phase!=='burst'||glaiveShards.length!==4)throw Error('Glaive split');
+    castJobSkill('moonGlaive');
+    if(glaiveShards.length!==4)throw Error('Duplicate glaive split');
+    resetGlaive();
     if(rhythmBonus()!==30)throw Error('Rhythm cap');
     action=null;
     save();

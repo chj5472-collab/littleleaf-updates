@@ -35,6 +35,7 @@ function empowerWithSouls(a){
  floats.push({x:p.x,y:p.y-108,t:1,txt:'영혼 강화',color:'#ddabff'});
 }
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
+ if(id==='moonGlaive'&&started&&!menuOpen&&rank&&p.hp>0&&isBladeDancer()&&recallGlaive())return true;
  if(started&&!menuOpen&&rank&&isYokai()&&p.hp>0){
   if(id==='samgwi'&&samgwiCast&&samgwiCast.t>=4.79&&samgwiCast.burst==null){finishSamgwi();return true;}
   if(dismissYokai(id))return true;
@@ -294,6 +295,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   }
  }
  if(id==='bladeRing'){Object.assign(action,{duration:5,hit:true,ticks:0,power:basicPower()*.35});leafSound.play('twinMoonWind');}
+ if(id==='moonGlaive'){startGlaive(action);return true;}
  if(id==='bladeStep')startBladeStep(action,stepRoute,rank);
  if(id==='spiralDash')startSpiral(action);
  if(id==='bladeFlurry'){
