@@ -310,8 +310,8 @@ async function verify(executablePath) {
         custom.gender=previousGender;
         p.job='warrior';p.secondJob=null;initializeCharacterState();openMenu('secondJob');
         const warriorCards=document.querySelectorAll('#advancementCards button.character-card:not([hidden])');
-        if(warriorCards.length!==2||warriorCards[0].id!=='chooseDarkKnight'||warriorCards[1].id!=='chooseBladeDancer')return false;
-        await warriorCards[0].querySelector('img').decode();
+        if(Array.from(warriorCards,card=>card.id).join(',')!=='chooseDarkKnight,choosePaladin,chooseBladeDancer')return false;
+        await Promise.all(Array.from(warriorCards,card=>card.querySelector('img').decode()));
         warriorCards[0].click();
         await Promise.all(playerEntryImages().map(image=>image.decode()));
         return isDarkKnight()&&p.equipment.weapon==='greatsword';
