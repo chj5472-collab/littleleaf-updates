@@ -243,7 +243,7 @@
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
   "dist/game.js": "97726e07818359a20cfe73d77b3a1f592eb9d4b1afbe3dacf2697f0977b66a56",
   "dist/index.html": "6bb96c048506778e4d5a563c7c099921b8b7b9a356c180ab7fc0c75001df2053",
-  "dist/jobs-data.js": "9f7f1f05dadd9fbb2557c7885360b535a93c04c6c8d044230b08ca341e4c92ec",
+  "dist/jobs-data.js": "3e7da724619041138cb2294314fa8afa61537ec3e664bb37d314319cd4ac46b0",
   "dist/jobs.js": "cf54dfedd976140450927ec2523ebb9dc7a64e4882f04fb57d25981967794de5",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "40699A9FE1282E29A2D73D1989DDA8141E60EDBA62C79523C6A174FE23D3122A",
@@ -510,7 +510,7 @@
   "dist/assets/blade-dancer/male-flurry.webp": "a6e7f4de69bb2e2473caafb49bd0bc2949f3dd71d651a9c3546e6c8304a19186",
   "dist/assets/blade-dancer/female-flurry.webp": "3f613a4aa57d1f5241a56ecd0cca2d922b3a0f525be928147231694d609e6ff0",
   "dist/assets/blade-dancer/flurry-icon.webp": "39569da4f6c798bd596d3721fc5b688adb3cd2ea078e2c2fc9692407576beb8a",
-  "dist/blade-spiral.js": "bdae00592eb03aba06898f2e582f9d8cfbf19991c20ab942a5aedad3d641102e",
+  "dist/blade-spiral.js": "ad11e8ab065d5b1ea1454a9e8555f312210480f6a756d766b41a801a573d2bef",
   "dist/assets/blade-dancer/spiral-effect.webp": "469993e02c2f0d8f2853cdc60814f40ecb773c4649850b06a8ff9855b86705cc",
   "dist/assets/blade-dancer/spiral-body.webp": "0f50b3dcc5c0545e862e6ca7cad062d6b2b7fcaf7efd92f69c11ec6173ebe405",
   "dist/assets/blade-dancer/spiral-icon.webp": "e67990824151e56d90508bc8a0c1442d0ff89177f19ef8f5e6d6528704eb0d7c",
@@ -518,7 +518,7 @@
   "dist/assets/blade-dancer/ring-female.webp": "4ad196524afbb1e72bb9b2bb2f9298c9570131f75c1dabde490193a6c3bc1a1e",
   "dist/assets/blade-dancer/ring-icon.webp": "3fbfbbbb1ca49e5bbd427d4712179753898038fa8db600fbacb10f00d3c76b1b",
   "dist/assets/blade-dancer/ring-fx.webp": "5ac79899cde3cf70f4b9b48a2b54541125dd6609310f864cd2b174a48258fd8e",
-  "dist/assets/blade-dancer/step-marks.webp": "4f6f78157ce85887064dde2dbd1b4041891615ede50f099572e8b453c2d01c57",
+  "dist/assets/blade-dancer/step-marks.webp": "f3189753c01324e159d89234c77edf4a64b116a7134981f3b90a35ae9910a7ea",
   "dist/assets/druid/male-front.webp": "fe71c363d1fdfe70d26e7bee8fb03a47240a064493f0ef4bd9a15f4ace625615",
   "dist/assets/druid/female-front.webp": "93e913d01baa3511a891673a2f5b892114609d96a56fdc14d6dbe3449b6ddfe9"
 }

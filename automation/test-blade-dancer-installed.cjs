@@ -134,7 +134,7 @@ async function verify(executablePath) {
     if(ring.ticks!==50)throw Error('Ring tick count');
     const stepSheet=portraitLayer('step-marks','blade-dancer');
     await stepSheet.decode();
-    if(stepSheet.naturalWidth!==2560||stepSheet.naturalHeight!==640)throw Error('Blade Step effect sheet');
+    if(stepSheet.naturalWidth!==1776||stepSheet.naturalHeight!==888)throw Error('Blade Step effect sheet');
     const origin={x:p.x,y:p.y,dir:p.dir,vy:p.vy};
     const target={x:p.x+120,y:p.y,alive:true};
     const stepCast={kind:'bladeStep',elapsed:0,dir:p.dir};

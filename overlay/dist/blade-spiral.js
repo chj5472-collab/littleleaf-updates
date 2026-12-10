@@ -120,7 +120,7 @@ function bladeStepTargets(rank){
 
 function startBladeStep(a,route,rank){
  const stop=bladeStepReadyTime+route.length*bladeStepLegTime;
- Object.assign(a,{route,marks:[],trail:[],nextEcho:0,leg:0,fromX:p.x,fromY:p.y,stop,
+ Object.assign(a,{route,targetLimit:rank+2,marks:[],markTimes:[],trail:[],nextEcho:0,leg:0,fromX:p.x,fromY:p.y,stop,
   burstAt:stop+bladeStepSpinTime,duration:stop+bladeStepSpinTime+.24,
   power:basicPower()*(1.8+.4*rank),hit:true});
  p.dir=a.dir=Math.sign(route[0].x-p.x)||p.dir;
@@ -148,14 +148,16 @@ function advanceBladeStep(a){
     dir,time:instant+bladeStepReadyTime,dx:endX-a.fromX,dy:endY-a.fromY});
   }
   if(t<1)break;
-  if(m.alive)a.marks.push(m);
+  if(m.alive){a.marks.push(m);a.markTimes.push(bladeStepReadyTime+legStart+bladeStepLegTime);}
   a.leg++;a.fromX=p.x;a.fromY=p.y;
   leafSound.play(a.leg===a.route.length?'twinMoonWind':'dualSlash');
  }
  a.trail=a.trail.filter(e=>a.elapsed-e.time<.17);
  if(!a.burst&&a.elapsed>=a.burstAt){
   a.burst=true;
-  for(const m of a.marks)if(m.alive)damageMob(m,'bladeStep',Math.sign(m.x-p.x)||a.dir,a.power,0,false);
+  const targets=a.marks.filter(m=>m.alive);
+  const damage=a.power*(1+.6*(a.targetLimit-targets.length));
+  for(const m of targets)damageMob(m,'bladeStep',Math.sign(m.x-p.x)||a.dir,damage,0,false);
   leafSound.play('dualContact');
  }
 }
@@ -170,10 +172,9 @@ function drawBladeStepMarks(g,a){
   const scale=.85*fieldArtScale.player;
   g.globalAlpha*=.54*fade;
   g.save();g.translate(0,-53*scale);g.rotate(Math.atan2(e.dy,e.dx));
-  for(let i=0;i<5;i++){
-   const h=i*4-8,reach=(38+i*6)*fade;
-   g.fillStyle=i%2?'#c5b6ff':'#80ecff';
-   g.beginPath();g.moveTo(-reach,h);g.lineTo(12,h-1.4);g.lineTo(5,h+2);g.fill();
+  if(sheet?.naturalWidth){
+   const frame=Math.min(5,Math.floor((1-fade)*6));
+   g.drawImage(sheet,frame*296,0,296,296,-140*scale,-49*scale,148*scale,98*scale);
   }
   g.restore();
   drawDualBladeMotion(g,0,0,scale,0,{dir:e.dir,dualBladeAttack:'rightThrust',duration:1,elapsed:.55});
@@ -181,12 +182,13 @@ function drawBladeStepMarks(g,a){
  }
  if(sheet?.naturalWidth){
   const progress=Math.max(0,(a.elapsed-a.burstAt)/.24);
-  const frame=a.burst?Math.min(7,Math.floor(progress*8)):Math.floor(a.elapsed*16)%8;
   const size=a.burst?264:116;
   if(a.burst)g.globalAlpha*=Math.min(1,Math.max(0,(1-progress)*3));
-  for(const m of a.marks){
+  for(const [i,m] of a.marks.entries()){
+   const age=Math.max(0,a.elapsed-a.markTimes[i]);
+   const frame=Math.min(5,Math.floor(a.burst?progress*6:age*25));
    const cy=m.y-monsterHitHeight(m)*.55;
-   g.drawImage(sheet,frame*320,a.burst?320:0,320,320,m.x-size/2,cy-size/2,size,size);
+   g.drawImage(sheet,frame*296,a.burst?592:296,296,296,m.x-size/2,cy-size/2,size,size);
   }
  }
  g.restore();
