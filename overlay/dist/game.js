@@ -579,7 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer','holySword','holyShield','holyOrb',...paladinBasicViews].map(paladinImage),portraitLayer('holy-fx','paladin'),portraitLayer('sword-fx','paladin'),portraitLayer('orb-loop','paladin'),...gungnirImages.map(id=>portraitLayer(id,'paladin')));
+  if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer','holySword','holyShield','holyOrb',...paladinBasicViews].map(paladinImage),portraitLayer('holy-fx','paladin'),portraitLayer('sword-fx','paladin'),portraitLayer('orb-loop','paladin'),...gungnirImages.map(id=>portraitLayer(id,'paladin')),...archImages());
   if(isBladeDancer())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','slash','thrust','flurry'].map(bladeDancerImage),portraitLayer('flurry-fx','blade-dancer'),portraitLayer('spiral-body','blade-dancer'),portraitLayer('spiral-effect','blade-dancer'),...['ring-male','ring-female','ring-fx','step-marks','glaive-body','glaive-fx','hundred-blink','hundred-slash','hundred-burst','hundred-'+(custom.gender==='female'?'female':'male')].map(id=>portraitLayer(id,'blade-dancer')));
   if(group.effects)images.push(...group.effects.split(' ').map(id=>portraitLayer(id,p.job)));
  }else if(!p.job){
@@ -893,7 +893,8 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
    action.paladinAttack=paladinBasicViews[nextPaladinBasic];
    nextPaladinBasic=(nextPaladinBasic+1)%paladinBasicViews.length;
   }
-  action.impactAt=action.duration*swordShieldSlashPhase;
+  action.celestial=isPaladin()&&arch.remaining>0;
+  action.impactAt=action.duration*(action.celestial?3/8:swordShieldSlashPhase);
  }
  if(p.job==='archer'&&p.equipment?.weapon==='crossbow'&&['basic','rock','punch'].includes(kind)){
   action.crossbow=true;
@@ -1083,6 +1084,7 @@ function segmentCrossesMonster(m,x0,y0,x1,y1,xPadding,yPadding,below=yPadding){
  return Math.min(a,b)<=m.y+yPadding&&Math.max(a,b)>=m.y-height-below;
 }
 function applyHit(a){
+ if(a.celestial){releaseCelestialWave(a);return;}
  if(a.yokaiBasic)return;
  if(a.wildcardBasic!=null){launchWildcardCard(a);leafSound.play('fighterBasicSwing');return;}
  if(a.beamForm!=null){strikeEnergyBeam(a,false);return;}
@@ -1254,6 +1256,8 @@ function hud(){
 function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;if(isPaladin())tickHoly(dt);tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);if(typeof updateGlaive==="function")updateGlaive(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const ringCast=action?.kind==='bladeRing'?action:null;const backstepping=action?.kind==='windStep';if(action){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
+ if(action.kind==='archangel'&&previousElapsed===0)leafSound.play('archArrive');
+ if(action.kind==='archangel'&&previousElapsed<action.duration&&action.elapsed>=action.duration)arch.remaining=15;
  if(action.kind==='holyShield'||action.kind==='holySword'||action.kind==='holyOrb'||action.kind==='gungnir')advanceHoly(action,previousElapsed);
  if(action.kind==='hundredFlash')advanceHundred(action);
  if(action.kind==='bladeStep')advanceBladeStep(action);

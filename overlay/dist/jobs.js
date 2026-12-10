@@ -35,6 +35,7 @@ function empowerWithSouls(a){
  floats.push({x:p.x,y:p.y-108,t:1,txt:'영혼 강화',color:'#ddabff'});
 }
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
+ if(id==='archangel'&&started&&!menuOpen&&isPaladin()&&p.hp>0&&arch.remaining>0){finishArchangel();return true;}
  if(id==='moonGlaive'&&started&&!menuOpen&&rank&&p.hp>0&&isBladeDancer()&&recallGlaive())return true;
  if(started&&!menuOpen&&rank&&isYokai()&&p.hp>0){
   if(id==='samgwi'&&samgwiCast&&samgwiCast.t>=4.79&&samgwiCast.burst==null){finishSamgwi();return true;}
@@ -73,6 +74,12 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain)||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='archangel'){
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;
+  action={kind:id,dir:p.dir,elapsed:0,duration:.8,hit:true,cutin:true,wait:0};
+  playUltimateCutin(action,'assets/paladin/'+(custom.gender==='female'?'female':'male')+'-archangel.mp4');
+  leafSound.play('archCall');save();return true;
+ }
  if(id==='nightParade')return startNightParade();
  if(id==='samgwi')return startSamgwi();
  if(id==='inkScroll')return castInkScroll();

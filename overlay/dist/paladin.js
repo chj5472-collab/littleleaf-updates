@@ -2,6 +2,7 @@
 const holyAttackScale=2;
 const holyState={barrier:0,ticks:0,clock:0,serial:0,casts:new Map(),bursts:[],gungnir:null,gungnirBuffUntil:0};
 function resetHoly(){
+ arch.remaining=0;arch.rain=null;arch.waves.length=0;
  Object.assign(holyState,{orb:null,gungnir:null,gungnirBuffUntil:0,barrier:0,ticks:0,clock:0,serial:0});
  holyState.casts.clear();holyState.bursts.length=0;
 }
@@ -75,6 +76,7 @@ function tickHoly(dt){
  if(holyState.barrier>0)holyState.barrier=Math.min(holyState.barrier,maxHP()*.15);
  tickHolyOrb(dt);
  tickGungnir(dt);
+ tickArchangel(dt);
  for(const burst of holyState.bursts)burst.age+=dt;
  holyState.bursts=holyState.bursts.filter(b=>b.age<.3);
  if(!holyState.ticks)return;
@@ -110,6 +112,7 @@ function drawHolyPose(g,x,y,scale,a){
 function drawHolyWorld(g){
  drawHolyOrb(g);
  drawGungnir(g);
+ drawArchangelWorld(g);
  const s=fieldArtScale.player,phase=Math.floor(time*4)%4;
  if(holyState.ticks)holyTile(g,'holy-fx',phase,1,p.x+p.dir*22*s,p.y-61*s,82*s,82*s,p.dir);
  if(holyState.barrier>0){
@@ -355,4 +358,81 @@ function drawGungnir(g){
  if(age>=0&&age<.56)
   drawGungnirLayer(g,'gungnir-impact',Math.min(7,Math.floor(age/.07)),spear.height*3.05,112,184);
  g.restore();
+}
+
+const arch={remaining:0,waves:[],rain:null};
+const judgmentFrames=Array.from({length:48},(_,i)=>'judgment-'+String(i+1).padStart(2,'0'));
+function archImages(){
+ return [...['hover','rise','celestial','revert'].map(paladinImage),...['arch-gate','arch-arc','arch-wave',...judgmentFrames].map(id=>portraitLayer(id,'paladin'))];
+}
+function finishArchangel(){
+ if(arch.remaining<=0)return;
+ arch.remaining=0;
+ const dir=p.dir;
+ action={kind:'archRevert',dir,elapsed:0,duration:.8,hit:true};
+ arch.rain={x:p.x,y:spiritCastFloorY(),dir,age:0,ticks:0,power:basicPower()*.8};
+ leafSound.play('archJudgment');
+}
+function releaseCelestialWave(a){
+ const size=fieldArtScale.player;
+ arch.waves.push({x:p.x+a.dir*65*size,y:p.y-118*size,dir:a.dir,age:0,power:basicPower()*1.8,hits:new Set()});
+ leafSound.play('archSlash');
+}
+function tickArchangel(dt){
+ if(arch.remaining>0){
+  if(arch.remaining<=dt)finishArchangel();
+  else arch.remaining-=dt;
+ }
+ for(const w of arch.waves){
+  const next=w.x+w.dir*790*Math.min(dt,.85-w.age);
+  for(const m of mobs)if(m.alive&&!w.hits.has(m)&&segmentCrossesMonster(m,w.x,w.y,next,w.y,32,63)){
+   w.hits.add(m);damageMob(m,'celestialWave',w.dir,w.power,0,false);
+  }
+  w.x=next;w.age+=dt;
+ }
+ arch.waves=arch.waves.filter(w=>w.age<.85);
+ const r=arch.rain;
+ if(!r)return;
+ r.age=Math.min(5,r.age+dt);
+ while(r.ticks<Math.floor((r.age+1e-8)*2)){
+  r.ticks++;
+  leafSound.play('archRain');
+  for(const m of mobs)if(m.alive&&(m.x-r.x)*r.dir>=0&&(m.x-r.x)*r.dir<=960&&m.y>=r.y-420&&m.y-monsterHitHeight(m)<=r.y+12)
+   damageMob(m,'archJudgment',r.dir,r.power,0,false);
+ }
+ if(r.age>=5){arch.rain=null;leafSound.play('archFade');}
+}
+function archTile(g,img,frame,x,y,size,dir){
+ if(!img?.naturalWidth)return false;
+ g.save();g.translate(x,y);g.scale(dir,1);g.imageSmoothingEnabled=false;
+ g.drawImage(img,(frame%4)*320,(frame>>2)*320,320,320,-size/2,-size/2,size,size);
+ g.restore();return true;
+}
+function drawArchangel(g,x,y,s,a){
+ const descending=a?.kind==='archangel',reverting=a?.kind==='archRevert';
+ if(!descending&&!reverting&&!arch.remaining)return false;
+ const phase=Math.min(7,Math.floor(8*(a?.elapsed||0)/(a?.duration||1)));
+ const view=reverting?'revert':a?.celestial?'celestial':p.vy?'rise':'hover';
+ const frame=reverting||a?.celestial?phase:p.vy?Math.max(0,Math.min(7,Math.floor((p.vy+650)/175))):Math.floor(time*9)%8;
+ const dir=a?.dir??p.dir;
+ if(descending&&phase<4){
+  drawPaladin(g,x,y,s,0,null);
+ }else{
+  const normalHeight=124*s/.85;
+  const size=normalHeight*1.8*(view==='revert'?(phase<4?1.22:1.04):1.30);
+  const lift=reverting?Math.max(0,12-phase*2):12+Math.sin(time*5)*2;
+  if(!archTile(g,paladinImage(view),frame,x,y-size*.48-lift,size,dir))return false;
+ }
+ if(descending)archTile(g,portraitLayer('arch-gate','paladin'),phase,x,y-145*s,355*s,dir);
+ if(a?.celestial)archTile(g,portraitLayer('arch-arc','paladin'),phase,x+dir*99*s,y-127*s,205*s,dir);
+ return true;
+}
+function drawArchangelWorld(g){
+ for(const w of arch.waves)archTile(g,portraitLayer('arch-wave','paladin'),Math.min(7,Math.floor(w.age/.85*8)),w.x,w.y,171,w.dir);
+ const r=arch.rain;
+ if(!r)return;
+ const im=portraitLayer(judgmentFrames[Math.min(47,Math.floor(r.age*48/5))],'paladin');
+ if(!im?.naturalWidth)return;
+ g.save();g.translate(r.x,r.y+12);g.scale(r.dir,1);g.imageSmoothingEnabled=false;
+ g.drawImage(im,0,-432,960,432);g.restore();
 }

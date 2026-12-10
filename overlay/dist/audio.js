@@ -215,6 +215,23 @@ const leafSound=(()=>{
    lastVortexCue[name]=at;
   }
   switch(name){
+  case 'archCall':
+  case 'archArrive':
+   for(const [i,n] of [55,62,67,71,74,79].entries())tone(n,at+i*.068,.83,.028,'sine',effects,.045);
+   return;
+  case 'archSlash':
+   noiseBurst(at,.24,1800,.10,'bandpass',.009,3700,780);
+   tone(86,at+.03,.24,.037,'triangle',effects,.012);return;
+  case 'archJudgment':
+   lowImpact(at,.8,140,34,.23);
+   for(const [i,n] of [55,62,67,74,79].entries())tone(n,at+i*.055,.88,.034,'triangle',effects,.035);
+   return;
+  case 'archRain':
+   noiseBurst(at,.45,1450,.065,'bandpass',.07,3600,630);
+   tone(79,at+.07,.32,.024,'sine',effects,.04);return;
+  case 'archFade':
+   for(const [i,n] of [86,79,74,67].entries())tone(n,at+i*.085,.60,.026,'sine',effects,.025);
+   return;
   case 'gungnirCall':
    for(const [i,n] of [55,67,74,79].entries())tone(n,at+i*.047,.45,.034,'triangle',effects,.025);
    return;
