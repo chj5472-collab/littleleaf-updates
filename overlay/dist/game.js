@@ -579,6 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
+  if(isShadowArcher())images.push(...['front','side','walk','jump','rock','punch'].map(shadowArcherImage));
   if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer','holySword','holyShield','holyOrb',...paladinBasicViews].map(paladinImage),portraitLayer('holy-fx','paladin'),portraitLayer('sword-fx','paladin'),portraitLayer('orb-loop','paladin'),...gungnirImages.map(id=>portraitLayer(id,'paladin')),...archImages());
   if(isBladeDancer())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','slash','thrust','flurry'].map(bladeDancerImage),portraitLayer('flurry-fx','blade-dancer'),portraitLayer('spiral-body','blade-dancer'),portraitLayer('spiral-effect','blade-dancer'),...['ring-male','ring-female','ring-fx','step-marks','glaive-body','glaive-fx','hundred-blink','hundred-slash','hundred-burst','hundred-'+(custom.gender==='female'?'female':'male')].map(id=>portraitLayer(id,'blade-dancer')));
   if(group.effects)images.push(...group.effects.split(' ').map(id=>portraitLayer(id,p.job)));
@@ -900,7 +901,10 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
   action.crossbow=true;
   action.impactAt=action.duration*(kind==='punch'?2:3)/6;
  }
- if(p.job==='archer'&&p.equipment?.weapon==='shortbow')prepareShortbowMotion(action);
+ if(p.job==='archer'&&p.equipment?.weapon==='shortbow'){
+  prepareShortbowMotion(action);
+  if(isShadowArcher()&&(kind==='rock'||kind==='punch'))action.impactAt=action.duration*5/8;
+ }
  if(p.job==='archer'&&p.equipment?.weapon==='longbow'&&longbowMotion[kind]?.contact!=null){
   action.longbow=true;
   action.impactAt=action.duration*longbowMotion[kind].contact/8;
@@ -1456,6 +1460,10 @@ function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){
   if(front)drawCharacterFront(g,x,y,scale);
   else drawFieldWarrior(g,x,y,scale,walk,pose);
   return;
+ }
+ if(!npc&&isShadowArcher()){
+  if(front){drawCharacterFront(g,x,y,scale);return;}
+  if(drawShadowArcher(g,x,y,scale,walk,pose))return;
  }
  if(!npc&&!front&&p.job==='archer'&&pose?.kind==='arrowRain'){
   drawRainArcher(g,x,y,scale,pose);

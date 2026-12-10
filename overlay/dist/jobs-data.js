@@ -11,6 +11,8 @@ function isElementalMaster(){return p.job==='mage'&&p.secondJob==='elementalMast
 function isScholar(){return p.job==='mage'&&p.secondJob==='scholar';}
 function isDruid(){return p.job==='mage'&&p.secondJob==='druid';}
 function isYokai(){return p.job==='mage'&&p.secondJob==='yokai';}
+JOBS.archer.advancements={shadowArcher:{name:'그림자궁수'}};
+function isShadowArcher(){return p.job==='archer'&&p.secondJob==='shadowArcher';}
 JOBS.warrior.advancements={darkKnight:{name:'다크나이트'},bladeDancer:{name:'블레이드 댄서'},paladin:{name:'성기사'}};
 function isPaladin(){return p.job==='warrior'&&p.secondJob==='paladin';}
 function isBladeDancer(){return p.job==='warrior'&&p.secondJob==='bladeDancer';}
@@ -52,7 +54,7 @@ const wildcardWeapons={leatherFist:JOB_ITEMS.fighter.leatherFist};
 const breakerWeapons={ironFist:JOB_ITEMS.fighter.ironFist};
 const scholarWeapons={broom:{...JOB_ITEMS.mage.spellbook,name:'마법 빗자루'}};
 const yokaiWeapons={orb:JOB_ITEMS.mage.orb};
-const currentWeapons=()=>isPaladin()?{swordShield:JOB_ITEMS.warrior.swordShield}:isBladeDancer()?{dualBlades:JOB_ITEMS.warrior.dualBlades}:isYokai()?yokaiWeapons:isScholar()?scholarWeapons:isDruid()?{staff:JOB_ITEMS.mage.staff}:isElementalMaster()?{distanceStaff:JOB_ITEMS.mage.distanceStaff}:isDarkKnight()?{greatsword:JOB_ITEMS.warrior.greatsword}:isQiMaster()?qiMasterWeapons:isWildcard()?wildcardWeapons:isBreaker()?breakerWeapons:(JOB_ITEMS[p.job]??{});
+const currentWeapons=()=>isShadowArcher()?{shortbow:JOB_ITEMS.archer.shortbow}:isPaladin()?{swordShield:JOB_ITEMS.warrior.swordShield}:isBladeDancer()?{dualBlades:JOB_ITEMS.warrior.dualBlades}:isYokai()?yokaiWeapons:isScholar()?scholarWeapons:isDruid()?{staff:JOB_ITEMS.mage.staff}:isElementalMaster()?{distanceStaff:JOB_ITEMS.mage.distanceStaff}:isDarkKnight()?{greatsword:JOB_ITEMS.warrior.greatsword}:isQiMaster()?qiMasterWeapons:isWildcard()?wildcardWeapons:isBreaker()?breakerWeapons:(JOB_ITEMS[p.job]??{});
 const currentArmor=()=>isQiMaster()||isWildcard()||isBreaker()?null:(JOBS[p.job]?.armor??null);
 const equippedWeapon=()=>currentWeapons()[p.equipment?.weapon];
 function applyQiMasterEquipment(){

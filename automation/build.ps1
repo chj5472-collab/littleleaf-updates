@@ -41,6 +41,7 @@ Copy-Item automation/test-druid-installed.cjs game/desktop/test-druid-installed.
 Copy-Item automation/test-druid-garden-installed.cjs game/desktop/test-druid-garden-installed.cjs
 Copy-Item automation/test-druid-link-installed.cjs game/desktop/test-druid-link-installed.cjs
 Copy-Item automation/test-yokai-installed.cjs game/desktop/test-yokai-installed.cjs
+Copy-Item automation/test-shadow-archer-installed.cjs game/desktop/test-shadow-archer-installed.cjs
 Copy-Item automation/test-blade-dancer-installed.cjs game/desktop/test-blade-dancer-installed.cjs
 Copy-Item automation/test-druid-audio.cjs game/desktop/test-druid-audio.cjs
 Copy-Item overlay/* game/ -Recurse -Force
@@ -79,6 +80,7 @@ $installed = Install-Game $exe
 & node.exe desktop/test-druid-link-installed.cjs $installed
 & node.exe desktop/test-yokai-installed.cjs $installed
 & node.exe desktop/test-blade-dancer-installed.cjs $installed
+& node.exe desktop/test-shadow-archer-installed.cjs $installed
 $sha = [Convert]::ToBase64String([Convert]::FromHexString((Get-FileHash $exe -Algorithm SHA512).Hash))
 $metadata = Get-Content release/latest.yml -Raw
 if (!$metadata.Contains($sha) -or !$metadata.Contains((Split-Path $exe -Leaf))) { throw 'Update manifest hash mismatch' }
