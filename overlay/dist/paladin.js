@@ -361,6 +361,33 @@ function drawGungnir(g){
 }
 
 const arch={remaining:0,waves:[],rain:null};
+const celestialWaveScale=2;
+const judgmentWidth=960,judgmentHeight=432;
+// Source art is 896 pixels tall. Its ground rings are centered at row 727.
+const judgmentContact=727/896,judgmentSkyBand=.38;
+function judgmentTerrain(x,dir,floor){
+ const bounds=[0,judgmentWidth];
+ const surfaces=platforms.filter(b=>b.y>=floor-.01);
+ for(const b of surfaces){
+  for(const edge of [b.x,b.x+b.w]){
+   const u=(edge-x)*dir;
+   if(u>0&&u<judgmentWidth)bounds.push(u);
+  }
+ }
+ bounds.sort((a,b)=>a-b);
+ const strips=[];
+ for(let i=1;i<bounds.length;i++){
+  const left=bounds[i-1],right=bounds[i];
+  if(right<=left)continue;
+  const mid=x+dir*(left+right)*.5;
+  let y=GROUND;
+  for(const b of surfaces)if(mid>=b.x&&mid<=b.x+b.w)y=Math.min(y,b.y);
+  const previous=strips[strips.length-1];
+  if(previous&&previous.y===y)previous.right=right;
+  else strips.push({left,right,y});
+ }
+ return strips;
+}
 const judgmentFrames=Array.from({length:48},(_,i)=>'judgment-'+String(i+1).padStart(2,'0'));
 function archImages(){
  return [...['hover','rise','celestial','revert'].map(paladinImage),...['arch-gate','arch-arc','arch-wave',...judgmentFrames].map(id=>portraitLayer(id,'paladin'))];
@@ -370,7 +397,8 @@ function finishArchangel(){
  arch.remaining=0;
  const dir=p.dir;
  action={kind:'archRevert',dir,elapsed:0,duration:.8,hit:true};
- arch.rain={x:p.x,y:spiritCastFloorY(),dir,age:0,ticks:0,power:basicPower()*.8};
+ const floor=spiritCastFloorY();
+ arch.rain={x:p.x,y:floor,dir,age:0,ticks:0,power:basicPower()*.8,strips:judgmentTerrain(p.x,dir,floor)};
  leafSound.play('archJudgment');
 }
 function releaseCelestialWave(a){
@@ -385,7 +413,7 @@ function tickArchangel(dt){
  }
  for(const w of arch.waves){
   const next=w.x+w.dir*790*Math.min(dt,.85-w.age);
-  for(const m of mobs)if(m.alive&&!w.hits.has(m)&&segmentCrossesMonster(m,w.x,w.y,next,w.y,32,63)){
+  for(const m of mobs)if(m.alive&&!w.hits.has(m)&&segmentCrossesMonster(m,w.x,w.y,next,w.y,32*celestialWaveScale,63*celestialWaveScale)){
    w.hits.add(m);damageMob(m,'celestialWave',w.dir,w.power,0,false);
   }
   w.x=next;w.age+=dt;
@@ -397,8 +425,12 @@ function tickArchangel(dt){
  while(r.ticks<Math.floor((r.age+1e-8)*2)){
   r.ticks++;
   leafSound.play('archRain');
-  for(const m of mobs)if(m.alive&&(m.x-r.x)*r.dir>=0&&(m.x-r.x)*r.dir<=960&&m.y>=r.y-420&&m.y-monsterHitHeight(m)<=r.y+12)
-   damageMob(m,'archJudgment',r.dir,r.power,0,false);
+  for(const m of mobs){
+   const u=(m.x-r.x)*r.dir;
+   if(!m.alive||u<0||u>judgmentWidth||m.y<r.y-judgmentHeight)continue;
+   const strip=r.strips.find(b=>u<b.right)||r.strips[r.strips.length-1];
+   if(m.y-monsterHitHeight(m)<=strip.y)damageMob(m,'archJudgment',r.dir,r.power,0,false);
+  }
  }
  if(r.age>=5){arch.rain=null;leafSound.play('archFade');}
 }
@@ -428,11 +460,19 @@ function drawArchangel(g,x,y,s,a){
  return true;
 }
 function drawArchangelWorld(g){
- for(const w of arch.waves)archTile(g,portraitLayer('arch-wave','paladin'),Math.min(7,Math.floor(w.age/.85*8)),w.x,w.y,171,w.dir);
+ for(const w of arch.waves)archTile(g,portraitLayer('arch-wave','paladin'),Math.min(7,Math.floor(w.age/.85*8)),w.x,w.y,171*celestialWaveScale,w.dir);
  const r=arch.rain;
  if(!r)return;
  const im=portraitLayer(judgmentFrames[Math.min(47,Math.floor(r.age*48/5))],'paladin');
  if(!im?.naturalWidth)return;
- g.save();g.translate(r.x,r.y+12);g.scale(r.dir,1);g.imageSmoothingEnabled=false;
- g.drawImage(im,0,-432,960,432);g.restore();
+ const sky=r.y-judgmentHeight,join=sky+judgmentHeight*judgmentSkyBand/judgmentContact;
+ const iw=im.naturalWidth,ih=im.naturalHeight,sy=ih*judgmentSkyBand;
+ g.save();g.translate(r.x,0);g.scale(r.dir,1);g.imageSmoothingEnabled=false;
+ g.drawImage(im,0,0,iw,sy,0,sky,judgmentWidth,join-sky);
+ for(const b of r.strips){
+  const w=b.right-b.left;
+  const scaleY=(b.y-join)/(ih*judgmentContact-sy);
+  g.drawImage(im,b.left*iw/judgmentWidth,sy,w*iw/judgmentWidth,ih-sy,b.left,join,w,(ih-sy)*scaleY);
+ }
+ g.restore();
 }
