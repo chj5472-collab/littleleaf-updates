@@ -37,7 +37,7 @@ async function verify(executablePath) {
    await card.click();
    await page.waitForFunction(() => isShadowArcher() && p.equipment.weapon === 'shortbow' && !menuOpen && !window.leafLoading);
    await page.evaluate(async () => {
-    const views=['front','side','walk','jump','punch','rock'];
+    const views=shadowViews;
     await Promise.all(views.map(v=>shadowArcherImage(v).decode()));
     const drawn=[];
     const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
@@ -54,6 +54,21 @@ async function verify(executablePath) {
     hero(g,100,160,.85,11,null,false,false);
     p.vy=-300;hero(g,100,160,.85,0,null,false,false);p.vy=0;
     if(!['front','side','walk','jump'].every((v,i)=>drawn.slice(-4)[i][0].endsWith('-'+v+'.webp')))throw Error('Wrong shadow archer views');
+    for(const air of [false,true]){
+     p.vy=air?-300:0;action=null;cool=0;hit();
+     if(action?.airVolley!==air||action.shadowShots!==0||!action.hit)throw Error('Shadow volley setup');
+     const before=projectiles.length;
+     for(let i=0;i<8;i++){
+      action.elapsed=action.duration*(i+.01)/8;
+      advanceShadowVolley(action);hero(g,100,160,.85,0,action,false,false);
+      if(action.shadowShots!==Math.min(3,Math.floor(i/2)))throw Error('Volley timing');
+      if(!drawn.at(-1)[0].endsWith(air?'-air-triple.webp':'-triple.webp'))throw Error('Volley sheet');
+     }
+     if(projectiles.length!==before+3||!projectiles.slice(-3).every(r=>r.shadowArrow))throw Error('Volley projectile count');
+    }
+    action=null;p.vy=0;idleWeapon='shortbow';weaponIdleTime=idleStillDuration+1.3;
+    hero(g,100,160,.85,0,null,false,false);
+    if(!drawn.at(-1)[0].endsWith('-crow.webp'))throw Error('Crow idle');
     save();
     const saved=readCharacterSlot(activeCharacterSlot,true);
     if(saved.p.secondJob!=='shadowArcher'||saved.p.equipment.weapon!=='shortbow')throw Error('Shadow archer save');

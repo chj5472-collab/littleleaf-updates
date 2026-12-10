@@ -791,6 +791,7 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
+ if(f.kind==='shadowArrowImpact'){drawShadowArrowFx('impact',Math.min(2,Math.floor(t*3)),f.x,f.y,0,100);continue;}
  if(f.elementFx){drawElementFx(f,t);continue;}
  if(f.kind==='crossfire'){drawCrossfire(f.empowered?5+Math.min(6,Math.floor(t*7)):5+Math.floor(t*12)%3,f.x,f.y,dir,f.empowered);continue;}
  if(f.kind==='spectralCavalry'||f.kind==='twinPunch'||f.kind==='twinEruption')continue;

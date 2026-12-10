@@ -579,7 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isShadowArcher())images.push(...['front','side','walk','jump','rock','punch'].map(shadowArcherImage));
+  if(isShadowArcher())images.push(...shadowViews.map(shadowArcherImage),...['flight','impact'].map(v=>portraitLayer('arrow-'+v,'shadow-archer')));
   if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer','holySword','holyShield','holyOrb',...paladinBasicViews].map(paladinImage),portraitLayer('holy-fx','paladin'),portraitLayer('sword-fx','paladin'),portraitLayer('orb-loop','paladin'),...gungnirImages.map(id=>portraitLayer(id,'paladin')),...archImages());
   if(isBladeDancer())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','slash','thrust','flurry'].map(bladeDancerImage),portraitLayer('flurry-fx','blade-dancer'),portraitLayer('spiral-body','blade-dancer'),portraitLayer('spiral-effect','blade-dancer'),...['ring-male','ring-female','ring-fx','step-marks','glaive-body','glaive-fx','hundred-blink','hundred-slash','hundred-burst','hundred-'+(custom.gender==='female'?'female':'male')].map(id=>portraitLayer(id,'blade-dancer')));
   if(group.effects)images.push(...group.effects.split(' ').map(id=>portraitLayer(id,p.job)));
@@ -903,6 +903,9 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
  }
  if(p.job==='archer'&&p.equipment?.weapon==='shortbow'){
   prepareShortbowMotion(action);
+  if(isShadowArcher()&&kind==='basic'){
+   Object.assign(action,{hit:true,shadowShots:0,airVolley:p.vy!==0,volleyPower:damage('basic')/3});
+  }
   if(isShadowArcher()&&(kind==='rock'||kind==='punch'))action.impactAt=action.duration*5/8;
  }
  if(p.job==='archer'&&p.equipment?.weapon==='longbow'&&longbowMotion[kind]?.contact!=null){
@@ -1087,6 +1090,25 @@ function segmentCrossesMonster(m,x0,y0,x1,y1,xPadding,yPadding,below=yPadding){
  const a=y0+(y1-y0)*enter,b=y0+(y1-y0)*exit;
  return Math.min(a,b)<=m.y+yPadding&&Math.max(a,b)>=m.y-height-below;
 }
+function advanceShadowVolley(a){
+ while(a.shadowShots<3&&a.elapsed>=a.duration*(a.shadowShots+1)/4){
+  a.shadowShots++;
+  const size=fieldArtScale.player,range=equippedWeapon()?.range??530;
+  const target=archerTargets(range,245,1,a.dir)[0];
+  const dx=target?Math.min(41*size,Math.abs(target.x-p.x)*.5):41*size;
+  const x=p.x+a.dir*dx,y=p.y-(a.airVolley?80:79)*size;
+  const angle=target?Math.atan2(target.y-30-y,target.x-x):a.dir<0?Math.PI:0;
+  shoot('arrow',a.dir,a.volleyPower,{x,y,vx:760*Math.cos(angle),vy:760*Math.sin(angle),life:range/760+.14,
+   forwardOrigin:p.x,fieldOrigin:true,shadowArrow:true});
+  leafSound.play('bowRelease');
+ }
+}
+function drawShadowArrowFx(view,frame,x,y,angle,width){
+ const image=portraitLayer('arrow-'+view,'shadow-archer');
+ if(!image.naturalWidth)return;
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(image,frame*256,0,256,128,-width*(view==='flight'?.92:.5),-width/4,width,width/2);ctx.restore();
+}
 function applyHit(a){
  if(a.celestial){releaseCelestialWave(a);return;}
  if(a.yokaiBasic)return;
@@ -1260,6 +1282,7 @@ function hud(){
 function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;if(isPaladin())tickHoly(dt);tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);if(typeof updateGlaive==="function")updateGlaive(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const ringCast=action?.kind==='bladeRing'?action:null;const backstepping=action?.kind==='windStep';if(action){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
+ if(action.shadowShots!=null)advanceShadowVolley(action);
  if(action.kind==='archangel'&&previousElapsed===0)leafSound.play('archArrive');
  if(action.kind==='archangel'&&previousElapsed<action.duration&&action.elapsed>=action.duration)arch.remaining=15;
  if(action.kind==='holyShield'||action.kind==='holySword'||action.kind==='holyOrb'||action.kind==='gungnir')advanceHoly(action,previousElapsed);
@@ -1359,6 +1382,7 @@ for(const r of projectiles){if(r.kind==='yokaiFlame'){updateYokaiProjectile(r,dt
  const hitY=Math.max(target.y-68,Math.min(target.y+8,r.y));
  fx(r.blueRound?'doubleShotBlueImpact':r.twin?'doubleShotImpact':r.bluePierce?'pierceBlueImpact':'pierceImpact',hitX,hitY,r.dir,.19,r.gold);
 }
+if(r.shadowArrow)fx('shadowArrowImpact',target.x,target.y-monsterHitHeight(target)*.5,r.dir,.18);
 if(r.kind==='lightning')fx('magicBoltImpact',target.x,target.y-30,r.dir,.24);
 if(r.staffBolt){
  fx('staffBoltImpact',Math.max(target.x-22,Math.min(target.x+22,r.x)),Math.max(target.y-68,Math.min(target.y+8,r.y)),r.dir,.22,r.gold,r.blue,r.purple);
@@ -2275,6 +2299,7 @@ function drawAdventureObjects(){drawJobCombat();
   }
   continue;
  }
+ if(r.shadowArrow){drawShadowArrowFx('flight',Math.floor((r.startLife-r.life)*25)%3,r.x,r.y,Math.atan2(r.vy||0,r.vx),79);continue;}
  if(r.staffBolt){drawStaffBoltFrame('flight',Math.floor((r.startLife-r.life)*16)%4,r.x,r.y,25,Math.atan2(r.vy||0,r.vx),r.gold,r.blue,r.purple);continue;}
  if(r.kind==='fireball'){drawMageSpellArt('fireball-flight',Math.floor((r.startLife-r.life)*14)%4,r.x,r.y,52,Math.atan2(r.vy||0,r.vx));continue;}
  if(r.kind==='lightning'){const previous=r.trail[0],angle=previous?Math.atan2(r.y-previous.y,r.x-previous.x):r.dir<0?Math.PI:0;drawMageSpellArt('magic-bolt-flight',Math.floor((r.startLife-r.life)*20)%6,r.x,r.y,62,angle);continue;}const color=r.kind==='bolt'?'#b6c7f3':r.kind==='piercing'?'#d5f0c2':'#b5c1a9';if(r.kind==='arrow'||r.kind==='piercing'){drawFlyingArrow(r);}else if(r.kind==='bolt'){block(ctx,r.x-11,r.y-9,22,18,color);block(ctx,r.x-5,r.y-5,10,10,'#fff3c5');}else{drawThrownStone(r);}}

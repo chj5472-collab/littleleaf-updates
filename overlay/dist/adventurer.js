@@ -640,7 +640,7 @@ function updateWeaponIdle(dt){
     adventurerLandingTime>0||time<playerHitFlashUntil){
   weaponIdleTime=0;
  }else{
-  weaponIdleTime=(weaponIdleTime+dt)%(idleStillDuration+(weapon==='swordShield'&&isPaladin()?paladinPrayerDuration:weapon==='broom'?2.4:weapon==='orb'?orbIdleDuration:weapon==='spellbook'?spellbookIdleDuration:weapon==='staff'?staffIdleDuration:weapon==='longbow'?longbowIdleDuration:weaponIdleMotionDuration));
+  weaponIdleTime=(weaponIdleTime+dt)%(idleStillDuration+(weapon==='shortbow'&&isShadowArcher()?shadowIdleCycle-idleStillDuration:weapon==='swordShield'&&isPaladin()?paladinPrayerDuration:weapon==='broom'?2.4:weapon==='orb'?orbIdleDuration:weapon==='spellbook'?spellbookIdleDuration:weapon==='staff'?staffIdleDuration:weapon==='longbow'?longbowIdleDuration:weaponIdleMotionDuration));
  }
  idleWeapon=weapon;
 }
@@ -815,24 +815,55 @@ function drawPaladinSkillFrame(g,image,frame,columns,scale){
  const unit=124*scale/(.85*192);
  g.drawImage(image,frame%columns*256,Math.floor(frame/columns)*256,256,256,-128*unit,-238*unit,256*unit,256*unit);
 }
+const shadowCrowDuration=2.6;
+const shadowIdleCycle=idleStillDuration*2+shadowCrowDuration+1;
+const shadowViews=['front','side','walk','jump','rock','punch','crow','apple','triple','air-triple','focus','pierce','rain','backstep','twin'];
 function shadowArcherImage(view){
  return typeof Image==='undefined'?null:portraitLayer((custom.gender==='female'?'female':'male')+'-'+view,'shadow-archer');
 }
 function drawShadowArcher(g,x,y,scale,walk,pose){
  let motion='side',frame=0;
  if(pose){
-  if(pose.kind!=='rock'&&pose.kind!=='punch')return false;
-  motion=pose.kind;frame=Math.min(7,Math.floor(pose.elapsed*8/pose.duration));
+  const t=pose.elapsed;
+  switch(pose.kind){
+   case 'basic':
+    if(pose.shadowShots==null)return false;
+    motion=pose.airVolley?'air-triple':'triple';
+    frame=Math.min(7,Math.floor(t*8/pose.duration));break;
+   case 'rock':case 'punch':
+    motion=pose.kind;frame=Math.min(7,Math.floor(t*8/pose.duration));break;
+   case 'keenEye':case 'piercingShot':case 'twinShot': {
+    motion={keenEye:'focus',piercingShot:'pierce',twinShot:'twin'}[pose.kind];
+    const twin=pose.kind==='twinShot',cycle=pose.duration/(twin?2:1);
+    const elapsed=twin?Math.min(t,pose.duration-.00001)%cycle:t;
+    frame=shortbowMotions[twin?'basic':pose.kind].frames.filter(v=>elapsed>=cycle*v).length-1;
+    break;
+   }
+   case 'windStep':
+    motion='backstep';frame=[0,.06,pose.impactAt,.19,.32,.38].filter(v=>t>=v).length-1;break;
+   case 'arrowRain':
+    motion='rain';frame=rainTimeline.findLast(([at])=>t>=at)[1];break;
+   default:return false;
+  }
  }else if(p.vy||adventurerLandingTime){
   motion='jump';
   frame=p.vy===0?(adventurerLandingTime>.05?6:7):p.vy<-630?1:p.vy<-420?2:p.vy<-120?3:p.vy<140?4:5;
  }else if(walk){motion='walk';frame=Math.floor(Math.abs(walk))%8;}
+ else if(idleWeapon==='shortbow'&&weaponIdleTime>=idleStillDuration){
+  const elapsed=weaponIdleTime-idleStillDuration;
+  if(elapsed<shadowCrowDuration){
+   motion='crow';frame=[0,.13,.28,.43,.58,.72,.88,1.14,1.58,1.87,2.05,2.32].filter(v=>elapsed>=v).length-1;
+  }else if(elapsed>=shadowCrowDuration+idleStillDuration){
+   motion='apple';frame=[0,.1,.29,.52,.73,.91].filter(v=>elapsed-shadowCrowDuration-idleStillDuration>=v).length-1;
+  }
+ }
  const image=shadowArcherImage(motion);
  if(!image?.naturalWidth)return false;
  const still=motion==='side',w=still?image.naturalWidth:256,h=still?198:256;
  const unit=124*scale/(.85*198);
  g.save();g.translate(x,y);g.scale(pose?.dir??p.dir,1);g.imageSmoothingEnabled=false;
  g.drawImage(image,frame*w,0,w,h,-w*unit/2,-(still?198:237)*unit,w*unit,h*unit);
+ if(motion==='pierce'&&pose.elapsed<pose.impactAt)drawPierceCharge(g,pose,unit,'green',55,-112);
  g.restore();return true;
 }
 function paladinImage(view){
