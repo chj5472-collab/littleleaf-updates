@@ -36,52 +36,19 @@ function drawSpiral(g,x,y,scale,a){
  g.restore();
 }
 
-const bladeRingWidth=310;
-const bladeRingHeight=155;
+const bladeRingWidth=620;
+const bladeRingHeight=310;
 const bladeRingCenterY=-76;
-// Each stroke sweeps a different plane through the same waist-high ellipse.
-const bladeRingStrokes=[
- {width:12,tilt:.19,speed:2.2,phase:.4,reach:151,color:'#2068ed'},
- {width:8,tilt:-.28,speed:-2.6,phase:2.3,reach:148,color:'#28efc2'},
- {width:7,tilt:.70,speed:1.8,phase:4.7,reach:105,color:'#238cff'},
- {width:5,tilt:-.88,speed:-2.2,phase:.9,reach:100,color:'#50ffd5'},
- {width:3,tilt:.07,speed:3,phase:3.5,reach:155,color:'#94ffe5'}
-];
 function drawBladeRingTrails(g,elapsed,front){
- g.save();
- g.translate(0,bladeRingCenterY);
- for(const stroke of bladeRingStrokes){
-  const head=elapsed*stroke.speed*Math.PI*2+stroke.phase;
-  const tilt=stroke.tilt+.12*Math.sin(elapsed*2*Math.PI+stroke.phase);
-  const cos=Math.cos(tilt),sin=Math.sin(tilt);
-  let previous;
-  for(let i=0;i<=32;i++){
-   const t=i/32,angle=head-(1-t)*3.85*Math.sign(stroke.speed);
-   const radial=stroke.reach*Math.cos(angle),depth=Math.sin(angle);
-   const vertical=depth*24;
-   const x=radial*cos-vertical*sin,y=radial*sin+vertical*cos;
-   const width=stroke.width*Math.sin(Math.PI*t)**.75*(.38+.62*t);
-   const point={x,y,width,depth};
-   if(previous&&(previous.depth+depth>=0)===front){
-    const dx=x-previous.x,dy=y-previous.y,length=Math.hypot(dx,dy)||1;
-    const nx=-dy/length,ny=dx/length;
-    g.fillStyle=stroke.color;
-    g.beginPath();
-    g.moveTo(previous.x+nx*previous.width,previous.y+ny*previous.width);
-    g.lineTo(x+nx*width,y+ny*width);
-    g.lineTo(x-nx*width,y-ny*width);
-    g.lineTo(previous.x-nx*previous.width,previous.y-ny*previous.width);
-    g.closePath();g.fill();
-    if(t>.55){
-     g.strokeStyle='#baffec';g.lineWidth=Math.max(.65,width*.23);
-     g.beginPath();g.moveTo(previous.x+nx*previous.width*.68,previous.y+ny*previous.width*.68);
-     g.lineTo(x+nx*width*.68,y+ny*width*.68);g.stroke();
-    }
-   }
-   previous=point;
-  }
- }
- g.restore();
+ const sheet=portraitLayer('ring-fx','blade-dancer');
+ if(!sheet?.naturalWidth)return;
+ // Two complete passes through the 48 atlas cells during a five-second cast.
+ const step=Math.min(95,Math.floor(elapsed*96/5));
+ const column=step%6,row=Math.floor(step/6)%8;
+ const half=front?1:0;
+ const width=bladeRingWidth*512/444,height=bladeRingHeight*512/444;
+ g.drawImage(sheet,column*512,row*512+half*256,512,256,
+  -width/2,bladeRingCenterY+(half-1)*height/2,width,height/2);
 }
 function drawBladeRing(g,x,y,scale,cast){
  const frame=Math.floor(cast.elapsed*32)%16;
