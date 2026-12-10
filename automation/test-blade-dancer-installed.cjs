@@ -114,16 +114,21 @@ async function verify(executablePath) {
     }
     if(ringFrames.size!==16)throw Error('Ring animation frames');
     const trailSamples=new Set();
-    for(let step=0;step<48;step++){
-     const elapsed=(step+.5)*5/96;
+    for(let step=0;step<96;step++){
+     ring.elapsed=(step+.5)*5/96;
+     const previousRows=ring.ringRows;
      g.clearRect(0,0,240,240);g.save();g.translate(120,145);g.scale(.30,.30);
-     drawBladeRingTrails(g,elapsed,false);
-     drawBladeRingTrails(g,elapsed,true);g.restore();
+     drawBladeRingTrails(g,ring,false);
+     const rows=ring.ringRows;
+     if(rows.length!==5||new Set(rows).size!==5||rows.some(row=>row<0||row>7))throw Error("Invalid simultaneous slashes");
+     if(step%6!==0&&rows!==previousRows)throw Error("Slash selection changed mid-animation");
+     drawBladeRingTrails(g,ring,true);
+     if(ring.ringRows!==rows)throw Error("Front and back selection mismatch");g.restore();
      const pixels=g.getImageData(0,0,240,240).data;
      if(!pixels.some((v,i)=>i%4===3&&v>20))throw Error('Empty ring frame '+step);
      trailSamples.add(canvas.toDataURL());
     }
-    if(trailSamples.size!==48)throw Error('Missing distinct ring animation frames');
+    if(trailSamples.size<6)throw Error('Missing distinct ring animation frames');
     ring.elapsed=ring.duration;
     tickBladeRing(ring);
     if(ring.ticks!==50)throw Error('Ring tick count');

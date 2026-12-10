@@ -39,16 +39,28 @@ function drawSpiral(g,x,y,scale,a){
 const bladeRingWidth=620;
 const bladeRingHeight=310;
 const bladeRingCenterY=-76;
-function drawBladeRingTrails(g,elapsed,front){
+// Keep each selection stable through both depth passes and all six animation frames.
+const bladeRingOffsets=[[-.18,0],[.15,-.09],[0,.12],[-.07,-.12],[.18,.08]];
+function drawBladeRingTrails(g,cast,front){
  const sheet=portraitLayer('ring-fx','blade-dancer');
  if(!sheet?.naturalWidth)return;
- // Two complete passes through the 48 atlas cells during a five-second cast.
- const step=Math.min(95,Math.floor(elapsed*96/5));
- const column=step%6,row=Math.floor(step/6)%8;
+ const step=Math.min(95,Math.floor(cast.elapsed*96/5));
+ const burst=Math.floor(step/6),column=step%6;
+ if(cast.ringBurst!==burst){
+  const pool=[0,1,2,3,4,5,6,7];
+  cast.ringRows=bladeRingOffsets.map(()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  cast.ringBurst=burst;
+ }
  const half=front?1:0;
  const width=bladeRingWidth*512/444,height=bladeRingHeight*512/444;
- g.drawImage(sheet,column*512,row*512+half*256,512,256,
-  -width/2,bladeRingCenterY+(half-1)*height/2,width,height/2);
+ g.save();
+ g.globalAlpha*=.80;
+ for(const [i,row] of cast.ringRows.entries()){
+  const [dx,dy]=bladeRingOffsets[i];
+  g.drawImage(sheet,column*512,row*512+half*256,512,256,
+   (dx-.5)*width,bladeRingCenterY+(dy+(half-1)/2)*height,width,height/2);
+ }
+ g.restore();
 }
 function drawBladeRing(g,x,y,scale,cast){
  const frame=Math.floor(cast.elapsed*32)%16;
@@ -57,9 +69,9 @@ function drawBladeRing(g,x,y,scale,cast){
  g.save();
  g.translate(x,y);
  g.scale(scale*p.dir,scale);
- drawBladeRingTrails(g,cast.elapsed,false);
+ drawBladeRingTrails(g,cast,false);
  if(body?.naturalWidth)g.drawImage(body,sx,sy,160,160,-80,-150,160,160);
- drawBladeRingTrails(g,cast.elapsed,true);
+ drawBladeRingTrails(g,cast,true);
  g.restore();
 }
 function tickBladeRing(cast){
