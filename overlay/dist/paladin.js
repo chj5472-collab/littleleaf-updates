@@ -338,7 +338,14 @@ function drawGungnir(g){
   drawGungnirLayer(g,'gungnir-fall',Math.min(7,Math.floor(fall*8)),length*1.07,186,184);
  }else{
   g.globalAlpha*=Math.min(1,(gungnirLifetime-age)*4);
-  drawGungnirLayer(g,'gungnir-pulse',Math.floor((age%1)*8),spear.height*6.25,112,160);
+  const wave=portraitLayer('gungnir-pulse','paladin');
+  if(wave.naturalWidth){
+   const phase=age%1;
+   const frame=phase<.16?0:phase<.34?1:phase<.62?2:3;
+   const scale=spear.height*6.25/887;
+   g.drawImage(wave,(frame%2)*887,Math.floor(frame/2)*444,887,444,
+    -443*scale,-234*scale,887*scale,444*scale);
+  }
  }
  const image=portraitLayer('gungnir-spear','paladin');
  if(image.naturalWidth){

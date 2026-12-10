@@ -573,7 +573,7 @@
   "dist/assets/paladin/shield-icon.webp": "bc43084ea6dd09d4196978eeac25b445d669db963a31e539bb00a933b3f0e2aa",
   "dist/assets/paladin/sword-fx.webp": "c45b91fd17b252f3d064cc7258933d47a7899082fb7778f756ffc63e86327c2e",
   "dist/assets/paladin/sword-icon.webp": "75ff60b7fad02f2e12c9df1e061deb0249c81fcf593434b55abeb16c443f4d9e",
-  "dist/paladin.js": "455803064cdfa56eea21ca92a7405b3d1a2c54dfd8276d468190bcf044191094",
+  "dist/paladin.js": "39a5891ee012b258758fc035aa194532ef82d1dd6c4c6f663dd5d4cbac394612",
   "dist/assets/paladin/female-holyOrb.webp": "2bb6c2633fb7215113c7e7d79d734229a87b858b0314084150ea1509d2a04517",
   "dist/assets/paladin/male-holyOrb.webp": "a21b2816c237b9ebf3af43ce76d1d207835a7b16877b7acc499028494f6b53ca",
   "dist/assets/paladin/orb-icon.webp": "3e0ca9ffc6f9eedb697108ba5885945085fceb8590708a028a033046c7b63bcd",
@@ -581,6 +581,6 @@
   "dist/assets/paladin/gungnir-fall.webp": "477048957a15953e4d7c7f6e7238b5c426443a7f86893619c437d4c82474c522",
   "dist/assets/paladin/gungnir-icon.webp": "3dbca6db76e28d7cbe3023d64236eb165745c0573a6cb763ec738f8cd573dac9",
   "dist/assets/paladin/gungnir-impact.webp": "c05d46479edca5d0b766bc52f9b80441b4540f50f5a83a4e079dc771e2b7011b",
-  "dist/assets/paladin/gungnir-pulse.webp": "0604aa8aa2a34b1f5e63b3bd609dba35e75cfc75f2ebcf55b4310c3f9bb51669",
+  "dist/assets/paladin/gungnir-pulse.webp": "b85acb1703e46549dccf9462a95d5422223e999ffd2524b2fddc89a46b54e161",
   "dist/assets/paladin/gungnir-spear.webp": "07b83c688b14543fe29223420f5957353748c1a773d1c8aa370ca42b9848f2f5"
 }
