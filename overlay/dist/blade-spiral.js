@@ -1,23 +1,24 @@
 'use strict';
-const spiralFrameEnds=[.055,.095,.135,.175,.215,.255,.30,.365];
+const spiralSpeedMultiplier=1.3;
+const spiralFrameEnds=[.055,.095,.135,.175,.215,.255,.30,.365].map(end=>end/spiralSpeedMultiplier);
 function startSpiral(a){
  const held=(key,raw)=>keys.has(bindings[key])||keys.has(raw)||touchActions.has(key);
  let x=Number(held('right','ArrowRight'))-Number(held('left','ArrowLeft'));
  const y=Number(held('dropThrough','ArrowDown'))-Number(held('jump','ArrowUp'));
  if(!x&&!y)x=p.dir;
  const length=Math.hypot(x,y);
- Object.assign(a,{dx:x/length,dy:y/length,dir:x||p.dir,hit:true,duration:.365,struck:new Set()});
+ Object.assign(a,{dx:x/length,dy:y/length,dir:x||p.dir,hit:true,duration:spiralFrameEnds[7],struck:new Set()});
  p.dir=a.dir;p.vy=0;p.spiralDebt=(p.spiralDebt||0)+spiralRechargeSeconds;
  leafSound.play('dualThrust');
 }
 function advanceSpiral(a,previous){
- const distance=720*(Math.min(a.elapsed,a.duration)-previous);
+ const distance=720*spiralSpeedMultiplier*(Math.min(a.elapsed,a.duration)-previous);
  const x=p.x,y=p.y;
  p.x=Math.max(35,Math.min(WORLD-35,x+a.dx*distance));
  p.y=Math.max(55,Math.min(GROUND,y+a.dy*distance));
  if(a.dy>0)for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&y<=b.y&&p.y>=b.y)p.y=b.y;
  const dx=p.x-x,dy=p.y-y;
- if(previous<.135&&a.elapsed>=.135)leafSound.play('twinMoonWind');
+ if(previous<spiralFrameEnds[2]&&a.elapsed>=spiralFrameEnds[2])leafSound.play('twinMoonWind');
  for(const m of mobs){
   if(!m.alive||a.struck.has(m))continue;
   const h=monsterHitHeight(m),mx=m.x-x,my=m.y-h/2-(y-45);
