@@ -83,6 +83,28 @@ async function verify(executablePath) {
       } finally { g.drawImage = draw; action = null; }
      }
     }
+    await Promise.all(['spiral-body','spiral-effect'].map(id=>portraitLayer(id,'blade-dancer').decode()));
+    p.jobSkills.bladeRhythm=0;p.jobSkills.spiralDash=0;p.bladeStacks=0;
+    for(let i=0;i<5;i++)if(!learnJobSkill('bladeRhythm'))throw Error('Rhythm rank');
+    if(!learnJobSkill('spiralDash')||rhythmBonus()!==10)throw Error('Dash unlock or mastery');
+    for(const dx of [-1,0,1])for(const dy of [-1,0,1]){
+     if(!dx&&!dy)continue;
+     keys.clear();if(dx)keys.add(dx>0?'ArrowRight':'ArrowLeft');if(dy)keys.add(dy>0?'ArrowDown':'ArrowUp');
+     action=null;cool=0;p.mp=maxMP();p.spiralDebt=0;
+     if(!castJobSkill('spiralDash')||Math.sign(action.dx)!==dx||Math.sign(action.dy)!==dy)throw Error('Dash direction');
+     action.elapsed=.14;render(0,false,action);
+    }
+    if(p.bladeStacks!==8)throw Error('One rhythm stack per cast');
+    keys.clear();p.spiralDebt=0;
+    for(let i=0;i<4;i++){
+     action=null;cool=0;p.mp=maxMP();
+     if(Boolean(castJobSkill('spiralDash'))!==(i<3))throw Error('Dash charges');
+    }
+    if(spiralCharges()!==0)throw Error('Charge depletion');
+    updateJobCombat(5);if(spiralCharges()!==1)throw Error('Charge recovery');
+    for(let i=0;i<25;i++)gainBladeRhythm();
+    if(rhythmBonus()!==30)throw Error('Rhythm cap');
+    action=null;
     save();
     const saved = readCharacterSlot(activeCharacterSlot,true);
     if (saved.p.secondJob !== 'bladeDancer' || saved.p.equipment.weapon !== 'dualBlades') throw Error('Blade dancer save failed');

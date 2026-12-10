@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "434fa7d26048899d003cb8eb40ddc0f31465886bbd35432f833a3316e9e77c1e",
+  "dist/adventurer.js": "cc53deaae8fa0386b8d5907478a7a88e4564814b8e070ffc0b83f2aa7cc37023",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -241,14 +241,14 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "d82934391bc3f39128fc3efcec5abe664062d1af1a139688c062cb52d1dd16ce",
-  "dist/index.html": "17f7ad5f58cf89c3debc77ecd6e87625e8771b1a321429d3b229970197ae854f",
-  "dist/jobs-data.js": "6c626804068ed3392dcdff42a31afef76cdde7ab486a22a665931b1793c9fa88",
-  "dist/jobs.js": "e1a82b9b7568114156e7248f9f2ada4dde3c3fdef77eea6f9e605b8ddba7bc42",
+  "dist/game.js": "f99da581abb30cfca1bd54f2a853a231d9cdae1658385959f3f25fd433535eb1",
+  "dist/index.html": "6bb96c048506778e4d5a563c7c099921b8b7b9a356c180ab7fc0c75001df2053",
+  "dist/jobs-data.js": "a4602464c74de71df57c2278d00bd367e030b5b41990f3a1885412ed1dd1e953",
+  "dist/jobs.js": "430dc210cabfa119ae2e80289dbbdd43dbe5e3a36bce5875fbdb23f329698918",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "40699A9FE1282E29A2D73D1989DDA8141E60EDBA62C79523C6A174FE23D3122A",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
-  "dist/ui.js": "1c427cb5c1961fda958f1457e56d9a74cae5245bd548560140ed7ae6b03ade5e",
+  "dist/ui.js": "b412a20899740f6c3f7246e397504040e3c581e8446ccd5a8247f0f15891ea1c",
   "dist/assets/elemental-master/female-elementalVortex.webp": "EB0F105A712472D1FD486B377C01AD76E4EB4EED563086918AE1BD12DE8A77AF",
   "dist/assets/elemental-master/female-vortex-cutin.mp4": "17D76D1AFDA09B02824B83DCADA034A59A0AEA853A769262D27F83DC83CE550C",
   "dist/assets/elemental-master/icon-vortex.webp": "87A69863D0633824D5A452738CD12B067651A82BBE9CF04DFF680FF0C4A23704",
@@ -509,5 +509,9 @@
   "dist/assets/blade-dancer/flurry-fx.webp": "aafaa9d4ff542d5dac286b061cf25e27e0cffd8ae5b14f4891f78f6fb28fd94f",
   "dist/assets/blade-dancer/male-flurry.webp": "a6e7f4de69bb2e2473caafb49bd0bc2949f3dd71d651a9c3546e6c8304a19186",
   "dist/assets/blade-dancer/female-flurry.webp": "3f613a4aa57d1f5241a56ecd0cca2d922b3a0f525be928147231694d609e6ff0",
-  "dist/assets/blade-dancer/flurry-icon.webp": "39569da4f6c798bd596d3721fc5b688adb3cd2ea078e2c2fc9692407576beb8a"
+  "dist/assets/blade-dancer/flurry-icon.webp": "39569da4f6c798bd596d3721fc5b688adb3cd2ea078e2c2fc9692407576beb8a",
+  "dist/blade-spiral.js": "62a0759d8ae51ce81f8e92a0b8a4b63a0d299641ecf18222740eba56ba3e4032",
+  "dist/assets/blade-dancer/spiral-effect.webp": "469993e02c2f0d8f2853cdc60814f40ecb773c4649850b06a8ff9855b86705cc",
+  "dist/assets/blade-dancer/spiral-body.webp": "0f50b3dcc5c0545e862e6ca7cad062d6b2b7fcaf7efd92f69c11ec6173ebe405",
+  "dist/assets/blade-dancer/spiral-icon.webp": "e67990824151e56d90508bc8a0c1442d0ff89177f19ef8f5e6d6528704eb0d7c"
 }

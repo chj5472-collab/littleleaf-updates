@@ -533,7 +533,7 @@ function updateExtraSlots(){
   const locked=(job||SKILLS[legacy])&&!canEquipQuick(legacy);
   b.classList.toggle('locked',Boolean(locked));
   b.querySelector('.slot-state').textContent=orbit?'일제 '+orbit.slots.length:cd>0?cd.toFixed(1):locked?'·':'';
-  b.querySelector('.slot-rank').textContent=legacy==='potion'?p.potions:'';
+  b.querySelector('.slot-rank').textContent=legacy==='spiralDash'?spiralCharges()+'/3':legacy==='potion'?p.potions:'';
   b.title=(job?JOB_SKILLS[legacy].name:ACTION_NAMES[legacy]||'빈 슬롯')+' · '+keyName(code);
   b.setAttribute('aria-label',b.title);
  }
