@@ -57,7 +57,7 @@ function advanceGreatArrow(r,dt){
  const from=r.x, travel=Math.min(dt,r.life)*Math.abs(r.vx);
  r.x+=r.dir*(travel+(first?greatArrowLength:0));r.life-=dt;
  const targets=mobs.filter(m=>m.alive&&!r.hits.has(m)&&(m.x-r.origin)*r.dir>=0&&
-  segmentCrossesMonster(m,from,r.y,r.x,r.y,0,32,-32)).sort((a,b)=>(a.x-b.x)*r.dir);
+  segmentCrossesMonster(m,from,r.y,r.x,r.y,0,32,32)).sort((a,b)=>(a.x-b.x)*r.dir);
  for(const m of targets){
   if(r.hits.size>=8)break;
   r.hits.add(m);fx('greatImpact',m.x,r.y,r.dir,.25);
