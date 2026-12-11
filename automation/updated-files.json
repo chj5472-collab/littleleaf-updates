@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "230f782d78dde1684b120cb788f207b10793fed9db281e313116ffe84f3b1b1f",
+  "dist/adventurer.js": "eb90e0881998b9df8aeb82dce1e4d59393d6ee235968d7e97e8b154a427d119b",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -241,10 +241,10 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "208b4a3c676fe85a2a2286f013be7adb80ab5ebe3aa01dec194526032c60de36",
+  "dist/game.js": "71508201469ea1c43355704533bd0c4bcdd8f5c94f85af7fa144c923574491ac",
   "dist/index.html": "b2a5b5ab28aa07ce3a823f22c9192aa9c960488dc95e6e855fe43d76a356016a",
-  "dist/jobs-data.js": "c15ab0dd0710aa0e52678bc526bb4a19906ea727c626f0b6e8e305e2c4abab56",
-  "dist/jobs.js": "dad2fec56446507d5c73240097056f03ecfdf04f0c6aeb7e6fba86c36fc0ee19",
+  "dist/jobs-data.js": "1252f36845cb1d510c990cd41c7780744ff7d6e1cf01d934c8412e5d840889cc",
+  "dist/jobs.js": "5abf13c2eaa86de66daf118ea4805f001796e8533a431fbe3e0fb4d5b8ffa34a",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "40699A9FE1282E29A2D73D1989DDA8141E60EDBA62C79523C6A174FE23D3122A",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
@@ -690,5 +690,10 @@
   "dist/assets/shadow-archer/female-apparition.webp": "70cb3933bdfaea7840cec637e2aaccfa096bb1475a1ae03ad9cedefefe9ea233",
   "dist/assets/shadow-archer/dark-marks.webp": "4811826c98085664e8548811b3e9531695386d022ac0071f0913bc8d7001fba9",
   "dist/assets/shadow-archer/shade-icon.webp": "1e7aa69b2625ea378448db3a1cb80d9dcd7f2d1d22b04e7151bc05a3c78afa84",
-  "dist/assets/shadow-archer/split-flash.webp": "fb8bcf99ce50949c636acdae872c06addb24eeda133cd1859251422574089ebd"
+  "dist/assets/shadow-archer/split-flash.webp": "fb8bcf99ce50949c636acdae872c06addb24eeda133cd1859251422574089ebd",
+  "dist/assets/shadow-archer/male-greatbow.webp": "ae213dc62a3ac0756e2abbe2919b31967c056eb21cc8765e501f19e446e378ce",
+  "dist/assets/shadow-archer/female-greatbow.webp": "1796c0beb01ae6af3278d2b3f6c5d20067ad6e902cf07280ce02f076c137658d",
+  "dist/assets/shadow-archer/great-arrow.webp": "7e778287b0f399037afda1ab3115dd9cc2ad48e1e69b272b461b8cdebe36cff1",
+  "dist/assets/shadow-archer/great-icon.webp": "bf993196897d127ecfd400aff2235935c41f3228aa9b36a3bc99e77748e92bf7",
+  "dist/assets/shadow-archer/great-impact.webp": "4e8db13019b50fc8f488cd8ebc54527765347add04a7bfb2b389bf04680c66f3"
 }

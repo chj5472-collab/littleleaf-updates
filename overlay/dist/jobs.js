@@ -45,6 +45,32 @@ function advanceSpiralVolley(a){
   if(index%3===0)leafSound.play('bowRelease');
  }
 }
+const greatArrowLength=424;
+function releaseGreatArrow(dir){
+ const x=p.x+dir*30;
+ addPlayerProjectile({kind:'greatArrow',fieldOrigin:true,origin:x,x,y:p.y-59,dir,
+  vx:dir*3300,life:.32,hits:new Set(),amount:basicPower()*8});
+ leafSound.play('bowRelease');
+}
+function advanceGreatArrow(r,dt){
+ const first=r.startLife===r.life;
+ const from=r.x, travel=Math.min(dt,r.life)*Math.abs(r.vx);
+ r.x+=r.dir*(travel+(first?greatArrowLength:0));r.life-=dt;
+ const targets=mobs.filter(m=>m.alive&&!r.hits.has(m)&&(m.x-r.origin)*r.dir>=0&&
+  segmentCrossesMonster(m,from,r.y,r.x,r.y,0,32,-32)).sort((a,b)=>(a.x-b.x)*r.dir);
+ for(const m of targets){
+  if(r.hits.size>=8)break;
+  r.hits.add(m);fx('greatImpact',m.x,r.y,r.dir,.25);
+  damageMob(m,'piercing',r.dir,r.amount);
+ }
+}
+function drawGreatArrow(r){
+ const image=portraitLayer('great-arrow','shadow-archer');
+ if(!image.naturalWidth)return;
+ const frame=Math.min(7,Math.floor((r.startLife-r.life)*8/r.startLife));
+ ctx.save();ctx.translate(r.x,r.y);ctx.scale(r.dir,1);
+ ctx.drawImage(image,frame*448,0,448,160,-greatArrowLength,-76,greatArrowLength,152);ctx.restore();
+}
 function advanceShadeSeeker(r,dt){
  r.life-=dt;r.age+=dt;
  if(!r.target?.alive)r.target=shadeTargets(r,r.source)[0];
@@ -147,6 +173,11 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain)||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='abyssPiercer'){
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;
+  action={kind:id,elapsed:0,duration:.8,impactAt:.6,dir:p.dir,hit:false};
+  leafSound.play('soulAbsorb');save();return true;
+ }
  if(id==='spiralVolley'){
   if(kingFight?.sticky)return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
@@ -876,6 +907,10 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
+ if(f.kind==='greatImpact'){
+  ctx.save();ctx.translate(f.x,f.y);ctx.scale(dir,1);
+  drawShadeFrame('great-impact',Math.min(7,Math.floor(t*8)),27,0,128);ctx.restore();continue;
+ }
  if(f.kind==='shadeSplit'){drawShadeFrame('split-flash',Math.min(2,Math.floor(t*3)),f.x,f.y,65);continue;}
  if(f.kind==='blackShade'){
   const frame=Math.min(4,Math.floor(t*5)),target=f.target;

@@ -104,6 +104,19 @@ async function verify(executablePath) {
     if(Math.abs(before-left.hp-basicPower()*1.8)>.001)throw Error('Single shade strike');
     for(let i=0;i<11;i++)updateJobCombat(1);
     if(shadowEnchantTime!==0)throw Error('Buff expiry');
+    p.jobSkills.abyssPiercer=1;p.mp=maxMP();action=null;cool=0;jobCooldowns.abyssPiercer=0;
+    if(!castJobSkill('abyssPiercer')||action.impactAt!==.6)throw Error('Greatbow cast');
+    hero(g,100,160,.85,0,action,false,false);
+    if(!drawn.at(-1)[0].endsWith('-greatbow.webp'))throw Error('Greatbow pose');
+    for(const dir of [-1,1]){
+     p.x=1400;p.y=GROUND;projectiles=[];
+     mobs=Array.from({length:10},(_,i)=>Object.assign(spawn(p.x+dir*(60+90*i)),{hp:100000,maxHP:100000})).reverse();
+     const hp=100000,damage=basicPower()*8;
+     applyHit({...action,dir});const arrow=projectiles[0];
+     if(projectiles.length!==1||arrow.kind!=='greatArrow')throw Error('Greatbow release');
+     for(let i=0;i<20&&arrow.life>0;i++)advanceGreatArrow(arrow,.025);
+     if(arrow.hits.size!==8||mobs.some((m,i)=>Math.abs(m.hp-(i<2?hp:hp-damage))>.001))throw Error('Greatbow piercing limit');
+    }
     mobs=oldMobs;action=null;cool=0;
     save();
     const saved=readCharacterSlot(activeCharacterSlot,true);
