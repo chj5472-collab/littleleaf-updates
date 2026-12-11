@@ -3,6 +3,12 @@ const legionNames=['dagger','scythe','claw','bow'];
 function legionFloor(x,y){
  return platforms.filter(b=>x>=b.x&&x<=b.x+b.w&&b.y>=y-2).reduce((f,b)=>Math.min(f,b.y),GROUND);
 }
+function legionStandNear(t,desired){
+ const base=t.base??legionFloor(t.x,t.y);
+ const ledge=platforms.find(b=>b.y===base&&t.x>=b.x&&t.x<=b.x+b.w);
+ const x=ledge?Math.max(ledge.x,Math.min(ledge.x+ledge.w,desired)):Math.max(20,Math.min(WORLD-20,desired));
+ return {x,y:legionFloor(x,base)};
+}
 function legionAnchor(offset){
  const floor=legionFloor(p.x,p.y);
  const ledge=platforms.find(b=>b.y===floor&&p.x>=b.x&&p.x<=b.x+b.w);
@@ -21,19 +27,19 @@ function finishLegion(r){
 }
 function legionStrike(r,s,t){
  const skill=s.pose,dir=s.dir;
- const hurt=(m,mult)=>damageMob(m,'piercing',dir,r.power*mult,0,false);
+ const hurt=(m,mult)=>damageMob(m,'piercing',dir,r.power*2*mult,0,false);
  if(s.i===3){
   const angle=Math.atan2(t.y-32-(s.y-58),t.x-s.x);
   for(const spread of skill==='first'?[-.25,0,.25]:[0]){
-   r.bolts.push({x:s.x,y:s.y-58,angle:angle+spread,life:.50,hits:new Set(),pierce:skill==='second',power:r.power*(skill==='attack'?.55:1.05)});
+   r.bolts.push({x:s.x,y:s.y-58,angle:angle+spread,life:.50,hits:new Set(),pierce:skill==='second',power:r.power*2*(skill==='attack'?.55:1.05)});
   }
   leafSound.play('bowRelease');return;
  }
  if(s.i===0&&skill!=='attack'){
-  s.x=Math.max(20,Math.min(WORLD-20,t.x+(s.hitIndex%2?1:-1)*38*dir));s.y=t.base??legionFloor(s.x,t.y);s.dir=Math.sign(t.x-s.x)||dir;
+  Object.assign(s,legionStandNear(t,t.x+(s.hitIndex%2?1:-1)*38*dir));s.dir=Math.sign(t.x-s.x)||dir;
  }
- if(s.i===1&&skill==='first'&&!t.king)t.x+=Math.sign(s.x-t.x)*Math.min(100,Math.abs(s.x-t.x));
- if(s.i===2&&skill==='second'){s.x=t.x;s.y=t.base??legionFloor(s.x,t.y);}
+ if(s.i===1&&skill==='first'&&!yokaiBoss(t))t.x+=Math.sign(s.x-t.x)*Math.min(100,Math.abs(s.x-t.x));
+ if(s.i===2&&skill==='second'){Object.assign(s,legionStandNear(t,t.x));}
  const radius=skill==='attack'?82:s.i===1?170:110;
  for(const m of mobs)if(m.alive&&Math.abs(s.x-m.x)<=radius&&Math.abs(s.y-m.y)<95)hurt(m,skill==='attack'?.55:1.05);
  leafSound.play(s.i===2?'fighterPunch':'pierceHit');
@@ -51,11 +57,14 @@ function advanceLegionMember(r,s,dt){
   s.pose='walk';s.clock=0;
  }
  const candidates=mobs.filter(m=>m.alive&&Math.abs(m.x-p.x)<790);
- const boss=candidates.find(m=>m.king);
+ const boss=candidates.find(yokaiBoss);
  if(boss)s.target=boss;
- else if(!candidates.includes(s.target)){
-  candidates.sort((a,b)=>Math.hypot(s.x-a.x,s.y-a.y)-Math.hypot(s.x-b.x,s.y-b.y));
-  s.target=candidates[0];
+ else {
+  const available=candidates.filter(m=>!r.members.some(other=>other!==s&&other.target===m));
+  if(!available.includes(s.target)){
+  available.sort((a,b)=>Math.hypot(s.x-a.x,s.y-a.y)-Math.hypot(s.x-b.x,s.y-b.y));
+  s.target=available[0];
+  }
  }
  const target=s.target,home=legionAnchor((s.i-1.5)*49);
  const gx=target?.x??home.x,gy=target?(target.base??legionFloor(target.x,target.y)):home.y;
@@ -94,17 +103,21 @@ function advanceLegion(r,dt){
  }
  const prev=r.clock;r.clock+=dt;
  if(prev<1.23&&r.clock>=1.23)leafSound.play('bowRelease');
- if(!r.blasted&&r.clock>=1.53){
+ if(!r.blasted&&r.clock>=1.79){
   r.blasted=true;leafSound.play('heavySlash');
-  for(const m of mobs)if(m.alive&&Math.abs(m.x-r.x)<215&&Math.abs(m.y-r.y)<145)
+  for(const m of mobs)if(m.alive&&Math.abs(m.x-r.x)<322.5&&Math.abs(m.y-r.y)<217.5)
    damageMob(m,'piercing',r.dir,r.power*14,0,false);
  }
- if(r.clock>=2.65)r.life=0;
+ if(r.clock>=3.46)r.life=0;
 }
 function drawLegionFrame(key,frame,row,x,y,size,dir,final=false){
  const image=portraitLayer(key,'shadow-legion');if(!image.naturalWidth)return;
- const cell=final?288:144;
- ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.drawImage(image,frame*cell,row*cell,cell,cell,-size/2,-size,size,size);ctx.restore();
+ const cell=final?image.naturalWidth/4:144;
+ // Pixel baseline measured from the grounded poses of each assassin.
+ const id=Number(key[0]);
+ const soles=key.endsWith('-move')&&row===2?[133,134,136,137]:[128,134,136,134];
+ const baseline=final?(key==='gather'?1:.91):soles[id]/144;
+ ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.drawImage(image,frame*cell,row*cell,cell,cell,-size/2,-size*baseline,size,size);ctx.restore();
 }
 function drawLegion(r){
  if(r.phase==='finish'){
@@ -115,16 +128,19 @@ function drawLegion(r){
     const gx=r.x+offsets[s.i]*r.dir;
     drawLegionFrame(s.i+'-summon',Math.min(7,Math.floor(u*8)),1,s.x+(gx-s.x)*e,s.y+(r.y-s.y)*e-32*Math.sin(u*Math.PI),112,s.dir);
    }
-  }else if(r.clock<2.10){
-   const firing=r.clock>=1.23;
-   const frame=Math.min(15,Math.floor((r.clock-(firing?1.23:.35))*16/(firing?.87:.88)));
-   if(firing&&frame<7){
-    ctx.save();ctx.globalAlpha*=1-frame/7;
+  }else if(r.clock<1.23){
+   const frame=Math.min(15,Math.floor((r.clock-.35)*16/.88));
+   drawLegionFrame('gather',frame%4,Math.floor(frame/4),r.x,r.y,460,r.dir,true);
+  }else if(r.clock<2.91){
+   const frame=Math.min(47,Math.floor((r.clock-1.23)*48/1.68));
+   if(frame<8){
+    ctx.save();ctx.globalAlpha*=1-frame/8;
     drawLegionFrame('gather',3,3,r.x,r.y,460,r.dir,true);ctx.restore();
    }
-   drawLegionFrame(firing?'eruption':'gather',frame%4,Math.floor(frame/4),r.x,r.y,firing?485:460,r.dir,true);
+   const phase=['ignition','eruption','afterglow'][Math.floor(frame/16)];
+   drawLegionFrame(phase,frame%4,Math.floor(frame/4)%4,r.x,r.y,727.5,r.dir,true);
   }else{
-   for(const s of r.members)drawLegionFrame(s.i+'-summon',Math.min(7,Math.floor((r.clock-2.10)*15)),1,r.x+offsets[s.i]*r.dir,r.y,112,s.i<2?r.dir:-r.dir);
+   for(const s of r.members)drawLegionFrame(s.i+'-summon',Math.min(7,Math.floor((r.clock-2.91)*15)),1,r.x+offsets[s.i]*r.dir,r.y,112,s.i<2?r.dir:-r.dir);
   }
   return;
  }

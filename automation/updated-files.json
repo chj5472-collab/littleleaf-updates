@@ -241,7 +241,7 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "8cc6eb70a477c603dca73498fddc5ee517e4864c0a52e54502e5fa155c11dc45",
+  "dist/game.js": "66f7a53a74f67e2f19f5a497ad217c7daee96553a28f92ed4cc9a5e90bebd70b",
   "dist/index.html": "69ad638b232a35f9ebd7d7c3969ebfed15d0f87090b96da60a915d1ab78bd6ac",
   "dist/jobs-data.js": "9f9faf4ff9788dd38691155ee5639e5d109465dc254efcc0837c3b842a437467",
   "dist/jobs.js": "7e0629f198f2709ce641ec217691f070587e0aecfa8830066c0f9df91fd698db",
@@ -714,7 +714,7 @@
   "dist/assets/shadow-archer/male-hunt-extra.webp": "676a4584a53a6c87a1ea5bb1205039df27fe2cf306bac4ea1d79dfc269601a15",
   "dist/assets/shadow-archer/hunt-burst.webp": "d42633267e2d867e5d1b6b2ecfb2d3275969036de7caed3bd57b2e80f7fe3bb2",
   "dist/assets/shadow-archer/hunt-lodged.webp": "90497a4b58ca57820801d1c3b0d33634e03c8b8b3a1ea1f2c177dc5f43224c6f",
-  "dist/shadow-legion.js": "dff503f37f28c261cce5e47da9d14e31b7a215ad2609fedb6ac4920e1293e1f7",
+  "dist/shadow-legion.js": "a29834ae748e9f200de07411dbe73d6f91958baa2809327f8cab2bf258b1cc54",
   "dist/assets/shadow-legion/male.mp4": "065ee24e15665fd1709dd3de580f02b132e4ea8386f1cf34f72adb8955cfbbe0",
   "dist/assets/shadow-legion/0-move.webp": "f2672410642ee626d3211a7f17d0613c830789258a59d41abeaf0b8e195ba42b",
   "dist/assets/shadow-legion/icon.webp": "ff7d94676fa9d2dd7eb28df9f6af68e96ca17a1c81b41c3df538aae02d0cf168",
@@ -732,5 +732,7 @@
   "dist/assets/shadow-legion/1-skill.webp": "01c4ee5b37f4aa262a4efa7f94a5741f5de98dd40099c6ea877622e7dd26a82e",
   "dist/assets/shadow-legion/0-summon.webp": "ffee53493074452e755615bb070e953e29ed6793bab85b96d52709b950b870f5",
   "dist/assets/shadow-legion/gather.webp": "accb99fa903ba7f57f40617921f39b5eaba025c87065e25d046e85db41d81b3d",
-  "dist/assets/shadow-legion/eruption.webp": "0673c5a1968388d406da4eb2c283d6d419f740701a262bbafc347b3db8f87076"
+  "dist/assets/shadow-legion/eruption.webp": "f97a7183cba593eb16ec4dfde31119c6ceb1c0496d7f2bba754e6157a2dd8fd8",
+  "dist/assets/shadow-legion/afterglow.webp": "5b07c6f7e94976bbdce347a521b333698fe9a9a35138d43b9ac7b15183041ab2",
+  "dist/assets/shadow-legion/ignition.webp": "5407edbd523ba158b8fc747605b262de482ae860b5391cbe91375fc52f2917af"
 }
