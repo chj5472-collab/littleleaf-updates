@@ -10,7 +10,7 @@ function legionAnchor(offset){
  return {x:Math.max(left,Math.min(right,p.x+offset)),y:floor};
 }
 function summonLegion(){
- const members=legionNames.map((_,i)=>({...legionAnchor((i-1.5)*49),i,dir:p.dir,clock:0,pose:'rise',cycle:0,delay:i*.09}));
+ const members=legionNames.map((_,i)=>({...legionAnchor((i-1.5)*49),i,vy:0,dir:p.dir,clock:0,pose:'rise',cycle:0,delay:i*.09}));
  addPlayerProjectile({kind:'shadowLegion',fieldOrigin:true,...legionAnchor(0),members,age:0,phase:'hunt',power:basicPower(),life:15,bolts:[]});
  leafSound.play('soulAbsorb');
 }
@@ -30,10 +30,10 @@ function legionStrike(r,s,t){
   leafSound.play('bowRelease');return;
  }
  if(s.i===0&&skill!=='attack'){
-  s.x=Math.max(20,Math.min(WORLD-20,t.x+(s.hitIndex%2?1:-1)*38*dir));s.y=t.y;s.dir=Math.sign(t.x-s.x)||dir;
+  s.x=Math.max(20,Math.min(WORLD-20,t.x+(s.hitIndex%2?1:-1)*38*dir));s.y=t.base??legionFloor(s.x,t.y);s.dir=Math.sign(t.x-s.x)||dir;
  }
  if(s.i===1&&skill==='first'&&!t.king)t.x+=Math.sign(s.x-t.x)*Math.min(100,Math.abs(s.x-t.x));
- if(s.i===2&&skill==='second'){s.x=t.x;s.y=t.y;}
+ if(s.i===2&&skill==='second'){s.x=t.x;s.y=t.base??legionFloor(s.x,t.y);}
  const radius=skill==='attack'?82:s.i===1?170:110;
  for(const m of mobs)if(m.alive&&Math.abs(s.x-m.x)<=radius&&Math.abs(s.y-m.y)<95)hurt(m,skill==='attack'?.55:1.05);
  leafSound.play(s.i===2?'fighterPunch':'pierceHit');
@@ -50,17 +50,30 @@ function advanceLegionMember(r,s,dt){
   if(s.clock<.70)return;
   s.pose='walk';s.clock=0;
  }
- const options=mobs.filter(m=>m.alive&&Math.abs(m.x-p.x)<790)
-  .sort((a,b)=>Number(!!b.king)-Number(!!a.king)||Math.abs(s.x-a.x)-Math.abs(s.x-b.x));
- const target=options[0]?.king?options[0]:options[s.i%Math.max(1,options.length)];
- const range=s.i===3?225:s.i===1?68:42;
- const goal=target?{x:target.x-(Math.sign(target.x-s.x)||s.dir)*range,y:target.y}:legionAnchor((s.i-1.5)*49);
- const dx=goal.x-s.x,dy=goal.y-s.y;
- s.dir=Math.sign((target?.x??goal.x)-s.x)||s.dir;
- s.x+=Math.sign(dx)*Math.min(Math.abs(dx),dt*475);
- s.y+=Math.sign(dy)*Math.min(Math.abs(dy),dt*450);
- s.pose=Math.abs(dy)>6?'jump':Math.abs(dx)>6?'walk':'idle';
- if(target&&Math.abs(dx)<35&&Math.abs(dy)<28&&s.clock>.24+s.delay){
+ const candidates=mobs.filter(m=>m.alive&&Math.abs(m.x-p.x)<790);
+ const boss=candidates.find(m=>m.king);
+ if(boss)s.target=boss;
+ else if(!candidates.includes(s.target)){
+  candidates.sort((a,b)=>Math.hypot(s.x-a.x,s.y-a.y)-Math.hypot(s.x-b.x,s.y-b.y));
+  s.target=candidates[0];
+ }
+ const target=s.target,home=legionAnchor((s.i-1.5)*49);
+ const gx=target?.x??home.x,gy=target?(target.base??legionFloor(target.x,target.y)):home.y;
+ const dx=gx-s.x,dy=gy-s.y,reach=[54,72,58,225][s.i];
+ const threshold=target&&Math.abs(dy)<28?reach:5;
+ const travel=Math.max(0,Math.abs(dx)-threshold);
+ if(Math.abs(dx)>7)s.dir=Math.sign(dx);
+ s.x=Math.max(15,Math.min(WORLD-15,s.x+Math.sign(dx)*Math.min(travel,dt*315)));
+ // Jump toward the platform bearing the target; pass through upper floors on ascent.
+ if(dy < -28&&Math.abs(dx)<210&&s.vy===0)s.vy=-Math.sqrt(2*1500*(-dy+28));
+ const oldY=s.y;s.vy+=1500*dt;s.y+=s.vy*dt;
+ let floor=GROUND;
+ if(s.vy>=0)for(const b of platforms){
+  if(b.y>=gy-2&&s.x>=b.x&&s.x<=b.x+b.w&&oldY<=b.y+1&&s.y>=b.y)floor=Math.min(floor,b.y);
+ }
+ if(s.y>=floor){s.y=floor;s.vy=0;}
+ s.pose=s.vy?'jump':travel>3?'walk':'idle';
+ if(target&&!s.vy&&Math.abs(dx)<=reach+12&&Math.abs(gy-s.y)<28&&s.clock>.20+s.delay){
   s.target=target;s.pose=['attack','first','attack','second'][s.cycle++%4];s.hitIndex=0;s.clock=0;
  }
 }
@@ -80,26 +93,38 @@ function advanceLegion(r,dt){
   return;
  }
  const prev=r.clock;r.clock+=dt;
- if(prev<.62&&r.clock>=.62)leafSound.play('bowRelease');
- if(!r.blasted&&r.clock>=.89){
+ if(prev<1.23&&r.clock>=1.23)leafSound.play('bowRelease');
+ if(!r.blasted&&r.clock>=1.53){
   r.blasted=true;leafSound.play('heavySlash');
   for(const m of mobs)if(m.alive&&Math.abs(m.x-r.x)<215&&Math.abs(m.y-r.y)<145)
    damageMob(m,'piercing',r.dir,r.power*14,0,false);
  }
- if(r.clock>=1.86)r.life=0;
+ if(r.clock>=2.65)r.life=0;
 }
 function drawLegionFrame(key,frame,row,x,y,size,dir,final=false){
  const image=portraitLayer(key,'shadow-legion');if(!image.naturalWidth)return;
- const cell=final?320:144;
+ const cell=final?288:144;
  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.drawImage(image,frame*cell,row*cell,cell,cell,-size/2,-size,size,size);ctx.restore();
 }
 function drawLegion(r){
  if(r.phase==='finish'){
-  if(r.clock<1.26){
-   const f=[0,.16,.32,.62,.76,.89].filter(v=>r.clock>=v).length-1;
-   drawLegionFrame('final',f%3,Math.floor(f/3),r.x,r.y,490,r.dir,true);
+  const offsets=[-110,-175,110,175];
+  if(r.clock<.35){
+   const u=r.clock/.35,e=u*u*(3-2*u);
+   for(const s of r.members){
+    const gx=r.x+offsets[s.i]*r.dir;
+    drawLegionFrame(s.i+'-summon',Math.min(7,Math.floor(u*8)),1,s.x+(gx-s.x)*e,s.y+(r.y-s.y)*e-32*Math.sin(u*Math.PI),112,s.dir);
+   }
+  }else if(r.clock<2.10){
+   const firing=r.clock>=1.23;
+   const frame=Math.min(15,Math.floor((r.clock-(firing?1.23:.35))*16/(firing?.87:.88)));
+   if(firing&&frame<7){
+    ctx.save();ctx.globalAlpha*=1-frame/7;
+    drawLegionFrame('gather',3,3,r.x,r.y,460,r.dir,true);ctx.restore();
+   }
+   drawLegionFrame(firing?'eruption':'gather',frame%4,Math.floor(frame/4),r.x,r.y,firing?485:460,r.dir,true);
   }else{
-   for(const s of r.members)drawLegionFrame(s.i+'-summon',Math.min(7,Math.floor((r.clock-1.26)*14)),1,r.x+[-110,-175,110,175][s.i]*r.dir,r.y,112,s.i<2?r.dir:-r.dir);
+   for(const s of r.members)drawLegionFrame(s.i+'-summon',Math.min(7,Math.floor((r.clock-2.10)*15)),1,r.x+offsets[s.i]*r.dir,r.y,112,s.i<2?r.dir:-r.dir);
   }
   return;
  }
@@ -108,7 +133,7 @@ function drawLegion(r){
   const sheet=rise?'summon':skill?'skill':'move';
   const row=s.pose==='second'||s.pose==='jump'?1:s.pose==='attack'?2:0;
   const frame=s.pose==='idle'?0:rise?Math.min(7,Math.max(0,Math.floor((s.clock-s.delay)*15))):skill||s.pose==='attack'?Math.min(7,Math.floor(s.clock*12)):Math.floor(s.clock*12)%8;
-  const height=s.pose==='jump'?18*Math.abs(Math.sin(s.clock*8)):0;
+  const height=0;
   drawLegionFrame(s.i+'-'+sheet,frame,row,s.x,s.y-height,112,s.dir);
  }
  for(const b of r.bolts){
