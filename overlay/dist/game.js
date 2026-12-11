@@ -579,6 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
+  if(isHeavyArcher())images.push(...['front','side','walk','rock','punch','jump'].map(heavyArcherImage));
   if(isShadowArcher())images.push(...['gather','ignition','eruption','afterglow',...Array.from({length:4},(_,i)=>['move','summon','skill'].map(s=>i+'-'+s)).flat()].map(k=>portraitLayer(k,'shadow-legion')));
   if(isShadowArcher())images.push(...['hunt-wire','hunt-lodged','hunt-burst','hunt-smoke','flock-marker',...Array.from({length:5},(_,i)=>'dive-crow-'+i),'step-pad','great-arrow','great-impact','enchanted-arrow','split-flash','dark-marks',custom.gender+'-apparition'].map(v=>portraitLayer(v,'shadow-archer')),...shadowViews.map(shadowArcherImage),...['flight','impact'].map(v=>portraitLayer('arrow-'+v,'shadow-archer')));
   if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer','holySword','holyShield','holyOrb',...paladinBasicViews].map(paladinImage),portraitLayer('holy-fx','paladin'),portraitLayer('sword-fx','paladin'),portraitLayer('orb-loop','paladin'),...gungnirImages.map(id=>portraitLayer(id,'paladin')),...archImages());
@@ -913,6 +914,7 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
   action.longbow=true;
   action.impactAt=action.duration*longbowMotion[kind].contact/8;
  }
+ if(isHeavyArcher()&&(kind==='rock'||kind==='punch'))action.impactAt=action.duration*5/8;
  if(kind==='basic'&&isScholar())action.impactAt=action.duration*.5;
  else if(kind==='basic'&&isYokai()&&p.equipment?.weapon==='orb')startYokaiAttack(action);
  else if(kind==='basic'&&isDruid())startDruidAttack(action);
@@ -1516,6 +1518,10 @@ function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){
   if(front)drawCharacterFront(g,x,y,scale);
   else drawFieldWarrior(g,x,y,scale,walk,pose);
   return;
+ }
+ if(!npc&&isHeavyArcher()){
+  if(front){drawCharacterFront(g,x,y,scale);return;}
+  if(drawHeavyArcher(g,x,y,scale,walk,pose))return;
  }
  if(!npc&&isShadowArcher()){
   if(front){drawCharacterFront(g,x,y,scale);return;}

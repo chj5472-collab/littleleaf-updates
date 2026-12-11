@@ -364,6 +364,7 @@ function noviceFrontPortrait(){
 }
 
 function equippedFrontImage(){
+ if(isHeavyArcher())return heavyArcherImage('front');
  if(isShadowArcher())return shadowArcherImage('front');
  if(isPaladin())return paladinImage("front");
  if(isBladeDancer())return bladeDancerImage("front");
@@ -815,6 +816,30 @@ function drawPaladinSkillFrame(g,image,frame,columns,scale){
  const unit=124*scale/(.85*192);
  g.drawImage(image,frame%columns*256,Math.floor(frame/columns)*256,256,256,-128*unit,-238*unit,256*unit,256*unit);
 }
+function heavyArcherImage(view){
+ return typeof Image==='undefined'?null:portraitLayer((custom.gender==='female'?'female':'male')+'-'+view,'heavy-archer');
+}
+function drawHeavyArcher(g,x,y,scale,walk,pose){
+ let view='side',frame=0;
+ if(pose){
+  if(pose.kind!=='rock'&&pose.kind!=='punch')return false;
+  view=pose.kind;
+  frame=Math.min(7,Math.floor(pose.elapsed*8/pose.duration));
+ }else if(p.vy||adventurerLandingTime){
+  view='jump';
+  frame=p.vy===0?(adventurerLandingTime>.05?6:7):p.vy<-630?1:p.vy<-420?2:p.vy<-120?3:p.vy<140?4:5;
+ }else if(walk){
+  view='walk';frame=Math.floor(Math.abs(walk))%8;
+ }
+ const image=heavyArcherImage(view);
+ if(!image?.naturalWidth)return false;
+ const still=view==='side',w=still?image.naturalWidth:256,h=still?image.naturalHeight:256;
+ const unit=124*scale/(.85*218);
+ g.save();g.translate(x,y);g.scale(pose?.dir??p.dir,1);g.imageSmoothingEnabled=false;
+ g.drawImage(image,frame*w,0,w,h,-w*unit/2,-(still?h:248)*unit,w*unit,h*unit);
+ g.restore();return true;
+}
+
 const shadowCrowDuration=2.6;
 const shadowIdleCycle=idleStillDuration*2+shadowCrowDuration+1;
 const shadowViews=['front','side','walk','jump','rock','punch','crow','apple','triple','air-triple','focus','pierce','rain','backstep','twin','step','enchant','greatbow','flock','hunt','hunt-extra'];

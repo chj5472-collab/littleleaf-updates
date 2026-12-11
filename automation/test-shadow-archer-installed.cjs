@@ -124,6 +124,36 @@ async function verify(executablePath) {
    });
    console.log('PASS installed shadow archer',gender);
   }
+  for(const gender of ['male','female']){
+   await page.evaluate(gender=>{
+    custom.gender=gender;p.job='archer';p.secondJob=null;p.level=60;
+    p.map=KING_WELCOME;p.kingTokens=KING_TOKEN_GOAL;openMenu('secondJob');
+   },gender);
+   const card=page.locator('#chooseHeavyArcher');
+   await card.locator('img').evaluate(img=>img.decode());
+   await card.click();
+   await page.waitForFunction(()=>isHeavyArcher()&&p.equipment.weapon==='longbow'&&!menuOpen&&!window.leafLoading);
+   await page.evaluate(async()=>{
+    const views=['front','side','walk','jump','rock','punch'];
+    await Promise.all(views.map(view=>heavyArcherImage(view).decode()));
+    const g=document.createElement('canvas').getContext('2d'),frames=[];
+    g.drawImage=(image,...args)=>frames.push([image.src,args[0]]);
+    p.vy=0;adventurerLandingTime=0;
+    for(const view of views){
+     const animated=view==='punch'||view==='rock';
+     for(let i=0;i<(animated?8:1);i++){
+      p.vy=view==='jump'?-300:0;
+      const pose=animated?{kind:view,dir:1,elapsed:(i+.1)/8,duration:1}:null;
+      hero(g,100,160,.85,view==='walk'?1:0,pose,false,view==='front');
+      const [src,sx]=frames.at(-1);
+      if(!src.endsWith(custom.gender+'-'+view+'.webp')||(animated&&sx!==256*i))throw Error('Heavy archer '+view+' '+i);
+     }
+    }
+    save();const slot=readCharacterSlot(activeCharacterSlot,true);
+    if(slot.p.secondJob!=='heavyArcher'||slot.p.equipment.weapon!=='longbow')throw Error('Heavy archer save');
+   });
+   console.log('PASS installed heavy archer',gender);
+  }
  } finally {
   if (app) await app.close();
   fs.rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:250});
