@@ -579,7 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isHeavyArcher())images.push(...['front','side','walk','rock','punch','jump'].map(heavyArcherImage));
+  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow'].map(v=>portraitLayer(v,'heavy-archer')));
   if(isShadowArcher())images.push(...['gather','ignition','eruption','afterglow',...Array.from({length:4},(_,i)=>['move','summon','skill'].map(s=>i+'-'+s)).flat()].map(k=>portraitLayer(k,'shadow-legion')));
   if(isShadowArcher())images.push(...['hunt-wire','hunt-lodged','hunt-burst','hunt-smoke','flock-marker',...Array.from({length:5},(_,i)=>'dive-crow-'+i),'step-pad','great-arrow','great-impact','enchanted-arrow','split-flash','dark-marks',custom.gender+'-apparition'].map(v=>portraitLayer(v,'shadow-archer')),...shadowViews.map(shadowArcherImage),...['flight','impact'].map(v=>portraitLayer('arrow-'+v,'shadow-archer')));
   if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer','holySword','holyShield','holyOrb',...paladinBasicViews].map(paladinImage),portraitLayer('holy-fx','paladin'),portraitLayer('sword-fx','paladin'),portraitLayer('orb-loop','paladin'),...gungnirImages.map(id=>portraitLayer(id,'paladin')),...archImages());
@@ -633,7 +633,7 @@ function loadMap(index,fromRight=false,testVisit=null){
  levelUpPending=false;levelUpStarted=null;advancementStarted=null;
  WORLD=MAPS[index].width??DEFAULT_WORLD_WIDTH;
  weaponIdleTime=0;
- nextPaladinBasic=0;
+ nextPaladinBasic=0;heavyBasicIndex=0;
  fighterIdleTime=0;
  fighterHighJump=false;
  if(started&&p.map!==index)window.startLeafLoading?.($('game'),()=>{draw();$('world').focus();},mapEntryImages(index));
@@ -914,6 +914,11 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
   action.longbow=true;
   action.impactAt=action.duration*longbowMotion[kind].contact/8;
  }
+ if(isHeavyArcher()&&kind==='basic'&&p.equipment?.weapon==='longbow'){
+  action.heavyShot=heavyBasicIndex;
+  action.duration=attackInterval()*(action.heavyShot===2?2.5:1.95);
+  action.impactAt=action.duration*.75;
+ }
  if(isHeavyArcher()&&(kind==='rock'||kind==='punch'))action.impactAt=action.duration*5/8;
  if(kind==='basic'&&isScholar())action.impactAt=action.duration*.5;
  else if(kind==='basic'&&isYokai()&&p.equipment?.weapon==='orb')startYokaiAttack(action);
@@ -933,7 +938,7 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
   }
  }
  if(p.job==='mage'&&(!p.equipment?.weapon||p.equipment.weapon==='spellbook'||kind==='rock'||kind==='punch'))action.impactAt=action.duration/2;
- cool=(action.druidSeed||action.yokaiBasic)?Math.max(attackInterval(),action.duration):action.breaker?action.duration:kind==='basic'?attackInterval():kind==='punch'?.52:.42;save();}
+ cool=action.heavyShot!=null?action.duration:(action.druidSeed||action.yokaiBasic)?Math.max(attackInterval(),action.duration):action.breaker?action.duration:kind==='basic'?attackInterval():kind==='punch'?.52:.42;save();}
 function hit(){beginAttack('basic');}function punch(){beginAttack('punch');}function throwRock(){beginAttack('rock');}
 const STARTER_SLIMES=typeof Image==='undefined'?[]:['grass','mushroom','crystal'].map(name=>{
  const image=new Image();
@@ -1114,6 +1119,15 @@ function drawShadowArrowFx(view,frame,x,y,angle,width){
  ctx.drawImage(image,frame*256,0,256,128,-width*(view==='flight'?.92:.5),-width/4,width,width/2);ctx.restore();
 }
 function applyHit(a){
+ if(a.heavyShot!=null){
+  const strong=a.heavyShot===2;
+  heavyBasicIndex=(a.heavyShot+1)%3;
+  shoot('arrow',a.dir,damage('basic')*(strong?2:1),{
+   heavyArt:strong?'heavy-arrow':'arrow',fieldOrigin:true,forwardOrigin:p.x,
+   x:p.x+a.dir*36,y:p.y-(strong?69:75),vx:a.dir*(strong?1050:860)
+  });
+  leafSound.play(strong?'heavyArrow':'bowRelease');return;
+ }
  if(a.kind==='crowStrike'){releaseCrowMarker(a.dir);return;}
  if(a.kind==='abyssPiercer'){releaseGreatArrow(a.dir);return;}
  if(a.celestial){releaseCelestialWave(a);return;}
@@ -2349,6 +2363,15 @@ function drawAdventureObjects(){drawJobCombat();
  if(r.kind==='shadeSeeker'){
   ctx.save();ctx.translate(r.x,r.y);ctx.rotate(Math.atan2(r.vy||0,r.vx));
   drawShadeFrame('enchanted-arrow',0,0,0,68);ctx.restore();continue;
+ }
+ if(r.heavyArt){
+  const image=portraitLayer(r.heavyArt,'heavy-archer');
+  if(image?.naturalWidth){
+   const width=r.heavyArt==='heavy-arrow'?146:54,height=width*image.naturalHeight/image.naturalWidth;
+   ctx.save();ctx.translate(r.x,r.y);ctx.rotate(Math.atan2(r.vy||0,r.vx));
+   ctx.drawImage(image,-width,-height/2,width,height);ctx.restore();
+  }
+  continue;
  }
  if(r.shadowArrow){drawShadowArrowFx('flight',Math.floor((r.startLife-r.life)*25)%3,r.x,r.y,Math.atan2(r.vy||0,r.vx),79);continue;}
  if(r.staffBolt){drawStaffBoltFrame('flight',Math.floor((r.startLife-r.life)*16)%4,r.x,r.y,25,Math.atan2(r.vy||0,r.vx),r.gold,r.blue,r.purple);continue;}

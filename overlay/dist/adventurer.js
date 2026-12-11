@@ -624,6 +624,10 @@ function drawSwordShieldMotion(g,x,y,scale,walk,pose){
 
 const paladinBasicViews=['basic-slash','basic-rise','basic-thrust'];
 let nextPaladinBasic=0;
+let heavyBasicIndex=0;
+const heavyRestTimes=[0,.18,.36,.56,1.18,2.25,2.6,2.82];
+const heavySkillViews=['twinShot','keenEye','piercingShot','windStep','arrowRain'];
+const heavyViews=['front','side','walk','rock','punch','jump','basic','finish','rest',...heavySkillViews];
 const paladinPrayerDuration=2.4;
 const idleStillDuration=5;
 const weaponIdleMotionDuration=1;
@@ -641,7 +645,7 @@ function updateWeaponIdle(dt){
     adventurerLandingTime>0||time<playerHitFlashUntil){
   weaponIdleTime=0;
  }else{
-  weaponIdleTime=(weaponIdleTime+dt)%(idleStillDuration+(weapon==='shortbow'&&isShadowArcher()?shadowIdleCycle-idleStillDuration:weapon==='swordShield'&&isPaladin()?paladinPrayerDuration:weapon==='broom'?2.4:weapon==='orb'?orbIdleDuration:weapon==='spellbook'?spellbookIdleDuration:weapon==='staff'?staffIdleDuration:weapon==='longbow'?longbowIdleDuration:weaponIdleMotionDuration));
+  weaponIdleTime=(weaponIdleTime+dt)%(idleStillDuration+(weapon==='shortbow'&&isShadowArcher()?shadowIdleCycle-idleStillDuration:weapon==='swordShield'&&isPaladin()?paladinPrayerDuration:weapon==='broom'?2.4:weapon==='orb'?orbIdleDuration:weapon==='spellbook'?spellbookIdleDuration:weapon==='staff'?staffIdleDuration:weapon==='longbow'?(isHeavyArcher()?3.05:longbowIdleDuration):weaponIdleMotionDuration));
  }
  idleWeapon=weapon;
 }
@@ -822,15 +826,23 @@ function heavyArcherImage(view){
 function drawHeavyArcher(g,x,y,scale,walk,pose){
  let view='side',frame=0;
  if(pose){
-  if(pose.kind!=='rock'&&pose.kind!=='punch')return false;
-  view=pose.kind;
-  frame=Math.min(7,Math.floor(pose.elapsed*8/pose.duration));
+  const phase=pose.elapsed/pose.duration;
+  if(pose.heavyShot!=null){
+   view=pose.heavyShot===2?'finish':'basic';
+   frame=view==='finish'?Math.min(7,Math.floor(phase*8)):pose.heavyShot*4+Math.min(3,Math.floor(phase*4));
+  }else{
+   if(!heavySkillViews.includes(pose.kind)&&pose.kind!=='rock'&&pose.kind!=='punch')return false;
+   view=pose.kind;frame=Math.min(7,Math.floor(phase*8));
+  }
  }else if(p.vy||adventurerLandingTime){
   view='jump';
   frame=p.vy===0?(adventurerLandingTime>.05?6:7):p.vy<-630?1:p.vy<-420?2:p.vy<-120?3:p.vy<140?4:5;
  }else if(walk){
   view='walk';frame=Math.floor(Math.abs(walk))%8;
+ }else if(idleWeapon==='longbow'&&weaponIdleTime>=idleStillDuration){
+  view='rest';frame=heavyRestTimes.findLastIndex(t=>t<=weaponIdleTime-idleStillDuration);
  }
+ if(view==='finish')y-=[0,12,29,32,21,13,9,3][frame]*scale/.85;
  const image=heavyArcherImage(view);
  if(!image?.naturalWidth)return false;
  const still=view==='side',w=still?image.naturalWidth:256,h=still?image.naturalHeight:256;

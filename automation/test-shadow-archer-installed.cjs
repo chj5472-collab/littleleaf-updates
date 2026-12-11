@@ -149,6 +149,24 @@ async function verify(executablePath) {
       if(!src.endsWith(custom.gender+'-'+view+'.webp')||(animated&&sx!==256*i))throw Error('Heavy archer '+view+' '+i);
      }
     }
+    for(const view of heavySkillViews){
+     hero(g,100,160,.85,0,{kind:view,elapsed:.5,duration:1,dir:1},false,false);
+     if(!frames.at(-1)[0].endsWith('-'+view+'.webp'))throw Error('Heavy skill '+view);
+    }
+    idleWeapon='longbow';weaponIdleTime=idleStillDuration+1.5;p.vy=0;
+    hero(g,100,160,.85,0,null,false,false);
+    if(!frames.at(-1)[0].endsWith('-rest.webp'))throw Error('Heavy rest');
+    heavyBasicIndex=0;
+    for(const step of [0,1,2,0]){
+     action=null;cool=0;hit();
+     if(action?.heavyShot!==step||action.duration<.65)throw Error('Heavy shot sequence');
+     action.elapsed=action.impactAt;
+     hero(g,100,160,.85,0,action,false,false);
+     if(!frames.at(-1)[0].endsWith(step===2?'-finish.webp':'-basic.webp'))throw Error('Heavy shot art');
+     const count=projectiles.length;applyHit(action);
+     if(projectiles.length!==count+1||projectiles.at(-1).heavyArt!==(step===2?'heavy-arrow':'arrow'))throw Error('Heavy projectile');
+    }
+    action=null;cool=0;
     save();const slot=readCharacterSlot(activeCharacterSlot,true);
     if(slot.p.secondJob!=='heavyArcher'||slot.p.equipment.weapon!=='longbow')throw Error('Heavy archer save');
    });
