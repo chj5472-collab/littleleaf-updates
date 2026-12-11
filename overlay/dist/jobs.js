@@ -45,15 +45,63 @@ function advanceSpiralVolley(a){
   if(index%3===0)leafSound.play('bowRelease');
  }
 }
+const huntShotTimes=[.23,.49,.77],huntSnap=1.13;
+function huntTargets(origin){
+ return mobs.filter(m=>m.alive&&Math.hypot(m.x-origin.x,m.y-origin.y)<=750)
+  .sort((a,b)=>Number(!!b.king)-Number(!!a.king)||b.hp-a.hp||Math.abs(a.x-origin.x)-Math.abs(b.x-origin.x));
+}
+function moveHunter(a,x,y){
+ fx('huntVanish',p.x,p.y,a.dir,.20);
+ p.x=Math.max(35,Math.min(WORLD-35,x));p.y=Math.min(GROUND,y);p.vy=0;
+ fx('huntAppear',p.x,p.y,a.dir,.22);
+}
+function hitHuntLine(a,line,power){
+ for(const m of mobs){
+  if(m.alive&&(!a.boss||m===a.boss)&&segmentCrossesMonster(m,line.x,line.y,line.tx,line.ty,8,8))
+   damageMob(m,'piercing',line.dir,power,0,false);
+ }
+}
+function advanceHunt(a){
+ while(a.shots<3&&a.elapsed>=huntShotTimes[a.shots]){
+  const i=a.shots++,available=huntTargets(a.origin);
+  const m=a.boss?(a.boss.alive?a.boss:null):available.find(m=>!a.marked.has(m))||available[0];
+  if(!m)continue;
+  a.marked.add(m);
+  const tx=m.x,ty=m.y-monsterHitHeight(m)*.52;
+  const side=i===1?-a.facing:a.facing;
+  moveHunter(a,tx-side*[115,175,125][i],i===0?Math.min(GROUND,ty+110):i===1?ty+64:ty-95);
+  a.dir=p.dir=Math.sign(tx-p.x)||side;
+  const line={x:p.x+20*a.dir,y:p.y-63,tx,ty,dir:a.dir,at:huntShotTimes[i]};
+  a.lines.push(line);a.last=m;hitHuntLine(a,line,a.power*2);leafSound.play('bowRelease');
+ }
+ if(!a.landed&&a.elapsed>=.97){
+  a.landed=true;
+  const anchor=a.last||a.origin,x=Math.max(35,Math.min(WORLD-35,anchor.x+a.facing*85));
+  const floor=platforms.reduce((y,b)=>x>=b.x&&x<=b.x+b.w&&b.y>=anchor.y-4?Math.min(y,b.y):y,GROUND);
+  moveHunter(a,x,floor);a.dir=p.dir=-a.facing;
+ }
+ if(!a.snapped&&a.elapsed>=huntSnap){
+  a.snapped=true;for(const line of a.lines)hitHuntLine(a,line,a.power*4);
+  leafSound.play('pierceHit');
+ }
+}
+function drawHuntLines(a){
+ const image=portraitLayer('hunt-wire','shadow-archer');
+ if(!image.naturalWidth)return;
+ for(const l of a.lines){
+  const age=a.elapsed-l.at,after=a.elapsed-huntSnap;
+  const frame=after>=0?Math.min(7,5+Math.floor(after*12)):Math.min(4,Math.floor(age*24));
+  const length=Math.hypot(l.tx-l.x,l.ty-l.y)*Math.min(1,age/.055);
+  ctx.save();ctx.translate(l.x,l.y);ctx.rotate(Math.atan2(l.ty-l.y,l.tx-l.x));
+  if(after>0)ctx.globalAlpha*=Math.max(0,1-after/.30);
+  ctx.drawImage(image,frame*256,0,256,64,0,-10,length,20);ctx.restore();
+ }
+}
 const flockArrowFlight=.22, flockDive=.24, flockEscape=.48;
 function releaseCrowMarker(dir){
  const sx=p.x+dir*24,sy=p.y-59;
  const rayX=y=>Math.max(6,Math.min(WORLD-6,sx+dir*(y-sy)*1.15));
- let y=GROUND;
- for(const b of platforms){
-  const x=rayX(b.y);
-  if(b.y>=sy&&b.y<y&&x>=b.x&&x<=b.x+b.w)y=b.y;
- }
+ const y=GROUND;
  const x=rayX(y),birds=[];
  for(let i=0;i<200;i++){
   const start=(i+Math.random()*.65)/40;
@@ -61,7 +109,7 @@ function releaseCrowMarker(dir){
   birds.push({start,variant:i%5,x:Math.max(6,Math.min(WORLD-6,x+(Math.random()-.5)*186)),
    approach:height*(.65+Math.random()*.25),height,size:40+Math.random()*17});
  }
- addPlayerProjectile({kind:'crowFlock',fieldOrigin:true,x,y,sx,sy,dir,birds,age:0,
+ addPlayerProjectile({kind:'crowFlock',fieldOrigin:true,x,y,sx,sy,dir,birds,age:0,nextTick:1,victims:new Set(),
   amount:basicPower()*.20,life:flockArrowFlight+5+flockDive+flockEscape});
  leafSound.play('bowRelease');
 }
@@ -78,10 +126,21 @@ function advanceCrowFlock(r,dt){
   }
   if(age>=flockDive&&old<b.start+flockDive){
    if(i%8===0)leafSound.play('crowStrike');
-   for(const m of mobs){
-    if(m.alive&&segmentCrossesMonster(m,b.x-r.dir*28,r.y-32,b.x,r.y,17,12))
-     damageMob(m,'piercing',r.dir,r.amount,0,false);
-   }
+  }
+ }
+ while(r.nextTick*.30<=t&&r.nextTick<=17){
+  const end=r.nextTick++*.30,begin=end-.30;
+  const paths=r.birds.filter(b=>b.start<=end&&b.start+flockDive>=begin);
+  const candidates=mobs.filter(m=>m.alive).sort((a,b)=>Math.abs(a.x-r.x)-Math.abs(b.x-r.x));
+  for(const m of candidates){
+   if(!r.victims.has(m)&&r.victims.size>=10)continue;
+   const crossed=paths.some(b=>{
+    const u=Math.max(0,(begin-b.start)/flockDive),v=Math.min(1,(end-b.start)/flockDive);
+    const pad=b.size*.5+9;
+    return segmentCrossesMonster(m,b.x-r.dir*b.approach*(1-u),r.y-10-b.height*(1-u),
+     b.x-r.dir*b.approach*(1-v),r.y-10-b.height*(1-v),pad,pad);
+   });
+   if(crossed){r.victims.add(m);damageMob(m,'piercing',r.dir,r.amount,0,false);}
   }
  }
 }
@@ -234,6 +293,15 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain)||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='moonHunt'){
+  if(kingFight?.sticky)return false;
+  const first=huntTargets(p)[0];
+  if(!first){msg('주변에 사냥할 적이 없습니다.');return false;}
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;shadowPad=null;shadowStepReady=false;
+  action={kind:id,elapsed:0,duration:1.43,hit:true,origin:{x:p.x,y:p.y},facing:p.dir,dir:p.dir,
+   shots:0,marked:new Set(),lines:[],boss:first.king?first:null,power:basicPower()};
+  leafSound.play('soulAbsorb');save();return true;
+ }
  if(id==='crowStrike'){
   if(kingFight?.sticky)return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;shadowPad=null;shadowStepReady=false;p.vy=-700;
@@ -935,6 +1003,7 @@ function drawJobCombat(){
  drawElementalStatuses();
  if(elementalCasts.includes(action?.kind))drawElementCast(action);
  drawRoar();
+ if(action?.kind==='moonHunt')drawHuntLines(action);
  if(action?.kind==='shadowBlade')drawShadowBlades(action);
  if(action?.kind==='abyssGrasp')drawGrasp(action);
  if(soulDrops.length){
@@ -974,6 +1043,9 @@ function drawJobCombat(){
   drawVortex(Math.min(5,Math.floor(action.elapsed/.06)),hand.x,hand.y,action.dir,64);
  }
  for(const f of jobFX){const t=1-f.life/f.max,dir=f.dir,color=f.kind==='frost'?'#c0e4ec':'#f5d68e';
+ if(f.kind==='huntAppear'||f.kind==='huntVanish'){
+  drawShadeFrame('hunt-smoke',(f.kind==='huntAppear'?4:0)+Math.min(3,Math.floor(t*4)),f.x,f.y-60,120);continue;
+ }
  if(f.kind==='greatImpact'){
   ctx.save();ctx.translate(f.x,f.y);ctx.scale(dir,1);
   drawShadeFrame('great-impact',Math.min(7,Math.floor(t*8)),27,0,128);ctx.restore();continue;
