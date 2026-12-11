@@ -45,6 +45,66 @@ function advanceSpiralVolley(a){
   if(index%3===0)leafSound.play('bowRelease');
  }
 }
+const flockArrowFlight=.22, flockDive=.52, flockEscape=.48;
+function releaseCrowMarker(dir){
+ const sx=p.x+dir*24,sy=p.y-59;
+ const rayX=y=>Math.max(6,Math.min(WORLD-6,sx+dir*(y-sy)*1.15));
+ let y=GROUND;
+ for(const b of platforms){
+  const x=rayX(b.y);
+  if(b.y>=sy&&b.y<y&&x>=b.x&&x<=b.x+b.w)y=b.y;
+ }
+ const x=rayX(y),birds=[];
+ for(let i=0;i<100;i++){
+  const start=(i+Math.random()*.65)/20;
+  birds.push({start,variant:i%5,x:Math.max(6,Math.min(WORLD-6,x+(Math.random()-.5)*186)),
+   approach:180+Math.random()*165,height:190+Math.random()*145,size:40+Math.random()*17});
+ }
+ addPlayerProjectile({kind:'crowFlock',fieldOrigin:true,x,y,sx,sy,dir,birds,age:0,
+  amount:basicPower()*.20,life:flockArrowFlight+5+flockDive+flockEscape});
+ leafSound.play('bowRelease');
+}
+function advanceCrowFlock(r,dt){
+ const old=r.age-flockArrowFlight;
+ r.age+=dt;r.life-=dt;
+ const t=r.age-flockArrowFlight;
+ if(old<0&&t>=0)leafSound.play('arrowImpact');
+ for(let i=0;i<r.birds.length;i++){
+  const b=r.birds[i],age=t-b.start;
+  if(old<b.start&&age>=0){
+   if(i%19===0)leafSound.play('crowCall');
+   if(i%5===0)leafSound.play('crowWings');
+  }
+  if(age>=flockDive&&old<b.start+flockDive){
+   if(i%4===0)leafSound.play('crowStrike');
+   for(const m of mobs){
+    if(m.alive&&segmentCrossesMonster(m,b.x-r.dir*28,r.y-32,b.x,r.y,17,12))
+     damageMob(m,'piercing',r.dir,r.amount,0,false);
+   }
+  }
+ }
+}
+function drawCrowSprite(name,frame,x,y,dir,size,alpha,marker){
+ const image=portraitLayer(name,'shadow-archer');
+ if(!image.naturalWidth)return;
+ ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.globalAlpha*=alpha;
+ ctx.drawImage(image,128*frame,0,128,128,marker?-size:-size/2,marker?-size:-size/2,size,size);
+ ctx.restore();
+}
+function drawCrowFlock(r){
+ const flight=Math.min(1,r.age/flockArrowFlight),t=r.age-flockArrowFlight;
+ const markerFrame=flight<1?Math.floor(flight*3):Math.min(7,4+Math.floor(Math.max(0,t)*12)%4);
+ drawCrowSprite('flock-marker',markerFrame,r.sx+(r.x-r.sx)*flight,r.sy+(r.y-r.sy)*flight,r.dir,57,Math.min(1,r.life*4),true);
+ for(const b of r.birds){
+  const age=t-b.start;
+  if(age<0||age>=flockDive+flockEscape)continue;
+  const diving=age<flockDive,u=diving?age/flockDive:(age-flockDive)/flockEscape;
+  const dx=diving?-b.approach*(1-u):b.approach*.78*u;
+  const dy=diving?-b.height*(1-u*u):-b.height*.85*u*u;
+  const frame=diving?Math.min(4,Math.floor(u*5)):5+Math.min(2,Math.floor(u*3));
+  drawCrowSprite('dive-crow-'+b.variant,frame,b.x+r.dir*dx,r.y-10+dy,r.dir,b.size,diving?1:Math.min(1,(1-u)*3),false);
+ }
+}
 const greatArrowLength=424;
 function releaseGreatArrow(dir){
  const x=p.x+dir*30;
@@ -173,6 +233,12 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain)||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='crowStrike'){
+  if(kingFight?.sticky)return false;
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;shadowPad=null;shadowStepReady=false;p.vy=-700;
+  action={kind:id,elapsed:0,duration:.90,impactAt:.42,dir:p.dir,hit:false};
+  leafSound.play('jump');save();return true;
+ }
  if(id==='abyssPiercer'){
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
   action={kind:id,elapsed:0,duration:.8,impactAt:.6,dir:p.dir,hit:false};

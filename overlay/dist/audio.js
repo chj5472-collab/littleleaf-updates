@@ -1169,6 +1169,27 @@ const leafSound=(()=>{
   if(name==='cardSnap'){noiseBurst(at,.023,2500,.42,'highpass');lowImpact(at,.025,690,250,.21);return;}
   if(name==='fighterBasicSwing'){noiseBurst(at,.065,1450,.17,'bandpass');lowImpact(at+.012,.055,165,84,.12);return;}
   if(name==='fighterPunch'){noiseBurst(at,.056,1050,.17,'bandpass');lowImpact(at,.082,155,69,.22);return;}
+  if(name==='crowCall'){
+   const pitch=.86+Math.random()*.25;
+   const voice=ctx.createOscillator(),beak=ctx.createBiquadFilter(),gain=ctx.createGain();
+   voice.type='sawtooth';voice.frequency.setValueAtTime(370*pitch,at);
+   voice.frequency.linearRampToValueAtTime(485*pitch,at+.045);
+   voice.frequency.exponentialRampToValueAtTime(265*pitch,at+.23);
+   beak.type='bandpass';beak.frequency.value=1420*pitch;beak.Q.value=1.6;
+   gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(.19,at+.034);
+   gain.gain.exponentialRampToValueAtTime(.001,at+.24);
+   voice.connect(beak);beak.connect(gain);gain.connect(effects);
+   voice.start(at);voice.stop(at+.25);
+   noiseBurst(at,.19,1200,.09,'bandpass',.023,1900,900);return;
+  }
+  if(name==='crowWings'){
+   noiseBurst(at,.17,750,.16,'bandpass',.035,2100,630);
+   noiseBurst(at+.085,.12,650,.10,'bandpass',.025,1400,450);return;
+  }
+  if(name==='crowStrike'){
+   noiseBurst(at,.09,1900,.16,'bandpass',.006,2600,650);
+   lowImpact(at,.10,160+Math.random()*45,57,.17);return;
+  }
   if(name==='bowRelease'){
    lowImpact(at,.075,510,160,.18);
    noiseBurst(at,.035,3200,.29,'highpass');
