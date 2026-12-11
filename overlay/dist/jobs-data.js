@@ -71,7 +71,7 @@ const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','crowSum
 function holyRank(){return isPaladin()?Math.min(5,p.jobSkills?.holyShard||0):0;}
 const JOB_SKILLS={
  holySword:{name:'홀리 소드',icon:'paladin/sword-icon',min:30,max:1,type:'active',mp:12,cd:3,desc:()=>'거대한 성검으로 전방을 한 번 베어 공격력 100%로 3회 타격한다.'},
- crowStrike:{name:'버드 스트라이크',icon:'shadow-archer/flock-icon',min:30,max:1,type:'active',mp:32,cd:16,desc:()=>'도약해 지면에 표식 화살을 꽂습니다. 5초 동안 까마귀 100마리가 표식 근처로 급강하하며 각각 공격력 20%의 피해를 줍니다.'},
+ crowStrike:{name:'버드 스트라이크',icon:'shadow-archer/flock-icon',min:30,max:1,type:'active',mp:32,cd:16,desc:()=>'도약해 지면에 표식 화살을 꽂습니다. 5초 동안 까마귀 200마리가 하늘에서 표식 근처로 고속 급강하하며 각각 공격력 20%의 피해를 줍니다.'},
  abyssPiercer:{name:'심연의 관통시',icon:'shadow-archer/great-icon',min:30,max:1,type:'active',mp:30,cd:12,desc:()=>'어둠에 감긴 거대 활로 전방에 화살을 발사해 최대 8명의 적에게 각각 공격력 800% 피해를 한 번 줍니다.'},
  spiralVolley:{name:'그림자 회전사격',icon:'shadow-archer/step-icon',min:30,max:1,type:'active',mp:22,cd:9,desc:()=>'도약하며 두 바퀴 회전하고 회전당 추적 화살 20발을 발사합니다. 화살 한 발당 공격력 25%. 그림자 화살 강화 중에는 명중 시 두 발로 분열합니다.'},
  shadowEnchant:{name:'그림자 화살',icon:'shadow-archer/enchanted-arrow',min:30,max:1,type:'active',mp:15,cd:15,desc:()=>'10초간 기본공격 또는 회전사격 화살이 명중하면 그림자 화살 2개가 다른 적을 추적합니다. 분열 화살 한 발은 원래 화살 피해의 60%.'},

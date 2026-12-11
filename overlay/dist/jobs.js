@@ -45,7 +45,7 @@ function advanceSpiralVolley(a){
   if(index%3===0)leafSound.play('bowRelease');
  }
 }
-const flockArrowFlight=.22, flockDive=.52, flockEscape=.48;
+const flockArrowFlight=.22, flockDive=.24, flockEscape=.48;
 function releaseCrowMarker(dir){
  const sx=p.x+dir*24,sy=p.y-59;
  const rayX=y=>Math.max(6,Math.min(WORLD-6,sx+dir*(y-sy)*1.15));
@@ -55,10 +55,11 @@ function releaseCrowMarker(dir){
   if(b.y>=sy&&b.y<y&&x>=b.x&&x<=b.x+b.w)y=b.y;
  }
  const x=rayX(y),birds=[];
- for(let i=0;i<100;i++){
-  const start=(i+Math.random()*.65)/20;
+ for(let i=0;i<200;i++){
+  const start=(i+Math.random()*.65)/40;
+  const height=y+160+Math.random()*120;
   birds.push({start,variant:i%5,x:Math.max(6,Math.min(WORLD-6,x+(Math.random()-.5)*186)),
-   approach:180+Math.random()*165,height:190+Math.random()*145,size:40+Math.random()*17});
+   approach:height*(.65+Math.random()*.25),height,size:40+Math.random()*17});
  }
  addPlayerProjectile({kind:'crowFlock',fieldOrigin:true,x,y,sx,sy,dir,birds,age:0,
   amount:basicPower()*.20,life:flockArrowFlight+5+flockDive+flockEscape});
@@ -72,11 +73,11 @@ function advanceCrowFlock(r,dt){
  for(let i=0;i<r.birds.length;i++){
   const b=r.birds[i],age=t-b.start;
   if(old<b.start&&age>=0){
-   if(i%19===0)leafSound.play('crowCall');
-   if(i%5===0)leafSound.play('crowWings');
+   if(i%38===0)leafSound.play('crowCall');
+   if(i%10===0)leafSound.play('crowWings');
   }
   if(age>=flockDive&&old<b.start+flockDive){
-   if(i%4===0)leafSound.play('crowStrike');
+   if(i%8===0)leafSound.play('crowStrike');
    for(const m of mobs){
     if(m.alive&&segmentCrossesMonster(m,b.x-r.dir*28,r.y-32,b.x,r.y,17,12))
      damageMob(m,'piercing',r.dir,r.amount,0,false);
@@ -100,7 +101,7 @@ function drawCrowFlock(r){
   if(age<0||age>=flockDive+flockEscape)continue;
   const diving=age<flockDive,u=diving?age/flockDive:(age-flockDive)/flockEscape;
   const dx=diving?-b.approach*(1-u):b.approach*.78*u;
-  const dy=diving?-b.height*(1-u*u):-b.height*.85*u*u;
+  const dy=diving?-b.height*(1-u):-b.height*.85*u*u;
   const frame=diving?Math.min(4,Math.floor(u*5)):5+Math.min(2,Math.floor(u*3));
   drawCrowSprite('dive-crow-'+b.variant,frame,b.x+r.dir*dx,r.y-10+dy,r.dir,b.size,diving?1:Math.min(1,(1-u)*3),false);
  }
