@@ -138,7 +138,7 @@ async function verify(executablePath) {
     await Promise.all(views.map(view=>heavyArcherImage(view).decode()));
     const g=document.createElement('canvas').getContext('2d'),frames=[];
     g.drawImage=(image,...args)=>frames.push([image.src,args[0]]);
-    p.vy=0;adventurerLandingTime=0;
+    p.vy=0;adventurerLandingTime=0;weaponIdleTime=0;
     for(const view of views){
      const animated=view==='punch'||view==='rock';
      for(let i=0;i<(animated?8:1);i++){
