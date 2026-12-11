@@ -45,7 +45,7 @@ function advanceSpiralVolley(a){
   if(index%3===0)leafSound.play('bowRelease');
  }
 }
-const huntShotTimes=[.23,.49,.77],huntSnap=1.13;
+const huntShotTimes=[.23,.49,.77,1.08,1.40],huntSnap=2.01,huntReach=480;
 function huntTargets(origin){
  return mobs.filter(m=>m.alive&&Math.hypot(m.x-origin.x,m.y-origin.y)<=750)
   .sort((a,b)=>Number(!!b.king)-Number(!!a.king)||b.hp-a.hp||Math.abs(a.x-origin.x)-Math.abs(b.x-origin.x));
@@ -61,40 +61,69 @@ function hitHuntLine(a,line,power){
    damageMob(m,'piercing',line.dir,power,0,false);
  }
 }
+function prepareHuntShot(a,i){
+ const available=huntTargets(a.origin);
+ const m=a.boss?(a.boss.alive?a.boss:null):available.find(m=>!a.marked.has(m))||available[0];
+ if(!m)return null;
+ const ty=m.y-monsterHitHeight(m)*.52;
+ const side=i%2?-a.facing:a.facing;
+ moveHunter(a,m.x-side*[115,175,125,215,80][i],ty+[110,64,-95,64,140][i]);
+ a.dir=p.dir=Math.sign(m.x-p.x)||side;
+ return m;
+}
 function advanceHunt(a){
- while(a.shots<3&&a.elapsed>=huntShotTimes[a.shots]){
-  const i=a.shots++,available=huntTargets(a.origin);
-  const m=a.boss?(a.boss.alive?a.boss:null):available.find(m=>!a.marked.has(m))||available[0];
+ while(a.shots<huntShotTimes.length){
+  const i=a.shots,at=huntShotTimes[i],windup=i>=3?.12:0;
+  if(a.elapsed<at-windup)break;
+  if(a.prepared!==i){a.pending=prepareHuntShot(a,i);a.prepared=i;}
+  if(a.elapsed<at)break;
+  a.shots++;
+  const m=a.pending?.alive?a.pending:(a.boss?null:huntTargets(a.origin)[0]);
   if(!m)continue;
-  a.marked.add(m);
-  const tx=m.x,ty=m.y-monsterHitHeight(m)*.52;
-  const side=i===1?-a.facing:a.facing;
-  moveHunter(a,tx-side*[115,175,125][i],i===0?Math.min(GROUND,ty+110):i===1?ty+64:ty-95);
-  a.dir=p.dir=Math.sign(tx-p.x)||side;
-  const line={x:p.x+20*a.dir,y:p.y-63,tx,ty,dir:a.dir,at:huntShotTimes[i]};
-  a.lines.push(line);a.last=m;hitHuntLine(a,line,a.power*2);leafSound.play('bowRelease');
+  const x=p.x+20*a.dir,y=p.y-63,tx=m.x,ty=m.y-monsterHitHeight(m)*.52;
+  const angle=Math.atan2(ty-y,tx-x),line={x,y,tx,ty,dir:a.dir,at,angle,target:m,offsetY:ty-m.y};
+  a.lines.push(line);a.marked.add(m);hitHuntLine(a,line,a.power*2);leafSound.play('bowRelease');
  }
- if(!a.landed&&a.elapsed>=.97){
-  a.landed=true;
-  const anchor=a.last||a.origin,x=Math.max(35,Math.min(WORLD-35,anchor.x+a.facing*85));
-  const floor=platforms.reduce((y,b)=>x>=b.x&&x<=b.x+b.w&&b.y>=anchor.y-4?Math.min(y,b.y):y,GROUND);
-  moveHunter(a,x,floor);a.dir=p.dir=-a.facing;
+ if(a.elapsed>=1.51){
+  if(a.floor==null){
+   a.fromY=p.y;
+   a.floor=platforms.reduce((y,b)=>p.x>=b.x&&p.x<=b.x+b.w&&b.y>=p.y-1?Math.min(y,b.y):y,GROUND);
+  }
+  p.y=a.fromY+(a.floor-a.fromY)*Math.min(1,(a.elapsed-1.51)/.22);
+ }
+ for(const l of a.lines){
+  if(!a.snapped&&l.target.alive){l.tx=l.target.x;l.ty=l.target.y+l.offsetY;}
  }
  if(!a.snapped&&a.elapsed>=huntSnap){
-  a.snapped=true;for(const line of a.lines)hitHuntLine(a,line,a.power*4);
-  leafSound.play('pierceHit');
+  a.snapped=true;
+  for(const l of a.lines){
+   const tx=l.tx+Math.cos(l.angle)*huntReach,ty=l.ty+Math.sin(l.angle)*huntReach;
+   for(const m of mobs){
+    if(m.alive&&segmentCrossesMonster(m,l.tx,l.ty,tx,ty,9,9))
+     damageMob(m,'piercing',Math.sign(tx-l.tx)||l.dir,a.power*4,0,false);
+   }
+  }
+  leafSound.play('bowRelease');leafSound.play('pierceHit');
  }
 }
 function drawHuntLines(a){
- const image=portraitLayer('hunt-wire','shadow-archer');
- if(!image.naturalWidth)return;
+ const wire=portraitLayer('hunt-wire','shadow-archer'),arrow=portraitLayer('hunt-lodged','shadow-archer');
+ const burst=portraitLayer('hunt-burst','shadow-archer');
  for(const l of a.lines){
   const age=a.elapsed-l.at,after=a.elapsed-huntSnap;
-  const frame=after>=0?Math.min(7,5+Math.floor(after*12)):Math.min(4,Math.floor(age*24));
-  const length=Math.hypot(l.tx-l.x,l.ty-l.y)*Math.min(1,age/.055);
-  ctx.save();ctx.translate(l.x,l.y);ctx.rotate(Math.atan2(l.ty-l.y,l.tx-l.x));
-  if(after>0)ctx.globalAlpha*=Math.max(0,1-after/.30);
-  ctx.drawImage(image,frame*256,0,256,64,0,-10,length,20);ctx.restore();
+  ctx.save();ctx.translate(l.tx,l.ty);ctx.rotate(l.angle);
+  if(after<0){
+   if(age<.10&&wire.naturalWidth){
+    const len=Math.hypot(l.tx-l.x,l.ty-l.y);
+    ctx.drawImage(wire,256,0,256,64,-len,-8,len,16);
+   }
+   if(arrow.naturalWidth)ctx.drawImage(arrow,-34,-5,36,10);
+  }else if(burst.naturalWidth){
+   const frame=Math.min(7,3+Math.floor(after/.055));
+   ctx.globalAlpha*=Math.max(0,1-after/.32);
+   ctx.drawImage(burst,frame*256,0,256,64,0,-16,huntReach,32);
+  }
+  ctx.restore();
  }
 }
 const flockArrowFlight=.22, flockDive=.24, flockEscape=.48;
@@ -128,8 +157,8 @@ function advanceCrowFlock(r,dt){
    if(i%8===0)leafSound.play('crowStrike');
   }
  }
- while(r.nextTick*.30<=t&&r.nextTick<=17){
-  const end=r.nextTick++*.30,begin=end-.30;
+ while(r.nextTick*.20<=t&&r.nextTick<=25){
+  const end=r.nextTick++*.20,begin=end-.20;
   const paths=r.birds.filter(b=>b.start<=end&&b.start+flockDive>=begin);
   const candidates=mobs.filter(m=>m.alive).sort((a,b)=>Math.abs(a.x-r.x)-Math.abs(b.x-r.x));
   for(const m of candidates){
@@ -298,7 +327,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   const first=huntTargets(p)[0];
   if(!first){msg('주변에 사냥할 적이 없습니다.');return false;}
   p.mp-=def.mp;jobCooldowns[id]=def.cd;shadowPad=null;shadowStepReady=false;
-  action={kind:id,elapsed:0,duration:1.43,hit:true,origin:{x:p.x,y:p.y},facing:p.dir,dir:p.dir,
+  action={kind:id,elapsed:0,duration:2.35,hit:true,origin:{x:p.x,y:p.y},facing:p.dir,dir:p.dir,
    shots:0,marked:new Set(),lines:[],boss:first.king?first:null,power:basicPower()};
   leafSound.play('soulAbsorb');save();return true;
  }

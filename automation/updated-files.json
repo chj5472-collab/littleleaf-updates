@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "ef646e6bb4f34c2758326f0bc3cdf081f37e05e036c159cf2ec3268707239d85",
+  "dist/adventurer.js": "35f8f34fd536bbaaecb57c0e83bf53f0cdbf49d0b3f3aa8b29b52ea2395ee484",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -241,10 +241,10 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "7d0b573515086d2305dcc21a8e36eb72e9e448f071f5df0cf2cfb61b5cfe0241",
+  "dist/game.js": "f3a8291380211d6bbbf587a5b61e26b7779a91c72d7823618794147aeab70fff",
   "dist/index.html": "b2a5b5ab28aa07ce3a823f22c9192aa9c960488dc95e6e855fe43d76a356016a",
-  "dist/jobs-data.js": "f3ff53f57368d3c0daf0df76280805132a12e56257caaa10680642830b6f75f9",
-  "dist/jobs.js": "6f89810c926b30fef9e63c4994c29ee95a83782312cd5a03f671bf8b84c81871",
+  "dist/jobs-data.js": "c7935612dd0a84eb3c43f0721df95c257202e616f88a3e2fef2c44d2074dcb7e",
+  "dist/jobs.js": "5ffc01f01f62e34650544282099c16fdacec7127d266b3d64afd7c126d6f2fd7",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "40699A9FE1282E29A2D73D1989DDA8141E60EDBA62C79523C6A174FE23D3122A",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
@@ -709,5 +709,9 @@
   "dist/assets/shadow-archer/female-hunt.webp": "9f95214eafbba697d7ef03b4680d30c3f2f7093b215986df6738b555e4551cb0",
   "dist/assets/shadow-archer/hunt-icon.webp": "6c463ac9ed139afd0defb777d344e1e476b1722b30462d8e8ed7c075e7a9ae02",
   "dist/assets/shadow-archer/hunt-wire.webp": "e101fd31eda4b1e43790c4783425932d1f07e2ce5cb323b16351e891827a662b",
-  "dist/assets/shadow-archer/hunt-smoke.webp": "1859df85fa64e2e872628d9e7d9ae77bc90ab9e743c0ee084882fc0dc768c0be"
+  "dist/assets/shadow-archer/hunt-smoke.webp": "1859df85fa64e2e872628d9e7d9ae77bc90ab9e743c0ee084882fc0dc768c0be",
+  "dist/assets/shadow-archer/female-hunt-extra.webp": "1872f29518549394adcb806860f053b8ed2ebcaa9bdbf64e5d5a39dfd4319296",
+  "dist/assets/shadow-archer/male-hunt-extra.webp": "676a4584a53a6c87a1ea5bb1205039df27fe2cf306bac4ea1d79dfc269601a15",
+  "dist/assets/shadow-archer/hunt-burst.webp": "d42633267e2d867e5d1b6b2ecfb2d3275969036de7caed3bd57b2e80f7fe3bb2",
+  "dist/assets/shadow-archer/hunt-lodged.webp": "90497a4b58ca57820801d1c3b0d33634e03c8b8b3a1ea1f2c177dc5f43224c6f"
 }
