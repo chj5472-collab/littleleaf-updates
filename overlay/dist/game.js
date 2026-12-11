@@ -1307,6 +1307,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
  if(action.shadowShots!=null)advanceShadowVolley(action);
+ if(action.kind==='spiralVolley')advanceSpiralVolley(action);
  if(action.kind==='archangel'&&previousElapsed===0)leafSound.play('archArrive');
  if(action.kind==='archangel'&&previousElapsed<action.duration&&action.elapsed>=action.duration)arch.remaining=15;
  if(action.kind==='holyShield'||action.kind==='holySword'||action.kind==='holyOrb'||action.kind==='gungnir')advanceHoly(action,previousElapsed);
@@ -1386,7 +1387,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
 if(ringCast)tickBladeRing(ringCast);
 if(action?.motion&&!kingFight?.sticky)moveFighterAttack(action);
 if(!(action?.kind==='groundUpper'&&action.target?.king&&action.dragX!=null&&!action.finished)&&!(action?.kind==='abyssGrasp'&&action.elapsed>=graspWindup&&action.victims.some(v=>v.m.king&&v.m.alive)))updateKingAttacks(kingFight?.king?.frostUntil>time?dt*.55:dt);
-for(const r of projectiles){if(r.kind==='shadeSeeker'){advanceShadeSeeker(r,dt);continue;}if(r.kind==='yokaiFlame'){updateYokaiProjectile(r,dt);continue;}if(r.kind==='homingMissile'){updateBreakerMissile(r,dt);continue;}if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'||r.kind==='cycloneShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;r.life-=dt;
+for(const r of projectiles){if(r.kind==='shadeSeeker'||r.kind==='spinArrow'){advanceShadeSeeker(r,dt);continue;}if(r.kind==='yokaiFlame'){updateYokaiProjectile(r,dt);continue;}if(r.kind==='homingMissile'){updateBreakerMissile(r,dt);continue;}if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'||r.kind==='cycloneShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;r.life-=dt;
  if((r.gold||r.bluePierce)&&r.kind==='piercing'&&r.life>0){
   const age=r.startLife-r.life;
   if(age>=(r.nextFlightSound??.09)){
@@ -2331,7 +2332,7 @@ function drawAdventureObjects(){drawJobCombat();
   }
   continue;
  }
- if(r.enchanted||r.kind==='shadeSeeker'){
+ if(r.kind==='shadeSeeker'){
   ctx.save();ctx.translate(r.x,r.y);ctx.rotate(Math.atan2(r.vy||0,r.vx));
   drawShadeFrame('enchanted-arrow',0,0,0,68);ctx.restore();continue;
  }

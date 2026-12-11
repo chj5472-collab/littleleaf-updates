@@ -826,6 +826,8 @@ function drawShadowArcher(g,x,y,scale,walk,pose){
  if(pose){
   const t=pose.elapsed;
   switch(pose.kind){
+   case 'spiralVolley':
+    motion='air-triple';frame=Math.min(7,Math.floor(volleyTurns(t)*24)%8);break;
    case 'shadowEnchant':motion='enchant';frame=Math.min(3,Math.floor(t*4/pose.duration));break;
    case 'basic':
     if(pose.shadowShots==null)return false;
@@ -865,6 +867,10 @@ function drawShadowArcher(g,x,y,scale,walk,pose){
  const still=motion==='side',w=still?image.naturalWidth:256,h=still?198:256;
  const unit=124*scale/(.85*198);
  g.save();g.translate(x,y);g.scale(pose?.dir??p.dir,1);g.imageSmoothingEnabled=false;
+ if(pose?.kind==='spiralVolley'){
+  const center=96*unit;
+  g.translate(0,-center);g.rotate(volleyTurns(pose.elapsed)*Math.PI*2);g.translate(0,center);
+ }
  g.drawImage(image,frame*w,0,w,h,-w*unit/2,-(still?198:237)*unit,w*unit,h*unit);
  if(motion==='pierce'&&pose.elapsed<pose.impactAt)drawPierceCharge(g,pose,unit,'green',55,-112);
  g.restore();return true;

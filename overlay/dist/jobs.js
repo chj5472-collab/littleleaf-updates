@@ -27,18 +27,42 @@ function splitShadowArrow(r,source){
    dir:r.dir,source,target,bend,age:0,life:2,startLife:2,amount:r.amount*.6,trail:[]});
  }
 }
+// The two turns take 0.96 seconds, following a short takeoff.
+function volleyTurns(elapsed){
+ return Math.max(0,Math.min(2,(elapsed-.12)/.48));
+}
+function advanceSpiralVolley(a){
+ const due=Math.min(24,Math.floor(volleyTurns(a.elapsed)*12+1e-8));
+ while(a.shots<due){
+  const index=a.shots++,angle=(index+1)*Math.PI/6;
+  const vx=a.dir*Math.cos(angle),vy=Math.sin(angle);
+  const origin={x:p.x+a.dir*25*Math.cos(angle),y:p.y-51+25*vy};
+  const targets=shadeTargets(origin,null);
+  addPlayerProjectile({...origin,fieldOrigin:true,kind:'spinArrow',shadowArrow:true,
+   vx:vx*740,vy:vy*740,dir:a.dir,age:0,life:2,trail:[],target:targets[index%Math.max(1,targets.length)],
+   enchanted:shadowEnchantTime>0,amount:a.amount});
+  if(index%3===0)leafSound.play('bowRelease');
+ }
+}
 function advanceShadeSeeker(r,dt){
  r.life-=dt;r.age+=dt;
  if(!r.target?.alive)r.target=shadeTargets(r,r.source)[0];
- if(!r.target||r.life<=0){r.life=0;return;}
+ if(r.life<=0)return;
+ const primary=r.kind==='spinArrow';
+ if(primary&&(r.age<.075||!r.target)){
+  r.x+=r.vx*dt;r.y+=r.vy*dt;return;
+ }
+ if(!r.target){r.life=0;return;}
  const m=r.target,dx=m.x-r.x,dy=m.y-monsterHitHeight(m)/2-r.y;
  const distance=Math.hypot(dx,dy),step=790*dt;
  if(distance<=Math.max(10,step)){
+  if(primary&&r.enchanted)splitShadowArrow(r,m);
   damageMob(m,'arrow',Math.sign(dx)||r.dir,r.amount);
-  markDarkTarget(m,r.dir);fx('shadowArrowImpact',m.x,m.y-monsterHitHeight(m)/2,r.dir,.18);
+  if(!primary||r.enchanted)markDarkTarget(m,r.dir);
+  fx('shadowArrowImpact',m.x,m.y-monsterHitHeight(m)/2,r.dir,.18);
   r.life=0;return;
  }
- const angle=Math.atan2(dy,dx)+r.bend*.85*Math.max(0,1-r.age/.22);
+ const angle=Math.atan2(dy,dx)+(r.bend||0)*.85*Math.max(0,1-r.age/.22);
  r.vx=790*Math.cos(angle);r.vy=790*Math.sin(angle);r.x+=r.vx*dt;r.y+=r.vy*dt;
 }
 function markDarkTarget(m,dir){
@@ -122,6 +146,13 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain)||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='spiralVolley'){
+  if(kingFight?.sticky)return false;
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;
+  shadowPad=null;shadowStepReady=false;p.vy=-945;
+  action={kind:id,elapsed:0,duration:1.14,dir:p.dir,hit:true,shots:0,amount:basicPower()*.25};
+  leafSound.play('jump');save();return true;
+ }
  if(id==='shadowEnchant'){
   p.mp-=def.mp;jobCooldowns[id]=def.cd;shadowEnchantTime=10;
   action={kind:id,dir:p.dir,elapsed:0,duration:.36,hit:true};
