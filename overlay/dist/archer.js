@@ -1,0 +1,457 @@
+'use strict';
+
+let sharpEyesTime=0;
+
+const archerUnarmedHeight={
+ male:{walk:468,jump:429,basic:443},
+ female:{walk:477,jump:405,basic:449}
+};
+
+const shortbowMotions={
+ piercingShot:{frames:[0,.10,.21,.33,.46,.57,.78,.89],impactFrame:6},
+ keenEye:{frames:[0,.14,.31,.5,.72,.89],impactFrame:3},
+ basic:{frames:[0,.11,.24,.43,.59,.84],impactFrame:4},
+ rock:{frames:[0,.16,.34,.52,.67,.86],impactFrame:3},
+ punch:{frames:[0,.16,.33,.49,.65,.84],impactFrame:3}
+};
+const shortbowBodyHeight={
+ male:{walk:394,piercingShot:405,keenEye:490,idle:432,basic:436,rock:448,punch:441,jump:436},
+ female:{walk:406,piercingShot:410,keenEye:408,idle:436,basic:444,rock:453,punch:449,jump:443}
+};
+
+function drawArcherBackstep(g,x,y,scale,pose){
+ if(typeof Image==='undefined')return;
+ const female=custom.gender==='female';
+ const weapon=p.equipment?.weapon;
+ const variant=weapon==='longbow'||weapon==='crossbow';
+ const prefix=(female?'female':'male')+(variant?'-'+weapon:'');
+ const image=portraitLayer(prefix+'-backstep','archer');
+ if(!image.complete||!image.naturalWidth)return;
+ const times=[0,.06,pose.impactAt,.19,.32,.38];
+ const frame=times.filter(start=>pose.elapsed>=start).length-1;
+ const cell=image.naturalWidth/3;
+ const height=variant?(female?234:243):(female?334:339);
+ const baseline=variant?271:(female?352:349);
+ const unit=124*scale/(.85*height);
+ g.save();
+ g.translate(x,y);
+ g.scale(pose.dir,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,frame%3*cell,Math.floor(frame/3)*cell,cell,cell,
+  -cell*unit/2,-baseline*unit,cell*unit,cell*unit);
+ g.restore();
+}
+
+function archerJumpFrame(){
+ return p.vy<-620?1:p.vy<-185?2:p.vy!==0?(p.vy<115?3:4):5;
+}
+
+function prepareShortbowMotion(attack){
+ const motion=shortbowMotions[attack.kind];
+ if(!motion)return;
+ attack.shortbow=true;
+ attack.impactAt=attack.duration*motion.frames[motion.impactFrame];
+}
+
+function drawShortbowArcher(g,x,y,scale,walk,pose){
+ if(typeof Image==='undefined')return;
+ const gender=custom.gender==='female'?'female':'male';
+ for(const art of ['arrow','double-tip','double-release','double-impact','sharp-eye','pierce-release','pierce-spiral','pierce-impact'])portraitLayer(art,'archer');
+ const images=Object.fromEntries(['basic','rock','punch','jump','idle','walk','keenEye','piercingShot'].map(motion=>
+  [motion,portraitLayer(gender+'-shortbow-'+motion,'archer')]));
+ let motion='jump',frame=0;
+ if(pose?.shortbow){
+  motion=pose.kind==='twinShot'?'basic':pose.kind;
+  const cycle=pose.kind==='twinShot'?pose.duration/2:pose.duration;
+  const elapsed=pose.kind==='twinShot'?Math.min(pose.elapsed,pose.duration-.00001)%cycle:pose.elapsed;
+  frame=shortbowMotions[motion].frames.filter(start=>elapsed>=start*cycle).length-1;
+ }else if(p.vy||adventurerLandingTime){
+  frame=archerJumpFrame();
+ }else if(walk&&!pose){
+  motion='walk';frame=Math.floor(time*12)%8;
+ }else if(!pose&&idleWeapon==='shortbow'&&weaponIdleTime>=idleStillDuration){
+  motion='idle';
+  frame=[0,.1,.29,.52,.73,.91].filter(start=>weaponIdleTime-idleStillDuration>=start).length-1;
+ }
+ let image=images[motion];
+ if(!image.complete||!image.naturalWidth){
+  image=images.jump;motion='jump';frame=0;
+ }
+ if(!image.complete||!image.naturalWidth)return;
+ const unit=124*scale/(.85*shortbowBodyHeight[gender][motion]);
+ g.save();
+ g.translate(x,y);
+ g.scale(pose?.dir??p.dir,1);
+ g.imageSmoothingEnabled=false;
+ const cell=motion==='keenEye'?640:512;
+ const cols=motion==='walk'||motion==='piercingShot'?4:3;
+ g.drawImage(image,frame%cols*cell,Math.floor(frame/cols)*cell,cell,cell,-cell*unit/2,-(cell-20)*unit,cell*unit,cell*unit);
+ if(motion==='piercingShot'&&pose.elapsed<pose.impactAt){
+  const handX=(gender==='female'?[10,45,77,95,90,90]:[-10,70,77,64,51,51])[frame];
+  const handY=(gender==='female'?[-174,-172,-156,-170,-182,-182]:[-153,-169,-160,-156,-168,-168])[frame];
+  drawPierceCharge(g,pose,unit,'green',handX,handY);
+ }
+ g.restore();
+}
+
+const longbowIdleDuration=1.8;
+const longbowIdleFrames=[0,.12,.34,.60,.83,1.04,1.48,1.70];
+const longbowMotion={
+ idle:{height:[277,291]},
+ keenEye:{height:[296,312]},
+ piercingShot:{height:[307,328]},
+ basic:{height:[312,318],contact:5},
+ punch:{height:[305,312],contact:4},
+ rock:{height:[307,315],contact:5},
+ jump:{height:[293,298]},
+ walk:{height:[309, 320]}
+};
+
+function drawLongbowArcher(g,x,y,scale,walk,pose){
+ const landing=adventurerLandingTime>0;
+ const airborne=p.vy!==0||(p.y<GROUND-.01&&!platforms.some(b=>
+  Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12));
+ if(pose&&!pose.longbow)return false;
+ if(typeof Image==='undefined')return true;
+ const practicing=idleWeapon==='longbow'&&weaponIdleTime>=idleStillDuration;
+ const twin=pose?.kind==='twinShot';
+ const motion=twin?'basic':pose?.kind??(airborne||landing?'jump':walk?'walk':practicing?'idle':'jump');
+ const female=custom.gender==='female';
+ if(!pose){
+  portraitLayer((female?'female':'male')+'-longbow-piercingShot','archer');
+  portraitLayer('gold-pierce-charge','archer');
+ }
+ const image=portraitLayer((female?'female':'male')+'-longbow-'+(motion==='idle'?'idle-v3':motion),'archer');
+ if(!image.complete||!image.naturalWidth)return true;
+ let frame=0;
+ if(twin)frame=Math.min(15,Math.floor(16*pose.elapsed/pose.duration+1e-9))%8;
+ else if(pose)frame=Math.min(7,Math.floor(8*pose.elapsed/pose.duration+1e-9));
+ else if(airborne)frame=p.vy<-590?1:p.vy<-370?2:p.vy<-110?3:p.vy<120?4:5;
+ else if(landing)frame=adventurerLandingTime>.045?6:7;
+ else if(motion==='idle')frame=longbowIdleFrames.filter(start=>weaponIdleTime-idleStillDuration>=start).length-1;
+ else if(motion==='walk')frame=Math.floor(time*12)%8;
+ const unit=124*scale/(.85*longbowMotion[motion].height[female?0:1]);
+ g.save();
+ g.translate(x,y);
+ g.scale(pose?.dir??p.dir,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,frame*360,0,360,360,-180*unit,-348*unit,360*unit,360*unit);
+ if(motion==='piercingShot'&&frame<5){
+  const handX=[-20,20,14,-4,-12][frame];
+  const handY=(female?[-119,-164,-176,-196,-203]:[-120,-165,-182,-195,-203])[frame];
+  drawPierceCharge(g,pose,unit,'gold',handX,handY);
+ }
+ g.restore();
+ return true;
+}
+
+function drawPierceCharge(g,pose,unit,color,handX,handY){
+ const progress=Math.min(1,pose.elapsed/pose.impactAt);
+ const tint={green:'#74ff98',gold:'#ffda47',blue:'#53c6ff'}[color];
+ const size=unit*(color==='green'?155:125);
+ g.save();
+ g.translate(handX*unit,handY*unit);
+ g.fillStyle=tint;
+ for(let i=0;i<8;i++){
+  const inward=(2*progress+i/8)%1;
+  const radius=size*(.68-.59*inward);
+  const angle=i*Math.PI/4+progress*2;
+  const dot=size*(.034+.025*inward);
+  g.fillRect(Math.cos(angle)*radius-dot/2,Math.sin(angle)*radius-dot/2,dot,dot);
+ }
+ if(color!=='green'){
+  const sheet=portraitLayer(color+'-pierce-charge','archer');
+  if(sheet.complete&&sheet.naturalWidth){
+   const width=sheet.naturalWidth/4;
+   const height=size*sheet.naturalHeight/width;
+   g.drawImage(sheet,Math.min(3,Math.floor(4*progress))*width,0,width,sheet.naturalHeight,-size/2,-height/2,size,height);
+  }
+ }
+ const core=size*(.055+.095*progress);
+ g.fillStyle='#ffffe5';
+ g.fillRect(-core/2,-core/2,core,core);
+ g.restore();
+}
+
+const crossbowIdleFrames=[0,.14,.32,.48,.63,.83];
+const crossbowHeights={
+ piercingShot:[335,343],keenEye:[394, 428],idle:[340,349],twinShot:[278,324],
+ walk:[153,171],jump:[153,171],basic:[154,168],rock:[137,155],punch:[130,133]
+};
+
+function drawCrossbowArcher(g,x,y,scale,walk,pose){
+ if(pose&&!pose.crossbow)return false;
+ if(typeof Image==='undefined')return true;
+ const frames=pose?.kind==='keenEye'?4:6;
+ let motion='walk',frame=0;
+ if(pose){
+  motion=pose.kind;
+  frame=Math.min(frames-1,Math.floor(frames*pose.elapsed/pose.duration+1e-9));
+ }else if(p.vy||adventurerLandingTime){
+  motion='jump';
+  frame=adventurerLandingTime?5:p.vy<-650?0:p.vy<-430?1:p.vy<-110?2:p.vy<130?3:4;
+ }else if(walk)frame=Math.floor(time*10)%6;
+ else{
+  motion='idle';
+  if(idleWeapon==='crossbow'&&weaponIdleTime>=idleStillDuration){
+   const elapsed=weaponIdleTime-idleStillDuration;
+   frame=crossbowIdleFrames.findLastIndex(start=>elapsed>=start);
+  }
+ }
+ const female=custom.gender==='female';
+ if(!pose){
+  portraitLayer((female?'female':'male')+'-crossbow-piercingShot','archer');
+  portraitLayer('blue-pierce-charge','archer');
+ }
+ const image=portraitLayer((female?'female':'male')+'-crossbow-'+motion,'archer');
+ if(!image.complete||!image.naturalWidth)return true;
+ const unit=124*scale/(.85*crossbowHeights[motion][female?0:1]);
+ g.save();
+ g.translate(x,y);
+ g.scale(pose?.dir??p.dir,1);
+ g.imageSmoothingEnabled=false;
+ const cell=image.naturalWidth/frames;
+ g.drawImage(image,frame*cell,0,cell,cell,-cell*unit/2,-(cell-8)*unit,cell*unit,cell*unit);
+ if(motion==='piercingShot'&&frame<3){
+  const handX=(female?[13,16,42]:[13,20,38])[frame];
+  const handY=(female?[-171,-144,-157]:[-172,-151,-157])[frame];
+  drawPierceCharge(g,pose,unit,'blue',handX,handY);
+ }
+ g.restore();
+ return true;
+}
+
+function drawUnarmedArcher(g,x,y,scale,walk,pose){
+ if(typeof Image==='undefined')return;
+ const gender=custom.gender==='female'?'female':'male';
+ const prefix=gender+'-unarmed-';
+ const idle=portraitLayer(prefix+'jump','archer');
+ const walking=portraitLayer(prefix+'walk','archer');
+ const basic=portraitLayer(prefix+'basic','archer');
+ let motion='jump',image=idle,frame=0;
+ if(pose?.kind==='basic'){
+  motion='basic';image=basic;frame=unarmedBasicFrame(pose);
+ }else if(p.vy||adventurerLandingTime){
+  frame=archerJumpFrame();
+ }else if(walk&&!pose){
+  motion='walk';image=walking;frame=Math.floor(time*12)%6;
+ }
+ if(!image.complete||!image.naturalWidth){
+  motion='jump';image=idle;frame=0;
+ }
+ if(!image.complete||!image.naturalWidth)return;
+ const unit=124*scale/(.85*archerUnarmedHeight[gender][motion]);
+ g.save();
+ g.translate(x,y);
+ g.scale(pose?.dir??p.dir,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,frame%3*512,Math.floor(frame/3)*512,512,512,-256*unit,-492*unit,512*unit,512*unit);
+ g.restore();
+}
+
+function archerTargets(range,height,count,forward=0){
+ const distance=m=>Math.hypot(m.x-p.x,m.y-p.y);
+ return mobs.filter(m=>m.alive&&Math.abs(m.y-p.y)<=height&&distance(m)<=range&&
+  (!forward||(m.x-p.x)*forward>0)).sort((a,b)=>distance(a)-distance(b)).slice(0,count);
+}
+
+function launchCrossbowDouble(dir,amount,round){
+ const female=custom.gender==='female';
+ const unit=124*fieldArtScale.player/crossbowHeights.twinShot[female?0:1];
+ const range=equippedWeapon()?.range??780;
+ const target=archerTargets(range,145,1,dir)[0];
+ shoot('arrow',dir,amount,{
+  x:p.x+dir*(female?99:100)*unit,y:p.y-(female?170:213)*unit,
+  life:range/760+.14,fieldOrigin:true,forwardOrigin:p.x,twin:true,blueRound:round,
+  arrowTarget:target,guidance:3.1
+ });
+ leafSound.play('bowRelease');
+}
+
+function launchArcherArrow(dir,amount,twin=false,muzzleY=p.equipment?.weapon==='shortbow'?p.y-77:p.y-34,gold=false){
+ const range=equippedWeapon()?.range??670;
+ if(!twin&&p.equipment?.weapon==='crossbow'){
+  const female=custom.gender==='female';
+  const unit=124*fieldArtScale.player/crossbowHeights.basic[female?0:1];
+  leafSound.play('bowRelease');
+  shoot('arrow',dir,amount,{x:p.x+dir*(female?76:80)*unit,y:p.y-(female?86:93)*unit,
+   vy:0,forwardOrigin:p.x,life:range/760+.14,pierce:equippedWeapon().pierce,fieldOrigin:true});
+  return;
+ }
+ const target=archerTargets(range,twin?145:245,1,dir)[0];
+ const shot={twin,gold,x:p.x+dir*(target?Math.min(40,Math.abs(target.x-p.x)*.5):40),y:muzzleY,life:range/760+.14,pierce:twin?1:equippedWeapon()?.pierce??1};
+ if(!twin)shot.forwardOrigin=p.x;
+ if(target&&twin){
+  shot.arrowTarget=target;
+  shot.guidance=3.1;
+ }
+ if(target){
+  const angle=Math.atan2(target.y-30-muzzleY,target.x-shot.x);
+  shot.vx=Math.cos(angle)*760;
+  shot.vy=Math.sin(angle)*760;
+ }
+ if(twin)fx('doubleShotRelease',shot.x,shot.y,dir,.14,gold);
+ leafSound.play('bowRelease');
+ shoot('arrow',dir,amount,shot);
+}
+
+function drawArrowArt(name,progress,cols,rows,x,y,width,height,anchor){
+ if(typeof Image==='undefined')return;
+ const image=portraitLayer(name,'archer');
+ if(!image.complete||!image.naturalWidth)return;
+ const frame=Math.min(cols*rows-1,Math.max(0,Math.floor(progress*cols*rows)));
+ const w=image.naturalWidth/cols,h=image.naturalHeight/rows;
+ ctx.drawImage(image,frame%cols*w,Math.floor(frame/cols)*h,w,h,x-width*anchor,y-height/2,width,height);
+}
+
+function drawFlyingArrow(arrow){
+ ctx.save();
+ ctx.translate(arrow.x,arrow.y);
+ ctx.rotate(Math.atan2(arrow.vy||0,arrow.vx));
+ if(arrow.blueRound){
+  drawArrowArt('blue-double-bolt',(arrow.blueRound-1)/2,2,1,0,0,75,56,.85);
+  ctx.restore();
+  return;
+ }
+ if(arrow.kind==='piercing'&&(arrow.gold||arrow.bluePierce)){
+  const age=arrow.startLife-arrow.life;
+  const launching=age<.14;
+  const color=arrow.bluePierce?'blue':'gold';
+  const anchor=arrow.bluePierce&&launching?.22+.78*age/.14:1;
+  drawArrowArt(color+(launching?'-pierce-launch':'-pierce-flight'),launching?age/.14:(age*6)%1,4,1,0,0,76,38,anchor);
+  ctx.restore();
+  return;
+ }
+ drawArrowArt('arrow',0,1,1,0,0,43,7,1);
+ if(arrow.kind==='piercing')drawArrowArt('pierce-spiral',(time*8)%1,4,1,1,0,63,37,1);
+ if(arrow.twin)drawArrowArt(arrow.gold?'gold-double-tip':'double-tip',(time*7)%1,4,1,-2,0,36,47,.5);
+ ctx.restore();
+}
+
+function guideArrow(arrow,dt){
+ if(!arrow.arrowTarget?.alive)return;
+ const target=arrow.arrowTarget,dx=target.x-arrow.x,dy=target.y-30-arrow.y;
+ if(arrow.forwardOrigin!=null&&dx*arrow.dir<=0){
+  arrow.arrowTarget=null;
+  return;
+ }
+ const desired=Math.atan2(dy,dx),current=Math.atan2(arrow.vy||0,arrow.vx);
+ const turn=Math.atan2(Math.sin(desired-current),Math.cos(desired-current));
+ const angle=current+Math.max(-arrow.guidance*dt,Math.min(arrow.guidance*dt,turn));
+ const speed=arrow.speed??760;
+ arrow.vx=Math.cos(angle)*speed;arrow.vy=Math.sin(angle)*speed;
+}
+
+// Each release holds for 32 ms; the next draw begins immediately afterward.
+const rainTimeline=[
+ [0,0],[.05,1],[.10,2],[.14,3],
+ [.172,1],[.20,2],[.24,3],
+ [.272,1],[.30,2],[.34,3],[.372,4]
+];
+const rainReleases=rainTimeline.filter(([,frame])=>frame===3).map(([at])=>at);
+
+const crossbowRainTimeline=[
+ [0,0],[.05,1],[rainReleases[0],2],[.172,3],[rainReleases[1],4],
+ [.272,5],[rainReleases[2],6],[.372,7]
+];
+
+function drawRainArcher(g,x,y,scale,pose){
+ if(typeof Image==='undefined')return;
+ const female=custom.gender==='female';
+ const image=portraitLayer((female?'female':'male')+(pose.crossbow?'-crossbow-arrow-rain':pose.longbow?'-longbow-arrow-rain':'-arrow-rain'),'archer');
+ if(!image.complete||!image.naturalWidth)return;
+ const timeline=pose.crossbow?crossbowRainTimeline:rainTimeline;
+ const frame=timeline.findLast(([at])=>pose.elapsed>=at)[1];
+ const bodyHeight=pose.crossbow?(female?289:305):pose.longbow?(female?282:314):(female?341:351);
+ const cellHeight=pose.longbow||pose.crossbow?420:400;
+ const unit=124*scale/(.85*bodyHeight);
+ g.save();
+ g.translate(x,y);
+ g.scale(pose.dir,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,420*frame,0,420,cellHeight,-210*unit,(22-cellHeight)*unit,420*unit,cellHeight*unit);
+ g.restore();
+}
+
+function updateRainReleases(attack,previousElapsed){
+ for(const at of rainReleases){
+  if(previousElapsed<at&&attack.elapsed>=at){
+   const offsetX=attack.crossbow||attack.longbow?45:23;
+   const offsetY=attack.crossbow?110:113;
+   fx('targetRainRelease',p.x+attack.dir*offsetX,p.y-offsetY,attack.dir,.18,attack.longbow,attack.crossbow);
+   leafSound.play('bowRelease');
+  }
+ }
+}
+
+function castArrowRain(rank,power,dir,gold=false,blue=false){
+ archerTargets(770,320,3).forEach((target,index)=>{
+  const duration=.38+index*.065;
+  const flight=.28;
+  for(let wave=0;wave<2;wave++){
+   const delay=duration+wave*.22;
+   jobFX.push({kind:'targetRain',target,gold,blue,life:delay,max:delay,flight});
+   jobEvents.push({kind:'targetRainHit',pierces:isHeavyArcher(),target,gold,blue,delay,dir,amount:power*(.9+.18*rank)/2});
+  }
+ });
+}
+
+function resolveTargetRain(event){
+ const target=event.target;
+ if(event.pierces){
+  const x=target.x,y=target.y;
+  for(const mob of mobs){
+   if(mob.alive&&segmentCrossesMonster(mob,x,y-242,x,y,6,6)){
+    damageMob(mob,'arrowRain',event.dir,event.amount);
+    if(mob!==target)fx('targetRainImpact',mob.x,mob.y-42,event.dir,.21,event.gold,event.blue);
+   }
+  }
+ }else{
+  if(!target.alive)return;
+  damageMob(target,'arrowRain',event.dir,event.amount);
+ }
+ fx('targetRainImpact',target.x,target.y-42,event.dir,.21,event.gold,event.blue);
+ leafSound.play('rainStrike');
+}
+
+function drawArcherEffect(effect,t){
+ if(effect.kind==='backstepDust'){
+  ctx.save();
+  ctx.translate(effect.x,effect.y);
+  ctx.scale(effect.dir,1);
+  // The ground line in each 512px source cell is at y=400.
+  const size=130;
+  drawArrowArt('backstep-dust',t,3,2,0,size*(.5-400/512),size,size,.5);
+  ctx.restore();
+ }else if(effect.kind==='pierceRelease'||effect.kind==='pierceImpact'||effect.kind==='pierceBlueImpact'){
+  const release=effect.kind==='pierceRelease';
+  ctx.save();ctx.translate(effect.x,effect.y);ctx.scale(effect.dir,1);
+  if(!release&&(effect.gold||effect.kind==='pierceBlueImpact'))drawArrowArt(effect.gold?'gold-pierce-impact':'blue-pierce-impact',t,4,1,0,0,102,51,.5);
+  else drawArrowArt(release?'pierce-release':'pierce-impact',t,4,1,0,0,release?83:78,release?63:68,release?.85:.24);
+  ctx.restore();
+ }else if(effect.kind==='doubleShotRelease'){
+  ctx.save();
+  ctx.translate(effect.x,effect.y);
+  ctx.scale(effect.dir,1);
+  drawArrowArt(effect.gold?'gold-double-release':'double-release',t,3,2,0,0,83,41,.16);
+  ctx.restore();
+ }else if(effect.kind==='doubleShotBlueImpact'){
+  drawArrowArt('blue-double-impact',t,2,1,effect.x,effect.y,95,71,.5);
+ }else if(effect.kind==='doubleShotImpact'){
+  drawArrowArt(effect.gold?'gold-double-impact':'double-impact',t,3,2,effect.x,effect.y,90,90,.5);
+ }else if(effect.kind==='sharpEyes'){
+  drawPlayerArt(()=>drawArrowArt('sharp-eye',t,3,2,p.x,p.y-174,70,70,.5));
+ }else if(effect.kind==='targetRainRelease'){
+  ctx.save();
+  ctx.translate(effect.x,effect.y);
+  ctx.scale(effect.dir,1);
+  drawArrowArt((effect.blue?'blue-':effect.gold?'gold-':'')+'rain-rise',t,3,2,0,-82,155,184,.5);
+  ctx.restore();
+ }else if(effect.kind==='targetRain'){
+  if(!effect.target.alive||effect.life>effect.flight)return;
+  const {x,y}=effect.target;
+  drawArrowArt((effect.blue?'blue-':effect.gold?'gold-':'')+'rain-fall-clear',1-effect.life/effect.flight,3,2,x,y-42-100,164,200,.5);
+ }else if(effect.kind==='targetRainImpact'){
+  drawArrowArt((effect.blue?'blue-':effect.gold?'gold-':'')+'rain-hit',t,3,2,effect.x,effect.y,78,78,.5);
+ }
+}

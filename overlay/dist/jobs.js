@@ -283,6 +283,7 @@ function empowerWithSouls(a){
  floats.push({x:p.x,y:p.y-108,t:1,txt:'영혼 강화',color:'#ddabff'});
 }
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
+ if(id==='siegeMode'&&started&&!menuOpen&&action?.kind===id){action=null;msg('시즈모드 해제');return true;}
  if(id==='shadowLegion'&&started&&!menuOpen&&rank&&isShadowArcher()&&p.hp>0){
   const legion=projectiles.find(r=>r.kind===id&&r.phase==='hunt');
   if(legion){finishLegion(legion);return true;}
@@ -326,6 +327,11 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain)||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='siegeMode'){
+  if(!isHeavyArcher()||p.equipment.weapon!=='longbow'||p.vy!==0||p.hp<=0)return false;
+  action={kind:id,dir:p.dir,elapsed:0,duration:1.72,impactAt:1.5,hit:false};
+  leafSound.play('pierceDraw');return true;
+ }
  if(id==='shadowLegion'){
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
   action={kind:id,dir:p.dir,elapsed:0,duration:.12,hit:true,cutin:true,wait:0};
@@ -609,6 +615,10 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  }
  const timing=FIGHTER_TIMINGS[id];if(timing){Object.assign(action,timing);if(timing.motion)prepareFighterMotion(action);cool=timing.duration;}else cool=id==='qiWave'?0:.44;save();return true;}
 function addPlayerProjectile(shot){
+ if(isHeavyArcher()&&(shot.kind==='arrow'||shot.kind==='piercing')){
+  shot.pierce=Infinity;
+  shot.forwardOrigin??=p.x;
+ }
  const arc=shot.fighterThrow||shot.noviceThrow||shot.longbowThrow?44:0;
  shot.startLife=shot.life;
  shot.artOffsetX=shot.fieldOrigin?0:(shot.x-p.x)*(fieldArtScale.player-1);

@@ -166,7 +166,20 @@ async function verify(executablePath) {
      const count=projectiles.length;applyHit(action);
      if(projectiles.length!==count+1||projectiles.at(-1).heavyArt!==(step===2?'heavy-arrow':'arrow'))throw Error('Heavy projectile');
     }
-    action=null;cool=0;
+    if(projectiles.at(-1).pierce!==Infinity)throw Error('Basic arrow piercing');
+    action=null;cool=0;p.y=GROUND;p.vy=0;p.hp=maxHP();
+    if(p.jobSkills.heavyPierce!==1||!castJobSkill('siegeMode'))throw Error('Siege advancement');
+    const siegeCount=()=>projectiles.filter(r=>r.heavyArt==='siege-arrow').length;
+    const siegeX=p.x;
+    for(let i=0;i<74;i++)update(.02);
+    if(siegeCount()||p.x!==siegeX||!skillLocksMovement())throw Error('Early siege release');
+    update(.021);
+    if(siegeCount()!==1||projectiles.find(r=>r.heavyArt==='siege-arrow').pierce!==Infinity)throw Error('Siege release');
+    hero(g,100,160,.85,0,action,false,false);
+    if(!frames.at(-1)[0].endsWith('-siege.webp')||frames.at(-1)[1]!==1152)throw Error('Siege release frame');
+    for(let i=0;i<87;i++)update(.02);
+    if(!action?.hit||siegeCount()!==1)throw Error('Siege reload');
+    if(!castJobSkill('siegeMode')||skillLocksMovement())throw Error('Siege cancel');
     save();const slot=readCharacterSlot(activeCharacterSlot,true);
     if(slot.p.secondJob!=='heavyArcher'||slot.p.equipment.weapon!=='longbow')throw Error('Heavy archer save');
    });

@@ -579,7 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow'].map(v=>portraitLayer(v,'heavy-archer')));
+  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow'].map(v=>portraitLayer(v,'heavy-archer')));
   if(isShadowArcher())images.push(...['gather','ignition','eruption','afterglow',...Array.from({length:4},(_,i)=>['move','summon','skill'].map(s=>i+'-'+s)).flat()].map(k=>portraitLayer(k,'shadow-legion')));
   if(isShadowArcher())images.push(...['hunt-wire','hunt-lodged','hunt-burst','hunt-smoke','flock-marker',...Array.from({length:5},(_,i)=>'dive-crow-'+i),'step-pad','great-arrow','great-impact','enchanted-arrow','split-flash','dark-marks',custom.gender+'-apparition'].map(v=>portraitLayer(v,'shadow-archer')),...shadowViews.map(shadowArcherImage),...['flight','impact'].map(v=>portraitLayer('arrow-'+v,'shadow-archer')));
   if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer','holySword','holyShield','holyOrb',...paladinBasicViews].map(paladinImage),portraitLayer('holy-fx','paladin'),portraitLayer('sword-fx','paladin'),portraitLayer('orb-loop','paladin'),...gungnirImages.map(id=>portraitLayer(id,'paladin')),...archImages());
@@ -1119,6 +1119,11 @@ function drawShadowArrowFx(view,frame,x,y,angle,width){
  ctx.drawImage(image,frame*256,0,256,128,-width*(view==='flight'?.92:.5),-width/4,width,width/2);ctx.restore();
 }
 function applyHit(a){
+ if(a.kind==='siegeMode'){
+  shoot('arrow',a.dir,basicPower()*3,{heavyArt:'siege-arrow',fieldOrigin:true,forwardOrigin:p.x,
+   x:p.x+a.dir*65,y:p.y-63,vx:a.dir*1100,life:1.2});
+  leafSound.play('heavyArrow');return;
+ }
  if(a.heavyShot!=null){
   const strong=a.heavyShot===2;
   heavyBasicIndex=(a.heavyShot+1)%3;
@@ -1322,7 +1327,9 @@ function hud(){
  renderQuestBoard(map);
  updateQuickbar();
 }
-function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;if(isPaladin())tickHoly(dt);tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);if(typeof updateGlaive==="function")updateGlaive(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const ringCast=action?.kind==='bladeRing'?action:null;const backstepping=action?.kind==='windStep';if(action){
+function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;
+ if(action?.kind==='siegeMode'&&(!isHeavyArcher()||p.equipment?.weapon!=='longbow'||p.hp<=0||p.vy!==0))action=null;
+ if(isPaladin())tickHoly(dt);tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);if(typeof updateGlaive==="function")updateGlaive(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const ringCast=action?.kind==='bladeRing'?action:null;const backstepping=action?.kind==='windStep';if(action){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
  if(action.shadowShots!=null)advanceShadowVolley(action);
@@ -1394,7 +1401,11 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  if(action.kind==='earthQuake'&&previousElapsed<twinMoonFrames[14]&&action.elapsed>=twinMoonFrames[14]){
   hitTwinMoon(action,true);
  }
- if(backstepping)moveBackstep(action,previousElapsed);if(action.elapsed>=action.duration){
+ if(backstepping)moveBackstep(action,previousElapsed);
+ if(action.kind==='siegeMode'&&action.elapsed>=action.duration){
+  action.elapsed-=action.duration;action.hit=false;leafSound.play('pierceDraw');
+ }
+ if(action.elapsed>=action.duration){
  action=null;
  if(vortexCasting)movementLocked=false;}}immune=Math.max(0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
  d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*260*(action&&action.kind!=='bladeRing'&&action.kind!=='meteorChalk'?.35:1);if(d&&(!action||action.kind==='bladeRing'||action.kind==='meteorChalk'))p.dir=d;if(!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
@@ -1424,7 +1435,7 @@ for(const r of projectiles){if(r.kind==='shadowLegion'){advanceLegion(r,dt);cont
   const progress=Math.min(1,(1.15-r.life)/.20);
   r.y=r.releaseY+(r.flightY-r.releaseY)*progress;
  }
- r.hits??=new Set();const targets=mobs.filter(m=>m.alive&&!r.hits.has(m)&&(r.forwardOrigin==null||(m.x-r.forwardOrigin)*r.dir>0)&&((r.scholarStar||r.kind==='rock'||r.kind==='wildcardCard')?segmentCrossesMonster(m,oldX,oldY,r.x,r.y,8,8):m.y-30>=Math.min(oldY,r.y)-38&&m.y-30<=Math.max(oldY,r.y)+38&&m.x>=Math.min(oldX,r.x)-22&&m.x<=Math.max(oldX,r.x)+22)).sort((a,b)=>Math.abs(a.x-oldX)-Math.abs(b.x-oldX));for(const target of targets){if(r.kind==='fireball'){areaHit('fireball',target.x,target.y,140,r.amount,r.dir);fx('fireballImpact',target.x,target.y-30,r.dir,.36);leafSound.play('fireballImpact');r.life=0;break;}if(r.twin||r.kind==='piercing'){
+ r.hits??=new Set();const targets=mobs.filter(m=>m.alive&&!r.hits.has(m)&&(r.forwardOrigin==null||(m.x-r.forwardOrigin)*r.dir>0)&&((r.pierce===Infinity||r.scholarStar||r.kind==='rock'||r.kind==='wildcardCard')?segmentCrossesMonster(m,oldX,oldY,r.x,r.y,8,8):m.y-30>=Math.min(oldY,r.y)-38&&m.y-30<=Math.max(oldY,r.y)+38&&m.x>=Math.min(oldX,r.x)-22&&m.x<=Math.max(oldX,r.x)+22)).sort((a,b)=>Math.abs(a.x-oldX)-Math.abs(b.x-oldX));for(const target of targets){if(r.kind==='fireball'){areaHit('fireball',target.x,target.y,140,r.amount,r.dir);fx('fireballImpact',target.x,target.y-30,r.dir,.36);leafSound.play('fireballImpact');r.life=0;break;}if(r.twin||r.kind==='piercing'){
  const hitX=Math.max(target.x-22,Math.min(target.x+22,r.x));
  const hitY=Math.max(target.y-68,Math.min(target.y+8,r.y));
  fx(r.blueRound?'doubleShotBlueImpact':r.twin?'doubleShotImpact':r.bluePierce?'pierceBlueImpact':'pierceImpact',hitX,hitY,r.dir,.19,r.gold);
@@ -2367,7 +2378,7 @@ function drawAdventureObjects(){drawJobCombat();
  if(r.heavyArt){
   const image=portraitLayer(r.heavyArt,'heavy-archer');
   if(image?.naturalWidth){
-   const width=r.heavyArt==='heavy-arrow'?146:54,height=width*image.naturalHeight/image.naturalWidth;
+   const width=r.heavyArt==='siege-arrow'?208:r.heavyArt==='heavy-arrow'?146:54,height=width*image.naturalHeight/image.naturalWidth;
    ctx.save();ctx.translate(r.x,r.y);ctx.rotate(Math.atan2(r.vy||0,r.vx));
    ctx.drawImage(image,-width,-height/2,width,height);ctx.restore();
   }
