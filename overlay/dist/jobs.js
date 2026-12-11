@@ -32,9 +32,10 @@ function volleyTurns(elapsed){
  return Math.max(0,Math.min(2,(elapsed-.12)/.48));
 }
 function advanceSpiralVolley(a){
- const due=Math.min(24,Math.floor(volleyTurns(a.elapsed)*12+1e-8));
+ const arrowsPerTurn=20;
+ const due=Math.floor(volleyTurns(a.elapsed)*arrowsPerTurn+1e-8);
  while(a.shots<due){
-  const index=a.shots++,angle=(index+1)*Math.PI/6;
+  const index=a.shots++,angle=(index+1)*2*Math.PI/arrowsPerTurn;
   const vx=a.dir*Math.cos(angle),vy=Math.sin(angle);
   const origin={x:p.x+a.dir*25*Math.cos(angle),y:p.y-51+25*vy};
   const targets=shadeTargets(origin,null);

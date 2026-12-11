@@ -71,7 +71,7 @@ const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','crowSum
 function holyRank(){return isPaladin()?Math.min(5,p.jobSkills?.holyShard||0):0;}
 const JOB_SKILLS={
  holySword:{name:'홀리 소드',icon:'paladin/sword-icon',min:30,max:1,type:'active',mp:12,cd:3,desc:()=>'거대한 성검으로 전방을 한 번 베어 공격력 100%로 3회 타격한다.'},
- spiralVolley:{name:'그림자 회전사격',icon:'shadow-archer/step-icon',min:30,max:1,type:'active',mp:22,cd:9,desc:()=>'도약하며 두 바퀴 회전하고 회전당 추적 화살 12발을 발사합니다. 화살 한 발당 공격력 25%. 그림자 화살 강화 중에는 명중 시 두 발로 분열합니다.'},
+ spiralVolley:{name:'그림자 회전사격',icon:'shadow-archer/step-icon',min:30,max:1,type:'active',mp:22,cd:9,desc:()=>'도약하며 두 바퀴 회전하고 회전당 추적 화살 20발을 발사합니다. 화살 한 발당 공격력 25%. 그림자 화살 강화 중에는 명중 시 두 발로 분열합니다.'},
  shadowEnchant:{name:'그림자 화살',icon:'shadow-archer/enchanted-arrow',min:30,max:1,type:'active',mp:15,cd:15,desc:()=>'10초간 기본공격 또는 회전사격 화살이 명중하면 그림자 화살 2개가 다른 적을 추적합니다. 분열 화살 한 발은 원래 화살 피해의 60%.'},
  blackShade:{name:'검은 그림자',icon:'shadow-archer/shade-icon',min:30,max:5,type:'passive',desc:r=>'강화 화살과 분열 화살이 명중할 때마다 대상에게 어둠 1스택. 5스택에서 그림자가 공격력 '+(80+20*r)+'% 피해를 줍니다. 만렙 시 공격력 +10%.'},
  shadowStep:{name:'그림자 걸음',icon:'shadow-archer/step-icon',min:30,max:1,type:'passive',desc:()=>'일반 점프 후 공중에서 점프를 한 번 더 누르면 그림자 발판을 딛고 다시 도약합니다.'},
