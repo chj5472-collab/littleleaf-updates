@@ -1118,18 +1118,30 @@ function drawShadowArrowFx(view,frame,x,y,angle,width){
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.imageSmoothingEnabled=false;
  ctx.drawImage(image,frame*256,0,256,128,-width*(view==='flight'?.92:.5),-width/4,width,width/2);ctx.restore();
 }
+function siegeAim(dir,y,fallback){
+ let nearest=null,distance=Infinity;
+ for(const mob of mobs){
+  if(!mob.alive||(mob.x-p.x)*dir<=0)continue;
+  const center=mob.y-monsterHitHeight(mob)/2;
+  const d=Math.hypot(mob.x-p.x,center-p.y);
+  if(d<distance){distance=d;nearest={x:mob.x,y:center};}
+ }
+ return nearest?Math.atan2(nearest.y-y,Math.abs(nearest.x-p.x)):fallback;
+}
 function applyHit(a){
  if(a.kind==='fiveVolley'){
-  const x=p.x+a.dir*28,y=p.y-91;
-  for(const degrees of [30,37.5,45,52.5,60]){
-   const angle=degrees*Math.PI/180;
-   shoot('arrow',a.dir,basicPower(),{heavyArt:'arrow',fieldOrigin:true,x,y,vx:a.dir*940*Math.cos(angle),vy:-940*Math.sin(angle)});
+  const x=a.resumeSiege?p.x:p.x+a.dir*28,y=p.y-91;
+  const center=a.resumeSiege?siegeAim(a.dir,y,-Math.PI/4):-Math.PI/4;
+  for(const degrees of [-15,-7.5,0,7.5,15]){
+   const angle=Math.max(-Math.PI/2+.001,Math.min(Math.PI/2-.001,center+degrees*Math.PI/180));
+   shoot('arrow',a.dir,basicPower(),{heavyArt:'arrow',fieldOrigin:true,x,y,vx:a.dir*940*Math.cos(angle),vy:940*Math.sin(angle)});
   }
   fx('fiveFlash',x,y,a.dir,.22);leafSound.play('heavyArrow');return;
  }
  if(a.kind==='siegeMode'){
+  const angle=siegeAim(a.dir,p.y-63,0);
   shoot('arrow',a.dir,basicPower()*3,{heavyArt:'siege-arrow',fieldOrigin:true,forwardOrigin:p.x,
-   x:p.x+a.dir*65,y:p.y-63,vx:a.dir*1100,life:1.2});
+   x:p.x,y:p.y-63,vx:a.dir*1100*Math.cos(angle),vy:1100*Math.sin(angle),life:1.2});
   leafSound.play('heavyArrow');return;
  }
  if(a.heavyShot!=null){
@@ -1336,7 +1348,7 @@ function hud(){
  updateQuickbar();
 }
 function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;
- if(action?.kind==='siegeMode'&&(!isHeavyArcher()||p.equipment?.weapon!=='longbow'||p.hp<=0||p.vy!==0))action=null;
+ if((action?.kind==='siegeMode'||action?.resumeSiege)&&(!isHeavyArcher()||p.equipment?.weapon!=='longbow'||p.hp<=0||p.vy!==0))action=null;
  if(isPaladin())tickHoly(dt);tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);if(typeof updateGlaive==="function")updateGlaive(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const ringCast=action?.kind==='bladeRing'?action:null;const backstepping=action?.kind==='windStep';if(action){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
@@ -1414,7 +1426,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   action.elapsed-=action.duration;action.hit=false;leafSound.play('pierceDraw');
  }
  if(action.elapsed>=action.duration){
- action=null;
+ action=action.resumeSiege??null;
  if(vortexCasting)movementLocked=false;}}immune=Math.max(0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
  d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*260*(action&&action.kind!=='bladeRing'&&action.kind!=='meteorChalk'?.35:1);if(d&&(!action||action.kind==='bladeRing'||action.kind==='meteorChalk'))p.dir=d;if(!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
  if(scholarFlight&&isScholar()){

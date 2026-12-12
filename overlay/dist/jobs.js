@@ -283,7 +283,7 @@ function empowerWithSouls(a){
  floats.push({x:p.x,y:p.y-108,t:1,txt:'영혼 강화',color:'#ddabff'});
 }
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
- if(id==='siegeMode'&&started&&!menuOpen&&action?.kind===id){action=null;msg('시즈모드 해제');return true;}
+ if(id==='siegeMode'&&started&&!menuOpen&&(action?.kind===id||action?.resumeSiege)){action=null;msg('시즈모드 해제');return true;}
  if(id==='shadowLegion'&&started&&!menuOpen&&rank&&isShadowArcher()&&p.hp>0){
   const legion=projectiles.find(r=>r.kind===id&&r.phase==='hunt');
   if(legion){finishLegion(legion);return true;}
@@ -324,13 +324,13 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   const orb=projectiles.find(r=>r.kind===id&&!r.pulling&&r.life>0);
   if(orb){startVortexPull(orb);return true;}
  }
- if(!started||menuOpen||(action&&!canChain)||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
+ if(!started||menuOpen||(action&&!canChain&&!(id==='fiveVolley'&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
  if(id==='fiveVolley'){
   if(!isHeavyArcher())return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
-  action={kind:id,dir:p.dir,elapsed:0,duration:.65,impactAt:.40,hit:false};
+  action={kind:id,dir:p.dir,elapsed:0,duration:.65,impactAt:.40,hit:false,resumeSiege:action?.kind==='siegeMode'?action:null};
   leafSound.play('pierceDraw');return true;
  }
  if(id==='siegeMode'){
@@ -623,6 +623,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
 function addPlayerProjectile(shot){
  if(isHeavyArcher()&&(shot.kind==='arrow'||shot.kind==='piercing')){
   shot.pierce=Infinity;
+  if(action?.kind==='siegeMode'||action?.resumeSiege)shot.amount*=1.5;
   shot.exitScreen=true;
   if(!shot.rainColumn)shot.forwardOrigin??=p.x;
  }
