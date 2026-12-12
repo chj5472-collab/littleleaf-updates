@@ -1173,9 +1173,11 @@ function advanceBloom(r,dt){
  r.x=x;r.y=y;r.vy+=gravity*t;
  if(r.bloom==='seed'&&r.vy>=-.000001){
   r.bloom='open';r.life=.18;leafSound.play('bowRelease');
-  for(let i=0;i<6;i++)projectiles.push({kind:'fragmentBloom',bloom:'bomb',x,y,dir:r.dir,vx:r.dir*(-170+i*95),vy:45+Math.abs(i-2.5)*14,amount:r.amount,bombPower:i===0?r.bombPower:0,life:1});
+  for(let i=0;i<6;i++)projectiles.push({kind:'fragmentBloom',bloom:'bomb',x,y,dir:r.dir,vx:r.dir*(67.5+(i-2.5)*100),vy:45+Math.abs(i-2.5)*14,amount:r.amount,bombPower:i===0?r.bombPower:0,life:1});
  }
 }
+// Bottom edge of the solid embers in each grounded atlas frame (192 px cells).
+const bloomGroundEdges=[182,184,178,179,178,180,186,172,172,172,170,170,170,170];
 function drawBloom(r){
  const flight=r.bloom==='seed'||r.bloom==='open';
  const grounded=r.bloom==='fire';
@@ -1198,7 +1200,8 @@ function drawBloom(r){
  ctx.save();ctx.translate(r.x,r.y);
  if(flight)ctx.scale(r.dir,1);
  if(grounded&&r.life<.25)ctx.globalAlpha=r.life*4;
- ctx.drawImage(atlas,frame%4*cell,Math.floor(frame/4)*cell,cell,cell,-width/2,grounded?-width:-width/2,width,width);
+ const top=grounded?1-bloomGroundEdges[frame-2]*width/cell:-width/2;
+ ctx.drawImage(atlas,frame%4*cell,Math.floor(frame/4)*cell,cell,cell,-width/2,top,width,width);
  ctx.restore();
 }
 function applyHit(a){
