@@ -1213,7 +1213,7 @@ function releaseChargeShot(a){
  const upper=stage===3?Math.max(38,gap-52+6):stage===2?22:8;
  const lower=stage===3?52:stage===2?22:8;
  shoot('arrow',a.dir,basicPower()*[0,1.5,3,5][stage],{
-  chargeStage:stage,upper,lower,fieldOrigin:true,x:p.x+a.dir*36,y:p.y-52,vx:a.dir*1680,vy:0
+  chargeStage:stage,upper:upper*2,lower:lower*2,fieldOrigin:true,x:p.x+a.dir*36,y:p.y-52,vx:a.dir*2520,vy:0
  });
  a.released=true;a.elapsed=0;a.duration=.28;a.stage=stage;
  leafSound.play(stage===1?'bowRelease':'heavyArrow');
@@ -1221,12 +1221,12 @@ function releaseChargeShot(a){
 function drawChargeArrow(r){
  const im=portraitLayer('charge-'+r.chargeStage,'heavy-archer');
  if(!im?.naturalWidth)return;
- const center=[0,38,52,150][r.chargeStage],half=13,w=235;
+ const center=[0,38,52,150][r.chargeStage],half=13,w=470;
  ctx.save();ctx.translate(r.x,r.y);ctx.scale(r.dir,1);
  const strip=(sy,sh,dy,dh)=>ctx.drawImage(im,0,sy,im.naturalWidth,sh,-w*.87,dy,w,dh);
- strip(0,center-half,-r.upper,r.upper-4);
- strip(center-half,2*half,-4,8);
- strip(center+half,im.naturalHeight-center-half,4,r.lower-4);
+ strip(0,center-half,-r.upper,r.upper-8);
+ strip(center-half,2*half,-8,16);
+ strip(center+half,im.naturalHeight-center-half,8,r.lower-8);
  ctx.restore();
 }
 function applyHit(a){
@@ -1580,7 +1580,7 @@ for(const r of projectiles){if(r.bloom){advanceBloom(r,dt);continue;}if(r.kind==
   r.y=r.releaseY+(r.flightY-r.releaseY)*progress;
  }
  if(r.exitScreen){
-  const margin=r.heavyArt==='siege-arrow'?220:155;
+  const margin=r.chargeStage?470:r.heavyArt==='siege-arrow'?220:155;
   if((r.vx>0&&r.x>cam+W+margin)||(r.vx<0&&r.x<cam-margin)||(r.vy<0&&r.y < -margin)||(r.vy>0&&r.y>H+margin))r.life=0;
  }
  r.hits??=new Set();const targets=mobs.filter(m=>m.alive&&!r.hits.has(m)&&(r.forwardOrigin==null||(m.x-r.forwardOrigin)*r.dir>0)&&((r.pierce===Infinity||r.scholarStar||r.kind==='rock'||r.kind==='wildcardCard')?segmentCrossesMonster(m,oldX,oldY,r.x,r.y,8,r.upper??8,r.lower??8):m.y-30>=Math.min(oldY,r.y)-38&&m.y-30<=Math.max(oldY,r.y)+38&&m.x>=Math.min(oldX,r.x)-22&&m.x<=Math.max(oldX,r.x)+22)).sort((a,b)=>Math.abs(a.x-oldX)-Math.abs(b.x-oldX));for(const target of targets){if(r.kind==='fireball'){areaHit('fireball',target.x,target.y,140,r.amount,r.dir);fx('fireballImpact',target.x,target.y-30,r.dir,.36);leafSound.play('fireballImpact');r.life=0;break;}if(r.twin||r.kind==='piercing'){

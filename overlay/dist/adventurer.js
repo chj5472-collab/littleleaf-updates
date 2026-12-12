@@ -627,7 +627,7 @@ let nextPaladinBasic=0;
 let heavyBasicIndex=0;
 const heavyRestTimes=[0,.18,.36,.56,1.18,2.25,2.6,2.82];
 const heavySkillViews=['twinShot','keenEye','piercingShot','windStep','arrowRain'];
-const heavyViews=['front','side','walk','rock','punch','jump','basic','finish','rest','siege','five','bloom','charge',...heavySkillViews];
+const heavyViews=['front','side','walk','rock','punch','jump','basic','finish','rest','siege','five','bloom',...heavySkillViews];
 const paladinPrayerDuration=2.4;
 const idleStillDuration=5;
 const weaponIdleMotionDuration=1;
@@ -827,22 +827,6 @@ function drawHeavyArcher(g,x,y,scale,walk,pose){
  let view='side',frame=0;
  if(pose){
   const phase=pose.elapsed/pose.duration;
-  if(pose.kind==='chargeShot'){
-   const im=heavyArcherImage('charge');
-   if(!im?.naturalWidth)return false;
-   const stage=pose.released?pose.stage:chargeStage(Math.max(pose.elapsed,(performance.now()-pose.startedAt)/1000));
-   const frame=pose.released?3:stage-1,unit=124*scale/(.85*218);
-   g.save();g.translate(x,y);g.scale(pose.dir,1);g.imageSmoothingEnabled=false;
-   g.drawImage(im,384*frame,0,384,256,-139*unit,-248*unit,384*unit,256*unit);
-   if(!pose.released){
-    for(let i=0;i<3+stage*2;i++){
-     const t=(pose.elapsed*1.8+i*.379)%1,side=i%2?1:-1;
-     g.globalAlpha=Math.sin(t*Math.PI)*.85;g.fillStyle=i%3?'#bd9875':['','#ffe764','#ff942d','#ff4740'][stage];
-     g.fillRect(side*(9+t*(18+stage*4)), -1-Math.sin(t*Math.PI)*(2+i%5),2+i%3,2);
-    }
-   }
-   g.restore();return true;
-  }
   if(pose.kind==='siegeMode'||pose.kind==='fiveVolley'||pose.kind==='lockOn'||pose.kind==='fragmentBloom'){
    const volley=pose.kind!=='siegeMode';
    const image=heavyArcherImage(pose.kind==='fragmentBloom'?'bloom':volley?'five':'siege');
@@ -853,7 +837,9 @@ function drawHeavyArcher(g,x,y,scale,walk,pose){
    g.drawImage(image,frame*384,0,384,256,-139*unit,-248*unit,384*unit,256*unit);
    g.restore();return true;
   }
-  if(pose.heavyShot!=null){
+  if(pose.kind==='chargeShot'){
+   view='basic';frame=pose.released?3:Math.min(1,Math.floor(pose.elapsed*8));
+  }else if(pose.heavyShot!=null){
    view=pose.heavyShot===2?'finish':'basic';
    frame=view==='finish'?Math.min(7,Math.floor(phase*8)):pose.heavyShot*4+Math.min(3,Math.floor(phase*4));
   }else{
@@ -875,7 +861,35 @@ function drawHeavyArcher(g,x,y,scale,walk,pose){
  const unit=124*scale/(.85*218);
  g.save();g.translate(x,y);g.scale(pose?.dir??p.dir,1);g.imageSmoothingEnabled=false;
  g.drawImage(image,frame*w,0,w,h,-w*unit/2,-(still?h:248)*unit,w*unit,h*unit);
+ if(pose?.kind==='chargeShot'&&!pose.released){
+  const stage=chargeStage(Math.max(pose.elapsed,(performance.now()-pose.startedAt)/1000));
+  g.scale(unit,unit);
+  drawBowCharge(g,pose.elapsed,stage);
+ }
  g.restore();return true;
+}
+
+function drawBowCharge(g,age,stage){
+ const color=['','#ffe259','#ff952c','#ff3c48'][stage];
+ g.strokeStyle=color;g.fillStyle=color;g.lineWidth=2+stage;
+ for(let i=0;i<stage+1;i++){
+  const t=(age*(.8+stage*.18)+i/(stage+1))%1;
+  g.globalAlpha=.85*Math.sin(Math.PI*t);
+  g.beginPath();
+  g.ellipse(60,-112,(1-t)*44+3,(1-t)*38+2,-.4,age*4+i,age*4+i+4.5);
+  g.stroke();
+ }
+ for(let i=0;i<6+stage*4;i++){
+  const t=(age*(1+stage*.18)+i*.618)%1,angle=i*2.4+age*.6;
+  g.globalAlpha=Math.sin(Math.PI*t);
+  g.fillRect(60+Math.cos(angle)*(1-t)*76,-112+Math.sin(angle)*(1-t)*48,3+t*4,2);
+ }
+ g.fillStyle='#caab83';
+ for(let i=0;i<4+stage*3;i++){
+  const t=(age*1.4+i*.414)%1;
+  g.globalAlpha=Math.sin(Math.PI*t)*.85;
+  g.fillRect((i%2?1:-1)*(12+t*(27+stage*8)),-2-Math.sin(Math.PI*t)*(6+i%9),4+i%3,2);
+ }
 }
 
 const shadowCrowDuration=2.6;

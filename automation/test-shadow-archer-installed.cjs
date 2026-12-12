@@ -189,11 +189,14 @@ async function verify(executablePath) {
      const source=stage===2?7:'KeyZ',count=projectiles.length;
      if(!withScholarInput(source,()=>castJobSkill('chargeShot')))throw Error('Charge start');
      action.elapsed=held;
+     hero(g,100,160,.85,0,action,false,false);
+     if(!frames.at(-1)[0].endsWith(custom.gender+'-basic.webp'))throw Error('Damaged charge pose');
+
      releaseScholarInput('KeyX');
      if(projectiles.length!==count||!skillLocksMovement())throw Error('Charge hold');
      releaseScholarInput(source);releaseScholarInput(source);
      const arrow=projectiles.at(-1);
-     if(projectiles.length!==count+1||arrow.chargeStage!==stage||arrow.amount!==basicPower()*multiplier||arrow.pierce!==Infinity)throw Error('Charge release '+held);
+     if(projectiles.length!==count+1||arrow.chargeStage!==stage||arrow.vx!==2520*arrow.dir||arrow.amount!==basicPower()*multiplier||arrow.pierce!==Infinity)throw Error('Charge release '+held);
     }
     action=null;
     const oldPower=basicPower();
