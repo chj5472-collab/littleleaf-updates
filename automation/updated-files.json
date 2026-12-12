@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "066edce57e35ff4cffdbbf699f038d439559ec48966d64cc3d1459e73a9b6e77",
+  "dist/adventurer.js": "0cbe8250e7563469d6ebbfb0daf321ab1d7fbc17e9cf5d14cdb665e7aa0ee995",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -241,14 +241,14 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "52476644f97a6cd29eb759ed46c843a21a2124f5d196f25d5c20f065e53f428a",
+  "dist/game.js": "09da057465840bd407f2575330fc9af8605ab7d2a6f8eb7be7653447f143b74d",
   "dist/index.html": "3739be90b9fa679a9e195f3d1e00a5bba18b707cdcfbdfa18ccd3742e6de6e37",
-  "dist/jobs-data.js": "432aa694d60d0f10d65f56afce4ae55d7eddf24416085dbb50d877550a7f5d78",
-  "dist/jobs.js": "50cecd84887606494fcda31768fc9ec3b115af63fdc8fd28656687a44f7139aa",
+  "dist/jobs-data.js": "7eaac527034a85f331801aac0296de99a1d89f216d1b38d9ee28b0bf8bae6f93",
+  "dist/jobs.js": "527ec98c3500d507cec48ca9280bc51de1129643d960e9083aa114c419872064",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "40699A9FE1282E29A2D73D1989DDA8141E60EDBA62C79523C6A174FE23D3122A",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
-  "dist/ui.js": "a83585e29979fe1038c7eb516f094db8adabfb1ef3506c44bb71c7d5e19ded87",
+  "dist/ui.js": "8a42cda592bc79ef2e900d966fb2edc8f5db8cbbe21070fbededbcc9f7107dee",
   "dist/assets/elemental-master/female-elementalVortex.webp": "EB0F105A712472D1FD486B377C01AD76E4EB4EED563086918AE1BD12DE8A77AF",
   "dist/assets/elemental-master/female-vortex-cutin.mp4": "17D76D1AFDA09B02824B83DCADA034A59A0AEA853A769262D27F83DC83CE550C",
   "dist/assets/elemental-master/icon-vortex.webp": "87A69863D0633824D5A452738CD12B067651A82BBE9CF04DFF680FF0C4A23704",
@@ -779,5 +779,6 @@
   "dist/assets/heavy-archer/bomb-arrow-1.webp": "a58854f2551fe5ef05665feff18b667a8c7fbe0c3503f5817ab885ba55a0a662",
   "dist/assets/heavy-archer/bomb-arrow-2.webp": "c9a2ad2dbf3884f027af7fda4eb3c6df1ed3b32d4a3142a6b16ba8499844495f",
   "dist/assets/heavy-archer/bomb-arrow-3.webp": "df10accb4e4ba605313c01176a5a76e412512fc7a6e33540d2c52ddffce161a7",
-  "dist/assets/heavy-archer/bomb-burst.webp": "54d1602c6ed77b48dccaec5dcf1f96498db73d2c4f3f20ce6f1e444e4f59e867"
+  "dist/assets/heavy-archer/bomb-burst.webp": "54d1602c6ed77b48dccaec5dcf1f96498db73d2c4f3f20ce6f1e444e4f59e867",
+  "dist/assets/heavy-archer/lock-on.webp": "c88d01b7301cd291a2ca5399b92bdb6697c392f86ca8305be7bec471fc2568b0"
 }

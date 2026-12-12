@@ -1139,6 +1139,19 @@ function siegeAim(dir,y,fallback){
  return {angle:Math.atan2(center-y,Math.abs(nearest.x-p.x)),level:false};
 }
 function applyHit(a){
+ if(a.kind==='lockOn'){
+  const x=p.x;
+  for(const target of a.targets){
+   if(!target.alive)continue;
+   const targetY=target.y-Math.min(40,monsterHitHeight(target)/2);
+   const y=Math.abs(target.y-p.y)<=1?targetY:p.y-40;
+   const angle=Math.atan2(targetY-y,target.x-x);
+   const dir=Math.sign(target.x-x)||a.dir;
+   shoot('arrow',dir,basicPower()*1.5,{lockRay:true,fieldOrigin:true,x,y,vx:7200*Math.cos(angle),vy:7200*Math.sin(angle)});
+   jobFX.push({kind:'lockBeam',x,y,angle,life:.16,max:.16});
+  }
+  fx('fiveFlash',x+a.dir*28,p.y-40,a.dir,.20);leafSound.play('heavyArrow');return;
+ }
  if(a.kind==='fiveVolley'){
   const x=a.resumeSiege?p.x:p.x+a.dir*28,y=p.y-91;
   const volleyAngle=-10*Math.PI/180;

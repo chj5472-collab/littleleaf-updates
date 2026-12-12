@@ -324,9 +324,18 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   const orb=projectiles.find(r=>r.kind===id&&!r.pulling&&r.life>0);
   if(orb){startVortexPull(orb);return true;}
  }
- if(!started||menuOpen||(action&&!canChain&&!(id==='fiveVolley'&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
+ if(!started||menuOpen||(action&&!canChain&&!((id==='fiveVolley'||id==='lockOn')&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='lockOn'){
+  const targets=mobs.filter(m=>m.alive&&m.x>=cam&&m.x<=cam+W&&m.y>=0&&m.y-monsterHitHeight(m)<=H)
+   .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,5);
+  if(!targets.length){msg('조준할 적이 없어요.');return false;}
+  const dir=Math.sign(targets[0].x-p.x)||p.dir;
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;
+  action={kind:id,dir,targets,elapsed:0,duration:1.24,impactAt:1,hit:false,resumeSiege:action?.kind==='siegeMode'?action:null};
+  leafSound.play('pierceDraw');return true;
+ }
  if(id==='fiveVolley'){
   if(!isHeavyArcher())return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
@@ -629,7 +638,7 @@ function addPlayerProjectile(shot){
    shot.bombPower=basicPower()*(1+.2*p.jobSkills.bombArrow)*(action?.kind==='siegeMode'||action?.resumeSiege?1.5:1);
   }
   shot.exitScreen=true;
-  if(!shot.rainColumn)shot.forwardOrigin??=p.x;
+  if(!shot.rainColumn&&!shot.lockRay)shot.forwardOrigin??=p.x;
  }
  const arc=shot.fighterThrow||shot.noviceThrow||shot.longbowThrow?44:0;
  shot.startLife=shot.life;
@@ -1071,6 +1080,21 @@ function drawRoar(){
  ctx.restore();
 }
 function drawJobCombat(){
+ if(action?.kind==='lockOn'&&!action.hit){
+  ctx.save();ctx.strokeStyle='#ff3535';ctx.lineWidth=2;
+  const radius=12+6*Math.max(0,1-action.elapsed*3);
+  for(const mob of action.targets){
+   if(!mob.alive)continue;
+   const x=mob.x,y=mob.y-monsterHitHeight(mob)/2;
+   ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);
+   for(let i=0;i<4;i++){
+    const dx=Math.cos(i*Math.PI/2),dy=Math.sin(i*Math.PI/2);
+    ctx.moveTo(x+dx*(radius-4),y+dy*(radius-4));ctx.lineTo(x+dx*(radius+5),y+dy*(radius+5));
+   }
+   ctx.stroke();ctx.fillStyle='#ffcccc';ctx.fillRect(x-1,y-1,3,3);
+  }
+  ctx.restore();
+ }
  drawElementalStatuses();
  if(elementalCasts.includes(action?.kind))drawElementCast(action);
  drawRoar();
@@ -1238,6 +1262,12 @@ function drawJobCombat(){
   const frame=t<.13?0:t<.33?1:t<.70?2:3;
   if(burst.naturalWidth){ctx.save();ctx.globalAlpha=frame===3?Math.max(0,(1-t)/.30):1;ctx.drawImage(burst,256*frame,0,256,256,f.x-124,f.y-124,248,248);ctx.restore();}
   continue;
+ }
+ if(f.kind==='lockBeam'){
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.angle);ctx.globalAlpha=1-t;
+  const length=Math.hypot(W,H)*Math.min(1,(t*f.max+.016)*7200/Math.hypot(W,H));
+  ctx.fillStyle='#ed6237';ctx.fillRect(0,-3,length,6);ctx.fillStyle='#fff5c4';ctx.fillRect(0,-1,length,2);
+  ctx.restore();continue;
  }
  if(f.kind==='fiveFlash'){
   const image=portraitLayer('five-flash','heavy-archer');

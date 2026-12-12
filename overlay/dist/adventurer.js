@@ -827,8 +827,8 @@ function drawHeavyArcher(g,x,y,scale,walk,pose){
  let view='side',frame=0;
  if(pose){
   const phase=pose.elapsed/pose.duration;
-  if(pose.kind==='siegeMode'||pose.kind==='fiveVolley'){
-   const volley=pose.kind==='fiveVolley';
+  if(pose.kind==='siegeMode'||pose.kind==='fiveVolley'||pose.kind==='lockOn'){
+   const volley=pose.kind!=='siegeMode';
    const image=heavyArcherImage(volley?'five':'siege');
    if(!image?.naturalWidth)return false;
    const frame=volley?(pose.elapsed<.12?0:pose.elapsed<.26?1:pose.elapsed<pose.impactAt?2:3):pose.elapsed<.28?0:pose.elapsed<.82?1:pose.elapsed<1.5?2:3;
