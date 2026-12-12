@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "9b80a1c716a467e4aee5ae23e1b6e0abf7846be6bcf53a14a9e4f107c49a42ac",
+  "dist/adventurer.js": "361c46092a2ef86dc23e4d0de5f394c74e73d52b7312b0e0e3c5e6c82d7bee8c",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -798,5 +798,11 @@
   "dist/assets/heavy-archer/male-charge.webp": "63dcb1d4b3be0e9ad32bc02aa2fe7961a45270e6a14a44660cd94f99dcfbdd35",
   "dist/assets/heavy-archer/charge-icon.webp": "2dce31fdcc78233e08c304e08e639b5fa8932cae88ca0387ec34a27bafdb6f77",
   "dist/assets/heavy-archer/male-charge-eight.webp": "8111503d688c7f81d73fb37717f8dee5beeb3f84e7c5d09483512da30eb9cc91",
-  "dist/assets/heavy-archer/female-charge-eight.webp": "cd36796974121f489e46ca6aa3358a90bdb38ddeb539b61c5d3bcae7061eec71"
+  "dist/assets/heavy-archer/female-charge-eight.webp": "cd36796974121f489e46ca6aa3358a90bdb38ddeb539b61c5d3bcae7061eec71",
+  "dist/assets/heavy-archer/male-charge-hold-1.webp": "84ef4d92087c6f476b2f4aae660475ea6b21496c233829c81c39f4baf6e23dec",
+  "dist/assets/heavy-archer/male-charge-hold-2.webp": "a553310c367c1d820c2ae55e1fb97e816c59beb5c445dff80f8aedf15b575af0",
+  "dist/assets/heavy-archer/male-charge-hold-3.webp": "40a477a77c5887732e8b7e4a71288f5fca05a5c2be0cc61979e6a75b47df4a8b",
+  "dist/assets/heavy-archer/female-charge-hold-1.webp": "65ce522425fbbce3896f0dfdab31bb209173c6b4da71e24b4532eb30c9b73c33",
+  "dist/assets/heavy-archer/female-charge-hold-2.webp": "9869f29af0b565b64c19836df99c74d0e4e521e834db2ff52228eae41e098766",
+  "dist/assets/heavy-archer/female-charge-hold-3.webp": "9ba961c4386b37cbabec21ecc9b0f2741bffa709ad227b67317376e17c260388"
 }

@@ -190,7 +190,12 @@ async function verify(executablePath) {
      if(!withScholarInput(source,()=>castJobSkill('chargeShot')))throw Error('Charge start');
      action.elapsed=held;
      hero(g,100,160,.85,0,action,false,false);
-     if(!frames.at(-1)[0].endsWith(custom.gender+'-charge-eight.webp'))throw Error('Charge motion atlas');
+     for(let i=0;i<8;i++){
+      const elapsed=(stage-1)*1.5+(i+.5)*1.5/8;
+      hero(g,100,160,.85,0,{...action,elapsed,startedAt:performance.now()},false,false);
+      const [src,sx]=frames.at(-1);
+      if(!src.endsWith(custom.gender+'-charge-hold-'+stage+'.webp')||sx!==256*i)throw Error('Charge hold frame '+stage+'/'+i);
+     }
 
      releaseScholarInput('KeyX');
      if(projectiles.length!==count||!skillLocksMovement())throw Error('Charge hold');

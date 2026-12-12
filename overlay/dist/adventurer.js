@@ -627,7 +627,7 @@ let nextPaladinBasic=0;
 let heavyBasicIndex=0;
 const heavyRestTimes=[0,.18,.36,.56,1.18,2.25,2.6,2.82];
 const heavySkillViews=['twinShot','keenEye','piercingShot','windStep','arrowRain'];
-const heavyViews=['front','side','walk','rock','punch','jump','basic','finish','rest','siege','five','bloom','charge-eight',...heavySkillViews];
+const heavyViews=['front','side','walk','rock','punch','jump','basic','finish','rest','siege','five','bloom','charge-eight','charge-hold-1','charge-hold-2','charge-hold-3',...heavySkillViews];
 const paladinPrayerDuration=2.4;
 const idleStillDuration=5;
 const weaponIdleMotionDuration=1;
@@ -845,7 +845,8 @@ function drawHeavyArcher(g,x,y,scale,walk,pose){
    }else{
     const age=Math.max(pose.elapsed,(performance.now()-pose.startedAt)/1000);
     const stage=chargeStage(age);
-    frame=(stage-1)*2+Math.floor((age-(stage-1)*1.5)*4)%2;
+    view='charge-hold-'+stage;
+    frame=Math.floor((age-(stage-1)*1.5)*8/1.5)%8;
    }
   }else if(pose.heavyShot!=null){
    view=pose.heavyShot===2?'finish':'basic';
