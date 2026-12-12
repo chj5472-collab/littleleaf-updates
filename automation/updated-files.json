@@ -1,5 +1,5 @@
 {
-  "dist/adventurer.js": "a23f4117d86fa0e95c782145354bbd826557b343ab9b9ca9293d58f491bae4c2",
+  "dist/adventurer.js": "9b80a1c716a467e4aee5ae23e1b6e0abf7846be6bcf53a14a9e4f107c49a42ac",
   "dist/assets/cardBarrage.webp": "4B2393744781E47927AA641D2289617D8771B4B5828FE78DC81DBC8B9E23E1F8",
   "dist/assets/cardCyclone.webp": "10F05D8562FF77A803A8662A9DD72AAF6604DF0EFA9CE824A880FDD02022A2B6",
   "dist/assets/cardOrbit.webp": "85FC4A3C46B87219156F07D9361E6CE9A6657F8177EB310BB9033CA1149B66A1",
@@ -796,5 +796,7 @@
   "dist/assets/heavy-archer/charge-3.webp": "a78f67e5f2e5add24c5c0f9b4b56039785c86393e030c72b1fc30bbe0f489c66",
   "dist/assets/heavy-archer/charge-2.webp": "d2b8e08e7a62f8f54c326e515bc319062509e827d851e1b73c97ec1e46ef24b5",
   "dist/assets/heavy-archer/male-charge.webp": "63dcb1d4b3be0e9ad32bc02aa2fe7961a45270e6a14a44660cd94f99dcfbdd35",
-  "dist/assets/heavy-archer/charge-icon.webp": "2dce31fdcc78233e08c304e08e639b5fa8932cae88ca0387ec34a27bafdb6f77"
+  "dist/assets/heavy-archer/charge-icon.webp": "2dce31fdcc78233e08c304e08e639b5fa8932cae88ca0387ec34a27bafdb6f77",
+  "dist/assets/heavy-archer/male-charge-eight.webp": "8111503d688c7f81d73fb37717f8dee5beeb3f84e7c5d09483512da30eb9cc91",
+  "dist/assets/heavy-archer/female-charge-eight.webp": "cd36796974121f489e46ca6aa3358a90bdb38ddeb539b61c5d3bcae7061eec71"
 }

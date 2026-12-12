@@ -190,7 +190,7 @@ async function verify(executablePath) {
      if(!withScholarInput(source,()=>castJobSkill('chargeShot')))throw Error('Charge start');
      action.elapsed=held;
      hero(g,100,160,.85,0,action,false,false);
-     if(!frames.at(-1)[0].endsWith(custom.gender+'-basic.webp'))throw Error('Damaged charge pose');
+     if(!frames.at(-1)[0].endsWith(custom.gender+'-charge-eight.webp'))throw Error('Charge motion atlas');
 
      releaseScholarInput('KeyX');
      if(projectiles.length!==count||!skillLocksMovement())throw Error('Charge hold');
