@@ -1081,8 +1081,8 @@ function drawRoar(){
 }
 function drawJobCombat(){
  if(action?.kind==='lockOn'&&!action.hit){
-  ctx.save();ctx.strokeStyle='#ff3535';ctx.lineWidth=2;
-  const radius=12+6*Math.max(0,1-action.elapsed*3);
+  ctx.save();ctx.strokeStyle='#ff3535';ctx.lineWidth=4;
+  const radius=17+8*Math.max(0,1-action.elapsed*3);
   for(const mob of action.targets){
    if(!mob.alive)continue;
    const x=mob.x,y=mob.y-monsterHitHeight(mob)/2;
@@ -1091,7 +1091,7 @@ function drawJobCombat(){
     const dx=Math.cos(i*Math.PI/2),dy=Math.sin(i*Math.PI/2);
     ctx.moveTo(x+dx*(radius-4),y+dy*(radius-4));ctx.lineTo(x+dx*(radius+5),y+dy*(radius+5));
    }
-   ctx.stroke();ctx.fillStyle='#ffcccc';ctx.fillRect(x-1,y-1,3,3);
+   ctx.stroke();ctx.fillStyle='#ffcccc';ctx.fillRect(x-2,y-2,4,4);
   }
   ctx.restore();
  }
@@ -1265,8 +1265,8 @@ function drawJobCombat(){
  }
  if(f.kind==='lockBeam'){
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.angle);ctx.globalAlpha=1-t;
-  const length=Math.hypot(W,H)*Math.min(1,(t*f.max+.016)*7200/Math.hypot(W,H));
-  ctx.fillStyle='#ed6237';ctx.fillRect(0,-3,length,6);ctx.fillStyle='#fff5c4';ctx.fillRect(0,-1,length,2);
+  const length=Math.max(0,Math.hypot(f.arrow.x-f.x,f.arrow.y-f.y)-128);
+  ctx.fillStyle='#ed6237';ctx.fillRect(0,-6,length,12);ctx.fillStyle='#ffb663';ctx.fillRect(0,-4,length,8);ctx.fillStyle='#fff5c4';ctx.fillRect(0,-2,length,4);
   ctx.restore();continue;
  }
  if(f.kind==='fiveFlash'){

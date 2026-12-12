@@ -1147,15 +1147,15 @@ function applyHit(a){
    const y=Math.abs(target.y-p.y)<=1?targetY:p.y-40;
    const angle=Math.atan2(targetY-y,target.x-x);
    const dir=Math.sign(target.x-x)||a.dir;
-   shoot('arrow',dir,basicPower()*1.5,{lockRay:true,fieldOrigin:true,x,y,vx:7200*Math.cos(angle),vy:7200*Math.sin(angle)});
-   jobFX.push({kind:'lockBeam',x,y,angle,life:.16,max:.16});
+   shoot('arrow',dir,basicPower()*1.5,{lockRay:true,heavyArt:'heavy-arrow',fieldOrigin:true,x,y,vx:7200*Math.cos(angle),vy:7200*Math.sin(angle)});
+   jobFX.push({kind:'lockBeam',x,y,angle,arrow:projectiles.at(-1),life:.22,max:.22});
   }
   fx('fiveFlash',x+a.dir*28,p.y-40,a.dir,.20);leafSound.play('heavyArrow');return;
  }
  if(a.kind==='fiveVolley'){
-  const x=a.resumeSiege?p.x:p.x+a.dir*28,y=p.y-91;
+  const x=p.x,y=p.y-91;
   const volleyAngle=-10*Math.PI/180;
-  const aim=a.resumeSiege?siegeAim(a.dir,y,volleyAngle):{angle:volleyAngle,level:false};
+  const aim=siegeAim(a.dir,y,volleyAngle);
   for(const degrees of [-6,-3,0,3,6]){
    const angle=Math.max(-Math.PI/2+.001,Math.min(Math.PI/2-.001,aim.angle+degrees*Math.PI/180));
    const launchY=aim.level?p.y-63:y;
@@ -2452,7 +2452,7 @@ function drawAdventureObjects(){drawJobCombat();
  if(r.heavyArt||r.bombPower){
   const image=portraitLayer(r.bombPower?'bomb-arrow-3':r.heavyArt,'heavy-archer');
   if(image?.naturalWidth){
-   const width=r.heavyArt==='siege-arrow'?208:r.heavyArt==='heavy-arrow'?146:54,height=width*image.naturalHeight/image.naturalWidth;
+   const width=r.lockRay?184:r.heavyArt==='siege-arrow'?208:r.heavyArt==='heavy-arrow'?146:54,height=width*image.naturalHeight/image.naturalWidth;
    ctx.save();ctx.translate(r.x,r.y);ctx.rotate(Math.atan2(r.vy||0,r.vx));
    ctx.drawImage(image,-width,-height/2,width,height);ctx.restore();
   }
