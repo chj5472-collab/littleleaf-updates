@@ -127,7 +127,7 @@ async function verify(executablePath) {
   for(const gender of ['male','female']){
    await page.evaluate(gender=>{
     custom.gender=gender;p.job='archer';p.secondJob=null;p.level=60;
-    p.map=KING_WELCOME;p.kingTokens=KING_TOKEN_GOAL;openMenu('secondJob');
+    loadMap(KING_WELCOME);p.kingTokens=KING_TOKEN_GOAL;openMenu('secondJob');
    },gender);
    const card=page.locator('#chooseHeavyArcher');
    await card.locator('img').evaluate(img=>img.decode());
@@ -135,7 +135,7 @@ async function verify(executablePath) {
    await page.waitForFunction(()=>isHeavyArcher()&&p.equipment.weapon==='longbow'&&!menuOpen&&!window.leafLoading);
    await page.evaluate(async()=>{
     const views=['front','side','walk','jump','rock','punch'];
-    await Promise.all(views.map(view=>heavyArcherImage(view).decode()));
+    await Promise.all(heavyViews.map(view=>heavyArcherImage(view).decode()));
     const g=document.createElement('canvas').getContext('2d'),frames=[];
     g.drawImage=(image,...args)=>frames.push([image.src,args[0]]);
     p.vy=0;adventurerLandingTime=0;weaponIdleTime=0;
@@ -182,7 +182,7 @@ async function verify(executablePath) {
     if(!frames.at(-1)[0].endsWith('-siege.webp')||frames.at(-1)[1]!==1152)throw Error('Siege release frame');
     for(let i=0;i<87;i++)update(.02);
     if(!action?.waiting||action.elapsed!==0)throw Error('Siege auto reload');
-    hit();if(action.waiting)throw Error('Second manual siege attack');
+    hit();if(action.waiting)throw Error('Second manual siege attack '+JSON.stringify({hp:p.hp,vy:p.vy,menuOpen,loading:window.leafLoading,started}));
     if(!castJobSkill('siegeMode')||skillLocksMovement())throw Error('Siege cancel');
     for(const [held,stage,multiplier] of [[0,1,1.5],[1.499,1,1.5],[1.5,2,3],[2.999,2,3],[3,3,5]]){
      action=null;cool=0;jobCooldowns.chargeShot=0;p.mp=maxMP();
