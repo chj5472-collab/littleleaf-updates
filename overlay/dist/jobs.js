@@ -327,6 +327,12 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain)||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='fiveVolley'){
+  if(!isHeavyArcher())return false;
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;
+  action={kind:id,dir:p.dir,elapsed:0,duration:.65,impactAt:.40,hit:false};
+  leafSound.play('pierceDraw');return true;
+ }
  if(id==='siegeMode'){
   if(!isHeavyArcher()||p.equipment.weapon!=='longbow'||p.vy!==0||p.hp<=0)return false;
   action={kind:id,dir:p.dir,elapsed:0,duration:1.72,impactAt:1.5,hit:false};
@@ -617,7 +623,8 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
 function addPlayerProjectile(shot){
  if(isHeavyArcher()&&(shot.kind==='arrow'||shot.kind==='piercing')){
   shot.pierce=Infinity;
-  shot.forwardOrigin??=p.x;
+  shot.exitScreen=true;
+  if(!shot.rainColumn)shot.forwardOrigin??=p.x;
  }
  const arc=shot.fighterThrow||shot.noviceThrow||shot.longbowThrow?44:0;
  shot.startLife=shot.life;
@@ -964,7 +971,10 @@ function advanceCrossfire(wave,dt){
  }
 }
 function updateJobCombat(dt){shadowEnchantTime=Math.max(0,shadowEnchantTime-dt);if(p.spiralDebt)p.spiralDebt=Math.max(0,p.spiralDebt-dt);tickSeasonCrown(dt);tickElementalStatuses(dt);updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='blackShade')advanceApparition(f,dt);if(f.elementFx)advanceElementFx(f,dt);if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
- if(e.kind==='ironRound')detonateIronRound(e);if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
+ if(e.kind==='ironRound')detonateIronRound(e);if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='heavyRainArrow'){
+ const x=e.target.x,y=e.target.y-242;
+ shoot('arrow',e.dir,e.amount,{x,y,vx:0,vy:715,rainColumn:true,heavyArt:'arrow',fieldOrigin:true,gold:e.gold});
+}if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
 function incomingDamage(raw){const damage=Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));if(isPaladin()&&holyState.barrier>0){const absorbed=Math.min(damage,holyState.barrier);holyState.barrier-=absorbed;return damage-absorbed;}if(!druidDewRank()||typeof dewBarrier==='undefined')return damage;const absorbed=Math.min(damage,dewBarrier);dewBarrier-=absorbed;return damage-absorbed;}
 function redlineSheet(page){
  return portraitLayer(page?'redline-wave-'+page:'redline-wave','projectiles');
@@ -1210,6 +1220,11 @@ function drawJobCombat(){
  if(f.kind==='iceShatter'){
   const frame=Math.min(4,Math.floor(t*5));
   drawMageSpellArt('ice-shield-burst',frame,f.x,f.y,(158+150*t*t)*fieldArtScale.player);continue;
+ }
+ if(f.kind==='fiveFlash'){
+  const image=portraitLayer('five-flash','heavy-archer');
+  if(image.naturalWidth){ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);ctx.globalAlpha=1-t;ctx.drawImage(image,-12,-34,52+18*t,48);ctx.restore();}
+  continue;
  }
  if(f.kind==='backstepDust'||f.kind.startsWith('pierce')||f.kind.startsWith('doubleShot')||f.kind==='sharpEyes'||f.kind.startsWith('targetRain')){drawArcherEffect(f,t);continue;}
  if(f.kind.startsWith('water')){drawWaterEffect(f,t);continue;}

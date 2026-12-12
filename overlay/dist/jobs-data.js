@@ -79,6 +79,7 @@ const JOB_SKILLS={
  spiralVolley:{name:'그림자 회전사격',icon:'shadow-archer/step-icon',min:30,max:1,type:'active',mp:22,cd:9,desc:()=>'도약하며 두 바퀴 회전하고 회전당 추적 화살 20발을 발사합니다. 화살 한 발당 공격력 25%. 그림자 화살 강화 중에는 명중 시 두 발로 분열합니다.'},
  shadowEnchant:{name:'그림자 화살',icon:'shadow-archer/enchanted-arrow',min:30,max:1,type:'active',mp:15,cd:15,desc:()=>'10초간 기본공격 또는 회전사격 화살이 명중하면 그림자 화살 2개가 다른 적을 추적합니다. 분열 화살 한 발은 원래 화살 피해의 60%.'},
  blackShade:{name:'검은 그림자',icon:'shadow-archer/shade-icon',min:30,max:5,type:'passive',desc:r=>'강화 화살과 분열 화살이 명중할 때마다 대상에게 어둠 1스택. 5스택에서 그림자가 공격력 '+(80+20*r)+'% 피해를 줍니다. 만렙 시 공격력 +10%.'},
+ fiveVolley:{name:'오연사',icon:'heavy-archer/five-flash',min:30,max:1,type:'active',mp:8,cd:4,desc:()=>'전방 위쪽으로 관통 화살 다섯 발을 동시에 발사합니다. 화살 한 발당 공격력 100% 피해를 줍니다.'},
  siegeMode:{name:'시즈모드',icon:'heavy-archer/siege-icon',min:30,max:1,type:'active',mp:0,cd:0,desc:()=>'장궁을 땅에 고정하고 1.5초 동안 장전한 뒤 공격력 300%의 대형 화살을 한 발 발사합니다. 장전과 사격을 반복하며, 스킬을 다시 누르면 해제합니다.'},
  heavyPierce:{name:'관통 화살',icon:'heavy-archer/siege-icon',min:30,max:1,type:'passive',desc:()=>'헤비아처의 모든 화살이 경로에 있는 적을 관통합니다.'},
  shadowStep:{name:'그림자 걸음',icon:'shadow-archer/step-icon',min:30,max:1,type:'passive',desc:()=>'일반 점프 후 공중에서 점프를 한 번 더 누르면 그림자 발판을 딛고 다시 도약합니다.'},
@@ -203,7 +204,7 @@ function rhythmRank(){return isBladeDancer()?p.jobSkills?.bladeRhythm||0:0;}
 function gainBladeRhythm(){if(rhythmRank())p.bladeStacks=Math.min(20,(p.bladeStacks||0)+1);}
 function rhythmBonus(){const rank=rhythmRank();return rank?(p.bladeStacks||0)+(rank===5?10:0):0;}
 function spiralCharges(){return 3-Math.ceil((p.spiralDebt||0)/spiralRechargeSeconds);}
-function advancementSkills(){if(isHeavyArcher())return ['siegeMode','heavyPierce'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function advancementSkills(){if(isHeavyArcher())return ['siegeMode','fiveVolley','heavyPierce'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
  if(isShadowArcher()&&p.level>=30)return 1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.shadowEnchant||0)-(p.jobSkills?.blackShade||0)-(p.jobSkills?.spiralVolley||0)-(p.jobSkills?.abyssPiercer||0)-(p.jobSkills?.crowStrike||0)-(p.jobSkills?.moonHunt||0)-(p.jobSkills?.shadowLegion||0);
  if(isPaladin()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.holyShard||0)-(p.jobSkills?.holyShield||0)-(p.jobSkills?.holyOrb||0)-(p.jobSkills?.gungnir||0)-(p.jobSkills?.archangel||0));
@@ -247,7 +248,7 @@ if(isQiMaster()){
  p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
  if(qiPoints()<0)initQiRanks();
 }
-if(isHeavyArcher()&&p.level>=30)Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1});
+if(isHeavyArcher()&&p.level>=30)Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1});
 if(isShadowArcher()&&p.level>=30)p.jobSkills.shadowStep=1;
 if(isPaladin()&&p.level>=30)p.jobSkills.holySword=1;
 if(isBladeDancer()&&p.level>=30)p.jobSkills.bladeFlurry=1;

@@ -390,6 +390,10 @@ function castArrowRain(rank,power,dir,gold=false,blue=false){
   const flight=.28;
   for(let wave=0;wave<2;wave++){
    const delay=duration+wave*.22;
+   if(isHeavyArcher()){
+    jobEvents.push({kind:'heavyRainArrow',target,dir,gold,delay:delay-flight,amount:power*(.9+.18*rank)/2});
+    continue;
+   }
    jobFX.push({kind:'targetRain',target,gold,blue,life:delay,max:delay,flight});
    jobEvents.push({kind:'targetRainHit',pierces:isHeavyArcher(),target,gold,blue,delay,dir,amount:power*(.9+.18*rank)/2});
   }
