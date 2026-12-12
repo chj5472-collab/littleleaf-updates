@@ -1146,14 +1146,14 @@ function applyHit(a){
   for(const degrees of [-6,-3,0,3,6]){
    const angle=Math.max(-Math.PI/2+.001,Math.min(Math.PI/2-.001,aim.angle+degrees*Math.PI/180));
    const launchY=aim.level?p.y-63:y;
-   shoot('arrow',a.dir,basicPower(),{heavyArt:'heavy-arrow',fieldOrigin:true,x,y:launchY,vx:a.dir*940*Math.cos(angle),vy:940*Math.sin(angle)});
+   shoot('arrow',a.dir,basicPower(),{heavyArt:'heavy-arrow',fieldOrigin:true,x,y:launchY,vx:a.dir*1410*Math.cos(angle),vy:1410*Math.sin(angle)});
   }
   fx('fiveFlash',x,aim.level?p.y-63:y,a.dir,.22);leafSound.play('heavyArrow');return;
  }
  if(a.kind==='siegeMode'){
   const {angle}=siegeAim(a.dir,p.y-63,0);
   shoot('arrow',a.dir,basicPower()*3,{heavyArt:'siege-arrow',fieldOrigin:true,forwardOrigin:p.x,
-   x:p.x,y:p.y-63,vx:a.dir*1100*Math.cos(angle),vy:1100*Math.sin(angle),life:1.2});
+   x:p.x,y:p.y-63,vx:a.dir*1650*Math.cos(angle),vy:1650*Math.sin(angle),life:1.2});
   leafSound.play('heavyArrow');return;
  }
  if(a.heavyShot!=null){
@@ -1161,7 +1161,7 @@ function applyHit(a){
   heavyBasicIndex=(a.heavyShot+1)%3;
   shoot('arrow',a.dir,damage('basic')*(strong?2:1),{
    heavyArt:strong?'heavy-arrow':'arrow',fieldOrigin:true,forwardOrigin:p.x,
-   x:p.x+a.dir*36,y:p.y-(strong?69:75),vx:a.dir*(strong?1050:860)
+   x:p.x+a.dir*36,y:p.y-(strong?69:75),vx:a.dir*(strong?1575:1290)
   });
   leafSound.play(strong?'heavyArrow':'bowRelease');return;
  }
