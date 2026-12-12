@@ -579,7 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3'].map(v=>portraitLayer(v,'heavy-archer')));
+  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3','bloom-seed','bloom-open','bloom-bomb','bloom-impact','bloom-fire0','bloom-fire1'].map(v=>portraitLayer(v,'heavy-archer')));
   if(isShadowArcher())images.push(...['gather','ignition','eruption','afterglow',...Array.from({length:4},(_,i)=>['move','summon','skill'].map(s=>i+'-'+s)).flat()].map(k=>portraitLayer(k,'shadow-legion')));
   if(isShadowArcher())images.push(...['hunt-wire','hunt-lodged','hunt-burst','hunt-smoke','flock-marker',...Array.from({length:5},(_,i)=>'dive-crow-'+i),'step-pad','great-arrow','great-impact','enchanted-arrow','split-flash','dark-marks',custom.gender+'-apparition'].map(v=>portraitLayer(v,'shadow-archer')),...shadowViews.map(shadowArcherImage),...['flight','impact'].map(v=>portraitLayer('arrow-'+v,'shadow-archer')));
   if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer','holySword','holyShield','holyOrb',...paladinBasicViews].map(paladinImage),portraitLayer('holy-fx','paladin'),portraitLayer('sword-fx','paladin'),portraitLayer('orb-loop','paladin'),...gungnirImages.map(id=>portraitLayer(id,'paladin')),...archImages());
@@ -1138,7 +1138,62 @@ function siegeAim(dir,y,fallback){
  const center=nearest.y-monsterHitHeight(nearest)/2;
  return {angle:Math.atan2(center-y,Math.abs(nearest.x-p.x)),level:false};
 }
+function bloomDamage(r,power,radius,height){
+ for(const mob of mobs){
+  if(mob.alive&&Math.abs(mob.x-r.x)<=radius+monsterHitHalfWidth(mob,monsterHitHeight(mob))&&
+     mob.y>=r.y-height&&mob.y-monsterHitHeight(mob)<=r.y+3)damageMob(mob,'fragmentBloom',r.dir,power,0,false);
+ }
+}
+function advanceBloom(r,dt){
+ const gravity=900;
+ if(r.bloom==='fire'){
+  r.life=Math.max(0,r.life-dt);
+  const ticks=Math.min(8,Math.floor((4-r.life+.000001)*2));
+  while(r.ticks<ticks){r.ticks++;bloomDamage(r,r.amount*.30,59,28);}
+  return;
+ }
+ if(r.bloom==='open'){r.life-=dt;return;}
+ const t=r.bloom==='seed'?Math.min(dt,-r.vy/gravity):dt;
+ const x=r.x+r.vx*t,y=r.y+r.vy*t+gravity*t*t/2;
+ if(r.bloom==='bomb'){
+  let floor=GROUND;
+  for(const b of platforms){
+   if(b.y<r.y||b.y>y||b.y>=floor)continue;
+   const at=2*(b.y-r.y)/(r.vy+Math.sqrt(r.vy*r.vy+2*gravity*(b.y-r.y))||1);
+   const hitX=r.x+r.vx*at;
+   if(hitX>=b.x&&hitX<=b.x+b.w)floor=b.y;
+  }
+  if(y>=floor){
+   const fall=Math.max(0,floor-r.y);
+   const at=2*fall/(r.vy+Math.sqrt(r.vy*r.vy+2*gravity*fall)||1);
+   r.x+=r.vx*at;r.y=floor;r.bloom='fire';r.life=4;r.ticks=0;
+   bloomDamage(r,r.amount*1.2+(r.bombPower||0),90,68);leafSound.play('bombBurst');return;
+  }
+ }
+ r.x=x;r.y=y;r.vy+=gravity*t;
+ if(r.bloom==='seed'&&r.vy>=-.000001){
+  r.bloom='open';r.life=.18;leafSound.play('bowRelease');
+  for(let i=0;i<6;i++)projectiles.push({kind:'fragmentBloom',bloom:'bomb',x,y,dir:r.dir,vx:r.dir*(-170+i*95),vy:45+Math.abs(i-2.5)*14,amount:r.amount,bombPower:i===0?r.bombPower:0,life:1});
+ }
+}
+function drawBloom(r){
+ let name=r.bloom,width=72,grounded=false;
+ if(name==='fire'){
+  const age=4-r.life;name=age<.22?'impact':Math.floor(age*8)%2?'fire1':'fire0';width=age<.22?180:118;grounded=true;
+ }else if(name==='bomb')width=26;
+ const image=portraitLayer('bloom-'+name,'heavy-archer');
+ if(!image?.naturalWidth)return;
+ const h=width*image.naturalHeight/image.naturalWidth;
+ ctx.save();ctx.translate(r.x,r.y);
+ if(name==='seed'){ctx.scale(r.dir,1);ctx.rotate(Math.atan2(r.vy,Math.abs(r.vx))+.55);}
+ if(grounded&&r.life<.25)ctx.globalAlpha=r.life*4;
+ ctx.drawImage(image,-width/2,grounded?-h:-h/2,width,h);ctx.restore();
+}
 function applyHit(a){
+ if(a.kind==='fragmentBloom'){
+  shoot('arrow',a.dir,basicPower(),{bloom:'seed',fieldOrigin:true,x:p.x+a.dir*35,y:p.y-77,vx:a.dir*400,vy:-600});
+  leafSound.play('heavyArrow');return;
+ }
  if(a.kind==='lockOn'){
   const x=p.x;
   for(const target of a.targets){
@@ -1467,7 +1522,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
 if(ringCast)tickBladeRing(ringCast);
 if(action?.motion&&!kingFight?.sticky)moveFighterAttack(action);
 if(!(action?.kind==='groundUpper'&&action.target?.king&&action.dragX!=null&&!action.finished)&&!(action?.kind==='abyssGrasp'&&action.elapsed>=graspWindup&&action.victims.some(v=>v.m.king&&v.m.alive)))updateKingAttacks(kingFight?.king?.frostUntil>time?dt*.55:dt);
-for(const r of projectiles){if(r.kind==='shadowLegion'){advanceLegion(r,dt);continue;}if(r.kind==='crowFlock'){advanceCrowFlock(r,dt);continue;}if(r.kind==='greatArrow'){advanceGreatArrow(r,dt);continue;}if(r.kind==='shadeSeeker'||r.kind==='spinArrow'){advanceShadeSeeker(r,dt);continue;}if(r.kind==='yokaiFlame'){updateYokaiProjectile(r,dt);continue;}if(r.kind==='homingMissile'){updateBreakerMissile(r,dt);continue;}if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'||r.kind==='cycloneShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;if(r.exitScreen&&r.life<=dt){r.startLife+=1;r.life+=1;}
+for(const r of projectiles){if(r.bloom){advanceBloom(r,dt);continue;}if(r.kind==='shadowLegion'){advanceLegion(r,dt);continue;}if(r.kind==='crowFlock'){advanceCrowFlock(r,dt);continue;}if(r.kind==='greatArrow'){advanceGreatArrow(r,dt);continue;}if(r.kind==='shadeSeeker'||r.kind==='spinArrow'){advanceShadeSeeker(r,dt);continue;}if(r.kind==='yokaiFlame'){updateYokaiProjectile(r,dt);continue;}if(r.kind==='homingMissile'){updateBreakerMissile(r,dt);continue;}if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'||r.kind==='cycloneShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;if(r.exitScreen&&r.life<=dt){r.startLife+=1;r.life+=1;}
  r.life-=dt;
  if((r.gold||r.bluePierce)&&r.kind==='piercing'&&r.life>0){
   const age=r.startLife-r.life;
@@ -2404,6 +2459,7 @@ function drawAdventureObjects(){drawJobCombat();
  if(typeof drawYokaiEffects==='function')drawYokaiEffects();
  const marked=new Set();
  for(const projectile of projectiles){
+ if(projectile.bloom){drawBloom(projectile);continue;}
  if(projectile.kind==='yokaiFlame'){drawYokaiProjectile(projectile);continue;}
  if(projectile.kind==='homingMissile'){
   const m=projectile.target;

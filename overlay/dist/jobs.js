@@ -324,9 +324,14 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   const orb=projectiles.find(r=>r.kind===id&&!r.pulling&&r.life>0);
   if(orb){startVortexPull(orb);return true;}
  }
- if(!started||menuOpen||(action&&!canChain&&!((id==='fiveVolley'||id==='lockOn')&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
+ if(!started||menuOpen||(action&&!canChain&&!((id==='fiveVolley'||id==='lockOn'||id==='fragmentBloom')&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='fragmentBloom'){
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;
+  action={kind:id,dir:p.dir,elapsed:0,duration:.76,impactAt:.48,hit:false,resumeSiege:action?.kind==='siegeMode'?action:null};
+  leafSound.play('pierceDraw');return true;
+ }
  if(id==='lockOn'){
   const targets=mobs.filter(m=>m.alive&&m.x>=cam&&m.x<=cam+W&&m.y>=0&&m.y-monsterHitHeight(m)<=H)
    .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,5);

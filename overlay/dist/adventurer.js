@@ -627,7 +627,7 @@ let nextPaladinBasic=0;
 let heavyBasicIndex=0;
 const heavyRestTimes=[0,.18,.36,.56,1.18,2.25,2.6,2.82];
 const heavySkillViews=['twinShot','keenEye','piercingShot','windStep','arrowRain'];
-const heavyViews=['front','side','walk','rock','punch','jump','basic','finish','rest','siege','five',...heavySkillViews];
+const heavyViews=['front','side','walk','rock','punch','jump','basic','finish','rest','siege','five','bloom',...heavySkillViews];
 const paladinPrayerDuration=2.4;
 const idleStillDuration=5;
 const weaponIdleMotionDuration=1;
@@ -827,9 +827,9 @@ function drawHeavyArcher(g,x,y,scale,walk,pose){
  let view='side',frame=0;
  if(pose){
   const phase=pose.elapsed/pose.duration;
-  if(pose.kind==='siegeMode'||pose.kind==='fiveVolley'||pose.kind==='lockOn'){
+  if(pose.kind==='siegeMode'||pose.kind==='fiveVolley'||pose.kind==='lockOn'||pose.kind==='fragmentBloom'){
    const volley=pose.kind!=='siegeMode';
-   const image=heavyArcherImage(volley?'five':'siege');
+   const image=heavyArcherImage(pose.kind==='fragmentBloom'?'bloom':volley?'five':'siege');
    if(!image?.naturalWidth)return false;
    const frame=volley?(pose.elapsed<.12?0:pose.elapsed<.26?1:pose.elapsed<pose.impactAt?2:3):pose.elapsed<.28?0:pose.elapsed<.82?1:pose.elapsed<1.5?2:3;
    const unit=124*scale/(.85*218);
