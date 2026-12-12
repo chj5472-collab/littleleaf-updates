@@ -1121,26 +1121,29 @@ function drawShadowArrowFx(view,frame,x,y,angle,width){
 function siegeAim(dir,y,fallback){
  let nearest=null,distance=Infinity;
  for(const mob of mobs){
-  if(!mob.alive||(mob.x-p.x)*dir<=0||(mob.base??mob.y)>=p.y-1)continue;
-  const center=mob.y-monsterHitHeight(mob)/2;
-  const d=Math.hypot(mob.x-p.x,center-p.y);
-  if(center<y&&d<distance){distance=d;nearest={x:mob.x,y:center};}
+  if(!mob.alive||(mob.x-p.x)*dir<=0)continue;
+  const d=Math.hypot(mob.x-p.x,mob.y-p.y);
+  if(d<distance){distance=d;nearest=mob;}
  }
- return nearest?Math.atan2(nearest.y-y,Math.abs(nearest.x-p.x)):fallback;
+ if(!nearest)return {angle:fallback,level:false};
+ if(Math.abs((nearest.base??nearest.y)-p.y)<=1)return {angle:0,level:true};
+ const center=nearest.y-monsterHitHeight(nearest)/2;
+ return {angle:Math.atan2(center-y,Math.abs(nearest.x-p.x)),level:false};
 }
 function applyHit(a){
  if(a.kind==='fiveVolley'){
   const x=a.resumeSiege?p.x:p.x+a.dir*28,y=p.y-91;
   const volleyAngle=-10*Math.PI/180;
-  const center=a.resumeSiege?siegeAim(a.dir,y,volleyAngle):volleyAngle;
+  const aim=a.resumeSiege?siegeAim(a.dir,y,volleyAngle):{angle:volleyAngle,level:false};
   for(const degrees of [-6,-3,0,3,6]){
-   const angle=Math.max(-Math.PI/2+.001,Math.min(Math.PI/2-.001,center+degrees*Math.PI/180));
-   shoot('arrow',a.dir,basicPower(),{heavyArt:'heavy-arrow',fieldOrigin:true,x,y,vx:a.dir*940*Math.cos(angle),vy:940*Math.sin(angle)});
+   const angle=aim.level?0:Math.max(-Math.PI/2+.001,Math.min(Math.PI/2-.001,aim.angle+degrees*Math.PI/180));
+   const launchY=aim.level?p.y-63+degrees:y;
+   shoot('arrow',a.dir,basicPower(),{heavyArt:'heavy-arrow',fieldOrigin:true,x,y:launchY,vx:a.dir*940*Math.cos(angle),vy:940*Math.sin(angle)});
   }
-  fx('fiveFlash',x,y,a.dir,.22);leafSound.play('heavyArrow');return;
+  fx('fiveFlash',x,aim.level?p.y-63:y,a.dir,.22);leafSound.play('heavyArrow');return;
  }
  if(a.kind==='siegeMode'){
-  const angle=siegeAim(a.dir,p.y-63,0);
+  const {angle}=siegeAim(a.dir,p.y-63,0);
   shoot('arrow',a.dir,basicPower()*3,{heavyArt:'siege-arrow',fieldOrigin:true,forwardOrigin:p.x,
    x:p.x,y:p.y-63,vx:a.dir*1100*Math.cos(angle),vy:1100*Math.sin(angle),life:1.2});
   leafSound.play('heavyArrow');return;
