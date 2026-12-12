@@ -1217,6 +1217,13 @@ const leafSound=(()=>{
    lowImpact(at+.09,.46,128,412,.074);
    noiseBurst(at+.15,.23,1070,.085,'bandpass');return;
   }
+  if(name==='bombCharge'){
+   lowImpact(at,.10,620,940,.07);lowImpact(at+.07,.14,900,1460,.08);return;
+  }
+  if(name==='bombBurst'){
+   noiseBurst(at,.065,2900,.32,'highpass');lowImpact(at,.32,170,43,.40);
+   noiseBurst(at+.02,.31,850,.26,'lowpass');noiseBurst(at+.10,.15,2400,.10,'bandpass');return;
+  }
   if(name==='heavyArrow'){
    noiseBurst(at,.035,3500,.34,'highpass');lowImpact(at,.16,365,82,.32);
    noiseBurst(at+.016,.20,1950,.30,'bandpass');lowImpact(at+.03,.16,1730,670,.055);return;

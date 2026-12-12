@@ -624,6 +624,10 @@ function addPlayerProjectile(shot){
  if(isHeavyArcher()&&(shot.kind==='arrow'||shot.kind==='piercing')){
   shot.pierce=Infinity;
   if(action?.kind==='siegeMode'||action?.resumeSiege)shot.amount*=1.5;
+  if(bombReady&&p.jobSkills?.bombArrow){
+   bombReady=false;bombChargeTime=0;
+   shot.bombPower=basicPower()*(1+.2*p.jobSkills.bombArrow)*(action?.kind==='siegeMode'||action?.resumeSiege?1.5:1);
+  }
   shot.exitScreen=true;
   if(!shot.rainColumn)shot.forwardOrigin??=p.x;
  }
@@ -971,7 +975,14 @@ function advanceCrossfire(wave,dt){
   damageMob(mob,'crossfire',wave.dir,wave.amount);
  }
 }
-function updateJobCombat(dt){shadowEnchantTime=Math.max(0,shadowEnchantTime-dt);if(p.spiralDebt)p.spiralDebt=Math.max(0,p.spiralDebt-dt);tickSeasonCrown(dt);tickElementalStatuses(dt);updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='blackShade')advanceApparition(f,dt);if(f.elementFx)advanceElementFx(f,dt);if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
+function tickBombArrow(dt){
+ const rank=isHeavyArcher()?p.jobSkills?.bombArrow:0;
+ if(!rank){bombReady=false;bombChargeTime=0;return;}
+ if(bombReady)return;
+ bombChargeTime+=dt;
+ if(bombChargeTime+1e-8>=8-rank){bombReady=true;leafSound.play('bombCharge');}
+}
+function updateJobCombat(dt){tickBombArrow(dt);shadowEnchantTime=Math.max(0,shadowEnchantTime-dt);if(p.spiralDebt)p.spiralDebt=Math.max(0,p.spiralDebt-dt);tickSeasonCrown(dt);tickElementalStatuses(dt);updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='blackShade')advanceApparition(f,dt);if(f.elementFx)advanceElementFx(f,dt);if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
  if(e.kind==='ironRound')detonateIronRound(e);if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='heavyRainArrow'){
  const x=e.target.x,y=e.target.y-242;
  shoot('arrow',e.dir,e.amount,{x,y,vx:0,vy:715,rainColumn:true,heavyArt:'arrow',fieldOrigin:true,gold:e.gold});
@@ -1221,6 +1232,12 @@ function drawJobCombat(){
  if(f.kind==='iceShatter'){
   const frame=Math.min(4,Math.floor(t*5));
   drawMageSpellArt('ice-shield-burst',frame,f.x,f.y,(158+150*t*t)*fieldArtScale.player);continue;
+ }
+ if(f.kind==='bombBurst'){
+  const burst=portraitLayer('bomb-burst','heavy-archer');
+  const frame=t<.13?0:t<.33?1:t<.70?2:3;
+  if(burst.naturalWidth){ctx.save();ctx.globalAlpha=frame===3?Math.max(0,(1-t)/.30):1;ctx.drawImage(burst,256*frame,0,256,256,f.x-124,f.y-124,248,248);ctx.restore();}
+  continue;
  }
  if(f.kind==='fiveFlash'){
   const image=portraitLayer('five-flash','heavy-archer');

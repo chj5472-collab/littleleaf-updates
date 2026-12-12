@@ -180,6 +180,15 @@ async function verify(executablePath) {
     for(let i=0;i<87;i++)update(.02);
     if(!action?.hit||siegeCount()!==1)throw Error('Siege reload');
     if(!castJobSkill('siegeMode')||skillLocksMovement())throw Error('Siege cancel');
+    const oldPower=basicPower();
+    for(let level=1;level<=5;level++)if(!learnJobSkill('bombArrow'))throw Error('Learn bomb arrow');
+    if(Math.abs(basicPower()/oldPower-1.1)>1e-7)throw Error('Bomb mastery attack');
+    bombChargeTime=0;bombReady=false;tickBombArrow(2.99);
+    if(bombReady)throw Error('Bomb early');
+    tickBombArrow(.01);
+    if(!bombReady)throw Error('Bomb missing');
+    applyHit({kind:'fiveVolley',dir:1});
+    if(projectiles.slice(-5).filter(r=>r.bombPower).length!==1||bombReady)throw Error('Bomb volley charge');
     save();const slot=readCharacterSlot(activeCharacterSlot,true);
     if(slot.p.secondJob!=='heavyArcher'||slot.p.equipment.weapon!=='longbow')throw Error('Heavy archer save');
    });
