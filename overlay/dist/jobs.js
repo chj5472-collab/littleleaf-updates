@@ -335,8 +335,8 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  }
  if(id==='siegeMode'){
   if(!isHeavyArcher()||p.equipment.weapon!=='longbow'||p.vy!==0||p.hp<=0)return false;
-  action={kind:id,dir:p.dir,elapsed:0,duration:1.72,impactAt:1.5,hit:false};
-  leafSound.play('pierceDraw');return true;
+  action={kind:id,dir:p.dir,elapsed:0,duration:1.72,impactAt:1.5,hit:false,waiting:true};
+  return true;
  }
  if(id==='shadowLegion'){
   p.mp-=def.mp;jobCooldowns[id]=def.cd;

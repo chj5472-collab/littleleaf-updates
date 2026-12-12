@@ -171,6 +171,9 @@ async function verify(executablePath) {
     if(p.jobSkills.heavyPierce!==1||!castJobSkill('siegeMode'))throw Error('Siege advancement');
     const siegeCount=()=>projectiles.filter(r=>r.heavyArt==='siege-arrow').length;
     const siegeX=p.x;
+    for(let i=0;i<110;i++)update(.02);
+    if(!action?.waiting||siegeCount())throw Error('Siege fired without attack input');
+    hit();
     for(let i=0;i<74;i++)update(.02);
     if(siegeCount()||p.x!==siegeX||!skillLocksMovement())throw Error('Early siege release');
     update(.021);
@@ -178,7 +181,8 @@ async function verify(executablePath) {
     hero(g,100,160,.85,0,action,false,false);
     if(!frames.at(-1)[0].endsWith('-siege.webp')||frames.at(-1)[1]!==1152)throw Error('Siege release frame');
     for(let i=0;i<87;i++)update(.02);
-    if(!action?.hit||siegeCount()!==1)throw Error('Siege reload');
+    if(!action?.waiting||action.elapsed!==0)throw Error('Siege auto reload');
+    hit();if(action.waiting)throw Error('Second manual siege attack');
     if(!castJobSkill('siegeMode')||skillLocksMovement())throw Error('Siege cancel');
     const oldPower=basicPower();
     for(let level=1;level<=5;level++)if(!learnJobSkill('bombArrow'))throw Error('Learn bomb arrow');

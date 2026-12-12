@@ -939,7 +939,15 @@ function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const de
  }
  if(p.job==='mage'&&(!p.equipment?.weapon||p.equipment.weapon==='spellbook'||kind==='rock'||kind==='punch'))action.impactAt=action.duration/2;
  cool=action.heavyShot!=null?action.duration:(action.druidSeed||action.yokaiBasic)?Math.max(attackInterval(),action.duration):action.breaker?action.duration:kind==='basic'?attackInterval():kind==='punch'?.52:.42;save();}
-function hit(){beginAttack('basic');}function punch(){beginAttack('punch');}function throwRock(){beginAttack('rock');}
+function hit(){
+ if(action?.kind==='siegeMode'){
+  if(started&&!menuOpen&&!window.leafLoading&&action.waiting&&p.hp>0&&p.vy===0){
+   action.waiting=false;leafSound.play('pierceDraw');
+  }
+  return;
+ }
+ beginAttack('basic');
+}function punch(){beginAttack('punch');}function throwRock(){beginAttack('rock');}
 const STARTER_SLIMES=typeof Image==='undefined'?[]:['grass','mushroom','crystal'].map(name=>{
  const image=new Image();
  image.src='assets/slimes/'+name+'.webp';
@@ -1136,8 +1144,8 @@ function applyHit(a){
   const volleyAngle=-10*Math.PI/180;
   const aim=a.resumeSiege?siegeAim(a.dir,y,volleyAngle):{angle:volleyAngle,level:false};
   for(const degrees of [-6,-3,0,3,6]){
-   const angle=aim.level?0:Math.max(-Math.PI/2+.001,Math.min(Math.PI/2-.001,aim.angle+degrees*Math.PI/180));
-   const launchY=aim.level?p.y-63+degrees:y;
+   const angle=Math.max(-Math.PI/2+.001,Math.min(Math.PI/2-.001,aim.angle+degrees*Math.PI/180));
+   const launchY=aim.level?p.y-63:y;
    shoot('arrow',a.dir,basicPower(),{heavyArt:'heavy-arrow',fieldOrigin:true,x,y:launchY,vx:a.dir*940*Math.cos(angle),vy:940*Math.sin(angle)});
   }
   fx('fiveFlash',x,aim.level?p.y-63:y,a.dir,.22);leafSound.play('heavyArrow');return;
@@ -1353,7 +1361,7 @@ function hud(){
 }
 function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;
  if((action?.kind==='siegeMode'||action?.resumeSiege)&&(!isHeavyArcher()||p.equipment?.weapon!=='longbow'||p.hp<=0||p.vy!==0))action=null;
- if(isPaladin())tickHoly(dt);tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);if(typeof updateGlaive==="function")updateGlaive(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const ringCast=action?.kind==='bladeRing'?action:null;const backstepping=action?.kind==='windStep';if(action){
+ if(isPaladin())tickHoly(dt);tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);if(typeof updateGlaive==="function")updateGlaive(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const ringCast=action?.kind==='bladeRing'?action:null;const backstepping=action?.kind==='windStep';if(action&&!action.waiting){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
  if(action.shadowShots!=null)advanceShadowVolley(action);
@@ -1427,12 +1435,12 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  }
  if(backstepping)moveBackstep(action,previousElapsed);
  if(action.kind==='siegeMode'&&action.elapsed>=action.duration){
-  action.elapsed-=action.duration;action.hit=false;leafSound.play('pierceDraw');
+  action.elapsed=0;action.hit=false;action.waiting=true;
  }
  if(action.elapsed>=action.duration){
  action=action.resumeSiege??null;
  if(vortexCasting)movementLocked=false;}}immune=Math.max(0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
- d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*260*(action&&action.kind!=='bladeRing'&&action.kind!=='meteorChalk'?.35:1);if(d&&(!action||action.kind==='bladeRing'||action.kind==='meteorChalk'))p.dir=d;if(!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
+ d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*260*(action&&action.kind!=='bladeRing'&&action.kind!=='meteorChalk'?.35:1);if(d&&(!action||action.kind==='bladeRing'||action.kind==='meteorChalk'))p.dir=d;if(action?.kind!=='siegeMode'&&!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
  if(scholarFlight&&isScholar()){
   const up=keys.has(bindings.jump)||touchActions.has('jump')||touchActions.has('jumpLeft')||touchActions.has('jumpRight');
   const down=keys.has(bindings.dropThrough)||touchActions.has('dropThrough');
