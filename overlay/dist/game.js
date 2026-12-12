@@ -579,7 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3','bloom-seed','bloom-open','bloom-bomb','bloom-impact','bloom-fire0','bloom-fire1'].map(v=>portraitLayer(v,'heavy-archer')));
+  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3','bloom-flight-atlas','bloom-ground-atlas'].map(v=>portraitLayer(v,'heavy-archer')));
   if(isShadowArcher())images.push(...['gather','ignition','eruption','afterglow',...Array.from({length:4},(_,i)=>['move','summon','skill'].map(s=>i+'-'+s)).flat()].map(k=>portraitLayer(k,'shadow-legion')));
   if(isShadowArcher())images.push(...['hunt-wire','hunt-lodged','hunt-burst','hunt-smoke','flock-marker',...Array.from({length:5},(_,i)=>'dive-crow-'+i),'step-pad','great-arrow','great-impact','enchanted-arrow','split-flash','dark-marks',custom.gender+'-apparition'].map(v=>portraitLayer(v,'shadow-archer')),...shadowViews.map(shadowArcherImage),...['flight','impact'].map(v=>portraitLayer('arrow-'+v,'shadow-archer')));
   if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer','holySword','holyShield','holyOrb',...paladinBasicViews].map(paladinImage),portraitLayer('holy-fx','paladin'),portraitLayer('sword-fx','paladin'),portraitLayer('orb-loop','paladin'),...gungnirImages.map(id=>portraitLayer(id,'paladin')),...archImages());
@@ -1177,17 +1177,29 @@ function advanceBloom(r,dt){
  }
 }
 function drawBloom(r){
- let name=r.bloom,width=72,grounded=false;
- if(name==='fire'){
-  const age=4-r.life;name=age<.22?'impact':Math.floor(age*8)%2?'fire1':'fire0';width=age<.22?180:118;grounded=true;
- }else if(name==='bomb')width=26;
- const image=portraitLayer('bloom-'+name,'heavy-archer');
- if(!image?.naturalWidth)return;
- const h=width*image.naturalHeight/image.naturalWidth;
+ const flight=r.bloom==='seed'||r.bloom==='open';
+ const grounded=r.bloom==='fire';
+ let frame,width;
+ if(r.bloom==='seed'){
+  const progress=Math.max(0,Math.min(1,1+r.vy/600));
+  frame=Math.min(7,Math.floor(progress*8));width=84+progress*42;
+ }else if(r.bloom==='open'){
+  frame=8+Math.min(3,Math.floor((.18-r.life)*4/.18));width=144;
+ }else if(grounded){
+  const age=4-r.life;
+  frame=age<.36?2+Math.min(5,Math.floor(age*6/.36)):8+Math.floor((age-.36)*14)%8;
+  width=age<.36?178:120;
+ }else{
+  frame=r.vy<230?0:1;width=32;
+ }
+ const atlas=portraitLayer(flight?'bloom-flight-atlas':'bloom-ground-atlas','heavy-archer');
+ if(!atlas?.naturalWidth)return;
+ const cell=atlas.naturalWidth/4;
  ctx.save();ctx.translate(r.x,r.y);
- if(name==='seed'){ctx.scale(r.dir,1);ctx.rotate(Math.atan2(r.vy,Math.abs(r.vx))+.55);}
+ if(flight)ctx.scale(r.dir,1);
  if(grounded&&r.life<.25)ctx.globalAlpha=r.life*4;
- ctx.drawImage(image,-width/2,grounded?-h:-h/2,width,h);ctx.restore();
+ ctx.drawImage(atlas,frame%4*cell,Math.floor(frame/4)*cell,cell,cell,-width/2,grounded?-width:-width/2,width,width);
+ ctx.restore();
 }
 function applyHit(a){
  if(a.kind==='fragmentBloom'){

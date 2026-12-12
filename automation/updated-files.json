@@ -241,7 +241,7 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "61319adff4dc88c2a033058cfe7ea8e0da0d644e580a262e7e01cf9fb8922164",
+  "dist/game.js": "c9fac4ffd59e419a298b2f22f757fbcbe70b828b9915ca4dc1ab7bc8e29670d4",
   "dist/index.html": "3739be90b9fa679a9e195f3d1e00a5bba18b707cdcfbdfa18ccd3742e6de6e37",
   "dist/jobs-data.js": "fb3b4cc9c6fdacff47d110415ec63183b591e7a89a375f7aec2ba2d90373804d",
   "dist/jobs.js": "f2dcb00ea95159d7c575f4f0dbfff9746322bc674d4b4bd16c5d817e9a057f49",
@@ -788,5 +788,7 @@
   "dist/assets/heavy-archer/bloom-bomb.webp": "67a0d71b87e5afdd5c6d9f3d7dda50c6fd9d9b0283678b2ef0bd9dae54806343",
   "dist/assets/heavy-archer/bloom-impact.webp": "d0350e64d820d7b2a7d16d6d80282d7230e7b49ab7365d053a4bf87cc9e1e6bd",
   "dist/assets/heavy-archer/bloom-fire0.webp": "049271ff9087d0fc3da27a8f4efcbe1b8ef1a02c028be3a34818cf6db34b2e58",
-  "dist/assets/heavy-archer/bloom-fire1.webp": "00e8cf80d0fe80bd46a2ffd86cffd87902587920d36b9198baa427ab92538532"
+  "dist/assets/heavy-archer/bloom-fire1.webp": "00e8cf80d0fe80bd46a2ffd86cffd87902587920d36b9198baa427ab92538532",
+  "dist/assets/heavy-archer/bloom-flight-atlas.webp": "ea1bc6b331688127e90746424af14ff71a5233cf949d9151d52de0248a8e116c",
+  "dist/assets/heavy-archer/bloom-ground-atlas.webp": "6de2313d9db2feaff69eafcc5585b0e9670f9f24be9fc0ec90819cefa4ffa7f4"
 }
