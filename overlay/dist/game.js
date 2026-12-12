@@ -1121,20 +1121,21 @@ function drawShadowArrowFx(view,frame,x,y,angle,width){
 function siegeAim(dir,y,fallback){
  let nearest=null,distance=Infinity;
  for(const mob of mobs){
-  if(!mob.alive||(mob.x-p.x)*dir<=0)continue;
+  if(!mob.alive||(mob.x-p.x)*dir<=0||(mob.base??mob.y)>=p.y-1)continue;
   const center=mob.y-monsterHitHeight(mob)/2;
   const d=Math.hypot(mob.x-p.x,center-p.y);
-  if(d<distance){distance=d;nearest={x:mob.x,y:center};}
+  if(center<y&&d<distance){distance=d;nearest={x:mob.x,y:center};}
  }
  return nearest?Math.atan2(nearest.y-y,Math.abs(nearest.x-p.x)):fallback;
 }
 function applyHit(a){
  if(a.kind==='fiveVolley'){
   const x=a.resumeSiege?p.x:p.x+a.dir*28,y=p.y-91;
-  const center=a.resumeSiege?siegeAim(a.dir,y,-Math.PI/4):-Math.PI/4;
-  for(const degrees of [-15,-7.5,0,7.5,15]){
+  const volleyAngle=-10*Math.PI/180;
+  const center=a.resumeSiege?siegeAim(a.dir,y,volleyAngle):volleyAngle;
+  for(const degrees of [-6,-3,0,3,6]){
    const angle=Math.max(-Math.PI/2+.001,Math.min(Math.PI/2-.001,center+degrees*Math.PI/180));
-   shoot('arrow',a.dir,basicPower(),{heavyArt:'arrow',fieldOrigin:true,x,y,vx:a.dir*940*Math.cos(angle),vy:940*Math.sin(angle)});
+   shoot('arrow',a.dir,basicPower(),{heavyArt:'heavy-arrow',fieldOrigin:true,x,y,vx:a.dir*940*Math.cos(angle),vy:940*Math.sin(angle)});
   }
   fx('fiveFlash',x,y,a.dir,.22);leafSound.play('heavyArrow');return;
  }
@@ -1192,7 +1193,7 @@ function applyHit(a){
  }
  if(connected&&a.dualBladeAttack)leafSound.play('dualContact');}
 function skillLocksMovement(){
- return Boolean(action&&action.kind!=='bladeRing'&&action.kind!=='meteorChalk'&&(action.kind!=='basic'||action.breaker||action.druidSeed||action.yokaiBasic));
+ return Boolean(action&&action.kind!=='bladeRing'&&action.kind!=='meteorChalk'&&(action.kind!=='basic'||action.heavyShot!=null||action.breaker||action.druidSeed||action.yokaiBasic));
 }
 let shadowEnchantTime=0;
 let shadowStepReady=false, shadowPad=null;
