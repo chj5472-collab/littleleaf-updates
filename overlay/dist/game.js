@@ -1171,10 +1171,13 @@ function applyHit(a){
  }
  if(a.heavyShot!=null){
   const strong=a.heavyShot===2;
+  const y=p.y-(strong?69:75);
+  const angle=strong?siegeAim(a.dir,y,0).angle:0;
+  const speed=strong?1575:1290;
   heavyBasicIndex=(a.heavyShot+1)%3;
   shoot('arrow',a.dir,damage('basic')*(strong?2:1),{
    heavyArt:strong?'heavy-arrow':'arrow',fieldOrigin:true,forwardOrigin:p.x,
-   x:p.x+a.dir*36,y:p.y-(strong?69:75),vx:a.dir*(strong?1575:1290)
+   x:strong?p.x:p.x+a.dir*36,y,vx:a.dir*speed*Math.cos(angle),vy:speed*Math.sin(angle)
   });
   leafSound.play(strong?'heavyArrow':'bowRelease');return;
  }
