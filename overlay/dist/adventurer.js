@@ -627,7 +627,7 @@ let nextPaladinBasic=0;
 let heavyBasicIndex=0;
 const heavyRestTimes=[0,.18,.36,.56,1.18,2.25,2.6,2.82];
 const heavySkillViews=['twinShot','keenEye','piercingShot','windStep','arrowRain'];
-const heavyViews=['front','side','walk','rock','punch','jump','basic','finish','rest','siege','five','bloom',...heavySkillViews];
+const heavyViews=['front','side','walk','rock','punch','jump','basic','finish','rest','siege','five','bloom','charge',...heavySkillViews];
 const paladinPrayerDuration=2.4;
 const idleStillDuration=5;
 const weaponIdleMotionDuration=1;
@@ -827,6 +827,22 @@ function drawHeavyArcher(g,x,y,scale,walk,pose){
  let view='side',frame=0;
  if(pose){
   const phase=pose.elapsed/pose.duration;
+  if(pose.kind==='chargeShot'){
+   const im=heavyArcherImage('charge');
+   if(!im?.naturalWidth)return false;
+   const stage=pose.released?pose.stage:chargeStage(Math.max(pose.elapsed,(performance.now()-pose.startedAt)/1000));
+   const frame=pose.released?3:stage-1,unit=124*scale/(.85*218);
+   g.save();g.translate(x,y);g.scale(pose.dir,1);g.imageSmoothingEnabled=false;
+   g.drawImage(im,384*frame,0,384,256,-139*unit,-248*unit,384*unit,256*unit);
+   if(!pose.released){
+    for(let i=0;i<3+stage*2;i++){
+     const t=(pose.elapsed*1.8+i*.379)%1,side=i%2?1:-1;
+     g.globalAlpha=Math.sin(t*Math.PI)*.85;g.fillStyle=i%3?'#bd9875':['','#ffe764','#ff942d','#ff4740'][stage];
+     g.fillRect(side*(9+t*(18+stage*4)), -1-Math.sin(t*Math.PI)*(2+i%5),2+i%3,2);
+    }
+   }
+   g.restore();return true;
+  }
   if(pose.kind==='siegeMode'||pose.kind==='fiveVolley'||pose.kind==='lockOn'||pose.kind==='fragmentBloom'){
    const volley=pose.kind!=='siegeMode';
    const image=heavyArcherImage(pose.kind==='fragmentBloom'?'bloom':volley?'five':'siege');

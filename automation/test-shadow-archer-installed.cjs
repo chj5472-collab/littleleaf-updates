@@ -184,6 +184,18 @@ async function verify(executablePath) {
     if(!action?.waiting||action.elapsed!==0)throw Error('Siege auto reload');
     hit();if(action.waiting)throw Error('Second manual siege attack');
     if(!castJobSkill('siegeMode')||skillLocksMovement())throw Error('Siege cancel');
+    for(const [held,stage,multiplier] of [[0,1,1.5],[1.499,1,1.5],[1.5,2,3],[2.999,2,3],[3,3,5]]){
+     action=null;cool=0;jobCooldowns.chargeShot=0;p.mp=maxMP();
+     const source=stage===2?7:'KeyZ',count=projectiles.length;
+     if(!withScholarInput(source,()=>castJobSkill('chargeShot')))throw Error('Charge start');
+     action.elapsed=held;
+     releaseScholarInput('KeyX');
+     if(projectiles.length!==count||!skillLocksMovement())throw Error('Charge hold');
+     releaseScholarInput(source);releaseScholarInput(source);
+     const arrow=projectiles.at(-1);
+     if(projectiles.length!==count+1||arrow.chargeStage!==stage||arrow.amount!==basicPower()*multiplier||arrow.pierce!==Infinity)throw Error('Charge release '+held);
+    }
+    action=null;
     const oldPower=basicPower();
     for(let level=1;level<=5;level++)if(!learnJobSkill('bombArrow'))throw Error('Learn bomb arrow');
     if(Math.abs(basicPower()/oldPower-1.1)>1e-7)throw Error('Bomb mastery attack');

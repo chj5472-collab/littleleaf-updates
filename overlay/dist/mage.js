@@ -827,6 +827,7 @@ function releaseConstellation(a){
  leafSound.play('scholarLink');
 }
 function releaseScholarInput(source){
+ if(action?.kind==='chargeShot'&&action.source===source&&!action.released)releaseChargeShot(action);
  if(action?.kind==='constellation'&&action.source===source)releaseConstellation(action);
 }
 function startScholarSkill(id){

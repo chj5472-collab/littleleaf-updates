@@ -324,9 +324,16 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   const orb=projectiles.find(r=>r.kind===id&&!r.pulling&&r.life>0);
   if(orb){startVortexPull(orb);return true;}
  }
- if(!started||menuOpen||(action&&!canChain&&!((id==='fiveVolley'||id==='lockOn'||id==='fragmentBloom')&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
+ if(!started||menuOpen||(action&&!canChain&&!((id==='fiveVolley'||id==='lockOn'||id==='fragmentBloom'||id==='chargeShot')&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='chargeShot'){
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;
+  action={kind:id,source:scholarInput,dir:p.dir,elapsed:0,startedAt:performance.now(),duration:Infinity,hit:true,resumeSiege:action?.kind==='siegeMode'?action:null};
+  leafSound.play('pierceDraw');
+  if(scholarInput==null)releaseChargeShot(action);
+  return true;
+ }
  if(id==='fragmentBloom'){
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
   action={kind:id,dir:p.dir,elapsed:0,duration:.76,impactAt:.48,hit:false,resumeSiege:action?.kind==='siegeMode'?action:null};

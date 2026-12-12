@@ -464,7 +464,7 @@ function assignKey(id,code){
 }
 const keys=new Set(), touchActions=new Map();
 let diagonalJumpDirection=0;
-function clearHeldInputs(){if(action?.kind==='constellation'&&!action.released)action=null;keys.clear();touchActions.clear();diagonalJumpDirection=0;}
+function clearHeldInputs(){if((action?.kind==='constellation'||action?.kind==='chargeShot')&&!action.released)action=null;keys.clear();touchActions.clear();diagonalJumpDirection=0;}
 let platforms=[],mobs=[],floats=[],projectiles=[],rockCool=0,jumpCool=0,jumpFX=0,saveTimer=0;
 function spawn(x,y=GROUND){const stats=trainingStats();return{x,y,base:y,level:stats.level,hp:stats.hp,maxHP:stats.hp,xp:stats.xp,touch:stats.touch,stun:0,alive:true,t:0,seed:Math.random()*6,home:x,hurt:0,knock:0,recoil:0,death:0};}
 function starterSceneImages(index){
@@ -579,7 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3','bloom-flight-atlas','bloom-ground-atlas'].map(v=>portraitLayer(v,'heavy-archer')));
+  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3','bloom-flight-atlas','bloom-ground-atlas','charge-1','charge-2','charge-3'].map(v=>portraitLayer(v,'heavy-archer')));
   if(isShadowArcher())images.push(...['gather','ignition','eruption','afterglow',...Array.from({length:4},(_,i)=>['move','summon','skill'].map(s=>i+'-'+s)).flat()].map(k=>portraitLayer(k,'shadow-legion')));
   if(isShadowArcher())images.push(...['hunt-wire','hunt-lodged','hunt-burst','hunt-smoke','flock-marker',...Array.from({length:5},(_,i)=>'dive-crow-'+i),'step-pad','great-arrow','great-impact','enchanted-arrow','split-flash','dark-marks',custom.gender+'-apparition'].map(v=>portraitLayer(v,'shadow-archer')),...shadowViews.map(shadowArcherImage),...['flight','impact'].map(v=>portraitLayer('arrow-'+v,'shadow-archer')));
   if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer','holySword','holyShield','holyOrb',...paladinBasicViews].map(paladinImage),portraitLayer('holy-fx','paladin'),portraitLayer('sword-fx','paladin'),portraitLayer('orb-loop','paladin'),...gungnirImages.map(id=>portraitLayer(id,'paladin')),...archImages());
@@ -1204,6 +1204,31 @@ function drawBloom(r){
  ctx.drawImage(atlas,frame%4*cell,Math.floor(frame/4)*cell,cell,cell,-width/2,top,width,width);
  ctx.restore();
 }
+function chargeStage(seconds){return seconds>=3?3:seconds>=1.5?2:1;}
+function releaseChargeShot(a){
+ if(a.released)return;
+ const stage=chargeStage(Math.max(a.elapsed,(performance.now()-a.startedAt)/1000));
+ const nextFloor=platforms.reduce((best,b)=>b.y<p.y-30?Math.max(best,b.y):best,-Infinity);
+ const gap=Number.isFinite(nextFloor)?p.y-nextFloor:124;
+ const upper=stage===3?Math.max(38,gap-52+6):stage===2?22:8;
+ const lower=stage===3?52:stage===2?22:8;
+ shoot('arrow',a.dir,basicPower()*[0,1.5,3,5][stage],{
+  chargeStage:stage,upper,lower,fieldOrigin:true,x:p.x+a.dir*36,y:p.y-52,vx:a.dir*1680,vy:0
+ });
+ a.released=true;a.elapsed=0;a.duration=.28;a.stage=stage;
+ leafSound.play(stage===1?'bowRelease':'heavyArrow');
+}
+function drawChargeArrow(r){
+ const im=portraitLayer('charge-'+r.chargeStage,'heavy-archer');
+ if(!im?.naturalWidth)return;
+ const center=[0,38,52,150][r.chargeStage],half=13,w=235;
+ ctx.save();ctx.translate(r.x,r.y);ctx.scale(r.dir,1);
+ const strip=(sy,sh,dy,dh)=>ctx.drawImage(im,0,sy,im.naturalWidth,sh,-w*.87,dy,w,dh);
+ strip(0,center-half,-r.upper,r.upper-4);
+ strip(center-half,2*half,-4,8);
+ strip(center+half,im.naturalHeight-center-half,4,r.lower-4);
+ ctx.restore();
+}
 function applyHit(a){
  if(a.kind==='fragmentBloom'){
   shoot('arrow',a.dir,basicPower(),{bloom:'seed',fieldOrigin:true,x:p.x+a.dir*35,y:p.y-77,vx:a.dir*400,vy:-600});
@@ -1558,7 +1583,7 @@ for(const r of projectiles){if(r.bloom){advanceBloom(r,dt);continue;}if(r.kind==
   const margin=r.heavyArt==='siege-arrow'?220:155;
   if((r.vx>0&&r.x>cam+W+margin)||(r.vx<0&&r.x<cam-margin)||(r.vy<0&&r.y < -margin)||(r.vy>0&&r.y>H+margin))r.life=0;
  }
- r.hits??=new Set();const targets=mobs.filter(m=>m.alive&&!r.hits.has(m)&&(r.forwardOrigin==null||(m.x-r.forwardOrigin)*r.dir>0)&&((r.pierce===Infinity||r.scholarStar||r.kind==='rock'||r.kind==='wildcardCard')?segmentCrossesMonster(m,oldX,oldY,r.x,r.y,8,8):m.y-30>=Math.min(oldY,r.y)-38&&m.y-30<=Math.max(oldY,r.y)+38&&m.x>=Math.min(oldX,r.x)-22&&m.x<=Math.max(oldX,r.x)+22)).sort((a,b)=>Math.abs(a.x-oldX)-Math.abs(b.x-oldX));for(const target of targets){if(r.kind==='fireball'){areaHit('fireball',target.x,target.y,140,r.amount,r.dir);fx('fireballImpact',target.x,target.y-30,r.dir,.36);leafSound.play('fireballImpact');r.life=0;break;}if(r.twin||r.kind==='piercing'){
+ r.hits??=new Set();const targets=mobs.filter(m=>m.alive&&!r.hits.has(m)&&(r.forwardOrigin==null||(m.x-r.forwardOrigin)*r.dir>0)&&((r.pierce===Infinity||r.scholarStar||r.kind==='rock'||r.kind==='wildcardCard')?segmentCrossesMonster(m,oldX,oldY,r.x,r.y,8,r.upper??8,r.lower??8):m.y-30>=Math.min(oldY,r.y)-38&&m.y-30<=Math.max(oldY,r.y)+38&&m.x>=Math.min(oldX,r.x)-22&&m.x<=Math.max(oldX,r.x)+22)).sort((a,b)=>Math.abs(a.x-oldX)-Math.abs(b.x-oldX));for(const target of targets){if(r.kind==='fireball'){areaHit('fireball',target.x,target.y,140,r.amount,r.dir);fx('fireballImpact',target.x,target.y-30,r.dir,.36);leafSound.play('fireballImpact');r.life=0;break;}if(r.twin||r.kind==='piercing'){
  const hitX=Math.max(target.x-22,Math.min(target.x+22,r.x));
  const hitY=Math.max(target.y-68,Math.min(target.y+8,r.y));
  fx(r.blueRound?'doubleShotBlueImpact':r.twin?'doubleShotImpact':r.bluePierce?'pierceBlueImpact':'pierceImpact',hitX,hitY,r.dir,.19,r.gold);
@@ -2474,6 +2499,7 @@ function drawAdventureObjects(){drawJobCombat();
  if(typeof drawYokaiEffects==='function')drawYokaiEffects();
  const marked=new Set();
  for(const projectile of projectiles){
+ if(projectile.chargeStage){drawChargeArrow(projectile);continue;}
  if(projectile.bloom){drawBloom(projectile);continue;}
  if(projectile.kind==='yokaiFlame'){drawYokaiProjectile(projectile);continue;}
  if(projectile.kind==='homingMissile'){
