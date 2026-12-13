@@ -867,32 +867,59 @@ function drawHeavyArcher(g,x,y,scale,walk,pose){
  const image=heavyArcherImage(view);
  if(!image?.naturalWidth)return false;
  const still=view==='side',w=still?image.naturalWidth:256,h=still?image.naturalHeight:256;
- const unit=124*scale/(.85*218);
+ const charge=pose?.kind==='chargeShot';
+ const age=charge?Math.max(pose.elapsed,(performance.now()-pose.startedAt)/1000):0;
+ const stage=charge?(pose.released?pose.stage:chargeStage(age)):0;
+ // Pixel landmarks in the atlases: sole baseline and crown-to-sole height.
+ const female=custom.gender==='female';
+ const baseline=charge?(pose.released?244:(female?[247,246,250]:[248,244,244])[stage-1]):(still?h:248);
+ const referenceHeight=female?198:192;
+ const chargeHeight=pose?.released?(female?141:142):(female?[149,148,145]:[144,140,141])[stage-1];
+ const unit=124*scale/(.85*218)*(charge?referenceHeight/chargeHeight:1);
  g.save();g.translate(x,y);g.scale(pose?.dir??p.dir,1);g.imageSmoothingEnabled=false;
- g.drawImage(image,frame*w,0,w,h,-w*unit/2,-(still?h:248)*unit,w*unit,h*unit);
- if(pose?.kind==='chargeShot'&&!pose.released){
-  const stage=chargeStage(Math.max(pose.elapsed,(performance.now()-pose.startedAt)/1000));
+ g.drawImage(image,frame*w,0,w,h,-w*unit/2,-baseline*unit,w*unit,h*unit);
+ if(charge&&!pose.released){
   g.scale(unit,unit);
-  drawBowCharge(g,pose.elapsed,stage);
+  const tipX=(female?[208,214,210]:[199,207,213])[stage-1]-128;
+  const tipY=(female?145:146)-baseline;
+  drawBowCharge(g,age,stage,tipX,tipY);
  }
  g.restore();return true;
 }
 
-function drawBowCharge(g,age,stage){
- const color=['','#ffe259','#ff952c','#ff3c48'][stage];
- g.strokeStyle=color;g.fillStyle=color;g.lineWidth=2+stage;
- for(let i=0;i<stage+1;i++){
-  const t=(age*(.8+stage*.18)+i/(stage+1))%1;
-  g.globalAlpha=.85*Math.sin(Math.PI*t);
-  g.beginPath();
-  g.ellipse(60,-112,(1-t)*44+3,(1-t)*38+2,-.4,age*4+i,age*4+i+4.5);
-  g.stroke();
+function drawBowCharge(g,age,stage,x,y){
+ const color=['','#ffdf56','#ff8b2a','#ff374d'][stage];
+ const cycle=age*(1.2+stage*.24);
+ g.save();g.translate(x,y);
+ g.globalCompositeOperation='lighter';
+ g.lineCap='round';
+ // Each packet accelerates down a fixed path aimed at the arrowhead.
+ for(let i=0;i<6+stage*3;i++){
+  const t=(cycle+i*.61803)%1;
+  const angle=i*2.39996;
+  const dx=Math.cos(angle)*(50+stage*14+i%4*8);
+  const dy=Math.sin(angle)*(28+stage*9);
+  const head=1-t*t,tail=Math.min(1,head+.08+.20*t);
+  const bend=(i%2?1:-1)*(5+stage*2);
+  g.globalAlpha=Math.sin(t*Math.PI)*.85;
+  g.strokeStyle=color;g.lineWidth=1.3+stage*.45;
+  g.beginPath();g.moveTo(dx*tail,dy*tail+bend*Math.sin(tail*Math.PI));
+  g.lineTo(dx*head,dy*head+bend*Math.sin(head*Math.PI));g.stroke();
+  g.fillStyle='#fff3cc';
+  g.fillRect(dx*head-1,dy*head+bend*Math.sin(head*Math.PI)-1,2,2);
  }
- for(let i=0;i<6+stage*4;i++){
-  const t=(age*(1+stage*.18)+i*.618)%1,angle=i*2.4+age*.6;
-  g.globalAlpha=Math.sin(Math.PI*t);
-  g.fillRect(60+Math.cos(angle)*(1-t)*76,-112+Math.sin(angle)*(1-t)*48,3+t*4,2);
- }
+ const beat=.5+.5*Math.cos(cycle*2*Math.PI);
+ const entry=age-(stage-1)*1.5;
+ const flash=stage>1?Math.max(0,1-entry/.22):0;
+ const radius=4+stage*1.6+beat*2+flash*8;
+ const glow=g.createRadialGradient(0,0,0,0,0,radius*2.2);
+ glow.addColorStop(0,'#fffbe5');glow.addColorStop(.28,color);glow.addColorStop(1,color+'00');
+ g.globalAlpha=.82;g.fillStyle=glow;
+ g.fillRect(-radius*2.2,-radius*2.2,radius*4.4,radius*4.4);
+ g.fillStyle='#fff6d5';g.beginPath();
+ g.moveTo(-radius*1.8,0);g.lineTo(-1.6,-1.6);g.lineTo(0,-radius);
+ g.lineTo(1.6,-1.6);g.lineTo(radius*1.8,0);g.lineTo(1.6,1.6);
+ g.lineTo(0,radius);g.lineTo(-1.6,1.6);g.closePath();g.fill();g.restore();
  g.fillStyle='#caab83';
  for(let i=0;i<4+stage*3;i++){
   const t=(age*1.4+i*.414)%1;
