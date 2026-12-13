@@ -579,6 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
+  if(isMechanic())images.push(...mechanicViews.map(view=>portraitLayer(gender+'-'+view,'mechanic')));
   if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3','bloom-flight-atlas','bloom-ground-atlas','charge-1','charge-2','charge-3','sky-bomb-arrow','sky-bomb-impact','gilt-arrow','march-bow','march-wave-0','march-wave-1','march-wave-2','march-wave-3'].map(v=>portraitLayer(v,'heavy-archer')));
   if(isShadowArcher())images.push(...['gather','ignition','eruption','afterglow',...Array.from({length:4},(_,i)=>['move','summon','skill'].map(s=>i+'-'+s)).flat()].map(k=>portraitLayer(k,'shadow-legion')));
   if(isShadowArcher())images.push(...['hunt-wire','hunt-lodged','hunt-burst','hunt-smoke','flock-marker',...Array.from({length:5},(_,i)=>'dive-crow-'+i),'step-pad','great-arrow','great-impact','enchanted-arrow','split-flash','dark-marks',custom.gender+'-apparition'].map(v=>portraitLayer(v,'shadow-archer')),...shadowViews.map(shadowArcherImage),...['flight','impact'].map(v=>portraitLayer('arrow-'+v,'shadow-archer')));
@@ -1719,6 +1720,11 @@ function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){
  if(!npc&&p.job==='warrior'){
   if(front)drawCharacterFront(g,x,y,scale);
   else drawFieldWarrior(g,x,y,scale,walk,pose);
+  return;
+ }
+ if(!npc&&isMechanic()){
+  if(front)drawCharacterFront(g,x,y,scale);
+  else drawMechanic(g,x,y,scale,walk,pose);
   return;
  }
  if(!npc&&isHeavyArcher()){

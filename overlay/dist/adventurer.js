@@ -364,6 +364,7 @@ function noviceFrontPortrait(){
 }
 
 function equippedFrontImage(){
+ if(isMechanic())return typeof Image==='undefined'?null:portraitLayer(custom.gender+'-front','mechanic');
  if(isHeavyArcher())return heavyArcherImage('front');
  if(isShadowArcher())return shadowArcherImage('front');
  if(isPaladin())return paladinImage("front");

@@ -459,3 +459,40 @@ function drawArcherEffect(effect,t){
   drawArrowArt((effect.blue?'blue-':effect.gold?'gold-':'')+'rain-hit',t,3,2,effect.x,effect.y,78,78,.5);
  }
 }
+
+const mechanicViews=['front','walk','jump','rock','punch','twinShot','piercingShot','keenEye','backstep','arrow-rain'];
+function drawMechanic(g,x,y,scale,walk,pose){
+ if(typeof Image==='undefined')return;
+ let motion='twinShot',frame=0;
+ if(pose){
+  const kind=pose.kind;
+  if(kind==='arrowRain'){
+   motion='arrow-rain';
+   frame=crossbowRainTimeline.findLast(([at])=>pose.elapsed>=at)?.[1]??0;
+  }else if(kind==='windStep'){
+   motion='backstep';
+   frame=[0,.06,pose.impactAt,.19,.32,.38].filter(at=>pose.elapsed>=at).length-1;
+  }else if(kind==='basic'){
+   frame=Math.min(3,Math.floor(4*pose.elapsed/pose.duration));
+  }else if(mechanicViews.includes(kind)){
+   motion=kind;
+   const count=kind==='keenEye'?4:6;
+   frame=Math.min(count-1,Math.floor(count*pose.elapsed/pose.duration));
+  }
+ }else if(p.vy||adventurerLandingTime){
+  motion='jump';
+  frame=adventurerLandingTime?5:p.vy<-650?0:p.vy<-430?1:p.vy<-110?2:p.vy<130?3:4;
+ }else if(walk){
+  motion='walk';frame=Math.floor(time*10)%6;
+ }
+ const image=portraitLayer(custom.gender+'-'+motion,'mechanic');
+ if(!image.complete||!image.naturalWidth)return;
+ const unit=124*scale/(.85*198);
+ g.save();
+ g.translate(x,y);
+ g.scale(pose?.dir??p.dir,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(image,frame*256,0,256,256,-128*unit,-240*unit,256*unit,256*unit);
+ if(motion==='piercingShot'&&frame<3)drawPierceCharge(g,pose,unit,'blue',65,[-95,-84,-73][frame]);
+ g.restore();
+}

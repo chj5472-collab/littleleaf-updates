@@ -56,8 +56,8 @@ function openMenu(type,turnedIn=false,portalJob=null){
   const archer=p.job==='archer';
   const canChoose=(fighter||warrior||mage||archer)&&!p.secondJob&&welcomeSelectionReady();
   const gender=custom.gender==='female'?'female':'male';
-  const choices=archer?['shadowArcher','heavyArcher']:mage?['elementalMaster','druid','scholar','yokai']:warrior?['darkKnight','bladeDancer','paladin']:fighter?['qigong','wildcard','breaker']:[p.job];
-  for(const [buttonId,job] of [['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker'],['chooseDarkKnight','darkKnight'],['chooseBladeDancer','bladeDancer'],['choosePaladin','paladin'],['chooseShadowArcher','shadowArcher'],['chooseHeavyArcher','heavyArcher'],['chooseElemental','elementalMaster'],['chooseDruid','druid'],['chooseScholar','scholar'],['chooseYokai','yokai']]){
+  const choices=archer?['shadowArcher','heavyArcher','mechanic']:mage?['elementalMaster','druid','scholar','yokai']:warrior?['darkKnight','bladeDancer','paladin']:fighter?['qigong','wildcard','breaker']:[p.job];
+  for(const [buttonId,job] of [['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker'],['chooseDarkKnight','darkKnight'],['chooseBladeDancer','bladeDancer'],['choosePaladin','paladin'],['chooseShadowArcher','shadowArcher'],['chooseHeavyArcher','heavyArcher'],['chooseMechanic','mechanic'],['chooseElemental','elementalMaster'],['chooseDruid','druid'],['chooseScholar','scholar'],['chooseYokai','yokai']]){
    const card=$(buttonId);
    card.hidden=!choices.includes(job);
    card.disabled=!canChoose;
@@ -93,6 +93,7 @@ $('chooseElemental').onclick=()=>chooseAdvancement('elementalMaster');
 $('chooseScholar').onclick=()=>chooseAdvancement('scholar');
 $('chooseDruid').onclick=()=>chooseAdvancement('druid');
 $('chooseYokai').onclick=()=>chooseAdvancement('yokai');
+$('chooseMechanic').onclick=()=>chooseAdvancement('mechanic');
 $('chooseHeavyArcher').onclick=()=>chooseAdvancement('heavyArcher');
 $('chooseShadowArcher').onclick=()=>chooseAdvancement('shadowArcher');
 $('choosePaladin').onclick=()=>chooseAdvancement('paladin');
@@ -112,6 +113,7 @@ function chooseAdvancement(id){
   p.jobSkills.spectralCavalry=0;
   p.jobSkills.soulHarvest=0;
  }
+ else if(isMechanic()){p.equipment={...p.equipment,weapon:'crossbow'};}
  else if(isHeavyArcher()){Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,skyBomb:1,bombArrow:0});p.equipment={...p.equipment,weapon:'longbow'};}
  else if(isShadowArcher()){p.jobSkills.shadowStep=1;p.equipment={...p.equipment,weapon:'shortbow'};}
  else if(isPaladin()){Object.assign(p.jobSkills,{holySword:1,holyShard:0,holyShield:0,holyOrb:0,gungnir:0,archangel:0});p.equipment={...p.equipment,weapon:'swordShield'};}
