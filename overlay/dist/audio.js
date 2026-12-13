@@ -205,6 +205,11 @@ const leafSound=(()=>{
    if(heavy)tone(48,at+.042,.115,.09,'triangle',effects,.003);
    return;
   }
+  if(name==='mechanicLaser'){
+   tone(92,at,.075,.048,'triangle',effects,.002);
+   tone(76,at+.026,.075,.037,'sine',effects,.002);
+   return;
+  }
   if(name==='wrenchTurn'){
    noiseBurst(at,.105,1900,.045,'bandpass',.006,2700,990);
    for(let i=0;i<3;i++)tone(88+i,at+i*.032,.026,.026,'triangle',effects,.002);

@@ -482,7 +482,7 @@ function drawArcherEffect(effect,t){
 const mechanicIdleDuration=2.8;
 // Reuse the two repair poses on the second turn of the wrench.
 const mechanicIdleTimeline=[[0,0],[.2,1],[.42,2],[.62,1],[.84,2],[1.12,3],[1.48,4],[1.58,5],[1.69,6],[1.82,7],[1.91,8],[2.01,7],[2.22,9]];
-const mechanicViews=['wrench-idle','front','walk','jump','rock','punch','twinShot','piercingShot','keenEye','backstep','arrow-rain'];
+const mechanicViews=['laserArm','wrench-idle','front','walk','jump','rock','punch','twinShot','piercingShot','keenEye','backstep','arrow-rain'];
 function drawMechanic(g,x,y,scale,walk,pose){
  if(typeof Image==='undefined')return;
  let motion='twinShot',frame=0;
@@ -521,4 +521,74 @@ function drawMechanic(g,x,y,scale,walk,pose){
  g.drawImage(image,frame*width,0,width,256,-width*unit/2,-240*unit,width*unit,256*unit);
  if(motion==='piercingShot'&&frame<3)drawPierceCharge(g,pose,unit,'blue',65,[-95,-84,-73][frame]);
  g.restore();
+}
+
+let laserArm=null;
+const laserRange=480, laserLifetime=10, laserInterval=.8;
+function throwLaserArm(attack){
+ const x=Math.max(12,Math.min(WORLD-12,p.x+attack.dir*82));
+ const y=platforms.reduce((floor,b)=>x>=b.x&&x<=b.x+b.w&&b.y>=p.y-2?Math.min(floor,b.y):floor,GROUND);
+ laserArm={x,y,startX:p.x+attack.dir*28,startY:p.y-45,dir:attack.dir,
+  age:-.68,next:laserInterval,power:basicPower(),beam:null,target:null};
+}
+function updateLaserArm(dt){
+ const a=laserArm;
+ if(!a)return;
+ if(!isMechanic()||p.hp<=0){laserArm=null;return;}
+ a.age+=dt;
+ if(a.age<0)return;
+ let nearest=laserRange;
+ a.target=null;
+ for(const m of mobs){
+  if(!m.alive)continue;
+  const distance=Math.hypot(m.x-a.x,m.y-monsterHitHeight(m)/2-(a.y-43));
+  if(distance<=nearest){nearest=distance;a.target=m;}
+ }
+ if(a.target)a.dir=Math.sign(a.target.x-a.x)||a.dir;
+ while(a.next<=Math.min(a.age+1e-8,laserLifetime)){
+  a.next+=laserInterval;
+  const m=a.target;
+  if(!m?.alive)continue;
+  const x=a.x+12*a.dir,y=a.y-43;
+  const angle=Math.atan2(m.y-monsterHitHeight(m)/2-y,m.x-x);
+  const endX=x+Math.cos(angle)*laserRange,endY=y+Math.sin(angle)*laserRange;
+  const hits=mobs.filter(enemy=>enemy.alive&&segmentCrossesMonster(enemy,x,y,endX,endY,2,2));
+  a.beam={x,y,endX,endY,at:a.age,contacts:hits.map(enemy=>({x:enemy.x,y:Math.max(enemy.y-monsterHitHeight(enemy),Math.min(enemy.y,y+(enemy.x-x)*Math.tan(angle)))}))};
+  for(const enemy of hits)damageMob(enemy,'laserArm',Math.sign(endX-x)||a.dir,a.power,0,false);
+  leafSound.play('mechanicLaser');
+ }
+ if(a.age>=laserLifetime)laserArm=null;
+}
+function drawLaserArm(){
+ const a=laserArm;
+ if(!a||!isMechanic())return;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(a.age<-.4){
+  const t=Math.min(1,(a.age+.68)/.28),orb=portraitLayer('laser-orb','mechanic');
+  if(orb.naturalWidth)ctx.drawImage(orb,a.startX+(a.x-a.startX)*t-6,a.startY+(a.y-6-a.startY)*t-22*Math.sin(Math.PI*t)-6,12,12);
+ }else{
+  const sheet=portraitLayer('laser-deploy','mechanic');
+  const frame=Math.min(5,Math.max(0,1+Math.floor((a.age+.4)/.1)));
+  ctx.save();ctx.translate(a.x,a.y);ctx.scale(a.dir,1);
+  if(sheet.naturalWidth)ctx.drawImage(sheet,160*frame,0,160,160,-26,-50,52,52);
+  ctx.restore();
+  if(a.target){
+   ctx.strokeStyle='#ffc463';ctx.lineWidth=1.5;
+   const x=a.target.x,y=a.target.y-monsterHitHeight(a.target)/2;
+   for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(x,y,8,k*Math.PI/2+.15,k*Math.PI/2+.95);ctx.stroke();}
+  }
+  const b=a.beam;
+  if(b&&a.age-b.at<.16){
+   ctx.globalAlpha=1-(a.age-b.at)/.16;
+   for(const [w,c] of [[9,'#168d99'],[5,'#39f4e6'],[2,'#ecffff']]){
+    ctx.lineWidth=w;ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.endX,b.endY);ctx.stroke();
+   }
+   ctx.fillStyle='#ffce65';
+   for(const pt of b.contacts)for(let i=0;i<4;i++){
+    const rad=3+(a.age-b.at)*65,theta=i*Math.PI/2+.64;
+    ctx.fillRect(pt.x+Math.cos(theta)*rad,pt.y+Math.sin(theta)*rad,3,3);
+   }
+  }
+ }
+ ctx.restore();
 }

@@ -579,7 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isMechanic())images.push(portraitLayer('toolbox','mechanic'),portraitLayer('toolbox-wrench','mechanic'),...mechanicViews.map(view=>portraitLayer(gender+'-'+view,'mechanic')));
+  if(isMechanic())images.push(portraitLayer('laser-orb','mechanic'),portraitLayer('laser-deploy','mechanic'),portraitLayer('toolbox','mechanic'),portraitLayer('toolbox-wrench','mechanic'),...mechanicViews.map(view=>portraitLayer(gender+'-'+view,'mechanic')));
   if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3','bloom-flight-atlas','bloom-ground-atlas','charge-1','charge-2','charge-3','sky-bomb-arrow','sky-bomb-impact','gilt-arrow','march-bow','march-wave-0','march-wave-1','march-wave-2','march-wave-3'].map(v=>portraitLayer(v,'heavy-archer')));
   if(isShadowArcher())images.push(...['gather','ignition','eruption','afterglow',...Array.from({length:4},(_,i)=>['move','summon','skill'].map(s=>i+'-'+s)).flat()].map(k=>portraitLayer(k,'shadow-legion')));
   if(isShadowArcher())images.push(...['hunt-wire','hunt-lodged','hunt-burst','hunt-smoke','flock-marker',...Array.from({length:5},(_,i)=>'dive-crow-'+i),'step-pad','great-arrow','great-impact','enchanted-arrow','split-flash','dark-marks',custom.gender+'-apparition'].map(v=>portraitLayer(v,'shadow-archer')),...shadowViews.map(shadowArcherImage),...['flight','impact'].map(v=>portraitLayer('arrow-'+v,'shadow-archer')));
@@ -627,7 +627,7 @@ function cameraForPlayer(){
  return Math.max(0,Math.min(WORLD-W,normal+(target-normal)*blend));
 }
 function loadMap(index,fromRight=false,testVisit=null){
- toolbox=null;
+ toolbox=null;laserArm=null;
  if(typeof resetGlaive==='function')resetGlaive();
  const keepFairy=isScholar()&&!!fairy;
  clearElementalStatuses();
@@ -1238,6 +1238,7 @@ function drawChargeArrow(r){
  ctx.restore();
 }
 function applyHit(a){
+ if(a.kind==='laserArm'){throwLaserArm(a);return;}
  if(a.kind==='basic'&&a.crossbow&&isMechanic()&&p.equipment?.weapon==='crossbow'){
   fireMechanicVolley(a.dir,damage('basic'));
   return;
@@ -1643,7 +1644,7 @@ for(const m of mobs){if(m.alive&&(rainHolds(m)||graspHolds(m)))continue;if(!m.al
  if(time<(m.strikeEnd||0))m.facing=m.strikeFacing;
 }
 const touchesPlayer=oni?updateOniStrike(m,oni,dt):m.hurt<=0&&m.stun<=0&&immune<=0&&Math.abs(m.x-p.x)<32&&Math.abs(m.y-p.y)<42;
-if(touchesPlayer){if(!oni&&mobArt){m.strikeEnd=time+.4;m.strikeFacing=m.facing=Math.sign(p.x-m.x)||-1;}const dmg=Math.ceil(absorbIceDamage(incomingDamage(m.touch)));p.hp-=dmg;recordAdventurerHit(dmg);immune=1.2;showPlayerDamage(dmg);if(p.hp<=0){p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{loadMap(p.map);msg(fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!');}break;}}}updateWeaponIdle(dt);updateToolbox(dt);updateDruidIdle(dt);if(typeof updateYokaiIdle==='function')updateYokaiIdle(dt);if(typeof updateYokaiEffects==='function')updateYokaiEffects(dt);updateDruidGarden(dt);updateDruidLink(dt);collectDrops(dt);cam=cameraForPlayer();for(const f of floats){f.y-=40*dt;f.t-=dt;}floats=floats.filter(f=>f.t>0);if(kingFight)mobs=mobs.filter(m=>m.king||m.alive||m.death>0);refreshKingHUD();saveTimer+=dt;if(saveTimer>3){save();saveTimer=0;}hud();}
+if(touchesPlayer){if(!oni&&mobArt){m.strikeEnd=time+.4;m.strikeFacing=m.facing=Math.sign(p.x-m.x)||-1;}const dmg=Math.ceil(absorbIceDamage(incomingDamage(m.touch)));p.hp-=dmg;recordAdventurerHit(dmg);immune=1.2;showPlayerDamage(dmg);if(p.hp<=0){p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{loadMap(p.map);msg(fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!');}break;}}}updateWeaponIdle(dt);updateToolbox(dt);updateLaserArm(dt);updateDruidIdle(dt);if(typeof updateYokaiIdle==='function')updateYokaiIdle(dt);if(typeof updateYokaiEffects==='function')updateYokaiEffects(dt);updateDruidGarden(dt);updateDruidLink(dt);collectDrops(dt);cam=cameraForPlayer();for(const f of floats){f.y-=40*dt;f.t-=dt;}floats=floats.filter(f=>f.t>0);if(kingFight)mobs=mobs.filter(m=>m.king||m.alive||m.death>0);refreshKingHUD();saveTimer+=dt;if(saveTimer>3){save();saveTimer=0;}hud();}
 loadMap(p.map);
 
 const WARM={'#a8cbbb':'#c3cfa3','#afd0bb':'#d0d6a3','#b8d5bf':'#d8dcad','#c1d9bd':'#e0dfb1','#caddbe':'#e7dfb4','#d1dfbd':'#eee2b8','#315f55':'#6d6c48','#44816a':'#8c9155','#76a66f':'#b5bc6e','#65958b':'#a1a57b','#78a999':'#b2b48a','#8abb9e':'#c6c697','#a3c367':'#c9c36e'};
@@ -2312,7 +2313,7 @@ if(shadowEnchantTime>0&&isShadowArcher()){
  drawShadeFrame('enchanted-arrow',0,p.x-12,y,29);
  text(ctx,String(Math.ceil(shadowEnchantTime))+'초',p.x+12,y+4,12,'#e6c7ff');
 }
-drawToolbox();
+drawLaserArm();drawToolbox();
 const flashRemaining=playerHitFlashUntil-time;
 if(flashRemaining>0||action||p.vx||p.vy||adventurerLandingTime||adventurerHitTime>0||immune<=0||Math.floor(time*12)%2===0){
  ctx.save();
