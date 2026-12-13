@@ -205,6 +205,13 @@ const leafSound=(()=>{
    if(heavy)tone(48,at+.042,.115,.09,'triangle',effects,.003);
    return;
   }
+  if(name==='clockBirdRelease'){
+   tone(91,at,.06,.032,'sine',effects,.003);tone(98,at+.034,.07,.024,'sine',effects,.002);return;
+  }
+  if(name==='clockBirdPop'){
+   noiseBurst(at,.085,1550,.07,'bandpass',.003);
+   tone(57,at,.09,.045,'triangle',effects,.002);return;
+  }
   if(name==='mechanicLaser'){
    tone(92,at,.075,.048,'triangle',effects,.002);
    tone(76,at+.026,.075,.037,'sine',effects,.002);

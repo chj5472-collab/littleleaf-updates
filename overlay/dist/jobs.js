@@ -327,6 +327,12 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain&&!((id==='fiveVolley'||id==='lockOn'||id==='fragmentBloom'||id==='chargeShot'||id==='skyBomb'||id==='siegeMarch')&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='clockNest'){
+  if(!isMechanic()||p.equipment.weapon!=='crossbow'||p.vy!==0)return false;
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;
+  action={kind:id,dir:p.dir,elapsed:0,duration:1,hit:true};
+  startClockNest(p.dir);leafSound.play('wrenchTurn');return true;
+ }
  if(id==='laserArm'){
   if(!isMechanic()||p.equipment.weapon!=='crossbow'||p.vy!==0)return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
@@ -1292,10 +1298,11 @@ function drawJobCombat(){
   const frame=Math.min(4,Math.floor(t*5));
   drawMageSpellArt('ice-shield-burst',frame,f.x,f.y,(158+150*t*t)*fieldArtScale.player);continue;
  }
- if(f.kind==='bombBurst'){
+ if(f.kind==='bombBurst'||f.kind==='clockBirdBurst'){
+  const size=f.kind==='clockBirdBurst'?52:248;
   const burst=portraitLayer('bomb-burst','heavy-archer');
   const frame=t<.13?0:t<.33?1:t<.70?2:3;
-  if(burst.naturalWidth){ctx.save();ctx.globalAlpha=frame===3?Math.max(0,(1-t)/.30):1;ctx.drawImage(burst,256*frame,0,256,256,f.x-124,f.y-124,248,248);ctx.restore();}
+  if(burst.naturalWidth){ctx.save();ctx.globalAlpha=frame===3?Math.max(0,(1-t)/.30):1;ctx.drawImage(burst,256*frame,0,256,256,f.x-size/2,f.y-size/2,size,size);ctx.restore();}
   continue;
  }
  if(f.kind==='lockBeam'){

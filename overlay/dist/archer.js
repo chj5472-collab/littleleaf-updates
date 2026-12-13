@@ -482,7 +482,7 @@ function drawArcherEffect(effect,t){
 const mechanicIdleDuration=2.8;
 // Reuse the two repair poses on the second turn of the wrench.
 const mechanicIdleTimeline=[[0,0],[.2,1],[.42,2],[.62,1],[.84,2],[1.12,3],[1.48,4],[1.58,5],[1.69,6],[1.82,7],[1.91,8],[2.01,7],[2.22,9]];
-const mechanicViews=['laserArm','wrench-idle','front','walk','jump','rock','punch','twinShot','piercingShot','keenEye','backstep','arrow-rain'];
+const mechanicViews=['clockNest','laserArm','wrench-idle','front','walk','jump','rock','punch','twinShot','piercingShot','keenEye','backstep','arrow-rain'];
 function drawMechanic(g,x,y,scale,walk,pose){
  if(typeof Image==='undefined')return;
  let motion='twinShot',frame=0;
@@ -589,6 +589,76 @@ function drawLaserArm(){
     ctx.fillRect(pt.x+Math.cos(theta)*rad,pt.y+Math.sin(theta)*rad,3,3);
    }
   }
+ }
+ ctx.restore();
+}
+
+let clockNest=null;
+let clockBirds=[];
+function startClockNest(dir){
+ const x=Math.max(25,Math.min(WORLD-25,p.x+dir*43));
+ const y=platforms.reduce((floor,b)=>x>=b.x&&x<=b.x+b.w&&b.y>=p.y-1?Math.min(floor,b.y):floor,GROUND);
+ clockNest={x,y,dir,age:-1,volleys:0,power:basicPower()*.5};
+}
+function birdTargets(x,y){
+ const distance=m=>Math.hypot(m.x-x,m.y-monsterHitHeight(m)/2-y);
+ return mobs.filter(m=>m.alive&&distance(m)<=600).sort((a,b)=>distance(a)-distance(b));
+}
+function flyClockBirds(dt){
+ if(!clockNest&&!clockBirds.length)return;
+ if(!isMechanic()||p.hp<=0){clockNest=null;clockBirds=[];return;}
+ const nest=clockNest;
+ if(nest){
+  nest.age+=dt;
+  while(nest.volleys<20&&nest.age+1e-8>=(nest.volleys+1)*.5){
+   const y=nest.y-43,targets=birdTargets(nest.x,y);
+   for(let i=0;i<3;i++)clockBirds.push({x:nest.x,y,dir:nest.dir,lane:i-1,age:0,
+    target:targets.length?targets[i%targets.length]:null,power:nest.power});
+   nest.volleys++;leafSound.play('clockBirdRelease');
+  }
+  if(nest.age+1e-8>=10)clockNest=null;
+ }
+ let popped=false;
+ clockBirds=clockBirds.filter(b=>{
+  b.age+=dt;
+  if(b.age>4)return false;
+  if(!b.target?.alive)b.target=birdTargets(b.x,b.y)[0];
+  if(b.age<.16||!b.target){
+   b.x+=b.dir*150*dt;b.y+=(-72+b.lane*105)*dt;return true;
+  }
+  const m=b.target,dx=m.x-b.x,dy=m.y-monsterHitHeight(m)*.5-b.y;
+  const dist=Math.hypot(dx,dy),step=560*dt;
+  if(dist<=step+7){
+   fx('clockBirdBurst',m.x,m.y-monsterHitHeight(m)*.5,b.dir,.30);
+   damageMob(m,'clockNest',Math.sign(dx)||b.dir,b.power,0,false);popped=true;return false;
+  }
+  b.x+=dx/dist*step;b.y+=dy/dist*step;b.dir=Math.sign(dx)||b.dir;return true;
+ });
+ if(popped)leafSound.play('clockBirdPop');
+}
+function drawClockNest(){
+ if(!clockNest&&!clockBirds.length)return;
+ const img=portraitLayer('nest-atlas','mechanic');
+ if(!img.naturalWidth)return;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ const n=clockNest;
+ if(n){
+  const frame=n.age<0?Math.min(4,Math.floor((1+n.age)*5)):n.age%.5<.18?5:4;
+  ctx.drawImage(img,128*frame,0,128,128,n.x-34,n.y-66,68,68);
+  if(n.age<0){
+   for(let i=0;i<8;i++){
+    const t=(1+n.age+i/8)%1;
+    ctx.globalAlpha=.62*(1-t);ctx.fillStyle=i%2?'#e7ddc2':'#aaaeb3';
+    const radius=4+7*t;
+    ctx.beginPath();ctx.arc(n.x+Math.sin(i*3+t*5)*(12+10*t),n.y-9-45*t,radius,0,Math.PI*2);ctx.fill();
+   }
+   ctx.globalAlpha=1;
+  }
+ }
+ for(const b of clockBirds){
+  const frame=Math.floor(b.age*14+b.lane+6)%6;
+  ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.dir,1);
+  ctx.drawImage(img,frame*128,128,128,128,-14,-14,28,28);ctx.restore();
  }
  ctx.restore();
 }
