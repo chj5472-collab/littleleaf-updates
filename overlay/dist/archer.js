@@ -593,6 +593,7 @@ function drawLaserArm(){
  ctx.restore();
 }
 
+const clockNestInterval=1.5,clockNestLifetime=10;
 let clockNest=null;
 let clockBirds=[];
 function startClockNest(dir){
@@ -610,13 +611,13 @@ function flyClockBirds(dt){
  const nest=clockNest;
  if(nest){
   nest.age+=dt;
-  while(nest.volleys<20&&nest.age+1e-8>=(nest.volleys+1)*.5){
-   const y=nest.y-43,targets=birdTargets(nest.x,y);
+  while((nest.volleys+1)*clockNestInterval<=Math.min(clockNestLifetime,nest.age+1e-8)){
+   const y=nest.y-41,targets=birdTargets(nest.x,y);
    for(let i=0;i<3;i++)clockBirds.push({x:nest.x,y,dir:nest.dir,lane:i-1,age:0,
     target:targets.length?targets[i%targets.length]:null,power:nest.power});
    nest.volleys++;leafSound.play('clockBirdRelease');
   }
-  if(nest.age+1e-8>=10)clockNest=null;
+  if(nest.age+1e-8>=clockNestLifetime)clockNest=null;
  }
  let popped=false;
  clockBirds=clockBirds.filter(b=>{
@@ -624,10 +625,10 @@ function flyClockBirds(dt){
   if(b.age>4)return false;
   if(!b.target?.alive)b.target=birdTargets(b.x,b.y)[0];
   if(b.age<.16||!b.target){
-   b.x+=b.dir*150*dt;b.y+=(-72+b.lane*105)*dt;return true;
+   b.x+=b.dir*127.5*dt;b.y+=(-72+b.lane*105)*.85*dt;return true;
   }
   const m=b.target,dx=m.x-b.x,dy=m.y-monsterHitHeight(m)*.5-b.y;
-  const dist=Math.hypot(dx,dy),step=560*dt;
+  const dist=Math.hypot(dx,dy),step=476*dt;
   if(dist<=step+7){
    fx('clockBirdBurst',m.x,m.y-monsterHitHeight(m)*.5,b.dir,.30);
    damageMob(m,'clockNest',Math.sign(dx)||b.dir,b.power,0,false);popped=true;return false;
@@ -643,8 +644,8 @@ function drawClockNest(){
  ctx.save();ctx.imageSmoothingEnabled=false;
  const n=clockNest;
  if(n){
-  const frame=n.age<0?Math.min(4,Math.floor((1+n.age)*5)):n.age%.5<.18?5:4;
-  ctx.drawImage(img,128*frame,0,128,128,n.x-34,n.y-66,68,68);
+  const frame=n.age<0?Math.min(4,Math.floor((1+n.age)*5)):n.volleys>0&&n.age-n.volleys*clockNestInterval<.22?5:4;
+  ctx.drawImage(img,400*frame,0,400,400,n.x-51,n.y-99,102,102);
   if(n.age<0){
    for(let i=0;i<8;i++){
     const t=(1+n.age+i/8)%1;
@@ -658,7 +659,7 @@ function drawClockNest(){
  for(const b of clockBirds){
   const frame=Math.floor(b.age*14+b.lane+6)%6;
   ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.dir,1);
-  ctx.drawImage(img,frame*128,128,128,128,-14,-14,28,28);ctx.restore();
+  ctx.drawImage(img,frame*400,400,400,400,-21,-21,42,42);ctx.restore();
  }
  ctx.restore();
 }
