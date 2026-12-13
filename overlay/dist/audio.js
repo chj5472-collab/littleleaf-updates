@@ -1213,6 +1213,23 @@ const leafSound=(()=>{
    lowImpact(at,.20,1280,710,.06);
    return;
   }
+  if(name==='marchSummon'){
+   [52,59,64,71,76].forEach((note,i)=>tone(note,at+i*.078,.48,.055,'sine',effects));
+   lowImpact(at,.70,74,149,.14);noiseBurst(at+.13,.45,450,.12,'bandpass',.16,2250,1200);return;
+  }
+  if(name==='marchRelease'){
+   noiseBurst(at,.10,2950,.23,'highpass');lowImpact(at,.2,460,116,.17);
+   tone(83,at+.04,.33,.065,'triangle',effects);return;
+  }
+  if(name==='marchRise'){
+   lowImpact(at,.44,125,580,.13);noiseBurst(at,.46,580,.20,'bandpass',.36,3100,4200);return;
+  }
+  if(name==='marchBreak'){
+   lowImpact(at,.58,161,37,.34);noiseBurst(at,.10,3400,.26,'highpass');
+   noiseBurst(at+.035,.45,1850,.26,'bandpass',.035,2850,280);
+   lowImpact(at+.14,.38,92,44,.18);noiseBurst(at+.24,.36,1140,.11,'bandpass',.015,1510,430);
+   [88,83,78,71].forEach((note,i)=>tone(note,at+.06+i*.088,.47,.07/(1+i*.32),'sine',effects));return;
+  }
   if(name==='pierceDraw'){
    lowImpact(at+.09,.46,128,412,.074);
    noiseBurst(at+.15,.23,1070,.085,'bandpass');return;
