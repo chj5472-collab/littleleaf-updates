@@ -265,8 +265,8 @@ function fireMechanicVolley(dir,amount){
  for(let i=0;i<count;i++){
   const lane=i-(count-1)/2;
   shoot('arrow',dir,amount,{
-   x:p.x+dir*81*unit,y:p.y-122*unit+lane*3,
-   vx:dir*760,vy:lane*12,life:weapon.range/760+.14,
+   x:p.x+dir*81*unit,y:p.y-122*unit+lane*6,
+   vx:dir*760,vy:lane*22,life:weapon.range/760+.14,
    forwardOrigin:p.x,fieldOrigin:true,pierce:weapon.pierce
   });
  }

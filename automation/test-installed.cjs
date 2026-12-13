@@ -380,6 +380,30 @@ async function verify(executablePath) {
     assert.equal(lightning.rendered,32);
     console.log('PASS installed lightning images, 32 native motion frames, icon, eight-target combat and shock expiry:',JSON.stringify(lightning));
     await page.waitForFunction(()=>!window.leafLoading);
+    const mechanicCounts = await page.evaluate(() => {
+      const key=characterSlotKey(activeCharacterSlot), saved=localStorage.getItem(key);
+      const counts=[];
+      try {
+        p.job='archer';p.secondJob='mechanic';p.equipment={weapon:'crossbow',armor:true};
+        mechanicVolleyStep=0;mobs=[];action=null;cool=0;projectiles=[];
+        for(let i=0;i<4;i++){
+          hit();
+          if(!action?.crossbow)throw Error('Mechanic basic attack did not start');
+          for(let tick=0;tick<180&&!action?.hit;tick++)update(1/120);
+          const arrows=projectiles.filter(shot=>shot.kind==='arrow');
+          counts.push(arrows.length);
+          if(new Set(arrows.map(shot=>shot.y)).size!==arrows.length)throw Error('Overlapping mechanic bolts');
+          projectiles=[];
+          for(let tick=0;tick<480&&(action||cool>0);tick++)update(1/120);
+        }
+      } finally {
+        localStorage.setItem(key,saved);restoreCharacterSlot(activeCharacterSlot);initializeCharacterState();loadMap(p.map);
+      }
+      return counts;
+    });
+    assert.deepEqual(mechanicCounts,[1,2,4,1]);
+    console.log('PASS installed Mechanic basic attacks:',mechanicCounts);
+    await page.waitForFunction(()=>!window.leafLoading);
     await verifySkillDragWheel(page);
     await verifyElementalReactions(page);
     await verifyElementalVortex(page);
