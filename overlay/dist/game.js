@@ -464,7 +464,7 @@ function assignKey(id,code){
 }
 const keys=new Set(), touchActions=new Map();
 let diagonalJumpDirection=0;
-function clearHeldInputs(){if((action?.kind==='constellation'||action?.kind==='chargeShot')&&!action.released)action=null;keys.clear();touchActions.clear();diagonalJumpDirection=0;}
+function clearHeldInputs(){if((action?.kind==='constellation'||action?.kind==='chargeShot'||action?.kind==='skyBomb')&&!action.released)action=null;keys.clear();touchActions.clear();diagonalJumpDirection=0;}
 let platforms=[],mobs=[],floats=[],projectiles=[],rockCool=0,jumpCool=0,jumpFX=0,saveTimer=0;
 function spawn(x,y=GROUND){const stats=trainingStats();return{x,y,base:y,level:stats.level,hp:stats.hp,maxHP:stats.hp,xp:stats.xp,touch:stats.touch,stun:0,alive:true,t:0,seed:Math.random()*6,home:x,hurt:0,knock:0,recoil:0,death:0};}
 function starterSceneImages(index){
@@ -579,7 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3','bloom-flight-atlas','bloom-ground-atlas','charge-1','charge-2','charge-3'].map(v=>portraitLayer(v,'heavy-archer')));
+  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3','bloom-flight-atlas','bloom-ground-atlas','charge-1','charge-2','charge-3','sky-bomb-arrow','sky-bomb-impact'].map(v=>portraitLayer(v,'heavy-archer')));
   if(isShadowArcher())images.push(...['gather','ignition','eruption','afterglow',...Array.from({length:4},(_,i)=>['move','summon','skill'].map(s=>i+'-'+s)).flat()].map(k=>portraitLayer(k,'shadow-legion')));
   if(isShadowArcher())images.push(...['hunt-wire','hunt-lodged','hunt-burst','hunt-smoke','flock-marker',...Array.from({length:5},(_,i)=>'dive-crow-'+i),'step-pad','great-arrow','great-impact','enchanted-arrow','split-flash','dark-marks',custom.gender+'-apparition'].map(v=>portraitLayer(v,'shadow-archer')),...shadowViews.map(shadowArcherImage),...['flight','impact'].map(v=>portraitLayer('arrow-'+v,'shadow-archer')));
   if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer','holySword','holyShield','holyOrb',...paladinBasicViews].map(paladinImage),portraitLayer('holy-fx','paladin'),portraitLayer('sword-fx','paladin'),portraitLayer('orb-loop','paladin'),...gungnirImages.map(id=>portraitLayer(id,'paladin')),...archImages());
@@ -610,6 +610,12 @@ function prepareChangedPlayerArt(){
 function cameraForPlayer(){
  if(WORLD<W)return (WORLD-W)/2;
  const normal=p.x-W*.4;
+ const sight=action?.kind==='skyBomb'?action:projectiles.find(r=>r.skyBomb&&r.life>0);
+ if(sight){
+  const radius=W*.27;
+  const focus=Math.max(sight.targetX-W+radius,Math.min(sight.targetX-radius,normal));
+  return Math.max(0,Math.min(WORLD-W,focus));
+ }
  const wave=jobFX?.find(f=>f.kind==='redlineWave');
  const charging=action?.kind==='redline';
  if(!wave&&!charging)return Math.max(0,Math.min(WORLD-W,normal));
@@ -1375,6 +1381,9 @@ function handleKeyDown(e){
   }
   return;
  }
+ if(action?.kind==='skyBomb'&&!action.released&&!menuOpen&&['ArrowLeft','ArrowRight',bindings.left,bindings.right].includes(e.code)){
+  e.preventDefault();keys.add(e.code);return;
+ }
  const id=controlOnKey(e.code);
  if(!id)return;
  e.preventDefault();
@@ -1475,6 +1484,11 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  if(isPaladin())tickHoly(dt);tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);if(typeof updateGlaive==="function")updateGlaive(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const ringCast=action?.kind==='bladeRing'?action:null;const backstepping=action?.kind==='windStep';if(action&&!action.waiting){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
+ if(action.kind==='skyBomb'&&!action.released){
+  const left=keys.has('ArrowLeft')||keys.has(bindings.left)||touchActions.has('left');
+  const right=keys.has('ArrowRight')||keys.has(bindings.right)||touchActions.has('right');
+  action.targetX=skyAimX(action.targetX+(Number(right)-Number(left))*W*.38*dt,action.dir);
+ }
  if(action.shadowShots!=null)advanceShadowVolley(action);
  if(action.kind==='shadowLegion'&&previousElapsed===0)summonLegion();
  if(action.kind==='moonHunt')advanceHunt(action);
@@ -1562,7 +1576,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
 if(ringCast)tickBladeRing(ringCast);
 if(action?.motion&&!kingFight?.sticky)moveFighterAttack(action);
 if(!(action?.kind==='groundUpper'&&action.target?.king&&action.dragX!=null&&!action.finished)&&!(action?.kind==='abyssGrasp'&&action.elapsed>=graspWindup&&action.victims.some(v=>v.m.king&&v.m.alive)))updateKingAttacks(kingFight?.king?.frostUntil>time?dt*.55:dt);
-for(const r of projectiles){if(r.bloom){advanceBloom(r,dt);continue;}if(r.kind==='shadowLegion'){advanceLegion(r,dt);continue;}if(r.kind==='crowFlock'){advanceCrowFlock(r,dt);continue;}if(r.kind==='greatArrow'){advanceGreatArrow(r,dt);continue;}if(r.kind==='shadeSeeker'||r.kind==='spinArrow'){advanceShadeSeeker(r,dt);continue;}if(r.kind==='yokaiFlame'){updateYokaiProjectile(r,dt);continue;}if(r.kind==='homingMissile'){updateBreakerMissile(r,dt);continue;}if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'||r.kind==='cycloneShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;if(r.exitScreen&&r.life<=dt){r.startLife+=1;r.life+=1;}
+for(const r of projectiles){if(r.skyBomb){advanceSkyBomb(r,dt);continue;}if(r.bloom){advanceBloom(r,dt);continue;}if(r.kind==='shadowLegion'){advanceLegion(r,dt);continue;}if(r.kind==='crowFlock'){advanceCrowFlock(r,dt);continue;}if(r.kind==='greatArrow'){advanceGreatArrow(r,dt);continue;}if(r.kind==='shadeSeeker'||r.kind==='spinArrow'){advanceShadeSeeker(r,dt);continue;}if(r.kind==='yokaiFlame'){updateYokaiProjectile(r,dt);continue;}if(r.kind==='homingMissile'){updateBreakerMissile(r,dt);continue;}if(r.kind==='hiddenReturn'){updateHiddenReturn(r,dt);continue;}if(r.kind==='cardCyclone'){updateCardCyclone(r,dt);continue;}if(r.kind==='ricochetCard'){updateRicochet(r,dt);continue;}if(r.kind==='orbitDeck'){updateOrbitDeck(r,dt);continue;}if(r.kind==='orbitShot'||r.kind==='cycloneShot'){updateOrbitShot(r,dt);continue;}if(r.kind==='qiVortex'){updateVortex(r,dt);continue;}if(r.kind==='qiVolley'){moveVolleyBolt(r,dt);continue;}if(r.kind==='qiWave'){updateQiWave(r,dt);continue;}if(r.kind==='qiOrb'){updateQiOrb(r,dt);continue;}const oldX=r.fieldOrigin&&r.forwardOrigin!=null&&r.life===r.startLife?r.forwardOrigin:r.x;if(r.exitScreen&&r.life<=dt){r.startLife+=1;r.life+=1;}
  r.life-=dt;
  if((r.gold||r.bluePierce)&&r.kind==='piercing'&&r.life>0){
   const age=r.startLife-r.life;
@@ -2497,8 +2511,10 @@ function drawThrownStone(r){
 }
 function drawAdventureObjects(){drawJobCombat();
  if(typeof drawYokaiEffects==='function')drawYokaiEffects();
+ if(action?.kind==='skyBomb'&&!action.released)drawSkyAim(action);
  const marked=new Set();
  for(const projectile of projectiles){
+ if(projectile.skyBomb){drawSkyBomb(projectile);continue;}
  if(projectile.chargeStage){drawChargeArrow(projectile);continue;}
  if(projectile.bloom){drawBloom(projectile);continue;}
  if(projectile.kind==='yokaiFlame'){drawYokaiProjectile(projectile);continue;}

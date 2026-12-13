@@ -112,7 +112,7 @@ function chooseAdvancement(id){
   p.jobSkills.spectralCavalry=0;
   p.jobSkills.soulHarvest=0;
  }
- else if(isHeavyArcher()){Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,bombArrow:0});p.equipment={...p.equipment,weapon:'longbow'};}
+ else if(isHeavyArcher()){Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,skyBomb:1,bombArrow:0});p.equipment={...p.equipment,weapon:'longbow'};}
  else if(isShadowArcher()){p.jobSkills.shadowStep=1;p.equipment={...p.equipment,weapon:'shortbow'};}
  else if(isPaladin()){Object.assign(p.jobSkills,{holySword:1,holyShard:0,holyShield:0,holyOrb:0,gungnir:0,archangel:0});p.equipment={...p.equipment,weapon:'swordShield'};}
  else if(isBladeDancer()){p.jobSkills.bladeFlurry=1;p.equipment={...p.equipment,weapon:'dualBlades'};}
@@ -576,7 +576,7 @@ $('touchSkillToggle').onclick=()=>{
   const art=controlArt(keyboardControl(id)),button=document.createElement('button'),img=document.createElement('img');
   img.src=art.icon;img.alt='';button.append(img,art.label);
   button.onclick=()=>{list.hidden=true;ACTIONS[keyboardControl(id)]?.();};
-  if(id==='constellation'){
+  if(id==='constellation'||id==='skyBomb'){
    button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);withScholarInput(e.pointerId,()=>castJobSkill(id));};
    button.onpointerup=button.onpointercancel=e=>{releaseScholarInput(e.pointerId);list.hidden=true;};
    button.onclick=e=>{if(e.detail===0){castJobSkill(id);list.hidden=true;}};

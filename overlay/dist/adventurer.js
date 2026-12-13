@@ -627,7 +627,7 @@ let nextPaladinBasic=0;
 let heavyBasicIndex=0;
 const heavyRestTimes=[0,.18,.36,.56,1.18,2.25,2.6,2.82];
 const heavySkillViews=['twinShot','keenEye','piercingShot','windStep','arrowRain'];
-const heavyViews=['front','side','walk','rock','punch','jump','basic','finish','rest','siege','five','bloom','charge-eight','charge-hold-1','charge-hold-2','charge-hold-3',...heavySkillViews];
+const heavyViews=['front','side','walk','rock','punch','jump','basic','finish','rest','siege','five','bloom','charge-eight','charge-hold-1','charge-hold-2','charge-hold-3','sky-bomb',...heavySkillViews];
 const paladinPrayerDuration=2.4;
 const idleStillDuration=5;
 const weaponIdleMotionDuration=1;
@@ -835,6 +835,16 @@ function drawHeavyArcher(g,x,y,scale,walk,pose){
    const unit=124*scale/(.85*218);
    g.save();g.translate(x,y);g.scale(pose.dir,1);g.imageSmoothingEnabled=false;
    g.drawImage(image,frame*384,0,384,256,-139*unit,-248*unit,384*unit,256*unit);
+   g.restore();return true;
+  }
+  if(pose.kind==='skyBomb'){
+   const image=heavyArcherImage('sky-bomb');
+   if(!image?.naturalWidth)return false;
+   const t=pose.elapsed;
+   const i=pose.released?24+Math.min(7,Math.floor(t*8/.48)):t<.65?Math.min(19,Math.floor(t*20/.65)):16+Math.floor((t-.65)*12)%8;
+   const unit=scale*.93;
+   g.save();g.translate(x,y);g.scale(pose.dir,1);g.imageSmoothingEnabled=true;
+   g.drawImage(image,(i%8)*256,Math.floor(i/8)*256,256,256,-128*unit,-232*unit,256*unit,256*unit);
    g.restore();return true;
   }
   if(pose.kind==='chargeShot'){

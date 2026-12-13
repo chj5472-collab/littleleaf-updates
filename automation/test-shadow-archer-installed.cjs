@@ -204,6 +204,25 @@ async function verify(executablePath) {
      if(projectiles.length!==count+1||arrow.chargeStage!==stage||arrow.vx!==2520*arrow.dir||arrow.amount!==basicPower()*multiplier||arrow.pierce!==Infinity)throw Error('Charge release '+held);
     }
     action=null;
+    const skyOrigin=p.x,skySlot=keyboardControl('skyBomb');
+    p.mp=maxMP();cool=0;jobCooldowns.skyBomb=0;projectiles=[];
+    withScholarInput('KeyB',()=>ACTIONS[skySlot]());
+    if(action?.kind!=='skyBomb')throw Error('Sky bomb slot');
+    const initialX=action.targetX;
+    keys.add('ArrowRight');update(.12);keys.delete('ArrowRight');
+    if(action.targetX<=initialX||p.x!==skyOrigin)throw Error('Mobile aim or movement lock');
+    const targetX=action.targetX;
+    releaseScholarInput('KeyX');if(projectiles.length)throw Error('Foreign release');
+    releaseScholarInput('KeyB');releaseScholarInput('KeyB');
+    const shell=projectiles[0];
+    if(projectiles.length!==1||!shell.skyBomb||shell.targetX!==targetX)throw Error('Sky bomb release');
+    const oldTargets=mobs;
+    const victim=Object.assign(spawn(targetX,shell.targetY),{hp:100000,maxHP:100000});
+    mobs=[victim];
+    advanceSkyBomb(shell,.99);if(victim.hp!==100000)throw Error('Early sky impact');
+    advanceSkyBomb(shell,.011);const remaining=victim.hp;
+    advanceSkyBomb(shell,.1);if(remaining>=100000||victim.hp!==remaining)throw Error('Sky impact count');
+    mobs=oldTargets;projectiles=[];action=null;
     const oldPower=basicPower();
     for(let level=1;level<=5;level++)if(!learnJobSkill('bombArrow'))throw Error('Learn bomb arrow');
     if(Math.abs(basicPower()/oldPower-1.1)>1e-7)throw Error('Bomb mastery attack');
