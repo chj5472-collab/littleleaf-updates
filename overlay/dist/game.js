@@ -579,7 +579,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3','bloom-flight-atlas','bloom-ground-atlas','charge-1','charge-2','charge-3','sky-bomb-arrow','sky-bomb-impact'].map(v=>portraitLayer(v,'heavy-archer')));
+  if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3','bloom-flight-atlas','bloom-ground-atlas','charge-1','charge-2','charge-3','sky-bomb-arrow','sky-bomb-impact','gilt-arrow'].map(v=>portraitLayer(v,'heavy-archer')));
   if(isShadowArcher())images.push(...['gather','ignition','eruption','afterglow',...Array.from({length:4},(_,i)=>['move','summon','skill'].map(s=>i+'-'+s)).flat()].map(k=>portraitLayer(k,'shadow-legion')));
   if(isShadowArcher())images.push(...['hunt-wire','hunt-lodged','hunt-burst','hunt-smoke','flock-marker',...Array.from({length:5},(_,i)=>'dive-crow-'+i),'step-pad','great-arrow','great-impact','enchanted-arrow','split-flash','dark-marks',custom.gender+'-apparition'].map(v=>portraitLayer(v,'shadow-archer')),...shadowViews.map(shadowArcherImage),...['flight','impact'].map(v=>portraitLayer('arrow-'+v,'shadow-archer')));
   if(isPaladin())images.push(...['front','side','walk','jump','punch','rock','double','mega','ironGuard','twinMoon','prayer','holySword','holyShield','holyOrb',...paladinBasicViews].map(paladinImage),portraitLayer('holy-fx','paladin'),portraitLayer('sword-fx','paladin'),portraitLayer('orb-loop','paladin'),...gungnirImages.map(id=>portraitLayer(id,'paladin')),...archImages());
@@ -1277,7 +1277,7 @@ function applyHit(a){
   const speed=strong?1575:1290;
   heavyBasicIndex=(a.heavyShot+1)%3;
   shoot('arrow',a.dir,damage('basic')*(strong?2:1),{
-   heavyArt:strong?'heavy-arrow':'arrow',fieldOrigin:true,forwardOrigin:p.x,
+   heavyArt:strong?'heavy-arrow':'arrow',giltBasic:true,fieldOrigin:true,forwardOrigin:p.x,
    x:strong?p.x:p.x+a.dir*36,y,vx:a.dir*speed*Math.cos(angle),vy:speed*Math.sin(angle)
   });
   leafSound.play(strong?'heavyArrow':'bowRelease');return;
@@ -1484,6 +1484,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  if(isPaladin())tickHoly(dt);tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);if(typeof updateGlaive==="function")updateGlaive(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const ringCast=action?.kind==='bladeRing'?action:null;const backstepping=action?.kind==='windStep';if(action&&!action.waiting){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
+ if(action.kind==='siegeMarch')advanceMarch(action,previousElapsed);
  if(action.kind==='skyBomb'&&!action.released){
   const left=keys.has('ArrowLeft')||keys.has(bindings.left)||touchActions.has('left');
   const right=keys.has('ArrowRight')||keys.has(bindings.right)||touchActions.has('right');
@@ -2511,6 +2512,7 @@ function drawThrownStone(r){
 }
 function drawAdventureObjects(){drawJobCombat();
  if(typeof drawYokaiEffects==='function')drawYokaiEffects();
+ if(action?.kind==='siegeMarch')drawMarchArrow(action);
  if(action?.kind==='skyBomb'&&!action.released)drawSkyAim(action);
  const marked=new Set();
  for(const projectile of projectiles){
@@ -2563,7 +2565,7 @@ function drawAdventureObjects(){drawJobCombat();
   drawShadeFrame('enchanted-arrow',0,0,0,68);ctx.restore();continue;
  }
  if(r.heavyArt||r.bombPower){
-  const image=portraitLayer(r.bombPower?'bomb-arrow-3':r.heavyArt,'heavy-archer');
+  const image=portraitLayer(r.giltBasic?'gilt-arrow':r.bombPower?'bomb-arrow-3':r.heavyArt,'heavy-archer');
   if(image?.naturalWidth){
    const width=r.lockRay?184:r.heavyArt==='siege-arrow'?208:r.heavyArt==='heavy-arrow'?146:54,height=width*image.naturalHeight/image.naturalWidth;
    ctx.save();ctx.translate(r.x,r.y);ctx.rotate(Math.atan2(r.vy||0,r.vx));
