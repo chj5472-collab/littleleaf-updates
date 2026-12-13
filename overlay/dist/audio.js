@@ -197,6 +197,14 @@ const leafSound=(()=>{
   if(!ctx||ctx.state!=='running'||!prefs.effects||document.hidden)return;
   if(['heavySlash','stone','stoneFinal'].includes(name)){playImpact(name);return;}
   const at=ctx.currentTime;
+  if(name==='mechanicBoltClick'||name==='mechanicBoltClack'){
+   const heavy=name==='mechanicBoltClack';
+   noiseBurst(at,.035,heavy?1350:3200,.09,'bandpass',.002);
+   tone(heavy?65:88,at,.045,.06,'triangle',effects,.002);
+   noiseBurst(at+(heavy?.042:.017),heavy?.095:.035,heavy?830:2400,heavy?.15:.065,'bandpass',.002);
+   if(heavy)tone(48,at+.042,.115,.09,'triangle',effects,.003);
+   return;
+  }
   if(name==='wrenchTurn'){
    noiseBurst(at,.105,1900,.045,'bandpass',.006,2700,990);
    for(let i=0;i<3;i++)tone(88+i,at+i*.032,.026,.026,'triangle',effects,.002);

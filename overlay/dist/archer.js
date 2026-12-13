@@ -255,6 +255,25 @@ function archerTargets(range,height,count,forward=0){
   (!forward||(m.x-p.x)*forward>0)).sort((a,b)=>distance(a)-distance(b)).slice(0,count);
 }
 
+let mechanicVolleyStep=0;
+const mechanicVolleyCounts=[1,2,4];
+
+function fireMechanicVolley(dir,amount){
+ const count=mechanicVolleyCounts[mechanicVolleyStep];
+ const weapon=equippedWeapon();
+ const unit=124*fieldArtScale.player/198;
+ for(let i=0;i<count;i++){
+  const lane=i-(count-1)/2;
+  shoot('arrow',dir,amount,{
+   x:p.x+dir*81*unit,y:p.y-122*unit+lane*3,
+   vx:dir*760,vy:lane*12,life:weapon.range/760+.14,
+   forwardOrigin:p.x,fieldOrigin:true,pierce:weapon.pierce
+  });
+ }
+ leafSound.play(count===4?'mechanicBoltClack':'mechanicBoltClick');
+ mechanicVolleyStep=(mechanicVolleyStep+1)%mechanicVolleyCounts.length;
+}
+
 function launchCrossbowDouble(dir,amount,round){
  const female=custom.gender==='female';
  const unit=124*fieldArtScale.player/crossbowHeights.twinShot[female?0:1];

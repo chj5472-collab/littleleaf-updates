@@ -640,7 +640,7 @@ function loadMap(index,fromRight=false,testVisit=null){
  levelUpPending=false;levelUpStarted=null;advancementStarted=null;
  WORLD=MAPS[index].width??DEFAULT_WORLD_WIDTH;
  weaponIdleTime=0;
- nextPaladinBasic=0;heavyBasicIndex=0;bombReady=false;bombChargeTime=0;
+ nextPaladinBasic=0;heavyBasicIndex=0;mechanicVolleyStep=0;bombReady=false;bombChargeTime=0;
  fighterIdleTime=0;
  fighterHighJump=false;
  if(started&&p.map!==index)window.startLeafLoading?.($('game'),()=>{draw();$('world').focus();},mapEntryImages(index));
@@ -1237,6 +1237,10 @@ function drawChargeArrow(r){
  ctx.restore();
 }
 function applyHit(a){
+ if(a.kind==='basic'&&a.crossbow&&isMechanic()&&p.equipment?.weapon==='crossbow'){
+  fireMechanicVolley(a.dir,damage('basic'));
+  return;
+ }
  if(a.kind==='fragmentBloom'){
   shoot('arrow',a.dir,basicPower(),{bloom:'seed',fieldOrigin:true,x:p.x+a.dir*35,y:p.y-77,vx:a.dir*400,vy:-600});
   leafSound.play('heavyArrow');return;
