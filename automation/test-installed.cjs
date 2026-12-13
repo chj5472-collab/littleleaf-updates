@@ -380,11 +380,30 @@ async function verify(executablePath) {
     assert.equal(lightning.rendered,32);
     console.log('PASS installed lightning images, 32 native motion frames, icon, eight-target combat and shock expiry:',JSON.stringify(lightning));
     await page.waitForFunction(()=>!window.leafLoading);
-    const mechanicCounts = await page.evaluate(() => {
+    const mechanicCounts = await page.evaluate(async () => {
       const key=characterSlotKey(activeCharacterSlot), saved=localStorage.getItem(key);
       const counts=[];
       try {
         p.job='archer';p.secondJob='mechanic';p.equipment={weapon:'crossbow',armor:true};
+        const atlas=portraitLayer('toolbox','mechanic');
+        await Promise.all([atlas.decode(),portraitLayer('toolbox-wrench','mechanic').decode()]);
+        if(atlas.naturalWidth!==768||atlas.naturalHeight!==384)throw Error('Toolbox sprite dimensions');
+        for(const gender of ['female','male']){
+          custom.gender=gender;p.dir=1;p.vx=0;p.vy=0;action=null;
+          idleWeapon='crossbow';weaponIdleTime=0;toolbox=null;
+          updateToolbox(.016);
+          const origin=toolbox.x;
+          for(let tick=0;tick<30;tick++){p.x+=2;updateToolbox(.016);}
+          if(toolbox.row!==0||toolbox.x<=origin)throw Error('Toolbox walk');
+          for(let tick=0;tick<20;tick++){p.y-=2;p.vy=-200;updateToolbox(.016);}
+          if(toolbox.row!==1||toolbox.y>=p.y+40)throw Error('Toolbox jump');
+          p.vy=0;
+          for(const [elapsed,frame] of [[1.49,1],[1.55,2],[1.70,3],[1.83,4],[2.02,5]]){
+            weaponIdleTime=idleStillDuration+elapsed;updateToolbox(.016);drawToolbox();
+            if(toolbox.row!==2||toolbox.frame!==frame)throw Error('Toolbox catch frame '+frame);
+          }
+        }
+        p.y=GROUND;weaponIdleTime=0;
         mechanicVolleyStep=0;mobs=[];action=null;cool=0;projectiles=[];
         for(let i=0;i<4;i++){
           hit();

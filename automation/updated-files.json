@@ -241,8 +241,8 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "d38878c6e551685b3271441e53e7da66afc4bb4d82fdfbb811219715b4399a02",
-  "dist/index.html": "97084f068ae00c441a75e9cf05954653c18a4dc1cd4ddac04c394024c7a6c4f3",
+  "dist/game.js": "998492172b70a1efcd3427d66c4cfed835d2967b26ff87e96f4fa1b58cfa4abb",
+  "dist/index.html": "4491c4a5db2bcde4540eec26ea38dd78a0b73ecb4461264bba3e9a9fc4c90086",
   "dist/jobs-data.js": "352b6840e41139542332cf7c6a42f50f15d52fe34387a4de59ec3598131fc56c",
   "dist/jobs.js": "fcdb39ebd78a255e04941025f1b4bc3c9bf52b266d3f96dac54b1725285103a0",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
@@ -849,6 +849,9 @@
   "dist/assets/mechanic/male-punch.webp": "6f4221f1f3f8cfd6ed0b3d8b8da3e56b4fd6376b8bc70791437e2012c9697c1d",
   "dist/assets/job-cards/mechanic-male.webp": "495086bb7fb4f5f421a8b4eef4450c39633b3fd1bf46937dacf67b42f0c22fb4",
   "dist/assets/job-cards/mechanic-female.webp": "992570880ca4f73497f255afda05e4e77125cbc75138fd2e9e51c7b60a73d4a7",
-  "dist/assets/mechanic/male-wrench-idle.webp": "f579839a1d3f978320d4da5cf0789050fa32d956dfab2493c5760b370122815c",
-  "dist/assets/mechanic/female-wrench-idle.webp": "df17bd14c081522d5d94e2d6bb3ecd512331feab3095cbf789b4d54d935e3eb9"
+  "dist/assets/mechanic/male-wrench-idle.webp": "5d8537f5269e4ea04b71bd36f1f41749b932d1dd31c6d057532ec160d3d4d17c",
+  "dist/assets/mechanic/female-wrench-idle.webp": "f28a84cfb3c75cba73c1d37bb855258a90f9be9690a96adcb7af65fdc6a88610",
+  "dist/toolbox.js": "67b0c4d71e32cfd03c8d70b6e5eb84331dd3ad0be1fff024217bd190402747dc",
+  "dist/assets/mechanic/toolbox-wrench.webp": "2b00fdaefb50b263be01160b5cfae153ba260d590147d2408cd696bae8aebc80",
+  "dist/assets/mechanic/toolbox.webp": "e2107195d737ed176e8b313fd46b9a30e5071a0cddf12c0fe6ce8ecc622b7bc5"
 }
