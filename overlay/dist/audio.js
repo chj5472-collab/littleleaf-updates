@@ -197,6 +197,19 @@ const leafSound=(()=>{
   if(!ctx||ctx.state!=='running'||!prefs.effects||document.hidden)return;
   if(['heavySlash','stone','stoneFinal'].includes(name)){playImpact(name);return;}
   const at=ctx.currentTime;
+  if(name==='wrenchTurn'){
+   noiseBurst(at,.105,1900,.045,'bandpass',.006,2700,990);
+   for(let i=0;i<3;i++)tone(88+i,at+i*.032,.026,.026,'triangle',effects,.002);
+   return;
+  }
+  if(name==='wrenchDrop'||name==='wrenchBounce'){
+   const bounce=name==='wrenchBounce';
+   const gain=bounce?.42:1;
+   noiseBurst(at,.04,2200,.075*gain,'highpass');
+   for(const [note,length,volume] of [[77,.17,.09],[88,.24,.054],[96,.31,.032],[104,.13,.019]])
+    tone(note+(bounce?2:0),at,bounce?length*.65:length,volume*gain,'sine',effects,.002);
+   return;
+  }
   const gardenGap=gardenCueGap[name];
   if(gardenGap){
    if(at+.000001<lastGardenCue[name]+gardenGap)return;

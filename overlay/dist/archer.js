@@ -460,7 +460,10 @@ function drawArcherEffect(effect,t){
  }
 }
 
-const mechanicViews=['front','walk','jump','rock','punch','twinShot','piercingShot','keenEye','backstep','arrow-rain'];
+const mechanicIdleDuration=2.8;
+// Reuse the two repair poses on the second turn of the wrench.
+const mechanicIdleTimeline=[[0,0],[.2,1],[.42,2],[.62,1],[.84,2],[1.12,3],[1.48,4],[1.58,5],[1.69,6],[1.82,7],[1.91,8],[2.01,7],[2.22,9]];
+const mechanicViews=['wrench-idle','front','walk','jump','rock','punch','twinShot','piercingShot','keenEye','backstep','arrow-rain'];
 function drawMechanic(g,x,y,scale,walk,pose){
  if(typeof Image==='undefined')return;
  let motion='twinShot',frame=0;
@@ -484,6 +487,9 @@ function drawMechanic(g,x,y,scale,walk,pose){
   frame=adventurerLandingTime?5:p.vy<-650?0:p.vy<-430?1:p.vy<-110?2:p.vy<130?3:4;
  }else if(walk){
   motion='walk';frame=Math.floor(time*10)%6;
+ }else if(idleWeapon==='crossbow'&&weaponIdleTime>=idleStillDuration){
+  motion='wrench-idle';
+  frame=mechanicIdleTimeline.findLast(([at])=>weaponIdleTime-idleStillDuration>=at)[1];
  }
  const image=portraitLayer(custom.gender+'-'+motion,'mechanic');
  if(!image.complete||!image.naturalWidth)return;
@@ -492,7 +498,8 @@ function drawMechanic(g,x,y,scale,walk,pose){
  g.translate(x,y);
  g.scale(pose?.dir??p.dir,1);
  g.imageSmoothingEnabled=false;
- g.drawImage(image,frame*256,0,256,256,-128*unit,-240*unit,256*unit,256*unit);
+ const width=motion==='wrench-idle'?320:256;
+ g.drawImage(image,frame*width,0,width,256,-width*unit/2,-240*unit,width*unit,256*unit);
  if(motion==='piercingShot'&&frame<3)drawPierceCharge(g,pose,unit,'blue',65,[-95,-84,-73][frame]);
  g.restore();
 }

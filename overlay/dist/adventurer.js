@@ -645,6 +645,14 @@ function updateWeaponIdle(dt){
  if(weapon!==idleWeapon||!weapon||action||p.vx||p.vy||
     adventurerLandingTime>0||time<playerHitFlashUntil){
   weaponIdleTime=0;
+ }else if(weapon==='crossbow'&&isMechanic()){
+  const previous=weaponIdleTime;
+  const duration=idleStillDuration+mechanicIdleDuration;
+  weaponIdleTime=(previous+dt)%duration;
+  for(const [at,cue] of [[.42,'wrenchTurn'],[.84,'wrenchTurn'],[1.82,'wrenchDrop'],[2.01,'wrenchBounce']]){
+   const eventTime=idleStillDuration+at;
+   if(previous<eventTime&&previous+dt>=eventTime)leafSound.play(cue);
+  }
  }else{
   weaponIdleTime=(weaponIdleTime+dt)%(idleStillDuration+(weapon==='shortbow'&&isShadowArcher()?shadowIdleCycle-idleStillDuration:weapon==='swordShield'&&isPaladin()?paladinPrayerDuration:weapon==='broom'?2.4:weapon==='orb'?orbIdleDuration:weapon==='spellbook'?spellbookIdleDuration:weapon==='staff'?staffIdleDuration:weapon==='longbow'?(isHeavyArcher()?3.05:longbowIdleDuration):weaponIdleMotionDuration));
  }
