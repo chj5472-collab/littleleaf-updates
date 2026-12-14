@@ -92,7 +92,7 @@ function titanArea(s,x,y,r,h,power){
 }
 function updateTitan(dt){
  const s=titan;if(!s)return;
- if(!isMechanic()||p.hp<=0||p.map!==s.map){titan=null;return;}
+ if(!isMechanic()||p.hp<=0||p.map!==s.map){leafSound.stopBarrage();titan=null;return;}
  s.age+=dt;
  const t=s.age+1e-8;
  if(t<0){s.frame=Math.max(0,Math.floor((t+.84)/.07));return;}
@@ -109,8 +109,9 @@ function updateTitan(dt){
  if(t>=10){
   if(s.tx==null)titanLock(s);
   s.pose='burst';s.frame=Math.min(47,Math.floor((t-10)*10));
+  if(t>=10.6&&!s.firing){s.firing=true;leafSound.play('titanBarrage');}
   while(t>=s.nextHit&&s.nextHit<13.5999){
-   s.nextHit+=.15;titanArea(s,s.tx,s.ty,209,375,1.18);leafSound.play('titanBarrage');
+   s.nextHit+=.15;titanArea(s,s.tx,s.ty,209,375,1.18);
   }
   if(t>=13.6&&!s.broken){s.broken=true;leafSound.play('titanBreak');}
   if(t>=14.8){
@@ -191,19 +192,29 @@ function drawTitan(s){
  }
  ctx.save();ctx.imageSmoothingEnabled=false;
  if(burst){
-  sheet('burst'+Math.floor(f/12),f,s.x,s.y,320,244,560/1440,978/1100,s.dir);
   const u=t-10.6;
-  if(u>=-1e-8&&u<3){
+  // Frames 6..35 contain the repeating four-pose firing cycle.
+  const firing=u>=-1e-8&&u<3;
+  const pose=firing?6+Math.floor(Math.max(0,u)*24)%4:f;
+  const kick=firing?1.8*Math.sin(u*2*Math.PI*12):0;
+  sheet('burst'+Math.floor(pose/12),pose,s.x-s.dir*kick,s.y,320,244,560/1440,978/1100,s.dir);
+  if(firing){
    const x=s.x+s.dir*22,y=s.y-78;
    ray(x,y,s.tx,s.ty,true);
    for(let i=0;i<2;i++)ray(x+s.dir*(i?48:-17),y+(i? -17:18),s.tx,s.ty-6+9*Math.sin(t*56+i),false);
    for(let i=0;i<15;i++){
-    const v=(u*1.75+i*.213)%1,ox=s.x-s.dir*(22+i%5*11),oy=s.y-103-i%4*12;
+    const v=(Math.max(0,u)*(1.66+i*.013)+i/15)%1,ox=s.x-s.dir*(22+i%5*11),oy=s.y-103-i%4*12;
     const h=95+19*(i%7),dx=s.tx-ox,dy=s.ty-oy;
     rocket(ox+dx*v,oy+dy*v-4*h*v*(1-v),Math.atan2(dy+4*h*(2*v-1),dx),i%4===0);
    }
-   const k=Math.max(0,Math.min(47,Math.floor(u*16)));
+   // Blend the impact layers at render cadence without moving the terrain anchor.
+   const frame=Math.min(47,Math.max(0,u*16)),k=Math.floor(frame);
    sheet('impact'+Math.floor(k/12),k,s.tx,s.ty,440,440,.5,.88,1);
+   if(frame>k){
+    ctx.save();ctx.globalAlpha*=frame-k;
+    sheet('impact'+Math.floor((k+1)/12),k+1,s.tx,s.ty,440,440,.5,.88,1);
+    ctx.restore();
+   }
   }
  }else{
   const size=202;

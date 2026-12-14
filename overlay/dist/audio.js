@@ -135,6 +135,34 @@ const leafSound=(()=>{
    tick();
   }catch{}
  }
+ // One uninterrupted sound for the full volley, independent of damage ticks.
+ let barrageBuffer,barrageSource;
+ function stopBarrage(){
+  if(barrageSource){barrageSource.stop();barrageSource=null;}
+ }
+ function playBarrage(){
+  stopBarrage();
+  if(!barrageBuffer){
+   const rate=ctx.sampleRate;
+   barrageBuffer=ctx.createBuffer(1,rate*3,rate);
+   const out=barrageBuffer.getChannelData(0),tau=2*Math.PI;
+   let bass=0,mid=0;
+   for(let i=0;i<out.length;i++){
+    const t=i/rate,noise=Math.random()*2-1;
+    bass+=.032*(noise-bass);mid+=.28*(noise-mid);
+    const phase=t*29+.095*Math.sin(t*8),age=(phase%1)/29;
+    const strike=Math.exp(-age*98)*Math.min(1,age*1100);
+    const rotor=Math.sin(tau*(70*t+.14*Math.sin(t*12)));
+    const thump=Math.sin(tau*(196*age-2150*age*age));
+    const rush=.29*bass+.062*mid+.026*rotor;
+    const shot=strike*(.072*thump+.095*mid+.046*noise);
+    out[i]=Math.min(1,t*85,(3-t)*32)*(rush+shot);
+   }
+  }
+  barrageSource=ctx.createBufferSource();
+  barrageSource.buffer=barrageBuffer;barrageSource.connect(effects);
+  barrageSource.start(ctx.currentTime);
+ }
  let impactNoise;
  function noiseBurst(at,duration,frequency,volume,type,attack=.008,peakHz=frequency,endHz=frequency){
   if(!impactNoise){
@@ -228,15 +256,16 @@ const leafSound=(()=>{
    for(let i=0;i<3;i++)noiseBurst(at+.033*i,.19,1850,.039,'bandpass',.009,3900,540);
    return;
   }
-  if(name==='titanGuns'||name==='titanBarrage'){
+  if(name==='titanBarrage'){playBarrage();return;}
+  if(name==='titanGuns'){
    for(let i=0;i<3;i++){
     noiseBurst(at+i*.043,.058,1200,.054,'bandpass',.002,3200,430);
     tone(43+i*4,at+i*.043,.08,.036,'triangle',effects,.002);
    }
-   if(name==='titanGuns')return;
+   return;
   }
-  if(name==='titanBreak'||name==='titanBarrage'||name==='titanLand'){
-   const end=name==='titanBreak',len=end?.98:name==='titanLand'?.55:.24;
+  if(name==='titanBreak'||name==='titanLand'){
+   const end=name==='titanBreak',len=end?.98:.55;
    noiseBurst(at,len,620,end?.26:.13,'lowpass',.004,2600,95);
    tone(35,at,len,.095,'sine',effects,.003);
    if(end)[84,79,72,67,76].forEach((n,i)=>tone(n,at+.14+i*.09,.36,.043,'sine',effects,.004));
@@ -1397,6 +1426,6 @@ const leafSound=(()=>{
    clip.muted=false;
   }catch{clip.muted=true;}
  }
- return {enableCutinAudio,start,play,setTheme,wireSettings,startTitle,leaveTitle,musicEnabled:()=>prefs.music,
+ return {enableCutinAudio,start,play,setTheme,wireSettings,startTitle,leaveTitle,stopBarrage,musicEnabled:()=>prefs.music,
   setMusic:value=>setPreference('music',value?lastMusic:0),musicPlaying:()=>prefs.music&&ctx?.state==='running'};
 })();

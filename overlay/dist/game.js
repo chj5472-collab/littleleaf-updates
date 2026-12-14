@@ -628,6 +628,7 @@ function cameraForPlayer(){
  return Math.max(0,Math.min(WORLD-W,normal+(target-normal)*blend));
 }
 function loadMap(index,fromRight=false,testVisit=null){
+ if(titan?.firing)leafSound.stopBarrage();
  titan=null;toolbox=null;laserArm=null;clockNest=null;clockBirds=[];steamWalker=null;walkerBombs=[];airship=null;
  if(typeof resetGlaive==='function')resetGlaive();
  const keepFairy=isScholar()&&!!fairy;
