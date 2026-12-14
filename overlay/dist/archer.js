@@ -526,12 +526,12 @@ function drawMechanic(g,x,y,scale,walk,pose){
 }
 
 let laserArm=null;
-const laserRange=480, laserLifetime=10, laserInterval=.8;
+const laserRange=480, laserInterval=.8;
 function throwLaserArm(attack){
  const x=Math.max(12,Math.min(WORLD-12,p.x+attack.dir*82));
  const y=platforms.reduce((floor,b)=>x>=b.x&&x<=b.x+b.w&&b.y>=p.y-2?Math.min(floor,b.y):floor,GROUND);
  laserArm={x,y,startX:p.x+attack.dir*28,startY:p.y-45,dir:attack.dir,
-  age:-.68,next:laserInterval,power:basicPower(),beam:null,target:null};
+  age:-.68,lifetime:mechanicInstallSeconds(),next:laserInterval,power:basicPower(),beam:null,target:null};
 }
 function updateLaserArm(dt){
  const a=laserArm;
@@ -547,7 +547,7 @@ function updateLaserArm(dt){
   if(distance<=nearest){nearest=distance;a.target=m;}
  }
  if(a.target)a.dir=Math.sign(a.target.x-a.x)||a.dir;
- while(a.next<=Math.min(a.age+1e-8,laserLifetime)){
+ while(a.next<=Math.min(a.age+1e-8,a.lifetime)){
   a.next+=laserInterval;
   const m=a.target;
   if(!m?.alive)continue;
@@ -559,7 +559,7 @@ function updateLaserArm(dt){
   for(const enemy of hits)damageMob(enemy,'laserArm',Math.sign(endX-x)||a.dir,a.power,0,false);
   leafSound.play('mechanicLaser');
  }
- if(a.age>=laserLifetime)laserArm=null;
+ if(a.age>=a.lifetime)laserArm=null;
 }
 function drawLaserArm(){
  const a=laserArm;
@@ -595,13 +595,13 @@ function drawLaserArm(){
  ctx.restore();
 }
 
-const clockNestInterval=1.5,clockNestLifetime=10;
+const clockNestInterval=1.5;
 let clockNest=null;
 let clockBirds=[];
 function startClockNest(dir){
  const x=Math.max(25,Math.min(WORLD-25,p.x+dir*43));
  const y=platforms.reduce((floor,b)=>x>=b.x&&x<=b.x+b.w&&b.y>=p.y-1?Math.min(floor,b.y):floor,GROUND);
- clockNest={x,y,dir,age:-1,volleys:0,power:basicPower()*.5};
+ clockNest={x,y,dir,age:-1,lifetime:mechanicInstallSeconds(),volleys:0,power:basicPower()*.5};
 }
 function birdTargets(x,y){
  const distance=m=>Math.hypot(m.x-x,m.y-monsterHitHeight(m)/2-y);
@@ -613,13 +613,13 @@ function flyClockBirds(dt){
  const nest=clockNest;
  if(nest){
   nest.age+=dt;
-  while((nest.volleys+1)*clockNestInterval<=Math.min(clockNestLifetime,nest.age+1e-8)){
+  while((nest.volleys+1)*clockNestInterval<=Math.min(nest.lifetime,nest.age+1e-8)){
    const y=nest.y-41,targets=birdTargets(nest.x,y);
    for(let i=0;i<3;i++)clockBirds.push({x:nest.x,y,dir:nest.dir,lane:i-1,age:0,
     target:targets.length?targets[i%targets.length]:null,power:nest.power});
    nest.volleys++;leafSound.play('clockBirdRelease');
   }
-  if(nest.age+1e-8>=clockNestLifetime)clockNest=null;
+  if(nest.age+1e-8>=nest.lifetime)clockNest=null;
  }
  let popped=false;
  clockBirds=clockBirds.filter(b=>{
@@ -673,7 +673,7 @@ function summonSteamWalker(dir){
  const rise=upper.length?GROUND-Math.max(...upper.map(b=>b.y)):120;
  // Legs occupy ~40% of the canvas. Lift the boiler itself above the upper floor.
  const size=Math.max(370,(rise+32)/.36);
- steamWalker={x:p.x-dir*size*.35,dir,size,age:0,next:0,step:0,power:basicPower()*1.2};
+ steamWalker={x:p.x-dir*size*.35,dir,size,age:0,next:0,step:0,power:basicPower()*1.2*(1+.04*machineMasteryRank())};
 }
 function updateSteamWalker(dt){
  if(!steamWalker&&!walkerBombs.length)return;
