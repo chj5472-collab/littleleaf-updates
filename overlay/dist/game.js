@@ -629,6 +629,7 @@ function cameraForPlayer(){
 }
 function loadMap(index,fromRight=false,testVisit=null){
  if(titan?.firing)leafSound.stopBarrage();
+ if(typeof activeRailway!=='undefined')activeRailway=null;
  titan=null;toolbox=null;laserArm=null;clockNest=null;clockBirds=[];steamWalker=null;walkerBombs=[];airship=null;
  if(typeof resetGlaive==='function')resetGlaive();
  const keepFairy=isScholar()&&!!fairy;
@@ -1489,11 +1490,11 @@ function hud(){
  updateQuickbar();
 }
 function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;
+ if(typeof updateRailway==='function')updateRailway(dt);
  if((action?.kind==='siegeMode'||action?.resumeSiege)&&(!isHeavyArcher()||p.equipment?.weapon!=='longbow'||p.hp<=0||p.vy!==0))action=null;
  if(isPaladin())tickHoly(dt);tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);if(typeof updateGlaive==="function")updateGlaive(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const ringCast=action?.kind==='bladeRing'?action:null;const backstepping=action?.kind==='windStep';if(action&&!action.waiting){
  const previousElapsed=action.elapsed;
  action.elapsed+=dt;
- if(action.kind==='ragnarok')advanceRagnarok(action);
  if(action.kind==='siegeMarch')advanceMarch(action,previousElapsed);
  if(action.kind==='skyBomb'&&!action.released){
   const left=keys.has('ArrowLeft')||keys.has(bindings.left)||touchActions.has('left');
@@ -2528,7 +2529,7 @@ function drawThrownStone(r){
 }
 function drawAdventureObjects(){drawJobCombat();
  if(typeof drawYokaiEffects==='function')drawYokaiEffects();
- if(action?.kind==='ragnarok')drawRagnarok(action);
+ if(typeof activeRailway!=='undefined'&&activeRailway)drawRagnarok(activeRailway);
  if(action?.kind==='siegeMarch')drawMarchArrow(action);
  if(action?.kind==='skyBomb'&&!action.released)drawSkyAim(action);
  const marked=new Set();
