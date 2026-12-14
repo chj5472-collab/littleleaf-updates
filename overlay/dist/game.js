@@ -196,10 +196,10 @@ registerRoute('fighter',ROUTE_CONTENT.fighter);
 const KING_WELCOME=MAPS.length;
 const WELCOME_MENTOR_X=790;
 let secondJobTestVisit=null;
-function welcomeSelectionReady(){return p.map===KING_WELCOME&&kingExitUnlocked();}
+function welcomeSelectionReady(){return inAdvancementRoom()&&kingExitUnlocked();}
 function visitSecondJobMentorForTest(job){
  if(!TEST_JOB_RESELECT||!started||menuOpen!=='settings'||!Object.hasOwn(JOBS,job))return false;
- const returnMap=secondJobTestVisit?.returnMap??kingFight?.returnMap??(p.map===KING_WELCOME?KING_LOBBY:p.map);
+ const returnMap=secondJobTestVisit?.returnMap??kingFight?.returnMap??(inAdvancementRoom()?KING_LOBBY:p.map);
  if(p.level<30){p.level=30;p.xp=0;}
  resetCardTempo();
  if(p.job!==job){
@@ -212,7 +212,7 @@ function visitSecondJobMentorForTest(job){
  closeMenu();
  prepareChangedPlayerArt();
  const compatibleReturn=MAPS[returnMap]?.job&&MAPS[returnMap].job!==job?KING_LOBBY:returnMap;
- loadMap(KING_WELCOME,false,{returnMap:compatibleReturn});
+ loadMap(advancementRoom(job),false,{returnMap:compatibleReturn});
  p.x=WELCOME_MENTOR_X-85;p.dir=1;cam=cameraForPlayer();
  hud();msg(MENTORS[job].name+' 가까이에서 대화 키를 눌러 주세요.');
  return true;
@@ -231,11 +231,15 @@ for(const [stage,[name,mob,hp,xp,touch]] of [
 }
 const CAPITAL_GATE=MAPS.length;
 MAPS.push({name:'수도 정문 광장',range:'Lv.30+',min:30,width:1500,capitalStage:3,platforms:[]});
+const GIYU_TRAINING=MAPS.length;
+MAPS.push({name:'기유의 물안개 수련터',range:'Lv.30',music:'expedition',width:KING_MAP_WIDTH,min:30,platforms:[]});
+function advancementRoom(job){return job==='water'?GIYU_TRAINING:KING_WELCOME;}
+function inAdvancementRoom(){return p.map===KING_WELCOME||p.map===GIYU_TRAINING;}
 const PORTAL_X=430;
-const isSafeMap=()=>p.map===CAPITAL_GATE||p.map===KING_WELCOME||p.map===JOB_GATE||p.map===KING_COURT||p.map===KING_LOBBY||MAPS[p.map].room;
+const isSafeMap=()=>p.map===CAPITAL_GATE||inAdvancementRoom()||p.map===JOB_GATE||p.map===KING_COURT||p.map===KING_LOBBY||MAPS[p.map].room;
 function nextMapIndex(){
  const map=MAPS[p.map];
- if(p.map===KING_WELCOME&&p.secondJob)return CAPITAL_ROAD;
+ if(inAdvancementRoom()&&p.secondJob)return CAPITAL_ROAD;
  if(map.capitalStage!=null)return p.map<CAPITAL_GATE?p.map+1:undefined;
  if(map.job){
   if(p.job!==map.job)return;
@@ -247,9 +251,9 @@ function nextMapIndex(){
 }
 function previousMapIndex(){
  const map=MAPS[p.map];
- if(map.capitalStage!=null)return p.map===CAPITAL_ROAD?KING_WELCOME:p.map-1;
- if(p.map===KING_WELCOME)return secondJobTestVisit?.returnMap??KING_LOBBY;
- if(p.map===KING_COURT)return kingExitUnlocked()?KING_WELCOME:(kingFight?.returnMap??KING_LOBBY);
+ if(map.capitalStage!=null)return p.map===CAPITAL_ROAD?advancementRoom(p.job):p.map-1;
+ if(inAdvancementRoom())return secondJobTestVisit?.returnMap??KING_LOBBY;
+ if(p.map===KING_COURT)return kingExitUnlocked()?advancementRoom(p.job):(kingFight?.returnMap??KING_LOBBY);
  if(p.map===KING_LOBBY)return routeEnd(p.job);
  if(map.job){
   if(map.room)return JOB_GATE;
@@ -483,6 +487,7 @@ function mapEntryImages(index){
  }
  if(map.monsterArt)images.push(trainingFieldImage(map.monsterArt,'monster'));
  if(index===JOB_GATE)images.push(...Object.values(CROSSROADS_ART));
+ if(index===GIYU_TRAINING)images.push(portraitLayer('giyu-training','water'),MENTOR_ART.water?.image);
  if(index===KING_WELCOME)images.push(expeditionArt.welcome,expeditionArt['welcome-floor'],MENTOR_ART[p.job]?.image);
  if(index===KING_LOBBY)images.push(expeditionArt.clearing,expeditionArt.trail,expeditionArt.stranger);
  if(index===KING_COURT)images.push(...Object.values(rewardArt),kingSlimeArt,kingCourtArt,kingSkillArt,expeditionArt['court-floor']);
@@ -668,7 +673,7 @@ function travelPortal(){
  const nearRight=Math.abs(p.x-(WORLD-150))<140;
  if(kingFight){
   if(p.x<170||(kingExitUnlocked()&&nearRight)){
-   if(kingExitUnlocked()){loadMap(KING_WELCOME);msg(MAPS[KING_WELCOME].name);}
+   if(kingExitUnlocked()){loadMap(advancementRoom(p.job));msg(MAPS[p.map].name);}
    else leaveKingCourt();
    return true;
   }
@@ -780,6 +785,16 @@ function talk(){
    p.hp=maxHP();p.mp=maxMP();const turnedIn=claimFieldQuest();save();hud();openMenu('villager',turnedIn);return;
   }
   msg('의문의 사나이 가까이 가 주세요.');
+  return;
+ }
+ if(p.map===GIYU_TRAINING){
+  if(Math.abs(p.x-WELCOME_MENTOR_X)>=150)return msg('토미오카 기유에게 가까이 가 주세요.');
+  if(p.secondJob)return msg('기유: 준비가 되었군. 다음 길로 나아가라.');
+  if(!welcomeSelectionReady())return msg('기유: 먼저 킹슬라임 원정을 마치고 와라.');
+  openMenu('secondJob');
+  $('windowEyebrow').textContent='토미오카 기유';
+  $('secondJobDescription').hidden=false;
+  $('secondJobDescription').textContent='기유: 수련을 마쳤군. 흑도를 들고 다음 단계로 나아가라.';
   return;
  }
  if(p.map===KING_WELCOME){
@@ -2199,6 +2214,7 @@ function drawExpeditionTrail(){
  return true;
 }
 function drawStarterBackdrop(){
+ if(p.map===GIYU_TRAINING)return drawMentorRoomBackdrop(portraitLayer('giyu-training','water'),cam,H);
  if(p.map===KING_WELCOME||p.map===KING_LOBBY){
   const backdrop=p.map===KING_WELCOME?expeditionArt.welcome:expeditionArt.clearing;
   return drawMentorRoomBackdrop(backdrop,cam,GROUND+14);
@@ -2255,7 +2271,7 @@ function draw(){
 if(p.map===0||kingFight||p.map===KING_LOBBY)drawStarterSky();
 if(p.map!==0){block(ctx,1020-cam*.04,100,68,68,'#f5e5a7');block(ctx,1008-cam*.04,112,92,44,'#f5e5a7');}if(p.map!==0)for(let i=0;i<6;i++){let x=i*310-cam*.08;block(ctx,x,140+i%2*42,105,14,'#e8e7c4');block(ctx,x+18,130+i%2*42,65,12,'#e8e7c4');}for(let i=0;i<18;i++)pixelTree(ctx,i*150-cam*.18,565,1.1,true);for(let i=0;i<14;i++)pixelTree(ctx,i*240-cam*.4,GROUND,.85,true);}
 ctx.save();ctx.translate(-Math.floor(cam/2)*2,spiritCameraShift(action));
-const starterTerrain=capital!=null?true:p.map===KING_WELCOME?drawCourtTerrain('welcome-floor'):p.map===KING_COURT?drawCourtTerrain():p.map===KING_LOBBY?drawExpeditionTrail():p.map===JOB_GATE?drawCrossroadsTerrain():drawStarterTerrainAtlas();
+const starterTerrain=capital!=null||p.map===GIYU_TRAINING?true:p.map===KING_WELCOME?drawCourtTerrain('welcome-floor'):p.map===KING_COURT?drawCourtTerrain():p.map===KING_LOBBY?drawExpeditionTrail():p.map===JOB_GATE?drawCrossroadsTerrain():drawStarterTerrainAtlas();
 // Keep the terrain edge aligned with the existing collision plane.
 const roomGround=archeryRange?drawArcheryPath(roomArt.ground):drawMentorRoomFloor(roomArt?.ground,ROUTE_CONTENT[currentMap.job]?.colors[0]);
 if(capital!=null){drawCapitalTerrain(capital);if(p.map===CAPITAL_ROAD)drawRoadRecovery();
@@ -2382,7 +2398,7 @@ function drawLocalMap(){
   g.beginPath();g.ellipse(px,py,2.5,4,0,0,Math.PI*2);
   g.fillStyle='#28314f';g.fill();g.strokeStyle='#8ddfff';g.lineWidth=1.4;g.stroke();
  }
- const npcX=map.capitalStage!=null?null:p.map===KING_WELCOME?WELCOME_MENTOR_X:map.room?MENTORS[map.job].x:(!isSafeMap()||p.map===KING_LOBBY?350:null);
+ const npcX=map.capitalStage!=null?null:inAdvancementRoom()?WELCOME_MENTOR_X:map.room?MENTORS[map.job].x:(!isSafeMap()||p.map===KING_LOBBY?350:null);
  if(npcX!==null){
   g.fillStyle='#ffda82';
   g.fillRect(xPos(npcX)-2,yPos(GROUND)-6,4,4);
@@ -2509,13 +2525,13 @@ if(previous)drawTravelPortal(90,previous.name,'이전 맵');
 if(next===MAPS[KING_LOBBY])drawKingGate('킹슬라임 원정 쉼터 · Lv.30',p.level>=30?'쉼터로 이동':'30레벨부터 입장');
 else if(next)drawTravelPortal(WORLD-150,next.name+' Lv.'+next.min);
 if(isSafeMap())for(const [id,mentor] of Object.entries(MENTORS)){
- if((p.map===KING_WELCOME?p.job:MAPS[p.map].job)!==id)continue;
- const x=p.map===KING_WELCOME?WELCOME_MENTOR_X:mentor.x,name=mentor.name;
+ if((inAdvancementRoom()?p.job:MAPS[p.map].job)!==id)continue;
+ const x=inAdvancementRoom()?WELCOME_MENTOR_X:mentor.x,name=mentor.name;
  if(JOB_ROOM_ART[id])ellipse(ctx,x,GROUND,32,5,id==='archer'?'#34451f55':'#30243755');
  else block(ctx,x-82,GROUND-6,164,6,JOBS[id].color);
  drawAtFieldScale(x,GROUND,fieldArtScale.npc,()=>drawJobMentor(id,x,GROUND));
  text(ctx,name,x,GROUND-124*fieldArtScale.npc-13,16,'#fff3c8');
- if(nearbyMentor()===id||(p.map===KING_WELCOME&&Math.abs(p.x-x)<150))text(ctx,keyName(bindings.talk)+' · 대화',x,GROUND-124*fieldArtScale.npc-37,16,'#fff3c8');
+ if(nearbyMentor()===id||(inAdvancementRoom()&&Math.abs(p.x-x)<150))text(ctx,keyName(bindings.talk)+' · 대화',x,GROUND-124*fieldArtScale.npc-37,16,'#fff3c8');
 }
 }
 function drawThrownStone(r){

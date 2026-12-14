@@ -50,27 +50,29 @@ function openMenu(type,turnedIn=false,portalJob=null){
  $('npcDialogue').hidden=!speaking;
  if(speaking)startConversation(type,turnedIn);
  if(type==='secondJob'){
+  $('secondJobDescription').textContent='선택할 수 있는 2차 직업을 준비 중이에요.';
   const fighter=p.job==='fighter';
   const warrior=p.job==='warrior';
   const mage=p.job==='mage';
   const archer=p.job==='archer';
-  const canChoose=(fighter||warrior||mage||archer)&&!p.secondJob&&welcomeSelectionReady();
+  const water=p.job==='water';
+  const canChoose=(fighter||warrior||mage||archer||water)&&!p.secondJob&&welcomeSelectionReady();
   const gender=custom.gender==='female'?'female':'male';
-  const choices=archer?['shadowArcher','heavyArcher','mechanic']:mage?['elementalMaster','druid','scholar','yokai']:warrior?['darkKnight','bladeDancer','paladin']:fighter?['qigong','wildcard','breaker']:[p.job];
-  for(const [buttonId,job] of [['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker'],['chooseDarkKnight','darkKnight'],['chooseBladeDancer','bladeDancer'],['choosePaladin','paladin'],['chooseShadowArcher','shadowArcher'],['chooseHeavyArcher','heavyArcher'],['chooseMechanic','mechanic'],['chooseElemental','elementalMaster'],['chooseDruid','druid'],['chooseScholar','scholar'],['chooseYokai','yokai']]){
+  const choices=water?['tanjiro']:archer?['shadowArcher','heavyArcher','mechanic']:mage?['elementalMaster','druid','scholar','yokai']:warrior?['darkKnight','bladeDancer','paladin']:fighter?['qigong','wildcard','breaker']:[p.job];
+  for(const [buttonId,job] of [['chooseTanjiro','tanjiro'],['chooseQi',fighter?'qigong':p.job],['chooseWildcard','wildcard'],['chooseBreaker','breaker'],['chooseDarkKnight','darkKnight'],['chooseBladeDancer','bladeDancer'],['choosePaladin','paladin'],['chooseShadowArcher','shadowArcher'],['chooseHeavyArcher','heavyArcher'],['chooseMechanic','mechanic'],['chooseElemental','elementalMaster'],['chooseDruid','druid'],['chooseScholar','scholar'],['chooseYokai','yokai']]){
    const card=$(buttonId);
    card.hidden=!choices.includes(job);
    card.disabled=!canChoose;
    if(!card.hidden){
     const portrait=card.querySelector('img');
-    portrait.src=job==='yokai'?'assets/yokai/'+gender+'-card.webp':job==='druid'?'assets/job-cards/druid-'+gender+'.jpg':'assets/job-cards/'+job+(job==='water'?'':'-'+gender)+'.webp';
-    portrait.alt=job==='yokai'?(gender==='female'?'여자':'남자')+' 요괴술사':job==='druid'?(gender==='female'?'여자':'남자')+' 드루이드':'';
+    portrait.src=job==='tanjiro'?'assets/job-cards/tanjiro.webp':job==='yokai'?'assets/yokai/'+gender+'-card.webp':job==='druid'?'assets/job-cards/druid-'+gender+'.jpg':'assets/job-cards/'+job+(job==='water'?'':'-'+gender)+'.webp';
+    portrait.alt=job==='tanjiro'?'탄지로 2차 전직':job==='yokai'?(gender==='female'?'여자':'남자')+' 요괴술사':job==='druid'?(gender==='female'?'여자':'남자')+' 드루이드':'';
     if(job==='yokai')card.title=JOBS.mage.advancements.yokai.description;
    }
   }
   $('firstAdvancementName').textContent=fighter?'기공사':currentJobName(p);
   $('firstAdvancementType').hidden=!fighter;
-  $('secondJobDescription').hidden=fighter||warrior||mage||archer;
+  $('secondJobDescription').hidden=fighter||warrior||mage||archer||water;
   if(fighter)for(const view of qiViews)fighterImage('qi-'+view);
  }
  if(type==='settings')showSettingsCategory(null);
@@ -86,6 +88,7 @@ function openMenu(type,turnedIn=false,portalJob=null){
  }
  refreshMenus();$(type==='settings'?'settingsTab-options':type==='kingGuide'?'enterKingGuide':'closeMenu').focus();
 }
+$('chooseTanjiro').onclick=()=>chooseAdvancement('tanjiro');
 $('chooseQi').onclick=()=>chooseAdvancement('qigong');
 $('chooseWildcard').onclick=()=>chooseAdvancement('wildcard');
 $('chooseBreaker').onclick=()=>chooseAdvancement('breaker');
@@ -123,7 +126,7 @@ function chooseAdvancement(id){
  else if(isScholar()){for(const id of scholarBasics)p.jobSkills[id]=1;p.equipment={...p.equipment,weapon:'broom'};}
  else if(isYokai()){p.jobSkills.foxGather=1;p.jobSkills.foxSummon=0;p.equipment={...p.equipment,weapon:'orb'};resetYokaiState();}
  else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
- else {p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
+ else if(isBreaker()||isWildcard()){p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);
  skillTab=advancementSkills().length?'advancement':'job';
  prepareChangedPlayerArt();save();closeMenu();hud();msg(currentJobName(p)+'로 전직했어요!');
