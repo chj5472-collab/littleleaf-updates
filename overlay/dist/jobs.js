@@ -487,9 +487,9 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(burstTarget&&!burstTarget.length){msg('전방에 원소 상태가 걸린 적이 없어요.');return false;}
  const lightningTargets=id==='lightningJudgment'?selectLightningTargets():null;
  if(lightningTargets&&!lightningTargets.length){msg('화면 안에 낙뢰를 내릴 적이 없어요.');return false;}
- if(id==='earthBarrage'||id==='elementalVortex'||id==='waterWhirlpool'){
+ if(id==='earthBarrage'||id==='elementalVortex'||id==='waterWhirlpool'||id==='waterBasin'){
   const grounded=Math.abs(p.vy)<=.01&&(Math.abs(p.y-GROUND)<.01||platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12));
-  if(!grounded||(id==='elementalVortex'&&kingFight?.sticky)){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
+  if(!grounded||((id==='elementalVortex'||id==='waterBasin')&&kingFight?.sticky)){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  }
  const graspTargets=id==='abyssGrasp'?selectGraspTargets():null;
  if(graspTargets&&!graspTargets.length){msg('전방에 끌어올 적이 없어요.');return false;}
@@ -566,6 +566,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   action.impactAt=action.duration*7/12;
  }
  if(p.job==='water')waterComboStep=-1;
+ if(id==='waterBasin'){beginWaterBasin(action);return true;}
  if(id==='waterSeventh'){
   Object.assign(action,{duration:1.5,hit:true,shots:0,amount:basicPower()*.4});
   leafSound.play('surfaceSplash');return true;
