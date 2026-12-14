@@ -59,12 +59,14 @@ function titanImages(){
   titanHomingImage=new Image();
   titanHomingImage.src='assets/mechanic/titan-homing.png';
  }
- return ['change','walk','jump','shock','gun','laser','missile',...Array.from({length:4},(_,i)=>['burst'+i,'impact'+i]).flat()].map(id=>portraitLayer('titan-'+id,'mechanic')).concat(titanHomingImage);
+ return ['change','walk','jump','shock','gun','laser','missile','burst0','burst3','impact0','impact1','impact2','impact3'].map(id=>portraitLayer('titan-'+id,'mechanic')).concat(titanHomingImage);
 }
+// The firing loop uses poses 6–9; frames 36–47 resume on the last sheet.
+const titanFinalSheets=['burst0','impact0','impact1','impact2','impact3','burst3'];
 function summonTitan(){
  titanImages();
  titan={age:-.84,map:p.map,x:toolbox?.x??p.x,y:toolbox?.y??p.y,dir:p.dir,
-  power:basicPower(),nextVolley:0,nextHit:0,missiles:[],pose:'change',frame:0};
+  warmIndex:0,power:basicPower(),nextVolley:0,nextHit:0,missiles:[],pose:'change',frame:0};
  leafSound.play('titanBuild');
 }
 function titanFloor(x,y){
@@ -95,6 +97,11 @@ function updateTitan(dt){
  if(!isMechanic()||p.hp<=0||p.map!==s.map){leafSound.stopBarrage();titan=null;return;}
  s.age+=dt;
  const t=s.age+1e-8;
+ // Stagger decoding before the final attack instead of waiting for first draw.
+ if(s.warmIndex<titanFinalSheets.length&&t>=6+s.warmIndex*.45){
+  const image=portraitLayer('titan-'+titanFinalSheets[s.warmIndex++],'mechanic');
+  image.decode?.().catch(()=>{});
+ }
  if(t<0){s.frame=Math.max(0,Math.floor((t+.84)/.07));return;}
  const targets=mobs.filter(m=>m.alive&&Math.abs(m.x-s.x)<W*.85).sort((a,b)=>Math.abs(a.x-s.x)-Math.abs(b.x-s.x));
  for(const q of s.missiles){
@@ -192,9 +199,9 @@ function drawTitan(s){
  }
  ctx.save();ctx.imageSmoothingEnabled=false;
  if(burst){
-  const u=t-10.6;
+  const u=s.age+1e-8-10.6;
   // Frames 6..35 contain the repeating four-pose firing cycle.
-  const firing=u>=-1e-8&&u<3;
+  const firing=u>=0&&u<3;
   const pose=firing?6+Math.floor(Math.max(0,u)*24)%4:f;
   const kick=firing?1.8*Math.sin(u*2*Math.PI*12):0;
   sheet('burst'+Math.floor(pose/12),pose,s.x-s.dir*kick,s.y,320,244,560/1440,978/1100,s.dir);

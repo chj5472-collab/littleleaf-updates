@@ -140,8 +140,7 @@ const leafSound=(()=>{
  function stopBarrage(){
   if(barrageSource){barrageSource.stop();barrageSource=null;}
  }
- function playBarrage(){
-  stopBarrage();
+ function prepareBarrage(){
   if(!barrageBuffer){
    const rate=ctx.sampleRate;
    barrageBuffer=ctx.createBuffer(1,rate*3,rate);
@@ -159,6 +158,10 @@ const leafSound=(()=>{
     out[i]=Math.min(1,t*85,(3-t)*32)*(rush+shot);
    }
   }
+ }
+ function playBarrage(){
+  stopBarrage();
+  prepareBarrage();
   barrageSource=ctx.createBufferSource();
   barrageSource.buffer=barrageBuffer;barrageSource.connect(effects);
   barrageSource.start(ctx.currentTime);
@@ -245,6 +248,9 @@ const leafSound=(()=>{
   if(name==='clockBirdPop'){
    noiseBurst(at,.085,1550,.07,'bandpass',.003);
    tone(57,at,.09,.045,'triangle',effects,.002);return;
+  }
+  if(name==='titanBuild'&&!barrageBuffer&&typeof requestIdleCallback==='function'){
+   requestIdleCallback(prepareBarrage,{timeout:4000});
   }
   if(name==='titanBuild'||name==='titanWarp'){
    [48,55,60,67,79].forEach((n,i)=>{
