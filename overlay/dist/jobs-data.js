@@ -136,6 +136,7 @@ const JOB_SKILLS={
  frostNova:{name:'얼음 방패',min:20,max:4,mp:22,cd:5,type:'active',desc:r=>(5+r)+'초간 피해 흡수 · 재사용, 파괴 또는 만료 시 얼음 파편 폭발'},
  meteor:{name:'메테오',min:25,max:4,mp:40,cd:8,type:'active',desc:r=>'0.5초 뒤 광역 운석 · 충돌 지면 3초 점화 · 3초 화상 · 공격력 '+Math.round((3+.6*r)*100)+'%'}
 };
+JOB_SKILLS.waterWhirlpool={name:'비틀린 소용돌이',min:30,max:1,type:'active',mp:24,cd:6,desc:()=>'물의 호흡 제6형 · 몸을 감싸던 회오리를 전방으로 발사 · 타격당 공격력 200%, 대상당 최대 4회'};
 Object.assign(JOB_SKILLS,{waterSurface:{name:'수면 베기',min:10,max:5,type:'active',mp:12,cd:1.5,desc:r=>'전방 최대 2마리를 각각 2회 베기'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterSurface',r)*100)+'%'},waterWheel:{name:'물방아',min:12,max:4,type:'active',mp:16,cd:3,desc:r=>'앞으로 도약하며 주변을 3회 베기'+' · 타격당 공격력 '+Math.round(wheelHitMultiplier(r)*100)+'%'},waterDance:{name:'굽이춤',min:16,max:4,type:'active',mp:22,cd:4,desc:r=>'가까운 적에게 순보하며 3회 베기 · 한 적에게는 좌우 교차'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterDance',r)*100)+'%'},waterTide:{name:'들이찬 파도',min:20,max:4,type:'active',mp:28,cd:5,desc:r=>'짧게 돌진해 발도하고 화면 절반을 휩쓰는 파도로 4회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterTide',r)*100)+'%'},waterRain:{name:'가뭄의 단비',min:25,max:4,type:'active',mp:35,cd:7,desc:r=>'화면 안에서 현재 체력이 가장 높은 적에게 순간이동 · 검이 지나가는 경로 위아래의 적을 최대 5마리까지 멈추고 착지 후 1회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterRain',r)*100)+'%'}});
 Object.assign(JOB_SKILLS,{
  broomFlight:{name:'빗자루 타기',icon:'scholar/flight-icon',min:30,max:1,mp:0,cd:.4,type:'active',desc:()=>'빗자루를 타고 상하좌우로 비행합니다. 다시 사용하면 내려옵니다.'},
@@ -222,7 +223,8 @@ function rhythmBonus(){const rank=rhythmRank();return rank?(p.bladeStacks||0)+(r
 function spiralCharges(){return 3-Math.ceil((p.spiralDebt||0)/spiralRechargeSeconds);}
 function machineMasteryRank(){return isMechanic()?p.jobSkills?.machineMastery||0:0;}
 function mechanicInstallSeconds(){return 10+machineMasteryRank();}
-function advancementSkills(){if(isMechanic())return ['laserArm','clockNest','steamWalker','machineMastery','airship','royalTitan','ragnarok'];if(isHeavyArcher())return ['siegeMode','fiveVolley','lockOn','fragmentBloom','chargeShot','skyBomb','heavyPierce','bombArrow','siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function isTanjiro(){return p.job==='water'&&p.secondJob==='tanjiro';}
+function advancementSkills(){if(isTanjiro())return ['waterWhirlpool'];if(isMechanic())return ['laserArm','clockNest','steamWalker','machineMastery','airship','royalTitan','ragnarok'];if(isHeavyArcher())return ['siegeMode','fiveVolley','lockOn','fragmentBloom','chargeShot','skyBomb','heavyPierce','bombArrow','siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
  if(isMechanic()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-machineMasteryRank()-(p.jobSkills?.ragnarok||0));
  if(isHeavyArcher()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-(p.jobSkills?.bombArrow||0)-(p.jobSkills?.siegeMarch||0));
@@ -268,6 +270,7 @@ if(isQiMaster()){
  p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
  if(qiPoints()<0)initQiRanks();
 }
+if(isTanjiro()&&p.level>=30)p.jobSkills.waterWhirlpool=1;
 if(isMechanic()&&p.level>=30)Object.assign(p.jobSkills,{laserArm:1,clockNest:1,steamWalker:1,airship:1,royalTitan:1});
 if(isHeavyArcher()&&p.level>=30)Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,skyBomb:1});
 if(isShadowArcher()&&p.level>=30)p.jobSkills.shadowStep=1;

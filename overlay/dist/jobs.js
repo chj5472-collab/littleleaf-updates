@@ -487,7 +487,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(burstTarget&&!burstTarget.length){msg('전방에 원소 상태가 걸린 적이 없어요.');return false;}
  const lightningTargets=id==='lightningJudgment'?selectLightningTargets():null;
  if(lightningTargets&&!lightningTargets.length){msg('화면 안에 낙뢰를 내릴 적이 없어요.');return false;}
- if(id==='earthBarrage'||id==='elementalVortex'){
+ if(id==='earthBarrage'||id==='elementalVortex'||id==='waterWhirlpool'){
   const grounded=Math.abs(p.vy)<=.01&&(Math.abs(p.y-GROUND)<.01||platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12));
   if(!grounded||(id==='elementalVortex'&&kingFight?.sticky)){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  }
@@ -566,6 +566,11 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   action.impactAt=action.duration*7/12;
  }
  if(p.job==='water')waterComboStep=-1;
+ if(id==='waterWhirlpool'){
+  Object.assign(action,{duration:1.2,hit:true,amount:basicPower()*2,contacts:new Map()});
+  leafSound.play('wheelSplash');
+  return true;
+ }
  if(id==='waterRain')beginWaterRain(action,rainTarget,rank);
  if(id==='waterTide'){action.duration=.9;action.impactAt=.56;leafSound.play('tideVoice');}
  if(id==='waterDance')beginWaterDance(action);

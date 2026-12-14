@@ -106,6 +106,7 @@ function chooseAdvancement(id){
  if(menuOpen!=='secondJob'||!Object.hasOwn(JOBS[p.job]?.advancements??{},id)||!welcomeSelectionReady()||p.secondJob)return;
  const previousMaxMP=maxMP();
  p.secondJob=id;
+ if(isTanjiro())p.jobSkills.waterWhirlpool=1;
  if(isDarkKnight()){
   p.equipment={...p.equipment,weapon:'greatsword'};
   p.jobSkills.crossfire=0;
@@ -146,6 +147,7 @@ $('confirmReset').onclick=resetCharacter;
 
 let druidLinkIconData='';
 function jobSkillIcon(id){
+ if(id==='waterWhirlpool')return 'assets/water/whirlpool-icon.webp';
  if(id==='druidLinkBeam'){
   if(druidLinkIconData)return druidLinkIconData;
   const image=druidLinkImage(DRUID_LINK_ART.icon.imageId);
