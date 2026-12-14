@@ -541,6 +541,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  if(typeof Image==='undefined')return [];
  const gender=custom.gender==='female'?'female':'male';
  let images=[];
+ if(isTanjiro())images.push(...Object.keys(seventhArt).map(seventhImage));
  if(isTanjiro())for(let page=0;page<6;page++)images.push(whirlpoolAtlas(page));
  if(p.job==='water')images.push(...['side','walk','rock','punch','jump','waterSurface','surface-wave','hit-splashes','wheel-motion','wheel-wave','tide-motion','tide-tsunami','rain-motion','rain-trail','dance-motion','dance-waves','basic-0','basic-1','basic-2','basic-3','basic-4','basic-glints'].map(id=>portraitLayer(id,'water')));
  if(p.job==='mage'){
@@ -1552,6 +1553,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  if(action.kind==='cardSpin')updateCardSpin(action,previousElapsed);
  if(action.kind==='spiritBomb')updateSpiritBomb(action);
  if(action.kind==='energyStream')advanceEnergyStream(action);
+ if(action.kind==='waterSeventh')advanceSeventhCast(action);
  if(action.kind==='waterWhirlpool')advanceWaterWhirlpool(action,previousElapsed);
  if(action.kind==='waterRain')updateWaterRain(action,previousElapsed);
  if(action.kind==='waterTide')moveTideDash(action,previousElapsed);
@@ -1725,6 +1727,7 @@ function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){
  if(!npc&&p.job==='water'){
   if(front){if(typeof Image!=='undefined')drawCharacterFront(g,x,y,scale);return;}
   if(typeof Image==='undefined')return;
+  if(pose?.kind==='waterSeventh'&&seventhPose(g,x,y,scale,pose))return;
   if(pose?.kind==='waterWhirlpool'&&drawWaterWhirlpool(g,x,y,scale,pose))return;
   if(drawWaterMotion(g,x,y,scale,walk,pose))return;
   const image=portraitLayer('side','water');
