@@ -1304,6 +1304,16 @@ function drawJobCombat(){
   const frame=Math.min(4,Math.floor(t*5));
   drawMageSpellArt('ice-shield-burst',frame,f.x,f.y,(158+150*t*t)*fieldArtScale.player);continue;
  }
+ if(f.kind==='walkerBurst'){
+  const atlas=portraitLayer('walker-burst','mechanic');
+  const frame=Math.min(8,Math.floor(t*9));
+  if(atlas.naturalWidth){
+   ctx.save();ctx.globalAlpha=Math.min(1,(1-t)*5);
+   ctx.drawImage(atlas,frame%3*600,Math.floor(frame/3)*600,600,600,f.x-133,f.y-133,266,266);
+   ctx.restore();
+  }
+  continue;
+ }
  if(f.kind==='bombBurst'||f.kind==='clockBirdBurst'){
   const size=f.kind==='clockBirdBurst'?52:248;
   const burst=portraitLayer('bomb-burst','heavy-archer');

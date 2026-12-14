@@ -688,7 +688,10 @@ function updateSteamWalker(dt){
    for(const side of [-1,1]){
     const x=w.x+w.dir*w.size*.18;
     const vx=side*(150+(w.step*37+(side+1)*35)%170);
-    walkerBombs.push({x,y,vx,vy:-155-(w.step%3)*26,power:w.power,dir:w.dir});
+    for(let lane=0;lane<2;lane++){
+     walkerBombs.push({x:x+side*lane*14,y,vx:vx+side*lane*92,
+      vy:-155-(w.step%3)*26-lane*78,power:w.power,dir:w.dir});
+    }
    }
   }
   if(w.dir>0?w.x-w.size/2>WORLD:w.x+w.size/2<0)steamWalker=null;
@@ -696,12 +699,12 @@ function updateSteamWalker(dt){
  walkerBombs=walkerBombs.filter(b=>{
   const oldX=b.x,oldY=b.y;b.vy+=850*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(b.x<0||b.x>WORLD)return false;
-  const contact=mobs.some(m=>m.alive&&segmentCrossesMonster(m,oldX,oldY,b.x,b.y,6,6));
+  const contact=mobs.some(m=>m.alive&&segmentCrossesMonster(m,oldX,oldY,b.x,b.y,12,12));
   let floor=GROUND;
   for(const ledge of platforms)if(b.x>=ledge.x&&b.x<=ledge.x+ledge.w&&oldY<=ledge.y&&b.y>=ledge.y)floor=Math.min(floor,ledge.y);
   if(!contact&&b.y<floor)return true;
   b.y=Math.min(b.y,floor);
-  fx('bombBurst',b.x,b.y,b.dir,.42);
+  fx('walkerBurst',b.x,b.y,b.dir,.52);
   if(Math.abs(b.x-p.x)<W)leafSound.play('bombBurst');
   for(const m of mobs){
    if(!m.alive)continue;
@@ -728,7 +731,7 @@ function drawSteamWalker(){
   ctx.restore();
  }
  for(const b of walkerBombs){
-  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.x*.024);ctx.fillStyle='#372d33';ctx.strokeStyle='#dcad5f';ctx.lineWidth=2;
+  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.x*.024);ctx.scale(2,2);ctx.fillStyle='#372d33';ctx.strokeStyle='#dcad5f';ctx.lineWidth=2;
   ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.fillStyle='#ffe299';ctx.fillRect(-3,-15,5,7);ctx.fillRect(-1,-19,3,3);ctx.restore();
  }
