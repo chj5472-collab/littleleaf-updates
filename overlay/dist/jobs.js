@@ -496,7 +496,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='homingMissile'&&!mobs.some(m=>m.alive)){msg('미사일이 조준할 적이 없어요.');return false;}
  if(id==='holyShield'&&kingFight?.sticky)return false;
  if(id==='spiralDash'&&spiralCharges()<=0){msg('스파이럴 대쉬 충전 중');return false;}
- gainSlayerPride();gainBladeRhythm();buildPistonStack();
+ refreshRan();gainSlayerPride();gainBladeRhythm();buildPistonStack();
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};empowerWithSouls(action);if(isPaladin())beginHolyCast(action);if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
  }
@@ -1067,7 +1067,7 @@ function tickBombArrow(dt){
  bombChargeTime+=dt;
  if(bombChargeTime+1e-8>=8-rank){bombReady=true;leafSound.play('bombCharge');}
 }
-function updateJobCombat(dt){tickBombArrow(dt);shadowEnchantTime=Math.max(0,shadowEnchantTime-dt);if(p.spiralDebt)p.spiralDebt=Math.max(0,p.spiralDebt-dt);tickSeasonCrown(dt);tickElementalStatuses(dt);updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='blackShade')advanceApparition(f,dt);if(f.elementFx)advanceElementFx(f,dt);if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterSeventh')advanceSeventhBolt(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
+function updateJobCombat(dt){if(p.ranRemaining>0){p.ranRemaining=Math.max(0,p.ranRemaining-dt);if(!p.ranRemaining)p.ranStride=null;}tickBombArrow(dt);shadowEnchantTime=Math.max(0,shadowEnchantTime-dt);if(p.spiralDebt)p.spiralDebt=Math.max(0,p.spiralDebt-dt);tickSeasonCrown(dt);tickElementalStatuses(dt);updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='blackShade')advanceApparition(f,dt);if(f.elementFx)advanceElementFx(f,dt);if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterSeventh')advanceSeventhBolt(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
  if(e.kind==='ironRound')detonateIronRound(e);if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='heavyRainArrow'){
  const x=e.target.x,y=e.target.y-242;
  shoot('arrow',e.dir,e.amount,{x,y,vx:0,vy:715,rainColumn:true,heavyArt:'arrow',fieldOrigin:true,gold:e.gold});
@@ -1363,7 +1363,17 @@ function drawJobCombat(){
   continue;
  }
  if(f.kind==='backstepDust'||f.kind.startsWith('pierce')||f.kind.startsWith('doubleShot')||f.kind==='sharpEyes'||f.kind.startsWith('targetRain')){drawArcherEffect(f,t);continue;}
+ if(f.kind==='ranFinish'){
+  const img=portraitLayer('ran-finisher','water');
+  if(img.naturalWidth&&f.x>=cam-120&&f.x<=cam+W+120){
+   const w=135*(.34+.86*(1-(1-t)**3)),h=w*img.naturalHeight/img.naturalWidth;
+   ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);ctx.rotate((t-.3)*.18);
+   ctx.globalAlpha*=Math.min(1,(1-t)*2.4);ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();
+  }
+  continue;
+ }
  if(f.kind==='ranStep'){
+  if(!ranActive())continue;
   if(f.x<cam-24||f.x>cam+W+24)continue;
   const art=portraitLayer('ran-step','water'),frame=Math.min(11,Math.floor(t*12));
   if(art.naturalWidth){ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);ctx.globalAlpha*=.96;

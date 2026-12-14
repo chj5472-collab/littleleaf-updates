@@ -137,7 +137,7 @@ const JOB_SKILLS={
  meteor:{name:'메테오',min:25,max:4,mp:40,cd:8,type:'active',desc:r=>'0.5초 뒤 광역 운석 · 충돌 지면 3초 점화 · 3초 화상 · 공격력 '+Math.round((3+.6*r)*100)+'%'}
 };
 JOB_SKILLS.slayerPride={name:'귀살대의 긍지',icon:'job-cards/tanjiro',min:30,max:5,type:'passive',desc:r=>'공격력 +'+(2*r)+'% · 스킬 시전당 1스택 · 10스택에서 공격력 +20% ('+(p.prideStacks||0)+'/10)'};
-JOB_SKILLS.waterRan={name:'수류 물보라·란',icon:'water/ran-icon',min:30,max:5,type:'passive',desc:r=>'이동속도 +'+(r*3)+'% · 발을 디딜 때 작은 물보라 발생'};
+JOB_SKILLS.waterRan={name:'수류 물보라·란',icon:'water/ran-icon',min:30,max:5,type:'passive',desc:r=>'공격·스킬 시전 후 3초간 이동속도 +'+(r*3)+'% 및 발보라 · 굽이춤 최대 6마리, 마지막 추가타'};
 JOB_SKILLS.waterBasin={name:'용소',min:30,max:1,type:'active',mp:28,cd:7,desc:()=>'물의 호흡 제8형 · 강타 200%, 물기둥 300%, 좌우 파도 250% · 대상당 단계별 1회'};
 JOB_SKILLS.waterSeventh={name:'물방울 파문 찌르기',min:30,max:1,type:'active',mp:24,cd:6,desc:()=>'물의 호흡 제7형 · 1.5초 동안 검기 20발 발사 · 검기당 공격력 40%'};
 JOB_SKILLS.waterWhirlpool={name:'비틀린 소용돌이',min:30,max:1,type:'active',mp:24,cd:6,desc:()=>'물의 호흡 제6형 · 몸을 감싸던 회오리를 전방으로 발사 · 타격당 공격력 200%, 대상당 최대 4회'};
@@ -267,6 +267,10 @@ function druidDewRank(){return isDruid()?Math.min(5,Math.max(0,Number(p.jobSkill
 function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+100*holyRank()+100*druidDewRank()+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()&&p.jobSkills?.impactLoad===5?Math.floor(hp*1.2):hp;}
 function druidBondRank(){return isDruid()?Math.max(0,Math.min(5,Math.floor(Number(p.jobSkills?.druidBond)||0))):0;}
 function druidSummonPower(){return basicPower()*(1+.06*druidBondRank());}
+function refreshRan(){
+ if(isTanjiro()&&p.jobSkills?.waterRan)p.ranRemaining=3;
+}
+function ranActive(){return isTanjiro()&&p.jobSkills?.waterRan&&p.ranRemaining>0;}
 function gainSlayerPride(){
  if(!isTanjiro()||!p.jobSkills?.slayerPride||p.prideStacks>=10)return;
  p.prideStacks=Math.min(10,(p.prideStacks||0)+1);

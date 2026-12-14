@@ -241,10 +241,10 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "4e565a303bd0f05826222ceee2dd02a2d0537e318ec3e505f60ff1203e47e392",
+  "dist/game.js": "da7d7db19f99e6c99e7db47ed585cb6aa6f2ddaea18dfe640b07b54eec6b7b67",
   "dist/index.html": "ccf9f07f4cb0ede7b2797789fcd147fba5dbe0478242fee23a2fa2774f0150ec",
-  "dist/jobs-data.js": "daa317311fa603771feb990fafc0ceee45eee3ccddd964dddfc80e4c6df42f28",
-  "dist/jobs.js": "19041944d4837278e8e491c9090b3ca9b82198c051cc714a0681d70488c96fa0",
+  "dist/jobs-data.js": "e742a17b97bfac24d1eb7e11df627f4526a2bd2c6a0640f4159175fb418af1f9",
+  "dist/jobs.js": "f50f46e662e38433a310d666ff92af89770f1c3b585012d3c0fa2395a33abb31",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "0976f424a58b81c3d1a8ce709b3583cea3c23178fb6b06151f35ac54c01ddff6",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
@@ -931,5 +931,7 @@
   "dist/assets/water/basin-icon.webp": "5a88f658443c93cfd8c647aa0a2cef35c33ed8ae068f83ad7a995084091e45ee",
   "dist/water-basin.js": "72277c1ffbf70fb8d55936b3300541418e56cd08174a7a68eaf8003cd10bedef",
   "dist/assets/water/ran-icon.webp": "6db75274ef8f044e8f6d3c3bfd2953130a80d2823e6c43a61e68d5fb3765bdc1",
-  "dist/assets/water/ran-step.webp": "9b88be82e1fb1c2b4a5ba2b50b747e70995acc96b771e0663a499b53cb1faab6"
+  "dist/assets/water/ran-step.webp": "9b88be82e1fb1c2b4a5ba2b50b747e70995acc96b771e0663a499b53cb1faab6",
+  "dist/assets/water/ran-finisher.webp": "90ae7767fb118fd56f4e94ce004e9f7a28a4ebae561f1c7c776533d6f41776e7",
+  "dist/water.js": "63318ded8cd5387e8c111c19232699f3659494a5f61086670fb9484e91a17e6d"
 }

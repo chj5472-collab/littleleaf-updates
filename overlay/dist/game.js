@@ -541,7 +541,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  if(typeof Image==='undefined')return [];
  const gender=custom.gender==='female'?'female':'male';
  let images=[];
- if(isTanjiro())images.push(portraitLayer('ran-step','water'));
+ if(isTanjiro())images.push(portraitLayer('ran-step','water'),portraitLayer('ran-finisher','water'));
  if(isTanjiro())for(let page=0;page<9;page++)images.push(basinAtlas(page));
  if(isTanjiro())images.push(...Object.keys(seventhArt).map(seventhImage));
  if(isTanjiro())for(let page=0;page<6;page++)images.push(whirlpoolAtlas(page));
@@ -867,7 +867,7 @@ let greatswordChainUntil=-Infinity;
 const darkKnightCuts=['cut-down','cut-up','cut-cross','cut-spin'];
 let nextDarkKnightCut=0;
 let waterComboStep=-1;
-function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const def=SKILLS[kind];if(def&&!p.skills[kind])return msg('스킬창에서 '+def.name+'를 배워 주세요.');if(kind==='punch'&&skillCool>0||kind==='rock'&&rockCool>0)return;const cost=def?.mp||0;if(p.mp<cost)return msg('MP 부족');p.mp-=cost;if(kind!=='basic'){gainSlayerPride();gainBladeRhythm();}buildPistonStack();if(kind==='punch'){skillCool=2.4;leafSound.play('adventurerPunch');}if(kind==='rock')rockCool=1.2;
+function beginAttack(kind){if(!started||menuOpen||action||cool>0)return;const def=SKILLS[kind];if(def&&!p.skills[kind])return msg('스킬창에서 '+def.name+'를 배워 주세요.');if(kind==='punch'&&skillCool>0||kind==='rock'&&rockCool>0)return;const cost=def?.mp||0;if(p.mp<cost)return msg('MP 부족');p.mp-=cost;refreshRan();if(kind!=='basic'){gainSlayerPride();gainBladeRhythm();}buildPistonStack();if(kind==='punch'){skillCool=2.4;leafSound.play('adventurerPunch');}if(kind==='rock')rockCool=1.2;
  if(kind==='basic')advanceCardTempo();
  action={kind,dir:p.dir,elapsed:0,duration:kind==='punch'?.46:kind==='rock'?.4:attackInterval()*.81,hit:false};
  if(kind==='basic'&&isDarkKnight()){
@@ -1387,7 +1387,7 @@ function dropThrough(){
  p.y+=2;
  p.vy=110;
 }
-function highJump(){if(!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;if(!p.skills.highJump)return msg('스킬창에서 하이점프를 배워 주세요.');if(jumpCool>0||Math.abs(p.vy)>.01)return;gainSlayerPride();gainBladeRhythm();buildPistonStack();fighterHighJump=p.job==='fighter'||isDarkKnight();p.vy=-1000;leafSound.play('adventurerHighJump');jumpCool=2;jumpFX=.6;}
+function highJump(){if(!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;if(!p.skills.highJump)return msg('스킬창에서 하이점프를 배워 주세요.');if(jumpCool>0||Math.abs(p.vy)>.01)return;refreshRan();gainSlayerPride();gainBladeRhythm();buildPistonStack();fighterHighJump=p.job==='fighter'||isDarkKnight();p.vy=-1000;leafSound.play('adventurerHighJump');jumpCool=2;jumpFX=.6;}
 $('skill').onclick=punch;$('rock').onclick=throwRock;$('highJump').onclick=highJump;$('basic').onclick=hit;
 const ACTIONS={jump,jumpLeft:()=>diagonalJump(-1),jumpRight:()=>diagonalJump(1),dropThrough,basic:hit,punch,rock:throwRock,highJump,talk,potion,skills:()=>openMenu('skills'),settings:()=>openMenu('settings'),equipment:()=>openCharacterTab('Equipment'),inventory:()=>openMenu('inventory'),stats:()=>openCharacterTab('Stats'),...Object.fromEntries(jobControls.map((id,i)=>[id,()=>useJobSlot(i)]))};
 function handleKeyDown(e){
@@ -1599,7 +1599,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  if(action.elapsed>=action.duration){
  action=action.resumeSiege??null;
  if(vortexCasting)movementLocked=false;}}immune=Math.max(0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
- d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*playerWalkSpeed*(1+.03*(isTanjiro()?p.jobSkills?.waterRan||0:0))*(action&&action.kind!=='bladeRing'&&action.kind!=='meteorChalk'?.35:1);if(d&&(!action||action.kind==='bladeRing'||action.kind==='meteorChalk'))p.dir=d;if(action?.kind!=='siegeMode'&&!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();const walkStartX=p.x;let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
+ d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*playerWalkSpeed*(1+.03*(ranActive()?p.jobSkills.waterRan:0))*(action&&action.kind!=='bladeRing'&&action.kind!=='meteorChalk'?.35:1);if(d&&(!action||action.kind==='bladeRing'||action.kind==='meteorChalk'))p.dir=d;if(action?.kind!=='siegeMode'&&!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();const walkStartX=p.x;let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
  if(scholarFlight&&isScholar()){
   const up=keys.has(bindings.jump)||touchActions.has('jump')||touchActions.has('jumpLeft')||touchActions.has('jumpRight');
   const down=keys.has(bindings.dropThrough)||touchActions.has('dropThrough');
@@ -1607,7 +1607,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   p.y=Math.min(GROUND,Math.max(55,p.y+p.vy*dt));
  }else if(shadowPad&&time-shadowPad.start<.10){p.y=shadowPad.y;p.vy=-650;
  }else if(action?.kind!=='waterBasin'&&action?.kind!=='moonHunt'&&action?.kind!=='bladeStep'&&action?.kind!=='spiralDash'&&!(action?.kind==='twinImpact'&&action.elapsed<=2.68)&&action?.kind!=='groundUpper'&&!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;shadowStepReady=false;shadowPad=null;diagonalJumpDirection=0;}}
-if(isTanjiro()&&p.jobSkills?.waterRan){
+if(ranActive()){
  const walked=Math.abs(p.x-walkStartX);
  if(p.vy===0&&walked>.001&&!movementLocked){
   if(p.ranStride==null||p.ranStride>=46){
