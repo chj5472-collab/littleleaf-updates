@@ -1,5 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id),c=$('world'),ctx=c.getContext('2d');
+const playerWalkSpeed=260;
 const W=1280,H=720,GROUND=574,DEFAULT_WORLD_WIDTH=3500, SAVE='little-leaf-v1';c.width=W;c.height=H;
 let WORLD=DEFAULT_WORLD_WIDTH;
 const CHARACTER_SLOT_COUNT=5;
@@ -579,7 +580,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
   if(!isBladeDancer()||weapon!=='dualBlades')images=group.motions.split(' ').map(id=>portraitLayer(gender+'-'+id,p.job));
-  if(isMechanic())images.push(portraitLayer('airship','mechanic'),portraitLayer('walker-bomb','mechanic'),portraitLayer('walker-burst','mechanic'),portraitLayer('walker','mechanic'),portraitLayer('nest-atlas','mechanic'),portraitLayer('bomb-burst','heavy-archer'),portraitLayer('laser-orb','mechanic'),portraitLayer('laser-deploy','mechanic'),portraitLayer('toolbox','mechanic'),portraitLayer('toolbox-wrench','mechanic'),...mechanicViews.map(view=>portraitLayer(gender+'-'+view,'mechanic')));
+  if(isMechanic())images.push(...['airship','airship-bullet','airship-orb','airship-laser'].map(id=>portraitLayer(id,'mechanic')),portraitLayer('walker-bomb','mechanic'),portraitLayer('walker-burst','mechanic'),portraitLayer('walker','mechanic'),portraitLayer('nest-atlas','mechanic'),portraitLayer('bomb-burst','heavy-archer'),portraitLayer('laser-orb','mechanic'),portraitLayer('laser-deploy','mechanic'),portraitLayer('toolbox','mechanic'),portraitLayer('toolbox-wrench','mechanic'),...mechanicViews.map(view=>portraitLayer(gender+'-'+view,'mechanic')));
   if(isHeavyArcher())images.push(...heavyViews.map(heavyArcherImage),...['arrow','heavy-arrow','siege-arrow','five-flash','bomb-burst','bomb-arrow-0','bomb-arrow-1','bomb-arrow-2','bomb-arrow-3','bloom-flight-atlas','bloom-ground-atlas','charge-1','charge-2','charge-3','sky-bomb-arrow','sky-bomb-impact','gilt-arrow','march-bow','march-wave-0','march-wave-1','march-wave-2','march-wave-3'].map(v=>portraitLayer(v,'heavy-archer')));
   if(isShadowArcher())images.push(...['gather','ignition','eruption','afterglow',...Array.from({length:4},(_,i)=>['move','summon','skill'].map(s=>i+'-'+s)).flat()].map(k=>portraitLayer(k,'shadow-legion')));
   if(isShadowArcher())images.push(...['hunt-wire','hunt-lodged','hunt-burst','hunt-smoke','flock-marker',...Array.from({length:5},(_,i)=>'dive-crow-'+i),'step-pad','great-arrow','great-impact','enchanted-arrow','split-flash','dark-marks',custom.gender+'-apparition'].map(v=>portraitLayer(v,'shadow-archer')),...shadowViews.map(shadowArcherImage),...['flight','impact'].map(v=>portraitLayer('arrow-'+v,'shadow-archer')));
@@ -1573,7 +1574,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  if(action.elapsed>=action.duration){
  action=action.resumeSiege??null;
  if(vortexCasting)movementLocked=false;}}immune=Math.max(0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
- d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*260*(action&&action.kind!=='bladeRing'&&action.kind!=='meteorChalk'?.35:1);if(d&&(!action||action.kind==='bladeRing'||action.kind==='meteorChalk'))p.dir=d;if(action?.kind!=='siegeMode'&&!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
+ d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*playerWalkSpeed*(action&&action.kind!=='bladeRing'&&action.kind!=='meteorChalk'?.35:1);if(d&&(!action||action.kind==='bladeRing'||action.kind==='meteorChalk'))p.dir=d;if(action?.kind!=='siegeMode'&&!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
  if(scholarFlight&&isScholar()){
   const up=keys.has(bindings.jump)||touchActions.has('jump')||touchActions.has('jumpLeft')||touchActions.has('jumpRight');
   const down=keys.has(bindings.dropThrough)||touchActions.has('dropThrough');
