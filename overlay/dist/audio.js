@@ -228,6 +228,33 @@ const leafSound=(()=>{
   if(!ctx||ctx.state!=='running'||!prefs.effects||document.hidden)return;
   if(['heavySlash','stone','stoneFinal'].includes(name)){playImpact(name);return;}
   const at=ctx.currentTime;
+  if(name==='railHorn'||name==='railWhistle'){
+   // A steam whistle's adjacent pitches rise together as pressure builds.
+   const long=name==='railHorn',duration=long?1.12:.48;
+   for(const hz of [311,393,464,622]){
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type='triangle';osc.frequency.setValueAtTime(hz*.86,at);
+    osc.frequency.exponentialRampToValueAtTime(hz,at+.11);
+    osc.frequency.exponentialRampToValueAtTime(hz*.96,at+duration);
+    gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(.048,at+.09);
+    gain.gain.setValueAtTime(.044,at+duration*.74);gain.gain.exponentialRampToValueAtTime(.001,at+duration);
+    osc.connect(gain);gain.connect(effects);osc.start(at);osc.stop(at+duration);
+   }
+   noiseBurst(at,.43,2400,.085,'bandpass',.04,4200,1000);return;
+  }
+  if(name==='railClack'){
+   for(const offset of [0,.079]){
+    noiseBurst(at+offset,.052,1800,.082,'bandpass',.002,2800,630);
+    tone(43,at+offset,.078,.063,'triangle',effects,.002);
+   }
+   noiseBurst(at+.10,.14,890,.057,'lowpass',.012,1930,380);return;
+  }
+  if(name==='railCrash'){
+   tone(32,at,.9,.14,'sine',effects,.003);
+   for(let i=0;i<4;i++)noiseBurst(at+i*.11,.46,670,.19/(1+i*.25),'lowpass',.004,3000,110);
+   for(const [i,n] of [79,86,74,69].entries())tone(n,at+.2+i*.09,.32,.046,'triangle',effects,.003);
+   return;
+  }
   if(name==='mechanicBoltClick'||name==='mechanicBoltClack'){
    const heavy=name==='mechanicBoltClack';
    noiseBurst(at,.035,heavy?1350:3200,.09,'bandpass',.002);

@@ -495,7 +495,7 @@ function drawMechanic(g,x,y,scale,walk,pose){
  let motion='twinShot',frame=0;
  if(pose){
   const kind=pose.kind;
-  if(kind==='royalTitan'||kind==='steamWalker'||kind==='airship'){
+  if(kind==='ragnarok'||kind==='royalTitan'||kind==='steamWalker'||kind==='airship'){
    motion='keenEye';frame=Math.min(3,Math.floor(4*pose.elapsed/pose.duration));
   }else if(kind==='arrowRain'){
    motion='arrow-rain';
