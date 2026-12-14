@@ -218,6 +218,30 @@ const leafSound=(()=>{
    noiseBurst(at,.085,1550,.07,'bandpass',.003);
    tone(57,at,.09,.045,'triangle',effects,.002);return;
   }
+  if(name==='titanBuild'||name==='titanWarp'){
+   [48,55,60,67,79].forEach((n,i)=>{
+    tone(n,at+.067*i,.24,.044,'triangle',effects,.004);
+    noiseBurst(at+.067*i,.068,2400,.045,'bandpass',.002,3600,520);
+   });return;
+  }
+  if(name==='titanVolley'){
+   for(let i=0;i<3;i++)noiseBurst(at+.033*i,.19,1850,.039,'bandpass',.009,3900,540);
+   return;
+  }
+  if(name==='titanGuns'||name==='titanBarrage'){
+   for(let i=0;i<3;i++){
+    noiseBurst(at+i*.043,.058,1200,.054,'bandpass',.002,3200,430);
+    tone(43+i*4,at+i*.043,.08,.036,'triangle',effects,.002);
+   }
+   if(name==='titanGuns')return;
+  }
+  if(name==='titanBreak'||name==='titanBarrage'||name==='titanLand'){
+   const end=name==='titanBreak',len=end?.98:name==='titanLand'?.55:.24;
+   noiseBurst(at,len,620,end?.26:.13,'lowpass',.004,2600,95);
+   tone(35,at,len,.095,'sine',effects,.003);
+   if(end)[84,79,72,67,76].forEach((n,i)=>tone(n,at+.14+i*.09,.36,.043,'sine',effects,.004));
+   return;
+  }
   if(name==='airshipSweep'){
    noiseBurst(at,.78,1650,.08,'bandpass',.05,3600,450);
    tone(71,at,.75,.055,'triangle',effects,.03);

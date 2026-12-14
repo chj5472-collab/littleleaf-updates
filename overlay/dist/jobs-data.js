@@ -87,6 +87,7 @@ const JOB_SKILLS={
  fragmentBloom:{name:'파편 개화',icon:'heavy-archer/bloom-open',min:30,max:1,type:'active',mp:18,cd:10,desc:()=>'포물선의 정점에서 화살이 폭탄 6개로 갈라집니다. 폭탄마다 처음 닿은 지면에서 공격력 120%로 폭발하고 4초간 0.5초마다 30%의 화염 피해를 줍니다.'},
  lockOn:{name:'락온',icon:'heavy-archer/lock-on',min:30,max:1,type:'active',mp:16,cd:8,desc:()=>'가까운 적 최대 5마리를 조준하고 1초 뒤 표적마다 관통 화살을 발사합니다. 경로가 겹치면 화살마다 공격력 150% 피해를 줍니다.'},
  machineMastery:{name:'정밀 기계공학',icon:'mechanic/walker-icon',min:30,max:5,type:'passive',desc:r=>'설치형 기계 유지시간 +'+r+'초, 이동형 기계 공격력 +'+(4*r)+'%. 5레벨 달성 시 기계공 공격력 +10%.'},
+ royalTitan:{name:'로열 타이탄',icon:'mechanic/titan-icon',min:30,max:1,type:'active',mp:40,cd:35,desc:()=>'통통이가 타이탄으로 변신해 10초간 자율 전투합니다. 0.5초마다 유도탄 3발을 발사하고 도약·충격파와 레이저 사용 중에는 기관총을 멈춥니다. 마지막에 전방 또는 보스 앞으로 순간이동해 고정 지점에 3초간 집중 포격한 뒤 통통이로 돌아옵니다.'},
  airship:{name:'황동 비공선',icon:'mechanic/airship',min:30,max:1,type:'active',mp:32,cd:26,desc:()=>'맵 상공을 좌우로 순찰하는 비공선을 호출합니다. 총구 3개와 함포 2개로 10초간 자동 사격한 뒤 측면 레이저로 적을 훑고 이탈합니다. 정밀 기계공학은 체공 시간을 연장합니다.'},
  steamWalker:{name:'폭격 보행기관',icon:'mechanic/walker-icon',min:30,max:1,type:'active',mp:24,cd:20,desc:()=>'거대한 증기 보행기관이 전방 맵 끝까지 걸으며 앞뒤로 폭탄을 2개씩, 한 번에 4개 흩뿌립니다. 폭탄마다 폭발 범위의 적에게 공격력 120% 피해를 줍니다.'},
  clockNest:{name:'태엽새 공방',icon:'mechanic/nest-icon',min:30,max:1,type:'active',mp:18,cd:12,desc:()=>'1초간 새집을 조립합니다. 완성 후 '+mechanicInstallSeconds()+'초간 1.5초마다 태엽새 3마리가 날아가 적에게 닿으면 각각 공격력 50%로 폭발합니다.'},
@@ -219,7 +220,7 @@ function rhythmBonus(){const rank=rhythmRank();return rank?(p.bladeStacks||0)+(r
 function spiralCharges(){return 3-Math.ceil((p.spiralDebt||0)/spiralRechargeSeconds);}
 function machineMasteryRank(){return isMechanic()?p.jobSkills?.machineMastery||0:0;}
 function mechanicInstallSeconds(){return 10+machineMasteryRank();}
-function advancementSkills(){if(isMechanic())return ['laserArm','clockNest','steamWalker','machineMastery','airship'];if(isHeavyArcher())return ['siegeMode','fiveVolley','lockOn','fragmentBloom','chargeShot','skyBomb','heavyPierce','bombArrow','siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function advancementSkills(){if(isMechanic())return ['laserArm','clockNest','steamWalker','machineMastery','airship','royalTitan'];if(isHeavyArcher())return ['siegeMode','fiveVolley','lockOn','fragmentBloom','chargeShot','skyBomb','heavyPierce','bombArrow','siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
  if(isMechanic()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-machineMasteryRank());
  if(isHeavyArcher()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-(p.jobSkills?.bombArrow||0)-(p.jobSkills?.siegeMarch||0));
@@ -265,7 +266,7 @@ if(isQiMaster()){
  p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
  if(qiPoints()<0)initQiRanks();
 }
-if(isMechanic()&&p.level>=30)Object.assign(p.jobSkills,{laserArm:1,clockNest:1,steamWalker:1,airship:1});
+if(isMechanic()&&p.level>=30)Object.assign(p.jobSkills,{laserArm:1,clockNest:1,steamWalker:1,airship:1,royalTitan:1});
 if(isHeavyArcher()&&p.level>=30)Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,skyBomb:1});
 if(isShadowArcher()&&p.level>=30)p.jobSkills.shadowStep=1;
 if(isPaladin()&&p.level>=30)p.jobSkills.holySword=1;

@@ -35,6 +35,7 @@ function updateToolbox(dt){
  }
 }
 function drawToolbox(){
+ if(titan){drawTitan(titan);return;}
  if(!toolbox||!isMechanic())return;
  const pet=toolbox,image=portraitLayer('toolbox','mechanic');
  if(!image.naturalWidth)return;
@@ -48,4 +49,164 @@ function drawToolbox(){
  const x0=p.x-p.dir*33,y0=p.y-76;
  ctx.save();ctx.translate(x0+(pet.x-x0)*phase,y0+(pet.y-24-y0)*phase-19*Math.sin(Math.PI*phase));
  ctx.rotate(p.dir*phase*4);ctx.drawImage(wrench,-7,-10,14,20);ctx.restore();
+}
+
+// The combat clock starts once the toolbox finishes unfolding.
+let titan=null;
+function titanImages(){
+ return ['change','walk','jump','shock','gun','laser','missile',...Array.from({length:4},(_,i)=>['burst'+i,'impact'+i]).flat()].map(id=>portraitLayer('titan-'+id,'mechanic'));
+}
+function summonTitan(){
+ titanImages();
+ titan={age:-.84,map:p.map,x:toolbox?.x??p.x,y:toolbox?.y??p.y,dir:p.dir,
+  power:basicPower(),nextVolley:0,nextHit:0,missiles:[],pose:'change',frame:0};
+ leafSound.play('titanBuild');
+}
+function titanFloor(x,y){
+ return platforms.reduce((floor,b)=>x>=b.x&&x<=b.x+b.w&&b.y>=y-2?Math.min(b.y,floor):floor,GROUND);
+}
+function titanClamp(x){return Math.max(12,Math.min(WORLD-12,x));}
+function titanLock(s){
+ const boss=mobs.find(m=>m.alive&&(m.king||m.boss||m.isBoss));
+ s.dir=p.dir;
+ if(boss){
+  s.dir=boss.x>=p.x?1:-1;
+  if(boss.x-s.dir*245<20||boss.x-s.dir*245>WORLD-20)s.dir*=-1;
+  s.x=titanClamp(boss.x-s.dir*245);
+  s.tx=boss.x;s.ty=titanFloor(boss.x,boss.y);
+  s.y=titanFloor(s.x,s.ty);
+ }else{
+  s.x=titanClamp(p.x+s.dir*92);s.y=titanFloor(s.x,p.y);
+  s.tx=titanClamp(s.x+s.dir*315);s.ty=titanFloor(s.tx,p.y);
+ }
+ s.nextHit=10.6;leafSound.play('titanWarp');
+}
+function titanArea(s,x,y,r,h,power){
+ for(const m of mobs)if(m.alive&&Math.abs(m.x-x)<=r+monsterHitHalfWidth(m,monsterHitHeight(m))&&m.y>=y-h&&m.y-monsterHitHeight(m)<=y+15)
+  damageMob(m,'royalTitan',s.dir,s.power*power,0,false);
+}
+function updateTitan(dt){
+ const s=titan;if(!s)return;
+ if(!isMechanic()||p.hp<=0||p.map!==s.map){titan=null;return;}
+ s.age+=dt;
+ const t=s.age+1e-8;
+ if(t<0){s.frame=Math.max(0,Math.floor((t+.84)/.07));return;}
+ const targets=mobs.filter(m=>m.alive&&Math.abs(m.x-s.x)<W*.85).sort((a,b)=>Math.abs(a.x-s.x)-Math.abs(b.x-s.x));
+ for(const q of s.missiles){
+  q.age+=dt;
+  if(!q.target?.alive)q.target=targets[0];
+  const u=Math.min(1,q.age/.46),m=q.target;
+  q.x=q.ox+((m?.x??q.end)-q.ox)*u;
+  q.y=q.oy+((m?m.y-monsterHitHeight(m)*.5:q.oy)-q.oy)*u-q.rise*4*u*(1-u);
+  if(u>=1&&m?.alive)damageMob(m,'royalTitan',Math.sign(q.x-q.ox)||s.dir,s.power*.32,0,false);
+ }
+ s.missiles=s.missiles.filter(q=>q.age<.46);
+ if(t>=10){
+  if(s.tx==null)titanLock(s);
+  s.pose='burst';s.frame=Math.min(47,Math.floor((t-10)*10));
+  while(t>=s.nextHit&&s.nextHit<13.5999){
+   s.nextHit+=.15;titanArea(s,s.tx,s.ty,209,375,1.18);leafSound.play('titanBarrage');
+  }
+  if(t>=13.6&&!s.broken){s.broken=true;leafSound.play('titanBreak');}
+  if(t>=14.8){
+   if(toolbox){toolbox.x=s.x;toolbox.y=s.y;toolbox.dir=s.dir;}
+   titan=null;
+  }
+  return;
+ }
+ const phase=t%5,enemy=targets[0];
+ const pose=phase<1.65?'gun':phase<2.4?'jump':phase<3?'shock':phase<3.9?'laser':'gun';
+ if(s.mode!==pose){
+  s.mode=pose;s.since=t;s.nextHit=t;
+  if(pose==='jump'){
+   s.from=s.x;s.base=s.y;s.land=titanClamp(enemy?.x??p.x+p.dir*110);
+   s.floor=titanFloor(s.land,enemy?.y??p.y);leafSound.play('titanVolley');
+  }
+  if(pose==='shock'){s.x=s.land;s.y=s.floor;s.nextHit=t+.13;}
+  if(pose==='laser'){s.nextHit=t+.3;leafSound.play('airshipSweep');}
+ }
+ const u=t-s.since;
+ s.pose=pose;
+ if(pose==='jump'){
+  const f=Math.min(1,u/.72);
+  s.x=s.from+(s.land-s.from)*f;s.y=s.base+(s.floor-s.base)*f-205*4*f*(1-f);
+  s.frame=Math.min(11,Math.floor(f*12));
+ }else if(pose==='shock'){
+  s.frame=Math.min(11,Math.floor(u*20));
+  if(t>=s.nextHit){s.nextHit=Infinity;titanArea(s,s.x,s.y,178,112,3.2);leafSound.play('titanLand');}
+ }else{
+  if(enemy)s.dir=Math.sign(enemy.x-s.x)||s.dir;
+  const goal=enemy?enemy.x-s.dir*160:p.x-p.dir*72;
+  const dx=goal-s.x;
+  if(pose==='gun'&&Math.abs(dx)>8){
+   s.x=titanClamp(s.x+Math.sign(dx)*Math.min(Math.abs(dx),dt*130));s.y=titanFloor(s.x,s.y);
+  }
+  s.frame=pose==='laser'?Math.min(11,Math.floor(u/.075)):Math.floor(u*15)%12;
+  if(!enemy&&pose==='gun'){s.pose=Math.abs(dx)>8?'walk':'missile';s.frame=Math.floor(t*12)%12;}
+  if(enemy&&t>=s.nextHit){
+   s.nextHit=t+.135;
+   s.aim={x:enemy.x,y:enemy.y-monsterHitHeight(enemy)*.5};
+   if(pose==='gun'){
+    damageMob(enemy,'royalTitan',s.dir,s.power*.39,0,false);leafSound.play('titanGuns');
+   }else{
+    for(const m of targets)if(segmentCrossesMonster(m,s.x,s.y-80,s.aim.x,s.aim.y,12,15))
+     damageMob(m,'royalTitan',s.dir,s.power*.95,0,false);
+   }
+  }
+ }
+ if(t>=s.nextVolley){
+  s.nextVolley+=.5;leafSound.play('titanVolley');
+  for(let i=0;i<3;i++)s.missiles.push({age:0,ox:s.x-36*s.dir,oy:s.y-126,x:s.x-36*s.dir,y:s.y-126,
+   end:s.x+s.dir*(270+50*i),rise:70+i*47,target:targets[i%Math.max(1,targets.length)]});
+ }
+}
+function drawTitan(s){
+ const t=s.age,burst=s.pose==='burst',f=s.frame;
+ function sheet(name,index,x,y,w,h,anchorX,anchorY,dir){
+  const im=portraitLayer('titan-'+name,'mechanic');if(!im.naturalWidth)return;
+  const sw=im.naturalWidth/4,sh=im.naturalHeight/3;
+  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+  ctx.drawImage(im,index%4*sw,Math.floor(index%12/4)*sh,sw,sh,-w*anchorX,-h*anchorY,w,h);ctx.restore();
+ }
+ function ray(x,y,X,Y,laser){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);
+  ctx.strokeStyle=laser?'#16eafa':'#ff9320';ctx.lineWidth=laser?14:4;ctx.stroke();
+  ctx.strokeStyle=laser?'#efffff':'#fff9ae';ctx.lineWidth=laser?6:1.5;ctx.stroke();
+ }
+ function rocket(x,y,angle,bomb){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  ctx.fillStyle='#ff8720';ctx.fillRect(-25,-2,18,4);ctx.fillStyle='#fff294';ctx.fillRect(-18,-1,13,2);
+  ctx.fillStyle='#ffbf45';ctx.beginPath();ctx.ellipse(0,0,10,bomb?9:5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#252042';ctx.fillRect(-6,-4,8,8);ctx.fillStyle='#fb4434';ctx.fillRect(4,-3,6,6);ctx.restore();
+ }
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(burst){
+  sheet('burst'+Math.floor(f/12),f,s.x,s.y,320,244,560/1440,978/1100,s.dir);
+  const u=t-10.6;
+  if(u>=-1e-8&&u<3){
+   const x=s.x+s.dir*22,y=s.y-78;
+   ray(x,y,s.tx,s.ty,true);
+   for(let i=0;i<2;i++)ray(x+s.dir*(i?48:-17),y+(i? -17:18),s.tx,s.ty-6+9*Math.sin(t*56+i),false);
+   for(let i=0;i<15;i++){
+    const v=(u*1.75+i*.213)%1,ox=s.x-s.dir*(22+i%5*11),oy=s.y-103-i%4*12;
+    const h=95+19*(i%7),dx=s.tx-ox,dy=s.ty-oy;
+    rocket(ox+dx*v,oy+dy*v-4*h*v*(1-v),Math.atan2(dy+4*h*(2*v-1),dx),i%4===0);
+   }
+   const k=Math.max(0,Math.min(47,Math.floor(u*16)));
+   sheet('impact'+Math.floor(k/12),k,s.tx,s.ty,440,440,.5,.88,1);
+  }
+ }else{
+  const size=202;
+  sheet(s.pose,f,s.x,s.y,size,size,.5,s.pose==='change'?.973:.92,s.dir);
+  if(s.pose==='shock'&&f>=3&&f<10){ctx.beginPath();ctx.ellipse(s.x,s.y-4,Math.min(178,(f-2)*39),12,0,0,Math.PI*2);ctx.strokeStyle='#7cffff';ctx.lineWidth=10-f;ctx.stroke();}
+  if(s.aim&&s.nextHit-t>.055&&(s.pose==='gun'||s.pose==='laser')){
+   const laser=s.pose==='laser';
+   if(!laser||f>=4){
+    ray(s.x+s.dir*(laser?25:40),s.y-78,s.aim.x,s.aim.y,laser);
+    if(!laser)ray(s.x+s.dir*10,s.y-72,s.aim.x,s.aim.y+5,false);
+   }
+  }
+ }
+ for(const q of s.missiles)rocket(q.x,q.y,Math.atan2((q.age/.46-.5)*q.rise*8,(q.target?.x??q.end)-q.ox),false);
+ ctx.restore();
 }
