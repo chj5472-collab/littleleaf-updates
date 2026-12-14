@@ -496,7 +496,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='homingMissile'&&!mobs.some(m=>m.alive)){msg('미사일이 조준할 적이 없어요.');return false;}
  if(id==='holyShield'&&kingFight?.sticky)return false;
  if(id==='spiralDash'&&spiralCharges()<=0){msg('스파이럴 대쉬 충전 중');return false;}
- gainBladeRhythm();buildPistonStack();
+ gainSlayerPride();gainBladeRhythm();buildPistonStack();
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};empowerWithSouls(action);if(isPaladin())beginHolyCast(action);if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
  }
@@ -1363,6 +1363,13 @@ function drawJobCombat(){
   continue;
  }
  if(f.kind==='backstepDust'||f.kind.startsWith('pierce')||f.kind.startsWith('doubleShot')||f.kind==='sharpEyes'||f.kind.startsWith('targetRain')){drawArcherEffect(f,t);continue;}
+ if(f.kind==='ranStep'){
+  if(f.x<cam-24||f.x>cam+W+24)continue;
+  const art=portraitLayer('ran-step','water'),frame=Math.min(11,Math.floor(t*12));
+  if(art.naturalWidth){ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);ctx.globalAlpha*=.68;
+   ctx.drawImage(art,frame%4*80,Math.floor(frame/4)*36,80,36,-19,-14,38,17);ctx.restore();}
+  continue;
+ }
  if(f.kind==='waterSeventh'){drawSeventhBolt(f);continue;}
  if(f.kind.startsWith('water')){drawWaterEffect(f,t);continue;}
  if(['slash','returnSlash','megaSlash','groundRupture'].includes(f.kind))drawWarriorFX(f,t);

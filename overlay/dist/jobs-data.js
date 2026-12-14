@@ -136,6 +136,8 @@ const JOB_SKILLS={
  frostNova:{name:'얼음 방패',min:20,max:4,mp:22,cd:5,type:'active',desc:r=>(5+r)+'초간 피해 흡수 · 재사용, 파괴 또는 만료 시 얼음 파편 폭발'},
  meteor:{name:'메테오',min:25,max:4,mp:40,cd:8,type:'active',desc:r=>'0.5초 뒤 광역 운석 · 충돌 지면 3초 점화 · 3초 화상 · 공격력 '+Math.round((3+.6*r)*100)+'%'}
 };
+JOB_SKILLS.slayerPride={name:'귀살대의 긍지',icon:'job-cards/tanjiro',min:30,max:5,type:'passive',desc:r=>'공격력 +'+(2*r)+'% · 스킬 시전당 1스택 · 10스택에서 공격력 +20% ('+(p.prideStacks||0)+'/10)'};
+JOB_SKILLS.waterRan={name:'수류 물보라·란',icon:'water/ran-icon',min:30,max:5,type:'passive',desc:r=>'이동속도 +'+(r*3)+'% · 발을 디딜 때 작은 물보라 발생'};
 JOB_SKILLS.waterBasin={name:'용소',min:30,max:1,type:'active',mp:28,cd:7,desc:()=>'물의 호흡 제8형 · 강타 200%, 물기둥 300%, 좌우 파도 250% · 대상당 단계별 1회'};
 JOB_SKILLS.waterSeventh={name:'물방울 파문 찌르기',min:30,max:1,type:'active',mp:24,cd:6,desc:()=>'물의 호흡 제7형 · 1.5초 동안 검기 20발 발사 · 검기당 공격력 40%'};
 JOB_SKILLS.waterWhirlpool={name:'비틀린 소용돌이',min:30,max:1,type:'active',mp:24,cd:6,desc:()=>'물의 호흡 제6형 · 몸을 감싸던 회오리를 전방으로 발사 · 타격당 공격력 200%, 대상당 최대 4회'};
@@ -226,8 +228,9 @@ function spiralCharges(){return 3-Math.ceil((p.spiralDebt||0)/spiralRechargeSeco
 function machineMasteryRank(){return isMechanic()?p.jobSkills?.machineMastery||0:0;}
 function mechanicInstallSeconds(){return 10+machineMasteryRank();}
 function isTanjiro(){return p.job==='water'&&p.secondJob==='tanjiro';}
-function advancementSkills(){if(isTanjiro())return ['waterWhirlpool','waterSeventh','waterBasin'];if(isMechanic())return ['laserArm','clockNest','steamWalker','machineMastery','airship','royalTitan','ragnarok'];if(isHeavyArcher())return ['siegeMode','fiveVolley','lockOn','fragmentBloom','chargeShot','skyBomb','heavyPierce','bombArrow','siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function advancementSkills(){if(isTanjiro())return ['waterWhirlpool','waterSeventh','waterBasin','slayerPride','waterRan'];if(isMechanic())return ['laserArm','clockNest','steamWalker','machineMastery','airship','royalTitan','ragnarok'];if(isHeavyArcher())return ['siegeMode','fiveVolley','lockOn','fragmentBloom','chargeShot','skyBomb','heavyPierce','bombArrow','siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 function advancementPoints(){
+ if(isTanjiro()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.slayerPride||0)-(p.jobSkills?.waterRan||0));
  if(isMechanic()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-machineMasteryRank()-(p.jobSkills?.ragnarok||0));
  if(isHeavyArcher()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-(p.jobSkills?.bombArrow||0)-(p.jobSkills?.siegeMarch||0));
  if(isShadowArcher()&&p.level>=30)return 1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.shadowEnchant||0)-(p.jobSkills?.blackShade||0)-(p.jobSkills?.spiralVolley||0)-(p.jobSkills?.abyssPiercer||0)-(p.jobSkills?.crowStrike||0)-(p.jobSkills?.moonHunt||0)-(p.jobSkills?.shadowLegion||0);
@@ -264,7 +267,16 @@ function druidDewRank(){return isDruid()?Math.min(5,Math.max(0,Number(p.jobSkill
 function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+100*holyRank()+100*druidDewRank()+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()&&p.jobSkills?.impactLoad===5?Math.floor(hp*1.2):hp;}
 function druidBondRank(){return isDruid()?Math.max(0,Math.min(5,Math.floor(Number(p.jobSkills?.druidBond)||0))):0;}
 function druidSummonPower(){return basicPower()*(1+.06*druidBondRank());}
-function attackPowerMultiplier(){const rank=pistonRank();return (machineMasteryRank()===5?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===5?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===5?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===5?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===5?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+(10+2*(p.jobSkills.deathRoar||0))/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function gainSlayerPride(){
+ if(!isTanjiro()||!p.jobSkills?.slayerPride||p.prideStacks>=10)return;
+ p.prideStacks=Math.min(10,(p.prideStacks||0)+1);
+ floats.push({x:p.x,y:p.y-128,t:.9,txt:'긍지 '+p.prideStacks+'/10',color:'#bde4eb'});
+}
+function prideBonus(){
+ const rank=isTanjiro()?p.jobSkills?.slayerPride:0;
+ return rank?1+rank*.02+(p.prideStacks===10?.2:0):1;
+}
+function attackPowerMultiplier(){const rank=pistonRank();return prideBonus()*(machineMasteryRank()===5?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===5?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===5?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===5?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===5?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+(10+2*(p.jobSkills.deathRoar||0))/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
 function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()){
