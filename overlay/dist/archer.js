@@ -495,7 +495,7 @@ function drawMechanic(g,x,y,scale,walk,pose){
  let motion='twinShot',frame=0;
  if(pose){
   const kind=pose.kind;
-  if(kind==='steamWalker'){
+  if(kind==='steamWalker'||kind==='airship'){
    motion='keenEye';frame=Math.min(3,Math.floor(4*pose.elapsed/pose.duration));
   }else if(kind==='arrowRain'){
    motion='arrow-rain';
@@ -747,4 +747,122 @@ function drawSteamWalker(){
   if(bomb.naturalWidth)ctx.drawImage(bomb,-34,-44,68,68);
   ctx.restore();
  }
+}
+
+let airship=null;
+const airshipWidth=290,airshipArrival=1.1,airshipSweep=.85,airshipExit=1.1;
+// Mount coordinates are relative to the centre of the square ship illustration.
+const airshipGuns=[[.15,.28],[.21,.28],[.28,.28]];
+const airshipCannons=[[-.25,.28],[-.09,.28]];
+function summonAirship(){
+ const dir=p.dir,station=Math.max(airshipWidth/2,Math.min(WORLD-airshipWidth/2,p.x-dir*180));
+ airship={dir,station,x:station,y:132,age:0,duration:10+machineMasteryRank(),
+  entry:dir>0?cam-airshipWidth:cam+W+airshipWidth,nextGun:0,nextCannon:.45,
+  power:basicPower(),traces:[],shells:[],swept:new Set(),beam:null};
+ leafSound.play('walkerPiston');
+}
+function airshipMount(s,mount){
+ return {x:s.x+s.dir*mount[0]*airshipWidth,y:s.y+mount[1]*airshipWidth};
+}
+function airshipTargets(s){
+ return mobs.filter(m=>m.alive&&Math.abs(m.x-s.x)<=W*.8).sort((a,b)=>Math.abs(a.x-s.x)-Math.abs(b.x-s.x));
+}
+function fireAirshipBattery(s,heavy){
+ const targets=airshipTargets(s);
+ if(!targets.length)return;
+ const mounts=heavy?airshipCannons:airshipGuns;
+ mounts.forEach((mount,i)=>{
+  const target=targets[i%targets.length];
+  if(!target.alive)return;
+  const from=airshipMount(s,mount),x=target.x,y=target.y-monsterHitHeight(target)*.5;
+  if(heavy)s.shells.push({from,x,y,age:0});
+  else{
+   s.traces.push({from,x,y,at:s.age});
+   damageMob(target,'airship',Math.sign(x-from.x)||s.dir,s.power*.3,0,false);
+  }
+ });
+ leafSound.play(heavy?'mechanicBoltClack':'mechanicBoltClick');
+}
+function updateAirship(dt){
+ const s=airship;
+ if(!s)return;
+ if(!isMechanic()||p.hp<=0){airship=null;return;}
+ s.age+=dt;
+ const elapsed=s.age-airshipArrival,finish=elapsed-s.duration;
+ const arrival=Math.max(0,1-s.age/airshipArrival);
+ const exit=Math.min(1,Math.max(0,(finish-airshipSweep)/airshipExit));
+ const exitX=s.dir>0?cam+W+airshipWidth:cam-airshipWidth;
+ s.x=s.station+(s.entry-s.station)*arrival**2+(exitX-s.station)*exit**2;
+ s.y=132+Math.sin(s.age*2.7)*4-95*arrival-150*exit**2;
+ if(elapsed>=0&&finish<0){
+  if(elapsed>=s.nextGun){s.nextGun+=.6;fireAirshipBattery(s,false);}
+  if(elapsed>=s.nextCannon){s.nextCannon+=1.8;fireAirshipBattery(s,true);}
+ }
+ s.traces=s.traces.filter(t=>s.age-t.at<.14);
+ s.shells=s.shells.filter(shell=>{
+  shell.age+=dt;
+  if(shell.age<.46)return true;
+  fx('airshipBlast',shell.x,shell.y,s.dir,.36);
+  for(const m of mobs){
+   if(m.alive&&Math.hypot(m.x-shell.x,m.y-monsterHitHeight(m)*.5-shell.y)<=75)
+    damageMob(m,'airship',Math.sign(m.x-shell.x)||s.dir,s.power*.95,0,false);
+  }
+  leafSound.play('clockBirdPop');return false;
+ });
+ if(finish>=0&&finish<airshipSweep){
+  const from=airshipMount(s,[.17,.13]);
+  if(!s.beam){
+   const target=airshipTargets(s)[0];
+   const centre=target?Math.atan2(target.y-monsterHitHeight(target)*.5-from.y,target.x-from.x):Math.PI/2;
+   s.beam={centre,angle:centre-.65*s.dir};leafSound.play('airshipSweep');
+  }
+  const prev=s.beam.angle;
+  s.beam.angle=s.beam.centre+(Math.min(1,(finish+dt)/airshipSweep)*1.3-.65)*s.dir;
+  const reach=W*.95;
+  for(const m of mobs){
+   if(!m.alive||s.swept.has(m))continue;
+   const dx=m.x-from.x,dy=m.y-monsterHitHeight(m)*.5-from.y;
+   const offset=Math.atan2(Math.sin(Math.atan2(dy,dx)-prev),Math.cos(Math.atan2(dy,dx)-prev));
+   const radius=Math.atan2(monsterHitHalfWidth(m,monsterHitHeight(m))+9,Math.hypot(dx,dy));
+   const delta=s.beam.angle-prev;
+   if(Math.hypot(dx,dy)<=reach&&offset>=Math.min(0,delta)-radius&&offset<=Math.max(0,delta)+radius){
+    s.swept.add(m);damageMob(m,'airship',Math.sign(dx)||s.dir,s.power*3.2,0,false);
+   }
+  }
+ }
+ if(exit>=1)airship=null;
+}
+function drawAirship(){
+ const s=airship;
+ if(!s)return;
+ const im=portraitLayer('airship','mechanic');
+ ctx.save();ctx.translate(s.x,s.y);ctx.scale(s.dir,1);ctx.imageSmoothingEnabled=false;
+ if(im.naturalWidth)ctx.drawImage(im,-airshipWidth/2,-airshipWidth/2,airshipWidth,airshipWidth);
+ for(const [x,y] of [[-.21,-.30],[.17,-.36]]){
+  const span=36*Math.cos(s.age*36);
+  ctx.fillStyle='#ffe5a8';ctx.fillRect(x*airshipWidth-span,y*airshipWidth,span*2,2);
+ }
+ ctx.restore();ctx.save();
+ function stroke(x,y,endX,endY,width,color){
+  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;
+  ctx.moveTo(x,y);ctx.lineTo(endX,endY);ctx.stroke();
+ }
+ for(const t of s.traces){
+  ctx.globalAlpha=Math.max(0,1-(s.age-t.at)/.14);
+  stroke(t.from.x,t.from.y,t.x,t.y,3,'#ffad45');
+  stroke(t.from.x,t.from.y,t.x,t.y,1,'#fffbd7');
+  ctx.fillStyle='#fff6b2';ctx.fillRect(t.from.x-4,t.from.y-4,8,8);
+ }
+ ctx.globalAlpha=1;
+ for(const b of s.shells){
+  const t=b.age/.46,x=b.from.x+(b.x-b.from.x)*t,y=b.from.y+(b.y-b.from.y)*t-60*Math.sin(t*Math.PI);
+  ctx.fillStyle='#ffb85a';ctx.fillRect(x-6,y-5,12,10);ctx.fillStyle='#fff1ba';ctx.fillRect(x-3,y-3,5,4);
+ }
+ if(s.beam&&s.age<airshipArrival+s.duration+airshipSweep){
+  const from=airshipMount(s,[.17,.13]),angle=s.beam.angle;
+  const x=from.x+Math.cos(angle)*W*.95,y=from.y+Math.sin(angle)*W*.95;
+  for(const [width,color] of [[29,'#119bac70'],[16,'#32ddd9'],[6,'#edffff']])stroke(from.x,from.y,x,y,width,color);
+  ctx.fillStyle='#eefefe';ctx.fillRect(from.x-9,from.y-9,18,18);
+ }
+ ctx.restore();
 }

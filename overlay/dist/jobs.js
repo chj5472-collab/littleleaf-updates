@@ -327,6 +327,12 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain&&!((id==='fiveVolley'||id==='lockOn'||id==='fragmentBloom'||id==='chargeShot'||id==='skyBomb'||id==='siegeMarch')&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='airship'){
+  if(!isMechanic()||airship||p.equipment.weapon!=='crossbow'||p.vy!==0)return false;
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;
+  action={kind:id,dir:p.dir,elapsed:0,duration:.55,hit:true};
+  summonAirship();return true;
+ }
  if(id==='steamWalker'){
   if(!isMechanic()||steamWalker||p.equipment.weapon!=='crossbow'||p.vy!==0)return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
@@ -1304,12 +1310,13 @@ function drawJobCombat(){
   const frame=Math.min(4,Math.floor(t*5));
   drawMageSpellArt('ice-shield-burst',frame,f.x,f.y,(158+150*t*t)*fieldArtScale.player);continue;
  }
- if(f.kind==='walkerBurst'){
+ if(f.kind==='walkerBurst'||f.kind==='airshipBlast'){
   const atlas=portraitLayer('walker-burst','mechanic');
   const frame=Math.min(8,Math.floor(t*9));
   if(atlas.naturalWidth){
    ctx.save();ctx.globalAlpha=Math.min(1,(1-t)*5);
-   ctx.drawImage(atlas,frame%3*600,Math.floor(frame/3)*600,600,600,f.x-133,f.y-133,266,266);
+   const size=f.kind==='airshipBlast'?150:266;
+   ctx.drawImage(atlas,frame%3*600,Math.floor(frame/3)*600,600,600,f.x-size/2,f.y-size/2,size,size);
    ctx.restore();
   }
   continue;

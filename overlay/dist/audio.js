@@ -218,6 +218,11 @@ const leafSound=(()=>{
    noiseBurst(at,.085,1550,.07,'bandpass',.003);
    tone(57,at,.09,.045,'triangle',effects,.002);return;
   }
+  if(name==='airshipSweep'){
+   noiseBurst(at,.78,1650,.08,'bandpass',.05,3600,450);
+   tone(71,at,.75,.055,'triangle',effects,.03);
+   tone(78,at+.05,.68,.035,'triangle',effects,.05);return;
+  }
   if(name==='mechanicLaser'){
    tone(92,at,.075,.048,'triangle',effects,.002);
    tone(76,at+.026,.075,.037,'sine',effects,.002);
