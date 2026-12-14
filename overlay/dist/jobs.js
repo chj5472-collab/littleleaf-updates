@@ -496,6 +496,8 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='homingMissile'&&!mobs.some(m=>m.alive)){msg('미사일이 조준할 적이 없어요.');return false;}
  if(id==='holyShield'&&kingFight?.sticky)return false;
  if(id==='spiralDash'&&spiralCharges()<=0){msg('스파이럴 대쉬 충전 중');return false;}
+ const fluxFirst=id==='waterFlux'?fluxTarget():null;
+ if(id==='waterFlux'&&(!fluxFirst||kingFight?.sticky)){msg(fluxFirst?'점액에 붙잡혀 도약할 수 없어요.':'도약할 대상이 없어요.');return false;}
  refreshRan();gainSlayerPride();gainBladeRhythm();buildPistonStack();
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};empowerWithSouls(action);if(isPaladin())beginHolyCast(action);if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
@@ -566,6 +568,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   action.impactAt=action.duration*7/12;
  }
  if(p.job==='water')waterComboStep=-1;
+ if(id==='waterFlux'){startWaterFlux(action,fluxFirst);return true;}
  if(id==='waterBasin'){beginWaterBasin(action);return true;}
  if(id==='waterSeventh'){
   Object.assign(action,{duration:1.5,hit:true,shots:0,amount:basicPower()*.4});
@@ -1363,6 +1366,7 @@ function drawJobCombat(){
   continue;
  }
  if(f.kind==='backstepDust'||f.kind.startsWith('pierce')||f.kind.startsWith('doubleShot')||f.kind==='sharpEyes'||f.kind.startsWith('targetRain')){drawArcherEffect(f,t);continue;}
+ if(f.kind==='fluxWave'){drawFluxWave(f);continue;}
  if(f.kind==='ranFinish'){
   const img=portraitLayer('ran-finisher','water');
   if(img.naturalWidth&&f.x>=cam-120&&f.x<=cam+W+120){
