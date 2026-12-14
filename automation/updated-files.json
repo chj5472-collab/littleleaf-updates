@@ -851,7 +851,7 @@
   "dist/assets/job-cards/mechanic-female.webp": "992570880ca4f73497f255afda05e4e77125cbc75138fd2e9e51c7b60a73d4a7",
   "dist/assets/mechanic/male-wrench-idle.webp": "5d8537f5269e4ea04b71bd36f1f41749b932d1dd31c6d057532ec160d3d4d17c",
   "dist/assets/mechanic/female-wrench-idle.webp": "f28a84cfb3c75cba73c1d37bb855258a90f9be9690a96adcb7af65fdc6a88610",
-  "dist/toolbox.js": "14b8fe1139ff8ae208de0b24f4fc00fa351b0b16762cc6ba90d6165352105dbb",
+  "dist/toolbox.js": "4585eca1b61f1a6e16d6e8cc5b0a8c9f0dafe27aec99f5d21bf645a66555ea1d",
   "dist/assets/mechanic/toolbox-wrench.webp": "2b00fdaefb50b263be01160b5cfae153ba260d590147d2408cd696bae8aebc80",
   "dist/assets/mechanic/toolbox.webp": "e2107195d737ed176e8b313fd46b9a30e5071a0cddf12c0fe6ce8ecc622b7bc5",
   "dist/assets/mechanic/female-laserArm.webp": "1a892c668f3002c52c200c29e49b536436c594de1c3fa77c35e161af5d4a3f35",
@@ -885,5 +885,6 @@
   "dist/assets/mechanic/titan-shock.webp": "460b518b104da650a3a4e6ca1024b8e2bc90d50315f3cbdaab7970505921d40a",
   "dist/assets/mechanic/titan-impact2.webp": "0ef659f0808910cae76e92f42443abee97836ca97dde5a8851bc515d5f2d2e37",
   "dist/assets/mechanic/titan-gun.webp": "479aa0a0d22be84e3b3e1345e46e591e6ba8f5ecb0e035b243e30f9b540f062b",
-  "dist/assets/mechanic/titan-burst3.webp": "3f0d40d13d790178a38a208be95005bba25a683fd7b1138a179d6d29528d29f7"
+  "dist/assets/mechanic/titan-burst3.webp": "3f0d40d13d790178a38a208be95005bba25a683fd7b1138a179d6d29528d29f7",
+  "dist/assets/mechanic/titan-homing.png": "9b6d9d482343a5f3d5a93e07abefea4415b758489538abaf1d97a02ff4fc151c"
 }

@@ -53,8 +53,13 @@ function drawToolbox(){
 
 // The combat clock starts once the toolbox finishes unfolding.
 let titan=null;
+let titanHomingImage;
 function titanImages(){
- return ['change','walk','jump','shock','gun','laser','missile',...Array.from({length:4},(_,i)=>['burst'+i,'impact'+i]).flat()].map(id=>portraitLayer('titan-'+id,'mechanic'));
+ if(!titanHomingImage){
+  titanHomingImage=new Image();
+  titanHomingImage.src='assets/mechanic/titan-homing.png';
+ }
+ return ['change','walk','jump','shock','gun','laser','missile',...Array.from({length:4},(_,i)=>['burst'+i,'impact'+i]).flat()].map(id=>portraitLayer('titan-'+id,'mechanic')).concat(titanHomingImage);
 }
 function summonTitan(){
  titanImages();
@@ -175,6 +180,11 @@ function drawTitan(s){
  }
  function rocket(x,y,angle,bomb){
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  if(!bomb&&titanHomingImage?.naturalWidth){
+   ctx.imageSmoothingEnabled=true;
+   ctx.drawImage(titanHomingImage,-33,-12,48,24);
+   ctx.restore();return;
+  }
   ctx.fillStyle='#ff8720';ctx.fillRect(-25,-2,18,4);ctx.fillStyle='#fff294';ctx.fillRect(-18,-1,13,2);
   ctx.fillStyle='#ffbf45';ctx.beginPath();ctx.ellipse(0,0,10,bomb?9:5,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#252042';ctx.fillRect(-6,-4,8,8);ctx.fillStyle='#fb4434';ctx.fillRect(4,-3,6,6);ctx.restore();
