@@ -258,16 +258,23 @@ function archerTargets(range,height,count,forward=0){
 let mechanicVolleyStep=0;
 const mechanicVolleyCounts=[1,2,4];
 
-function fireMechanicVolley(dir,amount){
+function fireMechanicVolley(action,amount){
  const count=mechanicVolleyCounts[mechanicVolleyStep];
  const weapon=equippedWeapon();
  const unit=124*fieldArtScale.player/198;
+ const target=archerTargets(weapon.range,245,1)[0];
+ const dir=target?(Math.sign(target.x-p.x)||action.dir):action.dir;
+ if(target){action.dir=dir;p.dir=dir;}
+ const muzzleOffset=target?Math.min(81*unit,Math.abs(target.x-p.x)/2):81*unit;
+ const x=p.x+dir*muzzleOffset;
  for(let i=0;i<count;i++){
   const lane=i-(count-1)/2;
+  const y=p.y-122*unit+lane*6;
+  const angle=target?Math.atan2(target.y-30-y,target.x-x):0;
   shoot('arrow',dir,amount,{
-   x:p.x+dir*81*unit,y:p.y-122*unit+lane*6,
-   vx:dir*760,vy:lane*22,life:weapon.range/760+.14,
-   forwardOrigin:p.x,fieldOrigin:true,pierce:weapon.pierce
+   x,y,vx:target?Math.cos(angle)*760:dir*760,vy:target?Math.sin(angle)*760:lane*22,
+   life:weapon.range/760+.14,forwardOrigin:target&&target.x===p.x?undefined:p.x,
+   fieldOrigin:true,pierce:weapon.pierce
   });
  }
  leafSound.play(count===4?'mechanicBoltClack':'mechanicBoltClick');
@@ -730,9 +737,14 @@ function drawSteamWalker(){
   }
   ctx.restore();
  }
+ if(!walkerBombs.length)return;
+ const bomb=portraitLayer('walker-bomb','mechanic');
  for(const b of walkerBombs){
-  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.x*.024);ctx.scale(2,2);ctx.fillStyle='#372d33';ctx.strokeStyle='#dcad5f';ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#ffe299';ctx.fillRect(-3,-15,5,7);ctx.fillRect(-1,-19,3,3);ctx.restore();
+  ctx.save();
+  ctx.translate(b.x,b.y);
+  ctx.rotate(b.x*.024);
+  ctx.imageSmoothingEnabled=false;
+  if(bomb.naturalWidth)ctx.drawImage(bomb,-34,-44,68,68);
+  ctx.restore();
  }
 }
