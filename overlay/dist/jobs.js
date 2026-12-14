@@ -1366,7 +1366,7 @@ function drawJobCombat(){
  if(f.kind==='ranStep'){
   if(f.x<cam-24||f.x>cam+W+24)continue;
   const art=portraitLayer('ran-step','water'),frame=Math.min(11,Math.floor(t*12));
-  if(art.naturalWidth){ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);ctx.globalAlpha*=.68;
+  if(art.naturalWidth){ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);ctx.globalAlpha*=.96;
    ctx.drawImage(art,frame%4*80,Math.floor(frame/4)*36,80,36,-19,-14,38,17);ctx.restore();}
   continue;
  }
