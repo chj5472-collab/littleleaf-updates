@@ -1,7 +1,7 @@
 // Rail coordinates follow the top surface. Car centres are spaced along the tangent.
 const trainPassSeconds=2.65;
-const trainDepartureInterval=1;
-const trainFinishAt=5*trainDepartureInterval;
+const trainDepartureInterval=0.5;
+const trainFinishAt=5;
 let activeRailway=null;
 function updateRailway(dt){
  if(action?.kind==='ragnarok'&&!action.cutin){
