@@ -208,6 +208,12 @@ const leafSound=(()=>{
   if(name==='clockBirdRelease'){
    tone(91,at,.06,.032,'sine',effects,.003);tone(98,at+.034,.07,.024,'sine',effects,.002);return;
   }
+  if(name==='walkerPiston'){
+   noiseBurst(at,.14,1400,.095,'bandpass',.012,2250,710);
+   tone(46,at,.17,.09,'triangle',effects,.004);
+   noiseBurst(at+.21,.1,1100,.06,'bandpass',.012,1700,800);
+   tone(52,at+.21,.12,.055,'triangle',effects,.004);return;
+  }
   if(name==='clockBirdPop'){
    noiseBurst(at,.085,1550,.07,'bandpass',.003);
    tone(57,at,.09,.045,'triangle',effects,.002);return;

@@ -488,7 +488,9 @@ function drawMechanic(g,x,y,scale,walk,pose){
  let motion='twinShot',frame=0;
  if(pose){
   const kind=pose.kind;
-  if(kind==='arrowRain'){
+  if(kind==='steamWalker'){
+   motion='keenEye';frame=Math.min(3,Math.floor(4*pose.elapsed/pose.duration));
+  }else if(kind==='arrowRain'){
    motion='arrow-rain';
    frame=crossbowRainTimeline.findLast(([at])=>pose.elapsed>=at)?.[1]??0;
   }else if(kind==='windStep'){
@@ -662,4 +664,72 @@ function drawClockNest(){
   ctx.drawImage(img,frame*400,400,400,400,-21,-21,42,42);ctx.restore();
  }
  ctx.restore();
+}
+
+let steamWalker=null;
+let walkerBombs=[];
+function summonSteamWalker(dir){
+ const upper=platforms.filter(b=>b.y<GROUND);
+ const rise=upper.length?GROUND-Math.max(...upper.map(b=>b.y)):120;
+ // Legs occupy ~40% of the canvas. Lift the boiler itself above the upper floor.
+ const size=Math.max(370,(rise+32)/.36);
+ steamWalker={x:p.x-dir*size*.35,dir,size,age:0,next:0,step:0,power:basicPower()*1.2};
+}
+function updateSteamWalker(dt){
+ if(!steamWalker&&!walkerBombs.length)return;
+ if(!isMechanic()||p.hp<=0){steamWalker=null;walkerBombs=[];return;}
+ const w=steamWalker;
+ if(w){
+  w.age+=dt;w.x+=w.dir*270*dt;
+  if(w.age>=w.next){
+   w.next+=.58;w.step++;
+   if(Math.abs(w.x-p.x)<W)leafSound.play('walkerPiston');
+   const y=GROUND-w.size*.5;
+   for(const side of [-1,1]){
+    const x=w.x+w.dir*w.size*.18;
+    const vx=side*(150+(w.step*37+(side+1)*35)%170);
+    walkerBombs.push({x,y,vx,vy:-155-(w.step%3)*26,power:w.power,dir:w.dir});
+   }
+  }
+  if(w.dir>0?w.x-w.size/2>WORLD:w.x+w.size/2<0)steamWalker=null;
+ }
+ walkerBombs=walkerBombs.filter(b=>{
+  const oldX=b.x,oldY=b.y;b.vy+=850*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+  if(b.x<0||b.x>WORLD)return false;
+  const contact=mobs.some(m=>m.alive&&segmentCrossesMonster(m,oldX,oldY,b.x,b.y,6,6));
+  let floor=GROUND;
+  for(const ledge of platforms)if(b.x>=ledge.x&&b.x<=ledge.x+ledge.w&&oldY<=ledge.y&&b.y>=ledge.y)floor=Math.min(floor,ledge.y);
+  if(!contact&&b.y<floor)return true;
+  b.y=Math.min(b.y,floor);
+  fx('bombBurst',b.x,b.y,b.dir,.42);
+  if(Math.abs(b.x-p.x)<W)leafSound.play('bombBurst');
+  for(const m of mobs){
+   if(!m.alive)continue;
+   const h=monsterHitHeight(m),dx=Math.max(0,Math.abs(m.x-b.x)-monsterHitHalfWidth(m,h));
+   const dy=Math.max(m.y-h-b.y,b.y-m.y,0);
+   if(Math.hypot(dx,dy)<=95)damageMob(m,'steamWalker',Math.sign(m.x-b.x)||b.dir,b.power,0,false);
+  }
+  return false;
+ });
+}
+function drawSteamWalker(){
+ const w=steamWalker;
+ if(w){
+  const im=portraitLayer('walker','mechanic'),s=w.size;
+  ctx.save();ctx.translate(w.x,GROUND);ctx.scale(w.dir,1);ctx.imageSmoothingEnabled=false;
+  const phase=w.age*6/.58;
+  if(im.naturalWidth)ctx.drawImage(im,Math.floor(phase)%6*400,0,400,400,-s/2,-s*.98,s,s);
+  for(let i=0;i<6;i++){
+   const t=(w.age/.58+i/6)%1;
+   const x=s*(.19-t*.44),y=-s*(.77+t*.27);
+   ctx.globalAlpha=.53*(1-t);ctx.fillStyle=i%2?'#f3e8cf':'#a99e90';
+   ctx.beginPath();ctx.arc(x,y,s*(.022+.055*t),0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+ }
+ for(const b of walkerBombs){
+  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.x*.024);ctx.fillStyle='#372d33';ctx.strokeStyle='#dcad5f';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffe299';ctx.fillRect(-3,-15,5,7);ctx.fillRect(-1,-19,3,3);ctx.restore();
+ }
 }
