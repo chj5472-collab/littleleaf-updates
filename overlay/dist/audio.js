@@ -1,7 +1,7 @@
 'use strict';
 
 const leafSound=(()=>{
- const defaults={master:10,music:10,effects:10};
+ const defaults={master:10,music:10,effects:10,dialogue:10};
  let prefs={...defaults},ctx,master,music,effects,clock,step=0,next=0,theme='forest',fieldTheme=theme;
  let skillDialogue=true,dialogueBus;
  let lastMusic=10;
@@ -14,6 +14,7 @@ const leafSound=(()=>{
    if(typeof value==='boolean')prefs[key]=value?10:0;
    else if(Number.isFinite(value))prefs[key]=level(value);
   }
+  prefs.dialogue=Math.max(1,prefs.dialogue);
   lastMusic=prefs.music||(Number.isFinite(saved?.lastMusic)&&level(saved.lastMusic))||10;
  }catch{}
  const tunes={
@@ -125,7 +126,7 @@ const leafSound=(()=>{
     synthBus=ctx.createGain();
     synthBus.connect(music);
     dialogueBus=ctx.createGain();
-    dialogueBus.gain.value=skillDialogue?1:0;
+    dialogueBus.gain.value=dialogueGain();
     dialogueBus.connect(effects);
     for(const part of ['surface-dialogue','surface-splash','wheel-dialogue','wheel-splash','dance-dialogue','dance-splash','rain-dialogue','tide-dialogue','tide-splash','tide-wash'])loadWaterClip(part);
     ctx.addEventListener('statechange',()=>document.dispatchEvent(new Event('leaf-audio-state')));
@@ -1409,14 +1410,18 @@ const leafSound=(()=>{
  function savePreferences(){
   try{localStorage.setItem('little-leaf-audio',JSON.stringify({...prefs,lastMusic,skillDialogue}));}catch{}
  }
+ function dialogueGain(){
+  return skillDialogue?prefs.dialogue/10:0;
+ }
  function setPreference(key,value){
-  prefs[key]=level(value);
+  prefs[key]=Math.max(key==='dialogue'?1:0,level(value));
   if(key==='music'&&prefs.music)lastMusic=prefs.music;
   savePreferences();
   start();
   if(master){
-   const bus={master,music,effects}[key];
-   bus.gain.setTargetAtTime(prefs[key]/10*(key==='music'?.42:1),ctx.currentTime,.012);
+   const bus={master,music,effects,dialogue:dialogueBus}[key];
+   const gain=key==='dialogue'?dialogueGain():prefs[key]/10*(key==='music'?.42:1);
+   bus.gain.setTargetAtTime(gain,ctx.currentTime,.012);
   }
   showLevel(key);
  }
@@ -1429,7 +1434,7 @@ const leafSound=(()=>{
   toggle.checked=skillDialogue;
   toggle.onchange=()=>{
    skillDialogue=toggle.checked;
-   if(dialogueBus)dialogueBus.gain.value=skillDialogue?1:0;
+   if(dialogueBus)dialogueBus.gain.setTargetAtTime(dialogueGain(),ctx.currentTime,.012);
    savePreferences();
   };
   for(const key of Object.keys(defaults)){
