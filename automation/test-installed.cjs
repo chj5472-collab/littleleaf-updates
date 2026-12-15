@@ -597,12 +597,16 @@ async function verify(executablePath) {
       }
       p.job='warrior';p.secondJob='darkKnight';p.equipment.weapon='greatsword';
       p.jobSkills={deathRoar:5};p.mp=300;p.x=750;p.y=GROUND;
+      for(const [id,cost] of Object.entries({crossfire:25,abyssGrasp:40,shadowBlade:80,deathRoar:150,spectralCavalry:120,abyssJudgment:200})){
+        if(JOB_SKILLS[id].mp!==cost)throw Error('Dark Knight MP cost: '+id);
+      }
       const hpLimit=maxHP();p.hp=hpLimit*.5;soulDrops=[];
       action=null;cool=0;jobCooldowns={};soulTimers=[];roarBuffTime=0;
       const offsets=[[406,0],[-402,0],[0,399],[0,-395],[280,280],[-277,-277],[370,0],[-403,0]];
       mobs=offsets.map(([dx,dy])=>Object.assign(spawn(p.x+dx),{x:p.x+dx,y:p.y+dy,hp:100000,maxHP:100000,alive:true}));
       const base=basicPower();
-      if(!castJobSkill('deathRoar'))throw Error('Roar cast');
+      p.mp=149;if(castJobSkill('deathRoar')||p.mp!==149)throw Error('Roar insufficient MP');
+      p.mp=150;if(!castJobSkill('deathRoar')||p.mp!==0)throw Error('Roar cast or MP cost');
       function checkRoarHits(n){
         for(let i=0;i<mobs.length;i++){
           const expected=100000-(i>=1&&i<=6?n*base*3.21:0);
@@ -622,15 +626,26 @@ async function verify(executablePath) {
       soulDrops=[drop()];updateSouls(.5);
       if(p.hp!==hpLimit*.5||soulDrops.length!==1)throw Error('Unabsorbed soul must not heal');
       updateSouls(.84);
-      if(Math.abs(p.hp-hpLimit*.55)>.00001||soulTimers.length!==20||soulDrops.length)throw Error('Soul absorption heal at full stacks');
+      if(Math.abs(p.hp-hpLimit*.53)>.00001||soulTimers.length!==20||soulDrops.length)throw Error('Soul absorption heal at full stacks');
       soulDrops=[drop(),drop()];updateSouls(1.34);
-      if(Math.abs(p.hp-hpLimit*.65)>.00001||soulDrops.length)throw Error('Per-soul heal');
+      if(Math.abs(p.hp-hpLimit*.59)>.00001||soulDrops.length)throw Error('Per-soul heal');
       updateSouls(1.34);
-      if(Math.abs(p.hp-hpLimit*.65)>.00001)throw Error('Soul cannot heal twice');
+      if(Math.abs(p.hp-hpLimit*.59)>.00001)throw Error('Soul cannot heal twice');
       p.hp=hpLimit*.98;soulDrops=[drop()];updateSouls(1.34);
       if(p.hp!==hpLimit)throw Error('Soul heal HP cap');
     });
-    console.log('PASS: installed roar sprites, cast, surrounding damage, 20 souls and timed buff.');
+    console.log('PASS: installed roar sprites, cast, MP cost, 20 souls, timed buff and 3% absorption healing.');
+    await page.evaluate(() => {
+      p.dir=1;p.x=750;p.y=GROUND;p.vy=0;
+      for(const [id,cost] of Object.entries({crossfire:25,abyssGrasp:40,shadowBlade:80})){
+        p.jobSkills[id]=1;action=null;cool=0;jobCooldowns={};soulTimers=[];roarBuffTime=0;
+        mobs=[Object.assign(spawn(p.x+120),{x:p.x+120,y:p.y,base:p.y,hp:100000,maxHP:100000,alive:true})];
+        p.mp=cost-1;if(castJobSkill(id)||p.mp!==cost-1)throw Error('Insufficient MP: '+id);
+        p.mp=cost;if(!castJobSkill(id)||p.mp!==0)throw Error('Cast MP cost: '+id);
+      }
+      action=null;cool=0;jobCooldowns={};
+    });
+    console.log('PASS: Dark Knight crossfire, grasp and shadow blade MP costs.');
     await page.evaluate(async () => {
       for(const [name,w,h] of [['male-cavalry',1024,224],['female-cavalry',1024,224],
         ...[0,1,2].map(i=>['cavalry-'+i,1280,576]),['cavalry-icon',96,96]]){
@@ -643,7 +658,8 @@ async function verify(executablePath) {
         mobs=[120,440,-360,950].map(dx=>Object.assign(spawn(p.x+dx*dir),{x:p.x+dx*dir,y:p.y,alive:true,hp:100000,maxHP:100000}));
         mobs[1].base=mobs[1].y=p.y-180;
         const amount=basicPower()*2;
-        if(!castJobSkill('spectralCavalry'))throw Error('Cavalry cast');
+        p.mp=119;if(castJobSkill('spectralCavalry')||p.mp!==119)throw Error('Cavalry insufficient MP');
+        p.mp=120;if(!castJobSkill('spectralCavalry')||p.mp!==0)throw Error('Cavalry cast or MP cost');
         action.elapsed=action.impactAt;applyHit(action);
         if(jobFX.length!==3||jobFX.some((f,i)=>f.age!==-i*.32||(f.x-p.x)*dir>=0))throw Error('Cavalry portal or stagger');
         for(let i=0;i<180;i++)updateJobCombat(1/60);
@@ -666,7 +682,8 @@ async function verify(executablePath) {
         custom.gender=gender;p.dir=gender==='male'?1:-1;p.x=800;p.y=GROUND;p.vy=0;
         p.mp=300;p.jobSkills.abyssJudgment=1;action=null;cool=0;jobCooldowns={};soulTimers=[];
         mobs=[170,-350,700].map(dx=>Object.assign(spawn(p.x+dx*p.dir),{x:p.x+dx*p.dir,y:p.y,hp:100000,maxHP:100000,alive:true,king:false}));
-        if(!castJobSkill('abyssJudgment'))throw Error('Judgment cast');
+        p.mp=199;if(castJobSkill('abyssJudgment')||p.mp!==199)throw Error('Judgment insufficient MP');
+        p.mp=200;if(!castJobSkill('abyssJudgment')||p.mp!==0)throw Error('Judgment cast or MP cost');
         const a=action,clip=$('spiritCutin');
         if(!a.cutin||clip.hidden||!clip.src.endsWith(url)||getComputedStyle(c).visibility!=='visible')throw Error('Judgment overlay or gender');
         a.elapsed=2.5;advanceJudgment(a,0);

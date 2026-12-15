@@ -275,7 +275,7 @@ function updateSouls(dt){
   if(soulTimers.length===20)soulTimers.shift();
   soulTimers.push(30);
   const oldHP=p.hp;
-  p.hp=Math.min(maxHP(),p.hp+maxHP()*.05);
+  p.hp=Math.min(maxHP(),p.hp+maxHP()*.03);
   if(p.hp>oldHP){
    floats.push({x:p.x,y:p.y-90,t:1,txt:'+'+Math.round(p.hp-oldHP)+' HP',color:'#8df5a6'});
    save();
