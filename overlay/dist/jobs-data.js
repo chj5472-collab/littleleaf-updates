@@ -178,10 +178,10 @@ Object.assign(JOB_SKILLS,{
  qiWave:{name:'기공파',min:30,max:20,mp:10,cd:2,type:'active',desc:r=>'지상에서 양손으로 거대한 백색 기공파를 발사 · 최대 3마리 · 타격당 공격력 '+qiPercent('qiWave',r)+'% × 2타'},
  soulHarvest:{name:'영혼 수확',icon:'dark-knight/soul-icon',min:30,max:5,type:'passive',desc:r=>'처치 시 '+(16*r)+'%로 영혼 드롭 · 1초 뒤 자동 흡수 · 영혼당 공격력 +1% (30초, 최대 20개) · 5개로 다음 다크나이트 공격 스킬 피해 +50% · 만렙 공격력 +10%'},
  abyssJudgment:{name:'심연의 심판',icon:'dark-knight/judgment-icon',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'데스나이트를 소환해 전방을 두 번 베고 지면을 강타 · 베기 각각 '+(220+40*r)+'%, 강타 '+(650+110*r)+'%'},
- spectralCavalry:{name:'망령 기병대',icon:'dark-knight/cavalry-icon',min:45,max:5,mp:32,cd:16,type:'active',desc:r=>'기마병 3기가 전방으로 돌진 · 기마병마다 적 1회 관통 타격 · 기당 공격력 '+(100+20*r)+'%'},
- deathRoar:{name:'데스나이트의 포효',icon:'dark-knight/roar-icon',min:40,max:5,mp:35,cd:24,type:'active',desc:r=>'반경 405 안의 가까운 적 최대 6마리를 즉시, 0.2초, 0.4초에 타격 · 1타당 공격력 '+(180+r*30)+'% 피해 · 10초간 공격력 +'+(10+2*r)+'% · 영혼 20개 충전'},
- shadowBlade:{name:'그림자 칼날',icon:'dark-knight/shadow-blade-icon',min:35,max:5,mp:22,cd:8,type:'active',desc:r=>'주변 적의 발밑에서 검은 칼날이 솟아 공격력 '+(150+30*r)+'% 피해 · 영혼 강화 시 피해 +50%'},
- abyssGrasp:{name:'심연의 손아귀',icon:'dark-knight/grasp-icon',min:30,max:5,mp:20,cd:7,type:'active',desc:r=>'전방 최대 5마리를 한곳으로 끌어당기며 0.3초마다 공격력 '+(40+10*r)+'% 피해 (2회)'},
+ spectralCavalry:{name:'망령 기병대',icon:'dark-knight/cavalry-icon',min:45,max:1,mp:32,cd:16,type:'active',desc:r=>'기마병 3기가 전방으로 돌진 · 기마병마다 적 1회 관통 타격 · 기당 공격력 250%'},
+ deathRoar:{name:'데스나이트의 포효',icon:'dark-knight/roar-icon',min:40,max:8,mp:35,cd:24,type:'active',desc:r=>'반경 405 안의 가까운 적 최대 6마리를 즉시, 0.2초, 0.4초에 타격 · 1타당 공격력 '+(180+r*30)+'% 피해 · 10초간 공격력 +'+(10+2*r)+'% · 영혼 20개 충전'},
+ shadowBlade:{name:'그림자 칼날',icon:'dark-knight/shadow-blade-icon',min:35,max:1,mp:22,cd:8,type:'active',desc:r=>'주변 적의 발밑에서 검은 칼날이 솟아 공격력 350% 피해 · 영혼 강화 시 피해 +50%'},
+ abyssGrasp:{name:'심연의 손아귀',icon:'dark-knight/grasp-icon',min:33,max:10,mp:20,cd:7,type:'active',desc:r=>'전방 최대 5마리를 한곳으로 끌어당기며 0.3초마다 공격력 '+(40+10*r)+'% 피해 (2회)'},
  seasonCrown:{name:'사계의 왕관',icon:'elemental-master/icon-crown',min:30,max:5,type:'passive',desc:r=>'원소 폭발로 해당 속성 충전 · 기본공격마다 왼쪽 원소 1개 소모, 해당 속성으로 최대 4갈래 공격 및 상태 부여 · 갈래당 '+(30+10*r)+'% · 4속성 완성: 10초간 회전 마법진 기본공격, 종료 시 충전 초기화 · 만렙 공격력 +10%'},
  elementBurst:{name:'원소 폭발',icon:'elemental-master/icon-fire',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'전방의 적마다 걸린 원소 상태를 모두 폭발 · 원소 하나당 공격력 '+(105+18*r)+'% · 원소 상태가 없는 적은 제외'},
  glacierRain:{name:'빙하 폭우',icon:'elemental-master/icon-glacier',min:30,max:5,mp:28,cd:10,type:'active',desc:r=>'화면 안 최대 10마리에게 얼음 폭우 · 얼음 덩어리마다 공격력 '+(160+22*r)+'%로 개별 타격 · 4초 얼음 상태와 감속'},
@@ -189,7 +189,7 @@ Object.assign(JOB_SKILLS,{
  elementalVortex:{name:'원소의 용오름',icon:'elemental-master/icon-vortex',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'전방 십자 마법진에서 원소 파편 상승 · 최대 12마리에게 '+(80+20*r)+'% × 7타 후 거대한 원소 구체 낙하 '+(700+150*r)+'% · 적중 시 불·얼음·돌·감전 모두 부여 · 시전 중 이동 불가'},
  earthBarrage:{name:'대지 포화',icon:'elemental-master/icon-earth-barrage',min:30,max:5,mp:32,cd:12,type:'active',desc:r=>'등 뒤의 회전 마법진에서 전방으로 바위 연사 · 최대 6마리에게 8회까지 타격 · 타격당 공격력 '+(40+6*r)+'% · 4초 돌 상태 · 시전 중 이동 불가'},
  emberBloom:{name:'화염 개화',icon:'elemental-master/icon-bloom',min:30,max:5,mp:22,cd:7,type:'active',desc:r=>'전방의 불씨를 키워 주변 최대 8마리에게 파이어볼을 한 발씩 발사 · '+(105+18*r)+'% 피해와 3초 불 상태(점화)'},
- crossfire:{name:'흑염십자참',icon:'dark-knight/crossfire-icon',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'전방으로 불타는 X자 검기를 날려 관통 · 공격력 '+(160+20*r)+'%'},
+ crossfire:{name:'흑염십자참',icon:'dark-knight/crossfire-icon',min:30,max:1,mp:16,cd:3,type:'active',desc:()=>'전방으로 불타는 X자 검기를 날려 관통 · 공격력 260%'},
  deadBolt:{name:'데드 볼트',min:30,max:5,mp:18,cd:4,type:'active',desc:r=>'철주먹으로 찌른 뒤 피스톤을 폭발시킨다. 직격 '+(70+8*r)+'% · 전방 폭발 '+(150+20*r)+'%'},
  homingMissile:{name:'호밍 미사일',min:30,max:5,mp:26,cd:9,type:'active',desc:r=>'0.1초마다 1발씩 12발 발사. 보스 우선 유도 · 발당 '+(34+6*r)+'% 피해 · 폭발당 최대 3마리.'},
  groundUpper:{name:'그라운드 어퍼컷',min:30,max:5,mp:22,cd:6,type:'active',desc:r=>'전방 같은 층 우선 돌진 · 지면 긁기 3회 × '+(18+4*r)+'% · 어퍼컷 '+(200+35*r)+'%. 긁기와 폭발은 타격마다 최대 5마리. 아이언 그랩으로 날아간 직후 같은 적에게 연계.'},
@@ -218,7 +218,7 @@ const scholarBasics=['broomFlight','constellation','meteorChalk','giantStar','sc
 const scholarSkills=[...scholarBasics,'tailStar'];
 const druidSkills=['druidLinkBeam','druidGarden','druidThorn','druidBond','druidRafflesia','druidDew','druidRain','druidSun'];
 function seasonCrownRank(){return isElementalMaster()?(p.jobSkills?.seasonCrown||0):0;}
-const darkKnightSkills=['crossfire','abyssGrasp','soulHarvest','shadowBlade','deathRoar','spectralCavalry','abyssJudgment'];
+const darkKnightSkills=['crossfire','soulHarvest','abyssGrasp','shadowBlade','deathRoar','spectralCavalry','abyssJudgment'];
 let soulTimers=[], soulDrops=[], roarBuffTime=0;
 function soulRank(){return isDarkKnight()?(p.jobSkills?.soulHarvest||0):0;}
 const darkCutScale=1.5;
@@ -232,14 +232,15 @@ function mechanicInstallSeconds(){return 10+machineMasteryRank();}
 function isTanjiro(){return p.job==='water'&&p.secondJob==='tanjiro';}
 function advancementSkills(){if(isTanjiro())return ['waterWhirlpool','waterSeventh','waterBasin','slayerPride','waterRan','waterFlux','hinokamiEnbu'];if(isMechanic())return ['laserArm','clockNest','steamWalker','machineMastery','airship','royalTitan','ragnarok'];if(isHeavyArcher())return ['siegeMode','fiveVolley','lockOn','fragmentBloom','chargeShot','skyBomb','heavyPierce','bombArrow','siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 const paladinPaidSkills=['holyShard','holyShield','holyOrb','gungnir','archangel'];
-function paladinBudget(){return Math.max(0,Math.min(60,p.level)-29);}
+function advancedBudget(){return Math.max(0,Math.min(60,p.level)-29);}
 function paladinSpent(){return paladinPaidSkills.reduce((sum,id)=>sum+(p.jobSkills[id]||0),0);}
 function advancementPoints(){
  if(isTanjiro()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.slayerPride||0)-(p.jobSkills?.waterRan||0)-(p.jobSkills?.hinokamiEnbu||0));
  if(isMechanic()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-machineMasteryRank()-(p.jobSkills?.ragnarok||0));
  if(isHeavyArcher()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-(p.jobSkills?.bombArrow||0)-(p.jobSkills?.siegeMarch||0));
  if(isShadowArcher()&&p.level>=30)return 1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.shadowEnchant||0)-(p.jobSkills?.blackShade||0)-(p.jobSkills?.spiralVolley||0)-(p.jobSkills?.abyssPiercer||0)-(p.jobSkills?.crowStrike||0)-(p.jobSkills?.moonHunt||0)-(p.jobSkills?.shadowLegion||0);
- if(isPaladin())return Math.max(0,paladinBudget()-paladinSpent());
+ if(isDarkKnight())return Math.max(0,advancedBudget()-darkKnightSkills.reduce((sum,id)=>sum+(id==='crossfire'?0:p.jobSkills?.[id]||0),0));
+ if(isPaladin())return Math.max(0,advancedBudget()-paladinSpent());
  if(isBladeDancer()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.bladeRhythm||0)-(p.jobSkills?.spiralDash||0)-(p.jobSkills?.bladeRing||0)-(p.jobSkills?.bladeStep||0)-(p.jobSkills?.moonGlaive||0)-(p.jobSkills?.hundredFlash||0));
  if(isYokai()&&p.level>=30)return Math.max(0,1+3*(p.level-30)-yokaiSkills.reduce((spent,id)=>spent+(id==='foxGather'?0:p.jobSkills?.[id]||0),0));
  if(isScholar()&&p.level>=30)return Math.max(0,Math.min(5,1+3*(p.level-30))-(p.jobSkills?.tailStar||0));
@@ -300,9 +301,19 @@ if(isTanjiro()&&p.level>=30)Object.assign(p.jobSkills,{waterWhirlpool:1,waterSev
 if(isMechanic()&&p.level>=30)Object.assign(p.jobSkills,{laserArm:1,clockNest:1,steamWalker:1,airship:1,royalTitan:1});
 if(isHeavyArcher()&&p.level>=30)Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,skyBomb:1});
 if(isShadowArcher()&&p.level>=30)p.jobSkills.shadowStep=1;
+if(isDarkKnight()&&p.level>=30){
+ p.jobSkills.crossfire=1;
+ p.jobSkills.abyssJudgment=Math.min(p.jobSkills.abyssJudgment||0,Math.max(0,1+Math.floor((p.level-50)/2)));
+ let available=advancedBudget();
+ for(const id of darkKnightSkills){
+  if(id==='crossfire')continue;
+  p.jobSkills[id]=Math.min(p.jobSkills[id]||0,available);
+  available-=p.jobSkills[id];
+ }
+}
 if(isPaladin()&&p.level>=30){
  p.jobSkills.holySword=1;
- let excess=paladinSpent()-paladinBudget();
+ let excess=paladinSpent()-advancedBudget();
  for(let i=paladinPaidSkills.length-1;excess>0&&i>=0;i--){
   const id=paladinPaidSkills[i],trim=Math.min(p.jobSkills[id]||0,excess);
   p.jobSkills[id]-=trim;

@@ -110,7 +110,7 @@ function chooseAdvancement(id){
  if(isTanjiro())Object.assign(p.jobSkills,{waterWhirlpool:1,waterSeventh:1,waterBasin:1,waterFlux:1});
  if(isDarkKnight()){
   p.equipment={...p.equipment,weapon:'greatsword'};
-  p.jobSkills.crossfire=0;
+  p.jobSkills.crossfire=1;
   p.jobSkills.abyssGrasp=0;
   p.jobSkills.shadowBlade=0;
   p.jobSkills.deathRoar=0;
@@ -175,7 +175,7 @@ function refreshJobPanel(){
  $('tabQigong').textContent=currentJobName(p);
  $('tabQigong').classList.toggle('active',second);
  $('jobSpLabel').hidden=false;$('jobSpNote').hidden=false;
- $('jobSpNote').textContent=second?currentJobName(p)+(isPaladin()?' SP · 전직 시 1 SP · Lv.31–60 매 레벨 1 SP · 총 31 SP':' SP · 전직 시 1 SP · Lv.31–60 매 레벨 3 SP · 총 91 SP'):'전직 1 SP + Lv.11–30 매 레벨 1 SP = 총 21 SP';
+ $('jobSpNote').textContent=second?currentJobName(p)+((isPaladin()||isDarkKnight())?' SP · 전직 시 1 SP · Lv.31–60 매 레벨 1 SP · 총 31 SP':' SP · 전직 시 1 SP · Lv.31–60 매 레벨 3 SP · 총 91 SP'):'전직 1 SP + Lv.11–30 매 레벨 1 SP = 총 21 SP';
  $('adventurerPane').hidden=skillTab!=='adventurer';$('jobPane').hidden=skillTab==='adventurer';$('tabAdventurer').classList.toggle('active',skillTab==='adventurer');$('tabJob').classList.toggle('active',skillTab==='job');$('tabJob').textContent=p.job?JOBS[p.job].name:'전직';$('jobChoice').hidden=!!p.job;$('jobLearned').hidden=!p.job;
  if(!p.job)return;
  const job=JOBS[p.job];$('jobLevelLabel').textContent=(second?currentJobName(p):job.name)+' · Lv.'+p.level;$('jobSpCount').textContent=second?advancementPoints():jobPoints();$('equipmentInfo').textContent='무기 · '+(equippedWeapon()?.name??'미장착')+' / 방어구 · '+(p.equipment.armor?currentArmor():'미장착');

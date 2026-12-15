@@ -527,7 +527,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   return true;
  }
  if(id==='shadowBlade'){
-  Object.assign(action,{hit:true,duration:1.12,victims:bladeTargets.map(m=>({m,x:m.x,y:m.y})),amount:(action.soulPower??basicPower())*(1.5+.3*rank)});
+  Object.assign(action,{hit:true,duration:1.12,victims:bladeTargets.map(m=>({m,x:m.x,y:m.y})),amount:(action.soulPower??basicPower())*3.5});
   return true;
  }
  if(id==='abyssGrasp'){
@@ -760,12 +760,12 @@ function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=a.soulPower??b
   for(let i=0;i<3;i++){
    const delay=i*.32;
    jobFX.push({kind:id,x:x-dir*150,y,dir,age:-delay,life:cavalryEnd+delay,
-    max:cavalryEnd+delay,amount:power*(1+.2*r),struck:new Set()});
+    max:cavalryEnd+delay,amount:power*2.5,struck:new Set()});
   }
   return;
  }
  if(id==='crossfire'){
-  jobFX.push({kind:id,empowered:!!a.soulPower,x:x+dir*crossfireStartOffset,y:y-65,dir,life:.85,max:.85,targets:new Set(),amount:power*(160+20*r)/100});
+  jobFX.push({kind:id,empowered:!!a.soulPower,x:x+dir*crossfireStartOffset,y:y-65,dir,life:.85,max:.85,targets:new Set(),amount:power*2.6});
   leafSound.play('crossfireRelease');
   return;
  }

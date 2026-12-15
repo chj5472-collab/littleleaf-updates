@@ -1444,7 +1444,7 @@ document.querySelectorAll('#touch [data-key]').forEach(button=>{
  button.onpointerup=button.onpointercancel=button.onlostpointercapture=release;
  button.onclick=e=>{if(e.detail===0)ACTIONS[id]?.();};
 });
-function shadeTanjiroTimer(icon,remaining,duration){
+function shadeBuffTimer(icon,remaining,duration){
  const elapsed=remaining>0?Math.floor(360*(1-Math.min(remaining/duration,1))):0;
  if(icon._elapsedDegrees!==elapsed){
   icon.style.setProperty('--elapsed',elapsed+'deg');
@@ -1461,7 +1461,7 @@ function updateTanjiroPassives(){
  if(water.hidden===ran)water.hidden=!ran;
  if(badge.hidden===pride)badge.hidden=!pride;
  if(ran){
-  shadeTanjiroTimer(water,p.ranRemaining||0,3);
+  shadeBuffTimer(water,p.ranRemaining||0,3);
   const seconds=String(Math.ceil(Math.min(3,Math.max(0,p.ranRemaining||0))));
   if(water.getAttribute('aria-valuenow')!==seconds){
    water.setAttribute('aria-valuenow',seconds);
@@ -1469,7 +1469,7 @@ function updateTanjiroPassives(){
   }
  }
  if(pride){
-  shadeTanjiroTimer(badge,p.prideRemaining||0,slayerPrideDuration);
+  shadeBuffTimer(badge,p.prideRemaining||0,slayerPrideDuration);
   const stacks=p.prideStacks||0;
   if(badge.getAttribute('aria-valuenow')!==String(stacks)){
    badge.setAttribute('aria-valuenow',String(stacks));
@@ -1498,6 +1498,16 @@ function hud(){
   if(count.textContent!==label)count.textContent=label;
   gardenBadge.title='생명의 정원 · '+label+' · 지도에서 초록 점은 씨앗, 노란 점은 꽃';
   gardenBadge.setAttribute('aria-label',gardenBadge.title);
+ }
+ const roarBadge=$('roarBuffBadge');
+ roarBadge.hidden=!(isDarkKnight()&&roarBuffTime>0);
+ if(!roarBadge.hidden){
+  shadeBuffTimer(roarBadge,roarBuffTime,10);
+  const seconds=String(Math.ceil(roarBuffTime));
+  if(roarBadge.getAttribute('aria-valuenow')!==seconds){
+   roarBadge.setAttribute('aria-valuenow',seconds);
+   roarBadge.querySelector('b').textContent=seconds;
+  }
  }
  const tempo=$('cardTempoBadge');
  const piston=pistonRank(),soul=soulRank()||(isDarkKnight()&&soulTimers.length?1:0);tempo.hidden=!cardTempoRank()&&!piston&&!soul&&!rhythmRank();
