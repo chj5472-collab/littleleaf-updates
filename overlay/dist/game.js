@@ -1520,7 +1520,7 @@ function hud(){
    shieldBadge.querySelector('b').textContent=seconds;
   }
  }
- const orbBadge=$('holyOrbBuffBadge'),orbRemaining=holyOrbBuffRemaining();
+ const orbBadge=$('holyOrbBuffBadge'),orbRemaining=isPaladin()&&typeof holyOrbBuffRemaining==='function'?holyOrbBuffRemaining():0;
  orbBadge.hidden=!(orbRemaining>0);
  if(!orbBadge.hidden){
   shadeBuffTimer(orbBadge,orbRemaining,10);
@@ -1530,7 +1530,7 @@ function hud(){
    orbBadge.querySelector('b').textContent=seconds;
   }
  }
- const gungnirBadge=$('gungnirBuffBadge'),gungnirRemaining=gungnirBuffRemaining();
+ const gungnirBadge=$('gungnirBuffBadge'),gungnirRemaining=isPaladin()&&typeof gungnirBuffRemaining==='function'?gungnirBuffRemaining():0;
  gungnirBadge.hidden=!(gungnirRemaining>0);
  if(!gungnirBadge.hidden){
   shadeBuffTimer(gungnirBadge,gungnirRemaining,10);
