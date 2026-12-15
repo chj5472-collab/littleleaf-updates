@@ -41,7 +41,7 @@ function openMenu(type,turnedIn=false,portalJob=null){
  menuOpen=type;capturing=null;clearHeldInputs();
  $('menuBackdrop').hidden=false;
  for(const name of ['skills','settings','mentor','character','portal','villager','inventory','kingGuide','secondJob'])$(name+'Panel').hidden=type!==name;
- $('windowTitle').textContent={secondJob:'2차 전직 선택',kingGuide:'킹슬라임',skills:'스킬',settings:'설정',mentor:MENTORS[selectedJob]?.name,character:'캐릭터',inventory:'인벤토리',portal:portalJob==='water'?'벚꽃 포탈':'파란 포탈',villager:p.map===KING_WELCOME?MENTORS[p.job]?.name:p.map===KING_LOBBY?STRANGER_NAME:fieldNpcName()}[type];
+ $('windowTitle').textContent={secondJob:p.job==='water'?'탄지로':'2차 전직 선택',kingGuide:'킹슬라임',skills:'스킬',settings:'설정',mentor:MENTORS[selectedJob]?.name,character:'캐릭터',inventory:'인벤토리',portal:portalJob==='water'?'벚꽃 포탈':'파란 포탈',villager:p.map===KING_WELCOME?MENTORS[p.job]?.name:p.map===KING_LOBBY?STRANGER_NAME:fieldNpcName()}[type];
  $('windowEyebrow').textContent=type==='kingGuide'?'Lv. 30 · 보스 안내':'LITTLE LEAF';
  document.querySelector('.game-window').classList.toggle('settings-window',type==='settings');
  document.querySelector('.game-window').classList.toggle('selection-window',type==='portal'||type==='secondJob');
@@ -66,7 +66,7 @@ function openMenu(type,turnedIn=false,portalJob=null){
    if(!card.hidden){
     const portrait=card.querySelector('img');
     portrait.src=job==='tanjiro'?'assets/job-cards/tanjiro.webp':job==='yokai'?'assets/yokai/'+gender+'-card.webp':job==='druid'?'assets/job-cards/druid-'+gender+'.jpg':'assets/job-cards/'+job+(job==='water'?'':'-'+gender)+'.webp';
-    portrait.alt=job==='tanjiro'?'탄지로 2차 전직':job==='yokai'?(gender==='female'?'여자':'남자')+' 요괴술사':job==='druid'?(gender==='female'?'여자':'남자')+' 드루이드':'';
+    portrait.alt=job==='tanjiro'?'탄지로':job==='yokai'?(gender==='female'?'여자':'남자')+' 요괴술사':job==='druid'?(gender==='female'?'여자':'남자')+' 드루이드':'';
     if(job==='yokai')card.title=JOBS.mage.advancements.yokai.description;
    }
   }

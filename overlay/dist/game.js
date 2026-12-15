@@ -1444,7 +1444,32 @@ document.querySelectorAll('#touch [data-key]').forEach(button=>{
  button.onpointerup=button.onpointercancel=button.onlostpointercapture=release;
  button.onclick=e=>{if(e.detail===0)ACTIONS[id]?.();};
 });
+function updateTanjiroPassives(){
+ const learned=started&&isTanjiro()?p.jobSkills:null;
+ const ran=Boolean(learned?.waterRan),pride=Boolean(learned?.slayerPride);
+ const strip=$('tanjiroPassives');
+ if(strip.hidden===(ran||pride))strip.hidden=!(ran||pride);
+ if(strip.hidden)return;
+ const water=$('ranHud'),badge=$('prideHud');
+ if(water.hidden===ran)water.hidden=!ran;
+ if(badge.hidden===pride)badge.hidden=!pride;
+ if(ran){
+  const tenths=Math.ceil(Math.max(0,p.ranRemaining||0)*10);
+  const label=tenths?(tenths/10).toFixed(1)+'초':'대기';
+  const value=$('ranHudTime');
+  if(value.textContent!==label)value.textContent=label;
+  water.classList.toggle('active',tenths>0);
+ }
+ if(pride){
+  const stacks=p.prideStacks||0;
+  const label=stacks+'/10'+(stacks===10?' · 공격력 +20%':'');
+  const value=$('prideHudCount');
+  if(value.textContent!==label)value.textContent=label;
+  badge.classList.toggle('full',stacks===10);
+ }
+}
 function hud(){
+ updateTanjiroPassives();
  const map=MAPS[p.map];
  const ammo=$('ironRoundBadge');ammo.hidden=!isBreaker()||!p.jobSkills?.impactLoad;
  if(!ammo.hidden){
