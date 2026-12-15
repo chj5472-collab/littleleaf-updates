@@ -1601,7 +1601,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  }
  if(action.elapsed>=action.duration){
  action=action.resumeSiege??null;
- if(vortexCasting)movementLocked=false;}}immune=Math.max(0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
+ if(vortexCasting)movementLocked=false;}}immune=Math.max(action?.kind==='waterFlux'?Number.EPSILON:0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
  d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*playerWalkSpeed*(1+.03*(ranActive()?p.jobSkills.waterRan:0))*(action&&action.kind!=='bladeRing'&&action.kind!=='meteorChalk'?.35:1);if(d&&(!action||action.kind==='bladeRing'||action.kind==='meteorChalk'))p.dir=d;if(action?.kind!=='siegeMode'&&!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();const walkStartX=p.x;let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
  if(scholarFlight&&isScholar()){
   const up=keys.has(bindings.jump)||touchActions.has('jump')||touchActions.has('jumpLeft')||touchActions.has('jumpRight');
@@ -1742,6 +1742,7 @@ function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){
  if(!npc&&p.job==='water'){
   if(front){if(typeof Image!=='undefined')drawCharacterFront(g,x,y,scale);return;}
   if(typeof Image==='undefined')return;
+  if(isTanjiro())warmWhirlpoolTravel();
   if(isTanjiro()&&p.level>=40)warmEnbuArt();
   if(pose?.kind==='hinokamiEnbu'&&drawEnbu(g,x,y,scale,pose))return;
   if(pose?.kind==='waterFlux'&&drawFluxBody(g,x,y,scale,pose))return;

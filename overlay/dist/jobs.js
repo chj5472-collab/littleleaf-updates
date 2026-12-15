@@ -1076,7 +1076,7 @@ function updateJobCombat(dt){if(p.ranRemaining>0){p.ranRemaining=Math.max(0,p.ra
  const x=e.target.x,y=e.target.y-242;
  shoot('arrow',e.dir,e.amount,{x,y,vx:0,vy:715,rainColumn:true,heavyArt:'arrow',fieldOrigin:true,gold:e.gold});
 }if(e.kind==='targetRainHit')resolveTargetRain(e);if(e.kind==='meteorHit')landMeteor(e);}}
-function incomingDamage(raw){const damage=Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));if(isPaladin()&&holyState.barrier>0){const absorbed=Math.min(damage,holyState.barrier);holyState.barrier-=absorbed;return damage-absorbed;}if(!druidDewRank()||typeof dewBarrier==='undefined')return damage;const absorbed=Math.min(damage,dewBarrier);dewBarrier-=absorbed;return damage-absorbed;}
+function incomingDamage(raw){if(action?.kind==='waterFlux')return 0;const damage=Math.max(1,Math.round((raw-defense())*(guardTime>0?1-(p.jobSkills.ironGuard||0)*.12:1)));if(isPaladin()&&holyState.barrier>0){const absorbed=Math.min(damage,holyState.barrier);holyState.barrier-=absorbed;return damage-absorbed;}if(!druidDewRank()||typeof dewBarrier==='undefined')return damage;const absorbed=Math.min(damage,dewBarrier);dewBarrier-=absorbed;return damage-absorbed;}
 function redlineSheet(page){
  return portraitLayer(page?'redline-wave-'+page:'redline-wave','projectiles');
 }

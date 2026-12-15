@@ -52,15 +52,23 @@ const whirlpoolBands=[
  [[311,-766,787,-738],[236,-738,836,-708],[193,-708,581,-678],[155,-678,815,-648],[137,-648,818,-618],[128,-618,815,-588],[127,-588,212,-558],[127,-558,781,-528],[134,-528,781,-498],[155,-498,752,-468],[199,-468,761,-438],[303,-438,763,-408],[303,-408,761,-378],[273,-378,749,-348],[259,-348,416,-318],[251,-318,344,-288],[249,-288,319,-258],[253,-258,361,-228],[263,-228,429,-198],[284,-198,585,-168],[326,-168,601,-138],[421,-138,602,-108],[481,-108,595,-78],[453,-78,555,-50]],
  [[425,-780,823,-768],[309,-768,713,-738],[263,-738,861,-708],[236,-708,885,-678],[221,-678,901,-648],[215,-648,269,-618],[215,-618,263,-588],[218,-588,879,-558],[231,-558,881,-528],[263,-528,884,-498],[321,-498,893,-468],[452,-468,893,-438],[383,-438,867,-408],[351,-408,559,-378],[337,-378,577,-348],[333,-348,543,-318],[333,-318,368,-288],[341,-288,497,-258],[359,-258,494,-228],[393,-228,697,-198],[453,-198,719,-168],[475,-168,719,-138],[565,-138,680,-108],[533,-108,619,-78],[530,-78,536,-62]]
 ];
+// Additional forward travel in the original sheet coordinates, starting at frame 15.
+const whirlpoolExtraTravel=[13,36,69,111,164,226,299,381,473,575];
+const whirlpoolFarFrames=[[1,1,361,342,-358,-681],[364,1,352,326,-295,-650],[1,345,338,327,-199,-650],[364,345,333,334,-94,-665],[1,1,395,347,-94,-692],[628,1,461,360,-94,-717],[1,381,537,372,-94,-741],[628,381,625,378,-94,-754],[1,1,702,384,-94,-766],[788,1,785,392,-94,-782]];
 const whirlpoolUnit=124/184;
 function whirlpoolAtlas(page){
  return portraitLayer('whirlpool-'+page,'water');
 }
+let warmedWhirlpoolPages=0;
+function warmWhirlpoolTravel(){
+ if(warmedWhirlpoolPages<3)whirlpoolAtlas('far-'+warmedWhirlpoolPages++);
+}
 function drawWaterWhirlpool(g,x,y,scale,cast){
  const frame=Math.min(23,Math.floor(cast.elapsed*20));
- const atlas=whirlpoolAtlas(Math.floor(frame/4));
+ const travelFrame=frame-14;
+ const atlas=travelFrame<0?whirlpoolAtlas(Math.floor(frame/4)):whirlpoolAtlas('far-'+Math.floor(travelFrame/4));
  if(!atlas.naturalWidth)return false;
- const [sx,sy,w,h,dx,dy]=whirlpoolFrames[frame];
+ const [sx,sy,w,h,dx,dy]=travelFrame<0?whirlpoolFrames[frame]:whirlpoolFarFrames[travelFrame];
  const unit=whirlpoolUnit*scale/.85;
  g.save();
  g.translate(x,y);
@@ -79,7 +87,7 @@ function advanceWaterWhirlpool(cast,previous){
    const contact=cast.contacts.get(m);
    if(contact&&(contact.count>=4||frame-contact.frame<4))continue;
    const height=monsterHitHeight(m),half=monsterHitHalfWidth(m,height)/unit;
-   const center=(m.x-p.x)*cast.dir/unit,feet=(m.y-p.y)/unit;
+   const center=(m.x-p.x)*cast.dir/unit-(whirlpoolExtraTravel[frame-14]??0),feet=(m.y-p.y)/unit;
    if(!whirlpoolBands[frame].some(([left,top,right,bottom])=>
     center+half>=left&&center-half<=right&&feet>=top&&feet-height/unit<=bottom))continue;
    cast.contacts.set(m,{count:(contact?.count??0)+1,frame});
