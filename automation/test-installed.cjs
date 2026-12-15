@@ -628,7 +628,7 @@ async function verify(executablePath) {
         action=null;cool=0;jobCooldowns={};jobEvents=[];jobFX=[];soulTimers=[];roarBuffTime=0;
         mobs=[120,440,-360,950].map(dx=>Object.assign(spawn(p.x+dx*dir),{x:p.x+dx*dir,y:p.y,alive:true,hp:100000,maxHP:100000}));
         mobs[1].base=mobs[1].y=p.y-180;
-        const amount=basicPower()*1.2;
+        const amount=basicPower()*2.5;
         if(!castJobSkill('spectralCavalry'))throw Error('Cavalry cast');
         action.elapsed=action.impactAt;applyHit(action);
         if(jobFX.length!==3||jobFX.some((f,i)=>f.age!==-i*.32||(f.x-p.x)*dir>=0))throw Error('Cavalry portal or stagger');
