@@ -131,6 +131,7 @@ function drawHolyWorld(g){
 }
 
 const orbReach=380;
+const holyOrbImages=['orb-loop','orb-gold-loop','orb-gold-beam','orb-support-beam'];
 function orbBuffMultiplier(){
  const orb=holyState.orb;
  return orb&&Math.hypot(p.x-orb.x,p.y-orb.floor)<=orbReach?1+paladinPercent('orbBuff',orb.rank)/100:1;
@@ -169,10 +170,10 @@ function holySpark(g,x,y,r,color){
  g.fillStyle=color;g.fillRect(x-r,y-1,r*2+1,3);g.fillRect(x-1,y-r,3,r*2+1);
  g.fillStyle='#fffde3';g.fillRect(x-1,y-1,3,3);
 }
-function drawOrbLights(g,orb,h,phase,rise){
+function drawOrbLights(g,orb,h,phase,rise,hasGoldArt=false){
  const tau=Math.PI*2;
  // Two counter-rotating dotted bands travel across the pearl at different inclinations.
- for(let band=0;band<2;band++){
+ for(let band=0;!hasGoldArt&&band<2;band++){
   const tilt=band?.74:-.48,turn=band?-phase:phase*2;
   for(let i=0;i<32;i++){
    const a=tau*i/32+turn,u=Math.cos(a)*.54*h*rise,v=Math.sin(a)*.18*h*rise;
@@ -197,13 +198,21 @@ function drawHolyOrb(g){
  if(!orb)return;
  const h=124*fieldArtScale.player,step=Math.floor(orb.age*32)%48;
  const phase=step*Math.PI/24,frame=Math.floor(step/4)%6;
- const art=portraitLayer('orb-loop','paladin'),rise=Math.min(1,.13+orb.age*4);
+ const art=portraitLayer('orb-loop','paladin'),gold=portraitLayer('orb-gold-loop','paladin');
+ const attackBeam=portraitLayer('orb-gold-beam','paladin'),supportBeam=portraitLayer('orb-support-beam','paladin');
+ const rise=Math.min(1,.13+orb.age*4),hasGoldArt=!!gold?.naturalWidth;
  g.save();g.globalAlpha*=Math.min(1,(10-orb.age)*5);
  if(art?.naturalWidth){
   g.drawImage(art,frame*256+3,180,250,58,orb.x-1.8*h,orb.floor-.50*h,3.6*h,.76*h);
-  g.drawImage(art,frame*256+49,35,158,148,orb.x-.54*h*rise,orb.y-.51*h*rise,1.08*h*rise,1.02*h*rise);
+  if(!hasGoldArt)g.drawImage(art,frame*256+49,35,158,148,orb.x-.54*h*rise,orb.y-.51*h*rise,1.08*h*rise,1.02*h*rise);
  }
- drawOrbLights(g,orb,h,phase,rise);
+ if(hasGoldArt){
+  const n=Math.floor(orb.age*12)%12,size=1.17*h*rise;
+  g.save();g.imageSmoothingEnabled=true;
+  g.drawImage(gold,(n%4)*256,Math.floor(n/4)*256,256,256,orb.x-size/2,orb.y-size/2,size,size);
+  g.restore();
+ }
+ drawOrbLights(g,orb,h,phase,rise,hasGoldArt);
  function beam(x,y,support){
   const dx=x-orb.x,dy=y-orb.y,length=Math.hypot(dx,dy);
   const nx=length>0?-dy/length:0,ny=length>0?dx/length:1;
@@ -220,6 +229,18 @@ function drawHolyOrb(g){
    g.fillRect(Math.round(px-size/2),Math.round(py-size/2),size,size);
   }
 
+  const image=support?supportBeam:attackBeam;
+  if(image?.naturalWidth&&length>0){
+   const width=(support?12:18)*(1+flash*.45);
+   g.save();g.translate(orb.x,orb.y);g.rotate(Math.atan2(dy,dx));
+   g.imageSmoothingEnabled=true;
+   g.globalAlpha*=Math.min(1,orb.age*12)*(.82+.18*Math.cos(age*17));
+   g.drawImage(image,0,-width/2,length,width);g.restore();
+   holySpark(g,x,y,Math.round(4+7*flash),light);
+   return;
+  }
+
+  // Fallback when the supplied beam has not loaded.
   // Layer the rim and core so diagonal beams retain their bright center.
   const segments=Math.max(1,Math.ceil(length/3));
   for(let layer=0;layer<3;layer++){

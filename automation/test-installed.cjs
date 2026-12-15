@@ -739,6 +739,19 @@ async function verify(executablePath) {
     });
     console.log('PASS: Paladin 91 paid SP, free ultimate, growth endpoints, MP, HP, shield buff timer and Archangel skill restriction.');
     await page.evaluate(async () => {
+      for(const id of ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel']){
+        const icon=new Image();icon.src=jobSkillIcon(id);await icon.decode();
+        if(icon.naturalWidth!==128||icon.naturalHeight!==128)throw Error('Paladin skill icon: '+id);
+      }
+      for(const id of ['orb-gold-loop','orb-gold-beam','orb-support-beam']){
+        const image=new Image();image.src='assets/paladin/'+id+'.webp';await image.decode();
+        if(!image.naturalWidth||!image.naturalHeight)throw Error('Holy Orb art: '+id);
+        if(id==='orb-gold-loop'&&(image.naturalWidth!==1024||image.naturalHeight!==768))throw Error('Holy Orb 12-frame atlas dimensions');
+      }
+      if(!holyOrbImages.includes('orb-gold-loop')||!holyOrbImages.includes('orb-gold-beam')||!holyOrbImages.includes('orb-support-beam'))throw Error('Holy Orb preload list');
+    });
+    console.log('PASS: Six Paladin 128x128 skill icons and Holy Orb gold atlas plus attack/support beams.');
+    await page.evaluate(async () => {
       const sprite=new Image();sprite.src='assets/paladin/male-hover.webp';await sprite.decode();
       if(sprite.naturalWidth!==1280||sprite.naturalHeight!==640)throw Error('Male Archangel hover atlas dimensions');
       const canvas=document.createElement('canvas');canvas.width=canvas.height=320;
