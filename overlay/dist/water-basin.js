@@ -3,8 +3,7 @@ const basinHits=[{},{},{},{},{},{},{},{},{},{},{},{},{},{"slam":[[-34,-58,34,3]]
 const basinUnit=.9,basinEffectScale=2;
 const basinGroundFrames=[[1,1,84,91,-65,-113],[104,1,101,113,-75.5,-141.25],[1,116,101,110,-76,-138]];
 const basinEffectFrames=[[1,1,45,15,-23,-14],[112,1,77,26,-39,-25],[1,54,109,51,-55,-50],[1,1,141,163,-71,-162],[210,1,173,241,-87,-240],[1,347,189,300,-95,-300],[210,347,207,344,-104,-344],[1,1,220,371,-110,-371],[365,1,245,380,-122,-380],[1,383,305,371,-152,-371],[365,383,362,344,-181,-344],[1,1,414,300,-207,-300],[554,1,463,240,-231,-240],[1,303,510,205,-255,-205],[554,303,551,208,-275,-208],[1,1,589,205,-294,-205],[687,1,626,195,-313,-195],[1,208,657,178,-328,-178],[687,208,684,156,-342,-156],[1,1,710,128,-355,-128],[750,1,730,95,-365,-95],[1,131,747,59,-373,-59],[750,131,743,16,-371,-16]];
-const basinPrep=[[0,0,19,14,-7,-18],[60,0,23,15,-9,-19],[120,0,26,16,-10,-19],[180,0,29,18,-11,-72],[0,55,33,19,-13,-110],[60,55,36,21,-15,-141],[120,55,40,22,-17,-161],[180,55,43,24,-19,-173],[0,110,45,24,-20,-173],[60,110,47,27,-21,-164],[120,110,49,29,-21,-145],[180,110,53,31,-22,-116],[0,165,57,33,-24,-79]];
-const basinPages=[0,1,2,3,'prep','ground','landing',4,5,6,7,8];
+const basinPages=[0,1,2,3,'takeoff','ground','landing',4,5,6,7,8];
 let basinWarmIndex=0;
 function warmBasinArt(){
  if(basinWarmIndex<basinPages.length)basinAtlas(basinPages[basinWarmIndex++]);
@@ -53,15 +52,20 @@ function drawWaterBasin(g,x,y,scale,cast){
  const [sx,sy,w,h,dx,dy]=airborne?basinFrames[frame]:basinGroundFrames[pose];
  const lift=basinLift(frame);
  g.save();g.translate(x,y);g.scale(cast.dir*unit,unit);
+ if(airborne&&frame>=1){
+  const spray=basinAtlas('takeoff'),index=frame-1;
+  if(spray.naturalWidth){
+   const size=.34;
+   g.drawImage(spray,index%4*400,Math.floor(index/4)*400,400,400,-200*size,lift-363*size,400*size,400*size);
+  }
+ }
  g.drawImage(body,sx,sy,w,h,dx,dy+lift,w/.8,h/.8);
- const fx=basinAtlas(airborne?'prep':frame<16?'landing':Math.floor(frame/4));
- if(fx.naturalWidth){
-  const [u,v,fw,fh,ox,oy]=airborne?basinPrep[frame]:basinEffectFrames[frame-13];
-  const k=basinEffectScale;
-  // The small windup spray stays on the blade. The impact expands from the ground.
-  const left=airborne?ox-(k-1)*fw/2:ox*k;
-  const top=airborne?oy-(k-1)*fh/2:oy*k;
-  g.drawImage(fx,u,v,fw,fh,left,top+lift,fw*k,fh*k);
+ if(!airborne){
+  const fx=basinAtlas(frame<16?'landing':Math.floor(frame/4));
+  if(fx.naturalWidth){
+   const [u,v,fw,fh,ox,oy]=basinEffectFrames[frame-13],k=basinEffectScale;
+   g.drawImage(fx,u,v,fw,fh,ox*k,oy*k+lift,fw*k,fh*k);
+  }
  }
  g.restore();return true;
 }
