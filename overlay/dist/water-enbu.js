@@ -59,9 +59,12 @@ function advanceEnbu(cast,previous){
  while(cast.frame<enbuTimes.length-1&&cast.elapsed>=enbuAt(cast.frame+1))cast.frame++;
  [p.x,p.y]=enbuPosition(cast,cast.elapsed);
  p.vy=0;
- for(const [i,sound] of [[2,'surfaceSplash'],[11,'wheelSplash'],[13,'enbuIgnite'],[17,'greatswordSwing'],[20,'enbuFlameSlash']]){
+ for(const [i,sound] of [[2,'surfaceSplash'],[11,'wheelSplash'],[11,'enbuJumpVoice'],[13,'enbuIgnite'],[17,'greatswordSwing'],[17,'enbuDiveVoice'],[20,'enbuFlameSlash']]){
   if(previous<enbuAt(i)&&cast.elapsed>=enbuAt(i))leafSound.play(sound);
  }
+ // Midpoint of the 1.202-second dive recording, measured from the air kick.
+ const flameAt=enbuAt(17)+.601;
+ if(previous<flameAt&&cast.elapsed>=flameAt)leafSound.play('enbuFlameClip');
  if(cast.frame<20||cast.pulses===8)return;
  if(!cast.targets)cast.targets=enbuTargets(cast);
  const elapsed=cast.elapsed-enbuAt(20);

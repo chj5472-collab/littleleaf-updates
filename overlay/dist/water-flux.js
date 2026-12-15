@@ -25,6 +25,7 @@ function prepareFluxLeg(cast,target){
 function startWaterFlux(cast,target){
  Object.assign(cast,{hit:true,duration:fluxContacts[9]+.2,trail:[{x:p.x,y:p.y,hit:0,pose:0,dir:p.dir}],index:0,power:basicPower()});
  prepareFluxLeg(cast,target);
+ leafSound.play('fluxStartVoice');
 }
 function advanceWaterFlux(cast){
  while(cast.index<10){
@@ -61,6 +62,7 @@ function advanceWaterFlux(cast){
   const next=fluxTarget();
   if(!next){cast.index=10;cast.duration=cast.elapsed;return;}
   prepareFluxLeg(cast,next);
+  if(cast.index===6)leafSound.play('fluxSeventhVoice');
  }
 }
 function drawFluxTrail(g,x,y,scale,cast){

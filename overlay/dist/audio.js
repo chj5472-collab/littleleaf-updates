@@ -128,7 +128,7 @@ const leafSound=(()=>{
     dialogueBus=ctx.createGain();
     dialogueBus.gain.value=dialogueGain();
     dialogueBus.connect(effects);
-    for(const part of ['surface-dialogue','surface-splash','wheel-dialogue','wheel-splash','dance-dialogue','dance-splash','rain-dialogue','tide-dialogue','tide-splash','tide-wash','basin-dialogue','whirlpool-dialogue','seventh-dialogue'])loadWaterClip(part);
+    for(const part of ['surface-dialogue','surface-splash','wheel-dialogue','wheel-splash','dance-dialogue','dance-splash','rain-dialogue','tide-dialogue','tide-splash','tide-wash','basin-dialogue','whirlpool-dialogue','seventh-dialogue','fluxStart-dialogue','fluxSeventh-dialogue','enbuJump-dialogue','enbuDive-dialogue','enbu-flame'])loadWaterClip(part);
     ctx.addEventListener('statechange',()=>document.dispatchEvent(new Event('leaf-audio-state')));
    }
    if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().then(tick).catch(()=>{});
@@ -889,6 +889,11 @@ const leafSound=(()=>{
    return;
   case 'rainVoice':
   case 'tideWash':
+  case 'fluxStartVoice':
+  case 'fluxSeventhVoice':
+  case 'enbuJumpVoice':
+  case 'enbuDiveVoice':
+  case 'enbuFlameClip':
   case 'basinVoice':
   case 'whirlpoolVoice':
   case 'seventhVoice':
@@ -903,7 +908,8 @@ const leafSound=(()=>{
    const spoken=name.endsWith('Voice');
    const skill=name.replace(/Voice$|Splash$|Wash$/,'');
    if(spoken&&!skillDialogue)return;
-   loadWaterClip(skill+(spoken?'-dialogue':name==='tideWash'?'-wash':'-splash')).then(buffer=>{
+   const part=name==='enbuFlameClip'?'enbu-flame':skill+(spoken?'-dialogue':name==='tideWash'?'-wash':'-splash');
+   loadWaterClip(part).then(buffer=>{
     if(!buffer||document.hidden||ctx.state!=='running')return;
     const elapsed=ctx.currentTime-at;
     if(elapsed>=buffer.duration)return;
