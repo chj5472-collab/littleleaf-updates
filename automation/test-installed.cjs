@@ -597,6 +597,7 @@ async function verify(executablePath) {
       }
       p.job='warrior';p.secondJob='darkKnight';p.equipment.weapon='greatsword';
       p.jobSkills={deathRoar:5};p.mp=300;p.x=750;p.y=GROUND;
+      const hpLimit=maxHP();p.hp=hpLimit*.5;soulDrops=[];
       action=null;cool=0;jobCooldowns={};soulTimers=[];roarBuffTime=0;
       const offsets=[[406,0],[-402,0],[0,399],[0,-395],[280,280],[-277,-277],[370,0],[-403,0]];
       mobs=offsets.map(([dx,dy])=>Object.assign(spawn(p.x+dx),{x:p.x+dx,y:p.y+dy,hp:100000,maxHP:100000,alive:true}));
@@ -613,8 +614,21 @@ async function verify(executablePath) {
         action.elapsed=roarOnset+t;advanceRoar(action);checkRoarHits(n);
       }
       if(soulTimers.length!==20||Math.abs(basicPower()/base-1.308)>.00001)throw Error('Roar full souls and attack buff');
+      if(p.hp!==hpLimit*.5)throw Error('Roar soul charge must not heal');
       updateSouls(10);
       if(soulTimers.length!==20||Math.abs(basicPower()/base-1.2)>.00001)throw Error('Roar buff expiry');
+      p.jobSkills.soulHarvest=1;
+      const drop=()=>({x:p.x,y:p.y-45,age:0});
+      soulDrops=[drop()];updateSouls(.5);
+      if(p.hp!==hpLimit*.5||soulDrops.length!==1)throw Error('Unabsorbed soul must not heal');
+      updateSouls(.84);
+      if(Math.abs(p.hp-hpLimit*.55)>.00001||soulTimers.length!==20||soulDrops.length)throw Error('Soul absorption heal at full stacks');
+      soulDrops=[drop(),drop()];updateSouls(1.34);
+      if(Math.abs(p.hp-hpLimit*.65)>.00001||soulDrops.length)throw Error('Per-soul heal');
+      updateSouls(1.34);
+      if(Math.abs(p.hp-hpLimit*.65)>.00001)throw Error('Soul cannot heal twice');
+      p.hp=hpLimit*.98;soulDrops=[drop()];updateSouls(1.34);
+      if(p.hp!==hpLimit)throw Error('Soul heal HP cap');
     });
     console.log('PASS: installed roar sprites, cast, surrounding damage, 20 souls and timed buff.');
     await page.evaluate(async () => {

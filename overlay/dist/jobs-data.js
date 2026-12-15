@@ -176,7 +176,7 @@ Object.assign(JOB_SKILLS,{
  innerQi:{name:'내면의 기',min:35,max:10,type:'passive',desc:r=>'힘 +'+r+' · 체력 +'+r+' · 10랭크 달성 시 공격력 +10%'},
  qiVolley:{name:'연환기탄',min:32,max:15,mp:25,cd:8,type:'active',desc:r=>'기탄 12발 동시 방출 · 주변 모든 방향의 적을 두 발씩 추적 · 대상 처치 시 재조준 · 기탄당 공격력 '+qiPercent('qiVolley',r)+'%'},
  qiWave:{name:'기공파',min:30,max:20,mp:10,cd:2,type:'active',desc:r=>'지상에서 양손으로 거대한 백색 기공파를 발사 · 최대 3마리 · 타격당 공격력 '+qiPercent('qiWave',r)+'% × 2타'},
- soulHarvest:{name:'영혼 수확',icon:'dark-knight/soul-icon',min:30,max:15,type:'passive',desc:r=>'처치 시 '+darkSkillPercent('soulHarvest',r)+'%로 영혼 드롭 · 1초 뒤 자동 흡수 · 영혼당 공격력 +1% (30초, 최대 20개) · 5개로 다음 다크나이트 공격 스킬 피해 +50% · 만렙 공격력 +10%'},
+ soulHarvest:{name:'영혼 수확',icon:'dark-knight/soul-icon',min:30,max:15,type:'passive',desc:r=>'처치 시 '+darkSkillPercent('soulHarvest',r)+'%로 영혼 드롭 · 1초 뒤 자동 흡수 시 최대 체력 5% 회복 (포효 충전 제외) · 영혼당 공격력 +1% (30초, 최대 20개) · 5개로 다음 다크나이트 공격 스킬 피해 +50% · 만렙 공격력 +10%'},
  abyssJudgment:{name:'심연의 심판',icon:'dark-knight/judgment-icon',min:50,max:1,mp:150,cd:60,type:'active',questOnly:true,desc:()=>'퀘스트 습득 · 데스나이트를 소환해 전방을 두 번 베고 지면을 강타 · 베기 각각 460%, 강타 1310%'},
  spectralCavalry:{name:'망령 기병대',icon:'dark-knight/cavalry-icon',min:45,max:15,mp:32,cd:16,type:'active',desc:r=>'기마병 3기가 전방으로 돌진 · 기마병마다 적 1회 관통 타격 · 기당 공격력 '+darkSkillPercent('spectralCavalry',r)+'%'},
  deathRoar:{name:'데스나이트의 포효',icon:'dark-knight/roar-icon',min:40,max:15,mp:35,cd:24,type:'active',desc:r=>'반경 405 안의 가까운 적 최대 6마리를 즉시, 0.2초, 0.4초에 타격 · 1타당 공격력 '+darkSkillPercent('deathRoar',r)+'% 피해 · 10초간 공격력 +'+darkSkillPercent('roarBuff',r)+'% · 영혼 20개 충전'},

@@ -273,7 +273,14 @@ function updateSouls(dt){
   s.x+=(p.x-s.x)*blend;s.y+=(p.y-45-s.y)*blend;
   if(s.age<1.34&&Math.hypot(p.x-s.x,p.y-45-s.y)>4)return true;
   if(soulTimers.length===20)soulTimers.shift();
-  soulTimers.push(30);leafSound.play('soulAbsorb');return false;
+  soulTimers.push(30);
+  const oldHP=p.hp;
+  p.hp=Math.min(maxHP(),p.hp+maxHP()*.05);
+  if(p.hp>oldHP){
+   floats.push({x:p.x,y:p.y-90,t:1,txt:'+'+Math.round(p.hp-oldHP)+' HP',color:'#8df5a6'});
+   save();
+  }
+  leafSound.play('soulAbsorb');return false;
  });
 }
 function empowerWithSouls(a){
