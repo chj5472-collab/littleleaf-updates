@@ -570,13 +570,15 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(p.job==='water')waterComboStep=-1;
  if(id==='hinokamiEnbu'){startEnbu(action);return true;}
  if(id==='waterFlux'){startWaterFlux(action,fluxFirst);return true;}
- if(id==='waterBasin'){beginWaterBasin(action);return true;}
+ if(id==='waterBasin'){beginWaterBasin(action);leafSound.play('basinVoice');return true;}
  if(id==='waterSeventh'){
   Object.assign(action,{duration:1.5,hit:true,shots:0,amount:basicPower()*.4});
+  leafSound.play('seventhVoice');
   leafSound.play('surfaceSplash');return true;
  }
  if(id==='waterWhirlpool'){
   Object.assign(action,{duration:1.2,hit:true,amount:basicPower()*2,contacts:new Map()});
+  leafSound.play('whirlpoolVoice');
   leafSound.play('wheelSplash');
   return true;
  }

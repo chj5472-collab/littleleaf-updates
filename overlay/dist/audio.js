@@ -128,7 +128,7 @@ const leafSound=(()=>{
     dialogueBus=ctx.createGain();
     dialogueBus.gain.value=dialogueGain();
     dialogueBus.connect(effects);
-    for(const part of ['surface-dialogue','surface-splash','wheel-dialogue','wheel-splash','dance-dialogue','dance-splash','rain-dialogue','tide-dialogue','tide-splash','tide-wash'])loadWaterClip(part);
+    for(const part of ['surface-dialogue','surface-splash','wheel-dialogue','wheel-splash','dance-dialogue','dance-splash','rain-dialogue','tide-dialogue','tide-splash','tide-wash','basin-dialogue','whirlpool-dialogue','seventh-dialogue'])loadWaterClip(part);
     ctx.addEventListener('statechange',()=>document.dispatchEvent(new Event('leaf-audio-state')));
    }
    if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().then(tick).catch(()=>{});
@@ -889,6 +889,9 @@ const leafSound=(()=>{
    return;
   case 'rainVoice':
   case 'tideWash':
+  case 'basinVoice':
+  case 'whirlpoolVoice':
+  case 'seventhVoice':
   case 'tideVoice':
   case 'tideSplash':
   case 'danceVoice':
