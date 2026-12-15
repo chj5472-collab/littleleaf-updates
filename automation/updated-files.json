@@ -241,7 +241,7 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "4107fe0a7a1874f65e0d36e36535ce11f78a57e52b5c17c95e4f288c297caa69",
+  "dist/game.js": "9f4e8657f3254ab7ca2a81b9690c435ec58648fd3ed5575c8c5ecd3359cc15ed",
   "dist/index.html": "f32a13a254ad229f96d3cdd2c0e313d626e5affffb961c658430bbe6b9700d36",
   "dist/jobs-data.js": "eb9f76ab936052491384894b423f4c5b9f490ef82bb23c6099b64d4f0b24838b",
   "dist/jobs.js": "7abc0c83c6a6cf41b4af9833ab0e75a54349b1c23112aee7a87a0602e3beea05",
@@ -573,7 +573,7 @@
   "dist/assets/paladin/shield-icon.webp": "bc43084ea6dd09d4196978eeac25b445d669db963a31e539bb00a933b3f0e2aa",
   "dist/assets/paladin/sword-fx.webp": "c45b91fd17b252f3d064cc7258933d47a7899082fb7778f756ffc63e86327c2e",
   "dist/assets/paladin/sword-icon.webp": "75ff60b7fad02f2e12c9df1e061deb0249c81fcf593434b55abeb16c443f4d9e",
-  "dist/paladin.js": "9dc8468962eab784aeef49fa6ff198be43cd21721364a10d40ffad3e9f0256a5",
+  "dist/paladin.js": "451389768422665b1d44f48186f44f370417859d0c905ab6e7ea4078658d472d",
   "dist/assets/paladin/female-holyOrb.webp": "2bb6c2633fb7215113c7e7d79d734229a87b858b0314084150ea1509d2a04517",
   "dist/assets/paladin/male-holyOrb.webp": "a21b2816c237b9ebf3af43ce76d1d207835a7b16877b7acc499028494f6b53ca",
   "dist/assets/paladin/orb-icon.webp": "3e0ca9ffc6f9eedb697108ba5885945085fceb8590708a028a033046c7b63bcd",
@@ -1016,5 +1016,8 @@
   "dist/assets/dark-knight/judgment2-reverse-0.webp": "4d3c524f24dc352697ebd06dddd580f67d8a64bbedf0d5baab79257d29028552",
   "dist/assets/dark-knight/judgment2-slam-0.webp": "b15eca464c055b6b54e08b757b2e8525a3be70f885aefb1e8492c20a125c833a",
   "dist/assets/dark-knight/judgment2-slam-1.webp": "e048b2a2875f381639ea370ba899eb3d674fffa3a9b03d619f8b28775ab4e20b",
-  "dist/assets/dark-knight/judgment2-sweep-0.webp": "04393d0d2997e0831dc11e2fac3418f6490b43f3cfcdfb12ceb4ebadecb7ee72"
+  "dist/assets/dark-knight/judgment2-sweep-0.webp": "04393d0d2997e0831dc11e2fac3418f6490b43f3cfcdfb12ceb4ebadecb7ee72",
+  "dist/assets/paladin/orb-gold-loop.webp": "819815562ef99a04db2880912ce3d6beb71765ee9202a04423719fa5e5f6bb3a",
+  "dist/assets/paladin/orb-gold-beam.webp": "518ae752495cbcfcd98a19c7b50e0e01609f1f031d343ab9089c821b85987b5a",
+  "dist/assets/paladin/orb-support-beam.webp": "6853e42ec739d64560e2b2b97180589e6feb68693de90703ee054f4ba5e37042"
 }
