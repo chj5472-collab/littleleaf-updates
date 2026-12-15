@@ -67,7 +67,7 @@ function advanceHoly(a,previous){
   if(previous<=.25)leafSound.play('swordShieldSwing');
   p.x=Math.max(35,Math.min(WORLD-35,p.x+a.dir*distance));
   for(const m of mobs)if(m.alive&&!a.struck.has(m)&&segmentCrossesMonster(m,x,p.y-58*scale,p.x+a.dir*65*scale*holyAttackScale,p.y-58*scale,12*holyAttackScale,65*scale*holyAttackScale)){
-   a.struck.add(m);damageMob(m,a.kind,a.dir,a.power*2,.18,true);
+   a.struck.add(m);damageMob(m,a.kind,a.dir,a.power*(2+.10*((p.jobSkills.holyShield||1)-1)),.18,true);
   }
  }
  if(previous<.55&&a.elapsed>=.55){holyState.ticks=10;holyState.clock=0;}
@@ -301,14 +301,14 @@ function tickGungnir(dt){
  if(age<0)return;
  if(!spear.landed){
   spear.landed=true;
-  hitGungnirEnemies(spear,spear.height*1.19,3);
+  hitGungnirEnemies(spear,spear.height*1.19,3+.15*((p.jobSkills.gungnir||1)-1));
   leafSound.play('gungnirImpact');
  }
  const range=spear.height*2.42;
  while(spear.pulses<gungnirLifetime&&age+1e-8>=spear.pulses+gungnirPulseHitAt){
   spear.pulses++;
   leafSound.play('gungnirPulse');
-  hitGungnirEnemies(spear,range,.35);
+  hitGungnirEnemies(spear,range,.35+.02*((p.jobSkills.gungnir||1)-1));
   if(p.hp>0&&gungnirHits(p.x,p.y,spear,range)){
    const limit=maxHP(),before=p.hp;
    p.hp=Math.min(limit,before+limit*.08);

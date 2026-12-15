@@ -100,10 +100,10 @@ const JOB_SKILLS={
  heavyPierce:{name:'관통 화살',icon:'heavy-archer/siege-icon',min:30,max:1,type:'passive',desc:()=>'헤비아처의 모든 화살이 경로에 있는 적을 관통합니다.'},
  shadowStep:{name:'그림자 걸음',icon:'shadow-archer/step-icon',min:30,max:1,type:'passive',desc:()=>'일반 점프 후 공중에서 점프를 한 번 더 누르면 그림자 발판을 딛고 다시 도약합니다.'},
  holyShard:{name:'성광의 파편',icon:'paladin/shard-icon',min:30,max:5,type:'passive',desc:r=>'스킬 적중 시 빛의 파편을 남긴다. 다음 스킬 적중 시 공격력 '+(40+12*r)+'% 추가 피해. 최대 체력 +'+100*r+' · 마스터 시 공격력 +10%.'},
- holyOrb:{name:'성스러운 구슬',icon:'paladin/orb-icon',min:30,max:5,type:'active',mp:28,cd:14,desc:r=>'10초간 주변 적 최대 5마리를 추적해 0.5초마다 공격력 '+(25+5*r)+'% 피해. 범위 안의 성기사는 공격력·방어력 +'+3*r+'%.'},
+ holyOrb:{name:'성스러운 구슬',icon:'paladin/orb-icon',min:40,max:5,type:'active',mp:28,cd:14,desc:r=>'10초간 주변 적 최대 5마리를 추적해 0.5초마다 공격력 '+(25+5*r)+'% 피해. 범위 안의 성기사는 공격력·방어력 +'+3*r+'%.'},
  archangel:{name:'대천사 강림',icon:'paladin/arch-icon',min:50,max:1,type:'active',mp:100,cd:60,desc:()=>'15초간 대천사로 변신합니다. 기본 공격으로 공격력 180%의 천상 검기를 발사합니다. 재사용하거나 시간이 다하면 전방에 5초간 심판의 빛이 내려 0.5초마다 공격력 80% 피해를 줍니다.'},
- gungnir:{name:'궁니르',icon:'paladin/gungnir-icon',min:30,max:1,type:'active',mp:40,cd:20,desc:()=>'궁니르를 떨어뜨려 공격력 300% 피해. 10초 동안 매초 빛의 파동으로 공격력 35% 피해. 파동에 닿으면 최대 체력 8%를 회복하고 10초간 공격력 +8% (지속시간 갱신).'},
- holyShield:{name:'홀리 쉴드',icon:'paladin/shield-icon',min:30,max:1,type:'active',mp:24,cd:14,desc:()=>'성스러운 방패로 돌진해 공격력 200% 피해. 이후 10초간 매초 최대 체력의 5% 회복. 초과 회복량은 최대 체력의 15%까지 보호막으로 전환된다.'},
+ gungnir:{name:'궁니르',icon:'paladin/gungnir-icon',min:45,max:10,type:'active',mp:40,cd:20,desc:r=>'궁니르를 떨어뜨려 공격력 '+(300+15*(r-1))+'% 피해. 10초 동안 매초 빛의 파동으로 공격력 '+(35+2*(r-1))+'% 피해. 파동에 닿으면 최대 체력 8%를 회복하고 10초간 공격력 +8% (지속시간 갱신).'},
+ holyShield:{name:'홀리 쉴드',icon:'paladin/shield-icon',min:35,max:10,type:'active',mp:24,cd:14,desc:r=>'성스러운 방패로 돌진해 공격력 '+(200+10*(r-1))+'% 피해. 이후 10초간 매초 최대 체력의 5% 회복. 초과 회복량은 최대 체력의 15%까지 보호막으로 전환된다.'},
  bladeRhythm:{name:'검무의 리듬',icon:'blade-dancer/flurry-icon',min:30,max:5,type:'passive',desc:()=>'기본공격 적중 또는 스킬 사용 시 공격력 +1% (최대 20중첩). 마스터 시 공격력 +10%.'},
  hundredFlash:{name:'백섬검무',icon:'blade-dancer/hundred-icon',min:50,max:6,type:'active',mp:150,cd:60,desc:r=>'전방의 고정 지점을 중심으로 10초간 16방위 일섬 100회. 타격당 공격력 '+(16+4*r)+'%, 0.45초 후 검흔 동시 폭발 '+(400+100*r)+'%.'},
  moonGlaive:{name:'월륜비검',icon:'blade-dancer/glaive-icon',min:30,max:1,type:'active',mp:28,cd:12,desc:()=>'대형 블레이드를 던져 5초간 0.25초마다 주변을 벤다. 재입력 시 즉시 분열한다. 폭발 후 본체는 돌아오며 공격하고 추적 칼날 4개는 각각 3회 적중 후 산산이 부서진다.'},
@@ -231,12 +231,15 @@ function machineMasteryRank(){return isMechanic()?p.jobSkills?.machineMastery||0
 function mechanicInstallSeconds(){return 10+machineMasteryRank();}
 function isTanjiro(){return p.job==='water'&&p.secondJob==='tanjiro';}
 function advancementSkills(){if(isTanjiro())return ['waterWhirlpool','waterSeventh','waterBasin','slayerPride','waterRan','waterFlux','hinokamiEnbu'];if(isMechanic())return ['laserArm','clockNest','steamWalker','machineMastery','airship','royalTitan','ragnarok'];if(isHeavyArcher())return ['siegeMode','fiveVolley','lockOn','fragmentBloom','chargeShot','skyBomb','heavyPierce','bombArrow','siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+const paladinPaidSkills=['holyShard','holyShield','holyOrb','gungnir','archangel'];
+function paladinBudget(){return Math.max(0,Math.min(60,p.level)-29);}
+function paladinSpent(){return paladinPaidSkills.reduce((sum,id)=>sum+(p.jobSkills[id]||0),0);}
 function advancementPoints(){
  if(isTanjiro()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.slayerPride||0)-(p.jobSkills?.waterRan||0)-(p.jobSkills?.hinokamiEnbu||0));
  if(isMechanic()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-machineMasteryRank()-(p.jobSkills?.ragnarok||0));
  if(isHeavyArcher()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-(p.jobSkills?.bombArrow||0)-(p.jobSkills?.siegeMarch||0));
  if(isShadowArcher()&&p.level>=30)return 1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.shadowEnchant||0)-(p.jobSkills?.blackShade||0)-(p.jobSkills?.spiralVolley||0)-(p.jobSkills?.abyssPiercer||0)-(p.jobSkills?.crowStrike||0)-(p.jobSkills?.moonHunt||0)-(p.jobSkills?.shadowLegion||0);
- if(isPaladin()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.holyShard||0)-(p.jobSkills?.holyShield||0)-(p.jobSkills?.holyOrb||0)-(p.jobSkills?.gungnir||0)-(p.jobSkills?.archangel||0));
+ if(isPaladin())return Math.max(0,paladinBudget()-paladinSpent());
  if(isBladeDancer()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.bladeRhythm||0)-(p.jobSkills?.spiralDash||0)-(p.jobSkills?.bladeRing||0)-(p.jobSkills?.bladeStep||0)-(p.jobSkills?.moonGlaive||0)-(p.jobSkills?.hundredFlash||0));
  if(isYokai()&&p.level>=30)return Math.max(0,1+3*(p.level-30)-yokaiSkills.reduce((spent,id)=>spent+(id==='foxGather'?0:p.jobSkills?.[id]||0),0));
  if(isScholar()&&p.level>=30)return Math.max(0,Math.min(5,1+3*(p.level-30))-(p.jobSkills?.tailStar||0));
@@ -297,7 +300,15 @@ if(isTanjiro()&&p.level>=30)Object.assign(p.jobSkills,{waterWhirlpool:1,waterSev
 if(isMechanic()&&p.level>=30)Object.assign(p.jobSkills,{laserArm:1,clockNest:1,steamWalker:1,airship:1,royalTitan:1});
 if(isHeavyArcher()&&p.level>=30)Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,skyBomb:1});
 if(isShadowArcher()&&p.level>=30)p.jobSkills.shadowStep=1;
-if(isPaladin()&&p.level>=30)p.jobSkills.holySword=1;
+if(isPaladin()&&p.level>=30){
+ p.jobSkills.holySword=1;
+ let excess=paladinSpent()-paladinBudget();
+ for(let i=paladinPaidSkills.length-1;excess>0&&i>=0;i--){
+  const id=paladinPaidSkills[i],trim=Math.min(p.jobSkills[id]||0,excess);
+  p.jobSkills[id]-=trim;
+  excess-=trim;
+ }
+}
 if(isBladeDancer()&&p.level>=30)p.jobSkills.bladeFlurry=1;
 if(isYokai()&&p.level>=30)p.jobSkills.foxGather=1;
 if(isScholar()&&p.level>=30)for(const id of scholarBasics)p.jobSkills[id]=1;

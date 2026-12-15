@@ -66,6 +66,7 @@ function openMenu(type,turnedIn=false,portalJob=null){
    if(!card.hidden){
     const portrait=card.querySelector('img');
     portrait.src=job==='tanjiro'?'assets/job-cards/tanjiro.webp':job==='yokai'?'assets/yokai/'+gender+'-card.webp':job==='druid'?'assets/job-cards/druid-'+gender+'.jpg':'assets/job-cards/'+job+(job==='water'?'':'-'+gender)+'.webp';
+    if(job==='paladin'||job==='bladeDancer')portrait.parentElement.style.setProperty('--portrait','url("'+portrait.getAttribute('src')+'")');
     portrait.alt=job==='tanjiro'?'탄지로':job==='yokai'?(gender==='female'?'여자':'남자')+' 요괴술사':job==='druid'?(gender==='female'?'여자':'남자')+' 드루이드':'';
     if(job==='yokai')card.title=JOBS.mage.advancements.yokai.description;
    }
@@ -174,7 +175,7 @@ function refreshJobPanel(){
  $('tabQigong').textContent=currentJobName(p);
  $('tabQigong').classList.toggle('active',second);
  $('jobSpLabel').hidden=false;$('jobSpNote').hidden=false;
- $('jobSpNote').textContent=second?currentJobName(p)+' SP · 전직 시 1 SP · Lv.31–60 매 레벨 3 SP · 총 91 SP':'전직 1 SP + Lv.11–30 매 레벨 1 SP = 총 21 SP';
+ $('jobSpNote').textContent=second?currentJobName(p)+(isPaladin()?' SP · 전직 시 1 SP · Lv.31–60 매 레벨 1 SP · 총 31 SP':' SP · 전직 시 1 SP · Lv.31–60 매 레벨 3 SP · 총 91 SP'):'전직 1 SP + Lv.11–30 매 레벨 1 SP = 총 21 SP';
  $('adventurerPane').hidden=skillTab!=='adventurer';$('jobPane').hidden=skillTab==='adventurer';$('tabAdventurer').classList.toggle('active',skillTab==='adventurer');$('tabJob').classList.toggle('active',skillTab==='job');$('tabJob').textContent=p.job?JOBS[p.job].name:'전직';$('jobChoice').hidden=!!p.job;$('jobLearned').hidden=!p.job;
  if(!p.job)return;
  const job=JOBS[p.job];$('jobLevelLabel').textContent=(second?currentJobName(p):job.name)+' · Lv.'+p.level;$('jobSpCount').textContent=second?advancementPoints():jobPoints();$('equipmentInfo').textContent='무기 · '+(equippedWeapon()?.name??'미장착')+' / 방어구 · '+(p.equipment.armor?currentArmor():'미장착');
