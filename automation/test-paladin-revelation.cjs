@@ -5,10 +5,20 @@ const sounds=[],hits=[];
 const p={x:500,y:600,dir:1,vy:0,jobSkills:{holyRevelation:1}};
 const holyState={casts:new Map(),serial:0,revelation:null};
 const mobs=[{x:680,y:600,alive:true},{x:790,y:600,alive:true}];
-const c=vm.createContext({p,holyState,mobs,arch:{remaining:0},leafSound:{play:n=>sounds.push(n)},custom:{gender:'male'},fieldArtScale:{player:.85},action:null,cam:0,W:1280,WORLD:3000,basicPower:()=>100,monsterHitHeight:()=>80,damageMob:(m,k,d,v)=>hits.push({m,k,v}),segmentCrossesMonster:()=>false});
+function crosses(m,x0,y0,x1,y1,xPadding=0,yPadding=0,below=yPadding){
+ const left=m.x-26-xPadding,right=m.x+26+xPadding,top=m.y-80-below,bottom=m.y+yPadding,dx=x1-x0;
+ if(Math.max(x0,x1)<left||Math.min(x0,x1)>right)return false;
+ const enter=dx?Math.max(0,Math.min((left-x0)/dx,(right-x0)/dx)):0;
+ const exit=dx?Math.min(1,Math.max((left-x0)/dx,(right-x0)/dx)):1;
+ const a=y0+(y1-y0)*enter,b=y0+(y1-y0)*exit;
+ return Math.min(a,b)<=bottom&&Math.max(a,b)>=top;
+}
+const c=vm.createContext({p,holyState,mobs,arch:{remaining:0},leafSound:{play:n=>sounds.push(n)},custom:{gender:'male'},fieldArtScale:{player:.85},action:null,cam:0,W:1280,WORLD:3000,basicPower:()=>100,monsterHitHeight:()=>80,damageMob:(m,k,d,v)=>hits.push({m,k,v}),segmentCrossesMonster:crosses});
 vm.runInContext(fs.readFileSync(path.join(root,'paladin-revelation.js'),'utf8'),c);
 const run=x=>vm.runInContext(x,c);
 const step=(dt=.025)=>run(`tickRevelation(${dt});if(action){let prev=action.elapsed;action.elapsed+=${dt};advanceRevelation(action,prev);if(action.elapsed>=action.duration)action=null;}`);
+const allocation=JSON.parse(run(`JSON.stringify((()=>{const enemies=Array.from({length:3},(_,i)=>({alive:true,x:700+i*80,y:600})),r={blades:Array.from({length:12},(_,i)=>({i,target:null}))};assignRevelationTargets(r,enemies);const initial=enemies.map(m=>r.blades.filter(b=>b.target===m).length);enemies[0].alive=false;assignRevelationTargets(r,enemies.filter(m=>m.alive));const afterDeath=enemies.slice(1).map(m=>r.blades.filter(b=>b.target===m).length),dead=r.blades.filter(b=>b.target===enemies[0]).length,boss={alive:true,x:900,y:600,isBoss:true};assignRevelationTargets(r,[...enemies.slice(1),boss]);return {initial,afterDeath,dead,boss:r.blades.filter(b=>b.target===boss).length};})())`));
+assert.deepEqual(allocation.initial,[2,2,2]);assert.deepEqual(allocation.afterDeath,[2,2]);assert.equal(allocation.dead,0);assert.equal(allocation.boss,12);
 run('beginRevelation()');assert.equal(c.action.kind,'holyRevelation');
 for(let i=0;i<35;i++)step();assert.equal(holyState.revelation.blades.length,12);assert.equal(holyState.revelation.phase,'hunt');
 for(let i=0;i<80;i++)step();
@@ -24,4 +34,4 @@ const g=run('revelationWeaponGeometry(500,600,.85,1,8)');const l=run('revelation
 assert(Math.abs(g.tipY-600)<.0001);assert(Math.abs(l.tipY-600)<.0001);assert(Math.abs(g.tipX+l.tipX-1000)<.001);assert(g.len>500);
 for(const sex of ['male','female'])for(const mode of ['summon','slam'])assert(fs.statSync(path.join(root,'assets/paladin',sex+'-revelation-'+mode+'.webp')).size>1000);
 for(const mode of ['summon','fusion','impact','flight','great','blade','icon'])assert(fs.statSync(path.join(root,'assets/paladin','revelation-'+mode+'.webp')).size>1000);
-console.log('PASS holy revelation summon/12 tracked swords/recast/timeout/single impact/mirrored ground contact/assets');
+console.log('PASS holy revelation inertial contact/2-per-target/boss focus/retarget/recast/timeout/single impact/assets');
