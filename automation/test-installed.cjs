@@ -735,6 +735,25 @@ async function verify(executablePath) {
       resetHoly();
     });
     console.log('PASS: Paladin 91 paid SP, free ultimate, growth endpoints, MP, HP, shield buff timer and Archangel skill restriction.');
+    await page.evaluate(async () => {
+      const sprite=new Image();sprite.src='assets/paladin/male-hover.webp';await sprite.decode();
+      if(sprite.naturalWidth!==1280||sprite.naturalHeight!==640)throw Error('Male Archangel hover atlas dimensions');
+      const canvas=document.createElement('canvas');canvas.width=canvas.height=320;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      for(let i=0;i<8;i++){
+        ctx.clearRect(0,0,320,320);
+        ctx.drawImage(sprite,(i%4)*320,(i>>2)*320,320,320,0,0,320,320);
+        const pixels=ctx.getImageData(0,0,320,320).data;
+        let opaque=0;
+        for(let y=0;y<320;y++)for(let x=0;x<320;x++){
+          const alpha=pixels[(y*320+x)*4+3];
+          if(alpha>=245)opaque++;
+          if(alpha&&(x===0||x===319||y===0||y===319))throw Error('Male Archangel hover frame clipping: '+i);
+        }
+        if(opaque<24000)throw Error('Male Archangel hover missing opaque wing pixels: '+i);
+      }
+    });
+    console.log('PASS: Male Archangel eight restored hover frames with opaque wings and transparent frame edges.');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();
