@@ -1,9 +1,9 @@
 'use strict';
 const holyAttackScale=2;
-const holyState={barrier:0,ticks:0,clock:0,serial:0,casts:new Map(),bursts:[],gungnir:null,gungnirBuffUntil:0};
+const holyState={barrier:0,ticks:0,clock:0,serial:0,casts:new Map(),bursts:[],gungnir:null,gungnirBuffUntil:0,gungnirBuff:0};
 function resetHoly(){
  arch.remaining=0;arch.rain=null;arch.waves.length=0;
- Object.assign(holyState,{orb:null,gungnir:null,gungnirBuffUntil:0,barrier:0,ticks:0,clock:0,serial:0});
+ Object.assign(holyState,{orb:null,gungnir:null,gungnirBuffUntil:0,gungnirBuff:0,barrier:0,ticks:0,clock:0,serial:0});
  holyState.casts.clear();holyState.bursts.length=0;
 }
 function beginHolyCast(a){
@@ -33,7 +33,7 @@ function markHolyTarget(m,kind,dir){
  m.holyMark=cast;
  if(marked){
   holyBurst(m,'shard');
-  damageMob(m,'holyShardBurst',dir,basicPower()*(.4+.12*rank),0,false,24);
+  damageMob(m,'holyShardBurst',dir,basicPower()*paladinPercent('holyShard',rank)/100,0,false,24);
   leafSound.play('dualContact');
  }
 }
@@ -53,7 +53,7 @@ function advanceHoly(a,previous){
    }
    for(const m of a.struck)if(m.alive){
     holyBurst(m,'hit'+a.ticks);
-    damageMob(m,a.kind,a.dir,a.power,0,true,a.ticks*9);
+    damageMob(m,a.kind,a.dir,a.power*paladinPercent('holySword',p.jobSkills.holySword||1)/100,0,true,a.ticks*9);
     m.knock=0;
    }
    a.ticks++;
@@ -67,7 +67,7 @@ function advanceHoly(a,previous){
   if(previous<=.25)leafSound.play('swordShieldSwing');
   p.x=Math.max(35,Math.min(WORLD-35,p.x+a.dir*distance));
   for(const m of mobs)if(m.alive&&!a.struck.has(m)&&segmentCrossesMonster(m,x,p.y-58*scale,p.x+a.dir*65*scale*holyAttackScale,p.y-58*scale,12*holyAttackScale,65*scale*holyAttackScale)){
-   a.struck.add(m);damageMob(m,a.kind,a.dir,a.power*(2+.10*((p.jobSkills.holyShield||1)-1)),.18,true);
+   a.struck.add(m);damageMob(m,a.kind,a.dir,a.power*paladinPercent('holyShield',p.jobSkills.holyShield||1)/100,.18,true);
   }
  }
  if(previous<.55&&a.elapsed>=.55){holyState.ticks=10;holyState.clock=0;}
@@ -131,7 +131,7 @@ function drawHolyWorld(g){
 const orbReach=380;
 function orbBuffMultiplier(){
  const orb=holyState.orb;
- return orb&&Math.hypot(p.x-orb.x,p.y-orb.floor)<=orbReach?1+.03*orb.rank:1;
+ return orb&&Math.hypot(p.x-orb.x,p.y-orb.floor)<=orbReach?1+paladinPercent('orbBuff',orb.rank)/100:1;
 }
 function releaseHolyOrb(a){
  const s=fieldArtScale.player;
@@ -153,7 +153,7 @@ function tickHolyOrb(dt){
  const due=Math.floor(orb.age*2+1e-8);
  while(orb.ticks<due){
   orb.ticks++;
-  const power=basicPower()*(.25+.05*orb.rank);
+  const power=basicPower()*paladinPercent('holyOrb',orb.rank)/100;
   for(const m of orb.targets)if(m.alive){
    damageMob(m,'holyOrb',Math.sign(m.x-orb.x)||p.dir,power,0,false);
    m.knock=0;
@@ -268,7 +268,7 @@ const gungnirLifetime=10;
 const gungnirPulseHitAt=.45;
 
 function gungnirAttackMultiplier(){
- return isPaladin()&&time<holyState.gungnirBuffUntil?1.08:1;
+ return isPaladin()&&time<holyState.gungnirBuffUntil?1+holyState.gungnirBuff/100:1;
 }
 
 function releaseGungnir(a){
@@ -276,7 +276,7 @@ function releaseGungnir(a){
  const x=Math.max(24,Math.min(WORLD-24,p.x+a.dir*height*1.45));
  const y=platforms.reduce((floor,b)=>
   x>=b.x&&x<=b.x+b.w&&b.y>=p.y-2?Math.min(floor,b.y):floor,GROUND);
- holyState.gungnir={x,y,dir:a.dir,height,age:0,power:a.power,landed:false,pulses:0};
+ holyState.gungnir={x,y,dir:a.dir,height,age:0,power:a.power,rank:p.jobSkills.gungnir||1,landed:false,pulses:0};
  leafSound.play('gungnirFall');
 }
 
@@ -301,19 +301,20 @@ function tickGungnir(dt){
  if(age<0)return;
  if(!spear.landed){
   spear.landed=true;
-  hitGungnirEnemies(spear,spear.height*1.19,3+.15*((p.jobSkills.gungnir||1)-1));
+  hitGungnirEnemies(spear,spear.height*1.19,paladinPercent('gungnir',spear.rank)/100);
   leafSound.play('gungnirImpact');
  }
  const range=spear.height*2.42;
  while(spear.pulses<gungnirLifetime&&age+1e-8>=spear.pulses+gungnirPulseHitAt){
   spear.pulses++;
   leafSound.play('gungnirPulse');
-  hitGungnirEnemies(spear,range,.35+.02*((p.jobSkills.gungnir||1)-1));
+  hitGungnirEnemies(spear,range,paladinPercent('gungnirPulse',spear.rank)/100);
   if(p.hp>0&&gungnirHits(p.x,p.y,spear,range)){
    const limit=maxHP(),before=p.hp;
-   p.hp=Math.min(limit,before+limit*.08);
+   p.hp=Math.min(limit,before+limit*.05);
    const first=holyState.gungnirBuffUntil<=time;
    holyState.gungnirBuffUntil=time+10;
+   holyState.gungnirBuff=paladinPercent('gungnirBuff',spear.rank);
    if(first||p.hp>before)leafSound.play('dewHeal');
   }
  }
@@ -398,12 +399,12 @@ function finishArchangel(){
  const dir=p.dir;
  action={kind:'archRevert',dir,elapsed:0,duration:.8,hit:true};
  const floor=spiritCastFloorY();
- arch.rain={x:p.x,y:floor,dir,age:0,ticks:0,power:basicPower()*.8,strips:judgmentTerrain(p.x,dir,floor)};
+ arch.rain={x:p.x,y:floor,dir,age:0,ticks:0,power:basicPower()*.9,strips:judgmentTerrain(p.x,dir,floor)};
  leafSound.play('archJudgment');
 }
 function releaseCelestialWave(a){
  const size=fieldArtScale.player;
- arch.waves.push({x:p.x+a.dir*65*size,y:p.y-118*size,dir:a.dir,age:0,power:basicPower()*1.8,hits:new Set()});
+ arch.waves.push({x:p.x+a.dir*65*size,y:p.y-118*size,dir:a.dir,age:0,power:basicPower()*2.5,hits:new Set()});
  leafSound.play('archSlash');
 }
 function tickArchangel(dt){

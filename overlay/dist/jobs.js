@@ -6,7 +6,7 @@ function setFirstJob(id){
  p.secondJob=null;
 }
 function advanceJob(id){if(!started||p.level<10||p.job||!JOBS[id]||menuOpen!=='mentor'||selectedJob!==id||nearbyMentor()!==id)return false;setFirstJob(id);p.hp=maxHP();p.mp=maxMP();jobCooldowns={};jobEvents=[];jobFX=[];guardTime=0;selectedJob=null;skillTab='job';closeMenu();advancementStarted=performance.now();prepareChangedPlayerArt();save();refreshMenus();hud();msg(JOBS[id].name+' 전직 완료 · 직업 SP +1 · 인벤토리에 장비 지급');return true;}
-function learnJobSkill(id){const def=JOB_SKILLS[id];if(!started||!p.job||!jobSkillIds().includes(id)||!def||def.questOnly||p.level<qiRequiredLevel(id,(p.jobSkills[id]||0)+1)||(advancementSkills().includes(id)?advancementPoints():jobPoints())<1||p.jobSkills[id]>=def.max)return false;const oldHP=maxHP(),oldMP=maxMP();p.jobSkills[id]=(p.jobSkills[id]||0)+1;if(p.jobSkills[id]===1)learnedQuickSkill(id);p.hp=Math.min(maxHP(),p.hp+maxHP()-oldHP);p.mp=Math.min(maxMP(),p.mp+maxMP()-oldMP);save();refreshMenus();hud();return true;}
+function learnJobSkill(id){const def=JOB_SKILLS[id];if(!started||!p.job||!jobSkillIds().includes(id)||!def||def.questOnly||p.level<qiRequiredLevel(id,(p.jobSkills[id]||0)+1)||(!def.freeSP&&(advancementSkills().includes(id)?advancementPoints():jobPoints())<1)||p.jobSkills[id]>=def.max)return false;const oldHP=maxHP(),oldMP=maxMP();p.jobSkills[id]=(p.jobSkills[id]||0)+1;if(p.jobSkills[id]===1)learnedQuickSkill(id);p.hp=Math.min(maxHP(),p.hp+maxHP()-oldHP);p.mp=Math.min(maxMP(),p.mp+maxMP()-oldMP);save();refreshMenus();hud();return true;}
 function useJobSlot(index){const id=activeJobSkills()[index];if(id)castJobSkill(id);else if(!p.job)msg('Lv.10부터 파란 포탈 너머의 교관에게 전직할 수 있어요.');}
 function drawShadeFrame(view,frame,x,y,size){
  const image=portraitLayer(view,'shadow-archer');
@@ -290,6 +290,7 @@ function empowerWithSouls(a){
  floats.push({x:p.x,y:p.y-108,t:1,txt:'영혼 강화',color:'#ddabff'});
 }
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
+ if(isPaladin()&&arch.remaining>0&&id!=='archangel')return false;
  if(id==='siegeMode'&&started&&!menuOpen&&(action?.kind===id||action?.resumeSiege)){action=null;msg('시즈모드 해제');return true;}
  if(id==='shadowLegion'&&started&&!menuOpen&&rank&&isShadowArcher()&&p.hp>0){
   const legion=projectiles.find(r=>r.kind===id&&r.phase==='hunt');

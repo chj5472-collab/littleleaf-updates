@@ -72,9 +72,12 @@ function holyOrbMultiplier(){return isPaladin()&&typeof orbBuffMultiplier==='fun
 const defense=()=>p.job?(JOBS[p.job].def+(p.equipment.armor?2:0)+(equippedWeapon()?.def??0))*holyOrbMultiplier():0;
 const foxSkills=['foxSummon','foxGather'];
 const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','crowSummon','yokaiBond','samgwi','nightParade'];
-function holyRank(){return isPaladin()?Math.min(5,p.jobSkills?.holyShard||0):0;}
+function holyRank(){return isPaladin()?Math.min(JOB_SKILLS.holyShard.max,p.jobSkills?.holyShard||0):0;}
+const paladinSkillRanges={holySword:[80,120],holyShard:[80,150],holyShield:[250,350],holyOrb:[40,70],orbBuff:[3,15],gungnir:[400,550],gungnirPulse:[150,250],gungnirBuff:[10,20]};
+function paladinPercent(id,rank){const [first,last]=paladinSkillRanges[id],skill=id==='orbBuff'?'holyOrb':id==='gungnirPulse'||id==='gungnirBuff'?'gungnir':id,max=JOB_SKILLS[skill].max;return Math.round(first+(last-first)*(Math.min(max,Math.max(1,rank))-1)/(max-1));}
+function holyShardHP(rank){return Math.round(500*Math.max(0,Math.min(JOB_SKILLS.holyShard.max,rank))/JOB_SKILLS.holyShard.max);}
 const JOB_SKILLS={
- holySword:{name:'홀리 소드',icon:'paladin/sword-icon',min:30,max:1,type:'active',mp:12,cd:3,desc:()=>'거대한 성검으로 전방을 한 번 베어 공격력 100%로 3회 타격한다.'},
+ holySword:{name:'홀리 소드',icon:'paladin/sword-icon',min:30,max:20,type:'active',mp:20,cd:2,desc:r=>'거대한 성검으로 전방을 한 번 베어 공격력 '+paladinPercent('holySword',r)+'%로 3회 타격한다.'},
  shadowLegion:{name:'그림자 군단',icon:'shadow-legion/icon',min:40,max:1,type:'active',mp:60,cd:75,desc:()=>'그림자 암살자 넷이 10초 동안 주변 적을 사냥합니다. 재사용하거나 시간이 끝나면 전방 지면에 일제 사격해 공격력 1400% 피해를 줍니다.'},
  moonHunt:{name:'그믐 사냥',icon:'shadow-archer/hunt-icon',min:30,max:1,type:'active',mp:38,cd:18,desc:()=>'다섯 번 순간이동하며 보스 또는 현재 체력이 높은 적에게 화살을 꽂습니다. 사격 경로에 공격력 200%, 시위를 튕기면 각 화살촉 앞의 직선상 모든 적에게 400% 피해를 줍니다.'},
  crowStrike:{name:'버드 스트라이크',icon:'shadow-archer/flock-icon',min:30,max:1,type:'active',mp:32,cd:16,desc:()=>'도약해 지면에 표식 화살을 꽂습니다. 5초 동안 까마귀 200마리가 하늘에서 표식 근처로 고속 급강하하며 최하층 표식을 향하는 경로의 적 최대 10명에게 0.2초마다 공격력 20% 피해를 줍니다.'},
@@ -99,11 +102,11 @@ const JOB_SKILLS={
  bombArrow:{name:'폭탄 화살',icon:'heavy-archer/bomb-arrow-2',min:30,max:5,type:'passive',desc:r=>(8-r)+'초마다 다음 화살 한 발이 충전됩니다. 첫 명중 시 공격력 '+(100+20*r)+'%의 범위 피해를 줍니다. 마스터 시 공격력 +10%.'},
  heavyPierce:{name:'관통 화살',icon:'heavy-archer/siege-icon',min:30,max:1,type:'passive',desc:()=>'헤비아처의 모든 화살이 경로에 있는 적을 관통합니다.'},
  shadowStep:{name:'그림자 걸음',icon:'shadow-archer/step-icon',min:30,max:1,type:'passive',desc:()=>'일반 점프 후 공중에서 점프를 한 번 더 누르면 그림자 발판을 딛고 다시 도약합니다.'},
- holyShard:{name:'성광의 파편',icon:'paladin/shard-icon',min:30,max:5,type:'passive',desc:r=>'스킬 적중 시 빛의 파편을 남긴다. 다음 스킬 적중 시 공격력 '+(40+12*r)+'% 추가 피해. 최대 체력 +'+100*r+' · 마스터 시 공격력 +10%.'},
- holyOrb:{name:'성스러운 구슬',icon:'paladin/orb-icon',min:40,max:5,type:'active',mp:28,cd:14,desc:r=>'10초간 주변 적 최대 5마리를 추적해 0.5초마다 공격력 '+(25+5*r)+'% 피해. 범위 안의 성기사는 공격력·방어력 +'+3*r+'%.'},
- archangel:{name:'대천사 강림',icon:'paladin/arch-icon',min:50,max:1,type:'active',mp:100,cd:60,desc:()=>'15초간 대천사로 변신합니다. 기본 공격으로 공격력 180%의 천상 검기를 발사합니다. 재사용하거나 시간이 다하면 전방에 5초간 심판의 빛이 내려 0.5초마다 공격력 80% 피해를 줍니다.'},
- gungnir:{name:'궁니르',icon:'paladin/gungnir-icon',min:45,max:10,type:'active',mp:40,cd:20,desc:r=>'궁니르를 떨어뜨려 공격력 '+(300+15*(r-1))+'% 피해. 10초 동안 매초 빛의 파동으로 공격력 '+(35+2*(r-1))+'% 피해. 파동에 닿으면 최대 체력 8%를 회복하고 10초간 공격력 +8% (지속시간 갱신).'},
- holyShield:{name:'홀리 쉴드',icon:'paladin/shield-icon',min:35,max:10,type:'active',mp:24,cd:14,desc:r=>'성스러운 방패로 돌진해 공격력 '+(200+10*(r-1))+'% 피해. 이후 10초간 매초 최대 체력의 5% 회복. 초과 회복량은 최대 체력의 15%까지 보호막으로 전환된다.'},
+ holyShard:{name:'성광의 파편',icon:'paladin/shard-icon',min:30,max:18,type:'passive',desc:r=>'스킬 적중 시 빛의 파편을 남긴다. 다음 스킬 적중 시 공격력 '+paladinPercent('holyShard',r)+'% 추가 피해. 최대 체력 +'+holyShardHP(r)+' · 마스터 시 공격력 +10%.'},
+ holyOrb:{name:'성스러운 구슬',icon:'paladin/orb-icon',min:40,max:18,type:'active',mp:80,cd:14,desc:r=>'10초간 주변 적 최대 5마리를 추적해 0.5초마다 공격력 '+paladinPercent('holyOrb',r)+'% 피해. 범위 안의 성기사는 공격력·방어력 +'+paladinPercent('orbBuff',r)+'%.'},
+ archangel:{name:'대천사 강림',icon:'paladin/arch-icon',min:50,max:1,type:'active',freeSP:true,mp:250,cd:60,desc:()=>'15초간 대천사로 변신합니다. 다른 스킬을 사용할 수 없으며 기본 공격으로 공격력 250%의 천상 검기를 발사합니다. 재사용하거나 시간이 다하면 전방에 5초간 심판의 빛이 내려 0.5초마다 공격력 90% 피해를 줍니다.'},
+ gungnir:{name:'궁니르',icon:'paladin/gungnir-icon',min:45,max:18,type:'active',mp:120,cd:20,desc:r=>'궁니르를 떨어뜨려 공격력 '+paladinPercent('gungnir',r)+'% 피해. 10초 동안 매초 빛의 파동으로 공격력 '+paladinPercent('gungnirPulse',r)+'% 피해. 파동에 닿으면 최대 체력 5%를 회복하고 10초간 공격력 +'+paladinPercent('gungnirBuff',r)+'% (지속시간 갱신).'},
+ holyShield:{name:'홀리 쉴드',icon:'paladin/shield-icon',min:35,max:18,type:'active',mp:45,cd:14,desc:r=>'성스러운 방패로 돌진해 공격력 '+paladinPercent('holyShield',r)+'% 피해. 이후 10초간 매초 최대 체력의 5% 회복. 초과 회복량은 최대 체력의 15%까지 보호막으로 전환된다.'},
  bladeRhythm:{name:'검무의 리듬',icon:'blade-dancer/flurry-icon',min:30,max:5,type:'passive',desc:()=>'기본공격 적중 또는 스킬 사용 시 공격력 +1% (최대 20중첩). 마스터 시 공격력 +10%.'},
  hundredFlash:{name:'백섬검무',icon:'blade-dancer/hundred-icon',min:50,max:6,type:'active',mp:150,cd:60,desc:r=>'전방의 고정 지점을 중심으로 10초간 16방위 일섬 100회. 타격당 공격력 '+(16+4*r)+'%, 0.45초 후 검흔 동시 폭발 '+(400+100*r)+'%.'},
  moonGlaive:{name:'월륜비검',icon:'blade-dancer/glaive-icon',min:30,max:1,type:'active',mp:28,cd:12,desc:()=>'대형 블레이드를 던져 5초간 0.25초마다 주변을 벤다. 재입력 시 즉시 분열한다. 폭발 후 본체는 돌아오며 공격하고 추적 칼날 4개는 각각 3회 적중 후 산산이 부서진다.'},
@@ -236,17 +239,17 @@ function machineMasteryRank(){return isMechanic()?p.jobSkills?.machineMastery||0
 function mechanicInstallSeconds(){return 10+machineMasteryRank();}
 function isTanjiro(){return p.job==='water'&&p.secondJob==='tanjiro';}
 function advancementSkills(){if(isTanjiro())return ['waterWhirlpool','waterSeventh','waterBasin','slayerPride','waterRan','waterFlux','hinokamiEnbu'];if(isMechanic())return ['laserArm','clockNest','steamWalker','machineMastery','airship','royalTitan','ragnarok'];if(isHeavyArcher())return ['siegeMode','fiveVolley','lockOn','fragmentBloom','chargeShot','skyBomb','heavyPierce','bombArrow','siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
-const paladinPaidSkills=['holyShard','holyShield','holyOrb','gungnir','archangel'];
+const paladinPaidSkills=['holySword','holyShard','holyShield','holyOrb','gungnir'];
 function darkKnightBudget(){return p.level<30?0:1+3*(Math.min(60,p.level)-30);}
 function advancedBudget(){return Math.max(0,Math.min(60,p.level)-29);}
-function paladinSpent(){return paladinPaidSkills.reduce((sum,id)=>sum+(p.jobSkills[id]||0),0);}
+function paladinSpent(){return paladinPaidSkills.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills?.[id]||0)-(id==='holySword'?1:0)),0);}
 function advancementPoints(){
  if(isTanjiro()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.slayerPride||0)-(p.jobSkills?.waterRan||0)-(p.jobSkills?.hinokamiEnbu||0));
  if(isMechanic()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-machineMasteryRank()-(p.jobSkills?.ragnarok||0));
  if(isHeavyArcher()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-(p.jobSkills?.bombArrow||0)-(p.jobSkills?.siegeMarch||0));
  if(isShadowArcher()&&p.level>=30)return 1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.shadowEnchant||0)-(p.jobSkills?.blackShade||0)-(p.jobSkills?.spiralVolley||0)-(p.jobSkills?.abyssPiercer||0)-(p.jobSkills?.crowStrike||0)-(p.jobSkills?.moonHunt||0)-(p.jobSkills?.shadowLegion||0);
  if(isDarkKnight())return Math.max(0,darkKnightBudget()-darkKnightSkills.reduce((sum,id)=>sum+(id==='abyssJudgment'?0:Math.max(0,(p.jobSkills?.[id]||0)-(id==='crossfire'?1:0))),0));
- if(isPaladin())return Math.max(0,advancedBudget()-paladinSpent());
+ if(isPaladin())return Math.max(0,darkKnightBudget()-paladinSpent());
  if(isBladeDancer()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.bladeRhythm||0)-(p.jobSkills?.spiralDash||0)-(p.jobSkills?.bladeRing||0)-(p.jobSkills?.bladeStep||0)-(p.jobSkills?.moonGlaive||0)-(p.jobSkills?.hundredFlash||0));
  if(isYokai()&&p.level>=30)return Math.max(0,1+3*(p.level-30)-yokaiSkills.reduce((spent,id)=>spent+(id==='foxGather'?0:p.jobSkills?.[id]||0),0));
  if(isScholar()&&p.level>=30)return Math.max(0,Math.min(5,1+3*(p.level-30))-(p.jobSkills?.tailStar||0));
@@ -276,7 +279,7 @@ const activeJobSkills=()=>jobSkillIds().filter(id=>JOB_SKILLS[id].type==='active
 const jobBudget=()=>p.job?1+Math.max(0,Math.min(30,p.level)-10):0;
 const jobPoints=()=>jobBudget()-jobSkillIds().reduce((sum,id)=>sum+(advancementSkills().includes(id)?0:p.jobSkills?.[id]||0),0);
 function druidDewRank(){return isDruid()?Math.min(5,Math.max(0,Number(p.jobSkills?.druidDew)||0)):0;}
-function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+100*holyRank()+100*druidDewRank()+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()&&p.jobSkills?.impactLoad===5?Math.floor(hp*1.2):hp;}
+function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+holyShardHP(holyRank())+100*druidDewRank()+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()&&p.jobSkills?.impactLoad===5?Math.floor(hp*1.2):hp;}
 function druidBondRank(){return isDruid()?Math.max(0,Math.min(5,Math.floor(Number(p.jobSkills?.druidBond)||0))):0;}
 function druidSummonPower(){return basicPower()*(1+.06*druidBondRank());}
 function refreshRan(){
@@ -295,7 +298,7 @@ function prideBonus(){
  const rank=isTanjiro()?p.jobSkills?.slayerPride:0;
  return rank?1+rank*.02+(p.prideStacks===10?.2:0):1;
 }
-function attackPowerMultiplier(){const rank=pistonRank();return prideBonus()*(machineMasteryRank()===5?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===5?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===5?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===5?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function attackPowerMultiplier(){const rank=pistonRank();return prideBonus()*(machineMasteryRank()===5?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===5?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===5?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
 function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()){
@@ -317,12 +320,11 @@ if(isDarkKnight()&&p.level>=30){
  }
 }
 if(isPaladin()&&p.level>=30){
- p.jobSkills.holySword=1;
- let excess=paladinSpent()-advancedBudget();
- for(let i=paladinPaidSkills.length-1;excess>0&&i>=0;i--){
-  const id=paladinPaidSkills[i],trim=Math.min(p.jobSkills[id]||0,excess);
-  p.jobSkills[id]-=trim;
-  excess-=trim;
+ let available=darkKnightBudget();
+ for(const id of paladinPaidSkills){
+  const free=id==='holySword'?1:0,paid=Math.min(Math.max(0,(p.jobSkills[id]||0)-free),available);
+  p.jobSkills[id]=free+paid;
+  available-=paid;
  }
 }
 if(isBladeDancer()&&p.level>=30)p.jobSkills.bladeFlurry=1;

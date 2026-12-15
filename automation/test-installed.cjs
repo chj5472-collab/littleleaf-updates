@@ -702,6 +702,39 @@ async function verify(executablePath) {
       }
     });
     console.log('PASS: 48 knight frames and 12/12/24 impact frames, both cut-ins and audio, two sword hits and stronger ground slam.');
+    await page.evaluate(() => {
+      p.job='warrior';p.secondJob='paladin';p.equipment.weapon='swordShield';p.level=60;
+      p.jobSkills={holySword:1,archangel:1};
+      if(advancementPoints()!==91||!JOB_SKILLS.archangel.freeSP)throw Error('Paladin free skill SP');
+      const ranges={holySword:[80,120],holyShard:[80,150],holyShield:[250,350],holyOrb:[40,70],orbBuff:[3,15],gungnir:[400,550],gungnirPulse:[150,250],gungnirBuff:[10,20]};
+      for(const [id,[lo,hi]] of Object.entries(ranges)){
+        const skill=id==='orbBuff'?'holyOrb':id==='gungnirPulse'||id==='gungnirBuff'?'gungnir':id;
+        if(paladinPercent(id,1)!==lo||paladinPercent(id,JOB_SKILLS[skill].max)!==hi)throw Error('Paladin skill growth: '+id);
+      }
+      const baseHP=maxHP();
+      for(const id of paladinPaidSkills)p.jobSkills[id]=JOB_SKILLS[id].max;
+      if(advancementPoints()!==0||maxHP()-baseHP!==500)throw Error('Paladin max SP or HP');
+      for(const [id,mp] of Object.entries({holySword:20,holyShield:45,holyOrb:80,gungnir:120,archangel:250})){
+        if(JOB_SKILLS[id].mp!==mp)throw Error('Paladin MP: '+id);
+      }
+      if(JOB_SKILLS.holySword.cd!==2)throw Error('Holy Sword CD');
+      resetHoly();p.x=750;p.y=GROUND;p.vy=0;p.dir=1;p.hp=maxHP()*.5;p.mp=500;
+      action=null;cool=0;jobCooldowns={};mobs=[];
+      holyState.ticks=10;holyState.clock=.25;hud();
+      const badge=$('holyShieldBuffBadge');
+      if(badge.hidden||badge.querySelector('b').textContent!=='10'||badge.style.getPropertyValue('--elapsed')!=='9deg')throw Error('Holy Shield buff timer');
+      holyState.ticks=0;hud();if(!badge.hidden)throw Error('Holy Shield timer expiry');
+      arch.remaining=15;
+      for(const id of ['holySword','holyShield','holyOrb','gungnir','doubleAttack'])if(castJobSkill(id))throw Error('Archangel must block '+id);
+      beginAttack('punch');beginAttack('rock');highJump();
+      if(p.mp!==500||action||p.vy!==0)throw Error('Archangel adventurer skill blocked');
+      const power=basicPower();releaseCelestialWave({dir:1});
+      if(Math.abs(arch.waves.at(-1).power-power*2.5)>.00001)throw Error('Celestial Wave damage');
+      finishArchangel();
+      if(arch.remaining||Math.abs(arch.rain.power-power*.9)>.00001)throw Error('Judgment Light damage');
+      resetHoly();
+    });
+    console.log('PASS: Paladin 91 paid SP, free ultimate, growth endpoints, MP, HP, shield buff timer and Archangel skill restriction.');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();
