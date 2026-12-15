@@ -592,7 +592,7 @@ async function verify(executablePath) {
     });
     console.log('PASS: both Breaker ultimate sheets, shortcut, four impacts, wire landing and final eruption.');
     await page.evaluate(async () => {
-      for(const id of ['male-roar','female-roar','roar-spirit','roar-icon']){
+      for(const id of ['male-roar','female-roar','roar-cast-12','roar-range-12','roar-icon']){
         const img=new Image();img.src='assets/dark-knight/'+id+'.webp';await img.decode();
       }
       p.job='warrior';p.secondJob='darkKnight';p.equipment.weapon='greatsword';
@@ -604,7 +604,7 @@ async function verify(executablePath) {
       if(!castJobSkill('deathRoar'))throw Error('Roar cast');
       function checkRoarHits(n){
         for(let i=0;i<mobs.length;i++){
-          const expected=100000-(i>=1&&i<=6?n*base*3.3:0);
+          const expected=100000-(i>=1&&i<=6?n*base*3.21:0);
           if(Math.abs(mobs[i].hp-expected)>.00001)throw Error('Roar targets or hit count '+n+' / '+i);
         }
       }
@@ -612,7 +612,7 @@ async function verify(executablePath) {
       for(const [t,n] of [[.19,1],[.20,2],[.39,2],[.40,3],[.55,3]]){
         action.elapsed=roarOnset+t;advanceRoar(action);checkRoarHits(n);
       }
-      if(soulTimers.length!==20||Math.abs(basicPower()/base-1.44)>.00001)throw Error('Roar full souls and attack buff');
+      if(soulTimers.length!==20||Math.abs(basicPower()/base-1.308)>.00001)throw Error('Roar full souls and attack buff');
       updateSouls(10);
       if(soulTimers.length!==20||Math.abs(basicPower()/base-1.2)>.00001)throw Error('Roar buff expiry');
     });
@@ -628,7 +628,7 @@ async function verify(executablePath) {
         action=null;cool=0;jobCooldowns={};jobEvents=[];jobFX=[];soulTimers=[];roarBuffTime=0;
         mobs=[120,440,-360,950].map(dx=>Object.assign(spawn(p.x+dx*dir),{x:p.x+dx*dir,y:p.y,alive:true,hp:100000,maxHP:100000}));
         mobs[1].base=mobs[1].y=p.y-180;
-        const amount=basicPower()*2.5;
+        const amount=basicPower()*2;
         if(!castJobSkill('spectralCavalry'))throw Error('Cavalry cast');
         action.elapsed=action.impactAt;applyHit(action);
         if(jobFX.length!==3||jobFX.some((f,i)=>f.age!==-i*.32||(f.x-p.x)*dir>=0))throw Error('Cavalry portal or stagger');
@@ -650,7 +650,7 @@ async function verify(executablePath) {
           if(track.duration<2.9||!track.getChannelData(0).some(v=>Math.abs(v)>.01))throw Error('Judgment cut-in audio');
         }finally{await audio.close();}
         custom.gender=gender;p.dir=gender==='male'?1:-1;p.x=800;p.y=GROUND;p.vy=0;
-        p.mp=300;p.jobSkills.abyssJudgment=6;action=null;cool=0;jobCooldowns={};soulTimers=[];
+        p.mp=300;p.jobSkills.abyssJudgment=1;action=null;cool=0;jobCooldowns={};soulTimers=[];
         mobs=[170,-350,700].map(dx=>Object.assign(spawn(p.x+dx*p.dir),{x:p.x+dx*p.dir,y:p.y,hp:100000,maxHP:100000,alive:true,king:false}));
         if(!castJobSkill('abyssJudgment'))throw Error('Judgment cast');
         const a=action,clip=$('spiritCutin');

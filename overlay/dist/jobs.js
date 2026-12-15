@@ -6,7 +6,7 @@ function setFirstJob(id){
  p.secondJob=null;
 }
 function advanceJob(id){if(!started||p.level<10||p.job||!JOBS[id]||menuOpen!=='mentor'||selectedJob!==id||nearbyMentor()!==id)return false;setFirstJob(id);p.hp=maxHP();p.mp=maxMP();jobCooldowns={};jobEvents=[];jobFX=[];guardTime=0;selectedJob=null;skillTab='job';closeMenu();advancementStarted=performance.now();prepareChangedPlayerArt();save();refreshMenus();hud();msg(JOBS[id].name+' 전직 완료 · 직업 SP +1 · 인벤토리에 장비 지급');return true;}
-function learnJobSkill(id){const def=JOB_SKILLS[id];if(!started||!p.job||!jobSkillIds().includes(id)||!def||p.level<qiRequiredLevel(id,(p.jobSkills[id]||0)+1)||(advancementSkills().includes(id)?advancementPoints():jobPoints())<1||p.jobSkills[id]>=def.max)return false;const oldHP=maxHP(),oldMP=maxMP();p.jobSkills[id]=(p.jobSkills[id]||0)+1;if(p.jobSkills[id]===1)learnedQuickSkill(id);p.hp=Math.min(maxHP(),p.hp+maxHP()-oldHP);p.mp=Math.min(maxMP(),p.mp+maxMP()-oldMP);save();refreshMenus();hud();return true;}
+function learnJobSkill(id){const def=JOB_SKILLS[id];if(!started||!p.job||!jobSkillIds().includes(id)||!def||def.questOnly||p.level<qiRequiredLevel(id,(p.jobSkills[id]||0)+1)||(advancementSkills().includes(id)?advancementPoints():jobPoints())<1||p.jobSkills[id]>=def.max)return false;const oldHP=maxHP(),oldMP=maxMP();p.jobSkills[id]=(p.jobSkills[id]||0)+1;if(p.jobSkills[id]===1)learnedQuickSkill(id);p.hp=Math.min(maxHP(),p.hp+maxHP()-oldHP);p.mp=Math.min(maxMP(),p.mp+maxMP()-oldMP);save();refreshMenus();hud();return true;}
 function useJobSlot(index){const id=activeJobSkills()[index];if(id)castJobSkill(id);else if(!p.job)msg('Lv.10부터 파란 포탈 너머의 교관에게 전직할 수 있어요.');}
 function drawShadeFrame(view,frame,x,y,size){
  const image=portraitLayer(view,'shadow-archer');
@@ -258,7 +258,7 @@ function advanceApparition(f,dt){
 }
 function offerSoul(mob){
  const rank=soulRank();
- if(!rank||Math.random()>=rank*16/100)return;
+ if(!rank||Math.random()>=darkSkillPercent('soulHarvest',rank)/100)return;
  soulDrops.push({x:mob.x,y:mob.y-30,age:0});
  leafSound.play('soulDrop');
 }
@@ -511,7 +511,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='abyssJudgment'){
   const power=action.soulPower??basicPower();
   Object.assign(action,{duration:3,hit:true,cutin:true,wait:0,originX:p.x,originY:p.y,
-   slashDamage:power*(220+40*rank)/100,slamDamage:power*(650+110*rank)/100});
+   slashDamage:power*4.6,slamDamage:power*13.1});
   playUltimateCutin(action,'assets/dark-knight/'+(custom.gender==='female'?'female':'male')+'-judgment.mp4');
   return true;
  }
@@ -520,14 +520,14 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   const targets=mobs.filter(m=>m.alive).map(m=>({m,distance:Math.hypot(m.x-p.x,m.y-p.y)}))
    .filter(v=>v.distance<=roarRadius).sort((a,b)=>a.distance-b.distance).slice(0,6).map(v=>v.m);
   Object.assign(action,{duration:1.12,elapsed:roarOnset,hit:true,originX:p.x,originY:p.y,
-   targets,roarHits:0,amount:basicPower()*(1.8+.3*rank)});
+   targets,roarHits:0,amount:basicPower()*darkSkillPercent('deathRoar',rank)/100});
   leafSound.play('deathRoar');advanceRoar(action);
   soulTimers=Array(20).fill(30);roarBuffTime=10;
   floats.push({x:p.x,y:p.y-108,t:1,txt:'공격력 증가 · 영혼 20',color:'#85dfff'});
   return true;
  }
  if(id==='shadowBlade'){
-  Object.assign(action,{hit:true,duration:1.12,victims:bladeTargets.map(m=>({m,x:m.x,y:m.y})),amount:(action.soulPower??basicPower())*3.5});
+  Object.assign(action,{hit:true,duration:1.12,victims:bladeTargets.map(m=>({m,x:m.x,y:m.y})),amount:(action.soulPower??basicPower())*darkSkillPercent('shadowBlade',rank)/100});
   return true;
  }
  if(id==='abyssGrasp'){
@@ -760,12 +760,12 @@ function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=a.soulPower??b
   for(let i=0;i<3;i++){
    const delay=i*.32;
    jobFX.push({kind:id,x:x-dir*150,y,dir,age:-delay,life:cavalryEnd+delay,
-    max:cavalryEnd+delay,amount:power*2.5,struck:new Set()});
+    max:cavalryEnd+delay,amount:power*darkSkillPercent('spectralCavalry',r)/100,struck:new Set()});
   }
   return;
  }
  if(id==='crossfire'){
-  jobFX.push({kind:id,empowered:!!a.soulPower,x:x+dir*crossfireStartOffset,y:y-65,dir,life:.85,max:.85,targets:new Set(),amount:power*2.6});
+  jobFX.push({kind:id,empowered:!!a.soulPower,x:x+dir*crossfireStartOffset,y:y-65,dir,life:.85,max:.85,targets:new Set(),amount:power*darkSkillPercent('crossfire',r)/100});
   leafSound.play('crossfireRelease');
   return;
  }
@@ -907,7 +907,7 @@ function startGrasp(a,targets,rank){
  a.fromX=far.x;a.fromY=far.base??far.y;
  a.toX=Math.max(40,Math.min(WORLD-40,p.x+a.dir*58));
  a.toY=Math.min(GROUND,...platforms.filter(b=>a.toX>=b.x&&a.toX<=b.x+b.w&&b.y>=p.y-2).map(b=>b.y));
- a.amount=(a.soulPower??basicPower())*(.4+.1*rank);
+ a.amount=(a.soulPower??basicPower())*darkSkillPercent('abyssGrasp',rank)/100;
  leafSound.play('graspRise');
 }
 function graspFrame(t){
@@ -1151,19 +1151,20 @@ function advanceRoar(a){
 function drawRoar(){
  const casting=action?.kind==='deathRoar';
  if(!casting&&(!isDarkKnight()||roarBuffTime<=0))return;
- const image=portraitLayer('roar-spirit','dark-knight');
- const frame=casting?Math.min(7,Math.floor(action.elapsed/.14)):7;
+ const age=casting?Math.max(0,action.elapsed-roarOnset):0;
+ // Four frames per impact, with the final frame held through recovery.
+ const frame=casting?Math.min(11,Math.floor((age+.0000001)*4/roarInterval)):11;
+ const sx=frame%4*400,sy=Math.floor(frame/4)*400;
+ if(casting){
+  const ring=portraitLayer('roar-range-12','dark-knight'),diameter=roarRadius*2*400/365;
+  if(ring.naturalWidth)ctx.drawImage(ring,sx,sy,400,400,action.originX-diameter/2,action.originY-diameter/2,diameter,diameter);
+ }
+ const image=portraitLayer('roar-cast-12','dark-knight');
+ if(!image.naturalWidth)return;
  const size=casting?290:88;
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(casting?action.dir:p.dir,1);
  if(!casting)ctx.globalAlpha=Math.min(1,roarBuffTime)*(.48+.08*Math.sin(time*5));
- if(image.naturalWidth)ctx.drawImage(image,frame*256,0,256,256,-size/2,-size*.88,size,size);
- if(casting){
-  const t=Math.max(0,Math.min(1,(action.elapsed-roarOnset-(action.roarHits-1)*roarInterval)/roarInterval));
-  ctx.translate((action.originX-p.x)*action.dir,action.originY-p.y);
-  ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle='#77dfff';ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(0,0,roarRadius,0,Math.PI*2);ctx.stroke();
-  ctx.fillStyle='rgba(75,173,255,.10)';ctx.fill();
- }
+ ctx.drawImage(image,sx,sy,400,400,-size/2,-size*.88,size,size);
  ctx.restore();
 }
 function drawJobCombat(){

@@ -241,14 +241,14 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "5142352729848ee78e0a29cc09e5f2dd787f21b0f30198ac6f37f17e6b866694",
+  "dist/game.js": "ffed48552e1f28d4696c236127abe376ddf33cb8f65254ebb031a6474f09b02d",
   "dist/index.html": "1defc5ee88accd06b75a9f01dbd504f6eb1bdad338b4b9c460220530533a9e61",
-  "dist/jobs-data.js": "3141f1e8edf058587770df5b542b0575c294ebb35a7e39f121b65975a0d9751c",
-  "dist/jobs.js": "3d2c7ef7e79cf1835994c574993f7efd190be517662d2129821fbf4819f16350",
+  "dist/jobs-data.js": "6659ace17a6e3202ae4091db7c82e7fcc330410ae2fe121d76fe0e78b01c0112",
+  "dist/jobs.js": "539c8d0154d42422ae85ae092a2b996c21418fe6cf190b8ca75b60cac6d105bd",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "0976f424a58b81c3d1a8ce709b3583cea3c23178fb6b06151f35ac54c01ddff6",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
-  "dist/ui.js": "d1d9a7a3c2007a734a539f634920bcf27608a5ebaa3da41630e1ffe894921ff9",
+  "dist/ui.js": "982c065ef4077e93ee8cdfe6e206009d45503d303ae2eab01ca85f20de0d7fbc",
   "dist/assets/elemental-master/female-elementalVortex.webp": "EB0F105A712472D1FD486B377C01AD76E4EB4EED563086918AE1BD12DE8A77AF",
   "dist/assets/elemental-master/female-vortex-cutin.mp4": "17D76D1AFDA09B02824B83DCADA034A59A0AEA853A769262D27F83DC83CE550C",
   "dist/assets/elemental-master/icon-vortex.webp": "87A69863D0633824D5A452738CD12B067651A82BBE9CF04DFF680FF0C4A23704",
@@ -1006,5 +1006,7 @@
   "dist/assets/audio/enbuJump-dialogue.mp3": "cd8d8643bb53c9b776056b42e17ab7bcb43a85c74ee13b6cac40db957a2ecc6f",
   "dist/assets/audio/enbuDive-dialogue.mp3": "67e45dc68bf9f8e9ecbf79b55cbbae12defbc7eb5a4fc56d16a0150309c52260",
   "dist/assets/audio/enbu-flame.mp3": "b88611e1fe116fa26d08c20f5a4cf9fbc5c472acb192af1759ea1f83e6654abc",
-  "dist/assets/water/basin-takeoff.webp": "ee8f336378734416e22e7b3af7512c74c1b0edff986c77293e47cc8fa8981cc2"
+  "dist/assets/water/basin-takeoff.webp": "ee8f336378734416e22e7b3af7512c74c1b0edff986c77293e47cc8fa8981cc2",
+  "dist/assets/dark-knight/roar-cast-12.webp": "f53f71ad326937e4b99185df8dfa665d2ef26a26c7d987d5ad5709521238f623",
+  "dist/assets/dark-knight/roar-range-12.webp": "bcc23fc0152c0526e928221e60848b87fff8bf3fb1f83ba452b65e5f3e0a8e41"
 }

@@ -1519,7 +1519,7 @@ function hud(){
   seconds.hidden=!active;
   if(active&&seconds.textContent!==remaining)seconds.textContent=remaining;
   tempo.classList.toggle('active',active);
-  const label=rhythmRank()?'검무의 리듬 '+count+'/20 · 공격력 +'+rhythmBonus()+'%':soul?'영혼 수확 '+count+'/20 · 공격력 +'+(soulTimers.length+(soul===5?10:0))+'%':piston?'피스톤 드라이브 '+count+'/20 · 공격력 +'+(pistonStacks+(piston===5?10:0))+'%':'카드 템포 '+count+'/10'+(active?' · 공속 '+Math.round(cardTempoSpeed()*100)+'% · '+remaining:'');
+  const label=rhythmRank()?'검무의 리듬 '+count+'/20 · 공격력 +'+rhythmBonus()+'%':soul?'영혼 수확 '+count+'/20 · 공격력 +'+(soulTimers.length+(soul===JOB_SKILLS.soulHarvest.max?10:0))+'%':piston?'피스톤 드라이브 '+count+'/20 · 공격력 +'+(pistonStacks+(piston===5?10:0))+'%':'카드 템포 '+count+'/10'+(active?' · 공속 '+Math.round(cardTempoSpeed()*100)+'% · '+remaining:'');
   if(tempo.title!==label){tempo.title=label;tempo.setAttribute('aria-label',label);}
  }
  const timer=$('energyPalmTimer');
