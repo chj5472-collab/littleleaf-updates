@@ -1045,6 +1045,7 @@ function drawPaladin(g,x,y,scale,walk,pose){
 }
 function drawFieldWarrior(g,x,y,scale,walk,pose){
  if(isPaladin()&&drawArchangel(g,x,y,scale,pose))return;
+ if(isPaladin()&&(pose?.kind==='holyRevelation'||pose?.kind==='holyRevelationSlam'||pose?.kind==='holyRevelationGather')&&drawRevelationPose(g,x,y,scale,pose))return;
  if((pose?.kind==='holySword'||pose?.kind==='holyShield'||pose?.kind==='holyOrb'||pose?.kind==='gungnir')&&drawHolyPose(g,x,y,scale,pose))return;
  if(isPaladin()&&(!pose||pose.paladinAttack||pose.kind==='punch'||pose.kind==='rock')&&drawPaladin(g,x,y,scale,walk,pose))return;
  if(pose?.kind==='hundredFlash'){drawHundredBody(g,x,y,scale,pose);return;}

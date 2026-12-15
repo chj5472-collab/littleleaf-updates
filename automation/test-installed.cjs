@@ -714,7 +714,7 @@ async function verify(executablePath) {
       const baseHP=maxHP();
       for(const id of paladinPaidSkills)p.jobSkills[id]=JOB_SKILLS[id].max;
       if(advancementPoints()!==0||maxHP()-baseHP!==500)throw Error('Paladin max SP or HP');
-      for(const [id,mp] of Object.entries({holySword:20,holyShield:45,holyOrb:80,gungnir:120,archangel:250})){
+      for(const [id,mp] of Object.entries({holySword:20,holyShield:45,holyOrb:80,gungnir:120,holyRevelation:160,archangel:250})){
         if(JOB_SKILLS[id].mp!==mp)throw Error('Paladin MP: '+id);
       }
       if(JOB_SKILLS.holySword.cd!==2)throw Error('Holy Sword CD');
@@ -724,8 +724,11 @@ async function verify(executablePath) {
       const badge=$('holyShieldBuffBadge');
       if(badge.hidden||badge.querySelector('b').textContent!=='10'||badge.style.getPropertyValue('--elapsed')!=='9deg')throw Error('Holy Shield buff timer');
       holyState.ticks=0;hud();if(!badge.hidden)throw Error('Holy Shield timer expiry');
+      if(!castJobSkill('holyRevelation')||p.mp!==340||action?.kind!=='holyRevelation')throw Error('Revelation initial cast');
+      if(!castJobSkill('holyRevelation')||p.mp!==340||!holyState.revelation.requested)throw Error('Revelation free recast');
+      resetHoly();action=null;p.mp=500;jobCooldowns={};
       arch.remaining=15;
-      for(const id of ['holySword','holyShield','holyOrb','gungnir','doubleAttack'])if(castJobSkill(id))throw Error('Archangel must block '+id);
+      for(const id of ['holySword','holyShield','holyOrb','gungnir','holyRevelation','doubleAttack'])if(castJobSkill(id))throw Error('Archangel must block '+id);
       beginAttack('punch');beginAttack('rock');highJump();
       if(p.mp!==500||action||p.vy!==0)throw Error('Archangel adventurer skill blocked');
       const power=basicPower();releaseCelestialWave({dir:1});

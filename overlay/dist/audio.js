@@ -384,6 +384,30 @@ const leafSound=(()=>{
   case 'archFade':
    for(const [i,n] of [86,79,74,67].entries())tone(n,at+i*.085,.60,.026,'sine',effects,.025);
    return;
+  case 'revelationSummon':
+   lowImpact(at,.38,145,62,.14);
+   for(const [i,n] of [60,67,72,76,79,84,88,91].entries())tone(n,at+i*.055,.36,.040,'triangle',effects,.018);
+   noiseBurst(at+.10,.40,900,.12,'bandpass',.07,3600,1400);return;
+  case 'revelationLaunch':
+   noiseBurst(at,.26,1400,.22,'bandpass',.03,6800,1750);
+   for(let i=0;i<6;i++)tone(79+i*2,at+i*.032,.19,.027,'sine',effects,.007);return;
+  case 'revelationCut':
+   noiseBurst(at,.075,2900,.16,'bandpass',.008,5500,1250);
+   lowImpact(at+.008,.085,240,108,.11);
+   tone(91,at+.004,.09,.018,'triangle',effects,.004);return;
+  case 'revelationGather':
+   for(let i=0;i<8;i++)tone(55+i*4,at+i*.066,.30,.041,'triangle',effects,.015);
+   noiseBurst(at,.48,500,.19,'bandpass',.16,3600,1850);return;
+  case 'revelationWind':
+   lowImpact(at,.47,125,45,.16);
+   noiseBurst(at+.23,.42,380,.26,'bandpass',.12,3600,350);
+   tone(72,at+.17,.40,.045,'sine',effects,.045);return;
+  case 'revelationImpact':
+   lowImpact(at,.68,190,29,.44);
+   noiseBurst(at,.42,1400,.32,'lowpass',.007,6500,280);
+   lowImpact(at+.035,.4,480,75,.18);
+   for(const [i,n] of [55,62,67,74,79,86,91].entries())tone(n,at+i*.037,.75,.042,'triangle',effects,.014);
+   for(let i=0;i<5;i++)noiseBurst(at+.15+i*.065,.045,2800+i*230,.065,'highpass');return;
   case 'gungnirCall':
    for(const [i,n] of [55,67,74,79].entries())tone(n,at+i*.047,.45,.034,'triangle',effects,.025);
    return;

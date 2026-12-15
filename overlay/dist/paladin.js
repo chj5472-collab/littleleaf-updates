@@ -3,7 +3,7 @@ const holyAttackScale=2;
 const holyState={barrier:0,ticks:0,clock:0,serial:0,casts:new Map(),bursts:[],gungnir:null,gungnirBuffUntil:0,gungnirBuff:0};
 function resetHoly(){
  arch.remaining=0;arch.rain=null;arch.waves.length=0;
- Object.assign(holyState,{orb:null,gungnir:null,gungnirBuffUntil:0,gungnirBuff:0,barrier:0,ticks:0,clock:0,serial:0});
+ Object.assign(holyState,{revelation:null,orb:null,gungnir:null,gungnirBuffUntil:0,gungnirBuff:0,barrier:0,ticks:0,clock:0,serial:0});
  holyState.casts.clear();holyState.bursts.length=0;
 }
 function beginHolyCast(a){
@@ -74,6 +74,7 @@ function advanceHoly(a,previous){
 }
 function tickHoly(dt){
  if(holyState.barrier>0)holyState.barrier=Math.min(holyState.barrier,maxHP()*.15);
+ tickRevelation(dt);
  tickHolyOrb(dt);
  tickGungnir(dt);
  tickArchangel(dt);
@@ -110,6 +111,7 @@ function drawHolyPose(g,x,y,scale,a){
  return true;
 }
 function drawHolyWorld(g){
+ drawRevelationWorld(g);
  drawHolyOrb(g);
  drawGungnir(g);
  drawArchangelWorld(g);
@@ -477,3 +479,4 @@ function drawArchangelWorld(g){
  }
  g.restore();
 }
+

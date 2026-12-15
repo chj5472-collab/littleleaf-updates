@@ -291,6 +291,7 @@ function empowerWithSouls(a){
 }
 function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(isPaladin()&&arch.remaining>0&&id!=='archangel')return false;
+ if(id==='holyRevelation'&&started&&!menuOpen&&rank&&isPaladin()&&p.hp>0&&revelationRecall())return true;
  if(id==='siegeMode'&&started&&!menuOpen&&(action?.kind===id||action?.resumeSiege)){action=null;msg('시즈모드 해제');return true;}
  if(id==='shadowLegion'&&started&&!menuOpen&&rank&&isShadowArcher()&&p.hp>0){
   const legion=projectiles.find(r=>r.kind===id&&r.phase==='hunt');
@@ -335,6 +336,10 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(!started||menuOpen||(action&&!canChain&&!((id==='fiveVolley'||id==='lockOn'||id==='fragmentBloom'||id==='chargeShot'||id==='skyBomb'||id==='siegeMarch')&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
+ if(id==='holyRevelation'){
+  if(!isPaladin()||p.hp<=0||holyState.revelation)return false;
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;beginRevelation();save();return true;
+ }
  if(id==='ragnarok'){
   if(!isMechanic()||p.vy!==0||p.hp<=0||p.equipment.weapon!=='crossbow')return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;

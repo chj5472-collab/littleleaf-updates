@@ -121,7 +121,7 @@ function chooseAdvancement(id){
  else if(isMechanic()){Object.assign(p.jobSkills,{laserArm:1,clockNest:1,steamWalker:1,airship:1,royalTitan:1});p.equipment={...p.equipment,weapon:'crossbow'};}
  else if(isHeavyArcher()){Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,skyBomb:1,bombArrow:0});p.equipment={...p.equipment,weapon:'longbow'};}
  else if(isShadowArcher()){p.jobSkills.shadowStep=1;p.equipment={...p.equipment,weapon:'shortbow'};}
- else if(isPaladin()){Object.assign(p.jobSkills,{holySword:1,holyShard:0,holyShield:0,holyOrb:0,gungnir:0,archangel:0});p.equipment={...p.equipment,weapon:'swordShield'};}
+ else if(isPaladin()){Object.assign(p.jobSkills,{holySword:1,holyShard:0,holyShield:0,holyOrb:0,gungnir:0,holyRevelation:0,archangel:0});p.equipment={...p.equipment,weapon:'swordShield'};}
  else if(isBladeDancer()){p.jobSkills.bladeFlurry=1;p.equipment={...p.equipment,weapon:'dualBlades'};}
  else if(isElementalMaster()){p.equipment={...p.equipment,weapon:'distanceStaff'};p.burstIndex=0;resetSeasonCrown();for(const id of elementalSkills)p.jobSkills[id]=0;}
   else if(isDruid()){p.equipment={...p.equipment,weapon:'staff'};for(const id of druidSkills)p.jobSkills[id]=0;resetSeasonCrown();resetDruidState();resetDruidGarden();resetDruidLink();}
@@ -175,7 +175,7 @@ function refreshJobPanel(){
  $('tabQigong').textContent=currentJobName(p);
  $('tabQigong').classList.toggle('active',second);
  $('jobSpLabel').hidden=false;$('jobSpNote').hidden=false;
- $('jobSpNote').textContent=second?currentJobName(p)+(isPaladin()?' SP · 전직 시 1 SP · Lv.31–60 매 레벨 1 SP · 총 31 SP':' SP · 전직 시 1 SP · Lv.31–60 매 레벨 3 SP · 총 91 SP'):'전직 1 SP + Lv.11–30 매 레벨 1 SP = 총 21 SP';
+ $('jobSpNote').textContent=second?currentJobName(p)+(isPaladin()?' SP · 전직 시 1 SP · Lv.31–60 매 레벨 3 SP · 총 91 SP':' SP · 전직 시 1 SP · Lv.31–60 매 레벨 3 SP · 총 91 SP'):'전직 1 SP + Lv.11–30 매 레벨 1 SP = 총 21 SP';
  $('adventurerPane').hidden=skillTab!=='adventurer';$('jobPane').hidden=skillTab==='adventurer';$('tabAdventurer').classList.toggle('active',skillTab==='adventurer');$('tabJob').classList.toggle('active',skillTab==='job');$('tabJob').textContent=p.job?JOBS[p.job].name:'전직';$('jobChoice').hidden=!!p.job;$('jobLearned').hidden=!p.job;
  if(!p.job)return;
  const job=JOBS[p.job];$('jobLevelLabel').textContent=(second?currentJobName(p):job.name)+' · Lv.'+p.level;$('jobSpCount').textContent=second?advancementPoints():jobPoints();$('equipmentInfo').textContent='무기 · '+(equippedWeapon()?.name??'미장착')+' / 방어구 · '+(p.equipment.armor?currentArmor():'미장착');
@@ -546,10 +546,11 @@ function updateExtraSlots(){
   if(path&&img.getAttribute('src')!==path)img.src=path;
   img.hidden=!path;
   const orbit=legacy==='cardOrbit'&&projectiles.find(r=>r.kind==='orbitDeck'&&r.life>0);
+  const revelationReady=legacy==='holyRevelation'&&['summon','hunt'].includes(holyState.revelation?.phase);
   const cd=job?jobCooldowns[legacy]:legacy==='rock'?rockCool:legacy==='punch'?skillCool:legacy==='highJump'?jumpCool:0;
   const locked=(job||SKILLS[legacy])&&!canEquipQuick(legacy);
   b.classList.toggle('locked',Boolean(locked));
-  b.querySelector('.slot-state').textContent=orbit?'일제 '+orbit.slots.length:cd>0?cd.toFixed(1):locked?'·':'';
+  b.querySelector('.slot-state').textContent=revelationReady?'회수':orbit?'일제 '+orbit.slots.length:cd>0?cd.toFixed(1):locked?'·':'';
   b.querySelector('.slot-rank').textContent=legacy==='spiralDash'?spiralCharges()+'/3':legacy==='potion'?p.potions:'';
   b.title=(job?JOB_SKILLS[legacy].name:ACTION_NAMES[legacy]||'빈 슬롯')+' · '+keyName(code);
   b.setAttribute('aria-label',b.title);
