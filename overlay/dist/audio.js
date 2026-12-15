@@ -3,7 +3,8 @@
 const leafSound=(()=>{
  const defaults={master:10,music:10,effects:10,dialogue:10};
  let prefs={...defaults},ctx,master,music,effects,clock,step=0,next=0,theme='forest',fieldTheme=theme;
- let skillDialogue=true,dialogueBus;
+ let skillDialogue=true,dialogueBus,tanjiroAdvancedDialogueBus;
+ const tanjiroAdvancedVoices=new Set(['basinVoice','whirlpoolVoice','seventhVoice','fluxStartVoice','fluxSeventhVoice','enbuJumpVoice','enbuDiveVoice']);
  let lastMusic=10;
  const level=n=>Math.max(0,Math.min(10,Math.round(n)));
  try{
@@ -128,6 +129,9 @@ const leafSound=(()=>{
     dialogueBus=ctx.createGain();
     dialogueBus.gain.value=dialogueGain();
     dialogueBus.connect(effects);
+    tanjiroAdvancedDialogueBus=ctx.createGain();
+    tanjiroAdvancedDialogueBus.gain.value=.5;
+    tanjiroAdvancedDialogueBus.connect(dialogueBus);
     for(const part of ['surface-dialogue','surface-splash','wheel-dialogue','wheel-splash','dance-dialogue','dance-splash','rain-dialogue','tide-dialogue','tide-splash','tide-wash','basin-dialogue','whirlpool-dialogue','seventh-dialogue','fluxStart-dialogue','fluxSeventh-dialogue','enbuJump-dialogue','enbuDive-dialogue','enbu-flame'])loadWaterClip(part);
     ctx.addEventListener('statechange',()=>document.dispatchEvent(new Event('leaf-audio-state')));
    }
@@ -914,7 +918,8 @@ const leafSound=(()=>{
     const elapsed=ctx.currentTime-at;
     if(elapsed>=buffer.duration)return;
     const source=ctx.createBufferSource();
-    source.buffer=buffer;source.connect(spoken?dialogueBus:effects);source.start(ctx.currentTime,elapsed);
+    const voiceBus=tanjiroAdvancedVoices.has(name)?tanjiroAdvancedDialogueBus:dialogueBus;
+    source.buffer=buffer;source.connect(spoken?voiceBus:effects);source.start(ctx.currentTime,elapsed);
    });
    return;
   }
