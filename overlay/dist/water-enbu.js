@@ -27,8 +27,9 @@ function startEnbu(cast){
  const landing=onFloor(p.x+cast.dir*90);
  Object.assign(cast,{duration:enbuDuration,hit:true,originX:p.x,groundY:p.y,landing,
   endX:onFloor(landing+cast.dir*48),backX:bound(p.x-cast.dir*150),
-  height:Math.min(315,Math.max(28,p.y-78)),power:basicPower()*18,struck:false,frame:0});
+  height:Math.min(315,Math.max(28,p.y-78)),power:basicPower()*18,cutin:true,wait:0,targets:null,pulses:0,frame:0});
  p.vy=0;
+ playUltimateCutin(cast,'assets/water/enbu-cutin.mp4');
 }
 function enbuPosition(c,t){
  const progress=(start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)));
@@ -60,16 +61,25 @@ function advanceEnbu(cast,previous){
  for(const [i,sound] of [[2,'surfaceSplash'],[11,'wheelSplash'],[17,'greatswordSwing'],[20,'adventurerRockHit']]){
   if(previous<enbuAt(i)&&cast.elapsed>=enbuAt(i))leafSound.play(sound);
  }
- if(cast.frame<20||cast.struck)return;
- cast.struck=true;
- const impactX=cast.landing,unitX=1.28,unitY=enbuFinishHeight(cast);
- for(const m of mobs){
-  if(!m.alive)continue;
-  const h=monsterHitHeight(m),half=monsterHitHalfWidth(m,h)/unitX;
-  const x=462+(m.x-impactX)*-cast.dir/unitX,y=689+(m.y-cast.groundY)/unitY;
-  if(enbuHitBands.some(([l,t,r,b])=>x+half>=l&&x-half<=r&&y>=t&&y-h/unitY<=b))
-   damageMob(m,cast.kind,cast.dir,cast.power,0,false);
+ if(cast.frame<20||cast.pulses===8)return;
+ if(!cast.targets)cast.targets=enbuTargets(cast);
+ const elapsed=cast.elapsed-enbuAt(20);
+ while(cast.pulses<8&&elapsed>=cast.pulses*.5/7){
+  const offset=(cast.pulses%4)*14;
+  cast.pulses++;
+  for(const m of cast.targets){
+   if(m.alive)damageMob(m,cast.kind,cast.dir,cast.power/8,0,false,offset);
+  }
  }
+}
+function enbuTargets(cast){
+ const unitX=1.28,unitY=enbuFinishHeight(cast);
+ return mobs.filter(m=>{
+  if(!m.alive)return false;
+  const h=monsterHitHeight(m),half=monsterHitHalfWidth(m,h)/unitX;
+  const x=462+(m.x-cast.landing)*-cast.dir/unitX,y=689+(m.y-cast.groundY)/unitY;
+  return enbuHitBands.some(([l,t,r,b])=>x+half>=l&&x-half<=r&&y>=t&&y-h/unitY<=b);
+ }).sort((a,b)=>Math.abs(a.x-cast.landing)-Math.abs(b.x-cast.landing)).slice(0,12);
 }
 function drawEnbu(g,x,y,scale,cast){
  const i=cast.frame,pose=Math.min(i,23),row=enbuArt.poses[pose],t=cast.elapsed,field=fieldArtScale.player;

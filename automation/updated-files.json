@@ -243,7 +243,7 @@
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
   "dist/game.js": "3c8d842c0a88a575f436160243e0efbe75ebecf8302e6d3a6191907e03e175a1",
   "dist/index.html": "edb79dcba83b279b2ca8950a2c7c3bdc0f957e5baf50f2078e007e9ac3458ad2",
-  "dist/jobs-data.js": "86c944bba78926438628aa18f8278a81844dbbcf4bff657edf652ebb1f0e3889",
+  "dist/jobs-data.js": "55efdb1625f890b67d0da30645b581e01f4b3e90dd466631d2516bd85c1da222",
   "dist/jobs.js": "699b41c799d92adb2d0e3e08a6f41c1d40806e213372b68969791820714e1ff2",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "0976f424a58b81c3d1a8ce709b3583cea3c23178fb6b06151f35ac54c01ddff6",
@@ -957,7 +957,7 @@
   "dist/assets/water/flux-dash-1.webp": "c6cb868275a513b1cb360615fbe6929559fb2094b9402931c86b5d2a7082dec6",
   "dist/assets/water/flux-dash-0.webp": "4e0b50cb2f888eee5dc4d157016343583975e6f9c0f6f2a4d66a5f149e792def",
   "dist/assets/water/flux-leap-water.webp": "1a075648236e5ae758d4485db01cdecc5cf3bc1b38c304d68e4bd41d768bf3b7",
-  "dist/water-enbu.js": "6de3b7cf92316b1c1bb72e02137cd81effbe8634ae0c7d622bdab6271feface5",
+  "dist/water-enbu.js": "fce594d68329946aa8406893780cdb1f3185a6eefa29893d45aaa761f7229d3c",
   "dist/assets/water/enbu-body-0.webp": "1c6b59ffef30ef750f34d7a70de30aaf36835fe17f751c2047f4261302f48147",
   "dist/assets/water/enbu-body-1.webp": "4f78d2f27e9172facec3742dfc4278fd7c794e44081260f686ace6aa693a161c",
   "dist/assets/water/enbu-body-2.webp": "43354b0e610a90d959a527c62a34202b14270bf209ebb080038631a04e7dce2f",
@@ -996,5 +996,6 @@
   "dist/assets/water/enbu-jump-2.webp": "0671086d74a185e12638d3a52006eee6b0de2dc6c69bcc8ffeca96d406c25801",
   "dist/assets/water/enbu-jump-3.webp": "9a21e78020f9fc54e64d8acaa2890bbbebc9cfbf2d775eb05cadedf8f329d3fb",
   "dist/assets/water/enbu-jump-4.webp": "dddb18e7c946f5efe5311dcc11d33a4893fc4f625125da7cc9a825fdfb9e55e8",
-  "dist/assets/water/enbu-jump-5.webp": "ad1fe755cd1ac5fd0a71b2c68dda2ee09f5f5e4912e71032125adb746ce23a40"
+  "dist/assets/water/enbu-jump-5.webp": "ad1fe755cd1ac5fd0a71b2c68dda2ee09f5f5e4912e71032125adb746ce23a40",
+  "dist/assets/water/enbu-cutin.mp4": "9da14d24edc7eef3cd79742964d380bd15a9c278054545d153d18abf76ca54c2"
 }

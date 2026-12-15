@@ -138,7 +138,7 @@ const JOB_SKILLS={
 };
 JOB_SKILLS.slayerPride={name:'귀살대의 긍지',icon:'job-cards/tanjiro',min:30,max:5,type:'passive',desc:r=>'공격력 +'+(2*r)+'% · 스킬 시전당 1스택 · 10스택에서 공격력 +20% ('+(p.prideStacks||0)+'/10)'};
 JOB_SKILLS.waterRan={name:'수류 물보라·란',icon:'water/ran-icon',min:30,max:5,type:'passive',desc:r=>'공격·스킬 시전 후 3초간 이동속도 +'+(r*3)+'% 및 발보라 · 굽이춤 최대 6마리, 마지막 추가타'};
-JOB_SKILLS.hinokamiEnbu={name:'히노카미 카구라 · 원무',icon:'water/enbu-icon',min:40,max:1,type:'active',mp:60,cd:75,desc:()=>'대각선 뒤로 두 번 도약한 뒤 물을 불로 바꾸어 급강하합니다. 거대한 화염 베기 범위의 적마다 공격력 1800%의 피해를 한 번 줍니다.'};
+JOB_SKILLS.hinokamiEnbu={name:'히노카미 카구라 · 원무',icon:'water/enbu-icon',min:40,max:1,type:'active',mp:60,cd:75,desc:()=>'뒤로 높이 도약하고 공중에서 검의 물을 불로 바꾸어 급강하합니다. 화염 베기 범위 안의 적 최대 12마리에게 0.5초 동안 공격력 225%의 피해를 8회 줍니다(총 1800%).'};
 JOB_SKILLS.waterFlux={name:'생생유전',icon:'water/flux-icon',min:30,max:1,type:'active',mp:45,cd:18,desc:()=>'물의 호흡 제10형 · 가장 가까운 적을 향해 연속 도약 10회 · 공격력 100%부터 매 타격 +50%p, 마지막 수룡 일섬 550% · 시전 중 피해 면역'};
 JOB_SKILLS.waterBasin={name:'용소',min:30,max:1,type:'active',mp:28,cd:7,desc:()=>'물의 호흡 제8형 · 강타 200%, 물기둥 300%, 좌우 파도 250% · 대상당 단계별 1회'};
 JOB_SKILLS.waterSeventh={name:'물방울 파문 찌르기',min:30,max:1,type:'active',mp:24,cd:6,desc:()=>'물의 호흡 제7형 · 1.5초 동안 검기 20발 발사 · 검기당 공격력 40%'};
