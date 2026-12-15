@@ -1520,6 +1520,26 @@ function hud(){
    shieldBadge.querySelector('b').textContent=seconds;
   }
  }
+ const orbBadge=$('holyOrbBuffBadge'),orbRemaining=holyOrbBuffRemaining();
+ orbBadge.hidden=!(orbRemaining>0);
+ if(!orbBadge.hidden){
+  shadeBuffTimer(orbBadge,orbRemaining,10);
+  const seconds=String(Math.ceil(orbRemaining));
+  if(orbBadge.getAttribute('aria-valuenow')!==seconds){
+   orbBadge.setAttribute('aria-valuenow',seconds);
+   orbBadge.querySelector('b').textContent=seconds;
+  }
+ }
+ const gungnirBadge=$('gungnirBuffBadge'),gungnirRemaining=gungnirBuffRemaining();
+ gungnirBadge.hidden=!(gungnirRemaining>0);
+ if(!gungnirBadge.hidden){
+  shadeBuffTimer(gungnirBadge,gungnirRemaining,10);
+  const seconds=String(Math.ceil(gungnirRemaining));
+  if(gungnirBadge.getAttribute('aria-valuenow')!==seconds){
+   gungnirBadge.setAttribute('aria-valuenow',seconds);
+   gungnirBadge.querySelector('b').textContent=seconds;
+  }
+ }
  const tempo=$('cardTempoBadge');
  const piston=pistonRank(),soul=soulRank()||(isDarkKnight()&&soulTimers.length?1:0);tempo.hidden=!cardTempoRank()&&!piston&&!soul&&!rhythmRank();
  if(!tempo.hidden){
@@ -2416,6 +2436,7 @@ if(shadowEnchantTime>0&&isShadowArcher()){
  text(ctx,String(Math.ceil(shadowEnchantTime))+'초',p.x+12,y+4,12,'#e6c7ff');
 }
 drawClockNest();drawLaserArm();drawToolbox();
+if(isPaladin())drawHolyWorldBack(ctx);
 const flashRemaining=playerHitFlashUntil-time;
 if(flashRemaining>0||action||p.vx||p.vy||adventurerLandingTime||adventurerHitTime>0||immune<=0||Math.floor(time*12)%2===0){
  ctx.save();

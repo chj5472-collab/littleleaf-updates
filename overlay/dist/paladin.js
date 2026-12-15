@@ -132,9 +132,13 @@ function drawHolyWorld(g){
 
 const orbReach=380;
 const holyOrbImages=['orb-loop','orb-gold-loop','orb-gold-beam','orb-support-beam'];
+function holyOrbBuffRemaining(){
+ const orb=holyState.orb;
+ return isPaladin()&&orb&&Math.hypot(p.x-orb.x,p.y-orb.floor)<=orbReach?Math.max(0,10-orb.age):0;
+}
 function orbBuffMultiplier(){
  const orb=holyState.orb;
- return orb&&Math.hypot(p.x-orb.x,p.y-orb.floor)<=orbReach?1+paladinPercent('orbBuff',orb.rank)/100:1;
+ return holyOrbBuffRemaining()>0?1+paladinPercent('orbBuff',orb.rank)/100:1;
 }
 function releaseHolyOrb(a){
  const s=fieldArtScale.player;
@@ -290,8 +294,11 @@ const gungnirFallTime=.46;
 const gungnirLifetime=10;
 const gungnirPulseHitAt=.45;
 
+function gungnirBuffRemaining(){
+ return isPaladin()?Math.max(0,holyState.gungnirBuffUntil-time):0;
+}
 function gungnirAttackMultiplier(){
- return isPaladin()&&time<holyState.gungnirBuffUntil?1+holyState.gungnirBuff/100:1;
+ return gungnirBuffRemaining()>0?1+holyState.gungnirBuff/100:1;
 }
 
 function releaseGungnir(a){
@@ -483,8 +490,7 @@ function drawArchangel(g,x,y,s,a){
  if(a?.celestial)archTile(g,portraitLayer('arch-arc','paladin'),phase,x+dir*99*s,y-127*s,205*s,dir);
  return true;
 }
-function drawArchangelWorld(g){
- for(const w of arch.waves)archTile(g,portraitLayer('arch-wave','paladin'),Math.min(7,Math.floor(w.age/.85*8)),w.x,w.y,171*celestialWaveScale,w.dir);
+function drawJudgmentLight(g){
  const r=arch.rain;
  if(!r)return;
  const im=portraitLayer(judgmentFrames[Math.min(47,Math.floor(r.age*48/5))],'paladin');
@@ -499,5 +505,9 @@ function drawArchangelWorld(g){
   g.drawImage(im,b.left*iw/judgmentWidth,sy,w*iw/judgmentWidth,ih-sy,b.left,join,w,(ih-sy)*scaleY);
  }
  g.restore();
+}
+function drawHolyWorldBack(g){drawJudgmentLight(g);}
+function drawArchangelWorld(g){
+ for(const w of arch.waves)archTile(g,portraitLayer('arch-wave','paladin'),Math.min(7,Math.floor(w.age/.85*8)),w.x,w.y,171*celestialWaveScale,w.dir);
 }
 
