@@ -639,9 +639,9 @@ async function verify(executablePath) {
     console.log('PASS: installed cavalry sprites, stagger, both directions, three piercing hits and smoke expiry.');
     await page.evaluate(async () => {
       const folder='assets/dark-knight/';
-      for(const key of ['male-judgment','female-judgment',...['rise','reverse','ground'].map(stage=>'judgment-hd-'+stage)]){
-        const img=new Image();img.src=folder+key+'.webp';await img.decode();
-        if(key.startsWith('judgment-')&&(img.naturalWidth!==1440||img.naturalHeight!==1200))throw Error('Judgment frames');
+      for(const page of ['knight-0','knight-1','knight-2','knight-3','sweep-0','reverse-0','slam-0','slam-1']){
+        const img=new Image();img.src=folder+'judgment2-'+page+'.webp';await img.decode();
+        if(img.naturalWidth!==3200||img.naturalHeight!==2400)throw Error('Judgment atlas dimensions: '+page);
       }
       for(const gender of ['male','female']){
         const audio=new AudioContext(),url=folder+gender+'-judgment.mp4';
@@ -666,7 +666,7 @@ async function verify(executablePath) {
         if(hits.length!==3||Math.abs(hits[0]-hits[1])>.001||hits[2]<=hits[1]||mobs.slice(1).some(m=>m.hp!==100000))throw Error('Judgment three frontal hits: '+hits);
       }
     });
-    console.log('PASS: 30 judgment frames, both cut-ins and audio, two sword hits and stronger ground slam.');
+    console.log('PASS: 48 knight frames and 12/12/24 impact frames, both cut-ins and audio, two sword hits and stronger ground slam.');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();

@@ -958,15 +958,15 @@ function drawGrasp(a){
  ctx.drawImage(image,graspFrame(a.elapsed)*320,0,320,240,-160,-232,320,240);ctx.restore();
 }
 const judgmentBeats=[
- {time:.9,sound:'judgmentSweep',art:'rise',x:80,y:-257,w:550,h:267,fade:.35,reach:415,above:195},
- {time:1.5,sound:'judgmentReturn',art:'reverse',x:70,y:-255,w:550,h:267,fade:.34,reach:415,above:265},
- {time:2.3,sound:'judgmentFracture',art:'ground',x:14,y:-230,w:574,h:292,fade:.66,reach:455,above:200,slam:true}
+ {time:.9,sound:'judgmentSweep',art:'sweep',frames:12,x:-53,y:-360,w:810,h:570,fade:.36,reach:415,above:195},
+ {time:1.5,sound:'judgmentReturn',art:'reverse',frames:12,x:-48,y:-320,w:790,h:445,fade:.36,reach:415,above:265},
+ {time:2.3,sound:'judgmentFracture',art:'slam',frames:24,x:-16,y:-370,w:695,h:413,fade:.70,reach:455,above:200,slam:true}
 ];
-// Occupied cells sampled from each impact sprite, in the same local coordinates used for drawing.
+// Union of the visible frames sampled in the same coordinate space used for drawing.
 const judgmentImpactMasks=[
- '000000000001ffff0000000000effffe0000000003ffffe00000000007ffff800000000e0ffffe000000001dfffffc000000007bffffe000000000f7ffffe000000001dfffffff80000001fffffffe0000001ffffffff00000003fffffffc00000007fffffff00000000fffffff800000001fffffff7f0000003fffffffff0000003ffffffff0000000bfffffff80000003fffffffe00000007fffffff80000000effffff800000000effffff000000001ffffffe000000003fffffc0000000003fffffe0000000007fffffc000000000fffffd0000000000fffff80000000000ffffff0000000007ffffff000000000fffffffc00000000fffffffe00000000',
- '07ffc000000000001ffffefc000000007fffffbf80000000ffffffcfe00000008fffffdbf00000000ffffffff80000003ffffffffc00000070ffffffec00000040dfffffff000000007fffffffc00000007fffffffe00000003ffffffff00000003ff7fffff80000001df3fffffc0000000ffbffffff00000003bfc7ffffc0000000bfebffffe00000001fedfffff00000000ffefffffc00000007fffffffc00000003ffe7fffe00000000ffc7fffe000000003ff5ffff000000000efe7fff80000000007fafffc0000000003febffe0000000000fffffe00000000003fffff000000000007ffff800000000000ffff8000000000001fffc0000000000007fff',
- '000000008000000000000000800000000000000180000000006000018000000000780001800002000038000180000e00003f00018000de00003fc003e000fc00001fe003e000fc00001f7003e006fc00001ff823e00ff800003ffc33e85ffc00003bfc37f8dff800001ffe5ff8fff800000ffffffffff000000fffffffffe000000fffffffffe000001ffffffffff800000ffffffffff800006ffffffffffc0001ffffffffffff800ffffffffffffff83ffffffffffffffcffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3ffffffffffffffc0ffffffffffffff003ffffffffffff80001ffffffffff80000007ffffffe0000'
+ '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001fe000000000000003f00000000780001ff0000000fe7c3fffe0000003fff3ffffc0000003fffffffc00000007fffffff800000007fffffe00000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+ '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000f9f8000000000001ffee0000000001ffffff30000000007fffffe00000000003fffe0000000000003fff00000000000007fffc000000000001fffe0000000000007fff8000000000001ffff0000000000007fff8000000000003fffc000000000001fffe000000000000fffe000000000000ffff800000000000ffff800000000001fffd000000000001fffc00000000000ffffc00000000003fffc00000000001ffff000000000000ffc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+ '000000001c000000000000007c00000000000063fa030000000000f7fb07800000000cfffa07800000001cfffe1f000000003effff7f800000001fffffffb00000018fffffffa6000013ffffffffe70000ffffffffffcf8001fffffffffe9fe003ffffffffffffe00fffffffffffffe003ffffffffffffb81fffffffffffff701ffffffffffffff01ffffffffffffff83ffffffffffffffe7ffffffffffffff87ffffffffffffffc3ffffffffffffffe7ffffffffffffffe7ffffffffffffffe7ffffffffffffffe7ffffffffffffffe1ffffffffffffff83ffffffffffffffc7ffffffe3ffffffe0038f7c80c7e180000000000000000000000000000000000'
 ];
 function overlapsJudgmentImpact(beat,index,left,right,top,bottom){
  const x0=Math.max(0,Math.floor((left-beat.x)*64/beat.w));
@@ -998,29 +998,27 @@ function advanceJudgment(a,previous){
   }
  }
 }
-function drawJudgment(a){
- const t=a.elapsed;
- const stage=t<1.16?'rise':t<1.80?'reverse':'ground';
- const frame=stage==='rise'?(t<.48?0:t<.9?1:t<1.02?2:3):
-  stage==='reverse'?(t<1.32?0:t<1.50?1:t<1.64?2:3):
-  t<1.99?0:t<2.30?1:t<2.50?2:3;
- const image=portraitLayer('judgment-hd-'+stage,'dark-knight');
+// Twelve row-major cells per texture keep both dimensions below 4096 pixels.
+function drawJudgmentFrame(art,frame,x,y,w,h){
+ const image=portraitLayer('judgment2-'+art+'-'+Math.floor(frame/12),'dark-knight');
  if(!image.naturalWidth)return;
+ const cell=frame%12;
+ ctx.drawImage(image,(cell%4)*800,Math.floor(cell/4)*800,800,800,x,y,w,h);
+}
+function drawJudgment(a){
+ if(a.cutin)return;
+ const t=a.elapsed;
  const progress=(start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)));
- const height=278*1.3,width=height*1370/1148;
  const lunge=22*progress(.83,.9)+32*progress(1.42,1.5)+16*progress(2.22,2.3);
  ctx.save();ctx.translate(a.originX,a.originY);ctx.scale(a.dir,1);
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.globalAlpha*=progress(0,.22)*(1-progress(2.79,3));
- ctx.drawImage(image,frame%2*720,Math.floor(frame/2)*600,720,600,
-  -44+lunge,-height+11,width,height);
+ ctx.save();ctx.globalAlpha*=progress(0,.22)*(1-progress(2.79,3));
+ drawJudgmentFrame('knight',Math.min(47,Math.floor(t*16)),-104+lunge,-392,420,420);
+ ctx.restore();
  for(const beat of judgmentBeats){
   const age=t-beat.time;
   if(age<0||age>=beat.fade)continue;
-  const fx=portraitLayer('judgment-impact-'+beat.art,'dark-knight');
-  if(!fx.naturalWidth)continue;
-  ctx.save();ctx.globalAlpha*=1-Math.pow(age/beat.fade,1.5);
-  ctx.drawImage(fx,beat.x,beat.y,beat.w,beat.h);ctx.restore();
+  const frame=Math.min(beat.frames-1,Math.floor(age/beat.fade*beat.frames));
+  drawJudgmentFrame(beat.art,frame,beat.x,beat.y,beat.w,beat.h);
  }
  ctx.restore();
 }
