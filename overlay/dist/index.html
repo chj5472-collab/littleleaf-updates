@@ -44,7 +44,8 @@
 #tanjiroPassives:not([hidden]){display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:min(96vw,440px);pointer-events:none}
 #tanjiroPassives>span:not([hidden]){position:relative;display:block;box-sizing:border-box;flex:none;width:36px;height:36px;border:1px solid #c7bca6;border-radius:4px;background:#221d20;overflow:hidden}
 #tanjiroPassives img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
-#tanjiroPassives b{position:absolute;bottom:0;right:1px;color:#fff;font:800 16px/1 system-ui;font-variant-numeric:tabular-nums;text-shadow:-1px -1px 1px #151018,1px -1px 1px #151018,-1px 1px 1px #151018,1px 1px 1px #151018}
+#tanjiroPassives>span::after{content:"";position:absolute;inset:0;pointer-events:none;background:conic-gradient(from 0deg,rgba(0,0,0,.65) 0deg var(--elapsed,0deg),transparent var(--elapsed,0deg) 360deg)}
+#tanjiroPassives b{z-index:1;position:absolute;bottom:0;right:1px;color:#fff;font:800 16px/1 system-ui;font-variant-numeric:tabular-nums;text-shadow:-1px -1px 1px #151018,1px -1px 1px #151018,-1px 1px 1px #151018,1px 1px 1px #151018}
 </style><main id="game" inert><canvas id="world" tabindex="-1" aria-label="리틀리프 숲속 모험 게임"></canvas><video id="spiritCutin" muted playsinline preload="none" hidden aria-hidden="true"></video>
 <section class="location" aria-label="현재 맵 지도">
 <div class="map-heading"><small>리틀리프</small><strong id="mapName"></strong></div>

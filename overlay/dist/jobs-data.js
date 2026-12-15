@@ -136,7 +136,7 @@ const JOB_SKILLS={
  frostNova:{name:'얼음 방패',min:20,max:4,mp:22,cd:5,type:'active',desc:r=>(5+r)+'초간 피해 흡수 · 재사용, 파괴 또는 만료 시 얼음 파편 폭발'},
  meteor:{name:'메테오',min:25,max:4,mp:40,cd:8,type:'active',desc:r=>'0.5초 뒤 광역 운석 · 충돌 지면 3초 점화 · 3초 화상 · 공격력 '+Math.round((3+.6*r)*100)+'%'}
 };
-JOB_SKILLS.slayerPride={name:'귀살대의 긍지',icon:'job-cards/tanjiro',min:30,max:5,type:'passive',desc:r=>'공격력 +'+(2*r)+'% · 스킬 시전당 1스택 · 10스택에서 공격력 +20% ('+(p.prideStacks||0)+'/10)'};
+JOB_SKILLS.slayerPride={name:'귀살대의 긍지',icon:'job-cards/tanjiro',min:30,max:5,type:'passive',desc:r=>'공격력 +'+(2*r)+'% · 스킬 시전당 1스택 · 시전 시 10초 갱신 · 만료 시 0스택 · 10스택에서 공격력 +20% ('+(p.prideStacks||0)+'/10)'};
 JOB_SKILLS.waterRan={name:'수류 물보라·란',icon:'water/ran-icon',min:30,max:5,type:'passive',desc:r=>'공격·스킬 시전 후 3초간 이동속도 +'+(r*3)+'% 및 발보라 · 굽이춤 최대 6마리, 마지막 추가타'};
 JOB_SKILLS.hinokamiEnbu={name:'히노카미 카구라 · 원무',icon:'water/enbu-icon',min:40,max:1,type:'active',mp:60,cd:75,desc:()=>'뒤로 높이 도약하고 공중에서 검의 물을 불로 바꾸어 급강하합니다. 화염 베기 범위 안의 적 최대 12마리에게 0.5초 동안 공격력 225%의 피해를 8회 줍니다(총 1800%).'};
 JOB_SKILLS.waterFlux={name:'생생유전',icon:'water/flux-icon',min:30,max:1,type:'active',mp:45,cd:18,desc:()=>'물의 호흡 제10형 · 가장 가까운 적을 향해 연속 도약 10회 · 공격력 100%부터 매 타격 +50%p, 마지막 수룡 일섬 550% · 시전 중 피해 면역'};
@@ -273,8 +273,11 @@ function refreshRan(){
  if(isTanjiro()&&p.jobSkills?.waterRan)p.ranRemaining=3;
 }
 function ranActive(){return isTanjiro()&&p.jobSkills?.waterRan&&p.ranRemaining>0;}
+const slayerPrideDuration=10;
 function gainSlayerPride(){
- if(!isTanjiro()||!p.jobSkills?.slayerPride||p.prideStacks>=10)return;
+ if(!isTanjiro()||!p.jobSkills?.slayerPride)return;
+ p.prideRemaining=slayerPrideDuration;
+ if(p.prideStacks>=10)return;
  p.prideStacks=Math.min(10,(p.prideStacks||0)+1);
  floats.push({x:p.x,y:p.y-128,t:.9,txt:'긍지 '+p.prideStacks+'/10',color:'#bde4eb'});
 }
