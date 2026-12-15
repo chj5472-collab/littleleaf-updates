@@ -2,9 +2,9 @@ const enbuArt={"body":[[1,1,61,184,129,51],[110,1,107,119,103,90],[1,187,104,129
 const enbuBodyUnit=124/184;
 const enbuArcUnit=1.45;
 const enbuSheathe=[[0, 0, 106, 150, -53, -150], [120, 0, 94, 151, -47, -151], [240, 0, 77, 162, -39, -162], [360, 0, 62, 162, -31, -162]];
-const enbuTimes=[0,.07,.12,.19,.26,.34,.42,.50,.59,.68,.78,.83,.91,.99,1.12,1.28,1.43,1.66,1.74,1.84,1.923,1.95,2.08,2.25,2.38,2.52,2.67,2.77];
+const enbuTimes=[0,.07,.12,.19,.26,.34,.42,.50,.59,.68,.78,.83,.91,.99,1.22,1.54,1.90,2.49,2.53,2.59,2.65,2.85,3.07,3.43,3.56,3.70,3.85,3.95];
 const enbuAt=i=>enbuTimes[i];
-const enbuDuration=2.87;
+const enbuDuration=4.05;
 let enbuWarmIndex=0;
 function warmEnbuArt(){
  if(enbuWarmIndex>=9)return;
@@ -36,7 +36,9 @@ function enbuPosition(c,t){
  }
  if(t<kick)return [holdX,lift];
  if(t<land){
-  const u=progress(kick,land),drive=u*(.62+.38*u);
+  const strike=enbuAt(20);
+  const u=progress(kick,strike),after=progress(strike,land);
+  const drive=t<strike?.94*u*(.75+.25*u):.94+.06*after*(2-after);
   return [blend(holdX,c.landing,drive),blend(lift,c.groundY,drive)];
  }
  const u=progress(land,enbuAt(23));
@@ -81,15 +83,25 @@ function drawEnbu(g,x,y,scale,cast){
  g.drawImage(img,sx,sy,w,h,sheathing?bx:bx-160,sheathing?by:by-160,w,h);
  if(i>0&&i<23){
   const [, , , ,hx,hy,tx,ty]=row;
-  const heat=Math.min(1,Math.max(0,(t-enbuAt(15))/(enbuAt(17)-enbuAt(15))));
+  const heat=Math.min(1,Math.max(0,(t-enbuAt(13))/(enbuAt(17)-enbuAt(13))));
   const phase=t<enbuAt(12)?Math.floor(24*t/enbuAt(12)):Math.floor(48*(t-enbuAt(12))/(cast.duration-enbuAt(12)));
   if(heat>0&&i<=20){
    const length=Math.hypot(tx-hx,ty-hy);
    g.save();g.translate(hx,hy);g.rotate(Math.atan2(ty-hy,tx-hx));
-   for(let j=1;j<=5;j++){
-    const base=length*heat*j/6,flare=heat*(6+3*Math.sin(t*34+j*2));
-    g.fillStyle=j%2?'#ff9c21':'#ffe07a';g.beginPath();g.moveTo(base-4,1);
-    g.lineTo(base-7,-flare);g.lineTo(base+3,0);g.closePath();g.fill();
+   const reach=length*heat*(1+.42*heat),intensity=heat*(.45+.55*heat);
+   for(const [width,color] of [[1,'#e74716'],[.64,'#ff9d1c'],[.3,'#fff1a0']]){
+    g.fillStyle=color;g.beginPath();g.moveTo(0,0);
+    for(let j=1;j<24;j++){
+     const v=j/24,envelope=Math.sin(v*Math.PI);
+     const flicker=Math.sin(j*1.7-t*21)*.5+.5;
+     g.lineTo(reach*v-7*intensity*envelope,-width*intensity*envelope*(10+19*flicker));
+    }
+    g.lineTo(reach,0);
+    for(let j=12;j>0;j--){
+     const v=j/13;
+     g.lineTo(reach*v,width*intensity*Math.sin(v*Math.PI)*(5+3*Math.sin(j+t*18)));
+    }
+    g.closePath();g.fill();
    }
    g.restore();
   }
