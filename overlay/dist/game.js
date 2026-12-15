@@ -1742,7 +1742,7 @@ function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){
  if(!npc&&p.job==='water'){
   if(front){if(typeof Image!=='undefined')drawCharacterFront(g,x,y,scale);return;}
   if(typeof Image==='undefined')return;
-  if(isTanjiro())warmWhirlpoolTravel();
+  if(isTanjiro()){warmWhirlpoolTravel();warmBasinArt();}
   if(isTanjiro()&&p.level>=40)warmEnbuArt();
   if(pose?.kind==='hinokamiEnbu'&&drawEnbu(g,x,y,scale,pose))return;
   if(pose?.kind==='waterFlux'&&drawFluxBody(g,x,y,scale,pose))return;
