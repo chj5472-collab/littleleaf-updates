@@ -1454,20 +1454,17 @@ function updateTanjiroPassives(){
  if(water.hidden===ran)water.hidden=!ran;
  if(badge.hidden===pride)badge.hidden=!pride;
  if(ran){
-  const tenths=Math.ceil(Math.max(0,p.ranRemaining||0)*10);
-  const seconds=String(tenths/10);
+  const seconds=String(Math.ceil(Math.min(3,Math.max(0,p.ranRemaining||0))));
   if(water.getAttribute('aria-valuenow')!==seconds){
    water.setAttribute('aria-valuenow',seconds);
-   water.style.setProperty('--fill',Math.min(30,tenths)*12+'deg');
-   water.classList.toggle('active',tenths>0);
+   water.querySelector('b').textContent=seconds;
   }
  }
  if(pride){
   const stacks=p.prideStacks||0;
   if(badge.getAttribute('aria-valuenow')!==String(stacks)){
    badge.setAttribute('aria-valuenow',String(stacks));
-   badge.style.setProperty('--fill',stacks*36+'deg');
-   badge.classList.toggle('full',stacks===10);
+   badge.querySelector('b').textContent=String(stacks);
   }
  }
 }
