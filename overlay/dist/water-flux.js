@@ -26,8 +26,8 @@ function advanceWaterFlux(cast){
   const u=i===9?(t<.6?.17*t/.6:.17+.83*(t-.6)/.4):t;
   const m=cast.target,dir=cast.dir;
   const dest=Math.max(35,Math.min(WORLD-35,m.x+dir*(m.king?58:35)));
-  cast.progress=u;p.x=cast.fromX+(dest-cast.fromX)*u;
-  p.y=cast.fromY+(m.y-cast.fromY)*u-4*(i===0?90:48)*u*(1-u);
+  cast.progress=t;p.x=cast.fromX+(dest-cast.fromX)*u;
+  p.y=cast.fromY+(m.y-cast.fromY)*u-4*(i===0?48:32)*u*(1-u);
   p.vy=0;
   const pre=i===9?.065:Math.min(.20,(at-start)*.44);
   const post=i===9?.20:Math.min(.2,(fluxContacts[i+1]-at)*.44);
@@ -48,10 +48,13 @@ function advanceWaterFlux(cast){
  }
 }
 function drawFluxBody(g,x,y,scale,cast){
- const art=fluxImage('body');if(!art.naturalWidth)return false;
- const pose=cast.index===10?4:cast.progress<.28?1:cast.progress<.66?2:3;
+ const hit=Math.min(9,cast.index),art=fluxImage('dash-'+hit);
+ if(!art.naturalWidth)return false;
+ const t=cast.progress;
+ const phase=hit===9?(t<.6?4*t/.6:4+4*(t-.6)/.4):8*t;
+ const pose=cast.index===10?7:Math.min(7,Math.floor(phase));
  g.save();g.translate(x,y);g.scale(cast.dir*scale/.85,scale/.85);
- g.drawImage(art,144*pose,0,144,160,-72,-150,144,160);g.restore();return true;
+ g.drawImage(art,pose%4*256,Math.floor(pose/4)*256,256,256,-128,-222,256,256);g.restore();return true;
 }
 function drawFluxWave(f){
  if(f.x<cam-210||f.x>cam+W+210)return;

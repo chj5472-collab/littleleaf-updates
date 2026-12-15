@@ -542,7 +542,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  const gender=custom.gender==='female'?'female':'male';
  let images=[];
  if(isTanjiro())images.push(portraitLayer('ran-step','water'),portraitLayer('ran-finisher','water'));
- if(isTanjiro()){images.push(fluxImage('body'));for(let i=0;i<10;i++)images.push(fluxImage(i));}
+ if(isTanjiro()){for(let i=0;i<10;i++)images.push(fluxImage('dash-'+i),fluxImage(i));}
  if(isTanjiro())for(let page=0;page<9;page++)images.push(basinAtlas(page));
  if(isTanjiro())images.push(...Object.keys(seventhArt).map(seventhImage));
  if(isTanjiro())for(let page=0;page<6;page++)images.push(whirlpoolAtlas(page));
