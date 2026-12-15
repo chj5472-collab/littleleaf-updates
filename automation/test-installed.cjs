@@ -596,6 +596,10 @@ async function verify(executablePath) {
         const img=new Image();img.src='assets/dark-knight/'+id+'.webp';await img.decode();
       }
       p.job='warrior';p.secondJob='darkKnight';p.equipment.weapon='greatsword';
+      for(const id of ['crossfire','soulHarvest','abyssGrasp','shadowBlade','deathRoar','spectralCavalry','abyssJudgment']){
+        const img=new Image();img.src=jobSkillIcon(id);await img.decode();
+        if(img.naturalWidth!==128||img.naturalHeight!==128)throw Error('Dark Knight skill icon: '+id);
+      }
       p.jobSkills={deathRoar:5};p.mp=300;p.x=750;p.y=GROUND;
       for(const [id,cost] of Object.entries({crossfire:25,abyssGrasp:40,shadowBlade:80,deathRoar:150,spectralCavalry:120,abyssJudgment:200})){
         if(JOB_SKILLS[id].mp!==cost)throw Error('Dark Knight MP cost: '+id);
@@ -648,7 +652,7 @@ async function verify(executablePath) {
     console.log('PASS: Dark Knight crossfire, grasp and shadow blade MP costs.');
     await page.evaluate(async () => {
       for(const [name,w,h] of [['male-cavalry',1024,224],['female-cavalry',1024,224],
-        ...[0,1,2].map(i=>['cavalry-'+i,1280,576]),['cavalry-icon',96,96]]){
+        ...[0,1,2].map(i=>['cavalry-'+i,1280,576]),['cavalry-icon',128,128]]){
         const img=new Image();img.src='assets/dark-knight/'+name+'.webp';await img.decode();
         if(img.naturalWidth!==w||img.naturalHeight!==h)throw Error('Cavalry sheet: '+name);
       }
