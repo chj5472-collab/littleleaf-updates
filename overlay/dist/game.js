@@ -1455,17 +1455,20 @@ function updateTanjiroPassives(){
  if(badge.hidden===pride)badge.hidden=!pride;
  if(ran){
   const tenths=Math.ceil(Math.max(0,p.ranRemaining||0)*10);
-  const label=tenths?(tenths/10).toFixed(1)+'초':'대기';
-  const value=$('ranHudTime');
-  if(value.textContent!==label)value.textContent=label;
-  water.classList.toggle('active',tenths>0);
+  const seconds=String(tenths/10);
+  if(water.getAttribute('aria-valuenow')!==seconds){
+   water.setAttribute('aria-valuenow',seconds);
+   water.style.setProperty('--fill',Math.min(30,tenths)*12+'deg');
+   water.classList.toggle('active',tenths>0);
+  }
  }
  if(pride){
   const stacks=p.prideStacks||0;
-  const label=stacks+'/10'+(stacks===10?' · 공격력 +20%':'');
-  const value=$('prideHudCount');
-  if(value.textContent!==label)value.textContent=label;
-  badge.classList.toggle('full',stacks===10);
+  if(badge.getAttribute('aria-valuenow')!==String(stacks)){
+   badge.setAttribute('aria-valuenow',String(stacks));
+   badge.style.setProperty('--fill',stacks*36+'deg');
+   badge.classList.toggle('full',stacks===10);
+  }
  }
 }
 function hud(){

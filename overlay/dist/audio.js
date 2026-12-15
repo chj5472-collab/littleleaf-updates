@@ -229,6 +229,23 @@ const leafSound=(()=>{
   if(!ctx||ctx.state!=='running'||!prefs.effects||document.hidden)return;
   if(['heavySlash','stone','stoneFinal'].includes(name)){playImpact(name);return;}
   const at=ctx.currentTime;
+  if(name==='enbuIgnite'){
+   // Overlap short gusts as the flame catches and grows along the blade.
+   for(let i=0;i<7;i++){
+    const t=at+i*.205;
+    noiseBurst(t,.40,430+i*105,.19+i*.036,'lowpass',.09,1450+i*170,610+i*90);
+    noiseBurst(t+.065,.037,2400,.10+i*.012,'highpass',.003,3700,1500);
+    noiseBurst(t+.13+(i%3)*.009,.055,1750,.085,'bandpass',.004,2900,950);
+   }
+   return;
+  }
+  if(name==='enbuFlameSlash'){
+   lowImpact(at,.36,118,38,.29);
+   noiseBurst(at,.49,580,.60,'lowpass',.026,4900,460);
+   noiseBurst(at+.025,.34,1800,.31,'bandpass',.018,3700,440);
+   for(let i=0;i<5;i++)noiseBurst(at+.13+i*.058,.056,2200,.17-i*.019,'highpass',.003,3400,1150);
+   return;
+  }
   if(name==='railHorn'||name==='railWhistle'){
    // A steam whistle's adjacent pitches rise together as pressure builds.
    const long=name==='railHorn',duration=long?1.12:.48;
