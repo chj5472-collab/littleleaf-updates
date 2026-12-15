@@ -1556,6 +1556,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  if(action.kind==='cardSpin')updateCardSpin(action,previousElapsed);
  if(action.kind==='spiritBomb')updateSpiritBomb(action);
  if(action.kind==='energyStream')advanceEnergyStream(action);
+ if(action.kind==='hinokamiEnbu')advanceEnbu(action,previousElapsed);
  if(action.kind==='waterFlux')advanceWaterFlux(action);
  if(action.kind==='waterBasin')advanceWaterBasin(action);
  if(action.kind==='waterSeventh')advanceSeventhCast(action);
@@ -1608,7 +1609,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   p.vy=movementLocked||stuckX!==null?0:(Number(down)-Number(up))*240;
   p.y=Math.min(GROUND,Math.max(55,p.y+p.vy*dt));
  }else if(shadowPad&&time-shadowPad.start<.10){p.y=shadowPad.y;p.vy=-650;
- }else if(action?.kind!=='waterFlux'&&action?.kind!=='waterBasin'&&action?.kind!=='moonHunt'&&action?.kind!=='bladeStep'&&action?.kind!=='spiralDash'&&!(action?.kind==='twinImpact'&&action.elapsed<=2.68)&&action?.kind!=='groundUpper'&&!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;shadowStepReady=false;shadowPad=null;diagonalJumpDirection=0;}}
+ }else if(action?.kind!=='hinokamiEnbu'&&action?.kind!=='waterFlux'&&action?.kind!=='waterBasin'&&action?.kind!=='moonHunt'&&action?.kind!=='bladeStep'&&action?.kind!=='spiralDash'&&!(action?.kind==='twinImpact'&&action.elapsed<=2.68)&&action?.kind!=='groundUpper'&&!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;shadowStepReady=false;shadowPad=null;diagonalJumpDirection=0;}}
 if(ranActive()){
  const walked=Math.abs(p.x-walkStartX);
  if(p.vy===0&&walked>.001&&!movementLocked){
@@ -1741,6 +1742,8 @@ function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){
  if(!npc&&p.job==='water'){
   if(front){if(typeof Image!=='undefined')drawCharacterFront(g,x,y,scale);return;}
   if(typeof Image==='undefined')return;
+  if(isTanjiro()&&p.level>=40)warmEnbuArt();
+  if(pose?.kind==='hinokamiEnbu'&&drawEnbu(g,x,y,scale,pose))return;
   if(pose?.kind==='waterFlux'&&drawFluxBody(g,x,y,scale,pose))return;
   if(pose?.kind==='waterBasin'&&drawWaterBasin(g,x,y,scale,pose))return;
   if(pose?.kind==='waterSeventh'&&seventhPose(g,x,y,scale,pose))return;
