@@ -1,7 +1,7 @@
 'use strict';
 // Holy Revelation: a single paid mastery, 12 independent tracking blades, then one fused blow.
 // All motion and weapon textures are independent; the giant weapon is scaled independently of the body.
-const revelationConfig=Object.freeze({count:12,hunt:10,interval:1,damage:.45,finalDamage:15,reach:780,bladeSpeed:1120,slamDuration:1.05,weaponBodyRatio:4.5,impactWidth:800,impactHeight:800,impactDuration:1.15});
+const revelationConfig=Object.freeze({count:12,hunt:10,interval:1,damage:.45,finalDamage:15,reach:780,bladeSpeed:820,bladeAcceleration:1320,slamDuration:1.05,weaponBodyRatio:4.5,impactWidth:800,impactHeight:800,impactDuration:1.15});
 const revelationArt=['revelation-summon','revelation-flight','revelation-fusion','revelation-impact','revelation-blade','revelation-great'];
 function revelationImages(){return [...revelationArt.map(n=>portraitLayer(n,'paladin')),paladinImage('revelation-summon'),paladinImage('revelation-slam')];}
 const revelationHands={
@@ -35,13 +35,44 @@ function startRevelationHunt(r){
  r.phase='hunt';r.age=0;
  for(let i=0;i<revelationConfig.count;i++){
   const a=-Math.PI+(i+.5)*Math.PI/revelationConfig.count;
-  r.blades.push({i,x:r.x+Math.cos(a)*123,y:r.y-80+Math.sin(a)*123,angle:a,cycle:i/12,cool:i/12,target:null,trail:[]});
+  const launchSpeed=520;
+  r.blades.push({i,x:r.x+Math.cos(a)*123,y:r.y-80+Math.sin(a)*123,angle:a,cycle:i/12,cool:i/12,
+   vx:Math.cos(a)*launchSpeed,vy:Math.sin(a)*launchSpeed,target:null,trail:[]});
  }
  leafSound.play('revelationLaunch');
 }
+function revelationBoss(m){return !!(m.king||m.boss||m.isBoss);}
 function revelationTargets(){
  const reach=revelationConfig.reach;
- return mobs.filter(m=>m.alive&&Math.hypot(m.x-p.x,m.y-p.y)<=reach).sort((a,b)=>(Number(!!b.king)-Number(!!a.king))||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+ return mobs.filter(m=>m.alive&&Math.hypot(m.x-p.x,m.y-p.y)<=reach)
+  .sort((a,b)=>(Number(revelationBoss(b))-Number(revelationBoss(a)))||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+}
+function assignRevelationTargets(r,candidates){
+ const boss=candidates.find(revelationBoss);
+ if(boss){for(const b of r.blades)b.target=boss;return;}
+ const normal=candidates.filter(m=>!revelationBoss(m)),counts=new Map();
+ for(const b of r.blades){
+  if(!b.target?.alive||!normal.includes(b.target)||(counts.get(b.target)||0)>=2)b.target=null;
+  else counts.set(b.target,(counts.get(b.target)||0)+1);
+ }
+ for(const b of r.blades)if(!b.target){
+  const target=normal.filter(m=>(counts.get(m)||0)<2)
+   .sort((a,c)=>(counts.get(a)||0)-(counts.get(c)||0)||Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0]||null;
+  b.target=target;
+  if(target)counts.set(target,(counts.get(target)||0)+1);
+ }
+}
+function steerRevelationBlade(b,gx,gy,dt){
+ const dx=gx-b.x,dy=gy-b.y,d=Math.hypot(dx,dy)||1;
+ const desiredX=dx/d*revelationConfig.bladeSpeed,desiredY=dy/d*revelationConfig.bladeSpeed;
+ const changeX=desiredX-b.vx,changeY=desiredY-b.vy,change=Math.hypot(changeX,changeY)||1;
+ const amount=Math.min(change,revelationConfig.bladeAcceleration*dt);
+ b.vx+=changeX/change*amount;b.vy+=changeY/change*amount;
+ const speed=Math.hypot(b.vx,b.vy),max=revelationConfig.bladeSpeed;
+ if(speed>max){b.vx=b.vx/speed*max;b.vy=b.vy/speed*max;}
+ const ox=b.x,oy=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;
+ if(Math.hypot(b.vx,b.vy)>8)b.angle=Math.atan2(b.vy,b.vx);
+ return {ox,oy};
 }
 function startRevelationFusion(r){
  r.phase='fusion';r.age=0;r.dir=p.dir;
@@ -60,21 +91,16 @@ function tickRevelation(dt){
  }
  if(r.phase==='hunt'){
   const candidates=revelationTargets();
+  assignRevelationTargets(r,candidates);
   let hit=false;
   for(const b of r.blades){
    b.cool=Math.max(0,b.cool-dt);b.cycle+=dt;
-   if(!b.target?.alive||!candidates.includes(b.target)||b.cool===0)b.target=candidates.length?candidates[b.i%candidates.length]:null;
    const target=b.target;
    const orbit=b.i*Math.PI*2/12+r.age*2.4;
    const tx=target?target.x:p.x+Math.cos(orbit)*128,ty=target?target.y-monsterHitHeight(target)*.55:p.y-105+Math.sin(orbit)*55;
-   const dx=tx-b.x,dy=ty-b.y,dist=Math.hypot(dx,dy);
-   let gx=tx,gy=ty;
-   // Between cuts, curve around the target before re-entering its hitbox.
-   if(target&&b.cool>0){const a=orbit+b.cool*6;gx+=Math.cos(a)*100;gy+=Math.sin(a)*70;}
-   const vx=gx-b.x,vy=gy-b.y,d=Math.hypot(vx,vy),step=Math.min(d,revelationConfig.bladeSpeed*dt);
-   if(d>1){b.angle=Math.atan2(vy,vx);b.x+=vx/d*step;b.y+=vy/d*step;}
-   if(target&&!b.cool&&(dist<34||Math.hypot(tx-b.x,ty-b.y)<34)){
-    damageMob(target,'holyRevelation',Math.sign(dx)||p.dir,r.power*revelationConfig.damage,0,false,b.i%3*10);
+   const {ox,oy}=steerRevelationBlade(b,tx,ty,dt);
+   if(target&&!b.cool&&segmentCrossesMonster(target,ox,oy,b.x,b.y,13,13)){
+    damageMob(target,'holyRevelation',Math.sign(b.vx)||p.dir,r.power*revelationConfig.damage,0,false,b.i%3*10);
     target.knock=0;b.cool=revelationConfig.interval;hit=true;
    }
   }
