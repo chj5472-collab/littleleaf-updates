@@ -58,20 +58,30 @@ function advanceWaterFlux(cast){
 }
 function drawFluxTrail(g,x,y,scale,cast){
  const points=cast.trail;
- if(!points||points.length<2)return;
+ if(!points||!points.length)return;
  const fade=Math.min(1,Math.max(0,(cast.duration-cast.elapsed)/.20));
  const unit=fieldArtScale.player;
  g.save();g.translate(x,y);g.scale(1/unit,1/unit);
  const baseAlpha=g.globalAlpha*fade;
- g.lineJoin='round';g.lineCap='round';
- g.beginPath();
- for(let n=0;n<points.length;n++){
-  const q=points[n],dx=q.x-p.x,dy=q.y-p.y-8;
-  if(n===0)g.moveTo(dx,dy);else g.lineTo(dx,dy);
- }
- g.lineTo(0,-8);
- for(const [ink,width,opacity] of [['#1858b7',7,.40],['#50dfff',4,.65],['#efffff',1,.84]]){
-  g.strokeStyle=ink;g.lineWidth=width;g.globalAlpha=baseAlpha*opacity;g.stroke();
+ const water=fluxImage('leap-water');
+ if(water.naturalWidth){
+  for(let hit=0;hit<=Math.min(9,cast.index);hit++){
+   const first=hit*8;
+   const origin=points[first];
+   if(!origin)break;
+   const tip=points[Math.min(first+4,points.length-1)];
+   const dir=points[first+1]?.dir ?? cast.dir;
+   const wx=(origin.x+tip.x)*.5,wy=(origin.y+tip.y)*.5;
+   if(wx<cam-150||wx>cam+W+150)continue;
+   const start=hit?fluxContacts[hit-1]:0;
+   const age=Math.max(0,cast.elapsed-start);
+   const span=Math.min(.4,fluxContacts[hit]-start+.12);
+   const frame=Math.min(7,Math.floor(8*age/span));
+   g.save();g.translate(wx-p.x,wy-p.y);g.scale(dir,1);
+   g.globalAlpha=baseAlpha*(.42+.5*Math.max(0,1-age/span));
+   g.drawImage(water,(frame%4)*160,Math.floor(frame/4)*160,160,160,-24,-126,144,144);
+   g.restore();
+  }
  }
  for(let n=4;n<points.length;n+=8){
   const q=points[n];
@@ -96,12 +106,11 @@ function drawFluxBody(g,x,y,scale,cast){
  g.drawImage(art,pose%4*256,Math.floor(pose/4)*256,256,256,-128,-222,256,256);g.restore();return true;
 }
 function drawFluxWave(f){
- if(f.x<cam-210||f.x>cam+W+210)return;
+ if(f.x<cam-420||f.x>cam+W+420)return;
  const image=fluxImage(f.index);if(!image.naturalWidth)return;
  const age=f.max-f.life;
  const frame=Math.max(0,Math.min(11,age<f.pre?Math.floor(6*age/f.pre):6+Math.floor(6*(age-f.pre)/(f.max-f.pre))));
  const [sx,sy,w,h,dx,dy]=fluxRects[f.index][frame];
- ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);
+ ctx.save();ctx.translate(f.x,f.y);ctx.scale(2*f.dir,2);
  ctx.drawImage(image,sx,sy,w,h,dx,dy,w,h);ctx.restore();
 }
-
