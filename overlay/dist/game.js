@@ -2837,15 +2837,32 @@ function reselectJobForTest(){
  return true;
 }
 
+const TEST_ULTIMATE_SKILLS=new Set([
+ 'hinokamiEnbu','spiritBomb','cardBarrage','twinImpact','abyssJudgment','hundredFlash','archangel',
+ 'shadowLegion','siegeMarch','ragnarok','elementalVortex','druidWorldTree','lastWish','nightParade'
+]);
 function boostLevelForTest(target){
  if(!TEST_JOB_RESELECT||!started||menuOpen!=='settings'||!p.job||![30,60].includes(target)||p.level>=target)return false;
  p.level=target;
  p.xp=0;
+ const learnedUltimates=[];
+ if(target===60){
+  for(const id of advancementSkills()){
+   if(!TEST_ULTIMATE_SKILLS.has(id)||!JOB_SKILLS[id])continue;
+   if(!(p.jobSkills[id]>0))learnedUltimates.push(JOB_SKILLS[id].name);
+   p.jobSkills[id]=Math.max(1,p.jobSkills[id]||0);
+   learnedQuickSkill(id);
+  }
+  p.shadowLegionQuest=null;
+  p.siegeMarchQuest=null;
+  p.worldTreeQuest=null;
+  if(p.jobSkills.druidWorldTree)worldTreeAssets();
+ }
  p.hp=maxHP();
  p.mp=maxMP();
  save();
  closeMenu();
  hud();
- msg('테스트 Lv.'+target+' 달성 · 스킬창과 스탯창에서 포인트를 배분하세요.');
+ msg('테스트 Lv.'+target+' 달성'+(learnedUltimates.length?' · '+learnedUltimates.join(', ')+' 자동 습득':'')+' · 스킬창과 스탯창에서 포인트를 배분하세요.');
  return true;
 }
