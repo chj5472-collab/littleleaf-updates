@@ -220,7 +220,7 @@ Object.assign(JOB_SKILLS,{
  cardSpin:{name:'카드 스핀',icon:'projectiles/wildcard-stack',min:30,max:5,mp:16,cd:4,type:'active',desc:r=>'전진하며 두 번 회전 · 회전마다 주변 최대 5마리를 한 번씩 타격 · 적중당 3스택 · 타격당 공격력 '+(40+6*r)+'%'},
  cardSnap:{name:'카드 스냅',icon:'projectiles/wildcard-stack',min:30,max:5,mp:12,cd:3,type:'active',desc:r=>'카드가 박힌 모든 몬스터의 스택을 소모 · 카드 한 장당 공격력 '+cardSnapPercent(r)+'%'},
  qiDragon:{name:'기룡승천',icon:'fighter/dragon-icon',min:45,max:16,freeSP:true,mp:150,cd:20,type:'active',desc:r=>'전방 최대 10마리 · 청룡 돌진 '+azurePercent(r,0)+'% × 6타 · 승천 '+azurePercent(r,1)+'% × 3타 · 폭발 '+azurePercent(r,2)+'% · 레벨마다 무료 강화'},
- spiritBomb:{name:'원기옥',min:50,max:6,mp:150,cd:60,type:'active',hits:8,maxTargets:10,desc:r=>'전방 지면에서 폭발 · 최대 10마리 · 타격당 공격력 '+qiPercent('spiritBomb',r)+'% × 8타'},
+ spiritBomb:{name:'원기옥',min:50,max:6,mp:150,cd:60,type:'active',hits:8,maxTargets:10,desc:r=>'공중에서 양손 원기옥을 한 발씩 발사한 뒤 거대 원기옥으로 6회 타격 · 각 최대 10마리 · 타격당 공격력 '+qiPercent('spiritBomb',r)+'% × 8타'},
  energyPalm:{name:'에너지파',min:44,max:15,mp:70,cd:20,duration:10,speed:1.15,type:'active',desc:r=>'10초간 공격속도 +15% · 강화 기본공격 최대 3마리, '+qiPercent('energyPalm',r)+'% × 2타 · 재입력 시 3초간 0.2초마다 최대 5마리에 '+qiPercent('energyPalm',r,true)+'%'},
  qiVortex:{name:'흑류기공',min:38,max:15,mp:50,cd:15,type:'active',hits:8,desc:r=>'최대 사거리 또는 비행 중 재입력 시 흡입 · 폭발 시 공격력 '+qiPercent('qiVortex',r)+'% × 8타'},
  qiCycle:{name:'기맥순환',min:40,max:10,type:'passive',desc:r=>'기본공격 3회 명중 시 MP '+qiCycleRecovery(r)+' 회복 · 최대 MP +'+qiCycleMaxMP(r)+' · 공격 동작당 1회 적립'},

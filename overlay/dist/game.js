@@ -585,7 +585,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   const views=['front','side','motion','belt','skills','chain','gale','flashStep','skybreaker',
    'field-basic','field-jump','field-punch','field-rock','field-walk','chain-impact','gale-trail','flash-fx','sky-fx'];
   images=views.map(fighterImage);
-  if(isQiMaster())images.push(...azureImages(),portraitLayer('spirit-motion-v2','fighter'),...['spirit-charge-v3','spirit-flight-v3','spirit-impact-v3'].map(name=>portraitLayer(name,'projectiles')),...qiViews.map(v=>fighterImage('qi-'+v)),...['qi-flight','qi-impact','qi-wave-flight','qi-wave-impact','qi-burst','qi-vortex-hd','qi-palm-radiance'].map(v=>portraitLayer(v,'projectiles')));
+  if(isQiMaster())images.push(...azureImages(),portraitLayer('spirit-motion-v2','fighter'),...spiritImages(),...qiViews.map(v=>fighterImage('qi-'+v)),...['qi-flight','qi-impact','qi-wave-flight','qi-wave-impact','qi-burst','qi-vortex-hd','qi-palm-radiance'].map(v=>portraitLayer(v,'projectiles')));
   images.push(fighterEquipmentArt(false,weapon),fighterEquipmentArt(true,weapon));
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
