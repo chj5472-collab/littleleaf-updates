@@ -70,7 +70,7 @@ function boot() {
     const effects=[],realQueueElementFx=queueElementFx;
     queueElementFx=function(data,duration){effects.push({...data,at:time});return realQueueElementFx(data,duration);};
     function advance(seconds){while(seconds>1e-9){const dt=Math.min(.01,seconds);update(dt);seconds-=dt;}}
-    function learn(id,rank=5){for(let i=0;i<rank;i++)assert.equal(learnJobSkill(id),true,'Learn '+id);}
+    function learn(id,rank=JOB_SKILLS[id].max){for(let i=p.jobSkills[id]||0;i<rank;i++)assert.equal(learnJobSkill(id),true,'Learn '+id);}
     function testMonster(x,y=GROUND){return {...spawn(x),x,home:x,y,base:y,hp:1000000,maxHP:1000000,alive:true,stun:100,knock:0,testStationary:true};}
     function close(actual,expected,message,tolerance=1e-7){assert.ok(Math.abs(actual-expected)<=tolerance,message+' ('+actual+' vs '+expected+')');}
     function actualHits(kind){return hits.filter(h=>h.kind===kind);}
@@ -105,7 +105,7 @@ check('element burst detonates every status on each monster and never invents an
   mobs=[dual,fire,volt,clean];
   applyElementalStatus(dual,'fire');applyElementalStatus(dual,'ice');
   applyElementalStatus(fire,'fire');applyElementalStatus(volt,'volt');
-  const power=basicPower()*(1.05+.18*5),beforeMP=p.mp;
+  const power=basicPower()*2.5,beforeMP=p.mp;
   assert.equal(castJobSkill('elementBurst'),true);
   assert.equal(p.mp,beforeMP-JOB_SKILLS.elementBurst.mp);assert.equal(jobCooldowns.elementBurst,JOB_SKILLS.elementBurst.cd);
   advance(.44);assert.equal(actualHits('elementBurst').length,0,'Statuses wait for the explosion contact frame');
@@ -348,4 +348,50 @@ check('element burst uses 1.5x range and 255 vertical reach without spreading to
  assert.equal(elementBurstTargetPresent(behind),false);
  assert.equal(elementBurstTargetPresent(extended),true);
  assert.ok(selectElementBurstTargets().includes(elevated));
+`);
+
+check('elemental promotion ranks, exact shared budget, staged unlocks and legacy migration', `
+  p.level=30;p.jobSkills={};initJobState();
+  assert.equal(p.jobSkills.elementBurst,1);assert.equal(p.jobSkills.emberBloom,1);
+  assert.equal(advancementPoints(),1);assert.equal(learnJobSkill('elementBurst'),false);
+  for(const id of elementalPaidSkills.slice(1))assert.equal(learnJobSkill(id),false);
+  assert.equal(learnJobSkill('emberBloom'),true);assert.equal(advancementPoints(),0);
+  assert.equal(learnJobSkill('emberBloom'),false);
+  assert.deepEqual([...advancementSkills()],['elementBurst','emberBloom','seasonCrown','glacierRain','earthBarrage','lightningJudgment','elementalVortex']);
+  for(const [id,level] of [['seasonCrown',33],['glacierRain',37],['earthBarrage',42],['lightningJudgment',47],['elementalVortex',50]]){
+    p.level=level-1;assert.equal(learnJobSkill(id),false);
+    p.level=level;const before=advancementPoints();assert.equal(learnJobSkill(id),true);
+    assert.equal(advancementPoints(),before-(id==='elementalVortex'?0:1));
+  }
+  p.level=60;for(const id of elementalPaidSkills)learn(id);
+  assert.equal(advancementPoints(),0);assert.equal(elementalSpent(),91);
+  assert.deepEqual(elementalPaidSkills.map(id=>p.jobSkills[id]).join(','),'20,18,18,18,18');
+  assert.equal(learnJobSkill('elementalVortex'),false);
+  p.jobSkills={elementBurst:5,emberBloom:5,seasonCrown:5,glacierRain:5,earthBarrage:5,lightningJudgment:5,elementalVortex:6};
+  initJobState();
+  assert.equal(p.jobSkills.elementBurst,1);assert.equal(p.jobSkills.elementalVortex,1);assert.equal(p.jobSkills.emberBloom,5);
+  assert.equal(advancementPoints(),67);
+`);
+check('crown gives actual per-element attack and full-set bonus, only master grants MP', `
+  const baseline=basicPower(),baseMP=maxMP();
+  learn('seasonCrown',1);assert.equal(maxMP(),baseMP);
+  for(const [i,el] of ['fire','ice','earth','volt'].entries()){
+    chargeSeasonCrown(el);
+    close(basicPower(),baseline*(1+(i===3?5:i+1)/100),'Rank-one charge bonus');
+  }
+  tickSeasonCrown(10);close(basicPower(),baseline,'Expiry loses the entire charge bonus');
+  learn('seasonCrown',17);assert.equal(maxMP(),baseMP);
+  learn('seasonCrown',18);assert.equal(maxMP(),baseMP+500);
+  close(basicPower(),baseline,'No permanent attack bonus without charges');
+  for(const [i,el] of ['fire','ice','earth','volt'].entries()){
+    chargeSeasonCrown(el);
+    close(basicPower(),baseline*(1+(i+1)*.05),'Master charge bonus');
+  }
+  tickSeasonCrown(10);close(basicPower(),baseline,'Master expiry');
+  chargeSeasonCrown('ice');chargeSeasonCrown('fire');mobs=[];
+  hit();advance(.13);close(basicPower(),baseline*1.05,'Consumption immediately reduces live bonus');
+  resetCast();resetSeasonCrown();chargeSeasonCrown('ice');
+  const primary=testMonster(p.x+150),secondary=testMonster(p.x+250);mobs=[primary,secondary];
+  hits.length=0;hit();advance(1.03);
+  assert.ok(actualHits('seasonCrown').some(h=>h.m===secondary&&Math.abs(h.amount-baseline*2.5)<1e-7),'Master split uses 250% actual damage');
 `);

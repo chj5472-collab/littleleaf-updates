@@ -85,7 +85,7 @@ function advanceSeasonCrownPrism(a){
 function refractSeasonCrown(a,primary,y){
  const elements=a.crownElements??(seasonCrownRank()?seasonCrownElements():[]);
  if(!elements.length||elements.length===4)return;
- const element=elements[0],amount=basicPower()*(.30+.10*seasonCrownRank());
+ const element=elements[0],amount=basicPower()*elementalPercent('seasonCrown',seasonCrownRank())/100;
  // The source beam and every split carry the same leftmost charged element.
  applyElementalStatus(primary,element,a.prismPower*3);
  const nearby=elementalTargets(primary.x,primary.y,340,seasonCrownSpec.targetLimit,m=>m!==primary);

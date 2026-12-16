@@ -107,7 +107,7 @@ function boot() {
       while(seconds>1e-9){const dt=Math.min(.01,seconds);update(dt);seconds-=dt;}
     }
     function learnGlacier(){
-      for(let rank=0;rank<5;rank++)assert.equal(learnJobSkill('glacierRain'),true);
+      for(let rank=0;rank<18;rank++)assert.equal(learnJobSkill('glacierRain'),true);
     }
     function testMonster(x,y=GROUND){
       return {...spawn(x),x,home:x,y,base:y,hp:100000,maxHP:100000,
@@ -141,15 +141,15 @@ game.run(`
   p.mp=JOB_SKILLS.glacierRain.mp-1;
   assert.equal(castJobSkill('glacierRain'),false,'Insufficient MP must not start an action');
   assert.equal(action,null);
-  p.mp=maxMP();const beforeMP=p.mp,expected=basicPower()*2.7;
+  p.mp=maxMP();const beforeMP=p.mp,expected=basicPower()*4.5;
   handleKeyDown({code:key,repeat:false,preventDefault(){},stopPropagation(){}});
   keys.clear();
   assert.equal(action?.kind,'glacierRain','Assigned keyboard control reaches the new skill');
-  assert.equal(p.mp,beforeMP-28,'Cast pays MP once');
+  assert.equal(p.mp,beforeMP-80,'Cast pays MP once');
   assert.equal(jobCooldowns.glacierRain,10);
   assert.equal(skillLocksMovement(),true);
   assert.equal(castJobSkill('glacierRain'),false,'Action cannot be recast while casting');
-  assert.equal(p.mp,beforeMP-28);
+  assert.equal(p.mp,beforeMP-80);
   const startX=p.x;
   keys.add(bindings.right);jump();advance(.48);keys.clear();
   assert.equal(p.x,startX,'Horizontal movement is locked during the cast');
@@ -175,7 +175,7 @@ game.run(`
   for(const m of new Set(targets)){
     const contacts=hits.filter(hit=>hit.m===m);
     assert.ok(contacts.length>=3,'Each target can take damage from later independent chunks');
-    assert.ok(Math.abs(100000-m.hp-expected*contacts.length)<1e-7,'Every rank-five chunk deals 270% through real HP loss');
+    assert.ok(Math.abs(100000-m.hp-expected*contacts.length)<1e-7,'Every max-rank chunk deals 450% through real HP loss');
   }
   for(const hit of hits)assert.ok(Math.abs(hit.before-hit.after-expected)<1e-8,'Every actual collision deals the complete per-chunk damage');
   for(const m of mobs.filter(m=>!targets.includes(m)))assert.equal(m.hp,100000,'No extra or offscreen victims');

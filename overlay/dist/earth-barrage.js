@@ -16,7 +16,7 @@ function releaseEarthBarrage(a,rank){
  const cast=a.earthBarrage;
  if(!cast||cast.released)return;
  cast.released=true;
- const amount=basicPower()*(.4+.06*Math.max(1,Math.min(5,rank||1)));
+ const amount=basicPower()*elementalPercent('earthBarrage',rank)/100;
  for(let waveIndex=0;waveIndex<earthBarrageSpec.waves;waveIndex++){
   // Every physical rock in a wave shares its hit set; piercing cannot multiply a wave's damage.
   const wave={hitSet:new Set()};

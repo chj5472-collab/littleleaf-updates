@@ -635,7 +635,7 @@ function launchEmberSeekers(a){
   const angle=-Math.PI/2+i*Math.PI*2/emberSeekCount,spread=22;
   queueElementFx({phase:'emberSeeking',x:a.x+Math.cos(angle)*spread,y:a.y+Math.sin(angle)*spread,
    originX:a.x,originY:a.y,angle,travel:0,target:targets.length?targets[i%targets.length]:null,
-   amount:a.amount,dir:a.dir,index:i,trail:[],trailTime:0,hit:false},2.4);
+   amount:a.seekerAmount,dir:a.dir,index:i,trail:[],trailTime:0,hit:false},2.4);
  }
 }
 function advanceEmberSeeker(f,dt){
@@ -708,7 +708,8 @@ function releaseElementSkill(a,rank){
  if(a.kind==='lightningJudgment'){releaseLightningJudgment(a,rank);return;}
  if(a.kind==='earthBarrage'){releaseEarthBarrage(a,rank);return;}
  if(a.kind==='glacierRain'){releaseGlacierRain(a,rank);return;}
- a.amount=basicPower()*(1.05+.18*rank);
+ const power=basicPower();
+ a.amount=power*(a.kind==='emberBloom'?elementalPercent('emberBloom',rank):elementBurstPercent)/100;
  if(a.kind==='emberBloom'){
   // The visible blast and its circular hitbox share the same center.
   const targets=emberBloomBlastTargets(a.x,a.y);
@@ -718,6 +719,7 @@ function releaseElementSkill(a,rank){
    damageMob(m,'emberBloom',a.dir,a.amount,0,false);
    if(m.alive)applyElementalStatus(m,'fire',a.amount);
   }
+  a.seekerAmount=power*elementalPercent('emberSeeker',rank)/100;
   launchEmberSeekers(a);
   return;
  }
@@ -740,7 +742,7 @@ function glacierVisible(m){
 function releaseGlacierRain(a,rank){
  const targets=elementalTargets(p.x,p.y,Infinity,10,glacierVisible);
  const cast={targets:new Set(targets)};
- const amount=basicPower()*(1.60+.22*rank);
+ const amount=basicPower()*elementalPercent('glacierRain',rank)/100;
  for(let i=0;i<36;i++){
   const target=targets.length?targets[i%targets.length]:null;
   const x=target?.x??cam+W*((i*.61803398875+.07)%1);

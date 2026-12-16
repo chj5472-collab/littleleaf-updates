@@ -29,7 +29,7 @@ function releaseLightningJudgment(a,rank){
  const cast=a.lightningJudgment;
  if(!cast||cast.released)return;
  cast.released=true;
- const amount=basicPower()*(2.6+.48*Math.max(1,Math.min(5,rank||1)));
+ const amount=basicPower()*elementalPercent('lightningJudgment',rank)/100;
  let hits=0;
  for(const victim of cast.victims){
   if(victim.cancelled||!lightningTargetPresent(victim.m)){victim.cancelled=true;continue;}

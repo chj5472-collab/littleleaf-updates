@@ -21,7 +21,7 @@ async function verifyElementalVortex(page){
   const hold='vortex-native-test';
   try{
    if(menuOpen)closeMenu();
-   p.job='mage';p.secondJob='elementalMaster';p.level=60;p.equipment={weapon:'distanceStaff',armor:true};p.jobSkills={elementalVortex:6};
+   p.job='mage';p.secondJob='elementalMaster';p.level=60;p.equipment={weapon:'distanceStaff',armor:true};p.jobSkills={elementalVortex:1};
    initializeCharacterState();loadMap(2);menuOpen=hold;
    const atlases=elementalVortexAssets();await Promise.all(atlases.map(image=>image.decode()));
    for(const image of atlases)expect(image.naturalWidth===3200&&image.naturalHeight===800,'Vortex atlas dimensions');

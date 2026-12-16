@@ -89,7 +89,7 @@ async function verifyElementalReactions(page) {
     try {
       if(menuOpen)closeMenu();
       p.job='mage';p.secondJob='elementalMaster';p.level=60;
-      p.equipment={weapon:'distanceStaff',armor:true};p.jobSkills={elementBurst:5,seasonCrown:5};
+      p.equipment={weapon:'distanceStaff',armor:true};p.jobSkills={elementBurst:1,seasonCrown:18};
       initializeCharacterState();loadMap(2);
       await Promise.all(playerEntryImages().map(image=>image.decode()));
       const deadline=performance.now()+20000;
@@ -305,9 +305,9 @@ async function verify(executablePath) {
         await mageCards[0].querySelector('img').decode();
         mageCards[0].click();
         if(!isElementalMaster()||p.equipment.weapon!=='distanceStaff')return false;
-        if(!learnJobSkill('elementBurst')||!activeJobSkills().includes('elementBurst'))return false;
-        p.level=32;
-        if(!learnJobSkill('emberBloom')||!activeJobSkills().includes('emberBloom'))return false;
+        if(p.jobSkills.elementBurst!==1||!activeJobSkills().includes('elementBurst'))return false;
+        if(p.jobSkills.emberBloom!==1||!activeJobSkills().includes('emberBloom'))return false;
+        p.level=47;
         if(!learnJobSkill('glacierRain')||!activeJobSkills().includes('glacierRain'))return false;
         if(!learnJobSkill('earthBarrage')||!activeJobSkills().includes('earthBarrage'))return false;
         if(!learnJobSkill('lightningJudgment')||!activeJobSkills().includes('lightningJudgment'))return false;

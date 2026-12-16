@@ -39,7 +39,7 @@ function boot(){
    return result;
   };
   function advance(seconds){while(seconds>1e-9){const dt=Math.min(.01,seconds);update(dt);seconds-=dt;}}
-  function learn(rank=6){for(let i=0;i<rank;i++)assert.equal(learnJobSkill('elementalVortex'),true);}
+  function learn(rank=1){for(let i=0;i<rank;i++)assert.equal(learnJobSkill('elementalVortex'),true);}
   function testMonster(x,y=GROUND){return {...spawn(x),x,home:x,y,base:y,hp:1000000,maxHP:1000000,alive:true,stun:100,knock:0,testStationary:true};}
   function close(a,b,label,tolerance=1e-7){assert.ok(Math.abs(a-b)<=tolerance,label+' ('+a+' vs '+b+')');}
   function statuses(m){return [...activeElementalElements(m)].sort();}
@@ -52,22 +52,22 @@ function boot(){
 }
 function check(name,code){boot().run(code,name);console.log('PASS '+name);}
 
-check('vortex learning levels, six ranks, quickslot and saved keyboard assignment',`
+check('vortex level 50 free rank, quickslot and saved keyboard assignment',`
  const initial=p.mp;assert.equal(castJobSkill('elementalVortex'),false);assert.equal(p.mp,initial);
  p.level=49;assert.equal(learnJobSkill('elementalVortex'),false);
- p.level=50;assert.equal(learnJobSkill('elementalVortex'),true);assert.equal(learnJobSkill('elementalVortex'),false);
+ p.level=50;const available=advancementPoints();assert.equal(learnJobSkill('elementalVortex'),true);assert.equal(advancementPoints(),available);assert.equal(learnJobSkill('elementalVortex'),false);
  p.level=51;assert.equal(learnJobSkill('elementalVortex'),false);
- p.level=52;assert.equal(learnJobSkill('elementalVortex'),true);
- p.level=60;for(let i=2;i<6;i++)assert.equal(learnJobSkill('elementalVortex'),true);
- assert.equal(p.jobSkills.elementalVortex,6);assert.equal(learnJobSkill('elementalVortex'),false);
+ p.level=52;assert.equal(learnJobSkill('elementalVortex'),false);
+ p.level=60;
+ assert.equal(p.jobSkills.elementalVortex,1);assert.equal(learnJobSkill('elementalVortex'),false);
  assert.equal(activeJobSkills().filter(id=>id==='elementalVortex').length,1);
  assert.ok(quickConfig.slots.includes('elementalVortex'),'The learned ultimate is in the visible quickbar');
  const control=keyboardControl('elementalVortex');assert.equal(placeOnKeyboard(control,'KeyJ'),true);save();
  const saved=readCharacterSlot(activeCharacterSlot,true);
- assert.equal(saved.p.jobSkills.elementalVortex,6);assert.ok(saved.p.desktopQuickbar.slots.includes('elementalVortex'));
+ assert.equal(saved.p.jobSkills.elementalVortex,1);assert.ok(saved.p.desktopQuickbar.slots.includes('elementalVortex'));
  assert.equal(Object.hasOwn(saved,'action'),false);assert.equal(Object.hasOwn(saved,'mobs'),false);
  restoreCharacterSlot(activeCharacterSlot,true);initializeCharacterState();restoreCharacterQuickbar();
- assert.equal(controlOnKey('KeyJ'),control);assert.equal(p.jobSkills.elementalVortex,6);
+ assert.equal(controlOnKey('KeyJ'),control);assert.equal(p.jobSkills.elementalVortex,1);
  p.level=51;initJobState();assert.equal(p.jobSkills.elementalVortex,1,'Restoring at a lower level cannot keep an impossible rank');
 `);
 
@@ -107,8 +107,8 @@ for(const dir of [-1,1])check('vortex seven rising hits, final slam, twelve uniq
  assert.equal(action,null);assert.equal(hits.length,12*8);assert.equal(new Set(hits.map(h=>h.m)).size,12);
  for(const m of new Set(hits.map(h=>h.m))){
   const contacts=hits.filter(h=>h.m===m);assert.equal(contacts.length,8);
-  assert.equal(contacts.filter(h=>Math.abs(h.amount-power*2)<1e-7).length,7);
-  assert.equal(contacts.filter(h=>Math.abs(h.amount-power*16)<1e-7).length,1);
+  assert.equal(contacts.filter(h=>Math.abs(h.amount-power*3.5)<1e-7).length,7);
+  assert.equal(contacts.filter(h=>Math.abs(h.amount-power*20)<1e-7).length,1);
   for(const hit of contacts){close(hit.before-hit.after,hit.amount,'Actual HP follows each individual impact');assert.ok(hit.hurt>0);assert.ok(Math.abs(hit.knock)>0);assert.equal(hit.dir,${dir});}
   assert.deepEqual(statuses(m),['earth','fire','ice','volt']);
  }
@@ -119,10 +119,10 @@ for(const dir of [-1,1])check('vortex seven rising hits, final slam, twelve uniq
  const total=hits.length;advance(4.1);assert.equal(hits.length,total);assert.ok(mobs.every(m=>activeElementalElements(m).length===0));
 `);
 
-check('vortex rank one preserves damage scaling and independent elemental application',`
+check('vortex single master rank uses fixed damage and independent elemental application',`
  learn(1);const target=testMonster(p.x+380);mobs=[target];const power=basicPower();start();advance(2.51);
- assert.equal(hits.length,8);assert.equal(hits.filter(h=>Math.abs(h.amount-power)<1e-7).length,7);
- assert.equal(hits.filter(h=>Math.abs(h.amount-power*8.5)<1e-7).length,1);
+ assert.equal(hits.length,8);assert.equal(hits.filter(h=>Math.abs(h.amount-power*3.5)<1e-7).length,7);
+ assert.equal(hits.filter(h=>Math.abs(h.amount-power*20)<1e-7).length,1);
  assert.deepEqual(statuses(target),['earth','fire','ice','volt']);
  assert.equal(target.elementalShock,target.elementalStates.volt,'Existing shock visuals use the same live status');
 `);

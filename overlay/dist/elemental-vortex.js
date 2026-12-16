@@ -23,13 +23,13 @@ const elementalVortexBeats=[
 ].sort((a,b)=>a.at-b.at);
 
 function beginElementalVortex(a,rank){
- const learned=Math.max(1,Math.min(6,Math.floor(Number(rank)||1)));
+ const learned=1;
  const power=basicPower();
  Object.assign(a,{duration:elementalVortexSpec.duration,impactAt:elementalVortexSpec.slamTime,hit:true,
   cutin:true,wait:0,originX:p.x,originY:p.y,dir:a.dir<0?-1:1});
  a.elementalVortex={map:p.map,rank:learned,scale:elementalVortexSpec.scale,
   targets:new Set(),nextBeat:0,cancelled:false,
-  riseDamage:power*(80+20*learned)/100,slamDamage:power*(700+150*learned)/100};
+  riseDamage:power*vortexRisePercent/100,slamDamage:power*vortexSlamPercent/100};
  p.vx=0;p.vy=0;
  const gender=custom.gender==='female'?'female':'male';
  playUltimateCutin(a,'assets/elemental-master/'+gender+'-vortex-cutin.mp4');

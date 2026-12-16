@@ -14,33 +14,35 @@ const context=vm.createContext({
 });
 const run=s=>vm.runInContext(s,context);
 const sub=(s,a,b)=>{const start=s.indexOf(a),end=s.indexOf(b,start+1);assert(start>=0&&end>start);return s.slice(start,end);};
+run(fs.readFileSync(path.join(root,'jobs-data.js'),'utf8'));
+run('basicPower=()=>100;');
 run(sub(mage,"const burstElements=","let scholarFlight="));
 run(fs.readFileSync(path.join(root,'elemental-status.js'),'utf8'));
 run(sub(game,'function segmentCrossesMonster(','function advanceShadowVolley('));
 run(`
 function fixture(x,y=430,hp=1e6){return {x,y,hp,alive:true};}
 function reset(list){mobs=list;jobFX=[];hits.length=sounds.length=art.length=fireballArt.length=0;}
-function cast(rank=5){const a={kind:'emberBloom',dir:1,elapsed:0,hit:false};startElementSkill(a);releaseElementSkill(a,rank);return a;}
+function cast(rank=20){const a={kind:'emberBloom',dir:1,elapsed:0,hit:false};startElementSkill(a);releaseElementSkill(a,rank);return a;}
 function seek(){return jobFX.filter(f=>f.phase==='emberSeeking');}
 function advanceFor(seconds,move=()=>{}){for(let t=0;t<seconds-1e-9;t+=.01){move(t);for(const f of jobFX.slice()){advanceElementFx(f,.01);f.life-=.01;}jobFX=jobFX.filter(f=>f.life>0);}}
 `);
 run(`
 const around=Array.from({length:12},(_,i)=>fixture(500+Math.cos(i*Math.PI/6)*190,430+Math.sin(i*Math.PI/6)*190));
 const outside=fixture(880,430);
-reset([...around,outside]);cast(5);
+reset([...around,outside]);cast(20);
 if(hits.length!==12)throw Error('all targets in blast must be hit');
 `);
-assert.equal(hits.length,12);assert(hits.every(h=>h.amount===195&&h.kind==='emberBloom'&&h.m.burn?.time===3));
-assert.equal(run('outside.burn'),undefined);assert.equal(run('seek().length'),8);assert.equal(run('new Set(seek().map(f=>f.target)).size'),8);
+assert.equal(hits.length,12);assert(hits.every(h=>h.amount===350&&h.kind==='emberBloom'&&h.m.burn?.time===3));
+assert(run('seek().every(f=>f.amount===300)'));assert.equal(run('outside.burn'),undefined);assert.equal(run('seek().length'),8);assert.equal(run('new Set(seek().map(f=>f.target)).size'),8);
 assert.equal(run('jobFX.filter(f=>f.phase==="emberExplosion").length'),1);
 console.log('PASS blast radius / all 12 targets / 3 second fire / exactly 8 seekers / distinct targets');
 run('const lone=fixture(650,430);reset([lone]);cast(1);');
-assert.equal(hits.length,1);assert.equal(hits[0].amount,123);
+assert.equal(hits.length,1);assert.equal(hits[0].amount,200);
 run('advanceFor(2.4,t=>{lone.x=650+60*Math.sin(t*3);lone.y=430+75*Math.sin(t*4);});');
 assert.equal(hits.length,9,'one blast plus exactly eight seeking hits on a moving enemy');assert.equal(run('seek().length'),0);
-assert(hits.every(h=>h.m===hits[0].m&&h.amount===123));assert.equal(run('lone.burn.time'),3);
+assert(hits.every(h=>h.m===hits[0].m&&h.amount===200));assert.equal(run('lone.burn.time'),3);
 console.log('PASS eight fireballs track moving enemy and hit just once each at rank one');
-run('const doomed=fixture(640,430),other=fixture(940,420);reset([doomed,other]);cast(5);doomed.alive=false;advanceFor(2.4);');
+run('const doomed=fixture(640,430),other=fixture(940,420);reset([doomed,other]);cast(20);doomed.alive=false;advanceFor(2.4);');
 assert.equal(hits.filter(h=>h.m===run('other')).length,8,'all remaining seekers reacquire surviving nearby target');assert.equal(hits.filter(h=>h.m===run('doomed')).length,1);
 console.log('PASS target death retargeting and out-of-blast homing');
 run('reset([]);cast();');assert.equal(run('seek().length'),8);run('advanceFor(1.2);');assert.equal(hits.length,0);assert.equal(run('seek().length'),0);

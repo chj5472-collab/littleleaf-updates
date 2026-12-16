@@ -68,7 +68,7 @@ function boot() {
       return result;
     };
     function advance(seconds){while(seconds>1e-9){const dt=Math.min(.01,seconds);update(dt);seconds-=dt;}}
-    function learnLightning(rank=5){for(let i=0;i<rank;i++)assert.equal(learnJobSkill('lightningJudgment'),true);}
+    function learnLightning(rank=18){for(let i=0;i<rank;i++)assert.equal(learnJobSkill('lightningJudgment'),true);}
     function testMonster(x,y=GROUND){return {...spawn(x),x,home:x,y,base:y,hp:1000000,maxHP:1000000,alive:true,stun:100,knock:0,testStationary:true};}
     function populate(){
       const visible=Array.from({length:12},(_,i)=>testMonster(cam+70+i*95,i%2?GROUND:260));
@@ -96,22 +96,22 @@ check('lightning learning, quickslot, direct key, MP, cooldown, movement lock, e
   p.directKeys=false;
   assert.equal(controlOnKey(bindings[quickKeys[slot]]),keyboardControl('lightningJudgment'));
   const key='Digit5';assert.equal(placeOnKeyboard(keyboardControl('lightningJudgment'),key),true);
-  p.mp=35;assert.equal(castJobSkill('lightningJudgment'),false);assert.equal(action,null);assert.equal(p.mp,35);
+  p.mp=119;assert.equal(castJobSkill('lightningJudgment'),false);assert.equal(action,null);assert.equal(p.mp,119);
   assert.ok(!jobCooldowns.lightningJudgment);
   assert.equal(learnJobSkill('seasonCrown'),true,'Learn the passive before checking its retained charges');
   p.mp=maxMP();p.crownMask=5;
-  const selected=selectLightningTargets(),expected=basicPower()*5,beforeMP=p.mp,startX=p.x;
+  const selected=selectLightningTargets(),expected=basicPower()*6.5,beforeMP=p.mp,startX=p.x;
   assert.equal(selected.length,8);assert.equal(new Set(selected).size,8);
   assert.ok(selected.every(m=>fixture.visible.includes(m)));
   const nearest=fixture.visible.slice().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,8);
   assert.deepEqual(selected,nearest,'Visible targets are chosen nearest first');
   handleKeyDown({code:key,repeat:false,preventDefault(){},stopPropagation(){}});keys.clear();
   assert.equal(action?.kind,'lightningJudgment','Assigned direct key reaches the real cast path');
-  assert.equal(p.mp,beforeMP-36);assert.equal(jobCooldowns.lightningJudgment,14);
+  assert.equal(p.mp,beforeMP-120);assert.equal(jobCooldowns.lightningJudgment,14);
   close(action.duration,2.08,'The complete casting motion lasts 2.08 seconds');
   close(action.impactAt,1.29,'Damage begins at the full lightning contact');
   assert.equal(skillLocksMovement(),true);
-  assert.equal(castJobSkill('lightningJudgment'),false);assert.equal(p.mp,beforeMP-36);
+  assert.equal(castJobSkill('lightningJudgment'),false);assert.equal(p.mp,beforeMP-120);
   keys.add(bindings.right);jump();advance(.37);
   assert.equal(p.x,startX);assert.equal(p.y,GROUND);assert.equal(hits.length,0);
   assert.equal(countCue('lightningCharge'),0,'No charge cue before the overhead-circle onset');
@@ -125,7 +125,7 @@ check('lightning learning, quickslot, direct key, MP, cooldown, movement lock, e
   assert.equal(countCue('lightningStrike'),1,'One strike cue serves all simultaneous targets');
   assert.equal(countCue('hit'),1,'Existing hit sound is preserved without an eightfold stack');
   for(const hit of hits){
-    close(hit.before-hit.after,expected,'Rank five deals 500% once per target');
+    close(hit.before-hit.after,expected,'Master rank deals 650% once per target');
     assert.ok(hit.hurt>0,'Normal monster hurt flash is retained');
     assert.ok(Math.abs(hit.knock)>0,'Normal hit knockback is retained');
   }
@@ -183,11 +183,11 @@ check('lightning empty impact produces no contact or shock cue', `
 
 check('lightning rank one and season-crown attack bonus preserve real HP damage without consuming the crown', `
   learnLightning(1);const unbuffed=basicPower();
-  for(let i=0;i<5;i++)assert.equal(learnJobSkill('seasonCrown'),true);
-  close(basicPower(),unbuffed*1.10,'Mastered crown keeps its permanent attack bonus');
-  p.crownMask=15;const target=testMonster(p.x+200);mobs=[target];
+  for(let i=0;i<18;i++)assert.equal(learnJobSkill('seasonCrown'),true);
+  close(basicPower(),unbuffed,'Mastered crown has no attack bonus without charges');
+  for(const el of ['fire','ice','earth','volt'])chargeSeasonCrown(el);const target=testMonster(p.x+200);mobs=[target];
   castJobSkill('lightningJudgment');advance(2.2);
-  assert.equal(hits.length,1);close(1000000-target.hp,unbuffed*1.10*3.08,'Rank one deals 308%, including the existing 10% attack bonus');
+  assert.equal(hits.length,1);close(1000000-target.hp,unbuffed*1.20*4,'Rank one deals 400%, including the full 20% charge bonus');
   assert.equal(p.crownMask,15,'A fully charged crown remains ready for the prism beam');
 `);
 
@@ -231,7 +231,7 @@ check('lightning shock clears immediately on death and does not return on respaw
 
 check('lightning large updates preserve one release and one hit per target', `
   learnLightning();mobs=Array.from({length:8},(_,i)=>testMonster(p.x-280+i*80));
-  const expected=basicPower()*5;
+  const expected=basicPower()*6.5;
   castJobSkill('lightningJudgment');update(1.31);update(1.0);
   assert.equal(hits.length,8);assert.equal(new Set(hits.map(h=>h.m)).size,8);
   assert.equal(countCue('lightningCharge'),1);assert.equal(countCue('lightningStrike'),1);assert.equal(countCue('hit'),1);
@@ -244,11 +244,11 @@ check('lightning learned rank, quickslots, and assigned key survive save restora
   const target=testMonster(p.x+200);mobs=[target];castJobSkill('lightningJudgment');advance(1.3);save();
   assert.ok(target.elementalShock);
   const saved=readCharacterSlot(activeCharacterSlot,true);
-  assert.equal(saved.p.jobSkills.lightningJudgment,5);
+  assert.equal(saved.p.jobSkills.lightningJudgment,18);
   assert.ok(saved.p.desktopQuickbar.slots.includes('lightningJudgment'));
   assert.equal(Object.hasOwn(saved,'action'),false);assert.equal(Object.hasOwn(saved,'jobFX'),false);assert.equal(Object.hasOwn(saved,'mobs'),false);
   restoreCharacterSlot(activeCharacterSlot,true);initJobState();restoreCharacterQuickbar();loadMap(3);
-  assert.equal(p.jobSkills.lightningJudgment,5);assert.ok(quickConfig.slots.includes('lightningJudgment'));
+  assert.equal(p.jobSkills.lightningJudgment,18);assert.ok(quickConfig.slots.includes('lightningJudgment'));
   assert.equal(controlOnKey(key),keyboardControl('lightningJudgment'));
   assert.equal(action,null);assert.equal(lightningEffects().length,0);assert.ok(!target.elementalShock);
   assert.ok(mobs.every(m=>!m.elementalShock));hits.length=0;cues.length=0;immune=999;advance(4.5);

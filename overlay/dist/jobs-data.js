@@ -218,13 +218,13 @@ Object.assign(JOB_SKILLS,{
  deathRoar:{name:'데스나이트의 포효',icon:'dark-knight/roar-icon',min:40,max:15,mp:150,cd:24,type:'active',desc:r=>'반경 405 안의 가까운 적 최대 6마리를 즉시, 0.2초, 0.4초에 타격 · 1타당 공격력 '+darkSkillPercent('deathRoar',r)+'% 피해 · 10초간 공격력 +'+darkSkillPercent('roarBuff',r)+'% · 영혼 20개 충전'},
  shadowBlade:{name:'그림자 칼날',icon:'dark-knight/shadow-blade-icon',min:35,max:15,mp:80,cd:8,type:'active',desc:r=>'주변 적의 발밑에서 검은 칼날이 솟아 공격력 '+darkSkillPercent('shadowBlade',r)+'% 피해 · 영혼 강화 시 피해 +50%'},
  abyssGrasp:{name:'심연의 손아귀',icon:'dark-knight/grasp-icon',min:33,max:15,mp:40,cd:7,type:'active',desc:r=>'전방 최대 5마리를 한곳으로 끌어당기며 0.3초마다 공격력 '+darkSkillPercent('abyssGrasp',r)+'% 피해 (2회)'},
- seasonCrown:{name:'사계의 왕관',icon:'elemental-master/icon-crown',min:30,max:5,type:'passive',desc:r=>'원소 폭발로 해당 속성 충전 · 기본공격마다 왼쪽 원소 1개 소모, 해당 속성으로 최대 4갈래 공격 및 상태 부여 · 갈래당 '+(30+10*r)+'% · 4속성 완성: 10초간 회전 마법진 기본공격, 종료 시 충전 초기화 · 만렙 공격력 +10%'},
- elementBurst:{name:'원소 폭발',icon:'elemental-master/icon-fire',min:30,max:5,mp:16,cd:3,type:'active',desc:r=>'전방의 넓은 범위(기존의 1.5배)에서 적마다 걸린 원소 상태를 모두 폭발 · 원소 하나당 공격력 '+(105+18*r)+'% · 원소 상태가 없는 적은 제외'},
- glacierRain:{name:'빙하 폭우',icon:'elemental-master/icon-glacier',min:30,max:5,mp:28,cd:10,type:'active',desc:r=>'화면 안 최대 10마리에게 얼음 폭우 · 얼음 덩어리마다 공격력 '+(160+22*r)+'%로 개별 타격 · 4초 얼음 상태와 감속'},
- lightningJudgment:{name:'낙뢰 심판',icon:'elemental-master/icon-lightning-judgment',min:30,max:5,mp:36,cd:14,type:'active',desc:r=>'화면 안 최대 8마리의 머리 위 마법진에서 낙뢰 · 공격력 '+(260+48*r)+'% 피해 · 4초 감전 원소 상태 · 시전 중 이동 불가'},
- elementalVortex:{name:'원소의 용오름',icon:'elemental-master/icon-vortex',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'전방의 거대한 십자 마법진에서 원소 파편 상승(기존 범위 2배) · 최대 12마리에게 '+(80+20*r)+'% × 7타 후 거대한 원소 구체 낙하 '+(700+150*r)+'% · 적중 시 불·얼음·돌·감전 모두 부여 · 시전 중 이동 불가'},
- earthBarrage:{name:'대지 포화',icon:'elemental-master/icon-earth-barrage',min:30,max:5,mp:32,cd:12,type:'active',desc:r=>'등 뒤의 회전 마법진에서 전방으로 바위 연사 · 최대 6마리에게 8회까지 타격 · 타격당 공격력 '+(40+6*r)+'% · 4초 돌 상태 · 시전 중 이동 불가'},
- emberBloom:{name:'화염 개화',icon:'elemental-master/icon-bloom',min:30,max:5,mp:22,cd:7,type:'active',desc:r=>'전방에 화염을 개화시켜 폭발 범위의 적에게 '+(105+18*r)+'% 피해와 3초 점화를 부여합니다. 동시에 주변 적을 자동 추적하는 파이어볼 8발을 발사합니다. 파이어볼마다 '+(105+18*r)+'% 피해와 3초 점화를 부여하며 대상이 적으면 여러 발이 같은 적을 추적합니다.'},
+ seasonCrown:{name:'사계의 왕관',icon:'elemental-master/icon-crown',min:33,max:18,type:'passive',desc:r=>'원소 폭발로 속성 충전 · 보유 원소당 공격력 +'+crownPerElement(r)+'%, 4속성 완성 시 총 +'+crownFullBonus(r)+'% · 기본공격마다 왼쪽 원소 1개 소모, 최대 4갈래 공격 및 상태 부여 · 갈래당 '+elementalPercent('seasonCrown',r)+'% · 4속성 완성: 10초간 회전 마법진 기본공격, 종료 시 충전 초기화 · 마스터 시 최대 MP +500'},
+ elementBurst:{name:'원소 폭발',icon:'elemental-master/icon-fire',min:30,max:1,freeSP:true,mp:20,cd:1.5,type:'active',desc:()=>'2차 전직 시 기본 습득. 전방의 넓은 범위에서 적마다 걸린 원소 상태를 모두 폭발 · 원소 하나당 공격력 '+elementBurstPercent+'% · 원소 상태가 없는 적은 제외'},
+ glacierRain:{name:'블리자드',icon:'elemental-master/icon-glacier',min:37,max:18,mp:80,cd:10,type:'active',desc:r=>'화면 안 최대 10마리에게 얼음 폭우 · 얼음 덩어리마다 공격력 '+elementalPercent('glacierRain',r)+'%로 개별 타격 · 4초 얼음 상태와 감속'},
+ lightningJudgment:{name:'저지먼트 썬더',icon:'elemental-master/icon-lightning-judgment',min:47,max:18,mp:120,cd:14,type:'active',desc:r=>'화면 안 최대 8마리의 머리 위 마법진에서 낙뢰 · 공격력 '+elementalPercent('lightningJudgment',r)+'% 피해 · 4초 감전 원소 상태 · 시전 중 이동 불가'},
+ elementalVortex:{name:'원소의 용오름',icon:'elemental-master/icon-vortex',min:50,max:1,freeSP:true,mp:150,cd:60,type:'active',desc:()=>'Lv.50 무료 습득 · 전방 거대한 십자 마법진에서 최대 12마리에게 '+vortexRisePercent+'% × 7타 후 구체 낙하 '+vortexSlamPercent+'% · 불·얼음·돌·감전 모두 부여 · 시전 중 이동 불가'},
+ earthBarrage:{name:'대지 포화',icon:'elemental-master/icon-earth-barrage',min:42,max:18,mp:100,cd:12,type:'active',desc:r=>'등 뒤의 회전 마법진에서 전방으로 바위 연사 · 최대 6마리에게 8회까지 타격 · 타격당 공격력 '+elementalPercent('earthBarrage',r)+'% · 4초 돌 상태 · 시전 중 이동 불가'},
+ emberBloom:{name:'익스플로젼',icon:'elemental-master/icon-bloom',min:30,max:20,mp:50,cd:7,type:'active',desc:r=>'전방 폭발 범위의 모든 적에게 '+elementalPercent('emberBloom',r)+'% 피해와 3초 점화. 주변 적을 자동 추적하는 파이어볼 8발을 발사 · 발당 '+elementalPercent('emberSeeker',r)+'% 피해와 3초 점화. 대상이 적으면 여러 발이 같은 적을 추적.'},
  crossfire:{name:'흑염십자참',icon:'dark-knight/crossfire-icon',min:30,max:17,mp:25,cd:3,type:'active',desc:r=>'전방으로 불타는 X자 검기를 날려 관통 · 공격력 '+darkSkillPercent('crossfire',r)+'%'},
  deadBolt:{name:'데드 볼트',min:30,max:5,mp:18,cd:4,type:'active',desc:r=>'철주먹으로 찌른 뒤 피스톤을 폭발시킨다. 직격 '+(70+8*r)+'% · 전방 폭발 '+(150+20*r)+'%'},
  homingMissile:{name:'호밍 미사일',min:30,max:5,mp:26,cd:9,type:'active',desc:r=>'0.1초마다 1발씩 12발 발사. 보스 우선 유도 · 발당 '+(34+6*r)+'% 피해 · 폭발당 최대 3마리.'},
@@ -249,7 +249,31 @@ const cardSnapPercent=rank=>20+10*rank;
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
 const elementalCasts=['elementBurst','emberBloom','glacierRain','earthBarrage','lightningJudgment','elementalVortex'];
-const elementalSkills=[...elementalCasts,'seasonCrown'];
+const elementalPaidSkills=['emberBloom','seasonCrown','glacierRain','earthBarrage','lightningJudgment'];
+const elementalSkills=['elementBurst',...elementalPaidSkills,'elementalVortex'];
+const elementalSkillRanges={emberBloom:[200,350],emberSeeker:[200,300],glacierRain:[300,450],earthBarrage:[50,150],lightningJudgment:[400,650],seasonCrown:[100,250]};
+const elementBurstPercent=250,vortexRisePercent=350,vortexSlamPercent=2000;
+function elementalRankFraction(id,rank){return Math.max(0,Math.min(1,((Number(rank)||1)-1)/(JOB_SKILLS[id].max-1)));}
+function elementalPercent(id,rank){
+ const [lo,hi]=elementalSkillRanges[id];
+ return Math.round(lo+(hi-lo)*elementalRankFraction(id==='emberSeeker'?'emberBloom':id,rank));
+}
+function crownPerElement(rank){return Math.round((1+4*elementalRankFraction('seasonCrown',rank))*10)/10;}
+function crownFullBonus(rank){return Math.round((5+15*elementalRankFraction('seasonCrown',rank))*10)/10;}
+function seasonCrownAttackBonus(rank=seasonCrownRank(),count=rank?seasonCrownElements().length:0){
+ if(!rank)return 0;
+ return count>=4?crownFullBonus(rank):Math.round(Math.max(0,count)*crownPerElement(rank)*10)/10;
+}
+function seasonCrownMP(){return seasonCrownRank()===JOB_SKILLS.seasonCrown.max?500:0;}
+function elementalSpent(){return elementalPaidSkills.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills?.[id]||0)-(id==='emberBloom'?1:0)),0);}
+function initElementalRanks(){
+ p.jobSkills.elementBurst=1;
+ let available=darkKnightBudget();
+ for(const id of elementalPaidSkills){
+  const free=id==='emberBloom'?1:0,paid=Math.min(Math.max(0,(p.jobSkills[id]||0)-free),available);
+  p.jobSkills[id]=free+paid;available-=paid;
+ }
+}
 const scholarBasics=['broomFlight','constellation','meteorChalk','giantStar','scholarFairy','starWhale','lastWish'];
 const scholarSkills=[...scholarBasics,'tailStar'];
 const druidSkills=['druidLinkBeam','druidGarden','druidThorn','druidBond','druidRafflesia','druidDew','druidRain','druidSun'];
@@ -308,6 +332,7 @@ function advancementPoints(){
  if(isDarkKnight())return Math.max(0,darkKnightBudget()-darkKnightSkills.reduce((sum,id)=>sum+(id==='abyssJudgment'?0:Math.max(0,(p.jobSkills?.[id]||0)-(id==='crossfire'?1:0))),0));
  if(isPaladin())return Math.max(0,darkKnightBudget()-paladinSpent());
  if(isBladeDancer())return Math.max(0,darkKnightBudget()-bladeSpent());
+ if(isElementalMaster())return Math.max(0,darkKnightBudget()-elementalSpent());
  if(isYokai()&&p.level>=30)return Math.max(0,1+3*(p.level-30)-yokaiSkills.reduce((spent,id)=>spent+(id==='foxGather'?0:p.jobSkills?.[id]||0),0));
  if(isScholar()&&p.level>=30)return Math.max(0,Math.min(5,1+3*(p.level-30))-(p.jobSkills?.tailStar||0));
  if(isQiMaster())return qiPoints();
@@ -355,7 +380,7 @@ function prideBonus(){
  const rank=isTanjiro()?p.jobSkills?.slayerPride:0;
  return rank?1+rank*.02+(p.prideStacks===10?.2:0):1;
 }
-function attackPowerMultiplier(){const rank=pistonRank();return prideBonus()*(machineMasteryRank()===JOB_SKILLS.machineMastery.max?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===JOB_SKILLS.bombArrow.max?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function attackPowerMultiplier(){const rank=pistonRank();return prideBonus()*(machineMasteryRank()===JOB_SKILLS.machineMastery.max?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===JOB_SKILLS.bombArrow.max?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===5?1.1:1)*(1+seasonCrownAttackBonus()/100)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
 function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;const oldHeavyUltimate=isHeavyArcher()&&p.level>=40&&Number(p.jobSkills?.siegeMarch)>0;const oldShadowUltimate=isShadowArcher()&&p.level>=40&&Number(p.jobSkills?.shadowLegion)>0;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()){
@@ -425,7 +450,7 @@ if(isScholar()&&p.equipment?.weapon)p.equipment.weapon='broom';
 // Keep an explicitly empty weapon slot; restore any equipped yokai weapon as its orb.
 if(isYokai()&&p.equipment?.weapon)p.equipment.weapon='orb';
 const weapons=Object.keys(isYokai()?yokaiWeapons:isScholar()?scholarWeapons:JOB_ITEMS[p.job]??{});
-if(isElementalMaster())p.jobSkills.elementalVortex=Math.min(p.jobSkills.elementalVortex||0,Math.max(0,1+Math.floor((p.level-JOB_SKILLS.elementalVortex.min)/2)));
+if(isElementalMaster()&&p.level>=30)initElementalRanks();
 const legacy=p.job&&p.equipment?.weapon===JOBS[p.job].weapon;
 const legacyWeapon={warrior:'swordShield',archer:'longbow',mage:'staff'}[p.job];
 p.equipment={weapon:legacy?legacyWeapon:weapons.includes(p.equipment?.weapon)?p.equipment.weapon:null,armor:p.job&&[true,JOBS[p.job].armor].includes(p.equipment?.armor)?true:false};

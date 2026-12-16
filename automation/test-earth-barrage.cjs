@@ -78,7 +78,7 @@ function boot() {
     function advance(seconds){
       while(seconds>1e-9){const dt=Math.min(.01,seconds);update(dt);seconds-=dt;}
     }
-    function learnEarth(rank=5){
+    function learnEarth(rank=18){
       for(let i=0;i<rank;i++)assert.equal(learnJobSkill('earthBarrage'),true);
     }
     function testMonster(x,y=GROUND){
@@ -110,22 +110,22 @@ check('earth barrage learning, keyboard quickslot, costs, movement lock, physica
   assert.equal(controlOnKey(bindings[quickKeys[slot]]),keyboardControl('earthBarrage'));
   const key='Digit4';
   assert.equal(placeOnKeyboard(keyboardControl('earthBarrage'),key),true);
-  p.mp=31;
+  p.mp=99;
   assert.equal(castJobSkill('earthBarrage'),false,'Insufficient MP does not start a cast');
-  assert.equal(action,null);assert.equal(p.mp,31);
+  assert.equal(action,null);assert.equal(p.mp,99);
 
   const front=Array.from({length:9},(_,i)=>testMonster(p.x+400+i*45));
   const excluded=[testMonster(p.x-100),testMonster(p.x-350),testMonster(p.x+1000),testMonster(p.x+500,GROUND-350)];
   mobs=[...front,...excluded];p.mp=maxMP();
-  const beforeMP=p.mp,expected=basicPower()*.70,startX=p.x;
+  const beforeMP=p.mp,expected=basicPower()*1.5,startX=p.x;
   handleKeyDown({code:key,repeat:false,preventDefault(){},stopPropagation(){}});keys.clear();
   assert.equal(action?.kind,'earthBarrage','The assigned key reaches the real cast path');
-  assert.equal(p.mp,beforeMP-32,'MP is paid exactly once');
+  assert.equal(p.mp,beforeMP-100,'MP is paid exactly once');
   assert.equal(jobCooldowns.earthBarrage,12,'Cooldown begins at twelve seconds');
   close(action.duration,3.35,'The pose lasts 3.35 seconds');
   assert.equal(skillLocksMovement(),true);
   assert.equal(castJobSkill('earthBarrage'),false,'An active cast cannot be recast');
-  assert.equal(p.mp,beforeMP-32);
+  assert.equal(p.mp,beforeMP-100);
   keys.add(bindings.right);jump();advance(.61);
   assert.equal(p.x,startX,'Windup locks horizontal movement');
   assert.equal(p.y,GROUND,'Windup locks jumping');
@@ -157,7 +157,7 @@ check('earth barrage learning, keyboard quickslot, costs, movement lock, physica
   for(const m of victims){
     assert.ok(front.includes(m),'Every victim is physically in front of the original caster');
     assert.equal(hits.filter(hit=>hit.m===m).length,8,'Visual rocks cannot multiply per-enemy wave damage');
-    close(1000000-m.hp,expected*8,'Rank five deals 70% per wave');
+    close(1000000-m.hp,expected*8,'Master rank deals 150% per wave');
   }
   for(const m of mobs.filter(m=>!victims.has(m)))assert.equal(m.hp,1000000,'Extra, rear, high, and out-of-range enemies remain unharmed');
   for(const hit of hits)close(hit.before-hit.after,expected,'The real damage function receives the advertised amount');
@@ -188,7 +188,7 @@ for (const direction of [1, -1]) {
     const behind=testMonster(castX-dir*220);
     const tooFar=testMonster(castX+dir*1000);
     mobs=[evader,behind,tooFar];
-    const expected=basicPower()*.70;
+    const expected=basicPower()*1.5;
     assert.equal(castJobSkill('earthBarrage'),true);advance(.63);
     assert.equal(hits.length,0);
     const rocks=jobFX.filter(f=>f.phase==='earthRock');
@@ -229,16 +229,16 @@ check('earth barrage delayed rock sound starts once at launch and once at real i
 
 check('earth barrage rank-one damage uses real HP loss', `
   learnEarth(1);const target=testMonster(p.x+400);mobs=[target];
-  const expected=basicPower()*.46;
+  const expected=basicPower()*.5;
   castJobSkill('earthBarrage');advance(4.5);
   assert.equal(hits.length,8);
-  for(const hit of hits)close(hit.before-hit.after,expected,'Rank one deals 46% per wave');
-  close(1000000-target.hp,expected*8,'Eight rank-one waves total 368%');
+  for(const hit of hits)close(hit.before-hit.after,expected,'Rank one deals 50% per wave');
+  close(1000000-target.hp,expected*8,'Eight rank-one waves total 400%');
 `);
 
 check('earth barrage swept collisions survive large update steps', `
   learnEarth();const target=testMonster(p.x+450);mobs=[target];
-  const expected=basicPower()*.70;
+  const expected=basicPower()*1.5;
   castJobSkill('earthBarrage');update(.63);
   assert.equal(hits.length,0,'Releasing effects does not apply damage immediately');
   update(.42);
@@ -256,12 +256,12 @@ check('earth barrage save restoration and map changes discard transient combat s
   castJobSkill('earthBarrage');advance(.70);save();
   assert.ok(earthEffects().length>0);
   const saved=readCharacterSlot(activeCharacterSlot,true);
-  assert.equal(saved.p.jobSkills.earthBarrage,5,'The learned rank is persisted');
+  assert.equal(saved.p.jobSkills.earthBarrage,18,'The learned rank is persisted');
   assert.ok(saved.p.desktopQuickbar.slots.includes('earthBarrage'),'The quickslot is persisted');
   assert.equal(Object.hasOwn(saved,'action'),false,'Active casts are not save data');
   assert.equal(Object.hasOwn(saved,'jobFX'),false,'Live projectile objects are not save data');
   restoreCharacterSlot(activeCharacterSlot,true);initJobState();restoreCharacterQuickbar();loadMap(3);
-  assert.equal(p.jobSkills.earthBarrage,5);
+  assert.equal(p.jobSkills.earthBarrage,18);
   assert.ok(quickConfig.slots.includes('earthBarrage'));
   assert.equal(action,null);assert.equal(earthEffects().length,0);
   hits.length=0;cues.length=0;immune=999;advance(4.5);
