@@ -214,6 +214,9 @@ async function verify(executablePath){
    }
    p.jobSkills.druidWorldTree=1;p.mp=1000;p.dir=1;jobCooldowns={};mobs=[];
    expect(castJobSkill('druidWorldTree'),'Learned world tree casts from the ground');
+   expect(action?.cutin&&$('spiritCutin').src.includes('/druid/awakening/female.mp4'),'World tree starts the female ultimate movie');
+   expect(Math.abs(worldTreeGroundRatio-1900/2048)<1e-9,'World tree visible roots use the terrain anchor');
+   closeSpiritCutin();action.cutin=false;
    for(let i=0;i<75;i++)update(.01);
    checkWorld('world-tree-base',['assets/druid/world-tree/tree.webp']);
    for(let i=0;i<1000;i++)update(.01);

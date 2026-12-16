@@ -233,6 +233,8 @@ check('world tree emits roots and flowers, eight alternating hits and one final 
  p.jobSkills.druidWorldTree=1;p.x=1000;p.dir=1;p.mp=1000;const mp=p.mp;const power=druidSummonPower();
  const target=testMonster(p.x+145);mobs=[target];assert.equal(castJobSkill('druidWorldTree'),true);
  assert.equal(p.mp,mp-250);assert.equal(jobCooldowns.druidWorldTree,75);assert.equal(worldTree.x,1145);
+ assert.equal(action.cutin,true);assert.ok($('spiritCutin').src.endsWith('/druid/awakening/male.mp4'));
+ assert.ok(Math.abs(worldTreeGroundRatio-1900/2048)<1e-9);closeSpiritCutin();action.cutin=false;
  const tree=worldTree;advance(1.3);assert.equal(action,null);assert.equal(worldTree,tree);
  advance(8.6);assert.equal(tree.quickHits,0);assert.ok(hits.some(h=>h.kind==='druidWorldTree'&&Math.abs(h.amount-power*1.2)<1e-6));
  advance(2.8);assert.equal(tree.quickHits,8);
