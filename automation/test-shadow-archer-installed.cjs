@@ -34,6 +34,19 @@ async function verify(executablePath) {
    assert.equal(await card.isEnabled(), true);
    assert.equal(await card.locator('img').getAttribute('src'), 'assets/job-cards/shadowArcher-'+gender+'.webp');
    await card.locator('img').evaluate(image => image.decode());
+   // Exactly the same filled-art frame used by Paladin and Blade Dancer.
+   const frame = await card.locator('img').evaluate(image => {
+    const art = image.parentElement, box = art.getBoundingClientRect(), img = image.getBoundingClientRect();
+    const backdrop = getComputedStyle(art,'::before').backgroundImage;
+    return {className:art.className, backdrop, fit:getComputedStyle(image).objectFit,
+     frameWidth:box.width, frameHeight:box.height, imgWidth:img.width, imgHeight:img.height,
+     imagePath:image.getAttribute('src')};
+   });
+   assert.equal(frame.className,'warrior-card-art');
+   assert(frame.backdrop.includes(frame.imagePath),'Portrait extension uses the same gender-specific artwork');
+   assert(frame.frameWidth>0&&frame.frameHeight>0);
+   assert(Math.abs(frame.frameWidth-frame.imgWidth)<1&&Math.abs(frame.frameHeight-frame.imgHeight)<1,'Image fills the complete card art frame');
+   assert.equal(frame.fit,frame.frameWidth/frame.frameHeight>=.75?'contain':'cover');
    await card.click();
    await page.waitForFunction(() => isShadowArcher() && p.equipment.weapon === 'shortbow' && !menuOpen && !window.leafLoading);
    await page.evaluate(async () => {

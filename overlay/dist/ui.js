@@ -66,7 +66,7 @@ function openMenu(type,turnedIn=false,portalJob=null){
    if(!card.hidden){
     const portrait=card.querySelector('img');
     portrait.src=job==='tanjiro'?'assets/job-cards/tanjiro.webp':job==='yokai'?'assets/yokai/'+gender+'-card.webp':job==='druid'?'assets/job-cards/druid-'+gender+'.jpg':'assets/job-cards/'+job+(job==='water'?'':'-'+gender)+'.webp';
-    if(job==='paladin'||job==='bladeDancer')portrait.parentElement.style.setProperty('--portrait','url("'+portrait.getAttribute('src')+'")');
+    if(portrait.parentElement.classList.contains('warrior-card-art'))portrait.parentElement.style.setProperty('--portrait','url("'+portrait.getAttribute('src')+'")');
     portrait.alt=job==='tanjiro'?'탄지로':job==='yokai'?(gender==='female'?'여자':'남자')+' 요괴술사':job==='druid'?(gender==='female'?'여자':'남자')+' 드루이드':'';
     if(job==='yokai')card.title=JOBS.mage.advancements.yokai.description;
    }
