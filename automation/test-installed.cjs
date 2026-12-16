@@ -284,11 +284,13 @@ async function verify(executablePath) {
             const image=mageCards[i].querySelector('img');
             await image.decode();
             if(image.getAttribute('src')!==expected[i])return false;
-            if(i===0)continue;
-            const frame=image.parentElement,box=frame.getBoundingClientRect(),imgBox=image.getBoundingClientRect(),style=getComputedStyle(image);
-            if(!frame.classList.contains('mage-card-art')||!getComputedStyle(frame,'::before').backgroundImage.includes(expected[i]))return false;
-            if(style.objectFit!=='contain'||box.width<=0||box.height<=0||Math.abs(box.width-imgBox.width)>1||Math.abs(box.height-imgBox.height)>1)return false;
-            if(image.naturalWidth/image.naturalHeight!==.75)return false;
+            const card=mageCards[i],box=card.getBoundingClientRect(),imgBox=image.getBoundingClientRect(),style=getComputedStyle(image);
+            const baseline=mageCards[0].querySelector('img').getBoundingClientRect(),area=document.querySelector('#advancementCards').getBoundingClientRect();
+            if(image.parentElement!==card||card.querySelector('.warrior-card-art'))return false;
+            if(image.naturalWidth*3!==image.naturalHeight*2||style.objectFit!=='contain')return false;
+            if(imgBox.width<=0||imgBox.height<=0||Math.abs(imgBox.width*1.5-imgBox.height)>1)return false;
+            if(Math.abs(baseline.width-imgBox.width)>1||Math.abs(baseline.height-imgBox.height)>1)return false;
+            if(box.top<area.top-1||box.bottom>area.bottom+1||box.left<area.left-1||box.right>area.right+1)return false;
           }
         }
         closeMenu();custom.gender=originalMageGender;openMenu('secondJob');
