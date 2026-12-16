@@ -240,7 +240,7 @@
   "dist/audio.js": "b425f29ed1cc87b4b88ed2a0c6a7cf1b2e5bedb522f2a78ae46674f4a5165a74",
   "dist/earth-barrage.js": "0C075268E6DD14A4646A3A37D125C7842FC0C4BE47D72D06631571C35854E60A",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
-  "dist/fighter.js": "7443590980085adf11e83d484068d7138598c1c3cb0dd742b1b1e0280d9edd87",
+  "dist/fighter.js": "93c6c8790a70e7d6208665f1ee295a4e588d6ce460168e609396a1521439135e",
   "dist/game.js": "c782996300fd98b8cfcfb6e6cecac9542032dce73923f6b1a46ccccab22e6076",
   "dist/index.html": "299ff3b1ade02f5d4a8ae744cc3bbdd8d89bc46fa824312bbd032ed356bbd706",
   "dist/jobs-data.js": "ecf2a2157abc33563c8e9cee2d1e0929975e51f9d7f6250d9e33a3503e6e523a",
@@ -1199,5 +1199,8 @@
   "dist/assets/qi-ult/nova-7.webp": "a75ee49f5838a48f56c7bdcbdb5f122e7d502c16059ba92c66b5e8798ec1d8b7",
   "dist/assets/qi-ult/nova-8.webp": "88319c7e2265a08eb93de4c1c86f8b7b7342bc85b2b79d6e73639aa3b2c62af4",
   "dist/assets/qi-ult/nova-9.webp": "31357b24641b056c70d12d2f060d9d7aa76ca396629d42a5a98fdf7ffcce6720",
-  "dist/assets/qi-ult/palm.webp": "f71a59bec1b2cd7e01aaff5ddcc4fd100f6ce96f19840abb1fc643b87dc2b781"
+  "dist/assets/qi-ult/palm.webp": "f71a59bec1b2cd7e01aaff5ddcc4fd100f6ce96f19840abb1fc643b87dc2b781",
+  "dist/assets/fighter/dragon-tail.webp": "ae622b91080315f1e3de9d5f03f3c61a0f50fdf7d2dd838573bb08f7f7e424dc",
+  "dist/assets/fighter/dragon-ground.webp": "bcb8e12276cc56679648483c82c40372e28b0b3b2fb5a7546d04101b69fec6b6",
+  "dist/assets/fighter/dragon-nova.webp": "b72c0d2f3f7fd945e2a99d3088ba79362b0132680fce284dd7708a58f9e69100"
 }

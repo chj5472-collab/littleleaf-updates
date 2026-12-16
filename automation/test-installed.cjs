@@ -820,7 +820,7 @@ async function verify(executablePath) {
     console.log('PASS: Male Archangel eight restored hover frames with opaque wings and transparent frame edges.');
     await page.evaluate(async()=>{
       const images=azureImages();await Promise.all(images.map(im=>im.decode()));
-      if(images.length!==3||images[0].naturalWidth!==1536||images[0].naturalHeight!==1024||images[1].naturalWidth!==640)throw Error('Dragon textures');
+      if(images.length!==6||images.slice(3).some(im=>im.naturalWidth!==960)||images[0].naturalWidth!==1536||images[0].naturalHeight!==1024||images[1].naturalWidth!==640)throw Error('Dragon textures');
       const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
       const g=canvas.getContext('2d',{willReadFrequently:true});
       for(const gender of ['male','female']){
