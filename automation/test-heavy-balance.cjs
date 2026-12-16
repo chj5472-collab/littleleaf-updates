@@ -16,6 +16,14 @@ const caps={fiveVolley:17,bombArrow:15,fragmentBloom:15,lockOn:15,chargeShot:15,
 const unlocks={siegeMode:30,fiveVolley:30,bombArrow:30,fragmentBloom:35,lockOn:40,chargeShot:45,skyBomb:48,siegeMarch:50};
 const costs={siegeMode:0,fiveVolley:30,fragmentBloom:50,lockOn:100,chargeShot:120,skyBomb:150,siegeMarch:60};
 assert.equal(run("advancementSkills().join(',')"),Object.keys(unlocks).join(','));
+// Each Heavy Archer skill has its own independent 128x128 artwork.
+const skillIcons={"siegeMode":"siege-mode-skill-icon","fiveVolley":"five-volley-skill-icon","bombArrow":"bomb-arrow-skill-icon","fragmentBloom":"fragment-bloom-skill-icon","lockOn":"lock-on-skill-icon","chargeShot":"charge-shot-skill-icon","skyBomb":"sky-bomb-skill-icon","siegeMarch":"siege-march-skill-icon"};
+for(const [id,name] of Object.entries(skillIcons)){
+ assert.equal(run(`JOB_SKILLS.${id}.icon`),'heavy-archer/'+name,id);
+ const bytes=fs.readFileSync(path.join(root,'assets/heavy-archer',name+'.webp'));
+ assert.equal(bytes.toString('ascii',0,4),'RIFF',id);assert.equal(bytes.toString('ascii',8,12),'WEBP',id);
+}
+
 assert.equal(run("JOB_SKILLS.heavyPierce"),undefined);
 for(const [id,max] of Object.entries({...caps,siegeMode:1,siegeMarch:1}))assert.equal(run(`JOB_SKILLS.${id}.max`),max,id);
 for(const [id,min] of Object.entries(unlocks))assert.equal(run(`JOB_SKILLS.${id}.min`),min,id);
