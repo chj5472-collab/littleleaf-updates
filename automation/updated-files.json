@@ -241,10 +241,10 @@
   "dist/earth-barrage.js": "0C075268E6DD14A4646A3A37D125C7842FC0C4BE47D72D06631571C35854E60A",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "1fb73adde08a50376d08c2d723fd21c6ecf2f4bc143ebaf0dd304538c7d38a96",
-  "dist/game.js": "ca23291b806eb824691f06377da9f57a926b9111df7f76bc2f7a6b5a095978b5",
+  "dist/game.js": "0f8998efa36001f593e5f89cc6dd72b0fe864d9b5c7ae604eeeb1d83fcc404d6",
   "dist/index.html": "299ff3b1ade02f5d4a8ae744cc3bbdd8d89bc46fa824312bbd032ed356bbd706",
   "dist/jobs-data.js": "b7ea9d29553a95292c2be5e2f30e45ed80316ce1a3c910e7ce47cbb292adb1bb",
-  "dist/jobs.js": "e39ae0095e09a47f80cbece14e629cbe3ae9e7ba85b61329e82c77fa20f0204b",
+  "dist/jobs.js": "c6f3fe92d8fb7e19c78132aa793d0f402bb4921eb7a66cca0915102dc1dd69f4",
   "dist/lightning-judgment.js": "B5EDE03BCDC5D51129ACE7FA77ADA53C3229A302C5E4F270EF3E8B153DE418BF",
   "dist/mage.js": "fcbc4a40b438aef5e23ff41306f6f397375a23c623fcb774b9b3bb058e7100e5",
   "dist/season-crown.js": "0ADF0462D992565E1AB40EE246983BB276FB9FB6073D3DE51FBB11C19C665505",
@@ -1260,5 +1260,7 @@
   "dist/assets/breaker-upper/44.webp": "40d508b2c76ba4268275b976a66cd067e8faf6e1fa10dff61df3145dfde6cd19",
   "dist/assets/breaker-upper/45.webp": "f13da6b571ed4d3322758dcecd64f982465303b7e28520c64c800ff917798edc",
   "dist/assets/breaker-upper/46.webp": "0f43041d1c86667a4ec97dfe5e007077ccfff3df1ca53bc275f7474bf02fda1b",
-  "dist/assets/breaker-upper/47.webp": "661b5bf8a991f74f4433fb7524bbed715e48a44be5f41a8249ec31d1aa0ee5d7"
+  "dist/assets/breaker-upper/47.webp": "661b5bf8a991f74f4433fb7524bbed715e48a44be5f41a8249ec31d1aa0ee5d7",
+  "dist/assets/projectiles/deadbolt-24-0.webp": "5cb9ce2c597dccba855447b58996150128e31b4b37a853f8d0e954003a651cb8",
+  "dist/assets/projectiles/deadbolt-24-1.webp": "28a913714ea6dd1146ef6a860e1053cefb986cb5168d4d19950879a91511084c"
 }

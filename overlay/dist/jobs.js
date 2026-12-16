@@ -1186,6 +1186,18 @@ function drawRoar(){
  ctx.drawImage(image,sx,sy,400,400,-size/2,-size*.88,size,size);
  ctx.restore();
 }
+function drawDeadBoltBlast(x,y,dir,t){
+ // Match the ignition at (69,538) and the pressure front at x=1006 to the damage segment.
+ const w=breakerBlastReach*1.5*1024/937,h=breakerBlastHeight*1.7*1024/620;
+ const left=x-dir*w*69/1024,top=y-h*538/1024,right=left+dir*w;
+ if(Math.max(left,right)<cam||Math.min(left,right)>cam+W||top>H||top+h<0)return;
+ const frame=Math.max(0,Math.min(23,Math.floor(t*24))),cell=frame%12;
+ const art=portraitLayer('deadbolt-24-'+Math.floor(frame/12),'projectiles');
+ if(!art?.naturalWidth)return;
+ ctx.save();ctx.translate(left,top);ctx.scale(dir,1);
+ ctx.drawImage(art,2+cell%3*612,2+Math.floor(cell/3)*484,608,480,0,0,w,h);
+ ctx.restore();
+}
 function drawJobCombat(){
  if(action?.kind==='lockOn'&&!action.hit){
   ctx.save();ctx.strokeStyle='#ff3535';ctx.lineWidth=4;
@@ -1277,9 +1289,7 @@ function drawJobCombat(){
   drawUpperSheet('ground-trail',4+Math.min(3,Math.floor(t*4)),f.x,f.y+4,dir,150,108,.50);continue;
  }
  if(f.kind==='deadBoltBlast'){
-  const art=portraitLayer('deadbolt-blast','projectiles'),frame=Math.min(7,Math.floor(t*8));
-  if(art?.naturalWidth){ctx.save();ctx.translate(f.x,f.y);ctx.scale(dir,1);ctx.drawImage(art,frame%2*320,Math.floor(frame/2)*160,320,160,0,-breakerBlastHeight*.85,breakerBlastReach*1.5,breakerBlastHeight*1.7);ctx.restore();}
-  continue;
+  drawDeadBoltBlast(f.x,f.y,dir,t);continue;
  }
  if(f.kind==='breakerBlast'){
   const art=portraitLayer('breaker-blast','projectiles');

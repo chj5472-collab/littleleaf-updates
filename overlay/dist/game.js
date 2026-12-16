@@ -576,7 +576,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(isBreaker()){
   prepareGroundUpper();
   images=breakerViews.map(view=>fighterImage('breaker-'+view));
-  images.push(...['breaker-sparks','breaker-blast','deadbolt-blast','iron-fist','iron-particles','ground-trail'].map(v=>portraitLayer(v,'projectiles')));
+  images.push(...['breaker-sparks','breaker-blast','deadbolt-24-0','deadbolt-24-1','iron-fist','iron-particles','ground-trail'].map(v=>portraitLayer(v,'projectiles')));
   images.push(...['chain-impact','gale-trail','flash-fx','sky-fx'].map(fighterImage));
  }else if(isWildcard()){
   images=wildcardViews.map(view=>fighterImage('wild-'+view));

@@ -868,6 +868,30 @@ async function verify(executablePath) {
       }finally{ctx.drawImage=prev;}
     });
     console.log('PASS installed Qi Vortex 48 explosion frames');
+    await page.evaluate(async()=>{
+      const pages=[0,1].map(i=>portraitLayer('deadbolt-24-'+i,'projectiles'));
+      await Promise.all(pages.map(im=>im.decode()));
+      if(pages.some(im=>im.naturalWidth!==1836||im.naturalHeight!==1936))throw Error('Dead Bolt sheet size');
+      const orig=ctx.drawImage, seen=new Set();
+      let calls=0;
+      try{
+        ctx.drawImage=function(im,...args){
+          if(pages.includes(im)){
+            calls++;
+            seen.add([pages.indexOf(im),args[0],args[1]].join(','));
+          }
+          return orig.call(this,im,...args);
+        };
+        for(let i=0;i<24;i++){
+          const t=(i+.5)/24;
+          for(const dir of [1,-1])drawDeadBoltBlast(cam+W/2,H/2,dir,t);
+          drawDeadBoltBlast(cam+W/2+20,H/2,1,t);
+          drawDeadBoltBlast(cam-1200,H/2,1,t);
+        }
+        if(seen.size!==24||calls!==72)throw Error('Dead Bolt frame mapping');
+      }finally{ctx.drawImage=orig;}
+    });
+    console.log('PASS installed Dead Bolt 24 frames, both directions, overlap and culling');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();
