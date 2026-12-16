@@ -63,7 +63,7 @@ async function verify(executablePath){
   const nativeKey=await page.evaluate(()=>({kind:action.kind,flower:druidLinkFlowers.length,spent:maxMP()-p.mp,cd:jobCooldowns.druidLinkBeam}));
   assert.equal(nativeKey.kind,'druidLinkBeam');assert.equal(nativeKey.flower,1);
   assert.ok(nativeKey.spent<=25&&nativeKey.spent>=24.5,'Bound keyboard input spends 25 MP before the next-frame mana regeneration');
-  assert.equal(nativeKey.cd,5,'Bound keyboard input starts the real paid cast');
+  assert.ok(nativeKey.cd<=5&&nativeKey.cd>=4.9,'Bound keyboard input starts the real paid cast with a five-second cooldown before next-frame decay');
 
   const native=await page.evaluate(async()=>{
    const expect=(ok,message)=>{if(!ok)throw Error(message);};
