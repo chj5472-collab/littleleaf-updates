@@ -128,7 +128,11 @@ function chooseAdvancement(id){
  else if(isScholar()){for(const id of scholarSkills)p.jobSkills[id]=0;initScholarRanks();learnedQuickSkill('broomFlight');learnedQuickSkill('constellation');p.equipment={...p.equipment,weapon:'broom'};}
  else if(isYokai()){p.jobSkills.foxGather=1;p.jobSkills.foxSummon=1;learnedQuickSkill('foxSummon');learnedQuickSkill('foxGather');p.equipment={...p.equipment,weapon:'orb'};resetYokaiState();}
  else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();learnedQuickSkill('qiWave');}
- else if(isBreaker()||isWildcard()){p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
+ else if(isBreaker()||isWildcard()){
+  p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};
+  for(const id of advancementSkills())p.jobSkills[id]=0;
+  if(isWildcard()){p.jobSkills.cardSnap=1;learnedQuickSkill('cardSnap');}
+ }
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);
  skillTab=advancementSkills().length?'advancement':'job';
  prepareChangedPlayerArt();save();closeMenu();hud();msg(currentJobName(p)+'로 전직했어요!');

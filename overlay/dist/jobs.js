@@ -565,7 +565,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  }
  if(id==='cardOrbit'){
   action.duration=.42;action.hit=true;leafSound.play('cardOrbitDeal');
-  projectiles.push({kind:'orbitDeck',life:1,age:0,timer:0,slots:Array.from({length:10},(_,i)=>i),amount:basicPower()*(40+6*rank)/100});
+  projectiles.push({kind:'orbitDeck',life:1,age:0,timer:0,slots:Array.from({length:10},(_,i)=>i),amount:basicPower()*wildPercent('cardOrbit',rank)/100});
  }
  if(id==='deadHand'){
   Object.assign(action,{target:handTarget,targetX:handTarget.x,targetY:handTarget.y,
@@ -795,7 +795,7 @@ function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=a.soulPower??b
   if(!m?.alive||!mobs.includes(m)||!m.cardStacks)return;
   const spent=m.cardStacks;
   m.cardStacks=0;
-  damageMob(m,id,dir,power*spent*cardSnapPercent(r)/100,0,false);
+  damageMob(m,id,dir,power*spent*wildPercent(id,r)/100,0,false);
   leafSound.play('cardBurst');
   if(m.alive)addWildStacks(m,12,false);
   return;
@@ -803,7 +803,7 @@ function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=a.soulPower??b
  if(id==='cardCyclone'){
   projectiles.push({kind:id,x:Math.max(35,Math.min(WORLD-35,x+dir*166)),y,
    handX:x+dir*34,handY:y-62,dir,age:0,pulses:0,life:1,
-   firstStep:Math.max(0,a.elapsed-a.impactAt),amount:power*(40+8*r)/100});
+   firstStep:Math.max(0,a.elapsed-a.impactAt),amount:power*wildPercent('cardCyclone',r)/100});
   leafSound.play('cardCycloneThrow');return;
  }
  if(id==='qiVortex'){
@@ -824,7 +824,7 @@ function applyJobSkill(a){const id=a.kind,r=p.jobSkills[id],power=a.soulPower??b
    const transfer=Math.floor(stacks/2);
    if(transfer&&p.jobSkills.hiddenHand)returns.push({source:m,count:transfer});
    fx('cardTear',m.x,m.y-monsterHitHeight(m)*.54,1,.34);
-   damageMob(m,id,Math.sign(m.x-p.x)||dir,power*cardSnapPercent(r)/100*stacks,0,false);
+   damageMob(m,id,Math.sign(m.x-p.x)||dir,power*wildPercent(id,r)/100*stacks,0,false);
   }
   for(const {source,count} of returns)releaseHiddenHand(source,count);
   if(detonated)leafSound.play('cardBurst');

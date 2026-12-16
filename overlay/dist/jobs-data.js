@@ -211,14 +211,14 @@ Object.assign(JOB_SKILLS,{
  druidRain:{name:'성장의 단비',icon:'druid/skill-icons/druidRain',min:44,max:10,mp:120,cd:18,type:'active',desc:r=>'6초 동안 정원 꽃·가시·독무의 공격 간격 30% 감소 · 태양꽃과 선플라워 피해 +30% · 랭크마다 재사용 대기시간 1초 감소'},
  druidSun:{name:'선플라워',icon:'druid/skill-icons/druidSun',min:48,max:5,mp:150,cd:25,type:'active',desc:r=>'거대한 해바라기가 5초간 0.5초마다 공격력 '+druidPercent('druidSun',r)+'% 광선 피해 · 마지막 폭발 850%'},
  druidWorldTree:{name:'세계수 강림',icon:'druid/skill-icons/druidWorldTree',min:50,max:1,mp:250,cd:75,type:'active',questOnly:true,desc:()=>'Lv.50 새벽의 마중뜰 전직관 퀘스트 습득 · 전방에 세계수 10초 소환 · 뿌리 가시 1초마다 200% · 나무 위 꽃 폭탄 초당 6개, 폭발 150% · 거대 뿌리 350% × 8타 · 마지막 강타 2500%'},
- cardTempo:{name:'카드 템포',min:30,max:5,type:'passive',icon:'projectiles/ricochet-card',desc:r=>'기본공격 10회 시 공속 '+(100+20*r)+'% · 10초 지속, 기본공격 시 갱신 · 기본공격 2장 '+(12*r)+'% / 3장 '+(2*r)+'% · 마스터 시 공격력 +10%'},
- hiddenHand:{name:'히든 패',min:30,max:1,type:'passive',icon:'hiddenHand',desc:()=>'5스택 이상인 적에 스택 부여 시 50% 확률로 카드가 튕겨 공격력 60% 피해 및 1스택 · 스냅으로 소모한 스택의 절반(내림)을 무작위 다른 적에게 이전 · 혼자 남으면 자신에게 반환'},
- cardBarrage:{name:'52연사',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'캐릭터 키 5배 반경 내 현재 HP가 가장 높은 적에게 5초간 연사 · 공격력 '+(45+5*r)+'% × 52타 · 적중마다 1스택 · 대상 처치 시 재조준'},
- deadHand:{name:'데드맨즈 핸드',min:30,max:5,mp:26,cd:10,type:'active',desc:r=>'최다 스택 적을 조준 · 동률은 현재 HP 우선 · 전 스택 소모, 장당 공격력 '+cardSnapPercent(r)+'% · 생존 시 12스택 반환'},
- cardCyclone:{name:'카드 회오리',min:30,max:5,mp:24,cd:8,type:'active',desc:r=>'전방에 4초간 카드 회오리 생성 · 0.2초마다 범위 내 모든 적에게 공격력 '+(40+8*r)+'% 피해 및 1스택 · 0.4초마다 네 방향에서 임의의 적에게 카드 발사 (장당 공격력 '+(40+8*r)+'% 피해 및 1스택 · 히든 패 발동 가능)'},
- cardOrbit:{name:'카드 오빗',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'카드 10장 소환 · 0.3초마다 현재 HP가 높은 적 추격 · 재사용 시 남은 카드 일제 발사 · 적중 시 공격력 '+(40+6*r)+'% 및 2스택'},
- cardSpin:{name:'카드 스핀',icon:'projectiles/wildcard-stack',min:30,max:5,mp:16,cd:4,type:'active',desc:r=>'전진하며 두 번 회전 · 회전마다 주변 최대 5마리를 한 번씩 타격 · 적중당 3스택 · 타격당 공격력 '+(40+6*r)+'%'},
- cardSnap:{name:'카드 스냅',icon:'projectiles/wildcard-stack',min:30,max:5,mp:12,cd:3,type:'active',desc:r=>'카드가 박힌 모든 몬스터의 스택을 소모 · 카드 한 장당 공격력 '+cardSnapPercent(r)+'%'},
+ cardTempo:{name:'카드 템포',min:30,max:5,type:'passive',desc:r=>'기본공격 10회 시 공속 '+wildPercent("cardTempo",r)+'% · 10초 지속, 기본공격 시 갱신 · 기본공격 2장 '+(12*r)+'% / 3장 '+(2*r)+'% · 마스터 시 공격력 +10%'},
+ hiddenHand:{name:'히든 패',min:30,max:11,type:'passive',desc:r=>'5스택 이상인 적에 스택 부여 시 '+hiddenChance(r)+'% 확률로 카드가 튕겨 공격력 '+wildPercent("hiddenHand",r)+'% 피해 및 1스택 · 스냅으로 소모한 스택의 절반(내림)을 무작위 다른 적에게 이전 · 혼자 남으면 자신에게 반환'},
+ cardBarrage:{name:'52연사',min:50,max:1,freeSP:true,mp:150,cd:60,type:'active',desc:r=>'SP 없이 습득 · 캐릭터 키 5배 반경 내 현재 HP가 가장 높은 적에게 5초간 연사 · 공격력 '+wildPercent("cardBarrage",r)+'% × 52타 · 적중마다 1스택 · 대상 처치 시 재조준'},
+ deadHand:{name:'데드맨즈 핸드',min:30,max:11,mp:26,cd:10,type:'active',desc:r=>'최다 스택 적을 조준 · 동률은 현재 HP 우선 · 전 스택 소모, 스택당 공격력 '+wildPercent("deadHand",r)+'% · 생존 시 12스택 반환'},
+ cardCyclone:{name:'포커 페스티벌',min:30,max:15,mp:24,cd:8,type:'active',desc:r=>'전방에 4초간 카드 회오리 생성 · 0.2초마다 범위 내 모든 적에게 공격력 '+wildPercent("cardCyclone",r)+'% 피해 및 1스택 · 0.4초마다 네 방향에서 임의의 적에게 카드 발사 (장당 공격력 '+wildPercent("cardCyclone",r)+'% 피해 및 1스택 · 히든 패 발동 가능)'},
+ cardOrbit:{name:'카드 오빗',min:30,max:15,mp:50,cd:6,type:'active',desc:r=>'카드 10장 소환 · 0.3초마다 현재 HP가 높은 적 추격 · 재사용 시 남은 카드 일제 발사 · 적중 시 공격력 '+wildPercent("cardOrbit",r)+'% 및 2스택'},
+ cardSpin:{name:'카드 스핀',min:30,max:16,mp:35,cd:4,type:'active',desc:r=>'전진하며 두 번 회전 · 회전마다 주변 최대 5마리를 한 번씩 타격 · 적중당 3스택 · 타격당 공격력 '+wildPercent("cardSpin",r)+'%'},
+ cardSnap:{name:'카드 스냅',min:30,max:19,mp:20,cd:3,type:'active',desc:r=>'카드가 박힌 모든 몬스터의 스택을 소모 · 스택당 공격력 '+wildPercent("cardSnap",r)+'%'},
  qiDragon:{name:'기룡승천',icon:'fighter/dragon-icon',min:45,max:15,mp:150,cd:20,type:'active',desc:r=>'전방 최대 10마리 · 청룡 돌진 '+azurePercent(r,0)+'% × 6타 · 승천 '+azurePercent(r,1)+'% × 3타 · 폭발 '+azurePercent(r,2)+'%'},
  spiritBomb:{name:'원기옥',min:50,max:1,freeSP:true,mp:150,cd:60,type:'active',hits:8,maxTargets:10,palmPct:700,giantPct:500,desc:()=>'SP 없이 습득 · 양손 원기옥 각 700% × 2발 · 거대 원기옥 500% × 8타 · 각 최대 10마리'},
  energyPalm:{name:'에너지파',min:44,max:15,mp:70,cd:20,duration:10,type:'active',desc:r=>'10초간 공격속도 +'+qiPalmSpeed(r)+'% · 강화 기본공격 최대 3마리, '+qiPercent('energyPalm',r)+'% × 2타 · 재입력 시 3초간 0.2초마다 최대 5마리에 '+qiPercent('energyPalm',r,true)+'%'},
@@ -275,7 +275,29 @@ function qiSpeedMultiplier(){
 }
 const qiCycleMaxMP=rank=>30*rank;
 const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energyPalm','qiDragon','spiritBomb'];
-const cardSnapPercent=rank=>20+10*rank;
+const wildRanges={
+ cardSnap:[30,120],cardSpin:[50,150],cardOrbit:[50,100],cardTempo:[100,200],
+ cardCyclone:[50,100],hiddenHand:[50,80],deadHand:[50,80]
+};
+function wildPercent(id,rank){
+ if(id==='cardBarrage')return 120;
+ return qiScale(id,rank,...wildRanges[id]);
+}
+const hiddenChance=rank=>qiScale('hiddenHand',rank,30,60);
+function wildcardPaid(id){
+ if(JOB_SKILLS[id].freeSP)return 0;
+ return Math.max(0,(p.jobSkills[id]||0)-(id==='cardSnap'?1:0));
+}
+function normalizeWildcardRanks(){
+ // Preserve purchased ranks and refund previously paid ultimate ranks via the derived balance.
+ let left=darkKnightBudget();
+ for(const id of wildcardSkills){
+  if(JOB_SKILLS[id].freeSP)continue;
+  const paid=Math.min(left,wildcardPaid(id));
+  p.jobSkills[id]=paid+(id==='cardSnap'?1:0);
+  left-=paid;
+ }
+}
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
 const elementalCasts=['elementBurst','emberBloom','glacierRain','earthBarrage','lightningJudgment','elementalVortex'];
@@ -398,7 +420,8 @@ function advancementPoints(){
  if(isYokai()&&p.level>=30)return Math.max(0,darkKnightBudget()-yokaiPaid.reduce((n,id)=>n+yokaiPaidRanks(id),0));
  if(isScholar()&&p.level>=30)return Math.max(0,darkKnightBudget()-scholarPaid.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills[id]||0)-(id==='constellation'?1:0)),0));
  if(isQiMaster())return qiPoints();
- if((!isWildcard()&&!isBreaker()&&!isDarkKnight()&&!isElementalMaster()&&!isDruid())||p.level<30)return 0;
+ if(isWildcard())return Math.max(0,darkKnightBudget()-wildcardSkills.reduce((n,id)=>n+wildcardPaid(id),0));
+ if((!isBreaker()&&!isDarkKnight()&&!isElementalMaster()&&!isDruid())||p.level<30)return 0;
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-advancementSkills().reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
 }
 function initQiRanks(){
@@ -408,7 +431,7 @@ function initQiRanks(){
 function azurePercent(rank,stage){
  return qiScale('qiDragon',rank,[200,300,800][stage],[400,500,1100][stage]);
 }
-function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['cardBarrage','twinImpact','abyssJudgment','elementalVortex','druidSun'].includes(id)?2*(rank-1):0);}
+function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['twinImpact','abyssJudgment','elementalVortex','druidSun'].includes(id)?2*(rank-1):0);}
 function qiSpent(id){
  if(JOB_SKILLS[id].freeSP)return 0;
  return Math.max(0,(p.jobSkills?.[id]||0)-(id==='qiWave'?1:0));
@@ -552,7 +575,7 @@ if(isQiMaster())applyQiMasterEquipment();
 if(isDruid()&&p.equipment.weapon)p.equipment.weapon='staff';
 if(isDruid())p.worldTreeQuest=p.jobSkills.druidWorldTree?null:p.level>=50&&p.worldTreeQuest!=null?Math.max(0,Math.min(worldTreeQuestGoal,Math.floor(Number(p.worldTreeQuest)||0))):null;
 if(isBreaker()){if(p.equipment.weapon)p.equipment.weapon='ironFist';p.equipment.armor=false;}
-if(isWildcard()){if(advancementPoints()<0)for(const id of advancementSkills())p.jobSkills[id]=0;if(p.equipment.weapon)p.equipment.weapon='leatherFist';p.equipment.armor=false;}
+if(isWildcard()){if(p.level>=30)normalizeWildcardRanks();if(p.equipment.weapon)p.equipment.weapon='leatherFist';p.equipment.armor=false;}
 }
 function trainingStats(){
  const map=MAPS[p.map];

@@ -306,7 +306,7 @@ function updateCardSpin(attack,previous){
   }
   const distance=m=>Math.hypot(m.x-x,m.y-monsterHitHeight(m)/2-y);
   targets.sort((a,b)=>distance(a)-distance(b));
-  const amount=basicPower()*(40+6*p.jobSkills.cardSpin)/100;
+  const amount=basicPower()*wildPercent('cardSpin',p.jobSkills.cardSpin)/100;
   for(const m of targets.slice(0,5)){
    addWildStacks(m,3);
    damageMob(m,'cardSpin',Math.sign(m.x-x)||attack.dir,amount);
@@ -1584,12 +1584,12 @@ function tickCardTempo(dt){
  cardTempoRemaining=Math.max(0,cardTempoRemaining-dt);
  if(!cardTempoRemaining)cardTempoCount=0;
 }
-function cardTempoSpeed(){return cardTempoRemaining>0?1+cardTempoRank()*.2:1;}
+function cardTempoSpeed(){return cardTempoRemaining>0&&cardTempoRank()?wildPercent('cardTempo',cardTempoRank())/100:1;}
 
 function addWildStacks(source,count,canBounce=true){
  const before=source.cardStacks||0;
  source.cardStacks=before+count;
- if(!canBounce||!isWildcard()||!p.jobSkills.hiddenHand||before<5||Math.random()>=.50)return;
+ if(!canBounce||!isWildcard()||!p.jobSkills.hiddenHand||before<5||Math.random()>=hiddenChance(p.jobSkills.hiddenHand)/100)return;
  const others=mobs.filter(m=>m!==source&&m.alive&&m.hp>0);
  const eligible=others.filter(m=>(m.cardStacks||0)<source.cardStacks);
  if(others.length&&!eligible.length)return;
@@ -1598,7 +1598,7 @@ function addWildStacks(source,count,canBounce=true){
  const x=source.x,y=source.y-monsterHitHeight(source)*.5;
  const distance=Math.hypot(target.x-x,target.y-monsterHitHeight(target)*.5-y);
  projectiles.push({kind:'ricochetCard',x,y,startX:x,startY:y,target,self:target===source,
-  age:0,duration:Math.max(.22,Math.min(.65,distance/650)),life:1,amount:basicPower()*.6});
+  age:0,duration:Math.max(.22,Math.min(.65,distance/650)),life:1,amount:basicPower()*wildPercent('hiddenHand',p.jobSkills.hiddenHand)/100});
 }
 function updateRicochet(card,dt){
  const m=card.target;
@@ -1760,7 +1760,7 @@ function beginCardBarrage(a,target,rank){
  const dir=Math.sign(target.x-p.x)||p.dir;
  Object.assign(a,{target,dir,hit:true,pulses:0,hits:0,duration:barrageLaunches[51]+barrageFlight+.42,cutin:true,wait:0,
   startX:p.x,endX:Math.max(35,Math.min(WORLD-35,target.x-dir*124)),
-  amount:basicPower()*(45+5*rank)/100});
+  amount:basicPower()*wildPercent('cardBarrage',rank)/100});
  p.dir=dir;
  playUltimateCutin(a,'assets/fighter/wildcard-'+(custom.gender==='female'?'female':'male')+'-fan.mp4');
 }

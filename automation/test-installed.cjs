@@ -491,9 +491,21 @@ async function verify(executablePath) {
       }
       p.job='fighter';p.secondJob='wildcard';p.level=60;
       p.equipment={weapon:'leatherFist',armor:false};
-      p.jobSkills.cardBarrage=6;p.jobSkills.hiddenHand=5;p.mp=300;
+      for(const id of wildcardSkills)p.jobSkills[id]=0;
+      p.jobSkills.cardSnap=1;
+      if(advancementPoints()!==91)throw Error('Wildcard starting rank must be free');
+      for(const id of wildcardSkills)p.jobSkills[id]=JOB_SKILLS[id].max;
+      if(advancementPoints()!==0||!JOB_SKILLS.cardBarrage.freeSP||JOB_SKILLS.cardBarrage.max!==1)throw Error('Wildcard mastery budget');
+      for(const id of wildcardSkills)p.jobSkills[id]=0;
+      p.jobSkills.cardSnap=1;p.jobSkills.cardBarrage=1;p.jobSkills.hiddenHand=5;p.mp=300;
+      if(advancementPoints()!==86)throw Error('Barrage spent SP');
       action=null;cool=0;menuOpen=null;jobCooldowns={};
       openMenu('skills');showSkillTab('advancement');
+      await Promise.all(wildcardSkills.map(async id=>{
+        const image=document.querySelector('#jobcard-'+id+' img');
+        await image.decode();
+        if(image.naturalWidth!==128||image.naturalHeight!==128||image.getAttribute('src')!=='assets/'+id+'.webp')throw Error('Wildcard icon '+id);
+      }));
       document.querySelector('#jobcard-cardBarrage img').click();
       document.querySelector('#bindingRows [data-code="KeyJ"]').click();
       const control=keyboardControl('cardBarrage');
