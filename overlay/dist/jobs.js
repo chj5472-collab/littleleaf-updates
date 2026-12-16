@@ -304,6 +304,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(started&&!menuOpen&&rank&&isYokai()&&p.hp>0){
   if(id==='samgwi'&&samgwiCast&&samgwiCast.t>=4.79&&samgwiCast.burst==null){finishSamgwi();return true;}
   if(dismissYokai(id))return true;
+  if(def?.upkeep&&p.mp<def.upkeep){msg('마나가 부족합니다.');return false;}
  }
  if(id==='scholarFairy'&&started&&!menuOpen&&isScholar()&&fairy){dismissScholarFairy();return true;}
  if(id==='redline'&&started&&!menuOpen&&action?.kind===id&&action.firedAt==null){

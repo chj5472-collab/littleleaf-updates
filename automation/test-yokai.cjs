@@ -129,6 +129,40 @@ function boot() {
 }
 function check(name, source) { boot().run(source, name); console.log('PASS ' + name); }
 
+check('Yokai free ranks, SP cap, move thresholds, bond and sustain', `
+ p.level=30;p.jobSkills={};initJobState();
+ assert.equal(p.jobSkills.foxGather,1);assert.equal(p.jobSkills.foxSummon,1);
+ assert.equal(advancementPoints(),1);
+ p.level=60;initJobState();
+ for(const id of ['foxSummon','goblinSummon','crowSummon']){
+  for(const [rank,count] of [[1,1],[5,1],[6,2],[10,2],[11,3],[15,3]]){
+   p.jobSkills[id]=rank;assert.equal(yokaiMoves(id),count);
+   assert.ok(!JOB_SKILLS[id].desc(rank).includes('NaN'));
+  }
+ }
+ const mp=maxMP(),power=basicPower();
+ for(const id of yokaiPaid)p.jobSkills[id]=JOB_SKILLS[id].max;
+ initJobState();assert.equal(advancementPoints(),0);
+ assert.ok(JOB_SKILLS.nightParade.freeSP);
+ p.jobSkills.nightParade=1;initJobState();assert.equal(advancementPoints(),0);
+ assert.equal(maxMP(),mp+500);
+ p.mp=120;castFoxCommand('foxSummon');castGoblin();castCrow();
+ close(basicPower(),power*1.1*1.3,'bond applied once');
+ for(let i=0;i<60;i++)updateYokaiEffects(1/60);
+ assert.equal(p.mp,60);castFoxCommand('foxGather');
+ for(let i=0;i<60;i++)updateYokaiEffects(1/60);
+ assert.equal(p.mp,0);
+ for(let i=0;i<60;i++)updateYokaiEffects(1/60);
+ assert.equal(yokaiCompanionCount(),0);
+`);
+check('Night parade 17 ticks and finisher', `
+ const m=monster(p.x+100);mobs=[m];
+ advanceNightParade({map:p.map,x:p.x,ground:GROUND,dir:1,elapsed:8},0);
+ assert.equal(hits.length,18);
+ assert.ok(hits.slice(0,17).every(h=>h.amount===Math.round(basicPower()*1.5)));
+ assert.equal(hits[17].amount,Math.round(basicPower()*18));
+`);
+
 check('yokai actual basic releases three delayed flames; boss priority, no interception, and no legacy bolt', `
  const ordinary=monster(p.x+160),boss=monster(p.x+540);boss.boss=true;
  mobs=[ordinary,boss];const normalPower=damage('basic'),interval=attackInterval();

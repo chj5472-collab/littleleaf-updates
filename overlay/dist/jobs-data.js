@@ -71,7 +71,20 @@ const attackInterval=()=>(equippedWeapon()?.interval??.42)/(1+(statValue('dexter
 function holyOrbMultiplier(){return isPaladin()&&typeof orbBuffMultiplier==='function'?orbBuffMultiplier():1;}
 const defense=()=>p.job?(JOBS[p.job].def+(p.equipment.armor?2:0)+(equippedWeapon()?.def??0))*holyOrbMultiplier():0;
 const foxSkills=['foxSummon','foxGather'];
-const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','crowSummon','yokaiBond','samgwi','nightParade'];
+const yokaiPaid=['foxSummon','yokaiBond','kamaitachi','goblinSummon','inkScroll','crowSummon','samgwi'];
+const yokaiSkills=[...foxSkills,...yokaiPaid.slice(1),'nightParade'];
+const yokaiUnlock=[1,6,11];
+function yokaiMoves(id){
+ const r=p.jobSkills?.[id]||0;
+ return r>=yokaiUnlock[2]?3:r>=yokaiUnlock[1]?2:r>=1?1:0;
+}
+function yokaiPct(id,lo,hi,start=1,r=p.jobSkills?.[id]||1){
+ const max=JOB_SKILLS[id].max;
+ return Math.round(lo+(hi-lo)*(Math.min(max,Math.max(start,r))-start)/(max-start));
+}
+function yokaiFactor(id,lo,hi,start=1){return yokaiPct(id,lo,hi,start)/100;}
+function yokaiBondMastered(){return isYokai()&&p.jobSkills?.yokaiBond===JOB_SKILLS.yokaiBond.max;}
+function yokaiPaidRanks(id){return Math.max(0,(p.jobSkills[id]||0)-(id==='foxSummon'?1:0));}
 function holyRank(){return isPaladin()?Math.min(JOB_SKILLS.holyShard.max,p.jobSkills?.holyShard||0):0;}
 const paladinSkillRanges={holySword:[80,120],holyShard:[80,150],holyShield:[250,350],holyOrb:[40,70],orbBuff:[3,15],gungnir:[400,550],gungnirPulse:[150,250],gungnirBuff:[10,20],holyRevelation:[25,45],revelationFinal:[1000,1500]};
 function paladinPercent(id,rank){const [first,last]=paladinSkillRanges[id],skill=id==='orbBuff'?'holyOrb':id==='gungnirPulse'||id==='gungnirBuff'?'gungnir':id==='revelationFinal'?'holyRevelation':id,max=JOB_SKILLS[skill].max;return Math.round(first+(last-first)*(Math.min(max,Math.max(1,rank))-1)/(max-1));}
@@ -148,15 +161,15 @@ const JOB_SKILLS={
  bladeRing:{name:'선풍검무',icon:'blade-dancer/ring-icon',min:30,max:15,type:'active',mp:50,cd:12,desc:r=>'이동하면서 5초간 주변을 벤다. 0.1초마다 공격력 '+bladePercent('bladeRing',r)+'% 피해.'},
  spiralDash:{name:'스파이럴 대쉬',icon:'blade-dancer/spiral-icon',min:30,max:15,type:'active',mp:15,cd:0,desc:r=>'입력한 방향으로 회전 돌진해 공격력 '+bladePercent('spiralDash',r)+'% 피해. 최대 3회 충전, '+spiralRechargeSeconds(r)+'초마다 1회 회복.'},
  bladeFlurry:{name:'섬광 연참',icon:'blade-dancer/flurry-icon',min:30,max:17,type:'active',mp:20,cd:2,desc:r=>'쌍검으로 전방을 1초간 6회 벤다. 타격당 공격력 '+bladePercent('bladeFlurry',r)+'%.'},
- nightParade:{name:'백귀야행',icon:'yokai/parade-icon',min:40,max:1,mp:60,cd:75,type:'active',desc:()=>'전방에 귀문을 열어 요괴 12종이 5초간 달려나와 0.3초마다 같은 층의 적 최대 12마리를 타격하고 거대한 귀신 손으로 내려칩니다.'},
- samgwi:{name:'삼귀합격',icon:'yokai/crow-icon',min:30,max:1,mp:28,cd:24,type:'active',desc:()=>'시전 시 바라본 방향의 같은 층에 세 소환수가 아홉 여우불, 도깨비 강타, 성조의 수직 강하를 잇습니다. 성조가 착지하면 다시 눌러 폭발시킵니다. 잠시 후 자동 폭발합니다.'},
- inkScroll:{name:'먹귀신',icon:'yokai/ink-icon',type:'active',min:30,max:1,mp:18,cd:10,desc:()=>'두루마리에서 먹귀신이 나와 최대 세 마리에게 먹을 묻힙니다. 8초간 매초 소환수 공격력의 45% 피해를 주며, 그 안에 처치하면 가까운 적 하나에게 옮겨갑니다.'},
- crowSummon:{name:'벼락치 소환',icon:'yokai/crow-icon',type:'active',min:30,max:3,mp:15,cd:2,desc:()=>'다시 누르면 소환을 해제합니다. 벼락치를 불러 유도 깃털 세 장으로 공격합니다. 깃털은 2초 동안 매초 주변 한 마리까지 감전시킵니다. 레벨마다 낙뢰, 뇌룡선풍, 비뢰육섬을 익힙니다.'},
- goblinSummon:{name:'도깨비 소환',icon:'yokai/goblin-icon',min:30,max:3,mp:15,cd:2,type:'active',desc:()=>'다시 누르면 소환을 해제합니다. 빨간 방망이를 든 도깨비를 소환합니다. 레벨마다 삼연격, 분신 돌진, 거대 방망이를 차례로 익힙니다.'},
- kamaitachi:{name:'가마이타치',icon:'yokai/kamaitachi-icon',min:30,max:1,mp:22,cd:9,type:'active',desc:()=>'낫족제비 세 마리가 각각 0.8초마다 다섯 번 벱니다. 보스에게 집중하고 쓰러진 적을 떠나 남은 타격을 이어갑니다.'},
- yokaiBond:{name:'백귀의 유대',icon:'yokai/fox-icon',min:30,max:1,mp:0,cd:0,type:'passive',desc:()=>'상시 소환수 한 마리마다 소환수 공격력 +10%. 마스터 시 요괴술사 공격력 +10%.'},
- foxSummon:{name:'구미호 소환',icon:'yokai/fox-icon',min:30,max:3,mp:12,cd:2,type:'active',desc:()=>'다시 누르면 소환을 해제합니다. 세 꼬리 구미호를 소환합니다. 1레벨 여우불, 2레벨 칼날꼬리, 3레벨 구미옥을 익힙니다. 자동 전투에서 기본 할퀴기와 스킬을 번갈아 사용합니다.'},
- foxGather:{name:'집합',icon:'yokai/fx-orb-charge',min:30,max:1,mp:0,cd:1,type:'active',desc:()=>'소환수를 바라보는 방향 바로 앞으로 순간이동시킵니다.'},
+ foxGather:{name:'집합',icon:'yokai/skills/foxGather',min:30,max:1,mp:0,cd:1,freeSP:true,type:'active',desc:r=>'전직 시 자동 습득 · 소환수를 바라보는 방향 바로 앞으로 불러옵니다.'},
+ foxSummon:{name:'구미호 소환',icon:'yokai/skills/foxSummon',min:30,max:15,mp:0,cd:2,upkeep:10,type:'active',desc:r=>'기본 '+yokaiPct('foxSummon',80,150,1,r)+'% · Lv.1 여우불 타격당 '+yokaiPct('foxSummon',100,200,1,r)+'% · Lv.6 칼날 꼬리 날당 '+yokaiPct('foxSummon',150,250,6,r)+'% · Lv.11 구미옥 폭발 '+yokaiPct('foxSummon',200,300,11,r)+'% 후 여우불 각 '+yokaiPct('foxSummon',80,150,11,r)+'% · 다시 누르면 해제'},
+ yokaiBond:{name:'백귀의 유대',icon:'yokai/skills/yokaiBond',min:32,max:12,mp:0,cd:0,type:'passive',desc:r=>'소환수 한 마리당 공격력 +'+yokaiPct('yokaiBond',3,10,1,r)+'% · 마스터 시 추가 공격력 +10%, 최대 MP +500'},
+ kamaitachi:{name:'가마이타치',icon:'yokai/skills/kamaitachi',min:34,max:10,mp:30,cd:9,type:'active',desc:r=>'낫족제비 세 마리가 각각 0.8초마다 다섯 번 벱니다. 타격당 '+yokaiPct('kamaitachi',50,150,1,r)+'%'},
+ goblinSummon:{name:'도깨비 소환',icon:'yokai/skills/goblinSummon',min:36,max:15,mp:0,cd:2,upkeep:20,type:'active',desc:r=>'기본 '+yokaiPct('goblinSummon',100,200,1,r)+'% · Lv.1 삼연격 1~2타 각 '+yokaiPct('goblinSummon',120,250,1,r)+'%, 마지막 '+yokaiPct('goblinSummon',150,300,1,r)+'% · Lv.6 분신 돌진 타격당 '+yokaiPct('goblinSummon',200,400,6,r)+'% · Lv.11 거대 방망이 '+yokaiPct('goblinSummon',250,500,11,r)+'% · 다시 누르면 해제'},
+ inkScroll:{name:'먹귀신',icon:'yokai/skills/inkScroll',min:39,max:10,mp:50,cd:10,type:'active',desc:r=>'최대 세 마리에게 8초간 매초 '+yokaiPct('inkScroll',50,150,1,r)+'% 피해를 줍니다. 처치하면 가까운 적에게 옮겨갑니다.'},
+ crowSummon:{name:'벼락치 소환',icon:'yokai/skills/crowSummon',min:42,max:15,mp:0,cd:2,upkeep:30,type:'active',desc:r=>'깃털당 '+yokaiPct('crowSummon',80,120,1,r)+'% · 감전 2초간 매초 '+yokaiPct('crowSummon',30,80,1,r)+'% · Lv.1 낙뢰 '+yokaiPct('crowSummon',150,300,1,r)+'% · Lv.6 뇌조선풍 번개당 '+yokaiPct('crowSummon',120,250,6,r)+'% · Lv.11 비뢰육섬 깃털 '+yokaiPct('crowSummon',200,350,11,r)+'%, 번개 '+yokaiPct('crowSummon',50,100,11,r)+'% · 다시 누르면 해제'},
+ samgwi:{name:'삼귀합격',icon:'yokai/skills/samgwi',min:46,max:15,mp:150,cd:24,type:'active',desc:r=>'세 소환수 필요 · 구미호 '+yokaiPct('samgwi',300,450,1,r)+'% → 도깨비 '+yokaiPct('samgwi',400,550,1,r)+'% → 벼락치 '+yokaiPct('samgwi',500,650,1,r)+'% · 착지 후 재입력 또는 자동 폭발 300%'},
+ nightParade:{name:'백귀야행',icon:'yokai/skills/nightParade',min:50,max:1,mp:250,cd:75,freeSP:true,type:'active',desc:r=>'SP 소모 없이 습득 · 귀문에서 요괴들이 달려 나와 최대 12마리를 0.3초마다 150%로 타격한 뒤 귀신 손으로 1800% 피해를 줍니다.'},
  doubleAttack:{name:'더블 어택',min:10,max:5,mp:12,cd:1.1,type:'active',desc:r=>'적을 2회 베기 · 각 타격 공격력 '+Math.round((.7+.14*r)*100)+'%'},
  vitality:{name:'HP 증가',min:12,max:4,mp:0,type:'passive',desc:r=>'최대 HP +'+r*30+' · 투자 즉시 적용'},
  megaSlash:{name:'메가 슬래쉬',min:16,max:4,mp:24,cd:3,type:'active',desc:r=>'0.5초 준비 후 전방 광역 베기 · 공격력 '+Math.round((2+.4*r)*100)+'%'},
@@ -366,7 +379,7 @@ function advancementPoints(){
  if(isPaladin())return Math.max(0,darkKnightBudget()-paladinSpent());
  if(isBladeDancer())return Math.max(0,darkKnightBudget()-bladeSpent());
  if(isElementalMaster())return Math.max(0,darkKnightBudget()-elementalSpent());
- if(isYokai()&&p.level>=30)return Math.max(0,1+3*(p.level-30)-yokaiSkills.reduce((spent,id)=>spent+(id==='foxGather'?0:p.jobSkills?.[id]||0),0));
+ if(isYokai()&&p.level>=30)return Math.max(0,darkKnightBudget()-yokaiPaid.reduce((n,id)=>n+yokaiPaidRanks(id),0));
  if(isScholar()&&p.level>=30)return Math.max(0,darkKnightBudget()-scholarPaid.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills[id]||0)-(id==='constellation'?1:0)),0));
  if(isQiMaster())return qiPoints();
  if((!isWildcard()&&!isBreaker()&&!isDarkKnight()&&!isElementalMaster()&&!isDruid())||p.level<30)return 0;
@@ -413,9 +426,9 @@ function prideBonus(){
  const rank=isTanjiro()?p.jobSkills?.slayerPride:0;
  return rank?1+rank*.02+(p.prideStacks===10?.2:0):1;
 }
-function attackPowerMultiplier(){const rank=pistonRank();return (tailMastered()?1.1:1)*prideBonus()*(machineMasteryRank()===JOB_SKILLS.machineMastery.max?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===JOB_SKILLS.bombArrow.max?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===JOB_SKILLS.druidBond.max?1.1:1)*(1+seasonCrownAttackBonus()/100)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function attackPowerMultiplier(){const rank=pistonRank();return (tailMastered()?1.1:1)*prideBonus()*(machineMasteryRank()===JOB_SKILLS.machineMastery.max?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===JOB_SKILLS.bombArrow.max?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(yokaiBondMastered()?1.1:1)*(isYokai()&&p.jobSkills?.yokaiBond?1+yokaiCompanionCount()*yokaiFactor('yokaiBond',3,10):1)*(druidBondRank()===JOB_SKILLS.druidBond.max?1.1:1)*(1+seasonCrownAttackBonus()/100)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
-function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;const oldHeavyUltimate=isHeavyArcher()&&p.level>=40&&Number(p.jobSkills?.siegeMarch)>0;const oldShadowUltimate=isShadowArcher()&&p.level>=40&&Number(p.jobSkills?.shadowLegion)>0;const legacyDruidDew=isDruid()?Math.max(0,Math.floor(Number(p.jobSkills?.druidDew)||0)):0;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
+function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;const oldParade=isYokai()&&p.level>=40&&Number(p.jobSkills?.nightParade)>0;const oldHeavyUltimate=isHeavyArcher()&&p.level>=40&&Number(p.jobSkills?.siegeMarch)>0;const oldShadowUltimate=isShadowArcher()&&p.level>=40&&Number(p.jobSkills?.shadowLegion)>0;const legacyDruidDew=isDruid()?Math.max(0,Math.floor(Number(p.jobSkills?.druidDew)||0)):0;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()){
  const maxSpiritRank=Math.max(0,1+Math.floor((p.level-JOB_SKILLS.spiritBomb.min)/2));
  p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
@@ -477,7 +490,16 @@ if(isBladeDancer()&&p.level>=30){
  }
  p.bladeStacks=0;p.bladeRhythmRemaining=0;p.spiralDebt=0;
 }
-if(isYokai()&&p.level>=30)p.jobSkills.foxGather=1;
+if(isYokai()&&p.level>=30){
+ p.jobSkills.foxGather=1;
+ if(oldParade)p.jobSkills.nightParade=1;
+ let available=darkKnightBudget();
+ for(const id of yokaiPaid){
+  const paid=Math.min(available,yokaiPaidRanks(id));
+  p.jobSkills[id]=paid+(id==='foxSummon'?1:0);
+  available-=paid;
+ }
+}
 if(isScholar()&&p.level>=30)initScholarRanks();
 if(isScholar()&&p.equipment?.weapon)p.equipment.weapon='broom';
 // Keep an explicitly empty weapon slot; restore any equipped yokai weapon as its orb.
