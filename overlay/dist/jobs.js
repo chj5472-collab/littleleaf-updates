@@ -300,6 +300,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  }
  if(id==='archangel'&&started&&!menuOpen&&isPaladin()&&p.hp>0&&arch.remaining>0){finishArchangel();return true;}
  if(id==='moonGlaive'&&started&&!menuOpen&&rank&&p.hp>0&&isBladeDancer()&&recallGlaive())return true;
+ if(id==='royalTitan'&&started&&!menuOpen&&rank&&p.hp>0&&isMechanic()&&finishTitan())return true;
  if(started&&!menuOpen&&rank&&isYokai()&&p.hp>0){
   if(id==='samgwi'&&samgwiCast&&samgwiCast.t>=4.79&&samgwiCast.burst==null){finishSamgwi();return true;}
   if(dismissYokai(id))return true;

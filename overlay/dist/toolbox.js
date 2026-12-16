@@ -88,6 +88,18 @@ function titanLock(s){
  }
  s.nextHit=s.duration+.6;leafSound.play('titanWarp');
 }
+// Recasting commands the existing Titan to begin its normal final-attack sequence.
+function titanCanFinish(){
+ return Boolean(titan&&titan.map===p.map&&titan.age<titan.duration);
+}
+function finishTitan(){
+ if(!titanCanFinish())return false;
+ const s=titan;
+ s.age=s.duration;
+ titanLock(s);
+ s.pose='burst';s.frame=0;
+ return true;
+}
 function titanArea(s,x,y,r,h,power){
  for(const m of mobs)if(m.alive&&Math.abs(m.x-x)<=r+monsterHitHalfWidth(m,monsterHitHeight(m))&&m.y>=y-h&&m.y-monsterHitHeight(m)<=y+15)
   damageMob(m,'royalTitan',s.dir,s.power*power,0,false);

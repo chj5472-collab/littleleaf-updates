@@ -63,6 +63,28 @@ for(const [rank,mastery,missile,shock,laser,total] of [[1,0,80,250,250,800],[15,
  assert.equal(run('titan.burstHits'),20);
  run('updateTitan(1.4)');assert.equal(run('titan'),null);
 }
+// A second input can command the existing Titan, even during cast/mid-combat cooldown.
+for(const [age,rank,mastery,total] of [[-.84,1,0,800],[2,15,15,1100],[14.95,15,15,1100]]){
+ p.jobSkills={...caps,royalTitan:rank,machineMastery:mastery};p.level=60;p.mp=150;target.boss=true;
+ run('action=null;cool=0;jobCooldowns={};titan=null');
+ assert.equal(run("castJobSkill('royalTitan')"),true);assert.equal(p.mp,0);
+ run(`titan.age=${age};cool=.2;action={kind:'basic'}`);
+ assert.equal(run('titanCanFinish()'),true);
+ const originalCooldown=run('jobCooldowns.royalTitan');
+ const originalTitan=run('titan');
+ assert.equal(run("castJobSkill('royalTitan')"),true);
+ assert.equal(run('titan'),originalTitan);assert.equal(p.mp,0);assert.equal(run('jobCooldowns.royalTitan'),originalCooldown);
+ assert.equal(run("action.kind"),'basic');
+ assert.equal(run('titan.age'),run('titan.duration'));assert.equal(run('titan.pose'),'burst');assert.equal(run('titan.frame'),0);
+ assert.equal(run('titanCanFinish()'),false);assert.equal(run("castJobSkill('royalTitan')"),false);
+ assert.equal(run('titan.tx'),target.x);
+ hits.length=0;run('for(let i=0;i<72;i++)updateTitan(.05)');
+ assert.equal(hits.length,20);assert(Math.abs(hits.reduce((sum,h)=>sum+h.amount,0)-total)<1e-6);
+ assert.equal(run("castJobSkill('royalTitan')"),false);assert.equal(run('titan.burstHits'),20);
+ run('updateTitan(1.4)');assert.equal(run('titan'),null);assert.equal(run('titanCanFinish()'),false);
+ target.boss=false;
+}
+run('cool=0');
 // Actual cast paths use requested MP; even a high-level character cannot invest beyond cap.
 p.jobSkills={...caps};p.level=60;
 for(const [id,cost] of Object.entries(costs)){
@@ -70,4 +92,4 @@ for(const [id,cost] of Object.entries(costs)){
  assert.equal(run(`castJobSkill('${id}')`),false,id);
  p.mp=cost;assert.equal(run(`castJobSkill('${id}')`),true,id);assert.equal(p.mp,0,id);
 }
-console.log('PASS Mechanic paid skills / unlock levels / MP / mastery / actual summon damage / Titan 20-hit total / Ragnarok mobile bonus');
+console.log('PASS Mechanic paid skills / unlock levels / MP / mastery / actual summon damage / Titan 20-hit total and recast / Ragnarok mobile bonus');

@@ -547,10 +547,11 @@ function updateExtraSlots(){
   img.hidden=!path;
   const orbit=legacy==='cardOrbit'&&projectiles.find(r=>r.kind==='orbitDeck'&&r.life>0);
   const revelationReady=legacy==='holyRevelation'&&['summon','hunt'].includes(holyState.revelation?.phase);
+  const titanReady=legacy==='royalTitan'&&isMechanic()&&titanCanFinish();
   const cd=job?jobCooldowns[legacy]:legacy==='rock'?rockCool:legacy==='punch'?skillCool:legacy==='highJump'?jumpCool:0;
   const locked=(job||SKILLS[legacy])&&!canEquipQuick(legacy);
   b.classList.toggle('locked',Boolean(locked));
-  b.querySelector('.slot-state').textContent=revelationReady?'회수':orbit?'일제 '+orbit.slots.length:cd>0?cd.toFixed(1):locked?'·':'';
+  b.querySelector('.slot-state').textContent=titanReady?'총공격':revelationReady?'회수':orbit?'일제 '+orbit.slots.length:cd>0?cd.toFixed(1):locked?'·':'';
   b.querySelector('.slot-rank').textContent=legacy==='spiralDash'?spiralCharges()+'/3':legacy==='potion'?p.potions:'';
   b.title=(job?JOB_SKILLS[legacy].name:ACTION_NAMES[legacy]||'빈 슬롯')+' · '+keyName(code);
   b.setAttribute('aria-label',b.title);
