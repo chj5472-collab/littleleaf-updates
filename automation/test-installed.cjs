@@ -392,6 +392,13 @@ async function verify(executablePath) {
         p.level=60;Object.assign(p.jobSkills,{laserArm:16,machineMastery:15,clockNest:15,steamWalker:15,airship:15,royalTitan:15,ragnarok:0});
         if(advancementPoints()!==1||!learnJobSkill('ragnarok')||advancementPoints()!==0||mechanicSpent()!==91)throw Error('Mechanic full 91 SP including ultimate');
         if(mechanicInstallSeconds('laserArm')!==15||mechanicInstallSeconds('royalTitan')!==15||mechanicMobileBonus()!==20)throw Error('Mechanic mastery');
+        const mechanicIcons={laserArm:'laser-arm-skill-icon',machineMastery:'machine-mastery-skill-icon',clockNest:'clock-nest-skill-icon',steamWalker:'steam-walker-skill-icon',airship:'airship-skill-icon',royalTitan:'royal-titan-skill-icon',ragnarok:'ragnarok-skill-icon'};
+        await Promise.all(Object.entries(mechanicIcons).map(async ([id,name])=>{
+          const src=jobSkillIcon(id);
+          if(src!=='assets/mechanic/'+name+'.webp')throw Error('Mechanic icon mapping '+id);
+          const img=new Image();img.src=src;await img.decode();
+          if(img.naturalWidth!==128||img.naturalHeight!==128)throw Error('Mechanic icon size '+id);
+        }));
         // Return to the original basic-attack fixture without normalizing a pre-advancement test character.
         p.level=mechanicLevel;p.jobSkills=mechanicSkills;
         const atlas=portraitLayer('toolbox','mechanic');
@@ -430,7 +437,7 @@ async function verify(executablePath) {
       return counts;
     });
     assert.deepEqual(mechanicCounts,[1,2,4,1]);
-    console.log('PASS installed Mechanic basic attacks:',mechanicCounts);
+    console.log('PASS installed Mechanic skill icons, SP and basic attacks:',mechanicCounts);
     await page.waitForFunction(()=>!window.leafLoading);
     await verifySkillDragWheel(page);
     await verifyElementalReactions(page);

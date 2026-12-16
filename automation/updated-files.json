@@ -243,7 +243,7 @@
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
   "dist/game.js": "86a6af339ce59b6e5005f27b44c215a19f7ca027c8eac7351befcc5a90a01dde",
   "dist/index.html": "b8fca738116e8a0e34613349cb4aafef12722217677487c53fac78fb6e6c8ce7",
-  "dist/jobs-data.js": "f2a272a24809545e4ff89eaee8ad375730055b6272b0355e05a43b56cfdcfbdb",
+  "dist/jobs-data.js": "91dc283621c6e49af6dff1f6dbc0e9589e13c13986f926b4904041967043d350",
   "dist/jobs.js": "1c14594316ed4d28242ac1c2ef801a4a869ee6a62a1887b8d9fa71179c4a617f",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
   "dist/mage.js": "0976f424a58b81c3d1a8ce709b3583cea3c23178fb6b06151f35ac54c01ddff6",
@@ -1035,5 +1035,12 @@
   "dist/assets/blade-dancer/rhythm-icon.webp": "dc4c947a9d2a94cf14e8d52eb7f1f7d20d0a072d5c62c456297445412200c4be",
   "dist/assets/blade-dancer/step-icon.webp": "6f1c3643a27660f255bf867bb960c2383727fc5811008c71a914c7c75e5fdf60",
   "dist/assets/shadow-archer/shadow-arrow-icon.webp": "fcf7fd0703b6541333a949108342927d3e164d57a9a19a440f4493aacb6e92b4",
-  "dist/assets/shadow-archer/volley-icon.webp": "095fd300bbaf9eec8a60161c86952c98e3a12aeb998a66bade654176ffb3087d"
+  "dist/assets/shadow-archer/volley-icon.webp": "095fd300bbaf9eec8a60161c86952c98e3a12aeb998a66bade654176ffb3087d",
+  "dist/assets/mechanic/laser-arm-skill-icon.webp": "98f7cc60b5a7557c678032759696658226e58cca772901f093c7a3c35941aed1",
+  "dist/assets/mechanic/machine-mastery-skill-icon.webp": "2ff059a989182b5b55c51615ffebaaf9dc524c02209824e1dba0876d7c3e3ad4",
+  "dist/assets/mechanic/clock-nest-skill-icon.webp": "ba3413538db2610951711f5c456e6255beeabf30514de582a6d25e51634ea60e",
+  "dist/assets/mechanic/steam-walker-skill-icon.webp": "82ccd88bfdc7d21a8545acad65a67173087dab63952fd5f0f09208d600106529",
+  "dist/assets/mechanic/airship-skill-icon.webp": "4351a58fc5eb3819f7679677ef5ae28de8098890141e3b1d6e294f1379fc42f6",
+  "dist/assets/mechanic/royal-titan-skill-icon.webp": "6e907cb20767e0683a71260f89b08fc9f453bff9a9ff65ed1ba926946bcad1b1",
+  "dist/assets/mechanic/ragnarok-skill-icon.webp": "b650f302307c0751196001bdbe0a8c74326dc3191eed609127164e9e53b9c45c"
 }
