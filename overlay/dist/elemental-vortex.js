@@ -2,8 +2,8 @@
 
 const elementalVortexSpec={
  duration:2.5,fps:36/2.5,frames:36,scale:.75*1.5,targetLimit:12,
- cellWidth:800,cellHeight:800,anchorY:650,centerY:635,centerAhead:160,
- drawWidth:600,drawHeight:580,groundPixelY:650,hitWidth:540,screenMargin:12,
+ cellWidth:1024,cellHeight:1024,anchorY:650,centerY:635,centerAhead:160,
+ drawWidth:600,drawHeight:580,groundPixelY:850,hitWidth:540,screenMargin:12,
  riseTimes:[5,7,9,11,13,15,17].map(n=>n/12),slamTime:23/12
 };
 const elementalVortexPoses=[0,0,1,1,2,2,2,3,3,3,3,3,4,4,4,4,4,4,4,5,5,5,6,6,6,7,7,7,0,0];
@@ -171,7 +171,7 @@ function drawElementalVortex(a){
  const next=sample.mix>1e-6?elementalVortexCell(sample.next):null;
  const y=-spec.groundPixelY/spec.cellHeight*spec.drawHeight;
  ctx.save();ctx.translate(cast.centerX,a.originY);ctx.scale(a.dir*cast.scale,cast.scale);
- ctx.imageSmoothingEnabled=false;ctx.globalAlpha*=sample.opacity;
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.globalAlpha*=sample.opacity;
  if(next&&sample.next!==sample.first){
   // Premultiplied-alpha cross-dissolve in a small reusable canvas: no opacity valley,
   // black transition, doubled bright core, or jump when the atlas page changes.
