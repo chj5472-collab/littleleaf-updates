@@ -1211,7 +1211,7 @@ function updateSpiritPalms(a){
   const targets=mobs.filter(m=>m.alive&&spiritBlastDistance(m,s)<=.40)
    .sort((a,b)=>Math.abs(a.x-s.endX)-Math.abs(b.x-s.endX)).slice(0,JOB_SKILLS.spiritBomb.maxTargets);
   for(const m of targets){
-   damageMob(m,'spiritBomb',Math.sign(m.x-s.endX)||a.dir,a.amount,0,false);
+   damageMob(m,'spiritBomb',Math.sign(m.x-s.endX)||a.dir,a.palmAmount,0,false);
    m.knock=0;
   }
  }
@@ -1220,7 +1220,8 @@ const spiritCompression=.105;
 const spiritReducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function beginSpiritBomb(a){
  spiritImages();
- Object.assign(a,{hit:true,amount:basicPower()*qiPercent('spiritBomb',p.jobSkills.spiritBomb)/100,pulses:0,palms:[],duration:5.1,originY:p.y,landingY:spiritCastFloorY(),apex:p.y-Math.min(210,Math.max(100,p.y-270)),cutin:true,wait:0});
+ const power=basicPower(),def=JOB_SKILLS.spiritBomb;
+ Object.assign(a,{hit:true,amount:power*def.giantPct/100,palmAmount:power*def.palmPct/100,pulses:0,palms:[],duration:5.1,originY:p.y,landingY:spiritCastFloorY(),apex:p.y-Math.min(210,Math.max(100,p.y-270)),cutin:true,wait:0});
  p.vy=0;
  const clipName=custom.gender==='female'?'spirit-cutin-female':'spirit-cutin';
  playUltimateCutin(a,'assets/fighter/'+clipName+'.mp4?v=eye-burst');
@@ -1306,7 +1307,7 @@ function updateSpiritBlast(a){
    .filter(candidate=>candidate.distance<=1)
    .sort((a,b)=>a.center-b.center).slice(0,def.maxTargets).map(candidate=>candidate.m);
  }
- const count=def.hits-palmTimes.length;
+ const count=def.hits;
  const due=Math.min(count,1+Math.floor((a.elapsed-a.impactAtTime)*count/spiritBurstDuration));
  while(a.pulses<due){
   for(const m of a.targets){

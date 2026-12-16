@@ -659,7 +659,7 @@ function loadMap(index,fromRight=false,testVisit=null){
  fighterIdleTime=0;
  fighterHighJump=false;
  if(started&&p.map!==index)window.startLeafLoading?.($('game'),()=>{draw();$('world').focus();},mapEntryImages(index));
- shadowEnchantTime=0;shadowStepReady=false;shadowPad=null;qiCycleHits=0;playerHitFlashUntil=0;greatswordChainUntil=-Infinity;nextDarkKnightCut=0;waterComboStep=-1;qiComboStep=-1;nextWildcardBasic=1;kingFight=null;adventurerHitTime=0;adventurerLandingTime=0;jobEvents=[];jobFX=[];guardTime=0;energyPalmTime=0;sharpEyesTime=0;iceShield=null;meteorFires=[];drops=[];soulDrops=[];p.map=index;leafSound.setTheme(index,MAPS[index].music??(MAPS[index].room?MAPS[index].job:MAPS[index].scenery?.job));if(started)leafSound.play('portal');platforms=MAPS[index].platforms;mobs=[];if(!isSafeMap())for(let x=740;x<WORLD-300;x+=MAPS[index].capitalStage!=null?165:310)mobs.push(spawn(x));if(!isSafeMap())platforms.forEach(b=>mobs.push(spawn(b.x+b.w/2,b.y)));p.x=fromRight?WORLD-210:220;p.y=GROUND;p.vy=0;p.vx=0;action=null;projectiles=[];floats=[];clearHeldInputs();immune=1;if(index===KING_COURT)spawnKingSlime();if(keepFairy)summonScholarFairy();cam=cameraForPlayer();refreshKingHUD();save();}
+ shadowEnchantTime=0;shadowStepReady=false;shadowPad=null;qiCycleHits=0;innerQiStacks=0;playerHitFlashUntil=0;greatswordChainUntil=-Infinity;nextDarkKnightCut=0;waterComboStep=-1;qiComboStep=-1;nextWildcardBasic=1;kingFight=null;adventurerHitTime=0;adventurerLandingTime=0;jobEvents=[];jobFX=[];guardTime=0;energyPalmTime=0;sharpEyesTime=0;iceShield=null;meteorFires=[];drops=[];soulDrops=[];p.map=index;leafSound.setTheme(index,MAPS[index].music??(MAPS[index].room?MAPS[index].job:MAPS[index].scenery?.job));if(started)leafSound.play('portal');platforms=MAPS[index].platforms;mobs=[];if(!isSafeMap())for(let x=740;x<WORLD-300;x+=MAPS[index].capitalStage!=null?165:310)mobs.push(spawn(x));if(!isSafeMap())platforms.forEach(b=>mobs.push(spawn(b.x+b.w/2,b.y)));p.x=fromRight?WORLD-210:220;p.y=GROUND;p.vy=0;p.vx=0;action=null;projectiles=[];floats=[];clearHeldInputs();immune=1;if(index===KING_COURT)spawnKingSlime();if(keepFairy)summonScholarFairy();cam=cameraForPlayer();refreshKingHUD();save();}
 function msg(t){$('toast').textContent=t;toastTimer=4;$('toast').style.opacity=1;}
 function save(){if(activeCharacterSlot===null)return;try{localStorage.setItem(characterSlotKey(activeCharacterSlot),JSON.stringify({characterCreated,custom,p:{level:p.level,xp:p.xp,kills:p.kills,potions:p.potions,coins:p.coins,loot:p.loot,hp:p.hp,mp:p.mp,map:kingFight?.returnMap??p.map,mapLayoutVersion:MAP_LAYOUT_VERSION,kingVictories:p.kingVictories,kingGuideSeen:p.kingGuideSeen===true,kingTokens:p.kingTokens,mapKills:p.mapKills,questAccepted:p.questAccepted,rewards:p.rewards,claimed:p.claimed,skillLearned:p.skillLearned,quickbarVersion:p.quickbarVersion,desktopQuickbar:p.desktopQuickbar,mobileQuickbar:p.mobileQuickbar,skills:p.skills,bindings,bindingVersion:4,directKeys:p.directKeys,job:p.job,secondJob:p.secondJob,burstIndex:p.burstIndex,crownMask:p.crownMask,crownOrder:p.crownOrder,crownBoostRemaining:p.crownBoostRemaining,jobSkills:p.jobSkills,shadowLegionQuest:p.shadowLegionQuest,siegeMarchQuest:p.siegeMarchQuest,worldTreeQuest:p.worldTreeQuest,equipment:p.equipment,stats:p.stats}}));}catch{}}
 function round(g,x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}function ellipse(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}function text(g,t,x,y,size,color,align='center'){g.font=`600 ${size}px system-ui`;g.textAlign=align;g.fillStyle=color;g.fillText(t,x,y);}
@@ -947,7 +947,7 @@ let greatswordChainUntil=-Infinity;
 const darkKnightCuts=['cut-down','cut-up','cut-cross','cut-spin'];
 let nextDarkKnightCut=0;
 let waterComboStep=-1;
-function beginAttack(kind){if(!started||menuOpen||action||cool>0||(isPaladin()&&arch.remaining>0&&kind!=='basic'))return;const def=SKILLS[kind];if(def&&!p.skills[kind])return msg('스킬창에서 '+def.name+'를 배워 주세요.');if(kind==='punch'&&skillCool>0||kind==='rock'&&rockCool>0)return;const cost=def?.mp||0;if(p.mp<cost)return msg('MP 부족');p.mp-=cost;refreshRan();if(kind!=='basic'){gainSlayerPride();gainBladeRhythm();}buildPistonStack();if(kind==='punch'){skillCool=2.4;leafSound.play('adventurerPunch');}if(kind==='rock')rockCool=1.2;
+function beginAttack(kind){if(!started||menuOpen||action||cool>0||(isPaladin()&&arch.remaining>0&&kind!=='basic'))return;const def=SKILLS[kind];if(def&&!p.skills[kind])return msg('스킬창에서 '+def.name+'를 배워 주세요.');if(kind==='punch'&&skillCool>0||kind==='rock'&&rockCool>0)return;const cost=def?.mp||0;if(p.mp<cost)return msg('MP 부족');p.mp-=cost;refreshRan();if(kind!=='basic'){gainSlayerPride();gainBladeRhythm();gainInnerQi();}buildPistonStack();if(kind==='punch'){skillCool=2.4;leafSound.play('adventurerPunch');}if(kind==='rock')rockCool=1.2;
  if(kind==='basic')advanceCardTempo();
  action={kind,dir:p.dir,elapsed:0,duration:kind==='punch'?.46:kind==='rock'?.4:attackInterval()*.81,hit:false};
  if(kind==='basic'&&isDarkKnight()){
@@ -1470,7 +1470,7 @@ function dropThrough(){
  p.y+=2;
  p.vy=110;
 }
-function highJump(){if(!started||menuOpen||kingFight?.sticky||skillLocksMovement()||(isPaladin()&&arch.remaining>0))return;if(!p.skills.highJump)return msg('스킬창에서 하이점프를 배워 주세요.');if(jumpCool>0||Math.abs(p.vy)>.01)return;refreshRan();gainSlayerPride();gainBladeRhythm();buildPistonStack();fighterHighJump=p.job==='fighter'||isDarkKnight();p.vy=-1000;leafSound.play('adventurerHighJump');jumpCool=2;jumpFX=.6;}
+function highJump(){if(!started||menuOpen||kingFight?.sticky||skillLocksMovement()||(isPaladin()&&arch.remaining>0))return;if(!p.skills.highJump)return msg('스킬창에서 하이점프를 배워 주세요.');if(jumpCool>0||Math.abs(p.vy)>.01)return;refreshRan();gainSlayerPride();gainBladeRhythm();gainInnerQi();buildPistonStack();fighterHighJump=p.job==='fighter'||isDarkKnight();p.vy=-1000;leafSound.play('adventurerHighJump');jumpCool=2;jumpFX=.6;}
 $('skill').onclick=punch;$('rock').onclick=throwRock;$('highJump').onclick=highJump;$('basic').onclick=hit;
 const ACTIONS={jump,jumpLeft:()=>diagonalJump(-1),jumpRight:()=>diagonalJump(1),dropThrough,basic:hit,punch,rock:throwRock,highJump,talk,potion,skills:()=>openMenu('skills'),settings:()=>openMenu('settings'),equipment:()=>openCharacterTab('Equipment'),inventory:()=>openMenu('inventory'),stats:()=>openCharacterTab('Stats'),...Object.fromEntries(jobControls.map((id,i)=>[id,()=>useJobSlot(i)]))};
 function handleKeyDown(e){
@@ -1625,16 +1625,16 @@ function hud(){
   }
  }
  const tempo=$('cardTempoBadge');
- const piston=pistonRank(),soul=soulRank()||(isDarkKnight()&&soulTimers.length?1:0);tempo.hidden=!cardTempoRank()&&!piston&&!soul&&!rhythmRank();
+ const qi=innerQiRank(),piston=pistonRank(),soul=soulRank()||(isDarkKnight()&&soulTimers.length?1:0);tempo.hidden=!qi&&!cardTempoRank()&&!piston&&!soul&&!rhythmRank();
  if(!tempo.hidden){
   const icon=$('cardTempoIcon'),stacks=$('cardTempoStacks'),seconds=$('cardTempoSeconds');
-  const iconPath=jobSkillIcon(rhythmRank()?'bladeRhythm':soul?'soulHarvest':piston?'pistonDrive':'cardTempo');if(icon.getAttribute('src')!==iconPath)icon.src=iconPath;
-  const count=String(rhythmRank()?rhythmStacks():soul?soulTimers.length:piston?pistonStacks:cardTempoCount),timeLeft=rhythmRank()?p.bladeRhythmRemaining||0:soul?soulTimers[0]||0:piston?pistonSeconds:cardTempoRemaining,active=timeLeft>0,remaining=Math.ceil(timeLeft)+'초';
+  const iconPath=jobSkillIcon(qi?'innerQi':rhythmRank()?'bladeRhythm':soul?'soulHarvest':piston?'pistonDrive':'cardTempo');if(icon.getAttribute('src')!==iconPath)icon.src=iconPath;
+  const count=String(qi?activeInnerQi():rhythmRank()?rhythmStacks():soul?soulTimers.length:piston?pistonStacks:cardTempoCount),timeLeft=qi?0:rhythmRank()?p.bladeRhythmRemaining||0:soul?soulTimers[0]||0:piston?pistonSeconds:cardTempoRemaining,active=timeLeft>0,remaining=Math.ceil(timeLeft)+'초';
   if(stacks.textContent!==count)stacks.textContent=count;
   seconds.hidden=!active;
   if(active&&seconds.textContent!==remaining)seconds.textContent=remaining;
-  tempo.classList.toggle('active',active);
-  const label=rhythmRank()?'검무의 리듬 '+count+'/'+rhythmMaxStacks()+' · 공격력 +'+rhythmBonus()+'%'+(active?' · '+remaining:''):soul?'영혼 수확 '+count+'/20 · 공격력 +'+(soulTimers.length+(soul===JOB_SKILLS.soulHarvest.max?10:0))+'%':piston?'피스톤 드라이브 '+count+'/20 · 공격력 +'+(pistonStacks+(piston===5?10:0))+'%':'카드 템포 '+count+'/10'+(active?' · 공속 '+Math.round(cardTempoSpeed()*100)+'% · '+remaining:'');
+  tempo.classList.toggle('active',qi?activeInnerQi()>0:active);
+  const label=qi?'내면의 기 '+count+'/10 · 공격속도 +'+(count*15)+'% · 공격력 +'+(count*5)+'%':rhythmRank()?'검무의 리듬 '+count+'/'+rhythmMaxStacks()+' · 공격력 +'+rhythmBonus()+'%'+(active?' · '+remaining:''):soul?'영혼 수확 '+count+'/20 · 공격력 +'+(soulTimers.length+(soul===JOB_SKILLS.soulHarvest.max?10:0))+'%':piston?'피스톤 드라이브 '+count+'/20 · 공격력 +'+(pistonStacks+(piston===5?10:0))+'%':'카드 템포 '+count+'/10'+(active?' · 공속 '+Math.round(cardTempoSpeed()*100)+'% · '+remaining:'');
   if(tempo.title!==label){tempo.title=label;tempo.setAttribute('aria-label',label);}
  }
  const timer=$('energyPalmTimer');

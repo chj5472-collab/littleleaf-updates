@@ -328,13 +328,13 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  }
  if(id==='energyPalm'&&started&&!menuOpen&&rank&&isQiMaster()&&energyPalmTime>0&&equippedWeapon()){
   if(action&&!['basic','energyPalm'].includes(action.kind))return false;
-  energyPalmTime=0;
+  gainInnerQi();energyPalmTime=0;
   action={kind:'energyStream',dir:p.dir,elapsed:0,duration:3,hit:true,pulses:0};
   leafSound.play('qiHeavyRelease');return true;
  }
  if(started&&!menuOpen&&id==='qiVortex'&&rank&&isQiMaster()){
   const orb=projectiles.find(r=>r.kind===id&&!r.pulling&&r.life>0);
-  if(orb){startVortexPull(orb);return true;}
+  if(orb){gainInnerQi();startVortexPull(orb);return true;}
  }
  if(!started||menuOpen||(action&&!canChain&&!((id==='fiveVolley'||id==='lockOn'||id==='fragmentBloom'||id==='chargeShot'||id==='skyBomb'||id==='siegeMarch')&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg(def.questOnly?def.name+'은 퀘스트로 습득할 수 있어요.':'스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
@@ -516,7 +516,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='spiralDash'&&spiralCharges()<=0){msg('스파이럴 대쉬 충전 중');return false;}
  const fluxFirst=id==='waterFlux'?fluxTarget():null;
  if(id==='waterFlux'&&(!fluxFirst||kingFight?.sticky)){msg(fluxFirst?'점액에 붙잡혀 도약할 수 없어요.':'도약할 대상이 없어요.');return false;}
- refreshRan();gainSlayerPride();gainBladeRhythm();buildPistonStack();
+ refreshRan();gainSlayerPride();gainBladeRhythm();buildPistonStack();gainInnerQi();
  p.mp-=def.mp;jobCooldowns[id]=def.cd;action={kind:id,dir:p.dir,elapsed:0,duration:id==='megaSlash'?.78:id==='waterWheel'?.58:id==='meteor'?.65:.42,hit:false,impactAt:id==='megaSlash'?.5:id==='doubleAttack'?.075:.12};empowerWithSouls(action);if(isPaladin())beginHolyCast(action);if(id==='piercingShot'&&p.equipment.weapon==='shortbow'){
   action.duration=.88;prepareShortbowMotion(action);leafSound.play('pierceDraw');
  }

@@ -127,7 +127,7 @@ function chooseAdvancement(id){
   else if(isDruid()){p.equipment={...p.equipment,weapon:'staff'};for(const id of druidSkills)p.jobSkills[id]=0;p.worldTreeQuest=null;resetWorldTree();resetSeasonCrown();resetDruidState();resetDruidGarden();resetDruidLink();}
  else if(isScholar()){for(const id of scholarSkills)p.jobSkills[id]=0;initScholarRanks();learnedQuickSkill('broomFlight');learnedQuickSkill('constellation');p.equipment={...p.equipment,weapon:'broom'};}
  else if(isYokai()){p.jobSkills.foxGather=1;p.jobSkills.foxSummon=1;learnedQuickSkill('foxSummon');learnedQuickSkill('foxGather');p.equipment={...p.equipment,weapon:'orb'};resetYokaiState();}
- else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();}
+ else if(isQiMaster()){applyQiMasterEquipment();initQiRanks();learnedQuickSkill('qiWave');}
  else if(isBreaker()||isWildcard()){p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};for(const id of advancementSkills())p.jobSkills[id]=0;}
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);
  skillTab=advancementSkills().length?'advancement':'job';

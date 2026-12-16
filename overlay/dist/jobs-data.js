@@ -67,7 +67,7 @@ function applyQiMasterEquipment(){
  p.equipment.armor=false;
 }
 const fighterConditioning=()=>p.job==='fighter'?(p.jobSkills?.solidBody??0):0;
-const attackInterval=()=>(equippedWeapon()?.interval??.42)/(1+(statValue('dexterity')+fighterConditioning()*3)*(p.job==='fighter'?.012:0))/(energyPalmTime>0&&isQiMaster()?JOB_SKILLS.energyPalm.speed:1)/cardTempoSpeed()/(isDarkKnight()?1.5:1);
+const attackInterval=()=>(equippedWeapon()?.interval??.42)/(1+(statValue('dexterity')+fighterConditioning()*3)*(p.job==='fighter'?.012:0))/qiSpeedMultiplier()/cardTempoSpeed()/(isDarkKnight()?1.5:1);
 function holyOrbMultiplier(){return isPaladin()&&typeof orbBuffMultiplier==='function'?orbBuffMultiplier():1;}
 const defense=()=>p.job?(JOBS[p.job].def+(p.equipment.armor?2:0)+(equippedWeapon()?.def??0))*holyOrbMultiplier():0;
 const foxSkills=['foxSummon','foxGather'];
@@ -219,14 +219,14 @@ Object.assign(JOB_SKILLS,{
  cardOrbit:{name:'카드 오빗',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'카드 10장 소환 · 0.3초마다 현재 HP가 높은 적 추격 · 재사용 시 남은 카드 일제 발사 · 적중 시 공격력 '+(40+6*r)+'% 및 2스택'},
  cardSpin:{name:'카드 스핀',icon:'projectiles/wildcard-stack',min:30,max:5,mp:16,cd:4,type:'active',desc:r=>'전진하며 두 번 회전 · 회전마다 주변 최대 5마리를 한 번씩 타격 · 적중당 3스택 · 타격당 공격력 '+(40+6*r)+'%'},
  cardSnap:{name:'카드 스냅',icon:'projectiles/wildcard-stack',min:30,max:5,mp:12,cd:3,type:'active',desc:r=>'카드가 박힌 모든 몬스터의 스택을 소모 · 카드 한 장당 공격력 '+cardSnapPercent(r)+'%'},
- qiDragon:{name:'기룡승천',icon:'fighter/dragon-icon',min:45,max:16,freeSP:true,mp:150,cd:20,type:'active',desc:r=>'전방 최대 10마리 · 청룡 돌진 '+azurePercent(r,0)+'% × 6타 · 승천 '+azurePercent(r,1)+'% × 3타 · 폭발 '+azurePercent(r,2)+'% · 레벨마다 무료 강화'},
- spiritBomb:{name:'원기옥',min:50,max:6,mp:150,cd:60,type:'active',hits:8,maxTargets:10,desc:r=>'공중에서 양손 원기옥을 한 발씩 발사한 뒤 거대 원기옥으로 6회 타격 · 각 최대 10마리 · 타격당 공격력 '+qiPercent('spiritBomb',r)+'% × 8타'},
- energyPalm:{name:'에너지파',min:44,max:15,mp:70,cd:20,duration:10,speed:1.15,type:'active',desc:r=>'10초간 공격속도 +15% · 강화 기본공격 최대 3마리, '+qiPercent('energyPalm',r)+'% × 2타 · 재입력 시 3초간 0.2초마다 최대 5마리에 '+qiPercent('energyPalm',r,true)+'%'},
- qiVortex:{name:'흑류기공',min:38,max:15,mp:50,cd:15,type:'active',hits:8,desc:r=>'최대 사거리 또는 비행 중 재입력 시 흡입 · 폭발 시 공격력 '+qiPercent('qiVortex',r)+'% × 8타'},
+ qiDragon:{name:'기룡승천',icon:'fighter/dragon-icon',min:45,max:15,mp:150,cd:20,type:'active',desc:r=>'전방 최대 10마리 · 청룡 돌진 '+azurePercent(r,0)+'% × 6타 · 승천 '+azurePercent(r,1)+'% × 3타 · 폭발 '+azurePercent(r,2)+'%'},
+ spiritBomb:{name:'원기옥',min:50,max:1,freeSP:true,mp:150,cd:60,type:'active',hits:8,maxTargets:10,palmPct:700,giantPct:500,desc:()=>'SP 없이 습득 · 양손 원기옥 각 700% × 2발 · 거대 원기옥 500% × 8타 · 각 최대 10마리'},
+ energyPalm:{name:'에너지파',min:44,max:15,mp:70,cd:20,duration:10,type:'active',desc:r=>'10초간 공격속도 +'+qiPalmSpeed(r)+'% · 강화 기본공격 최대 3마리, '+qiPercent('energyPalm',r)+'% × 2타 · 재입력 시 3초간 0.2초마다 최대 5마리에 '+qiPercent('energyPalm',r,true)+'%'},
+ qiVortex:{name:'흑류기공',min:38,max:12,mp:50,cd:15,type:'active',hits:8,desc:r=>'최대 사거리 또는 비행 중 재입력 시 흡입 · 폭발 시 공격력 '+qiPercent('qiVortex',r)+'% × 8타'},
  qiCycle:{name:'기맥순환',min:40,max:10,type:'passive',desc:r=>'기본공격 3회 명중 시 MP '+qiCycleRecovery(r)+' 회복 · 최대 MP +'+qiCycleMaxMP(r)+' · 공격 동작당 1회 적립'},
- innerQi:{name:'내면의 기',min:35,max:10,type:'passive',desc:r=>'힘 +'+r+' · 체력 +'+r+' · 10랭크 달성 시 공격력 +10%'},
- qiVolley:{name:'연환기탄',min:32,max:15,mp:25,cd:8,type:'active',desc:r=>'기탄 12발 동시 방출 · 주변 모든 방향의 적을 두 발씩 추적 · 대상 처치 시 재조준 · 기탄당 공격력 '+qiPercent('qiVolley',r)+'%'},
- qiWave:{name:'기공파',min:30,max:20,mp:10,cd:2,type:'active',desc:r=>'지상에서 양손으로 거대한 백색 기공파를 발사 · 최대 3마리 · 타격당 공격력 '+qiPercent('qiWave',r)+'% × 2타'},
+ innerQi:{name:'내면의 기',min:35,max:10,type:'passive',desc:r=>'최대 HP +'+innerQiHP(r)+' · 스킬 사용 시 1스택(최대 10) · 스택당 공격속도 +15%, 공격력 +5% · 맵 이동 또는 사망 시 초기화'},
+ qiVolley:{name:'연환기탄',min:32,max:15,mp:35,cd:8,type:'active',desc:r=>'기탄 12발 동시 방출 · 주변 모든 방향의 적을 두 발씩 추적 · 대상 처치 시 재조준 · 기탄당 공격력 '+qiPercent('qiVolley',r)+'%'},
+ qiWave:{name:'기공파',min:30,max:15,mp:20,cd:2,type:'active',desc:r=>'지상에서 양손으로 거대한 백색 기공파를 발사 · 최대 3마리 · 타격당 공격력 '+qiPercent('qiWave',r)+'% × 2타'},
  soulHarvest:{name:'영혼 수확',icon:'dark-knight/soul-icon',min:30,max:15,type:'passive',desc:r=>'처치 시 '+darkSkillPercent('soulHarvest',r)+'%로 영혼 드롭 · 1초 뒤 자동 흡수 시 최대 체력 3% 회복 (포효 충전 제외) · 영혼당 공격력 +1% (30초, 최대 20개) · 5개로 다음 다크나이트 공격 스킬 피해 +50% · 만렙 공격력 +10%'},
  abyssJudgment:{name:'심연의 심판',icon:'dark-knight/judgment-icon',min:50,max:1,mp:200,cd:60,type:'active',questOnly:true,desc:()=>'퀘스트 습득 · 데스나이트를 소환해 전방을 두 번 베고 지면을 강타 · 베기 각각 460%, 강타 1310%'},
  spectralCavalry:{name:'망령 기병대',icon:'dark-knight/cavalry-icon',min:45,max:15,mp:120,cd:16,type:'active',desc:r=>'기마병 3기가 전방으로 돌진 · 기마병마다 적 1회 관통 타격 · 기당 공격력 '+darkSkillPercent('spectralCavalry',r)+'%'},
@@ -257,7 +257,22 @@ Object.assign(JOB_SKILLS,{
 });
 let jobCooldowns={},jobEvents=[],jobFX=[],energyPalmTime=0,guardTime=0,selectedJob=null,skillTab='adventurer';
 const qiMasteryLevel=60;
-const qiCycleRecovery=rank=>5*rank;
+function qiScale(id,rank,lo,hi){
+ const max=JOB_SKILLS[id].max;
+ return rank>0?Math.round(lo+(hi-lo)*(Math.min(rank,max)-1)/(max-1)):0;
+}
+const qiCycleRecovery=rank=>qiScale('qiCycle',rank,20,50);
+const qiPalmSpeed=rank=>qiScale('energyPalm',rank,15,30);
+const innerQiHP=rank=>30*rank;
+let innerQiStacks=0;
+function gainInnerQi(){
+ if(innerQiRank()&&p.hp>0)innerQiStacks=Math.min(10,innerQiStacks+1);
+}
+function activeInnerQi(){return innerQiRank()?innerQiStacks:0;}
+function qiSpeedMultiplier(){
+ if(!isQiMaster())return 1;
+ return 1+(activeInnerQi()*15+(energyPalmTime>0?qiPalmSpeed(p.jobSkills.energyPalm):0))/100;
+}
 const qiCycleMaxMP=rank=>30*rank;
 const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energyPalm','qiDragon','spiritBomb'];
 const cardSnapPercent=rank=>20+10*rank;
@@ -386,21 +401,39 @@ function advancementPoints(){
  if((!isWildcard()&&!isBreaker()&&!isDarkKnight()&&!isElementalMaster()&&!isDruid())||p.level<30)return 0;
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-advancementSkills().reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
 }
-function initQiRanks(){for(const id of qiMasterSkills)p.jobSkills[id]=0;}
-function azurePercent(rank,stage){return [150,200,500][stage]+Math.round([150,200,300][stage]*(rank-1)/15);}
-function qiRequiredLevel(id,rank){if(id==='qiDragon')return 44+rank;return JOB_SKILLS[id].min+(['spiritBomb','cardBarrage','twinImpact','abyssJudgment','elementalVortex','druidSun'].includes(id)?2*(rank-1):0);}
+function initQiRanks(){
+ for(const id of qiMasterSkills)p.jobSkills[id]=id==='qiWave'?1:0;
+ innerQiStacks=0;
+}
+function azurePercent(rank,stage){
+ return qiScale('qiDragon',rank,[200,300,800][stage],[400,500,1100][stage]);
+}
+function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['cardBarrage','twinImpact','abyssJudgment','elementalVortex','druidSun'].includes(id)?2*(rank-1):0);}
+function qiSpent(id){
+ if(JOB_SKILLS[id].freeSP)return 0;
+ return Math.max(0,(p.jobSkills?.[id]||0)-(id==='qiWave'?1:0));
+}
 function qiPoints(){
  if(!isQiMaster()||p.level<30)return 0;
- return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-qiMasterSkills.reduce((sum,id)=>sum+(id==='qiDragon'?0:p.jobSkills?.[id]||0),0);
+ return darkKnightBudget()-qiMasterSkills.reduce((sum,id)=>sum+qiSpent(id),0);
 }
-// Values are percentages per hit.
+function normalizeQiRanks(){
+ // Old saves had a free dragon and a six-rank paid ultimate. Keep paid skills first.
+ let left=darkKnightBudget();
+ for(const id of qiMasterSkills){
+  if(JOB_SKILLS[id].freeSP)continue;
+  const paid=Math.min(left,qiSpent(id));
+  p.jobSkills[id]=paid+(id==='qiWave'?1:0);
+  left-=paid;
+ }
+}
 function qiPercent(id,rank,stream=false){
  switch(id){
-  case 'qiWave':return 150+10*rank;
-  case 'qiVolley':return 150+10*rank;
-  case 'qiVortex':return 95+7*rank;
-  case 'energyPalm':return stream?60+4*rank:105+5*rank;
-  case 'spiritBomb':return 380+20*rank;
+  case 'qiWave':
+  case 'qiVolley':return qiScale(id,rank,250,400);
+  case 'qiVortex':return qiScale(id,rank,150,300);
+  case 'energyPalm':return stream?qiScale(id,rank,100,200):qiScale(id,rank,150,300);
+  case 'spiritBomb':return JOB_SKILLS.spiritBomb.giantPct;
  }
 }
 function innerQiRank(){return isQiMaster()?(p.jobSkills?.innerQi||0):0;}
@@ -409,7 +442,7 @@ const activeJobSkills=()=>jobSkillIds().filter(id=>JOB_SKILLS[id].type==='active
 const jobBudget=()=>p.job?1+Math.max(0,Math.min(30,p.level)-10):0;
 const jobPoints=()=>jobBudget()-jobSkillIds().reduce((sum,id)=>sum+(advancementSkills().includes(id)?0:p.jobSkills?.[id]||0),0);
 function druidDewRank(){return isDruid()?druidBondRank():0;}
-function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+holyShardHP(holyRank())+druidBondHP()+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()&&p.jobSkills?.impactLoad===5?Math.floor(hp*1.2):hp;}
+function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+innerQiHP(innerQiRank())+holyShardHP(holyRank())+druidBondHP()+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()&&p.jobSkills?.impactLoad===5?Math.floor(hp*1.2):hp;}
 function druidBondRank(){return isDruid()?Math.max(0,Math.min(JOB_SKILLS.druidBond.max,Math.floor(Number(p.jobSkills?.druidBond)||0))):0;}
 function druidSummonPower(){return basicPower()*(1+druidBondPercent()/100);}
 function refreshRan(){
@@ -428,15 +461,10 @@ function prideBonus(){
  const rank=isTanjiro()?p.jobSkills?.slayerPride:0;
  return rank?1+rank*.02+(p.prideStacks===10?.2:0):1;
 }
-function attackPowerMultiplier(){const rank=pistonRank();return (tailMastered()?1.1:1)*prideBonus()*(machineMasteryRank()===JOB_SKILLS.machineMastery.max?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===JOB_SKILLS.bombArrow.max?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(yokaiBondMastered()?1.1:1)*(isYokai()&&p.jobSkills?.yokaiBond?1+yokaiCompanionCount()*yokaiFactor('yokaiBond',3,10):1)*(druidBondRank()===JOB_SKILLS.druidBond.max?1.1:1)*(1+seasonCrownAttackBonus()/100)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function attackPowerMultiplier(){const rank=pistonRank();return (tailMastered()?1.1:1)*prideBonus()*(machineMasteryRank()===JOB_SKILLS.machineMastery.max?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===JOB_SKILLS.bombArrow.max?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(yokaiBondMastered()?1.1:1)*(isYokai()&&p.jobSkills?.yokaiBond?1+yokaiCompanionCount()*yokaiFactor('yokaiBond',3,10):1)*(druidBondRank()===JOB_SKILLS.druidBond.max?1.1:1)*(1+seasonCrownAttackBonus()/100)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(1+activeInnerQi()*.05)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
 function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;const oldParade=isYokai()&&p.level>=40&&Number(p.jobSkills?.nightParade)>0;const oldHeavyUltimate=isHeavyArcher()&&p.level>=40&&Number(p.jobSkills?.siegeMarch)>0;const oldShadowUltimate=isShadowArcher()&&p.level>=40&&Number(p.jobSkills?.shadowLegion)>0;const legacyDruidDew=isDruid()?Math.max(0,Math.floor(Number(p.jobSkills?.druidDew)||0)):0;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
-if(isQiMaster()){
- p.jobSkills.qiDragon=Math.min(p.jobSkills.qiDragon||0,Math.max(0,p.level-44));
- const maxSpiritRank=Math.max(0,1+Math.floor((p.level-JOB_SKILLS.spiritBomb.min)/2));
- p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
- if(qiPoints()<0)initQiRanks();
-}
+if(isQiMaster()&&p.level>=30)normalizeQiRanks();
 if(isTanjiro()&&p.level>=30)Object.assign(p.jobSkills,{waterWhirlpool:1,waterSeventh:1,waterBasin:1,waterFlux:1});
 if(isMechanic()&&p.level>=30){
  let available=darkKnightBudget();

@@ -240,15 +240,15 @@
   "dist/audio.js": "b425f29ed1cc87b4b88ed2a0c6a7cf1b2e5bedb522f2a78ae46674f4a5165a74",
   "dist/earth-barrage.js": "0C075268E6DD14A4646A3A37D125C7842FC0C4BE47D72D06631571C35854E60A",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
-  "dist/fighter.js": "e196b863cde078ed891536d56375dfd2cacd8cba4ce199e24c6267d5b2f3c47a",
-  "dist/game.js": "4caef4d98455f5b011d1eebc794eb1400412ca70a60440f16e547c7580dc628c",
+  "dist/fighter.js": "bc4df7be97de6f3b7f9a3bfad0bf346219e6b98f8c329d67949315909c978739",
+  "dist/game.js": "35bc9ca147defaa3f35c0c9d0073146fb2af9daef06998533f022c6ee58eced1",
   "dist/index.html": "299ff3b1ade02f5d4a8ae744cc3bbdd8d89bc46fa824312bbd032ed356bbd706",
-  "dist/jobs-data.js": "ecf2a2157abc33563c8e9cee2d1e0929975e51f9d7f6250d9e33a3503e6e523a",
-  "dist/jobs.js": "7e00453eda878dc7926605bdf6edc69ecefde347b9c7954bf73697e5bc861146",
+  "dist/jobs-data.js": "0ae1a1ae35ed616e2eb436604e915b96b0aa3e5ececa222c3ca73b011d6de211",
+  "dist/jobs.js": "e3e561176b4f5af6d93f2f3e6501563ade9f4731412c89515aeddd8dd6eb6749",
   "dist/lightning-judgment.js": "B5EDE03BCDC5D51129ACE7FA77ADA53C3229A302C5E4F270EF3E8B153DE418BF",
   "dist/mage.js": "fcbc4a40b438aef5e23ff41306f6f397375a23c623fcb774b9b3bb058e7100e5",
   "dist/season-crown.js": "0ADF0462D992565E1AB40EE246983BB276FB9FB6073D3DE51FBB11C19C665505",
-  "dist/ui.js": "370dbb94f84a128c6a491e8b5eaa41a886c0f25cbc0ef8db7e3bdf66b275b617",
+  "dist/ui.js": "e03fd9826e069da844b3e9761bc5721bef66765db190a628f9accea0db6ed567",
   "dist/assets/elemental-master/female-elementalVortex.webp": "EB0F105A712472D1FD486B377C01AD76E4EB4EED563086918AE1BD12DE8A77AF",
   "dist/assets/elemental-master/female-vortex-cutin.mp4": "17D76D1AFDA09B02824B83DCADA034A59A0AEA853A769262D27F83DC83CE550C",
   "dist/assets/elemental-master/icon-vortex.webp": "0F02C2BEDE0227065622A654F1C5EFDFC12839FD6250C017F6187274BE251349",
@@ -1208,5 +1208,6 @@
   "dist/assets/projectiles/vortex-nova-4.webp": "e093e064918e9bfe66ac29032f6c2046a116e8795f5a248d259451e34b1a71b9",
   "dist/assets/projectiles/vortex-nova-3.webp": "a6a912612d25f54f1f99b4da11e3723db82c1963b9bfb816a02d988f2bf00e89",
   "dist/assets/projectiles/vortex-nova-1.webp": "eec055da9d492efd47b82ecaad729d13171f698b8b22a5ae9c01363617fcbb58",
-  "dist/assets/projectiles/vortex-nova-0.webp": "30f0e98202d2a7d3a123bbf4dd556a45a3b9a4ac8c4abe51594ae17bf5236480"
+  "dist/assets/projectiles/vortex-nova-0.webp": "30f0e98202d2a7d3a123bbf4dd556a45a3b9a4ac8c4abe51594ae17bf5236480",
+  "dist/stats.js": "73b29dc8f1d0be56d83ee4c317ea7a898350653e26c30142f93af75c62173a8b"
 }
