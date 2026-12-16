@@ -22,7 +22,7 @@ function boot(){
   play(){this.paused=false;this.ended=false;return Promise.resolve();},pause(){this.paused=true;}});
  const context=vm.createContext({document:{getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},createElement:element,querySelectorAll:()=>[]},
   window:{addEventListener(){},navigator:{maxTouchPoints:0}},localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,v)=>storage.set(key,String(v)),removeItem:key=>storage.delete(key)},
-  Image:class {constructor(){this.complete=true;this.naturalWidth=3200;this.naturalHeight=800;}decode(){return Promise.resolve();}},performance:{now:()=>0},requestAnimationFrame(){},refreshMenus(){},refreshCharacter(){},updateQuickbar(){},assert,console,Math});
+  Image:class {constructor(){this.complete=true;this.naturalWidth=4096;this.naturalHeight=1024;}decode(){return Promise.resolve();}},performance:{now:()=>0},requestAnimationFrame(){},refreshMenus(){},refreshCharacter(){},updateQuickbar(){},assert,console,Math});
  for(const [file,source]of sources)vm.runInContext(source,context,{filename:file});
  const run=(source,name='vortex-regression')=>vm.runInContext(source,context,{filename:name});
  run(`
@@ -204,7 +204,7 @@ check('vortex all thirty-six atlas cells and eight native poses render for both 
    assert.equal(scales.at(-1)[0],dir);assert.equal(requested.at(-1),'elementalVortex');
   }
  }
- const art=Object.fromEntries(Array.from({length:9},(_,i)=>['vortex-reborn-'+i,{id:i,complete:true,naturalWidth:3200,naturalHeight:800}]));
+ const art=Object.fromEntries(Array.from({length:9},(_,i)=>['vortex-reborn-'+i,{id:i,complete:true,naturalWidth:4096,naturalHeight:1024}]));
  portraitLayer=name=>art[name];const captures=[],transforms=[];
  ctx.drawImage=(...args)=>captures.push(args);ctx.scale=(x,y)=>transforms.push([x,y]);
  for(const dir of [-1,1]){
@@ -212,8 +212,8 @@ check('vortex all thirty-six atlas cells and eight native poses render for both 
   for(let frame=0;frame<36;frame++){
    cast.elapsed=elementalVortexFrameTime(frame);assert.equal(elementalVortexEffectFrame(cast),frame);assert.equal(drawElementalVortex(cast),true);
    const call=captures.at(-1),slot=frame%4;
-   assert.equal(call[0],art['vortex-reborn-'+Math.floor(frame/4)]);assert.equal(call[1],slot*800);assert.equal(call[2],0);
-   assert.deepEqual(call.slice(3),[800,800,-300,-650/800*580,600,580]);assert.deepEqual(transforms.at(-1),[dir*1.125,1.125]);
+   assert.equal(call[0],art['vortex-reborn-'+Math.floor(frame/4)]);assert.equal(call[1],slot*1024);assert.equal(call[2],0);
+   assert.deepEqual(call.slice(3),[1024,1024,-300,-850/1024*580,600,580]);assert.deepEqual(transforms.at(-1),[dir*1.125,1.125]);
   }
   cast.cutin=true;assert.equal(drawElementalVortex(cast),false,'No attack effect overlays the cinematic');
  }
@@ -254,7 +254,7 @@ check('camera fits the vortex on either side, close to world borders and above p
 
 check('continuous frame sampling crossfades atlas boundaries, impact keyframe and fade with missing-page fallback',`
  learn();const cast=start();
- const atlases=Object.fromEntries(Array.from({length:9},(_,i)=>['vortex-reborn-'+i,{id:i,complete:true,naturalWidth:3200,naturalHeight:800}]));
+ const atlases=Object.fromEntries(Array.from({length:9},(_,i)=>['vortex-reborn-'+i,{id:i,complete:true,naturalWidth:4096,naturalHeight:1024}]));
  portraitLayer=name=>atlases[name];
  const blended=[],rendered=[],translations=[];
  const blend={globalAlpha:1,globalCompositeOperation:'source-over',save(){},restore(){},clearRect(){},drawImage(...args){blended.push({args,alpha:this.globalAlpha,mode:this.globalCompositeOperation});}};
