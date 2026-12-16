@@ -1313,6 +1313,11 @@ function drawLastWish(a){
   const im=portraitLayer(asset,'scholar');if(!im?.complete||!im.naturalWidth)return;
   const c=im.naturalWidth/4;ctx.drawImage(im,i%4*c,Math.floor(i/4)*c,c,c,x-w/2,y-h/2,w,h);
  }
+ function stampGrid(asset,i,cols,rows,x,y,w,h=w){
+  const im=portraitLayer(asset,'scholar');if(!im?.complete||!im.naturalWidth)return;
+  const cw=im.naturalWidth/cols,ch=im.naturalHeight/rows,frame=Math.max(0,Math.min(cols*rows-1,Math.floor(i)));
+  ctx.drawImage(im,frame%cols*cw,Math.floor(frame/cols)*ch,cw,ch,x-w/2,y-h/2,w,h);
+ }
  ctx.save();ctx.fillStyle='rgba(8,8,29,'+(.64*Math.min(1,t/.6,Math.max(0,(7.5-t)/1.5)))+')';ctx.fillRect(cam,0,W,H);
  const hand=p.x+36*a.dir,hy=p.y-87;
  if(t<2.1)stamp('fairy',8+Math.floor(t*7)%4,hand+a.dir*(20+45*Math.max(0,1-t)),hy-18,45);
@@ -1320,15 +1325,15 @@ function drawLastWish(a){
   const age=t-(2.3+2.35*Math.pow(i/83,.64)),life=.5+(i%7)*.07;
   if(age<0||age>life)continue;
   const u=age/life,x=cam+(i*353)%(W+280)-u*230,y=H*(u*1.2-.18);
-  stamp('wish-meteors',8+Math.min(7,Math.floor(u*8)),x,y,40+(i%3)*41);
+  stampGrid('wish-meteors-v2',Math.min(11,Math.floor(u*12)),4,3,x,y,55+(i%3)*36);
  }
  if(t>=.35&&t<5.98){
   const u=Math.max(0,Math.min(1,(t-1.65)/3.85));
-  stamp('wish-meteors',3+Math.floor(t*8)%5,hand+(a.x-hand)*u,hy+(a.y-hy)*u-200*Math.sin(Math.PI*u),38);
+  stampGrid('wish-meteors-v2',Math.min(11,Math.floor(u*12)),4,3,hand+(a.x-hand)*u,hy+(a.y-hy)*u-200*Math.sin(Math.PI*u),60+160*u);
  }
  if(t>=5.98){
   const u=Math.min(1,(t-5.98)/1.5);ctx.globalAlpha*=Math.min(1,(1-u)*5);
-  stamp('dawn-nova',Math.min(15,Math.floor(u*16)),a.x,a.y,130+650*Math.min(1,u*2.5),100+390*Math.min(1,u*2.5));
+  stampGrid('wish-explosion-v2',Math.min(35,Math.floor(u*36)),6,6,a.x,a.y,650);
  }
  ctx.restore();
 }

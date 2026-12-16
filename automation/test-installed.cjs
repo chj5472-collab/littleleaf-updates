@@ -302,6 +302,10 @@ async function verify(executablePath) {
           for(const [sheet,count] of sheets){await sheet.decode();if(sheet.naturalWidth!==256*count||sheet.naturalHeight!==256)return false;}
         }
         await portraitLayer('star','scholar').decode();
+        const wishMeteors=portraitLayer('wish-meteors-v2','scholar'),wishExplosion=portraitLayer('wish-explosion-v2','scholar');
+        await Promise.all([wishMeteors.decode(),wishExplosion.decode()]);
+        if(wishMeteors.naturalWidth!==2048||wishMeteors.naturalHeight!==1536)throw Error('Scholar wish meteor atlas must contain twelve optimized source frames');
+        if(wishExplosion.naturalWidth!==4608||wishExplosion.naturalHeight!==4608)throw Error('Scholar wish explosion atlas must contain thirty-six optimized source frames');
         await Promise.all(['front','side'].map(view=>mageAppearanceImage(view).decode()));
         p.secondJob=null;initializeCharacterState();openMenu('secondJob');
         await mageCards[0].querySelector('img').decode();

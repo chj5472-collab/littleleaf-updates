@@ -555,7 +555,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   if(hasStaffBolt(weapon))views.push('idle','magicBolt','frostNova');
   if(weapon==='distanceStaff'||weapon==='spellbook')views.push('meteor');
   images=isYokai()?yokaiEntryImages():isDruid()?[...druidEntryImages(),...druidGardenImages(),...druidLinkImages(),...solarVfxImages(),...(p.jobSkills?.druidWorldTree?worldTreeAssets():[])]:views.map(view=>mageAppearanceImage(view,weapon));
-  if(isScholar())images.push(portraitLayer('star','scholar'));
+  if(isScholar())images.push(portraitLayer('star','scholar'),portraitLayer('wish-meteors-v2','scholar'),portraitLayer('wish-explosion-v2','scholar'));
   images.push(portraitLayer('status-elements','elemental-master'));
   if(isElementalMaster()&&weapon==='distanceStaff'){
    images.push(...elementalCasts.map(view=>mageAppearanceImage(view,weapon)));
