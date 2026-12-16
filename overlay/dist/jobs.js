@@ -485,6 +485,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='druidWorldTree'&&(!isDruid()||!druidLinkGround()||worldTree)){msg('세계수는 지면에서 한 그루만 소환할 수 있어요.');return false;}
  if((['druidThorn','druidRafflesia','druidRain','druidSun'].includes(id))&&!druidLinkGround()){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  if(id==='druidLinkBeam'&&!canStartDruidLinkSkill()){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
+ if(id==='qiDragon'&&(!isQiMaster()||p.hp<=0||kingFight?.sticky||p.vy!==0||!(Math.abs(p.y-GROUND)<1||platforms.some(b=>Math.abs(p.y-b.y)<1&&p.x>b.x-12&&p.x<b.x+b.w+12)))){msg('지면에서 사용할 수 있어요.');return false;}
  if(id==='qiWave'&&(p.vy!==0||(p.y<GROUND&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12))))return false;
  if(id==='cardSnap'&&!mobs.some(m=>m.alive&&m.cardStacks>0)){msg('카드가 박힌 몬스터가 없어요.');return false;}
  const barrageTarget=id==='cardBarrage'?selectCardBarrageTarget():null;
@@ -575,6 +576,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='cardSpin'){action.duration=.64;action.hit=true;}
  if(id==='cardSnap'){action.duration=.64;action.impactAt=.32;}
  if(id==='cardBarrage')beginCardBarrage(action,barrageTarget,rank);
+ if(id==='qiDragon'){startAzureDragon(action,rank);save();return true;}
  if(id==='spiritBomb')beginSpiritBomb(action);
  if(id==='energyPalm'){action.duration=.48;action.impactAt=.22;}
  if(id==='qiVolley'){

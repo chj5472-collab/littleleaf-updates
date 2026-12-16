@@ -842,6 +842,20 @@ const leafSound=(()=>{
    lastCyclonePulse=at;
    noiseBurst(at,.44,550,.19,'bandpass',.11,1600,480);
    noiseBurst(at+.17,.12,2100,.09,'highpass');return;
+  case 'dragonGather':
+   [50,57,62,69].forEach((n,i)=>tone(n,at+i*.068,.28,.042,'sine',effects,.08));
+   noiseBurst(at,.43,380,.12,'bandpass',.31,2800,900);return;
+  case 'dragonBreak':
+   lowImpact(at,.41,181,36,.26);noiseBurst(at,.27,740,.20,'lowpass',.004,5200,220);
+   for(let i=0;i<6;i++)noiseBurst(at+.09+i*.17,.19,490+i*100,.089,'bandpass',.032,2190,320);
+   return;
+  case 'dragonRise':
+   for(let i=0;i<3;i++){const t=at+i*.24;noiseBurst(t,.27,300,.16,'bandpass',.062,2200,850);tone(43+i*5,t,.22,.055,'triangle',effects,.035);}
+   return;
+  case 'dragonBurst':
+   lowImpact(at,.66,170,27,.35);noiseBurst(at,.58,750,.28,'lowpass',.004,6500,180);
+   noiseBurst(at+.095,.21,2100,.12,'highpass',.003,6200,1000);
+   [62,69,74,81].forEach((n,i)=>tone(n,at+i*.05,.45,.032,'sine',effects,.026));return;
   case 'spiritGather':
    // A low resonant fifth opens into bright overtones as the sphere fills.
    tone(38,at,1.15,.14,'sine',effects,.69);

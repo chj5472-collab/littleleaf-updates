@@ -818,6 +818,25 @@ async function verify(executablePath) {
       }
     });
     console.log('PASS: Male Archangel eight restored hover frames with opaque wings and transparent frame edges.');
+    await page.evaluate(async()=>{
+      const images=azureImages();await Promise.all(images.map(im=>im.decode()));
+      if(images.length!==3||images[0].naturalWidth!==1536||images[0].naturalHeight!==1024||images[1].naturalWidth!==640)throw Error('Dragon textures');
+      const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
+      const g=canvas.getContext('2d',{willReadFrequently:true});
+      for(const gender of ['male','female']){
+        custom.gender=gender;
+        const a={dir:gender==='male'?1:-1,ox:gender==='male'?260:1020,oy:550,height:290,reach:560};
+        for(let i=0;i<24;i++){
+          g.clearRect(0,0,1280,720);a.elapsed=(i+.5)/15;
+          drawAzurePose(g,640,550,.85,a);
+          if(!g.getImageData(560,390,160,170).data.some((c,j)=>j%4===3&&c>150))throw Error('Dragon pose '+i);
+        }
+        for(let i=0;i<48;i++)azureFlight(g,a,i);
+        for(let i=0;i<36;i++)azureBlast(g,i,false);
+        for(let i=0;i<24;i++)azureBlast(g,i,true);
+      }
+    });
+    console.log('PASS installed Azure Dragon: both genders, all cast frames, charge, flight and explosion textures');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();

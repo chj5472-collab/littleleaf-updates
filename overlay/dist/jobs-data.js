@@ -219,6 +219,7 @@ Object.assign(JOB_SKILLS,{
  cardOrbit:{name:'카드 오빗',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'카드 10장 소환 · 0.3초마다 현재 HP가 높은 적 추격 · 재사용 시 남은 카드 일제 발사 · 적중 시 공격력 '+(40+6*r)+'% 및 2스택'},
  cardSpin:{name:'카드 스핀',icon:'projectiles/wildcard-stack',min:30,max:5,mp:16,cd:4,type:'active',desc:r=>'전진하며 두 번 회전 · 회전마다 주변 최대 5마리를 한 번씩 타격 · 적중당 3스택 · 타격당 공격력 '+(40+6*r)+'%'},
  cardSnap:{name:'카드 스냅',icon:'projectiles/wildcard-stack',min:30,max:5,mp:12,cd:3,type:'active',desc:r=>'카드가 박힌 모든 몬스터의 스택을 소모 · 카드 한 장당 공격력 '+cardSnapPercent(r)+'%'},
+ qiDragon:{name:'기룡승천',icon:'fighter/dragon-icon',min:45,max:16,freeSP:true,mp:150,cd:20,type:'active',desc:r=>'전방 최대 10마리 · 청룡 돌진 '+azurePercent(r,0)+'% × 6타 · 승천 '+azurePercent(r,1)+'% × 3타 · 폭발 '+azurePercent(r,2)+'% · 레벨마다 무료 강화'},
  spiritBomb:{name:'원기옥',min:50,max:6,mp:150,cd:60,type:'active',hits:8,maxTargets:10,desc:r=>'전방 지면에서 폭발 · 최대 10마리 · 타격당 공격력 '+qiPercent('spiritBomb',r)+'% × 8타'},
  energyPalm:{name:'에너지파',min:44,max:15,mp:70,cd:20,duration:10,speed:1.15,type:'active',desc:r=>'10초간 공격속도 +15% · 강화 기본공격 최대 3마리, '+qiPercent('energyPalm',r)+'% × 2타 · 재입력 시 3초간 0.2초마다 최대 5마리에 '+qiPercent('energyPalm',r,true)+'%'},
  qiVortex:{name:'흑류기공',min:38,max:15,mp:50,cd:15,type:'active',hits:8,desc:r=>'최대 사거리 또는 비행 중 재입력 시 흡입 · 폭발 시 공격력 '+qiPercent('qiVortex',r)+'% × 8타'},
@@ -258,7 +259,7 @@ let jobCooldowns={},jobEvents=[],jobFX=[],energyPalmTime=0,guardTime=0,selectedJ
 const qiMasteryLevel=60;
 const qiCycleRecovery=rank=>5*rank;
 const qiCycleMaxMP=rank=>30*rank;
-const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energyPalm','spiritBomb'];
+const qiMasterSkills=['qiWave','qiVolley','innerQi','qiVortex','qiCycle','energyPalm','qiDragon','spiritBomb'];
 const cardSnapPercent=rank=>20+10*rank;
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
 const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact'];
@@ -386,10 +387,11 @@ function advancementPoints(){
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-advancementSkills().reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
 }
 function initQiRanks(){for(const id of qiMasterSkills)p.jobSkills[id]=0;}
-function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['spiritBomb','cardBarrage','twinImpact','abyssJudgment','elementalVortex','druidSun'].includes(id)?2*(rank-1):0);}
+function azurePercent(rank,stage){return [150,200,500][stage]+Math.round([150,200,300][stage]*(rank-1)/15);}
+function qiRequiredLevel(id,rank){if(id==='qiDragon')return 44+rank;return JOB_SKILLS[id].min+(['spiritBomb','cardBarrage','twinImpact','abyssJudgment','elementalVortex','druidSun'].includes(id)?2*(rank-1):0);}
 function qiPoints(){
  if(!isQiMaster()||p.level<30)return 0;
- return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-qiMasterSkills.reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
+ return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-qiMasterSkills.reduce((sum,id)=>sum+(id==='qiDragon'?0:p.jobSkills?.[id]||0),0);
 }
 // Values are percentages per hit.
 function qiPercent(id,rank,stream=false){
@@ -430,6 +432,7 @@ function attackPowerMultiplier(){const rank=pistonRank();return (tailMastered()?
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
 function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;const oldParade=isYokai()&&p.level>=40&&Number(p.jobSkills?.nightParade)>0;const oldHeavyUltimate=isHeavyArcher()&&p.level>=40&&Number(p.jobSkills?.siegeMarch)>0;const oldShadowUltimate=isShadowArcher()&&p.level>=40&&Number(p.jobSkills?.shadowLegion)>0;const legacyDruidDew=isDruid()?Math.max(0,Math.floor(Number(p.jobSkills?.druidDew)||0)):0;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()){
+ p.jobSkills.qiDragon=Math.min(p.jobSkills.qiDragon||0,Math.max(0,p.level-44));
  const maxSpiritRank=Math.max(0,1+Math.floor((p.level-JOB_SKILLS.spiritBomb.min)/2));
  p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
  if(qiPoints()<0)initQiRanks();

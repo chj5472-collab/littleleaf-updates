@@ -585,7 +585,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   const views=['front','side','motion','belt','skills','chain','gale','flashStep','skybreaker',
    'field-basic','field-jump','field-punch','field-rock','field-walk','chain-impact','gale-trail','flash-fx','sky-fx'];
   images=views.map(fighterImage);
-  if(isQiMaster())images.push(portraitLayer('spirit-motion-v2','fighter'),...['spirit-charge-v3','spirit-flight-v3','spirit-impact-v3'].map(name=>portraitLayer(name,'projectiles')),...qiViews.map(v=>fighterImage('qi-'+v)),...['qi-flight','qi-impact','qi-wave-flight','qi-wave-impact','qi-burst','qi-vortex-hd','qi-palm-radiance'].map(v=>portraitLayer(v,'projectiles')));
+  if(isQiMaster())images.push(...azureImages(),portraitLayer('spirit-motion-v2','fighter'),...['spirit-charge-v3','spirit-flight-v3','spirit-impact-v3'].map(name=>portraitLayer(name,'projectiles')),...qiViews.map(v=>fighterImage('qi-'+v)),...['qi-flight','qi-impact','qi-wave-flight','qi-wave-impact','qi-burst','qi-vortex-hd','qi-palm-radiance'].map(v=>portraitLayer(v,'projectiles')));
   images.push(fighterEquipmentArt(false,weapon),fighterEquipmentArt(true,weapon));
  }else if(weaponSceneArt[p.job]){
   const group=weaponSceneArt[p.job][weapon]??weaponSceneArt[p.job].unarmed;
@@ -1714,6 +1714,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   for(const cue of [.18,.45,.81])if(previousElapsed<cue&&action.elapsed>=cue)leafSound.play('greatswordSwing');
  }
  if(action.kind==='cardSpin')updateCardSpin(action,previousElapsed);
+ if(action.kind==='qiDragon')advanceAzureDragon(action);
  if(action.kind==='spiritBomb')updateSpiritBomb(action);
  if(action.kind==='energyStream')advanceEnergyStream(action);
  if(action.kind==='hinokamiEnbu')advanceEnbu(action,previousElapsed);
@@ -1832,7 +1833,7 @@ if(r.bombPower){
 }
 if(r.hits.size>=(r.pierce||1)){r.life=0;break;}}}projectiles=projectiles.filter(r=>r.life>0);
 const mobArt=MAPS[p.map].monsterArt,oni=mobArt?.oni;
-for(const m of mobs){if(m.alive&&(rainHolds(m)||graspHolds(m)))continue;if(!m.alive){m.t-=dt;m.death=Math.max(0,m.death-dt);m.x+=m.knock*dt;m.knock*=Math.exp(-10*dt);if(m.t<=0&&!m.king&&!m.kingMinion){m.alive=true;m.gardenFertilizerDropped=false;Object.assign(m,trainingStats());m.maxHP=m.hp;clearElementalStatuses(m);m.shock=0;m.x=m.home;m.stun=0;m.hurt=0;m.recoil=0;m.knock=0;}continue;}tickBurn(m,dt);if(!m.alive)continue;if(m.king){m.hurt=Math.max(0,m.hurt-dt);m.knock=0;continue;}m.shock=Math.max(0,(m.shock||0)-dt);m.stun=Math.max(0,(m.stun||0)-dt);m.hurt=Math.max(0,m.hurt-dt);m.recoil*=Math.exp(-10*dt);if(action?.target===m&&((action.kind==='ironGrab'&&action.phase!=='retract')||(action.kind==='groundUpper'&&action.dragX!=null&&!action.finished))){m.knock=0;continue;}const patrolDt=m.frostUntil>time?dt*.55:dt;const beforePatrol=m.x;m.x+=m.knock*dt;m.knock*=Math.exp(-9*dt);if(m.hurt<=0&&m.stun<=0&&m.oniStrike==null){if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*patrolDt;else m.x+=(m.home+Math.sin(time*.7+m.seed)*52-m.x)*Math.min(1,patrolDt*2);}m.x=m.kingMinion?Math.max(40,Math.min(WORLD-40,m.x)):Math.max(Math.min(500,m.home),Math.min(Math.max(WORLD-280,m.home),m.x));if(mobArt){
+for(const m of mobs){if(m.alive&&(rainHolds(m)||graspHolds(m)))continue;if(action?.kind==='qiDragon'&&!action.released&&action.targets.has(m)&&m.alive&&!m.king&&!m.boss&&!m.kingMinion){m.hurt=Math.max(0,m.hurt-dt);continue;}if(!m.alive){m.t-=dt;m.death=Math.max(0,m.death-dt);m.x+=m.knock*dt;m.knock*=Math.exp(-10*dt);if(m.t<=0&&!m.king&&!m.kingMinion){m.alive=true;m.gardenFertilizerDropped=false;Object.assign(m,trainingStats());m.maxHP=m.hp;clearElementalStatuses(m);m.shock=0;m.x=m.home;m.stun=0;m.hurt=0;m.recoil=0;m.knock=0;}continue;}tickBurn(m,dt);if(!m.alive)continue;if(m.king){m.hurt=Math.max(0,m.hurt-dt);m.knock=0;continue;}m.shock=Math.max(0,(m.shock||0)-dt);m.stun=Math.max(0,(m.stun||0)-dt);m.hurt=Math.max(0,m.hurt-dt);m.recoil*=Math.exp(-10*dt);if(action?.target===m&&((action.kind==='ironGrab'&&action.phase!=='retract')||(action.kind==='groundUpper'&&action.dragX!=null&&!action.finished))){m.knock=0;continue;}const patrolDt=m.frostUntil>time?dt*.55:dt;const beforePatrol=m.x;m.x+=m.knock*dt;m.knock*=Math.exp(-9*dt);if(m.hurt<=0&&m.stun<=0&&m.oniStrike==null){if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*patrolDt;else m.x+=(m.home+Math.sin(time*.7+m.seed)*52-m.x)*Math.min(1,patrolDt*2);}m.x=m.kingMinion?Math.max(40,Math.min(WORLD-40,m.x)):Math.max(Math.min(500,m.home),Math.min(Math.max(WORLD-280,m.home),m.x));if(mobArt){
  if(m.base!==GROUND){
   const ledge=platforms.find(b=>b.y===m.base&&m.home>=b.x&&m.home<=b.x+b.w);
   if(ledge)m.x=Math.max(ledge.x+12,Math.min(ledge.x+ledge.w-12,m.x));
@@ -2535,6 +2536,7 @@ if(flashRemaining>0||action||p.vx||p.vy||adventurerLandingTime||adventurerHitTim
 if(isPaladin())drawHolyWorld(ctx);
 if(action?.prism)drawPrism(action);
 if(action?.druidSeed)drawDruidAttack(action);
+if(action?.kind==='qiDragon')drawAzureEffects(ctx,action);
 if(action?.kind==='spiritBomb')drawSpiritEffects(action);
 if(action?.spinWeapon)drawTwinMoonGale(action,false);
 if(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3)text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');if(kingFight?.sticky)drawPlayerArt(drawKingSlimeDebuff);
