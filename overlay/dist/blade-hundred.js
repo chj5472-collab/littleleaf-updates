@@ -1,6 +1,7 @@
 'use strict';
 const hundredPrep = .48, hundredEnd = hundredPrep + 10;
-const hundredRadiusX=330, hundredRadiusY=178;
+const hundredEffectScale=1.5;
+const hundredRadiusX=330*hundredEffectScale, hundredRadiusY=178*hundredEffectScale;
 const hundredBurstAt=hundredEnd+.45, hundredBurstTime=1.12;
 function hundredMark(index,offset){
  // A coprime stride visits all sixteen bearings before any bearing repeats.
@@ -16,7 +17,7 @@ function hundredMark(index,offset){
 function startHundred(a, rank) {
  const center = Math.min(WORLD-40, Math.max(40,p.x+a.dir*320));
  Object.assign(a,{hit:true, cutin:true, wait:0, duration:hundredBurstAt+hundredBurstTime, marks:[], offset:Math.floor(Math.random()*16),
-  cx:center, cy:p.y-118, strike:basicPower()*(.16+.04*rank), burst:basicPower()*(4+rank), lastSound:-1});
+  cx:center, cy:p.y-118, strike:basicPower()*hundredStrikePercent/100, burst:basicPower()*hundredBurstPercent/100, lastSound:-1});
  p.vx=0;
  playUltimateCutin(a,'assets/blade-dancer/hundred-'+(custom.gender==='female'?'female':'male')+'.mp4');
 }
@@ -69,7 +70,7 @@ function drawHundredBurst(g,elapsed){
  const frame=Math.min(31,Math.floor(elapsed/hundredBurstTime*32));
  const t=frame/31,travel=1-(1-t)**2;
  const cell=8+Math.min(3,Math.floor(t*5));
- g.save();g.globalAlpha*=Math.min(1,(1-t)*2.2);
+ g.save();g.scale(hundredEffectScale,hundredEffectScale);g.globalAlpha*=Math.min(1,(1-t)*2.2);
  hundredFrame(g,'burst',4,3,cell%4,Math.floor(cell/4),660+120*travel,365+60*travel);
  for(const [layer,color] of ['#306edf','#63dcff','#efffff'].entries()){
   g.fillStyle=color;g.beginPath();
@@ -94,11 +95,11 @@ function drawHundredWorld(g,a){
   const age=Math.max(0,a.elapsed-m.born);
   g.save();g.translate(m.x,m.y);g.rotate(m.angle);
   // A tapered incision leaves open space between the retained trails.
-  const width=age<.18?3:1+hold;
+  const width=(age<.18?3:1+hold)*hundredEffectScale;
   g.fillStyle=age<.18?'#efffff':('rgba(104,209,255,'+(.36+.49*hold)+')');
   g.beginPath();g.moveTo(-m.half,0);g.lineTo(m.half*.18,-width);
   g.lineTo(m.half,0);g.lineTo(-m.half*.23,width*.58);g.fill();
-  if(age<.21)hundredFrame(g,'slash',6,6,Math.floor(age/.21*6),0,m.half*2,62);
+  if(age<.21)hundredFrame(g,'slash',6,6,Math.floor(age/.21*6),0,m.half*2,62*hundredEffectScale);
   g.restore();
  }
  const m=a.marks[a.marks.length-1],phase=Math.min(1,Math.max(0,(a.elapsed-m.born)/.21));

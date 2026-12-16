@@ -57,6 +57,7 @@ foreach ($entry in $manifest.GetEnumerator()) {
     if ((Get-FileHash -LiteralPath (Join-Path game $entry.Key)).Hash -ne $entry.Value) { throw "Game source mismatch: $($entry.Key)" }
 }
 & node.exe automation/test-paladin-revelation.cjs game/dist
+& node.exe automation/test-blade-balance.cjs game/dist
 & node.exe automation/test-glacier.cjs game/dist
 & node.exe automation/test-earth-barrage.cjs game/dist
 & node.exe automation/test-earth-audio.cjs game/dist/audio.js

@@ -5,9 +5,9 @@ let glaiveSparks=[];
 function resetGlaive(){
  activeGlaive=null;glaiveShards=[];glaiveSparks=[];
 }
-function startGlaive(a){
+function startGlaive(a,rank=p.jobSkills?.moonGlaive||1){
  Object.assign(a,{duration:.38,hit:true});
- activeGlaive={phase:'windup',age:0,dir:a.dir,x:p.x,y:p.y-60,power:basicPower(),hit:new Set(),ticks:0};
+ activeGlaive={phase:'windup',age:0,dir:a.dir,x:p.x,y:p.y-60,power:basicPower(),spinMultiplier:bladePercent('moonGlaive',rank)/100,shardMultiplier:bladePercent('glaiveShard',rank)/100,hit:new Set(),ticks:0};
 }
 function glaiveContact(m,dir,power){
  damageMob(m,'moonGlaive',dir,power,0,false);
@@ -25,7 +25,7 @@ function burstGlaive(b){
  strikeGlaivePath(b,b.x,b.y,135,2.2,true);
  for(let i=0;i<4;i++){
   const angle=(i+.5)*Math.PI/2;
-  glaiveShards.push({x:b.x,y:b.y,angle,power:b.power,hits:0,speed:190,launch:.13,bank:0,turn:i%2?1:-1,target:null});
+  glaiveShards.push({x:b.x,y:b.y,angle,power:b.power*b.shardMultiplier,hits:0,speed:190,launch:.13,bank:0,turn:i%2?1:-1,target:null});
  }
  leafSound.play('dualContact');
 }
@@ -51,7 +51,7 @@ function updateMainGlaive(b,dt){
  }else if(b.phase==='spin'){
   const due=Math.min(20,Math.floor((b.age+.000001)*4));
   while(b.ticks<due){
-   b.ticks++;strikeGlaivePath(b,x,y,90,.38,false);
+   b.ticks++;strikeGlaivePath(b,x,y,90,b.spinMultiplier,false);
    if(b.ticks%4===1)leafSound.play('dualSlash');
   }
   if(b.age>=5)burstGlaive(b);
@@ -100,7 +100,7 @@ function updateGlaiveShards(dt){
   s.x+=vx*travel;s.y+=vy*travel;
   const closest=Math.max(0,Math.min(travel,dx*vx+dy*vy));
   if(Math.hypot(dx-vx*closest,dy-vy*closest)>19)continue;
-  s.hits++;glaiveContact(m,Math.sign(dx)||1,s.power*.7);
+  s.hits++;glaiveContact(m,Math.sign(dx)||1,s.power);
   glaiveSparks.push({x:s.x,y:s.y,angle:s.angle,frame:[3,9,11][s.hits-1],life:.14});
   leafSound.play('dualContact');s.bank=.32;s.target=null;
  }

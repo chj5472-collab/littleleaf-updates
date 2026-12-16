@@ -1545,12 +1545,12 @@ function hud(){
  if(!tempo.hidden){
   const icon=$('cardTempoIcon'),stacks=$('cardTempoStacks'),seconds=$('cardTempoSeconds');
   const iconPath=jobSkillIcon(rhythmRank()?'bladeRhythm':soul?'soulHarvest':piston?'pistonDrive':'cardTempo');if(icon.getAttribute('src')!==iconPath)icon.src=iconPath;
-  const count=String(rhythmRank()?p.bladeStacks||0:soul?soulTimers.length:piston?pistonStacks:cardTempoCount),active=(soul?(soulTimers[0]||0):piston?pistonSeconds:cardTempoRemaining)>0,remaining=Math.ceil(soul?(soulTimers[0]||0):piston?pistonSeconds:cardTempoRemaining)+'초';
+  const count=String(rhythmRank()?rhythmStacks():soul?soulTimers.length:piston?pistonStacks:cardTempoCount),timeLeft=rhythmRank()?p.bladeRhythmRemaining||0:soul?soulTimers[0]||0:piston?pistonSeconds:cardTempoRemaining,active=timeLeft>0,remaining=Math.ceil(timeLeft)+'초';
   if(stacks.textContent!==count)stacks.textContent=count;
   seconds.hidden=!active;
   if(active&&seconds.textContent!==remaining)seconds.textContent=remaining;
   tempo.classList.toggle('active',active);
-  const label=rhythmRank()?'검무의 리듬 '+count+'/20 · 공격력 +'+rhythmBonus()+'%':soul?'영혼 수확 '+count+'/20 · 공격력 +'+(soulTimers.length+(soul===JOB_SKILLS.soulHarvest.max?10:0))+'%':piston?'피스톤 드라이브 '+count+'/20 · 공격력 +'+(pistonStacks+(piston===5?10:0))+'%':'카드 템포 '+count+'/10'+(active?' · 공속 '+Math.round(cardTempoSpeed()*100)+'% · '+remaining:'');
+  const label=rhythmRank()?'검무의 리듬 '+count+'/'+rhythmMaxStacks()+' · 공격력 +'+rhythmBonus()+'%'+(active?' · '+remaining:''):soul?'영혼 수확 '+count+'/20 · 공격력 +'+(soulTimers.length+(soul===JOB_SKILLS.soulHarvest.max?10:0))+'%':piston?'피스톤 드라이브 '+count+'/20 · 공격력 +'+(pistonStacks+(piston===5?10:0))+'%':'카드 템포 '+count+'/10'+(active?' · 공속 '+Math.round(cardTempoSpeed()*100)+'% · '+remaining:'');
   if(tempo.title!==label){tempo.title=label;tempo.setAttribute('aria-label',label);}
  }
  const timer=$('energyPalmTimer');

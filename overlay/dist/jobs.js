@@ -708,15 +708,15 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
    }
   }
  }
- if(id==='bladeRing'){Object.assign(action,{duration:5,hit:true,ticks:0,power:basicPower()*.35});leafSound.play('twinMoonWind');}
+ if(id==='bladeRing'){Object.assign(action,{duration:5,hit:true,ticks:0,power:basicPower()*bladePercent('bladeRing',rank)/100});leafSound.play('twinMoonWind');}
  if(id==='hundredFlash'){startHundred(action,rank);return true;}
- if(id==='moonGlaive'){startGlaive(action);return true;}
+ if(id==='moonGlaive'){startGlaive(action,rank);return true;}
  if(id==='bladeStep')startBladeStep(action,stepRoute,rank);
- if(id==='spiralDash')startSpiral(action);
+ if(id==='spiralDash')startSpiral(action,rank);
  if(id==='bladeFlurry'){
   action.duration=1;
   action.hit=true;
-  action.power=basicPower();
+  action.power=basicPower()*bladePercent('bladeFlurry',rank)/100;
  }
  if(id==='earthQuake'){
   action.spinWeapon=p.equipment.weapon;
@@ -1089,7 +1089,7 @@ function updateJobCombat(dt){
   p.prideRemaining=Math.max(0,p.prideRemaining-dt);
   if(!p.prideRemaining)p.prideStacks=0;
  }
- if(p.ranRemaining>0){p.ranRemaining=Math.max(0,p.ranRemaining-dt);if(!p.ranRemaining)p.ranStride=null;}tickBombArrow(dt);shadowEnchantTime=Math.max(0,shadowEnchantTime-dt);if(p.spiralDebt)p.spiralDebt=Math.max(0,p.spiralDebt-dt);tickSeasonCrown(dt);tickElementalStatuses(dt);updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='blackShade')advanceApparition(f,dt);if(f.elementFx)advanceElementFx(f,dt);if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterSeventh')advanceSeventhBolt(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
+ if(p.ranRemaining>0){p.ranRemaining=Math.max(0,p.ranRemaining-dt);if(!p.ranRemaining)p.ranStride=null;}tickBombArrow(dt);shadowEnchantTime=Math.max(0,shadowEnchantTime-dt);tickBladeDancer(dt);tickSeasonCrown(dt);tickElementalStatuses(dt);updateSouls(dt);energyPalmTime=Math.max(0,energyPalmTime-dt);updateIceShield(dt);updateMeteorFires(dt);for(const id in jobCooldowns)jobCooldowns[id]=Math.max(0,jobCooldowns[id]-dt);guardTime=Math.max(0,guardTime-dt);sharpEyesTime=Math.max(0,sharpEyesTime-dt);jobFX.forEach(f=>{if(f.kind==='blackShade')advanceApparition(f,dt);if(f.elementFx)advanceElementFx(f,dt);if(f.kind==='spectralCavalry')advanceCavalry(f,dt);if(f.kind==='crossfire')advanceCrossfire(f,dt);if(f.kind==='waterSeventh')advanceSeventhBolt(f,dt);if(f.kind==='waterTide')advanceTsunami(f,dt);f.life-=dt;});jobFX=jobFX.filter(f=>f.life>0);const due=[];jobEvents.forEach(e=>{e.delay-=dt;if(e.delay<=0)due.push(e);});jobEvents=jobEvents.filter(e=>e.delay>0);for(const e of due){if(e.kind==='breakerPulse')applyBreakerPulse(e,e.index);if(e.kind==='redlineRubbleSound')leafSound.play('redlineRubble');
  if(e.kind==='ironRound')detonateIronRound(e);if(e.kind==='shieldSecondSlash')shieldDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='dualSecondThrust')dualDoubleHit(p.x,p.y,e.dir,e.amount,true);if(e.kind==='fighterHit')resolveFighterHit(e);if(e.kind==='waterHit')resolveWaterHit(e);if(e.kind==='secondSlash'&&e.greatswordDouble)greatswordDoubleHit(e.x,e.y,e.dir,e.amount,true);else if(e.kind==='secondSlash'){areaHit('doubleAttack',e.x,e.y,145,e.amount,e.dir,0,true);leafSound.play('swing2');fx('returnSlash',e.x,e.y-48,e.dir,.22);}if(e.kind==='secondCrossbowBolt')launchCrossbowDouble(e.dir,e.amount,2);if(e.kind==='secondArrow')launchArcherArrow(e.dir,e.amount,true,e.gold?p.y-80:undefined,e.gold);if(e.kind==='heavyRainArrow'){
  const x=e.target.x,y=e.target.y-242;
  shoot('arrow',e.dir,e.amount,{x,y,vx:0,vy:715,rainColumn:true,heavyArt:'arrow',fieldOrigin:true,gold:e.gold});

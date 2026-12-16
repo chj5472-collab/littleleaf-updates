@@ -37,6 +37,20 @@ async function verify(executablePath) {
    await card.click();
    await page.waitForFunction(() => isBladeDancer() && p.equipment.weapon === 'dualBlades' && !menuOpen && !window.leafLoading);
    await page.evaluate(async () => {
+    const caps={bladeFlurry:17,bladeRhythm:15,spiralDash:15,bladeRing:15,bladeStep:15,moonGlaive:15,hundredFlash:1};
+    for(const [id,max] of Object.entries(caps))if(JOB_SKILLS[id].max!==max)throw Error('Blade skill cap '+id);
+    if(p.jobSkills.bladeFlurry!==1||advancementPoints()!==91||!JOB_SKILLS.hundredFlash.freeSP)throw Error('Blade promotion SP');
+    const startingSkills={...p.jobSkills};
+    if(!learnJobSkill('bladeFlurry')||p.jobSkills.bladeFlurry!==2||advancementPoints()!==90)throw Error('Flurry must consume one SP after free rank');
+    for(const id of bladePaidSkills)p.jobSkills[id]=JOB_SKILLS[id].max;
+    if(advancementPoints()!==0||bladeSpent()!==91||!learnJobSkill('hundredFlash')||advancementPoints()!==0)throw Error('Blade mastery SP and free ultimate');
+    p.jobSkills={...startingSkills};
+    for(const [rank,percent] of [[1,80],[17,150]]){
+     p.jobSkills.bladeFlurry=rank;action=null;cool=0;jobCooldowns={};p.mp=maxMP();p.vy=0;
+     const mp=p.mp,power=basicPower();
+     if(!castJobSkill('bladeFlurry')||action.duration!==1||jobCooldowns.bladeFlurry!==2||p.mp!==mp-20||Math.abs(action.power-power*percent/100)>1e-6)throw Error('Flurry rank damage duration cooldown MP');
+    }
+    action=null;cool=0;jobCooldowns={};p.jobSkills={...startingSkills};
     await Promise.all(['front','side','walk','slash','thrust'].map(v => bladeDancerImage(v).decode()));
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 240;
@@ -85,13 +99,13 @@ async function verify(executablePath) {
     }
     await Promise.all(['spiral-body','spiral-effect'].map(id=>portraitLayer(id,'blade-dancer').decode()));
     p.jobSkills.bladeRhythm=0;p.jobSkills.spiralDash=0;p.bladeStacks=0;
-    for(let i=0;i<5;i++)if(!learnJobSkill('bladeRhythm'))throw Error('Rhythm rank');
+    for(let i=0;i<15;i++)if(!learnJobSkill('bladeRhythm'))throw Error('Rhythm rank');
     if(!learnJobSkill('spiralDash')||rhythmBonus()!==10)throw Error('Dash unlock or mastery');
     for(const dx of [-1,0,1])for(const dy of [-1,0,1]){
      if(!dx&&!dy)continue;
      keys.clear();if(dx)keys.add(dx>0?'ArrowRight':'ArrowLeft');if(dy)keys.add(dy>0?'ArrowDown':'ArrowUp');
      action=null;cool=0;p.mp=maxMP();p.spiralDebt=0;
-     if(!castJobSkill('spiralDash')||Math.sign(action.dx)!==dx||Math.sign(action.dy)!==dy)throw Error('Dash direction');
+     if(!castJobSkill('spiralDash')||Math.sign(action.dx)!==dx||Math.sign(action.dy)!==dy||p.mp!==maxMP()-15||Math.abs(action.power-basicPower()*1.2)>1e-6)throw Error('Dash direction damage MP');
      action.elapsed=.14;render(0,false,action);
     }
     if(p.bladeStacks!==8)throw Error('One rhythm stack per cast');
@@ -101,12 +115,15 @@ async function verify(executablePath) {
      if(Boolean(castJobSkill('spiralDash'))!==(i<3))throw Error('Dash charges');
     }
     if(spiralCharges()!==0)throw Error('Charge depletion');
-    updateJobCombat(5);if(spiralCharges()!==1)throw Error('Charge recovery');
+    updateJobCombat(5);if(spiralCharges()!==1||rhythmBonus()!==10)throw Error('Rank 1 charge recovery or rhythm expiry');
+    p.jobSkills.spiralDash=15;p.spiralDebt=3;updateJobCombat(2.99);if(spiralCharges()!==0)throw Error('Early charge recovery');
+    updateJobCombat(.01);if(spiralCharges()!==1)throw Error('Max rank 3s recovery');
+    p.spiralDebt=0;p.jobSkills.spiralDash=1;
     for(let i=0;i<25;i++)gainBladeRhythm();
     await Promise.all(['ring-male','ring-female','ring-fx'].map(id=>portraitLayer(id,'blade-dancer').decode()));
     p.jobSkills.bladeRing=0;jobCooldowns.bladeRing=0;
     action=null;cool=0;p.mp=maxMP();p.vy=0;
-    if(!learnJobSkill('bladeRing')||!castJobSkill('bladeRing')||skillLocksMovement())throw Error('Moving ring cast');
+    if(!learnJobSkill('bladeRing')||!castJobSkill('bladeRing')||skillLocksMovement()||p.mp!==maxMP()-50||Math.abs(action.power-basicPower()*.25)>1e-6)throw Error('Moving ring cast damage MP');
     const ring=action,ringFrames=new Set();
     for(let i=0;i<16;i++){
      ring.elapsed=(i+.1)/32;
@@ -132,6 +149,9 @@ async function verify(executablePath) {
     ring.elapsed=ring.duration;
     tickBladeRing(ring);
     if(ring.ticks!==50)throw Error('Ring tick count');
+    p.jobSkills.bladeRing=15;action=null;cool=0;p.mp=maxMP();jobCooldowns.bladeRing=0;
+    if(!castJobSkill('bladeRing')||Math.abs(action.power-basicPower()*.5)>1e-6)throw Error('Max-rank ring damage');
+    p.jobSkills.bladeRing=1;
     const stepSheet=portraitLayer('step-marks','blade-dancer');
     await stepSheet.decode();
     if(stepSheet.naturalWidth!==1776||stepSheet.naturalHeight!==888)throw Error('Blade Step effect sheet');
@@ -153,7 +173,7 @@ async function verify(executablePath) {
     Object.assign(p,origin);
     await Promise.all(['glaive-body','glaive-fx','glaive-icon'].map(id=>portraitLayer(id,'blade-dancer').decode()));
     action=null;cool=0;p.mp=maxMP();jobCooldowns.moonGlaive=0;
-    if(!learnJobSkill('moonGlaive')||!castJobSkill('moonGlaive'))throw Error('Glaive unlock and cast');
+    if(!learnJobSkill('moonGlaive')||!castJobSkill('moonGlaive')||p.mp!==maxMP()-100||activeGlaive.spinMultiplier!==.25||activeGlaive.shardMultiplier!==1)throw Error('Glaive unlock, MP and cast damage');
     render(0,false,action);
     const afterThrow=p.mp;
     updateMainGlaive(activeGlaive,.15);updateMainGlaive(activeGlaive,.5);
@@ -168,7 +188,7 @@ async function verify(executablePath) {
     const saved = readCharacterSlot(activeCharacterSlot,true);
     if (saved.p.secondJob !== 'bladeDancer' || saved.p.equipment.weapon !== 'dualBlades') throw Error('Blade dancer save failed');
    });
-   console.log('PASS installed blade dancer card, advancement, save, poses and walk frames',gender);
+   console.log('PASS installed blade dancer 91 SP, growth, 5s rhythm, 3s charge, MP, card, save, animations',gender);
   }
  } finally {
   if (app) await app.close();

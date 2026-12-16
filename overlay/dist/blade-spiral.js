@@ -1,14 +1,14 @@
 'use strict';
 const spiralSpeedMultiplier=1.3;
 const spiralFrameEnds=[.055,.095,.135,.175,.215,.255,.30,.365].map(end=>end/spiralSpeedMultiplier);
-function startSpiral(a){
+function startSpiral(a,rank=p.jobSkills?.spiralDash||1){
  const held=(key,raw)=>keys.has(bindings[key])||keys.has(raw)||touchActions.has(key);
  let x=Number(held('right','ArrowRight'))-Number(held('left','ArrowLeft'));
  const y=Number(held('dropThrough','ArrowDown'))-Number(held('jump','ArrowUp'));
  if(!x&&!y)x=p.dir;
  const length=Math.hypot(x,y);
- Object.assign(a,{dx:x/length,dy:y/length,dir:x||p.dir,hit:true,duration:spiralFrameEnds[7],struck:new Set()});
- p.dir=a.dir;p.vy=0;p.spiralDebt=(p.spiralDebt||0)+spiralRechargeSeconds;
+ Object.assign(a,{dx:x/length,dy:y/length,dir:x||p.dir,hit:true,duration:spiralFrameEnds[7],power:basicPower()*bladePercent('spiralDash',rank)/100,struck:new Set()});
+ p.dir=a.dir;p.vy=0;p.spiralDebt=Math.min(3,(p.spiralDebt||0)+1);
  leafSound.play('dualThrust');
 }
 function advanceSpiral(a,previous){
@@ -24,7 +24,7 @@ function advanceSpiral(a,previous){
   const h=monsterHitHeight(m),mx=m.x-x,my=m.y-h/2-(y-45);
   const t=Math.max(0,Math.min(1,(mx*dx+my*dy)/(dx*dx+dy*dy||1)));
   if(Math.abs(mx-t*dx)>monsterHitHalfWidth(m,h)+55||Math.abs(my-t*dy)>h/2+25)continue;
-  a.struck.add(m);damageMob(m,'spiralDash',a.dir,basicPower()*1.5,0,false);leafSound.play('dualContact');
+  a.struck.add(m);damageMob(m,'spiralDash',a.dir,a.power,0,false);leafSound.play('dualContact');
  }
 }
 function drawSpiral(g,x,y,scale,a){
@@ -104,7 +104,7 @@ function bladeStepTargets(rank){
  const remaining=mobs.filter(m=>m.alive);
  const route=[];
  let x=p.x,y=p.y;
- while(route.length<rank+2){
+ while(route.length<bladePercent('stepTargets',rank)){
   let best=-1,distance=Infinity;
   for(let i=0;i<remaining.length;i++){
    const m=remaining[i],dx=m.x-x,dy=m.y-y;
@@ -120,9 +120,9 @@ function bladeStepTargets(rank){
 
 function startBladeStep(a,route,rank){
  const stop=bladeStepReadyTime+route.length*bladeStepLegTime;
- Object.assign(a,{route,targetLimit:rank+2,marks:[],markTimes:[],trail:[],nextEcho:0,leg:0,fromX:p.x,fromY:p.y,stop,
+ Object.assign(a,{route,targetLimit:bladePercent('stepTargets',rank),missingBonus:bladePercent('stepMissing',rank)/100,marks:[],markTimes:[],trail:[],nextEcho:0,leg:0,fromX:p.x,fromY:p.y,stop,
   burstAt:stop+bladeStepSpinTime,duration:stop+bladeStepSpinTime+.24,
-  power:basicPower()*(1.8+.4*rank),hit:true});
+  power:basicPower()*bladePercent('bladeStep',rank)/100,hit:true});
  p.dir=a.dir=Math.sign(route[0].x-p.x)||p.dir;
  p.vy=0;
 }
@@ -156,7 +156,7 @@ function advanceBladeStep(a){
  if(!a.burst&&a.elapsed>=a.burstAt){
   a.burst=true;
   const targets=a.marks.filter(m=>m.alive);
-  const damage=a.power*(1+.6*(a.targetLimit-targets.length));
+  const damage=a.power*(1+a.missingBonus*Math.max(0,a.targetLimit-targets.length));
   for(const m of targets)damageMob(m,'bladeStep',Math.sign(m.x-p.x)||a.dir,damage,0,false);
   leafSound.play('dualContact');
  }

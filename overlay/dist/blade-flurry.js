@@ -2,7 +2,7 @@
 // Each contact is tied to the start of a visible stroke. The three strokes repeat once.
 const flurryTimes=[0,.055,.110,.180,.260,.330,.410,.485,.560,.635,.710,.790,.860,.940];
 const flurryPoses=[0,1,2,3,4,5,6,1,2,3,4,5,6,7];
-const flurryFxScale=1.5;
+const flurryFxScale=1.5*1.5;
 const flurryUnit=124/176;
 const flurryPivot={x:124,y:144};
 const flurryFeetY=232;

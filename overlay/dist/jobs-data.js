@@ -76,6 +76,15 @@ function holyRank(){return isPaladin()?Math.min(JOB_SKILLS.holyShard.max,p.jobSk
 const paladinSkillRanges={holySword:[80,120],holyShard:[80,150],holyShield:[250,350],holyOrb:[40,70],orbBuff:[3,15],gungnir:[400,550],gungnirPulse:[150,250],gungnirBuff:[10,20],holyRevelation:[25,45],revelationFinal:[1000,1500]};
 function paladinPercent(id,rank){const [first,last]=paladinSkillRanges[id],skill=id==='orbBuff'?'holyOrb':id==='gungnirPulse'||id==='gungnirBuff'?'gungnir':id==='revelationFinal'?'holyRevelation':id,max=JOB_SKILLS[skill].max;return Math.round(first+(last-first)*(Math.min(max,Math.max(1,rank))-1)/(max-1));}
 function holyShardHP(rank){const max=JOB_SKILLS.holyShard.max;return rank>0?Math.round(28+(500-28)*(Math.min(max,rank)-1)/(max-1)):0;}
+// Blade Dancer percentages and utility scaling share one rank table with the skill UI.
+const bladeSkillRanges={
+ bladeFlurry:[80,150],bladeRhythm:[5,20],spiralDash:[120,200],bladeRing:[25,50],
+ bladeStep:[350,550],stepMissing:[30,60],stepTargets:[3,8],moonGlaive:[25,50],glaiveShard:[100,150]
+};
+const bladeSkillOwners={stepMissing:'bladeStep',stepTargets:'bladeStep',glaiveShard:'moonGlaive'};
+function bladeRankFraction(id,rank){const max=JOB_SKILLS[id].max;return Math.max(0,Math.min(1,((Number(rank)||1)-1)/(max-1)));}
+function bladePercent(id,rank){const [lo,hi]=bladeSkillRanges[id];return Math.round(lo+(hi-lo)*bladeRankFraction(bladeSkillOwners[id]||id,rank));}
+const hundredStrikePercent=40,hundredBurstPercent=1000;
 const JOB_SKILLS={
  holySword:{name:'홀리 소드',icon:'paladin/sword-icon',min:30,max:17,type:'active',mp:20,cd:2,desc:r=>'거대한 성검으로 전방을 한 번 베어 공격력 '+paladinPercent('holySword',r)+'%로 3회 타격한다.'},
  shadowLegion:{name:'그림자 군단',icon:'shadow-legion/icon',min:40,max:1,type:'active',mp:60,cd:75,desc:()=>'그림자 암살자 넷이 10초 동안 주변 적을 사냥합니다. 재사용하거나 시간이 끝나면 전방 지면에 일제 사격해 공격력 1400% 피해를 줍니다.'},
@@ -108,13 +117,13 @@ const JOB_SKILLS={
  archangel:{name:'대천사 강림',icon:'paladin/arch-icon',min:50,max:1,type:'active',freeSP:true,mp:250,cd:60,desc:()=>'15초간 대천사로 변신합니다. 다른 스킬을 사용할 수 없으며 기본 공격으로 공격력 250%의 천상 검기를 발사합니다. 재사용하거나 시간이 다하면 전방에 5초간 심판의 빛이 내려 0.5초마다 공격력 90% 피해를 줍니다.'},
  gungnir:{name:'궁니르',icon:'paladin/gungnir-icon',min:45,max:15,type:'active',mp:120,cd:20,desc:r=>'궁니르를 떨어뜨려 공격력 '+paladinPercent('gungnir',r)+'% 피해. 10초 동안 매초 빛의 파동으로 공격력 '+paladinPercent('gungnirPulse',r)+'% 피해. 파동에 닿으면 최대 체력 5%를 회복하고 10초간 공격력 +'+paladinPercent('gungnirBuff',r)+'% (지속시간 갱신).'},
  holyShield:{name:'홀리 쉴드',icon:'paladin/shield-icon',min:35,max:15,type:'active',mp:45,cd:14,desc:r=>'성스러운 방패로 돌진해 공격력 '+paladinPercent('holyShield',r)+'% 피해. 이후 10초간 매초 최대 체력의 5% 회복. 초과 회복량은 최대 체력의 15%까지 보호막으로 전환된다.'},
- bladeRhythm:{name:'검무의 리듬',icon:'blade-dancer/rhythm-icon',min:30,max:5,type:'passive',desc:()=>'기본공격 적중 또는 스킬 사용 시 공격력 +1% (최대 20중첩). 마스터 시 공격력 +10%.'},
- hundredFlash:{name:'백섬검무',icon:'blade-dancer/hundred-icon',min:50,max:6,type:'active',mp:150,cd:60,desc:r=>'전방의 고정 지점을 중심으로 10초간 16방위 일섬 100회. 타격당 공격력 '+(16+4*r)+'%, 0.45초 후 검흔 동시 폭발 '+(400+100*r)+'%.'},
- moonGlaive:{name:'월륜비검',icon:'blade-dancer/glaive-icon',min:30,max:1,type:'active',mp:28,cd:12,desc:()=>'대형 블레이드를 던져 5초간 0.25초마다 주변을 벤다. 재입력 시 즉시 분열한다. 폭발 후 본체는 돌아오며 공격하고 추적 칼날 4개는 각각 3회 적중 후 산산이 부서진다.'},
- bladeStep:{name:'칼끝걸음',icon:'blade-dancer/step-icon',min:30,max:6,type:'active',mp:24,cd:10,desc:r=>'최대 '+(r+2)+'마리를 연속으로 스쳐 검흔을 남긴다. 쌍검을 돌리고 멈추면 모든 검흔이 동시에 폭발해 공격력 '+(180+40*r)+'% 피해. 최대 대상 수에서 부족한 1마리마다 각 대상의 폭발 피해가 60%씩 증가한다.'},
- bladeRing:{name:'선풍검무',icon:'blade-dancer/ring-icon',min:30,max:1,type:'active',mp:24,cd:12,desc:()=>'이동하면서 5초간 주변을 벤다. 0.1초마다 공격력 35% 피해.'},
- spiralDash:{name:'스파이럴 대쉬',icon:'blade-dancer/spiral-icon',min:30,max:1,type:'active',mp:8,cd:0,desc:()=>'입력한 방향으로 회전 돌진해 공격력 150% 피해. 최대 3회 충전, 5초마다 1회 회복.'},
- bladeFlurry:{name:'섬광 연참',icon:'blade-dancer/flurry-icon',min:30,max:1,type:'active',mp:12,cd:3,desc:()=>'쌍검으로 전방을 1초간 6회 벤다. 타격당 공격력 100%.'},
+ bladeRhythm:{name:'검무의 리듬',icon:'blade-dancer/rhythm-icon',min:30,max:15,type:'passive',desc:r=>'기본공격 적중 또는 스킬 사용 시 공격력 +1% (최대 '+bladePercent('bladeRhythm',r)+'중첩). 5초간 유지되며 적중 또는 사용 시 지속시간 갱신. 마스터 시 공격력 +10%.'},
+ hundredFlash:{name:'백섬검무',icon:'blade-dancer/hundred-icon',min:50,max:1,type:'active',freeSP:true,mp:250,cd:60,desc:()=>'전방의 고정 지점을 중심으로 10초간 16방위 일섬 100회. 타격당 공격력 '+hundredStrikePercent+'%, 0.45초 후 검흔 동시 폭발 '+hundredBurstPercent+'%.'},
+ moonGlaive:{name:'월륜비검',icon:'blade-dancer/glaive-icon',min:30,max:15,type:'active',mp:100,cd:12,desc:r=>'대형 블레이드를 던져 5초간 0.25초마다 공격력 '+bladePercent('moonGlaive',r)+'% 피해를 준다. 재입력 시 즉시 분열. 본체는 돌아오며 공격하고 추적 칼날 4개는 적중당 '+bladePercent('glaiveShard',r)+'%로 각각 3회 타격한다.'},
+ bladeStep:{name:'칼끝걸음',icon:'blade-dancer/step-icon',min:30,max:15,type:'active',mp:80,cd:10,desc:r=>'최대 '+bladePercent('stepTargets',r)+'마리를 연속으로 스쳐 검흔을 남긴다. 쌍검을 돌리고 멈추면 모든 검흔이 동시에 폭발해 공격력 '+bladePercent('bladeStep',r)+'% 피해. 최대 대상 수에서 부족한 1마리마다 각 대상의 폭발 피해가 '+bladePercent('stepMissing',r)+'%씩 증가한다.'},
+ bladeRing:{name:'선풍검무',icon:'blade-dancer/ring-icon',min:30,max:15,type:'active',mp:50,cd:12,desc:r=>'이동하면서 5초간 주변을 벤다. 0.1초마다 공격력 '+bladePercent('bladeRing',r)+'% 피해.'},
+ spiralDash:{name:'스파이럴 대쉬',icon:'blade-dancer/spiral-icon',min:30,max:15,type:'active',mp:15,cd:0,desc:r=>'입력한 방향으로 회전 돌진해 공격력 '+bladePercent('spiralDash',r)+'% 피해. 최대 3회 충전, '+spiralRechargeSeconds(r)+'초마다 1회 회복.'},
+ bladeFlurry:{name:'섬광 연참',icon:'blade-dancer/flurry-icon',min:30,max:17,type:'active',mp:20,cd:2,desc:r=>'쌍검으로 전방을 1초간 6회 벤다. 타격당 공격력 '+bladePercent('bladeFlurry',r)+'%.'},
  nightParade:{name:'백귀야행',icon:'yokai/parade-icon',min:40,max:1,mp:60,cd:75,type:'active',desc:()=>'전방에 귀문을 열어 요괴 12종이 5초간 달려나와 0.3초마다 같은 층의 적 최대 12마리를 타격하고 거대한 귀신 손으로 내려칩니다.'},
  samgwi:{name:'삼귀합격',icon:'yokai/crow-icon',min:30,max:1,mp:28,cd:24,type:'active',desc:()=>'시전 시 바라본 방향의 같은 층에 세 소환수가 아홉 여우불, 도깨비 강타, 성조의 수직 강하를 잇습니다. 성조가 착지하면 다시 눌러 폭발시킵니다. 잠시 후 자동 폭발합니다.'},
  inkScroll:{name:'먹귀신',icon:'yokai/ink-icon',type:'active',min:30,max:1,mp:18,cd:10,desc:()=>'두루마리에서 먹귀신이 나와 최대 세 마리에게 먹을 묻힙니다. 8초간 매초 소환수 공격력의 45% 피해를 주며, 그 안에 처치하면 가까운 적 하나에게 옮겨갑니다.'},
@@ -231,16 +240,34 @@ const darkKnightSkills=['crossfire','soulHarvest','abyssGrasp','shadowBlade','de
 let soulTimers=[], soulDrops=[], roarBuffTime=0;
 function soulRank(){return isDarkKnight()?(p.jobSkills?.soulHarvest||0):0;}
 const darkCutScale=1.5;
-const spiralRechargeSeconds=5;
-function rhythmRank(){return isBladeDancer()?p.jobSkills?.bladeRhythm||0:0;}
-function gainBladeRhythm(){if(rhythmRank())p.bladeStacks=Math.min(20,(p.bladeStacks||0)+1);}
-function rhythmBonus(){const rank=rhythmRank();return rank?(p.bladeStacks||0)+(rank===5?10:0):0;}
-function spiralCharges(){return 3-Math.ceil((p.spiralDebt||0)/spiralRechargeSeconds);}
+const bladeRhythmDuration=5;
+function spiralRechargeSeconds(rank=p.jobSkills?.spiralDash||1){return Math.round((5-2*bladeRankFraction('spiralDash',rank))*100)/100;}
+function rhythmRank(){return isBladeDancer()?Math.max(0,Math.min(JOB_SKILLS.bladeRhythm.max,p.jobSkills?.bladeRhythm||0)):0;}
+function rhythmMaxStacks(rank=rhythmRank()){return rank>0?bladePercent('bladeRhythm',rank):0;}
+function rhythmStacks(){return Math.max(0,Math.min(rhythmMaxStacks(),p.bladeRhythmRemaining>0?p.bladeStacks||0:0));}
+function gainBladeRhythm(){
+ if(!rhythmRank())return;
+ p.bladeStacks=Math.min(rhythmMaxStacks(),rhythmStacks()+1);
+ p.bladeRhythmRemaining=bladeRhythmDuration;
+}
+function rhythmBonus(){const rank=rhythmRank();return rhythmStacks()+(rank===JOB_SKILLS.bladeRhythm.max?10:0);}
+function spiralCharges(){return Math.max(0,Math.min(3,3-Math.ceil(Math.max(0,p.spiralDebt||0)-1e-8)));}
+function tickBladeDancer(dt){
+ if(!isBladeDancer()||p.hp<=0){p.bladeRhythmRemaining=0;p.bladeStacks=0;p.spiralDebt=0;return;}
+ p.bladeRhythmRemaining=rhythmRank()?Math.max(0,(p.bladeRhythmRemaining||0)-dt):0;
+ if(p.bladeRhythmRemaining<1e-8)p.bladeRhythmRemaining=0;
+ p.bladeStacks=rhythmStacks();
+ // Debt is measured in charges, not seconds, so investing SP cannot remove a charge.
+ p.spiralDebt=Math.max(0,(p.spiralDebt||0)-dt/spiralRechargeSeconds());
+ if(p.spiralDebt<1e-8)p.spiralDebt=0;
+}
 function machineMasteryRank(){return isMechanic()?p.jobSkills?.machineMastery||0:0;}
 function mechanicInstallSeconds(){return 10+machineMasteryRank();}
 function isTanjiro(){return p.job==='water'&&p.secondJob==='tanjiro';}
 function advancementSkills(){if(isTanjiro())return ['waterWhirlpool','waterSeventh','waterBasin','slayerPride','waterRan','waterFlux','hinokamiEnbu'];if(isMechanic())return ['laserArm','clockNest','steamWalker','machineMastery','airship','royalTitan','ragnarok'];if(isHeavyArcher())return ['siegeMode','fiveVolley','lockOn','fragmentBloom','chargeShot','skyBomb','heavyPierce','bombArrow','siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','holyRevelation','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 const paladinPaidSkills=['holySword','holyShard','holyShield','holyOrb','gungnir','holyRevelation'];
+const bladePaidSkills=['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive'];
+function bladeSpent(){return bladePaidSkills.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills?.[id]||0)-(id==='bladeFlurry'?1:0)),0);}
 function darkKnightBudget(){return p.level<30?0:1+3*(Math.min(60,p.level)-30);}
 function advancedBudget(){return Math.max(0,Math.min(60,p.level)-29);}
 function paladinSpent(){return paladinPaidSkills.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills?.[id]||0)-(id==='holySword'?1:0)),0);}
@@ -251,7 +278,7 @@ function advancementPoints(){
  if(isShadowArcher()&&p.level>=30)return 1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.shadowEnchant||0)-(p.jobSkills?.blackShade||0)-(p.jobSkills?.spiralVolley||0)-(p.jobSkills?.abyssPiercer||0)-(p.jobSkills?.crowStrike||0)-(p.jobSkills?.moonHunt||0)-(p.jobSkills?.shadowLegion||0);
  if(isDarkKnight())return Math.max(0,darkKnightBudget()-darkKnightSkills.reduce((sum,id)=>sum+(id==='abyssJudgment'?0:Math.max(0,(p.jobSkills?.[id]||0)-(id==='crossfire'?1:0))),0));
  if(isPaladin())return Math.max(0,darkKnightBudget()-paladinSpent());
- if(isBladeDancer()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.bladeRhythm||0)-(p.jobSkills?.spiralDash||0)-(p.jobSkills?.bladeRing||0)-(p.jobSkills?.bladeStep||0)-(p.jobSkills?.moonGlaive||0)-(p.jobSkills?.hundredFlash||0));
+ if(isBladeDancer())return Math.max(0,darkKnightBudget()-bladeSpent());
  if(isYokai()&&p.level>=30)return Math.max(0,1+3*(p.level-30)-yokaiSkills.reduce((spent,id)=>spent+(id==='foxGather'?0:p.jobSkills?.[id]||0),0));
  if(isScholar()&&p.level>=30)return Math.max(0,Math.min(5,1+3*(p.level-30))-(p.jobSkills?.tailStar||0));
  if(isQiMaster())return qiPoints();
@@ -328,7 +355,15 @@ if(isPaladin()&&p.level>=30){
   available-=paid;
  }
 }
-if(isBladeDancer()&&p.level>=30)p.jobSkills.bladeFlurry=1;
+if(isBladeDancer()&&p.level>=30){
+ let available=darkKnightBudget();
+ for(const id of bladePaidSkills){
+  const free=id==='bladeFlurry'?1:0,paid=Math.min(Math.max(0,(p.jobSkills[id]||0)-free),available);
+  p.jobSkills[id]=free+paid;
+  available-=paid;
+ }
+ p.bladeStacks=0;p.bladeRhythmRemaining=0;p.spiralDebt=0;
+}
 if(isYokai()&&p.level>=30)p.jobSkills.foxGather=1;
 if(isScholar()&&p.level>=30)for(const id of scholarBasics)p.jobSkills[id]=1;
 if(isScholar()&&p.equipment?.weapon)p.equipment.weapon='broom';
