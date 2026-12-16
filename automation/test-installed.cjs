@@ -311,6 +311,14 @@ async function verify(executablePath) {
         if(!learnJobSkill('glacierRain')||!activeJobSkills().includes('glacierRain'))return false;
         if(!learnJobSkill('earthBarrage')||!activeJobSkills().includes('earthBarrage'))return false;
         if(!learnJobSkill('lightningJudgment')||!activeJobSkills().includes('lightningJudgment'))return false;
+        const elementalIcons={elementBurst:'icon-fire',emberBloom:'icon-bloom',seasonCrown:'icon-crown',glacierRain:'icon-glacier',earthBarrage:'icon-earth-barrage',lightningJudgment:'icon-lightning-judgment',elementalVortex:'icon-vortex'};
+        if(advancementSkills().join(',')!==Object.keys(elementalIcons).join(','))throw Error('Elemental skill unlock order');
+        for(const [id,name] of Object.entries(elementalIcons)){
+          const src=jobSkillIcon(id);
+          if(src!=='assets/elemental-master/'+name+'.webp')throw Error('Elemental skill icon mapping: '+id);
+          const icon=new Image();icon.src=src;await icon.decode();
+          if(icon.naturalWidth!==240||icon.naturalHeight!==240)throw Error('Elemental skill icon size: '+id);
+        }
         const previousGender=custom.gender;
         for(const gender of ['male','female']){
           custom.gender=gender;
