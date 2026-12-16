@@ -136,6 +136,10 @@ async function verify(executablePath){
     expect($('chooseDruid').querySelector('img').src.endsWith('/assets/job-cards/druid-'+gender+'.jpg'),'Druid card portrait follows gender');
     $('chooseDruid').querySelector('img').click();
     expect(isDruid()&&p.equipment.weapon==='staff','Druid portrait selects the real advancement');
+    const iconIds=['druidLinkBeam','druidGarden','druidThorn','druidBond','druidRafflesia','druidRain','druidSun','druidWorldTree'];
+    const icons=iconIds.map(id=>{const image=new Image();image.src=jobSkillIcon(id);return image;});
+    await Promise.all(icons.map(image=>image.decode()));
+    expect(icons.every(image=>image.naturalWidth===240&&image.naturalHeight===240),'All eight dedicated druid skill icons decode at 240 × 240');
     const front=equippedFrontImage();
     await front.decode();
     expect(front.src.endsWith('/assets/druid/'+gender+'-front.webp')&&front!==druidAppearanceImage('side'),'Slot and equipment use the gendered front sprite');

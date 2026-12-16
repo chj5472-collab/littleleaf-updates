@@ -9,15 +9,15 @@ const druidGardenImageCache = new Map();
 
 function druidGardenRank() {
  return typeof isDruid === 'function' && isDruid() ?
-  Math.max(0, Math.min(5, Math.floor(Number(p.jobSkills?.druidGarden) || 0))) : 0;
+  Math.max(0, Math.min(JOB_SKILLS.druidGarden.max, Math.floor(Number(p.jobSkills?.druidGarden) || 0))) : 0;
 }
 
 function druidGardenSettings(rank = druidGardenRank()) {
- rank = Math.max(0, Math.min(5, Math.floor(Number(rank) || 0)));
- return {rank, capacity: rank ? 8 : 0, sowInterval: 5,
+ rank = Math.max(0, Math.min(JOB_SKILLS.druidGarden.max, Math.floor(Number(rank) || 0)));
+ return {rank, capacity: druidGardenCapacity(rank), sowInterval: 5, seedCount: druidGardenSeedCount(rank),
   fertilizerRange: 600, fertilizerVerticalRange: 300, fertilizerLife: 15, maxFertilizers: 36,
   attackRange: 720, attackVerticalRange: 270, attackInterval: 1,
-  damageMultiplier: (40 + 12 * rank) / 100};
+  damageMultiplier: druidPercent('druidGarden', rank) / 100};
 }
 
 function druidGardenCombatMap(includeDefeatedKing = false) {
@@ -317,7 +317,7 @@ function updateDruidGarden(dt) {
   druidGardenSowElapsed += step;
   if (druidGardenSowElapsed >= settings.sowInterval - 1e-8) {
    druidGardenSowElapsed = Math.max(0, druidGardenSowElapsed - settings.sowInterval);
-   for (let i=0; i<2 && druidGardenPlants.length<settings.capacity; i++) sowDruidGardenSeed();
+   for (let i=0; i<settings.seedCount && druidGardenPlants.length<settings.capacity; i++) sowDruidGardenSeed();
   }
  }
 }

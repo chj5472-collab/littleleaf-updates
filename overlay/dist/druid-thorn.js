@@ -14,7 +14,7 @@ function startThorn(cast,rank){
  thornContext();
  const point=druidLinkPlacement(cast.dir,{verticalRange:240});
  if(thornPlants.length>=3)leaveDew(thornPlants.shift());
- thornPlants.push({...point,dir:cast.dir,age:0,nextBurst:2,remaining:0,nextShot:0,power:druidSummonPower()*(.4+.1*rank),lastShot:-10});
+ thornPlants.push({...point,dir:cast.dir,age:0,nextBurst:2,remaining:0,nextShot:0,power:druidSummonPower()*druidPercent('druidThorn',rank)/100,lastShot:-10});
  Object.assign(cast,{duration:thornArt.clips.maleCast.frames.reduce((n,f)=>n+f.durationMs,0)/1000,hit:true});
  thornFx.push({...point,clip:'summon',age:0,height:100});
  leafSound.play('gardenSow');
@@ -97,7 +97,7 @@ function startRafflesia(cast,rank){
  thornContext();
  const point=druidLinkPlacement(cast.dir,{verticalRange:200});
  if(raffFlower)leaveDew(raffFlower);
- raffFlower={...point,age:0,next:1.5,power:druidSummonPower()*(.8+.12*rank)};
+ raffFlower={...point,age:0,next:1.5,power:druidSummonPower()*druidPercent('druidRafflesia',rank)/100};
  Object.assign(cast,{duration:1.1,hit:true});
  leafSound.play('gardenSow');
 }

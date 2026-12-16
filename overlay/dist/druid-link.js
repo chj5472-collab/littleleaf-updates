@@ -12,15 +12,15 @@ const DRUID_LINK_SHOT_TIMES = Object.freeze([.96, 1.22, 1.48]);
 
 function druidLinkRank() {
  return typeof isDruid === 'function' && isDruid() ?
-  Math.max(0, Math.min(5, Math.floor(Number(p.jobSkills?.druidLinkBeam) || 0))) : 0;
+  Math.max(0, Math.min(JOB_SKILLS.druidLinkBeam.max, Math.floor(Number(p.jobSkills?.druidLinkBeam) || 0))) : 0;
 }
 
 function druidLinkSettings(rank = druidLinkRank()) {
- rank = Math.max(0, Math.min(5, Math.floor(Number(rank) || 0)));
+ rank = Math.max(0, Math.min(JOB_SKILLS.druidLinkBeam.max, Math.floor(Number(rank) || 0)));
  return {rank, duration: 1.8, shotTimes: DRUID_LINK_SHOT_TIMES, flowerHeight: 178,
   flowerLife: 2.7, flowerFade: .28, speed: 1100, range: 950, chainRange: 480,
   verticalRange: 180, hitPadding: 6, tickInterval: .4, tetherDuration: 3,
-  impactMultiplier: (60 + 12 * rank) / 100, tickMultiplier: (12 + 3 * rank) / 100};
+  impactMultiplier: druidPercent('druidLinkBeam',rank) / 100, tickMultiplier: druidPercent('druidLinkTick',rank) / 100};
 }
 
 function druidLinkImage(id) {
@@ -487,7 +487,7 @@ function leaveDew(plant){
  leafSound.play('dewLand');
 }
 function collectDew(){
- const max=maxHP(),amount=max*.02*druidDewRank(),overflow=Math.max(0,p.hp+amount-max);
+ const max=maxHP(),amount=max*druidBondHealPercent()/100,overflow=Math.max(0,p.hp+amount-max);
  p.hp=Math.min(max,p.hp+amount);
  dewBarrier=Math.min(max*.2,dewBarrier+overflow);
  leafSound.play(overflow>0?'dewBarrier':'dewHeal');
@@ -581,7 +581,7 @@ function startSunflower(cast,rank){
 }
 function hitSunflower(a,explosion){
  const {ax,ay,bx,by,dx,dy}=solarGeometry(a);
- const power=a.power*(explosion?5+a.rank:0.55+.1*a.rank)*(growthRain>0?1.3:1);
+ const power=a.power*(explosion?8.5:druidPercent('druidSun',a.rank)/100)*(growthRain>0?1.3:1);
  for(const m of mobs){
   if(!druidLinkLiving(m))continue;
   const point=druidLinkTargetPoint(m);
@@ -669,7 +669,7 @@ function startWorldTree(cast){
  const size=Math.min(500,Math.max(200,p.y-58)),dir=cast.dir||p.dir||1;
  const margin=Math.min(size*.56,ground.w/2);
  const x=worldTreeClamp(p.x+dir*145,ground.x+margin,ground.x+ground.w-margin);
- worldTree={map:p.map,x,y:ground.y,size,dir,age:0,power:druidSummonPower(),nextSpike:.45,nextFlower:.60,spikes:[],flowers:[],bursts:[],quickHits:0,finalHit:false,rootsRisen:false,serial:0};
+ worldTree={map:p.map,x,y:ground.y,size,dir,age:0,power:druidSummonPower(),nextSpike:.45,nextFlower:.60,flowerSoundAt:-Infinity,spikes:[],flowers:[],bursts:[],quickHits:0,finalHit:false,rootsRisen:false,serial:0};
  Object.assign(cast,{duration:1.1,hit:true,cutin:true,wait:0});
  p.vx=0;worldTreeAssets();
  playUltimateCutin(cast,'assets/druid/awakening/'+(custom.gender==='female'?'female':'male')+'.mp4');
@@ -699,19 +699,19 @@ function worldTreeFlowerBurst(t,f){
  if(f.dead)return;f.dead=true;t.bursts.push({x:f.x,y:f.y,age:0});
  const s=t.size/500;
  worldTreeHit(t,f.x,f.y-80*s,f.y+80*s,79*s,5,1.5);
- worldTreeSound('worldTreeFlowerBurst');
+ if(t.age-t.flowerSoundAt>=.08){t.flowerSoundAt=t.age;worldTreeSound('worldTreeFlowerBurst');}
 }
 function updateWorldTree(dt){
  const t=worldTree;if(!t)return;
  if(p.map!==t.map||p.hp<=0||!isDruid()){resetWorldTree();return;}
  t.age+=Math.max(0,dt);
  // Advance the simulation even during long frames; emissions stop at ten seconds.
- while(t.nextSpike<=9.55&&t.nextSpike<=t.age){worldTreeSpawnSpike(t);t.nextSpike+=.70;}
- while(t.nextFlower<=8.45&&t.nextFlower<=t.age){worldTreeSpawnFlower(t);t.nextFlower+=.55;}
+ while(t.nextSpike<=9.45&&t.nextSpike<=t.age){worldTreeSpawnSpike(t);t.nextSpike+=1;}
+ while(t.nextFlower<=9.60&&t.nextFlower<=t.age){for(let i=0;i<6;i++)worldTreeSpawnFlower(t);t.nextFlower+=1;}
  const s=t.size/500;
  for(const a of t.spikes){
   a.age+=dt;
-  if(!a.hit&&a.age>=.45){a.hit=true;worldTreeHit(t,a.x,a.y-150*s,a.y+10,85*s,5,1.2);worldTreeSound('worldTreeSpike');}
+  if(!a.hit&&a.age>=.45){a.hit=true;worldTreeHit(t,a.x,a.y-150*s,a.y+10,85*s,5,2);worldTreeSound('worldTreeSpike');}
  }
  t.spikes=t.spikes.filter(a=>a.age<1.20);
  for(const f of t.flowers){
@@ -730,11 +730,11 @@ function updateWorldTree(dt){
  t.bursts=t.bursts.filter(b=>b.age<.8);
  if(t.age>=10&&!t.rootsRisen){t.rootsRisen=true;worldTreeSound('worldTreeRootsRise');}
  while(t.quickHits<8&&t.age>=worldTreeQuickStart+t.quickHits*.25+10/48){
-  worldTreeHit(t,t.x,t.y-t.size*.42,t.y+15,t.size*.38,12,2.5);
+  worldTreeHit(t,t.x,t.y-t.size*.42,t.y+15,t.size*.38,12,3.5);
   t.quickHits++;worldTreeSound('worldTreeRootSlam');
  }
  if(!t.finalHit&&t.age>=worldTreeFinalHit){
-  t.finalHit=true;worldTreeHit(t,t.x,t.y-t.size*.72,t.y+20,t.size*.56,12,18);worldTreeSound('worldTreeFinal');
+  t.finalHit=true;worldTreeHit(t,t.x,t.y-t.size*.72,t.y+20,t.size*.56,12,25);worldTreeSound('worldTreeFinal');
  }
  if(t.age>=worldTreeEnd)resetWorldTree();
 }

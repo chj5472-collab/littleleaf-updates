@@ -38,17 +38,18 @@ async function verify(executablePath){
   await page.evaluate(()=>{openMenu('skills');showSkillTab('advancement');});
   const card=page.locator('#jobcard-druidLinkBeam'),learn=card.locator('button');
   await card.waitFor();assert.ok((await card.textContent()).includes('태양꽃 광선'));
-  assert.ok((await card.locator('.skill-meta').textContent()).includes('MP 20'));
+  assert.ok((await card.locator('.skill-meta').textContent()).includes('MP 25'));
   await card.locator('img').evaluate(image=>image.decode());
-  assert.ok(await card.locator('img').evaluate(image=>image.naturalWidth>0&&image.src.startsWith('data:image/png')),
-   'The skill icon uses its approved bloom crop');
+  assert.ok(await card.locator('img').evaluate(image=>image.naturalWidth===240&&image.src.includes('/assets/druid/skill-icons/druidLinkBeam.webp')),
+   'The skill icon uses the new dedicated druid icon');
   const points=await page.evaluate(()=>advancementPoints());
-  for(let rank=1;rank<=5;rank++){
+  assert.equal(await page.evaluate(()=>druidLinkRank()),1,'Level 30 starter rank is already learned');
+  for(let rank=2;rank<=17;rank++){
    await learn.click();
    assert.equal(await page.evaluate(()=>druidLinkRank()),rank);
-   assert.equal(await card.locator('.rank-label').textContent(),rank+' / 5');
+   assert.equal(await card.locator('.rank-label').textContent(),rank+' / 17');
   }
-  assert.equal(await learn.isDisabled(),true);assert.equal(await page.evaluate(()=>advancementPoints()),points-5);
+  assert.equal(await learn.isDisabled(),true);assert.equal(await page.evaluate(()=>advancementPoints()),points-16);
   await card.locator('img').click();
   await page.locator('#bindingRows [data-code="KeyU"]').click();
   assert.equal(await page.evaluate(()=>controlOnKey('KeyU')===keyboardControl('druidLinkBeam')),true,
@@ -61,7 +62,7 @@ async function verify(executablePath){
   await page.waitForFunction(()=>action?.kind==='druidLinkBeam');
   const nativeKey=await page.evaluate(()=>({kind:action.kind,flower:druidLinkFlowers.length,spent:maxMP()-p.mp,cd:jobCooldowns.druidLinkBeam}));
   assert.equal(nativeKey.kind,'druidLinkBeam');assert.equal(nativeKey.flower,1);
-  assert.ok(nativeKey.spent>15&&nativeKey.spent<=20&&nativeKey.cd>6,'Bound keyboard input starts the real paid cast');
+  assert.equal(nativeKey.spent,25);assert.equal(nativeKey.cd,5,'Bound keyboard input starts the real paid cast');
 
   const native=await page.evaluate(async()=>{
    const expect=(ok,message)=>{if(!ok)throw Error(message);};
@@ -140,7 +141,7 @@ async function verify(executablePath){
      action=null;cool=0;jobCooldowns={};jobEvents=[];jobFX=[];projectiles=[];keys.clear();hits.length=0;heads.clear();maximumFlowers=0;
      p.x=WORLD/2;p.y=GROUND;p.vx=p.vy=0;p.dir=dir;p.hp=maxHP();p.mp=maxMP();immune=9999;cam=cameraForPlayer();
      const a=monster(p.x+dir*260),b=monster(p.x+dir*460),third=monster(p.x+dir*650);mobs=[third,b,a];
-     const power=basicPower(),impact=()=>hits.filter(h=>Math.abs(h.amount-power*1.2)<1e-6),ticks=()=>hits.filter(h=>Math.abs(h.amount-power*.27)<1e-6);
+     const power=basicPower(),impact=()=>hits.filter(h=>Math.abs(h.amount-power*2)<1e-6),ticks=()=>hits.filter(h=>Math.abs(h.amount-power*.5)<1e-6);
      expect(castJobSkill('druidLinkBeam'),'Native real skill begins');const flower=druidLinkFlowers[0];
      advance(.65);expect(hits.length===0,'Casting does not damage enemies immediately');
      world(dir+'-summon',[custom.gender+'Cast','flowerGrow']);
@@ -156,14 +157,14 @@ async function verify(executablePath){
      const direct=[a,b,third].map(target=>impact().filter(h=>h.monster===target).length),periodic=[a,b,third].map(target=>ticks().filter(h=>h.monster===target).length);
      expect(maximumFlowers===1&&flower.shots===3&&heads.size===3,'One native flower emits exactly three travelling heads');
      expect(flower.primaryTargets.size===3&&direct.every(count=>count>0),'Each ray has a distinct first target');
-     expect(hits.length===48&&[a,b,third].every((target,i)=>periodic[i]===7*direct[i]&&Math.abs(target.maxHP-target.hp-power*(direct[i]*1.2+periodic[i]*.27))<1e-5),'Impacts and ticks match actual HP loss');
+     expect(hits.length===48&&[a,b,third].every((target,i)=>periodic[i]===7*direct[i]&&Math.abs(target.maxHP-target.hp-power*(direct[i]*2+periodic[i]*.5))<1e-5),'Impacts and ticks match actual HP loss');
      expect(druidLinkTethers.length===0,'The three-second links expire');
-     summary.combat.push({direction:dir,shots:flower.shots,direct,periodic,damage:power*(3*1.2+21*.27)});
+     summary.combat.push({direction:dir,shots:flower.shots,direct,periodic,damage:power*(3*2+21*.5)});
     }
    }finally{damageMob=originalDamage;}
    custom.gender='female';action=null;cool=0;keys.clear();save();
    const saved=readCharacterSlot(activeCharacterSlot,true);
-   expect(saved.p.jobSkills.druidLinkBeam===5&&saved.p.bindings[keyboardControl('druidLinkBeam')]==='KeyU','Mastered rank and native key binding reach the actual save');
+   expect(saved.p.jobSkills.druidLinkBeam===17&&saved.p.bindings[keyboardControl('druidLinkBeam')]==='KeyU','Mastered rank and native key binding reach the actual save');
    menuOpen='link-native-test';return summary;
   });
   assert.equal(native.frames,48);assert.equal(native.castFrames,32);assert.equal(native.combat.length,2);
@@ -173,12 +174,12 @@ async function verify(executablePath){
   await page.locator('#titleStart').click();
   await page.locator('#slotList button').filter({hasText:'연결광선검증'}).click();
   await page.locator('#enterSlot').click();
-  await page.waitForFunction(()=>started&&isDruid()&&druidLinkRank()===5&&!window.leafLoading);
+  await page.waitForFunction(()=>started&&isDruid()&&druidLinkRank()===17&&!window.leafLoading);
   const resumed=await page.evaluate(async()=>{
    await Promise.all(druidLinkImages().map(image=>image.decode()));
    return {rank:druidLinkRank(),job:p.secondJob,gender:custom.gender,bound:controlOnKey('KeyU')===keyboardControl('druidLinkBeam')};
   });
-  assert.deepEqual(resumed,{rank:5,job:'druid',gender:'female',bound:true});
+  assert.deepEqual(resumed,{rank:17,job:'druid',gender:'female',bound:true});
   await page.evaluate(()=>{
    resetDruidLink();mobs=[];action=null;cool=0;jobCooldowns={};keys.clear();
    p.x=WORLD/2;p.y=GROUND;p.vx=p.vy=0;p.hp=maxHP();p.mp=maxMP();immune=9999;

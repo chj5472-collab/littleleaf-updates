@@ -41,13 +41,13 @@ async function verify(executablePath){
   assert.ok((await card.locator('.skill-meta').textContent()).includes('패시브'));
   await card.locator('img').evaluate(image=>image.decode());
   const points=await page.evaluate(()=>advancementPoints());
-  for(let rank=1;rank<=5;rank++){
+  for(let rank=1;rank<=15;rank++){
    await learn.click();
    assert.equal(await page.evaluate(()=>druidGardenRank()),rank);
-   assert.equal(await card.locator('.rank-label').textContent(),rank+' / 5');
+   assert.equal(await card.locator('.rank-label').textContent(),rank+' / 15');
   }
   assert.equal(await learn.isDisabled(),true);
-  assert.equal(await page.evaluate(()=>advancementPoints()),points-5);
+  assert.equal(await page.evaluate(()=>advancementPoints()),points-15);
   assert.equal(await page.evaluate(()=>activeJobSkills().includes('druidGarden')||
    Boolean(p.desktopQuickbar?.slots?.includes('druidGarden'))||Boolean(p.mobileQuickbar?.slots?.includes('druidGarden'))),false);
   await page.evaluate(()=>closeMenu());
@@ -121,14 +121,14 @@ async function verify(executablePath){
     expect(hits.length===2&&hits[1].monster===right&&hits[1].dir===1,'The next flower shot retargets the living enemy to the right');
     expect(Math.abs(hits[1].at-hits[0].at-1)<.04,'Native flower shots keep their one-second cadence');
     expect(far.hp===far.maxHP,'Out-of-range enemy remains untouched');
-    expect(Math.abs(hits[0].amount-basicPower())<1e-6,'Mastered passive uses its displayed 100% damage');
+    expect(Math.abs(hits[0].amount-basicPower()*1.5)<1e-6,'Mastered passive uses its displayed 150% damage');
     summary.hits=hits.map(hit=>({direction:hit.dir,at:hit.at,amount:hit.amount}));
    }finally{damageMob=originalDamage;}
    mobs=[];advance(40);expect(druidGardenPlants.length===8,'Mastered native garden stops at six total plants');
    expect(!druidGardenPlants.includes(seed),'The mature flower expires');
    hud();expect(!$('druidGardenBadge').hidden&&$('druidGardenCount').textContent.includes('/ 8'),'HUD shows the current six-plant capacity');
    summary.count=druidGardenPlants.length;summary.hud=$('druidGardenCount').textContent;
-   save();expect(readCharacterSlot(activeCharacterSlot,true).p.jobSkills.druidGarden===5,'Rank is present in the actual save');
+   save();expect(readCharacterSlot(activeCharacterSlot,true).p.jobSkills.druidGarden===15,'Rank is present in the actual save');
    menuOpen='garden-native-test';return summary;
   });
   assert.equal(native.frames,40);assert.equal(native.hits.length,2);
@@ -137,12 +137,12 @@ async function verify(executablePath){
   await page.locator('#titleStart').click();
   await page.locator('#slotList button').filter({hasText:'정원패시브검증'}).click();
   await page.locator('#enterSlot').click();
-  await page.waitForFunction(()=>started&&isDruid()&&druidGardenRank()===5&&!window.leafLoading);
+  await page.waitForFunction(()=>started&&isDruid()&&druidGardenRank()===15&&!window.leafLoading);
   const resumed=await page.evaluate(async()=>{
    await Promise.all(druidGardenImages().map(image=>image.decode()));
    return {rank:druidGardenRank(),job:p.secondJob,gender:custom.gender,passive:JOB_SKILLS.druidGarden.type,capacity:druidGardenSettings().capacity};
   });
-  assert.deepEqual(resumed,{rank:5,job:'druid',gender:'female',passive:'passive',capacity:8});
+  assert.deepEqual(resumed,{rank:15,job:'druid',gender:'female',passive:'passive',capacity:8});
   assert.deepEqual(errors,[],'Installed garden runtime must not emit script or resource errors');
   console.log('PASS installed garden save, complete application restart and mastered passive restoration:',JSON.stringify(resumed));
  }finally{

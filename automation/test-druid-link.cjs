@@ -74,13 +74,13 @@ function boot(){
    return result;
   };
   globalThis.linkMonster=function(x,y=GROUND){return {...spawn(x),x,home:x,y,base:y,hp:1e8,maxHP:1e8,alive:true,stun:9999,knock:0,linkTestTarget:true};};
-  globalThis.learnLink=function(rank=5){while((p.jobSkills.druidLinkBeam||0)<rank)assert.equal(learnJobSkill('druidLinkBeam'),true);};
+  globalThis.learnLink=function(rank=JOB_SKILLS.druidLinkBeam.max){while((p.jobSkills.druidLinkBeam||0)<rank)assert.equal(learnJobSkill('druidLinkBeam'),true);};
   globalThis.linkObserve=function(){for(const bolt of druidLinkBolts)linkSeenBolts.add(bolt);linkMaxFlowers=Math.max(linkMaxFlowers,druidLinkFlowers.length);};
   globalThis.advanceLinkGame=function(seconds,step=.01){while(seconds>1e-9){const dt=Math.min(step,seconds);update(dt);linkObserve();seconds-=dt;}};
   globalThis.linkUntil=function(predicate,limit=5){for(let elapsed=0;elapsed<limit&&!predicate();elapsed+=.005)advanceLinkGame(.005);assert.ok(predicate(),'Expected link condition within '+limit+' seconds');};
-  globalThis.linkImpactHits=function(){const amount=basicPower()*(60+12*p.jobSkills.druidLinkBeam)/100;return linkHits.filter(h=>String(h.kind).startsWith('druidLink')&&Math.abs(h.amount-amount)<1e-6);};
-  globalThis.linkTickHits=function(){const amount=basicPower()*(12+3*p.jobSkills.druidLinkBeam)/100;return linkHits.filter(h=>String(h.kind).startsWith('druidLink')&&Math.abs(h.amount-amount)<1e-6);};
-  globalThis.prepareLinkCast=function(direction=1,rank=5){
+  globalThis.linkImpactHits=function(){const amount=basicPower()*druidPercent('druidLinkBeam',p.jobSkills.druidLinkBeam)/100;return linkHits.filter(h=>String(h.kind).startsWith('druidLink')&&Math.abs(h.amount-amount)<1e-6);};
+  globalThis.linkTickHits=function(){const amount=basicPower()*druidPercent('druidLinkTick',p.jobSkills.druidLinkBeam)/100;return linkHits.filter(h=>String(h.kind).startsWith('druidLink')&&Math.abs(h.amount-amount)<1e-6);};
+  globalThis.prepareLinkCast=function(direction=1,rank=JOB_SKILLS.druidLinkBeam.max){
    learnLink(rank);resetDruidLink();action=null;cool=0;jobCooldowns={};jobEvents=[];jobFX=[];projectiles=[];keys.clear();
    p.x=WORLD/2;p.y=GROUND;p.vx=p.vy=0;p.dir=direction;p.hp=maxHP();p.mp=maxMP();
    linkHits.length=0;linkCues.length=0;linkSeenBolts.clear();linkMaxFlowers=0;
@@ -90,26 +90,27 @@ function boot(){
 }
 function check(name,body){boot().run(typeof body==='string'?'('+body+')()':body,name);console.log('PASS '+name);}
 
-check('link learning uses advancement SP, caps at five, preserves mage skills and survives save initialization',function(){
+check('link learning uses advancement SP, caps at seventeen, preserves mage skills and survives save initialization',function(){
  const def=JOB_SKILLS.druidLinkBeam;
- assert.equal(def.type,'active');assert.equal(def.max,5);assert.equal(def.min,30);assert.equal(def.cd,8);assert.equal(def.mp,20);
+ assert.equal(def.type,'active');assert.equal(def.max,17);assert.equal(def.min,30);assert.equal(def.cd,5);assert.equal(def.mp,25);
  assert.ok(advancementSkills().includes('druidLinkBeam'));assert.ok(activeJobSkills().includes('druidLinkBeam'));
  for(const id of ['magicBolt','fireball','frostNova','meteor'])assert.ok(activeJobSkills().includes(id),'Inherited mage skill '+id);
  const firstPoints=jobPoints(),secondPoints=advancementPoints(),mp=p.mp;
- for(let rank=1;rank<=5;rank++){assert.equal(learnJobSkill('druidLinkBeam'),true);assert.equal(p.jobSkills.druidLinkBeam,rank);assert.equal(advancementPoints(),secondPoints-rank);}
+ assert.equal(p.jobSkills.druidLinkBeam,1,'The level 30 starter rank is automatic');
+ for(let rank=2;rank<=17;rank++){assert.equal(learnJobSkill('druidLinkBeam'),true);assert.equal(p.jobSkills.druidLinkBeam,rank);assert.equal(advancementPoints(),secondPoints-(rank-1));}
  assert.equal(learnJobSkill('druidLinkBeam'),false);assert.equal(jobPoints(),firstPoints);assert.equal(p.mp,mp);
- save();const slot=activeCharacterSlot;assert.equal(readCharacterSlot(slot,true).p.jobSkills.druidLinkBeam,5);
- p.jobSkills.druidLinkBeam=0;restoreCharacterSlot(slot,true);initializeCharacterState();assert.equal(p.jobSkills.druidLinkBeam,5);
+ save();const slot=activeCharacterSlot;assert.equal(readCharacterSlot(slot,true).p.jobSkills.druidLinkBeam,17);
+ p.jobSkills.druidLinkBeam=0;restoreCharacterSlot(slot,true);initializeCharacterState();assert.equal(p.jobSkills.druidLinkBeam,17);
 });
 
 check('link real cast consumes MP once, respects cooldown and locks movement during summoning',function(){
  prepareLinkCast();mobs=[];const x=p.x,mp=p.mp;
  assert.equal(castJobSkill('druidLinkBeam'),true);assert.equal(action.kind,'druidLinkBeam');assert.equal(action.duration,1.8);
- assert.equal(p.mp,mp-20);assert.equal(jobCooldowns.druidLinkBeam,8);
- assert.equal(castJobSkill('druidLinkBeam'),false);assert.equal(p.mp,mp-20);
+ assert.equal(p.mp,mp-25);assert.equal(jobCooldowns.druidLinkBeam,5);
+ assert.equal(castJobSkill('druidLinkBeam'),false);assert.equal(p.mp,mp-25);
  keys.add(bindings.right);advanceLinkGame(.9);assert.equal(p.x,x);assert.equal(linkSeenBolts.size,0);keys.clear();
  advanceLinkGame(1);assert.equal(action,null);assert.ok(jobCooldowns.druidLinkBeam>0);assert.equal(castJobSkill('druidLinkBeam'),false);
- action=null;cool=0;jobCooldowns={};p.mp=19;assert.equal(castJobSkill('druidLinkBeam'),false);assert.equal(p.mp,19);
+ action=null;cool=0;jobCooldowns={};p.mp=24;assert.equal(castJobSkill('druidLinkBeam'),false);assert.equal(p.mp,24);
 });
 
 for(const direction of [-1,1])check('link three travelling heads pierce then tether only the first pair, facing '+direction,function(){
@@ -135,7 +136,7 @@ for(const direction of [-1,1])check('link three travelling heads pierce then tet
  for(const target of targets){
   const direct=impacts.filter(h=>h.m===target).length,periodic=ticks.filter(h=>h.m===target).length;
   assert.ok(direct>0);assert.equal(periodic,7*direct);
-  assert.ok(Math.abs(target.maxHP-target.hp-basicPower()*(direct*1.2+periodic*.27))<1e-5);
+  assert.ok(Math.abs(target.maxHP-target.hp-basicPower()*(direct*2+periodic*.5))<1e-5);
  }
  assert.equal(behind.hp,behind.maxHP);assert.equal(high.hp,high.maxHP);
  assert.equal(druidLinkTethers.length,0,'Finite tethers expire');
@@ -149,7 +150,7 @@ check('link empty and single-target casts cannot manufacture a connection or ext
   assert.equal(linkTickHits().length,0,'One endpoint cannot receive connection damage');
   assert.equal(linkImpactHits().length,solo?3:0);
   assert.equal(linkHits.length,solo?3:0,'An unpaired head has no hidden damage');
-  if(solo)assert.ok(Math.abs(target.maxHP-target.hp-basicPower()*.72*3)<1e-5,'Rank-one impact uses the displayed 72% per shot');
+  if(solo)assert.ok(Math.abs(target.maxHP-target.hp-basicPower()*3)<1e-5,'Rank-one impact uses the displayed 100% per shot');
   assert.equal(druidLinkBolts.length,0,'Unpaired rays finish rather than accumulating');
  }
 });

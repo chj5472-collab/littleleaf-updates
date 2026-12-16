@@ -146,24 +146,10 @@ $('resetCharacter').onclick=()=>{capturing=null;refreshMenus();$('resetConfirmat
 $('cancelReset').onclick=()=>{$('resetConfirmation').hidden=true;$('resetCharacter').focus();};
 $('confirmReset').onclick=resetCharacter;
 
-let druidLinkIconData='';
 function jobSkillIcon(id){
  if(id==='waterBasin')return 'assets/water/basin-icon.webp';
  if(id==='waterSeventh')return 'assets/water/seventh-icon.webp';
  if(id==='waterWhirlpool')return 'assets/water/whirlpool-icon.webp';
- if(id==='druidLinkBeam'){
-  if(druidLinkIconData)return druidLinkIconData;
-  const image=druidLinkImage(DRUID_LINK_ART.icon.imageId);
-  if(image?.complete&&image.naturalWidth){
-   const {x,y,w,h}=DRUID_LINK_ART.icon.sourceRect;
-   const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
-   const g=canvas.getContext('2d'),size=116,scale=Math.min(size/w,size/h);
-   g.imageSmoothingEnabled=false;
-   g.drawImage(image,x,y,w,h,(128-w*scale)/2,(128-h*scale)/2,w*scale,h*scale);
-   druidLinkIconData=canvas.toDataURL('image/png');
-   return druidLinkIconData;
-  }
- }
  return 'assets/'+(JOB_SKILLS[id]?.icon||id)+'.webp';
 }
 let jobCardsKey='';
