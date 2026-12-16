@@ -1272,9 +1272,9 @@ function drawJobCombat(){
   const blast=f.kind==='missileImpact',size=blast?150:54;
   drawMissilePart(blast?3:0,Math.floor(t*6),f.x,f.y,size,size,dir>0?0:Math.PI);continue;
  }
- if(f.kind==='upperContact'||f.kind==='upperEruption'){
-  const blast=f.kind==='upperEruption';
-  drawUpperSheet(blast?'ground-eruption':'ground-trail',blast?Math.min(15,Math.floor(t*16)):4+Math.min(3,Math.floor(t*4)),f.x,f.y+4,dir,blast?390:150,blast?376:108,blast?.38:.50);continue;
+ if(f.kind==='upperEruption'){drawUpperEruption(f,t);continue;}
+ if(f.kind==='upperContact'){
+  drawUpperSheet('ground-trail',4+Math.min(3,Math.floor(t*4)),f.x,f.y+4,dir,150,108,.50);continue;
  }
  if(f.kind==='deadBoltBlast'){
   const art=portraitLayer('deadbolt-blast','projectiles'),frame=Math.min(7,Math.floor(t*8));

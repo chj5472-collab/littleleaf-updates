@@ -574,8 +574,9 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   images.push(...combat.map(id=>portraitLayer(gender+'-greatsword-'+id,'warrior')));
   images.push(...['greatsword-trail','double-trail','mega-charge-v2'].map(id=>portraitLayer(id,'warrior')));
  }else if(isBreaker()){
+  prepareGroundUpper();
   images=breakerViews.map(view=>fighterImage('breaker-'+view));
-  images.push(...['breaker-sparks','breaker-blast','deadbolt-blast','iron-fist','iron-particles','ground-trail','ground-eruption'].map(v=>portraitLayer(v,'projectiles')));
+  images.push(...['breaker-sparks','breaker-blast','deadbolt-blast','iron-fist','iron-particles','ground-trail'].map(v=>portraitLayer(v,'projectiles')));
   images.push(...['chain-impact','gale-trail','flash-fx','sky-fx'].map(fighterImage));
  }else if(isWildcard()){
   images=wildcardViews.map(view=>fighterImage('wild-'+view));
@@ -2457,7 +2458,7 @@ function draw(){
 // Stepped clouds, sun and three independently scrolling forest layers.
 if(p.map===0||kingFight||p.map===KING_LOBBY)drawStarterSky();
 if(p.map!==0){block(ctx,1020-cam*.04,100,68,68,'#f5e5a7');block(ctx,1008-cam*.04,112,92,44,'#f5e5a7');}if(p.map!==0)for(let i=0;i<6;i++){let x=i*310-cam*.08;block(ctx,x,140+i%2*42,105,14,'#e8e7c4');block(ctx,x+18,130+i%2*42,65,12,'#e8e7c4');}for(let i=0;i<18;i++)pixelTree(ctx,i*150-cam*.18,565,1.1,true);for(let i=0;i<14;i++)pixelTree(ctx,i*240-cam*.4,GROUND,.85,true);}
-ctx.save();ctx.translate(-Math.floor(cam/2)*2,spiritCameraShift(action)+elementalVortexCameraShift(action));
+ctx.save();ctx.translate(-Math.floor(cam/2)*2,spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action));
 const starterTerrain=capital!=null||p.map===GIYU_TRAINING?true:p.map===KING_WELCOME?drawCourtTerrain('welcome-floor'):p.map===KING_COURT?drawCourtTerrain():p.map===KING_LOBBY?drawExpeditionTrail():p.map===JOB_GATE?drawCrossroadsTerrain():drawStarterTerrainAtlas();
 // Keep the terrain edge aligned with the existing collision plane.
 const roomGround=archeryRange?drawArcheryPath(roomArt.ground):drawMentorRoomFloor(roomArt?.ground,ROUTE_CONTENT[currentMap.job]?.colors[0]);

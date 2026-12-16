@@ -2077,7 +2077,52 @@ function chooseUpperTarget(){
  }
  return best;
 }
+// Final uppercut only. Keep the ground pivot in the full 780x752 frame when trimming.
+const upperFrames=[[20,505,533,222],[20,450,533,277],[20,351,546,376],[20,271,696,457],[20,199,714,528],[20,137,714,590],[20,99,714,628],[20,66,714,661],[20,49,714,678],[20,45,714,682],[20,38,714,689],[20,30,718,697],[20,26,723,701],[20,23,738,704],[20,21,739,706],[20,20,741,707],[20,20,746,707],[20,21,748,706],[20,22,747,705],[20,25,745,702],[20,27,740,700],[20,37,740,690],[22,37,738,690],[22,37,738,690],[25,37,735,690],[27,37,733,689],[28,37,732,689],[28,37,732,688],[32,37,728,687],[48,37,712,682],[48,37,712,681],[48,38,712,680],[48,38,712,680],[48,40,712,678],[48,41,712,677],[48,36,712,682],[48,47,712,671],[48,41,712,677],[48,35,711,683],[48,31,711,687],[49,45,710,673],[49,45,710,671],[49,78,710,636],[51,87,708,626],[52,69,707,644],[69,54,690,659],[74,52,679,661],[93,49,652,664]];
+const upperDuration=48/60;
+const upperWidth=390*2,upperHeight=376*2;
+const upperPivotX=upperWidth*238/650,upperPivotY=upperHeight*587/650;
+const upperFrameImage=i=>portraitLayer(String(i),'breaker-upper');
+let upperWarmup=false;
+function prepareGroundUpper(){
+ if(upperWarmup||!isBreaker()||typeof Image==='undefined')return;
+ upperWarmup=true;
+ let next=0;
+ async function decode(){
+  while(next<upperFrames.length&&isBreaker()){
+   const im=upperFrameImage(next++);
+   try{await im.decode?.();}catch{ /* Draw from the cached image when available. */ }
+  }
+ }
+ Promise.all([decode(),decode(),decode()]).finally(()=>{upperWarmup=false;});
+}
+function drawUpperEruption(f,t){
+ const i=Math.max(0,Math.min(47,Math.floor(t*48+1e-6)));
+ const [left,top,w,h]=upperFrames[i];
+ const x=left-upperPivotX,y=top-upperPivotY;
+ const edge=f.x+(f.dir<0?-x-w:x);
+ if(edge>cam+W||edge+w<cam)return;
+ const im=upperFrameImage(i);
+ if(!im?.naturalWidth)return;
+ ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);
+ ctx.drawImage(im,x,y,w,h);ctx.restore();
+}
+function upperCameraShift(a){
+ if(!isBreaker())return 0;
+ const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+ // Start the camera lift during the last scrape, return with the settling rubble.
+ if(a?.kind==='groundUpper'&&!a.finished){
+  return Math.max(0,H-56-a.floor)*smooth((a.elapsed-a.finish+.25)/.32);
+ }
+ for(const f of jobFX){
+  if(f.kind!=='upperEruption')continue;
+  const age=f.max-f.life;
+  return Math.max(0,H-56-f.y)*smooth((age+.25)/.32)*smooth(f.life/.32);
+ }
+ return 0;
+}
 function startGroundUpper(a,m){
+ prepareGroundUpper();
  a.target=m;a.contactX=m.x;a.linked=m===grabFollowTarget;grabFollowTarget=null;grabFollowSeconds=0;
  a.dir=Math.sign(m.x-p.x)||p.dir;p.dir=a.dir;
  a.startX=p.x;a.startY=p.y;a.floor=m.king?GROUND:(m.base??m.y);
@@ -2134,8 +2179,8 @@ function advanceGroundUpper(a){
   }
  }
  if(t>=a.finish){
-  a.finished=true;fx('upperEruption',a.contactX,a.floor,a.dir,.72);leafSound.play('groundBurst');
-  const targets=groundUpperTargets(a,148,242,360);
+  a.finished=true;fx('upperEruption',a.contactX,a.floor,a.dir,upperDuration);leafSound.play('groundBurst');
+  const targets=groundUpperTargets(a,296,484,720);
   breakerBlastContact(targets[0],a.dir);
   for(const enemy of targets)damageMob(enemy,'groundUpper',a.dir,a.power*(2+.35*a.rank),.40,false);
  }
