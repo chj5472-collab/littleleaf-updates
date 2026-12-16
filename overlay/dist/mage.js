@@ -1295,7 +1295,7 @@ function tickLastWish(a){
  const nearby=mobs.filter(m=>m.alive&&Math.hypot(m.x-p.x,constellationPoint(m).y-p.y+64)<880);
  if(!a.touched){
   const target=nearby.find(m=>m.king)||nearby.reduce((best,m)=>!best||m.hp>best.hp?m:best,null);
-  if(target){a.x=target.x;a.y=target.y-monsterHitHeight(target);}
+  if(target){a.wishBase=target.y;a.x=target.x;a.y=target.y-monsterHitHeight(target);}
  }
  while(a.pulses<6&&a.elapsed>=2.3+a.pulses*.45){
   a.pulses++;leafSound.play('wishRain');
@@ -1316,7 +1316,11 @@ function drawLastWish(a){
  function stampGrid(asset,i,cols,rows,x,y,w,h=w){
   const im=portraitLayer(asset,'scholar');if(!im?.complete||!im.naturalWidth)return;
   const cw=im.naturalWidth/cols,ch=im.naturalHeight/rows,frame=Math.max(0,Math.min(cols*rows-1,Math.floor(i)));
-  ctx.drawImage(im,frame%cols*cw,Math.floor(frame/cols)*ch,cw,ch,x-w/2,y-h/2,w,h);
+  // Anchor the meteor core and shock ring independently of atlas padding.
+  const blast=asset==='wish-explosion-v2';
+  const mx=blast?cw/2:[172,188,199,222,230,240,254,264,266,266,263,257][frame];
+  const my=blast?[127,128,151,163,163,161][Math.floor(frame/6)]:[145,165,179,197,198,205,208,215,213,216,222,222][frame];
+  ctx.drawImage(im,frame%cols*cw,Math.floor(frame/cols)*ch,cw,ch,x-w*mx/cw,y-h*my/ch,w,h);
  }
  ctx.save();ctx.fillStyle='rgba(8,8,29,'+(.64*Math.min(1,t/.6,Math.max(0,(7.5-t)/1.5)))+')';ctx.fillRect(cam,0,W,H);
  const hand=p.x+36*a.dir,hy=p.y-87;
@@ -1324,7 +1328,8 @@ function drawLastWish(a){
  for(let i=0;i<84;i++){
   const age=t-(2.3+2.35*Math.pow(i/83,.64)),life=.5+(i%7)*.07;
   if(age<0||age>life)continue;
-  const u=age/life,x=cam+(i*353)%(W+280)-u*230,y=H*(u*1.2-.18);
+  const u=age/life,x=cam+(i*353)%(W+280)-250+u*230,y=H*(u*1.2-.18);
+  if(x<cam-130||x>cam+W+130||y< -130)continue;
   stampGrid('wish-meteors-v2',Math.min(11,Math.floor(u*12)),4,3,x,y,55+(i%3)*36);
  }
  if(t>=.35&&t<5.98){
@@ -1333,7 +1338,7 @@ function drawLastWish(a){
  }
  if(t>=5.98){
   const u=Math.min(1,(t-5.98)/1.5);ctx.globalAlpha*=Math.min(1,(1-u)*5);
-  stampGrid('wish-explosion-v2',Math.min(35,Math.floor(u*36)),6,6,a.x,a.y,650);
+  stampGrid('wish-explosion-v2',Math.min(35,Math.floor(u*36)),6,6,a.x,a.wishBase??(a.y+70),650);
  }
  ctx.restore();
 }
