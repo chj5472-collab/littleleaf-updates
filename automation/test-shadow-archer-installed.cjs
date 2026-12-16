@@ -159,6 +159,8 @@ async function verify(executablePath) {
    await card.click();
    await page.waitForFunction(()=>isHeavyArcher()&&p.equipment.weapon==='longbow'&&!menuOpen&&!window.leafLoading);
    await page.evaluate(async()=>{
+    if(p.jobSkills.siegeMode!==1||p.jobSkills.fiveVolley!==1||p.jobSkills.heavyPierce!==undefined||p.jobSkills.bombArrow||p.jobSkills.fragmentBloom||p.jobSkills.lockOn||p.jobSkills.chargeShot||p.jobSkills.skyBomb||p.jobSkills.siegeMarch||advancementPoints()!==91)throw Error('Heavy archer free skills and SP');
+    for(const id of ['fragmentBloom','lockOn','chargeShot','skyBomb'])if(!learnJobSkill(id))throw Error('Learn Heavy archer '+id);
     const views=['front','side','walk','jump','rock','punch'];
     await Promise.all(heavyViews.map(view=>heavyArcherImage(view).decode()));
     const g=document.createElement('canvas').getContext('2d'),frames=[];
@@ -193,7 +195,7 @@ async function verify(executablePath) {
     }
     if(projectiles.at(-1).pierce!==Infinity)throw Error('Basic arrow piercing');
     action=null;cool=0;p.y=GROUND;p.vy=0;p.hp=maxHP();
-    if(p.jobSkills.heavyPierce!==1||!castJobSkill('siegeMode'))throw Error('Siege advancement');
+    if(p.jobSkills.siegeMode!==1||!castJobSkill('siegeMode'))throw Error('Siege advancement');
     const siegeCount=()=>projectiles.filter(r=>r.heavyArt==='siege-arrow').length;
     const siegeX=p.x;
     for(let i=0;i<110;i++)update(.02);
@@ -209,7 +211,15 @@ async function verify(executablePath) {
     if(!action?.waiting||action.elapsed!==0)throw Error('Siege auto reload');
     hit();if(action.waiting)throw Error('Second manual siege attack '+JSON.stringify({hp:p.hp,vy:p.vy,menuOpen,loading:window.leafLoading,started}));
     if(!castJobSkill('siegeMode')||skillLocksMovement())throw Error('Siege cancel');
-    for(const [held,stage,multiplier] of [[0,1,1.5],[1.499,1,1.5],[1.5,2,3],[2.999,2,3],[3,3,5]]){
+    // Charge shot remains usable from the existing siege stance with the 50% arrow bonus.
+    action=null;cool=0;jobCooldowns.chargeShot=0;p.mp=maxMP();
+    if(!castJobSkill('siegeMode'))throw Error('Siege before charge');
+    const siegeStance=action,projectileCount=projectiles.length;
+    if(!withScholarInput('KeyZ',()=>castJobSkill('chargeShot'))||action.resumeSiege!==siegeStance)throw Error('Charge in siege');
+    action.elapsed=3;releaseScholarInput('KeyZ');
+    if(projectiles.length!==projectileCount+1||Math.abs(projectiles.at(-1).amount-basicPower()*8*1.5)>.001)throw Error('Siege charge damage');
+    if(!castJobSkill('siegeMode'))throw Error('Cancel siege charge');
+    for(const [held,stage,multiplier] of [[0,1,1.5],[1.499,1,1.5],[1.5,2,5],[2.999,2,5],[3,3,8]]){
      action=null;cool=0;jobCooldowns.chargeShot=0;p.mp=maxMP();
      const source=stage===2?7:'KeyZ',count=projectiles.length;
      if(!withScholarInput(source,()=>castJobSkill('chargeShot')))throw Error('Charge start');
@@ -226,7 +236,7 @@ async function verify(executablePath) {
      if(projectiles.length!==count||!skillLocksMovement())throw Error('Charge hold');
      releaseScholarInput(source);releaseScholarInput(source);
      const arrow=projectiles.at(-1);
-     if(projectiles.length!==count+1||arrow.chargeStage!==stage||arrow.vx!==2520*arrow.dir||arrow.amount!==basicPower()*multiplier||arrow.pierce!==Infinity)throw Error('Charge release '+held);
+     if(projectiles.length!==count+1||arrow.chargeStage!==stage||arrow.vx!==2520*arrow.dir||Math.abs(arrow.amount-basicPower()*multiplier)>.001||arrow.pierce!==Infinity)throw Error('Charge release '+held);
     }
     action=null;
     const skyOrigin=p.x,skySlot=keyboardControl('skyBomb');
@@ -246,17 +256,26 @@ async function verify(executablePath) {
     mobs=[victim];
     advanceSkyBomb(shell,.99);if(victim.hp!==100000)throw Error('Early sky impact');
     advanceSkyBomb(shell,.011);const remaining=victim.hp;
-    advanceSkyBomb(shell,.1);if(remaining>=100000||victim.hp!==remaining)throw Error('Sky impact count');
+    advanceSkyBomb(shell,.1);if(Math.abs(remaining-(100000-basicPower()*10))>.001||victim.hp!==remaining)throw Error('Sky impact count or damage');
     mobs=oldTargets;projectiles=[];action=null;
     const oldPower=basicPower();
-    for(let level=1;level<=5;level++)if(!learnJobSkill('bombArrow'))throw Error('Learn bomb arrow');
+    for(let level=1;level<=14;level++)if(!learnJobSkill('bombArrow'))throw Error('Learn bomb arrow');
+    if(Math.abs(basicPower()/oldPower-1)>1e-7||!learnJobSkill('bombArrow'))throw Error('Bomb mastery only at max');
     if(Math.abs(basicPower()/oldPower-1.1)>1e-7)throw Error('Bomb mastery attack');
     bombChargeTime=0;bombReady=false;tickBombArrow(2.99);
     if(bombReady)throw Error('Bomb early');
     tickBombArrow(.01);
     if(!bombReady)throw Error('Bomb missing');
     applyHit({kind:'fiveVolley',dir:1});
-    if(projectiles.slice(-5).filter(r=>r.bombPower).length!==1||bombReady)throw Error('Bomb volley charge');
+    if(projectiles.slice(-5).filter(r=>r.bombPower).length!==1||bombReady||Math.abs(projectiles.slice(-5).find(r=>r.bombPower).bombPower-basicPower()*3.5)>.001)throw Error('Bomb volley charge');
+    for(const id of heavyPaidSkills)while(p.jobSkills[id]<JOB_SKILLS[id].max)if(!learnJobSkill(id))throw Error('Max Heavy skill '+id);
+    if(advancementPoints()!==0||heavySpent()!==91||learnJobSkill('siegeMarch'))throw Error('Heavy archer max SP or quest gate');
+    p.map=KING_WELCOME;p.x=WELCOME_MENTOR_X;
+    if(!talkSiegeMarchQuest()||p.siegeMarchQuest!==0||p.jobSkills.siegeMarch)throw Error('March quest acceptance');
+    p.map=CAPITAL_ROAD;
+    for(let i=0;i<siegeMarchQuestGoal;i++)recordSiegeMarchQuestKill();
+    p.map=KING_WELCOME;
+    if(!talkSiegeMarchQuest()||p.jobSkills.siegeMarch!==1||advancementPoints()!==0)throw Error('March quest reward/SP');
     save();const slot=readCharacterSlot(activeCharacterSlot,true);
     if(slot.p.secondJob!=='heavyArcher'||slot.p.equipment.weapon!=='longbow')throw Error('Heavy archer save');
    });

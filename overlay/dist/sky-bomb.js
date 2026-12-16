@@ -87,7 +87,7 @@ function skyFloor(x){
 function releaseSkyBomb(a){
  if(a.released)return;
  a.released=true;a.duration=.48;a.elapsed=0;
- shoot('arrow',a.dir,basicPower()*9,{skyBomb:true,age:0,life:3,targetX:a.targetX,
+ shoot('arrow',a.dir,basicPower()*heavyPercent('skyBomb',a.rank)/100,{skyBomb:true,age:0,life:3,targetX:a.targetX,
   targetY:skyFloor(a.targetX),fieldOrigin:true,x:p.x+a.dir*31,y:p.y-124,vx:0,vy:0});
  leafSound.play('heavyArrow');
 }

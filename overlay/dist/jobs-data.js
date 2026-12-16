@@ -92,6 +92,14 @@ function shadowPercent(id,rank){const [lo,hi]=shadowSkillRanges[id];return Math.
 function shadowEnchantSeconds(rank){return Math.round((5+5*shadowRankFraction('shadowEnchant',rank))*10)/10;}
 function shadowSplitCount(rank){return Number(rank)>=10?2:1;}
 const shadowLegionQuestGoal=20;
+const siegeMarchQuestGoal=20;
+// Heavy Archer coefficients used by both descriptions and the combat engine.
+const heavySkillRanges={fiveVolley:[100,200],fragmentBloom:[150,300],bloomFire:[30,50],lockOn:[150,300],chargeQuick:[150,450],chargeHalf:[500,750],chargeFull:[800,1100],skyBomb:[1000,1300],bombArrow:[200,350]};
+const heavySkillOwners={bloomFire:'fragmentBloom',chargeQuick:'chargeShot',chargeHalf:'chargeShot',chargeFull:'chargeShot'};
+const heavyLockBossPercent=800,siegeMarchPercent=3500;
+function heavyRankFraction(id,rank){return Math.max(0,Math.min(1,((Number(rank)||1)-1)/(JOB_SKILLS[id].max-1)));}
+function heavyPercent(id,rank=p.jobSkills?.[heavySkillOwners[id]||id]||1){const [lo,hi]=heavySkillRanges[id];return Math.round(lo+(hi-lo)*heavyRankFraction(heavySkillOwners[id]||id,rank));}
+function heavyBombSeconds(rank=p.jobSkills?.bombArrow||1){return Math.round((7-4*heavyRankFraction('bombArrow',rank))*10)/10;}
 // Shared Mechanic rank table for skill descriptions and actual summon damage.
 const mechanicSkillRanges={laserArm:[80,200],clockNest:[100,250],steamWalker:[150,300],masteryMobile:[5,20],airshipGun:[120,300],airshipBomb:[150,350],airshipLaser:[300,550],titanMissile:[80,150],titanShock:[250,450],titanLaser:[250,450],titanFinish:[800,1100]};
 const mechanicSkillOwners={masteryMobile:'machineMastery',airshipGun:'airship',airshipBomb:'airship',airshipLaser:'airship',titanMissile:'royalTitan',titanShock:'royalTitan',titanLaser:'royalTitan',titanFinish:'royalTitan'};
@@ -110,11 +118,11 @@ const JOB_SKILLS={
  spiralVolley:{name:'그림자 회전사격',icon:'shadow-archer/volley-icon',min:30,max:15,type:'active',mp:22,cd:9,desc:r=>'도약하며 두 바퀴 회전하고 회전당 추적 화살 20발을 발사합니다. 화살 한 발당 공격력 '+shadowPercent('spiralVolley',r)+'%. 그림자 화살 강화 중에는 그림자 화살 스킬과 동일한 수와 피해 비율로 분열합니다.'},
  shadowEnchant:{name:'그림자 화살',icon:'shadow-archer/shadow-arrow-icon',min:30,max:17,type:'active',mp:30,cd:15,desc:r=>shadowEnchantSeconds(r)+'초간 기본공격 또는 회전사격 화살이 명중하면 그림자 화살 '+shadowSplitCount(r)+'개가 다른 적을 추적합니다. 분열 화살 한 발은 원래 화살 피해의 '+shadowPercent('shadowEnchant',r)+'%. 10레벨부터 2개로 분열.'},
  blackShade:{name:'검은 그림자',icon:'shadow-archer/shade-icon',min:30,max:15,type:'passive',desc:r=>'강화 화살과 분열 화살이 명중할 때마다 대상에게 어둠 1스택. 5스택에서 그림자가 공격력 '+shadowPercent('blackShade',r)+'% 피해를 줍니다. 만렙 시 공격력 +10%.'},
- siegeMarch:{name:'공성 행진',icon:'heavy-archer/march-icon',min:40,max:1,type:'active',mp:60,cd:75,desc:()=>'거대한 황금 활을 소환합니다. 활을 통과한 화살이 거대해지며 전방의 적을 관통해 공격력 1800%의 피해를 줍니다.'},
- skyBomb:{name:'천공 폭격',icon:'heavy-archer/sky-bomb-icon',min:30,max:1,type:'active',mp:32,cd:24,desc:()=>'누른 채 좌우로 착탄점을 조준합니다. 손을 떼면 1초 후 폭탄 화살이 떨어져 넓은 범위에 공격력 900%의 피해를 줍니다.'},
- chargeShot:{name:'차지 샷',icon:'heavy-archer/charge-icon',min:30,max:1,type:'active',mp:15,cd:6,desc:()=>'키를 누르고 전방을 조준한 뒤 떼면 발사합니다. 즉시 150%, 1.5초 300%, 3초 500%의 관통 피해를 주며 완충 시 위층까지 닿습니다.'},
- fragmentBloom:{name:'파편 개화',icon:'heavy-archer/bloom-open',min:30,max:1,type:'active',mp:18,cd:10,desc:()=>'포물선의 정점에서 화살이 폭탄 6개로 갈라집니다. 폭탄마다 처음 닿은 지면에서 공격력 120%로 폭발하고 4초간 0.5초마다 30%의 화염 피해를 줍니다.'},
- lockOn:{name:'락온',icon:'heavy-archer/lock-on',min:30,max:1,type:'active',mp:16,cd:8,desc:()=>'가까운 적 최대 5마리를 조준하고 1초 뒤 표적마다 관통 화살을 발사합니다. 경로가 겹치면 화살마다 공격력 150% 피해를 줍니다.'},
+ siegeMarch:{name:'공성 행진',icon:'heavy-archer/march-icon',min:50,max:1,type:'active',questOnly:true,mp:60,cd:75,desc:()=>'Lv.50 새벽의 마중뜰 전직관 퀘스트 습득. 거대한 황금 활을 소환합니다. 활을 통과한 화살이 거대해지며 전방의 적을 관통해 공격력 '+siegeMarchPercent+'%의 피해를 줍니다.'},
+ skyBomb:{name:'천공 폭격',icon:'heavy-archer/sky-bomb-icon',min:48,max:15,type:'active',mp:150,cd:24,desc:r=>'누른 채 좌우로 착탄점을 조준합니다. 손을 떼면 1초 후 폭탄 화살이 떨어져 넓은 범위에 공격력 '+heavyPercent('skyBomb',r)+'%의 피해를 줍니다. 시즈모드 사용 가능(피해 +50%).'},
+ chargeShot:{name:'차지 샷',icon:'heavy-archer/charge-icon',min:45,max:15,type:'active',mp:120,cd:6,desc:r=>'키를 누르고 전방을 조준한 뒤 떼면 발사합니다. 즉시 '+heavyPercent('chargeQuick',r)+'%, 1.5초 '+heavyPercent('chargeHalf',r)+'%, 3초 '+heavyPercent('chargeFull',r)+'%의 관통 피해를 주며 완충 시 위층까지 닿습니다. 시즈모드 사용 가능(피해 +50%).'},
+ fragmentBloom:{name:'파편 개화',icon:'heavy-archer/bloom-open',min:35,max:15,type:'active',mp:50,cd:10,desc:r=>'포물선의 정점에서 화살이 폭탄 6개로 갈라집니다. 폭탄마다 처음 닿은 지면에서 공격력 '+heavyPercent('fragmentBloom',r)+'%로 폭발하고 4초간 0.5초마다 '+heavyPercent('bloomFire',r)+'%의 화염 피해를 줍니다.'},
+ lockOn:{name:'락온',icon:'heavy-archer/lock-on',min:40,max:15,type:'active',mp:100,cd:8,desc:r=>'가까운 적 최대 5마리를 조준하고 1초 뒤 표적마다 관통 화살을 발사합니다. 화살당 공격력 '+heavyPercent('lockOn',r)+'%, 보스에게는 화살당 '+heavyLockBossPercent+'%. 시즈모드 사용 가능(피해 +50%).'},
  machineMastery:{name:'정밀 기계공학',icon:'mechanic/machine-mastery-skill-icon',min:30,max:15,type:'passive',desc:r=>'자동조준 레이저 암·태엽새 공방·황동 비공선·로열 타이탄 유지시간 +'+mechanicMasterySeconds(r)+'초. 폭격 보행기관·무한궤도 라그나로크 피해량 +'+mechanicMobileBonus(r)+'%. 마스터 시에만 자신의 공격력 +10%.'},
  ragnarok:{name:'무한궤도 라그나로크',icon:'mechanic/ragnarok-skill-icon',min:50,max:1,type:'active',mp:250,cd:75,desc:()=>'황금 철로를 따라 전투 열차가 다섯 번 질주합니다. 충돌과 객차 무기로 적을 공격하고 마지막 급강하로 맵 전체에 피해를 줍니다. 정밀 기계공학의 이동형 피해 증가가 적용됩니다.'},
  royalTitan:{name:'로열 타이탄',icon:'mechanic/royal-titan-skill-icon',min:48,max:15,type:'active',mp:150,cd:35,desc:r=>'통통이가 타이탄으로 변신해 '+mechanicInstallSeconds('royalTitan',r)+'초간 자율 전투합니다. 0.5초마다 유도탄 3발(발당 '+mechanicPercent('titanMissile',r)+'%), 충격파 '+mechanicPercent('titanShock',r)+'%, 레이저 타격당 '+mechanicPercent('titanLaser',r)+'%. 재사용하거나 자율 전투 시간이 끝나면 즉시 마지막 총공격을 시작합니다. 3초간 집중 포격 총 '+mechanicPercent('titanFinish',r)+'% 피해를 주고 통통이로 돌아옵니다.'},
@@ -122,10 +130,9 @@ const JOB_SKILLS={
  steamWalker:{name:'폭격 보행기관',icon:'mechanic/steam-walker-skill-icon',min:40,max:15,type:'active',mp:80,cd:20,desc:r=>'거대한 증기 보행기관이 전방 맵 끝까지 걸으며 앞뒤로 폭탄을 2개씩, 한 번에 4개 흩뿌립니다. 폭탄마다 폭발 범위의 적에게 공격력 '+mechanicPercent('steamWalker',r)+'% 피해. 정밀 기계공학의 이동형 피해 증가가 적용됩니다.'},
  clockNest:{name:'태엽새 공방',icon:'mechanic/clock-nest-skill-icon',min:35,max:15,type:'active',mp:50,cd:12,desc:r=>'1초간 새집을 조립합니다. 완성 후 '+mechanicInstallSeconds('clockNest',r)+'초간 1.5초마다 태엽새 3마리가 날아가 적에게 닿으면 각각 공격력 '+mechanicPercent('clockNest',r)+'%로 폭발합니다.'},
  laserArm:{name:'자동조준 레이저 암',icon:'mechanic/laser-arm-skill-icon',min:30,max:16,type:'active',mp:25,cd:11,desc:r=>'전방에 기계팔을 설치합니다. 전개 후 '+mechanicInstallSeconds('laserArm',r)+'초간 0.8초마다 가까운 적을 자동 조준해 공격력 '+mechanicPercent('laserArm',r)+'%의 관통 레이저를 발사합니다.'},
- fiveVolley:{name:'오연사',icon:'heavy-archer/five-flash',min:30,max:1,type:'active',mp:8,cd:4,desc:()=>'전방의 가장 가까운 적을 향해 대형 관통 화살 다섯 발을 부채꼴로 발사합니다. 대상이 없으면 수평보다 10도 위를 겨눕니다. 한 발당 공격력 100%. 시즈모드에서도 사용할 수 있으며 전방의 가장 가까운 적을 조준해 한 발당 150% 피해를 줍니다.'},
- siegeMode:{name:'시즈모드',icon:'heavy-archer/siege-icon',min:30,max:1,type:'active',mp:0,cd:0,desc:()=>'장궁을 땅에 고정합니다. 기본공격을 누를 때마다 1.5초 동안 장전한 뒤 층과 관계없이 전방의 가장 가까운 적을 조준합니다. 같은 층이거나 대상이 없으면 수평 발사합니다. 시즈모드에서는 모든 화살 피해가 50% 증가합니다(대형 화살 450%). 한 발 발사 후 입력을 기다리며, 스킬을 다시 누르면 해제합니다.'},
- bombArrow:{name:'폭탄 화살',icon:'heavy-archer/bomb-arrow-2',min:30,max:5,type:'passive',desc:r=>(8-r)+'초마다 다음 화살 한 발이 충전됩니다. 첫 명중 시 공격력 '+(100+20*r)+'%의 범위 피해를 줍니다. 마스터 시 공격력 +10%.'},
- heavyPierce:{name:'관통 화살',icon:'heavy-archer/siege-icon',min:30,max:1,type:'passive',desc:()=>'헤비아처의 모든 화살이 경로에 있는 적을 관통합니다.'},
+ fiveVolley:{name:'오연사',icon:'heavy-archer/five-flash',min:30,max:17,type:'active',mp:30,cd:4,desc:r=>'전방의 가장 가까운 적을 향해 대형 관통 화살 다섯 발을 부채꼴로 발사합니다. 대상이 없으면 수평보다 10도 위를 겨눕니다. 한 발당 공격력 '+heavyPercent('fiveVolley',r)+'%. 시즈모드 사용 시 한 발당 '+(heavyPercent('fiveVolley',r)*1.5)+'% 피해를 줍니다.'},
+ siegeMode:{name:'시즈모드',icon:'heavy-archer/siege-icon',min:30,max:1,type:'active',freeSP:true,mp:0,cd:0,desc:()=>'전직 시 기본 습득. 패시브: 시즈모드 여부와 관계없이 모든 화살이 적을 관통합니다. 활성화: 장궁을 땅에 고정하고 기본공격마다 1.5초 동안 장전해 전방의 가장 가까운 적을 조준합니다. 시즈모드에서는 모든 화살 피해가 50% 증가합니다(대형 화살 450%). 다시 사용하면 해제합니다.'},
+ bombArrow:{name:'폭탄 화살',icon:'heavy-archer/bomb-arrow-2',min:30,max:15,type:'passive',desc:r=>heavyBombSeconds(r)+'초마다 다음 화살 한 발이 충전됩니다. 첫 명중 시 공격력 '+heavyPercent('bombArrow',r)+'%의 범위 피해를 줍니다. 마스터 시 공격력 +10%.'},
  shadowStep:{name:'그림자 걸음',icon:'shadow-archer/step-icon',min:30,max:1,type:'passive',desc:()=>'일반 점프 후 공중에서 점프를 한 번 더 누르면 그림자 발판을 딛고 다시 도약합니다.'},
  holyShard:{name:'성광의 파편',icon:'paladin/shard-icon',min:30,max:15,type:'passive',desc:r=>'스킬 적중 시 빛의 파편을 남긴다. 다음 스킬 적중 시 공격력 '+paladinPercent('holyShard',r)+'% 추가 피해. 최대 체력 +'+holyShardHP(r)+' · 마스터 시 공격력 +10%.'},
  holyOrb:{name:'성스러운 구슬',icon:'paladin/orb-icon',min:40,max:15,type:'active',mp:80,cd:14,desc:r=>'10초간 주변 적 최대 5마리를 추적해 0.5초마다 공격력 '+paladinPercent('holyOrb',r)+'% 피해. 범위 안의 성기사는 공격력·방어력 +'+paladinPercent('orbBuff',r)+'%.'},
@@ -280,7 +287,9 @@ function tickBladeDancer(dt){
 function machineMasteryRank(){return isMechanic()?Math.max(0,Math.min(JOB_SKILLS.machineMastery.max,Number(p.jobSkills?.machineMastery)||0)):0;}
 function mechanicInstallSeconds(id,rank=p.jobSkills?.[id]||1){const base=id==='laserArm'?mechanicLaserBaseSeconds(rank):10;return Math.round((base+mechanicMasterySeconds())*10)/10;}
 function isTanjiro(){return p.job==='water'&&p.secondJob==='tanjiro';}
-function advancementSkills(){if(isTanjiro())return ['waterWhirlpool','waterSeventh','waterBasin','slayerPride','waterRan','waterFlux','hinokamiEnbu'];if(isMechanic())return mechanicPaidSkills;if(isHeavyArcher())return ['siegeMode','fiveVolley','lockOn','fragmentBloom','chargeShot','skyBomb','heavyPierce','bombArrow','siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','holyRevelation','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function advancementSkills(){if(isTanjiro())return ['waterWhirlpool','waterSeventh','waterBasin','slayerPride','waterRan','waterFlux','hinokamiEnbu'];if(isMechanic())return mechanicPaidSkills;if(isHeavyArcher())return ['siegeMode',...heavyPaidSkills,'siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','holyRevelation','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+const heavyPaidSkills=['fiveVolley','bombArrow','fragmentBloom','lockOn','chargeShot','skyBomb'];
+function heavySpent(){return heavyPaidSkills.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills?.[id]||0)-(id==='fiveVolley'?1:0)),0);}
 const mechanicPaidSkills=['laserArm','machineMastery','clockNest','steamWalker','airship','royalTitan','ragnarok'];
 function mechanicSpent(){return mechanicPaidSkills.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills?.[id]||0)-(id==='laserArm'?1:0)),0);}
 const paladinPaidSkills=['holySword','holyShard','holyShield','holyOrb','gungnir','holyRevelation'];
@@ -294,7 +303,7 @@ function paladinSpent(){return paladinPaidSkills.reduce((sum,id)=>sum+Math.max(0
 function advancementPoints(){
  if(isTanjiro()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.slayerPride||0)-(p.jobSkills?.waterRan||0)-(p.jobSkills?.hinokamiEnbu||0));
  if(isMechanic())return Math.max(0,darkKnightBudget()-mechanicSpent());
- if(isHeavyArcher()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-(p.jobSkills?.bombArrow||0)-(p.jobSkills?.siegeMarch||0));
+ if(isHeavyArcher())return Math.max(0,darkKnightBudget()-heavySpent());
  if(isShadowArcher())return Math.max(0,darkKnightBudget()-shadowSpent());
  if(isDarkKnight())return Math.max(0,darkKnightBudget()-darkKnightSkills.reduce((sum,id)=>sum+(id==='abyssJudgment'?0:Math.max(0,(p.jobSkills?.[id]||0)-(id==='crossfire'?1:0))),0));
  if(isPaladin())return Math.max(0,darkKnightBudget()-paladinSpent());
@@ -346,9 +355,9 @@ function prideBonus(){
  const rank=isTanjiro()?p.jobSkills?.slayerPride:0;
  return rank?1+rank*.02+(p.prideStacks===10?.2:0):1;
 }
-function attackPowerMultiplier(){const rank=pistonRank();return prideBonus()*(machineMasteryRank()===JOB_SKILLS.machineMastery.max?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===5?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function attackPowerMultiplier(){const rank=pistonRank();return prideBonus()*(machineMasteryRank()===JOB_SKILLS.machineMastery.max?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===JOB_SKILLS.bombArrow.max?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
-function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;const oldShadowUltimate=isShadowArcher()&&p.level>=40&&Number(p.jobSkills?.shadowLegion)>0;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
+function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;const oldHeavyUltimate=isHeavyArcher()&&p.level>=40&&Number(p.jobSkills?.siegeMarch)>0;const oldShadowUltimate=isShadowArcher()&&p.level>=40&&Number(p.jobSkills?.shadowLegion)>0;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()){
  const maxSpiritRank=Math.max(0,1+Math.floor((p.level-JOB_SKILLS.spiritBomb.min)/2));
  p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
@@ -362,7 +371,17 @@ if(isMechanic()&&p.level>=30){
   p.jobSkills[id]=free+paid;available-=paid;
  }
 }
-if(isHeavyArcher()&&p.level>=30)Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,skyBomb:1});
+if(isHeavyArcher()&&p.level>=30){
+  p.jobSkills.siegeMode=1;
+  let available=darkKnightBudget();
+  for(const id of heavyPaidSkills){
+   const free=id==='fiveVolley'?1:0,paid=Math.min(Math.max(0,(p.jobSkills[id]||0)-free),available);
+   p.jobSkills[id]=free+paid;available-=paid;
+  }
+  // Preserve an ultimate legitimately unlocked under the previous rules.
+  if(oldHeavyUltimate)p.jobSkills.siegeMarch=1;
+  p.siegeMarchQuest=p.jobSkills.siegeMarch?null:p.level>=50&&p.siegeMarchQuest!=null?Math.max(0,Math.min(siegeMarchQuestGoal,Math.floor(Number(p.siegeMarchQuest)||0))):null;
+ }
 if(isShadowArcher()&&p.level>=30){
  p.jobSkills.shadowStep=1;
  let available=darkKnightBudget();

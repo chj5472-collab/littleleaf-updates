@@ -383,7 +383,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   if(p.vy!==0||p.hp<=0||p.equipment.weapon!=='longbow')return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
   action={kind:id,dir:p.dir,elapsed:0,duration:4.1,hit:true,cutin:true,wait:0,
-   originX:p.x,originY:p.y,power:basicPower()*18,targets:new Set(),resumeSiege:action};
+   originX:p.x,originY:p.y,power:basicPower()*siegeMarchPercent/100,targets:new Set(),resumeSiege:action?.kind==='siegeMode'?action:null};
   playUltimateCutin(action,'assets/heavy-archer/'+(custom.gender==='female'?'female':'male')+'-march.mp4');
   return true;
  }
@@ -391,21 +391,21 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   if(p.vy!==0||p.hp<=0)return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
   action={kind:id,dir:p.dir,source:scholarInput,elapsed:0,duration:Infinity,hit:true,
-   targetX:skyAimX(p.x+p.dir*W*.42,p.dir),resumeSiege:action?.kind==='siegeMode'?action:null};
+   rank,targetX:skyAimX(p.x+p.dir*W*.42,p.dir),resumeSiege:action?.kind==='siegeMode'?action:null};
   leafSound.play('pierceDraw');
   if(scholarInput==null)releaseSkyBomb(action);
   return true;
  }
  if(id==='chargeShot'){
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
-  action={kind:id,source:scholarInput,dir:p.dir,elapsed:0,startedAt:performance.now(),duration:Infinity,hit:true,resumeSiege:action?.kind==='siegeMode'?action:null};
+  action={kind:id,source:scholarInput,dir:p.dir,elapsed:0,startedAt:performance.now(),duration:Infinity,hit:true,rank,resumeSiege:action?.kind==='siegeMode'?action:null};
   leafSound.play('pierceDraw');
   if(scholarInput==null)releaseChargeShot(action);
   return true;
  }
  if(id==='fragmentBloom'){
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
-  action={kind:id,dir:p.dir,elapsed:0,duration:.76,impactAt:.48,hit:false,resumeSiege:action?.kind==='siegeMode'?action:null};
+  action={kind:id,dir:p.dir,elapsed:0,duration:.76,impactAt:.48,hit:false,rank,resumeSiege:action?.kind==='siegeMode'?action:null};
   leafSound.play('pierceDraw');return true;
  }
  if(id==='lockOn'){
@@ -414,13 +414,13 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   if(!targets.length){msg('조준할 적이 없어요.');return false;}
   const dir=Math.sign(targets[0].x-p.x)||p.dir;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
-  action={kind:id,dir,targets,elapsed:0,duration:1.24,impactAt:1,hit:false,resumeSiege:action?.kind==='siegeMode'?action:null};
+  action={kind:id,dir,targets,elapsed:0,duration:1.24,impactAt:1,hit:false,rank,resumeSiege:action?.kind==='siegeMode'?action:null};
   leafSound.play('pierceDraw');return true;
  }
  if(id==='fiveVolley'){
   if(!isHeavyArcher())return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
-  action={kind:id,dir:p.dir,elapsed:0,duration:.65,impactAt:.40,hit:false,resumeSiege:action?.kind==='siegeMode'?action:null};
+  action={kind:id,dir:p.dir,elapsed:0,duration:.65,impactAt:.40,hit:false,rank,resumeSiege:action?.kind==='siegeMode'?action:null};
   leafSound.play('pierceDraw');return true;
  }
  if(id==='siegeMode'){
@@ -728,11 +728,13 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  const timing=FIGHTER_TIMINGS[id];if(timing){Object.assign(action,timing);if(timing.motion)prepareFighterMotion(action);cool=timing.duration;}else cool=id==='qiWave'?0:.44;save();return true;}
 function addPlayerProjectile(shot){
  if(isHeavyArcher()&&(shot.kind==='arrow'||shot.kind==='piercing')){
-  shot.pierce=Infinity;
-  if(action?.kind==='siegeMode'||action?.resumeSiege)shot.amount*=1.5;
+  if(p.jobSkills?.siegeMode)shot.pierce=Infinity;
+  const siegeMultiplier=action?.kind==='siegeMode'||action?.resumeSiege?1.5:1;
+  shot.amount*=siegeMultiplier;
+  if(shot.lockBossAmount!=null)shot.lockBossAmount*=siegeMultiplier;
   if(bombReady&&p.jobSkills?.bombArrow){
    bombReady=false;bombChargeTime=0;
-   shot.bombPower=basicPower()*(1+.2*p.jobSkills.bombArrow)*(action?.kind==='siegeMode'||action?.resumeSiege?1.5:1);
+   shot.bombPower=basicPower()*heavyPercent('bombArrow')/100*siegeMultiplier;
   }
   shot.exitScreen=true;
   if(!shot.rainColumn&&!shot.lockRay)shot.forwardOrigin??=p.x;
@@ -1084,7 +1086,7 @@ function tickBombArrow(dt){
  if(!rank){bombReady=false;bombChargeTime=0;return;}
  if(bombReady)return;
  bombChargeTime+=dt;
- if(bombChargeTime+1e-8>=8-rank){bombReady=true;leafSound.play('bombCharge');}
+ if(bombChargeTime+1e-8>=heavyBombSeconds(rank)){bombReady=true;leafSound.play('bombCharge');}
 }
 function updateJobCombat(dt){
  if(p.prideRemaining>0){

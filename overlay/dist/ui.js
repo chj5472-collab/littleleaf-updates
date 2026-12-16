@@ -119,7 +119,7 @@ function chooseAdvancement(id){
   p.jobSkills.soulHarvest=0;
  }
  else if(isMechanic()){Object.assign(p.jobSkills,{laserArm:1,machineMastery:0,clockNest:0,steamWalker:0,airship:0,royalTitan:0,ragnarok:0});p.equipment={...p.equipment,weapon:'crossbow'};learnedQuickSkill('laserArm');}
- else if(isHeavyArcher()){Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,skyBomb:1,bombArrow:0});p.equipment={...p.equipment,weapon:'longbow'};}
+ else if(isHeavyArcher()){Object.assign(p.jobSkills,{siegeMode:1,fiveVolley:1,bombArrow:0,fragmentBloom:0,lockOn:0,chargeShot:0,skyBomb:0,siegeMarch:0});delete p.jobSkills.heavyPierce;p.siegeMarchQuest=null;p.equipment={...p.equipment,weapon:'longbow'};learnedQuickSkill('siegeMode');learnedQuickSkill('fiveVolley');}
  else if(isShadowArcher()){Object.assign(p.jobSkills,{shadowStep:1,shadowEnchant:1,blackShade:0,spiralVolley:0,abyssPiercer:0,crowStrike:0,moonHunt:0,shadowLegion:0});p.shadowLegionQuest=null;p.equipment={...p.equipment,weapon:'shortbow'};learnedQuickSkill('shadowEnchant');}
  else if(isPaladin()){Object.assign(p.jobSkills,{holySword:1,holyShard:0,holyShield:0,holyOrb:0,gungnir:0,holyRevelation:0,archangel:0});p.equipment={...p.equipment,weapon:'swordShield'};}
  else if(isBladeDancer()){Object.assign(p.jobSkills,{bladeFlurry:1,bladeRhythm:0,spiralDash:0,bladeRing:0,bladeStep:0,moonGlaive:0,hundredFlash:0});p.bladeStacks=0;p.bladeRhythmRemaining=0;p.spiralDebt=0;p.equipment={...p.equipment,weapon:'dualBlades'};}
@@ -588,7 +588,7 @@ $('touchSkillToggle').onclick=()=>{
   const art=controlArt(keyboardControl(id)),button=document.createElement('button'),img=document.createElement('img');
   img.src=art.icon;img.alt='';button.append(img,art.label);
   button.onclick=()=>{list.hidden=true;ACTIONS[keyboardControl(id)]?.();};
-  if(id==='constellation'||id==='skyBomb'){
+  if(id==='constellation'||id==='skyBomb'||id==='chargeShot'){
    button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);withScholarInput(e.pointerId,()=>castJobSkill(id));};
    button.onpointerup=button.onpointercancel=e=>{releaseScholarInput(e.pointerId);list.hidden=true;};
    button.onclick=e=>{if(e.detail===0){castJobSkill(id);list.hidden=true;}};
