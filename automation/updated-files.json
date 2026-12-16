@@ -241,12 +241,12 @@
   "dist/earth-barrage.js": "267faa3b985508ce0fae8b559277094696da655a55c6cfba623a1cc85f3e4751",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "52a350dea60a90153d2bb18ca5f8b5c4c5a5a0eedb62665833e4e06c7dd1e24d",
-  "dist/game.js": "ce017838b7a3fdc7cc61e2950febf1ad6542ddadcc33da66f8f68321e3fbc2ab",
+  "dist/game.js": "d9af3d5b9fb26b06e1be036a9bd3d6b93f71fdaaf7646cf4e105d64d8bd714a1",
   "dist/index.html": "1458141c34eb1ace88bf73cc2d6531aae50f4267241620375fa0818cf8225103",
-  "dist/jobs-data.js": "3cb640c4fd6bf0d8f4e06ebe66d426ad9900969fb617a56823efd0ae0900821f",
+  "dist/jobs-data.js": "59d1fe40609cb06044d7e433e3c57efbb4cce8b646f7ba75671514add17a8dfb",
   "dist/jobs.js": "47de68d3517d3897011cc4e04ce3db46f21e2f592b130aaf6ad4b3498c888cf6",
   "dist/lightning-judgment.js": "1e8e1dd76228c3f9cefcefa47ea8ad113cd943e56a61e420194d8625009bb128",
-  "dist/mage.js": "0976f424a58b81c3d1a8ce709b3583cea3c23178fb6b06151f35ac54c01ddff6",
+  "dist/mage.js": "49a2ba2f7ede3aab5f87b517a41504d40185289cb965279ef0fd3b739ff90474",
   "dist/season-crown.js": "14a86330d959d32d01d99e2a4efb5bafbb876dede6b34e6dab3bc78c0f7c9bd5",
   "dist/ui.js": "aff9cb029cd8c70b2fe647842dba357e82a459cf81eb46f4d81c3cd214e07a9f",
   "dist/assets/elemental-master/female-elementalVortex.webp": "EB0F105A712472D1FD486B377C01AD76E4EB4EED563086918AE1BD12DE8A77AF",
@@ -1050,5 +1050,8 @@
   "dist/assets/heavy-archer/charge-shot-skill-icon.webp": "63b25e89a5d677d5ac8f6af9cf06fccc2387caeeda61c0f707ac2ae6b2b2ca38",
   "dist/assets/heavy-archer/five-volley-skill-icon.webp": "fa624ada1e3c645b311e18b125e31fb1cdfcedef6307ad451f9a4edf2bcf0969",
   "dist/assets/heavy-archer/sky-bomb-skill-icon.webp": "ddf5e39bc08acece502599d420c42b352b271ca05eed4b4d6a790a5f11d7545d",
-  "dist/assets/heavy-archer/lock-on-skill-icon.webp": "cd78a9a60e33984148cde1e30ccb7b0466669cc46efd049726c5fd92f794cce5"
+  "dist/assets/heavy-archer/lock-on-skill-icon.webp": "cd78a9a60e33984148cde1e30ccb7b0466669cc46efd049726c5fd92f794cce5",
+  "dist/assets/elemental-master/fx-ember-bloom-0.webp": "3fffc6bf99249bd844f14beb5d13ac54c39a6926f11dc752ef56f1212ccdbd48",
+  "dist/assets/elemental-master/fx-ember-bloom-2.webp": "1609aa6ccabf2f2a6cdb4a85c08558157625b735faa0f6fe78b9e2f18b40cd52",
+  "dist/assets/elemental-master/fx-ember-bloom-1.webp": "d2e66a741359a3a393e12c1d34ec646408d0ec7d199246c6081a6e0552a8a207"
 }

@@ -224,7 +224,7 @@ Object.assign(JOB_SKILLS,{
  lightningJudgment:{name:'낙뢰 심판',icon:'elemental-master/icon-lightning-judgment',min:30,max:5,mp:36,cd:14,type:'active',desc:r=>'화면 안 최대 8마리의 머리 위 마법진에서 낙뢰 · 공격력 '+(260+48*r)+'% 피해 · 4초 감전 원소 상태 · 시전 중 이동 불가'},
  elementalVortex:{name:'원소의 용오름',icon:'elemental-master/icon-vortex',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'전방 십자 마법진에서 원소 파편 상승 · 최대 12마리에게 '+(80+20*r)+'% × 7타 후 거대한 원소 구체 낙하 '+(700+150*r)+'% · 적중 시 불·얼음·돌·감전 모두 부여 · 시전 중 이동 불가'},
  earthBarrage:{name:'대지 포화',icon:'elemental-master/icon-earth-barrage',min:30,max:5,mp:32,cd:12,type:'active',desc:r=>'등 뒤의 회전 마법진에서 전방으로 바위 연사 · 최대 6마리에게 8회까지 타격 · 타격당 공격력 '+(40+6*r)+'% · 4초 돌 상태 · 시전 중 이동 불가'},
- emberBloom:{name:'화염 개화',icon:'elemental-master/icon-bloom',min:30,max:5,mp:22,cd:7,type:'active',desc:r=>'전방의 불씨를 키워 주변 최대 8마리에게 파이어볼을 한 발씩 발사 · '+(105+18*r)+'% 피해와 3초 불 상태(점화)'},
+ emberBloom:{name:'화염 개화',icon:'elemental-master/icon-bloom',min:30,max:5,mp:22,cd:7,type:'active',desc:r=>'전방에 화염을 개화시켜 폭발 범위의 적에게 '+(105+18*r)+'% 피해와 3초 점화를 부여합니다. 동시에 주변 적을 자동 추적하는 파이어볼 8발을 발사합니다. 파이어볼마다 '+(105+18*r)+'% 피해와 3초 점화를 부여하며 대상이 적으면 여러 발이 같은 적을 추적합니다.'},
  crossfire:{name:'흑염십자참',icon:'dark-knight/crossfire-icon',min:30,max:17,mp:25,cd:3,type:'active',desc:r=>'전방으로 불타는 X자 검기를 날려 관통 · 공격력 '+darkSkillPercent('crossfire',r)+'%'},
  deadBolt:{name:'데드 볼트',min:30,max:5,mp:18,cd:4,type:'active',desc:r=>'철주먹으로 찌른 뒤 피스톤을 폭발시킨다. 직격 '+(70+8*r)+'% · 전방 폭발 '+(150+20*r)+'%'},
  homingMissile:{name:'호밍 미사일',min:30,max:5,mp:26,cd:9,type:'active',desc:r=>'0.1초마다 1발씩 12발 발사. 보스 우선 유도 · 발당 '+(34+6*r)+'% 피해 · 폭발당 최대 3마리.'},

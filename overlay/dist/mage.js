@@ -613,6 +613,80 @@ function elementBurstTargetPresent(m,dir=p.dir){
 function selectElementBurstTargets(){
  return elementalTargets(p.x,p.y,equippedWeapon().range,Infinity,m=>elementBurstTargetPresent(m));
 }
+// Flame Bloom: one 12-cell 400px animation, then eight independently steering shots.
+const emberBloomRadius=255,emberSeekRadius=650,emberSeekSpeed=680,emberSeekCount=8;
+function emberBloomBlastTargets(x,y){
+ return mobs.filter(m=>{
+  if(!m.alive)return false;
+  const height=monsterHitHeight(m),half=monsterHitHalfWidth(m,height);
+  const dx=Math.max(0,Math.abs(m.x-x)-half),dy=Math.max(0,m.y-height-y,y-m.y);
+  return Math.hypot(dx,dy)<=emberBloomRadius;
+ });
+}
+function emberSeekTargets(x,y){
+ const distance=m=>Math.hypot(m.x-x,elementAimY(m)-y);
+ return mobs.filter(m=>m.alive&&distance(m)<=emberSeekRadius).sort((a,b)=>distance(a)-distance(b));
+}
+function launchEmberSeekers(a){
+ const targets=emberSeekTargets(a.x,a.y);
+ for(let i=0;i<emberSeekCount;i++){
+  const angle=-Math.PI/2+i*Math.PI*2/emberSeekCount,spread=22;
+  queueElementFx({phase:'emberSeeking',x:a.x+Math.cos(angle)*spread,y:a.y+Math.sin(angle)*spread,
+   originX:a.x,originY:a.y,angle,travel:0,target:targets.length?targets[i%targets.length]:null,
+   amount:a.amount,dir:a.dir,index:i,trail:[],trailTime:0,hit:false},2.4);
+ }
+}
+function advanceEmberSeeker(f,dt){
+ if(f.hit||f.life<=0)return;
+ const step=Math.min(dt,f.life);
+ f.travel+=step;
+ if(!f.target?.alive||!mobs.includes(f.target)){
+  f.target=emberSeekTargets(f.originX,f.originY)[0]||null;
+ }
+ // Fan outward first; then turn continuously toward a living target, including vertically.
+ let distance=Infinity;
+ if(f.target&&f.travel>=.10){
+  const dx=f.target.x-f.x,dy=elementAimY(f.target)-f.y;
+  distance=Math.hypot(dx,dy);
+  const desired=Math.atan2(dy,dx),turn=Math.atan2(Math.sin(desired-f.angle),Math.cos(desired-f.angle));
+  const maxTurn=16*step;
+  f.angle=distance<120?desired:f.angle+Math.max(-maxTurn,Math.min(maxTurn,turn));
+ }
+ f.trailTime+=step;
+ if(f.trailTime>=.025){f.trailTime%=.025;f.trail.unshift({x:f.x,y:f.y,angle:f.angle});if(f.trail.length>5)f.trail.pop();}
+ const oldX=f.x,oldY=f.y,speed=f.travel<.10?400:emberSeekSpeed;
+ const travel=speed*step;
+ const reach=f.target&&f.travel>=.10&&distance<=travel;
+ f.x=reach?f.target.x:oldX+Math.cos(f.angle)*travel;
+ f.y=reach?elementAimY(f.target):oldY+Math.sin(f.angle)*travel;
+ if(f.target?.alive&&f.travel>=.10&&
+    (reach||segmentCrossesMonster(f.target,oldX,oldY,f.x,f.y,12,12))){
+  const m=f.target;f.hit=true;f.life=0;
+  damageMob(m,'emberBloom',Math.cos(f.angle)>=0?1:-1,f.amount,0,false,f.index*10);
+  if(m.alive)applyElementalStatus(m,'fire',f.amount);
+  queueElementFx({phase:'emberImpact',x:f.x,y:f.y},.20);
+  leafSound.play('elementSizzle');return;
+ }
+ // Even without a target, all eight fireballs visibly launch and fade out.
+ if(!f.target&&f.travel>=.8)f.life=0;
+}
+function drawEmberBloomFrame(frame,x,y){
+ const row=Math.floor(frame/4),col=frame%4,size=emberBloomRadius*2/.94;
+ const im=portraitLayer('fx-ember-bloom-'+row,'elemental-master');
+ if(!im?.complete||!im.naturalWidth)return;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(im,col*400,0,400,400,x-size/2,y-size/2,size,size);ctx.restore();
+}
+function drawEmberSeeker(f){
+ const frame=Math.floor(f.travel*16)%4;
+ ctx.save();
+ for(let i=f.trail.length-1;i>=0;i--){
+  const q=f.trail[i];ctx.globalAlpha=.30*(1-i/5);
+  drawMageSpellArt('fireball-flight',frame,q.x,q.y,42-i*4,q.angle);
+ }
+ ctx.restore();
+ drawMageSpellArt('fireball-flight',frame,f.x,f.y,74,f.angle);
+}
 function startElementSkill(a,target){
  if(a.kind==='elementalVortex'){beginElementalVortex(a,p.jobSkills.elementalVortex);return;}
  if(a.kind==='lightningJudgment'){startLightningJudgment(a,target);return;}
@@ -634,15 +708,15 @@ function releaseElementSkill(a,rank){
  if(a.kind==='glacierRain'){releaseGlacierRain(a,rank);return;}
  a.amount=basicPower()*(1.05+.18*rank);
  if(a.kind==='emberBloom'){
-  // Forward eruption: single radial blast, no homing fire projectiles.
-  const radius=255,targets=elementalTargets(a.x,a.y+45,radius,10);
-  queueElementFx({phase:'emberExplosion',x:a.x,y:a.y,radius},.72);
-  queueElementFx({phase:'emberScorch',x:a.x,y:a.y,radius},1.45);
+  // The visible blast and its circular hitbox share the same center.
+  const targets=emberBloomBlastTargets(a.x,a.y);
+  queueElementFx({phase:'emberExplosion',x:a.x,y:a.y},.72);
   leafSound.play('bloomVolley');leafSound.play('element-fire');
   for(const m of targets){
    damageMob(m,'emberBloom',a.dir,a.amount,0,false);
    if(m.alive)applyElementalStatus(m,'fire',a.amount);
   }
+  launchEmberSeekers(a);
   return;
  }
  // Snapshot each monster's own live ailments before any damage or death cleanup.
@@ -678,6 +752,7 @@ function glacierFallPosition(f,age){
  return {x:f.x-above*.76,y:f.y-above-f.size*.32,u};
 }
 function advanceElementFx(f,dt){
+ if(f.phase==='emberSeeking'){advanceEmberSeeker(f,dt);return;}
  if(advanceSeasonCrownFx(f,dt))return;
  if(advanceLightningJudgmentFx(f,dt))return;
  if(advanceEarthBarrageFx(f,dt))return;
@@ -723,48 +798,19 @@ function drawElementCast(a){
  if(a.kind==='earthBarrage'||a.kind==='lightningJudgment'||a.kind==='elementalVortex')return;
  if(a.hit)return;
  const t=Math.min(.999,a.elapsed/a.impactAt);
- if(a.kind==='emberBloom'){elementalArt('bloom',Math.floor(t*4),a.x,a.y,70+150*t);elementalArt('fire',Math.min(3,Math.floor(t*4)),a.x,a.y-42*t,72+175*t);return;}
+ if(a.kind==='emberBloom'){drawEmberBloomFrame(Math.min(5,Math.floor(t*6)),a.x,a.y);return;}
  for(const m of a.burstTargets||[])if(elementBurstTargetPresent(m,a.dir)){
   const elements=activeElementalElements(m);
   for(let i=0;i<elements.length;i++)elementalArt(elements[i],0,m.x+(i-(elements.length-1)/2)*34,elementAimY(m),42+t*18);
  }
 }
 function drawEmberExplosion(f,t){
- const blast=f.phase==='emberExplosion',r=f.radius||255;
- ctx.save();ctx.translate(f.x,f.y+45);ctx.imageSmoothingEnabled=false;
- if(blast){
-  const u=Math.min(1,t*2.2),fade=Math.max(0,1-t);
-  const glow=ctx.createRadialGradient(0,-38,1,0,-38,r*(.3+u*.7));
-  glow.addColorStop(0,'rgba(255,250,204,'+(.82*fade)+')');
-  glow.addColorStop(.24,'rgba(255,160,27,'+(.72*fade)+')');
-  glow.addColorStop(.7,'rgba(231,55,8,'+(.33*fade)+')');
-  glow.addColorStop(1,'rgba(231,55,8,0)');
-  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,-38,r*(.3+u*.7),0,Math.PI*2);ctx.fill();
-  for(let j=0;j<3;j++){
-   ctx.globalAlpha=fade*(1-j*.2);ctx.strokeStyle=['#fff2ad','#ffad2a','#e94a13'][j];
-   ctx.lineWidth=8-j*2;ctx.beginPath();ctx.ellipse(0,5,r*u*(.68+j*.16),26+u*(28+j*10),0,0,Math.PI*2);ctx.stroke();
-  }
-  ctx.globalAlpha=fade;
-  for(let i=0;i<13;i++){
-   const angle=i*Math.PI*2/13+Math.sin(i*5)*.14,rr=r*(.2+u*(.45+(i%4)*.09));
-   const x=Math.cos(angle)*rr,y=Math.sin(angle)*rr*.38-55*(1-u),h=(60+(i%5)*20)*(.6+.4*u);
-   ctx.fillStyle=['#fff3af','#ffaf25','#f45b16'][i%3];
-   ctx.beginPath();ctx.moveTo(x-18,y+14);ctx.quadraticCurveTo(x-20,y-h*.55,x+Math.sin(i*2)*12,y-h);ctx.quadraticCurveTo(x+21,y-h*.4,x+18,y+14);ctx.closePath();ctx.fill();
-  }
- }else{
-  ctx.globalAlpha=Math.max(0,(1-t)*.68);ctx.strokeStyle='#ff6b17';ctx.lineWidth=4*(1-t)+1;
-  ctx.beginPath();ctx.ellipse(0,7,r*.8,40,0,0,Math.PI*2);ctx.stroke();
-  for(let i=0;i<12;i++){
-   const a=i*2*Math.PI/12,rr=r*(.22+(i%4)*.18),x=Math.cos(a)*rr,y=Math.sin(a)*rr*.18;
-   ctx.fillStyle=i%2?'#ffb12a':'#e94b14';
-   ctx.beginPath();ctx.moveTo(x-9,y+5);ctx.lineTo(x+10,y+5);ctx.lineTo(x+2,y-15-13*Math.sin((t*4+i)*2)**2);ctx.fill();
-  }
- }
- ctx.restore();
- if(blast)elementalArt('bloom',4+Math.min(3,Math.floor(t*4)),f.x,f.y-25,210+r*t*.75);
+ drawEmberBloomFrame(6+Math.min(5,Math.floor(t*6)),f.x,f.y);
 }
 function drawElementFx(f,t){
- if(f.phase==='emberExplosion'||f.phase==='emberScorch')return drawEmberExplosion(f,t);
+ if(f.phase==='emberExplosion')return drawEmberExplosion(f,t);
+ if(f.phase==='emberSeeking')return drawEmberSeeker(f);
+ if(f.phase==='emberImpact')return drawMageSpellArt('fireball-impact',Math.min(3,Math.floor(t*4)),f.x,f.y,88);
  if(drawSeasonCrownFx(f,t))return;
  if(drawLightningJudgmentFx(f,t))return;
  if(drawEarthBarrageFx(f,t))return;

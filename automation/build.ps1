@@ -67,6 +67,7 @@ foreach ($entry in $manifest.GetEnumerator()) {
 & node.exe automation/test-lightning-judgment.cjs game/dist
 & node.exe automation/test-lightning-audio.cjs game/dist/audio.js
 & node.exe automation/test-elemental-reactions.cjs game/dist
+& node.exe automation/test-ember-bloom.cjs game/dist
 & node.exe automation/test-elemental-vortex.cjs game/dist
 & node.exe automation/test-vortex-audio.cjs game/dist/audio.js
 & node.exe automation/test-druid.cjs game/dist
