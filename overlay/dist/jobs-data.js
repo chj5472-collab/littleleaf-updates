@@ -182,14 +182,14 @@ JOB_SKILLS.waterSeventh={name:'물방울 파문 찌르기',min:30,max:1,type:'ac
 JOB_SKILLS.waterWhirlpool={name:'비틀린 소용돌이',min:30,max:1,type:'active',mp:24,cd:6,desc:()=>'물의 호흡 제6형 · 몸을 감싸던 회오리를 전방으로 멀리 발사 · 타격당 공격력 200%, 대상당 최대 4회'};
 Object.assign(JOB_SKILLS,{waterSurface:{name:'수면 베기',min:10,max:5,type:'active',mp:12,cd:1.5,desc:r=>'전방 최대 2마리를 각각 2회 베기'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterSurface',r)*100)+'%'},waterWheel:{name:'물방아',min:12,max:4,type:'active',mp:16,cd:3,desc:r=>'앞으로 도약하며 주변을 3회 베기'+' · 타격당 공격력 '+Math.round(wheelHitMultiplier(r)*100)+'%'},waterDance:{name:'굽이춤',min:16,max:4,type:'active',mp:22,cd:4,desc:r=>'가까운 적에게 순보하며 3회 베기 · 한 적에게는 좌우 교차'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterDance',r)*100)+'%'},waterTide:{name:'들이찬 파도',min:20,max:4,type:'active',mp:28,cd:5,desc:r=>'짧게 돌진해 발도하고 화면 절반을 휩쓰는 파도로 4회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterTide',r)*100)+'%'},waterRain:{name:'가뭄의 단비',min:25,max:4,type:'active',mp:35,cd:7,desc:r=>'화면 안에서 현재 체력이 가장 높은 적에게 순간이동 · 검이 지나가는 경로 위아래의 적을 최대 5마리까지 멈추고 착지 후 1회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterRain',r)*100)+'%'}});
 Object.assign(JOB_SKILLS,{
- broomFlight:{name:'빗자루 타기',icon:'scholar/flight-icon',min:30,max:1,mp:0,cd:.4,type:'active',desc:()=>'빗자루를 타고 상하좌우로 비행합니다. 다시 사용하면 내려옵니다.'},
- lastWish:{name:'마지막 별의 소원',icon:'scholar/wish-icon',min:30,max:1,mp:60,cd:60,type:'active',desc:()=>'유성우가 주변 적을 여섯 차례 타격하고, 소원별이 보스를 우선해 내려앉은 자리에 새벽빛이 폭발합니다.'},
- starWhale:{name:'별고래 도약',icon:'scholar/whale-icon',min:30,max:1,mp:40,cd:16,type:'active',desc:()=>'별고래가 수면으로 돌아올 때 범위 안의 적에게 공격력 650% 피해를 한 번 줍니다.'},
- scholarFairy:{name:'별빛 요정 소환',icon:'scholar/fairy-icon',min:30,max:1,mp:30,cd:0,type:'active',desc:()=>'다시 사용하면 해제합니다. 요정의 스킬 시전 시 해당 스킬 MP의 70%를 소모합니다. 3초마다 무작위 공격 마법을 70% 크기·범위·피해로 사용하고, 보스를 우선하며 별도의 꼬리별을 모읍니다.'},
- meteorChalk:{name:'유성 분필',icon:'scholar/meteor-chalk-fx-icon',min:30,max:1,mp:18,cd:12,type:'active',desc:()=>'자동 탑승 후 2초간 이동 경로를 그립니다. 완성된 선이 10초 동안 남아 1.5초마다 연쇄 폭발합니다.'},
- giantStar:{name:'거대 별 투척',icon:'scholar/giant-fx-icon',min:30,max:1,mp:24,cd:10,type:'active',desc:()=>'맵 끝까지 S자로 날아가는 별을 던집니다. 접촉 중 0.2초마다 타격하며 0.5초마다 유성별 3개가 적을 추적합니다. 보스가 있으면 모두 보스를 노립니다.'},
- tailStar:{name:'꼬리별',icon:'scholar/tailstar-icon',min:30,max:5,type:'passive',desc:r=>'별자리 잇기로 연결한 적 수보다 하나 적은 꼬리별을 모읍니다. 최대 '+r+'개. 기본공격 시 범위 안에 보스가 있으면 모든 꼬리별이 같은 보스를 추적하며 별마다 기본 별탄 피해의 60%를 줍니다.'+(r===5?' 꼬리별 5개가 모이면 자동으로 발사합니다.':'')},
- constellation:{name:'별자리 잇기',icon:'scholar/constellation-icon',min:30,max:1,mp:12,cd:5,type:'active',desc:()=>'주변 적 3명을 별로 연결해 공격력 160%로 폭발시킵니다. 0.4초마다 대상이 늘어 최대 2초에 8명을 연결합니다.'},
+ broomFlight:{name:'빗자루 타기',icon:'scholar/flight-icon',min:30,max:1,freeSP:true,mp:0,cd:.4,type:'active',desc:()=>'빗자루를 타고 상하좌우로 비행합니다. 다시 사용하면 내려옵니다.'},
+ lastWish:{name:'마지막 별의 소원',icon:'scholar/wish-icon',min:50,max:1,mp:250,cd:60,type:'active',freeSP:true,desc:r=>'유성우가 0.5초마다 공격력 300%로 6회 타격합니다. 보스를 우선해 내려오는 소원별의 마지막 폭발은 공격력 1800%.'},
+ starWhale:{name:'별고래 도약',icon:'scholar/whale-icon',min:48,max:15,mp:150,cd:16,type:'active',desc:r=>'별고래가 수면으로 돌아올 때 범위 안의 적을 3회 타격 · 타격당 공격력 '+scholarPercent("starWhale",r)+'%'},
+ scholarFairy:{name:'별빛 요정 소환',icon:'scholar/fairy-icon',min:45,max:15,mp:0,cd:0,type:'active',desc:r=>'온오프 스킬 · 3초마다 배운 공격 마법을 무작위로 시전합니다. 해당 마법 MP의 '+scholarPercent("scholarFairy",r)+'% 소모 · 크기·범위·피해 70% · 보스 우선 · 꼬리별 별도 수집'},
+ meteorChalk:{name:'유성 분필',icon:'scholar/meteor-chalk-fx-icon',min:33,max:20,mp:50,cd:12,type:'active',desc:r=>'빗자루에 탑승해 3초간 이동 경로를 그립니다. 10초간 1초마다 연쇄 폭발 · 공격력 '+scholarPercent("meteorChalk",r)+'%'},
+ giantStar:{name:'샤이닝 스타',icon:'scholar/giant-fx-icon',min:40,max:20,mp:80,cd:10,type:'active',desc:r=>'S자로 날아가며 0.2초마다 공격력 '+scholarPercent("giantStar",r)+'% 피해 · 0.5초마다 보스 우선 추적 유성별 3개, 각각 '+scholarPercent("giantMeteor",r)+'%'},
+ tailStar:{name:'꼬리별',icon:'scholar/tailstar-icon',min:35,max:5,type:'passive',desc:r=>'연결한 적 수보다 하나 적은 꼬리별을 최대 '+r+'개 모읍니다. 기본 공격 시 보스 우선 추적 · 별마다 기본 별탄 피해의 '+scholarPercent("tailStar",r)+'%. 마스터 시 5개 자동 발사, 최대 MP +500, 공격력 +10%.'},
+ constellation:{name:'별자리 잇기',icon:'scholar/constellation-icon',min:30,max:17,mp:35,cd:3,type:'active',desc:r=>'주변 적 3마리부터 0.4초마다 한 마리씩 최대 '+scholarTargetCap(r)+'마리 연결 · 공격력 '+scholarPercent("constellation",r)+'%'},
  druidLinkBeam:{name:'태양꽃 광선',icon:'druid/skill-icons/druidLinkBeam',min:30,max:17,mp:25,cd:5,type:'active',desc:r=>'전방에 거대한 노란 꽃 소환 · 서로 다른 적을 우선하는 광선 3발 연사 · 첫 적 관통 후 두 번째 적에 닿으면 둘을 3초간 연결 · 각 적중 공격력 '+druidPercent('druidLinkBeam',r)+'% · 연결된 두 적에게 0.4초마다 각각 '+druidPercent('druidLinkTick',r)+'% 지속 피해 · 시전 중 이동 불가'},
  druidGarden:{name:'생명의 정원',icon:'druid/skill-icons/druidGarden',min:32,max:15,type:'passive',desc:r=>'5초마다 씨앗 '+druidGardenSeedCount(r)+'개 · 씨앗과 꽃 최대 '+druidGardenCapacity(r)+'개 · 최대 MP +'+druidGardenMP(r)+' · 처치한 몬스터의 비료를 주변 600 범위에서 자동 흡수해 개화 · 꽃은 15초 동안 주변 720 범위의 적에게 1초마다 공격력 '+druidPercent('druidGarden',r)+'% 광선 · 보스 전투 중 5초마다 비료 3개 추가 · 비료 15초 유지 · 맵 이동 시 정원 초기화'},
  druidThorn:{name:'가시 식물 소환',icon:'druid/skill-icons/druidThorn',min:35,max:15,mp:50,cd:6,type:'active',desc:r=>'20초간 가시 식물 소환 · 최대 3개 · 2초마다 한 적에게 가시 3연발 · 가시당 공격력 '+druidPercent('druidThorn',r)+'%'},
@@ -275,8 +275,28 @@ function initElementalRanks(){
   p.jobSkills[id]=free+paid;available-=paid;
  }
 }
-const scholarBasics=['broomFlight','constellation','meteorChalk','giantStar','scholarFairy','starWhale','lastWish'];
-const scholarSkills=[...scholarBasics,'tailStar'];
+const scholarPaid=['constellation','meteorChalk','tailStar','giantStar','scholarFairy','starWhale'];
+const scholarRanges={constellation:[150,300],meteorChalk:[200,400],tailStar:[50,150],giantStar:[100,250],giantMeteor:[200,400],scholarFairy:[100,70],starWhale:[300,500]};
+function scholarFraction(id,r=p.jobSkills?.[id]){
+ const max=JOB_SKILLS[id].max;
+ return (Math.min(max,Math.max(1,r||1))-1)/(max-1);
+}
+function scholarPercent(id,r){
+ const [lo,hi]=scholarRanges[id];
+ return Math.round(lo+(hi-lo)*scholarFraction(id==='giantMeteor'?'giantStar':id,r));
+}
+function scholarTargetCap(r){return 5+Math.floor(3*scholarFraction('constellation',r));}
+function tailMastered(){return isScholar()&&p.jobSkills?.tailStar===JOB_SKILLS.tailStar.max;}
+function initScholarRanks(){
+ p.jobSkills.broomFlight=1;
+ let left=darkKnightBudget();
+ for(const id of scholarPaid){
+  const free=id==='constellation'?1:0;
+  const paid=Math.min(left,Math.max(0,(p.jobSkills[id]||0)-free));
+  p.jobSkills[id]=paid+free;left-=paid;
+ }
+}
+const scholarSkills=['broomFlight',...scholarPaid,'lastWish'];
 const druidPaidSkills=['druidLinkBeam','druidGarden','druidThorn','druidBond','druidRafflesia','druidRain','druidSun'];
 const druidSkills=[...druidPaidSkills,'druidWorldTree'];
 const druidSkillRanges={druidLinkBeam:[100,200],druidLinkTick:[25,50],druidGarden:[80,150],druidThorn:[70,120],druidRafflesia:[100,200],druidSun:[85,150]};
@@ -347,7 +367,7 @@ function advancementPoints(){
  if(isBladeDancer())return Math.max(0,darkKnightBudget()-bladeSpent());
  if(isElementalMaster())return Math.max(0,darkKnightBudget()-elementalSpent());
  if(isYokai()&&p.level>=30)return Math.max(0,1+3*(p.level-30)-yokaiSkills.reduce((spent,id)=>spent+(id==='foxGather'?0:p.jobSkills?.[id]||0),0));
- if(isScholar()&&p.level>=30)return Math.max(0,Math.min(5,1+3*(p.level-30))-(p.jobSkills?.tailStar||0));
+ if(isScholar()&&p.level>=30)return Math.max(0,darkKnightBudget()-scholarPaid.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills[id]||0)-(id==='constellation'?1:0)),0));
  if(isQiMaster())return qiPoints();
  if((!isWildcard()&&!isBreaker()&&!isDarkKnight()&&!isElementalMaster()&&!isDruid())||p.level<30)return 0;
  return 1+3*(Math.min(qiMasteryLevel,p.level)-30)-advancementSkills().reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0);
@@ -393,7 +413,7 @@ function prideBonus(){
  const rank=isTanjiro()?p.jobSkills?.slayerPride:0;
  return rank?1+rank*.02+(p.prideStacks===10?.2:0):1;
 }
-function attackPowerMultiplier(){const rank=pistonRank();return prideBonus()*(machineMasteryRank()===JOB_SKILLS.machineMastery.max?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===JOB_SKILLS.bombArrow.max?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===JOB_SKILLS.druidBond.max?1.1:1)*(1+seasonCrownAttackBonus()/100)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function attackPowerMultiplier(){const rank=pistonRank();return (tailMastered()?1.1:1)*prideBonus()*(machineMasteryRank()===JOB_SKILLS.machineMastery.max?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===JOB_SKILLS.bombArrow.max?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===JOB_SKILLS.druidBond.max?1.1:1)*(1+seasonCrownAttackBonus()/100)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
 function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;const oldHeavyUltimate=isHeavyArcher()&&p.level>=40&&Number(p.jobSkills?.siegeMarch)>0;const oldShadowUltimate=isShadowArcher()&&p.level>=40&&Number(p.jobSkills?.shadowLegion)>0;const legacyDruidDew=isDruid()?Math.max(0,Math.floor(Number(p.jobSkills?.druidDew)||0)):0;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()){
@@ -458,7 +478,7 @@ if(isBladeDancer()&&p.level>=30){
  p.bladeStacks=0;p.bladeRhythmRemaining=0;p.spiralDebt=0;
 }
 if(isYokai()&&p.level>=30)p.jobSkills.foxGather=1;
-if(isScholar()&&p.level>=30)for(const id of scholarBasics)p.jobSkills[id]=1;
+if(isScholar()&&p.level>=30)initScholarRanks();
 if(isScholar()&&p.equipment?.weapon)p.equipment.weapon='broom';
 // Keep an explicitly empty weapon slot; restore any equipped yokai weapon as its orb.
 if(isYokai()&&p.equipment?.weapon)p.equipment.weapon='orb';

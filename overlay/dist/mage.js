@@ -862,7 +862,7 @@ function withScholarInput(source,perform){
 }
 function constellationPoint(m){return {x:m.x,y:m.y-monsterHitHeight(m)*.5};}
 function markConstellation(a){
- const limit=Math.min(8,3+Math.floor((a.elapsed+.00001)/.4));
+ const limit=Math.min(scholarTargetCap(),3+Math.floor((a.elapsed+.00001)/.4));
  const distance=m=>{const q=constellationPoint(m);return Math.hypot(q.x-p.x,q.y-p.y+52);};
  const available=mobs.filter(m=>m.alive&&distance(m)<=620).sort((m,n)=>distance(m)-distance(n));
  const kept=a.targets.filter(m=>available.includes(m));
@@ -873,7 +873,7 @@ function markConstellation(a){
 function releaseConstellation(a){
  if(!a||a.kind!=='constellation'||a.released)return;
  markConstellation(a);a.released=true;a.elapsed=0;a.duration=.50;
- constellationTrails.push({age:0,hit:false,points:a.targets.map(m=>({...constellationPoint(m),m})),amount:basicPower()*1.6,dir:a.dir});
+ constellationTrails.push({age:0,hit:false,points:a.targets.map(m=>({...constellationPoint(m),m})),amount:basicPower()*scholarPercent('constellation')/100,dir:a.dir});
  leafSound.play('scholarLink');
 }
 function releaseScholarInput(source){
@@ -895,7 +895,7 @@ function startScholarSkill(id){
   summonScholarFairy();
  }else if(id==='meteorChalk'){
   if(!scholarFlight){scholarFlight=true;p.vy=0;p.y=Math.max(55,p.y-14);leafSound.play('scholarLift');}
-  action={kind:id,dir:p.dir,elapsed:0,duration:2,hit:true};
+  action={kind:id,dir:p.dir,elapsed:0,duration:3,hit:true};
   chalkLines.push({points:[chalkTip(0)],age:0,pulse:0,next:0,hits:new Set(),power:basicPower()});
   leafSound.play('chalkWrite');
  }else if(id==='giantStar'){
@@ -997,7 +997,7 @@ function launchTailStars(amount){
  const candidates=boss?[boss]:available.map(m=>({m,key:Math.random()}))
   .sort((a,b)=>a.key-b.key).map(entry=>entry.m);
  if(!candidates.length)return;
- tailFollowers.forEach((s,i)=>tailShots.push({...s,target:candidates[i%candidates.length],age:-.045*i,angle:-Math.PI/2,amount:amount*.6}));
+ tailFollowers.forEach((s,i)=>tailShots.push({...s,target:candidates[i%candidates.length],age:-.045*i,angle:-Math.PI/2,amount:amount*scholarPercent('tailStar')/100}));
  tailFollowers=[];leafSound.play('tailLaunch');
 }
 function tickTailStars(dt){
@@ -1065,30 +1065,30 @@ function giantTargets(x,y,scale=1){
 }
 function tickChalk(line,dt){
  line.age+=dt;
- if(line.age<=2+dt&&(line.owner?line.owner===fairy&&fairy.line===line:action?.kind==='meteorChalk')){
-  const point=line.owner?{x:line.owner.x,y:line.owner.y}:chalkTip(Math.min(2,line.age)),last=line.points.at(-1);
+ if(line.age<=3+dt&&(line.owner?line.owner===fairy&&fairy.line===line:action?.kind==='meteorChalk')){
+  const point=line.owner?{x:line.owner.x,y:line.owner.y}:chalkTip(Math.min(3,line.age)),last=line.points.at(-1);
   if(Math.hypot(point.x-last.x,point.y-last.y)>=14)line.points.push({...point,scale:line.scale});
  }
- const pulse=Math.min(6,Math.floor((line.age-2+.000001)/1.5));
+ const pulse=Math.min(10,Math.floor(line.age-3+.000001));
  if(pulse<1)return;
  if(pulse>line.pulse){line.pulse=pulse;line.next=0;line.hits.clear();leafSound.play('chalkChain');}
- const progress=Math.min(1,(line.age-2-pulse*1.5+.000001)/.39);
+ const progress=Math.min(1,(line.age-3-pulse+.000001)/.39);
  const end=Math.min(line.points.length,1+Math.floor(progress*(line.points.length-1)));
  while(line.next<end){
   const q=line.points[line.next++];spellBursts.push({...q,age:0,kind:'chalk',scale:line.scale});
   for(const m of mobs)if(m.alive&&!line.hits.has(m)&&segmentCrossesMonster(m,q.x,q.y,q.x,q.y,26*(line.scale||1),26*(line.scale||1))){
-   line.hits.add(m);damageMob(m,'meteorChalk',Math.sign(m.x-p.x)||p.dir,line.power*.85,0,false);
+   line.hits.add(m);damageMob(m,'meteorChalk',Math.sign(m.x-p.x)||p.dir,line.power*scholarPercent('meteorChalk')/100,0,false);
   }
  }
 }
 function tickScholarSpells(dt){
  for(const line of chalkLines)tickChalk(line,dt);
- chalkLines=chalkLines.filter(line=>line.age<12);
+ chalkLines=chalkLines.filter(line=>line.age<13.4);
  for(const s of giantStars){
   const oldX=s.x,oldY=s.y;s.age+=dt;s.x+=s.dir*135*dt;s.y=s.originY-58*(s.scale||1)*Math.sin(s.age*1.75);
   let impact=false;
   for(const m of mobs)if(m.alive&&s.age+.000001>=(s.contacts.get(m)||0)&&segmentCrossesMonster(m,oldX,oldY,s.x,s.y,66*(s.scale||1),60*(s.scale||1))){
-   damageMob(m,'giantStar',s.dir,s.power*.55,0,false);s.contacts.set(m,s.age+.2);
+   damageMob(m,'giantStar',s.dir,s.power*scholarPercent('giantStar')/100,0,false);s.contacts.set(m,s.age+.2);
    spellBursts.push({...constellationPoint(m),age:0,kind:'contact',scale:s.scale});impact=true;
   }
   if(impact)leafSound.play('giantContact');
@@ -1096,7 +1096,7 @@ function tickScholarSpells(dt){
   if(volley>s.volley){
    s.volley=volley;const pool=giantTargets(s.x,s.y,s.scale);
    if(pool.length){
-    for(let i=0;i<3;i++)giantShots.push({...satelliteAt(s,i),scale:s.scale,target:pool[(volley+i)%pool.length],age:0,angle:s.dir<0?Math.PI:0,power:s.power*.4});
+    for(let i=0;i<3;i++)giantShots.push({...satelliteAt(s,i),scale:s.scale,target:pool[(volley+i)%pool.length],age:0,angle:s.dir<0?Math.PI:0,power:s.power*scholarPercent('giantMeteor')/100});
     leafSound.play('giantVolley');
    }
   }
@@ -1127,11 +1127,11 @@ function drawScholarSpells(){
  }
  const frame=Math.floor(time*9)%4;
  for(const line of chalkLines){
-  ctx.save();ctx.globalAlpha=Math.min(1,(12-line.age)*4);ctx.beginPath();
+  ctx.save();ctx.globalAlpha=Math.min(1,(13.4-line.age)*4);ctx.beginPath();
   line.points.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));
   ctx.lineWidth=5*(line.scale||1);ctx.strokeStyle='#7353ad';ctx.stroke();ctx.lineWidth=2*(line.scale||1);ctx.strokeStyle='#d1c2ff';ctx.stroke();
   line.points.forEach((q,i)=>{if(i%3===0)stamp(true,1,(i+frame)%4,q,25);});
-  if(line.age<2)stamp(true,0,frame,line.points.at(-1),33);ctx.restore();
+  if(line.age<3)stamp(true,0,frame,line.points.at(-1),33);ctx.restore();
  }
  if(action?.kind==='giantStar'&&!action.thrown)stamp(false,0,frame,{x:p.x+action.dir*38,y:p.y-68},24+action.elapsed*210);
  for(const s of giantStars){
@@ -1163,11 +1163,12 @@ function fairyVolley(f,pool){
  if(!f.stock.length||!pool.length)return;
  const boss=pool.find(m=>m.king);
  const targets=boss?[boss]:pool.map(m=>({m,key:Math.random()})).sort((a,b)=>a.key-b.key).map(e=>e.m);
- f.stock.forEach((s,i)=>tailShots.push({...s,target:targets[i%targets.length],age:-i*.045,angle:0,amount:damage('basic')*.6*fairyScale,scale:fairyScale,fairyShot:true}));
+ f.stock.forEach((s,i)=>tailShots.push({...s,target:targets[i%targets.length],age:-i*.045,angle:0,amount:damage('basic')*scholarPercent('tailStar')/100*fairyScale,scale:fairyScale,fairyShot:true}));
  f.stock=[];leafSound.play('tailLaunch');
 }
 function rollFairySpell(f){
- const spells=['constellation','meteorChalk','giantStar','starWhale'];
+ const spells=['constellation','meteorChalk','giantStar','starWhale'].filter(id=>p.jobSkills[id]>0);
+ if(!spells.length)return;
  const id=spells[Math.floor(Math.random()*spells.length)];
  if(id==='meteorChalk'){f.pending=true;return;}
  const targets=fairyTargets(f,(id==='constellation'?620:id==='starWhale'?540:WORLD)*fairyScale);
@@ -1176,8 +1177,8 @@ function rollFairySpell(f){
  if(id==='starWhale'){
   startStarWhale(target.x,target.y,f.dir,fairyScale);
  }else if(id==='constellation'){
-  const points=targets.slice(0,8).map(m=>({...constellationPoint(m),m,scale:fairyScale}));
-  constellationTrails.push({owner:f,scale:fairyScale,age:0,hit:false,points,amount:basicPower()*1.6*fairyScale,dir:f.dir});
+  const points=targets.slice(0,scholarTargetCap()).map(m=>({...constellationPoint(m),m,scale:fairyScale}));
+  constellationTrails.push({owner:f,scale:fairyScale,age:0,hit:false,points,amount:basicPower()*scholarPercent('constellation')/100*fairyScale,dir:f.dir});
   leafSound.play('scholarLink');
  }else{
   const x=f.x,y=f.y;
@@ -1196,11 +1197,11 @@ function tickFairy(dt){
   fairyPortals.push({x:f.x,y:f.y,age:0,row:1});f.warpUntil=f.age+.4;leafSound.play('fairyWarp');
  }
  const enemies=fairyTargets(f,850),target=enemies[0];
- if(f.age+.000001>=f.nextCast){
+ if(f.line&&f.line.age+1e-6>=3)f.line=null;
+ if(!f.line&&f.age+.000001>=f.nextCast){
   f.nextCast+=3;
   if(target){f.pending=false;rollFairySpell(f);}
  }
- if(f.line&&f.line.age>=2)f.line=null;
  if(f.line){
   const a=f.line.age;moveFairy(f,f.line.cx+f.line.dir*(a-.8)*72,f.line.cy+18*Math.sin(a*5),dt);
  }else if(target){
@@ -1245,23 +1246,25 @@ function dismissScholarFairy(){
  leafSound.play('fairyDismiss');
 }
 function spendFairyMana(id){
- const cost=JOB_SKILLS[id].mp*fairyScale;
+ const cost=JOB_SKILLS[id].mp*scholarPercent('scholarFairy')/100;
  if(p.mp+1e-9<cost)return false;
  p.mp=Math.max(0,p.mp-cost);return true;
 }
 
 let starWhales=[];
 function startStarWhale(x,y,dir,scale){
- starWhales.push({x,y,dir,scale,age:0,landed:false,power:basicPower()*6.5*scale});
+ starWhales.push({x,y,dir,scale,age:0,landed:false,hits:0,power:basicPower()*scholarPercent('starWhale')/100*scale});
  leafSound.play('whaleSurface');
 }
 function tickStarWhales(dt){
  for(const w of starWhales){
   w.age+=dt;
-  if(w.landed||w.age+1e-8<2.8)continue;
-  w.landed=true;leafSound.play('whaleSplash');
-  for(const m of mobs)if(m.alive&&segmentCrossesMonster(m,w.x,w.y,w.x,w.y,240*w.scale,95*w.scale)){
-   damageMob(m,'starWhale',w.dir,w.power,0,false);
+  while(w.hits<3&&w.age+1e-8>=2.8+w.hits*.12){
+   if(!w.landed)leafSound.play('whaleSplash');
+   w.landed=true;w.hits++;
+   for(const m of mobs)if(m.alive&&segmentCrossesMonster(m,w.x,w.y,w.x,w.y,240*w.scale,95*w.scale)){
+    damageMob(m,'starWhale',w.dir,w.power,0,false);
+   }
   }
  }
  starWhales=starWhales.filter(w=>w.age<4.4);
@@ -1297,14 +1300,14 @@ function tickLastWish(a){
   const target=nearby.find(m=>m.king)||nearby.reduce((best,m)=>!best||m.hp>best.hp?m:best,null);
   if(target){a.wishBase=target.y;a.x=target.x;a.y=target.y-monsterHitHeight(target);}
  }
- while(a.pulses<6&&a.elapsed>=2.3+a.pulses*.45){
+ while(a.pulses<6&&a.elapsed>=2.3+a.pulses*.5){
   a.pulses++;leafSound.play('wishRain');
-  for(const m of nearby)if(m.alive)damageMob(m,'lastWish',a.dir,a.power*.85,0,false);
+  for(const m of nearby)if(m.alive)damageMob(m,'lastWish',a.dir,a.power*3,0,false);
  }
  if(a.elapsed>=5.5&&!a.touched){a.touched=true;leafSound.play('wishTouch');}
  if(a.elapsed>=5.98&&!a.dawn){
   a.dawn=true;leafSound.play('wishDawn');
-  for(const m of mobs)if(m.alive&&segmentCrossesMonster(m,a.x,a.y,a.x,a.y,350,205))damageMob(m,'lastWish',a.dir,a.power*9,0,false);
+  for(const m of mobs)if(m.alive&&segmentCrossesMonster(m,a.x,a.y,a.x,a.y,350,205))damageMob(m,'lastWish',a.dir,a.power*18,0,false);
  }
 }
 function drawLastWish(a){

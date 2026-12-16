@@ -289,7 +289,7 @@ c.onclick=event=>{
  if(p.map===JOB_GATE&&Math.abs(x-1060)<60&&y>=GROUND-156&&y<=GROUND){enterSakura();return;}
  if(Math.abs(x-PORTAL_X)<=86&&y>=GROUND-220&&y<=GROUND)interactPortal();
 };
-const maxMP=()=>50+(p.level-1)*10+(p.job==='mage'?40+(p.jobSkills?.wisdom||0)*25:0)+(equippedWeapon()?.mp??0)+statValue('spirit')*3+(isQiMaster()?qiCycleMaxMP(p.jobSkills?.qiCycle||0):0)+seasonCrownMP()+(isDruid()?druidGardenMP():0);
+const maxMP=()=>50+(p.level-1)*10+(p.job==='mage'?40+(p.jobSkills?.wisdom||0)*25:0)+(equippedWeapon()?.mp??0)+statValue('spirit')*3+(isQiMaster()?qiCycleMaxMP(p.jobSkills?.qiCycle||0):0)+seasonCrownMP()+(tailMastered()?500:0)+(isDruid()?druidGardenMP():0);
 const SKILLS={punch:{name:'정권지르기',max:4,min:2,mp:20},rock:{name:'돌 던지기',max:4,min:2,mp:15},highJump:{name:'하이점프',max:1,min:9,mp:0}};
 const FIXED_BINDINGS={settings:'Escape'};
 const MENU_ACTIONS=new Set(['settings','equipment','inventory','skills','stats']);
@@ -1581,6 +1581,8 @@ function hud(){
   gardenBadge.title='생명의 정원 · '+label+' · 지도에서 초록 점은 씨앗, 노란 점은 꽃';
   gardenBadge.setAttribute('aria-label',gardenBadge.title);
  }
+ const fairyBadge=$('scholarFairyBadge');
+ if(fairyBadge)fairyBadge.hidden=!(isScholar()&&fairy);
  const roarBadge=$('roarBuffBadge');
  roarBadge.hidden=!(isDarkKnight()&&roarBuffTime>0);
  if(!roarBadge.hidden){
