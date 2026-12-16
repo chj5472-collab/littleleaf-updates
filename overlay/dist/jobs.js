@@ -375,7 +375,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='laserArm'){
   if(!isMechanic()||p.equipment.weapon!=='crossbow'||p.vy!==0)return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
-  action={kind:id,dir:p.dir,elapsed:0,duration:.6,impactAt:.4,hit:false};
+  action={kind:id,dir:p.dir,elapsed:0,duration:.6,impactAt:.4,hit:false,rank};
   return true;
  }
  if(id==='siegeMarch'){

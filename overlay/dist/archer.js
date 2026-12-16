@@ -538,7 +538,7 @@ function throwLaserArm(attack){
  const x=Math.max(12,Math.min(WORLD-12,p.x+attack.dir*82));
  const y=platforms.reduce((floor,b)=>x>=b.x&&x<=b.x+b.w&&b.y>=p.y-2?Math.min(floor,b.y):floor,GROUND);
  laserArm={x,y,startX:p.x+attack.dir*28,startY:p.y-45,dir:attack.dir,
-  age:-.68,lifetime:mechanicInstallSeconds(),next:laserInterval,power:basicPower(),beam:null,target:null};
+  age:-.68,lifetime:mechanicInstallSeconds('laserArm',attack.rank||p.jobSkills?.laserArm||1),next:laserInterval,power:basicPower()*mechanicPercent('laserArm',attack.rank||p.jobSkills?.laserArm||1)/100,beam:null,target:null};
 }
 function updateLaserArm(dt){
  const a=laserArm;
@@ -608,7 +608,7 @@ let clockBirds=[];
 function startClockNest(dir){
  const x=Math.max(25,Math.min(WORLD-25,p.x+dir*43));
  const y=platforms.reduce((floor,b)=>x>=b.x&&x<=b.x+b.w&&b.y>=p.y-1?Math.min(floor,b.y):floor,GROUND);
- clockNest={x,y,dir,age:-1,lifetime:mechanicInstallSeconds(),volleys:0,power:basicPower()*.5};
+ clockNest={x,y,dir,age:-1,lifetime:mechanicInstallSeconds('clockNest'),volleys:0,power:basicPower()*mechanicPercent('clockNest',p.jobSkills?.clockNest||1)/100};
 }
 function birdTargets(x,y){
  const distance=m=>Math.hypot(m.x-x,m.y-monsterHitHeight(m)/2-y);
@@ -680,7 +680,7 @@ function summonSteamWalker(dir){
  const rise=upper.length?GROUND-Math.max(...upper.map(b=>b.y)):120;
  // Legs occupy ~40% of the canvas. Lift the boiler itself above the upper floor.
  const size=Math.max(370,(rise+32)/.36);
- steamWalker={x:p.x-dir*size*.35,dir,size,age:0,next:0,step:0,power:basicPower()*1.2*(1+.04*machineMasteryRank())};
+ steamWalker={x:p.x-dir*size*.35,dir,size,age:0,next:0,step:0,power:basicPower()*mechanicPercent('steamWalker',p.jobSkills?.steamWalker||1)/100*mechanicMobileMultiplier()};
 }
 function updateSteamWalker(dt){
  if(!steamWalker&&!walkerBombs.length)return;
@@ -756,9 +756,9 @@ const airshipGuns=[[.15,.28],[.21,.28],[.28,.28]];
 const airshipCannons=[[-.25,.28],[-.09,.28]];
 function summonAirship(){
  const dir=p.dir,station=Math.max(airshipWidth/2,Math.min(WORLD-airshipWidth/2,p.x-dir*180));
- airship={dir,station,x:station,y:188,age:0,duration:10+machineMasteryRank(),
+ airship={dir,station,x:station,y:188,age:0,duration:mechanicInstallSeconds('airship'),
   entry:dir>0?cam-airshipWidth:cam+W+airshipWidth,nextGun:0,nextCannon:.45,
-  power:basicPower(),traces:[],shells:[],swept:new Set(),beam:null};
+  power:basicPower(),rank:p.jobSkills?.airship||1,traces:[],shells:[],swept:new Set(),beam:null};
  leafSound.play('walkerPiston');
 }
 function airshipMount(s,mount){
@@ -810,7 +810,7 @@ function updateAirship(dt){
  }
  s.traces=s.traces.filter(t=>{
   if(s.age-t.at<.14)return true;
-  if(t.target.alive)damageMob(t.target,'airship',Math.sign(t.x-t.from.x)||s.dir,s.power*.3,0,false);
+  if(t.target.alive)damageMob(t.target,'airship',Math.sign(t.x-t.from.x)||s.dir,s.power*mechanicPercent('airshipGun',s.rank)/100,0,false);
   return false;
  });
  s.shells=s.shells.filter(shell=>{
@@ -819,7 +819,7 @@ function updateAirship(dt){
   fx('airshipBlast',shell.x,shell.y,s.dir,.36);
   for(const m of mobs){
    if(m.alive&&Math.hypot(m.x-shell.x,m.y-monsterHitHeight(m)*.5-shell.y)<=75)
-    damageMob(m,'airship',Math.sign(m.x-shell.x)||s.dir,s.power*.95,0,false);
+    damageMob(m,'airship',Math.sign(m.x-shell.x)||s.dir,s.power*mechanicPercent('airshipBomb',s.rank)/100,0,false);
   }
   leafSound.play('clockBirdPop');return false;
  });
@@ -840,7 +840,7 @@ function updateAirship(dt){
    const radius=Math.atan2(monsterHitHalfWidth(m,monsterHitHeight(m))+9,Math.hypot(dx,dy));
    const delta=s.beam.angle-prev;
    if(Math.hypot(dx,dy)<=reach&&offset>=Math.min(0,delta)-radius&&offset<=Math.max(0,delta)+radius){
-    s.swept.add(m);damageMob(m,'airship',Math.sign(dx)||s.dir,s.power*3.2,0,false);
+    s.swept.add(m);damageMob(m,'airship',Math.sign(dx)||s.dir,s.power*mechanicPercent('airshipLaser',s.rank)/100,0,false);
    }
   }
  }

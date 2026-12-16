@@ -66,7 +66,7 @@ const titanFinalSheets=['burst0','impact0','impact1','impact2','impact3','burst3
 function summonTitan(){
  titanImages();
  titan={age:-.84,map:p.map,x:toolbox?.x??p.x,y:toolbox?.y??p.y,dir:p.dir,
-  warmIndex:0,power:basicPower(),nextVolley:0,nextHit:0,missiles:[],pose:'change',frame:0};
+  warmIndex:0,power:basicPower(),rank:p.jobSkills?.royalTitan||1,duration:mechanicInstallSeconds('royalTitan'),burstHits:0,nextVolley:0,nextHit:0,missiles:[],pose:'change',frame:0};
  leafSound.play('titanBuild');
 }
 function titanFloor(x,y){
@@ -86,7 +86,7 @@ function titanLock(s){
   s.x=titanClamp(p.x+s.dir*92);s.y=titanFloor(s.x,p.y);
   s.tx=titanClamp(s.x+s.dir*315);s.ty=titanFloor(s.tx,p.y);
  }
- s.nextHit=10.6;leafSound.play('titanWarp');
+ s.nextHit=s.duration+.6;leafSound.play('titanWarp');
 }
 function titanArea(s,x,y,r,h,power){
  for(const m of mobs)if(m.alive&&Math.abs(m.x-x)<=r+monsterHitHalfWidth(m,monsterHitHeight(m))&&m.y>=y-h&&m.y-monsterHitHeight(m)<=y+15)
@@ -110,18 +110,21 @@ function updateTitan(dt){
   const u=Math.min(1,q.age/.46),m=q.target;
   q.x=q.ox+((m?.x??q.end)-q.ox)*u;
   q.y=q.oy+((m?m.y-monsterHitHeight(m)*.5:q.oy)-q.oy)*u-q.rise*4*u*(1-u);
-  if(u>=1&&m?.alive)damageMob(m,'royalTitan',Math.sign(q.x-q.ox)||s.dir,s.power*.32,0,false);
+  if(u>=1&&m?.alive)damageMob(m,'royalTitan',Math.sign(q.x-q.ox)||s.dir,s.power*mechanicPercent('titanMissile',s.rank)/100,0,false);
  }
  s.missiles=s.missiles.filter(q=>q.age<.46);
- if(t>=10){
+ if(t>=s.duration){
   if(s.tx==null)titanLock(s);
-  s.pose='burst';s.frame=Math.min(47,Math.floor((t-10)*10));
-  if(t>=10.6&&!s.firing){s.firing=true;leafSound.play('titanBarrage');}
-  while(t>=s.nextHit&&s.nextHit<13.5999){
-   s.nextHit+=.15;titanArea(s,s.tx,s.ty,209,375,1.18);
+  const finish=t-s.duration;
+  s.pose='burst';s.frame=Math.min(47,Math.floor(finish*10));
+  if(finish>=.6&&!s.firing){s.firing=true;leafSound.play('titanBarrage');}
+  // Twenty equal hits over the three-second firing phase; the listed percentage is the TOTAL.
+  while(s.burstHits<20&&finish+1e-8>=.6+s.burstHits*.15){
+   s.burstHits++;
+   titanArea(s,s.tx,s.ty,209,375,mechanicPercent('titanFinish',s.rank)/100/20);
   }
-  if(t>=13.6&&!s.broken){s.broken=true;leafSound.play('titanBreak');}
-  if(t>=14.8){
+  if(finish>=3.6&&!s.broken){s.broken=true;leafSound.play('titanBreak');}
+  if(finish>=4.8){
    if(toolbox){toolbox.x=s.x;toolbox.y=s.y;toolbox.dir=s.dir;}
    titan=null;
   }
@@ -146,7 +149,7 @@ function updateTitan(dt){
   s.frame=Math.min(11,Math.floor(f*12));
  }else if(pose==='shock'){
   s.frame=Math.min(11,Math.floor(u*20));
-  if(t>=s.nextHit){s.nextHit=Infinity;titanArea(s,s.x,s.y,178,112,3.2);leafSound.play('titanLand');}
+  if(t>=s.nextHit){s.nextHit=Infinity;titanArea(s,s.x,s.y,178,112,mechanicPercent('titanShock',s.rank)/100);leafSound.play('titanLand');}
  }else{
   if(enemy)s.dir=Math.sign(enemy.x-s.x)||s.dir;
   const goal=enemy?enemy.x-s.dir*160:p.x-p.dir*72;
@@ -163,7 +166,7 @@ function updateTitan(dt){
     damageMob(enemy,'royalTitan',s.dir,s.power*.39,0,false);leafSound.play('titanGuns');
    }else{
     for(const m of targets)if(segmentCrossesMonster(m,s.x,s.y-80,s.aim.x,s.aim.y,12,15))
-     damageMob(m,'royalTitan',s.dir,s.power*.95,0,false);
+     damageMob(m,'royalTitan',s.dir,s.power*mechanicPercent('titanLaser',s.rank)/100,0,false);
    }
   }
  }
@@ -199,7 +202,7 @@ function drawTitan(s){
  }
  ctx.save();ctx.imageSmoothingEnabled=false;
  if(burst){
-  const u=s.age+1e-8-10.6;
+  const u=s.age+1e-8-s.duration-.6;
   // Frames 6..35 contain the repeating four-pose firing cycle.
   const firing=u>=0&&u<3;
   const pose=firing?6+Math.floor(Math.max(0,u)*24)%4:f;

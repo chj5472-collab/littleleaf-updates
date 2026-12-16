@@ -20,7 +20,7 @@ function startRagnarok(){
  for(const part of ['appear','vanish','finish'])for(let i=0;i<3;i++)trainImage(part+i);
  for(let i=0;i<5;i++)trainImage('car'+i);
  return {kind:'ragnarok',cutin:true,wait:0,elapsed:0,duration:trainFinishAt+2,hit:true,dir:p.dir,
-  power:basicPower(),map:p.map,trains:[],shots:[],nextWheel:0};
+  power:basicPower()*mechanicMobileMultiplier(),map:p.map,trains:[],shots:[],nextWheel:0};
 }
 function trainPass(a,index){
  const boss=mobs.find(m=>m.alive&&(m.king||m.boss||m.isBoss));

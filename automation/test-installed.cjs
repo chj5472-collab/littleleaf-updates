@@ -385,6 +385,14 @@ async function verify(executablePath) {
       const counts=[];
       try {
         p.job='archer';p.secondJob='mechanic';p.equipment={weapon:'crossbow',armor:true};
+        const mechanicLevel=p.level;
+        p.level=30;p.jobSkills={};initJobState();
+        if(p.jobSkills.laserArm!==1||advancementPoints()!==1||p.jobSkills.clockNest||p.jobSkills.machineMastery)throw Error('Mechanic initial free skill/SP');
+        if(learnJobSkill('clockNest')||!learnJobSkill('machineMastery')||advancementPoints()!==0)throw Error('Mechanic skill unlock/investment');
+        p.level=60;Object.assign(p.jobSkills,{laserArm:16,machineMastery:15,clockNest:15,steamWalker:15,airship:15,royalTitan:15,ragnarok:0});
+        if(advancementPoints()!==1||!learnJobSkill('ragnarok')||advancementPoints()!==0||mechanicSpent()!==91)throw Error('Mechanic full 91 SP including ultimate');
+        if(mechanicInstallSeconds('laserArm')!==15||mechanicInstallSeconds('royalTitan')!==15||mechanicMobileBonus()!==20)throw Error('Mechanic mastery');
+        p.level=mechanicLevel;p.jobSkills={laserArm:1};initJobState();
         const atlas=portraitLayer('toolbox','mechanic');
         await Promise.all([atlas.decode(),portraitLayer('toolbox-wrench','mechanic').decode()]);
         if(atlas.naturalWidth!==768||atlas.naturalHeight!==384)throw Error('Toolbox sprite dimensions');

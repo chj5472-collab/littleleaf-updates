@@ -118,7 +118,7 @@ function chooseAdvancement(id){
   p.jobSkills.spectralCavalry=0;
   p.jobSkills.soulHarvest=0;
  }
- else if(isMechanic()){Object.assign(p.jobSkills,{laserArm:1,clockNest:1,steamWalker:1,airship:1,royalTitan:1});p.equipment={...p.equipment,weapon:'crossbow'};}
+ else if(isMechanic()){Object.assign(p.jobSkills,{laserArm:1,machineMastery:0,clockNest:0,steamWalker:0,airship:0,royalTitan:0,ragnarok:0});p.equipment={...p.equipment,weapon:'crossbow'};learnedQuickSkill('laserArm');}
  else if(isHeavyArcher()){Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,skyBomb:1,bombArrow:0});p.equipment={...p.equipment,weapon:'longbow'};}
  else if(isShadowArcher()){Object.assign(p.jobSkills,{shadowStep:1,shadowEnchant:1,blackShade:0,spiralVolley:0,abyssPiercer:0,crowStrike:0,moonHunt:0,shadowLegion:0});p.shadowLegionQuest=null;p.equipment={...p.equipment,weapon:'shortbow'};learnedQuickSkill('shadowEnchant');}
  else if(isPaladin()){Object.assign(p.jobSkills,{holySword:1,holyShard:0,holyShield:0,holyOrb:0,gungnir:0,holyRevelation:0,archangel:0});p.equipment={...p.equipment,weapon:'swordShield'};}
