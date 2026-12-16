@@ -622,6 +622,7 @@ function prepareChangedPlayerArt(){
 function cameraForPlayer(){
  if(WORLD<W)return (WORLD-W)/2;
  const normal=p.x-W*.4;
+ if(action?.elementalVortex&&!action.elementalVortex.cancelled)return elementalVortexCameraX(action,normal);
  const sight=action?.kind==='skyBomb'?action:projectiles.find(r=>r.skyBomb&&r.life>0);
  if(sight){
   const radius=W*.27;
@@ -2427,7 +2428,7 @@ function draw(){
 // Stepped clouds, sun and three independently scrolling forest layers.
 if(p.map===0||kingFight||p.map===KING_LOBBY)drawStarterSky();
 if(p.map!==0){block(ctx,1020-cam*.04,100,68,68,'#f5e5a7');block(ctx,1008-cam*.04,112,92,44,'#f5e5a7');}if(p.map!==0)for(let i=0;i<6;i++){let x=i*310-cam*.08;block(ctx,x,140+i%2*42,105,14,'#e8e7c4');block(ctx,x+18,130+i%2*42,65,12,'#e8e7c4');}for(let i=0;i<18;i++)pixelTree(ctx,i*150-cam*.18,565,1.1,true);for(let i=0;i<14;i++)pixelTree(ctx,i*240-cam*.4,GROUND,.85,true);}
-ctx.save();ctx.translate(-Math.floor(cam/2)*2,spiritCameraShift(action));
+ctx.save();ctx.translate(-Math.floor(cam/2)*2,spiritCameraShift(action)+elementalVortexCameraShift(action));
 const starterTerrain=capital!=null||p.map===GIYU_TRAINING?true:p.map===KING_WELCOME?drawCourtTerrain('welcome-floor'):p.map===KING_COURT?drawCourtTerrain():p.map===KING_LOBBY?drawExpeditionTrail():p.map===JOB_GATE?drawCrossroadsTerrain():drawStarterTerrainAtlas();
 // Keep the terrain edge aligned with the existing collision plane.
 const roomGround=archeryRange?drawArcheryPath(roomArt.ground):drawMentorRoomFloor(roomArt?.ground,ROUTE_CONTENT[currentMap.job]?.colors[0]);
@@ -2492,6 +2493,8 @@ if(shadowEnchantTime>0&&isShadowArcher()){
 }
 drawClockNest();drawLaserArm();drawToolbox();
 if(isPaladin())drawHolyWorldBack(ctx);
+// The close-centered ultimate stays behind the caster so the character remains readable.
+if(action?.kind==='elementalVortex')drawElementalVortex(action);
 const flashRemaining=playerHitFlashUntil-time;
 if(flashRemaining>0||action||p.vx||p.vy||adventurerLandingTime||adventurerHitTime>0||immune<=0||Math.floor(time*12)%2===0){
  ctx.save();
@@ -2504,7 +2507,6 @@ if(isPaladin())drawHolyWorld(ctx);
 if(action?.prism)drawPrism(action);
 if(action?.druidSeed)drawDruidAttack(action);
 if(action?.kind==='spiritBomb')drawSpiritEffects(action);
-if(action?.kind==='elementalVortex')drawElementalVortex(action);
 if(action?.spinWeapon)drawTwinMoonGale(action,false);
 if(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3)text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');if(kingFight?.sticky)drawPlayerArt(drawKingSlimeDebuff);
 drawLevelUp();drawDrops();drawConstellation();drawDruidGarden();drawDruidLink();drawAdventureObjects();for(const f of floats){if(f.damage&&drawDamageDigits(f))continue;text(ctx,f.txt,f.x+2,f.y+2,22,'#485345');text(ctx,f.txt,f.x,f.y,22,f.color);}text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');ctx.restore();for(let i=0;i<18;i++){const x=(i*197+Math.sin(time*.4+i)*50-cam*.5+5000)%W,y=180+(i*53)%350+Math.sin(time+i)*12;block(ctx,x,y,4,4,'#f7ecc0');}if(p.map===0)for(let i=0;i<10;i++){

@@ -22,7 +22,7 @@ function boot(){
   play(){this.paused=false;this.ended=false;return Promise.resolve();},pause(){this.paused=true;}});
  const context=vm.createContext({document:{getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},createElement:element,querySelectorAll:()=>[]},
   window:{addEventListener(){},navigator:{maxTouchPoints:0}},localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,v)=>storage.set(key,String(v)),removeItem:key=>storage.delete(key)},
-  performance:{now:()=>0},requestAnimationFrame(){},refreshMenus(){},refreshCharacter(){},updateQuickbar(){},assert,console,Math});
+  Image:class {constructor(){this.complete=true;this.naturalWidth=3200;this.naturalHeight=800;}decode(){return Promise.resolve();}},performance:{now:()=>0},requestAnimationFrame(){},refreshMenus(){},refreshCharacter(){},updateQuickbar(){},assert,console,Math});
  for(const [file,source]of sources)vm.runInContext(source,context,{filename:file});
  const run=(source,name='vortex-regression')=>vm.runInContext(source,context,{filename:name});
  run(`
@@ -100,8 +100,8 @@ check('vortex cut-in pauses combat and movement, then resumes at the first conta
 
 for(const dir of [-1,1])check('vortex seven rising hits, final slam, twelve unique targets and all elements facing '+dir,`
  learn();assert.equal(learnJobSkill('seasonCrown'),true);p.dir=${dir};p.x=1750;cam=cameraForPlayer();
- const ahead=Array.from({length:15},(_,i)=>testMonster(p.x+p.dir*(220+i*22)));
- const behind=testMonster(p.x-p.dir*220),far=testMonster(p.x+p.dir*1300),high=testMonster(p.x+p.dir*380,GROUND-440);
+ const ahead=Array.from({length:15},(_,i)=>testMonster(p.x+p.dir*(100+i*22)));
+ const behind=testMonster(p.x-p.dir*220),far=testMonster(p.x+p.dir*1300),high=testMonster(p.x+p.dir*380,GROUND-550);
  mobs=[...ahead,behind,far,high];const power=basicPower(),cast=start();
  advance(2.51);
  assert.equal(action,null);assert.equal(hits.length,12*8);assert.equal(new Set(hits.map(h=>h.m)).size,12);
@@ -128,7 +128,7 @@ check('vortex single master rank uses fixed damage and independent elemental app
 `);
 
 check('vortex live area contact admits newcomers, rejects departures and follows rising height',`
- learn();const departing=testMonster(p.x+350),incoming=testMonster(p.x+1300),elevated=testMonster(p.x+420,GROUND-530);
+ learn();const departing=testMonster(p.x+350),incoming=testMonster(p.x+1300),elevated=testMonster(p.x+420,GROUND-405);
  mobs=[departing,incoming,elevated];start();advance(.43);
  assert.equal(hits.filter(h=>h.m===departing).length,1);assert.equal(hits.filter(h=>h.m===incoming).length,0);assert.equal(hits.filter(h=>h.m===elevated).length,0,'Early ground fragments do not damage the high platform');
  departing.x=departing.home=p.x+1300;incoming.x=incoming.home=p.x+380;advance(2.1);
@@ -210,27 +210,70 @@ check('vortex all thirty-six atlas cells and eight native poses render for both 
  for(const dir of [-1,1]){
   resetCast();p.dir=dir;const cast=start();
   for(let frame=0;frame<36;frame++){
-   cast.elapsed=(frame+.1)/elementalVortexSpec.fps;assert.equal(drawElementalVortex(cast),true);
+   cast.elapsed=elementalVortexFrameTime(frame);assert.equal(elementalVortexEffectFrame(cast),frame);assert.equal(drawElementalVortex(cast),true);
    const call=captures.at(-1),slot=frame%4;
    assert.equal(call[0],art['vortex-reborn-'+Math.floor(frame/4)]);assert.equal(call[1],slot*800);assert.equal(call[2],0);
-   assert.deepEqual(call.slice(3),[800,800,90,-620/800*580,600,580]);assert.deepEqual(transforms.at(-1),[dir*1.5,1.5]);
+   assert.deepEqual(call.slice(3),[800,800,-300,-650/800*580,600,580]);assert.deepEqual(transforms.at(-1),[dir*1.125,1.125]);
   }
   cast.cutin=true;assert.equal(drawElementalVortex(cast),false,'No attack effect overlays the cinematic');
  }
  assert.equal(draws.length,120);assert.equal(captures.length,72);
 `);
 
-check('vortex doubled both hitbox dimensions and preserved the near edge',`
- learn();const cast=start();
+check('vortex original size times 1.5, centered 160 ahead with actual contact across the visible circle',`
+ learn();const cast=start(),scale=.75*1.5;
+ close(cast.elementalVortex.centerX-p.x,160,'Center directly in front');
  for(const beat of elementalVortexBeats.filter(b=>b.phase)){
-  const b=elementalVortexBounds(cast,beat),oldWidth=(960-420)*.75;
-  close(b.left-cast.originX,180,'Old near edge');close(b.right-b.left,oldWidth*2,'Double width');
+  const b=elementalVortexBounds(cast,beat),oldWidth=540*.75;
+  close((b.right+b.left)/2,cast.elementalVortex.centerX,'Shared render/hit center');
+  close(b.right-b.left,oldWidth*1.5,'One and a half times original width');
   const top=beat.phase==='slam'?320:elementalVortexRiseTops[beat.index];
-  close(b.bottom-b.top,(725-top)*.75*2,'Double vertical reach');
+  close(b.bottom-b.top,(725-top)*scale,'One and a half times original vertical reach');
  }
- const near=testMonster(p.x+220),newReach=testMonster(p.x+820),outside=testMonster(p.x+1250);
- mobs=[near,newReach,outside];advance(2.51);
- assert.equal(hits.filter(h=>h.m===near).length,8);
- assert.equal(hits.filter(h=>h.m===newReach).length,8);
- assert.equal(hits.filter(h=>h.m===outside).length,0);
+ const near=testMonster(p.x+60),rearOverlap=testMonster(p.x-90),newReach=testMonster(p.x+430),outside=testMonster(p.x+640),behind=testMonster(p.x-300);
+ mobs=[near,rearOverlap,newReach,outside,behind];advance(2.51);
+ for(const m of [near,rearOverlap,newReach])assert.equal(hits.filter(h=>h.m===m).length,8);
+ for(const m of [outside,behind])assert.equal(hits.filter(h=>h.m===m).length,0);
+`);
+
+check('camera fits the vortex on either side, close to world borders and above platforms',`
+ learn();
+ for(const dir of [-1,1])for(const x of [160,WORLD/2,WORLD-160]){
+  resetCast();p.x=x;p.dir=dir;p.y=GROUND;p.vy=0;
+  const cast=start(),b=elementalVortexArtBounds(cast),nextCam=cameraForPlayer();
+  assert.ok(b.left-nextCam>=10&&b.right-nextCam<=W-10,'Full width is visible: '+dir+' '+x);
+  assert.ok(b.top>=12&&b.bottom<=H-12,'Ground cast fits vertically');
+  if(x===WORLD/2)close(cast.elementalVortex.centerX,x+dir*160,'Ordinary cast center');
+ }
+ resetCast();p.x=WORLD/2;p.dir=1;platforms=[{x:p.x-100,y:300,w:200}];p.y=300;p.vy=0;
+ const cast=start(),b=elementalVortexArtBounds(cast);cast.elapsed=1;
+ const shift=elementalVortexCameraShift(cast);
+ assert.ok(shift>0&&b.top+shift>=12-1e-7&&b.bottom+shift<=H-12+1e-7,'Elevated cast fits on screen');
+ cast.elapsed=cast.duration;close(elementalVortexCameraShift(cast),0,'Camera returns smoothly after fade');
+`);
+
+check('continuous frame sampling crossfades atlas boundaries, impact keyframe and fade with missing-page fallback',`
+ learn();const cast=start();
+ const atlases=Object.fromEntries(Array.from({length:9},(_,i)=>['vortex-reborn-'+i,{id:i,complete:true,naturalWidth:3200,naturalHeight:800}]));
+ portraitLayer=name=>atlases[name];
+ const blended=[],rendered=[],translations=[];
+ const blend={globalAlpha:1,globalCompositeOperation:'source-over',save(){},restore(){},clearRect(){},drawImage(...args){blended.push({args,alpha:this.globalAlpha,mode:this.globalCompositeOperation});}};
+ const canvas={getContext:()=>blend};
+ elementalVortexBlendCanvas=canvas;ctx.drawImage=(...args)=>rendered.push(args);ctx.translate=(x,y)=>translations.push([x,y]);ctx.globalAlpha=1;
+ for(let i=0;i<35;i++){
+  cast.elapsed=(elementalVortexFrameTime(i)+elementalVortexFrameTime(i+1))/2;
+  const sample=elementalVortexFrameSample(cast);
+  assert.equal(sample.first,i);assert.equal(sample.next,i+1);close(sample.mix,.5,'Midpoint crossfade');
+ }
+ cast.elapsed=elementalVortexSpec.slamTime;
+ assert.equal(elementalVortexEffectFrame(cast),28,'Impact frame aligns with impact beat');
+ cast.elapsed=(elementalVortexFrameTime(3)+elementalVortexFrameTime(4))/2;
+ assert.equal(drawElementalVortex(cast),true);assert.equal(blended.length,2);
+ assert.equal(blended[0].args[0].id,0);assert.equal(blended[1].args[0].id,1);
+ close(blended[0].alpha+blended[1].alpha,1,'No midframe opacity valley');assert.equal(blended[1].mode,'lighter');
+ assert.equal(rendered[0][0],canvas);assert.equal(translations[0][0],cast.elementalVortex.centerX);
+ atlases['vortex-reborn-1'].complete=false;cast.elapsed=elementalVortexFrameTime(4);
+ assert.equal(drawElementalVortex(cast),true);assert.equal(rendered.at(-1)[0].id,0,'Late page retains nearest available art instead of going blank');
+ cast.elapsed=cast.duration-.07;close(elementalVortexFrameSample(cast).opacity,.5,'Soft final fade');
+ cast.elapsed=cast.duration;close(elementalVortexFrameSample(cast).opacity,0,'No residual flash at action end');
 `);

@@ -94,7 +94,7 @@ async function verifyElementalVortex(page){
    for(const sex of ['male','female']){
     custom.gender=sex;p.x=1000;p.y=GROUND;p.vx=p.vy=0;p.dir=sex==='male'?1:-1;p.mp=maxMP();p.hp=maxHP();
     cam=cameraForPlayer();action=null;cool=0;jobCooldowns={};immune=9999;menuOpen=null;p.crownMask=0;p.crownOrder=[];p.crownBoostRemaining=0;
-    const victims=Array.from({length:14},(_,i)=>target(p.x+p.dir*(260+i*20))),outside=target(p.x-p.dir*100);mobs=[...victims,outside];
+    const victims=Array.from({length:14},(_,i)=>target(p.x+p.dir*(90+i*20))),outside=target(p.x-p.dir*250);mobs=[...victims,outside];
     hits.length=0;cues.length=0;const beforeMP=p.mp,startX=p.x;
     ACTIONS[controlOnKey('KeyU')]();const cast=action;
     expect(cast?.kind==='elementalVortex'&&cast.cutin,'Bound ultimate did not start its cinematic');expect(p.mp===beforeMP-150&&jobCooldowns.elementalVortex===60,'Native ultimate costs');
@@ -110,14 +110,22 @@ async function verifyElementalVortex(page){
     await until(()=>clip.ended,diagnostic('Native cinematic did not finish linear playback'));update(0);
     expect(!cast.cutin&&clip.hidden,'Cut-in did not close at its real end');
     // Sample every shipped effect cell through the production draw function.
-    const rendered=new Set(),originalX=cast.originX,originalY=cast.originY;
-    cast.originX=W/2/.75-cast.dir*(elementalVortexSpec.centerX-elementalVortexSpec.anchorX)*cast.elementalVortex.scale;cast.originY=(H-110)/.75;
+    const rendered=new Set(),b=elementalVortexArtBounds(cast),view=cameraForPlayer();
+    expect(Math.abs(cast.elementalVortex.centerX-p.x-cast.dir*160)<.01,'Native ultimate center is not close to the caster');
+    expect(b.left-view>=10&&b.right-view<=W-10&&b.top>=12&&b.bottom<=H-12,'Native ultimate extends outside the viewport');
     for(let frame=0;frame<36;frame++){
-     cast.elapsed=(frame+.1)/elementalVortexSpec.fps;ctx.save();ctx.resetTransform();ctx.globalAlpha=1;ctx.clearRect(0,0,c.width,c.height);ctx.scale(.75,.75);
+     cast.elapsed=elementalVortexFrameTime(frame);ctx.save();ctx.resetTransform();ctx.globalAlpha=1;ctx.clearRect(0,0,c.width,c.height);ctx.translate(-Math.floor(view/2)*2,elementalVortexCameraShift(cast));
      expect(drawElementalVortex(cast),'Native effect frame was not drawn');
      const fp=fingerprint(ctx.getImageData(0,0,W,H).data);ctx.restore();expect(fp.visible>50,'Blank native vortex effect frame '+frame);rendered.add(fp.hash);effectFrames++;
     }
-    expect(rendered.size===36,'Native effect must contain thirty-six unique frames');cast.originX=originalX;cast.originY=originalY;cast.elapsed=0;
+    expect(rendered.size===36,'Native effect must contain thirty-six unique frames');
+    for(const frame of [3,11,19,27,31]){
+     cast.elapsed=(elementalVortexFrameTime(frame)+elementalVortexFrameTime(frame+1))/2;
+     ctx.save();ctx.resetTransform();ctx.globalAlpha=1;ctx.clearRect(0,0,c.width,c.height);ctx.translate(-Math.floor(view/2)*2,0);
+     expect(drawElementalVortex(cast),'Crossfade draw failed');
+     expect(fingerprint(ctx.getImageData(0,0,W,H).data).visible>50,'Crossfade went blank');ctx.restore();
+    }
+    cast.elapsed=0;
     menuOpen=null;advance(.41);expect(hits.length===0,'Vortex damage occurred before the first visible rising fragment');
     advance(.02);expect(hits.length===12,'Native rising target cap');
     expect(hits.every(h=>h.hurt>0&&h.before>h.after),'Native hit flash or HP loss missing');advance(2.08);
