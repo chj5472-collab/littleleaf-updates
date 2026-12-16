@@ -1564,6 +1564,6 @@ const leafSound=(()=>{
   const source=ctx.createBufferSource();source.buffer=zeroBuffer;source.connect(effects);
   source.start(0,a.elapsed);zeroTrack={cast:a,source,origin:ctx.currentTime-a.elapsed};
  }
- return {prepareZero,syncZero,enableCutinAudio,start,play,setTheme,wireSettings,startTitle,leaveTitle,stopBarrage,musicEnabled:()=>prefs.music,
+ return {enableCutinAudio,start,play,prepareZero,syncZero,setTheme,wireSettings,startTitle,leaveTitle,stopBarrage,musicEnabled:()=>prefs.music,
   setMusic:value=>setPreference('music',value?lastMusic:0),musicPlaying:()=>prefs.music&&ctx?.state==='running'};
 })();
