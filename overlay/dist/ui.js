@@ -120,7 +120,7 @@ function chooseAdvancement(id){
  }
  else if(isMechanic()){Object.assign(p.jobSkills,{laserArm:1,clockNest:1,steamWalker:1,airship:1,royalTitan:1});p.equipment={...p.equipment,weapon:'crossbow'};}
  else if(isHeavyArcher()){Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,skyBomb:1,bombArrow:0});p.equipment={...p.equipment,weapon:'longbow'};}
- else if(isShadowArcher()){p.jobSkills.shadowStep=1;p.equipment={...p.equipment,weapon:'shortbow'};}
+ else if(isShadowArcher()){Object.assign(p.jobSkills,{shadowStep:1,shadowEnchant:1,blackShade:0,spiralVolley:0,abyssPiercer:0,crowStrike:0,moonHunt:0,shadowLegion:0});p.shadowLegionQuest=null;p.equipment={...p.equipment,weapon:'shortbow'};learnedQuickSkill('shadowEnchant');}
  else if(isPaladin()){Object.assign(p.jobSkills,{holySword:1,holyShard:0,holyShield:0,holyOrb:0,gungnir:0,holyRevelation:0,archangel:0});p.equipment={...p.equipment,weapon:'swordShield'};}
  else if(isBladeDancer()){Object.assign(p.jobSkills,{bladeFlurry:1,bladeRhythm:0,spiralDash:0,bladeRing:0,bladeStep:0,moonGlaive:0,hundredFlash:0});p.bladeStacks=0;p.bladeRhythmRemaining=0;p.spiralDebt=0;p.equipment={...p.equipment,weapon:'dualBlades'};}
  else if(isElementalMaster()){p.equipment={...p.equipment,weapon:'distanceStaff'};p.burstIndex=0;resetSeasonCrown();for(const id of elementalSkills)p.jobSkills[id]=0;}

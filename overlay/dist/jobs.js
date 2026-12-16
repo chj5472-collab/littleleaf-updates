@@ -21,10 +21,11 @@ function splitShadowArrow(r,source){
  if(!targets.length)return;
  const y=source.y-monsterHitHeight(source)/2;
  fx('shadeSplit',source.x,y,r.dir,.16);
- for(const bend of [-1,1]){
+ const rank=r.enchantRank||p.jobSkills?.shadowEnchant||1;
+ for(const bend of (shadowSplitCount(rank)===2?[-1,1]:[-1])){
   const target=targets[bend===1&&targets.length>1?1:0];
   addPlayerProjectile({fieldOrigin:true,kind:'shadeSeeker',x:source.x,y,vx:r.dir*300,vy:bend*340,
-   dir:r.dir,source,target,bend,age:0,life:2,startLife:2,amount:r.amount*.6,trail:[]});
+   dir:r.dir,source,target,bend,age:0,life:2,startLife:2,amount:r.amount*shadowPercent('shadowEnchant',rank)/100,trail:[]});
  }
 }
 // The two turns take 0.96 seconds, following a short takeoff.
@@ -41,7 +42,7 @@ function advanceSpiralVolley(a){
   const targets=shadeTargets(origin,null);
   addPlayerProjectile({...origin,fieldOrigin:true,kind:'spinArrow',shadowArrow:true,
    vx:vx*740,vy:vy*740,dir:a.dir,age:0,life:2,trail:[],target:targets[index%Math.max(1,targets.length)],
-   enchanted:shadowEnchantTime>0,amount:a.amount});
+   enchanted:shadowEnchantTime>0,enchantRank:p.jobSkills?.shadowEnchant||1,amount:a.amount});
   if(index%3===0)leafSound.play('bowRelease');
  }
 }
@@ -82,7 +83,7 @@ function advanceHunt(a){
   if(!m)continue;
   const x=p.x+20*a.dir,y=p.y-63,tx=m.x,ty=m.y-monsterHitHeight(m)*.52;
   const angle=Math.atan2(ty-y,tx-x),line={x,y,tx,ty,dir:a.dir,at,angle,target:m,offsetY:ty-m.y};
-  a.lines.push(line);a.marked.add(m);hitHuntLine(a,line,a.power*2);leafSound.play('bowRelease');
+  a.lines.push(line);a.marked.add(m);hitHuntLine(a,line,a.power*shadowPercent('moonHunt',a.rank)/100);leafSound.play('bowRelease');
  }
  if(a.elapsed>=1.51){
   if(a.floor==null){
@@ -100,7 +101,7 @@ function advanceHunt(a){
    const tx=l.tx+Math.cos(l.angle)*huntReach,ty=l.ty+Math.sin(l.angle)*huntReach;
    for(const m of mobs){
     if(m.alive&&segmentCrossesMonster(m,l.tx,l.ty,tx,ty,9,9))
-     damageMob(m,'piercing',Math.sign(tx-l.tx)||l.dir,a.power*4,0,false);
+     damageMob(m,'piercing',Math.sign(tx-l.tx)||l.dir,a.power*shadowPercent('huntFinish',a.rank)/100,0,false);
    }
   }
   leafSound.play('bowRelease');leafSound.play('pierceHit');
@@ -127,7 +128,7 @@ function drawHuntLines(a){
  }
 }
 const flockArrowFlight=.22, flockDive=.24, flockEscape=.48;
-function releaseCrowMarker(dir){
+function releaseCrowMarker(dir,rank=p.jobSkills?.crowStrike||1){
  const sx=p.x+dir*24,sy=p.y-59;
  const rayX=y=>Math.max(6,Math.min(WORLD-6,sx+dir*(y-sy)*1.15));
  const y=GROUND;
@@ -139,7 +140,7 @@ function releaseCrowMarker(dir){
    approach:height*(.65+Math.random()*.25),height,size:40+Math.random()*17});
  }
  addPlayerProjectile({kind:'crowFlock',fieldOrigin:true,x,y,sx,sy,dir,birds,age:0,nextTick:1,victims:new Set(),
-  amount:basicPower()*.20,life:flockArrowFlight+5+flockDive+flockEscape});
+  amount:basicPower()*shadowPercent('crowStrike',rank)/100,life:flockArrowFlight+5+flockDive+flockEscape});
  leafSound.play('bowRelease');
 }
 function advanceCrowFlock(r,dt){
@@ -195,10 +196,10 @@ function drawCrowFlock(r){
  }
 }
 const greatArrowLength=424;
-function releaseGreatArrow(dir){
+function releaseGreatArrow(dir,rank=p.jobSkills?.abyssPiercer||1){
  const x=p.x+dir*30;
  addPlayerProjectile({kind:'greatArrow',fieldOrigin:true,origin:x,x,y:p.y-59,dir,
-  vx:dir*3300,life:.32,hits:new Set(),amount:basicPower()*8});
+  vx:dir*3300,life:.32,hits:new Set(),amount:basicPower()*shadowPercent('abyssPiercer',rank)/100});
  leafSound.play('bowRelease');
 }
 function advanceGreatArrow(r,dt){
@@ -248,7 +249,7 @@ function markDarkTarget(m,dir){
  if(m.darkMarks<5)return;
  m.darkMarks=0;
  jobFX.push({kind:'blackShade',target:m,dir:m.facing||dir,gender:custom.gender==='female'?'female':'male',
-  amount:basicPower()*(.8+.2*rank),life:.45,max:.45,struck:false});
+  amount:basicPower()*shadowPercent('blackShade',rank)/100,life:.45,max:.45,struck:false});
 }
 function advanceApparition(f,dt){
  if(f.struck||f.life-dt>f.max*.40)return;
@@ -333,7 +334,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   const orb=projectiles.find(r=>r.kind===id&&!r.pulling&&r.life>0);
   if(orb){startVortexPull(orb);return true;}
  }
- if(!started||menuOpen||(action&&!canChain&&!((id==='fiveVolley'||id==='lockOn'||id==='fragmentBloom'||id==='chargeShot'||id==='skyBomb'||id==='siegeMarch')&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg('스킬창에서 '+def.name+'를 배워 주세요.');return false;}
+ if(!started||menuOpen||(action&&!canChain&&!((id==='fiveVolley'||id==='lockOn'||id==='fragmentBloom'||id==='chargeShot'||id==='skyBomb'||id==='siegeMarch')&&action.kind==='siegeMode'))||cool>0||!p.job||!jobSkillIds().includes(id)||!def||def.type!=='active')return false;if(!rank){msg(def.questOnly?def.name+'은 퀘스트로 습득할 수 있어요.':'스킬창에서 '+def.name+'를 배워 주세요.');return false;}
  if(!equippedWeapon()){msg('전직 스킬을 사용하려면 무기를 장착해 주세요.');return false;}
  if(id==='frostNova'&&iceShield){breakIceShield();jobCooldowns[id]=def.cd;return true;}if(jobCooldowns[id]>0)return false;if(p.mp<def.mp){msg('MP 부족');return false;}
  if(id==='holyRevelation'){
@@ -438,29 +439,29 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   if(!first){msg('주변에 사냥할 적이 없습니다.');return false;}
   p.mp-=def.mp;jobCooldowns[id]=def.cd;shadowPad=null;shadowStepReady=false;
   action={kind:id,elapsed:0,duration:2.35,hit:true,origin:{x:p.x,y:p.y},facing:p.dir,dir:p.dir,
-   shots:0,marked:new Set(),lines:[],boss:first.king?first:null,power:basicPower()};
+   shots:0,marked:new Set(),lines:[],boss:first.king?first:null,power:basicPower(),rank};
   leafSound.play('soulAbsorb');save();return true;
  }
  if(id==='crowStrike'){
   if(kingFight?.sticky)return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;shadowPad=null;shadowStepReady=false;p.vy=-700;
-  action={kind:id,elapsed:0,duration:.90,impactAt:.42,dir:p.dir,hit:false};
+  action={kind:id,elapsed:0,duration:.90,impactAt:.42,dir:p.dir,hit:false,rank};
   leafSound.play('jump');save();return true;
  }
  if(id==='abyssPiercer'){
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
-  action={kind:id,elapsed:0,duration:.8,impactAt:.6,dir:p.dir,hit:false};
+  action={kind:id,elapsed:0,duration:.8,impactAt:.6,dir:p.dir,hit:false,rank};
   leafSound.play('soulAbsorb');save();return true;
  }
  if(id==='spiralVolley'){
   if(kingFight?.sticky)return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
   shadowPad=null;shadowStepReady=false;p.vy=-945;
-  action={kind:id,elapsed:0,duration:1.14,dir:p.dir,hit:true,shots:0,amount:basicPower()*.25};
+  action={kind:id,elapsed:0,duration:1.14,dir:p.dir,hit:true,shots:0,amount:basicPower()*shadowPercent('spiralVolley',rank)/100};
   leafSound.play('jump');save();return true;
  }
  if(id==='shadowEnchant'){
-  p.mp-=def.mp;jobCooldowns[id]=def.cd;shadowEnchantTime=10;
+  p.mp-=def.mp;jobCooldowns[id]=def.cd;shadowEnchantTime=shadowEnchantSeconds(rank);
   action={kind:id,dir:p.dir,elapsed:0,duration:.36,hit:true};
   leafSound.play('soulAbsorb');save();return true;
  }

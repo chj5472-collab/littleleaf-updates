@@ -80,13 +80,15 @@ async function verify(executablePath) {
     for(let i=0;i<120&&p.vy!==0;i++)update(.016);
     if(shadowPad||!jump()||!shadowStepReady)throw Error('Shadow step landing reset');
     shadowStepReady=false;p.y=GROUND;p.vy=0;
-    p.jobSkills.shadowEnchant=0;p.jobSkills.blackShade=0;
-    if(!learnJobSkill('shadowEnchant'))throw Error('Enchant learn');
-    for(let i=0;i<4;i++)if(!learnJobSkill('blackShade'))throw Error('Shade learn');
+    if(p.jobSkills.shadowEnchant!==1||advancementPoints()!==91)throw Error('Free enchant and 91 SP');
+    p.jobSkills.blackShade=0;
+    if(learnJobSkill('shadowLegion'))throw Error('Ultimate must be quest-only');
+    for(let i=1;i<17;i++)if(!learnJobSkill('shadowEnchant'))throw Error('Enchant learn');
+    for(let i=0;i<14;i++)if(!learnJobSkill('blackShade'))throw Error('Shade learn');
     const base=basicPower();
     if(!learnJobSkill('blackShade')||Math.abs(basicPower()/base-1.1)>1e-7)throw Error('Master attack bonus');
     action=null;cool=0;p.mp=maxMP();jobCooldowns.shadowEnchant=0;
-    if(!castJobSkill('shadowEnchant')||shadowEnchantTime!==10)throw Error('Enchant cast');
+    if(!castJobSkill('shadowEnchant')||shadowEnchantTime!==10||p.mp!==maxMP()-30)throw Error('Enchant cast');
     hero(g,100,160,.85,0,action,false,false);
     if(!drawn.at(-1)[0].endsWith('-enchant.webp'))throw Error('Enchant artwork');
     const oldMobs=mobs;
@@ -101,7 +103,7 @@ async function verify(executablePath) {
     const phantom=jobFX.find(f=>f.kind==='blackShade'&&f.target===left);
     if(!phantom||left.darkMarks!==0||phantom.gender!==custom.gender)throw Error('Five-stack shade');
     const before=left.hp;updateJobCombat(.28);updateJobCombat(.04);
-    if(Math.abs(before-left.hp-basicPower()*1.8)>.001)throw Error('Single shade strike');
+    if(Math.abs(before-left.hp-basicPower()*2.5)>.001)throw Error('Single shade strike');
     for(let i=0;i<11;i++)updateJobCombat(1);
     if(shadowEnchantTime!==0)throw Error('Buff expiry');
     p.jobSkills.abyssPiercer=1;p.mp=maxMP();action=null;cool=0;jobCooldowns.abyssPiercer=0;
@@ -111,13 +113,23 @@ async function verify(executablePath) {
     for(const dir of [-1,1]){
      p.x=1400;p.y=GROUND;projectiles=[];
      mobs=Array.from({length:10},(_,i)=>Object.assign(spawn(p.x+dir*(60+90*i)),{hp:100000,maxHP:100000})).reverse();
-     const hp=100000,damage=basicPower()*8;
+     const hp=100000,damage=basicPower()*6.5;
      applyHit({...action,dir});const arrow=projectiles[0];
      if(projectiles.length!==1||arrow.kind!=='greatArrow')throw Error('Greatbow release');
      for(let i=0;i<20&&arrow.life>0;i++)advanceGreatArrow(arrow,.025);
      if(arrow.hits.size!==8||mobs.some((m,i)=>Math.abs(m.hp-(i<2?hp:hp-damage))>.001))throw Error('Greatbow piercing limit');
     }
     mobs=oldMobs;action=null;cool=0;
+    const spBeforeQuest=advancementPoints();
+    p.map=KING_WELCOME;p.x=WELCOME_MENTOR_X;
+    if(!talkShadowLegionQuest()||p.shadowLegionQuest!==0||p.jobSkills.shadowLegion)throw Error('Quest acceptance');
+    p.map=CAPITAL_ROAD;
+    for(let i=0;i<shadowLegionQuestGoal;i++)recordShadowLegionQuestKill();
+    p.map=KING_WELCOME;
+    if(!talkShadowLegionQuest()||p.jobSkills.shadowLegion!==1||advancementPoints()!==spBeforeQuest)throw Error('Quest reward or SP');
+    p.mp=249;jobCooldowns.shadowLegion=0;
+    if(castJobSkill('shadowLegion')||p.mp!==249)throw Error('Ultimate MP gate');
+    if(JOB_SKILLS.shadowLegion.mp!==250)throw Error('Ultimate cost');
     save();
     const saved=readCharacterSlot(activeCharacterSlot,true);
     if(saved.p.secondJob!=='shadowArcher'||saved.p.equipment.weapon!=='shortbow')throw Error('Shadow archer save');

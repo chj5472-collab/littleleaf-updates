@@ -660,7 +660,7 @@ function loadMap(index,fromRight=false,testVisit=null){
  if(started&&p.map!==index)window.startLeafLoading?.($('game'),()=>{draw();$('world').focus();},mapEntryImages(index));
  shadowEnchantTime=0;shadowStepReady=false;shadowPad=null;qiCycleHits=0;playerHitFlashUntil=0;greatswordChainUntil=-Infinity;nextDarkKnightCut=0;waterComboStep=-1;qiComboStep=-1;nextWildcardBasic=1;kingFight=null;adventurerHitTime=0;adventurerLandingTime=0;jobEvents=[];jobFX=[];guardTime=0;energyPalmTime=0;sharpEyesTime=0;iceShield=null;meteorFires=[];drops=[];soulDrops=[];p.map=index;leafSound.setTheme(index,MAPS[index].music??(MAPS[index].room?MAPS[index].job:MAPS[index].scenery?.job));if(started)leafSound.play('portal');platforms=MAPS[index].platforms;mobs=[];if(!isSafeMap())for(let x=740;x<WORLD-300;x+=MAPS[index].capitalStage!=null?165:310)mobs.push(spawn(x));if(!isSafeMap())platforms.forEach(b=>mobs.push(spawn(b.x+b.w/2,b.y)));p.x=fromRight?WORLD-210:220;p.y=GROUND;p.vy=0;p.vx=0;action=null;projectiles=[];floats=[];clearHeldInputs();immune=1;if(index===KING_COURT)spawnKingSlime();if(keepFairy)summonScholarFairy();cam=cameraForPlayer();refreshKingHUD();save();}
 function msg(t){$('toast').textContent=t;toastTimer=4;$('toast').style.opacity=1;}
-function save(){if(activeCharacterSlot===null)return;try{localStorage.setItem(characterSlotKey(activeCharacterSlot),JSON.stringify({characterCreated,custom,p:{level:p.level,xp:p.xp,kills:p.kills,potions:p.potions,coins:p.coins,loot:p.loot,hp:p.hp,mp:p.mp,map:kingFight?.returnMap??p.map,mapLayoutVersion:MAP_LAYOUT_VERSION,kingVictories:p.kingVictories,kingGuideSeen:p.kingGuideSeen===true,kingTokens:p.kingTokens,mapKills:p.mapKills,questAccepted:p.questAccepted,rewards:p.rewards,claimed:p.claimed,skillLearned:p.skillLearned,quickbarVersion:p.quickbarVersion,desktopQuickbar:p.desktopQuickbar,mobileQuickbar:p.mobileQuickbar,skills:p.skills,bindings,bindingVersion:4,directKeys:p.directKeys,job:p.job,secondJob:p.secondJob,burstIndex:p.burstIndex,crownMask:p.crownMask,crownOrder:p.crownOrder,crownBoostRemaining:p.crownBoostRemaining,jobSkills:p.jobSkills,equipment:p.equipment,stats:p.stats}}));}catch{}}
+function save(){if(activeCharacterSlot===null)return;try{localStorage.setItem(characterSlotKey(activeCharacterSlot),JSON.stringify({characterCreated,custom,p:{level:p.level,xp:p.xp,kills:p.kills,potions:p.potions,coins:p.coins,loot:p.loot,hp:p.hp,mp:p.mp,map:kingFight?.returnMap??p.map,mapLayoutVersion:MAP_LAYOUT_VERSION,kingVictories:p.kingVictories,kingGuideSeen:p.kingGuideSeen===true,kingTokens:p.kingTokens,mapKills:p.mapKills,questAccepted:p.questAccepted,rewards:p.rewards,claimed:p.claimed,skillLearned:p.skillLearned,quickbarVersion:p.quickbarVersion,desktopQuickbar:p.desktopQuickbar,mobileQuickbar:p.mobileQuickbar,skills:p.skills,bindings,bindingVersion:4,directKeys:p.directKeys,job:p.job,secondJob:p.secondJob,burstIndex:p.burstIndex,crownMask:p.crownMask,crownOrder:p.crownOrder,crownBoostRemaining:p.crownBoostRemaining,jobSkills:p.jobSkills,shadowLegionQuest:p.shadowLegionQuest,equipment:p.equipment,stats:p.stats}}));}catch{}}
 function round(g,x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}function ellipse(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}function text(g,t,x,y,size,color,align='center'){g.font=`600 ${size}px system-ui`;g.textAlign=align;g.fillStyle=color;g.fillText(t,x,y);}
 function startAdventure(){
  characterCreated=true;
@@ -729,8 +729,34 @@ function acceptFieldQuest(){
  msg(fieldNpcName()+'의 부탁을 수락했어요.');
 }
 $('acceptQuest').onclick=acceptFieldQuest;
+function shadowLegionQuestActive(){return isShadowArcher()&&p.level>=50&&!p.jobSkills?.shadowLegion&&p.shadowLegionQuest!=null;}
+function recordShadowLegionQuestKill(){
+ if(!shadowLegionQuestActive()||p.map<CAPITAL_ROAD||p.map>=CAPITAL_GATE)return;
+ const before=p.shadowLegionQuest;
+ p.shadowLegionQuest=Math.min(shadowLegionQuestGoal,before+1);
+ if(before<shadowLegionQuestGoal&&p.shadowLegionQuest===shadowLegionQuestGoal)msg('그림자 군단 수련 완료 · 새벽의 마중뜰 전직관에게 돌아가세요.');
+}
+function talkShadowLegionQuest(){
+ if(!started||menuOpen||!isShadowArcher()||p.level<50||p.jobSkills?.shadowLegion||p.map!==KING_WELCOME||Math.abs(p.x-WELCOME_MENTOR_X)>=150)return false;
+ if(p.shadowLegionQuest==null){p.shadowLegionQuest=0;msg('그림자 군단 수련 수락 · 왕도로 가는 길의 적 20마리를 처치하세요.');}
+ else if(p.shadowLegionQuest>=shadowLegionQuestGoal){
+  p.jobSkills.shadowLegion=1;p.shadowLegionQuest=null;learnedQuickSkill('shadowLegion');msg('수련 완료! 그림자 군단을 습득했어요.');
+ }else msg('그림자 군단 수련 · '+p.shadowLegionQuest+' / '+shadowLegionQuestGoal);
+ save();hud();return true;
+}
 function renderQuestBoard(map){
  const board=$('questPanel');
+ if(shadowLegionQuestActive()&&(p.map===KING_WELCOME||p.map>=CAPITAL_ROAD&&p.map<=CAPITAL_GATE)){
+  const ready=p.shadowLegionQuest>=shadowLegionQuestGoal;
+  board.hidden=false;
+  if(board.dataset.ready!=='shadowLegion'&&ready)board.open=true;
+  board.dataset.ready=ready?'shadowLegion':'';
+  $('questTitle').textContent='그림자 군단 수련';
+  $('count').textContent=p.shadowLegionQuest+' / '+shadowLegionQuestGoal;
+  $('questText').textContent=ready?'새벽의 마중뜰 전직관과 대화하세요.':'왕도로 가는 길의 적 20마리 처치';
+  $('questProgress').max=shadowLegionQuestGoal;$('questProgress').value=p.shadowLegionQuest;
+  return;
+ }
  if(p.map===KING_LOBBY||p.map===KING_COURT){
   board.hidden=!p.questAccepted[KING_LOBBY]||p.rewards[KING_LOBBY];
   if(board.hidden){board.dataset.ready='';return;}
@@ -803,7 +829,7 @@ function talk(){
   return;
  }
  if(p.map===KING_WELCOME){
-  if(Math.abs(p.x-WELCOME_MENTOR_X)<150)openMenu('villager');
+  if(Math.abs(p.x-WELCOME_MENTOR_X)<150){if(!talkShadowLegionQuest())openMenu('villager');}
   else msg('전직관에게 가까이 가 주세요.');
   return;
  }
@@ -1108,7 +1134,7 @@ if(kind==='waterSurface'||kind==='waterWheel'){
  fx(kind+'SplashHit',m.x,m.y-height*.5,dir,kind==='waterWheel'?.34:.22);
 }
 if(kind==='lightning')m.shock=.36;
-m.hp=Math.max(0,m.hp-amount);if(kind!=='burn'){if(m.oniStrike!=null)m.oniStrike=null;if(sound&&kind!=='fireball')leafSound.play(kind==='lightning'?'magicBoltImpact':kind==='piercing'?'pierceHit':kind==='arrow'?'arrowImpact':kind==='punch'?'adventurerPunchHit':kind==='rock'?'adventurerRockHit':'hit');const strong=['punch','megaSlash','earthQuake','meteor'].includes(kind);m.stun=Math.max(m.stun||0,stun);m.hurt=.32;m.knock=dir*(strong?470:kind==='rock'?260:200);m.recoil=strong?17:9;}floats.push({x:m.x,y:m.y-75-numberOffset,t:1,damage:'monster',txt:String(Math.round(amount)),color:kind==='burn'?'#f69b55':amount>40?'#efaa55':kind==='rock'?'#b9d8ef':'#fff5cf'});if(m.hp<=0){m.darkMarks=0;m.holyMark=0;clearElementalStatuses(m);offerSoul(m);m.cardStacks=0;m.alive=false;invalidateDruidLinkMonster(m);offerDruidFertilizer(m);m.t=7;m.death=monsterDeathDuration(m);m.oniStrike=null;if(m.king){defeatKingSlime();return;}if(m.kingMinion)return;dropRewards(m);p.kills++;if(p.questAccepted[p.map]&&!p.rewards[p.map])p.mapKills[p.map]++;gainXP(m.xp);save();}}
+m.hp=Math.max(0,m.hp-amount);if(kind!=='burn'){if(m.oniStrike!=null)m.oniStrike=null;if(sound&&kind!=='fireball')leafSound.play(kind==='lightning'?'magicBoltImpact':kind==='piercing'?'pierceHit':kind==='arrow'?'arrowImpact':kind==='punch'?'adventurerPunchHit':kind==='rock'?'adventurerRockHit':'hit');const strong=['punch','megaSlash','earthQuake','meteor'].includes(kind);m.stun=Math.max(m.stun||0,stun);m.hurt=.32;m.knock=dir*(strong?470:kind==='rock'?260:200);m.recoil=strong?17:9;}floats.push({x:m.x,y:m.y-75-numberOffset,t:1,damage:'monster',txt:String(Math.round(amount)),color:kind==='burn'?'#f69b55':amount>40?'#efaa55':kind==='rock'?'#b9d8ef':'#fff5cf'});if(m.hp<=0){m.darkMarks=0;m.holyMark=0;clearElementalStatuses(m);offerSoul(m);m.cardStacks=0;m.alive=false;invalidateDruidLinkMonster(m);offerDruidFertilizer(m);m.t=7;m.death=monsterDeathDuration(m);m.oniStrike=null;if(m.king){defeatKingSlime();return;}if(m.kingMinion)return;dropRewards(m);p.kills++;recordShadowLegionQuestKill();if(p.questAccepted[p.map]&&!p.rewards[p.map])p.mapKills[p.map]++;gainXP(m.xp);save();}}
 function launchRock(dir,reach,height,amount){
  const scale=fieldArtScale.player;
  projectiles.push({kind:'rock',amount,x:p.x+dir*reach*scale,y:p.y-height*scale,
@@ -1147,7 +1173,7 @@ function advanceShadowVolley(a){
   const x=p.x+a.dir*dx,y=p.y-(a.airVolley?80:79)*size;
   const angle=target?Math.atan2(target.y-30-y,target.x-x):a.dir<0?Math.PI:0;
   shoot('arrow',a.dir,a.volleyPower,{x,y,vx:760*Math.cos(angle),vy:760*Math.sin(angle),life:range/760+.14,
-   forwardOrigin:p.x,fieldOrigin:true,shadowArrow:true,enchanted:shadowEnchantTime>0});
+   forwardOrigin:p.x,fieldOrigin:true,shadowArrow:true,enchanted:shadowEnchantTime>0,enchantRank:p.jobSkills?.shadowEnchant||1});
   leafSound.play('bowRelease');
  }
 }
@@ -1312,8 +1338,8 @@ function applyHit(a){
   });
   leafSound.play(strong?'heavyArrow':'bowRelease');return;
  }
- if(a.kind==='crowStrike'){releaseCrowMarker(a.dir);return;}
- if(a.kind==='abyssPiercer'){releaseGreatArrow(a.dir);return;}
+ if(a.kind==='crowStrike'){releaseCrowMarker(a.dir,a.rank);return;}
+ if(a.kind==='abyssPiercer'){releaseGreatArrow(a.dir,a.rank);return;}
  if(a.celestial){releaseCelestialWave(a);return;}
  if(a.yokaiBasic)return;
  if(a.wildcardBasic!=null){launchWildcardCard(a);leafSound.play('fighterBasicSwing');return;}

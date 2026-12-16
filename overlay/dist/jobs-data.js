@@ -85,15 +85,22 @@ const bladeSkillOwners={stepMissing:'bladeStep',stepTargets:'bladeStep',glaiveSh
 function bladeRankFraction(id,rank){const max=JOB_SKILLS[id].max;return Math.max(0,Math.min(1,((Number(rank)||1)-1)/(max-1)));}
 function bladePercent(id,rank){const [lo,hi]=bladeSkillRanges[id];return Math.round(lo+(hi-lo)*bladeRankFraction(bladeSkillOwners[id]||id,rank));}
 const hundredStrikePercent=40,hundredBurstPercent=1000;
+// Shadow Archer rank scaling: the same values drive descriptions and combat.
+const shadowSkillRanges={shadowEnchant:[50,80],blackShade:[150,250],spiralVolley:[18,35],abyssPiercer:[650,1100],crowStrike:[25,80],moonHunt:[180,350],huntFinish:[450,800]};
+function shadowRankFraction(id,rank){return Math.max(0,Math.min(1,((Number(rank)||1)-1)/(JOB_SKILLS[id].max-1)));}
+function shadowPercent(id,rank){const [lo,hi]=shadowSkillRanges[id];return Math.round(lo+(hi-lo)*shadowRankFraction(id==='huntFinish'?'moonHunt':id,rank));}
+function shadowEnchantSeconds(rank){return Math.round((5+5*shadowRankFraction('shadowEnchant',rank))*10)/10;}
+function shadowSplitCount(rank){return Number(rank)>=10?2:1;}
+const shadowLegionQuestGoal=20;
 const JOB_SKILLS={
  holySword:{name:'홀리 소드',icon:'paladin/sword-icon',min:30,max:17,type:'active',mp:20,cd:2,desc:r=>'거대한 성검으로 전방을 한 번 베어 공격력 '+paladinPercent('holySword',r)+'%로 3회 타격한다.'},
- shadowLegion:{name:'그림자 군단',icon:'shadow-legion/icon',min:40,max:1,type:'active',mp:60,cd:75,desc:()=>'그림자 암살자 넷이 10초 동안 주변 적을 사냥합니다. 재사용하거나 시간이 끝나면 전방 지면에 일제 사격해 공격력 1400% 피해를 줍니다.'},
- moonHunt:{name:'그믐 사냥',icon:'shadow-archer/hunt-icon',min:30,max:1,type:'active',mp:38,cd:18,desc:()=>'다섯 번 순간이동하며 보스 또는 현재 체력이 높은 적에게 화살을 꽂습니다. 사격 경로에 공격력 200%, 시위를 튕기면 각 화살촉 앞의 직선상 모든 적에게 400% 피해를 줍니다.'},
- crowStrike:{name:'버드 스트라이크',icon:'shadow-archer/flock-icon',min:30,max:1,type:'active',mp:32,cd:16,desc:()=>'도약해 지면에 표식 화살을 꽂습니다. 5초 동안 까마귀 200마리가 하늘에서 표식 근처로 고속 급강하하며 최하층 표식을 향하는 경로의 적 최대 10명에게 0.2초마다 공격력 20% 피해를 줍니다.'},
- abyssPiercer:{name:'심연의 관통시',icon:'shadow-archer/great-icon',min:30,max:1,type:'active',mp:30,cd:12,desc:()=>'어둠에 감긴 거대 활로 전방에 화살을 발사해 최대 8명의 적에게 각각 공격력 800% 피해를 한 번 줍니다.'},
- spiralVolley:{name:'그림자 회전사격',icon:'shadow-archer/volley-icon',min:30,max:1,type:'active',mp:22,cd:9,desc:()=>'도약하며 두 바퀴 회전하고 회전당 추적 화살 20발을 발사합니다. 화살 한 발당 공격력 25%. 그림자 화살 강화 중에는 명중 시 두 발로 분열합니다.'},
- shadowEnchant:{name:'그림자 화살',icon:'shadow-archer/shadow-arrow-icon',min:30,max:1,type:'active',mp:15,cd:15,desc:()=>'10초간 기본공격 또는 회전사격 화살이 명중하면 그림자 화살 2개가 다른 적을 추적합니다. 분열 화살 한 발은 원래 화살 피해의 60%.'},
- blackShade:{name:'검은 그림자',icon:'shadow-archer/shade-icon',min:30,max:5,type:'passive',desc:r=>'강화 화살과 분열 화살이 명중할 때마다 대상에게 어둠 1스택. 5스택에서 그림자가 공격력 '+(80+20*r)+'% 피해를 줍니다. 만렙 시 공격력 +10%.'},
+ shadowLegion:{name:'그림자 군단',icon:'shadow-legion/icon',min:50,max:1,type:'active',questOnly:true,mp:250,cd:75,desc:()=>'Lv.50 새벽의 마중뜰 전직관 퀘스트 습득. 그림자 암살자 넷이 10초 동안 주변 적을 사냥합니다. 재사용하거나 시간이 끝나면 전방 지면에 일제 사격해 공격력 1400% 피해를 줍니다.'},
+ moonHunt:{name:'그믐 사냥',icon:'shadow-archer/hunt-icon',min:30,max:15,type:'active',mp:120,cd:18,desc:r=>'다섯 번 순간이동하며 보스 또는 현재 체력이 높은 적에게 화살을 꽂습니다. 사격 경로에 공격력 '+shadowPercent('moonHunt',r)+'%, 시위를 튕기면 각 화살촉 앞의 직선상 모든 적에게 '+shadowPercent('huntFinish',r)+'% 피해를 줍니다.'},
+ crowStrike:{name:'버드 스트라이크',icon:'shadow-archer/flock-icon',min:30,max:15,type:'active',mp:100,cd:16,desc:r=>'도약해 지면에 표식 화살을 꽂습니다. 5초 동안 까마귀 200마리가 하늘에서 표식 근처로 고속 급강하하며 최하층 표식을 향하는 경로의 적 최대 10명에게 0.2초마다 공격력 '+shadowPercent('crowStrike',r)+'% 피해를 줍니다.'},
+ abyssPiercer:{name:'심연의 관통시',icon:'shadow-archer/great-icon',min:30,max:15,type:'active',mp:80,cd:12,desc:r=>'어둠에 감긴 거대 활로 전방에 화살을 발사해 최대 8명의 적에게 각각 공격력 '+shadowPercent('abyssPiercer',r)+'% 피해를 한 번 줍니다.'},
+ spiralVolley:{name:'그림자 회전사격',icon:'shadow-archer/volley-icon',min:30,max:15,type:'active',mp:22,cd:9,desc:r=>'도약하며 두 바퀴 회전하고 회전당 추적 화살 20발을 발사합니다. 화살 한 발당 공격력 '+shadowPercent('spiralVolley',r)+'%. 그림자 화살 강화 중에는 그림자 화살 스킬과 동일한 수와 피해 비율로 분열합니다.'},
+ shadowEnchant:{name:'그림자 화살',icon:'shadow-archer/shadow-arrow-icon',min:30,max:17,type:'active',mp:30,cd:15,desc:r=>shadowEnchantSeconds(r)+'초간 기본공격 또는 회전사격 화살이 명중하면 그림자 화살 '+shadowSplitCount(r)+'개가 다른 적을 추적합니다. 분열 화살 한 발은 원래 화살 피해의 '+shadowPercent('shadowEnchant',r)+'%. 10레벨부터 2개로 분열.'},
+ blackShade:{name:'검은 그림자',icon:'shadow-archer/shade-icon',min:30,max:15,type:'passive',desc:r=>'강화 화살과 분열 화살이 명중할 때마다 대상에게 어둠 1스택. 5스택에서 그림자가 공격력 '+shadowPercent('blackShade',r)+'% 피해를 줍니다. 만렙 시 공격력 +10%.'},
  siegeMarch:{name:'공성 행진',icon:'heavy-archer/march-icon',min:40,max:1,type:'active',mp:60,cd:75,desc:()=>'거대한 황금 활을 소환합니다. 활을 통과한 화살이 거대해지며 전방의 적을 관통해 공격력 1800%의 피해를 줍니다.'},
  skyBomb:{name:'천공 폭격',icon:'heavy-archer/sky-bomb-icon',min:30,max:1,type:'active',mp:32,cd:24,desc:()=>'누른 채 좌우로 착탄점을 조준합니다. 손을 떼면 1초 후 폭탄 화살이 떨어져 넓은 범위에 공격력 900%의 피해를 줍니다.'},
  chargeShot:{name:'차지 샷',icon:'heavy-archer/charge-icon',min:30,max:1,type:'active',mp:15,cd:6,desc:()=>'키를 누르고 전방을 조준한 뒤 떼면 발사합니다. 즉시 150%, 1.5초 300%, 3초 500%의 관통 피해를 주며 완충 시 위층까지 닿습니다.'},
@@ -266,6 +273,8 @@ function mechanicInstallSeconds(){return 10+machineMasteryRank();}
 function isTanjiro(){return p.job==='water'&&p.secondJob==='tanjiro';}
 function advancementSkills(){if(isTanjiro())return ['waterWhirlpool','waterSeventh','waterBasin','slayerPride','waterRan','waterFlux','hinokamiEnbu'];if(isMechanic())return ['laserArm','clockNest','steamWalker','machineMastery','airship','royalTitan','ragnarok'];if(isHeavyArcher())return ['siegeMode','fiveVolley','lockOn','fragmentBloom','chargeShot','skyBomb','heavyPierce','bombArrow','siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','holyRevelation','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 const paladinPaidSkills=['holySword','holyShard','holyShield','holyOrb','gungnir','holyRevelation'];
+const shadowPaidSkills=['shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt'];
+function shadowSpent(){return shadowPaidSkills.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills?.[id]||0)-(id==='shadowEnchant'?1:0)),0);}
 const bladePaidSkills=['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive'];
 function bladeSpent(){return bladePaidSkills.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills?.[id]||0)-(id==='bladeFlurry'?1:0)),0);}
 function darkKnightBudget(){return p.level<30?0:1+3*(Math.min(60,p.level)-30);}
@@ -275,7 +284,7 @@ function advancementPoints(){
  if(isTanjiro()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.slayerPride||0)-(p.jobSkills?.waterRan||0)-(p.jobSkills?.hinokamiEnbu||0));
  if(isMechanic()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-machineMasteryRank()-(p.jobSkills?.ragnarok||0));
  if(isHeavyArcher()&&p.level>=30)return Math.max(0,1+3*(Math.min(p.level,60)-30)-(p.jobSkills?.bombArrow||0)-(p.jobSkills?.siegeMarch||0));
- if(isShadowArcher()&&p.level>=30)return 1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.shadowEnchant||0)-(p.jobSkills?.blackShade||0)-(p.jobSkills?.spiralVolley||0)-(p.jobSkills?.abyssPiercer||0)-(p.jobSkills?.crowStrike||0)-(p.jobSkills?.moonHunt||0)-(p.jobSkills?.shadowLegion||0);
+ if(isShadowArcher())return Math.max(0,darkKnightBudget()-shadowSpent());
  if(isDarkKnight())return Math.max(0,darkKnightBudget()-darkKnightSkills.reduce((sum,id)=>sum+(id==='abyssJudgment'?0:Math.max(0,(p.jobSkills?.[id]||0)-(id==='crossfire'?1:0))),0));
  if(isPaladin())return Math.max(0,darkKnightBudget()-paladinSpent());
  if(isBladeDancer())return Math.max(0,darkKnightBudget()-bladeSpent());
@@ -326,9 +335,9 @@ function prideBonus(){
  const rank=isTanjiro()?p.jobSkills?.slayerPride:0;
  return rank?1+rank*.02+(p.prideStacks===10?.2:0):1;
 }
-function attackPowerMultiplier(){const rank=pistonRank();return prideBonus()*(machineMasteryRank()===5?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===5?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===5?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function attackPowerMultiplier(){const rank=pistonRank();return prideBonus()*(machineMasteryRank()===5?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===5?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(isYokai()&&p.jobSkills?.yokaiBond?1.1:1)*(druidBondRank()===5?1.1:1)*(seasonCrownRank()===5?1.10:1)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(innerQiRank()===JOB_SKILLS.innerQi.max?1.10:1)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
-function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
+function initJobState(){if(!JOBS[p.job]||p.level<10)p.job=null;const oldShadowUltimate=isShadowArcher()&&p.level>=40&&Number(p.jobSkills?.shadowLegion)>0;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()){
  const maxSpiritRank=Math.max(0,1+Math.floor((p.level-JOB_SKILLS.spiritBomb.min)/2));
  p.jobSkills.spiritBomb=Math.min(p.jobSkills.spiritBomb||0,maxSpiritRank);
@@ -337,7 +346,17 @@ if(isQiMaster()){
 if(isTanjiro()&&p.level>=30)Object.assign(p.jobSkills,{waterWhirlpool:1,waterSeventh:1,waterBasin:1,waterFlux:1});
 if(isMechanic()&&p.level>=30)Object.assign(p.jobSkills,{laserArm:1,clockNest:1,steamWalker:1,airship:1,royalTitan:1});
 if(isHeavyArcher()&&p.level>=30)Object.assign(p.jobSkills,{siegeMode:1,heavyPierce:1,fiveVolley:1,lockOn:1,fragmentBloom:1,chargeShot:1,skyBomb:1});
-if(isShadowArcher()&&p.level>=30)p.jobSkills.shadowStep=1;
+if(isShadowArcher()&&p.level>=30){
+ p.jobSkills.shadowStep=1;
+ let available=darkKnightBudget();
+ for(const id of shadowPaidSkills){
+  const free=id==='shadowEnchant'?1:0,paid=Math.min(Math.max(0,(p.jobSkills[id]||0)-free),available);
+  p.jobSkills[id]=free+paid;available-=paid;
+ }
+ // Do not revoke the ultimate from saves that learned it under the old rules.
+ if(oldShadowUltimate)p.jobSkills.shadowLegion=1;
+ p.shadowLegionQuest=p.jobSkills.shadowLegion?null:p.level>=50&&p.shadowLegionQuest!=null?Math.max(0,Math.min(shadowLegionQuestGoal,Math.floor(Number(p.shadowLegionQuest)||0))):null;
+}
 if(isDarkKnight()&&p.level>=30){
  let available=darkKnightBudget();
  for(const id of darkKnightSkills){
