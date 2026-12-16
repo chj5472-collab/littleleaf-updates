@@ -99,9 +99,9 @@ check('vortex cut-in pauses combat and movement, then resumes at the first conta
 `);
 
 for(const dir of [-1,1])check('vortex seven rising hits, final slam, twelve unique targets and all elements facing '+dir,`
- learn();assert.equal(learnJobSkill('seasonCrown'),true);p.dir=${dir};
+ learn();assert.equal(learnJobSkill('seasonCrown'),true);p.dir=${dir};p.x=1750;cam=cameraForPlayer();
  const ahead=Array.from({length:15},(_,i)=>testMonster(p.x+p.dir*(220+i*22)));
- const behind=testMonster(p.x-p.dir*220),far=testMonster(p.x+p.dir*900),high=testMonster(p.x+p.dir*380,GROUND-440);
+ const behind=testMonster(p.x-p.dir*220),far=testMonster(p.x+p.dir*1300),high=testMonster(p.x+p.dir*380,GROUND-440);
  mobs=[...ahead,behind,far,high];const power=basicPower(),cast=start();
  advance(2.51);
  assert.equal(action,null);assert.equal(hits.length,12*8);assert.equal(new Set(hits.map(h=>h.m)).size,12);
@@ -128,10 +128,10 @@ check('vortex rank one preserves damage scaling and independent elemental applic
 `);
 
 check('vortex live area contact admits newcomers, rejects departures and follows rising height',`
- learn();const departing=testMonster(p.x+350),incoming=testMonster(p.x+950),elevated=testMonster(p.x+420,GROUND-280);
+ learn();const departing=testMonster(p.x+350),incoming=testMonster(p.x+1300),elevated=testMonster(p.x+420,GROUND-530);
  mobs=[departing,incoming,elevated];start();advance(.43);
  assert.equal(hits.filter(h=>h.m===departing).length,1);assert.equal(hits.filter(h=>h.m===incoming).length,0);assert.equal(hits.filter(h=>h.m===elevated).length,0,'Early ground fragments do not damage the high platform');
- departing.x=departing.home=p.x+950;incoming.x=incoming.home=p.x+380;advance(2.1);
+ departing.x=departing.home=p.x+1300;incoming.x=incoming.home=p.x+380;advance(2.1);
  assert.equal(hits.filter(h=>h.m===departing).length,1,'Leaving the area stops later contacts');
  assert.equal(hits.filter(h=>h.m===incoming).length,7,'An entering enemy receives the remaining six rises and slam');
  const highHits=hits.filter(h=>h.m===elevated);assert.ok(highHits.length>0&&highHits.length<7);assert.ok(highHits.every(h=>h.elapsed>=9/12-1e-7),'Fragments must reach the elevated monster');
@@ -139,7 +139,7 @@ check('vortex live area contact admits newcomers, rejects departures and follows
 `);
 
 check('vortex used target slots are not recycled after death or removal',`
- learn();const originals=Array.from({length:12},(_,i)=>testMonster(p.x+300+i*10)),reserve=testMonster(p.x+560);
+ learn();const originals=Array.from({length:12},(_,i)=>testMonster(p.x+300+i*10)),reserve=testMonster(p.x+950);
  mobs=[...originals,reserve];const cast=start();advance(.43);assert.equal(hits.length,12);assert.equal(cast.elementalVortex.targets.size,12);
  const dead=originals[0],removed=originals[1];realDamageMob(dead,'basic',1,dead.hp+1,0,false);mobs=mobs.filter(m=>m!==removed);
  advance(2.1);assert.equal(hits.filter(h=>h.m===dead).length,1);assert.equal(hits.filter(h=>h.m===removed).length,1);
@@ -189,7 +189,7 @@ for(const cancel of ['p.hp=0','p.secondJob=null','p.equipment.weapon=null'])chec
  cast.elapsed=2;advanceElementalVortex(cast);assert.equal(hits.length,before);
 `);
 
-check('vortex all thirty atlas cells and eight native poses render for both genders and facings',`
+check('vortex all thirty-six atlas cells and eight native poses render for both genders and facings',`
  learn();const draws=[],scales=[],requested=[],g={save(){},restore(){},translate(){},scale(x,y){scales.push([x,y]);},drawImage(...args){draws.push(args);}};
  const sheets={male:{complete:true,naturalWidth:3072,naturalHeight:384},female:{complete:true,naturalWidth:3072,naturalHeight:384}};
  mageAppearanceImage=view=>{requested.push(view);return sheets[custom.gender];};
@@ -204,18 +204,33 @@ check('vortex all thirty atlas cells and eight native poses render for both gend
    assert.equal(scales.at(-1)[0],dir);assert.equal(requested.at(-1),'elementalVortex');
   }
  }
- const art=Object.fromEntries([0,1,2,3].map(i=>['vortex-'+i,{id:i,complete:true,naturalWidth:4096,naturalHeight:1536}]));
+ const art=Object.fromEntries(Array.from({length:9},(_,i)=>['vortex-reborn-'+i,{id:i,complete:true,naturalWidth:3200,naturalHeight:800}]));
  portraitLayer=name=>art[name];const captures=[],transforms=[];
  ctx.drawImage=(...args)=>captures.push(args);ctx.scale=(x,y)=>transforms.push([x,y]);
  for(const dir of [-1,1]){
   resetCast();p.dir=dir;const cast=start();
-  for(let frame=0;frame<30;frame++){
-   cast.elapsed=(frame+.1)/12;assert.equal(drawElementalVortex(cast),true);
-   const call=captures.at(-1),slot=frame%8;
-   assert.equal(call[0],art['vortex-'+Math.floor(frame/8)]);assert.equal(call[1],slot%4*1024);assert.equal(call[2],Math.floor(slot/4)*768);
-   assert.deepEqual(call.slice(3),[1024,768,-180,-650,1024,768]);assert.deepEqual(transforms.at(-1),[dir*.75,.75]);
+  for(let frame=0;frame<36;frame++){
+   cast.elapsed=(frame+.1)/elementalVortexSpec.fps;assert.equal(drawElementalVortex(cast),true);
+   const call=captures.at(-1),slot=frame%4;
+   assert.equal(call[0],art['vortex-reborn-'+Math.floor(frame/4)]);assert.equal(call[1],slot*800);assert.equal(call[2],0);
+   assert.deepEqual(call.slice(3),[800,800,90,-620/800*580,600,580]);assert.deepEqual(transforms.at(-1),[dir*1.5,1.5]);
   }
   cast.cutin=true;assert.equal(drawElementalVortex(cast),false,'No attack effect overlays the cinematic');
  }
- assert.equal(draws.length,120);assert.equal(captures.length,60);
+ assert.equal(draws.length,120);assert.equal(captures.length,72);
+`);
+
+check('vortex doubled both hitbox dimensions and preserved the near edge',`
+ learn();const cast=start();
+ for(const beat of elementalVortexBeats.filter(b=>b.phase)){
+  const b=elementalVortexBounds(cast,beat),oldWidth=(960-420)*.75;
+  close(b.left-cast.originX,180,'Old near edge');close(b.right-b.left,oldWidth*2,'Double width');
+  const top=beat.phase==='slam'?320:elementalVortexRiseTops[beat.index];
+  close(b.bottom-b.top,(725-top)*.75*2,'Double vertical reach');
+ }
+ const near=testMonster(p.x+220),newReach=testMonster(p.x+820),outside=testMonster(p.x+1250);
+ mobs=[near,newReach,outside];advance(2.51);
+ assert.equal(hits.filter(h=>h.m===near).length,8);
+ assert.equal(hits.filter(h=>h.m===newReach).length,8);
+ assert.equal(hits.filter(h=>h.m===outside).length,0);
 `);

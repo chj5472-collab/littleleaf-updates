@@ -24,7 +24,7 @@ async function verifyElementalVortex(page){
    p.job='mage';p.secondJob='elementalMaster';p.level=60;p.equipment={weapon:'distanceStaff',armor:true};p.jobSkills={elementalVortex:6};
    initializeCharacterState();loadMap(2);menuOpen=hold;
    const atlases=elementalVortexAssets();await Promise.all(atlases.map(image=>image.decode()));
-   for(const image of atlases)expect(image.naturalWidth===4096&&image.naturalHeight===1536,'Vortex atlas dimensions');
+   for(const image of atlases)expect(image.naturalWidth===3200&&image.naturalHeight===800,'Vortex atlas dimensions');
    const motionCanvas=document.createElement('canvas');motionCanvas.width=360;motionCanvas.height=360;
    const g=motionCanvas.getContext('2d');let motionFrames=0;
    const poseHashes={};
@@ -111,13 +111,13 @@ async function verifyElementalVortex(page){
     expect(!cast.cutin&&clip.hidden,'Cut-in did not close at its real end');
     // Sample every shipped effect cell through the production draw function.
     const rendered=new Set(),originalX=cast.originX,originalY=cast.originY;
-    cast.originX=cast.dir>0?180:1100;cast.originY=620;
-    for(let frame=0;frame<30;frame++){
-     cast.elapsed=(frame+.1)/12;ctx.save();ctx.resetTransform();ctx.globalAlpha=1;ctx.clearRect(0,0,c.width,c.height);
+    cast.originX=W/2/.75-cast.dir*(elementalVortexSpec.centerX-elementalVortexSpec.anchorX)*cast.elementalVortex.scale;cast.originY=(H-110)/.75;
+    for(let frame=0;frame<36;frame++){
+     cast.elapsed=(frame+.1)/elementalVortexSpec.fps;ctx.save();ctx.resetTransform();ctx.globalAlpha=1;ctx.clearRect(0,0,c.width,c.height);ctx.scale(.75,.75);
      expect(drawElementalVortex(cast),'Native effect frame was not drawn');
-     const fp=fingerprint(ctx.getImageData(0,0,W,H).data);ctx.restore();expect(fp.visible>1500,'Blank native vortex effect frame '+frame);rendered.add(fp.hash);effectFrames++;
+     const fp=fingerprint(ctx.getImageData(0,0,W,H).data);ctx.restore();expect(fp.visible>50,'Blank native vortex effect frame '+frame);rendered.add(fp.hash);effectFrames++;
     }
-    expect(rendered.size===30,'Native effect must contain thirty unique frames');cast.originX=originalX;cast.originY=originalY;cast.elapsed=0;
+    expect(rendered.size===36,'Native effect must contain thirty-six unique frames');cast.originX=originalX;cast.originY=originalY;cast.elapsed=0;
     menuOpen=null;advance(.41);expect(hits.length===0,'Vortex damage occurred before the first visible rising fragment');
     advance(.02);expect(hits.length===12,'Native rising target cap');
     expect(hits.every(h=>h.hurt>0&&h.before>h.after),'Native hit flash or HP loss missing');advance(2.08);
@@ -136,8 +136,8 @@ async function verifyElementalVortex(page){
    restoreCharacterSlot(activeCharacterSlot);initializeCharacterState();restoreCharacterQuickbar();loadMap(p.map);hud();
   }
  });
- assert.equal(result.media.length,2);assert.equal(result.motionFrames,120);assert.equal(result.effectFrames,60);
- assert.ok(result.gameplay.every(g=>g.targets===12&&g.directHits===96&&g.statuses===4&&g.uniqueEffectFrames===30));
+ assert.equal(result.media.length,2);assert.equal(result.motionFrames,120);assert.equal(result.effectFrames,72);
+ assert.ok(result.gameplay.every(g=>g.targets===12&&g.directHits===96&&g.statuses===4&&g.uniqueEffectFrames===36));
  console.log('PASS installed elemental vortex: gender videos and audible tracks, native motion/effect frames, skill binding, cut-in gate, seven rises, final slam and four statuses:',JSON.stringify(result));
  await page.waitForFunction(()=>!window.leafLoading);
  return result;

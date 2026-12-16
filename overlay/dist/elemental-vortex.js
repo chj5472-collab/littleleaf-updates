@@ -1,30 +1,31 @@
 'use strict';
 
 const elementalVortexSpec={
- duration:2.5,fps:12,frames:30,scale:.75,targetLimit:12,
- cellWidth:1024,cellHeight:768,anchorX:180,anchorY:650,centerX:690,centerY:635,
- riseFrames:[6,8,10,12,14,16,18],slamFrame:24
+ duration:2.5,fps:36/2.5,frames:36,scale:1.5,targetLimit:12,
+ cellWidth:800,cellHeight:800,anchorX:300,anchorY:650,centerX:690,centerY:635,
+ drawWidth:600,drawHeight:580,groundPixelY:620,
+ riseTimes:[5,7,9,11,13,15,17].map(n=>n/12),slamTime:23/12
 };
 const elementalVortexPoses=[0,0,1,1,2,2,2,3,3,3,3,3,4,4,4,4,4,4,4,5,5,5,6,6,6,7,7,7,0,0];
 const elementalVortexElements=['fire','ice','earth','volt'];
-// Source-pixel bounds follow the visible rising columns, then the grounded impact.
+// Logical source bounds follow the rising columns; world scale doubles both axes.
 // The first pulses cannot hit high above fragments that have not risen there yet.
 const elementalVortexRiseTops=[455,365,275,205,205,205,205];
 const elementalVortexBeats=[
  {at:0,sound:'vortexGate'},
- ...elementalVortexSpec.riseFrames.map((frame,index)=>({
-  at:(frame-1)/elementalVortexSpec.fps,phase:'rise',index,
+ ...elementalVortexSpec.riseTimes.map((at,index)=>({
+  at,phase:'rise',index,
   ...(index===0?{sound:'vortexRise'}:{})
  })),
  {at:14/12,sound:'vortexGather'},
  {at:19/12,sound:'vortexFall'},
- {at:23/12,phase:'slam',sound:'vortexImpact'}
+ {at:elementalVortexSpec.slamTime,phase:'slam',sound:'vortexImpact'}
 ].sort((a,b)=>a.at-b.at);
 
 function beginElementalVortex(a,rank){
  const learned=Math.max(1,Math.min(6,Math.floor(Number(rank)||1)));
  const power=basicPower();
- Object.assign(a,{duration:elementalVortexSpec.duration,impactAt:23/12,hit:true,
+ Object.assign(a,{duration:elementalVortexSpec.duration,impactAt:elementalVortexSpec.slamTime,hit:true,
   cutin:true,wait:0,originX:p.x,originY:p.y,dir:a.dir<0?-1:1});
  a.elementalVortex={map:p.map,rank:learned,scale:elementalVortexSpec.scale,
   targets:new Set(),nextBeat:0,cancelled:false,
@@ -102,24 +103,32 @@ function advanceElementalVortex(a){
 
 function elementalVortexEffectFrame(a){
  const elapsed=a?.cutin?0:Math.max(0,Number(a?.elapsed)||0);
- return Math.min(elementalVortexSpec.frames-1,Math.floor(elapsed*elementalVortexSpec.fps));
+ const frame=Math.min(elementalVortexSpec.frames-1,Math.floor(elapsed*elementalVortexSpec.fps));
+ return elapsed>=elementalVortexSpec.slamTime?Math.max(28,frame):frame;
 }
 
-function elementalVortexFrame(a){return elementalVortexPoses[elementalVortexEffectFrame(a)];}
+function elementalVortexFrame(a){
+ // Existing eight character poses retain their original timing independently of the 36 VFX cells.
+ const elapsed=a?.cutin?0:Math.max(0,Number(a?.elapsed)||0);
+ return elementalVortexPoses[Math.min(elementalVortexPoses.length-1,Math.floor(elapsed*12))];
+}
 
 function elementalVortexAssets(){
- return [0,1,2,3].map(page=>portraitLayer('vortex-'+page,'elemental-master'));
+ return Array.from({length:9},(_,page)=>portraitLayer('vortex-reborn-'+page,'elemental-master'));
 }
 
 function drawElementalVortex(a){
  if(a?.cutin||!elementalVortexActive(a))return false;
- const frame=elementalVortexEffectFrame(a),slot=frame%8;
- const image=portraitLayer('vortex-'+Math.floor(frame/8),'elemental-master');
+ const frame=elementalVortexEffectFrame(a),slot=frame%4;
+ const image=portraitLayer('vortex-reborn-'+Math.floor(frame/4),'elemental-master');
  if(!image?.complete||!image.naturalWidth)return false;
  const spec=elementalVortexSpec,scale=a.elementalVortex.scale;
  ctx.save();ctx.translate(a.originX,a.originY);ctx.scale(a.dir*scale,scale);
  ctx.imageSmoothingEnabled=false;
- ctx.drawImage(image,slot%4*spec.cellWidth,Math.floor(slot/4)*spec.cellHeight,
-  spec.cellWidth,spec.cellHeight,-spec.anchorX,-spec.anchorY,spec.cellWidth,spec.cellHeight);
+ // Anchor the cross rune at the player's ground line. The old near edge remains at 180
+ // world units; doubling the visible width extends the far edge rather than moving it away.
+ ctx.drawImage(image,slot*spec.cellWidth,0,spec.cellWidth,spec.cellHeight,
+  spec.centerX-spec.anchorX-spec.drawWidth/2,-spec.groundPixelY/spec.cellHeight*spec.drawHeight,
+  spec.drawWidth,spec.drawHeight);
  ctx.restore();return true;
 }

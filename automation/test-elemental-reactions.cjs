@@ -332,3 +332,20 @@ check('elemental statuses and pending crown projectiles clear on death, map chan
   assert.deepEqual(statuses(resetTarget),[]);assert.deepEqual([...seasonCrownElements()],[]);
   assert.ok(!resetTarget.elementalShock);
 `);
+
+check('element burst uses 1.5x range and 255 vertical reach without spreading to unmarked enemies', `
+ learn('elementBurst');p.x=cam+50;p.dir=1;
+ const oldRange=equippedWeapon().range;
+ close(elementBurstRange(),oldRange*1.5,'Expanded radius');
+ const elevated=testMonster(p.x+130,p.y-225),tooHigh=testMonster(p.x+130,p.y-260),clean=testMonster(p.x+130);
+ const extended=testMonster(p.x+Math.min(oldRange*1.2,W-150));
+ const behind=testMonster(p.x-30);
+ for(const m of [elevated,tooHigh,extended,behind])applyElementalStatus(m,'fire');
+ mobs=[elevated,tooHigh,clean,extended,behind];
+ assert.equal(elementBurstTargetPresent(elevated),true);
+ assert.equal(elementBurstTargetPresent(tooHigh),false);
+ assert.equal(elementBurstTargetPresent(clean),false);
+ assert.equal(elementBurstTargetPresent(behind),false);
+ assert.equal(elementBurstTargetPresent(extended),true);
+ assert.ok(selectElementBurstTargets().includes(elevated));
+`);

@@ -606,12 +606,14 @@ function elementFlight(element,origin,target,a,visited){
  const duration=Math.max(.09,Math.hypot(target.x-origin.x,elementAimY(target)-origin.y)/speed);
  queueElementFx({phase:'flight',element,x:origin.x,y:origin.y,target,dir:a.dir,amount:a.amount,sourceSkill:a.sourceSkill||a.kind,visited},duration);
 }
+const elementBurstRangeScale=1.5;
+function elementBurstRange(){return equippedWeapon().range*elementBurstRangeScale;}
 function elementBurstTargetPresent(m,dir=p.dir){
- return glacierVisible(m)&&mobs.includes(m)&&(m.x-p.x)*dir>0&&Math.abs(m.y-p.y)<170&&
-  Math.hypot(m.x-p.x,m.y-p.y)<=equippedWeapon().range&&activeElementalElements(m).length>0;
+ return glacierVisible(m)&&mobs.includes(m)&&(m.x-p.x)*dir>0&&Math.abs(m.y-p.y)<170*elementBurstRangeScale&&
+  Math.hypot(m.x-p.x,m.y-p.y)<=elementBurstRange()&&activeElementalElements(m).length>0;
 }
 function selectElementBurstTargets(){
- return elementalTargets(p.x,p.y,equippedWeapon().range,Infinity,m=>elementBurstTargetPresent(m));
+ return elementalTargets(p.x,p.y,elementBurstRange(),Infinity,m=>elementBurstTargetPresent(m));
 }
 // Flame Bloom: one 12-cell 400px animation, then eight independently steering shots.
 const emberBloomRadius=255,emberSeekRadius=650,emberSeekSpeed=680,emberSeekCount=8;
@@ -725,7 +727,7 @@ function releaseElementSkill(a,rank){
  const sounded=new Set();let charged=false;
  for(const {m,elements,x,y,ground} of victims)for(let i=0;i<elements.length;i++){
   const el=elements[i];
-  queueElementFx({phase:'burst',element:el,target:m,x:x+(i-(elements.length-1)/2)*18,y:el==='ice'?ground-18:y},.5);
+  queueElementFx({phase:'burst',element:el,target:m,x:x+(i-(elements.length-1)/2)*18*elementBurstRangeScale,y:el==='ice'?ground-18:y},.5);
   damageMob(m,'elementBurst',a.dir,a.amount,0,false,i*16);
   if(!sounded.has(el)){leafSound.play('element-'+el);sounded.add(el);}
   if(chargeSeasonCrown(el))charged=true;
@@ -801,7 +803,7 @@ function drawElementCast(a){
  if(a.kind==='emberBloom'){drawEmberBloomFrame(Math.min(5,Math.floor(t*6)),a.x,a.y);return;}
  for(const m of a.burstTargets||[])if(elementBurstTargetPresent(m,a.dir)){
   const elements=activeElementalElements(m);
-  for(let i=0;i<elements.length;i++)elementalArt(elements[i],0,m.x+(i-(elements.length-1)/2)*34,elementAimY(m),42+t*18);
+  for(let i=0;i<elements.length;i++)elementalArt(elements[i],0,m.x+(i-(elements.length-1)/2)*34*elementBurstRangeScale,elementAimY(m),(42+t*18)*elementBurstRangeScale);
  }
 }
 function drawEmberExplosion(f,t){
@@ -829,7 +831,7 @@ function drawElementFx(f,t){
   ctx.lineWidth=1.5;ctx.strokeStyle='#fff9de';ctx.stroke();ctx.restore();return;
  }
  if(f.phase==='bloom')return elementalArt('bloom',4,f.x,f.y,140-24*t);
- if(f.phase==='burst')return elementalArt(f.element,Math.min(3,1+Math.floor(t*3)),f.x,f.y,90+t*(f.element==='ice'?300:56));
+ if(f.phase==='burst')return elementalArt(f.element,Math.min(3,1+Math.floor(t*3)),f.x,f.y,(90+t*(f.element==='ice'?300:56))*elementBurstRangeScale);
  if(f.phase==='impact')return elementalArt(f.element==='fire'?'bloom':f.element,f.element==='fire'?6:1,f.x,f.y,38+18*t);
  if(f.phase==='shard'){
   const x=f.x+f.dx*t,y=f.y+f.dy*t;
