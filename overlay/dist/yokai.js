@@ -1069,12 +1069,18 @@ function startSamgwi(){
  p.mp-=JOB_SKILLS.samgwi.mp;jobCooldowns.samgwi=JOB_SKILLS.samgwi.cd;
  leafSound.play('yokaiCharge');return true;
 }
+function samgwiHit(s,size,factor){
+ // Match the drawn rectangle (top -0.57, height 2/3), with 20% extra span.
+ const center=s.ground-size*(.57-1/3);
+ for(const m of mobs)if(yokaiLiveTarget(m)&&segmentCrossesMonster(m,s.x,center,s.x,center,size*.6,size*.4))
+  damageMob(m,'basic',s.dir,Math.max(1,Math.round(yokaiSummonPower()*factor)),0,false);
+}
 function finishSamgwi(){
  const s=samgwiCast;
  s.burst=s.t;
  if(action?.kind==='samgwi')action.duration=action.elapsed+.85/samgwiSpeed;
  leafSound.play('crowThunder');leafSound.play('yokaiImpact');
- goblinHit(s.x,s.ground,132,42,3,s.dir);
+ samgwiHit(s,330*vortexScale*samgwiEffectSize,3);
 }
 function updateSamgwi(dt){
  const s=samgwiCast;if(!s)return;
@@ -1083,7 +1089,7 @@ function updateSamgwi(dt){
  }
  const old=s.t;s.t+=dt*samgwiSpeed;
  for(const [at,cue,factor] of [[.52,'yokaiLaunch',0],[1.2,'yokaiImpact',.85],[2.36,'gobCharge',0],[3.16,'gobCrash',1.5],[4.15,'crowWing',0],[4.79,'crowZap',1.1]]){
-  if(old<at&&s.t>=at){leafSound.play(cue);if(factor)goblinHit(s.x,s.ground,132,42,factor,s.dir);}
+  if(old<at&&s.t>=at){leafSound.play(cue);if(factor)samgwiHit(s,(at<2.08?238:293)*samgwiEffectSize,factor);}
  }
  if(s.burst==null&&s.t>=5.25)finishSamgwi();
  if(s.burst!=null&&s.t-s.burst>=.85)samgwiCast=null;
@@ -1144,26 +1150,30 @@ function startNightParade(){
  p.mp-=def.mp;jobCooldowns.nightParade=def.cd;
  playUltimateCutin(action,'assets/yokai/'+yokaiGender()+'-parade.mp4');return true;
 }
+const paradeScale=1.3,paradeSlamScale=1.5;
 function advanceNightParade(a,old){
  if(a.map!==p.map||!isYokai()||p.hp<=0){a.duration=a.elapsed;return;}
  const cues=[[.001,'paradeGate'],[.92,'talismanPop'],[1.58,'paradeBell'],[1.97,'paradeHorde'],[2.77,'paradeHorde'],[3.57,'paradeHorde'],[4.37,'paradeHorde'],[5.17,'paradeHorde'],[5.97,'paradeHorde'],[7.65,'gobCrash'],[8.21,'paradeGate']];
  for(const [at,name] of cues)if(old<at&&a.elapsed>=at)leafSound.play(name);
- function strike(reach,factor){
-  const targets=mobs.filter(m=>yokaiLiveTarget(m)&&(m.x-a.x)*a.dir>=0&&(m.x-a.x)*a.dir<=reach&&m.y>=a.ground-180&&m.y<=a.ground+48)
-   .sort((l,r)=>(l.x-r.x)*a.dir).slice(0,12);
+ function strike(reach,factor,slam=false){
+  const start=a.x-a.dir*(slam?300:240),end=a.x+a.dir*reach;
+  const targets=mobs.filter(m=>yokaiLiveTarget(m)&&segmentCrossesMonster(m,start,a.ground,end,a.ground,0,slam?520:400,slam?100:60))
+   .sort((l,r)=>Math.abs(l.x-a.x)-Math.abs(r.x-a.x)).slice(0,12);
   for(const m of targets)damageMob(m,'basic',a.dir,Math.max(1,Math.round(yokaiSummonPower()*factor)),0,false);
  }
  for(let tick=0;tick<17;tick++){
   const at=1.84+tick*.3;
-  if(old<at&&a.elapsed>=at)strike(Math.min(709,150+tick*145),1.05);
+  // Cover the open gate and the fastest lane, including the widest runner.
+  const front=Math.min(1.02,tick*.3)*550-30+110*1.07*4/3;
+  if(old<at&&a.elapsed>=at)strike(Math.max(240,front*paradeScale*1.2),1.05);
  }
- if(old<7.65&&a.elapsed>=7.65)strike(709,4);
+ if(old<7.65&&a.elapsed>=7.65)strike(503*paradeScale*paradeSlamScale*1.3,4,true);
 }
 function drawNightParadeGate(a){
  if(a.map!==p.map)return;
  const t=a.elapsed;
  const ramp=(start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)));
- ctx.save();ctx.translate(a.x,a.ground);ctx.scale(a.dir*1.3,1.3);
+ ctx.save();ctx.translate(a.x,a.ground);ctx.scale(a.dir*paradeScale,paradeScale);
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  const gate=paradeImage('gate-hd');
  const opening=ramp(0,.72)*(1-ramp(8.36,8.68));
@@ -1177,7 +1187,7 @@ function drawNightParade(a){
  if(a.map!==p.map)return;
  const t=a.elapsed;
  const ramp=(start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)));
- ctx.save();ctx.translate(a.x,a.ground);ctx.scale(a.dir*1.3,1.3);
+ ctx.save();ctx.translate(a.x,a.ground);ctx.scale(a.dir*paradeScale,paradeScale);
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  for(let n=0;n<90;n++){
   const age=t-1.84-n/18;
@@ -1191,6 +1201,7 @@ function drawNightParade(a){
   ctx.save();ctx.globalAlpha*=Math.min(1,age*15,(1.02-age)*9);
   ctx.drawImage(runner,frame%2*224,Math.floor(frame/2)*168,224,168,age*(472+lane*13)-30,y,height*4/3,height);ctx.restore();
  }
+ ctx.scale(paradeSlamScale,paradeSlamScale);
  if(t>=6.84&&t<8.53){
   const reach=ramp(6.84,7.18)*(1-ramp(8.03,8.53));
   const fall=ramp(7.39,7.65),lift=ramp(7.06,7.39);
