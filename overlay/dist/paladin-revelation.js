@@ -1,7 +1,7 @@
 'use strict';
-// Holy Revelation: a single paid mastery, 12 independent tracking blades, then one fused blow.
+// Holy Revelation: 15 paid ranks, 12 independent tracking blades, then one fused blow.
 // All motion and weapon textures are independent; the giant weapon is scaled independently of the body.
-const revelationConfig=Object.freeze({count:12,hunt:10,interval:1,damage:.45,finalDamage:15,reach:780,bladeSpeed:820,bladeAcceleration:1320,slamDuration:1.05,weaponBodyRatio:4.5,impactWidth:800,impactHeight:800,impactDuration:1.15});
+const revelationConfig=Object.freeze({count:12,hunt:10,interval:1,reach:780,bladeSpeed:820,bladeAcceleration:1320,slamDuration:1.05,weaponBodyRatio:4.5,impactWidth:800,impactHeight:800,impactDuration:1.15});
 const revelationArt=['revelation-summon','revelation-flight','revelation-fusion','revelation-impact','revelation-blade','revelation-great'];
 function revelationImages(){return [...revelationArt.map(n=>portraitLayer(n,'paladin')),paladinImage('revelation-summon'),paladinImage('revelation-slam')];}
 const revelationHands={
@@ -21,7 +21,7 @@ function revelationWeaponGeometry(x,y,scale,dir,frame){
 function beginRevelation(){
  const dir=p.dir,rank=p.jobSkills.holyRevelation;
  holyState.casts.set('holyRevelation',++holyState.serial);
- holyState.revelation={phase:'summon',age:0,rank,power:basicPower(),dir,x:p.x,y:p.y,blades:[],soundWait:0};
+ holyState.revelation={phase:'summon',age:0,rank,power:basicPower(),damage:paladinPercent('holyRevelation',rank)/100,finalDamage:paladinPercent('revelationFinal',rank)/100,dir,x:p.x,y:p.y,blades:[],soundWait:0};
  action={kind:'holyRevelation',dir,elapsed:0,duration:.8,hit:true};
  leafSound.play('revelationSummon');
 }
@@ -100,7 +100,7 @@ function tickRevelation(dt){
    const tx=target?target.x:p.x+Math.cos(orbit)*128,ty=target?target.y-monsterHitHeight(target)*.55:p.y-105+Math.sin(orbit)*55;
    const {ox,oy}=steerRevelationBlade(b,tx,ty,dt);
    if(target&&!b.cool&&segmentCrossesMonster(target,ox,oy,b.x,b.y,13,13)){
-    damageMob(target,'holyRevelation',Math.sign(b.vx)||p.dir,r.power*revelationConfig.damage,0,false,b.i%3*10);
+    damageMob(target,'holyRevelation',Math.sign(b.vx)||p.dir,r.power*r.damage,0,false,b.i%3*10);
     target.knock=0;b.cool=revelationConfig.interval;hit=true;
    }
   }
@@ -148,7 +148,7 @@ function advanceRevelation(a,previous){
   const my=m.y-monsterHitHeight(m)*.5;
   const explosion=Math.hypot((m.x-r.impactX)/radius,(my-r.impactY)/high)<=1;
   const blade=segmentCrossesMonster(m,geom.hx,geom.hy,geom.tipX,geom.tipY,35*s,75*s);
-  if(explosion||blade){damageMob(m,'holyRevelation',a.dir,r.power*revelationConfig.finalDamage,.20,false);m.knock=0;}
+  if(explosion||blade){damageMob(m,'holyRevelation',a.dir,r.power*r.finalDamage,.20,false);m.knock=0;}
  }
  leafSound.play('revelationImpact');
 }

@@ -706,9 +706,11 @@ async function verify(executablePath) {
       p.job='warrior';p.secondJob='paladin';p.equipment.weapon='swordShield';p.level=60;
       p.jobSkills={holySword:1,archangel:1};
       if(advancementPoints()!==91||!JOB_SKILLS.archangel.freeSP)throw Error('Paladin free skill SP');
-      const ranges={holySword:[80,120],holyShard:[80,150],holyShield:[250,350],holyOrb:[40,70],orbBuff:[3,15],gungnir:[400,550],gungnirPulse:[150,250],gungnirBuff:[10,20]};
+      const caps={holySword:17,holyShard:15,holyShield:15,holyOrb:15,gungnir:15,holyRevelation:15,archangel:1};
+      for(const [id,max] of Object.entries(caps))if(JOB_SKILLS[id].max!==max)throw Error('Paladin skill cap: '+id);
+      const ranges={holySword:[80,120],holyShard:[80,150],holyShield:[250,350],holyOrb:[40,70],orbBuff:[3,15],gungnir:[400,550],gungnirPulse:[150,250],gungnirBuff:[10,20],holyRevelation:[25,45],revelationFinal:[1000,1500]};
       for(const [id,[lo,hi]] of Object.entries(ranges)){
-        const skill=id==='orbBuff'?'holyOrb':id==='gungnirPulse'||id==='gungnirBuff'?'gungnir':id;
+        const skill=id==='orbBuff'?'holyOrb':id==='gungnirPulse'||id==='gungnirBuff'?'gungnir':id==='revelationFinal'?'holyRevelation':id;
         if(paladinPercent(id,1)!==lo||paladinPercent(id,JOB_SKILLS[skill].max)!==hi)throw Error('Paladin skill growth: '+id);
       }
       const baseHP=maxHP();

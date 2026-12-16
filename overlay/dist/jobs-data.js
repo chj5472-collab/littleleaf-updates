@@ -73,11 +73,11 @@ const defense=()=>p.job?(JOBS[p.job].def+(p.equipment.armor?2:0)+(equippedWeapon
 const foxSkills=['foxSummon','foxGather'];
 const yokaiSkills=[...foxSkills,'kamaitachi','goblinSummon','inkScroll','crowSummon','yokaiBond','samgwi','nightParade'];
 function holyRank(){return isPaladin()?Math.min(JOB_SKILLS.holyShard.max,p.jobSkills?.holyShard||0):0;}
-const paladinSkillRanges={holySword:[80,120],holyShard:[80,150],holyShield:[250,350],holyOrb:[40,70],orbBuff:[3,15],gungnir:[400,550],gungnirPulse:[150,250],gungnirBuff:[10,20]};
-function paladinPercent(id,rank){const [first,last]=paladinSkillRanges[id],skill=id==='orbBuff'?'holyOrb':id==='gungnirPulse'||id==='gungnirBuff'?'gungnir':id,max=JOB_SKILLS[skill].max;return Math.round(first+(last-first)*(Math.min(max,Math.max(1,rank))-1)/(max-1));}
-function holyShardHP(rank){return Math.round(500*Math.max(0,Math.min(JOB_SKILLS.holyShard.max,rank))/JOB_SKILLS.holyShard.max);}
+const paladinSkillRanges={holySword:[80,120],holyShard:[80,150],holyShield:[250,350],holyOrb:[40,70],orbBuff:[3,15],gungnir:[400,550],gungnirPulse:[150,250],gungnirBuff:[10,20],holyRevelation:[25,45],revelationFinal:[1000,1500]};
+function paladinPercent(id,rank){const [first,last]=paladinSkillRanges[id],skill=id==='orbBuff'?'holyOrb':id==='gungnirPulse'||id==='gungnirBuff'?'gungnir':id==='revelationFinal'?'holyRevelation':id,max=JOB_SKILLS[skill].max;return Math.round(first+(last-first)*(Math.min(max,Math.max(1,rank))-1)/(max-1));}
+function holyShardHP(rank){const max=JOB_SKILLS.holyShard.max;return rank>0?Math.round(28+(500-28)*(Math.min(max,rank)-1)/(max-1)):0;}
 const JOB_SKILLS={
- holySword:{name:'홀리 소드',icon:'paladin/sword-icon',min:30,max:19,type:'active',mp:20,cd:2,desc:r=>'거대한 성검으로 전방을 한 번 베어 공격력 '+paladinPercent('holySword',r)+'%로 3회 타격한다.'},
+ holySword:{name:'홀리 소드',icon:'paladin/sword-icon',min:30,max:17,type:'active',mp:20,cd:2,desc:r=>'거대한 성검으로 전방을 한 번 베어 공격력 '+paladinPercent('holySword',r)+'%로 3회 타격한다.'},
  shadowLegion:{name:'그림자 군단',icon:'shadow-legion/icon',min:40,max:1,type:'active',mp:60,cd:75,desc:()=>'그림자 암살자 넷이 10초 동안 주변 적을 사냥합니다. 재사용하거나 시간이 끝나면 전방 지면에 일제 사격해 공격력 1400% 피해를 줍니다.'},
  moonHunt:{name:'그믐 사냥',icon:'shadow-archer/hunt-icon',min:30,max:1,type:'active',mp:38,cd:18,desc:()=>'다섯 번 순간이동하며 보스 또는 현재 체력이 높은 적에게 화살을 꽂습니다. 사격 경로에 공격력 200%, 시위를 튕기면 각 화살촉 앞의 직선상 모든 적에게 400% 피해를 줍니다.'},
  crowStrike:{name:'버드 스트라이크',icon:'shadow-archer/flock-icon',min:30,max:1,type:'active',mp:32,cd:16,desc:()=>'도약해 지면에 표식 화살을 꽂습니다. 5초 동안 까마귀 200마리가 하늘에서 표식 근처로 고속 급강하하며 최하층 표식을 향하는 경로의 적 최대 10명에게 0.2초마다 공격력 20% 피해를 줍니다.'},
@@ -102,12 +102,12 @@ const JOB_SKILLS={
  bombArrow:{name:'폭탄 화살',icon:'heavy-archer/bomb-arrow-2',min:30,max:5,type:'passive',desc:r=>(8-r)+'초마다 다음 화살 한 발이 충전됩니다. 첫 명중 시 공격력 '+(100+20*r)+'%의 범위 피해를 줍니다. 마스터 시 공격력 +10%.'},
  heavyPierce:{name:'관통 화살',icon:'heavy-archer/siege-icon',min:30,max:1,type:'passive',desc:()=>'헤비아처의 모든 화살이 경로에 있는 적을 관통합니다.'},
  shadowStep:{name:'그림자 걸음',icon:'shadow-archer/step-icon',min:30,max:1,type:'passive',desc:()=>'일반 점프 후 공중에서 점프를 한 번 더 누르면 그림자 발판을 딛고 다시 도약합니다.'},
- holyShard:{name:'성광의 파편',icon:'paladin/shard-icon',min:30,max:18,type:'passive',desc:r=>'스킬 적중 시 빛의 파편을 남긴다. 다음 스킬 적중 시 공격력 '+paladinPercent('holyShard',r)+'% 추가 피해. 최대 체력 +'+holyShardHP(r)+' · 마스터 시 공격력 +10%.'},
- holyOrb:{name:'성스러운 구슬',icon:'paladin/orb-icon',min:40,max:18,type:'active',mp:80,cd:14,desc:r=>'10초간 주변 적 최대 5마리를 추적해 0.5초마다 공격력 '+paladinPercent('holyOrb',r)+'% 피해. 범위 안의 성기사는 공격력·방어력 +'+paladinPercent('orbBuff',r)+'%.'},
- holyRevelation:{name:'성검의 계시',icon:'paladin/revelation-icon',min:48,max:1,type:'active',mp:160,cd:32,desc:()=>'성검 12개가 10초간 적을 각각 추적해 45% 피해를 입힙니다. 재사용 또는 종료 시 성검이 융합되어 거대 성검으로 지면을 강타하고 1500% 피해를 줍니다.'},
+ holyShard:{name:'성광의 파편',icon:'paladin/shard-icon',min:30,max:15,type:'passive',desc:r=>'스킬 적중 시 빛의 파편을 남긴다. 다음 스킬 적중 시 공격력 '+paladinPercent('holyShard',r)+'% 추가 피해. 최대 체력 +'+holyShardHP(r)+' · 마스터 시 공격력 +10%.'},
+ holyOrb:{name:'성스러운 구슬',icon:'paladin/orb-icon',min:40,max:15,type:'active',mp:80,cd:14,desc:r=>'10초간 주변 적 최대 5마리를 추적해 0.5초마다 공격력 '+paladinPercent('holyOrb',r)+'% 피해. 범위 안의 성기사는 공격력·방어력 +'+paladinPercent('orbBuff',r)+'%.'},
+ holyRevelation:{name:'성검의 계시',icon:'paladin/revelation-icon',min:48,max:15,type:'active',mp:160,cd:32,desc:r=>'성검 12개가 10초간 적을 각각 추적해 적중당 공격력 '+paladinPercent('holyRevelation',r)+'% 피해를 입힙니다. 재사용 또는 종료 시 성검이 융합되어 거대 성검으로 지면을 강타하고 공격력 '+paladinPercent('revelationFinal',r)+'% 피해를 줍니다.'},
  archangel:{name:'대천사 강림',icon:'paladin/arch-icon',min:50,max:1,type:'active',freeSP:true,mp:250,cd:60,desc:()=>'15초간 대천사로 변신합니다. 다른 스킬을 사용할 수 없으며 기본 공격으로 공격력 250%의 천상 검기를 발사합니다. 재사용하거나 시간이 다하면 전방에 5초간 심판의 빛이 내려 0.5초마다 공격력 90% 피해를 줍니다.'},
- gungnir:{name:'궁니르',icon:'paladin/gungnir-icon',min:45,max:18,type:'active',mp:120,cd:20,desc:r=>'궁니르를 떨어뜨려 공격력 '+paladinPercent('gungnir',r)+'% 피해. 10초 동안 매초 빛의 파동으로 공격력 '+paladinPercent('gungnirPulse',r)+'% 피해. 파동에 닿으면 최대 체력 5%를 회복하고 10초간 공격력 +'+paladinPercent('gungnirBuff',r)+'% (지속시간 갱신).'},
- holyShield:{name:'홀리 쉴드',icon:'paladin/shield-icon',min:35,max:18,type:'active',mp:45,cd:14,desc:r=>'성스러운 방패로 돌진해 공격력 '+paladinPercent('holyShield',r)+'% 피해. 이후 10초간 매초 최대 체력의 5% 회복. 초과 회복량은 최대 체력의 15%까지 보호막으로 전환된다.'},
+ gungnir:{name:'궁니르',icon:'paladin/gungnir-icon',min:45,max:15,type:'active',mp:120,cd:20,desc:r=>'궁니르를 떨어뜨려 공격력 '+paladinPercent('gungnir',r)+'% 피해. 10초 동안 매초 빛의 파동으로 공격력 '+paladinPercent('gungnirPulse',r)+'% 피해. 파동에 닿으면 최대 체력 5%를 회복하고 10초간 공격력 +'+paladinPercent('gungnirBuff',r)+'% (지속시간 갱신).'},
+ holyShield:{name:'홀리 쉴드',icon:'paladin/shield-icon',min:35,max:15,type:'active',mp:45,cd:14,desc:r=>'성스러운 방패로 돌진해 공격력 '+paladinPercent('holyShield',r)+'% 피해. 이후 10초간 매초 최대 체력의 5% 회복. 초과 회복량은 최대 체력의 15%까지 보호막으로 전환된다.'},
  bladeRhythm:{name:'검무의 리듬',icon:'blade-dancer/rhythm-icon',min:30,max:5,type:'passive',desc:()=>'기본공격 적중 또는 스킬 사용 시 공격력 +1% (최대 20중첩). 마스터 시 공격력 +10%.'},
  hundredFlash:{name:'백섬검무',icon:'blade-dancer/hundred-icon',min:50,max:6,type:'active',mp:150,cd:60,desc:r=>'전방의 고정 지점을 중심으로 10초간 16방위 일섬 100회. 타격당 공격력 '+(16+4*r)+'%, 0.45초 후 검흔 동시 폭발 '+(400+100*r)+'%.'},
  moonGlaive:{name:'월륜비검',icon:'blade-dancer/glaive-icon',min:30,max:1,type:'active',mp:28,cd:12,desc:()=>'대형 블레이드를 던져 5초간 0.25초마다 주변을 벤다. 재입력 시 즉시 분열한다. 폭발 후 본체는 돌아오며 공격하고 추적 칼날 4개는 각각 3회 적중 후 산산이 부서진다.'},
