@@ -554,7 +554,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   if(weapon==='orb')views.push('idle','magicBolt','frostNova','meteor');
   if(hasStaffBolt(weapon))views.push('idle','magicBolt','frostNova');
   if(weapon==='distanceStaff'||weapon==='spellbook')views.push('meteor');
-  images=isYokai()?yokaiEntryImages():isDruid()?[...druidEntryImages(),...druidGardenImages(),...druidLinkImages()]:views.map(view=>mageAppearanceImage(view,weapon));
+  images=isYokai()?yokaiEntryImages():isDruid()?[...druidEntryImages(),...druidGardenImages(),...druidLinkImages(),...solarVfxImages()]:views.map(view=>mageAppearanceImage(view,weapon));
   if(isScholar())images.push(portraitLayer('star','scholar'));
   images.push(portraitLayer('status-elements','elemental-master'));
   if(isElementalMaster()&&weapon==='distanceStaff'){

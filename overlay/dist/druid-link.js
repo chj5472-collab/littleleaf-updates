@@ -35,7 +35,7 @@ function druidLinkImage(id) {
 }
 
 function druidLinkImages() {
- return [...Object.keys(DRUID_LINK_ART.textures).map(druidLinkImage).filter(Boolean),...solarVfxImages()];
+ return Object.keys(DRUID_LINK_ART.textures).map(druidLinkImage).filter(Boolean);
 }
 
 function druidLinkFrame(name, seconds, loop = false) {
