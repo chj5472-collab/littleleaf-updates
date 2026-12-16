@@ -288,7 +288,7 @@
   "dist/assets/druid/garden/idle.webp": "8578b74e54a34abe7b775cd18ae21848c65c8d1b3a196e38c6dfe9d398646c6a",
   "dist/assets/job-cards/druid-male.jpg": "483bbf1f7fcc2fbffd45d50f7a6772d614df2aef26d00dcf818e839831859ac0",
   "dist/assets/job-cards/druid-female.jpg": "f2bc8ba17bcb0deda80042b4adc5480256e23fe74523b618adaa6467b673e582",
-  "dist/druid-link.js": "7a67e4be660da4832f802d49a0c72d84ad8fe4583ec5710f7fd9c49933b798f3",
+  "dist/druid-link.js": "7b8cb0ed1e98e23f09787433abf26a1abf40c3ee5cfcdd6d86d8c2e2b6e801c2",
   "dist/druid-link-art.js": "9ea7bbda4d97e76a587a56a7d4b01a559ab898b6e14b20e5a596cb74620f71bc",
   "dist/assets/druid/link-beam/manifest.json": "dfb6b8031006f5af5ea958565a207de60b898f1cacc612cc38442ef40518423b",
   "dist/assets/druid/link-beam/male-cast.png": "b97a083574778680842dc56d5f5c336a515e54e879ef830a8a17579ea0ca569d",
@@ -1062,5 +1062,17 @@
   "dist/assets/elemental-master/vortex-reborn-5.webp": "397fad200e2c93148c05a69c5ff8ed2c3851b79c7ce9f9ba4efd491fa355cd25",
   "dist/assets/elemental-master/vortex-reborn-6.webp": "231d80ce35f86471eadf3c6a7ccbb8f88743087b35f73d126ec8231a24d048de",
   "dist/assets/elemental-master/vortex-reborn-7.webp": "d2aebf884e53a8f9c3959df67458da8765a8d5e419acbfed345ccbd95f250541",
-  "dist/assets/elemental-master/vortex-reborn-8.webp": "bd0a0dfa75f6ff2ec3b428e8670a8fbbf19112ea0501488f06b4f65c2faffe29"
+  "dist/assets/elemental-master/vortex-reborn-8.webp": "bd0a0dfa75f6ff2ec3b428e8670a8fbbf19112ea0501488f06b4f65c2faffe29",
+  "dist/assets/druid/awakening/sun-beam-1024-00.webp": "1e6d37461b053ad58ef9a634478eee0c899d21fd295d2df064bc2c69e8541e2b",
+  "dist/assets/druid/awakening/sun-beam-1024-01.webp": "94ab4056dd1e02a539805fdb240975a3d7944a74313a20f0251be422b22424a7",
+  "dist/assets/druid/awakening/sun-beam-1024-02.webp": "47a92c497ee4dcf5741bb250af56a3657ba095dd73c74474106b0f292e3f49ca",
+  "dist/assets/druid/awakening/sun-explosion-1024-00.webp": "064c261e284ea7d43623f398042038d81a743b2ab15043c4a15b9146ff47b52a",
+  "dist/assets/druid/awakening/sun-explosion-1024-01.webp": "9ca32dfec7bce14791eaa91734834e93d10c617d81151416750e2c3ca801a6ba",
+  "dist/assets/druid/awakening/sun-explosion-1024-02.webp": "58dcadc6417a02c13b395f89ae4d268315c5c669dc7e2988f8cdc2b7600ac909",
+  "dist/assets/druid/awakening/sun-explosion-1024-03.webp": "1a5547f0f49e0b06fabfa3d1032de00a60d520a14c74b8770706bff4c09702c8",
+  "dist/assets/druid/awakening/sun-explosion-1024-04.webp": "65a0f8a29dda1ecb4938e5326d69f5f35138ffe07c4d479002879c06de827f9d",
+  "dist/assets/druid/awakening/sun-explosion-1024-05.webp": "0f182a4f868443d8739a60211ea32fa2f60b3e7fdde5d3f658940c1e3e81209e",
+  "dist/assets/druid/awakening/sun-explosion-1024-06.webp": "943871be373240d8b954c586afbf14091cd38cc0f278855beb613bf63fce86f0",
+  "dist/assets/druid/awakening/sun-explosion-1024-07.webp": "300803950628c44a4619f5b88a0772af3d027c96761ef8e8f29991676bc50042",
+  "dist/assets/druid/awakening/sun-explosion-1024-08.webp": "bb8a271156430f527a814efeb904924884c289c0b35a9827aeaa748751af0cac"
 }

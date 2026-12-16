@@ -35,7 +35,7 @@ function druidLinkImage(id) {
 }
 
 function druidLinkImages() {
- return Object.keys(DRUID_LINK_ART.textures).map(druidLinkImage).filter(Boolean);
+ return [...Object.keys(DRUID_LINK_ART.textures).map(druidLinkImage).filter(Boolean),...solarVfxImages()];
 }
 
 function druidLinkFrame(name, seconds, loop = false) {
@@ -493,7 +493,7 @@ function collectDew(){
  leafSound.play(overflow>0?'dewBarrier':'dewHeal');
 }
 function updateAwakening(dt){
- if(!started||p.hp<=0||!isDruid()){resetAwakening();return;}
+ if(!started||p.hp<=0||!isDruid()){resetAwakening();if(!isDruid())solarVfxCache.clear();return;}
  if(menuOpen||action?.cutin||window.leafLoading||!Number.isFinite(dt)||dt<=0)return;
  growthRain=Math.max(0,growthRain-dt);
  for(let i=dewDrops.length-1;i>=0;i--){
@@ -522,6 +522,52 @@ function drawAwakeningPose(g,x,y,scale,pose){
  const frame=sun?(t<1?Math.min(3,Math.floor(t*4)):t<6?4+Math.floor(t*6)%2:t<6.55?6:7):Math.min(7,Math.floor(t*8/1.1));
  const gender=custom.gender==='female'?'female':'male';
  awakeningSheet(g,(sun?'sun-':'rain-')+gender,frame,x,y+17*scale,117*scale,156*scale,pose.dir);return true;
+}
+// 36 native-resolution frames per effect, cropped and split into smaller sheets.
+const solarVfxInfo={"beam":{"sheets":["sun-beam-1024-00","sun-beam-1024-01","sun-beam-1024-02"],"frames":[[0,2,2,993,153,15,52],[0,999,2,993,160,14,47],[0,1996,2,993,168,13,42],[0,2,174,994,177,12,37],[0,1000,174,994,186,12,32],[0,1998,174,995,192,12,29],[0,2,370,995,196,13,27],[0,1001,370,996,196,13,27],[0,2001,370,996,194,14,29],[0,2,570,996,190,15,31],[0,1002,570,995,184,16,35],[0,2001,570,1000,178,11,38],[1,2,2,994,172,17,42],[1,1000,2,994,166,17,45],[1,1998,2,994,163,16,47],[1,2,178,994,162,16,47],[1,1000,178,1000,163,10,46],[1,2004,178,995,167,15,44],[1,2,349,994,173,15,41],[1,1000,349,995,181,14,37],[1,1999,349,995,188,14,33],[1,2,541,994,195,14,30],[1,1000,541,994,201,14,27],[1,1998,541,994,203,13,26],[2,2,2,995,204,13,26],[2,1001,2,994,201,13,28],[2,1999,2,995,196,13,31],[2,2,210,996,190,13,35],[2,1002,210,996,181,14,40],[2,2002,210,1000,173,11,44],[2,2,404,998,164,13,49],[2,1004,404,995,155,17,54],[2,2003,404,994,150,18,56],[2,2,572,994,147,18,57],[2,1000,572,1001,146,10,57],[2,2005,572,993,148,17,55]]},"explosion":{"sheets":["sun-explosion-1024-00","sun-explosion-1024-01","sun-explosion-1024-02","sun-explosion-1024-03","sun-explosion-1024-04","sun-explosion-1024-05","sun-explosion-1024-06","sun-explosion-1024-07","sun-explosion-1024-08"],"frames":[[0,2,2,139,131,443,447],[0,145,2,324,322,349,351],[0,2,328,469,470,277,277],[0,475,328,581,580,221,222],[1,2,2,664,662,180,181],[1,670,2,727,723,150,151],[1,2,729,774,771,127,127],[1,780,729,811,806,108,109],[2,2,2,839,832,94,96],[2,845,2,860,850,83,87],[2,2,856,877,865,75,80],[2,883,856,891,876,67,74],[3,2,2,900,883,62,70],[3,906,2,908,886,58,69],[3,2,892,915,892,54,66],[3,921,892,919,894,52,65],[4,2,2,923,897,50,64],[4,929,2,927,899,47,63],[4,2,905,931,901,45,63],[4,937,905,933,903,43,62],[5,2,2,935,903,43,63],[5,941,2,937,905,42,63],[5,2,911,939,906,40,63],[5,945,911,941,906,39,64],[6,2,2,943,906,38,65],[6,949,2,942,905,38,66],[6,2,912,944,905,37,67],[6,950,912,945,906,35,66],[7,2,2,947,906,35,67],[7,953,2,949,907,34,67],[7,2,913,950,907,33,68],[7,956,913,951,906,33,69],[8,2,2,953,907,32,69],[8,959,2,954,908,32,68],[8,2,914,955,907,31,69],null]}};
+const solarVfxCache=new Map();
+function solarVfxImage(id){
+ if(typeof Image==='undefined')return null;
+ if(!solarVfxCache.has(id)){
+  const im=new Image();
+  im.src='assets/druid/awakening/'+id+'.webp';
+  solarVfxCache.set(id,im);
+ }
+ return solarVfxCache.get(id);
+}
+function solarVfxImages(){
+ return Object.values(solarVfxInfo).flatMap(effect=>effect.sheets.map(solarVfxImage)).filter(Boolean);
+}
+function solarVfxFrame(g,kind,index,x,y,w,h){
+ const effect=solarVfxInfo[kind],frame=effect.frames[index];
+ // The intentional terminal transparent frame must not trigger the legacy fallback.
+ if(!frame)return true;
+ const [sheet,sx,sy,sw,sh,ox,oy]=frame,im=solarVfxImage(effect.sheets[sheet]);
+ if(!im?.complete||!im.naturalWidth)return false;
+ const scaleX=w/1024,scaleY=h/(kind==='beam'?256:1024);
+ g.drawImage(im,sx,sy,sw,sh,x+ox*scaleX,y+oy*scaleY,sw*scaleX,sh*scaleY);
+ return true;
+}
+function solarVfxVisible(left,right){
+ return typeof cam!=='number'||typeof W!=='number'||right>=cam&&left<=cam+W;
+}
+function drawSolarBeam(g,t,ax,ay,dx,dy){
+ const length=Math.min(1,(t-1)*8),range=Math.hypot(dx,dy)*length;
+ if(range<=0)return true;
+ if(!solarVfxVisible(Math.min(ax,ax+dx*length)-80,Math.max(ax,ax+dx*length)+80))return true;
+ const index=Math.floor((t-1)*24)%36,fade=Math.min(1,(6.32-t)/.32);
+ const width=range*1024/994,height=88;
+ g.save();g.translate(ax,ay);g.rotate(Math.atan2(dy,dx));
+ g.globalAlpha*=fade;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ const drawn=solarVfxFrame(g,'beam',index,-15*width/1024,-height/2,width,height);
+ g.restore();return drawn;
+}
+function drawSolarExplosion(g,t,bx,by){
+ if(!solarVfxVisible(bx-144,bx+144))return true;
+ const index=Math.min(35,Math.floor(Math.max(0,t-5.85)*36/1.15));
+ g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ const drawn=solarVfxFrame(g,'explosion',index,bx-144,by-144,288,288);
+ g.restore();return drawn;
 }
 function solarGeometry(cast){
  const ax=cast.originX-82*cast.dir,ay=cast.originY-225;
@@ -555,7 +601,7 @@ function advanceSunflower(a){
 function drawSunflower(a){
  const t=a.elapsed,{ax,ay,bx,by,dx,dy}=solarGeometry(a);
  awakeningSheet(ctx,'sun-flower',t<1?Math.min(7,Math.floor(t*8)):6+Math.floor(t*7)%2,a.originX-93*a.dir,a.originY+10,310,310,a.dir,Math.min(1,(7-t)*2));
- if(t>=1&&t<6.32){
+ if(t>=1&&t<6.32&&!drawSolarBeam(ctx,t,ax,ay,dx,dy)){
   const length=Math.min(1,(t-1)*8),fade=Math.min(1,(6.32-t)/.32);
   ctx.save();ctx.globalAlpha*=fade;
   for(const [width,color] of [[26,'#e89a22'],[18,'#ffce46'],[10,'#ffe981'],[4,'#fffdeb']]){
@@ -570,7 +616,7 @@ function drawSunflower(a){
   const x=ax+dx*length,y=ay+dy*length,r=23+4*Math.sin(t*12)+24*Math.min(1,Math.max(0,(t-5.7)/.3));
   const glow=ctx.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'#fffbe4');glow.addColorStop(.35,'#ffd154');glow.addColorStop(1,'rgba(255,170,35,0)');ctx.fillStyle=glow;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();
  }
- if(t>=5.85){
+ if(t>=5.85&&!drawSolarExplosion(ctx,t,bx,by)){
   const index=Math.min(7,(t-5.85)*7),f=Math.floor(index),mix=index-f,alpha=Math.min(1,(t-5.85)*5);
   awakeningSheet(ctx,'sun-impact',f,bx,by+128,256,256,1,alpha*(1-mix));
   if(mix)awakeningSheet(ctx,'sun-impact',Math.min(7,f+1),bx,by+128,256,256,1,alpha*mix);
