@@ -1232,7 +1232,7 @@ function drawJobCombat(){
  if(action?.qiForm!=null&&action.beamForm==null&&!action.hit&&action.elapsed>=action.impactAt*.45){
   const point=qiPalmOrigin(action);
   const frame=action.elapsed<action.impactAt*.8?0:1;
-  drawQiEffect(false,action.qiForm,frame,point.x-action.dir*(frame?12:18),point.y,action.dir);
+  drawQiEffect(false,action.qiForm,frame,point.x-action.dir*(frame?12:18),point.y,action.dir,action.elapsed-action.impactAt);
  }
  if(!action?.hit&&(action?.kind==='fireball'||action?.kind==='magicBolt')){
   const point=boltCastOrigin(action.dir,p.equipment?.weapon==='orb'?orbCastFrame(action):Math.min(1,Math.floor(4*action.elapsed/action.duration)));
@@ -1347,7 +1347,7 @@ function drawJobCombat(){
  }
  if(f.kind==='volleyRelease'||f.kind==='volleyHit'){qiHaloFX.flash(ctx,f.x,f.y,t,f.kind==='volleyRelease');continue;}
  if(f.kind==='qiWaveImpact'){drawQiWaveArt(true,t,f.x,f.y,f.dir);continue;}
- if(f.kind==='qiImpact'){drawQiEffect(true,f.form,Math.min(7,Math.floor(t*8)),f.x,f.y,dir);continue;}
+ if(f.kind==='qiImpact'){drawQiEffect(true,f.form,Math.min(7,Math.floor(t*8)),f.x,f.y,dir,t);continue;}
  if(f.kind==='doubleHead'||f.kind==='doubleWaist'){drawDoubleImpact(f,t);continue;}
  if(f.kind.startsWith('fighter')){drawFighterEffect(f,t);continue;}
  if(f.kind==='fireballImpact'){drawMageSpellArt('fireball-impact',Math.min(3,Math.floor(t*4)),f.x,f.y,83);continue;}

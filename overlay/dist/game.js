@@ -2772,7 +2772,7 @@ function drawAdventureObjects(){drawJobCombat();
  if(projectile.kind==='qiOrb'){
   const age=projectile.startLife-projectile.life;
   const frame=age<.06?2:projectile.life<.045?5:projectile.life<.10?4:3;
-  drawQiEffect(false,projectile.form,frame,projectile.x,projectile.y,projectile.dir);continue;
+  drawQiEffect(false,projectile.form,frame,projectile.x,projectile.y,projectile.dir,age);continue;
  }
  const blend=Math.max(0,1-((projectile.startLife??projectile.life)-projectile.life)/.14);
  const r=blend>0&&projectile.startLife!=null?{...projectile,x:projectile.x+projectile.artOffsetX*blend,y:projectile.y+projectile.artOffsetY*blend}:projectile;

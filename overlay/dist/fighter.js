@@ -740,15 +740,44 @@ function updateQiOrb(r,dt){
  leafSound.play(r.form===4?'qiHeavyHit':'qiHit');
  r.life=0;
 }
-function drawQiEffect(hit,form,frame,x,y,dir){
+const qiImpactColors=['#fff2a0','#55ffe5','#fffde1'];
+const qiRibbonColors=['#fff5a2','#42ffdf','#eafffb','#ffc254'];
+function drawQiEffect(hit,form,frame,x,y,dir,t=0){
  if(typeof Image==='undefined')return;
  const image=portraitLayer(hit?'qi-impact':'qi-flight','projectiles');
  if(!image.naturalWidth)return;
  const w=image.naturalWidth/(hit?8:6),h=image.naturalHeight/(hit?2:5);
  const row=hit?Number(form===4):form;
  const scale=hit?.24:.19;
- ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+ ctx.save();ctx.translate(x,y);ctx.scale(dir*1.5,1.5);
  ctx.drawImage(image,frame*w,row*h,w,h,-w*(hit||frame<2||frame===5?.5:.73)*scale,-h*.5*scale,w*scale,h*scale);
+ // Keep the enlarged art independent of the projectile's collision radius.
+ const power=form===4?1:.57;
+ ctx.scale(power,power);
+ if(hit){
+  ctx.globalAlpha*=Math.sin(Math.PI*t);
+  for(let j=0;j<17;j++){
+   ctx.save();ctx.rotate(j*2.4);
+   const r=(12+25*t)*(.82+.18*Math.sin(j*71));
+   ctx.fillStyle=qiImpactColors[j%3];
+   ctx.beginPath();ctx.moveTo(r,0);ctx.lineTo(r*.49,1.35);
+   ctx.lineTo(r*.15,0);ctx.lineTo(r*.49,-1);ctx.fill();ctx.restore();
+  }
+ }else if(frame>=1){
+  if(frame<2)ctx.scale(.6,.6);
+  const a=t*28+form*2;
+  ctx.globalAlpha*=.94;
+  for(let j=0;j<4;j++){
+   const u=a+j*1.57,b=Math.sin(u),d=Math.sin(u+1);
+   ctx.beginPath();ctx.moveTo(7,0);
+   ctx.bezierCurveTo(-2,23*b,-18,-18*d,-36,8*d);
+   ctx.bezierCurveTo(-20,-14*d,-2,16*b,7,0);
+   ctx.fillStyle=qiRibbonColors[j];ctx.fill();
+  }
+  ctx.translate(-2,0);ctx.rotate(a);ctx.strokeStyle='#fff7ac';ctx.lineWidth=1.25;
+  ctx.beginPath();ctx.ellipse(0,0,10,8,0,0,4.6);ctx.stroke();
+  ctx.fillStyle='#ffffed';ctx.beginPath();ctx.arc(0,0,5.5,0,7);ctx.fill();
+ }
  ctx.restore();
 }
 function drawQiPose(g,x,y,scale,walk,attack){
