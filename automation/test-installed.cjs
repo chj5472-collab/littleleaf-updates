@@ -837,6 +837,25 @@ async function verify(executablePath) {
       }
     });
     console.log('PASS installed Azure Dragon: both genders, all cast frames, charge, flight and explosion textures');
+    await page.evaluate(async()=>{
+      const sheets=vortexNovaImages();
+      await Promise.all(sheets.map(im=>im.decode()));
+      if(sheets.length!==6||sheets.some(im=>im.naturalWidth!==2192||im.naturalHeight!==1096))throw Error('Qi Vortex sheets');
+      const prev=ctx.drawImage,seen=new Set();
+      try{
+        ctx.drawImage=function(im,...args){
+          if(sheets.includes(im))seen.add([sheets.indexOf(im),args[0],args[1]].join(','));
+          return prev.call(this,im,...args);
+        };
+        for(let i=0;i<48;i++){
+          const frame=vortexFrame(vortexBlast+(i+.5)*(vortexLife-vortexBlast)/48);
+          if(frame!==27+i)throw Error('Vortex frame '+i);
+          drawVortex(frame,cam+W/2,H/2,1,330);
+        }
+        if(seen.size!==48)throw Error('Vortex atlas coordinates');
+      }finally{ctx.drawImage=prev;}
+    });
+    console.log('PASS installed Qi Vortex 48 explosion frames');
     console.log('PASS: title, fullscreen toggle, music decode, create, save, restart and resume.');
   } finally {
     if (app) await app.close();

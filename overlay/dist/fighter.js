@@ -427,7 +427,7 @@ const vortexFlight=.24,vortexBlast=1.36,vortexLife=1.94;
 function vortexFrame(age){
  if(age<vortexFlight)return 6+Math.min(5,Math.floor(age/vortexFlight*6));
  if(age<vortexBlast)return 12+Math.min(14,Math.floor((age-vortexFlight)/(vortexBlast-vortexFlight)*15));
- return 27+Math.min(5,Math.floor((age-vortexBlast)/(vortexLife-vortexBlast)*6));
+ return 27+Math.min(47,Math.floor((age-vortexBlast)/(vortexLife-vortexBlast)*48));
 }
 // Frame, atlas cell, relative diameter, rotation (radians), opacity.
 const vortexArtKeys=[
@@ -437,8 +437,30 @@ const vortexArtKeys=[
  [23,2,.88,1.95,1],[25,3,.88,2.3,1],[26,3,.65,2.3,1],
  [27,4,.65,0,1],[28,4,1,0,1],[30,5,.98,.12,.95],[32,5,1,.24,0]
 ];
+const vortexNovaCache=[];
+function vortexNovaImage(i){
+ if(typeof Image==='undefined')return null;
+ if(!vortexNovaCache[i]){
+  const im=new Image();
+  im.src='assets/projectiles/vortex-nova-'+i+'.webp';
+  vortexNovaCache[i]=im;
+ }
+ return vortexNovaCache[i];
+}
+function vortexNovaImages(){return Array.from({length:6},(_,i)=>vortexNovaImage(i)).filter(Boolean);}
 function drawVortex(frame,x,y,dir,baseSize){
  if(typeof Image==='undefined')return;
+ if(frame>=27){
+  const index=Math.min(47,frame-27),diameter=baseSize*vortexScale,half=diameter/2;
+  if(x+half<cam||x-half>cam+W||y+half<0||y-half>H)return;
+  const sheet=vortexNovaImage(Math.floor(index/8));
+  if(sheet?.naturalWidth){
+   ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.imageSmoothingEnabled=true;
+   ctx.drawImage(sheet,2+(index%4)*548,2+(Math.floor(index/4)%2)*548,544,544,-half,-half,diameter,diameter);
+   ctx.restore();return;
+  }
+  frame=27+Math.floor(index/8);
+ }
  const image=portraitLayer('qi-vortex-hd','projectiles');
  if(!image.naturalWidth)return;
  const end=vortexArtKeys.findIndex(key=>key[0]>=frame);

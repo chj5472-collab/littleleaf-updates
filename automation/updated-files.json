@@ -240,8 +240,8 @@
   "dist/audio.js": "b425f29ed1cc87b4b88ed2a0c6a7cf1b2e5bedb522f2a78ae46674f4a5165a74",
   "dist/earth-barrage.js": "0C075268E6DD14A4646A3A37D125C7842FC0C4BE47D72D06631571C35854E60A",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
-  "dist/fighter.js": "56c7e0be2222274dc617d543ddd578c653d0a2ec3968dee522fdcf9002df729d",
-  "dist/game.js": "67045d0449346c9b16db48f2e74aaf8cd6a6614da7f093f9b4ac5baff08d489a",
+  "dist/fighter.js": "e196b863cde078ed891536d56375dfd2cacd8cba4ce199e24c6267d5b2f3c47a",
+  "dist/game.js": "4caef4d98455f5b011d1eebc794eb1400412ca70a60440f16e547c7580dc628c",
   "dist/index.html": "299ff3b1ade02f5d4a8ae744cc3bbdd8d89bc46fa824312bbd032ed356bbd706",
   "dist/jobs-data.js": "ecf2a2157abc33563c8e9cee2d1e0929975e51f9d7f6250d9e33a3503e6e523a",
   "dist/jobs.js": "7e00453eda878dc7926605bdf6edc69ecefde347b9c7954bf73697e5bc861146",
@@ -1202,5 +1202,11 @@
   "dist/assets/qi-ult/palm.webp": "f71a59bec1b2cd7e01aaff5ddcc4fd100f6ce96f19840abb1fc643b87dc2b781",
   "dist/assets/fighter/dragon-tail.webp": "ae622b91080315f1e3de9d5f03f3c61a0f50fdf7d2dd838573bb08f7f7e424dc",
   "dist/assets/fighter/dragon-ground.webp": "bcb8e12276cc56679648483c82c40372e28b0b3b2fb5a7546d04101b69fec6b6",
-  "dist/assets/fighter/dragon-nova.webp": "b72c0d2f3f7fd945e2a99d3088ba79362b0132680fce284dd7708a58f9e69100"
+  "dist/assets/fighter/dragon-nova.webp": "b72c0d2f3f7fd945e2a99d3088ba79362b0132680fce284dd7708a58f9e69100",
+  "dist/assets/projectiles/vortex-nova-5.webp": "226698ba132c57b49991c5b038d565c23fcaf9d28ea16fbf77d65ac50b02b371",
+  "dist/assets/projectiles/vortex-nova-2.webp": "71d8fc3d0b3a8f866ef8c42baacf5978261704b14c1305ada2bb6ef9ccb3b945",
+  "dist/assets/projectiles/vortex-nova-4.webp": "e093e064918e9bfe66ac29032f6c2046a116e8795f5a248d259451e34b1a71b9",
+  "dist/assets/projectiles/vortex-nova-3.webp": "a6a912612d25f54f1f99b4da11e3723db82c1963b9bfb816a02d988f2bf00e89",
+  "dist/assets/projectiles/vortex-nova-1.webp": "eec055da9d492efd47b82ecaad729d13171f698b8b22a5ae9c01363617fcbb58",
+  "dist/assets/projectiles/vortex-nova-0.webp": "30f0e98202d2a7d3a123bbf4dd556a45a3b9a4ac8c4abe51594ae17bf5236480"
 }
