@@ -1102,7 +1102,7 @@ const spiritBlastReach={
  below:spiritBurstSize*(327/384-.82)*1.5
 };
 const spiritBurstDuration=.86;
-const novaRects=[[15,276,854,577],[15,276,854,577],[15,276,854,577],[15,276,854,577],[15,276,854,577],[15,276,854,577],[15,276,854,577],[15,244,854,609],[15,208,854,645],[15,179,854,674],[15,154,854,699],[15,134,854,719],[15,117,854,736],[15,104,854,749],[15,93,854,760],[15,85,854,768],[15,79,854,774],[15,74,854,779],[15,71,854,782],[15,69,854,784],[18,71,848,782],[18,70,848,783],[18,70,848,783],[20,73,844,780],[20,73,844,780],[20,73,844,780],[21,77,842,776],[21,77,842,776],[21,80,842,772],[21,84,842,768],[21,86,842,766],[21,85,842,767],[23,84,838,768],[25,84,834,767],[27,84,830,767],[30,84,824,766],[32,84,820,766],[39,86,808,763],[41,92,807,755],[41,92,802,754],[41,92,802,751],[41,92,802,747],[57,92,781,736],[71,92,768,710],[67,157,769,641],[63,155,741,642],[62,156,721,621],[87,233,687,520]];
+const novaRects=[[21,90,842,697],[21,70,842,717],[21,62,842,725],[22,62,840,725],[22,62,840,725],[22,62,840,725],[21,62,842,725],[21,62,842,725],[21,62,842,725],[21,62,842,725],[22,62,840,725],[13,62,858,724],[3,62,878,724],[10,62,864,724],[6,62,872,724],[4,62,876,724],[3,62,878,724],[3,62,878,724],[3,62,878,724],[3,62,878,724],[3,62,878,724],[3,62,878,724],[3,62,878,724],[3,62,878,724],[3,62,878,724],[3,62,878,724],[3,62,878,724],[4,62,876,724],[4,62,876,724],[4,62,876,724],[4,62,876,724],[4,62,876,724],[4,62,876,724],[13,62,858,724],[15,62,854,724],[13,66,858,720],[12,66,860,720],[11,66,861,720],[14,65,856,720],[20,66,844,719],[25,63,834,722],[31,74,822,710],[31,78,822,706],[34,97,816,685],[45,128,796,649],[47,117,793,650],[48,106,788,641],[256,297,316,338]];
 const spiritTexture=id=>portraitLayer(id,'qi-ult');
 let novaPreparing=false;
 function prepareNova(){
@@ -1285,11 +1285,11 @@ function updateSpiritBomb(a){
 function spiritCameraShift(a){
  if(!a||a.kind!=='spiritBomb'||a.cutin)return 0;
  const u=Math.min(1,Math.max(0,(a.elapsed-spiritLift+.12)/(spiritRelease-spiritLift)));
- const offset=Math.max(0,24-a.apex+129+spiritChargeMax*.944);
+ const offset=Math.max(0,42-a.apex+129+spiritChargeMax*1.04);
  const flight=a.shot?Math.min(1,(a.elapsed-spiritRelease)/a.shot.travel):0;
- const impactOffset=Math.max(0,H-52-a.landingY);
+ const impactOffset=Math.max(0,H-46-a.landingY);
  const age=a.elapsed-a.impactAtTime;
- const settle=a.shot?Math.min(1,Math.max(0,(age-.48)/(a.duration-a.impactAtTime-.48))):0;
+ const settle=a.shot?Math.min(1,Math.max(0,(age-.61)/(a.duration-a.impactAtTime-.61))):0;
  const kick=!spiritReducedMotion?.matches&&age>=0&&age<.28?Math.sin(age*68)*6*(1-age/.28)**2:0;
  const riseOffset=Math.max(0,145-a.apex)*Math.min(1,a.elapsed/.42);
  return (riseOffset+(offset-riseOffset)*u*(2-u)+(impactOffset-offset)*flight)*(1-settle*settle*(3-2*settle))+kick;
@@ -1326,22 +1326,95 @@ function drawSpiritGroundLight(shot,intensity,spread){
  ctx.globalCompositeOperation='screen';ctx.globalAlpha=intensity;ctx.fillStyle=light;
  ctx.fillRect(-1,-1,2,2);ctx.restore();
 }
+// A short lived wake sampled along the actual parabola. Each plume sheds
+// independently so neither release point remains connected to the projectile.
+function qiWake(s,u,large,t){
+ const g=ctx,dx=s.endX-s.x,dy=(large?s.endY:s.ground-32)-s.y;
+ const span=Math.min(u,large? .55:.62),r=large?146:32;
+ if(span<.01)return;
+ const phase=t*21,speed=large? .84:1;
+ function at(v,side){
+  const b=u-v*span,px=large?b*(.58+.42*b):b,py=large?px:b*b;
+  const a=Math.atan2(large?dy:2*b*dy,dx);
+  return [s.x+px*dx-side*Math.sin(a),s.y+py*dy+side*Math.cos(a)];
+ }
+ g.save();g.globalCompositeOperation='lighter';
+ for(let j=0;j<12;j++){
+  const k=j%2?1:-1,l=.56+.44*Math.sin(phase*.41+j*2.19)**2,offset=.09*j;
+  const wave=v=>k*r*((.11+j*.057)*(1-v)+(.12+.04*(j%4))*Math.sin(phase*speed+v*8+j*2.41)+v*.32);
+  const hue=j%4===0&&large?'#ffad18':j%3?'#05aaff':'#49fffa';
+  for(let pass=0;pass<2;pass++){
+   g.beginPath();
+   for(let sign of [1,-1])for(let n=0;n<=16;n++){
+    const f=sign===1?n/16:1-n/16,v=l*f;
+    const width=r*(pass? .056:.24)*(1-f)**.72*(.75+.25*Math.sin(phase+offset+v*18));
+    const [x,y]=at(v,wave(v)+sign*width);
+    if(sign===1&&!n)g.moveTo(x,y);else g.lineTo(x,y);
+   }
+   g.closePath();g.fillStyle=pass?'#b5ffff':hue;g.globalAlpha=(pass? .68:.34)*l;g.fill();
+  }
+ }
+ for(let j=0;j<36;j++){
+  const f=(t*2.9+j*.618034)%1,v=.16+.84*f;
+  const [x,y]=at(v,Math.sin(j*16.2)*r*(.62+f*1.36));
+  g.globalAlpha=.96*(1-f)**.7;
+  if(j%4===0)azureGlow(g,x,y,(large?14:8)*(1-f),j%3?'#37d4ff':'#ffae31');
+  qiSpark(x,y,(large?10:5)*(1-f*.48),j%3?'#49efff':'#ffe08b');
+ }
+ g.restore();
+}
+function qiSpark(x,y,r,color){
+ const g=ctx;g.fillStyle=color;g.beginPath();
+ g.moveTo(x-r,y);g.lineTo(x-r*.18,y-r*.18);g.lineTo(x,y-1.5*r);g.lineTo(x+r*.18,y-r*.18);
+ g.lineTo(x+r,y);g.lineTo(x+r*.18,y+r*.18);g.lineTo(x,y+1.5*r);g.lineTo(x-r*.18,y+r*.18);g.closePath();g.fill();
+}
+// Inclined orbits rendered on both sides of the occluding sphere.
+function qiSatellites(r,t,front){
+ const g=ctx;g.save();g.globalCompositeOperation='lighter';
+ for(let j=0;j<3;j++){
+  const tilt=[-.46,.88,2.91][j]+.16*Math.sin(3*t+j),a=t*(4.65+j*.55)+2.094*j;
+  const col=['#ffae1a','#21ccff','#ffbe39'][j];
+  g.save();g.rotate(tilt);
+  const point=(v,off=0)=>{
+   const b=a-v*1.86,z=Math.sin(b),scale=1+.125*z,d=r*(1.14+off)*scale;
+   return [Math.cos(b)*d,z*d*.46,z];
+  };
+  for(let k=0;k<3;k++){
+   const width=[.074,.028,.009][k];g.beginPath();
+   for(let sign of [1,-1])for(let n=0;n<=48;n++){
+    const v=sign>0?n/48:1-n/48;
+    const [,,z]=point(v),on=(z>=0)===front;
+    const delta=(k===2? .084*Math.sin(v*9+a):0)+sign*width*(1-v)**.8;
+    const [x,y]=point(v,on?delta:0);
+    if(!n&&sign===1)g.moveTo(x,y);else g.lineTo(x,y);
+   }
+   g.fillStyle=k===1?'#fffde4':col;g.globalAlpha=[.44,.96,.82][k];g.fill();
+  }
+  for(let n=1;n<25;n++){
+   const v=(n*.618+t*.83)%1,[x,y,z]=point(v,.13*Math.sin(39*n+4*t)*v);
+   if((z>=0)!==front)continue;
+   g.globalAlpha=(1-v)*.91;qiSpark(x,y,r*(.008+.018*(n%4===0)),n%3?col:'#fffce0');
+  }
+  const [x,y,z]=point(0);
+  if((z>=0)===front){
+   const d=r*(.066+.024*z+.014*Math.sin(3*a));
+   g.globalAlpha=.93;azureGlow(g,x,y,3.1*d,col);
+   g.translate(x,y);g.rotate(-tilt+t*1.3);
+   qiSpark(0,0,d*2.05,col);qiSpark(0,0,d*1.52,'#ffffff');
+   g.rotate(.785);qiSpark(0,0,d*.92,'#fff9d0');
+  }
+  g.restore();
+ }
+ g.restore();
+}
 function drawQiSphere(x,y,size,age,large,dir){
  if(size<1||x+size<cam||x-size>cam+W)return;
- const im=spiritTexture(large?'final':'palm'),r=size*(large ? .45 : .407);
- const frame=Math.floor(age*36)%36,phase=frame*Math.PI/18;
+ const im=spiritTexture(large?'final':'palm'),r=size*(large? .45:.407);
  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
- azureGlow(ctx,0,0,r*1.32,large?'#ffc547':'#04caff');
+ azureGlow(ctx,0,0,r*1.34,large?'#ffbb2e':'#04caff');
+ if(large)qiSatellites(r,age,false);
  if(im.naturalWidth)ctx.drawImage(im,-size/2,-size/2,size,size);
- ctx.globalCompositeOperation='lighter';
- for(let j=0;j<3;j++){
-  ctx.save();ctx.rotate(j*2.09+.31*Math.sin(phase+j));
-  const b=phase+j*Math.PI*2/3;
-  ctx.lineWidth=Math.max(1,r*.012);ctx.strokeStyle=j===0&&large?'#ffbf37':'#91faff';
-  ctx.beginPath();ctx.ellipse(0,0,r*1.12,r*.58,0,b,b+1.24);ctx.stroke();
-  const px=1.12*r*Math.cos(b+1.24),py=.58*r*Math.sin(b+1.24);
-  azureGlow(ctx,px,py,r*.10);ctx.restore();
- }
+ if(large)qiSatellites(r,age,true);
  ctx.restore();
 }
 function drawQiNova(s,age,duration,size,dir){
@@ -1351,7 +1424,11 @@ function drawQiNova(s,age,duration,size,dir){
  drawSpiritGroundLight(s,(1-age/duration)*.82,size*.46);
  if(!im.naturalWidth)return;
  ctx.save();ctx.translate(s.endX,s.ground);ctx.scale(scale*dir,scale);
- ctx.drawImage(im,x-442,y-884*.82,w,h);ctx.restore();
+ const pivot=884*.82,upper=Math.min(h,pivot-y);
+ if(upper>0)ctx.drawImage(im,0,0,w,upper,x-442,y-pivot,w,upper);
+ // Foreshorten the low ground reflection without shrinking the airborne blast.
+ if(h>upper)ctx.drawImage(im,0,upper,w,h-upper,x-442,0,w,(h-upper)*.62);
+ ctx.restore();
 }
 function drawSpiritEffects(a){
  const t=a.elapsed;if(a.cutin||t<.48)return;
@@ -1362,9 +1439,7 @@ function drawSpiritEffects(a){
    drawQiSphere(q.x,q.y,94*Math.min(1,(t-.48)/.32),t,false,i?-a.dir:a.dir);
   }else if(age<palmTravel){
    const u=age/palmTravel,x=s.x+(s.endX-s.x)*u,y=s.y+(s.ground-32-s.y)*u*u;
-   ctx.save();ctx.beginPath();ctx.moveTo(s.x,s.y);
-   ctx.quadraticCurveTo((s.x+x)/2,s.y,x,y);ctx.strokeStyle='#43daff70';ctx.lineWidth=12;ctx.stroke();
-   ctx.strokeStyle='#c1ffff';ctx.lineWidth=3;ctx.stroke();ctx.restore();
+   qiWake(s,u,false,t);
    drawQiSphere(x,y,94,t,false,a.dir);
   }else drawQiNova(s,age-palmTravel,.43,spiritBurstSize*.40,a.dir);
  }
@@ -1381,6 +1456,7 @@ function drawSpiritEffects(a){
   const compression=Math.max(0,(t-a.contactAt)/spiritCompression);
   const size=spiritChargeMax*(1-.67*compression);
   drawSpiritGroundLight(s,.54*f*f,244);
+  if(compression<.99)qiWake(s,f,true,t);
   drawQiSphere(s.x+(s.endX-s.x)*f,s.y+(s.endY-s.y)*f+compression*(s.ground-s.endY)*.67,size,t,true,a.dir);
  }else drawQiNova(s,t-a.impactAtTime,spiritBurstDuration,spiritBurstSize,a.dir);
 }
