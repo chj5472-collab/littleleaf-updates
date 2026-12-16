@@ -633,9 +633,9 @@ async function verify(executablePath) {
       closeMenu();
       mobs=Array.from({length:14},(_,i)=>Object.assign(spawn(p.x+200+i),{hp:1e8,maxHP:1e8}));
       ACTIONS[controlOnKey('KeyJ')]();
-      if(action?.kind!=='twinImpact')throw Error('Breaker ultimate shortcut');
+      if(action?.kind!=='twinImpact')throw Error('Twin Impact shortcut');
       const clip=$('spiritCutin');
-      if(!action.cutin||clip.hidden||!clip.src.endsWith('breaker-'+custom.gender+'-cutin.mp4')||getComputedStyle(c).visibility!=='visible')throw Error('Breaker cut-in layers');
+      if(action.cutin||p.mp!==200||JOB_SKILLS.twinImpact.min!==45)throw Error('Twin Impact regular skill');
       closeSpiritCutin();action.cutin=false;
       const punches=mobs.map(()=>0),final=mobs.map(()=>0);
       let eruptions=0;
@@ -647,8 +647,26 @@ async function verify(executablePath) {
       }
       if(action.punches!==4||eruptions!==1||punches.some((v,i)=>v!==(i<5?8:0))||final.some((v,i)=>v!==(i<12?8:0)))throw Error('Twin Impact hits: '+punches+' / '+final);
 
+      action=null;cool=0;jobCooldowns={};jobEvents=[];jobFX=[];p.mp=300;p.x=750;p.y=GROUND;p.vy=0;p.dir=1;
+      delete p.jobSkills.zeroImpact;
+      const beforeSP=advancementPoints();
+      initJobState();
+      if(p.jobSkills.zeroImpact!==1||p.jobSkills.twinImpact!==6||advancementPoints()!==beforeSP||!JOB_SKILLS.zeroImpact.freeSP||!TEST_ULTIMATE_SKILLS.has('zeroImpact')||TEST_ULTIMATE_SKILLS.has('twinImpact'))throw Error('Zero Impact migration');
+      const icon=new Image();icon.src=jobSkillIcon('zeroImpact');await Promise.all([...zeroImpactFX.prepare(),icon].map(im=>im.decode()));
+      mobs=Array.from({length:14},(_,i)=>Object.assign(spawn(p.x+200+i),{hp:1e8,maxHP:1e8}));
+      p.mp=300;
+      if(!castJobSkill('zeroImpact')||action?.kind!=='zeroImpact'||p.mp!==150)throw Error('Zero Impact cast');
+      const za=action;
+      for(const t of [.82,2.8,3.4,3.75,3.95,4.31,5.3,6.2]){
+        const last=za.elapsed;za.elapsed=t;advanceBreakerSkill(za,last);
+        if(t<3.88&&za.pulses)throw Error('Zero Impact hit during freeze');
+        draw();zeroImpactFX.draw(ctx,za,p.x-Math.floor(cam/2)*2,p.y);
+      }
+      if(za.pulses!==7||!za.captured||mobs.filter(m=>m.hp<1e8).length!==12)throw Error('Zero Impact hit count or capture');
+      action=null;immune=0;
+
     });
-    console.log('PASS: both Breaker ultimate sheets, shortcut, four impacts, wire landing and final eruption.');
+    console.log('PASS: Twin Impact shortcut and hits, Zero Impact migration, capture and seven hits.');
     await page.evaluate(async () => {
       for(const id of ['male-roar','female-roar','roar-cast-12','roar-range-12','roar-icon']){
         const img=new Image();img.src='assets/dark-knight/'+id+'.webp';await img.decode();

@@ -237,14 +237,14 @@
   "dist/assets/redline.webp": "984EA27593996C6A1AD63C3B66DF15375383AF055DE18E0F1DE3C99F864570DA",
   "dist/assets/spiritBomb.webp": "2D7A827DAD7DB3D9950EF53850FF448B93B98E151620789CE03D2C43F0FBC904",
   "dist/assets/twinImpact.webp": "1DD1C59DD3873FD5951981B02F7C4B1C903BAF4C5CAFA11BE595D3CA684901FB",
-  "dist/audio.js": "b425f29ed1cc87b4b88ed2a0c6a7cf1b2e5bedb522f2a78ae46674f4a5165a74",
+  "dist/audio.js": "ac95911cce10a21e6f42356b019471de4cfeb2981a907251a612998967e4b6d0",
   "dist/earth-barrage.js": "0C075268E6DD14A4646A3A37D125C7842FC0C4BE47D72D06631571C35854E60A",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
-  "dist/fighter.js": "26c7d804ae0d7b0a101366874a14182e4dcf88cd59570698fd090fa088ba4b05",
-  "dist/game.js": "df682bcc234842b1aa9ad7b0a5462720921852adf1e170d3b976b282ed692ea0",
-  "dist/index.html": "299ff3b1ade02f5d4a8ae744cc3bbdd8d89bc46fa824312bbd032ed356bbd706",
-  "dist/jobs-data.js": "b7ea9d29553a95292c2be5e2f30e45ed80316ce1a3c910e7ce47cbb292adb1bb",
-  "dist/jobs.js": "c7809465d0643f95926fef509ffdd61da9bbeeb78a92fb456033eec2c6d7a93e",
+  "dist/fighter.js": "97e285631f555a86d5d9d78313a198f7b9a8c05d120eda04be903925f08f98b0",
+  "dist/game.js": "663a3f0f359031af14685b1de5b422db416739299ea95338ac592a23a2e492df",
+  "dist/index.html": "dd608df919a703f825a6caf5892c2112d67c6fc39854356186e2a74c75fe682d",
+  "dist/jobs-data.js": "b379bf3701852fec85f82ffa3d311b0e0b719252543d35a4064dc540a449b24c",
+  "dist/jobs.js": "03f1d25cc1055dc445bc73db8c488fb82c07b12be517b23b585c30b4a187b48b",
   "dist/lightning-judgment.js": "B5EDE03BCDC5D51129ACE7FA77ADA53C3229A302C5E4F270EF3E8B153DE418BF",
   "dist/mage.js": "fcbc4a40b438aef5e23ff41306f6f397375a23c623fcb774b9b3bb058e7100e5",
   "dist/season-crown.js": "0ADF0462D992565E1AB40EE246983BB276FB9FB6073D3DE51FBB11C19C665505",
@@ -1264,6 +1264,11 @@
   "dist/assets/projectiles/deadbolt-24-0.webp": "5cb9ce2c597dccba855447b58996150128e31b4b37a853f8d0e954003a651cb8",
   "dist/assets/projectiles/deadbolt-24-1.webp": "28a913714ea6dd1146ef6a860e1053cefb986cb5168d4d19950879a91511084c",
   "dist/assets/projectiles/breaker-homing-flight.webp": "699be2aa282fe92425269507e207274ac8cc1d65c4e119b1573edfa1a622b985",
-  "dist/assets/projectiles/breaker-homing-burst.webp": "37a3dd90fb529d2b2870d72625b4acff371682018db4e5d0983726043a9a1641"
+  "dist/assets/projectiles/breaker-homing-burst.webp": "37a3dd90fb529d2b2870d72625b4acff371682018db4e5d0983726043a9a1641",
+  "dist/assets/zero/cut.webp": "826eccdc6d6cce4ef529f5f29d079e0a2004ad7c36297e65773b1b555fb46601",
+  "dist/assets/zero/fire.webp": "c38658ede4c00946fa4b7129198827a08ab96d5430d57e79220fbea5e33a553b",
+  "dist/assets/zero/impact.ogg": "1759f6528671df46efe3a25f486e76a597c902e8f18d81006dd122e5760689d0",
+  "dist/assets/zeroImpact.webp": "a712202adb65c97446b835c29a40454eaca1648c01a607deec0a1f53db3707e0",
+  "dist/zero-impact.js": "2699ff5ebbd5e71a6e91ac5105cab497e58d896adf4ca87d509c907f01f2e2cd"
 }
 

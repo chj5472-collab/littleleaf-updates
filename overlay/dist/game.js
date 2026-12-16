@@ -576,6 +576,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(isBreaker()){
   prepareGroundUpper();
   images=breakerViews.map(view=>fighterImage('breaker-'+view));
+  images.push(...zeroImpactFX.prepare());
   images.push(portraitLayer('breaker-homing-flight','projectiles'),portraitLayer('breaker-homing-burst','projectiles'));
   images.push(...['breaker-sparks','breaker-blast','deadbolt-24-0','deadbolt-24-1','iron-fist','iron-particles','ground-trail'].map(v=>portraitLayer(v,'projectiles')));
   images.push(...['chain-impact','gale-trail','flash-fx','sky-fx'].map(fighterImage));
@@ -1670,7 +1671,12 @@ function hud(){
  renderQuestBoard(map);
  updateQuickbar();
 }
-function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;
+function update(dt){if(window.leafLoading)return;
+ if(action?.kind==='zeroImpact'&&action.elapsed>=3.38&&action.elapsed<3.88){
+  if(started&&!menuOpen)action.elapsed+=dt;
+  return;
+ }
+ time+=dt;if(waitingForSpiritCutin(action,dt))return;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(!started||menuOpen)return;
  if(typeof updateRailway==='function')updateRailway(dt);
  if((action?.kind==='siegeMode'||action?.resumeSiege)&&(!isHeavyArcher()||p.equipment?.weapon!=='longbow'||p.hp<=0||p.vy!==0))action=null;
  if(isPaladin())tickHoly(dt);tickConstellation(dt);tickBreakerState(dt);tickCardTempo(dt);updateFighterIdle(dt);adventurerHitTime=action||p.vx||p.vy||adventurerLandingTime?0:Math.max(0,adventurerHitTime-dt);adventurerLandingTime=Math.max(0,adventurerLandingTime-dt);if(!adventurerLandingTime&&p.vy===0&&jumpFX<=0)fighterHighJump=false;const stuckX=kingFight?.sticky?p.x:null;updateJobCombat(dt);if(typeof updateGlaive==="function")updateGlaive(dt);skillCool=Math.max(0,skillCool-dt);rockCool=Math.max(0,rockCool-dt);jumpCool=Math.max(0,jumpCool-dt);jumpFX=Math.max(0,jumpFX-dt);cool=Math.max(0,cool-dt);p.mp=Math.min(maxMP(),p.mp+5*dt);const vortexCasting=action?.kind==='qiVortex';let movementLocked=skillLocksMovement();const ringCast=action?.kind==='bladeRing'?action:null;const backstepping=action?.kind==='windStep';if(action&&!action.waiting){
@@ -1764,7 +1770,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
  }
  if(action.elapsed>=action.duration){
  action=action.resumeSiege??null;
- if(vortexCasting)movementLocked=false;}}immune=Math.max(action?.kind==='waterFlux'?Number.EPSILON:0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
+ if(vortexCasting)movementLocked=false;}}immune=Math.max(action?.kind==='waterFlux'||action?.kind==='zeroImpact'?Number.EPSILON:0,immune-dt);let d=((keys.has(bindings.right)||touchActions.has('right'))?1:0)-((keys.has(bindings.left)||touchActions.has('left'))?1:0);if(d||movementLocked||stuckX!==null)diagonalJumpDirection=0;
  d=d||diagonalJumpDirection;if(movementLocked)d=0;if(stuckX!==null){p.x=stuckX;d=0;}p.vx=d*playerWalkSpeed*(1+.03*(ranActive()?p.jobSkills.waterRan:0))*(action&&action.kind!=='bladeRing'&&action.kind!=='meteorChalk'?.35:1);if(d&&(!action||action.kind==='bladeRing'||action.kind==='meteorChalk'))p.dir=d;if(action?.kind!=='siegeMode'&&!isDarkKnight()&&(touchActions.has('basic')||(p.directKeys?keys.has(bindings.basic):quickKeys.some((id,i)=>quickAction(i)==='basic'&&keys.has(bindings[id])))))hit();const walkStartX=p.x;let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));
  if(scholarFlight&&isScholar()){
   const up=keys.has(bindings.jump)||touchActions.has('jump')||touchActions.has('jumpLeft')||touchActions.has('jumpRight');
@@ -1772,7 +1778,7 @@ function update(dt){if(window.leafLoading)return;time+=dt;if(waitingForSpiritCut
   p.vy=movementLocked||stuckX!==null?0:(Number(down)-Number(up))*240;
   p.y=Math.min(GROUND,Math.max(55,p.y+p.vy*dt));
  }else if(shadowPad&&time-shadowPad.start<.10){p.y=shadowPad.y;p.vy=-650;
- }else if(action?.kind!=='hinokamiEnbu'&&action?.kind!=='waterFlux'&&action?.kind!=='waterBasin'&&action?.kind!=='moonHunt'&&action?.kind!=='bladeStep'&&action?.kind!=='spiralDash'&&!(action?.kind==='twinImpact'&&action.elapsed<=2.68)&&action?.kind!=='groundUpper'&&!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;shadowStepReady=false;shadowPad=null;diagonalJumpDirection=0;}}
+ }else if(action?.kind!=='zeroImpact'&&action?.kind!=='hinokamiEnbu'&&action?.kind!=='waterFlux'&&action?.kind!=='waterBasin'&&action?.kind!=='moonHunt'&&action?.kind!=='bladeStep'&&action?.kind!=='spiralDash'&&!(action?.kind==='twinImpact'&&action.elapsed<=2.68)&&action?.kind!=='groundUpper'&&!(action?.kind==='ironGrab'&&action.self&&action.phase==='pull')&&!action?.rainPath&&action?.kind!=='spiritBomb'){p.vy+=1550*dt;p.y+=p.vy*dt;let floor=GROUND;for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;p.y=floor;p.vy=0;shadowStepReady=false;shadowPad=null;diagonalJumpDirection=0;}}
 if(ranActive()){
  const walked=Math.abs(p.x-walkStartX);
  if(p.vy===0&&walked>.001&&!movementLocked){
@@ -2542,7 +2548,7 @@ if(action?.druidSeed)drawDruidAttack(action);
 if(action?.kind==='qiDragon')drawAzureEffects(ctx,action);
 if(action?.kind==='spiritBomb')drawSpiritEffects(action);
 if(action?.spinWeapon)drawTwinMoonGale(action,false);
-if(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3)text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');if(kingFight?.sticky)drawPlayerArt(drawKingSlimeDebuff);
+if(action?.kind!=='zeroImpact'&&(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3))text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');if(kingFight?.sticky)drawPlayerArt(drawKingSlimeDebuff);
 drawLevelUp();drawDrops();drawConstellation();drawDruidGarden();drawDruidLink();drawAdventureObjects();for(const f of floats){if(f.damage&&drawDamageDigits(f))continue;text(ctx,f.txt,f.x+2,f.y+2,22,'#485345');text(ctx,f.txt,f.x,f.y,22,f.color);}text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');ctx.restore();for(let i=0;i<18;i++){const x=(i*197+Math.sin(time*.4+i)*50-cam*.5+5000)%W,y=180+(i*53)%350+Math.sin(time+i)*12;block(ctx,x,y,4,4,'#f7ecc0');}if(p.map===0)for(let i=0;i<10;i++){
  const drift=i*149+time*(14+i%3*3)-cam*.45;
  const x=((drift%(W+50))+(W+50))%(W+50)-25;
@@ -2609,10 +2615,12 @@ function frame(now){
  requestAnimationFrame(frame);
  const dt=Math.min(.033,(now-last)/1000);
  last=now;
- if(!started||window.leafLoading)return;
+ if(!started||window.leafLoading){leafSound.syncZero?.(null);return;}
  update(dt);
+ leafSound.syncZero?.(!menuOpen&&!document.hidden&&action?.kind==='zeroImpact'?action:null);
  if(!window.leafLoading){
   draw();
+  if(action?.kind==='zeroImpact')zeroImpactFX.draw(ctx,action,p.x-Math.floor(cam/2)*2,p.y);
   if(now>=nextMapDraw||lastMappedArea!==p.map){
    drawLocalMap();nextMapDraw=now+80;lastMappedArea=p.map;
   }
@@ -2845,7 +2853,7 @@ function reselectJobForTest(){
 }
 
 const TEST_ULTIMATE_SKILLS=new Set([
- 'hinokamiEnbu','spiritBomb','cardBarrage','twinImpact','abyssJudgment','hundredFlash','archangel',
+ 'hinokamiEnbu','spiritBomb','cardBarrage','zeroImpact','abyssJudgment','hundredFlash','archangel',
  'shadowLegion','siegeMarch','ragnarok','elementalVortex','druidWorldTree','lastWish','nightParade'
 ]);
 function boostLevelForTest(target){

@@ -946,7 +946,7 @@ function drawGaleTrail(g,frame,unit){
 
 function isBreaker(){return p.job==='fighter'&&p.secondJob==='breaker';}
 const breakerSkillViews={fistChain:'chain',galeKick:'gale',flashStep:'flash',skybreaker:'sky'};
-const breakerViews=['front','side','walk','basic','idle','rock','punch','jump','highjump',...breakerSkills.filter(id=>JOB_SKILLS[id].type==='active'&&id!=='impactLoad'),...Object.values(breakerSkillViews)];
+const breakerViews=['front','side','walk','basic','idle','rock','punch','jump','highjump',...breakerSkills.filter(id=>JOB_SKILLS[id].type==='active'&&id!=='impactLoad'&&id!=='zeroImpact'),...Object.values(breakerSkillViews)];
 // Frames cover guard, wind-up, impact, recoil and return for each individual strike.
 const breakerStrikeCount=5;
 const breakerContacts=[.60,.45,.45,.50,.43];
@@ -1009,6 +1009,7 @@ function advanceBreakerAttack(a,previous){
  }
 }
 function drawBreaker(g,x,y,scale,walk,attack){
+ if(attack?.kind==='zeroImpact'){if(zeroImpactFX.pass(g,x,y,scale,attack))return true;attack=null;}
  const gender=custom.gender==='female'?'female':'male';
  const highJumpFrame=fighterHighJump?fighterSkillFrame(walk,attack)-8:-1;
  let view='side',frame=0,cell=512,cols=7,anchor=480,height;
@@ -1822,8 +1823,37 @@ function drawCardBarrage(a){
 }
 
 const grabRange=1040,grabVerticalReach=175,grabWindup=.10,grabPullDelay=.15;
+function startZeroImpact(a){
+ zeroImpactFX.prepare();
+ const ledge=platforms.find(b=>Math.abs(b.y-p.y)<2&&p.x>=b.x-12&&p.x<=b.x+b.w+12);
+ const edge=a.dir>0?(ledge?ledge.x+ledge.w:WORLD-35):(ledge?ledge.x:35);
+ Object.assign(a,{duration:6.8,origin:p.x,floor:p.y,travel:Math.min(54,Math.max(0,(edge-p.x)*a.dir)),pulses:0});
+ p.vx=0;p.vy=0;
+}
+function advanceZeroImpact(a){
+ const slide=Math.max(0,Math.min(1,(a.elapsed-3.046)/.164));
+ p.x=a.origin+a.dir*a.travel*slide*slide*(3-2*slide);p.y=a.floor;p.vy=0;
+ if(a.elapsed<3.88)return;
+ if(!a.victims){
+  a.victims=mobs.filter(m=>{
+   if(!m.alive)return false;
+   const h=monsterHitHeight(m),w=monsterHitHalfWidth(m,h),dx=(m.x-a.origin)*a.dir;
+   return dx>=-w&&dx<=W+w&&m.y>=p.y-360&&m.y-h<=p.y+115;
+  }).sort((m,n)=>Math.abs(m.x-a.origin)-Math.abs(n.x-a.origin)).slice(0,12);
+  breakerBlastContact(a.victims[0],a.dir);
+ }
+ while(a.pulses<7&&a.elapsed>=(a.pulses===0?3.88:3.97+.125*(a.pulses-1))){
+  const hit=a.pulses++;
+  for(const m of a.victims){
+   if(!m.alive||!mobs.includes(m))continue;
+   damageMob(m,'zeroImpact',a.dir,a.power*(hit===0?8:5),hit===0?.8:.18,false,(hit%3)*16);
+   if(hit<6)m.knock=0;
+  }
+ }
+}
 function startBreakerSkill(a,rank){
  a.hit=true;a.power=basicPower();a.rank=rank;
+ if(a.kind==='zeroImpact'){startZeroImpact(a);return;}
  if(a.kind==='twinImpact'){
   for(let page=0;page<10;page++)twinImpactSheet('eruption',page);
   for(let hit=0;hit<4;hit++)twinImpactSheet('punch',hit);
@@ -1836,8 +1866,7 @@ function startBreakerSkill(a,rank){
   const female=custom.gender==='female';
   a.impactX=a.back+(female?132:150)*a.dir;a.impactY=GROUND;
   for(const b of platforms)if(a.impactX>=b.x-12&&a.impactX<=b.x+b.w+12&&b.y>=a.floor-5)a.impactY=Math.min(a.impactY,b.y);
-  a.wireDrop=female?32:43;a.duration=3.47;a.punches=0;a.cutin=true;a.wait=0;
-  playUltimateCutin(a,'assets/fighter/breaker-'+(female?'female':'male')+'-cutin.mp4');return;
+  a.wireDrop=female?32:43;a.duration=3.47;a.punches=0;return;
  }
  if(a.kind==='redline'){for(let page=0;page<8;page++)redlineSheet(page);a.duration=2.05;a.pins=0;leafSound.play('redlineSteam');leafSound.play('breakerClangHeavy');return;}
  if(a.kind==='homingMissile'){a.duration=1.62;a.shots=0;leafSound.play('breakerClang');return;}
@@ -1948,6 +1977,7 @@ function advanceTwinImpact(a,previous){
  }
 }
 function advanceBreakerSkill(a,previous){
+ if(a.kind==='zeroImpact'){advanceZeroImpact(a);return;}
  if(a.kind==='twinImpact'){advanceTwinImpact(a,previous);return;}
  if(a.kind==='redline'){
   if(a.firedAt==null){

@@ -123,7 +123,7 @@ const leafSound=(()=>{
     master.gain.value=prefs.master/10;
     music.gain.value=.42*prefs.music/10;
     effects.gain.value=prefs.effects/10;
-    music.connect(master);effects.connect(master);master.connect(ctx.destination);
+    duck=ctx.createGain();music.connect(duck);duck.connect(master);effects.connect(master);master.connect(ctx.destination);
     synthBus=ctx.createGain();
     synthBus.connect(music);
     dialogueBus=ctx.createGain();
@@ -1547,6 +1547,23 @@ const leafSound=(()=>{
    clip.muted=false;
   }catch{clip.muted=true;}
  }
- return {enableCutinAudio,start,play,setTheme,wireSettings,startTitle,leaveTitle,stopBarrage,musicEnabled:()=>prefs.music,
+ let zeroClip,zeroTrack,zeroBuffer,duck;
+ function prepareZero(){
+  if(!ctx||zeroBuffer||zeroClip)return;
+  zeroClip=fetch('assets/zero/impact.ogg').then(r=>r.arrayBuffer()).then(bytes=>ctx.decodeAudioData(bytes))
+   .then(buffer=>{zeroBuffer=buffer;}).catch(()=>{zeroClip=null;});
+ }
+ function syncZero(a){
+  if(!ctx)return;
+  if(zeroTrack&&(!a||a!==zeroTrack.cast||Math.abs(ctx.currentTime-zeroTrack.origin-a.elapsed)>.14)){
+   zeroTrack.source.stop();zeroTrack.source.disconnect();zeroTrack=null;
+  }
+  const mix=a?(a.elapsed>=3.34&&a.elapsed<3.87?0:.18):1;
+  if(duck&&duck.level!==mix){duck.gain.setTargetAtTime(mix,ctx.currentTime,.009);duck.level=mix;}
+  if(!a||zeroTrack||!zeroBuffer||ctx.state!=='running'||a.elapsed>=zeroBuffer.duration)return;
+  const source=ctx.createBufferSource();source.buffer=zeroBuffer;source.connect(effects);
+  source.start(0,a.elapsed);zeroTrack={cast:a,source,origin:ctx.currentTime-a.elapsed};
+ }
+ return {prepareZero,syncZero,enableCutinAudio,start,play,setTheme,wireSettings,startTitle,leaveTitle,stopBarrage,musicEnabled:()=>prefs.music,
   setMusic:value=>setPreference('music',value?lastMusic:0),musicPlaying:()=>prefs.music&&ctx?.state==='running'};
 })();

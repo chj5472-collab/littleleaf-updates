@@ -494,7 +494,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='deadHand'&&!handTarget){msg('카드가 박힌 몬스터가 없어요.');return false;}
  const rainTarget=id==='waterRain'?rainPrimary():null;
  if(id==='waterRain'&&(!rainTarget||kingFight?.sticky)){msg(kingFight?.sticky?'점액에 붙잡혀 이동할 수 없어요.':'주변에 대상이 없어요.');return false;}
- if((id==='twinImpact'||id==='abyssJudgment'||id==='hundredFlash')&&(kingFight?.sticky||p.vy!==0)){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
+ if((id==='zeroImpact'||id==='twinImpact'||id==='abyssJudgment'||id==='hundredFlash')&&(kingFight?.sticky||p.vy!==0)){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  const stepRoute=id==='bladeStep'?bladeStepTargets(rank):null;
  if(stepRoute&&(kingFight?.sticky||!stepRoute.length)){msg(kingFight?.sticky?'점액에 붙잡혀 이동할 수 없어요.':'주변에 스쳐 갈 적이 없어요.');return false;}
  const upperTarget=id==='groundUpper'?chooseUpperTarget():null;
@@ -505,7 +505,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(burstTarget&&!burstTarget.length){msg('전방에 원소 상태가 걸린 적이 없어요.');return false;}
  const lightningTargets=id==='lightningJudgment'?selectLightningTargets():null;
  if(lightningTargets&&!lightningTargets.length){msg('화면 안에 낙뢰를 내릴 적이 없어요.');return false;}
- if(id==='earthBarrage'||id==='elementalVortex'||id==='waterWhirlpool'||id==='waterBasin'||id==='hinokamiEnbu'){
+ if(id==='zeroImpact'||id==='earthBarrage'||id==='elementalVortex'||id==='waterWhirlpool'||id==='waterBasin'||id==='hinokamiEnbu'){
   const grounded=Math.abs(p.vy)<=.01&&(Math.abs(p.y-GROUND)<.01||platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12));
   if(!grounded||((id==='elementalVortex'||id==='waterBasin'||id==='hinokamiEnbu')&&kingFight?.sticky)){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  }
