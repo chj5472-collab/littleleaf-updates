@@ -202,7 +202,25 @@ async function verify(executablePath){
    expect(castJobSkill('magicBolt'),'Druid retains the learned mage spell');update(.15);
    expect(action?.kind==='magicBolt','Active spell is still animating');
    checkWorld('magicBolt',[DRUID_DATA.textures[druidClip('magicBolt').imageId].src]);
-   action=null;cool=0;p.vx=p.vy=0;menuOpen=null;save();
+   action=null;cool=0;p.vx=p.vy=0;menuOpen=null;
+   const treeImages=worldTreeAssets();await Promise.all(treeImages.map(im=>im.decode()));
+   expect(treeImages.length===44&&treeImages.every(im=>im.naturalWidth>0),'All world tree atlases decode');
+   for(const [name,atlas] of Object.entries(worldTreeAtlas)){
+    expect(atlas.frames.length===24,name+' preserves all 24 frames');
+    for(const f of atlas.frames)if(f){
+     const im=worldTreeImage(atlas.sheets[f[0]]);
+     expect(f[1]+f[3]<=im.naturalWidth&&f[2]+f[4]<=im.naturalHeight,name+' source rect is in bounds');
+    }
+   }
+   p.jobSkills.druidWorldTree=1;p.mp=1000;p.dir=1;jobCooldowns={};mobs=[];
+   expect(castJobSkill('druidWorldTree'),'Learned world tree casts from the ground');
+   for(let i=0;i<75;i++)update(.01);
+   checkWorld('world-tree-base',['assets/druid/world-tree/tree.webp']);
+   for(let i=0;i<1000;i++)update(.01);
+   const tree=worldTree;expect(tree&&tree.quickHits>0,'Finisher starts after ten seconds');
+   for(let i=0;i<360;i++)update(.01);
+   expect(worldTree===null&&tree.quickHits===8&&tree.finalHit,'Eight strikes and final slam complete');
+   p.jobSkills.druidWorldTree=0;action=null;cool=0;p.vx=p.vy=0;menuOpen=null;save();
    const saved=readCharacterSlot(activeCharacterSlot,true);
    expect(saved.p.secondJob==='druid'&&saved.custom.gender==='female','Druid class and appearance are saved');
    return summary;

@@ -364,7 +364,7 @@ const validKey=code=>/^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|Space)$/.t
 
 function initializeCharacterState(){
  resetDruidGarden();
- resetDruidLink();resetScholarFlight();if(typeof holyState!=='undefined')resetHoly();
+ resetDruidLink();resetWorldTree();resetScholarFlight();if(typeof holyState!=='undefined')resetHoly();
  p.level=Math.max(1,Math.min(isQiMaster()?70:characterLevelCap(),Number(p.level)||1));p.map=Math.max(0,Math.min(MAPS.length-1,Math.floor(Number(p.map))||0));if(p.level<MAPS[p.map].min&&!MAPS[p.map].job)p.map=0;
  initJobState();initializeSeasonCrownState();initializeStats();initializeLoot();
  if(p.map===KING_COURT||(p.map===KING_LOBBY&&!p.job))p.map=p.job?KING_LOBBY:JOB_GATE;
@@ -554,7 +554,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
   if(weapon==='orb')views.push('idle','magicBolt','frostNova','meteor');
   if(hasStaffBolt(weapon))views.push('idle','magicBolt','frostNova');
   if(weapon==='distanceStaff'||weapon==='spellbook')views.push('meteor');
-  images=isYokai()?yokaiEntryImages():isDruid()?[...druidEntryImages(),...druidGardenImages(),...druidLinkImages(),...solarVfxImages()]:views.map(view=>mageAppearanceImage(view,weapon));
+  images=isYokai()?yokaiEntryImages():isDruid()?[...druidEntryImages(),...druidGardenImages(),...druidLinkImages(),...solarVfxImages(),...(p.jobSkills?.druidWorldTree?worldTreeAssets():[])]:views.map(view=>mageAppearanceImage(view,weapon));
   if(isScholar())images.push(portraitLayer('star','scholar'));
   images.push(portraitLayer('status-elements','elemental-master'));
   if(isElementalMaster()&&weapon==='distanceStaff'){
@@ -648,7 +648,7 @@ function loadMap(index,fromRight=false,testVisit=null){
  if(typeof resetYokaiState==='function')resetYokaiState();
  resetDruidState();
  resetDruidGarden();
- resetDruidLink();resetScholarFlight();if(typeof holyState!=='undefined')resetHoly();
+ resetDruidLink();resetWorldTree();resetScholarFlight();if(typeof holyState!=='undefined')resetHoly();
  ironRounds=0;ironRoundsArmed=false;breakerNextStrike=0;pistonStacks=pistonSeconds=grabFollowSeconds=0;grabFollowTarget=null;
  closeSpiritCutin();
  secondJobTestVisit=testVisit;
@@ -661,7 +661,7 @@ function loadMap(index,fromRight=false,testVisit=null){
  if(started&&p.map!==index)window.startLeafLoading?.($('game'),()=>{draw();$('world').focus();},mapEntryImages(index));
  shadowEnchantTime=0;shadowStepReady=false;shadowPad=null;qiCycleHits=0;playerHitFlashUntil=0;greatswordChainUntil=-Infinity;nextDarkKnightCut=0;waterComboStep=-1;qiComboStep=-1;nextWildcardBasic=1;kingFight=null;adventurerHitTime=0;adventurerLandingTime=0;jobEvents=[];jobFX=[];guardTime=0;energyPalmTime=0;sharpEyesTime=0;iceShield=null;meteorFires=[];drops=[];soulDrops=[];p.map=index;leafSound.setTheme(index,MAPS[index].music??(MAPS[index].room?MAPS[index].job:MAPS[index].scenery?.job));if(started)leafSound.play('portal');platforms=MAPS[index].platforms;mobs=[];if(!isSafeMap())for(let x=740;x<WORLD-300;x+=MAPS[index].capitalStage!=null?165:310)mobs.push(spawn(x));if(!isSafeMap())platforms.forEach(b=>mobs.push(spawn(b.x+b.w/2,b.y)));p.x=fromRight?WORLD-210:220;p.y=GROUND;p.vy=0;p.vx=0;action=null;projectiles=[];floats=[];clearHeldInputs();immune=1;if(index===KING_COURT)spawnKingSlime();if(keepFairy)summonScholarFairy();cam=cameraForPlayer();refreshKingHUD();save();}
 function msg(t){$('toast').textContent=t;toastTimer=4;$('toast').style.opacity=1;}
-function save(){if(activeCharacterSlot===null)return;try{localStorage.setItem(characterSlotKey(activeCharacterSlot),JSON.stringify({characterCreated,custom,p:{level:p.level,xp:p.xp,kills:p.kills,potions:p.potions,coins:p.coins,loot:p.loot,hp:p.hp,mp:p.mp,map:kingFight?.returnMap??p.map,mapLayoutVersion:MAP_LAYOUT_VERSION,kingVictories:p.kingVictories,kingGuideSeen:p.kingGuideSeen===true,kingTokens:p.kingTokens,mapKills:p.mapKills,questAccepted:p.questAccepted,rewards:p.rewards,claimed:p.claimed,skillLearned:p.skillLearned,quickbarVersion:p.quickbarVersion,desktopQuickbar:p.desktopQuickbar,mobileQuickbar:p.mobileQuickbar,skills:p.skills,bindings,bindingVersion:4,directKeys:p.directKeys,job:p.job,secondJob:p.secondJob,burstIndex:p.burstIndex,crownMask:p.crownMask,crownOrder:p.crownOrder,crownBoostRemaining:p.crownBoostRemaining,jobSkills:p.jobSkills,shadowLegionQuest:p.shadowLegionQuest,siegeMarchQuest:p.siegeMarchQuest,equipment:p.equipment,stats:p.stats}}));}catch{}}
+function save(){if(activeCharacterSlot===null)return;try{localStorage.setItem(characterSlotKey(activeCharacterSlot),JSON.stringify({characterCreated,custom,p:{level:p.level,xp:p.xp,kills:p.kills,potions:p.potions,coins:p.coins,loot:p.loot,hp:p.hp,mp:p.mp,map:kingFight?.returnMap??p.map,mapLayoutVersion:MAP_LAYOUT_VERSION,kingVictories:p.kingVictories,kingGuideSeen:p.kingGuideSeen===true,kingTokens:p.kingTokens,mapKills:p.mapKills,questAccepted:p.questAccepted,rewards:p.rewards,claimed:p.claimed,skillLearned:p.skillLearned,quickbarVersion:p.quickbarVersion,desktopQuickbar:p.desktopQuickbar,mobileQuickbar:p.mobileQuickbar,skills:p.skills,bindings,bindingVersion:4,directKeys:p.directKeys,job:p.job,secondJob:p.secondJob,burstIndex:p.burstIndex,crownMask:p.crownMask,crownOrder:p.crownOrder,crownBoostRemaining:p.crownBoostRemaining,jobSkills:p.jobSkills,shadowLegionQuest:p.shadowLegionQuest,siegeMarchQuest:p.siegeMarchQuest,worldTreeQuest:p.worldTreeQuest,equipment:p.equipment,stats:p.stats}}));}catch{}}
 function round(g,x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}function ellipse(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}function text(g,t,x,y,size,color,align='center'){g.font=`600 ${size}px system-ui`;g.textAlign=align;g.fillStyle=color;g.fillText(t,x,y);}
 function startAdventure(){
  characterCreated=true;
@@ -760,8 +760,34 @@ function talkSiegeMarchQuest(){
  }else msg('공성 행진 수련 · '+p.siegeMarchQuest+' / '+siegeMarchQuestGoal);
  save();hud();return true;
 }
+function worldTreeQuestActive(){return isDruid()&&p.level>=50&&!p.jobSkills?.druidWorldTree&&p.worldTreeQuest!=null;}
+function recordWorldTreeQuestKill(){
+ if(!worldTreeQuestActive()||p.map<CAPITAL_ROAD||p.map>=CAPITAL_GATE)return;
+ const before=p.worldTreeQuest;
+ p.worldTreeQuest=Math.min(worldTreeQuestGoal,before+1);
+ if(before<worldTreeQuestGoal&&p.worldTreeQuest===worldTreeQuestGoal)msg('세계수 강림 수련 완료 · 새벽의 마중뜰 전직관에게 돌아가세요.');
+}
+function talkWorldTreeQuest(){
+ if(!started||menuOpen||!isDruid()||p.level<50||p.jobSkills?.druidWorldTree||p.map!==KING_WELCOME||Math.abs(p.x-WELCOME_MENTOR_X)>=150)return false;
+ if(p.worldTreeQuest==null){p.worldTreeQuest=0;msg('세계수 강림 수련 수락 · 왕도로 가는 길의 적 20마리를 처치하세요.');}
+ else if(p.worldTreeQuest>=worldTreeQuestGoal){
+  p.jobSkills.druidWorldTree=1;p.worldTreeQuest=null;learnedQuickSkill('druidWorldTree');worldTreeAssets();msg('수련 완료! 세계수 강림을 습득했어요.');
+ }else msg('세계수 강림 수련 · '+p.worldTreeQuest+' / '+worldTreeQuestGoal);
+ save();hud();return true;
+}
 function renderQuestBoard(map){
  const board=$('questPanel');
+ if(worldTreeQuestActive()&&(p.map===KING_WELCOME||p.map>=CAPITAL_ROAD&&p.map<=CAPITAL_GATE)){
+  const ready=p.worldTreeQuest>=worldTreeQuestGoal;
+  board.hidden=false;
+  if(board.dataset.ready!=='worldTree'&&ready)board.open=true;
+  board.dataset.ready=ready?'worldTree':'';
+  $('questTitle').textContent='세계수 강림 수련';
+  $('count').textContent=p.worldTreeQuest+' / '+worldTreeQuestGoal;
+  $('questText').textContent=ready?'새벽의 마중뜰 전직관과 대화하세요.':'왕도로 가는 길의 적 20마리 처치';
+  $('questProgress').max=worldTreeQuestGoal;$('questProgress').value=p.worldTreeQuest;
+  return;
+ }
  if(siegeMarchQuestActive()&&(p.map===KING_WELCOME||p.map>=CAPITAL_ROAD&&p.map<=CAPITAL_GATE)){
   const ready=p.siegeMarchQuest>=siegeMarchQuestGoal;
   board.hidden=false;
@@ -856,7 +882,7 @@ function talk(){
   return;
  }
  if(p.map===KING_WELCOME){
-  if(Math.abs(p.x-WELCOME_MENTOR_X)<150){if(!talkShadowLegionQuest()&&!talkSiegeMarchQuest())openMenu('villager');}
+  if(Math.abs(p.x-WELCOME_MENTOR_X)<150){if(!talkShadowLegionQuest()&&!talkSiegeMarchQuest()&&!talkWorldTreeQuest())openMenu('villager');}
   else msg('전직관에게 가까이 가 주세요.');
   return;
  }
@@ -1161,7 +1187,7 @@ if(kind==='waterSurface'||kind==='waterWheel'){
  fx(kind+'SplashHit',m.x,m.y-height*.5,dir,kind==='waterWheel'?.34:.22);
 }
 if(kind==='lightning')m.shock=.36;
-m.hp=Math.max(0,m.hp-amount);if(kind!=='burn'){if(m.oniStrike!=null)m.oniStrike=null;if(sound&&kind!=='fireball')leafSound.play(kind==='lightning'?'magicBoltImpact':kind==='piercing'?'pierceHit':kind==='arrow'?'arrowImpact':kind==='punch'?'adventurerPunchHit':kind==='rock'?'adventurerRockHit':'hit');const strong=['punch','megaSlash','earthQuake','meteor'].includes(kind);m.stun=Math.max(m.stun||0,stun);m.hurt=.32;m.knock=dir*(strong?470:kind==='rock'?260:200);m.recoil=strong?17:9;}floats.push({x:m.x,y:m.y-75-numberOffset,t:1,damage:'monster',txt:String(Math.round(amount)),color:kind==='burn'?'#f69b55':amount>40?'#efaa55':kind==='rock'?'#b9d8ef':'#fff5cf'});if(m.hp<=0){m.darkMarks=0;m.holyMark=0;clearElementalStatuses(m);offerSoul(m);m.cardStacks=0;m.alive=false;invalidateDruidLinkMonster(m);offerDruidFertilizer(m);m.t=7;m.death=monsterDeathDuration(m);m.oniStrike=null;if(m.king){defeatKingSlime();return;}if(m.kingMinion)return;dropRewards(m);p.kills++;recordShadowLegionQuestKill();recordSiegeMarchQuestKill();if(p.questAccepted[p.map]&&!p.rewards[p.map])p.mapKills[p.map]++;gainXP(m.xp);save();}}
+m.hp=Math.max(0,m.hp-amount);if(kind!=='burn'){if(m.oniStrike!=null)m.oniStrike=null;if(sound&&kind!=='fireball')leafSound.play(kind==='lightning'?'magicBoltImpact':kind==='piercing'?'pierceHit':kind==='arrow'?'arrowImpact':kind==='punch'?'adventurerPunchHit':kind==='rock'?'adventurerRockHit':'hit');const strong=['punch','megaSlash','earthQuake','meteor'].includes(kind);m.stun=Math.max(m.stun||0,stun);m.hurt=.32;m.knock=dir*(strong?470:kind==='rock'?260:200);m.recoil=strong?17:9;}floats.push({x:m.x,y:m.y-75-numberOffset,t:1,damage:'monster',txt:String(Math.round(amount)),color:kind==='burn'?'#f69b55':amount>40?'#efaa55':kind==='rock'?'#b9d8ef':'#fff5cf'});if(m.hp<=0){m.darkMarks=0;m.holyMark=0;clearElementalStatuses(m);offerSoul(m);m.cardStacks=0;m.alive=false;invalidateDruidLinkMonster(m);offerDruidFertilizer(m);m.t=7;m.death=monsterDeathDuration(m);m.oniStrike=null;if(m.king){defeatKingSlime();return;}if(m.kingMinion)return;dropRewards(m);p.kills++;recordShadowLegionQuestKill();recordSiegeMarchQuestKill();recordWorldTreeQuestKill();if(p.questAccepted[p.map]&&!p.rewards[p.map])p.mapKills[p.map]++;gainXP(m.xp);save();}}
 function launchRock(dir,reach,height,amount){
  const scale=fieldArtScale.player;
  projectiles.push({kind:'rock',amount,x:p.x+dir*reach*scale,y:p.y-height*scale,
@@ -1814,7 +1840,7 @@ for(const m of mobs){if(m.alive&&(rainHolds(m)||graspHolds(m)))continue;if(!m.al
  if(time<(m.strikeEnd||0))m.facing=m.strikeFacing;
 }
 const touchesPlayer=oni?updateOniStrike(m,oni,dt):m.hurt<=0&&m.stun<=0&&immune<=0&&Math.abs(m.x-p.x)<32&&Math.abs(m.y-p.y)<42;
-if(touchesPlayer){if(!oni&&mobArt){m.strikeEnd=time+.4;m.strikeFacing=m.facing=Math.sign(p.x-m.x)||-1;}const dmg=Math.ceil(absorbIceDamage(incomingDamage(m.touch)));p.hp-=dmg;recordAdventurerHit(dmg);immune=1.2;showPlayerDamage(dmg);if(p.hp<=0){p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{loadMap(p.map);msg(fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!');}break;}}}updateWeaponIdle(dt);updateToolbox(dt);updateTitan(dt);updateLaserArm(dt);flyClockBirds(dt);updateSteamWalker(dt);updateAirship(dt);updateDruidIdle(dt);if(typeof updateYokaiIdle==='function')updateYokaiIdle(dt);if(typeof updateYokaiEffects==='function')updateYokaiEffects(dt);updateDruidGarden(dt);updateDruidLink(dt);collectDrops(dt);cam=cameraForPlayer();for(const f of floats){f.y-=40*dt;f.t-=dt;}floats=floats.filter(f=>f.t>0);if(kingFight)mobs=mobs.filter(m=>m.king||m.alive||m.death>0);refreshKingHUD();saveTimer+=dt;if(saveTimer>3){save();saveTimer=0;}hud();}
+if(touchesPlayer){if(!oni&&mobArt){m.strikeEnd=time+.4;m.strikeFacing=m.facing=Math.sign(p.x-m.x)||-1;}const dmg=Math.ceil(absorbIceDamage(incomingDamage(m.touch)));p.hp-=dmg;recordAdventurerHit(dmg);immune=1.2;showPlayerDamage(dmg);if(p.hp<=0){p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{loadMap(p.map);msg(fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!');}break;}}}updateWeaponIdle(dt);updateToolbox(dt);updateTitan(dt);updateLaserArm(dt);flyClockBirds(dt);updateSteamWalker(dt);updateAirship(dt);updateDruidIdle(dt);if(typeof updateYokaiIdle==='function')updateYokaiIdle(dt);if(typeof updateYokaiEffects==='function')updateYokaiEffects(dt);updateDruidGarden(dt);updateDruidLink(dt);updateWorldTree(dt);collectDrops(dt);cam=cameraForPlayer();for(const f of floats){f.y-=40*dt;f.t-=dt;}floats=floats.filter(f=>f.t>0);if(kingFight)mobs=mobs.filter(m=>m.king||m.alive||m.death>0);refreshKingHUD();saveTimer+=dt;if(saveTimer>3){save();saveTimer=0;}hud();}
 loadMap(p.map);
 
 const WARM={'#a8cbbb':'#c3cfa3','#afd0bb':'#d0d6a3','#b8d5bf':'#d8dcad','#c1d9bd':'#e0dfb1','#caddbe':'#e7dfb4','#d1dfbd':'#eee2b8','#315f55':'#6d6c48','#44816a':'#8c9155','#76a66f':'#b5bc6e','#65958b':'#a1a57b','#78a999':'#b2b48a','#8abb9e':'#c6c697','#a3c367':'#c9c36e'};
@@ -2459,7 +2485,7 @@ text(ctx,fieldNpcName(),350,npcTop-16,16,'#fff3c8');if(started&&!menuOpen&&Math.
 }
 if(!currentMap.job&&!starterTerrain)for(let i=0;i<125;i++){let x=i*29+10;block(ctx,x,GROUND-8,4,8,'#46734a');block(ctx,x+4,GROUND-12,4,12,'#709950');if(i%4===0){const tip=x+(p.map===0?starterBreeze(x)*2:0);block(ctx,tip,GROUND-20,12,8,i%3?'#f0c59f':'#d8a7a3');block(ctx,tip+4,GROUND-22,4,12,'#f1d6a2');block(ctx,tip+4,GROUND-18,4,4,'#fff1ba');}if(i%11===0){block(ctx,x,GROUND-26,22,8,'#965e53');block(ctx,x+4,GROUND-30,14,4,'#d49a74');block(ctx,x+8,GROUND-18,6,18,'#dfc6a1');block(ctx,x+4,GROUND-26,4,4,'#f4d8aa');}}
 if(p.map===JOB_GATE){drawBluePortal();drawSakuraGate();}
-drawMapDecorations();drawSteamWalker();drawAirship();drawMeteorFires();if(kingFight)drawKingCourtEffects();if(p.map===KING_LOBBY)drawKingLobby();const routeColors=ROUTE_CONTENT[MAPS[p.map].job]?.colors;for(const m of mobs){if(!m.alive&&m.death<=0)continue;if(m.king){drawKingSlime(m);drawFireballBurn(m);continue;}drawAtFieldScale(m.x,m.y,fieldArtScale.monster,()=>{if(m.alive&&m.shock>0)drawElectric(m.x-26,m.y-28,Math.sin(time*70),54);if(m.alive&&m.burn&&!m.burn.fireball)for(let j=0;j<3;j++)block(ctx,m.x-15+j*13,m.y-27-((time*43+j*11)%30),4,8,j===1?'#ffd367':'#e76b32');if(capital!=null){drawRoadBeast(capital,m);drawFireballBurn(m);drawMobHealth(m,64);return;}if(field){drawFieldMonster(field,m);drawFireballBurn(m);drawMobHealth(m,(field.oni?.height??field.size*1.30)+3);return;}if(drawStarterSlime(m)){drawFireballBurn(m);drawMobHealth(m);return;}const u=4,bob=m.hurt?-Math.round(m.recoil/2)*2:Math.floor(Math.sin(time*4+m.seed)*2)*2;block(ctx,m.x-25,m.y-2,50,4,'#35584b55');ctx.save();if(!m.alive)ctx.globalAlpha=Math.min(1,m.death/.38);let xx=m.x-34+(m.hurt>0?Math.sign(Math.sin(m.hurt*70))*4:0),yy=m.y-64+bob;if(!m.alive)yy-=(1-m.death/.38)*26;sprite(ctx,slimeSprite,xx,yy,u,{o:'#345445',g:m.hurt>.17?'#fff5c6':(routeColors?.[0]??['#6d9855','#b97d57','#657eae','#b66b4f','#8665a1'][p.map]??'#537766'),l:m.hurt>.17?'#fff5c6':(routeColors?.[1]??['#9bc16b','#e0ac6d','#97b9d9','#e99b61','#b795cf'][p.map]??'#9ab898'),L:m.hurt>.17?'#fffbe5':(routeColors?.[2]??['#c5d994','#f4d693','#d2daee','#ffdb9e','#f2cde5'][p.map]??'#e1e9cc'),e:'#35453e',r:'#dfaf8c',m:'#736b4c'});if(routeColors){
+drawMapDecorations();drawSteamWalker();drawAirship();drawMeteorFires();if(kingFight)drawKingCourtEffects();if(p.map===KING_LOBBY)drawKingLobby();drawWorldTreeBack();const routeColors=ROUTE_CONTENT[MAPS[p.map].job]?.colors;for(const m of mobs){if(!m.alive&&m.death<=0)continue;if(m.king){drawKingSlime(m);drawFireballBurn(m);continue;}drawAtFieldScale(m.x,m.y,fieldArtScale.monster,()=>{if(m.alive&&m.shock>0)drawElectric(m.x-26,m.y-28,Math.sin(time*70),54);if(m.alive&&m.burn&&!m.burn.fireball)for(let j=0;j<3;j++)block(ctx,m.x-15+j*13,m.y-27-((time*43+j*11)%30),4,8,j===1?'#ffd367':'#e76b32');if(capital!=null){drawRoadBeast(capital,m);drawFireballBurn(m);drawMobHealth(m,64);return;}if(field){drawFieldMonster(field,m);drawFireballBurn(m);drawMobHealth(m,(field.oni?.height??field.size*1.30)+3);return;}if(drawStarterSlime(m)){drawFireballBurn(m);drawMobHealth(m);return;}const u=4,bob=m.hurt?-Math.round(m.recoil/2)*2:Math.floor(Math.sin(time*4+m.seed)*2)*2;block(ctx,m.x-25,m.y-2,50,4,'#35584b55');ctx.save();if(!m.alive)ctx.globalAlpha=Math.min(1,m.death/.38);let xx=m.x-34+(m.hurt>0?Math.sign(Math.sin(m.hurt*70))*4:0),yy=m.y-64+bob;if(!m.alive)yy-=(1-m.death/.38)*26;sprite(ctx,slimeSprite,xx,yy,u,{o:'#345445',g:m.hurt>.17?'#fff5c6':(routeColors?.[0]??['#6d9855','#b97d57','#657eae','#b66b4f','#8665a1'][p.map]??'#537766'),l:m.hurt>.17?'#fff5c6':(routeColors?.[1]??['#9bc16b','#e0ac6d','#97b9d9','#e99b61','#b795cf'][p.map]??'#9ab898'),L:m.hurt>.17?'#fffbe5':(routeColors?.[2]??['#c5d994','#f4d693','#d2daee','#ffdb9e','#f2cde5'][p.map]??'#e1e9cc'),e:'#35453e',r:'#dfaf8c',m:'#736b4c'});if(routeColors){
  const {job,stage}=currentMap;
  if(job==='warrior'){
   block(ctx,xx+12,yy+10,44,14,routeColors[1]);
@@ -2470,6 +2496,7 @@ drawMapDecorations();drawSteamWalker();drawAirship();drawMeteorFires();if(kingFi
   block(ctx,xx+30,yy-2,8,14,routeColors[2]);
  }
 }if(m.hurt>0){block(ctx,xx+18,yy+38,8,4,'#35453e');block(ctx,xx+42,yy+38,8,4,'#35453e');}ctx.restore();drawFireballBurn(m);drawMobHealth(m);});}
+drawWorldTreeFront();
 if(action?.kind==='earthBarrage')drawEarthBarrageBack(action);
 if(seasonCrownRank())drawSeasonCrystals();
 if(action?.kind==='abyssJudgment')drawJudgment(action);

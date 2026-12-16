@@ -575,9 +575,9 @@ function solarGeometry(cast){
  return {ax,ay,bx,by,dx:bx-ax,dy:by-ay};
 }
 function startSunflower(cast,rank){
- Object.assign(cast,{duration:7,hit:true,cutin:true,wait:0,originX:p.x,originY:p.y,nextPulse:0,rank,power:druidSummonPower(),exploded:false});
+ Object.assign(cast,{duration:7,hit:true,originX:p.x,originY:p.y,nextPulse:0,rank,power:druidSummonPower(),exploded:false});
  p.vx=p.vy=0;leafSound.play('sunAwaken');
- playUltimateCutin(cast,'assets/druid/awakening/'+(custom.gender==='female'?'female':'male')+'.mp4');
+ 
 }
 function hitSunflower(a,explosion){
  const {ax,ay,bx,by,dx,dy}=solarGeometry(a);
@@ -646,4 +646,123 @@ function drawAwakening(){
  }
  if(dewBarrier>0){ctx.strokeStyle='#8adff6';ctx.globalAlpha=.55;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y-49,39,55,0,0,Math.PI*2);ctx.stroke();}
  ctx.restore();
+}
+// World Tree: separate summon state, 24-frame transparent atlases with stable pivots.
+const worldTreeAtlas={"spike":{"size":800,"sheets":["spike-00.webp","spike-01.webp","spike-02.webp","spike-03.webp"],"frames":[[0,2,2,399,25,201,695],[0,405,2,450,63,176,657],[0,859,2,522,131,139,589],[0,1385,2,533,295,134,425],[0,1922,2,564,420,119,300],[0,2,426,604,510,99,210],[1,2,2,648,570,77,150],[1,654,2,685,604,58,115],[1,1343,2,715,620,42,99],[1,2,626,725,623,38,96],[1,731,626,731,651,35,68],[1,1466,626,735,664,33,55],[2,2,2,729,639,36,80],[2,735,2,722,614,39,105],[2,1461,2,725,621,38,98],[2,2,645,725,628,38,91],[2,731,645,725,626,38,93],[2,1460,645,725,619,38,100],[3,2,2,703,579,48,141],[3,709,2,645,468,78,252],[3,1358,2,569,324,116,396],[3,1931,2,494,179,154,541],[3,2,585,436,67,182,653],[3,442,585,413,22,194,698]]},"flower":{"size":800,"sheets":["flower-00.webp","flower-01.webp","flower-02.webp","flower-03.webp"],"frames":[[0,2,2,612,562,95,116],[0,618,2,612,548,88,116],[0,1234,2,605,533,85,119],[0,1843,2,595,523,86,122],[0,2,568,584,520,90,125],[0,590,568,572,514,99,127],[1,2,2,558,511,108,130],[1,564,2,544,514,118,132],[1,1112,2,532,516,128,134],[1,1648,2,521,518,137,135],[1,2,524,511,522,143,134],[1,517,524,504,526,148,135],[2,2,2,502,531,150,132],[2,508,2,510,537,145,131],[2,1022,2,523,544,137,131],[2,1549,2,541,552,126,130],[2,2,558,561,560,114,130],[2,567,558,581,565,101,132],[3,2,2,599,569,90,133],[3,605,2,616,573,80,133],[3,1225,2,628,576,75,132],[3,1857,2,637,579,72,127],[3,2,585,637,578,74,123],[3,643,585,629,574,83,117]]},"aura":{"size":1024,"sheets":["aura-00.webp","aura-01.webp","aura-02.webp","aura-03.webp"],"frames":[[0,2,2,756,751,135,138],[0,762,2,766,761,129,134],[0,1532,2,775,772,125,128],[0,2,778,781,776,122,125],[0,787,778,786,786,119,120],[0,1577,778,793,795,116,116],[1,2,2,800,803,112,111],[1,806,2,805,808,111,109],[1,1615,2,803,807,113,109],[1,2,814,799,798,117,113],[1,805,814,779,766,125,130],[1,1588,814,754,749,135,138],[2,2,2,756,751,135,138],[2,762,2,760,755,133,136],[2,1526,2,768,766,129,131],[2,2,772,778,776,123,125],[2,784,772,786,786,119,120],[2,1574,772,793,795,116,116],[3,2,2,800,803,112,111],[3,806,2,805,808,111,109],[3,1615,2,803,807,113,109],[3,2,814,799,798,117,113],[3,805,814,779,761,125,133],[3,1588,814,754,749,135,138]]},"leftQuick":{"size":1024,"sheets":["leftquick-00.webp","leftquick-01.webp","leftquick-02.webp","leftquick-03.webp","leftquick-04.webp","leftquick-05.webp"],"frames":[[0,2,2,373,637,121,287],[0,379,2,360,643,119,281],[0,743,2,363,651,114,273],[0,1110,2,377,658,100,266],[1,2,2,384,661,93,263],[1,390,2,375,657,102,267],[1,769,2,378,637,118,287],[1,1151,2,462,591,118,333],[2,2,2,546,511,120,413],[2,552,2,593,445,118,478],[2,1149,2,604,399,120,524],[2,1757,2,604,409,118,514],[3,2,2,596,425,120,498],[3,602,2,592,447,118,476],[3,1198,2,582,464,120,459],[3,1784,2,564,489,120,435],[4,2,2,538,519,120,405],[4,544,2,505,543,121,381],[4,1053,2,483,573,118,351],[4,1540,2,451,599,118,325],[5,2,2,422,615,118,309],[5,428,2,399,627,118,297],[5,831,2,384,634,118,290],[5,1219,2,378,636,118,288]]},"rightQuick":{"size":1024,"sheets":["rightquick-00.webp","rightquick-01.webp","rightquick-02.webp","rightquick-03.webp","rightquick-04.webp","rightquick-05.webp"],"frames":[[0,2,2,376,658,520,265],[0,382,2,365,661,535,262],[0,751,2,380,665,535,258],[0,1135,2,396,668,535,255],[1,2,2,404,669,535,254],[1,410,2,393,668,535,255],[1,807,2,377,658,519,265],[1,1188,2,451,631,445,292],[2,2,2,568,564,328,359],[2,574,2,617,478,280,445],[2,1195,2,630,418,267,505],[2,1829,2,627,430,269,493],[3,2,2,620,451,276,472],[3,626,2,608,480,289,443],[3,1238,2,600,506,296,417],[3,1842,2,557,538,339,385],[4,2,2,561,574,335,349],[4,567,2,525,605,371,318],[4,1096,2,468,623,428,300],[4,1568,2,442,636,454,287],[5,2,2,416,646,480,277],[5,422,2,397,652,499,271],[5,823,2,383,655,513,268],[5,1210,2,378,656,518,267]]},"leftFinal":{"size":1024,"sheets":["leftfinal-00.webp","leftfinal-01.webp","leftfinal-02.webp","leftfinal-03.webp","leftfinal-04.webp","leftfinal-05.webp"],"frames":[[0,2,2,373,637,121,287],[0,379,2,358,645,119,279],[0,741,2,366,653,111,271],[0,1111,2,377,658,100,266],[1,2,2,389,663,88,261],[1,395,2,396,665,81,259],[1,795,2,394,664,83,260],[1,1193,2,386,662,91,262],[2,2,2,360,650,117,274],[2,366,2,442,604,118,320],[2,812,2,526,528,120,396],[2,1342,2,594,452,120,471],[3,2,2,593,363,120,560],[3,599,2,587,347,121,576],[3,1190,2,593,357,120,566],[3,1787,2,603,368,120,555],[4,2,2,602,382,120,541],[4,608,2,604,399,120,524],[4,1216,2,597,427,118,496],[4,1817,2,586,453,121,470],[5,2,2,575,473,122,450],[5,581,2,538,512,122,411],[5,1123,2,486,560,123,362],null]},"rightFinal":{"size":1024,"sheets":["rightfinal-00.webp","rightfinal-01.webp","rightfinal-02.webp","rightfinal-03.webp","rightfinal-04.webp","rightfinal-05.webp"],"frames":[[0,2,2,376,658,520,265],[0,382,2,369,662,535,261],[0,755,2,381,666,535,257],[0,1140,2,396,668,535,255],[1,2,2,410,669,535,254],[1,416,2,418,668,535,255],[1,838,2,415,669,535,254],[1,1257,2,407,669,535,254],[2,2,2,377,664,535,259],[2,383,2,434,640,462,283],[2,821,2,549,588,347,335],[2,1374,2,603,489,294,434],[3,2,2,638,369,258,554],[3,644,2,639,352,257,571],[3,1287,2,639,361,257,562],[3,1930,2,637,376,259,547],[4,2,2,634,398,263,525],[4,640,2,630,418,267,505],[4,1274,2,619,453,277,470],[4,1897,2,612,491,285,432],[5,2,2,572,522,324,400],[5,578,2,526,567,367,355],[5,1108,2,472,613,421,308],null]},"impact":{"size":1024,"sheets":["impact-00.webp","impact-01.webp","impact-02.webp","impact-03.webp","impact-04.webp","impact-05.webp"],"frames":[[0,2,2,189,117,418,752],[0,195,2,361,219,332,657],[0,560,2,568,390,228,493],[0,1132,2,730,539,147,349],[1,2,2,842,633,91,260],[1,848,2,859,681,83,216],[1,1711,2,872,701,77,197],[1,2,707,880,712,73,188],[2,2,2,887,715,69,185],[2,893,2,898,711,63,188],[2,2,721,903,704,61,194],[2,909,721,904,695,60,200],[3,2,2,908,694,58,197],[3,914,2,912,690,56,195],[3,2,700,918,688,53,192],[3,924,700,933,687,46,190],[4,2,2,945,691,40,187],[4,951,2,951,693,37,185],[4,2,699,950,697,38,182],[4,956,699,901,657,62,180],[5,2,2,900,661,64,176],[5,906,2,901,663,64,174],[5,2,669,903,665,61,171],null]}};
+const worldTreeArt=new Map();
+const worldTreeQuickStart=10.35,worldTreeFinStart=12.77,worldTreeFinalHit=13.27,worldTreeEnd=14.27;
+let worldTree=null;
+function worldTreeImage(name){
+ if(typeof Image==='undefined')return null;
+ if(!worldTreeArt.has(name)){const im=new Image();im.src='assets/druid/world-tree/'+name;worldTreeArt.set(name,im);}
+ return worldTreeArt.get(name);
+}
+function worldTreeAssets(){return ['tree.webp','icon.webp',...Object.values(worldTreeAtlas).flatMap(a=>a.sheets)].map(worldTreeImage).filter(Boolean);}
+function resetWorldTree(){worldTree=null;}
+function worldTreeClamp(v,min,max){return Math.max(min,Math.min(max,v));}
+function worldTreeSound(kind){leafSound.play(kind);}
+function startWorldTree(cast){
+ const ground=druidLinkGround();if(!ground)return false;
+ const size=Math.min(500,Math.max(200,p.y-58)),dir=cast.dir||p.dir||1;
+ const margin=Math.min(size*.56,ground.w/2);
+ const x=worldTreeClamp(p.x+dir*145,ground.x+margin,ground.x+ground.w-margin);
+ worldTree={map:p.map,x,y:ground.y,size,dir,age:0,power:druidSummonPower(),nextSpike:.45,nextFlower:.60,spikes:[],flowers:[],bursts:[],quickHits:0,finalHit:false,rootsRisen:false,serial:0};
+ Object.assign(cast,{duration:1.1,hit:true});
+ p.vx=0;worldTreeAssets();worldTreeSound('worldTreeGrow');save();return true;
+}
+function worldTreeTargets(x,top,bottom,half,cap){
+ return mobs.filter(m=>{
+  if(!m.alive)return false;
+  const h=monsterHitHeight(m),hw=monsterHitHalfWidth(m,h);
+  return Math.abs(m.x-x)<=half+hw&&m.y>=top&&m.y-h<=bottom;
+ }).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,cap);
+}
+function worldTreeHit(t,x,top,bottom,half,cap,mult){
+ for(const m of worldTreeTargets(x,top,bottom,half,cap))damageMob(m,'druidWorldTree',Math.sign(m.x-x)||t.dir,t.power*mult,0,false);
+}
+function worldTreeSpawnSpike(t){
+ const targets=worldTreeTargets(t.x,t.y-t.size*.68,t.y+16,t.size*.40,20);
+ const m=targets.length?targets[t.serial++%targets.length]:null;
+ const x=worldTreeClamp(m?m.x:t.x+(Math.random()-.5)*t.size*.74,16,WORLD-16);
+ t.spikes.push({x,y:m?m.y:t.y,age:0,hit:false});
+}
+function worldTreeSpawnFlower(t){
+ const x=worldTreeClamp(t.x+(Math.random()-.5)*t.size*.64,22,WORLD-22);
+ t.flowers.push({baseX:x,x,y:t.y-t.size*.73,startY:t.y-t.size*.73,age:0,phase:Math.random()*Math.PI*2,duration:1.65+Math.random()*.45,dead:false});
+}
+function worldTreeFlowerBurst(t,f){
+ if(f.dead)return;f.dead=true;t.bursts.push({x:f.x,y:f.y,age:0});
+ const s=t.size/500;
+ worldTreeHit(t,f.x,f.y-80*s,f.y+80*s,79*s,5,1.5);
+ worldTreeSound('worldTreeFlowerBurst');
+}
+function updateWorldTree(dt){
+ const t=worldTree;if(!t)return;
+ if(p.map!==t.map||p.hp<=0||!isDruid()){resetWorldTree();return;}
+ t.age+=Math.max(0,dt);
+ // Advance the simulation even during long frames; emissions stop at ten seconds.
+ while(t.nextSpike<=9.55&&t.nextSpike<=t.age){worldTreeSpawnSpike(t);t.nextSpike+=.70;}
+ while(t.nextFlower<=8.45&&t.nextFlower<=t.age){worldTreeSpawnFlower(t);t.nextFlower+=.55;}
+ const s=t.size/500;
+ for(const a of t.spikes){
+  a.age+=dt;
+  if(!a.hit&&a.age>=.45){a.hit=true;worldTreeHit(t,a.x,a.y-150*s,a.y+10,85*s,5,1.2);worldTreeSound('worldTreeSpike');}
+ }
+ t.spikes=t.spikes.filter(a=>a.age<1.20);
+ for(const f of t.flowers){
+  const px=f.x,py=f.y;f.age+=dt;const u=Math.min(1,f.age/f.duration);
+  f.x=worldTreeClamp(f.baseX+Math.sin(f.phase+u*2*Math.PI)*32*s*Math.sin(Math.PI*u),12,WORLD-12);
+  f.y=f.startY+(t.y-f.startY)*u;
+  // Swept overlap avoids tunneling through monsters or platforms.
+  const hit=mobs.some(m=>{if(!m.alive)return false;const h=monsterHitHeight(m),hw=monsterHitHalfWidth(m,h),r=22*s;
+   return Math.min(px,f.x)<=m.x+hw+r&&Math.max(px,f.x)>=m.x-hw-r&&Math.max(py,f.y)>=m.y-h-r&&Math.min(py,f.y)<=m.y+r;});
+  const ledge=platforms.filter(b=>py<b.y&&f.y>=b.y&&f.x>=b.x&&f.x<=b.x+b.w).sort((a,b)=>a.y-b.y)[0];
+  if(ledge)f.y=ledge.y;
+  if(hit||ledge||u>=1)worldTreeFlowerBurst(t,f);
+ }
+ t.flowers=t.flowers.filter(f=>!f.dead);
+ for(const b of t.bursts)b.age+=dt;
+ t.bursts=t.bursts.filter(b=>b.age<.8);
+ if(t.age>=10&&!t.rootsRisen){t.rootsRisen=true;worldTreeSound('worldTreeRootsRise');}
+ while(t.quickHits<8&&t.age>=worldTreeQuickStart+t.quickHits*.25+10/48){
+  worldTreeHit(t,t.x,t.y-t.size*.42,t.y+15,t.size*.38,12,2.5);
+  t.quickHits++;worldTreeSound('worldTreeRootSlam');
+ }
+ if(!t.finalHit&&t.age>=worldTreeFinalHit){
+  t.finalHit=true;worldTreeHit(t,t.x,t.y-t.size*.72,t.y+20,t.size*.56,12,18);worldTreeSound('worldTreeFinal');
+ }
+ if(t.age>=worldTreeEnd)resetWorldTree();
+}
+function worldTreeFrame(key,index,x,y,size,alpha=1){
+ const a=worldTreeAtlas[key],f=a.frames[worldTreeClamp(Math.floor(index),0,23)];if(!f)return;
+ const [sheet,sx,sy,sw,sh,ox,oy]=f,im=worldTreeImage(a.sheets[sheet]);if(!im?.complete||!im.naturalWidth)return;
+ const k=size/a.size;ctx.save();ctx.globalAlpha*=worldTreeClamp(alpha,0,1);
+ ctx.drawImage(im,sx,sy,sw,sh,x+ox*k,y+oy*k,sw*k,sh*k);ctx.restore();
+}
+function drawWorldTreeBack(){
+ const t=worldTree;if(!t)return;
+ const grow=1-Math.pow(1-Math.min(1,t.age/.70),3),h=t.size*grow;
+ const fade=worldTreeClamp((worldTreeEnd-t.age)/.78,0,1);
+ if(t.age<10){
+  const z=h*1.22;
+  worldTreeFrame('aura',Math.floor(t.age*12)%24,t.x-z/2,t.y-h*.5-z*.5,z,Math.min(1,t.age/.6,(10-t.age)/.4));
+ }
+ const im=worldTreeImage('tree.webp');
+ if(im?.complete&&im.naturalWidth&&h>0){ctx.save();ctx.globalAlpha*=fade;ctx.drawImage(im,t.x-h*.5,t.y-h*.955,h,h);ctx.restore();}
+}
+function drawWorldTreeFront(){
+ const t=worldTree;if(!t)return;const s=t.size/500;
+ for(const a of t.spikes){const z=210*s;worldTreeFrame('spike',a.age*20,a.x-z/2,a.y-z*.90,z);}
+ for(const f of t.flowers){const z=69*s;worldTreeFrame('flower',Math.floor(f.age*12)%24,f.x-z/2,f.y-z/2,z);}
+ for(const b of t.bursts){const z=155*s;worldTreeFrame('impact',b.age*30,b.x-z/2,b.y-z*.70,z,.92);}
+ if(t.age>=10){
+  const rise=worldTreeClamp((t.age-10)/.35,0,1),size=t.size*1.35*rise;
+  if(size>0)for(const [side,px,sign,phase] of [['left',280,-1,0],['right',743,1,.25]]){
+   const since=t.age-worldTreeQuickStart-phase,fin=t.age>=worldTreeFinStart;
+   const frame=fin?(t.age-worldTreeFinStart)*24:since<0||since>=2?0:(since%.5)*48;
+   const x=t.x+sign*t.size*.40-size*px/1024,y=t.y-size*970/1024;
+   worldTreeFrame(side+(fin?'Final':'Quick'),frame,x,y,size);
+  }
+ }
+ if(t.finalHit){const z=t.size*1.22;worldTreeFrame('impact',(t.age-worldTreeFinalHit)*24,t.x-z/2,t.y-z*840/1024,z);}
 }

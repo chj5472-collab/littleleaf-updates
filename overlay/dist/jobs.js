@@ -481,6 +481,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(foxSkills.includes(id))return castFoxCommand(id);
  if(scholarSkills.includes(id))return startScholarSkill(id);
  if(id==='impactLoad')return armIronRounds();
+ if(id==='druidWorldTree'&&(!isDruid()||!druidLinkGround()||worldTree)){msg('세계수는 지면에서 한 그루만 소환할 수 있어요.');return false;}
  if((['druidThorn','druidRafflesia','druidRain','druidSun'].includes(id))&&!druidLinkGround()){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  if(id==='druidLinkBeam'&&!canStartDruidLinkSkill()){msg('발을 지면에 딛고 사용할 수 있어요.');return false;}
  if(id==='qiWave'&&(p.vy!==0||(p.y<GROUND&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12))))return false;
@@ -520,6 +521,7 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='druidRafflesia'){startRafflesia(action,rank);return true;}
  if(id==='druidRain'){jobCooldowns[id]=def.cd-rank;startGrowthRain(action);return true;}
  if(id==='druidSun'){startSunflower(action,rank);return true;}
+ if(id==='druidWorldTree'){return startWorldTree(action);}
  if(id==='druidThorn'){startThorn(action,rank);return true;}
  if(id==='druidLinkBeam'){startDruidLinkSkill(action);return true;}
  if(elementalCasts.includes(id)){startElementSkill(action,id==='lightningJudgment'?lightningTargets:burstTarget);return true;}

@@ -432,6 +432,20 @@ const leafSound=(()=>{
    for(const [i,n] of [76,81,86,93].entries())tone(n,at+i*.095,.34,.025,'sine',effects,.03);return;
   case 'sunAwaken':lowImpact(at,.7,140,65,.09);tone(67,at,.85,.045,'triangle',effects,.1);return;
   case 'sunStream':noiseBurst(at,.52,950,.06,'bandpass',.055,3200,1350);tone(74,at,.5,.035,'sine',effects,.035);return;
+  case 'worldTreeGrow':
+   lowImpact(at,.68,145,51,.12);noiseBurst(at,.72,700,.10,'lowpass',.05,2100,270);
+   [48,55,60,64,67].forEach((n,i)=>tone(n,at+i*.10,.62,.028,'sine',effects,.04));return;
+  case 'worldTreeSpike':
+   lowImpact(at,.16,100,44,.08);noiseBurst(at,.22,900,.085,'bandpass',.015,2400,480);return;
+  case 'worldTreeFlowerBurst':
+   noiseBurst(at,.24,1800,.065,'bandpass',.004,4500,520);tone(79,at,.18,.027,'triangle',effects,.008);return;
+  case 'worldTreeRootsRise':
+   noiseBurst(at,.48,410,.12,'lowpass',.065,1100,190);lowImpact(at,.45,95,34,.14);return;
+  case 'worldTreeRootSlam':
+   lowImpact(at,.23,135,37,.19);noiseBurst(at,.22,640,.115,'lowpass',.003,2500,320);return;
+  case 'worldTreeFinal':
+   lowImpact(at,1.08,170,25,.32);noiseBurst(at,.8,630,.22,'lowpass',.004,5500,170);
+   [43,50,55,62,67].forEach((n,i)=>tone(n,at+.05+i*.07,.85,.032,'triangle',effects,.027));return;
   case 'sunBurst':lowImpact(at,.85,190,38,.26);noiseBurst(at,.82,850,.18,'lowpass',.005,5000,280);tone(91,at+.12,.55,.035,'sine',effects,.03);return;
   case 'linkFlowerSummon':
    lowImpact(at,.32,110,55,.065);

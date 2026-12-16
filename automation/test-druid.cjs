@@ -107,7 +107,7 @@ check('druid choice card selects the correct advancement and survives save initi
   assert.equal(currentJobName(p),'드루이드');assert.equal(menuOpen,null);initJobState();save();
   assert.equal(readCharacterSlot(activeCharacterSlot,true).p.secondJob,'druid');
   restoreCharacterSlot(activeCharacterSlot,true);initializeCharacterState();assert.equal(isDruid(),true);
-  assert.equal(p.equipment.weapon,'staff');assert.deepEqual(activeJobSkills(),['magicBolt','fireball','frostNova','meteor','druidLinkBeam','druidThorn','druidRafflesia','druidRain','druidSun']);
+  assert.equal(p.equipment.weapon,'staff');assert.deepEqual(activeJobSkills(),['magicBolt','fireball','frostNova','meteor','druidLinkBeam','druidThorn','druidRafflesia','druidRain','druidSun','druidWorldTree']);
  }
  p.secondJob=null;p.kingTokens=0;p.map=KING_WELCOME;menuOpen='secondJob';chooseAdvancement('druid');assert.equal(p.secondJob,null,'Normal advancement requirements still apply');
 `);
@@ -215,3 +215,30 @@ for (const id of ['magicBolt', 'fireball', 'frostNova', 'meteor']) check('druid 
 `);
 
 console.log('All druid integration regressions passed.');
+
+check('world tree unlocks only through the level 50 quest; legacy Sunflower is now a normal skill', `
+ p.jobSkills.druidSun=6;p.level=60;initJobState();assert.equal(p.jobSkills.druidSun,6);
+ assert.equal(JOB_SKILLS.druidSun.min,45);assert.equal(JOB_SKILLS.druidSun.cd,25);
+ assert.equal(JOB_SKILLS.druidWorldTree.min,50);assert.equal(JOB_SKILLS.druidWorldTree.max,1);
+ assert.equal(JOB_SKILLS.druidWorldTree.questOnly,true);assert.equal(learnJobSkill('druidWorldTree'),false);
+ p.level=49;p.map=KING_WELCOME;p.x=WELCOME_MENTOR_X;assert.equal(talkWorldTreeQuest(),false);
+ p.level=50;const before=advancementPoints();assert.equal(talkWorldTreeQuest(),true);assert.equal(p.worldTreeQuest,0);
+ p.map=2;recordWorldTreeQuestKill();assert.equal(p.worldTreeQuest,0);
+ p.map=CAPITAL_ROAD;for(let i=0;i<20;i++)recordWorldTreeQuestKill();assert.equal(p.worldTreeQuest,20);
+ p.map=KING_WELCOME;p.x=WELCOME_MENTOR_X;assert.equal(talkWorldTreeQuest(),true);
+ assert.equal(p.jobSkills.druidWorldTree,1);assert.equal(p.worldTreeQuest,null);assert.equal(advancementPoints(),before);
+ save();assert.equal(readCharacterSlot(activeCharacterSlot,true).p.jobSkills.druidWorldTree,1);
+`);
+check('world tree emits roots and flowers, eight alternating hits and one final hit, then clears; no extra damage after map change', `
+ p.jobSkills.druidWorldTree=1;p.x=1000;p.dir=1;p.mp=1000;const mp=p.mp;const power=druidSummonPower();
+ const target=testMonster(p.x+145);mobs=[target];assert.equal(castJobSkill('druidWorldTree'),true);
+ assert.equal(p.mp,mp-250);assert.equal(jobCooldowns.druidWorldTree,75);assert.equal(worldTree.x,1145);
+ const tree=worldTree;advance(1.3);assert.equal(action,null);assert.equal(worldTree,tree);
+ advance(8.6);assert.equal(tree.quickHits,0);assert.ok(hits.some(h=>h.kind==='druidWorldTree'&&Math.abs(h.amount-power*1.2)<1e-6));
+ advance(2.8);assert.equal(tree.quickHits,8);
+ assert.equal(cue('worldTreeRootSlam'),8);assert.equal(cue('worldTreeFinal'),0);
+ advance(.65);assert.equal(tree.finalHit,true);assert.equal(cue('worldTreeFinal'),1);
+ advance(1.2);assert.equal(worldTree,null);
+ p.x=1000;action=null;jobCooldowns={};p.mp=maxMP()+250;p.vx=p.vy=0;p.y=GROUND;assert.equal(castJobSkill('druidWorldTree'),true);
+ loadMap(2);assert.equal(worldTree,null);
+`);

@@ -93,6 +93,7 @@ function shadowEnchantSeconds(rank){return Math.round((5+5*shadowRankFraction('s
 function shadowSplitCount(rank){return Number(rank)>=10?2:1;}
 const shadowLegionQuestGoal=20;
 const siegeMarchQuestGoal=20;
+const worldTreeQuestGoal=20;
 // Heavy Archer coefficients used by both descriptions and the combat engine.
 const heavySkillRanges={fiveVolley:[100,200],fragmentBloom:[150,300],bloomFire:[30,50],lockOn:[150,300],chargeQuick:[150,450],chargeHalf:[500,750],chargeFull:[800,1100],skyBomb:[1000,1300],bombArrow:[200,350]};
 const heavySkillOwners={bloomFire:'fragmentBloom',chargeQuick:'chargeShot',chargeHalf:'chargeShot',chargeFull:'chargeShot'};
@@ -193,7 +194,8 @@ Object.assign(JOB_SKILLS,{
  druidRafflesia:{name:'라플레시아 독무',icon:'druid/thorn/icon',min:30,max:5,mp:22,cd:15,type:'active',desc:r=>'15초간 꽃 소환 · 1.5초마다 주변에 공격력 '+(80+12*r)+'% 피해 및 독 1중첩 · 10초 동안 0.5초마다 분사 피해의 20% × 중첩 수(최대 5) · 재적중 시 지속시간 갱신'},
  druidDew:{name:'푸른 이슬',icon:'druid/garden/icon',min:35,max:5,type:'passive',desc:r=>'최대 체력 +'+(100*r)+' · 꽃 소멸 1초 뒤 이슬이 날아와 최대 체력의 '+(2*r)+'% 회복 · 초과 회복은 최대 체력 20%까지 보호막으로 전환'},
  druidRain:{name:'성장의 단비',icon:'druid/awakening/rain-icon',min:40,max:5,mp:30,cd:18,type:'active',desc:r=>'6초 동안 정원 꽃·가시·독무의 공격 간격 30% 감소 · 태양꽃과 선플라워 피해 +30% · 랭크마다 재사용 대기시간 1초 감소'},
- druidSun:{name:'선플라워',icon:'druid/awakening/sun-icon',min:50,max:6,mp:150,cd:60,type:'active',desc:r=>'거대한 해바라기가 5초간 0.5초마다 공격력 '+(55+10*r)+'% 광선 피해 · 마지막 폭발 '+(500+100*r)+'%'},
+ druidSun:{name:'선플라워',icon:'druid/awakening/sun-icon',min:45,max:6,mp:150,cd:25,type:'active',desc:r=>'거대한 해바라기가 5초간 0.5초마다 공격력 '+(55+10*r)+'% 광선 피해 · 마지막 폭발 '+(500+100*r)+'%'},
+ druidWorldTree:{name:'세계수 강림',icon:'druid/world-tree/icon',min:50,max:1,mp:250,cd:75,type:'active',questOnly:true,desc:()=>'Lv.50 새벽의 마중뜰 전직관 퀘스트 습득 · 전방에 세계수 10초 소환 · 뿌리 가시 120%, 꽃 폭탄 150% · 거대 뿌리 250% × 8타 · 마지막 강타 1800%'},
  druidThorn:{name:'가시 식물 소환',icon:'druid/thorn/icon',min:30,max:5,mp:16,cd:6,type:'active',desc:r=>'20초간 가시 식물 소환 · 최대 3개 · 2초마다 한 적에게 가시 3연발 · 가시당 공격력 '+(40+10*r)+'%'},
  druidBond:{name:'숲의 유대',icon:'druid/garden/icon',min:30,max:5,type:'passive',desc:r=>'소환수 피해 +'+(6*r)+'% · 5랭크 달성 시 캐릭터 공격력 +10%'},
  druidGarden:{name:'생명의 정원',icon:'druid/garden/icon',min:30,max:5,type:'passive',desc:r=>'5초마다 씨앗 2개 · 씨앗과 꽃 최대 8개 · 처치한 몬스터의 비료를 주변 600 범위에서 자동 흡수해 개화 · 꽃은 15초 동안 주변 720 범위의 적에게 1초마다 공격력 '+(40+12*r)+'% 광선 · 보스 전투 중 5초마다 비료 3개 추가 · 비료 15초 유지 · 맵 이동 시 정원 초기화'},
@@ -276,7 +278,8 @@ function initElementalRanks(){
 }
 const scholarBasics=['broomFlight','constellation','meteorChalk','giantStar','scholarFairy','starWhale','lastWish'];
 const scholarSkills=[...scholarBasics,'tailStar'];
-const druidSkills=['druidLinkBeam','druidGarden','druidThorn','druidBond','druidRafflesia','druidDew','druidRain','druidSun'];
+const druidPaidSkills=['druidLinkBeam','druidGarden','druidThorn','druidBond','druidRafflesia','druidDew','druidRain','druidSun'];
+const druidSkills=[...druidPaidSkills,'druidWorldTree'];
 function seasonCrownRank(){return isElementalMaster()?(p.jobSkills?.seasonCrown||0):0;}
 const darkSkillRanges={"crossfire":[260,350],"soulHarvest":[30,80],"abyssGrasp":[150,250],"shadowBlade":[250,450],"deathRoar":[250,500],"spectralCavalry":[200,350],"roarBuff":[5,20]};
 function darkSkillPercent(id,rank){
@@ -326,6 +329,7 @@ function advancedBudget(){return Math.max(0,Math.min(60,p.level)-29);}
 function paladinSpent(){return paladinPaidSkills.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills?.[id]||0)-(id==='holySword'?1:0)),0);}
 function advancementPoints(){
  if(isTanjiro()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.slayerPride||0)-(p.jobSkills?.waterRan||0)-(p.jobSkills?.hinokamiEnbu||0));
+ if(isDruid())return Math.max(0,darkKnightBudget()-druidPaidSkills.reduce((sum,id)=>sum+(p.jobSkills?.[id]||0),0));
  if(isMechanic())return Math.max(0,darkKnightBudget()-mechanicSpent());
  if(isHeavyArcher())return Math.max(0,darkKnightBudget()-heavySpent());
  if(isShadowArcher())return Math.max(0,darkKnightBudget()-shadowSpent());
@@ -456,7 +460,7 @@ const legacyWeapon={warrior:'swordShield',archer:'longbow',mage:'staff'}[p.job];
 p.equipment={weapon:legacy?legacyWeapon:weapons.includes(p.equipment?.weapon)?p.equipment.weapon:null,armor:p.job&&[true,JOBS[p.job].armor].includes(p.equipment?.armor)?true:false};
 if(isQiMaster())applyQiMasterEquipment();
 if(isDruid()&&p.equipment.weapon)p.equipment.weapon='staff';
-if(isDruid()&&advancementPoints()<0)for(const id of druidSkills)p.jobSkills[id]=0;
+if(isDruid())p.worldTreeQuest=p.jobSkills.druidWorldTree?null:p.level>=50&&p.worldTreeQuest!=null?Math.max(0,Math.min(worldTreeQuestGoal,Math.floor(Number(p.worldTreeQuest)||0))):null;
 if(isBreaker()){if(p.equipment.weapon)p.equipment.weapon='ironFist';p.equipment.armor=false;}
 if(isWildcard()){if(advancementPoints()<0)for(const id of advancementSkills())p.jobSkills[id]=0;if(p.equipment.weapon)p.equipment.weapon='leatherFist';p.equipment.armor=false;}
 }
