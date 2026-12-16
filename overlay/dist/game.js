@@ -2530,6 +2530,7 @@ if(flashRemaining>0||action||p.vx||p.vy||adventurerLandingTime||adventurerHitTim
  ctx.save();
  if(flashRemaining>0&&Math.floor((.48-flashRemaining+.00001)/.08)%2===0)ctx.globalAlpha=.32;
  if(action?.kind==='bladeStep')drawBladeStepMarks(ctx,action);
+ if(action?.kind==='qiVolley'&&action.elapsed<.52)qiHaloFX.charge(ctx,p.x,p.y-54,action.elapsed);
  drawPlayerArt(()=>hero(ctx,p.x,p.y,.85,p.vx?time*12:0,action));
  ctx.restore();
 }
@@ -2766,7 +2767,7 @@ function drawAdventureObjects(){drawJobCombat();
   const size=age<vortexFlight?84:Math.min(330,84+(age-vortexFlight)*1550);
   drawVortex(vortexFrame(age),projectile.x,projectile.y,projectile.dir,size);continue;
  }
- if(projectile.kind==='qiVolley'){drawVolleyFx(2,projectile.x,projectile.y,76,Math.atan2(projectile.vy,projectile.vx));continue;}
+ if(projectile.kind==='qiVolley'){qiHaloFX.bolt(ctx,projectile);continue;}
  if(projectile.kind==='qiWave'){drawQiWaveArt(false,projectile.startLife-projectile.life,projectile.x,projectile.y,projectile.dir);continue;}
  if(projectile.kind==='qiOrb'){
   const age=projectile.startLife-projectile.life;

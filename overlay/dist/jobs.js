@@ -581,7 +581,6 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='energyPalm'){action.duration=.48;action.impactAt=.22;}
  if(id==='qiVolley'){
   Object.assign(action,{duration:.82,impactAt:.52});
-  jobFX.push({kind:'volleyCharge',x:p.x+20*p.dir,y:p.y-55,dir:p.dir,life:.52,max:.52});
  }
  if(id==='qiWave'){
   action.duration=.60;
@@ -1346,8 +1345,7 @@ function drawJobCombat(){
   }
   continue;
  }
- if(f.kind==='volleyCharge'){drawVolleyFx(t<.5?0:1,f.x,f.y,22+t*21,0);continue;}
- if(f.kind==='volleyRelease'||f.kind==='volleyHit'){drawVolleyFx(f.kind==='volleyRelease'?1:3,f.x,f.y,f.kind==='volleyRelease'?76:30+t*25,dir<0?Math.PI:0);continue;}
+ if(f.kind==='volleyRelease'||f.kind==='volleyHit'){qiHaloFX.flash(ctx,f.x,f.y,t,f.kind==='volleyRelease');continue;}
  if(f.kind==='qiWaveImpact'){drawQiWaveArt(true,t,f.x,f.y,f.dir);continue;}
  if(f.kind==='qiImpact'){drawQiEffect(true,f.form,Math.min(7,Math.floor(t*8)),f.x,f.y,dir);continue;}
  if(f.kind==='doubleHead'||f.kind==='doubleWaist'){drawDoubleImpact(f,t);continue;}
