@@ -276,6 +276,22 @@ async function verify(executablePath) {
         const mageCards=document.querySelectorAll('#advancementCards button.character-card:not([hidden])');
         if(mageCards.length!==4)return false;
         if(mageCards[0].id!=='chooseElemental'||mageCards[1].id!=='chooseDruid'||mageCards[2].id!=='chooseScholar'||mageCards[3].id!=='chooseYokai')return false;
+        const originalMageGender=custom.gender;
+        for(const gender of ['male','female']){
+          closeMenu();custom.gender=gender;openMenu('secondJob');
+          const expected=[`assets/job-cards/elementalMaster-${gender}.webp`,`assets/job-cards/druid-${gender}.jpg`,`assets/job-cards/scholar-${gender}.webp`,`assets/yokai/${gender}-card.webp`];
+          for(let i=0;i<mageCards.length;i++){
+            const image=mageCards[i].querySelector('img');
+            await image.decode();
+            if(image.getAttribute('src')!==expected[i])return false;
+            if(i===0)continue;
+            const frame=image.parentElement,box=frame.getBoundingClientRect(),imgBox=image.getBoundingClientRect(),style=getComputedStyle(image);
+            if(!frame.classList.contains('mage-card-art')||!getComputedStyle(frame,'::before').backgroundImage.includes(expected[i]))return false;
+            if(style.objectFit!=='contain'||box.width<=0||box.height<=0||Math.abs(box.width-imgBox.width)>1||Math.abs(box.height-imgBox.height)>1)return false;
+            if(image.naturalWidth/image.naturalHeight!==.75)return false;
+          }
+        }
+        closeMenu();custom.gender=originalMageGender;openMenu('secondJob');
         await mageCards[2].querySelector('img').decode();
         mageCards[2].click();
         if(!isScholar()||p.equipment.weapon!=='broom')return false;

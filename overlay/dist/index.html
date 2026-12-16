@@ -40,7 +40,8 @@
 .selection-window .job-portal-cards small{font-size:clamp(10px,1.15vw,12px);line-height:1.3}
 .selection-window .job-portal-cards .character-card:is(:hover,:focus-visible,:active){transform:none}
 .selection-window #chooseDruid{border-color:#9eaf70;background:#182c25}
-.selection-window #chooseScholar img,.selection-window #chooseDruid img,.selection-window #chooseYokai img{aspect-ratio:3/4;padding:0;filter:none}
+/* Keep the entire wider mage illustration visible; fill unused space with its own background. */
+#advancementCards .mage-card-art img{aspect-ratio:auto;object-fit:contain;object-position:center;padding:0;filter:none}
 @media(max-width:600px),(max-height:450px){
  #game .game-window.selection-window{padding:12px}
  .selection-window>.window-header{padding-bottom:8px}
@@ -98,9 +99,9 @@
 <button type="button" class="character-card" id="choosePaladin" hidden><div class="warrior-card-art"><img width="540" height="810" alt=""></div><span>성기사<small>전사 · 검과 방패</small></span></button>
 <button type="button" class="character-card" id="chooseBladeDancer" hidden><div class="warrior-card-art"><img width="540" height="810" alt=""></div><span>블레이드 댄서<small>전사 · 쌍검</small></span></button>
 <button type="button" class="character-card" id="chooseElemental" hidden><img width="540" height="810" alt=""><span>엘리멘탈 마스터<small>마법사 · 디스턴스 스태프</small></span></button>
-<button type="button" class="character-card" id="chooseDruid" hidden><img width="1086" height="1448" alt=""><span>드루이드<small>마법사 · 지팡이 · 씨앗 연속 광선</small></span></button>
-<button type="button" class="character-card" id="chooseScholar" hidden><img width="1086" height="1448" alt=""><span>마도학자<small>마법사 · 마법 빗자루</small></span></button>
-<button type="button" class="character-card" id="chooseYokai" hidden><img width="768" height="1024" alt=""><span>요괴술사<small>마법사 · 오브</small></span></button>
+<button type="button" class="character-card" id="chooseDruid" hidden><div class="warrior-card-art mage-card-art"><img width="1086" height="1448" alt=""></div><span>드루이드<small>마법사 · 지팡이 · 씨앗 연속 광선</small></span></button>
+<button type="button" class="character-card" id="chooseScholar" hidden><div class="warrior-card-art mage-card-art"><img width="768" height="1024" alt=""></div><span>마도학자<small>마법사 · 마법 빗자루</small></span></button>
+<button type="button" class="character-card" id="chooseYokai" hidden><div class="warrior-card-art mage-card-art"><img width="768" height="1024" alt=""></div><span>요괴술사<small>마법사 · 오브</small></span></button>
 <button type="button" class="character-card" id="chooseBreaker"><img width="540" height="810" alt=""><span>브레이커<small>철장갑 · 파일벙커</small></span></button>
 </div>
 <p id="secondJobDescription" hidden>선택할 수 있는 2차 직업을 준비 중이에요.</p>
