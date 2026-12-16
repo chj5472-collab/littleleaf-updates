@@ -61,6 +61,15 @@
 #tanjiroPassives img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 #tanjiroPassives>span::after{content:"";position:absolute;inset:0;pointer-events:none;background:conic-gradient(from 0deg,rgba(0,0,0,.65) 0deg var(--elapsed,0deg),transparent var(--elapsed,0deg) 360deg)}
 #tanjiroPassives b{z-index:1;position:absolute;bottom:0;right:1px;color:#fff;font:800 16px/1 system-ui;font-variant-numeric:tabular-nums;text-shadow:-1px -1px 1px #151018,1px -1px 1px #151018,-1px 1px 1px #151018,1px 1px 1px #151018}
+/* Fit the frame to each full portrait, reserving room for the two caption lines. */
+#game .game-window.selection-window:has(> #secondJobPanel:not([hidden]) #chooseWildcard:not([hidden]), > #portalPanel:not([hidden]) #portal-fighter:not([hidden])){box-sizing:border-box;height:min(820px,calc(100dvh - 24px));max-height:100%}
+#portalPanel .job-portal-cards:has(#portal-fighter:not([hidden])){--portrait-ratio:2/3}
+#advancementCards:has(#chooseWildcard:not([hidden])){--portrait-ratio:3/4}
+:is(#portalPanel .job-portal-cards:has(#portal-fighter:not([hidden])),#advancementCards:has(#chooseWildcard:not([hidden]))){container-type:size;align-items:center;--caption:clamp(58px,10dvh,78px)}
+:is(#portalPanel .job-portal-cards:has(#portal-fighter:not([hidden])),#advancementCards:has(#chooseWildcard:not([hidden]))) .character-card:not([hidden]){box-sizing:border-box;flex:1 1 0;max-width:min(15rem,calc((100cqh - var(--caption) - 6px)*var(--portrait-ratio)));height:auto;padding:0;align-self:center}
+:is(#portalPanel .job-portal-cards:has(#portal-fighter:not([hidden])),#advancementCards:has(#chooseWildcard:not([hidden]))) .character-card img{display:block;flex:none;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;padding:0}
+:is(#portalPanel .job-portal-cards:has(#portal-fighter:not([hidden])),#advancementCards:has(#chooseWildcard:not([hidden]))) .character-card span{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;height:var(--caption);padding:3px;font-size:clamp(11px,1.6vw,18px);line-height:1.2}
+:is(#portalPanel .job-portal-cards:has(#portal-fighter:not([hidden])),#advancementCards:has(#chooseWildcard:not([hidden]))) .character-card small{font-size:clamp(9px,1.15vw,12px);line-height:1.2}
 </style><main id="game" inert><canvas id="world" tabindex="-1" aria-label="리틀리프 숲속 모험 게임"></canvas><video id="spiritCutin" muted playsinline preload="none" hidden aria-hidden="true"></video>
 <section class="location" aria-label="현재 맵 지도">
 <div class="map-heading"><small>리틀리프</small><strong id="mapName"></strong></div>
