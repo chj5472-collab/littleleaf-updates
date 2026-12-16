@@ -138,7 +138,7 @@
   "dist/assets/fighter/female-breaker-gale.webp": "25B47A19B1AC18BB9D785019C9AF387261C8B24E4D545B930F8899CBD04DA684",
   "dist/assets/fighter/female-breaker-groundUpper.webp": "E972D207CE34AC9C7B41181AF51F084C3168083D744EA6E4B48F12ED908783FC",
   "dist/assets/fighter/female-breaker-highjump.webp": "C1A00BAC684EAB1E80B20D221C026DC5E9F6D54214539F17D37DE105702E36E0",
-  "dist/assets/fighter/female-breaker-homingMissile.webp": "06ED318EA6D21418480EA14DEE1E478A5057AF69E94DE139ECE6AD12CB1CA883",
+  "dist/assets/fighter/female-breaker-homingMissile.webp": "059d2dbaee69e300ace12a6eadc9587605df7b8a8b0d3aac6cfca84b445b55eb",
   "dist/assets/fighter/female-breaker-idle.webp": "09BBC8103B463F562B5CC951783E4569BF0223B733BB514A2619F46FF51D3953",
   "dist/assets/fighter/female-breaker-ironGrab.webp": "C952119C3387CF852FBB977C3F957FFCDBDA37695EC6E65BB27F5A709994049F",
   "dist/assets/fighter/female-breaker-jump.webp": "85A92C86163B7D10FE99F2BD13DA9143D2E8637470262348B5E91DAED10DB693",
@@ -162,7 +162,7 @@
   "dist/assets/fighter/male-breaker-gale.webp": "7559B3A318E0E18D560E16FED0516FB7F33ADC21468C81527A08124FB1F86F31",
   "dist/assets/fighter/male-breaker-groundUpper.webp": "88B49E0E60D0E37A12646CDD893C7BC3196405483066F41C3CA98B05D926B6B3",
   "dist/assets/fighter/male-breaker-highjump.webp": "CA0753C2782BFE91069806D0FC6FE72174652CC9F0C3B354BB7B6F1340A7D008",
-  "dist/assets/fighter/male-breaker-homingMissile.webp": "15BF634B21BA0FC654A3BEF48257457F746E85E715BC916A903B277673FB8B8E",
+  "dist/assets/fighter/male-breaker-homingMissile.webp": "29f3f0a1da3c82f0bc5abe6909cf9e348970468d862b76e462f17445bd32e35c",
   "dist/assets/fighter/male-breaker-idle.webp": "40E4AB0070559962B94CB27904C31BE078F63332F72C17000034F40CEDA868C9",
   "dist/assets/fighter/male-breaker-ironGrab.webp": "17C32D7F1A5D9314D21D6BEDB8A33D77BF978CC1FF34ED756186DDBEE459246E",
   "dist/assets/fighter/male-breaker-jump.webp": "98EF4233C13C74D72DBD56A84ABC8CF0414A01D4016EE74ECDE3FF7CC642BFB4",
@@ -240,11 +240,11 @@
   "dist/audio.js": "b425f29ed1cc87b4b88ed2a0c6a7cf1b2e5bedb522f2a78ae46674f4a5165a74",
   "dist/earth-barrage.js": "0C075268E6DD14A4646A3A37D125C7842FC0C4BE47D72D06631571C35854E60A",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
-  "dist/fighter.js": "1fb73adde08a50376d08c2d723fd21c6ecf2f4bc143ebaf0dd304538c7d38a96",
-  "dist/game.js": "0f8998efa36001f593e5f89cc6dd72b0fe864d9b5c7ae604eeeb1d83fcc404d6",
+  "dist/fighter.js": "26c7d804ae0d7b0a101366874a14182e4dcf88cd59570698fd090fa088ba4b05",
+  "dist/game.js": "df682bcc234842b1aa9ad7b0a5462720921852adf1e170d3b976b282ed692ea0",
   "dist/index.html": "299ff3b1ade02f5d4a8ae744cc3bbdd8d89bc46fa824312bbd032ed356bbd706",
   "dist/jobs-data.js": "b7ea9d29553a95292c2be5e2f30e45ed80316ce1a3c910e7ce47cbb292adb1bb",
-  "dist/jobs.js": "c6f3fe92d8fb7e19c78132aa793d0f402bb4921eb7a66cca0915102dc1dd69f4",
+  "dist/jobs.js": "c7809465d0643f95926fef509ffdd61da9bbeeb78a92fb456033eec2c6d7a93e",
   "dist/lightning-judgment.js": "B5EDE03BCDC5D51129ACE7FA77ADA53C3229A302C5E4F270EF3E8B153DE418BF",
   "dist/mage.js": "fcbc4a40b438aef5e23ff41306f6f397375a23c623fcb774b9b3bb058e7100e5",
   "dist/season-crown.js": "0ADF0462D992565E1AB40EE246983BB276FB9FB6073D3DE51FBB11C19C665505",
@@ -1262,5 +1262,8 @@
   "dist/assets/breaker-upper/46.webp": "0f43041d1c86667a4ec97dfe5e007077ccfff3df1ca53bc275f7474bf02fda1b",
   "dist/assets/breaker-upper/47.webp": "661b5bf8a991f74f4433fb7524bbed715e48a44be5f41a8249ec31d1aa0ee5d7",
   "dist/assets/projectiles/deadbolt-24-0.webp": "5cb9ce2c597dccba855447b58996150128e31b4b37a853f8d0e954003a651cb8",
-  "dist/assets/projectiles/deadbolt-24-1.webp": "28a913714ea6dd1146ef6a860e1053cefb986cb5168d4d19950879a91511084c"
+  "dist/assets/projectiles/deadbolt-24-1.webp": "28a913714ea6dd1146ef6a860e1053cefb986cb5168d4d19950879a91511084c",
+  "dist/assets/projectiles/breaker-homing-flight.webp": "699be2aa282fe92425269507e207274ac8cc1d65c4e119b1573edfa1a622b985",
+  "dist/assets/projectiles/breaker-homing-burst.webp": "37a3dd90fb529d2b2870d72625b4acff371682018db4e5d0983726043a9a1641"
 }
+

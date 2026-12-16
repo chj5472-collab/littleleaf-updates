@@ -1020,9 +1020,12 @@ function drawBreaker(g,x,y,scale,walk,attack){
   else if(p.vy){view='jump';frame=4;}
  }else if(attack?.kind==='redline'){
   view='redline';cell=512;cols=3;anchor=421;height=205;frame=redlinePose(attack);
+ }else if(attack?.kind==='homingMissile'){
+  view='homingMissile';cell=256;cols=4;anchor=224;height=280*cell/400;
+  frame=homingPose(attack.elapsed);
  }else if(attack&&breakerSkills.includes(attack.kind)){
   view=attack.kind;cell=320;cols=4;anchor=285;height=205;
-  frame=view==='homingMissile'?(attack.elapsed<.32?Math.floor(attack.elapsed/.08):attack.elapsed>=1.50?7:attack.shots===0?4:5+(attack.shots%2)):view==='groundUpper'?upperPose(attack):view==='deadBolt'?Math.min(7,Math.floor(attack.elapsed/attack.duration*8)):grabPose(attack);
+  frame=view==='groundUpper'?upperPose(attack):view==='deadBolt'?Math.min(7,Math.floor(attack.elapsed/attack.duration*8)):grabPose(attack);
  }else if(attack&&Object.hasOwn(breakerSkillViews,attack.kind)){
   view=breakerSkillViews[attack.kind];frame=fighterEightFrameSkillPose(attack);
   const chain=attack.kind==='fistChain';
@@ -1053,7 +1056,7 @@ function drawBreaker(g,x,y,scale,walk,attack){
   g.drawImage(image,-w/2,-h,w,h);
  }else{
   const unit=124*scale/(.85*(height??fighterFieldHeights[gender][view]));
-  g.drawImage(image,frame%cols*cell,Math.floor(frame/cols)*cell,cell,cell,-(view==='twinImpact'?150:cell/2)*unit,-anchor*unit,cell*unit,cell*unit);
+  g.drawImage(image,frame%cols*cell,Math.floor(frame/cols)*cell,cell,cell,-(view==='twinImpact'?150:view==='homingMissile'?158*cell/400:cell/2)*unit,-anchor*unit,cell*unit,cell*unit);
   if(view==='gale')drawGaleTrail(g,frame,unit);
   if(view==='idle'){
    const second=idlePhase>=.5,t=idlePhase-(second?.5:.2);
@@ -2195,11 +2198,16 @@ function missileTarget(){
  const living=mobs.filter(m=>m.alive);
  return living.find(m=>m.king)||living[Math.floor(Math.random()*living.length)];
 }
+function homingPose(t){
+ if(t<.32)return Math.floor(t/.08);
+ if(t>=1.50)return t<1.56?10:11;
+ return 4+Math.floor((t-.32)*20+1e-8)%6;
+}
 function fireBreakerMissile(a){
  const target=missileTarget(),dir=a.dir,x=p.x+dir*51,y=p.y-68;
  const spread=(a.shots%3-1)*.24;
- projectiles.push({kind:'homingMissile',target,x,y,dir,angle:(dir>0?0:Math.PI)+spread,age:0,life:5,trail:[],amount:a.power*(.34+.06*a.rank)});
- fx('missileLaunch',x,y,dir,.12);leafSound.play('missileLaunch');
+ projectiles.push({kind:'homingMissile',target,x,y,dir,angle:(dir>0?0:Math.PI)+spread,age:0,life:5,amount:a.power*(.34+.06*a.rank)});
+ fx('homingFlash',x+dir*18,y+6,dir,.06);leafSound.play('missileLaunch');
 }
 function updateBreakerMissile(r,dt){
  r.age+=dt;r.life-=dt;
@@ -2209,9 +2217,6 @@ function updateBreakerMissile(r,dt){
  const dx=tx-r.x,dy=ty-r.y,d=Math.hypot(dx,dy),speed=760+Math.min(440,r.age*800);
  const aim=Math.atan2(dy,dx),delta=Math.atan2(Math.sin(aim-r.angle),Math.cos(aim-r.angle));
  r.angle+=Math.sign(delta)*Math.min(Math.abs(delta),dt*11);
- if(!r.trail.length||Math.hypot(r.x-r.trail[0].x,r.y-r.trail[0].y)>12){
-  r.trail.unshift({x:r.x,y:r.y});if(r.trail.length>5)r.trail.pop();
- }
  if(!r.flightSound&&r.age>=.055){r.flightSound=true;leafSound.play('missileFlight');}
  if(m&&d<=speed*dt+9){
   const nearby=mobs.filter(other=>other.alive&&other!==m).map(other=>{
@@ -2220,7 +2225,7 @@ function updateBreakerMissile(r,dt){
   }).filter(hit=>hit.distance<=85).sort((a,b)=>a.distance-b.distance);
   breakerBlastContact(m,r.dir);
   for(const enemy of [m,...nearby.slice(0,2).map(hit=>hit.other)])damageMob(enemy,'homingMissile',r.dir,r.amount,.08,false);
-  fx('missileImpact',tx,ty,r.dir,.31);leafSound.play('missileImpact');r.life=0;return;
+  fx('homingBurst',tx,ty,r.dir,.31);leafSound.play('missileImpact');r.life=0;return;
  }
  r.x+=Math.cos(r.angle)*speed*dt;r.y+=Math.sin(r.angle)*speed*dt;
 }
@@ -2229,11 +2234,20 @@ function drawMissilePart(row,frame,x,y,width,height,angle=0){
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
  ctx.drawImage(art,Math.min(5,frame)*128,row*128,128,128,-width/2,-height/2,width,height);ctx.restore();
 }
+function drawHomingFrame(kind,frame,x,y,size,angle=0){
+ if(x<cam-size||x>cam+W+size||y<-size||y>H+size)return;
+ const art=portraitLayer('breaker-homing-'+kind,'projectiles');
+ if(!art?.naturalWidth)return;
+ const cell=art.naturalWidth/4;
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ ctx.drawImage(art,frame%4*cell,Math.floor(frame/4)*cell,cell,cell,
+  -size*(kind==='flight'?.71:.5),-size/2,size,size);
+ ctx.restore();
+}
 function drawBreakerMissile(r){
- for(let i=r.trail.length-1;i>=0;i--){
-  const puff=r.trail[i];drawMissilePart(2,i+1,puff.x,puff.y,23,23,r.angle);
- }
- drawMissilePart(1,Math.floor(r.age*24)%6,r.x,r.y,46,46,r.angle);
+ // Ease the visual origin from the larger gauntlet back to the original path.
+ const fade=Math.max(0,1-r.age/.065);
+ drawHomingFrame('flight',Math.floor(r.age*36)%12,r.x+18*r.dir*fade,r.y+6*fade,68,r.angle);
 }
 
 // Azure dragon. Captured regular foes follow the wave; bosses stay anchored.
@@ -2436,3 +2450,4 @@ function drawAzureEffects(g,a){
  if(t>=2.3&&t<3){g.translate(a.reach,-a.height);azureBlast(g,Math.min(35,Math.floor((t-2.3)*36/.7)),false);}
  g.restore();
 }
+

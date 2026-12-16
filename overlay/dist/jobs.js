@@ -1280,6 +1280,11 @@ function drawJobCombat(){
   drawRedlineWave(f,t);
   continue;
  }
+ if(f.kind==='homingFlash'||f.kind==='homingBurst'){
+  const flash=f.kind==='homingFlash';
+  drawHomingFrame('burst',flash?1:Math.min(11,Math.floor(t*12)),f.x,f.y,flash?65:195,dir>0?0:Math.PI);
+  continue;
+ }
  if(f.kind==='missileLaunch'||f.kind==='missileImpact'){
   const blast=f.kind==='missileImpact',size=blast?150:54;
   drawMissilePart(blast?3:0,Math.floor(t*6),f.x,f.y,size,size,dir>0?0:Math.PI);continue;
@@ -1479,3 +1484,4 @@ function updateMagicBolt(bolt,dt){
  bolt.remaining-=step;
  if(bolt.remaining<=0)bolt.life=0;
 }
+

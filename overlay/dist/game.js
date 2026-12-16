@@ -576,6 +576,7 @@ function playerEntryImages(weapon=p.equipment?.weapon){
  }else if(isBreaker()){
   prepareGroundUpper();
   images=breakerViews.map(view=>fighterImage('breaker-'+view));
+  images.push(portraitLayer('breaker-homing-flight','projectiles'),portraitLayer('breaker-homing-burst','projectiles'));
   images.push(...['breaker-sparks','breaker-blast','deadbolt-24-0','deadbolt-24-1','iron-fist','iron-particles','ground-trail'].map(v=>portraitLayer(v,'projectiles')));
   images.push(...['chain-impact','gale-trail','flash-fx','sky-fx'].map(fighterImage));
  }else if(isWildcard()){
@@ -2872,3 +2873,4 @@ function boostLevelForTest(target){
  msg('테스트 Lv.'+target+' 달성'+(learnedUltimates.length?' · '+learnedUltimates.join(', ')+' 자동 습득':'')+' · 스킬창과 스탯창에서 포인트를 배분하세요.');
  return true;
 }
+
