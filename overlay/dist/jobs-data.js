@@ -241,15 +241,15 @@ Object.assign(JOB_SKILLS,{
  earthBarrage:{name:'대지 포화',icon:'elemental-master/icon-earth-barrage',min:42,max:18,mp:100,cd:12,type:'active',desc:r=>'등 뒤의 회전 마법진에서 전방으로 바위 연사 · 최대 6마리에게 8회까지 타격 · 타격당 공격력 '+elementalPercent('earthBarrage',r)+'% · 4초 돌 상태 · 시전 중 이동 불가'},
  emberBloom:{name:'익스플로젼',icon:'elemental-master/icon-bloom',min:30,max:20,mp:50,cd:7,type:'active',desc:r=>'전방 폭발 범위의 모든 적에게 '+elementalPercent('emberBloom',r)+'% 피해와 3초 점화. 주변 적을 자동 추적하는 파이어볼 8발을 발사 · 발당 '+elementalPercent('emberSeeker',r)+'% 피해와 3초 점화. 대상이 적으면 여러 발이 같은 적을 추적.'},
  crossfire:{name:'흑염십자참',icon:'dark-knight/crossfire-icon',min:30,max:17,mp:25,cd:3,type:'active',desc:r=>'전방으로 불타는 X자 검기를 날려 관통 · 공격력 '+darkSkillPercent('crossfire',r)+'%'},
- deadBolt:{name:'데드 볼트',min:30,max:5,mp:18,cd:4,type:'active',desc:r=>'철주먹으로 찌른 뒤 피스톤을 폭발시킨다. 직격 '+(70+8*r)+'% · 전방 폭발 '+(150+20*r)+'%'},
- homingMissile:{name:'호밍 미사일',min:30,max:5,mp:26,cd:9,type:'active',desc:r=>'0.1초마다 1발씩 12발 발사. 보스 우선 유도 · 발당 '+(34+6*r)+'% 피해 · 폭발당 최대 3마리.'},
- groundUpper:{name:'그라운드 어퍼컷',min:30,max:5,mp:22,cd:6,type:'active',desc:r=>'전방 같은 층 우선 돌진 · 지면 긁기 3회 × '+(18+4*r)+'% · 어퍼컷 '+(200+35*r)+'%. 긁기와 폭발은 타격마다 최대 5마리. 아이언 그랩으로 날아간 직후 같은 적에게 연계.'},
- zeroImpact:{name:'제로 임팩트',min:50,max:1,freeSP:true,mp:150,cd:60,type:'active',desc:()=>'SP 없이 습득 · 시전 중 무적 · 전방 최대 12명에게 공간 파쇄 800% 후 연쇄 폭발 500% × 6타'},
- twinImpact:{name:'트윈 임팩트',min:45,max:6,mp:100,cd:30,type:'active',desc:r=>'돌진 후 좌우 교대 폭발 펀치 4회(회당 최대 5명에게 2타, 합계 '+(160+20*r)+'%). 뒤로 도약해 와이어 철주먹 두 개를 지면에 박고 '+(950+125*r)+'% 광역 폭발(최대 12명에게 8타 합계).'},
- redline:{name:'레드라인',min:40,max:5,mp:30,cd:12,type:'active',desc:r=>'재입력해 최대 8명에게 3타. 세 번째 대못이 튀어나올 때 재입력하면 3타 합계가 전방 폭발 '+(280+40*r)+'% + 지면 폭발 '+(75+15*r)+'%. 늦으면 일반 정권이 자동 발사된다.'},
- impactLoad:{name:'격발 장전',min:30,max:5,mp:0,cd:0,type:'active',icon:'deadBolt',desc:r=>'기본공격·공격 스킬로 몬스터에게 피해를 줄 때마다 철갑탄 +1(최대 10). 사용 시 3발을 장전해 다음 폭발 적중 대상 하나에 0.2초 간격으로 '+(40+10*r)+'% 피해 3회. 호밍 미사일도 격발 가능. 만렙 시 최대 HP +20%.'},
- pistonDrive:{name:'피스톤 드라이브',min:30,max:5,type:'passive',desc:r=>'기본공격·스킬 사용당 공격력 +1% (최대 20중첩). '+(4+r)+'초간 유지, 사용 시 갱신. 만렙 시 공격력 +10%.'},
- ironGrab:{name:'아이언 그랩',min:30,max:5,mp:14,cd:5,type:'active',desc:r=>'와이어 주먹 명중 시 '+(80+12*r)+'% 피해. 전방 위아래의 적을 포착해 명중 0.15초 후 끌어온다. 와이어가 날아가는 중에 다시 누르면 내가 적에게 날아간다. 보스에게는 자동으로 날아간다.'},
+ deadBolt:{name:'데드 볼트',min:30,max:16,mp:20,cd:2,type:'active',desc:r=>'철주먹 직격 '+breakerPct('deadBolt',r,100,150)+'% 후 전방 폭발 '+breakerPct('deadBolt',r,200,350)+'%'},
+ pistonDrive:{name:'피스톤 드라이브',min:30,max:11,type:'passive',desc:r=>'기본공격·스킬 사용 시 공격력 +1% (최대 '+(9+r)+'중첩). 10초 유지, 사용 시 갱신. 만렙 시 공격력 +10% 및 최대 HP +300.'},
+ ironGrab:{name:'아이언 그랩',min:30,max:11,mp:30,cd:4,type:'active',desc:r=>'와이어 주먹 '+(90+10*r)+'%. 적을 끌어오며, 비행 중 재사용하면 적에게 이동. 보스에게는 자동 이동.'},
+ groundUpper:{name:'그라운드 어퍼컷',min:30,max:11,mp:40,cd:6,type:'active',desc:r=>'전방 돌진 후 지면 긁기 '+(45+5*r)+'% × 3회, 어퍼컷 '+(335+15*r)+'% (최대 5명). 아이언 그랩 이동 직후 같은 적에게 연계.'},
+ homingMissile:{name:'호밍 미사일',min:30,max:16,mp:80,cd:9,type:'active',desc:r=>'0.1초마다 3발씩 총 36발 발사. 보스 우선 유도 · 발당 '+(48+2*r)+'% 폭발 (최대 3명).'},
+ impactLoad:{name:'격발 장전',min:30,max:5,mp:50,cd:0,type:'active',desc:r=>'공격 적중 시 철갑탄 +1 (최대 10). 10발을 장전해 다음 폭발 대상 하나에 0.2초마다 350% × 3회. 최대 HP +'+(4*r)+'%.'},
+ redline:{name:'레드라인',min:40,max:11,mp:120,cd:12,type:'active',desc:r=>'대못 1개·2개에서 재입력 시 합계 '+(190+10*r)+'%·'+(306+14*r)+'%. 세 번째 대못 타이밍에 전방 '+(430+20*r)+'% + 지면 '+(85+15*r)+'% (최대 8명, 총 3타). 늦으면 일반 정권 자동 발사.'},
+ twinImpact:{name:'트윈 임팩트',min:45,max:11,mp:250,cd:30,type:'active',desc:r=>'폭발 펀치 4회, 회당 '+(240+10*r)+'% × 2타 (최대 5명). 와이어 철주먹 마무리 폭발 합계 600% (최대 12명, 8타).'},
+ zeroImpact:{name:'제로 임팩트',min:50,max:1,freeSP:true,mp:250,cd:60,type:'active',desc:()=>'SP 없이 습득 · 시전 중 무적 · 전방 최대 12명에게 공간 파쇄 1000% 후 연쇄 폭발 500% × 6타'},
  fistChain:{name:'연환권',min:10,max:5,mp:14,cd:1.5,type:'active',desc:r=>'전방 적 1마리에게 주먹 5연타 · 타격당 공격력 '+(29+7*r)+'%'},
  solidBody:{name:'굳건한 신체',min:12,max:4,mp:0,type:'passive',desc:r=>'공격력 +'+r*3+' · 민첩 +'+r*3+' (기본 공격 속도 증가)'},
  galeKick:{name:'질풍각',min:16,max:4,mp:22,cd:3,type:'active',desc:r=>'전방으로 도약하며 최대 3마리에게 회전 발차기 2회 · 타격당 공격력 '+(76+16*r)+'%'},
@@ -300,7 +300,7 @@ function normalizeWildcardRanks(){
  }
 }
 const wildcardSkills=['cardSnap','cardSpin','cardOrbit','cardTempo','cardCyclone','hiddenHand','deadHand','cardBarrage'];
-const breakerSkills=['deadBolt','ironGrab','groundUpper','pistonDrive','homingMissile','impactLoad','redline','twinImpact','zeroImpact'];
+const breakerSkills=['deadBolt','pistonDrive','ironGrab','groundUpper','homingMissile','impactLoad','redline','twinImpact','zeroImpact'];
 const elementalCasts=['elementBurst','emberBloom','glacierRain','earthBarrage','lightningJudgment','elementalVortex'];
 const elementalPaidSkills=['emberBloom','seasonCrown','glacierRain','earthBarrage','lightningJudgment'];
 const elementalSkills=['elementBurst',...elementalPaidSkills,'elementalVortex'];
@@ -408,7 +408,12 @@ function bladeSpent(){return bladePaidSkills.reduce((sum,id)=>sum+Math.max(0,(p.
 function darkKnightBudget(){return p.level<30?0:1+3*(Math.min(60,p.level)-30);}
 function advancedBudget(){return Math.max(0,Math.min(60,p.level)-29);}
 function paladinSpent(){return paladinPaidSkills.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills?.[id]||0)-(id==='holySword'?1:0)),0);}
+function breakerPct(id,r,lo,hi){return Math.round(lo+(hi-lo)*(r-1)/(JOB_SKILLS[id].max-1));}
+function breakerSpent(){
+ return breakerSkills.reduce((sum,id)=>sum+(JOB_SKILLS[id].freeSP?0:Math.max(0,(p.jobSkills[id]||0)-(id==='deadBolt'?1:0))),0);
+}
 function advancementPoints(){
+ if(isBreaker())return Math.max(0,darkKnightBudget()-breakerSpent());
  if(isTanjiro()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.slayerPride||0)-(p.jobSkills?.waterRan||0)-(p.jobSkills?.hinokamiEnbu||0));
  if(isDruid())return Math.max(0,darkKnightBudget()-druidSpent());
  if(isMechanic())return Math.max(0,darkKnightBudget()-mechanicSpent());
@@ -432,7 +437,7 @@ function initQiRanks(){
 function azurePercent(rank,stage){
  return qiScale('qiDragon',rank,[200,300,800][stage],[400,500,1100][stage]);
 }
-function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['twinImpact','abyssJudgment','elementalVortex','druidSun'].includes(id)?2*(rank-1):0);}
+function qiRequiredLevel(id,rank){return JOB_SKILLS[id].min+(['abyssJudgment','elementalVortex','druidSun'].includes(id)?2*(rank-1):0);}
 function qiSpent(id){
  if(JOB_SKILLS[id].freeSP)return 0;
  return Math.max(0,(p.jobSkills?.[id]||0)-(id==='qiWave'?1:0));
@@ -466,7 +471,7 @@ const activeJobSkills=()=>jobSkillIds().filter(id=>JOB_SKILLS[id].type==='active
 const jobBudget=()=>p.job?1+Math.max(0,Math.min(30,p.level)-10):0;
 const jobPoints=()=>jobBudget()-jobSkillIds().reduce((sum,id)=>sum+(advancementSkills().includes(id)?0:p.jobSkills?.[id]||0),0);
 function druidDewRank(){return isDruid()?druidBondRank():0;}
-function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+innerQiHP(innerQiRank())+holyShardHP(holyRank())+druidBondHP()+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()&&p.jobSkills?.impactLoad===5?Math.floor(hp*1.2):hp;}
+function maxHP(){const bonus=statValue('vigor')*5;if(!p.job)return 100+bonus;const j=JOBS[p.job];const hp=j.hp+innerQiHP(innerQiRank())+holyShardHP(holyRank())+druidBondHP()+bonus+Math.max(0,p.level-10)*j.growth+(p.job==='warrior'?(p.jobSkills?.vitality||0)*30:0);return isBreaker()?Math.floor(hp*(100+4*(p.jobSkills?.impactLoad||0))/100)+(p.jobSkills?.pistonDrive===JOB_SKILLS.pistonDrive.max?300:0):hp;}
 function druidBondRank(){return isDruid()?Math.max(0,Math.min(JOB_SKILLS.druidBond.max,Math.floor(Number(p.jobSkills?.druidBond)||0))):0;}
 function druidSummonPower(){return basicPower()*(1+druidBondPercent()/100);}
 function refreshRan(){
@@ -485,7 +490,7 @@ function prideBonus(){
  const rank=isTanjiro()?p.jobSkills?.slayerPride:0;
  return rank?1+rank*.02+(p.prideStacks===10?.2:0):1;
 }
-function attackPowerMultiplier(){const rank=pistonRank();return (tailMastered()?1.1:1)*prideBonus()*(machineMasteryRank()===JOB_SKILLS.machineMastery.max?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===JOB_SKILLS.bombArrow.max?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(yokaiBondMastered()?1.1:1)*(isYokai()&&p.jobSkills?.yokaiBond?1+yokaiCompanionCount()*yokaiFactor('yokaiBond',3,10):1)*(druidBondRank()===JOB_SKILLS.druidBond.max?1.1:1)*(1+seasonCrownAttackBonus()/100)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===5?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(1+activeInnerQi()*.05)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
+function attackPowerMultiplier(){const rank=pistonRank();return (tailMastered()?1.1:1)*prideBonus()*(machineMasteryRank()===JOB_SKILLS.machineMastery.max?1.1:1)*(isHeavyArcher()&&p.jobSkills?.bombArrow===JOB_SKILLS.bombArrow.max?1.1:1)*(isShadowArcher()&&p.jobSkills?.blackShade===JOB_SKILLS.blackShade.max?1.1:1)*holyOrbMultiplier()*(isPaladin()&&typeof gungnirAttackMultiplier==='function'?gungnirAttackMultiplier():1)*(holyRank()===JOB_SKILLS.holyShard.max?1.1:1)*(1+rhythmBonus()/100)*(yokaiBondMastered()?1.1:1)*(isYokai()&&p.jobSkills?.yokaiBond?1+yokaiCompanionCount()*yokaiFactor('yokaiBond',3,10):1)*(druidBondRank()===JOB_SKILLS.druidBond.max?1.1:1)*(1+seasonCrownAttackBonus()/100)*(1+(isDarkKnight()?soulTimers.length:0)*.01+(soulRank()===JOB_SKILLS.soulHarvest.max?.1:0))*(isDarkKnight()&&roarBuffTime>0?1+darkSkillPercent('roarBuff',p.jobSkills.deathRoar||1)/100:1)*(1+(rank?pistonStacks:0)*.01+(rank===JOB_SKILLS.pistonDrive.max?.10:0))*(cardTempoRank()===JOB_SKILLS.cardTempo.max?1.10:1)*(1+activeInnerQi()*.05)*(1+(p.job==='archer'&&sharpEyesTime>0?(p.jobSkills?.keenEye||0)*.08:0));}
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
 function initJobState(){const oldTwin=isBreaker()&&p.level>=50&&p.jobSkills?.twinImpact>0&&!Object.hasOwn(p.jobSkills,'zeroImpact');if(!JOBS[p.job]||p.level<10)p.job=null;const oldParade=isYokai()&&p.level>=40&&Number(p.jobSkills?.nightParade)>0;const oldHeavyUltimate=isHeavyArcher()&&p.level>=40&&Number(p.jobSkills?.siegeMarch)>0;const oldShadowUltimate=isShadowArcher()&&p.level>=40&&Number(p.jobSkills?.shadowLegion)>0;const legacyDruidDew=isDruid()?Math.max(0,Math.floor(Number(p.jobSkills?.druidDew)||0)):0;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()&&p.level>=30)normalizeQiRanks();
@@ -575,7 +580,7 @@ p.equipment={weapon:legacy?legacyWeapon:weapons.includes(p.equipment?.weapon)?p.
 if(isQiMaster())applyQiMasterEquipment();
 if(isDruid()&&p.equipment.weapon)p.equipment.weapon='staff';
 if(isDruid())p.worldTreeQuest=p.jobSkills.druidWorldTree?null:p.level>=50&&p.worldTreeQuest!=null?Math.max(0,Math.min(worldTreeQuestGoal,Math.floor(Number(p.worldTreeQuest)||0))):null;
-if(isBreaker()){if(oldTwin)p.jobSkills.zeroImpact=1;if(p.equipment.weapon)p.equipment.weapon='ironFist';p.equipment.armor=false;}
+if(isBreaker()){if(p.level>=30)p.jobSkills.deadBolt=Math.max(1,p.jobSkills.deadBolt||0);if(oldTwin)p.jobSkills.zeroImpact=1;if(p.equipment.weapon)p.equipment.weapon='ironFist';p.equipment.armor=false;}
 if(isWildcard()){if(p.level>=30)normalizeWildcardRanks();if(p.equipment.weapon)p.equipment.weapon='leatherFist';p.equipment.armor=false;}
 }
 function trainingStats(){

@@ -131,6 +131,7 @@ function chooseAdvancement(id){
  else if(isBreaker()||isWildcard()){
   p.equipment={weapon:isBreaker()?'ironFist':'leatherFist',armor:false};
   for(const id of advancementSkills())p.jobSkills[id]=0;
+  if(isBreaker()){p.jobSkills.deadBolt=1;learnedQuickSkill('deadBolt');}
   if(isWildcard()){p.jobSkills.cardSnap=1;learnedQuickSkill('cardSnap');}
  }
  p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);

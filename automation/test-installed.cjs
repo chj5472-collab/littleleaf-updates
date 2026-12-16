@@ -271,7 +271,7 @@ async function verify(executablePath) {
         await Promise.all(cards.map(card=>card.querySelector('img').decode()));
         if(cards.length!==3||cards.some(card=>card.hidden||card.disabled))return false;
         document.querySelector('#chooseBreaker img').click();
-        if(p.secondJob!=='breaker'||p.equipment.weapon!=='ironFist')return false;
+        if(p.secondJob!=='breaker'||p.equipment.weapon!=='ironFist'||p.jobSkills.deadBolt!==1||advancementPoints()!==1)return false;
         p.job='mage';p.secondJob=null;initializeCharacterState();openMenu('secondJob');
         const mageCards=document.querySelectorAll('#advancementCards button.character-card:not([hidden])');
         if(mageCards.length!==4)return false;
@@ -603,8 +603,8 @@ async function verify(executablePath) {
       p.jobSkills.impactLoad=1;ironRounds=10;ironRoundsArmed=false;hud();
       const mag=$('ironRoundBadge');
       if(mag.hidden||mag.querySelectorAll('i.loaded').length!==10||mag.children.length!==10)throw Error('Full magazine HUD');
-      if(!castJobSkill('impactLoad'))throw Error('Magazine arming');
-      hud();if(mag.querySelectorAll('i.loaded').length!==7||!mag.classList.contains('armed'))throw Error('Magazine consumption HUD');
+      if(!castJobSkill('impactLoad')||p.mp!==250)throw Error('Magazine arming');
+      hud();if(mag.querySelectorAll('i.loaded').length!==0||!mag.classList.contains('armed'))throw Error('Magazine consumption HUD');
       ironRoundsArmed=false;p.dir=1;p.x=750;p.y=GROUND;
       mobs=Array.from({length:14},(_,i)=>Object.assign(spawn(p.x+100+i),{hp:1e8,maxHP:1e8}));
       if(!castJobSkill('redline'))throw Error('Redline cast failed');
@@ -635,7 +635,7 @@ async function verify(executablePath) {
       ACTIONS[controlOnKey('KeyJ')]();
       if(action?.kind!=='twinImpact')throw Error('Twin Impact shortcut');
       const clip=$('spiritCutin');
-      if(action.cutin||p.mp!==200||JOB_SKILLS.twinImpact.min!==45)throw Error('Twin Impact regular skill');
+      if(action.cutin||p.mp!==50||JOB_SKILLS.twinImpact.min!==45)throw Error('Twin Impact regular skill');
       closeSpiritCutin();action.cutin=false;
       const punches=mobs.map(()=>0),final=mobs.map(()=>0);
       let eruptions=0;
@@ -652,10 +652,12 @@ async function verify(executablePath) {
       const beforeSP=advancementPoints();
       initJobState();
       if(p.jobSkills.zeroImpact!==1||p.jobSkills.twinImpact!==6||advancementPoints()!==beforeSP||!JOB_SKILLS.zeroImpact.freeSP||!TEST_ULTIMATE_SKILLS.has('zeroImpact')||TEST_ULTIMATE_SKILLS.has('twinImpact'))throw Error('Zero Impact migration');
+      if(breakerSkills.reduce((n,id)=>n+(JOB_SKILLS[id].freeSP?0:JOB_SKILLS[id].max),0)!==92)throw Error('Breaker SP');
+      await Promise.all(breakerSkills.map(id=>{const im=new Image();im.src=jobSkillIcon(id);return im.decode()}));
       const icon=new Image();icon.src=jobSkillIcon('zeroImpact');await Promise.all([...zeroImpactFX.prepare(),icon].map(im=>im.decode()));
       mobs=Array.from({length:14},(_,i)=>Object.assign(spawn(p.x+200+i),{hp:1e8,maxHP:1e8}));
       p.mp=300;
-      if(!castJobSkill('zeroImpact')||action?.kind!=='zeroImpact'||p.mp!==150)throw Error('Zero Impact cast');
+      if(!castJobSkill('zeroImpact')||action?.kind!=='zeroImpact'||p.mp!==50)throw Error('Zero Impact cast');
       const za=action;
       for(const t of [.82,2.8,3.4,3.75,3.95,4.31,5.3,6.2]){
         const last=za.elapsed;za.elapsed=t;advanceBreakerSkill(za,last);

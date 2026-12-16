@@ -17,14 +17,14 @@ for(const dir of [1,-1])for(const floor of [574,340])for(const linked of [true,f
  p.x=1500;p.y=floor;p.dir=dir;
  const m={x:p.x+dir*100,y:floor,base:floor,alive:true};
  platforms=[{x:300,w:2500,y:floor}];jobFX=[];hits=[];mobs=[m];if(linked)grabFollowTarget=m;
- const a={kind:'groundUpper',rank:5,elapsed:0};startGroundUpper(a,m);
+ const a={kind:'groundUpper',rank:11,elapsed:0};startGroundUpper(a,m);
  const target=(dx,dy)=>({x:1500+dir*(335+dx),y:floor-dy,alive:true});
  const front=target(482,0),rear=target(-295,0),high=target(0,710),far=target(510,0),above=target(0,721);
  mobs.push(front,rear,high,far,above);
  do{a.elapsed+=dt;advanceGroundUpper(a);}while(!a.finished);
  advanceGroundUpper(a);
- assert.equal(hits.filter(([e,n])=>e===m&&n===38).length,3);
- const end=hits.filter(([,n])=>n===375).map(([e])=>e);
+ assert.equal(hits.filter(([e,n])=>e===m&&n===100).length,3);
+ const end=hits.filter(([,n])=>n===500).map(([e])=>e);
  assert.equal(end.length,4);assert(end.includes(front)&&end.includes(rear)&&end.includes(high)&&end.includes(m));
  for(let i=0;i<12;i++)mobs.push(target(i,0));assert.equal(groundUpperTargets(a,296,484,720).length,5);
  const blasts=jobFX.filter(f=>f.kind==='upperEruption');assert.equal(blasts.length,1);
