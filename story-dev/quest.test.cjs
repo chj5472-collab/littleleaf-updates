@@ -6,6 +6,9 @@ function setup(){
   StoryRewards:{show(){}},keyName:x=>x,bindings:{talk:'Space'},save(){},hud(){},msg(){},maxHP:()=>90,maxMP:()=>80,
   xpToNextLevel:l=>l*50});
  world.gainXP=x=>{const p=world.p;p.xp+=x;if(p.xp>=p.level*50)p.xp-=p.level++*50};
+ world.window=world;world.activeCharacterSlot=0;
+ for(const file of ['model','ledger'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/'+file+'.js','utf8'),world);
  const s=vm.runInContext(fs.readFileSync(__dirname+'/story.js','utf8')+'\nStory',world);
  s.register(world.MAPS);
  return {s,world}
@@ -34,7 +37,7 @@ test('force and replay cannot mint a second reward',()=>{
 });
 test('practice actions gate harvest and NPC reports across saves',()=>{
  const {s,world}=setup(),p=world.p;
- for(const id of ['farm','knife','gear','stat']){
+ for(const id of ['farm','gear','stat']){
   const q=s.stages.find(x=>x.id===id);
   p.map=s.ids[q.place];p.story={id,status:'active',count:0,items:[]};
   assert.ok(s.lesson());assert.equal(s.target(),null);
@@ -44,4 +47,19 @@ test('practice actions gate harvest and NPC reports across saves',()=>{
   if(id==='farm')assert.ok(s.target());else assert.equal(p.story.count,1);
   assert.equal(p.gear,undefined);
  }
+});
+
+test('the dagger lesson waits for manual equip after re-entry',()=>{
+ const {s,world}=setup(),p=world.p;
+ p.map=s.ids.village;p.story={id:'knife',status:'ready',count:0,items:[]};
+ s.accept(true);
+ const uid=p.story.knifeUid;
+ assert.ok(uid);assert.equal(p.gear.inventory.length,1);
+ s.practice('knife');
+ world.p=JSON.parse(JSON.stringify(p));s.arrive();
+ assert.ok(s.lesson());assert.equal(world.p.story.count,0);
+ assert.equal(world.p.story.knifeUid,uid);assert.equal(world.p.gear.inventory.length,1);
+ assert.ok(s.wearKnife(uid));
+ assert.equal(s.lesson(),undefined);
+ assert.equal(world.p.story.count,1);assert.equal(world.p.gear.equipped.blade,uid);
 });
