@@ -44,9 +44,9 @@ const StoryTutorial=(()=>{
   const progress=a.count+' / '+q.total;
   if(a.status==='ready'||a.count>=q.total){
    const near=Math.abs(p.x-marker)<=134;
-   const who=q.npc;
+   const who=q.npc,particle=(who.charCodeAt(who.length-1)-0xac00)%28?'과':'와';
    return [near?'talk':marker>p.x?'right':'left',near?
-    (Story.soloLabel()||(a.status==='ready'?who+'와 대화':'완료하기')):'',marker,GROUND-230]
+    (Story.soloLabel()||(a.status==='ready'?who+particle+' 대화':'완료하기')):'',near?null:marker,GROUND-230]
   }
   const target=Story.target();
   if(target){
@@ -57,7 +57,7 @@ const StoryTutorial=(()=>{
   if(q.goal==='물약')return ['potion','물약 마시기',null,null,progress];
   if(q.goal==='돌'||q.goal==='처치'){
    let target;
-   for(const m of mobs)if(m.storyMob&&m.alive&&(!target||Math.abs(m.x-p.x)<Math.abs(target.x-p.x)))target=m;
+   for(const m of mobs)if(m.storyMob&&m.source==='story'&&m.alive&&(!target||Math.abs(m.x-p.x)<Math.abs(target.x-p.x)))target=m;
    if(!target)return;
    const rock=q.goal==='돌';
    return [rock?'rock':'basic',rock?'돌 던지기로 처치':'기본 공격으로 사냥',target.x,target.y-138,progress]
@@ -69,7 +69,8 @@ const StoryTutorial=(()=>{
   const dx=x-p.x;
   // Same camera rounding as draw(). Switch anchors on this frame, with no interpolation.
   const cx=(onPortal?x:p.x)-left;
-  const cy=onPortal?y:p.y-124*fieldArtScale.player-55;
+  const scale=MAPS[p.map]?.interior?.actorScale??1;
+  const cy=onPortal?y-(scale>1?100:0):p.y-124*fieldArtScale.player*scale-55;
   const angle=onPortal?0:Math.abs(dx)>28?-Math.sign(dx)*Math.PI/2:
     (y!=null&&y<p.y-175?Math.PI:0);
   ctx.save();

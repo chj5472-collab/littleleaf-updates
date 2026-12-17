@@ -70,7 +70,7 @@ const Story=(()=>{
  }
  function exit(){
   // The yard has a physical house door, not a right-edge quest portal.
-  if(MAPS[p.map]?.yard&&!StoryPrologue.outside())return;
+  if(MAPS[p.map]?.yard)return StoryPrologue.outside()?ids[ElinaYard.door.to]:undefined;
   if(!current())return;
   if(get().status==='done')return JOB_GATE;
   if(!match())return destination();
@@ -200,6 +200,10 @@ const Story=(()=>{
   if(!match()||!m.storyMob||m.source==='debug'||get().status!=='active')return;
   const q=current();
   if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'&&p.skills.rock))progress();
+  else if(get().count<q.total){
+   if(q.id==='grass')hint('기본 공격으로 마지막 타격을 해야 해요.');
+   if(q.goal==='돌')hint(p.skills.rock?'돌 던지기로 마지막 타격을 해야 해요.':'스킬창에서 돌 던지기를 먼저 배워 주세요.');
+  }
   if(q.goal==='돌')p.mp=maxMP();
   mobs=mobs.filter(x=>x!==m);
   if(get().count+mobs.filter(x=>x.storyMob&&x.source==='story'&&x.alive).length<q.total)summon(p.x<WORLD/2?WORLD-300:640,q.id==='boss','story');
@@ -207,6 +211,7 @@ const Story=(()=>{
  }
  function talk(){
   if(!started||menuOpen||Story.paused)return;
+  if(StoryPrologue.outside())return hint('오른쪽 집 문 앞에서 '+(keyName(bindings.dropThrough)||'↓')+' 키를 누르세요.');
   if(!match()||get().status==='done')return hint('포탈 앞에서 '+keyName(bindings.dropThrough)+' 키로 이동하세요.');
   const pt=target(),a=get(),q=current();
   if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){progress();return}
@@ -238,7 +243,8 @@ const Story=(()=>{
   if((a.status==='ready'||a.count>=q.total)&&soloLabel())return soloLabel()+' · '+talkKey;
   if(a.status==='ready'||a.count>=q.total)return q.npc+' · '+talkKey+(a.status==='ready'?' 대화':' 완료');
   const k={처치:'basic',돌:'rock',물약:'potion'}[q.goal]||'talk';
-  return q.goal+' · '+(keyName(bindings[k])||'퀵슬롯')+'  '+a.count+' / '+q.total
+  const goal=q.id==='grass'?'기본 공격으로 처치':q.goal==='돌'?'돌 던지기로 처치':q.goal;
+  return goal+' · '+(keyName(bindings[k])||'퀵슬롯')+'  '+a.count+' / '+q.total
  }
  function board(){
   const b=$('questPanel'),q=current();b.hidden=!q;if(!q)return;

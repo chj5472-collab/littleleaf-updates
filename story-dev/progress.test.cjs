@@ -1,8 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function game(){
- const c={keyName:x=>x,bindings:{},p:{skills:{rock:1},coins:0,level:1,x:400,y:574,potions:0},MAPS:[],GROUND:574,WORLD:2000,H:720,JOB_GATE:100,ElinaHome:{},ElinaYard:{scene:['homeYard','yard',0,2000],id:'homeYard'},
+ const c={keyName:x=>x,bindings:{},p:{skills:{rock:1},coins:0,level:1,x:400,y:574,potions:0},MAPS:[],GROUND:574,WORLD:2000,H:720,JOB_GATE:100,ElinaHome:{},ElinaYard:{scene:['homeYard','yard',0,2000],id:'homeYard',door:{to:'home',x:1756}},
  StoryField:{shopFor(){},monsterId(){}},mobs:[],spawn:x=>({x,alive:true}),msg(){},hud(){},save(){},maxMP:()=>100,maxHP:()=>100,xpToNextLevel:()=>101,gainXP(n){c.xp+=n},xp:0,StoryRewards:{show(){}},initializeStats(){},restoreCharacterQuickbar(){},cameraForPlayer:()=>0,cam:0,started:true,menuOpen:false};
- const [s,pro]=vm.runInNewContext(fs.readFileSync(__dirname+'/'+'story.js','utf8')+';[Story,StoryPrologue]',c);
+ const [s,pro]=vm.runInNewContext(fs.readFileSync(__dirname+'/story.js','utf8')+';[Story,StoryPrologue]',c);
  s.register(c.MAPS);pro.connect({mapId:'homeYard',spawn:{x:456,y:574},door:{x:1756,y:574},tree:{x:470,y:430}});
  c.loadMap=i=>{c.p.map=i;c.WORLD=c.MAPS[i].width;s.arrive()};
  c.reload=()=>{c.p=JSON.parse(JSON.stringify(c.p));s.restore();s.arrive()};
@@ -11,7 +11,7 @@ function game(){
 test('reset and return respect the yard until entry',()=>{
  const c=game(),s=c.s;s.jump('dream',true);c.reload();assert(c.pro.outside());assert.equal(c.p.story.prologue,'wake');
  c.p.story.prologue='walk';c.loadMap(s.ids.village);assert.equal(s.destination(),s.ids.homeYard);
- c.loadMap(s.destination());assert(c.pro.outside());c.p.story.prologue='inside';assert.equal(s.destination(),s.ids.home);
+ c.loadMap(s.destination());assert(c.pro.outside());assert.equal(s.exit(),s.ids.home);c.p.story.prologue='inside';assert.equal(s.destination(),s.ids.home);
  s.jump('dream');assert.equal(c.p.map,s.ids.home);
 });
 test('debug mobs cannot consume the final story spawn',()=>{
@@ -40,4 +40,28 @@ test('24 quests with reloads, one reward per quest, no replay or forced grants',
  assert.equal(s.stages.length,24);assert.equal(s.exit(),c.JOB_GATE);assert.equal(c.xp,909);assert.equal(c.p.gear,undefined);
  s.jump('dream');s.accept();s.complete();assert.equal(c.p.coins,coins);assert.equal(c.xp,909);
  const fresh=game();fresh.s.jump('knife');fresh.s.complete(true);assert.equal(fresh.p.coins,0);assert(!fresh.p.story.history.knife);
+});
+
+function tutorial(c){
+ const make=()=>({setAttribute(){},children:[{},{},{},{}]});
+ const guide=make();
+ Object.assign(c,{Story:c.s,StoryPrologue:c.pro,window:{},document:{createElement:()=>make(),body:{append(el){if(el.id==='leaf-guide')guide.panel=el}}},
+  bindings:{talk:'Space',dropThrough:'Down',basic:'X',rock:'Z'},controlOnKey:k=>Object.keys(c.bindings).find(id=>c.bindings[id]===k),
+  W:1280,fieldArtScale:{player:.85},time:0,ctx:new Proxy({translate:(x,y)=>{guide.anchor=[x,y]},rotate:r=>{guide.angle=r}},{get:(o,k)=>o[k]??(()=>{})})});
+ const t=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/tutorial.js','utf8')+';StoryTutorial',c);
+ return ()=>{t.frame();return guide.panel.hidden?null:guide.panel.children.slice(1,3).map(x=>x.textContent)};
+}
+test('guide distinguishes a house door from the F8 return point',()=>{
+ const c=game(),frame=tutorial(c);c.s.jump('dream',true);c.p.story.prologue='walk';c.p.x=1756;
+ assert.deepEqual(frame(),['Down','엘리나의 집 입장']);
+ c.p.x-=140;assert.equal(frame(),null);
+ c.loadMap(c.s.ids.home);c.p.x=c.s.marker();assert.deepEqual(frame(),['Space','엘리나와 대화']);
+});
+test('guide ignores practice monsters and explains which attack counts',()=>{
+ const c=game(),frame=tutorial(c);c.s.jump('stone');c.s.accept();c.p.skills.rock=1;
+ c.s.summon(c.p.x+1);c.mobs=c.mobs.filter(m=>m.source==='debug');assert.equal(frame(),null);
+ c.s.summon(725,false,'story');assert.deepEqual(frame(),['Z','돌 던지기로 처치']);
+ const hints=[];c.msg=x=>hints.push(x);c.s.killed(c.mobs.at(-1),'basic');
+ assert.equal(c.p.story.count,0);assert.match(hints.at(-1),/돌 던지기/);
+ c.s.jump('grass');c.s.accept();c.s.killed(c.mobs[0],'rock');assert.match(hints.at(-1),/기본 공격/);
 });
