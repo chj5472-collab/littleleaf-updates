@@ -48,7 +48,7 @@ const Story=(()=>{
  });
  let npcX=null,showNpc=true;
  const shopAt=(x=p.x,y=p.y)=>StoryField.shopAt(MAPS[p.map]?.shop,x,y);
- const state=(q,items=[])=>({version:1,id:q.id,status:'ready',count:0,items,place:q.place});
+ const state=(q,items=[])=>({version:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{}});
  function restore(){
   if(!get())return;
   if(!current())p.story=state(stages[0]);
@@ -104,16 +104,42 @@ const Story=(()=>{
   if(q.goal==='물약'){p.potions=Math.max(1,p.potions);p.hp=Math.max(1,maxHP()-20)}
   populate();save();hud();if(!quiet)hint(q.npc+'  ·  '+q.line)
  }
+ // Split each level's XP budget across its quests, including integer remainders.
+ function reward(q=current()){
+  if(!q)return null;
+  const group=stages.filter(t=>t.lv===q.lv),i=group.indexOf(q);
+  const portion=n=>Math.floor(xpToNextLevel(q.lv)*n/group.length);
+  return {xp:q.id==='gate'?0:portion(i+1)-portion(i),coins:5*q.lv,
+   item:q.id==='knife'?'story.knife':null}
+ }
  function complete(force=false){
   const a=get(),q=current();
   if(!match()||!q||a.status==='done'||(!force&&(a.status!=='active'||a.count<q.total)))return;
+  const history=a.history??{},next=stages[stages.indexOf(q)+1];
+  const grant=!force&&!history[q.id]?reward(q):null;
+  if(grant)history[q.id]={xp:grant.xp,coins:grant.coins};
   if(q.goal==='별꽃'||q.goal==='검은 잎')a.items=[...new Set([...a.items,q.goal])];
-  const next=stages[stages.indexOf(q)+1];
-  if(!next){a.status='done';save();hud();hint('1차 전직을 시작할 수 있어요.');return}
-  if(p.level<next.lv){p.level=next.lv;p.xp=0;p.hp=maxHP();p.mp=maxMP();leafSound.play('portal')}
-  p.story={...state(next,a.items),place:locations()};mobs=mobs.filter(m=>!m.storyMob);
-  if(q.id==='farewell')p.story.loss=true;
-  save();hud();hint(match()?next.npc+'에게 말을 걸어 주세요.':MAPS[ids[next.place]].name)
+  if(next)p.story={...state(next,a.items),place:locations(),history};
+  else {a.status='done';a.history=history}
+  if(a.loss||q.id==='farewell')p.story.loss=true;
+  mobs=mobs.filter(m=>!m.storyMob);
+  // gainXP saves, so advance the quest and post the coin receipt first.
+  if(grant){
+   p.coins=(p.coins??0)+grant.coins;
+   if(grant.xp)gainXP(grant.xp);
+  }
+  // Older saves, stage jumps and forced progression may lack previous XP.
+  if(next&&p.level<next.lv){p.level=next.lv;p.xp=0;p.hp=maxHP();p.mp=maxMP()}
+  save();hud();
+  if(grant)StoryRewards.show(q,grant);
+  else hint(force?'강제 완료 · 보상 없음':'이미 받은 보상입니다.')
+ }
+ function restart(){
+  const a=get(),q=current();
+  if(!q||p.job||a.status==='done')return;
+  const yard=!!a.prologue&&q.id==='dream';
+  p.story={...state(q,a.items),history:a.history??{},loss:!!a.loss};
+  loadMap(yard?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
  function target(){
   let a=get(),q=current();
@@ -125,9 +151,9 @@ const Story=(()=>{
   get().count++;save();hud();if(get().count===current().total)hint('목표 달성 · '+current().npc+'에게 돌아가세요.')
  }
  function killed(m,kind){
-  if(!match()||!m.storyMob||get().status!=='active')return;
+  if(!match()||!m.storyMob||m.source==='debug'||get().status!=='active')return;
   const q=current();
-  if(q.goal==='처치'||q.goal==='돌'&&kind==='rock')progress();
+  if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'))progress();
   if(q.goal==='돌')p.mp=maxMP();
   mobs=mobs.filter(x=>x!==m);
   if(get().count+mobs.filter(x=>x.storyMob&&x.alive).length<q.total)summon(p.x<WORLD/2?WORLD-300:640,q.id==='boss','story');
@@ -208,7 +234,7 @@ const Story=(()=>{
     ctx.save();ctx.font='600 34px system-ui';ctx.textAlign='center';
     ctx.strokeStyle='#573411';ctx.lineWidth=4;ctx.strokeText(mark,x,GROUND-178);ctx.restore()
    }
-   text(ctx,mark,x,GROUND-178,34,get().status==='active'&&get().count<q.total?'#f4f1dd':'#ffe451');
+   text(ctx,mark,x,GROUND-178,34,get().status==='active'&&get().count<q.total?'#bbc1c6':get().status==='ready'?'#ffe451':'#78ff91');
    round(ctx,x-78,GROUND-162,156,31,9,'#182e31ec');text(ctx,q.npc+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-141,16,'#fff6b6')}
   }
   let pt=target();
@@ -242,13 +268,13 @@ const Story=(()=>{
  }
  function jump(id){
   const q=stages.find(a=>a.id===id);if(!q||p.job)return;
-  p.story=state(q);p.level=q.lv;p.xp=0;
+  p.story={...state(q),history:get()?.history??{}};p.level=q.lv;p.xp=0;
   
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();loadMap(ids[q.place]);save();hud()
  }
  return {register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
-  shopAt,monsters:StoryField.monsters,
+  restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
   replay(){converse(true)},paused:false,lines:false,god:false}
@@ -290,7 +316,7 @@ const StoryPrologue=(()=>{
   if(!outside()||a.prologue!=='wake'||action||p.vy)return;
   const {spawn,door}=site;
   StoryEvents.play([
-   {type:'fade',opacity:1,ms:1},{type:'focus',x:spawn.x,y:spawn.y-84,zoom:1.38,ms:50},
+   {type:'fade',opacity:1,ms:1},{type:'focus',x:spawn.x,y:H,zoom:1.38,ms:50},
    {type:'fade',opacity:0,ms:900},{type:'wait',ms:350},
    {type:'say',who:'player',line:'…꿈이었나?'},
    {type:'say',who:'player',line:'분명 여기, 손바닥에 잎이 하나 떨어졌는데…'},

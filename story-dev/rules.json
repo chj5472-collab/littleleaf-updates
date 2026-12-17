@@ -52,7 +52,7 @@
   [
     "game.js",
     "const PORTAL_X=430;",
-    "Story.register(MAPS);\nconst PORTAL_X=430;"
+    "Story.register(MAPS);StoryPrologue.connect(ElinaYard.site);\nconst PORTAL_X=430;"
   ],
   [
     "game.js",
@@ -268,5 +268,10 @@
     "game.js",
     "text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');",
     "if(!currentMap.yard)text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');"
+  ],
+  [
+    "audio.js",
+    "const sounds={swing1:",
+    "const sounds={questDone:[72,76,79,84,88],swing1:"
   ]
 ]

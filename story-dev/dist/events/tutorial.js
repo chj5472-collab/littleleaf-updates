@@ -94,3 +94,28 @@ const StoryTutorial=(()=>{
  return {frame,direct,toggle,enabled:()=>enabled,hide:()=>{customGuide=null;panel.hidden=true;last=''}};
 })();
 window.leafGuideReady=true;
+
+const StoryRewards=(()=>{
+ const note=document.createElement('aside');
+ note.id='leaf-receipt';note.hidden=true;note.setAttribute('role','status');
+ note.innerHTML='<strong>QUEST COMPLETE</strong><span></span><b></b>';
+ document.body.append(note);
+ let timer;
+ function show(q,r){
+  clearTimeout(timer);
+  note.querySelector('span').textContent=q.title;
+  note.querySelector('b').textContent=(r.xp?'EXP +'+r.xp+'　·　':'')+'코인 +'+r.coins;
+  note.querySelectorAll('i').forEach(n=>n.remove());
+  for(let i=0;i<16;i++){
+   const leaf=document.createElement('i'),side=i%2?1:-1;
+   leaf.style.cssText='--dx:'+side*(110+(i*31)%146)+'px;--dy:'+((i*43)%128-66)+'px;--spin:'+side*(100+i*22)+'deg;animation-delay:'+(i%5)*50+'ms';
+   note.append(leaf);
+  }
+  note.hidden=false;
+  note.getAnimations().forEach(a=>a.cancel());
+  note.animate([{opacity:0,transform:'translate(-50%,12px) scale(.88)'},{opacity:1,transform:'translate(-50%,0)',offset:.13},{opacity:1,offset:.78},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:2100,fill:'forwards'});
+  leafSound.play('questDone');
+  timer=setTimeout(()=>note.hidden=true,2100);
+ }
+ return {show};
+})();

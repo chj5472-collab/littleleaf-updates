@@ -14,8 +14,16 @@ body.ls-playing #game>*:not(#world),body.ls-playing #lab-badge{visibility:hidden
 .ls-leaf{position:absolute;color:#89c437;pointer-events:none}
 #leaf-scene button{position:absolute;cursor:pointer;color:inherit;outline:none;font-family:inherit;background:none}
 #leaf-scene .ls-skip{top:1.4%;right:3%;font-size:.67em;border:0;color:#ffe599;z-index:3;padding:.55em}
-#leaf-scene .ls-caption{display:grid;place-items:center;gap:.5em;bottom:6%;left:0;width:100%;border:0;background:linear-gradient(90deg,transparent,#102218f5 20%,#102218f5 80%,transparent);padding:1em 8%;font-size:1em;text-shadow:0 2px 3px #001605;word-break:keep-all}
+#leaf-scene .ls-caption{display:grid;place-items:center;gap:.28em;bottom:1%;left:0;width:100%;border:0;background:linear-gradient(90deg,transparent,#102218f5 20%,#102218f5 80%,transparent);padding:.62em 8%;font-size:1em;text-shadow:0 2px 3px #001605;word-break:keep-all}
 .ls-caption b{color:#ffdd8c;font-size:.85em}
 .ls-caption small{color:#cfe59c;font-size:.63em}
 @media(max-width:850px){#leaf-guide{font-size:13px;top:16%;max-width:94vw;white-space:normal;word-break:keep-all}#leaf-guide b{white-space:nowrap}}
 @media(max-aspect-ratio:1/1){#leaf-guide{top:37%}}
+#leaf-receipt{position:fixed;pointer-events:none;z-index:1000;top:10%;left:50%;transform:translateX(-50%);text-align:center;color:#fff7d4;font:600 clamp(13px,1.35vw,20px)/1.45 system-ui;width:min(470px,80vw);padding:10px 0;text-shadow:0 2px 3px #141307;background:linear-gradient(90deg,transparent,#0b302af5 23%,#0b302af5 77%,transparent)}
+#leaf-receipt::before,#leaf-receipt::after{content:"";display:block;height:2px;background:linear-gradient(90deg,transparent,#dbab47,#fff2ab,#dbab47,transparent)}
+#leaf-receipt strong{display:block;color:#ffdf83;font:700 clamp(18px,2.1vw,30px)/1.45 Georgia,serif;letter-spacing:.12em}
+#leaf-receipt b{display:block;color:#ffe395;font-size:.86em;padding:3px 0 9px}
+#leaf-receipt i{position:absolute;left:50%;top:45%;width:13px;height:7px;border-radius:98% 0;background:linear-gradient(30deg,#b87916,#fff7b2);box-shadow:0 0 7px #ffca4680;animation:quest-gold 1.45s ease-out both}
+@keyframes quest-gold{0%{opacity:0}22%{opacity:1}65%{transform:translate(var(--dx),var(--dy)) rotate(var(--spin))}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 60px)) rotate(410deg)}}
+body:has(#leaf-receipt:not([hidden])) #leaf-guide{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#leaf-receipt i{display:none}}
