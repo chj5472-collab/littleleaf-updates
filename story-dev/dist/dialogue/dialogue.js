@@ -111,7 +111,15 @@ const StoryDialogue=(()=>{
  function open(q,mode,finish,guide){
   if(job||Story.paused||!started)return;
   const choice=mode==='offer'&&(q.id==='meal'||(q.total>0&&!['rage','ash','boss'].includes(q.id)));
-  const lines=mode==='report'?[q.id==='flower'?'@'+reports.flower:reports[q.id]||'잘했어.']:mode==='guide'?[guide]:story[q.id]||[q.line];
+  const outsideDream=q.id==='dream'&&['inside','entered'].includes(p.story?.prologue);
+  const lines=outsideDream&&mode!=='guide'?[
+   '어서 와. 머리에 풀잎이 다 붙었잖니.\n이리 와 봐, 떼어 줄게.',
+   '@아주머니, 혹시 저 나무에서 빛나는 잎이 떨어지는 거 보셨어요?',
+   '빛나는 잎? 글쎄… 무슨 꿈을 꿨니?',
+   '@하늘을 다 덮을 만큼 커다란 나무였어요.\n거기서 떨어진 잎이 손에 닿자마자 눈이 떠졌어요.',
+   '그래서 빈손을 그렇게 꼭 쥐고 있었구나.',
+   '자, 손 좀 펴 봐. 따끈한 빵을 쥐여 줄 테니.\n다 먹고 마을로 나오렴.'
+  ]:mode==='report'?[q.id==='flower'?'@'+reports.flower:reports[q.id]||'잘했어.']:mode==='guide'?[guide]:story[q.id]||[q.line];
   job={q,lines,choice,finish};index=0;
   clearHeldInputs();Story.paused=true;document.body.classList.add('leaf-reading');
   box.showModal();show()

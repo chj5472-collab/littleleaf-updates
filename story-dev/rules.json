@@ -237,7 +237,7 @@
   [
     "game.js",
     "  draw(); Story.debug();",
-    "  draw(); Story.debug(); StoryTutorial.frame();"
+    "  StoryPrologue.tick(); draw(); Story.debug(); StoryTutorial.frame();"
   ],
   [
     "game.js",
@@ -248,5 +248,15 @@
     "game.js",
     "function loadMap(index,fromRight=false,testVisit=null){",
     "function loadMap(index,fromRight=false,testVisit=null){\n if(window.leafGuideReady)StoryTutorial.hide();"
+  ],
+  [
+    "game.js",
+    " const nearRight=Math.abs(p.x-(WORLD-150))<140;",
+    " if(StoryPrologue.enter())return true;\n const nearRight=Math.abs(p.x-(WORLD-150))<140;"
+  ],
+  [
+    "game.js",
+    "portals.push(WORLD-150);",
+    "portals.push(StoryPrologue.doorX());"
   ]
 ]

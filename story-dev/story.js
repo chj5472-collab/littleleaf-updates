@@ -53,7 +53,7 @@ const Story=(()=>{
   if(ids[get().place]!==undefined)p.map=ids[get().place];
  }
  let newDream=false;
- function start(){p.story=state(stages[0]);newDream=true;loadMap(ids.home)}
+ function start(){p.story=state(stages[0]);newDream=true;loadMap(StoryPrologue.begin(p.story))}
  function greet(){
   if(!newDream)return;
   newDream=false;
@@ -87,7 +87,7 @@ const Story=(()=>{
  function arrive(){
   if(get())get().place=locations()||null;
   npcX=null;showNpc=true;
-  if(here())populate()
+  if(here()){populate();StoryPrologue.arrive()}
  }
  function accept(quiet=false){
   if(!match()||get().status!=='ready')return;
@@ -151,6 +151,7 @@ const Story=(()=>{
  }
  function instruction(){
   const a=get(),q=current();
+  if(StoryPrologue.outside())return '엘리나의 집에 들어가기';
   if(a.status==='done'||!match())return '목적지 · '+(MAPS[exit()]?.name||'갈림길');
   const talkKey=keyName(bindings.talk)||'대화';
   if(a.status==='ready'||a.count>=q.total)return q.npc+' · '+talkKey+(a.status==='ready'?' 대화':' 완료');
@@ -207,7 +208,7 @@ const Story=(()=>{
   let pt=target();
   if(pt){let [x,y]=pt;ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
   const next=exit();
-  if(next!=null){
+  if(next!=null&&!StoryPrologue.outside()){
    if(interior)interior.door(ctx,WORLD-150,MAPS[next].name);
    else drawTravelPortal(WORLD-150,MAPS[next].name,'다음 지역')
   }
@@ -234,9 +235,75 @@ const Story=(()=>{
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();loadMap(ids[q.place]);save();hud()
  }
- return {register,restore,arrive,here,current,match,marker,board,target,start,greet,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
   replay(){converse(true)},paused:false,lines:false,god:false}
+})();
+
+// Optional exterior. Registration alone never moves a pre-existing character.
+const StoryPrologue=(()=>{
+ let site=null;
+ function connect({mapId,spawn,door,tree}){
+  const map=MAPS[Story.ids[mapId]];
+  if(!map||map.storyId!==mapId||mapId==='home')throw Error('외부 맵 ID 확인 필요');
+  for(const point of [spawn,door,tree]){
+   if(!point||!Number.isFinite(point.x)||point.x<0||point.x>map.width||
+      !Number.isFinite(point.y)||point.y<0||point.y>H)throw Error('프롤로그 좌표 확인 필요');
+  }
+  if(spawn.y!==GROUND||door.y!==GROUND)throw Error('시작점과 문은 평지의 발 좌표로 지정하세요.');
+  site={mapId,spawn:{...spawn},door:{...door},tree:{...tree}};
+ }
+ function begin(a){
+  if(!site)return Story.ids.home;
+  a.prologue='wake';a.place=site.mapId;
+  return Story.ids[site.mapId];
+ }
+ function outside(){
+  return !!site&&p.story?.id==='dream'&&['wake','walk'].includes(p.story.prologue)&&p.map===Story.ids[site.mapId];
+ }
+ function arrive(){
+  if(!outside())return;
+  p.x=site.spawn.x;p.y=site.spawn.y;p.dir=site.door.x>=p.x?1:-1;cam=cameraForPlayer();
+ }
+ function tick(){
+  if(!started||window.leafLoading||menuOpen||Story.paused||p.story?.id!=='dream')return;
+  const a=p.story;
+  if(a.prologue==='inside'&&p.map===Story.ids.home){
+   Story.converse();
+   if(StoryDialogue.active()){a.prologue='entered';save()}
+   return;
+  }
+  if(!outside()||a.prologue!=='wake'||action||p.vy)return;
+  const {spawn,door}=site;
+  StoryEvents.play([
+   {type:'fade',opacity:1,ms:1},{type:'focus',x:spawn.x,y:spawn.y-84,zoom:1.38,ms:50},
+   {type:'fade',opacity:0,ms:900},{type:'wait',ms:350},
+   {type:'say',who:'player',line:'…꿈이었나?'},
+   {type:'say',who:'player',line:'분명 여기, 손바닥에 잎이 하나 떨어졌는데…'},
+   {type:'say',who:'???',line:custom.name+'! 거기서 또 잠든 거니? 아침 먹으러 들어오렴!'},
+   {type:'face',dir:door.x>=spawn.x?1:-1},
+   {type:'focus',x:door.x,y:door.y-110,zoom:1.1,ms:900},
+   {type:'say',who:'player',line:'아주머니가 부르시네. 얼른 들어가야겠다.'},
+   {type:'focus',x:spawn.x,zoom:1,ms:750}
+  ]).then(result=>{
+   if((result==='complete'||result==='skip')&&p.story===a&&outside()){
+    a.prologue='walk';save();hud();
+   }
+  });
+ }
+ function enter(){
+  if(!outside())return false;
+  const a=p.story,{door,tree}=site;
+  if(a.prologue!=='walk'||Story.paused||Math.abs(p.x-door.x)>=140||Math.abs(p.y-door.y)>20)return true;
+  StoryEvents.play([{type:'focus',x:tree.x,y:tree.y-115,zoom:1.3,ms:800},
+    {type:'leaf',x:tree.x,y:tree.y,ms:2250},{type:'fade',opacity:1,ms:450}]).then(result=>{
+   if((result==='complete'||result==='skip')&&p.story===a&&outside()){
+    a.prologue='inside';loadMap(Story.ids.home);hud();
+   }
+  });
+  return true;
+ }
+ return {connect,begin,arrive,tick,enter,outside,doorX:()=>outside()?site.door.x:WORLD-150};
 })();

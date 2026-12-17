@@ -33,7 +33,7 @@ const StoryTutorial=(()=>{
   if(!q||!Story.here())return;
   const exit=Story.exit();
   if(exit!=null){
-   const goal=WORLD-150,dest=MAPS[exit].name;
+   const goal=StoryPrologue.doorX(),dest=MAPS[exit].name;
    const near=Math.abs(p.x-goal)<140&&Math.abs(p.y-GROUND)<=20;
    return [near?'dropThrough':goal>p.x?'right':'left',dest+' 입장',goal,GROUND-212,'',true];
   }
