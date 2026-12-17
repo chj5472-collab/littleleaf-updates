@@ -16,6 +16,7 @@ async function verify(executablePath) {
   await page.locator('[data-gender="male"]').click();
   await page.locator('#newCharacterName').fill('단궁검증');
   await page.locator('#createCharacter').click();
+  await require('./test-opening.cjs')(page,'male',false);
   await page.waitForFunction(() => started && characterCreated && !window.leafLoading);
   for (const gender of ['male', 'female']) {
    await page.evaluate(gender => {

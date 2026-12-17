@@ -44,7 +44,19 @@ Copy-Item automation/test-yokai-installed.cjs game/desktop/test-yokai-installed.
 Copy-Item automation/test-shadow-archer-installed.cjs game/desktop/test-shadow-archer-installed.cjs
 Copy-Item automation/test-blade-dancer-installed.cjs game/desktop/test-blade-dancer-installed.cjs
 Copy-Item automation/test-druid-audio.cjs game/desktop/test-druid-audio.cjs
+Copy-Item automation/test-opening.cjs game/desktop/test-opening.cjs
 Copy-Item overlay/* game/ -Recurse -Force
+# Restore the two MP4s from transfer parts before checking their complete SHA-256 hashes.
+New-Item -ItemType Directory -Path game/dist/assets/opening -Force | Out-Null
+foreach ($gender in @('male', 'female')) {
+    $dest = [IO.File]::Create((Join-Path $PWD "game/dist/assets/opening/$gender.mp4"))
+    try {
+        foreach ($part in (Get-ChildItem "opening-media/$gender.mp4.*" -File | Sort-Object Name)) {
+            $source = $part.OpenRead()
+            try { $source.CopyTo($dest) } finally { $source.Dispose() }
+        }
+    } finally { $dest.Dispose() }
+}
 $jobs = (Resolve-Path 'game/dist/jobs-data.js').Path
 $text = [IO.File]::ReadAllText($jobs)
 $old = "qiCycle:{name:'기맥순환',min:40,max:10,type:'passive',icon:'wisdom'"

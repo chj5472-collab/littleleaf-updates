@@ -75,6 +75,7 @@ const leafSound=(()=>{
   fieldSource.start();
  }
  function tick(){
+  if(theme==='opening')return;
   if(ctx.state!=='running'||document.hidden||!prefs.music){stopFieldMusic();return;}
   if(fieldTracks[theme]){playFieldMusic(fieldTracks[theme]);return;}
   const [melody,bass,beat]=tunes[theme]??[titleMelody,null,.31];
@@ -1481,11 +1482,16 @@ const leafSound=(()=>{
  }
  function setTheme(index,job){
   fieldTheme=fieldTracks[job]?job:index===2||index===4?'night':index>=5?'training':'forest';
-  if(theme!=='title')switchTheme(fieldTheme);
+  if(theme!=='title'&&theme!=='opening')switchTheme(fieldTheme);
  }
  function startTitle(){
   switchTheme('title');
   start();
+ }
+ function startOpening(clip){
+  start();
+  switchTheme('opening');
+  clip.volume=.65*prefs.master*prefs.music/100;
  }
  function leaveTitle(){
   switchTheme(fieldTheme);
@@ -1564,6 +1570,6 @@ const leafSound=(()=>{
   const source=ctx.createBufferSource();source.buffer=zeroBuffer;source.connect(effects);
   source.start(0,a.elapsed);zeroTrack={cast:a,source,origin:ctx.currentTime-a.elapsed};
  }
- return {enableCutinAudio,start,play,prepareZero,syncZero,setTheme,wireSettings,startTitle,leaveTitle,stopBarrage,musicEnabled:()=>prefs.music,
+ return {enableCutinAudio,start,play,prepareZero,syncZero,setTheme,wireSettings,startTitle,startOpening,leaveTitle,stopBarrage,musicEnabled:()=>prefs.music,
   setMusic:value=>setPreference('music',value?lastMusic:0),musicPlaying:()=>prefs.music&&ctx?.state==='running'};
 })();

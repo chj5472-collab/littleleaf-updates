@@ -252,6 +252,7 @@ async function verify(executablePath) {
     await page.locator('[data-gender="female"]').click();
     await page.locator('#newCharacterName').fill('설치확인');
     await page.locator('#createCharacter').click();
+  await require('./test-opening.cjs')(page,'female',false);
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('little-leaf-v1'))?.characterCreated);
     await app.close();
     app = null;

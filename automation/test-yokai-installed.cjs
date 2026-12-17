@@ -264,6 +264,7 @@ async function verify(executablePath){
   await page.locator('#titleStart').click();await page.locator('#slotList button').first().click();
   await page.locator('[data-gender="male"]').click();await page.locator('#newCharacterName').fill('요괴술사검증');
   await page.locator('#createCharacter').click();
+  await require('./test-opening.cjs')(page,'male',false);
   await page.waitForFunction(()=>started&&characterCreated&&!window.leafLoading);
   const results=[];
   for(const gender of ['male','female']){

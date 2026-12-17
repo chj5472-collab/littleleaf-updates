@@ -237,7 +237,7 @@
   "dist/assets/redline.webp": "45855fd61f08e9aec4ed65ac1c64073cd705a05b18097d366cb2cf5b4998442b",
   "dist/assets/spiritBomb.webp": "2D7A827DAD7DB3D9950EF53850FF448B93B98E151620789CE03D2C43F0FBC904",
   "dist/assets/twinImpact.webp": "d12d67982db5deca4d5915b063bee83b5201262448fef55cbde35622ca39fa6a",
-  "dist/audio.js": "241abb0320982d3fd2a4cab1672462f3e078ea7d9b845b264142dc163a657a0c",
+  "dist/audio.js": "dacdf602fa6f1b88ddd88f69ff0f658e9353d8667dcfc9e921dde9b7de340935",
   "dist/earth-barrage.js": "0C075268E6DD14A4646A3A37D125C7842FC0C4BE47D72D06631571C35854E60A",
   "dist/elemental-status.js": "4b56025719b48b305d5b00b6d7a0b2cd013fdd4fe675c0ffc3969a2b7b2febe3",
   "dist/fighter.js": "e822380ee7461a88ef21674034e8aa6a7ca078a4724bd3f6431fb1955dcc6cb5",
@@ -1294,5 +1294,8 @@
   "dist/assets/water/enbu-inferno-6.webp": "170ac5c4c92d1a10d91c4648cd3ab341f3f24f6b0e78ecff643d66b7b318eaf8",
   "dist/assets/water/enbu-inferno-7.webp": "4b9e9e4461a6a320a2749e28ed038cc94c2c41365b82834405c0f5efd860de1b",
   "dist/assets/water/enbu-inferno-8.webp": "fa09b9d9a7c60c8a0c4209a5f5a1b23ef1345261280ed83d7f1eacf2f9dd50e6",
-  "dist/assets/water/enbu-inferno-9.webp": "6b78ada889c9a2a6a4f6165337b5c36dbae2032449b9dec6d6f9b2ff45febb01"
+  "dist/assets/water/enbu-inferno-9.webp": "6b78ada889c9a2a6a4f6165337b5c36dbae2032449b9dec6d6f9b2ff45febb01",
+  "dist/title-screen.js": "f3da8e69d4ad12bc0e4be16fc09a21682fcd237d9c479edbbc2698db1edf6982",
+  "dist/assets/opening/male.mp4": "c969ea777e2cc29fab1329b7240ca171a5c8c5d8a7055e96bc0a86fdfbb328c6",
+  "dist/assets/opening/female.mp4": "7f17f03a940786040e5dd70a6dd283587164ce1c80015d3e10582da631eced16"
 }

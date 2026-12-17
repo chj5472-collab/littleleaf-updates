@@ -103,6 +103,7 @@ async function verify(executablePath){
   await page.locator('[data-gender="male"]').click();
   await page.locator('#newCharacterName').fill('드루이드검증');
   await page.locator('#createCharacter').click();
+  await require('./test-opening.cjs')(page,'male',true);
   await page.waitForFunction(()=>started&&characterCreated&&!window.leafLoading);
   await verifySelectionLayout(app,page);
   const native=await page.evaluate(async()=>{

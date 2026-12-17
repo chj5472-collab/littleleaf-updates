@@ -29,6 +29,7 @@ async function verify(executablePath){
   await page.locator('[data-gender="female"]').click();
   await page.locator('#newCharacterName').fill('연결광선검증');
   await page.locator('#createCharacter').click();
+  await require('./test-opening.cjs')(page,'female',false);
   await page.waitForFunction(()=>started&&characterCreated&&!window.leafLoading);
   await page.evaluate(()=>{
    p.job='mage';p.secondJob='druid';p.level=60;p.equipment={weapon:'staff',armor:true};p.jobSkills={};
