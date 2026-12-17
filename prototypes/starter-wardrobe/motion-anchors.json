@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "source": "1c6ada1d69ff99234bb16b41c20850c60b2451c9",
+  "coordinates": "frame-local px, top left, right +X, down +Y, right-facing, clockwise radians, zero-based frame",
+  "composite": {
+    "cell": [560, 520],
+    "root": [280, 472]
+  },
+  "motions": {
+    "idle": {
+      "cell": [400, 400],
+      "root": [200, 380],
+      "sheet": [2400, 400],
+      "count": 6,
+      "artHeight": {
+        "male": 338,
+        "female": 334
+      },
+      "male": [
+        {"k":0,"scale":1,"brow":[196,98],"hatRad":0,"cape":[174,152],"shoulder":[182,182],"shoulderRad":0.192,"shirtCenter":[197.692,204.081],"pantsCenter":[195.586,286.105],"gripZone":[172.715,265.488],"freeHandZone":null,"guard":[183.1,271.5],"bladeRad":0.5248,"bladeLength":63.8,"bootTops":[[182,314,0],[202,314,0]]},
+        {"k":1,"scale":1,"brow":[196,98],"hatRad":0,"cape":[174,152],"shoulder":[182,182],"shoulderRad":0.192,"shirtCenter":[198.158,205.05],"pantsCenter":[194.691,286.89],"gripZone":[172.622,265.675],"freeHandZone":null,"guard":[183,271.7],"bladeRad":0.526,"bladeLength":63.8,"bootTops":[[182,314,0],[202,314,0]]},
+        {"k":2,"scale":1,"brow":[196,98],"hatRad":0,"cape":[174,152],"shoulder":[182,182],"shoulderRad":0.192,"shirtCenter":[196.949,204.898],"pantsCenter":[192.699,287.567],"gripZone":[172.376,265.883],"freeHandZone":null,"guard":[182.7,272],"bladeRad":0.5349,"bladeLength":63.8,"bootTops":[[182,314,0],[202,314,0]]},
+        {"k":3,"scale":1,"brow":[196,98],"hatRad":0,"cape":[174,152],"shoulder":[182,182],"shoulderRad":0.192,"shirtCenter":[197.01,205.273],"pantsCenter":[195.676,286.95],"gripZone":[172.283,266.072],"freeHandZone":null,"guard":[182.6,272.2],"bladeRad":0.536,"bladeLength":63.8,"bootTops":[[182,314,0],[202,314,0]]},
+        {"k":4,"scale":1,"brow":[196,98],"hatRad":0,"cape":[174,152],"shoulder":[182,182],"shoulderRad":0.192,"shirtCenter":[197.21,205.285],"pantsCenter":[195.185,286.624],"gripZone":[172.485,265.767],"freeHandZone":null,"guard":[182.8,271.9],"bladeRad":0.5364,"bladeLength":63.8,"bootTops":[[182,314,0],[202,314,0]]},
+        {"k":5,"scale":1,"brow":[196,98],"hatRad":0,"cape":[174,152],"shoulder":[182,182],"shoulderRad":0.192,"shirtCenter":[196.42,205.687],"pantsCenter":[193.26,286.112],"gripZone":[172.365,266.003],"freeHandZone":null,"guard":[182.7,272.1],"bladeRad":0.533,"bladeLength":63.8,"bootTops":[[182,314,0],[202,314,0]]}
+      ],
+      "female": [
+        {"k":0,"scale":1,"brow":[198,98],"hatRad":0,"cape":[176,152],"shoulder":[188,176],"shoulderRad":0.175,"shirtCenter":[199.06,200.867],"pantsCenter":[193.607,286.3],"gripZone":[177.935,259.467],"freeHandZone":null,"guard":[187.8,266.3],"bladeRad":0.6058,"bladeLength":64.4,"bootTops":[[182,314,0],[202,314,0]]},
+        {"k":1,"scale":1,"brow":[198,98],"hatRad":0,"cape":[176,152],"shoulder":[188,176],"shoulderRad":0.175,"shirtCenter":[199.913,200.593],"pantsCenter":[195.15,285.593],"gripZone":[178.125,259.283],"freeHandZone":null,"guard":[188,266.1],"bladeRad":0.6042,"bladeLength":64.4,"bootTops":[[182,314,0],[202,314,0]]},
+        {"k":2,"scale":1,"brow":[198,98],"hatRad":0,"cape":[176,152],"shoulder":[188,176],"shoulderRad":0.175,"shirtCenter":[199.415,200.958],"pantsCenter":[193.712,285.544],"gripZone":[178.17,259.118],"freeHandZone":null,"guard":[188,266],"bladeRad":0.6108,"bladeLength":64.4,"bootTops":[[182,314,0],[202,314,0]]},
+        {"k":3,"scale":1,"brow":[198,98],"hatRad":0,"cape":[176,152],"shoulder":[188,176],"shoulderRad":0.175,"shirtCenter":[200.111,200.846],"pantsCenter":[195.659,285.197],"gripZone":[178.38,258.803],"freeHandZone":null,"guard":[188.2,265.7],"bladeRad":0.6123,"bladeLength":64.4,"bootTops":[[182,314,0],[202,314,0]]},
+        {"k":4,"scale":1,"brow":[198,98],"hatRad":0,"cape":[176,152],"shoulder":[188,176],"shoulderRad":0.175,"shirtCenter":[199.367,200.897],"pantsCenter":[193.96,286.355],"gripZone":[177.557,259.982],"freeHandZone":null,"guard":[187.5,266.7],"bladeRad":0.5942,"bladeLength":64.4,"bootTops":[[182,314,0],[202,314,0]]},
+        {"k":5,"scale":1,"brow":[198,98],"hatRad":0,"cape":[176,152],"shoulder":[188,176],"shoulderRad":0.175,"shirtCenter":[198.685,200.418],"pantsCenter":[194.384,285.094],"gripZone":[177.589,259.935],"freeHandZone":null,"guard":[187.5,266.7],"bladeRad":0.5989,"bladeLength":64.4,"bootTops":[[182,314,0],[202,314,0]]}
+      ]
+    },
+    "walk": {
+      "cell": [320, 360],
+      "root": [160, 350],
+      "sheet": [1920, 360],
+      "count": 6,
+      "artHeight": {
+        "male": 333,
+        "female": 330
+      },
+      "male": [
+        {"k":0,"scale":1,"brow":[172,72],"hatRad":0.1,"cape":[150,126],"shoulder":[148,154],"shoulderRad":0.175,"shirtCenter":[167.997,176.706],"pantsCenter":[164.335,261.444],"gripZone":[138.417,239.984],"freeHandZone":null,"guard":[148.8,246],"bladeRad":0.5251,"bladeLength":70,"bootTops":[[130,290,0.262],[202,286,-0.454]]},
+        {"k":1,"scale":1,"brow":[166,72],"hatRad":0.09,"cape":[144,126],"shoulder":[156,154],"shoulderRad":0.157,"shirtCenter":[163.33,177.798],"pantsCenter":[168.253,262.26],"gripZone":[151.622,241.825],"freeHandZone":null,"guard":[162.3,247.3],"bladeRad":0.4738,"bladeLength":69.8,"bootTops":[[140,274,1.134],[176,294,0]]},
+        {"k":2,"scale":1,"brow":[166,72],"hatRad":0.06,"cape":[144,126],"shoulder":[154,154],"shoulderRad":0.175,"shirtCenter":[163.721,178.939],"pantsCenter":[158.146,259.047],"gripZone":[147.012,241.068],"freeHandZone":null,"guard":[157.5,246.9],"bladeRad":0.5075,"bladeLength":69,"bootTops":[[138,282,0.489],[152,294,0]]},
+        {"k":3,"scale":1,"brow":[170,72],"hatRad":0.1,"cape":[148,126],"shoulder":[152,154],"shoulderRad":0.209,"shirtCenter":[167.218,178.025],"pantsCenter":[163.431,261.75],"gripZone":[137.229,240.638],"freeHandZone":null,"guard":[147.7,246.5],"bladeRad":0.5104,"bladeLength":67.2,"bootTops":[[124,288,0.279],[202,288,-0.419]]},
+        {"k":4,"scale":1,"brow":[166,72],"hatRad":0.09,"cape":[144,126],"shoulder":[156,154],"shoulderRad":0.157,"shirtCenter":[162.661,179.086],"pantsCenter":[163.536,262.232],"gripZone":[149.569,242.034],"freeHandZone":null,"guard":[160.2,247.6],"bladeRad":0.4823,"bladeLength":68,"bootTops":[[136,274,1.082],[160,294,0]]},
+        {"k":5,"scale":1,"brow":[164,74],"hatRad":0.06,"cape":[142,128],"shoulder":[156,154],"shoulderRad":-0.07,"shirtCenter":[160.217,182.587],"pantsCenter":[164.93,260.816],"gripZone":[160.932,247.204],"freeHandZone":null,"guard":[171.6,252.7],"bladeRad":0.4757,"bladeLength":69.8,"bootTops":[[138,272,1.065],[172,294,0]]}
+      ],
+      "female": [
+        {"k":0,"scale":1,"brow":[190,74],"hatRad":0.1,"cape":[168,128],"shoulder":[174,148],"shoulderRad":0.209,"shirtCenter":[184.483,173.788],"pantsCenter":[179.79,260.389],"gripZone":[157.459,232.353],"freeHandZone":null,"guard":[168.1,237.9],"bladeRad":0.4805,"bladeLength":68,"bootTops":[[142,288,0.262],[214,284,-0.454]]},
+        {"k":1,"scale":1,"brow":[184,74],"hatRad":0.09,"cape":[162,128],"shoulder":[176,148],"shoulderRad":0.14,"shirtCenter":[182.86,173.657],"pantsCenter":[181.835,259.86],"gripZone":[173.126,233.026],"freeHandZone":null,"guard":[184,238.1],"bladeRad":0.4366,"bladeLength":67.1,"bootTops":[[152,272,1.134],[188,292,0]]},
+        {"k":2,"scale":1,"brow":[184,74],"hatRad":0.06,"cape":[162,128],"shoulder":[176,148],"shoulderRad":0.192,"shirtCenter":[183.672,172.855],"pantsCenter":[177.72,257.813],"gripZone":[166.348,230.374],"freeHandZone":null,"guard":[177,235.9],"bladeRad":0.4786,"bladeLength":68.9,"bootTops":[[150,280,0.489],[164,292,0]]},
+        {"k":3,"scale":1,"brow":[188,74],"hatRad":0.1,"cape":[166,128],"shoulder":[178,148],"shoulderRad":0.227,"shirtCenter":[185.237,173.09],"pantsCenter":[177.584,261.292],"gripZone":[157.435,232.309],"freeHandZone":null,"guard":[168,238],"bladeRad":0.4941,"bladeLength":68,"bootTops":[[136,286,0.279],[214,286,-0.419]]},
+        {"k":4,"scale":1,"brow":[184,74],"hatRad":0.09,"cape":[162,128],"shoulder":[178,148],"shoulderRad":0.157,"shirtCenter":[185.461,174.36],"pantsCenter":[183.944,261.597],"gripZone":[171.279,234.609],"freeHandZone":null,"guard":[182,240],"bladeRad":0.4659,"bladeLength":68,"bootTops":[[148,272,1.082],[172,292,0]]},
+        {"k":5,"scale":1,"brow":[182,76],"hatRad":0.06,"cape":[160,130],"shoulder":[176,148],"shoulderRad":0.017,"shirtCenter":[184.467,176.406],"pantsCenter":[184.796,259.399],"gripZone":[178.2,236.705],"freeHandZone":null,"guard":[189.2,241.5],"bladeRad":0.4111,"bladeLength":69.8,"bootTops":[[150,270,1.065],[184,292,0]]}
+      ]
+    },
+    "attack": {
+      "cell": [400, 400],
+      "root": [200, 380],
+      "sheet": [2800, 400],
+      "count": 7,
+      "artHeight": {
+        "male": 310,
+        "female": 310
+      },
+      "male": [
+        {"k":0,"scale":1,"brow":[206,122],"hatRad":0.06,"cape":[184,176],"shoulder":[184,198],"shoulderRad":0.314,"shirtCenter":[202.985,217.587],"pantsCenter":[207.173,293.395],"gripZone":[161.926,273.109],"freeHandZone":[244,252],"guard":[170.2,281.8],"bladeRad":0.81,"bladeLength":65.1,"bootTops":[[160,322,0.384],[234,318,0]]},
+        {"k":1,"scale":1,"brow":[228,130],"hatRad":0.14,"cape":[206,184],"shoulder":[192,198],"shoulderRad":0.785,"shirtCenter":[206.764,223.344],"pantsCenter":[210.436,292.592],"gripZone":[153.265,238.324],"freeHandZone":[262,238],"guard":[143.8,245.7],"bladeRad":2.4796,"bladeLength":69.7,"bootTops":[[156,320,0.419],[242,316,0.105]]},
+        {"k":2,"scale":1,"brow":[214,122],"hatRad":0.05,"cape":[192,176],"shoulder":[194,194],"shoulderRad":1.955,"shirtCenter":[207.819,219.213],"pantsCenter":[207.91,290.092],"gripZone":[148.507,150.498],"freeHandZone":[264,232],"guard":[140.8,141.3],"bladeRad":-2.2682,"bladeLength":59.7,"bootTops":[[156,314,0.524],[244,314,0]]},
+        {"k":3,"scale":1,"brow":[220,132],"hatRad":0.11,"cape":[198,186],"shoulder":[206,198],"shoulderRad":-1.414,"shirtCenter":[204.233,224.662],"pantsCenter":[210.104,289.979],"gripZone":[284.262,195.892],"freeHandZone":[244,238],"guard":[294.6,189.8],"bladeRad":-0.5325,"bladeLength":75.5,"bootTops":[[162,314,0.471],[244,314,0]]},
+        {"k":4,"scale":1,"brow":[240,138],"hatRad":0.19,"cape":[218,192],"shoulder":[232,214],"shoulderRad":-0.855,"shirtCenter":[218.311,227.279],"pantsCenter":[213.372,294.675],"gripZone":[284.308,270.859],"freeHandZone":null,"guard":[293.8,278.2],"bladeRad":0.6583,"bladeLength":71.2,"bootTops":[[160,314,0.489],[246,314,0]]},
+        {"k":5,"scale":1,"brow":[230,134],"hatRad":0.1,"cape":[208,188],"shoulder":[198,196],"shoulderRad":0.14,"shirtCenter":[208.196,218.245],"pantsCenter":[200.18,290.038],"gripZone":[202.95,269.292],"freeHandZone":[260,250],"guard":[212.9,276],"bladeRad":0.5932,"bladeLength":68.4,"bootTops":[[168,316,0.384],[240,316,0]]},
+        {"k":6,"scale":1,"brow":[208,124],"hatRad":0.05,"cape":[186,178],"shoulder":[184,194],"shoulderRad":0.227,"shirtCenter":[205.195,218.648],"pantsCenter":[211.596,291.046],"gripZone":[166.001,273.046],"freeHandZone":[244,252],"guard":[174.1,281.9],"bladeRad":0.8299,"bladeLength":67.9,"bootTops":[[170,318,0.384],[234,318,0]]}
+      ],
+      "female": [
+        {"k":0,"scale":1,"brow":[208,122],"hatRad":0.06,"cape":[186,176],"shoulder":[190,194],"shoulderRad":0.332,"shirtCenter":[206.613,214.445],"pantsCenter":[208.844,292.325],"gripZone":[163.406,269.751],"freeHandZone":[244,252],"guard":[171.4,278.7],"bladeRad":0.8417,"bladeLength":66.5,"bootTops":[[160,322,0.384],[234,318,0]]},
+        {"k":1,"scale":1,"brow":[230,130],"hatRad":0.14,"cape":[208,184],"shoulder":[192,196],"shoulderRad":0.803,"shirtCenter":[206.455,220.043],"pantsCenter":[209.214,290.927],"gripZone":[150.817,235.737],"freeHandZone":[262,238],"guard":[141.5,243.3],"bladeRad":2.4597,"bladeLength":69.7,"bootTops":[[156,320,0.419],[242,316,0.105]]},
+        {"k":2,"scale":1,"brow":[216,122],"hatRad":0.05,"cape":[194,176],"shoulder":[194,192],"shoulderRad":1.937,"shirtCenter":[208.061,216.513],"pantsCenter":[208.081,288.376],"gripZone":[148.947,148.064],"freeHandZone":[264,232],"guard":[141.2,138.9],"bladeRad":-2.2726,"bladeLength":58.1,"bootTops":[[156,314,0.524],[244,314,0]]},
+        {"k":3,"scale":1,"brow":[222,132],"hatRad":0.11,"cape":[200,186],"shoulder":[208,198],"shoulderRad":-1.414,"shirtCenter":[204.988,223.061],"pantsCenter":[209.36,289.137],"gripZone":[286.235,195.773],"freeHandZone":[244,238],"guard":[296.7,189.9],"bladeRad":-0.5114,"bladeLength":75.5,"bootTops":[[162,314,0.471],[244,314,0]]},
+        {"k":4,"scale":1,"brow":[242,138],"hatRad":0.19,"cape":[220,192],"shoulder":[234,212],"shoulderRad":-0.855,"shirtCenter":[223.09,226.684],"pantsCenter":[213.19,293.412],"gripZone":[286.469,268.68],"freeHandZone":null,"guard":[295.9,276.1],"bladeRad":0.6666,"bladeLength":74,"bootTops":[[160,314,0.489],[246,314,0]]},
+        {"k":5,"scale":1,"brow":[232,134],"hatRad":0.1,"cape":[210,188],"shoulder":[200,194],"shoulderRad":0.157,"shirtCenter":[212.25,216.646],"pantsCenter":[202.192,290.902],"gripZone":[205.193,264.631],"freeHandZone":[260,250],"guard":[215.3,271.1],"bladeRad":0.5693,"bladeLength":70.5,"bootTops":[[168,316,0.384],[240,316,0]]},
+        {"k":6,"scale":1,"brow":[210,124],"hatRad":0.05,"cape":[188,178],"shoulder":[186,192],"shoulderRad":0.209,"shirtCenter":[207.847,215.21],"pantsCenter":[211.747,289.944],"gripZone":[165.998,269.182],"freeHandZone":[244,252],"guard":[173.8,278.3],"bladeRad":0.863,"bladeLength":66.5,"bootTops":[[170,318,0.384],[234,318,0]]}
+      ]
+    },
+    "punch": {
+      "cell": [400, 400],
+      "root": [200, 380],
+      "sheet": [2400, 400],
+      "count": 6,
+      "artHeight": {
+        "male": 333,
+        "female": 332
+      },
+      "male": [
+        {"k":0,"scale":1,"brow":[206,98],"hatRad":0,"cape":[184,152],"shoulder":[182,180],"shoulderRad":0.262,"shirtCenter":[201.931,198.509],"pantsCenter":[200.265,284.223],"gripZone":[171.277,258.452],"freeHandZone":[244,232],"guard":[181.2,265.2],"bladeRad":0.5972,"bladeLength":66,"bootTops":[[170,316,0.175],[222,314,0]]},
+        {"k":1,"scale":1,"brow":[268,108],"hatRad":0.12,"cape":[246,162],"shoulder":[238,184],"shoulderRad":0.401,"shirtCenter":[252.546,205.903],"pantsCenter":[261.324,284.479],"gripZone":[214.715,260.699],"freeHandZone":[300,208],"guard":[224,268.3],"bladeRad":0.686,"bladeLength":66.6,"bootTops":[[212,312,0.559],[286,308,0.14]]},
+        {"k":2,"scale":1,"brow":[218,118],"hatRad":0.12,"cape":[196,172],"shoulder":[190,186],"shoulderRad":0.489,"shirtCenter":[203.748,208.005],"pantsCenter":[214.055,287.47],"gripZone":[163.589,261.591],"freeHandZone":[290,194],"guard":[172.7,269.4],"bladeRad":0.7086,"bladeLength":67.9,"bootTops":[[156,314,0.646],[250,312,0]]},
+        {"k":3,"scale":1,"brow":[240,126],"hatRad":0.18,"cape":[218,180],"shoulder":[204,192],"shoulderRad":0.559,"shirtCenter":[224.29,210.704],"pantsCenter":[219.299,291.77],"gripZone":[172.733,262.928],"freeHandZone":[346,182],"guard":[182.5,269.9],"bladeRad":0.62,"bladeLength":68.4,"bootTops":[[140,314,0.663],[268,312,0.087]]},
+        {"k":4,"scale":1,"brow":[232,120],"hatRad":0.13,"cape":[210,174],"shoulder":[190,180],"shoulderRad":0.349,"shirtCenter":[208.109,204.676],"pantsCenter":[213.753,283.952],"gripZone":[168.038,255.321],"freeHandZone":[274,206],"guard":[177.8,262.3],"bladeRad":0.6207,"bladeLength":67.2,"bootTops":[[158,314,0.401],[248,310,0.087]]},
+        {"k":5,"scale":1,"brow":[198,100],"hatRad":0.06,"cape":[176,154],"shoulder":[194,178],"shoulderRad":0.244,"shirtCenter":[203.125,199.395],"pantsCenter":[201.468,283.488],"gripZone":[172.256,258.97],"freeHandZone":[242,240],"guard":[181.6,266.5],"bladeRad":0.6783,"bladeLength":64,"bootTops":[[172,316,0.14],[222,314,0]]}
+      ],
+      "female": [
+        {"k":0,"scale":1,"brow":[208,98],"hatRad":0,"cape":[186,152],"shoulder":[184,178],"shoulderRad":0.244,"shirtCenter":[199.082,198.659],"pantsCenter":[199.722,283.956],"gripZone":[171.875,255.569],"freeHandZone":[244,232],"guard":[181.6,262.6],"bladeRad":0.626,"bladeLength":66,"bootTops":[[170,316,0.175],[222,314,0]]},
+        {"k":1,"scale":1,"brow":[270,108],"hatRad":0.12,"cape":[248,162],"shoulder":[240,182],"shoulderRad":0.384,"shirtCenter":[257.585,200.713],"pantsCenter":[265.65,282.86],"gripZone":[216.772,252.351],"freeHandZone":[300,208],"guard":[226.1,259.9],"bladeRad":0.6804,"bladeLength":68.1,"bootTops":[[212,312,0.559],[286,308,0.14]]},
+        {"k":2,"scale":1,"brow":[220,118],"hatRad":0.12,"cape":[198,172],"shoulder":[188,184],"shoulderRad":0.524,"shirtCenter":[201.159,209.114],"pantsCenter":[207.303,287.487],"gripZone":[162.511,258.665],"freeHandZone":[290,194],"guard":[171.6,266.5],"bladeRad":0.7114,"bladeLength":68.1,"bootTops":[[156,314,0.646],[250,312,0]]},
+        {"k":3,"scale":1,"brow":[242,126],"hatRad":0.18,"cape":[220,180],"shoulder":[202,190],"shoulderRad":0.559,"shirtCenter":[218.869,208.519],"pantsCenter":[215.448,289.733],"gripZone":[171.737,259.764],"freeHandZone":[346,182],"guard":[181.6,266.6],"bladeRad":0.6061,"bladeLength":68.8,"bootTops":[[140,314,0.663],[268,312,0.087]]},
+        {"k":4,"scale":1,"brow":[234,120],"hatRad":0.13,"cape":[212,174],"shoulder":[196,178],"shoulderRad":0.401,"shirtCenter":[214.163,202.149],"pantsCenter":[217.421,282.815],"gripZone":[169.969,253.478],"freeHandZone":[274,206],"guard":[179.7,260.5],"bladeRad":0.6251,"bladeLength":64.4,"bootTops":[[158,314,0.401],[248,310,0.087]]},
+        {"k":5,"scale":1,"brow":[200,100],"hatRad":0.06,"cape":[178,154],"shoulder":[194,176],"shoulderRad":0.262,"shirtCenter":[199.259,199.91],"pantsCenter":[198.335,283.852],"gripZone":[173.829,257.633],"freeHandZone":[242,240],"guard":[183.6,264.6],"bladeRad":0.6194,"bladeLength":64.4,"bootTops":[[172,316,0.14],[222,314,0]]}
+      ]
+    },
+    "rock": {
+      "cell": [400, 400],
+      "root": [200, 380],
+      "sheet": [2400, 400],
+      "count": 6,
+      "artHeight": {
+        "male": 324,
+        "female": 322
+      },
+      "male": [
+        {"k":0,"scale":1,"brow":[198,106],"hatRad":0,"cape":[176,160],"shoulder":[180,184],"shoulderRad":0.314,"shirtCenter":[193.226,213.649],"pantsCenter":[201.018,290.472],"gripZone":[159.005,264.871],"freeHandZone":[266,236],"guard":[169.2,271.2],"bladeRad":0.5556,"bladeLength":66.6,"bootTops":[[166,318,0.262],[222,316,0]]},
+        {"k":1,"scale":1,"brow":[196,108],"hatRad":0.06,"cape":[174,162],"shoulder":[180,188],"shoulderRad":0.349,"shirtCenter":[195.097,214.73],"pantsCenter":[201.986,290.711],"gripZone":[159.21,264.662],"freeHandZone":[250,148],"guard":[169.4,271],"bladeRad":0.5564,"bladeLength":66.6,"bootTops":[[166,316,0.262],[222,316,0]]},
+        {"k":2,"scale":1,"brow":[168,114],"hatRad":-0.12,"cape":[176,168],"shoulder":[170,196],"shoulderRad":0,"shirtCenter":[186.186,209.629],"pantsCenter":[209.023,292.348],"gripZone":[166.549,263.729],"freeHandZone":[80,136],"guard":[176.9,269.8],"bladeRad":0.5304,"bladeLength":71,"bootTops":[[162,316,0.314],[242,318,0]]},
+        {"k":3,"scale":1,"brow":[220,114],"hatRad":0.24,"cape":[198,168],"shoulder":[202,192],"shoulderRad":0.576,"shirtCenter":[213.275,208.355],"pantsCenter":[200.715,292.838],"gripZone":[163.538,257.15],"freeHandZone":[318,160],"guard":[173.1,264.4],"bladeRad":0.6487,"bladeLength":73.2,"bootTops":[[150,316,0.524],[238,316,0]]},
+        {"k":4,"scale":1,"brow":[226,120],"hatRad":0.23,"cape":[204,174],"shoulder":[202,192],"shoulderRad":0.593,"shirtCenter":[208.728,214.584],"pantsCenter":[205.593,292.128],"gripZone":[155.354,259.499],"freeHandZone":[290,262],"guard":[164.8,266.9],"bladeRad":0.6646,"bladeLength":72.8,"bootTops":[[156,314,0.506],[230,316,0]]},
+        {"k":5,"scale":1,"brow":[198,108],"hatRad":0.05,"cape":[176,162],"shoulder":[184,180],"shoulderRad":0.227,"shirtCenter":[195.639,212.527],"pantsCenter":[200.343,290.862],"gripZone":[159.806,261.711],"freeHandZone":[238,248],"guard":[169.9,268.2],"bladeRad":0.5713,"bladeLength":69.3,"bootTops":[[162,316,0.209],[220,316,0]]}
+      ],
+      "female": [
+        {"k":0,"scale":1,"brow":[200,106],"hatRad":0,"cape":[178,160],"shoulder":[180,182],"shoulderRad":0.314,"shirtCenter":[197.18,209.635],"pantsCenter":[199.804,289.915],"gripZone":[160.029,261.277],"freeHandZone":[266,236],"guard":[169.9,268.1],"bladeRad":0.6048,"bladeLength":67.7,"bootTops":[[166,318,0.262],[222,316,0]]},
+        {"k":1,"scale":1,"brow":[198,108],"hatRad":0.06,"cape":[176,162],"shoulder":[180,186],"shoulderRad":0.349,"shirtCenter":[195.936,211.043],"pantsCenter":[199.65,289.183],"gripZone":[159.995,261.381],"freeHandZone":[250,148],"guard":[169.8,268.3],"bladeRad":0.6145,"bladeLength":66,"bootTops":[[166,316,0.262],[222,316,0]]},
+        {"k":2,"scale":1,"brow":[170,114],"hatRad":-0.12,"cape":[178,168],"shoulder":[170,194],"shoulderRad":0.017,"shirtCenter":[187.869,207.806],"pantsCenter":[209.546,291.229],"gripZone":[167.58,262.01],"freeHandZone":[80,136],"guard":[177.8,268.3],"bladeRad":0.5517,"bladeLength":71,"bootTops":[[162,316,0.314],[242,318,0]]},
+        {"k":3,"scale":1,"brow":[222,114],"hatRad":0.24,"cape":[200,168],"shoulder":[202,190],"shoulderRad":0.611,"shirtCenter":[216.724,201.254],"pantsCenter":[201.926,291.422],"gripZone":[166.341,254.016],"freeHandZone":[318,160],"guard":[175.8,261.4],"bladeRad":0.6628,"bladeLength":73.2,"bootTops":[[150,316,0.524],[238,316,0]]},
+        {"k":4,"scale":1,"brow":[228,120],"hatRad":0.23,"cape":[206,174],"shoulder":[202,190],"shoulderRad":0.611,"shirtCenter":[211.969,210.185],"pantsCenter":[203.924,290.59],"gripZone":[155.342,259.514],"freeHandZone":[290,262],"guard":[164.8,266.9],"bladeRad":0.663,"bladeLength":72.8,"bootTops":[[156,314,0.506],[230,316,0]]},
+        {"k":5,"scale":1,"brow":[200,108],"hatRad":0.05,"cape":[178,162],"shoulder":[184,178],"shoulderRad":0.227,"shirtCenter":[194.939,209.758],"pantsCenter":[199.475,290.147],"gripZone":[160.805,260.071],"freeHandZone":[238,248],"guard":[171,266.4],"bladeRad":0.5556,"bladeLength":69.3,"bootTops":[[162,316,0.209],[220,316,0]]}
+      ]
+    },
+    "jump": {
+      "cell": [400, 400],
+      "root": [200, 380],
+      "sheet": [2800, 400],
+      "count": 7,
+      "artHeight": {
+        "male": 317,
+        "female": 307
+      },
+      "male": [
+        {"k":0,"scale":1,"brow":[196,118],"hatRad":0.07,"cape":[174,172],"shoulder":[182,192],"shoulderRad":0.192,"shirtCenter":[196.844,218.629],"pantsCenter":[203.317,293.694],"gripZone":[166.69,275.294],"freeHandZone":[242,256],"guard":[176.9,281.6],"bladeRad":0.5533,"bladeLength":60.5,"bootTops":[[170,324,0.087],[218,322,0]]},
+        {"k":1,"scale":1,"brow":[226,148],"hatRad":0.13,"cape":[204,202],"shoulder":[204,222],"shoulderRad":0.524,"shirtCenter":[203.913,232.394],"pantsCenter":[222.91,298.312],"gripZone":[161.275,286.355],"freeHandZone":[258,268],"guard":[171.2,293.1],"bladeRad":0.5969,"bladeLength":61.6,"bootTops":[[186,328,0.419],[236,326,0.105]]},
+        {"k":2,"scale":1,"brow":[258,130],"hatRad":0.1,"cape":[236,184],"shoulder":[226,206],"shoulderRad":0.559,"shirtCenter":[234.479,223.26],"pantsCenter":[238.202,289.182],"gripZone":[185.645,268.312],"freeHandZone":[290,248],"guard":[195.4,275.3],"bladeRad":0.6216,"bladeLength":64,"bootTops":[[190,314,0.576],[248,324,0.541]]},
+        {"k":3,"scale":1,"brow":[280,130],"hatRad":0.1,"cape":[258,184],"shoulder":[264,200],"shoulderRad":0.628,"shirtCenter":[263.093,212.778],"pantsCenter":[269,275.118],"gripZone":[219.429,262.076],"freeHandZone":[330,222],"guard":[229.3,268.9],"bladeRad":0.6049,"bladeLength":60,"bootTops":[[226,326,0.733],[302,286,0.454]]},
+        {"k":4,"scale":1,"brow":[212,176],"hatRad":0.15,"cape":[190,230],"shoulder":[188,240],"shoulderRad":0.628,"shirtCenter":[194.014,250.942],"pantsCenter":[216.222,294.729],"gripZone":[151.495,294.125],"freeHandZone":[264,266],"guard":[161.4,300.9],"bladeRad":0.5999,"bladeLength":57.7,"bootTops":[[182,328,0.541],[236,308,0.559]]},
+        {"k":5,"scale":1,"brow":[146,144],"hatRad":0.08,"cape":[124,198],"shoulder":[116,212],"shoulderRad":0.593,"shirtCenter":[122.636,236.196],"pantsCenter":[145.077,291.804],"gripZone":[74.978,282.75],"freeHandZone":[182,248],"guard":[84.9,289.5],"bladeRad":0.5974,"bladeLength":61.6,"bootTops":[[108,314,0.559],[180,330,-0.471]]},
+        {"k":6,"scale":1,"brow":[218,154],"hatRad":0.1,"cape":[196,208],"shoulder":[184,212],"shoulderRad":0.611,"shirtCenter":[194.565,232.498],"pantsCenter":[211.716,293.964],"gripZone":[152.264,285.571],"freeHandZone":[252,258],"guard":[162.2,292.3],"bladeRad":0.5953,"bladeLength":61.2,"bootTops":[[168,328,0.524],[238,322,0.175]]}
+      ],
+      "female": [
+        {"k":0,"scale":1,"brow":[198,118],"hatRad":0.07,"cape":[176,172],"shoulder":[184,192],"shoulderRad":0.227,"shirtCenter":[203.319,218.422],"pantsCenter":[204.665,294.149],"gripZone":[167.631,273.929],"freeHandZone":[242,256],"guard":[177.8,280.3],"bladeRad":0.5597,"bladeLength":60.5,"bootTops":[[170,324,0.087],[218,322,0]]},
+        {"k":1,"scale":1,"brow":[228,148],"hatRad":0.13,"cape":[206,202],"shoulder":[206,220],"shoulderRad":0.524,"shirtCenter":[206.243,231.87],"pantsCenter":[223.942,299.256],"gripZone":[162.236,285.024],"freeHandZone":[258,268],"guard":[172,292],"bladeRad":0.6204,"bladeLength":61.6,"bootTops":[[186,328,0.419],[236,326,0.105]]},
+        {"k":2,"scale":1,"brow":[260,130],"hatRad":0.1,"cape":[238,184],"shoulder":[228,204],"shoulderRad":0.593,"shirtCenter":[238.121,221.362],"pantsCenter":[237.576,290.783],"gripZone":[188.793,266.845],"freeHandZone":[290,248],"guard":[198.5,273.9],"bladeRad":0.6285,"bladeLength":64,"bootTops":[[190,314,0.576],[248,324,0.541]]},
+        {"k":3,"scale":1,"brow":[282,130],"hatRad":0.1,"cape":[260,184],"shoulder":[266,198],"shoulderRad":0.628,"shirtCenter":[263.667,206.776],"pantsCenter":[270.529,276.332],"gripZone":[221.858,258.834],"freeHandZone":[330,222],"guard":[231.7,265.7],"bladeRad":0.6091,"bladeLength":60,"bootTops":[[226,326,0.733],[302,286,0.454]]},
+        {"k":4,"scale":1,"brow":[214,176],"hatRad":0.15,"cape":[192,230],"shoulder":[190,238],"shoulderRad":0.628,"shirtCenter":[197.494,245.52],"pantsCenter":[223.215,294.237],"gripZone":[155.602,293.964],"freeHandZone":[264,266],"guard":[165.6,300.6],"bladeRad":0.586,"bladeLength":57.7,"bootTops":[[182,328,0.541],[236,308,0.559]]},
+        {"k":5,"scale":1,"brow":[148,144],"hatRad":0.08,"cape":[126,198],"shoulder":[120,210],"shoulderRad":0.593,"shirtCenter":[127.285,234.713],"pantsCenter":[149.906,292.333],"gripZone":[78.766,282.982],"freeHandZone":[182,248],"guard":[88.5,290],"bladeRad":0.6247,"bladeLength":60,"bootTops":[[108,314,0.559],[180,330,-0.471]]},
+        {"k":6,"scale":1,"brow":[220,154],"hatRad":0.1,"cape":[198,208],"shoulder":[184,212],"shoulderRad":0.611,"shirtCenter":[195.904,238.776],"pantsCenter":[214.802,295.415],"gripZone":[150.713,289.748],"freeHandZone":[252,258],"guard":[160.7,296.4],"bladeRad":0.5876,"bladeLength":60,"bootTops":[[168,328,0.524],[238,322,0.175]]}
+      ]
+    },
+    "hit": {
+      "cell": [300, 320],
+      "root": [150, 290],
+      "sheet": [1200, 320],
+      "count": 4,
+      "artHeight": {
+        "male": 206,
+        "female": 206
+      },
+      "male": [
+        {"k":0,"scale":0.66,"brow":[154,136],"hatRad":-0.02,"cape":[139.48,171.64],"shoulder":[136,188],"shoulderRad":0.471,"shirtCenter":[146.565,203.246],"pantsCenter":[158.762,247.093],"gripZone":[110.185,221.836],"freeHandZone":[188,216],"guard":[113.1,229.2],"bladeRad":1.1939,"bladeLength":36.8,"bootTops":[[134,258,0.087],[176,258,0]]},
+        {"k":1,"scale":0.66,"brow":[138,136],"hatRad":-0.34,"cape":[123.48,171.64],"shoulder":[136,186],"shoulderRad":0.541,"shirtCenter":[152.071,193.378],"pantsCenter":[169.046,240.548],"gripZone":[112.75,217.533],"freeHandZone":[194,196],"guard":[115.9,224.8],"bladeRad":1.1618,"bladeLength":32.3,"bootTops":[[130,252,0.454],[176,256,0]]},
+        {"k":2,"scale":0.66,"brow":[160,154],"hatRad":0.24,"cape":[145.48,189.64],"shoulder":[128,192],"shoulderRad":0.314,"shirtCenter":[138.993,206.575],"pantsCenter":[150.142,246.705],"gripZone":[107.364,231.552],"freeHandZone":[184,230],"guard":[112.1,237.9],"bladeRad":0.9298,"bladeLength":31.6,"bootTops":[[126,258,0.175],[170,258,0]]},
+        {"k":3,"scale":0.66,"brow":[152,138],"hatRad":0.02,"cape":[137.48,173.64],"shoulder":[134,190],"shoulderRad":0.332,"shirtCenter":[150.009,202.466],"pantsCenter":[153.976,247.034],"gripZone":[116.203,224.694],"freeHandZone":[182,228],"guard":[119.7,231.8],"bladeRad":1.1135,"bladeLength":36.8,"bootTops":[[130,256,0],[170,258,0]]}
+      ],
+      "female": [
+        {"k":0,"scale":0.66,"brow":[148,134],"hatRad":-0.02,"cape":[133.48,169.64],"shoulder":[130,188],"shoulderRad":0.524,"shirtCenter":[144.029,196.764],"pantsCenter":[143.826,244.261],"gripZone":[187.721,220.372],"freeHandZone":[122,210],"guard":[191.9,227.1],"bladeRad":1.015,"bladeLength":38.5,"bootTops":[[134,258,0.087],[176,258,0]]},
+        {"k":1,"scale":0.66,"brow":[124,136],"hatRad":-0.34,"cape":[109.48,171.64],"shoulder":[128,186],"shoulderRad":0.559,"shirtCenter":[148.096,192.39],"pantsCenter":[165.2,241.26],"gripZone":[199.566,213.239],"freeHandZone":[130,204],"guard":[205,219],"bladeRad":0.8146,"bladeLength":38.2,"bootTops":[[130,252,0.454],[176,256,0]]},
+        {"k":2,"scale":0.66,"brow":[154,140],"hatRad":0.24,"cape":[139.48,175.64],"shoulder":[128,192],"shoulderRad":0.332,"shirtCenter":[135.3,197.059],"pantsCenter":[145.68,246.145],"gripZone":[186.79,224.066],"freeHandZone":[112,212],"guard":[191.8,230.2],"bladeRad":0.8859,"bladeLength":36.9,"bootTops":[[126,258,0.175],[170,258,0]]},
+        {"k":3,"scale":0.66,"brow":[148,136],"hatRad":0.02,"cape":[133.48,171.64],"shoulder":[126,190],"shoulderRad":0.454,"shirtCenter":[146.208,197.484],"pantsCenter":[145.391,244.955],"gripZone":[183.982,221.195],"freeHandZone":[122,210],"guard":[188.5,227.7],"bladeRad":0.9637,"bladeLength":42.2,"bootTops":[[130,256,0],[170,258,0]]}
+      ]
+    }
+  }
+}
