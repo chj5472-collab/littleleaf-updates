@@ -47,8 +47,7 @@ test('both heroes share the field root, empty hands and all timing markers',()=>
     for(const key of ['guard','bladeRad','bladeLength'])assert.equal(c[key],null);
     assert.equal(c.weaponVisible,false);
     for(const key of ['gripZone','freeHandZone','shoulder','cape','brow','bootTops'])assert.equal(c[key].length,2);
-    const cue=id==='sleep'?{id,ms:(c.startMs+1300)%3600}:
-     id==='palm'&&c.k>=5?{id:'rise',ms:c.startMs-1100}:{id,ms:c.startMs};
+    const cue=id==='palm'&&c.k>=5?{id:'rise',ms:c.startMs-1100}:{id,ms:c.startMs};
     assert.ok(api.player(g,p,sex,map,cue));
     assert.equal(draws.at(-1).k,c.k+(id==='palm'?12:0));
     assert.equal(draws.at(-1).row,id==='wake'?1:0);

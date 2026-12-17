@@ -260,7 +260,8 @@ const Story=(()=>{
   const {interior,shop}=MAPS[p.map];
   if(MAPS[p.map].villageArt){
    // The painted forge and houses are part of the same plate.
-   ellipse(ctx,p.x,GROUND,22,4,'#46281259');
+   if(place==='village')MAPS[p.map].villageArt.shadows(ctx,p,marker(),GROUND);
+   else ellipse(ctx,p.x,GROUND,22,4,'#46281259');
   }else if(interior)interior.shadows(ctx,p,marker(),GROUND);
   else if(['village','farm','fire','ruins','camp'].includes(place)){
    if(shop)StoryField.drawShop(ctx,shop,p,cam,W,time);
@@ -329,6 +330,7 @@ const Story=(()=>{
   }else if(current().id!=='ash')ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
   const next=exit();
   if(next!=null&&!StoryPrologue.outside()){
+   if(place==='village'&&MAPS[p.map].villageArt&&cam+W>WORLD-226)MAPS[p.map].villageArt.sign(ctx,WORLD-150,p.x);
    if(interior)interior.door(ctx,WORLD-150,MAPS[next].name);
    else drawTravelPortal(WORLD-150,MAPS[next].name,'다음 지역')
   }

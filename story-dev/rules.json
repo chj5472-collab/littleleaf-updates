@@ -217,7 +217,7 @@
   [
     "game.js",
     "ctx.restore();for(let i=0;i<18;i++){const x=(i*197",
-    "ctx.restore();if(!currentMap.interior&&!currentMap.yard)for(let i=0;i<18;i++){const x=(i*197"
+    "ctx.restore();if(!currentMap.interior&&!currentMap.yard&&currentMap.storyId!=='village')for(let i=0;i<18;i++){const x=(i*197"
   ],
   [
     "audio.js",
@@ -232,7 +232,7 @@
   [
     "game.js",
     "if(flashRemaining>0||action||p.vx||p.vy||",
-    "if(Story.paused||((currentMap.interior||currentMap.yard)&&!mobs.length)||flashRemaining>0||action||p.vx||p.vy||"
+    "if(Story.paused||((currentMap.interior||currentMap.yard||currentMap.storyId==='village')&&!mobs.length)||flashRemaining>0||action||p.vx||p.vy||"
   ],
   [
     "game.js",
@@ -272,7 +272,7 @@
   [
     "game.js",
     "text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');",
-    "if(!currentMap.yard)text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');"
+    "if(!currentMap.yard&&currentMap.storyId!=='village')text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');"
   ],
   [
     "audio.js",
@@ -362,7 +362,7 @@
   [
     "game.js",
     "function drawStarterBackdrop(){",
-    "function drawStarterBackdrop(){\n if(MAPS[p.map].villageArt)return MAPS[p.map].villageArt.draw(ctx,Math.floor(cam/2)*2,performance.now()*.001,MAPS[p.map].storyId);"
+    "function drawStarterBackdrop(){\n if(MAPS[p.map].villageArt)return MAPS[p.map].villageArt.draw(ctx,Math.floor(cam/2)*2,performance.now()*.001,MAPS[p.map].storyId,W,Story.shopAt());"
   ],
   [
     "game.js",

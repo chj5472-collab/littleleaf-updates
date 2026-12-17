@@ -102,3 +102,40 @@ test('director can opt into the yard without changing a saved character',()=>{
  assert.equal(director.doorX(),site.door.x);assert.equal(story.exit(),story.ids.home);
  assert.equal(story.marker(),null);
 });
+
+test('the peaceful street loads one panorama and does not also load the separate smithy',()=>{
+ const requested=[];
+ class Image{
+  set src(path){requested.push(path)}
+ }
+ const w=vm.createContext({Image});
+ for(const name of ['story-field','sunleaf'])vm.runInContext(
+  fs.readFileSync(path.join(__dirname,'dist/maps',name+'.js'),'utf8'),w);
+ const {village,field}=vm.runInContext('({village:SunleafVillage,field:StoryField})',w);
+ assert.equal(requested.length,0);
+ const map={storyId:'village',shop:field.shopFor('village',574),villageArt:village};
+ const bundle=village.images();
+ assert.equal(bundle.length,1);
+ assert.equal(village.images()[0],bundle[0]);
+ assert.equal(village.draw(null,0,0),false); // Still decoding.
+ field.images(map);
+ assert.deepEqual(requested,['assets/story/village.webp','assets/story/npcs/elina.webp']);
+ field.images({storyId:'camp',shop:field.shopFor('camp',574)});
+ assert.equal(requested.at(-1),'assets/story/shops/camp.webp');
+ const data=fs.readFileSync(path.join(__dirname,'dist',requested[0]));
+ // The windmill hub, water outlets and roof flues use source pixel positions.
+ assert.equal(data.toString('ascii',12,16),'VP8 ');
+ assert.equal(data.readUInt16LE(26)&16383,2115);
+ assert.equal(data.readUInt16LE(28)&16383,744);
+});
+
+test('raid and ruins still use the original plate and StoryRaid roof coordinates',()=>{
+ const frames=[],calls=[];
+ const art=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'dist/maps/sunleaf.js'),'utf8')+'\nSunleafVillage',{
+  Image:class{naturalWidth=2115},StoryRaid:{village:(g,...args)=>calls.push(args)}
+ });
+ const ctx={save(){},restore(){},translate(){},drawImage(img,...args){frames.push(args)}};
+ for(const id of ['fire','ruins'])assert.equal(art.draw(ctx,770,4,id),true);
+ assert.deepEqual(calls,[[770,4,false],[770,4,true]]);
+ assert.deepEqual(frames,[[0,0,2050,722],[0,0,2050,722]]);
+});

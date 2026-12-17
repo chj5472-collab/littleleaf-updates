@@ -13,7 +13,7 @@ const StoryField=(()=>{
  const elina=()=>image('npcs/elina');
  function images(map){
   const assets=[];
-  if(map.shop)assets.push(image('shops/'+map.shop.target));
+  if(map.shop&&!map.villageArt)assets.push(image('shops/'+map.shop.target));
   if(['village','flowers','fire'].includes(map.storyId))assets.push(elina());
   return assets;
  }
