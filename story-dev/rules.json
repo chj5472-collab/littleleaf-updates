@@ -348,5 +348,25 @@
     "game.js",
     "drawMapDecorations();drawSteamWalker();",
     "drawMapDecorations();if(currentMap.storyId==='cave')StoryCrystal.draw();drawSteamWalker();"
+  ],
+  [
+    "index.html",
+    "<script src=\"maps/elina-yard.js\"></script>",
+    "<script src=\"maps/elina-yard.js\"></script><script src=\"maps/sunleaf.js\"></script>"
+  ],
+  [
+    "game.js",
+    "function starterSceneImages(index){",
+    "function starterSceneImages(index){\n if(MAPS[index]?.villageArt)return MAPS[index].villageArt.images();"
+  ],
+  [
+    "game.js",
+    "function drawStarterBackdrop(){",
+    "function drawStarterBackdrop(){\n if(MAPS[p.map].villageArt)return MAPS[p.map].villageArt.draw(ctx,Math.floor(cam/2)*2,performance.now()*.001);"
+  ],
+  [
+    "game.js",
+    "function drawStarterTerrainAtlas(){",
+    "function drawStarterTerrainAtlas(){\n if(MAPS[p.map].villageArt)return true;"
   ]
 ]

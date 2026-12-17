@@ -41,6 +41,7 @@ const Story=(()=>{
   const ledge=['hill','training','wind','trial','mushroom','crystal'].includes(storyId);
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:ledge?[{x:631,y:457,w:285},{x:965,y:363,w:270}]:[]});
+  if(storyId==='village'&&typeof SunleafVillage!=='undefined')maps[ids.village].villageArt=SunleafVillage;
   if(storyId==='home')Object.assign(maps[ids.home],{interior:ElinaHome,music:'elinaHome'});
   if(storyId===ElinaYard.id)Object.assign(maps[ids[storyId]],{yard:ElinaYard,music:'elinaHome'});
   const shop=StoryField.shopFor(storyId,GROUND);
@@ -256,7 +257,10 @@ const Story=(()=>{
   if(MAPS[p.map].yard)return ElinaYard.garden(ctx,performance.now()*.001,p,Math.floor(cam/2)*2);
   const place=locations(),skin=MAPS[p.map].skin,fire=place==='fire',ruin=place==='ruins';
   const {interior,shop}=MAPS[p.map];
-  if(interior)interior.shadows(ctx,p,marker(),GROUND);
+  if(MAPS[p.map].villageArt){
+   // The painted forge and houses are part of the same plate.
+   ellipse(ctx,p.x,GROUND,22,4,'#46281259');
+  }else if(interior)interior.shadows(ctx,p,marker(),GROUND);
   else if(['village','farm','fire','ruins','camp'].includes(place)){
    if(shop)StoryField.drawShop(ctx,shop,p,cam,W,time);
    for(let x of shop?[330,1530]:[330,922,1530]){

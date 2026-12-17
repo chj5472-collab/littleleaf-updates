@@ -30,7 +30,7 @@
  <p id="lab-status"></p>
  <section><strong>연출</strong><button id="lab-scene">연출 미리보기</button><button id="lab-guide">조작 안내</button><small>평지에서 재생 · Esc 건너뛰기</small></section>
  <section><strong>맵 이동</strong><select id="lab-map" aria-label="도착지"></select><button id="lab-go">이동</button><button id="lab-return">목표로 복귀</button></section>
- <section><strong>마을 상태</strong><button id="lab-village">평화</button><button id="lab-fire">습격</button><button id="lab-ruins">폐허</button><small>진행 단계 유지</small></section>
+ <section><strong>마을 상태</strong><button id="lab-cottage">집 외관</button><button id="lab-village">평화</button><button id="lab-fire">습격</button><button id="lab-ruins">폐허</button><small>진행 단계 유지</small></section>
  <section><strong>퀘스트</strong><select aria-label="퀘스트 단계" id="lab-stage"></select><button id="lab-jump">단계 시작</button>
  <small style="width:100%">단계 시작은 모험가의 레벨과 스킬을 해당 단계 기준으로 설정합니다. 현재 슬롯만 변경됩니다.</small>
  <button id="lab-accept">수락</button><button id="lab-finish">강제 완료</button><button id="lab-reset" class="warn">처음부터</button><button id="lab-line">대사 재생</button><button id="lab-opening">오프닝 재생</button></section>
@@ -81,6 +81,12 @@
  el('guide').onclick=()=>{close();msg(StoryTutorial.toggle()?'조작 안내 켜짐':'조작 안내 꺼짐')};
  wire('close',()=>{});
  wire('go',()=>go(+el('map').value));
+ wire('cottage',()=>{
+  go(s.ids[ElinaYard.id]);
+  if(!StoryPrologue.outside()){
+   p.x=ElinaYard.door.x-195;p.dir=1;cam=cameraForPlayer();
+  }
+ });
  wire('return',()=>go(s.destination()));
  for(const id of ['village','fire','ruins'])wire(id,()=>go(s.ids[id]));
  wire('retry',()=>{if(confirm('현재 퀘스트만 처음부터 다시 진행할까요? 받은 보상은 유지됩니다.'))s.restart()});
