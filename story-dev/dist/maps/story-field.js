@@ -1,0 +1,84 @@
+'use strict';
+// Art, world coordinates and species keys only. No shop UI, input or rewards.
+const StoryField=(()=>{
+ const sprites=new Map();
+ function image(path){
+  if(!sprites.has(path)){
+   const art=new Image();
+   art.src='assets/story/'+path+'.webp';
+   sprites.set(path,art);
+  }
+  return sprites.get(path);
+ }
+ const elina=()=>image('npcs/elina');
+ function images(map){
+  const assets=[];
+  if(map.shop)assets.push(image('shops/'+map.shop.target));
+  if(['village','flowers','fire'].includes(map.storyId))assets.push(elina());
+  return assets;
+ }
+ function drawElina(g,x,y,playerX,t){
+  const art=elina();
+  if(!art.naturalWidth)return;
+  // The source faces left. Mirror about the boots, not the center of the bun.
+  const h=122+Math.sin(t*2)*1.1;
+  g.save();
+  g.translate(x,y);
+  if(playerX>x)g.scale(-1,1);
+  g.imageSmoothingEnabled=true;
+  g.imageSmoothingQuality='high';
+  g.drawImage(art,-20,-h,46.5,h);
+  g.restore();
+ }
+
+ // Locations share the middle building slot, well away from travel portals.
+ function shopFor(scene,ground){
+  const target=scene==='village'?'duncan':scene==='camp'?'camp':null;
+  if(!target)return null;
+  return Object.freeze({scene,target,x:922,y:ground,rangeX:80,rangeY:20,
+   name:target==='duncan'?'던컨의 대장간':'야영지 상점'});
+ }
+ function shopAt(shop,x,y){
+  return shop&&Math.abs(x-shop.x)<=shop.rangeX&&Math.abs(y-shop.y)<=shop.rangeY?shop:null;
+ }
+ function drawShop(g,shop,player,viewX,viewWidth,t){
+  const {x,y,target}=shop;
+  if(x+240<viewX||x-240>viewX+viewWidth)return;
+  const art=image('shops/'+target);
+  if(!art.naturalWidth)return;
+  const forge=target==='duncan',near=shopAt(shop,player.x,player.y);
+  g.save();
+  g.imageSmoothingEnabled=true;
+  // The transparent margins under the forge and tent are 13 and 18 world px.
+  ellipse(g,x,y-1,231,5,'#381b1a51');
+  g.drawImage(art,x-240,y-(forge?346:340),480,358);
+  g.globalCompositeOperation='screen';
+  function light(cx,cy,r,alpha){
+   const glow=g.createRadialGradient(cx,cy,0,cx,cy,r);
+   glow.addColorStop(0,'#ffd46b');glow.addColorStop(1,'#ff901300');
+   g.globalAlpha=alpha;g.fillStyle=glow;g.fillRect(cx-r,cy-r,r*2,r*2);
+  }
+  if(forge)light(x-120,y-83,58,.27+.10*Math.sin(7*t)+.06*Math.sin(19*t));
+  light(x+(forge?133:-109),y-(forge?130:128),32,.38+.13*Math.sin(4*t));
+  if(near)light(x,y-(forge?175:154),62,.46+.09*Math.sin(3*t));
+  g.restore();
+ }
+
+ // Stable species IDs. Never derive drop keys from a map index or a translated name.
+ const monsters=Object.freeze({
+  grass_slime:'풀방울',mushroom_slime:'버섯방울',crystal_slime:'수정방울',
+  corrupted_crystal_slime:'타락한 수정방울'
+ });
+ const species=Object.freeze({
+  farm:'grass_slime',hill:'grass_slime',wind:'grass_slime',training:'grass_slime',
+  mushroom:'mushroom_slime',crystal:'crystal_slime'
+ });
+ const practice=['grass_slime','mushroom_slime','crystal_slime'];
+ function monsterId(map,boss,source){
+  if(boss)return 'corrupted_crystal_slime';
+  // F8 can also summon an ordinary test slime in peaceful areas or the boss room.
+  if(source==='debug')return practice[map.skin]??null;
+  return species[map.storyId]??null;
+ }
+ return {elina,images,drawElina,shopFor,shopAt,drawShop,monsters,monsterId};
+})();

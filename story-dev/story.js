@@ -41,8 +41,11 @@ const Story=(()=>{
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:ledge?[{x:631,y:457,w:285},{x:965,y:363,w:270}]:[]});
   if(storyId==='home')Object.assign(maps[ids.home],{interior:ElinaHome,music:'elinaHome'});
+  const shop=StoryField.shopFor(storyId,GROUND);
+  if(shop)maps[ids[storyId]].shop=shop;
  });
- let npcX=480,showNpc=true;
+ let npcX=null,showNpc=true;
+ const shopAt=(x=p.x,y=p.y)=>StoryField.shopAt(MAPS[p.map]?.shop,x,y);
  const state=(q,items=[])=>({version:1,id:q.id,status:'ready',count:0,items,place:q.place});
  function restore(){
   if(!get())return;
@@ -62,9 +65,15 @@ const Story=(()=>{
   if(!match())return ids[current().place];
  }
  function hint(str){msg(str)}
- function marker(){return showNpc&&match()&&get().status!=='done'?npcX:null}
- function summon(x,boss=false){
+ function marker(){
+  if(!showNpc||!match()||get().status==='done')return null;
+  const shop=MAPS[p.map].shop;
+  return npcX??(current().npc==='던컨'&&shop?.target==='duncan'?shop.x-230:480)
+ }
+ function summon(x,boss=false,source='debug'){
   const m=spawn(Math.min(WORLD-160,x));m.storyMob=true;
+  m.monsterId=StoryField.monsterId(MAPS[p.map],boss,source);
+  m.source=source;
   if(boss){m.hp=m.maxHP=330;m.touch=12;m.storyBoss=true}
   mobs.push(m)
  }
@@ -72,12 +81,12 @@ const Story=(()=>{
   const q=current(),a=get();mobs=mobs.filter(m=>!m.storyMob);
   if(!match()||a.status!=='active')return;
   if(['처치','돌'].includes(q.goal)){
-   for(let i=0;i<Math.min(5,q.total-a.count);i++)summon(725+i*207,q.id==='boss');
+   for(let i=0;i<Math.min(5,q.total-a.count);i++)summon(725+i*207,q.id==='boss','story');
   }
  }
  function arrive(){
   if(get())get().place=locations()||null;
-  npcX=480;showNpc=true;
+  npcX=null;showNpc=true;
   if(here())populate()
  }
  function accept(quiet=false){
@@ -117,7 +126,7 @@ const Story=(()=>{
   if(q.goal==='처치'||q.goal==='돌'&&kind==='rock')progress();
   if(q.goal==='돌')p.mp=maxMP();
   mobs=mobs.filter(x=>x!==m);
-  if(get().count+mobs.filter(x=>x.storyMob&&x.alive).length<q.total)summon(p.x<WORLD/2?WORLD-300:640,q.id==='boss');
+  if(get().count+mobs.filter(x=>x.storyMob&&x.alive).length<q.total)summon(p.x<WORLD/2?WORLD-300:640,q.id==='boss','story');
   save()
  }
  function talk(){
@@ -125,7 +134,7 @@ const Story=(()=>{
   if(!match()||get().status==='done')return hint('오른쪽 출구에서 '+keyName(bindings.dropThrough)+' 키로 이동하세요.');
   const pt=target(),a=get(),q=current();
   if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){progress();return}
-  if(!showNpc||Math.abs(p.x-npcX)>134)return hint(q.npc+' 가까이에서 대화하세요.');
+  if(!showNpc||Math.abs(p.x-marker())>134)return hint(q.npc+' 가까이에서 대화하세요.');
   converse()
  }
  function converse(replay=false){
@@ -156,10 +165,11 @@ const Story=(()=>{
  }
  function scenery(){
   const place=locations(),skin=MAPS[p.map].skin,fire=place==='fire',ruin=place==='ruins';
-  const interior=MAPS[p.map].interior;
+  const {interior,shop}=MAPS[p.map];
   if(interior)interior.shadows(ctx,p,marker(),GROUND);
   else if(['village','farm','fire','ruins','camp'].includes(place)){
-   for(let x of [330,922,1530]){
+   if(shop)StoryField.drawShop(ctx,shop,p,cam,W,time);
+   for(let x of shop?[330,1530]:[330,922,1530]){
     const h=ruin?76:177;
     block(ctx,x-155,GROUND-h,310,h,ruin?'#503d40':'#dcb584');
     for(let i=-2;i<=2;i++)block(ctx,x+68*i,GROUND-h,11,h,'#684342');
@@ -174,9 +184,10 @@ const Story=(()=>{
    if(fire||ruin)block(ctx,cam,0,W,H,fire?'#9b190d47':'#12102369')
   }
   if(marker()!=null){
-   let q=current(),x=npcX;
-   const art=STARTER_NPCS[['엘리나','루미','미아'].includes(q.npc)?0:q.npc==='레온'?2:1].image;
-   if(art?.naturalWidth){
+   let q=current(),x=marker();
+   const art=STARTER_NPCS[['루미','미아'].includes(q.npc)?0:q.npc==='레온'?2:1].image;
+   if(q.npc==='엘리나')StoryField.drawElina(ctx,x,GROUND,p.x,time);
+   else if(art?.naturalWidth){
     const h=122+Math.sin(time*2)*1.6,w=122*art.naturalWidth/art.naturalHeight;
     ctx.save();
     if(interior&&p.x<x){ctx.translate(x*2,0);ctx.scale(-1,1)}
@@ -206,8 +217,14 @@ const Story=(()=>{
   ctx.save();ctx.translate(-Math.floor(cam/2)*2,0);ctx.strokeStyle='#64ffce';ctx.lineWidth=3;
   for(let b of [...platforms,{x:0,y:GROUND,w:WORLD}])ctx.strokeRect(b.x,b.y,b.w,4);
   ctx.strokeStyle='#ffed78';ctx.strokeRect(p.x-18,p.y-100,36,100);
-  if(marker()!=null)ctx.strokeRect(npcX-134,GROUND-110,268,110);
+  if(marker()!=null)ctx.strokeRect(marker()-134,GROUND-110,268,110);
   for(let m of mobs)if(m.alive)ctx.strokeRect(m.x-26,m.y-65,52,65);
+  const shop=MAPS[p.map].shop;
+  if(shop){
+   ctx.strokeStyle=shopAt()?'#fff6ac':'#78e4ff';
+   ctx.strokeRect(shop.x-shop.rangeX,shop.y-shop.rangeY,2*shop.rangeX,2*shop.rangeY);
+   text(ctx,shop.name,shop.x,shop.y-235,18,ctx.strokeStyle);
+  }
   ctx.restore()
  }
  function jump(id){
@@ -218,6 +235,7 @@ const Story=(()=>{
   restoreCharacterQuickbar();loadMap(ids[q.place]);save();hud()
  }
  return {register,restore,arrive,here,current,match,marker,board,target,start,greet,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+  shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
   replay(){converse(true)},paused:false,lines:false,god:false}

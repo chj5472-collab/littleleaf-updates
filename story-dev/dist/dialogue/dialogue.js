@@ -86,11 +86,13 @@ const StoryDialogue=(()=>{
   card.classList.toggle('ld-right',hero);
   const elina=job.q.npc==='엘리나',slot=hero?Number(custom.gender==='female'):elina?Number(job.q.id==='farewell'):villagers.indexOf(job.q.npc);
   const sheet=hero?'adventurers':elina?'elina':'villagers',columns=sheet==='villagers'?3:2;
-  const key=sheet+slot;
+  // Elina checks on the dreamer before smiling again as she offers bread.
+  const care=sheet==='elina'&&job.q.id==='dream'&&index<job.lines.length-1;
+  const key=care?'elina-care':sheet+slot;
   if(portrait.dataset.face!==key){
    portrait.dataset.face=key;
-   portrait.style.backgroundImage='url("dialogue/'+sheet+'.webp")';
-   portrait.style.backgroundSize=columns*100+'% '+(columns===3?200:100)+'%';
+   portrait.style.backgroundImage='url("dialogue/'+(care?'elina-care':sheet)+'.webp")';
+   portrait.style.backgroundSize=care?'100% 100%':columns*100+'% '+(columns===3?200:100)+'%';
    portrait.style.backgroundPosition=(slot%columns)*100/(columns-1)+'% '+(slot>=columns?100:0)+'%';
    portrait.style.transform=hero?'scaleX(-1)':'none';
    portrait.animate([{opacity:0,translate:hero?'9% 0':'-9% 0'},{opacity:1,translate:'0 0'}],{duration:220,easing:'ease-out'});

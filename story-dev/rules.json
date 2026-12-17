@@ -192,7 +192,12 @@
   [
     "index.html",
     "<script src=\"story.js\"",
-    "<script src=\"maps/elina-home.js\"></script><script src=\"story.js\""
+    "<script src=\"maps/story-field.js\"></script><script src=\"maps/elina-home.js\"></script><script src=\"story.js\""
+  ],
+  [
+    "game.js",
+    "const images=[...starterSceneImages(index),travelPortalArt,levelUpArt];",
+    "const images=[...starterSceneImages(index),travelPortalArt,levelUpArt];\n if(map.storyId)images.push(...StoryField.images(map));"
   ],
   [
     "game.js",

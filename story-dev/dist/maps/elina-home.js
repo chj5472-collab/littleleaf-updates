@@ -9,7 +9,7 @@ const ElinaHome=(()=>{
    plate=new Image();
    plate.src='assets/story/home/morning.webp';
   }
-  return [plate,STARTER_NPCS[0].image].filter(Boolean);
+  return [plate,StoryField.elina()];
  }
  function canvas(w,h){
   const out=document.createElement('canvas');
