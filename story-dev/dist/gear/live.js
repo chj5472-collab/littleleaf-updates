@@ -169,11 +169,33 @@ window.LeafGearUI=(()=>{
  // Enrich the native O window only after the existing lesson has decorated it.
  let choice=null;
  function character(details){
-  if(!details||p.job||characterTab!=='Equipment')return;
+  if(!details||characterTab!=='Equipment')return;
   const grid=details.querySelector('.paper-doll');
   if(!grid)return;
+  const board=el('div','ll-board'),hero=el('section','ll-profile');
+  const side=el('section','ll-stats');
+  const weapon=equippedWeapon();
+  const reach=isDarkKnight()?(weapon?.range??105)*darkCutScale:
+   weapon?.range??(!p.job||p.job==='warrior'||p.job==='fighter'?105:670);
+  const pairs=[
+   ['레벨',p.level],['직업',currentJobName(p)],
+   ['HP',p.hp+' / '+maxHP()],['MP',Math.floor(p.mp)+' / '+maxMP()],
+   [p.job==='mage'?'주문력':'공격력',basicPower().toFixed(1)],['방어력',defense()],
+   ['공격 간격',attackInterval().toFixed(2)+'초'],['사거리',reach],
+   ['모험가 SP',skillPoints()],['직업 SP',jobPoints()]
+  ];
+  const stats=el('dl','ll-values');
+  for(const [label,value] of pairs){
+   const cell=el('div','ll-value');
+   cell.append(el('dt','',label),el('dd','',String(value)));stats.append(cell);
+  }
+  side.append(head(23,'스탯','현재 능력치'),stats);
+  renderStatAllocation(side);
+  if(p.job){
+   grid.replaceWith(board);hero.append(grid);board.append(hero,side);return;
+  }
   const lesson=p.story?.id==='farm'&&p.story.hoe?grid.querySelector('.weapon.equipped span')?.textContent:null;
-  const look=state(),board=el('div','ll-board'),hero=el('section','ll-profile'),side=el('section','ll-closet');
+  const look=state();
   const vista=el('div','ll-vista');
   vista.append(portrait());
   const selection=same(choice)?choice:(choice={...owner(),tier:look.mask>>14?2:look.mask>>7?1:0});
@@ -185,24 +207,14 @@ window.LeafGearUI=(()=>{
   controls.append(btn('세트 외형',()=>{cancel();field.sets()}));
   hero.append(heading(),vista,controls);
   if(lesson)hero.append(el('p','ll-training','연습 장비 · '+lesson));
-  const rows=el('div','ll-pieces');
   const menu=selection.tier*7;
   for(let j=0;j<7;j++){
    const i=menu+j,shown=at(look.mask,j);
-   const b=btn('',()=>fit(change(state().mask,i)),'ll-piece');
-   pressed(b,i===shown);b.disabled=!field.eligible();
-   const text=i===shown?'벗기':shown<0?'입기':'교체';
-   b.append(glyph(i),el('small','',items[i].label),el('strong','',items[i].name),el('span','',text));
-   const before=shown<0?(j===0?'낡은 단검':'기본 복장'):items[shown].name;
-   b.title=before+' → '+(shown===i?'기본 모습':items[i].name)+(menu===14?' · '+items[i].scene+' · '+items[i].mob:'');
-   b.setAttribute('aria-label',items[i].name+' '+text+' · 현재 '+before);
-   rows.append(b);
-   const slot=btn('',()=>{selection.tier=shown>=0?Math.floor(shown/7):selection.tier;
-    if(shown>=0)fit(change(state().mask,shown));else rows.children[j].focus()},'ll-spot');
+   const slot=btn('',()=>fit(change(state().mask,i)),'ll-spot');
    slot.dataset.part=String(j);
    if(shown>=0)slot.append(glyph(shown));
    slot.append(el('small','',j===0&&shown<0?'낡은 단검':items[j].label));
-   slot.title=shown>=0?items[shown].name+' 외형 벗기':items[j].label+' 선택';
+   slot.title=items[i].name+(shown===i?' 외형 벗기':' 외형 입어보기');
    slot.setAttribute('aria-label',slot.title);slot.disabled=!field.eligible();
    vista.append(slot);
   }
@@ -211,8 +223,8 @@ window.LeafGearUI=(()=>{
   const none=btn('모두 벗기',()=>fit(0));
   all.disabled=none.disabled=!field.eligible();
   actions.append(all,none,undo());
-  side.append(head(menu===14?21:23,grade(menu)+' 장비','외형 미리보기 · 7부위'),rows,actions);
-  if(menu===14)side.append(el('small','ll-source','획득처는 장비 도감에서 확인하세요. 사냥 전용 7종은 아직 드롭되지 않아요.'));
+  hero.append(actions);
+  if(menu===14)hero.append(el('small','ll-source','사냥 전용 7종은 미리보기만 가능해요.'));
   board.append(hero,side);
   grid.replaceWith(board);
   details.append(notice());
@@ -223,7 +235,44 @@ window.LeafGearUI=(()=>{
    selection={...owner(),mode,key:rows[0]?.key};
   return rows.find(r=>r.key===selection.key);
  }
- // One detail panel for the bag, register and both counters. It never fabricates ownership.
+ // Only the bag uses owned instances. A sold item can still appear in the collection.
+ function inventorySlots(list){
+  const record=owner(),host=p.job?null:bound(),grid=el('div','ll-bag');
+  grid.setAttribute('role','group');grid.setAttribute('aria-label','보유 장비');
+  function add(icon,name,worn,action){
+   const index=grid.children.length;
+   const cell=btn('',event=>{
+    if(!same(record)||menuOpen!=='inventory'||inventoryTab!=='장비'||!cell.isConnected||
+       event?.detail>1||!action)return;
+    action();
+    document.getElementById('inventoryDetails').querySelectorAll('.ll-cell')[index]?.focus();
+   },'ll-cell');
+   cell.title=name+' · '+(worn?'착용 중 · ':'')+(action?(worn?'해제':'착용'):training()?'장비창에서 단검 수업 진행':'조회 전용');
+   cell.setAttribute('aria-label',cell.title);
+   pressed(cell,worn);cell.setAttribute('aria-disabled',String(!action));
+   cell.append(icon);grid.append(cell);
+  }
+  if(p.job){
+   for(const [id,item] of Object.entries(currentWeapons())){
+    const worn=p.equipment?.weapon===id;
+    add(gearIcon(id),item.name+' · '+gearStats(item),worn,()=>changeEquipment('weapon',worn?null:id));
+   }
+   const armor=currentArmor();
+   if(armor)add(gearIcon('armor-'+p.job),armor,!!p.equipment?.armor,()=>changeEquipment('armor',!p.equipment?.armor));
+  }else{
+   for(const {i,uid,worn,level} of read(p).bag){
+    const name=items[i].name+(level?' +'+level:'')+' · '+effect(i);
+    add(glyph(i),name,worn,host&&!training()?()=>request(host,worn?'unequip':'equip',{uid}):null);
+   }
+  }
+  const count=grid.children.length;
+  for(let i=count;i<14;i++){
+   const empty=el('span','ll-free');empty.setAttribute('aria-hidden','true');grid.append(empty);
+  }
+  if(count<=14)grid.append(el('span','ll-count',count+' / 14'));
+  list.append(grid);
+ }
+ // Detailed comparison belongs to the collection and shops.
  function browse(mode,root){
   const {bag,book,coins}=read(p),shop=mode==='duncan'||mode==='camp';
   const gallery=mode==='book',host=bound();
@@ -233,8 +282,7 @@ window.LeafGearUI=(()=>{
    return quotes.get(i);
   };
   const cost=i=>price(i)==null?'판매 준비 중':price(i)+' 코인';
-  const rows=mode==='bag'?bag.map(r=>({...r,key:r.uid})):
-   ids.map((id,i)=>({i,key:id})).filter(r=>gallery||Math.floor(r.i/7)===(mode==='camp'?1:0));
+  const rows=ids.map((id,i)=>({i,key:id})).filter(r=>gallery||Math.floor(r.i/7)===(mode==='camp'?1:0));
   if(shop&&host){
    for(const r of bag){
     if(r.i<14&&!r.worn&&r.uid!==p.story?.knifeUid&&!rows.some(x=>x.i===r.i))
@@ -242,16 +290,11 @@ window.LeafGearUI=(()=>{
    }
   }
   const selected=pick(mode,rows),box=el('div','ll-catalog'),left=el('section','ll-rack');
-  const title=gallery?'장비 도감':shop?shopName(rows[0].i):'보유 장비';
-  left.append(head(gallery?23:22,title,gallery?book.size+' / '+ids.length:shop?coins.toLocaleString('ko-KR')+' 코인':rows.length+'개'));
-  if(shop||mode==='bag'){
+  const title=gallery?'장비 도감':shopName(rows[0].i);
+  left.append(head(gallery?23:22,title,gallery?book.size+' / '+ids.length:coins.toLocaleString('ko-KR')+' 코인'));
+  if(shop){
    const waiting=p.gear?.inventory?.filter?.(x=>x?.pending).length||0;
    left.append(el('small','','가방 '+bag.length+' / 14'+(waiting?' · 판매 시 대기 장비 '+waiting+'개부터 수령':'')));
-  }
-  if(!selected){
-   left.append(el('p','ll-empty','아직 보유한 장비가 없어요. 도감에서 21종을 입어볼 수 있어요.'),
-    btn('장비 도감 열기',()=>{inventoryTab='도감';refreshInventory()}));
-   root.append(left);return;
   }
   const grid=el('div',gallery?'ll-grid ll-book':'ll-grid');
   for(const row of rows){
@@ -270,7 +313,7 @@ window.LeafGearUI=(()=>{
     root.querySelector('[aria-pressed="true"].ll-cell')?.focus({preventScroll:true});
    },'ll-cell');
    pressed(b,row.key===selected.key);
-   const text=gallery?(registered?'등록':'미등록'):shop?(row.resale?'판매 전용':cost(i)):row.worn?'착용 중':grade(i);
+   const text=gallery?(registered?'등록':'미등록'):row.resale?'판매 전용':cost(i);
    if(gallery&&!registered)b.classList.add('ll-locked');
    b.append(glyph(i),el('small','',text));b.title=items[i].name;
    b.setAttribute('aria-label',b.title+' · '+text);grid.append(b);
@@ -281,9 +324,9 @@ window.LeafGearUI=(()=>{
    const progress=n===14?'　사냥 7종은 미리보기만 가능':n<ids.length?'　다음 단계까지 '+(7-n%7)+'종':'';
    left.append(el('p','ll-progress','도감 · 공격력 +'+level+'%'+progress));
   }
-  const {i,uid,worn,level}=selected,part=i%7,shown=at(state().mask,part);
+  const {i}=selected,part=i%7,shown=at(state().mask,part);
   const side=el('section','ll-item');
-  side.append(head(i,items[i].name+(level?' +'+level:''),grade(i)));
+  side.append(head(i,items[i].name,grade(i)));
   const figures=el('div','ll-compare');
   const before=shown>=0?items[shown].name:part===0?'낡은 단검':'기본 복장';
   figures.append(el('strong','',items[i].label+' · '+shopName(i)),el('span','','표시 중　'+before),
@@ -296,9 +339,8 @@ window.LeafGearUI=(()=>{
   if(i===0){
    if(shop&&!p.gear?.claimed?.['story.knife'])
     figures.append(el('small','','던컨의 단검 수업을 수락하면 무쇠 단검을 받아요.'));
-   if(uid&&(!host||training()))figures.append(el('small','','실제 착용과 해제는 장비창 위쪽의 무쇠 단검 버튼을 사용하세요.'));
   }
-  if(shop||mode==='bag'||gallery){
+  if(shop||gallery){
    const stage=el('div','ll-vista ll-shop-view');stage.append(portrait());side.append(stage);
   }
   const controls=el('div','ll-controls');controls.append(tryButton(i),undo());
@@ -319,7 +361,6 @@ window.LeafGearUI=(()=>{
      controls.append(sell);
     }
    }
-   if(uid&&!p.job&&!training())controls.append(btn(worn?'해제':'착용',()=>request(host,worn?'unequip':'equip',{uid})));
   }
   side.append(figures,controls,notice());
   box.append(left,side);root.append(box);
@@ -341,8 +382,9 @@ window.LeafGearUI=(()=>{
    root.querySelector('.skill-tab.active')?.focus();
   },'skill-tab'+(book?' active':''));
   pressed(button,book);tabs.append(button);
-  if(!book&&(inventoryTab!=='장비'||p.job))return;
-  list.replaceChildren();list.classList.add('ll-list');browse(book?'book':'bag',list);
+  if(!book&&inventoryTab!=='장비')return;
+  list.replaceChildren();list.classList.add('ll-list');
+  if(book)browse('book',list);else inventorySlots(list);
  };
  function available(){
   if(!started||menuOpen||p.job||window.leafLoading||Story.paused||StoryEvents.active()||

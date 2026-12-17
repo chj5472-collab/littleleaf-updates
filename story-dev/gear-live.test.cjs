@@ -47,6 +47,9 @@ function setup(integrated=false){
    ACTIONS:{talk(){return 'original'}},Story:{here:()=>true,paused:false,target:()=>null,marker:()=>null,
     match:()=>true,lesson:()=>true,practice:id=>c.practice=id},save:()=>assert.fail('preview tried to save')});
  c.window=c;
+ Object.assign(c,{currentJobName:()=>c.p.job||'모험가',basicPower:()=>18.25,attackPowerMultiplier:()=>1,fighterConditioning:()=>0,defense:()=>0,
+  attackInterval:()=>.42,isDarkKnight:no,skillPoints:()=>3,jobPoints:()=>0});
+ c.p.hp=86;c.p.mp=45;c.p.stats={};
  const run=code=>vm.runInContext(code,c);
  const field=run(read('dist/maps/story-field.js')+'\n;StoryField');
  c.scene='village';
@@ -59,6 +62,7 @@ function setup(integrated=false){
  };
  run(slice('../overlay/dist/ui.js','function gearStats(item)','for(const job of Object.keys(JOBS)){'));
  run('(()=>{'+slice('dist/events/lessons.js','function button(label,run)','const open=openMenu;')+'})();');
+ run(read('../overlay/dist/stats.js'));
  run(gear('model'));run(gear('prologue-data'));
  if(integrated){
   c.save=()=>c.saved=JSON.stringify(c.p);c.hud=noop;
@@ -72,7 +76,7 @@ function setup(integrated=false){
  };
  return {c,run,click,body,keys,dialog,details:$('characterDetails'),bag:$('inventoryDetails')};
 }
-test('O shows seven pieces alongside the native practice buttons and never advances a quest while fitting',async()=>{
+test('O shows the live stats and seven slots alongside the native practice buttons and never advances a quest while fitting',async()=>{
  const {c,details,click}=setup();
  c.menuOpen='character';
  for(const id of ['farm','gear']){
@@ -80,11 +84,14 @@ test('O shows seven pieces alongside the native practice buttons and never advan
   c.refreshCharacter();assert.equal(details.querySelectorAll('.ll-spot').length,7);
   click(details,'사냥');await click(details,'모두 입기');
   assert.equal(c.mask,127*16385);
-  click(details,'고급');await details.querySelector('.ll-piece').onclick();
+  click(details,'고급');await details.querySelector('.ll-spot').onclick();
   assert.equal(c.mask,127*16385-16384+128);
-  await click(details,'모두 입기');
-  assert.equal(c.mask,16383);assert.equal(details.querySelectorAll('.ll-piece').length,7);
-  click(details,'일반');await details.querySelector('.ll-piece').onclick();
+  click(details,'고급');await click(details,'모두 입기');
+  assert.equal(c.mask,16383);assert.equal(details.querySelectorAll('.ll-piece').length,0);
+  assert.equal(details.querySelectorAll('.ll-value').length,10);
+  assert.ok(details.querySelector('.ll-stats .stat-board'));
+  assert.equal(details.querySelectorAll('.ll-value')[2].querySelector('dd').textContent,'86 / 100');
+  click(details,'일반');await details.querySelector('.ll-spot').onclick();
   assert.equal(c.mask,16383-128);await click(details,'모두 벗기');assert.equal(c.mask,0);
   assert.equal(JSON.stringify(c.p),before);assert.equal(c.practice,undefined);
   click(details.querySelector('.leaf-practice'),id==='gear'?'무쇠 단검 +4':'착용');
@@ -93,7 +100,7 @@ test('O shows seven pieces alongside the native practice buttons and never advan
  c.p.story={id:'farm',status:'active',hoe:true};c.refreshCharacter();
  assert.match(details.querySelector('.ll-training').textContent,/호미/);
  c.p.job='warrior';c.refreshCharacter();assert.ok(details.querySelector('.paper-doll'));
- assert.equal(details.querySelector('.ll-board'),undefined);
+ assert.ok(details.querySelector('.ll-stats .stat-board'));
 });
 test('only the existing Duncan lesson button equips the granted UID, the seven appearance controls do not',async()=>{
  const {c,run,details,bag,click}=setup(),ledger=run(gear('ledger')+'\n;StoryLedger');
@@ -108,13 +115,17 @@ test('only the existing Duncan lesson button equips the granted UID, the seven a
   if(training)c.p.story.count++;
   return true;
  };
- c.refreshCharacter();await details.querySelector('.ll-piece').onclick();
+ c.refreshCharacter();await details.querySelector('.ll-spot').onclick();
  assert.equal(JSON.stringify(c.p),before);
  click(details.querySelector('.leaf-practice'),'착용');
  assert.equal(c.p.story.count,1);assert.equal(c.p.gear.equipped.blade,uid);
  c.menuOpen='inventory';c.refreshInventory();
  assert.equal(bag.querySelectorAll('.ll-cell').length,1);
  assert.match(bag.querySelector('.ll-cell')['aria-label'],/착용 중/);
+ assert.equal(bag.querySelector('.ll-cell').children.length,1);
+ assert.ok(bag.querySelector('.ll-cell .ll-icon'));
+ assert.equal(bag.querySelectorAll('.ll-free').length,13);
+ assert.equal(bag.querySelectorAll('.ll-item').length,0);
  c.menuOpen='character';c.refreshCharacter();assert.equal(details.querySelector('.ll-training'),undefined);
  click(details.querySelector('.leaf-practice'),'해제');
  assert.equal(c.p.gear.equipped.blade,null);assert.equal(c.p.gear.inventory.length,1);
@@ -122,7 +133,9 @@ test('only the existing Duncan lesson button equips the granted UID, the seven a
 });
 test('I shows real inventory and collection without claiming pending items or changing the potion lesson',async()=>{
  const {c,bag,click}=setup();c.menuOpen='inventory';c.refreshInventory();
- click(bag,'장비 도감 열기');assert.equal(bag.querySelectorAll('.ll-cell').length,21);
+ assert.equal(bag.querySelectorAll('.ll-free').length,14);
+ assert.equal(bag.querySelectorAll('.ll-cell').length,0);
+ click(bag,'장비 도감');assert.equal(bag.querySelectorAll('.ll-cell').length,21);
  assert.equal(bag.querySelectorAll('.ll-book-group').length,3);
  const fang=bag.querySelectorAll('.ll-cell')[14];assert.equal(fang.title,'자수정 송곳니');
  fang.onclick();assert.match(bag.querySelector('.ll-source').textContent,/타락한 수정방울.*100%/);
@@ -135,6 +148,10 @@ test('I shows real inventory and collection without claiming pending items or ch
  const before=JSON.stringify(c.p);
  click(bag,'장비');assert.equal(bag.querySelectorAll('.ll-cell').length,1);
  assert.match(bag.querySelector('.ll-cell')['aria-label'],/착용 중/);
+ assert.equal(bag.querySelector('.ll-cell').children.length,1);
+ assert.ok(bag.querySelector('.ll-cell .ll-icon'));
+ assert.equal(bag.querySelectorAll('.ll-free').length,13);
+ assert.equal(bag.querySelectorAll('.ll-item').length,0);
  click(bag,'장비 도감');assert.equal(bag.querySelectorAll('.ll-locked').length,19);
  assert.equal(JSON.stringify(c.p),before);
  c.p.story={id:'heal'};c.p.potions=1;
@@ -187,9 +204,9 @@ test('only an explicitly mounted adapter accesses the caller model, quotes and m
  c.p.story={id:'knife',status:'active',count:0};
  c.menuOpen='inventory';c.refreshInventory();
  assert.ok(!bag.all().some(b=>b.textContent==='착용'));
- c.p.story={};c.refreshInventory();click(bag,'착용');
+ c.p.story={};c.refreshInventory();bag.querySelector('.ll-cell').onclick();
  assert.equal(manual[0].uid,c.p.gear.equipped.blade);assert.equal(manual[0].source,'manual');
- click(bag,'해제');assert.equal(c.p.gear.equipped.blade,null);
+ bag.querySelector('.ll-cell').onclick();assert.equal(c.p.gear.equipped.blade,null);
  c.menuOpen=null;c.ACTIONS.talk();click(dialog,'판매 +0 · 5 코인');
  assert.equal(c.p.coins,110);assert.deepEqual(calls,['buy','equip','unequip','sell']);
  assert.equal(c.p.gear.inventory.length,0);assert.equal(c.p.gear.collection.length,1);
@@ -202,9 +219,9 @@ test('development host buys, equips, resells across counters, and isolates a sec
  c.ACTIONS.talk();click(dialog,'구매');click(dialog,'닫기');
  assert.equal(c.p.coins,111);assert.equal(JSON.parse(c.saved).gear.inventory.length,1);
  assert(!c.p.gear.claimed['story.knife']);
- c.menuOpen='inventory';c.refreshInventory();click(bag,'착용');
+ c.menuOpen='inventory';c.refreshInventory();bag.querySelector('.ll-cell').onclick();
  assert.equal(run('StoryLedger.bonus(p,0).attackFlat'),4);
- click(bag,'해제');assert.equal(run('StoryLedger.bonus(p,0).attackFlat'),0);
+ bag.querySelector('.ll-cell').onclick();assert.equal(run('StoryLedger.bonus(p,0).attackFlat'),0);
  c.menuOpen=null;c.scene='camp';c.ACTIONS.talk();
  dialog.querySelectorAll('.ll-cell')[7].onclick();click(dialog,'판매 +0 · 6 코인');
  assert.equal(c.p.coins,117);assert.equal(c.p.gear.inventory.length,0);
@@ -223,4 +240,27 @@ test('selling frees a full bag for a queued drop and preserves the catalog',()=>
  dialog.querySelectorAll('.ll-cell')[1].onclick();click(dialog,'판매 +0 · 2 코인');
  assert.equal(c.p.coins,125);assert.equal(c.p.gear.inventory.length,14);
  assert(c.p.gear.collection.includes('forest_cloak'));assert(!c.p.gear.inventory.some(i=>i.pending));
+});
+test('bag keeps duplicate UIDs separate, rejects old buttons and never shows waiting or sold gear',()=>{
+ const {c,bag}=setup(true);
+ const m=c.LeafEquipment.create({slot:0,player:c.p,capacity:2});
+ m.receive('straw_hat');const second=m.receive('straw_hat');m.receive('forest_cloak',true);
+ c.menuOpen='inventory';c.refreshInventory();
+ const cells=bag.querySelectorAll('.ll-cell');assert.equal(cells.length,2);
+ cells[1].onclick();assert.equal(c.p.gear.equipped.hat,second.uid);
+ assert.equal(bag.querySelectorAll('.ll-cell')[1]['aria-pressed'],'true');
+ const stale=bag.querySelector('.ll-cell');
+ c.activeCharacterSlot=1;stale.onclick();assert.equal(c.p.gear.equipped.hat,second.uid);
+ assert.equal(bag.querySelectorAll('.ll-free').length,12);
+});
+test('job gear uses granted weapon and armor icons with native equipment changes',()=>{
+ const {c,bag}=setup(),calls=[];
+ c.p.job='warrior';c.JOBS.warrior={};c.p.equipment={weapon:'sword',armor:false};
+ c.currentWeapons=()=>({sword:{name:'검',atk:1,interval:.5,range:105}});
+ c.currentArmor=()=>'갑옷';c.changeEquipment=(...a)=>calls.push(a);
+ c.menuOpen='inventory';c.refreshInventory();
+ const cells=bag.querySelectorAll('.ll-cell');assert.equal(cells.length,2);
+ assert.equal(bag.querySelectorAll('.gear-icon').length,2);
+ cells[0].onclick();cells[1].onclick();
+ assert.deepEqual(calls,[['weapon',null],['armor',true]]);
 });

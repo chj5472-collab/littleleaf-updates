@@ -103,7 +103,7 @@
 .ll-line span{font-size:12px;margin-left:auto;color:#7d4a20}
 .ll-icon{display:inline-block;flex:0 0 auto;width:32px;height:32px;vertical-align:middle;
  background-image:url("icons.webp");background-size:700% 300%;background-repeat:no-repeat;border-radius:6px}
-:is(.ll-shop,.ll-board,.ll-list) button:is(.ll-button,.ll-cell,.ll-piece,.ll-spot),button.ll-shop-prompt{
+:is(.ll-shop,.ll-board,.ll-list) button:is(.ll-button,.ll-cell,.ll-spot),button.ll-shop-prompt{
  margin:0;min-height:36px;min-width:0;height:auto;line-height:1.3;cursor:pointer;
  font:700 14px/1.3 'Malgun Gothic',system-ui,sans-serif;letter-spacing:-.035em;
  color:#4a2a12;text-shadow:none;background:linear-gradient(#fff4cc,#f3d69b);border:1px solid #a0662f;
@@ -133,15 +133,10 @@
 .ll-spot:is([data-part="3"],[data-part="5"]){bottom:6px}
 .ll-board .ll-vista button.ll-spot[data-part="6"]{left:calc(50% - 39px);bottom:4px;min-height:30px;width:78px;display:flex;justify-content:center;align-items:center;gap:5px}
 .ll-spot[data-part="6"] .ll-icon{width:22px;height:22px}
-.ll-pieces{display:grid;gap:4px;flex:1}
-.ll-board .ll-pieces button.ll-piece{padding:3px 8px 3px 4px;display:grid;grid-template-columns:32px 32px minmax(0,1fr) auto;
- text-align:left;align-items:center;gap:5px;min-height:40px}
-.ll-piece small,.ll-cell small,.ll-compare small{font-size:12px;color:#754423}
-.ll-piece span{font-size:12px;color:#70411c}
-.ll-board button.ll-piece[aria-pressed=true],.ll-catalog button.ll-cell[aria-pressed=true]{
+.ll-cell small,.ll-compare small{font-size:12px;color:#754423}
+.ll-catalog button.ll-cell[aria-pressed=true]{
  background:#e2efcb;box-shadow:inset 0 0 0 2px #608447;border-color:#345331;color:#19432b
 }
-.ll-piece[aria-pressed=true] span{color:#245633}
 .ll-notice,.ll-progress,.ll-training{margin:6px 0 0;border-radius:6px;padding:7px 10px;background:#fff1c9;color:#603b1a;font-size:13px}
 .ll-progress,.ll-training{background:#28543c;color:#fff0b9}
 .ll-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-content:start;max-height:min(408px,56vh);overflow-y:auto;padding:3px}
@@ -198,7 +193,6 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
  .ll-shop-head{font-size:16px}
  .ll-shop .ll-shop-view{min-height:140px}
  .ll-shop-view .ll-hero{width:149px;bottom:0}
- .ll-board .ll-pieces button.ll-piece{font-size:13px;grid-template-columns:30px 27px minmax(0,1fr) auto}
  #game #menuBackdrop .game-window:has(> :is(#inventoryPanel,#characterPanel):not([hidden])){padding:9px}
  #menuBackdrop :is(#inventoryDetails,.character-tabs) .skill-tab{font-size:13px;padding-inline:6px}
  #menuBackdrop #inventoryDetails .skill-tabs{display:flex;flex-wrap:wrap}
@@ -206,7 +200,58 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
 @media(max-width:420px){
  .ll-grid,.ll-shop .ll-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
  :is(.ll-board,.ll-list,.ll-shop) .ll-controls button.ll-button{font-size:12px;padding-inline:5px}
- .ll-board .ll-pieces button.ll-piece{font-size:12px;padding-inline:3px;gap:3px}
+}
+
+/* Owned equipment uses the same four-column layout for mouse and touch. */
+#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-bag){
+ width:min(96vw,436px);max-height:94dvh;overflow:auto
+}
+#menuBackdrop #inventoryDetails:has(.ll-bag) .skill-tabs{display:flex;flex-wrap:wrap;gap:4px}
+#menuBackdrop #inventoryDetails:has(.ll-bag) .skill-tab{flex:1 0 auto;padding-inline:7px}
+#menuBackdrop .ll-bag{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+ margin:9px auto;padding:10px;max-width:360px;border-radius:10px;
+ background:#ddbd86;border:2px solid #885325;box-shadow:inset 0 0 0 2px #ffe6a7
+}
+#menuBackdrop .ll-bag :is(button.ll-cell,.ll-free){
+ position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%;height:auto;
+ min-height:0;min-width:0;padding:0;margin:0;border:1px solid #b18b53;
+ background:linear-gradient(#fff4d9,#fff9eb);border-radius:6px;
+ box-shadow:inset 0 2px 4px #5d380e33,0 1px #fff5cb
+}
+#menuBackdrop .ll-bag .ll-free{background:#f4e4c2}
+#menuBackdrop .ll-bag .ll-cell:is(:hover,:focus-visible){outline:2px solid #78431e;outline-offset:1px}
+#menuBackdrop .ll-bag button.ll-cell[aria-pressed=true]{
+ background:linear-gradient(#dcf1bc,#b7d990);border-color:#2b613c;box-shadow:inset 0 0 0 2px #49804a
+}
+#menuBackdrop .ll-bag .ll-cell[aria-pressed=true]:after{
+ content:"✓";position:absolute;right:2px;bottom:2px;color:white;background:#23563c;
+ width:17px;line-height:17px;border-radius:50%;font-size:12px;text-align:center
+}
+#menuBackdrop .ll-bag .ll-cell :is(.ll-icon,.gear-icon){
+ width:86%;height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none;margin:0
+}
+.ll-count{grid-column:span 2;place-self:center;font-size:14px;color:#593615;font-variant-numeric:tabular-nums}
+.ll-stats .ll-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}
+.ll-stats .ll-value{
+ display:flex;align-items:center;justify-content:space-between;gap:4px;padding:9px 7px;
+ background:#fff8e3;border-radius:6px;border:1px solid #d8b87f;flex-wrap:wrap
+}
+.ll-stats .ll-value dt{font-size:12px;color:#77502c}
+.ll-stats .ll-value dd{margin:0;color:#194a37;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.ll-stats .ll-value:nth-child(3) dd{color:#a43d2a}
+.ll-stats .ll-value:nth-child(4) dd{color:#255986}
+.ll-stats .stat-board{margin:0;min-width:0;display:grid;gap:5px}
+.ll-stats .stat-board-header{display:flex;flex-wrap:wrap;align-items:center;padding:6px 8px;gap:6px;color:#523717}
+.ll-stats .stat-board h3{font-size:14px;margin:0}
+.ll-stats .window-note{line-height:1.5;margin:0;color:#674629;font-size:13px}
+.ll-stats .stat-allocation{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.ll-stats .stat-allocation small{display:block;white-space:normal}
+.ll-stats .stat-allocation button{flex-shrink:0}
+.ll-board .ll-profile .ll-controls{margin-top:0}
+@media(max-width:420px){
+ #menuBackdrop .ll-bag{gap:4px;padding:7px}
+ .ll-stats .ll-value{padding:6px}
 }
 
 /* Seven columns line up with blade, hat, shirt, pants, gloves, boots and cape. */
