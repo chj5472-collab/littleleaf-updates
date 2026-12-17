@@ -1,0 +1,172 @@
+[
+  [
+    "index.html",
+    "<script src=\"title-screen",
+    "<script src=\"story.js\"></script><script src=\"title-screen"
+  ],
+  [
+    "index.html",
+    "</html>",
+    "<script src=\"lab.js\"></script></html>"
+  ],
+  [
+    "title-screen.js",
+    "     nameInput.value = '';",
+    "     nameInput.value = '모험가'+(index+1);"
+  ],
+  [
+    "title-screen.js",
+    "   nameInput.focus();",
+    "   nameInput.focus(); nameInput.select();"
+  ],
+  [
+    "title-screen.js",
+    "  newSlot = null;\n  characterCreated = true;",
+    "  Story.start();\n  newSlot = null;\n  characterCreated = true;"
+  ],
+  [
+    "title-screen.js",
+    " function enterCharacter(surface)",
+    " window.replayOpening = () => {\n  clearHeldInputs();\n  started=false;\n  playNewCharacterOpening(custom.gender);\n };\n function enterCharacter(surface)"
+  ],
+  [
+    "title-screen.js",
+    "   enterCharacter(characterSelect);",
+    "   if(characterSelect.hidden){\n    leafSound.leaveTitle(); started=true; clearHeldInputs(); document.getElementById('world').focus();\n   }else enterCharacter(characterSelect);"
+  ],
+  [
+    "game.js",
+    "SAVE='little-leaf-v1'",
+    "SAVE='little-leaf-story-dev-v2'"
+  ],
+  [
+    "game.js",
+    "'little-leaf-quickbar'",
+    "'leaf-story-dev-quickbar'"
+  ],
+  [
+    "game.js",
+    "custom,p:{level:p.level",
+    "custom,p:{story:p.story,level:p.level"
+  ],
+  [
+    "game.js",
+    "const PORTAL_X=430;",
+    "Story.register(MAPS);\nconst PORTAL_X=430;"
+  ],
+  [
+    "game.js",
+    "function initializeCharacterState(){",
+    "function initializeCharacterState(){\n Story.restore();"
+  ],
+  [
+    "game.js",
+    "const isSafeMap=()=>",
+    "const isSafeMap=()=>!!MAPS[p.map]?.storyId||"
+  ],
+  [
+    "game.js",
+    "function nextMapIndex(){",
+    "function nextMapIndex(){\n if(Story.here())return Story.exit();"
+  ],
+  [
+    "game.js",
+    "function previousMapIndex(){",
+    "function previousMapIndex(){\n if(Story.here())return;"
+  ],
+  [
+    "game.js",
+    "function starterSceneImages(index){",
+    "function starterSceneImages(index){\n index=MAPS[index]?.skin??index;"
+  ],
+  [
+    "game.js",
+    "const art=STARTER_SLIMES[p.map];",
+    "const art=STARTER_SLIMES[MAPS[p.map].skin??p.map];"
+  ],
+  [
+    "game.js",
+    "const atlas=STARTER_TERRAIN[p.map];",
+    "const atlas=STARTER_TERRAIN[MAPS[p.map].skin??p.map];"
+  ],
+  [
+    "game.js",
+    "'#222647'][p.map]",
+    "'#222647'][MAPS[p.map].skin??p.map]"
+  ],
+  [
+    "game.js",
+    ":STARTER_BACKDROPS[p.map];",
+    ":STARTER_BACKDROPS[MAPS[p.map].skin??p.map];"
+  ],
+  [
+    "game.js",
+    "cam=cameraForPlayer();refreshKingHUD();save();",
+    "cam=cameraForPlayer();Story.arrive();refreshKingHUD();save();"
+  ],
+  [
+    "game.js",
+    "function renderQuestBoard(map){",
+    "function renderQuestBoard(map){\n if(Story.here())return Story.board();"
+  ],
+  [
+    "game.js",
+    "p.potions--;p.hp",
+    "p.potions--;Story.healed();p.hp"
+  ],
+  [
+    "game.js",
+    "function talk(){",
+    "function talk(){\n if(Story.here())return Story.talk();"
+  ],
+  [
+    "game.js",
+    "function drawMapDecorations(){",
+    "function drawMapDecorations(){\n if(Story.here())return Story.scenery();"
+  ],
+  [
+    "game.js",
+    "const npcX=map.capitalStage",
+    "const npcX=Story.here()?Story.marker():map.capitalStage"
+  ],
+  [
+    "game.js",
+    "function update(dt){if(window.leafLoading)return;",
+    "function update(dt){if(window.leafLoading||Story.paused)return;"
+  ],
+  [
+    "game.js",
+    "function handleKeyDown(e){",
+    "function handleKeyDown(e){\n if(Story.paused)return;"
+  ],
+  [
+    "game.js",
+    "if(touchesPlayer){",
+    "if(touchesPlayer&&!Story.god){"
+  ],
+  [
+    "game.js",
+    "if(m.kingMinion)return;dropRewards(m);",
+    "if(m.kingMinion)return;if(Story.here()){Story.killed(m,kind);return;}dropRewards(m);"
+  ],
+  [
+    "game.js",
+    "if(m.t<=0&&!m.king&&!m.kingMinion)",
+    "if(m.t<=0&&!m.king&&!m.kingMinion&&!m.storyMob)"
+  ],
+  [
+    "game.js",
+    "function characterLevelCap(){return p.job?60:10;}",
+    "function characterLevelCap(){return Story.here()?60:p.job?60:10;}"
+  ],
+  [
+    "game.js",
+    "  draw();\n  if(action?.kind==='zeroImpact')",
+    "  draw(); Story.debug();\n  if(action?.kind==='zeroImpact')"
+  ],
+  [
+    "king-slime.js",
+    "p.hp-=damage;recordAdventurerHit(damage);",
+    "if(!Story.god) {p.hp-=damage;recordAdventurerHit(damage);}"
+  ]
+]
