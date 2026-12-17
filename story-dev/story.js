@@ -40,6 +40,7 @@ const Story=(()=>{
   const ledge=['hill','training','wind','trial','mushroom','crystal'].includes(storyId);
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:ledge?[{x:631,y:457,w:285},{x:965,y:363,w:270}]:[]});
+  if(storyId==='home')Object.assign(maps[ids.home],{interior:ElinaHome,music:'elinaHome'});
  });
  let npcX=480,showNpc=true;
  const state=(q,items=[])=>({version:1,id:q.id,status:'ready',count:0,items,place:q.place});
@@ -155,8 +156,10 @@ const Story=(()=>{
  }
  function scenery(){
   const place=locations(),skin=MAPS[p.map].skin,fire=place==='fire',ruin=place==='ruins';
-  if(['home','village','farm','fire','ruins','camp'].includes(place)){
-   for(let x of (place==='home'?[400]:[330,922,1530])){
+  const interior=MAPS[p.map].interior;
+  if(interior)interior.shadows(ctx,p,marker(),GROUND);
+  else if(['village','farm','fire','ruins','camp'].includes(place)){
+   for(let x of [330,922,1530]){
     const h=ruin?76:177;
     block(ctx,x-155,GROUND-h,310,h,ruin?'#503d40':'#dcb584');
     for(let i=-2;i<=2;i++)block(ctx,x+68*i,GROUND-h,11,h,'#684342');
@@ -173,16 +176,30 @@ const Story=(()=>{
   if(marker()!=null){
    let q=current(),x=npcX;
    const art=STARTER_NPCS[['엘리나','루미','미아'].includes(q.npc)?0:q.npc==='레온'?2:1].image;
-   if(art?.naturalWidth){const h=122+Math.sin(time*2)*1.6,w=122*art.naturalWidth/art.naturalHeight;ctx.drawImage(art,x-w/2,GROUND-h,w,h)}
+   if(art?.naturalWidth){
+    const h=122+Math.sin(time*2)*1.6,w=122*art.naturalWidth/art.naturalHeight;
+    ctx.save();
+    if(interior&&p.x<x){ctx.translate(x*2,0);ctx.scale(-1,1)}
+    ctx.drawImage(art,x-w/2,GROUND-h,w,h);
+    ctx.restore()
+   }
    else block(ctx,x-18,GROUND-106,36,106,'#725a50');
    if(!StoryDialogue.active()){
    const mark=get().status==='ready'?'!':'?';
+   if(interior){
+    ctx.save();ctx.font='600 34px system-ui';ctx.textAlign='center';
+    ctx.strokeStyle='#573411';ctx.lineWidth=4;ctx.strokeText(mark,x,GROUND-178);ctx.restore()
+   }
    text(ctx,mark,x,GROUND-178,34,get().status==='active'&&get().count<q.total?'#f4f1dd':'#ffe451');
    round(ctx,x-78,GROUND-162,156,31,9,'#182e31ec');text(ctx,q.npc+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-141,16,'#fff6b6')}
   }
   let pt=target();
   if(pt){let [x,y]=pt;ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
-  if(exit()!=null)drawTravelPortal(WORLD-150,MAPS[exit()].name,'다음 지역')
+  const next=exit();
+  if(next!=null){
+   if(interior)interior.door(ctx,WORLD-150,MAPS[next].name);
+   else drawTravelPortal(WORLD-150,MAPS[next].name,'다음 지역')
+  }
  }
  function debug(){
   if(!Story.lines)return;

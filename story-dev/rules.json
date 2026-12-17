@@ -188,5 +188,45 @@
     "game.js",
     "if(action?.kind!=='zeroImpact'&&(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3))text(ctx,custom.name",
     "if(!StoryDialogue.active()&&action?.kind!=='zeroImpact'&&(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3))text(ctx,custom.name"
+  ],
+  [
+    "index.html",
+    "<script src=\"story.js\"",
+    "<script src=\"maps/elina-home.js\"></script><script src=\"story.js\""
+  ],
+  [
+    "game.js",
+    "function starterSceneImages(index){",
+    "function starterSceneImages(index){\n if(MAPS[index]?.interior)return MAPS[index].interior.images();"
+  ],
+  [
+    "game.js",
+    "function drawStarterBackdrop(){",
+    "function drawStarterBackdrop(){\n if(MAPS[p.map].interior)return MAPS[p.map].interior.draw(ctx);"
+  ],
+  [
+    "game.js",
+    "function drawStarterTerrainAtlas(){",
+    "function drawStarterTerrainAtlas(){\n if(MAPS[p.map].interior)return true;"
+  ],
+  [
+    "game.js",
+    "ctx.restore();for(let i=0;i<18;i++){const x=(i*197",
+    "ctx.restore();if(!currentMap.interior)for(let i=0;i<18;i++){const x=(i*197"
+  ],
+  [
+    "audio.js",
+    " const fieldTracks={",
+    " const fieldTracks={\n  elinaHome:{file:'elina-morning.ogg'},"
+  ],
+  [
+    "audio.js",
+    " function tick(){",
+    " function tick(){\n  ElinaHome.ambience(ctx,effects,theme==='elinaHome'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);"
+  ],
+  [
+    "game.js",
+    "if(flashRemaining>0||action||p.vx||p.vy||",
+    "if((currentMap.interior&&!mobs.length)||flashRemaining>0||action||p.vx||p.vy||"
   ]
 ]
