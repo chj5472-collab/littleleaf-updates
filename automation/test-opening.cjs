@@ -9,10 +9,13 @@ module.exports = async function checkOpening(page,gender,watchEnd=false){
   assert.equal(await skip.isVisible(),false);
   await page.keyboard.press('Enter');
   assert.ok(await film.isVisible());
-  await film.evaluate(v=>{v.currentTime=9.6;});
+  if(watchEnd)await film.evaluate(v=>{
+    window.openingPlaybackEnded=false;
+    v.addEventListener('ended',()=>{window.openingPlaybackEnded=true;},{once:true});
+  });
   await skip.waitFor({state:'visible'});
   assert.ok(await film.evaluate(v=>v.currentTime>=10));
-  if(watchEnd)await film.evaluate(v=>{v.currentTime=v.duration-.45;});
+  if(watchEnd)await page.waitForFunction(()=>window.openingPlaybackEnded===true,null,{timeout:85000});
   else await page.keyboard.press('Enter');
   await film.waitFor({state:'detached'});
   await page.waitForFunction(()=>started&&!window.leafLoading);
