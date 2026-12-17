@@ -37,3 +37,15 @@ body:has(#leaf-receipt:not([hidden])) #leaf-guide{visibility:hidden}
 .ld-card.ld-quiet .ld-portrait{display:none}
 .ld-card.ld-quiet #ld-line{left:8%;right:8%;text-align:center}
 .ld-card.ld-quiet .ld-nameplate{left:50%;right:auto;transform:translateX(-50%)}
+body.trying-job #game>*:not(#world),body.trying-job #lab-badge,body.trying-job #leaf-guide,body.trying-job #leaf-receipt{visibility:hidden!important}
+#leaf-trial[hidden]{display:none}
+#leaf-trial{position:fixed;inset:0;pointer-events:none;z-index:2100;font:600 clamp(11px,1.22vw,20px)/1.4 system-ui;color:#fffae2}
+#leaf-trial header,#leaf-trial footer,#leaf-trial section{position:absolute;display:flex;align-items:center;gap:.65em;left:50%;transform:translateX(-50%);white-space:nowrap;background:linear-gradient(#183d3aF7,#102825fa);border:1px solid #ebc87d;border-radius:.8em;box-shadow:0 4px 16px #120f0c66,inset 0 0 0 3px #11221e;padding:.65em .95em}
+#leaf-trial header{top:3%}#leaf-trial footer{bottom:3%}#leaf-trial section{top:17%;font-size:.9em;border-radius:2em;padding:.45em 1.4em}
+#leaf-trial strong{display:block;font-size:1.12em}#leaf-trial small,#leaf-trial output{color:#f8d693}
+#leaf-trial nav,#leaf-trial footer div{display:flex;align-items:center;gap:.45em}
+#leaf-trial button{pointer-events:auto;display:flex;align-items:center;gap:.4em;border:1px solid #769981;border-radius:.45em;cursor:pointer;font:inherit;color:inherit;padding:.56em .78em;background:#285048}
+#leaf-trial button:hover{border-color:#fff0b6}#leaf-trial button[aria-pressed=true],#leaf-trial [data-act=finish]{background:linear-gradient(#ffe9ab,#d8a450);color:#34230d;border-color:#ffeda6}
+#leaf-trial .tested:after{content:'✓'}#leaf-trial kbd{color:#fff6cf;background:#142620;border-radius:.3em;padding:.12em .35em}
+#leaf-trial img{width:1.9em;height:1.9em;border-radius:.3em}#leaf-trial em{color:#ffde98;font-style:normal}
+@media(max-width:920px){#leaf-trial header,#leaf-trial footer{flex-wrap:wrap;width:92%;justify-content:center}#leaf-trial section{top:24%}#leaf-trial button{padding:.38em}#leaf-trial footer div{flex-wrap:wrap;justify-content:center}}

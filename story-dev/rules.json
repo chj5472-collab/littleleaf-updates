@@ -7,7 +7,7 @@
   [
     "index.html",
     "</html>",
-    "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><link rel=\"stylesheet\" href=\"events/story.css\"><script src=\"events/sequence.js\"></script><script src=\"events/tutorial.js\"></script><script src=\"events/raid.js\"></script><script src=\"events/actors.js\"></script><script src=\"lab.js\"></script></html>"
+    "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><link rel=\"stylesheet\" href=\"events/story.css\"><script src=\"events/sequence.js\"></script><script src=\"events/tutorial.js\"></script><script src=\"events/raid.js\"></script><script src=\"events/actors.js\"></script><script src=\"events/trial.js\"></script><script src=\"lab.js\"></script></html>"
   ],
   [
     "title-screen.js",
@@ -237,7 +237,7 @@
   [
     "game.js",
     "  draw(); Story.debug();",
-    "  StoryPrologue.tick(); StoryRaid.tick(); StoryActors.tick(); draw(); StoryRaid.draw(); Story.debug(); StoryTutorial.frame();"
+    "  StoryPrologue.tick(); StoryRaid.tick(); StoryActors.tick(); draw(); StoryRaid.draw(); Story.debug(); if(StoryTrial.active())StoryTrial.frame();else StoryTutorial.frame();"
   ],
   [
     "game.js",
@@ -288,5 +288,15 @@
     "audio.js",
     " function startTitle(){",
     " function startTitle(){\n  if(storyMusic){storyMusic.gain.setTargetAtTime(1,ctx.currentTime,.05);storyFx.gain.setTargetAtTime(1,ctx.currentTime,.05)}"
+  ],
+  [
+    "game.js",
+    "for(const m of mobs){if(m.alive&&(rainHolds(m)",
+    "for(const m of mobs){if(m.trialTarget){m.x=m.home;m.y=m.base;m.hurt=Math.max(0,m.hurt-dt);m.stun=Math.max(0,m.stun-dt);m.recoil*=Math.exp(-10*dt);m.knock=0;m.walking=false;m.facing=p.x<m.x?-1:1;tickBurn(m,dt);continue}if(m.alive&&(rainHolds(m)"
+  ],
+  [
+    "game.js",
+    "m.hp=Math.max(0,m.hp-amount);if(kind!==",
+    "if(m.trialTarget){StoryTrial.contact();m.hp=m.maxHP}else m.hp=Math.max(0,m.hp-amount);if(kind!=="
   ]
 ]

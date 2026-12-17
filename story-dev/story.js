@@ -78,7 +78,7 @@ const Story=(()=>{
   return ''
  }
  function marker(){
-  if(!showNpc||!match()||get().status==='done')return null;
+  if((typeof StoryTrial!=='undefined'&&StoryTrial.active())||!showNpc||!match()||get().status==='done')return null;
   const shop=MAPS[p.map].shop;
   if(npcX==null&&soloLabel()&&current().id==='flower')return 1398;
   if(npcX==null&&Number.isFinite(get().actorX))return get().actorX;
@@ -202,6 +202,7 @@ const Story=(()=>{
   StoryDialogue.open(q,mode,()=>{
    if(replay||get()!==a||!match())return;
    if(mode==='offer'){
+    if(q.id==='try'&&!p.job)return StoryTrial.open();
     accept(true);
     if(q.total===0)complete();else if(!a.actorCue)hint(instruction())
    }else if(mode==='report')complete();
