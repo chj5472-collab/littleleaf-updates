@@ -11,6 +11,19 @@ const enbuPages=['enbu-body-0','enbu-body-1','enbu-body-2','enbu-sheathe'];
 for(const kind of Object.keys(enbuFx)){
  for(let page=0;page<enbuFx[kind].length/4;page++)enbuPages.push('enbu-'+kind+'-'+page);
 }
+for(let page=0;page<12;page++)enbuPages.push('enbu-inferno-'+page);
+function drawEnbuInferno(g,cast,t,field){
+ // Frame 5 opens on the eighth strike. Finish the fade before the cast ends.
+ const start=enbuAt(20)+.5-.10;
+ if(t<start||t>=enbuDuration)return;
+ const frame=Math.min(47,Math.floor((t-start)*48/(enbuDuration-start)));
+ const page=portraitLayer('enbu-inferno-'+Math.floor(frame/4),'water');
+ if(!page.naturalWidth)return;
+ const size=820/field;
+ const cx=((cast.landing-p.x)*cast.dir+145)/field;
+ const floorY=(cast.groundY-p.y)/field;
+ g.drawImage(page,(frame%2)*1024,((frame>>1)%2)*1024,1024,1024,cx-size/2,floorY-776*size/1024,size,size);
+}
 let enbuWarmIndex=0;
 function warmEnbuArt(){
  if(enbuWarmIndex<enbuPages.length)portraitLayer(enbuPages[enbuWarmIndex++],'water');
@@ -100,6 +113,7 @@ function drawEnbu(g,x,y,scale,cast){
   drawEnbuFx(g,'jump',frame,-276,-362);
   g.restore();
  }
+ drawEnbuInferno(g,cast,t,field);
  const [sx,sy,w,h,bx,by]=sheathing?enbuSheathe[i-23]:enbuArt.body[pose];
  g.save();g.scale(enbuBodyUnit,enbuBodyUnit);if(!sheathing)g.translate(0,-row[3]);
  g.drawImage(img,sx,sy,w,h,sheathing?bx:bx-160,sheathing?by:by-160,w,h);

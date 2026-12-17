@@ -967,7 +967,7 @@
   "dist/assets/water/flux-dash-1.webp": "c6cb868275a513b1cb360615fbe6929559fb2094b9402931c86b5d2a7082dec6",
   "dist/assets/water/flux-dash-0.webp": "4e0b50cb2f888eee5dc4d157016343583975e6f9c0f6f2a4d66a5f149e792def",
   "dist/assets/water/flux-leap-water.webp": "1a075648236e5ae758d4485db01cdecc5cf3bc1b38c304d68e4bd41d768bf3b7",
-  "dist/water-enbu.js": "2e17bdb2552f874b6fcef33065f14a89f15dd4cfcb035b2ecd704fef6c52c558",
+  "dist/water-enbu.js": "8724eb4c0f8263d65d589ad3f496918f7a65e9c624a152270d8b3474443a9a49",
   "dist/assets/water/enbu-body-0.webp": "1c6b59ffef30ef750f34d7a70de30aaf36835fe17f751c2047f4261302f48147",
   "dist/assets/water/enbu-body-1.webp": "4f78d2f27e9172facec3742dfc4278fd7c794e44081260f686ace6aa693a161c",
   "dist/assets/water/enbu-body-2.webp": "43354b0e610a90d959a527c62a34202b14270bf209ebb080038631a04e7dce2f",
@@ -1007,7 +1007,7 @@
   "dist/assets/water/enbu-jump-3.webp": "9a21e78020f9fc54e64d8acaa2890bbbebc9cfbf2d775eb05cadedf8f329d3fb",
   "dist/assets/water/enbu-jump-4.webp": "dddb18e7c946f5efe5311dcc11d33a4893fc4f625125da7cc9a825fdfb9e55e8",
   "dist/assets/water/enbu-jump-5.webp": "ad1fe755cd1ac5fd0a71b2c68dda2ee09f5f5e4912e71032125adb746ce23a40",
-  "dist/assets/water/enbu-cutin.mp4": "9da14d24edc7eef3cd79742964d380bd15a9c278054545d153d18abf76ca54c2",
+  "dist/assets/water/enbu-cutin.mp4": "f843e5d76eac72363a0fbc876a9d456cc77d1d08d420ff36f7b2a13f1544bc65",
   "dist/assets/audio/basin-dialogue.mp3": "b7ccd4fee7495df14a5c568174bf6ddb9578b540c30c1a8c411ae4dbd2caa7d0",
   "dist/assets/audio/whirlpool-dialogue.mp3": "3656d2f6f59c2030484550cc89ddec32d82fb6380c081dc88ecc4b67783167b5",
   "dist/assets/audio/seventh-dialogue.mp3": "8861b17ab193437ccb05d25450db4fca3850ae732ccd90f1472956cedb51f3ae",
@@ -1282,6 +1282,17 @@
   "dist/assets/water/skills/slayerPride.webp": "a2ed474ebdd76d3900e414e4d5c6a66c4bdb2cf1af109e1508f3f1880700640c",
   "dist/assets/water/skills/waterRan.webp": "64d332ad5d9559f0f9904577e4c9e0cbf2508e4d41eacf285e047b92db08d26c",
   "dist/assets/water/skills/waterFlux.webp": "5a44f336a006addf7eb0c042cead2e88514e75c6bbaef07e32bba86f15ca85cb",
-  "dist/assets/water/skills/hinokamiEnbu.webp": "81cd09bb170452921bee72aa5ed564671b3aac3dd19a9e961419273b0c8c704d"
+  "dist/assets/water/skills/hinokamiEnbu.webp": "81cd09bb170452921bee72aa5ed564671b3aac3dd19a9e961419273b0c8c704d",
+  "dist/assets/water/enbu-inferno-0.webp": "c67a3cce893e1278c8e04090846f82d5ba367fb8765d98d76d467942043e5783",
+  "dist/assets/water/enbu-inferno-1.webp": "f38a1c943eecc84bf5bcf08f4b71c9ebaddab6219d73d6d095a222f42ce90e05",
+  "dist/assets/water/enbu-inferno-10.webp": "59725d3d72f76cf3e6deebe012e69c583f01db60ab006ddea3d4c65d991f4f56",
+  "dist/assets/water/enbu-inferno-11.webp": "60bcbf01bc943105875dee7d815a8275992d244ab360d816baf9402c7a0338b3",
+  "dist/assets/water/enbu-inferno-2.webp": "e8c657a7ce5254ab6e73dec4f696ab7c94269f1ac1dbe620902d400c6c071b12",
+  "dist/assets/water/enbu-inferno-3.webp": "d20c9afd53fc0ee7cf448ccaa4dbfc25da7d1e58ae0fab4d4cf5f21ee6d17704",
+  "dist/assets/water/enbu-inferno-4.webp": "36042b6afa388269cab9d45a269bbacdad55b56f50f26e0647e1bfcad04e39a2",
+  "dist/assets/water/enbu-inferno-5.webp": "f7f75b61d0f553647c8d1c3cae07cee1db6b34739cf13f49a270a877fcebc2f8",
+  "dist/assets/water/enbu-inferno-6.webp": "170ac5c4c92d1a10d91c4648cd3ab341f3f24f6b0e78ecff643d66b7b318eaf8",
+  "dist/assets/water/enbu-inferno-7.webp": "4b9e9e4461a6a320a2749e28ed038cc94c2c41365b82834405c0f5efd860de1b",
+  "dist/assets/water/enbu-inferno-8.webp": "fa09b9d9a7c60c8a0c4209a5f5a1b23ef1345261280ed83d7f1eacf2f9dd50e6",
+  "dist/assets/water/enbu-inferno-9.webp": "6b78ada889c9a2a6a4f6165337b5c36dbae2032449b9dec6d6f9b2ff45febb01"
 }
-
