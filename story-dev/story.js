@@ -283,13 +283,15 @@ const Story=(()=>{
    }
    StoryActors.sprite(q.npc,x,p.x<x?-1:1);
    if(!StoryDialogue.active()&&!StoryEvents.active()){
+   ctx.save();
+   ctx.translate(0,-Math.round(122*((interior?.actorScale??1)-1)));
    const mark=get().status==='ready'?'!':'?';
    if(interior){
     ctx.save();ctx.font='600 34px system-ui';ctx.textAlign='center';
     ctx.strokeStyle='#573411';ctx.lineWidth=4;ctx.strokeText(mark,x,GROUND-178);ctx.restore()
    }
    text(ctx,mark,x,GROUND-178,34,get().status==='active'&&get().count<q.total?'#bbc1c6':get().status==='ready'?'#ffe451':'#78ff91');
-   round(ctx,x-78,GROUND-162,156,31,9,'#182e31ec');text(ctx,q.npc+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-141,16,'#fff6b6')}
+   round(ctx,x-78,GROUND-162,156,31,9,'#182e31ec');text(ctx,q.npc+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-141,16,'#fff6b6');ctx.restore()}
   }
   let pt=target();
   if(pt){let [x,y]=pt;if(current().id==='flower'){
@@ -375,10 +377,10 @@ const StoryPrologue=(()=>{
   const {spawn,door}=site;
   StoryEvents.play([
    {type:'fade',art:'sleep',opacity:1,ms:1},{type:'focus',x:spawn.x,y:H,zoom:1.38,ms:50},
-   {type:'fade',opacity:0,ms:900},{type:'wait',ms:350},
-   {type:'say',art:'wake',who:'player',line:'…꿈이었나?'},
-   {type:'say',art:'palm',who:'player',line:'분명 여기, 손바닥에 잎이 하나 떨어졌는데…'},
-   {type:'say',art:'rise',who:'???',line:custom.name+'! 거기서 또 잠든 거니? 아침 먹으러 들어오렴!'},
+   {type:'fade',opacity:0,ms:900},{type:'wait',art:'sleep',ms:3600},
+   {type:'say',art:'wake',minMs:2400,who:'player',line:'…꿈이었나?'},
+   {type:'say',art:'palm',minMs:1100,who:'player',line:'분명 여기, 손바닥에 잎이 하나 떨어졌는데…'},
+   {type:'say',art:'rise',minMs:900,who:'???',line:custom.name+'! 거기서 또 잠든 거니? 아침 먹으러 들어오렴!'},
    {type:'face',dir:door.x>=spawn.x?1:-1},
    {type:'focus',x:door.x,y:door.y-110,zoom:1.1,ms:900},
    {type:'say',who:'player',line:'아주머니가 부르시네. 얼른 들어가야겠다.'},

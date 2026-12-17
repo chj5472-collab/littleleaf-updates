@@ -247,7 +247,7 @@
   [
     "game.js",
     "drawPlayerArt(()=>hero(ctx,p.x,p.y,.85,p.vx?StoryEvents.walkClock():0,action));",
-    "if(!StoryMotionArt.player(ctx,p,custom.gender,currentMap,StoryEvents.art()))drawPlayerArt(()=>hero(ctx,p.x,p.y,.85,p.vx?StoryEvents.walkClock():0,action));"
+    "if(!StoryMotionArt.player(ctx,p,custom.gender,currentMap,StoryEvents.art()))drawPlayerArt(()=>hero(ctx,p.x,p.y,.85*(currentMap.interior?.actorScale??1),p.vx?StoryEvents.walkClock():0,action));"
   ],
   [
     "game.js",

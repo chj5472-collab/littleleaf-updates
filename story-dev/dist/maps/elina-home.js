@@ -3,6 +3,7 @@
 // 1280 x 720 art plate. The entrance and feet still use the game's world units.
 const ElinaHome=(()=>{
  const {sin,cos,PI,round:pixel}=Math;
+ const actorScale=1.75; // Visual only, anchored at the feet.
  let plate,light,flame;
  function images(){
   if(!plate){
@@ -133,10 +134,10 @@ const ElinaHome=(()=>{
  }
  function shadows(g,hero,npcX,ground){
   g.save();
-  if(npcX!=null)ellipse(g,npcX,ground,24,4,'#48200963');
+  if(npcX!=null)ellipse(g,npcX,ground,24*actorScale,5,'#48200963');
   const falloff=Math.max(0,1-(ground-hero.y)/210);
   g.globalAlpha=falloff;
-  ellipse(g,hero.x,ground,14+falloff*8,3.6,'#421a0a75');
+  ellipse(g,hero.x,ground,(14+falloff*8)*actorScale,4.5,'#421a0a75');
   g.restore();
  }
  // The actual exit is still gated by Story.exit() and travelPortal().
@@ -155,7 +156,7 @@ const ElinaHome=(()=>{
   const caption=near?(keyName(bindings.dropThrough)||'↓')+'  ·  '+destination:destination;
   g.font='600 16px system-ui';
   const width=Math.max(128,2*pixel(g.measureText(caption).width/2)+32);
-  const y=near?384:386+pixel(2*sin(t*2.7));
+  const y=near?290:292+pixel(2*sin(t*2.7));
   round(g,x-width/2,y,width,33,10,'#f9d086');
   round(g,x-width/2+1,y+1,width-2,31,9,near?'#164536fa':'#192f27f2');
   text(g,caption,x,y+22,16,'#fff2bf');
@@ -183,5 +184,5 @@ const ElinaHome=(()=>{
   source=audio.createBufferSource();source.buffer=buffer;source.loop=true;
   source.connect(effects);source.start();
  }
- return {images,draw,shadows,door,ambience};
+ return {actorScale,images,draw,shadows,door,ambience};
 })();

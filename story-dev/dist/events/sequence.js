@@ -38,7 +38,7 @@ const StoryEvents=(()=>{
   if(!run)return;
   const r=run,s=r.steps[++r.index];
   if(!s)return finish('complete');
-  // Optional visual cue. The art clock never gates dialogue, input or transitions.
+  r.nextQueued=false;
   if(s.art)r.art={id:s.art,ms:0};
   r.ms=0;r.fromX=p.x;r.fromFocus={...r.focus};r.fade=Number(black.style.opacity);
   caption.hidden=s.type!=='say';
@@ -86,7 +86,9 @@ const StoryEvents=(()=>{
      break;
     }
    }
-   if(t===1&&s.type!=='say')advance();
+   if(s.type==='say'){
+    if(r.nextQueued&&r.ms>=s.minMs)advance();
+   }else if(t===1)advance();
   }
   if(run===r)r.raf=requestAnimationFrame(frame);
  }
@@ -126,7 +128,12 @@ const StoryEvents=(()=>{
    {type:'focus',x:cam+W/2,y:H/2,zoom:1,ms:60},
    {type:'fade',opacity:0,ms:450}],{preview:true});
  }
- function next(){if(run?.steps[run.index].type==='say')advance()}
+ function next(){
+  const step=run?.steps[run.index];
+  if(step?.type!=='say')return;
+  if(run.ms<(step.minMs??0))run.nextQueued=true;
+  else advance();
+ }
  caption.onclick=next;find('skip').onclick=()=>finish('skip');
  screen.oncancel=e=>{e.preventDefault();finish('skip')};
  window.addEventListener('keydown',e=>{

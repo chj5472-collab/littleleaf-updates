@@ -70,8 +70,8 @@ const StoryMotionArt=(()=>{
    case 'wake':return ['wake',frame(body.wake,ms)];
    case 'palm':return ['palm',Math.min(4,frame(body.palm,ms))];
    case 'rise':return ['palm',frame(body.palm,1100+ms)];
-   // Start in the last part of a breath so the existing opening fade leads into wake 0.
-   default:return ['sleep',frame(body.sleep,2300+ms,true)];
+   // The visible breathing cycle restarts when the fade ends.
+   default:return ['sleep',frame(body.sleep,ms,true)];
   }
  }
  function player(g,p,sex,map,cue){

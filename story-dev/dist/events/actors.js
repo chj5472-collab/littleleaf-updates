@@ -18,6 +18,10 @@ const StoryActors=(()=>{
   const phase=travel*Math.PI/(running?66:39),lift=moving?Math.abs(Math.sin(phase)):0;
   const h=name==='로빈'?117:122;
   ctx.save();ctx.globalAlpha*=opacity;
+  const scale=MAPS[p.map].interior?.actorScale??1;
+  if(scale!==1){
+   ctx.translate(x,GROUND);ctx.scale(scale,scale);ctx.translate(-x,-GROUND);
+  }
   ellipse(ctx,x,GROUND-1,23-lift*3,4,'#241e2559');
   if(running){
    for(let i=0;i<5;i++){
