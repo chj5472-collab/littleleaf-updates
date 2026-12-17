@@ -5,7 +5,7 @@ const read=file=>fs.readFileSync(path.resolve(__dirname,file));
 const text=file=>read(file).toString('utf8');
 const build=file=>'dist/gear/'+file;
 
-test('the two gear patches apply exactly once after all current rules on the signed baseline',()=>{
+test('the gear patches apply exactly once after all current rules on the signed baseline',()=>{
  const hashes=require('./base.json'), rules=require('./rules.json');
  for(const file of ['index.html','game.js','title-screen.js','audio.js']){
   const src=read('../overlay/dist/'+file);
@@ -19,11 +19,17 @@ test('the two gear patches apply exactly once after all current rules on the sig
    assert.equal(body.split('gear/entry.js').length,2);
    assert.ok(body.indexOf('gear/entry.js')<body.indexOf('src="lab.js"'));
    assert.ok(!body.includes('gear/model.js'));
+   const assets=['prologue-data','prologue','story-outfit','entry'].map(name=>'gear/'+name+'.js');
+   for(const [i,name] of assets.entries()){
+    assert.equal(body.split(name).length,2);
+    if(i)assert.ok(body.indexOf(assets[i-1])<body.indexOf(name));
+   }
    assert.ok(body.includes('gear/theme.css'));
   }else{
    new vm.Script(body);
    if(file==='game.js'){
     assert.equal(body.split('LeafFieldPreview?.draw').length,2);
+    assert.equal(body.split('LeafFieldPreview?.prologue??StoryMotionArt').length,3);
     assert.ok(!body.includes('LeafEquipment.create('));
    }
   }
@@ -90,11 +96,14 @@ function host(){
     const element=node();
     if(tag==='dialog')controls.dialog=element;
     if(tag==='canvas')element.getContext=()=>({drawImage(){}});
-    if(tag==='iframe')element.contentWindow={makeLeafOutfit:async(sex,copy)=>{
+    if(tag==='iframe'){
+     element.contentDocument={getElementById:()=>({dataset:{gear:'83'}})};
+     element.contentWindow={addEventListener(){},offerOutfit:(...args)=>{controls.snapshot=args},makeLeafOutfit:async(sex,copy)=>{
       for(const [move,count] of Object.entries({idle:6,walk:6,attack:7,punch:6,rock:6,jump:7,hit:4}))
        for(let k=0;k<count;k++)await copy(move,k,330,{width:560,height:520},280,472);
       return true;
     }};
+    }
     return element;
    }};
  const native=text('../overlay/dist/adventurer.js');
@@ -105,6 +114,9 @@ function host(){
   activeCharacterSlot:1,menuOpen:null,GROUND:574,platforms:[],adventurerHitTime:0,adventurerLandingTime:0,time:0,
   clearHeldInputs(){},Story:{paused:true},StoryEvents:{active:()=>false},StoryDialogue:{active:()=>false},
   StoryTrial:{active:()=>false},setTimeout:fn=>fn(),save(){assert.fail('no save during appearance preview')}});
+ w.atob=atob;w.Path2D=class{};
+ vm.runInContext(text('dist/maps/story-motion-art.js'),w);
+ for(const file of ['prologue-data.js','prologue.js','story-outfit.js'])vm.runInContext(text(build(file)),w);
  vm.runInContext(extract('adventurerAppearance','drawLayeredAdventurer')+
   extract('adventurerMotionFrame','drawApprovedAdventurer')+text(build('entry.js')),w);
  return {controls,buttons,w,draw:(attack=null)=>w.window.LeafFieldPreview.draw(ctx,410,574,.85,0,attack)};
@@ -135,4 +147,28 @@ test('F8 and menu preview respect pause, character, skills, story events and res
  start();await buttons['[data-field]'].onclick();
  assert.equal(draw(),true);assert.equal(JSON.stringify(w.p),original);
  w.p={...w.p};assert.equal(draw(),false);
+});
+
+test('only the matching starter preview crosses to the prologue and an existing gear ledger wins',async()=>{
+ const {controls,buttons,w}=host();
+ const open=()=>{controls['lab-box'].showModal();buttons['[data-open]'].onclick()};
+ const snapshot=()=>{
+  open();buttons.prologue.onclick();
+  controls.dialog.querySelector('section').children.at(-1).onload();
+  buttons['[data-exit]'].onclick();
+  return controls.snapshot;
+ };
+ assert.deepEqual(snapshot(),['male',0]);
+ open();await buttons['[data-field]'].onclick();
+ assert.deepEqual(snapshot(),['male',83]);
+ w.activeCharacterSlot=2;assert.deepEqual(snapshot(),['male',0]);
+ w.activeCharacterSlot=1;w.custom.gender='female';assert.deepEqual(snapshot(),['female',0]);
+ w.custom.gender='male';
+ w.p.gear={version:1,equipped:{boots:'b'},inventory:[{uid:'b',itemId:'worn_leather_shoes'}]};
+ assert.deepEqual(snapshot(),['male',32]);
+ w.p.gear.inventory[0].pending=true;assert.deepEqual(snapshot(),['male',0]);
+ delete w.p.gear;
+ open();buttons.sets.onclick();await buttons['[data-field]'].onclick();
+ assert.deepEqual(snapshot(),['male',0]);
+ assert.equal(w.window.LeafEquipment,undefined);
 });

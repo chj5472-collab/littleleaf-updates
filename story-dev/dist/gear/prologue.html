@@ -46,6 +46,7 @@ p{margin:0}
  <nav id="cues" aria-label="장면">
   <button data-start="0">수면</button><button data-start="12">기상</button>
   <button data-start="36">손바닥</button><button data-start="41">일어서기</button>
+  <button id="mine" hidden>내 착용 보기</button>
  </nav>
  <div id="views">
   <figure><figcaption>기본 복장</figcaption><canvas id="base" width="560" height="520"></canvas></figure>
@@ -64,8 +65,6 @@ p{margin:0}
   <span style="color:#c6a7ff">신발</span> · <span style="color:#fcf48c">망토 옷깃</span></p>
  </aside>
 </main>
-<script src="model.js"></script>
-<script>window.LeafPack={'shop.webp':'village.webp'}</script>
 <script src="prologue-data.js"></script>
 <script src="prologue.js"></script>
 <script>
@@ -113,6 +112,18 @@ p{margin:0}
   b.onclick=()=>{mask^=bit;b.setAttribute('aria-pressed',!!(mask&bit));draw()};
   el('slots').append(b);
  }
+ // Only a value snapshot crosses into the inspector. It never sees the character.
+ window.offerOutfit=(value,bits)=>{
+  const mine=el('mine');
+  mine.hidden=false;
+  mine.onclick=()=>{
+   mask=bits&127;inspect=false;el('zone').setAttribute('aria-pressed',false);
+   for(const [i,b] of Array.from(el('slots').children).entries())b.setAttribute('aria-pressed',!!(mask&(1<<i)));
+   const next=value==='female'?'female':'male';
+   setPlay(false);
+   if(sex!==next||!render)load(next);else draw();
+  };
+ };
  for(const b of buttons('[data-sex]'))b.onclick=()=>{if(b.dataset.sex!==sex||!render)load(b.dataset.sex)};
  for(const b of buttons('[data-start]'))b.onclick=()=>seek(+b.dataset.start);
  el('frame').oninput=e=>seek(+e.target.value);

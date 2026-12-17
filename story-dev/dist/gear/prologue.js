@@ -1,5 +1,5 @@
 'use strict';
-// Loaded inside the F8 inspector only. No player, save, combat or input hooks.
+// Shared by the prologue and the F8 inspector. No player or combat state.
 window.PrologueInspector=(()=>{
  const {hat,cloak,ramps,drawStoryFrame}=window.PrologueParts;
  const labels=[0,4,8,16,17,32,64];

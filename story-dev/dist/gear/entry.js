@@ -2,6 +2,12 @@
 'use strict';
 window.LeafFieldPreview=(()=>{
   let outfit=null;
+  function storyMask(){
+    const preview=outfit?.owner===p&&outfit.slot===activeCharacterSlot&&outfit.sex===custom.gender
+      ?outfit.mask:0;
+    return window.LeafStoryOutfit.maskOf(p,preview);
+  }
+  const prologue=window.LeafStoryOutfit?.connect(StoryMotionArt,storyMask);
   const frames={idle:6,walk:6,attack:7,punch:6,rock:6,jump:7,hit:4};
   function eligible(){
     if(!started || p.job || !Number.isInteger(activeCharacterSlot) || StoryTrial.active())return false;
@@ -48,7 +54,7 @@ window.LeafFieldPreview=(()=>{
   const tabs=Array.from(dialog.querySelectorAll('[data-page]'));
   const hints={
     starter:'장비 실험실에서 가방·착용·도감·상점과 보상을 시험하세요. 창을 닫으면 시험 기록이 초기화됩니다.',
-    prologue:'검수 전용 화면입니다. 장면을 선택하거나 슬라이더를 움직여 원화와 시험 착용 모습을 비교하세요.',
+    prologue:'내 착용 보기로 프롤로그 외형을 확인하세요. 이 화면의 부위 선택은 실제 장비에 영향을 주지 않습니다.',
     sets:'왕실 수비대와 단풍 탐험대 외형을 시험합니다. 필드에는 현재 플레이 중인 모험가의 성별로 표시됩니다.',
     catalog:'두 상점의 원화와 품목 14종입니다. 고급 장비의 부위별 모션은 제작 전입니다.',
     ui:'브레이커 예시로 장비·스킬·스탯·퀵슬롯을 시험합니다. 실제 캐릭터에는 영향을 주지 않습니다.'
@@ -74,6 +80,7 @@ window.LeafFieldPreview=(()=>{
       frame.dataset.page=page;frame.title=tabs.find(b=>b.dataset.page===page).textContent;
       frame.onload=()=>{
         frame.contentWindow.studioHidden=frame.hidden;
+        if(next==='prologue'&&prologue)frame.contentWindow.offerOutfit?.(custom.gender,storyMask());
         frame.contentWindow.addEventListener('keydown',e=>{
           if(e.code==='F8'&&!e.repeat){
             e.preventDefault();e.stopImmediatePropagation();leave();
@@ -115,6 +122,8 @@ window.LeafFieldPreview=(()=>{
     const bake=frame?.contentWindow?.makeLeafOutfit;
     if(!bake){note.textContent='장비 화면을 준비하고 있어요. 잠시 뒤 다시 눌러 주세요.';return}
     const pending={owner:p,slot:activeCharacterSlot,sex:custom.gender,clips:{}};
+    // Snapshot only the seven visible bits from the same starter pose as the field bake.
+    if(page==='starter')pending.mask=Number(frame.contentDocument?.getElementById('scene')?.dataset.gear)&127;
     let total=0,done=false;
     const buttons=[...tabs,apply,exit];
     busy=true;slot.inert=true;
@@ -178,5 +187,5 @@ window.LeafFieldPreview=(()=>{
   },true);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attach,{once:true});
   else attach();
-  return Object.freeze({draw});
+  return Object.freeze({draw,prologue});
 })();

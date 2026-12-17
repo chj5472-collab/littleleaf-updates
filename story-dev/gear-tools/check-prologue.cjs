@@ -1,20 +1,34 @@
 'use strict';
 // Optional offline pixels and reproducible build. Run with sharp and @napi-rs/canvas.
-const {createCanvas,Image,Path2D,loadImage}=require('@napi-rs/canvas');
+const {createCanvas,Image,Path2D}=require('@napi-rs/canvas');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const assert=require('node:assert/strict'),crypto=require('node:crypto');
 const dist=path.resolve(__dirname,'../dist'),read=name=>fs.readFileSync(path.join(dist,'gear',name));
 const w=vm.createContext({Path2D,atob,document:{createElement:()=>createCanvas(1,1)},
- LeafPack:{'shop.webp':'village.webp'},Image:class extends Image{set src(name){super.src=read(name)}}});
+ Image:class extends Image{set src(name){super.src=fs.readFileSync(path.join(dist,name))}}});
 w.window=w;
 const pixels=c=>Buffer.from(c.getContext('2d').getImageData(0,0,c.width,c.height).data.buffer);
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 async function check(sex){
- const image=await loadImage(fs.readFileSync(path.join(dist,'assets/story/motions',sex+'.webp')));
+ const p={x:135,y:151,dir:1,story:{id:'dream',prologue:'wake'},coins:54,equipment:{weapon:'keep'}};
+ const E=require('../../prototypes/starter-wardrobe/equipment.js');
+ const model=E.create({slot:0,player:p,trial:true,stats:{cotton_gloves:{attackPct:1},worn_leather_shoes:{walkPct:1}}});
+ E.ids.forEach(id=>model.receive(id));assert.equal(model.select(127),127);
+ const before=JSON.stringify(p),stats=model.getBonuses(0),map={yard:true};
+ const live=w.LeafStoryOutfit.connect(w.StoryMotionArt,()=>w.LeafStoryOutfit.maskOf(p));
+ const images=live.images(map,sex,p.story);
+ assert.equal(images.length,2);
+ await Promise.all(images.map(img=>img.decode()));
+ const image=images[0],unit=124*.85/(sex==='female'?334:338);
+ const field=createCanvas(270,180),expected=createCanvas(270,180);
+ const ctx=field.getContext('2d'),reference=expected.getContext('2d');
  const render=w.PrologueInspector.renderer(image);
  const target=createCanvas(560,520),ref=createCanvas(560,520),g=ref.getContext('2d');
- const pairs=new Map();
+ const pairs=new Map(),clock={sleep:0,wake:0,palm:0};
  for(const [i,f] of w.PrologueFrames[sex].entries()){
+  const rising=f.motionId==='palm'&&f.k>=5;
+  const cue={id:rising?'rise':f.motionId,ms:clock[f.motionId]-(rising?1100:0)};
+  clock[f.motionId]+=f.ms;
   for(const dir of [1,-1]){
    const label=[sex,f.motionId,f.k,dir].join('/');
    const draw=(mask,inspect=false)=>{
@@ -29,6 +43,16 @@ async function check(sex){
    assert.ok(draw(1).equals(raw),label+' sword-only');
    const full=draw(127),noBlade=draw(126);
    assert.ok(noBlade.equals(full),label+' weapon leaked');
+   // Exercise the field path with the actual pose clock, scale, direction and root.
+   p.dir=dir;
+   ctx.clearRect(0,0,270,180);reference.clearRect(0,0,270,180);
+   assert.equal(live.player(ctx,p,sex,map,cue),true);
+   reference.save();reference.translate(p.x,p.y);reference.scale(dir,1);
+   reference.imageSmoothingEnabled=true;reference.imageSmoothingQuality='high';
+   render(target,f,127,1);
+   reference.drawImage(target,-280*unit,-472*unit,560*unit,520*unit);
+   reference.restore();
+   assert.ok(pixels(field).equals(pixels(expected)),label+' field/inspector mismatch');
    assert.ok(!base.equals(full),label+' no outfit');
    for(let a=3;a<full.length;a+=4)if(full[a]>30){
     const n=(a-3)/4;
@@ -54,13 +78,17 @@ async function check(sex){
    assert.ok(hand>20&&Boolean(far)===!f.hidden,label+' glove visibility');
   }
  }
- console.log(sex,'48 frames × 2 directions, ground, empty hands, foreground gloves and both transitions passed');
+ p.dir=1;
+ assert.equal(JSON.stringify(p),before);assert.deepEqual(model.getBonuses(0),stats);
+ p.story.prologue='walk';assert.equal(live.player(ctx,p,sex,map,null),false);
+ console.log(sex,'48 frames × 2 directions, field/inspector, ground, gloves, transitions and unchanged gear passed');
 }
 (async()=>{
  const {script}=await require('./prologue.cjs').output();
  assert.equal(hash(script),hash(read('prologue-data.js')),'Rebuild prologue data after a source change');
  assert.doesNotMatch(script,/coverLegacyGrip|closeFist|function knife/);
- for(const name of ['model.js','prologue-data.js','prologue.js'])vm.runInContext(read(name).toString(),w);
- await w.PrologueParts.ready();
+ for(const name of ['../maps/story-motion-art.js','prologue-data.js','prologue.js','story-outfit.js'])vm.runInContext(read(name).toString(),w);
+ assert.equal(w.LeafEquipment,undefined);
+ w.StoryMotionArt=vm.runInContext('StoryMotionArt',w);
  for(const sex of ['male','female'])await check(sex);
 })().catch(err=>{console.error(err);process.exitCode=1});

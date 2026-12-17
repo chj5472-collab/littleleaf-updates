@@ -327,7 +327,17 @@
   [
     "index.html",
     "<script src=\"lab.js\"></script>",
-    "<link rel=\"stylesheet\" href=\"gear/theme.css\"><script src=\"gear/entry.js\"></script><script src=\"lab.js\"></script>"
+    "<link rel=\"stylesheet\" href=\"gear/theme.css\"><script src=\"gear/prologue-data.js\"></script><script src=\"gear/prologue.js\"></script><script src=\"gear/story-outfit.js\"></script><script src=\"gear/entry.js\"></script><script src=\"lab.js\"></script>"
+  ],
+  [
+    "game.js",
+    "StoryMotionArt.images(map,custom.gender,p.story)",
+    "(window.LeafFieldPreview?.prologue??StoryMotionArt).images(map,custom.gender,p.story)"
+  ],
+  [
+    "game.js",
+    "StoryMotionArt.player(ctx,p,custom.gender,currentMap,StoryEvents.art())",
+    "(window.LeafFieldPreview?.prologue??StoryMotionArt).player(ctx,p,custom.gender,currentMap,StoryEvents.art())"
   ],
   [
     "game.js",
