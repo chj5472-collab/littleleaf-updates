@@ -152,14 +152,117 @@ const ramps=palettes.map(p=>p.length?Array.from({length:256},(_,i)=>{
  const n=i/64,j=Math.floor(n);return p[j].map((v,c)=>Math.round(v+(n-j)*(p[j+1][c]-v)))
 }):null);
 // Each zone keeps the original highlights, edge alpha and occlusion by hands / blade.
-function outfit(g,rec,o,mask){
+// Legacy field sheets contain a crossguard even on the blade-free frame.
+// Only the temporary render buffer is changed. Empty-handed story art skips this pass.
+function coverLegacyGrip(rgba,w,h,o,zones) {
+ const [cx,cy,rad,len]=o.guard, co=Math.cos(rad), si=Math.sin(rad);
+ const {m,k,u}=o, air=(m==='attack'&&k>=1&&k<=4)||m==='hit';
+ const exposed=air || (m==='jump' && [1,3,4,5,6].includes(k));
+ const dst=new Uint32Array(rgba.buffer,rgba.byteOffset,w*h);
+ const R=Math.ceil(len+24);
+ const raw=dst.slice();
+ const sx=Math.max(3,Math.floor(cx-R)),ex=Math.min(w-3,Math.ceil(cx+R));
+ const sy=Math.max(3,Math.floor(cy-R)),ey=Math.min(h-3,Math.ceil(cy+R));
+ for(let y=sy;y<ey;y++){
+  for(let x=sx;x<ex;x++){
+   const dx=x+.5-cx,dy=y+.5-cy;
+   const a=(dx*co+dy*si)/u,b=(dy*co-dx*si)/u, i=y*w+x;
+   if(a < -43 || Math.abs(b)>25)continue;
+   if(air && a>=-5 && a<len/u+20 && Math.abs(b)<(a<9?21:17)){
+    dst[i]=0;
+   }else if(a>=-6 && a<7.5 && Math.abs(b)<21){
+    if(exposed)dst[i]=0;
+    else if(!exposed){
+     const grabX=15+Math.max(0,-b)*.16;
+     const tx=Math.round(x+(grabX-a)*co*u),ty=Math.round(y+(grabX-a)*si*u);
+     if(tx>=0&&tx<w&&ty>=0&&ty<h)dst[i]=raw[ty*w+tx]
+    }
+   }
+   // The edge of the hand guard sits across two fabrics in these poses.
+   if(!air && a > -4 && a < 21 && Math.abs(b)<16 && rgba[i*4+3]>140 &&
+      ((m==='rock' && k===4)||(m==='attack' && k===5)||m==='walk'||m==='punch')){
+    const j=i*4;
+    if(rgba[j+1]>113 || (rgba[j]>127&&rgba[j+2]<58)){
+     rgba[j]=95;rgba[j+1]=60;rgba[j+2]=53
+    }
+   }
+   // The original part masks stop at the old blade. Continue the trouser
+   // palette under that area, including the clipping mask for the knee patch.
+   const q=i*4;
+   if(zones && !air && a>=-6 && a<=len+5 && Math.abs(b)<21 && rgba[q+3]>96 &&
+      (!zones[q+3] || zones[q]===0 || zones[q]===1) && rgba[q]<198 && rgba[q+1]<128 && rgba[q+2]<118){
+    zones[q]=1;zones[q+1]=Math.max(0,(rgba[q]-42)*1.78);zones[q+3]=255
+   }
+   // Hide the tiny brown end of the handle crossing the knuckles.
+   if(a<-20 && a>-40 && Math.abs(b)<8 && rgba[i*4+3]>80){
+    const j=i*4,r=rgba[j],g=rgba[j+1],bl=rgba[j+2];
+    if(r>112&&r-g>25&&g-bl>46&&bl<112){
+     if(a<-31)dst[i]=0;
+     else {rgba[j]=177;rgba[j+1]=99;rgba[j+2]=68}
+    }
+   }
+  }
+ }
+ // Remove isolated single-pixel specks in the old blade footprint and
+ // give the edge of the revealed trousers a continuous dark outline.
+ const solid=i=>(dst[i]>>>24)>110;
+ for(let y=sy;y<ey;y++)for(let x=sx;x<ex;x++){
+  const dx=x+.5-cx,dy=y+.5-cy,a=(dx*co+dy*si)/u,b=(dy*co-dx*si)/u;
+  if(a < -6||a>len/u+18||Math.abs(b)>23)continue;
+  let i=y*w+x;
+  if(!dst[i])continue;
+  if((dst[i]>>>24)<100&&a>3){dst[i]=0;continue}
+  const count=+solid(i-w*3)+solid(i+w*3)+solid(i+3)+solid(i-3);
+  if(!count||count===1&&!(solid(i-w)&&solid(i+w)||solid(i-1)&&solid(i+1)))dst[i]=0;
+  else if(count<4&&solid(i)&&!air&&a>0&&(rgba[i*4]>71)){
+   rgba[i*4]=66;rgba[i*4+1]=35;rgba[i*4+2]=29;
+   if(zones)zones[i*4+3]=0
+  }
+ }
+}
+function closeFist(g,o,gloved){
+ const [x,y,angle]=o.guard;
+ g.save();g.translate(x,y);g.rotate(angle);g.scale(o.u,o.u);
+ const edge='#4a271d', mid=gloved?'#eed1a0':'#f6b788',lit=gloved?'#fff2d4':'#ffd1ac';
+ // Complete the outline along the former grip, following the hand, not the blade.
+ g.beginPath();g.moveTo(-15,-13);g.lineTo(-8,-13);g.lineTo(-4,-11);
+ g.lineTo(-2,-5);g.lineTo(-3,5);g.lineTo(-6,10);g.lineTo(-12,11);
+ g.lineTo(-18,9);g.fillStyle=mid;g.fill();
+ stroke(g,[-6,-12,-3,-9,-2,-4,-3,5,-6,10,-13,11,-17,9],edge,2.7);
+ path(g,[-15,-12,-8,-11,-5,-7,-5,1,-9,4,-15,1],lit);
+ if(o.m==='attack'&&o.k===2){
+  g.beginPath();g.ellipse(-28,0,8,9,0,0,Math.PI*2);g.fillStyle=mid;g.fill();
+  stroke(g,[-34,4,-29,6,-24,5,-22,2],edge,1.6);
+ }
+ stroke(g,[-10,8,-12,4],gloved?'#b68754':'#c47550',1.8);
+ g.restore()
+}
+// New bare-hand sheets: draw the unmodified body at its native anchor. Each
+// attachment reads the same loadout; only the weapon pass can be suppressed.
+function drawStoryFrame(g,frame){
+ const {image,k=0,cell=[400,400],root=[200,380],x=0,y=0,unit=1,dir=1,
+   mask=0,drawBack,drawOutfit,drawWeapon}=frame;
+ const [w,h]=cell,plan=window.LeafEquipment.appearance(mask,frame);
+ g.save();
+ try{
+  g.translate(x,y);g.scale(dir*unit,unit);g.translate(-root[0],-root[1]);
+  drawBack?.(g,plan);
+  g.drawImage(image,k*w,0,w,h,0,0,w,h);
+  drawOutfit?.(g,plan);
+  if(plan.weaponVisible)drawWeapon?.(g,plan);
+ }finally{g.restore()}
+ return plan
+}
+
+function outfit(g,rec,o,mask,hidden=false){
  const {w,h,data}=rec,{k,boots,u}=o;
  const sample=i=>{
   source.clearRect(0,0,w,h);source.drawImage(data[i],w*k,0,w,h,0,0,w,h);
   return source.getImageData(0,0,w,h)
  };
- const pixels=sample(+(!!(mask&1))),p=pixels.data;
+ const pixels=sample(hidden?1:mask&1),p=pixels.data;
  const z=mask&56?sample(3).data:null,t=mask&4?sample(2).data:null;
+ if(hidden)coverLegacyGrip(p,w,h,o,z);
  const parts=[null,mask&8?g.createImageData(w,h):null,mask&32?g.createImageData(w,h):null];
  for(let i=0;i<p.length;i+=4){
   if(!p[i+3])continue;
@@ -170,6 +273,7 @@ function outfit(g,rec,o,mask){
   let col=ramps[id][v|0];p[i]=col[0];p[i+1]=col[1];p[i+2]=col[2];
   if(parts[id])parts[id].data[i+3]=p[i+3]
  }
+
  g.putImageData(pixels,0,0);
  // Stitched knee patch and tied ankle laces follow actual shins and are clipped by their respective part masks.
  for(const id of [1,2]){
@@ -200,8 +304,9 @@ function infoFor(sex,m,k){
  const boots=rig.boots[n].slice();if(sex==='female'&&m==='walk'){boots[0]+=6;boots[3]+=6;boots[1]--;boots[4]--}
  return {hx,hy,ax,ay,u,boots,guard:rig.guards[key][k],phase:k*2*Math.PI/motionMap[m].n,m,k}
 }
-function sprite(sex,m,k,mask){
- const key=sex+'/'+m,id=key+'/'+k+'/'+mask;
+function sprite(sex,m,k,mask,frame={}){
+ const {weaponVisible}=window.LeafEquipment.appearance(mask,frame);
+ const key=sex+'/'+m,id=key+'/'+k+'/'+(weaponVisible?mask:'hidden-'+(mask&126));
  if(frames.has(id)){let c=frames.get(id);frames.delete(id);frames.set(id,c);return c}
  const rec=sheets.get(key);if(!rec||!shop)return;
  const {w,h,base,data}=rec;
@@ -212,7 +317,12 @@ function sprite(sex,m,k,mask){
  if(mask&2)hat(g,o,true);
  g.restore();
  let body;
- if(mask&60){body=layer;outfit(body.getContext('2d'),rec,o,mask);g.drawImage(body,0,0,w,h,0,0,w,h)}
+ if((mask&60)||!weaponVisible){
+  body=layer;
+  const ctx=body.getContext('2d');outfit(ctx,rec,o,mask,!weaponVisible);
+  if(!weaponVisible)closeFist(ctx,o,!!(mask&16));
+  g.drawImage(body,0,0,w,h,0,0,w,h)
+ }
  else g.drawImage(data[mask&1],w*k,0,w,h,0,0,w,h);
  g.scale(2,2);
  if(mask&64)clasp(g,o);
@@ -223,13 +333,13 @@ function sprite(sex,m,k,mask){
   if(body)g.drawImage(body,0,0,w,h,0,0,w/2,h/2);else g.drawImage(data[mask&1],w*k,0,w,h,0,0,w/2,h/2);
   g.restore()
  }
- if(mask&1)knife(g,o);
+ if(weaponVisible&&(mask&1))knife(g,o);
  frames.set(id,c);trim();return c
 }
-function draw(g,sex,m,k,mask,x,y,height,dir=1){
- const c=sprite(sex,m,k,mask);if(!c)return false;
+function draw(g,sex,m,k,mask,x,y,height,dir=1,frame={}){
+ const c=sprite(sex,m,k,mask,frame);if(!c)return false;
  const s=height/motionMap[m][sex];g.save();g.translate(x,y);g.scale(s*dir,s);
  g.drawImage(c,-280,-472);g.restore();return true
 }
-return Object.freeze({ready,prepare,sprite,draw,slots,motions,icon,infoFor,url})
+return Object.freeze({ready,prepare,sprite,draw,drawStoryFrame,slots,motions,icon,infoFor,url})
 })();

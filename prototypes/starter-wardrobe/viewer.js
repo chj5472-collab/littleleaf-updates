@@ -4,6 +4,47 @@ const $=id=>document.getElementById(id),G=window.LeafGear;
 const body=$('stage'),cv=$('scene'),g=cv.getContext('2d'),progress=$('seek');
 const state={view:'both',mask:127,motion:0,k:0,auto:false,running:!matchMedia('(prefers-reduced-motion: reduce)').matches,dir:1,bg:0,compare:false};
 const selected=()=>G.motions[state.motion];
+const E=window.LeafEquipment;
+// Preview numbers only. The starter equipment model has no live balance values.
+function preview(mask,practice=false){
+ const model=E.create({trial:true});
+ for(const id of E.ids)if(id!=='iron_dagger'||!practice)model.receive(id);
+ model.select(mask);
+ if(practice)model.grantOnce({slot:0,rewardKey:'story.knife',quantity:1});
+ return model
+}
+const sandbox=preview(127);
+let lab=sandbox,restoreVisibility=true,practiceComplete=false;
+const display={weaponVisible:true};
+function weaponPanel(){
+ const practice=lab!==sandbox,iron=!!(state.mask&1);
+ const {attackFlat,attackPct}=lab.getBonuses(0);
+ const hidden=!display.weaponVisible;
+ $('weaponName').textContent=(iron?'무쇠 단검':E.defaultBlade.name)+(hidden?' · 숨김':'');
+ $('power').textContent='공격력 +'+attackFlat+' · 도감 +'+attackPct+'%';
+ $('weapon').dataset.training=practice&&!practiceComplete?'waiting':'off';
+ pressed($('hideWeapon'),hidden);
+ $('hideWeapon').textContent=hidden?'무기 보이기':'무기 숨기기';
+ pressed($('practice'),practice);
+ $('practice').textContent=practice?'실습 종료':'Lv.3 실습';
+ $('guidance').textContent=!practice?'던컨의 단검을 직접 착용해 보세요.':
+  practiceComplete?'직접 착용 성공! 실습을 종료하면 이전 조합으로 돌아가요.':
+  '무쇠 단검을 받았어요. 아래 목록에서 눌러 착용하세요.'
+}
+function toggleWeapon(){
+ display.weaponVisible=!display.weaponVisible;
+ weaponPanel();paint();warm()
+}
+function togglePractice(){
+ if(lab===sandbox){
+  restoreVisibility=display.weaponVisible;display.weaponVisible=true;
+  lab=preview(state.mask&126,true);practiceComplete=false;
+ }else{
+  lab=sandbox;display.weaponVisible=restoreVisibility;practiceComplete=false
+ }
+ state.mask=lab.equippedMask();
+ syncGear();paint();warm()
+}
 const all=(selector)=>Array.from(document.querySelectorAll(selector));
 const pressed=(b,on)=>b.setAttribute('aria-pressed',String(!!on));
 let token=0,active=false,clock=0,elapsed=0,thumbs,warmId=0;
@@ -23,10 +64,15 @@ function syncGear(){
   b.title=b.dataset.item+(checked?' 해제':' 착용')
  }
  $('count').textContent=n+' / 7';
- $('none').disabled=!n;$('all').disabled=n===7;
+ $('none').disabled=!n;$('all').disabled=n===7||(lab!==sandbox&&!practiceComplete);
+ weaponPanel();
 }
-function dress(mask){
- state.mask=mask&127;syncGear();paint()
+function dress(mask,manualBit=0){
+ if(lab!==sandbox&&!practiceComplete){
+  if(manualBit===1 && (mask&1))practiceComplete=true;
+  else mask&=126;
+ }
+ state.mask=lab.select(mask&127);syncGear();paint()
 }
 function updateFrame(){
  const m=selected();progress.value=state.k+1;
@@ -65,9 +111,9 @@ function paint(){
   g.save();g.translate(cx,cy);g.scale(size,size*.165);
   const shade=g.createRadialGradient(0,0,.12,0,0,1);shade.addColorStop(0,'#200e0995');shade.addColorStop(.68,'#31180958');shade.addColorStop(1,'#3b191000');g.fillStyle=shade;g.fillRect(-1,-1,2,2);g.restore();
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  G.draw(g,sex,m.id,k,on?state.mask:0,cx,cy-lift,height,state.dir)
+  G.draw(g,sex,m.id,k,on?state.mask:0,cx,cy-lift,height,state.dir,display)
  }
- cv.dataset.pose=m.id+'-'+k;cv.dataset.gear=state.mask;
+ cv.dataset.pose=m.id+'-'+k;cv.dataset.gear=state.mask;cv.dataset.weaponVisible=String(display.weaponVisible);
  updateFrame()
 }
 function resize(){
@@ -84,7 +130,7 @@ function warm(){
  let n=0;
  function next(){
   if(!active||task!==warmId||version!==token||mask!==state.mask||compare!==state.compare||n>=m.n||document.hidden)return;
-  for(const {sex,on} of views)G.sprite(sex,m.id,n,on?mask:0);
+  for(const {sex,on} of views)G.sprite(sex,m.id,n,on?mask:0,display);
   n++;if(n<m.n)setTimeout(next,36)
  }
  setTimeout(next,75)
@@ -160,7 +206,7 @@ async function init(){
   const b=document.createElement('button');b.className='piece';b.dataset.bit=item.bit;b.dataset.item=item.name;
   b.innerHTML='<canvas width="96" height="96" aria-hidden="true"></canvas><span><small>'+item.label+' · Lv.'+item.level+'</small><b>'+item.name+'</b></span><span class="check"><svg><use href="#i-tick"/></svg></span>';
   G.icon(b.firstElementChild.getContext('2d'),item);
-  b.onclick=()=>{dress(state.mask^item.bit);warm()};
+  b.onclick=()=>{dress(state.mask^item.bit,item.bit);warm()};
   $('items').appendChild(b)
  });
  G.motions.forEach((m,i)=>{
@@ -173,6 +219,7 @@ async function init(){
  $('all').onclick=()=>{dress(127);warm()};$('none').onclick=()=>{dress(0);warm()};
  $('flip').onclick=flip;$('compare').onclick=compare;$('bg').onclick=backdrop;
  $('cycle').onclick=autoPlay;
+ $('hideWeapon').onclick=toggleWeapon;$('practice').onclick=togglePractice;
  $('play').onclick=()=>play(!state.running);
  $('prev').onclick=()=>seek(state.k-1);$('next').onclick=()=>seek(state.k+1);
  progress.onpointerdown=()=>play(false);progress.oninput=()=>seek(+progress.value-1);
@@ -186,7 +233,7 @@ async function init(){
  window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||$('manual').open||e.target.tagName==='SELECT')return;
   if(e.repeat&&!['ArrowLeft','ArrowRight'].includes(e.code))return;
-  const command={Space:()=>play(!state.running),ArrowLeft:()=>seek(state.k-1),ArrowRight:()=>seek(state.k+1),KeyF:flip,KeyB:backdrop,KeyC:compare,KeyA:autoPlay}[e.code];
+  const command={Space:()=>play(!state.running),ArrowLeft:()=>seek(state.k-1),ArrowRight:()=>seek(state.k+1),KeyF:flip,KeyB:backdrop,KeyC:compare,KeyA:autoPlay,KeyH:toggleWeapon}[e.code];
   if(command){e.preventDefault();command()}
   else if(/^[1-7]$/.test(e.key)){e.preventDefault();action(Number(e.key)-1,true)}
  });

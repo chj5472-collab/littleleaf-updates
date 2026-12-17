@@ -17,13 +17,13 @@ for (const sex of ['male','female']) {
 }
 const css = text('wardrobe.css').replace('veranda.webp', () => image('veranda.webp'));
 let html = text('index.html').replace('<link rel="stylesheet" href="wardrobe.css">', () => '<style>' + css + '</style>');
-for (const script of ['poses.js','gear.js','viewer.js']) {
+for (const script of ['poses.js','equipment.js','gear.js','viewer.js']) {
   const prelude = script === 'poses.js' ? 'window.LeafPack=' + JSON.stringify(pack) + ';\n' : '';
   html = html.replace('<script src="' + script + '"></script>', () => '<script>\n' + prelude + text(script) + '\n</script>');
 }
 if (/\b(?:src|href)="(?!#)/.test(html) || (html.match(/data:image\//g) || []).length !== 59) {
   throw new Error('Check the offline scripts, styles and images.');
 }
-const output = path.resolve('LittleLeaf-Wardrobe.html');
+const output = path.resolve('LittleLeaf-Equipment.html');
 fs.writeFileSync(output, html);
 console.log(output + ' (' + (Buffer.byteLength(html) / 1048576).toFixed(2) + ' MiB)');
