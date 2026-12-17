@@ -67,7 +67,7 @@
   [
     "game.js",
     "function nextMapIndex(){",
-    "function nextMapIndex(){\n if(Story.here())return Story.exit();"
+    "function nextMapIndex(){\n if(MAPS[p.map]?.yard)return Story.ids[MAPS[p.map].yard.door.to];\n if(Story.here())return Story.exit();"
   ],
   [
     "game.js",
@@ -192,7 +192,7 @@
   [
     "index.html",
     "<script src=\"story.js\"",
-    "<script src=\"maps/story-field.js\"></script><script src=\"maps/elina-home.js\"></script><script src=\"story.js\""
+    "<script src=\"maps/story-field.js\"></script><script src=\"maps/elina-yard.js\"></script><script src=\"maps/elina-home.js\"></script><script src=\"story.js\""
   ],
   [
     "game.js",
@@ -202,22 +202,22 @@
   [
     "game.js",
     "function starterSceneImages(index){",
-    "function starterSceneImages(index){\n if(MAPS[index]?.interior)return MAPS[index].interior.images();"
+    "function starterSceneImages(index){\n if(MAPS[index]?.yard)return MAPS[index].yard.images();\n if(MAPS[index]?.interior)return MAPS[index].interior.images();"
   ],
   [
     "game.js",
     "function drawStarterBackdrop(){",
-    "function drawStarterBackdrop(){\n if(MAPS[p.map].interior)return MAPS[p.map].interior.draw(ctx);"
+    "function drawStarterBackdrop(){\n if(MAPS[p.map].yard)return MAPS[p.map].yard.backdrop(ctx,Math.floor(cam/2)*2,performance.now()*.001);\n if(MAPS[p.map].interior)return MAPS[p.map].interior.draw(ctx);"
   ],
   [
     "game.js",
     "function drawStarterTerrainAtlas(){",
-    "function drawStarterTerrainAtlas(){\n if(MAPS[p.map].interior)return true;"
+    "function drawStarterTerrainAtlas(){\n if(MAPS[p.map].interior||MAPS[p.map].yard)return true;"
   ],
   [
     "game.js",
     "ctx.restore();for(let i=0;i<18;i++){const x=(i*197",
-    "ctx.restore();if(!currentMap.interior)for(let i=0;i<18;i++){const x=(i*197"
+    "ctx.restore();if(!currentMap.interior&&!currentMap.yard)for(let i=0;i<18;i++){const x=(i*197"
   ],
   [
     "audio.js",
@@ -227,12 +227,12 @@
   [
     "audio.js",
     " function tick(){",
-    " function tick(){\n  ElinaHome.ambience(ctx,effects,theme==='elinaHome'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);"
+    " function tick(){\n  const morning=theme==='elinaHome'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  ElinaHome.ambience(ctx,effects,morning&&!!MAPS[p.map].interior);\n  ElinaYard.birds(ctx,effects,morning&&!!MAPS[p.map].yard);"
   ],
   [
     "game.js",
     "if(flashRemaining>0||action||p.vx||p.vy||",
-    "if((currentMap.interior&&!mobs.length)||flashRemaining>0||action||p.vx||p.vy||"
+    "if(((currentMap.interior||currentMap.yard)&&!mobs.length)||flashRemaining>0||action||p.vx||p.vy||"
   ],
   [
     "game.js",
@@ -252,11 +252,21 @@
   [
     "game.js",
     " const nearRight=Math.abs(p.x-(WORLD-150))<140;",
-    " if(StoryPrologue.enter())return true;\n const nearRight=Math.abs(p.x-(WORLD-150))<140;"
+    " if(StoryPrologue.enter())return true;\n const nearRight=map.yard?map.yard.door.contains(p):Math.abs(p.x-(WORLD-150))<140;"
   ],
   [
     "game.js",
     "portals.push(WORLD-150);",
-    "portals.push(StoryPrologue.doorX());"
+    "portals.push(map.yard?.door.x??StoryPrologue.doorX());"
+  ],
+  [
+    "game.js",
+    "p.x=fromRight?WORLD-210:220;p.y=GROUND;",
+    "p.x=fromRight?WORLD-210:220;p.y=GROUND;if(MAPS[index].yard)Object.assign(p,MAPS[index].yard.spawn);"
+  ],
+  [
+    "game.js",
+    "text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');",
+    "if(!currentMap.yard)text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');"
   ]
 ]

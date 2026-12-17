@@ -35,12 +35,14 @@ const Story=(()=>{
  const ids={},get=()=>p.story,here=()=>!!MAPS[p.map]?.storyId,current=()=>stages.find(q=>q.id===get()?.id);
  const locations=()=>MAPS[p.map].storyId;
  const match=()=>here()&&current()?.place===locations();
- const register=maps=>scenes.forEach(([storyId,name,skin,width])=>{
+ // Append the yard after all numbered areas so existing saves keep their indices.
+ const register=maps=>[...scenes,ElinaYard.scene].forEach(([storyId,name,skin,width])=>{
   ids[storyId]=maps.length;
   const ledge=['hill','training','wind','trial','mushroom','crystal'].includes(storyId);
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:ledge?[{x:631,y:457,w:285},{x:965,y:363,w:270}]:[]});
   if(storyId==='home')Object.assign(maps[ids.home],{interior:ElinaHome,music:'elinaHome'});
+  if(storyId===ElinaYard.id)Object.assign(maps[ids[storyId]],{yard:ElinaYard,music:'elinaHome'});
   const shop=StoryField.shopFor(storyId,GROUND);
   if(shop)maps[ids[storyId]].shop=shop;
  });
@@ -60,6 +62,8 @@ const Story=(()=>{
   requestAnimationFrame(()=>{if(started&&match()&&current().id==='dream'&&get().status==='ready'&&!menuOpen)converse()})
  }
  function exit(){
+  // The yard has a physical house door, not a right-edge quest portal.
+  if(MAPS[p.map]?.yard&&!StoryPrologue.outside())return;
   if(!current())return;
   if(get().status==='done')return JOB_GATE;
   if(!match())return ids[current().place];
@@ -152,6 +156,7 @@ const Story=(()=>{
  function instruction(){
   const a=get(),q=current();
   if(StoryPrologue.outside())return '엘리나의 집에 들어가기';
+  if(MAPS[p.map]?.yard)return '목적지 · '+MAPS[ids[ElinaYard.door.to]].name;
   if(a.status==='done'||!match())return '목적지 · '+(MAPS[exit()]?.name||'갈림길');
   const talkKey=keyName(bindings.talk)||'대화';
   if(a.status==='ready'||a.count>=q.total)return q.npc+' · '+talkKey+(a.status==='ready'?' 대화':' 완료');
@@ -165,6 +170,7 @@ const Story=(()=>{
   $('questText').textContent=instruction()
  }
  function scenery(){
+  if(MAPS[p.map].yard)return ElinaYard.garden(ctx,performance.now()*.001,p,Math.floor(cam/2)*2);
   const place=locations(),skin=MAPS[p.map].skin,fire=place==='fire',ruin=place==='ruins';
   const {interior,shop}=MAPS[p.map];
   if(interior)interior.shadows(ctx,p,marker(),GROUND);
@@ -219,6 +225,12 @@ const Story=(()=>{
   for(let b of [...platforms,{x:0,y:GROUND,w:WORLD}])ctx.strokeRect(b.x,b.y,b.w,4);
   ctx.strokeStyle='#ffed78';ctx.strokeRect(p.x-18,p.y-100,36,100);
   if(marker()!=null)ctx.strokeRect(marker()-134,GROUND-110,268,110);
+  if(MAPS[p.map].yard){
+   const {rest,door}=ElinaYard;
+   ctx.strokeStyle='#b2ff9e';ctx.strokeRect(rest.left,rest.top,rest.right-rest.left,rest.bottom-rest.top);
+   ctx.strokeStyle=door.contains(p)?'#fff1a6':'#7cdfff';
+   ctx.strokeRect(door.x-door.rangeX,door.y-door.rangeY,door.rangeX*2,door.rangeY*2);
+  }
   for(let m of mobs)if(m.alive)ctx.strokeRect(m.x-26,m.y-65,52,65);
   const shop=MAPS[p.map].shop;
   if(shop){

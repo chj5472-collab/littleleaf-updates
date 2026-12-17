@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 function field(){
  const world=vm.createContext({MAPS:[],GROUND:574,WORLD:2000,p:{skills:{rock:1},x:220,y:574},
   spawn:x=>({x,alive:true}),mobs:[],ElinaHome:{},maxMP:()=>100,save(){},hud(){},msg(){}});
- for(const file of ['dist/maps/story-field.js','story.js'])
+ for(const file of ['dist/maps/story-field.js','dist/maps/elina-yard.js','story.js'])
   vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),world,{filename:file});
  const story=vm.runInContext('Story',world);
  story.register(world.MAPS);
@@ -65,4 +65,40 @@ test('manual summons never inherit story drop eligibility',()=>{
   const mob=world.mobs.at(-1);
   assert.equal(mob.source,'debug');assert.ok(story.monsters[mob.monsterId]);
  }
+});
+test('homeYard is a separate flat map and the real entrance follows the prologue bounds',()=>{
+ const {world,story,enter}=field();
+ const {spawn,door,tree,rest,width}=world.MAPS[story.ids.homeYard].yard;
+ assert.equal(story.ids.homeYard,story.ids.cave+1);
+ assert.equal(story.stages.length,24);
+ assert.equal(story.stages.find(s=>s.id==='dream').place,'home');
+ assert.equal(world.MAPS[story.ids.homeYard].platforms.length,0);
+ assert.ok(tree.x<spawn.x&&rest.left<=spawn.x-110&&rest.right>=spawn.x+110);
+ assert.equal(door.x-spawn.x,1300);
+ assert.equal(spawn.y,world.GROUND);assert.equal(door.y,world.GROUND);
+ assert.ok(door.x+door.rangeX<width);
+ assert.equal(door.to,'home');
+ for(const sign of [-1,1]){
+  assert.equal(door.contains({x:door.x+139*sign,y:door.y+20*sign}),true);
+  assert.equal(door.contains({x:door.x+140*sign,y:door.y}),false);
+  assert.equal(door.contains({x:door.x,y:door.y+21*sign}),false);
+ }
+ enter('homeYard','meal');
+ assert.equal(story.marker(),null);assert.equal(story.exit(),undefined);
+ assert.equal(story.shopAt(922,574),null);assert.equal(world.mobs.length,0);
+});
+test('director can opt into the yard without changing a saved character',()=>{
+ const {world,story,enter}=field();
+ world.H=720;world.cam=0;world.cameraForPlayer=()=>0;
+ const director=vm.runInContext('StoryPrologue',world);
+ enter('home','dream');
+ const site=world.MAPS[story.ids.homeYard].yard.site;
+ const before=JSON.stringify(world.p.story);
+ director.connect(site);assert.equal(JSON.stringify(world.p.story),before);
+ assert.equal(director.outside(),false);
+ world.p.map=director.begin(world.p.story);story.arrive();
+ assert.equal(world.p.story.id,'dream');assert.equal(director.outside(),true);
+ assert.equal(world.p.x,site.spawn.x);assert.equal(world.p.y,site.spawn.y);
+ assert.equal(director.doorX(),site.door.x);assert.equal(story.exit(),story.ids.home);
+ assert.equal(story.marker(),null);
 });
