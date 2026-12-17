@@ -35,6 +35,20 @@ const Story=(()=>{
  const ids={},get=()=>p.story,here=()=>!!MAPS[p.map]?.storyId,current=()=>stages.find(q=>q.id===get()?.id);
  const locations=()=>MAPS[p.map].storyId;
  const match=()=>here()&&current()?.place===locations();
+ // Access is independent of encounter level. Keep low-level F8 visits loadable.
+ const encounters={
+  grass:{hp:28,touch:3},stone:{hp:26,touch:4},
+  rage:{hp:54,touch:5},skill:{hp:60,touch:5},
+  hunt:{hp:68,touch:6},test:{hp:98,touch:8},boss:{hp:396,touch:12}
+ };
+ const hunts=new Map(stages.filter(q=>encounters[q.id]).map(q=>[q.place,q]));
+ function tuneMob(m,boss){
+  const q=hunts.get(locations());
+  // The ordinary debug slime in the boss room must not inherit boss stats.
+  if(!q||boss!==(q.id==='boss'))return;
+  const {hp,touch}=encounters[q.id];
+  Object.assign(m,{level:q.lv,hp,maxHP:hp,touch,xp:0});
+ }
  // Append the yard after all numbered areas so existing saves keep their indices.
  const register=maps=>[...scenes,ElinaYard.scene].forEach(([storyId,name,skin,width])=>{
   ids[storyId]=maps.length;
@@ -100,7 +114,8 @@ const Story=(()=>{
   const m=spawn(Math.min(WORLD-160,x));m.storyMob=true;
   m.monsterId=StoryField.monsterId(MAPS[p.map],boss,source);
   m.source=source;
-  if(boss){m.hp=m.maxHP=330;m.touch=12;m.storyBoss=true}
+  tuneMob(m,boss);
+  if(boss)m.storyBoss=true;
   mobs.push(m)
  }
  function populate(){

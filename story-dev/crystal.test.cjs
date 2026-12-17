@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function fight(){
- const m={storyBoss:true,alive:true,x:720,hp:330,maxHP:330,stun:0},sounds=[];
+ const m={storyBoss:true,alive:true,x:720,hp:396,maxHP:396,stun:0},sounds=[];
  const c={mobs:[m],p:{x:450,y:574},GROUND:574,WORLD:1650,W:1280,cam:0,immune:0,Story:{god:false},
   bindings:{jump:'Up'},keyName:x=>x,text(){},ctx:new Proxy({},{get:()=>()=>{}}),leafSound:{play:k=>sounds.push(k)}};
  const boss=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/crystal.js','utf8')+';StoryCrystal',c);
