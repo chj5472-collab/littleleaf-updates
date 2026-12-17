@@ -52,7 +52,7 @@
   el('level').value=p.level;el('map').value=p.map;el('stage').value=s.current()?.id||'dream';
   for(const k of ['god','lines'])el(k).setAttribute('aria-pressed',s[k]);
   for(const k of ['near','move','hide','line','accept','finish'])el(k).disabled=!s.match()||p.story.status==='done';
-  el('accept').disabled ||= p.story?.status!=='ready';
+  el('accept').disabled ||= p.story?.status!=='ready'||p.story.id==='knife';
   for(const k of ['add','clear'])el(k).disabled=!s.here();
   for(const k of ['reset','jump'])el(k).disabled=!!p.job;
   el('return').disabled=!s.current();
@@ -98,7 +98,7 @@
  el('rewards').onclick=()=>{
   const q=s.current(),r=s.reward(),h=p.story.history??{};
   const fmt=b=>'EXP '+b.xp+' · 코인 '+b.coins;
-  alert([q.title+'  '+fmt(r)+(h[q.id]?' (지급 완료)':'')+(r.item?' · 단검 연동 예정':''),
+  alert([q.title+'  '+fmt(r)+(h[q.id]?' (지급 완료)':'')+(r.item?(p.gear?.claimed?.['story.knife']?' · 단검 지급 완료':' · 던컨 대화 시 단검 지급'):''),
    '강제 완료 시 지급 없음','', '이 캐릭터의 지급 기록',
    ...s.stages.filter(t=>h[t.id]).map(t=>t.title+'  '+fmt(h[t.id]))].join('\n'));
  };

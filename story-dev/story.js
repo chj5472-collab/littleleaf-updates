@@ -111,7 +111,11 @@ const Story=(()=>{
   }
  }
  function arrive(){
-  if(get())get().place=locations()||null;
+  if(get()){
+   get().place=locations()||null;
+   const error=StoryLedger.resume(p,activeCharacterSlot);
+   if(error)hint(error);
+  }
   npcX=null;showNpc=true;
   if(here()){
    populate();StoryPrologue.arrive();
@@ -126,6 +130,11 @@ const Story=(()=>{
  function accept(quiet=false){
   if(!match()||get().status!=='ready')return;
   const q=current();
+  if(q.id==='knife'){
+   if(quiet!==true)return hint('던컨과 대화해 무쇠 단검을 받으세요.');
+   const error=StoryLedger.beginKnife(p,activeCharacterSlot);
+   if(error)return hint(error);
+  }
   if(quiet&&q.id==='flower')Object.assign(get(),{actorCue:'home',actorFrom:marker(),actorPlace:locations(),actorPlayerX:p.x});
   get().status='active';
   if(q.goal==='돌')p.mp=maxMP();
@@ -173,7 +182,7 @@ const Story=(()=>{
   const a=get(),q=current();
   if(!q||p.job||a.status==='done')return;
   const yard=!!a.prologue&&q.id==='dream';
-  p.story={...state(q,a.items),history:a.history??{},loss:!!a.loss};
+  p.story={...state(q,a.items),knifeUid:a.knifeUid,history:a.history??{},loss:!!a.loss};
   loadMap(yard?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
  function lesson(){
@@ -186,10 +195,17 @@ const Story=(()=>{
   if(q.id==='stat')return ['stats','능력치 → 체력과 공격력 확인'];
   if(q.id==='heal')return ['inventory','가방 → 소비 → 물약 사용'];
  }
+ function wearKnife(uid){
+  const a=get(),training=a?.id==='knife'&&a.status==='active'&&!a.count;
+  if(training&&(!match()||uid!==a.knifeUid))return false;
+  if(!StoryLedger.wear(p,activeCharacterSlot,uid,training))return false;
+  if(training)progress();else{save();hud()}
+  return true;
+ }
  function practice(id){
   if(!lesson()||get().id!==id)return;
   if(id==='farm'){get().hoe=true;save();hud();hint(instruction())}
-  else if(['knife','stat','gear'].includes(id))progress()
+  else if(['stat','gear'].includes(id))progress()
  }
  function target(){
   let a=get(),q=current();
@@ -232,6 +248,7 @@ const Story=(()=>{
    if(mode==='offer'){
     if(q.id==='try'&&!p.job)return StoryTrial.open();
     accept(true);
+    if(a.status!=='active')return;
     if(q.total===0)complete();else if(!a.actorCue)hint(instruction())
    }else if(mode==='report')complete();
    if(p.story?.raidEnd)StoryRaid.tick();
@@ -394,12 +411,12 @@ const Story=(()=>{
  }
  function jump(id,fromYard=false){
   const q=stages.find(a=>a.id===id);if(!q||p.job)return;
-  p.story={...state(q),history:get()?.history??{}};p.level=q.lv;p.xp=0;
+  p.story={...state(q),knifeUid:get()?.knifeUid,history:get()?.history??{}};p.level=q.lv;p.xp=0;
   
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {finished,routeBoard,lesson,practice,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

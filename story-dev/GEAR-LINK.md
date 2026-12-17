@@ -98,7 +98,7 @@ const unsubscribe = link.onWindowClosed(event => {
 ```
 
 - 진입 시 캐릭터별로 모델과 연결 객체를 한 번 만든다. 종료·슬롯 변경 전에 `unsubscribe()`를 호출하고 미완료 창을 정리한다. `player.gear` 버전 1의 `inventory`, `equipped`, `collection`, `claimed`를 기존 캐릭터 저장 본문에 포함한다. 재진입 시 모델이 UID·착용 칸·중복·수령 대기를 검사한다. 코인은 `player.coins`만 쓴다. `player.equipment`는 기존 직업 전용이다.
-- 정상 보고 시 `link.startKnife({quest:'knife',slot,force,replay},player)`를 한 번 호출한다. `retry`면 진행을 보류한다. 신규 지급이면 `lesson.uid`를 저장하고 `equipment.protectLesson(lesson.uid)`를 호출한다. 수동 착용 직후 `lesson.confirm({player,slot,uid,source:'manual'})`가 성공하면 보호를 `equipment.protectLesson(null)`로 해제하고 미완료 기록을 지운다. 재접속 시 `link.knifeLesson(player,slot,uid)`로 복원한다. 개체 ID는 `iron_dagger`, 착용 칸은 `blade`, 지급 키는 `story.knife`다. 현재 ①의 `events/lessons.js` 연습 판정과 보상 경로를 이중으로 실행하지 않는다.
+- 던컨의 정상 수락 대화 종료 시 `link.startKnife({quest:'knife',slot,force,replay},player)`를 한 번 호출한다. `retry`면 진행을 보류한다. 신규 지급이면 `lesson.uid`를 저장하고 `equipment.protectLesson(lesson.uid)`를 호출한다. 수동 착용 직후 `lesson.confirm({player,slot,uid,source:'manual'})`가 성공하면 보호를 `equipment.protectLesson(null)`로 해제하고 진행도를 저장한다. UID는 보고 시 다음 퀘스트로 넘어가며 지운다. 재접속 시 `link.knifeLesson(player,slot,uid)`로 복원한다. 개체 ID는 `iron_dagger`, 착용 칸은 `blade`, 지급 키는 `story.knife`다. 현재 ①의 `events/lessons.js` 연습 판정과 보상 경로를 이중으로 실행하지 않는다.
 - 소급은 `link.knifeBackfill(player)`가 참일 때만 `equipment.grantOnce({slot,rewardKey:'story.knife',quantity:1})`로 시도한다. 정상 영수증이 없거나 수령한 경우 생략한다. 공간 부족 시 재시도한다. 자동 장착과 경험치·코인 재지급은 없다.
 - 처치마다 실제 개체를 `link.defeated(mob,{slot,scene,quest,source:mob.source,dropLevel,kind,monsterId:mob.monsterId})`로 전달한다. 기존 스토리 보상과 이중 지급하지 않는다. 출처는 `story`, 권장 레벨은 퀘스트 기준이다. 가방이 차면 `inventory[].pending`을 유지하고 `equipment.collectPending()`으로 받는다.
 - 월드 입력을 잠그기 전 장비창은 `equipment.openEquipment()`, 상점은 `link.interact({scene,target,quest,replay})`에 `village/duncan` 또는 `camp/camp`, 레온은 `training/leon`과 `quest:'gear'`를 전달한다. 성공 시에만 해당 창을 표시한다. [시험 화면 코드](../prototypes/starter-wardrobe/panel.js)와 [창 관리 예시](../prototypes/starter-wardrobe/lab.js)를 참고한다. 모델은 창 상태와 통지를 담당한다. 실제 화면에는 ①이 같은 모델을 전달해야 한다. 시험용 가방을 게임으로 복사하지 않는다.
@@ -127,3 +127,11 @@ node prototypes/starter-wardrobe/check.cjs
 F8 → 진행 기록 → 장비 저장 확인에서 현재 슬롯과 저장본을 비교한다. 장비가 있을 때 예상 보너스는 현재 시험표의 일반·고급 장갑과 부츠 각 1%, 무쇠 단검 +4, 강철 사냥칼 +6을 사용한다. trial:false와 빈 드롭 표로 분리한 복사본에서 착용 효과 상한을 적용한 뒤 고유 도감 7종마다 1%p를 한 번만 더한다. 전직 후에는 도감만 남는다. 거래, 실지급, 실전 보행과 전투 반영은 꺼져 있다. 제안된 가격과 효과는 별도 확정이 필요하다.
 
 검증 명령은 `node --test story-dev/gear-ledger.test.cjs`다. 기존 실행기 3의 자동 업데이트 대상이며 오프라인 내장판만 실행하면 새 기능이 표시되지 않는다.
+
+## ① 던컨의 무쇠 단검 지급 및 착용 연결 · 2026-12-18
+
+이제 나만의 작은 검 수락 시 실제 단검을 한 번 지급한다. 장비창에서 지급된 개체를 착용하면 목표가 완료되며 보고 시 경험치와 코인만 지급한다. story.knifeUid와 gear.claimed를 같은 캐릭터에 저장한다. F8 수락은 이 단계에서 비활성화한다. 대사 재생과 강제 완료는 지급하지 않는다.
+
+이전 연습 진행 중인 캐릭터는 맵 진입 시 단검을 받고 직접 착용해야 한다. 정상 보고 기록이 있으면 누락분만 지급하며 자동 착용하지 않는다. 시험 가방은 14칸으로 두고 공간이 없으면 수락 또는 맵 진입 시 재시도한다. 무기 비교와 호미 연습은 그대로 유지한다. 전직 장비, 필드 외형, 실전 수치, 상점 및 드롭은 변경하지 않았다.
+
+검증은 node --test story-dev/progress.test.cjs story-dev/gear-ledger.test.cjs 로 진행한다.

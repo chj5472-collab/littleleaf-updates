@@ -23,10 +23,44 @@
   b.className='leaf-action';b.type='button';b.textContent=label;b.onclick=run;
   return b;
  }
+ function knives(){
+  return !p.job&&p.gear?.version===1&&Array.isArray(p.gear.inventory)?
+   p.gear.inventory.filter(i=>i?.uid&&i.itemId==='iron_dagger'&&!i.pending):[];
+ }
+ function showKnife(){
+  const items=knives();
+  if(!items.length||characterTab!=='Equipment')return;
+  const details=$('characterDetails'),owner=p,slot=activeCharacterSlot,a=p.story;
+  const worn=items.find(i=>i.uid===p.gear.equipped?.blade);
+  const tile=details.querySelector('.equip-tile.weapon');
+  if(worn&&tile){
+   tile.querySelector('span').textContent='무쇠 단검';
+   tile.classList.add('equipped');
+  }
+  const training=a?.id==='knife'&&a.status==='active'&&!a.count;
+  if(!training&&a?.status==='active'&&['farm','gear'].includes(a.id))return;
+  const item=training?items.find(i=>i.uid===a.knifeUid):worn||items[0];
+  if(!item)return;
+  const panel=document.createElement('div');
+  panel.className='leaf-practice';
+  panel.textContent=training?'던컨이 건넨 무쇠 단검':worn?'무쇠 단검 · 착용 중':'무쇠 단검';
+  panel.append(button(training||!worn?'착용':'해제',()=>{
+   if(p!==owner||p.story!==a||slot!==activeCharacterSlot||!panel.isConnected)return;
+   if(Story.wearKnife(item.uid)){
+    if(training)closeMenu();else refreshCharacter();
+   }
+  }));
+  details.prepend(panel);
+ }
  const inventory=refreshInventory;
  refreshInventory=function(){
   inventory();
   const details=$('inventoryDetails');
+  if(inventoryTab==='장비'&&knives().length){
+   const list=details.querySelector('.inventory-list');
+   list.querySelector('.inventory-empty')?.remove();
+   for(const i of knives())renderInventoryItem(list,'무쇠 단검',p.gear.equipped?.blade===i.uid?'착용 중':'장비창에서 착용','','iron_dagger');
+  }
   if(inventoryTab==='소비'){
    const row=details.querySelector('.gear-row');
    if(!row)return;
@@ -43,10 +77,10 @@
  // Practice slots live only in quest progress, separate from gear, claims and combat.
  const character=refreshCharacter;
  refreshCharacter=function(){
-  character();
+  character();showKnife();
   if(!p.story||!Story.match()||p.story.status!=='active')return;
   const id=p.story.id,stats=id==='stat',done=!!p.story.count;
-  if(!['farm','knife','gear','stat'].includes(id)||stats!==(characterTab==='Stats'))return;
+  if(!['farm','gear','stat'].includes(id)||stats!==(characterTab==='Stats'))return;
   const panel=document.createElement('div');
   panel.className='leaf-practice';
   $('characterDetails').prepend(panel);
@@ -58,8 +92,8 @@
    panel.textContent='훈련용 무기 · 공격력이 높은 쪽을 고르세요.';
    panel.append(button('나무 검 +1',()=>{panel.firstChild.textContent='공격력 보너스가 더 큰 무기를 찾아보세요.'}),button('무쇠 단검 +4',finish));
   }else{
-   const item=id==='farm'?'호미':'무쇠 단검';
-   const equipped=id==='farm'?p.story.hoe:done;
+   const item='호미';
+   const equipped=p.story.hoe;
    panel.textContent='착용 연습 · '+item+(equipped?' 장착 중':'');
    if(!equipped)panel.append(button('착용',finish));
    else{

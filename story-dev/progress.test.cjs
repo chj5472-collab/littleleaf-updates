@@ -2,10 +2,12 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),vm=requir
 function game(){
  const c={keyName:x=>x,bindings:{},p:{skills:{rock:1},coins:0,level:1,x:400,y:574,potions:0},MAPS:[],GROUND:574,WORLD:2000,H:720,JOB_GATE:100,ElinaHome:{},ElinaYard:{scene:['homeYard','yard',0,2000],id:'homeYard',door:{to:'home',x:1756}},
  StoryField:{shopFor(){},monsterId(){}},mobs:[],spawn:x=>({x,alive:true}),msg(){},hud(){},save(){},maxMP:()=>100,maxHP:()=>100,xpToNextLevel:()=>101,gainXP(n){c.xp+=n},xp:0,StoryRewards:{show(){}},initializeStats(){},restoreCharacterQuickbar(){},cameraForPlayer:()=>0,cam:0,started:true,menuOpen:false};
- const [s,pro]=vm.runInNewContext(fs.readFileSync(__dirname+'/story.js','utf8')+';[Story,StoryPrologue]',c);
+ c.window=c;c.activeCharacterSlot=0;
+ const gearCode=['model','ledger'].map(n=>fs.readFileSync(__dirname+'/dist/gear/'+n+'.js','utf8')).join('\n');
+ const [s,pro]=vm.runInNewContext(gearCode+'\n'+fs.readFileSync(__dirname+'/story.js','utf8')+';[Story,StoryPrologue]',c);
  s.register(c.MAPS);pro.connect({mapId:'homeYard',spawn:{x:456,y:574},door:{x:1756,y:574},tree:{x:470,y:430}});
  c.loadMap=i=>{c.p.map=i;c.WORLD=c.MAPS[i].width;s.arrive()};
- c.reload=()=>{c.p=JSON.parse(JSON.stringify(c.p));s.restore();s.arrive()};
+ c.reload=()=>{c.p=JSON.parse(JSON.stringify(c.p));s.restore();vm.runInContext('StoryLedger.restore(p)',c);s.arrive()};
  return Object.assign(c,{s,pro});
 }
 test('reset and return respect the yard until entry',()=>{
@@ -23,23 +25,24 @@ test('debug mobs cannot consume the final story spawn',()=>{
 test('24 quests with reloads, one reward per quest, no replay or forced grants',()=>{
  const c=game(),s=c.s;s.jump('dream');let coins=0;
  for(const q of s.stages){
-  assert.equal(s.current().id,q.id);c.loadMap(s.ids[q.place]);s.accept();c.reload();
+  assert.equal(s.current().id,q.id);c.loadMap(s.ids[q.place]);s.accept(true);c.reload();
   if(q.id==='farm')s.practice('farm');
   if(q.id==='stone'){assert.equal(s.lesson()[0],'skills');c.p.skills.rock=1}
   for(let i=0;i<q.total;i++){
    if(['처치','돌'].includes(q.goal)){
     const m=c.mobs.find(x=>x.alive);assert(m);m.alive=false;s.killed(m,q.goal==='돌'?'rock':'basic');
    }else if(q.goal==='물약')s.healed();
-   else if(['gear','stat','knife'].includes(q.id))s.practice(q.id);
+   else if(q.id==='knife')assert(s.wearKnife(c.p.story.knifeUid));
+   else if(['gear','stat'].includes(q.id))s.practice(q.id);
    else {[c.p.x,c.p.y]=s.target();s.talk()}
    assert.equal(c.p.story.count,i+1,q.id);
    if(i===0)c.reload();
   }
   s.complete();c.reload();coins+=5*q.lv;assert.equal(c.p.coins,coins);assert(c.p.story.history[q.id]);
  }
- assert.equal(s.stages.length,24);assert.equal(s.exit(),c.JOB_GATE);assert.equal(c.xp,909);assert.equal(c.p.gear,undefined);
+ assert.equal(s.stages.length,24);assert.equal(s.exit(),c.JOB_GATE);assert.equal(c.xp,909);assert.equal(c.p.gear.inventory.length,1);assert(c.p.gear.claimed['story.knife']);
  s.jump('dream');s.accept();s.complete();assert.equal(c.p.coins,coins);assert.equal(c.xp,909);
- const fresh=game();fresh.s.jump('knife');fresh.s.complete(true);assert.equal(fresh.p.coins,0);assert(!fresh.p.story.history.knife);
+ const fresh=game();fresh.s.jump('knife');fresh.s.complete(true);assert.equal(fresh.p.coins,0);assert(!fresh.p.story.history.knife);assert.equal(fresh.p.gear,undefined);
 });
 
 function tutorial(c){
@@ -177,4 +180,55 @@ test('patched portal functions support the round trip and keep the old route for
   c.p.x=90;assert(c.travelPortal());assert.equal(c.p.map,s.ids.camp);
   c.reload();assert.equal(c.p.map,s.ids.camp);assert.equal(c.p.coins,50);
  }
+});
+
+test('Duncan grants a distinct UID once, replay and practice cannot finish it',()=>{
+ const c=game(),s=c.s;s.jump('knife');
+ c.StoryDialogue={open(q,mode,finish){finish()}};
+ s.converse(true);s.accept();assert.equal(c.p.gear,undefined);
+ c.p.gear={version:1,inventory:[{itemId:'iron_dagger',uid:'old'}]};
+ s.converse();const uid=c.p.story.knifeUid;assert(uid&&uid!=='old');
+ assert.equal(c.p.gear.equipped.blade,null);
+ s.practice('knife');assert(!s.wearKnife('old'));assert.equal(c.p.story.count,0);
+ s.restart();s.converse();c.reload();s.converse(true);
+ assert.equal(c.p.gear.inventory.length,2);assert.equal(c.p.story.knifeUid,uid);
+ assert(s.wearKnife(uid));c.reload();assert.equal(c.p.story.count,1);
+ assert.equal(c.p.gear.equipped.blade,uid);
+ s.converse();assert.equal(c.p.coins,15);assert.equal(c.p.gear.inventory.length,2);
+ assert(s.wearKnife(uid));assert.equal(c.p.gear.equipped.blade,null);
+});
+test('legacy practice needs manual equip, receipts only backfill once',()=>{
+ const c=game();c.s.jump('knife');Object.assign(c.p.story,{status:'active',count:1});
+ c.reload();assert.equal(c.p.story.count,0);assert(c.p.story.knifeUid);
+ const old=game();old.s.jump('flower');old.p.story.history.knife={xp:30,coins:15};
+ old.reload();old.reload();assert.equal(old.p.gear.inventory.length,1);
+ assert.equal(old.p.gear.equipped.blade,null);assert.equal(old.p.coins,0);assert.equal(old.xp,0);
+ old.p.gear.inventory=[];old.reload();assert.equal(old.p.gear.inventory.length,0);
+});
+test('full bag retries and unsupported gear is preserved',()=>{
+ const c=game();c.s.jump('knife');c.p.gear={version:2,inventory:[]};
+ c.s.accept(true);assert.equal(c.p.gear.version,2);assert.equal(c.p.story.status,'ready');
+ c.p.gear={version:1,inventory:Array.from({length:14},(_,i)=>({uid:String(i),itemId:'cotton_gloves'}))};
+ c.s.accept(true);assert.equal(c.p.story.status,'ready');assert(!c.p.gear.claimed['story.knife']);
+ c.p.gear.inventory.pop();c.s.accept(true);assert.equal(c.p.story.status,'active');assert(c.p.story.knifeUid);
+});
+test('equipment button rejects stale slots, closes on manual wear and shows saved blade',()=>{
+ const c=game();c.s.jump('knife');c.s.accept(true);
+ const noop=()=>{},node=()=>({children:[],append(...xs){this.children.push(...xs)},classList:{add:noop},querySelector:()=>({remove:noop})});
+ let panel,closed=false,row;
+ const tileName={},tile={querySelector:()=>tileName,classList:{add:noop}};
+ const details={querySelector:sel=>sel==='.equip-tile.weapon'?tile:node(),prepend(x){panel=x;x.isConnected=true}};
+ Object.assign(c,{keyboardRows:[],renderExtraSlots:noop,quickButtons:[{cloneNode:()=>({...node(),dataset:{}})}],
+  document:{createElement:node},$:id=>id==='extraQuickbar'?node():details,updateExtraSlots:noop,
+  characterTab:'Equipment',inventoryTab:'장비',refreshCharacter:noop,refreshInventory:noop,
+  renderInventoryItem(...args){row=args},openMenu:noop,refreshMenus:noop,closeMenu(){closed=true;panel.isConnected=false}});
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/lessons.js','utf8'),c);
+ c.refreshCharacter();assert.equal(panel.children.length,1);
+ const click=panel.children[0].onclick;
+ c.activeCharacterSlot=1;click();assert.equal(c.p.story.count,0);assert(!closed);
+ c.activeCharacterSlot=0;click();assert(closed);click();assert.equal(c.p.story.count,1);
+ c.reload();c.refreshCharacter();c.refreshInventory();
+ assert.equal(tileName.textContent,'무쇠 단검');assert.equal(row[2],'착용 중');
+ assert.equal(panel.children[0].textContent,'해제');panel.children[0].onclick();
+ assert.equal(c.p.gear.equipped.blade,null);
 });
