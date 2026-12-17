@@ -55,6 +55,7 @@ test('wardrobe bundles preserve original sheets, both sets and all 84 shoulder p
   for(const [,code] of body.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(code);
  }
  assert.ok(read(build('ui.html')).equals(read('../prototypes/LittleLeaf-UI.html')));
+ assert.ok(read(build('camp-atlas.webp')).equals(read('../prototypes/starter-wardrobe/camp-atlas.webp')));
  assert.ok(read(build('camp.png')).equals(read('../prototypes/starter-wardrobe/camp.png')));
  assert.ok(read(build('village.webp')).equals(read('../prototypes/starter-wardrobe/shop.webp')));
 });
@@ -97,7 +98,7 @@ function host(){
     if(tag==='dialog')controls.dialog=element;
     if(tag==='canvas')element.getContext=()=>({drawImage(){}});
     if(tag==='iframe'){
-     element.contentDocument={getElementById:()=>({dataset:{gear:'83'}})};
+     element.contentDocument={getElementById:()=>({dataset:{gear:String(controls.look??83)}})};
      element.contentWindow={addEventListener(){},offerOutfit:(...args)=>{controls.snapshot=args},makeLeafOutfit:async(sex,copy)=>{
       for(const [move,count] of Object.entries({idle:6,walk:6,attack:7,punch:6,rock:6,jump:7,hit:4}))
        for(let k=0;k<count;k++)await copy(move,k,330,{width:560,height:520},280,472);
@@ -161,6 +162,9 @@ test('only the matching starter preview crosses to the prologue and an existing 
  assert.deepEqual(snapshot(),['male',0]);
  open();await buttons['[data-field]'].onclick();
  assert.deepEqual(snapshot(),['male',83]);
+ controls.look=83|(65<<7);
+ open();await buttons['[data-field]'].onclick();
+ assert.deepEqual(snapshot(),['male',controls.look]);
  w.activeCharacterSlot=2;assert.deepEqual(snapshot(),['male',0]);
  w.activeCharacterSlot=1;w.custom.gender='female';assert.deepEqual(snapshot(),['female',0]);
  w.custom.gender='male';

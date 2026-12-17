@@ -50,14 +50,23 @@ async function check(sex) {
       const full = render(127), dressed = pixels(full), base = render(0);
       checkEdges(full,dressed,label);
       checkEdges(base,pixels(base),label);
+      const camp = render(16383), premium = pixels(camp);
+      checkEdges(camp,premium,label+' camp');
+      // Replace one camp item at a time with its standard equivalent.
+      for(const {bit,name} of gear.campSlots){
+        const swap=pixels(render(16383 ^ (bit<<7)));
+        assert.ok(!Buffer.from(swap.buffer).equals(Buffer.from(premium.buffer)),label+' '+name);
+      }
       // Both weapons disappear. Returning to a regular frame must restore each one.
-      for (const rest of [0,126]) {
+      for (const rest of [0,126,16383 & ~129]) {
         const hidden = gear.sprite(sex,id,k,rest,{weaponVisible:false});
         const bare = pixels(hidden);
         checkEdges(hidden,bare,label+' hidden');
         const ironHidden = gear.sprite(sex,id,k,rest|1,{motionId:'wake',guard:null});
         assert.deepEqual(pixels(ironHidden),bare,label+' visible weapon leak');
-        for(const bit of [0,1]) {
+        const hiddenSteel = gear.sprite(sex,id,k,rest|129,{weaponVisible:false});
+        assert.deepEqual(pixels(hiddenSteel),bare,label+' steel leak');
+        for(const bit of [0,1,129]) {
           const shown = pixels(render(rest|bit));
           assert(!Buffer.from(bare.buffer).equals(Buffer.from(shown.buffer)), label+' weapon not restored');
         }
@@ -70,7 +79,7 @@ async function check(sex) {
     }
   }
   assert.equal(checks,42 * 7);
-  console.log(sex, '128 idle combinations, 42 visible/hidden frames,', checks, 'slot comparisons passed');
+  console.log(sex, '128 idle combinations, 42 visible/hidden frames,', checks, 'standard +',checks,'camp slot comparisons passed');
 }
 
 // A small two-cell transparent test strip isolates the three draw passes.

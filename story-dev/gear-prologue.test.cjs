@@ -93,6 +93,12 @@ test('F8 controls seek, play, flip, compare hands and survive a late image witho
  assert.deepEqual(draws.at(-1),['../assets/story/motions/female.webp','sleep',1,19,-1,false]);
  assert.equal(nodes.slots.children[4]['aria-pressed'],'true');
  assert.equal(nodes.slots.children[5]['aria-pressed'],'false');
+ nodes.premium.onclick();assert.equal(draws.at(-1)[3],16383);
+ assert.match(nodes.status.textContent,/강철 사냥칼 숨김/);
+ nodes.slots.children[0].onclick();assert.equal(draws.at(-1)[3],16383-128);
+ nodes.standard.onclick();assert.equal(draws.at(-1)[3],127);
+ w.offerOutfit('female',129);nodes.mine.onclick();
+ assert.equal(draws.at(-1)[3],129);assert.equal(nodes.slots.children[0].textContent,'강철 사냥칼');
  assert.equal(w.makeLeafOutfit,undefined);
  assert.doesNotMatch(html+text('gear/prologue.js'),/\b(parent|localStorage|sessionStorage|indexedDB|makeLeafOutfit)\b/);
 });
@@ -201,5 +207,27 @@ test('real prologue sequencing returns to field once after completion or Escape 
   assert.equal(p.story.prologue,'walk');assert.equal(saves,1);assert.equal(w.Story.paused,false);
   assert.equal(live.player(g,p,'female',map,null),false);
   assert.equal(JSON.stringify([p.gear,p.coins,p.equipment,model.getBonuses(0)]),original);
+ }
+});
+
+test('all 2187 empty / village / camp combinations survive UID restore and story hiding',()=>{
+ const w=context(),E=w.LeafEquipment,player={coins:200},m=E.create({trial:true,player});
+ E.itemIds.forEach(id=>m.receive(id));
+ assert.equal(new Set(E.itemIds).size,14);
+ for(let choice=0;choice<3**7;choice++){
+  let bits=0;
+  for(let i=0,n=choice;i<7;i++,n=Math.floor(n/3)){
+   bits|=[0,1,129][n%3]<<i;
+  }
+  assert.equal(m.select(bits),bits&127);
+  assert.equal(m.visualMask(),bits);
+  const gear=E.restoreGear(player.gear);
+  assert.equal(w.LeafStoryOutfit.maskOf({gear}),bits);
+  assert.equal(w.LeafStoryOutfit.maskOf({},bits),bits);
+  const before=JSON.stringify(player),stats=JSON.stringify(m.getBonuses(0));
+  for(const motionId of ids)assert.equal(E.appearance(bits,{motionId}).weapon,null);
+  assert.equal(E.appearance(bits).weapon,bits&128?E.campIds[0]:bits&1?'iron_dagger':'worn_dagger');
+  assert.equal(JSON.stringify(player),before);
+  assert.equal(JSON.stringify(m.getBonuses(0)),stats);
  }
 });

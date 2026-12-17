@@ -1,7 +1,7 @@
 'use strict';
 // Shared by the prologue and the F8 inspector. No player or combat state.
 window.PrologueInspector=(()=>{
- const {hat,cloak,ramps,drawStoryFrame}=window.PrologueParts;
+ const {hat,cloak,ramps,campRamps,trimPiece,drawStoryFrame}=window.PrologueParts;
  const labels=[0,4,8,16,17,32,64];
  const key={4:4,8:1,16:3,17:3,32:2,64:1};
  const colors={4:[109,216,163],8:[101,161,245],16:[255,191,73],17:[252,125,180],32:[190,152,255],64:[252,244,140]};
@@ -18,28 +18,51 @@ window.PrologueInspector=(()=>{
    visit(tag,n&511,(n>>>9)&511,(n>>>18)&511);
   }
  }
+ // Local details are clipped to visible material. No paint on an obscured hand.
+ function hardware(ctx,f,paths){
+  for(const [tag,clip] of paths){
+   ctx.save();ctx.clip(clip);
+   if(tag===4)trimPiece(ctx,4,...f.shoulder,f.shoulderRad,2);
+   if(tag===8)for(const knee of f.knees)trimPiece(ctx,8,...knee,0,1.6);
+   if(tag===16){
+    trimPiece(ctx,16,...f.gripZone,0,1.65);
+    if(!f.hidden)trimPiece(ctx,16,...f.freeHandZone,0,1.65);
+   }
+   if(tag===32)for(const boot of f.bootTops)trimPiece(ctx,32,...boot,1.65);
+   ctx.restore()
+  }
+ }
  function tint(ctx,f,mask,inspect){
   if(!(mask&124))return;
   const img=ctx.getImageData(0,0,400,400),p=img.data;
+  const high=mask&(mask>>7),paths=new Map();
   runs(f,(tag,x,y,len)=>{
-   if(!(mask&(tag===17?16:tag)))return;
+   const bit=tag===17?16:tag;
+   if(!(mask&bit))return;
+   const premium=high&bit;
+   const palette=premium?campRamps[tag===64?5:key[tag]]:ramps[key[tag]];
+   if(!inspect&&premium&&bit!==64){
+    if(!paths.has(bit))paths.set(bit,new Path2D());
+    paths.get(bit).rect(x,y,len,1);
+   }
    for(let i=(400*y+x)*4,last=i+4*len;i<last;i+=4){
     const tone=tag===4?(p[i]-34)*1.87:tag===8?(p[i]-42)*2.26:tag===32?(p[i]-47)*1.41:
      tag===64?(p[i]-112)*1.8:(p[i+1]-50)*1.45;
-    const rgb=inspect?colors[tag]:ramps[key[tag]][Math.max(0,Math.min(255,tone|0))];
+    const rgb=inspect?colors[tag]:palette[Math.max(0,Math.min(255,tone|0))];
     p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2];
    }
   });
   ctx.putImageData(img,0,0);
+  if(paths.size)hardware(ctx,f,paths);
  }
- function brim(g,f,back){
+ function brim(g,f,back,leather){
   // Fold the brim up as the head approaches the ground. Keep the supporting arm clear.
   const rest=Math.min(1,Math.max(0,(f.brow[1]-274)/50));
   g.save();g.translate(f.brow[0],f.brow[1]-16*rest);
   g.scale(1,1-.38*rest);g.rotate(f.hatRad);
-  g.scale(1.84,1.84);hat(g,{hx:0,hy:0,u:1,m:'idle',k:0},back);g.restore();
+  g.scale(1.84,1.84);hat(g,{hx:0,hy:0,u:1,m:'idle',k:0},back,leather);g.restore();
  }
- function mantle(g,f){
+ function mantle(g,f,forest){
   const [x,y]=f.cape, k=f.k;
   // Ease the trailing fabric beneath the torso during the turn. The supplied
   // shoulder changes sides at wake 9; it is not a trajectory for the hem.
@@ -51,7 +74,7 @@ window.PrologueInspector=(()=>{
   const angle=Math.atan2(dy,dx)-1.86;
   g.save();g.translate(x,y);g.rotate(angle);
   g.scale(width,Math.hypot(dx,dy)/80);
-  cloak(g,{ax:0,ay:0,u:1,m:'idle',k:0,phase:0});g.restore();
+  cloak(g,{ax:0,ay:0,u:1,m:'idle',k:0,phase:0},forest);g.restore();
  }
  function renderer(sheet){
   if(sheet.naturalWidth!==9600||sheet.naturalHeight!==800)throw Error('모션 시트 규격을 확인해 주세요.');
@@ -66,10 +89,10 @@ window.PrologueInspector=(()=>{
    return drawStoryFrame(g,{image:body,k:0,x:280,y:472,dir,mask,motionId:frame.motionId,
     weaponVisible:false,guard:null,bladeRad:null,bladeLength:null,
     drawBack(ctx,plan){
-     if(plan.mask&64)mantle(ctx,frame);
-     if(plan.mask&2)brim(ctx,frame,true);
+     if(plan.mask&64)mantle(ctx,frame,mask&8192);
+     if(plan.mask&2)brim(ctx,frame,true,mask&256);
     },
-    drawOutfit(ctx,plan){if(plan.mask&2)brim(ctx,frame,false)}
+    drawOutfit(ctx,plan){if(plan.mask&2)brim(ctx,frame,false,mask&256)}
    });
   };
  }

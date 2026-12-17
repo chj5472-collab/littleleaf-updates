@@ -100,24 +100,28 @@ test('single active window, closing does not reenter, notify once, cancellation 
 });
 
 test('two shops, sale, per-character catalog and class change use one coin balance',()=>{
-  const s=lab();
+  const s=lab({capacity:14,player:{coins:200}});
   assert.equal(s.purchase(1),null);
   for(const shop of ['duncan','camp']) {
     s.open(shop);
-    assert.equal(s.purchase(shop==='duncan'?4:0),null);
+    assert.equal(s.purchase(shop==='duncan'?7:0),null);
+    assert.equal(s.stock[shop].length,7);
     for(const index of s.stock[shop]) assert.ok(s.model.equip(s.purchase(index).uid));
+    if(shop==='duncan')assert.deepEqual(s.link.bonus(0),{attackFlat:4,attackPct:2,walkPct:1});
     s.close();
   }
-  assert.equal(s.model.p.coins,60-s.prices.reduce((a,b)=>a+b));
-  assert.equal(s.link.bonus(0).attackFlat,4);
-  assert.deepEqual(s.link.bonus(0),{attackFlat:4,attackPct:2,walkPct:1});
+  assert.equal(s.model.p.coins,200-s.prices.reduce((a,b)=>a+b));
+  assert.equal(s.model.visualMask(),16383);
+  assert.deepEqual(s.gear.collection,E.itemIds);
+  assert.equal(s.link.bonus(0).attackFlat,6);
+  assert.deepEqual(s.link.bonus(0),{attackFlat:6,attackPct:3,walkPct:1});
   s.model.p.job='archer';
-  assert.deepEqual(s.link.bonus(0),{attackFlat:0,attackPct:1,walkPct:0});
+  assert.deepEqual(s.link.bonus(0),{attackFlat:0,attackPct:2,walkPct:0});
   assert.equal(s.link.bonus(0).attackFlat,0);
   s.model.unequip('blade');
-  s.sell(s.gear.inventory[0].uid);
-  assert.deepEqual(s.link.bonus(0),{attackFlat:0,attackPct:1,walkPct:0});
-  assert.equal(s.gear.collection.length,7);
+  assert.ok(s.sell(s.gear.inventory[7].uid));
+  assert.deepEqual(s.link.bonus(0),{attackFlat:0,attackPct:2,walkPct:0});
+  assert.equal(s.gear.collection.length,14);
 });
 
 test('detached sample milestones never add real items, stats or synthetic catalog IDs',()=>{
@@ -186,4 +190,32 @@ test('one ledger and one attack source per model, no accidental cross-version wr
   assert.equal(a.getBonuses(0).attackFlat,undefined);
   assert.equal(m.receive('adv_iron_dagger'),null);
   assert.equal(a.receive('iron_dagger'),null);
+});
+
+test('steel purchase, duplicate, sale, restore and iron lesson use distinct UIDs',()=>{
+ const s=lab({player:{coins:100}});
+ s.open('camp');
+ const a=s.purchase(7),b=s.purchase(7);
+ assert.equal(s.gear.collection.length,1);
+ assert.equal(a.itemId,'steel_hunting_knife');
+ assert.equal(s.gear.claimed['story.knife'],undefined);
+ s.close();
+ const {lesson}=s.startKnife();
+ assert.ok(s.manualEquip(a.uid));
+ assert.equal(s.lessonUid,lesson.uid);
+ assert.equal(s.sell(a.uid),false);
+ assert.equal(s.sell(b.uid),true);
+ const clone=lab({player:JSON.parse(JSON.stringify(s.model.p)),lessonUid:lesson.uid});
+ assert.equal(clone.model.visualMask(),129);
+ assert.equal(clone.link.bonus(0).attackFlat,6);
+ assert.ok(clone.manualEquip(lesson.uid));
+ assert.equal(clone.lessonUid,null);
+ assert.equal(clone.link.bonus(0).attackFlat,4);
+ assert.equal(clone.model.visualMask(),1);
+ clone.model.unequip('blade');
+ assert.equal(clone.link.bonus(0).attackFlat,0);
+ assert.equal(E.appearance(clone.model.visualMask()).weapon,'worn_dagger');
+ const off=E.create();
+ off.equip(off.receive(a.itemId).uid);
+ assert.equal(off.getBonuses(0).attackFlat,0);
 });

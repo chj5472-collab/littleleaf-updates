@@ -1,7 +1,8 @@
 'use strict';
 // Development renderer. The event owns its clock and the one decoded hero sheet.
 window.LeafStoryOutfit=(()=>{
- const {ids,slots,hatImage,release}=window.PrologueParts;
+ const {lookFor,slots,hatImage,campImage,release}=window.PrologueParts;
+ const headwear=mask=>mask&256?campImage('gear/camp-atlas.webp'):hatImage('gear/village.webp');
  const {renderer,poses}=window.PrologueInspector;
  const active=(map,state)=>map?.yard&&state?.id==='dream'&&state.prologue==='wake';
  const gender=sex=>sex==='female'?'female':'male';
@@ -10,14 +11,14 @@ window.LeafStoryOutfit=(()=>{
  function maskOf(player,preview=0){
   if(player.job)return 0;
   const gear=player.gear;
-  if(gear==null)return preview&127;
+  if(gear==null)return preview&16383;
   if(gear.version!==1||!Array.isArray(gear.inventory)||!gear.equipped)return 0;
   let mask=0;
   for(let i=0;i<slots.length;i++){
-   const {id,bit}=slots[i],uid=gear.equipped[id];
+   const {id}=slots[i],uid=gear.equipped[id];
    if(typeof uid!=='string'||!uid.trim())continue;
    const row=gear.inventory.find(item=>item?.uid===uid&&!item.pending);
-   if(row?.itemId===ids[i])mask|=bit;
+   mask|=lookFor(i,row?.itemId);
   }
   return mask;
  }
@@ -35,8 +36,9 @@ window.LeafStoryOutfit=(()=>{
    const list=art.images(map,value,state);
    if(!active(map,state))return list;
    sex=gender(value);sheet=list[0];
-   // Reuse the shop image only for a worn straw hat. The regular loader decodes it.
-   return selected()&2?[...list,hatImage('gear/village.webp')]:list;
+   // Only the equipped hat needs a texture. The mantle uses local cloth coordinates.
+   const mask=selected();
+   return mask&2?[...list,headwear(mask)]:list;
   }
   function build(img,frames,mask){
    const paint=renderer(img),buffers=[0,1].map(()=>{
@@ -75,7 +77,7 @@ window.LeafStoryOutfit=(()=>{
    if(!sheet?.complete||sheet.naturalWidth!==9600||sheet.naturalHeight!==800)return true;
    let mask=selected();
    if(mask&2){
-    const hat=hatImage('gear/village.webp');
+    const hat=headwear(mask);
     if(!hat.complete||!hat.naturalWidth)mask&=~2;
    }
    if(!(mask&126)){

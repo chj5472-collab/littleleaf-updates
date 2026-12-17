@@ -57,7 +57,11 @@ p{margin:0}
   <input id="frame" type="range" min="0" max="47" step="1" value="0" aria-label="프레임">
   <button id="next" aria-label="다음 프레임">▶</button><output id="counter"></output>
  </div>
- <div class="row" id="slots" role="group" aria-label="일반 장비 표시"></div>
+ <div class="row" role="group" aria-label="장비 등급">
+  <button id="standard">일반 전체 착용</button><button id="premium">고급 전체 착용</button>
+  <span>부위별로 눌러 해제하거나 등급을 바꿀 수 있어요.</span>
+ </div>
+ <div class="row" id="slots" role="group" aria-label="장비 표시"></div>
  <aside>
   <p id="status" role="status">장비와 원화를 불러오고 있어요.</p>
   <p id="legend" hidden><span style="color:#ffbf49">가까운 손</span> · <span style="color:#fc7db4">반대 손</span> ·
@@ -84,7 +88,7 @@ p{margin:0}
   if(!render)return;
   render(el('base'),f,0,dir);
   render(el('dressed'),f,mask,dir,inspect);
-  el('status').textContent=(mask&1?'무쇠 단검':'낡은 단검')+' 숨김　·　'+
+  el('status').textContent=(mask&1?(mask&128?'강철 사냥칼':'무쇠 단검'):'낡은 단검')+' 숨김　·　'+
    (f.hidden?'반대 손 가림':f.occlusion==='inspectFar'?'반대 손으로 손바닥 보기':'양손 표시')+
    '　·　실제 장비와 능력치는 유지됩니다.';
  }
@@ -107,18 +111,37 @@ p{margin:0}
    if(ticket===request)el('status').textContent='원화 또는 장비 자료를 열 수 없어요. 성별을 눌러 다시 시도해 주세요.';
   }
  }
- for(const {name,bit} of PrologueParts.slots){
-  const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',true);
-  b.onclick=()=>{mask^=bit;b.setAttribute('aria-pressed',!!(mask&bit));draw()};
+ function updateGear(){
+  el('standard').setAttribute('aria-pressed',mask===127);
+  el('premium').setAttribute('aria-pressed',mask===16383);
+  for(const [i,b] of Array.from(el('slots').children).entries()){
+   const bit=1<<i,high=!!(mask&(bit<<7));
+   const item=(high?PrologueParts.campSlots:PrologueParts.slots)[i];
+   b.textContent=mask&bit?item.name:item.label+' 해제';
+   b.setAttribute('aria-pressed',!!(mask&bit));
+   b.title=mask&bit?(high?PrologueParts.slots[i].name+' 착용':'해제'):PrologueParts.campSlots[i].name+' 착용';
+  }
+ }
+ for(const {bit} of PrologueParts.slots){
+  const b=document.createElement('button');
+  b.onclick=()=>{
+   if(!(mask&bit))mask|=bit|(bit<<7);
+   else if(mask&(bit<<7))mask&=~(bit<<7);
+   else mask&=~bit;
+   updateGear();draw();
+  };
   el('slots').append(b);
  }
+ el('standard').onclick=()=>{mask=127;updateGear();draw()};
+ el('premium').onclick=()=>{mask=16383;updateGear();draw()};
+ updateGear();
  // Only a value snapshot crosses into the inspector. It never sees the character.
  window.offerOutfit=(value,bits)=>{
   const mine=el('mine');
   mine.hidden=false;
   mine.onclick=()=>{
-   mask=bits&127;inspect=false;el('zone').setAttribute('aria-pressed',false);
-   for(const [i,b] of Array.from(el('slots').children).entries())b.setAttribute('aria-pressed',!!(mask&(1<<i)));
+   mask=bits&16383;inspect=false;el('zone').setAttribute('aria-pressed',false);
+   updateGear();
    const next=value==='female'?'female':'male';
    setPlay(false);
    if(sex!==next||!render)load(next);else draw();

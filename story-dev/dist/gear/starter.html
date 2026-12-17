@@ -268,6 +268,15 @@ dd{margin:0;text-align:right;color:#1e5638}
  #lab .labRow button{padding:3px 5px;font-size:12px}
 }
 #labPreview{width:100%;margin-top:8px}
+
+.grades{display:flex;gap:2px;margin-left:auto;background:#123528;border:1px solid #d0aa65;border-radius:6px;padding:2px}
+.grades button{color:#ffecc0;min-height:29px;padding:0 10px;border-radius:4px;font-size:14px}
+.grades button[aria-pressed=true]{background:linear-gradient(#fff2c6,#e9b560);color:#482609;box-shadow:0 1px 2px #120c06}
+.grades button:disabled{opacity:.55}
+#labBag{overflow-y:auto;max-height:min(47vh,448px);overscroll-behavior:contain}
+#labBag .labRow{flex-shrink:0}
+@media(max-width:1100px){.listbox .titlebar{padding-inline:8px;gap:6px}.grades button{padding:0 8px;font-size:13px}#count{padding-inline:5px}}
+@media(max-width:480px){#labBag{max-height:42vh}.piece span{min-width:0}.piece small{letter-spacing:-.04em}}
 </style>
 </head>
 <body>
@@ -345,10 +354,11 @@ dd{margin:0;text-align:right;color:#1e5638}
  </section>
  <aside class="wardrobe wood" aria-label="장착할 장비">
   <div class="listbox paper">
-   <div class="titlebar"><svg><use href="#i-hanger"/></svg><h2>착용 장비</h2><span id="count" aria-live="polite">7 / 7</span></div>
+   <div class="titlebar"><h2>착용 장비</h2><span id="count" aria-live="polite">7 / 7</span>
+    <div class="grades" role="group" aria-label="장비 목록 등급"><button id="standard" aria-pressed="true">일반</button><button id="premium" aria-pressed="false">고급</button></div></div>
    <section class="weapon" id="weapon" aria-label="무기 표시와 착용 연습">
     <div class="weaponState">
-     <div aria-live="polite"><b id="weaponName">무쇠 단검</b><small id="power">공격력 +4 · 도감 +1%</small></div>
+     <div aria-live="polite"><b id="weaponName">무쇠 단검</b><small id="power">무기 +4 · 도감 14종 +2%</small></div>
      <button id="hideWeapon" title="착용 유지 · 무기 외형 전환 (H)" aria-pressed="false">무기 숨기기</button>
     </div>
     <div class="practiceRow">
@@ -412,7 +422,7 @@ dd{margin:0;text-align:right;color:#1e5638}
      <p>가방에서 직접 착용하세요. 단검을 팔아도 보상 기록이 남아요. 소급 시 경험치와 코인은 지급하지 않아요.</p>
     </section>
     <section id="tab-catalog" hidden>
-     <h3>일반 장비 도감 <span id="labCount"></span></h3>
+     <h3>장비 도감 <span id="labCount"></span></h3>
      <div id="labBook"></div>
      <p>서로 다른 장비 7종마다 공격력 +1%p, 최대 +4%예요. 판매와 전직 후에도 유지돼요.</p>
      <button id="labJob" class="wide leafBtn" aria-pressed="false">전직 후 능력치 보기</button>
@@ -449,12 +459,12 @@ dd{margin:0;text-align:right;color:#1e5638}
   <div class="titlebar"><h2>장비실 조작법</h2><form method="dialog"><button aria-label="닫기" class="quiet"><svg><use href="#i-close"/></svg></button></form></div>
   <div class="notes">
    <p>장비 실험실에서 얻은 장비를 가방에서 착용한 뒤 남녀 착용 모습 보기를 누르면 이 화면에 조합이 반영돼요. 실험실의 가방과 코인은 창을 닫아도 새로고침 전까지 유지돼요.</p>
-   <p>장비 이름을 누르면 그 부위만 바뀌어요. 남녀 모험가가 같은 장비 조합을 사용해요. 해제하면 원래 복장과 낡은 단검으로 돌아가요.</p>
+   <p>일반·고급으로 목록을 바꾸고 원하는 부위를 눌러 섞어 입으세요. 같은 장비를 다시 누르면 해제돼요. 남녀 모험가가 같은 장비 조합을 사용해요. 해제하면 원래 복장과 낡은 단검으로 돌아가요.</p>
    <p>원본 비교를 켜면 기본 외형과 착용 모습을 같은 프레임에서 볼 수 있어요. 한 명씩 비교하려면 남성이나 여성을 선택하세요.</p>
    <p>H를 누르면 착용 중인 무기만 안 보이게 할 수 있어요. 원본 비교의 낡은 단검도 함께 숨겨요.</p>
    <p>Lv.3 실습을 시작하면 무쇠 단검을 받아요. 장비 목록에서 무쇠 단검을 직접 눌러 착용하세요. 실습을 종료하면 이전 조합으로 돌아가요.</p>
    <dl><dt>재생 · 일시 정지</dt><dd>Space</dd><dt>한 프레임씩 이동</dt><dd>← &nbsp; →</dd><dt>모션 선택</dt><dd>1 – 7</dd><dt>전체 모션 순차 재생</dt><dd>A</dd><dt>원본 비교 · 방향 전환 · 배경 전환</dt><dd>C · F · B</dd></dl>
-   <small>무쇠 단검 공격력 +4와 도감 7종 공격력 +1%는 시험값이에요. 실습과 장비 변경은 게임 저장 및 전투에 영향을 주지 않아요.</small>
+   <small>무쇠 단검 +4, 강철 사냥칼 +6과 도감 7종 공격력 +1%는 시험값이에요. 실습과 장비 변경은 게임 저장 및 전투에 영향을 주지 않아요.</small>
   </div>
  </section>
 </dialog>
@@ -523,6 +533,17 @@ const slots=[
  ['boots','신발','낡은 가죽 신발',1, [1091,742,178,176]],
  ['cape','망토','빛바랜 천 망토',2, [1297,740,196,177]]
 ].map(([id,label,name,level,icon],i)=>({id,label,name,level,icon,bit:1<<i}));
+const campSlots=[
+ ["강철 사냥칼",60,744,164,173],
+ ["여행자의 가죽모자",248,757,195,143],
+ ["단단한 가죽 조끼",466,742,184,177],
+ ["사냥꾼의 가죽 바지",697,742,150,179],
+ ["사냥용 가죽 장갑",885,775,186,130],
+ ["여행자의 부츠",1098,744,172,176],
+ ["숲길 망토",1292,737,201,184]
+].map(([name,x,y,w,h],i)=>({...slots[i],name,level:null,camp:true,
+ icon:[246+x-54-206*Math.floor(i/4)*4,y-736+Math.floor(i/4)*189,w,h]}));
+const items=[...slots,...campSlots];
 const motions=[
  ['idle','대기',6,0,338,334,3,0],['walk','걷기',6,6,333,330,10,0],
  ['attack','기본 공격',7,12,310,310,9,3],['punch','정권지르기',6,19,333,332,9,3],
@@ -535,9 +556,9 @@ async function load(path){
  const img=new Image(); img.src=url(path);await img.decode();
  if(!img.naturalWidth)throw Error('잘못된 장비 자료 '+path);return img
 }
-let shop,starting;
-const ready=()=>starting??=(async()=>{shop=await load('shop.webp')})();
-function icon(g,item){let [x,y,w,h]=item.icon,z=Math.max(w,h);g.drawImage(shop,x,y,w,h,(1-w/z)*48,(1-h/z)*48,96*w/z,96*h/z)}
+let shop,camp,starting;
+const ready=()=>starting??=(async()=>{[shop,camp]=await Promise.all([load('shop.webp'),load('camp-atlas.webp')])})();
+function icon(g,item){let [x,y,w,h]=item.icon,z=Math.max(w,h);g.drawImage(item.camp?camp:shop,x,y,w,h,(1-w/z)*48,(1-h/z)*48,96*w/z,96*h/z)}
 // Keep two pairs of action sheets resident. Release superseded groups even during rapid scrubbing.
 const sheets=new Map(),pending=new Map(),frames=new Map(),current=new Set();
 function trim(){
@@ -576,12 +597,29 @@ function stroke(g,c,color,w=1){
 // Sample the approved illustration for the crown and fastener. The brim is split so bangs stay visible.
 const crown=new Path2D('M469 271 Q474 252 502 231 C488 178 529 144 567 133 Q601 119 623 136 L632 142 L639 154 Q694 139 703 158 L704 160 Q660 163 622 183 L583 203 L545 226 L507 250 L473 272Z');
 const collar=new Path2D('M544 355 L542 340 Q547 324 576 316 Q591 312 611 317 L634 325 L645 332 L650 349 L646 352 L634 347 L593 355 Q570 363 549 387 L540 376Z');
-function fabricPiece(g,shape,x,y,w,h){
- g.save();g.clip(shape);g.drawImage(shop,x,y,w,h,x,y,w,h);g.strokeStyle='#4c2818';g.lineWidth=3;g.stroke(shape);g.restore()
+const leatherHat=new Path2D('M468 246 Q465 216 516 184 Q537 127 579 133 Q609 135 626 149 Q635 120 666 123 Q691 123 699 149 Q679 137 663 151 L643 158 L649 171 Q686 151 692 176 Q669 167 640 178 Q587 202 547 188 Q507 190 468 246Z');
+const rearBrim=new Path2D('M468 246 Q463 211 517 184 Q570 177 613 181 Q659 165 684 164 Q703 170 685 212 Q655 250 554 272 Q481 282 468 246Z');
+const leafPin=new Path2D('M535 341 L534 319 Q556 301 604 311 L633 321 L644 318 Q657 328 646 345 L637 347 L631 339 Q573 331 547 377 L531 372 L525 351Z');
+function fabricPiece(g,shape,x,y,w,h,art=shop){
+ g.save();g.clip(shape);g.drawImage(art,x-(art===camp?460:0),y-(art===camp?110:0),w,h,x,y,w,h);g.strokeStyle='#4c2818';g.lineWidth=3;g.stroke(shape);g.restore()
 }
 const tilts={idle:[0,0,0,0,0,0],walk:[.10,.09,.06,.10,.09,.06],attack:[.06,.14,.05,.11,.19,.1,.05],punch:[0,.12,.12,.18,.13,.06],rock:[0,.06,-.12,.24,.23,.05],jump:[.07,.13,.1,.1,.15,.08,.1],hit:[-.02,-.34,.24,.02]};
-function hat(g,info,behind){
+function hat(g,info,behind,leather=false){
  const {hx,hy,u,m,k}=info;
+ if(leather){
+  // Front, lifted brim and feather follow the brow. Keep the rear behind the hair.
+  g.save();g.translate(hx+3*u,hy+9*u);g.rotate(tilts[m][k]);g.scale(.414*u,.414*u);
+  g.translate(-599,-246);
+  if(behind){
+   g.fillStyle='#44241b';g.fill(rearBrim);
+   g.save();g.clip(rearBrim);
+   // Only sample the underside near the ends, where it is clear of the face.
+   g.clip(new Path2D('M464 195L507 188L495 221L489 260L461 249Z M677 171L699 161L693 205L683 201Z'));
+   g.drawImage(camp,1,46,240,122,461,156,240,122);g.restore();
+   g.strokeStyle='#301813';g.lineWidth=4;g.stroke(rearBrim);
+  }else fabricPiece(g,leatherHat,464,119,241,134,camp);
+  g.restore();return
+ }
  g.save();g.translate(hx-1*u,hy+6*u);g.rotate(tilts[m][k]); g.scale(.42*u,.42*u);g.translate(-605,-247);
  if(behind){
   g.save();g.translate(587,222);g.rotate(-.49);g.beginPath();g.ellipse(0,0,132,39,0,0,Math.PI*2);
@@ -593,7 +631,7 @@ function hat(g,info,behind){
  g.restore()
 }
 // Mantle in local shoulder space. Layers of cloth follow a trailing arc with a scalloped lower edge.
-function cloak(g,o){
+function cloak(g,o,forest=false){
  const {ax,ay,u,m,k,phase}=o;
  const pull={idle:0,walk:.52,attack:[.18,.56,.84,.96,.72,.5,.2][k],rock:[0,.25,.4,.96,.71,.32][k],jump:[.12,.2,.64,.91,.92,.75,.21][k],punch:[.1,.35,.7,.91,.64,.24][k],hit:[.15,.42,.55,.3][k]}[m];
  const lag=Math.sin(phase-.7);
@@ -602,7 +640,8 @@ function cloak(g,o){
   const r=t**1.45,wind=2.6+4*pull;
   let x=6-((19+pull*30)*r+9*t)+(v-.48)*(24+28*t)+wind*r*Math.sin(phase-3*t+.4*v);
   let y=2+(75-pull*20)*t+4*(v-.5)+t*(2+pull*5)*Math.cos(phase-4.5*t+v*2)-3*r*lag*pull;
-  y+=t**8*(1.1*Math.sin(v*32)+1.85*Math.sin(v*16)+1.2*Math.sin(v*85));
+  if(forest)y+=t**8*(1.5*Math.sin(v*14)-1.1);
+  else y+=t**8*(1.1*Math.sin(v*32)+1.85*Math.sin(v*16)+1.2*Math.sin(v*85));
   return [x,y]
  };
  function panel(l,r,t,b,tone,border=0){
@@ -613,12 +652,23 @@ function cloak(g,o){
   for(let i=1;i<=18;i++)pts.push(...curve(t,r-(r-l)*i/18));
   path(g,pts,tone,border?ink:null,border)
  }
+ if(forest){
+  panel(0,1,0,1,'#242219',2.8);
+  panel(.016,.98,0,.979,'#383925');panel(.03,.82,0,.962,'#52532b');
+  panel(.08,.36,.02,.965,'#67672f');panel(.20,.29,.07,.96,'#81813a');
+  panel(.39,.56,.03,.965,'#393d22');panel(.41,.49,.19,.966,'#292e1b');
+  panel(.57,.70,.08,.968,'#61632d');panel(.72,.91,.03,.964,'#34371d');
+  panel(.034,.058,.04,.95,'#d79433');panel(.04,.93,.927,.947,'#dda23a');
+  for(let j=0;j<20;j++)panel(.10,.124,.05+j*.043,.074+j*.043,'#ffe388');
+  for(let j=0;j<14;j++)panel(.05+j*.064,.088+j*.064,.882,.90,'#efbe52');
+ }else{
  panel(0,1,0,1,'#956038',2.8);
  panel(.02,.92,0,.985,'#bb804a');panel(.045,.81,.02,.965,'#d9a568');
  panel(.12,.30,.09,.938,'#e6b579');panel(.31,.4,.27,.98,'#c8945a');
  panel(.44,.62,.24,.94,'#f0c78b');panel(.68,.75,.1,.98,'#aa6c42');
  panel(.04,.96,.91,.925,'#f5d4a0');
  for(let j=0;j<12;j++)panel(.02+j*.08,.05+j*.08,.947,.958,'#734025');
+ }
  // Weave follows the material coordinates so it never crawls over the cloth.
  let seed=5337
  const roll=()=>((seed=seed*16807%2147483647)/2147483647);
@@ -629,7 +679,44 @@ function cloak(g,o){
  }
  g.restore()
 }
-function clasp(g,o){
+// Trim in local joint coordinates, clipped to the visible material by both renderers.
+function trimPiece(g,tag,x,y,rad,scale){
+ g.save();g.translate(x,y);g.rotate(rad);g.scale(scale,scale);
+ const strap=(y,w,h)=>{
+  stroke(g,[-17,y,0,y+1,17,y],'#3e1f17',h+2);
+  stroke(g,[-17,y,0,y+1,17,y],'#97512b',h);
+  stroke(g,[-17,y-h/2+1,0,y-h/2+2,17,y-h/2+1],'#d58a47',1);
+  g.lineJoin='round';g.strokeStyle='#482512';g.lineWidth=3;g.strokeRect(-w/2,y-h/2+.5,w,h);
+  g.strokeStyle='#edac42';g.lineWidth=1.6;g.strokeRect(-w/2,y-h/2+.5,w,h);
+  stroke(g,[-w/2,y-.1,0,y-.1],'#ffe398',1.2)
+ };
+ if(tag===8){
+  stroke(g,[-17,0,17,0],'#42251b',9);
+  stroke(g,[-17,0,17,0],'#91502d',6);
+  path(g,[-9,-2,-7,-8,1,-11,8,-8,10,-1,7,7,1,10,-6,7],'#874222','#452316',1.7);
+  path(g,[-8,-1,-6,-7,1,-10,7,-7,7,-4,-3,4,-6,4],'#b96932');
+  stroke(g,[-7,-3,-5,-7,0,-9,5,-7],'#e4954e',1.4);
+  for(const [a,b] of [[1,-7],[1,6],[-6,0],[7,0]]){
+   g.fillStyle='#ffcf6b';g.fillRect(a-1,b-1,2,2)
+  }
+ }else if(tag===32){
+  path(g,[-16,-1,16,-1,15,7,6,9,4,5,-5,5,-7,9,-16,7],'#a3552b','#492617',1.6);
+  stroke(g,[-15,5,-8,7,-6,4,5,4,7,7,15,5],'#dc8945',1.3);
+  stroke(g,[-2,6,-1,16],'#d88646',1.4);
+  g.translate(3,0);strap(17,10,6.6)
+ }else if(tag===16){
+  strap(-3.8,6,4.5);
+ }else if(tag===4){
+  // A doubled leather shoulder guard and two brass rivets over the vest.
+  path(g,[-17,-10,11,-11,16,-1,10,10,0,8,-12,12,-18,6],'#74351f','#49221a',1.7);
+  stroke(g,[-15,8,-5,6,0,6,10,8,14,1],'#e8943e',1.6);
+  path(g,[-19,-13,12,-15,18,-4,11,2,0,-1,-10,3,-17,4],'#9d5127','#502419',1.8);
+  stroke(g,[-18,2,-10,1,0,-3,10,0,14,-2],'#ffc365',1.6);
+  for(const a of [-8,8]){g.fillStyle='#ffd576';g.fillRect(a,3,2,2)}
+ }
+ g.restore()
+}
+function clasp(g,o,forest=false){
  const {ax,ay,u,m,k}=o;
  g.save();g.translate(ax+9*u,ay-2*u);g.rotate(tilts[m][k]*.62);
  const [dx,dy,s]=({
@@ -639,12 +726,28 @@ function clasp(g,o){
   'jump1':[-5,-2,.92],'jump4':[-4,-2,.92],'jump5':[-5,-1,.87],
   'hit0':[-6,-2,1],'hit1':[-1,-1,.96],'hit2':[-7,-2,.95],'hit3':[-5,-2,.94]
  })[m+k]||[-2,-1,1];g.translate(dx*u,dy*u);g.scale(.413*u*s,.404*u*s);
- g.translate(-588,-311);fabricPiece(g,collar,533,308,124,86);g.restore()
+ if(forest){
+  g.translate(-589,-309);fabricPiece(g,leafPin,522,303,141,81,camp)
+ }else{g.translate(-588,-311);fabricPiece(g,collar,533,308,124,86)}
+ g.restore()
 }
 // Short broad iron blade local to the per-frame handle. The grip belongs to the source hand.
-function knife(g,o){
+function knife(g,o,steel=false){
  let [x,y,a,L]=o.guard;
  g.save();g.translate(x/2,y/2);g.rotate(a);g.scale(L/64,L/64);
+ if(steel){
+  path(g,[0,-9,25,-9,35,-7,49,-5,44,0,35,5,23,9,0,9],'#918b90','#301e1a',2.3);
+  path(g,[2,-8,25,-8,45,-5,27,-1,2,0],'#fff6e3');
+  path(g,[3,-6,24,-6,43,-5,26,-2,2,0],'#c9ccd8');
+  path(g,[2,1,26,-1,46,-5,32,2,21,6,2,6],'#69636e');
+  path(g,[4,6,22,6,34,1,46,-5,37,2,24,8,4,8],'#ffecce');
+  path(g,[14,-8,19,-8,14,0,10,0],'#ffffff');
+  stroke(g,[5,0,24,-1,41,-4],'#fffdf1',1.2);
+  path(g,[-5,-13,-1,-14,3,-10,5,-2,4,7,0,14,-5,13,-2,6,-2,-6],'#b96620','#422413',2);
+  stroke(g,[-3,-12,0,-11,3,-4,2,7,-2,12],'#f9bb4c',2.6);
+  stroke(g,[0,-10,2,-5,2,1],'#fff3a3',1.7);
+  g.restore();return
+ }
  path(g,[0,-7,24,-7,31,-5,41,0,31,5,23,7,0,7],'#b1b6bd','#361f19',2.4);
  path(g,[1,-6,24,-6,31,-4,39,0,2,0],'#fff7e4');
  path(g,[1,-4.6,24,-4.6,30,-3,38,0,1,0],'#dbe0df');
@@ -660,9 +763,17 @@ const palettes=[
  [[118,72,40],[191,144,95],[236,203,154],[255,234,198],[255,250,232]],
  [[89,50,37],[174,117,77],[228,186,131],[252,225,188],[255,249,222]]
 ];
-const ramps=palettes.map(p=>p.length?Array.from({length:256},(_,i)=>{
+const leather=[
+ [],[[34,21,24],[63,38,35],[95,58,43],[131,82,53],[188,128,79]],
+ [[37,17,18],[78,37,23],[129,65,32],[177,91,40],[241,155,71]],
+ [[35,20,20],[61,33,24],[97,54,35],[134,81,49],[186,119,68]],
+ [[51,26,24],[102,46,26],[147,75,39],[190,110,54],[234,161,81]],
+ [[29,32,19],[53,57,27],[85,86,41],[117,117,50],[167,157,76]]
+];
+const buildRamps=colors=>colors.map(p=>p.length?Array.from({length:256},(_,i)=>{
  const n=i/64,j=Math.floor(n);return p[j].map((v,c)=>Math.round(v+(n-j)*(p[j+1][c]-v)))
 }):null);
+const ramps=buildRamps(palettes),campRamps=buildRamps(leather);
 // Each zone keeps the original highlights, edge alpha and occlusion by hands / blade.
 // Legacy field sheets contain a crossguard even on the blade-free frame.
 // Only the temporary render buffer is changed. Empty-handed story art skips this pass.
@@ -732,10 +843,10 @@ function coverLegacyGrip(rgba,w,h,o,zones) {
   }
  }
 }
-function closeFist(g,o,gloved){
+function closeFist(g,o,gloved,leather=false){
  const [x,y,angle]=o.guard;
  g.save();g.translate(x,y);g.rotate(angle);g.scale(o.u,o.u);
- const edge='#4a271d', mid=gloved?'#eed1a0':'#f6b788',lit=gloved?'#fff2d4':'#ffd1ac';
+ const edge='#4a271d', mid=leather?'#6c3d2b':gloved?'#eed1a0':'#f6b788',lit=leather?'#9f5b35':gloved?'#fff2d4':'#ffd1ac';
  // Complete the outline along the former grip, following the hand, not the blade.
  g.beginPath();g.moveTo(-15,-13);g.lineTo(-8,-13);g.lineTo(-4,-11);
  g.lineTo(-2,-5);g.lineTo(-3,5);g.lineTo(-6,10);g.lineTo(-12,11);
@@ -767,7 +878,7 @@ function drawStoryFrame(g,frame){
 }
 
 function outfit(g,rec,o,mask,hidden=false){
- const {w,h,data}=rec,{k,boots,u}=o;
+ const {w,h,data}=rec,{k,boots,u}=o,high=mask&(mask>>7);
  const sample=i=>{
   source.clearRect(0,0,w,h);source.drawImage(data[i],w*k,0,w,h,0,0,w,h);
   return source.getImageData(0,0,w,h)
@@ -775,27 +886,36 @@ function outfit(g,rec,o,mask,hidden=false){
  const pixels=sample(hidden?1:mask&1),p=pixels.data;
  const z=mask&56?sample(3).data:null,t=mask&4?sample(2).data:null;
  if(hidden)coverLegacyGrip(p,w,h,o,z);
- const parts=[null,mask&8?g.createImageData(w,h):null,mask&32?g.createImageData(w,h):null];
+ const parts=[null,mask&8?g.createImageData(w,h):null,mask&32?g.createImageData(w,h):null,
+  high&16?g.createImageData(w,h):null,high&4?g.createImageData(w,h):null];
+ const grade=[0,8,32,16,4];
  for(let i=0;i<p.length;i+=4){
   if(!p[i+3])continue;
   let id=z&&z[i+3]?z[i]:0,v=z?z[i+1]:0;
   if(t&&t[i+3]){id=4;v=Math.min(255,Math.max(0,(.44*t[i]+.56*t[i+1]-39)*1.77))}
   else if(!id||id>3||!(mask&(4<<id)))continue;
   if(id===3&&z[i+2])v=Math.max(32,v-45);
-  let col=ramps[id][v|0];p[i]=col[0];p[i+1]=col[1];p[i+2]=col[2];
+  let col=(high&grade[id]?campRamps:ramps)[id][v|0];p[i]=col[0];p[i+1]=col[1];p[i+2]=col[2];
   if(parts[id])parts[id].data[i+3]=p[i+3]
  }
 
  g.putImageData(pixels,0,0);
  // Stitched knee patch and tied ankle laces follow actual shins and are clipped by their respective part masks.
- for(const id of [1,2]){
+ for(const id of [1,2,3,4]){
   if(!parts[id])continue;
   const d=stencil.getContext('2d');d.putImageData(parts[id],0,0);d.globalCompositeOperation='source-in';
   const b=decor.getContext('2d');b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,400,400);b.scale(2,2);
-  for(let f=1;f>=0;f--){
+  if(id===4){
+   const [x,y,a]=o.shoulder;
+   trimPiece(b,4,x,y,a*Math.PI/180,u)
+  }else if(id===3){
+   const [x,y,a]=o.guard;
+   trimPiece(b,16,x/2-7*u*Math.cos(a),y/2-7*u*Math.sin(a),a-.52,u);
+  }else for(let f=1;f>=0;f--){
    let [tx,ty,deg]=boots.slice(f*3,f*3+3);
    b.save();b.translate(tx,ty);b.rotate(-deg*Math.PI/180);b.scale(u,u);
-   if(id===1){
+   if(high&grade[id])trimPiece(b,grade[id],0,id===1?-10:0,0,1);
+   else if(id===1){
     b.rotate(f?.08:-.09);path(b,[-6,-14,7,-15,8,-3,-5,-2],'#d9a068','#6f3622',1.6);
     b.setLineDash([1.7,1.6]);b.strokeStyle='#794424';b.lineWidth=.9;b.strokeRect(-4.5,-13,10.5,9.2)
    }else{
@@ -814,38 +934,39 @@ function outfit(g,rec,o,mask,hidden=false){
 function infoFor(sex,m,k){
  const key=sex+'/'+m,[hx,hy,ax,ay,u]=rig.head[key][k],n=motionMap[m].offset+k;
  const boots=rig.boots[n].slice();if(sex==='female'&&m==='walk'){boots[0]+=6;boots[3]+=6;boots[1]--;boots[4]--}
- return {hx,hy,ax,ay,u,boots,guard:rig.guards[key][k],phase:k*2*Math.PI/motionMap[m].n,m,k}
+ return {hx,hy,ax,ay,u,boots,shoulder:rig.shoulders[sex][n],guard:rig.guards[key][k],phase:k*2*Math.PI/motionMap[m].n,m,k}
 }
 function sprite(sex,m,k,mask,frame={}){
  const {weaponVisible}=window.LeafEquipment.appearance(mask,frame);
- const key=sex+'/'+m,id=key+'/'+k+'/'+(weaponVisible?mask:'hidden-'+(mask&126));
+ const high=mask&(mask>>7)&127;
+ const key=sex+'/'+m,id=key+'/'+k+'/'+(weaponVisible?mask:'hidden-'+(mask&~129));
  if(frames.has(id)){let c=frames.get(id);frames.delete(id);frames.set(id,c);return c}
  const rec=sheets.get(key);if(!rec||!shop)return;
  const {w,h,base,data}=rec;
  const c=canvas(560,520),g=c.getContext('2d'),o=infoFor(sex,m,k);
  g.translate(280-w/2,472-base);
  g.lineJoin='round';g.save();g.scale(2,2);
- if(mask&64)cloak(g,o);
- if(mask&2)hat(g,o,true);
+ if(mask&64)cloak(g,o,high&64);
+ if(mask&2)hat(g,o,true,high&2);
  g.restore();
  let body;
  if((mask&60)||!weaponVisible){
   body=layer;
   const ctx=body.getContext('2d');outfit(ctx,rec,o,mask,!weaponVisible);
-  if(!weaponVisible)closeFist(ctx,o,!!(mask&16));
+  if(!weaponVisible)closeFist(ctx,o,!!(mask&16),high&16);
   g.drawImage(body,0,0,w,h,0,0,w,h)
  }
  else g.drawImage(data[mask&1],w*k,0,w,h,0,0,w,h);
  g.scale(2,2);
- if(mask&64)clasp(g,o);
- if(mask&2)hat(g,o,false);
+ if(mask&64)clasp(g,o,high&64);
+ if(mask&2)hat(g,o,false,high&2);
  // The stone / throwing hand passes in front of the rear brim.
  if((mask&2)&&m==='rock'&&k===2){
   g.save();g.beginPath();g.ellipse(41,68,15,14,0,0,Math.PI*2);g.clip();
   if(body)g.drawImage(body,0,0,w,h,0,0,w/2,h/2);else g.drawImage(data[mask&1],w*k,0,w,h,0,0,w/2,h/2);
   g.restore()
  }
- if(weaponVisible&&(mask&1))knife(g,o);
+ if(weaponVisible&&(mask&1))knife(g,o,high&1);
  frames.set(id,c);trim();return c
 }
 function draw(g,sex,m,k,mask,x,y,height,dir=1,frame={}){
@@ -853,7 +974,7 @@ function draw(g,sex,m,k,mask,x,y,height,dir=1,frame={}){
  const s=height/motionMap[m][sex];g.save();g.translate(x,y);g.scale(s*dir,s);
  g.drawImage(c,-280,-472);g.restore();return true
 }
-return Object.freeze({ready,prepare,sprite,draw,drawStoryFrame,slots,motions,icon,infoFor,url})
+return Object.freeze({ready,prepare,sprite,draw,drawStoryFrame,slots,campSlots,items,motions,icon,infoFor,url})
 })();
 
 ;
@@ -863,9 +984,10 @@ return Object.freeze({ready,prepare,sprite,draw,drawStoryFrame,slots,motions,ico
 // In-memory test session. The game does not load this file.
 function createEquipmentLab(E, createLink, {random=Math.random,slot=0,capacity=7,player={coins:60},lessonUid=null}={}) {
   // These item effects, prices, inventories and sample assignments are for testing only.
-  const stats={cotton_gloves:{attackPct:1},worn_leather_shoes:{walkPct:1}};
-  const stock={duncan:[0,1,2,3],camp:[4,5,6]};
-  const prices=[12,5,8,8,6,6,9];
+  const stats={cotton_gloves:{attackPct:1},worn_leather_shoes:{walkPct:1},
+    hunting_leather_gloves:{attackPct:1},traveler_boots:{walkPct:1}};
+  const stock={duncan:[0,1,2,3,4,5,6],camp:[7,8,9,10,11,12,13]};
+  const prices=[12,5,8,8,6,6,9,24,10,16,16,12,12,18];
   const model=E.create({slot,capacity,player,random,stats,trial:true});
   const link=createLink(model), gear=player.gear;
   const routes=E.trialDrops();
@@ -915,12 +1037,12 @@ function createEquipmentLab(E, createLink, {random=Math.random,slot=0,capacity=7
   }
   function purchase(i) {
     if (!stock[page]?.includes(i)) return null;
-    return model.buy(E.ids[i],prices[i]);
+    return model.buy(E.itemIds[i],prices[i]);
   }
   const resale=i=>Math.floor(prices[i]/2);
   function sell(uid) {
     const item=model.bag().find(item=>item.uid===uid);
-    return !!item && model.sell(uid,resale(E.ids.indexOf(item.itemId)));
+    return !!item && model.sell(uid,resale(E.itemIds.indexOf(item.itemId)));
   }
   function backfill(story) {
     if (gear.claimed[knife.rewardKey]===true) return 'alreadyGranted';
@@ -965,9 +1087,9 @@ if (typeof module!=='undefined') module.exports=createEquipmentLab;
     '햇살 버섯숲','별빛 수정숲','오염된 수정 동굴'];
   const mobs={grass_slime:'풀방울',mushroom_slime:'버섯방울',
     crystal_slime:'수정방울',corrupted_crystal_slime:'타락한 수정방울'};
-  const make=()=>createEquipmentLab(E,createStoryEquipmentLink);
+  const make=()=>createEquipmentLab(E,createStoryEquipmentLink,{capacity:14,player:{coins:200}});
   let s=make(), sampleCount=28;
-  const name=i=>G.slots[i].name;
+  const name=i=>G.items[i].name;
   const write=(id,value)=>$(id).textContent=value;
   function el(tag,text='') {
     const node=document.createElement(tag);
@@ -978,7 +1100,7 @@ if (typeof module!=='undefined') module.exports=createEquipmentLab;
     const canvas=el('canvas');
     canvas.width=canvas.height=96;
     canvas.setAttribute('aria-hidden','true');
-    G.icon(canvas.getContext('2d'),G.slots[i]);
+    G.icon(canvas.getContext('2d'),G.items[i]);
     return canvas;
   }
   function button(text,fn,disabled=false) {
@@ -988,15 +1110,15 @@ if (typeof module!=='undefined') module.exports=createEquipmentLab;
     return b;
   }
   function row(i,...actions) {
-    const item=el('div'), copy=el('div'), effect=s.stats[E.ids[i]];
-    const label=i===0?'공격력 +4':effect?.attackPct?'공격력 +1%':effect?.walkPct?'보행 +1%':G.slots[i].label;
+    const item=el('div'), copy=el('div'), effect=s.stats[E.itemIds[i]];
+    const label=i===0?'공격력 +4':i===7?'공격력 +6':effect?.attackPct?'공격력 +1%':effect?.walkPct?'보행 +1%':G.items[i].label;
     item.className='labRow';
-    copy.replaceChildren(el('strong',name(i)),el('small',label));
+    copy.replaceChildren(el('strong',name(i)),el('small',(i>=7?'고급':'일반')+' · '+label));
     item.replaceChildren(icon(i),copy,...actions);
     return item;
   }
   function route() {
-    const r=s.routes[+$('labRoute').value], index=E.ids.indexOf(r.itemId);
+    const r=s.routes[+$('labRoute').value], index=E.itemIds.indexOf(r.itemId);
     write('labMonster',mobs[r.monsterId]+' · 장비 '+Math.round(100*r.chance)+'% · 코인 '+r.low+'~'+r.high);
     $('labLootIcon').replaceChildren(icon(index));
     write('labLoot',name(index));
@@ -1005,12 +1127,12 @@ if (typeof module!=='undefined') module.exports=createEquipmentLab;
     const index=+$('labRoute').value;
     const result=s.hunt(index,n,source);
     const amount=result.bag+result.pending;
-    const loot=amount?name(E.ids.indexOf(s.routes[index].itemId))+' '+amount+'개':'장비 없음';
+    const loot=amount?name(E.itemIds.indexOf(s.routes[index].itemId))+' '+amount+'개':'장비 없음';
     refresh((source==='debug'?'F8 소환':n+'마리 처치')+' · 코인 +'+result.coins+' · '+loot+
       (result.pending?' (대기 '+result.pending+'개)':''));
   }
   function shop() {
-    write('labShopName',s.page==='camp'?'모닥불 야영지':'던컨의 대장간');
+    write('labShopName',s.page==='camp'?'모닥불 야영지 · 고급':'던컨의 대장간 · 일반');
     $('labStock').replaceChildren(...s.stock[s.page].map(i=>row(i,button(s.prices[i]+' 코인 구매',()=>{
       const item=s.purchase(i);
       refresh(item?name(i)+' 구매 완료':s.model.p.coins<s.prices[i]?'코인이 부족해요.':'가방을 한 칸 비워 주세요.');
@@ -1021,7 +1143,7 @@ if (typeof module!=='undefined') module.exports=createEquipmentLab;
     const full=items.length>=m.capacity;
     write('labBagSize',items.length+' / '+m.capacity);
     const lines=items.map(({uid,itemId})=>{
-      const i=E.ids.indexOf(itemId),part=E.slots[i], worn=g.equipped[part]===uid;
+      const i=E.itemIds.indexOf(itemId),part=E.slots[i%7], worn=g.equipped[part]===uid;
       const reward=uid===s.lessonUid;
       const wear=button(worn?'해제':reward?'실습 착용':'착용',()=>{
         if (worn) m.unequip(part); else s.manualEquip(uid);
@@ -1057,8 +1179,8 @@ if (typeof module!=='undefined') module.exports=createEquipmentLab;
     Array.from($('labSteps').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i*7===sampleCount)));
   }
   function book() {
-    write('labCount',s.gear.collection.length+' / 7');
-    $('labBook').replaceChildren(...E.ids.map((id,i)=>{
+    write('labCount',s.gear.collection.length+' / '+E.itemIds.length);
+    $('labBook').replaceChildren(...E.itemIds.map((id,i)=>{
       const owned=s.gear.collection.includes(id), stamp=el('span');
       stamp.title=name(i)+(owned?' · 등록':' · 미등록');
       stamp.setAttribute('aria-label',stamp.title);
@@ -1153,12 +1275,12 @@ if (typeof module!=='undefined') module.exports=createEquipmentLab;
   $('labReset').onclick=()=>{
     s.dispose();s=make();sampleCount=28;
     $('labCap').checked=false;$('labReceipt').value='valid';$('labRoute').value='6';
-    show('hunt','빈 가방과 60코인으로 다시 시작해요.');
+    show('hunt','빈 가방과 200코인으로 다시 시작해요.');
   };
   $('labPreview').onclick=()=>{
     if ($('labPreview').disabled) return;
     exit();
-    dialog.dispatchEvent(new CustomEvent('preview-outfit',{detail:s.model.equippedMask()}));
+    dialog.dispatchEvent(new CustomEvent('preview-outfit',{detail:s.model.visualMask()}));
   };
   $('labClose').onclick=exit;
   dialog.oncancel=e=>{e.preventDefault();exit()};
@@ -1187,26 +1309,28 @@ const E=window.LeafEquipment;
 // Preview numbers only. The starter equipment model has no live balance values.
 function preview(mask,practice=false){
  const model=E.create({trial:true});
- for(const id of E.ids)if(id!==E.ids[0]||!practice)model.receive(id);
+ for(const id of E.itemIds)if(id!==E.ids[0]||!practice)model.receive(id);
  model.select(mask);
  if(practice)model.grantOnce({slot:0,rewardKey:'story.knife',quantity:1});
  return model
 }
 const sandbox=preview(127);
+let premium=false,restoreGrade=false;
+const whole=()=>premium?16383:127;
 let lab=sandbox,restoreVisibility=true,practiceComplete=false,fromBag=false;
 const display={weaponVisible:true};
 function weaponPanel(){
  const practice=lab!==sandbox,iron=!!(state.mask&1);
  const {attackFlat,attackPct}=lab.getBonuses(0);
  const hidden=!display.weaponVisible;
- $('weaponName').textContent=(iron?'무쇠 단검':E.defaultBlade.name)+(hidden?' · 숨김':'');
- $('power').textContent=fromBag&&!practice?'실험실 착용 외형':'공격력 +'+attackFlat+' · 도감 +'+attackPct+'%';
+ $('weaponName').textContent=(iron?(state.mask&128?'강철 사냥칼':'무쇠 단검'):E.defaultBlade.name)+(hidden?' · 숨김':'');
+ $('power').textContent=fromBag&&!practice?'실험실 착용 외형':'무기 +'+attackFlat+' · 도감 14종 +'+attackPct+'%';
  $('weapon').dataset.training=practice&&!practiceComplete?'waiting':'off';
  pressed($('hideWeapon'),hidden);
  $('hideWeapon').textContent=hidden?'무기 보이기':'무기 숨기기';
  pressed($('practice'),practice);
  $('practice').textContent=practice?'실습 종료':'Lv.3 실습';
- $('guidance').textContent=fromBag&&!practice?'능력치는 실험실에서 확인하세요.':!practice?'던컨의 단검을 직접 착용해 보세요.':
+ $('guidance').textContent=fromBag&&!practice?'능력치는 실험실에서 확인하세요.':!practice?'목록에서 부위를 골라 섞어 입으세요.':
   practiceComplete?'직접 착용 성공! 실습을 종료하면 이전 조합으로 돌아가요.':
   '무쇠 단검을 받았어요. 아래 목록에서 눌러 착용하세요.'
 }
@@ -1217,11 +1341,12 @@ function toggleWeapon(){
 function togglePractice(){
  if(lab===sandbox){
   restoreVisibility=display.weaponVisible;display.weaponVisible=true;
-  lab=preview(state.mask&126,true);practiceComplete=false;
+  restoreGrade=premium;premium=false;
+  lab=preview(state.mask&~129,true);practiceComplete=false;
  }else{
-  lab=sandbox;display.weaponVisible=restoreVisibility;practiceComplete=false
+  lab=sandbox;premium=restoreGrade;display.weaponVisible=restoreVisibility;practiceComplete=false
  }
- state.mask=lab.equippedMask();
+ state.mask=lab.visualMask();
  syncGear();paint();warm()
 }
 const all=(selector)=>Array.from(document.querySelectorAll(selector));
@@ -1238,21 +1363,34 @@ function play(on){
 function syncGear(){
  let n=0;
  for(const b of all('.piece')){
-  const checked=Boolean(state.mask & +b.dataset.bit);
-  pressed(b,checked);n+=+checked;
-  b.title=b.dataset.item+(checked?' 해제':' 착용')
+  const bit=+b.dataset.bit,i=+b.dataset.index;
+  const item=(premium?G.campSlots:G.slots)[i],worn=!!(state.mask&bit);
+  const checked=worn&&premium===!!(state.mask&(bit<<7));
+  pressed(b,checked);n+=+worn;
+  if(b.dataset.item!==item.name){
+   b.dataset.item=item.name;
+   const icon=b.firstElementChild.getContext('2d');
+   icon.clearRect(0,0,96,96);G.icon(icon,item);
+   b.querySelector('b').textContent=item.name;
+  }
+  const alternate=premium?'일반':'고급';
+  b.querySelector('small').textContent=item.label+' · '+(worn&&!checked?alternate+' 착용 중':premium?'고급':'Lv.'+item.level);
+  b.title=item.name+(checked?' 해제':worn?' 교체':' 착용')
  }
  $('count').textContent=n+' / 7';
- $('none').disabled=!n;$('all').disabled=n===7||(lab!==sandbox&&!practiceComplete);
+ pressed($('standard'),!premium);pressed($('premium'),premium);
+ $('premium').disabled=lab!==sandbox;
+ $('all').textContent=(premium?'고급':'일반')+' 전체 착용';
+ $('none').disabled=!n;$('all').disabled=state.mask===whole()||(lab!==sandbox&&!practiceComplete);
  weaponPanel();
 }
 function dress(mask,manualBit=0,copy=false){
  fromBag=copy;
  if(lab!==sandbox&&!practiceComplete){
-  if(manualBit===1 && (mask&1))practiceComplete=true;
-  else mask&=126;
+  if(manualBit===1 && (mask&1) && !(mask&128))practiceComplete=true;
+  else mask&=~129;
  }
- state.mask=lab.select(mask&127);syncGear();paint()
+ lab.select(mask);state.mask=lab.visualMask();syncGear();paint()
 }
 function updateFrame(){
  const m=selected();progress.value=state.k+1;
@@ -1382,11 +1520,13 @@ function loop(t){
 }
 async function init(){
  await G.ready();
- G.slots.forEach(item=>{
-  const b=document.createElement('button');b.className='piece';b.dataset.bit=item.bit;b.dataset.item=item.name;
+ G.slots.forEach((item,i)=>{
+  const b=document.createElement('button');b.className='piece';b.dataset.bit=item.bit;b.dataset.index=i;
   b.innerHTML='<canvas width="96" height="96" aria-hidden="true"></canvas><span><small>'+item.label+' · Lv.'+item.level+'</small><b>'+item.name+'</b></span><span class="check"><svg><use href="#i-tick"/></svg></span>';
-  G.icon(b.firstElementChild.getContext('2d'),item);
-  b.onclick=()=>{dress(state.mask^item.bit,item.bit);warm()};
+  b.onclick=()=>{
+   const bit=item.bit,clear=state.mask&~(bit|(bit<<7));
+   dress(b.getAttribute('aria-pressed')==='true'?clear:clear|bit|(premium?bit<<7:0),bit);warm()
+  };
   $('items').appendChild(b)
  });
  G.motions.forEach((m,i)=>{
@@ -1396,7 +1536,9 @@ async function init(){
  });
  const img=new Image();img.src=G.url('motions.webp');img.decode().then(()=>{thumbs=img;drawThumbs()}).catch(console.warn);
  all('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
- $('all').onclick=()=>{dress(127);warm()};$('none').onclick=()=>{dress(0);warm()};
+ $('standard').onclick=()=>{premium=false;syncGear()};
+ $('premium').onclick=()=>{premium=true;syncGear()};
+ $('all').onclick=()=>{dress(whole());warm()};$('none').onclick=()=>{dress(0);warm()};
  $('flip').onclick=flip;$('compare').onclick=compare;$('bg').onclick=backdrop;
  $('cycle').onclick=autoPlay;
  $('hideWeapon').onclick=toggleWeapon;$('practice').onclick=togglePractice;
@@ -1408,7 +1550,7 @@ async function init(){
   if(lab!==sandbox)return;
   display.weaponVisible=true;
   if(state.compare)compare();
-  setView('both');dress(e.detail,0,true);warm()
+  premium=!!(e.detail>>7);setView('both');dress(e.detail,0,true);warm()
  });
  $('help').onclick=()=>$('manual').showModal();
  $('manual').addEventListener('click',e=>{if(e.target===$('manual'))$('manual').close()});

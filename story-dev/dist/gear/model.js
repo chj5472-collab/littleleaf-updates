@@ -12,15 +12,25 @@
     const slots = Object.freeze(['blade','hat','shirt','pants','gloves','boots','cape']);
     const ids = Object.freeze([pinned?'adv_iron_dagger':'iron_dagger','straw_hat','worn_cotton_shirt','farm_pants',
       'cotton_gloves','worn_leather_shoes','faded_cloak']);
+    const campIds = Object.freeze(pinned ? [] : [
+      'steel_hunting_knife','traveler_leather_hat','sturdy_leather_vest','hunter_leather_pants',
+      'hunting_leather_gloves','traveler_boots','forest_cloak'
+    ]);
+    const itemIds = Object.freeze([...ids,...campIds]);
     const knife = ids[0], reward = 'story.knife';
     const defaultBlade = Object.freeze({name:'낡은 단검', itemId:null, attackFlat:0,
       sellable:false, dismantlable:false, collectible:false});
     const prologue = new Set(['sleep','wake','palm']);
+    // Only the renderer packs grades in the next seven bits. The ledger stores UIDs.
+    function lookFor(i, id) {
+      const bit=1<<i;
+      return id===ids[i] ? bit : id && id===campIds[i] ? bit|(bit<<7) : 0;
+    }
     function appearance(mask, frame = {}) {
       const weaponVisible = !prologue.has(frame.motionId) && frame.weaponVisible !== false
         && frame.guard !== null;
       return {mask:mask & 127, weaponVisible,
-        weapon:weaponVisible ? (mask & 1 ? knife : 'worn_dagger') : null};
+        weapon:weaponVisible ? (mask & 1 ? (mask & 128 && campIds.length ? campIds[0] : knife) : 'worn_dagger') : null};
     }
 
     // AGREEMENT.md 336215c. Only the last column (sample item index) is a lab fixture.
@@ -39,7 +49,7 @@
     }
     const valid = x => Number.isFinite(x) && x >= 0 ? x : 0;
     const milestone = count => Math.min(4, Math.floor(valid(count)/7));
-    const slotOf = id => slots[ids.indexOf(id)];
+    const slotOf = id => slots[itemIds.indexOf(id)%slots.length];
     const rows = value => Array.isArray(value) ? value : [];
     // Copy v1 data. Unknown versions must never be silently replaced with empty gear.
     function restoreGear(data, catalogIds=ids) {
@@ -66,7 +76,7 @@
         const uid = data?.equipped?.[part];
         equipped[part] = items.some(i=>i.uid===uid && slotOf(i.itemId)===part) ? uid : null;
       }
-      const known = new Set([...ids,...catalogIds]);
+      const known = new Set([...itemIds,...catalogIds]);
       const catalog = new Set(rows(pinned ? data?.catalog : data?.collection).filter(id=>known.has(id)));
       for (const item of items) catalog.add(item.itemId);
       const grants = Object.fromEntries(Object.entries((pinned ? data?.grants : data?.claimed) ?? {}).filter(([,v])=>v===true));
@@ -87,7 +97,7 @@
       const inventory=pinned?gear.items:gear.inventory;
       const catalog=pinned?gear.catalog:gear.collection;
       const grants=pinned?gear.grants:gear.claimed;
-      const handled = new WeakSet(), known = new Set([...ids,...catalogIds]);
+      const handled = new WeakSet(), known = new Set([...itemIds,...catalogIds]);
       const allocated = new Set([...inventory,...(gear.pendingDrops||[])].map(i=>i.uid));
       let serial = 0, lessonUid = null;
       const owns = uid => inventory.find(i=>i.uid===uid && !i.pending);
@@ -141,15 +151,17 @@
       function select(mask) {
         slots.forEach((part,i) => {
           if (!(mask & (1<<i))) return unequip(part);
-          const item = inventory.find(row=>!row.pending && row.itemId===ids[i]);
+          const id=mask & (128<<i) && !pinned ? campIds[i] : ids[i];
+          const item = inventory.find(row=>!row.pending && row.itemId===id);
           if (item) equip(item.uid);
         });
         return equippedMask();
       }
-      function equippedMask() {
+      function visualMask() {
         return p.job ? 0 : slots.reduce((m,part,i) =>
-          owns(gear.equipped[part])?.itemId===ids[i] ? m|(1<<i) : m,0);
+          m | lookFor(i,owns(gear.equipped[part])?.itemId),0);
       }
+      function equippedMask() { return visualMask() & 127; }
       function grantOnce(request={}) {
         if (request.slot!==slot || request.rewardKey!==reward || request.quantity!==1 ||
             request.force || request.replay) return 'retry';
@@ -160,8 +172,9 @@
       }
       function getWeaponAtk(requestedSlot) {
         const blade=owns(gear.equipped.blade);
-        if (requestedSlot!==slot || p.job || blade?.itemId!==knife) return 0;
-        return valid(stats[knife]?.attackFlat ?? weaponAtk) +
+        if (requestedSlot!==slot || p.job || slotOf(blade?.itemId)!=='blade') return 0;
+        const fallback=blade.itemId===knife ? weaponAtk : trial ? 6 : 0;
+        return valid(stats[blade.itemId]?.attackFlat ?? fallback) +
           blade.options.reduce((total,o)=>total+valid(o.attackFlat),0);
       }
       function getBonuses(requestedSlot) {
@@ -252,13 +265,13 @@
         p.coins+=price;
         return true;
       }
-      return Object.freeze({slot,p,capacity,receive,equip,unequip,select,equippedMask,grantOnce,buy,sell,
+      return Object.freeze({slot,p,capacity,receive,equip,unequip,select,equippedMask,visualMask,grantOnce,buy,sell,
         ...(pinned?{getWeaponAtk}:{}),getBonuses,bag,pending,protectLesson,onDefeat,collectPending,onWindowClosed,closeWindow,
         openEquipment:()=>open({kind:'equipment'}),
         openShop:({shop}={})=>['duncan','camp'].includes(shop) && open({kind:'shop',shop}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
     }
-    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,trialDrops,milestone});
+    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,trialDrops,milestone});
   }
   return Object.freeze(contract(false));
 });

@@ -88,7 +88,9 @@ async function build(){
     const {counts,data:mask}=encode(f,sex,data,info.width);
     assert.equal(!!counts[17],!hidden,[sex,id,k]+' far hand');
     for(const bit of [4,8,16,32])assert.ok(counts[bit]>20,[sex,id,k,bit]+' empty');
-    frames.push({motionId,k,ms,brow,cape,hatRad,occlusion,hidden,sx:sx+k*400,sy,mask});
+    const {shoulder,shoulderRad,gripZone,freeHandZone,bootTops,knees}=f;
+    frames.push({motionId,k,ms,brow,cape,hatRad,occlusion,hidden,sx:sx+k*400,sy,mask,
+     shoulder,shoulderRad,gripZone,freeHandZone:hidden?null:freeHandZone,bootTops,knees});
     report.push({sex,id,k,counts});
    }
   }
@@ -115,17 +117,22 @@ function parts(){
  const catalog=section('const slots=','const motions=');
  assert.deepEqual([...catalog.matchAll(/\['(\w+)',/g)].map(m=>m[1]),equipment.slots);
  return ['window.PrologueParts=(()=>{',"'use strict';",catalog,
-  'const ids=Object.freeze('+JSON.stringify(equipment.ids)+'),knife=ids[0];',policy.trim(),
-  `let shop;
+  'const ids=Object.freeze('+JSON.stringify(equipment.ids)+'),knife=ids[0];',
+  'const campIds=Object.freeze('+JSON.stringify(equipment.campIds)+');',policy.trim(),
+  `let shop,camp;
 function hatImage(path='village.webp'){
  if(!shop){shop=new Image();shop.src=path}
  return shop;
 }
-function release(){shop=null}
-async function ready(){await hatImage().decode()}`,
+function campImage(path='camp-atlas.webp'){
+ if(!camp){camp=new Image();camp.src=path}
+ return camp;
+}
+function release(){shop=camp=null}
+async function ready(){await Promise.all([hatImage().decode(),campImage().decode()])}`,
   section('const ink=','function clasp('),section('const palettes=','// Each zone'),
   draw.replace('window.LeafEquipment.appearance(','appearance('),
-  'return Object.freeze({ids,slots,ready,hatImage,release,hat,cloak,ramps,drawStoryFrame});})();'].join('\n');
+  'return Object.freeze({ids,campIds,slots,campSlots,lookFor,ready,hatImage,campImage,release,hat,cloak,ramps,campRamps,trimPiece,drawStoryFrame});})();'].join('\n');
 }
 async function output(){
  const {tables,report}=await build();

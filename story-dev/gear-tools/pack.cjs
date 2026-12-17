@@ -81,6 +81,7 @@ body=literal(body,'const k=sex+\'/\'+motion,N=',"const k=sex+'/'+motion;trimImag
 put('sets.html',html+wrapped('sets',body+'\n'+tool('sets-export.js'))+'</html>');
 put('ui.html',bytes('LittleLeaf-UI.html'));
 put('camp.png',bytes(base+'camp.png'));
+put('camp-atlas.webp',bytes(base+'camp-atlas.webp'));
 put('village.webp',bytes(base+'shop.webp'));
 const obsolete=fs.readdirSync(out).filter(x=>x.endsWith('.bin')&&!Object.values(assetTable).some(([name])=>name===x));
 if(obsolete.length)throw Error('Remove unused bundles after review: '+obsolete.join(', '));

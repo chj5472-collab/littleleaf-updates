@@ -2,9 +2,10 @@
 // In-memory test session. The game does not load this file.
 function createEquipmentLab(E, createLink, {random=Math.random,slot=0,capacity=7,player={coins:60},lessonUid=null}={}) {
   // These item effects, prices, inventories and sample assignments are for testing only.
-  const stats={cotton_gloves:{attackPct:1},worn_leather_shoes:{walkPct:1}};
-  const stock={duncan:[0,1,2,3],camp:[4,5,6]};
-  const prices=[12,5,8,8,6,6,9];
+  const stats={cotton_gloves:{attackPct:1},worn_leather_shoes:{walkPct:1},
+    hunting_leather_gloves:{attackPct:1},traveler_boots:{walkPct:1}};
+  const stock={duncan:[0,1,2,3,4,5,6],camp:[7,8,9,10,11,12,13]};
+  const prices=[12,5,8,8,6,6,9,24,10,16,16,12,12,18];
   const model=E.create({slot,capacity,player,random,stats,trial:true});
   const link=createLink(model), gear=player.gear;
   const routes=E.trialDrops();
@@ -54,12 +55,12 @@ function createEquipmentLab(E, createLink, {random=Math.random,slot=0,capacity=7
   }
   function purchase(i) {
     if (!stock[page]?.includes(i)) return null;
-    return model.buy(E.ids[i],prices[i]);
+    return model.buy(E.itemIds[i],prices[i]);
   }
   const resale=i=>Math.floor(prices[i]/2);
   function sell(uid) {
     const item=model.bag().find(item=>item.uid===uid);
-    return !!item && model.sell(uid,resale(E.ids.indexOf(item.itemId)));
+    return !!item && model.sell(uid,resale(E.itemIds.indexOf(item.itemId)));
   }
   function backfill(story) {
     if (gear.claimed[knife.rewardKey]===true) return 'alreadyGranted';

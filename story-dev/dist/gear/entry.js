@@ -56,7 +56,7 @@ window.LeafFieldPreview=(()=>{
     starter:'장비 실험실에서 가방·착용·도감·상점과 보상을 시험하세요. 창을 닫으면 시험 기록이 초기화됩니다.',
     prologue:'내 착용 보기로 프롤로그 외형을 확인하세요. 이 화면의 부위 선택은 실제 장비에 영향을 주지 않습니다.',
     sets:'왕실 수비대와 단풍 탐험대 외형을 시험합니다. 필드에는 현재 플레이 중인 모험가의 성별로 표시됩니다.',
-    catalog:'두 상점의 원화와 품목 14종입니다. 고급 장비의 부위별 모션은 제작 전입니다.',
+    catalog:'일반·고급 장비 14종입니다. 모험가 장비실에서 부위별로 섞어 입어 보세요.',
     ui:'브레이커 예시로 장비·스킬·스탯·퀵슬롯을 시험합니다. 실제 캐릭터에는 영향을 주지 않습니다.'
   };
   let page=null,busy=false,origin=null,restorePause=false,reset,show;
@@ -122,8 +122,8 @@ window.LeafFieldPreview=(()=>{
     const bake=frame?.contentWindow?.makeLeafOutfit;
     if(!bake){note.textContent='장비 화면을 준비하고 있어요. 잠시 뒤 다시 눌러 주세요.';return}
     const pending={owner:p,slot:activeCharacterSlot,sex:custom.gender,clips:{}};
-    // Snapshot only the seven visible bits from the same starter pose as the field bake.
-    if(page==='starter')pending.mask=Number(frame.contentDocument?.getElementById('scene')?.dataset.gear)&127;
+    // Snapshot seven occupied slots and their grades from the same pose as the field bake.
+    if(page==='starter')pending.mask=Number(frame.contentDocument?.getElementById('scene')?.dataset.gear)&16383;
     let total=0,done=false;
     const buttons=[...tabs,apply,exit];
     busy=true;slot.inert=true;

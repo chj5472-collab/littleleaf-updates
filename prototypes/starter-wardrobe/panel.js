@@ -7,9 +7,9 @@
     '햇살 버섯숲','별빛 수정숲','오염된 수정 동굴'];
   const mobs={grass_slime:'풀방울',mushroom_slime:'버섯방울',
     crystal_slime:'수정방울',corrupted_crystal_slime:'타락한 수정방울'};
-  const make=()=>createEquipmentLab(E,createStoryEquipmentLink);
+  const make=()=>createEquipmentLab(E,createStoryEquipmentLink,{capacity:14,player:{coins:200}});
   let s=make(), sampleCount=28;
-  const name=i=>G.slots[i].name;
+  const name=i=>G.items[i].name;
   const write=(id,value)=>$(id).textContent=value;
   function el(tag,text='') {
     const node=document.createElement(tag);
@@ -20,7 +20,7 @@
     const canvas=el('canvas');
     canvas.width=canvas.height=96;
     canvas.setAttribute('aria-hidden','true');
-    G.icon(canvas.getContext('2d'),G.slots[i]);
+    G.icon(canvas.getContext('2d'),G.items[i]);
     return canvas;
   }
   function button(text,fn,disabled=false) {
@@ -30,15 +30,15 @@
     return b;
   }
   function row(i,...actions) {
-    const item=el('div'), copy=el('div'), effect=s.stats[E.ids[i]];
-    const label=i===0?'공격력 +4':effect?.attackPct?'공격력 +1%':effect?.walkPct?'보행 +1%':G.slots[i].label;
+    const item=el('div'), copy=el('div'), effect=s.stats[E.itemIds[i]];
+    const label=i===0?'공격력 +4':i===7?'공격력 +6':effect?.attackPct?'공격력 +1%':effect?.walkPct?'보행 +1%':G.items[i].label;
     item.className='labRow';
-    copy.replaceChildren(el('strong',name(i)),el('small',label));
+    copy.replaceChildren(el('strong',name(i)),el('small',(i>=7?'고급':'일반')+' · '+label));
     item.replaceChildren(icon(i),copy,...actions);
     return item;
   }
   function route() {
-    const r=s.routes[+$('labRoute').value], index=E.ids.indexOf(r.itemId);
+    const r=s.routes[+$('labRoute').value], index=E.itemIds.indexOf(r.itemId);
     write('labMonster',mobs[r.monsterId]+' · 장비 '+Math.round(100*r.chance)+'% · 코인 '+r.low+'~'+r.high);
     $('labLootIcon').replaceChildren(icon(index));
     write('labLoot',name(index));
@@ -47,12 +47,12 @@
     const index=+$('labRoute').value;
     const result=s.hunt(index,n,source);
     const amount=result.bag+result.pending;
-    const loot=amount?name(E.ids.indexOf(s.routes[index].itemId))+' '+amount+'개':'장비 없음';
+    const loot=amount?name(E.itemIds.indexOf(s.routes[index].itemId))+' '+amount+'개':'장비 없음';
     refresh((source==='debug'?'F8 소환':n+'마리 처치')+' · 코인 +'+result.coins+' · '+loot+
       (result.pending?' (대기 '+result.pending+'개)':''));
   }
   function shop() {
-    write('labShopName',s.page==='camp'?'모닥불 야영지':'던컨의 대장간');
+    write('labShopName',s.page==='camp'?'모닥불 야영지 · 고급':'던컨의 대장간 · 일반');
     $('labStock').replaceChildren(...s.stock[s.page].map(i=>row(i,button(s.prices[i]+' 코인 구매',()=>{
       const item=s.purchase(i);
       refresh(item?name(i)+' 구매 완료':s.model.p.coins<s.prices[i]?'코인이 부족해요.':'가방을 한 칸 비워 주세요.');
@@ -63,7 +63,7 @@
     const full=items.length>=m.capacity;
     write('labBagSize',items.length+' / '+m.capacity);
     const lines=items.map(({uid,itemId})=>{
-      const i=E.ids.indexOf(itemId),part=E.slots[i], worn=g.equipped[part]===uid;
+      const i=E.itemIds.indexOf(itemId),part=E.slots[i%7], worn=g.equipped[part]===uid;
       const reward=uid===s.lessonUid;
       const wear=button(worn?'해제':reward?'실습 착용':'착용',()=>{
         if (worn) m.unequip(part); else s.manualEquip(uid);
@@ -99,8 +99,8 @@
     Array.from($('labSteps').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i*7===sampleCount)));
   }
   function book() {
-    write('labCount',s.gear.collection.length+' / 7');
-    $('labBook').replaceChildren(...E.ids.map((id,i)=>{
+    write('labCount',s.gear.collection.length+' / '+E.itemIds.length);
+    $('labBook').replaceChildren(...E.itemIds.map((id,i)=>{
       const owned=s.gear.collection.includes(id), stamp=el('span');
       stamp.title=name(i)+(owned?' · 등록':' · 미등록');
       stamp.setAttribute('aria-label',stamp.title);
@@ -195,12 +195,12 @@
   $('labReset').onclick=()=>{
     s.dispose();s=make();sampleCount=28;
     $('labCap').checked=false;$('labReceipt').value='valid';$('labRoute').value='6';
-    show('hunt','빈 가방과 60코인으로 다시 시작해요.');
+    show('hunt','빈 가방과 200코인으로 다시 시작해요.');
   };
   $('labPreview').onclick=()=>{
     if ($('labPreview').disabled) return;
     exit();
-    dialog.dispatchEvent(new CustomEvent('preview-outfit',{detail:s.model.equippedMask()}));
+    dialog.dispatchEvent(new CustomEvent('preview-outfit',{detail:s.model.visualMask()}));
   };
   $('labClose').onclick=exit;
   dialog.oncancel=e=>{e.preventDefault();exit()};
