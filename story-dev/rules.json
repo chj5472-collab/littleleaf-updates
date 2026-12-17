@@ -7,7 +7,7 @@
   [
     "index.html",
     "</html>",
-    "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><link rel=\"stylesheet\" href=\"events/story.css\"><script src=\"events/sequence.js\"></script><script src=\"events/tutorial.js\"></script><script src=\"events/actors.js\"></script><script src=\"lab.js\"></script></html>"
+    "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><link rel=\"stylesheet\" href=\"events/story.css\"><script src=\"events/sequence.js\"></script><script src=\"events/tutorial.js\"></script><script src=\"events/raid.js\"></script><script src=\"events/actors.js\"></script><script src=\"lab.js\"></script></html>"
   ],
   [
     "title-screen.js",
@@ -237,7 +237,7 @@
   [
     "game.js",
     "  draw(); Story.debug();",
-    "  StoryPrologue.tick(); StoryActors.tick(); draw(); Story.debug(); StoryTutorial.frame();"
+    "  StoryPrologue.tick(); StoryRaid.tick(); StoryActors.tick(); draw(); StoryRaid.draw(); Story.debug(); StoryTutorial.frame();"
   ],
   [
     "game.js",
@@ -273,5 +273,20 @@
     "audio.js",
     "const sounds={swing1:",
     "const sounds={questDone:[72,76,79,84,88],swing1:"
+  ],
+  [
+    "audio.js",
+    "duck.connect(master);effects.connect(master);",
+    "storyMusic=ctx.createGain();storyFx=ctx.createGain();duck.connect(storyMusic);storyMusic.connect(master);effects.connect(storyFx);storyFx.connect(master);"
+  ],
+  [
+    "audio.js",
+    " return {enableCutinAudio,start,play,",
+    " let storyMusic,storyFx;\n function storyBus(){if(ctx&&storyMusic)return {ac:ctx,music:storyMusic,fx:storyFx,out:effects}}\n return {storyBus,enableCutinAudio,start,play,"
+  ],
+  [
+    "audio.js",
+    " function startTitle(){",
+    " function startTitle(){\n  if(storyMusic){storyMusic.gain.setTargetAtTime(1,ctx.currentTime,.05);storyFx.gain.setTargetAtTime(1,ctx.currentTime,.05)}"
   ]
 ]

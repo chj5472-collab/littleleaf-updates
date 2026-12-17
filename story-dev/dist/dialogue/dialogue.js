@@ -178,10 +178,11 @@ const StoryDialogue=(()=>{
  function close(yes){
   if(!job)return;
   clearTimeout(timer);
-  const callback=job.finish;job=null;
+  const callback=job.finish,parting=job.q.id==='farewell'&&job.mode==='offer';job=null;
   box.close();document.body.classList.remove('leaf-reading');
   Story.paused=false;clearHeldInputs();document.getElementById('world').focus({preventScroll:true});
   if(yes)callback();
+  if(parting)StoryRaid.line(-1);
  }
  function select(i){
   selected=i;
@@ -198,9 +199,12 @@ const StoryDialogue=(()=>{
  function type(){
   const c=full[cursor++];
   line.textContent=full.slice(0,cursor);
-  if(cursor%3===1&&!/\s/.test(c))leafSound.play('leafText');
+  if(job.q.id!=='farewell'&&cursor%3===1&&!/\s/.test(c))leafSound.play('leafText');
   if(cursor>=full.length)return reveal();
-  timer=setTimeout(type,/[.?!…]/.test(c)?108:32);
+  const pause=/[.?!…]/.test(c);
+  const pace=job.q.id==='farewell'?(pause?265:index>=9?80:54):
+   job.q.id==='alarm'?(pause?75:21):pause?108:32;
+  timer=setTimeout(type,pace);
  }
  function show(){
   const entry=job.lines[index],phrase=typeof entry==='string'?entry:entry.line;
@@ -209,6 +213,7 @@ const StoryDialogue=(()=>{
   full=phrase.replace(/^[@~]/,'');cursor=0;
   name.textContent=hero?custom.name:speaker;
   card.classList.toggle('ld-right',hero);
+  card.classList.toggle('ld-quiet',hero&&['alarm','farewell','ash','rage'].includes(job.q.id));
   const elina=speaker==='엘리나',slot=hero?Number(custom.gender==='female'):elina?Number(job.q.id==='farewell'):villagers.indexOf(speaker);
   const sheet=hero?'adventurers':elina?'elina':'villagers',columns=sheet==='villagers'?3:2;
   // Elina checks on the dreamer before smiling again as she offers bread.
@@ -225,7 +230,10 @@ const StoryDialogue=(()=>{
   choices.hidden=true;next.hidden=false;next.querySelector('span').textContent='바로 보기';
   next.querySelector('kbd').textContent=keyName(bindings.talk)||'Space';
   next.focus({preventScroll:true});
-  type()
+  const goodbye=job.q.id==='farewell'&&job.mode==='offer';
+  if(goodbye)StoryRaid.line(index);
+  if(goodbye&&index===11){line.textContent='';timer=setTimeout(type,1250)}
+  else type()
  }
  function advance(){
   if(!job||!choices.hidden)return;

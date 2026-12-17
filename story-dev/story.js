@@ -144,6 +144,7 @@ const Story=(()=>{
   if(next)p.story={...state(next,a.items),place:locations(),history};
   else {a.status='done';a.history=history}
   if(!force&&next){
+   if(q.id==='farewell'||q.id==='ash')p.story.raidEnd=q.id;
    if(q.id==='flower'||q.id==='rage')p.story.actorCue=next.id;
    if(q.id==='alarm')Object.assign(p.story,{actorCue:'leave',actorFrom:from});
   }
@@ -204,6 +205,7 @@ const Story=(()=>{
     accept(true);
     if(q.total===0)complete();else if(!a.actorCue)hint(instruction())
    }else if(mode==='report')complete();
+   if(p.story?.raidEnd)StoryRaid.tick();
    if(p.story?.actorCue)StoryActors.tick();
   },instruction())
  }
@@ -238,10 +240,8 @@ const Story=(()=>{
     if(!ruin)for(let j=0;j<13;j++)block(ctx,x-175+9*j,GROUND-h-8*j,350-18*j,9,j%2?'#9e4941':'#bd6241');
     block(ctx,x-30,GROUND-96,60,96,'#482938');
     for(let a of [-102,62])block(ctx,x+a,GROUND-h+24,43,39,ruin?'#271c24':'#ffdd77');
-    if(fire)for(let i=0;i<50;i++){
-     const y=(time*84+i*51)%250;
-     block(ctx,x+Math.sin(i*5)*142,GROUND-96-y,11,18,i%2?'#ff7916':'#ffcf52');
-    }
+    if(fire||ruin)StoryRaid.house(x,ruin);
+    if(fire)StoryRaid.flames(x);
    }
    if(fire||ruin)block(ctx,cam,0,W,H,fire?'#9b190d47':'#12102369')
   }
@@ -269,7 +269,7 @@ const Story=(()=>{
     StoryActors.sprite('엘리나',guest,guest>x?-1:1);
    }
    StoryActors.sprite(q.npc,x,p.x<x?-1:1);
-   if(!StoryDialogue.active()){
+   if(!StoryDialogue.active()&&!StoryEvents.active()){
    const mark=get().status==='ready'?'!':'?';
    if(interior){
     ctx.save();ctx.font='600 34px system-ui';ctx.textAlign='center';

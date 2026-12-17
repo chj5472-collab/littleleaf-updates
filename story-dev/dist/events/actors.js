@@ -68,7 +68,7 @@ const StoryActors=(()=>{
       clamp(state.actorFrom??(p.x-95),58,WORLD-58);
   const speed=sprint?465:175;
   const a=active={map:p.map,state,name,x:start,dir:direction,speed:0,distance:0,alpha:arrive?0:1};
-  const steps=[{type:'face',dir:arrive?side:-1},{type:'wait',ms:210},
+  const steps=[{type:'face',dir:arrive?side:-1},{type:'wait',ms:cue==='alarm'?1160:210},
    {type:'actor',ms:Math.max(430,Math.abs(end-start)/speed*1000),update(t){
     const u=arrive?1-Math.pow(1-t,1.3):t*t*(2-t);
     a.x=start+(end-start)*u;a.distance=Math.abs(a.x-start);a.speed=t<1?speed:0;

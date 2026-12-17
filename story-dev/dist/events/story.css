@@ -27,3 +27,13 @@ body.ls-playing #game>*:not(#world),body.ls-playing #lab-badge{visibility:hidden
 @keyframes quest-gold{0%{opacity:0}22%{opacity:1}65%{transform:translate(var(--dx),var(--dy)) rotate(var(--spin))}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 60px)) rotate(410deg)}}
 body:has(#leaf-receipt:not([hidden])) #leaf-guide{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#leaf-receipt i{display:none}}
+#leaf-chapter{position:absolute;z-index:4;inset:0;display:grid;align-content:center;justify-items:center;gap:1.1em;background:radial-gradient(ellipse at center,#29332d,#080f10 65%);pointer-events:none;color:#dfc798}
+#leaf-chapter small{letter-spacing:.4em;font-size:.72em}
+#leaf-chapter strong{font:500 clamp(25px,3vw,56px) Georgia,"Batang",serif;letter-spacing:.12em;color:#f7f1df}
+#leaf-chapter span{display:flex;align-items:center;gap:1em;font-size:.48em}
+#leaf-chapter span:before,#leaf-chapter span:after{content:"";width:10vw;height:1px;background:linear-gradient(90deg,transparent,#c2ab73)}
+#leaf-chapter span:after{transform:rotate(180deg)}
+#world{transition:filter .75s ease}
+.ld-card.ld-quiet .ld-portrait{display:none}
+.ld-card.ld-quiet #ld-line{left:8%;right:8%;text-align:center}
+.ld-card.ld-quiet .ld-nameplate{left:50%;right:auto;transform:translateX(-50%)}
