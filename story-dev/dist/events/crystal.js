@@ -41,7 +41,64 @@ const StoryCrystal=(()=>{
   ctx.fillStyle='#d8adff';ctx.fill();
   ctx.fillStyle='#fff0ff';ctx.fillRect(x-2,y-h+3,4,h*.26);
  }
+ // Save only the fall position. The camera and particles restart on a fresh load.
+ let reveal=null;
+ function aftermath(){
+  if(!started||window.leafLoading)return;
+  const state=p.story;
+  if(reveal||!Number.isFinite(state?.crystalX)||state.id!=='boss'||state.status!=='active'||state.count!==1||
+    Story.paused||menuOpen||action||p.vy||p.y!==GROUND||!Story.match())return;
+  const x=Math.max(40,Math.min(WORLD-40,state.crystalX));
+  const scene=reveal={state,x,map:p.map,u:0};
+  const steps=[
+   {type:'face',dir:x>=p.x?1:-1},
+   {type:'focus',x,y:GROUND-84,zoom:1.38,ms:480},
+   {type:'actor',ms:1550,update(u){
+    if(scene.u<.21&&u>=.21)leafSound.play('adventurerRockHit');
+    scene.u=u;
+   }},
+   {type:'say',who:'player',line:'…수정이 깨진 자리에 잎이 한 장 남았어.'},
+   {type:'focus',x:p.x,y:GROUND-80,zoom:1,ms:520}
+  ];
+  StoryEvents.play(steps).then(result=>{
+   if(reveal!==scene)return;
+   reveal=null;
+   if(p.story!==state||p.map!==scene.map||!['skip','complete'].includes(result))return;
+   delete state.crystalX;save();hud();
+   if(Story.match()&&state.status==='active')Story.converse();
+  });
+ }
+ function drawReveal(){
+  if(!reveal||reveal.state!==p.story||reveal.map!==p.map)return;
+  const {x,u}=reveal,t=Math.max(0,(u-.21)/.79);
+  ctx.save();
+  if(!t){
+   ctx.translate(Math.round(2*Math.sin(u*160)),0);
+   shard(x-17,31,12);shard(x+14,42,15);shard(x,66,15);
+  }else{
+   ctx.translate(x,GROUND-35);
+   for(let i=0;i<20;i++){
+    const vx=(i%2?1:-1)*(34+i*9),vy=86+(i*61)%240;
+    const y=385*t*t-vy*t;
+    if(y>35)continue;
+    ctx.save();ctx.translate(vx*t,y);ctx.rotate(i+t*8);
+    ctx.globalAlpha=1-t;ctx.fillStyle=i%2?'#b581ff':'#f7deff';
+    ctx.fillRect(-3,-6,6,12);ctx.restore();
+   }
+   ctx.translate(14*Math.sin(Math.PI*t),-64*Math.sin(Math.PI*t)-112*t);
+   const glow=ctx.createRadialGradient(0,0,1,0,0,68);
+   glow.addColorStop(0,'#fae2ff');glow.addColorStop(1,'#b871ff00');
+   ctx.fillStyle=glow;ctx.fillRect(-68,-68,136,136);
+   ctx.rotate(-.45+Math.sin(t*7)*.48);
+   ctx.fillStyle='#20132e';ctx.strokeStyle='#dbb6ff';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(-20,10);ctx.quadraticCurveTo(-18,-15,20,-15);
+   ctx.lineTo(12,-6);ctx.lineTo(24,-7);ctx.quadraticCurveTo(12,15,-20,10);
+   ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-27,15);ctx.lineTo(10,-4);ctx.stroke();
+  }
+  ctx.restore();
+ }
  function draw(){
+  drawReveal();
   for(const m of mobs){
    if(!m.storyBoss||!m.alive)continue;
    const a=m.crystal;
@@ -84,5 +141,5 @@ const StoryCrystal=(()=>{
    ctx.restore();
   }
  }
- return {tick,draw};
+ return {tick,draw,aftermath};
 })();

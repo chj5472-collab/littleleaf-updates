@@ -95,3 +95,31 @@ test('farewell camera, dialogue cancellation and report survive reload',async()=
  assert.equal(c.s.current().id,'ash');assert.equal(c.s.exit(),c.s.ids.ruins);
  assert(steps.some(s=>s.type==='fade'&&s.opacity===1));assert.equal(c.p.story.raidEnd,undefined);
 });
+test('crystal reveal survives reload, skips safely and cannot pay twice',async()=>{
+ for(const ending of ['complete','skip','cancel','switched']){
+  const c=game(),s=c.s;let result,report,plays=0,sounds=0;
+  Object.assign(c,{Story:s,action:null,window:{},leafSound:{play(){sounds++}},
+   ctx:new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(obj,k)=>obj[k]??(()=>{})}),
+   StoryEvents:{play(steps){
+    plays++;const cue=steps.find(step=>step.type==='actor');
+    assert.equal(steps[1].x,725);
+    for(const u of [0,.1,.21,.29,.8,1]){cue.update(u);fx.draw()}
+    return new Promise(resolve=>result=resolve);
+   }},StoryDialogue:{open(q,mode,done){assert.equal(mode,'report');report=done}}});
+  const fx=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/crystal.js','utf8')+';StoryCrystal',c);
+  s.jump('boss');s.accept();s.killed(c.mobs[0],'basic');c.reload();
+  assert.equal(c.p.story.crystalX,725);
+  c.action={};fx.aftermath();assert.equal(plays,0);c.action=null;
+  fx.aftermath();fx.aftermath();assert.equal(plays,1);assert.equal(sounds,1);
+  if(ending==='switched')c.reload();
+  result(ending==='switched'?'complete':ending);await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(c.p.coins,0);assert.equal(c.xp,0);
+  if(['cancel','switched'].includes(ending)){
+   assert.equal(report,undefined);assert.equal(c.p.story.crystalX,725);continue;
+  }
+  assert.equal(c.p.story.crystalX,undefined);assert.equal(typeof report,'function');
+  c.reload();fx.aftermath();assert.equal(plays,1);report();assert.equal(c.p.coins,0);
+  s.converse();report();report();assert.equal(c.p.coins,45);assert.equal(c.xp,51);
+  assert.equal(s.current().id,'gate');assert.equal(s.exit(),s.ids.camp);
+ }
+});

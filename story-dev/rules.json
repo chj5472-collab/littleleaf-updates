@@ -237,7 +237,7 @@
   [
     "game.js",
     "  draw(); Story.debug();",
-    "  StoryPrologue.tick(); StoryRaid.tick(); StoryActors.tick(); draw(); StoryRaid.draw(); Story.debug(); if(StoryTrial.active())StoryTrial.frame();else StoryTutorial.frame();"
+    "  StoryPrologue.tick(); StoryRaid.tick(); StoryActors.tick(); StoryCrystal.aftermath(); draw(); StoryRaid.draw(); Story.debug(); if(StoryTrial.active())StoryTrial.frame();else StoryTutorial.frame();"
   ],
   [
     "game.js",

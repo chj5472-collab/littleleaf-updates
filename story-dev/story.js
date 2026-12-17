@@ -196,11 +196,12 @@ const Story=(()=>{
  }
  function progress(){
   if(!match()||get().status!=='active'||get().count>=current().total)return;
-  get().count++;save();hud();if(get().count===current().total)hint(soloLabel()||'목표 달성 · '+current().npc+'에게 돌아가세요.')
+  get().count++;save();hud();if(get().count===current().total&&!Number.isFinite(get().crystalX))hint(soloLabel()||'목표 달성 · '+current().npc+'에게 돌아가세요.')
  }
  function killed(m,kind){
   if(!match()||!m.storyMob||m.source==='debug'||get().status!=='active')return;
   const q=current();
+  if(q.id==='boss'&&m.storyBoss&&m.source==='story'&&get().count===0)get().crystalX=m.x;
   if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'&&p.skills.rock))progress();
   else if(get().count<q.total){
    if(q.id==='grass')hint('기본 공격으로 마지막 타격을 해야 해요.');
