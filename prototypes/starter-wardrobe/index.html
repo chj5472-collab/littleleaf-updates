@@ -42,7 +42,8 @@
   <div><small>LITTLE LEAF</small><h1>모험가 장비실</h1></div>
  </div>
  <i class="rule"></i>
- <button id="help" class="quiet"><svg><use href="#i-help"/></svg>조작법</button>
+ <button id="labOpen" class="quiet" disabled>장비 실험실</button>
+ <button id="help" class="quiet" aria-label="조작법"><svg><use href="#i-help"/></svg><span>조작법</span></button>
  <button id="full" class="quiet" aria-label="전체 화면" title="전체 화면"><svg><use href="#i-expand"/></svg></button>
 </header>
 <div class="desk">
@@ -98,10 +99,93 @@
  </aside>
 </div>
 </main>
+<dialog id="lab" aria-labelledby="labTitle">
+ <div class="paper">
+  <div class="titlebar">
+   <svg aria-hidden="true"><use href="#i-hanger"/></svg><h2 id="labTitle">장비 실험실</h2>
+   <button id="labReset">새로 시작</button>
+   <button id="labClose" class="quiet" aria-label="실험실 닫기" autofocus><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="totals">
+   <div><small>보유 코인</small><b id="labCoins"></b></div>
+   <div><small>무기 공격력</small><b id="labAtk"></b></div>
+   <div><small>공격력 보너스</small><b id="labPct"></b></div>
+   <div><small>일반 보행</small><b id="labWalk"></b></div>
+   <div><small>도감 공격력</small><b id="labBonus"></b></div>
+  </div>
+  <nav id="labNav" aria-label="장비 시험 선택">
+   <button id="go-hunt">사냥</button><button id="go-duncan">대장간</button><button id="go-camp">야영지</button>
+   <button id="go-knife">단검 지급</button><button id="go-catalog">도감</button><button id="go-compare">레온 수업</button>
+  </nav>
+  <div class="labGrid">
+   <div class="labColumn">
+    <section id="tab-hunt">
+     <h3>몬스터 처치</h3>
+     <select id="labRoute" aria-label="사냥 지역"></select>
+     <div class="labCard">
+      <div id="labMonster"></div>
+      <div class="divider"></div>
+      <div class="lootLine"><span id="labLootIcon"></span><div><small>시험용 드롭 품목</small><strong id="labLoot"></strong></div></div>
+     </div>
+     <div class="labActions"><button id="huntOne" class="leafBtn">1마리 처치</button><button id="huntTen">10마리 처치</button></div>
+     <button id="huntDebug" class="wide">F8 소환 몬스터로 시험</button>
+     <p>코인과 장비를 따로 추첨해요. 가방이 차면 당첨된 장비가 수령 대기로 넘어가요.</p>
+    </section>
+    <section id="tab-shop" hidden>
+     <h3 id="labShopName"></h3><div id="labStock"></div>
+     <p>품목과 가격은 시험용이에요. 판매가는 구매가의 절반에서 소수점을 버린 값이에요.</p>
+    </section>
+    <section id="tab-knife" hidden>
+     <h3>던컨의 무쇠 단검</h3>
+     <div class="labCard lootLine"><span id="labKnifeIcon"></span><div><small>Lv.3 퀘스트 보상</small><strong id="labGranted"></strong></div></div>
+     <button id="questGrant" class="wide leafBtn">정상 완료로 지급</button>
+     <h4>이전 캐릭터 소급 시험</h4>
+     <select id="labReceipt" aria-label="퀘스트 완료 기록">
+      <option value="valid">정상 완료 영수증 있음</option>
+      <option value="none">기록 도입 전 세이브</option>
+      <option value="debug">F8 강제 완료 · 영수증 없음</option>
+     </select>
+     <button id="labBackfill" class="wide">소급 조건 확인 후 지급</button>
+     <p>가방에서 직접 착용하세요. 단검을 팔아도 보상 기록이 남아요. 소급 시 경험치와 코인은 지급하지 않아요.</p>
+    </section>
+    <section id="tab-catalog" hidden>
+     <h3>일반 장비 도감 <span id="labCount"></span></h3>
+     <div id="labBook"></div>
+     <p>서로 다른 장비 7종마다 공격력 +1%p, 최대 +4%예요. 판매와 전직 후에도 유지돼요.</p>
+     <button id="labJob" class="wide leafBtn" aria-pressed="false">전직 후 능력치 보기</button>
+     <h4>도감 단계별 계산기</h4>
+     <div id="labSteps" class="labActions"></div>
+     <label class="capTest"><input type="checkbox" id="labCap"> 착용 상한 시험 · 공격력과 보행 각 30% 입력</label>
+     <div id="labResult"></div>
+     <p>계산기 표본은 가방과 내 도감에 추가되지 않아요.</p>
+    </section>
+    <section id="tab-compare" hidden>
+     <h3>레온의 장비 비교 수업</h3>
+     <div class="labCard">
+      <div class="lootLine"><span id="labExampleIcon"></span><div><small>수업용 예시</small><strong>단검 공격력 비교</strong></div></div>
+      <dl><dt>낡은 단검</dt><dd>+0</dd><dt>무쇠 단검</dt><dd>+4</dd></dl>
+      <strong>교체 시 고정 공격력 +4</strong>
+     </div>
+     <p>수업용 장비는 가방이나 도감에 들어가지 않아요. 비교 확인을 눌러야 수업이 완료돼요.</p>
+     <div class="labActions"><button id="labBack">뒤로가기</button><button id="labConfirm" class="leafBtn">비교 확인</button></div>
+    </section>
+    <output id="labMessage" role="status" aria-live="polite"></output>
+   </div>
+   <section class="labColumn bag">
+    <h3>내 가방 <span id="labBagSize"></span></h3>
+    <div id="labBag"></div>
+    <button id="labPreview" class="leafBtn">남녀 착용 모습 보기</button>
+    <div class="pending"><span id="labQueue"></span><button id="labCollect">대기 장비 받기</button></div>
+   </section>
+  </div>
+  <footer>독립 시험용 캐릭터 · 실제 게임에 저장되지 않아요. <span id="labStatus"></span></footer>
+ </div>
+</dialog>
 <dialog id="manual">
  <section class="paper">
   <div class="titlebar"><h2>장비실 조작법</h2><form method="dialog"><button aria-label="닫기" class="quiet"><svg><use href="#i-close"/></svg></button></form></div>
   <div class="notes">
+   <p>장비 실험실에서 얻은 장비를 가방에서 착용한 뒤 남녀 착용 모습 보기를 누르면 이 화면에 조합이 반영돼요. 실험실의 가방과 코인은 창을 닫아도 새로고침 전까지 유지돼요.</p>
    <p>장비 이름을 누르면 그 부위만 바뀌어요. 남녀 모험가가 같은 장비 조합을 사용해요. 해제하면 원래 복장과 낡은 단검으로 돌아가요.</p>
    <p>원본 비교를 켜면 기본 외형과 착용 모습을 같은 프레임에서 볼 수 있어요. 한 명씩 비교하려면 남성이나 여성을 선택하세요.</p>
    <p>H를 누르면 착용 중인 무기만 안 보이게 할 수 있어요. 원본 비교의 낡은 단검도 함께 숨겨요.</p>
@@ -114,5 +198,8 @@
 <script src="poses.js"></script>
 <script src="equipment.js"></script>
 <script src="gear.js"></script>
+<script src="../equipment-link/story-equipment.js"></script>
+<script src="lab.js"></script>
+<script src="panel.js"></script>
 <script src="viewer.js"></script>
 </body></html>

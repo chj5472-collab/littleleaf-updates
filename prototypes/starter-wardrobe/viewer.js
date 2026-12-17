@@ -8,26 +8,26 @@ const E=window.LeafEquipment;
 // Preview numbers only. The starter equipment model has no live balance values.
 function preview(mask,practice=false){
  const model=E.create({trial:true});
- for(const id of E.ids)if(id!=='iron_dagger'||!practice)model.receive(id);
+ for(const id of E.ids)if(id!==E.ids[0]||!practice)model.receive(id);
  model.select(mask);
  if(practice)model.grantOnce({slot:0,rewardKey:'story.knife',quantity:1});
  return model
 }
 const sandbox=preview(127);
-let lab=sandbox,restoreVisibility=true,practiceComplete=false;
+let lab=sandbox,restoreVisibility=true,practiceComplete=false,fromBag=false;
 const display={weaponVisible:true};
 function weaponPanel(){
  const practice=lab!==sandbox,iron=!!(state.mask&1);
  const {attackFlat,attackPct}=lab.getBonuses(0);
  const hidden=!display.weaponVisible;
  $('weaponName').textContent=(iron?'무쇠 단검':E.defaultBlade.name)+(hidden?' · 숨김':'');
- $('power').textContent='공격력 +'+attackFlat+' · 도감 +'+attackPct+'%';
+ $('power').textContent=fromBag&&!practice?'실험실 착용 외형':'공격력 +'+attackFlat+' · 도감 +'+attackPct+'%';
  $('weapon').dataset.training=practice&&!practiceComplete?'waiting':'off';
  pressed($('hideWeapon'),hidden);
  $('hideWeapon').textContent=hidden?'무기 보이기':'무기 숨기기';
  pressed($('practice'),practice);
  $('practice').textContent=practice?'실습 종료':'Lv.3 실습';
- $('guidance').textContent=!practice?'던컨의 단검을 직접 착용해 보세요.':
+ $('guidance').textContent=fromBag&&!practice?'능력치는 실험실에서 확인하세요.':!practice?'던컨의 단검을 직접 착용해 보세요.':
   practiceComplete?'직접 착용 성공! 실습을 종료하면 이전 조합으로 돌아가요.':
   '무쇠 단검을 받았어요. 아래 목록에서 눌러 착용하세요.'
 }
@@ -67,7 +67,8 @@ function syncGear(){
  $('none').disabled=!n;$('all').disabled=n===7||(lab!==sandbox&&!practiceComplete);
  weaponPanel();
 }
-function dress(mask,manualBit=0){
+function dress(mask,manualBit=0,copy=false){
+ fromBag=copy;
  if(lab!==sandbox&&!practiceComplete){
   if(manualBit===1 && (mask&1))practiceComplete=true;
   else mask&=126;
@@ -189,7 +190,7 @@ function autoPlay(){
  cycle(!state.auto);if(state.auto)play(true)
 }
 function loop(t){
- if(active&&state.running&&!document.hidden&&!$('manual').open){
+ if(active&&state.running&&!document.hidden&&!$('manual').open&&!$('lab').open){
   if(clock)elapsed+=Math.min(180,t-clock)*Number($('speed').value);
   const m=selected(),limit=1000/m.fps;
   if(elapsed>=limit){
@@ -224,6 +225,12 @@ async function init(){
  $('prev').onclick=()=>seek(state.k-1);$('next').onclick=()=>seek(state.k+1);
  progress.onpointerdown=()=>play(false);progress.oninput=()=>seek(+progress.value-1);
  $('speed').onchange=()=>{clock=0;elapsed=0;$('speed').blur()};
+ $('lab').addEventListener('preview-outfit',e=>{
+  if(lab!==sandbox)return;
+  display.weaponVisible=true;
+  if(state.compare)compare();
+  setView('both');dress(e.detail,0,true);warm()
+ });
  $('help').onclick=()=>$('manual').showModal();
  $('manual').addEventListener('click',e=>{if(e.target===$('manual'))$('manual').close()});
  if(!document.fullscreenEnabled)$('full').hidden=true;
@@ -231,7 +238,7 @@ async function init(){
  document.addEventListener('fullscreenchange',()=>{$('full').title=document.fullscreenElement?'전체 화면 닫기':'전체 화면';$('full').setAttribute('aria-label',$('full').title);resize()});
  document.addEventListener('visibilitychange',()=>clock=0);
  window.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||$('manual').open||e.target.tagName==='SELECT')return;
+  if(e.ctrlKey||e.metaKey||e.altKey||$('manual').open||$('lab').open||e.target.tagName==='SELECT')return;
   if(e.repeat&&!['ArrowLeft','ArrowRight'].includes(e.code))return;
   const command={Space:()=>play(!state.running),ArrowLeft:()=>seek(state.k-1),ArrowRight:()=>seek(state.k+1),KeyF:flip,KeyB:backdrop,KeyC:compare,KeyA:autoPlay,KeyH:toggleWeapon}[e.code];
   if(command){e.preventDefault();command()}
