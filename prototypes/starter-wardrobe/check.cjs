@@ -57,8 +57,14 @@ async function check(sex) {
         const swap=pixels(render(16383 ^ (bit<<7)));
         assert.ok(!Buffer.from(swap.buffer).equals(Buffer.from(premium.buffer)),label+' '+name);
       }
-      // Both weapons disappear. Returning to a regular frame must restore each one.
-      for (const rest of [0,126,16383 & ~129]) {
+      const wild=127*16385, hunter=render(wild), loot=pixels(hunter);
+      checkEdges(hunter,loot,label+' hunt');
+      for(const {bit,name} of gear.huntSlots){
+        const swapped=pixels(render(wild ^ (bit<<14)));
+        assert.ok(!Buffer.from(swapped.buffer).equals(Buffer.from(loot.buffer)),label+' '+name);
+      }
+      // Hidden weapons must disappear independently of the clothing.
+      for (const rest of [0,126,16383 & ~129,wild & ~16385]) {
         const hidden = gear.sprite(sex,id,k,rest,{weaponVisible:false});
         const bare = pixels(hidden);
         checkEdges(hidden,bare,label+' hidden');
@@ -66,7 +72,9 @@ async function check(sex) {
         assert.deepEqual(pixels(ironHidden),bare,label+' visible weapon leak');
         const hiddenSteel = gear.sprite(sex,id,k,rest|129,{weaponVisible:false});
         assert.deepEqual(pixels(hiddenSteel),bare,label+' steel leak');
-        for(const bit of [0,1,129]) {
+        const hiddenCrystal=gear.sprite(sex,id,k,rest|16385,{weaponVisible:false});
+        assert.deepEqual(pixels(hiddenCrystal),bare,label+' crystal leak');
+        for(const bit of [0,1,129,16385]) {
           const shown = pixels(render(rest|bit));
           assert(!Buffer.from(bare.buffer).equals(Buffer.from(shown.buffer)), label+' weapon not restored');
         }
@@ -79,7 +87,7 @@ async function check(sex) {
     }
   }
   assert.equal(checks,42 * 7);
-  console.log(sex, '128 idle combinations, 42 visible/hidden frames,', checks, 'standard +',checks,'camp slot comparisons passed');
+  console.log(sex, '128 idle combinations, 42 visible/hidden frames,', checks, 'standard +',checks,'camp +',checks,'hunt slot comparisons passed');
 }
 
 // A small two-cell transparent test strip isolates the three draw passes.

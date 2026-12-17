@@ -16,7 +16,7 @@ async function run(){
   const input=await image.resize(96,96,{fit:'contain',background:'#0000'}).png().toBuffer();
   layers.push({input,left:i%7*96,top:Math.floor(i/7)*96});
  }
- for(const {icon:[left,top,width,height],camp} of items)
+ for(const {icon:[left,top,width,height],camp} of items.filter(item=>!item.hunt))
   await tile(sharp(panels[+!!camp]).extract({left,top,width,height}));
  for(const n of [12,13,5,8,1,14,15])await tile(sharp(symbols[n]));
  if(layers.length!==21)throw Error('Check the icon layout');

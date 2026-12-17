@@ -5,14 +5,13 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip}){
  const {p:player,slot}=model,gear=player.gear;
  if(!gear||gear.version!==1||!Number.isInteger(slot)||slot<0||
     ![quote,changed,manualEquip].every(fn=>typeof fn==='function'))throw TypeError('장비 연결 설정을 확인하세요.');
- const {ids,campIds,slots}=window.LeafEquipment;
- const all=[...ids,...campIds];
+ const {ids,campIds,slots,itemIds,allIds:all}=window.LeafEquipment;
  let shop=null,closed=false;
  const valid=()=>!closed&&!player.job&&gear===player.gear;
  function price(kind,counter,itemId){
   if(!valid()||shop!==counter||!shop)return null;
   const stock=shop==='camp'?campIds:ids;
-  if(kind==='buy'?!stock.includes(itemId):kind!=='sell'||!all.includes(itemId))return null;
+  if(kind==='buy'?!stock.includes(itemId):kind!=='sell'||!itemIds.includes(itemId))return null;
   const value=quote({kind,shop,itemId});
   return Number.isSafeInteger(value)&&value>0?value:null;
  }

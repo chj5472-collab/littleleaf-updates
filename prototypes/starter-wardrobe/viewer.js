@@ -8,22 +8,24 @@ const E=window.LeafEquipment;
 // Preview numbers only. The starter equipment model has no live balance values.
 function preview(mask,practice=false){
  const model=E.create({trial:true});
- for(const id of E.itemIds)if(id!==E.ids[0]||!practice)model.receive(id);
+ for(const id of E.allIds)if(id!==E.ids[0]||!practice)model.receive(id);
  model.select(mask);
  if(practice)model.grantOnce({slot:0,rewardKey:'story.knife',quantity:1});
  return model
 }
 const sandbox=preview(127);
-let premium=false,restoreGrade=false;
-const whole=()=>premium?16383:127;
+const names=['일반','고급','사냥'],flags=[1,129,16385];
+const gradeAt=(mask,bit)=>mask&(bit<<14)?2:mask&(bit<<7)?1:0;
+let tier=0,restoreGrade=0;
+const whole=()=>127*flags[tier];
 let lab=sandbox,restoreVisibility=true,practiceComplete=false,fromBag=false;
 const display={weaponVisible:true};
 function weaponPanel(){
  const practice=lab!==sandbox,iron=!!(state.mask&1);
  const {attackFlat,attackPct}=lab.getBonuses(0);
  const hidden=!display.weaponVisible;
- $('weaponName').textContent=(iron?(state.mask&128?'강철 사냥칼':'무쇠 단검'):E.defaultBlade.name)+(hidden?' · 숨김':'');
- $('power').textContent=fromBag&&!practice?'실험실 착용 외형':'무기 +'+attackFlat+' · 도감 14종 +'+attackPct+'%';
+ $('weaponName').textContent=(iron?G.items[gradeAt(state.mask,1)*7].name:E.defaultBlade.name)+(hidden?' · 숨김':'');
+ $('power').textContent=fromBag&&!practice?'실험실 착용 외형':'무기 +'+attackFlat+' · 도감 21종 +'+attackPct+'%';
  $('weapon').dataset.training=practice&&!practiceComplete?'waiting':'off';
  pressed($('hideWeapon'),hidden);
  $('hideWeapon').textContent=hidden?'무기 보이기':'무기 숨기기';
@@ -40,10 +42,10 @@ function toggleWeapon(){
 function togglePractice(){
  if(lab===sandbox){
   restoreVisibility=display.weaponVisible;display.weaponVisible=true;
-  restoreGrade=premium;premium=false;
-  lab=preview(state.mask&~129,true);practiceComplete=false;
+  restoreGrade=tier;tier=0;
+  lab=preview(state.mask&~16513,true);practiceComplete=false;
  }else{
-  lab=sandbox;premium=restoreGrade;display.weaponVisible=restoreVisibility;practiceComplete=false
+  lab=sandbox;tier=restoreGrade;display.weaponVisible=restoreVisibility;practiceComplete=false
  }
  state.mask=lab.visualMask();
  syncGear();paint();warm()
@@ -63,8 +65,8 @@ function syncGear(){
  let n=0;
  for(const b of all('.piece')){
   const bit=+b.dataset.bit,i=+b.dataset.index;
-  const item=(premium?G.campSlots:G.slots)[i],worn=!!(state.mask&bit);
-  const checked=worn&&premium===!!(state.mask&(bit<<7));
+  const item=G.items[tier*7+i],worn=!!(state.mask&bit);
+  const checked=worn&&tier===gradeAt(state.mask,bit);
   pressed(b,checked);n+=+worn;
   if(b.dataset.item!==item.name){
    b.dataset.item=item.name;
@@ -72,22 +74,23 @@ function syncGear(){
    icon.clearRect(0,0,96,96);G.icon(icon,item);
    b.querySelector('b').textContent=item.name;
   }
-  const alternate=premium?'일반':'고급';
-  b.querySelector('small').textContent=item.label+' · '+(worn&&!checked?alternate+' 착용 중':premium?'고급':'Lv.'+item.level);
+  const alternate=names[gradeAt(state.mask,bit)];
+  b.querySelector('small').textContent=item.label+' · '+(worn&&!checked?alternate+' 착용 중':tier===2?item.scene:tier===1?'고급':'Lv.'+item.level);
   b.title=item.name+(checked?' 해제':worn?' 교체':' 착용')
  }
  $('count').textContent=n+' / 7';
- pressed($('standard'),!premium);pressed($('premium'),premium);
- $('premium').disabled=lab!==sandbox;
- $('all').textContent=(premium?'고급':'일반')+' 전체 착용';
+ for(const [i,key] of ['standard','premium','hunting'].entries()){
+  pressed($(key),tier===i);$(key).disabled=i>0&&lab!==sandbox;
+ }
+ $('all').textContent=names[tier]+' 전체 착용';
  $('none').disabled=!n;$('all').disabled=state.mask===whole()||(lab!==sandbox&&!practiceComplete);
  weaponPanel();
 }
 function dress(mask,manualBit=0,copy=false){
  fromBag=copy;
  if(lab!==sandbox&&!practiceComplete){
-  if(manualBit===1 && (mask&1) && !(mask&128))practiceComplete=true;
-  else mask&=~129;
+  if(manualBit===1 && (mask&1) && !(mask&16512))practiceComplete=true;
+  else mask&=~16513;
  }
  lab.select(mask);state.mask=lab.visualMask();syncGear();paint()
 }
@@ -223,8 +226,8 @@ async function init(){
   const b=document.createElement('button');b.className='piece';b.dataset.bit=item.bit;b.dataset.index=i;
   b.innerHTML='<canvas width="96" height="96" aria-hidden="true"></canvas><span><small>'+item.label+' · Lv.'+item.level+'</small><b>'+item.name+'</b></span><span class="check"><svg><use href="#i-tick"/></svg></span>';
   b.onclick=()=>{
-   const bit=item.bit,clear=state.mask&~(bit|(bit<<7));
-   dress(b.getAttribute('aria-pressed')==='true'?clear:clear|bit|(premium?bit<<7:0),bit);warm()
+   const bit=item.bit,clear=state.mask&~(bit*16513);
+   dress(b.getAttribute('aria-pressed')==='true'?clear:clear|bit*flags[tier],bit);warm()
   };
   $('items').appendChild(b)
  });
@@ -235,8 +238,8 @@ async function init(){
  });
  const img=new Image();img.src=G.url('motions.webp');img.decode().then(()=>{thumbs=img;drawThumbs()}).catch(console.warn);
  all('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
- $('standard').onclick=()=>{premium=false;syncGear()};
- $('premium').onclick=()=>{premium=true;syncGear()};
+ for(const [i,key] of ['standard','premium','hunting'].entries())
+  $(key).onclick=()=>{tier=i;syncGear()};
  $('all').onclick=()=>{dress(whole());warm()};$('none').onclick=()=>{dress(0);warm()};
  $('flip').onclick=flip;$('compare').onclick=compare;$('bg').onclick=backdrop;
  $('cycle').onclick=autoPlay;
@@ -249,7 +252,7 @@ async function init(){
   if(lab!==sandbox)return;
   display.weaponVisible=true;
   if(state.compare)compare();
-  premium=!!(e.detail>>7);setView('both');dress(e.detail,0,true);warm()
+  tier=e.detail>>14?2:e.detail>>7?1:0;setView('both');dress(e.detail,0,true);warm()
  });
  $('help').onclick=()=>$('manual').showModal();
  $('manual').addEventListener('click',e=>{if(e.target===$('manual'))$('manual').close()});

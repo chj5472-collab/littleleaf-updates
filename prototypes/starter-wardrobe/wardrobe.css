@@ -263,7 +263,8 @@ dd{margin:0;text-align:right;color:#1e5638}
 #labPreview{width:100%;margin-top:8px}
 
 .grades{display:flex;gap:2px;margin-left:auto;background:#123528;border:1px solid #d0aa65;border-radius:6px;padding:2px}
-.grades button{color:#ffecc0;min-height:29px;padding:0 10px;border-radius:4px;font-size:14px}
+.titlebar:has(.grades){flex-wrap:wrap;row-gap:4px}
+.grades button{color:#ffecc0;min-height:29px;padding:0 7px;border-radius:4px;font-size:14px}
 .grades button[aria-pressed=true]{background:linear-gradient(#fff2c6,#e9b560);color:#482609;box-shadow:0 1px 2px #120c06}
 .grades button:disabled{opacity:.55}
 #labBag{overflow-y:auto;max-height:min(47vh,448px);overscroll-behavior:contain}

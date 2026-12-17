@@ -31,7 +31,17 @@ const campSlots=[
  ["숲길 망토",1292,737,201,184]
 ].map(([name,x,y,w,h],i)=>({...slots[i],name,level:null,camp:true,
  icon:[246+x-54-206*Math.floor(i/4)*4,y-736+Math.floor(i/4)*189,w,h]}));
-const items=[...slots,...campSlots];
+const huntSlots=[
+ ['자수정 송곳니','오염된 수정 동굴','타락한 수정방울'],
+ ['풀방울 새싹모자','베론의 농장','풀방울'],
+ ['바람잎 튜닉','바람이 머무는 숲','풀방울'],
+ ['잎새 덧댄 바지','작은 언덕','풀방울'],
+ ['비취 수련 장갑','레온의 수련장','풀방울'],
+ ['빨간갓 장화','햇살 버섯숲','버섯방울'],
+ ['별빛 수정 망토','별빛 수정숲','수정방울']
+].map(([name,scene,mob],i)=>({...slots[i],name,scene,mob,level:null,hunt:true,
+ icon:[i%4*128,Math.floor(i/4)*128,128,128]}));
+const items=[...slots,...campSlots,...huntSlots];
 const motions=[
  ['idle','대기',6,0,338,334,3,0],['walk','걷기',6,6,333,330,10,0],
  ['attack','기본 공격',7,12,310,310,9,3],['punch','정권지르기',6,19,333,332,9,3],
@@ -40,9 +50,9 @@ const motions=[
 const motionMap=Object.fromEntries(motions.map(m=>[m.id,m]));
 const canvas=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const url=path=>window.LeafPack?.[path]??path;
-let shop,camp,starting;
-const ready=()=>starting??=(async()=>{[shop,camp]=await Promise.all([load('shop.webp'),load('camp-atlas.webp')])})();
-function icon(g,item){let [x,y,w,h]=item.icon,z=Math.max(w,h);g.drawImage(item.camp?camp:shop,x,y,w,h,(1-w/z)*48,(1-h/z)*48,96*w/z,96*h/z)}
+let shop,camp,hunt,starting;
+const ready=()=>starting??=(async()=>{[shop,camp,hunt]=await Promise.all([load('shop.webp'),load('camp-atlas.webp'),load('hunt.webp')])})();
+function icon(g,item){let [x,y,w,h]=item.icon,z=Math.max(w,h);g.drawImage(item.hunt?hunt:item.camp?camp:shop,x,y,w,h,(1-w/z)*48,(1-h/z)*48,96*w/z,96*h/z)}
 // Keep two pairs of action sheets resident. Release superseded groups even during rapid scrubbing.
 const sheets=new Map(),pending=new Map(),frames=new Map(),current=new Set();
 function trim(){
@@ -88,8 +98,19 @@ function fabricPiece(g,shape,x,y,w,h,art=shop){
  g.save();g.clip(shape);g.drawImage(art,x-(art===camp?460:0),y-(art===camp?110:0),w,h,x,y,w,h);g.strokeStyle='#4c2818';g.lineWidth=3;g.stroke(shape);g.restore()
 }
 const tilts={idle:[0,0,0,0,0,0],walk:[.10,.09,.06,.10,.09,.06],attack:[.06,.14,.05,.11,.19,.1,.05],punch:[0,.12,.12,.18,.13,.06],rock:[0,.06,-.12,.24,.23,.05],jump:[.07,.13,.1,.1,.15,.08,.1],hit:[-.02,-.34,.24,.02]};
-function hat(g,info,behind,leather=false){
+function hat(g,info,behind,leather=false,sprout=false){
  const {hx,hy,u,m,k}=info;
+ if(sprout){
+  // The little lip is behind the fringe. The raised front clears the eyes.
+  g.save();g.translate(hx+1*u,hy+5*u);g.rotate(tilts[m][k]-.12);g.scale(u,u);
+  if(behind){
+   g.beginPath();g.ellipse(-3,-10,44,12,-.08,0,2*Math.PI);
+   g.fillStyle='#414421';g.fill();g.strokeStyle='#382321';g.lineWidth=2;g.stroke();
+  }else{
+   g.scale(-1,1);g.drawImage(hunt,128,0,128,128,-46,-66,92,70);
+  }
+  g.restore();return
+ }
  if(leather){
   // Front, lifted brim and feather follow the brow. Keep the rear behind the hair.
   g.save();g.translate(hx+3*u,hy+9*u);g.rotate(tilts[m][k]);g.scale(.414*u,.414*u);
@@ -115,7 +136,7 @@ function hat(g,info,behind,leather=false){
  g.restore()
 }
 // Mantle in local shoulder space. Layers of cloth follow a trailing arc with a scalloped lower edge.
-function cloak(g,o,forest=false){
+function cloak(g,o,forest=false,star=false){
  const {ax,ay,u,m,k,phase}=o;
  const pull={idle:0,walk:.52,attack:[.18,.56,.84,.96,.72,.5,.2][k],rock:[0,.25,.4,.96,.71,.32][k],jump:[.12,.2,.64,.91,.92,.75,.21][k],punch:[.1,.35,.7,.91,.64,.24][k],hit:[.15,.42,.55,.3][k]}[m];
  const lag=Math.sin(phase-.7);
@@ -124,7 +145,8 @@ function cloak(g,o,forest=false){
   const r=t**1.45,wind=2.6+4*pull;
   let x=6-((19+pull*30)*r+9*t)+(v-.48)*(24+28*t)+wind*r*Math.sin(phase-3*t+.4*v);
   let y=2+(75-pull*20)*t+4*(v-.5)+t*(2+pull*5)*Math.cos(phase-4.5*t+v*2)-3*r*lag*pull;
-  if(forest)y+=t**8*(1.5*Math.sin(v*14)-1.1);
+  if(star)y+=t**7*(3.2*Math.cos(v*18)-3);
+  else if(forest)y+=t**8*(1.5*Math.sin(v*14)-1.1);
   else y+=t**8*(1.1*Math.sin(v*32)+1.85*Math.sin(v*16)+1.2*Math.sin(v*85));
   return [x,y]
  };
@@ -136,7 +158,18 @@ function cloak(g,o,forest=false){
   for(let i=1;i<=18;i++)pts.push(...curve(t,r-(r-l)*i/18));
   path(g,pts,tone,border?ink:null,border)
  }
- if(forest){
+ if(star){
+  panel(0,1,0,1,'#162154',2.8);
+  panel(.02,.98,0,.977,'#224695');panel(.08,.42,0,.968,'#386cc2');
+  panel(.14,.26,.15,.945,'#5c91e7');panel(.36,.54,.04,.956,'#172f79');
+  panel(.57,.80,.03,.946,'#4883d1');panel(.66,.75,.21,.96,'#77b0ff');
+  panel(.85,.90,.23,.927,'#142354');panel(.02,.98,.903,.95,'#a8f8ff');
+  panel(.02,.98,.846,.867,'#5ed6ff');panel(.036,.067,.035,.91,'#94e9ff');
+  for(const v of [.20,.47,.74]){
+   const [x,y]=curve(.76,v);
+   path(g,[x,y-4,x+2,y,x,y+4,x-2,y],'#d7ffff','#2182b6',.8);
+  }
+ }else if(forest){
   panel(0,1,0,1,'#242219',2.8);
   panel(.016,.98,0,.979,'#383925');panel(.03,.82,0,.962,'#52532b');
   panel(.08,.36,.02,.965,'#67672f');panel(.20,.29,.07,.96,'#81813a');
@@ -164,7 +197,7 @@ function cloak(g,o,forest=false){
  g.restore()
 }
 // Trim in local joint coordinates, clipped to the visible material by both renderers.
-function trimPiece(g,tag,x,y,rad,scale){
+function trimPiece(g,tag,x,y,rad,scale,wild=false){
  g.save();g.translate(x,y);g.rotate(rad);g.scale(scale,scale);
  const strap=(y,w,h)=>{
   stroke(g,[-17,y,0,y+1,17,y],'#3e1f17',h+2);
@@ -174,7 +207,34 @@ function trimPiece(g,tag,x,y,rad,scale){
   g.strokeStyle='#edac42';g.lineWidth=1.6;g.strokeRect(-w/2,y-h/2+.5,w,h);
   stroke(g,[-w/2,y-.1,0,y-.1],'#ffe398',1.2)
  };
- if(tag===8){
+ if(wild){
+  if(tag===8){
+   path(g,[-8,2,-6,-4,1,-11,8,-3,6,4,0,10,-5,7],'#9cb535','#384321',1.7);
+   path(g,[-6,1,1,-9,0,4,-3,6],'#dbde50');
+   stroke(g,[-1,8,1,-5],'#5d761a',1.4);
+   stroke(g,[0,2,5,-2],'#5d761a',1);
+  }else if(tag===32){
+   path(g,[-17,-7,18,-7,16,6,9,9,3,6,-4,10,-10,7,-17,8],'#c33524','#5e231d',1.6);
+   stroke(g,[-17,6,-10,5,-5,8,3,4,9,7,17,4],'#ffe7b6',3.3);
+   for(const [a,b] of [[-13,0],[-4,-3],[5,0],[13,-4]]){
+    g.beginPath();g.arc(a,b,2.7,0,2*Math.PI);g.fillStyle='#fff0cd';g.fill();
+   }
+   g.translate(2,0);strap(17,10,6);
+  }else if(tag===16){
+   strap(-5,7,5);
+   for(const j of [-6,-1,4]){
+    path(g,[j-2,-1,j+1,-2,j+3,1,j+2,7,j-2,6],'#658135','#393723',1);
+    stroke(g,[j-1,0,j+1,0,j+1,3],'#d1e271',1.25);
+   }
+  }else if(tag===4){
+   path(g,[-22,-12,19,-14,16,-2,6,5,-5,7,-21,1],'#278689','#133b39',1.6);
+   stroke(g,[-20,-2,-6,4,6,2,18,-7],'#ffce5c',2.1);
+   stroke(g,[-15,15,4,2,20,-5],'#7a4121',4);
+   stroke(g,[-15,14,4,1,20,-6],'#ffca4e',2);
+   path(g,[-3,1,-6,-5,-5,-10,-1,-8,1,-4,4,-9,10,-10,8,-5,1,1],'#ffc946','#73421c',1.3);
+   stroke(g,[1,-1,6,-7],'#fff5a7',1.4);
+  }
+ }else if(tag===8){
   stroke(g,[-17,0,17,0],'#42251b',9);
   stroke(g,[-17,0,17,0],'#91502d',6);
   path(g,[-9,-2,-7,-8,1,-11,8,-8,10,-1,7,7,1,10,-6,7],'#874222','#452316',1.7);
@@ -200,7 +260,7 @@ function trimPiece(g,tag,x,y,rad,scale){
  }
  g.restore()
 }
-function clasp(g,o,forest=false){
+function clasp(g,o,forest=false,star=false){
  const {ax,ay,u,m,k}=o;
  g.save();g.translate(ax+9*u,ay-2*u);g.rotate(tilts[m][k]*.62);
  const [dx,dy,s]=({
@@ -210,15 +270,38 @@ function clasp(g,o,forest=false){
   'jump1':[-5,-2,.92],'jump4':[-4,-2,.92],'jump5':[-5,-1,.87],
   'hit0':[-6,-2,1],'hit1':[-1,-1,.96],'hit2':[-7,-2,.95],'hit3':[-5,-2,.94]
  })[m+k]||[-2,-1,1];g.translate(dx*u,dy*u);g.scale(.413*u*s,.404*u*s);
- if(forest){
+ if(star){
+  g.translate(-3,8);g.scale(.94,.89);
+  path(g,[-59,14,-61,-6,-41,-15,-9,-4,18,-3,51,-11,57,1,30,15,4,19,-26,14,-46,34,-61,35],'#25478b','#172246',4);
+  stroke(g,[-54,-4,-26,3,7,11,31,6,52,-3],'#85f1ff',5);
+  stroke(g,[-57,26,-38,14,-15,7,13,12,48,6],'#f9c14f',4);
+  path(g,[21,-6,38,9,21,28,4,9],'#ffcc52','#542f1b',3);
+  path(g,[21,0,31,9,21,21,11,9],'#1ec4d1','#195d7c',2);
+  path(g,[21,1,21,9,12,9],'#e6ffff');
+ }else if(forest){
   g.translate(-589,-309);fabricPiece(g,leafPin,522,303,141,81,camp)
  }else{g.translate(-588,-311);fabricPiece(g,collar,533,308,124,86)}
  g.restore()
 }
 // Short broad iron blade local to the per-frame handle. The grip belongs to the source hand.
-function knife(g,o,steel=false){
+function knife(g,o,steel=false,crystal=false){
  let [x,y,a,L]=o.guard;
  g.save();g.translate(x/2,y/2);g.rotate(a);g.scale(L/64,L/64);
+ if(crystal){
+  path(g,[-1,-8,10,-11,28,-8,50,0,29,8,9,11,-1,8],'#64258f','#371b35',2.5);
+  path(g,[3,-7,10,-10,30,-6,48,0,27,-1,10,-3],'#a24cdc');
+  path(g,[3,-6,10,-10,14,-5,10,-1],'#fff1ff');
+  path(g,[10,-10,28,-7,35,-4,17,-5],'#ecc1ff');
+  path(g,[28,-1,48,0,20,6,10,3],'#3d245f');
+  path(g,[10,2,19,5,10,10,3,7],'#a55cee');
+  path(g,[10,10,22,5,46,0,29,7],'#dc91ff');
+  stroke(g,[5,0,17,-1,43,0],'#ff65d2',1.7);
+  path(g,[-4,-3,-7,-12,-4,-17,1,-13,4,-6,4,6,1,13,-4,17,-7,12,-4,3],'#c57221','#491e26',2);
+  stroke(g,[-4,-15,0,-11,3,0,-1,12,-4,14],'#ffda66',2.4);
+  path(g,[-6,0,0,-6,7,0,0,6],'#fb4e82','#66223a',1.5);
+  stroke(g,[-3,0,0,-3,2,-1],'#ffe8ad',1.6);
+  g.restore();return
+ }
  if(steel){
   path(g,[0,-9,25,-9,35,-7,49,-5,44,0,35,5,23,9,0,9],'#918b90','#301e1a',2.3);
   path(g,[2,-8,25,-8,45,-5,27,-1,2,0],'#fff6e3');
@@ -258,6 +341,13 @@ const buildRamps=colors=>colors.map(p=>p.length?Array.from({length:256},(_,i)=>{
  const n=i/64,j=Math.floor(n);return p[j].map((v,c)=>Math.round(v+(n-j)*(p[j+1][c]-v)))
 }):null);
 const ramps=buildRamps(palettes),campRamps=buildRamps(leather);
+const huntRamps=buildRamps([
+ [],[[27,29,22],[49,61,27],[79,93,42],[129,142,56],[185,192,96]],
+ [[60,19,24],[101,37,29],[154,59,31],[199,82,38],[255,180,75]],
+ [[54,30,24],[86,42,30],[139,65,37],[177,93,44],[240,159,81]],
+ [[15,41,44],[17,78,77],[24,123,118],[55,170,160],[149,227,201]],
+ [[15,25,57],[20,47,109],[41,87,166],[76,143,224],[162,231,255]]
+]);
 // Each zone keeps the original highlights, edge alpha and occlusion by hands / blade.
 // Legacy field sheets contain a crossguard even on the blade-free frame.
 // Only the temporary render buffer is changed. Empty-handed story art skips this pass.
@@ -362,7 +452,7 @@ function drawStoryFrame(g,frame){
 }
 
 function outfit(g,rec,o,mask,hidden=false){
- const {w,h,data}=rec,{k,boots,u}=o,high=mask&(mask>>7);
+ const {w,h,data}=rec,{k,boots,u}=o,high=mask&(mask>>7),wild=mask&(mask>>14);
  const sample=i=>{
   source.clearRect(0,0,w,h);source.drawImage(data[i],w*k,0,w,h,0,0,w,h);
   return source.getImageData(0,0,w,h)
@@ -371,7 +461,7 @@ function outfit(g,rec,o,mask,hidden=false){
  const z=mask&56?sample(3).data:null,t=mask&4?sample(2).data:null;
  if(hidden)coverLegacyGrip(p,w,h,o,z);
  const parts=[null,mask&8?g.createImageData(w,h):null,mask&32?g.createImageData(w,h):null,
-  high&16?g.createImageData(w,h):null,high&4?g.createImageData(w,h):null];
+  (high|wild)&16?g.createImageData(w,h):null,(high|wild)&4?g.createImageData(w,h):null];
  const grade=[0,8,32,16,4];
  for(let i=0;i<p.length;i+=4){
   if(!p[i+3])continue;
@@ -379,7 +469,7 @@ function outfit(g,rec,o,mask,hidden=false){
   if(t&&t[i+3]){id=4;v=Math.min(255,Math.max(0,(.44*t[i]+.56*t[i+1]-39)*1.77))}
   else if(!id||id>3||!(mask&(4<<id)))continue;
   if(id===3&&z[i+2])v=Math.max(32,v-45);
-  let col=(high&grade[id]?campRamps:ramps)[id][v|0];p[i]=col[0];p[i+1]=col[1];p[i+2]=col[2];
+  let col=(wild&grade[id]?huntRamps:high&grade[id]?campRamps:ramps)[id][v|0];p[i]=col[0];p[i+1]=col[1];p[i+2]=col[2];
   if(parts[id])parts[id].data[i+3]=p[i+3]
  }
 
@@ -391,14 +481,14 @@ function outfit(g,rec,o,mask,hidden=false){
   const b=decor.getContext('2d');b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,400,400);b.scale(2,2);
   if(id===4){
    const [x,y,a]=o.shoulder;
-   trimPiece(b,4,x,y,a*Math.PI/180,u)
+   trimPiece(b,4,x,y,a*Math.PI/180,u,wild&4)
   }else if(id===3){
    const [x,y,a]=o.guard;
-   trimPiece(b,16,x/2-7*u*Math.cos(a),y/2-7*u*Math.sin(a),a-.52,u);
+   trimPiece(b,16,x/2-7*u*Math.cos(a),y/2-7*u*Math.sin(a),a-.52,u,wild&16);
   }else for(let f=1;f>=0;f--){
    let [tx,ty,deg]=boots.slice(f*3,f*3+3);
    b.save();b.translate(tx,ty);b.rotate(-deg*Math.PI/180);b.scale(u,u);
-   if(high&grade[id])trimPiece(b,grade[id],0,id===1?-10:0,0,1);
+   if((high|wild)&grade[id])trimPiece(b,grade[id],0,id===1?-10:0,0,1,wild&grade[id]);
    else if(id===1){
     b.rotate(f?.08:-.09);path(b,[-6,-14,7,-15,8,-3,-5,-2],'#d9a068','#6f3622',1.6);
     b.setLineDash([1.7,1.6]);b.strokeStyle='#794424';b.lineWidth=.9;b.strokeRect(-4.5,-13,10.5,9.2)
@@ -422,35 +512,35 @@ function infoFor(sex,m,k){
 }
 function sprite(sex,m,k,mask,frame={}){
  const {weaponVisible}=window.LeafEquipment.appearance(mask,frame);
- const high=mask&(mask>>7)&127;
- const key=sex+'/'+m,id=key+'/'+k+'/'+(weaponVisible?mask:'hidden-'+(mask&~129));
+ const high=mask&(mask>>7)&127,wild=mask&(mask>>14)&127;
+ const key=sex+'/'+m,id=key+'/'+k+'/'+(weaponVisible?mask:'hidden-'+(mask&~16513));
  if(frames.has(id)){let c=frames.get(id);frames.delete(id);frames.set(id,c);return c}
  const rec=sheets.get(key);if(!rec||!shop)return;
  const {w,h,base,data}=rec;
  const c=canvas(560,520),g=c.getContext('2d'),o=infoFor(sex,m,k);
  g.translate(280-w/2,472-base);
  g.lineJoin='round';g.save();g.scale(2,2);
- if(mask&64)cloak(g,o,high&64);
- if(mask&2)hat(g,o,true,high&2);
+ if(mask&64)cloak(g,o,high&64,wild&64);
+ if(mask&2)hat(g,o,true,high&2,wild&2);
  g.restore();
  let body;
  if((mask&60)||!weaponVisible){
   body=layer;
   const ctx=body.getContext('2d');outfit(ctx,rec,o,mask,!weaponVisible);
-  if(!weaponVisible)closeFist(ctx,o,!!(mask&16),high&16);
+  if(!weaponVisible)closeFist(ctx,o,!!(mask&16),(high|wild)&16);
   g.drawImage(body,0,0,w,h,0,0,w,h)
  }
  else g.drawImage(data[mask&1],w*k,0,w,h,0,0,w,h);
  g.scale(2,2);
- if(mask&64)clasp(g,o,high&64);
- if(mask&2)hat(g,o,false,high&2);
+ if(mask&64)clasp(g,o,high&64,wild&64);
+ if(mask&2)hat(g,o,false,high&2,wild&2);
  // The stone / throwing hand passes in front of the rear brim.
  if((mask&2)&&m==='rock'&&k===2){
   g.save();g.beginPath();g.ellipse(41,68,15,14,0,0,Math.PI*2);g.clip();
   if(body)g.drawImage(body,0,0,w,h,0,0,w/2,h/2);else g.drawImage(data[mask&1],w*k,0,w,h,0,0,w/2,h/2);
   g.restore()
  }
- if(weaponVisible&&(mask&1))knife(g,o,high&1);
+ if(weaponVisible&&(mask&1))knife(g,o,high&1,wild&1);
  frames.set(id,c);trim();return c
 }
 function draw(g,sex,m,k,mask,x,y,height,dir=1,frame={}){
@@ -458,7 +548,7 @@ function draw(g,sex,m,k,mask,x,y,height,dir=1,frame={}){
  const s=height/motionMap[m][sex];g.save();g.translate(x,y);g.scale(s*dir,s);
  g.drawImage(c,-280,-472);g.restore();return true
 }
-return Object.freeze({discard(){sheets.clear();frames.clear()},ready,prepare,sprite,draw,drawStoryFrame,slots,campSlots,items,motions,icon,infoFor,url})
+return Object.freeze({discard(){sheets.clear();frames.clear()},ready,prepare,sprite,draw,drawStoryFrame,slots,campSlots,huntSlots,items,motions,icon,infoFor,url})
 })();
 
   return window.LeafGear;
@@ -479,8 +569,9 @@ return Object.freeze({discard(){sheets.clear();frames.clear()},ready,prepare,spr
   async function load(path){
    check();
    const img=new Image();
-   if(path==='shop.webp'||path==='camp-atlas.webp'){
-    const high=mask>>7,needed=(path==='shop.webp'?~high:high)&mask&66;
+   if(path==='shop.webp'||path==='camp-atlas.webp'||path==='hunt.webp'){
+    const high=mask>>7,wild=mask>>14;
+    const needed=path==='hunt.webp'?wild&mask&2:(path==='shop.webp'?~high:high)&~wild&mask&66;
     if(!needed)return true;
     img.src='gear/'+(path==='shop.webp'?'village.webp':path);
    }else{

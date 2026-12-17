@@ -78,7 +78,11 @@ test('O shows seven pieces alongside the native practice buttons and never advan
  for(const id of ['farm','gear']){
   c.p.story={id,status:'active',count:0};const before=JSON.stringify(c.p);
   c.refreshCharacter();assert.equal(details.querySelectorAll('.ll-spot').length,7);
-  click(details,'고급');await click(details,'모두 입기');
+  click(details,'사냥');await click(details,'모두 입기');
+  assert.equal(c.mask,127*16385);
+  click(details,'고급');await details.querySelector('.ll-piece').onclick();
+  assert.equal(c.mask,127*16385-16384+128);
+  await click(details,'모두 입기');
   assert.equal(c.mask,16383);assert.equal(details.querySelectorAll('.ll-piece').length,7);
   click(details,'일반');await details.querySelector('.ll-piece').onclick();
   assert.equal(c.mask,16383-128);await click(details,'모두 벗기');assert.equal(c.mask,0);
@@ -118,7 +122,12 @@ test('only the existing Duncan lesson button equips the granted UID, the seven a
 });
 test('I shows real inventory and collection without claiming pending items or changing the potion lesson',async()=>{
  const {c,bag,click}=setup();c.menuOpen='inventory';c.refreshInventory();
- click(bag,'장비 도감 열기');assert.equal(bag.querySelectorAll('.ll-cell').length,14);
+ click(bag,'장비 도감 열기');assert.equal(bag.querySelectorAll('.ll-cell').length,21);
+ assert.equal(bag.querySelectorAll('.ll-book-group').length,3);
+ const fang=bag.querySelectorAll('.ll-cell')[14];assert.equal(fang.title,'자수정 송곳니');
+ fang.onclick();assert.match(bag.querySelector('.ll-source').textContent,/타락한 수정방울.*100%/);
+ await click(bag,'입어보기');assert.equal(c.mask,16385);assert.equal(c.p.gear,undefined);
+ bag.querySelectorAll('.ll-cell')[0].onclick();
  await click(bag,'입어보기');assert.equal(c.p.gear,undefined);assert.equal(c.mask,1);
  c.p.gear={version:1,inventory:[{uid:'a',itemId:'farm_pants',enhance:2},
   {uid:'b',itemId:'forest_cloak',pending:true},{uid:'a',itemId:'farm_pants'}],
@@ -126,7 +135,7 @@ test('I shows real inventory and collection without claiming pending items or ch
  const before=JSON.stringify(c.p);
  click(bag,'장비');assert.equal(bag.querySelectorAll('.ll-cell').length,1);
  assert.match(bag.querySelector('.ll-cell')['aria-label'],/착용 중/);
- click(bag,'장비 도감');assert.equal(bag.querySelectorAll('.ll-locked').length,12);
+ click(bag,'장비 도감');assert.equal(bag.querySelectorAll('.ll-locked').length,19);
  assert.equal(JSON.stringify(c.p),before);
  c.p.story={id:'heal'};c.p.potions=1;
  click(bag,'장비');assert.ok(bag.querySelector('.leaf-focus'));

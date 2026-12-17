@@ -118,8 +118,9 @@ function parts(){
  assert.deepEqual([...catalog.matchAll(/\['(\w+)',/g)].map(m=>m[1]),equipment.slots);
  return ['window.PrologueParts=(()=>{',"'use strict';",catalog,
   'const ids=Object.freeze('+JSON.stringify(equipment.ids)+'),knife=ids[0];',
-  'const campIds=Object.freeze('+JSON.stringify(equipment.campIds)+');',policy.trim(),
-  `let shop,camp;
+  'const campIds=Object.freeze('+JSON.stringify(equipment.campIds)+');',
+  'const huntIds=Object.freeze('+JSON.stringify(equipment.huntIds)+');',policy.trim(),
+  `let shop,camp,hunt;
 function hatImage(path='village.webp'){
  if(!shop){shop=new Image();shop.src=path}
  return shop;
@@ -128,11 +129,15 @@ function campImage(path='camp-atlas.webp'){
  if(!camp){camp=new Image();camp.src=path}
  return camp;
 }
-function release(){shop=camp=null}
-async function ready(){await Promise.all([hatImage().decode(),campImage().decode()])}`,
+function huntImage(path='hunt.webp'){
+ if(!hunt){hunt=new Image();hunt.src=path}
+ return hunt;
+}
+function release(){shop=camp=hunt=null}
+async function ready(){await Promise.all([hatImage().decode(),campImage().decode(),huntImage().decode()])}`,
   section('const ink=','function clasp('),section('const palettes=','// Each zone'),
   draw.replace('window.LeafEquipment.appearance(','appearance('),
-  'return Object.freeze({ids,campIds,slots,campSlots,lookFor,appearance,ready,hatImage,campImage,release,hat,cloak,ramps,campRamps,trimPiece,drawStoryFrame});})();'].join('\n');
+  'return Object.freeze({ids,campIds,huntIds,slots,campSlots,huntSlots,lookFor,appearance,ready,hatImage,campImage,huntImage,release,hat,cloak,ramps,campRamps,huntRamps,trimPiece,drawStoryFrame});})();'].join('\n');
 }
 async function output(){
  const {tables,report}=await build();

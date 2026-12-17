@@ -6,7 +6,7 @@ const read = file => fs.readFileSync(path.join(__dirname, file));
 const text = file => read(file).toString('utf8');
 const image = file => 'data:image/' + path.extname(file).slice(1) + ';base64,' + read(file).toString('base64');
 const pack = {};
-for (const key of ['shop.webp', 'camp-atlas.webp', 'motions.webp']) pack[key] = image(key);
+for (const key of ['shop.webp', 'camp-atlas.webp', 'hunt.webp', 'motions.webp']) pack[key] = image(key);
 for (const sex of ['male','female']) {
   for (const pose of ['idle','walk','attack','punch','rock','jump','hit']) {
     for (const suffix of ['.webp','-base.webp','-cloth.webp','-zones.png']) {

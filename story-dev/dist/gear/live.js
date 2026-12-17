@@ -3,15 +3,26 @@
 'use strict';
 window.LeafGearUI=(()=>{
  const field=window.LeafFieldPreview,parts=window.PrologueParts;
- const ids=[...parts.ids,...parts.campIds],items=[...parts.slots,...parts.campSlots];
- const prices=[12,5,8,8,6,6,9,24,10,16,16,12,12,18];
- const shopName=i=>i<7?'던컨의 대장간':'모닥불 야영지';
- const grade=i=>i<7?'일반':'고급';
- const effect=i=>i%7===0?'공격력 +'+(i===0?4:6):i%7===4?'공격력 +'+(i>=7?2:1)+'%':i%7===5?'보행 +'+(i>=7?2:1)+'%':'추가 효과 없음';
- const at=(mask,i)=>mask&(1<<i)?i+(mask&(128<<i)?7:0):-1;
+ const ids=window.LeafEquipment.allIds,items=[...parts.slots,...parts.campSlots,...parts.huntSlots];
+ const routes=new Map(window.LeafEquipment.huntDrops().map(r=>[r.itemId,r]));
+ const grades=['일반','고급','사냥'],flags=[1,129,16385];
+ const rate=i=>Math.round(routes.get(ids[i]).chance*100)+'%';
+ const prices=[12,5,8,8,6,6,9,48,10,16,16,24,24,18];
+ const shopName=i=>i<7?'던컨의 대장간':i<14?'모닥불 야영지':items[i].scene;
+ const grade=i=>grades[Math.floor(i/7)];
+ const effect=i=>{
+  const percent=grade(i)==='고급'?2:1;
+  switch(i%7){
+   case 0:return '공격력 +'+(i===0?4:6);
+   case 4:return '공격력 +'+percent+'%';
+   case 5:return '보행 +'+percent+'%';
+   default:return '추가 효과 없음';
+  }
+ };
+ const at=(mask,i)=>mask&(1<<i)?i+(mask&(16384<<i)?14:mask&(128<<i)?7:0):-1;
  function change(mask,index){
-  const i=index%7,rest=mask&~(129<<i);
-  return at(mask,i)===index?rest:rest|((index>=7?129:1)<<i);
+  const i=index%7,rest=mask&~(16513<<i);
+  return at(mask,i)===index?rest:rest|(flags[Math.floor(index/7)]<<i);
  }
  const training=()=>p.story?.id==='knife'&&p.story.status==='active'&&!p.story.count;
  function read(player){
@@ -37,7 +48,14 @@ window.LeafGearUI=(()=>{
  };
  function glyph(i){
   const art=el('i','ll-icon');art.setAttribute('aria-hidden','true');
-  art.style.backgroundPosition=(i%7)*100/6+'% '+Math.floor(i/7)*50+'%';return art
+  if(i>=14&&i<=21){
+   const tile=i-14;art.classList.add('ll-hunt-icon');
+   art.style.backgroundPosition=(tile%4)*100/3+'% '+Math.floor(tile/4)*100+'%';
+  }else{
+   const tile=i>=22?i-8:i;
+   art.style.backgroundPosition=(tile%7)*100/6+'% '+Math.floor(tile/7)*50+'%';
+  }
+  return art
  }
  function pressed(button,state){button.setAttribute('aria-pressed',String(state))}
  function head(icon,title,note){
@@ -51,7 +69,7 @@ window.LeafGearUI=(()=>{
   if(integrated&&(open||p.gear))StoryLedger.connect({bind},p,activeCharacterSlot,custom.gender);
   return same(binding)?binding.host:null;
  }
- // ① may explicitly supply a character-scoped adapter. Nothing attaches itself.
+ // ① supplies the active character's adapter via StoryLedger.connect.
  function bind(host){
   if(!host||host.player!==p||host.slot!==activeCharacterSlot||!Number.isInteger(host.slot))
    throw Error('다른 캐릭터의 장비 연결입니다.');
@@ -146,7 +164,7 @@ window.LeafGearUI=(()=>{
   report(ok?'':'처리할 수 없어요. 코인과 가방, 착용 상태를 확인하세요.');
  }
  function heading(){
-  return head(14,custom.name||'모험가','Lv. '+p.level+' · '+(state().preview?'외형 시험':'현재 장비'));
+  return head(22,custom.name||'모험가','Lv. '+p.level+' · '+(state().preview?'외형 시험':'현재 장비'));
  }
  // Enrich the native O window only after the existing lesson has decorated it.
  let choice=null;
@@ -158,9 +176,9 @@ window.LeafGearUI=(()=>{
   const look=state(),board=el('div','ll-board'),hero=el('section','ll-profile'),side=el('section','ll-closet');
   const vista=el('div','ll-vista');
   vista.append(portrait());
-  const selection=same(choice)?choice:(choice={...owner(),tier:look.mask>>7?1:0});
+  const selection=same(choice)?choice:(choice={...owner(),tier:look.mask>>14?2:look.mask>>7?1:0});
   const controls=el('div','ll-controls');
-  for(const [tier,name] of ['일반','고급'].entries()){
+  for(const [tier,name] of grades.entries()){
    const tab=btn(name,()=>{selection.tier=tier;refreshCharacter()});
    pressed(tab,tier===selection.tier);controls.append(tab);
   }
@@ -168,7 +186,7 @@ window.LeafGearUI=(()=>{
   hero.append(heading(),vista,controls);
   if(lesson)hero.append(el('p','ll-training','연습 장비 · '+lesson));
   const rows=el('div','ll-pieces');
-  const menu=selection.tier?7:0;
+  const menu=selection.tier*7;
   for(let j=0;j<7;j++){
    const i=menu+j,shown=at(look.mask,j);
    const b=btn('',()=>fit(change(state().mask,i)),'ll-piece');
@@ -176,10 +194,10 @@ window.LeafGearUI=(()=>{
    const text=i===shown?'벗기':shown<0?'입기':'교체';
    b.append(glyph(i),el('small','',items[i].label),el('strong','',items[i].name),el('span','',text));
    const before=shown<0?(j===0?'낡은 단검':'기본 복장'):items[shown].name;
-   b.title=before+' → '+(shown===i?'기본 모습':items[i].name);
+   b.title=before+' → '+(shown===i?'기본 모습':items[i].name)+(menu===14?' · '+items[i].scene+' · '+items[i].mob:'');
    b.setAttribute('aria-label',items[i].name+' '+text+' · 현재 '+before);
    rows.append(b);
-   const slot=btn('',()=>{selection.tier=shown>=0?+(shown>=7):selection.tier;
+   const slot=btn('',()=>{selection.tier=shown>=0?Math.floor(shown/7):selection.tier;
     if(shown>=0)fit(change(state().mask,shown));else rows.children[j].focus()},'ll-spot');
    slot.dataset.part=String(j);
    if(shown>=0)slot.append(glyph(shown));
@@ -189,11 +207,12 @@ window.LeafGearUI=(()=>{
    vista.append(slot);
   }
   const actions=el('div','ll-controls');
-  const all=btn('모두 입기',()=>fit(menu?16383:127),'ll-button ll-main');
+  const all=btn('모두 입기',()=>fit(127*flags[selection.tier]),'ll-button ll-main');
   const none=btn('모두 벗기',()=>fit(0));
   all.disabled=none.disabled=!field.eligible();
   actions.append(all,none,undo());
-  side.append(head(15,grade(menu)+' 장비','외형 미리보기 · 7부위'),rows,actions);
+  side.append(head(menu===14?21:23,grade(menu)+' 장비','외형 미리보기 · 7부위'),rows,actions);
+  if(menu===14)side.append(el('small','ll-source','획득처는 장비 도감에서 확인하세요. 사냥 전용 7종은 아직 드롭되지 않아요.'));
   board.append(hero,side);
   grid.replaceWith(board);
   details.append(notice());
@@ -215,28 +234,34 @@ window.LeafGearUI=(()=>{
   };
   const cost=i=>price(i)==null?'판매 준비 중':price(i)+' 코인';
   const rows=mode==='bag'?bag.map(r=>({...r,key:r.uid})):
-   ids.map((id,i)=>({i,key:id})).filter(r=>gallery||((r.i>=7)===(mode==='camp')));
+   ids.map((id,i)=>({i,key:id})).filter(r=>gallery||Math.floor(r.i/7)===(mode==='camp'?1:0));
   if(shop&&host){
    for(const r of bag){
-    if(!r.worn&&r.uid!==p.story?.knifeUid&&!rows.some(x=>x.i===r.i))
+    if(r.i<14&&!r.worn&&r.uid!==p.story?.knifeUid&&!rows.some(x=>x.i===r.i))
      rows.push({i:r.i,key:ids[r.i],resale:true});
    }
   }
   const selected=pick(mode,rows),box=el('div','ll-catalog'),left=el('section','ll-rack');
   const title=gallery?'장비 도감':shop?shopName(rows[0].i):'보유 장비';
-  left.append(head(gallery?15:14,title,gallery?book.size+' / 14':shop?coins.toLocaleString('ko-KR')+' 코인':rows.length+'개'));
+  left.append(head(gallery?23:22,title,gallery?book.size+' / '+ids.length:shop?coins.toLocaleString('ko-KR')+' 코인':rows.length+'개'));
   if(shop||mode==='bag'){
    const waiting=p.gear?.inventory?.filter?.(x=>x?.pending).length||0;
    left.append(el('small','','가방 '+bag.length+' / 14'+(waiting?' · 판매 시 대기 장비 '+waiting+'개부터 수령':'')));
   }
   if(!selected){
-   left.append(el('p','ll-empty','아직 보유한 장비가 없어요. 도감에서 14종을 입어볼 수 있어요.'),
+   left.append(el('p','ll-empty','아직 보유한 장비가 없어요. 도감에서 21종을 입어볼 수 있어요.'),
     btn('장비 도감 열기',()=>{inventoryTab='도감';refreshInventory()}));
    root.append(left);return;
   }
-  const grid=el('div','ll-grid');
+  const grid=el('div',gallery?'ll-grid ll-book':'ll-grid');
   for(const row of rows){
    const {i}=row,registered=book.has(ids[i]);
+   if(gallery&&i%7===0){
+    const source=el('div','ll-book-group'),n=ids.slice(i,i+7).filter(id=>book.has(id)).length;
+    if(i===14)source.append(glyph(21));
+    source.append(el('strong','',i===14?'사냥 전용 · 미리보기':grade(i)+' · '+shopName(i)),el('span','',n+' / 7'));
+    grid.append(source);
+   }
    const b=btn('',()=>{
     selection={...owner(),mode,key:row.key};
     const scroll=grid.scrollTop;
@@ -252,8 +277,9 @@ window.LeafGearUI=(()=>{
   }
   left.append(grid);
   if(gallery){
-   const n=book.size,level=Math.floor(n/7);
-   left.append(el('p','ll-progress','도감 · 공격력 +'+level+'%'+(n<14?'　다음 단계까지 '+(7-n%7)+'종':'')));
+   const n=book.size,level=window.LeafEquipment.milestone(n);
+   const progress=n===14?'　사냥 7종은 미리보기만 가능':n<ids.length?'　다음 단계까지 '+(7-n%7)+'종':'';
+   left.append(el('p','ll-progress','도감 · 공격력 +'+level+'%'+progress));
   }
   const {i,uid,worn,level}=selected,part=i%7,shown=at(state().mask,part);
   const side=el('section','ll-item');
@@ -261,14 +287,18 @@ window.LeafGearUI=(()=>{
   const figures=el('div','ll-compare');
   const before=shown>=0?items[shown].name:part===0?'낡은 단검':'기본 복장';
   figures.append(el('strong','',items[i].label+' · '+shopName(i)),el('span','','표시 중　'+before),
-   el('span','','착용 효과　'+effect(i)),el('small','',shop?(selected.resale?'보유 장비 판매':(host?'가격　':'시험 가격　')+cost(i)):book.has(ids[i])?'도감 등록 완료':'도감 미등록'));
+   el('span','',(i>=14?'시험 효과　':'착용 효과　')+effect(i)),el('small','',shop?(selected.resale?'보유 장비 판매':(host?'가격　':'시험 가격　')+cost(i)):book.has(ids[i])?'도감 등록 완료':'도감 미등록'));
+  if(i>=14){
+   figures.append(el('strong','ll-source',items[i].mob+' · 시험 확률 '+rate(i)),
+    el('small','','사냥 전용 · 실제 드롭 준비 중'));
+  }
   if(shown>=0&&shown!==i)figures.append(el('small','','비교　'+effect(shown)+' → '+effect(i)));
   if(i===0){
    if(shop&&!p.gear?.claimed?.['story.knife'])
     figures.append(el('small','','던컨의 단검 수업을 수락하면 무쇠 단검을 받아요.'));
    if(uid&&(!host||training()))figures.append(el('small','','실제 착용과 해제는 장비창 위쪽의 무쇠 단검 버튼을 사용하세요.'));
   }
-  if(shop||mode==='bag'){
+  if(shop||mode==='bag'||gallery){
    const stage=el('div','ll-vista ll-shop-view');stage.append(portrait());side.append(stage);
   }
   const controls=el('div','ll-controls');controls.append(tryButton(i),undo());

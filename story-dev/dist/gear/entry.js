@@ -63,7 +63,7 @@ window.LeafFieldPreview=(()=>{
     discard();status();return sync();
   }
   async function preview(mask,signal,onFirst){
-    if(!eligible()||!Number.isInteger(mask)||mask<0||mask>16383)return false;
+    if(!eligible()||!Number.isInteger(mask)||mask<0||mask>0x1fffff)return false;
     const next={...identity(),mask,baseline:real(),clips:{}};
     if(mask){
       await window.LeafFieldKit.bake(next.sex,mask,(...args)=>{
@@ -128,7 +128,7 @@ window.LeafFieldPreview=(()=>{
   const apply=dialog.querySelector('[data-field]'),exit=dialog.querySelector('[data-exit]');
   const tabs=Array.from(dialog.querySelectorAll('[data-page]'));
   const hints={
-    starter:'장비 실험실에서 가방·착용·도감·상점과 보상을 시험하세요. 창을 닫으면 시험 기록이 초기화됩니다.',
+    starter:'사냥 7종 드롭은 장비 실험실에서 시험하세요. 장비실을 닫으면 시험 기록이 초기화됩니다.',
     prologue:'내 착용 보기로 프롤로그 외형을 확인하세요. 이 화면의 부위 선택은 실제 장비에 영향을 주지 않습니다.',
     sets:'왕실 수비대와 단풍 탐험대 외형을 시험합니다. 필드에는 현재 플레이 중인 모험가의 성별로 표시됩니다.',
     catalog:'일반·고급 장비 14종입니다. 모험가 장비실에서 부위별로 섞어 입어 보세요.',
@@ -200,7 +200,7 @@ window.LeafFieldPreview=(()=>{
     if(!bake){note.textContent='장비 화면을 준비하고 있어요. 잠시 뒤 다시 눌러 주세요.';return}
     const pending={...identity(),baseline:real(),clips:{}};
     // Snapshot seven occupied slots and their grades from the same pose as the field bake.
-    if(page==='starter')pending.mask=Number(frame.contentDocument?.getElementById('scene')?.dataset.gear)&16383;
+    if(page==='starter')pending.mask=Number(frame.contentDocument?.getElementById('scene')?.dataset.gear)&0x1fffff;
     let total=0,done=false;
     const buttons=[...tabs,apply,exit];
     busy=true;slot.inert=true;

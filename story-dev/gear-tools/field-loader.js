@@ -23,8 +23,9 @@ window.LeafFieldKit=(()=>{
   async function load(path){
    check();
    const img=new Image();
-   if(path==='shop.webp'||path==='camp-atlas.webp'){
-    const high=mask>>7,needed=(path==='shop.webp'?~high:high)&mask&66;
+   if(path==='shop.webp'||path==='camp-atlas.webp'||path==='hunt.webp'){
+    const high=mask>>7,wild=mask>>14;
+    const needed=path==='hunt.webp'?wild&mask&2:(path==='shop.webp'?~high:high)&~wild&mask&66;
     if(!needed)return true;
     img.src='gear/'+(path==='shop.webp'?'village.webp':path);
    }else{

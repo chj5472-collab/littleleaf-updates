@@ -1,8 +1,8 @@
 'use strict';
 // Development renderer. The event owns its clock and the one decoded hero sheet.
 window.LeafStoryOutfit=(()=>{
- const {lookFor,slots,hatImage,campImage,release}=window.PrologueParts;
- const headwear=mask=>mask&256?campImage('gear/camp-atlas.webp'):hatImage('gear/village.webp');
+ const {lookFor,slots,hatImage,campImage,huntImage,release}=window.PrologueParts;
+ const headwear=mask=>mask&32768?huntImage('gear/hunt.webp'):mask&256?campImage('gear/camp-atlas.webp'):hatImage('gear/village.webp');
  const {renderer,poses}=window.PrologueInspector;
  const active=(map,state)=>map?.yard&&state?.id==='dream'&&state.prologue==='wake';
  const gender=sex=>sex==='female'?'female':'male';
@@ -11,7 +11,7 @@ window.LeafStoryOutfit=(()=>{
  function maskOf(player,preview=0){
   if(player.job)return 0;
   const gear=player.gear;
-  if(gear==null)return preview&16383;
+  if(gear==null)return preview&0x1fffff;
   if(gear.version!==1||!Array.isArray(gear.inventory)||!gear.equipped)return 0;
   let mask=0;
   for(let i=0;i<slots.length;i++){

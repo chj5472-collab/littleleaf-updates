@@ -1,7 +1,7 @@
 'use strict';
 // Shared by the prologue and the F8 inspector. No player or combat state.
 window.PrologueInspector=(()=>{
- const {hat,cloak,ramps,campRamps,trimPiece,drawStoryFrame}=window.PrologueParts;
+ const {hat,cloak,ramps,campRamps,huntRamps,trimPiece,drawStoryFrame}=window.PrologueParts;
  const labels=[0,4,8,16,17,32,64];
  const key={4:4,8:1,16:3,17:3,32:2,64:1};
  const colors={4:[109,216,163],8:[101,161,245],16:[255,191,73],17:[252,125,180],32:[190,152,255],64:[252,244,140]};
@@ -19,28 +19,28 @@ window.PrologueInspector=(()=>{
   }
  }
  // Local details are clipped to visible material. No paint on an obscured hand.
- function hardware(ctx,f,paths){
+ function hardware(ctx,f,paths,wild){
   for(const [tag,clip] of paths){
    ctx.save();ctx.clip(clip);
-   if(tag===4)trimPiece(ctx,4,...f.shoulder,f.shoulderRad,2);
-   if(tag===8)for(const knee of f.knees)trimPiece(ctx,8,...knee,0,1.6);
+   if(tag===4)trimPiece(ctx,4,...f.shoulder,f.shoulderRad,2,wild&4);
+   if(tag===8)for(const knee of f.knees)trimPiece(ctx,8,...knee,0,1.6,wild&8);
    if(tag===16){
-    trimPiece(ctx,16,...f.gripZone,0,1.65);
-    if(!f.hidden)trimPiece(ctx,16,...f.freeHandZone,0,1.65);
+    trimPiece(ctx,16,...f.gripZone,0,1.65,wild&16);
+    if(!f.hidden)trimPiece(ctx,16,...f.freeHandZone,0,1.65,wild&16);
    }
-   if(tag===32)for(const boot of f.bootTops)trimPiece(ctx,32,...boot,1.65);
+   if(tag===32)for(const boot of f.bootTops)trimPiece(ctx,32,...boot,1.65,wild&32);
    ctx.restore()
   }
  }
  function tint(ctx,f,mask,inspect){
   if(!(mask&124))return;
   const img=ctx.getImageData(0,0,400,400),p=img.data;
-  const high=mask&(mask>>7),paths=new Map();
+  const high=mask&(mask>>7),wild=mask&(mask>>14),paths=new Map();
   runs(f,(tag,x,y,len)=>{
    const bit=tag===17?16:tag;
    if(!(mask&bit))return;
-   const premium=high&bit;
-   const palette=premium?campRamps[tag===64?5:key[tag]]:ramps[key[tag]];
+   const premium=(wild|high)&bit;
+   const palette=premium?(wild&bit?huntRamps:campRamps)[tag===64?5:key[tag]]:ramps[key[tag]];
    if(!inspect&&premium&&bit!==64){
     if(!paths.has(bit))paths.set(bit,new Path2D());
     paths.get(bit).rect(x,y,len,1);
@@ -53,16 +53,18 @@ window.PrologueInspector=(()=>{
    }
   });
   ctx.putImageData(img,0,0);
-  if(paths.size)hardware(ctx,f,paths);
+  if(paths.size)hardware(ctx,f,paths,wild);
  }
- function brim(g,f,back,leather){
+ function brim(g,f,back,mask){
   // Fold the brim up as the head approaches the ground. Keep the supporting arm clear.
   const rest=Math.min(1,Math.max(0,(f.brow[1]-274)/50));
-  g.save();g.translate(f.brow[0],f.brow[1]-16*rest);
+  // The sprout cap has a deeper front lip than the two shop hats.
+  const sprout=!!(mask&32768);
+  g.save();g.translate(f.brow[0]-(sprout?8:0),f.brow[1]-16*rest-(sprout?14:0));
   g.scale(1,1-.38*rest);g.rotate(f.hatRad);
-  g.scale(1.84,1.84);hat(g,{hx:0,hy:0,u:1,m:'idle',k:0},back,leather);g.restore();
+  g.scale(1.84,1.84);hat(g,{hx:0,hy:0,u:1,m:'idle',k:0},back,mask&256,mask&32768);g.restore();
  }
- function mantle(g,f,forest){
+ function mantle(g,f,mask){
   const [x,y]=f.cape, k=f.k;
   // Ease the trailing fabric beneath the torso during the turn. The supplied
   // shoulder changes sides at wake 9; it is not a trajectory for the hem.
@@ -70,11 +72,12 @@ window.PrologueInspector=(()=>{
   const rise=f.motionId==='palm'&&k>=6;
   const width=1.05+.47*turn;
   const dx=111*(1-turn)-(rise?55:71)*turn;
-  const dy=Math.min(149,359-y-9*(1-turn));
+  // Shorten the crystal scallops as the cape rests on the floor during wake.
+  const dy=Math.min(149,359-y-(mask&1048576?14:9)*(1-turn));
   const angle=Math.atan2(dy,dx)-1.86;
   g.save();g.translate(x,y);g.rotate(angle);
   g.scale(width,Math.hypot(dx,dy)/80);
-  cloak(g,{ax:0,ay:0,u:1,m:'idle',k:0,phase:0},forest);g.restore();
+  cloak(g,{ax:0,ay:0,u:1,m:'idle',k:0,phase:0},mask&8192,mask&1048576);g.restore();
  }
  function renderer(sheet){
   if(sheet.naturalWidth!==9600||sheet.naturalHeight!==800)throw Error('모션 시트 규격을 확인해 주세요.');
@@ -89,10 +92,10 @@ window.PrologueInspector=(()=>{
    return drawStoryFrame(g,{image:body,k:0,x:280,y:472,dir,mask,motionId:frame.motionId,
     weaponVisible:false,guard:null,bladeRad:null,bladeLength:null,
     drawBack(ctx,plan){
-     if(plan.mask&64)mantle(ctx,frame,mask&8192);
-     if(plan.mask&2)brim(ctx,frame,true,mask&256);
+     if(plan.mask&64)mantle(ctx,frame,mask);
+     if(plan.mask&2)brim(ctx,frame,true,mask);
     },
-    drawOutfit(ctx,plan){if(plan.mask&2)brim(ctx,frame,false,mask&256)}
+    drawOutfit(ctx,plan){if(plan.mask&2)brim(ctx,frame,false,mask)}
    });
   };
  }

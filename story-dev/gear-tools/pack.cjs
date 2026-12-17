@@ -48,7 +48,7 @@ pack('studio',['shop.webp','veranda.webp','motions.webp'].map(k=>[k,base+k]));
 // Field and studio use the exact same joint data, masks, slot palettes and draw order.
 // Inject the field loader and release full-size surfaces after each action.
 let wear=read(base+'gear.js');
-const start=wear.indexOf('async function load(path)'),end=wear.indexOf('let shop,camp,starting;');
+const start=wear.indexOf('async function load(path)'),end=wear.indexOf('let shop,camp,hunt,starting;');
 if(start<0||end<=start)throw Error('Check wardrobe loader boundary');
 wear=wear.slice(0,start)+wear.slice(end);
 wear=literal(wear,'{ready,prepare,sprite,draw,drawStoryFrame,',
@@ -91,6 +91,7 @@ body=literal(body,'function tick(now){','function tick(now){\n if(window.studioH
 body=literal(body,'const k=sex+\'/\'+motion,N=',"const k=sex+'/'+motion;trimImages(k);const N=");
 put('sets.html',html+wrapped('sets',body+'\n'+tool('sets-export.js'))+'</html>');
 put('ui.html',bytes('LittleLeaf-UI.html'));
+put('hunt.webp',bytes(base+'hunt.webp'));
 put('camp.png',bytes(base+'camp.png'));
 put('camp-atlas.webp',bytes(base+'camp-atlas.webp'));
 put('village.webp',bytes(base+'shop.webp'));

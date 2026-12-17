@@ -9,19 +9,20 @@ const w=vm.createContext({Path2D,atob,document:{createElement:()=>createCanvas(1
 w.window=w;
 const pixels=c=>Buffer.from(c.getContext('2d').getImageData(0,0,c.width,c.height).data.buffer);
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
-async function check(sex,high){
- const selected=high?16383:127;
+async function check(sex,tier){
+ const high=tier!=='village',wild=tier==='hunt';
+ const selected=wild?127*16385:high?16383:127;
  const p={x:135,y:151,dir:1,story:{id:'dream',prologue:'wake'},coins:54,equipment:{weapon:'keep'}};
  const E=require('../../prototypes/starter-wardrobe/equipment.js');
  const model=E.create({slot:0,player:p,trial:true,stats:{cotton_gloves:{attackPct:1},worn_leather_shoes:{walkPct:1}}});
- E.itemIds.forEach(id=>model.receive(id));assert.equal(model.select(selected),127);
+ E.allIds.forEach(id=>model.receive(id));assert.equal(model.select(selected),127);
  assert.equal(w.LeafStoryOutfit.maskOf(p),selected);
  const before=JSON.stringify(p),stats=model.getBonuses(0),map={yard:true};
  const live=w.LeafStoryOutfit.connect(w.StoryMotionArt,()=>w.LeafStoryOutfit.maskOf(p));
  const images=live.images(map,sex,p.story);
  assert.equal(images.length,2);
  await Promise.all(images.map(img=>img.decode()));
- assert.ok(images[1].naturalWidth===(high?1070:1536));
+ assert.ok(images[1].naturalWidth===(wild?512:high?1070:1536));
  // A single inspector-only swap to the other tier also needs the village hat.
  if(high)await w.PrologueParts.hatImage('gear/village.webp').decode();
  const image=images[0],unit=124*.85/(sex==='female'?334:338);
@@ -46,11 +47,12 @@ async function check(sex,high){
    const raw=pixels(ref),base=draw(0);
    assert.ok(base.equals(raw),label+' base has changed');
    assert.ok(draw(1).equals(raw),label+' sword-only');
-   const full=draw(selected),noBlade=draw(selected&~129);
+   const full=draw(selected),noBlade=draw(selected&~16513);
    if(high&&dir===1){
     assert.ok(draw(129).equals(raw),label+' steel-only');
+    assert.ok(draw(16385).equals(raw),label+' crystal-only');
     for(const bit of [2,4,8,16,32,64])
-     assert.ok(!full.equals(draw(selected^(bit<<7))),label+' no change for camp part '+bit);
+     assert.ok(!full.equals(draw(selected^(bit<<(wild?14:7)))),label+' no change for '+tier+' part '+bit);
    }
    assert.ok(noBlade.equals(full),label+' weapon leaked');
    // Exercise the field path with the actual pose clock, scale, direction and root.
@@ -91,7 +93,7 @@ async function check(sex,high){
  p.dir=1;
  assert.equal(JSON.stringify(p),before);assert.deepEqual(model.getBonuses(0),stats);
  p.story.prologue='walk';assert.equal(live.player(ctx,p,sex,map,null),false);
- console.log(sex,high?'camp':'village','48 frames × 2 directions, field/inspector, ground, gloves, transitions and unchanged gear passed');
+ console.log(sex,tier,'48 frames × 2 directions, field/inspector, ground, gloves, transitions and unchanged gear passed');
 }
 (async()=>{
  const {script}=await require('./prologue.cjs').output();
@@ -100,5 +102,5 @@ async function check(sex,high){
  for(const name of ['../maps/story-motion-art.js','prologue-data.js','prologue.js','story-outfit.js'])vm.runInContext(read(name).toString(),w);
  assert.equal(w.LeafEquipment,undefined);
  w.StoryMotionArt=vm.runInContext('StoryMotionArt',w);
- for(const high of [true,false])for(const sex of ['male','female'])await check(sex,high);
+ for(const tier of ['hunt','camp','village'])for(const sex of ['male','female'])await check(sex,tier);
 })().catch(err=>{console.error(err);process.exitCode=1});

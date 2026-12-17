@@ -93,6 +93,9 @@ test('F8 controls seek, play, flip, compare hands and survive a late image witho
  assert.deepEqual(draws.at(-1),['../assets/story/motions/female.webp','sleep',1,19,-1,false]);
  assert.equal(nodes.slots.children[4]['aria-pressed'],'true');
  assert.equal(nodes.slots.children[5]['aria-pressed'],'false');
+ nodes.hunting.onclick();assert.equal(draws.at(-1)[3],127*16385);
+ assert.match(nodes.status.textContent,/자수정 송곳니 숨김/);
+ nodes.slots.children[0].onclick();assert.equal(draws.at(-1)[3],127*16385-16384+128);
  nodes.premium.onclick();assert.equal(draws.at(-1)[3],16383);
  assert.match(nodes.status.textContent,/강철 사냥칼 숨김/);
  nodes.slots.children[0].onclick();assert.equal(draws.at(-1)[3],16383-128);

@@ -16,21 +16,28 @@
       'steel_hunting_knife','traveler_leather_hat','sturdy_leather_vest','hunter_leather_pants',
       'hunting_leather_gloves','traveler_boots','forest_cloak'
     ]);
+    // Keep the two-shop list stable for existing balance tools and price tables.
     const itemIds = Object.freeze([...ids,...campIds]);
+    const huntIds = Object.freeze(pinned ? [] : [
+      'amethyst_fang','sprout_slime_cap','windleaf_tunic','hill_leaf_pants',
+      'jade_training_gloves','redcap_boots','starlight_cape'
+    ]);
+    const allIds = Object.freeze([...itemIds,...huntIds]);
     const knife = ids[0], reward = 'story.knife';
     const defaultBlade = Object.freeze({name:'낡은 단검', itemId:null, attackFlat:0,
       sellable:false, dismantlable:false, collectible:false});
     const prologue = new Set(['sleep','wake','palm']);
-    // Only the renderer packs grades in the next seven bits. The ledger stores UIDs.
+    // Visual only: occupied slots, camp and hunt flags each occupy seven bits. Never save this mask.
     function lookFor(i, id) {
       const bit=1<<i;
+      if(id&&id===huntIds[i])return bit|(bit<<14);
       return id===ids[i] ? bit : id && id===campIds[i] ? bit|(bit<<7) : 0;
     }
     function appearance(mask, frame = {}) {
       const weaponVisible = !prologue.has(frame.motionId) && frame.weaponVisible !== false
         && frame.guard !== null;
       return {mask:mask & 127, weaponVisible,
-        weapon:weaponVisible ? (mask & 1 ? (mask & 128 && campIds.length ? campIds[0] : knife) : 'worn_dagger') : null};
+        weapon:weaponVisible ? (mask & 1 ? (mask & 16384 && huntIds.length ? huntIds[0] : mask & 128 && campIds.length ? campIds[0] : knife) : 'worn_dagger') : null};
     }
 
     // AGREEMENT.md 336215c. Only the last column (sample item index) is a lab fixture.
@@ -47,9 +54,15 @@
     function trialDrops(choices={}) {
       return routes.map(r=>({...r,itemId:choices[r.scene] ?? r.itemId}));
     }
+    // Explicit opt-in. Neither creating a normal session nor opening the catalog enables drops.
+    function huntDrops() {
+      if(pinned)return [];
+      const slotByScene={farm:1,hill:3,wind:2,training:4,mushroom:5,crystal:6,cave:0};
+      return routes.map(r=>({...r,itemId:huntIds[slotByScene[r.scene]]}));
+    }
     const valid = x => Number.isFinite(x) && x >= 0 ? x : 0;
     const milestone = count => Math.min(4, Math.floor(valid(count)/7));
-    const slotOf = id => slots[itemIds.indexOf(id)%slots.length];
+    const slotOf = id => slots[allIds.indexOf(id)%slots.length];
     const rows = value => Array.isArray(value) ? value : [];
     // Copy v1 data. Unknown versions must never be silently replaced with empty gear.
     function restoreGear(data, catalogIds=ids) {
@@ -76,7 +89,7 @@
         const uid = data?.equipped?.[part];
         equipped[part] = items.some(i=>i.uid===uid && slotOf(i.itemId)===part) ? uid : null;
       }
-      const known = new Set([...itemIds,...catalogIds]);
+      const known = new Set([...allIds,...catalogIds]);
       const catalog = new Set(rows(pinned ? data?.catalog : data?.collection).filter(id=>known.has(id)));
       for (const item of items) catalog.add(item.itemId);
       const grants = Object.fromEntries(Object.entries((pinned ? data?.grants : data?.claimed) ?? {}).filter(([,v])=>v===true));
@@ -97,7 +110,7 @@
       const inventory=pinned?gear.items:gear.inventory;
       const catalog=pinned?gear.catalog:gear.collection;
       const grants=pinned?gear.grants:gear.claimed;
-      const handled = new WeakSet(), known = new Set([...itemIds,...catalogIds]);
+      const handled = new WeakSet(), known = new Set([...allIds,...catalogIds]);
       const allocated = new Set([...inventory,...(gear.pendingDrops||[])].map(i=>i.uid));
       let serial = 0, lessonUid = null;
       const owns = uid => inventory.find(i=>i.uid===uid && !i.pending);
@@ -151,7 +164,8 @@
       function select(mask) {
         slots.forEach((part,i) => {
           if (!(mask & (1<<i))) return unequip(part);
-          const id=mask & (128<<i) && !pinned ? campIds[i] : ids[i];
+          const id=mask & (16384<<i) && !pinned ? huntIds[i] :
+            mask & (128<<i) && !pinned ? campIds[i] : ids[i];
           const item = inventory.find(row=>!row.pending && row.itemId===id);
           if (item) equip(item.uid);
         });
@@ -251,7 +265,7 @@
       }
       // Prices are supplied by the independent shop's test inventory.
       function buy(itemId,price) {
-        if (current?.kind!=='shop' || !Number.isSafeInteger(price) || price<1 || p.coins<price) return null;
+        if (current?.kind!=='shop' || huntIds.includes(itemId) || !Number.isSafeInteger(price) || price<1 || p.coins<price) return null;
         const item = receive(itemId);
         if (item) p.coins-=price;
         return item;
@@ -271,7 +285,7 @@
         openShop:({shop}={})=>['duncan','camp'].includes(shop) && open({kind:'shop',shop}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
     }
-    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,trialDrops,milestone});
+    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,trialDrops,milestone,huntIds,allIds,huntDrops});
   }
   return Object.freeze({...contract(false),agreement:contract(true)});
 });

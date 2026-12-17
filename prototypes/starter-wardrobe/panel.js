@@ -30,15 +30,15 @@
     return b;
   }
   function row(i,...actions) {
-    const item=el('div'), copy=el('div'), effect=s.stats[E.itemIds[i]];
-    const label=i===0?'공격력 +4':i===7?'공격력 +6':effect?.attackPct?'공격력 +1%':effect?.walkPct?'보행 +1%':G.items[i].label;
+    const item=el('div'), copy=el('div'), effect=s.stats[E.allIds[i]];
+    const label=i===0?'공격력 +4':i===7||i===14?'공격력 +6':effect?.attackPct?'공격력 +1%':effect?.walkPct?'보행 +1%':G.items[i].label;
     item.className='labRow';
-    copy.replaceChildren(el('strong',name(i)),el('small',(i>=7?'고급':'일반')+' · '+label));
+    copy.replaceChildren(el('strong',name(i)),el('small',(i>=14?'사냥':i>=7?'고급':'일반')+' · '+label));
     item.replaceChildren(icon(i),copy,...actions);
     return item;
   }
   function route() {
-    const r=s.routes[+$('labRoute').value], index=E.itemIds.indexOf(r.itemId);
+    const r=s.routes[+$('labRoute').value], index=E.allIds.indexOf(r.itemId);
     write('labMonster',mobs[r.monsterId]+' · 장비 '+Math.round(100*r.chance)+'% · 코인 '+r.low+'~'+r.high);
     $('labLootIcon').replaceChildren(icon(index));
     write('labLoot',name(index));
@@ -47,7 +47,7 @@
     const index=+$('labRoute').value;
     const result=s.hunt(index,n,source);
     const amount=result.bag+result.pending;
-    const loot=amount?name(E.itemIds.indexOf(s.routes[index].itemId))+' '+amount+'개':'장비 없음';
+    const loot=amount?name(E.allIds.indexOf(s.routes[index].itemId))+' '+amount+'개':'장비 없음';
     refresh((source==='debug'?'F8 소환':n+'마리 처치')+' · 코인 +'+result.coins+' · '+loot+
       (result.pending?' (대기 '+result.pending+'개)':''));
   }
@@ -63,7 +63,7 @@
     const full=items.length>=m.capacity;
     write('labBagSize',items.length+' / '+m.capacity);
     const lines=items.map(({uid,itemId})=>{
-      const i=E.itemIds.indexOf(itemId),part=E.slots[i%7], worn=g.equipped[part]===uid;
+      const i=E.allIds.indexOf(itemId),part=E.slots[i%7], worn=g.equipped[part]===uid;
       const reward=uid===s.lessonUid;
       const wear=button(worn?'해제':reward?'실습 착용':'착용',()=>{
         if (worn) m.unequip(part); else s.manualEquip(uid);
@@ -99,8 +99,8 @@
     Array.from($('labSteps').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i*7===sampleCount)));
   }
   function book() {
-    write('labCount',s.gear.collection.length+' / '+E.itemIds.length);
-    $('labBook').replaceChildren(...E.itemIds.map((id,i)=>{
+    write('labCount',s.gear.collection.length+' / '+E.allIds.length);
+    $('labBook').replaceChildren(...E.allIds.map((id,i)=>{
       const owned=s.gear.collection.includes(id), stamp=el('span');
       stamp.title=name(i)+(owned?' · 등록':' · 미등록');
       stamp.setAttribute('aria-label',stamp.title);

@@ -31,7 +31,7 @@ async function verify(){
  const gear=src.LeafGear;
  await gear.ready();
  for(const sex of ['male','female']){
-  const masks=[127,16383,127|(85<<7),16];
+  const masks=[127,16383,127|(85<<7),16,127*16385,127|(34<<7)|(73<<14)];
   const expected=new Map();
   for(const m of gear.motions){
    await gear.prepare(sex,m.id);
@@ -50,7 +50,7 @@ async function verify(){
    for(const name of packs)assert.ok(name.startsWith('gear/'+sex+'-'));
   }
   assert.equal(expected.size,0);
-  console.log(sex,'42 frames × 4 outfits matched the original pixels, anchor and height');
+  console.log(sex,'42 frames × 6 outfits matched the original pixels, anchor and height');
  }
  packs.clear();
  const stop=new AbortController();
