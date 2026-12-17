@@ -28,6 +28,7 @@
  const panel=document.createElement('dialog');panel.id='lab-box';panel.setAttribute('aria-label','스토리 개발 도구');
  panel.innerHTML=`<header><h2>리틀리프　·　스토리 개발 도구</h2><button id="lab-close">닫기　F8</button></header>
  <p id="lab-status"></p>
+ <section><strong>연출</strong><button id="lab-scene">연출 미리보기</button><button id="lab-guide">조작 안내</button><small>평지에서 재생 · Esc 건너뛰기</small></section>
  <section><strong>맵 이동</strong><select id="lab-map" aria-label="도착지"></select><button id="lab-go">이동</button><button id="lab-return">목표로 복귀</button></section>
  <section><strong>마을 상태</strong><button id="lab-village">평화</button><button id="lab-fire">습격</button><button id="lab-ruins">폐허</button><small>진행 단계 유지</small></section>
  <section><strong>퀘스트</strong><select aria-label="퀘스트 단계" id="lab-stage"></select><button id="lab-jump">단계 시작</button>
@@ -41,6 +42,7 @@
  for(const [i,q] of s.stages.entries())el('stage').add(new Option((i<12?'서장 ':'1장 ')+String(i+1).padStart(2,'0')+'  '+q.title+' · Lv.'+q.lv,q.id));
  function close(){panel.close();s.paused=false;clearHeldInputs();$('world').focus()}
  function show(){
+  if(StoryEvents.active())return;
   if(panel.open)return close();
   if(!started||window.leafLoading||action?.cutin)return;
   if(menuOpen)closeMenu();
@@ -53,6 +55,7 @@
   for(const k of ['add','clear'])el(k).disabled=!s.here();
   for(const k of ['reset','jump'])el(k).disabled=!!p.job;
   el('return').disabled=!s.current();
+  el('scene').disabled=!s.here();el('guide').textContent='조작 안내 '+(StoryTutorial.enabled()?'끄기':'켜기');
   panel.showModal()
  }
  badge.onclick=item.onclick=show;
@@ -67,6 +70,8 @@
   loadMap(i);
   msg(MAPS[i].name+' · 개발 이동')
  }
+ el('scene').onclick=()=>{close();StoryEvents.demo()};
+ el('guide').onclick=()=>{close();msg(StoryTutorial.toggle()?'조작 안내 켜짐':'조작 안내 꺼짐')};
  wire('close',()=>{});
  wire('go',()=>go(+el('map').value));
  wire('return',()=>go(p.story.status==='done'?JOB_GATE:s.ids[s.current().place]));

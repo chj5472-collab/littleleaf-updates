@@ -7,7 +7,7 @@
   [
     "index.html",
     "</html>",
-    "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><script src=\"lab.js\"></script></html>"
+    "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><link rel=\"stylesheet\" href=\"events/story.css\"><script src=\"events/sequence.js\"></script><script src=\"events/tutorial.js\"></script><script src=\"lab.js\"></script></html>"
   ],
   [
     "title-screen.js",
@@ -228,5 +228,20 @@
     "game.js",
     "if(flashRemaining>0||action||p.vx||p.vy||",
     "if((currentMap.interior&&!mobs.length)||flashRemaining>0||action||p.vx||p.vy||"
+  ],
+  [
+    "game.js",
+    "  draw(); Story.debug();",
+    "  draw(); Story.debug(); StoryTutorial.frame();"
+  ],
+  [
+    "game.js",
+    "p.vx?time*12:0,action",
+    "p.vx?StoryEvents.walkClock():0,action"
+  ],
+  [
+    "game.js",
+    "function loadMap(index,fromRight=false,testVisit=null){",
+    "function loadMap(index,fromRight=false,testVisit=null){\n if(window.leafGuideReady)StoryTutorial.hide();"
   ]
 ]

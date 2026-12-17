@@ -1,0 +1,87 @@
+'use strict';
+// Derive each prompt from the live objective, including after loading a slot.
+const StoryTutorial=(()=>{
+ const panel=document.createElement('aside');
+ panel.id='leaf-guide';panel.hidden=true;panel.setAttribute('aria-live','polite');
+ panel.innerHTML='<span></span><kbd></kbd><strong></strong><b></b>';
+ document.body.append(panel);
+ const [glyph,key,label,count]=panel.children;
+ let last='',enabled=true,customGuide=null;
+ function direct(provider){
+  if(typeof provider!=='function')throw TypeError('안내 함수를 지정하세요.');
+  customGuide=provider;
+  return ()=>{if(customGuide===provider)customGuide=null};
+ }
+ try{enabled=localStorage.getItem('leaf-dev-guides')!=='off'}catch{}
+ function toggle(){
+  enabled=!enabled;
+  try{localStorage.setItem('leaf-dev-guides',enabled?'on':'off')}catch{}
+  if(!enabled)panel.hidden=true;
+  return enabled;
+ }
+ function keyFor(id){
+  let code=bindings[id];
+  if(!code||controlOnKey(code)!==id)code=Object.values(bindings).find(c=>controlOnKey(c)===id);
+  return keyName(code)||'퀵슬롯'
+ }
+ function guide(){
+  if(customGuide){
+   const hint=customGuide(p);
+   if(hint)return [hint.key,hint.text,hint.x,hint.y,hint.progress];
+  }
+  const q=Story.current(),a=p.story;
+  if(!q||!Story.here())return;
+  const exit=Story.exit();
+  if(exit!=null){
+   const goal=WORLD-150,dest=MAPS[exit].name;
+   const near=Math.abs(p.x-goal)<140&&Math.abs(p.y-GROUND)<=20;
+   return [near?'dropThrough':goal>p.x?'right':'left',near?dest+' 입장':dest+' 쪽으로 이동',goal,GROUND-190];
+  }
+  const marker=Story.marker();
+  if(marker==null)return;
+  const progress=a.count+' / '+q.total;
+  if(a.status==='ready'||a.count>=q.total){
+   const near=Math.abs(p.x-marker)<=134;
+   const who=q.npc==='모험가'?'단서':q.npc;
+   return [near?'talk':marker>p.x?'right':'left',near?
+    (a.status==='ready'?(who==='단서'?'살펴보기':who+'와 대화'):'완료하기'):who+' 쪽으로 이동',marker,GROUND-230]
+  }
+  const target=Story.target();
+  if(target){
+   const [x,y]=target,dx=x-p.x,high=p.y-y>64,near=Math.abs(dx)<95&&Math.abs(p.y-y)<64;
+   if(high&&Math.abs(dx)<95)return ['jump','발판 위로 점프',x,y-109,progress];
+   return [near?'talk':dx>=0?'right':'left',q.goal+(near?' 살펴보기':' 쪽으로 이동'),x,y-109,progress]
+  }
+  if(q.goal==='물약')return ['potion','물약 마시기',null,null,progress];
+  if(q.goal==='돌'||q.goal==='처치'){
+   let target;
+   for(const m of mobs)if(m.storyMob&&m.alive&&(!target||Math.abs(m.x-p.x)<Math.abs(target.x-p.x)))target=m;
+   if(!target)return;
+   const rock=q.goal==='돌';
+   return [rock?'rock':'basic',rock?'돌 던지기로 처치':'기본 공격으로 사냥',target.x,target.y-138,progress]
+  }
+ }
+ function arrow(x,y){
+  const off=x<20?-1:x>W-20?1:0;
+  ctx.save();ctx.translate(Math.round(Math.max(26,Math.min(W-26,x))),Math.round(y+5*Math.sin(time*4)));
+  ctx.rotate(-off*Math.PI/2);
+  ctx.beginPath();
+  for(const [i,[u,v]] of [[-18,-9],[0,-2],[18,-9],[18,1],[0,15],[-18,1]].entries())i?ctx.lineTo(u,v):ctx.moveTo(u,v);
+  ctx.closePath();ctx.lineJoin='round';ctx.strokeStyle='#12361d';ctx.lineWidth=6;ctx.stroke();
+  ctx.strokeStyle='#fff7ac';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#87d335';ctx.fill();ctx.restore();
+ }
+ function frame(){
+  const item=enabled&&started&&!menuOpen&&!Story.paused&&!window.leafLoading&&Story.here()&&guide();
+  if(!item){if(!panel.hidden)panel.hidden=true;return}
+  const [id,text,x,y,n='']=item;
+  if(x!=null)arrow(x-Math.floor(cam/2)*2,y);
+  const signature=[id,text,n,bindings[id],p.directKeys].join('|');
+  if(signature!==last){
+   last=signature;glyph.textContent='✦';key.textContent=keyFor(id);label.textContent=text;count.textContent=n;
+  }
+  if(panel.hidden)panel.hidden=false;
+ }
+ return {frame,direct,toggle,enabled:()=>enabled,hide:()=>{customGuide=null;panel.hidden=true;last=''}};
+})();
+window.leafGuideReady=true;

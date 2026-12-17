@@ -217,7 +217,7 @@ const Story=(()=>{
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();loadMap(ids[q.place]);save();hud()
  }
- return {register,restore,arrive,here,current,match,marker,board,start,greet,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {register,restore,arrive,here,current,match,marker,board,target,start,greet,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
   replay(){converse(true)},paused:false,lines:false,god:false}
