@@ -12,7 +12,7 @@ function setup(){
 test('non-trial preview adds the collection once and excludes worn stats after advancement',()=>{
  const {ledger,m}=setup(),p=m.p,snapshot=JSON.stringify(p);
  const stats=()=>{const b=ledger.inspect(p,0);return [b.attackFlat,b.attackPct,b.walkPct,b.book]};
- assert.deepEqual(stats(),[6,3,1,2]);
+ assert.deepEqual(stats(),[6,4,2,2]);
  assert.match(ledger.report(p,0,JSON.parse(snapshot)),/저장본 일치/);
  assert.equal(JSON.stringify(p),snapshot);
  p.job='mage';assert.deepEqual(stats(),[0,2,0,2]);
@@ -53,4 +53,19 @@ test('patched save and restore keep character slots, story, coins and job gear s
  assert.equal(ledger.inspect(c.p,0).attackFlat,6);
  c.restoreCharacterSlot(1);assert.equal(c.p.gear,undefined);assert.equal(c.p.coins,9);
  c.activeCharacterSlot=null;const prior=JSON.stringify([...data]);c.p.coins=1234;c.save();assert.equal(JSON.stringify([...data]),prior);
+});
+test('installed attack formula and movement use worn stats once, including the job transition',()=>{
+ const {c,m}=setup();
+ Object.assign(c,{p:m.p,activeCharacterSlot:0,statValue:()=>0,mainStat:()=>0,equippedWeapon:()=>null,
+  fighterConditioning:()=>0,attackPowerMultiplier:()=>1.5,playerWalkSpeed:260,d:1,action:null});
+ Object.assign(c.p,{level:1,vy:0,jobSkills:{}});
+ const run=src=>vm.runInContext(src,c);
+ const formula=read('../overlay/dist/jobs-data.js').split('\n').find(l=>l.startsWith('function basicPower('));
+ assert(formula);run(formula);run(read('dist/gear/host.js'));
+ const walk=JSON.parse(read('rules.json')).find(r=>r[1]==='p.vx=d*playerWalkSpeed*')[2]+'1';
+ const close=(a,b)=>assert(Math.abs(a-b)<1e-8,a+' vs '+b);
+ close(run('basicPower()'),(12+6)*1.5*1.04);close(run(walk),265.2);
+ c.p.vy=-100;close(run(walk),260);c.p.vy=0;c.action={};close(run(walk),260);
+ c.action=null;c.p.job='mage';close(run('basicPower()'),12*1.5*1.02);close(run(walk),260);
+ c.activeCharacterSlot=null;close(run('basicPower()'),18);
 });

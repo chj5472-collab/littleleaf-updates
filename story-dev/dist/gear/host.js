@@ -1,4 +1,4 @@
-// Opt-in integration for ①. Never included by the game bootstrap.
+// Character-scoped integration for the development build.
 // Uses the one existing character model. The caller owns prices and save transactions.
 'use strict';
 function attachLeafGearHost({ui,model,link,quote,changed,manualEquip}){
@@ -32,7 +32,9 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip}){
    const itemId=kind==='sell'?row?.itemId:detail.itemId;
    const amount=price(kind,detail.shop,itemId);
    if(amount==null||amount!==detail.quoted)return false;
-   if(kind==='sell'&&!Number.isSafeInteger(player.coins+amount))return false;
+   if(!Number.isSafeInteger(player.coins)||player.coins<0)return false;
+   if(kind==='sell'&&(!Number.isSafeInteger(player.coins+amount)||
+      (uid===player.story?.knifeUid&&player.story.id==='knife')))return false;
    result=kind==='sell'?model.sell(uid,amount):model.buy(itemId,amount);
   }else{
    if(shop||!row||!all.includes(row.itemId))return false;
@@ -50,4 +52,17 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip}){
  }
  const detach=ui.bind({player,slot,price,open,close,perform});
  return ()=>{closed=true;detach();close()};
+}
+
+// jobs-data.js calculates base * attackPowerMultiplier(). Keep the original
+// class calculation and add the weapon in the same units as its base.
+if(typeof StoryLedger!=='undefined'&&typeof basicPower==='function'){
+ const nativePower=basicPower,nativeMultiplier=attackPowerMultiplier;
+ attackPowerMultiplier=function(){
+  return nativeMultiplier()*(1+StoryLedger.bonus(p,activeCharacterSlot).attackPct/100);
+ };
+ basicPower=function(){
+  const flat=StoryLedger.bonus(p,activeCharacterSlot).attackFlat;
+  return nativePower()+(flat?flat*attackPowerMultiplier():0);
+ };
 }

@@ -327,7 +327,7 @@
   [
     "index.html",
     "<script src=\"lab.js\"></script>",
-    "<link rel=\"stylesheet\" href=\"gear/theme.css\"><script src=\"gear/prologue-data.js\"></script><script src=\"gear/prologue.js\"></script><script src=\"gear/story-outfit.js\"></script><script src=\"gear/field-kit.js\"></script><script src=\"gear/entry.js\"></script><script src=\"gear/live.js\"></script><script src=\"lab.js\"></script>"
+    "<link rel=\"stylesheet\" href=\"gear/theme.css\"><script src=\"gear/prologue-data.js\"></script><script src=\"gear/prologue.js\"></script><script src=\"gear/story-outfit.js\"></script><script src=\"gear/field-kit.js\"></script><script src=\"gear/entry.js\"></script><script src=\"gear/host.js\"></script><script src=\"gear/live.js\"></script><script src=\"lab.js\"></script>"
   ],
   [
     "game.js",
@@ -393,5 +393,10 @@
     "game.js",
     " Story.restore();",
     " Story.restore(); StoryLedger.restore(p);"
+  ],
+  [
+    "game.js",
+    "p.vx=d*playerWalkSpeed*",
+    "p.vx=d*playerWalkSpeed*(d&&!action&&Math.abs(p.vy)<.01?1+StoryLedger.bonus(p,activeCharacterSlot).walkPct/100:1)*"
   ]
 ]

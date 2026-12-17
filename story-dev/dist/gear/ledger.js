@@ -4,8 +4,8 @@ const StoryLedger=(()=>{
  const E=window.LeafEquipment;
  const stats={
   iron_dagger:{attackFlat:4},steel_hunting_knife:{attackFlat:6},
-  cotton_gloves:{attackPct:1},hunting_leather_gloves:{attackPct:1},
-  worn_leather_shoes:{walkPct:1},traveler_boots:{walkPct:1}
+  cotton_gloves:{attackPct:1},hunting_leather_gloves:{attackPct:2},
+  worn_leather_shoes:{walkPct:1},traveler_boots:{walkPct:2}
  };
  function normalized(raw){
   if(raw==null||raw.version!==1||!Array.isArray(raw.inventory))return null;
@@ -19,14 +19,26 @@ const StoryLedger=(()=>{
   const clean=normalized(player.gear);
   if(clean)player.gear=clean;
  }
+ const prices=[12,5,8,8,6,6,9,48,10,16,16,24,24,18];
+ const drops=[
+  ['farm','grass','grass_slime',1,false,.05,1,2,'straw_hat'],
+  ['hill','stone','grass_slime',2,false,.05,1,3,'worn_cotton_shirt'],
+  ['wind','rage','grass_slime',5,false,.07,2,4,'farm_pants'],
+  ['training','skill','grass_slime',6,false,.07,2,5,'cotton_gloves'],
+  ['mushroom','hunt','mushroom_slime',7,false,.08,3,6,'worn_leather_shoes'],
+  ['crystal','test','crystal_slime',9,false,.10,4,7,'faded_cloak'],
+  ['cave','boss','corrupted_crystal_slime',9,true,1,15,25,'forest_cloak']
+ ].map(([scene,quest,monsterId,dropLevel,boss,chance,low,high,itemId])=>
+   ({scene,quest,monsterId,dropLevel,boss,chance,low,high,itemId}));
  const sessions=new WeakMap();
  function session(player,slot){
   if(!Number.isInteger(slot)||slot<0||player.adventurerGear!=null)return null;
   const last=sessions.get(player);
   if(last?.gear===player.gear&&last?.slot===slot)return last;
   if(player.gear!=null&&!normalized(player.gear))return null;
-  const model=E.create({player,slot,stats,capacity:14,trial:false,drops:[]});
+  const model=E.create({player,slot,stats,capacity:14,trial:false,drops});
   const value={slot,gear:player.gear,model,link:createStoryEquipmentLink(model)};
+  if(player.story?.knifeUid&&!player.story.count)model.protectLesson(player.story.knifeUid);
   sessions.set(player,value);
   return value;
  }
@@ -46,6 +58,7 @@ const StoryLedger=(()=>{
  }
  function resume(player,slot){
   const a=player.story;
+  if(a.id!=='knife')sessions.get(player)?.model.protectLesson(null);
   if(a.id==='knife'&&a.status==='active'){
    const error=beginKnife(player,slot);
    if(error){a.count=0;a.status='ready'}
@@ -64,11 +77,61 @@ const StoryLedger=(()=>{
   if(!live)return false;
   const {model,link,gear}=live;
   if(!model.bag().some(i=>i.uid===uid&&i.itemId==='iron_dagger'))return false;
+  live.bonus=null;
   if(!training)return gear.equipped.blade===uid?model.unequip('blade'):model.equip(uid);
   const lesson=link.knifeLesson(player,slot,uid);
   if(!lesson||!model.equip(uid)||!lesson.confirm({player,slot,uid,source:'manual'}))return false;
   model.protectLesson(null);
   return true;
+ }
+ const zero=Object.freeze({attackFlat:0,attackPct:0,walkPct:0});
+ function bonus(player,slot){
+  if(!player?.gear)return zero;
+  const live=session(player,slot);
+  if(!live)return zero;
+  const {gear,link}=live;
+  if(!live.bonus||live.job!==player.job||live.registered!==gear.collection.length){
+   const b=link.bonus(slot,player.job);
+   live.job=player.job;live.registered=gear.collection.length;
+   live.bonus={attackFlat:b.attackFlat,attackPct:Math.min(15,b.attackPct)+E.milestone(gear.collection.length),walkPct:b.walkPct};
+  }
+  return live.bonus;
+ }
+ let mounted;
+ function connect(ui,player,slot,sex){
+  if(mounted&&mounted.player===player&&mounted.slot===slot&&mounted.gear===player.gear&&mounted.sex===sex&&!player.job)return;
+  mounted?.detach();mounted=null;
+  if(player.job||!player.story)return;
+  const live=session(player,slot);
+  if(!live)return;
+  const {model,link,gear}=live;
+  const detach=attachLeafGearHost({ui,model,link,
+   quote({kind,itemId}){
+    const price=prices[E.itemIds.indexOf(itemId)];
+    return kind==='sell'?Math.floor(price/2):price;
+   },
+   manualEquip(){}, // The knife lesson uses its own UID-checked button.
+   changed({kind}){
+    live.bonus=null;
+    if(kind==='sell')model.collectPending();
+    save();hud();
+   }
+  });
+  mounted={player,slot,sex,gear,detach};
+ }
+ function defeat(player,slot,mob,q,kind){
+  const a=player.story;
+  if(player.job||mob.alive!==false||mob.source!=='story'||!mob.monsterId||
+     a.history?.[q.id]||a.count>=q.total||a.count<(a.paidKills?.[q.id]??0))return;
+  const row=drops.find(r=>r.quest===q.id&&r.scene===q.place&&r.dropLevel===q.lv&&
+   r.monsterId===mob.monsterId&&r.boss===!!mob.storyBoss);
+  if(!row)return;
+  const live=session(player,slot);
+  if(!live)return;
+  const {gear,link}=live,before=player.coins,n=gear.inventory.length;
+  if(!link.defeated(mob,{slot,quest:q.id,scene:q.place,dropLevel:q.lv,kind,source:mob.source,monsterId:mob.monsterId}))return;
+  (a.paidKills??={})[q.id]=a.count+1;
+  return {coins:player.coins-before,item:gear.inventory[n]};
  }
  function inspect(player,slot){
   const gear=normalized(player.gear);
@@ -95,9 +158,9 @@ const StoryLedger=(()=>{
   if(b)lines.push('보유 '+b.owned+'개 · 수령 대기 '+b.pending+'개',
    '도감 '+b.registered+' / '+E.itemIds.length+' · 공격력 +'+b.book+'%',
    '무쇠 단검 퀘스트 지급 기록 '+(b.knife?'있음':'없음'),
-   '예상 합계 (도감 포함, 전투 미적용)',
+   '실전 합계 (도감 포함)',
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({restore,inspect,report,beginKnife,resume,wear});
+ return Object.freeze({restore,inspect,report,bonus,connect,defeat,beginKnife,resume,wear});
 })();

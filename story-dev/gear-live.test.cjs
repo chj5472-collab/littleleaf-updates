@@ -33,7 +33,7 @@ class Node {
  }
  querySelector(s){return this.querySelectorAll(s)[0]}
 }
-function setup(){
+function setup(integrated=false){
  const body=new Node('body'),nodes={},keys={};
  const $=id=>{if(!nodes[id])body.append(nodes[id]=new Node('div'));return nodes[id]};
  const no=()=>false,noop=()=>{};
@@ -59,7 +59,12 @@ function setup(){
  };
  run(slice('../overlay/dist/ui.js','function gearStats(item)','for(const job of Object.keys(JOBS)){'));
  run('(()=>{'+slice('dist/events/lessons.js','function button(label,run)','const open=openMenu;')+'})();');
- run(gear('model'));run(gear('prologue-data'));run(gear('live'));
+ run(gear('model'));run(gear('prologue-data'));
+ if(integrated){
+  c.save=()=>c.saved=JSON.stringify(c.p);c.hud=noop;
+  run(gear('ledger'));run(gear('host'));
+ }
+ run(gear('live'));
  const dialog=body.querySelector('.ll-shop');
  const click=(root,title)=>{
   const button=root.all().find(n=>n.tag==='button'&&n.textContent===title);
@@ -182,4 +187,31 @@ test('only an explicitly mounted adapter accesses the caller model, quotes and m
  assert.equal(c.p.gear.claimed['story.knife'],undefined);
  detach();assert.equal(dialog.open,false);assert.equal(closes.length,2);
  c.ACTIONS.talk();assert.ok(!dialog.all().some(b=>b.textContent==='구매'));
+});
+test('development host buys, equips, resells across counters, and isolates a second slot',()=>{
+ const {c,run,click,dialog,bag}=setup(true);
+ c.ACTIONS.talk();click(dialog,'구매');click(dialog,'닫기');
+ assert.equal(c.p.coins,111);assert.equal(JSON.parse(c.saved).gear.inventory.length,1);
+ assert(!c.p.gear.claimed['story.knife']);
+ c.menuOpen='inventory';c.refreshInventory();click(bag,'착용');
+ assert.equal(run('StoryLedger.bonus(p,0).attackFlat'),4);
+ click(bag,'해제');assert.equal(run('StoryLedger.bonus(p,0).attackFlat'),0);
+ c.menuOpen=null;c.scene='camp';c.ACTIONS.talk();
+ dialog.querySelectorAll('.ll-cell')[7].onclick();click(dialog,'판매 +0 · 6 코인');
+ assert.equal(c.p.coins,117);assert.equal(c.p.gear.inventory.length,0);
+ dialog.querySelectorAll('.ll-cell')[0].onclick();click(dialog,'구매');click(dialog,'닫기');
+ assert.equal(c.p.coins,69);assert.equal(c.p.gear.inventory[0].itemId,'steel_hunting_knife');
+ const first=c.p;c.activeCharacterSlot=1;c.p={...first,gear:undefined,coins:50};
+ c.ACTIONS.talk();click(dialog,'구매');click(dialog,'닫기');
+ assert.equal(first.coins,69);assert.equal(c.p.coins,2);
+ assert.equal(first.gear.inventory.length,1);assert.equal(JSON.parse(c.saved).coins,2);
+});
+test('selling frees a full bag for a queued drop and preserves the catalog',()=>{
+ const {c,click,dialog}=setup(true);
+ const m=c.LeafEquipment.create({slot:0,player:c.p,capacity:14});
+ for(let i=0;i<14;i++)m.receive('straw_hat');
+ m.receive('forest_cloak',true);c.ACTIONS.talk();
+ dialog.querySelectorAll('.ll-cell')[1].onclick();click(dialog,'판매 +0 · 2 코인');
+ assert.equal(c.p.coins,125);assert.equal(c.p.gear.inventory.length,14);
+ assert(c.p.gear.collection.includes('forest_cloak'));assert(!c.p.gear.inventory.some(i=>i.pending));
 });

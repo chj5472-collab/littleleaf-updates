@@ -232,3 +232,38 @@ test('equipment button rejects stale slots, closes on manual wear and shows save
  assert.equal(panel.children[0].textContent,'해제');panel.children[0].onclick();
  assert.equal(c.p.gear.equipped.blade,null);
 });
+test('only eligible field kills pay once per objective across reset, reload and replay',()=>{
+ const c=game(),s=c.s;
+ c.StoryField.monsterId=()=> 'grass_slime';
+ vm.runInContext('Math.random=()=>0',c);
+ s.jump('grass');s.accept();
+ const kill=kind=>{const m=c.mobs.find(m=>m.alive);m.alive=false;s.killed(m,kind);return m};
+ kill('rock');assert.equal(c.p.coins,0);
+ const dead=kill('basic');assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory[0].itemId,'straw_hat');
+ s.killed(dead,'basic');assert.equal(c.p.coins,1);
+ s.restart();s.accept();c.reload();kill('basic');assert.equal(c.p.coins,1);
+ for(let i=0;i<4;i++)kill('basic');
+ assert.equal(c.p.coins,5);s.complete();assert.equal(c.p.coins,10);
+ s.jump('grass');s.accept();kill('basic');assert.equal(c.p.coins,10);
+});
+test('real boss guarantees forest cloak, debug boss pays nothing',()=>{
+ const c=game(),s=c.s;c.StoryField.monsterId=()=> 'corrupted_crystal_slime';
+ s.jump('boss');s.accept();s.summon(900,true);
+ const debug=c.mobs.at(-1);debug.alive=false;s.killed(debug,'basic');assert.equal(c.p.coins,0);
+ const boss=c.mobs[0];boss.alive=false;s.killed(boss,'basic');
+ assert(c.p.coins>=15&&c.p.coins<=25);assert.equal(c.p.gear.inventory[0].itemId,'forest_cloak');
+});
+test('all seven live species and quest routes pay the configured drops on a winning roll',()=>{
+ const c=game(),s=c.s;
+ const field=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/maps/story-field.js','utf8')+';StoryField',{});
+ c.StoryField.monsterId=field.monsterId;
+ vm.runInContext('Math.random=()=>0',c);
+ const expected=['straw_hat','worn_cotton_shirt','farm_pants','cotton_gloves','worn_leather_shoes','faded_cloak','forest_cloak'];
+ const ids=['grass','stone','rage','skill','hunt','test','boss'];
+ for(const [i,id] of ids.entries()){
+  s.jump(id);s.accept();c.p.skills.rock=1;
+  const m=c.mobs[0];m.alive=false;s.killed(m,s.current().goal==='돌'?'rock':'basic');
+  c.reload();assert.equal(c.p.gear.inventory[i].itemId,expected[i]);
+ }
+ assert.equal(c.p.coins,28);assert.equal(c.p.gear.collection.length,7);
+});

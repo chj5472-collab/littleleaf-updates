@@ -22,8 +22,8 @@ test('the gear patches apply exactly once after all current rules on the signed 
    assert.equal(body.split('gear/ledger.js').length,2);
    assert.ok(body.indexOf('gear/model.js')<body.indexOf('gear/ledger.js'));
    assert.ok(body.indexOf('gear/ledger.js')<body.indexOf('src="story.js"'));
-   assert.ok(!body.includes('gear/host.js'));
-   const assets=['prologue-data','prologue','story-outfit','field-kit','entry','live'].map(name=>'gear/'+name+'.js');
+   assert.equal(body.split('gear/host.js').length,2);
+   const assets=['prologue-data','prologue','story-outfit','field-kit','entry','host','live'].map(name=>'gear/'+name+'.js');
    for(const [i,name] of assets.entries()){
     assert.equal(body.split(name).length,2);
     if(i)assert.ok(body.indexOf(assets[i-1])<body.indexOf(name));

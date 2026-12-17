@@ -51,7 +51,7 @@ const Story=(()=>{
  });
  let npcX=null,showNpc=true;
  const shopAt=(x=p.x,y=p.y)=>StoryField.shopAt(MAPS[p.map]?.shop,x,y);
- const state=(q,items=[])=>({version:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{}});
+ const state=(q,items=[])=>({version:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},paidKills:p.story?.paidKills??{}});
  function restore(){
   if(!get())return;
   if(!current())p.story=state(stages[0]);
@@ -219,8 +219,19 @@ const Story=(()=>{
  function killed(m,kind){
   if(!match()||!m.storyMob||m.source==='debug'||get().status!=='active')return;
   const q=current();
+  if(!mobs.includes(m))return;
   if(q.id==='boss'&&m.storyBoss&&m.source==='story'&&get().count===0)get().crystalX=m.x;
-  if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'&&p.skills.rock))progress();
+  if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'&&p.skills.rock)){
+   const loot=StoryLedger.defeat(p,activeCharacterSlot,m,q,kind);
+   progress();
+   if(loot){
+    const item=loot.item,index=item?window.LeafEquipment.itemIds.indexOf(item.itemId):-1;
+    const parts=window.PrologueParts;
+    const name=(index<7?parts?.slots[index]:parts?.campSlots[index-7])?.name??'장비';
+    hint('+'+loot.coins+' 코인'+(item?' · '+name+(item.pending?' 수령 대기':' 획득'):'')+
+     (get().count===q.total?' · 목표 달성':''));
+   }
+  }
   else if(get().count<q.total){
    if(q.id==='grass')hint('기본 공격으로 마지막 타격을 해야 해요.');
    if(q.goal==='돌')hint(p.skills.rock?'돌 던지기로 마지막 타격을 해야 해요.':'스킬창에서 돌 던지기를 먼저 배워 주세요.');
