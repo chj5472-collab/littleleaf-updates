@@ -1,17 +1,20 @@
 'use strict';
 // Actors use world-space foot positions. Only the cue and the final mark survive a save.
 const StoryActors=(()=>{
- const archer=new Image();
- archer.src='assets/npcs/mentor-archer.webp';
+ let archer;
  let active=null;
  const clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
  function imageFor(name){
   if(name==='엘리나')return StoryField.elina();
-  if(name==='로빈'&&archer.naturalWidth)return archer;
+  if(name==='로빈'){
+   if(!archer){archer=new Image();archer.src='assets/npcs/mentor-archer.webp'}
+   if(archer.naturalWidth)return archer;
+  }
   return STARTER_NPCS[['루미','미아'].includes(name)?0:name==='레온'?2:1].image;
  }
  function sprite(name,x,dir,speed=0,travel=0,opacity=1){
-  const art=imageFor(name),running=speed>300,moving=speed>0;
+  if(opacity<=0||x<cam-100||x>cam+W+100)return;
+  const running=speed>300,moving=speed>0;
   const phase=travel*Math.PI/(running?66:39),lift=moving?Math.abs(Math.sin(phase)):0;
   const h=name==='로빈'?117:122;
   ctx.save();ctx.globalAlpha*=opacity;
@@ -24,6 +27,10 @@ const StoryActors=(()=>{
    }
    ctx.globalAlpha=opacity;
   }
+  if(typeof StoryMotionArt!=='undefined'&&StoryMotionArt.actor(ctx,name,x,GROUND,dir,speed,travel)){
+   ctx.restore();return;
+  }
+  const art=imageFor(name);
   ctx.translate(Math.round(x),GROUND-Math.round(lift*(running?6:2)));
   ctx.scale(dir,1);
   if(moving)ctx.rotate(running?.105:.033);
@@ -60,6 +67,7 @@ const StoryActors=(()=>{
   const arrive=cue==='alarm'||cue==='rescue';
   if(place!==(cue==='rescue'?'wind':'flowers'))return;
   const name=cue==='home'?'엘리나':cue==='rescue'?'레온':'로빈';
+  if(typeof StoryMotionArt!=='undefined')StoryMotionArt.prepareActor(name);
   const sprint=name==='로빈';
   const side=p.x>=W*.45?-1:1;
   const direction=arrive?-side:-1;

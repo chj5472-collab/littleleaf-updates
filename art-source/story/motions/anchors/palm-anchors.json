@@ -1,0 +1,1767 @@
+{
+  "version": 1,
+  "coordinates": "frame-local px, top left, right +X, down +Y, right-facing, clockwise radians, zero-based frame",
+  "composite": {
+    "cell": [
+      560,
+      520
+    ],
+    "root": [
+      280,
+      472
+    ]
+  },
+  "site": {
+    "mapId": "homeYard",
+    "spawn": [
+      456,
+      574
+    ]
+  },
+  "motions": {
+    "palm": {
+      "id": "palm",
+      "motionId": "palm",
+      "count": 12,
+      "cell": [
+        400,
+        400
+      ],
+      "sheet": [
+        4800,
+        400
+      ],
+      "root": [
+        200,
+        380
+      ],
+      "direction": "right",
+      "artHeight": {
+        "male": 338,
+        "female": 334
+      },
+      "loop": false,
+      "holdLast": true,
+      "exitPose": "standing",
+      "frameMs": [
+        100,
+        110,
+        135,
+        155,
+        600,
+        170,
+        130,
+        110,
+        100,
+        100,
+        120,
+        170
+      ],
+      "durationMs": 2000,
+      "files": {
+        "male": "male-palm.webp",
+        "female": "female-palm.webp"
+      },
+      "weaponVisible": false,
+      "events": [
+        {
+          "k": 4,
+          "pose": "inspect",
+          "hold": true
+        },
+        {
+          "k": 5,
+          "pose": "lowerHand"
+        },
+        {
+          "k": 11,
+          "pose": "standing"
+        }
+      ],
+      "occlusions": {
+        "seated": "Near arm supports the torso. Far arm is behind torso.",
+        "inspectNear": "Near hand and sleeve cover tunic, beyond jaw. Far hand behind torso.",
+        "inspectFar": "Near hand on lawn. Far hand rises ahead of chest, then rests over knee.",
+        "knees": "Near hand over knee, far hand partly behind knee.",
+        "plant": "Near hand on lawn in front of tunic. Far hand on knee.",
+        "rise": "Near hand in front of thigh, far hand beyond tunic.",
+        "standing": "Near hand over trousers. Far hand behind hip."
+      },
+      "male": [
+        {
+          "motionId": "palm",
+          "k": 0,
+          "ms": 100,
+          "startMs": 0,
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            150.26,
+            203.37
+          ],
+          "hatRad": -0.09,
+          "cape": [
+            105.88,
+            257.01
+          ],
+          "shoulder": [
+            119.37,
+            280.14
+          ],
+          "elbow": [
+            113.68,
+            327.12
+          ],
+          "gripZone": [
+            94,
+            370
+          ],
+          "freeHandZone": [
+            182,
+            367
+          ],
+          "bootTops": [
+            [
+              280,
+              361,
+              -1.48
+            ],
+            [
+              281,
+              343,
+              -1.2
+            ]
+          ],
+          "hip": [
+            208,
+            351
+          ],
+          "knees": [
+            [
+              259,
+              359
+            ],
+            [
+              255,
+              334
+            ]
+          ],
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "occlusion": "seated",
+          "shoulderRad": 0.12,
+          "farHandHidden": true,
+          "freeHandEstimated": true
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            165,
+            226
+          ],
+          "hatRad": -0.07,
+          "cape": [
+            117,
+            264
+          ],
+          "shoulder": [
+            126,
+            289
+          ],
+          "elbow": [
+            111,
+            329
+          ],
+          "gripZone": [
+            135,
+            352
+          ],
+          "freeHandZone": [
+            174,
+            357
+          ],
+          "hip": [
+            147,
+            354
+          ],
+          "knees": [
+            [
+              226,
+              359
+            ],
+            [
+              220,
+              335
+            ]
+          ],
+          "bootTops": [
+            [
+              251,
+              361,
+              -1.5
+            ],
+            [
+              249,
+              344,
+              -1.2
+            ]
+          ],
+          "shoulderRad": 0.36,
+          "k": 1,
+          "motionId": "palm",
+          "startMs": 100,
+          "ms": 110,
+          "occlusion": "inspectNear",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": true,
+          "freeHandEstimated": true
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            170,
+            237
+          ],
+          "hatRad": 0.37,
+          "cape": [
+            129,
+            264
+          ],
+          "shoulder": [
+            136,
+            290
+          ],
+          "elbow": [
+            151,
+            334
+          ],
+          "gripZone": [
+            209,
+            313
+          ],
+          "freeHandZone": [
+            172,
+            357
+          ],
+          "hip": [
+            151,
+            353
+          ],
+          "knees": [
+            [
+              226,
+              359
+            ],
+            [
+              220,
+              335
+            ]
+          ],
+          "bootTops": [
+            [
+              251,
+              361,
+              -1.5
+            ],
+            [
+              249,
+              344,
+              -1.2
+            ]
+          ],
+          "shoulderRad": -0.33,
+          "k": 2,
+          "motionId": "palm",
+          "startMs": 210,
+          "ms": 135,
+          "occlusion": "inspectNear",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": true,
+          "freeHandEstimated": true
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            174,
+            226
+          ],
+          "hatRad": 0.03,
+          "cape": [
+            129,
+            264
+          ],
+          "shoulder": [
+            137,
+            291
+          ],
+          "elbow": [
+            157,
+            332
+          ],
+          "gripZone": [
+            204,
+            292
+          ],
+          "freeHandZone": [
+            170,
+            357
+          ],
+          "hip": [
+            151,
+            353
+          ],
+          "knees": [
+            [
+              226,
+              359
+            ],
+            [
+              220,
+              335
+            ]
+          ],
+          "bootTops": [
+            [
+              251,
+              361,
+              -1.5
+            ],
+            [
+              249,
+              344,
+              -1.2
+            ]
+          ],
+          "shoulderRad": -0.45,
+          "k": 3,
+          "motionId": "palm",
+          "startMs": 345,
+          "ms": 155,
+          "occlusion": "inspectNear",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": true,
+          "freeHandEstimated": true
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            186,
+            234
+          ],
+          "hatRad": 0.33,
+          "cape": [
+            136,
+            265
+          ],
+          "shoulder": [
+            144,
+            293
+          ],
+          "elbow": [
+            169,
+            326
+          ],
+          "gripZone": [
+            207,
+            279
+          ],
+          "freeHandZone": [
+            168,
+            357
+          ],
+          "hip": [
+            151,
+            354
+          ],
+          "knees": [
+            [
+              226,
+              359
+            ],
+            [
+              220,
+              335
+            ]
+          ],
+          "bootTops": [
+            [
+              251,
+              361,
+              -1.5
+            ],
+            [
+              249,
+              344,
+              -1.2
+            ]
+          ],
+          "shoulderRad": -0.65,
+          "k": 4,
+          "motionId": "palm",
+          "startMs": 500,
+          "ms": 600,
+          "occlusion": "inspectNear",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": true,
+          "freeHandEstimated": true
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            179,
+            219
+          ],
+          "hatRad": -0.16,
+          "cape": [
+            134,
+            264
+          ],
+          "shoulder": [
+            141,
+            291
+          ],
+          "elbow": [
+            142,
+            335
+          ],
+          "gripZone": [
+            200,
+            325
+          ],
+          "freeHandZone": [
+            166,
+            357
+          ],
+          "hip": [
+            152,
+            354
+          ],
+          "knees": [
+            [
+              226,
+              359
+            ],
+            [
+              220,
+              335
+            ]
+          ],
+          "bootTops": [
+            [
+              251,
+              361,
+              -1.5
+            ],
+            [
+              249,
+              344,
+              -1.2
+            ]
+          ],
+          "shoulderRad": -0.02,
+          "k": 5,
+          "motionId": "palm",
+          "startMs": 1100,
+          "ms": 170,
+          "occlusion": "inspectNear",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": true,
+          "freeHandEstimated": true
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            161,
+            218
+          ],
+          "hatRad": 0.1,
+          "cape": [
+            116,
+            252
+          ],
+          "shoulder": [
+            117,
+            298
+          ],
+          "elbow": [
+            142,
+            328
+          ],
+          "gripZone": [
+            187,
+            297
+          ],
+          "freeHandZone": [
+            207,
+            290
+          ],
+          "hip": [
+            137,
+            352
+          ],
+          "knees": [
+            [
+              199,
+              306
+            ],
+            [
+              210,
+              295
+            ]
+          ],
+          "bootTops": [
+            [
+              207,
+              336,
+              -0.39
+            ],
+            [
+              240,
+              332,
+              -0.46
+            ]
+          ],
+          "shoulderRad": -0.69,
+          "k": 6,
+          "motionId": "palm",
+          "startMs": 1270,
+          "ms": 130,
+          "occlusion": "knees",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            217,
+            218
+          ],
+          "hatRad": 0.17,
+          "cape": [
+            155,
+            245
+          ],
+          "shoulder": [
+            150,
+            280
+          ],
+          "elbow": [
+            128,
+            317
+          ],
+          "gripZone": [
+            115,
+            367
+          ],
+          "freeHandZone": [
+            225,
+            288
+          ],
+          "hip": [
+            134,
+            322
+          ],
+          "knees": [
+            [
+              190,
+              302
+            ],
+            [
+              222,
+              301
+            ]
+          ],
+          "bootTops": [
+            [
+              186,
+              323,
+              0.09
+            ],
+            [
+              220,
+              319,
+              -0.19
+            ]
+          ],
+          "shoulderRad": 0.54,
+          "k": 7,
+          "motionId": "palm",
+          "startMs": 1400,
+          "ms": 110,
+          "occlusion": "plant",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            256,
+            179
+          ],
+          "hatRad": 0.31,
+          "cape": [
+            192,
+            212
+          ],
+          "shoulder": [
+            184,
+            228
+          ],
+          "elbow": [
+            162,
+            262
+          ],
+          "gripZone": [
+            196,
+            285
+          ],
+          "freeHandZone": [
+            222,
+            280
+          ],
+          "hip": [
+            145,
+            281
+          ],
+          "knees": [
+            [
+              196,
+              289
+            ],
+            [
+              225,
+              285
+            ]
+          ],
+          "bootTops": [
+            [
+              169,
+              320,
+              0.37
+            ],
+            [
+              206,
+              317,
+              0.38
+            ]
+          ],
+          "shoulderRad": 0.57,
+          "k": 8,
+          "motionId": "palm",
+          "startMs": 1510,
+          "ms": 100,
+          "occlusion": "rise",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            269,
+            155
+          ],
+          "hatRad": 0.3,
+          "cape": [
+            204,
+            179
+          ],
+          "shoulder": [
+            199,
+            210
+          ],
+          "elbow": [
+            174,
+            249
+          ],
+          "gripZone": [
+            190,
+            284
+          ],
+          "freeHandZone": [
+            220,
+            282
+          ],
+          "hip": [
+            153,
+            260
+          ],
+          "knees": [
+            [
+              189,
+              297
+            ],
+            [
+              214,
+              291
+            ]
+          ],
+          "bootTops": [
+            [
+              175,
+              317,
+              0.21
+            ],
+            [
+              205,
+              315,
+              0.28
+            ]
+          ],
+          "shoulderRad": 0.57,
+          "k": 9,
+          "motionId": "palm",
+          "startMs": 1610,
+          "ms": 100,
+          "occlusion": "rise",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            258,
+            125
+          ],
+          "hatRad": 0.19,
+          "cape": [
+            201,
+            161
+          ],
+          "shoulder": [
+            202,
+            190
+          ],
+          "elbow": [
+            186,
+            237
+          ],
+          "gripZone": [
+            190,
+            281
+          ],
+          "freeHandZone": [
+            224,
+            280
+          ],
+          "hip": [
+            175,
+            251
+          ],
+          "knees": [
+            [
+              190,
+              296
+            ],
+            [
+              209,
+              294
+            ]
+          ],
+          "bootTops": [
+            [
+              184,
+              316,
+              0.05
+            ],
+            [
+              207,
+              315,
+              0.06
+            ]
+          ],
+          "shoulderRad": 0.33,
+          "k": 10,
+          "motionId": "palm",
+          "startMs": 1710,
+          "ms": 120,
+          "occlusion": "rise",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            218,
+            112
+          ],
+          "hatRad": 0,
+          "cape": [
+            169,
+            158
+          ],
+          "shoulder": [
+            179,
+            191
+          ],
+          "elbow": [
+            176,
+            240
+          ],
+          "gripZone": [
+            178,
+            275
+          ],
+          "freeHandZone": [
+            212,
+            271
+          ],
+          "hip": [
+            186,
+            245
+          ],
+          "knees": [
+            [
+              184,
+              289
+            ],
+            [
+              207,
+              288
+            ]
+          ],
+          "bootTops": [
+            [
+              175,
+              317,
+              0.04
+            ],
+            [
+              205,
+              314,
+              0
+            ]
+          ],
+          "shoulderRad": 0.06,
+          "k": 11,
+          "motionId": "palm",
+          "startMs": 1830,
+          "ms": 170,
+          "occlusion": "standing",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": true,
+          "freeHandEstimated": true
+        }
+      ],
+      "female": [
+        {
+          "motionId": "palm",
+          "k": 0,
+          "ms": 100,
+          "startMs": 0,
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            151.27,
+            201.38
+          ],
+          "hatRad": -0.09,
+          "cape": [
+            105.81,
+            257.01
+          ],
+          "shoulder": [
+            119.32,
+            280.14
+          ],
+          "elbow": [
+            113.67,
+            327.12
+          ],
+          "gripZone": [
+            94,
+            370
+          ],
+          "freeHandZone": [
+            182,
+            367
+          ],
+          "bootTops": [
+            [
+              280,
+              361,
+              -1.48
+            ],
+            [
+              281,
+              343,
+              -1.2
+            ]
+          ],
+          "hip": [
+            208,
+            351
+          ],
+          "knees": [
+            [
+              259,
+              359
+            ],
+            [
+              255,
+              334
+            ]
+          ],
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "occlusion": "seated",
+          "shoulderRad": 0.12,
+          "farHandHidden": true,
+          "freeHandEstimated": true
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            165,
+            216
+          ],
+          "hatRad": -0.07,
+          "cape": [
+            125,
+            260
+          ],
+          "shoulder": [
+            134,
+            288
+          ],
+          "elbow": [
+            124,
+            332
+          ],
+          "gripZone": [
+            108,
+            368
+          ],
+          "freeHandZone": [
+            212,
+            314
+          ],
+          "hip": [
+            175,
+            354
+          ],
+          "knees": [
+            [
+              238,
+              358
+            ],
+            [
+              234,
+              337
+            ]
+          ],
+          "bootTops": [
+            [
+              266,
+              360,
+              -1.48
+            ],
+            [
+              263,
+              343,
+              -1.2
+            ]
+          ],
+          "shoulderRad": 0.22,
+          "k": 1,
+          "motionId": "palm",
+          "startMs": 100,
+          "ms": 110,
+          "occlusion": "inspectFar",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            174,
+            226
+          ],
+          "hatRad": 0.24,
+          "cape": [
+            128,
+            260
+          ],
+          "shoulder": [
+            133,
+            289
+          ],
+          "elbow": [
+            127,
+            331
+          ],
+          "gripZone": [
+            109,
+            368
+          ],
+          "freeHandZone": [
+            213,
+            313
+          ],
+          "hip": [
+            175,
+            354
+          ],
+          "knees": [
+            [
+              238,
+              358
+            ],
+            [
+              234,
+              337
+            ]
+          ],
+          "bootTops": [
+            [
+              266,
+              360,
+              -1.48
+            ],
+            [
+              263,
+              343,
+              -1.2
+            ]
+          ],
+          "shoulderRad": 0.14,
+          "k": 2,
+          "motionId": "palm",
+          "startMs": 210,
+          "ms": 135,
+          "occlusion": "inspectFar",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            176,
+            221
+          ],
+          "hatRad": 0.02,
+          "cape": [
+            132,
+            262
+          ],
+          "shoulder": [
+            138,
+            291
+          ],
+          "elbow": [
+            130,
+            332
+          ],
+          "gripZone": [
+            112,
+            368
+          ],
+          "freeHandZone": [
+            213,
+            293
+          ],
+          "hip": [
+            175,
+            354
+          ],
+          "knees": [
+            [
+              238,
+              358
+            ],
+            [
+              234,
+              337
+            ]
+          ],
+          "bootTops": [
+            [
+              266,
+              360,
+              -1.48
+            ],
+            [
+              263,
+              343,
+              -1.2
+            ]
+          ],
+          "shoulderRad": 0.19,
+          "k": 3,
+          "motionId": "palm",
+          "startMs": 345,
+          "ms": 155,
+          "occlusion": "inspectFar",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            178,
+            229
+          ],
+          "hatRad": 0.28,
+          "cape": [
+            133,
+            263
+          ],
+          "shoulder": [
+            140,
+            291
+          ],
+          "elbow": [
+            131,
+            332
+          ],
+          "gripZone": [
+            113,
+            368
+          ],
+          "freeHandZone": [
+            206,
+            279
+          ],
+          "hip": [
+            175,
+            354
+          ],
+          "knees": [
+            [
+              238,
+              358
+            ],
+            [
+              234,
+              337
+            ]
+          ],
+          "bootTops": [
+            [
+              266,
+              360,
+              -1.48
+            ],
+            [
+              263,
+              343,
+              -1.2
+            ]
+          ],
+          "shoulderRad": 0.22,
+          "k": 4,
+          "motionId": "palm",
+          "startMs": 500,
+          "ms": 600,
+          "occlusion": "inspectFar",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            173,
+            212
+          ],
+          "hatRad": -0.21,
+          "cape": [
+            134,
+            260
+          ],
+          "shoulder": [
+            140,
+            290
+          ],
+          "elbow": [
+            132,
+            331
+          ],
+          "gripZone": [
+            114,
+            369
+          ],
+          "freeHandZone": [
+            214,
+            319
+          ],
+          "hip": [
+            175,
+            354
+          ],
+          "knees": [
+            [
+              238,
+              358
+            ],
+            [
+              234,
+              337
+            ]
+          ],
+          "bootTops": [
+            [
+              266,
+              360,
+              -1.48
+            ],
+            [
+              263,
+              343,
+              -1.2
+            ]
+          ],
+          "shoulderRad": 0.19,
+          "k": 5,
+          "motionId": "palm",
+          "startMs": 1100,
+          "ms": 170,
+          "occlusion": "inspectFar",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            157,
+            211
+          ],
+          "hatRad": -0.07,
+          "cape": [
+            110,
+            259
+          ],
+          "shoulder": [
+            125,
+            294
+          ],
+          "elbow": [
+            138,
+            331
+          ],
+          "gripZone": [
+            190,
+            291
+          ],
+          "freeHandZone": [
+            207,
+            287
+          ],
+          "hip": [
+            142,
+            352
+          ],
+          "knees": [
+            [
+              200,
+              301
+            ],
+            [
+              215,
+              299
+            ]
+          ],
+          "bootTops": [
+            [
+              211,
+              337,
+              -0.36
+            ],
+            [
+              240,
+              330,
+              -0.4
+            ]
+          ],
+          "shoulderRad": -0.34,
+          "k": 6,
+          "motionId": "palm",
+          "startMs": 1270,
+          "ms": 130,
+          "occlusion": "knees",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            217,
+            206
+          ],
+          "hatRad": 0.24,
+          "cape": [
+            149,
+            247
+          ],
+          "shoulder": [
+            151,
+            282
+          ],
+          "elbow": [
+            137,
+            320
+          ],
+          "gripZone": [
+            130,
+            368
+          ],
+          "freeHandZone": [
+            222,
+            283
+          ],
+          "hip": [
+            126,
+            317
+          ],
+          "knees": [
+            [
+              199,
+              295
+            ],
+            [
+              222,
+              292
+            ]
+          ],
+          "bootTops": [
+            [
+              195,
+              322,
+              0.06
+            ],
+            [
+              220,
+              320,
+              0.09
+            ]
+          ],
+          "shoulderRad": 0.35,
+          "k": 7,
+          "motionId": "palm",
+          "startMs": 1400,
+          "ms": 110,
+          "occlusion": "plant",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            238,
+            184
+          ],
+          "hatRad": 0.31,
+          "cape": [
+            175,
+            217
+          ],
+          "shoulder": [
+            174,
+            231
+          ],
+          "elbow": [
+            143,
+            257
+          ],
+          "gripZone": [
+            175,
+            293
+          ],
+          "freeHandZone": [
+            199,
+            286
+          ],
+          "hip": [
+            136,
+            292
+          ],
+          "knees": [
+            [
+              170,
+              297
+            ],
+            [
+              195,
+              292
+            ]
+          ],
+          "bootTops": [
+            [
+              159,
+              321,
+              0.31
+            ],
+            [
+              189,
+              318,
+              0.37
+            ]
+          ],
+          "shoulderRad": 0.87,
+          "k": 8,
+          "motionId": "palm",
+          "startMs": 1510,
+          "ms": 100,
+          "occlusion": "rise",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            249,
+            154
+          ],
+          "hatRad": 0.33,
+          "cape": [
+            181,
+            188
+          ],
+          "shoulder": [
+            180,
+            214
+          ],
+          "elbow": [
+            160,
+            244
+          ],
+          "gripZone": [
+            176,
+            281
+          ],
+          "freeHandZone": [
+            197,
+            278
+          ],
+          "hip": [
+            138,
+            263
+          ],
+          "knees": [
+            [
+              174,
+              297
+            ],
+            [
+              198,
+              293
+            ]
+          ],
+          "bootTops": [
+            [
+              162,
+              316,
+              0.17
+            ],
+            [
+              187,
+              316,
+              0.23
+            ]
+          ],
+          "shoulderRad": 0.59,
+          "k": 9,
+          "motionId": "palm",
+          "startMs": 1610,
+          "ms": 100,
+          "occlusion": "rise",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            238,
+            122
+          ],
+          "hatRad": 0.21,
+          "cape": [
+            182,
+            167
+          ],
+          "shoulder": [
+            179,
+            199
+          ],
+          "elbow": [
+            163,
+            235
+          ],
+          "gripZone": [
+            181,
+            276
+          ],
+          "freeHandZone": [
+            213,
+            272
+          ],
+          "hip": [
+            160,
+            253
+          ],
+          "knees": [
+            [
+              180,
+              290
+            ],
+            [
+              201,
+              291
+            ]
+          ],
+          "bootTops": [
+            [
+              161,
+              315,
+              0.1
+            ],
+            [
+              193,
+              313,
+              0.09
+            ]
+          ],
+          "shoulderRad": 0.42,
+          "k": 10,
+          "motionId": "palm",
+          "startMs": 1710,
+          "ms": 120,
+          "occlusion": "rise",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": false
+        },
+        {
+          "root": [
+            200,
+            380
+          ],
+          "scale": 1,
+          "brow": [
+            220,
+            115
+          ],
+          "hatRad": 0,
+          "cape": [
+            173,
+            158
+          ],
+          "shoulder": [
+            178,
+            192
+          ],
+          "elbow": [
+            175,
+            233
+          ],
+          "gripZone": [
+            174,
+            271
+          ],
+          "freeHandZone": [
+            210,
+            270
+          ],
+          "hip": [
+            185,
+            242
+          ],
+          "knees": [
+            [
+              181,
+              287
+            ],
+            [
+              200,
+              286
+            ]
+          ],
+          "bootTops": [
+            [
+              170,
+              314,
+              0.04
+            ],
+            [
+              196,
+              315,
+              0
+            ]
+          ],
+          "shoulderRad": 0.07,
+          "k": 11,
+          "motionId": "palm",
+          "startMs": 1830,
+          "ms": 170,
+          "occlusion": "standing",
+          "weaponVisible": false,
+          "guard": null,
+          "bladeRad": null,
+          "bladeLength": null,
+          "farHandHidden": true,
+          "freeHandEstimated": true
+        }
+      ],
+      "sheetRoot": "art-source/story/motions/sheets/adventurer/",
+      "layerOrder": [
+        "drawBack",
+        "base",
+        "drawOutfit"
+      ]
+    }
+  }
+}

@@ -374,11 +374,11 @@ const StoryPrologue=(()=>{
   if(!outside()||a.prologue!=='wake'||action||p.vy)return;
   const {spawn,door}=site;
   StoryEvents.play([
-   {type:'fade',opacity:1,ms:1},{type:'focus',x:spawn.x,y:H,zoom:1.38,ms:50},
+   {type:'fade',art:'sleep',opacity:1,ms:1},{type:'focus',x:spawn.x,y:H,zoom:1.38,ms:50},
    {type:'fade',opacity:0,ms:900},{type:'wait',ms:350},
-   {type:'say',who:'player',line:'…꿈이었나?'},
-   {type:'say',who:'player',line:'분명 여기, 손바닥에 잎이 하나 떨어졌는데…'},
-   {type:'say',who:'???',line:custom.name+'! 거기서 또 잠든 거니? 아침 먹으러 들어오렴!'},
+   {type:'say',art:'wake',who:'player',line:'…꿈이었나?'},
+   {type:'say',art:'palm',who:'player',line:'분명 여기, 손바닥에 잎이 하나 떨어졌는데…'},
+   {type:'say',art:'rise',who:'???',line:custom.name+'! 거기서 또 잠든 거니? 아침 먹으러 들어오렴!'},
    {type:'face',dir:door.x>=spawn.x?1:-1},
    {type:'focus',x:door.x,y:door.y-110,zoom:1.1,ms:900},
    {type:'say',who:'player',line:'아주머니가 부르시네. 얼른 들어가야겠다.'},

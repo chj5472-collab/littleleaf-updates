@@ -38,6 +38,8 @@ const StoryEvents=(()=>{
   if(!run)return;
   const r=run,s=r.steps[++r.index];
   if(!s)return finish('complete');
+  // Optional visual cue. The art clock never gates dialogue, input or transitions.
+  if(s.art)r.art={id:s.art,ms:0};
   r.ms=0;r.fromX=p.x;r.fromFocus={...r.focus};r.fade=Number(black.style.opacity);
   caption.hidden=s.type!=='say';
   leaf.toggleAttribute('hidden',s.type!=='leaf');
@@ -59,6 +61,7 @@ const StoryEvents=(()=>{
   const dt=clamp(now-r.last,0,80);r.last=now;
   const s=r.steps[r.index];
   if(!document.hidden){
+   if(r.art)r.art.ms+=dt;
    r.ms+=dt;
    const t=Math.min(1,r.ms/(s.ms||1)),u=ease(t);
    switch(s.type){
@@ -133,5 +136,5 @@ const StoryEvents=(()=>{
   if(e.code==='Escape')finish('skip');
   else if(['Space','Enter','NumpadEnter',bindings.talk].includes(e.code))next();
  },true);
- return {play,demo,active:()=>!!run,cancel:()=>finish('cancel'),walkClock:()=>run?performance.now()*.012:time*12};
+ return {play,demo,art:()=>run?.art,active:()=>!!run,cancel:()=>finish('cancel'),walkClock:()=>run?performance.now()*.012:time*12};
 })();
