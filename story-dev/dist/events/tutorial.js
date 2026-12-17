@@ -42,9 +42,9 @@ const StoryTutorial=(()=>{
   const progress=a.count+' / '+q.total;
   if(a.status==='ready'||a.count>=q.total){
    const near=Math.abs(p.x-marker)<=134;
-   const who=q.npc==='모험가'?'단서':q.npc;
+   const who=q.npc;
    return [near?'talk':marker>p.x?'right':'left',near?
-    (a.status==='ready'?(who==='단서'?'살펴보기':who+'와 대화'):'완료하기'):'',marker,GROUND-230]
+    (Story.soloLabel()||(a.status==='ready'?who+'와 대화':'완료하기')):'',marker,GROUND-230]
   }
   const target=Story.target();
   if(target){

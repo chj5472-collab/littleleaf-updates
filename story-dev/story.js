@@ -69,9 +69,19 @@ const Story=(()=>{
   if(!match())return ids[current().place];
  }
  function hint(str){msg(str)}
+ function soloLabel(){
+  const q=current(),a=get();
+  if(!match()||!q)return '';
+  if(q.id==='flower'&&a.status==='active')return '별꽃 엮기';
+  if(q.id==='ash')return '검은 잎 살피기';
+  if(q.id==='rage')return '숨 고르기';
+  return ''
+ }
  function marker(){
   if(!showNpc||!match()||get().status==='done')return null;
   const shop=MAPS[p.map].shop;
+  if(npcX==null&&soloLabel()&&current().id==='flower')return 1398;
+  if(npcX==null&&current().id==='alarm')return 1510;
   return npcX??(current().npc==='던컨'&&shop?.target==='duncan'?shop.x-230:480)
  }
  function summon(x,boss=false,source='debug'){
@@ -131,7 +141,7 @@ const Story=(()=>{
   // Older saves, stage jumps and forced progression may lack previous XP.
   if(next&&p.level<next.lv){p.level=next.lv;p.xp=0;p.hp=maxHP();p.mp=maxMP()}
   save();hud();
-  if(grant)StoryRewards.show(q,grant);
+  if(grant){if(!['alarm','farewell','ash','rage'].includes(q.id))StoryRewards.show(q,grant)}
   else hint(force?'강제 완료 · 보상 없음':'이미 받은 보상입니다.')
  }
  function restart(){
@@ -148,7 +158,7 @@ const Story=(()=>{
  }
  function progress(){
   if(!match()||get().status!=='active'||get().count>=current().total)return;
-  get().count++;save();hud();if(get().count===current().total)hint('목표 달성 · '+current().npc+'에게 돌아가세요.')
+  get().count++;save();hud();if(get().count===current().total)hint(soloLabel()||'목표 달성 · '+current().npc+'에게 돌아가세요.')
  }
  function killed(m,kind){
   if(!match()||!m.storyMob||m.source==='debug'||get().status!=='active')return;
@@ -164,7 +174,7 @@ const Story=(()=>{
   if(!match()||get().status==='done')return hint('포탈 앞에서 '+keyName(bindings.dropThrough)+' 키로 이동하세요.');
   const pt=target(),a=get(),q=current();
   if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){progress();return}
-  if(!showNpc||Math.abs(p.x-marker())>134)return hint(q.npc+' 가까이에서 대화하세요.');
+  if(!showNpc||Math.abs(p.x-marker())>134)return hint(soloLabel()?'표시된 곳에 가까이 가세요.':q.npc+' 가까이에서 대화하세요.');
   converse()
  }
  function converse(replay=false){
@@ -185,6 +195,7 @@ const Story=(()=>{
   if(MAPS[p.map]?.yard)return '목적지 · '+MAPS[ids[ElinaYard.door.to]].name;
   if(a.status==='done'||!match())return '목적지 · '+(MAPS[exit()]?.name||'갈림길');
   const talkKey=keyName(bindings.talk)||'대화';
+  if((a.status==='ready'||a.count>=q.total)&&soloLabel())return soloLabel()+' · '+talkKey;
   if(a.status==='ready'||a.count>=q.total)return q.npc+' · '+talkKey+(a.status==='ready'?' 대화':' 완료');
   const k={처치:'basic',돌:'rock',물약:'potion'}[q.goal]||'talk';
   return q.goal+' · '+(keyName(bindings[k])||'퀵슬롯')+'  '+a.count+' / '+q.total
@@ -216,7 +227,22 @@ const Story=(()=>{
    }
    if(fire||ruin)block(ctx,cam,0,W,H,fire?'#9b190d47':'#12102369')
   }
-  if(marker()!=null){
+  if(ruin){
+   for(const x of [301,446,690,907,1122,1493,1680]){
+    ctx.save();ctx.translate(x,GROUND-8);ctx.rotate(Math.sin(x)*.6);
+    ctx.beginPath();ctx.moveTo(-15,4);ctx.quadraticCurveTo(-7,-11,10,-8);
+    ctx.lineTo(7,-3);ctx.lineTo(16,-4);ctx.quadraticCurveTo(5,11,-15,4);
+    ctx.fillStyle='#1d112c';ctx.fill();ctx.strokeStyle='#9862af';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-18,6);ctx.lineTo(7,-3);ctx.stroke();ctx.restore()
+   }
+  }
+  if(marker()!=null&&soloLabel()){
+   if(!StoryDialogue.active()&&(get().status==='ready'||get().count>=current().total)){
+    const x=marker();
+    round(ctx,x-91,GROUND-155,182,33,9,'#182e31ec');
+    text(ctx,soloLabel()+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-133,16,'#ffecaa')
+   }
+  }else if(marker()!=null){
    let q=current(),x=marker();
    const art=STARTER_NPCS[['루미','미아'].includes(q.npc)?0:q.npc==='레온'?2:1].image;
    if(q.npc==='엘리나')StoryField.drawElina(ctx,x,GROUND,p.x,time);
@@ -238,7 +264,11 @@ const Story=(()=>{
    round(ctx,x-78,GROUND-162,156,31,9,'#182e31ec');text(ctx,q.npc+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-141,16,'#fff6b6')}
   }
   let pt=target();
-  if(pt){let [x,y]=pt;ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
+  if(pt){let [x,y]=pt;if(current().id==='flower'){
+   const cy=y-27+Math.sin(time*4)*3;
+   for(let k=0;k<5;k++)ellipse(ctx,x+9*Math.sin(k*1.257),cy-9*Math.cos(k*1.257),6,6,'#fffdf3');
+   ellipse(ctx,x,cy,5,5,'#ffbf45')
+  }else if(current().id!=='ash')ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
   const next=exit();
   if(next!=null&&!StoryPrologue.outside()){
    if(interior)interior.door(ctx,WORLD-150,MAPS[next].name);
@@ -274,7 +304,7 @@ const Story=(()=>{
   restoreCharacterQuickbar();loadMap(ids[q.place]);save();hud()
  }
  return {register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
-  restart,reward,shopAt,monsters:StoryField.monsters,
+  soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
   replay(){converse(true)},paused:false,lines:false,god:false}
