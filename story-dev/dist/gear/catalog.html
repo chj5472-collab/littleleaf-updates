@@ -1,0 +1,37 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모험가 상점 원화</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#30543d,#0e211e 82%);color:#ffebbe;margin:0;font:600 15px/1.4 'Malgun Gothic',system-ui}
+main{width:min(1220px,95vw);margin:clamp(12px,3vh,28px) auto}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+button{background:#16382b;border:1px solid #c6a463;color:#f7e7b9;padding:9px 16px;border-radius:8px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:#382719;background:linear-gradient(#fff1ba,#deb060)}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,26%);gap:16px;align-items:start}
+img{display:block;width:100%;border-radius:9px;box-shadow:0 6px 18px #0005}
+aside{padding:16px;border:5px double #79441e;border-radius:10px;color:#472e1d;background:radial-gradient(ellipse,#fff8da,#efd094)}
+h2{margin:0;font:800 21px/1.4 'Noto Serif CJK KR',serif;color:#244934}
+dl{display:grid;grid-template-columns:60px 1fr;gap:0;margin:10px 0}
+dt,dd{border-bottom:1px solid #b0844759;padding:10px 0;margin:0}dt{color:#735125}small{font-size:13px;display:block;word-break:keep-all}
+@media(max-width:840px){section{grid-template-columns:1fr}button{padding:9px;font-size:13px}dl{grid-template-columns:repeat(2,45px 1fr);font-size:13px}dt,dd{padding:6px 0}}
+@media(max-width:440px){dl{grid-template-columns:56px 1fr}}
+</style>
+<main><nav aria-label="상점 원화 선택"></nav><section><img><aside><h2></h2><dl></dl><small></small></aside></section></main>
+<script>
+const catalog=[
+ ['햇살잎 마을 · 일반 장비','village.webp',['무쇠 단검','밀짚모자','낡은 면 셔츠','농부의 작업 바지','면장갑','낡은 가죽 신발','빛바랜 천 망토'],'모험가 장비실에서 7개 부위를 바꾸고 남녀 모션을 확인할 수 있어요. 상점 구성과 가격은 시험용이에요.'],
+ ['모닥불 야영지 · 고급 장비','camp.png',['강철 사냥칼','여행자의 가죽모자','단단한 가죽 조끼','사냥꾼의 가죽 바지','사냥용 가죽 장갑','여행자의 부츠','숲길 망토'],'남녀 착용 예시와 아이콘 원화예요. 부위별 모션과 능력치가 완성되기 전까지 판매와 지급은 보류해요.']
+];
+const show=index=>{
+ const [title,file,items,note]=catalog[index];
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
+ const image=document.querySelector('img');image.alt=title+' 남녀 착용 예시';image.src=file;
+ document.querySelector('h2').textContent=title;
+ document.querySelector('dl').innerHTML=items.map((name,i)=>'<dt>'+['무기','투구','상의','하의','장갑','신발','망토'][i]+'</dt><dd>'+name+'</dd>').join('');
+ document.querySelector('small').textContent=note;
+};
+catalog.forEach(([title],index)=>{
+ const b=document.createElement('button');b.textContent=title;b.onclick=()=>show(index);document.querySelector('nav').append(b);
+});
+show(0);
+</script></html>

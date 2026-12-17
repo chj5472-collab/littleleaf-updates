@@ -1,0 +1,745 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>리틀리프 · 모험가 장비실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c171b;color:#f4edcf;font:16px system-ui,sans-serif}main{max-width:1230px;margin:4vh auto;padding:20px}small{color:#82d6af;font-weight:700;letter-spacing:3px}h1{margin:9px 0 20px;font-size:28px}nav,section,footer{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}button,label{background:#1a3035;color:#bcd1cf;font:inherit;font-size:14px;border:1px solid #315054;padding:10px 14px;border-radius:8px;cursor:pointer}button.on{background:#ade5b9;color:#12392c;font-weight:700}button:hover,label:hover{border-color:#b5e8cb}article{background:radial-gradient(ellipse at center,#25464a,#152930 80%);border:1px solid #355255;border-radius:16px;padding:20px 0 0;overflow:hidden}header{display:flex;text-align:center}header>*{width:50%}header b{color:#aaf1c9}canvas{display:block;width:100%}p,output{font-size:14px;color:#a1beba;line-height:1.7}output{align-self:center;margin-left:auto}input[type=range]{width:100%;accent-color:#97e3b7}footer{align-items:center}#file{display:none}
+strong{font-size:14px;width:50px;color:#b6dbca}nav{align-items:center}#items button{padding:8px 10px}.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(370px,1fr);gap:24px}aside{padding:8px 15px;background:#142629;border:1px solid #325052;border-radius:14px}aside nav{gap:5px}#tops button,#weapons button{padding:8px}h1{margin-bottom:12px}@media(max-width:930px){.grid{display:block}main{padding:10px;margin:10px auto}button{font-size:13px;padding:8px}aside{padding:5px}strong{width:38px}header{font-size:13px}}</style>
+<main><small>LITTLE LEAF　 /　 EQUIPMENT 03</small><h1>모험가 장비실</h1>
+<div class="grid"><div><nav id="gender"></nav><article><header><span>기본 외형</span><b id="title">왕실 수비대</b></header><canvas id="stage" width="900" height="435"></canvas></article>
+<section id="moves"></section><input id="seek" type="range" min="0" value="0" max="6">
+<footer><button id="play">일시 정지</button><button id="flip">방향 전환</button><button id="speed">속도 1×</button><button id="anchor">기준점</button><output id="count"></output></footer>
+<nav id="sets"><button onclick="choose('plain')">전체 해제</button><button onclick="choose('royal')">왕실 수비대 세트</button><button onclick="choose('forest')">단풍 탐험대 세트</button></nav></div><aside><nav id="tops"><strong>상의</strong></nav><nav id="weapons"><strong>무기</strong></nav><div id="items"></div><footer><button id="reset">새잎 단검 복원</button><label>내 검 이미지 불러오기<input id="file" type="file" accept="image/png,image/webp"></label></footer></aside></div>
+<p>왼쪽은 원본이고 오른쪽은 착용 모습이야. 각 부위를 따로 골라 봐. 상의만 보기에서는 나머지 장비가 숨겨져. 슬라이더를 움직이면 한 프레임씩 볼 수 있어.<br>교체용 이미지는 검끝이 오른쪽을 향하고 가드 중심이 가로 8%, 세로 50%에 있는 투명 PNG를 사용해 줘. 모션 속도는 비교용이야.</p></main>
+<script>
+// Inlined by pack.cjs. Resolve image URLs inside this document only.
+'use strict';
+const page="sets", table={"male/idle.webp":["male-0.bin",0,290010],"male/idle-base.webp":["male-0.bin",290010,280262],"male/idle-cloth.webp":["male-0.bin",570272,26870],"male/idle-zones.png":["male-0.bin",597142,136597],"male/walk.webp":["male-0.bin",733739,261238],"male/walk-base.webp":["male-0.bin",994977,252188],"male/walk-cloth.webp":["male-0.bin",1247165,28102],"male/walk-zones.png":["male-0.bin",1275267,148578],"male/attack.webp":["male-0.bin",1423845,393476],"male/attack-base.webp":["male-0.bin",1817321,376014],"male/attack-cloth.webp":["male-0.bin",2193335,33572],"male/attack-zones.png":["male-1.bin",0,180302],"male/punch.webp":["male-1.bin",180302,345848],"male/punch-base.webp":["male-1.bin",526150,335336],"male/punch-cloth.webp":["male-1.bin",861486,34396],"male/punch-zones.png":["male-1.bin",895882,168736],"male/rock.webp":["male-1.bin",1064618,353102],"male/rock-base.webp":["male-1.bin",1417720,342988],"male/rock-cloth.webp":["male-1.bin",1760708,34356],"male/rock-zones.png":["male-1.bin",1795064,157834],"male/jump.webp":["male-2.bin",0,357720],"male/jump-base.webp":["male-2.bin",357720,347224],"male/jump-cloth.webp":["male-2.bin",704944,20418],"male/jump-zones.png":["male-2.bin",725362,179138],"male/hit.webp":["male-2.bin",904500,102340],"male/hit-base.webp":["male-2.bin",1006840,99520],"male/hit-cloth.webp":["male-2.bin",1106360,12304],"male/hit-zones.png":["male-2.bin",1118664,42600],"female/idle.webp":["female-0.bin",0,341660],"female/idle-base.webp":["female-0.bin",341660,330712],"female/idle-cloth.webp":["female-0.bin",672372,28492],"female/idle-zones.png":["female-0.bin",700864,183011],"female/walk.webp":["female-0.bin",883875,310314],"female/walk-base.webp":["female-0.bin",1194189,300642],"female/walk-cloth.webp":["female-0.bin",1494831,27424],"female/walk-zones.png":["female-0.bin",1522255,198974],"female/attack.webp":["female-0.bin",1721229,449036],"female/attack-base.webp":["female-1.bin",0,432910],"female/attack-cloth.webp":["female-1.bin",432910,33432],"female/attack-zones.png":["female-1.bin",466342,235636],"female/punch.webp":["female-1.bin",701978,405730],"female/punch-base.webp":["female-1.bin",1107708,395380],"female/punch-cloth.webp":["female-1.bin",1503088,32114],"female/punch-zones.png":["female-1.bin",1535202,222692],"female/rock.webp":["female-1.bin",1757894,400862],"female/rock-base.webp":["female-2.bin",0,390026],"female/rock-cloth.webp":["female-2.bin",390026,31870],"female/rock-zones.png":["female-2.bin",421896,200985],"female/jump.webp":["female-2.bin",622881,401264],"female/jump-base.webp":["female-2.bin",1024145,391266],"female/jump-cloth.webp":["female-2.bin",1415411,19662],"female/jump-zones.png":["female-2.bin",1435073,226991],"female/hit.webp":["female-2.bin",1662064,112810],"female/hit-base.webp":["female-2.bin",1774874,109072],"female/hit-cloth.webp":["female-2.bin",1883946,3920],"female/hit-zones.png":["female-2.bin",1887866,57572],"leaf.png":["sets-0.bin",0,848040],"pauldron.png":["sets-0.bin",848040,607490],"helmet.png":["sets-0.bin",1455530,510178],"male/idle-blue.webp":["sets-0.bin",1965708,25986],"male/idle-red.webp":["sets-0.bin",1991694,23268],"male/walk-blue.webp":["sets-0.bin",2014962,27412],"male/walk-red.webp":["sets-0.bin",2042374,25170],"male/attack-blue.webp":["sets-0.bin",2067544,33782],"male/attack-red.webp":["sets-0.bin",2101326,30876],"male/punch-blue.webp":["sets-0.bin",2132202,33986],"male/punch-red.webp":["sets-0.bin",2166188,31850],"male/rock-blue.webp":["sets-0.bin",2198038,33126],"male/rock-red.webp":["sets-1.bin",0,30504],"male/jump-blue.webp":["sets-1.bin",30504,20274],"male/jump-red.webp":["sets-1.bin",50778,18660],"male/hit-blue.webp":["sets-1.bin",69438,11108],"male/hit-red.webp":["sets-1.bin",80546,9746],"female/idle-blue.webp":["sets-1.bin",90292,27550],"female/idle-red.webp":["sets-1.bin",117842,25476],"female/walk-blue.webp":["sets-1.bin",143318,26982],"female/walk-red.webp":["sets-1.bin",170300,25064],"female/attack-blue.webp":["sets-1.bin",195364,33042],"female/attack-red.webp":["sets-1.bin",228406,30518],"female/punch-blue.webp":["sets-1.bin",258924,32004],"female/punch-red.webp":["sets-1.bin",290928,29936],"female/rock-blue.webp":["sets-1.bin",320864,30824],"female/rock-red.webp":["sets-1.bin",351688,28354],"female/jump-blue.webp":["sets-1.bin",380042,19628],"female/jump-red.webp":["sets-1.bin",399670,17928],"female/hit-blue.webp":["sets-1.bin",417598,4056],"female/hit-red.webp":["sets-1.bin",421654,4032],"shop.webp":["studio-0.bin",0,520202],"veranda.webp":["studio-0.bin",520202,404712],"motions.webp":["studio-0.bin",924914,105336]};
+const note=document.createElement('div');
+note.textContent='장비 그림을 준비하고 있어요…';
+note.setAttribute('role','status');
+note.style.cssText='position:fixed;z-index:999;inset:0;display:grid;place-content:center;background:#122e26;color:#ffe8af;font:600 16px system-ui';
+document.body.append(note);
+function showLoadError(error) {
+  console.error(error);
+  note.textContent='장비 그림을 불러오지 못했어요. 창을 닫고 다시 열어 주세요.';
+  document.body.append(note);
+}
+async function loadImages() {
+  const urls={}, groups=new Map();
+  for(const [id,[name,start,size]] of Object.entries(table)){
+    if(name.startsWith(page==='sets'?'studio-':'sets-')) continue;
+    if(!groups.has(name)) groups.set(name,[]);
+    groups.get(name).push({id,start,size});
+  }
+  for (const [name,images] of groups){
+    const response=await fetch(name);
+    if(!response.ok) throw Error(name+' '+response.status);
+    const pack=await response.blob();
+    for (const {id,start,size} of images) {
+      if (start+size>pack.size) throw Error('Incomplete image '+id);
+      const url=URL.createObjectURL(pack.slice(start,start+size,id.endsWith('.png')?'image/png':'image/webp'));
+      urls[id]=url;
+      if(id.includes('/'))urls['../wardrobe/kit/'+id]=url;
+    }
+  }
+  window.LeafPack=urls;
+  if (page==='studio') document.documentElement.style.setProperty('--stage','url("'+urls['veranda.webp']+'")');
+  note.remove();
+}
+loadImages().then(()=>{
+
+
+
+const shoulders={"male/idle":[[91,91,11],[91,91,11],[91,91,11],[91,91,11],[91,91,11],[91,91,11]],"male/walk":[[74,77,10],[78,77,9],[77,77,10],[76,77,12],[78,77,9],[78,77,-4]],"male/attack":[[92,99,18],[96,99,45],[97,97,112,22],[103,99,-81,23],[116,107,-49,24],[99,98,8],[92,97,13]],"male/punch":[[91,90,15],[119,92,23],[95,93,28],[102,96,32],[95,90,20],[97,89,14]],"male/rock":[[90,92,18],[90,94,20],[85,98,0],[101,96,33],[101,96,34],[92,90,13]],"male/jump":[[91,96,11],[102,111,30],[113,103,32],[132,100,36],[94,120,36],[58,106,34],[92,106,35]],"male/hit":[[68,94,27,15],[68,93,31,15],[64,96,18,15],[67,95,19,15]],"female/idle":[[94,88,10],[94,88,10],[94,88,10],[94,88,10],[94,88,10],[94,88,10]],"female/walk":[[87,74,12],[88,74,8],[88,74,11],[89,74,13],[89,74,9],[88,74,1]],"female/attack":[[95,97,19],[96,98,46],[97,96,111,21],[104,99,-81,23],[117,106,-49,24],[100,97,9],[93,96,12]],"female/punch":[[92,89,14],[120,91,22],[94,92,30],[101,95,32],[98,89,23],[97,88,15]],"female/rock":[[90,91,18],[90,93,20],[85,97,1],[101,95,35],[101,95,35],[92,89,13]],"female/jump":[[92,96,13],[103,110,30],[114,102,34],[133,99,36],[95,119,36],[60,105,34],[92,106,35]],"female/hit":[[65,94,30,15],[64,93,32,15],[64,96,19,15],[63,95,26,15]]}, data=window.LeafPack, map={
+ "male/idle": [
+  [
+   183.1,
+   271.5,
+   0.5248,
+   63.8
+  ],
+  [
+   183.0,
+   271.7,
+   0.526,
+   63.8
+  ],
+  [
+   182.7,
+   272.0,
+   0.5349,
+   63.8
+  ],
+  [
+   182.6,
+   272.2,
+   0.536,
+   63.8
+  ],
+  [
+   182.8,
+   271.9,
+   0.5364,
+   63.8
+  ],
+  [
+   182.7,
+   272.1,
+   0.533,
+   63.8
+  ]
+ ],
+ "male/walk": [
+  [
+   148.8,
+   246.0,
+   0.5251,
+   70.0
+  ],
+  [
+   162.3,
+   247.3,
+   0.4738,
+   69.8
+  ],
+  [
+   157.5,
+   246.9,
+   0.5075,
+   69.0
+  ],
+  [
+   147.7,
+   246.5,
+   0.5104,
+   67.2
+  ],
+  [
+   160.2,
+   247.6,
+   0.4823,
+   68.0
+  ],
+  [
+   171.6,
+   252.7,
+   0.4757,
+   69.8
+  ]
+ ],
+ "male/attack": [
+  [
+   170.2,
+   281.8,
+   0.81,
+   65.1
+  ],
+  [
+   143.8,
+   245.7,
+   2.4796,
+   69.7
+  ],
+  [
+   140.8,
+   141.3,
+   -2.2682,
+   59.7
+  ],
+  [
+   294.6,
+   189.8,
+   -0.5325,
+   75.5
+  ],
+  [
+   293.8,
+   278.2,
+   0.6583,
+   71.2
+  ],
+  [
+   212.9,
+   276.0,
+   0.5932,
+   68.4
+  ],
+  [
+   174.1,
+   281.9,
+   0.8299,
+   67.9
+  ]
+ ],
+ "male/punch": [
+  [
+   181.2,
+   265.2,
+   0.5972,
+   66.0
+  ],
+  [
+   224.0,
+   268.3,
+   0.686,
+   66.6
+  ],
+  [
+   172.7,
+   269.4,
+   0.7086,
+   67.9
+  ],
+  [
+   182.5,
+   269.9,
+   0.62,
+   68.4
+  ],
+  [
+   177.8,
+   262.3,
+   0.6207,
+   67.2
+  ],
+  [
+   181.6,
+   266.5,
+   0.6783,
+   64.0
+  ]
+ ],
+ "male/rock": [
+  [
+   169.2,
+   271.2,
+   0.5556,
+   66.6
+  ],
+  [
+   169.4,
+   271.0,
+   0.5564,
+   66.6
+  ],
+  [
+   176.9,
+   269.8,
+   0.5304,
+   71.0
+  ],
+  [
+   173.1,
+   264.4,
+   0.6487,
+   73.2
+  ],
+  [
+   164.8,
+   266.9,
+   0.6646,
+   72.8
+  ],
+  [
+   169.9,
+   268.2,
+   0.5713,
+   69.3
+  ]
+ ],
+ "male/jump": [
+  [
+   176.9,
+   281.6,
+   0.5533,
+   60.5
+  ],
+  [
+   171.2,
+   293.1,
+   0.5969,
+   61.6
+  ],
+  [
+   195.4,
+   275.3,
+   0.6216,
+   64.0
+  ],
+  [
+   229.3,
+   268.9,
+   0.6049,
+   60.0
+  ],
+  [
+   161.4,
+   300.9,
+   0.5999,
+   57.7
+  ],
+  [
+   84.9,
+   289.5,
+   0.5974,
+   61.6
+  ],
+  [
+   162.2,
+   292.3,
+   0.5953,
+   61.2
+  ]
+ ],
+ "male/hit": [
+  [
+   113.1,
+   229.2,
+   1.1939,
+   36.8
+  ],
+  [
+   115.9,
+   224.8,
+   1.1618,
+   32.3
+  ],
+  [
+   112.1,
+   237.9,
+   0.9298,
+   31.6
+  ],
+  [
+   119.7,
+   231.8,
+   1.1135,
+   36.8
+  ]
+ ],
+ "female/idle": [
+  [
+   187.8,
+   266.3,
+   0.6058,
+   64.4
+  ],
+  [
+   188.0,
+   266.1,
+   0.6042,
+   64.4
+  ],
+  [
+   188.0,
+   266.0,
+   0.6108,
+   64.4
+  ],
+  [
+   188.2,
+   265.7,
+   0.6123,
+   64.4
+  ],
+  [
+   187.5,
+   266.7,
+   0.5942,
+   64.4
+  ],
+  [
+   187.5,
+   266.7,
+   0.5989,
+   64.4
+  ]
+ ],
+ "female/walk": [
+  [
+   168.1,
+   237.9,
+   0.4805,
+   68.0
+  ],
+  [
+   184.0,
+   238.1,
+   0.4366,
+   67.1
+  ],
+  [
+   177.0,
+   235.9,
+   0.4786,
+   68.9
+  ],
+  [
+   168.0,
+   238.0,
+   0.4941,
+   68.0
+  ],
+  [
+   182.0,
+   240.0,
+   0.4659,
+   68.0
+  ],
+  [
+   189.2,
+   241.5,
+   0.4111,
+   69.8
+  ]
+ ],
+ "female/attack": [
+  [
+   171.4,
+   278.7,
+   0.8417,
+   66.5
+  ],
+  [
+   141.5,
+   243.3,
+   2.4597,
+   69.7
+  ],
+  [
+   141.2,
+   138.9,
+   -2.2726,
+   58.1
+  ],
+  [
+   296.7,
+   189.9,
+   -0.5114,
+   75.5
+  ],
+  [
+   295.9,
+   276.1,
+   0.6666,
+   74.0
+  ],
+  [
+   215.3,
+   271.1,
+   0.5693,
+   70.5
+  ],
+  [
+   173.8,
+   278.3,
+   0.863,
+   66.5
+  ]
+ ],
+ "female/punch": [
+  [
+   181.6,
+   262.6,
+   0.626,
+   66.0
+  ],
+  [
+   226.1,
+   259.9,
+   0.6804,
+   68.1
+  ],
+  [
+   171.6,
+   266.5,
+   0.7114,
+   68.1
+  ],
+  [
+   181.6,
+   266.6,
+   0.6061,
+   68.8
+  ],
+  [
+   179.7,
+   260.5,
+   0.6251,
+   64.4
+  ],
+  [
+   183.6,
+   264.6,
+   0.6194,
+   64.4
+  ]
+ ],
+ "female/rock": [
+  [
+   169.9,
+   268.1,
+   0.6048,
+   67.7
+  ],
+  [
+   169.8,
+   268.3,
+   0.6145,
+   66.0
+  ],
+  [
+   177.8,
+   268.3,
+   0.5517,
+   71.0
+  ],
+  [
+   175.8,
+   261.4,
+   0.6628,
+   73.2
+  ],
+  [
+   164.8,
+   266.9,
+   0.663,
+   72.8
+  ],
+  [
+   171.0,
+   266.4,
+   0.5556,
+   69.3
+  ]
+ ],
+ "female/jump": [
+  [
+   177.8,
+   280.3,
+   0.5597,
+   60.5
+  ],
+  [
+   172.0,
+   292.0,
+   0.6204,
+   61.6
+  ],
+  [
+   198.5,
+   273.9,
+   0.6285,
+   64.0
+  ],
+  [
+   231.7,
+   265.7,
+   0.6091,
+   60.0
+  ],
+  [
+   165.6,
+   300.6,
+   0.586,
+   57.7
+  ],
+  [
+   88.5,
+   290.0,
+   0.6247,
+   60.0
+  ],
+  [
+   160.7,
+   296.4,
+   0.5876,
+   60.0
+  ]
+ ],
+ "female/hit": [
+  [
+   191.9,
+   227.1,
+   1.015,
+   38.5
+  ],
+  [
+   205.0,
+   219.0,
+   0.8146,
+   38.2
+  ],
+  [
+   191.8,
+   230.2,
+   0.8859,
+   36.9
+  ],
+  [
+   188.5,
+   227.7,
+   0.9637,
+   42.2
+  ]
+ ]
+},el=k=>document.getElementById(k),ctx=el('stage').getContext('2d'), names={idle:'대기',walk:'걷기',attack:'기본공격',punch:'정권지르기',rock:'돌 던지기',jump:'점프',hit:'피격'},cache={}
+let topID='blue',weapon='leaf',sex='male',motion='idle',i=0,playing=true,facing=1,mark=false,rate=1,prev=0,blade
+function img(path){if(!cache[path]){let im=new Image();im.src=data[path];cache[path]=im}return cache[path]}
+blade=img('leaf.png')
+function menu(id,opts,fn){for(let [k,v] of Object.entries(opts)){let b=document.createElement('button');b.textContent=v;b.dataset.key=k;b.onclick=()=>{fn(k);if(id==='moves')i=0;prev=performance.now();refresh()};el(id).append(b)}}
+menu('gender',{male:'남성',female:'여성'},k=>sex=k);menu('moves',names,k=>motion=k)
+const tops={standard:'기본 상의',blue:'왕실 수비대',red:'단풍 탐험복',parts:'상의만 보기'}
+menu('tops',tops,k=>topID=k);menu('weapons',{basic:'기본 단검',leaf:'새잎 단검'},k=>weapon=k)
+const rig={"male/idle": [[98, 49, 87, 76, 1], [98, 49, 87, 76, 1], [98, 49, 87, 76, 1], [98, 49, 87, 76, 1], [98, 49, 87, 76, 1], [98, 49, 87, 76, 1]], "male/walk": [[86, 36, 75, 63, 1], [83, 36, 72, 63, 1], [83, 36, 72, 63, 1], [85, 36, 74, 63, 1], [83, 36, 72, 63, 1], [82, 37, 71, 64, 1]], "male/attack": [[103, 61, 92, 88, 1], [114, 65, 103, 92, 1], [107, 61, 96, 88, 1], [110, 66, 99, 93, 1], [120, 69, 109, 96, 1], [115, 67, 104, 94, 1], [104, 62, 93, 89, 1]], "male/punch": [[103, 49, 92, 76, 1], [134, 54, 123, 81, 1], [109, 59, 98, 86, 1], [120, 63, 109, 90, 1], [116, 60, 105, 87, 1], [99, 50, 88, 77, 1]], "male/rock": [[99, 53, 88, 80, 1], [98, 54, 87, 81, 1], [84, 57, 88, 84, 1], [110, 57, 99, 84, 1], [113, 60, 102, 87, 1], [99, 54, 88, 81, 1]], "male/jump": [[98, 59, 87, 86, 1], [113, 74, 102, 101, 1], [129, 65, 118, 92, 1], [140, 65, 129, 92, 1], [106, 88, 95, 115, 1], [73, 72, 62, 99, 1], [109, 77, 98, 104, 1]], "male/hit": [[77, 68, 69.74, 85.82, 0.66], [69, 68, 61.74, 85.82, 0.66], [80, 77, 72.74, 94.82, 0.66], [76, 69, 68.74, 86.82, 0.66]], "female/idle": [[99, 49, 88, 76, 1], [99, 49, 88, 76, 1], [99, 49, 88, 76, 1], [99, 49, 88, 76, 1], [99, 49, 88, 76, 1], [99, 49, 88, 76, 1]], "female/walk": [[95, 37, 84, 64, 1], [92, 37, 81, 64, 1], [92, 37, 81, 64, 1], [94, 37, 83, 64, 1], [92, 37, 81, 64, 1], [91, 38, 80, 65, 1]], "female/attack": [[104, 61, 93, 88, 1], [115, 65, 104, 92, 1], [108, 61, 97, 88, 1], [111, 66, 100, 93, 1], [121, 69, 110, 96, 1], [116, 67, 105, 94, 1], [105, 62, 94, 89, 1]], "female/punch": [[104, 49, 93, 76, 1], [135, 54, 124, 81, 1], [110, 59, 99, 86, 1], [121, 63, 110, 90, 1], [117, 60, 106, 87, 1], [100, 50, 89, 77, 1]], "female/rock": [[100, 53, 89, 80, 1], [99, 54, 88, 81, 1], [85, 57, 89, 84, 1], [111, 57, 100, 84, 1], [114, 60, 103, 87, 1], [100, 54, 89, 81, 1]], "female/jump": [[99, 59, 88, 86, 1], [114, 74, 103, 101, 1], [130, 65, 119, 92, 1], [141, 65, 130, 92, 1], [107, 88, 96, 115, 1], [74, 72, 63, 99, 1], [110, 77, 99, 104, 1]], "female/hit": [[74, 67, 66.74, 84.82, 0.66], [62, 68, 54.74, 85.82, 0.66], [77, 70, 69.74, 87.82, 0.66], [74, 68, 66.74, 85.82, 0.66]]}
+const palettes=[
+ null,[[19,23,49],[38,64,125],[122,167,228]],[[26,17,38],[79,49,92],[172,122,163]],
+ [[18,23,44],[47,70,113],[144,191,229]],[[41,12,17],[125,32,47],[239,115,77]],
+ [[26,19,35],[48,61,95],[141,176,219]],[[48,21,25],[111,52,39],[225,144,74]],
+ [[46,26,33],[193,121,47],[255,238,148]],[[25,21,45],[101,102,150],[231,237,255]]
+]
+const groups={legs:['하의','기본','남빛','자두빛'],shoes:['신발','기본','강철 장화','적갈색 장화'],hands:['장갑','맨손','남빛 장갑','가죽 장갑'],hair:['머리','갈색','금발','은발'],helmet:['투구','벗기','새잎 투구'],cape:['망토','벗기','진홍','청록']}
+const gear={legs:1,shoes:1,hands:1,hair:1,helmet:1,cape:1},shades=new Map()
+function choose(name){
+ let v=name==='royal'?1:name==='forest'?2:0
+ for(let k of Object.keys(gear))gear[k]=k==='helmet'?+(v===1):v
+ topID=['standard','blue','red'][v];weapon=v?'leaf':'basic';refresh()
+}
+for(let [id,[label,...choices]] of Object.entries(groups)){
+ const row=document.createElement('nav');row.id=id;row.innerHTML='<strong>'+label+'</strong>';el('items').append(row)
+ menu(id,Object.fromEntries(choices.map((s,n)=>[id+n,s])),k=>gear[id]=Number(k.slice(-1)))
+}
+function paint(g,key,n,w,h){
+ const zone=img(key+'-zones.png');if(!zone.naturalWidth)return
+ const cols=[0,gear.legs,gear.shoes&&gear.shoes+2,gear.hands&&gear.hands+4,gear.hair&&gear.hair+6]
+ if(!cols.some(Boolean))return
+ const token=key+'_'+n+cols.join('')
+ if(!shades.has(token)){
+  const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h
+  const b=tmp.getContext('2d',{willReadFrequently:true});b.drawImage(zone,n*w,0,w,h,0,0,w,h)
+  const pixels=b.getImageData(0,0,w,h),a=pixels.data
+  for(let k=0;k<a.length;k+=4){
+   if(!a[k+3])continue
+   let P=palettes[cols[a[k]]],z=a[k+1]/128
+   if(!P){a[k+3]=0;continue}
+   if(a[k+2])P=[[94,47,21],[210,138,46],[255,236,149]]
+   let j=z>=1?1:0;z-=j
+   for(let c=0;c<3;c++)a[k+c]=P[j][c]*(1-z)+P[j+1][c]*z
+  }
+  b.putImageData(pixels,0,0)
+  if(shades.size>22)shades.delete(shades.keys().next().value)
+  shades.set(token,tmp)
+ }
+ g.drawImage(shades.get(token),0,0)
+}
+function cloak(g,key,n){
+ const [, ,ax,ay,u]=rig[key][n],phase=n*6.283185/map[key].length
+ const moving=/walk|jump|attack/.test(key),wind=moving?.86:.23
+ const colors=gear.cape===1?['#381720','#751a32','#ba3040','#f25d4c']:['#0e2630','#0a505b','#148785','#51ccc1']
+ g.save();g.translate(ax*2,ay*2);g.scale(2*u,2*u)
+ function pt(t,v){
+ let wave=Math.sin(phase-3*t+v*1.4),trail=(26+wind*40)*t**1.3
+ return [5-trail+(v-.5)*(14+32*t)+wave*6*t,(87-wind*24)*t+v*5+Math.sin(phase-4*t+v*4)*wind*t*10+4*Math.sin(12*v)*t**4]
+ }
+ function panel(a,b,l,r,col,stroke){
+  g.beginPath()
+  for(let j=0;j<=20;j++)g.lineTo(...pt(a+(b-a)*j/20,l))
+  for(let j=0;j<=16;j++)g.lineTo(...pt(b,l+(r-l)*j/16))
+  for(let j=20;j>=0;j--)g.lineTo(...pt(a+(b-a)*j/20,r))
+  for(let j=16;j>=0;j--)g.lineTo(...pt(a,l+(r-l)*j/16))
+  g.closePath();g.fillStyle=col;g.fill();if(stroke){g.strokeStyle=colors[0];g.lineWidth=1.6;g.stroke()}
+ }
+ panel(0,1,0,1,colors[1],true);panel(0,.99,.04,.64,colors[2]);panel(.1,.96,.11,.22,colors[3]);panel(.25,.97,.4,.5,colors[1]);panel(.9,.934,.015,.99,'#f4c067');panel(0,.91,.025,.055,'#ffda87')
+ g.restore()
+}
+function hat(g,key,n){
+ const h=img('helmet.png');if(!h.naturalWidth)return
+ const [hx,hy,,,u]=rig[key][n]
+ g.save();g.translate(hx*2,hy*2);g.scale(2*u,2*u)
+ g.rotate(/jump|walk/.test(key)?.085:0)
+ g.drawImage(h,159,178,1266,657,-47,-33,83,43);g.restore()
+}
+function refresh(){el('title').textContent=tops[topID]+(topID==='parts'?'':' · '+(weapon==='basic'?'기본 단검':blade===img('leaf.png')?'새잎 단검':'내 검'));for(let b of document.querySelectorAll('[data-key]'))b.className=[sex,motion,topID,weapon,...Object.entries(gear).map(([k,v])=>k+v)].includes(b.dataset.key)?'on':'';el('seek').max=map[sex+'/'+motion].length-1;el('play').textContent=playing?'일시 정지':'재생'}
+function draw(g,key,n,x,y,unit,replace,dir=1){
+ const equipped=replace&&weapon==='leaf',only=replace&&topID==='parts';let im=img(key+(equipped?'-base':'')+'.webp');if(!im.naturalWidth)return
+ const [X,Y,t,L]=map[key][n],w=im.width/map[key].length,h=im.height,base=h===320?290:h===360?350:380
+ g.save();g.translate(x,y);g.scale(dir*unit,unit);g.translate(-w/2,-base)
+ if(replace&&!only&&gear.cape)cloak(g,key,n)
+ if(!only)g.drawImage(im,n*w,0,w,h,0,0,w,h)
+ if(replace&&!only)paint(g,key,n,w,h)
+ if(replace&&topID!=='standard'){
+  const fabric=img(key+'-'+(only?'cloth':topID)+'.webp')
+  if(fabric.naturalWidth)g.drawImage(fabric,n*w,0,w,h,0,0,w,h)
+  const [cx,cy,deg,s=28]=shoulders[key][n],pad=img('pauldron.png')
+  g.save();g.translate(cx*2,cy*2);g.rotate(deg*Math.PI/180)
+  if(topID==='blue'&&pad.naturalWidth)g.drawImage(pad,158,228,1132,678,-s,-s*.65,s*2,s*1.3)
+  if(mark){g.fillStyle='#ff426a';g.beginPath();g.arc(0,0,5,0,7);g.fill()}
+  g.restore()
+ }
+ if(replace&&!only&&gear.helmet)hat(g,key,n)
+ if(equipped&&!only&&blade.naturalWidth){
+  g.translate(X,Y);g.rotate(t);let length=L*1.29
+  g.drawImage(blade,-length*.08,-length*.207,length,length*.414)
+  if(mark){g.fillStyle='#ff426a';g.beginPath();g.arc(0,0,5,0,7);g.fill()}
+ }
+ g.restore()
+}
+function tick(now){
+ if(window.studioHidden){requestAnimationFrame(tick);return}
+ const k=sex+'/'+motion;trimImages(k);const N=map[k].length,step=1000/({idle:3,walk:10,hit:9,jump:8}[motion]||9)/rate
+ if(playing&&now-prev>=step){i=(i+1)%N;prev=now}
+ el('seek').value=i;el('count').value=(i+1)+' / '+N
+ ctx.clearRect(0,0,900,435);ctx.fillStyle='#466360';ctx.fillRect(450,24,1,360)
+ for(let x of [225,675]){ctx.beginPath();ctx.ellipse(x,394,103,13,0,0,7);ctx.fillStyle='#0d202888';ctx.fill()
+ const heights={idle:[338,334],walk:[333,330],attack:[310,310],jump:[317,307],rock:[324,322],punch:[333,332],hit:[206,206]}
+ draw(ctx,k,i,x,393,314/heights[motion][+(sex==='female')],x===675,facing)}
+ requestAnimationFrame(tick)
+}
+el('seek').oninput=e=>{playing=false;i=+e.target.value;refresh()}
+el('play').onclick=()=>{playing=!playing;refresh()}
+el('anchor').onclick=()=>{mark=!mark;el('anchor').classList.toggle('on',mark)}
+el('flip').onclick=()=>facing*=-1
+el('speed').onclick=()=>{rate=rate===1?.5:1;el('speed').textContent='속도 '+rate+'×'}
+el('file').onchange=e=>{let f=e.target.files[0];if(!f)return;let im=new Image();im.onload=()=>{blade=im;weapon='leaf';refresh();URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)}
+el('reset').onclick=()=>{blade=img('leaf.png');weapon='leaf';refresh();el('file').value=''}
+refresh();requestAnimationFrame(tick)
+
+// The original HTML uses inline handlers for the three complete looks.
+window.choose=choose;
+let cachedPose;
+function trimImages(key) {
+  if(cachedPose===key)return;
+  cachedPose=key;
+  for(const path of Object.keys(cache)) if(path.includes('/')&&!path.startsWith(key+'.')&&!path.startsWith(key+'-')) delete cache[path];
+}
+window.makeLeafOutfit=async function(gender,copy) {
+  if(topID==='parts') throw Error('상의만 보기에서는 필드 미리보기를 사용할 수 없어요.');
+  if(topID==='standard' && weapon==='basic' && !Object.values(gear).some(Boolean))return false;
+  const savedMark=mark;
+  const heights={idle:[338,334],walk:[333,330],attack:[310,310],jump:[317,307],rock:[324,322],punch:[333,332],hit:[206,206]};
+  const surface=document.createElement('canvas');
+  surface.width=600;surface.height=560;
+  const g=surface.getContext('2d');
+  mark=false;
+  window.studioHidden=true;
+  try {
+    for(const move of Object.keys(heights)){
+      const key=gender+'/'+move;
+      trimImages(key);
+      const images=[img(key+(weapon==='leaf'?'-base':'')+'.webp'),img(key+'-zones.png')];
+      if(topID!=='standard')images.push(img(key+'-'+topID+'.webp'));
+      if(topID==='blue')images.push(img('pauldron.png'));
+      if(gear.helmet)images.push(img('helmet.png'));
+      if(weapon==='leaf')images.push(blade);
+      await Promise.all(images.map(image=>image.decode()));
+      shades.clear(); // Never bake an intermediate frame from a partially decoded mask.
+      for(let k=0;k<map[key].length;k++) {
+        g.clearRect(0,0,surface.width,surface.height);
+        draw(g,key,k,300,495,1,true,1);
+        await copy(move,k,heights[move][+(gender==='female')],surface,300,495);
+      }
+    }
+    return true;
+  } finally {mark=savedMark;window.studioHidden=false}
+};
+
+}).catch(showLoadError);
+</script></html>

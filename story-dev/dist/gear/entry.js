@@ -1,0 +1,179 @@
+// Development-only drawing and menus. No grants, stat changes or persistent storage.
+'use strict';
+window.LeafFieldPreview=(()=>{
+  let outfit=null;
+  const frames={idle:6,walk:6,attack:7,punch:6,rock:6,jump:7,hit:4};
+  function eligible(){
+    if(!started || p.job || !Number.isInteger(activeCharacterSlot) || StoryTrial.active())return false;
+    const a=adventurerAppearance(custom);
+    return !a.tunic && a.head===(custom.gender==='female'?'2-0':null);
+  }
+  // Follow the original player's pose clock, airborne check, direction, field scale and hit flash.
+  function draw(g,x,y,scale,walk,attack){
+    if(!outfit || g!==ctx)return false;
+    if(p!==outfit.owner || activeCharacterSlot!==outfit.slot || custom.gender!==outfit.sex){
+      outfit=null;
+      return false;
+    }
+    if(!eligible() || StoryEvents.active() || StoryDialogue.active() ||
+       (attack&&!['basic','punch','rock'].includes(attack.kind)))return false;
+    const airborne=p.y<GROUND-.01&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12);
+    const pose=adventurerMotionFrame(walk,attack,p.vy,adventurerHitTime,time,airborne,
+      adventurerLandingTime>0,outfit.sex==='female');
+    const image=outfit.clips[pose.state]?.[pose.index];
+    if(!image)return false;
+    const unit=124*scale/.85/176;
+    g.save();
+    try{
+      g.translate(x,y);g.scale((attack?.dir??p.dir)*unit,unit);
+      g.imageSmoothingEnabled=true;
+      g.drawImage(image.surface,-image.x,-image.y);
+    }finally{g.restore()}
+    return true;
+  }
+
+  const byId=id=>document.getElementById(id);
+  const dialog=document.createElement('dialog');
+  dialog.id='leaf-gear-dev';
+  dialog.setAttribute('aria-label','장비와 인터페이스 시험');
+  dialog.innerHTML=`<header><nav aria-label="시험 화면">
+    <button data-page="starter">모험가 장비실</button><button data-page="sets">세트 외형</button>
+    <button data-page="catalog">상점 원화</button><button data-page="ui">UI 시안</button>
+    </nav><div><button data-field>필드에서 입어보기</button><button data-exit>닫기</button></div></header>
+    <section></section><footer role="status" aria-live="polite"></footer>`;
+  const slot=dialog.querySelector('section'),note=dialog.querySelector('footer');
+  const apply=dialog.querySelector('[data-field]'),exit=dialog.querySelector('[data-exit]');
+  const tabs=Array.from(dialog.querySelectorAll('[data-page]'));
+  const hints={
+    starter:'장비 실험실에서 가방·착용·도감·상점과 보상을 시험하세요. 창을 닫으면 시험 기록이 초기화됩니다.',
+    sets:'왕실 수비대와 단풍 탐험대 외형을 시험합니다. 필드에는 현재 플레이 중인 모험가의 성별로 표시됩니다.',
+    catalog:'두 상점의 원화와 품목 14종입니다. 고급 장비의 부위별 모션은 제작 전입니다.',
+    ui:'브레이커 예시로 장비·스킬·스탯·퀵슬롯을 시험합니다. 실제 캐릭터에는 영향을 주지 않습니다.'
+  };
+  let page=null,busy=false,origin=null,restorePause=false,reset,show;
+  function status(){
+    if(!show)return;
+    const active=outfit && outfit.owner===p && outfit.slot===activeCharacterSlot && !p.job;
+    reset.hidden=!active;
+    show.textContent=active?'장비실 · 외형 시험 중':'장비실 · 가방 · 도감';
+  }
+  function switchPage(next){
+    if(busy || !Object.hasOwn(hints,next))return;
+    page=next;
+    for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.page===page));
+    for(const f of slot.children){
+      f.hidden=f.dataset.page!==page;
+      if(f.contentWindow) f.contentWindow.studioHidden=f.hidden;
+    }
+    let frame=slot.querySelector('[data-page="'+page+'"]');
+    if(!frame){
+      frame=document.createElement('iframe');
+      frame.dataset.page=page;frame.title=tabs.find(b=>b.dataset.page===page).textContent;
+      frame.onload=()=>{
+        frame.contentWindow.studioHidden=frame.hidden;
+        frame.contentWindow.addEventListener('keydown',e=>{
+          if(e.code==='F8'&&!e.repeat){
+            e.preventDefault();e.stopImmediatePropagation();leave();
+          }else if(e.key==='Escape'&&page!=='ui'&&!frame.contentDocument.querySelector('dialog[open]')){
+            e.preventDefault();leave();
+          }
+        },true);
+      };
+      frame.src='gear/'+next+'.html';slot.append(frame);
+    }
+    apply.hidden=page!=='starter' && page!=='sets';
+    apply.disabled=!eligible();
+    note.textContent=!apply.hidden&&apply.disabled?'필드 착용은 기본 외형의 전직 전 모험가만 지원합니다. 미리보기는 모두 이용할 수 있어요.':hints[next];
+  }
+  function enter(from){
+    if(dialog.open||!started||window.leafLoading||StoryEvents.active()||StoryDialogue.active()||StoryTrial.active())return;
+    const lab=byId('lab-box');
+    if(from==='lab'&&!lab.open)return;
+    if(from==='menu'&&(!['character','inventory','skills'].includes(menuOpen)||Story.paused))return;
+    origin=from;
+    restorePause=from==='lab'?false:Story.paused;
+    if(from==='lab')lab.close(); // No call to the lab's save-on-action path.
+    clearHeldInputs();Story.paused=true;
+    try{dialog.showModal();switchPage('starter')}
+    catch(err){leave();throw err}
+  }
+  function leave(toField=false){
+    if(busy||!origin)return;
+    const from=origin;origin=null;page=null;
+    slot.replaceChildren();dialog.close();
+    if(from==='menu'&&toField&&menuOpen)closeMenu();
+    Story.paused=restorePause;clearHeldInputs();
+    (from==='menu'&&!toField?byId('leaf-gear-shortcut'):byId('world'))?.focus();
+    status();
+  }
+  async function wear(){
+    if(!eligible()||busy||!dialog.open)return;
+    const frame=slot.querySelector('iframe:not([hidden])');
+    const bake=frame?.contentWindow?.makeLeafOutfit;
+    if(!bake){note.textContent='장비 화면을 준비하고 있어요. 잠시 뒤 다시 눌러 주세요.';return}
+    const pending={owner:p,slot:activeCharacterSlot,sex:custom.gender,clips:{}};
+    let total=0,done=false;
+    const buttons=[...tabs,apply,exit];
+    busy=true;slot.inert=true;
+    buttons.forEach(b=>b.disabled=true);
+    try{
+      const enabled=await bake(pending.sex,async(id,k,height,source,cx,cy)=>{
+        if(!Object.hasOwn(frames,id)||k<0||k>=frames[id]||!Number.isInteger(k)||!height)
+          throw Error('모션의 프레임 규격을 확인하세요.');
+        const clips=pending.clips[id]??=[];
+        if(clips[k])throw Error('같은 프레임이 중복되었습니다.');
+        const factor=176/height, surface=document.createElement('canvas');
+        surface.width=Math.ceil(source.width*factor);surface.height=Math.ceil(source.height*factor);
+        const g=surface.getContext('2d');
+        g.imageSmoothingQuality='high';
+        g.drawImage(source,0,0,source.width*factor,source.height*factor);
+        clips[k]={surface,x:cx*factor,y:cy*factor};
+        note.textContent='필드용 외형 준비 중　'+(++total)+' / 42';
+        if(total%3===0)await new Promise(resolve=>setTimeout(resolve,0));
+      });
+      if(!eligible()||p!==pending.owner||activeCharacterSlot!==pending.slot||custom.gender!==pending.sex||
+         (enabled&&total!==42))throw Error('캐릭터나 모션 상태가 바뀌었어요. 다시 시도하세요.');
+      outfit=enabled?pending:null;done=true;
+    }catch(err){
+      note.textContent=err.message||'장비 그림을 확인하지 못했어요. 다시 시도하세요.';
+    }finally{
+      busy=false;slot.inert=false;buttons.forEach(b=>b.disabled=false);
+    }
+    if(done)leave(true);
+  }
+  function attach(){
+    const panel=byId('lab-box'),head=document.querySelector('#menuBackdrop .window-header');
+    if(!panel||!head)return;
+    document.body.append(dialog);
+    const row=document.createElement('section');
+    row.id='leaf-gear-row';
+    row.innerHTML='<strong>장비 · UI</strong><button data-open></button><button data-reset hidden>필드 외형 해제</button><button data-style aria-pressed="true">새 UI 켜짐</button>';
+    byId('lab-status').after(row);
+    show=row.querySelector('[data-open]');show.onclick=()=>enter('lab');
+    reset=row.querySelector('[data-reset]');reset.onclick=()=>{outfit=null;status()};
+    new MutationObserver(status).observe(panel,{attributes:true,attributeFilter:['open']});
+    const theme=row.querySelector('[data-style]');
+    document.documentElement.classList.add('leaf-parchment');
+    theme.onclick=()=>{
+      const on=document.documentElement.classList.toggle('leaf-parchment');
+      theme.setAttribute('aria-pressed',String(on));theme.textContent=on?'새 UI 켜짐':'새 UI 꺼짐';
+    };
+    const shortcut=document.createElement('button');
+    shortcut.id='leaf-gear-shortcut';shortcut.textContent='장비실 · 시험';
+    shortcut.onclick=()=>enter('menu');
+    head.insertBefore(shortcut,byId('closeMenu'));
+    for(const b of tabs)b.onclick=()=>switchPage(b.dataset.page);
+    apply.onclick=wear;exit.onclick=()=>leave();
+    dialog.oncancel=e=>{e.preventDefault();leave()};
+    status();
+  }
+  // Registered before lab.js to avoid opening another F8 window while this one is visible.
+  window.addEventListener('keydown',e=>{
+    if(dialog.open&&e.code==='F8'){
+      e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)leave();
+    }
+  },true);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attach,{once:true});
+  else attach();
+  return Object.freeze({draw});
+})();

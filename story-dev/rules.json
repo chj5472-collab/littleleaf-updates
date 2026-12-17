@@ -318,5 +318,15 @@
     "game.js",
     "function learnSkill(id){const def=SKILLS[id];",
     "function learnSkill(id){if(rockReserved()&&id!=='rock')return false;const def=SKILLS[id];"
+  ],
+  [
+    "index.html",
+    "<script src=\"lab.js\"></script>",
+    "<link rel=\"stylesheet\" href=\"gear/theme.css\"><script src=\"gear/entry.js\"></script><script src=\"lab.js\"></script>"
+  ],
+  [
+    "game.js",
+    "!npc&&!front&&!p.job&&drawApprovedAdventurer(g,x,y,scale,walk,pose)",
+    "!npc&&!front&&!p.job&&(window.LeafFieldPreview?.draw(g,x,y,scale,walk,pose)||drawApprovedAdventurer(g,x,y,scale,walk,pose))"
   ]
 ]

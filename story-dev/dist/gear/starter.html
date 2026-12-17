@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#112f26">
+<title>모험가 장비실 · 리틀리프</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#432912;--light:#fce6a9;--green:#245238;--gold:#daaa58;--shadow:#301808;--stage:none;--serif:Georgia,"Noto Serif CJK KR","Batang",serif;--pad:clamp(9px,1.24vw,17px);--gap:clamp(10px,1.25vw,19px);color-scheme:light}
+body{margin:0;min-height:100vh;color:var(--ink);font:600 16px/1.35 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;background:#0d291f;position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center}
+body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none}
+body:before{z-index:-2;background:var(--stage) center/cover;filter:blur(6px) saturate(.75);transform:scale(1.03)}
+body:after{z-index:-1;background:radial-gradient(ellipse at 50% 18%,#103025bd,#0a261bec 84%),linear-gradient(0deg,#071d17a8,transparent)}
+[hidden]{display:none!important}
+button,select{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;line-height:1.25;color:inherit;white-space:nowrap;cursor:pointer;touch-action:manipulation;user-select:none;padding:0;border:none;background:none;letter-spacing:-.03em;transition:filter .13s,transform .13s,box-shadow .13s}
+button:not(:disabled):active{transform:translateY(1px);filter:brightness(.94)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e69f36;outline-offset:2px;z-index:5}
+button:disabled{cursor:default}
+@media(hover:hover){button:not(:disabled):hover,select:hover{filter:brightness(1.08)}}
+.symbols{position:absolute;height:0;width:0}
+button svg,.titlebar>svg{width:20px;height:20px;flex:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:2;fill:none}
+main{width:min(1240px,96%,calc(105vh + 410px));margin:0 auto;padding:clamp(10px,2vh,30px) 0 clamp(15px,2.5vh,36px)}
+.top,.brand,.desk,.tools,.tabs,.actions,.transport,.player,.modes,.scrub,.titlebar,.bulk{display:flex;align-items:center}
+.top{gap:10px;color:#fff0c5;margin:0 2px clamp(12px,1.9vh,24px)}
+.brand{gap:10px;text-shadow:0 2px 4px #07140d}
+.brand svg{width:60px;height:57px;filter:drop-shadow(0 3px 2px #0c1d13)}
+.brand small{font:700 12px/1.3 Georgia,serif;letter-spacing:.22em;color:#f4ca7e;display:block;padding-left:2px}
+h1,h2{margin:0;letter-spacing:-.055em}
+h1{font:900 clamp(24px,2.35vw,32px)/1.32 var(--serif);color:#fff1cd}
+.rule{flex:1;height:1px;background:linear-gradient(90deg,#d8b37480,#edd79e22);margin:0 12px 0 20px;position:relative}
+.rule:before{position:absolute;content:"";width:7px;height:7px;transform:rotate(45deg);background:#d3b877;left:0;top:-3px}
+.quiet{color:#fff0c9;border:1px solid #b29a647a;border-radius:9px;font-size:14px;background:#0f2c26ad;padding:0 14px;height:39px;box-shadow:inset 0 1px #ffffff12}
+#full,.titlebar .quiet{width:39px;padding:0}
+.desk{align-items:stretch;display:grid;grid-template-columns:minmax(0,1fr) clamp(306px,28%,355px);gap:var(--gap)}
+.wood{border-radius:18px;isolation:isolate;border:3px solid #2f190e;box-shadow:0 4px 0 #241409,0 11px 24px #07170980,inset 0 0 0 2px #c18645,inset 0 0 0 3px #81471c,inset 0 0 0 5px #9e5c2e;background:repeating-linear-gradient(177deg,#50250b1f 0px 2px,transparent 3px 9px),linear-gradient(#935427,#633115 65%,#844521);padding:8px;min-width:0}
+.workbench{display:flex;flex-direction:column;gap:7px}
+.stage{position:relative;width:100%;min-width:0;isolation:isolate;flex:1 0 auto;min-height:310px;aspect-ratio:1.94;overflow:hidden;border:2px solid #47260f;outline:1px solid #daa55c;background:var(--stage) center/100% 100% no-repeat #c6d7a2;border-radius:9px 9px 4px 4px;box-shadow:inset 0 0 26px #352005a3}
+.stage:before{content:"";position:absolute;inset:0;background:linear-gradient(#181d1444,transparent 19%,transparent 75%,#44220c39);z-index:-1}
+.stage[data-bg="1"]{background:linear-gradient(135deg,#223b39,#385852 65%,#29483f)}
+.stage[data-bg="2"]{background:repeating-conic-gradient(#e4e7df 0 25%,#cdd3c9 0 50%) center/24px 24px}
+#scene,#tags{position:absolute;width:100%;height:100%;inset:0}
+#tags{pointer-events:none}
+.plate{position:absolute;bottom:4.1%;transform:translateX(-50%);padding:4px 18px 5px;border-radius:6px;color:#fff1ca;background:linear-gradient(#214e35,#143321);border:1px solid #efc578;box-shadow:0 0 0 2px #382213,0 4px 3px #3f23148c,inset 0 0 0 1px #75552e;white-space:nowrap;font-size:clamp(12px,1vw,15px);text-shadow:0 1px 1px #241501;letter-spacing:.02em}
+.plate:before,.plate:after{content:"";background:#f4cd6f;position:absolute;transform:rotate(45deg);top:calc(50% - 2px);width:4px;height:4px;left:7px}
+.plate:after{left:auto;right:7px}
+.plate.off{background:linear-gradient(#695039,#442919)}
+.tools{justify-content:space-between;position:absolute;z-index:2;top:13px;left:14px;right:14px;gap:6px}
+.tabs,.actions button{box-shadow:0 2px 5px #2c150f66,inset 0 0 0 1px #1a2517;border:1px solid #f0cb83;background:#162e22ed;color:#fbefcc;border-radius:9px;height:40px;font-size:14px}
+.tabs{padding:3px;gap:2px}
+.tabs button{height:100%;padding:0 15px;border-radius:6px}
+.actions{gap:7px}
+.actions button{min-width:40px;padding:0 9px}
+#compare{padding:0 13px}
+.tools [aria-pressed=true]{background:linear-gradient(#ffedb5,#f0c376);color:#422710;box-shadow:inset 0 1px 0 #fff8cd,0 2px 3px #1a29155c}
+#status{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);background:#153324ec;padding:12px 20px;border-radius:8px;border:1px solid #d4ad55;color:#ffedc1;max-width:90%;width:max-content;font-size:14px}
+.paper{background:radial-gradient(ellipse at 42% 36%,#fff4d5 18%,#f1dbac 91%,#dfbe7d);border:2px solid #633914;box-shadow:0 0 0 1px #ddac62,inset 0 0 0 1px #ffe9af,inset 0 0 20px #b176303b}
+.console{padding:var(--pad);border-radius:5px 5px 10px 10px}
+#motions{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,.63vw,9px)}
+.motion{position:relative;flex-direction:column;gap:3px;font-size:clamp(12px,1.09vw,15px);height:clamp(91px,7.75vw,104px);border:1px solid #b68749;border-radius:9px;background:linear-gradient(#fff7db,#f3dca9);box-shadow:inset 0 0 0 2px #fff5ce,0 2px #bb9058;color:#58391d}
+.motion canvas{width:100%;height:68%;display:block;max-height:68%;max-width:100%;object-fit:contain}
+.motion[aria-pressed=true]{color:#fff5cd;background:radial-gradient(ellipse at 50% 0%,#557e47,#275037 93%);box-shadow:inset 0 0 0 2px #f0cb72,0 2px #694117;border-color:#543213;text-shadow:0 1px 2px #0c150b}
+.transport{gap:clamp(8px,1.2vw,17px);margin-top:var(--pad)}
+.transport button,.speed select,.bulk button{height:39px;font-size:14px;background:linear-gradient(#ffefc9,#e4be80);border-radius:8px;border:1px solid #92602b;box-shadow:inset 0 0 0 1px #ffefbf,0 2px #9a6d3e;justify-content:center;font-weight:700}
+.player,.modes{gap:6px}
+.player button{width:36px}
+.player #play{width:44px}
+button.primary,#cycle[aria-pressed=true]{background:linear-gradient(#487948,#255a3d);box-shadow:inset 0 0 0 1px #83a66a,0 2px #473015;border-color:#234730;color:#fff2ca;text-shadow:0 1px 2px #27190d}
+.speed{position:relative}
+.speed select{appearance:none;display:block;padding:0 24px 0 9px;text-align:center}
+.speed:after{content:"";position:absolute;right:9px;top:16px;width:6px;height:6px;border:solid #6b4524;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+#cycle{padding:0 11px;gap:5px}
+.scrub{min-width:0;flex:1;gap:14px}
+.track{min-width:0;position:relative;flex:1;height:36px;display:flex;align-items:center}
+#ticks{position:absolute;left:10px;right:10px;pointer-events:none;display:flex;justify-content:space-between}
+#ticks i{height:4px;width:4px;border-radius:50%;background:#fde5ad}
+#ticks i.current{opacity:0}
+#seek{margin:0;appearance:none;position:relative;background:linear-gradient(90deg,#417046 var(--fill,0%),#755331 var(--fill,0%)) center/100% 8px no-repeat;cursor:pointer;width:100%;min-width:46px;height:36px;touch-action:none}
+#seek::-webkit-slider-thumb{appearance:none;width:19px;height:19px;background:radial-gradient(#ffec9b 20%,#edb043 29%,#b97628 63%);border:2px solid #6a401c;border-radius:50%;box-shadow:inset 0 0 0 2px #ffeb9c,0 2px 2px #5531115c}
+#seek::-moz-range-thumb{border-radius:50%;width:17px;height:17px;background:#f4c258;border:2px solid #67401e}
+#readout{font:bold 14px/1.2 Consolas,monospace;color:#6e481c;white-space:nowrap}
+.wardrobe{display:flex;min-height:0}
+.listbox{min-width:0;border-radius:9px;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(10px,1.1vw,15px);width:100%;gap:10px}
+.titlebar{height:clamp(45px,4.1vw,54px);border-radius:7px;gap:9px;padding:0 13px;color:#ffe9ac;text-shadow:0 2px #13261a;border:1px solid #4d3319;background:linear-gradient(110deg,#183e30,#2d6544,#1a422f);box-shadow:inset 0 0 0 2px #d6aa5e,0 2px 0 #84531e}
+.titlebar>svg{width:24px;height:24px;color:#ffe7a3}
+h2{font:800 20px/1.25 var(--serif);margin-right:auto}
+#count{font:700 15px/1.25 Arial,sans-serif;letter-spacing:.06em;border:1px solid #749064;padding:3px 9px;border-radius:5px;background:#14352796}
+#items{display:grid;flex:1;grid-template-rows:repeat(7,minmax(50px,1fr));gap:0}
+.piece{padding:4px 6px 4px 2px;gap:clamp(10px,1vw,14px);font-weight:700;text-align:left;justify-content:flex-start;width:100%;position:relative}
+.piece+.piece{border-top:1px solid #cca56a88;box-shadow:inset 0 1px #fff8e1ad}
+.piece canvas{flex:none;aspect-ratio:1;width:clamp(45px,4.3vw,58px);height:auto;background:#ffedc5;border:2px solid #98602c;box-shadow:0 1px 1px #ac7d43,inset 0 0 0 2px #ffdb89;border-radius:9px;padding:2px}
+.piece small{display:block;font-size:12px;letter-spacing:.03em;font-weight:600;color:#8d5c27;margin-bottom:3px}
+.piece b{display:block;font-size:clamp(15px,1.3vw,18px);letter-spacing:-.045em}
+.check{flex:none;display:grid;place-items:center;border:1px solid #9d6d36;box-shadow:inset 0 1px 3px #b08349;margin-left:auto;border-radius:6px;width:25px;height:25px;background:#ecd3a3;color:transparent}
+.check svg{width:17px;height:17px}
+.piece[aria-pressed=true] .check{background:linear-gradient(#568449,#31663d);box-shadow:inset 0 0 0 1px #8fb05b,0 1px 1px #74511d;border-color:#2b4f30;color:#fffbe1}
+.piece[aria-pressed=false] canvas{filter:grayscale(.75);opacity:.65}
+.piece[aria-pressed=false] b{color:#886f4c}
+.piece:hover{background:#af833417}
+.bulk{gap:9px;padding-bottom:2px}
+.bulk button{flex:1;font-size:15px;height:clamp(39px,3.4vw,46px)}
+dialog{border:3px solid #351d11;padding:7px;border-radius:14px;background:#875325;width:min(92vw,468px);box-shadow:0 14px 65px #0007;color:var(--ink);font-size:15px}
+dialog::backdrop{background:#051c18bd}
+dialog .paper{padding:10px;border-radius:7px}
+dialog .quiet{height:32px;width:32px!important}
+.notes{padding:3px 7px 8px;line-height:1.65;word-break:keep-all}
+.notes small{display:block;color:#704b27;font-size:13px}
+dl{display:grid;grid-template-columns:1fr auto;border-block:1px solid #bf924f;padding:9px 0;font-size:14px;row-gap:5px}
+dd{margin:0;text-align:right;color:#1e5638}
+@media(max-height:760px) and (min-width:921px){
+ main{padding:9px 0 12px;width:min(96%,1140px)}
+ .top{margin-bottom:10px}.brand svg{height:48px;width:51px}.brand small{font-size:10px}h1{font-size:24px}
+ .stage{aspect-ratio:2.03}.motion{height:88px}.console{padding:12px}.transport{margin-top:12px}.listbox{gap:6px;padding:10px}.titlebar{height:43px}.piece canvas{width:50px}.bulk button{height:38px}
+}
+@media(max-width:1040px){.transport{gap:8px}.modes,.player{gap:4px}.scrub{gap:7px}.tools{top:9px;left:9px;right:9px}.tabs button{padding:0 10px}#compare{padding:0 9px}.player button{width:33px}#cycle{padding:0 7px}}
+@media(max-width:920px){
+ body{align-items:start}main{width:min(97%,790px);padding-top:10px}.desk{grid-template-columns:1fr}
+ .brand svg{height:48px;width:51px}.brand small{font-size:10px}h1{font-size:23px}.top{margin-bottom:12px}
+ .stage{min-height:265px}.motion{height:89px;font-size:13px}#items{grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,auto);column-gap:12px}
+ .piece:nth-child(2){border-top:none;box-shadow:none}.piece{padding:6px 4px}.piece canvas{width:49px}
+ .listbox{display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center}.titlebar{grid-area:1/1/2/3;padding:0 10px}
+ #count{margin-right:auto}.titlebar h2{margin-right:0}#items{grid-area:2/1/3/3}
+ .bulk{z-index:1;grid-area:1/2/2/3;margin-right:6px;padding:0;gap:5px}
+ .bulk button{height:33px;font-size:13px;padding:0 11px}
+ .wardrobe{margin-bottom:10px}
+}
+@media(max-width:620px){
+ :root{--pad:9px}.top{gap:6px;margin-bottom:9px}.brand{gap:5px}.brand svg{width:42px;height:42px}h1{font-size:20px}.brand small{font-size:9px}
+ .rule{margin:0 4px 0 9px}.quiet,#full{font-size:12px;height:34px;padding:0 9px;gap:4px}#full{width:34px}
+ .wood{padding:5px;border-width:2px;border-radius:12px}.workbench{gap:5px}.stage{min-height:0;aspect-ratio:1.43;background-size:cover}
+ #compare span{display:none}.tabs,.actions button{height:34px;font-size:12px;border-radius:7px}.tools{top:7px;left:6px;right:6px}
+ .tabs button{padding:0 8px}.actions{gap:4px}.actions button,#compare{padding:0 6px;min-width:34px}.actions svg{height:17px;width:17px}
+ .plate{font-size:11px;padding:3px 11px;bottom:3.4%}.plate:before,.plate:after{display:none}
+ .stage[data-four] .plate{padding:3px;font-size:10px}
+ #motions{gap:4px}.motion{font-size:clamp(10px,2.54vw,13px);height:clamp(61px,15.5vw,80px);gap:4px;letter-spacing:-.08em;border-radius:6px}
+ .motion canvas{max-width:115%;max-height:56%}
+ .transport{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:34px 37px;column-gap:4px;row-gap:0;margin-top:4px}
+ .scrub{grid-area:1/1/2/4;gap:12px}.player{grid-area:2/1/3/2}.modes{grid-area:2/3/3/4}.transport button,.speed select{height:34px;font-size:12px}
+ .player button{width:35px}.player #play{width:39px}.speed select{padding:0 17px 0 5px}.speed:after{top:12px;right:7px}
+ .listbox{padding:6px;gap:3px}.titlebar{height:40px;gap:6px}.titlebar>svg{width:18px}.titlebar h2{font-size:16px}#count{font-size:12px;border:none;padding:3px 5px}
+ .bulk button{font-size:12px;padding:0 8px;height:29px;border-radius:6px}
+ .piece{gap:6px;padding:6px 2px}.piece canvas{width:clamp(32px,10vw,47px);padding:1px;border-width:1px;border-radius:5px}
+ .piece b{font-size:clamp(11px,3.12vw,15px)}.piece small{font-size:10px;margin-bottom:2px}
+ .check{width:18px;height:18px;border-radius:4px}.check svg{height:14px;width:14px}#items{column-gap:6px}
+}
+@media(max-width:370px){.piece{gap:3px}.piece canvas{width:29px}.piece b{font-size:10.5px}.piece .check{width:15px;height:15px}.motion{font-size:9px}.bulk button{padding:0 5px}.titlebar>svg{display:none}.titlebar{padding:0 7px}.tabs button{padding:0 5px}.modes button svg{display:none}.actions{gap:2px}.actions button,#compare{min-width:31px}}
+
+@media(max-width:410px){.motion span{font-size:10px;max-width:100%;white-space:normal;word-break:keep-all;line-height:1.1;text-align:center}.motion canvas{height:50%}}
+/* Preview only: keep the item toggle separate from the visibility control. */
+.weapon{display:grid;gap:6px;border-bottom:1px solid #c79759;padding:0 1px 8px}
+.weaponState,.practiceRow{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.weaponState b,.weaponState small{display:block}
+.weaponState b{font-size:15px;letter-spacing:-.04em}
+.weaponState small{font-size:12px;color:#326038}
+.weapon button{border:1px solid #94612d;box-shadow:0 1px #986330,inset 0 0 0 1px #fff4d6;background:linear-gradient(#fff1cd,#eac88e);font-size:13px;height:34px;min-width:95px;border-radius:7px;padding:0 7px}
+.weapon button[aria-pressed=true]{color:#fff5d6;background:linear-gradient(#46794b,#214e33);border-color:#284529;box-shadow:inset 0 0 0 1px #89a978,0 1px #51331c}
+#guidance{font-size:12px;word-break:keep-all;color:#69431f;letter-spacing:-.025em}
+.weapon[data-training=waiting] #guidance{color:#175535}
+.weapon[data-training=waiting]+#items .piece[data-bit="1"]{background:#ffdb78a8;box-shadow:inset 0 0 0 2px #b88027;border-radius:8px}
+.weapon[data-training=waiting]+#items .piece[data-bit="1"] canvas{opacity:1;filter:none}
+#all:disabled{opacity:.65}
+@media(min-width:921px){
+ .listbox{gap:7px;padding:11px}.piece canvas{width:clamp(40px,3.6vw,50px)}
+ .piece{padding-block:3px}.stage{flex-shrink:1}
+}
+@media(min-width:921px) and (max-height:760px){
+ .piece canvas{width:40px}.piece b{font-size:15px}.piece small{font-size:11px;margin-bottom:1px}
+ #items{grid-template-rows:repeat(7,minmax(45px,1fr))}.weapon{gap:4px;padding-bottom:6px}
+}
+@media(max-width:920px){
+ .weapon{grid-area:2/1/3/3;padding:6px;grid-template-columns:1fr 1fr;column-gap:18px}
+ #items{grid-area:3/1/4/3}
+}
+@media(max-width:620px){
+ .weapon{column-gap:12px;padding:5px 2px;display:flex;flex-direction:column;gap:4px}
+ .weaponState b,.weaponState small{display:inline-block}.weaponState b{font-size:13px;margin-right:7px}
+ .weaponState small,#guidance{font-size:11px}
+ .weapon button{height:32px;min-width:85px;font-size:12px}
+}
+@media(max-width:370px){.weaponState small{display:block}.weapon button{min-width:78px}}
+
+/* Independent equipment session */
+#labOpen{background:linear-gradient(#ffe2a2,#e5ae58);color:#3d2714;border:1px solid #865324;box-shadow:inset 0 0 0 2px #ffecae}
+#lab{width:min(94vw,872px);max-width:calc(100vw - 12px);max-height:94vh;max-height:94dvh;overscroll-behavior:contain;font-weight:650}
+#lab .paper{padding:14px;word-break:keep-all}
+#lab .titlebar{height:48px}
+#labReset{color:#fff0c4;font-size:13px;padding:8px}
+#lab small{display:block;font-size:12px;color:#714c27}
+.totals{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;gap:3px;margin:16px 0}
+.totals div+div{border-left:1px solid #cfa566}
+.totals b{display:block;color:#205337;font:800 22px/1.4 Georgia,serif}
+#labCoins{color:#8e5014}
+#labCoins:before{content:"";display:inline-block;vertical-align:1px;width:12px;height:12px;border-radius:50%;border:2px solid #a46724;margin-right:5px;background:linear-gradient(115deg,#ffe995,#f9b42e);box-shadow:inset 0 0 0 2px #ffedab}
+#labNav,.labActions,.pending,.lootLine,.labRow,.capTest{display:flex;align-items:center;gap:7px}
+#labNav{margin:0 0 12px}
+#labNav button,.labColumn button,#lab select{background:linear-gradient(#fff6d8,#eed29d);border:1px solid #af793a;border-radius:7px;box-shadow:inset 0 1px #fffdf0,0 2px #b6874e;min-height:37px;font-size:14px;font-weight:700;padding:5px 11px}
+#labNav button,.labActions button{flex:1}
+#lab .leafBtn,#lab button[aria-pressed=true]{background:linear-gradient(#39754c,#1b5036);color:#fff2bf;box-shadow:inset 0 0 0 1px #b5b26a,0 2px #644522;border-color:#25432a}
+#lab button:disabled{opacity:.51;box-shadow:none}
+.labGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:12px}
+.labColumn{border:1px solid #b9874c;border-radius:9px;padding:16px;box-shadow:inset 0 0 0 2px #ffeac0;background:#fffae999;display:flex;flex-direction:column}
+.labColumn h3,.labColumn h4{font:800 18px/1.4 var(--serif);color:#274531;margin:0 0 10px}
+.labColumn h3 span{float:right;font:700 14px/1.6 Georgia,serif}
+.labColumn h4{font-size:16px;margin-top:18px}
+.labColumn p{font-size:13px;line-height:1.65;margin:12px 0;color:#694629}
+.labCard{margin:12px 0;background:#f4e3bb;border-radius:8px;border:1px solid #d4ad71;padding:14px;line-height:1.6}
+.divider{border-top:1px solid #cfab72;margin:10px 0}
+.labCard .lootLine,.lootLine{gap:12px}
+#lab canvas{width:44px;height:44px;display:block;background:#fff3cd;border:1px solid #b78346;box-shadow:inset 0 0 0 2px #f5d798;border-radius:8px;padding:1px}
+#lab .lootLine canvas{width:60px;height:60px}
+#lab select,.wide{display:flex;width:100%;margin:10px 0}
+#lab select{cursor:pointer;white-space:normal}
+#labMessage{margin-top:auto;border:1px solid #c2ac75;background:#edefc9;padding:12px;color:#24492c;font-size:14px;border-radius:7px;line-height:1.55}
+.labRow{padding:5px 0;gap:6px;font-size:14px;letter-spacing:-.04em}
+.labRow+.labRow{border-top:1px solid #c6a36670}
+.labRow>div{margin-right:auto}
+.labRow.worn strong{color:#276541}
+.labRow button,.pending button{min-height:34px;font-size:13px;padding:5px 9px}
+.bag{min-height:466px}
+#labBag{flex:1;display:flex;flex-direction:column}
+.bagEmpty{flex:1;display:grid;place-items:center;align-content:center;gap:5px;padding:22px 0}
+#lab .bagEmpty canvas{width:74px;height:74px;background:transparent;border:none;box-shadow:none;opacity:.72}
+.pending{justify-content:space-between;border-top:1px solid #c8a16b;margin-top:10px;padding-top:10px;font-size:14px}
+#labBook{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+#labBook canvas{width:100%;height:auto;filter:grayscale(1);opacity:.38}
+#labBook .registered canvas{filter:none;opacity:1;border-color:#367243}
+#labSteps{gap:5px}
+#labSteps button{font-size:13px;padding:3px}
+.capTest{font-size:12px;margin:13px 0;cursor:pointer}
+#labCap{accent-color:var(--green);width:16px;height:16px;margin:0}
+#labResult{color:#235833;font-size:14px}
+#lab footer{font-size:12px;color:#6d4928;margin-top:12px;text-align:center}
+#labStatus{display:inline-block;margin-left:5px}
+@media(max-width:820px){
+ #lab{width:97vw;padding:4px}
+ #lab .paper,.labColumn{padding:10px}
+ .labGrid{gap:8px}
+ #labNav{gap:5px}
+ .labRow button,#labNav button{padding:5px 7px;font-size:13px}
+}
+@media(max-width:710px){
+ #lab{width:min(96vw,498px)}
+ .labGrid{grid-template-columns:1fr}
+ .bag{min-height:0}
+ #labNav{display:grid;grid-template-columns:repeat(3,1fr)}
+ #lab .titlebar{padding:0 8px;gap:4px}
+ #lab .titlebar h2{font-size:18px}
+ #lab .totals small{font-size:11px;letter-spacing:-.05em}
+ .totals{margin:12px 0}
+ .totals b{font-size:18px}
+ #labCoins:before{width:9px;height:9px}
+ #labReset{font-size:12px}
+ #lab .labRow canvas{width:36px;height:36px}
+ .labRow{font-size:13px;gap:4px}
+ #lab .labRow button{min-height:36px}
+}
+@media(max-width:480px){
+ #help span,.top .rule:before{display:none}
+ .top .rule{margin:0}
+ #labOpen{font-size:12px;padding:0 7px}
+ .top #help{padding:0;width:34px}
+ .top .brand small{letter-spacing:.12em}
+}
+@media(max-width:370px){
+ .top .brand svg{display:none}
+ .top .brand h1{font-size:18px}
+ #lab .paper,.labColumn{padding:7px}
+ #lab .totals small{font-size:10px}
+ #lab .labRow button{padding:3px 5px;font-size:12px}
+}
+#labPreview{width:100%;margin-top:8px}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.83q-1 .5-1 1.5V14m0 3h.02"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+ <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v3m0 5v2m0 5v3M8.5 6 2 17h6.5zm7 0L22 17h-6.5z"/></symbol>
+ <symbol id="i-compare" viewBox="0 0 24 24"><path d="M9 5H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h5m6-14h5a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-5M12 2v20"/><path fill="currentColor" stroke="none" d="M6 8h3v8H6zm9 0h3v8h-3z"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h3v14H6zm9 0h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 5v14"/><path fill="currentColor" d="m18 5-10 7 10 7z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 5v14"/><path fill="currentColor" d="m6 5 10 7-10 7z"/></symbol>
+ <symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 11V9a3 3 0 0 0-3-3H4m3-3L4 6l3 3m-3 4v2a3 3 0 0 0 3 3h13m-3-3 3 3-3 3"/></symbol>
+ <symbol id="i-tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="3.6"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 3v18M3 12h18"/><path fill="currentColor" d="M5 5h5v5H5zm9 9h5v5h-5z"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="i-hanger" viewBox="0 0 24 24"><path d="M9.5 6.7a2.6 2.6 0 1 1 3.8 2.5C12 10 12 10 12 11.5L21.5 17Q23 19 20 19H4q-3 0-1.5-2L12 11.5"/></symbol>
+</svg>
+<main>
+<header class="top">
+ <div class="brand">
+  <svg viewBox="0 0 68 64" aria-hidden="true">
+   <path d="M34 2 59 16 59 46 34 61 9 46 9 16Z" fill="#184231" stroke="#a5792f" stroke-width="1.6" />
+   <path d="M34 5 56 18 56 44 34 57 12 44 12 18Z" fill="none" stroke="#ebc477"/>
+   <g stroke="#352711" stroke-linejoin="round" stroke-width="2">
+    <path d="M34 40Q24 2 63 6Q60 35 34 40" fill="#96c135"/>
+    <path d="M33 31Q32 4 62 6Q47 23 33 31" fill="#d0e954" stroke="none"/>
+    <path d="M33 40Q8 44 3 17Q33 14 33 40" fill="#8eae24"/>
+    <path d="M4 18Q28 15 32 36Q15 22 4 18" fill="#d2e858" stroke="none"/>
+    <path d="M31 48Q32 30 54 13Q37 29 37 48Z" fill="#ffcd55"/>
+    <path d="m31 41-17-17 19 12" fill="#ffd959"/>
+   </g>
+   <path d="m17 5 2 5 5 2-5 1-2 5-1-5-5-1 5-2ZM53 38l1.6 4 4 1.4-4 1.6-1.6 4-1.5-4-4-1.6 4-1.4z" fill="#ffd875"/>
+  </svg>
+  <div><small>LITTLE LEAF</small><h1>모험가 장비실</h1></div>
+ </div>
+ <i class="rule"></i>
+ <button id="labOpen" class="quiet" disabled>장비 실험실</button>
+ <button id="help" class="quiet" aria-label="조작법"><svg><use href="#i-help"/></svg><span>조작법</span></button>
+ <button id="full" class="quiet" aria-label="전체 화면" title="전체 화면"><svg><use href="#i-expand"/></svg></button>
+</header>
+<div class="desk">
+ <section class="workbench wood" aria-label="착용 미리보기">
+  <div class="stage" id="stage">
+   <div class="tools">
+    <div class="tabs" aria-label="모험가 선택" role="group">
+     <button data-view="both" aria-pressed="true">남녀 함께</button><button data-view="male" aria-pressed="false">남성</button><button data-view="female" aria-pressed="false">여성</button>
+    </div>
+    <div class="actions">
+     <button id="compare" aria-pressed="false" title="기본 외형과 비교 (C)" aria-label="기본 외형과 비교"><svg><use href="#i-compare"/></svg><span>원본 비교</span></button>
+     <button id="flip" aria-pressed="false" title="방향 전환 (F)" aria-label="방향 전환"><svg><use href="#i-flip"/></svg></button>
+     <button id="bg" title="배경 전환 (B)" aria-label="배경 전환"><svg><use href="#i-grid"/></svg></button>
+    </div>
+   </div>
+   <canvas id="scene" width="1640" height="880" aria-label="모험가 필드 모션"></canvas>
+   <div id="tags"></div><div id="status" role="status">장비를 준비하고 있어요…</div>
+  </div>
+  <div class="console paper">
+   <nav id="motions" aria-label="모션 선택"></nav>
+   <div class="transport">
+    <div class="player">
+     <button id="prev" aria-label="이전 프레임" title="이전 프레임 (←)"><svg><use href="#i-prev"/></svg></button>
+     <button id="play" class="primary" aria-label="일시 정지" title="일시 정지 (Space)"><svg><use href="#i-pause"/></svg></button>
+     <button id="next" aria-label="다음 프레임" title="다음 프레임 (→)"><svg><use href="#i-next"/></svg></button>
+    </div>
+    <div class="scrub">
+     <div class="track"><input id="seek" type="range" min="1" max="6" step="1" value="1" aria-label="프레임 선택"><div id="ticks"></div></div>
+     <output id="readout" for="seek">01 / 06</output>
+    </div>
+    <div class="modes"><label class="speed"><select id="speed" aria-label="재생 속도"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+     <button id="cycle" title="모든 모션을 순서대로 재생 (A)" aria-pressed="false"><svg><use href="#i-loop"/></svg>전체 재생</button>
+    </div>
+   </div>
+  </div>
+ </section>
+ <aside class="wardrobe wood" aria-label="장착할 장비">
+  <div class="listbox paper">
+   <div class="titlebar"><svg><use href="#i-hanger"/></svg><h2>착용 장비</h2><span id="count" aria-live="polite">7 / 7</span></div>
+   <section class="weapon" id="weapon" aria-label="무기 표시와 착용 연습">
+    <div class="weaponState">
+     <div aria-live="polite"><b id="weaponName">무쇠 단검</b><small id="power">공격력 +4 · 도감 +1%</small></div>
+     <button id="hideWeapon" title="착용 유지 · 무기 외형 전환 (H)" aria-pressed="false">무기 숨기기</button>
+    </div>
+    <div class="practiceRow">
+     <span id="guidance" role="status">던컨의 단검을 직접 착용해 보세요.</span>
+     <button id="practice" aria-pressed="false">Lv.3 실습</button>
+    </div>
+   </section>
+   <div id="items"></div>
+   <div class="bulk"><button id="none">전체 해제</button><button id="all" class="primary">전체 착용</button></div>
+  </div>
+ </aside>
+</div>
+</main>
+<dialog id="lab" aria-labelledby="labTitle">
+ <div class="paper">
+  <div class="titlebar">
+   <svg aria-hidden="true"><use href="#i-hanger"/></svg><h2 id="labTitle">장비 실험실</h2>
+   <button id="labReset">새로 시작</button>
+   <button id="labClose" class="quiet" aria-label="실험실 닫기" autofocus><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="totals">
+   <div><small>보유 코인</small><b id="labCoins"></b></div>
+   <div><small>무기 공격력</small><b id="labAtk"></b></div>
+   <div><small>공격력 보너스</small><b id="labPct"></b></div>
+   <div><small>일반 보행</small><b id="labWalk"></b></div>
+   <div><small>도감 공격력</small><b id="labBonus"></b></div>
+  </div>
+  <nav id="labNav" aria-label="장비 시험 선택">
+   <button id="go-hunt">사냥</button><button id="go-duncan">대장간</button><button id="go-camp">야영지</button>
+   <button id="go-knife">단검 지급</button><button id="go-catalog">도감</button><button id="go-compare">레온 수업</button>
+  </nav>
+  <div class="labGrid">
+   <div class="labColumn">
+    <section id="tab-hunt">
+     <h3>몬스터 처치</h3>
+     <select id="labRoute" aria-label="사냥 지역"></select>
+     <div class="labCard">
+      <div id="labMonster"></div>
+      <div class="divider"></div>
+      <div class="lootLine"><span id="labLootIcon"></span><div><small>시험용 드롭 품목</small><strong id="labLoot"></strong></div></div>
+     </div>
+     <div class="labActions"><button id="huntOne" class="leafBtn">1마리 처치</button><button id="huntTen">10마리 처치</button></div>
+     <button id="huntDebug" class="wide">F8 소환 몬스터로 시험</button>
+     <p>코인과 장비를 따로 추첨해요. 가방이 차면 당첨된 장비가 수령 대기로 넘어가요.</p>
+    </section>
+    <section id="tab-shop" hidden>
+     <h3 id="labShopName"></h3><div id="labStock"></div>
+     <p>품목과 가격은 시험용이에요. 판매가는 구매가의 절반에서 소수점을 버린 값이에요.</p>
+    </section>
+    <section id="tab-knife" hidden>
+     <h3>던컨의 무쇠 단검</h3>
+     <div class="labCard lootLine"><span id="labKnifeIcon"></span><div><small>Lv.3 퀘스트 보상</small><strong id="labGranted"></strong></div></div>
+     <button id="questGrant" class="wide leafBtn">정상 완료로 지급</button>
+     <h4>이전 캐릭터 소급 시험</h4>
+     <select id="labReceipt" aria-label="퀘스트 완료 기록">
+      <option value="valid">정상 완료 영수증 있음</option>
+      <option value="none">기록 도입 전 세이브</option>
+      <option value="debug">F8 강제 완료 · 영수증 없음</option>
+     </select>
+     <button id="labBackfill" class="wide">소급 조건 확인 후 지급</button>
+     <p>가방에서 직접 착용하세요. 단검을 팔아도 보상 기록이 남아요. 소급 시 경험치와 코인은 지급하지 않아요.</p>
+    </section>
+    <section id="tab-catalog" hidden>
+     <h3>일반 장비 도감 <span id="labCount"></span></h3>
+     <div id="labBook"></div>
+     <p>서로 다른 장비 7종마다 공격력 +1%p, 최대 +4%예요. 판매와 전직 후에도 유지돼요.</p>
+     <button id="labJob" class="wide leafBtn" aria-pressed="false">전직 후 능력치 보기</button>
+     <h4>도감 단계별 계산기</h4>
+     <div id="labSteps" class="labActions"></div>
+     <label class="capTest"><input type="checkbox" id="labCap"> 착용 상한 시험 · 공격력과 보행 각 30% 입력</label>
+     <div id="labResult"></div>
+     <p>계산기 표본은 가방과 내 도감에 추가되지 않아요.</p>
+    </section>
+    <section id="tab-compare" hidden>
+     <h3>레온의 장비 비교 수업</h3>
+     <div class="labCard">
+      <div class="lootLine"><span id="labExampleIcon"></span><div><small>수업용 예시</small><strong>단검 공격력 비교</strong></div></div>
+      <dl><dt>낡은 단검</dt><dd>+0</dd><dt>무쇠 단검</dt><dd>+4</dd></dl>
+      <strong>교체 시 고정 공격력 +4</strong>
+     </div>
+     <p>수업용 장비는 가방이나 도감에 들어가지 않아요. 비교 확인을 눌러야 수업이 완료돼요.</p>
+     <div class="labActions"><button id="labBack">뒤로가기</button><button id="labConfirm" class="leafBtn">비교 확인</button></div>
+    </section>
+    <output id="labMessage" role="status" aria-live="polite"></output>
+   </div>
+   <section class="labColumn bag">
+    <h3>내 가방 <span id="labBagSize"></span></h3>
+    <div id="labBag"></div>
+    <button id="labPreview" class="leafBtn">남녀 착용 모습 보기</button>
+    <div class="pending"><span id="labQueue"></span><button id="labCollect">대기 장비 받기</button></div>
+   </section>
+  </div>
+  <footer>독립 시험용 캐릭터 · 실제 게임에 저장되지 않아요. <span id="labStatus"></span></footer>
+ </div>
+</dialog>
+<dialog id="manual">
+ <section class="paper">
+  <div class="titlebar"><h2>장비실 조작법</h2><form method="dialog"><button aria-label="닫기" class="quiet"><svg><use href="#i-close"/></svg></button></form></div>
+  <div class="notes">
+   <p>장비 실험실에서 얻은 장비를 가방에서 착용한 뒤 남녀 착용 모습 보기를 누르면 이 화면에 조합이 반영돼요. 실험실의 가방과 코인은 창을 닫아도 새로고침 전까지 유지돼요.</p>
+   <p>장비 이름을 누르면 그 부위만 바뀌어요. 남녀 모험가가 같은 장비 조합을 사용해요. 해제하면 원래 복장과 낡은 단검으로 돌아가요.</p>
+   <p>원본 비교를 켜면 기본 외형과 착용 모습을 같은 프레임에서 볼 수 있어요. 한 명씩 비교하려면 남성이나 여성을 선택하세요.</p>
+   <p>H를 누르면 착용 중인 무기만 안 보이게 할 수 있어요. 원본 비교의 낡은 단검도 함께 숨겨요.</p>
+   <p>Lv.3 실습을 시작하면 무쇠 단검을 받아요. 장비 목록에서 무쇠 단검을 직접 눌러 착용하세요. 실습을 종료하면 이전 조합으로 돌아가요.</p>
+   <dl><dt>재생 · 일시 정지</dt><dd>Space</dd><dt>한 프레임씩 이동</dt><dd>← &nbsp; →</dd><dt>모션 선택</dt><dd>1 – 7</dd><dt>전체 모션 순차 재생</dt><dd>A</dd><dt>원본 비교 · 방향 전환 · 배경 전환</dt><dd>C · F · B</dd></dl>
+   <small>무쇠 단검 공격력 +4와 도감 7종 공격력 +1%는 시험값이에요. 실습과 장비 변경은 게임 저장 및 전투에 영향을 주지 않아요.</small>
+  </div>
+ </section>
+</dialog>
+
+
+
+
+
+
+
+<script src="model.js"></script><script>
+// Inlined by pack.cjs. Resolve image URLs inside this document only.
+'use strict';
+const page="studio", table={"male/idle.webp":["male-0.bin",0,290010],"male/idle-base.webp":["male-0.bin",290010,280262],"male/idle-cloth.webp":["male-0.bin",570272,26870],"male/idle-zones.png":["male-0.bin",597142,136597],"male/walk.webp":["male-0.bin",733739,261238],"male/walk-base.webp":["male-0.bin",994977,252188],"male/walk-cloth.webp":["male-0.bin",1247165,28102],"male/walk-zones.png":["male-0.bin",1275267,148578],"male/attack.webp":["male-0.bin",1423845,393476],"male/attack-base.webp":["male-0.bin",1817321,376014],"male/attack-cloth.webp":["male-0.bin",2193335,33572],"male/attack-zones.png":["male-1.bin",0,180302],"male/punch.webp":["male-1.bin",180302,345848],"male/punch-base.webp":["male-1.bin",526150,335336],"male/punch-cloth.webp":["male-1.bin",861486,34396],"male/punch-zones.png":["male-1.bin",895882,168736],"male/rock.webp":["male-1.bin",1064618,353102],"male/rock-base.webp":["male-1.bin",1417720,342988],"male/rock-cloth.webp":["male-1.bin",1760708,34356],"male/rock-zones.png":["male-1.bin",1795064,157834],"male/jump.webp":["male-2.bin",0,357720],"male/jump-base.webp":["male-2.bin",357720,347224],"male/jump-cloth.webp":["male-2.bin",704944,20418],"male/jump-zones.png":["male-2.bin",725362,179138],"male/hit.webp":["male-2.bin",904500,102340],"male/hit-base.webp":["male-2.bin",1006840,99520],"male/hit-cloth.webp":["male-2.bin",1106360,12304],"male/hit-zones.png":["male-2.bin",1118664,42600],"female/idle.webp":["female-0.bin",0,341660],"female/idle-base.webp":["female-0.bin",341660,330712],"female/idle-cloth.webp":["female-0.bin",672372,28492],"female/idle-zones.png":["female-0.bin",700864,183011],"female/walk.webp":["female-0.bin",883875,310314],"female/walk-base.webp":["female-0.bin",1194189,300642],"female/walk-cloth.webp":["female-0.bin",1494831,27424],"female/walk-zones.png":["female-0.bin",1522255,198974],"female/attack.webp":["female-0.bin",1721229,449036],"female/attack-base.webp":["female-1.bin",0,432910],"female/attack-cloth.webp":["female-1.bin",432910,33432],"female/attack-zones.png":["female-1.bin",466342,235636],"female/punch.webp":["female-1.bin",701978,405730],"female/punch-base.webp":["female-1.bin",1107708,395380],"female/punch-cloth.webp":["female-1.bin",1503088,32114],"female/punch-zones.png":["female-1.bin",1535202,222692],"female/rock.webp":["female-1.bin",1757894,400862],"female/rock-base.webp":["female-2.bin",0,390026],"female/rock-cloth.webp":["female-2.bin",390026,31870],"female/rock-zones.png":["female-2.bin",421896,200985],"female/jump.webp":["female-2.bin",622881,401264],"female/jump-base.webp":["female-2.bin",1024145,391266],"female/jump-cloth.webp":["female-2.bin",1415411,19662],"female/jump-zones.png":["female-2.bin",1435073,226991],"female/hit.webp":["female-2.bin",1662064,112810],"female/hit-base.webp":["female-2.bin",1774874,109072],"female/hit-cloth.webp":["female-2.bin",1883946,3920],"female/hit-zones.png":["female-2.bin",1887866,57572],"leaf.png":["sets-0.bin",0,848040],"pauldron.png":["sets-0.bin",848040,607490],"helmet.png":["sets-0.bin",1455530,510178],"male/idle-blue.webp":["sets-0.bin",1965708,25986],"male/idle-red.webp":["sets-0.bin",1991694,23268],"male/walk-blue.webp":["sets-0.bin",2014962,27412],"male/walk-red.webp":["sets-0.bin",2042374,25170],"male/attack-blue.webp":["sets-0.bin",2067544,33782],"male/attack-red.webp":["sets-0.bin",2101326,30876],"male/punch-blue.webp":["sets-0.bin",2132202,33986],"male/punch-red.webp":["sets-0.bin",2166188,31850],"male/rock-blue.webp":["sets-0.bin",2198038,33126],"male/rock-red.webp":["sets-1.bin",0,30504],"male/jump-blue.webp":["sets-1.bin",30504,20274],"male/jump-red.webp":["sets-1.bin",50778,18660],"male/hit-blue.webp":["sets-1.bin",69438,11108],"male/hit-red.webp":["sets-1.bin",80546,9746],"female/idle-blue.webp":["sets-1.bin",90292,27550],"female/idle-red.webp":["sets-1.bin",117842,25476],"female/walk-blue.webp":["sets-1.bin",143318,26982],"female/walk-red.webp":["sets-1.bin",170300,25064],"female/attack-blue.webp":["sets-1.bin",195364,33042],"female/attack-red.webp":["sets-1.bin",228406,30518],"female/punch-blue.webp":["sets-1.bin",258924,32004],"female/punch-red.webp":["sets-1.bin",290928,29936],"female/rock-blue.webp":["sets-1.bin",320864,30824],"female/rock-red.webp":["sets-1.bin",351688,28354],"female/jump-blue.webp":["sets-1.bin",380042,19628],"female/jump-red.webp":["sets-1.bin",399670,17928],"female/hit-blue.webp":["sets-1.bin",417598,4056],"female/hit-red.webp":["sets-1.bin",421654,4032],"shop.webp":["studio-0.bin",0,520202],"veranda.webp":["studio-0.bin",520202,404712],"motions.webp":["studio-0.bin",924914,105336]};
+const note=document.createElement('div');
+note.textContent='장비 그림을 준비하고 있어요…';
+note.setAttribute('role','status');
+note.style.cssText='position:fixed;z-index:999;inset:0;display:grid;place-content:center;background:#122e26;color:#ffe8af;font:600 16px system-ui';
+document.body.append(note);
+function showLoadError(error) {
+  console.error(error);
+  note.textContent='장비 그림을 불러오지 못했어요. 창을 닫고 다시 열어 주세요.';
+  document.body.append(note);
+}
+async function loadImages() {
+  const urls={}, groups=new Map();
+  for(const [id,[name,start,size]] of Object.entries(table)){
+    if(name.startsWith(page==='sets'?'studio-':'sets-')) continue;
+    if(!groups.has(name)) groups.set(name,[]);
+    groups.get(name).push({id,start,size});
+  }
+  for (const [name,images] of groups){
+    const response=await fetch(name);
+    if(!response.ok) throw Error(name+' '+response.status);
+    const pack=await response.blob();
+    for (const {id,start,size} of images) {
+      if (start+size>pack.size) throw Error('Incomplete image '+id);
+      const url=URL.createObjectURL(pack.slice(start,start+size,id.endsWith('.png')?'image/png':'image/webp'));
+      urls[id]=url;
+      if(id.includes('/'))urls['../wardrobe/kit/'+id]=url;
+    }
+  }
+  window.LeafPack=urls;
+  if (page==='studio') document.documentElement.style.setProperty('--stage','url("'+urls['veranda.webp']+'")');
+  note.remove();
+}
+loadImages().then(()=>{
+
+
+// Frame data sourced from ../wardrobe/{kit/anchors.json,rig.json,shoulders.json,rig.py}.
+window.LeafPoses={"guards":{"male/idle":[[183.1,271.5,0.5248,63.8],[183,271.7,0.526,63.8],[182.7,272,0.5349,63.8],[182.6,272.2,0.536,63.8],[182.8,271.9,0.5364,63.8],[182.7,272.1,0.533,63.8]],"male/walk":[[148.8,246,0.5251,70],[162.3,247.3,0.4738,69.8],[157.5,246.9,0.5075,69],[147.7,246.5,0.5104,67.2],[160.2,247.6,0.4823,68],[171.6,252.7,0.4757,69.8]],"male/attack":[[170.2,281.8,0.81,65.1],[143.8,245.7,2.4796,69.7],[140.8,141.3,-2.2682,59.7],[294.6,189.8,-0.5325,75.5],[293.8,278.2,0.6583,71.2],[212.9,276,0.5932,68.4],[174.1,281.9,0.8299,67.9]],"male/punch":[[181.2,265.2,0.5972,66],[224,268.3,0.686,66.6],[172.7,269.4,0.7086,67.9],[182.5,269.9,0.62,68.4],[177.8,262.3,0.6207,67.2],[181.6,266.5,0.6783,64]],"male/rock":[[169.2,271.2,0.5556,66.6],[169.4,271,0.5564,66.6],[176.9,269.8,0.5304,71],[173.1,264.4,0.6487,73.2],[164.8,266.9,0.6646,72.8],[169.9,268.2,0.5713,69.3]],"male/jump":[[176.9,281.6,0.5533,60.5],[171.2,293.1,0.5969,61.6],[195.4,275.3,0.6216,64],[229.3,268.9,0.6049,60],[161.4,300.9,0.5999,57.7],[84.9,289.5,0.5974,61.6],[162.2,292.3,0.5953,61.2]],"male/hit":[[113.1,229.2,1.1939,36.8],[115.9,224.8,1.1618,32.3],[112.1,237.9,0.9298,31.6],[119.7,231.8,1.1135,36.8]],"female/idle":[[187.8,266.3,0.6058,64.4],[188,266.1,0.6042,64.4],[188,266,0.6108,64.4],[188.2,265.7,0.6123,64.4],[187.5,266.7,0.5942,64.4],[187.5,266.7,0.5989,64.4]],"female/walk":[[168.1,237.9,0.4805,68],[184,238.1,0.4366,67.1],[177,235.9,0.4786,68.9],[168,238,0.4941,68],[182,240,0.4659,68],[189.2,241.5,0.4111,69.8]],"female/attack":[[171.4,278.7,0.8417,66.5],[141.5,243.3,2.4597,69.7],[141.2,138.9,-2.2726,58.1],[296.7,189.9,-0.5114,75.5],[295.9,276.1,0.6666,74],[215.3,271.1,0.5693,70.5],[173.8,278.3,0.863,66.5]],"female/punch":[[181.6,262.6,0.626,66],[226.1,259.9,0.6804,68.1],[171.6,266.5,0.7114,68.1],[181.6,266.6,0.6061,68.8],[179.7,260.5,0.6251,64.4],[183.6,264.6,0.6194,64.4]],"female/rock":[[169.9,268.1,0.6048,67.7],[169.8,268.3,0.6145,66],[177.8,268.3,0.5517,71],[175.8,261.4,0.6628,73.2],[164.8,266.9,0.663,72.8],[171,266.4,0.5556,69.3]],"female/jump":[[177.8,280.3,0.5597,60.5],[172,292,0.6204,61.6],[198.5,273.9,0.6285,64],[231.7,265.7,0.6091,60],[165.6,300.6,0.586,57.7],[88.5,290,0.6247,60],[160.7,296.4,0.5876,60]],"female/hit":[[191.9,227.1,1.015,38.5],[205,219,0.8146,38.2],[191.8,230.2,0.8859,36.9],[188.5,227.7,0.9637,42.2]]},"head":{"male/idle":[[98,49,87,76,1],[98,49,87,76,1],[98,49,87,76,1],[98,49,87,76,1],[98,49,87,76,1],[98,49,87,76,1]],"male/walk":[[86,36,75,63,1],[83,36,72,63,1],[83,36,72,63,1],[85,36,74,63,1],[83,36,72,63,1],[82,37,71,64,1]],"male/attack":[[103,61,92,88,1],[114,65,103,92,1],[107,61,96,88,1],[110,66,99,93,1],[120,69,109,96,1],[115,67,104,94,1],[104,62,93,89,1]],"male/punch":[[103,49,92,76,1],[134,54,123,81,1],[109,59,98,86,1],[120,63,109,90,1],[116,60,105,87,1],[99,50,88,77,1]],"male/rock":[[99,53,88,80,1],[98,54,87,81,1],[84,57,88,84,1],[110,57,99,84,1],[113,60,102,87,1],[99,54,88,81,1]],"male/jump":[[98,59,87,86,1],[113,74,102,101,1],[129,65,118,92,1],[140,65,129,92,1],[106,88,95,115,1],[73,72,62,99,1],[109,77,98,104,1]],"male/hit":[[77,68,69.74,85.82,0.66],[69,68,61.74,85.82,0.66],[80,77,72.74,94.82,0.66],[76,69,68.74,86.82,0.66]],"female/idle":[[99,49,88,76,1],[99,49,88,76,1],[99,49,88,76,1],[99,49,88,76,1],[99,49,88,76,1],[99,49,88,76,1]],"female/walk":[[95,37,84,64,1],[92,37,81,64,1],[92,37,81,64,1],[94,37,83,64,1],[92,37,81,64,1],[91,38,80,65,1]],"female/attack":[[104,61,93,88,1],[115,65,104,92,1],[108,61,97,88,1],[111,66,100,93,1],[121,69,110,96,1],[116,67,105,94,1],[105,62,94,89,1]],"female/punch":[[104,49,93,76,1],[135,54,124,81,1],[110,59,99,86,1],[121,63,110,90,1],[117,60,106,87,1],[100,50,89,77,1]],"female/rock":[[100,53,89,80,1],[99,54,88,81,1],[85,57,89,84,1],[111,57,100,84,1],[114,60,103,87,1],[100,54,89,81,1]],"female/jump":[[99,59,88,86,1],[114,74,103,101,1],[130,65,119,92,1],[141,65,130,92,1],[107,88,96,115,1],[74,72,63,99,1],[110,77,99,104,1]],"female/hit":[[74,67,66.74,84.82,0.66],[62,68,54.74,85.82,0.66],[77,70,69.74,87.82,0.66],[74,68,66.74,85.82,0.66]]},"shoulders":{"male":[[91,91,11],[91,91,11],[91,91,11],[91,91,11],[91,91,11],[91,91,11],[74,77,10],[78,77,9],[77,77,10],[76,77,12],[78,77,9],[78,77,-4],[92,99,18],[96,99,45],[97,97,112,22],[103,99,-81,23],[116,107,-49,24],[99,98,8],[92,97,13],[91,90,15],[119,92,23],[95,93,28],[102,96,32],[95,90,20],[97,89,14],[90,92,18],[90,94,20],[85,98,0],[101,96,33],[101,96,34],[92,90,13],[91,96,11],[102,111,30],[113,103,32],[132,100,36],[94,120,36],[58,106,34],[92,106,35],[68,94,27,15],[68,93,31,15],[64,96,18,15],[67,95,19,15]],"female":[[94,88,10],[94,88,10],[94,88,10],[94,88,10],[94,88,10],[94,88,10],[87,74,12],[88,74,8],[88,74,11],[89,74,13],[89,74,9],[88,74,1],[95,97,19],[96,98,46],[97,96,111,21],[104,99,-81,23],[117,106,-49,24],[100,97,9],[93,96,12],[92,89,14],[120,91,22],[94,92,30],[101,95,32],[98,89,23],[97,88,15],[90,91,18],[90,93,20],[85,97,1],[101,95,35],[101,95,35],[92,89,13],[92,96,13],[103,110,30],[114,102,34],[133,99,36],[95,119,36],[60,105,34],[92,106,35],[65,94,30,15],[64,93,32,15],[64,96,19,15],[63,95,26,15]]},"boots":[[91,157,0,101,157,0],[91,157,0,101,157,0],[91,157,0,101,157,0],[91,157,0,101,157,0],[91,157,0,101,157,0],[91,157,0,101,157,0],[65,145,-15,101,143,26],[70,137,-65,88,147,0],[69,141,-28,76,147,0],[62,144,-16,101,144,24],[68,137,-62,80,147,0],[69,136,-61,86,147,0],[80,161,-22,117,159,0],[78,160,-24,121,158,-6],[78,157,-30,122,157,0],[81,157,-27,122,157,0],[80,157,-28,123,157,0],[84,158,-22,120,158,0],[85,159,-22,117,159,0],[85,158,-10,111,157,0],[106,156,-32,143,154,-8],[78,157,-37,125,156,0],[70,157,-38,134,156,-5],[79,157,-23,124,155,-5],[86,158,-8,111,157,0],[83,159,-15,111,158,0],[83,158,-15,111,158,0],[81,158,-18,121,159,0],[75,158,-30,119,158,0],[78,157,-29,115,158,0],[81,158,-12,110,158,0],[85,162,-5,109,161,0],[93,164,-24,118,163,-6],[95,157,-33,124,162,-31],[113,163,-42,151,143,-26],[91,164,-31,118,154,-32],[54,157,-32,90,165,27],[84,164,-30,119,161,-10],[67,129,-5,88,129,0],[65,126,-26,88,128,0],[63,129,-10,85,129,0],[65,128,0,85,129,0]]};
+
+;
+
+;
+/* Little Leaf 2.0 — standard adventurer equipment. No save, job or combat changes. */
+window.LeafGear = (() => {
+'use strict';
+const rig=window.LeafPoses;
+const slots=[
+ ['blade','무기','무쇠 단검',3, [55,745,170,170]],
+ ['hat','투구','밀짚모자',1, [247,742,201,177]],
+ ['shirt','상의','낡은 면 셔츠',1, [465,744,180,172]],
+ ['pants','하의','농부의 작업 바지',1, [680,745,178,172]],
+ ['gloves','장갑','면장갑',1, [883,741,186,177]],
+ ['boots','신발','낡은 가죽 신발',1, [1091,742,178,176]],
+ ['cape','망토','빛바랜 천 망토',2, [1297,740,196,177]]
+].map(([id,label,name,level,icon],i)=>({id,label,name,level,icon,bit:1<<i}));
+const motions=[
+ ['idle','대기',6,0,338,334,3,0],['walk','걷기',6,6,333,330,10,0],
+ ['attack','기본 공격',7,12,310,310,9,3],['punch','정권지르기',6,19,333,332,9,3],
+ ['rock','돌 던지기',6,25,324,322,9,2],['jump','점프',7,31,317,307,8,3],['hit','피격',4,38,206,206,9,1]
+].map(([id,label,n,offset,male,female,fps,pose])=>({id,label,n,offset,male,female,fps,pose}));
+const motionMap=Object.fromEntries(motions.map(m=>[m.id,m]));
+const canvas=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const url=path=>window.LeafPack?.[path]??path;
+async function load(path){
+ const img=new Image(); img.src=url(path);await img.decode();
+ if(!img.naturalWidth)throw Error('잘못된 장비 자료 '+path);return img
+}
+let shop,starting;
+const ready=()=>starting??=(async()=>{shop=await load('shop.webp')})();
+function icon(g,item){let [x,y,w,h]=item.icon,z=Math.max(w,h);g.drawImage(shop,x,y,w,h,(1-w/z)*48,(1-h/z)*48,96*w/z,96*h/z)}
+// Keep two pairs of action sheets resident. Release superseded groups even during rapid scrubbing.
+const sheets=new Map(),pending=new Map(),frames=new Map(),current=new Set();
+function trim(){
+ while(sheets.size>4){
+  const evict=[...sheets.keys()].find(k=>!current.has(k));
+  sheets.delete(evict)
+ }
+ while(frames.size>32)frames.delete(frames.keys().next().value);
+}
+async function prepare(sex,action){
+ let key=sex+'/'+action;
+ // A previously requested sheet may decode late. Never evict the latest request for each sex.
+ for(const old of current)if(old.startsWith(sex+'/'))current.delete(old);
+ current.add(key);
+ if(sheets.has(key)){const src=sheets.get(key);sheets.delete(key);sheets.set(key,src);return src}
+ if(!pending.has(key))pending.set(key,(async()=>{
+  const data=await Promise.all(['.webp','-base.webp','-cloth.webp','-zones.png'].map(t=>load('../wardrobe/kit/'+key+t)));
+  const w=data[0].naturalWidth/motionMap[action].n,h=data[0].naturalHeight;
+  if(!Number.isInteger(w)||data.some(s=>s.naturalWidth!==w*motionMap[action].n||s.naturalHeight!==h))throw Error(key+' 시트 크기 오류');
+  const rec={data,w,h,base:h===320?290:h===360?350:380};
+  sheets.set(key,rec); trim();return rec;
+ })().finally(()=>pending.delete(key)));
+ return pending.get(key)
+}
+const source=canvas(400,400).getContext('2d',{willReadFrequently:true});
+// Only one sprite is composited at a time. Keep the intermediate 400px surfaces reusable.
+const layer=canvas(400,400),stencil=canvas(400,400),decor=canvas(400,400);
+const ink='#4a291e';
+function path(g,coords,color,edge='',w=1){
+ g.beginPath();for(let i=0;i<coords.length;i+=2)g.lineTo(coords[i],coords[i+1]);g.closePath();g.fillStyle=color;g.fill();
+ if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+}
+function stroke(g,c,color,w=1){
+ g.beginPath();for(let i=0;i<c.length;i+=2)g.lineTo(c[i],c[i+1]);g.lineWidth=w;g.strokeStyle=color;g.stroke()
+}
+// Sample the approved illustration for the crown and fastener. The brim is split so bangs stay visible.
+const crown=new Path2D('M469 271 Q474 252 502 231 C488 178 529 144 567 133 Q601 119 623 136 L632 142 L639 154 Q694 139 703 158 L704 160 Q660 163 622 183 L583 203 L545 226 L507 250 L473 272Z');
+const collar=new Path2D('M544 355 L542 340 Q547 324 576 316 Q591 312 611 317 L634 325 L645 332 L650 349 L646 352 L634 347 L593 355 Q570 363 549 387 L540 376Z');
+function fabricPiece(g,shape,x,y,w,h){
+ g.save();g.clip(shape);g.drawImage(shop,x,y,w,h,x,y,w,h);g.strokeStyle='#4c2818';g.lineWidth=3;g.stroke(shape);g.restore()
+}
+const tilts={idle:[0,0,0,0,0,0],walk:[.10,.09,.06,.10,.09,.06],attack:[.06,.14,.05,.11,.19,.1,.05],punch:[0,.12,.12,.18,.13,.06],rock:[0,.06,-.12,.24,.23,.05],jump:[.07,.13,.1,.1,.15,.08,.1],hit:[-.02,-.34,.24,.02]};
+function hat(g,info,behind){
+ const {hx,hy,u,m,k}=info;
+ g.save();g.translate(hx-1*u,hy+6*u);g.rotate(tilts[m][k]); g.scale(.42*u,.42*u);g.translate(-605,-247);
+ if(behind){
+  g.save();g.translate(587,222);g.rotate(-.49);g.beginPath();g.ellipse(0,0,132,39,0,0,Math.PI*2);
+  g.fillStyle='#b16a2b';g.fill();g.lineWidth=4;g.strokeStyle='#4b2418';g.stroke();g.clip();
+  for(let i=-140;i<140;i+=11)stroke(g,[i,-45,i*1.45,50],'#854816',1.5);
+  for(let i=-35;i<45;i+=12)stroke(g,[-140,i,0,i+6,140,i],'#96541f',2);
+  g.restore()
+ }else fabricPiece(g,crown,464,120,247,164);
+ g.restore()
+}
+// Mantle in local shoulder space. Layers of cloth follow a trailing arc with a scalloped lower edge.
+function cloak(g,o){
+ const {ax,ay,u,m,k,phase}=o;
+ const pull={idle:0,walk:.52,attack:[.18,.56,.84,.96,.72,.5,.2][k],rock:[0,.25,.4,.96,.71,.32][k],jump:[.12,.2,.64,.91,.92,.75,.21][k],punch:[.1,.35,.7,.91,.64,.24][k],hit:[.15,.42,.55,.3][k]}[m];
+ const lag=Math.sin(phase-.7);
+ g.save();g.translate(ax,ay);g.scale(u,u);
+ const curve=(t,v)=>{
+  const r=t**1.45,wind=2.6+4*pull;
+  let x=6-((19+pull*30)*r+9*t)+(v-.48)*(24+28*t)+wind*r*Math.sin(phase-3*t+.4*v);
+  let y=2+(75-pull*20)*t+4*(v-.5)+t*(2+pull*5)*Math.cos(phase-4.5*t+v*2)-3*r*lag*pull;
+  y+=t**8*(1.1*Math.sin(v*32)+1.85*Math.sin(v*16)+1.2*Math.sin(v*85));
+  return [x,y]
+ };
+ function panel(l,r,t,b,tone,border=0){
+  let pts=[];
+  for(let i=0;i<=17;i++)pts.push(...curve(t+(b-t)*i/17,l));
+  for(let i=1;i<=40;i++)pts.push(...curve(b,l+(r-l)*i/40));
+  for(let i=1;i<=17;i++)pts.push(...curve(b-(b-t)*i/17,r));
+  for(let i=1;i<=18;i++)pts.push(...curve(t,r-(r-l)*i/18));
+  path(g,pts,tone,border?ink:null,border)
+ }
+ panel(0,1,0,1,'#956038',2.8);
+ panel(.02,.92,0,.985,'#bb804a');panel(.045,.81,.02,.965,'#d9a568');
+ panel(.12,.30,.09,.938,'#e6b579');panel(.31,.4,.27,.98,'#c8945a');
+ panel(.44,.62,.24,.94,'#f0c78b');panel(.68,.75,.1,.98,'#aa6c42');
+ panel(.04,.96,.91,.925,'#f5d4a0');
+ for(let j=0;j<12;j++)panel(.02+j*.08,.05+j*.08,.947,.958,'#734025');
+ // Weave follows the material coordinates so it never crawls over the cloth.
+ let seed=5337
+ const roll=()=>((seed=seed*16807%2147483647)/2147483647);
+ for(let q=0;q<480;q++){
+  let t=roll()*.86+.1, v=roll()*.88+.06;
+  let [x,y]=curve(t,v);g.fillStyle=q%2?'#ffffdc2c':'#59311124';
+  g.fillRect(Math.floor(x),Math.floor(y),1,1)
+ }
+ g.restore()
+}
+function clasp(g,o){
+ const {ax,ay,u,m,k}=o;
+ g.save();g.translate(ax+9*u,ay-2*u);g.rotate(tilts[m][k]*.62);
+ const [dx,dy,s]=({
+  'attack2':[-1,-2,.83],'attack3':[-5,-6,.78],'attack4':[-4,-4,.87],
+  'rock2':[-5,0,.87],'rock3':[-2,-2,.92],'rock4':[-4,-2,.91],
+  'punch1':[-4,-1,.94],'punch2':[-2,-2,.91],'punch3':[-3,-4,.9],'punch4':[-1,-3,.92],
+  'jump1':[-5,-2,.92],'jump4':[-4,-2,.92],'jump5':[-5,-1,.87],
+  'hit0':[-6,-2,1],'hit1':[-1,-1,.96],'hit2':[-7,-2,.95],'hit3':[-5,-2,.94]
+ })[m+k]||[-2,-1,1];g.translate(dx*u,dy*u);g.scale(.413*u*s,.404*u*s);
+ g.translate(-588,-311);fabricPiece(g,collar,533,308,124,86);g.restore()
+}
+// Short broad iron blade local to the per-frame handle. The grip belongs to the source hand.
+function knife(g,o){
+ let [x,y,a,L]=o.guard;
+ g.save();g.translate(x/2,y/2);g.rotate(a);g.scale(L/64,L/64);
+ path(g,[0,-7,24,-7,31,-5,41,0,31,5,23,7,0,7],'#b1b6bd','#361f19',2.4);
+ path(g,[1,-6,24,-6,31,-4,39,0,2,0],'#fff7e4');
+ path(g,[1,-4.6,24,-4.6,30,-3,38,0,1,0],'#dbe0df');
+ path(g,[2,0,39,0,28,3,23,4,2,4],'#737781');
+ path(g,[4,-6,8,-6,5,0,3,0],'#ffffff');path(g,[15,-6,20,-6,17,0,12,0],'#ffffff');
+ path(g,[-4,-11,0,-12,3,-8,3,8,0,12,-4,11,-2,5,-2,-5],'#b66326','#4c2617',1.8);
+ stroke(g,[-2,-10,1,-7,1,7,-2,10],'#ffc853',2);stroke(g,[-1,-7,0,-3],'#fff69a',1.6);
+ g.restore()
+}
+const palettes=[
+ [],[[45,24,28],[102,50,31],[147,79,43],[192,119,60],[236,167,92]],
+ [[36,21,24],[62,31,27],[93,43,24],[151,75,38],[209,134,65]],
+ [[118,72,40],[191,144,95],[236,203,154],[255,234,198],[255,250,232]],
+ [[89,50,37],[174,117,77],[228,186,131],[252,225,188],[255,249,222]]
+];
+const ramps=palettes.map(p=>p.length?Array.from({length:256},(_,i)=>{
+ const n=i/64,j=Math.floor(n);return p[j].map((v,c)=>Math.round(v+(n-j)*(p[j+1][c]-v)))
+}):null);
+// Each zone keeps the original highlights, edge alpha and occlusion by hands / blade.
+// Legacy field sheets contain a crossguard even on the blade-free frame.
+// Only the temporary render buffer is changed. Empty-handed story art skips this pass.
+function coverLegacyGrip(rgba,w,h,o,zones) {
+ const [cx,cy,rad,len]=o.guard, co=Math.cos(rad), si=Math.sin(rad);
+ const {m,k,u}=o, air=(m==='attack'&&k>=1&&k<=4)||m==='hit';
+ const exposed=air || (m==='jump' && [1,3,4,5,6].includes(k));
+ const dst=new Uint32Array(rgba.buffer,rgba.byteOffset,w*h);
+ const R=Math.ceil(len+24);
+ const raw=dst.slice();
+ const sx=Math.max(3,Math.floor(cx-R)),ex=Math.min(w-3,Math.ceil(cx+R));
+ const sy=Math.max(3,Math.floor(cy-R)),ey=Math.min(h-3,Math.ceil(cy+R));
+ for(let y=sy;y<ey;y++){
+  for(let x=sx;x<ex;x++){
+   const dx=x+.5-cx,dy=y+.5-cy;
+   const a=(dx*co+dy*si)/u,b=(dy*co-dx*si)/u, i=y*w+x;
+   if(a < -43 || Math.abs(b)>25)continue;
+   if(air && a>=-5 && a<len/u+20 && Math.abs(b)<(a<9?21:17)){
+    dst[i]=0;
+   }else if(a>=-6 && a<7.5 && Math.abs(b)<21){
+    if(exposed)dst[i]=0;
+    else if(!exposed){
+     const grabX=15+Math.max(0,-b)*.16;
+     const tx=Math.round(x+(grabX-a)*co*u),ty=Math.round(y+(grabX-a)*si*u);
+     if(tx>=0&&tx<w&&ty>=0&&ty<h)dst[i]=raw[ty*w+tx]
+    }
+   }
+   // The edge of the hand guard sits across two fabrics in these poses.
+   if(!air && a > -4 && a < 21 && Math.abs(b)<16 && rgba[i*4+3]>140 &&
+      ((m==='rock' && k===4)||(m==='attack' && k===5)||m==='walk'||m==='punch')){
+    const j=i*4;
+    if(rgba[j+1]>113 || (rgba[j]>127&&rgba[j+2]<58)){
+     rgba[j]=95;rgba[j+1]=60;rgba[j+2]=53
+    }
+   }
+   // The original part masks stop at the old blade. Continue the trouser
+   // palette under that area, including the clipping mask for the knee patch.
+   const q=i*4;
+   if(zones && !air && a>=-6 && a<=len+5 && Math.abs(b)<21 && rgba[q+3]>96 &&
+      (!zones[q+3] || zones[q]===0 || zones[q]===1) && rgba[q]<198 && rgba[q+1]<128 && rgba[q+2]<118){
+    zones[q]=1;zones[q+1]=Math.max(0,(rgba[q]-42)*1.78);zones[q+3]=255
+   }
+   // Hide the tiny brown end of the handle crossing the knuckles.
+   if(a<-20 && a>-40 && Math.abs(b)<8 && rgba[i*4+3]>80){
+    const j=i*4,r=rgba[j],g=rgba[j+1],bl=rgba[j+2];
+    if(r>112&&r-g>25&&g-bl>46&&bl<112){
+     if(a<-31)dst[i]=0;
+     else {rgba[j]=177;rgba[j+1]=99;rgba[j+2]=68}
+    }
+   }
+  }
+ }
+ // Remove isolated single-pixel specks in the old blade footprint and
+ // give the edge of the revealed trousers a continuous dark outline.
+ const solid=i=>(dst[i]>>>24)>110;
+ for(let y=sy;y<ey;y++)for(let x=sx;x<ex;x++){
+  const dx=x+.5-cx,dy=y+.5-cy,a=(dx*co+dy*si)/u,b=(dy*co-dx*si)/u;
+  if(a < -6||a>len/u+18||Math.abs(b)>23)continue;
+  let i=y*w+x;
+  if(!dst[i])continue;
+  if((dst[i]>>>24)<100&&a>3){dst[i]=0;continue}
+  const count=+solid(i-w*3)+solid(i+w*3)+solid(i+3)+solid(i-3);
+  if(!count||count===1&&!(solid(i-w)&&solid(i+w)||solid(i-1)&&solid(i+1)))dst[i]=0;
+  else if(count<4&&solid(i)&&!air&&a>0&&(rgba[i*4]>71)){
+   rgba[i*4]=66;rgba[i*4+1]=35;rgba[i*4+2]=29;
+   if(zones)zones[i*4+3]=0
+  }
+ }
+}
+function closeFist(g,o,gloved){
+ const [x,y,angle]=o.guard;
+ g.save();g.translate(x,y);g.rotate(angle);g.scale(o.u,o.u);
+ const edge='#4a271d', mid=gloved?'#eed1a0':'#f6b788',lit=gloved?'#fff2d4':'#ffd1ac';
+ // Complete the outline along the former grip, following the hand, not the blade.
+ g.beginPath();g.moveTo(-15,-13);g.lineTo(-8,-13);g.lineTo(-4,-11);
+ g.lineTo(-2,-5);g.lineTo(-3,5);g.lineTo(-6,10);g.lineTo(-12,11);
+ g.lineTo(-18,9);g.fillStyle=mid;g.fill();
+ stroke(g,[-6,-12,-3,-9,-2,-4,-3,5,-6,10,-13,11,-17,9],edge,2.7);
+ path(g,[-15,-12,-8,-11,-5,-7,-5,1,-9,4,-15,1],lit);
+ if(o.m==='attack'&&o.k===2){
+  g.beginPath();g.ellipse(-28,0,8,9,0,0,Math.PI*2);g.fillStyle=mid;g.fill();
+  stroke(g,[-34,4,-29,6,-24,5,-22,2],edge,1.6);
+ }
+ stroke(g,[-10,8,-12,4],gloved?'#b68754':'#c47550',1.8);
+ g.restore()
+}
+// New bare-hand sheets: draw the unmodified body at its native anchor. Each
+// attachment reads the same loadout; only the weapon pass can be suppressed.
+function drawStoryFrame(g,frame){
+ const {image,k=0,cell=[400,400],root=[200,380],x=0,y=0,unit=1,dir=1,
+   mask=0,drawBack,drawOutfit,drawWeapon}=frame;
+ const [w,h]=cell,plan=window.LeafEquipment.appearance(mask,frame);
+ g.save();
+ try{
+  g.translate(x,y);g.scale(dir*unit,unit);g.translate(-root[0],-root[1]);
+  drawBack?.(g,plan);
+  g.drawImage(image,k*w,0,w,h,0,0,w,h);
+  drawOutfit?.(g,plan);
+  if(plan.weaponVisible)drawWeapon?.(g,plan);
+ }finally{g.restore()}
+ return plan
+}
+
+function outfit(g,rec,o,mask,hidden=false){
+ const {w,h,data}=rec,{k,boots,u}=o;
+ const sample=i=>{
+  source.clearRect(0,0,w,h);source.drawImage(data[i],w*k,0,w,h,0,0,w,h);
+  return source.getImageData(0,0,w,h)
+ };
+ const pixels=sample(hidden?1:mask&1),p=pixels.data;
+ const z=mask&56?sample(3).data:null,t=mask&4?sample(2).data:null;
+ if(hidden)coverLegacyGrip(p,w,h,o,z);
+ const parts=[null,mask&8?g.createImageData(w,h):null,mask&32?g.createImageData(w,h):null];
+ for(let i=0;i<p.length;i+=4){
+  if(!p[i+3])continue;
+  let id=z&&z[i+3]?z[i]:0,v=z?z[i+1]:0;
+  if(t&&t[i+3]){id=4;v=Math.min(255,Math.max(0,(.44*t[i]+.56*t[i+1]-39)*1.77))}
+  else if(!id||id>3||!(mask&(4<<id)))continue;
+  if(id===3&&z[i+2])v=Math.max(32,v-45);
+  let col=ramps[id][v|0];p[i]=col[0];p[i+1]=col[1];p[i+2]=col[2];
+  if(parts[id])parts[id].data[i+3]=p[i+3]
+ }
+
+ g.putImageData(pixels,0,0);
+ // Stitched knee patch and tied ankle laces follow actual shins and are clipped by their respective part masks.
+ for(const id of [1,2]){
+  if(!parts[id])continue;
+  const d=stencil.getContext('2d');d.putImageData(parts[id],0,0);d.globalCompositeOperation='source-in';
+  const b=decor.getContext('2d');b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,400,400);b.scale(2,2);
+  for(let f=1;f>=0;f--){
+   let [tx,ty,deg]=boots.slice(f*3,f*3+3);
+   b.save();b.translate(tx,ty);b.rotate(-deg*Math.PI/180);b.scale(u,u);
+   if(id===1){
+    b.rotate(f?.08:-.09);path(b,[-6,-14,7,-15,8,-3,-5,-2],'#d9a068','#6f3622',1.6);
+    b.setLineDash([1.7,1.6]);b.strokeStyle='#794424';b.lineWidth=.9;b.strokeRect(-4.5,-13,10.5,9.2)
+   }else{
+    stroke(b,[-13,6,10,6],'#472620',2.5);stroke(b,[-13,4,10,4],'#b25d2f',1.9);
+    for(let i=0;i<3;i++){
+     let x=3+i*1.5,y=12+i*3.5;
+     stroke(b,[x-4,y+1,x+4,y-1],'#542717',3.7);stroke(b,[x-4,y+1,x+4,y-1],'#f1ad54',1.75)
+    }
+    stroke(b,[3,12,-1,9,-2,11,4,13,10,9,10,12,4,13,2,17],'#da8e35',1.34)
+   }
+   b.restore()
+  }
+  d.drawImage(decor,0,0);g.drawImage(stencil,0,0,w,h,0,0,w,h)
+ }
+}
+function infoFor(sex,m,k){
+ const key=sex+'/'+m,[hx,hy,ax,ay,u]=rig.head[key][k],n=motionMap[m].offset+k;
+ const boots=rig.boots[n].slice();if(sex==='female'&&m==='walk'){boots[0]+=6;boots[3]+=6;boots[1]--;boots[4]--}
+ return {hx,hy,ax,ay,u,boots,guard:rig.guards[key][k],phase:k*2*Math.PI/motionMap[m].n,m,k}
+}
+function sprite(sex,m,k,mask,frame={}){
+ const {weaponVisible}=window.LeafEquipment.appearance(mask,frame);
+ const key=sex+'/'+m,id=key+'/'+k+'/'+(weaponVisible?mask:'hidden-'+(mask&126));
+ if(frames.has(id)){let c=frames.get(id);frames.delete(id);frames.set(id,c);return c}
+ const rec=sheets.get(key);if(!rec||!shop)return;
+ const {w,h,base,data}=rec;
+ const c=canvas(560,520),g=c.getContext('2d'),o=infoFor(sex,m,k);
+ g.translate(280-w/2,472-base);
+ g.lineJoin='round';g.save();g.scale(2,2);
+ if(mask&64)cloak(g,o);
+ if(mask&2)hat(g,o,true);
+ g.restore();
+ let body;
+ if((mask&60)||!weaponVisible){
+  body=layer;
+  const ctx=body.getContext('2d');outfit(ctx,rec,o,mask,!weaponVisible);
+  if(!weaponVisible)closeFist(ctx,o,!!(mask&16));
+  g.drawImage(body,0,0,w,h,0,0,w,h)
+ }
+ else g.drawImage(data[mask&1],w*k,0,w,h,0,0,w,h);
+ g.scale(2,2);
+ if(mask&64)clasp(g,o);
+ if(mask&2)hat(g,o,false);
+ // The stone / throwing hand passes in front of the rear brim.
+ if((mask&2)&&m==='rock'&&k===2){
+  g.save();g.beginPath();g.ellipse(41,68,15,14,0,0,Math.PI*2);g.clip();
+  if(body)g.drawImage(body,0,0,w,h,0,0,w/2,h/2);else g.drawImage(data[mask&1],w*k,0,w,h,0,0,w/2,h/2);
+  g.restore()
+ }
+ if(weaponVisible&&(mask&1))knife(g,o);
+ frames.set(id,c);trim();return c
+}
+function draw(g,sex,m,k,mask,x,y,height,dir=1,frame={}){
+ const c=sprite(sex,m,k,mask,frame);if(!c)return false;
+ const s=height/motionMap[m][sex];g.save();g.translate(x,y);g.scale(s*dir,s);
+ g.drawImage(c,-280,-472);g.restore();return true
+}
+return Object.freeze({ready,prepare,sprite,draw,drawStoryFrame,slots,motions,icon,infoFor,url})
+})();
+
+;
+
+;
+'use strict';
+// In-memory test session. The game does not load this file.
+function createEquipmentLab(E, createLink, {random=Math.random,slot=0,capacity=7,player={coins:60},lessonUid=null}={}) {
+  // These item effects, prices, inventories and sample assignments are for testing only.
+  const stats={cotton_gloves:{attackPct:1},worn_leather_shoes:{walkPct:1}};
+  const stock={duncan:[0,1,2,3],camp:[4,5,6]};
+  const prices=[12,5,8,8,6,6,9];
+  const model=E.create({slot,capacity,player,random,stats,trial:true});
+  const link=createLink(model), gear=player.gear;
+  const routes=E.trialDrops();
+  const knife={slot,rewardKey:'story.knife',quantity:1};
+  let page=null, lastClose=null, compared=false;
+  let lesson=lessonUid?link.knifeLesson(player,slot,lessonUid):null;
+  if (lesson) model.protectLesson(lesson.uid);
+  function startKnife(flags={}) {
+    const report=link.startKnife({...flags,slot,quest:'knife'},player);
+    if (report.lesson) {
+      lesson=report.lesson;
+      model.protectLesson(lesson.uid);
+    }
+    return report;
+  }
+  function manualEquip(uid) {
+    if (!model.equip(uid)) return false;
+    if (lesson?.confirm({player,slot,uid,source:'manual'})) {
+      lesson=null;
+      model.protectLesson(null);
+    }
+    return true;
+  }
+  const off=link.onWindowClosed(event=>{
+    lastClose=event;
+    if (event.kind==='compare' && event.slot===slot && event.quest==='gear' && event.compared &&
+        link.beforeComplete({slot,quest:'gear',compared:event.compared})==='pass') compared=true;
+  });
+  function close(confirmed=false) {
+    if (!page) return false;
+    const closed=model.closeWindow(confirmed);
+    if (closed) page=null;
+    return closed;
+  }
+  function open(next) {
+    if (page) return false;
+    let opened;
+    switch(next) {
+      case 'hunt': case 'knife': case 'catalog': opened=model.openEquipment();break;
+      case 'duncan': opened=link.interact({scene:'village',target:next});break;
+      case 'camp': opened=link.interact({scene:'camp',target:next});break;
+      case 'compare': opened=link.interact({scene:'training',target:'leon',quest:'gear'});break;
+      default:return false;
+    }
+    if (opened) page=next;
+    return opened;
+  }
+  function purchase(i) {
+    if (!stock[page]?.includes(i)) return null;
+    return model.buy(E.ids[i],prices[i]);
+  }
+  const resale=i=>Math.floor(prices[i]/2);
+  function sell(uid) {
+    const item=model.bag().find(item=>item.uid===uid);
+    return !!item && model.sell(uid,resale(E.ids.indexOf(item.itemId)));
+  }
+  function backfill(story) {
+    if (gear.claimed[knife.rewardKey]===true) return 'alreadyGranted';
+    if (!link.knifeBackfill({story,gear})) return 'ineligible';
+    return model.grantOnce(knife);
+  }
+  function hunt(index,count,source='story') {
+    const route=routes[index];
+    if (!route || !Number.isSafeInteger(count) || count<1 || count>100) return null;
+    const {scene,quest,monsterId,boss}=route;
+    const before=player.coins, bag=model.bag().length, pending=model.pending().length;
+    for (let i=0;i<count;i++) {
+      const mob={storyMob:true,storyBoss:boss,alive:false,level:1,source,monsterId};
+      link.defeated(mob,{slot,scene,quest,dropLevel:route.dropLevel,source:mob.source,monsterId:mob.monsterId});
+    }
+    return {coins:player.coins-before,bag:model.bag().length-bag,pending:model.pending().length-pending};
+  }
+  // Synthetic IDs exist only inside the detached calculator, never in the test character.
+  function sample(count,cap=false) {
+    const ids=Array.from({length:28},(_,i)=>'sample_'+i);
+    // An equipped sample counts toward the selected milestone.
+    const catalog=ids.slice(0,cap?Math.max(0,count-1):count);
+    const probe=E.create({slot,trial:true,catalogIds:ids,player:{gear:{version:1,collection:catalog},
+      job:player.job},sets:cap?[{id:'test',requires:[E.ids[0]],bonus:{attackPct:30,walkPct:30}}]:[]});
+    if (cap) probe.equip(probe.receive(E.ids[0]).uid);
+    const {attackPct,walkPct}=probe.getBonuses(slot);
+    return {attackPct,walkPct};
+  }
+  return Object.freeze({model,link,gear,stats,stock,prices,resale,purchase,sell,hunt,backfill,
+    routes,sample,open,close,manualEquip,startKnife,get lessonUid(){return lesson?.uid??null},get page(){return page},get lastClose(){return lastClose},
+    get compared(){return compared},dispose(){close();off()}});
+}
+if (typeof module!=='undefined') module.exports=createEquipmentLab;
+
+;
+// Test dialogs and sample data stay separate from the motion viewer.
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id), G=window.LeafGear, E=window.LeafEquipment;
+  const dialog=$('lab'), pages=['hunt','duncan','camp','knife','catalog','compare'];
+  const scenes=['베론의 농장','작은 언덕','바람이 머무는 숲','레온의 수련장',
+    '햇살 버섯숲','별빛 수정숲','오염된 수정 동굴'];
+  const mobs={grass_slime:'풀방울',mushroom_slime:'버섯방울',
+    crystal_slime:'수정방울',corrupted_crystal_slime:'타락한 수정방울'};
+  const make=()=>createEquipmentLab(E,createStoryEquipmentLink);
+  let s=make(), sampleCount=28;
+  const name=i=>G.slots[i].name;
+  const write=(id,value)=>$(id).textContent=value;
+  function el(tag,text='') {
+    const node=document.createElement(tag);
+    if (text) node.textContent=text;
+    return node;
+  }
+  function icon(i) {
+    const canvas=el('canvas');
+    canvas.width=canvas.height=96;
+    canvas.setAttribute('aria-hidden','true');
+    G.icon(canvas.getContext('2d'),G.slots[i]);
+    return canvas;
+  }
+  function button(text,fn,disabled=false) {
+    const b=el('button',text);
+    b.disabled=disabled;
+    b.onclick=fn;
+    return b;
+  }
+  function row(i,...actions) {
+    const item=el('div'), copy=el('div'), effect=s.stats[E.ids[i]];
+    const label=i===0?'공격력 +4':effect?.attackPct?'공격력 +1%':effect?.walkPct?'보행 +1%':G.slots[i].label;
+    item.className='labRow';
+    copy.replaceChildren(el('strong',name(i)),el('small',label));
+    item.replaceChildren(icon(i),copy,...actions);
+    return item;
+  }
+  function route() {
+    const r=s.routes[+$('labRoute').value], index=E.ids.indexOf(r.itemId);
+    write('labMonster',mobs[r.monsterId]+' · 장비 '+Math.round(100*r.chance)+'% · 코인 '+r.low+'~'+r.high);
+    $('labLootIcon').replaceChildren(icon(index));
+    write('labLoot',name(index));
+  }
+  function hunt(n,source='story') {
+    const index=+$('labRoute').value;
+    const result=s.hunt(index,n,source);
+    const amount=result.bag+result.pending;
+    const loot=amount?name(E.ids.indexOf(s.routes[index].itemId))+' '+amount+'개':'장비 없음';
+    refresh((source==='debug'?'F8 소환':n+'마리 처치')+' · 코인 +'+result.coins+' · '+loot+
+      (result.pending?' (대기 '+result.pending+'개)':''));
+  }
+  function shop() {
+    write('labShopName',s.page==='camp'?'모닥불 야영지':'던컨의 대장간');
+    $('labStock').replaceChildren(...s.stock[s.page].map(i=>row(i,button(s.prices[i]+' 코인 구매',()=>{
+      const item=s.purchase(i);
+      refresh(item?name(i)+' 구매 완료':s.model.p.coins<s.prices[i]?'코인이 부족해요.':'가방을 한 칸 비워 주세요.');
+    }))));
+  }
+  function bag() {
+    const {model:m,gear:g}=s, items=m.bag(), pending=m.pending();
+    const full=items.length>=m.capacity;
+    write('labBagSize',items.length+' / '+m.capacity);
+    const lines=items.map(({uid,itemId})=>{
+      const i=E.ids.indexOf(itemId),part=E.slots[i], worn=g.equipped[part]===uid;
+      const reward=uid===s.lessonUid;
+      const wear=button(worn?'해제':reward?'실습 착용':'착용',()=>{
+        if (worn) m.unequip(part); else s.manualEquip(uid);
+        const message=reward && !s.lessonUid?'퀘스트로 받은 무쇠 단검을 직접 착용했어요. 수업 완료!':
+          s.lessonUid && i===0?'수업을 마치려면 실습 착용을 눌러 주세요.':name(i)+(worn?' 해제':' 착용');
+        refresh(message);
+      },!!m.p.job && !worn);
+      wear.setAttribute('aria-pressed',String(worn));
+      const sell=button('판매 '+s.resale(i),()=>{
+        if (s.sell(uid)) refresh(name(i)+' 판매 · 코인 +'+s.resale(i));
+      },worn || reward);
+      sell.title=reward?'직접 착용 수업을 먼저 마치세요.':worn?'착용을 해제한 뒤 판매하세요.':name(i)+' 판매';
+      const line=row(i,wear,sell);
+      if (worn) line.className+=' worn';
+      return line;
+    });
+    if (!lines.length) {
+      const empty=el('div');
+      empty.className='bagEmpty';
+      empty.replaceChildren(icon(1),el('strong','아직 가방이 비어 있어요.'),el('small','사냥하거나 상점에서 장비를 구해 보세요.'));
+      lines.push(empty);
+    }
+    $('labBag').replaceChildren(...lines);
+    const practice=$('practice').getAttribute('aria-pressed')==='true';
+    $('labPreview').disabled=practice || !!m.p.job;
+    write('labPreview',practice?'Lv.3 실습 종료 후 미리보기':m.p.job?'모험가로 돌아가면 미리보기 가능':'남녀 착용 모습 보기');
+    write('labQueue','수령 대기 '+pending.length+'개');
+    $('labCollect').disabled=full || !pending.length;
+  }
+  function sample() {
+    const {attackPct,walkPct}=s.sample(sampleCount,$('labCap').checked);
+    write('labResult',sampleCount+'종 · 공격력 +'+attackPct+'% · 보행 +'+walkPct+'%');
+    Array.from($('labSteps').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i*7===sampleCount)));
+  }
+  function book() {
+    write('labCount',s.gear.collection.length+' / 7');
+    $('labBook').replaceChildren(...E.ids.map((id,i)=>{
+      const owned=s.gear.collection.includes(id), stamp=el('span');
+      stamp.title=name(i)+(owned?' · 등록':' · 미등록');
+      stamp.setAttribute('aria-label',stamp.title);
+      stamp.setAttribute('role','img');
+      stamp.className=owned?'registered':'';
+      stamp.replaceChildren(icon(i));
+      return stamp;
+    }));
+    const job=!!s.model.p.job;
+    $('labJob').disabled=!!s.lessonUid;
+    write('labJob',s.lessonUid?'단검 실습 완료 후 전직 가능':job?'모험가로 돌아가기':'전직 후 능력치 보기');
+    $('labJob').setAttribute('aria-pressed',String(job));
+    sample();
+  }
+  function refresh(message) {
+    const {model:m,gear:g,link,page}=s;
+    const bonus=link.bonus(m.slot,m.p.job);
+    write('labCoins',m.p.coins);
+    write('labAtk','+'+bonus.attackFlat);
+    write('labPct','+'+bonus.attackPct+'%');
+    write('labWalk','+'+bonus.walkPct+'%');
+    write('labBonus','+'+E.milestone(g.collection.length)+'%');
+    write('labGranted',s.lessonUid?'실습 착용을 눌러 주세요':g.claimed['story.knife']?'무쇠 단검 지급 완료':'무쇠 단검 미지급');
+    write('labStatus',(m.p.job?'전직 후 · 착용 효과 중지':'모험가')+' · 비교 수업 '+(s.compared?'완료':'미완료'));
+    if (page==='catalog') book();
+    if (page==='hunt') route();
+    if (s.stock[page]) shop();
+    bag();
+    if (message!==undefined) write('labMessage',message);
+  }
+  function show(page,message) {
+    const cancel=s.page==='compare';
+    if (s.page===page) return;
+    if (s.page) s.close();
+    if (!s.open(page)) return;
+    for (const key of pages) $('go-'+key).setAttribute('aria-pressed',String(key===page));
+    const tab=s.stock[page]?'shop':page;
+    for (const key of ['hunt','shop','knife','catalog','compare']) $('tab-'+key).hidden=key!==tab;
+    refresh(message ?? (cancel?'비교를 취소했어요.':({
+      hunt:'보스는 장비를 1개씩 확정 드롭해요.',shop:'코인과 가방은 두 상점이 함께 사용해요.',
+      knife:'구매와 퀘스트 지급은 따로 기록돼요.',catalog:'도감 공격력은 상단의 공격력 보너스에 포함돼요.',
+      compare:'비교를 확인하거나 뒤로가기를 누르세요.'
+    })[tab]));
+  }
+  function grant(backfill) {
+    let result;
+    if (backfill) {
+      const history={knife:{xp:0,coins:0}};
+      const stories={valid:{history},none:{},debug:{force:true}};
+      result=s.backfill(stories[$('labReceipt').value]);
+    } else {
+      if (s.model.p.job) return refresh('도감에서 모험가로 돌아온 뒤 실습을 시작하세요.');
+      const prior=s.gear.claimed['story.knife'];
+      const {status:report}=s.startKnife();
+      result=report==='pass'?(prior?'alreadyGranted':'granted'):'retry';
+    }
+    refresh(({granted:'무쇠 단검 1개를 받았어요. 가방에서 직접 착용하세요.',
+      alreadyGranted:'이미 받은 보상이에요. 판매해도 다시 지급되지 않아요.',
+      ineligible:'정상 완료 영수증이 없어 지급을 보류했어요.',
+      retry:'가방을 한 칸 비우고 지급 버튼을 다시 눌러 주세요.'})[result]);
+  }
+  function exit() {
+    s.close();
+    dialog.close();
+  }
+  for (const page of pages) $('go-'+page).onclick=()=>show(page);
+  s.routes.forEach((r,i)=>{
+    const option=el('option','Lv.'+r.dropLevel+' · '+scenes[i]+(r.boss?' (보스)':''));
+    option.value=String(i);
+    $('labRoute').appendChild(option);
+  });
+  $('labRoute').value='6';
+  $('labRoute').onchange=()=>{route();write('labMessage','선택한 지역에서 처치할 수를 눌러 보세요.')};
+  $('huntOne').onclick=()=>hunt(1);
+  $('huntTen').onclick=()=>hunt(10);
+  $('huntDebug').onclick=()=>hunt(1,'debug');
+  $('labCollect').onclick=()=>refresh('대기 중인 장비 '+s.model.collectPending().length+'개를 받았어요.');
+  $('questGrant').onclick=()=>grant(false);
+  $('labBackfill').onclick=()=>grant(true);
+  $('labJob').onclick=()=>{
+    const p=s.model.p;
+    p.job=p.job?null:'preview';
+    refresh(p.job?'전직 후에는 도감 공격력만 유지돼요.':'모험가의 착용 효과를 복원했어요.');
+  };
+  for (const n of [0,7,14,21,28]) $('labSteps').appendChild(button(n+'종',()=>{sampleCount=n;sample()}));
+  $('labCap').onchange=sample;
+  $('labBack').onclick=()=>show('hunt');
+  $('labConfirm').onclick=()=>{
+    s.close(true);
+    show('hunt','레온의 장비 비교 수업을 완료했어요.');
+  };
+  $('labReset').onclick=()=>{
+    s.dispose();s=make();sampleCount=28;
+    $('labCap').checked=false;$('labReceipt').value='valid';$('labRoute').value='6';
+    show('hunt','빈 가방과 60코인으로 다시 시작해요.');
+  };
+  $('labPreview').onclick=()=>{
+    if ($('labPreview').disabled) return;
+    exit();
+    dialog.dispatchEvent(new CustomEvent('preview-outfit',{detail:s.model.equippedMask()}));
+  };
+  $('labClose').onclick=exit;
+  dialog.oncancel=e=>{e.preventDefault();exit()};
+  dialog.onclick=e=>{if (e.target===dialog) exit()};
+  dialog.onclose=()=>{if (!dialog.open) s.close()};
+  $('labOpen').onclick=()=>{
+    show('hunt');
+    dialog.showModal();
+    dialog.scrollTop=0;
+  };
+  G.ready().then(()=>{
+    $('labKnifeIcon').replaceChildren(icon(0));
+    $('labExampleIcon').replaceChildren(icon(0));
+    $('labOpen').disabled=false;
+  }).catch(error=>console.error(error));
+})();
+
+;
+(() => {
+'use strict';
+const $=id=>document.getElementById(id),G=window.LeafGear;
+const body=$('stage'),cv=$('scene'),g=cv.getContext('2d'),progress=$('seek');
+const state={view:'both',mask:127,motion:0,k:0,auto:false,running:!matchMedia('(prefers-reduced-motion: reduce)').matches,dir:1,bg:0,compare:false};
+const selected=()=>G.motions[state.motion];
+const E=window.LeafEquipment;
+// Preview numbers only. The starter equipment model has no live balance values.
+function preview(mask,practice=false){
+ const model=E.create({trial:true});
+ for(const id of E.ids)if(id!==E.ids[0]||!practice)model.receive(id);
+ model.select(mask);
+ if(practice)model.grantOnce({slot:0,rewardKey:'story.knife',quantity:1});
+ return model
+}
+const sandbox=preview(127);
+let lab=sandbox,restoreVisibility=true,practiceComplete=false,fromBag=false;
+const display={weaponVisible:true};
+function weaponPanel(){
+ const practice=lab!==sandbox,iron=!!(state.mask&1);
+ const {attackFlat,attackPct}=lab.getBonuses(0);
+ const hidden=!display.weaponVisible;
+ $('weaponName').textContent=(iron?'무쇠 단검':E.defaultBlade.name)+(hidden?' · 숨김':'');
+ $('power').textContent=fromBag&&!practice?'실험실 착용 외형':'공격력 +'+attackFlat+' · 도감 +'+attackPct+'%';
+ $('weapon').dataset.training=practice&&!practiceComplete?'waiting':'off';
+ pressed($('hideWeapon'),hidden);
+ $('hideWeapon').textContent=hidden?'무기 보이기':'무기 숨기기';
+ pressed($('practice'),practice);
+ $('practice').textContent=practice?'실습 종료':'Lv.3 실습';
+ $('guidance').textContent=fromBag&&!practice?'능력치는 실험실에서 확인하세요.':!practice?'던컨의 단검을 직접 착용해 보세요.':
+  practiceComplete?'직접 착용 성공! 실습을 종료하면 이전 조합으로 돌아가요.':
+  '무쇠 단검을 받았어요. 아래 목록에서 눌러 착용하세요.'
+}
+function toggleWeapon(){
+ display.weaponVisible=!display.weaponVisible;
+ weaponPanel();paint();warm()
+}
+function togglePractice(){
+ if(lab===sandbox){
+  restoreVisibility=display.weaponVisible;display.weaponVisible=true;
+  lab=preview(state.mask&126,true);practiceComplete=false;
+ }else{
+  lab=sandbox;display.weaponVisible=restoreVisibility;practiceComplete=false
+ }
+ state.mask=lab.equippedMask();
+ syncGear();paint();warm()
+}
+const all=(selector)=>Array.from(document.querySelectorAll(selector));
+const pressed=(b,on)=>b.setAttribute('aria-pressed',String(!!on));
+let token=0,active=false,clock=0,elapsed=0,thumbs,warmId=0;
+const sexes=()=>state.view==='both'?['male','female']:[state.view];
+const pad=n=>String(n).padStart(2,'0');
+function play(on){
+ state.running=on;clock=0;elapsed=0;
+ $('play').firstElementChild.firstElementChild.setAttribute('href',on?'#i-pause':'#i-play');
+ let label=on?'일시 정지':'재생';
+ $('play').title=label+' (Space)';$('play').setAttribute('aria-label',label)
+}
+function syncGear(){
+ let n=0;
+ for(const b of all('.piece')){
+  const checked=Boolean(state.mask & +b.dataset.bit);
+  pressed(b,checked);n+=+checked;
+  b.title=b.dataset.item+(checked?' 해제':' 착용')
+ }
+ $('count').textContent=n+' / 7';
+ $('none').disabled=!n;$('all').disabled=n===7||(lab!==sandbox&&!practiceComplete);
+ weaponPanel();
+}
+function dress(mask,manualBit=0,copy=false){
+ fromBag=copy;
+ if(lab!==sandbox&&!practiceComplete){
+  if(manualBit===1 && (mask&1))practiceComplete=true;
+  else mask&=126;
+ }
+ state.mask=lab.select(mask&127);syncGear();paint()
+}
+function updateFrame(){
+ const m=selected();progress.value=state.k+1;
+ progress.style.setProperty('--fill',state.k/(m.n-1)*100+'%');
+ $('readout').textContent=pad(state.k+1)+' / '+pad(m.n);
+ progress.setAttribute('aria-valuetext',m.label+' '+m.n+'프레임 중 '+(state.k+1));
+ Array.from($('ticks').children).forEach((n,i)=>n.classList.toggle('current',i===state.k))
+}
+function tags(){
+ const names={male:'남성',female:'여성'};
+ const list=sexes().flatMap(sex=>state.compare?[[sex,false],[sex,true]]:[[sex,true]]);
+ const layers=list.map(([sex,on],i)=>{
+  const label=state.compare?(list.length===4?names[sex]+' ':'')+(on?'착용':'기본'):names[sex]+' 모험가';
+  const x=list.length===1 ? .5 : list.length===2 ? [.329,.671][i]:[.155,.385,.615,.845][i];
+  return {label,x,sex,on}
+ });
+ body.toggleAttribute('data-four',layers.length===4);
+ $('tags').replaceChildren(...layers.map(({label,x,on})=>{
+  const e=document.createElement('span');e.className=on?'plate':'plate off';e.textContent=label;e.style.left=x*100+'%';return e
+ }));
+ return layers
+}
+let views=tags();
+function paint(){
+ if(!active)return;
+ const W=cv.width,H=cv.height,dpr=W/Math.max(1,cv.clientWidth);
+ const m=selected(),k=state.k;
+ const ground=H*(cv.clientWidth<600 ? .813 : .832);
+ let height=Math.min(.584*H,(ground-$('stage').querySelector('.tools').getBoundingClientRect().bottom*dpr+body.getBoundingClientRect().top*dpr-5*dpr)/1.226);
+ height=Math.max(1,Math.min(height,W*(views.length===4 ? .198 : views.length===2 ? .297 : .729)));
+ let lift=m.id==='jump'?[0,0,.044,.105,.082,.045,0][k]*height:0;
+ g.clearRect(0,0,W,H);
+ for(const {x,sex,on} of views){
+  const cx=Math.round(W*x),cy=Math.round(ground);
+  const size=height*.24-lift*.42;
+  g.save();g.translate(cx,cy);g.scale(size,size*.165);
+  const shade=g.createRadialGradient(0,0,.12,0,0,1);shade.addColorStop(0,'#200e0995');shade.addColorStop(.68,'#31180958');shade.addColorStop(1,'#3b191000');g.fillStyle=shade;g.fillRect(-1,-1,2,2);g.restore();
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  G.draw(g,sex,m.id,k,on?state.mask:0,cx,cy-lift,height,state.dir,display)
+ }
+ cv.dataset.pose=m.id+'-'+k;cv.dataset.gear=state.mask;cv.dataset.weaponVisible=String(display.weaponVisible);
+ updateFrame()
+}
+function resize(){
+ const scale=Math.min(2.5,Math.max(1.25,devicePixelRatio||1));
+ const w=Math.round(cv.clientWidth*scale),h=Math.round(cv.clientHeight*scale);
+ if(!w||!h)return;
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ paint()
+}
+new ResizeObserver(resize).observe(body);
+function warm(){
+ // Warm only the remaining frames for the currently selected equipment, one pair at a time.
+ const version=token,mask=state.mask,m=selected(),compare=state.compare,task=++warmId;
+ let n=0;
+ function next(){
+  if(!active||task!==warmId||version!==token||mask!==state.mask||compare!==state.compare||n>=m.n||document.hidden)return;
+  for(const {sex,on} of views)G.sprite(sex,m.id,n,on?mask:0,display);
+  n++;if(n<m.n)setTimeout(next,36)
+ }
+ setTimeout(next,75)
+}
+function fail(err){
+ active=false;console.error(err);
+ $('status').hidden=false;
+ $('status').textContent='자료를 열 수 없어요. 독립 실행 HTML을 브라우저에서 열어 주세요.'
+}
+async function action(i,user=false){
+ if(user)cycle(false);
+ let version=++token;const m=G.motions[i];
+ active=false;state.motion=i;state.k=0;
+ all('.motion').forEach((b,j)=>pressed(b,j===i));
+ progress.max=m.n;$('ticks').replaceChildren(...Array.from({length:m.n},()=>document.createElement('i')));
+ updateFrame();let notice=setTimeout(()=>{if(version===token&&!active){$('status').hidden=false;$('status').textContent=m.label+' 준비 중…'}},180);
+ try{
+  await G.ready();
+  if(version!==token)return;
+  await Promise.all(['male','female'].map(s=>G.prepare(s,m.id)));
+  if(version!==token)return;
+  active=true;elapsed=0;clock=0;$('status').hidden=true;paint();warm()
+ }catch(e){if(version===token)fail(e)}
+ finally{clearTimeout(notice)}
+}
+function drawThumbs(){
+ if(!thumbs)return;
+ all('.motion').forEach((b,i)=>{
+  const g=b.firstElementChild.getContext('2d');g.clearRect(0,0,184,150);
+  g.drawImage(thumbs,184*i,state.view==='female'?150:0,184,150,0,0,184,150)
+ })
+}
+function setView(view){
+ state.view=view;
+ all('[data-view]').forEach(b=>pressed(b,b.dataset.view===view));
+ views=tags();paint();drawThumbs();warm()
+}
+function seek(n){
+ play(false);let N=selected().n;state.k=(n+N)%N;updateFrame();paint()
+}
+function cycle(v){
+ state.auto=v;pressed($('cycle'),v)
+}
+function flip(){
+ state.dir*=-1;pressed($('flip'),state.dir===-1);paint()
+}
+function compare(){
+ state.compare=!state.compare;pressed($('compare'),state.compare);
+ views=tags();paint();warm()
+}
+function backdrop(){
+ state.bg=(state.bg+1)%3;body.dataset.bg=state.bg;
+ $('bg').setAttribute('aria-label','배경 전환 · '+['숲','단색','체크무늬'][state.bg])
+}
+function autoPlay(){
+ cycle(!state.auto);if(state.auto)play(true)
+}
+function loop(t){
+ if(!window.studioHidden&&active&&state.running&&!document.hidden&&!$('manual').open&&!$('lab').open){
+  if(clock)elapsed+=Math.min(180,t-clock)*Number($('speed').value);
+  const m=selected(),limit=1000/m.fps;
+  if(elapsed>=limit){
+   elapsed%=limit;
+   if(state.k===m.n-1&&state.auto)action((state.motion+1)%G.motions.length);
+   else{state.k=(state.k+1)%m.n;paint()}
+  }
+ }
+ clock=t;requestAnimationFrame(loop)
+}
+async function init(){
+ await G.ready();
+ G.slots.forEach(item=>{
+  const b=document.createElement('button');b.className='piece';b.dataset.bit=item.bit;b.dataset.item=item.name;
+  b.innerHTML='<canvas width="96" height="96" aria-hidden="true"></canvas><span><small>'+item.label+' · Lv.'+item.level+'</small><b>'+item.name+'</b></span><span class="check"><svg><use href="#i-tick"/></svg></span>';
+  G.icon(b.firstElementChild.getContext('2d'),item);
+  b.onclick=()=>{dress(state.mask^item.bit,item.bit);warm()};
+  $('items').appendChild(b)
+ });
+ G.motions.forEach((m,i)=>{
+  const b=document.createElement('button');b.className='motion';b.dataset.motion=m.id;b.title=m.label+' · '+m.n+'프레임 ('+(i+1)+')';
+  b.innerHTML='<canvas width="184" height="150" aria-hidden="true"></canvas><span>'+m.label.replace('정권지르기','정권<wbr>지르기')+'</span>';
+  b.onclick=()=>action(i,true);$('motions').appendChild(b)
+ });
+ const img=new Image();img.src=G.url('motions.webp');img.decode().then(()=>{thumbs=img;drawThumbs()}).catch(console.warn);
+ all('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+ $('all').onclick=()=>{dress(127);warm()};$('none').onclick=()=>{dress(0);warm()};
+ $('flip').onclick=flip;$('compare').onclick=compare;$('bg').onclick=backdrop;
+ $('cycle').onclick=autoPlay;
+ $('hideWeapon').onclick=toggleWeapon;$('practice').onclick=togglePractice;
+ $('play').onclick=()=>play(!state.running);
+ $('prev').onclick=()=>seek(state.k-1);$('next').onclick=()=>seek(state.k+1);
+ progress.onpointerdown=()=>play(false);progress.oninput=()=>seek(+progress.value-1);
+ $('speed').onchange=()=>{clock=0;elapsed=0;$('speed').blur()};
+ $('lab').addEventListener('preview-outfit',e=>{
+  if(lab!==sandbox)return;
+  display.weaponVisible=true;
+  if(state.compare)compare();
+  setView('both');dress(e.detail,0,true);warm()
+ });
+ $('help').onclick=()=>$('manual').showModal();
+ $('manual').addEventListener('click',e=>{if(e.target===$('manual'))$('manual').close()});
+ if(!document.fullscreenEnabled)$('full').hidden=true;
+ $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').hidden=true}};
+ document.addEventListener('fullscreenchange',()=>{$('full').title=document.fullscreenElement?'전체 화면 닫기':'전체 화면';$('full').setAttribute('aria-label',$('full').title);resize()});
+ document.addEventListener('visibilitychange',()=>clock=0);
+ window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||$('manual').open||$('lab').open||e.target.tagName==='SELECT')return;
+  if(e.repeat&&!['ArrowLeft','ArrowRight'].includes(e.code))return;
+  const command={Space:()=>play(!state.running),ArrowLeft:()=>seek(state.k-1),ArrowRight:()=>seek(state.k+1),KeyF:flip,KeyB:backdrop,KeyC:compare,KeyA:autoPlay,KeyH:toggleWeapon}[e.code];
+  if(command){e.preventDefault();command()}
+  else if(/^[1-7]$/.test(e.key)){e.preventDefault();action(Number(e.key)-1,true)}
+ });
+ syncGear();play(state.running);resize();await action(0);
+ requestAnimationFrame(loop)
+}
+init().catch(fail)
+})();
+
+// Export a visual snapshot of the selected outfit, never the lab's inventory or numbers.
+window.makeLeafOutfit=async function(sex,copy) {
+  if (document.querySelector('dialog[open]')) throw Error('실험실에서 남녀 착용 모습 보기를 누른 뒤 다시 시도하세요.');
+  const scene=document.getElementById('scene'),G=window.LeafGear;
+  const mask=Number(scene.dataset.gear), weaponVisible=scene.dataset.weaponVisible!=='false';
+  if(!scene.dataset.pose || !Number.isInteger(mask)) throw Error('장비 준비가 끝나면 다시 눌러 주세요.');
+  if(!mask && weaponVisible) return false;
+  const saved=scene.dataset.pose.split('-')[0];
+  window.studioHidden=true;
+  try {
+    for (const motion of G.motions) {
+      await G.prepare(sex,motion.id);
+      for (let k=0;k<motion.n;k++){
+        const image=G.sprite(sex,motion.id,k,mask,{weaponVisible});
+        if(!image) throw Error('모션을 준비하지 못했어요.');
+        await copy(motion.id,k,motion[sex],image,280,472);
+      }
+    }
+    return true;
+  } finally {
+    if (window.frameElement) {
+      await Promise.all(['male','female'].map(id=>G.prepare(id,saved)));
+      window.studioHidden=false;
+    }
+  }
+};
+
+}).catch(showLoadError);
+</script></body></html>

@@ -1,0 +1,76 @@
+/* Keep game dimensions, bindings, cooldowns and visibility under the original controls. */
+#leaf-gear-dev{
+ position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;
+ box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;color:#fff1c7;background:#122b24;
+ font:600 14px/1.4 'Malgun Gothic',system-ui,sans-serif;text-align:left;overflow:hidden
+}
+#leaf-gear-dev[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#leaf-gear-dev::backdrop{background:#081a17}
+#leaf-gear-dev header,#leaf-gear-dev nav,#leaf-gear-dev header div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#leaf-gear-dev header{padding:8px 14px;justify-content:space-between;background:linear-gradient(#22483a,#132e28);border-bottom:2px solid #b88c50}
+#leaf-gear-dev button,#leaf-gear-shortcut{
+ position:static;font:inherit;color:#fff2ce;background:#102b23;border:1px solid #a38651;
+ border-radius:7px;box-shadow:inset 0 1px #ffe3ac23;min-height:34px;height:auto;width:auto;min-width:0;
+ margin:0;padding:6px 13px;cursor:pointer;white-space:nowrap;text-shadow:none;transform:none
+}
+#leaf-gear-dev button[aria-pressed=true],#leaf-gear-dev button[data-field]{
+ color:#3c2813;background:linear-gradient(#ffecb2,#e3b35d);border-color:#f2cd89;box-shadow:inset 0 0 0 1px #ffe3a4
+}
+#leaf-gear-dev button[hidden],#leaf-gear-dev iframe[hidden],#leaf-gear-row [hidden]{display:none!important}
+#leaf-gear-dev button:disabled{opacity:.53;cursor:default}
+#leaf-gear-dev button:is(:hover,:focus-visible),#leaf-gear-shortcut:focus-visible{outline:2px solid #ffdb87;outline-offset:1px}
+#leaf-gear-dev section,#leaf-gear-dev iframe{display:block;border:none;padding:0;margin:0;width:100%;height:100%;min-height:0}
+#leaf-gear-dev footer{color:#f1e1b8;font-size:13px;text-align:center;background:#173c31;padding:6px;border-top:1px solid #936e39;word-break:keep-all}
+#leaf-gear-shortcut{display:none;margin-left:auto;margin-right:8px;background:#27543a;color:#fff3c8;font:700 14px/1.2 'Malgun Gothic',sans-serif}
+#menuBackdrop .game-window:has(> :is(#inventoryPanel,#characterPanel,#skillsPanel):not([hidden])) #leaf-gear-shortcut{display:inline-flex;align-items:center}
+@media(max-width:760px){
+ #leaf-gear-dev header{padding:5px;gap:4px}
+ #leaf-gear-dev nav,#leaf-gear-dev header div{gap:4px;flex:auto}
+ #leaf-gear-dev button,#leaf-gear-shortcut{font-size:12px;padding:6px;flex:auto}
+ #leaf-gear-dev footer{font-size:11px}
+ #leaf-gear-shortcut{flex:0 1 auto}
+}
+@media(max-height:440px){#leaf-gear-dev footer{padding:2px;font-size:11px}#leaf-gear-dev header{padding:3px 6px}}
+
+/* Active windows use the approved green-and-gold header and parchment palette. */
+.leaf-parchment {
+ --ll-timber:repeating-linear-gradient(176deg,#fff2be0a 0 2px,#23090012 4px 6px,transparent 7px 11px),linear-gradient(#985929,#55341e);
+ --ll-pine:linear-gradient(96deg,#143e30,#286043 52%,#153f33);
+ --ll-gold:inset 0 0 0 1px #f6d690,inset 0 0 0 3px #714116,0 2px 4px #28150460;
+ --ll-paper:radial-gradient(ellipse at 42% 40%,#fff8de,#f2dbac 82%,#e6c589);
+}
+.leaf-parchment #menuBackdrop .game-window:has(> :is(#inventoryPanel,#characterPanel,#skillsPanel):not([hidden])){
+ background:var(--ll-paper);border-color:#5d3119;color:#402715;text-shadow:none;
+ box-shadow:inset 0 0 0 2px #f4c574,inset 0 0 0 5px #834a24,inset 0 0 25px #82431c55,0 10px 32px #1d0c0575
+}
+.leaf-parchment #menuBackdrop .game-window:has(> :is(#inventoryPanel,#characterPanel,#skillsPanel):not([hidden])) .window-header{
+ background:var(--ll-pine);border-color:#a47132;border-radius:10px;color:#fff0c1;
+ box-shadow:var(--ll-gold);padding-inline:14px;text-shadow:0 1px 2px #281704
+}
+.leaf-parchment #menuBackdrop .game-window:has(> :is(#inventoryPanel,#characterPanel,#skillsPanel):not([hidden])) .window-header :is(h2,.eyebrow){color:#ffefbd}
+.leaf-parchment #menuBackdrop :is(#characterPanel,#skillsPanel,#inventoryPanel) .skill-tab{
+ background:var(--ll-timber);color:#ffedbd;border-color:#784420;box-shadow:inset 0 0 0 1px #d8a35f;text-shadow:0 1px #301609
+}
+.leaf-parchment #menuBackdrop :is(#characterPanel,#skillsPanel,#inventoryPanel) .skill-tab.active{background:var(--ll-pine);box-shadow:var(--ll-gold);color:#ffecb0}
+.leaf-parchment #menuBackdrop :is(.equip-tile,.character-summary>div,.gear-row,.skill-card,.inventory-coins){
+ background:linear-gradient(135deg,#fff8de,#f6e5be);border-color:#c3975a;color:#432b18;text-shadow:none
+}
+.leaf-parchment #menuBackdrop :is(.equip-tile,.character-summary,.gear-row,.skill-card,.inventory-coins) :is(strong,small,span,dt,dd,h3,p):not(.slot-state,.slot-rank,.buff-clock){color:#55331b;text-shadow:none}
+.leaf-parchment #menuBackdrop :is(.gear-row,.skill-card) button:not(:disabled){background:var(--ll-pine);color:#fff0be;border-color:#977039;text-shadow:0 1px #182b1e}
+.leaf-parchment #menuBackdrop :is(.inventory-empty,.stat-board-header,.skill-overview,.window-note,.job-intro){color:#59351c;text-shadow:none}
+.leaf-parchment #menuBackdrop :is(.skill-overview,.stat-board-header){background:#edd09a;border-color:#c49254}
+.leaf-parchment #menuBackdrop .skill-overview :is(span,b){color:#3c321c}
+.leaf-parchment #menuBackdrop .equip-tile.equipped,.leaf-parchment #menuBackdrop .primary-stat{border-color:#568052;background:#e8f1ce}
+.leaf-parchment #menuBackdrop .paper-doll{background:radial-gradient(ellipse at center,#fff8da,#ecd39e);border-color:#ad7945}
+.leaf-parchment .status.panel,.leaf-parchment .topnav .navbutton{
+ background:var(--ll-timber);color:#fff2ca;border-color:#462711;box-shadow:var(--ll-gold);text-shadow:0 2px #311608
+}
+.leaf-parchment .status.panel :is(.vital-head,.vital-head>*,.vital>b),.leaf-parchment .topnav kbd{color:#ffedb6}
+.leaf-parchment .status .vital-track{background:#241c18;border-color:#d4a460}
+.leaf-parchment #hpBar{background:linear-gradient(#ff9172,#cb3732 64%,#902622)}
+.leaf-parchment #mpBar{background:linear-gradient(#77ccff,#367dcc 64%,#244391)}
+.leaf-parchment #quickRack .slot:not(.locked){border-color:#d3ac6c;box-shadow:inset 0 0 0 1px #71441e,0 2px 3px #160b0966}
+.leaf-parchment #quickRack .slot kbd{background:#173f30;color:#ffe9af;border-color:#bc8e51}
+.leaf-parchment #quickRack .slot :is(.slot-state,.slot-rank){text-shadow:0 1px 2px #080805,0 -1px 2px #080805}
+.leaf-parchment #quickRack .slot:focus-visible,.leaf-parchment .topnav .navbutton:focus-visible{outline:2px solid #ffe8a6;outline-offset:1px}
+

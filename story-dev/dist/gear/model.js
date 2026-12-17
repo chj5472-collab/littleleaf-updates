@@ -1,0 +1,342 @@
+// Independent prototype. No game imports, registration, automatic grants or storage I/O.
+(function (root, factory) {
+  const api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.LeafEquipment = api;
+})(typeof window === 'undefined' ? null : window, () => {
+  'use strict';
+  // 336215c is available explicitly for contract checks. The live branch's e144e21
+  // interface is the default. Each instance owns exactly one ledger and one attack API.
+  function contract(pinned) {
+    const field = pinned ? 'adventurerGear' : 'gear';
+    const slots = Object.freeze(['blade','hat','shirt','pants','gloves','boots','cape']);
+    const ids = Object.freeze([pinned?'adv_iron_dagger':'iron_dagger','straw_hat','worn_cotton_shirt','farm_pants',
+      'cotton_gloves','worn_leather_shoes','faded_cloak']);
+    const knife = ids[0], reward = 'story.knife';
+    const defaultBlade = Object.freeze({name:'낡은 단검', itemId:null, attackFlat:0,
+      sellable:false, dismantlable:false, collectible:false});
+    const prologue = new Set(['sleep','wake','palm']);
+    function appearance(mask, frame = {}) {
+      const weaponVisible = !prologue.has(frame.motionId) && frame.weaponVisible !== false
+        && frame.guard !== null;
+      return {mask:mask & 127, weaponVisible,
+        weapon:weaponVisible ? (mask & 1 ? knife : 'worn_dagger') : null};
+    }
+
+    // AGREEMENT.md 336215c. Only the last column (sample item index) is a lab fixture.
+    const routes = Object.freeze([
+      ['farm','grass','grass_slime',1,false,.05,1,2,1],
+      ['hill','stone','grass_slime',2,false,.05,1,3,2],
+      ['wind','rage','grass_slime',5,false,.07,2,4,3],
+      ['training','skill','grass_slime',6,false,.07,2,5,4],
+      ['mushroom','hunt','mushroom_slime',7,false,.08,3,6,5],
+      ['crystal','test','crystal_slime',9,false,.10,4,7,6],
+      ['cave','boss','corrupted_crystal_slime',9,true,1,15,25,6]
+    ].map(([scene,quest,monsterId,dropLevel,boss,chance,low,high,index]) =>
+      Object.freeze({scene,quest,monsterId,dropLevel,boss,chance,low,high,itemId:ids[index]})));
+    function trialDrops(choices={}) {
+      return routes.map(r=>({...r,itemId:choices[r.scene] ?? r.itemId}));
+    }
+    const valid = x => Number.isFinite(x) && x >= 0 ? x : 0;
+    const milestone = count => Math.min(4, Math.floor(valid(count)/7));
+    const slotOf = id => slots[ids.indexOf(id)];
+    const rows = value => Array.isArray(value) ? value : [];
+    // Copy v1 data. Unknown versions must never be silently replaced with empty gear.
+    function restoreGear(data, catalogIds=ids) {
+      if (data != null && data.version !== 1) throw new RangeError('Unsupported '+field+' version');
+      const seen = new Set();
+      function readItems(list, pending) {
+        const result = [];
+        for (const item of rows(list)) {
+          if (!item || typeof item.uid !== 'string' || !item.uid.trim() || seen.has(item.uid)
+              || !slotOf(item.itemId) || (pending && item.itemId === knife)) continue;
+          seen.add(item.uid);
+          result.push({uid:item.uid,itemId:item.itemId,
+            enhance:Number.isSafeInteger(item.enhance) && item.enhance>=0 ? item.enhance : 0,
+            options:rows(item.options).filter(o=>o && typeof o==='object' && !Array.isArray(o))
+              .map(o=>({...o}))});
+        }
+        return result;
+      }
+      const inventory = rows(data?.inventory);
+      const items = readItems(pinned ? data?.items : inventory.filter(i=>!i?.pending),false);
+      const pendingDrops = readItems(pinned ? data?.pendingDrops : inventory.filter(i=>i?.pending),true);
+      const equipped = {};
+      for (const part of slots) {
+        const uid = data?.equipped?.[part];
+        equipped[part] = items.some(i=>i.uid===uid && slotOf(i.itemId)===part) ? uid : null;
+      }
+      const known = new Set([...ids,...catalogIds]);
+      const catalog = new Set(rows(pinned ? data?.catalog : data?.collection).filter(id=>known.has(id)));
+      for (const item of items) catalog.add(item.itemId);
+      const grants = Object.fromEntries(Object.entries((pinned ? data?.grants : data?.claimed) ?? {}).filter(([,v])=>v===true));
+      if (pinned) return {version:1,items,equipped,catalog:[...catalog],grants,pendingDrops};
+      for (const item of pendingDrops) item.pending=true;
+      return {version:1,inventory:items.concat(pendingDrops),equipped,collection:[...catalog],claimed:grants};
+    }
+
+    function create({slot=0, coins=0, job=null, player=job?{coins,job}:{coins}, capacity=Infinity, stats={}, sets=[],
+                     catalogIds=ids, collections=[], trial=pinned, drops=trial?routes:[],
+                     random=Math.random, weaponAtk=trial?4:0}={}) {
+      if (!Number.isInteger(slot) || slot < 0) throw new TypeError('slot');
+      if (capacity!==Infinity && (!Number.isSafeInteger(capacity) || capacity<0)) throw new TypeError('capacity');
+      if (player[pinned?'gear':'adventurerGear']!=null) throw new Error('Select the matching gear contract');
+      const p = player, gear = restoreGear(p[field],catalogIds);
+      p[field] = gear;
+      if (p.coins == null) p.coins = 0;
+      const inventory=pinned?gear.items:gear.inventory;
+      const catalog=pinned?gear.catalog:gear.collection;
+      const grants=pinned?gear.grants:gear.claimed;
+      const handled = new WeakSet(), known = new Set([...ids,...catalogIds]);
+      const allocated = new Set([...inventory,...(gear.pendingDrops||[])].map(i=>i.uid));
+      let serial = 0, lessonUid = null;
+      const owns = uid => inventory.find(i=>i.uid===uid && !i.pending);
+      const bag = () => inventory.filter(i=>!i.pending);
+      const pending = () => pinned ? gear.pendingDrops.slice() : inventory.filter(i=>i.pending);
+      const room = () => capacity===Infinity || bag().length < capacity;
+      function register(item) {
+        if (!catalog.includes(item.itemId)) catalog.push(item.itemId);
+      }
+      function receive(itemId, allowPending=false) {
+        const waiting = !room();
+        if (!slotOf(itemId) || (waiting && (!allowPending || itemId===knife))) return null;
+        let uid;
+        do { uid='g'+(++serial); } while (allocated.has(uid));
+        allocated.add(uid);
+        const item = {uid,itemId,enhance:0,options:[]};
+        if (waiting && pinned) gear.pendingDrops.push(item);
+        else {
+          if (waiting) item.pending=true;
+          else register(item);
+          inventory.push(item);
+        }
+        return item;
+      }
+      function collectPending() {
+        const count=Math.max(0,capacity-bag().length);
+        const collected=pinned ? gear.pendingDrops.splice(0,count) : pending().slice(0,count);
+        for (const item of collected) {
+          if (pinned) inventory.push(item);
+          else delete item.pending;
+          register(item);
+        }
+        return collected;
+      }
+      function protectLesson(uid) {
+        if (uid!==null && owns(uid)?.itemId!==knife) return false;
+        lessonUid=uid;
+        return true;
+      }
+      function equip(uid) {
+        const item = owns(uid);
+        if (!item || !slotOf(item.itemId) || p.job) return false;
+        gear.equipped[slotOf(item.itemId)] = uid;
+        return true;
+      }
+      function unequip(part) {
+        if (!slots.includes(part)) return false;
+        gear.equipped[part] = null;
+        return true;
+      }
+      function select(mask) {
+        slots.forEach((part,i) => {
+          if (!(mask & (1<<i))) return unequip(part);
+          const item = inventory.find(row=>!row.pending && row.itemId===ids[i]);
+          if (item) equip(item.uid);
+        });
+        return equippedMask();
+      }
+      function equippedMask() {
+        return p.job ? 0 : slots.reduce((m,part,i) =>
+          owns(gear.equipped[part])?.itemId===ids[i] ? m|(1<<i) : m,0);
+      }
+      function grantOnce(request={}) {
+        if (request.slot!==slot || request.rewardKey!==reward || request.quantity!==1 ||
+            request.force || request.replay) return 'retry';
+        if (grants[reward]===true) return 'alreadyGranted';
+        if (!receive(knife)) return 'retry';
+        grants[reward] = true;
+        return 'granted';
+      }
+      function getWeaponAtk(requestedSlot) {
+        const blade=owns(gear.equipped.blade);
+        if (requestedSlot!==slot || p.job || blade?.itemId!==knife) return 0;
+        return valid(stats[knife]?.attackFlat ?? weaponAtk) +
+          blade.options.reduce((total,o)=>total+valid(o.attackFlat),0);
+      }
+      function getBonuses(requestedSlot) {
+        const result=(attackPct,walkPct)=>pinned ? {attackPct,walkPct}
+          : {attackFlat:getWeaponAtk(requestedSlot),attackPct,walkPct};
+        if (requestedSlot!==slot) return result(0,0);
+        let attack=0, walk=0;
+        function add(entry) {
+          attack+=valid(entry?.attackPct);
+          walk+=valid(entry?.walkPct);
+        }
+        const worn = new Set(), awarded = new Set();
+        if (!p.job) {
+          for (const part of slots) {
+            const item = owns(gear.equipped[part]);
+            if (!item || slotOf(item.itemId)!==part || worn.has(item.itemId)) continue;
+            worn.add(item.itemId);
+            add(stats[item.itemId]);
+            item.options.forEach(add);
+          }
+          for (const rule of sets) {
+            if (!rule.id || awarded.has(rule.id) || !rule.requires?.length ||
+                !rule.requires.every(id=>worn.has(id))) continue;
+            awarded.add(rule.id);
+            add(rule.bonus);
+          }
+        }
+        const entries=new Set(catalog.filter(id=>known.has(id)));
+        if (trial) return result(Math.min(15,attack)+milestone(entries.size),Math.min(10,walk));
+        // Existing non-trial fixture for custom effects. Never mixed with milestone bonuses.
+        awarded.clear();
+        for (const rule of collections) {
+          if (!rule.id || awarded.has(rule.id) || !rule.requires?.length ||
+              !rule.requires.every(id=>entries.has(id))) continue;
+          awarded.add(rule.id);
+          add(rule.bonus);
+        }
+        return result(attack,walk);
+      }
+      // The link checks source and object identity before forwarding its original arguments.
+      function onDefeat(event) {
+        if (!event || event.slot!==slot || handled.has(event)) return false;
+        if (event.source!=='story' && !(pinned && event.source===undefined)) return false;
+        const table = drops.find(row=>['monsterId','scene','quest','boss'].every(k=>row[k]===event[k]));
+        if (!table || (!pinned && (event.dropLevel!==table.dropLevel || !Number.isInteger(event.dropLevel)))) return false;
+        handled.add(event);
+        const coins = table.coins ?? (table.low + Math.floor(random() * (table.high-table.low+1)));
+        p.coins += coins;
+        const win = random() < table.chance;
+        const item = win && table.itemId!==knife ? receive(table.itemId,true) : null;
+        return {coins,item,dropLevel:table.dropLevel};
+      }
+
+      const listeners = new Set();
+      let current = null, closing = false;
+      function open(info) {
+        if (current) return false;
+        current = Object.freeze({...info,slot});
+        return true;
+      }
+      function onWindowClosed(listener) {
+        if (typeof listener!=='function') return ()=>{};
+        listeners.add(listener);
+        return ()=>listeners.delete(listener);
+      }
+      function closeWindow(confirmed=false) {
+        if (!current || closing) return false;
+        closing = true;
+        const event = current.kind==='compare'
+          ? Object.freeze({...current,compared:confirmed===true}) : current;
+        try { for (const listener of [...listeners]) listener(event); }
+        finally { current=null; closing=false; }
+        return true;
+      }
+      // Prices are supplied by the independent shop's test inventory.
+      function buy(itemId,price) {
+        if (current?.kind!=='shop' || !Number.isSafeInteger(price) || price<1 || p.coins<price) return null;
+        const item = receive(itemId);
+        if (item) p.coins-=price;
+        return item;
+      }
+      function sell(uid,price) {
+        if (!Number.isSafeInteger(price) || price<0 || Object.values(gear.equipped).includes(uid)) return false;
+        if (lessonUid===uid) return false;
+        const index=inventory.findIndex(i=>i.uid===uid && !i.pending);
+        if (index<0) return false;
+        inventory.splice(index,1);
+        p.coins+=price;
+        return true;
+      }
+      return Object.freeze({slot,p,capacity,receive,equip,unequip,select,equippedMask,grantOnce,buy,sell,
+        ...(pinned?{getWeaponAtk}:{}),getBonuses,bag,pending,protectLesson,onDefeat,collectPending,onWindowClosed,closeWindow,
+        openEquipment:()=>open({kind:'equipment'}),
+        openShop:({shop}={})=>['duncan','camp'].includes(shop) && open({kind:'shop',shop}),
+        openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
+    }
+    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,trialDrops,milestone});
+  }
+  return Object.freeze(contract(false));
+});
+
+;
+// ① supplies story context. ③ owns all mutations, item definitions and UI.
+// No automatic registration, save writes or game imports.
+function createStoryEquipmentLink(equipment) {
+  const handled = new WeakSet();
+  function beforeComplete({ quest, force = false, replay = false, slot, compared = false }) {
+    if (force || replay || !['knife','gear'].includes(quest)) return 'pass';
+    if (!equipment) return 'unavailable';
+    if (quest === 'gear') return compared === true ? 'pass' : 'compare';
+    if (!Number.isInteger(slot) || slot < 0) return 'retry';
+    // Synchronous receipt from the same character save transaction.
+    // The persistent grant ledger is owned by ③, never by the quest counter.
+    const result = equipment.grantOnce?.({slot, rewardKey:'story.knife', quantity:1});
+    return ['granted','alreadyGranted'].includes(result) ? 'pass' : 'retry';
+  }
+  function defeated(mob, { slot, scene, quest, source, dropLevel, kind, monsterId }) {
+    if (!mob?.storyMob || mob.alive !== false || source !== 'story' || mob.source !== source || handled.has(mob)) return false;
+    if (!Number.isInteger(slot) || slot < 0 || !scene || !quest || !monsterId ||
+        !Number.isInteger(dropLevel) || dropLevel < 1 || (mob.monsterId && mob.monsterId!==monsterId) ||
+        typeof equipment?.onDefeat !== 'function') return false;
+    handled.add(mob);
+    equipment.onDefeat({slot, scene, quest, monsterId, source, dropLevel, kind, boss:!!mob.storyBoss,
+                         level:mob.level, x:mob.x, y:mob.base});
+    return true;
+  }
+  function interact({scene, target, quest, replay=false}) {
+    if (replay) return false;
+    if (scene==='training' && target==='leon' && quest==='gear')
+      return equipment?.openCompare?.({quest}) === true;
+    if ((scene==='village' && target==='duncan') || (scene==='camp' && target==='camp'))
+      return equipment?.openShop?.({shop:target}) === true;
+    return false;
+  }
+  function bonus(slot, job) {
+    const b=equipment?.getBonuses?.(slot);
+    const pct=n=>Number.isFinite(n) && n>=0 ? n : 0;
+    return {attackFlat:job?0:pct(b?.attackFlat),attackPct:Math.min(19,pct(b?.attackPct)),walkPct:Math.min(10,pct(b?.walkPct))};
+  }
+  // Eligibility only. No migration or inventory writes.
+  function knifeBackfill(player) {
+    if(player?.gear?.claimed?.['story.knife']===true)return false;
+    const receipt=player?.story?.history?.knife;
+    return Number.isInteger(receipt?.xp)&&receipt.xp>=0&&
+           Number.isInteger(receipt.coins)&&receipt.coins>=0;
+  }
+  // Host keeps the returned UID across a reconnect, not this in-memory callback.
+  function knifeLesson(player, slot, uid) {
+    const gear=player?.gear;
+    if(!Number.isInteger(slot)||slot<0||!uid||gear?.claimed?.['story.knife']!==true)return null;
+    const owns=()=>gear.inventory?.some(i=>i.uid===uid&&i.itemId==='iron_dagger'&&!i.pending);
+    if(!owns())return null;
+    let finished=false;
+    return {uid, text:'장비창을 열고 무쇠 단검을 선택한 뒤 직접 착용하세요.',
+      confirm(event){
+        if(finished||event?.player!==player||player.gear!==gear||event.slot!==slot||
+           event.source!=='manual'||event.uid!==uid||gear.equipped?.blade!==uid||!owns())return false;
+        finished=true;
+        return true;
+      }};
+  }
+  function startKnife(request, player) {
+    if(request.quest!=='knife'||request.force||request.replay)return {status:'pass'};
+    const before=new Set(player?.gear?.inventory?.map(i=>i.uid));
+    const status=beforeComplete(request);
+    if(status!=='pass')return {status};
+    const item=player?.gear?.inventory?.find(i=>!before.has(i.uid)&&i.itemId==='iron_dagger'&&!i.pending);
+    return {status,lesson:knifeLesson(player,request.slot,item?.uid)};
+  }
+  function onWindowClosed(listener) {
+    if(typeof listener!=='function'||typeof equipment?.onWindowClosed!=='function')return ()=>{};
+    let active=true;
+    const off=equipment.onWindowClosed(event=>{if(active)listener(event)});
+    return ()=>{if(active){active=false;if(typeof off==='function')off()}};
+  }
+  return {beforeComplete, defeated, interact, bonus, startKnife, knifeLesson, knifeBackfill, onWindowClosed};
+}
+if (typeof module !== 'undefined') module.exports=createStoryEquipmentLink;
