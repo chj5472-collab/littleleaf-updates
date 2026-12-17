@@ -61,12 +61,19 @@ const Story=(()=>{
   newDream=false;
   requestAnimationFrame(()=>{if(started&&match()&&current().id==='dream'&&get().status==='ready'&&!menuOpen)converse()})
  }
+ function destination(){
+  const a=get(),q=current();
+  if(!q)return;
+  if(a.status==='done')return JOB_GATE;
+  if(q.id==='dream'&&['wake','walk'].includes(a.prologue))return ids[ElinaYard.id];
+  return ids[q.place];
+ }
  function exit(){
   // The yard has a physical house door, not a right-edge quest portal.
   if(MAPS[p.map]?.yard&&!StoryPrologue.outside())return;
   if(!current())return;
   if(get().status==='done')return JOB_GATE;
-  if(!match())return ids[current().place];
+  if(!match())return destination();
  }
  function hint(str){msg(str)}
  function soloLabel(){
@@ -195,7 +202,7 @@ const Story=(()=>{
   if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'&&p.skills.rock))progress();
   if(q.goal==='돌')p.mp=maxMP();
   mobs=mobs.filter(x=>x!==m);
-  if(get().count+mobs.filter(x=>x.storyMob&&x.alive).length<q.total)summon(p.x<WORLD/2?WORLD-300:640,q.id==='boss','story');
+  if(get().count+mobs.filter(x=>x.storyMob&&x.source==='story'&&x.alive).length<q.total)summon(p.x<WORLD/2?WORLD-300:640,q.id==='boss','story');
   save()
  }
  function talk(){
@@ -326,14 +333,14 @@ const Story=(()=>{
   }
   ctx.restore()
  }
- function jump(id){
+ function jump(id,fromYard=false){
   const q=stages.find(a=>a.id===id);if(!q||p.job)return;
   p.story={...state(q),history:get()?.history??{}};p.level=q.lv;p.xp=0;
   
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
-  restoreCharacterQuickbar();loadMap(ids[q.place]);save();hud()
+  restoreCharacterQuickbar();loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {lesson,practice,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {lesson,practice,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

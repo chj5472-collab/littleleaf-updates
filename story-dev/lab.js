@@ -81,7 +81,7 @@
  el('guide').onclick=()=>{close();msg(StoryTutorial.toggle()?'조작 안내 켜짐':'조작 안내 꺼짐')};
  wire('close',()=>{});
  wire('go',()=>go(+el('map').value));
- wire('return',()=>go(p.story.status==='done'?JOB_GATE:s.ids[s.current().place]));
+ wire('return',()=>go(s.destination()));
  for(const id of ['village','fire','ruins'])wire(id,()=>go(s.ids[id]));
  wire('retry',()=>{if(confirm('현재 퀘스트만 처음부터 다시 진행할까요? 받은 보상은 유지됩니다.'))s.restart()});
  el('rewards').onclick=()=>{
@@ -92,7 +92,7 @@
    ...s.stages.filter(t=>h[t.id]).map(t=>t.title+'  '+fmt(h[t.id]))].join('\n'));
  };
  wire('jump',()=>s.jump(el('stage').value));wire('accept',s.accept);wire('finish',()=>s.complete(true));
- wire('reset',()=>{if(confirm('현재 개발 슬롯의 스토리를 첫 단계로 되돌릴까요?'))s.jump('dream')});
+ wire('reset',()=>{if(confirm('앞뜰 수면 장면부터 다시 시작할까요? 레벨·스킬·스탯이 초기화되고 보상 기록은 유지됩니다.'))s.jump('dream',true)});
  wire('line',s.replay);wire('opening',window.replayOpening);
  wire('apply',()=>{
   const n=Number(el('level').value);
