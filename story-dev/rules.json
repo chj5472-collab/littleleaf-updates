@@ -7,7 +7,7 @@
   [
     "index.html",
     "</html>",
-    "<script src=\"lab.js\"></script></html>"
+    "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><script src=\"lab.js\"></script></html>"
   ],
   [
     "title-screen.js",
@@ -168,5 +168,25 @@
     "king-slime.js",
     "p.hp-=damage;recordAdventurerHit(damage);",
     "if(!Story.god) {p.hp-=damage;recordAdventurerHit(damage);}"
+  ],
+  [
+    "audio.js",
+    "  if(name==='enbuIgnite'){",
+    "  if(name==='leafText'){tone(77,at,.042,.045,'sine',effects,.003);return;}\n  if(name==='enbuIgnite'){"
+  ],
+  [
+    "game.js",
+    " if(skillPoints()>0)msg('사용 가능한 스킬 포인트 '+skillPoints());",
+    " if(skillPoints()>0)msg('사용 가능한 스킬 포인트 '+skillPoints());\n Story.greet();"
+  ],
+  [
+    "game.js",
+    "drawMapDecorations();drawSteamWalker();",
+    "if(currentMap.storyId==='home'&&StoryDialogue.active())ctx.translate(280,0);\ndrawMapDecorations();drawSteamWalker();"
+  ],
+  [
+    "game.js",
+    "if(action?.kind!=='zeroImpact'&&(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3))text(ctx,custom.name",
+    "if(!StoryDialogue.active()&&action?.kind!=='zeroImpact'&&(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3))text(ctx,custom.name"
   ]
 ]

@@ -48,7 +48,13 @@ const Story=(()=>{
   if(!current())p.story=state(stages[0]);
   if(ids[get().place]!==undefined)p.map=ids[get().place];
  }
- function start(){p.story=state(stages[0]);loadMap(ids.home)}
+ let newDream=false;
+ function start(){p.story=state(stages[0]);newDream=true;loadMap(ids.home)}
+ function greet(){
+  if(!newDream)return;
+  newDream=false;
+  requestAnimationFrame(()=>{if(started&&match()&&current().id==='dream'&&get().status==='ready'&&!menuOpen)converse()})
+ }
  function exit(){
   if(!current())return;
   if(get().status==='done')return JOB_GATE;
@@ -73,7 +79,7 @@ const Story=(()=>{
   npcX=480;showNpc=true;
   if(here())populate()
  }
- function accept(){
+ function accept(quiet=false){
   if(!match()||get().status!=='ready')return;
   const q=current();get().status='active';
   if(q.goal==='돌'&&!p.skills.rock){
@@ -82,7 +88,7 @@ const Story=(()=>{
   }
   if(q.goal==='돌')p.mp=maxMP();
   if(q.goal==='물약'){p.potions=Math.max(1,p.potions);p.hp=Math.max(1,maxHP()-20)}
-  populate();save();hud();hint(q.npc+'  ·  '+q.line)
+  populate();save();hud();if(!quiet)hint(q.npc+'  ·  '+q.line)
  }
  function complete(force=false){
   const a=get(),q=current();
@@ -119,9 +125,19 @@ const Story=(()=>{
   const pt=target(),a=get(),q=current();
   if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){progress();return}
   if(!showNpc||Math.abs(p.x-npcX)>134)return hint(q.npc+' 가까이에서 대화하세요.');
-  if(a.status==='ready')return accept();
-  if(a.count>=q.total)return complete();
-  hint(instruction())
+  converse()
+ }
+ function converse(replay=false){
+  const a=get(),q=current();
+  if(!match()||a.status==='done')return;
+  const mode=replay?'replay':a.status==='ready'?'offer':a.count>=q.total?'report':'guide';
+  StoryDialogue.open(q,mode,()=>{
+   if(replay||get()!==a||!match())return;
+   if(mode==='offer'){
+    accept(true);
+    if(q.total===0)complete();else hint(instruction())
+   }else if(mode==='report')complete();
+  },instruction())
  }
  function instruction(){
   const a=get(),q=current();
@@ -159,7 +175,10 @@ const Story=(()=>{
    const art=STARTER_NPCS[['엘리나','루미','미아'].includes(q.npc)?0:q.npc==='레온'?2:1].image;
    if(art?.naturalWidth){const h=122+Math.sin(time*2)*1.6,w=122*art.naturalWidth/art.naturalHeight;ctx.drawImage(art,x-w/2,GROUND-h,w,h)}
    else block(ctx,x-18,GROUND-106,36,106,'#725a50');
-   round(ctx,x-78,GROUND-162,156,31,9,'#182e31ec');text(ctx,q.npc+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-141,16,'#fff6b6')
+   if(!StoryDialogue.active()){
+   const mark=get().status==='ready'?'!':'?';
+   text(ctx,mark,x,GROUND-178,34,get().status==='active'&&get().count<q.total?'#f4f1dd':'#ffe451');
+   round(ctx,x-78,GROUND-162,156,31,9,'#182e31ec');text(ctx,q.npc+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-141,16,'#fff6b6')}
   }
   let pt=target();
   if(pt){let [x,y]=pt;ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
@@ -181,8 +200,8 @@ const Story=(()=>{
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();loadMap(ids[q.place]);save();hud()
  }
- return {register,restore,arrive,here,current,match,marker,board,start,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {register,restore,arrive,here,current,match,marker,board,start,greet,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
-  replay(){if(match())hint(current().npc+' · '+current().line)},paused:false,lines:false,god:false}
+  replay(){converse(true)},paused:false,lines:false,god:false}
 })();

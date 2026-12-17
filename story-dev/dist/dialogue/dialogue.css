@@ -1,0 +1,52 @@
+body.leaf-reading #game>*:not(#world),body.leaf-reading #lab-badge{visibility:hidden!important}
+#leaf-dialogue{--u:min(1vw,1.84vh);box-sizing:border-box;background:none;color:#39200e;position:fixed;inset:0;border:0;outline:none;margin:auto;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;user-select:none;touch-action:manipulation;font:700 calc(2.27 * var(--u))/1.46 "Malgun Gothic",system-ui,sans-serif}
+#leaf-dialogue:not([open]),#leaf-dialogue [hidden]{display:none!important}
+#leaf-dialogue::backdrop{background:linear-gradient(#100c091a,transparent 40%,#1e120b55 76%,#29160799)}
+#leaf-dialogue *{box-sizing:border-box}
+.ld-card{--gold:#f6d269;--edge:#4b270f;position:absolute;cursor:pointer;left:50%;translate:-50% 0;bottom:max(3.4%,env(safe-area-inset-bottom));width:calc(95 * var(--u));height:calc(18.6 * var(--u));border-radius:.48em;border:.1em solid #2b1508;background:repeating-linear-gradient(1deg,#713815 0px,#b57735 3px,#603018 5px,#50250e 8px);box-shadow:0 0 0 .05em #bd8e43,inset 0 0 0 .07em #ffdf80,inset 0 0 0 .12em #512807,0 .2em .4em #160d08ab;animation:ld-enter .24s ease-out}
+@keyframes ld-enter{from{opacity:0;translate:-50% 20%}}
+.ld-paper{position:absolute;inset:.44em;background:radial-gradient(ellipse at center,#fff3d2b8 10%,#ffe3ab6b 72%,#db9f54bf),url("grain.svg"),#ffebc1;box-shadow:inset 0 0 .52em #975516ab,0 0 0 .05em #fee288,0 0 0 .12em #733c13,inset 0 0 0 .055em #c08d47;border-radius:.18em}
+.ld-card:before,.ld-card:after,.ld-paper:before,.ld-paper:after{content:"";position:absolute;width:1.38em;height:1.38em;z-index:3;background:url('corner.svg') center/contain no-repeat}
+.ld-card:before{left:-.065em;top:-.065em}
+.ld-card:after{right:-.065em;bottom:-.065em;rotate:180deg}
+.ld-paper:before{left:-.505em;bottom:-.505em;scale:1 -1}
+.ld-paper:after{right:-.505em;top:-.505em;scale:-1 1}
+.ld-motif{position:absolute;right:1.2em;top:.68em;background:url('twig.svg') center/contain no-repeat;opacity:.16;width:6.1em;height:4.7em}
+.ld-portrait{position:absolute;bottom:.47em;left:.48em;background-repeat:no-repeat;width:29.6%;aspect-ratio:1;filter:drop-shadow(0 .025em .05em #623c2d33);clip-path:inset(0 0 1.2% 0);margin-bottom:-.34%}
+.ld-right .ld-portrait{left:auto;right:.48em}
+.ld-nameplate{position:absolute;left:29%;top:-.6em;min-width:6.3em;max-width:53%;padding:.20em .92em .13em;text-align:center;color:#fff0b0;border-radius:.39em;line-height:1.15;font-size:.97em;text-shadow:0 2px 2px #142317;background:linear-gradient(#30603c,#0d3e29 44%,#073321);border:.06em solid #ffdc71;box-shadow:inset 0 0 0 .065em #704817,0 0 0 .075em #452911,0 .11em .14em #44190085}
+.ld-nameplate b{display:block;white-space:nowrap;padding:.28em 0 .12em;margin:-.20em 0;overflow:hidden;text-overflow:ellipsis}
+.ld-nameplate:before,.ld-nameplate:after{content:"";position:absolute;background:url('leaves.svg') center/contain no-repeat;width:1.6em;height:1.5em;left:-.95em;top:-.18em}
+.ld-nameplate:after{left:auto;right:-.8em;scale:-.72 .72;top:.07em}
+.ld-right .ld-nameplate{left:auto;right:29%}
+.ld-right .ld-motif{right:auto;left:1em;scale:-1 1}
+#ld-line{position:absolute;top:22%;left:30%;right:5%;margin:0;letter-spacing:-.025em;font:inherit;color:inherit;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-line;text-shadow:0 .04em #fff7dd}
+.ld-right #ld-line{left:5%;right:30%}
+#leaf-dialogue button{font:inherit;outline:0;cursor:pointer;margin:0;color:inherit;min-height:0;width:auto}
+#leaf-dialogue .ld-next,.ld-choices{display:flex;position:absolute;align-items:center;gap:.52em;bottom:10%;right:4.5%;font-size:.76em;border:0;background:none;padding:0}
+#leaf-dialogue .ld-right .ld-next,.ld-right .ld-choices{right:31%}
+.ld-next kbd{font:bold .86em Georgia,serif;padding:.15em .44em;border:.06em solid #643c16;border-radius:.33em;background:linear-gradient(#fffbe8,#ffe1a8);box-shadow:inset 0 0 0 .07em #fff8d0,0 .11em #8e5520,0 .2em .1em #673e1859}
+.ld-next i{width:.94em;height:.94em;display:block;background:linear-gradient(#c8ed4b,#548119);clip-path:polygon(0 14%,50% 32%,100% 14%,50% 94%);animation:ld-pulse .8s infinite alternate ease-in-out}
+@keyframes ld-pulse{to{translate:0 .18em}}
+#leaf-dialogue .ld-choices button{padding:.11em 1.05em;border-radius:.31em;border:.08em solid #754719;box-shadow:0 .1em .07em #7d4b26,inset 0 0 0 .065em #ffeda6;background:linear-gradient(#fff3cd,#edc27a)}
+#leaf-dialogue .ld-choices button.ld-selected{background:linear-gradient(#41764a,#13432a);color:#fff4b9}
+@media(max-aspect-ratio:6/5){
+ #leaf-dialogue{--u:1vw;font-size:3.6vw}
+ .ld-card{height:35vw;bottom:max(6vw,env(safe-area-inset-bottom))}
+ .ld-portrait,.ld-right .ld-portrait{bottom:99%;width:44%;margin:0}
+ #ld-line,.ld-right #ld-line{left:6%;right:6%;top:18%}
+ .ld-nameplate,.ld-right .ld-nameplate{left:10%;right:auto}
+ .ld-right .ld-nameplate{right:10%;left:auto}
+ #leaf-dialogue .ld-right .ld-next,#leaf-dialogue .ld-right .ld-choices{right:6%}
+ .ld-choices,#leaf-dialogue .ld-next{font-size:.95em;bottom:9%}
+}
+@media(prefers-reduced-motion:reduce){#leaf-dialogue *{animation:none!important}}
+
+@media(min-aspect-ratio:6/5){
+ body.leaf-reading #game{background:#241909}
+ body.leaf-reading #world{translate:0 -20%;transition:translate .25s ease-out}
+}
+@media(max-aspect-ratio:6/5){
+ body.leaf-reading #game{background:linear-gradient(#17291e,#384d32 50%,#1c1910)}
+ body.leaf-reading #world{position:fixed;top:7%;left:0;width:100vw;height:47vh;object-fit:cover;object-position:26% 50%}
+}
