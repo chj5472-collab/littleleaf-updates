@@ -58,6 +58,10 @@ const StoryMotionArt=(()=>{
   return true;
  }
  function actor(g,name,x,y,dir,speed,travel){
+  if(typeof StoryField!=='undefined'){
+   if(name==='던컨'){StoryField.drawDuncan(g,x,y,dir);return true}
+   if(name==='엘리나'&&!speed)return StoryField.drawElina(g,x,y,dir,performance.now()*.001);
+  }
   if(name==='루미'&&typeof LittleHill!=='undefined')return LittleHill.actor(g,x,y,dir);
   if(name==='베론'&&typeof VeronFarm!=='undefined')return VeronFarm.actor(g,x,y,dir);
   const part=cast.get(name),moving=speed>0,key=moving?part?.move:part?.idle;

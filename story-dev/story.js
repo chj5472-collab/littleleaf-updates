@@ -314,7 +314,8 @@ const Story=(()=>{
    else ellipse(ctx,p.x,GROUND,22,4,'#46281259');
   }else if(field)field.shadow(ctx,p,GROUND,MAPS[p.map].platforms);
   else if(interior)interior.shadows(ctx,p,marker(),GROUND);
-  else if(['village','farm','fire','ruins','camp'].includes(place)){
+  else if(place==='camp'&&shop)StoryField.drawShop(ctx,shop,p,cam,W,time);
+  else if(['village','farm','fire','ruins'].includes(place)){
    if(shop)StoryField.drawShop(ctx,shop,p,cam,W,time);
    for(let x of shop?[330,1530]:[330,922,1530]){
     const h=ruin?76:177;

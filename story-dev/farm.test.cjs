@@ -10,7 +10,8 @@ function setup(){
   Image:class{set src(url){loaded.push(url)}},
   bindings:{},keyName(){},msg(){},save(){},hud(){},spawn:x=>({x,alive:true})
  });
- for(const file of ['dist/maps/story-field.js','dist/maps/elina-yard.js','dist/maps/veron-farm.js','story.js'])
+ world.window=world;world.activeCharacterSlot=0;
+ for(const file of ['dist/gear/model.js','dist/gear/ledger.js','dist/maps/story-field.js','dist/maps/elina-yard.js','dist/maps/veron-farm.js','story.js'])
   vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),world,{filename:file});
  const story=vm.runInContext('Story',world);
  story.register(world.MAPS);

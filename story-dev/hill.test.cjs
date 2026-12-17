@@ -10,7 +10,8 @@ function hill(){
   Image:class{set src(url){urls.push(url)}},spawn:x=>({x,alive:true}),
   maxMP:()=>60,bindings:{},keyName(){},msg(){},save(){},hud(){}
  });
- for(const file of ['dist/maps/story-field.js','dist/maps/elina-yard.js','dist/maps/little-hill.js','story.js'])
+ w.window=w;w.activeCharacterSlot=0;
+ for(const file of ['dist/gear/model.js','dist/gear/ledger.js','dist/maps/story-field.js','dist/maps/elina-yard.js','dist/maps/little-hill.js','story.js'])
   vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),w,{filename:file});
  const story=vm.runInContext('Story',w);
  story.register(w.MAPS);

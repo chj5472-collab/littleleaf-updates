@@ -6,7 +6,8 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 function field(){
  const world=vm.createContext({MAPS:[],GROUND:574,WORLD:2000,p:{skills:{rock:1},x:220,y:574},
   spawn:x=>({x,alive:true}),mobs:[],ElinaHome:{},maxMP:()=>100,save(){},hud(){},msg(){}});
- for(const file of ['dist/maps/story-field.js','dist/maps/elina-yard.js','story.js'])
+ world.window=world;world.activeCharacterSlot=0;
+ for(const file of ['dist/gear/model.js','dist/gear/ledger.js','dist/maps/story-field.js','dist/maps/elina-yard.js','story.js'])
   vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),world,{filename:file});
  const story=vm.runInContext('Story',world);
  story.register(world.MAPS);
@@ -119,7 +120,7 @@ test('the peaceful street loads one panorama and does not also load the separate
  assert.equal(village.images()[0],bundle[0]);
  assert.equal(village.draw(null,0,0),false); // Still decoding.
  field.images(map);
- assert.deepEqual(requested,['assets/story/village.webp','assets/story/npcs/elina.webp']);
+ assert.deepEqual(requested,['assets/story/village.webp','assets/story/npcs/elina.webp','assets/story/npcs/duncan.webp']);
  field.images({storyId:'camp',shop:field.shopFor('camp',574)});
  assert.equal(requested.at(-1),'assets/story/shops/camp.webp');
  const data=fs.readFileSync(path.join(__dirname,'dist',requested[0]));
@@ -138,4 +139,112 @@ test('raid and ruins still use the original plate and StoryRaid roof coordinates
  for(const id of ['fire','ruins'])assert.equal(art.draw(ctx,770,4,id),true);
  assert.deepEqual(calls,[[770,4,false],[770,4,true]]);
  assert.deepEqual(frames,[[0,0,2050,722],[0,0,2050,722]]);
+});
+
+function fieldScene(){
+ const {world,enter,story}=field();
+ delete world.ElinaHome;
+ const frames=[],shadows=[],loads=[],clock={ms:0,now:()=>clock.ms};
+ class Image{
+  set src(f){
+   loads.push(f);this.file=f;
+   const bytes=fs.readFileSync(path.join(__dirname,'dist',f));
+   this.complete=true;
+   if(bytes.toString('ascii',12,16)==='VP8L'){
+    const h=bytes.readUInt32LE(21);
+    this.naturalWidth=(h&16383)+1;this.naturalHeight=((h>>>14)&16383)+1;
+    assert.ok(h&(1<<28));
+   }else this.naturalWidth=1;
+  }
+ }
+ const ctx={globalAlpha:1,save(){},restore(){},scale(){},translate(){},fillRect(){},strokeText(){},
+  createRadialGradient(){return {addColorStop(){}}},
+  drawImage(img,...args){frames.push([img.file,...args])}};
+ Object.assign(world,{Image,cam:0,W:1280,time:0,ctx,performance:clock,
+  StoryEvents:{active:()=>false},StoryDialogue:{active:()=>false},round(){},text(){},bindings:{},keyName(){},
+  ellipse(g,x,y){shadows.push([x,y])},
+  block(){assert.fail('a placeholder building or actor was drawn')}});
+ for(const file of ['maps/elina-home','maps/story-motion-art','maps/sunleaf','events/actors'])
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'dist',file+'.js'),'utf8'),world);
+ const {home,fieldArt,village,actors}=vm.runInContext(
+  '({home:ElinaHome,fieldArt:StoryField,village:SunleafVillage,actors:StoryActors})',world);
+ world.MAPS[story.ids.home].interior=home;
+ world.MAPS[story.ids.village].villageArt=village;
+ function frame(){
+  frames.length=shadows.length=0;
+  story.scenery();
+  return frames.map(f=>f[0]);
+ }
+ return {world,story,enter,frames,shadows,loads,clock,frame,actors,fieldArt};
+}
+
+test('village handoff uses one smith sprite at the existing marker without the old merchant',()=>{
+ const {world,enter,story,frames,shadows,loads,frame,fieldArt}=fieldScene();
+ enter('village','heal');
+ const people=fieldArt.images(world.MAPS[world.p.map]);
+ assert.deepEqual(frame(),['assets/story/npcs/elina.webp','assets/story/motions/village.webp']);
+ world.p.story.id='knife';
+ const smith=people.find(img=>img.file.endsWith('/npcs/duncan.webp'));
+ assert.deepEqual([smith.naturalWidth,smith.naturalHeight],[255,488]);
+ smith.naturalWidth=0;assert.deepEqual(frame(),[]);
+ smith.naturalWidth=255;
+ for(const heroX of [500,922]){
+  world.p.x=heroX;
+  assert.deepEqual(frame(),[smith.file]);
+  assert.equal(story.marker(),692);
+  assert.equal(frames[0][2]+frames[0][4],0);
+  assert.equal(shadows.filter(([x])=>x===692).length,1);
+ }
+ assert.equal(loads.filter(f=>f===smith.file).length,1);
+ assert.equal(story.shopAt().target,'duncan');
+});
+
+test('Duncan remains the village speaker when accepting and resuming the dagger lesson',()=>{
+ const {world,enter,story,frame}=fieldScene();
+ enter('village','knife');
+ const {p}=world;
+ p.x=story.marker();
+ Object.assign(world,{started:true,menuOpen:false});
+ world.StoryDialogue.open=(q,mode,finish)=>{
+  assert.equal(q.npc,'던컨');
+  assert.equal(mode,'offer');
+  finish();
+ };
+ assert.equal(story.shopAt(),null);
+ story.talk();
+ const uid=p.story.knifeUid;
+ assert.ok(uid);
+ story.arrive();
+ assert.equal(p.story.knifeUid,uid);
+ assert.equal(p.gear.inventory.length,1);
+ assert.equal(p.story.count,0);
+ assert.deepEqual(frame(),['assets/story/npcs/duncan.webp']);
+});
+
+test('Elina breathes with her boots grounded and the walk sheet takes over during travel',()=>{
+ const {enter,clock,frames,shadows,frame,actors}=fieldScene();
+ enter('home','dream');
+ const heights=[];
+ for(const ms of [0,785,2356]){
+  clock.ms=ms;
+  assert.deepEqual(frame(),['assets/story/npcs/elina.webp']);
+  assert.equal(shadows.filter(([x])=>x===480).length,1);
+  assert.equal(frames[0][2]+frames[0][4],0);
+  heights.push(frames[0][4]);
+ }
+ assert.ok(heights[1]>heights[0]&&heights[0]>heights[2]);
+ enter('flowers','flower');
+ frames.length=0;
+ actors.sprite('엘리나',480,-1,175,39);
+ assert.equal(frames.length,1);
+ assert.deepEqual(frames[0].slice(0,3),['assets/story/motions/flowers.webp',1536,0]);
+});
+
+test('both camp visits render the existing tent and Leon without temporary houses',()=>{
+ const {enter,world,frame,story}=fieldScene();
+ for(const id of ['paths','gate']){
+  enter('camp',id);world.p.x=922;
+  assert.deepEqual(frame(),['assets/story/shops/camp.webp','assets/story/motions/village.webp']);
+  assert.equal(story.shopAt().target,'camp');
+ }
 });

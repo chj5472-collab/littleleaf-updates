@@ -132,9 +132,9 @@ const ElinaHome=(()=>{
   g.restore();
   return true;
  }
- function shadows(g,hero,npcX,ground){
+ // StoryActors.sprite draws its own contact shadow, including the indoor scale.
+ function shadows(g,hero,_npcX,ground){
   g.save();
-  if(npcX!=null)ellipse(g,npcX,ground,24*actorScale,5,'#48200963');
   const falloff=Math.max(0,1-(ground-hero.y)/210);
   g.globalAlpha=falloff;
   ellipse(g,hero.x,ground,(14+falloff*8)*actorScale,4.5,'#421a0a75');

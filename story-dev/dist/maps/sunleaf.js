@@ -336,10 +336,10 @@ const SunleafVillage=(()=>{
   }
   g.restore();
  }
- function shadows(g,hero,marker,ground){
+ // NPC feet and their shadow move together in StoryActors.sprite.
+ function shadows(g,hero,_marker,ground){
   const lift=Math.max(0,ground-hero.y);
   g.save();
-  if(marker!=null)ellipse(g,marker,ground,25,4,'#5c2e2752');
   g.globalAlpha=1/(1+lift/94);
   ellipse(g,hero.x,ground,25+lift*.025,4,'#62381954');
   ellipse(g,hero.x,ground,14,2,'#53261861');

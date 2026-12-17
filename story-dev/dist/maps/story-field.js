@@ -15,19 +15,32 @@ const StoryField=(()=>{
   const assets=[];
   if(map.shop&&!map.villageArt)assets.push(image('shops/'+map.shop.target));
   if(['village','flowers','fire'].includes(map.storyId))assets.push(elina());
+  // Mia can hand off to Duncan without re-entering the village.
+  if(map.storyId==='village')assets.push(image('npcs/duncan'));
   return assets;
  }
- function drawElina(g,x,y,playerX,t){
+ function drawElina(g,x,y,dir,t){
   const art=elina();
-  if(!art.naturalWidth)return;
+  if(!art.naturalWidth)return false;
   // The source faces left. Mirror about the boots, not the center of the bun.
   const h=122+Math.sin(t*2)*1.1;
   g.save();
   g.translate(x,y);
-  if(playerX>x)g.scale(-1,1);
+  if(dir>0)g.scale(-1,1);
   g.imageSmoothingEnabled=true;
   g.imageSmoothingQuality='high';
   g.drawImage(art,-20,-h,46.5,h);
+  g.restore();return true;
+ }
+ function drawDuncan(g,x,y,dir){
+  const art=image('npcs/duncan');
+  // Reserve the slot during decoding. Never substitute the potion vendor.
+  if(!art.naturalWidth)return;
+  g.save();
+  g.translate(Math.round(x),y);g.scale(dir<0?-1:1,1);
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  // Center the boots on the marker rather than centering the hammer.
+  g.drawImage(art,-30,-122,63.75,122);
   g.restore();
  }
 
@@ -80,5 +93,5 @@ const StoryField=(()=>{
   if(source==='debug')return practice[map.skin]??null;
   return species[map.storyId]??null;
  }
- return {elina,images,drawElina,shopFor,shopAt,drawShop,monsters,monsterId};
+ return {elina,images,drawElina,drawDuncan,shopFor,shopAt,drawShop,monsters,monsterId};
 })();
