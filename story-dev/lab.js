@@ -1,0 +1,93 @@
+'use strict';
+(()=>{
+ const s=Story,el=id=>document.getElementById('lab-'+id);
+ document.title='리틀리프 2.0 · 스토리 개발판';
+ const style=document.createElement('style');
+ style.textContent=`
+ #newCharacterName,#lab-level{font:16px Arial,"Malgun Gothic",sans-serif;line-height:22px;min-width:0}
+ #lab-box{color:#f9eed1;background:#142e31;border:1px solid #9ca575;border-radius:19px;box-shadow:0 18px 62px #09141388;width:min(760px,90vw);max-height:90vh;margin:auto;padding:20px 24px;overflow:auto;font:15px/1.55 system-ui;text-align:left}
+ #lab-box::backdrop{background:#05191fd6}
+ #lab-box header,#lab-box section,#lab-box footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ #lab-box header,#lab-box footer{justify-content:space-between}
+ #lab-box h2{font-size:23px;margin:0;color:#ffdf89}
+ #lab-box small{font-size:13px;color:#bcd5c4}
+ #lab-box section{padding:12px 0;border-top:1px solid #40615c}
+ #lab-box strong{min-width:83px;color:#e9cf87}
+ #lab-box select,#lab-box input,#lab-box button,#lab-badge{box-sizing:border-box;padding:8px 12px;border:1px solid #617e72;border-radius:8px;background:#204645;color:#f6f0d6;font:600 14px system-ui;height:auto;width:auto;margin:0;cursor:pointer;box-shadow:none}
+ #lab-box select{flex:1;min-width:164px;max-width:100%;background:#0f2729}
+ #lab-box input{width:80px;background:#10272b}
+ #lab-box button:hover,#lab-box button[aria-pressed=true],#lab-box button:focus-visible{background:#bde9ad;color:#11272b}
+ #lab-box button:disabled{opacity:.42;cursor:default}
+ #lab-box p{margin:10px 0;color:#c6e3ce}
+ #lab-box footer{padding-top:8px}
+ #lab-badge{position:fixed;z-index:9000;left:50%;transform:translateX(-50%);top:10px;font-size:12px;background:#11362bf2;color:#ffedab;border:1px solid #d5bb72}
+ #lab-box .warn{color:#ffbc93}
+ `;document.head.append(style);
+ const badge=document.createElement('button');badge.id='lab-badge';badge.textContent='개발판  ·  F8';document.body.append(badge);
+ const item=document.createElement('button');item.textContent='스토리 개발 도구 · F8';$('settings-test').prepend(item);
+ const panel=document.createElement('dialog');panel.id='lab-box';panel.setAttribute('aria-label','스토리 개발 도구');
+ panel.innerHTML=`<header><h2>리틀리프　·　스토리 개발 도구</h2><button id="lab-close">닫기　F8</button></header>
+ <p id="lab-status"></p>
+ <section><strong>맵 이동</strong><select id="lab-map" aria-label="도착지"></select><button id="lab-go">이동</button><button id="lab-return">목표로 복귀</button></section>
+ <section><strong>마을 상태</strong><button id="lab-village">평화</button><button id="lab-fire">습격</button><button id="lab-ruins">폐허</button><small>진행 단계 유지</small></section>
+ <section><strong>퀘스트</strong><select aria-label="퀘스트 단계" id="lab-stage"></select><button id="lab-jump">단계 시작</button>
+ <small style="width:100%">단계 시작은 모험가의 레벨과 스킬을 해당 단계 기준으로 설정합니다. 현재 슬롯만 변경됩니다.</small>
+ <button id="lab-accept">수락</button><button id="lab-finish">강제 완료</button><button id="lab-reset" class="warn">처음부터</button><button id="lab-line">대사 재생</button><button id="lab-opening">오프닝 재생</button></section>
+ <section><strong>캐릭터</strong><input aria-label="레벨" type="number" min="1" max="60" id="lab-level"><button id="lab-apply">레벨 적용</button><button id="lab-god">무적</button><button id="lab-lines">지형 표시</button><button id="lab-heal">체력·마나 회복</button></section>
+ <section><strong>현장 점검</strong><button id="lab-near">NPC 앞으로</button><button id="lab-move">NPC 불러오기</button><button id="lab-hide">NPC 표시 전환</button><button id="lab-add">몬스터 소환</button><button id="lab-clear">몬스터 제거</button></section>
+ <footer><small>스토리 맵은 임시 지형과 대역 NPC를 사용합니다. 1차 전직은 기존 갈림길에서 진행합니다.</small></footer>`;
+ document.body.append(panel);
+ for(const [i,m] of MAPS.entries())el('map').add(new Option((m.storyId?'스토리 · ':'기존 · ')+m.name,i));
+ for(const [i,q] of s.stages.entries())el('stage').add(new Option((i<12?'서장 ':'1장 ')+String(i+1).padStart(2,'0')+'  '+q.title+' · Lv.'+q.lv,q.id));
+ function close(){panel.close();s.paused=false;clearHeldInputs();$('world').focus()}
+ function show(){
+  if(panel.open)return close();
+  if(!started||window.leafLoading||action?.cutin)return;
+  if(menuOpen)closeMenu();
+  clearHeldInputs();s.paused=true;
+  el('status').textContent=custom.name+'  ·  Lv.'+p.level+'  /  '+MAPS[p.map].name+'  /  '+(s.current()?.title||'자유 테스트')+'  '+(p.story?.items.join(' · ')||'');
+  el('level').value=p.level;el('map').value=p.map;el('stage').value=s.current()?.id||'dream';
+  for(const k of ['god','lines'])el(k).setAttribute('aria-pressed',s[k]);
+  for(const k of ['near','move','hide','line','accept','finish'])el(k).disabled=!s.match()||p.story.status==='done';
+  el('accept').disabled ||= p.story?.status!=='ready';
+  for(const k of ['add','clear'])el(k).disabled=!s.here();
+  for(const k of ['reset','jump'])el(k).disabled=!!p.job;
+  el('return').disabled=!s.current();
+  panel.showModal()
+ }
+ badge.onclick=item.onclick=show;
+ window.addEventListener('keydown',e=>{
+  if(e.code!=='F8'||e.repeat)return;
+  e.preventDefault();e.stopImmediatePropagation();show()
+ },true);
+ panel.oncancel=e=>{e.preventDefault();close()};
+ function wire(id,fn){el(id).onclick=()=>{close();fn();if(started){save();hud()}}}
+ function go(i){
+  if(i===KING_COURT&&kingFight)return;
+  loadMap(i);
+  msg(MAPS[i].name+' · 개발 이동')
+ }
+ wire('close',()=>{});
+ wire('go',()=>go(+el('map').value));
+ wire('return',()=>go(p.story.status==='done'?JOB_GATE:s.ids[s.current().place]));
+ for(const id of ['village','fire','ruins'])wire(id,()=>go(s.ids[id]));
+ wire('jump',()=>s.jump(el('stage').value));wire('accept',s.accept);wire('finish',()=>s.complete(true));
+ wire('reset',()=>{if(confirm('현재 개발 슬롯의 스토리를 첫 단계로 되돌릴까요?'))s.jump('dream')});
+ wire('line',s.replay);wire('opening',window.replayOpening);
+ wire('apply',()=>{
+  const n=Number(el('level').value);
+  if(!Number.isInteger(n)||n<1||n>60)return msg('1~60 사이의 정수를 입력하세요.');
+  if(p.job&&n<10)return msg('먼저 기존 테스트 메뉴에서 직업 재선택을 해 주세요.');
+  if(!p.job&&n>10&&!s.here())go(s.ids.training);
+  p.level=n;p.xp=0;initializeStats();
+  if(!p.job&&Object.values(p.skills).reduce((a,b)=>a+b,0)>skillBudget())p.skills={punch:0,rock:0,highJump:0};
+  if(n<9)p.skills.highJump=0;
+  p.hp=maxHP();p.mp=maxMP();restoreCharacterQuickbar();refreshMenus();msg('개발 레벨 '+p.level)
+ });
+ for(const k of ['god','lines'])wire(k,()=>{s[k]=!s[k];msg(el(k).textContent+(s[k]?' 켜짐':' 꺼짐'))});
+ wire('heal',()=>{p.hp=maxHP();p.mp=maxMP()});
+ wire('near',()=>{if(s.marker()===null)s.toggle();p.x=s.marker()-70;p.y=GROUND;p.vy=0;cam=cameraForPlayer()});
+ wire('move',()=>s.moveNpc(p.x+92));wire('hide',s.toggle);
+ wire('add',()=>s.summon(p.x+236));
+ wire('clear',()=>{mobs=[];projectiles=[];msg('목표로 복귀하면 퀘스트 몬스터가 다시 나타납니다.')})
+})();

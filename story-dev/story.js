@@ -1,0 +1,188 @@
+'use strict';
+const Story=(()=>{
+ const scenes=[
+ ['home','엘리나의 집',0,1280],['village','햇살잎 마을',0,2050],['farm','베론의 농장',0,1810],
+ ['hill','작은 언덕',0,1760],['flowers','별꽃이 피는 숲',0,1930],['fire','불타는 햇살잎 마을',1,2050],
+ ['ruins','폐허가 된 마을',2,2050],['wind','바람이 머무는 숲',0,2320],['training','레온의 수련장',0,1710],
+ ['mushroom','햇살 버섯숲',1,2370],['camp','모닥불 야영지',1,1380],['trial','환영의 수련장',2,1650],
+ ['crystal','별빛 수정숲',2,1950],['cave','오염된 수정 동굴',2,1650]];
+ const stages=[
+ ['dream','home',1,'이상한 꿈','엘리나','많이 뒤척이던데, 무서운 꿈을 꿨니? 아침은 먹고 가렴.'],
+ ['meal','village',1,'아주머니의 심부름','엘리나','베론 아저씨께 도시락을 전해 주겠니?'],
+ ['farm','farm',1,'농장 일손 돕기','베론','도시락 고맙구나. 저쪽 밭에서 당근 세 뿌리만 뽑아 주렴.','당근',3],
+ ['grass','farm',1,'말썽꾸러기 풀방울','베론','풀방울이 당근을 노리는구나. 다섯 마리만 쫓아 주렴.','처치',5],
+ ['fruit','hill',2,'높은 곳의 열매','루미','저 위에 빨간 열매 보이지? 하나만 따 줘.','열매',1],
+ ['stone','hill',2,'겁쟁이 사냥꾼','로빈','멀리 있는 적에게는 돌을 던져 봐. 이번 수련을 위해 돌 던지기를 알려 줄게.','돌',3],
+ ['heal','village',3,'다친 상처','미아','상처가 났구나. 물약을 마셔 보렴.','물약',1],
+ ['knife','village',3,'나만의 작은 검','던컨','네 손에 맞는 단검을 준비했단다.'],
+ ['flower','flowers',4,'아주머니가 좋아하는 꽃','엘리나','저녁 먹기 전에 하얀 별꽃을 조금만 꺾어다 줄래?','별꽃',5],
+ ['alarm','flowers',4,'다급한 외침','로빈','어서 돌아가! 마을이 불타고 있어. 엘리나가 위험해!'],
+ ['farewell','fire',4,'지키지 못한 약속','엘리나','우리 착한 아이… 넌 무엇이든 해낼 수 있단다. 그 따뜻한 마음을 잃지 말아 주렴.'],
+ ['ash','ruins',4,'검게 물든 잎새','모험가','꿈에 나온 잎과 모양이 같아. 이걸 남긴 녀석들을 반드시 찾아내겠어.','검은 잎',1],
+ ['rage','wind',5,'끝없는 분노','모험가','내가 조금만 더 강했더라면…','처치',10],
+ ['rescue','wind',5,'수상한 이방인','레온','무작정 검만 휘둘러서야 되겠나? 잠깐, 그 검은 잎은 어디서 났지?'],
+ ['stat','training',5,'힘만으로는 부족하다','레온','능력치 창부터 살펴봐라. 실제 투자는 전직 후 11레벨부터다.'],
+ ['gear','training',6,'무기를 다루는 법','레온','장비를 비교하는 법부터 배워 보자.'],
+ ['skill','training',6,'싸움에도 기술이 필요하다','레온','돌을 던져 한 녀석을 쓰러뜨려 봐라.','돌',1],
+ ['avoid','training',7,'살아남는 자가 강한 자다','레온','공격이 닿기 전에 발판 위로 뛰어올라라.','깃발',1],
+ ['hunt','mushroom',7,'진정한 실전','레온','버섯방울 열다섯 마리다. 지켜보겠다.','처치',15],
+ ['paths','camp',8,'세상에는 수많은 길이 있다','레온','전사, 마법사, 궁수, 격투가… 벚꽃 포탈 너머에도 다른 길이 있지.'],
+ ['try','trial',8,'너에게 어울리는 길','레온','어느 길이 네게 맞을지 천천히 생각해 봐라.'],
+ ['test','crystal',9,'마지막 시험','레온','수정방울을 따돌리고 동굴 안으로 들어가자.','처치',3],
+ ['boss','cave',9,'타락한 수정방울','레온','저 기운… 검은 잎새다. 녀석을 쓰러뜨려라!','처치',1],
+ ['gate','camp',10,'새로운 시작','레온','이제 전직할 수 있다. 오른쪽 출구에서 갈림길로 가거라. 언젠가 다시 지키고 싶은 것이 생길 테니까.']
+ ].map(([id,place,lv,title,npc,line,goal='',total=0])=>({id,place,lv,title,npc,line,goal,total}));
+ const ids={},get=()=>p.story,here=()=>!!MAPS[p.map]?.storyId,current=()=>stages.find(q=>q.id===get()?.id);
+ const locations=()=>MAPS[p.map].storyId;
+ const match=()=>here()&&current()?.place===locations();
+ const register=maps=>scenes.forEach(([storyId,name,skin,width])=>{
+  ids[storyId]=maps.length;
+  const ledge=['hill','training','wind','trial','mushroom','crystal'].includes(storyId);
+  maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
+   platforms:ledge?[{x:631,y:457,w:285},{x:965,y:363,w:270}]:[]});
+ });
+ let npcX=480,showNpc=true;
+ const state=(q,items=[])=>({version:1,id:q.id,status:'ready',count:0,items,place:q.place});
+ function restore(){
+  if(!get())return;
+  if(!current())p.story=state(stages[0]);
+  if(ids[get().place]!==undefined)p.map=ids[get().place];
+ }
+ function start(){p.story=state(stages[0]);loadMap(ids.home)}
+ function exit(){
+  if(!current())return;
+  if(get().status==='done')return JOB_GATE;
+  if(!match())return ids[current().place];
+ }
+ function hint(str){msg(str)}
+ function marker(){return showNpc&&match()&&get().status!=='done'?npcX:null}
+ function summon(x,boss=false){
+  const m=spawn(Math.min(WORLD-160,x));m.storyMob=true;
+  if(boss){m.hp=m.maxHP=330;m.touch=12;m.storyBoss=true}
+  mobs.push(m)
+ }
+ function populate(){
+  const q=current(),a=get();mobs=mobs.filter(m=>!m.storyMob);
+  if(!match()||a.status!=='active')return;
+  if(['처치','돌'].includes(q.goal)){
+   for(let i=0;i<Math.min(5,q.total-a.count);i++)summon(725+i*207,q.id==='boss');
+  }
+ }
+ function arrive(){
+  if(get())get().place=locations()||null;
+  npcX=480;showNpc=true;
+  if(here())populate()
+ }
+ function accept(){
+  if(!match()||get().status!=='ready')return;
+  const q=current();get().status='active';
+  if(q.goal==='돌'&&!p.skills.rock){
+   if(!skillPoints()&&p.level<10){p.level++;p.xp=0}
+   p.skills.rock=1;learnedQuickSkill('rock');
+  }
+  if(q.goal==='돌')p.mp=maxMP();
+  if(q.goal==='물약'){p.potions=Math.max(1,p.potions);p.hp=Math.max(1,maxHP()-20)}
+  populate();save();hud();hint(q.npc+'  ·  '+q.line)
+ }
+ function complete(force=false){
+  const a=get(),q=current();
+  if(!match()||!q||a.status==='done'||(!force&&(a.status!=='active'||a.count<q.total)))return;
+  if(q.goal==='별꽃'||q.goal==='검은 잎')a.items=[...new Set([...a.items,q.goal])];
+  const next=stages[stages.indexOf(q)+1];
+  if(!next){a.status='done';save();hud();hint('오른쪽 포탈로 이동해 1차 전직을 시작하세요.');return}
+  if(p.level<next.lv){p.level=next.lv;p.xp=0;p.hp=maxHP();p.mp=maxMP();leafSound.play('portal')}
+  p.story={...state(next,a.items),place:locations()};mobs=mobs.filter(m=>!m.storyMob);
+  if(q.id==='farewell')p.story.loss=true;
+  save();hud();hint(match()?next.npc+'에게 말을 걸어 주세요.':MAPS[ids[next.place]].name+' · 오른쪽 출구로 이동하세요.')
+ }
+ function target(){
+  let a=get(),q=current();
+  if(!match()||a.status!=='active'||a.count>=q.total||['처치','돌','물약'].includes(q.goal))return null;
+  return ['깃발','열매'].includes(q.goal)?[758,457]:[690+a.count*177,GROUND]
+ }
+ function progress(){
+  if(!match()||get().status!=='active'||get().count>=current().total)return;
+  get().count++;save();hud();if(get().count===current().total)hint('목표 달성 · '+current().npc+'에게 돌아가세요.')
+ }
+ function killed(m,kind){
+  if(!match()||!m.storyMob||get().status!=='active')return;
+  const q=current();
+  if(q.goal==='처치'||q.goal==='돌'&&kind==='rock')progress();
+  if(q.goal==='돌')p.mp=maxMP();
+  mobs=mobs.filter(x=>x!==m);
+  if(get().count+mobs.filter(x=>x.storyMob&&x.alive).length<q.total)summon(p.x<WORLD/2?WORLD-300:640,q.id==='boss');
+  save()
+ }
+ function talk(){
+  if(!started||menuOpen||Story.paused)return;
+  if(!match()||get().status==='done')return hint('오른쪽 출구에서 '+keyName(bindings.dropThrough)+' 키로 이동하세요.');
+  const pt=target(),a=get(),q=current();
+  if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){progress();return}
+  if(!showNpc||Math.abs(p.x-npcX)>134)return hint(q.npc+' 가까이에서 대화하세요.');
+  if(a.status==='ready')return accept();
+  if(a.count>=q.total)return complete();
+  hint(instruction())
+ }
+ function instruction(){
+  const a=get(),q=current();
+  if(a.status==='done'||!match())return '오른쪽 출구 · '+keyName(bindings.dropThrough)+' → '+(MAPS[exit()]?.name||'갈림길');
+  const talkKey=keyName(bindings.talk)||'대화';
+  if(a.status==='ready'||a.count>=q.total)return q.npc+' · '+talkKey+(a.status==='ready'?' 대화':' 완료');
+  const k={처치:'basic',돌:'rock',물약:'potion'}[q.goal]||'talk';
+  return q.goal+' · '+(keyName(bindings[k])||'퀵슬롯')+'  '+a.count+' / '+q.total
+ }
+ function board(){
+  const b=$('questPanel'),q=current();b.hidden=!q;if(!q)return;
+  if(b.dataset.ready!=='story'){b.open=true;b.dataset.ready='story'}
+  $('questTitle').textContent=q.title;$('count').textContent=get().status==='done'?'완료':(stages.indexOf(q)+1)+' / '+stages.length;
+  $('questText').textContent=instruction()
+ }
+ function scenery(){
+  const place=locations(),skin=MAPS[p.map].skin,fire=place==='fire',ruin=place==='ruins';
+  if(['home','village','farm','fire','ruins','camp'].includes(place)){
+   for(let x of (place==='home'?[400]:[330,922,1530])){
+    const h=ruin?76:177;
+    block(ctx,x-155,GROUND-h,310,h,ruin?'#503d40':'#dcb584');
+    for(let i=-2;i<=2;i++)block(ctx,x+68*i,GROUND-h,11,h,'#684342');
+    if(!ruin)for(let j=0;j<13;j++)block(ctx,x-175+9*j,GROUND-h-8*j,350-18*j,9,j%2?'#9e4941':'#bd6241');
+    block(ctx,x-30,GROUND-96,60,96,'#482938');
+    for(let a of [-102,62])block(ctx,x+a,GROUND-h+24,43,39,ruin?'#271c24':'#ffdd77');
+    if(fire)for(let i=0;i<50;i++){
+     const y=(time*84+i*51)%250;
+     block(ctx,x+Math.sin(i*5)*142,GROUND-96-y,11,18,i%2?'#ff7916':'#ffcf52');
+    }
+   }
+   if(fire||ruin)block(ctx,cam,0,W,H,fire?'#9b190d47':'#12102369')
+  }
+  if(marker()!=null){
+   let q=current(),x=npcX;
+   const art=STARTER_NPCS[['엘리나','루미','미아'].includes(q.npc)?0:q.npc==='레온'?2:1].image;
+   if(art?.naturalWidth){const h=122+Math.sin(time*2)*1.6,w=122*art.naturalWidth/art.naturalHeight;ctx.drawImage(art,x-w/2,GROUND-h,w,h)}
+   else block(ctx,x-18,GROUND-106,36,106,'#725a50');
+   round(ctx,x-78,GROUND-162,156,31,9,'#182e31ec');text(ctx,q.npc+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-141,16,'#fff6b6')
+  }
+  let pt=target();
+  if(pt){let [x,y]=pt;ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
+  if(exit()!=null)drawTravelPortal(WORLD-150,MAPS[exit()].name,'다음 지역')
+ }
+ function debug(){
+  if(!Story.lines)return;
+  ctx.save();ctx.translate(-Math.floor(cam/2)*2,0);ctx.strokeStyle='#64ffce';ctx.lineWidth=3;
+  for(let b of [...platforms,{x:0,y:GROUND,w:WORLD}])ctx.strokeRect(b.x,b.y,b.w,4);
+  ctx.strokeStyle='#ffed78';ctx.strokeRect(p.x-18,p.y-100,36,100);
+  if(marker()!=null)ctx.strokeRect(npcX-134,GROUND-110,268,110);
+  for(let m of mobs)if(m.alive)ctx.strokeRect(m.x-26,m.y-65,52,65);
+  ctx.restore()
+ }
+ function jump(id){
+  const q=stages.find(a=>a.id===id);if(!q||p.job)return;
+  p.story=state(q);p.level=q.lv;p.xp=0;
+  
+  p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
+  restoreCharacterQuickbar();loadMap(ids[q.place]);save();hud()
+ }
+ return {register,restore,arrive,here,current,match,marker,board,start,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+  healed(){if(match()&&current().goal==='물약')progress()},
+  moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
+  replay(){if(match())hint(current().npc+' · '+current().line)},paused:false,lines:false,god:false}
+})();
