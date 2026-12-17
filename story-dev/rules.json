@@ -362,7 +362,7 @@
   [
     "game.js",
     "function drawStarterBackdrop(){",
-    "function drawStarterBackdrop(){\n if(MAPS[p.map].villageArt)return MAPS[p.map].villageArt.draw(ctx,Math.floor(cam/2)*2,performance.now()*.001);"
+    "function drawStarterBackdrop(){\n if(MAPS[p.map].villageArt)return MAPS[p.map].villageArt.draw(ctx,Math.floor(cam/2)*2,performance.now()*.001,MAPS[p.map].storyId);"
   ],
   [
     "game.js",

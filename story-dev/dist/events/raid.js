@@ -124,6 +124,76 @@ const StoryRaid=(()=>{
   const t=performance.now();elapsed+=Math.min(80,t-last)*.001;last=t;
   sync();arrival()
  }
+ // Anchors on the 2050-wide village plate. Keep debris and smoke behind the actors.
+ const roofs=[[330,254,169],[1003,272,217],[1620,246,158]];
+ function village(g,view,t,ruin){
+  const {sin,cos,round}=Math;
+  const rnd=i=>Math.abs(sin(i*341.71)*9876)%1;
+  const shade=g.createLinearGradient(0,0,0,720);
+  shade.addColorStop(0,ruin?'#19182bea':'#390f1ace');
+  shade.addColorStop(.65,ruin?'#241930b5':'#53122072');
+  shade.addColorStop(.8,ruin?'#43334490':'#50162433');
+  shade.addColorStop(1,'#160f21c9');
+  g.fillStyle=shade;g.fillRect(view,0,W,720);
+  for(const [x,y,w] of roofs){
+   if(x+w+280<view||x-w-90>view+W)continue;
+   g.save();g.translate(x,y);
+   // Broken beams, slate and soot stay put as the camera moves.
+   for(let i=0;i<(ruin?68:32);i++){
+    const dx=round((rnd(i+x)*2-1)*w),dy=round(rnd(i+x+22)*34);
+    g.save();g.translate(dx,GROUND-y-19-dy);
+    g.rotate((rnd(i+x+4)-.5)*1.4);
+    const len=round(10+rnd(i)*48);
+    g.fillStyle=i%2?'#211929':'#3d2932';g.fillRect(0,0,len,10);
+    g.fillStyle=ruin?'#755453':'#d25a29';g.fillRect(0,0,len-4,2);
+    g.restore();
+   }
+   if(ruin){
+    for(let j=0;j<4;j++){
+     g.save();g.translate((j-1.5)*w*.43,GROUND-y-62-rnd(j+x)*65);
+     g.rotate((rnd(j+15+x)-.5)*2.6);g.scale(.8,.48+rnd(j+x+1)*.57);
+     g.fillStyle='#191521';g.fillRect(-9,-102,18,202);
+     g.fillStyle='#644552';g.fillRect(-8,-94,3,181);
+     g.fillStyle='#392934';g.fillRect(-48,-73,88,13);
+     g.restore();
+    }
+   }
+   for(let i=0;i<28;i++){
+    const u=(i/28+t*(ruin ? .059:.155))%1;
+    const dx=(rnd(i+x)-.5)*w*1.6+u*138+sin(t+i)*14;
+    const r=(ruin?15:31)+u*70;
+    g.globalAlpha=(ruin ? .27:.52)*sin(Math.PI*u);
+    ellipse(g,dx,68-u*360,r,r*.83,i%2?'#302531':'#17152a');
+   }
+   g.globalAlpha=1;
+   if(!ruin){
+    g.globalCompositeOperation='screen';
+    const halo=g.createRadialGradient(0,0,15,0,0,250);
+    halo.addColorStop(0,'#ff941bca');halo.addColorStop(1,'#ff3c0000');
+    g.fillStyle=halo;g.fillRect(-250,-250,500,500);
+    g.globalCompositeOperation='source-over';
+    for(let i=-10;i<=10;i++){
+     const dx=round(i*w/10),base=round(Math.abs(i)*10-11+sin(i*19+x)*21);
+     const h=round(65+sin(i*3+t*6+x)*22+cos(i*2-t*4)*20+rnd(i+x)*65+sin(i*.7+x)*22);
+     for(let k=0;k<3;k++){
+      g.fillStyle=['#bd2e18','#ff7716','#ffe672'][k];
+      const height=h*(1-.31*k);
+      for(let j=0;j<height;j+=6){
+       const u=j/height,b=round((1-u)*(26-k*6));
+       g.fillRect(dx-b+round(u*(14+13*sin(i+x+t*7+u*4))),base-j,2*b,7);
+      }
+     }
+    }
+   }
+   for(let i=0;i<37;i++){
+    const u=(i*.618+t*(ruin ? .12:.42))%1;
+    g.globalAlpha=sin(Math.PI*u);
+    g.fillStyle=ruin?'#db9777':'#ffed82';
+    g.fillRect(round((rnd(i+x)-.5)*w*2+u*47),round((ruin?GROUND-y-30:35)-u*(ruin?90:245)),3,4);
+   }
+   g.restore();
+  }
+ }
  function house(x,ruin){
   if(x+270<cam||x-270>cam+W)return;
   const random=i=>Math.abs(Math.sin(i*417.31+x)*9827)%1;
@@ -238,5 +308,5 @@ const StoryRaid=(()=>{
   }
   ctx.restore()
  }
- return {tick,draw,house,flames,line,sync,phase:()=>phase};
+ return {tick,draw,village,house,flames,line,sync,phase:()=>phase};
 })();

@@ -65,3 +65,33 @@ test('guide ignores practice monsters and explains which attack counts',()=>{
  assert.equal(c.p.story.count,0);assert.match(hints.at(-1),/돌 던지기/);
  c.s.jump('grass');c.s.accept();c.s.killed(c.mobs[0],'rock');assert.match(hints.at(-1),/기본 공격/);
 });
+test('the black leaf stays at one interaction point across saves',()=>{
+ const c=game(),s=c.s;s.jump('ash');const x=s.marker();s.accept();
+ assert.equal(x,s.target()[0]);c.p.x=x;s.talk();c.reload();
+ assert.equal(c.p.story.count,1);assert.equal(s.marker(),x);s.complete();c.reload();
+ assert.equal(c.p.story.raidEnd,'ash');assert.equal(s.current().id,'rage');
+ assert.equal(c.p.story.items.filter(item=>item==='검은 잎').length,1);
+});
+test('raid maps use the village backdrop without replacing the normal shop',()=>{
+ const c=game();c.SunleafVillage={};const maps=[];c.StoryField.shopFor=id=>id==='village'?{target:'duncan'}:null;
+ c.s.register(maps);
+ for(const id of ['village','fire','ruins'])assert.equal(maps[c.s.ids[id]].villageArt,c.SunleafVillage);
+ assert.equal(maps[c.s.ids.village].shop.target,'duncan');assert.equal(maps[c.s.ids.fire].shop,undefined);
+ assert.equal(maps[c.s.ids.camp].villageArt,undefined);
+});
+test('farewell camera, dialogue cancellation and report survive reload',async()=>{
+ const c=game();c.s.jump('farewell');let steps,report;
+ const node={append(){},style:{}};
+ Object.assign(c,{Story:c.s,window:{},document:{getElementById:()=>node,createElement:()=>node,addEventListener(){}},
+  matchMedia:()=>({matches:true}),leafSound:{storyBus:()=>null},performance:{now:()=>200},
+  action:null,StoryEvents:{play:list=>{steps=list;return Promise.resolve('complete')}},
+  StoryDialogue:{open:(q,mode,done)=>{report=done}}});
+ const raid=c.StoryRaid=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/raid.js','utf8')+';StoryRaid',c);
+ raid.tick();await new Promise(resolve=>setImmediate(resolve));
+ assert(steps.some(s=>s.type==='focus'&&s.x===c.s.marker()));assert(c.p.story.seenFire);
+ c.reload();c.s.converse();raid.line(1);assert.equal(raid.phase(),'heart');
+ raid.line(-1);assert.equal(raid.phase(),'fire');assert.equal(c.s.current().id,'farewell');
+ c.s.converse();report();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(c.s.current().id,'ash');assert.equal(c.s.exit(),c.s.ids.ruins);
+ assert(steps.some(s=>s.type==='fade'&&s.opacity===1));assert.equal(c.p.story.raidEnd,undefined);
+});

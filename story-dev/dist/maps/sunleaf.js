@@ -5,12 +5,16 @@ const SunleafVillage=(()=>{
   if(!art){art=new Image();art.src='assets/story/village.webp'}
   return [art];
  }
- function draw(g,view,t){
+ function draw(g,view,t,scene){
   const [plate]=images();
   if(!plate.naturalWidth)return false;
   g.save();g.translate(-view,0);
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.drawImage(plate,0,0,2050,722);
+  if(scene==='fire'||scene==='ruins'){
+   StoryRaid.village(g,view,t,scene==='ruins');
+   g.restore();return true;
+  }
   // World coordinates, independent of the player's movement.
   const {sin,cos,round}=Math;
   for(let i=0;i<16;i++){

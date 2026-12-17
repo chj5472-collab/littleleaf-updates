@@ -41,7 +41,7 @@ const Story=(()=>{
   const ledge=['hill','training','wind','trial','mushroom','crystal'].includes(storyId);
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:ledge?[{x:631,y:457,w:285},{x:965,y:363,w:270}]:[]});
-  if(storyId==='village'&&typeof SunleafVillage!=='undefined')maps[ids.village].villageArt=SunleafVillage;
+  if(['village','fire','ruins'].includes(storyId)&&typeof SunleafVillage!=='undefined')maps[ids[storyId]].villageArt=SunleafVillage;
   if(storyId==='home')Object.assign(maps[ids.home],{interior:ElinaHome,music:'elinaHome'});
   if(storyId===ElinaYard.id)Object.assign(maps[ids[storyId]],{yard:ElinaYard,music:'elinaHome'});
   const shop=StoryField.shopFor(storyId,GROUND);
@@ -87,6 +87,7 @@ const Story=(()=>{
  }
  function marker(){
   if((typeof StoryTrial!=='undefined'&&StoryTrial.active())||!showNpc||!match()||get().status==='done')return null;
+  if(npcX==null&&current().id==='ash')return 690;
   const shop=MAPS[p.map].shop;
   if(npcX==null&&soloLabel()&&current().id==='flower')return 1398;
   if(npcX==null&&Number.isFinite(get().actorX))return get().actorX;
@@ -276,7 +277,17 @@ const Story=(()=>{
    if(fire||ruin)block(ctx,cam,0,W,H,fire?'#9b190d47':'#12102369')
   }
   if(ruin){
+   const leafHere=match()&&current().id==='ash';
    for(const x of [301,446,690,907,1122,1493,1680]){
+    if(x===690&&!leafHere)continue;
+    if(x===690){
+     const t=performance.now()*.002;
+     ellipse(ctx,x,GROUND-4,28+3*Math.sin(t),6,'#cf97ff66');
+     for(let i=0;i<6;i++){
+      const u=(t*.36+i/6)%1;
+      ellipse(ctx,x+Math.sin(i*4+u*2)*15,GROUND-8-u*43,1.6,2,'#ffe3ff');
+     }
+    }
     ctx.save();ctx.translate(x,GROUND-8);ctx.rotate(Math.sin(x)*.6);
     ctx.beginPath();ctx.moveTo(-15,4);ctx.quadraticCurveTo(-7,-11,10,-8);
     ctx.lineTo(7,-3);ctx.lineTo(16,-4);ctx.quadraticCurveTo(5,11,-15,4);
