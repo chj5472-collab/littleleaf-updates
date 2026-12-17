@@ -16,14 +16,14 @@ test('cached updates and failed downloads',{skip:!root},async t=>{
   return payload.get(url.slice('git/blobs/'.length));
  };
  const start=()=>create(root,temp,get);
- const up=start(),first=up.local();
+ const up=start(),fallback=up.local(),first=await up.check();
  assert.equal((await up.check()).id,first.id);assert.equal(downloads,0);
  const row=entries[1],data=Buffer.concat([fs.readFileSync(path.join(__dirname,'story.js')),Buffer.from('\n// next version')]);
  row.sha=hash(data);payload.set(row.sha,Buffer.from('damaged'));
- await assert.rejects(up.check(),/Download check/);assert.equal(start().local().id,first.id);
+ await assert.rejects(up.check(),/Download check/);assert.equal(start().local().id,fallback.id);
  payload.set(row.sha,data);
  const updated=await up.check();
- assert.notEqual(first.id,updated.id);assert.equal(start().local().id,first.id);
+ assert.notEqual(first.id,updated.id);assert.equal(start().local().id,fallback.id);
  up.commit(updated);
  assert.equal(start().local().id,updated.id);
  assert.equal(downloads,2);
@@ -44,6 +44,6 @@ test('cached updates and failed downloads',{skip:!root},async t=>{
  up.commit(next);
  assert.equal(start().local().id,next.id);
  fs.writeFileSync(next.paths.get(asset.path),'corrupt');
- assert.equal(start().local().id,first.id);
+ assert.equal(start().local().id,fallback.id);
  assert.equal((await up.check()).id,next.id);
 });

@@ -17,10 +17,29 @@ function validate(rows){
  for(const k of core)if(!rows.some(x=>x.name===k))throw Error('Incomplete build');
  return rows;
 }
-async function github(url,raw=false){
+async function github(url,raw=false,file){
+ if(raw&&file){
+  const relative=(core.includes(file.name)?'':'dist/')+file.name.split('/').map(encodeURIComponent).join('/');
+  const source='https://raw.githubusercontent.com/chj5472-collab/littleleaf-updates/refs/heads/feature/story-renewal/story-dev/';
+  try{
+   const res=await fetch(source+relative,{signal:AbortSignal.timeout(30000),redirect:'error',headers:{'Cache-Control':'no-cache'}});
+   if(res.ok&&Number(res.headers.get('content-length'))<=104857600){
+    const bytes=Buffer.from(await res.arrayBuffer());
+    if(hash(bytes)===file.sha)return bytes;
+   }
+  }catch{}
+  // A concurrent push or an outdated CDN edge can return a different revision.
+ }
+
  const response=await fetch(origin+url,{signal:AbortSignal.timeout(raw?30000:9000),redirect:'error',
  headers:{'User-Agent':'LittleLeaf-Story-Dev','Accept':raw?'application/vnd.github.raw+json':'application/vnd.github+json','Cache-Control':'no-cache'}});
- if(!response.ok)throw Error('GitHub '+response.status);
+ if(!response.ok){
+  const reset=response.headers.get('x-ratelimit-reset');
+  const limited=response.headers.get('x-ratelimit-remaining')==='0';
+  const err=Error('GitHub '+response.status+(limited?' rate limit':'')+(limited&&reset?' reset '+reset:''));
+  err.status=response.status;err.retry=limited?Number(reset)*1000:0;
+  throw err;
+ }
  if(!raw)return response.json();
  if(Number(response.headers.get('content-length'))>104857600)throw Error('File too large');
  return Buffer.from(await response.arrayBuffer());
@@ -48,9 +67,11 @@ function atomic(file,bytes){
 }
 function create(root,cache,get=github){
  fs.mkdirSync(cache,{recursive:true});
- const pointer=path.join(cache,'current.json');
- const bundled=core.map(name=>({name,sha:hash(fs.readFileSync(path.join(__dirname,name)))}));
- const location=({name,sha})=>bundled.some(x=>x.name===name&&x.sha===sha)?path.join(__dirname,name):
+ const manifest=path.join(__dirname,'snapshot.json');
+ const bundled=fs.existsSync(manifest)?validate(JSON.parse(fs.readFileSync(manifest,'utf8'))):core.map(name=>({name,sha:hash(fs.readFileSync(path.join(__dirname,name)))}));
+ const tag=hash(Buffer.from(JSON.stringify(bundled))).slice(0,8);
+ const pointer=path.join(cache,'current-'+tag+'.json');
+ const location=({name,sha})=>bundled.some(x=>x.name===name&&x.sha===sha)?path.join(__dirname,core.includes(name)?'':'dist',name):
   path.join(cache,sha+(/\.[a-z0-9]{1,12}$/i.exec(name)?.[0]||'.bin'));
  function intact(x){try{return hash(fs.readFileSync(location(x)))===x.sha}catch{return false}}
  function open(rows){
@@ -75,7 +96,7 @@ function create(root,cache,get=github){
   let i=0;
   for(const x of missing){
    progress(++i,missing.length);
-   const bytes=await get('git/blobs/'+x.sha,true);
+   const bytes=await get('git/blobs/'+x.sha,true,x);
    if(hash(bytes)!==x.sha)throw Error('Download check failed: '+x.name);
    atomic(location(x),bytes);
   }
@@ -90,6 +111,6 @@ function create(root,cache,get=github){
    }
   }
  }
- return {local,check,commit};
+ return {local,check,commit,tag};
 }
 module.exports={create,hash,endpoint};

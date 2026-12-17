@@ -26,7 +26,7 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.whenReady().then(async () => {
     const root = path.join(process.env.LITTLELEAF_SOURCE_DIR, 'resources','dist');
-    const updater=require('./update.cjs').create(root,path.join(profile,'story-builds'));
+    const updater=require('./update.cjs').create(root,path.join(profile,'story-builds-v3'));
     let active;
     const html=code=>new Response(code,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
     const splash=msg=>html('<!doctype html><meta charset="utf-8"><title>리틀리프 DEV</title><body style="background:#142e29;color:#f5df98;font:18px sans-serif;text-align:center;padding-top:22vh"><h2>리틀리프  ·  DEV</h2><p id="progress">'+msg+'</p></body>');
@@ -81,6 +81,12 @@ if (!app.requestSingleInstanceLock()) {
       const badge=label+' · '+build.id+' · F8';
       await win.webContents.executeJavaScript('document.getElementById("lab-badge").textContent='+JSON.stringify(badge));
     }
+    const retryFile=path.join(profile,'story-builds-v3','retry.txt');
+    const source=local.id===updater.tag?'내장판':'저장본';
+    if(process.env.LITTLELEAF_OFFLINE==='1')return launch(local,'오프라인 · '+source);
+    let retry=0;
+    try{retry=Number(fs.readFileSync(retryFile,'utf8'))}catch{}
+    if(retry>Date.now()&&retry-Date.now()<3700000)return launch(local,'업데이트 대기 · '+source);
     try{
       const latest=await updater.check((i,n)=>status('개발판 파일 받는 중  '+i+' / '+n));
       await launch(latest,latest.id===local.id?'개발판 최신':'업데이트 완료');
@@ -88,7 +94,9 @@ if (!app.requestSingleInstanceLock()) {
     }catch(error){
       if(win.isDestroyed())return;
       try{fs.writeFileSync(path.join(profile,'last-update-error.log'),new Date().toISOString()+' '+error.message)}catch{}
-      await launch(local,'업데이트 실패 · 저장본');
+      if(error.retry>Date.now())try{fs.writeFileSync(retryFile,String(error.retry))}catch{}
+      const reason=error.status?'GitHub '+error.status:'업데이트 실패';
+      await launch(local,reason+' · '+source);
     }
   }).catch(error => {
     dialog.showErrorBox('리틀리프 실행 오류', error.message);
