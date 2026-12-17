@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#112f26">
+<title>모험가 장비실 · 리틀리프</title>
+<link rel="stylesheet" href="wardrobe.css">
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.83q-1 .5-1 1.5V14m0 3h.02"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+ <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v3m0 5v2m0 5v3M8.5 6 2 17h6.5zm7 0L22 17h-6.5z"/></symbol>
+ <symbol id="i-compare" viewBox="0 0 24 24"><path d="M9 5H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h5m6-14h5a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-5M12 2v20"/><path fill="currentColor" stroke="none" d="M6 8h3v8H6zm9 0h3v8h-3z"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h3v14H6zm9 0h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 5v14"/><path fill="currentColor" d="m18 5-10 7 10 7z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 5v14"/><path fill="currentColor" d="m6 5 10 7-10 7z"/></symbol>
+ <symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 11V9a3 3 0 0 0-3-3H4m3-3L4 6l3 3m-3 4v2a3 3 0 0 0 3 3h13m-3-3 3 3-3 3"/></symbol>
+ <symbol id="i-tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="3.6"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 3v18M3 12h18"/><path fill="currentColor" d="M5 5h5v5H5zm9 9h5v5h-5z"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="i-hanger" viewBox="0 0 24 24"><path d="M9.5 6.7a2.6 2.6 0 1 1 3.8 2.5C12 10 12 10 12 11.5L21.5 17Q23 19 20 19H4q-3 0-1.5-2L12 11.5"/></symbol>
+</svg>
+<main>
+<header class="top">
+ <div class="brand">
+  <svg viewBox="0 0 68 64" aria-hidden="true">
+   <path d="M34 2 59 16 59 46 34 61 9 46 9 16Z" fill="#184231" stroke="#a5792f" stroke-width="1.6" />
+   <path d="M34 5 56 18 56 44 34 57 12 44 12 18Z" fill="none" stroke="#ebc477"/>
+   <g stroke="#352711" stroke-linejoin="round" stroke-width="2">
+    <path d="M34 40Q24 2 63 6Q60 35 34 40" fill="#96c135"/>
+    <path d="M33 31Q32 4 62 6Q47 23 33 31" fill="#d0e954" stroke="none"/>
+    <path d="M33 40Q8 44 3 17Q33 14 33 40" fill="#8eae24"/>
+    <path d="M4 18Q28 15 32 36Q15 22 4 18" fill="#d2e858" stroke="none"/>
+    <path d="M31 48Q32 30 54 13Q37 29 37 48Z" fill="#ffcd55"/>
+    <path d="m31 41-17-17 19 12" fill="#ffd959"/>
+   </g>
+   <path d="m17 5 2 5 5 2-5 1-2 5-1-5-5-1 5-2ZM53 38l1.6 4 4 1.4-4 1.6-1.6 4-1.5-4-4-1.6 4-1.4z" fill="#ffd875"/>
+  </svg>
+  <div><small>LITTLE LEAF</small><h1>모험가 장비실</h1></div>
+ </div>
+ <i class="rule"></i>
+ <button id="help" class="quiet"><svg><use href="#i-help"/></svg>조작법</button>
+ <button id="full" class="quiet" aria-label="전체 화면" title="전체 화면"><svg><use href="#i-expand"/></svg></button>
+</header>
+<div class="desk">
+ <section class="workbench wood" aria-label="착용 미리보기">
+  <div class="stage" id="stage">
+   <div class="tools">
+    <div class="tabs" aria-label="모험가 선택" role="group">
+     <button data-view="both" aria-pressed="true">남녀 함께</button><button data-view="male" aria-pressed="false">남성</button><button data-view="female" aria-pressed="false">여성</button>
+    </div>
+    <div class="actions">
+     <button id="compare" aria-pressed="false" title="기본 외형과 비교 (C)" aria-label="기본 외형과 비교"><svg><use href="#i-compare"/></svg><span>원본 비교</span></button>
+     <button id="flip" aria-pressed="false" title="방향 전환 (F)" aria-label="방향 전환"><svg><use href="#i-flip"/></svg></button>
+     <button id="bg" title="배경 전환 (B)" aria-label="배경 전환"><svg><use href="#i-grid"/></svg></button>
+    </div>
+   </div>
+   <canvas id="scene" width="1640" height="880" aria-label="모험가 필드 모션"></canvas>
+   <div id="tags"></div><div id="status" role="status">장비를 준비하고 있어요…</div>
+  </div>
+  <div class="console paper">
+   <nav id="motions" aria-label="모션 선택"></nav>
+   <div class="transport">
+    <div class="player">
+     <button id="prev" aria-label="이전 프레임" title="이전 프레임 (←)"><svg><use href="#i-prev"/></svg></button>
+     <button id="play" class="primary" aria-label="일시 정지" title="일시 정지 (Space)"><svg><use href="#i-pause"/></svg></button>
+     <button id="next" aria-label="다음 프레임" title="다음 프레임 (→)"><svg><use href="#i-next"/></svg></button>
+    </div>
+    <div class="scrub">
+     <div class="track"><input id="seek" type="range" min="1" max="6" step="1" value="1" aria-label="프레임 선택"><div id="ticks"></div></div>
+     <output id="readout" for="seek">01 / 06</output>
+    </div>
+    <div class="modes"><label class="speed"><select id="speed" aria-label="재생 속도"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+     <button id="cycle" title="모든 모션을 순서대로 재생 (A)" aria-pressed="false"><svg><use href="#i-loop"/></svg>전체 재생</button>
+    </div>
+   </div>
+  </div>
+ </section>
+ <aside class="wardrobe wood" aria-label="장착할 장비">
+  <div class="listbox paper">
+   <div class="titlebar"><svg><use href="#i-hanger"/></svg><h2>착용 장비</h2><span id="count" aria-live="polite">7 / 7</span></div>
+   <div id="items"></div>
+   <div class="bulk"><button id="none">전체 해제</button><button id="all" class="primary">전체 착용</button></div>
+  </div>
+ </aside>
+</div>
+</main>
+<dialog id="manual">
+ <section class="paper">
+  <div class="titlebar"><h2>장비실 조작법</h2><form method="dialog"><button aria-label="닫기" class="quiet"><svg><use href="#i-close"/></svg></button></form></div>
+  <div class="notes">
+   <p>장비 이름을 누르면 그 부위만 바뀌어요. 남녀 모험가가 같은 장비 조합을 사용해요. 해제하면 원래 복장과 기본 단검으로 돌아가요.</p>
+   <p>원본 비교를 켜면 기본 외형과 착용 모습을 같은 프레임에서 볼 수 있어요. 한 명씩 비교하려면 남성이나 여성을 선택하세요.</p>
+   <dl><dt>재생 · 일시 정지</dt><dd>Space</dd><dt>한 프레임씩 이동</dt><dd>← &nbsp; →</dd><dt>모션 선택</dt><dd>1 – 7</dd><dt>전체 모션 순차 재생</dt><dd>A</dd><dt>원본 비교 · 방향 전환 · 배경 전환</dt><dd>C · F · B</dd></dl>
+   <small>일반 장비 7종의 외형 테스트입니다. 레벨 제한과 능력치는 적용하지 않으며 게임 저장 기록은 바뀌지 않아요.</small>
+  </div>
+ </section>
+</dialog>
+<script src="poses.js"></script>
+<script src="gear.js"></script>
+<script src="viewer.js"></script>
+</body></html>
