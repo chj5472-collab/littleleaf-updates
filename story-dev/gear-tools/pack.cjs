@@ -45,6 +45,17 @@ for (const sex of ['male','female']) {
 }
 pack('sets',extra);
 pack('studio',['shop.webp','veranda.webp','motions.webp'].map(k=>[k,base+k]));
+// Field and studio use the exact same joint data, masks, slot palettes and draw order.
+// Inject the field loader and release full-size surfaces after each action.
+let wear=read(base+'gear.js');
+const start=wear.indexOf('async function load(path)'),end=wear.indexOf('let shop,camp,starting;');
+if(start<0||end<=start)throw Error('Check wardrobe loader boundary');
+wear=wear.slice(0,start)+wear.slice(end);
+wear=literal(wear,'{ready,prepare,sprite,draw,drawStoryFrame,',
+ '{discard(){sheets.clear();frames.clear()},ready,prepare,sprite,draw,drawStoryFrame,');
+const fieldIndex=Object.fromEntries(Object.entries(assetTable).filter(([,entry])=>/^(male|female)-/.test(entry[0])));
+put('field-kit.js',literal(literal(tool('field-loader.js'),'__FIELD_INDEX__',JSON.stringify(fieldIndex)),
+ '__FIELD_SOURCE__',read(base+'poses.js')+'\n;\n'+wear));
 const loader=kind=>literal(literal(tool('load.js'),'__INDEX__',JSON.stringify(assetTable)),'__PAGE__',JSON.stringify(kind));
 const wrapped=(kind,code)=>script(loader(kind)+'\n'+code+'\n}).catch(showLoadError);');
 let standard=read(base+'index.html');

@@ -22,7 +22,8 @@ test('the gear patches apply exactly once after all current rules on the signed 
    assert.equal(body.split('gear/ledger.js').length,2);
    assert.ok(body.indexOf('gear/model.js')<body.indexOf('gear/ledger.js'));
    assert.ok(body.indexOf('gear/ledger.js')<body.indexOf('src="story.js"'));
-   const assets=['prologue-data','prologue','story-outfit','entry'].map(name=>'gear/'+name+'.js');
+   assert.ok(!body.includes('gear/host.js'));
+   const assets=['prologue-data','prologue','story-outfit','field-kit','entry','live'].map(name=>'gear/'+name+'.js');
    for(const [i,name] of assets.entries()){
     assert.equal(body.split(name).length,2);
     if(i)assert.ok(body.indexOf(assets[i-1])<body.indexOf(name));
@@ -178,4 +179,39 @@ test('only the matching starter preview crosses to the prologue and an existing 
  open();buttons.sets.onclick();await buttons['[data-field]'].onclick();
  assert.deepEqual(snapshot(),['male',0]);
  assert.equal(w.window.LeafEquipment,undefined);
+});
+
+test('the field follows the active ledger without a studio, and stale decodes cannot overwrite it',async()=>{
+ const {w,draw}=host(),field=w.window.LeafFieldPreview;
+ w.AbortController=AbortController;
+ const pending=[];
+ w.window.LeafFieldKit={bake(sex,mask,copy,signal){
+  return new Promise(resolve=>pending.push({sex,mask,signal,finish(){
+   for(const [id,count] of Object.entries({idle:6,walk:6,attack:7,punch:6,rock:6,jump:7,hit:4}))
+    for(let i=0;i<count;i++)copy(id,i,330,{width:560,height:520},280,472);
+   resolve();
+  }}));
+ }};
+ const gear=w.p.gear={version:1,inventory:[{uid:'a',itemId:'iron_dagger'},{uid:'b',itemId:'steel_hunting_knife'}],
+  equipped:{blade:'a'},claimed:{'story.knife':true},collection:['iron_dagger']};
+ assert.equal(draw(),false);assert.equal(pending.length,1);
+ const old=field.sync();assert.equal(pending.length,1);assert.equal(pending[0].mask,1);
+ gear.equipped.blade='b';const current=field.sync();
+ assert.equal(pending[0].signal.aborted,true);assert.equal(pending[1].mask,129);
+ pending[1].finish();await current.ready;assert.equal(draw(),true);
+ pending[0].finish();await old.ready;assert.equal(field.sync(),current);
+ const before=JSON.stringify(w.p),cancel=new AbortController();
+ const late=field.preview(127,cancel.signal);cancel.abort();pending[2].finish();assert.equal(await late,false);
+ assert.equal(field.sync(),current);
+ const preview=field.preview(16383,new AbortController().signal);
+ pending[3].finish();assert.equal(await preview,true);assert.equal(field.snapshot().mask,16383);
+ assert.equal(draw(),true);assert.equal(JSON.stringify(w.p),before);
+ gear.inventory[1].pending=true;assert.equal(draw(),false);assert.equal(field.snapshot().preview,false);
+ gear.inventory[1].pending=false;w.custom={gender:'female',style:2};
+ assert.equal(draw(),false);assert.equal(pending[4].sex,'female');
+ const female=field.sync();pending[4].finish();await female.ready;assert.equal(draw(),true);
+ const stale=field.preview(127,new AbortController().signal);
+ w.activeCharacterSlot++;pending[5].finish();assert.equal(await stale,false);
+ delete w.p.gear;assert.equal(draw(),false);assert.equal(field.snapshot().mask,0);
+ w.custom.hair='#e5be7b';assert.equal(field.eligible(),false);
 });

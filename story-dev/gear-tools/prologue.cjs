@@ -132,7 +132,7 @@ function release(){shop=camp=null}
 async function ready(){await Promise.all([hatImage().decode(),campImage().decode()])}`,
   section('const ink=','function clasp('),section('const palettes=','// Each zone'),
   draw.replace('window.LeafEquipment.appearance(','appearance('),
-  'return Object.freeze({ids,campIds,slots,campSlots,lookFor,ready,hatImage,campImage,release,hat,cloak,ramps,campRamps,trimPiece,drawStoryFrame});})();'].join('\n');
+  'return Object.freeze({ids,campIds,slots,campSlots,lookFor,appearance,ready,hatImage,campImage,release,hat,cloak,ramps,campRamps,trimPiece,drawStoryFrame});})();'].join('\n');
 }
 async function output(){
  const {tables,report}=await build();

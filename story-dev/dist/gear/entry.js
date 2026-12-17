@@ -1,8 +1,83 @@
 // Development-only drawing and menus. No grants, stat changes or persistent storage.
 'use strict';
 window.LeafFieldPreview=(()=>{
-  let outfit=null;
+  let outfit=null,automatic=null;
+  const current=row=>row&&row.owner===p&&row.slot===activeCharacterSlot&&row.sex===custom.gender;
+  const real=()=>window.LeafStoryOutfit.maskOf(p);
+  const identity=()=>({owner:p,slot:activeCharacterSlot,sex:custom.gender});
+  function discard(){
+    automatic?.controller?.abort();automatic=null;outfit=null;
+  }
+  function verify(){
+    if(!started||p.job||!Number.isInteger(activeCharacterSlot)||
+       (outfit&&!current(outfit))||(automatic&&!current(automatic)))discard();
+    if(outfit&&outfit.baseline!==real())discard();
+  }
+  function snapshot(){
+    verify();
+    return {mask:outfit?.mask??real(),preview:!!outfit,sets:!!outfit&&!Number.isInteger(outfit.mask)};
+  }
+  // Publish a complete set of frames at once. A late decode may never dress another slot.
+  function buffer(clips,id,k,height,source,cx,cy){
+    if(!Object.hasOwn(frames,id)||k<0||k>=frames[id]||!Number.isInteger(k)||!height||!source)
+      throw Error('모션의 프레임 규격을 확인하세요.');
+    const row=clips[id]??=[];
+    if(row[k])throw Error('같은 프레임이 중복되었습니다.');
+    const factor=176/height,surface=document.createElement('canvas');
+    surface.width=Math.ceil(source.width*factor);surface.height=Math.ceil(source.height*factor);
+    const g=surface.getContext('2d');
+    g.imageSmoothingQuality='high';
+    g.drawImage(source,0,0,source.width*factor,source.height*factor);
+    row[k]={surface,x:cx*factor,y:cy*factor};
+  }
+  function complete(clips){
+    return Object.entries(frames).every(([id,n])=>clips[id]?.length===n&&clips[id].filter(Boolean).length===n);
+  }
+  function sync(){
+    verify();
+    if(!eligible())return null;
+    if(outfit)return outfit;
+    const mask=real();
+    if(automatic&&automatic.mask!==mask){
+      automatic?.controller.abort();automatic=null;
+    }
+    if(!mask||!window.LeafFieldKit)return null;
+    if(!automatic){
+      const controller=new AbortController(),record={...identity(),controller,mask,clips:{}};
+      automatic=record;
+      const next={};
+      record.ready=window.LeafFieldKit.bake(record.sex,mask,(...args)=>{
+        buffer(next,...args);
+        if(args[0]==='idle'&&args[1]===0)record.portrait=next.idle[0];
+      },controller.signal).then(()=>{
+        if(automatic!==record||!current(record)||!eligible()||real()!==mask)return;
+        if(!complete(next))throw Error('장비 프레임 누락');
+        record.clips=next;
+      }).catch(error=>{
+        if(!controller.signal.aborted){record.failed=true;console.warn('모험가 장비 그림을 불러오지 못했어요.',error)}
+      });
+    }
+    return automatic;
+  }
+  function reset(){
+    discard();status();return sync();
+  }
+  async function preview(mask,signal,onFirst){
+    if(!eligible()||!Number.isInteger(mask)||mask<0||mask>16383)return false;
+    const next={...identity(),mask,baseline:real(),clips:{}};
+    if(mask){
+      await window.LeafFieldKit.bake(next.sex,mask,(...args)=>{
+        buffer(next.clips,...args);
+        if(args[0]==='idle'&&args[1]===0)onFirst?.(next.clips.idle[0]);
+      },signal);
+      if(!complete(next.clips))throw Error('장비 프레임 누락');
+    }
+    if(signal.aborted||!current(next)||!eligible()||next.baseline!==real())return false;
+    discard();outfit=next.mask===0&&!next.baseline?null:next;status();
+    return true;
+  }
   function storyMask(){
+    verify();
     const preview=outfit?.owner===p&&outfit.slot===activeCharacterSlot&&outfit.sex===custom.gender
       ?outfit.mask:0;
     return window.LeafStoryOutfit.maskOf(p,preview);
@@ -16,18 +91,18 @@ window.LeafFieldPreview=(()=>{
   }
   // Follow the original player's pose clock, airborne check, direction, field scale and hit flash.
   function draw(g,x,y,scale,walk,attack){
-    if(!outfit || g!==ctx)return false;
-    if(p!==outfit.owner || activeCharacterSlot!==outfit.slot || custom.gender!==outfit.sex){
-      outfit=null;
-      return false;
-    }
-    if(!eligible() || StoryEvents.active() || StoryDialogue.active() ||
+    if(g!==ctx)return false;
+    window.LeafGearUI?.near();
+    if(!outfit&&!automatic&&!p.gear)return false;
+    if(StoryEvents.active() || StoryDialogue.active() ||
        (p.story?.id==='dream' && p.story.prologue==='wake') ||
        (attack&&!['basic','punch','rock'].includes(attack.kind)))return false;
+    const visible=sync();
+    if(!visible)return false;
     const airborne=p.y<GROUND-.01&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12);
     const pose=adventurerMotionFrame(walk,attack,p.vy,adventurerHitTime,time,airborne,
-      adventurerLandingTime>0,outfit.sex==='female');
-    const image=outfit.clips[pose.state]?.[pose.index];
+      adventurerLandingTime>0,visible.sex==='female');
+    const image=visible.clips[pose.state]?.[pose.index];
     if(!image)return false;
     const unit=124*scale/.85/176;
     g.save();
@@ -59,11 +134,12 @@ window.LeafFieldPreview=(()=>{
     catalog:'일반·고급 장비 14종입니다. 모험가 장비실에서 부위별로 섞어 입어 보세요.',
     ui:'브레이커 예시로 장비·스킬·스탯·퀵슬롯을 시험합니다. 실제 캐릭터에는 영향을 주지 않습니다.'
   };
-  let page=null,busy=false,origin=null,restorePause=false,reset,show;
+  let page=null,busy=false,origin=null,restorePause=false,resetButton,show;
   function status(){
     if(!show)return;
+    verify();
     const active=outfit && outfit.owner===p && outfit.slot===activeCharacterSlot && !p.job;
-    reset.hidden=!active;
+    resetButton.hidden=!active;
     show.textContent=active?'장비실 · 외형 시험 중':'장비실 · 가방 · 도감';
   }
   function switchPage(next){
@@ -95,16 +171,17 @@ window.LeafFieldPreview=(()=>{
     apply.disabled=!eligible();
     note.textContent=!apply.hidden&&apply.disabled?'필드 착용은 기본 외형의 전직 전 모험가만 지원합니다. 미리보기는 모두 이용할 수 있어요.':hints[next];
   }
-  function enter(from){
+  function enter(from,initial='starter'){
     if(dialog.open||!started||window.leafLoading||StoryEvents.active()||StoryDialogue.active()||StoryTrial.active())return;
     const lab=byId('lab-box');
     if(from==='lab'&&!lab.open)return;
     if(from==='menu'&&(!['character','inventory','skills'].includes(menuOpen)||Story.paused))return;
+    window.LeafGearUI?.cancel();
     origin=from;
     restorePause=from==='lab'?false:Story.paused;
     if(from==='lab')lab.close(); // No call to the lab's save-on-action path.
     clearHeldInputs();Story.paused=true;
-    try{dialog.showModal();switchPage('starter')}
+    try{dialog.showModal();switchPage(initial)}
     catch(err){leave();throw err}
   }
   function leave(toField=false){
@@ -121,7 +198,7 @@ window.LeafFieldPreview=(()=>{
     const frame=slot.querySelector('iframe:not([hidden])');
     const bake=frame?.contentWindow?.makeLeafOutfit;
     if(!bake){note.textContent='장비 화면을 준비하고 있어요. 잠시 뒤 다시 눌러 주세요.';return}
-    const pending={owner:p,slot:activeCharacterSlot,sex:custom.gender,clips:{}};
+    const pending={...identity(),baseline:real(),clips:{}};
     // Snapshot seven occupied slots and their grades from the same pose as the field bake.
     if(page==='starter')pending.mask=Number(frame.contentDocument?.getElementById('scene')?.dataset.gear)&16383;
     let total=0,done=false;
@@ -130,22 +207,13 @@ window.LeafFieldPreview=(()=>{
     buttons.forEach(b=>b.disabled=true);
     try{
       const enabled=await bake(pending.sex,async(id,k,height,source,cx,cy)=>{
-        if(!Object.hasOwn(frames,id)||k<0||k>=frames[id]||!Number.isInteger(k)||!height)
-          throw Error('모션의 프레임 규격을 확인하세요.');
-        const clips=pending.clips[id]??=[];
-        if(clips[k])throw Error('같은 프레임이 중복되었습니다.');
-        const factor=176/height, surface=document.createElement('canvas');
-        surface.width=Math.ceil(source.width*factor);surface.height=Math.ceil(source.height*factor);
-        const g=surface.getContext('2d');
-        g.imageSmoothingQuality='high';
-        g.drawImage(source,0,0,source.width*factor,source.height*factor);
-        clips[k]={surface,x:cx*factor,y:cy*factor};
+        buffer(pending.clips,id,k,height,source,cx,cy);
         note.textContent='필드용 외형 준비 중　'+(++total)+' / 42';
         if(total%3===0)await new Promise(resolve=>setTimeout(resolve,0));
       });
       if(!eligible()||p!==pending.owner||activeCharacterSlot!==pending.slot||custom.gender!==pending.sex||
-         (enabled&&total!==42))throw Error('캐릭터나 모션 상태가 바뀌었어요. 다시 시도하세요.');
-      outfit=enabled?pending:null;done=true;
+         pending.baseline!==real()||(enabled&&(total!==42||!complete(pending.clips))))throw Error('캐릭터나 모션 상태가 바뀌었어요. 다시 시도하세요.');
+      discard();outfit=enabled?pending:null;done=true;
     }catch(err){
       note.textContent=err.message||'장비 그림을 확인하지 못했어요. 다시 시도하세요.';
     }finally{
@@ -162,7 +230,7 @@ window.LeafFieldPreview=(()=>{
     row.innerHTML='<strong>장비 · UI</strong><button data-open></button><button data-reset hidden>필드 외형 해제</button><button data-style aria-pressed="true">새 UI 켜짐</button>';
     byId('lab-status').after(row);
     show=row.querySelector('[data-open]');show.onclick=()=>enter('lab');
-    reset=row.querySelector('[data-reset]');reset.onclick=()=>{outfit=null;status()};
+    resetButton=row.querySelector('[data-reset]');resetButton.onclick=reset;
     new MutationObserver(status).observe(panel,{attributes:true,attributeFilter:['open']});
     const theme=row.querySelector('[data-style]');
     document.documentElement.classList.add('leaf-parchment');
@@ -187,5 +255,6 @@ window.LeafFieldPreview=(()=>{
   },true);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attach,{once:true});
   else attach();
-  return Object.freeze({draw,prologue});
+  return Object.freeze({draw,prologue,eligible,snapshot,preview,reset,sync,discard,
+    sets:()=>enter('menu','sets')});
 })();

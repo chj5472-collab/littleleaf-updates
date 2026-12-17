@@ -74,3 +74,137 @@
 .leaf-parchment #quickRack .slot :is(.slot-state,.slot-rank){text-shadow:0 1px 2px #080805,0 -1px 2px #080805}
 .leaf-parchment #quickRack .slot:focus-visible,.leaf-parchment .topnav .navbutton:focus-visible{outline:2px solid #ffe8a6;outline-offset:1px}
 
+
+/* The live windows use native menu tabs and live game values. Scope these styles
+   to the additional controls; they stay legible even with the optional skin off. */
+#game #menuBackdrop .game-window:has(:is(#inventoryPanel,#characterPanel):not([hidden]) :is(.ll-board,.ll-list)){
+ width:min(96vw,850px);max-width:100%;max-height:94dvh;overflow:auto;overscroll-behavior:contain
+}
+#menuBackdrop #inventoryDetails .ll-list{display:block;max-height:none;overflow:visible}
+#menuBackdrop #characterDetails:has(.ll-board){display:block}
+.ll-shop,.ll-board,.ll-catalog,.ll-list,.ll-notice,.ll-shop-prompt{
+ color:#432811;text-shadow:none;text-align:left;font:600 14px/1.35 'Malgun Gothic',system-ui,sans-serif;
+ letter-spacing:-.03em;word-break:keep-all;box-sizing:border-box;min-width:0
+}
+:is(.ll-shop,.ll-board,.ll-list) *{box-sizing:border-box}
+.ll-board,.ll-catalog{display:grid;grid-template-columns:1fr 1.08fr;gap:10px;margin-top:8px}
+.ll-board>section,.ll-catalog>section,.ll-rack:only-child{
+ min-width:0;position:relative;display:flex;flex-direction:column;gap:8px;padding:10px;border:2px solid #703c1b;
+ border-radius:12px;background:radial-gradient(ellipse,#fff8dc,#f6e2b6 77%,#ebcd90);
+ box-shadow:inset 0 0 0 2px #fff5c3,inset 0 0 0 4px #c4944c,inset 0 0 20px #a15c2733;color:#44280f
+}
+.ll-catalog:has(>.ll-rack:only-child){grid-template-columns:1fr}
+.ll-rack:only-child{grid-column:1/-1;align-items:stretch;min-height:165px}
+.ll-empty{margin:auto;text-align:center;padding:10px;color:#714726}
+.ll-line,.ll-controls,.ll-shop-head{display:flex;align-items:center;gap:6px}
+.ll-controls{flex-wrap:wrap;margin-top:auto}
+.ll-line{min-height:36px;border-bottom:1px solid #ad783d88;padding-bottom:6px;flex-wrap:wrap}
+.ll-line strong{font-size:16px;overflow-wrap:anywhere;color:#40230d}
+.ll-line span{font-size:12px;margin-left:auto;color:#7d4a20}
+.ll-icon{display:inline-block;flex:0 0 auto;width:32px;height:32px;vertical-align:middle;
+ background-image:url("icons.webp");background-size:700% 300%;background-repeat:no-repeat;border-radius:6px}
+:is(.ll-shop,.ll-board,.ll-list) button:is(.ll-button,.ll-cell,.ll-piece,.ll-spot),button.ll-shop-prompt{
+ margin:0;min-height:36px;min-width:0;height:auto;line-height:1.3;cursor:pointer;
+ font:700 14px/1.3 'Malgun Gothic',system-ui,sans-serif;letter-spacing:-.035em;
+ color:#4a2a12;text-shadow:none;background:linear-gradient(#fff4cc,#f3d69b);border:1px solid #a0662f;
+ border-radius:7px;box-shadow:inset 0 0 0 1px #fff2b9,0 1px 1px #623c1f44;touch-action:manipulation
+}
+:is(.ll-shop,.ll-board,.ll-list) button.ll-button{padding:7px 10px;flex:1;white-space:nowrap}
+:is(.ll-shop,.ll-board,.ll-list) button.ll-main,.ll-controls button.ll-button[aria-pressed=true],button.ll-shop-prompt{
+ color:#fff2c2;background:linear-gradient(#31714d,#143b2e);border-color:#523112;
+ box-shadow:inset 0 0 0 1px #ebbd63,inset 0 0 0 3px #184229,0 2px 2px #321a0c55
+}
+:is(.ll-board,.ll-list,.ll-shop) button:disabled{opacity:.6;cursor:default}
+:is(.ll-board,.ll-list,.ll-shop) button:is(:hover,:focus-visible):enabled,.ll-shop-prompt:focus-visible{outline:2px solid #e49b29;outline-offset:1px}
+.ll-vista{position:relative;isolation:isolate;min-height:274px;flex:1;border:2px solid #76491e;
+ background:linear-gradient(#133b2924,transparent 40%,#142c1518),url("vista.webp") center/cover;border-radius:9px;
+ box-shadow:inset 0 0 0 2px #ffe29c,inset 0 0 26px #2b1c0d4d;overflow:hidden}
+.ll-vista:before{content:"";position:absolute;width:37%;height:8%;left:31.5%;bottom:10%;background:#381d1360;border-radius:50%}
+.ll-vista .ll-hero{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(90%,282px);height:auto;pointer-events:none}
+.ll-board .ll-vista button.ll-spot{position:absolute;width:54px;display:grid;place-items:center;
+ padding:3px;min-height:52px;background:#fff0cce8;box-shadow:0 2px 2px #30130060,inset 0 0 0 2px #d3a05c}
+.ll-spot small{font-size:11px}
+.ll-spot:has(.ll-icon) .ll-icon{width:30px;height:30px}
+.ll-spot:not(:has(.ll-icon)):before{content:"＋";color:#a86928;font-size:17px}
+.ll-spot:is([data-part="1"],[data-part="2"],[data-part="3"]){left:6px}
+.ll-spot:is([data-part="0"],[data-part="4"],[data-part="5"]){right:6px}
+.ll-spot:is([data-part="0"],[data-part="1"]){top:6px}
+.ll-spot:is([data-part="4"],[data-part="2"]){top:calc(50% - 27px)}
+.ll-spot:is([data-part="3"],[data-part="5"]){bottom:6px}
+.ll-board .ll-vista button.ll-spot[data-part="6"]{left:calc(50% - 39px);bottom:4px;min-height:30px;width:78px;display:flex;justify-content:center;align-items:center;gap:5px}
+.ll-spot[data-part="6"] .ll-icon{width:22px;height:22px}
+.ll-pieces{display:grid;gap:4px;flex:1}
+.ll-board .ll-pieces button.ll-piece{padding:3px 8px 3px 4px;display:grid;grid-template-columns:32px 32px minmax(0,1fr) auto;
+ text-align:left;align-items:center;gap:5px;min-height:40px}
+.ll-piece small,.ll-cell small,.ll-compare small{font-size:12px;color:#754423}
+.ll-piece span{font-size:12px;color:#70411c}
+.ll-board button.ll-piece[aria-pressed=true],.ll-catalog button.ll-cell[aria-pressed=true]{
+ background:#e2efcb;box-shadow:inset 0 0 0 2px #608447;border-color:#345331;color:#19432b
+}
+.ll-piece[aria-pressed=true] span{color:#245633}
+.ll-notice,.ll-progress,.ll-training{margin:6px 0 0;border-radius:6px;padding:7px 10px;background:#fff1c9;color:#603b1a;font-size:13px}
+.ll-progress,.ll-training{background:#28543c;color:#fff0b9}
+.ll-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-content:start;max-height:min(408px,56vh);overflow-y:auto;padding:3px}
+.ll-catalog .ll-grid button.ll-cell{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 1px;gap:3px}
+.ll-cell .ll-icon{width:clamp(38px,5.1vw,54px);height:auto;aspect-ratio:1}
+.ll-locked .ll-icon{filter:saturate(.42);opacity:.8}
+.ll-item .ll-line .ll-icon{width:42px;height:42px}
+.ll-compare{display:grid;gap:6px;color:#64421f;line-height:1.5;font-size:14px}
+.ll-compare strong{color:#24492c}
+.ll-compare span{border-bottom:1px dotted #85572777;padding:3px 0}
+button.ll-shop-prompt:not([hidden]){position:fixed;z-index:396;left:50%;transform:translateX(-50%);top:23%;padding:9px 16px;font-size:16px;white-space:nowrap}
+button.ll-shop-prompt[hidden],body:has(#game[inert],#menuBackdrop:not([hidden]),dialog[open]) .ll-shop-prompt,body.ls-playing .ll-shop-prompt,body.leaf-reading .ll-shop-prompt,body.trying-job .ll-shop-prompt{display:none!important}
+dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-height:94dvh;margin:auto;padding:12px;
+ overflow:auto;overscroll-behavior:contain;border:3px solid #40200f;border-radius:16px;
+ background:linear-gradient(#965830,#61351c);box-shadow:inset 0 0 0 2px #ffe399,inset 0 0 0 4px #673212,0 8px 34px #16060088}
+.ll-shop::backdrop{background:#101e1999}
+.ll-shop-head{position:sticky;top:-10px;z-index:3;padding:6px 10px 6px 18px;background:linear-gradient(90deg,#153d30,#31724f,#153d30);
+ color:#ffe9a2;border:2px solid #d9ad55;border-radius:9px;justify-content:space-between;font-size:19px}
+.ll-shop .ll-shop-head button.ll-button{flex:none}
+.ll-vista.ll-shop-view{min-height:183px}
+.ll-shop-view .ll-hero{width:202px;bottom:0}
+.ll-shop-view:before{bottom:3%}
+.ll-shop .ll-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ll-shop .ll-grid .ll-icon{width:min(8vw,76px)}
+/* The skill and stat menus keep their native buttons, hotkeys and availability checks. */
+.leaf-parchment :is(#skillsPanel,#characterPanel) :is(.skill-meta,.rank-label,.gear-row small){color:#73481f;text-shadow:none}
+.leaf-parchment #menuBackdrop :is(#skillsPanel,#characterPanel) .invest-button:disabled{background:#e3d0ac;color:#6d5034;border:1px solid #b09159;text-shadow:none;opacity:1}
+.leaf-parchment #menuBackdrop .skill-card>img{border:2px solid #96541d;border-radius:9px;box-shadow:0 1px 2px #52280d66,inset 0 0 0 2px #f4d782}
+.leaf-parchment #menuBackdrop .skill-card:is(:hover,:focus-within){border-color:#476934;box-shadow:inset 0 0 0 2px #759553}
+.leaf-parchment #menuBackdrop :is(.skill-overview,.stat-board-header){border:1px solid #ae793a;border-radius:8px;color:#563110;text-shadow:none}
+.leaf-parchment #menuBackdrop :is(.skill-overview,.stat-board-header,.stat-allocation strong):before{
+ content:"";display:inline-block;background:url("icons.webp") 0 100% /700% 300%;height:24px;width:24px;margin-right:6px;flex:none;vertical-align:middle}
+.leaf-parchment #menuBackdrop .skill-overview:before{background-position:16.6667% 100%}
+.leaf-parchment #menuBackdrop .stat-allocation:nth-of-type(1) strong:before{background-position:33.3333% 100%}
+.leaf-parchment #menuBackdrop .stat-allocation:nth-of-type(2) strong:before{background-position:50% 100%}
+.leaf-parchment #menuBackdrop .stat-allocation:nth-of-type(3) strong:before{background-position:16.6667% 100%}
+.leaf-parchment #menuBackdrop .stat-allocation:nth-of-type(4) strong:before{background-position:66.6667% 100%}
+.leaf-parchment #menuBackdrop .stat-board-header h3{color:#563110;margin:0 auto 0 0}
+.leaf-parchment #game #xpTrack{border-color:#dca34f;background:#25190e;box-shadow:inset 0 0 0 1px #75481d}
+.leaf-parchment #game #xpFill{background:linear-gradient(#e5f883,#95c450 48%,#588031)}
+.leaf-parchment #game #xpLabel{color:#fffbd1;text-shadow:1px 1px 2px #231302}
+.leaf-parchment #quickRack .slot.locked{border-color:#856448;background:#392d29}
+.leaf-parchment #quickRack .slot:not(.locked):has(.slot-state:not(:empty)){border-color:#ffeab2}
+.leaf-parchment #quickRack .slot:not(.locked) .slot-state:not(:empty){color:#fff4cf;background:#15251ab8;border-radius:4px}
+.leaf-parchment #game #touchSkillList button{background:var(--ll-pine);color:#fff1be;border:1px solid #b68746}
+@media(max-width:690px){
+ .ll-board,.ll-catalog{grid-template-columns:minmax(0,1fr);gap:7px}
+ .ll-vista{min-height:215px}.ll-vista .ll-hero{width:min(82%,218px);bottom:9%}
+ .ll-grid,.ll-shop .ll-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-height:220px}
+ .ll-shop .ll-grid .ll-icon,.ll-grid .ll-icon{width:min(10vw,50px)}
+ .ll-grid .ll-cell small{font-size:10px}
+ .ll-controls{gap:4px}
+ .ll-line strong{font-size:14px}
+ .ll-shop-head{font-size:16px}
+ .ll-shop .ll-shop-view{min-height:140px}
+ .ll-shop-view .ll-hero{width:149px;bottom:0}
+ .ll-board .ll-pieces button.ll-piece{font-size:13px;grid-template-columns:30px 27px minmax(0,1fr) auto}
+ #game #menuBackdrop .game-window:has(> :is(#inventoryPanel,#characterPanel):not([hidden])){padding:9px}
+ #menuBackdrop :is(#inventoryDetails,.character-tabs) .skill-tab{font-size:13px;padding-inline:6px}
+ #menuBackdrop #inventoryDetails .skill-tabs{display:flex;flex-wrap:wrap}
+}
+@media(max-width:420px){
+ .ll-grid,.ll-shop .ll-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ :is(.ll-board,.ll-list,.ll-shop) .ll-controls button.ll-button{font-size:12px;padding-inline:5px}
+ .ll-board .ll-pieces button.ll-piece{font-size:12px;padding-inline:3px;gap:3px}
+}
