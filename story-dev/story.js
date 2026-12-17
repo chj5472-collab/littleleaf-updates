@@ -249,11 +249,41 @@ const Story=(()=>{
   const goal=q.id==='grass'?'기본 공격으로 처치':q.goal==='돌'?'돌 던지기로 처치':q.goal;
   return goal+' · '+(keyName(bindings[k])||'퀵슬롯')+'  '+a.count+' / '+q.total
  }
+ function finished(){return get()?.id==='gate'&&get().status==='done'}
+ function routeBoard(map){
+  if(!finished())return false;
+  const gate=p.map===JOB_GATE;
+  if(!gate&&(!map.room||!map.job||ROUTES[map.job]!==p.map))return false;
+  const down=keyName(bindings.dropThrough)||'↓',talk=keyName(bindings.talk)||'대화';
+  let title,guide,step;
+  if(gate){
+   title=p.job?'수련장으로':'첫 직업 선택';
+   step=1;
+   const portal=p.job==='water'?'벚꽃 포탈':'파란 포탈';
+   guide=portal+' 앞에서 '+down+(p.job?' · 교관 방으로':' · 직업 둘러보기')+'\n왼쪽 포탈 · 모닥불 야영지';
+  }else if(!p.job){
+   title='교관과 대화하기';step=2;
+   guide=MENTORS[map.job].name+' 가까이에서 '+talk+' · 전직 상담\n다른 직업은 왼쪽 포탈로 돌아가서 선택';
+  }else if(p.job===map.job){
+   const field=MAPS[ROUTE_FIELDS[map.job]?.[0]];
+   if(!field)return false;
+   title='첫 수련장으로';step=3;guide='오른쪽 포탈에서 '+down+' · '+field.name;
+  }else return false;
+  const b=$('questPanel'),mode='route-'+step;
+  b.hidden=false;
+  if(b.dataset.ready!==mode){b.dataset.ready=mode;b.open=true}
+  $('questTitle').textContent=title;$('count').textContent=step+' / 3';
+  $('questText').textContent=guide;
+  $('questProgress').max=3;$('questProgress').value=step;
+  return true;
+ }
  function board(){
   const b=$('questPanel'),q=current();b.hidden=!q;if(!q)return;
   if(b.dataset.ready!=='story'){b.open=true;b.dataset.ready='story'}
   $('questTitle').textContent=q.title;$('count').textContent=get().status==='done'?'완료':(stages.indexOf(q)+1)+' / '+stages.length;
-  $('questText').textContent=instruction()
+  $('questText').textContent=instruction();
+  $('questProgress').max=stages.length;
+  $('questProgress').value=finished()?stages.length:stages.indexOf(q)
  }
  function scenery(){
   if(MAPS[p.map].yard)return ElinaYard.garden(ctx,performance.now()*.001,p,Math.floor(cam/2)*2);
@@ -364,7 +394,7 @@ const Story=(()=>{
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {lesson,practice,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {finished,routeBoard,lesson,practice,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

@@ -72,7 +72,7 @@
   [
     "game.js",
     "function previousMapIndex(){",
-    "function previousMapIndex(){\n if(Story.here())return;"
+    "function previousMapIndex(){\n if(Story.here())return;\n if(p.map===JOB_GATE&&Story.finished())return Story.ids.camp;"
   ],
   [
     "game.js",
@@ -107,7 +107,7 @@
   [
     "game.js",
     "function renderQuestBoard(map){",
-    "function renderQuestBoard(map){\n if(Story.here())return Story.board();"
+    "function renderQuestBoard(map){\n if(Story.here())return Story.board();\n if(Story.routeBoard(map))return;"
   ],
   [
     "game.js",

@@ -123,3 +123,58 @@ test('crystal reveal survives reload, skips safely and cannot pay twice',async()
   assert.equal(s.current().id,'gate');assert.equal(s.exit(),s.ids.camp);
  }
 });
+test('completed camp links to the crossroads and the original mentor rooms across reloads',()=>{
+ const c=game(),s=c.s,ui={};
+ Object.assign(c,{Story:s,ROUTES:{},ROUTE_FIELDS:{},MENTORS:{},bindings:{talk:'E',dropThrough:'S'},
+  $:id=>ui[id]??={dataset:{}},inAdvancementRoom:()=>false,KING_COURT:201,KING_LOBBY:202,
+  kingFight:null,PORTAL_X:430,closeMenu(){c.menuOpen=false},openMenu(name){c.menuOpen=name},fighterImage(){}});
+ c.MAPS[c.JOB_GATE]={name:'갈림길',width:1400,min:10};
+ for(const job of ['warrior','mage','archer','fighter']){
+  c.MENTORS[job]={name:job+'교관'};
+  c.ROUTES[job]=c.MAPS.push({room:true,job,name:job,width:2450,min:10})-1;
+  c.ROUTE_FIELDS[job]=[c.MAPS.push({job,name:job+'수련장',min:10,width:4000})-1];
+ }
+ s.jump('gate');assert(!s.finished());assert(!s.routeBoard(c.MAPS[c.JOB_GATE]));
+ s.accept();s.complete();const receipt=JSON.stringify(c.p.story.history);
+ assert(s.finished());s.board();assert.equal(ui.questProgress.value,24);assert.equal(s.exit(),c.JOB_GATE);
+ c.loadMap(c.JOB_GATE);c.reload();assert.equal(c.p.map,c.JOB_GATE);
+ assert(s.routeBoard(c.MAPS[c.p.map]));assert.match(ui.questText.textContent,/S/);
+ for(const job of Object.keys(c.ROUTES)){
+  c.p.job=null;c.loadMap(c.ROUTES[job]);c.reload();
+  assert.equal(c.p.map,c.ROUTES[job]);assert(s.routeBoard(c.MAPS[c.p.map]));
+  assert.match(ui.questText.textContent,/교관 가까이에서 E/);
+  c.p.job=job;c.reload();assert(s.routeBoard(c.MAPS[c.p.map]));
+  assert(ui.questText.textContent.includes(job+'수련장'));
+  c.loadMap(c.ROUTE_FIELDS[job][0]);c.reload();
+  assert(!s.routeBoard(c.MAPS[c.p.map]));assert.equal(c.p.map,c.ROUTE_FIELDS[job][0]);
+  assert.equal(JSON.stringify(c.p.story.history),receipt);assert.equal(c.p.coins,50);
+ }
+});
+const gameRoot=process.env.LEAF_TEST_DIST;
+test('patched portal functions support the round trip and keep the old route for other saves',{skip:!gameRoot},()=>{
+ const c=game(),s=c.s;
+ const path=require('node:path');
+ let src=fs.readFileSync(path.join(gameRoot,'game.js'),'utf8');
+ for(const [file,from,to] of require('./rules.json'))if(file==='game.js'){
+  assert.equal(src.split(from).length,2,from);src=src.replace(from,()=>to);
+ }
+ const functions=['previousMapIndex','nextMapIndex','interactPortal','travelPortal','enterJobRoute'].map(name=>{
+  const i=src.indexOf('function '+name+'(');assert(i>=0);return src.slice(i,src.indexOf('\n}',i)+2)
+ });
+ Object.assign(c,{Story:s,StoryPrologue:c.pro,ROUTES:{},ROUTE_FIELDS:{},inAdvancementRoom:()=>false,
+  KING_COURT:201,KING_LOBBY:202,kingFight:null,PORTAL_X:430,
+  closeMenu(){c.menuOpen=false},openMenu(name){c.menuOpen=name},fighterImage(){}});
+ vm.runInNewContext(functions.join('\n'),c);
+ c.MAPS[c.JOB_GATE]={name:'갈림길',width:1400,min:10};
+ c.p.map=c.JOB_GATE;assert.equal(c.previousMapIndex(),2);
+ s.jump('gate');s.accept();s.complete();
+ for(const job of ['warrior','mage','archer','fighter']){
+  c.ROUTES[job]=c.MAPS.push({room:true,job,name:job,width:2450,min:10})-1;
+  c.p.x=c.WORLD-150;assert(c.travelPortal());assert.equal(c.p.map,c.JOB_GATE);
+  c.p.x=430;assert(c.travelPortal());assert.equal(c.menuOpen,'portal');
+  assert(c.enterJobRoute(job));assert.equal(c.p.map,c.ROUTES[job]);assert(!c.p.job);
+  c.p.x=90;assert(c.travelPortal());assert.equal(c.p.map,c.JOB_GATE);
+  c.p.x=90;assert(c.travelPortal());assert.equal(c.p.map,s.ids.camp);
+  c.reload();assert.equal(c.p.map,s.ids.camp);assert.equal(c.p.coins,50);
+ }
+});
