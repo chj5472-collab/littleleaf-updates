@@ -1,0 +1,89 @@
+'use strict';
+// Actors use world-space foot positions. Only the cue and the final mark survive a save.
+const StoryActors=(()=>{
+ const archer=new Image();
+ archer.src='assets/npcs/mentor-archer.webp';
+ let active=null;
+ const clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
+ function imageFor(name){
+  if(name==='엘리나')return StoryField.elina();
+  if(name==='로빈'&&archer.naturalWidth)return archer;
+  return STARTER_NPCS[['루미','미아'].includes(name)?0:name==='레온'?2:1].image;
+ }
+ function sprite(name,x,dir,speed=0,travel=0,opacity=1){
+  const art=imageFor(name),running=speed>300,moving=speed>0;
+  const phase=travel*Math.PI/(running?66:39),lift=moving?Math.abs(Math.sin(phase)):0;
+  const h=name==='로빈'?117:122;
+  ctx.save();ctx.globalAlpha*=opacity;
+  ellipse(ctx,x,GROUND-1,23-lift*3,4,'#241e2559');
+  if(running){
+   for(let i=0;i<5;i++){
+    const u=(travel/85+i*.21)%1;
+    ctx.globalAlpha=opacity*(1-u)*.56;
+    ellipse(ctx,x-dir*(10+u*62),GROUND-3-u*(10+i*4),2+u*6,2+u*3,'#e7c990');
+   }
+   ctx.globalAlpha=opacity;
+  }
+  ctx.translate(Math.round(x),GROUND-Math.round(lift*(running?6:2)));
+  ctx.scale(dir,1);
+  if(moving)ctx.rotate(running?.105:.033);
+  if(art?.naturalWidth){
+   const w=name==='엘리나'?46.5:h*art.naturalWidth/art.naturalHeight;
+   if(name==='엘리나')ctx.scale(-1,1);
+   const left=name==='엘리나'?-20:-w/2;
+   if(!moving)ctx.drawImage(art,left,-h,w,h);
+   else{
+    // Temporary gait for the existing field portraits until the motion sheets arrive.
+    const split=Math.round(art.naturalHeight*.79),leg=h*(1-split/art.naturalHeight);
+    ctx.drawImage(art,0,0,art.naturalWidth,split,left,-h,w,h-leg+.5);
+    for(const sign of [-1,1]){
+     const half=art.naturalWidth/2,side=sign===1?1:0;
+     ctx.save();ctx.translate(left+w*(side+.5)/2,-leg);
+     ctx.rotate(sign*Math.sin(phase)*(running?.55:.26));
+     ctx.drawImage(art,side*half,split,half,art.naturalHeight-split,-w/4,-1,w/2,leg+1);
+     ctx.restore();
+    }
+   }
+  }else block(ctx,-18,-106,36,106,'#725a50');
+  ctx.restore();
+ }
+ function draw(){
+  if(!active||active.state!==p.story||active.map!==p.map)return false;
+  const a=active;
+  sprite(a.name,a.x,a.dir,a.speed,a.distance,a.alpha);
+  return true
+ }
+ function tick(){
+  const state=p.story,cue=state?.actorCue;
+  if(!cue||active||Story.paused||!started||menuOpen||window.leafLoading||action||p.vy||p.y!==GROUND)return;
+  const place=MAPS[p.map].storyId;
+  const arrive=cue==='alarm'||cue==='rescue';
+  if(place!==(cue==='rescue'?'wind':'flowers'))return;
+  const name=cue==='home'?'엘리나':cue==='rescue'?'레온':'로빈';
+  const sprint=name==='로빈';
+  const side=p.x>=W*.45?-1:1;
+  const direction=arrive?-side:-1;
+  const end=arrive?clamp(p.x+side*112,64,WORLD-64):Math.max(4,cam-65);
+  const start=arrive?clamp(p.x+side*(sprint?710:442),4,WORLD-4):
+      clamp(state.actorFrom??(p.x-95),58,WORLD-58);
+  const speed=sprint?465:175;
+  const a=active={map:p.map,state,name,x:start,dir:direction,speed:0,distance:0,alpha:arrive?0:1};
+  const steps=[{type:'face',dir:arrive?side:-1},{type:'wait',ms:210},
+   {type:'actor',ms:Math.max(430,Math.abs(end-start)/speed*1000),update(t){
+    const u=arrive?1-Math.pow(1-t,1.3):t*t*(2-t);
+    a.x=start+(end-start)*u;a.distance=Math.abs(a.x-start);a.speed=t<1?speed:0;
+    a.alpha=arrive?Math.min(1,t*6):Math.min(1,(1-t)*5);
+   }},{type:'wait',ms:arrive?380:100}];
+  StoryEvents.play(steps).then(result=>{
+   if(active!==a)return;
+   active=null;
+   if(state!==p.story||p.map!==a.map||!['complete','skip'].includes(result))return;
+   delete state.actorCue;delete state.actorFrom;
+   if(arrive)state.actorX=end;
+   else {delete state.actorPlace;delete state.actorPlayerX}
+   save();hud();
+   if(arrive&&Story.match()&&state.status==='ready')Story.converse();
+  })
+ }
+ return {draw,tick,sprite};
+})();

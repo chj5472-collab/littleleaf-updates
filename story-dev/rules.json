@@ -7,7 +7,7 @@
   [
     "index.html",
     "</html>",
-    "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><link rel=\"stylesheet\" href=\"events/story.css\"><script src=\"events/sequence.js\"></script><script src=\"events/tutorial.js\"></script><script src=\"lab.js\"></script></html>"
+    "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><link rel=\"stylesheet\" href=\"events/story.css\"><script src=\"events/sequence.js\"></script><script src=\"events/tutorial.js\"></script><script src=\"events/actors.js\"></script><script src=\"lab.js\"></script></html>"
   ],
   [
     "title-screen.js",
@@ -232,12 +232,12 @@
   [
     "game.js",
     "if(flashRemaining>0||action||p.vx||p.vy||",
-    "if(((currentMap.interior||currentMap.yard)&&!mobs.length)||flashRemaining>0||action||p.vx||p.vy||"
+    "if(Story.paused||((currentMap.interior||currentMap.yard)&&!mobs.length)||flashRemaining>0||action||p.vx||p.vy||"
   ],
   [
     "game.js",
     "  draw(); Story.debug();",
-    "  StoryPrologue.tick(); draw(); Story.debug(); StoryTutorial.frame();"
+    "  StoryPrologue.tick(); StoryActors.tick(); draw(); Story.debug(); StoryTutorial.frame();"
   ],
   [
     "game.js",

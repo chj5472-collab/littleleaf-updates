@@ -62,6 +62,7 @@ const StoryEvents=(()=>{
    r.ms+=dt;
    const t=Math.min(1,r.ms/(s.ms||1)),u=ease(t);
    switch(s.type){
+    case 'actor':s.update(t);break;
     case 'fade':black.style.opacity=r.fade+(s.opacity-r.fade)*u;break;
     case 'focus':{
      const from=r.fromFocus;
@@ -90,10 +91,11 @@ const StoryEvents=(()=>{
   if(run||Story.paused||!started||!Story.here()||menuOpen||window.leafLoading||action||Math.abs(p.vy)>.01)return Promise.resolve('busy');
   if(!Array.isArray(steps)||!steps.length||steps.length>120)throw Error('연출 단계 수를 확인하세요.');
   for(const s of steps){
-   if(!['walk','focus','say','face','fade','wait','leaf'].includes(s.type)||
+   if(!['walk','focus','say','face','fade','wait','leaf','actor'].includes(s.type)||
       (!['say','face'].includes(s.type)&&!(Number.isFinite(s.ms)&&s.ms>0))||
       (['walk','focus','leaf'].includes(s.type)&&!(Number.isFinite(s.x)&&s.x>=0&&s.x<=WORLD))||
       (s.type==='walk'&&(p.y!==GROUND||s.x<32||s.x>WORLD-32))||
+      (s.type==='actor'&&typeof s.update!=='function')||
       (s.type==='face'&&![1,-1].includes(s.dir))||
       (s.type==='fade'&&![0,1].includes(s.opacity))||
       (s.type==='focus'&&s.zoom!=null&&!(s.zoom>=1&&s.zoom<=2)))throw Error('연출 단계 오류 '+s.type);

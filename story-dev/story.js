@@ -81,6 +81,7 @@ const Story=(()=>{
   if(!showNpc||!match()||get().status==='done')return null;
   const shop=MAPS[p.map].shop;
   if(npcX==null&&soloLabel()&&current().id==='flower')return 1398;
+  if(npcX==null&&Number.isFinite(get().actorX))return get().actorX;
   if(npcX==null&&current().id==='alarm')return 1510;
   return npcX??(current().npc==='던컨'&&shop?.target==='duncan'?shop.x-230:480)
  }
@@ -101,11 +102,21 @@ const Story=(()=>{
  function arrive(){
   if(get())get().place=locations()||null;
   npcX=null;showNpc=true;
-  if(here()){populate();StoryPrologue.arrive()}
+  if(here()){
+   populate();StoryPrologue.arrive();
+   const a=get();
+   if(a?.actorPlace===locations()&&Number.isFinite(a.actorPlayerX)){
+    p.x=Math.min(WORLD-32,Math.max(32,a.actorPlayerX));p.y=GROUND;
+    if(Number.isFinite(a.actorX))p.dir=a.actorX<p.x?-1:1;
+    cam=cameraForPlayer()
+   }
+  }
  }
  function accept(quiet=false){
   if(!match()||get().status!=='ready')return;
-  const q=current();get().status='active';
+  const q=current();
+  if(quiet&&q.id==='flower')Object.assign(get(),{actorCue:'home',actorFrom:marker(),actorPlace:locations(),actorPlayerX:p.x});
+  get().status='active';
   if(q.goal==='돌'&&!p.skills.rock){
    if(!skillPoints()&&p.level<10){p.level++;p.xp=0}
    p.skills.rock=1;learnedQuickSkill('rock');
@@ -129,8 +140,14 @@ const Story=(()=>{
   const grant=!force&&!history[q.id]?reward(q):null;
   if(grant)history[q.id]={xp:grant.xp,coins:grant.coins};
   if(q.goal==='별꽃'||q.goal==='검은 잎')a.items=[...new Set([...a.items,q.goal])];
+  const from=marker();
   if(next)p.story={...state(next,a.items),place:locations(),history};
   else {a.status='done';a.history=history}
+  if(!force&&next){
+   if(q.id==='flower'||q.id==='rage')p.story.actorCue=next.id;
+   if(q.id==='alarm')Object.assign(p.story,{actorCue:'leave',actorFrom:from});
+  }
+  if(p.story.actorCue)Object.assign(p.story,{actorPlace:locations(),actorPlayerX:p.x});
   if(a.loss||q.id==='farewell')p.story.loss=true;
   mobs=mobs.filter(m=>!m.storyMob);
   // gainXP saves, so advance the quest and post the coin receipt first.
@@ -141,7 +158,7 @@ const Story=(()=>{
   // Older saves, stage jumps and forced progression may lack previous XP.
   if(next&&p.level<next.lv){p.level=next.lv;p.xp=0;p.hp=maxHP();p.mp=maxMP()}
   save();hud();
-  if(grant){if(!['alarm','farewell','ash','rage'].includes(q.id))StoryRewards.show(q,grant)}
+  if(grant){if(!['flower','alarm','farewell','ash','rage'].includes(q.id))StoryRewards.show(q,grant)}
   else hint(force?'강제 완료 · 보상 없음':'이미 받은 보상입니다.')
  }
  function restart(){
@@ -185,8 +202,9 @@ const Story=(()=>{
    if(replay||get()!==a||!match())return;
    if(mode==='offer'){
     accept(true);
-    if(q.total===0)complete();else hint(instruction())
+    if(q.total===0)complete();else if(!a.actorCue)hint(instruction())
    }else if(mode==='report')complete();
+   if(p.story?.actorCue)StoryActors.tick();
   },instruction())
  }
  function instruction(){
@@ -236,7 +254,9 @@ const Story=(()=>{
     ctx.beginPath();ctx.moveTo(-18,6);ctx.lineTo(7,-3);ctx.stroke();ctx.restore()
    }
   }
-  if(marker()!=null&&soloLabel()){
+  if(StoryActors.draw()){
+   // The moving actor replaces the standing quest sprite for this shot.
+  }else if(marker()!=null&&soloLabel()){
    if(!StoryDialogue.active()&&(get().status==='ready'||get().count>=current().total)){
     const x=marker();
     round(ctx,x-91,GROUND-155,182,33,9,'#182e31ec');
@@ -244,16 +264,11 @@ const Story=(()=>{
    }
   }else if(marker()!=null){
    let q=current(),x=marker();
-   const art=STARTER_NPCS[['루미','미아'].includes(q.npc)?0:q.npc==='레온'?2:1].image;
-   if(q.npc==='엘리나')StoryField.drawElina(ctx,x,GROUND,p.x,time);
-   else if(art?.naturalWidth){
-    const h=122+Math.sin(time*2)*1.6,w=122*art.naturalWidth/art.naturalHeight;
-    ctx.save();
-    if(interior&&p.x<x){ctx.translate(x*2,0);ctx.scale(-1,1)}
-    ctx.drawImage(art,x-w/2,GROUND-h,w,h);
-    ctx.restore()
+   if(q.id==='heal'){
+    const guest=x+(p.x<x?105:-105);
+    StoryActors.sprite('엘리나',guest,guest>x?-1:1);
    }
-   else block(ctx,x-18,GROUND-106,36,106,'#725a50');
+   StoryActors.sprite(q.npc,x,p.x<x?-1:1);
    if(!StoryDialogue.active()){
    const mark=get().status==='ready'?'!':'?';
    if(interior){

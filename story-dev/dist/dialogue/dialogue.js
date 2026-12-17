@@ -60,6 +60,8 @@ const StoryDialogue=(()=>{
     "그럼 뒤에 계신 분한테도 부탁해야겠는데?",
     "~…어디 봐.",
     "@아주머니…",
+    {speaker:'엘리나',line:'미아야, 우리 애 손에 흉이 남진 않겠니?'},
+    {speaker:'미아',line:'얕게 긁혔어요. 아주머니, 조금만 비켜 주실래요?\n제가 손을 좀 봐야 해서요.'},
     "우선 이 물약부터 마셔 볼래?\n상처가 아물면 붕대를 감아 줄게."
   ],
   knife:[
@@ -201,15 +203,16 @@ const StoryDialogue=(()=>{
   timer=setTimeout(type,/[.?!…]/.test(c)?108:32);
  }
  function show(){
-  const phrase=job.lines[index],hero=phrase.startsWith('@')||job.q.npc==='모험가';
-  const speaker=phrase.startsWith('~')?'엘리나':job.q.npc;
+  const entry=job.lines[index],phrase=typeof entry==='string'?entry:entry.line;
+  const speaker=entry.speaker??(phrase.startsWith('~')?'엘리나':job.q.npc);
+  const hero=phrase.startsWith('@')||speaker==='모험가';
   full=phrase.replace(/^[@~]/,'');cursor=0;
   name.textContent=hero?custom.name:speaker;
   card.classList.toggle('ld-right',hero);
   const elina=speaker==='엘리나',slot=hero?Number(custom.gender==='female'):elina?Number(job.q.id==='farewell'):villagers.indexOf(speaker);
   const sheet=hero?'adventurers':elina?'elina':'villagers',columns=sheet==='villagers'?3:2;
   // Elina checks on the dreamer before smiling again as she offers bread.
-  const care=sheet==='elina'&&((job.q.id==='dream'&&index<job.lines.length-1)||(job.q.id==='heal'&&index<4));
+  const care=sheet==='elina'&&((job.q.id==='dream'&&index<job.lines.length-1)||(job.q.id==='heal'&&(job.mode==='offer'||index<4)));
   const key=care?'elina-care':sheet+slot;
   if(portrait.dataset.face!==key){
    portrait.dataset.face=key;
@@ -243,7 +246,7 @@ const StoryDialogue=(()=>{
     '@하늘을 다 덮을 만큼 커다란 나무였어요.\n끝이 둘로 갈라진 잎이 손에 닿자마자 눈이 떠졌어요.',
     ...story.dream.slice(3)
    ]:story[q.id]||[q.line];
-  job={q,lines,choice,finish};index=0;
+  job={q,lines,choice,finish,mode};index=0;
   clearHeldInputs();Story.paused=true;document.body.classList.add('leaf-reading');
   box.showModal();show()
  }
