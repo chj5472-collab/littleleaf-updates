@@ -30,7 +30,7 @@ const Story=(()=>{
  ['try','trial',8,'너에게 어울리는 길','레온','어느 길이 네게 맞을지 천천히 생각해 봐라.'],
  ['test','crystal',9,'마지막 시험','레온','수정방울을 따돌리고 동굴 안으로 들어가자.','처치',3],
  ['boss','cave',9,'타락한 수정방울','레온','저 기운… 검은 잎새다. 녀석을 쓰러뜨려라!','처치',1],
- ['gate','camp',10,'새로운 시작','레온','이제 전직할 수 있다. 오른쪽 출구에서 갈림길로 가거라. 언젠가 다시 지키고 싶은 것이 생길 테니까.']
+ ['gate','camp',10,'새로운 시작','레온','이제 전직할 수 있다. 포탈 앞에서 갈림길로 가거라. 언젠가 다시 지키고 싶은 것이 생길 테니까.']
  ].map(([id,place,lv,title,npc,line,goal='',total=0])=>({id,place,lv,title,npc,line,goal,total}));
  const ids={},get=()=>p.story,here=()=>!!MAPS[p.map]?.storyId,current=()=>stages.find(q=>q.id===get()?.id);
  const locations=()=>MAPS[p.map].storyId;
@@ -105,11 +105,11 @@ const Story=(()=>{
   if(!match()||!q||a.status==='done'||(!force&&(a.status!=='active'||a.count<q.total)))return;
   if(q.goal==='별꽃'||q.goal==='검은 잎')a.items=[...new Set([...a.items,q.goal])];
   const next=stages[stages.indexOf(q)+1];
-  if(!next){a.status='done';save();hud();hint('오른쪽 포탈로 이동해 1차 전직을 시작하세요.');return}
+  if(!next){a.status='done';save();hud();hint('1차 전직을 시작할 수 있어요.');return}
   if(p.level<next.lv){p.level=next.lv;p.xp=0;p.hp=maxHP();p.mp=maxMP();leafSound.play('portal')}
   p.story={...state(next,a.items),place:locations()};mobs=mobs.filter(m=>!m.storyMob);
   if(q.id==='farewell')p.story.loss=true;
-  save();hud();hint(match()?next.npc+'에게 말을 걸어 주세요.':MAPS[ids[next.place]].name+' · 오른쪽 출구로 이동하세요.')
+  save();hud();hint(match()?next.npc+'에게 말을 걸어 주세요.':MAPS[ids[next.place]].name)
  }
  function target(){
   let a=get(),q=current();
@@ -131,7 +131,7 @@ const Story=(()=>{
  }
  function talk(){
   if(!started||menuOpen||Story.paused)return;
-  if(!match()||get().status==='done')return hint('오른쪽 출구에서 '+keyName(bindings.dropThrough)+' 키로 이동하세요.');
+  if(!match()||get().status==='done')return hint('포탈 앞에서 '+keyName(bindings.dropThrough)+' 키로 이동하세요.');
   const pt=target(),a=get(),q=current();
   if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){progress();return}
   if(!showNpc||Math.abs(p.x-marker())>134)return hint(q.npc+' 가까이에서 대화하세요.');
@@ -151,7 +151,7 @@ const Story=(()=>{
  }
  function instruction(){
   const a=get(),q=current();
-  if(a.status==='done'||!match())return '오른쪽 출구 · '+keyName(bindings.dropThrough)+' → '+(MAPS[exit()]?.name||'갈림길');
+  if(a.status==='done'||!match())return '목적지 · '+(MAPS[exit()]?.name||'갈림길');
   const talkKey=keyName(bindings.talk)||'대화';
   if(a.status==='ready'||a.count>=q.total)return q.npc+' · '+talkKey+(a.status==='ready'?' 대화':' 완료');
   const k={처치:'basic',돌:'rock',물약:'potion'}[q.goal]||'talk';

@@ -27,7 +27,7 @@ const StoryTutorial=(()=>{
  function guide(){
   if(customGuide){
    const hint=customGuide(p);
-   if(hint)return [hint.key,hint.text,hint.x,hint.y,hint.progress];
+   if(hint)return [hint.key,hint.text,hint.x,hint.y,hint.progress,hint.portal===true||hint.key==='dropThrough'];
   }
   const q=Story.current(),a=p.story;
   if(!q||!Story.here())return;
@@ -35,7 +35,7 @@ const StoryTutorial=(()=>{
   if(exit!=null){
    const goal=WORLD-150,dest=MAPS[exit].name;
    const near=Math.abs(p.x-goal)<140&&Math.abs(p.y-GROUND)<=20;
-   return [near?'dropThrough':goal>p.x?'right':'left',near?dest+' 입장':dest+' 쪽으로 이동',goal,GROUND-190];
+   return [near?'dropThrough':goal>p.x?'right':'left',dest+' 입장',goal,GROUND-212,'',true];
   }
   const marker=Story.marker();
   if(marker==null)return;
@@ -44,13 +44,13 @@ const StoryTutorial=(()=>{
    const near=Math.abs(p.x-marker)<=134;
    const who=q.npc==='모험가'?'단서':q.npc;
    return [near?'talk':marker>p.x?'right':'left',near?
-    (a.status==='ready'?(who==='단서'?'살펴보기':who+'와 대화'):'완료하기'):who+' 쪽으로 이동',marker,GROUND-230]
+    (a.status==='ready'?(who==='단서'?'살펴보기':who+'와 대화'):'완료하기'):'',marker,GROUND-230]
   }
   const target=Story.target();
   if(target){
    const [x,y]=target,dx=x-p.x,high=p.y-y>64,near=Math.abs(dx)<95&&Math.abs(p.y-y)<64;
    if(high&&Math.abs(dx)<95)return ['jump','발판 위로 점프',x,y-109,progress];
-   return [near?'talk':dx>=0?'right':'left',q.goal+(near?' 살펴보기':' 쪽으로 이동'),x,y-109,progress]
+   return [near?'talk':dx>=0?'right':'left',near?q.goal+' 살펴보기':'',x,y-109,progress]
   }
   if(q.goal==='물약')return ['potion','물약 마시기',null,null,progress];
   if(q.goal==='돌'||q.goal==='처치'){
@@ -61,10 +61,18 @@ const StoryTutorial=(()=>{
    return [rock?'rock':'basic',rock?'돌 던지기로 처치':'기본 공격으로 사냥',target.x,target.y-138,progress]
   }
  }
- function arrow(x,y){
-  const off=x<20?-1:x>W-20?1:0;
-  ctx.save();ctx.translate(Math.round(Math.max(26,Math.min(W-26,x))),Math.round(y+5*Math.sin(time*4)));
-  ctx.rotate(-off*Math.PI/2);
+ function arrow(x,y,portal){
+  const left=Math.floor(cam/2)*2;
+  const onPortal=portal&&x>=left&&x<=left+W;
+  const dx=x-p.x;
+  // Same camera rounding as draw(). Switch anchors on this frame, with no interpolation.
+  const cx=(onPortal?x:p.x)-left;
+  const cy=onPortal?y:p.y-124*fieldArtScale.player-55;
+  const angle=onPortal?0:Math.abs(dx)>28?-Math.sign(dx)*Math.PI/2:
+    (y!=null&&y<p.y-175?Math.PI:0);
+  ctx.save();
+  ctx.translate(Math.round(Math.max(26,Math.min(W-26,cx))),Math.round(Math.max(25,cy+4*Math.sin(time*4))));
+  ctx.rotate(angle);
   ctx.beginPath();
   for(const [i,[u,v]] of [[-18,-9],[0,-2],[18,-9],[18,1],[0,15],[-18,1]].entries())i?ctx.lineTo(u,v):ctx.moveTo(u,v);
   ctx.closePath();ctx.lineJoin='round';ctx.strokeStyle='#12361d';ctx.lineWidth=6;ctx.stroke();
@@ -74,8 +82,9 @@ const StoryTutorial=(()=>{
  function frame(){
   const item=enabled&&started&&!menuOpen&&!Story.paused&&!window.leafLoading&&Story.here()&&guide();
   if(!item){if(!panel.hidden)panel.hidden=true;return}
-  const [id,text,x,y,n='']=item;
-  if(x!=null)arrow(x-Math.floor(cam/2)*2,y);
+  const [id,text,x,y,n='',portal=false]=item;
+  if(x!=null&&Number.isFinite(x))arrow(x,y,portal);
+  if(id==='left'||id==='right'){panel.hidden=true;return}
   const signature=[id,text,n,bindings[id],p.directKeys].join('|');
   if(signature!==last){
    last=signature;glyph.textContent='✦';key.textContent=keyFor(id);label.textContent=text;count.textContent=n;
