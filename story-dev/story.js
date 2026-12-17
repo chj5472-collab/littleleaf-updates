@@ -43,6 +43,7 @@ const Story=(()=>{
    platforms:ledge?[{x:631,y:457,w:285},{x:965,y:363,w:270}]:[]});
   if(['village','fire','ruins'].includes(storyId)&&typeof SunleafVillage!=='undefined')maps[ids[storyId]].villageArt=SunleafVillage;
   if(storyId==='farm'&&typeof VeronFarm!=='undefined')maps[ids.farm].farmArt=VeronFarm;
+  if(storyId==='hill'&&typeof LittleHill!=='undefined')maps[ids.hill].hillArt=LittleHill;
   if(storyId==='home')Object.assign(maps[ids.home],{interior:ElinaHome,music:'elinaHome'});
   if(storyId===ElinaYard.id)Object.assign(maps[ids[storyId]],{yard:ElinaYard,music:'elinaHome'});
   const shop=StoryField.shopFor(storyId,GROUND);
@@ -289,12 +290,12 @@ const Story=(()=>{
  function scenery(){
   if(MAPS[p.map].yard)return ElinaYard.garden(ctx,performance.now()*.001,p,Math.floor(cam/2)*2);
   const place=locations(),skin=MAPS[p.map].skin,fire=place==='fire',ruin=place==='ruins';
-  const {interior,shop}=MAPS[p.map];
+  const {interior,shop,farmArt,hillArt}=MAPS[p.map],field=farmArt||hillArt;
   if(MAPS[p.map].villageArt){
    // The painted forge and houses are part of the same plate.
    if(place==='village')MAPS[p.map].villageArt.shadows(ctx,p,marker(),GROUND);
    else ellipse(ctx,p.x,GROUND,22,4,'#46281259');
-  }else if(MAPS[p.map].farmArt)MAPS[p.map].farmArt.shadow(ctx,p,GROUND);
+  }else if(field)field.shadow(ctx,p,GROUND,MAPS[p.map].platforms);
   else if(interior)interior.shadows(ctx,p,marker(),GROUND);
   else if(['village','farm','fire','ruins','camp'].includes(place)){
    if(shop)StoryField.drawShop(ctx,shop,p,cam,W,time);
@@ -356,7 +357,7 @@ const Story=(()=>{
    round(ctx,x-78,GROUND-162,156,31,9,'#182e31ec');text(ctx,q.npc+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-141,16,'#fff6b6');ctx.restore()}
   }
   let pt=target();
-  if(pt&&MAPS[p.map].farmArt)MAPS[p.map].farmArt.mark(ctx,pt[0],pt[1],time);
+  if(pt&&field)field.mark(ctx,pt[0],pt[1],time);
   else if(pt){let [x,y]=pt;if(current().id==='flower'){
    const cy=y-27+Math.sin(time*4)*3;
    for(let k=0;k<5;k++)ellipse(ctx,x+9*Math.sin(k*1.257),cy-9*Math.cos(k*1.257),6,6,'#fffdf3');
@@ -365,7 +366,7 @@ const Story=(()=>{
   const next=exit();
   if(next!=null&&!StoryPrologue.outside()){
    if(place==='village'&&MAPS[p.map].villageArt&&cam+W>WORLD-226)MAPS[p.map].villageArt.sign(ctx,WORLD-150,p.x);
-   if(MAPS[p.map].farmArt&&cam+W>WORLD-226)MAPS[p.map].farmArt.sign(ctx,WORLD-150,p.x);
+   if(field&&cam+W>WORLD-226)field.sign(ctx,WORLD-150,p.x);
    if(interior)interior.door(ctx,WORLD-150,MAPS[next].name);
    else drawTravelPortal(WORLD-150,MAPS[next].name,'다음 지역')
   }

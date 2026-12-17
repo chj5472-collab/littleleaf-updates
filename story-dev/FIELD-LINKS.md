@@ -27,6 +27,13 @@
 - 베론에게 보고하고 `grass`를 수락하면 기본 공격으로 풀방울 다섯 마리를 잡는다. 완료 보고 후 오른쪽 출구가 작은 언덕으로 이어진다. 몬스터 ID와 진행 조건은 그대로다.
 - [농장 모듈](dist/maps/veron-farm.js)이 [전경](dist/assets/story/veron-farm.webp)과 [베론](dist/assets/story/npcs/veron.webp)을 준비한다. 굴뚝 연기, 닭과 병아리, 밀밭, 허수아비 스카프, 풍차 날개와 수확 효과는 맵에서 재생한다. [농장 원화](../art-source/story/farm/veron.png)와 [베론 원화](../art-source/story/npcs/veron.png)는 개발판 다운로드에서 제외한다.
 
+## 작은 언덕
+
+- F8 → 맵 이동 → 작은 언덕에서 전경을 확인한다. 맵 폭 1760, 지면 Y 574, 루미와 로빈의 기본 위치 X 480, 출구 X 1610이다.
+- `fruit`를 수락하고 첫 나뭇가지(X 631–916, Y 457)에 올라 (758, 457)에서 열매를 딴다. 기본 키는 위쪽 방향키와 Space다. 두 번째 나뭇가지(X 965–1235, Y 363)는 첫 발판 오른쪽 끝에서 일반 점프로 닿는다.
+- 루미에게 보고하고 `stone`을 수락하면 로빈의 훈련이 시작된다. 스킬창에서 돌 던지기를 배워 풀방울 세 마리를 마지막 일격으로 처치한다. 완료 후 기존 `heal` 단계에 따라 햇살잎 마을로 돌아간다. 오른쪽 별꽃은 다음 지역을 암시하는 배경이다.
+- [언덕 모듈](dist/maps/little-hill.js)이 [배경](dist/assets/story/little-hill.webp)과 [루미](dist/assets/story/npcs/lumi.webp)를 불러온다. 로빈의 기존 모션과 발판 판정을 유지한다. [언덕 원본](../art-source/story/hill/little-hill.png)과 [루미 원본](../art-source/story/npcs/lumi.png)은 게임 다운로드에서 제외한다.
+
 ## 드롭 연결용 몬스터 목록
 
 | monsterId | 이름 | 지역 ID | 퀘스트 ID |

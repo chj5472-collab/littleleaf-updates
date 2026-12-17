@@ -58,6 +58,7 @@ const StoryMotionArt=(()=>{
   return true;
  }
  function actor(g,name,x,y,dir,speed,travel){
+  if(name==='루미'&&typeof LittleHill!=='undefined')return LittleHill.actor(g,x,y,dir);
   if(name==='베론'&&typeof VeronFarm!=='undefined')return VeronFarm.actor(g,x,y,dir);
   const part=cast.get(name),moving=speed>0,key=moving?part?.move:part?.idle;
   if(!key)return false;
