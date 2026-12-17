@@ -34,7 +34,7 @@
  <section><strong>퀘스트</strong><select aria-label="퀘스트 단계" id="lab-stage"></select><button id="lab-jump">단계 시작</button>
  <small style="width:100%">단계 시작은 모험가의 레벨과 스킬을 해당 단계 기준으로 설정합니다. 현재 슬롯만 변경됩니다.</small>
  <button id="lab-accept">수락</button><button id="lab-finish">강제 완료</button><button id="lab-reset" class="warn">처음부터</button><button id="lab-line">대사 재생</button><button id="lab-opening">오프닝 재생</button></section>
- <section><strong>진행 기록</strong><button id="lab-retry">현재 퀘스트 초기화</button><button id="lab-rewards">보상 확인</button><small id="lab-progress"></small></section>
+ <section><strong>진행 기록</strong><button id="lab-retry">현재 퀘스트 초기화</button><button id="lab-rewards">보상 확인</button><button id="lab-ledger">장비 저장 확인</button><small id="lab-progress"></small></section>
  <section><strong>캐릭터</strong><input aria-label="레벨" type="number" min="1" max="60" id="lab-level"><button id="lab-apply">레벨 적용</button><button id="lab-god">무적</button><button id="lab-lines">지형 표시</button><button id="lab-heal">체력·마나 회복</button></section>
  <section><strong>현장 점검</strong><button id="lab-near">NPC 앞으로</button><button id="lab-move">NPC 불러오기</button><button id="lab-hide">NPC 표시 전환</button><button id="lab-add">몬스터 소환</button><button id="lab-clear">몬스터 제거</button></section>
  <footer><small>스토리 맵은 임시 지형과 대역 NPC를 사용합니다. 1차 전직은 기존 갈림길에서 진행합니다.</small></footer>`;
@@ -90,6 +90,11 @@
  wire('return',()=>go(s.destination()));
  for(const id of ['village','fire','ruins'])wire(id,()=>go(s.ids[id]));
  wire('retry',()=>{if(confirm('현재 퀘스트만 처음부터 다시 진행할까요? 받은 보상은 유지됩니다.'))s.restart()});
+ el('ledger').onclick=()=>{
+  if(!Number.isInteger(activeCharacterSlot))return alert('전직 체험 종료 후 확인해 주세요.');
+  const saved=readCharacterSlot(activeCharacterSlot,true);
+  alert(StoryLedger.report(p,activeCharacterSlot,saved?.p));
+ };
  el('rewards').onclick=()=>{
   const q=s.current(),r=s.reward(),h=p.story.history??{};
   const fmt=b=>'EXP '+b.xp+' · 코인 '+b.coins;

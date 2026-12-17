@@ -79,7 +79,7 @@ node story-dev/gear-tools/check-prologue.cjs
 
 ## ①의 향후 연결 순서
 
-개발판은 `gear/entry.js`, `gear/theme.css`와 프롤로그 표시 전용 `prologue-data.js`, `prologue.js`, `story-outfit.js`를 사용한다. 모델은 장비실 내부 문서에서만 불러온다. ①이 통합하는 시점에만 `gear/model.js`를 게임 쪽에 불러온다. [모형 소스](../prototypes/starter-wardrobe/equipment.js)와 [① 연결 코드](../prototypes/equipment-link/story-equipment.js)가 한 파일에 들어 있다. 동일한 코드를 중복 로드하지 않는다.
+개발판은 `gear/entry.js`, `gear/theme.css`와 프롤로그 표시 전용 `prologue-data.js`, `prologue.js`, `story-outfit.js`를 사용한다. ①의 저장 연동에서 `gear/model.js`와 `gear/ledger.js`를 게임에 한 번씩 로드한다. [모형 소스](../prototypes/starter-wardrobe/equipment.js)와 [① 연결 코드](../prototypes/equipment-link/story-equipment.js)가 한 파일에 들어 있다. 동일한 코드를 중복 로드하지 않는다.
 
 아래는 시험 객체 사용 예다. 실제 캐릭터를 넘기는 시점부터 해당 객체의 장비와 코인을 직접 변경하므로 저장 연결 전에는 시험 객체를 쓴다.
 
@@ -119,3 +119,11 @@ node prototypes/starter-wardrobe/check.cjs
 야영지 원화 추출에만 sharp가 필요하다. 마지막 그림 검사는 개발용 `@napi-rs/canvas`가 필요하다. 업데이트 묶음은 원본 이미지 90개를 9개 파일로 나누어 보관한다. 조합 화면·두 세트의 소스가 바뀌면 다시 생성한다. `prologue-data.js`는 마스크 생성기로 만들며 `story-outfit.js`, `prologue.js`, `prologue.html`, `entry.js`, `theme.css`, `catalog.html`은 직접 유지한다. `rules.json`은 장비용 파일을 불러오는 규칙과 필드와 프롤로그의 표시 경로만 연결한다.
 
 현재 확인 범위는 Node 모의 창, Canvas 합성, v1.0.675 원본 해시가 일치하는 네 파일의 규칙 검사 및 별도 모의 업데이트다. 설치판 전용 `king-slime.js`는 모의 업데이트에서 대역 파일을 썼다. Windows 설치판의 실제 시작과 브라우저 레이아웃은 별도 확인이 필요하다.
+
+## ① 저장과 조회 연결 · 2026-12-18
+
+개발판 실행 시 캐릭터 저장 본문에 p.gear를 포함한다. 초기화 시 버전 1 기록의 보유 UID, 착용 칸, 수령 대기, 도감과 지급 기록을 확인한다. 기존에 장비가 없는 캐릭터는 빈 장비 기록을 만들지 않는다. 시험용 외형과 장비 실험실은 플레이어 장비에 쓰지 않는다. 다른 버전과 알 수 없는 품목은 원본을 보존한다.
+
+F8 → 진행 기록 → 장비 저장 확인에서 현재 슬롯과 저장본을 비교한다. 장비가 있을 때 예상 보너스는 현재 시험표의 일반·고급 장갑과 부츠 각 1%, 무쇠 단검 +4, 강철 사냥칼 +6을 사용한다. trial:false와 빈 드롭 표로 분리한 복사본에서 착용 효과 상한을 적용한 뒤 고유 도감 7종마다 1%p를 한 번만 더한다. 전직 후에는 도감만 남는다. 거래, 실지급, 실전 보행과 전투 반영은 꺼져 있다. 제안된 가격과 효과는 별도 확정이 필요하다.
+
+검증 명령은 `node --test story-dev/gear-ledger.test.cjs`다. 기존 실행기 3의 자동 업데이트 대상이며 오프라인 내장판만 실행하면 새 기능이 표시되지 않는다.

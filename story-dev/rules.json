@@ -378,5 +378,20 @@
     "game.js",
     "function drawStarterTerrainAtlas(){",
     "function drawStarterTerrainAtlas(){\n if(MAPS[p.map].villageArt||MAPS[p.map].farmArt||MAPS[p.map].hillArt)return true;"
+  ],
+  [
+    "index.html",
+    "<script src=\"story.js\"></script>",
+    "<script src=\"gear/model.js\"></script><script src=\"gear/ledger.js\"></script><script src=\"story.js\"></script>"
+  ],
+  [
+    "game.js",
+    "custom,p:{story:p.story,level:p.level",
+    "custom,p:{story:p.story,gear:p.gear,level:p.level"
+  ],
+  [
+    "game.js",
+    " Story.restore();",
+    " Story.restore(); StoryLedger.restore(p);"
   ]
 ]
