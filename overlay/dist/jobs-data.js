@@ -248,7 +248,7 @@ Object.assign(JOB_SKILLS,{
  homingMissile:{name:'호밍 미사일',min:30,max:16,mp:80,cd:9,type:'active',desc:r=>'0.1초마다 3발씩 총 36발 발사. 보스 우선 유도 · 발당 '+(48+2*r)+'% 폭발 (최대 3명).'},
  impactLoad:{name:'격발 장전',min:30,max:5,mp:50,cd:0,type:'active',desc:r=>'공격 적중 시 철갑탄 +1 (최대 10). 10발을 장전해 다음 폭발 대상 하나에 0.2초마다 350% × 3회. 최대 HP +'+(4*r)+'%.'},
  redline:{name:'레드라인',min:40,max:11,mp:120,cd:12,type:'active',desc:r=>'대못 1개·2개에서 재입력 시 합계 '+(190+10*r)+'%·'+(306+14*r)+'%. 세 번째 대못 타이밍에 전방 '+(430+20*r)+'% + 지면 '+(85+15*r)+'% (최대 8명, 총 3타). 늦으면 일반 정권 자동 발사.'},
- twinImpact:{name:'트윈 임팩트',min:45,max:11,mp:250,cd:30,type:'active',desc:r=>'폭발 펀치 4회, 회당 '+(240+10*r)+'% × 2타 (최대 5명). 와이어 철주먹 마무리 폭발 합계 600% (최대 12명, 8타).'},
+ twinImpact:{name:'트윈 임팩트',min:45,max:11,mp:150,cd:30,type:'active',desc:r=>'폭발 펀치 4회, 회당 '+(240+10*r)+'% × 2타 (최대 5명). 와이어 철주먹 마무리 폭발 합계 600% (최대 12명, 8타).'},
  zeroImpact:{name:'제로 임팩트',min:50,max:1,freeSP:true,mp:250,cd:60,type:'active',desc:()=>'SP 없이 습득 · 시전 중 무적 · 전방 최대 12명에게 공간 파쇄 1000% 후 연쇄 폭발 500% × 6타'},
  fistChain:{name:'연환권',min:10,max:5,mp:14,cd:1.5,type:'active',desc:r=>'전방 적 1마리에게 주먹 5연타 · 타격당 공격력 '+(29+7*r)+'%'},
  solidBody:{name:'굳건한 신체',min:12,max:4,mp:0,type:'passive',desc:r=>'공격력 +'+r*3+' · 민첩 +'+r*3+' (기본 공격 속도 증가)'},

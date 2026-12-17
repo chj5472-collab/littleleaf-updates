@@ -635,7 +635,7 @@ async function verify(executablePath) {
       ACTIONS[controlOnKey('KeyJ')]();
       if(action?.kind!=='twinImpact')throw Error('Twin Impact shortcut');
       const clip=$('spiritCutin');
-      if(action.cutin||p.mp!==50||JOB_SKILLS.twinImpact.min!==45)throw Error('Twin Impact regular skill');
+      if(action.cutin||p.mp!==150||JOB_SKILLS.twinImpact.min!==45)throw Error('Twin Impact regular skill');
       closeSpiritCutin();action.cutin=false;
       const punches=mobs.map(()=>0),final=mobs.map(()=>0);
       let eruptions=0;
