@@ -32,8 +32,26 @@ function createStoryEquipmentLink(equipment) {
   function bonus(slot) {
     const b=equipment?.getBonuses?.(slot);
     const pct=n=>Number.isFinite(n) && n>=0 ? n : 0;
-    return {attackPct:pct(b?.attackPct),walkPct:pct(b?.walkPct)};
+    return {attackPct:Math.min(19,pct(b?.attackPct)),walkPct:Math.min(10,pct(b?.walkPct))};
   }
-  return {beforeComplete, defeated, interact, bonus};
+  function weaponAtk(slot, job) {
+    if(job || !Number.isInteger(slot) || slot<0)return 0;
+    const n=equipment?.getWeaponAtk?.(slot);
+    return Number.isFinite(n)&&n>0?n:0;
+  }
+  // Eligibility only. No migration or inventory writes.
+  function knifeBackfill(player) {
+    if(player?.adventurerGear?.grants?.['story.knife']===true)return false;
+    const receipt=player?.story?.history?.knife;
+    return Number.isInteger(receipt?.xp)&&receipt.xp>=0&&
+           Number.isInteger(receipt.coins)&&receipt.coins>=0;
+  }
+  function onWindowClosed(listener) {
+    if(typeof listener!=='function'||typeof equipment?.onWindowClosed!=='function')return ()=>{};
+    let active=true;
+    const off=equipment.onWindowClosed(event=>{if(active)listener(event)});
+    return ()=>{if(active){active=false;if(typeof off==='function')off()}};
+  }
+  return {beforeComplete, defeated, interact, bonus, weaponAtk, knifeBackfill, onWindowClosed};
 }
 if (typeof module !== 'undefined') module.exports=createStoryEquipmentLink;

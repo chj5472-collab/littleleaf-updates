@@ -36,3 +36,25 @@ test('bonuses use percentage points, no duplicate application',()=>{
  assert.deepEqual(link().bonus(0),{attackPct:0,walkPct:0});
  assert.equal(link().beforeComplete({quest:'knife'}),'unavailable');
 });
+test('fixed weapon attack belongs only to the adventurer and percentages are bounded',()=>{
+ const l=link({getWeaponAtk:()=>4,getBonuses:()=>({attackPct:32,walkPct:15})});
+ assert.equal(l.weaponAtk(0,null),4);assert.equal(l.weaponAtk(0,'warrior'),0);
+ assert.equal(link().weaponAtk(0,null),0);
+ assert.deepEqual(l.bonus(0),{attackPct:19,walkPct:10});
+});
+test('backfill eligibility needs a receipt and is independent of purchase or sale',()=>{
+ const l=link(),p={story:{id:'gate'},adventurerGear:{catalog:['adv_iron_dagger'],grants:{}}};
+ assert.equal(l.knifeBackfill(p),false);
+ p.story.history={knife:{xp:75,coins:15}};
+ assert.equal(l.knifeBackfill(p),true);
+ p.adventurerGear.grants['story.knife']=true;
+ assert.equal(l.knifeBackfill(p),false);
+});
+test('close events preserve cancellation and teardown unsubscribes once',()=>{
+ let notify,removed=0;
+ const l=link({onWindowClosed:f=>{notify=f;return ()=>removed++}});
+ const out=[],stop=l.onWindowClosed(e=>out.push(e));
+ const e={kind:'compare',quest:'gear',slot:0,compared:false};
+ notify(e);stop();stop();notify({...e,compared:true});
+ assert.deepEqual(out,[e]);assert.equal(removed,1);
+});
