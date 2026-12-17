@@ -50,6 +50,16 @@
 - 루미에게 보고하고 `stone`을 수락하면 로빈의 훈련이 시작된다. 스킬창에서 돌 던지기를 배워 풀방울 세 마리를 마지막 일격으로 처치한다. 완료 후 기존 `heal` 단계에 따라 햇살잎 마을로 돌아간다. 오른쪽 별꽃은 다음 지역을 암시하는 배경이다.
 - [언덕 모듈](dist/maps/little-hill.js)이 [배경](dist/assets/story/little-hill.webp)과 [루미](dist/assets/story/npcs/lumi.webp)를 불러온다. 로빈의 기존 모션과 발판 판정을 유지한다. [언덕 원본](../art-source/story/hill/little-hill.png)과 [루미 원본](../art-source/story/npcs/lumi.png)은 게임 다운로드에서 제외한다.
 
+## 별꽃이 피는 숲 · 2026-12-18
+
+- 작은 언덕 끝의 별꽃과 숲길을 이어 그렸다. 실제 퀘스트 경로는 작은 언덕 → 햇살잎 마을의 미아와 던컨 → 별꽃이 피는 숲 → 불타는 햇살잎 마을이다. 기존 `flowers` 맵의 폭 1930, 평지 Y 574, 출구 X 1780을 유지했다.
+- 테스트용 캐릭터로 F8에서 9단계 ‘아주머니가 좋아하는 꽃’(`flower`)을 선택한다. 엘리나(X 480)와 대화한 뒤 빛나는 순서대로 별꽃 다섯 송이(X 690, 867, 1044, 1221, 1398)를 채집한다. 마지막 자리에서 한 번 더 상호작용해 엮는다. 키는 현재 대화 키를 따른다. 맵 이동만으로는 퀘스트 단계가 바뀌지 않는다.
+- [숲 모듈](dist/maps/starflower-grove.js)이 [배경](dist/assets/story/starflower/grove.webp)과 [투명 시트](dist/assets/story/starflower/botany.webp)를 입장 시 준비한다. 꽃을 따면 꽃잎이 올라가고 줄기와 잎이 남는다. 재입장 시 저장된 수량으로 그린다. 화관은 완료 위치를 안내하는 그림이며 장비와 인벤토리를 바꾸지 않는다.
+- 나비, 낙엽, 빛가루, 두 단 폭포의 물줄기와 반사광에 움직임을 넣었다. 동작 줄이기 설정에서는 장식 움직임을 멈춘다. 로빈이 달려오는 `alarm`과 마을로 향하는 `farewell`에서는 나비와 빛가루를 거둔다. 기존 StoryActors와 StoryRaid가 이동, 대사, 폭음, 새 떼와 배경음악 감쇠를 제어한다.
+- [숲 음악](dist/assets/music/five-white-stars.ogg)은 48초, [개울](dist/assets/story/starflower/brook.ogg)은 12초 주기다. 물소리는 폭포에 가까울수록 커진다. 다섯 번의 채집음과 물소리는 효과음 설정을 따른다. 경보와 퇴장 시 개울 재생을 정리한다.
+- [제작 원본](../art-source/story/starflower/)의 PNG 두 장과 pack.cjs, score.py는 업데이트 목록에서 제외했다. 이미지 두 장의 디코딩 크기는 RGBA 기준 약 5.5 MiB다. 실행용 스크립트, 압축 이미지, 음악과 환경음은 story-dev/dist 아래에 있다.
+- 저장소 루트에서 `node --test story-dev/starflower.test.cjs`로 채집, 재입장, 경보 및 음원 중복 재생을 검사한다. 기존 퀘스트·보상·상점·장비 규칙의 변경은 없다.
+
 ## 드롭 연결용 몬스터 목록
 
 | monsterId | 이름 | 지역 ID | 퀘스트 ID |

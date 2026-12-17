@@ -1,0 +1,88 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+function forest(){
+ const urls=[],world=vm.createContext({
+  MAPS:[],GROUND:574,WORLD:1930,ElinaHome:{},mobs:[],started:true,menuOpen:false,activeCharacterSlot:0,
+  p:{level:4,x:480,y:574,skills:{rock:1},story:{id:'flower',place:'flowers',status:'ready',count:0,items:[]}},
+  Image:class{set src(url){urls.push(url)}},save(){},hud(){},msg(){},bindings:{},keyName(){},
+  maxHP:()=>120,maxMP:()=>70,xpToNextLevel:()=>200,gainXP(){}
+ });
+ world.window=world;
+ for(const file of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard',
+    'dist/maps/starflower-grove','story'])
+  vm.runInContext(fs.readFileSync(path.join(__dirname,file+'.js'),'utf8'),world,{filename:file});
+ const story=vm.runInContext('Story',world);
+ story.register(world.MAPS);
+ const map=world.MAPS[world.p.map=story.ids.flowers];
+ story.arrive();
+ return {world,story,urls,map,art:map.groveArt};
+}
+
+test('only the forest requests the grove plate, sprites and theme, once per page',()=>{
+ const {world,art,map,urls}=forest();
+ assert.deepEqual(world.MAPS.filter(m=>m.groveArt||m.music==='starflower').map(m=>m.storyId),['flowers']);
+ assert.equal(map.width,1930);assert.equal(map.platforms.length,0);
+ assert.equal(map.music,'starflower');assert.equal(urls.length,0);
+ assert.equal(art.draw(null,0,1280,0,world.p.story),false);
+ assert.equal(art.images(),art.images());
+ assert.deepEqual(urls,['assets/story/starflower/grove.webp','assets/story/starflower/botany.webp']);
+ const data=fs.readFileSync(path.join(__dirname,'dist',urls[0]));
+ assert.equal(data.readUInt16LE(26)&16383,map.width);
+ assert.equal(data.readUInt16LE(28)&16383,720);
+ for(const file of ['assets/music/five-white-stars.ogg','assets/story/starflower/brook.ogg'])
+  assert.equal(fs.readFileSync(path.join(__dirname,'dist',file)).toString('ascii',0,4),'OggS');
+});
+
+test('five real pickups survive re-entry, then the alarm and departure keep the garden picked',()=>{
+ const {world,art,story}=forest(),p=world.p;
+ assert.equal(story.marker(),480);assert.equal(story.target(),null);
+ story.accept(true);assert.equal(p.story.actorCue,'home');
+ // StoryActors clears the exit cue when Elina finishes walking away.
+ delete p.story.actorCue;delete p.story.actorPlace;delete p.story.actorPlayerX;delete p.story.actorFrom;
+ for(const [i,x] of [690,867,1044,1221,1398].entries()){
+  assert.deepEqual([...story.target()],[x,574]);
+  p.x=x;p.y=457;world.StoryDialogue={open(q,mode){assert.equal(mode,'guide')}};story.talk();assert.equal(p.story.count,i);
+  p.y=574;story.talk();p.story=JSON.parse(JSON.stringify(p.story));story.restore();story.arrive();
+  assert.equal(art.picked(p.story),i+1);assert.equal(p.story.count,i+1);
+ }
+ assert.equal(story.target(),null);assert.equal(story.marker(),1398);assert.equal(story.soloLabel(),'별꽃 엮기');
+ story.complete();assert.equal(p.story.id,'alarm');assert.equal(p.story.actorCue,'alarm');
+ assert.equal(art.picked(p.story),5);assert.equal(story.exit(),undefined);
+ story.accept(true);story.complete();
+ assert.equal(p.story.id,'farewell');assert.equal(art.picked(p.story),5);assert.equal(story.exit(),story.ids.fire);
+ assert.equal(art.picked({id:'flower',count:0,history:p.story.history}),0);
+});
+
+test('garden draws the remaining heads, one wreath only at five and no butterflies during the alarm',()=>{
+ const {art}=forest(),draws=[];
+ const g=new Proxy({
+  drawImage(img,...args){if(img===art.images()[1])draws.push(args)},
+  createRadialGradient(){return {addColorStop(){}}}
+ },{get:(o,k)=>o[k]??(()=>{})});
+ for(const img of art.images())img.naturalWidth=1;
+ for(const [id,count,heads,wreath] of [['flower',0,5,0],['flower',2,3,0],['flower',5,0,1],['alarm',0,0,0]]){
+  draws.length=0;
+  art.draw(g,650,1280,2,{id,count,status:'active'});
+  assert.equal(draws.filter(d=>d[0]===2).length,heads);
+  assert.equal(draws.filter(d=>d[0]===104&&d[1]===100).length,wreath);
+  assert.equal(draws.some(d=>d[0]===54),id==='flower');
+ }
+});
+
+test('brook decode after leaving is silent, and distance, mute and repeat visits reuse one buffer',async()=>{
+ const {world,art}=forest();
+ let downloads=0,starts=0,stops=0;
+ const levels=[];
+ world.fetch=async()=>{downloads++;return {ok:true,arrayBuffer:async()=>new ArrayBuffer(1)}};
+ const ac={currentTime:0,decodeAudioData:async()=>({}),
+  createBufferSource:()=>({connect(){},start(){starts++},stop(){stops++}}),
+  createGain:()=>({connect(){},gain:{setTargetAtTime(v){levels.push(v)}}})};
+ const tick=(wanted,x=0)=>art.ambience(ac,{},wanted,x);
+ tick(true);tick(true);tick(false);
+ await new Promise(setImmediate);tick(false);
+ assert.deepEqual([downloads,starts,stops],[1,0,0]);
+ tick(true,220);tick(true,855);assert.ok(levels[1]>levels[0]);
+ tick(false);tick(false);tick(true);tick(false);
+ assert.deepEqual([downloads,starts,stops],[1,2,2]);
+});

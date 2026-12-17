@@ -58,6 +58,7 @@ const Story=(()=>{
   if(['village','fire','ruins'].includes(storyId)&&typeof SunleafVillage!=='undefined')maps[ids[storyId]].villageArt=SunleafVillage;
   if(storyId==='farm'&&typeof VeronFarm!=='undefined')maps[ids.farm].farmArt=VeronFarm;
   if(storyId==='hill'&&typeof LittleHill!=='undefined')maps[ids.hill].hillArt=LittleHill;
+  if(storyId==='flowers'&&typeof StarflowerGrove!=='undefined')Object.assign(maps[ids.flowers],{groveArt:StarflowerGrove,music:'starflower'});
   if(storyId==='home')Object.assign(maps[ids.home],{interior:ElinaHome,music:'elinaHome'});
   if(storyId===ElinaYard.id)Object.assign(maps[ids[storyId]],{yard:ElinaYard,music:'elinaHome'});
   const shop=StoryField.shopFor(storyId,GROUND);
@@ -333,7 +334,7 @@ const Story=(()=>{
  function scenery(){
   if(MAPS[p.map].yard)return ElinaYard.garden(ctx,performance.now()*.001,p,Math.floor(cam/2)*2);
   const place=locations(),skin=MAPS[p.map].skin,fire=place==='fire',ruin=place==='ruins';
-  const {interior,shop,farmArt,hillArt}=MAPS[p.map],field=farmArt||hillArt;
+  const {interior,shop,farmArt,hillArt,groveArt}=MAPS[p.map],field=farmArt||hillArt||groveArt;
   if(MAPS[p.map].villageArt){
    // The painted forge and houses are part of the same plate.
    if(place==='village')MAPS[p.map].villageArt.shadows(ctx,p,marker(),GROUND);
@@ -378,9 +379,9 @@ const Story=(()=>{
    // The moving actor replaces the standing quest sprite for this shot.
   }else if(marker()!=null&&soloLabel()){
    if(!StoryDialogue.active()&&(get().status==='ready'||get().count>=current().total)){
-    const x=marker();
-    round(ctx,x-91,GROUND-155,182,33,9,'#182e31ec');
-    text(ctx,soloLabel()+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-133,16,'#ffecaa')
+    const x=marker(),base=GROUND-(groveArt?23:0);
+    round(ctx,x-91,base-155,182,33,9,'#182e31ec');
+    text(ctx,soloLabel()+' · '+(keyName(bindings.talk)||'대화'),x,base-133,16,'#ffecaa')
    }
   }else if(marker()!=null){
    let q=current(),x=marker();
