@@ -23,7 +23,7 @@ function prepareFluxLeg(cast,target){
  cast.progress=0;cast.effect=null;cast.nextTrailStep=1;
 }
 function startWaterFlux(cast,target){
- Object.assign(cast,{hit:true,duration:fluxContacts[9]+.2,trail:[{x:p.x,y:p.y,hit:0,pose:0,dir:p.dir}],index:0,power:basicPower()});
+ Object.assign(cast,{hit:true,duration:fluxContacts[9]+.2,trail:[{x:p.x,y:p.y,hit:0,pose:0,dir:p.dir}],index:0,rank:p.jobSkills.waterFlux,power:basicPower()});
  prepareFluxLeg(cast,target);
  leafSound.play('fluxStartVoice');
 }
@@ -56,7 +56,7 @@ function advanceWaterFlux(cast){
    cast.effect.x=m.x;cast.effect.y=m.y-monsterHitHeight(m)*.55;
   }
   if(cast.elapsed+1e-8<at)return;
-  if(m.alive){damageMob(m,'waterFlux',dir,cast.power*(1+i*.5),0,false);leafSound.play(i===9?'tideSplash':'danceSplash');}
+  if(m.alive){damageMob(m,'waterFlux',dir,cast.power*waterFluxDamage(cast.rank,i)/100,0,false);leafSound.play(i===9?'tideSplash':'danceSplash');}
   cast.index++;
   if(cast.index===10)return;
   const next=fluxTarget();

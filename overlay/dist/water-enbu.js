@@ -28,7 +28,7 @@ function startEnbu(cast){
  const landing=onFloor(p.x+cast.dir*90);
  Object.assign(cast,{duration:enbuDuration,hit:true,originX:p.x,groundY:p.y,landing,
   endX:onFloor(landing+cast.dir*48),backX:bound(p.x-cast.dir*150),
-  height:Math.min(315,Math.max(28,p.y-78)),power:basicPower()*18,cutin:true,wait:0,targets:null,pulses:0,frame:0});
+  height:Math.min(315,Math.max(28,p.y-78)),power:basicPower()*3,cutin:true,wait:0,targets:null,pulses:0,frame:0});
  p.vy=0;
  playUltimateCutin(cast,'assets/water/enbu-cutin.mp4');
 }
@@ -68,11 +68,11 @@ function advanceEnbu(cast,previous){
  if(cast.frame<20||cast.pulses===8)return;
  if(!cast.targets)cast.targets=enbuTargets(cast);
  const elapsed=cast.elapsed-enbuAt(20);
- while(cast.pulses<8&&elapsed>=cast.pulses*.5/7){
+ while(cast.pulses<8&&elapsed+1e-8>=cast.pulses*.5/7){
   const offset=(cast.pulses%4)*14;
   cast.pulses++;
   for(const m of cast.targets){
-   if(m.alive)damageMob(m,cast.kind,cast.dir,cast.power/8,0,false,offset);
+   if(m.alive)damageMob(m,cast.kind,cast.dir,cast.power,0,false,offset);
   }
  }
 }

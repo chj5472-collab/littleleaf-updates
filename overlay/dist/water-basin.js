@@ -15,7 +15,7 @@ function basinLift(frame){
  return Math.round(152*Math.sin(Math.PI*(frame-2)/11)**.85);
 }
 function beginWaterBasin(cast){
- Object.assign(cast,{duration:1.5,hit:true,groundY:p.y,nextFrame:0,power:basicPower(),
+ Object.assign(cast,{duration:1.5,hit:true,groundY:p.y,nextFrame:0,rank:p.jobSkills.waterBasin,power:basicPower(),
   contacts:{slam:new Set(),eruption:new Set(),wave:new Set()}});
 }
 function advanceWaterBasin(cast){
@@ -38,7 +38,7 @@ function advanceWaterBasin(cast){
     if(!bands.some(([l,t,r,b])=>x+half>=l&&x-half<=r&&y>=t&&y-height/hitUnit<=b))continue;
     seen.add(m);
     const dir=phase==='wave'?(key==='left'?-cast.dir:cast.dir):cast.dir;
-    damageMob(m,cast.kind,dir,cast.power*({slam:2,eruption:3,wave:2.5}[phase]),0,false);
+    damageMob(m,cast.kind,dir,cast.power*waterBasinDamage(cast.rank,phase)/100,0,false);
    }
   }
  }

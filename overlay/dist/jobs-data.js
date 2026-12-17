@@ -186,14 +186,31 @@ const JOB_SKILLS={
  frostNova:{name:'얼음 방패',min:20,max:4,mp:22,cd:5,type:'active',desc:r=>(5+r)+'초간 피해 흡수 · 재사용, 파괴 또는 만료 시 얼음 파편 폭발'},
  meteor:{name:'메테오',min:25,max:4,mp:40,cd:8,type:'active',desc:r=>'0.5초 뒤 광역 운석 · 충돌 지면 3초 점화 · 3초 화상 · 공격력 '+Math.round((3+.6*r)*100)+'%'}
 };
-JOB_SKILLS.slayerPride={name:'귀살대의 긍지',icon:'job-cards/tanjiro',min:30,max:5,type:'passive',desc:r=>'공격력 +'+(2*r)+'% · 스킬 시전당 1스택 · 시전 시 10초 갱신 · 만료 시 0스택 · 10스택에서 공격력 +20% ('+(p.prideStacks||0)+'/10)'};
-JOB_SKILLS.waterRan={name:'수류 물보라·란',icon:'water/ran-icon',min:30,max:5,type:'passive',desc:r=>'공격·스킬 시전 후 3초간 이동속도 +'+(r*3)+'% 및 발보라 · 굽이춤 최대 6마리, 마지막 추가타'};
-JOB_SKILLS.hinokamiEnbu={name:'히노카미 카구라 · 원무',icon:'water/enbu-icon',min:40,max:1,type:'active',mp:60,cd:75,desc:()=>'뒤로 높이 도약하고 공중에서 검의 물을 불로 바꾸어 급강하합니다. 화염 베기 범위 안의 적 최대 12마리에게 0.5초 동안 공격력 225%의 피해를 8회 줍니다(총 1800%).'};
-JOB_SKILLS.waterFlux={name:'생생유전',icon:'water/flux-icon',min:30,max:1,type:'active',mp:45,cd:18,desc:()=>'물의 호흡 제10형 · 가장 가까운 적을 향해 연속 도약 10회 · 공격력 100%부터 매 타격 +50%p, 마지막 수룡 일섬 550% · 시전 중 피해 면역'};
-JOB_SKILLS.waterBasin={name:'용소',min:30,max:1,type:'active',mp:28,cd:7,desc:()=>'물의 호흡 제8형 · 강타 200%, 물기둥 300%, 좌우 파도 250% · 대상당 단계별 1회'};
-JOB_SKILLS.waterSeventh={name:'물방울 파문 찌르기',min:30,max:1,type:'active',mp:24,cd:6,desc:()=>'물의 호흡 제7형 · 1.5초 동안 검기 20발 발사 · 검기당 공격력 40%'};
-JOB_SKILLS.waterWhirlpool={name:'비틀린 소용돌이',min:30,max:1,type:'active',mp:24,cd:6,desc:()=>'물의 호흡 제6형 · 몸을 감싸던 회오리를 전방으로 멀리 발사 · 타격당 공격력 200%, 대상당 최대 4회'};
+const waterAdvanced=['waterWhirlpool','waterSeventh','waterBasin','slayerPride','waterRan','waterFlux','hinokamiEnbu'];
+function waterPercent(id,r,low,high){
+ const max=JOB_SKILLS[id].max;
+ return Math.round(low+(high-low)*(Math.min(max,Math.max(1,r||1))-1)/(max-1));
+}
+function waterFluxDamage(r,i){
+ if(i===9)return waterPercent('waterFlux',r,500,750);
+ return waterPercent('waterFlux',r,50,150)+i*waterPercent('waterFlux',r,30,80);
+}
+function waterBasinDamage(r,phase){
+ const base={slam:150,eruption:250,wave:200}[phase];
+ return waterPercent('waterBasin',r,base,base+150);
+}
+function waterSpent(){
+ return waterAdvanced.reduce((sum,id)=>sum+(JOB_SKILLS[id].freeSP?0:Math.max(0,(p.jobSkills?.[id]||0)-(id==='waterWhirlpool'?1:0))),0);
+}
+JOB_SKILLS.slayerPride={name:'귀살대의 긍지',min:30,max:5,type:'passive',desc:r=>'공격력 +'+(2*r)+'% · 스킬 시전당 1스택 · 시전 시 10초 갱신 · 만료 시 0스택 · 10스택에서 공격력 +20% ('+(p.prideStacks||0)+'/10) · 마스터 시 최대 MP +300'};
+JOB_SKILLS.waterRan={name:'수류 물보라·란',min:30,max:5,type:'passive',desc:r=>'공격·스킬 시전 후 3초간 이동속도 +'+(r*3)+'% 및 발보라 · 굽이춤 최대 6마리, 마지막 추가타'};
+JOB_SKILLS.hinokamiEnbu={name:'히노카미 카구라 · 원무',min:40,max:1,freeSP:true,type:'active',mp:60,cd:75,desc:()=>'SP 없이 습득 · 뒤로 도약해 검의 물을 불로 바꾸며 급강하. 최대 12마리에게 0.5초 동안 300% × 8타 (총 2400%).'};
+JOB_SKILLS.waterFlux={name:'생생유전',min:30,max:21,type:'active',mp:100,cd:18,desc:r=>'물의 호흡 제10형 · 연속 도약 10회 · 첫 타격 '+waterFluxDamage(r,0)+'%, 9타까지 타격마다 +'+waterPercent('waterFlux',r,30,80)+'%p, 마지막 수룡 일섬 '+waterFluxDamage(r,9)+'% · 시전 중 피해 면역'};
+JOB_SKILLS.waterBasin={name:'용소',min:30,max:20,type:'active',mp:50,cd:7,desc:r=>'물의 호흡 제8형 · 강타 '+waterBasinDamage(r,'slam')+'%, 물기둥 '+waterBasinDamage(r,'eruption')+'%, 좌우 파도 '+waterBasinDamage(r,'wave')+'% · 대상당 단계별 1회'};
+JOB_SKILLS.waterSeventh={name:'물방울 파문 찌르기',min:30,max:20,type:'active',mp:40,cd:6,desc:r=>'물의 호흡 제7형 · 1.5초 동안 검기 20발 발사 · 검기당 공격력 '+waterPercent('waterSeventh',r,50,100)+'%'};
+JOB_SKILLS.waterWhirlpool={name:'비틀린 소용돌이',min:30,max:21,type:'active',mp:25,cd:6,desc:r=>'물의 호흡 제6형 · 몸을 감싸던 회오리를 전방으로 발사 · 타격당 공격력 '+waterPercent('waterWhirlpool',r,150,350)+'%, 대상당 최대 4회'};
 Object.assign(JOB_SKILLS,{waterSurface:{name:'수면 베기',min:10,max:5,type:'active',mp:12,cd:1.5,desc:r=>'전방 최대 2마리를 각각 2회 베기'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterSurface',r)*100)+'%'},waterWheel:{name:'물방아',min:12,max:4,type:'active',mp:16,cd:3,desc:r=>'앞으로 도약하며 주변을 3회 베기'+' · 타격당 공격력 '+Math.round(wheelHitMultiplier(r)*100)+'%'},waterDance:{name:'굽이춤',min:16,max:4,type:'active',mp:22,cd:4,desc:r=>'가까운 적에게 순보하며 3회 베기 · 한 적에게는 좌우 교차'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterDance',r)*100)+'%'},waterTide:{name:'들이찬 파도',min:20,max:4,type:'active',mp:28,cd:5,desc:r=>'짧게 돌진해 발도하고 화면 절반을 휩쓰는 파도로 4회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterTide',r)*100)+'%'},waterRain:{name:'가뭄의 단비',min:25,max:4,type:'active',mp:35,cd:7,desc:r=>'화면 안에서 현재 체력이 가장 높은 적에게 순간이동 · 검이 지나가는 경로 위아래의 적을 최대 5마리까지 멈추고 착지 후 1회 타격'+' · 타격당 공격력 '+Math.round(waterMultiplier('waterRain',r)*100)+'%'}});
+for(const id of [...JOBS.water.skills,...waterAdvanced])JOB_SKILLS[id].icon='water/skills/'+id;
 Object.assign(JOB_SKILLS,{
  broomFlight:{name:'빗자루 타기',icon:'scholar/flight-icon',min:30,max:1,freeSP:true,mp:0,cd:.4,type:'active',desc:()=>'빗자루를 타고 상하좌우로 비행합니다. 다시 사용하면 내려옵니다.'},
  lastWish:{name:'마지막 별의 소원',icon:'scholar/wish-icon',min:50,max:1,mp:250,cd:60,type:'active',freeSP:true,desc:r=>'유성우가 0.5초마다 공격력 300%로 6회 타격합니다. 보스를 우선해 내려오는 소원별의 마지막 폭발은 공격력 1800%.'},
@@ -395,7 +412,7 @@ function tickBladeDancer(dt){
 function machineMasteryRank(){return isMechanic()?Math.max(0,Math.min(JOB_SKILLS.machineMastery.max,Number(p.jobSkills?.machineMastery)||0)):0;}
 function mechanicInstallSeconds(id,rank=p.jobSkills?.[id]||1){const base=id==='laserArm'?mechanicLaserBaseSeconds(rank):10;return Math.round((base+mechanicMasterySeconds())*10)/10;}
 function isTanjiro(){return p.job==='water'&&p.secondJob==='tanjiro';}
-function advancementSkills(){if(isTanjiro())return ['waterWhirlpool','waterSeventh','waterBasin','slayerPride','waterRan','waterFlux','hinokamiEnbu'];if(isMechanic())return mechanicPaidSkills;if(isHeavyArcher())return ['siegeMode',...heavyPaidSkills,'siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','holyRevelation','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
+function advancementSkills(){if(isTanjiro())return waterAdvanced;if(isMechanic())return mechanicPaidSkills;if(isHeavyArcher())return ['siegeMode',...heavyPaidSkills,'siegeMarch'];if(isShadowArcher())return ['shadowStep','shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','shadowLegion'];if(isPaladin())return ['holySword','holyShard','holyShield','holyOrb','gungnir','holyRevelation','archangel'];if(isBladeDancer())return ['bladeFlurry','bladeRhythm','spiralDash','bladeRing','bladeStep','moonGlaive','hundredFlash'];if(isYokai())return yokaiSkills;return isScholar()?scholarSkills: isDruid()?druidSkills:isElementalMaster()?elementalSkills:isDarkKnight()?darkKnightSkills: isQiMaster()?qiMasterSkills:isWildcard()?wildcardSkills:isBreaker()?breakerSkills:[];}
 const heavyPaidSkills=['fiveVolley','bombArrow','fragmentBloom','lockOn','chargeShot','skyBomb'];
 function heavySpent(){return heavyPaidSkills.reduce((sum,id)=>sum+Math.max(0,(p.jobSkills?.[id]||0)-(id==='fiveVolley'?1:0)),0);}
 const mechanicPaidSkills=['laserArm','machineMastery','clockNest','steamWalker','airship','royalTitan','ragnarok'];
@@ -414,7 +431,7 @@ function breakerSpent(){
 }
 function advancementPoints(){
  if(isBreaker())return Math.max(0,darkKnightBudget()-breakerSpent());
- if(isTanjiro()&&p.level>=30)return Math.max(0,1+3*(Math.min(60,p.level)-30)-(p.jobSkills?.slayerPride||0)-(p.jobSkills?.waterRan||0)-(p.jobSkills?.hinokamiEnbu||0));
+ if(isTanjiro()&&p.level>=30)return Math.max(0,darkKnightBudget()-waterSpent());
  if(isDruid())return Math.max(0,darkKnightBudget()-druidSpent());
  if(isMechanic())return Math.max(0,darkKnightBudget()-mechanicSpent());
  if(isHeavyArcher())return Math.max(0,darkKnightBudget()-heavySpent());
@@ -494,7 +511,7 @@ function attackPowerMultiplier(){const rank=pistonRank();return (tailMastered()?
 function basicPower(){const base=statValue(mainStat())*.6+12*(1+(p.level-1)*.12)+(equippedWeapon()?.atk??0)+(p.job==='mage'?(p.jobSkills.wisdom||0)*4:0)+fighterConditioning()*3;return base*attackPowerMultiplier();}
 function initJobState(){const oldTwin=isBreaker()&&p.level>=50&&p.jobSkills?.twinImpact>0&&!Object.hasOwn(p.jobSkills,'zeroImpact');if(!JOBS[p.job]||p.level<10)p.job=null;const oldParade=isYokai()&&p.level>=40&&Number(p.jobSkills?.nightParade)>0;const oldHeavyUltimate=isHeavyArcher()&&p.level>=40&&Number(p.jobSkills?.siegeMarch)>0;const oldShadowUltimate=isShadowArcher()&&p.level>=40&&Number(p.jobSkills?.shadowLegion)>0;const legacyDruidDew=isDruid()?Math.max(0,Math.floor(Number(p.jobSkills?.druidDew)||0)):0;p.jobSkills=Object.fromEntries(jobSkillIds().map(id=>[id,p.level>=JOB_SKILLS[id].min?Math.max(0,Math.min(JOB_SKILLS[id].max,Math.floor(Number(p.jobSkills?.[id])||0))):0]));if(jobPoints()<0)for(const id of JOBS[p.job].skills)p.jobSkills[id]=0;
 if(isQiMaster()&&p.level>=30)normalizeQiRanks();
-if(isTanjiro()&&p.level>=30)Object.assign(p.jobSkills,{waterWhirlpool:1,waterSeventh:1,waterBasin:1,waterFlux:1});
+if(isTanjiro()&&p.level>=30)p.jobSkills.waterWhirlpool=Math.max(1,p.jobSkills.waterWhirlpool||0);
 if(isMechanic()&&p.level>=30){
  let available=darkKnightBudget();
  for(const id of mechanicPaidSkills){

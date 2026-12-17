@@ -591,12 +591,12 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
  if(id==='waterFlux'){startWaterFlux(action,fluxFirst);return true;}
  if(id==='waterBasin'){beginWaterBasin(action);leafSound.play('basinVoice');return true;}
  if(id==='waterSeventh'){
-  Object.assign(action,{duration:1.5,hit:true,shots:0,amount:basicPower()*.4});
+  Object.assign(action,{duration:1.5,hit:true,shots:0,amount:basicPower()*waterPercent(id,rank,50,100)/100});
   leafSound.play('seventhVoice');
   leafSound.play('surfaceSplash');return true;
  }
  if(id==='waterWhirlpool'){
-  Object.assign(action,{duration:1.2,hit:true,amount:basicPower()*2,contacts:new Map()});
+  Object.assign(action,{duration:1.2,hit:true,amount:basicPower()*waterPercent(id,rank,150,350)/100,contacts:new Map()});
   leafSound.play('whirlpoolVoice');
   leafSound.play('wheelSplash');
   return true;

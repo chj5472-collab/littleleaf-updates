@@ -261,6 +261,21 @@ async function verify(executablePath) {
     await page.locator('#enterSlot').click();
     await page.waitForFunction(() => started && custom.name === '설치확인' && custom.gender === 'female');
     // Exercise the entire portrait button, including artwork loading and the existing eligibility gate.
+    await page.evaluate(async()=>{
+      const ids=[...JOBS.water.skills,...waterAdvanced];
+      if(new Set(ids.map(jobSkillIcon)).size!==12)throw Error('Water icon count');
+      await Promise.all(ids.map(id=>{const im=new Image();im.src=jobSkillIcon(id);return im.decode()}));
+      const old={job:p.job,secondJob:p.secondJob,level:p.level,jobSkills:p.jobSkills,equipment:p.equipment};
+      try{
+        Object.assign(p,{job:'water',secondJob:'tanjiro',level:60,equipment:{weapon:null,armor:false},jobSkills:{waterWhirlpool:1}});
+        const mp=maxMP();
+        if(advancementPoints()!==91||!JOB_SKILLS.hinokamiEnbu.freeSP)throw Error('Free water ranks');
+        for(const id of waterAdvanced)p.jobSkills[id]=JOB_SKILLS[id].max;
+        initJobState();
+        if(waterSpent()!==91||advancementPoints()!==0||maxMP()!==mp+300||waterAdvanced.some(id=>p.jobSkills[id]!==JOB_SKILLS[id].max))throw Error('Water mastery or MP');
+      }finally{Object.assign(p,old)}
+    });
+    console.log('PASS: 12 water icons, SP, mastery loading and MP.');
     const breakerCard = await page.evaluate(async () => {
       const slot = characterSlotKey(activeCharacterSlot);
       const before = localStorage.getItem(slot);

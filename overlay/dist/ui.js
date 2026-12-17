@@ -107,7 +107,10 @@ function chooseAdvancement(id){
  if(menuOpen!=='secondJob'||!Object.hasOwn(JOBS[p.job]?.advancements??{},id)||!welcomeSelectionReady()||p.secondJob)return;
  const previousMaxMP=maxMP();
  p.secondJob=id;
- if(isTanjiro())Object.assign(p.jobSkills,{waterWhirlpool:1,waterSeventh:1,waterBasin:1,waterFlux:1});
+ if(isTanjiro()){
+  for(const skill of waterAdvanced)p.jobSkills[skill]=skill==='waterWhirlpool'?1:0;
+  learnedQuickSkill('waterWhirlpool');
+ }
  if(isDarkKnight()){
   p.equipment={...p.equipment,weapon:'greatsword'};
   p.jobSkills.crossfire=1;
@@ -152,9 +155,6 @@ $('cancelReset').onclick=()=>{$('resetConfirmation').hidden=true;$('resetCharact
 $('confirmReset').onclick=resetCharacter;
 
 function jobSkillIcon(id){
- if(id==='waterBasin')return 'assets/water/basin-icon.webp';
- if(id==='waterSeventh')return 'assets/water/seventh-icon.webp';
- if(id==='waterWhirlpool')return 'assets/water/whirlpool-icon.webp';
  return 'assets/'+(JOB_SKILLS[id]?.icon||id)+'.webp';
 }
 let jobCardsKey='';
