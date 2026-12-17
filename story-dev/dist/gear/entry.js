@@ -16,6 +16,7 @@ window.LeafFieldPreview=(()=>{
       return false;
     }
     if(!eligible() || StoryEvents.active() || StoryDialogue.active() ||
+       (p.story?.id==='dream' && p.story.prologue==='wake') ||
        (attack&&!['basic','punch','rock'].includes(attack.kind)))return false;
     const airborne=p.y<GROUND-.01&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12);
     const pose=adventurerMotionFrame(walk,attack,p.vy,adventurerHitTime,time,airborne,
@@ -37,7 +38,8 @@ window.LeafFieldPreview=(()=>{
   dialog.id='leaf-gear-dev';
   dialog.setAttribute('aria-label','장비와 인터페이스 시험');
   dialog.innerHTML=`<header><nav aria-label="시험 화면">
-    <button data-page="starter">모험가 장비실</button><button data-page="sets">세트 외형</button>
+    <button data-page="starter">모험가 장비실</button><button data-page="prologue">프롤로그 검수</button>
+    <button data-page="sets">세트 외형</button>
     <button data-page="catalog">상점 원화</button><button data-page="ui">UI 시안</button>
     </nav><div><button data-field>필드에서 입어보기</button><button data-exit>닫기</button></div></header>
     <section></section><footer role="status" aria-live="polite"></footer>`;
@@ -46,6 +48,7 @@ window.LeafFieldPreview=(()=>{
   const tabs=Array.from(dialog.querySelectorAll('[data-page]'));
   const hints={
     starter:'장비 실험실에서 가방·착용·도감·상점과 보상을 시험하세요. 창을 닫으면 시험 기록이 초기화됩니다.',
+    prologue:'검수 전용 화면입니다. 장면을 선택하거나 슬라이더를 움직여 원화와 시험 착용 모습을 비교하세요.',
     sets:'왕실 수비대와 단풍 탐험대 외형을 시험합니다. 필드에는 현재 플레이 중인 모험가의 성별로 표시됩니다.',
     catalog:'두 상점의 원화와 품목 14종입니다. 고급 장비의 부위별 모션은 제작 전입니다.',
     ui:'브레이커 예시로 장비·스킬·스탯·퀵슬롯을 시험합니다. 실제 캐릭터에는 영향을 주지 않습니다.'

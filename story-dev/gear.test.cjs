@@ -81,7 +81,7 @@ function host(){
      if(selector==='iframe:not([hidden])')return this.children.find(x=>!x.hidden);
      if(selector.startsWith('[data-page='))return this.children.find(x=>selector.includes(x.dataset.page));
      return buttons[selector]??=node();
-   },querySelectorAll(){return ['starter','sets','catalog','ui'].map(page=>{
+   },querySelectorAll(){return ['starter','prologue','sets','catalog','ui'].map(page=>{
      const b=node();b.dataset.page=page;buttons[page]=b;return b;
    })}
  });
@@ -114,9 +114,15 @@ test('F8 and menu preview respect pause, character, skills, story events and res
  const start=()=>{controls['lab-box'].showModal();buttons['[data-open]'].onclick()};
  assert.equal(draw(),false);
  start();assert.ok(controls.dialog.open);assert.ok(w.Story.paused);
+ buttons.prologue.onclick();
+ assert.equal(buttons['[data-field]'].hidden,true);
+ assert.equal(controls.dialog.querySelector('section').children.at(-1).src,'gear/prologue.html');
  buttons.sets.onclick();await buttons['[data-field]'].onclick();
  assert.equal(controls.dialog.open,false);assert.equal(w.Story.paused,false);
  assert.equal(draw(),true);assert.ok(w.ctx.drew);
+ const story=w.p.story;
+ w.p.story={id:'dream',prologue:'wake'};assert.equal(draw(),false);
+ w.p.story=story;assert.equal(draw(),true);
  for(const kind of ['basic','rock','punch'])assert.equal(draw({kind,elapsed:.1,duration:.36}),true);
  assert.equal(draw({kind:'other'}),false);
  w.StoryEvents.active=()=>true;assert.equal(draw(),false);w.StoryEvents.active=()=>false;

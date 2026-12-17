@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프롤로그 장비 검수 · 리틀리프</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#294b3e,#102922);color:#fff0ce;font:600 15px/1.45 "Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:1140px;margin:auto;padding:clamp(10px,2vw,24px)}
+header,nav,.row,.timeline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin:0 0 14px}
+h1{font:700 clamp(20px,3vw,29px) Georgia,"Noto Serif CJK KR",serif;margin:0;color:#f7dc96}
+button{border:1px solid #ad915e;background:#17392f;color:inherit;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;min-height:39px}
+button[aria-pressed=true],#play{background:linear-gradient(#ffe8ad,#e5b566);color:#3f2b13;border-color:#e7cc89}
+button:hover,button:focus-visible,input:focus-visible{outline:2px solid #ffdf97;outline-offset:2px}
+button:disabled{opacity:.6}
+#views{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+figure{margin:0;position:relative;min-width:0;overflow:hidden;border-radius:12px;border:2px solid #b68b55;background:linear-gradient(#e4c793,#ffedc4 55%,#ebcc90);box-shadow:inset 0 0 0 3px #fff0b6,0 6px 12px #0c171766}
+figcaption{position:absolute;top:10px;left:12px;font-size:14px;color:#533820}
+canvas{display:block;width:100%;height:clamp(218px,44vh,490px);object-fit:contain}
+.timeline{margin:12px 0}
+input[type=range]{flex:1;min-width:85px;accent-color:#edc071;cursor:pointer}
+output{color:#ffdf99;font-variant-numeric:tabular-nums}
+#slots button{font-size:14px}
+aside{background:#122e27;border-radius:8px;padding:12px;margin-top:13px;color:#eddfbb}
+p{margin:0}
+#legend{margin-top:6px;font-size:14px}
+#status{color:#ffda8b}
+@media(max-width:660px){
+ body{font-size:13px}button,#slots button{padding:7px 10px;font-size:13px}
+ #views{gap:5px}canvas{height:auto}figcaption{top:4px;left:6px;font-size:11px}
+ nav,.row,.timeline{gap:5px}output{width:100%}
+}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1>프롤로그 장비 검수</h1>
+  <nav aria-label="모험가와 표시 방법">
+   <button data-sex="male" aria-pressed="true">남자</button><button data-sex="female" aria-pressed="false">여자</button>
+   <button id="flip" aria-pressed="false">좌우 반전</button><button id="zone" aria-pressed="false">마스크 표시</button>
+  </nav>
+ </header>
+ <nav id="cues" aria-label="장면">
+  <button data-start="0">수면</button><button data-start="12">기상</button>
+  <button data-start="36">손바닥</button><button data-start="41">일어서기</button>
+ </nav>
+ <div id="views">
+  <figure><figcaption>기본 복장</figcaption><canvas id="base" width="560" height="520"></canvas></figure>
+  <figure><figcaption id="caption">장비 착용</figcaption><canvas id="dressed" width="560" height="520"></canvas></figure>
+ </div>
+ <div class="timeline">
+  <button id="play">재생</button><button id="prev" aria-label="이전 프레임">◀</button>
+  <input id="frame" type="range" min="0" max="47" step="1" value="0" aria-label="프레임">
+  <button id="next" aria-label="다음 프레임">▶</button><output id="counter"></output>
+ </div>
+ <div class="row" id="slots" role="group" aria-label="일반 장비 표시"></div>
+ <aside>
+  <p id="status" role="status">장비와 원화를 불러오고 있어요.</p>
+  <p id="legend" hidden><span style="color:#ffbf49">가까운 손</span> · <span style="color:#fc7db4">반대 손</span> ·
+  <span style="color:#6dd8a3">상의</span> · <span style="color:#8ebdff">하의</span> ·
+  <span style="color:#c6a7ff">신발</span> · <span style="color:#fcf48c">망토 옷깃</span></p>
+ </aside>
+</main>
+<script src="model.js"></script>
+<script>window.LeafPack={'shop.webp':'village.webp'}</script>
+<script src="prologue-data.js"></script>
+<script src="prologue.js"></script>
+<script>
+'use strict';
+(()=>{
+ const el=id=>document.getElementById(id),buttons=sel=>Array.from(document.querySelectorAll(sel));
+ const {poses,renderer}=PrologueInspector;
+ let sex='male',index=0,mask=127,dir=1,inspect=false,playing=false;
+ let render,request=0,last=0,elapsed=0;
+ function draw(){
+  const f=poses[sex][index],start=index<12?0:index<36?12:index<41?36:41;
+  for(const b of buttons('[data-start]'))b.setAttribute('aria-pressed',+b.dataset.start===start);
+  el('frame').value=index;
+  el('counter').textContent=f.motionId+' ['+f.k+'] · '+f.ms+' ms　'+(index+1)+' / 48';
+  el('caption').textContent=inspect?'장비 마스크':'장비 착용';
+  el('legend').hidden=!inspect;
+  if(!render)return;
+  render(el('base'),f,0,dir);
+  render(el('dressed'),f,mask,dir,inspect);
+  el('status').textContent=(mask&1?'무쇠 단검':'낡은 단검')+' 숨김　·　'+
+   (f.hidden?'반대 손 가림':f.occlusion==='inspectFar'?'반대 손으로 손바닥 보기':'양손 표시')+
+   '　·　실제 장비와 능력치는 유지됩니다.';
+ }
+ function setPlay(on){
+  playing=on;el('play').textContent=on?'일시 정지':'재생';last=0;elapsed=0;
+ }
+ function seek(i){setPlay(false);index=(i+48)%48;draw()}
+ async function load(sexId){
+  const ticket=++request;
+  sex=sexId;render=null;last=0;
+  for(const b of buttons('[data-sex]'))b.setAttribute('aria-pressed',b.dataset.sex===sex);
+  for(const id of ['base','dressed'])el(id).getContext('2d').clearRect(0,0,560,520);
+  el('status').textContent='장비와 원화를 불러오고 있어요.';
+  try{
+   const image=new Image();image.src='../assets/story/motions/'+sex+'.webp';
+   await Promise.all([image.decode(),PrologueParts.ready()]);
+   if(ticket!==request)return;
+   render=renderer(image);draw();
+  }catch(e){
+   if(ticket===request)el('status').textContent='원화 또는 장비 자료를 열 수 없어요. 성별을 눌러 다시 시도해 주세요.';
+  }
+ }
+ for(const {name,bit} of PrologueParts.slots){
+  const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',true);
+  b.onclick=()=>{mask^=bit;b.setAttribute('aria-pressed',!!(mask&bit));draw()};
+  el('slots').append(b);
+ }
+ for(const b of buttons('[data-sex]'))b.onclick=()=>{if(b.dataset.sex!==sex||!render)load(b.dataset.sex)};
+ for(const b of buttons('[data-start]'))b.onclick=()=>seek(+b.dataset.start);
+ el('frame').oninput=e=>seek(+e.target.value);
+ el('prev').onclick=()=>seek(index-1);el('next').onclick=()=>seek(index+1);
+ el('flip').onclick=()=>{dir=-dir;el('flip').setAttribute('aria-pressed',dir<0);draw()};
+ el('zone').onclick=()=>{inspect=!inspect;el('zone').setAttribute('aria-pressed',inspect);draw()};
+ function tick(now){
+  if(playing&&render&&!window.studioHidden&&!document.hidden){
+   elapsed+=last?Math.min(250,now-last):0;last=now;
+   const old=index;
+   while(elapsed>=poses[sex][index].ms){
+    elapsed-=poses[sex][index].ms;
+    if(index===47){setPlay(false);break}
+    index++;
+   }
+   if(index!==old)draw();
+  }else last=0;
+  requestAnimationFrame(tick);
+ }
+ el('play').onclick=()=>{if(index===47&&!playing)seek(0);setPlay(!playing)};
+ draw();load(sex);requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
