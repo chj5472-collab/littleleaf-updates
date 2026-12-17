@@ -64,3 +64,30 @@ test('one window at a time, cancel vs confirm, notify once, unsubscribe',()=>{
   assert.equal(events[3].shop,'duncan');
   off();assert(l.openEquipment());l.close();assert.equal(events.length,4);
 });
+test('knife tutorial tracks the reward UID, across cancellation and resumption',()=>{
+ const model=E.create({trial:true}),link=connect(model),request={slot:0,quest:'knife'};
+ const bought=model.receive('iron_dagger');
+ const {status,lesson}=link.startKnife(request);
+ assert.equal(status,'pass');assert.match(lesson.text,/직접/);
+ assert.notEqual(lesson.uid,bought.uid);assert.equal(model.p.gear.equipped.blade,null);
+ const event={slot:0,player:model.p,uid:lesson.uid,source:'manual'};
+ assert(!lesson.confirm(event));
+ const resumed=link.resumeKnife(lesson.uid);
+ model.equip(bought.uid);assert(!resumed.confirm({...event,uid:bought.uid}));
+ model.equip(resumed.uid);
+ assert(!resumed.confirm({...event,source:'batch'}));
+ assert(!resumed.confirm({...event,player:{...model.p}}));
+ assert(!resumed.confirm({...event,slot:1}));
+ assert(resumed.confirm(event));assert(!resumed.confirm(event));
+ assert.equal(link.startKnife(request).lesson,null);
+ assert.equal(model.p.gear.inventory.length,2);
+ assert.equal(link.bonuses(0).attackFlat,4);
+});
+test('no instruction on forced completion, replay, full bag or invalid slot',()=>{
+ const model=E.create({capacity:1}),l=connect(model),request={slot:0,quest:'knife'};
+ for(const option of [{force:true},{replay:true},{slot:1}])assert(!l.startKnife({...request,...option}).lesson);
+ assert.equal(model.p.gear.inventory.length,0);
+ model.receive('straw_hat');assert.equal(l.startKnife(request).status,'retry');
+ assert(!model.p.gear.claimed['story.knife']);model.p.gear.inventory.pop();
+ assert(l.startKnife(request).lesson);
+});
