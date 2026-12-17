@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 function setup(){
  const world=vm.createContext({p:{level:1,xp:0,coins:17},MAPS:[],mobs:[],GROUND:574,
   ElinaYard:{id:'homeYard',scene:['homeYard','앞뜰',0,2172]},ElinaHome:{},StoryField:{shopFor(){},monsters:{}},
-  StoryRewards:{show(){}},save(){},hud(){},msg(){},maxHP:()=>90,maxMP:()=>80,
+  StoryRewards:{show(){}},keyName:x=>x,bindings:{talk:'Space'},save(){},hud(){},msg(){},maxHP:()=>90,maxMP:()=>80,
   xpToNextLevel:l=>l*50});
  world.gainXP=x=>{const p=world.p;p.xp+=x;if(p.xp>=p.level*50)p.xp-=p.level++*50};
  const s=vm.runInContext(fs.readFileSync(__dirname+'/story.js','utf8')+'\nStory',world);
@@ -31,4 +31,17 @@ test('force and replay cannot mint a second reward',()=>{
  reset();s.complete(true);assert.equal(p.coins,17);assert.equal(p.xp,0);
  reset();s.complete();reset();s.complete();
  assert.equal(p.coins,22);assert.equal(p.xp,12);
+});
+test('practice actions gate harvest and NPC reports across saves',()=>{
+ const {s,world}=setup(),p=world.p;
+ for(const id of ['farm','knife','gear','stat']){
+  const q=s.stages.find(x=>x.id===id);
+  p.map=s.ids[q.place];p.story={id,status:'active',count:0,items:[]};
+  assert.ok(s.lesson());assert.equal(s.target(),null);
+  s.complete();s.practice('other');assert.equal(p.story.id,id);assert.ok(s.lesson());
+  s.practice(id);p.story=JSON.parse(JSON.stringify(p.story));s.practice(id);
+  assert.equal(s.lesson(),undefined);
+  if(id==='farm')assert.ok(s.target());else assert.equal(p.story.count,1);
+  assert.equal(p.gear,undefined);
+ }
 });

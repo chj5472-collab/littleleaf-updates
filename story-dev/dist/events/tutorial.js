@@ -39,6 +39,8 @@ const StoryTutorial=(()=>{
   }
   const marker=Story.marker();
   if(marker==null)return;
+  const step=Story.lesson?.();
+  if(step)return [...step,null,null];
   const progress=a.count+' / '+q.total;
   if(a.status==='ready'||a.count>=q.total){
    const near=Math.abs(p.x-marker)<=134;

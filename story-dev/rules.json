@@ -7,7 +7,7 @@
   [
     "index.html",
     "</html>",
-    "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><link rel=\"stylesheet\" href=\"events/story.css\"><script src=\"events/sequence.js\"></script><script src=\"events/tutorial.js\"></script><script src=\"events/raid.js\"></script><script src=\"events/actors.js\"></script><script src=\"events/trial.js\"></script><script src=\"lab.js\"></script></html>"
+    "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><link rel=\"stylesheet\" href=\"events/story.css\"><script src=\"events/sequence.js\"></script><script src=\"events/tutorial.js\"></script><script src=\"events/raid.js\"></script><script src=\"events/actors.js\"></script><script src=\"events/trial.js\"></script><script src=\"events/lessons.js\"></script><script src=\"lab.js\"></script></html>"
   ],
   [
     "title-screen.js",
@@ -298,5 +298,25 @@
     "game.js",
     "m.hp=Math.max(0,m.hp-amount);if(kind!==",
     "if(m.trialTarget){StoryTrial.contact();m.hp=m.maxHP}else m.hp=Math.max(0,m.hp-amount);if(kind!=="
+  ],
+  [
+    "game.js",
+    "|Space)$/.test(code)",
+    "|Space|Insert|Home|PageUp|Delete|End|PageDown)$/.test(code)"
+  ],
+  [
+    "game.js",
+    "function keyName(code){return code?.",
+    "function keyName(code){return ({Insert:'Ins',Home:'Home',PageUp:'PgUp',Delete:'Del',End:'End',PageDown:'PgDn'})[code]||code?."
+  ],
+  [
+    "game.js",
+    "const skillBudget=()=>Math.max(0,Math.min(10,p.level)-1);",
+    "const needsRock=()=>p.story?.status==='active'&&['stone','skill'].includes(p.story.id)&&!p.skills.rock;\nconst rockReserved=()=>needsRock()&&skillPoints()===1;\nconst skillBudget=()=>{\n const normal=Math.max(0,Math.min(10,p.level)-1);\n // Borrow only the missing first rank. The next level catches up with the usual budget.\n return Math.max(normal,(p.skills?.rock||needsRock())?Math.min(normal,p.skills.punch+p.skills.highJump)+1:0);\n};"
+  ],
+  [
+    "game.js",
+    "function learnSkill(id){const def=SKILLS[id];",
+    "function learnSkill(id){if(rockReserved()&&id!=='rock')return false;const def=SKILLS[id];"
   ]
 ]

@@ -14,15 +14,15 @@ const Story=(()=>{
  ['fruit','hill',2,'높은 곳의 열매','루미','저 위에 빨간 열매 보이지? 하나만 따 줘.','열매',1],
  ['stone','hill',2,'겁쟁이 사냥꾼','로빈','멀리 있는 적에게는 돌을 던져 봐. 이번 수련을 위해 돌 던지기를 알려 줄게.','돌',3],
  ['heal','village',3,'다친 상처','미아','상처가 났구나. 물약을 마셔 보렴.','물약',1],
- ['knife','village',3,'나만의 작은 검','던컨','네 손에 맞는 단검을 준비했단다.'],
+ ['knife','village',3,'나만의 작은 검','던컨','네 손에 맞는 단검을 준비했단다.','단검 착용',1],
  ['flower','flowers',4,'아주머니가 좋아하는 꽃','엘리나','저녁 먹기 전에 하얀 별꽃을 조금만 꺾어다 줄래?','별꽃',5],
  ['alarm','flowers',4,'다급한 외침','로빈','어서 돌아가! 마을이 불타고 있어. 엘리나가 위험해!'],
  ['farewell','fire',4,'지키지 못한 약속','엘리나','우리 착한 아이… 넌 무엇이든 해낼 수 있단다. 그 따뜻한 마음을 잃지 말아 주렴.'],
  ['ash','ruins',4,'검게 물든 잎새','모험가','꿈에 나온 잎과 모양이 같아. 이걸 남긴 녀석들을 반드시 찾아내겠어.','검은 잎',1],
  ['rage','wind',5,'끝없는 분노','모험가','내가 조금만 더 강했더라면…','처치',10],
  ['rescue','wind',5,'수상한 이방인','레온','무작정 검만 휘둘러서야 되겠나? 잠깐, 그 검은 잎은 어디서 났지?'],
- ['stat','training',5,'힘만으로는 부족하다','레온','능력치 창부터 살펴봐라. 실제 투자는 전직 후 11레벨부터다.'],
- ['gear','training',6,'무기를 다루는 법','레온','장비를 비교하는 법부터 배워 보자.'],
+ ['stat','training',5,'힘만으로는 부족하다','레온','능력치 창부터 살펴봐라. 실제 투자는 전직 후 11레벨부터다.','능력치 확인',1],
+ ['gear','training',6,'무기를 다루는 법','레온','장비를 비교하는 법부터 배워 보자.','무기 비교',1],
  ['skill','training',6,'싸움에도 기술이 필요하다','레온','돌을 던져 한 녀석을 쓰러뜨려 봐라.','돌',1],
  ['avoid','training',7,'살아남는 자가 강한 자다','레온','공격이 닿기 전에 발판 위로 뛰어올라라.','깃발',1],
  ['hunt','mushroom',7,'진정한 실전','레온','버섯방울 열다섯 마리다. 지켜보겠다.','처치',15],
@@ -117,12 +117,8 @@ const Story=(()=>{
   const q=current();
   if(quiet&&q.id==='flower')Object.assign(get(),{actorCue:'home',actorFrom:marker(),actorPlace:locations(),actorPlayerX:p.x});
   get().status='active';
-  if(q.goal==='돌'&&!p.skills.rock){
-   if(!skillPoints()&&p.level<10){p.level++;p.xp=0}
-   p.skills.rock=1;learnedQuickSkill('rock');
-  }
   if(q.goal==='돌')p.mp=maxMP();
-  if(q.goal==='물약'){p.potions=Math.max(1,p.potions);p.hp=Math.max(1,maxHP()-20)}
+  if(q.goal==='물약'){p.potions=Math.max(1,p.potions);p.hp=Math.max(1,Math.min(p.hp,maxHP()-20))}
   populate();save();hud();if(!quiet)hint(q.npc+'  ·  '+q.line)
  }
  // Split each level's XP budget across its quests, including integer remainders.
@@ -169,9 +165,24 @@ const Story=(()=>{
   p.story={...state(q,a.items),history:a.history??{},loss:!!a.loss};
   loadMap(yard?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
+ function lesson(){
+  const a=get(),q=current();
+  if(!q||!match()||a.status!=='active'||a.count>=q.total)return;
+  if(q.goal==='돌'&&!p.skills.rock)return ['skills','스킬창 → 돌 던지기 +'];
+  if(q.id==='farm'&&!a.hoe)return ['equipment','장비창 → 호미 착용'];
+  if(q.id==='knife')return ['equipment','장비창 → 무쇠 단검 착용'];
+  if(q.id==='gear')return ['equipment','장비창 → 무기 비교'];
+  if(q.id==='stat')return ['stats','능력치 → 체력과 공격력 확인'];
+  if(q.id==='heal')return ['inventory','가방 → 소비 → 물약 사용'];
+ }
+ function practice(id){
+  if(!lesson()||get().id!==id)return;
+  if(id==='farm'){get().hoe=true;save();hud();hint(instruction())}
+  else if(['knife','stat','gear'].includes(id))progress()
+ }
  function target(){
   let a=get(),q=current();
-  if(!match()||a.status!=='active'||a.count>=q.total||['처치','돌','물약'].includes(q.goal))return null;
+  if(!match()||a.status!=='active'||a.count>=q.total||lesson()||['처치','돌','물약'].includes(q.goal))return null;
   return ['깃발','열매'].includes(q.goal)?[758,457]:[690+a.count*177,GROUND]
  }
  function progress(){
@@ -181,7 +192,7 @@ const Story=(()=>{
  function killed(m,kind){
   if(!match()||!m.storyMob||m.source==='debug'||get().status!=='active')return;
   const q=current();
-  if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'))progress();
+  if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'&&p.skills.rock))progress();
   if(q.goal==='돌')p.mp=maxMP();
   mobs=mobs.filter(x=>x!==m);
   if(get().count+mobs.filter(x=>x.storyMob&&x.alive).length<q.total)summon(p.x<WORLD/2?WORLD-300:640,q.id==='boss','story');
@@ -215,6 +226,7 @@ const Story=(()=>{
   if(StoryPrologue.outside())return '엘리나의 집에 들어가기';
   if(MAPS[p.map]?.yard)return '목적지 · '+MAPS[ids[ElinaYard.door.to]].name;
   if(a.status==='done'||!match())return '목적지 · '+(MAPS[exit()]?.name||'갈림길');
+  const step=lesson();if(step)return (keyName(bindings[step[0]])||'메뉴')+' · '+step[1];
   const talkKey=keyName(bindings.talk)||'대화';
   if((a.status==='ready'||a.count>=q.total)&&soloLabel())return soloLabel()+' · '+talkKey;
   if(a.status==='ready'||a.count>=q.total)return q.npc+' · '+talkKey+(a.status==='ready'?' 대화':' 완료');
@@ -319,7 +331,7 @@ const Story=(()=>{
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();loadMap(ids[q.place]);save();hud()
  }
- return {register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {lesson,practice,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
