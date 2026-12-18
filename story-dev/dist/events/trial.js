@@ -89,7 +89,7 @@ const StoryTrial=(()=>{
    if(Math.abs(p.x-map.leonX)<=155)interact();
   }
  }
- function interact(clickX=p.x){
+ function interact(clickX=p.x,travelOnly=false){
   if(!started||saved||sheet.open||Story.paused||menuOpen||window.leafLoading||Math.abs(p.y-GROUND)>=20)return;
   const map=MAPS[p.map];
   if(map.pathHall){
@@ -101,6 +101,7 @@ const StoryTrial=(()=>{
   if(!map.leonX||Math.abs(map.leonX-p.x)>155||Math.abs(map.leonX-clickX)>155||p.level<10)return;
   map.greet=false;
   if(typeof LeafChapter!=='undefined'&&LeafChapter.on()&&LeafChapter.current().status==='ready')return LeafChapter.talk('leon');
+  if(!travelOnly&&chapterTalk(true))return true;
   const hero=p,slot=activeCharacterSlot;
   const valid=()=>hero===p&&slot===activeCharacterSlot&&map===MAPS[p.map]&&p.level>=10&&Math.abs(map.leonX-p.x)<=155;
   heading('약속의 전망대　/　레온',p.job?'다시 스승을 만나러 왔느냐?':'기다리고 있었다. 어느 길을 골랐느냐?');
@@ -161,17 +162,20 @@ const StoryTrial=(()=>{
    !accepted||ready?menu('talk',npc+' · 대화'):field.mob+' '+field.goal+'마리 처치';
   return {index,room,field,title,offer,report,npc,accepted,ready,count,prompt,panel,destination};
  }
- function chapterTalk(){
+ function chapterTalk(leon=false){
   const chapter=window.LeafJobChapters?.active();
-  if(!chapter?.atMentor()||nearbyMentor()!==p.job||Math.abs(p.y-GROUND)>=20)return false;
+  const nearby=()=>leon?chapter?.atLeon()&&Math.abs(p.x-MAPS[p.map].leonX)<=155:
+   chapter?.atMentor()&&nearbyMentor()===p.job;
+  if(!nearby()||Math.abs(p.y-GROUND)>=20)return false;
   if(sheet.open||menuOpen||Story.paused||saved)return true;
   const q=chapter.current(),hero=p,slot=activeCharacterSlot;
   const sequence=q.trail||q.drill;
   let choice,knocked=false;
-  const valid=()=>hero===p&&slot===activeCharacterSlot&&chapter.atMentor()&&nearbyMentor()===p.job&&chapter.current()?.id===q.id;
+  const valid=()=>hero===p&&slot===activeCharacterSlot&&nearby()&&chapter.current()?.id===q.id;
   function page(i,feedback=''){
    const [who,line]=q.lines[i],last=i===q.lines.length-1;
    heading('제2장　·　'+chapter.title+'　 '+(i+1)+' / '+q.lines.length,q.title);
+   if(q.decision&&i===q.decision.page+1&&choice!=null)part('p',q.decision.options[choice].reply);
    part('strong',who);part('p',line);
    if(q.id==='stillwater:01'&&typeof MentorRooms!=='undefined')MentorRooms.lesson(sheet,i);
    if(sequence?.page===i){
@@ -190,6 +194,7 @@ const StoryTrial=(()=>{
    if(feedback)part('p',feedback);
    const row=part('footer','');
    button(row,'나중에',dismiss);
+   if(leon&&!i)button(row,'교관에게 이동',()=>{dismiss();if(valid())interact(p.x,true)});
    if(i)button(row,'이전',()=>page(i-1));
    if(sequence?.page===i){
     for(const [n,label] of sequence.labels.entries()){
@@ -201,6 +206,13 @@ const StoryTrial=(()=>{
       page(choice.length===sequence.order.length?i+1:i);
      });
     }
+    sheet.setAttribute('tabindex','-1');sheet.focus();return;
+   }
+   if(q.decision?.page===i){
+    for(const [n,option] of q.decision.options.entries())button(row,option.label,()=>{
+     if(!valid())return dismiss();
+     choice=n;page(i+1);
+    });
     sheet.setAttribute('tabindex','-1');sheet.focus();return;
    }
    if(q.question?.page===i){
@@ -220,11 +232,12 @@ const StoryTrial=(()=>{
    if(!sheet.open){speaking=true;Story.paused=true;sheet.showModal()}
    next.focus();
   }
-  window.BranAudio?.talk(true);page(0);return true;
+  if(!leon)window.BranAudio?.talk(true);
+  page(0);return true;
  }
  function firstBoard(){
   const chapter=window.LeafJobChapters?.active();
-  if(chapter?.atMentor()){
+  if(chapter?.atMentor()||chapter?.atLeon()){
    const q=chapter.current(),board=$('questPanel');
    board.hidden=false;
    if(board.dataset.ready!==q.id){board.dataset.ready=q.id;board.open=true}

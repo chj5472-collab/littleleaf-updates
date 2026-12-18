@@ -78,7 +78,7 @@ window.LeafQuestLog=(()=>{
    }else quests.push(main(q,q===current));
   }
   const chapter=window.LeafJobChapters?.active(),expedition=chapter?.log()||[];
-  const inRoom=chapter?.atMentor();
+  const inRoom=chapter?.atMentor()||chapter?.atLeon();
   const job=firstJob();
   if(inRoom)quests.push(...expedition);
   if(job)quests.push(job);

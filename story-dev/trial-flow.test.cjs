@@ -271,3 +271,20 @@ test('Dan accepts a repeated step, keeps correct steps after a mistake and resum
  assert.equal(run('StoryTrial.firstLesson("fighter")[0]'),'발끝에서 시작하는 주먹');
  run('talk()');assert.equal(run('menuOpen'),'mentor');
 });
+test('Leon hands off only after Stonewind, cancels safely and returns to mentor travel',()=>{
+ const {run,board,key,sheet,buttons}=fieldFixture('warrior');
+ for(const file of ['job-chapters','stonewind','ashgate'])run(read('dist/events/'+file+'.js'));
+ run(`Story.control=()=> 'Space';p.level=15;p.map=102;p.x=350;p.y=GROUND;
+ p.story.chapter=1;p.story.history={'windhaven:24':{}};p.rewards[10]=true;
+ p.story.stonewind={version:1,index:26,count:0,seen:[],items:{clasp:1},
+ receipts:Object.fromEntries(LeafStonewind.plan().rows.map(q=>[q.id,q.reward]))};`);
+ assert.match(board(),/고리/);
+ run('StoryTrial.interact()');buttons().find(b=>b.textContent==='교관에게 이동').onclick();
+ assert(sheet.children.some(x=>x.className==='lp-grid'));key('Escape');assert(!run('p.story.ashgate'));
+ run('StoryTrial.interact()');key('Enter');key('Enter');buttons().at(-1).onclick();
+ key('Escape');assert(!run('p.story.ashgate'));
+ run('StoryTrial.interact()');key('Enter');key('Enter');buttons().at(-1).onclick();
+ key('Enter');key('Enter');
+ assert(!sheet.open);assert.equal(run('p.story.ashgate.decision'),'order');
+ run('StoryTrial.interact()');assert(sheet.children.some(x=>x.className==='lp-grid'));
+});

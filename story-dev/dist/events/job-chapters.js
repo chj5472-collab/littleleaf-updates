@@ -2,17 +2,23 @@
 // Each job owns its map binding, receipts and save key. No fields unlock until bound.
 window.LeafJobChapters=(()=>{
  const chapters=new Map();
- function create({job,key,title,room,mentor,places,people,enemies,rows,consume={}}){
+ function create({job,key,title,room,mentor,places,people,enemies,rows,consume={},after,requires}){
+  const previous=chapters.get(job);
+  if((previous?.key)!==after)throw Error('Unexpected job chapter order: '+key);
+  const atRidge=room==='ridge';
+  const unlocked=()=>!previous||(p?.job===job&&p.level>=rows[0].level&&previous.completed()&&
+   (!requires||p.story[after].items[requires]===1));
   const copy=x=>JSON.parse(JSON.stringify(x));
   const seen=new WeakSet();
   let world=null;
   function bind(adapter){
    if(!adapter||typeof adapter.index!=='function'||typeof adapter.near!=='function')return false;
-   const ids=Object.keys(places).filter(k=>k!==room).map(k=>adapter.index(k));
-   if(new Set(ids).size!==ids.length||ids.some((v,i)=>!Number.isInteger(v)||!MAPS[v]||MAPS[v].storyId!==Object.keys(places)[i+1]))return false;
+   const fields=Object.keys(places).filter(k=>k!==room);
+   const ids=fields.map(k=>adapter.index(k));
+   if(new Set(ids).size!==ids.length||ids.some((v,i)=>!Number.isInteger(v)||!MAPS[v]||MAPS[v].storyId!==fields[i]))return false;
    world=adapter;return true;
   }
-  const index=key=>key===room?ROUTES[job]:world?.index(key);
+  const index=id=>id===room?(atRidge?Story.ids.ridge:ROUTES[job]):world?.index(id);
   function eligible(){
    return typeof started!=='undefined'&&started&&p?.job===job&&!p.secondJob&&p.level>=10&&
     p.story?.chapter&&p.story.status==='done'&&p.story.history?.['windhaven:24']&&
@@ -20,7 +26,7 @@ window.LeafJobChapters=(()=>{
     !(typeof StoryTrial!=='undefined'&&StoryTrial.active());
   }
   function state(){
-   if(!eligible())return;
+   if(!eligible()||!unlocked())return;
    const s=p.story[key]??{version:1,index:0,count:0,seen:[],items:{},receipts:{}};
    if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>rows.length||
       !Number.isInteger(s.count)||s.count<0||s.count>(rows[s.index]?.total||0)||
@@ -34,7 +40,9 @@ window.LeafJobChapters=(()=>{
    return q;
   }
   function near(q,target){
-   return q.map===room?nearbyMentor()===job&&Math.abs(p.y-GROUND)<20:world.near(q.map,target);
+   if(q.map!==room)return world.near(q.map,target);
+   if(Math.abs(p.y-GROUND)>=20)return false;
+   return atRidge?Math.abs(p.x-MAPS[p.map]?.leonX)<=155:nearbyMentor()===job;
   }
   function action(slot,id){
    const s=state(),q=current(s);
@@ -69,6 +77,10 @@ window.LeafJobChapters=(()=>{
    if(sequence&&(!Array.isArray(choice)||choice.length!==sequence.order.length||
       sequence.order.some((n,i)=>n!==choice[i])))return false;
    if(q.question&&(!Number.isInteger(choice)||q.question.options[choice]?.[1]!==''))return false;
+   if(q.decision){
+    if(!Number.isInteger(choice)||!q.decision.options[choice])return false;
+    s.decision=q.decision.options[choice].id;
+   }
    const r=q.reward;
    s.receipts[id]=copy(r);
    for(const key of r.items)s.items[key]=1;
@@ -83,19 +95,29 @@ window.LeafJobChapters=(()=>{
   function log(){
    const s=state();if(!s)return [];
    const live=current(s);
-   return rows.slice(0,s.index+Number(!!live)).map((q,i)=>{
+   const entries=rows.slice(0,s.index+Number(!!live)).map((q,i)=>{
     const done=i<s.index,count=done?q.total:s.count,map=index(q.map);
     return {id:q.id,type:'job',level:q.level,title:q.title,npc:people[q.who],npcId:q.who,
      description:q.label,map,region:places[q.map],claimed:done,reward:copy(q.reward),
      targetNpcId:q.kind==='talk'?q.target:null,monsterId:q.kind==='kill'?q.target:null,
      objectives:[{label:q.label,count,total:q.total}],status:done?'completed':count===q.total?'ready':'active'};
    });
+   return previous?previous.log().concat(entries):entries;
   }
-  const atMentor=()=>p?.job===job&&p.map===ROUTES[job]&&current()?.target===mentor;
-  const api=Object.freeze({bind,record,finish,log,atMentor,...(job==='warrior'?{atBran:atMentor}:{}),title,
-   current:()=>copy(current()||null),plan:()=>copy({places,people,enemies,rows})});
-  chapters.set(job,api);
+  const completed=()=>state()?.index===rows.length;
+  const atMentor=()=>!atRidge&&p?.job===job&&p.map===ROUTES[job]&&current()?.target===mentor;
+  const atLeon=()=>atRidge&&p.map===index(room)&&current()?.target==='leon';
+  function snapshot(){
+   const q=current();if(!q)return null;
+   const result=copy(q);
+   const reply=q.replies?.[p.story[key]?.decision];
+   if(reply)result.lines.splice(1,0,reply.slice());
+   return result;
+  }
+  const api=Object.freeze({key,completed,bind,record,finish,log,atMentor,atLeon,...(!previous&&job==='warrior'?{atBran:atMentor}:{}),title,
+   current:snapshot,plan:()=>copy({places,people,enemies,rows})});
+  chapters.set(job,{key,completed,log,resolve:()=>unlocked()?api:previous.resolve()});
   return api;
  }
- return Object.freeze({create,active:()=>chapters.get(p?.job)});
+ return Object.freeze({create,active:()=>chapters.get(p?.job)?.resolve()});
 })();

@@ -23,10 +23,12 @@ test('new maps remain gated until all seven exist and the first field reward has
 });
 test('all 26 scenes survive saves, old callbacks, repeated inspections and duplicate monster events',()=>{
  const {c,api,plan,locations,adapter}=fixture();assert(api.bind(adapter));
+ c.Story.ids={ridge:c.MAPS.push({leonX:350})-1};
+ vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/ashgate.js','utf8'),c);
  assert.equal(plan.rows.length,26);assert.equal(new Set(plan.rows.map(q=>q.id)).size,26);
  for(const q of plan.rows){
   if(q.id==='stonewind:02'){c.p.rewards[98]=true;c.gainXP(750)}
-  assert.equal(api.current()?.id,q.id,q.title);assert(q.lines.every(([speaker,line])=>speaker&&line));
+  assert.equal(c.LeafJobChapters.active(),api);assert.equal(api.current()?.id,q.id,q.title);assert(q.lines.every(([speaker,line])=>speaker&&line));
   const p=c.p;p.map=locations[q.map];c.near=q.target;
   assert(!api.finish(0,q.id));c.menuOpen='inventory';assert(!api.finish(1,q.id));c.menuOpen=null;
   if(q.kind!=='talk'){
@@ -47,6 +49,11 @@ test('all 26 scenes survive saves, old callbacks, repeated inspections and dupli
  assert.equal(api.log().filter(q=>q.claimed).length,26);assert(!api.current());
  assert.deepEqual(Object.keys(c.p.story.stonewind.items),['old_plan','clasp','heart_shard']);
  assert.equal(c.p.coins,plan.rows.reduce((n,q)=>n+q.reward.coins,0));
+ c.p.map=c.Story.ids.ridge;c.p.x=350;
+ const next=c.LeafJobChapters.active();
+ assert.equal(next,c.LeafAshgate);assert.equal(next.current().id,'ashgate:01');
+ assert.equal(next.log().length,27);assert(next.finish(1,'ashgate:01',0));
+ assert(!next.current());assert.equal(c.p.story.stonewind.index,26);
 });
 test('unknown save version and inconsistent receipts are not overwritten',()=>{
  const {c,api}=fixture();
