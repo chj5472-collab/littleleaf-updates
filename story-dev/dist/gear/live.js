@@ -700,7 +700,7 @@ window.LeafGearUI=(()=>{
   const smith=at.target==='windhaven_smith';
   if(windGear(at.target)&&(!host?.open||!(smith?host.forge:window.LeafMarket&&host.price&&host.perform)))return false;
   if(host?.open&&!host.open(at))return false;
-  store={...owner(),paused:Story.paused,host,lesson:lesson===true,
+  store={...owner(),paused:Story.paused,host,target:at.target,lesson:lesson===true,
    bagTab:'장비'};
   try{
    prompt.hidden=true;Story.paused=true;clearHeldInputs();
@@ -758,6 +758,7 @@ window.LeafGearUI=(()=>{
     const ledger=p.gear;
     visit.forge=host.forge(body,()=>store===visit&&same(visit)&&p.gear===ledger&&started&&!p.job&&Story.shopAt()?.target===at.target);
     if(!visit.forge){closeShop();return false}
+    visit.desk='forge';
    }else redraw();
    dialog.showModal();
 
@@ -780,12 +781,14 @@ window.LeafGearUI=(()=>{
   if(!openShop())return talk(...args)
  };
  function near(){
+  // An open workshop cannot survive the NPC leaving, a scene change or a slot switch.
+  if(store?.desk==='forge'&&(!same(store)||p.job||Story.shopAt()?.target!==store.target))closeShop();
   // The first field frame baselines existing items before the next pickup.
   if(started&&!p.job&&Number.isInteger(activeCharacterSlot))organizer.start(p,activeCharacterSlot);
   const s=available();
   if(prompt.hidden===!!s)prompt.hidden=!s;
   if(!s)return;
-  const title=(keyName(bindings.talk)||'대화')+'　'+s.name;
+  const title=(keyName(bindings.talk)||'대화')+'　'+s.name+(s.target==='windhaven_smith'?' · 장비 강화':'');
   if(prompt.textContent!==title)prompt.textContent=title;
  }
  return Object.freeze({near,openShop,rewardItem(id){

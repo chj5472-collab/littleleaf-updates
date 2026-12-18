@@ -21,10 +21,10 @@ window.LeafForgeScreen=(()=>{
   return sprite;
  }
  // One panel is shared by the counter and the separate, reproducible F8 inventory.
- function mount(root,{start,current,lab=false,capacity=0,settled=null}){
+ function mount(root,{start,current,lab=false,capacity=0,settled=null,counterName=''}){
   // Only the connected counter can charge the active character.
   const connected=typeof settled==='function'&&!lab;
-  let session=start(),tier=0,uid=null,ticket=null,busy=false,timer=null,closed=false;
+  let session=start(),tier=0,uid=null,ticket=null,busy=false,timer=null,closed=false,targetsOnly=false;
   const chosenByTier=[];
   const active=()=>!closed&&current();
   const box=el('section','lf-forge'),rack=el('section','lf-rack'),desk=el('section','lf-desk');
@@ -41,6 +41,16 @@ window.LeafForgeScreen=(()=>{
   })));
   const grid=el('div','lf-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','강화 대상 선택');
   rack.append(bar);
+  const targetCount=el('span','lf-target-count');
+  const filter=button('lf-filter','강화 대상만',()=>{
+   if(!active()||busy)return;
+   targetsOnly=!targetsOnly;render();
+  });
+  filter.setAttribute('aria-pressed','false');
+  if(connected){
+   const filterBar=el('div','lf-filter-bar');
+   filterBar.append(filter,targetCount);rack.append(filterBar);
+  }
   if(lab)rack.append(tabs);
   rack.append(grid,el('p','lf-help','무기 · 장갑 · 신발을 +3까지 강화할 수 있어요.'));
   if(!connected)rack.append(reset);
@@ -73,11 +83,11 @@ window.LeafForgeScreen=(()=>{
    },620);
   });
   desk.append(top,stage,steps,power,projection,quote,run,message);
-  const note=el('p','lf-note',connected?'실패하면 코인만 소모돼요. 장비와 단계는 유지돼요.':lab?'시험용 장비와 200코인으로 연습해요. 실제 캐릭터에는 반영되지 않아요.':
+  const note=el('p','lf-note',connected?(counterName?counterName+' · ':'')+'NPC 강화 서비스 · 실패하면 코인만 소모돼요. 장비와 단계는 유지돼요.':lab?'시험용 장비와 200코인으로 연습해요. 실제 캐릭터에는 반영되지 않아요.':
    '강화 연습 중 · 실제 장비와 코인은 그대로예요. 거래로 돌아가면 연습 기록이 사라져요.');
   box.append(rack,desk,note);root.replaceChildren(box);
   function lock(){
-   reset.disabled=busy;
+   reset.disabled=busy;filter.disabled=busy;
    run.disabled=busy||!!ticket?.reason||!ticket;
    for(const b of tabs.children)b.disabled=busy;
    for(const b of grid.children)if(b.className==='lf-piece')b.disabled=busy;
@@ -92,7 +102,11 @@ window.LeafForgeScreen=(()=>{
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(revealSelected):null;
   observer?.observe(grid);
   function render(result){
-   const rows=session.list().filter(item=>!lab||item.tier===tier);
+   const all=session.list().filter(item=>!lab||item.tier===tier);
+   const eligible=r=>['blade','gloves','boots'].includes(r.part);
+   const rows=targetsOnly?all.filter(eligible):all;
+   filter.setAttribute('aria-pressed',String(targetsOnly));
+   targetCount.textContent='강화 대상 '+all.filter(eligible).length+' / '+all.length+'개';
    const chosen=rows.find(r=>r.uid===uid)??rows.find(r=>r.worn&&!r.locked)??rows.find(r=>!r.locked)??rows[0];
    uid=chosen?.uid;ticket=chosen?session.quote(uid):null;
    balance.textContent=(connected?'잔액 ':'연습 잔액 ')+session.coins.toLocaleString('ko-KR')+' 코인';
@@ -112,7 +126,7 @@ window.LeafForgeScreen=(()=>{
     if(r.level)b.append(el('small','lf-mark','+'+r.level));
     return b;
    });
-   if(!tiles.length)tiles.push(el('p','lf-empty','장비가 아직 없어요. 던컨에게 장비를 구한 뒤 돌아오세요.'));
+   if(!tiles.length)tiles.push(el('p','lf-empty',targetsOnly?'강화 대상 장비가 없어요. 무기·장갑·신발을 획득해 주세요.':'장비가 아직 없어요. 장비를 구한 뒤 돌아오세요.'));
    else if(!lab)while(tiles.length<capacity){
     const free=el('span','lf-free');free.setAttribute('aria-hidden','true');tiles.push(free);
    }
@@ -128,7 +142,7 @@ window.LeafForgeScreen=(()=>{
    if(!ticket){
     title.textContent='대장간';tag.textContent='';
     power.textContent='강화할 장비를 선택하세요.';cost.textContent='';chance.textContent='';
-    run.textContent='장비 없음';message.textContent='F8 강화 연습에서는 모든 품목을 확인할 수 있어요.';
+    run.textContent='장비 없음';message.textContent=connected?'보유한 강화 대상 장비를 선택해 주세요.':'F8 강화 연습에서는 모든 품목을 확인할 수 있어요.';
     lock();return;
    }
    const q=ticket,{name,label}=items[q.index];

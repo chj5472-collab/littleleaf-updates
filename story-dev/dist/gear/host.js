@@ -84,10 +84,15 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   return true;
  }
  function forge(root,visiting){
-  const current=()=>valid()&&['duncan','windhaven_smith'].includes(shop)&&onSite(shop)&&visiting();
+  const counter=shop;
+  // A real enhancement must stay bound to the same physical NPC and character.
+  // Recheck after confirm and on settlement; preview sessions never use this host.
+  const atNPC=()=>typeof Story!=='undefined'&&typeof p!=='undefined'&&
+   typeof activeCharacterSlot!=='undefined'&&player===p&&slot===activeCharacterSlot&&Story.shopAt()?.target===counter;
+  const current=()=>valid()&&shop===counter&&['duncan','windhaven_smith'].includes(counter)&&atNPC()&&visiting();
   if(!current())return null;
   return window.LeafForgeScreen.mount(root,{
-   current,capacity:model.capacity,
+   current,capacity:model.capacity,counterName:counter==='duncan'?'던컨':'바람결 마을 대장장이',
    start:()=>window.LeafForge.session({player,slot,current}),
    // The session already settled the cost and rank, even for a failed roll.
    settled:result=>changed({player,slot,kind:'forge',uid:result.uid,shop})
