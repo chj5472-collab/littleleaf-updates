@@ -880,13 +880,45 @@ test('Veron opens a real tutorial counter, quotes before release and sells only 
   cell.listenpointerdown(evt);evt.clientX=570;cell.listenpointermove(evt);
   assert(dialog.querySelector('.lm-quote').textContent.includes('판매가 '+amount+' 코인'));
   assert.equal(c.p.coins,before);
-  if(cancel)c.document.elementFromPoint=()=>cell;
+  if(cancel)c.document.elementFromPoint=()=>dialog.querySelector('.lm-buy');
   cell.listenpointerup(evt);cell.listenpointerup(evt);
   assert.equal(c.p.coins,before+(cancel?0:amount));
  }
  drag(3,true);assert.equal(c.p.gear.inventory.length,1);
  drag(3,false);assert.equal(c.p.gear.inventory.length,0);
  click(dialog,'기타');drag(8,false);assert.equal(JSON.parse(c.saved).loot.gem,1);
- click(dialog,'구매');assert.equal(dialog.querySelectorAll('.lm-buy').length,7);
+ assert.equal(dialog.querySelectorAll('.lm-buy').length,7);
  click(dialog,'닫기');assert(!c.p.story.tradeLesson);assert(!c.Story.paused);
+});
+
+test('all NPCs open stock and bag together, with icon then price and a separate drop area',()=>{
+ for(const target of ['veron','duncan','camp']){
+  const {c,dialog,run,click}=setup(true);
+  run(gear('market'));run('Math.random=()=>0');
+  c.Story.shopAt=()=>({target,scene:target==='camp'?'camp':'village',name:target});
+  const price=target==='camp'?48:12;
+  c.p.coins=price;c.ACTIONS.talk();
+  const market=dialog.querySelector('.lm-market'),[counter,bag]=market.children;
+  assert(counter.matches('.lm-counter')&&bag.matches('.lm-inventory'));
+  assert(!market.querySelector('.lm-tabs'));
+  const stock=counter.querySelector('.lm-stock'),grid=bag.querySelector('.lm-grid');
+  assert.equal(stock.children.length,7);assert(grid);
+  assert(counter.children.at(-1).matches('.lm-drop'));
+  for(const row of stock.children){
+   assert.equal(row.children.length,2);
+   assert(row.children[0].matches('.ll-icon'));
+   assert(row.children[1].matches('.lm-price'));
+  }
+  assert.equal(stock.querySelector('.lm-price').dataset.short,'false');
+  stock.scrollTop=87;
+  stock.children[0].onclick();
+  assert.equal(c.p.coins,0);
+  assert.equal(dialog.querySelector('.lm-stock').scrollTop,87);
+  assert(dialog.querySelectorAll('.lm-price').every(n=>n.dataset.short==='true'));
+  assert.equal(dialog.querySelector('.lm-grid').querySelectorAll('button').length,1);
+  assert.equal(dialog.querySelector('.lm-wallet').textContent,'보유 0 코인');
+  click(dialog,'기타');assert.equal(dialog.querySelectorAll('.lm-buy').length,7);
+  click(dialog,'장비');assert(dialog.querySelector('.lm-grid').querySelector('button'));
+  click(dialog,'닫기');
+ }
 });

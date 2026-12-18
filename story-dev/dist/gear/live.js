@@ -589,7 +589,7 @@ window.LeafGearUI=(()=>{
   const host=bound(true);
   if(host?.open&&!host.open(at))return false;
   store={...owner(),paused:Story.paused,host,lesson:lesson===true,
-   page:at.target==='veron'?'판매':'구매',bagTab:'장비'};
+   bagTab:'장비'};
   try{
    prompt.hidden=true;Story.paused=true;clearHeldInputs();
    label.textContent=at.name+(host?'':' · 외형 시험');
