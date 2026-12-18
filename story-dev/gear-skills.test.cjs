@@ -64,7 +64,7 @@ function setup(){
  const c=vm.createContext({$,p,document:{createElement:t=>new N(t),createTextNode:text=>{const n=new N('#');n.textContent=text;return n}},
   started:true,menuOpen:null,activeCharacterSlot:0,matchMedia:()=>({matches:c.small}),power:20,
   openMenu(type){c.menuOpen=type;c.refreshMenus()},save(){c.writes++},writes:0,learnedQuickSkill:id=>c.learned=id,
-  hud(){},clearHeldInputs(){},quickButtons:[],quickConfig:{slots:[]},renderExtraSlots(){},updateExtraSlots(){},bindings:{rock:'KeyR'},DEFAULT_BINDINGS:{rock:'KeyR'},validKey:()=>true,
+  hud(){},clearHeldInputs(){},quickButtons:[],quickConfig:{slots:[]},renderExtraSlots(){},updateExtraSlots(){},bindings:{rock:'KeyR'},DEFAULT_BINDINGS:{rock:'KeyR',punch:null},validKey:()=>true,
   ACTION_NAMES:{rock:'돌 던지기'},SLOT_IDS:{rock:'rock',punch:'skill',highJump:'highJump'}});
  c.window=c;const run=s=>vm.runInContext(s,c);
  run(base('jobs-data.js'));
@@ -181,16 +181,18 @@ test('old controls cannot spend across a tab, slot, close or character switch an
  assert(!card.classList.contains('ls-missing'));assert.equal(c.writes,0);
  assert.equal(card.events.click.length,1);assert.equal(card.querySelector('button').events.click.length,1);
 });
-test('Veron hotbar unlock follows a real first investment and skips an occupied key and later ranks',()=>{
+test('learning rock leaves the hotbar empty until manual placement, preserving later ranks',()=>{
  const {c,p,$,get,run}=setup();
  c.quickButtons=[{dataset:{code:'KeyZ'}},{dataset:{code:'KeyF'}}];
  c.LeafHotbar.begin();p.story.id='stone';p.story.status='active';
  c.bindings.basic='KeyZ';c.refreshMenus();get('learn').click();
- assert.equal(c.bindings.basic,'KeyZ');assert.equal(c.bindings.rock,'KeyF');
- assert.match(get('chips').textContent,/단축키 F/);assert.equal(p.story.hotbar.rock,true);
+ assert.equal(c.bindings.basic,'KeyZ');assert.equal(c.bindings.rock,null);
+ assert.match(get('chips').textContent,/미지정/);assert.equal(c.LeafHotbar.needsSlot('rock'),true);
+ get('bind').click();$('bindingRows').find(n=>n.dataset.code==='KeyF').click();
+ assert.equal(c.bindings.rock,'KeyF');assert.equal(c.LeafHotbar.needsSlot('rock'),false);
  c.bindings.rock='KeyU';p.level=3;c.refreshMenus();
  $('card-rock').querySelector('button').click(1);assert.equal(c.bindings.rock,'KeyU');
- assert.equal(p.skills.rock,2);assert.equal(run('skillPoints()'),0);assert.equal(c.writes,2);
+ assert.equal(p.skills.rock,2);assert.equal(run('skillPoints()'),0);assert.equal(c.writes,3);
 });
 test('higher ranks show the correct level gates, resource upkeep and active versus passive states',()=>{
  const {c,p,$,get,tab}=setup();p.level=49;p.job='mage';p.secondJob='yokai';
@@ -207,7 +209,7 @@ test('higher ranks show the correct level gates, resource upkeep and active vers
  assert(!get('bind'));assert.equal(c.writes,0);
 });
 
-test('fresh and restored hotbars omit unlearned skills until the first rock investment',()=>{
+test('desktop and mobile default to Z pickup and never auto-place punch or rock',()=>{
  for(const mobile of [false,true]){
   const {p,c,run,get}=setup();
   c.characterCreated=false;c.navigator={maxTouchPoints:mobile?1:0};
@@ -225,12 +227,12 @@ test('fresh and restored hotbars omit unlearned skills until the first rock inve
   for(const bar of [p.desktopQuickbar,p.mobileQuickbar])assert(!bar.slots.some(Boolean));
   for(const id of ['rock','punch','highJump'])assert.equal(c.bindings[id],null);
   reset();
-  for(const code of ['KeyX','KeyH','KeyZ','KeyC','KeyV'])assert.equal(c.controlOnKey(code),null);
+  for(const code of ['KeyX','KeyH','KeyC','KeyV'])assert.equal(c.controlOnKey(code),null);
   p.story.id='stone';p.story.status='active';c.refreshMenus();get('learn').click();
-  assert.equal(c.controlOnKey('KeyZ'),'rock');
+  assert.equal(c.controlOnKey('KeyZ'),'pickup');assert.equal(c.bindings.rock,null);
   c.bindings.rock='KeyU';run('restoreCharacterQuickbar()');
   assert.equal(c.controlOnKey('KeyU'),'rock');
-  reset();assert.equal(c.controlOnKey('KeyZ'),'rock');
+  reset();assert.equal(c.controlOnKey('KeyZ'),'pickup');assert.equal(c.bindings.rock,null);
   for(const code of ['KeyC','KeyV'])assert.equal(c.controlOnKey(code),null);
  }
 });
@@ -278,4 +280,13 @@ test('potion unlock, reset and one-time H migration respect assigned keys',()=>{
  assert.equal(c.bindings.basic,'Digit1');assert.equal(c.bindings.potion,'KeyH');
  delete p.potionKeyVersion;c.bindings={potion:'KeyB'};run('restoreCharacterQuickbar()');
  assert.equal(c.bindings.potion,'KeyB');
+});
+test('punch stays unassigned and gives placement guidance after learning',()=>{
+ const {c,p,$,get}=setup();
+ c.LeafHotbar.begin();p.level=3;c.refreshMenus();
+ $('card-punch').querySelector('h3').click();get('learn').click();
+ assert.equal(p.skills.punch,1);assert.equal(c.bindings.punch,null);
+ assert.match(get('place-tip').textContent,/퀵슬롯 배치/);
+ get('bind').click();$('bindingRows').find(n=>n.dataset.code==='KeyC').click();
+ assert.equal(c.bindings.punch,'KeyC');assert.equal(c.bindings.pickup,'KeyZ');
 });

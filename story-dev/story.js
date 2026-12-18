@@ -181,7 +181,7 @@ const Story=(()=>{
   }
   return StoryField.shopAt(map?.shop,x,y);
  }
- const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},journal:p.story?.journal,consumables:p.story?.consumables,springs:p.story?.springs,hotbar:p.story?.hotbar,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
+ const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},materials:p.story?.materials,pickupTaught:p.story?.pickupTaught,journal:p.story?.journal,consumables:p.story?.consumables,springs:p.story?.springs,hotbar:p.story?.hotbar,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
  function checkGate(){
   const a=get();
   if(a.id!=='gate'||a.status==='done'||p.job||p.level>=10)return;
@@ -466,7 +466,8 @@ const Story=(()=>{
  function lesson(){
   const a=get(),q=current();
   if(!q||!match()||a.status!=='active'||a.count>=q.total)return;
-  if(q.goal==='돌'&&!p.skills.rock)return ['skills','스킬창 → 돌 던지기 +'];
+  if(q.goal==='돌'&&!p.skills.rock)return ['skills','스킬창 → 돌 던지기 → 1 SP 투자'];
+  if(q.goal==='돌'&&window.LeafHotbar?.needsSlot('rock'))return ['skills','돌 던지기 → 퀵슬롯 배치 → 빈 키 선택'];
   if(q.id==='farm'&&!a.hoe)return ['inventory','인벤토리 → 장비 → 호미 더블 클릭'];
   if(q.id==='knife')return ['inventory','장비 탭 → 무쇠 단검 더블 클릭'];
   if(q.id==='gear')return ['inventory','무기에 마우스를 올려 비교 → 공격력이 높은 쪽 더블 클릭'];
@@ -543,11 +544,9 @@ const Story=(()=>{
    const x=m.x,y=m.base??m.y??GROUND;
    pickups.push({type,value,offset,tile,x,y:y-15,ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map});
   };
-  if(loot.coins){
-   add('coin',loot.coins,-30);
-   const id=({grass_slime:'archer2',mushroom_slime:'mage0',crystal_slime:'mage1',corrupted_crystal_slime:'mage2'})[m.monsterId];
-   if(id&&typeof LOOT_ITEMS!=='undefined'&&LOOT_ITEMS[id]&&Math.random()<.4)add('misc',id,32);
-  }
+  if(loot.coins)add('coin',loot.coins,-30);
+  const material=window.LeafMaterials?.forMonster(m.monsterId);
+  if(material&&Math.random()<.4)add('misc',material.id,32);
   if(loot.item){
    prepareDropArt();
    add('gear',loot.item,0,window.LeafEquipment.allIds.indexOf(loot.item.itemId));
@@ -555,9 +554,17 @@ const Story=(()=>{
  }
  const nearDrop=d=>Math.abs(p.x-d.x)<=112&&Math.abs(p.y-d.oy)<=58;
  function pickup(){pickupQueued=true}
+ function firstPickup(){
+  return get()?.id==='grass'&&!get().pickupTaught&&pickups.find(v=>!v.flight&&v.slot===activeCharacterSlot&&v.map===p.map);
+ }
  function pickupGuide(){
+  const first=firstPickup();
+  if(first){
+   const near=nearDrop(first);
+   return [bindings.pickup?'pickup':'move',!bindings.pickup?'키 설정에서 줍기를 등록하세요':near?'줍기 · 아이템과 코인을 주워 보세요':'가까이 다가가서 줍기',first.x,first.y-54,'',true];
+  }
   const d=pickups.find(v=>!v.flight&&nearDrop(v));
-  if(d)return ['pickup','주변 전리품 줍기'];
+  if(d&&bindings.pickup)return ['pickup','주변 전리품 줍기'];
   const gear=pickups.find(v=>!v.flight&&v.type==='gear');
   if(gear&&(get()?.huntTrip||['grass','stone','boss'].includes(current()?.id)))
    return [gear.x<p.x?'left':'right','떨어진 장비 가까이 이동',gear.x,gear.oy-45];
@@ -568,8 +575,11 @@ const Story=(()=>{
    return '코인 '+d.value+'원을 획득하였습니다.';
   }
   if(d.type==='misc'){
-   p.loot??={};p.loot[d.value]=(p.loot[d.value]??0)+1;
-   return itemNotice(LOOT_ITEMS[d.value].name);
+   const item=window.LeafMaterials?.get(d.value);
+   if(!item)return;
+   const bag=get().materials??={};
+   bag[item.id]=(bag[item.id]??0)+1;
+   return itemNotice(item.name);
   }
   const item=StoryLedger.collectGear(p,activeCharacterSlot,d.value);
   if(!item)return;
@@ -599,12 +609,14 @@ const Story=(()=>{
    if(d.flight<1)return true;
    const notice=credit(d);
    if(!notice){d.flight=0;return true}
+   if(get()?.id==='grass')get().pickupTaught=true;
    dirty=true;window.LeafHuntLog?.push(notice);
    return false;
   });
   if(dirty){save();hud()}
  }
  function drawField(){
+  const first=firstPickup();
   for(const d of pickups){
    const {x,y,type,tile,age,flight}=d;
    if(x<cam-100||x>cam+W+100)continue;
@@ -614,14 +626,16 @@ const Story=(()=>{
    }
    if(type==='coin')drawDroppedCoin(x,y,age,!!flight);
    else if(type==='misc'){
-    ctx.save();
-    ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle='#243f4f';ctx.fillRect(-9,-9,18,18);
-    ctx.fillStyle='#65dad0';ctx.fillRect(-7,-7,14,14);ctx.fillStyle='#ecffff';ctx.fillRect(-5,-2,5,5);
-    ctx.restore();
+    const img=window.LeafMaterials?.get(d.value)?.image;
+    if(img?.naturalWidth)ctx.drawImage(img,Math.round(x)-15,Math.round(y)-15,30,30);
+    else if(typeof text==='function')text(ctx,'◆',x,y,18,'#94ebbf');
    }else if(dropArt?.naturalWidth&&tile>=0&&tile<21){
     ctx.drawImage(dropArt,tile%7*84,Math.floor(tile/7)*84,84,84,Math.round(x)-21,Math.round(y)-21,42,42);
    }
    if(flight)ctx.restore();
+   if(d===first&&bindings.pickup&&typeof text==='function'){
+    text(ctx,'줍기 ('+control('pickup')+')',x,y-78,17,'#fff3a4');
+   }
   }
  }
  function killed(m,kind){
@@ -694,7 +708,7 @@ const Story=(()=>{
   let code=bindings[id];
   if(typeof controlOnKey==='function'&&(!code||controlOnKey(code)!==id))
    code=Object.values(bindings).find(k=>k&&controlOnKey(k)===id);
-  return keyName(code)||({pickup:'E',talk:'대화',dropThrough:'↓',left:'←',right:'→',jump:'점프'}[id]||'퀵슬롯');
+  return keyName(code)||({pickup:'미지정',talk:'대화',dropThrough:'↓',left:'←',right:'→',jump:'점프'}[id]||'퀵슬롯');
  }
  const goals={meal:'베론에게 도시락 전하기',farm:'호미를 들고 당근 뽑기',grass:'기본 공격으로 풀방울 처치',
   fruit:'발판 위 빨간 열매 따기',stone:'돌 던지기로 풀방울 처치',heal:'가방에서 물약 사용',knife:'무쇠 단검 착용',
@@ -725,6 +739,7 @@ const Story=(()=>{
   if(q.id==='farm')return !a.hoe?'가방 안을 잘 보렴. 짧은 나무 손잡이가 달린 게 호미란다.':
    '당근이 '+left+'뿌리 더 필요하단다.\n잎이 나온 곳 옆에 호미를 넣고 살살 들어 올리렴.';
   if(q.goal==='돌'){
+   if(window.LeafHotbar?.needsSlot('rock'))return '스킬창에서 돌 던지기를 선택하고 퀵슬롯 배치를 눌러 봐. 빈 키를 직접 골라 주면 돼.';
    if(!p.skills.rock)return '먼저 돌 던지는 법부터 익혀야지.\n팔에 힘을 빼고 손목으로 던져 봐.';
    return (q.id==='stone'?'돌로 마지막 한 방을 맞혀야 해!':'마지막 한 방은 돌로 맞혀라.')+'\n이제 '+left+'마리 남았어.';
   }

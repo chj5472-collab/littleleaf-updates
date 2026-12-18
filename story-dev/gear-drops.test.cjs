@@ -122,14 +122,14 @@ test('a map change abandons unclaimed items and clears a queued pickup',()=>{
  s.pickup();c.loadMap(s.ids.hill);s.collectField(1);
  assert.equal(c.p.coins,0);assert.equal(c.p.gear.inventory.length,0);assert.equal(messages.length,0);
 });
-test('desktop E tap runs the patched action, ignores menus, and survives keyup before a frame',
+test('desktop Z tap runs the patched action, ignores menus, and survives keyup before a frame',
  {skip:!process.env.LEAF_TEST_DIST},()=>{
  let src=fs.readFileSync(path.join(process.env.LEAF_TEST_DIST,'game.js'),'utf8');
  for(const [file,a,b] of JSON.parse(read('rules.json')))if(file==='game.js')src=src.replace(a,()=>b);
  const {s,c,kill}=field();
  s.jump('grass');s.accept();const m=kill();c.p.x=m.x;c.p.y=m.base;
  const code=src.match(/\.\.\.quickDefaults,pickup:'(\w+)'/)[1];
- assert.equal(code,'KeyE');
+ assert.equal(code,'KeyZ');
  Object.assign(c,{keys:new Set(),action:null,capturing:null,MENU_ACTIONS:new Set(),
   controlOnKey:key=>key===code?'pickup':null,withScholarInput:(_,fn)=>fn()});
  c.bindings.pickup=code;
@@ -139,4 +139,29 @@ test('desktop E tap runs the patched action, ignores menus, and survives keyup b
  function tap(){c.handleKeyDown({code,preventDefault(){}});c.keys.clear();s.collectField(.25)}
  c.menuOpen='inventory';tap();assert.equal(c.p.coins,0);
  c.menuOpen=null;tap();assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory.length,1);
+});
+test('first post-carrot drop points at the coin, follows rebinding and retires on collection',()=>{
+ const {c,s,kill}=field();
+ vm.runInContext(read('dist/gear/materials.js'),c);
+ c.bindings.pickup='KeyZ';s.jump('grass');s.accept();
+ const m=kill();c.p.x=m.x-350;c.p.y=m.base;
+ const hint=s.pickupGuide();
+ assert.equal(hint[0],'pickup');assert.equal(hint[2],m.x);assert.equal(hint[5],true);
+ assert.equal(c.p.story.pickupTaught,undefined);
+ c.bindings.pickup='KeyJ';assert.equal(s.control('pickup'),'KeyJ');
+ c.p.x=m.x;s.pickup();s.collectField(.25);
+ assert.equal(c.p.story.pickupTaught,true);assert.equal(c.p.story.materials.dew_jelly,1);
+ const saved=JSON.parse(JSON.stringify(c.p));c.p=saved;
+ s.jump('stone');assert.equal(c.p.story.materials.dew_jelly,1);assert(c.p.story.pickupTaught);
+});
+test('four monster materials have distinct stacks, no double pickup, independent quest items',()=>{
+ for(const [id,material] of Object.entries({grass:'dew_jelly',hunt:'spotted_mushroom',test:'azure_cluster',boss:'dark_geode'})){
+  const {c,s,kill}=field();vm.runInContext(read('dist/gear/materials.js'),c);
+  s.jump(id);s.accept(true);const m=kill();c.p.x=m.x;c.p.y=m.base;
+  assert.equal(c.p.story.materials,undefined);
+  s.pickup();s.collectField(.26);s.pickup();s.collectField(.26);
+  assert.equal(c.p.story.materials[material],1);
+  assert.equal(c.LeafMaterials.entries(c.p).length,1);
+  assert.equal(c.p.loot,undefined);
+ }
 });

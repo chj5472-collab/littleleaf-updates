@@ -86,8 +86,8 @@
  };
  const open=openMenu;
  openMenu=function(type,...args){
-  if(type==='inventory'&&Story.lesson()?.[0]==='inventory')inventoryTab=p.story.id==='heal'?'소비':'장비';
-  const learn=type==='skills'&&needsRock();
+  if(type==='inventory'&&inventoryTab!=='도감'&&Story.lesson()?.[0]==='inventory')inventoryTab=p.story.id==='heal'?'소비':'장비';
+  const learn=type==='skills'&&(needsRock()||window.LeafHotbar?.needsSlot('rock'));
   if(learn)skillTab='adventurer';
   open(type,...args);
   if(learn&&menuOpen==='skills')$('card-rock').scrollIntoView({block:'nearest'});
@@ -95,7 +95,7 @@
  const refresh=refreshMenus;
  refreshMenus=function(){
   refresh();
-  const training=needsRock();
+  const training=needsRock()||window.LeafHotbar?.needsSlot('rock');
   $('card-rock').classList.toggle('leaf-focus',training);
   if(training&&rockReserved())for(const id of ['punch','highJump']){
    const b=$('card-'+id)?.querySelector('.invest-button');
@@ -107,17 +107,21 @@
 // New adventurers unlock combat keys as they learn them. Keep movement, talk,
 // menus and every existing character's assignments intact.
 window.LeafHotbar=(()=>{
- const defaults={basic:'KeyX',rock:'KeyZ',punch:'KeyC',highJump:'KeyV',potion:'Digit1'};
+ const defaults={basic:'KeyX',rock:null,punch:null,highJump:'KeyV',potion:'Digit1'};
  const names={basic:'기본 공격',rock:'돌 던지기',punch:'정권지르기',highJump:'하이점프',potion:'물약'};
  let notice;
  function begin(){
   p.directKeys=true;p.story.hotbar={};
   quickConfig.slots=[];
+  if(!bindings.pickup||bindings.pickup==='KeyE')bindings.pickup='KeyZ';
   for(const id in defaults)bindings[id]=null;
   renderExtraSlots();
  }
  function learn(id){
   if(!p.story||p.job||!Object.hasOwn(defaults,id)||p.story.hotbar?.[id])return;
+  if(id==='rock'||id==='punch'){
+   notice={player:p,id};updateExtraSlots();return;
+  }
   if(!p.story.hotbar){notice={player:p,id};return}
   const codes=quickButtons.map(b=>b.dataset.code);
   const free=k=>!controlOnKey(k);
@@ -134,11 +138,18 @@ window.LeafHotbar=(()=>{
   if(player!==p)return;
   const tile=quickButtons.find(b=>controlOnKey(b.dataset.code)===id),code=tile?.dataset.code||bindings[id];
   const line=document.createElement('div');line.className='leaf-key-note';
-  line.textContent=names[id]+' · '+(code?keyName(code)+' 키로 사용':'스킬창에서 키 지정')+
+  line.textContent=!code&&(id==='rock'||id==='punch')?
+   names[id]+' 습득 · 스킬창에서 퀵슬롯 배치 → 원하는 키 선택':names[id]+' · '+(code?keyName(code)+' 키로 사용':'스킬창에서 키 지정')+
     (tile?' · 퀵슬롯에 등록됨':' · 스킬창에서 키 변경');
   $('quickStack').append(line);
   tile?.animate([{outline:'3px solid #ffdc69'},{outline:'3px solid transparent'}],{duration:850,iterations:5});
   setTimeout(()=>line.remove(),4800);
  }
- return {begin,learn,show};
+ function assigned(id){
+  return Object.values(bindings).some(code=>code&&controlOnKey(code)===id);
+ }
+ function needsSlot(id){
+  return !!p.skills[id]&&!assigned(id)&&p.story?.status==='active'&&['stone','skill'].includes(p.story.id);
+ }
+ return {begin,learn,show,assigned,needsSlot};
 })();

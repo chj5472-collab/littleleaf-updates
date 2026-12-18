@@ -27,7 +27,7 @@
   return owner(row.state)&&row.state.rows.includes(row)&&row.card.isConnected&&
    !row.card.hidden&&rankOf(row)===row.rank&&row.node===row.card.querySelector('.invest-button');
  }
- const lesson=()=>skillTab==='adventurer'&&typeof needsRock==='function'&&needsRock();
+ const lesson=()=>skillTab==='adventurer'&&typeof needsRock==='function'&&(needsRock()||window.LeafHotbar?.needsSlot('rock'));
  function requirement(row){
   return row.base?row.def.min:qiRequiredLevel(row.id,Math.min(row.rank+1,row.def.max));
  }
@@ -136,10 +136,14 @@
   learn.setAttribute('aria-label',def.name+' · '+learn.textContent);
   actions.append(learn);
   if(!passive&&rank){
-   const bind=button('ls-bind','단축키 배치',()=>{
+   const bind=button('ls-bind','퀵슬롯 배치',()=>{
     if(!available(row)||state.selected!==id||!canEquipQuick(id))return;
     row.icon.click();jump(dock);
    });
+   if((id==='rock'||id==='punch')&&shortcut(row)==='미지정'){
+    bind.classList.add('leaf-focus');
+    footer.append(el('strong','ls-place-tip','퀵슬롯 배치를 누르고 아래 키보드에서 빈 키를 선택하세요.'));
+   }
    actions.append(bind);
   }
   const back=button('ls-return','목록으로',()=>{if(available(row))jump(row.card)});

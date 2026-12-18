@@ -128,7 +128,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   const quoted=host.price(kind,shop,itemId),source=row&&player.gear.inventory.find(x=>x.uid===uid);
   const reason=()=>{
    if(!active()||!quoted||host.price(kind,shop,itemId)!==quoted)return '판매 불가';
-   if(!row)return (kind==='potion'?player.potions:player.loot?.[itemId])===count?'':'보유 수량이 바뀌었어요.';
+   if(!row)return (kind==='potion'?player.potions:window.LeafMaterials?.get(itemId)?player.story?.materials?.[itemId]:player.loot?.[itemId])===count?'':'보유 수량이 바뀌었어요.';
    if(!source||!player.gear.inventory.includes(source)||source.pending||(player.story?.id==='knife'&&uid===player.story.knifeUid))return '판매 불가';
    if(Object.values(player.gear.equipped).includes(uid))return '착용 중';
    if(organizer.protectedItem(player,slot,source))return '즐겨찾기 또는 판매 잠금';
@@ -212,14 +212,15 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   if(bulk)tabs.append(bulk);
  }else{
   const potion=visit.bagTab==='소비',kind=potion?'potion':'misc';
-  const stacks=potion?[['potion',player.potions]]:Object.entries(player.loot||{});
+  const stacks=potion?[['potion',player.potions]]:[...Object.entries(player.loot||{}),...(window.LeafMaterials?.entries(player)||[])];
   for(const [itemId,count] of stacks){
    const price=host.price(kind,shop,itemId);
    if(!Number.isSafeInteger(count)||count<1||!price)continue;
-   const name=potion?'회복 물약':LOOT_ITEMS[itemId].name;
+   const mat=window.LeafMaterials?.get(itemId);
+   const name=potion?'회복 물약':mat?.name??LOOT_ITEMS[itemId].name;
    const cell=btn('',()=>{},'ll-cell lm-misc');
    cell.setAttribute('aria-label',name+' '+count+'개');
-   cell.append(potion?gearIcon('potion'):el('b','','◆'),el('small','',String(count)));grid.append(cell);
+   cell.append(potion?gearIcon('potion'):mat?window.LeafMaterials.icon(itemId):el('b','','◆'),el('small','',String(count)));grid.append(cell);
    info.attach(cell,active,()=>({title:name,tag:visit.bagTab,meta:'보유 '+count+'개 · 개당 '+price+' 코인',help:count>1?'판매 칸에 놓고 수량 선택':'판매 칸에 놓으면 즉시 판매'}));
    draggable(cell,{name,kind,itemId,count});
   }

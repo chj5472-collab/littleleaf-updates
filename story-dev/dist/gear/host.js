@@ -20,6 +20,8 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   }
   if(kind==='potion')return itemId==='potion'?1:null;
   if(kind==='misc'){
+   const material=window.LeafMaterials?.get(itemId);
+   if(material)return material.price;
    if(typeof LOOT_ITEMS==='undefined'||!Object.hasOwn(LOOT_ITEMS,itemId)||!LOOT_ITEMS[itemId]?.name)return null;
    const price=LOOT_ITEMS[itemId].price??1;
    return Number.isSafeInteger(price)&&price>0?price:null;
@@ -44,14 +46,15 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   if(kind==='misc'||kind==='potion'){
    const {itemId,quoted,shop:counter,quantity=1}=detail;
    const unit=price(kind,counter,itemId);
-   const n=kind==='potion'?player.potions:player.loot?.[itemId];
+   const bag=window.LeafMaterials?.get(itemId)?player.story?.materials:player.loot;
+   const n=kind==='potion'?player.potions:bag?.[itemId];
    if(!unit||unit!==quoted||!Number.isSafeInteger(n)||!Number.isSafeInteger(quantity)||
       quantity<1||quantity>n||!Number.isSafeInteger(player.coins)||player.coins<0)return false;
    const total=unit*quantity;
    if(!Number.isSafeInteger(total)||!Number.isSafeInteger(player.coins+total))return false;
    if(kind==='potion')player.potions=n-quantity;
-   else if(n===quantity)delete player.loot[itemId];
-   else player.loot[itemId]=n-quantity;
+   else if(n===quantity)delete bag[itemId];
+   else bag[itemId]=n-quantity;
    player.coins+=total;result=true;
   }else if(kind==='buy'||kind==='sell'){
    const itemId=kind==='sell'?row?.itemId:detail.itemId;

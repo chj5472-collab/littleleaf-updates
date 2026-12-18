@@ -174,3 +174,5 @@
  #skillsPanel.ls-book :is(#skillCards,#jobCards){grid-template-columns:repeat(2,minmax(0,1fr))}
  #menuBackdrop #skillsPanel.ls-book .ls-tools button{padding-inline:6px}
 }
+#bindingRows .key-cap.ll-free-key{outline:2px solid #49b479;outline-offset:-3px;background:#dff4cf;color:#143c2d}
+#skillsPanel .ls-place-tip{display:block;color:#235638;background:#fff2bf;border-radius:5px;padding:5px 8px;font-size:13px;line-height:1.4}

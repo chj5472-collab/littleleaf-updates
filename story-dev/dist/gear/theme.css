@@ -478,3 +478,10 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
  #game #menuBackdrop #inventoryDetails .lb-tools :is(select,button){min-height:30px;height:30px}
  #game #menuBackdrop #inventoryDetails:has(.ll-bag) .skill-tab{min-height:30px;padding-block:3px}
 }
+#game #menuBackdrop .ll-effect-title .ll-book-open{
+ margin:0 0 0 auto;padding:3px 9px;min-height:25px;width:auto;flex:none;cursor:pointer;
+ border:1px solid #a26d31;border-radius:6px;box-shadow:inset 0 0 0 1px #fff1be;
+ color:#42280d;background:linear-gradient(#fff0b2,#e4aa51);font:800 13px/1.25 "Malgun Gothic",sans-serif
+}
+#game #menuBackdrop .ll-effect-title .ll-book-open:hover{filter:brightness(1.09)}
+.ll-shop .lm-misc .gear-icon{width:76%;height:76%;object-fit:contain}

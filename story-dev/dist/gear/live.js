@@ -182,10 +182,15 @@ window.LeafGearUI=(()=>{
   // Before the first grant, opening O must not initialize a gear ledger.
   const b=p.gear==null?{registered:0,attackFlat:0,attackPct:0,walkPct:0,book:0}:
    integrated?StoryLedger.inspect(p,activeCharacterSlot):null;
-  if(!b){parent.append(el('p','ll-empty','장비 효과를 확인할 수 없어요.'));return}
+  if(!b){
+   const fallback=el('div','ll-effect-title');
+   fallback.append(el('span','ll-empty','장비 효과를 확인할 수 없어요.'),btn('장비 도감',openBook,'ll-book-button ll-book-open'));
+   parent.append(fallback);return;
+  }
   const panel=el('section','ll-effects');
   const bar=el('div','ll-effect-title');
   bar.append(el('strong','',p.job?'도감 효과':'착용 장비와 도감 효과'),
+   btn('장비 도감',openBook,'ll-book-button ll-book-open'),
    el('span','ll-book-count','도감 '+b.registered+' / '+ids.length));
   // The installed character window lays out every dl as a two-column stats table.
   const list=el('div','ll-effect-list');
@@ -372,6 +377,13 @@ window.LeafGearUI=(()=>{
       {detail:['hp','mp'].map(k=>{const n=window.LeafConsumables?.catalog().mixed_potion[k];return n&&k.toUpperCase()+' +'+n}).filter(Boolean).join(' · '),source:'미아 · 다친 상처',help:use?.disabled?'HP와 MP가 가득해요.':'눌러서 사용'}:
       {detail:row.querySelector('small')?.textContent?.split(' · ').slice(1).join(' · ')||'기타 아이템'});
    });
+   if(tab==='기타'&&window.LeafMaterials){
+    for(const [id,n] of window.LeafMaterials.entries(p)){
+     const item=window.LeafMaterials.get(id);
+     add(window.LeafMaterials.icon(id),item.name,false,null,n,item.source,
+      ()=>({detail:'일반 전리품 · 판매가 '+item.price+' 코인',help:'상점의 기타 탭에서 판매할 수 있어요.'}));
+    }
+   }
   }else if(p.job){
    for(const [id,item] of Object.entries(currentWeapons())){
     const worn=p.equipment?.weapon===id;
@@ -560,14 +572,31 @@ window.LeafGearUI=(()=>{
  };
  const showBook=window.LeafCodex({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,portrait,tryButton,undo,notice});
  let previousTab='장비',bookView=null;
- const bookButton=btn('장비 도감',()=>{
-  if(menuOpen!=='inventory')return;
-  if(inventoryTab==='도감')inventoryTab=previousTab;
-  else{previousTab=inventoryTab;inventoryTab='도감'}
-  refreshInventory();
-  if(inventoryTab==='도감')document.getElementById('inventoryDetails').querySelector('.lc-filter')?.focus();
-  else bookButton.focus();
+ function openBook(){
+  if(menuOpen!=='character'||characterTab!=='Equipment')return;
+  previousTab=inventoryTab==='도감'?'장비':inventoryTab;
+  inventoryTab='도감';
+  switchWithBook('inventory');
+  if(menuOpen!=='inventory'){inventoryTab=previousTab;return}
+  if(inventoryTab!=='도감'){inventoryTab='도감';refreshInventory()}
+  document.getElementById('inventoryDetails').querySelector('.lc-filter')?.focus();
+ }
+ const bookButton=btn('장비창으로',()=>{
+  if(menuOpen!=='inventory'||inventoryTab!=='도감')return;
+  inventoryTab=previousTab;bookView=null;if(bookButton.parentNode)bookButton.remove();
+  characterTab='Equipment';openMenu('character');
+  document.getElementById('characterDetails').querySelector('.ll-book-open')?.focus();
  },'ll-book-button');
+ const closeWithBook=closeMenu;
+ closeMenu=function(...args){
+  if(inventoryTab==='도감'){inventoryTab=previousTab;bookView=null;if(bookButton.parentNode)bookButton.remove()}
+  return closeWithBook.apply(this,args);
+ };
+ const switchWithBook=openMenu;
+ openMenu=function(type,...args){
+  if(inventoryTab==='도감'){inventoryTab=previousTab;bookView=null;if(bookButton.parentNode)bookButton.remove()}
+  return switchWithBook.call(this,type,...args);
+ };
  refreshInventory=function(...args){
   const root=document.getElementById('inventoryDetails');
   hideTip();
@@ -580,9 +609,10 @@ window.LeafGearUI=(()=>{
   const footer=document.getElementById('inventoryPanel').querySelector('.inventory-footer');
   if(!list||!footer)return;
   if(window.LeafChapterUI&&!book)window.LeafChapterUI.tab(root);
-  if(bookButton.parentNode!==footer)footer.prepend(bookButton);
-  bookButton.textContent=book?'가방으로':'장비 도감';
-  pressed(bookButton,book);
+  if(book){
+   if(bookButton.parentNode!==footer)footer.prepend(bookButton);
+   document.getElementById('windowTitle').textContent='장비 도감';
+  }else if(bookButton.parentNode)bookButton.remove();
   list.classList.add('ll-list');
   if(book){
    if(!same(bookView))bookView={...owner(),filter:0,index:0};
