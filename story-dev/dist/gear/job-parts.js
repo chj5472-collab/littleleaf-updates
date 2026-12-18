@@ -7,7 +7,8 @@
  Object.freeze(names);
  const prefix=typeof document==='undefined'?'':new URL(job+'/',document.currentScript.src).href;
  const sizes=new Set(kits);
- const weapon=id=>id===6||(id===7&&names[7]==='offhand');
+ const weaponParts=names.map(name=>['weapon','offhand','bowstring','arrow'].includes(name));
+ const weapon=id=>weaponParts[id];
  const keyOf=s=>s.sex+'-'+s.kit;
  function unpack(data,key){
   const offset=data.indexOf(10);
@@ -174,13 +175,19 @@
    for(let i=0;i<2;i++)line([rig.hip,rig.knees[i],rig.bootTops[i]],i?'#ffe993':'#67e5ff');
    const blade=(r,color)=>line([r.guard,[r.guard[0]+r.bladeLength*Math.cos(r.bladeRad),
     r.guard[1]+r.bladeLength*Math.sin(r.bladeRad)]],color);
-   if(rig.focus){
+   if(rig.quiver)line(rig.quiver,'#ee82ff');
+   if(rig.bow){
+    const [top,bottom]=rig.bow.tips;
+    line([top,rig.guard,bottom],'#ff6d49');
+    line([top,rig.bow.nock,bottom],'#fff');
+   }else if(rig.focus){
     line([rig.guard,rig.focus],'#ff6d49');
     if(rig.bounds){
      const [l,t,r,b]=rig.bounds;
      line([[l,t],[r,t],[r,b],[l,b],[l,t]],'#ffb958');
     }
    }else if(rig.guard)blade(rig,'#ff6d49');
+   if(rig.arrow)line(rig.arrow,'#ffe500');
    if(rig.offhand?.guard)blade(rig.offhand,'#54ecff');
    line([rig.freeHandZone,rig.offhand?.center],'#54ecff');
   }finally{g.restore()}

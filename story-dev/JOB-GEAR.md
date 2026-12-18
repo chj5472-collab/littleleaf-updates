@@ -1,4 +1,4 @@
-# 1차 직업 장비 분리 · 공통 규격, 전사 3단계, 마법사 4단계
+# 1차 직업 장비 분리 · 공통 규격, 전사 3단계, 마법사 4단계, 궁수 5단계
 
 2026-12-18 · 개발 브랜치 `feature/story-renewal` · ③ 장비 및 인터페이스
 
@@ -8,7 +8,7 @@
 
 [검수 화면](dist/gear/jobs.html)은 선택한 시트의 SHA-256과 해상도를 확인한다. **원본 전체 검사**는 격투가 손 좌표표와 298장을 순서대로 확인하고 디코딩한 이미지를 즉시 해제한다. 중간에 검사를 멈출 수 있다. 오류가 나면 표시된 경로의 설치판 파일부터 확인한다. 검수 선택은 캐릭터에게 저장되지 않는다.
 
-[자동 업데이트 규칙](rules.json)은 공통 합성기와 필드 연결을 불러온다. [격투가 필드 연결](dist/gear/job-field.js)은 1차 격투가의 기존 손 장비 그리기를 같은 원본과 좌표를 쓰는 공통 함수로 연결한다. [전사·마법사 필드 연결](dist/gear/warrior-field.js)은 1차 전사와 마법사의 기존 수련용 흉갑·로브 착용 상태를 읽어 외형을 바꾼다. 프레임 진행 시점은 기존 게임이 정한다. 2차 전직, 궁수, 격투가의 다른 부위는 원래 모습으로 표시한다.
+[자동 업데이트 규칙](rules.json)은 공통 합성기와 필드 연결을 불러온다. [격투가 필드 연결](dist/gear/job-field.js)은 1차 격투가의 기존 손 장비 그리기를 같은 원본과 좌표를 쓰는 공통 함수로 연결한다. [전사·마법사 필드 연결](dist/gear/warrior-field.js)은 1차 전사와 마법사의 기존 수련용 흉갑·로브 착용 상태를 읽어 외형을 바꾼다. [궁수 필드 연결](dist/gear/archer-field.js)은 1차 궁수의 수련용 가죽옷 착용 상태를 읽는다. 프레임 진행 시점은 기존 게임이 정한다. 2차 전직과 격투가의 다른 부위는 원래 모습으로 표시한다.
 
 ## 1단계 · 원본과 동작 목록
 
@@ -63,9 +63,9 @@ const missing = LeafJobLayers.validate(sheet, 0, rig)
 
 `LeafJobLayers.slots`는 몸, 머리카락, 투구, 상의, 하의, 신발, 장갑, 망토, 주 무기, 보조 장비의 외형을 구분한다. 한 부위가 몸 앞뒤에 걸치면 별도 레이어로 나눈다. `LeafJobLayers.order`의 뒤에서 앞으로 그리는 순서는 다음과 같다.
 
-1. `backCape → backHair → backWeapon → backOffhand → farArm → farGlove`
+1. `quiver → backCape → backHair → backWeapon → backOffhand → farArm → farGlove`
 2. `body → pants → boots → shirt → capeClasp → hair → hat`
-3. `offhand → weapon → nearArm → glove → frontWeapon → frontOffhand → fingers → effect`
+3. `offhand → bowstring → weapon → arrow → nearArm → glove → frontWeapon → frontOffhand → fingers → effect`
 
 `draw(g, {sheet, k, x, y, unit, dir, layers, rig})`에 필수 `layers.body.image`와 필요한 레이어를 전달한다. 같은 격자면 `{image}`, 잘라낸 부분은 `{image, rect}`, 관절에 붙일 때는 `{image, mount, pivot, angle}`을 쓴다. `mount`는 실측 좌표 키, `pivot`은 장비 그림 안의 부착점이다. 몸과 같은 격자 또는 고정 사각형만 쓸 때는 `rig`를 생략할 수 있다.
 
@@ -162,3 +162,32 @@ node --test story-dev/gear-mage.test.cjs story-dev/gear-warrior.test.cjs story-d
 ```
 
 [공통 장비 연동](GEAR-LINK.md)의 `e144e21`을 유지한다. 이 모듈은 `p.gear`, `p.equipment`, `p.coins`, 지급·저장·드롭·전투 수치를 변경하지 않는다. 신규 동작을 추가할 때는 남녀 원본과 프레임 순서, 발 기준, 가려진 손 및 무기 표시 조건을 함께 확인한다.
+
+## 5단계 · 남녀 1차 궁수
+
+| 무기 | 남녀 합계 | 확인할 동작 |
+| --- | ---: | --- |
+| 단궁 `shortbow` | 128 | 사과를 꺼내는 대기, 피어싱 샷, 백스텝과 애로우 레인 |
+| 장궁 `longbow` | 152 | 긴 활 끝, 시위 당기기, 대기 `idle-v3`, 점프 |
+| 쇠뇌 `crossbow` | 134 | 대기 중 화살 꺼내기, 더블 샷, 정권지르기 중 한 손으로 들기 |
+| 무기 해제 `unarmed` | 36 | 기본 공격, 점프, 걷기 |
+
+### 필드와 장비창
+
+- 인벤토리 → 장비에서 **수련용 가죽옷**을 더블클릭해 벗는다. [궁수 외형](dist/gear/archer.js)은 기존 상의의 가죽색 부분을 청록색 천으로 바꾼다. 실루엣은 같고 재착용 즉시 설치판 원본으로 돌아간다. 무기를 해제하면 원래 빈손 모션을 사용한다.
+- [필드 연결](dist/gear/archer-field.js)은 1차 궁수의 `p.equipment.armor === false`일 때만 동작한다. 기본 렌더러가 그리는 셀과 정면 이미지를 확인해 원래 위치와 배율로 표시한다. 무기 이름이 생략된 `male/female-backstep`과 `male/female-arrow-rain`은 단궁으로 찾는다. 발사된 투사체, 충전 효과, 스킬 타이밍과 전투 수치에는 관여하지 않는다.
+- [실행 마스크 8개](dist/gear/archer)의 합계는 1,426,284바이트다. 활성 성별·무기 한 조합만 읽고, 요청된 시트의 잘라낸 프레임을 캐시한다. 단궁의 경우 원본 전체를 복제하지 않고 잘라낸 RGBA 합계가 성별당 38 MiB 이내다. 마스크와 정면 캔버스는 별도다. 화면에 필요한 칸을 먼저 처리하고 나머지는 유휴 시간에 한 칸씩 준비한다. 직업·캐릭터·무기·성별·착용 상태가 바뀌면 이전 작업을 취소한다. 로딩 중이거나 실패하면 원본을 쓴다.
+
+### F8 검수와 재사용
+
+- **1차 직업 모션 → 궁수 → 궁수 외형**에서 원본, 분리 후 재합성, 부위별 색상, 관절과 무기 기준점, 가죽옷 해제를 비교한다. **부위만 보기**에서 활 본체와 시위, 화살, 화살통, 손가락을 따로 확인한다. 원본에 그려진 화살만 분리하며 게임 내 화살 생성과는 독립적이다.
+- **활 · 시위 · 화살 숨김**과 **기본 옷 · 빈손**은 검수용이다. 화살통과 손, 발사 효과는 남긴다. 활과 겹친 픽셀은 주변 색으로 추정하므로 손과 몸을 가로지르는 쇠뇌나 가느다란 시위에 잔상과 흐림이 생길 수 있다. 실제 무기 해제에는 이 복원을 쓰지 않는다.
+- `await LeafArcherParts.load(sex, kit, signal)`의 결과에서 경로로 시트를 찾는다. `LeafArcherParts.split(image, sheet, k)`의 결과를 공통 합성기의 `layers`로 전달한다. `rig.bow.tips`는 활 양 끝, `rig.bow.nock`은 시위가 꺾이는 위치, `rig.arrow`는 화살 양 끝, `rig.quiver`는 화살통 윗부분과 아래쪽 기준이다. 해당 부위가 없으면 `null`이다. 손목과 관절은 원본에 맞춰 추정한 그림용 좌표다.
+- [제작용 가이드](../art-source/story/gear/archer/guides.json)는 화면에 보이는 원본 범위를 100 × 100 정사각형에 맞춘 뒤 XY를 각각 두 자리로 쓴다. 슬래시로 구분한 첫 항목은 활의 양 끝과 손잡이, 쇠뇌의 뒷손잡이와 앞쪽 끝, 또는 빈손 표시 `-`다. 둘째는 손잡이 외의 손 좌표다. 무기 해제나 쇠뇌를 내려둔 자세에서는 보이는 손을 순서대로 적는다. 셋째는 화살통의 깃 또는 `-`, 선택 항목인 넷째는 화살의 뒤와 앞이다. [생성기](gear-tools/archer-parts.cjs)는 이 좌표와 원본의 색·윤곽을 함께 사용한다.
+
+```sh
+node story-dev/gear-tools/archer-parts.cjs --check
+node --test story-dev/gear-archer.test.cjs story-dev/gear-jobs.test.cjs
+```
+
+원본이나 좌표를 바꾸면 첫 명령에서 `--check`를 빼고 마스크를 재생성한 다음 두 검사를 다시 실행한다. 74개 원본의 SHA-256, 450프레임의 칸과 발 위치, 레이어의 중복과 누락, 원본 RGBA 재합성을 검사한다. 완전 재합성 검사는 개별 부위 경계의 미술 검수를 대신할 수 없으므로 새 활을 만들 때는 양손과 시위를 따로 확인한다.

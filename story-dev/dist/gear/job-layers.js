@@ -6,10 +6,10 @@
  else root.LeafJobLayers=api;
 })(globalThis,()=>{
  const slots=Object.freeze(['body','hair','hat','shirt','pants','boots','gloves','cape','weapon','offhand']);
- const order=Object.freeze(['backCape','backHair','backWeapon','backOffhand','farArm','farGlove',
-  'body','pants','boots','shirt','capeClasp','hair','hat','offhand','weapon','nearArm','glove',
+ const order=Object.freeze(['quiver','backCape','backHair','backWeapon','backOffhand','farArm','farGlove',
+  'body','pants','boots','shirt','capeClasp','hair','hat','offhand','bowstring','weapon','arrow','nearArm','glove',
   'frontWeapon','frontOffhand','fingers','effect']);
- const weapons=new Set(['backWeapon','weapon','frontWeapon','backOffhand','offhand','frontOffhand']);
+ const weapons=new Set(['bowstring','arrow','backWeapon','weapon','frontWeapon','backOffhand','offhand','frontOffhand']);
  const far=new Set(['farGlove','backOffhand','offhand','frontOffhand']);
  const points=['brow','cape','shoulder','elbow','shirtCenter','hip','pantsCenter','gripZone'];
  const finite=Number.isFinite;

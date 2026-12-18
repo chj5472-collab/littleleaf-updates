@@ -20,7 +20,7 @@
  const figures=Array.from(document.querySelectorAll('figure'));
  const pressed=b=>b.getAttribute('aria-pressed')==='true';
  const kit=$('kit'),motion=$('motion'),scrub=$('scrub');
- const profiles={warrior:window.LeafWarriorParts,mage:window.LeafMageParts};
+ const profiles={warrior:window.LeafWarriorParts,mage:window.LeafMageParts,archer:window.LeafArcherParts};
  const view=$('warrior-view');
  let wardrobe=null,parts;
  function requestPack(){
@@ -109,7 +109,8 @@
   });
   const n=clips[0].sheet.count;
   if(clips[0].summary){
-   const legend=job==='mage'?'빨강 무기 · 하늘 망토 · 초록 상의 · 파랑 하의 · 주황 소매 · 분홍 손':
+   const legend=job==='archer'?'빨강 활 · 흰색 시위 · 노랑 화살 · 자주 화살통 · 분홍 손 · 초록 상의':
+    job==='mage'?'빨강 무기 · 하늘 망토 · 초록 상의 · 파랑 하의 · 주황 소매 · 분홍 손':
     '빨강 주 무기 · 하늘 보조 · 초록 상의 · 파랑 하의 · 주황 장갑 · 보라 신발';
    $('status').textContent=mode==='parts'?legend:
     mode==='joints'?'머리 · 어깨 · 팔꿈치 · 손 · 골반 · 무릎 · 신발 · 무기':
@@ -189,7 +190,8 @@
   job=id;parts=profiles[id];$('warrior-menu').hidden=!parts;
   if(parts){
    $('parts-title').textContent=jobs[id]+' 외형';
-   const labels=job==='mage'?{cloth:'로브 해제',hidden:'무기 숨김',gloves:'소매 · 손목',pants:'로브 자락 · 하의'}:
+   const labels=job==='archer'?{cloth:'가죽옷 해제',hidden:'활 · 시위 · 화살 숨김',gloves:'팔 보호대 · 손목',pants:'하의'}:
+    job==='mage'?{cloth:'로브 해제',hidden:'무기 숨김',gloves:'소매 · 손목',pants:'로브 자락 · 하의'}:
     {cloth:'흉갑 해제',hidden:'검과 방패 숨김',gloves:'장갑 · 손목',pants:'하의'};
    for(const option of view.options){
     if(labels[option.value])option.textContent=labels[option.value];
