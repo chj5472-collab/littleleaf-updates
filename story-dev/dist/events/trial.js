@@ -2,23 +2,107 @@
 // A disposable fighter shares the current map, never the character's save slot.
 const StoryTrial=(()=>{
  const choices=[
-  ['warrior','greatsword','대검으로 가까운 적을 넓게 베세요.'],
-  ['mage','staff','멀리서 화염을 터뜨려 여러 표적을 맞혀 보세요.'],
-  ['archer','longbow','표적을 한 줄로 두고 관통 사격을 해 보세요.'],
-  ['fighter','handWrap','연속 타격에 이어 발차기로 파고드세요.']
+  ['warrior','greatsword','A로 두 번 벤 뒤 S로 모인 적을 크게 베세요.'],
+  ['mage','staff','A로 가까운 적을 노리고 S로 주변까지 폭발시키세요.'],
+  ['archer','longbow','A로 두 발을 쏘고 S로 한 줄의 적을 관통하세요.'],
+  ['fighter','handWrap','A로 연속 타격하고 S로 뛰어들어 발차기를 하세요.']
  ];
  const box=document.createElement('aside');
  box.id='leaf-trial';box.hidden=true;
- box.innerHTML='<header><div><small>환영의 수련장　·　Lv.16 체험</small><strong></strong></div><nav></nav><button data-act="back">복귀　Esc</button></header><section></section><footer><div></div><button data-act="reset">자리로　R</button><button data-act="finish">수련 마치기　Enter</button></footer>';
+ box.innerHTML='<header><div><small>환영의 수련장　·　Lv.16 체험</small><strong></strong></div><nav></nav><button data-act="back">복귀　Esc</button></header><section></section><footer><div></div><button data-act="reset">자리로　R</button><button data-act="finish">직업 비교　Enter</button></footer>';
  document.body.append(box);
  const title=box.querySelector('strong'),info=box.querySelector('section'),bar=box.querySelector('footer div'),tabs=box.querySelector('nav');
  tabs.innerHTML=choices.map(([id],i)=>'<button data-act="'+i+'"><kbd>'+(i+1)+'</kbd>'+JOBS[id].name+'</button>').join('');
- let saved=null,index=0,skills=[],hits=0;
+ let saved=null,index=0,skills=[];
+ // A comparison never changes the saved hero. Only the instructor can grant a job.
+ const styles=['근접 · 넓은 베기','원거리 · 폭발','원거리 · 관통','근접 · 연속 타격'];
+ const sheet=document.createElement('dialog');
+ sheet.id='leaf-paths';sheet.setAttribute('aria-labelledby','leaf-path-title');
+ document.body.append(sheet);
+ function part(tag,text,parent=sheet){
+  const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+ }
+ function button(parent,text,fn){
+  const b=part('button',text,parent);b.type='button';b.onclick=()=>{if(sheet.open)fn()};return b;
+ }
+ function heading(label,caption){
+  clearHeldInputs();sheet.replaceChildren();
+  part('small',label);part('h2',caption).id='leaf-path-title';
+ }
+ function traits(id){
+  const hero={job:id};
+  return '치명타 확률 '+StoryLedger.critChance(hero)+'% · 추가 피해 '+StoryLedger.critDamage(hero)+'%';
+ }
+ function dismiss(){
+  if(!sheet.open)return;
+  sheet.close();clearHeldInputs();
+  if(saved){Story.paused=false;$('world').focus({preventScroll:true})}
+ }
+ function retry(i){dismiss();choose(i)}
+ function compare(){
+  if(!saved||sheet.open)return;
+  heading('환영의 수련장　/　체험 기록','어떤 전투가 잘 맞았나요?');
+  part('p','카드를 누르면 다시 연습할 수 있어요. 실제 전직은 10레벨에 교관과 대화한 뒤 결정해요.');
+  const grid=part('div','');grid.className='lp-grid';
+  choices.forEach(([id,weapon],i)=>{
+   const card=button(grid,'',()=>retry(i));
+   card.setAttribute('aria-pressed',String(i===index));
+   part('strong',(i+1)+'　'+JOBS[id].name,card);
+   part('b',styles[i],card);
+   part('span',JOB_ITEMS[id][weapon].name,card);
+   part('span',traits(id),card);
+   part('small',saved.hits[i]?'누적 적중 '+saved.hits[i]+'회':'아직 적중 없음',card);
+  });
+  const row=part('footer','');
+  button(row,'연습 계속　Esc',dismiss);
+  const finish=button(row,'모험가로 돌아가 수련 마치기',()=>{dismiss();exit(true)});
+  sheet.showModal();Story.paused=true;finish.focus();
+ }
+ const portalHelp=document.querySelector('#portalPanel > p');
+ if(portalHelp){
+  const original=portalHelp.textContent;
+  const showRoutes=openMenu;
+  openMenu=function(type,...args){
+   if(type==='portal')portalHelp.textContent=!p.job&&Story.finished()&&!args[1]?
+    '먼저 만나 볼 교관을 고르세요. 상담 후 갈림길로 돌아와 다른 직업도 살펴볼 수 있어요.':original;
+   return showRoutes(type,...args);
+  };
+ }
+ const commitJob=advanceJob;
+ function eligible(id){
+  return started&&!p.job&&p.level>=10&&menuOpen==='mentor'&&selectedJob===id&&
+   nearbyMentor()===id&&Story.finished()&&MAPS[p.map]?.room&&ROUTES[id]===p.map;
+ }
+ advanceJob=function(id){
+  if(!choices.some(([name])=>id===name)||!p?.story||!Story.finished())return commitJob(id);
+  if(sheet.open||!eligible(id))return false;
+  const hero=p,slot=activeCharacterSlot,job=JOBS[id],first=JOB_SKILLS[job.skills[0]];
+  const valid=()=>p===hero&&slot===activeCharacterSlot&&eligible(id);
+  heading('1차 전직　/　'+MENTORS[id].name,job.name+' 전직을 확정할까요?');
+  part('p',job.description);
+  const details=part('div','');details.className='lp-details';
+  part('strong',traits(id),details);
+  part('span','지급 장비　'+[...Object.values(JOB_ITEMS[id]).map(item=>item.name),job.armor].join(' · '),details);
+  part('span','직업 SP '+(1+Math.max(0,Math.min(30,p.level)-10))+'　·　첫 스킬 '+first.name+' 습득 가능',details);
+  part('p','확정 후에는 다른 직업을 선택할 수 없어요. 모험가 장비 효과는 사라지고 도감 효과는 유지돼요.');
+  const row=part('footer','');
+  const cancel=button(row,'더 생각하기',dismiss);
+  button(row,'갈림길로 돌아가기',()=>{
+   dismiss();if(!valid())return;
+   closeMenu();loadMap(JOB_GATE);p.x=PORTAL_X-100;cam=cameraForPlayer();hud();
+  });
+  button(row,job.name+' 전직 확정',()=>{
+   dismiss();if(!valid()||!commitJob(id))return;
+   msg(job.name+' 전직 완료 · '+(keyName(bindings.skills)||'')+' 스킬창에서 '+first.name+' 배우기');
+  });
+  sheet.showModal();cancel.focus();return false;
+ };
+ sheet.oncancel=e=>{e.preventDefault();dismiss()};
  function active(){return !!saved}
  function open(){
   if(saved||p.job||!started||Story.paused||menuOpen||!Story.match()||p.story?.id!=='try'||p.story.status!=='ready')return;
   save();clearHeldInputs();
-  saved={hero:p,slot:activeCharacterSlot,mobs,platforms,projectiles,floats,action,cam,jobEvents,jobFX,jobCooldowns,cool,skillCool,rockCool,jumpCool,jumpFX,immune,attack,diagonalJumpDirection,fighterHighJump,skillTab,visited:new Set()};
+  saved={hero:p,slot:activeCharacterSlot,mobs,platforms,projectiles,floats,action,cam,jobEvents,jobFX,jobCooldowns,cool,skillCool,rockCool,jumpCool,jumpFX,immune,attack,diagonalJumpDirection,fighterHighJump,skillTab,visited:new Set(),hits:[0,0,0,0]};
   activeCharacterSlot=null;
   document.body.classList.add('trying-job');box.hidden=false;
   try{choose(0)}catch(e){exit(false);throw e}
@@ -33,7 +117,7 @@ const StoryTrial=(()=>{
   p.hp=maxHP();p.mp=maxMP();p.dir=1;p.x=510;p.y=GROUND;p.vx=p.vy=0;
   action=null;jobCooldowns={};jobFX=[];jobEvents=[];floats=[];projectiles=[];platforms=[];
   immune=cool=skillCool=jumpCool=jumpFX=rockCool=attack=diagonalJumpDirection=0;
-  fighterHighJump=false;cam=cameraForPlayer();hits=0;
+  fighterHighJump=false;cam=cameraForPlayer();
   const gap=id==='mage'||id==='archer'?330:83;
   mobs=[0,1,2].map(n=>Object.assign(spawn(p.x+gap+n*119),{trialTarget:true,hp:1000000,maxHP:1000000,touch:0,xp:0}));
   prepareChangedPlayerArt();
@@ -47,7 +131,7 @@ const StoryTrial=(()=>{
    b.setAttribute('aria-pressed',String(i===index));
    b.classList.toggle('tested',saved.visited.has(i))
   }
-  bar.querySelector('output').textContent='적중 '+hits+'회　·　체험 '+saved.visited.size+'/4';
+  bar.querySelector('output').textContent='적중 '+saved.hits[index]+'회　·　체험 '+saved.visited.size+'/4';
  }
  function frame(){
   if(!saved)return;
@@ -60,7 +144,7 @@ const StoryTrial=(()=>{
  }
  function contact(){
   if(!saved)return;
-  hits++;saved.visited.add(index);refresh()
+  saved.hits[index]++;saved.visited.add(index);refresh()
  }
  function exit(finish){
   if(!saved)return;
@@ -76,7 +160,9 @@ const StoryTrial=(()=>{
  }
  function run(key){
   if(!saved)return;
-  if(key==='back'||key==='finish')return exit(key==='finish');
+  if(sheet.open)return;
+  if(key==='finish')return compare();
+  if(key==='back')return exit(false);
   if(key==='reset')return choose(index);
   if(/^[0-3]$/.test(key))return choose(Number(key));
   if(key==='jump')jump();
@@ -86,6 +172,15 @@ const StoryTrial=(()=>{
  box.onclick=e=>{const b=e.target.closest('[data-act]');if(b){run(b.dataset.act);b.blur()}};
  const controls={KeyX:'basic',KeyA:'skill0',KeyS:'skill1',KeyR:'reset',ArrowUp:'jump',Escape:'back',Enter:'finish',NumpadEnter:'finish',Digit1:'0',Digit2:'1',Digit3:'2',Digit4:'3'};
  function input(e){
+  if(sheet.open){
+   if(e.code==='F11')return;
+   e.stopImmediatePropagation();
+   if(e.type!=='keydown')return;
+   if(e.repeat){e.preventDefault();return}
+   if(e.code==='Escape'){e.preventDefault();dismiss();return}
+   if(saved&&/^Digit[1-4]$/.test(e.code)){e.preventDefault();retry(Number(e.code.slice(-1))-1)}
+   return;
+  }
   if(!saved||e.code==='F11'||e.ctrlKey||e.metaKey||e.altKey)return;
   e.preventDefault();e.stopImmediatePropagation();
   const dir=e.code==='ArrowRight'?'right':e.code==='ArrowLeft'?'left':null;

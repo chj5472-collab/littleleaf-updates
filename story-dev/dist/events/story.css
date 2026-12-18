@@ -102,3 +102,26 @@ body.leaf-reading #leaf-receipt,body.ls-playing #leaf-receipt{visibility:hidden}
 }
 .leaf-key-note{position:absolute;bottom:calc(100% + 88px);right:0;width:max-content;max-width:88vw;padding:8px 12px;border:1px solid #ffd479;border-radius:8px;background:#123527f5;color:#ffefba;font:bold 14px/1.4 system-ui;pointer-events:none;z-index:5}
 @media(orientation:portrait) and (max-width:900px){.leaf-key-note{position:fixed;bottom:23%;right:10px}}
+
+/* The instructor and practice comparison share one keyboard-accessible sheet. */
+#leaf-paths{box-sizing:border-box;width:min(830px,94vw);max-width:94vw;max-height:92dvh;overflow:auto;
+ padding:clamp(14px,2vw,28px);border:2px solid #e7bd70;border-radius:16px;background:linear-gradient(140deg,#fff7dd,#f4dfb3);
+ color:#37250f;font:600 clamp(13px,1.2vw,17px)/1.55 system-ui;box-shadow:0 0 0 4px #583319,0 16px 60px #0e161c99}
+#leaf-paths:not([open]){display:none}
+#leaf-paths::backdrop{background:#0b191dc2}
+#leaf-paths h2{font-size:1.55em;color:#154433;margin:.2em 0}
+#leaf-paths p{margin:.5em 0 1em;word-break:keep-all}
+#leaf-paths small{color:#775027;font-weight:750}
+#leaf-paths .lp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.66em}
+#leaf-paths button{font:inherit;cursor:pointer;background:#fff8e5;border:1px solid #ac8047;border-radius:.6em;padding:.6em .9em;color:#352817}
+#leaf-paths .lp-grid button,#leaf-paths .lp-details{display:grid;gap:.12em;text-align:left}
+#leaf-paths .lp-grid button{grid-template-columns:1fr auto}
+#leaf-paths .lp-grid span,#leaf-paths .lp-grid small{grid-column:1/-1;font-size:.9em}
+#leaf-paths .lp-grid strong{font-size:1.16em}
+#leaf-paths .lp-grid b{align-self:center;font-size:.9em}
+#leaf-paths .lp-details,#leaf-paths button[aria-pressed=true],#leaf-paths footer button:last-child{color:#fff7de;background:#194d3c}
+#leaf-paths button[aria-pressed=true] small,#leaf-paths .lp-details strong{color:#ffdc8c}
+#leaf-paths .lp-details{padding:1em;border-radius:.6em;gap:.45em}
+#leaf-paths footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.6em;margin-top:1em}
+#leaf-paths button:hover,#leaf-paths button:focus-visible{outline:3px solid #bd6b16;outline-offset:1px}
+@media(max-width:640px){#leaf-paths .lp-grid{grid-template-columns:1fr}#leaf-trial section{white-space:normal;width:88%;text-align:center}}

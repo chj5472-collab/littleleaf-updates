@@ -165,6 +165,7 @@ test('completed camp links to the crossroads and the original mentor rooms acros
  for(const job of Object.keys(c.ROUTES)){
   c.p.job=null;c.loadMap(c.ROUTES[job]);c.reload();
   assert.equal(c.p.map,c.ROUTES[job]);assert(s.routeBoard(c.MAPS[c.p.map]));
+  assert.equal(ui.questTitle.textContent,'1차 전직 상담');
   assert.match(ui.questText.textContent,/교관 가까이에서 E/);
   c.p.job=job;c.reload();assert(s.routeBoard(c.MAPS[c.p.map]));
   assert(ui.questText.textContent.includes(job+'수련장'));

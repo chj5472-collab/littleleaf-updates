@@ -615,7 +615,7 @@ const Story=(()=>{
   if(q.id==='grass'&&mode==='offer')return '기본 공격 '+(bindings.basic?control('basic'):'X')+' · 퀵슬롯 확인 · 풀방울 5마리';
   if(mode==='guide')return instruction();
   if(q.id==='test'&&mode==='offer')return objective(q);
-  if(q.id==='try'&&mode==='offer')return '1~4 직업 변경 · X 기본 공격 · A/S 기술 · Enter 마치기';
+  if(q.id==='try'&&mode==='offer')return '1~4 직업 변경 · X 기본 공격 · A/S 기술 · Enter 직업 비교';
   if(!['offer','report'].includes(mode)||(!q.total&&q.id!=='meal')||(q.id==='flower'&&mode==='report'))return '';
   if(['ash','rage'].includes(q.id))return '';
   const prize=reward(q),paid=get()?.history?.[q.id];
@@ -716,7 +716,7 @@ const Story=(()=>{
    const portal=p.job==='water'?'벚꽃 포탈':'파란 포탈';
    guide=portal+' 앞에서 '+down+(p.job?' · 교관 방으로':' · 직업 둘러보기')+'\n왼쪽 포탈 · 모닥불 야영지';
   }else if(!p.job){
-   title='교관과 대화하기';step=2;
+   title='1차 전직 상담';step=2;
    guide=MENTORS[map.job].name+' 가까이에서 '+talk+' · 전직 상담\n다른 직업은 왼쪽 포탈로 돌아가서 선택';
   }else if(p.job===map.job){
    const field=MAPS[ROUTE_FIELDS[map.job]?.[0]];
