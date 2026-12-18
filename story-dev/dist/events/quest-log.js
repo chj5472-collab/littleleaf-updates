@@ -77,10 +77,14 @@ window.LeafQuestLog=(()=>{
     quests.push(main(q,false),main(q,true,true));
    }else quests.push(main(q,q===current));
   }
-  const job=firstJob();if(job)quests.push(job);
+  const expedition=window.LeafStonewind?.log()||[];
+  const job=firstJob();
+  if(window.LeafStonewind?.atBran())quests.push(...expedition);
+  if(job)quests.push(job);
+  if(!window.LeafStonewind?.atBran())quests.push(...expedition);
   for(const d of definitions.values()){const row=extra(d,j,today);if(row)quests.push(row)}
   const live=quests.filter(q=>q.status!=='completed');
-  const focus=live.find(q=>q.type==='main'||q===job);
+  const focus=live.find(q=>q.type==='main'||q===job||expedition.includes(q));
   const tracked=[...new Set(j.pins.filter(id=>live.some(q=>q.id===id)))].slice(0,3);
   if(focus&&tracked.length<3&&!tracked.includes(focus.id)&&!j.muted.includes(focus.id))tracked.unshift(focus.id);
   const dailyHistory=j.dailyHistory||{};

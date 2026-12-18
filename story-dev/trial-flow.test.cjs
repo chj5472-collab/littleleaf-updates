@@ -198,3 +198,19 @@ test('Patched field dialogue and quest board use the normal interaction range an
  run('p.mapKills[p.map]=6;talk()');assert(sheet.open);buttons().at(-1).onclick();
  run('talk()');assert.equal(run('menuOpen'),'villager');assert.equal(run('p.xp'),220);
 });
+test('chapter two at Bran waits for Leon, supports cancel and re-entry, then restores the original lesson',()=>{
+ const {run,board,key,sheet}=fieldFixture('warrior');
+ run(read('dist/events/stonewind.js'));
+ run("const kingFight=false,nearRoadRecovery=()=>false,GIYU_TRAINING=999,KING_WELCOME=998;Story.control=()=> 'Space';Story.here=()=>false;p.story.chapter=1;p.story.history={};p.y=GROUND");
+ assert(!run('LeafStonewind.current()'));
+ run("p.story.history['windhaven:24']={xp:0};");
+ assert.match(board(),/브란/);
+ run('talk()');assert(sheet.open);key('Enter');key('Escape');
+ assert(!sheet.open);assert(!run('p.story.stonewind'));
+ run('talk();activeCharacterSlot++');key('Enter');assert(!sheet.open);assert(!run('p.story.stonewind'));
+ run('activeCharacterSlot--;talk()');
+ for(let i=0;i<6;i++)key('Enter');
+ assert(!sheet.open);assert.equal(run('p.story.stonewind.index'),1);
+ assert.match(board(),/인벤토리/);assert(!run('LeafStonewind.current()'));
+ run('talk()');assert.equal(run('menuOpen'),'mentor');
+});

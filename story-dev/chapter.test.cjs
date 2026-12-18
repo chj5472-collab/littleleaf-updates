@@ -272,3 +272,16 @@ test('without a spring death still returns to the map entrance',engine,()=>{
  const {s,c,p,die}=roads(13,[0,0],7);c.loadMap(s.ids.mushroom);
  p.x=1250;die();assert.deepEqual([p.map,p.x,p.hp,p.mp],[s.ids.mushroom,220,100,100]);
 });
+test('warrior chapter opens only after the real final Leon report and survives restore',engine,()=>{
+ const {s,c,L,p,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stonewind.js','utf8'),c);
+ move('windhaven','hall');L.tick();move('hall','ridge');
+ p.x=350;c.menuOpen='leon';c.enterJobRoute('warrior');p.job='warrior';L.tick();
+ assert(!c.LeafStonewind.current());
+ move('mentor_warrior','ridge');p.x=350;L.talk('leon');assert.ok(s.finished());
+ Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();
+ assert.equal(c.LeafStonewind.current()?.id,'stonewind:01');
+ p.x=350;c.menuOpen='leon';c.enterJobRoute('warrior');assert.ok(c.LeafStonewind.atBran());
+ Object.assign(p.story.journal,{entries:{},pins:[],muted:[]});
+ assert.ok(c.LeafQuestLog.snapshot().tracked.includes('stonewind:01'));
+});
