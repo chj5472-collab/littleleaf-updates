@@ -17,7 +17,7 @@ function patched(file){
 function fixture(reduced=false){
  const trace=[],urls=[],game=patched('game.js'),noop=()=>{};
  const ctx=new Proxy({drawImage:(img,...rest)=>trace.push([img.src,...rest]),
-  fillRect:(...args)=>trace.push(['pixel',...args]),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
+  fillRect:(...args)=>trace.push(['pixel',...args,ctx.globalAlpha]),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
  const w=vm.createContext({ctx,Image:class{set src(url){this.url=url;urls.push(url)}get src(){return this.url}},
   matchMedia:()=>({matches:reduced}),p:{x:220,y:574,level:10},W:1280,H:720,GROUND:574,DEFAULT_WORLD_WIDTH:3500,WORLD:1920,
   Story:{here:()=>false,ids:{ridge:500}},StoryCamera:{tick:noop},GIYU_TRAINING:501,advancementArt:{},levelUpArt:{},travelPortalArt:{},
@@ -55,13 +55,14 @@ test('the dev patch loads only the requested room, once, without the old floor',
   const url='assets/story/mentor-rooms/'+job+'.webp',images=run('mapEntryImages(p.map)');
   const [img]=images;assert.equal(img.src,url);assert.equal(images.filter(x=>x===img).length,1);
   assert.equal(draw(),false);assert.equal(run('starterSceneImages(p.map)[0]'),img);
+  const width=job==='warrior'?1920:2450;
   const file=fs.readFileSync(path.join(__dirname,'dist',url));
   assert.equal(file.toString('ascii',12,16),'VP8 ');
-  assert.deepEqual([file.readUInt16LE(26),file.readUInt16LE(28)],[2450,720]);
-  img.naturalWidth=2450;img.complete=true;
+  assert.deepEqual([file.readUInt16LE(26),file.readUInt16LE(28)],[width,720]);
+  img.naturalWidth=width;img.complete=true;
   for(const cam of [0,319,640]){
    w.cam=cam;trace.length=0;assert.equal(draw(),true);
-   assert.deepEqual(trace.filter(x=>x[0]!=='pixel'),[[url,(cam-cam%2)*(2450/1920),0,1280*(2450/1920),720,0,0,1280,720]]);
+   assert.deepEqual(trace.filter(x=>x[0]!=='pixel'),[[url,(cam-cam%2)*(width/1920),0,1280*(width/1920),720,0,0,1280,720]]);
   }
   assert.equal(urls.filter(u=>u===url).length,1);
  }
@@ -74,7 +75,7 @@ test('first-job access, mentor reach, both portals and reduced motion stay intac
   const {w,run,trace,draw}=fixture(reduced);
   for(const [i,job] of jobs.entries()){
    w.job=job;w.p.job=null;w.time=0;
-   run('p.map=ROUTES[job];starterSceneImages(p.map)[0].naturalWidth=2450');
+   run('p.map=ROUTES[job];starterSceneImages(p.map)[0].naturalWidth=job==="warrior"?1920:2450');
    const x=run('MENTORS[job].x');assert.equal(x,[620,920,945,780][i]);
    w.p.x=x-125;assert.equal(run('nearbyMentor()'),null);
    w.p.x=x-124;assert.equal(run('nearbyMentor()'),job);
@@ -84,4 +85,41 @@ test('first-job access, mentor reach, both portals and reduced motion stay intac
    if(reduced)assert.deepEqual(trace,before);else assert.notDeepEqual(trace,before);
   }
  }
+});
+test('anvil sparks only appear in the right viewport with motion enabled',()=>{
+ for(const reduced of [false,true]){
+  const {w,run,trace,draw}=fixture(reduced);
+  run('p.map=ROUTES.warrior;starterSceneImages(p.map)[0].naturalWidth=1920');
+  for(const cam of [0,640]){
+   w.cam=cam;trace.length=0;draw();
+   const sparks=trace.filter(([id,x,y,width,height])=>id==='pixel'&&width===2&&height===3);
+   assert.equal(sparks.length>0,cam===640&&!reduced);
+   for(const [,x,y] of sparks)assert.ok(Math.abs(x-1536)<68&&y<=430&&y>=339);
+  }
+ }
+});
+test('armoury fades both ways, ducks once, and cancels late effects',async()=>{
+ const log=[],sources=[];
+ const ac={state:'running',currentTime:2,decodeAudioData:b=>b,
+  createBufferSource(){const src={connect(){},disconnect(){},start(){this.played=true},stop(t){this.end=t??0}};sources.push(src);return src},
+  createGain(){return {context:ac,connect(){},disconnect(){},gain:{
+   cancelAndHoldAtTime(){},setValueAtTime(){},linearRampToValueAtTime(v,t){log.push([v,t])},
+   setTargetAtTime(v){log.push(v)}
+  }}}
+ };
+ let done;
+ const c={document:{hidden:false},leafSound:{storyBus:()=>({ac,out:{}})},fetch:()=>new Promise(resolve=>{done=()=>resolve({ok:true,arrayBuffer:()=>42})})};
+ c.window=c;vm.runInNewContext(read('dist/maps/bran-audio.js'),c);
+ const a=c.BranAudio,enter=name=>{const src=ac.createBufferSource();a.connect(ac,src,{},name);return src};
+ const old=enter('skyTrial');a.change(ac,'skyTrial','branArmoury');a.stop(old);
+ const room=enter('branArmoury');assert.equal(old.end,3);
+ a.talk(true);a.talk(true);a.strike();a.talk(false);done();await new Promise(setImmediate);
+ assert.equal(sources.length,2);assert.deepEqual(log,[[0,3],[1,3],.501187,1]);
+ a.talk(true);a.strike();await new Promise(setImmediate);assert.ok(sources[2].played);
+ a.talk(false);assert.equal(sources[2].end,0);
+ ac.currentTime=7;a.change(ac,'branArmoury','warrior');a.stop(room);enter('warrior');
+ assert.equal(room.end,8);assert.deepEqual(log.slice(-2),[[0,8],[1,8]]);
+ a.mute();assert.equal(room.end,0);
+ assert.match(patched('index.html'),/maps\/bran-audio.js/);
+ assert.match(patched('audio.js'),/branArmoury:.*bran-armoury\.ogg/);
 });

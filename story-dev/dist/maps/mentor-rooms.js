@@ -39,34 +39,20 @@ const MentorRooms=(()=>{
    light(g,'gold',x,y,70,79,wave);
   }
  }
- const sconces=[[110,370,30],[768,370,29],[1442,370,29],[1968,445,43],[2107,371,29]];
- const candles=[[1628,124],[1687,103],[1775,97],[1864,99],[1922,126]];
- function citadel(g,t,left,right){
-  lamps(g,t,left,right,candles);
-  for(const [x,y,r] of sconces){
-   if(x+r*3<left||x-r*3>right)continue;
-   const pulse=.45+.08*sin(t*7+x)+.1*sin(11*t+y);
-   light(g,'fire',x,y-23,3*r,3.7*r,pulse);
-   light(g,'fire',x,513,1.6*r,16,pulse*.44);
-   // Tongues rise from the coals, narrow and tip sideways as they cool.
-   for(let i=0;i<9;i++){
-    const u=frac(t*(1.2+i%3*.17)+i*.382+x*.03);
-    const dx=r*.84*cos(4.4*i),h=r*(1.85-Math.abs(dx/r))*(.65+.3*sin(7*t+i));
-    const base=x+dx+u*6*sin(6*t+i);
-    for(let k=0;k<6;k++){
-     const a=(k+1)/6,w=round(8-7*a);
-     g.globalAlpha=(1-u*u)*.78;g.fillStyle=k<2?'#fff79b':k<4?'#ffbf28':'#ff7010';
-     g.fillRect(round(base+5*sin(a*5-i+t*7)-w/2),round(y-4-u*h-a*17),w,4);
-    }
-    const v=frac(t*(.34+.027*i)+.63*i);
-    g.globalAlpha=sin(v*PI);g.fillStyle=i%2?'#ffae39':'#ffefac';
-    g.fillRect(round(x+dx+16*sin(v*8+i)),round(y-29-v*(64+9*i)),2,4);
-   }
-  }
-  if(left<570){
-   const u=frac(t*.22);
-   star(g,334+61*u,307-62*u,7,sin(PI*u)**6);
-   light(g,'gold',441,134,44,83,.17+.09*cos(t*1.8));
+ const torches=[[50,246],[261,246],[825,248],[1347,246],[1710,248],[1868,246]];
+ function armoury(g,t,left,right){
+  lamps(g,t,left,right,torches);
+  if(right<1430||left>1680)return;
+  const pulse=.3+.045*sin(5*t)+.035*sin(9*t);
+  light(g,'fire',1568,381,112,98,pulse);
+  light(g,'fire',1568,565,98,12,pulse*.48);
+  if(still.matches)return;
+  for(let i=0;i<12;i++){
+   const age=frac(t*.34+i*.382)*2.94;
+   if(age>.68)continue;
+   const x=1536+age*92*cos(i*4.17),y=424-age*(72+53*sin(i*7))+age*age*62;
+   g.globalAlpha=1-age/.68;g.fillStyle=i%2?'#ffaf39':'#fff7a2';
+   g.fillRect(round(x),round(y),2,3);
   }
  }
  const crystalLamps=[[34,286],[392,367],[460,256],[594,70],[764,36],[2104,57]];
@@ -188,7 +174,7 @@ const MentorRooms=(()=>{
   return Object.freeze({images:()=>load(job),draw});
  }
  const rooms=new Map([
-  ['warrior',scene('warrior',2167,582,citadel)],['mage',scene('mage',2172,543,observatory)],
+  ['warrior',scene('warrior',1920,574,armoury)],['mage',scene('mage',2172,543,observatory)],
   ['archer',scene('archer',2172,571,lodge)],['fighter',scene('fighter',2172,585,dojang)]
  ]);
  return Object.freeze({width:roomWidth,get:job=>rooms.get(job)});

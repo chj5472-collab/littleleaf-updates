@@ -209,8 +209,11 @@ test('chapter two at Bran waits for Leon, supports cancel and re-entry, then res
  run('talk()');assert(sheet.open);key('Enter');key('Escape');
  assert(!sheet.open);assert(!run('p.story.stonewind'));
  run('talk();activeCharacterSlot++');key('Enter');assert(!sheet.open);assert(!run('p.story.stonewind'));
- run('activeCharacterSlot--;talk()');
- for(let i=0;i<6;i++)key('Enter');
+ run('activeCharacterSlot--;window.knocks=0;window.BranAudio={talk(){},strike(){window.knocks++}};talk()');
+ key('Enter');key('Enter');assert.equal(run('window.knocks'),0);
+ key('Enter');assert.equal(run('window.knocks'),1);
+ for(let i=0;i<3;i++)key('Enter');
+ assert.equal(run('window.knocks'),1);
  assert(!sheet.open);assert.equal(run('p.story.stonewind.index'),1);
  assert.match(board(),/인벤토리/);assert(!run('LeafStonewind.current()'));
  run('talk()');assert.equal(run('menuOpen'),'mentor');

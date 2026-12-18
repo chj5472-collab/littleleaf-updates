@@ -108,6 +108,7 @@ const Windhaven=(()=>{
   if(maps[gate])maps[gate].fieldLinks=linksFrom('hall');
   for(const m of maps)if(m?.room&&m.job&&linksFrom('mentor_'+m.job).length){
    m.fieldLinks=linksFrom('mentor_'+m.job);
+   if(m.job==='warrior')m.music='branArmoury';
    if(m.job==='mage')m.music??='mageStudy';
   }
  }

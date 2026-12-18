@@ -350,6 +350,8 @@ test('field music follows map metadata, ignores stale decodes and reuses the las
  }
  for(const id of ['village','farm','hill'])assert.equal(full[ids[id]].music,'forest');
  assert.equal(full[ids.windhaven].music,'windhaven');
+ assert.equal(full[c.ROUTES.warrior].music,'branArmoury');
+ assert.notEqual(api.fieldTracks.warrior.file,api.fieldTracks.branArmoury.file);
  const go=id=>{c.p.map=ids[id];api.setTheme(c.p.map,full[c.p.map].music);assert.equal(api.get(),full[c.p.map].music)};
  const flush=()=>new Promise(resolve=>setImmediate(resolve));
  go('wind');const late=pending;go('training');pending();await flush();late();await flush();

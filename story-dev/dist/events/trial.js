@@ -35,6 +35,7 @@ const StoryTrial=(()=>{
  }
  function dismiss(){
   if(!sheet.open)return;
+  window.BranAudio?.talk(false);
   sheet.close();clearHeldInputs();
   if(saved||speaking){speaking=false;Story.paused=false;$('world').focus({preventScroll:true})}
  }
@@ -164,7 +165,7 @@ const StoryTrial=(()=>{
   if(!chapter?.atMentor()||nearbyMentor()!==p.job||Math.abs(p.y-GROUND)>=20)return false;
   if(sheet.open||menuOpen||Story.paused||saved)return true;
   const q=chapter.current(),hero=p,slot=activeCharacterSlot;
-  let choice;
+  let choice,knocked=false;
   const valid=()=>hero===p&&slot===activeCharacterSlot&&chapter.atMentor()&&nearbyMentor()===p.job&&chapter.current()?.id===q.id;
   function page(i,feedback=''){
    const [who,line]=q.lines[i],last=i===q.lines.length-1;
@@ -175,6 +176,9 @@ const StoryTrial=(()=>{
     const box=part('div','');box.className='lp-details';
     part('strong','추적 기록　'+choice.length+' / '+q.trail.order.length,box);
     part('span',choice.map(n=>q.trail.labels[n]).join(' → ')||'가장 오래된 흔적을 골라 보세요.',box);
+   }
+   if(q.id==='stonewind:01'&&i===3&&!knocked){
+    knocked=true;window.BranAudio?.strike();
    }
    if(feedback)part('p',feedback);
    const row=part('footer','');
@@ -209,7 +213,7 @@ const StoryTrial=(()=>{
    if(!sheet.open){speaking=true;Story.paused=true;sheet.showModal()}
    next.focus();
   }
-  page(0);return true;
+  window.BranAudio?.talk(true);page(0);return true;
  }
  function firstBoard(){
   const chapter=window.LeafJobChapters?.active();
@@ -395,5 +399,6 @@ const StoryTrial=(()=>{
  }
  window.addEventListener('keydown',input,true);window.addEventListener('keyup',input,true);
  window.addEventListener('blur',()=>{if(saved)clearHeldInputs()});
- return {firstLesson:job=>lessons[job]?.slice(),open,active,frame,contact,chapterTalk,firstBoard,firstTalk,drawPaths,interact,welcome}
+ function mentorSpeaking(){return sheet.open}
+ return {mentorSpeaking,firstLesson:job=>lessons[job]?.slice(),open,active,frame,contact,chapterTalk,firstBoard,firstTalk,drawPaths,interact,welcome}
 })();
