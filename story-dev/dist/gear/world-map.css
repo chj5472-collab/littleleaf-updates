@@ -149,7 +149,7 @@
 #leaf-atlas .la-map>svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
 #leaf-atlas .la-pin{
  position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);padding:0;
- width:clamp(31px,3.25vw,43px);height:clamp(31px,3.25vw,43px);border-radius:50%;
+ --la-size:clamp(31px,3.25vw,43px);width:var(--la-size);height:var(--la-size);border-radius:50%;
  border:2px solid #472814;color:#fff1b4;background:radial-gradient(at 35% 24%,#468053,#163528);
  box-shadow:inset 0 0 0 2px #edc87a,0 3px 0 #342414,0 5px 6px #4530136b
 }
@@ -159,6 +159,14 @@
  font:800 clamp(10px,1.06vw,13px)/1.45 'Malgun Gothic',system-ui,sans-serif;color:#fff3c6;
  white-space:nowrap;letter-spacing:-.025em;padding:2px 6px;background:#2e2219ed;
  border-radius:5px;box-shadow:0 1px #7f6338
+}
+/* The smaller house keeps the same hit area as the outdoor locations. */
+#leaf-atlas .la-pin.la-indoor{width:calc(var(--la-size)*.8);height:calc(var(--la-size)*.8)}
+#leaf-atlas .la-pin.la-indoor:after{
+ content:"";position:absolute;inset:calc(-2px - var(--la-size)*.1);border-radius:50%;pointer-events:auto
+}
+#leaf-atlas .la-pin.la-indoor span{
+ left:calc(100% + 7px);top:50%;transform:translateY(-50%);font-size:clamp(10px,.93vw,12px)
 }
 #leaf-atlas .la-here{background:#aa4525;color:#fffbe1;box-shadow:inset 0 0 0 2px #ffe6a1,0 0 0 4px #ffeb8c,0 4px 8px 3px #7643198f}
 #leaf-atlas .la-here:before{
@@ -192,7 +200,7 @@
  #leaf-atlas footer,#leaf-atlas .la-title,#leaf-atlas dl{font-size:12px}
  #leaf-atlas h2{font-size:16px}
  #leaf-atlas .la-close{width:28px;height:28px}
- #leaf-atlas .la-pin{width:30px;height:30px}
+ #leaf-atlas .la-pin{--la-size:30px}
  #leaf-atlas .la-pin span{padding:1px 3px;font-size:10px}
  #leaf-atlas aside{padding:9px}
  #leaf-atlas .la-art{min-height:48px;margin-bottom:6px}
@@ -217,7 +225,7 @@
  #leaf-atlas .la-meta{align-self:center}
  #leaf-atlas dl{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:10px}
  #leaf-atlas dt{border:0;padding:0}
- #leaf-atlas .la-pin{width:27px;height:27px}
+ #leaf-atlas .la-pin{--la-size:27px}
  /* The full name stays in the adjacent card, clear of all touch targets. */
  #leaf-atlas .la-pin span{display:none}
  #leaf-atlas .la-here:before{display:none}

@@ -53,6 +53,27 @@ test('a new character reveals only the yard. Meeting Leon, leveling and getting 
  for(let i=0;i<500;i++)data.visit();
  assert.equal(count,writes());assert.equal(JSON.stringify(g.p),before);
 });
+test('the house is a short side trip off the yard, not a stop on the village road',()=>{
+ const {enter,data,ids}=scene();
+ const roads=()=>data.pages()[0].road.map(pair=>pair.join('/')).sort().join(',');
+ enter('homeYard','dream');
+ assert.deepEqual(ids(),['homeYard']);assert.equal(roads(),'');
+ enter('home','dream');
+ assert.equal(roads(),'homeYard/home');
+ const home=data.pages()[0].nodes.find(n=>n.current);
+ assert.equal(home.name,'엘리나의 집');assert.equal(home.indoor,true);
+ assert.deepEqual([...home.npcs],['엘리나']);
+ enter('village','meal');
+ assert.equal(roads(),'homeYard/home,homeYard/village');
+ const {nodes}=data.pages()[0],yard=nodes.find(n=>n.place==='homeYard'),village=nodes.find(n=>n.current);
+ assert.equal(village.place,'village');assert.equal(yard.y,village.y);
+ assert(home.y<yard.y&&Math.hypot(home.x-yard.x,home.y-yard.y)<(village.x-yard.x)*.6);
+ assert.equal(nodes.filter(n=>n.indoor).length,1);
+ enter('ruins','ash');assert.equal(roads(),'homeYard/home,homeYard/village');
+ const skipped=scene();skipped.enter('homeYard','dream');skipped.enter('village','meal');
+ assert.deepEqual(skipped.ids(),['homeYard','village']);
+ assert.equal(skipped.data.pages()[0].road[0].join('/'),'homeYard/village');
+});
 test('reload, independent slots, deletion, prior quest grants, town changes and skipped areas',()=>{
  const storage=new Map(),a=scene(storage);
  a.enter('farm','grass');a.enter('hill','stone');a.enter('village','heal');

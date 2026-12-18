@@ -71,15 +71,22 @@ window.LeafAtlas=(()=>{
  function terrain(page){
   // Reveal circles and connecting trails come from the same visited nodes as the buttons.
   const byKey=new Map(page.nodes.map(n=>[n.place,n]));
+  const branches=[];
   const roads=page.road.map(([u,v])=>{
    const a=byKey.get(u),b=byKey.get(v);
+   if(b.indoor){
+    branches.push('M'+a.x+' '+a.y+' Q'+(a.x+10)+' '+(b.y+24)+' '+b.x+' '+b.y);
+    return '';
+   }
+   if(a.y===b.y)return 'M'+a.x+' '+a.y+' H'+b.x;
    return 'M'+a.x+' '+a.y+' Q'+((a.x+b.x)/2+(b.y-a.y)*.16)+' '+((a.y+b.y)/2-(b.x-a.x)*.16)+' '+b.x+' '+b.y;
   }).join(' ');
-  const woods=[[46,194],[110,185],[230,74],[256,126],[372,264],[297,322],[447,272],[543,120],[591,308],[737,183],[576,379],[463,390],[188,276],[58,334],[369,120],[638,51],[713,332]];
+  const side=branches.join(' ');
+  const woods=[[46,194],[81,173],[230,74],[256,126],[372,264],[297,322],[447,272],[543,120],[591,308],[737,183],[576,379],[463,390],[183,296],[58,334],[369,120],[638,51],[713,332]];
   const ridge=[[58,90],[111,83],[401,67],[611,94],[266,373],[403,361],[605,262],[747,298]];
   const coast='M-20 68 Q49 16 131 43T260 22Q318-14 417 19T551 24Q640-6 732 36T830 114L787 237Q754 259 774 338T674 429Q559 397 505 449T364 437Q319 392 211 431T23 383Q-20 349 29 289T-20 155Z';
   const river='M-10 306 Q61 300 83 330T192 310Q236 281 305 305T437 235Q441 117 581 150T788 97';
-  const patches=page.nodes.map(n=>'<circle cx="'+n.x+'" cy="'+n.y+'" r="127" fill="url(#la-mist)"/>').join('');
+  const patches=page.nodes.map(n=>'<circle cx="'+n.x+'" cy="'+n.y+'" r="'+(n.indoor?86:127)+'" fill="url(#la-mist)"/>').join('');
   return svg('0 0 800 460',
    '<defs><linearGradient id="la-land" x2=".4" y2="1"><stop stop-color="#a3be76"/><stop offset=".53" stop-color="#e4d492"/><stop offset="1" stop-color="#b2b971"/></linearGradient>'+
    '<radialGradient id="la-mist"><stop offset=".65" stop-color="black"/><stop offset="1" stop-color="black" stop-opacity="0"/></radialGradient>'+
@@ -94,6 +101,7 @@ window.LeafAtlas=(()=>{
    ridge.map(([x,y])=>'<use href="#la-crag" x="'+x+'" y="'+y+'"/>').join('')+
    woods.map(([x,y])=>'<g transform="translate('+x+' '+y+')"><use href="#la-fir" transform="translate(-15,1) scale(.72)"/><use href="#la-fir"/><use href="#la-fir" transform="translate(14,5) scale(.8)"/></g>').join('')+
    '<rect width="800" height="460" fill="#324d46" opacity=".82" mask="url(#la-fog)"/>'+
+   '<path d="'+side+'" stroke="#ffefc5" stroke-width="6" fill="none"/><path d="'+side+'" stroke="#915c32" stroke-width="2.6" stroke-dasharray="4 4" fill="none"/>'+
    '<path d="'+roads+'" stroke="#fce8a9" stroke-width="9" fill="none"/><path d="'+roads+'" stroke="#90572e" stroke-width="4" stroke-dasharray="7 5" fill="none"/>'+
    '<g transform="translate(48 47)" fill="#ffebad" stroke="#4a3820"><circle r="19" fill="#173c34"/><path d="M0-27 5-5 22 0 5 4 0 22-5 4-22 0-5-5Z"/><path d="M0-27 0 0 5-5Z" fill="#cb5843"/></g>');
  }
@@ -122,6 +130,7 @@ window.LeafAtlas=(()=>{
   for(const n of page.nodes){
    const b=document.createElement('button');
    b.type='button';b.className='la-pin'+(n.current?' la-here':'');
+   if(n.indoor)b.classList.add('la-indoor');
    if(n.y>=350)b.classList.add('la-south');
    b.style.left=n.x/8+'%';b.style.top=n.y/4.6+'%';
    b.innerHTML=symbol(n.kind)+'<span></span>';

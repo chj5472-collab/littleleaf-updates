@@ -3,7 +3,7 @@
 // or legacy map indices. Neither a level nor a quest destination is a visit.
 const LeafAtlasData=(()=>{
  const places={
-  homeYard:[91,249,'tree','yard/valley'],home:[172,142,'house','home/morning'],
+  homeYard:[91,249,'tree','yard/valley'],home:[149,175,'house','home/morning','homeYard'],
   village:[267,249,'house','village'],farm:[158,366,'farm','veron-farm'],
   hill:[349,368,'peak','little-hill'],flowers:[331,82,'tree','starflower/grove'],
   wind:[413,187,'tree','wind-forest/pass'],training:[491,77,'flag','leon-training/terrace'],
@@ -11,7 +11,7 @@ const LeafAtlasData=(()=>{
   trial:[707,251,'flag','sky-trial/terrace'],crystal:[501,318,'gem','star-crystal/lake'],cave:[658,372,'cave']
  };
  const town={fire:'burning-village/street',ruins:'ruined-village/dawn'};
- const paths=[['homeYard','home'],['home','village'],['village','farm'],['farm','hill'],
+ const paths=[['homeYard','village'],['village','farm'],['farm','hill'],
   ['hill','village'],['village','flowers'],['village','wind'],['wind','training'],
   ['training','mushroom'],['mushroom','camp'],['camp','trial'],['trial','mushroom'],
   ['mushroom','crystal'],['crystal','cave'],['cave','camp']];
@@ -126,8 +126,13 @@ const LeafAtlasData=(()=>{
     nodes.forEach((node,k)=>{
      const row=Math.floor(k/4),cols=Math.min(4,nodes.length-row*4);
      const fallback=[400+((row%2?cols-1-k%4:k%4)-(cols-1)/2)*182,204+(row-(rows-1)/2)*137,node.monster?'peak':'house'];
-     const [x,y,kind,art]=places[node.place]||fallback;
+     const [x,y,kind,art,parent]=places[node.place]||fallback;
      Object.assign(node,{x,y,kind,art:town[node.id]||art});
+     // Indoor rooms branch off their own entrance, never through to the next field.
+     if(parent){
+      node.indoor=true;
+      if(keys.has(parent))road.push([parent,node.place]);
+     }
     });
     result.push({title:title+(list.length>size?' '+(n/size+1):''),nodes,road});
    }
