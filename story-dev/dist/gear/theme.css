@@ -8,7 +8,7 @@
 #leaf-gear-dev::backdrop{background:#081a17}
 #leaf-gear-dev header,#leaf-gear-dev nav,#leaf-gear-dev header div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #leaf-gear-dev header{padding:8px 14px;justify-content:space-between;background:linear-gradient(#22483a,#132e28);border-bottom:2px solid #b88c50}
-#leaf-gear-dev button,#leaf-gear-shortcut{
+#leaf-gear-dev button{
  position:static;font:inherit;color:#fff2ce;background:#102b23;border:1px solid #a38651;
  border-radius:7px;box-shadow:inset 0 1px #ffe3ac23;min-height:34px;height:auto;width:auto;min-width:0;
  margin:0;padding:6px 13px;cursor:pointer;white-space:nowrap;text-shadow:none;transform:none
@@ -18,17 +18,14 @@
 }
 #leaf-gear-dev button[hidden],#leaf-gear-dev iframe[hidden],#leaf-gear-row [hidden]{display:none!important}
 #leaf-gear-dev button:disabled{opacity:.53;cursor:default}
-#leaf-gear-dev button:is(:hover,:focus-visible),#leaf-gear-shortcut:focus-visible{outline:2px solid #ffdb87;outline-offset:1px}
+#leaf-gear-dev button:is(:hover,:focus-visible){outline:2px solid #ffdb87;outline-offset:1px}
 #leaf-gear-dev section,#leaf-gear-dev iframe{display:block;border:none;padding:0;margin:0;width:100%;height:100%;min-height:0}
 #leaf-gear-dev footer{color:#f1e1b8;font-size:13px;text-align:center;background:#173c31;padding:6px;border-top:1px solid #936e39;word-break:keep-all}
-#leaf-gear-shortcut{display:none;margin-left:auto;margin-right:8px;background:#27543a;color:#fff3c8;font:700 14px/1.2 'Malgun Gothic',sans-serif}
-#menuBackdrop .game-window:has(> :is(#inventoryPanel,#characterPanel,#skillsPanel):not([hidden])) #leaf-gear-shortcut{display:inline-flex;align-items:center}
 @media(max-width:760px){
  #leaf-gear-dev header{padding:5px;gap:4px}
  #leaf-gear-dev nav,#leaf-gear-dev header div{gap:4px;flex:auto}
- #leaf-gear-dev button,#leaf-gear-shortcut{font-size:12px;padding:6px;flex:auto}
+ #leaf-gear-dev button{font-size:12px;padding:6px;flex:auto}
  #leaf-gear-dev footer{font-size:11px}
- #leaf-gear-shortcut{flex:0 1 auto}
 }
 @media(max-height:440px){#leaf-gear-dev footer{padding:2px;font-size:11px}#leaf-gear-dev header{padding:3px 6px}}
 
@@ -125,7 +122,12 @@
  padding:3px;min-height:52px;background:#fff0cce8;box-shadow:0 2px 2px #30130060,inset 0 0 0 2px #d3a05c}
 .ll-spot small{font-size:11px}
 .ll-spot:has(.ll-icon) .ll-icon{width:30px;height:30px}
-.ll-spot:not(:has(.ll-icon)):before{content:"＋";color:#a86928;font-size:17px}
+.ll-board .ll-vista button.ll-spot:disabled{opacity:1;cursor:default}
+.ll-board .ll-vista button.ll-spot:enabled{cursor:help}
+.ll-board .ll-vista button.ll-spot:disabled:not(:has(.ll-hoe)){
+ background:#f5e7c9df;color:#644522;box-shadow:inset 0 0 0 2px #e2c48c
+}
+.ll-profile .ll-vista .ll-hero{bottom:max(9%,25px)}
 .ll-spot:is([data-part="1"],[data-part="2"],[data-part="3"]){left:6px}
 .ll-spot:is([data-part="0"],[data-part="4"],[data-part="5"]){right:6px}
 .ll-spot:is([data-part="0"],[data-part="1"]){top:6px}
@@ -288,20 +290,21 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
 .ll-stats .ll-value:nth-child(3) dd{color:#a43d2a}
 .ll-stats .ll-value:nth-child(4) dd{color:#255986}
 .ll-effects{
- grid-column:1/-1;min-width:0;border:1px solid #70401c;border-radius:8px;padding:7px 9px;
+ flex:none;margin-top:auto;min-width:0;border:1px solid #70401c;border-radius:8px;padding:9px 11px;
  background:linear-gradient(115deg,#204d39,#123629);box-shadow:inset 0 0 0 1px #d4ae60;
  font:600 12px/1.35 "Malgun Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums;
  color:#fff5d6;text-shadow:none;letter-spacing:-.025em;text-align:left;word-break:keep-all
 }
 .ll-effect-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;color:#ffe19b}
-.ll-effects .ll-book-count{color:#edf4cf}
-.ll-effects .ll-effect-list{display:flex;gap:0;margin:5px 0 0;padding:0}
+#game #menuBackdrop .ll-effect-title strong{font-size:14px;color:#ffe19b}
+#game #menuBackdrop .ll-effects .ll-book-count{color:#f9f5cf;border:1px solid #c1be8580;border-radius:5px;padding:1px 6px}
+.ll-effects .ll-effect-list{display:flex;gap:0;margin:8px 0 0;padding:0}
 .ll-effects .ll-effect{flex:1 1 0;min-width:0;text-align:center}
 .ll-effects .ll-effect+.ll-effect{border-left:1px solid #c1be856b}
-.ll-effects .ll-effect dt{color:#f1f6df;font-size:12px}
-.ll-effects .ll-effect dd{margin:0;color:#ffdf89;font-size:16px;font-weight:800}
+#game #menuBackdrop .ll-effects .ll-effect dt{color:#f1f6df;font-size:12px}
+#game #menuBackdrop .ll-effects .ll-effect dd{margin:0;color:#ffdf89;font-size:18px;font-weight:800}
 .ll-effects .ll-effect:only-child{display:flex;gap:8px;align-items:center}
-.ll-effects .ll-effect-split{margin:4px 0 0;padding-top:4px;border-top:1px solid #c1be856b;color:#fff5d6;text-align:center}
+#game #menuBackdrop .ll-effects .ll-effect-split{margin:7px 0 0;padding-top:6px;border-top:1px solid #c1be856b;color:#fff5d6;text-align:center}
 .ll-stats .stat-board{margin:0;min-width:0;display:grid;gap:5px}
 .ll-stats .stat-board-header{display:flex;flex-wrap:wrap;align-items:center;padding:6px 8px;gap:6px;color:#523717}
 .ll-stats .stat-board h3{font-size:14px;margin:0}
@@ -309,7 +312,6 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
 .ll-stats .stat-allocation{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px}
 .ll-stats .stat-allocation small{display:block;white-space:normal}
 .ll-stats .stat-allocation button{flex-shrink:0}
-.ll-board .ll-profile .ll-controls{margin-top:0}
 @media(max-width:420px){
  #menuBackdrop .ll-bag{gap:4px;padding:7px}
  .ll-stats .ll-value{padding:6px}
@@ -404,29 +406,34 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
  padding:4px 10px;border-radius:7px;font-variant-numeric:tabular-nums
 }
 #game #menuBackdrop .ll-stats .stat-board-header:empty{display:none}
-#game #menuBackdrop .ll-stats .ll-check-effects{flex:none;margin-top:auto;color:#392007}
 #game #menuBackdrop .ll-stats .ll-value{background:#fff9e9;padding:6px 8px}
 #game #menuBackdrop .ll-stats .ll-value dt{color:#502f14}
 #game #menuBackdrop .ll-stats .stat-allocation{padding:5px 8px}
 #game #menuBackdrop .ll-stats .stat-allocation :is(strong,small){color:#40250e}
-#game #menuBackdrop .ll-effect-window{
- width:min(420px,92vw);max-height:88dvh;overflow:auto;box-sizing:border-box;padding:14px;
- border:3px solid #77421e;border-radius:13px;background:#fff1ce;color:#38210e;
- box-shadow:inset 0 0 0 2px #e8bc78,0 12px 30px #16070670;text-shadow:none
-}
-.ll-effect-window::backdrop{background:#101810a6}
-#game #menuBackdrop .ll-effect-window .ll-effects{padding:14px;background:#14392d}
-#game #menuBackdrop .ll-effect-window .ll-effect-list{display:grid;gap:6px;margin:12px 0}
-#game #menuBackdrop .ll-effect-window .ll-effect{
- display:flex;align-items:center;justify-content:space-between;padding:8px 10px;
- border:0;border-radius:6px;background:#fff4d8
-}
-#game #menuBackdrop .ll-effect-window .ll-effect dt{font-size:14px;color:#422409}
-#game #menuBackdrop .ll-effect-window .ll-effect dd{color:#10432f;font-size:18px}
-#game #menuBackdrop .ll-effect-window :is(.ll-effect-title strong,.ll-effect-split,.ll-book-count){color:#fff5cf}
-#game #menuBackdrop .ll-effect-window .ll-button{width:100%;margin-top:10px}
 #game #inventoryDetails:has(.ll-bag) .ll-training{flex:none;margin:0;font-size:12px}
 @media(min-width:691px){
  #game #menuBackdrop #characterDetails .ll-board{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
  #game #menuBackdrop #characterDetails .ll-stats{max-height:min(565px,74dvh);overflow-y:auto}
+}
+/* Keep the effect summary in view on short landscape screens. */
+@media(min-width:600px) and (max-height:580px){
+ #game #menuBackdrop .game-window:has(#characterPanel:not([hidden]) .ll-board){padding:6px}
+ #game #menuBackdrop .game-window:has(#characterPanel:not([hidden]) .ll-board) .window-header{padding:2px 9px}
+ #game #menuBackdrop #characterDetails .ll-board{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:6px;margin-top:4px
+ }
+ #game #menuBackdrop #characterDetails .ll-stats{max-height:calc(94dvh - 70px);overflow-y:auto}
+ .ll-board>section{padding:7px;gap:4px}
+ .ll-profile .ll-line{min-height:24px;padding:0}
+ .ll-profile .ll-line .ll-icon{width:22px;height:22px}
+ .ll-profile .ll-vista{--stage:clamp(132px,94dvh - 213px,274px);min-height:var(--stage)}
+ .ll-profile .ll-vista .ll-hero{width:calc(var(--stage) - 12px);bottom:24px}
+ .ll-board .ll-vista button.ll-spot{min-height:37px;width:44px;padding:1px}
+ .ll-board .ll-vista button.ll-spot[data-part="6"]{min-height:24px;bottom:2px}
+ .ll-spot:has(.ll-icon) .ll-icon,.ll-spot .ll-hoe{width:20px;height:20px}
+ .ll-spot:is([data-part="4"],[data-part="2"]){top:calc(50% - 19px)}
+ .ll-profile .ll-effects{padding:4px 8px}
+ .ll-profile .ll-effect-list{margin-top:3px}
+ #game #menuBackdrop .ll-effects .ll-effect dd{font-size:15px}
+ #game #menuBackdrop .ll-effects .ll-effect-split{padding-top:3px;margin-top:3px}
 }

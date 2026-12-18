@@ -130,7 +130,7 @@ function host(){
   extract('adventurerMotionFrame','drawApprovedAdventurer')+text(build('entry.js')),w);
  return {controls,buttons,w,draw:(attack=null)=>w.window.LeafFieldPreview.draw(ctx,410,574,.85,0,attack)};
 }
-test('F8 and menu preview respect pause, character, skills, story events and reset',async()=>{
+test('F8 alone opens the studio and respects pause, character, skills, story events and reset',async()=>{
  const {controls,buttons,w,draw}=host(), original=JSON.stringify(w.p);
  const start=()=>{controls['lab-box'].showModal();buttons['[data-open]'].onclick()};
  assert.equal(draw(),false);
@@ -155,9 +155,10 @@ test('F8 and menu preview respect pause, character, skills, story events and res
  w.StoryEvents.active=()=>true;assert.equal(draw(),false);w.StoryEvents.active=()=>false;
  w.StoryDialogue.active=()=>true;assert.equal(draw(),false);w.StoryDialogue.active=()=>false;
  w.p.job='warrior';assert.equal(draw(),false);w.p.job=null;
- w.menuOpen='inventory';controls.shortcut.onclick();assert.ok(w.Story.paused);
- buttons['[data-exit]'].onclick();assert.equal(w.menuOpen,'inventory');assert.equal(w.Story.paused,false);
- w.menuOpen=null;
+ assert.equal(controls.shortcut,undefined);assert.equal(w.window.LeafFieldPreview.sets,undefined);
+ buttons['[data-open]'].onclick();assert.equal(controls.dialog.open,false);
+ start();assert.ok(w.Story.paused);
+ buttons['[data-exit]'].onclick();assert.equal(controls.dialog.open,false);assert.equal(w.Story.paused,false);
  buttons['[data-reset]'].onclick();assert.equal(draw(),false);
  start();await buttons['[data-field]'].onclick();
  assert.equal(draw(),true);assert.equal(JSON.stringify(w.p),original);
@@ -215,13 +216,17 @@ test('the field follows the active ledger without a studio, and stale decodes ca
  assert.equal(field.sync(),current);
  const preview=field.preview(16383,new AbortController().signal);
  pending[3].finish();assert.equal(await preview,true);assert.equal(field.snapshot().mask,16383);
+ const real=field.sync(true);
+ assert.equal(pending[4].mask,129);pending[4].finish();await real.ready;
+ assert.equal(field.sync(true),real);assert.equal(real.clips.idle.length,6);
+ assert.equal(field.sync().mask,16383);assert.equal(field.snapshot().preview,true);
  assert.equal(draw(),true);assert.equal(JSON.stringify(w.p),before);
  gear.inventory[1].pending=true;assert.equal(draw(),false);assert.equal(field.snapshot().preview,false);
  gear.inventory[1].pending=false;w.custom={gender:'female',style:2};
- assert.equal(draw(),false);assert.equal(pending[4].sex,'female');
- const female=field.sync();pending[4].finish();await female.ready;assert.equal(draw(),true);
+ assert.equal(draw(),false);assert.equal(pending[5].sex,'female');
+ const female=field.sync();pending[5].finish();await female.ready;assert.equal(draw(),true);
  const stale=field.preview(127,new AbortController().signal);
- w.activeCharacterSlot++;pending[5].finish();assert.equal(await stale,false);
+ w.activeCharacterSlot++;pending[6].finish();assert.equal(await stale,false);
  delete w.p.gear;assert.equal(draw(),false);assert.equal(field.snapshot().mask,0);
  w.custom.hair='#e5be7b';assert.equal(field.eligible(),false);
 });

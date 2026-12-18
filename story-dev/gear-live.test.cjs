@@ -74,7 +74,8 @@ function setup(integrated=false){
  const field=run(read('dist/maps/story-field.js')+'\n;StoryField');
  c.scene='village';
  c.Story.shopAt=()=>field.shopAt(field.shopFor(c.scene,574),c.p.x,c.p.y);
- c.LeafFieldPreview={eligible:()=>!c.p.job,snapshot:()=>({mask:c.mask||0,preview:!!c.mask}),sync:noop,
+ c.LeafFieldPreview={eligible:()=>!c.p.job,snapshot:()=>({mask:c.mask||0,preview:!!c.mask}),sync:actual=>{c.actual=actual},
+  hoe:()=>!c.p.job&&c.p.story?.id==='farm'&&c.p.story.status==='active'&&!!c.p.story.hoe,
   reset:()=>c.mask=0,preview:async mask=>{c.mask=mask;return true}};
  const slice=(file,a,b)=>{
   const src=read(file),i=src.indexOf(a),j=src.indexOf(b,i);
@@ -98,34 +99,35 @@ function setup(integrated=false){
  };
  return {c,run,click,body,keys,dialog,footer,details:$('characterDetails'),bag:$('inventoryDetails')};
 }
-test('O shows the live stats and seven slots in one view and never advances a quest while fitting',async()=>{
- const {c,details,click}=setup();
+test('O shows real equipment, the farm tool and stats without fitting controls or quest changes',()=>{
+ const {c,details}=setup();
  c.menuOpen='character';
  for(const id of ['farm','gear']){
   c.p.story={id,status:'active',count:0};const before=JSON.stringify(c.p);
-  c.refreshCharacter();assert.equal(details.querySelectorAll('.ll-spot').length,7);
-  click(details,'사냥');await click(details,'모두 입기');
-  assert.equal(c.mask,127*16385);
-  click(details,'고급');await details.querySelector('.ll-spot').onclick();
-  assert.equal(c.mask,127*16385-16384+128);
-  click(details,'고급');await click(details,'모두 입기');
-  assert.equal(c.mask,16383);assert.equal(details.querySelectorAll('.ll-piece').length,0);
+  c.refreshCharacter();
+  const slots=details.querySelectorAll('.ll-spot');
+  assert.equal(slots.length,7);
+  assert(slots.every(n=>n.disabled&&!n.onclick&&!n.onmouseenter));
+  assert.equal(slots[0].querySelector('small').textContent,'빈손');
+  for(const cls of ['ll-controls','ll-training','ll-notice','ll-check-effects','ll-effect-window','ll-fitting'])
+   assert(!details.querySelector('.'+cls),cls);
   assert.equal(details.querySelectorAll('.ll-value').length,12);
   assert.ok(details.querySelector('.ll-stats .stat-board'));
   assert.equal(details.querySelectorAll('.ll-value')[2].querySelector('dd').textContent,'86 / 100');
-  click(details,'일반');await details.querySelector('.ll-spot').onclick();
-  assert.equal(c.mask,16383-128);await click(details,'모두 벗기');assert.equal(c.mask,0);
   assert.equal(JSON.stringify(c.p),before);assert.equal(c.practice,undefined);
   assert(!details.querySelector('.leaf-practice'));
   assert.equal(details.querySelector('.ll-stat-title span').textContent,'남은 포인트 0');
  }
  c.p.story={id:'farm',status:'active',hoe:true};c.refreshCharacter();
- assert.match(details.querySelector('.ll-training').textContent,/호미/);
+ assert.ok(details.querySelector('.ll-spot .ll-hoe'));
+ assert.match(details.querySelector('.ll-spot')['aria-label'],/베론의 호미/);
+ assert.equal(details.querySelector('.ll-book-count').textContent,'도감 0 / 21');
+ assert.equal(c.p.gear,undefined);
  c.p.job='warrior';c.refreshCharacter();assert.ok(details.querySelector('.paper-doll'));
  assert.ok(details.querySelector('.ll-stats .stat-board'));
 });
-test('both shortcuts open the same board and an independent effects dialog shows actual gear effects after caps and never count the catalog twice',async()=>{
- const {c,details,run,click}=setup(true);
+test('both shortcuts show inline actual bonuses after caps and never count a fitting or the catalog twice',()=>{
+ const {c,details,run}=setup(true);
  const m=c.LeafEquipment.create({player:c.p,slot:0});
  for(const id of c.LeafEquipment.allIds){
   const row=m.receive(id);
@@ -141,13 +143,17 @@ test('both shortcuts open the same board and an independent effects dialog shows
  const numbers=()=>details.querySelectorAll('.ll-effects dd').map(n=>n.textContent);
  c.refreshCharacter();
  assert.deepEqual(numbers(),['+8','+18%','+10%']);
- const popup=details.querySelector('.ll-effect-window');
- assert(popup.querySelector('.ll-effects'));assert(!popup.open);
- click(details,'착용 장비와 도감 효과');assert(popup.open);
- click(popup,'닫기');assert(!popup.open);
+ const profile=details.querySelector('.ll-profile');
+ assert.equal(profile.children.at(-1),details.querySelector('.ll-effects'));
+ assert.equal(profile.children.at(-2),details.querySelector('.ll-vista'));
+ assert.equal(details.querySelectorAll('.ll-spot .ll-icon').length,7);
+ assert(!details.querySelector('dialog'));
  assert.equal(details.querySelector('.ll-book-count').textContent,'도감 21 / 21');
  assert.match(details.querySelector('.ll-effect-split').textContent,/장비 \+15% · 도감 \+3%/);
- click(details,'일반');await click(details,'모두 입기');
+ c.mask=127;c.actual=false;c.refreshCharacter();
+ assert.equal(c.actual,true);assert.equal(c.mask,127);
+ assert.match(details.querySelector('.ll-spot')['aria-label'],/자수정 송곳니/);
+ assert(details.querySelectorAll('.ll-spot').every(n=>!n.onclick&&n.onmouseenter));
  assert.deepEqual(numbers(),['+8','+18%','+10%']);
  c.characterTab='Stats';c.refreshCharacter();c.refreshCharacter();
  assert.equal(details.querySelectorAll('.ll-effects').length,1);
@@ -161,7 +167,9 @@ test('both shortcuts open the same board and an independent effects dialog shows
 test('the stats panel follows actual equipment, skips unknown saves, and does not create a ledger',()=>{
  const {c,details,bag}=setup(true);
  c.menuOpen='character';c.characterTab='Stats';c.refreshCharacter();
- assert(!details.querySelector('.ll-effects'));assert.equal(c.p.gear,undefined);
+ assert.deepEqual(details.querySelectorAll('.ll-effects dd').map(n=>n.textContent),['+0','+0%','+0%']);
+ assert.equal(details.querySelector('.ll-book-count').textContent,'도감 0 / 21');
+ assert.equal(c.p.gear,undefined);assert.equal(c.saved,undefined);
  const m=c.LeafEquipment.create({player:c.p,slot:0});
  const blade=m.receive('iron_dagger'),boots=m.receive('redcap_boots');m.equip(blade.uid);m.equip(boots.uid);
  const numbers=()=>details.querySelectorAll('.ll-effects dd').map(n=>n.textContent);
@@ -171,8 +179,9 @@ test('the stats panel follows actual equipment, skips unknown saves, and does no
  c.menuOpen='character';c.refreshCharacter();assert.deepEqual(numbers(),['+0','+0%','+1%']);
  c.p.gear={version:12,inventory:[]};c.activeCharacterSlot=1;
  c.refreshCharacter();assert(!details.querySelector('.ll-effects'));assert.equal(c.p.gear.version,12);
+ assert.match(details.querySelector('.ll-profile .ll-empty').textContent,/확인할 수 없어요/);
 });
-test('only the existing Duncan lesson button equips the granted UID, the seven appearance controls do not',async()=>{
+test('only the existing Duncan lesson button equips the granted UID, the seven slots are read-only',()=>{
  const {c,run,details,bag,click}=setup(),ledger=run(gear('ledger')+'\n;StoryLedger');
  c.menuOpen='character';
  c.p.story={id:'knife',status:'active',count:0};
@@ -185,7 +194,7 @@ test('only the existing Duncan lesson button equips the granted UID, the seven a
   if(training)c.p.story.count++;
   return true;
  };
- c.refreshCharacter();await details.querySelector('.ll-spot').onclick();
+ c.refreshCharacter();assert(details.querySelector('.ll-spot').disabled);
  assert.equal(JSON.stringify(c.p),before);
  click(details.querySelector('.leaf-practice'),'착용');
  assert.equal(c.p.story.count,1);assert.equal(c.p.gear.equipped.blade,uid);
@@ -196,7 +205,7 @@ test('only the existing Duncan lesson button equips the granted UID, the seven a
  assert.ok(bag.querySelector('.ll-cell .ll-icon'));
  assert.equal(bag.querySelectorAll('.ll-free').length,49);
  assert.equal(bag.querySelectorAll('.ll-item').length,0);
- c.menuOpen='character';c.refreshCharacter();assert.equal(details.querySelector('.ll-training'),undefined);
+ c.menuOpen='character';c.refreshCharacter();assert.match(details.querySelector('.ll-spot')['aria-label'],/무쇠 단검/);
  click(details.querySelector('.leaf-practice'),'해제');
  assert.equal(c.p.gear.equipped.blade,null);assert.equal(c.p.gear.inventory.length,1);
  assert.equal(c.p.gear.claimed['story.knife'],true);
@@ -618,7 +627,9 @@ test('equipment slots, both counters and individual sell buttons use the same re
  const spare=m.receive('iron_dagger');spare.options=[{attackFlat:3}];
  c.mask=129;c.menuOpen='character';c.refreshCharacter();
  hold(c,details.querySelector('.ll-spot'));
- assert.equal(popup(body).querySelector('.ll-up').textContent,'공격력 +2');
+ assert.equal(popup(body).querySelector('.ll-current').textContent,'현재 착용 중');
+ assert.equal(popup(body).querySelector('.ll-tip-effect').textContent,'공격력 +4');
+ assert(!popup(body).querySelector('.ll-up'));
  release(body);assert.equal(c.mask,129);c.menuOpen=null;
  for(const scene of ['village','camp']){
   c.scene=scene;c.ACTIONS.talk();const before=JSON.stringify(c.p);

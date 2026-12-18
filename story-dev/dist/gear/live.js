@@ -93,12 +93,12 @@ window.LeafGearUI=(()=>{
    g.save();g.translate(canvas.width/2,canvas.height-14);field.paint(g,frame);g.restore();
   }else g.drawImage(frame.surface,canvas.width/2-frame.x,canvas.height-14-frame.y);
  }
- function portrait(){
-  const cv=el('canvas','ll-hero');cv.width=260;cv.height=240;
+ function portrait(actual=false){
+  const cv=el('canvas',actual?'ll-hero':'ll-hero ll-fitting');cv.width=260;cv.height=240;
   cv.setAttribute('aria-label',custom.name+' 착용 모습');
-  const look=field.sync();
+  const look=field.sync(actual);
   const draw=()=>{
-   const image=fitting?.first||look?.clips.idle?.[0]||look?.portrait;
+   const image=(!actual&&fitting?.first)||look?.clips.idle?.[0]||look?.portrait;
    if(image)paint(cv,image);
    else if(typeof drawCharacterFront==='function')drawCharacterFront(cv.getContext('2d'),130,224,1.23);
   };
@@ -106,13 +106,13 @@ window.LeafGearUI=(()=>{
   if(look?.ready&&!look.clips.idle)look.ready.then(()=>{
    if(cv.isConnected&&currentLook()){
     draw();
-    if(look.failed){
+    if(look.failed&&!actual){
      for(const e of document.querySelectorAll('.ll-notice'))e.textContent='착용 그림을 불러오지 못했어요. 원래 모습으로 다시 시도하세요.';
      for(const b of document.querySelectorAll('.ll-undo'))b.disabled=false;
     }
    }
   });
-  function currentLook(){return same(record)&&look===field.sync()}
+  function currentLook(){return same(record)&&look===field.sync(actual)}
   const record=owner();
   return cv;
  }
@@ -133,7 +133,7 @@ window.LeafGearUI=(()=>{
    const ok=await field.preview(mask,ticket.controller.signal,image=>{
     if(fitting!==ticket||!same(ticket))return;
     ticket.first=image;
-    for(const cv of document.querySelectorAll('.ll-hero'))paint(cv,image);
+    for(const cv of document.querySelectorAll('.ll-fitting'))paint(cv,image);
    });
    if(fitting!==ticket)return;
    fitting=null;
@@ -167,14 +167,12 @@ window.LeafGearUI=(()=>{
   if(ok){cancel();field.reset()}
   report(ok?'':'처리할 수 없어요. 코인과 가방, 착용 상태를 확인하세요.');
  }
- function heading(){
-  return head(22,custom.name||'모험가','Lv. '+p.level+' · '+(state().preview?'외형 시험':'현재 장비'));
- }
  // Inspect a detached snapshot. Fitting masks and the training preview are never equipment.
  function effects(parent){
-  if(!integrated||!p.gear)return;
-  const b=StoryLedger.inspect(p,activeCharacterSlot);
-  if(!b)return;
+  // Before the first grant, opening O must not initialize a gear ledger.
+  const b=p.gear==null?{registered:0,attackFlat:0,attackPct:0,walkPct:0,book:0}:
+   integrated?StoryLedger.inspect(p,activeCharacterSlot):null;
+  if(!b){parent.append(el('p','ll-empty','장비 효과를 확인할 수 없어요.'));return}
   const panel=el('section','ll-effects');
   const bar=el('div','ll-effect-title');
   bar.append(el('strong','',p.job?'도감 효과':'착용 장비와 도감 효과'),
@@ -197,7 +195,6 @@ window.LeafGearUI=(()=>{
   parent.append(panel);
  }
  // Enrich the native O window only after the existing lesson has decorated it.
- let choice=null;
  function character(details){
   if(!details)return;
   document.getElementById('windowTitle').textContent='장비 · 스탯';
@@ -230,67 +227,34 @@ window.LeafGearUI=(()=>{
   renderStatAllocation(side);
   side.querySelector('.stat-board-header h3')?.remove();
   if(!p.job)side.querySelector('.stat-board-header')?.remove();
-  const popup=el('dialog','ll-effect-window');
-  popup.setAttribute('aria-label','착용 장비와 도감 효과');
-  effects(popup);
-  if(!popup.querySelector('.ll-effects'))popup.append(el('p','ll-empty','등록된 장비 효과가 없어요.'));
-  const dismiss=btn('닫기',()=>popup.close(),'ll-button ll-main');
-  popup.append(dismiss);
-  popup.onkeydown=e=>e.stopPropagation();
-  const show=btn('착용 장비와 도감 효과',()=>{
-   if(menuOpen==='character'&&popup.isConnected&&!popup.open){hideTip();popup.showModal()}
-  },'ll-button ll-check-effects');
-  show.setAttribute('aria-haspopup','dialog');
-  side.append(show,popup);
-  if(p.job){
-   grid.replaceWith(board);hero.append(grid);board.append(hero,side);return;
-  }
-  const lesson=p.story?.id==='farm'&&p.story.hoe?'호미':null;
-  const look=state();
-  const vista=el('div','ll-vista');
-  vista.append(portrait());
-  const selection=same(choice)?choice:(choice={...owner(),tier:look.mask>>14?2:look.mask>>7?1:0});
-  const controls=el('div','ll-controls');
-  for(const [tier,name] of grades.entries()){
-   const tab=btn(name,()=>{selection.tier=tier;refreshCharacter()});
-   pressed(tab,tier===selection.tier);controls.append(tab);
-  }
-  controls.append(btn('세트 외형',()=>{cancel();field.sets()}));
-  hero.append(heading(),vista,controls);
-  if(lesson)hero.append(el('p','ll-training','농장 도구 · '+lesson));
-  const menu=selection.tier*7,record=owner();
-  for(let j=0;j<7;j++){
-   const i=menu+j,shown=at(look.mask,j);
-   const slot=btn('',()=>fit(change(state().mask,i)),'ll-spot');
-   slot.dataset.part=String(j);
-   if(j===0&&field.hoe?.()){
-    slot.append(hoeIcon(),el('small','','호미'));
-    slot.setAttribute('aria-label','베론의 호미 · 착용 중');slot.disabled=true;
-    vista.append(slot);continue;
-   }
-   if(shown>=0)slot.append(glyph(shown));
-   slot.append(el('small','',j===0&&shown<0?'빈손':items[j].label));
-   slot.title=items[i].name+(shown===i?' 외형 벗기':' 외형 입어보기');
-   slot.setAttribute('aria-label',slot.title);slot.disabled=!field.eligible();
-   info.attach(slot,()=>same(record)&&menuOpen==='character'&&characterTab==='Equipment',()=>{
-    const index=shown<0?i:shown;
-    const worn=!look.preview&&read(p).bag.find(r=>r.i===index&&r.worn);
-    const item=info.gear(p,record.slot,index,worn?.uid);
-    return {...item,help:(shown<0?'선택한 외형 · ':look.preview?'미리보기 중 · ':'')+
-     items[i].name+(shown===i?' 외형 벗기':' 외형 입어보기')};
-   });
-   vista.append(slot);
-  }
-  const actions=el('div','ll-controls');
-  const all=btn('모두 입기',()=>fit(127*flags[selection.tier]),'ll-button ll-main');
-  const none=btn('모두 벗기',()=>fit(0));
-  all.disabled=none.disabled=!field.eligible();
-  actions.append(all,none,undo());
-  hero.append(actions);
-  if(menu===14)hero.append(el('small','ll-source','사냥 장비는 인벤토리에서 더블 클릭해 착용해요.'));
-  board.append(hero,side);
   grid.replaceWith(board);
-  details.append(notice());
+  if(p.job)hero.append(grid);
+  else{
+   const vista=el('div','ll-vista'),record=owner(),hoe=field.hoe();
+   const worn=read(p).bag.filter(row=>row.worn);
+   hero.append(head(22,custom.name||'모험가','Lv. '+p.level+' · '+(hoe?'호미 착용 중':'현재 장비')),vista);
+   vista.append(portrait(true));
+   for(let j=0;j<7;j++){
+    const row=worn.find(r=>r.i%7===j);
+    const slot=btn('',null,'ll-spot');
+    slot.dataset.part=String(j);
+    if(j===0&&hoe){
+     slot.append(hoeIcon(),el('small','','호미'));
+     slot.setAttribute('aria-label','베론의 호미 · 착용 중');slot.disabled=true;
+    }else if(!row){
+     slot.append(el('small','',j===0?'빈손':items[j].label));
+     slot.setAttribute('aria-label',items[j].label+' · 미착용');slot.disabled=true;
+    }else{
+     slot.append(glyph(row.i),el('small','',items[j].label));
+     slot.setAttribute('aria-label',items[row.i].name+' · 착용 중');
+     info.attach(slot,()=>same(record)&&menuOpen==='character'&&characterTab==='Equipment'&&
+      p.gear?.equipped?.[items[j].id]===row.uid,()=>info.gear(p,record.slot,row.i,row.uid));
+    }
+    vista.append(slot);
+   }
+  }
+  effects(hero);
+  board.append(hero,side);
  }
  let selection=null;
  function pick(mode,rows){

@@ -72,10 +72,11 @@ window.LeafFieldPreview=(()=>{
   function complete(clips){
     return Object.entries(frames).every(([id,n])=>clips[id]?.length===n&&clips[id].filter(Boolean).length===n);
   }
-  function sync(){
+  // The equipment panel reads the character even while the field shows a fitting.
+  function sync(actual=false){
     verify();
     if(!eligible())return null;
-    if(outfit)return outfit;
+    if(outfit&&!actual)return outfit;
     const mask=real();
     if(automatic&&automatic.mask!==mask){
       automatic?.controller.abort();automatic=null;
@@ -208,7 +209,7 @@ window.LeafFieldPreview=(()=>{
     catalog:'일반·고급 장비 14종입니다. 모험가 장비실에서 부위별로 섞어 입어 보세요.',
     ui:'브레이커 예시로 장비·스킬·스탯·퀵슬롯을 시험합니다. 실제 캐릭터에는 영향을 주지 않습니다.'
   };
-  let page=null,busy=false,origin=null,restorePause=false,resetButton,show;
+  let page=null,busy=false,resetButton,show;
   function status(){
     if(!show)return;
     verify();
@@ -245,27 +246,21 @@ window.LeafFieldPreview=(()=>{
     apply.disabled=!eligible();
     note.textContent=!apply.hidden&&apply.disabled?'필드 착용은 기본 외형의 전직 전 모험가만 지원합니다. 미리보기는 모두 이용할 수 있어요.':hints[next];
   }
-  function enter(from,initial='starter'){
-    if(dialog.open||!started||window.leafLoading||StoryEvents.active()||StoryDialogue.active()||StoryTrial.active())return;
+  function enter(){
     const lab=byId('lab-box');
-    if(from==='lab'&&!lab.open)return;
-    if(from==='menu'&&(!['character','inventory','skills'].includes(menuOpen)||Story.paused))return;
+    if(!lab?.open||dialog.open||!started||window.leafLoading||StoryEvents.active()||StoryDialogue.active()||StoryTrial.active())return;
     window.LeafGearUI?.cancel();
-    origin=from;
-    restorePause=from==='lab'?false:Story.paused;
-    if(from==='lab')lab.close(); // No call to the lab's save-on-action path.
+    lab.close(); // No call to the lab's save-on-action path.
     clearHeldInputs();Story.paused=true;
-    try{dialog.showModal();switchPage(initial)}
+    try{dialog.showModal();switchPage('starter')}
     catch(err){leave();throw err}
   }
-  function leave(toField=false){
-    if(busy||!origin)return;
-    const from=origin;origin=null;page=null;
+  function leave(){
+    if(busy)return;
+    page=null;
     slot.replaceChildren();dialog.close();
-    if(from==='menu'&&toField&&menuOpen)closeMenu();
-    Story.paused=restorePause;clearHeldInputs();
-    (from==='menu'&&!toField?byId('leaf-gear-shortcut'):byId('world'))?.focus();
-    status();
+    Story.paused=false;clearHeldInputs();
+    byId('world')?.focus();status();
   }
   async function wear(){
     if(!eligible()||busy||!dialog.open)return;
@@ -293,17 +288,17 @@ window.LeafFieldPreview=(()=>{
     }finally{
       busy=false;slot.inert=false;buttons.forEach(b=>b.disabled=false);
     }
-    if(done)leave(true);
+    if(done)leave();
   }
   function attach(){
-    const panel=byId('lab-box'),head=document.querySelector('#menuBackdrop .window-header');
-    if(!panel||!head)return;
+    const panel=byId('lab-box');
+    if(!panel)return;
     document.body.append(dialog);
     const row=document.createElement('section');
     row.id='leaf-gear-row';
     row.innerHTML='<strong>장비 · UI</strong><button data-open></button><button data-reset hidden>필드 외형 해제</button><button data-style aria-pressed="true">새 UI 켜짐</button>';
     byId('lab-status').after(row);
-    show=row.querySelector('[data-open]');show.onclick=()=>enter('lab');
+    show=row.querySelector('[data-open]');show.onclick=enter;
     resetButton=row.querySelector('[data-reset]');resetButton.onclick=reset;
     new MutationObserver(status).observe(panel,{attributes:true,attributeFilter:['open']});
     const theme=row.querySelector('[data-style]');
@@ -312,10 +307,6 @@ window.LeafFieldPreview=(()=>{
       const on=document.documentElement.classList.toggle('leaf-parchment');
       theme.setAttribute('aria-pressed',String(on));theme.textContent=on?'새 UI 켜짐':'새 UI 꺼짐';
     };
-    const shortcut=document.createElement('button');
-    shortcut.id='leaf-gear-shortcut';shortcut.textContent='장비실 · 시험';
-    shortcut.onclick=()=>enter('menu');
-    head.insertBefore(shortcut,byId('closeMenu'));
     for(const b of tabs)b.onclick=()=>switchPage(b.dataset.page);
     apply.onclick=wear;exit.onclick=()=>leave();
     dialog.oncancel=e=>{e.preventDefault();leave()};
@@ -329,6 +320,5 @@ window.LeafFieldPreview=(()=>{
   },true);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attach,{once:true});
   else attach();
-  return Object.freeze({draw,paint,hoe,bareHands,prologue,eligible,snapshot,preview,reset,sync,discard,
-    sets:()=>enter('menu','sets')});
+  return Object.freeze({draw,paint,hoe,bareHands,prologue,eligible,snapshot,preview,reset,sync,discard});
 })();
