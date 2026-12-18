@@ -216,11 +216,6 @@ window.LeafGearUI=(()=>{
    const i=menu+j,shown=at(look.mask,j);
    const slot=btn('',()=>fit(change(state().mask,i)),'ll-spot');
    slot.dataset.part=String(j);
-   if(j===0&&field.borrowed?.()&&!look.preview){
-    slot.append(glyph(0),el('small','','낡은 단검'));
-    slot.title='베론이 빌려준 검 · 던컨에게 돌려줍니다.';slot.disabled=true;
-    vista.append(slot);continue;
-   }
    if(j===0&&field.hoe?.()){
     slot.append(hoeIcon(),el('small','','호미'));
     slot.setAttribute('aria-label','베론의 호미 · 착용 중');slot.disabled=true;

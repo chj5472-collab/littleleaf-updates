@@ -204,7 +204,33 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
 
 /* Shared six-column bag. Only the slots scroll. */
 #game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-bag){
- width:min(96vw,436px);max-height:94dvh;overflow:auto
+ width:min(96vw,436px);height:min(690px,92dvh);max-height:100%;box-sizing:border-box;
+ display:flex;flex-direction:column;overflow:hidden;min-height:0;padding:clamp(8px,2dvh,16px)
+}
+#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-bag)>.window-header{
+ flex:none;margin:0 0 10px
+}
+#game #menuBackdrop #inventoryPanel:not([hidden]):has(.ll-bag),
+#game #menuBackdrop #inventoryDetails:has(.ll-bag),
+#game #menuBackdrop #inventoryDetails .inventory-list:has(.ll-bag){
+ display:flex;flex-direction:column;flex:1 1 0;min-height:0;max-height:none;
+ overflow:hidden;margin:0;padding:0;width:100%;box-sizing:border-box
+}
+#game #menuBackdrop #inventoryDetails:has(.ll-bag) :is(.skill-tabs,.lb-tools,.ll-bag-guide){flex:none}
+#game #menuBackdrop #inventoryDetails:has(.ll-bag) .skill-tabs{margin:0}
+#game #menuBackdrop #inventoryPanel:has(.ll-bag) .inventory-footer{
+ flex:none;position:static;margin:0;padding:7px 0 0;min-height:0
+}
+#game #menuBackdrop #inventoryDetails .inventory-list .ll-bag{
+ flex:1 1 0;min-height:0;max-height:none;width:100%;box-sizing:border-box;
+ grid-auto-rows:max-content;align-items:start;margin:8px 0 0;overflow-x:hidden;overflow-y:auto
+}
+@media(max-height:520px){
+ #game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-bag)>.window-header{
+  padding-block:2px;margin-bottom:4px;min-height:0
+ }
+ #game #inventoryDetails:has(.ll-bag) .lb-count,#game #inventoryDetails:has(.ll-bag) .ll-bag-guide{display:none}
+ #game #inventoryDetails:has(.ll-bag) .lb-tools{margin-top:3px}
 }
 #menuBackdrop #inventoryDetails:has(.ll-bag) .skill-tabs{display:flex;flex-wrap:wrap;gap:4px}
 #menuBackdrop #inventoryDetails:has(.ll-bag) .skill-tab{flex:1 0 auto;padding-inline:7px}

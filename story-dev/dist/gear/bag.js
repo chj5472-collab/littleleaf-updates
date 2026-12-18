@@ -4,8 +4,7 @@ window.LeafBag=(()=>{
  const ids=window.LeafEquipment.allIds,views=new WeakMap();
  const storageKey=slot=>'little-leaf-story.bag-ui.v1.'+slot;
  const key=row=>row.itemId+':'+row.uid;
- const sorts=['획득순','자동 정렬','최신순','강화순'];
- const defaults={part:'',tier:'',filter:'all',selected:null};
+ const defaults={filter:'all',selected:null};
  const validSlot=n=>Number.isInteger(n)&&n>=0;
  function reset(slot){
   if(!validSlot(slot))return;
@@ -14,9 +13,9 @@ window.LeafBag=(()=>{
  function persist(view){
   if(!view.local)return;
   try{
-   const {seen,stars,locks,sort}=view;
+   const {seen,stars,locks}=view;
    window.localStorage.setItem(storageKey(view.slot),JSON.stringify({
-    seen:[...seen],stars:[...stars],locks:[...locks],sort
+    seen:[...seen],stars:[...stars],locks:[...locks]
    }));
   }catch{view.local=false}
  }
@@ -28,8 +27,7 @@ window.LeafBag=(()=>{
    saved=JSON.parse(window.localStorage.getItem(storageKey(slot))||'null');
   }catch{local=false}
   const marks=name=>new Set(Array.isArray(saved?.[name])?saved[name].filter(x=>typeof x==='string'):[]);
-  const view={...defaults,slot,local,seen:marks('seen'),stars:marks('stars'),locks:marks('locks'),
-   sort:sorts.includes(saved?.sort)?saved.sort:sorts[0]};
+  const view={...defaults,slot,local,seen:marks('seen'),stars:marks('stars'),locks:marks('locks')};
   views.set(player,view);
   // Existing characters start with a clean bag. Later arrivals, including released
   // pending drops, remain new until the player acknowledges the visible items.
@@ -65,45 +63,18 @@ window.LeafBag=(()=>{
  }
  function arrange(view,bag,objective){
   const rows=bag.map((r,index)=>({...r,index,...marksFor(view,r)}));
-  const shown=rows.filter(r=>r.uid===objective||(
-   (view.part===''||r.i%7===Number(view.part))&&
-   (view.tier===''||Math.floor(r.i/7)===Number(view.tier))&&
-   (view.filter==='all'||(view.filter==='option'?r.option?.rank:r[view.filter]))));
-  if(view.sort==='자동 정렬')shown.sort((a,b)=>b.star-a.star||b.worn-a.worn||
-   a.i%7-b.i%7||Math.floor(b.i/7)-Math.floor(a.i/7)||b.level-a.level||a.index-b.index);
-  if(view.sort==='강화순')shown.sort((a,b)=>b.level-a.level||a.index-b.index);
-  if(view.sort==='최신순')shown.reverse();
-  return shown;
+  return rows.filter(r=>r.uid===objective||view.filter==='all'||r[view.filter]);
  }
- function controls({view,bag,objective,items,grades,capacity,el,btn,pressed,list,active,refresh}){
+ function controls({view,bag,objective,items,capacity,el,btn,pressed,list,active,refresh}){
   const rows=arrange(view,bag,objective),tiles=new Map();
-  const filtered=view.part!==''||view.tier!==''||view.filter!=='all';
-  const header=el('div','lb-tools'),filters=el('div','lb-filters');
+  const filtered=view.filter!=='all';
+  const header=el('div','lb-tools');
   header.onkeydown=e=>{
-   // Native selects and buttons need their arrow, Space and Enter events.
    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key))e.stopPropagation();
   };
   const resetScroll=()=>refresh(true);
-  function select(name,field,options){
-   const input=el('select','lb-'+field);
-   input.setAttribute('aria-label',name);
-   for(const [value,label] of options){
-    const opt=el('option','',label);opt.value=value;input.append(opt);
-   }
-   input.value=view[field];
-   input.onchange=()=>{
-    if(!active()||!options.some(([value])=>value===input.value))return;
-    view[field]=input.value;
-    if(field==='sort')persist(view);
-    resetScroll();
-   };
-   filters.append(input);
-  }
-  select('장비 부위','part',[['','전체 부위'],...items.slice(0,7).map((item,i)=>[String(i),item.label])]);
-  select('장비 등급','tier',[['','전체 등급'],...grades.map((name,i)=>[String(i),name])]);
-  select('정렬 방식','sort',sorts.map(name=>[name,name]));
   const quick=el('div','lb-quick');
-  for(const [value,label] of [['all','전체'],['star','★ 즐겨찾기'],['lock','잠금'],['option','옵션']]){
+  for(const [value,label] of [['all','전체'],['star','★ 즐겨찾기'],['lock','잠금']]){
    const button=btn(label,()=>{
     if(!active())return;
     if(value==='all')Object.assign(view,defaults);
@@ -169,7 +140,7 @@ window.LeafBag=(()=>{
    lock.textContent=row.lock?'잠금 해제':'판매 잠금';
    pressed(favorite,row.star);pressed(lock,row.lock);
   }
-  header.append(filters,quick,summary);
+  header.append(quick,summary);
   if(current){
    choose(current);edit.append(name,option,favorite,lock);header.append(edit);
   }else header.append(el('small','lb-empty','조건에 맞는 장비가 없어요. 전체를 눌러 다시 보세요.'));

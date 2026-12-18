@@ -92,9 +92,15 @@ const Story=(()=>{
  });
  let npcX=null,showNpc=true;
  const farmer={scene:'village',target:'veron',name:'베론의 농장 상점',x:448,y:574,rangeX:104,rangeY:20};
- const shopAt=(x=p.x,y=p.y)=>locations()==='village'&&get()?.history?.heal&&
-  (Math.abs(x-farmer.x)<=farmer.rangeX||get().tradeLesson&&Math.abs(x-480)<=134)&&Math.abs(y-GROUND)<=20?
-  farmer:StoryField.shopAt(MAPS[p.map]?.shop,x,y);
+ function shopAt(x=p.x,y=p.y){
+  if(locations()==='village'){
+   if(get()?.history?.heal&&Math.abs(y-GROUND)<=farmer.rangeY&&
+      (Math.abs(x-farmer.x)<=farmer.rangeX||get().tradeLesson&&Math.abs(x-480)<=134))return farmer;
+   // The forge artwork stays in town even when its shopkeeper is absent.
+   if(current()?.npc!=='던컨'||marker()==null)return null;
+  }
+  return StoryField.shopAt(MAPS[p.map]?.shop,x,y);
+ }
  const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},hotbar:p.story?.hotbar,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
  function checkGate(){
   const a=get();

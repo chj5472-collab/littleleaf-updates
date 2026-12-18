@@ -4,11 +4,9 @@ window.LeafFieldPreview=(()=>{
   let outfit=null,automatic=null;
   const current=row=>row&&row.owner===p&&row.slot===activeCharacterSlot&&row.sex===custom.gender;
   const hoe=()=>p.story?.id==='farm'&&p.story.status==='active'&&!!p.story.hoe&&!p.job;
-  const borrowed=()=>!!p.story?.history?.grass&&!p.story.history.knife&&!p.gear?.equipped?.blade&&
-    (['fruit','stone','heal'].includes(p.story.id)||(p.story.id==='knife'&&p.story.status==='ready'));
   const real=()=>{
     const mask=window.LeafStoryOutfit.maskOf(p);
-    return hoe()?mask&~16513:borrowed()?mask|1:mask;
+    return hoe()?mask&~16513:mask;
   };
   // A small forged, hooked blade and an ash handle. The fist covers the grip.
   let tool;
@@ -78,19 +76,19 @@ window.LeafFieldPreview=(()=>{
     verify();
     if(!eligible())return null;
     if(outfit)return outfit;
-    const mask=real(),loan=borrowed();
-    if(automatic&&(automatic.mask!==mask||!!automatic.loan!==loan)){
+    const mask=real();
+    if(automatic&&automatic.mask!==mask){
       automatic?.controller.abort();automatic=null;
     }
     if(!window.LeafFieldKit||(!mask&&!p.story?.id))return null;
     if(!automatic){
-      const controller=new AbortController(),record={...identity(),controller,mask,loan,clips:{}};
+      const controller=new AbortController(),record={...identity(),controller,mask,clips:{}};
       automatic=record;
       const next=mask?{}:record.clips;
       record.ready=window.LeafFieldKit.bake(record.sex,mask,(...args)=>{
         buffer(next,...args);
         if(args[0]==='idle'&&args[1]===0)record.portrait=next.idle[0];
-      },controller.signal,false,loan).then(()=>{
+      },controller.signal,false).then(()=>{
         if(automatic!==record||!current(record)||!eligible()||real()!==mask)return;
         if(!complete(next))throw Error('장비 프레임 누락');
         record.clips=next;
@@ -331,6 +329,6 @@ window.LeafFieldPreview=(()=>{
   },true);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attach,{once:true});
   else attach();
-  return Object.freeze({draw,paint,hoe,borrowed,bareHands,prologue,eligible,snapshot,preview,reset,sync,discard,
+  return Object.freeze({draw,paint,hoe,bareHands,prologue,eligible,snapshot,preview,reset,sync,discard,
     sets:()=>enter('menu','sets')});
 })();

@@ -23,7 +23,7 @@ function field(){
 test('only the two counters resolve, clear of quest speakers and portals',()=>{
  const {world,story,enter}=field();
  for(const [place] of story.scenes){
-  enter(place,story.stages.find(q=>q.place===place).id);
+  enter(place,place==='village'?'knife':story.stages.find(q=>q.place===place).id);
   const shop=story.shopAt(922,574);
   if(!['camp','village'].includes(place)){assert.equal(shop,null);continue}
   assert.equal(shop.scene,place);
@@ -247,4 +247,16 @@ test('both camp visits render the existing tent and Leon without temporary house
   assert.deepEqual(frame(),['assets/story/shops/camp.webp','assets/story/motions/village.webp']);
   assert.equal(story.shopAt().target,'camp');
  }
+});
+
+test('the forge does not trade without Duncan even while passing the shop with bread',()=>{
+ const {world,story,enter}=field();
+ for(const id of ['meal','farm','heal','flower']){
+  enter('village',id);
+  for(const x of [842,922,1002])assert.equal(story.shopAt(x,574),null);
+ }
+ enter('village','knife');world.p.x=922;
+ assert.equal(story.shopAt().target,'duncan');
+ story.toggle();assert.equal(story.shopAt(),null);
+ story.toggle();assert.equal(story.shopAt().target,'duncan');
 });

@@ -633,29 +633,22 @@ function bagStorage(c,store=new Map()){
  c.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
  return store;
 }
-function selectBag(bag,field,value){
- const target=bag.querySelector('.lb-'+field);assert.ok(target,field);
- target.value=value;target.onchange();
-}
 const bagCells=bag=>bag.querySelectorAll('.ll-cell');
-test('bag sorts a copy, combines filters and preserves the original order, equipped UID and capacity',()=>{
+test('bag shows only all, favorites and lock in acquisition order, preserving equipped UID and capacity',()=>{
  const {c,bag,click}=setup(true);bagStorage(c);
  const m=c.LeafEquipment.create({player:c.p,slot:0});
  const a=m.receive('straw_hat'),b=m.receive('steel_hunting_knife'),d=m.receive('iron_dagger');
  m.receive('amethyst_fang');d.enhance=2;m.equip(a.uid);
  c.menuOpen='inventory';c.refreshInventory();const original=JSON.stringify(c.p);
- selectBag(bag,'sort','자동 정렬');assert.match(bagCells(bag)[0]['aria-label'],/밀짚모자/);
- selectBag(bag,'sort','최신순');assert.match(bagCells(bag)[0]['aria-label'],/자수정/);
- selectBag(bag,'sort','강화순');assert.match(bagCells(bag)[0]['aria-label'],/무쇠 단검 \+2/);
- selectBag(bag,'part','0');assert.equal(bagCells(bag).length,3);
- selectBag(bag,'tier','1');assert.equal(bagCells(bag).length,1);
- assert.match(bagCells(bag)[0]['aria-label'],/강철 사냥칼/);
+ assert(!bag.querySelector('select'));
+ assert.deepEqual(bag.querySelectorAll('.lb-tab').map(n=>n.textContent),['전체','★ 즐겨찾기','잠금']);
+ assert.match(bagCells(bag)[0]['aria-label'],/밀짚모자/);
+ assert.match(bagCells(bag)[1]['aria-label'],/강철 사냥칼/);
  assert.equal(bag.querySelector('.lb-count strong').textContent,'가방 4 / 50');
- assert.equal(bag.querySelectorAll('.ll-free').length,0);
- selectBag(bag,'part','1');assert.equal(bagCells(bag).length,0);assert(bag.querySelector('.lb-empty'));
+ click(bag,'잠금');assert.equal(bagCells(bag).length,0);assert(bag.querySelector('.lb-empty'));
  click(bag,'전체');assert.equal(bagCells(bag).length,4);assert.equal(bag.querySelectorAll('.ll-free').length,46);
  assert.equal(JSON.stringify(c.p),original);assert.equal(c.saved,undefined);
- selectBag(bag,'part','0');selectBag(bag,'tier','1');bagCells(bag)[0].ondblclick();
+ bagCells(bag)[1].ondblclick();
  assert.equal(c.p.gear.equipped.blade,b.uid);assert.equal(c.p.gear.equipped.hat,a.uid);
 });
 test('single tap selects the exact duplicate, long press only inspects, both markers survive reload and isolate slots',()=>{
@@ -686,8 +679,8 @@ test('NEW starts after migration, covers purchases and collected drops, and only
  click(dialog,'판매 +0 · 2 코인');click(dialog,'닫기');
  c.menuOpen='inventory';c.refreshInventory();assert.equal(bag.querySelectorAll('.lb-new').length,3);
  assert(!bag.all().some(b=>b.textContent==='NEW 확인'||b.tag==='button'&&b.textContent==='NEW'));
- selectBag(bag,'part','0');bagCells(bag)[0].onmouseenter();
- assert.equal(bag.querySelectorAll('.lb-new').length,0);click(bag,'전체');assert.equal(bag.querySelectorAll('.lb-new').length,2);
+ bagCells(bag)[0].onmouseenter();
+ assert.equal(bag.querySelectorAll('.lb-new').length,2);click(bag,'전체');assert.equal(bag.querySelectorAll('.lb-new').length,2);
  for(const cell of bagCells(bag))cell.onmouseenter();assert(!bag.querySelector('.lb-new'));
  const again=setup(true);bagStorage(again.c,store);again.c.p=JSON.parse(c.saved);again.c.menuOpen='inventory';again.c.refreshInventory();
  assert(!again.bag.querySelector('.lb-new'));
@@ -696,7 +689,7 @@ test('filters never conceal the borrowed hoe or the required knife, even with an
  const {c,bag,click}=setup(true);
  const m=c.LeafEquipment.create({player:c.p,slot:0});m.receive('iron_dagger');const grant=m.receive('iron_dagger');
  c.p.story={id:'knife',status:'active',count:0,knifeUid:grant.uid};c.menuOpen='inventory';c.refreshInventory();
- selectBag(bag,'tier','2');click(bag,'잠금');assert.equal(bagCells(bag).length,1);
+ click(bag,'잠금');assert.equal(bagCells(bag).length,1);
  assert.equal(bag.querySelector('.ll-objective'),bagCells(bag)[0]);
  c.p.story={id:'farm',status:'active',hoeIssued:true};c.refreshInventory();
  assert.match(bag.querySelector('.ll-objective')['aria-label'],/베론의 호미/);
@@ -816,13 +809,13 @@ test('real counters roll once, save the fee before replacement, invalidate worn 
   assert.equal(stats().walkPct,3);assert.equal(c.p.gear.inventory[0].options.length,0);
  }
 });
-test('live bag filters and describes options, and each protected sale needs two fresh confirmations',()=>{
+test('live bag describes options without a filter, and each protected sale needs two fresh confirmations',()=>{
  for(const scene of ['village','camp']){
   const {c,dialog,click,bag,body}=setup(true);bagStorage(c);
   const m=c.LeafEquipment.create({player:c.p,slot:0});
   const r=m.receive('iron_dagger');r.options=[{attackPct:2}];m.receive('straw_hat');
-  c.menuOpen='inventory';c.refreshInventory();click(bag,'옵션');
-  assert.equal(bagCells(bag).length,1);const first=bagCells(bag)[0];
+  c.menuOpen='inventory';c.refreshInventory();assert(!bag.all().some(b=>b.tag==='button'&&b.textContent==='옵션'));
+  assert.equal(bagCells(bag).length,2);const first=bagCells(bag)[0];
   assert.match(first['aria-label'],/희귀 옵션 공격력 \+2%/);assert.equal(first.dataset.rank,'2');
   assert.match(bag.querySelector('.lo-selected').textContent,/자동 판매 보호/);
   first.onmouseenter();assert.match(popup(body).querySelector('.lo-detail').textContent,/희귀 옵션 포함 · 공격력 \+2%/);
@@ -900,7 +893,8 @@ test('all NPCs open stock and bag together, with icon then price and a separate 
   c.p.coins=price;c.ACTIONS.talk();
   const market=dialog.querySelector('.lm-market'),[counter,bag]=market.children;
   assert(counter.matches('.lm-counter')&&bag.matches('.lm-inventory'));
-  assert(!market.querySelector('.lm-tabs'));
+  assert(!market.querySelector('.lm-tabs'));assert(!bag.querySelector('select'));
+  assert.deepEqual(bag.querySelectorAll('.lb-tab').map(n=>n.textContent),['전체','★ 즐겨찾기','잠금']);
   const stock=counter.querySelector('.lm-stock'),grid=bag.querySelector('.lm-grid');
   assert.equal(stock.children.length,7);assert(grid);
   assert(counter.children.at(-1).matches('.lm-drop'));
