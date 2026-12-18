@@ -27,8 +27,34 @@ test('preserve an older active route and completed payouts',()=>{
  c.p.story.history.rage={coins:10};s.restore();
  assert.equal(L.on(),false);assert.equal(c.p.story.count,12);assert.equal(c.p.coins,0);
 });
+function playOpening(s,c){
+ const p=c.p;
+ Object.assign(p,{level:1,xp:0,story:null,coins:0,potions:0,skills:{rock:0}});
+ c.StoryActors=c.StoryRaid={tick(){}};
+ s.start();
+ for(const q of s.stages.slice(0,12)){
+  assert.equal(s.current().id,q.id);
+  if(p.map!==s.ids[q.place])c.loadMap(s.ids[q.place]);
+  s.accept(true);
+  if(q.id==='farm')s.practice('farm');
+  if(q.id==='stone'){assert.equal(s.lesson()[0],'skills');p.skills.rock=1}
+  for(let i=0;i<q.total;i++){
+   if(['처치','돌'].includes(q.goal)){
+    const m=c.mobs.find(m=>m.alive);m.alive=false;p.x=m.x;p.y=m.y;
+    s.killed(m,q.id==='stone'?'rock':'basic');s.pickup();s.collectField(.3);
+   }else if(q.id==='heal')assert.ok(c.LeafConsumables.use('mixed_potion',0).ok);
+   else if(q.id==='knife')assert.ok(s.wearKnife(p.story.knifeUid));
+   else {[p.x,p.y]=s.target();s.talk()}
+   assert.equal(p.story.count,i+1,q.id);
+  }
+  p.y=574;s.complete();delete p.story.actorCue;delete p.story.raidEnd;
+  Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);
+ }
+ assert.equal(p.level,5);
+}
 for(const expanded of [false,true])test((expanded?'highlands: ':'')+'field controller through all 24 reports, including pickups, return and a save round trip',()=>{
  const {s,c,L}=world(expanded),p=c.p;
+ if(expanded)playOpening(s,c);
  s.restore();c.loadMap(p.map);
  assert.ok(L.on());
  const talk=()=>{const [x,y]=L.focus();if(Number.isFinite(x)){p.x=x;p.y=y}s.talk()};
@@ -60,7 +86,10 @@ for(const expanded of [false,true])test((expanded?'highlands: ':'')+'field contr
       assert.equal(L.current().status,'active');
      }
     }
+    let kills=0;
+    if(n===19)assert.match(L.instruction(),/EXP 300 \/ 450/);
     for(let j=0;j<100&&L.spawnInfo();j++){
+     kills++;
      if(expanded){
       assert.equal(c.mobs.length,cap,desc);
       assert.equal(new Set(c.mobs.map(m=>m.x+'/'+m.y)).size,cap,desc);
@@ -80,6 +109,7 @@ for(const expanded of [false,true])test((expanded?'highlands: ':'')+'field contr
      }
      s.pickup();s.collectField(.3);
     }
+    if(n===19)assert.equal(kills,38);
     assert.ok(!c.mobs.some(m=>m.source==='story'),desc);p.y=574;break;
    case 'stats':L.record('stats',o.key);break;
    case 'gear':{
@@ -97,7 +127,11 @@ for(const expanded of [false,true])test((expanded?'highlands: ':'')+'field contr
  }
  assert.equal(p.story.journal.windhaven.index,24);
  assert.equal(p.level,10);assert.equal(p.story.journal.windhaven.items.corrupted_leaf_core,1);
- assert.equal(Object.keys(p.story.history).length,25);
+ assert.equal(Object.keys(p.story.history).length,expanded?36:25);
+ if(expanded){
+  assert.deepEqual(Object.values(p.story.history).reduce((r,h)=>[r[0]+h.xp,r[1]+h.coins],[0,0]),[2250,444]);
+  assert.equal(p.xp,152);
+ }
  const coins=p.coins;s.restore();assert.equal(p.coins,coins);assert.equal(s.finished(),true);
 });
 test('blade lesson stat point stays through job change without adding normal points',()=>{
@@ -138,7 +172,9 @@ function roads(n,counts,level=10){
   p.x=e.x;p.y=e.y;assert.ok(c.travelPortal(),e.id);
   assert.deepEqual([p.map,p.x,p.y],[w.indexOf(to),x??e.arrival.x,e.arrival.y],e.id);
  }
- return {s,c,L,w,p,move};
+ const death=src.match(/if\(p.hp<=0\)\{p.hp=maxHP\(\);p.mp=maxMP\(\);if\(kingFight\).*?break;\}/);
+ function die(){p.hp=0;vm.runInContext('do{'+death[0]+'}while(false)',c)}
+ return {s,c,L,w,p,move,die};
 }
 const engine={skip:!process.env.LEAF_TEST_DIST};
 test('chapter gates respect both axes, locks, first arrival and repeat visits',engine,()=>{
@@ -196,4 +232,40 @@ test('registered springs restore the correct town and keep blocked and dry maps 
  assert.ok(old.c.LeafSprings.interact());old.c.loadMap(old.s.ids.farm);assert.ok(old.c.LeafSprings.revive());
  assert.deepEqual([old.c.p.map,old.c.p.x,old.c.p.y],[old.s.ids.village,1306,574]);
  old.c.p.story.history={alarm:{}};old.c.loadMap(old.s.ids.farm);assert.equal(old.c.LeafSprings.revive(),false);
+});
+test('hall detour retains the route to the mentors',engine,()=>{
+ const {s,c,L,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
+ move('windhaven','hall');L.tick();move('hall','windhaven');
+ assert.equal(L.route()?.to,'hall');
+});
+test('only a scroll used during the training task earns credit',engine,()=>{
+ const {s,c,L,move,p}=roads(12,null,7);c.loadMap(s.ids.windhaven);
+ p.story.consumables.counts.return_windhaven=1;move('windhaven','training');
+ assert.ok(c.LeafConsumables.use('return_windhaven',0).ok);L.tick();
+ move('windhaven','training');p.x=480;s.talk();assert.equal(L.current().status,'active');
+ move('training','windhaven');L.tick();assert.equal(L.current().status,'active');
+});
+test('training reminds a player to bind a learned rock skill',engine,()=>{
+ const {s,c,L}=roads(9,[0],6);c.loadMap(s.ids.training);
+ c.LeafHotbar={needsSlot:()=>true};assert.equal(L.guide()[0],'skills');
+});
+test('spring revival, reload and lab retry preserve chapter kill and collection counts',engine,()=>{
+ const {s,c,L,move,p,die}=roads(13,[0,0],7);c.loadMap(s.ids.windhaven);
+ p.x=2700;assert.ok(c.LeafSprings.interact());move('windhaven','mushroom');
+ const m=c.mobs[0];m.alive=false;p.x=m.x;p.y=m.y;s.killed(m,'basic');s.pickup();s.collectField(.3);
+ const check=()=>assert.deepEqual([L.number(),...L.current().objectives.map(o=>o.count)],[13,1,1]);
+ check();const loads=[],load=c.loadMap;c.loadMap=i=>{loads.push(i);load(i)};
+ die();check();assert.deepEqual(loads,[s.ids.windhaven]);assert.equal(p.hp,100);
+ Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);check();
+ assert.equal(L.route()?.to,'mushroom');s.restart();assert.ok(L.on());check();
+});
+test('Leon stays at his rescue position for the next offer',engine,()=>{
+ const {s,c,L,p}=roads(2,null,5);c.loadMap(s.ids.wind);
+ p.x=2000;p.story.actorX=2100;s.talk();assert.equal(L.number(),3);
+ assert.equal(L.marker(),2100);assert.equal(L.focus()[0],2100);
+ s.talk();assert.equal(L.current().status,'active');
+});
+test('without a spring death still returns to the map entrance',engine,()=>{
+ const {s,c,p,die}=roads(13,[0,0],7);c.loadMap(s.ids.mushroom);
+ p.x=1250;die();assert.deepEqual([p.map,p.x,p.hp,p.mp],[s.ids.mushroom,220,100,100]);
 });

@@ -41,7 +41,7 @@ window.LeafQuestLog=(()=>{
    reward:replay?null:{xp:reward.xp,coins:reward.coins,items},claimed:!!receipt};
  }
  function firstJob(){
-  if(!p.job||!Story.finished()||typeof ROUTE_FIELDS==='undefined'||typeof StoryTrial==='undefined')return;
+  if(!p.job||window.LeafChapter?.on()||!Story.finished()||typeof ROUTE_FIELDS==='undefined'||typeof StoryTrial==='undefined')return;
   const lesson=StoryTrial.firstLesson?.(p.job),map=ROUTE_FIELDS[p.job]?.[0],field=MAPS[map];
   if(!lesson||!field)return;
   const claimed=!!p.rewards?.[map],accepted=!!p.questAccepted?.[map],total=field.goal;
@@ -85,7 +85,7 @@ window.LeafQuestLog=(()=>{
   if(focus&&tracked.length<3&&!tracked.includes(focus.id)&&!j.muted.includes(focus.id))tracked.unshift(focus.id);
   const dailyHistory=j.dailyHistory||{};
   const completedIds=[...new Set([...quests.filter(q=>q.status==='completed').map(q=>q.id),...Object.keys(dailyHistory)])];
-  return copy({slot:activeCharacterSlot,quests:quests.map(describe),completedIds,dailyHistory,tracked,guidance:current&&!Story.finished()?Story.instruction():null});
+  return copy({slot:activeCharacterSlot,quests:quests.map(describe),completedIds,dailyHistory,tracked,guidance:current&&(window.LeafChapter?.on()||!Story.finished())?Story.instruction():null});
  }
  function track(id,on,slot){
   const view=snapshot();

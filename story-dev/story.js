@@ -501,6 +501,7 @@ const Story=(()=>{
  function restart(){
   const a=get(),q=current();
   if(!q||p.job||a.status==='done'||a.status==='training')return;
+  if(chapter()){loadMap(destination());save();hud();return}
   const yard=!!a.prologue&&q.id==='dream';
   p.story={...state(q,a.items),knifeUid:a.knifeUid,history:a.history??{},loss:!!a.loss};
   if(q.id==='test'&&a.crystalBonus)p.story.crystalBonus=true;

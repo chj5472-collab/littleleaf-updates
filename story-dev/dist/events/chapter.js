@@ -74,12 +74,15 @@ window.LeafChapter=(()=>{
    if(n===7)a.trainingPoint=true;
    if(n===9)p.mp=maxMP();
    if(n===12){
+    delete a.scrollArrival;
     const d=a.consumables??={version:1,counts:{},until:{},visited:{}};
     d.counts.return_windhaven=Math.min(99,(d.counts.return_windhaven||0)+1);
    }
   }
   if(action==='report'){
-   delete a.actorX;delete a.actorPlace;delete a.actorPlayerX;
+   // The next offer is part of the same conversation in the forest.
+   if(n!==2)delete a.actorX;
+   delete a.actorPlace;delete a.actorPlayerX;
    if(n===1)Object.assign(a,{actorCue:'rescue',actorPlace:'wind',actorPlayerX:p.x});
    const book=a.history??={};
    if(!book[q.id]){
@@ -119,7 +122,7 @@ window.LeafChapter=(()=>{
  }
  function route(){
   if(!on())return;
-  const goal=targetMap(),from=place();
+  const target=targetMap(),goal=target==='mentor'?'ridge':target,from=place();
   if(goal===from||!Story.here())return;
   const queue=[[from,null]],seen=new Set([from]);
   for(const [id,first] of queue)for(const e of Windhaven.linksFrom(id)){
@@ -211,7 +214,8 @@ window.LeafChapter=(()=>{
    const distance=(p.x-m.x)**2+(p.y-m.y)**2;
    if(distance<nearest){mob=m;nearest=distance}
   }
-  return [mob?.x,mob?.y,'move',o.label];
+  const label=o.kind==='level'?o.label+' · EXP '+p.xp+' / '+xpToNextLevel(p.level):o.label;
+  return [mob?.x,mob?.y,'move',label];
  }
  function instruction(){
   const q=current();
@@ -220,6 +224,10 @@ window.LeafChapter=(()=>{
   return (focus()[3]||q.title)+(q.status==='active'&&o?.total>1?' · '+o.count+' / '+o.total:'');
  }
  function guide(){
+  if(number()===9&&current().status==='active'&&place()==='training'){
+   const lesson=Story.lesson();
+   if(lesson)return lesson;
+  }
   const [x,y,key,label,portal]=focus();
   if(!label)return;
   if(portal&&p.y<GROUND-20)return ['dropThrough','아래로 내려가 포탈 찾기',x,GROUND-35];

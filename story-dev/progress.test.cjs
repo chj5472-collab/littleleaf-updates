@@ -710,7 +710,7 @@ test('death reloads the current hunt without a phantom rescuer, lost credit or d
  const c=game(),s=c.s;s.jump('patrol');s.accept();
  const m=c.mobs[0];m.alive=false;s.killed(m,'basic');
  const original=fs.readFileSync(__dirname+'/../overlay/dist/game.js','utf8');
- const [,from,to]=require('./rules.json').find(([file,key])=>file==='game.js'&&key.startsWith('msg(fieldNpcName()'));
+ const [,from,to]=require('./rules.json').find(([file,key])=>file==='game.js'&&key.includes('msg(fieldNpcName()'));
  assert.equal(original.split(from).length,2);
  const code=original.replace(from,to).match(/if\(p.hp<=0\)\{p.hp=maxHP\(\);p.mp=maxMP\(\);if\(kingFight\).*?break;\}/)[0];
  let message;

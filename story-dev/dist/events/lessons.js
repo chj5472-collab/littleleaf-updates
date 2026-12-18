@@ -98,7 +98,9 @@
  };
  const open=openMenu;
  openMenu=function(type,...args){
-  if(type==='inventory'&&inventoryTab!=='도감'&&Story.lesson()?.[0]==='inventory')inventoryTab=p.story.id==='heal'?'소비':'장비';
+  if(type==='inventory'&&typeof LeafChapter!=='undefined'&&LeafChapter.on()&&LeafChapter.number()===12&&
+     LeafChapter.current().status==='active'&&MAPS[p.map].storyId==='training')inventoryTab='소비';
+  else if(type==='inventory'&&inventoryTab!=='도감'&&Story.lesson()?.[0]==='inventory')inventoryTab=p.story.id==='heal'?'소비':'장비';
   const learn=type==='skills'&&(needsRock()||window.LeafHotbar?.needsSlot('rock'));
   if(learn)skillTab='adventurer';
   open(type,...args);

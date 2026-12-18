@@ -134,7 +134,8 @@ window.LeafConsumables=(()=>{
    if(menuOpen==='inventory')closeMenu();
    const until=d.until.scroll;
    set(d,id,n-1);d.until.scroll=now+item.cooldownMs;
-   if(window.LeafChapter?.on()&&LeafChapter.number()===12&&MAPS[to].storyId==='windhaven')p.story.scrollArrival=true;
+   if(window.LeafChapter?.on()&&LeafChapter.number()===12&&LeafChapter.current().status==='active'&&
+      MAPS[p.map].storyId==='training'&&MAPS[to].storyId==='windhaven')p.story.scrollArrival=true;
    try{loadMap(to)}catch(error){console.error(error)}
    if(p.map!==to){
     delete p.story.scrollArrival;set(d,id,n);d.until.scroll=until;save();

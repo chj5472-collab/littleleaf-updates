@@ -49,7 +49,8 @@
   if(!started||window.leafLoading||action?.cutin)return;
   if(menuOpen)closeMenu();
   clearHeldInputs();s.paused=true;
-  el('status').textContent=custom.name+'  ·  Lv.'+p.level+'  /  '+MAPS[p.map].name+'  /  '+(s.current()?.title||'자유 테스트')+'  '+(p.story?.items.join(' · ')||'');
+  const chapter=window.LeafChapter?.on()?LeafChapter:null;
+  el('status').textContent=custom.name+'  ·  Lv.'+p.level+'  /  '+MAPS[p.map].name+'  /  '+(chapter?.current()?.title||s.current()?.title||'자유 테스트')+'  '+(p.story?.items.join(' · ')||'');
   el('level').value=p.level;el('map').value=p.map;el('stage').value=s.current()?.id||'dream';
   for(const k of ['god','lines'])el(k).setAttribute('aria-pressed',s[k]);
   for(const k of ['near','move','hide','line','accept','finish'])el(k).disabled=!s.match()||p.story.status==='done';
@@ -59,9 +60,10 @@
   el('return').disabled=!s.current();
   el('scene').disabled=!s.here();el('guide').textContent='조작 안내 '+(StoryTutorial.enabled()?'끄기':'켜기');
   const q=s.current(),a=p.story;
+  el('retry').textContent=chapter?'목표 지역 다시 불러오기':'현재 퀘스트 초기화';
   el('retry').disabled=!q||!!p.job||a.status==='done'||a.status==='training';
   el('rewards').disabled=!q;
-  el('progress').textContent=q?[(s.stages.indexOf(q)+1)+' / '+s.stages.length,q.id,
+  el('progress').textContent=chapter?chapter.number()+' / 24 · '+chapter.instruction():q?[(s.stages.indexOf(q)+1)+' / '+s.stages.length,q.id,
    ({ready:'수락 전',training:a.status==='training'?s.trainingHint():'',active:a.count>=q.total?'완료 가능':'진행 중',done:'완료'})[a.status],
    q.total?a.count+' / '+q.total:'','지급 '+Object.keys(a.history??{}).length+'건'].filter(Boolean).join(' · '):'';
   const mob=mobs.find(m=>m.alive&&m.storyMob&&m.source==='story');
@@ -132,18 +134,19 @@
  });
 
  for(const id of ['village','fire','ruins'])wire(id,()=>go(s.ids[id]));
- wire('retry',()=>{if(confirm('현재 퀘스트만 처음부터 다시 진행할까요? 받은 보상은 유지됩니다.'))s.restart()});
+ wire('retry',()=>{if(confirm(window.LeafChapter?.on()?'진행도를 유지하고 목표 지역을 다시 불러올까요?':'현재 퀘스트만 처음부터 다시 진행할까요? 받은 보상은 유지됩니다.'))s.restart()});
  el('ledger').onclick=()=>{
   if(!Number.isInteger(activeCharacterSlot))return alert('전직 체험 종료 후 확인해 주세요.');
   const saved=readCharacterSlot(activeCharacterSlot,true);
   alert(StoryLedger.report(p,activeCharacterSlot,saved?.p));
  };
  el('rewards').onclick=()=>{
-  const q=s.current(),r=s.reward(),h=p.story.history??{};
+  const chapter=window.LeafChapter?.on()?LeafChapter:null;
+  const q=chapter?.current()||s.current(),r=chapter?chapter.reward(chapter.number()-1):s.reward(),h=p.story.history??{};
   const fmt=b=>'EXP '+b.xp+' · 코인 '+b.coins;
   alert([q.title+'  '+fmt(r)+(h[q.id]?' (지급 완료)':'')+(r.item?(p.gear?.claimed?.['story.knife']?' · 단검 지급 완료':' · 던컨 대화 시 단검 지급'):''),
    '강제 완료 시 지급 없음','', '이 캐릭터의 지급 기록',
-   ...s.stages.filter(t=>h[t.id]).map(t=>t.title+'  '+fmt(h[t.id]))].join('\n'));
+   ...[...s.stages,...(p.story.chapter?LeafChapter.log():[])].filter(t=>h[t.id]).map(t=>t.title+'  '+fmt(h[t.id]))].join('\n'));
  };
  wire('jump',()=>s.jump(el('stage').value));wire('accept',s.accept);wire('finish',()=>s.complete(true));
  wire('reset',()=>{if(confirm('앞뜰 수면 장면부터 다시 시작할까요? 레벨·스킬·스탯이 초기화되고 보상 기록은 유지됩니다.'))s.jump('dream',true)});

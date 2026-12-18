@@ -135,7 +135,7 @@ const StoryTrial=(()=>{
    '오소리 곁으로 파고들어 연타하기','발을 딛는 소리와 주먹 소리가 하나가 됐구나. 그 박자를 잊지 마라.']
  };
  function firstTask(){
-  if(!started||!p||saved||p.secondJob||!lessons[p.job]||!Story.finished()||typeof ROUTE_FIELDS==='undefined')return;
+  if(!started||!p||saved||typeof LeafChapter!=='undefined'&&LeafChapter.on()||p.secondJob||!lessons[p.job]||!Story.finished()||typeof ROUTE_FIELDS==='undefined')return;
   const index=ROUTE_FIELDS[p.job]?.[0],field=MAPS[index],room=p.map===ROUTES[p.job];
   if(!field||(!room&&p.map!==index)||p.rewards?.[index])return;
   const [title,offer,tip,report]=lessons[p.job],skill=JOBS[p.job].skills[0],name=JOB_SKILLS[skill].name;
@@ -233,7 +233,7 @@ const StoryTrial=(()=>{
   button(row,job.name+' 전직 확정',()=>{
    dismiss();if(!valid()||!commitJob(id))return;
    if(typeof LeafChapter!=='undefined'&&LeafChapter.on())LeafChapter.record('job','first');
-   msg(job.name+' 전직 완료 · '+(firstTask()?.prompt||first.name+' 배우기'));
+   msg(job.name+' 전직 완료 · '+(typeof LeafChapter!=='undefined'&&LeafChapter.on()?'레온에게 보고하기':firstTask()?.prompt||first.name+' 배우기'));
   });
   sheet.showModal();cancel.focus();return false;
  };
