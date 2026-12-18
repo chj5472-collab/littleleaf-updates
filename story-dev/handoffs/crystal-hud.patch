@@ -1,0 +1,49 @@
+--- a/story-dev/dist/gear/hud-overlap.js
++++ b/story-dev/dist/gear/hud-overlap.js
+@@ -48,13 +48,14 @@
+   const size=fieldArtScale.player;
+   if(intersects(boxes,p.x-camera,p.y,39*size,124*size,3*size))return 'player';
+-  // Visible bounds relative to the redcap's (64,114) foot, not the whole
+-  // 128px transparent cell. A walking cap can lift up to 11px off the ground.
++  // Visible bounds relative to each (64,114) foot, not the whole
++  // 128px transparent cell. Maximum lift is 11px for caps and 12px for gems.
+   const scale=fieldArtScale.monster;
+   for(let i=0;i<mobs.length;i++){
+    const m=mobs[i];
+-   if(!m.alive||m.monsterId!=='mushroom_slime')continue;
++   const gem=m.monsterId==='crystal_slime';
++   if(!m.alive||(!gem&&m.monsterId!=='mushroom_slime'))continue;
+    const hurt=m.hurt>0,strike=!hurt&&time<m.strikeEnd,walking=!hurt&&!strike&&m.walking;
+-   const half=hurt?47:strike?51:walking?46:43;
+-   const height=hurt?85:strike?67:walking?106:84;
++   const half=gem?43:hurt?47:strike?51:walking?46:43;
++   const height=gem?(walking?88:76):hurt?85:strike?67:walking?106:84;
+    if(intersects(boxes,m.x-camera,m.y,half*scale,height*scale,scale))return 'monster';
+   }
+@@ -79,5 +80,6 @@
+  function frame(now){
+   requestAnimationFrame(frame);
+-  if(!started||window.leafLoading||menuOpen||!p||MAPS[p.map]?.storyId!=='mushroom'||
++  const scene=p&&MAPS[p.map]?.storyId;
++  if(!started||window.leafLoading||menuOpen||(scene!=='mushroom'&&scene!=='crystal')||
+      document.hidden||Story.paused||StoryTrial.active()||StoryEvents.active()||StoryDialogue.active()){
+    leave();return;
+--- a/story-dev/gear-hud.test.cjs
++++ b/story-dev/gear-hud.test.cjs
+@@ -104,5 +104,15 @@
+  world.area=rect(0,0,0,0);events.resize();frame(320);assert.deepEqual(states(),['','']);
+ });
+-test('no opacity changes outside live mushroom play, including pause, menu, dialogue, F8 and map handoff',()=>{
++test('crystal hunt keeps upper slimes and the cave entrance visible',()=>{
++ const {w,p,story,frame,states}=scene();
++ p.map=story.ids.crystal;w.WORLD=w.MAPS[p.map].width;
++ Object.assign(p,{x:1800,y:574,level:9,story:{id:'test',status:'active',count:0,place:'crystal',items:[]}});
++ const gem={x:1690,y:260,alive:true,walking:true,monsterId:'crystal_slime'};
++ w.mobs=[gem];frame(0);assert.deepEqual(states(),['monster','player']);
++ p.x=400;gem.x=1079;gem.y=164;frame(160);assert.deepEqual(states(),['monster','']);
++ gem.alive=false;frame(300);assert.deepEqual(states(),['','']);
++ p.map=story.ids.cave;frame(500);assert.deepEqual(states(),[null,null]);
++});
++test('no opacity changes outside live hunting fields, including pause, menu, dialogue, F8 and map handoff',()=>{
+  const {w,p,story,states,frame,events,observed}=scene();
+  p.x=2220;const map=p.map;

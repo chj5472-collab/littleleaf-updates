@@ -1,0 +1,12 @@
+--- a/story-dev/dist/events/tutorial.js
++++ b/story-dev/dist/events/tutorial.js
+@@ -154,7 +154,7 @@
+    label.textContent=text;count.textContent=n;
+   }
+-  // Keep the two high hunting routes visible until the player descends.
++  // Keep the high hunting routes visible until the player descends.
+   const scene=MAPS[p.map].storyId;
+-  const high=(scene==="training"||scene==="mushroom")&&p.y<(panel.style.top?320:260);
++  const high=(scene==="training"||scene==="mushroom"||scene==="crystal")&&p.y<(panel.style.top?320:260);
+   const top=high?"64%":"";
+   if(panel.style.top!==top)panel.style.top=top;
