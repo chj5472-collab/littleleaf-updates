@@ -119,3 +119,45 @@ test('standalone lab loads only the equipment dependencies and uses the local ic
  assert.match(html,/LeafOptionScreen.lab/);assert.match(html,/options.css/);
  assert.doesNotMatch(read('options.js')+read('options-ui.js'),/\bsave\(|localStorage|StoryLedger|\.onDefeat\(/);
 });
+
+test('story ledger rolls once per new field item, including guaranteed hill misses and full bags',()=>{
+ for(const [quest,roll,full] of [['stone',.99,false],['stone',0,false],['grass',0,true],['grass',.99,false],['boss',0,false]]){
+  const {c,E,ledger,p,model}=setup(),route=E.huntDrops().find(r=>r.quest===quest);
+  if(full)for(let i=0;i<50;i++)model.receive('straw_hat');
+  p.story={id:quest,status:'active',count:0,history:{}};
+  const mob={storyMob:true,source:'story',alive:false,monsterId:route.monsterId,storyBoss:route.boss};
+  const q={id:quest,place:route.scene,lv:route.dropLevel,total:3};
+  const rolls=[.5,roll,.1,.98];
+  c.random=()=>{assert(rolls.length,'duplicate draw');return rolls.shift()};
+  vm.runInContext('Math.random=random',c);
+  const loot=ledger.defeat(p,1,mob,q,quest==='stone'?'rock':'basic');
+  assert.equal(ledger.defeat(p,1,mob,q,'basic'),undefined);
+  if(quest==='grass'&&roll>.5){assert(!loot.item);assert.equal(rolls.length,2);continue}
+  assert.equal(rolls.length,0);
+  assert.equal(loot.item.itemId,route.itemId);
+  assert.deepEqual(plain(loot.item.options),[{attackPct:3}]);
+  assert.equal(!!loot.item.pending,full);
+  if(full)p.gear.inventory.shift();
+  const save=plain(p);ledger.restore(save);ledger.resume(save,1);
+  const item=save.gear.inventory.find(x=>x.uid===loot.item.uid);
+  assert(!item.pending);assert.deepEqual(plain(item.options),[{attackPct:3}]);
+  assert(save.gear.inventory.filter(x=>x!==item).every(x=>!x.options.length));
+ }
+});
+test('missing-item revisit rolls once and neither restored equipment nor quest knives are auto-enchanted',()=>{
+ const {c,p,E,ledger,model}=setup(),route=E.huntDrops()[0];
+ model.receive('worn_cotton_shirt');
+ p.story={id:'gate',place:route.scene,huntTrip:route.itemId,history:{knife:{xp:10,coins:15}}};
+ const rolls=[0,.6,.7];c.random=()=>{assert(rolls.length);return rolls.shift()};
+ vm.runInContext('Math.random=random',c);
+ ledger.resume(p,1);
+ assert.equal(p.gear.inventory.length,2);
+ const mob={source:'revisit',alive:false,monsterId:route.monsterId,storyBoss:route.boss};
+ const item=ledger.recover(p,1,mob);
+ assert.deepEqual(plain(item.options),[{walkPct:2}]);assert(!ledger.recover(p,1,mob));
+ const saved=plain(p);ledger.restore(saved);ledger.resume(saved,1);
+ assert.deepEqual(plain(saved.gear.inventory.map(r=>r.options)),[[],[],[{walkPct:2}]]);
+ const novice={story:{id:'knife',status:'active',count:0,history:{}},coins:0};
+ assert.equal(ledger.beginKnife(novice,0),undefined);
+ assert.deepEqual(plain(novice.gear.inventory[0].options),[]);
+});

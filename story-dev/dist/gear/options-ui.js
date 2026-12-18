@@ -109,8 +109,8 @@ window.LeafOptionScreen=(()=>{
    }
    banner.replaceChildren();faces.replaceChildren();actions.replaceChildren();
    if(!selected){
-    name.textContent='던컨의 옵션 감정';tag.textContent='';
-    message.textContent='F8 장비실에서 21종을 획득해 연습할 수 있어요.';return;
+    name.textContent='장비 옵션 감정';tag.textContent='';
+    message.textContent=live?'장비를 구매하거나 사냥으로 획득한 뒤 다시 오세요.':'F8 장비실에서 21종을 획득해 연습할 수 있어요.';return;
    }
    const {index,level,tier,option}=selected;
    name.textContent=items[index].name+(level?' +'+level:'');

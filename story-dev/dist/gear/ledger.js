@@ -37,7 +37,9 @@ const StoryLedger=(()=>{
   const row=missing(player,player.story?.huntTrip);
   if(!row||mob.source!=='revisit'||mob.alive!==false||row.scene!==player.story.place||
      mob.monsterId!==row.monsterId||!!mob.storyBoss!==row.boss||Math.random()>=row.chance)return;
-  return session(player,slot)?.model.receive(row.itemId,true);
+  const item=session(player,slot)?.model.receive(row.itemId,true);
+  if(item)window.LeafOptions?.acquired(item,'hunt');
+  return item;
  }
  const sessions=new WeakMap();
  function session(player,slot){
@@ -123,7 +125,7 @@ const StoryLedger=(()=>{
   const live=session(player,slot);
   if(!live)return;
   const {model,link,gear}=live;
-  const detach=attachLeafGearHost({ui,model,link,
+  const detach=attachLeafGearHost({ui,model,link,optionPolicy:window.LeafOptions,
    quote({kind,itemId}){
     if(E.huntIds.includes(itemId))return kind==='sell'?resale[E.huntIds.indexOf(itemId)]:null;
     const price=prices[E.itemIds.indexOf(itemId)];
@@ -152,8 +154,10 @@ const StoryLedger=(()=>{
   if(!link.defeated(mob,{slot,quest:q.id,scene:q.place,dropLevel:q.lv,kind,source:mob.source,monsterId:mob.monsterId}))return;
   // Use the first eligible stone kill's normal roll, filling in only a miss.
   if(q.id==='stone'&&a.count===0&&gear.inventory.length===n)live.model.receive(row.itemId,true);
+  const item=gear.inventory[n];
+  if(item)window.LeafOptions?.acquired(item,'hunt');
   if(!training)(a.paidKills??={})[q.id]=a.count+1;
-  return {coins:player.coins-before,item:gear.inventory[n]};
+  return {coins:player.coins-before,item};
  }
  function inspect(player,slot){
   const gear=normalized(player.gear);

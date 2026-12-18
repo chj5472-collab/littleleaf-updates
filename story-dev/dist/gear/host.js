@@ -75,7 +75,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   });
  }
  function options(root,visiting){
-  const current=()=>valid()&&shop==='duncan'&&visiting();
+  const current=()=>valid()&&['duncan','camp'].includes(shop)&&visiting();
   if(!optionPolicy||!current())return null;
   return window.LeafOptionScreen.mount(root,{
    current,start:()=>optionPolicy.session({player,slot,current}),

@@ -604,9 +604,9 @@ window.LeafGearUI=(()=>{
     }else browse(at.target,body);
    };
    bar.replaceChildren(label);
-   if(at.target==='duncan'&&host?.forge){
+   if((at.target==='duncan'&&host?.forge)||(at.target==='camp'&&host?.options)){
     const originalGear=p.gear;
-    const current=()=>store===visit&&same(visit)&&p.gear===originalGear&&started&&!p.job&&Story.shopAt()?.target==='duncan';
+    const current=()=>store===visit&&same(visit)&&p.gear===originalGear&&started&&!p.job&&Story.shopAt()?.target===at.target;
     const optionTitle=host.options?'옵션 재설정':'옵션 연습';
     function changeDesk(kind,event){
      if(event?.detail>1||!current())return;
@@ -625,8 +625,9 @@ window.LeafGearUI=(()=>{
      dialog.scrollTop=0;
     }
     const toggle=btn('장비 강화',e=>changeDesk('forge',e),'lf-toggle');
-    const options=btn(optionTitle,e=>changeDesk('options',e),'lf-toggle lo-toggle');
-    bar.append(toggle,options);
+    const options=btn(optionTitle,e=>changeDesk('options',e),'lo-toggle ll-button');
+    if(at.target==='duncan')bar.append(toggle);
+    bar.append(options);
    }
    bar.append(exit);
    redraw();dialog.showModal();
