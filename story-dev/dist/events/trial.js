@@ -328,5 +328,5 @@ const StoryTrial=(()=>{
  }
  window.addEventListener('keydown',input,true);window.addEventListener('keyup',input,true);
  window.addEventListener('blur',()=>{if(saved)clearHeldInputs()});
- return {open,active,frame,contact,firstBoard,firstTalk,drawPaths,interact,welcome}
+ return {firstLesson:job=>lessons[job]?.slice(),open,active,frame,contact,firstBoard,firstTalk,drawPaths,interact,welcome}
 })();

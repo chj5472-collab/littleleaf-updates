@@ -1,0 +1,108 @@
+'use strict';
+// The original story and job scripts remain the sole owners of their payouts.
+window.LeafQuestLog=(()=>{
+ const definitions=new Map();
+ const copy=value=>JSON.parse(JSON.stringify(value));
+ const amount=n=>Number.isSafeInteger(n)&&n>=0;
+ const usable=()=>typeof started!=='undefined'&&started&&typeof p!=='undefined'&&p?.story&&
+  Number.isInteger(activeCharacterSlot)&&activeCharacterSlot>=0&&!window.leafLoading&&
+  !(typeof StoryTrial!=='undefined'&&StoryTrial.active());
+ const journal=()=>p.story.journal||{version:1,entries:{},pins:[],muted:[]};
+ const commit=j=>{p.story.journal=j;save();hud();return true};
+ const objective=(label,count,total)=>({label,count:Math.max(0,Math.min(total,count||0)),total});
+ const status=(accepted,ready,paid)=>paid?'completed':!accepted?'available':ready?'ready':'active';
+ function main(q,current,replay=false){
+  const a=p.story,receipt=a.history?.[q.id],done=!replay&&(!!receipt||current&&a.status==='done');
+  const accepted=done||a.status==='active',total=q.total||1;
+  const count=done?total:!accepted?0:q.id==='test'?Number(p.level>=10):q.total?a.count:1;
+  const map=current&&!done?Story.destination():Story.ids[q.place];
+  const reward=receipt||Story.reward(q),items=[];
+  if(q.id==='knife')items.push('iron_dagger');
+  if(q.id==='gear')items.push('iron_dagger','steel_hunting_knife');
+  return {id:replay?'replay:'+q.id:q.id,type:'main',title:q.title,level:q.lv,npc:q.npc,description:q.line,
+   map,region:MAPS[map]?.name||q.place,status:status(accepted,count>=total,done),
+   objectives:[objective(Story.objective(q),count,total)],
+   reward:replay?null:{xp:reward.xp,coins:reward.coins,items},claimed:!!receipt};
+ }
+ function firstJob(){
+  if(!p.job||!Story.finished()||typeof ROUTE_FIELDS==='undefined'||typeof StoryTrial==='undefined')return;
+  const lesson=StoryTrial.firstLesson?.(p.job),map=ROUTE_FIELDS[p.job]?.[0],field=MAPS[map];
+  if(!lesson||!field)return;
+  const claimed=!!p.rewards?.[map],accepted=!!p.questAccepted?.[map],total=field.goal;
+  if(p.secondJob&&!claimed&&!accepted)return;
+  const count=claimed?total:accepted?p.mapKills?.[map]||0:0;
+  return {id:'first:'+p.job,type:'job',title:lesson[0],description:lesson[1],level:field.min||10,
+   npc:field.scenery?.name||'훈련관',map,region:field.name,status:status(accepted,count>=total,claimed),
+   objectives:[objective(lesson[2],count,total)],reward:{xp:field.reward,coins:0,items:[],potions:5},claimed};
+ }
+ function extra(d,j){
+  const e=j.entries[d.id];
+  if(!e&&(p.level<d.level||d.job&&d.job!==p.job||d.requires?.some(id=>!p.story.history?.[id]&&!j.entries[id]?.receipt)))return;
+  const objectives=d.objectives.map(({label,total},i)=>objective(label,e?.counts[i],total));
+  return {...d,objectives,region:MAPS[d.map]?.name||'',claimed:!!e?.receipt,reward:e?.receipt||d.reward,
+   status:status(!!e,objectives.every(o=>o.count===o.total),!!e?.receipt)};
+ }
+ function snapshot(){
+  if(!usable())return {slot:null,quests:[],tracked:[],guidance:null};
+  const a=p.story,j=journal(),quests=[],current=Story.current();
+  for(const q of Story.stages){
+   if(q!==current&&!a.history?.[q.id])continue;
+   if(q===current&&a.status==='training'){
+    if(a.history?.[q.id])quests.push(main(q,false));
+    quests.push({id:'training:'+q.id,type:'main',title:'레온의 자유 수련',level:q.lv,npc:'레온',
+     map:Story.destination(),region:MAPS[Story.destination()]?.name,description:Story.trainingHint(),
+     status:'active',objectives:[objective(Story.trainingHint(),p.level,q.lv+1)],reward:null,claimed:false});
+   }else if(q===current&&a.history?.[q.id]&&a.status!=='done'){
+    quests.push(main(q,false),main(q,true,true));
+   }else quests.push(main(q,q===current));
+  }
+  const job=firstJob();if(job)quests.push(job);
+  for(const d of definitions.values()){const row=extra(d,j);if(row)quests.push(row)}
+  const live=quests.filter(q=>q.status!=='completed');
+  const focus=live.find(q=>q.type==='main'||q===job);
+  const tracked=[...new Set(j.pins.filter(id=>live.some(q=>q.id===id)))].slice(0,3);
+  if(focus&&tracked.length<3&&!tracked.includes(focus.id)&&!j.muted.includes(focus.id))tracked.unshift(focus.id);
+  return copy({slot:activeCharacterSlot,quests,tracked,guidance:current&&!Story.finished()?Story.instruction():null});
+ }
+ function track(id,on,slot){
+  const view=snapshot();
+  if(view.slot===null||slot!==view.slot||typeof on!=='boolean'||!view.quests.some(q=>q.id===id&&q.status!=='completed'))return false;
+  if(view.tracked.includes(id)===on)return true;
+  if(on&&view.tracked.length>=3)return false;
+  const j=journal();
+  j.pins=j.pins.filter(k=>k!==id&&view.tracked.includes(k));
+  j.muted=j.muted.filter(k=>k!==id);
+  (on?j.pins:j.muted).push(id);
+  return commit(j);
+ }
+ // Only content scripts register quests. A UI cannot claim a built-in quest here.
+ function register(d){
+  if(!d||!['side','job'].includes(d.type)||typeof d.id!=='string'||!new RegExp('^'+d.type+':[a-z0-9_-]+$').test(d.id)||
+   definitions.has(d.id)||!d.title||!amount(d.level)||!amount(d.map)||!Array.isArray(d.objectives)||!d.objectives.length||
+   !d.objectives.every(o=>o?.label&&amount(o.total)&&o.total>0)||
+   d.requires!==undefined&&(!Array.isArray(d.requires)||!d.requires.every(id=>typeof id==='string'&&id!==d.id)))return false;
+  const reward={xp:0,coins:0,potions:0,...d.reward};
+  if(!Object.keys(reward).every(k=>['xp','coins','potions'].includes(k)&&amount(reward[k])))return false;
+  definitions.set(d.id,copy({...d,reward}));return true;
+ }
+ function change(action,id,slot,index,count){
+  if(!usable()||activeCharacterSlot!==slot||!definitions.has(id))return false;
+  const j=journal(),d=definitions.get(id),q=extra(d,j),e=j.entries[id];
+  if(!q||q.claimed)return false;
+  if(action==='accept'){
+   if(e||p.map!==d.map)return false;
+   j.entries[id]={counts:d.objectives.map(()=>0)};
+  }else if(action==='progress'){
+   if(!e||!amount(index)||index>=e.counts.length||!amount(count)||count<=e.counts[index]||e.counts[index]>=d.objectives[index].total)return false;
+   e.counts[index]=Math.min(count,d.objectives[index].total);
+  }else{
+   if(q.status!=='ready'||p.map!==d.map)return false;
+   const r=e.receipt=copy(d.reward);
+   p.coins+=r.coins;p.potions+=r.potions;
+   if(r.xp)gainXP(r.xp);
+  }
+  return commit(j);
+ }
+ return Object.freeze({snapshot,track,register,accept:(id,slot)=>change('accept',id,slot),
+  progress:(id,index,count,slot)=>change('progress',id,slot,index,count),report:(id,slot)=>change('report',id,slot)});
+})();

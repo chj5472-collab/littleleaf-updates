@@ -1,0 +1,90 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+function game(){
+ const c={keyName:x=>x,bindings:{},p:{skills:{rock:1},coins:0,level:1,x:400,y:574,potions:0},MAPS:[],GROUND:574,WORLD:2000,H:720,JOB_GATE:100,ElinaHome:{},ElinaYard:{scene:['homeYard','yard',0,2000],id:'homeYard',door:{to:'home',x:1756}},
+ StoryField:{shopFor(){},monsterId(){}},mobs:[],spawn:x=>({x,alive:true}),msg(){},hud(){},save(){},maxMP:()=>100,maxHP:()=>100,xpToNextLevel:()=>101,gainXP(n){c.xp+=n},xp:0,StoryRewards:{show(){}},initializeStats(){},restoreCharacterQuickbar(){},cameraForPlayer:()=>0,cam:0,started:true,menuOpen:false};
+ c.window=c;c.activeCharacterSlot=0;
+ const gearCode=['model','ledger'].map(n=>fs.readFileSync(__dirname+'/dist/gear/'+n+'.js','utf8')).join('\n');
+ const [s,pro]=vm.runInNewContext(gearCode+'\n'+fs.readFileSync(__dirname+'/story.js','utf8')+';[Story,StoryPrologue]',c);
+ s.register(c.MAPS);pro.connect({mapId:'homeYard',spawn:{x:456,y:574},door:{x:1756,y:574},tree:{x:470,y:430}});
+ c.loadMap=i=>{c.p.map=i;c.WORLD=c.MAPS[i].width;s.arrive()};
+ c.reload=()=>{c.p=JSON.parse(JSON.stringify(c.p));s.restore();vm.runInContext('StoryLedger.restore(p)',c);s.arrive()};
+ return Object.assign(c,{s,pro});
+}
+function setup(id='farm'){
+ const c=game();c.s.jump(id);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/quest-log.js','utf8'),c);
+ c.log=c.LeafQuestLog;
+ c.row=id=>c.log.snapshot().quests.find(q=>q.id===id);
+ c.add=(id,opts={})=>c.log.register({id,type:id.split(':')[0],title:id,level:1,map:c.p.map,
+  objectives:[{label:'a',total:2},{label:'b',total:1}],reward:{coins:4,xp:5,potions:1},...opts});
+ return c;
+}
+test('legacy history, no mutation on read, active, ready, complete and new main',()=>{
+ const c=setup(),{s,log}=c;
+ c.p.story.history.dream={coins:2,xp:3};
+ const before=JSON.stringify(c.p);
+ assert.equal(c.row('dream').reward.xp,3);assert.equal(c.row('farm').status,'available');
+ assert.equal(c.row('grass'),undefined);assert.equal(JSON.stringify(c.p),before);
+ assert(!log.report('farm',0));s.accept();assert.equal(c.row('farm').status,'active');
+ c.p.story.count=3;assert.equal(c.row('farm').status,'ready');s.complete();c.reload();
+ assert.equal(c.row('farm').status,'completed');assert.equal(log.snapshot().tracked[0],'grass');
+});
+test('parallel objectives, saving, prerequisites and one payout',()=>{
+ const c=setup(),{s,log}=c;
+ assert(c.add('side:a'));assert(c.add('job:b',{job:'mage'}));assert(c.add('side:c',{requires:['side:a']}));
+ assert(!c.add('side:a'));assert(!c.add('side:d',{reward:{coins:-1}}));
+ assert(!log.accept('job:b',0));assert(!log.accept('side:c',0));assert(log.accept('side:a',0));
+ assert(!log.accept('side:a',0));assert(log.progress('side:a',0,1,0));assert(!log.progress('side:a',0,1,0));
+ s.accept();c.p.story.count=3;s.complete();c.reload();
+ assert.equal(c.row('side:a').objectives[0].count,1);
+ assert(log.progress('side:a',0,9,0));assert(!log.report('side:a',0));
+ assert(log.progress('side:a',1,1,0));assert.equal(c.row('side:a').status,'ready');
+ const {coins,potions}=c.p,xp=c.xp;
+ assert(log.report('side:a',0));c.reload();assert(!log.report('side:a',0));
+ assert.equal(c.p.coins,coins+4);assert.equal(c.p.potions,potions+1);assert.equal(c.xp,xp+5);
+ assert.equal(c.row('side:c').status,'available');assert.equal(c.row('side:a').status,'completed');
+});
+test('three pins, manual untrack, detached view, stale slot, trial',()=>{
+ const c=setup(),{log}=c;
+ for(const id of ['side:a','side:b','side:c'])assert(c.add(id));
+ assert(log.track('side:a',true,0));assert(log.track('side:b',true,0));assert(!log.track('side:c',true,0));
+ assert(log.track('farm',false,0));assert(log.track('side:c',true,0));c.reload();
+ const v=log.snapshot();assert.equal(v.tracked.length,3);assert(!v.tracked.includes('farm'));
+ v.quests[0].title='edited';assert.notEqual(log.snapshot().quests[0].title,'edited');
+ c.activeCharacterSlot=1;assert(!log.track('farm',true,0));assert(!log.accept('side:a',0));
+ c.StoryTrial={active:()=>true};assert.equal(log.snapshot().slot,null);assert(!log.accept('side:a',1));
+});
+test('training is separate from a settled quest',()=>{
+ const c=setup('patrol');c.s.accept();c.p.story.count=30;c.s.complete();
+ assert.equal(c.row('patrol').status,'completed');assert.equal(c.row('training:patrol').reward,null);
+ assert.equal(c.log.snapshot().tracked[0],'training:patrol');
+});
+test('job lesson follows live field state and only the field pays',()=>{
+ const c=setup('gate');c.p.story.status='done';c.p.job='mage';
+ c.StoryTrial={active:()=>false,firstLesson:()=>['title','offer','tip']};
+ c.ROUTE_FIELDS={mage:[0]};c.MAPS[0]={goal:6,reward:220,name:'test'};
+ const id='first:mage';assert.equal(c.row(id).status,'available');
+ c.p.questAccepted=[true];c.p.mapKills=[6];assert.equal(c.row(id).status,'ready');
+ assert(!c.log.report(id,0));c.p.rewards=[true];assert.equal(c.row(id).status,'completed');
+});
+test('every real offer has a destination and a usable objective',()=>{
+ const c=setup();
+ for(const q of c.s.stages){
+  c.s.jump(q.id);const row=c.row(q.id);
+  assert(row.region&&row.objectives[0].label&&Number.isInteger(row.map),q.id);
+ }
+});
+test('F8 replay keeps its original receipt and has no second reward',()=>{
+ const c=setup();c.s.accept();c.p.story.count=3;c.s.complete();c.s.jump('farm');
+ assert(c.row('farm').claimed);assert.equal(c.row('replay:farm').reward,null);
+ assert.equal(c.log.snapshot().tracked[0],'replay:farm');
+});
+test('two accepted quests survive a switch to another character and back',()=>{
+ const c=setup(),{log}=c,hero=c.p;
+ assert(c.add('side:x'));assert(c.add('side:y'));
+ assert(log.accept('side:x',0));assert(log.accept('side:y',0));assert(log.progress('side:x',0,1,0));
+ c.p=setup().p;c.activeCharacterSlot=1;
+ assert.equal(c.row('side:x').status,'available');assert(!log.progress('side:x',0,2,0));
+ c.p=hero;c.activeCharacterSlot=0;c.reload();
+ assert.equal(c.row('side:x').objectives[0].count,1);assert.equal(c.row('side:y').objectives[0].count,0);
+});

@@ -169,7 +169,7 @@ const Story=(()=>{
   }
   return StoryField.shopAt(MAPS[p.map]?.shop,x,y);
  }
- const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},hotbar:p.story?.hotbar,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
+ const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},journal:p.story?.journal,hotbar:p.story?.hotbar,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
  function checkGate(){
   const a=get();
   if(a.id!=='gate'||a.status==='done'||p.job||p.level>=10)return;
