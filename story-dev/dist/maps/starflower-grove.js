@@ -199,13 +199,16 @@ const StarflowerGrove=(()=>{
   const top=edge?96:0;
   g.drawImage(textures[0],view,top,width,720-top,0,dy+top,width,720-top);
  }
- function draw(g,view,width,t,a,dy=0){
+ function draw(g,view,width,t,a,dy=0,area){
   if(images().some(img=>!img.naturalWidth))return false;
   const reduced=!!reduce.matches,clock=reduced?0:t;
   g.save();g.imageSmoothingEnabled=false;
 
-  backdrop(g,view,width,dy);
-  g.translate(-view,dy);
+  if(area){
+   if(view<1930&&dy<720)g.drawImage(textures[0],view,0,width,720,0,0,width,720);
+   area.extend(g,view,width,clock);area.upper(g,view,width,clock);
+  }else backdrop(g,view,width,dy);
+  g.translate(-view,area?0:dy);
   if(dy<430)stream(g,clock);
   g.save();g.translate(0,-round(dy*.87));light(g,clock,view,width,!alarm(a));g.restore();
   g.imageSmoothingEnabled=true;
@@ -278,5 +281,8 @@ const StarflowerGrove=(()=>{
    tone.connect(v);v.connect(out);tone.start(now);tone.stop(now+.78);
   }
  }
- return Object.freeze({images,picked,draw,mark,shadow,sign,ambience,enter,cameraTop:-920});
+ const flowerPath=Object.freeze(typeof HighlandRoutes==='undefined'?
+  [[1580,574],[398,482],[1605,280],[462,-136],[1470,-546]]:
+  [[1580,574],[398,482],[3360,262],[462,-136],[2085,-986]]);
+ return Object.freeze({images,picked,draw,mark,shadow,sign,ambience,enter,flowerPath,cameraTop:-920});
 })();

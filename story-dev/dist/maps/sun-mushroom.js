@@ -71,7 +71,7 @@ const SunMushroom=(()=>{
   g.restore();
  }
  function cap(g,b,i,t){
-  const {x,y,w}=b,kind=y>=450?0:y<200?1:i%2?1:2;
+  const {x,y,w}=b,kind=y<0?(i+Math.floor(-y/250))%3:y>=450?0:y<200?1:i%2?1:2;
   // The long flat edge starts 11 px down. Only the rolled lips extend
   // past the collision span. Neither footsteps nor glints move the surface.
   g.drawImage(textures[1],0,72*kind,320,70,x-20,y-11,w+40,70);
@@ -154,15 +154,17 @@ const SunMushroom=(()=>{
   sprite(g,k,m.x,m.y-lift,m.facing||-1);
   g.restore();return true;
  }
- function render(platforms,g,view,width,now){
+ function render(platforms,g,view,width,now,state,dy=0,area){
   if(images().some(img=>!img.naturalWidth))return false;
   clock=now;
-  const t=reduced.matches?0:clock,end=view+width,far=round(view*704/1090);
+  const t=reduced.matches?0:clock,end=view+width,far=round(view*704/(area?area.width-width:1090));
   g.save();g.imageSmoothingEnabled=false;
   g.drawImage(textures[0],far,0,width,550,0,0,width,550);
-  g.drawImage(textures[0],view,550,width,170,0,550,width,170);
-  grove(g,t,far,width);g.translate(-view,0);
+  if(area)area.trail(g,textures[0],view,width);
+  else g.drawImage(textures[0],view,550,width,170,0,550,width,170);
+  grove(g,t,far,width);area?.upper(g,view,width,t);g.translate(-view,0);
   for(const [i,b] of platforms.entries()){
+   if(area&&(b.y+dy<-90||b.y+dy>748))continue;
    if(b.x+b.w+20<view||b.x-20>end)continue;
    cap(g,b,i,t);
   }

@@ -144,6 +144,7 @@ const Story=(()=>{
   if(storyId==='camp'&&typeof Campfire!=='undefined')Object.assign(maps[ids.camp],{leafField:Campfire.forShop(shop,()=>p),music:'campfire'});
   if(storyId==='trial'&&typeof SkyTrial!=='undefined')Object.assign(maps[ids.trial],{leafField:SkyTrial,music:'skyTrial'});
   if(storyId==='crystal'&&typeof StarCrystal!=='undefined')Object.assign(maps[ids.crystal],{leafField:StarCrystal.forMap(maps[ids.crystal].platforms),music:'starCrystal'});
+  if(typeof Highlands!=='undefined')Highlands.install(maps[ids[storyId]]);
  });
  let npcX=null,showNpc=true;
  const farmer={scene:'village',target:'veron',name:'베론의 농장 상점',x:448,y:574,rangeX:104,rangeY:20};
@@ -236,6 +237,8 @@ const Story=(()=>{
  }
  const population=id=>({patrol:8,drill:9,hunt:10,watch:11,test:12})[id]??5;
  function spacedHome(){
+  const post=MAPS[p.map].highlands?.patrol?.(p,mobs);
+  if(post)return post;
   const candidates=MAPS[p.map].platforms.map(b=>[b.x+b.w/2,b.y]);
   for(let x=600;x<=WORLD-150;x+=190)candidates.push([x,GROUND]);
   let best,score=-Infinity;
@@ -698,15 +701,22 @@ const Story=(()=>{
   $('questProgress').value=finished()?stages.length:stages.indexOf(q)+Number(get().status==='training')
  }
  function scenery(){
-  if(MAPS[p.map].yard)return ElinaYard.garden(ctx,performance.now()*.001,p,Math.floor(cam/2)*2);
+  if(MAPS[p.map].yard){
+   const view=Math.floor(cam/2)*2;
+   ElinaYard.garden(ctx,performance.now()*.001,p,view);
+   MAPS[p.map].highlands?.garden(ctx,view,W);return;
+  }
   const place=locations(),skin=MAPS[p.map].skin,fire=place==='fire',ruin=place==='ruins';
   const {interior,shop,farmArt,hillArt,groveArt,leafField}=MAPS[p.map],field=farmArt||hillArt||groveArt||leafField;
   const ruinsArt=ruin&&MAPS[p.map].villageArt?.clues?MAPS[p.map].villageArt:null;
   if(MAPS[p.map].villageArt){
    // The painted forge and houses are part of the same plate.
-   if(place==='village')MAPS[p.map].villageArt.shadows(ctx,p,marker(),GROUND);
-   else ellipse(ctx,p.x,GROUND,22,4,'#46281259');
-  }else if(field)field.shadow(ctx,p,GROUND,MAPS[p.map].platforms);
+   const surface=MAPS[p.map].highlands?.floor(p)??GROUND;
+   if(place==='village')MAPS[p.map].villageArt.shadows(ctx,p,marker(),surface);
+   else ellipse(ctx,p.x,surface,22,4,'#46281259');
+  }else if(farmArt&&MAPS[p.map].highlands)farmArt.shadow(ctx,p,MAPS[p.map].highlands.floor(p));
+  else if(place==='cave'&&MAPS[p.map].highlands)WindForest.shadow(ctx,p,GROUND,MAPS[p.map].platforms);
+  else if(field)field.shadow(ctx,p,GROUND,MAPS[p.map].platforms);
   else if(interior)interior.shadows(ctx,p,marker(),GROUND);
   else if(place==='camp'&&shop)StoryField.drawShop(ctx,shop,p,cam,W,time);
   else if(['village','farm','fire','ruins'].includes(place)){

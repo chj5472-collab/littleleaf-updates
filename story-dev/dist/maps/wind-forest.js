@@ -118,13 +118,14 @@ const WindForest=(()=>{
   }
   g.restore();
  }
- function draw(g,view,width,clock){
+ function draw(g,view,width,clock,state,dy=0,area){
   if(images().some(img=>!img.naturalWidth))return false;
   const t=reduce.matches?0:clock,end=view+width;
-  const far=round(view*672/1040);
+  const far=round(view*672/(area?area.width-width:1040));
   g.save();g.imageSmoothingEnabled=false;
   g.drawImage(textures[0],far,0,width,550,0,0,width,550);
-  g.drawImage(textures[0],view,550,width,170,0,550,width,170);
+  if(area)area.trail(g,textures[0],view,width);
+  else g.drawImage(textures[0],view,550,width,170,0,550,width,170);
   light(g,t,far,width);
   g.translate(-view,0);
   if(view<566)crown(g,-20,31,580,1,t);
@@ -134,7 +135,9 @@ const WindForest=(()=>{
    const [x,h]=tufts[i];
    if(x+h*1.7>view&&x-h<end)reeds(g,x,h,t,i);
   }
-  for(const [i,{x,y,w}] of platforms.entries()){
+  if(area){g.restore();area.upper(g,view,width,t);g.save();g.imageSmoothingEnabled=false;g.translate(-view,0)}
+  for(const [i,{x,y,w}] of (area?.spans??platforms).entries()){
+   if(area&&(y+dy<-65||y+dy>743))continue;
    if(x+w<view||x>end)continue;
    const stone=i===1;
    g.drawImage(textures[1],stone?2:318,2,308,stone?63:54,x-2,y-(stone?18:13),w+4,stone?63:54);

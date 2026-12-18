@@ -12,7 +12,12 @@ const StoryField=(()=>{
  }
  const elina=(fallen=false)=>image(fallen?'npcs/elina-fallen':'npcs/elina');
  function images(map){
-  const assets=[];
+  const assets=map.highlands?[...map.highlands.images()]:[];
+  // The dawn transition skips the normal loading screen.
+  if(map.highlands&&map.storyId==='fire'){
+   const dawn=MAPS.find(m=>m?.storyId==='ruins')?.highlands;
+   if(dawn)for(const a of dawn.images())if(!assets.includes(a))assets.push(a);
+  }
   if(map.shop&&!map.villageArt)assets.push(image('shops/'+map.shop.target));
   if(['village','flowers','fire'].includes(map.storyId))assets.push(elina(map.storyId==='fire'));
   // Mia can hand off to Duncan without re-entering the village.

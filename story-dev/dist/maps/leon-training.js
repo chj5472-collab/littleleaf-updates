@@ -180,7 +180,7 @@ const LeonTraining=(()=>{
   }
   g.globalAlpha=1;
  }
- function render(platforms,g,view,width,clock,state){
+ function render(platforms,g,view,width,clock,state,dy=0,area){
   if(images().some(i=>!i.naturalWidth))return false;
   const t=reduced.matches?0:clock,far=round(view*360/430),end=view+width;
   g.save();g.imageSmoothingEnabled=false;
@@ -191,8 +191,12 @@ const LeonTraining=(()=>{
   if(end>1470)g.drawImage(textures[1],310,2,240,568,1470,0,240,568);
   if(view<post+100)dummy(g,clock);
   banner(g,clock,t,state);
+  if(area){
+   g.restore();area.extend(g,view,width,t);area.upper(g,view,width,t);
+   g.save();g.imageSmoothingEnabled=false;g.translate(-view,0);
+  }
   for(const {x,w,y} of platforms){
-   if(x+w<view||x>end)continue;
+   if(x+w<view||x>end||(area&&(y+dy<-50||y+dy>740)))continue;
    // Keep the gap over the instructor and flag clear on the upper tiers.
    const h=y<360?26:33;
    g.drawImage(textures[1],4,2,300,42,x-3,y-round(h*.2),w+6,h);

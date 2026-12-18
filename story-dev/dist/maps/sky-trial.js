@@ -34,10 +34,11 @@ const SkyTrial=(()=>{
  function glint(g,x,y,r,a){
   g.globalAlpha=a;g.fillStyle='#fffbdc';g.fillRect(x-r,y,2*r+1,1);g.fillRect(x,y-r-1,1,2*r+3);
  }
- function sky(g,t,view,width){
-  const far=round(87+.53*view);
+ function sky(g,t,view,width,area){
+  const far=round(87+.53*view*(area?370/(area.width-width):1));
   g.drawImage(plates[0],far,0,width,484,0,0,width,484);
-  g.drawImage(plates[0],view,484,width,236,0,484,width,236);
+  if(area)area.trail(g,plates[0],view,width,484);
+  else g.drawImage(plates[0],view,484,width,236,0,484,width,236);
   g.save();g.translate(-far,0);
   glow(g,4,268,90,111,104,.25+.06*cos(1.7*t));
   for(let j=0;j<34;j++){
@@ -131,14 +132,14 @@ const SkyTrial=(()=>{
   }
   g.restore();
  }
- function draw(g,view,width,clock){
+ function draw(g,view,width,clock,state,dy=0,area){
   if(images().some(image=>!image.naturalWidth))return false;
   const still=reduce.matches,t=still?0:clock;
   const choice=typeof StoryTrial!=='undefined'&&StoryTrial.active()?jobs.indexOf(p.job):-1;
   if(choice!==selected){selected=choice;changed=t}
   const age=still?Infinity:t-changed;
   g.save();g.imageSmoothingEnabled=false;
-  sky(g,t,view,width);petals(g,t,view,width,false);
+  sky(g,t,view,width,area);petals(g,t,view,width,false);
   statues(g,t,view,width,age);seal(g,t,view,width,age);petals(g,t,view,width,true);
   g.restore();return true;
  }

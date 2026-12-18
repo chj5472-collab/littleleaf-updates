@@ -87,8 +87,8 @@ const StarCrystal=(()=>{
   }
   g.restore();
  }
- function surface(g,b,i,t){
-  const {x,y,w}=b,kind=x>=1540?2:x>=940?1:0;
+ function surface(g,b,i,t,world=1950){
+  const {x,y,w}=b,kind=x>=world*.789?2:x>=world*.482?1:0;
   g.save();g.globalAlpha=.87+.055*cos(t*1.9+i);
   g.drawImage(art[1],0,kind*64,320,64,x-2,y-5,w+4,64);
   g.globalAlpha=1;
@@ -99,10 +99,10 @@ const StarCrystal=(()=>{
   }
   g.restore();
  }
- function floaters(g,t,view,end){
+ function floaters(g,t,view,end,world=1950){
   g.save();
-  for(let i=0;i<33;i++){
-   const a=.86*t+i*2.17,x=120+i*181%1785+7*sin(a),y=89+i*43%394+14*sin(a*1.36);
+  for(let i=0;i<Math.round(33*world/1950);i++){
+   const a=.86*t+i*2.17,x=120+i*181%(world-165)+7*sin(a),y=89+i*43%394+14*sin(a*1.36);
    if(x<view-26||x>end+26)continue;
    g.globalAlpha=.46+.21*sin(1.58*a);
    shard(g,x,y,i%3,.58*sin(a)+.2,12+i%5*3);
@@ -157,7 +157,7 @@ const StarCrystal=(()=>{
  }
  function forMap(platforms){
   const broken=[];
-  let clock,landing,airY;
+  let clock,landing,airY,violet=1540;
   function enter(){clock=0;landing=airY=null;broken.length=0}
   enter();
   function shadow(g,p,ground,ledges){
@@ -168,7 +168,7 @@ const StarCrystal=(()=>{
    if(!landing)return;
    const u=(clock-landing.at)/.46;
    if(u>=1||reduced.matches){landing=null;return}
-   glow(g,landing.x,landing.y,97,16,landing.x>1540?2:0,.82*(1-u));
+   glow(g,landing.x,landing.y,97,16,landing.x>violet?2:0,.82*(1-u));
    spray(g,landing.x,landing.y,u,8);
   }
   function burst(m,at,scale){
@@ -176,21 +176,25 @@ const StarCrystal=(()=>{
    if(!m.alive&&m.source!=='debug'&&m.monsterId==='crystal_slime')
     broken.push({x:m.x,y:m.y,dir:m.facing||-1,at,scale});
   }
-  function draw(g,view,width,now){
+  function draw(g,view,width,now,state,dy=0,area){
    if(images().some(img=>!img.naturalWidth))return false;
-   clock=now;
-   const t=reduced.matches?0:now,end=view+width,far=round(view*520/670);
+   clock=now;violet=(area?.width??1950)*.789;
+   const t=reduced.matches?0:now,end=view+width,far=round(view*520/(area?area.width-width:670));
    g.save();g.imageSmoothingEnabled=false;
    g.drawImage(art[0],far,0,width,550,0,0,width,550);
-   g.drawImage(art[0],view,550,width,170,0,550,width,170);
+   if(area)area.trail(g,art[0],view,width);
+  else g.drawImage(art[0],view,550,width,170,0,550,width,170);
    if(!depth){
     depth=g.createLinearGradient(0,0,0,720);
     depth.addColorStop(0,'#0301260f');depth.addColorStop(.65,'#0803235c');
     depth.addColorStop(.78,'#09043222');depth.addColorStop(1,'#05031a78');
    }
    g.fillStyle=depth;g.fillRect(0,0,width,720);
-   night(g,t,far,width);g.translate(-view,0);floaters(g,t,view,end);
-   for(const [i,b] of platforms.entries())if(b.x+b.w+2>=view&&b.x-2<=end)surface(g,b,i,t);
+   night(g,t,far,width);area?.upper(g,view,width,t);g.translate(-view,0);
+   if(area){g.save();g.translate(0,-dy);floaters(g,t,view,end,area.width);g.restore()}
+   else floaters(g,t,view,end);
+   for(const [i,b] of platforms.entries())if(b.x+b.w+2>=view&&b.x-2<=end&&
+    (!area||(b.y+dy>-68&&b.y+dy<730)))surface(g,b,i,t,area?.width);
    for(let i=broken.length-1;i>=0;i--){
     const d=broken[i],u=(now-d.at)/.58;
     if(u>=1){broken.splice(i,1);continue}
