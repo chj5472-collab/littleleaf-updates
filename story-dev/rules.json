@@ -1,4 +1,5 @@
 [
+  ["game.js","spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action)","(currentMap.groveArt?.lift()??0)+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action)"],
   ["index.html", "<button id=\"settingsTab-test\">테스트</button>", "<template id=\"settingsTab-test\"></template>"],
   ["game.js", "slots:[...firstRowActions]", "slots:!characterCreated||p.story?.hotbar?[]:[...firstRowActions]"],
   ["game.js", "basic:'KeyX',punch:'KeyC',rock:'KeyZ',highJump:'KeyV',talk:'Space',potion:'KeyH'", "get basic(){return p.story?.hotbar&&!p.story.hotbar.basic?null:'KeyX'},\n get punch(){return p.skills?.punch?'KeyC':null},\n get rock(){return p.skills?.rock?'KeyZ':null},\n get highJump(){return p.skills?.highJump?'KeyV':null},\n talk:'Space',get potion(){return p.story?.hotbar&&!p.story.hotbar.potion?null:'KeyH'}"],

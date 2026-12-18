@@ -22,11 +22,11 @@ function forest(){
 test('only the forest requests the grove plate, sprites and theme, once per page',()=>{
  const {world,art,map,urls}=forest();
  assert.deepEqual(world.MAPS.filter(m=>m.groveArt||m.music==='starflower').map(m=>m.storyId),['flowers']);
- assert.equal(map.width,1930);assert.equal(map.platforms.length,11);
+ assert.equal(map.width,1930);assert.equal(map.platforms.length,20);
  assert.equal(map.music,'starflower');assert.equal(urls.length,0);
  assert.equal(art.draw(null,0,1280,0,world.p.story),false);
  assert.equal(art.images(),art.images());
- assert.deepEqual(urls,['assets/story/starflower/grove.webp','assets/story/starflower/botany.webp','assets/story/wind-forest/boughs.webp']);
+ assert.deepEqual(urls,['assets/story/starflower/grove.webp','assets/story/starflower/botany.webp','assets/story/wind-forest/boughs.webp','assets/story/starflower/canopy.webp']);
  const data=fs.readFileSync(path.join(__dirname,'dist',urls[0]));
  assert.equal(data.readUInt16LE(26)&16383,map.width);
  assert.equal(data.readUInt16LE(28)&16383,720);
@@ -40,11 +40,11 @@ test('five real pickups survive re-entry, then the alarm and departure keep the 
  story.accept(true);assert.equal(p.story.actorCue,'home');
  // StoryActors clears the exit cue when Elina finishes walking away.
  delete p.story.actorCue;delete p.story.actorPlace;delete p.story.actorPlayerX;delete p.story.actorFrom;
- for(const [i,[x,y]] of [[1580,574],[398,482],[1110,379],[1605,280],[578,172]].entries()){
-  assert.deepEqual([...story.target()],[x,y]);
+ for(const [i,[x,y]] of [...story.flowerPath].reverse().entries()){
+  p.x=x;p.y=y;assert.deepEqual([...story.target()],[x,y]);
   p.x=x;p.y=y-30;world.StoryDialogue={open(q,mode){assert.equal(mode,'guide')}};story.talk();assert.equal(p.story.count,i);
   p.y=y;story.talk();p.story=JSON.parse(JSON.stringify(p.story));story.restore();story.arrive();
-  assert.equal(art.picked(p.story),i+1);assert.equal(p.story.count,i+1);
+  assert.equal(p.story.flowers[i],4-i);story.talk();assert.equal(art.picked(p.story),i+1);assert.equal(p.story.count,i+1);
  }
  assert.equal(story.target(),null);assert.equal(story.marker(),1000);assert.equal(story.soloLabel(),'1층 냇가에서 별꽃 엮기');
  p.x=story.marker();p.y=574;world.StoryDialogue={open(q,mode,done){assert.equal(mode,'report');done()}};
@@ -86,4 +86,36 @@ test('brook decode after leaving is silent, and distance, mute and repeat visits
  tick(true,220);tick(true,855);assert.ok(levels[1]>levels[0]);
  tick(false);tick(false);tick(true);tick(false);
  assert.deepEqual([downloads,starts,stops],[1,2,2]);
+});
+
+test('a count-only save retains its pickups, and a different bloom can be picked next',()=>{
+ const {story,world:{p}}=forest();
+ story.accept();p.story.count=2;story.restore();
+ [p.x,p.y]=story.flowerPath[4];story.talk();
+ assert.deepEqual([...p.story.flowers],[0,1,4]);assert.equal(p.story.count,3);
+});
+test('normal jumps reach the summit, with rounded world offset and slower sky movement',()=>{
+ const {story,world,map,art}=forest(),p=world.p;
+for(const fps of [30,60,120]){
+ const floor=[{x:0,y:574,w:1930},...map.platforms],seen=new Set([floor[0]]);
+ for(const a of seen)for(let start=a.x+5;start<a.x+a.w;start+=10)for(const d of [-1,0,1]){
+  let x=start,y=a.y,v=-650;
+  for(let i=0;i<=fps;i++){
+   const old=y;x+=260*d/fps;v+=1550/fps;y+=v/fps;
+   const b=floor.filter(b=>x>b.x-12&&x<b.x+b.w+12&&old<=b.y+1&&y>=b.y&&v>=0).sort((a,b)=>a.y-b.y)[0];
+   if(b){seen.add(b);break}
+  }
+ }
+ assert.equal(seen.size,floor.length);
+ for(const [x,y] of story.flowerPath)assert([...seen].some(b=>b.y===y&&x>=b.x&&x<=b.x+b.w));
+ }
+ const sky=[],g=new Proxy({drawImage(im,x,y){if(im===art.images()[3])sky.push(y)},
+  createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})});
+ for(const img of art.images())img.naturalWidth=1;
+ for(let i=0;i<=240;i++){
+  p.y=574-Math.min(1120,i*5);art.draw(g,0,1280,i/60,p.story);
+  assert(p.y+art.lift()>=184&&p.y+art.lift()<=596);
+ }
+ assert(art.lift()>850);assert(sky.at(-1)-sky[0]<art.lift());
+ art.enter();assert.equal(art.lift(),0);
 });

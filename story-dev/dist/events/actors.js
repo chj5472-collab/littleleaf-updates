@@ -18,6 +18,15 @@ const StoryActors=(()=>{
   const phase=travel*Math.PI/(running?66:39),lift=moving?Math.abs(Math.sin(phase)):0;
   const h=name==='로빈'?117:122;
   ctx.save();ctx.globalAlpha*=opacity;
+  if(name==='엘리나'&&MAPS[p.map].storyId==='fire'){
+   const fallen=StoryField.elina(true);
+   if(fallen.naturalWidth){
+    ellipse(ctx,x,GROUND-1,67,6,'#26151d88');
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(fallen,x-75,GROUND-46,150,50);
+   }
+   ctx.restore();return;
+  }
   const scale=MAPS[p.map].interior?.actorScale??1;
   if(scale!==1){
    ctx.translate(x,GROUND);ctx.scale(scale,scale);ctx.translate(-x,-GROUND);

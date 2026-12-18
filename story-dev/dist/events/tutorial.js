@@ -99,8 +99,7 @@ const StoryTutorial=(()=>{
   if(target){
    const [x,y]=target,dx=x-p.x,high=p.y-y>64,near=Math.abs(dx)<95&&(q.id==='flower'?Math.abs(p.y-y)<=1&&Math.abs(p.vy||0)<=1:Math.abs(p.y-y)<64);
    if(q.id==='flower'&&!near){
-    const step=floorRoute(x,y,(a.count+1)+'층 별꽃');
-    if(step)return step;
+    return ['talk','별꽃 가까이에서 따기',null,null,progress];
    }
    if(high&&Math.abs(dx)<95)return ['jump','발판 위로 점프',x,y-109,progress];
    const verb=({farm:'당근 뽑기',fruit:'열매 따기',flower:'별꽃 따기',avoid:'깃발 확인'})[q.id]||q.goal+' 살펴보기';
@@ -125,7 +124,7 @@ const StoryTutorial=(()=>{
   // Same camera rounding as draw(). Switch anchors on this frame, with no interpolation.
   const cx=(onPortal?x:p.x)-left;
   const scale=MAPS[p.map]?.interior?.actorScale??1;
-  const cy=onPortal?y-(scale>1?100:0):p.y-124*fieldArtScale.player*scale-55;
+  const cy=(MAPS[p.map].groveArt?.lift()??0)+(onPortal?y-(scale>1?100:0):p.y-124*fieldArtScale.player*scale-55);
   const angle=onPortal?0:Math.abs(dx)>28?-Math.sign(dx)*Math.PI/2:
     (y!=null&&y<p.y-175?Math.PI:0);
   ctx.save();

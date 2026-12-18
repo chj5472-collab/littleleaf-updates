@@ -10,11 +10,11 @@ const StoryField=(()=>{
   }
   return sprites.get(path);
  }
- const elina=()=>image('npcs/elina');
+ const elina=(fallen=false)=>image(fallen?'npcs/elina-fallen':'npcs/elina');
  function images(map){
   const assets=[];
   if(map.shop&&!map.villageArt)assets.push(image('shops/'+map.shop.target));
-  if(['village','flowers','fire'].includes(map.storyId))assets.push(elina());
+  if(['village','flowers','fire'].includes(map.storyId))assets.push(elina(map.storyId==='fire'));
   // Mia can hand off to Duncan without re-entering the village.
   if(map.storyId==='village')assets.push(image('npcs/duncan'));
   return assets;

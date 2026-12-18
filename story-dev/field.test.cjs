@@ -260,3 +260,15 @@ test('the forge does not trade without Duncan even while passing the shop with b
  story.toggle();assert.equal(story.shopAt(),null);
  story.toggle();assert.equal(story.shopAt().target,'duncan');
 });
+
+test('only the burning village replaces Elina with the fallen sprite and keeps her pose fixed',()=>{
+ const {world,enter,actors,fieldArt,frames}=fieldScene();
+ enter('fire','farewell');
+ const images=fieldArt.images(world.MAPS[world.p.map]);
+ assert(images.some(i=>i.file.endsWith('/elina-fallen.webp')));
+ for(const dir of [-1,1])actors.sprite('엘리나',480,dir);
+ assert.deepEqual(frames[0],['assets/story/npcs/elina-fallen.webp',405,528,150,50]);
+ assert.deepEqual(frames[1],frames[0]);
+ enter('flowers','flower');actors.sprite('엘리나',480,-1);
+ assert(frames[2][0].endsWith('/elina.webp'));
+});

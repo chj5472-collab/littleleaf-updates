@@ -347,8 +347,7 @@ test('all five flowers are supported, final weave requires the bank, Robin calls
  }},StoryEvents:{play(list){steps=list;return Promise.resolve('complete')}}});
  c.StoryActors=vm.runInContext(fs.readFileSync(__dirname+'/dist/events/actors.js','utf8')+';StoryActors',c);
  for(let i=0;i<5;i++){
-  const [x,y]=s.target();
-  assert.equal(y,[574,482,379,280,172][i]);
+  const [x,y]=s.flowerPath[i];
   if(i)assert(ledges.some(b=>b.y===y&&x>b.x&&x<b.x+b.w));
   c.p.x=x;c.p.y=y;s.talk();c.reload();
  }
@@ -398,25 +397,15 @@ test('after reporting a hunt, further training still drops loot once per actual 
  assert.equal(c.p.coins,before+2);assert.equal(c.p.gear.inventory.length,1);
 });
 
-test('follow the grove keys from the bank through all five flowers, including reloads',()=>{
+test('grove accepts any flower without prescribing a route, even after reloading',()=>{
  const c=game(),s=c.s,frame=tutorial(c),p=c.p;
  Object.assign(c.bindings,{jump:'W',left:'A',right:'D',dropThrough:'S',talk:'E'});
- s.jump('flower');s.accept();p.x=480;p.vy=0;
- const floor=c.MAPS[p.map].platforms;
- for(let n=0;n<1500&&p.story.count<5;n++){
-  const [key,label]=frame(),dir=key==='A'||label==='왼쪽으로 점프'?-1:key==='D'||label==='오른쪽으로 점프'?1:0;
-  if(key==='E'){
-   assert.equal(label,'별꽃 따기');s.talk();
-   p.story=JSON.parse(JSON.stringify(p.story));s.restore();s.arrive();continue;
-  }
-  if(key==='W')p.vy=-650;
-  if(key==='S'){p.y+=2;p.vy=110}
-  for(let k=0;k<90;k++){
-   const old=p.y;p.x+=dir*260/60;p.vy+=1550/60;p.y+=p.vy/60;
-   let land=574;
-   for(const b of floor)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)land=Math.min(land,b.y);
-   if(p.y>=land){p.y=land;p.vy=0;break}
-  }
+ s.jump('flower');s.accept();p.x=800;p.y=574;p.vy=0;
+ assert.deepEqual(frame(),['E','별꽃 가까이에서 따기']);
+ for(const i of [2,0,4,1,3]){
+  [p.x,p.y]=s.flowerPath[i];
+  assert.deepEqual(frame(),['E','별꽃 따기']);s.talk();
+  p.story=JSON.parse(JSON.stringify(p.story));s.restore();s.arrive();
  }
  assert.equal(p.story.count,5,JSON.stringify([p.x,p.y,frame()]));
  assert.deepEqual(frame(),['S','1층 냇가로 내려가기']);

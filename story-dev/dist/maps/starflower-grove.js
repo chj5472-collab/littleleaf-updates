@@ -8,7 +8,7 @@ const StarflowerGrove=(()=>{
  const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)');
  let textures,lastState,lastTime=0,lastCount=0,petals=[];
  function images(){
-  if(!textures)textures=['grove','botany','boughs'].map(name=>{
+  if(!textures)textures=['grove','botany','boughs','canopy'].map(name=>{
    const img=new Image();
    img.src=name==='boughs'?'assets/story/wind-forest/boughs.webp':'assets/story/starflower/'+name+'.webp';
    return img;
@@ -151,14 +151,15 @@ const StarflowerGrove=(()=>{
   const n=picked(a),active=a?.id==='flower'&&a.status==='active';
   if(lastState!==a||n<lastCount||t-lastTime>1.5||t<lastTime)petals=[];
   else if(active&&n===lastCount+1){
-   if(!reduced)petals.push({i:n-1,start:t});
+   if(!reduced)petals.push({i:a.flowers?.[n-1]??n-1,start:t});
    chime(n);
   }
   lastState=a;lastTime=t;lastCount=n;
   const clock=reduced?0:t;
   for(let i=0;i<Story.flowerPath.length;i++){
    if(Story.flowerPath[i][0]<view-58||Story.flowerPath[i][0]>view+width+58)continue;
-   patch(g,i,clock,i<n,active&&i===n);
+   const cut=a?.id==='flower'&&a.flowers?a.flowers.includes(i):i<n;
+   patch(g,i,clock,cut,active&&!cut);
   }
   for(let k=petals.length-1;k>=0;k--){
    const {i,start}=petals[k],u=(t-start)/.78;
@@ -181,17 +182,49 @@ const StarflowerGrove=(()=>{
    gleam(g,29,-9,5+3*sin(clock*3));g.restore();
   }
  }
+ // Follow landings, leaving room above the player for the next jump.
+ let offset=0,previous=null,goal=0,edge;
+ const lift=()=>round(offset);
+ function enter(){previous=null;offset=goal=0;petals=[];lastState=null}
+ function follow(t){
+  const y=p.y;
+  const dt=previous==null?0:min(.08,max(0,t-previous));
+  if(!p.vy||previous==null)goal=390-y;
+  else goal=max(244-y,min(518-y,goal));
+  goal=max(0,min(920,goal));
+  offset=previous==null?goal:offset+(goal-offset)*(1-Math.exp(-10*dt));
+  offset=min(920,max(0,184-y,min(596-y,offset)));
+  previous=t;
+ }
+ function backdrop(g,view,width,dy){
+  // Only the top strip of the lower plate needs a feathered edge.
+  if(!edge&&typeof document!=='undefined'){
+   edge=document.createElement('canvas');edge.width=1930;edge.height=96;
+   const c=edge.getContext('2d'),fade=c.createLinearGradient(0,0,0,96);
+   c.drawImage(textures[0],0,0);
+   fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');
+   c.globalCompositeOperation='destination-in';c.fillStyle=fade;c.fillRect(0,0,1930,96);
+  }
+  g.drawImage(textures[3],-round(view*.55)-round((1930-width)*.225),round(-735+dy*.78),1930,965);
+  if(dy>=720)return;
+  if(edge)g.drawImage(edge,view,0,width,96,0,dy,width,96);
+  const top=edge?96:0;
+  g.drawImage(textures[0],view,top,width,720-top,0,dy+top,width,720-top);
+ }
  function draw(g,view,width,t,a){
   if(images().some(img=>!img.naturalWidth))return false;
   const reduced=!!reduce.matches,clock=reduced?0:t;
   g.save();g.imageSmoothingEnabled=false;
-  g.drawImage(textures[0],view,0,width,720,0,0,width,720);
-  g.translate(-view,0);
-  stream(g,clock);light(g,clock,view,width,!alarm(a));
+  follow(t);
+  const dy=lift();
+  backdrop(g,view,width,dy);
+  g.translate(-view,dy);
+  if(dy<430)stream(g,clock);
+  g.save();g.translate(0,-round(dy*.87));light(g,clock,view,width,!alarm(a));g.restore();
   g.imageSmoothingEnabled=true;
-  if(!alarm(a))butterflies(g,clock,view,width);
+  if(!alarm(a)&&dy<510)butterflies(g,clock,view,width);
   g.imageSmoothingEnabled=false;
-  for(const {x,y,w} of MAPS[p.map].platforms)if(x+w>=view&&x<=view+width)
+  for(const {x,y,w} of MAPS[p.map].platforms)if(x+w>=view&&x<=view+width&&y+dy>-65&&y+dy<740)
    if(w>310)g.drawImage(textures[2],2,2,308,63,x-2,y-18,w+4,63);
    else g.drawImage(textures[2],318,2,308,54,x-2,y-13,w+4,54);
   g.imageSmoothingEnabled=true;
@@ -258,5 +291,5 @@ const StarflowerGrove=(()=>{
    tone.connect(v);v.connect(out);tone.start(now);tone.stop(now+.78);
   }
  }
- return Object.freeze({images,picked,draw,mark,shadow,sign,ambience});
+ return Object.freeze({images,picked,draw,mark,shadow,sign,ambience,enter,lift});
 })();

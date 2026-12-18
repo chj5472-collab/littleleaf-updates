@@ -54,14 +54,31 @@ const Story=(()=>{
   const {hp,touch}=q.id==='watch'?{hp:80,touch:7}:encounters[q.id];
   Object.assign(m,{level:q.lv,hp,maxHP:hp,touch,xp:0});
  }
- const flowerPath=[[1580,574],[398,482],[1110,379],[1605,280],[578,172]];
+ const flowerPath=[[1580,574],[398,482],[1605,280],[462,-136],[1470,-546]];
+ // Old saves stored the first N flowers. New saves keep their pickup order.
+ function blooms(a){
+  return a.flowers??Array.from({length:a.count},(_,i)=>i)
+ }
+ function closestBloom(a){
+  const cut=blooms(a);
+  let nearest=-1,best=Infinity;
+  flowerPath.forEach(([x,y],i)=>{
+   if(cut.includes(i))return;
+   const d=(p.x-x)**2+4*(p.y-y)**2;
+   if(d<best){best=d;nearest=i}
+  });
+  return nearest
+ };
  const ledges=rows=>rows.map(([x,y,w])=>({x,y,w}));
  function terrainFor(id,width){
   // Cross the brook in alternating directions. All gaps are within a walking jump.
   if(id==='flowers')return ledges([
    [1270,472,352],[938,492,241],[565,468,290],[240,482,260],
    [350,375,332],[767,392,189],[1040,379,296],
-   [1384,280,353],[984,262,314],[699,252,205],[413,172,320]
+   [1384,280,353],[984,262,314],[699,252,205],[413,172,320],
+   [784,72,222],[1070,-31,270],[1398,-134,276],
+   [722,-128,278],[300,-136,350],[472,-239,248],
+   [770,-339,260],[1092,-443,277],[1320,-546,305]
   ]);
   if(id==='hill')return ledges([[631,457,285],[965,363,270]]);
   if(!['wind','training','mushroom','crystal'].includes(id))return [];
@@ -254,6 +271,7 @@ const Story=(()=>{
   }
   npcX=null;showNpc=true;
   if(here()){
+   MAPS[p.map].groveArt?.enter();
    MAPS[p.map].villageArt?.enter?.();
    MAPS[p.map].leafField?.enter();
    populate();StoryPrologue.arrive();
@@ -367,7 +385,7 @@ const Story=(()=>{
  function target(){
   let a=get(),q=current();
   if(!match()||a.status!=='active'||a.count>=q.total||lesson()||['처치','돌','물약'].includes(q.goal))return null;
-  if(q.id==='flower')return [...flowerPath[a.count]];
+  if(q.id==='flower')return flowerPath[closestBloom(a)]?.slice()??null;
   return ['깃발','열매'].includes(q.goal)?[758,457]:[690+a.count*177,GROUND]
  }
  function progress(xp=0){
@@ -541,7 +559,7 @@ const Story=(()=>{
    case 'stat':return '숨이 차면 칼끝이 흔들린단다.\n지금 얼마나 더 휘두를 수 있을지 가늠해 봐라.';
    case 'avoid':return '깃발 아래에서 뛰어 발판 위에 올라가거라.\n깃대에 손이 닿을 때까지 다가가 보렴.';
    case 'boss':return '바닥이 붉어지면 옆으로 피해라.\n푸른 충격파는 뛰어넘는 거다.';
-   case 'flower':return '@이제 '+left+'송이 남았네. '+(a.count+1)+'층 '+(flowerPath[a.count][0]<1000?'왼쪽':'오른쪽')+'에 한 송이가 보여.';
+   case 'flower':return '@이제 '+left+'송이 남았네. 나뭇가지 위에도 피어 있을까?';
    case 'rage':return '@아직 '+left+'마리나 남았어…';
    case 'ash':return '@저 검은 잎… 조금 더 가까이 가 보자.';
    default:return instruction();
@@ -554,6 +572,7 @@ const Story=(()=>{
   const pt=target();
   if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){
    if(get().id==='flower'&&(Math.abs(p.y-pt[1])>1||Math.abs(p.vy||0)>1))return hint('발판에 내려선 뒤 별꽃을 따세요.');
+   if(get().id==='flower')get().flowers=[...blooms(get()),closestBloom(get())];
    progress();return
   }
   const npc=marker();
@@ -592,7 +611,7 @@ const Story=(()=>{
    const action=soloLabel()||q.npc+(a.status==='ready'?' 만나기':'에게 보고');
    return action+' · '+control('talk');
   }
-  if(q.id==='flower')return (a.count+1)+'층 '+(flowerPath[a.count][0]<1000?'왼쪽':'오른쪽')+' 별꽃 따기 · '+control('talk')+'  '+a.count+' / '+q.total;
+  if(q.id==='flower')return '숲과 나무 위에서 별꽃 따기 · '+control('talk')+'  '+a.count+' / '+q.total;
   const key=q.goal==='돌'?'rock':q.goal==='처치'?'basic':'talk';
   return (q.id==='farm'?'당근 뽑기':objective(q))+' · '+control(key)+'  '+a.count+' / '+q.total;
  }
@@ -701,7 +720,7 @@ const Story=(()=>{
    StoryActors.sprite(q.npc,x,p.x<x?-1:1);
    if(!StoryDialogue.active()&&!StoryEvents.active()){
    ctx.save();
-   ctx.translate(0,-Math.round(122*((interior?.actorScale??1)-1)));
+   ctx.translate(0,fire?55:-Math.round(122*((interior?.actorScale??1)-1)));
    const ready=get().status==='ready',report=get().status==='active'&&get().count>=q.total;
    const mark=ready?'!':report?'✓':'?';
    const tint=ready?'#ffe451':report?'#89ffad':'#a9deff';
@@ -716,7 +735,12 @@ const Story=(()=>{
    round(ctx,x-width/2,GROUND-162,width,31,9,'#142d30f2');text(ctx,label,x,GROUND-141,16,tint);ctx.restore()}
   }
   let pt=target();
-  if(pt&&ruinsArt)ruinsArt.mark(ctx,pt[0],pt[1]);
+  if(pt&&groveArt){
+   const cut=blooms(get());
+   flowerPath.forEach(([x,y],i)=>{
+    if(!cut.includes(i)&&x>cam-40&&x<cam+W+40&&(Math.abs(p.x-x)>56||Math.abs(p.y-y)>128))groveArt.mark(ctx,x,y,time)
+   });
+  }else if(pt&&ruinsArt)ruinsArt.mark(ctx,pt[0],pt[1]);
   else if(pt&&field)field.mark(ctx,pt[0],pt[1],time);
   else if(pt){let [x,y]=pt;if(current().id==='flower'){
    const cy=y-27+Math.sin(time*4)*3;
@@ -733,7 +757,7 @@ const Story=(()=>{
  }
  function debug(){
   if(!Story.lines)return;
-  ctx.save();ctx.translate(-Math.floor(cam/2)*2,0);ctx.strokeStyle='#64ffce';ctx.lineWidth=3;
+  ctx.save();ctx.translate(-Math.floor(cam/2)*2,MAPS[p.map].groveArt?.lift()??0);ctx.strokeStyle='#64ffce';ctx.lineWidth=3;
   for(let b of [...platforms,{x:0,y:GROUND,w:WORLD}])ctx.strokeRect(b.x,b.y,b.w,4);
   ctx.strokeStyle='#ffed78';ctx.strokeRect(p.x-18,p.y-100,36,100);
   if(marker()!=null)ctx.strokeRect(marker()-134,GROUND-110,268,110);
