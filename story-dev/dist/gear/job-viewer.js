@@ -122,7 +122,35 @@
   }catch{fitted='';summary.textContent='모자를 불러오지 못했어요.'}
   render();
  }
- hatMenu.onchange=inspectHats;
+ const costumes=document.createElement('label'),styles=document.createElement('select');
+ const wear=document.createElement('button');
+ costumes.style.flex='1 0 100%';wear.style.flex='0 0 auto';styles.setAttribute('aria-label','전사 세트');
+ costumes.append('전사 세트 ',styles,wear);styles.add(new Option('기본 외형',''));
+ wear.textContent='시험 해제';wear.type='button';
+ $('warrior-menu').after(costumes);
+ const loadSets=document.createElement('script');
+ loadSets.src='warrior-sets.js';
+ loadSets.onload=async()=>{
+  try{
+   await window.LeafWarriorSets.ready;
+   for(const [key,name] of window.LeafWarriorSets.sets)styles.add(new Option(name,key));
+  }catch{styles.disabled=true;wear.textContent='로드 실패'}
+ };
+ loadSets.onerror=()=>{styles.disabled=true;wear.textContent='로드 실패'};
+ document.head.append(loadSets);
+ styles.onchange=()=>{
+  view.value='original';hatMenu.value='';wear.textContent=styles.value?'필드 시험':'시험 해제';
+  inspectHats();
+ };
+ wear.onclick=async()=>{
+  wear.disabled=true;
+  try{
+   const id=styles.value,ok=await window.parent.LeafWarriorWear?.show(id||null);
+   wear.textContent=ok?(id?'필드 적용됨':'해제됨'):'1차 전사 필요';
+  }catch{wear.textContent='연결 실패'}
+  finally{wear.disabled=false}
+ };
+ hatMenu.onchange=()=>{if(hatMenu.value){styles.value='';wear.textContent='시험 해제'}inspectHats()};
  function render(){
   if(!clips.length)return;
   const dir=pressed($('mirror'))?-1:1,guide=pressed($('guides'));
@@ -149,7 +177,18 @@
    const x=w/2,y=h*.91;
    const unit=scale/f.ref;
    const layers={body:{image}};
-   if(split&&mode==='joined'){
+   if(split&&job==='warrior'&&styles.value&&mode==='original'){
+    const api=window.LeafWarriorSets;
+    if(clip.style!==styles.value){
+     clip.costumes=new Map();
+     clip.style=styles.value;
+    }
+    if(!clip.costumes.has(frame)){
+     if(clip.costumes.size>=4)clip.costumes.delete(clip.costumes.keys().next().value);
+     clip.costumes.set(frame,api.render(image,split,frame,api.outfit(styles.value)));
+    }
+    layers.body=clip.costumes.get(frame);
+   }else if(split&&mode==='joined'){
     if(clip.assembled?.k!==frame)clip.assembled={k:frame,layers:parts.split(image,split,frame)};
     Object.assign(layers,clip.assembled.layers);
    }else if(split&&mode!=='original'&&mode!=='joints'){
@@ -269,7 +308,7 @@
  }
  function chooseJob(id){
   if(job!==id){wardrobe?.controller.abort();wardrobe=null;view.value='original'}
-  job=id;parts=profiles[id];$('warrior-menu').hidden=!parts;
+  costumes.hidden=id!=='warrior';job=id;parts=profiles[id];$('warrior-menu').hidden=!parts;
   if(parts){
    $('parts-title').textContent=jobs[id]+' 외형';
    const labels=job==='fighter'?{cloth:'수련복 해제',hidden:'손 장비 숨김',gloves:'소매 끝 · 손목',pants:'하의'}:
@@ -302,7 +341,7 @@
   const b=$(id);b.onclick=()=>{b.setAttribute('aria-pressed',String(!pressed(b)));render()};
  }
  kit.onchange=chooseKit;motion.onchange=change;
- view.onchange=inspectHats;
+ view.onchange=()=>{if(view.value!=='original'){styles.value='';wear.textContent='시험 해제'}inspectHats()};
  new ResizeObserver(render).observe($('pair'));
  // Full verification is explicit, sequential and cancellable. Keep no decoded inspection atlas.
  $('check').onclick=async()=>{
