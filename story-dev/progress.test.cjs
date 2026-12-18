@@ -208,7 +208,7 @@ test('legacy practice needs manual equip, receipts only backfill once',()=>{
 test('full bag retries and unsupported gear is preserved',()=>{
  const c=game();c.s.jump('knife');c.p.gear={version:2,inventory:[]};
  c.s.accept(true);assert.equal(c.p.gear.version,2);assert.equal(c.p.story.status,'ready');
- c.p.gear={version:1,inventory:Array.from({length:14},(_,i)=>({uid:String(i),itemId:'cotton_gloves'}))};
+ c.p.gear={version:1,inventory:Array.from({length:50},(_,i)=>({uid:String(i),itemId:'cotton_gloves'}))};
  c.s.accept(true);assert.equal(c.p.story.status,'ready');assert(!c.p.gear.claimed['story.knife']);
  c.p.gear.inventory.pop();c.s.accept(true);assert.equal(c.p.story.status,'active');assert(c.p.story.knifeUid);
 });

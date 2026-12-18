@@ -236,23 +236,40 @@ window.LeafGearUI=(()=>{
   return rows.find(r=>r.key===selection.key);
  }
  // Only the bag uses owned instances. A sold item can still appear in the collection.
- function inventorySlots(list){
-  const record=owner(),host=p.job?null:bound(),grid=el('div','ll-bag');
-  grid.setAttribute('role','group');grid.setAttribute('aria-label','보유 장비');
-  function add(icon,name,worn,action){
+ const capacity=typeof StoryLedger==='undefined'?50:StoryLedger.capacity;
+ function inventorySlots(list,scroll){
+  const tab=inventoryTab;
+  const rows=tab==='장비'?[]:Array.from(list.querySelectorAll('.gear-row'));
+  list.replaceChildren();
+  const record=owner(),host=p.job||tab!=='장비'?null:bound(),grid=el('div','ll-bag');
+  grid.setAttribute('role','group');grid.setAttribute('aria-label',tab+' 보관함');grid.dataset.tab=tab;grid.tabIndex=0;
+  function add(icon,name,worn,action,quantity){
    const index=grid.children.length;
    const cell=btn('',event=>{
-    if(!same(record)||menuOpen!=='inventory'||inventoryTab!=='장비'||!cell.isConnected||
+    if(!same(record)||menuOpen!=='inventory'||inventoryTab!==tab||!cell.isConnected||
        event?.detail>1||!action)return;
     action();
-    document.getElementById('inventoryDetails').querySelectorAll('.ll-cell')[index]?.focus();
+    if(menuOpen==='inventory')document.getElementById('inventoryDetails').querySelectorAll('.ll-cell')[index]?.focus({preventScroll:true});
    },'ll-cell');
    cell.title=name+' · '+(worn?'착용 중 · ':'')+(action?(worn?'해제':'착용'):training()?'장비창에서 단검 수업 진행':'조회 전용');
+   if(quantity!=null){
+    cell.title=name+' · '+quantity+'개'+(action?' · 사용':'');
+    cell.append(el('span','ll-quantity',quantity.toLocaleString('ko-KR')));
+   }
    cell.setAttribute('aria-label',cell.title);
    pressed(cell,worn);cell.setAttribute('aria-disabled',String(!action));
    cell.append(icon);grid.append(cell);
   }
-  if(p.job){
+  if(tab!=='장비'){
+   // Keep the native icons and potion action, including the lesson checks.
+   const counts=tab==='소비'?[p.potions]:[...(p.kingTokens?[p.kingTokens]:[]),...Object.values(p.loot||{})];
+   rows.forEach((row,i)=>{
+    if(!(counts[i]>0))return;
+    const use=row.querySelector('.leaf-action');
+    add(row.children[0],row.querySelector('h3').textContent,false,
+     use&&!use.disabled?()=>use.onclick():null,counts[i]);
+   });
+  }else if(p.job){
    for(const [id,item] of Object.entries(currentWeapons())){
     const worn=p.equipment?.weapon===id;
     add(gearIcon(id),item.name+' · '+gearStats(item),worn,()=>changeEquipment('weapon',worn?null:id));
@@ -266,11 +283,11 @@ window.LeafGearUI=(()=>{
    }
   }
   const count=grid.children.length;
-  for(let i=count;i<14;i++){
+  for(let i=count;i<capacity;i++){
    const empty=el('span','ll-free');empty.setAttribute('aria-hidden','true');grid.append(empty);
   }
-  if(count<=14)grid.append(el('span','ll-count',count+' / 14'));
-  list.append(grid);
+  if(count<=capacity)grid.append(el('span','ll-count',count+' / '+capacity));
+  list.append(grid);grid.scrollTop=scroll;
  }
  // Detailed comparison belongs to the collection and shops.
  function browse(mode,root){
@@ -294,7 +311,7 @@ window.LeafGearUI=(()=>{
   left.append(head(gallery?23:22,title,gallery?book.size+' / '+ids.length:coins.toLocaleString('ko-KR')+' 코인'));
   if(shop){
    const waiting=p.gear?.inventory?.filter?.(x=>x?.pending).length||0;
-   left.append(el('small','','가방 '+bag.length+' / 14'+(waiting?' · 판매 시 대기 장비 '+waiting+'개부터 수령':'')));
+   left.append(el('small','','가방 '+bag.length+' / '+capacity+(waiting?' · 판매 시 대기 장비 '+waiting+'개부터 수령':'')));
   }
   const grid=el('div',gallery?'ll-grid ll-book':'ll-grid');
   for(const row of rows){
@@ -349,7 +366,7 @@ window.LeafGearUI=(()=>{
     const quoted=price(i);
     if(quoted!=null){
      const buy=btn('구매',()=>request(host,'buy',{shop:mode,itemId:ids[i],quoted}));
-     buy.disabled=coins<quoted||bag.length>=14;controls.append(buy);
+     buy.disabled=coins<quoted||bag.length>=capacity;controls.append(buy);
     }
     for(const owned of bag.filter(x=>x.i===i&&!x.worn&&x.uid!==p.story?.knifeUid)){
      const amount=host.price('sell',mode,ids[i]);
@@ -370,21 +387,30 @@ window.LeafGearUI=(()=>{
   originalCharacter(...args);
   if(menuOpen==='character')character(document.getElementById('characterDetails'));
  };
+ let previousTab='장비';
+ const bookButton=btn('장비 도감',()=>{
+  if(menuOpen!=='inventory')return;
+  if(inventoryTab==='도감')inventoryTab=previousTab;
+  else{previousTab=inventoryTab;inventoryTab='도감'}
+  refreshInventory();
+  if(inventoryTab==='도감')document.getElementById('inventoryDetails').querySelector('.ll-cell')?.focus();
+  else bookButton.focus();
+ },'ll-book-button');
  refreshInventory=function(...args){
-  originalInventory(...args);
   const root=document.getElementById('inventoryDetails');
+  const old=root?.querySelector('.ll-bag');
+  const scroll=old?.dataset.tab===inventoryTab?old.scrollTop:0;
+  originalInventory(...args);
   if(menuOpen!=='inventory'||!root)return;
-  const tabs=root.querySelector('.skill-tabs'),list=root.querySelector('.inventory-list');
-  const book=inventoryTab==='도감';
-  if(!tabs||!list)return;
-  const button=btn('장비 도감',()=>{
-   inventoryTab='도감';refreshInventory();
-   root.querySelector('.skill-tab.active')?.focus();
-  },'skill-tab'+(book?' active':''));
-  pressed(button,book);tabs.append(button);
-  if(!book&&inventoryTab!=='장비')return;
-  list.replaceChildren();list.classList.add('ll-list');
-  if(book)browse('book',list);else inventorySlots(list);
+  const list=root.querySelector('.inventory-list'),book=inventoryTab==='도감';
+  const footer=document.getElementById('inventoryPanel').querySelector('.inventory-footer');
+  if(!list||!footer)return;
+  if(bookButton.parentNode!==footer)footer.prepend(bookButton);
+  bookButton.textContent=book?'가방으로':'장비 도감';
+  pressed(bookButton,book);
+  list.classList.add('ll-list');
+  if(book){list.replaceChildren();browse('book',list)}
+  else inventorySlots(list,scroll);
  };
  function available(){
   if(!started||menuOpen||p.job||window.leafLoading||Story.paused||StoryEvents.active()||

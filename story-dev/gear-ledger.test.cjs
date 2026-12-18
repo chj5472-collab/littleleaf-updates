@@ -69,3 +69,13 @@ test('installed attack formula and movement use worn stats once, including the j
  c.action=null;c.p.job='mage';close(run('basicPower()'),12*1.5*1.02);close(run(walk),260);
  c.activeCharacterSlot=null;close(run('basicPower()'),18);
 });
+test('a legacy full bag collects waiting items into the new space once on arrival',()=>{
+ const {ledger,E}=setup(),player={coins:22,story:{id:'hunt'}};
+ const model=E.create({slot:0,player,capacity:14});
+ for(let i=0;i<14;i++)model.receive('straw_hat');
+ for(let i=0;i<37;i++)model.receive('forest_cloak',true);
+ ledger.restore(player);ledger.resume(player,0);ledger.resume(player,0);
+ const b=ledger.inspect(player,0);
+ assert.equal(b.owned,50);assert.equal(b.pending,1);assert.equal(player.coins,22);
+ assert.equal(new Set(player.gear.inventory.map(i=>i.uid)).size,51);
+});

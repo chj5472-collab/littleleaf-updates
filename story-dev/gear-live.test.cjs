@@ -36,6 +36,8 @@ class Node {
 function setup(integrated=false){
  const body=new Node('body'),nodes={},keys={};
  const $=id=>{if(!nodes[id])body.append(nodes[id]=new Node('div'));return nodes[id]};
+ const footer=new Node('footer');footer.className='inventory-footer';
+ $('inventoryPanel').append(footer);
  const no=()=>false,noop=()=>{};
  const c=vm.createContext({$,document:{body,getElementById:$,createElement:t=>new Node(t),
    querySelectorAll:sel=>body.querySelectorAll(sel)},addEventListener:(e,fn)=>keys[e]=fn,AbortController,atob,Path2D:class{},
@@ -74,7 +76,7 @@ function setup(integrated=false){
   const button=root.all().find(n=>n.tag==='button'&&n.textContent===title);
   assert(button&&!button.disabled,title);return button.onclick();
  };
- return {c,run,click,body,keys,dialog,details:$('characterDetails'),bag:$('inventoryDetails')};
+ return {c,run,click,body,keys,dialog,footer,details:$('characterDetails'),bag:$('inventoryDetails')};
 }
 test('O shows the live stats and seven slots alongside the native practice buttons and never advances a quest while fitting',async()=>{
  const {c,details,click}=setup();
@@ -124,7 +126,7 @@ test('only the existing Duncan lesson button equips the granted UID, the seven a
  assert.match(bag.querySelector('.ll-cell')['aria-label'],/착용 중/);
  assert.equal(bag.querySelector('.ll-cell').children.length,1);
  assert.ok(bag.querySelector('.ll-cell .ll-icon'));
- assert.equal(bag.querySelectorAll('.ll-free').length,13);
+ assert.equal(bag.querySelectorAll('.ll-free').length,49);
  assert.equal(bag.querySelectorAll('.ll-item').length,0);
  c.menuOpen='character';c.refreshCharacter();assert.equal(details.querySelector('.ll-training'),undefined);
  click(details.querySelector('.leaf-practice'),'해제');
@@ -132,10 +134,10 @@ test('only the existing Duncan lesson button equips the granted UID, the seven a
  assert.equal(c.p.gear.claimed['story.knife'],true);
 });
 test('I shows real inventory and collection without claiming pending items or changing the potion lesson',async()=>{
- const {c,bag,click}=setup();c.menuOpen='inventory';c.refreshInventory();
- assert.equal(bag.querySelectorAll('.ll-free').length,14);
+ const {c,bag,footer,click}=setup();c.menuOpen='inventory';c.refreshInventory();
+ assert.equal(bag.querySelectorAll('.ll-free').length,50);
  assert.equal(bag.querySelectorAll('.ll-cell').length,0);
- click(bag,'장비 도감');assert.equal(bag.querySelectorAll('.ll-cell').length,21);
+ click(footer,'장비 도감');assert.equal(bag.querySelectorAll('.ll-cell').length,21);
  assert.equal(bag.querySelectorAll('.ll-book-group').length,3);
  const fang=bag.querySelectorAll('.ll-cell')[14];assert.equal(fang.title,'자수정 송곳니');
  fang.onclick();assert.match(bag.querySelector('.ll-source').textContent,/타락한 수정방울.*100%/);
@@ -150,14 +152,18 @@ test('I shows real inventory and collection without claiming pending items or ch
  assert.match(bag.querySelector('.ll-cell')['aria-label'],/착용 중/);
  assert.equal(bag.querySelector('.ll-cell').children.length,1);
  assert.ok(bag.querySelector('.ll-cell .ll-icon'));
- assert.equal(bag.querySelectorAll('.ll-free').length,13);
+ assert.equal(bag.querySelectorAll('.ll-free').length,49);
  assert.equal(bag.querySelectorAll('.ll-item').length,0);
- click(bag,'장비 도감');assert.equal(bag.querySelectorAll('.ll-locked').length,19);
+ click(footer,'장비 도감');assert.equal(bag.querySelectorAll('.ll-locked').length,19);
  assert.equal(JSON.stringify(c.p),before);
  c.p.story={id:'heal'};c.p.potions=1;
  click(bag,'장비');assert.ok(bag.querySelector('.leaf-focus'));
- click(bag,'소비');assert.equal(bag.querySelector('.leaf-action').textContent,'사용');
- click(bag,'기타');assert.ok(bag.querySelector('.inventory-empty'));
+ click(bag,'소비');assert.match(bag.querySelector('.ll-cell').title,/사용/);
+ assert.equal(bag.querySelectorAll('.ll-free').length,49);
+ click(bag,'기타');assert.equal(bag.querySelectorAll('.ll-free').length,50);
+ assert.equal(bag.querySelectorAll('.skill-tab').length,3);
+ assert.equal(footer.querySelectorAll('.ll-book-button').length,1);
+ click(footer,'장비 도감');click(footer,'가방으로');assert.equal(c.inventoryTab,'기타');
 });
 test('both real shop zones, remapped talk, quest priority, pause and touch prompt stay read-only',async()=>{
  const {c,dialog,body,keys,click}=setup(),prompt=body.querySelector('.ll-shop-prompt');
@@ -234,11 +240,11 @@ test('development host buys, equips, resells across counters, and isolates a sec
 });
 test('selling frees a full bag for a queued drop and preserves the catalog',()=>{
  const {c,click,dialog}=setup(true);
- const m=c.LeafEquipment.create({slot:0,player:c.p,capacity:14});
- for(let i=0;i<14;i++)m.receive('straw_hat');
+ const m=c.LeafEquipment.create({slot:0,player:c.p,capacity:50});
+ for(let i=0;i<50;i++)m.receive('straw_hat');
  m.receive('forest_cloak',true);c.ACTIONS.talk();
  dialog.querySelectorAll('.ll-cell')[1].onclick();click(dialog,'판매 +0 · 2 코인');
- assert.equal(c.p.coins,125);assert.equal(c.p.gear.inventory.length,14);
+ assert.equal(c.p.coins,125);assert.equal(c.p.gear.inventory.length,50);
  assert(c.p.gear.collection.includes('forest_cloak'));assert(!c.p.gear.inventory.some(i=>i.pending));
 });
 test('bag keeps duplicate UIDs separate, rejects old buttons and never shows waiting or sold gear',()=>{
@@ -251,7 +257,7 @@ test('bag keeps duplicate UIDs separate, rejects old buttons and never shows wai
  assert.equal(bag.querySelectorAll('.ll-cell')[1]['aria-pressed'],'true');
  const stale=bag.querySelector('.ll-cell');
  c.activeCharacterSlot=1;stale.onclick();assert.equal(c.p.gear.equipped.hat,second.uid);
- assert.equal(bag.querySelectorAll('.ll-free').length,12);
+ assert.equal(bag.querySelectorAll('.ll-free').length,48);
 });
 test('job gear uses granted weapon and armor icons with native equipment changes',()=>{
  const {c,bag}=setup(),calls=[];
@@ -263,4 +269,33 @@ test('job gear uses granted weapon and armor icons with native equipment changes
  assert.equal(bag.querySelectorAll('.gear-icon').length,2);
  cells[0].onclick();cells[1].onclick();
  assert.deepEqual(calls,[['weapon',null],['armor',true]]);
+});
+test('50th purchase persists, 51st is blocked and last-slot wear preserves scroll',()=>{
+ const {c,dialog,click,bag}=setup(true);
+ const m=c.LeafEquipment.create({slot:0,player:c.p,capacity:50});
+ for(let i=0;i<49;i++)m.receive('straw_hat');
+ c.ACTIONS.talk();click(dialog,'구매');
+ assert.equal(JSON.parse(c.saved).gear.inventory.length,50);
+ const buy=dialog.all().find(b=>b.textContent==='구매');
+ assert(buy.disabled);buy.onclick();assert.equal(c.p.coins,111);
+ click(dialog,'닫기');c.menuOpen='inventory';c.refreshInventory();
+ assert.equal(bag.querySelectorAll('.ll-free').length,0);
+ bag.querySelector('.ll-bag').scrollTop=122;
+ bag.querySelectorAll('.ll-cell')[49].onclick();
+ assert.equal(c.p.gear.equipped.blade,c.p.gear.inventory[49].uid);
+ assert.equal(bag.querySelector('.ll-bag').scrollTop,122);
+ click(bag,'기타');assert.equal(bag.querySelector('.ll-bag').scrollTop,0);
+});
+test('consumable and misc stacks keep counts and the native potion command',()=>{
+ const {c,bag,click}=setup(true);
+ c.KING_TOKEN_NAME='왕관';c.LOOT_ITEMS={gem:{name:'보석'}};
+ c.p.kingTokens=4;c.p.loot={gem:17};c.p.potions=3;c.potion=()=>c.p.potions--;
+ c.menuOpen='inventory';c.refreshInventory();click(bag,'기타');
+ assert.equal(bag.querySelectorAll('.ll-free').length,48);
+ assert.deepEqual(bag.querySelectorAll('.ll-quantity').map(x=>x.textContent),['4','17']);
+ click(bag,'소비');assert.equal(bag.querySelector('.ll-quantity').textContent,'3');
+ bag.querySelector('.ll-cell').onclick();assert.equal(c.p.potions,2);assert.equal(c.menuOpen,null);
+ c.menuOpen='inventory';c.p.hp=c.p.mp=100;c.refreshInventory();
+ bag.querySelector('.ll-cell').onclick();assert.equal(c.p.potions,2);
+ c.p.potions=0;c.refreshInventory();assert.equal(bag.querySelectorAll('.ll-free').length,50);
 });

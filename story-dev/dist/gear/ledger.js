@@ -19,6 +19,7 @@ const StoryLedger=(()=>{
   const clean=normalized(player.gear);
   if(clean)player.gear=clean;
  }
+ const capacity=50;
  const prices=[12,5,8,8,6,6,9,48,10,16,16,24,24,18];
  const drops=[
   ['farm','grass','grass_slime',1,false,.05,1,2,'straw_hat'],
@@ -36,7 +37,7 @@ const StoryLedger=(()=>{
   const last=sessions.get(player);
   if(last?.gear===player.gear&&last?.slot===slot)return last;
   if(player.gear!=null&&!normalized(player.gear))return null;
-  const model=E.create({player,slot,stats,capacity:14,trial:false,drops});
+  const model=E.create({player,slot,stats,capacity,trial:false,drops});
   const value={slot,gear:player.gear,model,link:createStoryEquipmentLink(model)};
   if(player.story?.knifeUid&&!player.story.count)model.protectLesson(player.story.knifeUid);
   sessions.set(player,value);
@@ -58,6 +59,9 @@ const StoryLedger=(()=>{
  }
  function resume(player,slot){
   const a=player.story;
+  // A save from the smaller bag can already have equipment waiting.
+  if(Array.isArray(player.gear?.inventory)&&player.gear.inventory.some(i=>i?.pending))
+   session(player,slot)?.model.collectPending();
   if(a.id!=='knife')sessions.get(player)?.model.protectLesson(null);
   if(a.id==='knife'&&a.status==='active'){
    const error=beginKnife(player,slot);
@@ -162,5 +166,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({restore,inspect,report,bonus,connect,defeat,beginKnife,resume,wear});
+ return Object.freeze({capacity,restore,inspect,report,bonus,connect,defeat,beginKnife,resume,wear});
 })();

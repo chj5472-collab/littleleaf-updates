@@ -202,15 +202,17 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
  :is(.ll-board,.ll-list,.ll-shop) .ll-controls button.ll-button{font-size:12px;padding-inline:5px}
 }
 
-/* Owned equipment uses the same four-column layout for mouse and touch. */
+/* Shared six-column bag. Only the slots scroll. */
 #game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-bag){
  width:min(96vw,436px);max-height:94dvh;overflow:auto
 }
 #menuBackdrop #inventoryDetails:has(.ll-bag) .skill-tabs{display:flex;flex-wrap:wrap;gap:4px}
 #menuBackdrop #inventoryDetails:has(.ll-bag) .skill-tab{flex:1 0 auto;padding-inline:7px}
 #menuBackdrop .ll-bag{
- display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
- margin:9px auto;padding:10px;max-width:360px;border-radius:10px;
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;align-content:start;
+ overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;touch-action:pan-y;
+ max-height:min(348px,50dvh,88vw);scrollbar-width:thin;scrollbar-color:#976337 #ebcf99;
+ margin:9px auto;padding:9px;max-width:100%;border-radius:10px;
  background:#ddbd86;border:2px solid #885325;box-shadow:inset 0 0 0 2px #ffe6a7
 }
 #menuBackdrop .ll-bag :is(button.ll-cell,.ll-free){
@@ -231,7 +233,24 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
 #menuBackdrop .ll-bag .ll-cell :is(.ll-icon,.gear-icon){
  width:86%;height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none;margin:0
 }
-.ll-count{grid-column:span 2;place-self:center;font-size:14px;color:#593615;font-variant-numeric:tabular-nums}
+.ll-bag .ll-quantity{position:absolute;z-index:1;right:1px;bottom:1px;background:#372512e6;color:#fff5cf;font:700 11px/1.4 system-ui;padding:0 4px;border-radius:5px;pointer-events:none}
+#menuBackdrop .ll-bag .ll-cell .loot-icon{font-size:23px;color:#448479;line-height:1}
+#menuBackdrop .ll-bag .ll-cell[aria-disabled=true]{cursor:default}
+#game #menuBackdrop #inventoryPanel .inventory-footer{
+ display:flex;justify-content:flex-start;align-items:stretch;gap:9px;width:100%;flex-wrap:nowrap;box-sizing:border-box
+}
+#game #menuBackdrop #inventoryPanel .inventory-coins{
+ flex:1 1 0;min-width:0;max-width:none;width:auto;display:flex;align-items:center;
+ justify-content:flex-end;gap:7px;padding:6px 13px;font-variant-numeric:tabular-nums;
+ border:1px solid #ba8a49;border-radius:9px;background:#fff7dd;color:#523619;box-sizing:border-box
+}
+#menuBackdrop .inventory-footer .ll-book-button{
+ flex:0 0 auto;min-height:36px;width:auto;margin:0;padding:6px 16px;
+ background:linear-gradient(#387450,#184532);color:#fff1bf;border-radius:8px;border:1px solid #603914;
+ box-shadow:inset 0 0 0 1px #edc67b,inset 0 0 0 3px #25412a;font:700 14px "Malgun Gothic",sans-serif;cursor:pointer
+}
+#menuBackdrop .ll-book-button:is(:hover,:focus-visible){outline:2px solid #b27328;outline-offset:1px}
+.ll-count{grid-column:span 4;place-self:center;font-size:14px;color:#593615;font-variant-numeric:tabular-nums}
 .ll-stats .ll-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}
 .ll-stats .ll-value{
  display:flex;align-items:center;justify-content:space-between;gap:4px;padding:9px 7px;
