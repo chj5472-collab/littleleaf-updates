@@ -81,6 +81,7 @@ const Story=(()=>{
   else if(['village','fire','ruins'].includes(storyId)&&typeof SunleafVillage!=='undefined')maps[ids[storyId]].villageArt=SunleafVillage;
   if(storyId==='wind'&&typeof WindForest!=='undefined')Object.assign(maps[ids.wind],{windArt:WindForest,leafField:WindForest,platforms:WindForest.platforms,music:'windForest'});
   if(storyId==='training'&&typeof LeonTraining!=='undefined')Object.assign(maps[ids.training],{leafField:LeonTraining.forMap(maps[ids.training].platforms),music:'leonTraining'});
+  if(storyId==='mushroom'&&typeof SunMushroom!=='undefined')Object.assign(maps[ids.mushroom],{leafField:SunMushroom.forMap(maps[ids.mushroom].platforms),music:'sunMushroom'});
   if(storyId==='farm'&&typeof VeronFarm!=='undefined')maps[ids.farm].farmArt=VeronFarm;
   if(storyId==='hill'&&typeof LittleHill!=='undefined')maps[ids.hill].hillArt=LittleHill;
   if(storyId==='flowers'&&typeof StarflowerGrove!=='undefined')Object.assign(maps[ids.flowers],{groveArt:StarflowerGrove,music:'starflower'});
