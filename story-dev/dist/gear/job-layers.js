@@ -82,7 +82,12 @@
   const f=frame(sheet,k);
   if(![x,y,unit].every(finite)||unit<=0||Math.abs(dir)!==1)throw RangeError('invalid job transform');
   if(rig&&validate(sheet,k,rig).length)throw Error('incomplete or mismatched job rig');
-  if(!validCrop(layers?.body?.image,f.sx,f.sy,f.w,f.h))return false;
+  const base=layers?.body;
+  if(base?.rect){
+   const [sx,sy,w,h,dx,dy]=base.rect;
+   if(!validCrop(base.image,sx,sy,w,h)||![dx,dy].every(finite)||
+      dx<0||dy<0||dx+w>f.w||dy+h>f.h)return false;
+  }else if(!validCrop(base?.image,f.sx,f.sy,f.w,f.h))return false;
   g.save();
   try{
    g.translate(x,y);g.scale(dir*unit,unit);g.translate(-f.root[0],-f.root[1]);

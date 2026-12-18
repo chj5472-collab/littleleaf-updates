@@ -18,6 +18,27 @@
  <div class="choices">
   <label>무기<select id="kit"></select></label>
   <label>동작<select id="motion"></select></label>
+  <label id="warrior-menu">전사 외형
+   <select id="warrior-view">
+    <option value="original">원본</option>
+    <option value="joined">분리 후 재합성</option>
+    <option value="parts">부위별 색상</option>
+    <option value="joints">관절과 무기 기준점</option>
+    <option value="cloth">흉갑 해제</option>
+    <option value="hidden">검과 방패 숨김</option>
+    <option value="base">기본 옷 · 빈손</option>
+    <optgroup label="부위만 보기">
+     <option value="weapon">주 무기</option>
+     <option value="offhand">보조 무기 · 방패</option>
+     <option value="hair">머리카락</option>
+     <option value="shirt">상의</option>
+     <option value="pants">하의</option>
+     <option value="gloves">장갑 · 손목</option>
+     <option value="boots">신발</option>
+     <option value="body">얼굴 · 피부</option>
+    </optgroup>
+   </select>
+  </label>
   <button id="mirror" aria-pressed="false">좌우 반전</button>
   <button id="guides" aria-pressed="true">기준선</button>
  </div>
@@ -40,6 +61,7 @@
 <script src="../fighter-hand-frames.js"></script>
 <script src="job-sheets.js"></script>
 <script src="job-layers.js"></script>
+<script src="warrior.js"></script>
 <script src="job-viewer.js"></script>
 </body>
 </html>

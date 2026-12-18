@@ -93,3 +93,23 @@ footer{border-top:1px solid #bc8a4a;padding-top:8px}
  figcaption,output{font-size:10px;padding:3px 4px}
  footer{padding-top:2px}
 }
+
+#warrior-menu[hidden]{display:none}
+#warrior-menu{flex:1.2}
+@media(max-width:900px) and (min-height:416px){
+ .choices{flex-wrap:wrap}
+ .choices label{flex:1 0 38%}
+ #warrior-menu{flex:1 0 40%}
+}
+@media(max-width:575px){
+ .choices{flex-wrap:wrap}
+ .choices label,.choices label:nth-child(2){flex:1 0 43%}
+ #warrior-menu{flex:1 0 43%}
+ .choices button{flex:0 0 auto}
+}
+@media(max-height:415px) and (min-width:700px){
+ #warrior-menu{flex:1 0 100%}
+ .choices button,.choices select{min-height:24px;padding:2px 5px}
+ main{grid-template-rows:auto auto auto auto 1fr auto}
+ #status{line-height:1.15}
+}

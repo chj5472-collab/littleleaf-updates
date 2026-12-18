@@ -20,6 +20,17 @@
  const figures=Array.from(document.querySelectorAll('figure'));
  const pressed=b=>b.getAttribute('aria-pressed')==='true';
  const kit=$('kit'),motion=$('motion'),scrub=$('scrub');
+ const parts=window.LeafWarriorParts,view=$('warrior-view');
+ let wardrobe=null;
+ function requestPack(){
+  const value=kit.value;
+  if(wardrobe?.kit===value)return wardrobe.ready;
+  wardrobe?.controller.abort();
+  const controller=new AbortController();
+  const ready=Promise.all(['male','female'].map(sex=>parts.load(sex,value,controller.signal)));
+  wardrobe={kit:value,controller,ready};
+  return ready;
+ }
  const title=m=>names[m.replace(/^field-/,'')]||m;
  const rank=m=>Object.keys(names).indexOf(m.replace(/^field-/,''));
  const byPath=new Map(db.sheets.map(s=>[[s.job,s.kit,s.sex,s.move].join('/'),s]));
@@ -62,7 +73,9 @@
     canvas.clientHeight*.09/Math.max(1,f.h-f.root[1]))*px*f.ref;
   }));
   if(!(scale>0))return;
-  clips.forEach(({sheet,image,hands},i)=>{
+  const mode=job==='warrior'?view.value:'original';
+  clips.forEach((clip,i)=>{
+   const {sheet,image,hands,split}=clip;
    const panel=figures[i],cv=panel.querySelector('canvas'),g=cv.getContext('2d');
    const f=frames[i];
    const w=Math.max(1,Math.round(cv.clientWidth*px)),h=Math.max(1,Math.round(cv.clientHeight*px));
@@ -71,8 +84,16 @@
    const x=w/2,y=h*.91;
    const unit=scale/f.ref;
    const layers={body:{image}};
+   if(split&&mode==='joined'){
+    if(clip.assembled?.k!==frame)clip.assembled={k:frame,layers:parts.split(image,split,frame)};
+    Object.assign(layers,clip.assembled.layers);
+   }else if(split&&mode!=='original'&&mode!=='joints'){
+    if(clip.mode!==mode){clip.mode=mode;clip.cells=[]}
+    layers.body=clip.cells[frame]??=parts.render(image,split,frame,mode);
+   }
    if(hands)layers.glove={image:hands,rect:fighterHandFrames[sheet.sex][sheet.move][f.tile]};
    composer.draw(g,{sheet,k:frame,x,y,unit,dir,layers});
+   if(split&&mode==='joints')parts.trace(g,f,split.frames[frame].rig,x,y,unit,dir,px);
    if(guide){
     g.save();g.lineWidth=px;g.strokeStyle='#123625aa';g.setLineDash([6*px,4*px]);
     g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.moveTo(x,0);g.lineTo(x,h);g.stroke();
@@ -80,9 +101,16 @@
     g.arc(x,y,3.6*px,0,Math.PI*2);g.fill();g.stroke();g.restore();
    }
    panel.querySelector('figcaption span').textContent=f.w+' × '+f.h+' px';
-   panel.querySelector('output').textContent='발 기준 ('+f.root.join(', ')+')  ·  원본 칸 '+f.tile;
+   const slot=parts.names.indexOf(mode);
+   const empty=split&&slot>=0&&!split.frames[frame].counts[slot];
+   panel.querySelector('output').textContent=empty?'이 프레임에는 보이지 않아요':'발 기준 ('+f.root.join(', ')+')  ·  원본 칸 '+f.tile;
   });
   const n=clips[0].sheet.count;
+  if(clips[0].summary){
+   $('status').textContent=mode==='parts'?'빨강 주 무기 · 하늘 보조 · 초록 상의 · 파랑 하의 · 주황 장갑 · 보라 신발':
+    mode==='joints'?'머리 · 어깨 · 팔꿈치 · 손 · 골반 · 무릎 · 신발 · 무기':
+    mode==='hidden'||mode==='base'?'가려진 부분은 주변 픽셀로 복원한 검수용 외형이에요.':clips[0].summary;
+  }
   scrub.value=String(frame);$('counter').textContent=(frame+1)+' / '+n;
  }
  function tick(now){
@@ -120,13 +148,23 @@
     }
    }
    if(ticket.signal.aborted){release(pair);return}
+   if(job==='warrior'){
+    const packs=await requestPack();
+    if(ticket.signal.aborted){release(pair);return}
+    for(const [i,clip] of pair.entries()){
+     const split=packs[i].get(clip.sheet.path);
+     if(!split||split.sha256!==clip.sheet.sha256)throw Error(clip.sheet.path);
+     clip.split=split;
+    }
+   }
    clips=pair;
    const s=clips[0].sheet;
-   controls(s.count===1);scrub.max=String(s.count-1);render();
+   controls(s.count===1);scrub.max=String(s.count-1);
    const split=clips[0].hands?' · 손 장비 별도 합성':'';
    const shared=job==='mage'&&kit.value==='staff'&&s.move==='frostNova'?' · 메테오 공용':
     job==='archer'&&s.move==='basic'&&kit.value!=='crossbow'&&kit.value!=='unarmed'?' · 더블 샷 공용':'';
-   status.textContent=jobs[job]+' · '+kit.selectedOptions[0].text+' · '+title(s.move)+shared+split;
+   clips[0].summary=jobs[job]+' · '+kit.selectedOptions[0].text+' · '+title(s.move)+shared+split;
+   render();
    if(resume&&s.count>1)play(true);
   }catch(error){
    release(pair);if(ticket.signal.aborted)return;
@@ -144,6 +182,8 @@
  }
  function chooseJob(id){
   job=id;
+  $('warrior-menu').hidden=job!=='warrior';
+  if(job!=='warrior'){wardrobe?.controller.abort();wardrobe=null;view.value='original'}
   for(const b of $('jobs').children)b.setAttribute('aria-pressed',String(b.dataset.job===id));
   kit.replaceChildren(...Object.entries({...kits[job],unarmed:'무기 해제'}).map(([k,label])=>new Option(label,k)));
   chooseKit();
@@ -162,6 +202,7 @@
   const b=$(id);b.onclick=()=>{b.setAttribute('aria-pressed',String(!pressed(b)));render()};
  }
  kit.onchange=chooseKit;motion.onchange=change;
+ view.onchange=render;
  new ResizeObserver(render).observe($('pair'));
  // Full verification is explicit, sequential and cancellable. Keep no decoded inspection atlas.
  $('check').onclick=async()=>{
@@ -184,6 +225,6 @@
    audit=null;button.textContent='원본 전체 검사';
   }
  };
- window.addEventListener('pagehide',()=>{play(false);loading?.abort();audit?.abort();release(clips);clips=[]});
+ window.addEventListener('pagehide',()=>{play(false);loading?.abort();audit?.abort();wardrobe?.controller.abort();release(clips);clips=[]});
  chooseJob('warrior');
 })();
