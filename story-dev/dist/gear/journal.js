@@ -55,8 +55,17 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const npc=!o.monsterId&&contacts.get(o.targetNpcId);
   return npc?'<div class="slm jrcontact" role="img" aria-label="목표 인물 '+npc+'" style="background:#f9dda0 url(dialogue/'+portrait({npc})+'"></div>':'';
  }
+ const doneGoal=o=>o.total>0&&o.count>=o.total;
+ // The journal owns the transition to the new route. Never append a second main quest here.
+ const reports=new Map([['leon','레온'],['windhaven_general','잡화 상인'],['camp','야영지 상인']]);
+ function reportLine(q){
+  const who=reports.get(q.reportNpcId);
+  if(!who||q.objectives.some(o=>o.kind==='deliver'&&o.targetNpcId===q.reportNpcId))return '';
+  return '<div class="jr-report">'+(q.status==='completed'?ico('check',16):ico('flag',16))+who+'에게 보고'+
+   (q.status==='ready'?' · 지금 가능':q.status==='completed'?' 완료':'')+'</div>';
+ }
  function goal(o,animate=false){
-  const done=o.total>0&&o.count>=o.total;
+  const done=doneGoal(o);
   const percent=Math.max(0,Math.min(100,100*o.count/(o.total||1)));
   return '<div class="target'+(done?' achieved':'')+(animate?' pop':'')+'">'+
    (done?ico('check',22):targetIcon(o))+
@@ -97,7 +106,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   detail.innerHTML='<div class="jrhero"><div class="jrmeta">'+symbol(q.type)+escape(types[q.type])+' 퀘스트 <em>'+status+'</em></div>'+
    '<h1>'+escape(q.title)+'</h1><div class="place">권장 Lv. '+number(q.level)+' <span></span>'+ico('pin',16)+escape(q.region)+'</div></div>'+
    '<section><div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+escape(q.description)+'</p></div></div>'+
-   (v.dailyHistory?.[q.id]?.length?'<p>완료 기록 · '+escape(v.dailyHistory[q.id].join(', '))+'</p>':'')+'<h3>퀘스트 목표</h3>'+q.objectives.map(o=>goal(o)).join('')+
+   (v.dailyHistory?.[q.id]?.length?'<p>완료 기록 · '+escape(v.dailyHistory[q.id].join(', '))+'</p>':'')+'<h3>퀘스트 목표</h3>'+q.objectives.map(o=>goal(o)).join('')+reportLine(q)+
    (q.reward?'<h3>완료 보상'+(q.claimed?'<em>수령 완료</em>':'')+'</h3><div class="rewards"></div>':'')+
    (mode?'<small>장비는 수락할 때 지급돼요.</small>':'')+'</section>'+
    '<footer><small role="status">'+escape(notice||(full&&!complete?'최대 3개까지 추적할 수 있어요.':''))+'</small>'+
@@ -161,16 +170,27 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const markup=tracked.map(q=>{
    const ready=q.status==='ready';
    const hint=current(q)&&!board.classList.contains('la-hunt')?v.guidance:'';
-   const objectives=q.objectives.map((o,i)=>{
-    const id=q.id+'#'+i;
-    if(o.total>0&&o.count>=o.total)achieved.add(id);
-    return goal(o,achieved.has(id)&&!previous.has(id));
-   }).join('');
-
+   // Sort a copy, keeping the original indices for the completion animation.
+   const goals=q.objectives.map((o,i)=>{
+    const id=q.id+'#'+i,done=doneGoal(o);
+    if(done)achieved.add(id);
+    return {o,done,just:done&&!previous.has(id),priority:done?2:o.count>0?0:1};
+   });
+   const pending=goals.filter(g=>!g.done),total=goals.length;
+   const limit=tracked.length===1?2:1;
+   const phase=g=>Number.isInteger(g.o.phase)?g.o.phase:0;
+   const currentPhase=pending.reduce((n,g)=>Math.min(n,phase(g)),Infinity);
+   const ongoing=pending.filter(g=>phase(g)===currentPhase);
+   const shown=(pending.length?ongoing:goals).sort((a,b)=>a.priority-b.priority).slice(0,pending.length?limit:1);
+   const objectives=shown.map(g=>goal(g.o,g.just)).join('');
+   const count=total-pending.length;
+   const progress=total>1?'<span class="jr-multi'+(goals.some(g=>g.just)?' pop':'')+'">'+
+    (count?ico('check',15):'')+'목표 '+count+' / '+total+' 완료'+
+    (ongoing.length>shown.length?'<b>진행 중 +'+(ongoing.length-shown.length)+'</b>':'')+'</span>':'';
    return '<button class="jrcard'+(ready?' ready':'')+'" data-id="'+escape(q.id)+'">'+
     '<span class="jrquest">'+symbol(q.type)+'<span>'+escape(q.title)+'</span><small>'+
     (ready?'완료 가능':q.status==='available'?'수락 가능':'Lv. '+number(q.level))+'</small></span>'+
-    (q.status==='available'&&hint?'':objectives)+(hint?'<span class="jrguide">'+escape(hint)+'</span>':'')+'</button>';
+    (q.status==='available'&&hint?'':objectives+progress+(ready?reportLine(q):''))+(hint?'<span class="jrguide">'+escape(hint)+'</span>':'')+'</button>';
   }).join('');
   hud.innerHTML=markup||'<button class="jrempty">추적할 퀘스트 선택</button>';
   previous=achieved;

@@ -19,7 +19,7 @@ const server=http.createServer((req,res)=>{
  page.on('pageerror',err=>{console.log('error',err.message.slice(0,156));errors.push(err)});
  page.on('console',m=>{if(m.type()==='error')console.log('console',m.text().slice(0,96))});
  page.on('response',r=>{if(r.status()>=400) console.log('HTTP',r.status(),r.url().slice(-90))});page.setDefaultTimeout(4000);
- await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+ await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:30000});
  await page.waitForSelector('#lab-badge',{state:'attached'});
 
  await page.evaluate(()=>{
@@ -68,12 +68,47 @@ assert.equal(sprites.length,5);assert.equal(sprites[4][0],'villagers.webp');awai
 const triple=await run(()=>{
  const L=LeafQuestLog;
  for(const [id,type] of [['side:a','side'],['job:b','job'],['side:c','side']]){
-  if(!L.register({id,type,title:id,level:1,map:p.map,npc:'레온',description:'test',objectives:[{label:'test',total:2}],reward:{coins:1}})||!L.accept(id,0))throw Error(id);
+  const objectives=id==='job:b'?['첫 대화','다음 대화','수집','보고'].map((label,i)=>({label,total:i===2?10:1})):[{label:'test',total:2}];
+  if(!L.register({id,type,title:id,level:1,map:p.map,npc:'레온',description:'test',objectives,reward:{coins:1}})||!L.accept(id,0))throw Error(id);
   L.track(id,true,0);
  }
- L.progress('side:a',0,2,0);LeafQuestUI.refresh(true);
+ L.progress('job:b',0,1,0);L.progress('job:b',2,4,0);L.progress('side:a',0,2,0);LeafQuestUI.refresh(true);
  return [L.snapshot().tracked,$('jrhud').innerText];
 });console.log('tracking',triple);assert.equal(triple[0].length,3);assert(triple[1].includes('완료 가능'));
+const multi='#jrhud [data-id="job:b"]';
+assert.equal(await page.locator(multi+' .target').count(),1);
+assert.match(await page.innerText(multi+' .target'),/수집/);
+assert.match(await page.innerText(multi+' .jr-multi'),/1 \/ 4/);
+await click(multi);assert.equal(await page.locator('#jrwin article .target').count(),4);
+assert.equal(await page.locator('#jrwin article .achieved').count(),1);
+await run(()=>{LeafQuestLog.progress('job:b',2,10,0);LeafQuestUI.refresh(true)});
+assert.equal(await page.locator('#jrwin article .achieved').count(),2);
+await key('Escape');assert.match(await page.innerText(multi+' .target'),/다음 대화/);
+await run(()=>{LeafQuestLog.progress('job:b',1,1,0);LeafQuestLog.progress('job:b',3,1,0);LeafQuestUI.refresh(true)});
+assert.match(await page.innerText(multi),/완료 가능/);assert.match(await page.innerText(multi),/4 \/ 4/);
+// Render all new definitions against an isolated copy of the presentation code.
+const checkProjection=await run(source=>{
+ const start=source.indexOf(' const doneGoal='),end=source.indexOf(' function fillReward(');
+ const a=source.indexOf(' function renderHud('),b=source.indexOf(' function clear(',a);
+ const render=new Function('hud','summary','board','ico','symbol','escape','number','current','targetIcon',
+  'let previous=new Set();'+source.slice(start,end)+source.slice(a,b)+';return renderHud');
+ const node=document.createElement('div'),stub=()=>'',show=render(node,document.createElement('div'),$('questPanel'),stub,stub,String,String,()=>false,stub);
+ const rows=LeafWindhaven.list();
+ for(const q of rows){
+  const run=()=>show({quests:[q],tracked:[q.id]},'Q');
+  q.status='active';q.objectives.forEach(o=>o.count=0);run();
+  const phase=Math.min(...q.objectives.map(o=>o.phase));
+  if(node.querySelectorAll('.target').length!==Math.min(2,q.objectives.filter(o=>o.phase===phase).length))throw Error(q.title);
+  if(q.id==='windhaven:18'){
+   if(node.textContent.includes('동굴 입구'))throw Error('early cave');
+   q.objectives[0].count=3;run();if(!node.textContent.includes('동굴 입구'))throw Error('missing cave');
+  }
+  q.status='ready';q.objectives.forEach(o=>o.count=o.total);run();
+  if(q.id==='windhaven:13'&&!node.textContent.includes('잡화 상인에게 보고'))throw Error('missing report');
+ }
+ return rows.length;
+},fs.readFileSync(path.join(source,'dist/gear/journal.js'),'utf8'));
+assert.equal(checkProjection,24);
 await run(()=>{stage('paths',8);p.coins=250;hud()});await sleep(140);console.log('shop',await run(()=>[LeafConsumables.snapshot(),LeafGearUI.openShop()]));
 await click('.lsu-toggle');await click('.lsu-stock [data-item=small_hp_potion]');await page.fill('.lsu-cart input','3');await click('.lsu-cart>.ll-button');console.log('bought',await run(()=>[p.coins,p.story.consumables]));assert.equal(await run(()=>p.coins),235);
 await click('.lsu-switch button:nth-child(2)');await click('.lsu-stock [data-item=small_hp_potion]');await click('.lsu-cart>.ll-button');assert.equal(await run(()=>p.coins),236);await key('Escape');

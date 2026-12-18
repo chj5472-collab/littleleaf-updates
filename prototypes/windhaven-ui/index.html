@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>리틀리프 · 제1장 인터페이스 시안</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1917;color:#fff0c1;font:600 15px 'Malgun Gothic','Noto Sans CJK KR',sans-serif;margin:0}
+nav,footer{display:flex;justify-content:center;gap:6px;padding:12px;flex-wrap:wrap}
+button{color:inherit;font:inherit;cursor:pointer;background:#193d31;border:1px solid #997342;border-radius:5px;padding:7px 14px}
+button:hover,button.on{background:#ffe8ac;color:#452709}footer{font-size:13px;color:#bdd6c9;text-align:center}
+main{width:min(100%,1280px);margin:auto;overflow:hidden;aspect-ratio:16/9}
+#stage{width:1280px;height:720px;position:relative;overflow:hidden;transform-origin:top left;display:grid;place-items:center;isolation:isolate;
+background:linear-gradient(#14261d22,#11150f22),url(../../story-dev/dist/assets/story/village.webp) center/cover}
+#stage.night{background:radial-gradient(ellipse at 50% 45%,#0f221c 0%,#050b0a 32%,#010302 65%,black)}
+#stage.bag:after{content:'';position:absolute;inset:0;z-index:-1;background:#07191299;backdrop-filter:blur(3px)}
+.window{background:linear-gradient(#fff2ce,#eac386);color:#422610;padding:12px;border:4px solid #633615;border-radius:16px;width:918px;
+box-shadow:0 0 0 2px #e7b657,0 0 0 6px #341d12,inset 0 0 0 3px #b3823f,0 14px 30px #0008}
+header,.pane h3{background:linear-gradient(100deg,#103729,#245c43,#12382d);color:#ffe9b2;display:flex;align-items:center;padding:8px 17px;border:2px solid #c49853;border-radius:8px}
+header{font-size:25px;gap:9px}header small{font-size:15px;margin-left:auto}header img{width:39px}
+.tabs{display:flex;align-items:center;gap:6px;padding:12px 1px;font-size:17px}
+.tabs span{background:#ffebbc;padding:6px 24px;border:1px solid #ab7843;border-radius:6px}
+.tabs .sel{color:#ffe8a5;background:#20543f;border-color:#513117;box-shadow:inset 0 0 0 2px #edcf89}
+.tabs small{margin-left:auto;margin-right:10px;color:#71431c}
+.columns{display:grid;grid-template-columns:45% 1fr;gap:12px}
+.pane{border:2px solid #875427;border-radius:9px;background:linear-gradient(115deg,#f9e2b0,#fff2d0);box-shadow:inset 0 0 0 2px #ffefc5;padding:10px;display:flex;flex-direction:column;gap:5px}
+.pane h3{font-size:16px;justify-content:space-between;margin:0 0 4px;padding:7px 11px}
+.pane button{display:flex;align-items:center;gap:12px;background:#ffefc9;color:#4b2e19;border-color:#c69e61;text-align:left;padding:5px 9px;font-size:17px}
+.pane button.active{color:#fff3c9;background:linear-gradient(100deg,#275842,#133d30);box-shadow:inset 0 0 0 2px #f3c96c}
+.pane button span{margin-left:auto;font-size:16px}
+.pane button img{width:53px;border-radius:5px;background:radial-gradient(#fff6ce,#e4b86a);border:1px solid #a06e31}
+#detail{padding:18px 20px;gap:14px;background:radial-gradient(ellipse at 10% 5%,#fff8db,#ffebc5 66%,#f2d49d)}
+.hero{display:flex;gap:16px;align-items:center}
+.hero img{width:103px;border:3px double #ad793c;background:radial-gradient(#fff7d9,#efcb7e);border-radius:10px}
+.hero b{font-size:14px;background:#26513d;color:#ffebb0;border-radius:4px;padding:4px 9px}
+h2{font-size:23px;margin:6px 0 3px}
+p{line-height:1.75;margin:0;font-size:17px;word-break:keep-all}
+.related{margin-top:auto;border-block:1px solid #b59152;padding:13px 0}
+.related small{font-size:14px;color:#714723}.related strong{font-size:18px;display:block;color:#184633;margin-top:4px}
+.restrict{display:flex;align-items:center;gap:9px;color:#783420;font-size:15px}
+.restrict i{height:14px;width:14px;background:#884824;position:relative;border-radius:2px;margin-top:4px}
+.restrict i:before{content:'';position:absolute;left:2px;top:-7px;height:8px;width:6px;border:2px solid #884824;border-radius:5px}
+.scene{position:relative;text-align:center;font-family:'Batang','Noto Serif CJK KR',serif;animation:appear .9s both;text-shadow:0 2px 4px #000}
+.scene h1{font-size:51px;letter-spacing:.07em;font-weight:700;margin:18px auto;color:#ffedb9;line-height:1.48}
+.scene p{font-size:25px;color:#fff4db;letter-spacing:.05em}
+.scene img{display:block;width:117px;margin:0 auto 23px;filter:drop-shadow(0 0 18px #d9de5577);animation:float 4s ease-in-out infinite}
+.ornament{display:flex;gap:17px;justify-content:center;align-items:center;font-size:21px;color:#f4d490;letter-spacing:5px}
+.ornament:before,.ornament:after{content:'';background:linear-gradient(90deg,transparent,#dcb25b);width:150px;height:2px;box-shadow:0 5px #d3b56830}
+.ornament:after{transform:scaleX(-1)}
+.travel{align-self:start;margin-top:89px;width:940px;background:linear-gradient(90deg,transparent,#082820e6 28%,#082820eb 72%,transparent);padding:15px 0 25px;animation:arrival 5s both}
+.travel h1{font-size:47px;margin:0 0 5px}.travel p{font-size:22px}
+.travel img{width:58px;margin:0}.travel .ornament{gap:0}
+.end h1{font-size:40px}.end img{width:94px}
+.spark{position:absolute;width:3px;height:3px;background:#f8de86;box-shadow:0 0 8px 1px #dfad4a;animation:drift 6s infinite ease-in-out;z-index:-1}
+.toast{margin-top:100px;align-self:start;display:flex;align-items:center;gap:16px;border:1px solid #ffe698;border-radius:9px;background:linear-gradient(115deg,#113629f5,#103936ee);padding:14px 28px;box-shadow:0 0 0 3px #382712,0 6px 15px #0008,inset 0 0 0 4px #ccab5b44;animation:appear .45s both}
+.toast strong{display:block;font-size:24px;letter-spacing:.04em}.toast p{color:#f3fae5;font-size:17px}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}}
+@keyframes arrival{0%,100%{opacity:0}16%,80%{opacity:1}}
+@keyframes float{50%{transform:translateY(-7px);filter:drop-shadow(0 0 26px #eef584aa)}}
+@keyframes drift{0%,100%{opacity:.08}50%{opacity:.9;transform:translate(16px,-44px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<nav></nav><main><div id="stage"></div></main><footer></footer>
+<script>
+const ids=["mushroom_cap","corrupted_mushroom_cap","crystal_fragment","corrupted_leaf","corrupted_leaf_core","chapter_sprout"];
+const art=ids.map(id=>id+'.webp');
+const samples=[
+ ['버섯갓',4,'버섯방울의 빨간 갓이다. 안쪽에는 가느다란 주름이 촘촘하게 나 있다.','숲으로 향한 의뢰'],
+ ['오염된 버섯갓',1,'검은 기운에 잠식된 버섯갓이다. 갈라진 틈 사이로 보랏빛 연기가 피어오른다.','익숙한 검은 기운'],
+ ['수정 파편',3,'수정방울이 남긴 푸른 조각이다. 빛을 받으면 작은 별처럼 반짝인다.','빛을 잃은 수정'],
+ ['검게 물든 잎새',1,'햇살잎 마을의 잿더미에서 발견한 잎새다. 꿈에서 본 잎과 모양이 같다.','검게 물든 잎새'],
+ ['타락한 수정방울의 잎새',1,'타락한 수정방울이 남긴 검은 잎새다. 중심에서 검붉은 빛이 맥박처럼 뛰고 있다.','타락한 수정방울']];
+const stage=document.querySelector('#stage'),nav=document.querySelector('nav'),footer=document.querySelector('footer');
+new ResizeObserver(()=>stage.style.transform='scale('+stage.parentElement.clientWidth/1280+')').observe(stage.parentElement);
+function bag(){
+ const rowsFromGame=window.LeafQuestItems?.snapshot();
+ const entries=Array.isArray(rowsFromGame)?rowsFromGame.filter(x=>x.count>0&&ids.slice(0,5).includes(x.id)).map(x=>{
+  const i=ids.indexOf(x.id);return [x.name,x.count,samples[i][2],samples[i][3],i];
+ }):samples;
+ stage.innerHTML='<section class="window"><header><img src="'+art[5]+'">인벤토리<small>제1장　·　모험가</small></header><div class="tabs"><span>장비</span><span>소비</span><span>기타</span><span class="sel">퀘스트</span><small>퀘스트 전용 아이템만 표시해요.</small></div><div class="columns"><div class="pane" id="rows"><h3>퀘스트 아이템 <small>'+entries.length+'종</small></h3></div><div class="pane" id="detail"></div></div></section>';
+ const rows=document.querySelector('#rows'),detail=document.querySelector('#detail');
+ if(!entries.length){rows.append('보유한 퀘스트 아이템이 없어요.');return}
+ entries.forEach(([name,n,desc,quest,index],j)=>{
+  const i=index??j;
+  const b=document.createElement('button');b.innerHTML='<img src="'+art[i]+'">'+name+'<span>× '+n+'</span>';
+  b.onclick=()=>{for(const x of rows.querySelectorAll('button'))x.classList.toggle('active',x===b);
+   detail.innerHTML='<div class="hero"><img src="'+art[i]+'"><div><b>퀘스트 전용</b><h2>'+name+'</h2>보유 수량　'+n+'개</div></div><p>'+desc+'</p><div class="related"><small>관련 퀘스트</small><strong>◆　'+quest+'</strong></div><div class="restrict"><i></i>판매 · 버리기 · 강화 · 장착 불가</div>'};
+  rows.append(b);
+ });rows.querySelector('button').click();
+}
+const sprout='<img alt="" src="'+art[5]+'">';
+function region(title,subtitle){stage.innerHTML='<section class="scene travel"><div class="ornament">'+sprout+'</div><h1>'+title+'</h1><p>'+subtitle+'</p></section>'}
+function chapter(label,title,end){
+ stage.innerHTML='<section class="scene '+(end?'end':'')+'">'+sprout+'<div class="ornament">'+label+'</div><h1>'+title+'</h1><div class="ornament">✦</div></section>';
+ for(let i=0;i<80;i++){const dot=document.createElement('i');dot.className='spark';dot.style.cssText='left:'+(Math.floor(640+625*Math.sin(i*314.1335))%1279)+'px;top:'+(Math.floor(358+350*Math.cos(i*78.7321))%719)+'px;animation-delay:-'+(i%29)*.2+'s';stage.append(dot)}
+}
+function spring(title,line){
+ stage.innerHTML='<section class="toast"><svg width="58" height="64" viewBox="0 0 48 58" fill="none"><path d="M24 3Q53 38 24 43Q-5 38 24 3Z" fill="#53cda7" stroke="#ffde85" stroke-width="2"/><path d="M23 17Q12 31 20 34" stroke="#fff9cc" stroke-width="3"/><path d="M12 39Q-9 47 24 52Q57 47 36 39M16 44Q24 48 32 44" stroke="#ffde85" stroke-width="2"/></svg><div><strong>'+title+'</strong><p>'+line+'</p></div></section>';
+}
+const scenes=[
+ ['퀘스트 가방',bag],['지역 진입',()=>region('바람결 마을','산들바람이 머무르는 평화로운 마을')],
+ ['샘 활성화',()=>spring('생명의 샘 활성화','바람결 마을에 부활 지점을 등록했어요. HP와 MP를 모두 회복했어요.')],
+ ['회복',()=>spring('생명의 샘','HP와 MP를 모두 회복했어요.')],['귀환',()=>spring('바람결 마을 귀환','생명의 샘에 도착했어요.')],
+ ['부활',()=>spring('바람결 마을에서 부활','생명의 샘에서 HP와 MP를 모두 회복했어요.')],
+ ['챕터 시작',()=>chapter('제1장','잿더미 속에서 피어난 잎새',false)],['챕터 완료',()=>chapter('제1장 완료','그리고 작은 잎새는<br>세상을 향해 첫걸음을 내디뎠다.',true)]];
+scenes.forEach(([title,paint],i)=>{
+ const b=document.createElement('button');b.textContent=title;b.onclick=()=>{for(const x of nav.children)x.classList.toggle('on',x===b);
+ stage.className=i===0?'bag':i>=6?'night':'';paint();
+ footer.textContent=['아이템을 눌러 상세 정보를 확인하세요. 수량과 관련 퀘스트는 시안용 예시입니다.','5초 후 사라집니다. 다시 보려면 지역 진입을 누르세요.'][i]||'';
+ if(i<6)footer.textContent+='　배경은 햇살잎 마을을 임시로 사용했습니다.';
+ };nav.append(b);
+});nav.firstChild.click();
+</script></html>

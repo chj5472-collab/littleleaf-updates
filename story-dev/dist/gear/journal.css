@@ -250,3 +250,15 @@
  .lsu-tools .lsu-status{font-size:12px}
  .lsu-tools .ll-button{min-height:34px}
 }
+
+/* Keep the entire list in the journal and summarize outstanding goals on the field. */
+#jrwin .target.achieved{background:#e1edc8;border-color:#81a467}
+#jrwin .achieved .jrf,#jrwin .achieved .tally b{color:#265b36}
+#jrhud .achieved .jrf,#jrhud .achieved .tally b{color:#c4f3a5}
+#jrwin .achieved .jrbar i,#jrhud .achieved .jrbar i{background:#6faa49}
+#jrhud .jr-multi{display:flex;align-items:center;gap:4px;margin-top:5px;color:#c7e5cf;font-size:12px;font-variant-numeric:tabular-nums}
+#jrhud .jr-multi svg{color:#cbf799}
+#jrhud .jr-multi b{margin-left:auto;color:#ffdf94}
+@media(max-height:460px){#jrhud .jr-multi{font-size:11px;margin-top:2px}}
+#jrhud .jr-report,#jrwin .jr-report{display:flex;align-items:center;gap:7px;color:#ffdc89;margin-top:4px;font-size:14px}
+#jrwin .jr-report{color:#315837}
