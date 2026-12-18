@@ -170,10 +170,38 @@ window.LeafGearUI=(()=>{
  function heading(){
   return head(22,custom.name||'모험가','Lv. '+p.level+' · '+(state().preview?'외형 시험':'현재 장비'));
  }
+ // Inspect a detached snapshot. Fitting masks and the training preview are never equipment.
+ function effects(parent){
+  if(!integrated||!p.gear)return;
+  const b=StoryLedger.inspect(p,activeCharacterSlot);
+  if(!b)return;
+  const panel=el('section','ll-effects');
+  const bar=el('div','ll-effect-title');
+  bar.append(el('strong','',p.job?'도감 효과':'착용 장비와 도감 효과'),
+   el('span','ll-book-count','도감 '+b.registered+' / '+ids.length));
+  const list=el('dl','ll-effect-list');
+  const value=(label,amount,suffix='')=>{
+   const cell=el('div','ll-effect');
+   cell.append(el('dt','',label),el('dd','','+'+Number(amount.toFixed(2))+suffix));
+   list.append(cell);
+  };
+  if(!p.job)value('고정 공격력',b.attackFlat);
+  value('공격력 증가',b.attackPct,'%');
+  if(!p.job)value('보행 속도',b.walkPct,'%');
+  panel.append(bar,list);
+  if(!p.job){
+   // The cap has already been applied by the ledger. The book is included exactly once.
+   const worn=Number((b.attackPct-b.book).toFixed(2));
+   panel.append(el('p','ll-effect-split','공격력 증가율　장비 +'+worn+'% · 도감 +'+b.book+'%'));
+  }
+  parent.append(panel);
+ }
  // Enrich the native O window only after the existing lesson has decorated it.
  let choice=null;
  function character(details){
-  if(!details||characterTab!=='Equipment')return;
+  if(!details)return;
+  if(characterTab==='Stats')return effects(details);
+  if(characterTab!=='Equipment')return;
   const grid=details.querySelector('.paper-doll');
   if(!grid)return;
   const board=el('div','ll-board'),hero=el('section','ll-profile');
@@ -194,6 +222,7 @@ window.LeafGearUI=(()=>{
    cell.append(el('dt','',label),el('dd','',String(value)));stats.append(cell);
   }
   side.append(head(23,'스탯','현재 능력치'),stats);
+  effects(side);
   renderStatAllocation(side);
   if(p.job){
    grid.replaceWith(board);hero.append(grid);board.append(hero,side);return;

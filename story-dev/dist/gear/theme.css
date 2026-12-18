@@ -287,6 +287,21 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
 .ll-stats .ll-value dd{margin:0;color:#194a37;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
 .ll-stats .ll-value:nth-child(3) dd{color:#a43d2a}
 .ll-stats .ll-value:nth-child(4) dd{color:#255986}
+.ll-effects{
+ grid-column:1/-1;min-width:0;border:1px solid #70401c;border-radius:8px;padding:7px 9px;
+ background:linear-gradient(115deg,#204d39,#123629);box-shadow:inset 0 0 0 1px #d4ae60;
+ font:600 12px/1.35 "Malgun Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ color:#fff5d6;text-shadow:none;letter-spacing:-.025em;text-align:left;word-break:keep-all
+}
+.ll-effect-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;color:#ffe19b}
+.ll-effects .ll-book-count{color:#edf4cf}
+.ll-effects .ll-effect-list{display:flex;gap:0;margin:5px 0 0;padding:0}
+.ll-effects .ll-effect{flex:1 1 0;min-width:0;text-align:center}
+.ll-effects .ll-effect+.ll-effect{border-left:1px solid #c1be856b}
+.ll-effects .ll-effect dt{color:#f1f6df;font-size:12px}
+.ll-effects .ll-effect dd{margin:0;color:#ffdf89;font-size:16px;font-weight:800}
+.ll-effects .ll-effect:only-child{display:flex;gap:8px;align-items:center}
+.ll-effects .ll-effect-split{margin:4px 0 0;padding-top:4px;border-top:1px solid #c1be856b;color:#fff5d6;text-align:center}
 .ll-stats .stat-board{margin:0;min-width:0;display:grid;gap:5px}
 .ll-stats .stat-board-header{display:flex;flex-wrap:wrap;align-items:center;padding:6px 8px;gap:6px;color:#523717}
 .ll-stats .stat-board h3{font-size:14px;margin:0}

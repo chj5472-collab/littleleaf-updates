@@ -202,6 +202,7 @@ const Story=(()=>{
   const m=spot?spawn(...spot):spawn(Math.min(WORLD-160,x));m.storyMob=true;
   m.monsterId=StoryField.monsterId(MAPS[p.map],boss,source);
   m.source=source;
+  if(m.monsterId&&source!=='debug')prepareDropArt();
   tuneMob(m,boss);
   if(boss)m.storyBoss=true;
   mobs.push(m)
@@ -378,7 +379,14 @@ const Story=(()=>{
  // Credit with the kill, before XP can save or move the player. The pickups
  // are visual receipts only, independent of the legacy coin collector.
  let pickups=[];
- const atlases={};
+ // Preload the shared cutouts before the first kill. No frame-time masking.
+ let dropArt;
+ function prepareDropArt(){
+  if(dropArt||typeof Image==='undefined')return;
+  const img=dropArt=new Image();
+  img.onerror=()=>{if(dropArt===img)dropArt=null};
+  img.src='gear/drops.webp';
+ }
  function announceXP(xp){
   if(xp>0)window.LeafHuntLog?.push('경험치 '+xp+([2,4,5,9].includes(xp%10)?'를':'을')+' 획득하였습니다.');
  }
@@ -403,11 +411,8 @@ const Story=(()=>{
   }
   if(loot.item){
    const item=loot.item,i=window.LeafEquipment.allIds.indexOf(item.itemId);
-   const type=i>=14?'hunt':'icons';
-   if(!atlases[type]&&typeof Image!=='undefined'){
-    const img=atlases[type]=new Image();img.src='gear/'+type+'.webp';
-   }
-   add(type,item.pending?lootName(item)+' · 가방이 가득 차 수령 대기 중입니다.':itemNotice(lootName(item)),0,i>=14?i-14:i);
+   prepareDropArt();
+   add('gear',item.pending?lootName(item)+' · 가방이 가득 차 수령 대기 중입니다.':itemNotice(lootName(item)),0,i);
   }
  }
  function collectField(dt){
@@ -431,19 +436,15 @@ const Story=(()=>{
    const {x,y,type,tile,age}=d;
    if(x<cam-100||x>cam+W+100)continue;
    if(type==='coin'){drawDroppedCoin(x,y,age,age>=1.25);continue}
-   ctx.save();
    if(type==='misc'){
+    ctx.save();
     ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle='#243f4f';ctx.fillRect(-9,-9,18,18);
     ctx.fillStyle='#65dad0';ctx.fillRect(-7,-7,14,14);ctx.fillStyle='#ecffff';ctx.fillRect(-5,-2,5,5);
-   }else{
-    round(ctx,x-21,y-21,42,42,9,'#ffdc7c');round(ctx,x-19,y-19,38,38,8,'#fff2ce');
-    const img=atlases[type],cols=type==='hunt'?4:7;
-    if(img?.naturalWidth){
-     const w=img.naturalWidth/cols,h=img.naturalHeight/(cols===4?2:3);
-     ctx.drawImage(img,tile%cols*w,Math.floor(tile/cols)*h,w,h,x-18,y-18,36,36);
-    }
+    ctx.restore();
+   }else if(dropArt?.naturalWidth&&tile>=0&&tile<21){
+    // Same order as LeafEquipment.allIds. Transparent gutter included at 2x.
+    ctx.drawImage(dropArt,tile%7*84,Math.floor(tile/7)*84,84,84,Math.round(x)-21,Math.round(y)-21,42,42);
    }
-   ctx.restore();
   }
  }
  function killed(m,kind){

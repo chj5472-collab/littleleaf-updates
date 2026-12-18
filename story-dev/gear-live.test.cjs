@@ -125,6 +125,50 @@ test('O shows the live stats and seven slots alongside the native practice butto
  c.p.job='warrior';c.refreshCharacter();assert.ok(details.querySelector('.paper-doll'));
  assert.ok(details.querySelector('.ll-stats .stat-board'));
 });
+test('both character tabs show actual gear effects after caps and never count the catalog twice',async()=>{
+ const {c,details,run,click}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ for(const id of c.LeafEquipment.allIds){
+  const row=m.receive(id);
+  if(c.LeafEquipment.huntIds.includes(id)){
+   if(id==='amethyst_fang')row.enhance=2;
+   if(id==='redcap_boots')row.enhance=3;
+   if(id==='jade_training_gloves')row.options=[{attackPct:18,walkPct:9}];
+   m.equip(row.uid);
+  }
+ }
+ c.menuOpen='character';c.p.story={id:'stat',status:'active',count:0};
+ const before=JSON.stringify(c.p);
+ const numbers=()=>details.querySelectorAll('.ll-effects dd').map(n=>n.textContent);
+ c.refreshCharacter();
+ assert.deepEqual(numbers(),['+8','+18%','+10%']);
+ assert.equal(details.querySelector('.ll-book-count').textContent,'도감 21 / 21');
+ assert.match(details.querySelector('.ll-effect-split').textContent,/장비 \+15% · 도감 \+3%/);
+ click(details,'일반');await click(details,'모두 입기');
+ assert.deepEqual(numbers(),['+8','+18%','+10%']);
+ c.characterTab='Stats';c.refreshCharacter();c.refreshCharacter();
+ assert.equal(details.querySelectorAll('.ll-effects').length,1);
+ assert.deepEqual(numbers(),['+8','+18%','+10%']);
+ assert.equal(run('StoryLedger.bonus(p,0).attackPct'),18);
+ assert(details.querySelector('.stat-board'));assert(details.querySelector('.leaf-practice'));
+ assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,undefined);assert.equal(c.practice,undefined);
+ c.p.job='mage';c.refreshCharacter();
+ assert.deepEqual(numbers(),['+3%']);assert(!details.querySelector('.ll-effect-split'));
+});
+test('the stats panel follows actual equipment, skips unknown saves, and does not create a ledger',()=>{
+ const {c,details,bag}=setup(true);
+ c.menuOpen='character';c.characterTab='Stats';c.refreshCharacter();
+ assert(!details.querySelector('.ll-effects'));assert.equal(c.p.gear,undefined);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ const blade=m.receive('iron_dagger'),boots=m.receive('redcap_boots');m.equip(blade.uid);m.equip(boots.uid);
+ const numbers=()=>details.querySelectorAll('.ll-effects dd').map(n=>n.textContent);
+ c.refreshCharacter();assert.deepEqual(numbers(),['+4','+0%','+1%']);
+ c.menuOpen='inventory';c.refreshInventory();
+ bag.querySelectorAll('.ll-cell').find(cell=>cell['aria-label']?.includes('무쇠 단검')).ondblclick();
+ c.menuOpen='character';c.refreshCharacter();assert.deepEqual(numbers(),['+0','+0%','+1%']);
+ c.p.gear={version:12,inventory:[]};c.activeCharacterSlot=1;
+ c.refreshCharacter();assert(!details.querySelector('.ll-effects'));assert.equal(c.p.gear.version,12);
+});
 test('only the existing Duncan lesson button equips the granted UID, the seven appearance controls do not',async()=>{
  const {c,run,details,bag,click}=setup(),ledger=run(gear('ledger')+'\n;StoryLedger');
  c.menuOpen='character';

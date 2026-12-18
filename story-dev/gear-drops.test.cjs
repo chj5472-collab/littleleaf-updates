@@ -1,0 +1,97 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
+
+function field(){
+ const images=[],draws=[],coins=[],messages=[];
+ const c=vm.createContext({
+  p:{skills:{rock:1},level:1,coins:0,x:400,y:574},activeCharacterSlot:0,
+  MAPS:[],mobs:[],W:1280,H:720,GROUND:574,WORLD:2000,JOB_GATE:100,ElinaHome:{},
+  started:true,cam:0,menuOpen:false,cameraForPlayer:()=>0,bindings:{},keyName:k=>k,
+  spawn:(x,y=574)=>({x,y,base:y,home:x,alive:true}),maxHP:()=>100,maxMP:()=>100,
+  msg(){},hud(){},save(){},closeMenu(){},xpToNextLevel:()=>101,gainXP(){},
+  initializeStats(){},restoreCharacterQuickbar(){},StoryRewards:{show(){}},
+  Image:class{set src(url){this.url=url;images.push(this)}},
+  LeafHuntLog:{push:t=>messages.push(t),sync(){}},
+  drawDroppedCoin(...args){coins.push(args)},
+  // Any attempt to draw a frame, backplate or temporary canvas must fail.
+  ctx:{drawImage(...args){draws.push(args)}}
+ });
+ c.window=c;
+ for(const file of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard','story'])
+  vm.runInContext(read(file+'.js'),c,{filename:file+'.js'});
+ const s=vm.runInContext('Math.random=()=>0;Story',c);
+ s.register(c.MAPS);
+ c.loadMap=i=>{c.p.map=i;c.WORLD=c.MAPS[i].width;s.arrive()};
+ function kill(){
+  const m=c.mobs[0];c.cam=m.x-500;m.alive=false;
+  const kind=s.current().goal==='돌'?'rock':'basic';
+  s.killed(m,kind);s.killed(m,kind);return m;
+ }
+ return {c,s,images,coins,draws,kill,messages};
+}
+test('the drop sheet has a lossless alpha channel and 21 double-resolution cells',()=>{
+ const b=fs.readFileSync(path.join(__dirname,'dist/gear/drops.webp'));
+ assert.equal(b.toString('ascii',8,16),'WEBPVP8L');assert.equal(b[20],0x2f);
+ const bits=b.readUInt32LE(21);
+ assert.equal((bits&0x3fff)+1,7*84);assert.equal(((bits>>>14)&0x3fff)+1,3*84);
+ assert.equal((bits>>>28)&1,1);
+});
+test('actual kills draw one cutout for each of the seven hunting and three Leon drops',()=>{
+ const {c,s,images,coins,draws,kill}=field();
+ const cases={grass:15,stone:17,rage:16,skill:18,hunt:19,test:20,boss:14,patrol:3,drill:4,watch:5};
+ for(const [quest,index] of Object.entries(cases)){
+  s.jump(quest);s.accept(true);c.p.skills.rock=1;
+  assert.equal(images.length,1);assert.equal(images[0].url,'gear/drops.webp');
+  images[0].naturalWidth=588;
+  const m=kill();c.p.x=m.x-350;
+  const before=JSON.stringify(c.p);
+  assert.equal(c.p.gear.inventory.at(-1).itemId,c.LeafEquipment.allIds[index]);
+  s.collectField(.23);s.drawField();
+  assert.equal(coins.length,1);coins.length=0;
+  assert.equal(draws.length,1);
+  const [img,x,y,w,h,dx,dy,dw,dh]=draws.pop();
+  assert.equal(img,images[0]);assert.deepEqual([x,y,w,h],[index%7*84,Math.floor(index/7)*84,84,84]);
+  assert.deepEqual([dx,dw,dh],[Math.round(m.x)-21,42,42]);assert(dy<m.base-80);
+  s.collectField(.35);s.drawField();assert(draws.pop()[6]>dy);
+  for(let i=0;i<86;i++)s.collectField(1/60);
+  s.drawField();assert.equal(draws.length,1);assert(draws.pop()[5]<dx);
+  for(let i=0;i<400;i++)s.collectField(1/60);
+  coins.length=0;s.drawField();assert.equal(draws.length,0);
+  assert.equal(JSON.stringify(c.p),before);
+ }
+});
+test('pending art, failed loads and offscreen sprites never paint a box or affect receipt',()=>{
+ const {s,c,images,draws,kill,coins}=field();
+ s.jump('hunt');s.accept();kill();s.drawField();
+ assert.equal(draws.length,0);assert.equal(coins.length,1);
+ images[0].onerror();kill();assert.equal(images.length,2);images[1].naturalWidth=588;
+ const save=JSON.stringify(c.p),camera=c.cam;
+ c.cam=10000;s.drawField();assert.equal(draws.length,0);
+ c.cam=camera;s.drawField();assert(draws.length>0);assert(draws.every(d=>d[0]===images[1]));
+ assert.equal(JSON.stringify(c.p),save);
+});
+test('a full bag keeps the same cutout, notice and pending item without crediting it twice',()=>{
+ const {s,c,draws,kill,images,messages}=field();
+ s.jump('grass');s.accept();
+ const model=c.LeafEquipment.create({player:c.p,slot:0,capacity:50});
+ for(let i=0;i<50;i++)model.receive('straw_hat');
+ images[0].naturalWidth=588;kill();s.drawField();
+ assert.deepEqual(draws.pop().slice(1,5),[84,168,84,84]);
+ assert.match(messages.at(-1),/수령 대기/);
+ for(let i=0;i<360;i++)s.collectField(1/60);
+ const waiting=c.p.gear.inventory.filter(i=>i.pending);
+ assert.equal(waiting.length,1);assert.equal(waiting[0].itemId,'sprout_slime_cap');
+ assert(!c.p.gear.collection.includes('sprout_slime_cap'));
+});
+test('revisiting from camp uses the same outline and clears it on map change',()=>{
+ const {s,c,images,draws,kill,coins}=field();
+ s.jump('gate');s.accept();s.complete();
+ const before=c.p.coins;
+ s.revisit('redcap_boots');images[0].naturalWidth=588;kill();s.drawField();
+ assert.equal(coins.length,0);assert.equal(c.p.coins,before);assert.equal(draws.length,1);
+ assert.deepEqual(draws.pop().slice(1,5),[420,168,84,84]);
+ c.loadMap(s.exit());s.drawField();assert.equal(draws.length,0);
+ assert.equal(c.p.gear.inventory.filter(i=>i.itemId==='redcap_boots').length,1);
+});
