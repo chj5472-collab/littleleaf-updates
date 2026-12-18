@@ -239,3 +239,14 @@
  .lsu-badge b{font-size:9px}
  .lsu-badge small:not(:empty){font-size:10px}
 }
+
+/* Keep the selected item's action and destination visible without hover. */
+.lsu-tools .lsu-status{flex-basis:100%;font-size:13px;line-height:1.4;color:#fff9df}
+.lsu-tools .lsu-use.ll-button{min-width:62px;background:#ffdf91;color:#42260d}
+.lsu-tools .lsu-use.ll-button:disabled{opacity:1;background:#c2c5af;color:#434b3f;cursor:default}
+.lsu-empty{padding:12px;text-align:center;color:#4a321e}
+@media(max-width:550px){
+ .lsu-tools strong{flex-basis:100%}
+ .lsu-tools .lsu-status{font-size:12px}
+ .lsu-tools .ll-button{min-height:34px}
+}

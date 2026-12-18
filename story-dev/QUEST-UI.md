@@ -1,6 +1,6 @@
 # ③ 퀘스트 일지와 소비 아이템 UI
 
-feature/story-renewal 전용. [퀘스트 공통 규격](QUEST-LOG.md) 및 ①의 b1e4378을 기준으로 연결한다.
+feature/story-renewal 전용. [퀘스트 공통 규격](QUEST-LOG.md) 및 ①의 2555f15을 기준으로 연결한다.
 
 ## 퀘스트
 
@@ -16,10 +16,11 @@ feature/story-renewal 전용. [퀘스트 공통 규격](QUEST-LOG.md) 및 ①의
 - 베론 및 야영지에서 공통 판매 목록에 따라 잡화를 연다. 구매·판매 수량, 최대치, 합계와 거래 후 잔액을 표시한다. 기존 장비 21종의 가격과 거래 단위는 그대로다.
 - 바람결 마을의 맵 ID는 windhaven이다. 귀환 주문서 ID는 return_windhaven이며 기존 키와 임시 이미지 파일명에는 return_windvale을 유지한다. 과거 수량과 방문 기록 변환은 ①이 처리한다.
 - Story.shopAt()의 target이 windhaven_general이고 snapshot().shop이 windhaven이면 잡화 화면을 연다. windhaven_weapon과 windhaven_armor는 각각 무기와 나머지 부위 중 host.price가 승인한 상품만 보인다. windhaven_smith는 host.forge만 연다. 기존 NPC의 거래 권한을 빌리지 않는다.
-- ①의 [바람결 상점 규격](WINDHAVEN-SHOPS.md)으로 상호작용, host.open, 가격·거래 및 강화 허용 범위를 연결했다. ②에서 NPC별 이름과 위치, 초상화 경로를 제공한다. 실제 맵 생성 전 장비 상점은 테스트용 어댑터로만 검사한다. 좌표는 UI에 고정하지 않는다.
+- ①의 [바람결 상점 규격](WINDHAVEN-SHOPS.md)으로 상호작용, host.open, 가격·거래 및 강화 허용 범위를 연결했다. ②에서 NPC별 이름과 위치, 초상화 경로를 제공한다. 실제 맵 생성 전에는 독립 브라우저에서 임시 상점 좌표와 실제 거래 코드를 사용해 검사한다. 좌표는 UI에 고정하지 않는다.
 - 퀘스트 창과 HUD는 objectives의 monsterId를 우선한다. 일반 3종은 512×512 시트에서 128×128, 보스는 896×1792에서 224×224 첫 프레임을 표시한다. 미등록 몬스터 그림은 생략한다. 인물 목표는 targetNpcId로 기존 초상화를 표시한다.
 - 월드맵이 공개한 windhaven 지점만 퀘스트 배경으로 assets/story/world-atlas/views/windhaven.webp(448×224)를 사용한다. 월드맵 자체의 96×96 아이콘과 지점 추가는 ②에서 진행한다.
-- 가까운 마을 주문서 설명은 LeafConsumables.previewReturn("return_nearest", slot)의 name 또는 실패 시 message를 표시한다.
+- 소비 탭 선택 영역에 사용·귀환 버튼과 수량, 물약 효과 또는 LeafConsumables.previewReturn(id, slot)의 목적지와 실패 사유를 표시한다. 대기시간 중에는 해당 그룹의 버튼을 잠근다. 실제 사용 시에는 공통 API에서 다시 검사한다.
+- 캐릭터 객체별로 마지막 선택을 메모리에서만 기억한다. 소진한 아이템을 다른 항목으로 자동 교체하지 않는다.
 
 ## 재현 방법
 

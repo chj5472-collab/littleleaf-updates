@@ -86,6 +86,47 @@ assert.equal(await run(()=>LeafConsumables.snapshot().counts.small_hp_potion),1)
 await page.setViewportSize({width:568,height:320});await sleep(2100);await page.tap('#quickRack [data-supply=small_hp_potion]');await page.setViewportSize({width:1280,height:720});assert.equal(await run(()=>LeafConsumables.snapshot().counts.small_hp_potion),0);
 await run(()=>{stage('knife',3);p.story.history.heal={coins:15};p.x=448;p.y=GROUND;hud()});console.log('farmer',await run(()=>[Story.shopAt(),LeafConsumables.snapshot().stock,LeafGearUI.openShop()]));await click('.lsu-toggle');await click('[data-item=return_sunleaf]');await click('.lsu-cart>.ll-button');await key('Escape');assert.equal(await run(()=>LeafConsumables.snapshot().counts.return_sunleaf),1);
 
+// The shop data is confined to this disposable browser context.
+await run(()=>{
+ stage('paths',8);p.coins=500;p.hp=10;p.mp=1;
+ const map=MAPS[p.map];map.returnLinks=['village'];
+ p.story.consumables={version:1,counts:{small_mp_potion:2,return_nearest:1,return_windhaven:1},visited:{sunleaf:true},until:{}};
+ inventoryTab='소비';openMenu('inventory');
+});
+const tapItem=id=>page.tap('.ll-bag [data-supply='+id+']');
+await page.setViewportSize({width:390,height:844});
+await tapItem('return_windhaven');assert(await page.isDisabled('.lsu-use'));
+await tapItem('return_nearest');
+console.log('route',await page.innerText('.lsu-status'));
+assert((await page.innerText('.lsu-status')).includes('햇살잎'));
+await tapItem('small_mp_potion');await page.tap('.lsu-use');
+assert.equal(await run(()=>LeafConsumables.snapshot().counts.small_mp_potion),1);
+assert(await page.isDisabled('.lsu-use'));assert.equal(await run(()=>document.querySelector('.lsu-tools').dataset.item),'small_mp_potion');
+await tapItem('return_nearest');assert(!await page.isDisabled('.lsu-use'));
+await tapItem('small_mp_potion');await page.waitForSelector('.lsu-use:enabled');await page.tap('.lsu-use');
+assert.equal(await run(()=>LeafConsumables.snapshot().counts.small_mp_potion),0);
+assert(await page.isDisabled('.lsu-use'));assert.equal(await run(()=>LeafConsumables.snapshot().counts.return_nearest),1);
+await key('Escape');await page.setViewportSize({width:1280,height:720});
+for(const [role,n] of [['weapon',1],['armor',6],['smith',0],['general',7]]){
+ const ok=await run(role=>{
+  const map=MAPS[p.map];map.storyId='windhaven';
+  p.x=650;p.y=GROUND;
+  map.shops=[{scene:'windhaven',target:'windhaven_'+role,name:role,x:p.x,y:p.y,rangeX:80,rangeY:20}];
+  return LeafGearUI.openShop();
+ },role);
+ assert(ok,role);
+ console.log('open',role);
+ if(role==='smith')assert(await page.isVisible('.lf-forge'));
+ else if(role==='general'){
+  assert.equal(await page.locator('.lsu-stock [data-item]').count(),n);
+  await click('[data-item=return_windhaven]');await click('.lsu-cart>.ll-button');
+  assert.equal(await run(()=>LeafConsumables.snapshot().counts.return_windhaven),2);
+ }else{
+  assert.equal(await page.locator('.lm-buy').count(),n);
+  const before=await run(()=>p.coins);await click('.lm-buy');assert(await run(()=>p.coins)<before);
+ }
+ await key('Escape');
+}
 console.log('errors',errors);assert(!errors.length);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close())
