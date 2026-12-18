@@ -77,3 +77,13 @@
  .lo-workshop .lo-actions button:is(.lf-reset,.lf-run){padding:6px;font-size:13px}
  .ll-bag .lo-gem{font-size:8px;padding-inline:1px}
 }
+
+/* The nine joint outcomes are explicit; their display uses the same model as the draw. */
+.lo-workshop .lo-probability{border:1px solid #b18e58;border-radius:6px;background:#fff3d4;padding:5px 7px;color:#5e4024}
+.lo-workshop .lo-probability-title{font-size:12px;font-weight:800;cursor:pointer}
+.lo-workshop .lo-probability-table{border-collapse:separate;border-spacing:3px;width:100%;margin-top:4px;table-layout:fixed;font-size:11px}
+.lo-workshop .lo-probability-table th{font-weight:700;overflow-wrap:anywhere}
+.lo-workshop .lo-outcome{background:var(--lo-wash);color:var(--lo-ink);border-radius:4px;padding:4px 1px;text-align:center}
+.lo-workshop .lo-outcome strong,.lo-workshop .lo-outcome small{display:block;line-height:1.35;overflow-wrap:anywhere}
+.lo-workshop .lo-outcome small,.lo-workshop .lo-probability-note{font-size:10px}
+.ll-shop .ll-shop-head button:is(.lf-toggle,.lo-toggle)[aria-pressed=true]{background:linear-gradient(#427052,#214331);color:#fff2c4;border-color:#795326}

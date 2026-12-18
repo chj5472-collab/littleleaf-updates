@@ -211,3 +211,16 @@ test('equipped crit uses valid UIDs and the highest damage after removal, reroll
   assert.deepEqual(pair(),[x,y]);assert.deepEqual([p.critChancePct,p.critDamagePct],[1,2]);
  }
 });
+
+test('published joint odds are exactly the nine randomized outcomes and sum to 100%',()=>{
+ const {E,O}=setup();
+ assert.deepEqual(plain(O.typeOdds),{attackPct:30,walkPct:50,critChancePct:20});
+ assert.deepEqual(plain(O.outcomes.map(row=>row.grades.map(g=>g.rate))),[[21,7.5,1.5],[35,12.5,2.5],[14,5,1]]);
+ assert.equal(O.outcomes.flatMap(row=>row.grades).reduce((sum,g)=>sum+g.rate,0),100);
+ const types=[['attackPct',.1],['walkPct',.75],['critChancePct',.4]];
+ for(const [type,roll] of types)for(const [i,grade] of [.1,.8,.99].entries()){
+  const row={uid:'x',itemId:E.allIds[0],enhance:0,options:[]};
+  assert(O.acquired(row,'shop',fixed(roll,grade)));
+  assert.equal(Object.keys(row.options[0])[0],type);assert.equal(O.describe(row.options).rank,i+1);
+ }
+});

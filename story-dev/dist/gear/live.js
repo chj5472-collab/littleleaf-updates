@@ -753,13 +753,25 @@ window.LeafGearUI=(()=>{
     if(at.target==='duncan')bar.append(toggle);
     bar.append(options);
    }
-   bar.append(exit);
    if(smith){
     const ledger=p.gear;
-    visit.forge=host.forge(body,()=>store===visit&&same(visit)&&p.gear===ledger&&started&&!p.job&&Story.shopAt()?.target===at.target);
-    if(!visit.forge){closeShop();return false}
-    visit.desk='forge';
-   }else redraw();
+    const current=()=>store===visit&&same(visit)&&p.gear===ledger&&started&&!p.job&&Story.shopAt()?.target===at.target;
+    const forgeButton=btn('장비 강화',()=>changeSmith('forge'),'lf-toggle');
+    const optionButton=btn('옵션 재설정',()=>changeSmith('options'),'lo-toggle ll-button');
+    function changeSmith(kind){
+     if(!current()||visit.desk===kind)return false;
+     if(kind==='options'&&!host.options)return false;
+     hideTip();cancel();visit.forge?.close();visit.forge=null;
+     visit.desk=kind;
+     visit.forge=kind==='forge'?host.forge(body,current):host.options(body,current);
+     if(!visit.forge){closeShop();return false}
+     pressed(forgeButton,kind==='forge');pressed(optionButton,kind==='options');dialog.scrollTop=0;
+     return true;
+    }
+    if(host.options)bar.append(forgeButton,optionButton);
+    bar.append(exit);
+    if(!changeSmith('forge'))return false;
+   }else{bar.append(exit);redraw()}
    dialog.showModal();
 
    return true;
@@ -782,13 +794,13 @@ window.LeafGearUI=(()=>{
  };
  function near(){
   // An open workshop cannot survive the NPC leaving, a scene change or a slot switch.
-  if(store?.desk==='forge'&&(!same(store)||p.job||Story.shopAt()?.target!==store.target))closeShop();
+  if(['forge','options'].includes(store?.desk)&&(!same(store)||p.job||Story.shopAt()?.target!==store.target))closeShop();
   // The first field frame baselines existing items before the next pickup.
   if(started&&!p.job&&Number.isInteger(activeCharacterSlot))organizer.start(p,activeCharacterSlot);
   const s=available();
   if(prompt.hidden===!!s)prompt.hidden=!s;
   if(!s)return;
-  const title=(keyName(bindings.talk)||'대화')+'　'+s.name+(s.target==='windhaven_smith'?' · 장비 강화':'');
+  const title=(keyName(bindings.talk)||'대화')+'　'+s.name+(s.target==='windhaven_smith'?' · 장비 강화 / 옵션':'');
   if(prompt.textContent!==title)prompt.textContent=title;
  }
  return Object.freeze({near,openShop,rewardItem(id){

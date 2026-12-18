@@ -1549,3 +1549,33 @@ test('real Windhaven NPC upgrades the selected owned UID, persists it and reject
  c.p=JSON.parse(c.saved);run('StoryLedger.restore(p)');
  assert.equal(run('StoryLedger.bonus(p,0).attackFlat'),5);
 });
+
+test('Windhaven blacksmith offers randomized option reroll, records one fee, and preserves choice on NPC departure',()=>{
+ const {c,dialog,click,run}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0}),gear=m.receive('iron_dagger');
+ m.equip(gear.uid);
+ const npc={scene:'windhaven',target:'windhaven_smith',name:'바람결 대장간'};
+ let nearby=true;c.Story.shopAt=()=>nearby?npc:null;
+ run('let optionType=.99,optionRank=.99,optionRoll=0;Math.random=()=>optionRoll++%2===0?optionType:optionRank');
+ c.ACTIONS.talk();assert(dialog.querySelector('.lf-run'));
+ click(dialog,'옵션 재설정');
+ assert.equal(dialog.querySelectorAll('.lo-outcome').length,9);
+ assert.deepEqual(dialog.querySelectorAll('.lo-outcome strong').map(n=>n.textContent),
+  ['21%','7.5%','1.5%','35%','12.5%','2.5%','14%','5%','1%']);
+ const draw=()=>dialog.querySelector('.lo-draw').onclick();
+ const row=()=>c.p.gear.inventory.find(r=>r.uid===gear.uid);
+ draw();assert.equal(c.p.coins,119);assert.equal(row().options.length,0);
+ assert.match(dialog.querySelectorAll('.lo-face')[1].querySelector('strong').textContent,/보행 속도 \+3%/);
+ click(dialog,'기존 유지');assert.equal(c.p.coins,119);assert.equal(row().options.length,0);
+ run('optionType=.4;optionRank=.99;optionRoll=0');
+ draw();assert.equal(c.p.coins,115);click(dialog,'새 옵션 적용');
+ assert.equal(row().options[0].critChancePct,10);assert.equal(c.p.coins,115);
+ assert.equal(JSON.parse(c.saved).gear.inventory.find(r=>r.uid===gear.uid).options[0].critChancePct,10);
+ run('optionType=.1;optionRank=.1;optionRoll=0');
+ draw();assert.equal(c.p.coins,111);
+ const stale=dialog.querySelector('.lo-take');nearby=false;c.LeafGearUI.near();assert(!dialog.open);
+ stale.onclick();assert.equal(row().options[0].critChancePct,10);assert.equal(c.p.coins,111);
+ nearby=true;c.ACTIONS.talk();click(dialog,'옵션 재설정');
+ c.confirm=()=>{nearby=false;return true};draw();assert.equal(c.p.coins,111);
+ c.LeafGearUI.near();assert(!dialog.open);
+});

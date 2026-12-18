@@ -24,7 +24,7 @@ window.LeafOptionScreen=(()=>{
   if(option?.rank)line.append(el('span','lo-rank',option.label));
   return line;
  }
- function mount(root,{start,current,lab=false,settled=null}){
+ function mount(root,{start,current,lab=false,settled=null,counterName=''}){
   const live=!lab&&typeof settled==='function';
   let working=start(),uid=null,ticket=null,result=null,closed=false,busy=false;
   const active=()=>!closed&&current();
@@ -47,11 +47,24 @@ window.LeafOptionScreen=(()=>{
    const chip=el('span','',O.ranks[i+1]+' · '+rate+'%');
    chip.dataset.rank=String(i+1);odds.append(chip);
   }
-  const rule=el('p','lf-help','공격력 30% · 보행 속도 50% · 치명타 20%');
+  const rule=el('p','lf-help',O.outcomes.map(row=>row.label+' '+row.chance+'%').join(' · '));
+  const probability=el('details','lo-probability'),summary=el('summary','lo-probability-title','옵션별 실제 확률 보기');
+  const table=el('table','lo-probability-table'),header=el('tr','');
+  header.append(el('th','','종류'),...O.ranks.slice(1).map(rank=>el('th','',rank)));
+  table.append(header);
+  for(const row of O.outcomes){
+   const line=el('tr','');line.append(el('th','',row.label));
+   for(const grade of row.grades){
+    const cell=el('td','lo-outcome');cell.dataset.rank=String(grade.rank);
+    cell.append(el('strong','',grade.rate+'%'),el('small','',grade.value));line.append(cell);
+   }
+   table.append(line);
+  }
+  probability.append(summary,table,el('small','lo-probability-note','치명타는 확률 / 추가 피해 순서입니다. 매 추첨은 독립적이며 보장 횟수는 없어요.'));
   const actions=el('div','lo-actions'),message=el('p','lf-result');
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
-  desk.append(top,banner,faces,odds,rule,actions,message);
-  const note=el('p','lf-note',live?'뽑을 때 비용이 차감돼요. 창을 닫으면 기존 옵션을 유지해요.':
+  desk.append(top,banner,faces,odds,rule,probability,actions,message);
+  const note=el('p','lf-note',live?(counterName?counterName+' · ':'')+'뽑을 때 비용이 차감돼요. 창을 닫으면 기존 옵션을 유지해요.':
    lab?'시험 장비 21종과 연습 코인 200개를 사용해요. 실제 캐릭터에는 반영되지 않아요.':
    '옵션 연습 · 보유 장비의 복사본과 연습 코인 200개를 사용해요. 실제 장비와 코인은 그대로예요.');
   box.append(rack,desk,note);root.replaceChildren(box);
@@ -60,7 +73,7 @@ window.LeafOptionScreen=(()=>{
    busy=true;
    if(accept&&offer.before.protected&&!window.confirm(offer.before.label+' 옵션 '+offer.before.text+
     '을 새 옵션 '+offer.after.text+'으로 교체할까요?')){busy=false;return}
-   if(!active())return;
+   if(!active()){busy=false;return}
    result=null;
    const ok=working.resolve(offer,accept);
    if(ok&&accept&&live)settled({phase:'replace',...offer});
@@ -72,7 +85,7 @@ window.LeafOptionScreen=(()=>{
    busy=true;
    if(live&&!window.confirm(items[q.index].name+' · 옵션 재설정\n비용 '+q.cost+' 코인 · 잔액 '+q.coins+
     ' → '+(q.coins-q.cost)+'\n기존 옵션을 유지해도 비용이 소모돼요. 새 옵션을 뽑을까요?')){busy=false;return}
-   if(!active())return;
+   if(!active()){busy=false;return}
    result=working.draw(q);
    if(result&&live)settled({phase:'draw',...result});
    busy=false;

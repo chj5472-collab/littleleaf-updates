@@ -5,6 +5,7 @@ window.LeafOptions=(()=>{
  const E=window.LeafEquipment;
  const ranks=Object.freeze(['없음','일반','희귀','영웅']);
  const odds=Object.freeze([70,25,5]),costs=[4,6,6];
+ const typeOdds=Object.freeze({attackPct:30,walkPct:50,critChancePct:20});
  const labels={attackPct:'공격력',walkPct:'보행 속도',attackFlat:'고정 공격력'};
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
  const supported=r=>r&&typeof r.uid==='string'&&r.uid.trim()&&E.allIds.includes(r.itemId);
@@ -41,8 +42,9 @@ window.LeafOptions=(()=>{
   const type=random(),chance=random();
   if(![type,chance].every(n=>Number.isFinite(n)&&n>=0&&n<1))return null;
   const amount=chance<odds[0]/100?1:chance<(odds[0]+odds[1])/100?2:3;
-  if(type>=.30&&type<.50)return Object.freeze({critChancePct:criticalTiers[amount].chance});
-  return Object.freeze({[type<.30?'attackPct':'walkPct']:amount});
+  const attackEnd=typeOdds.attackPct/100,critEnd=(typeOdds.attackPct+typeOdds.critChancePct)/100;
+  if(type>=attackEnd&&type<critEnd)return Object.freeze({critChancePct:criticalTiers[amount].chance});
+  return Object.freeze({[type<attackEnd?'attackPct':'walkPct']:amount});
  }
  // Opt-in at creation only. Neither restoring a save nor collecting a pending item calls this.
  function acquired(row,source,random=Math.random){
@@ -142,5 +144,13 @@ window.LeafOptions=(()=>{
   if(option.protected)allowed.add(row);
   try{return perform()}finally{allowed.delete(row)}
  }
- return Object.freeze({ranks,odds,critical,describe,acquired,session,practice,sample,maySell,confirmSale});
+ // One exact probability table for display and verification; the two rolls remain independent.
+ const outcomes=Object.freeze(Object.entries(typeOdds).map(([type,chance])=>Object.freeze({
+  type,label:type==='critChancePct'?'치명타':labels[type],chance,
+  grades:Object.freeze(odds.map((rate,i)=>Object.freeze({
+   rank:i+1,rate:chance*rate/100,
+   value:type==='critChancePct'?'+'+criticalTiers[i+1].chance+'%p / +'+criticalTiers[i+1].damage+'%':'+'+(i+1)+'%',
+  })))
+ })));
+ return Object.freeze({ranks,odds,typeOdds,outcomes,critical,describe,acquired,session,practice,sample,maySell,confirmSale});
 })();

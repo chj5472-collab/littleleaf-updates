@@ -99,10 +99,14 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   });
  }
  function options(root,visiting){
-  const current=()=>valid()&&['duncan','camp'].includes(shop)&&visiting();
+  const counter=shop;
+  const atNPC=()=>typeof Story!=='undefined'&&typeof p!=='undefined'&&
+   typeof activeCharacterSlot!=='undefined'&&player===p&&slot===activeCharacterSlot&&Story.shopAt()?.target===counter;
+  const current=()=>valid()&&shop===counter&&['duncan','camp','windhaven_smith'].includes(counter)&&atNPC()&&visiting();
   if(!optionPolicy||!current())return null;
   return window.LeafOptionScreen.mount(root,{
-   current,start:()=>optionPolicy.session({player,slot,current}),
+   current,counterName:counter==='duncan'?'던컨':counter==='camp'?'야영지 상인':'바람결 마을 대장장이',
+   start:()=>optionPolicy.session({player,slot,current}),
    // Save the fee even if the new result is discarded. No second debit on replace.
    settled:result=>changed({player,slot,kind:'options',uid:result.uid,shop,phase:result.phase})
   });
