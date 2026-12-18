@@ -43,11 +43,11 @@
   }
   return false;
  }
- function overlap(boxes,camera){
+ function overlap(boxes,hero){
   if(!boxes.length)return '';
-  const lift=typeof StoryCamera==='undefined'?0:StoryCamera.lift();
+
   const size=fieldArtScale.player;
-  if(intersects(boxes,p.x-camera,p.y+lift,39*size,124*size,3*size))return 'player';
+  if(intersects(boxes,hero.x,hero.y,39*size,124*size,3*size))return 'player';
   // Visible bounds relative to each (64,114) foot, not the whole
   // 128px transparent cell. Maximum lift is 11px for caps and 12px for gems.
   const scale=fieldArtScale.monster;
@@ -58,12 +58,13 @@
    const hurt=m.hurt>0,strike=!hurt&&time<m.strikeEnd,walking=!hurt&&!strike&&m.walking;
    const half=gem?43:hurt?47:strike?51:walking?46:43;
    const height=gem?(walking?88:76):hurt?85:strike?67:walking?106:84;
-   if(intersects(boxes,m.x-camera,m.y+lift,half*scale,height*scale,scale))return 'monster';
+   const point=StoryCamera.screen(m.x,m.y);
+   if(intersects(boxes,point.x,point.y,half*scale,height*scale,scale))return 'monster';
   }
   return '';
  }
- function update(target,now,camera){
-  const mode=overlap(target.boxes,camera);
+ function update(target,now,hero){
+  const mode=overlap(target.boxes,hero);
   if(mode)target.lastHit=now;
   // A brief delay keeps the HUD steady during a hop across an edge.
   else if(target.boxes.length&&now-target.lastHit<120)return;
@@ -80,8 +81,8 @@
  }
  function frame(now){
   requestAnimationFrame(frame);
-  const scene=p&&MAPS[p.map]?.storyId;
-  if(!started||window.leafLoading||menuOpen||(scene!=='mushroom'&&scene!=='crystal')||
+  const map=p&&MAPS[p.map],scene=map?.storyId;
+  if(!started||window.leafLoading||menuOpen||(!map?.highlands&&scene!=='mushroom'&&scene!=='crystal')||
      document.hidden||Story.paused||StoryTrial.active()||StoryEvents.active()||StoryDialogue.active()){
    leave();return;
   }
@@ -90,8 +91,8 @@
    for(const node of targets)observer?.observe(node);
   }
   if(dirty||now>=nextMeasure||open!==quest.open||hidden!==quest.hidden)measure(now);
-  const camera=Math.floor(cam/2)*2;
-  update(board,now,camera);update(keys,now,camera);
+  const hero=StoryCamera.screen(p.x,p.y);
+  update(board,now,hero);update(keys,now,hero);
  }
  quest.addEventListener('toggle',invalidate);
  window.addEventListener('resize',invalidate,{passive:true});

@@ -140,7 +140,7 @@ const StoryTutorial=(()=>{
   // Compare screen Y, with hysteresis to avoid flicker at the threshold.
   const scene=MAPS[p.map].storyId;
   const lift=Story.camera?.lift()??0;
-  const high=(scene==="training"||scene==="mushroom"||scene==="crystal"||lift>0)&&p.y+lift<(panel.style.top?360:315);
+  const high=(MAPS[p.map].highlands||scene==="training"||scene==="mushroom"||scene==="crystal"||lift>0)&&p.y+lift<(panel.style.top?360:315);
   const top=high?"64%":"";
   if(panel.style.top!==top)panel.style.top=top;
   if(panel.hidden)panel.hidden=false;

@@ -540,3 +540,10 @@ test('farm directions stay on the guide and never duplicate into the bottom toas
  for(let i=0;i<3;i++){[c.p.x,c.p.y]=s.target();s.talk()}
  assert.equal(c.p.story.count,3);assert.deepEqual(messages,[]);
 });
+
+test('expanded farm moves the guide before camera lift and restores it after tracking',()=>{
+ const c=game(),frame=tutorial(c),s=c.s;
+ s.jump('farm');const map=c.MAPS[c.p.map];map.highlands={};map.cameraTop=-720;
+ s.camera.enter(map);c.p.y=205;frame();assert.equal(c.guide.panel.style.top,'64%');
+ s.camera.tick(map,0);frame();assert.equal(c.guide.panel.style.top,'');
+});

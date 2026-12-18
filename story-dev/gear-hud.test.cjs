@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
 const src=read('dist/gear/hud-overlap.js'),game=read('../overlay/dist/game.js');
 const rect=(left,top,width,height)=>({left,top,width,height,right:left+width,bottom:top+height});
-function scene(){
+function scene(expanded=false){
  const events={},observed=new Set(),frames=[],changes=[];
  let reads=0,resized;
  const event=(name,fn)=>{events[name]=fn};
@@ -34,7 +34,14 @@ function scene(){
   },StoryTrial:{active:()=>!!w.trial},StoryEvents:{active:()=>!!w.event},StoryDialogue:{active:()=>!!w.dialogue},
   spawn:(x,y=574)=>({home:x,x,y,base:y,seed:0,alive:true})});
  w.window=w;
- for(const file of ['dist/maps/story-field.js','dist/maps/elina-yard.js','story.js'])vm.runInContext(read(file),w);
+ let files=['dist/maps/story-field.js','dist/maps/elina-yard.js'];
+ if(expanded){
+  let html=read('../overlay/dist/index.html');
+  for(const [target,a,b] of require('./rules.json'))if(target==='index.html')html=html.replace(a,()=>b);
+  files=Array.from(html.matchAll(/src="(maps\/[-a-z]+\.js)"/g),m=>'dist/'+m[1]);
+  w.Image=class{};w.matchMedia=()=>({matches:false});
+ }
+ for(const file of [...files,'story.js'])vm.runInContext(read(file),w);
  const story=vm.runInContext('Story',w);story.register(w.MAPS);p.map=story.ids.mushroom;
  vm.runInContext(game.match(/const fieldArtScale=\{[^}]+\};/)[0]+'\n'+game.match(/function cameraForPlayer\(\)\{[\s\S]*?\n\}/)[0],w);
  vm.runInContext(src,w);assert.equal(frames.length,0);events.DOMContentLoaded();
@@ -146,4 +153,21 @@ test('stationary actors do not cause per-frame DOM measurements, writes or offsc
  frame(401);assert.equal(reads(),n*2);
  p.map=-1;frame(420);for(let t=421;t<900;t++)frame(t);
  assert.equal(reads(),n*2);assert.equal(changes.length,2);
+});
+
+test('all fourteen expanded fields project the player once and the interior clears both panels',()=>{
+ const {w,p,story,frame,states}=scene(true);
+ let t=0,count=0;
+ for(const map of w.MAPS){
+  if(!map.highlands)continue;
+  count++;p.map=story.ids[map.storyId];w.WORLD=map.width;
+  p.x=map.width-150;p.y=574;story.camera.enter(map);
+  frame(t+=200,map.width-1280);assert.equal(states()[1],'player',map.storyId);
+  p.y=180;story.camera.focus(null);
+  frame(t+=200,map.width-1280);assert.deepEqual(states(),['player','']);
+  story.camera.tick(map,0);frame(t+=200,map.width-1280);
+  assert.deepEqual(states(),['',''],map.storyId);
+ }
+ assert.equal(count,14);
+ p.map=story.ids.home;frame(t+200,0);assert.deepEqual(states(),[null,null]);
 });
