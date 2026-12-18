@@ -82,29 +82,35 @@ const StoryActors=(()=>{
   const name=cue==='home'?'엘리나':cue==='rescue'?'레온':'로빈';
   if(typeof StoryMotionArt!=='undefined')StoryMotionArt.prepareActor(name);
   const sprint=name==='로빈';
-  const side=p.x>=W*.45?-1:1;
+  // Robin arrives from the village. Leon enters from the longer visible side.
+  const side=cue==='alarm'||p.x-cam>=W/2?-1:1;
   const direction=arrive?-side:-1;
   const end=arrive?clamp(p.x+side*112,64,WORLD-64):Math.max(4,cam-65);
   const start=arrive?clamp(p.x+side*(sprint?710:442),4,WORLD-4):
       clamp(state.actorFrom??(p.x-95),58,WORLD-58);
   const speed=sprint?465:175;
-  const a=active={map:p.map,state,name,x:start,dir:direction,speed:0,distance:0,alpha:arrive?0:1};
-  const steps=[{type:'face',dir:arrive?side:-1},{type:'wait',ms:210},
+  const a=active={map:p.map,state,name,x:start,dir:cue==='home'?(Math.sign(p.x-start)||1):direction,speed:0,distance:0,alpha:arrive?0:1};
+  const steps=[{type:'face',dir:arrive?side:(Math.sign(start-p.x)||-1)},{type:'wait',ms:sprint?90:210},
+   ...(cue==='home'?[
+    {type:'wait',ms:520},
+    {type:'face',dir:-1}
+   ]:[]),
    ...(cue==='alarm'?[
     {type:'focus',x:p.x,y:GROUND-40,zoom:1.24,ms:850},
     {type:'fade',opacity:1,ms:1050},
     {type:'fade',opacity:0,art:'sleep',ms:800},
     {type:'wait',art:'sleep',ms:3600},
-    {type:'say',who:'로빈',line:'야! 눈 좀 떠 봐! 빨리 일어나! 마을에 불이 났어!',minMs:750},
+    {type:'say',who:'로빈',line:'내 말 들려? 눈 좀 떠 봐! 마을에 불이 났어!',minMs:750},
     {type:'wait',art:'wake',ms:2400},
     {type:'wait',art:'rise',ms:900},
     {type:'focus',x:p.x,y:GROUND-60,zoom:1,art:'standing',ms:380}
    ]:[]),
    {type:'actor',ms:Math.max(430,Math.abs(end-start)/speed*1000),update(t){
     const u=arrive?1-Math.pow(1-t,1.3):t*t*(2-t);
+    a.dir=direction;
     a.x=start+(end-start)*u;a.distance=Math.abs(a.x-start);a.speed=t<1?speed:0;
     a.alpha=arrive?Math.min(1,t*6):Math.min(1,(1-t)*5);
-   }},{type:'wait',ms:arrive?380:100}];
+   }},{type:'wait',ms:cue==='rescue'?560:cue==='alarm'?140:100}];
   StoryEvents.play(steps).then(result=>{
    if(active!==a)return;
    active=null;

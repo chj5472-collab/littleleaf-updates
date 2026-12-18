@@ -607,3 +607,15 @@ test('crystal training grants its former report XP once across reloads and resta
  s.restart();s.accept();c.reload();kill();assert.equal(c.xp,143);
  assert.equal(s.instruction(),'10레벨 달성하기');
 });
+
+test('the hero faces the speaker and inventory controls stay outside the spoken advice',()=>{
+ const c=game(),s=c.s;let line;
+ c.StoryDialogue={open(q,mode,done,tip){line=tip}};
+ s.jump('gear');s.accept(true);
+ for(const sign of [-1,1]){
+  c.p.x=s.marker()+90*sign;c.p.dir=sign;s.talk();
+  assert.equal(c.p.dir,-sign);assert.doesNotMatch(line,/마우스|클릭|공격력/);
+  assert.match(s.brief(s.current(),'guide'),/마우스.*공격력.*더블 클릭/);
+ }
+ assert.match(s.brief({id:'veronTrade'},'offer'),/우클릭.*즐겨찾기.*판매 잠금.*가격.*판매/);
+});

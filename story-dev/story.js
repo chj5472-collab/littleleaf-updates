@@ -428,7 +428,7 @@ const Story=(()=>{
   if(q.goal==='돌'&&!p.skills.rock)return ['skills','스킬창 → 돌 던지기 +'];
   if(q.id==='farm'&&!a.hoe)return ['inventory','인벤토리 → 장비 → 호미 더블 클릭'];
   if(q.id==='knife')return ['inventory','장비 탭 → 무쇠 단검 더블 클릭'];
-  if(q.id==='gear')return ['inventory','레온의 무기 두 자루 중 공격력이 높은 쪽 더블 클릭'];
+  if(q.id==='gear')return ['inventory','무기에 마우스를 올려 비교 → 공격력이 높은 쪽 더블 클릭'];
   if(q.id==='stat')return ['equipment','장비 · 스탯에서 체력과 공격력 확인'];
   if(q.id==='heal')return ['inventory','가방 → 소비 → 물약 사용'];
  }
@@ -611,7 +611,7 @@ const Story=(()=>{
   return goals[q.id]||q.goal||q.title;
  }
  function brief(q,mode){
-  if(q.id==='veronTrade')return '장비 우클릭 · 판매 칸에 끌어 놓기';
+  if(q.id==='veronTrade')return '장비 우클릭 → 즐겨찾기·판매 잠금　｜　판매 칸에 끌면 가격 확인 · 놓으면 판매';
   if(q.id==='grass'&&mode==='offer')return '기본 공격 '+(bindings.basic?control('basic'):'X')+' · 퀵슬롯 확인 · 풀방울 5마리';
   if(mode==='guide')return instruction();
   if(q.id==='test'&&mode==='offer')return objective(q);
@@ -634,11 +634,11 @@ const Story=(()=>{
    return (q.id==='stone'?'돌로 마지막 한 방을 맞혀야 해!':'마지막 한 방은 돌로 맞혀라.')+'\n이제 '+left+'마리 남았어.';
   }
   switch(q.id){
-   case 'grass':return '풀방울이 '+left+'마리 더 남았구나.\n마지막 한 방은 기본 공격으로 부탁한다.';
+   case 'grass':return '풀방울이 '+left+'마리 더 남았구나.\n마지막엔 주먹으로 톡 쳐 주렴.';
    case 'fruit':return '열매 바로 밑에서 폴짝 뛰어 봐!\n가지에 올라서면 손이 닿을 거야.';
    case 'heal':return '물약이 조금 쓰지? 한 모금에 넘겨 보렴.\n다 마시면 상처를 다시 봐 줄게.';
    case 'knife':return '가방에 넣어 준 무쇠 단검을 쥐어 봐라.\n다른 단검 말고 방금 내가 준 거다.';
-   case 'gear':return '내가 준 두 자루에 마우스를 올려 공격력을 비교해 보렴.\n더 강한 쪽을 두 번 누르면 손에 쥘 수 있단다.';
+   case 'gear':return '두 자루를 빛에 비춰 보렴. 어느 쪽 날이 더 곱게 섰지?\n그걸 손에 쥐고 내게 보여 다오.';
    case 'stat':return '숨이 차면 칼끝이 흔들린단다.\n지금 얼마나 더 휘두를 수 있을지 가늠해 봐라.';
    case 'avoid':return '깃발 아래에서 뛰어 발판 위에 올라가거라.\n깃대에 손이 닿을 때까지 다가가 보렴.';
    case 'boss':return '바닥이 붉어지면 옆으로 피해라.\n푸른 충격파는 뛰어넘는 거다.';
@@ -660,6 +660,7 @@ const Story=(()=>{
   }
   const npc=marker();
   if(npc==null||Math.abs(p.x-npc)>134||Math.abs(p.y-GROUND)>20)return;
+  if(!soloLabel()&&npc!==p.x)p.dir=Math.sign(npc-p.x);
   converse()
  }
  function converse(replay=false){
