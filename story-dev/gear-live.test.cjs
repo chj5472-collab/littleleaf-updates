@@ -931,7 +931,7 @@ test('bag shows only all, favorites and lock in acquisition order, preserving eq
  const a=m.receive('straw_hat'),b=m.receive('steel_hunting_knife'),d=m.receive('iron_dagger');
  m.receive('amethyst_fang');d.enhance=2;m.equip(a.uid);
  c.menuOpen='inventory';c.refreshInventory();const original=JSON.stringify(c.p);
- assert(!bag.querySelector('select'));
+ assert(bag.querySelector('.lb-search'));assert(bag.querySelector('.lb-sort'));
  assert.deepEqual(bag.querySelectorAll('.lb-tab').map(n=>n.textContent),['전체','★ 즐겨찾기','잠금']);
  assert.match(bagCells(bag)[0]['aria-label'],/밀짚모자/);
  assert.match(bagCells(bag)[1]['aria-label'],/강철 사냥칼/);
@@ -1537,6 +1537,8 @@ test('real Windhaven NPC upgrades the selected owned UID, persists it and reject
  present=true;c.confirm=()=>true;c.ACTIONS.talk();
  click(dialog,'강화 대상만');dialog.querySelectorAll('.lf-piece')[1].onclick();
  click(dialog,'+1 강화하기');c.finishHit();
+ assert.equal(dialog.querySelectorAll('.lf-history-row').length,1);
+ assert.equal(dialog.querySelector('.lf-history-row').querySelector('small').textContent,'−4 코인');
  const rank=uid=>c.p.gear.inventory.find(row=>row.uid===uid).enhance??0;
  assert.equal(rank(other.uid),1);assert.equal(rank(knife.uid),0);assert.equal(rank(hat.uid),0);
  assert.equal(c.p.coins,119);assert.equal(run('StoryLedger.bonus(p,0).attackFlat'),4);
@@ -1565,6 +1567,7 @@ test('Windhaven blacksmith offers randomized option reroll, records one fee, and
  const draw=()=>dialog.querySelector('.lo-draw').onclick();
  const row=()=>c.p.gear.inventory.find(r=>r.uid===gear.uid);
  draw();assert.equal(c.p.coins,119);assert.equal(row().options.length,0);
+ assert.equal(dialog.querySelectorAll('.lo-history-row').length,1);assert.equal(dialog.querySelector('.lo-history-row').querySelector('small').textContent,'−4 코인');
  assert.match(dialog.querySelectorAll('.lo-face')[1].querySelector('strong').textContent,/보행 속도 \+3%/);
  click(dialog,'기존 유지');assert.equal(c.p.coins,119);assert.equal(row().options.length,0);
  run('optionType=.4;optionRank=.99;optionRoll=0');
@@ -1578,4 +1581,21 @@ test('Windhaven blacksmith offers randomized option reroll, records one fee, and
  nearby=true;c.ACTIONS.talk();click(dialog,'옵션 재설정');
  c.confirm=()=>{nearby=false;return true};draw();assert.equal(c.p.coins,111);
  c.LeafGearUI.near();assert(!dialog.open);
+});
+
+test('equipment search and sort are view-only and keep favorites and locks attached to exact UIDs',()=>{
+ const {c}=setup(true),items=[...c.PrologueParts.slots,...c.PrologueParts.campSlots,...c.PrologueParts.huntSlots];
+ const bag=[
+  {i:8,uid:'hat-b',level:0,option:{rank:1}},{i:0,uid:'blade-a',level:2,option:{rank:0}},
+  {i:12,uid:'boots-c',level:1,option:{rank:3}},{i:1,uid:'hat-a',level:0,option:{rank:2}}
+ ];
+ const snapshot=JSON.stringify(bag),view=c.LeafBag.start(c.p,0);
+ view.query='모자';view.sort='name';
+ let rows=c.LeafBag.arrange(view,bag,null,items);
+ assert.deepEqual(rows.map(r=>r.uid),['hat-a','hat-b']);
+ view.query='';view.sort='part';rows=c.LeafBag.arrange(view,bag,null,items);
+ assert.deepEqual(rows.map(r=>r.i%7),[0,1,1,5]);
+ view.sort='level';assert.deepEqual(c.LeafBag.arrange(view,bag,null,items).map(r=>r.uid),['blade-a','boots-c','hat-a','hat-b']);
+ view.sort='option';assert.deepEqual(c.LeafBag.arrange(view,bag,null,items).map(r=>r.uid),['boots-c','hat-a','hat-b','blade-a']);
+ assert.equal(JSON.stringify(bag),snapshot);
 });

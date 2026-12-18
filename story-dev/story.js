@@ -651,9 +651,12 @@ const Story=(()=>{
    bag[item.id]=(bag[item.id]??0)+1;
    return itemNotice(item.name);
   }
+  const known=p.gear?.collection?.includes(d.value.itemId)===true;
   const item=StoryLedger.collectGear(p,activeCharacterSlot,d.value);
   if(!item)return;
-  return item.pending?lootName(item)+' · 가방이 가득 차 수령 대기 중입니다.':itemNotice(lootName(item));
+  const name=lootName(item);
+  if(item.pending)return name+' · 가방이 가득 차 수령 대기 중입니다.';
+  return window.LeafLootFX?.notice(name,!known)??itemNotice(name);
  }
  function collectField(dt){
   if(MAPS[p.map]?.spring)window.LeafSprings?.tick();
@@ -704,8 +707,10 @@ const Story=(()=>{
     const img=window.LeafMaterials?.get(d.value)?.image;
     if(img?.naturalWidth)ctx.drawImage(img,Math.round(x)-15,Math.round(y)-15,30,30);
     else if(typeof text==='function')text(ctx,'◆',x,y,18,'#94ebbf');
-   }else if(dropArt?.naturalWidth&&tile>=0&&tile<21){
-    ctx.drawImage(dropArt,tile%7*84,Math.floor(tile/7)*84,84,84,Math.round(x)-21,Math.round(y)-21,42,42);
+   }else if(type==='gear'){
+    window.LeafLootFX?.draw(ctx,d,typeof text==='function'?text:null);
+    if(dropArt?.naturalWidth&&tile>=0&&tile<21)
+     ctx.drawImage(dropArt,tile%7*84,Math.floor(tile/7)*84,84,84,Math.round(x)-21,Math.round(y)-21,42,42);
    }
    if(flight)ctx.restore();
    if(d===first&&bindings.pickup&&typeof text==='function'){

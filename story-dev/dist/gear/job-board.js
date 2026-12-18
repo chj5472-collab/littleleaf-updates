@@ -24,17 +24,22 @@
   const total=new Set(members.map(r=>r.slot)).size;
   const chosen={...selection,[item.slot]:item};
   const count=Object.values(chosen).filter(r=>r.set===item.set&&r.job===item.job).length;
-  const data={title:item.name,tag:'외형 시험 전용',facts:[
+  const plan=root.LeafFirstJobGearData?.get(item),effects=plan?.setEffects||[];
+  return {title:item.name,tag:plan?'밸런스 개발안 · 실제 연동 대기':'외형 시험 전용',facts:[
    ['착용 직업',item.job?names[item.job]:'공용 (1차 직업)'],
    ['장착 부위',slots.find(([slot])=>slot===item.slot)?.[1]],
    ['디자인 분류',item.group||'미정'],
    ...(item.label?[['무기 종류',item.label]]:[]),
-   ['등급 / 요구 레벨','미확정'],
-   ['강화 / 추가 옵션','미확정'],
+   ['등급 / 요구 레벨',plan?plan.rarityName+' · Lv. '+plan.level:'미확정'],
+   ['기본 능력치',plan?.statText||'미확정'],
+   ['강화',plan?.enhancement||'미확정'],
+   ['랜덤 옵션',plan?.randomOption||'미확정'],
    ['세트',item.set?item.group+' · 시험 '+count+'/'+total+'부위':'없음'],
-   ...(item.set?[['세트 효과','미확정']]:[])
-  ],detail:'능력치 · 미확정 (실제 적용 없음)',source:'미확정',meta:'시험 외형만 변경됩니다. 실제 장비·저장·전투 능력치에 영향 없음.'};
-  return data;
+   ...(item.set?[['세트 효과',effects.length?effects.map(e=>e.count+'세트 '+e.text).join(' / '):'없음']]:[])
+  ],detail:plan?'기본 능력치 개발안 · '+plan.statText:'능력치 · 미확정 (실제 적용 없음)',
+   source:plan?.acquisition||'미확정',
+   meta:plan?'수치·획득처·세트 효과는 메인 개발실 연동 전 개발안입니다. 시험 외형과 저장·전투에는 반영되지 않습니다.':
+    '시험 외형만 변경됩니다. 실제 장비·저장·전투 능력치에 영향 없음.'};
  }
  // Fitting state is deliberately separate from actor.equipment/gear. IDs, not game UIDs.
  function session(context){

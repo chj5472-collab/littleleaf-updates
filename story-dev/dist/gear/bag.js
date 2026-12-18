@@ -4,7 +4,7 @@ window.LeafBag=(()=>{
  const ids=window.LeafEquipment.allIds,views=new WeakMap();
  const storageKey=slot=>'little-leaf-story.bag-ui.v1.'+slot;
  const key=row=>row.itemId+':'+row.uid;
- const defaults={filter:'all',selected:null};
+ const defaults={filter:'all',selected:null,sort:'acquired',query:''};
  const validSlot=n=>Number.isInteger(n)&&n>=0;
  function reset(slot){
   if(!validSlot(slot))return;
@@ -15,7 +15,7 @@ window.LeafBag=(()=>{
   try{
    const {seen,stars,locks}=view;
    window.localStorage.setItem(storageKey(view.slot),JSON.stringify({
-    seen:[...seen],stars:[...stars],locks:[...locks]
+    seen:[...seen],stars:[...stars],locks:[...locks],sort:view.sort
    }));
   }catch{view.local=false}
  }
@@ -27,7 +27,9 @@ window.LeafBag=(()=>{
    saved=JSON.parse(window.localStorage.getItem(storageKey(slot))||'null');
   }catch{local=false}
   const marks=name=>new Set(Array.isArray(saved?.[name])?saved[name].filter(x=>typeof x==='string'):[]);
-  const view={...defaults,slot,local,seen:marks('seen'),stars:marks('stars'),locks:marks('locks')};
+  const sorts=new Set(['acquired','name','part','grade','level','option']);
+  const view={...defaults,slot,local,seen:marks('seen'),stars:marks('stars'),locks:marks('locks'),
+   sort:sorts.has(saved?.sort)?saved.sort:'acquired'};
   views.set(player,view);
   // Existing characters start with a clean bag. Later arrivals, including released
   // pending drops, remain new until the player acknowledges the visible items.
@@ -61,12 +63,24 @@ window.LeafBag=(()=>{
   const k=key({itemId:ids[row.i],uid:row.uid});
   return {k,star:view.stars.has(k),lock:view.locks.has(k),fresh:!view.seen.has(k)};
  }
- function arrange(view,bag,objective){
-  const rows=bag.map((r,index)=>({...r,index,...marksFor(view,r)}));
-  return rows.filter(r=>r.uid===objective||view.filter==='all'||r[view.filter]);
+ function arrange(view,bag,objective,items){
+  const query=(view.query||'').trim().toLocaleLowerCase('ko');
+  const rows=bag.map((r,index)=>({...r,index,...marksFor(view,r)})).filter(r=>
+   (r.uid===objective||view.filter==='all'||r[view.filter])&&
+   (!query||r.uid===objective||items?.[r.i]?.name?.toLocaleLowerCase('ko').includes(query)));
+  const name=r=>items?.[r.i]?.name||'';
+  const compare={
+   acquired:(a,b)=>a.index-b.index,
+   name:(a,b)=>name(a).localeCompare(name(b),'ko')||a.index-b.index,
+   part:(a,b)=>a.i%7-b.i%7||name(a).localeCompare(name(b),'ko')||a.index-b.index,
+   grade:(a,b)=>Math.floor(b.i/7)-Math.floor(a.i/7)||name(a).localeCompare(name(b),'ko')||a.index-b.index,
+   level:(a,b)=>(b.level??0)-(a.level??0)||name(a).localeCompare(name(b),'ko')||a.index-b.index,
+   option:(a,b)=>(b.option?.rank??0)-(a.option?.rank??0)||name(a).localeCompare(name(b),'ko')||a.index-b.index
+  };
+  return rows.sort(compare[view.sort]||compare.acquired);
  }
- function controls({view,bag,objective,items,capacity,el,btn,pressed,list,active,refresh}){
-  const rows=arrange(view,bag,objective),tiles=new Map();
+ function controls({view,bag,objective,items,capacity,el,btn,pressed,list,active,refresh,searchable=false}){
+  const rows=arrange(searchable?view:{...view,query:'',sort:'acquired'},bag,objective,items),tiles=new Map();
   const filtered=view.filter!=='all';
   const header=el('div','lb-tools');
   header.onkeydown=e=>{
@@ -77,12 +91,22 @@ window.LeafBag=(()=>{
   for(const [value,label] of [['all','전체'],['star','★ 즐겨찾기'],['lock','잠금']]){
    const button=btn(label,()=>{
     if(!active())return;
-    if(value==='all')Object.assign(view,defaults);
+    if(value==='all'){view.filter='all';view.selected=null;view.query=''}
     else view.filter=view.filter===value?'all':value;
     resetScroll();
    },'lb-tab');
    pressed(button,value==='all'?!filtered:view.filter===value);quick.append(button);
   }
+  const find=el('div','lb-find'),search=el('input','lb-search'),sort=el('select','lb-sort');
+  search.type='search';search.value=view.query;search.placeholder='장비 이름 검색';search.setAttribute('aria-label','장비 이름 검색');
+  for(const [value,label] of [['acquired','획득순'],['name','이름순'],['part','부위순'],['grade','등급순'],['level','강화순'],['option','옵션순']]){
+   const option=el('option','',label);option.value=value;sort.append(option);
+  }
+  sort.value=view.sort;sort.setAttribute('aria-label','장비 정렬');
+  search.oninput=()=>{if(!active())return;view.query=search.value;view.selected=null;const cursor=search.value.length;refresh(true);
+   const next=list.querySelector('.lb-search');next?.focus?.({preventScroll:true});next?.setSelectionRange?.(cursor,cursor)};
+  sort.onchange=()=>{if(active()){view.sort=sort.value;view.selected=null;persist(view);refresh(true)}};
+  find.append(search,sort);
   const summary=el('div','lb-count');
   summary.append(el('span','',filtered?'표시 '+rows.length+'개':'우클릭 · 장비 관리'),
    el('strong','','가방 '+bag.length+' / '+capacity));
@@ -140,7 +164,7 @@ window.LeafBag=(()=>{
    lock.textContent=row.lock?'잠금 해제':'판매 잠금';
    pressed(favorite,row.star);pressed(lock,row.lock);
   }
-  header.append(quick,summary);
+  header.append(quick);if(searchable)header.append(find);header.append(summary);
   if(current){
    choose(current);edit.append(name,option,favorite,lock);header.append(edit);
   }else header.append(el('small','lb-empty','조건에 맞는 장비가 없어요. 전체를 눌러 다시 보세요.'));
@@ -233,5 +257,5 @@ window.LeafBag=(()=>{
   };
   return btn('중복 판매 · '+ticket.count+'개',run,'ll-button lb-bulk');
  }
- return Object.freeze({start,sync,reset,protectedItem,controls,sellButton});
+ return Object.freeze({start,sync,reset,arrange,protectedItem,controls,sellButton});
 })();

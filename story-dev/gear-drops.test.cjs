@@ -19,7 +19,7 @@ function field(){
   ctx:{save(){},restore(){},translate(){},scale(){},drawImage(...args){draws.push(args)}}
  });
  c.window=c;
- for(const file of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard','story'])
+ for(const file of ['dist/gear/model','dist/gear/ledger','dist/gear/loot-fx','dist/maps/story-field','dist/maps/elina-yard','story'])
   vm.runInContext(read(file+'.js'),c,{filename:file+'.js'});
  const s=vm.runInContext('Math.random=()=>0;Story',c);
  s.register(c.MAPS);
@@ -164,4 +164,20 @@ test('four monster materials have distinct stacks, no double pickup, independent
   assert.equal(c.LeafMaterials.entries(c.p).length,1);
   assert.equal(c.p.loot,undefined);
  }
+});
+
+test('gear rarity glow is presentation-only and new collection notices are explicit',()=>{
+ const c=vm.createContext({window:{}});c.window=c;
+ vm.runInContext(read('dist/gear/loot-fx.js'),c);
+ const fills=[],labels=[],stops=[];
+ const g={globalAlpha:1,save(){},restore(){},fillRect(...a){fills.push(a)},
+  createRadialGradient(){return {addColorStop:(...a)=>stops.push(a)}},
+  createLinearGradient(){return {addColorStop:(...a)=>stops.push(a)}}};
+ const drop={type:'gear',tile:14,x:100,y:200,age:.4,flight:0};
+ assert(c.LeafLootFX.draw(g,drop,(_,name,x,y,size,color)=>labels.push({name,x,y,size,color})));
+ assert.equal(c.LeafLootFX.tier(0).name,'일반');assert.equal(c.LeafLootFX.tier(7).name,'희귀');assert.equal(c.LeafLootFX.tier(14).name,'영웅');
+ assert.equal(labels[0].name,'영웅');assert.ok(fills.length>=2);assert.ok(stops.length>=4);
+ assert.match(c.LeafLootFX.notice('별빛 수정 망토',true),/^NEW · 장비도감 등록/);
+ assert.match(c.LeafLootFX.notice('별빛 수정 망토',false),/^장비 획득/);
+ const snapshot=JSON.stringify(drop);c.LeafLootFX.draw(g,{...drop,flight:.5});assert.equal(JSON.stringify(drop),snapshot);
 });

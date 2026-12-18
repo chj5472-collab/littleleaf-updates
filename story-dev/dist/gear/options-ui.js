@@ -61,9 +61,9 @@ window.LeafOptionScreen=(()=>{
    table.append(line);
   }
   probability.append(summary,table,el('small','lo-probability-note','치명타는 확률 / 추가 피해 순서입니다. 매 추첨은 독립적이며 보장 횟수는 없어요.'));
-  const actions=el('div','lo-actions'),message=el('p','lf-result');
+  const actions=el('div','lo-actions'),message=el('p','lf-result'),history=el('div','lo-history');
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
-  desk.append(top,banner,faces,odds,rule,probability,actions,message);
+  desk.append(top,banner,faces,odds,rule,probability,actions,message,history);
   const note=el('p','lf-note',live?(counterName?counterName+' · ':'')+'뽑을 때 비용이 차감돼요. 창을 닫으면 기존 옵션을 유지해요.':
    lab?'시험 장비 21종과 연습 코인 200개를 사용해요. 실제 캐릭터에는 반영되지 않아요.':
    '옵션 연습 · 보유 장비의 복사본과 연습 코인 200개를 사용해요. 실제 장비와 코인은 그대로예요.');
@@ -87,6 +87,13 @@ window.LeafOptionScreen=(()=>{
     ' → '+(q.coins-q.cost)+'\n기존 옵션을 유지해도 비용이 소모돼요. 새 옵션을 뽑을까요?')){busy=false;return}
    if(!active()){busy=false;return}
    result=working.draw(q);
+   if(result){
+    const row=el('div','lo-history-row');
+    row.dataset.rank=String(result.after.rank);
+    row.append(el('strong','',items[q.index].name),el('span','',result.after.label+' · '+result.after.text),el('small','','−'+result.cost+' 코인'));
+    history.prepend(row);while(history.children.length>5)history.children.at(-1)?.remove();
+    window.LeafGearFeedback?.play(result.after.rank===3?'heroic':result.after.rank===2?'rare':'draw');
+   }
    if(result&&live)settled({phase:'draw',...result});
    busy=false;
    render(result?'새 옵션을 적용하거나 기존 옵션을 유지하세요.':'장비와 잔액을 다시 확인해 주세요.');
@@ -128,7 +135,7 @@ window.LeafOptionScreen=(()=>{
    const {index,level,tier,option}=selected;
    name.textContent=items[index].name+(level?' +'+level:'');
    tag.textContent=grades[tier]+' · '+items[index].label+(selected.worn?' · 착용 중':'');
-   banner.dataset.rank=String(result?.after.rank??option.rank);
+   banner.dataset.rank=String(result?.after.rank??option.rank);banner.dataset.reveal=String(!!result);
    banner.append(icon(index),el('span','',result?'새 옵션을 발견했어요':option.protected?'자동 판매 보호 중':'장비 추가 옵션'));
    faces.append(face('현재 옵션',option),face('새 옵션',result?.after));
    if(result){

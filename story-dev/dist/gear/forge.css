@@ -178,3 +178,10 @@ body.lf-lab{
 .lf-forge button.lf-filter[aria-pressed=true]{background:#315b40;color:#fff5ce;border-color:#234c31;box-shadow:inset 0 0 0 1px #eecb80}
 .lf-forge button.lf-filter:disabled{opacity:.55;cursor:default}
 .lf-target-count{color:#795326;font-size:12px;font-weight:700}
+
+/* Last five workshop results are session-only and never enter the character save. */
+.lf-history{display:grid;gap:3px;max-height:92px;overflow:auto}
+.lf-history:empty{display:none}
+.lf-history-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:4px 6px;border-left:3px solid #9f6b32;background:#fff4d4;border-radius:3px;font-size:11px}
+.lf-history-row[data-outcome=success]{border-color:#2d8050}.lf-history-row[data-outcome=miss]{border-color:#a74737}
+.lf-history-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lf-history-row small{color:#795331}

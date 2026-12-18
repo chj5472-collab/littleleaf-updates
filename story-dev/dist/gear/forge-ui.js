@@ -59,7 +59,7 @@ window.LeafForgeScreen=(()=>{
   const stage=el('div','lf-stage'),center=el('span','lf-center'),sparks=el('span','lf-sparks');
   stage.append(window.LeafForgeArt.hearth(),center,window.LeafForgeArt.hammer(),sparks);
   const steps=el('div','lf-steps'),power=el('div','lf-power'),cost=el('strong','lf-cost'),chance=el('strong','lf-chance');
-  const quote=el('div','lf-quote'),message=el('p','lf-result');
+  const quote=el('div','lf-quote'),message=el('p','lf-result'),history=el('div','lf-history');
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
   const projection=el('div','lf-projection'),balanceAfter=el('span','lf-after');
   quote.append(cost,chance,balanceAfter);
@@ -76,13 +76,18 @@ window.LeafForgeScreen=(()=>{
    busy=true;
    if(connected)settled(result);
    stage.dataset.hit=result.success?'success':'miss';
+   window.LeafGearFeedback?.play(result.success?'success':'miss');
+   const index=E.allIds.indexOf(result.itemId),row=el('div','lf-history-row');
+   row.dataset.outcome=result.success?'success':'miss';
+   row.append(el('strong','',items[index]?.name||'장비'),el('span','',result.success?'+'+result.before+' → +'+result.level:'실패 · +'+result.level+' 유지'),el('small','','−'+result.cost+' 코인'));
+   history.prepend(row);while(history.children.length>5)history.children.at(-1)?.remove();
    render(result);
    timer=window.setTimeout(()=>{
     timer=null;busy=false;stage.dataset.hit='';
     if(active())lock();
    },620);
   });
-  desk.append(top,stage,steps,power,projection,quote,run,message);
+  desk.append(top,stage,steps,power,projection,quote,run,message,history);
   const note=el('p','lf-note',connected?(counterName?counterName+' · ':'')+'NPC 강화 서비스 · 실패하면 코인만 소모돼요. 장비와 단계는 유지돼요.':lab?'시험용 장비와 200코인으로 연습해요. 실제 캐릭터에는 반영되지 않아요.':
    '강화 연습 중 · 실제 장비와 코인은 그대로예요. 거래로 돌아가면 연습 기록이 사라져요.');
   box.append(rack,desk,note);root.replaceChildren(box);

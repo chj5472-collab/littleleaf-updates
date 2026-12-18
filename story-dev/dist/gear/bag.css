@@ -239,3 +239,9 @@ body .ll-shop[open] > #ll-item-tooltip.ll-gear-tip:not([hidden]){display:block}
 .lm-trade .lm-after{margin-top:6px;color:#654319;font-size:13px}
 .lm-trade .lm-choice button{flex:1;min-height:42px}
 .lm-trade button:focus-visible{outline:2px solid #c59235;outline-offset:2px}
+
+/* Equipment search and ordering reuse the existing bag without changing its saved inventory order. */
+#inventoryDetails .lb-find{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,.42fr);gap:5px}
+#inventoryDetails :is(.lb-search,.lb-sort){box-sizing:border-box;width:100%;min-width:0;border:1px solid #aa824d;border-radius:5px;background:#fff8e4;color:#503b24;padding:6px 8px;font:inherit;font-size:12px}
+#inventoryDetails :is(.lb-search,.lb-sort):focus-visible{outline:2px solid #2f6748;outline-offset:1px}
+@media(max-width:390px){#inventoryDetails .lb-find{grid-template-columns:minmax(0,1fr) 88px}#inventoryDetails :is(.lb-search,.lb-sort){padding:5px;font-size:11px}}

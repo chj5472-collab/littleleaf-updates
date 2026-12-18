@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 // Works from story-dev in the repository and from the isolated verification directory.
 const base=fs.existsSync(path.join(__dirname,'dist/gear/job-board.js'))?path.join(__dirname,'dist/gear'):__dirname;
+const data=require(base+'/first-job-data.js');global.LeafFirstJobGearData=data;
 const board=require(base+'/job-board.js'),weapons=require(base+'/weapon-catalog.js');
 const scope={window:{},Image:class{decode(){return Promise.resolve()}}};
 vm.runInNewContext(fs.readFileSync(base+'/shared-armor.js','utf8'),scope);
@@ -86,22 +87,23 @@ test('native change and isolated seven-slot fitting dialogs use separate action 
  hero.querySelectorAll('.ljb-mode')[0].click();assert.equal(slot('hat').disabled,true);assert.equal(slot('hat').dataset.filled,'false');assert.equal(slot('weapon').dataset.filled,'true');
 });
 
-test('all 125 cosmetic details distinguish design facts from unassigned gameplay data',()=>{
- const allWeapons=weapons.list();
- for(const row of [...allArmor,...allWeapons]){
-  const data=board.plannedDetail(row,{},allArmor,allWeapons);
-  const facts=Object.fromEntries(data.facts);
-  assert.equal(data.title,row.name);assert.equal(data.tag,'외형 시험 전용');
-  assert.equal(facts['등급 / 요구 레벨'],'미확정');
-  assert.equal(facts['강화 / 추가 옵션'],'미확정');assert.equal(data.source,'미확정');
-  assert.equal(data.detail,'능력치 · 미확정 (실제 적용 없음)');
-  assert.ok(facts['장착 부위']);assert.ok(facts['착용 직업']);
+test('all 125 designs expose one balance proposal without mutating catalog rows',()=>{
+ const allWeapons=weapons.list(),rows=[...allArmor,...allWeapons],snapshot=JSON.stringify(rows);
+ assert.deepEqual(data.validate(allArmor,allWeapons),{count:125,unique:125,complete:true});
+ for(const row of rows){
+  const plan=data.get(row),detail=board.plannedDetail(row,{},allArmor,allWeapons),facts=Object.fromEntries(detail.facts);
+  assert.ok(plan&&plan.level>=10&&plan.level<=30);assert.ok(plan.stat.value>0);
+  assert.equal(detail.title,row.name);assert.match(detail.tag,/밸런스 개발안/);
+  assert.match(facts['등급 / 요구 레벨'],/Lv\. /);assert.equal(facts['기본 능력치'],plan.statText);
+  assert.match(facts['랜덤 옵션'],/공격력 30%/);assert.match(detail.source,/보상안|드롭안/);
+  assert.match(detail.meta,/메인 개발실 연동 전/);
   if(row.set){
-   assert.equal(facts['세트 효과'],'미확정');
+   assert.match(facts['세트 효과'],/세트/);
    assert.match(facts['세트'],row.job?/시험 1\/7부위$/:/시험 1\/3부위$/);
   }else assert.equal(facts['세트'],'없음');
  }
+ assert.equal(JSON.stringify(rows),snapshot);
  const weapon=allWeapons[0],hat=allArmor.find(r=>r.job===weapon.job&&r.set===weapon.set&&r.slot==='hat');
- const data=board.plannedDetail(weapon,{hat},allArmor,allWeapons);
- assert.match(Object.fromEntries(data.facts)['세트'],/시험 2\/7부위$/);
+ const detail=board.plannedDetail(weapon,{hat},allArmor,allWeapons);
+ assert.match(Object.fromEntries(detail.facts)['세트'],/시험 2\/7부위$/);
 });
