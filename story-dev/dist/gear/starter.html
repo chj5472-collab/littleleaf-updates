@@ -476,7 +476,7 @@ dd{margin:0;text-align:right;color:#1e5638}
 
 
 
-<script src="model.js"></script><script>
+<script src="hat-fit.js"></script><script src="model.js"></script><script>
 // Inlined by pack.cjs. Resolve image URLs inside this document only.
 'use strict';
 const page="studio", table={"male/idle.webp":["male-0.bin",0,290010],"male/idle-base.webp":["male-0.bin",290010,280262],"male/idle-cloth.webp":["male-0.bin",570272,26870],"male/idle-zones.png":["male-0.bin",597142,136597],"male/walk.webp":["male-0.bin",733739,261238],"male/walk-base.webp":["male-0.bin",994977,252188],"male/walk-cloth.webp":["male-0.bin",1247165,28102],"male/walk-zones.png":["male-0.bin",1275267,148578],"male/attack.webp":["male-0.bin",1423845,393476],"male/attack-base.webp":["male-0.bin",1817321,376014],"male/attack-cloth.webp":["male-0.bin",2193335,33572],"male/attack-zones.png":["male-1.bin",0,180302],"male/punch.webp":["male-1.bin",180302,345848],"male/punch-base.webp":["male-1.bin",526150,335336],"male/punch-cloth.webp":["male-1.bin",861486,34396],"male/punch-zones.png":["male-1.bin",895882,168736],"male/rock.webp":["male-1.bin",1064618,353102],"male/rock-base.webp":["male-1.bin",1417720,342988],"male/rock-cloth.webp":["male-1.bin",1760708,34356],"male/rock-zones.png":["male-1.bin",1795064,157834],"male/jump.webp":["male-2.bin",0,357720],"male/jump-base.webp":["male-2.bin",357720,347224],"male/jump-cloth.webp":["male-2.bin",704944,20418],"male/jump-zones.png":["male-2.bin",725362,179138],"male/hit.webp":["male-2.bin",904500,102340],"male/hit-base.webp":["male-2.bin",1006840,99520],"male/hit-cloth.webp":["male-2.bin",1106360,12304],"male/hit-zones.png":["male-2.bin",1118664,42600],"female/idle.webp":["female-0.bin",0,341660],"female/idle-base.webp":["female-0.bin",341660,330712],"female/idle-cloth.webp":["female-0.bin",672372,28492],"female/idle-zones.png":["female-0.bin",700864,183011],"female/walk.webp":["female-0.bin",883875,310314],"female/walk-base.webp":["female-0.bin",1194189,300642],"female/walk-cloth.webp":["female-0.bin",1494831,27424],"female/walk-zones.png":["female-0.bin",1522255,198974],"female/attack.webp":["female-0.bin",1721229,449036],"female/attack-base.webp":["female-1.bin",0,432910],"female/attack-cloth.webp":["female-1.bin",432910,33432],"female/attack-zones.png":["female-1.bin",466342,235636],"female/punch.webp":["female-1.bin",701978,405730],"female/punch-base.webp":["female-1.bin",1107708,395380],"female/punch-cloth.webp":["female-1.bin",1503088,32114],"female/punch-zones.png":["female-1.bin",1535202,222692],"female/rock.webp":["female-1.bin",1757894,400862],"female/rock-base.webp":["female-2.bin",0,390026],"female/rock-cloth.webp":["female-2.bin",390026,31870],"female/rock-zones.png":["female-2.bin",421896,200985],"female/jump.webp":["female-2.bin",622881,401264],"female/jump-base.webp":["female-2.bin",1024145,391266],"female/jump-cloth.webp":["female-2.bin",1415411,19662],"female/jump-zones.png":["female-2.bin",1435073,226991],"female/hit.webp":["female-2.bin",1662064,112810],"female/hit-base.webp":["female-2.bin",1774874,109072],"female/hit-cloth.webp":["female-2.bin",1883946,3920],"female/hit-zones.png":["female-2.bin",1887866,57572],"leaf.png":["sets-0.bin",0,848040],"pauldron.png":["sets-0.bin",848040,607490],"helmet.png":["sets-0.bin",1455530,510178],"male/idle-blue.webp":["sets-0.bin",1965708,25986],"male/idle-red.webp":["sets-0.bin",1991694,23268],"male/walk-blue.webp":["sets-0.bin",2014962,27412],"male/walk-red.webp":["sets-0.bin",2042374,25170],"male/attack-blue.webp":["sets-0.bin",2067544,33782],"male/attack-red.webp":["sets-0.bin",2101326,30876],"male/punch-blue.webp":["sets-0.bin",2132202,33986],"male/punch-red.webp":["sets-0.bin",2166188,31850],"male/rock-blue.webp":["sets-0.bin",2198038,33126],"male/rock-red.webp":["sets-1.bin",0,30504],"male/jump-blue.webp":["sets-1.bin",30504,20274],"male/jump-red.webp":["sets-1.bin",50778,18660],"male/hit-blue.webp":["sets-1.bin",69438,11108],"male/hit-red.webp":["sets-1.bin",80546,9746],"female/idle-blue.webp":["sets-1.bin",90292,27550],"female/idle-red.webp":["sets-1.bin",117842,25476],"female/walk-blue.webp":["sets-1.bin",143318,26982],"female/walk-red.webp":["sets-1.bin",170300,25064],"female/attack-blue.webp":["sets-1.bin",195364,33042],"female/attack-red.webp":["sets-1.bin",228406,30518],"female/punch-blue.webp":["sets-1.bin",258924,32004],"female/punch-red.webp":["sets-1.bin",290928,29936],"female/rock-blue.webp":["sets-1.bin",320864,30824],"female/rock-red.webp":["sets-1.bin",351688,28354],"female/jump-blue.webp":["sets-1.bin",380042,19628],"female/jump-red.webp":["sets-1.bin",399670,17928],"female/hit-blue.webp":["sets-1.bin",417598,4056],"female/hit-red.webp":["sets-1.bin",421654,4032],"shop.webp":["studio-0.bin",0,520202],"veranda.webp":["studio-0.bin",520202,404712],"motions.webp":["studio-0.bin",924914,105336]};
@@ -616,6 +616,14 @@ function fabricPiece(g,shape,x,y,w,h,art=shop){
 }
 const tilts={idle:[0,0,0,0,0,0],walk:[.10,.09,.06,.10,.09,.06],attack:[.06,.14,.05,.11,.19,.1,.05],punch:[0,.12,.12,.18,.13,.06],rock:[0,.06,-.12,.24,.23,.05],jump:[.07,.13,.1,.1,.15,.08,.1],hit:[-.02,-.34,.24,.02]};
 function hat(g,info,behind,leather=false,sprout=false){
+ const fit=globalThis.LeafHatFit;
+ if(fit&&!info.local){
+  g.save();
+  try{
+   fit.starter(g,info,tilts[info.m][info.k]);
+   return hat(g,{local:true,hx:0,hy:0,u:1,m:'idle',k:0},behind,leather,sprout);
+  }finally{g.restore()}
+ }
  const {hx,hy,u,m,k}=info;
  if(sprout){
   // The little lip is behind the fringe. The raised front clears the eyes.
@@ -1025,7 +1033,7 @@ function outfit(g,rec,o,mask,hidden=false){
 function infoFor(sex,m,k){
  const key=sex+'/'+m,[hx,hy,ax,ay,u]=rig.head[key][k],n=motionMap[m].offset+k;
  const boots=rig.boots[n].slice();if(sex==='female'&&m==='walk'){boots[0]+=6;boots[3]+=6;boots[1]--;boots[4]--}
- return {hx,hy,ax,ay,u,boots,shoulder:rig.shoulders[sex][n],guard:rig.guards[key][k],phase:k*2*Math.PI/motionMap[m].n,m,k}
+ return {sex,hx,hy,ax,ay,u,boots,shoulder:rig.shoulders[sex][n],guard:rig.guards[key][k],phase:k*2*Math.PI/motionMap[m].n,m,k}
 }
 function sprite(sex,m,k,mask,frame={}){
  const {weaponVisible}=window.LeafEquipment.appearance(mask,frame);

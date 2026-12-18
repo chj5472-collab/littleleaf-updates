@@ -15,7 +15,7 @@
  </header>
  <div id="result" role="status" hidden></div>
  <nav id="jobs" aria-label="직업"></nav>
- <div class="choices">
+ <div class="choices" style="flex-wrap:wrap">
   <label>무기<select id="kit"></select></label>
   <label>동작<select id="motion"></select></label>
   <label id="warrior-menu"><span id="parts-title">전사 외형</span>
@@ -46,8 +46,12 @@
     </optgroup>
    </select>
   </label>
+  <label>모자<select id="fit-hat"><option value="">착용 안 함</option>
+   <option value="straw_hat">밀짚모자</option><option value="traveler_leather_hat">여행자 가죽모자</option>
+   <option value="sprout_slime_cap">풀방울 새싹모자</option></select></label>
   <button id="mirror" aria-pressed="false">좌우 반전</button>
   <button id="guides" aria-pressed="true">기준선</button>
+  <details id="fit-report" hidden style="flex:1 0 100%;font-size:13px;color:#17462e"><summary style="cursor:pointer"></summary><div style="max-height:15vh;overflow:auto"></div></details>
  </div>
  <section id="pair" aria-label="같은 동작의 남녀 원본">
   <figure><figcaption>남성 <span></span></figcaption><div><canvas width="900" height="560" aria-label="남성 모션"></canvas></div><output></output></figure>
@@ -67,6 +71,8 @@
 </main>
 <script src="../fighter-hand-frames.js"></script>
 <script src="job-sheets.js"></script>
+<script src="hat-fit.js"></script>
+<script src="prologue-data.js"></script>
 <script src="job-layers.js"></script>
 <script src="job-parts.js"></script>
 <script src="warrior.js"></script>

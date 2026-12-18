@@ -71,7 +71,7 @@ scripts[scripts.length-1]=literal(scripts.at(-1),'if(active&&state.running','if(
 const core=literal(scripts[1],'{...contract(false),agreement:contract(true)}','contract(false)');
 put('model.js',core+'\n;\n'+scripts[3]);
 scripts[1]=scripts[3]='';
-const starter=literal(standard,'</body>','<script src="model.js"></script>'+wrapped('studio',scripts.join('\n;\n')+'\n'+tool('starter-export.js'))+'</body>');
+const starter=literal(standard,'</body>','<script src="hat-fit.js"></script><script src="model.js"></script>'+wrapped('studio',scripts.join('\n;\n')+'\n'+tool('starter-export.js'))+'</body>');
 put('starter.html',starter);
 let sets=read('wardrobe/view.tpl');
 // wardrobe/build.py splits each 42-point shoulder list using the canonical anchor order.

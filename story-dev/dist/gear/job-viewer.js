@@ -63,6 +63,66 @@
  function release(list){
   for(const {image,hands,bare} of list){image?.close();hands?.close();bare?.image?.close()}
  }
+ // Optional exhaustive check for equipment authors. One decoded kit at a time.
+ window.auditJobHat=async function(id,signal){
+  if(!fit.ids().includes(id))throw Error('등록되지 않은 모자');
+  const check=fit.inspector(id),warnings=[];
+  const loaders={straw_hat:'hatImage',traveler_leather_hat:'campImage',sprout_slime_cap:'huntImage'};
+  if(Object.hasOwn(loaders,id))await window.PrologueParts[loaders[id]]().decode();
+  let frames=0;
+  for(const [profession,profile] of Object.entries(profiles)){
+   for(const sex of ['male','female'])for(const key of [...Object.keys(kits[profession]),'unarmed']){
+    signal?.throwIfAborted();
+    const pack=await (profile.loadPack??profile.load)(sex,key,signal);
+    for(const sheet of pack.values()){
+     for(let k=0;k<sheet.count;k++){
+      const issues=check(sheet,k);frames++;
+      if(issues.length)warnings.push({profession,sex,key,move:sheet.move,frame:k+1,issues});
+     }
+     await new Promise(resolve=>setTimeout(resolve,0));
+     signal?.throwIfAborted();
+    }
+   }
+  }
+  return {id,frames,warnings};
+ };
+ const hatMenu=$('fit-hat'),report=$('fit-report');
+ const fit=window.LeafHatFit;
+ for(const id of fit.ids())if(!Array.from(hatMenu.options).some(o=>o.value===id))hatMenu.add(new Option(id,id));
+ let fitted='',revision=0;
+ async function inspectHats(){
+  const ticket=++revision,id=hatMenu.value;
+  fitted='';report.hidden=!id||!clips.length;
+  if(report.hidden){render();return}
+  const summary=report.querySelector('summary'),list=report.querySelector('div');
+  summary.textContent='모자 검사 중…';list.replaceChildren();
+  try{
+   const parts=window.PrologueParts;
+   const load={straw_hat:parts.hatImage,traveler_leather_hat:parts.campImage,sprout_slime_cap:parts.huntImage};
+   if(Object.hasOwn(load,id))await load[id]().decode();
+   if(ticket!==revision)return;
+   fitted=id;
+   const check=fit.inspector(id);
+   let total=0,flagged=0;
+   for(const entry of clips){
+    const sheet=(entry.bare&&['hidden','base'].includes(view.value)?entry.bare:entry).split;
+    if(!sheet)continue;
+    for(let k=0;k<sheet.count;k++){
+     total++;
+     const issues=check(sheet,k);
+     if(!issues.length)continue;
+     flagged++;
+     const b=document.createElement('button');
+     b.textContent=(sheet.sex==='female'?'여':'남')+' '+(k+1)+'장 · '+issues.join(', ');
+     b.onclick=()=>{play(false);frame=k;render()};
+     list.append(b);
+    }
+   }
+   summary.textContent='모자 자동 검사 · 현재 동작 '+total+'장 중 확인 권장 '+flagged+'장';
+  }catch{fitted='';summary.textContent='모자를 불러오지 못했어요.'}
+  render();
+ }
+ hatMenu.onchange=inspectHats;
  function render(){
   if(!clips.length)return;
   const dir=pressed($('mirror'))?-1:1,guide=pressed($('guides'));
@@ -104,6 +164,7 @@
     }
     layers.handGear=clip.overlay;
    }
+   if(fitted&&split)layers.hat={fitId:fitted,sheet:split};
    composer.draw(g,{sheet,k:frame,x,y,unit,dir,layers});
    if(split&&mode==='joints')parts.trace(g,f,split.frames[frame].rig,x,y,unit,dir,px);
    if(guide){
@@ -146,6 +207,7 @@
   for(const id of ['prev','next','scrub','play','speed'])$(id).disabled=disabled;
  }
  async function change(){
+  revision++;report.hidden=true;fitted='';
   const resume=playing;play(false);controls(true);
   loading?.abort();release(clips);clips=[];frame=0;
   const ticket=loading=new AbortController(),pair=[];
@@ -189,7 +251,7 @@
    const shared=job==='mage'&&kit.value==='staff'&&s.move==='frostNova'?' · 메테오 공용':
     job==='archer'&&s.move==='basic'&&kit.value!=='crossbow'&&kit.value!=='unarmed'?' · 더블 샷 공용':'';
    clips[0].summary=jobs[job]+' · '+kit.selectedOptions[0].text+' · '+title(s.move)+shared+split;
-   render();
+   render();inspectHats();
    if(resume&&s.count>1)play(true);
   }catch(error){
    release(pair);if(ticket.signal.aborted)return;
@@ -240,7 +302,7 @@
   const b=$(id);b.onclick=()=>{b.setAttribute('aria-pressed',String(!pressed(b)));render()};
  }
  kit.onchange=chooseKit;motion.onchange=change;
- view.onchange=render;
+ view.onchange=inspectHats;
  new ResizeObserver(render).observe($('pair'));
  // Full verification is explicit, sequential and cancellable. Keep no decoded inspection atlas.
  $('check').onclick=async()=>{

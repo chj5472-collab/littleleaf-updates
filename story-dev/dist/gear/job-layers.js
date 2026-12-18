@@ -92,7 +92,19 @@
   try{
    g.translate(x,y);g.scale(dir*unit,unit);g.translate(-f.root[0],-f.root[1]);
    g.imageSmoothingEnabled=false;
-   for(const name of order)if(layers[name]&&visible(name,rig))paint(g,f,layers[name],rig);
+   const fit=globalThis.LeafHatFit,hat=layers.hat;
+   const pose=hat?.fitId&&fit?fit.job(hat.sheet??sheet,k):null;
+   if(pose)fit.draw(g,pose,hat.fitId,true);
+   for(const name of order){
+    if(name==='hat'&&pose)fit.draw(g,pose,hat.fitId);
+    else if(layers[name]&&visible(name,rig)){
+     if(pose&&(name==='body'||name==='hair'||name==='backHair')){
+      g.save();
+      try{fit.clipHair(g,hat.sheet??sheet,k,hat.fitId);paint(g,f,layers[name],rig)}
+      finally{g.restore()}
+     }else paint(g,f,layers[name],rig);
+    }
+   }
    return true;
   }finally{g.restore()}
  }

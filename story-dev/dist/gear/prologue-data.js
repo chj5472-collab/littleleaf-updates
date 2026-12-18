@@ -82,6 +82,14 @@ function fabricPiece(g,shape,x,y,w,h,art=shop){
 }
 const tilts={idle:[0,0,0,0,0,0],walk:[.10,.09,.06,.10,.09,.06],attack:[.06,.14,.05,.11,.19,.1,.05],punch:[0,.12,.12,.18,.13,.06],rock:[0,.06,-.12,.24,.23,.05],jump:[.07,.13,.1,.1,.15,.08,.1],hit:[-.02,-.34,.24,.02]};
 function hat(g,info,behind,leather=false,sprout=false){
+ const fit=globalThis.LeafHatFit;
+ if(fit&&!info.local){
+  g.save();
+  try{
+   fit.starter(g,info,tilts[info.m][info.k]);
+   return hat(g,{local:true,hx:0,hy:0,u:1,m:'idle',k:0},behind,leather,sprout);
+  }finally{g.restore()}
+ }
  const {hx,hy,u,m,k}=info;
  if(sprout){
   // The little lip is behind the fringe. The raised front clears the eyes.
