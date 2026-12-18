@@ -5,7 +5,8 @@
  const original=drawFighterHands;
  drawFighterHands=function(g,view,frame,x,y,unit){
   if(p.job!=='fighter'||p.secondJob)return original(g,view,frame,x,y,unit);
-  const art=fighterEquipmentArt();
+  const nativeArt=fighterEquipmentArt();
+  const art=window.LeafWeaponWear?.hands(nativeArt)??nativeArt;
   if(!art?.complete||!art.naturalWidth)return;
   const sex=custom.gender==='female'?'female':'male';
   window.LeafJobLayers.patch(g,art,fighterHandFrames[sex]?.[view]?.[frame],x,y,unit);

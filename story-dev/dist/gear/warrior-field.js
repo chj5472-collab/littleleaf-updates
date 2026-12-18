@@ -87,9 +87,10 @@
   current:currentSet
  });
  const activeLook=()=>current()||currentSet();
+ const weaponLook=()=>window.LeafWeaponWear?.current()??null;
  let batch=null;
  const relevant=state=>state===batch&&p===state.actor&&p.job===state.job&&!p.secondJob&&
-  custom.gender===state.gender&&p.equipment?.weapon===state.weapon&&state.look===activeLook()&&(state.look||p.equipment?.armor===false);
+  custom.gender===state.gender&&p.equipment?.weapon===state.weapon&&state.look===activeLook()&&state.weaponLook===weaponLook()&&(state.look||state.weaponLook||p.equipment?.armor===false);
  function release(){
   batch?.controller.abort();
   batch=null;
@@ -112,11 +113,9 @@
     }
     const k=job.next++,{l,t,W,H}=sheet.frames[k];
     const f=window.LeafJobLayers.frame(sheet,k);
-    const {image:piece}=state.look?(current()&&!state.look.set?window.LeafSharedArmor:window.LeafWarriorSets).render(image,sheet,k,state.look.set||state.look):state.parts.render(image,sheet,k,'cloth');
-    const ctx=job.canvas.getContext('2d');
-    if(state.look)ctx.clearRect(f.sx,f.sy,f.w,f.h);else ctx.clearRect(f.sx+l,f.sy+t,W,H);
-    ctx.drawImage(piece,f.sx+(state.look?0:l),f.sy+(state.look?0:t));
-    piece.width=0;
+    let piece=state.look?(current()&&!state.look.set?window.LeafSharedArmor:window.LeafWarriorSets).render(image,sheet,k,state.look.set||state.look):p.equipment?.armor===false?state.parts.render(image,sheet,k,'cloth'):null;
+    if(state.weaponLook){const original=piece;piece=window.LeafWeaponArt.render(image,sheet,k,state.weaponLook,piece);if(original&&original!==piece)original.image.width=0}
+    if(piece){const [sx,sy,w,h,x,y]=piece.rect,ctx=job.canvas.getContext('2d');ctx.clearRect(f.sx+x,f.sy+y,w,h);ctx.drawImage(piece.image,sx,sy,w,h,f.sx+x,f.sy+y,w,h);piece.image.width=0}
     if(job.next===sheet.count){
      const c=job.canvas;
      Object.assign(c,{complete:true,naturalWidth:c.width,naturalHeight:c.height});
@@ -138,14 +137,14 @@
  portraitLayer=function(id,folder){
   const image=art.apply(this,arguments);
   if(batch&&!relevant(batch))release();
-  if(!Object.hasOwn(profiles,folder)||p?.job!==folder||p.secondJob||(!activeLook()&&p.equipment?.armor!==false)||
+  if(!Object.hasOwn(profiles,folder)||p?.job!==folder||p.secondJob||(!activeLook()&&!weaponLook()&&p.equipment?.armor!==false)||
      !image?.complete||!image.naturalWidth)return image;
   const [parts,pattern]=profiles[folder],file=pattern.exec(id);
   if(!parts||!file||file[1]!==custom.gender)return image;
   const kit=file[2]==='unequipped'?'unarmed':file[2];
   if(kit!==(p.equipment.weapon||'unarmed'))return image;
   if(!batch){
-   const state=batch={actor:p,look:activeLook(),job:folder,parts,gender:custom.gender,weapon:p.equipment.weapon,controller:new AbortController(),
+   const state=batch={actor:p,look:activeLook(),weaponLook:weaponLook(),job:folder,parts,gender:custom.gender,weapon:p.equipment.weapon,controller:new AbortController(),
     cache:new Map(),queue:new Map(),bytes:0,failed:new Set()};
    parts.load(file[1],kit,state.controller.signal).then(index=>{
     if(relevant(state))state.index=index;

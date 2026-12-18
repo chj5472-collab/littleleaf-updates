@@ -22,6 +22,13 @@
  const kit=$('kit'),motion=$('motion'),scrub=$('scrub');
  const profiles={warrior:window.LeafWarriorParts,mage:window.LeafMageParts,archer:window.LeafArcherParts,fighter:window.LeafFighterParts};
  const view=$('warrior-view');
+ const weaponLabel=document.createElement('label'),weaponSelect=document.createElement('select'),weaponField=document.createElement('button');
+ weaponLabel.textContent='전용 무기 외형 ';weaponSelect.setAttribute('aria-label','전용 무기 외형');weaponLabel.append(weaponSelect);weaponField.type='button';weaponField.textContent='무기 필드 시험';$('warrior-menu').after(weaponLabel,weaponField);
+ const weapons=window.LeafFirstWeapons,weaponArt=window.LeafWeaponArt;
+ const picked=()=>weapons.get(weaponSelect.value,job);
+ function weaponOptions(){const previous=weaponSelect.value;weaponSelect.replaceChildren(new Option('기본 무기 외형',''),...weapons.list(job).filter(r=>r.kit===kit.value).map(r=>new Option(r.group,r.id)));if([...weaponSelect.options].some(o=>o.value===previous))weaponSelect.value=previous;weaponField.textContent=picked()?'무기 필드 시험':'무기 시험 해제';}
+ weaponSelect.onchange=()=>{view.value='original';weaponField.textContent=picked()?'무기 필드 시험':'무기 시험 해제';render()};
+ weaponField.onclick=()=>{try{const id=picked()?.id??null,ok=window.parent.LeafWeaponWear?.show(id);weaponField.textContent=ok?(id?'필드 적용됨':'해제됨'):'필드에서 같은 1차 무기 착용 필요'}catch{weaponField.textContent='필드 연결 실패'}};
  let wardrobe=null,parts;
  function requestPack(){
   const value=kit.value;
@@ -61,7 +68,7 @@
   return byPath.get([job,shared?'unarmed':kit.value,sex,view].join('/'));
  }
  function release(list){
-  for(const {image,hands,bare} of list){image?.close();hands?.close();bare?.image?.close()}
+  for(const {image,hands,bare,weaponFrame,weaponHands} of list){image?.close();hands?.close();bare?.image?.close();if(weaponFrame?.piece?.image)weaponFrame.piece.image.width=0;if(weaponHands?.image)weaponHands.image.width=0}
  }
  // Optional exhaustive check for equipment authors. One decoded kit at a time.
  window.auditJobHat=async function(id,signal){
@@ -299,11 +306,26 @@
     if(clip.mode!==mode){clip.mode=mode;clip.cells=[]}
     layers.body=clip.cells[frame]??=parts.render(image,split,frame,mode);
    }
+   const weapon=mode==='original'?picked():null;
+   if(weapon&&split&&split.kit===weapon.kit&&!(job==='fighter'&&hands)){
+    const base=layers.body===undefined||layers.body.image===image?null:layers.body;
+    if(clip.weaponFrame?.item!==weapon||clip.weaponFrame.k!==frame||clip.weaponFrame.base!==base){
+     if(clip.weaponFrame?.piece?.image)clip.weaponFrame.piece.image.width=0;
+     clip.weaponFrame={item:weapon,k:frame,base,piece:weaponArt.render(image,split,frame,weapon,base)};
+    }
+    if(clip.weaponFrame.piece)layers.body=clip.weaponFrame.piece;
+   }
    if(hands){
+    if(weapon&&clip.weaponHands?.item!==weapon){
+     if(clip.weaponHands?.image)clip.weaponHands.image.width=0;
+     clip.weaponHands={item:weapon,image:weaponArt.handAtlas(hands,weapon)};
+    }
+    const handImage=weapon?clip.weaponHands.image:hands;
     const rect=fighterHandFrames[sheet.sex][sheet.move][f.tile];
-    if(clip.handMode!==selection||clip.handTile!==f.tile){
+    if(clip.handMode!==selection||clip.handTile!==f.tile||clip.handImage!==handImage){
+     clip.handImage=handImage;
      clip.handMode=selection;clip.handTile=f.tile;
-     clip.overlay=parts.handLayer(hands,rect,selection);
+     clip.overlay=parts.handLayer(handImage,rect,selection);
     }
     layers.handGear=clip.overlay;
    }
@@ -403,6 +425,7 @@
   }
  }
  function chooseKit(){
+  weaponOptions();
   const previous=motion.value;
   const moves=db.sheets.filter(s=>s.job===job&&s.sex==='male'&&s.move!=='hands'&&source('male',s.move)===s)
    .sort((a,b)=>rank(a.move)-rank(b.move));

@@ -10,8 +10,9 @@
   return look.set?window.LeafWarriorSets.render(image,sheet,k,look.set):window.LeafSharedArmor.render(image,sheet,k,look);
  }
  const shared=()=>window.LeafSharedWear?.current()??null;
- const active=()=>p?.job==='archer'&&!p.secondJob&&(shared()||p.equipment?.armor===false);
- const current=s=>batch===s&&active()&&s.look===shared()&&p===s.actor&&p.equipment.weapon===s.weapon&&custom.gender===s.sex;
+ const weaponLook=()=>window.LeafWeaponWear?.current()??null;
+ const active=()=>p?.job==='archer'&&!p.secondJob&&(shared()||weaponLook()||p.equipment?.armor===false);
+ const current=s=>batch===s&&active()&&s.look===shared()&&s.weaponLook===weaponLook()&&p===s.actor&&p.equipment.weapon===s.weapon&&custom.gender===s.sex;
  const contexts=new WeakMap();
  let batch=null;
  function release(){
@@ -19,7 +20,7 @@
   batch=null;
  }
  function start(sex,kit){
-  const s=batch={actor:p,look:shared(),weapon:p.equipment.weapon,sex,controller:new AbortController(),
+  const s=batch={actor:p,look:shared(),weaponLook:weaponLook(),weapon:p.equipment.weapon,sex,controller:new AbortController(),
    sheets:new WeakMap(),frames:new Map(),queue:new Map(),pending:false};
   P.load(sex,kit,s.controller.signal).then(index=>{
    if(current(s))s.index=index;
@@ -32,8 +33,8 @@
   const cell=sheet.frames[k];
   if(!s.frames.has(cell)){
    let piece=null;
-   try{piece=s.look?costume(image,sheet,k,s.look):P.render(image,sheet,k,'cloth')}catch{ /* Original fallback. */ }
-   if(s.look&&s.frames.size>=24)s.frames.delete(s.frames.keys().next().value);
+   try{piece=s.look?costume(image,sheet,k,s.look):p.equipment?.armor===false?P.render(image,sheet,k,'cloth'):null;if(s.weaponLook){const old=piece;piece=window.LeafWeaponArt.render(image,sheet,k,s.weaponLook,piece);if(old&&old!==piece)old.image.width=0}}catch{ /* Original fallback. */ }
+   if((s.look||s.weaponLook)&&s.frames.size>=24)s.frames.delete(s.frames.keys().next().value);
    s.frames.set(cell,piece);
    s.queue.delete(cell);
   }
@@ -60,7 +61,7 @@
     if(k>=0&&k<sheet.count){
      const piece=frame(s,image,sheet,k);
      if(piece){
-      if(s.look)return ctx.drawImage(piece.image,x,y,dw,dh);
+      if(s.look||s.weaponLook)return ctx.drawImage(piece.image,x,y,dw,dh);
      const {l,t,W,H}=sheet.frames[k];
       return ctx.drawImage(piece.image,0,0,W,H,x+l*dw/w,y+t*dh/h,W*dw/w,H*dh/h);
      }
@@ -114,7 +115,7 @@
    if(!piece)return image;
    const c=document.createElement('canvas');
    c.width=sheet.width;c.height=sheet.height;
-   c.getContext('2d').drawImage(piece.image,s.look?0:sheet.frames[0].l,s.look?0:sheet.frames[0].t);
+   c.getContext('2d').drawImage(piece.image,s.look||s.weaponLook?0:sheet.frames[0].l,s.look||s.weaponLook?0:sheet.frames[0].t);
    s.front=Object.assign(c,{complete:true,naturalWidth:c.width,naturalHeight:c.height});
   }
   return s.front;

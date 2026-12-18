@@ -10,10 +10,11 @@
   return look.set?window.LeafWarriorSets.render(image,sheet,k,look.set):window.LeafSharedArmor.render(image,sheet,k,look);
  }
  const shared=()=>window.LeafSharedWear?.current()??null;
- const active=()=>p?.job==='fighter'&&!p.secondJob&&(shared()||p.equipment?.armor===false);
+ const weaponLook=()=>window.LeafWeaponWear?.current()??null;
+ const active=()=>p?.job==='fighter'&&!p.secondJob&&(shared()||weaponLook()||p.equipment?.armor===false);
  const sex=()=>custom.gender==='female'?'female':'male';
  let state=null;
- const current=s=>state===s&&active()&&s.look===shared()&&s.actor===p&&s.sex===sex();
+ const current=s=>state===s&&active()&&s.look===shared()&&s.weaponLook===weaponLook()&&s.actor===p&&s.sex===sex();
  function clear(){
   state.controller.abort();
   state.front?.controller.abort();
@@ -23,7 +24,7 @@
   if(state&&!current(state))clear();
   if(!active())return null;
   if(!state){
-   const s=state={actor:p,look:shared(),sex:sex(),controller:new AbortController(),frames:new Map(),queue:new Map()};
+   const s=state={actor:p,look:shared(),weaponLook:weaponLook(),sex:sex(),controller:new AbortController(),frames:new Map(),queue:new Map()};
    P.loadPack(s.sex,'unarmed',s.controller.signal).then(index=>{
     if(current(s))s.index=index;
    }).catch(()=>{ /* Keep the original art when unavailable. */ });
@@ -118,7 +119,7 @@
  for(const name of ['drawFighterSprite','drawFighterFieldFrame']){
   const native=window[name];
   if(typeof native!=='function')continue;
-  window[name]=function(g,...args){return native.call(this,session()?view(g):g,...args)};
+  window[name]=function(g,...args){return native.call(this,session()&&(shared()||p.equipment?.armor===false)?view(g):g,...args)};
  }
  // Front portraits already include the equipped hands. Never overlay them twice.
  const original=window.equippedFrontImage;
@@ -143,9 +144,12 @@
   if(owner.portrait===undefined){
    owner.portrait=null;
    try{
-    const piece=s.look?costume(image,sheet,0,s.look):P.render(image,sheet,0,'cloth'),canvas=document.createElement('canvas');
+    let piece=s.look?costume(image,sheet,0,s.look):p.equipment?.armor===false?P.render(image,sheet,0,'cloth'):null;
+    if(s.weaponLook){const old=piece;piece=window.LeafWeaponArt.render(image,sheet,0,s.weaponLook,piece);if(old&&old!==piece)old.image.width=0}
+    if(!piece)return image;
+    const canvas=document.createElement('canvas');
     canvas.width=sheet.width;canvas.height=sheet.height;
-    canvas.getContext('2d').drawImage(piece.image,s.look?0:sheet.frames[0].l,s.look?0:sheet.frames[0].t);
+    canvas.getContext('2d').drawImage(piece.image,s.look||s.weaponLook?0:sheet.frames[0].l,s.look||s.weaponLook?0:sheet.frames[0].t);
     piece.image.width=0;
     owner.portrait=Object.assign(canvas,{complete:true,naturalWidth:canvas.width,naturalHeight:canvas.height});
    }catch{ /* Native fallback. */ }
