@@ -1,0 +1,57 @@
+/* Shared card for the bag, equipment slots, book and both shop dialogs. */
+:is(.ll-bag,.ll-grid,.ll-vista,.ll-controls) [data-item-info]{
+ -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation
+}
+[data-item-info] :is(img,.ll-icon,.loot-icon){pointer-events:none;-webkit-user-drag:none}
+.ll-bag-guide{display:none}
+@media(hover:none),(pointer:coarse){
+ .ll-list .ll-bag-guide{display:block;text-align:center;color:#593319;font-size:12px;line-height:1.5}
+}
+.ll-tip-shield{position:fixed;inset:0;z-index:9998;touch-action:none}
+.ll-gear-tip{
+ --trim:#efd088;position:fixed;z-index:9999;pointer-events:none;box-sizing:border-box;
+ width:310px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#caa658 #102c25;
+ color:#fff5d4;border:2px solid #edc06e;border-radius:11px;padding:12px 14px;
+ background:linear-gradient(150deg,#204c3a,#102f29 50%,#0c2221);
+ box-shadow:0 0 0 2px #452715,0 7px 16px #180f0966,inset 0 0 0 2px #23160970;
+ font:600 14px/1.45 'Malgun Gothic',system-ui,sans-serif;text-align:left;
+ word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+.ll-gear-tip[data-tier="1"]{--trim:#95dfff}
+.ll-gear-tip[data-tier="2"]{--trim:#dfbdff}
+.ll-gear-tip[data-pinned=true]{pointer-events:auto;touch-action:pan-y}
+.ll-gear-tip[hidden],body:has(#menuBackdrop[hidden])>:is(.ll-gear-tip,.ll-tip-shield){display:none}
+.ll-tip-top{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid #dfc68d66}
+.ll-tip-top>:is(.ll-icon,img,.ll-hoe,.loot-icon){
+ box-sizing:border-box;display:grid;place-items:center;width:46px;height:46px;flex:none;
+ object-fit:contain;border-radius:8px;box-shadow:0 0 0 1px var(--trim),inset 0 0 9px #8a49284d;
+ background-color:#f9e9c2;color:#226554;font-size:25px;image-rendering:pixelated
+}
+.ll-tip-caption{min-width:0}
+.ll-tip-name,.ll-tip-type,.ll-tip-meta{display:block}
+.ll-tip-name{color:var(--trim);font-size:17px;line-height:1.35}
+.ll-tip-type,.ll-tip-meta,.ll-tip-source,.ll-tip-help{font-size:12px}
+.ll-tip-type,.ll-tip-meta{color:#c4dac7;margin-top:2px}
+.ll-tip-effect{margin:8px 0 4px;color:#ffe8ac;font-weight:700}
+.ll-diff{display:grid;gap:2px}
+.ll-gear-tip .ll-diff{border-radius:6px;padding:7px 9px;background:#081e1ac2;margin-top:7px;font-size:13px}
+.ll-gear-tip .ll-current{color:#e0edd9}
+.ll-gear-tip .ll-equal{color:#bdcfc3}
+.ll-deltas{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 9px}
+.ll-gear-tip .ll-up{color:#91f1b3}
+.ll-gear-tip .ll-down{color:#ffae9e}
+.ll-compare .ll-diff{border-left:3px solid #92602c;background:#f5e2b9;padding:5px 9px}
+.ll-compare .ll-diff span{padding:0;border:0}
+.ll-compare .ll-up{color:#156039}
+.ll-compare .ll-down{color:#993423}
+.ll-tip-source{margin-top:7px}
+.ll-tip-help{color:#f1d58b;border-top:1px solid #dfc68d55;margin-top:7px;padding-top:6px}
+@media(max-height:420px),(max-width:370px){
+ .ll-gear-tip{padding:8px 10px;font-size:13px;line-height:1.35}
+ .ll-tip-top{padding-bottom:5px}
+ .ll-tip-name{font-size:15px}
+ .ll-tip-top>:is(.ll-icon,img,.ll-hoe,.loot-icon){width:37px;height:37px}
+ .ll-gear-tip .ll-diff{padding:4px 7px}
+ .ll-tip-source,.ll-tip-help,.ll-tip-effect,.ll-gear-tip .ll-diff{margin-top:4px}
+}

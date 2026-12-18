@@ -14,6 +14,20 @@ class Node {
  replaceChildren(...nodes){this.children=[];this.append(...nodes)}
  replaceWith(n){const list=this.parentNode.children;list[list.indexOf(this)]=n;n.parentNode=this.parentNode}
  setAttribute(k,v){this[k]=v}
+ removeAttribute(k){delete this[k]}
+ closest(sel){
+  for(let n=this;n;n=n.parentNode)if(sel==='dialog[open]'&&n.tag==='dialog'&&n.open)return n;
+  return null;
+ }
+ cloneNode(deep){
+  const node=new Node(this.tag);
+  for(const key of ['className','textContent','src','innerHTML'])node[key]=this[key];
+  if(deep)node.append(...this.children.map(child=>child.cloneNode(true)));
+  return node;
+ }
+ getBoundingClientRect(){return this.rect||{left:32,top:30,right:72,bottom:70}}
+ get offsetWidth(){return 296}
+ get offsetHeight(){return 210}
  getContext(){return {clearRect(){},drawImage(){},fillRect(){},createRadialGradient(){return {addColorStop(){}}}}}
  focus(){}
  get isConnected(){return this.tag==='body'||!!this.parentNode?.isConnected}
@@ -41,7 +55,7 @@ function setup(integrated=false){
  const no=()=>false,noop=()=>{};
  const c=vm.createContext({$,document:{body,getElementById:$,createElement:t=>new Node(t),
    querySelectorAll:sel=>body.querySelectorAll(sel)},addEventListener:(e,fn)=>keys[e]=fn,AbortController,atob,Path2D:class{},
-   started:true,menuOpen:null,characterTab:'Equipment',inventoryTab:'장비',activeCharacterSlot:0,
+   innerWidth:1280,innerHeight:720,started:true,menuOpen:null,characterTab:'Equipment',inventoryTab:'장비',activeCharacterSlot:0,
    custom:{name:'잎새',gender:'female'},p:{level:5,job:null,coins:123,x:922,y:574,story:{},equipment:{},loot:{}},
    JOBS:{},JOB_ITEMS:{warrior:{},mage:{},archer:{},fighter:{}},equippedWeapon:()=>null,characterFrontImages:()=>[],drawCharacterFront:noop,ellipse:noop,
    clearHeldInputs:noop,maxHP:()=>100,maxMP:()=>100,StoryTrial:{active:no},StoryDialogue:{active:no},StoryEvents:{active:no},
@@ -72,7 +86,7 @@ function setup(integrated=false){
  }
  c.setTimeout=fn=>{c.finishHit=fn;return 1};
  c.clearTimeout=()=>{c.finishHit=null};
- for(const name of ['forge','forge-art','forge-ui','live'])run(gear(name));
+ for(const name of ['forge','forge-art','forge-ui','details','live'])run(gear(name));
  const dialog=body.querySelector('.ll-shop');
  const click=(root,title)=>{
   const button=root.all().find(n=>n.tag==='button'&&n.textContent===title);
@@ -455,4 +469,158 @@ test('Duncan confirms live costs, persists failures, and keeps equipped bonuses 
  assert.match(bag.querySelector('.ll-cell')['aria-label'],/송곳니 \+1 · 공격력 \+7/);
  bag.querySelector('.ll-cell').ondblclick();assert.equal(stats().attackFlat,0);
  c.p.job='mage';assert.deepEqual(stats(),{attackFlat:0,attackPct:0,walkPct:0});
+});
+
+const popup=root=>root.querySelector('.ll-gear-tip');
+const touch=(timeStamp=0)=>({pointerId:4,pointerType:'touch',button:0,clientX:70,clientY:30,timeStamp});
+function hold(c,cell){
+ cell.onpointerdown(touch());c.finishHit();cell.onpointerup(touch(510));
+ cell.onclick?.({detail:1});cell.ondblclick?.({detail:2});
+}
+function release(root){
+ root.querySelector('.ll-tip-shield').onclick({preventDefault(){},stopPropagation(){}});
+ assert(!popup(root));assert(!root.querySelector('.ll-tip-shield'));
+}
+test('hover and focus compare two owned copies by UID, independent of field fitting and without a save',()=>{
+ const {c,bag,body,run}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ const worn=m.receive('iron_dagger'),other=m.receive('iron_dagger');
+ worn.options=[{attackFlat:1,walkPct:2}];other.enhance=2;other.options=[{attackFlat:3}];
+ m.equip(worn.uid);c.mask=16385;c.menuOpen='inventory';c.refreshInventory();
+ const original=JSON.stringify(c.p),bonus=run('StoryLedger.bonus(p,0)');
+ const [a,b]=bag.querySelectorAll('.ll-cell');
+ a.onmouseenter();assert.equal(popup(body).querySelector('.ll-current').textContent,'현재 착용 중');
+ assert.equal(a['aria-describedby'],popup(body).id);a.onmouseleave();assert(!popup(body));
+ assert(!a['aria-describedby']);b.onfocus();
+ const tip=popup(body);
+ assert.equal(tip.querySelector('.ll-tip-name').textContent,'무쇠 단검');
+ assert.match(tip.querySelector('.ll-tip-type').textContent,/강화 \+2/);
+ assert.match(tip.querySelector('.ll-tip-meta').textContent,/보유 2개/);
+ assert.equal(tip.querySelector('.ll-tip-effect').textContent,'공격력 +9');
+ assert.match(tip.querySelector('.ll-current').textContent,/무쇠 단검/);
+ assert.equal(tip.querySelector('.ll-up').textContent,'공격력 +4');
+ assert.equal(tip.querySelector('.ll-down').textContent,'보행 속도 −2%p');
+ b.onblur();assert(!popup(body));assert.equal(c.mask,16385);
+ assert.equal(run('StoryLedger.bonus(p,0)'),bonus);assert.equal(JSON.stringify(c.p),original);
+ assert.equal(c.saved,undefined);c.activeCharacterSlot=1;b.onmouseenter();assert(!popup(body));
+});
+test('book inspects all three tiers without adding a milestone or exceeding effective slot caps',()=>{
+ const {c,click,footer,bag,body}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ for(const id of c.LeafEquipment.allIds.slice(0,6)){
+  const r=m.receive(id);if(id==='iron_dagger')r.options=[{attackPct:14,walkPct:9}];m.equip(r.uid);
+ }
+ c.menuOpen='inventory';c.refreshInventory();click(footer,'장비 도감');
+ const original=JSON.stringify(c.p),icons=bag.querySelectorAll('.ll-cell');
+ assert.equal(icons.length,21);
+ for(const [i,b] of icons.entries()){
+  b.onmouseenter();const tip=popup(body);
+  assert.equal(tip.dataset.tier,String(Math.floor(i/7)));
+  assert.match(tip.querySelector('.ll-tip-source').textContent,i===14?/타락한 수정방울 100%/:
+    i>=14?/방울 \d+%/:i<7?/던컨의 대장간/:/모닥불 야영지/);
+  if([6,11,12].includes(i))assert.match(tip.querySelector('.ll-equal').textContent,/변화 없음/);
+  if(i===3)assert.match(tip.querySelector('.ll-tip-source').textContent,/레온의 첫 수련 7%/);
+  b.onmouseleave();
+ }
+ assert.equal(JSON.stringify(c.p),original);assert.equal(c.saved,undefined);
+});
+test('touch hold, cancelled swipe, and two quick taps are distinct and never double-equip',()=>{
+ const {c,bag,body}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0}),knife=m.receive('iron_dagger');
+ c.menuOpen='inventory';c.refreshInventory();
+ const cell=bag.querySelector('.ll-cell');c.innerWidth=320;c.innerHeight=240;
+ cell.rect={left:270,right:312,top:180,bottom:222};
+ hold(c,cell);
+ const tip=popup(body);assert.equal(tip.dataset.pinned,'true');
+ assert.equal(tip.style.left,'12px');assert.equal(tip.style.top,'8px');
+ assert.equal(c.p.gear.equipped.blade,null);assert.equal(c.saved,undefined);
+ release(body);
+ cell.onpointerdown(touch());cell.onpointermove({...touch(),clientY:48});
+ assert.equal(c.finishHit,null);cell.onpointerup(touch(50));cell.onclick({detail:1});
+ cell.onpointerdown(touch());cell.onpointercancel(touch());cell.ondblclick();
+ assert(!popup(body));assert.equal(c.saved,undefined);
+ for(const t of [800,940]){
+  cell.onpointerdown(touch(t));cell.onpointerup(touch(t+30));cell.onclick({detail:1});
+  if(t===800)assert.equal(c.saved,undefined);
+ }
+ cell.ondblclick();assert.equal(c.p.gear.equipped.blade,knife.uid);
+ assert.equal(JSON.parse(c.saved).gear.equipped.blade,knife.uid);
+});
+test('holding a lesson tool, potion or material never consumes it or advances the lesson',()=>{
+ const {c,bag,body,click}=setup(true);
+ c.menuOpen='inventory';c.p.story={id:'farm',status:'active',hoeIssued:true};
+ c.KING_TOKEN_NAME='왕관';c.p.kingTokens=2;c.p.potions=2;c.potion=()=>c.p.potions--;
+ c.refreshInventory();hold(c,bag.querySelector('.ll-cell'));
+ assert.equal(c.practice,undefined);assert.match(popup(body).querySelector('.ll-tip-type').textContent,/퀘스트/);
+ release(body);click(bag,'기타');hold(c,bag.querySelector('.ll-cell'));
+ assert.equal(popup(body).querySelector('.ll-tip-effect').textContent,'2차 전직 재료');
+ release(body);click(bag,'소비');const cell=bag.querySelector('.ll-cell');hold(c,cell);
+ assert.match(popup(body).querySelector('.ll-tip-effect').textContent,/HP \+50 · MP \+50/);
+ assert.equal(c.p.potions,2);assert.equal(c.menuOpen,'inventory');release(body);
+ cell.onpointerdown(touch());cell.onpointerup(touch(47));cell.onclick({detail:1});
+ assert.equal(c.p.potions,1);assert.equal(c.menuOpen,null);
+});
+test('equipment slots, both counters and individual sell buttons use the same read-only projection',()=>{
+ const {c,body,details,dialog,click}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ const knife=m.receive('iron_dagger');m.equip(knife.uid);
+ const spare=m.receive('iron_dagger');spare.options=[{attackFlat:3}];
+ c.mask=129;c.menuOpen='character';c.refreshCharacter();
+ hold(c,details.querySelector('.ll-spot'));
+ assert.equal(popup(body).querySelector('.ll-up').textContent,'공격력 +2');
+ release(body);assert.equal(c.mask,129);c.menuOpen=null;
+ for(const scene of ['village','camp']){
+  c.scene=scene;c.ACTIONS.talk();const before=JSON.stringify(c.p);
+  const first=dialog.querySelector('.ll-cell');first.onmouseenter();
+  assert.equal(popup(dialog).parentNode,dialog);
+  assert.match(popup(dialog).querySelector('.ll-current').textContent,/무쇠 단검/);
+  if(scene==='camp'){
+   assert.equal(dialog.querySelector('.ll-compare .ll-up').textContent,'공격력 +2');
+   assert.equal(popup(dialog).querySelector('.ll-up').textContent,'공격력 +2');
+  }else{
+   const sell=dialog.all().find(n=>n.textContent==='판매 +0 · 6 코인');
+   c.confirm=()=>assert.fail('hold attempted to sell');hold(c,sell);
+   assert.equal(popup(dialog).querySelector('.ll-up').textContent,'공격력 +3');release(dialog);
+  }
+  click(dialog,'닫기');assert(!popup(body));assert.equal(JSON.stringify(c.p),before);
+ }
+ assert.equal(c.saved,undefined);
+});
+test('job weapon speed is better when its interval decreases and no adventurer gear is created',()=>{
+ const {c,bag,body}=setup(true);
+ c.p.job='warrior';c.JOBS.warrior={};c.p.equipment={weapon:'a',armor:false};
+ c.currentWeapons=()=>({a:{name:'검',atk:4,interval:.5,range:105},b:{name:'단검',atk:3,interval:.4,range:105}});
+ c.currentArmor=()=>'갑옷';c.menuOpen='inventory';c.refreshInventory();
+ const icons=bag.querySelectorAll('.ll-cell');icons[1].onmouseenter();
+ assert.equal(popup(body).querySelector('.ll-up').textContent,'기본 간격 −0.1초');
+ assert.equal(popup(body).querySelector('.ll-down').textContent,'공격력 −1');
+ icons[2].onmouseenter();assert.equal(popup(body).querySelector('.ll-up').textContent,'방어력 +2');
+ assert.equal(c.p.gear,undefined);assert.equal(c.saved,undefined);
+});
+test('Duncan upgrades update comparisons once, including after reloading, without a further transaction',()=>{
+ const {c,dialog,body,bag,click,run}=setup(true),saves=[];
+ const model=c.LeafEquipment.create({player:c.p,slot:0});
+ for(const id of ['iron_dagger','cotton_gloves','worn_leather_shoes'])model.equip(model.receive(id).uid);
+ c.save=()=>saves.push(JSON.stringify(c.p));
+ c.ACTIONS.talk();click(dialog,'장비 강화');
+ for(const i of [0,1,2]){
+  dialog.querySelectorAll('.lf-piece')[i].onclick();click(dialog,'+1 강화하기');c.finishHit();
+ }
+ assert.equal(saves.length,3);click(dialog,'거래로');
+ assert.match(dialog.querySelector('.ll-current').textContent,/무쇠 단검 \+1 · 공격력 \+5/);
+ assert.equal(dialog.querySelector('.ll-down').textContent,'공격력 −1');
+ click(dialog,'닫기');c.p=JSON.parse(saves.at(-1));run('StoryLedger.restore(p)');
+ c.menuOpen='inventory';c.refreshInventory();
+ const stats=['공격력 +5','공격력 +2%','보행 속도 +2%'];
+ for(const [i,cell] of bag.querySelectorAll('.ll-cell').entries()){
+  cell.onmouseenter();assert.equal(popup(body).querySelector('.ll-tip-effect').textContent,stats[i]);
+  cell.onmouseleave();
+ }
+ c.menuOpen=null;c.scene='camp';c.ACTIONS.talk();
+ assert.equal(dialog.querySelector('.ll-up').textContent,'공격력 +1');
+ for(const i of [4,5]){
+  dialog.querySelectorAll('.ll-cell')[i].onmouseenter();
+  assert.equal(popup(dialog).querySelector('.ll-equal').textContent,'교체 시 능력치 변화 없음');
+ }
+ click(dialog,'닫기');assert.equal(saves.length,3);assert.equal(JSON.stringify(c.p),saves.at(-1));
 });

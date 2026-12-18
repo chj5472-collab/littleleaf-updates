@@ -1,0 +1,222 @@
+'use strict';
+// Read equipment by UID. No character, shop session or quest is created to inspect an item.
+window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
+ const stats=[['attackFlat','공격력',''],['attackPct','공격력','%'],['walkPct','보행 속도','%']];
+ const signed=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
+ const diff=(a,b)=>Math.round((a-b)*1000)/1000;
+ const rank=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+ const enhancements=new Set(['blade','gloves','boots']);
+ // Base-only fallback for an unbound UI test. In the game the same inspector as F8
+ // evaluates actual item options, effective caps and future balance changes.
+ function values(rows,slot){
+  const gear={version:1,equipped:{},inventory:[]};
+  for(const {i,row} of rows){
+   const part=items[i].id;
+   gear.inventory.push({uid:part,itemId:ids[i],enhance:rank(row?.enhance),options:row?.options||[]});
+   gear.equipped[part]=part;
+  }
+  const b=typeof StoryLedger!=='undefined'&&StoryLedger.inspect({gear},slot);
+  // A swap never changes the book. A projection with seven slots can look like
+  // a new collection milestone to the inspector, so strip its book component.
+  if(b)return {attackFlat:b.attackFlat,attackPct:b.attackPct-b.book,walkPct:b.walkPct};
+  const out={attackFlat:0,attackPct:0,walkPct:0};
+  for(const {i,row} of rows){
+   const level=rank(row?.enhance),boost=level<=window.LeafForge.limit?level:0;
+   if(i%7===0)out.attackFlat=(i===0?4:6)+boost;
+   if(i%7===4)out.attackPct=(i===11?2:1)+boost;
+   if(i%7===5)out.walkPct=(i===12?2:1)+boost;
+  }
+  return out;
+ }
+ const summary=value=>stats.filter(([key])=>value[key]).map(([key,label,unit])=>
+  label+' +'+value[key]+unit).join(' · ')||'추가 효과 없음';
+ const change=(label,n,unit,inverse=false)=>({
+  text:label+' '+signed(n)+unit,trend:(inverse?n<0:n>0)?'up':'down'
+ });
+ // Leon's extra quests keep the regular drops and rates from their hunting areas.
+ const extraRoutes={3:[16,'레온의 첫 수련'],4:[18,'흔들리지 않는 자세'],5:[19,'야영지로 이어지는 길']};
+ function source(i){
+  if(i>=14)return shopName(i)+' · '+items[i].mob+' '+rate(i);
+  const also=extraRoutes[i];
+  return shopName(i)+' · '+prices[i]+' 코인'+(i===0?' / Lv.3 나만의 작은 검':
+   also?' / '+items[also[0]].scene+' · '+also[1]+' '+rate(also[0]):'');
+ }
+ function gear(player,slot,i,uid){
+  const {bag,book}=read(player),part=items[i].id;
+  const bagRow=uid==null?null:bag.find(x=>x.uid===uid&&x.i===i);
+  if(uid!=null&&!bagRow)return null;
+  const asPiece=r=>({i:r.i,row:player.gear.inventory.find(x=>x?.uid===r.uid&&x.itemId===ids[r.i]&&!x.pending)});
+  const target=bagRow?asPiece(bagRow):{i},level=rank(target.row?.enhance);
+  const worn=bag.filter(x=>x.worn).map(asPiece),old=worn.find(x=>items[x.i].id===part);
+  const active=!!bagRow?.worn&&!player.job;
+  const actual=old?items[old.i].name+(enhancements.has(part)?' +'+rank(old.row?.enhance):''):
+   part==='blade'?'낡은 단검':'기본 복장';
+  const changes=[];
+  if(!active&&!player.job){
+   const before=values(worn,slot),after=values([...worn.filter(x=>x!==old),target],slot);
+   for(const [key,label,unit] of stats){
+    const n=diff(after[key],before[key]);
+    if(n)changes.push(change(label,n,unit?'%p':''));
+   }
+  }
+  const count=bag.filter(x=>x.i===i).length;
+  const equipped=active?'현재 착용 중':player.job?'모험가 전용 · 전직 후 착용 불가':
+   '실제 착용　'+actual+(old?' · '+summary(values([old],slot)):'');
+  const note=changes.length||active||player.job?'':'교체 시 능력치 변화 없음';
+  const tag=grade(i)+' · '+items[i].label;
+  const value=values([target],slot);
+  const stage=level||enhancements.has(part)?'강화 +'+level:
+   stats.some(([key])=>value[key])?'옵션 적용':'외형 · 도감용';
+  const detail=summary(value);
+  return {title:items[i].name,tag,stage,detail,source:source(i),equipped,changes,note,
+   meta:'보유 '+count+'개 · 도감 '+(book.has(ids[i])?'등록':'미등록'),
+   icon:()=>glyph(i),tier:Math.floor(i/7)};
+ }
+ function job(item,current,worn,armor=false){
+  const keys=[['atk','공격력',''],['interval','기본 간격','초'],['range','사거리',''],
+   ['def','방어력',''],['mp','최대 MP',''],['pierce','관통','마리']];
+  const changes=[];
+  if(!worn&&(current||armor)){
+   for(const [key,label,unit] of keys){
+    const n=diff(item[key]||0,current?.[key]||0);
+    if(n)changes.push(change(label,n,unit,key==='interval'));
+   }
+  }
+  return {tag:armor?'직업 상의':'직업 무기',equipped:worn?'현재 착용 중':
+   '현재 착용　'+(current?.name||'없음'),changes,
+   note:!worn&&current&&!changes.length?'교체 시 능력치 변화 없음':''};
+ }
+ function compare(info){
+  const block=el('div','ll-diff');
+  block.append(el('span','ll-current',info.equipped));
+  if(info.note)block.append(el('span','ll-equal',info.note));
+  if(info.changes.length){
+   const row=el('div','ll-deltas');
+   row.append(el('span','','교체 시'));
+   for(const {trend,text} of info.changes)row.append(el('strong','ll-'+trend,text));
+   block.append(row);
+  }
+  return block;
+ }
+ const tip=el('aside','ll-gear-tip');
+ tip.id='ll-item-tooltip';tip.hidden=true;tip.setAttribute('role','tooltip');
+ let visible=null,press=null,lastTap=null;
+ function cancelPress(){
+  if(press)window.clearTimeout(press.timer);
+  press=null;
+ }
+ function hide(){
+  cancelPress();
+  if(!visible)return;
+  const {cell,title,shield}=visible;visible=null;
+  tip.hidden=true;tip.remove();shield?.remove();
+  cell.title=title;cell.removeAttribute('aria-describedby');
+ }
+ function place(rect,width,height,vw,vh){
+  const pad=8,gap=10;
+  let x=rect.right+gap,y=rect.top;
+  if(x+width+pad>vw){
+   x=rect.left-gap-width;
+   if(x<pad){
+    x=(vw-width)/2;
+    y=rect.bottom+gap+height+pad<=vh?rect.bottom+gap:rect.top-gap-height;
+   }
+  }
+  return {left:Math.max(pad,Math.min(x,vw-width-pad)),top:Math.max(pad,Math.min(y,vh-height-pad))};
+ }
+ function show(cell,data,pin){
+  if(!data)return;
+  hide();
+  const host=cell.closest('dialog[open]')||document.body;
+  const shield=pin?el('div','ll-tip-shield'):null;
+  if(shield){
+   shield.onclick=e=>{e.preventDefault();e.stopPropagation();hide()};
+   shield.oncontextmenu=e=>e.preventDefault();
+   host.append(shield);
+  }
+  visible={cell,title:cell.title,shield};cell.title='';
+  cell.setAttribute('aria-describedby',tip.id);
+  tip.dataset.tier=String(data.tier??0);tip.dataset.pinned=String(pin);
+  const line=el('div','ll-tip-top'),title=el('div','ll-tip-caption');
+  if(data.icon)line.append(data.icon());
+  title.append(el('strong','ll-tip-name',data.title),el('small','ll-tip-type',[data.tag,data.stage].filter(Boolean).join(' · ')));
+  line.append(title);tip.replaceChildren(line);
+  if(data.detail)tip.append(el('div','ll-tip-effect',data.detail));
+  if(data.equipped)tip.append(compare(data));
+  if(data.source)tip.append(el('div','ll-tip-source','획득　'+data.source));
+  if(data.meta)tip.append(el('small','ll-tip-meta',data.meta));
+  const hint=[pin?data.help?.replace('더블 클릭으로','두 번 눌러'):data.help,
+   pin?'바깥을 눌러 닫기':''].filter(Boolean).join(' · ');
+  if(hint)tip.append(el('div','ll-tip-help',hint));
+  host.append(tip);tip.hidden=false;tip.scrollTop=0;
+  const pos=place(cell.getBoundingClientRect(),tip.offsetWidth,tip.offsetHeight,window.innerWidth,window.innerHeight);
+  tip.style.left=pos.left+'px';tip.style.top=pos.top+'px';
+ }
+ // Ignore the compatibility click after a hold, even when the pointer has already lifted.
+ // Do not capture or prevent the initial touch, so a vertical swipe still scrolls the bag.
+ function attach(cell,active,info){
+  cell.dataset.itemInfo='';
+  const enabled=()=>cell.isConnected&&active();
+  const open=pin=>{if(enabled())show(cell,info(),pin)};
+  let suppress=false,touch=false,doubleTap=false;
+  const original=cell.onclick,double=cell.ondblclick;
+  const protect=fn=>function(e){
+   if(suppress||!enabled()){e?.preventDefault?.();e?.stopPropagation?.();return}
+   if(visible?.cell===cell)hide();
+   // Wait for click to commit a double tap so a refreshed slot cannot
+   // receive the compatibility click meant for a button that just vanished.
+   if(touch&&double&&e){
+    if(!doubleTap||fn===double)return;
+    suppress=true;
+    return original.call(this);
+   }
+   return fn.call(this,e);
+  };
+  if(original)cell.onclick=protect(original);
+  if(double)cell.ondblclick=protect(double);
+  cell.onmouseenter=e=>{
+   if(!suppress&&!press&&!visible?.shield&&!e?.sourceCapabilities?.firesTouchEvents)open(false);
+  };
+  cell.onfocus=()=>{if(!suppress&&!press&&!visible?.shield&&cell.matches(':focus-visible'))open(false)};
+  cell.onmouseleave=cell.onblur=()=>{if(visible?.cell===cell&&!visible.shield)hide()};
+  cell.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){suppress=touch=false;lastTap=null}};
+  cell.onpointerdown=e=>{
+   hide();suppress=false;doubleTap=false;
+   touch=e.pointerType==='touch'||e.pointerType==='pen';
+   if(!touch||lastTap?.cell!==cell)lastTap=null;
+   if(e.pointerType==='mouse'||e.isPrimary===false||e.button!==0||!enabled())return;
+   const token=press={cell,id:e.pointerId,x:e.clientX,y:e.clientY};
+   token.timer=window.setTimeout(()=>{
+    if(press!==token)return;
+    press=null;lastTap=null;suppress=true;open(true);
+   },450);
+  };
+  const matches=e=>press?.cell===cell&&press.id===e.pointerId;
+  cell.onpointermove=e=>{
+   if(matches(e)&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10){
+    lastTap=null;suppress=true;cancelPress();
+   }
+  };
+  cell.onpointercancel=e=>{if(matches(e)){lastTap=null;suppress=true;cancelPress()}};
+  cell.onpointerup=e=>{
+   if(!matches(e))return;
+   cancelPress();
+   // Some touch browsers never dispatch dblclick.
+   if(!touch||!double||!enabled())return;
+   if(lastTap?.cell===cell&&e.timeStamp-lastTap.at<=350){
+    lastTap=null;doubleTap=true;
+   }else lastTap={cell,at:e.timeStamp};
+  };
+  cell.oncontextmenu=e=>{if(e.pointerType!=='mouse'||suppress||press)e.preventDefault()};
+ }
+ window.addEventListener('resize',hide);
+ window.addEventListener('blur',hide);
+ window.addEventListener('scroll',e=>{if(e.target!==tip)hide()},true);
+ window.addEventListener('keydown',e=>{
+  if(!visible&&!press)return;
+  const pinned=visible?.shield;
+  hide();
+  if(pinned&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+ return Object.freeze({gear,job,compare,attach,hide});
+};
