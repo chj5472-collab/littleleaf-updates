@@ -190,13 +190,18 @@ test('patched portal functions support the round trip and keep the old route for
   closeMenu(){c.menuOpen=false},openMenu(name){c.menuOpen=name},fighterImage(){}});
  vm.runInNewContext(functions.join('\n'),c);
  c.MAPS[c.JOB_GATE]={name:'갈림길',width:1400,min:10};
+ c.SkyTrial={hall:{},ridge:{}};s.installPaths(c.MAPS);
  c.p.map=c.JOB_GATE;assert.equal(c.previousMapIndex(),2);
  s.jump('gate');s.accept();s.complete();
  for(const job of ['warrior','mage','archer','fighter']){
   c.ROUTES[job]=c.MAPS.push({room:true,job,name:job,width:2450,min:10})-1;
   c.p.x=c.WORLD-150;assert(c.travelPortal());assert.equal(c.p.map,c.JOB_GATE);
-  c.p.x=430;assert(c.travelPortal());assert.equal(c.menuOpen,'portal');
+  c.p.x=430;assert.equal(c.travelPortal(),false);assert(!c.menuOpen);
+  c.p.x=1060;assert.equal(c.travelPortal(),false);
+  c.p.x=c.WORLD-150;assert(c.travelPortal());assert.equal(c.p.map,s.ids.ridge);
+  c.reload();assert.equal(c.p.map,s.ids.ridge);assert(!c.enterJobRoute(job));c.menuOpen='leon';
   assert(c.enterJobRoute(job));assert.equal(c.p.map,c.ROUTES[job]);assert(!c.p.job);
+  c.p.x=90;assert(c.travelPortal());assert.equal(c.p.map,s.ids.ridge);
   c.p.x=90;assert(c.travelPortal());assert.equal(c.p.map,c.JOB_GATE);
   c.p.x=90;assert(c.travelPortal());assert.equal(c.p.map,s.ids.camp);
   c.reload();assert.equal(c.p.map,s.ids.camp);assert.equal(c.p.coins,50);

@@ -13,7 +13,7 @@ const StoryTrial=(()=>{
  document.body.append(box);
  const title=box.querySelector('strong'),info=box.querySelector('section'),bar=box.querySelector('footer div'),tabs=box.querySelector('nav');
  tabs.innerHTML=choices.map(([id],i)=>'<button data-act="'+i+'"><kbd>'+(i+1)+'</kbd>'+JOBS[id].name+'</button>').join('');
- let saved=null,index=0,skills=[];
+ let speaking=false,saved=null,index=0,skills=[];
  // A comparison never changes the saved hero. Only the instructor can grant a job.
  const styles=['근접 · 넓은 베기','원거리 · 폭발','원거리 · 관통','근접 · 연속 타격'];
  const sheet=document.createElement('dialog');
@@ -36,13 +36,13 @@ const StoryTrial=(()=>{
  function dismiss(){
   if(!sheet.open)return;
   sheet.close();clearHeldInputs();
-  if(saved){Story.paused=false;$('world').focus({preventScroll:true})}
+  if(saved||speaking){speaking=false;Story.paused=false;$('world').focus({preventScroll:true})}
  }
  function retry(i){dismiss();choose(i)}
  function compare(){
   if(!saved||sheet.open)return;
   heading('환영의 수련장　/　체험 기록','어떤 전투가 잘 맞았나요?');
-  part('p','카드를 누르면 다시 연습할 수 있어요. 실제 전직은 10레벨에 교관과 대화한 뒤 결정해요.');
+  part('p',saved.hall?'카드를 누르면 다시 연습할 수 있어요. 전당 오른쪽 출구로 나가면 레온을 만날 수 있어요.':'카드를 누르면 다시 연습할 수 있어요. 실제 전직은 10레벨에 교관과 대화한 뒤 결정해요.');
   const grid=part('div','');grid.className='lp-grid';
   choices.forEach(([id,weapon],i)=>{
    const card=button(grid,'',()=>retry(i));
@@ -55,18 +55,69 @@ const StoryTrial=(()=>{
   });
   const row=part('footer','');
   button(row,'연습 계속　Esc',dismiss);
-  const finish=button(row,'모험가로 돌아가 수련 마치기',()=>{dismiss();exit(true)});
+  const finish=button(row,saved.hall?'체험을 마치고 석상으로':'모험가로 돌아가 수련 마치기',()=>{dismiss();exit(true)});
   sheet.showModal();Story.paused=true;finish.focus();
  }
- const portalHelp=document.querySelector('#portalPanel > p');
- if(portalHelp){
-  const original=portalHelp.textContent;
-  const showRoutes=openMenu;
-  openMenu=function(type,...args){
-   if(type==='portal')portalHelp.textContent=!p.job&&Story.finished()&&!args[1]?
-    '먼저 만나 볼 교관을 고르세요. 상담 후 갈림길로 돌아와 다른 직업도 살펴볼 수 있어요.':original;
-   return showRoutes(type,...args);
-  };
+ function drawPaths(){
+  if(saved)return;
+  const map=MAPS[p.map],key=keyName(bindings.talk)||'대화';
+  if(map.pathHall){
+   SkyTrial.hallStones.forEach((x,i)=>{
+    const near=!p.job&&Math.abs(p.x-x)<=122&&Math.abs(p.y-GROUND)<20;
+    const label=JOBS[choices[i][0]].name+(near?' · '+key+' 체험':'');
+    const w=near?206:108;
+    round(ctx,x-w/2,205,w,34,12,near?'#28583cfa':'#18233ee6');
+    text(ctx,label,x,228,17,near?'#ffdf81':'#fff5d8');
+   });
+  }else if(map.leonX){
+   const x=map.leonX;
+   StoryActors.sprite('레온',x,p.x<x?-1:1);
+   round(ctx,x-98,GROUND-184,196,34,10,'#142d30f2');
+   text(ctx,'레온 · '+key+' 대화',x,GROUND-161,17,'#ffdf81');
+  }
+ }
+ function welcome(){
+  if(!started||!p)return;
+  const map=MAPS[p.map];
+  if(map?.leonX&&map.greet&&!window.leafLoading&&!menuOpen&&!Story.paused&&!sheet.open){
+   map.greet=false;
+   if(Math.abs(p.x-map.leonX)<=155)interact();
+  }
+ }
+ function interact(clickX=p.x){
+  if(!started||saved||sheet.open||Story.paused||menuOpen||window.leafLoading||Math.abs(p.y-GROUND)>=20)return;
+  const map=MAPS[p.map];
+  if(map.pathHall){
+   if(p.job)return msg('오른쪽 출구 너머에서 레온이 기다리고 있어요.');
+   const i=SkyTrial.hallStones.findIndex(x=>Math.abs(x-p.x)<=122&&Math.abs(x-clickX)<=122);
+   if(i<0)return msg('체험하고 싶은 직업의 석상 가까이 가세요.');
+   return open(i);
+  }
+  if(!map.leonX||Math.abs(map.leonX-p.x)>155||Math.abs(map.leonX-clickX)>155||p.level<10)return;
+  map.greet=false;
+  const hero=p,slot=activeCharacterSlot;
+  const valid=()=>hero===p&&slot===activeCharacterSlot&&map===MAPS[p.map]&&p.level>=10&&Math.abs(map.leonX-p.x)<=155;
+  heading('약속의 전망대　/　레온',p.job?'다시 스승을 만나러 왔느냐?':'기다리고 있었다. 어느 길을 골랐느냐?');
+  part('div','').className='lp-leon';
+  part('p',p.job?'네 스승에게 데려다주마.':'내가 그 길의 스승에게 데려다주마. 이야기를 듣고 나서 마음을 정해도 늦지 않아.');
+  const grid=part('div','');grid.className='lp-grid';
+  function guide(id){
+   dismiss();
+   if(!valid()||menuOpen||p.job&&p.job!==id)return;
+   menuOpen='leon';
+   try{enterJobRoute(id)}finally{if(menuOpen==='leon')menuOpen=null}
+  }
+  for(const [i,[id]] of choices.entries()){
+   if(p.job&&p.job!==id)continue;
+   const b=button(grid,'',()=>guide(id));
+   part('strong',JOBS[id].name,b);part('b',styles[i],b);
+   part('span',MENTORS[id].name+' · '+MAPS[ROUTES[id]].name,b);
+  }
+  const row=part('footer','');
+  if(ROUTES.water!=null&&(!p.job||p.job==='water'))button(row,'벚꽃길 안내',()=>guide('water'));
+  button(row,'전당으로 돌아가기',()=>{dismiss();if(valid())loadMap(JOB_GATE,true)});
+  const stay=button(row,'잠시만요',dismiss);
+  speaking=true;Story.paused=true;sheet.showModal();stay.focus();
  }
  const commitJob=advanceJob;
  function eligible(id){
@@ -87,9 +138,9 @@ const StoryTrial=(()=>{
   part('p','확정 후에는 다른 직업을 선택할 수 없어요. 모험가 장비 효과는 사라지고 도감 효과는 유지돼요.');
   const row=part('footer','');
   const cancel=button(row,'더 생각하기',dismiss);
-  button(row,'갈림길로 돌아가기',()=>{
+  button(row,'레온에게 돌아가기',()=>{
    dismiss();if(!valid())return;
-   closeMenu();loadMap(JOB_GATE);p.x=PORTAL_X-100;cam=cameraForPlayer();hud();
+   closeMenu();loadMap(Story.ids.ridge);hud();
   });
   button(row,job.name+' 전직 확정',()=>{
    dismiss();if(!valid()||!commitJob(id))return;
@@ -99,13 +150,17 @@ const StoryTrial=(()=>{
  };
  sheet.oncancel=e=>{e.preventDefault();dismiss()};
  function active(){return !!saved}
- function open(){
-  if(saved||p.job||!started||Story.paused||menuOpen||!Story.match()||p.story?.id!=='try'||p.story.status!=='ready')return;
+ function open(initial=0){
+  const hall=!!MAPS[p.map]?.pathHall;
+  if(saved||p.job||!started||Story.paused||menuOpen||!choices[initial])return;
+  if(hall){
+   if(p.level<10||Math.abs(p.x-SkyTrial.hallStones[initial])>122||Math.abs(p.y-GROUND)>=20)return;
+  }else if(!Story.match()||p.story?.id!=='try'||p.story.status!=='ready')return;
   save();clearHeldInputs();
-  saved={hero:p,slot:activeCharacterSlot,mobs,platforms,projectiles,floats,action,cam,jobEvents,jobFX,jobCooldowns,cool,skillCool,rockCool,jumpCool,jumpFX,immune,attack,diagonalJumpDirection,fighterHighJump,skillTab,visited:new Set(),hits:[0,0,0,0]};
+  saved={hall,hero:p,slot:activeCharacterSlot,mobs,platforms,projectiles,floats,action,cam,jobEvents,jobFX,jobCooldowns,cool,skillCool,rockCool,jumpCool,jumpFX,immune,attack,diagonalJumpDirection,fighterHighJump,skillTab,visited:new Set(),hits:[0,0,0,0]};
   activeCharacterSlot=null;
   document.body.classList.add('trying-job');box.hidden=false;
-  try{choose(0)}catch(e){exit(false);throw e}
+  try{choose(initial)}catch(e){exit(false);throw e}
  }
  function choose(i){
   clearHeldInputs();index=i;
@@ -152,11 +207,11 @@ const StoryTrial=(()=>{
   clearHeldInputs();
   ({hero:p,slot:activeCharacterSlot,mobs,platforms,projectiles,floats,action,cam,jobEvents,jobFX,jobCooldowns,cool,skillCool,rockCool,jumpCool,jumpFX,immune,attack,diagonalJumpDirection,fighterHighJump,skillTab}=original);
   box.hidden=true;document.body.classList.remove('trying-job');
-  if(finish&&Story.match()&&p.story.id==='try'&&p.story.status==='ready'){
+  if(!original.hall&&finish&&Story.match()&&p.story.id==='try'&&p.story.status==='ready'){
    Story.accept(true);Story.complete()
   }
   refreshMenus();hud();$('world').focus({preventScroll:true});
-  if(!finish)msg('모험가로 돌아왔어요. 레온에게 다시 말을 걸면 체험할 수 있어요.')
+  if(original.hall)msg('오른쪽 출구로 나가면 레온을 만날 수 있어요.');else if(!finish)msg('모험가로 돌아왔어요. 레온에게 다시 말을 걸면 체험할 수 있어요.')
  }
  function run(key){
   if(!saved)return;
@@ -189,5 +244,5 @@ const StoryTrial=(()=>{
  }
  window.addEventListener('keydown',input,true);window.addEventListener('keyup',input,true);
  window.addEventListener('blur',()=>{if(saved)clearHeldInputs()});
- return {open,active,frame,contact}
+ return {open,active,frame,contact,drawPaths,interact,welcome}
 })();

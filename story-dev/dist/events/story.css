@@ -125,3 +125,5 @@ body.leaf-reading #leaf-receipt,body.ls-playing #leaf-receipt{visibility:hidden}
 #leaf-paths footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.6em;margin-top:1em}
 #leaf-paths button:hover,#leaf-paths button:focus-visible{outline:3px solid #bd6b16;outline-offset:1px}
 @media(max-width:640px){#leaf-paths .lp-grid{grid-template-columns:1fr}#leaf-trial section{white-space:normal;width:88%;text-align:center}}
+#leaf-paths .lp-leon{float:left;width:6em;height:6em;margin:-.28em .9em .65em 0;background:#f7dfa8 url('../dialogue/villagers.webp') 100% 100%/300% 200%;border:2px solid #996e35;border-radius:50%;box-shadow:0 2px 5px #68431142}
+#leaf-paths .lp-leon~.lp-grid{clear:both}

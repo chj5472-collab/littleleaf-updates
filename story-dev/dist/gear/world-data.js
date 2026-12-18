@@ -79,7 +79,8 @@ const LeafAtlasData=(()=>{
     if(id==='mushroom'&&p.story?.id==='watch')level=Story.current().lv;
    }
   }else{
-   if(map.room)npcs.add(MENTORS[map.job]?.name);
+   if(map.leonX)npcs.add('레온');
+   else if(map.room)npcs.add(MENTORS[map.job]?.name);
    else if(i===KING_LOBBY)npcs.add('의문의 사나이');
    else if(i===KING_WELCOME)npcs.add('전직관');
    else if(i===GIYU_TRAINING)npcs.add(MENTORS.water?.name);

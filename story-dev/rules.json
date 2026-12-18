@@ -80,7 +80,7 @@
   [
     "game.js",
     "const PORTAL_X=430;",
-    "Story.register(MAPS);StoryPrologue.connect(ElinaYard.site);\nconst PORTAL_X=430;"
+    "Story.register(MAPS);Story.installPaths(MAPS);StoryPrologue.connect(ElinaYard.site);\nconst PORTAL_X=430;"
   ],
   [
     "game.js",
@@ -90,17 +90,17 @@
   [
     "game.js",
     "const isSafeMap=()=>",
-    "const isSafeMap=()=>!!MAPS[p.map]?.storyId||"
+    "const isSafeMap=()=>!!MAPS[p.map]?.leonX||!!MAPS[p.map]?.storyId||"
   ],
   [
     "game.js",
     "function nextMapIndex(){",
-    "function nextMapIndex(){\n if(MAPS[p.map]?.yard)return Story.ids[MAPS[p.map].yard.door.to];\n if(Story.here())return Story.exit();"
+    "function nextMapIndex(){\n if(MAPS[p.map]?.yard)return Story.ids[MAPS[p.map].yard.door.to];\n if(MAPS[p.map]?.pathHall)return Story.ids.ridge;if(Story.here())return Story.exit();"
   ],
   [
     "game.js",
     "function previousMapIndex(){",
-    "function previousMapIndex(){\n if(Story.here())return;\n if(p.map===JOB_GATE&&Story.finished())return Story.ids.camp;"
+    "function previousMapIndex(){\n if(Story.here())return;\n if(MAPS[p.map]?.leonX)return JOB_GATE;if(p.map===JOB_GATE&&Story.finished())return Story.ids.camp;"
   ],
   [
     "game.js",
@@ -160,7 +160,7 @@
   [
     "game.js",
     "function talk(){",
-    "function talk(){\n if(Story.here())return Story.talk();"
+    "function talk(){\n if(MAPS[p.map]?.leonX||MAPS[p.map]?.pathHall)return StoryTrial.interact();if(Story.here())return Story.talk();"
   ],
   [
     "game.js",
@@ -285,7 +285,7 @@
   [
     "game.js",
     "  draw(); Story.debug();",
-    "  window.LeafHotbar?.show(); StoryPrologue.tick(); StoryRaid.tick(); StoryActors.tick(); StoryCrystal.aftermath(); draw(); StoryRaid.draw(); Story.debug(); if(StoryTrial.active())StoryTrial.frame();else StoryTutorial.frame();"
+    "  window.LeafHotbar?.show(); StoryPrologue.tick(); StoryRaid.tick(); StoryActors.tick(); StoryCrystal.aftermath(); draw(); StoryRaid.draw(); Story.debug(); if(StoryTrial.active())StoryTrial.frame();else {StoryTrial.welcome();StoryTutorial.frame();}"
   ],
   [
     "game.js",
@@ -456,5 +456,17 @@
     "game.js",
     "p.vx=d*playerWalkSpeed*",
     "p.vx=d*playerWalkSpeed*(d&&!action&&Math.abs(p.vy)<.01?1+StoryLedger.bonus(p,activeCharacterSlot).walkPct/100:1)*"
-  ]
+  ],
+  ["game.js", "if(map.room)return JOB_GATE;", "if(map.room)return Story.ids.ridge??JOB_GATE;"],
+  ["game.js", "p.map!==JOB_GATE||menuOpen!=='portal'", "(!MAPS[p.map]?.leonX||menuOpen!=='leon')"],
+  ["game.js", "if(started&&!menuOpen&&p.map===JOB_GATE&&Math.abs(p.x-PORTAL_X)<240){", "if(started&&!menuOpen&&p.map===JOB_GATE&&!MAPS[p.map].pathHall&&Math.abs(p.x-PORTAL_X)<240){"],
+  ["game.js", "if(p.map===JOB_GATE&&Math.abs(x-1060)", "if(MAPS[p.map].pathHall||MAPS[p.map].leonX){if(y>=GROUND-340&&y<=GROUND&&Math.abs(p.x-x)<122)StoryTrial.interact(x);return;}if(p.map===JOB_GATE&&Math.abs(x-1060)"],
+  ["game.js", "if(p.map===JOB_GATE){\n  if(Math.abs(p.x-1060)", "if(p.map===JOB_GATE&&!map.pathHall){\n  if(Math.abs(p.x-1060)"],
+  ["game.js", "p.map===JOB_GATE?drawCrossroadsTerrain()", "currentMap.pathHall?true:p.map===JOB_GATE?drawCrossroadsTerrain()"],
+  ["game.js", "if(p.map===JOB_GATE){drawBluePortal();drawSakuraGate();}", "if(currentMap.pathHall||currentMap.leonX)StoryTrial.drawPaths();"],
+  ["game.js", "if(p.map===JOB_GATE)portals.push(PORTAL_X,1060);", "if(map.pathHall)for(const x of SkyTrial.hallStones){g.fillStyle='#ffe3a2';g.fillRect(xPos(x)-2,yPos(GROUND)-12,4,6);}"],
+  ["game.js", "const npcX=Story.here()?Story.marker():map.capitalStage", "const npcX=map.leonX?map.leonX:Story.here()?Story.marker():map.capitalStage"],
+  ["game.js", "if(map.room){p.x=PORTAL_X-100;cam=0;}", "if(map.room){p.x=220;cam=0;}"],
+  ["game.js", "cam=cameraForPlayer();Story.arrive();", "cam=cameraForPlayer();Story.arrive();if(MAPS[index].leonX)MAPS[index].greet=!fromRight;"],
+  ["game.js", "if(index===JOB_GATE)images.push(...Object.values(CROSSROADS_ART));", "if(map.leonX)images.push(STARTER_NPCS[2].image);"]
 ]

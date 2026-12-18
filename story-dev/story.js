@@ -68,7 +68,7 @@ const Story=(()=>{
  ['watch','mushroom',8,'야영지로 이어지는 길','레온','버섯방울 60마리를 잡고 야영지로 가는 길을 지켜 다오.','처치',60],
  ['test','crystal',9,'마지막 시험','레온','수정방울을 상대하며 실력을 더 쌓고 돌아오렴.','레벨',1],
  ['boss','cave',9,'타락한 수정방울','레온','저 기운… 검은 잎새다. 녀석을 쓰러뜨려라!','처치',1],
- ['gate','camp',10,'새로운 시작','레온','이제 전직할 수 있다. 포탈 앞에서 갈림길로 가거라. 언젠가 다시 지키고 싶은 것이 생길 테니까.']
+ ['gate','camp',10,'새로운 시작','레온','석상에 손을 얹으면 그 길을 다시 걸어 볼 수 있다. 전당 너머에서 기다리마.']
  ].map(([id,place,lv,title,npc,line,goal='',total=0])=>({id,place,lv,title,npc,line,goal,total}));
  // XP from ordinary kills is independent of the one-time report.
  const trainingXP={patrol:2,drill:4,hunt:4,watch:4,test:4};
@@ -687,7 +687,7 @@ const Story=(()=>{
   if(a.huntTrip)return (trip()?'도감 사냥':'사냥 종료')+' · 왼쪽 포탈로 야영지 복귀';
   if(a.raidEnd==='farewell'&&locations()==='fire')return '잠시 후 이야기가 이어집니다.';
   if(a.status==='done'||!match()){
-   const dest=MAPS[exit()]?.name||'갈림길';
+   const dest=MAPS[exit()]?.name||'네 영웅의 전당';
    return dest+' · '+(MAPS[p.map]?.interior?'오른쪽 문':portalX()<WORLD/2?'왼쪽 포탈':'오른쪽 포탈')+'에서 '+control('dropThrough');
   }
   if(a.status==='training')return trainingHint();
@@ -704,17 +704,24 @@ const Story=(()=>{
   return (q.id==='farm'?'당근 뽑기':objective(q))+' · '+control(key)+'  '+a.count+' / '+q.total;
  }
  function finished(){return get()?.id==='gate'&&get().status==='done'}
+ // Reuse the old gate index. The overlook is appended after every saved field.
+ function installPaths(maps){
+  const base={min:10,range:'Lv.10',skin:2,platforms:[],hp:100,xp:0,touch:0,music:'skyTrial'};
+  Object.assign(maps[JOB_GATE],base,{name:'네 영웅의 전당',width:1510,pathHall:true,leafField:SkyTrial.hall});
+  ids.ridge=maps.push({...base,name:'약속의 전망대',width:1280,leonX:350,leafField:SkyTrial.ridge})-1;
+ }
  function routeBoard(map){
-  if(!finished())return false;
-  const gate=p.map===JOB_GATE;
+  if(!finished()&&!map.pathHall&&!map.leonX)return false;
+  const gate=p.map===JOB_GATE||map.leonX;
   if(!gate&&(!map.room||!map.job||ROUTES[map.job]!==p.map))return false;
   const down=keyName(bindings.dropThrough)||'↓',talk=keyName(bindings.talk)||'대화';
   let title,guide,step;
-  if(gate){
-   title=p.job?'수련장으로':'첫 직업 선택';
-   step=1;
-   const portal=p.job==='water'?'벚꽃 포탈':'파란 포탈';
-   guide=portal+' 앞에서 '+down+(p.job?' · 교관 방으로':' · 직업 둘러보기')+'\n왼쪽 포탈 · 모닥불 야영지';
+  if(p.map===JOB_GATE){
+   step=1;title=map.name;
+   guide=(p.job?'':('석상 앞에서 '+talk+' · 직업 체험\n'))+'오른쪽 출구에서 '+down+' · 레온 만나기';
+  }else if(map.leonX){
+   step=1;title='레온과의 약속';
+   guide='레온 곁에서 '+talk+' · '+(p.job?'교관에게 이동':'직업 선택')+'\n왼쪽 출구 · 네 영웅의 전당';
   }else if(!p.job){
    title='1차 전직 상담';step=2;
    guide=MENTORS[map.job].name+' 가까이에서 '+talk+' · 전직 상담\n다른 직업은 왼쪽 포탈로 돌아가서 선택';
@@ -884,7 +891,7 @@ const Story=(()=>{
   }
   loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {camera:StoryCamera,flowerPath,drawField,collectField,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {installPaths,camera:StoryCamera,flowerPath,drawField,collectField,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

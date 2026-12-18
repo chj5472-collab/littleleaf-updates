@@ -83,7 +83,7 @@ const SkyTrial=(()=>{
   }
   g.restore();
  }
- function statues(g,t,view,width,age){
+ function statues(g,t,view,width,age,stones){
   for(let i=0;i<4;i++){
    const x=stones[i]-view;
    if(x<-155||x>width+155)continue;
@@ -111,7 +111,7 @@ const SkyTrial=(()=>{
    g.restore();
   }
  }
- function seal(g,t,view,width,age){
+ function seal(g,t,view,width,age,stones){
   const active=selected>=0,i=active?selected:4;
   const x=(active?round(p.x):690)-view;
   if(x<-195||x>width+195)return;
@@ -132,7 +132,8 @@ const SkyTrial=(()=>{
   }
   g.restore();
  }
- function draw(g,view,width,clock,state,dy=0,area){
+ const hallStones=Object.freeze([290,580,870,1160]);
+ function draw(g,view,width,clock,state,dy=0,area,layout='trial'){
   if(images().some(image=>!image.naturalWidth))return false;
   const still=reduce.matches,t=still?0:clock;
   const choice=typeof StoryTrial!=='undefined'&&StoryTrial.active()?jobs.indexOf(p.job):-1;
@@ -140,7 +141,18 @@ const SkyTrial=(()=>{
   const age=still?Infinity:t-changed;
   g.save();g.imageSmoothingEnabled=false;
   sky(g,t,view,width,area);petals(g,t,view,width,false);
-  statues(g,t,view,width,age);seal(g,t,view,width,age);petals(g,t,view,width,true);
+  if(layout==='ridge'){
+   // A quiet overlook beyond the practice hall, lit by four floating wisps.
+   g.fillStyle='#ffb17825';g.fillRect(0,0,width,574);
+   for(let i=0;i<4;i++){
+    const x=690+118*i-view,y=334+16*sin(i+t)-42*sin(i*PI/3);
+    glow(g,i,x,y,55,77,.67);wheel(g,i,x,y,53,53,t*.28,.9);glint(g,x,y,6,.94);
+   }
+  }else{
+   const row=layout==='hall'?hallStones:stones;
+   statues(g,t,view,width,age,row);seal(g,t,view,width,age,row);
+  }
+  petals(g,t,view,width,true);
   g.restore();return true;
  }
  function slime(g,m,clock,view,width){
@@ -161,5 +173,9 @@ const SkyTrial=(()=>{
   }
   g.restore();return true;
  }
- return Object.freeze({images,draw,enter,slime,ambience,shadow:WindForest.shadow,sign:WindForest.sign,portalHeight:140,burst(){},place:()=>null});
+ function path(layout){
+  return Object.freeze({images,enter,slime,ambience,shadow:WindForest.shadow,burst(){},
+   draw:(g,v,w,t,s)=>draw(g,v,w,t,s,0,null,layout)});
+ }
+ return Object.freeze({hallStones,hall:path('hall'),ridge:path('ridge'),images,draw,enter,slime,ambience,shadow:WindForest.shadow,sign:WindForest.sign,portalHeight:140,burst(){},place:()=>null});
 })();

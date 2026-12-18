@@ -16,17 +16,19 @@ let p={level:8,x:411,y:574,coins:50,story:{id:'try',status:'ready'},gear:{versio
  fighterHighJump=false,started=true,menuOpen=null,advancementStarted=null,
  speechIndex=0,conversation=['last'],saves=0,completed=0;
 var maxHP=()=>150,maxMP=()=>100;const bindings={skills:'KeyK',left:'ArrowLeft',right:'ArrowRight'},keyName=()=> 'K';
-const Story={paused:false,match:()=>true,finished:()=>p.story.id==='gate'&&p.story.status==='done',
+const Story={ids:{ridge:102},paused:false,match:()=>true,finished:()=>p.story.id==='gate'&&p.story.status==='done',
  accept(){p.story.status='active'},complete(){completed++;p.story.status='done'}};
 const ROUTES={warrior:1,mage:2,archer:3,fighter:4},MAPS=[];
 for(const [job,i] of Object.entries(ROUTES))MAPS[i]={room:true,job};
+MAPS[JOB_GATE]={pathHall:true};MAPS[102]={leonX:350};
+const SkyTrial={hallStones:[290,580,870,1160]},fighterImage=()=>{};
 function consult(id){selectedJob=id;menuOpen='mentor';p={level:10,map:ROUTES[id],x:MENTORS[id].x,story:{id:'gate',status:'done'}}}
 function loadMap(i){p.map=i}
 function closeMenu(){menuOpen=null}
 function openMenu(type){menuOpen=type}
 function save(){if(activeCharacterSlot!=null)saves++}
 const spawn=x=>({x}),cameraForPlayer=()=>0,jobSkillIcon=()=>'data:,';
-const hud=()=>{},refreshMenus=hud,prepareChangedPlayerArt=hud,msg=hud,jump=hud,hit=hud,castJobSkill=hud,clearHeldInputs=()=>keys.clear();
+const hud=()=>{},refreshMenus=hud,prepareChangedPlayerArt=hud,msg=hud,jump=hud,hit=hud,casts=[],castJobSkill=id=>casts.push(id),clearHeldInputs=()=>keys.clear();
 `;
 const vm=require('node:vm'),test=require('node:test');
 function fixture(){
@@ -46,6 +48,9 @@ function fixture(){
  const ctx=vm.createContext({document,structuredClone,performance,addEventListener(k,f){listeners[k]=f}});
  ctx.window=ctx;
  const run=code=>vm.runInContext(code,ctx);
+ let patched=game;
+ for(const [file,from,to] of require('./rules.json'))if(file==='game.js')patched=patched.replace(from,()=>to);
+ run(patched.match(/function enterJobRoute\(job\)\{[^]*?\n\}/)[0]);
  const confirm=ui.match(/\$\('confirmJob'\)\.onclick=.*?;};/)[0];
  for(const content of [base('jobs-data.js'),read('dist/gear/model.js'),read('dist/gear/ledger.js'),setup,
   jobs.slice(0,jobs.indexOf('function learnJobSkill')),game.match(/function nearbyMentor\(\)\{[^]*?\n\}/)[0],
@@ -77,11 +82,11 @@ test('Trial records hits across switches and reset, restores the original hero, 
  run('StoryTrial.open()');key('Enter');key('Enter');key('Enter');
  assert.equal(run('completed'),1);assert.equal(run('activeCharacterSlot'),2);
 });
-test('Mentor supports cancellation and returning to the gate, and rejects slot changes',()=>{
+test('Mentor supports cancellation and returning to Leon, and rejects slot changes',()=>{
  const {run,key,ask,buttons}=fixture();
  ask('mage');key('Enter',true);key('Enter');assert.equal(run('!!p.job'),false);
  ask('mage');key('Escape');assert.equal(run('menuOpen'),'mentor');
- ask('mage');buttons()[1].onclick();assert.equal(run('p.map'),101);
+ ask('mage');buttons()[1].onclick();assert.equal(run('p.map'),102);
  ask('fighter');run('activeCharacterSlot=3');buttons()[2].onclick();
  assert.equal(run('!!p.job'),false);assert.equal(run('saves'),0);
 });
@@ -92,4 +97,42 @@ test('Each first job requires explicit confirmation and saves once',()=>{
   confirm.onclick();confirm.onclick();
   assert.equal(run('p.job'),id);assert.equal(run('saves'),before+1);assert.equal(run('menuOpen'),null);
  }
+});
+test('Statues select the correct skill pair and restore the hero without issuing quest credit',()=>{
+ const {run,key}=fixture();
+ run("p.level=10;p.story={id:'gate',status:'done'};p.map=JOB_GATE;p.x=725;StoryTrial.interact()");
+ assert(!run('StoryTrial.active()'));
+ for(const [i,id] of ['warrior','mage','archer','fighter'].entries()){
+  run('p.x=SkyTrial.hallStones['+i+']');
+  const before=run('JSON.stringify(p)');
+  run('StoryTrial.interact()');
+  assert.equal(run('p.job'),id);assert.equal(run('activeCharacterSlot'),null);
+  assert(run('JOBS[p.job].skills.filter((_,n)=>n===0||n===2).every(k=>p.jobSkills[k]===1)'));
+  key('KeyA');key('KeyS');
+  assert(run('casts.at(-2)===JOBS[p.job].skills[0]&&casts.at(-1)===JOBS[p.job].skills[2]'));
+  if(i%2)key('Escape');else{key('Enter');key('Enter')}
+  assert.equal(run('JSON.stringify(p)'),before);assert.equal(run('completed'),0);
+  assert.equal(run('activeCharacterSlot'),2);
+ }
+});
+test('Leon greets once, accepts a different choice each visit and never assigns a job',()=>{
+ const {run,key,sheet,buttons}=fixture();
+ run('p.level=10;p.map=102;p.x=220;MAPS[102].greet=true;StoryTrial.welcome()');
+ assert(sheet.open);key('Escape');run('StoryTrial.welcome()');assert(!sheet.open);
+ assert.equal(run('Story.paused'),false);
+ for(const [i,id] of ['warrior','mage','archer','fighter'].entries()){
+  run('p.map=102;StoryTrial.interact()');
+  sheet.children.find(x=>x.className==='lp-grid').children[i].onclick();
+  assert.equal(run('p.map'),run('ROUTES.'+id));assert(!run('p.job'));assert(!run('menuOpen'));
+ }
+ run('p.map=102;StoryTrial.interact()');buttons()[0].onclick();assert.equal(run('p.map'),101);
+});
+test('A returning adventurer cannot use a trial to overwrite their chosen job',()=>{
+ const {run,sheet}=fixture();
+ run("p.level=10;p.job='mage';p.map=JOB_GATE;p.x=290;StoryTrial.interact()");
+ assert(!run('StoryTrial.active()'));
+ run('p.map=102;p.x=220;StoryTrial.interact()');
+ const cards=sheet.children.find(x=>x.className==='lp-grid').children;
+ assert.equal(cards.length,1);cards[0].onclick();
+ assert.equal(run('p.map'),run('ROUTES.mage'));assert.equal(run('p.job'),'mage');
 });

@@ -130,3 +130,13 @@ test('sky trial uses independent 64-second music and 24-second wind loops',()=>{
  assert.match(rules,/SkyTrial\.ambience\(ctx,effects,theme==='skyTrial'.+!document.hidden&&prefs.effects>0/);
  assert.match(rules,/four-petals\.ogg',loopEnd:64/);
 });
+test('Hall draws four separately reachable statues and the overlook leaves the sky clear for Leon',()=>{
+ const {w,s,ready,draws}=setup();
+ w.MAPS[w.JOB_GATE]={};s.installPaths(w.MAPS);ready();
+ const hall=w.MAPS[w.JOB_GATE],ridge=w.MAPS[s.ids.ridge];
+ assert(hall.leafField.draw(w.ctx,0,1280,1));
+ const centers=draws.filter(r=>r[3]===192).map(r=>r[5]+96);
+ assert.deepEqual(centers,[290,580,870,1160]);
+ draws.length=0;assert(ridge.leafField.draw(w.ctx,0,1280,1));
+ assert(!draws.some(r=>r[3]===192));assert.equal(ridge.leonX,350);
+});
