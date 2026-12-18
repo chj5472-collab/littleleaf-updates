@@ -90,6 +90,7 @@ const Story=(()=>{
   const shop=StoryField.shopFor(storyId,GROUND);
   if(shop)maps[ids[storyId]].shop=shop;
   if(storyId==='camp'&&typeof Campfire!=='undefined')Object.assign(maps[ids.camp],{leafField:Campfire.forShop(shop,()=>p),music:'campfire'});
+  if(storyId==='trial'&&typeof SkyTrial!=='undefined')Object.assign(maps[ids.trial],{leafField:SkyTrial,music:'skyTrial'});
  });
  let npcX=null,showNpc=true;
  const farmer={scene:'village',target:'veron',name:'베론의 농장 상점',x:448,y:574,rangeX:104,rangeY:20};
