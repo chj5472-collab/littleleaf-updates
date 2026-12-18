@@ -113,7 +113,7 @@
   [
     "game.js",
     "cam=cameraForPlayer();refreshKingHUD();save();",
-    "cam=cameraForPlayer();Story.arrive();refreshKingHUD();save();"
+    "cam=cameraForPlayer();Story.arrive();if(p.story&&!p.job)window.LeafFieldPreview?.sync();refreshKingHUD();save();"
   ],
   [
     "game.js",

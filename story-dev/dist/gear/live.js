@@ -89,7 +89,9 @@ window.LeafGearUI=(()=>{
   if(!canvas||!frame)return;
   const g=canvas.getContext('2d');g.clearRect(0,0,canvas.width,canvas.height);
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  g.drawImage(frame.surface,canvas.width/2-frame.x,canvas.height-14-frame.y);
+  if(field.paint){
+   g.save();g.translate(canvas.width/2,canvas.height-14);field.paint(g,frame);g.restore();
+  }else g.drawImage(frame.surface,canvas.width/2-frame.x,canvas.height-14-frame.y);
  }
  function portrait(){
   const cv=el('canvas','ll-hero');cv.width=260;cv.height=240;
@@ -122,6 +124,7 @@ window.LeafGearUI=(()=>{
   if(message)for(const line of document.querySelectorAll('.ll-notice'))line.textContent=message;
  }
  async function fit(mask){
+  if(field.hoe?.())return report('농장 일을 마치면 장비를 입어볼 수 있어요.');
   if(!field.eligible())return;
   cancel();
   const ticket=fitting={...owner(),controller:new AbortController(),mask};
@@ -213,8 +216,13 @@ window.LeafGearUI=(()=>{
    const i=menu+j,shown=at(look.mask,j);
    const slot=btn('',()=>fit(change(state().mask,i)),'ll-spot');
    slot.dataset.part=String(j);
+   if(j===0&&field.hoe?.()){
+    slot.append(hoeIcon(),el('small','','호미'));
+    slot.setAttribute('aria-label','베론의 호미 · 착용 중');slot.disabled=true;
+    vista.append(slot);continue;
+   }
    if(shown>=0)slot.append(glyph(shown));
-   slot.append(el('small','',j===0&&shown<0?'낡은 단검':items[j].label));
+   slot.append(el('small','',j===0&&shown<0?'빈손':items[j].label));
    slot.title=items[i].name+(shown===i?' 외형 벗기':' 외형 입어보기');
    slot.setAttribute('aria-label',slot.title);slot.disabled=!field.eligible();
    info.attach(slot,()=>same(record)&&menuOpen==='character'&&characterTab==='Equipment',()=>{
@@ -407,7 +415,7 @@ window.LeafGearUI=(()=>{
    figures.append(el('strong','ll-source',items[i].mob+' · 드롭 '+rate(i)),
     el('small','',book.has(ids[i])?'사냥 전용 · 등록 완료':'미등록 · 야영지 도감에서 다시 사냥 가능'));
   }
-  if(state().preview)figures.append(el('small','','외형 미리보기　'+(shown>=0?items[shown].name:part===0?'낡은 단검':'기본 복장')));
+  if(state().preview)figures.append(el('small','','외형 미리보기　'+(shown>=0?items[shown].name:part===0?(field.hoe?.()?'호미':'빈손'):'기본 복장')));
   if(shown>=0&&shown!==i)figures.append(el('small','','기본값 비교　'+effect(shown)+' → '+effect(i)));
   if(i===0){
    if(shop&&!p.gear?.claimed?.['story.knife'])

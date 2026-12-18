@@ -220,3 +220,33 @@ test('the field follows the active ledger without a studio, and stale decodes ca
  delete w.p.gear;assert.equal(draw(),false);assert.equal(field.snapshot().mask,0);
  w.custom.hair='#e5be7b';assert.equal(field.eligible(),false);
 });
+
+test('story hands use the farm loan without changing the gear ledger or rebaking on return',async()=>{
+ const {w,draw}=host(),field=w.window.LeafFieldPreview;
+ const calls=[];w.AbortController=AbortController;
+ w.window.LeafFieldKit={async bake(sex,mask,copy){
+  calls.push(mask);
+  for(const [id,count] of Object.entries({idle:6,walk:6,attack:7,punch:6,rock:6,jump:7,hit:4}))
+   for(let k=0;k<count;k++)copy(id,k,330,{width:560,height:520},280,472,{x:-10,y:-100,angle:.5,length:64});
+ }};
+ w.p.story={id:'farm',status:'active',hoeIssued:true};
+ const empty=field.sync();await empty.ready;
+ assert.equal(empty.mask,0);assert.equal(field.hoe(),false);assert(draw());
+ w.StoryDialogue.active=()=>true;assert(draw());w.StoryDialogue.active=()=>false;
+ w.p.story.hoe=true;assert(field.hoe());assert.equal(field.sync(),empty);assert.equal(w.p.gear,undefined);
+ w.p=JSON.parse(JSON.stringify(w.p));await field.sync().ready;assert(field.hoe());
+ w.p.story={id:'grass',status:'ready'};assert(!field.hoe());assert(draw());
+ w.p.gear={version:1,inventory:[{uid:'k',itemId:'iron_dagger'}],equipped:{}};
+ assert.equal(field.sync().mask,0);
+ w.p.gear.equipped.blade='k';await field.sync().ready;assert.equal(field.snapshot().mask,1);
+ w.p.story={id:'farm',status:'active',hoe:true};await field.sync().ready;
+ assert.equal(field.snapshot().mask,0);assert.equal(w.p.gear.equipped.blade,'k');
+ w.p.story={id:'grass',status:'ready'};await field.sync().ready;
+ assert.equal(field.snapshot().mask,1);
+ delete w.p.gear.equipped.blade;await field.sync().ready;
+ assert.deepEqual(calls,[0,0,1,0,1,0]);
+});
+test('the packaged hand and field loader match the build source',()=>{
+ const source=text('gear-tools/field-loader.js').split('__FIELD_SOURCE__')[1];
+ assert.ok(text(build('field-kit.js')).endsWith(source));
+});

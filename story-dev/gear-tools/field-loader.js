@@ -20,7 +20,18 @@ window.LeafFieldKit=(()=>{
    if(!response.ok)throw Error(name+' '+response.status);
    return response.blob();
   }
-  async function load(path){
+  // The empty outfit uses only the blade-free body. Reuse the same decode
+  // for the four same-sized inputs expected by the legacy renderer.
+  const bare=new Map();
+  function load(path){
+   if(!mask&&path.startsWith('../wardrobe/kit/')){
+    const base=path.replace(/(?:-base|-zones|-cloth)?\.(?:webp|png)$/,'-base.webp');
+    if(!bare.has(base))bare.set(base,decode(base));
+    return bare.get(base);
+   }
+   return decode(path);
+  }
+  async function decode(path){
    check();
    const img=new Image();
    if(path==='shop.webp'||path==='camp-atlas.webp'||path==='hunt.webp'){
@@ -49,12 +60,14 @@ window.LeafFieldKit=(()=>{
     check();await kit.prepare(sex,m.id);
     for(let k=0;k<m.n;k++){
      check();
-     const c=kit.sprite(sex,m.id,k,mask);
-     copy(m.id,k,m[sex],c,280,472);
+     const c=kit.sprite(sex,m.id,k,mask,{weaponVisible:!!(mask&1)});
+     const [x,y,angle,length]=kit.infoFor(sex,m.id,k).guard;
+     const [cx,cy]=m.id==='walk'?[160,350]:m.id==='hit'?[150,290]:[200,380];
+     copy(m.id,k,m[sex],c,280,472,{x:x-cx,y:y-cy,angle,length});
      if(portraitOnly)return;
      await rest();
     }
-    kit.discard();
+    kit.discard();bare.clear();
    }
   }finally{
    for(const url of urls)URL.revokeObjectURL(url);

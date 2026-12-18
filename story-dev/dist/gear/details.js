@@ -50,7 +50,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   const worn=bag.filter(x=>x.worn).map(asPiece),old=worn.find(x=>items[x.i].id===part);
   const active=!!bagRow?.worn&&!player.job;
   const actual=old?items[old.i].name+(enhancements.has(part)?' +'+rank(old.row?.enhance):''):
-   part==='blade'?'낡은 단검':'기본 복장';
+   part==='blade'?(player.story?.id==='farm'&&player.story.hoe?'베론의 호미':'빈손'):'기본 복장';
   const changes=[];
   if(!active&&!player.job){
    const before=values(worn,slot),after=values([...worn.filter(x=>x!==old),target],slot);

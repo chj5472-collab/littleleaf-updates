@@ -3,7 +3,45 @@
 window.LeafFieldPreview=(()=>{
   let outfit=null,automatic=null;
   const current=row=>row&&row.owner===p&&row.slot===activeCharacterSlot&&row.sex===custom.gender;
-  const real=()=>window.LeafStoryOutfit.maskOf(p);
+  const hoe=()=>p.story?.id==='farm'&&p.story.status==='active'&&!!p.story.hoe&&!p.job;
+  const real=()=>{
+    const mask=window.LeafStoryOutfit.maskOf(p);
+    return hoe()?mask&~16513:mask;
+  };
+  // A small forged, hooked blade and an ash handle. The fist covers the grip.
+  let tool;
+  function hoeArt(){
+    if(tool)return tool;
+    tool=document.createElement('canvas');tool.width=224;tool.height=160;
+    const g=tool.getContext('2d');
+    g.scale(2,2);g.translate(12,20);g.lineJoin='round';
+    function shape(fill,points,line=0){
+      g.beginPath();
+      for(let i=0;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);
+      g.closePath();g.fillStyle=fill;g.fill();
+      if(line){g.lineWidth=line;g.strokeStyle='#39251f';g.stroke()}
+    }
+    shape('#a35b2b',[-5,-5,64,-6,72,-3,72,4,0,6,-5,4],3);
+    shape('#e3a357',[-3,-3,64,-4,62,0,-3,2]);
+    shape('#ffe098',[3,-3,49,-4,27,-2,3,-1]);
+    for(let x=7;x<20;x+=5)shape('#734029',[x,-5,x+2,-5,x+6,5,x+4,5]);
+    shape('#596368',[56,-8,70,-10,78,-5,83,5,85,21,79,36,63,50,46,54,53,43,62,26,68,11,64,7,56,7],3);
+    shape('#909b94',[70,-7,77,-3,81,7,81,21,74,34,52,50,63,29,71,12]);
+    shape('#d1d9c7',[75,4,79,8,77,20,70,32,56,45,65,29]);
+    shape('#fff8d8',[50,51,65,43,78,32,70,42,62,48]);
+    shape('#b18a50',[55,-7,64,-8,64,7,55,7],2);
+    shape('#ffdb80',[57,-5,62,-5,62,-2,57,-1]);
+    return tool;
+  }
+  function drawHoe(g,x,y,angle,unit){
+    g.save();g.translate(x,y);g.rotate(angle-.13);g.scale(unit,unit);
+    g.drawImage(hoeArt(),-12,-20,112,80);g.restore();
+  }
+  function paint(g,image){
+    g.drawImage(image.surface,-image.x,-image.y);
+    const r=image.grip;
+    if(r&&hoe())drawHoe(g,r.x,r.y,r.angle,r.length/64);
+  }
   const identity=()=>({owner:p,slot:activeCharacterSlot,sex:custom.gender});
   function discard(){
     automatic?.controller?.abort();automatic=null;outfit=null;
@@ -11,14 +49,14 @@ window.LeafFieldPreview=(()=>{
   function verify(){
     if(!started||p.job||!Number.isInteger(activeCharacterSlot)||
        (outfit&&!current(outfit))||(automatic&&!current(automatic)))discard();
-    if(outfit&&outfit.baseline!==real())discard();
+    if(outfit&&(outfit.baseline!==real()||hoe()))discard();
   }
   function snapshot(){
     verify();
     return {mask:outfit?.mask??real(),preview:!!outfit,sets:!!outfit&&!Number.isInteger(outfit.mask)};
   }
   // Publish a complete set of frames at once. A late decode may never dress another slot.
-  function buffer(clips,id,k,height,source,cx,cy){
+  function buffer(clips,id,k,height,source,cx,cy,grip){
     if(!Object.hasOwn(frames,id)||k<0||k>=frames[id]||!Number.isInteger(k)||!height||!source)
       throw Error('모션의 프레임 규격을 확인하세요.');
     const row=clips[id]??=[];
@@ -28,7 +66,8 @@ window.LeafFieldPreview=(()=>{
     const g=surface.getContext('2d');
     g.imageSmoothingQuality='high';
     g.drawImage(source,0,0,source.width*factor,source.height*factor);
-    row[k]={surface,x:cx*factor,y:cy*factor};
+    row[k]={surface,x:cx*factor,y:cy*factor,grip:grip&&{
+      x:grip.x*factor,y:grip.y*factor,angle:grip.angle,length:grip.length*factor}};
   }
   function complete(clips){
     return Object.entries(frames).every(([id,n])=>clips[id]?.length===n&&clips[id].filter(Boolean).length===n);
@@ -41,11 +80,11 @@ window.LeafFieldPreview=(()=>{
     if(automatic&&automatic.mask!==mask){
       automatic?.controller.abort();automatic=null;
     }
-    if(!mask||!window.LeafFieldKit)return null;
+    if(!window.LeafFieldKit||(!mask&&!p.story?.id))return null;
     if(!automatic){
       const controller=new AbortController(),record={...identity(),controller,mask,clips:{}};
       automatic=record;
-      const next={};
+      const next=mask?{}:record.clips;
       record.ready=window.LeafFieldKit.bake(record.sex,mask,(...args)=>{
         buffer(next,...args);
         if(args[0]==='idle'&&args[1]===0)record.portrait=next.idle[0];
@@ -63,9 +102,9 @@ window.LeafFieldPreview=(()=>{
     discard();status();return sync();
   }
   async function preview(mask,signal,onFirst){
-    if(!eligible()||!Number.isInteger(mask)||mask<0||mask>0x1fffff)return false;
+    if(hoe()||!eligible()||!Number.isInteger(mask)||mask<0||mask>0x1fffff)return false;
     const next={...identity(),mask,baseline:real(),clips:{}};
-    if(mask){
+    if(mask||p.story?.id){
       await window.LeafFieldKit.bake(next.sex,mask,(...args)=>{
         buffer(next.clips,...args);
         if(args[0]==='idle'&&args[1]===0)onFirst?.(next.clips.idle[0]);
@@ -73,7 +112,9 @@ window.LeafFieldPreview=(()=>{
       if(!complete(next.clips))throw Error('장비 프레임 누락');
     }
     if(signal.aborted||!current(next)||!eligible()||next.baseline!==real())return false;
-    discard();outfit=next.mask===0&&!next.baseline?null:next;status();
+    discard();outfit=next.mask===0&&!next.baseline?null:next;
+    if(!outfit&&complete(next.clips))automatic={...next,controller:new AbortController()};
+    status();
     return true;
   }
   function storyMask(){
@@ -89,27 +130,49 @@ window.LeafFieldPreview=(()=>{
     const a=adventurerAppearance(custom);
     return !a.tunic && a.head===(custom.gender==='female'?'2-0':null);
   }
+  // While the first frames decode, and for custom clothing, keep the native
+  // layered pose but suppress the old sword layer only for this draw.
+  function unarmed(g,x,y,scale,walk,attack){
+    if(typeof drawLayeredAdventurer!=='function'||!p.story?.id||real()&1)return false;
+    const original=adventurerLayerPose;
+    let frame,shown;
+    try{
+      adventurerLayerPose=(...args)=>{frame=original(...args);frame.showSword=false;return frame};
+      shown=drawLayeredAdventurer(g,x,y,scale,walk,attack);
+    }finally{adventurerLayerPose=original}
+    if(shown&&frame&&hoe()){
+      const u=124*scale/.85/1507;
+      g.save();g.translate(x,y);g.scale((attack?.dir??p.dir)*u,u);g.translate(-295,-1507);
+      g.translate(287+frame.reach,1054+frame.bob);g.rotate(frame.lean);g.translate(-287,-1054);
+      g.translate(428,671);g.rotate(frame.arm);drawHoe(g,92,340,.62+frame.sword,4.2);g.restore();
+    }
+    if(!shown&&typeof drawAdventurer==='function'){
+      drawAdventurer(g,x,y,scale,walk,attack?.kind==='basic'?{...attack,kind:'punch'}:attack);
+      return true;
+    }
+    return shown;
+  }
   // Follow the original player's pose clock, airborne check, direction, field scale and hit flash.
   function draw(g,x,y,scale,walk,attack){
     if(g!==ctx)return false;
     window.LeafGearUI?.near();
-    if(!outfit&&!automatic&&!p.gear)return false;
-    if(StoryEvents.active() || StoryDialogue.active() ||
+    if(!started||p.job||StoryTrial.active()||(!outfit&&!automatic&&!p.gear&&!p.story?.id))return false;
+    if((!p.story?.id&&(StoryEvents.active() || StoryDialogue.active())) ||
        (p.story?.id==='dream' && p.story.prologue==='wake') ||
        (attack&&!['basic','punch','rock'].includes(attack.kind)))return false;
     const visible=sync();
-    if(!visible)return false;
+    if(!visible)return unarmed(g,x,y,scale,walk,attack);
     const airborne=p.y<GROUND-.01&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12);
     const pose=adventurerMotionFrame(walk,attack,p.vy,adventurerHitTime,time,airborne,
       adventurerLandingTime>0,visible.sex==='female');
     const image=visible.clips[pose.state]?.[pose.index];
-    if(!image)return false;
+    if(!image)return unarmed(g,x,y,scale,walk,attack);
     const unit=124*scale/.85/176;
     g.save();
     try{
       g.translate(x,y);g.scale((attack?.dir??p.dir)*unit,unit);
       g.imageSmoothingEnabled=true;
-      g.drawImage(image.surface,-image.x,-image.y);
+      paint(g,image);
     }finally{g.restore()}
     return true;
   }
@@ -256,6 +319,6 @@ window.LeafFieldPreview=(()=>{
   },true);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attach,{once:true});
   else attach();
-  return Object.freeze({draw,prologue,eligible,snapshot,preview,reset,sync,discard,
+  return Object.freeze({draw,paint,hoe,prologue,eligible,snapshot,preview,reset,sync,discard,
     sets:()=>enter('menu','sets')});
 })();
