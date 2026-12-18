@@ -5,6 +5,26 @@
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.LeafJobLayers=api;
 })(globalThis,()=>{
+ // Render bindings only. The native equipment record owns both switches.
+ const profiles={
+  warrior:['전사',['greatsword','dualBlades','swordShield'],['shirt']],
+  mage:['마법사',['staff','spellbook','distanceStaff','orb'],['shirt','pants','glove','backCape']],
+  archer:['궁수',['shortbow','longbow','crossbow'],['shirt']],
+  fighter:['격투가',['handWrap','leatherFist','ironFist'],['shirt','pants']]
+ };
+ function firstJob(actor,kit=actor?.equipment?.weapon){
+  if(!actor||actor.secondJob||!Object.hasOwn(profiles,actor.job))return null;
+  const [name,kits,armorLayers]=profiles[actor.job];
+  if(kit!=null&&!kits.includes(kit))return null;
+  const paired=kit==='dualBlades'||kit==='swordShield';
+  const weaponLayers=kit==null?[]:paired?['weapon','offhand']:
+   actor.job==='fighter'?['handGear']:actor.job==='archer'?['weapon','bowstring','arrow']:['weapon'];
+  const kind=actor.job==='fighter'?'격투 무기':'무기';
+  return {job:actor.job,kit:kit??'unarmed',weaponLayers,armorLayers:[...armorLayers],
+   armor:actor.equipment?.armor===true,
+   weaponTag:name+' · '+(kit==null?'무기 해제':paired?'주·보조 일체형':kind),
+   armorTag:name+' · 방어구'};
+ }
  const slots=Object.freeze(['body','hair','hat','shirt','pants','boots','gloves','cape','weapon','offhand']);
  const order=Object.freeze(['quiver','backCape','backHair','backWeapon','backOffhand','farArm','farGlove',
   'body','pants','boots','shirt','capeClasp','hair','hat','offhand','bowstring','weapon','arrow','nearArm','glove',
@@ -108,5 +128,5 @@
    return true;
   }finally{g.restore()}
  }
- return Object.freeze({version:1,slots,order,frame,template,validate,world,patch,draw});
+ return Object.freeze({version:1,firstJob,slots,order,frame,template,validate,world,patch,draw});
 });
