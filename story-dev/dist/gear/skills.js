@@ -1,0 +1,263 @@
+'use strict';
+// Enhance the game's own cards after the story lesson has applied its SP reservation.
+// Keep the original icon drag handlers, tab IDs, invest buttons and point transactions.
+(()=>{
+ const panel=$('skillsPanel'),dock=$('skillQuickDock');
+ if(!panel||!dock||panel.classList.contains('ls-book'))return;
+ const el=(tag,cls,text)=>{
+  const n=document.createElement(tag);n.className=cls;
+  if(text!=null)n.textContent=text;
+  return n;
+ };
+ function button(cls,label,action){
+  const b=el('button',cls,label);b.type='button';b.onclick=action;return b;
+ }
+ const pressed=(b,v)=>b.setAttribute('aria-pressed',String(v));
+ const jump=node=>node.scrollIntoView({block:'nearest',inline:'nearest'});
+ const onPhone=()=>window.matchMedia('(max-width: 720px)').matches;
+ const cardInfo=new WeakMap();
+ let page=null;
+ const owner=state=>!!state&&page===state&&started&&menuOpen==='skills'&&p===state.player&&
+  activeCharacterSlot===state.slot&&p.job===state.job&&p.secondJob===state.second&&skillTab===state.tab;
+ function rankOf(row){return (row.base?p.skills:p.jobSkills)?.[row.id]||0}
+ function points(){
+  return skillTab==='adventurer'?skillPoints():skillTab==='advancement'?advancementPoints():jobPoints();
+ }
+ function available(row){
+  return owner(row.state)&&row.state.rows.includes(row)&&row.card.isConnected&&
+   !row.card.hidden&&rankOf(row)===row.rank&&row.node===row.card.querySelector('.invest-button');
+ }
+ const lesson=()=>skillTab==='adventurer'&&typeof needsRock==='function'&&needsRock();
+ function requirement(row){
+  return row.base?row.def.min:qiRequiredLevel(row.id,Math.min(row.rank+1,row.def.max));
+ }
+ function reason(row){
+  if(row.rank>=row.def.max)return '최고 레벨';
+  if(row.def.questOnly)return '퀘스트로 습득';
+  if(p.level<requirement(row))return '캐릭터 Lv.'+requirement(row)+'부터 가능';
+  if(row.base&&row.id!=='rock'&&typeof rockReserved==='function'&&rockReserved())return '돌 던지기를 위한 마지막 1 SP예요.';
+  if(!row.def.freeSP&&points()<1)return '남은 SP가 없어요.';
+  if(row.node.disabled)return '습득 조건을 확인하세요.';
+  return '';
+ }
+ function describe(row,rank){
+  if(!rank)return '아직 배우지 않았어요.';
+  if(!row.base)return row.def.desc(rank);
+  if(row.id==='highJump')return '지상에서 높이 뛰어 두 번째 발판까지 올라가요.';
+  // Same pre-mitigation multiplier as game.js damage(). Include current equipment and buffs.
+  const rock=row.id==='rock',scale=2*(rock ? .8 : 1)*(.5+rank*.125);
+  const effect=rock?'돌을 던져 멀리 있는 적을 맞혀요.':'전방의 적을 주먹으로 밀쳐내요.';
+  return effect+' 공격력 '+Math.round(scale*100)+'% · 기본 피해 '+(basicPower()*scale).toFixed(1);
+ }
+ function describeCost(row){
+  if(row.passive)return ['자동 적용'];
+  const def=row.def,cd=row.base?({punch:2.4,rock:1.2,highJump:2})[row.id]:def.cd;
+  const cost=def.upkeep?'초당 MP '+def.upkeep:'MP '+(def.mp??0);
+  const labels=[cost];
+  if(row.id==='spiralDash')labels.push('충전 '+spiralRechargeSeconds(row.rank||1)+'초');
+  else if(Number.isFinite(cd))labels.push(cd?'재사용 '+cd+'초':'재사용 대기 없음');
+  return labels;
+ }
+ function shortcut(row){
+  if(row.passive||!row.rank)return '';
+  const control=keyboardControl(row.id);
+  const code=Object.values(bindings).find(code=>code&&controlOnKey(code)===control);
+  return code?keyName(code):'미지정';
+ }
+ function compare(label,cls,value,old){
+  const box=el('section','ls-effect '+cls),text=el('p','');
+  box.append(el('strong','',label),text);
+  if(!old||old===value){text.textContent=value;return box}
+  // Highlight changed amounts only when the surrounding text matches.
+  const numbers=/\d+(?:[.,]\d+)*/g;
+  const before=old.match(numbers)||[],parts=value.split(numbers),after=value.match(numbers)||[];
+  if(old.replace(numbers,'#')!==value.replace(numbers,'#'))text.textContent=value;
+  else{
+   parts.forEach((s,i)=>{
+    if(s)text.append(document.createTextNode(s));
+    if(i<after.length)text.append(after[i]===before[i]?document.createTextNode(after[i]):el('mark','',after[i]));
+   });
+  }
+  return box;
+ }
+ function setIcon(img,base,letter){
+  function check(){
+   const failed=img.complete&&!img.naturalWidth;
+   base.classList.toggle('ls-missing',failed);
+   if(failed)base.dataset.initial=letter;
+  }
+  img.addEventListener('load',check);img.addEventListener('error',check);check();
+ }
+ function showDetail(row){
+  const {id,state,def,rank,passive,node}=row;
+  const full=rank>=def.max,next=rank+1,problem=reason(row);
+  const portrait=el('div','ls-portrait'),copy=el('img','');
+  copy.alt='';copy.src=row.icon.getAttribute('src');copy.draggable=false;
+  portrait.append(copy);setIcon(copy,portrait,def.name[0]);
+  const head=el('div','ls-head'),title=el('div','ls-title');
+  const kind=passive?'패시브':def.questOnly?'퀘스트 스킬':row.base?'모험가 스킬':'액티브';
+  title.append(el('small','',kind+'　·　Lv. '+rank+' / '+def.max),el('h3','',def.name));
+  head.append(portrait,title);
+  const chips=el('div','ls-chips');
+  const facts=describeCost(row);
+  facts.unshift('필요 Lv.'+requirement(row));
+  if(!passive&&rank)facts.push('단축키 '+shortcut(row));
+  for(const s of facts)chips.append(el('span','',s));
+  const current=describe(row,rank);
+  const effects=el('div','ls-effects');
+  effects.append(compare(rank?'현재 Lv. '+rank:'현재','ls-now',current));
+  if(!full){
+   const after=describe(row,next);
+   effects.append(compare(rank?'다음 Lv. '+next:'습득 시 Lv. 1','ls-next',after,rank?current:null));
+  }
+  if(next<def.max){
+   const cap=el('details','ls-cap');
+   cap.append(el('summary','','마스터 효과 보기　Lv. '+def.max));
+   cap.ontoggle=()=>{
+    if(!cap.open||cap.children.length>1||!available(row)||state.selected!==id)return;
+    cap.append(compare('마스터 Lv. '+def.max,'ls-final',describe(row,def.max),rank?current:null));
+   };
+   effects.append(cap);
+  }
+  const footer=el('div','ls-footer'),actions=el('div','ls-actions');
+  const hint=problem||(def.freeSP?'SP를 소모하지 않아요.':'남은 SP　'+points()+' → '+(points()-1));
+  footer.append(el('div','ls-hint',hint));
+  const learn=button('ls-learn',problem?(full?'마스터':def.questOnly?'퀘스트 습득':'투자 불가'):
+   (def.freeSP?'무료 습득':'1 SP 투자')+'　›　Lv. '+next,event=>{
+    if(event.detail>1||!available(row)||state.selected!==id||reason(row)||node.disabled)return;
+    const restoreFocus=document.activeElement===learn;
+    node.click();
+    if(restoreFocus&&owner(state)&&state.selected===id){
+     const again=state.detail.querySelector('.ls-learn');
+     (again&&!again.disabled?again:state.detail).focus({preventScroll:true});
+    }
+   });
+  learn.disabled=!!problem;
+  learn.setAttribute('aria-label',def.name+' · '+learn.textContent);
+  actions.append(learn);
+  if(!passive&&rank){
+   const bind=button('ls-bind','단축키 배치',()=>{
+    if(!available(row)||state.selected!==id||!canEquipQuick(id))return;
+    row.icon.click();jump(dock);
+   });
+   actions.append(bind);
+  }
+  const back=button('ls-return','목록으로',()=>{if(available(row))jump(row.card)});
+  actions.append(back);footer.append(actions);
+  state.detail.replaceChildren(head,chips,effects,footer);
+ }
+ function select(row,scroll=false){
+  if(!available(row))return;
+  const state=row.state;
+  state.selected=row.id;
+  for(const r of state.rows){
+   r.card.dataset.chosen=String(r===row);
+   pressed(r.title,r===row);
+  }
+  showDetail(row);
+  if(scroll&&onPhone())jump(state.detail);
+ }
+ function setupCard(card,icon,title,node,def){
+  const flag=el('small','ls-kind'),bar=el('i','ls-progress');
+  bar.setAttribute('aria-hidden','true');
+  card.append(flag,bar);
+  setIcon(icon,card,def.name[0]);
+  title.tabIndex=0;title.setAttribute('role','button');
+  title.onkeydown=e=>{
+   if(!['Enter',' '].includes(e.key))return;
+   e.preventDefault();e.stopPropagation();select(cardInfo.get(card),true);
+  };
+  card.addEventListener('click',e=>{
+   if(node.contains(e.target))return;
+   const row=cardInfo.get(card);
+   if(!available(row))return;
+   select(row,e.target!==icon||row.passive||!row.rank);
+   if(e.target===icon&&!row.passive&&row.rank&&onPhone())jump(dock);
+  });
+  // Do not replace the native handler. Its checks, side effects and save run once.
+  node.addEventListener('click',e=>{
+   const row=cardInfo.get(card);
+   if(e.detail>1||!available(row)||reason(row)){
+    e.preventDefault();e.stopImmediatePropagation();return;
+   }
+   row.state.selected=row.id;
+  },true);
+  return {flag,bar};
+ }
+ function populate(state,base,ids){
+  return ids.map(id=>{
+   const card=$((base?'card-':'jobcard-')+id),def=base?SKILLS[id]:JOB_SKILLS[id];
+   const icon=card.querySelector('img'),node=card.querySelector('.invest-button'),title=card.querySelector('h3');
+   const {flag,bar}=cardInfo.get(card)??setupCard(card,icon,title,node,def);
+   const row={id,base,state,def,card,icon,node,title,flag,bar,passive:def.type==='passive'};
+   row.rank=rankOf(row);cardInfo.set(card,row);
+   const full=row.rank>=def.max;
+   flag.textContent=(id==='rock'&&lesson())?'수업':row.passive?'패시브':def.questOnly?'퀘스트':'액티브';
+   flag.dataset.kind=row.passive?'passive':def.questOnly?'quest':'active';
+   bar.style.setProperty('--progress',Math.min(100,100*row.rank/def.max)+'%');
+   card.dataset.master=String(full);
+   const why=reason(row);
+   title.setAttribute('aria-label',def.name+' 상세 정보 · '+flag.textContent+' · Lv. '+row.rank+' / '+def.max);
+   node.title=why||def.name+' Lv. '+(row.rank+1)+' 습득';
+   node.setAttribute('aria-label',def.name+' · '+(why||node.textContent));
+   if(why&&!full&&!def.questOnly&&p.level>=requirement(row)){
+    node.textContent=base&&id!=='rock'&&typeof rockReserved==='function'&&rockReserved()?'수업 SP 예약':'SP 부족';
+   }
+   return row;
+  });
+ }
+ function display(state){
+  const ready=state.rows.filter(r=>!reason(r));
+  const n=ready.length;
+  if(!n||lesson())state.only=false;
+  state.filter.disabled=!n||lesson();
+  state.filter.textContent='투자 가능 '+n;
+  pressed(state.filter,state.only);
+  const shown=state.only?ready:state.rows;
+  for(const row of state.rows)row.card.hidden=!shown.includes(row);
+  const pick=shown.find(r=>r.id===state.selected)??ready[0]??shown[0];
+  if(pick)select(pick);
+  state.tally.textContent='습득 '+state.rows.filter(r=>r.rank).length+' / '+state.rows.length;
+ }
+ function createPage(grid){
+  const tools=el('div','ls-tools'),tally=el('span','ls-tally');
+  const detail=el('aside','ls-detail');
+  detail.tabIndex=-1;detail.setAttribute('aria-label','스킬 정보');detail.setAttribute('aria-live','polite');
+  const state={player:p,slot:activeCharacterSlot,job:p.job,second:p.secondJob,tab:skillTab,
+   grid,tally,detail,tools,rows:[],only:false,selected:null};
+  const filter=button('ls-filter','',()=>{
+   if(!owner(state)||filter.disabled)return;
+   state.only=!state.only;display(state);
+  });
+  filter.title='지금 배울 수 있는 스킬만 보기';
+  const keys=button('ls-keys','단축키 보기',()=>{if(owner(state))jump(dock)});
+  tools.append(tally,filter,keys);state.filter=filter;
+  grid.before(tools);grid.after(detail);
+  return state;
+ }
+ function update(){
+  if(menuOpen!=='skills'||!started)return;
+  const base=skillTab==='adventurer';
+  const grid=base?$('skillCards'):$('jobCards');
+  if(!owner(page)){
+   if(page){page.tools.remove();page.detail.remove();for(const row of page.rows)row.card.hidden=false}
+   page=null;
+   if(!base&&!p.job)return;
+   page=createPage(grid);
+  }
+  const ids=base?Object.keys(SKILLS):skillTab==='advancement'?
+   jobSkillIds().filter(id=>!JOBS[p.job].skills.includes(id)):JOBS[p.job].skills;
+  const state=page;
+  state.rows=populate(state,base,ids);
+  if(lesson()&&!state.training)state.selected='rock';
+  state.training=lesson();
+  if(state.only&&!state.rows.some(r=>r.id===state.selected&&!reason(r)))state.only=false;
+  display(state);
+ }
+ const refresh=refreshMenus;
+ refreshMenus=function(...args){
+  const result=refresh.apply(this,args);
+  update();return result;
+ };
+ panel.classList.add('ls-book');
+})();

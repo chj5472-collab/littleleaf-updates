@@ -1,0 +1,208 @@
+'use strict';
+// Exercise the shipped card and keyboard functions, the lesson wrapper, and the development overlay.
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
+const base=file=>read('../overlay/dist/'+file);
+function patched(file){
+ let body=base(file);
+ for(const [name,from,to] of require('./rules.json'))if(name===file){
+  assert.equal(body.split(from).length,2,from.slice(0,60));body=body.replace(from,()=>to);
+ }
+ return body;
+}
+function slice(s,a,b){
+ const start=s.indexOf(a),end=s.indexOf(b,start+1);
+ assert(start>=0&&end>start,a);return s.slice(start,end);
+}
+const game=patched('game.js'),ui=base('ui.js'),skills=read('dist/gear/skills.js');
+class N {
+ constructor(tag,cls=''){
+  this.tag=tag;this.className=cls;this.children=[];this.dataset={};this.events={};this.style={setProperty(k,v){this[k]=v}};
+  this.classList={contains:s=>this.className.split(' ').includes(s),add:s=>this.className+=' '+s,
+   toggle:(s,v)=>{this.className=this.className.split(' ').filter(c=>c!==s).join(' ');if(v)this.classList.add(s)}};
+ }
+ get isConnected(){return this.tag==='body'||!!this.parentNode?.isConnected}
+ set textContent(v){this.replaceChildren();this.text=String(v)}
+ get textContent(){return (this.text||'')+this.children.map(x=>x.textContent).join('')}
+ set innerHTML(html){
+  const image=new N('img'),wrap=new N('div'),name=new N('h3');
+  image.src=html.match(/src="([^"]+)"/)[1];name.textContent=html.match(/<h3>([^<]+)/)[1];
+  name.append(new N('span','rank-label'));wrap.append(name,new N('div','skill-meta'));
+  this.append(image,wrap,new N('button','invest-button'));
+ }
+ setAttribute(k,v){this[k]=v}
+ getAttribute(k){return this[k]}
+ append(...nodes){for(const n of nodes){n.remove();n.parentNode=this;this.children.push(n)}}
+ replaceChildren(...nodes){this.text='';for(const n of this.children)n.parentNode=null;this.children=[];this.append(...nodes)}
+ before(n){this.insert(n,0)}
+ after(n){this.insert(n,1)}
+ insert(n,offset){n.parentNode=this.parentNode;const a=this.parentNode.children;a.splice(a.indexOf(this)+offset,0,n)}
+ remove(){if(this.parentNode){const a=this.parentNode.children;a.splice(a.indexOf(this),1);this.parentNode=null}}
+ contains(n){return n===this||this.children.some(x=>x.contains(n))}
+ find(fn){if(fn(this))return this;for(const n of this.children){const f=n.find(fn);if(f)return f}}
+ querySelector(sel){return this.find(n=>sel[0]==='.'?n.classList.contains(sel.slice(1)):n.tag===sel)}
+ addEventListener(k,fn){(this.events[k]??=[]).push(fn)}
+ scrollIntoView(){this.scrolled=true}
+ click(detail=0){
+  if(this.disabled)return;
+  const e={target:this,detail,preventDefault(){},stopImmediatePropagation(){this.stop=true}};
+  for(let n=this;n&&!e.stop;n=n.parentNode){
+   for(const fn of n.events.click||[])fn(e);
+   if(!e.stop)n.onclick?.(e);
+  }
+ }
+}
+function setup(){
+ const body=new N('body'),add=(id,parent=body)=>{const n=new N('div');n.id=id;parent.append(n);return n};
+ const $=id=>body.find(n=>n.id===id),panel=add('skillsPanel'),dock=add('skillQuickDock',panel);
+ add('bindingRows',dock);add('skillCards',add('adventurerPane',panel));add('jobCards',add('jobLearned',add('jobPane',panel)));
+ for(const id of ['tabAdventurer','tabJob','tabQigong','jobSpLabel','jobSpNote','jobChoice','jobLevelLabel',
+   'jobSpCount','equipmentInfo','skillCharacterLevel','spCount'])add(id);
+ for(const id of ['rock','skill','highJump'])add(id).append(new N('img'));
+ const p={level:2,skills:{punch:0,rock:0,highJump:0},job:null,jobSkills:{},equipment:{},story:{},directKeys:true,hp:100,mp:50};
+ const c=vm.createContext({$,p,document:{createElement:t=>new N(t),createTextNode:text=>{const n=new N('#');n.textContent=text;return n}},
+  started:true,menuOpen:null,activeCharacterSlot:0,matchMedia:()=>({matches:c.small}),power:20,
+  openMenu(type){c.menuOpen=type;c.refreshMenus()},save(){c.writes++},writes:0,learnedQuickSkill:id=>c.learned=id,
+  hud(){},clearHeldInputs(){},quickButtons:[],quickConfig:{slots:[]},renderExtraSlots(){},updateExtraSlots(){},bindings:{rock:'KeyR'},DEFAULT_BINDINGS:{rock:'KeyR'},validKey:()=>true,
+  ACTION_NAMES:{rock:'돌 던지기'},SLOT_IDS:{rock:'rock',punch:'skill',highJump:'highJump'}});
+ c.window=c;const run=s=>vm.runInContext(s,c);
+ run(base('jobs-data.js'));
+ for(const name of ['isQiMaster','isWildcard','isBreaker'])run(base('fighter.js').split('\n').find(l=>l.startsWith('function '+name+'(')));
+ run(slice(base('water.js'),'const WATER_SCALING=','function updateWaterWheel'));
+ run('basicPower=()=>power;maxHP=()=>100;function maxMP(){return 50}');
+ run(slice(game,'const SKILLS=','const MENU_ACTIONS='));
+ run(slice(game,'const needsRock=','let bindings='));
+ run(slice(game,'const skillPoints=','const keys=new Set()'));
+ run(base('jobs.js').split('\n').find(l=>l.startsWith('function learnJobSkill(')));
+ run(slice(ui,'let selectedQuickSkill=null','function resetQuickbarView()'));
+ run(slice(ui,'function refreshMenus()','function updateQuickbar()'));
+ run(slice(ui,'function jobSkillIcon(','function updateJobSlots('));
+ run(slice(ui,"for(const [id,def] of Object.entries(SKILLS)){const card=","$('openSkills').onclick"));
+ const lessons=read('dist/events/lessons.js');run('(()=>{'+lessons.slice(lessons.indexOf('const open=openMenu;')));
+ run(skills);c.openMenu('skills');
+ const get=cls=>panel.querySelector('.ls-'+cls),tab=name=>c.showSkillTab(name);
+ return {p,c,$,run,get,tab,panel,body};
+}
+test('the development rules load the skill book once after the installed UI and story lesson',()=>{
+ const html=patched('index.html');
+ for(const file of ['gear/skills.css','gear/skills.js'])assert.equal(html.split(file).length,2);
+ assert(html.indexOf('ui.js?')<html.indexOf('events/lessons.js'));
+ assert(html.indexOf('events/lessons.js')<html.indexOf('gear/skills.js'));
+ for(const id of ['skillCards','jobCards','skillQuickDock','skillsPanel'])assert(html.includes('id="'+id+'"'));
+ assert(!/localStorage|\.save\(|learn(Job)?Skill\(/.test(skills));
+});
+test('stone lesson selects the original rock card, enforces reserved SP and spends through the native button',()=>{
+ const {p,c,$,get,tab}=setup();
+ p.story={id:'stone',status:'active'};tab('job');c.openMenu('skills');
+ assert($('card-rock').scrolled);assert.equal($('card-rock').dataset.chosen,'true');
+ assert.equal(get('filter').disabled,true);assert($('card-punch').querySelector('button').disabled);
+ $('card-punch').querySelector('h3').click();assert(get('learn').disabled);assert.match(get('hint').textContent,/돌 던지기/);
+ $('card-rock').querySelector('h3').click();assert.match(get('next').textContent,/피해 20.0/);
+ const old=get('learn');old.click();old.click();
+ assert.equal(c.writes,1);assert.equal(p.skills.rock,1);assert.equal(c.learned,'rock');
+ assert.equal($('spCount').textContent,'0');assert(get('learn').disabled);
+ assert.match(get('now').textContent,/공격력 100%/);assert.match(get('next').textContent,/공격력 120%/);
+ assert.equal(get('next').querySelector('mark').textContent,'120');
+});
+test('the combat multiplier, equipment changes, high jump and mobile keyboard all use native state',()=>{
+ const {c,p,$,get,run}=setup();p.level=9;c.small=true;
+ run(game.split('\n').find(l=>l.startsWith('function damage(')));
+ for(const id of ['rock','punch'])for(let rank=1;rank<=4;rank++){
+  p.skills[id]=rank;c.power=22+rank;c.refreshMenus();$('card-'+id).querySelector('h3').click();
+  assert(get('now').textContent.endsWith(run('damage("'+id+'")').toFixed(1)));
+  assert.equal(!!get('next'),rank<4);
+ }
+ assert(get('detail').scrolled);
+ $('card-highJump').querySelector('h3').click();assert.match(get('next').textContent,/높이/);
+ assert.match(get('chips').textContent,/재사용 2초/);
+ $('card-rock').querySelector('h3').click();assert.match(get('chips').textContent,/단축키 R/);
+ const icon=$('card-rock').querySelector('img');assert.equal(typeof icon.onpointerdown,'function');
+ get('bind').click();assert.equal(run('selectedQuickSkill'),'rock');assert($('skillQuickDock').scrolled);
+ $('bindingRows').find(n=>n.dataset.code==='KeyT').click();assert.equal(c.bindings.rock,'KeyT');
+ assert.equal(run('selectedQuickSkill'),null);assert.match(get('chips').textContent,/단축키 T/);assert.equal(c.writes,1);
+});
+test('each of the five jobs and fourteen advancements uses its existing icon, description and next rank',()=>{
+ const {p,c,$,get,tab,run}=setup(),jobs=run('JOBS'),defs=run('JOB_SKILLS'),seen=new Set();
+ p.level=60;let branches=0;
+ for(const [job,data] of Object.entries(jobs)){
+  p.job=job;
+  for(const second of [null,...Object.keys(data.advancements)]){
+   p.secondJob=second;p.jobSkills={};
+   if(second)branches++;
+   const ids=second?run('advancementSkills()'):data.skills;
+   for(const id of ids)p.jobSkills[id]=1;
+   const before=JSON.stringify(p);tab(second?'advancement':'job');
+   assert.equal($('jobCards').children.length,ids.length);
+   for(const id of ids){
+    seen.add(id);const card=$('jobcard-'+id),def=defs[id];
+    card.querySelector('h3').click();
+    assert.equal(get('portrait').querySelector('img').src,'assets/'+(def.icon||id)+'.webp',id);
+    assert.equal(get('now').querySelector('p').textContent,def.desc(1),id);
+    if(def.max>1)assert.equal(get('next').querySelector('p').textContent,def.desc(2),id);
+    else assert(!get('next'),id);
+    if(def.max>2){
+     const cap=get('cap');assert(!get('final'));cap.open=true;cap.ontoggle();cap.ontoggle();
+     assert.equal(cap.children.length,2);assert.equal(get('final').querySelector('p').textContent,def.desc(def.max),id);
+    }else assert(!get('cap'));
+    if(id==='spiralDash')assert.match(get('chips').textContent,/충전 5초/);
+    assert.doesNotMatch(get('detail').textContent,/undefined|NaN|Infinity/);
+    assert.equal(!!get('bind'),def.type==='active',id);
+   }
+   assert.equal(JSON.stringify(p),before);
+  }
+ }
+ assert.equal(seen.size,133);assert.equal(branches,14);assert.equal(c.writes,0);
+});
+test('filtering, passive skills, free ranks and quest-only skills preserve the correct SP pool',()=>{
+ const {p,c,$,get,run,tab}=setup();p.level=10;p.job='warrior';tab('job');
+ get('filter').click();assert($('jobcard-vitality').hidden);assert(!$('jobcard-doubleAttack').hidden);
+ $('jobcard-doubleAttack').querySelector('button').click(1);
+ assert.equal(p.jobSkills.doubleAttack,1);assert.equal(run('jobPoints()'),0);assert(!$('jobcard-vitality').hidden);
+ p.level=12;c.refreshMenus();$('jobcard-vitality').querySelector('h3').click();
+ get('learn').click(2);assert.equal(c.writes,1);get('learn').click();
+ assert.equal(run('jobPoints()'),1);assert.equal(get('bind'),undefined);
+ p.level=50;p.secondJob='darkKnight';tab('advancement');$('jobcard-abyssJudgment').querySelector('h3').click();
+ assert.match(get('hint').textContent,/퀘스트/);assert(get('learn').disabled);
+ p.secondJob='paladin';tab('advancement');$('jobcard-archangel').querySelector('h3').click();
+ assert.match(get('learn').textContent,/무료/);const balance=run('advancementPoints()');
+ get('learn').click();assert.equal(run('advancementPoints()'),balance);
+ assert.equal(p.jobSkills.archangel,1);assert.equal(get('next'),undefined);assert.equal(c.writes,3);
+});
+test('old controls cannot spend across a tab, slot, close or character switch and a missing icon keeps its label',()=>{
+ const {p,c,$,get,tab}=setup();p.level=10;
+ const first=get('learn');tab('job');first.click();assert(!get('detail'));
+ tab('adventurer');const second=get('learn');c.activeCharacterSlot=1;second.click();
+ c.refreshMenus();const third=get('learn');c.menuOpen=null;third.click();
+ c.menuOpen='skills';c.p={...p,skills:{...p.skills}};third.click();c.refreshMenus();
+ const card=$('card-rock'),icon=card.querySelector('img');
+ icon.complete=true;icon.naturalWidth=0;icon.events.error[0]();assert(card.classList.contains('ls-missing'));
+ assert.equal(card.dataset.initial,'돌');icon.naturalWidth=64;icon.events.load[0]();
+ assert(!card.classList.contains('ls-missing'));assert.equal(c.writes,0);
+ assert.equal(card.events.click.length,1);assert.equal(card.querySelector('button').events.click.length,1);
+});
+test('Veron hotbar unlock follows a real first investment and skips an occupied key and later ranks',()=>{
+ const {c,p,$,get,run}=setup();
+ c.quickButtons=[{dataset:{code:'KeyZ'}},{dataset:{code:'KeyF'}}];
+ c.LeafHotbar.begin();p.story.id='stone';p.story.status='active';
+ c.bindings.basic='KeyZ';c.refreshMenus();get('learn').click();
+ assert.equal(c.bindings.basic,'KeyZ');assert.equal(c.bindings.rock,'KeyF');
+ assert.match(get('chips').textContent,/단축키 F/);assert.equal(p.story.hotbar.rock,true);
+ c.bindings.rock='KeyU';p.level=3;c.refreshMenus();
+ $('card-rock').querySelector('button').click(1);assert.equal(c.bindings.rock,'KeyU');
+ assert.equal(p.skills.rock,2);assert.equal(run('skillPoints()'),0);assert.equal(c.writes,2);
+});
+test('higher ranks show the correct level gates, resource upkeep and active versus passive states',()=>{
+ const {c,p,$,get,tab}=setup();p.level=49;p.job='mage';p.secondJob='yokai';
+ p.jobSkills.foxSummon=1;tab('advancement');
+ $('jobcard-foxSummon').querySelector('h3').click();assert.match(get('chips').textContent,/초당 MP 10/);
+ p.secondJob='druid';p.jobSkills={druidSun:1};tab('advancement');
+ $('jobcard-druidSun').querySelector('h3').click();
+ const gate=c.qiRequiredLevel('druidSun',2);
+ p.level=gate-1;c.refreshMenus();assert(get('learn').disabled);
+ assert(get('hint').textContent.includes('Lv.'+gate));p.level=gate;c.refreshMenus();
+ assert(!get('learn').disabled);
+ $('jobcard-druidBond').querySelector('h3').click();
+ assert.doesNotMatch(get('chips').textContent,/재사용|MP|단축키/);
+ assert(!get('bind'));assert.equal(c.writes,0);
+});

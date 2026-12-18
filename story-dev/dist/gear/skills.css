@@ -1,0 +1,172 @@
+/* A three-column field guide in the native skills window. Keep the keyboard in
+   the same scroll container used by dragControl and the tutorial. */
+#game #menuBackdrop .game-window:has(> #skillsPanel.ls-book:not([hidden])){
+ width:min(984px,96vw);max-width:96vw;max-height:94vh;max-height:94dvh;
+ box-sizing:border-box;min-height:0
+}
+#menuBackdrop #skillsPanel.ls-book:not([hidden]){
+ display:flex;flex-direction:column;align-items:stretch;gap:10px;overflow-x:hidden;overflow-y:auto;
+ padding:3px 6px 10px;min-width:0;scrollbar-color:#99623b #efd1a2;scrollbar-width:thin;
+ color:#462b1b;font:600 14px/1.4 'Malgun Gothic',system-ui,sans-serif;
+ letter-spacing:-.02em;text-align:left;text-shadow:none;word-break:keep-all;overflow-wrap:anywhere;
+ --ls-frame:inset 0 0 0 1px #ffe5a5,inset 0 0 0 3px #b27739,0 2px 3px #45210d29;
+ --ls-ink:#183f2d
+}
+#skillsPanel.ls-book>*{flex:none;min-width:0}
+#skillsPanel.ls-book *{box-sizing:border-box}
+#skillsPanel.ls-book .skill-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 0}
+#skillsPanel.ls-book .skill-tabs .skill-tab:not([hidden]){
+ flex:1 1 auto;min-width:0;min-height:38px;height:auto;padding:6px 10px;
+ font:800 15px/1.25 'Malgun Gothic',system-ui,sans-serif;white-space:normal
+}
+#skillsPanel.ls-book :is(#adventurerPane,#jobLearned):not([hidden]){
+ display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);
+ grid-template-rows:auto auto auto 1fr auto;align-items:start;gap:8px 12px;min-width:0
+}
+#skillsPanel.ls-book :is(.skill-overview,.window-note,#equipmentInfo){
+ grid-column:1/-1;position:static;margin:0;min-width:0;white-space:normal;text-align:left
+}
+#skillsPanel.ls-book .skill-overview{
+ display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:16px;
+ padding:6px 12px;background:linear-gradient(94deg,#f5d18e,#fff2cf 52%,#edd19a)
+}
+#skillsPanel.ls-book .skill-overview .sp-label{margin-left:auto;color:#15482f;font-weight:800}
+#skillsPanel.ls-book .skill-overview b{color:#19462b;font-weight:900}
+#skillsPanel.ls-book :is(.window-note,#equipmentInfo,#jobChoice){
+ font-size:13px;line-height:1.4;color:#694520;text-shadow:none;background:none;padding:0 5px
+}
+#skillsPanel.ls-book #equipmentInfo{grid-row:2}
+#skillsPanel.ls-book .window-note{grid-row:5}
+#skillsPanel.ls-book .ls-tools{
+ grid-column:1;grid-row:3;display:flex;gap:5px;align-items:center;flex-wrap:wrap
+}
+#skillsPanel.ls-book .ls-tally{margin-right:auto;font-weight:800;color:#674124;padding-left:4px}
+#menuBackdrop #skillsPanel.ls-book :is(.ls-tools,.ls-actions,.skill-card) button{
+ position:static;inset:auto;transform:none;max-width:100%;width:auto;height:auto;min-width:0;
+ padding:6px 12px;margin:0;min-height:34px;touch-action:manipulation;white-space:normal;
+ border-radius:6px;background:linear-gradient(#ffefc4,#f4d79e);border:1px solid #a56931;
+ box-shadow:inset 0 1px 1px #fff8d9;color:#573314;text-shadow:none;font:800 13px/1.25 'Malgun Gothic',system-ui,sans-serif;
+ cursor:pointer;letter-spacing:-.02em
+}
+#menuBackdrop #skillsPanel.ls-book :is(.ls-filter[aria-pressed=true],.ls-learn,.skill-card .invest-button):enabled{
+ background:linear-gradient(#42734e,#174732);color:#fff3c7;box-shadow:inset 0 0 0 1px #edc878;
+ border-color:#50371a;text-shadow:0 1px 1px #142718
+}
+#menuBackdrop #skillsPanel.ls-book :is(.ls-filter,.ls-learn,.invest-button):disabled{
+ background:#ead6b1;color:#6b5037;box-shadow:none;border-color:#c3a16c;opacity:1;cursor:default
+}
+#menuBackdrop #skillsPanel.ls-book :is(.ls-tools,.ls-actions,.skill-card) :is(button:enabled,[role=button]):is(:hover,:focus-visible){
+ outline:2px solid #a25b10;outline-offset:1px
+}
+#skillsPanel.ls-book :is(#skillCards,#jobCards){
+ grid-column:1;grid-row:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;
+ padding:0;margin:0;gap:7px;overflow:visible;max-height:none;min-width:0
+}
+#menuBackdrop #skillsPanel.ls-book .skill-card[hidden]{display:none}
+#menuBackdrop #skillsPanel.ls-book .skill-card:not([hidden]){
+ position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:44px 1fr 4px auto;justify-items:center;align-items:center;gap:5px;min-height:0;
+ height:auto;min-width:0;width:100%;padding:9px 7px 7px;margin:0;
+ background:radial-gradient(ellipse at 50% 18%,#fffbe7,#f4dfb7 80%,#e8c48e);
+ border-radius:9px;border:1px solid #986436;box-shadow:inset 0 0 0 2px #fff2d2,0 2px 2px #64391524;
+ cursor:pointer;text-align:center;scroll-margin:6px
+}
+#menuBackdrop #skillsPanel.ls-book .skill-card[data-chosen=true]{
+ border-color:#205836;background:radial-gradient(ellipse at top,#fffce3,#d5e6b7 78%,#99b874);
+ box-shadow:inset 0 0 0 2px #3d6a44,inset 0 0 0 4px #ffde82,0 2px 2px #64391524
+}
+#menuBackdrop #skillsPanel.ls-book .skill-card.leaf-focus{outline:3px solid #e49512;outline-offset:0}
+#skillsPanel.ls-book .skill-card>div{position:static;min-width:0;width:100%;align-self:stretch;display:grid;align-content:center}
+#skillsPanel.ls-book .skill-card .skill-meta{display:none}
+#menuBackdrop #skillsPanel.ls-book .skill-card h3{
+ display:block;position:static;font-size:14px;line-height:1.22;font-weight:800;white-space:normal;
+ padding:0;margin:0;cursor:pointer;color:#40200f
+}
+#menuBackdrop #skillsPanel.ls-book .skill-card .rank-label{
+ display:block;margin:3px auto 0;font-size:12px;line-height:1.2;color:#39582e;font-weight:800;font-variant-numeric:tabular-nums
+}
+#menuBackdrop #skillsPanel.ls-book .skill-card>img,#skillsPanel.ls-book .ls-portrait img{
+ display:block;position:static;object-fit:contain;image-rendering:pixelated;cursor:pointer;
+ width:44px;height:44px;margin:0;max-width:100%;border:2px solid #955921;border-radius:8px;
+ background:#462c1b;box-shadow:0 2px 3px #441e1055,0 0 0 1px #f3bf55
+}
+#skillsPanel.ls-book .ls-kind{
+ position:absolute;top:5px;left:4px;padding:2px 4px;border:1px solid #ffe2a3;
+ font-size:10px;line-height:1.2;color:#fff5d7;background:#714325;border-radius:4px;pointer-events:none
+}
+#skillsPanel.ls-book .ls-kind[data-kind=passive]{background:#35516a}
+#skillsPanel.ls-book .ls-kind[data-kind=quest]{background:#63417c}
+#skillsPanel.ls-book .ls-progress{
+ grid-row:3;display:block;width:96%;height:4px;background:linear-gradient(to right,#47804b var(--progress),#cdb586 var(--progress));
+ box-shadow:0 1px 0 #fff5ca;border-radius:4px;pointer-events:none
+}
+#skillsPanel.ls-book [data-master=true] .ls-progress{background:#ce8924}
+#menuBackdrop #skillsPanel.ls-book .skill-card button.invest-button{grid-row:4;width:100%;min-height:34px;padding:5px 3px}
+#skillsPanel.ls-book .ls-detail{
+ grid-column:2;grid-row:3/5;align-self:stretch;display:flex;flex-direction:column;gap:10px;
+ color:#492c19;min-width:0;padding:12px;border:2px solid #603817;border-radius:12px;
+ background:var(--ll-paper);box-shadow:var(--ls-frame);scroll-margin-block:6px
+}
+#skillsPanel.ls-book .ls-head{
+ display:flex;align-items:center;padding:13px;min-height:90px;
+ background:var(--ll-pine);box-shadow:var(--ll-gold);border:1px solid #71451d;border-radius:8px
+}
+#skillsPanel.ls-book .ls-title{min-width:0;margin-left:12px}
+#skillsPanel.ls-book .ls-head h3{font-size:20px;line-height:1.3;color:#fff4cc;margin:3px 0 0;white-space:normal}
+#skillsPanel.ls-book .ls-head small{font-size:13px;font-weight:700;color:#f8da85}
+#skillsPanel.ls-book .ls-portrait{flex:none;position:relative}
+#skillsPanel.ls-book .ls-portrait img{width:60px;height:60px;cursor:default}
+#skillsPanel.ls-book .ls-missing>img{opacity:0}
+#skillsPanel.ls-book .ls-missing:before{
+ content:attr(data-initial);position:absolute;top:9px;left:50%;transform:translateX(-50%);
+ width:44px;height:44px;display:grid;place-items:center;z-index:-1;background:var(--ll-pine);
+ color:#ffeba6;border-radius:7px;font-weight:900;box-shadow:var(--ll-gold)
+}
+#skillsPanel.ls-book .ls-portrait.ls-missing:before{z-index:0;top:0;width:100%;height:100%}
+#skillsPanel.ls-book .ls-chips,#skillsPanel.ls-book .ls-actions{display:flex;flex-wrap:wrap;gap:6px}
+#skillsPanel.ls-book .ls-chips>span{
+ border-radius:5px;padding:4px 7px;color:#614118;background:#f5dda8;border:1px solid #c69b61;font-size:12px
+}
+#skillsPanel.ls-book .ls-effects{display:grid;gap:8px}
+#skillsPanel.ls-book .ls-effect{
+ padding:10px 12px;background:#fff6dc;border-radius:6px;border-left:3px solid #bf8a48;
+ font-size:14px;line-height:1.55;text-align:left
+}
+#skillsPanel.ls-book .ls-effect p{font:inherit;margin:4px 0 0;color:#452e1b;white-space:normal;overflow-wrap:anywhere}
+#skillsPanel.ls-book .ls-effect strong{color:#8a4a18;font-size:13px}
+#skillsPanel.ls-book .ls-next{background:#ecf2d2;border-color:#417545}
+#skillsPanel.ls-book .ls-next strong{color:#205636}
+#skillsPanel.ls-book .ls-next mark{color:#114e29;background:#c4e09b;padding:0 2px;border-radius:3px;font-weight:900}
+#skillsPanel.ls-book .ls-cap{font-size:13px;border:1px solid #c49b57;background:#fff2cb;border-radius:6px}
+#skillsPanel.ls-book .ls-cap summary{
+ padding:9px 12px;color:#67421a;cursor:pointer;font-weight:800;touch-action:manipulation
+}
+#skillsPanel.ls-book .ls-cap summary:focus-visible{outline:2px solid #7e4a16;outline-offset:2px}
+#skillsPanel.ls-book .ls-final mark{background:#f7de89;color:#5b380c}
+#skillsPanel.ls-book .ls-footer{margin-top:auto;padding-top:6px}
+#skillsPanel.ls-book .ls-hint{text-align:center;font-size:13px;font-weight:800;margin-bottom:7px;color:#6b3c18}
+#menuBackdrop #skillsPanel.ls-book .ls-actions button{min-height:42px;flex:1 1 auto;font-size:15px}
+#menuBackdrop #skillsPanel.ls-book .ls-actions .ls-return{display:none}
+#skillsPanel.ls-book #skillQuickDock{order:5;overflow-x:auto;min-width:0;scroll-margin-block:6px}
+#skillsPanel.ls-book #skillQuickDock .keyboard-hint{color:#49301e;white-space:normal;text-shadow:none}
+@media(max-width:720px){
+ #game #menuBackdrop .game-window:has(> #skillsPanel.ls-book:not([hidden])){width:98vw;max-width:98vw;padding-inline:8px}
+ #skillsPanel.ls-book :is(#adventurerPane,#jobLearned):not([hidden]){display:flex;flex-direction:column;align-items:stretch}
+ #skillsPanel.ls-book .ls-detail{padding:10px;gap:7px}
+ #menuBackdrop #skillsPanel.ls-book .ls-actions .ls-return{display:block}
+ #menuBackdrop #skillsPanel.ls-book .ls-actions button{font-size:13px;padding:7px}
+ #skillsPanel.ls-book .ls-head{min-height:66px;padding:10px}
+ #skillsPanel.ls-book .ls-head h3{font-size:17px}
+ #skillsPanel.ls-book .ls-portrait img{width:46px;height:46px}
+ #skillsPanel.ls-book .skill-tabs .skill-tab:not([hidden]){font-size:13px;padding-inline:5px}
+ #menuBackdrop #skillsPanel.ls-book .skill-card h3{font-size:13px}
+ #menuBackdrop #skillsPanel.ls-book .skill-card button.invest-button{min-height:38px;font-size:12px}
+ #skillsPanel.ls-book .ls-kind{top:3px;left:3px;font-size:9px;padding:2px}
+ #menuBackdrop #skillsPanel.ls-book .skill-card>img{margin-left:9px}
+ #menuBackdrop #skillsPanel.ls-book .skill-card.ls-missing:before{margin-left:5px}
+ #skillsPanel.ls-book :is(#skillCards,#jobCards){gap:5px}
+}
+@media(max-width:379px){
+ #skillsPanel.ls-book :is(#skillCards,#jobCards){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #menuBackdrop #skillsPanel.ls-book .ls-tools button{padding-inline:6px}
+}
