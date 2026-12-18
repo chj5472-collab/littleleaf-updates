@@ -783,6 +783,8 @@ test('hover and focus compare two owned copies by UID, independent of field fitt
  assert(!a['aria-describedby']);b.onfocus();
  const tip=popup(body);
  assert.equal(tip.querySelector('.ll-tip-name').textContent,'무쇠 단검');
+ assert.deepEqual(tip.querySelectorAll('.ll-fact-label').map(n=>n.textContent),['착용 직업','장착 부위','분류','획득 레벨']);
+ assert.deepEqual(tip.querySelectorAll('.ll-fact-value').map(n=>n.textContent),['모험가','무기','일반','Lv. 3']);
  assert.match(tip.querySelector('.ll-tip-type').textContent,/강화 \+2/);
  assert.match(tip.querySelector('.ll-tip-meta').textContent,/보유 2개/);
  assert.equal(tip.querySelector('.ll-tip-effect').textContent,'공격력 +9');

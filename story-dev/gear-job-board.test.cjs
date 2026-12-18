@@ -85,3 +85,23 @@ test('native change and isolated seven-slot fitting dialogs use separate action 
  assert.ok(draws>0);assert.equal(JSON.stringify(actor),snapshot);assert.equal(nativeCalls.length,1);
  hero.querySelectorAll('.ljb-mode')[0].click();assert.equal(slot('hat').disabled,true);assert.equal(slot('hat').dataset.filled,'false');assert.equal(slot('weapon').dataset.filled,'true');
 });
+
+test('all 125 cosmetic details distinguish design facts from unassigned gameplay data',()=>{
+ const allWeapons=weapons.list();
+ for(const row of [...allArmor,...allWeapons]){
+  const data=board.plannedDetail(row,{},allArmor,allWeapons);
+  const facts=Object.fromEntries(data.facts);
+  assert.equal(data.title,row.name);assert.equal(data.tag,'외형 시험 전용');
+  assert.equal(facts['등급 / 요구 레벨'],'미확정');
+  assert.equal(facts['강화 / 추가 옵션'],'미확정');assert.equal(data.source,'미확정');
+  assert.equal(data.detail,'능력치 · 미확정 (실제 적용 없음)');
+  assert.ok(facts['장착 부위']);assert.ok(facts['착용 직업']);
+  if(row.set){
+   assert.equal(facts['세트 효과'],'미확정');
+   assert.match(facts['세트'],row.job?/시험 1\/7부위$/:/시험 1\/3부위$/);
+  }else assert.equal(facts['세트'],'없음');
+ }
+ const weapon=allWeapons[0],hat=allArmor.find(r=>r.job===weapon.job&&r.set===weapon.set&&r.slot==='hat');
+ const data=board.plannedDetail(weapon,{hat},allArmor,allWeapons);
+ assert.match(Object.fromEntries(data.facts)['세트'],/시험 2\/7부위$/);
+});

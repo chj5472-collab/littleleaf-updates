@@ -18,6 +18,24 @@
   if(!classes.has(job))return [];
   return (slot==='weapon'?weapons.filter(r=>r.job===job):armor.filter(r=>allowed(r,job,slot))).filter(r=>allowed(r,job,slot));
  }
+ const names={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'};
+ function plannedDetail(item,selection={},armor=[],weapons=[]){
+  const members=item.set?[...armor,...weapons].filter(r=>r.set===item.set&&r.job===item.job):[];
+  const total=new Set(members.map(r=>r.slot)).size;
+  const chosen={...selection,[item.slot]:item};
+  const count=Object.values(chosen).filter(r=>r.set===item.set&&r.job===item.job).length;
+  const data={title:item.name,tag:'외형 시험 전용',facts:[
+   ['착용 직업',item.job?names[item.job]:'공용 (1차 직업)'],
+   ['장착 부위',slots.find(([slot])=>slot===item.slot)?.[1]],
+   ['디자인 분류',item.group||'미정'],
+   ...(item.label?[['무기 종류',item.label]]:[]),
+   ['등급 / 요구 레벨','미확정'],
+   ['강화 / 추가 옵션','미확정'],
+   ['세트',item.set?item.group+' · 시험 '+count+'/'+total+'부위':'없음'],
+   ...(item.set?[['세트 효과','미확정']]:[])
+  ],detail:'능력치 · 미확정 (실제 적용 없음)',source:'미확정',meta:'시험 외형만 변경됩니다. 실제 장비·저장·전투 능력치에 영향 없음.'};
+  return data;
+ }
  // Fitting state is deliberately separate from actor.equipment/gear. IDs, not game UIDs.
  function session(context){
   let owner=null,mode='actual',worn={};
@@ -62,7 +80,7 @@
  const makeState=()=>session(()=>contextNow());
  function cleanup(){ticket++;controller?.abort();controller=null}
  function reset(){cleanup();packCache=null;state=null;contextNow=()=>null}
- function render({hero,details,context,character,weaponItems,uniform,icon,changeNative,portrait,refresh,weaponInfo,armorInfo,compare,nativeDetail,el,btn}){
+ function render({hero,details,context,character,weaponItems,uniform,icon,changeNative,portrait,refresh,weaponInfo,armorInfo,compare,nativeDetail,detailPanel,el,btn}){
   contextNow=context;state??=makeState();
   const here=context(),mode=state.mode(),fitting=mode==='fit',selection=state.selection(),owner={...here};
   // Rendering is tied to this fresh DOM and active actor. Never let an old dialog write a different save slot.
@@ -182,11 +200,14 @@
     else{const value=selected.value;close();changeNative(slot==='shirt'?'armor':'weapon',value);refresh()}
    },'ljb-confirm');confirm.disabled=true;
    actions.append(btn('취소',close,'ljb-cancel'),confirm);
-   dialog.append(toolbar,msg,list,actions);details.append(dialog);
+   dialog.append(toolbar,list,msg,actions);details.append(dialog);
    dialog.oncancel=e=>{e.preventDefault();close()};dialog.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}};
    dialog.onclick=e=>{if(e.target===dialog)close()};dialog.showModal();
    function add(option,pic,description,checked=false){
-    const b=btn('',()=>{if(!valid())return;selected=option;for(const tile of list.querySelectorAll('.ljb-choice'))tile.setAttribute('aria-pressed',String(tile===b));confirm.disabled=!fitting&&(slot==='weapon'?option.value===(here.kit??null):option.value===!!here.armor);confirm.textContent=confirm.disabled?'현재 장착':option.remove?(fitting?'외형 해제':'해제'):(fitting?'입어보기':'착용');msg.textContent=description;if(!fitting&&option.info&&compare)msg.append(compare(option.info()))},'ljb-choice');
+    const b=btn('',()=>{if(!valid())return;selected=option;for(const tile of list.querySelectorAll('.ljb-choice'))tile.setAttribute('aria-pressed',String(tile===b));confirm.disabled=!fitting&&(slot==='weapon'?option.value===(here.kit??null):option.value===!!here.armor);confirm.textContent=confirm.disabled?'현재 장착':option.remove?(fitting?'외형 해제':'해제'):(fitting?'입어보기':'착용');msg.replaceChildren();
+     if(option.detail&&detailPanel)msg.append(detailPanel(option.detail()));
+     else if(!fitting&&option.info&&detailPanel)msg.append(detailPanel({...option.info(),title:option.name,detail:description}));
+     else{msg.textContent=description;if(!fitting&&option.info&&compare)msg.append(compare(option.info()))}},'ljb-choice');
     b.setAttribute('aria-pressed','false');const text=el('div','ljb-choice-name');text.append(el('strong','',option.name),el('small','',checked?'현재 선택':description));if(pic)b.append(pic);b.append(text);list.append(b);
     if(checked)b.click();
    }
@@ -194,9 +215,10 @@
     msg.textContent='외형 목록을 불러오는 중…';
     try{
      const api=await ensureArmor();if(!valid())return;
-     const rows=choices([...api.items,...api.exclusive],root.LeafFirstWeapons.list(),here.job,slot);
+     const allArmor=[...api.items,...api.exclusive],weapons=root.LeafFirstWeapons.list();
+     const rows=choices(allArmor,weapons,here.job,slot);
      add({name:'기본 외형으로',item:null,remove:true},null,'선택한 부위만 초기화',!selection[slot]);
-     for(const item of rows)add({name:item.name,item},artIcon(item,api),item.group||'일반',selection[slot]?.id===item.id);
+     for(const item of rows)add({name:item.name,item,detail:()=>plannedDetail(item,state.selection(),allArmor,weapons)},artIcon(item,api),item.group||'일반',selection[slot]?.id===item.id);
     }catch(e){if(valid())msg.textContent='장비 목록 로드 실패'}
    }else if(slot==='weapon'){
     add({name:'무기 해제',value:null,remove:true},null,'맨손',!here.kit);
@@ -208,5 +230,5 @@
 
   }
  }
- return Object.freeze({slots,same,allowed,choices,session,render,reset});
+ return Object.freeze({slots,same,allowed,choices,plannedDetail,session,render,reset});
 });

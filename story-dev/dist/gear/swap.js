@@ -43,7 +43,7 @@ window.LeafGearSwap=({details,slot,rows,bag,items,grade,glyph,el,btn,info,valid,
   const option=data.option;
   summary.replaceChildren(title,el('div','lsw-total',data.detail),
    el('div','lsw-option',option.rank?option.label+' 옵션 포함 · '+option.text:'추가 옵션 없음'),
-   info.compare(data));
+   info.facts(data),info.compare(data));
   action.textContent=row.worn?'해제':'착용';
   action.dataset.remove=String(row.worn);
   action.disabled=false;

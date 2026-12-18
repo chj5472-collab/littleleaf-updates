@@ -58,7 +58,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
    scene.append(badge);
    const facts=el('div','ll-compare'),source=el('div','lc-route');
    source.append(el('b','','획득처'),el('span','ll-source',data.source));
-   facts.append(source,el('div','lc-base','기본형 기준　'+data.detail),info.compare(data));
+   facts.append(source,el('div','lc-base','기본형 기준　'+data.detail),info.facts(data),info.compare(data));
    const controls=el('div','ll-controls');
    const stillSelected=()=>active()&&side.contains(controls);
    if(waiting){

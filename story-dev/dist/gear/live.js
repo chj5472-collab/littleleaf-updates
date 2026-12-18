@@ -261,8 +261,8 @@ window.LeafGearUI=(()=>{
     changeNative:(kind,value)=>changeEquipment(kind,value),
     portrait:()=>portrait(true),
     refresh:()=>{if(menuOpen==='character'&&characterTab==='Equipment')refreshCharacter()},
-    compare:info.compare,nativeDetail:gearStats,weaponInfo:(item,worn)=>info.job(item,currentWeapons()[p.equipment?.weapon],worn),
-    armorInfo:worn=>info.job({def:2},p.equipment?.armor?{name:currentArmor(),def:2}:null,worn,true),
+    compare:info.compare,detailPanel:info.panel,nativeDetail:gearStats,weaponInfo:(item,worn)=>info.job(item,currentWeapons()[p.equipment?.weapon],worn,false,currentJobName()),
+    armorInfo:worn=>info.job({name:currentArmor(),def:2},p.equipment?.armor?{name:currentArmor(),def:2}:null,worn,true,currentJobName()),
     el,btn});
   }else if(p.job)hero.append(grid);
   else{
@@ -403,14 +403,14 @@ window.LeafGearUI=(()=>{
     const worn=p.equipment?.weapon===id;
     add(gearIcon(id),item.name+' · '+gearStats(item),worn,()=>changeEquipment('weapon',worn?null:id),
      null,'',()=>{
-      const data=info.job(item,currentWeapons()[p.equipment?.weapon],worn);
+      const data=info.job(item,currentWeapons()[p.equipment?.weapon],worn,false,currentJobName());
       return plan?{...data,tag:plan.weaponTag}:data;
      });
    }
    const armor=currentArmor();
    if(armor)add(gearIcon('armor-'+p.job),armor+' · 방어력 +2',!!p.equipment?.armor,()=>changeEquipment('armor',!p.equipment?.armor),
     null,'',()=>{
-     const data=info.job({def:2},p.equipment?.armor?{name:armor,def:2}:null,!!p.equipment?.armor,true);
+     const data=info.job({name:armor,def:2},p.equipment?.armor?{name:armor,def:2}:null,!!p.equipment?.armor,true,currentJobName());
      return armorPlan?{...data,tag:armorPlan.armorTag}:data;
     });
   }else{
@@ -527,7 +527,7 @@ window.LeafGearUI=(()=>{
   const figures=el('div','ll-compare');
   const selectedInfo=info.gear(p,visitor.slot,i);
   figures.append(el('strong','',items[i].label+' · '+shopName(i)),el('span','','기본 효과　'+selectedInfo.detail),
-   info.compare(selectedInfo),el('small','',selected.resale?'보유 장비 판매':(host?'가격　':'시험 가격　')+cost(i)));
+   info.facts(selectedInfo),info.compare(selectedInfo),el('small','',selected.resale?'보유 장비 판매':(host?'가격　':'시험 가격　')+cost(i)));
   if(i>=14){
    figures.append(el('strong','ll-source',items[i].mob+' · 드롭 '+rate(i)),
     el('small','',book.has(ids[i])?'사냥 전용 · 등록 완료':'미등록 · 야영지 도감에서 다시 사냥 가능'));

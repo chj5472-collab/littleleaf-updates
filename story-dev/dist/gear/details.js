@@ -76,10 +76,11 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
    stats.some(([key])=>value[key])?'옵션 적용':'외형 · 도감용';
   const detail=summary(value),option=window.LeafOptions.describe(target.row?.options);
   return {title:items[i].name,tag,stage,detail,option,source:source(i),equipped,changes,note,removal,gearTotals:true,
+   facts:[['착용 직업','모험가'],['장착 부위',items[i].label],['분류',grade(i)],['획득 레벨',items[i].level!=null?'Lv. '+items[i].level:'별도 지정 없음']],
    meta:'보유 '+count+'개 · 도감 '+(book.has(ids[i])?'등록':'미등록'),
    icon:()=>glyph(i),tier:Math.floor(i/7)};
  }
- function job(item,current,worn,armor=false){
+ function job(item,current,worn,armor=false,jobName='현재 직업'){
   const keys=[['atk','공격력',''],['interval','기본 간격','초'],['range','사거리',''],
    ['def','방어력',''],['mp','최대 MP',''],['pierce','관통','마리']];
   const changes=[];
@@ -90,9 +91,32 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
      range:(current?.[key]||0)+unit+' → '+(item[key]||0)+unit});
    }
   }
-  return {tag:armor?'직업 상의':'직업 무기',equipped:worn?'현재 착용 중':
+  return {title:item.name,tag:armor?'직업 상의':'직업 무기',
+   facts:[['착용 직업',jobName],['장착 부위',armor?'상의':'무기'],['분류','기존 직업 장비']],
+   equipped:worn?'현재 착용 중':
    '현재 착용　'+(current?.name||'없음'),changes,
    note:!worn&&current&&!changes.length?'교체 시 능력치 변화 없음':''};
+ }
+ // Display facts in a shared structure without modifying inventory or stat data.
+ function facts(info){
+  const grid=el('div','ll-detail-facts');
+  for(const [label,value] of info.facts||[]){
+   if(value==null||value==='')continue;
+   const row=el('div','ll-detail-fact');
+   row.append(el('span','ll-fact-label',label),el('strong','ll-fact-value',String(value)));grid.append(row);
+  }
+  return grid;
+ }
+ function panel(data){
+  const box=el('section','ll-detail-panel');
+  box.append(el('strong','ll-detail-title',data.title||'장비 상세'));
+  if(data.tag)box.append(el('small','ll-detail-tag',data.tag));
+  if(data.facts?.length)box.append(facts(data));
+  if(data.detail)box.append(el('div','ll-detail-effect',data.detail));
+  if(data.equipped)box.append(compare(data));
+  if(data.source)box.append(el('div','ll-detail-source','획득　'+data.source));
+  if(data.meta)box.append(el('small','ll-detail-note',data.meta));
+  return box;
  }
  function compare(info){
   const block=el('div','ll-diff');
@@ -159,6 +183,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   if(data.icon)line.append(data.icon());
   title.append(el('strong','ll-tip-name',data.title),el('small','ll-tip-type',[data.tag,data.stage].filter(Boolean).join(' · ')));
   line.append(title);tip.replaceChildren(line);
+  if(data.facts?.length)tip.append(facts(data));
   if(data.detail)tip.append(el('div','ll-tip-effect',data.detail));
   if(data.option?.rank){
    const o=data.option,line=el('div','lo-detail',(o.critical?o.label+' 치명타 옵션':o.label+' 옵션 포함 · '+o.text)+(o.protected?' · 판매 보호':''));
@@ -252,5 +277,5 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   hide();
   if(pinned&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation()}
  },true);
- return Object.freeze({gear,job,compare,attach,hide});
+ return Object.freeze({gear,job,compare,facts,panel,attach,hide});
 };

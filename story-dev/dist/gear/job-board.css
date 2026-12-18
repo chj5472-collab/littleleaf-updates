@@ -64,3 +64,11 @@
 #game #menuBackdrop .ljb-slot>:not(.ljb-label,.ljb-item-name,.ljb-empty-mark,.ljb-weapon-art){width:36px;height:36px;max-width:100%;object-fit:contain}
 #game #menuBackdrop .ljb-choice>:not(.ljb-choice-name,.ljb-weapon-art){width:48px;height:48px;object-fit:contain;flex:none}
 @media(max-height:440px) and (min-width:600px){#game #menuBackdrop .ljb-slot>:not(.ljb-label,.ljb-item-name,.ljb-empty-mark,.ljb-weapon-art){width:23px;height:23px}}
+
+/* Keep the selected detail readable without hiding the choices or confirm buttons. */
+#game #menuBackdrop .ljb-dialog[open]{grid-template-rows:auto minmax(76px,1fr) minmax(0,auto) auto}
+#game #menuBackdrop .ljb-dialog-msg{max-height:min(37dvh,235px);overflow:auto;overscroll-behavior:contain}
+#game #menuBackdrop .ljb-dialog-msg .ll-detail-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+#game #menuBackdrop .ljb-dialog-msg .ll-detail-fact{grid-template-columns:minmax(0,1fr);gap:1px}
+#game #menuBackdrop .ljb-dialog-msg .ll-fact-value{text-align:left}
+@media(max-height:440px){#game #menuBackdrop .ljb-dialog-msg{max-height:29dvh}#game #menuBackdrop .ljb-dialog[open]{grid-template-rows:auto minmax(54px,1fr) minmax(0,auto) auto}}

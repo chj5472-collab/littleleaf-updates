@@ -67,3 +67,21 @@
  .ll-gear-tip{width:340px}
  .ll-gear-tip :is(.ll-tip-help,.ll-tip-source,.ll-tip-type,.ll-tip-meta){font-size:13px}
 }
+
+/* Shared facts: dark field tooltip and light equipment/shop panels. */
+.ll-detail-facts{display:grid;gap:3px;margin-block:6px;border-block:1px solid #a4885655;padding-block:5px;min-width:0}
+.ll-detail-fact{display:grid;grid-template-columns:minmax(70px,.8fr) minmax(0,1.2fr);gap:8px;align-items:baseline;font-size:12px;line-height:1.4}
+.ll-detail-fact .ll-fact-label{font-weight:500;opacity:.85}
+.ll-detail-fact .ll-fact-value{text-align:right;overflow-wrap:anywhere;font-weight:700}
+.ll-gear-tip .ll-detail-fact .ll-fact-label{color:#d0e1cb}
+.ll-gear-tip .ll-detail-fact .ll-fact-value{color:#fff3ce}
+.ll-detail-panel{background:#fff6df;border:1px solid #b79962;border-radius:8px;padding:8px 10px;display:grid;gap:4px;color:#523c26;text-align:left;min-width:0}
+.ll-detail-title{font-size:15px;color:#355837;overflow-wrap:anywhere}
+.ll-detail-tag,.ll-detail-note{font-size:11px;color:#6a5339}
+.ll-detail-effect{font-size:12px;font-weight:750;color:#475b36}
+.ll-detail-source{font-size:12px;color:#705025}
+.ll-detail-panel .ll-diff{background:#e9efd7;border-radius:5px;padding:5px 7px}
+.ll-detail-panel .ll-up{color:#155d35}
+.ll-detail-panel .ll-down{color:#a13b28}
+.ll-gear-tip .ll-tip-effect::before{content:'능력치';display:block;font-size:11px;font-weight:600;color:#c4dac7}
+.ll-gear-tip:not(:has(.ll-detail-facts)) .ll-tip-effect::before{content:none}
