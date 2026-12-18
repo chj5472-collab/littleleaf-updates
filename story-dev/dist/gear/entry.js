@@ -202,7 +202,7 @@ window.LeafFieldPreview=(()=>{
   dialog.id='leaf-gear-dev';
   dialog.setAttribute('aria-label','장비와 인터페이스 시험');
   dialog.innerHTML=`<header><nav aria-label="시험 화면">
-    <button data-page="starter">모험가 장비실</button><button data-page="jobs">1차 직업 모션</button><button data-page="prologue">프롤로그 검수</button>
+    <button data-page="starter">모험가 장비실</button><button data-page="jobs">1차 직업 모션</button><button data-page="weapons">전용 무기</button><button data-page="prologue">프롤로그 검수</button>
     <button data-page="forge">강화 연습</button><button data-page="options">옵션 연습</button><button data-page="sets">세트 외형</button>
     <button data-page="catalog">상점 원화</button><button data-page="ui">UI 시안</button>
     </nav><div><button data-field>필드에서 입어보기</button><button data-exit>닫기</button></div></header>
@@ -212,6 +212,7 @@ window.LeafFieldPreview=(()=>{
   const tabs=Array.from(dialog.querySelectorAll('[data-page]'));
   const hints={
     starter:'사냥 7종 드롭은 장비 실험실에서 시험하세요. 장비실을 닫으면 시험 기록이 초기화됩니다.',
+    weapons:'1차 8개 방어구 세트의 전용 무기 26종입니다. 실제 지급과 장착은 아직 연결하지 않았어요.',
     jobs:'검수 속도로 원본 칸을 순서대로 봅니다. 실제 전투 속도와 장비는 유지돼요.',
     prologue:'내 착용 보기로 프롤로그 외형을 확인하세요. 이 화면의 부위 선택은 실제 장비에 영향을 주지 않습니다.',
     forge:'연습 장비로 비용과 확률을 확인하세요. 장비실을 닫으면 결과가 초기화됩니다.',
