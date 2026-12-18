@@ -547,3 +547,25 @@ test('expanded farm moves the guide before camera lift and restores it after tra
  s.camera.enter(map);c.p.y=205;frame();assert.equal(c.guide.panel.style.top,'64%');
  s.camera.tick(map,0);frame();assert.equal(c.guide.panel.style.top,'');
 });
+
+test('tall ledges give the bound down key and a downward arrow before lateral movement',()=>{
+ const c=game(),s=c.s,frame=tutorial(c);
+ Object.assign(c.bindings,{dropThrough:'V',talk:'E',jump:'J'});
+ for(const id of ['farm','fruit','avoid']){
+  s.jump(id);s.accept();if(id==='farm')s.practice('farm');
+  const [x,y]=s.target();c.p.x=x+220;c.p.y=y-120;
+  const label=s.current().goal+' 위치로 내려가기';
+  assert.deepEqual(frame(),['V',label]);assert.equal(c.guide.angle,0);
+  assert.equal(s.instruction(),'V · '+label);
+  c.p.x=x;c.p.y=y;s.talk();
+  c.p.y=150;c.p.x=1200;assert.equal(frame()[0],'V');assert.equal(c.guide.angle,0);
+ }
+ s.jump('heal');c.loadMap(s.ids.hill);
+ c.p.x=900;c.p.y=160;assert.equal(frame()[0],'V');assert.equal(c.guide.angle,0);
+ c.p.y=574;assert.match(frame()[1],/입구로 이동/);assert.match(s.instruction(),/왼쪽 포탈/);
+});
+test('fire fade waits for automatic arrival without advertising a phantom crossroads portal',()=>{
+ const c=game(),s=c.s;s.jump('farewell');s.accept();s.complete();c.reload();
+ assert.equal(s.exit(),undefined);assert.doesNotMatch(s.instruction(),/포탈|갈림길/);
+ c.loadMap(s.ids.ruins);assert.match(s.instruction(),/검은 잎/);
+});

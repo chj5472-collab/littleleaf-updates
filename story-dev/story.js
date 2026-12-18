@@ -650,12 +650,15 @@ const Story=(()=>{
   if(StoryPrologue.outside())return '엘리나의 집에 들어가기';
   if(MAPS[p.map]?.yard)return '목적지 · '+MAPS[ids[ElinaYard.door.to]].name;
   if(a.huntTrip)return (trip()?'도감 사냥':'사냥 종료')+' · 왼쪽 포탈로 야영지 복귀';
+  if(a.raidEnd==='farewell'&&locations()==='fire')return '잠시 후 이야기가 이어집니다.';
   if(a.status==='done'||!match()){
    const dest=MAPS[exit()]?.name||'갈림길';
    return dest+' · '+(MAPS[p.map]?.interior?'오른쪽 문':portalX()<WORLD/2?'왼쪽 포탈':'오른쪽 포탈')+'에서 '+control('dropThrough');
   }
   if(a.status==='training')return trainingHint();
   const step=lesson();if(step)return control(step[0])+' · '+step[1];
+  const point=q.id==='flower'?null:target();
+  if(point&&point[1]-p.y>=64)return control('dropThrough')+' · '+q.goal+' 위치로 내려가기';
   if(a.status==='ready'||a.count>=q.total){
    const action=soloLabel()||q.npc+(a.status==='ready'?' 만나기':'에게 보고');
    return action+' · '+control('talk');

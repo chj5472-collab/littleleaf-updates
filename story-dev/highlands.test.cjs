@@ -148,3 +148,87 @@ test('last ledges render on the real camera plane, including maps that bind thei
   assert.deepEqual([x,y,stack.length],[0,0,0]);
  }
 });
+
+test('27 stages on expanded maps use playable portals, supported targets and persisted reports',
+ {skip:!process.env.LEAF_TEST_DIST},async()=>{
+ const {w,p,s}=setup();
+ let src=fs.readFileSync(path.join(process.env.LEAF_TEST_DIST,'game.js'),'utf8');
+ for(const [file,a,b] of rules)if(file==='game.js')src=src.replace(a,()=>b);
+ for(const name of ['previousMapIndex','nextMapIndex','travelPortal','xpToNextLevel']){
+  const i=src.indexOf('function '+name+'(');assert(i>=0);
+  vm.runInContext(src.slice(i,src.indexOf('\n}',i)+2),w);
+ }
+ const pro=vm.runInContext('StoryPrologue',w);
+ pro.connect(vm.runInContext('ElinaYard.site',w));
+ Object.assign(p,{level:1,xp:0,coins:0,potions:0,hp:120,mp:70,skills:{rock:0},story:null});
+ vm.runInContext(src.slice(src.indexOf('const jobLevelXp ='),src.indexOf('function characterLevelCap(')),w);
+ vm.runInContext(['characterLevelCap','gainXP'].map(name=>src.split('\n').find(l=>l.startsWith('function '+name+'('))).join('\n'),w);
+ Object.assign(w,{skillBudget:()=>0,jobBudget:()=>0,advancementPoints:()=>0,levelUpPending:false,JOB_GATE:100,KING_COURT:201,KING_LOBBY:202,kingFight:null,action:null,
+  StoryRewards:{show(){}},cameraForPlayer:()=>0,StoryEvents:{play:async()=>'skip'},
+  StoryDialogue:{open(q,mode,done){assert.ok(['offer','report'].includes(mode),q.id);done()}},
+  StoryActors:{tick(){}},StoryRaid:{tick(){}},
+  StoryTrial:{active:()=>false,open(){s.accept(true);s.complete()}},
+  loadMap(index,right=false){
+   const m=w.MAPS[index];w.WORLD=m.width;w.platforms=m.platforms;w.mobs=[];
+   Object.assign(p,{map:index,x:right?m.width-210:220,y:574,vy:0});s.arrive();
+  }});
+ w.MAPS[w.JOB_GATE]={name:'갈림길',min:10,width:1400};
+ function reload(){
+  p.story=JSON.parse(JSON.stringify(p.story));s.restore();vm.runInContext('StoryLedger.restore(p)',w);
+  w.loadMap(p.map);
+ }
+ function travel(to,left=false){
+  assert.equal(s.exit(),to,s.current().id);
+  const goal=left?150:w.WORLD-150;
+  assert.equal(s.portalX(),goal);
+  assert.match(s.instruction(),left?/왼쪽 포탈/:/오른쪽/);
+  p.x=goal;p.y=457;assert.equal(w.travelPortal(),false);
+  p.y=574;assert(w.travelPortal());assert.equal(p.map,to);
+  assert.equal(p.x,left?w.WORLD-210:220);
+ }
+ function interact(){
+  const x=s.marker();assert.ok(x>0&&x<w.WORLD,s.current().id);
+  p.x=x;p.y=574;s.talk();
+ }
+ function hit(q){
+  const m=w.mobs.find(m=>m.alive&&m.source==='story');assert.ok(m,q.id);
+  p.x=m.x;p.y=m.y;m.alive=false;s.killed(m,q.goal==='돌'?'rock':'basic');
+ }
+ s.start();p.story.prologue='walk';reload();assert.equal(p.map,s.ids.homeYard);
+ p.x=pro.doorX();assert(w.travelPortal());await Promise.resolve();assert.equal(p.map,s.ids.home);
+ for(const q of s.stages){
+  assert.equal(s.current().id,q.id);reload();
+  if(p.story.raidEnd==='farewell'){
+   assert.equal(s.exit(),undefined);w.loadMap(s.ids.ruins);
+  }
+  if(!s.match())travel(s.ids[q.place],['heal','farewell','gate'].includes(q.id));
+  assert.equal(p.map,s.ids[q.place]);assert.equal(p.story.status,'ready');
+  interact();
+  if(q.total){
+   assert.equal(p.story.status,'active',q.id);reload();
+   if(q.id==='farm')s.practice('farm');
+   if(q.id==='stone')p.skills.rock=1;
+   for(let k=0;k<q.total;k++){
+    if(['처치','돌'].includes(q.goal))hit(q);
+    else if(q.id==='heal')s.healed();
+    else if(q.id==='knife')assert(s.wearKnife(p.story.knifeUid));
+    else if(q.id==='stat')s.practice('stat');
+    else if(q.id==='gear'){
+     const uid=p.story.blades[1];assert(w.LeafEquipment.create({player:p,slot:0}).equip(uid));s.practice('gear',uid);
+    }else{
+     const [x,y]=s.target();assert(x>=0&&x<w.WORLD);
+     assert(y===574||w.platforms.some(b=>b.y===y&&b.x<=x&&x<=b.x+b.w),q.id);
+     p.x=x;p.y=y;s.talk();
+    }
+    assert.equal(p.story.count,k+1,q.id);
+   }
+   reload();interact();
+   for(let n=0;p.story.status==='training';n++){
+    assert(n<200,q.id);hit(q);if(!n)reload();
+   }
+  }
+  assert(p.story.history[q.id],q.id);
+ }
+ assert.equal(Object.keys(p.story.history).length,27);assert.equal(p.level,10);
+ reload();travel(w.JOB_GATE);
+});

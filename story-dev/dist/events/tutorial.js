@@ -72,7 +72,7 @@ const StoryTutorial=(()=>{
   const exit=Story.exit();
   if(exit!=null){
    const goal=StoryPrologue.doorX(),dest=MAPS[exit].name;
-   if(p.y<GROUND-20)return ['dropThrough','아래로 내려가 포탈 찾기',goal,GROUND-212];
+   if(p.y<GROUND-20)return ['dropThrough','아래로 내려가 포탈 찾기',p.x,GROUND-35];
    const near=Math.abs(p.x-goal)<140&&Math.abs(p.y-GROUND)<=20;
    return [near?'dropThrough':goal>p.x?'right':'left',near?dest+' 입장':dest+' 입구로 이동',goal,GROUND-212,'',true];
   }
@@ -82,7 +82,7 @@ const StoryTutorial=(()=>{
   if(step)return [...step,null,null];
   const progress=a.count+' / '+q.total;
   if(a.status!=='training'&&(a.status==='ready'||a.count>=q.total)){
-   if(p.y<GROUND-20)return ['dropThrough',q.id==='flower'&&a.status==='active'?'1층 냇가로 내려가기':'아래로 내려가기',marker,GROUND-110];
+   if(p.y<GROUND-20)return ['dropThrough',q.id==='flower'&&a.status==='active'?'1층 냇가로 내려가기':'아래로 내려가기',p.x,GROUND-35];
    const near=Math.abs(p.x-marker)<=134;
    const who=q.npc,particle=(who.charCodeAt(who.length-1)-0xac00)%28?'과':'와';
    const label=Story.soloLabel()||(a.status==='ready'?who+particle+' 대화':who+'에게 보고');
@@ -91,10 +91,11 @@ const StoryTutorial=(()=>{
   if(a.status==='training'||q.goal==='돌'||q.goal==='처치')return;
   const target=Story.target();
   if(target){
-   const [x,y]=target,dx=x-p.x,high=p.y-y>64,near=Math.abs(dx)<95&&(q.id==='flower'?Math.abs(p.y-y)<=1&&Math.abs(p.vy||0)<=1:Math.abs(p.y-y)<64);
+   const [x,y]=target,dx=x-p.x,high=p.y-y>=64,near=Math.abs(dx)<95&&(q.id==='flower'?Math.abs(p.y-y)<=1&&Math.abs(p.vy||0)<=1:Math.abs(p.y-y)<64);
    if(q.id==='flower'&&!near){
     return ['talk','별꽃 가까이에서 따기',null,null,progress];
    }
+   if(y-p.y>=64)return ['dropThrough',q.goal+' 위치로 내려가기',p.x,y-35,progress];
    if(high&&Math.abs(dx)<95)return ['jump','발판 위로 점프',x,y-109,progress];
    const verb=({farm:'당근 뽑기',fruit:'열매 따기',flower:'별꽃 따기',avoid:'깃발 확인'})[q.id]||q.goal+' 살펴보기';
    return [near?'talk':dx>=0?'right':'left',near?verb:q.goal+' 근처로 이동',near?null:x,y-109,progress]
