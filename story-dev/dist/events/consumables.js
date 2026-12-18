@@ -86,7 +86,7 @@ window.LeafConsumables=(()=>{
    const index=queue[i],map=MAPS[index],name=townAt(map);
    if(name&&!window.LeafSprings?.dry(map)&&d.visited[name]&&(name===town||town==='nearest'))return index;
    const links=Array.isArray(map.returnLinks)?map.returnLinks.slice():[];
-   if(window.LeafChapter?.on()){
+   if(window.LeafChapter?.travel?.()){
     for(const e of map.fieldLinks||[])if(LeafChapter.open(e))links.push(e.to);
    }else if(i===0&&Story.here())links.push(Story.exit());
    for(const key of links){

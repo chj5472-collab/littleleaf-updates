@@ -85,6 +85,7 @@ const Story=(()=>{
  const ids={},get=()=>p.story,here=()=>!!MAPS[p.map]?.storyId,current=()=>stages.find(q=>q.id===get()?.id);
  const locations=()=>MAPS[p.map].storyId;
  const chapter=()=>window.LeafChapter?.on();
+ const travel=()=>window.LeafChapter?.travel?.()&&!!MAPS[p.map]?.fieldLinks?.length;
  const match=()=>here()&&(chapter()?LeafChapter.destination()===p.map:current()?.place===locations());
  // Access is independent of encounter level. Keep low-level F8 visits loadable.
  const encounters={
@@ -250,14 +251,14 @@ const Story=(()=>{
   get().huntTrip=id;loadMap(ids[row.scene]);save();hud();
  }
  function portalX(){
-  if(chapter()&&here()){return LeafChapter.route()?.x??-1000}
+  if(travel()&&here()){return LeafChapter.route()?.x??-1000}
   if(locations()==='windhaven'&&typeof Windhaven!=='undefined')return Windhaven.returnX(exit());
   const back=here()&&(get()?.huntTrip||(locations()==='hill'&&current()?.id==='heal')||
    (locations()==='flowers'&&current()?.id==='farewell')||(locations()==='cave'&&current()?.id==='gate'));
   return back?150:WORLD-150;
  }
  function exit(){
-  if(chapter()){const e=LeafChapter.route();return e?Windhaven.indexOf(e.to):undefined}
+  if(travel()){const e=LeafChapter.route();return e?Windhaven.indexOf(e.to):undefined}
   if(get()?.raidEnd==='farewell')return;
   if(get()?.huntTrip)return ids.camp;
   // The yard has a physical house door, not a right-edge quest portal.
@@ -1007,15 +1008,16 @@ const Story=(()=>{
   }else if(place==='camp'&&MAPS[p.map].campMerchant&&typeof Windhaven!=='undefined'){
    Windhaven.merchantTag(ctx,MAPS[p.map].campMerchant,StoryCamera.left(),W);
   }
-  if(chapter()){
+  if(travel()){
    if(!StoryActors.draw()&&marker()!=null){
     const x=marker();
     StoryActors.sprite('레온',x,p.x<x?-1:1);
     text(ctx,'레온 · '+control('talk'),x,GROUND-148,16,'#ffefb1');
    }
    if(place!=='windhaven')for(const e of Windhaven.linksFrom(place)){
-    if(LeafChapter.open(e)&&e.x>=cam-100&&e.x<=cam+W+100&&!(place==='crystal'&&e.to==='cave'&&exit()!==ids.cave))
-     drawTravelPortal(e.x,MAPS[Windhaven.indexOf(e.to)].name,'이동',140);
+    if(e.x<cam-100||e.x>cam+W+100||place==='crystal'&&e.to==='cave'&&exit()!==ids.cave)continue;
+    if(LeafChapter.open(e))drawTravelPortal(e.x,MAPS[Windhaven.indexOf(e.to)].name,'이동',140);
+    else Windhaven.lockedPortal(ctx,e);
    }
   }else if(StoryActors.draw()){
    // The moving actor replaces the standing quest sprite for this shot.
@@ -1065,7 +1067,7 @@ const Story=(()=>{
    for(let k=0;k<5;k++)ellipse(ctx,x+9*Math.sin(k*1.257),cy-9*Math.cos(k*1.257),6,6,'#fffdf3');
    ellipse(ctx,x,cy,5,5,'#ffbf45')
   }else if(current().id!=='ash')ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
-  if(chapter())return;
+  if(travel())return;
   const next=exit();
   if(next!=null&&!StoryPrologue.outside()){
    if(place==='windhaven'&&typeof Windhaven!=='undefined'){

@@ -119,7 +119,7 @@ const StoryTrial=(()=>{
   }
   const row=part('footer','');
   if(ROUTES.water!=null&&(!p.job||p.job==='water'))button(row,'벚꽃길 안내',()=>guide('water'));
-  button(row,'전당으로 돌아가기',()=>{dismiss();if(valid())loadMap(JOB_GATE,true)});
+  button(row,'전당으로 돌아가기',()=>{dismiss();if(valid()&&!window.LeafChapter?.cross('ridge','hall'))loadMap(JOB_GATE,true)});
   const stay=button(row,'잠시만요',dismiss);
   speaking=true;Story.paused=true;sheet.showModal();stay.focus();
  }
@@ -228,7 +228,7 @@ const StoryTrial=(()=>{
   const cancel=button(row,'더 생각하기',dismiss);
   button(row,'레온에게 돌아가기',()=>{
    dismiss();if(!valid())return;
-   closeMenu();loadMap(Story.ids.ridge);hud();
+   closeMenu();if(!window.LeafChapter?.cross('mentor_'+id,'ridge'))loadMap(Story.ids.ridge);hud();
   });
   button(row,job.name+' 전직 확정',()=>{
    dismiss();if(!valid()||!commitJob(id))return;

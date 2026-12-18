@@ -31,6 +31,8 @@ window.LeafChapter=(()=>{
  ];
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&(!state()||state().index<24)&&!p.story.huntTrip;
+ // Reporting the last quest stops quest events, not access to unlocked roads.
+ const travel=()=>on()||!!(p?.story?.chapter&&!p.story.huntTrip&&state()?.index===rows.length&&p.story.status==='done');
  const number=()=>(state()?.index||0)+1;
  const place=()=>MAPS[p.map]?.pathHall?'hall':MAPS[p.map]?.leonX?'ridge':MAPS[p.map]?.room?'mentor':MAPS[p.map]?.storyId;
  let last,cache;
@@ -111,11 +113,12 @@ window.LeafChapter=(()=>{
    case 'crystal':return unlocked(17)&&p.level>=9;
    case 'cave':return (n===20&&active||n===21&&!active)&&p.level>=10;
    case 'trial':return unlocked(23)&&p.level>=10;
-   case 'hall':return unlocked(24)&&p.level>=10;
+   case 'ridge':case 'hall':return unlocked(24)&&p.level>=10;
    default:return false;
   }
  }
  function route(){
+  if(!on())return;
   const goal=targetMap(),from=place();
   if(goal===from||!Story.here())return;
   const queue=[[from,null]],seen=new Set([from]);
@@ -125,17 +128,31 @@ window.LeafChapter=(()=>{
    seen.add(e.to);queue.push([e.to,first||e]);
   }
  }
+ function handlesPortal(){
+  const map=MAPS[p.map];
+  if(!travel()||!map?.fieldLinks?.length)return false;
+  // A mentor room's right exit belongs to the job fields after the final report.
+  return !map.room||p.x<170||number()===24;
+ }
  function portal(){
-  if(!on()||StoryTrial.active())return false;
+  if(!handlesPortal()||StoryTrial.active()||window.leafLoading||Story.paused||menuOpen)return false;
   if(number()===24&&p.job&&place()==='mentor'&&p.x>WORLD-310){
    msg('왼쪽 출구를 통해 전망대의 레온에게 보고하세요.');return true;
   }
-  if(!Story.here())return false;
-  const e=Windhaven.linksFrom(place()).find(e=>Math.abs(p.x-e.x)<=(e.rangeX||62));
+  const e=MAPS[p.map].fieldLinks.find(e=>!e.requiresJobSelection&&
+   Math.abs(p.x-e.x)<=e.rangeX&&Math.abs(p.y-e.y)<=e.rangeY);
   if(!e)return false;
   if(!open(e)){msg('아직 열리지 않은 길이에요. '+instruction());return true}
-  const dest=Windhaven.arrival(e.from,e.to,e.to===town&&number()===3);
-  loadMap(index(e.to));p.x=dest.x;p.y=dest.y;p.dir=dest.dir||1;
+  if(e.from==='ruins'&&p.story.raidEnd||e.from==='wind'&&p.story.actorCue||
+     e.from==='cave'&&p.story.crystalX!=null)return true;
+  return cross(e.from,e.to);
+ }
+ function cross(from,to){
+  const edge=MAPS[p.map].fieldLinks?.find(e=>e.from===from&&e.to===to);
+  if(!travel()||!edge||edge.requiresJobSelection||!open(edge)||StoryTrial.active())return false;
+  const dest=Windhaven.arrival(from,to,to===town&&number()===3&&current().status==='active');
+  loadMap(index(to),dest.dir===-1);
+  p.x=dest.x;p.y=dest.y;p.dir=dest.dir||1;
   // loadMap populated around the default entry before the reverse portal moved us.
   if(MAPS[p.map].highlands?.patrol&&mobs.some(m=>m.source==='story'&&Math.abs(m.x-p.x)<165&&Math.abs(m.base-p.y)<95))
    Story.refreshChapter();
@@ -302,6 +319,6 @@ window.LeafChapter=(()=>{
     reward:p.story.history[r.id]||reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   });
  }
- return {on,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,tick,log,reward,
-  destination:()=>index(targetMap()),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>on()?open(e):Story.exit()===index(e.to)})};
+ return {on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,tick,log,reward,
+  destination:()=>index(targetMap()),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

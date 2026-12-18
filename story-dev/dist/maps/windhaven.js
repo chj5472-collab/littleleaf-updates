@@ -124,6 +124,10 @@ const Windhaven=(()=>{
   if(policy?.isOpen)return !!policy.isOpen(edge);
   return next!=null&&indexOf(edge.to)===next;
  }
+ function lockedPortal(g,edge){
+  FieldDetails.portal(g,edge,reduced.matches?0:performance.now()*.001,true);
+  TownArt.tag(g,edge.x,edge.y-190,edge.label+' · 잠김','#ffda98',StoryCamera.left(),W);
+ }
  function returnX(next){
   return linksFrom(site).find(e=>next!=null&&indexOf(e.to)===next)?.x??785;
  }
@@ -142,10 +146,10 @@ const Windhaven=(()=>{
  // scenery() already uses world coordinates, including any vertical camera lift.
  function foreground(g,place,view,width,t,next){
   if(place==='crystal'){
-   if(!image('corruption').naturalWidth)return;
+   const loaded=image('corruption').naturalWidth;
    const journal=p.story?.journal?.windhaven;
    const seen=journal?.active?.seen;
-   for(const q of data.crystals){
+   if(loaded)for(const q of data.crystals){
     if(q.x+150<view||q.x-150>view+width)continue;
     const done=journal?.index>=18||journal?.index===17&&seen?.includes(q.objectId);
     const test=sample?.id===q.objectId;
@@ -156,8 +160,10 @@ const Windhaven=(()=>{
     FieldDetails.crystal(g,q,reduced.matches?0:t,state,reduced.matches?.56:status?.age??age,art);
    }
    const edge=linksFrom('crystal').find(e=>e.to==='cave');
-   if(edge.x<view+width+125&&edge.x>view-125&&indexOf('cave')!==next)
-    FieldDetails.portal(g,edge,reduced.matches?0:t,!isOpen(edge,next));
+   if(edge.x<view+width+125&&edge.x>view-125&&indexOf('cave')!==next){
+    if(isOpen(edge,next))FieldDetails.portal(g,edge,reduced.matches?0:t,false);
+    else lockedPortal(g,edge);
+   }
    return;
   }
   if(place!==site){
@@ -214,6 +220,6 @@ const Windhaven=(()=>{
  function demoPortal(open){override=open}
  const field=Object.freeze({images,draw,enter(){},place:()=>null,slime:()=>false,burst(){},sign(){},
   shadow(g,actor,ground){ellipse(g,actor.x,ground,22,4,'#46281259')},portalHeight:140});
- return Object.freeze({data,install,images,arrive,audio,foreground,merchantTag,npc,talk,greet,say,bind,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
+ return Object.freeze({data,install,images,arrive,audio,foreground,merchantTag,npc,talk,greet,say,bind,lockedPortal,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
 })();
 if(typeof window!=='undefined')window.LeafWindhavenField=Windhaven;

@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 function world(expanded=false){
  const noop=()=>{};
  const c=vm.createContext({started:true,activeCharacterSlot:0,menuOpen:false,W:1280,H:720,GROUND:574,WORLD:2050,cam:0,
-  MAPS:[{}, {room:true,job:'mage'}],JOB_GATE:0,ROUTES:{mage:1},mobs:[],ElinaHome:{},SkyTrial:{enter(){}},WindhavenArt:{},
+  MAPS:[{},...['mage','warrior','archer','fighter'].map(job=>({room:true,job,width:1920}))],JOB_GATE:0,ROUTES:{mage:1,warrior:2,archer:3,fighter:4},mobs:[],ElinaHome:{},SkyTrial:{enter(){}},WindhavenArt:{},
   CustomEvent:class{},dispatchEvent:noop,Image:class{},performance,bindings:{},keyName:x=>x,StoryEvents:{active:()=>false},StoryTrial:{active:()=>false},
   StoryDialogue:{active:()=>false,open(q,mode,finish){finish()}},StoryRewards:{show:noop},StoryMotionArt:{prepareActor:noop},
   p:{level:5,coins:0,x:300,y:574,xp:0,hp:100,mp:100,skills:{rock:1},story:{id:'rage',status:'ready',count:0,place:'ruins',items:['검은 잎'],history:{ash:{}}}},
@@ -18,7 +18,7 @@ function world(expanded=false){
   vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c,{filename:file});
  const s=vm.runInContext('Story',c);
  s.register(c.MAPS);s.installPaths(c.MAPS);
- c.loadMap=i=>{c.p.map=i;c.WORLD=c.MAPS[i].width;s.arrive()};
+ c.loadMap=(i,right=false)=>{c.p.map=i;c.WORLD=c.MAPS[i].width;c.p.x=right?c.WORLD-210:220;c.p.y=574;s.arrive()};
  return {s,c,L:c.LeafChapter};
 }
 test('preserve an older active route and completed payouts',()=>{
@@ -85,7 +85,9 @@ for(const expanded of [false,true])test((expanded?'highlands: ':'')+'field contr
    case 'gear':{
     L.record('gear','compare');const uid=p.story.blades[1];p.gear.equipped.blade=uid;s.practice('gear',uid);break;
    }
-   case 'return':assert.equal(c.LeafConsumables.use('return_windhaven',0).ok,true);break;
+   case 'return':
+    assert.equal(c.LeafConsumables.use('return_windhaven',0).ok,true);
+    assert.deepEqual([p.map,p.x,p.y,c.LeafSprings.snapshot().state],[s.ids.windhaven,2700,574,'return']);break;
    case 'trial':L.record('trial','finish');break;
    case 'job':c.loadMap(1);p.job='mage';L.tick();break;
    case 'inspect':
@@ -112,4 +114,86 @@ test('ash report switches route once and blocks premature exits',()=>{
  c.p.level=4;c.loadMap(s.ids.ruins);s.complete();
  assert.equal(L.number(),1);assert.equal(L.on(),true);assert.equal(s.exit(),s.ids.wind);
  for(const to of ['training','camp','mushroom','cave','trial','hall','windhaven'])assert.equal(L.open({to}),false);
+});
+
+// Run the same engine functions Start-Story patches, including the generic portal fallback.
+function roads(n,counts,level=10){
+ const {s,c,L}=world(true),p=c.p,w=vm.runInContext('Windhaven',c);
+ let src=fs.readFileSync(require('node:path').join(process.env.LEAF_TEST_DIST,'game.js'),'utf8');
+ for(const [f,a,b] of require('./rules.json'))if(f==='game.js'){
+  assert.equal(src.split(a).length,2,a);src=src.replace(a,()=>b);
+ }
+ Object.assign(c,{inAdvancementRoom:()=>false,KING_COURT:201,KING_LOBBY:202,kingFight:null,
+  ROUTE_FIELDS:{mage:[101]},fighterImage(){},closeMenu(){c.menuOpen=false}});
+ for(const name of ['previousMapIndex','nextMapIndex','travelPortal','enterJobRoute']){
+  const i=src.indexOf('function '+name+'(');assert.ok(i>=0);
+  vm.runInContext(src.slice(i,src.indexOf('\n}',i)+2),c);
+ }
+ p.level=level;p.story.chapter=1;
+ p.story.journal={windhaven:{version:1,index:n-1,items:{},history:Array(n-1).fill({}),active:counts?{counts,seen:[]}:null}};
+ s.restore();
+ function move(from,to,x){
+  assert.equal(p.map,w.indexOf(from),from);
+  const e=w.linksFrom(from).find(e=>e.to===to);
+  p.x=e.x;p.y=e.y;assert.ok(c.travelPortal(),e.id);
+  assert.deepEqual([p.map,p.x,p.y],[w.indexOf(to),x??e.arrival.x,e.arrival.y],e.id);
+ }
+ return {s,c,L,w,p,move};
+}
+const engine={skip:!process.env.LEAF_TEST_DIST};
+test('chapter gates respect both axes, locks, first arrival and repeat visits',engine,()=>{
+ const {c,p,s,L,w,move}=roads(3,[15,0],5);
+ c.loadMap(s.ids.wind);
+ p.x=4350-63;assert.equal(c.travelPortal(),false);assert.equal(p.map,s.ids.wind);
+ p.x=4350;p.y=553;assert.equal(c.travelPortal(),false);
+ move('wind','windhaven',220);L.tick();
+ for(const e of w.linksFrom('windhaven').filter(e=>e.to!=='wind')){
+  p.x=e.x;assert.ok(c.travelPortal());assert.equal(p.map,s.ids.windhaven,e.to);
+ }
+ move('windhaven','wind');move('wind','windhaven',300);
+ p.x=150+62;p.y=554;assert.ok(c.travelPortal());assert.equal(p.map,s.ids.wind);
+ p.x=150;c.travelPortal();assert.equal(p.map,s.ids.wind);
+});
+test('every chapter road checks its quest and level before travel',engine,()=>{
+ for(const [n,from,to,lv] of [[6,'windhaven','training',5],[13,'windhaven','mushroom',7],
+  [15,'windhaven','camp',8],[17,'mushroom','crystal',9],[20,'crystal','cave',10],
+  [23,'windhaven','trial',10],[24,'windhaven','hall',10]]){
+  const {s,c,L,p,w,move}=roads(n,null,lv);
+  c.loadMap(w.indexOf(from));const edge=w.linksFrom(from).find(e=>e.to===to);
+  assert.equal(L.open(edge),false,to);p.x=edge.x;c.travelPortal();assert.equal(p.map,w.indexOf(from));
+  p.story.journal.windhaven={...p.story.journal.windhaven,active:{counts:L.current().objectives.map(()=>0),seen:[]}};s.restore();
+  if(n!==6){p.level--;assert.equal(L.open(edge),false,to);p.level++}
+  move(from,to);move(to,from);
+ }
+});
+test('hall, overlook, Leon selection and all four mentor returns, then travel after report',engine,()=>{
+ const {s,c,L,w,p,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
+ move('windhaven','hall');L.tick();move('hall','ridge');
+ for(const job of Object.keys(c.ROUTES)){
+  p.x=350;assert.equal(c.travelPortal(),false);
+  c.menuOpen='leon';assert.ok(c.enterJobRoute(job));assert.equal(p.map,c.ROUTES[job]);assert.equal(p.x,220);
+  move('mentor_'+job,'ridge',540);
+ }
+ p.x=350;c.menuOpen='leon';c.enterJobRoute('mage');p.job='mage';L.tick();
+ assert.equal(c.nextMapIndex(),undefined);p.x=1770;c.travelPortal();assert.equal(p.map,1);
+ move('mentor_mage','ridge');p.x=350;L.talk('leon');assert.equal(L.on(),false);assert.ok(s.finished());
+ move('ridge','hall');move('hall','windhaven',4635);
+ for(const e of w.linksFrom('windhaven')){move('windhaven',e.to);move(e.to,'windhaven')}
+ move('windhaven','mushroom');move('mushroom','crystal');
+ p.x=4350;c.travelPortal();assert.equal(p.map,s.ids.crystal);
+ move('crystal','mushroom');move('mushroom','windhaven');
+ move('windhaven','hall');move('hall','ridge');p.x=350;c.menuOpen='leon';c.enterJobRoute('mage');
+ assert.equal(c.nextMapIndex(),101);
+});
+test('registered springs restore the correct town and keep blocked and dry maps out',engine,()=>{
+ const {s,c,p,move}=roads(13,[0,0],7);
+ c.loadMap(s.ids.windhaven);p.x=2700;assert.ok(c.LeafSprings.interact());
+ move('windhaven','mushroom');p.hp=p.mp=1;
+ assert.ok(c.LeafSprings.revive());assert.deepEqual([p.map,p.x,p.y,p.hp,p.mp],[s.ids.windhaven,2700,574,100,100]);
+ assert.equal(c.LeafSprings.snapshot().state,'revive');
+ for(const map of ['trial','fire','ruins']){c.loadMap(s.ids[map]);assert.equal(c.LeafSprings.revive(),false)}
+ const old=world();old.c.p.story={id:'grass',status:'active',history:{},count:0,items:[]};old.c.loadMap(old.s.ids.village);old.c.p.x=1306;
+ assert.ok(old.c.LeafSprings.interact());old.c.loadMap(old.s.ids.farm);assert.ok(old.c.LeafSprings.revive());
+ assert.deepEqual([old.c.p.map,old.c.p.x,old.c.p.y],[old.s.ids.village,1306,574]);
+ old.c.p.story.history={alarm:{}};old.c.loadMap(old.s.ids.farm);assert.equal(old.c.LeafSprings.revive(),false);
 });
