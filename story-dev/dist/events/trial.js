@@ -165,24 +165,43 @@ const StoryTrial=(()=>{
   if(sheet.open||menuOpen||Story.paused||saved)return true;
   const q=chapter.current(),hero=p,slot=activeCharacterSlot;
   let choice;
+  const valid=()=>hero===p&&slot===activeCharacterSlot&&chapter.atMentor()&&nearbyMentor()===p.job&&chapter.current()?.id===q.id;
   function page(i,feedback=''){
    const [who,line]=q.lines[i],last=i===q.lines.length-1;
    heading('제2장　·　'+chapter.title+'　 '+(i+1)+' / '+q.lines.length,q.title);
    part('strong',who);part('p',line);
+   if(q.trail?.page===i){
+    if(!choice||choice.length===q.trail.order.length)choice=[];
+    const box=part('div','');box.className='lp-details';
+    part('strong','추적 기록　'+choice.length+' / '+q.trail.order.length,box);
+    part('span',choice.map(n=>q.trail.labels[n]).join(' → ')||'가장 오래된 흔적을 골라 보세요.',box);
+   }
    if(feedback)part('p',feedback);
    const row=part('footer','');
    button(row,'나중에',dismiss);
    if(i)button(row,'이전',()=>page(i-1));
+   if(q.trail?.page===i){
+    for(const [n,label] of q.trail.labels.entries()){
+     if(choice.includes(n))continue;
+     button(row,label,()=>{
+      if(!valid())return dismiss();
+      if(n!==q.trail.order[choice.length])return page(i,q.trail.hints[choice.length]);
+      choice.push(n);
+      page(choice.length===q.trail.order.length?i+1:i);
+     });
+    }
+    sheet.setAttribute('tabindex','-1');sheet.focus();return;
+   }
    if(q.question?.page===i){
     for(const [n,[answer,hint]] of q.question.options.entries())button(row,answer,()=>{
-     if(hero!==p||slot!==activeCharacterSlot||!chapter.atMentor())return dismiss();
+     if(!valid())return dismiss();
      if(hint)page(i,hint);else{choice=n;page(i+1)}
     });
     // Require an explicit choice instead of carrying Enter over from the previous page.
     sheet.setAttribute('tabindex','-1');sheet.focus();return;
    }
    const next=button(row,last?'대화 마치기':'다음',()=>{
-    if(hero!==p||slot!==activeCharacterSlot||!chapter.atMentor()||nearbyMentor()!==p.job||chapter.current()?.id!==q.id)return dismiss();
+    if(!valid())return dismiss();
     if(!last)return page(i+1);
     dismiss();
     if(chapter.finish(slot,q.id,choice))msg(q.title+' · 대화 완료');

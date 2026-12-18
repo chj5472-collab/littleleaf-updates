@@ -230,3 +230,22 @@ test('Sera lets the mage correct an inference and releases the room to the origi
  assert(!run('p.story.stonewind'));assert.match(board(),/인벤토리/);
  run('talk()');assert.equal(run('menuOpen'),'mentor');
 });
+test('Rian orders tracks, corrects mistakes and hands off to the archer lesson without a second reward',()=>{
+ const {run,board,key,sheet,buttons}=fieldFixture('archer');
+ for(const file of ['job-chapters','stonewind','stillwater','pinewatch'])run(read('dist/events/'+file+'.js'));
+ run("const kingFight=false,nearRoadRecovery=()=>false,GIYU_TRAINING=999,KING_WELCOME=998;Story.control=()=> 'Space';Story.here=()=>false;p.story.chapter=1;p.story.history={'windhaven:24':{}};p.y=GROUND");
+ const choose=label=>buttons().find(b=>b.textContent===label).onclick();
+ const start=()=>{run('talk()');key('Enter');key('Enter')};
+ assert.match(board(),/리안/);start();choose('장화 자국');choose('토끼 발');
+ assert(sheet.children.some(x=>x.textContent?.includes('발밑')));
+ assert(!buttons().some(b=>b.textContent==='장화 자국'));
+ key('Escape');assert(!run('p.story.pinewatch'));
+ start();run('activeCharacterSlot++');choose('장화 자국');assert(!sheet.open);
+ run('activeCharacterSlot--');start();
+ for(const label of ['장화 자국','솔잎','토끼 발'])choose(label);
+ key('Enter');key('Enter');key('Enter');
+ assert(!sheet.open);assert.equal(run('p.story.pinewatch.index'),1);
+ assert(!run('p.story.stonewind||p.story.stillwater'));assert.match(board(),/인벤토리/);
+ assert.equal(run('StoryTrial.firstLesson("archer")[0]'),'고사리 사이로');
+ run('talk()');assert.equal(run('menuOpen'),'mentor');
+});

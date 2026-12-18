@@ -391,3 +391,20 @@ test('mage chapter opens only after the real final Leon report and survives rest
  assert.ok(c.LeafQuestLog.snapshot().tracked.includes('stillwater:01'));
 });
 
+
+test('archer chapter opens only after the real final Leon report and survives restore',engine,()=>{
+ const {s,c,L,p,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/job-chapters.js','utf8'),c);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stonewind.js','utf8'),c);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stillwater.js','utf8'),c);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/pinewatch.js','utf8'),c);
+ move('windhaven','hall');L.tick();move('hall','ridge');
+ p.x=350;c.menuOpen='leon';c.enterJobRoute('archer');p.job='archer';L.tick();
+ assert(!c.LeafPinewatch.current());
+ move('mentor_archer','ridge');p.x=350;L.talk('leon');assert.ok(s.finished());
+ Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();
+ assert.equal(c.LeafPinewatch.current()?.id,'pinewatch:01');
+ p.x=350;c.menuOpen='leon';c.enterJobRoute('archer');assert.ok(c.LeafPinewatch.atMentor());
+ Object.assign(p.story.journal,{entries:{},pins:[],muted:[]});
+ assert.ok(c.LeafQuestLog.snapshot().tracked.includes('pinewatch:01'));
+});
