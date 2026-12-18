@@ -96,7 +96,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    if(organizer.protectedItem(player,slot,source))return '즐겨찾기 또는 판매 잠금';
    return '';
   };
-  function settle(){
+  function settle(byButton=false){
    if(reason())return;
    const commit=(quantity=1)=>{
     const blocked=reason();if(blocked)return update(blocked);
@@ -105,13 +105,24 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    };
    if(count>1)return askQuantity(name,count,quoted,commit);
    if(row?.option.protected)window.LeafOptions.confirmSale(source,name,()=>!reason(),name+' 판매 · '+quoted+' 코인',commit);
-   else commit();
+   else if(!byButton||window.confirm(name+' · '+quoted+' 코인에 판매할까요?'))commit();
   }
   const inside=e=>{
    const hit=document.elementFromPoint(e.clientX,e.clientY);
    return hit&&drop.contains(hit);
   };
   let drag;
+  // Holding for details ends this pointer's drag. A later release must
+  // never sell an item behind the pinned card.
+  cell.inspectSale=()=>{
+   cancel();
+   const blocked=reason();
+   const button=btn(blocked||((count>1?'수량 선택 · 개당 ':'판매 · ')+quoted+' 코인'),()=>{
+    if(blocked||!active())return;
+    info.hide();settle(true);
+   },'ll-button lm-sell');
+   button.disabled=!!blocked;return button;
+  };
   function cancel(){
    if(!drag)return;
    drag=null;tip.hidden=true;drop.classList.remove('lm-over');cell.classList.remove('lm-dragging');
@@ -123,7 +134,11 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   });
   cell.addEventListener('pointermove',e=>{
    if(!drag||drag.id!==e.pointerId||!active())return;
-   if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+   if(!drag.moved){
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.hypot(dx,dy)<7)return;
+    if(e.pointerType==='touch'&&Math.abs(dy)>Math.abs(dx))return cancel();
+   }
    drag.moved=true;info.hide();cell.classList.add('lm-dragging');
    const over=inside(e),blocked=reason();
    drop.classList.toggle('lm-over',!!over&&!blocked);

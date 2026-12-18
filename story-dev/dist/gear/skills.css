@@ -30,7 +30,11 @@
  display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:16px;
  padding:6px 12px;background:linear-gradient(94deg,#f5d18e,#fff2cf 52%,#edd19a)
 }
-#skillsPanel.ls-book .skill-overview .sp-label{margin-left:auto;color:#15482f;font-weight:800}
+#menuBackdrop #skillsPanel.ls-book .skill-overview .sp-label{
+ margin-left:auto;color:#fff4d0;background:#16442f;border:1px solid #94662c;
+ border-radius:6px;font-weight:800;padding:5px 10px
+}
+#menuBackdrop #skillsPanel.ls-book .skill-overview .sp-label b{color:#ffdf83}
 #skillsPanel.ls-book .skill-overview b{color:#19462b;font-weight:900}
 #skillsPanel.ls-book :is(.window-note,#equipmentInfo,#jobChoice){
  font-size:13px;line-height:1.4;color:#694520;text-shadow:none;background:none;padding:0 5px
@@ -152,7 +156,7 @@
 #skillsPanel.ls-book #skillQuickDock{order:5;overflow-x:auto;min-width:0;scroll-margin-block:6px}
 #skillsPanel.ls-book #skillQuickDock .keyboard-hint{color:#49301e;white-space:normal;text-shadow:none}
 @media(max-width:720px){
- #game #menuBackdrop .game-window:has(> #skillsPanel.ls-book:not([hidden])){width:98vw;max-width:98vw;padding-inline:8px}
+ #game #menuBackdrop .game-window:has(> #skillsPanel.ls-book:not([hidden])){width:min(100%,98vw);max-width:98vw;padding-inline:8px}
  #skillsPanel.ls-book :is(#adventurerPane,#jobLearned):not([hidden]){display:flex;flex-direction:column;align-items:stretch}
  #skillsPanel.ls-book .ls-detail{padding:10px;gap:7px}
  #menuBackdrop #skillsPanel.ls-book .ls-actions .ls-return{display:block}

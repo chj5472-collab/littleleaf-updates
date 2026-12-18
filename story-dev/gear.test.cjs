@@ -275,3 +275,27 @@ test('the packaged hand and field loader match the build source',()=>{
  const source=text('gear-tools/field-loader.js').split('__FIELD_SOURCE__')[1];
  assert.ok(text(build('field-kit.js')).endsWith(source));
 });
+
+test('publish a full idle action early, reuse identical gear and ignore an old action after a swap',async()=>{
+ const {w}=host(),field=w.window.LeafFieldPreview;
+ w.AbortController=AbortController;
+ const sessions=[];
+ w.window.LeafFieldKit={bake(sex,mask,copy,signal){
+  return new Promise(resolve=>sessions.push({resolve,signal,send(id,k){
+   copy(id,k,330,{width:560,height:520},280,472);
+  }}));
+ }};
+ const gear=w.p.gear={version:1,equipped:{blade:'a'},inventory:[
+  {uid:'a',itemId:'iron_dagger'},{uid:'b',itemId:'iron_dagger'},{uid:'c',itemId:'steel_hunting_knife'}]};
+ const first=field.sync(),old=sessions[0];
+ old.send('idle',0);await first.first;
+ assert(first.portrait);assert(!first.clips.idle);
+ for(let k=1;k<6;k++)old.send('idle',k);
+ assert.equal(first.clips.idle.length,6);assert(!first.clips.attack);
+ gear.equipped.blade='b';assert.equal(field.reset(),first);assert.equal(sessions.length,1);
+ gear.equipped.blade='c';const second=field.reset();assert(old.signal.aborted);
+ for(let k=0;k<7;k++)old.send('attack',k);
+ old.resolve();await first.ready;
+ assert(!second.clips.idle&&!second.clips.attack);assert.equal(second.mask,129);
+ field.discard();sessions[1].resolve();await second.ready;await second.first;
+});

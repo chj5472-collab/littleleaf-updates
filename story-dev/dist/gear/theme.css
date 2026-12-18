@@ -382,3 +382,99 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
  #game #menuBackdrop .ll-effects .ll-effect-number{font-size:15px}
  #game #menuBackdrop .ll-effects .ll-effect-split{padding-top:3px;margin-top:3px}
 }
+
+/* Shared field layout. Leave quest detection, HUD inputs and the atlas unchanged.
+   The base portrait grid can shrink overflow:hidden rows until the MP line
+   and most of the minimap disappear. Reserve their content before fitting controls. */
+.leaf-parchment body:has(#menuBackdrop:not([hidden])) #lab-badge{visibility:hidden}
+.leaf-parchment body button.ll-shop-prompt:not([hidden]){top:calc(20% + 4em)}
+@media(orientation:portrait) and (max-width:900px){
+ .leaf-parchment #game{
+  grid-auto-rows:max-content;row-gap:3px;align-content:start;
+  grid-template-areas:"location" "nav" "quest" "boss" "world" "status" "experience" "skills" "touch"
+ }
+ .leaf-parchment #game section.location{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;width:min(450px,calc(100% - 108px));height:42px;gap:3px
+ }
+ .leaf-parchment #game section.location #localMap{height:30px;object-fit:fill}
+ .leaf-parchment #game section.location .la-open{padding-inline:4px;border:0}
+ .leaf-parchment body #lab-badge{left:auto;right:8px;top:max(8px,env(safe-area-inset-top));transform:none;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .leaf-parchment #game details#questPanel{width:auto;max-width:420px;min-width:0;justify-self:stretch}
+ .leaf-parchment #game .status.panel{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:auto;gap:2px 10px;padding:5px 8px
+ }
+ .leaf-parchment #game .vital-head{grid-column:1/-1;margin:0}
+ .leaf-parchment #game .status.panel .vital{margin:0}
+ .leaf-parchment #game #quickStack #quickRack .leaf-navigation{grid-row:span 2}
+ .leaf-parchment #game #quickStack #quickRack{--cell:clamp(28px,calc((97dvh - 56.25vw - 404px)/6),42px)}
+}
+/* On shorter phones keep the existing controls beside the rack. */
+@media(orientation:portrait) and (max-width:900px) and (max-height:820px),
+      (orientation:portrait) and (min-width:500px) and (max-width:900px){
+ .leaf-parchment #game{
+  grid-template-areas:"location" "nav" "quest" "boss" "world" "status" "experience" "skills";
+  --thumb:clamp(32px,10vw,44px)
+ }
+ .leaf-parchment #game #quickStack{justify-self:start;align-self:center}
+ .leaf-parchment #game #quickStack #quickRack{--cell:clamp(24px,min(calc((100vw - var(--thumb)*3 - 52px)/6),calc((98dvh - 56.25vw - 263px)/6)),42px)}
+ .leaf-parchment #game #touch{
+  grid-area:skills;justify-self:end;align-self:center;flex-direction:column;
+  padding:0;gap:5px
+ }
+ .leaf-parchment #touch .touch-dpad{grid-template-columns:repeat(3,var(--thumb));grid-template-rows:repeat(3,var(--thumb))}
+ .leaf-parchment #touch .touch-dpad button{width:var(--thumb);height:var(--thumb)}
+ .leaf-parchment #touch .touch-attack{width:calc(var(--thumb)*1.55);height:calc(var(--thumb)*1.55);font-size:10px;gap:1px}
+ .leaf-parchment #touch .touch-attack img{width:48%}
+}
+@media(orientation:landscape) and (max-width:1100px) and (any-pointer:coarse),
+      (orientation:landscape) and (max-width:1100px) and (max-height:500px){
+ .leaf-parchment #game #quickStack{right:auto;margin-bottom:calc(var(--attack-size) + 9px)}
+ .leaf-parchment #game #quickStack #quickRack .leaf-navigation{
+  position:static;grid-column:1/-1;grid-row:span 2;border:0;padding:0;
+  grid-template-columns:repeat(3,minmax(0,1fr))
+ }
+ .leaf-parchment #game #quickStack #quickRack .leaf-navigation .slot{width:100%}
+ .leaf-parchment #game #quickStack #quickRack .leaf-navigation .slot kbd{font-size:clamp(9px,1vw,11px);padding:0;letter-spacing:-.025em}
+ .leaf-parchment #game .topnav{align-self:center}
+ .leaf-parchment #game section.location #localMap{height:29px;object-fit:fill}
+ .leaf-parchment #game details#questPanel{max-width:100%;width:min(39vw,235px)}
+}
+@media(orientation:portrait) and (max-height:640px) and (max-width:900px){
+ .leaf-parchment #game{row-gap:1px}
+ .leaf-parchment #game section.location{height:37px}
+ .leaf-parchment #game section.location #localMap{height:25px}
+ .leaf-parchment #game .topnav button.navbutton{min-height:27px;padding-block:2px;font-size:12px}
+ .leaf-parchment #game details#questPanel .quest-paper{padding:2px 6px;line-height:1.1}
+ .leaf-parchment #game details#questPanel>summary{padding:2px 5px;min-height:21px}
+ .leaf-parchment #game .status.panel{padding-block:4px}
+}
+@media(orientation:portrait) and (max-width:370px){
+ .leaf-parchment #game section.location .la-open span{display:none}
+}
+/* The guide follows the play area even after a rotation. Keep the shop
+   prompt in the spare space beside the quest, clear of the direction key. */
+@supports(anchor-name:--ll-field){
+ @media(orientation:portrait) and (max-width:900px),
+       (orientation:landscape) and (max-width:1100px) and (any-pointer:coarse),
+       (orientation:landscape) and (max-width:1100px) and (max-height:500px){
+  .leaf-parchment #game #world{anchor-name:--ll-field}
+  .leaf-parchment #game #questPanel{anchor-name:--ll-quest}
+  .leaf-parchment body #leaf-guide{top:calc(anchor(--ll-field top) + 6px);font-size:12px;max-width:80vw;white-space:normal}
+  .leaf-parchment body button.ll-shop-prompt:not([hidden]){
+   top:anchor(--ll-quest top);left:calc(anchor(--ll-quest right) + 6px);transform:none;
+   padding:6px;white-space:normal;word-break:keep-all;font-size:12px;max-width:min(34vw,145px)
+  }
+ }
+ @media(orientation:portrait) and (max-width:900px){
+  .leaf-parchment body:has(.ll-shop-prompt:not([hidden])) #game #questPanel{margin-right:min(38vw,162px)}
+ }
+}
+
+@media(max-height:420px){
+ #game #menuBackdrop .game-window:has(> :is(#inventoryPanel,#skillsPanel):not([hidden])) .eyebrow{display:none}
+ #game #menuBackdrop .game-window:has(> :is(#inventoryPanel,#skillsPanel):not([hidden])) .window-header{padding-block:1px;margin-block:0 4px}
+ #game #menuBackdrop #inventoryDetails .inventory-list .ll-bag{margin-top:4px;padding:4px;gap:4px}
+ #game #menuBackdrop #inventoryDetails .lb-tools :is(select,button){min-height:30px;height:30px}
+ #game #menuBackdrop #inventoryDetails:has(.ll-bag) .skill-tab{min-height:30px;padding-block:3px}
+}

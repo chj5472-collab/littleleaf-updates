@@ -55,7 +55,7 @@ window.LeafFieldPreview=(()=>{
     verify();
     return {mask:outfit?.mask??real(),preview:!!outfit,sets:!!outfit&&!Number.isInteger(outfit.mask)};
   }
-  // Publish a complete set of frames at once. A late decode may never dress another slot.
+  // Actual gear publishes complete actions. Previews wait for all 42 frames.
   function buffer(clips,id,k,height,source,cx,cy,grip){
     if(!Object.hasOwn(frames,id)||k<0||k>=frames[id]||!Number.isInteger(k)||!height||!source)
       throw Error('모션의 프레임 규격을 확인하세요.');
@@ -85,22 +85,32 @@ window.LeafFieldPreview=(()=>{
     if(!automatic){
       const controller=new AbortController(),record={...identity(),controller,mask,clips:{}};
       automatic=record;
-      const next=mask?{}:record.clips;
+      const next={};
+      let portraitReady;
+      record.first=new Promise(resolve=>{portraitReady=resolve});
       record.ready=window.LeafFieldKit.bake(record.sex,mask,(...args)=>{
         buffer(next,...args);
-        if(args[0]==='idle'&&args[1]===0)record.portrait=next.idle[0];
+        const [id,k]=args;
+        if(id==='idle'&&k===0){record.portrait=next.idle[0];portraitReady()}
+        // Only expose this character's complete action. Never alternate
+        // equipped and native frames while the rest of the sheet loads.
+        if(automatic===record&&next[id].filter(Boolean).length===frames[id])
+          record.clips[id]=next[id];
       },controller.signal,false).then(()=>{
         if(automatic!==record||!current(record)||!eligible()||real()!==mask)return;
         if(!complete(next))throw Error('장비 프레임 누락');
         record.clips=next;
       }).catch(error=>{
         if(!controller.signal.aborted){record.failed=true;console.warn('모험가 장비 그림을 불러오지 못했어요.',error)}
-      });
+      }).finally(()=>portraitReady());
     }
     return automatic;
   }
   function reset(){
-    discard();status();return sync();
+    // Trading identical copies can change a UID or stats without changing art.
+    outfit=null;
+    if(automatic?.failed)discard();
+    status();return sync();
   }
   async function preview(mask,signal,onFirst){
     if(hoe()||!eligible()||!Number.isInteger(mask)||mask<0||mask>0x1fffff)return false;

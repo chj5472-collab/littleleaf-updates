@@ -145,7 +145,7 @@
   height:calc((100cqw - var(--lm-gaps,25px)) / var(--lm-cols,6))
  }
 }
-.ll-shop .lm-inventory .lm-grid button.ll-cell{cursor:grab;touch-action:none}
+.ll-shop .lm-inventory .lm-grid button.ll-cell{cursor:grab;touch-action:pan-y}
 .ll-shop .lm-grid .ll-icon{width:86%;height:auto;pointer-events:none}
 .lm-free{cursor:default;touch-action:auto;background:#fff5de}
 .lm-empty{grid-column:1/-1;text-align:center}
@@ -205,4 +205,31 @@ body .ll-shop[open] > #ll-item-tooltip.ll-gear-tip:not([hidden]){display:block}
  .ll-shop dialog.lm-quantity{padding:10px}
  .ll-shop .lm-stepper button.ll-button{padding-inline:5px;font-size:12px}
  .lm-stepper{gap:3px}
+}
+
+/* Keep the sale area reachable without scrolling the whole dialog. The
+   stock and owned items already have separate scroll containers. */
+.ll-shop .ll-gear-tip .lm-sell{margin:5px 6px 0 0}
+.ll-shop .ll-gear-tip button.ll-button:disabled{color:#5e4932;background:#e8dabc;cursor:default}
+@media(max-height:660px){
+ dialog.ll-shop[open]:has(.lm-market){
+  display:flex;flex-direction:column;box-sizing:border-box;padding:6px;height:94dvh
+ }
+ .ll-shop:has(.lm-market) .ll-shop-head{flex:none;top:0}
+ .ll-shop-body:has(.lm-market){flex:1;min-height:0;padding-top:5px}
+ .ll-shop .lm-market{height:100%;min-height:232px;margin:0}
+ .lm-market :is(.lm-counter,.lm-inventory){padding:5px;gap:4px}
+ .lm-market .lm-heading{min-height:22px;font-size:14px}
+ .lm-market .lm-wallet{padding:2px 4px;font-size:12px}
+ .lm-market .lm-drop{padding:4px;min-height:62px;gap:1px}
+ .lm-market .lm-drop strong{font-size:14px}
+ .lm-market .lm-drop small{font-size:11px}
+ .lm-market .lm-inventory .lb-tools{gap:2px}
+ .lm-market .lm-inventory .lb-quick button,.ll-shop .lm-market .ll-controls button.ll-button{min-height:29px;padding:3px;font-size:12px}
+ .lm-market .lm-inventory .lb-count{font-size:11px}
+}
+@media(max-height:520px) and (min-width:530px){
+ .ll-shop[open] .ll-shop-head:has(.lo-toggle){flex-wrap:nowrap;font-size:14px;padding:3px 6px}
+ .ll-shop[open] .ll-shop-head:has(.lo-toggle) strong{flex:1 1 auto}
+ .ll-shop[open] .ll-shop-head:has(.lo-toggle) button:is(.lf-toggle,.ll-button){flex:none;min-height:32px;padding:4px 8px;font-size:13px}
 }

@@ -1338,3 +1338,55 @@ test('a real shop crit roll appears in the bag, comparison, character stats, and
  const values=Object.fromEntries(details.querySelectorAll('.ll-value').map(n=>[n.querySelector('dt').textContent,n.querySelector('dd').textContent]));
  assert.equal(values['치명타 확률'],'5%');assert.equal(values['치명타 데미지'],'20%');
 });
+
+test('a held item ignores its trailing click and a deliberate next tap dismisses the card',()=>{
+ const {c,dialog,run}=setup(true);run(gear('market'));
+ const m=c.LeafEquipment.create({player:c.p,slot:0});m.receive('iron_dagger');
+ c.ACTIONS.talk();
+ const cell=dialog.querySelector('.lm-grid').querySelector('button');
+ hold(c,cell);
+ const cover=dialog.querySelector('.ll-tip-shield'),sell=popup(dialog).querySelector('.lm-sell');
+ const event={detail:1,preventDefault(){},stopPropagation(){}};
+ cover.onclick(event);sell.onclick(event);
+ assert(popup(dialog));assert.equal(c.p.coins,123);
+ cover.onpointerdown();cover.onclick(event);
+ assert(!popup(dialog));assert.equal(c.p.gear.inventory.length,1);
+});
+
+test('shop touch scroll, held drag and worn gear cannot settle a sale, confirmed tap settles once',()=>{
+ const {c,dialog,run}=setup(true);run(gear('market'));
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ const item=m.receive('iron_dagger');m.equip(item.uid);m.receive('iron_dagger');
+ c.ACTIONS.talk();
+ const [worn,other]=dialog.querySelector('.lm-grid').querySelectorAll('button');
+ hold(c,worn);assert(popup(dialog).querySelector('.lm-sell').disabled);release(dialog);
+ c.document.elementFromPoint=()=>dialog.querySelector('.lm-drop');
+ const e={...touch(),isPrimary:true};
+ other.listenpointerdown(e);
+ other.listenpointermove({...e,clientY:90});other.listenpointerup(e);
+ assert.equal(c.p.coins,123);
+ other.listenpointerdown(e);hold(c,other);
+ other.listenpointermove({...e,clientX:2});other.listenpointerup(e);
+ assert.equal(c.p.coins,123);assert(popup(dialog));
+ c.confirm=()=>false;popup(dialog).querySelector('.lm-sell').onclick();assert.equal(c.p.coins,123);
+ c.confirm=()=>true;hold(c,other);
+ const sell=popup(dialog).querySelector('.lm-sell');sell.onclick();sell.onclick();
+ assert.equal(c.p.coins,129);assert.equal(c.p.gear.inventory.length,1);
+ assert.equal(JSON.parse(c.saved).gear.equipped.blade,item.uid);
+});
+
+test('live NPC prices match all 14 item descriptions and exclude hunt gear',()=>{
+ for(const [target,prices] of [['duncan',[12,5,8,8,6,6,9]],['camp',[48,10,16,16,24,24,18]]]){
+  const {c,dialog,run}=setup(true);run(gear('market'));
+  c.Story.shopAt=()=>({target,scene:target==='camp'?'camp':'village',name:target});
+  c.ACTIONS.talk();
+  const stock=dialog.querySelectorAll('.lm-buy');
+  assert.equal(stock.length,7);
+  for(const [i,cell] of stock.entries()){
+   assert.equal(cell.querySelector('.lm-price').textContent,prices[i]+' 코인');
+   cell.onmouseenter();
+   assert(popup(dialog).querySelector('.ll-tip-source').textContent.includes(' · '+prices[i]+' 코인'));
+   cell.onmouseleave();
+  }
+ }
+});

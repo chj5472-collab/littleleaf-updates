@@ -31,12 +31,14 @@ async function verify(){
  const gear=src.LeafGear;
  await gear.ready();
  for(const sex of ['male','female']){
-  const masks=[127,16383,127|(85<<7),16,127*16385,127|(34<<7)|(73<<14)];
+  // Unlike the standalone wardrobe, the field has an empty hand without a weapon.
+  const masks=[0,127,16383,127|(85<<7),127*16385,127|(34<<7)|(73<<14),
+   ...[1,129,16385].flatMap(tier=>Array.from({length:7},(_,i)=>tier<<i))];
   const expected=new Map();
   for(const m of gear.motions){
    await gear.prepare(sex,m.id);
    for(let k=0;k<m.n;k++)for(const mask of masks)
-    expected.set([mask,m.id,k].join('/'),[m[sex],digest(gear.sprite(sex,m.id,k,mask))]);
+    expected.set([mask,m.id,k].join('/'),[m[sex],digest(gear.sprite(sex,m.id,k,mask,{weaponVisible:!!(mask&1)}))]);
   }
   for(const mask of masks){
    packs.clear();
@@ -50,7 +52,7 @@ async function verify(){
    for(const name of packs)assert.ok(name.startsWith('gear/'+sex+'-'));
   }
   assert.equal(expected.size,0);
-  console.log(sex,'42 frames × 6 outfits matched the original pixels, anchor and height');
+  console.log(sex,'42 frames × '+masks.length+' outfits matched the original pixels, anchor and height');
  }
  packs.clear();
  const stop=new AbortController();

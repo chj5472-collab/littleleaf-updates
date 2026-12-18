@@ -135,8 +135,13 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   hide();
   const host=cell.closest('dialog[open]')||document.body;
   const shield=pin?el('div','ll-tip-shield'):null;
+  // Some touch browsers retarget the click that ends a hold to the new
+  // shield or to a button under the finger. Require a new press or keyboard click.
+  let armed=false;
+  tip.onpointerdown=null;
   if(shield){
-   shield.onclick=e=>{e.preventDefault();e.stopPropagation();hide()};
+   shield.onpointerdown=tip.onpointerdown=()=>{armed=true};
+   shield.onclick=e=>{e.preventDefault();e.stopPropagation();if(armed||!e.detail)hide()};
    shield.oncontextmenu=e=>e.preventDefault();
    host.append(shield);
   }
@@ -157,13 +162,18 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   if(data.equipped)tip.append(compare(data));
   if(data.source)tip.append(el('div','ll-tip-source','획득　'+data.source));
   if(data.meta)tip.append(el('small','ll-tip-meta',data.meta));
-  const hint=[pin?data.help?.replace('더블 클릭으로','두 번 눌러'):data.help,
+  const hint=[pin&&cell.inspectSale?'':pin?data.help?.replace('더블 클릭으로','두 번 눌러'):data.help,
    pin?'바깥을 눌러 닫기':''].filter(Boolean).join(' · ');
   if(hint)tip.append(el('div','ll-tip-help',hint));
+  if(pin&&cell.inspectSale)tip.append(cell.inspectSale());
   if(pin&&cell.manage){
    const manage=el('button','ll-button','장비 관리');manage.type='button';
    manage.onclick=e=>{hide();cell.manage(e)};
    tip.append(manage);
+  }
+  if(pin)for(const button of tip.querySelectorAll('button')){
+   const action=button.onclick;
+   button.onclick=e=>{if(button.isConnected&&(armed||!e?.detail))action(e)};
   }
   host.append(tip);tip.hidden=false;tip.scrollTop=0;
   const pos=place(cell.getBoundingClientRect(),tip.offsetWidth,tip.offsetHeight,window.innerWidth,window.innerHeight);

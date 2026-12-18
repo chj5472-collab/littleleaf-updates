@@ -103,6 +103,9 @@ window.LeafGearUI=(()=>{
    else if(typeof drawCharacterFront==='function')drawCharacterFront(cv.getContext('2d'),130,224,1.23);
   };
   draw();
+  if(look?.first&&!look.portrait)look.first.then(()=>{
+   if(cv.isConnected&&currentLook()&&look.portrait)draw();
+  });
   if(look?.ready&&!look.clips.idle)look.ready.then(()=>{
    if(cv.isConnected&&currentLook()){
     draw();
