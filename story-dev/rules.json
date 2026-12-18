@@ -409,8 +409,8 @@
   ],
   [
     "game.js",
-    "drawMapDecorations();drawSteamWalker();",
-    "drawMapDecorations();if(currentMap.storyId==='cave'&&!currentMap.leafField?.effects(ctx,mobs,GROUND,cam,W,performance.now()*.001))StoryCrystal.draw();drawSteamWalker();"
+    "drawWorldTreeFront();",
+    "if(currentMap.storyId==='cave'&&!currentMap.leafField?.effects(ctx,mobs,GROUND,cam,W,performance.now()*.001))StoryCrystal.draw();drawWorldTreeFront();"
   ],
   [
     "index.html",
@@ -420,7 +420,7 @@
   [
     "game.js",
     "if(drawStarterSlime(m)){drawFireballBurn(m);drawMobHealth(m);return;}",
-    "if(drawStarterSlime(m)){drawFireballBurn(m);drawMobHealth(m,m.storyBoss&&currentMap.storyId==='cave'?118:82);return;}"
+    "if(drawStarterSlime(m)){drawFireballBurn(m);if(m.storyBoss&&currentMap.storyId==='cave')drawAtFieldScale(m.x,m.y,currentMap.leafField?.bodyScale||1,()=>drawMobHealth(m,112));else drawMobHealth(m);return;}"
   ],
   [
     "game.js",

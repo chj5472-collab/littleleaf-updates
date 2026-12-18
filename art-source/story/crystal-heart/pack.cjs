@@ -1,6 +1,6 @@
 'use strict';
 // Node + sharp 0.35.6. Original handpicked cells, including the separate shards.
-// Both 4x4 sources feed one atlas. The fixed foot is (72,128), even in a squash.
+// Both 4x4 sources feed one atlas. The fixed foot is (112,208), even in a squash.
 const fs=require('node:fs'),path=require('node:path'),sharp=require('sharp');
 const out=path.resolve(__dirname,'../../../story-dev/dist/assets/story/crystal-heart');
 const body=[
@@ -20,20 +20,24 @@ const spells=[
 ];
 async function atlas(name,rects){
  const layers=[];
+ const boss=name==='boss',cell=boss?224:144,foot=boss?208:128;
  for(const [i,[left,top,width,height]] of rects.entries()){
-  const unit=name==='boss'?.357:i<4?.37:i<8?.275:.19;
-  const w=Math.round(width*unit),h=Math.round(height*unit);
-  const src=name==='boss'?(i>=16?'cast':'body'):'spells';
+  // Double the original rounded pose sizes, sampling the PNG directly.
+  const unit=boss?.357:i<4?.37:i<8?.275:.19;
+  const size=n=>Math.round(n*unit)*(boss?2:1);
+  const w=size(width),h=size(height);
+  const src=boss?(i>=16?'cast':'body'):'spells';
   const pixels=await sharp(path.join(__dirname,src+'.png')).extract({left,top,width,height})
    .resize(w,h,{fit:'fill'}).ensureAlpha().raw().toBuffer();
   for(let n=3;n<pixels.length;n+=4){
    if(pixels[n]<40)pixels[n]=0;
    if(pixels[n]>229)pixels[n]=255;
   }
-  const y=name==='boss'?(i>=30?87-Math.round(h/2):128-h):i>=8?72-Math.round(h/2):128-h;
-  layers.push({input:pixels,raw:{width:w,height:h,channels:4},left:i%4*144+72-Math.round(w/2),top:Math.floor(i/4)*144+y});
+  const y=i>=(boss?30:8)?(boss?126:72)-Math.round(h/2):foot-h;
+  if(w>=cell-1||y<1||y+h>=cell)throw Error(name+' cell overflow '+i);
+  layers.push({input:pixels,raw:{width:w,height:h,channels:4},left:i%4*cell+cell/2-Math.round(w/2),top:Math.floor(i/4)*cell+y});
  }
- await sharp({create:{width:576,height:144*rects.length/4,channels:4,background:'#00000000'}})
+ await sharp({create:{width:cell*4,height:cell*rects.length/4,channels:4,background:'#00000000'}})
   .composite(layers).webp({lossless:true,effort:6}).toFile(path.join(out,name+'.webp'));
 }
 fs.mkdirSync(out,{recursive:true});
