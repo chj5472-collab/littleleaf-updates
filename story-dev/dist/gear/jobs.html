@@ -18,7 +18,7 @@
  <div class="choices">
   <label>무기<select id="kit"></select></label>
   <label>동작<select id="motion"></select></label>
-  <label id="warrior-menu">전사 외형
+  <label id="warrior-menu"><span id="parts-title">전사 외형</span>
    <select id="warrior-view">
     <option value="original">원본</option>
     <option value="joined">분리 후 재합성</option>
@@ -36,6 +36,10 @@
      <option value="gloves">장갑 · 손목</option>
      <option value="boots">신발</option>
      <option value="body">얼굴 · 피부</option>
+     <option value="cape">어깨 망토</option>
+     <option value="fingers">손 · 손가락</option>
+     <option value="belt">허리띠 · 주머니</option>
+     <option value="effect">시전 효과</option>
     </optgroup>
    </select>
   </label>
@@ -61,7 +65,9 @@
 <script src="../fighter-hand-frames.js"></script>
 <script src="job-sheets.js"></script>
 <script src="job-layers.js"></script>
+<script src="job-parts.js"></script>
 <script src="warrior.js"></script>
+<script src="mage.js"></script>
 <script src="job-viewer.js"></script>
 </body>
 </html>

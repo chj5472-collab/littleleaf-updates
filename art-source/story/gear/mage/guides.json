@@ -1,0 +1,906 @@
+{
+ "assets/mage/female-distanceStaff-basic.webp": {
+  "sha256": "4ed054718f6f5356c3b6d254129241568a92dc2ca0541c3f1c380e3aba462d03",
+  "frames": [
+   "64956810/6548",
+   "61966810/6548",
+   "75897509/7543",
+   "65947209/6848"
+  ]
+ },
+ "assets/mage/female-distanceStaff-front.webp": {
+  "sha256": "8090840a9d432486874b591f5f165db18a0b4e68a681434b62ce6774450b026e",
+  "frames": [
+   "34963109/33486263"
+  ]
+ },
+ "assets/mage/female-distanceStaff-frostNova.webp": {
+  "sha256": "04ca0fd0b77a8621ab2a953d3279361ad13d3a1f4c9d5a53e6dcc583d28257d6",
+  "frames": [
+   "70936910/69546944",
+   "77826510/68357148",
+   "76746007/65316945",
+   "75937512/74557442",
+   "80918012/79557942",
+   "73907317/73557343"
+  ]
+ },
+ "assets/mage/female-distanceStaff-idle.webp": {
+  "sha256": "0cd29257751eaa53cd455b189b15909866782c023283131ee1b934347f757a39",
+  "frames": [
+   "70966910/6951",
+   "51607810/5842",
+   "-/6150",
+   "-/5250",
+   "-/5450",
+   "54766610/6247",
+   "74967616/7555",
+   "72967315/7152"
+  ]
+ },
+ "assets/mage/female-distanceStaff-jump.webp": {
+  "sha256": "d07b75fd608cea0a1078e625e30f3cd398f8b66870318e2f9349cc4f42fdc27a",
+  "frames": [
+   "69957209/6958",
+   "66957209/6851",
+   "70957309/7053",
+   "69957510/7358"
+  ]
+ },
+ "assets/mage/female-distanceStaff-magicBolt.webp": {
+  "sha256": "6483ed7e167958ecb4e31adac354e74be591fc2b9e3ec54420ffac621fc7271c",
+  "frames": [
+   "67946910/6649",
+   "25817513/5644",
+   "16639118/5940",
+   "67956810/6649"
+  ]
+ },
+ "assets/mage/female-distanceStaff-meteor.webp": {
+  "sha256": "d0c882b07b30f6d376adddc35443d4445ec60b56512779f46c7c6879ee9cab96",
+  "frames": [
+   "67956810/6649",
+   "50657708/6239",
+   "35438933/5140",
+   "20358279/5460",
+   "18368180/5260",
+   "48927510/6250"
+  ]
+ },
+ "assets/mage/female-distanceStaff-punch.webp": {
+  "sha256": "112bf3866049a9de9c759d3424efe68accc6c18596407f3eed675cb39ae76703",
+  "frames": [
+   "64956810/65557546",
+   "62956810/64557740",
+   "57956210/57558039",
+   "64956810/65557546"
+  ]
+ },
+ "assets/mage/female-distanceStaff-rock.webp": {
+  "sha256": "c00fffe0386ee09939c2f54c63ff699db9acac4e8acbf083af38c10e508bfaf6",
+  "frames": [
+   "59946210/58557646",
+   "61956510/62557533",
+   "57946210/57558036",
+   "57976510/61567458"
+  ]
+ },
+ "assets/mage/female-distanceStaff-side.webp": {
+  "sha256": "9ed20c4d324c25b7403492a60994021852dd5299462c4f4f2728a98447329bb7",
+  "frames": [
+   "63956809/6549"
+  ]
+ },
+ "assets/mage/female-distanceStaff-walk.webp": {
+  "sha256": "51d2e59f971e25023cf788b3bd6dadc3bd0fc13e64dea173e0a14c72ca779e5e",
+  "frames": [
+   "64956909/6549",
+   "64956809/6649",
+   "65956809/6549",
+   "64956810/6649"
+  ]
+ },
+ "assets/mage/female-orb-basic.webp": {
+  "sha256": "d19de96ec9a9e436fd881012eee44030cbf8863c47e9cd57785d4a1510a417fa",
+  "frames": [
+   "7331/6945",
+   "8029/3453",
+   "9128/72383852",
+   "8419/94352950",
+   "9229/70352252",
+   "9127/3944"
+  ]
+ },
+ "assets/mage/female-orb-forwardCast.webp": {
+  "sha256": "61ac0b2ae60309d4dd018f9b290e8615283981044943296e60bf1365e8d7dca5",
+  "frames": [
+   "7149/6958",
+   "7338/6945",
+   "7836/6736",
+   "7936/6736",
+   "8036/6736",
+   "8236/6736"
+  ]
+ },
+ "assets/mage/female-orb-front.webp": {
+  "sha256": "1dec3cb71ef1b03d338515975cfab9801135a7aa200461aab930f1491fb32434",
+  "frames": [
+   "2432/24477459"
+  ]
+ },
+ "assets/mage/female-orb-frostNova.webp": {
+  "sha256": "21d972fad3fdf67e78312eecd71826294cfbefffa38a6319e21ee189ebb553b2",
+  "frames": [
+   "7242/7054",
+   "7236/6947",
+   "7316/7027",
+   "7306/7020",
+   "6906/6925",
+   "7107/7019"
+  ]
+ },
+ "assets/mage/female-orb-idle.webp": {
+  "sha256": "5c0031c50f4a75c162627c7d92f379b3ab61d4afffa86b99861c219a382421c2",
+  "frames": [
+   "7232/6945",
+   "7067/6649",
+   "3764/7049",
+   "3032/7049",
+   "4306/6654",
+   "7009/6350",
+   "6836/6650",
+   "7032/6945"
+  ]
+ },
+ "assets/mage/female-orb-jump.webp": {
+  "sha256": "c90d7ee77371aaf23169e246e33e8ae1e8429623dcee874290a2490b35be5199",
+  "frames": [
+   "8637/84535472",
+   "8232/79456364",
+   "8932/86446566",
+   "8133/79496969"
+  ]
+ },
+ "assets/mage/female-orb-meteor.webp": {
+  "sha256": "4ea10b41b4b2b8303963b6450b1da7de54a556ec7afcd1580d519c94d2215a1a",
+  "frames": [
+   "6607/66203976",
+   "6707/7024",
+   "7608/7633",
+   "8236/6249",
+   "8059/6156",
+   "7984/6059"
+  ]
+ },
+ "assets/mage/female-orb-punch.webp": {
+  "sha256": "ea7042fd5de3442368370a241c819d789d64c0cbbacdd9684738c0de88b0db00",
+  "frames": [
+   "7832/77475255",
+   "7331/75455255",
+   "7231/8550",
+   "7732/76495355"
+  ]
+ },
+ "assets/mage/female-orb-rock.webp": {
+  "sha256": "9438107ea934c4d4db6305c45da66eecedbae29527124df38d5cc11c9d203ab5",
+  "frames": [
+   "8032/80472469",
+   "8031/79453235",
+   "7433/8146",
+   "7733/8048"
+  ]
+ },
+ "assets/mage/female-orb-side.webp": {
+  "sha256": "60861e04dea5318271b120cdc220a7dd823911cb0e1fb8f3b42d3f7c849b3897",
+  "frames": [
+   "7232/6945"
+  ]
+ },
+ "assets/mage/female-orb-walk.webp": {
+  "sha256": "e3ff3683c3b612535ff4b242e1c519fc9449b74015bfc8acc22bd4e423887694",
+  "frames": [
+   "7633/7648",
+   "7533/7648",
+   "7733/7648",
+   "7633/7648"
+  ]
+ },
+ "assets/mage/female-spellbook-basic.webp": {
+  "sha256": "4e69b3695c71ef4d0c35d547952cc15a3e32cd3f71c297eefde574d0449176be",
+  "frames": [
+   "56208443/6546",
+   "57198342/6545",
+   "57168343/6445",
+   "56208443/6445"
+  ]
+ },
+ "assets/mage/female-spellbook-front.webp": {
+  "sha256": "86ab9c46586b13d981fb984fa104e52f05488c877c89bcba5136058e2c39fcae",
+  "frames": [
+   "12214242/32477961"
+  ]
+ },
+ "assets/mage/female-spellbook-frostNova.webp": {
+  "sha256": "19e24aac1f87f2382b4ed4250659a887284064dad4e419fd09956b62b3834cbd",
+  "frames": [
+   "-/6945",
+   "55258343/6843",
+   "55308246/7145",
+   "53308146/6548"
+  ]
+ },
+ "assets/mage/female-spellbook-idle.webp": {
+  "sha256": "63d339f651ccd52d484cb9021d1b88fccbc749c3a1066567cf44826b218f4356",
+  "frames": [
+   "57208442/6448",
+   "55818699/46585561",
+   "66819899/6285",
+   "55438058/59565439",
+   "53428057/59566546",
+   "53428057/62566131",
+   "52428057/59566446",
+   "58208442/6446"
+  ]
+ },
+ "assets/mage/female-spellbook-jump.webp": {
+  "sha256": "36426adb9b661942e4adcb4a15000973b1e37451ab6d63a7956c27606e630859",
+  "frames": [
+   "60209043/65472263",
+   "60218841/64433460",
+   "63209143/70492563",
+   "61219143/65482563"
+  ]
+ },
+ "assets/mage/female-spellbook-magicBolt.webp": {
+  "sha256": "1c708f8e4237f0b09539866b29defeb01c7c94dba62c06e20930df9f11c70cf7",
+  "frames": [
+   "57218542/6247",
+   "66219545/5547",
+   "70219642/6032",
+   "60208642/5746"
+  ]
+ },
+ "assets/mage/female-spellbook-meteor.webp": {
+  "sha256": "c42165cfc31b85a9b7bfccd552612c83471d390be285b9beaa8d6c3a67196cd1",
+  "frames": [
+   "61028323/6609",
+   "64158630/6714",
+   "66218737/6923",
+   "60408054/6734",
+   "56608080/6755"
+  ]
+ },
+ "assets/mage/female-spellbook-punch.webp": {
+  "sha256": "dbf1e40ddfdc09fb5661a0608ab3d56f4eed74fe0b1f04cfc0932714c3f76586",
+  "frames": [
+   "58308753/65464963",
+   "59308853/64474658",
+   "62409261/78306360",
+   "59308754/46576461"
+  ]
+ },
+ "assets/mage/female-spellbook-rock.webp": {
+  "sha256": "bf8cc6caf82c82060835f47d87c7fa483d0a69061e2bcdb3a091329d805e26eb",
+  "frames": [
+   "60308854/54566459",
+   "61308854/64471625",
+   "64419259/78276561",
+   "60309152/38656657"
+  ]
+ },
+ "assets/mage/female-spellbook-side.webp": {
+  "sha256": "1a93c9ebf448d8ea4ae8484352e2e7b4fdcaf8a1a76396380617407c561ca399",
+  "frames": [
+   "57208442/6147"
+  ]
+ },
+ "assets/mage/female-spellbook-walk.webp": {
+  "sha256": "c026131ca8074eafcd9af768269d4479ca001bc6c3453a49eac71d8500450e00",
+  "frames": [
+   "57208442/6247",
+   "57208542/62475162",
+   "56208442/6547",
+   "56208642/65474962"
+  ]
+ },
+ "assets/mage/female-staff-basic.webp": {
+  "sha256": "955dbe26c0c95202f946615517f1e6b5cb78faf23ef58342cc7326bc8f3c4b0d",
+  "frames": [
+   "62706731/6548",
+   "60706531/6348",
+   "58657331/6745",
+   "61706831/6448"
+  ]
+ },
+ "assets/mage/female-staff-front.webp": {
+  "sha256": "857cfeb31d25ee49dd4cdffcfb6890e6432b50b3003b181b15bd5388be6edb61",
+  "frames": [
+   "30702831/30486659"
+  ]
+ },
+ "assets/mage/female-staff-frostNova.webp": {
+  "sha256": "0b68cb261ce950a7a0b90d051ecdb8f97dfbe6b22cc1fa9b6c4e946a00999eb1",
+  "frames": [
+   "60706931/6548",
+   "57667234/63517359",
+   "67367307/69257354",
+   "57437205/65207353",
+   "60706931/6548"
+  ]
+ },
+ "assets/mage/female-staff-idle.webp": {
+  "sha256": "7d8f23e31196a3670af36b69999f857d43045561ad3d51910d6b0ee6355570c6",
+  "frames": [
+   "63736733/6548",
+   "66707230/6549",
+   "74557522/6249",
+   "72527617/6049",
+   "72567425/6249",
+   "63707033/6649"
+  ]
+ },
+ "assets/mage/female-staff-jump.webp": {
+  "sha256": "c81479a652f3854a2c8ba386093395e4c0b3d5e372aa7e49bf50a57582586e5f",
+  "frames": [
+   "63687235/6554",
+   "64667941/6661",
+   "67687636/6954",
+   "65688041/6762"
+  ]
+ },
+ "assets/mage/female-staff-magicBolt.webp": {
+  "sha256": "4ca6d37fdcab4c8fa4ef8ae42c7a4e95c906cde56fc9d8ee83ea57e6a6308122",
+  "frames": [
+   "62766931/6748",
+   "44677228/56507753",
+   "67419338/69401648",
+   "47627425/60457753"
+  ]
+ },
+ "assets/mage/female-staff-punch.webp": {
+  "sha256": "53ea99e7f6981ee6ff6e6d349b2fd0786e2b9ce3ce59caa8bf372106f161d13a",
+  "frames": [
+   "68777534/61517354",
+   "66767634/56507354",
+   "43685136/45558036",
+   "63807635/6954"
+  ]
+ },
+ "assets/mage/female-staff-rock.webp": {
+  "sha256": "b91ba6a426944d446a8b930bd794d97513e76d005a2f6fb83e05220e9027ad79",
+  "frames": [
+   "63757233/66522727",
+   "67787827/73452627",
+   "37704834/40548132",
+   "42705634/48537854"
+  ]
+ },
+ "assets/mage/female-staff-side.webp": {
+  "sha256": "f8e1ddea8c7d0b8ceccec7d306786eb6f4af446f440075a35c7f1f646510c6fe",
+  "frames": [
+   "60706831/6547"
+  ]
+ },
+ "assets/mage/female-staff-walk.webp": {
+  "sha256": "5864df10a6960981d1510516cef569ed5bb879ffa7a4e4b7387e8329ab6b342c",
+  "frames": [
+   "57706632/6149",
+   "59737132/6448",
+   "57727131/6449",
+   "57737133/6551"
+  ]
+ },
+ "assets/mage/female-unequipped-basic.webp": {
+  "sha256": "97dc5e714bc5d2f92886ffe3646aaf967e3ff8e74fff84e4cf5ba4979b903ff7",
+  "frames": [
+   "-/5356",
+   "-/6541",
+   "-/7333",
+   "-/6136"
+  ]
+ },
+ "assets/mage/female-unequipped-front.webp": {
+  "sha256": "49aac8ed95e177ba77b309b348eb46770d667ecdfa6faf651e60e69114ac6d08",
+  "frames": [
+   "-/35586558"
+  ]
+ },
+ "assets/mage/female-unequipped-jump.webp": {
+  "sha256": "bfb848abc5ab1890edc06b5c3475624690eb5266e5d88c3e1bd2d24c19dfdb29",
+  "frames": [
+   "-/3476",
+   "-/50566656",
+   "-/45587558",
+   "-/45706866"
+  ]
+ },
+ "assets/mage/female-unequipped-punch.webp": {
+  "sha256": "b3e08e19adc962c8d626cf638077d927c11fa0e6e798ba1b953b0ced75ae1dbb",
+  "frames": [
+   "-/52566942",
+   "-/50567448",
+   "-/7739",
+   "-/52567142"
+  ]
+ },
+ "assets/mage/female-unequipped-rock.webp": {
+  "sha256": "a95d7eb9b32dbd2578cfcee562d0b6767805607314d9d203abb0d641ef3b15ee",
+  "frames": [
+   "-/48567551",
+   "-/35477354",
+   "-/7740",
+   "-/46567457"
+  ]
+ },
+ "assets/mage/female-unequipped-side.webp": {
+  "sha256": "77a24381429263b58d1f4e75b2e2ece786f4fba7a86eb8012ab7a53302c5cd4b",
+  "frames": [
+   "-/5356"
+  ]
+ },
+ "assets/mage/female-unequipped-walk.webp": {
+  "sha256": "dce4c9f12492b547c1235dc98b176080bc71b96bdebbf834e11898be5bdc4069",
+  "frames": [
+   "-/4259",
+   "-/4957",
+   "-/5258",
+   "-/6053",
+   "-/6646",
+   "-/6751",
+   "-/5355",
+   "-/5557"
+  ]
+ },
+ "assets/mage/male-distanceStaff-basic.webp": {
+  "sha256": "9677f7a22a96753d1f6b6638c7a5dcb5042fb948677879a1b7faa5510397a4d3",
+  "frames": [
+   "60966311/6149",
+   "57976512/6149",
+   "72897409/7244",
+   "61956810/6449"
+  ]
+ },
+ "assets/mage/male-distanceStaff-front.webp": {
+  "sha256": "8f7275174d478a4cbd159e7f2a8a736a559a031e8cf15bdfcf5e381fa2f224ec",
+  "frames": [
+   "36963409/35487063"
+  ]
+ },
+ "assets/mage/male-distanceStaff-frostNova.webp": {
+  "sha256": "1d021ee833fab335ddb522a2a38e18f868177ad9a96bf1c5e1c4b29b7044cca0",
+  "frames": [
+   "65956610/64556545",
+   "74806310/65346848",
+   "74735706/63316744",
+   "75947512/74557543",
+   "80918112/79557943",
+   "66906618/65596447"
+  ]
+ },
+ "assets/mage/male-distanceStaff-idle.webp": {
+  "sha256": "716a7cb2534de5fc99375ec40e7147a90911323b3505f4c9096dabe936a0d1ff",
+  "frames": [
+   "65956510/6552",
+   "47677214/5844",
+   "-/5853",
+   "-/4953",
+   "-/5353",
+   "52787011/6146",
+   "71997120/7157",
+   "65986620/6456"
+  ]
+ },
+ "assets/mage/male-distanceStaff-jump.webp": {
+  "sha256": "e7f8dff5e1d40a1ae69f9b03b8b4ad2d3b0a683ad26851352d5d2992d88722bc",
+  "frames": [
+   "65957514/6759",
+   "64967312/6652",
+   "69957411/6850",
+   "68967411/6961"
+  ]
+ },
+ "assets/mage/male-distanceStaff-magicBolt.webp": {
+  "sha256": "c8286e0c43d629dfd8e2068acd6217a71f046a8d8aaebd4850a9d4041602e8d2",
+  "frames": [
+   "61946411/6149",
+   "24807016/5146",
+   "12678521/5540",
+   "60966410/6249"
+  ]
+ },
+ "assets/mage/male-distanceStaff-meteor.webp": {
+  "sha256": "c6fdbd01470a68a48eb0d6c7bd3280fcb8ca99623250d7c6bc7557ff93bc0423",
+  "frames": [
+   "59956614/6154",
+   "46687308/5939",
+   "33508839/5046",
+   "20438586/5459",
+   "16448987/4962",
+   "45907012/5654"
+  ]
+ },
+ "assets/mage/male-distanceStaff-punch.webp": {
+  "sha256": "bc8ebe73c8470e42821599dcede2bc3f46f4bdd8657098ce0ea83671f84865c0",
+  "frames": [
+   "55956410/57496847",
+   "52966110/57587142",
+   "47965610/50587641",
+   "55956410/57596947"
+  ]
+ },
+ "assets/mage/male-distanceStaff-rock.webp": {
+  "sha256": "cbbb14bd55f9243cceae976655bdaaa24a6a1218be31f1d6892b0ec10f30d75e",
+  "frames": [
+   "48965710/53597449",
+   "49965910/54597133",
+   "48955610/50587437",
+   "49965910/52587160"
+  ]
+ },
+ "assets/mage/male-distanceStaff-side.webp": {
+  "sha256": "e14bef6c1489fe9111c1cf14caab5f61e49983b1f682c8f0be7ff6a34008dc45",
+  "frames": [
+   "57956510/6049"
+  ]
+ },
+ "assets/mage/male-distanceStaff-walk.webp": {
+  "sha256": "ad2e00032800703f49d97308caa3f05c18e7a0ac2b42d86d6d4f2f87a3ac9093",
+  "frames": [
+   "60966710/6449",
+   "60966610/6249",
+   "60966610/6249",
+   "60966510/6049"
+  ]
+ },
+ "assets/mage/male-orb-basic.webp": {
+  "sha256": "af9545941f01ee28a4c3109f5fecd62a088c207cdb2ceb79058bce6282bbb199",
+  "frames": [
+   "6633/6146",
+   "7930/2852",
+   "8930/7138",
+   "8521/95333251",
+   "9229/7336",
+   "9028/4046"
+  ]
+ },
+ "assets/mage/male-orb-forwardCast.webp": {
+  "sha256": "67d7897de5690f780077bc2fcbd02bfe83e89c500e0a86385c6b29d6a6d1c018",
+  "frames": [
+   "6553/6262",
+   "6641/6448",
+   "7239/6239",
+   "7439/6339",
+   "7539/6139",
+   "7639/6039"
+  ]
+ },
+ "assets/mage/male-orb-front.webp": {
+  "sha256": "6d261fd3ffde45939634e199a9591411400413a76af42e3ae700d1222944f5b2",
+  "frames": [
+   "2835/29507462"
+  ]
+ },
+ "assets/mage/male-orb-frostNova.webp": {
+  "sha256": "af1e197b624376269812eaa1c9865e93700836b3709a3de171e2f3aa26015458",
+  "frames": [
+   "6745/6654",
+   "6637/6548",
+   "6719/6429",
+   "6710/6622",
+   "6506/6625",
+   "6508/6622"
+  ]
+ },
+ "assets/mage/male-orb-idle.webp": {
+  "sha256": "031be6cb0cb628116a1d3f0dab33842cd2bbe421065f36e630aab977fd626469",
+  "frames": [
+   "6636/6448",
+   "6468/6151",
+   "3565/6551",
+   "3136/6652",
+   "4106/6553",
+   "7009/6351",
+   "6640/6450",
+   "6636/6448"
+  ]
+ },
+ "assets/mage/male-orb-jump.webp": {
+  "sha256": "5058418a9ccdf92795746088fa3ea96e16a6220e93bb5c17f8742d61100ed2a5",
+  "frames": [
+   "7939/78524876",
+   "7732/74445865",
+   "8132/80486572",
+   "7435/73504475"
+  ]
+ },
+ "assets/mage/male-orb-meteor.webp": {
+  "sha256": "fda8d544a460bfaa6bdb0cca4f48989ac42953e750bb8b30064ca6007988772b",
+  "frames": [
+   "6307/62193877",
+   "6306/65233878",
+   "7108/70333172",
+   "7838/6156",
+   "7759/5960",
+   "7684/5764"
+  ]
+ },
+ "assets/mage/male-orb-punch.webp": {
+  "sha256": "1396cee92f3c3685d4ce0f0181b2f271d111b6143919e691710da547f119e551",
+  "frames": [
+   "7033/70454357",
+   "6533/72453958",
+   "6533/79474255",
+   "7031/68454557"
+  ]
+ },
+ "assets/mage/male-orb-rock.webp": {
+  "sha256": "a183d25054c59f08591cf067a83fd844db257d571dca3407bfcc82e5ed9499f8",
+  "frames": [
+   "7833/76472166",
+   "7231/75453435",
+   "6933/7847",
+   "7033/7548"
+  ]
+ },
+ "assets/mage/male-orb-side.webp": {
+  "sha256": "b95d5ffabf701fd20feba69f1a964a805aafd2f6686cca81e12e2f1363809dc8",
+  "frames": [
+   "6735/6349"
+  ]
+ },
+ "assets/mage/male-orb-walk.webp": {
+  "sha256": "947cd0be4d09b359e6c5ef406fbbe1a9fd25e88c497e0030b2385522ed738c4e",
+  "frames": [
+   "7534/73493063",
+   "7134/69482863",
+   "7434/73492863",
+   "7034/70483063"
+  ]
+ },
+ "assets/mage/male-spellbook-basic.webp": {
+  "sha256": "0381ac1cb25a7a47242f1a9bcfc4d84a6ff41dddcde16a0f9e15fd3cce18f998",
+  "frames": [
+   "51247748/6050",
+   "51227748/6049",
+   "51227748/6049",
+   "51247848/6049"
+  ]
+ },
+ "assets/mage/male-spellbook-front.webp": {
+  "sha256": "4fe81adc1052bc635c93b2cce48c60892dce5a76aaed48c1811acec256567c18",
+  "frames": [
+   "16244546/35507962"
+  ]
+ },
+ "assets/mage/male-spellbook-frostNova.webp": {
+  "sha256": "bc6b6d9ff8a054ff2da78dae3e0250d357e9f8991e3277fd516a35c326102bc8",
+  "frames": [
+   "-/6747",
+   "50287945/6346",
+   "50327846/6747",
+   "48307649/6349"
+  ]
+ },
+ "assets/mage/male-spellbook-idle.webp": {
+  "sha256": "a1cd33f13affa0a327136e9469c52ef4bcac4551608c1016e734d7c7fd690943",
+  "frames": [
+   "52227944/5850",
+   "53818399/44605462",
+   "63829698/6085",
+   "48477363/56596141",
+   "50457162/53595948",
+   "50467562/57586139",
+   "51487361/54595948",
+   "52228046/5750"
+  ]
+ },
+ "assets/mage/male-spellbook-jump.webp": {
+  "sha256": "16a696df18e1c88dabf36da700e12cf4a96a596786bbc77be8b72e10277733f0",
+  "frames": [
+   "58258651/64562263",
+   "57228345/63502562",
+   "60258649/65552163",
+   "59268951/65561963"
+  ]
+ },
+ "assets/mage/male-spellbook-magicBolt.webp": {
+  "sha256": "1776cf91b6ce9656731f9a41b320d3bdc874b4bb3280b7670353e430bb9b06ec",
+  "frames": [
+   "50277848/57513567",
+   "60308850/45512568",
+   "63288750/55372468",
+   "54268148/51512967"
+  ]
+ },
+ "assets/mage/male-spellbook-meteor.webp": {
+  "sha256": "ca4b4579b5a4fa44eba7e69e69b9b4c13531657a89361bc5c6f01cf1afa87a8f",
+  "frames": [
+   "54057726/6009",
+   "56168333/6318",
+   "58238140/6526",
+   "58367754/6336",
+   "54607781/6459"
+  ]
+ },
+ "assets/mage/male-spellbook-punch.webp": {
+  "sha256": "a8d6292038a45c301bae3e2349d99a3a288ff228ea2b98b708cf5bd45ca5a435",
+  "frames": [
+   "54348257/59594167",
+   "53348358/56583155",
+   "60428862/75356561",
+   "54348357/39575762"
+  ]
+ },
+ "assets/mage/male-spellbook-rock.webp": {
+  "sha256": "62b232136b28e6004ec968c856ffd7d5210e1a2205aa8b8e510211e1e3a34239",
+  "frames": [
+   "54328357/48545961",
+   "59358657/63591732",
+   "60419063/75295864",
+   "57388658/25646560"
+  ]
+ },
+ "assets/mage/male-spellbook-side.webp": {
+  "sha256": "cf86b865517edc95477728524ece497932bbbb2ece030260628d26d8cbc37217",
+  "frames": [
+   "52247845/5849"
+  ]
+ },
+ "assets/mage/male-spellbook-walk.webp": {
+  "sha256": "09ca52c03b51f286e46b2762811263886c1907e82e811ce2bb9aa2792646b5a7",
+  "frames": [
+   "55258046/60502464",
+   "52268146/58503467",
+   "55268146/6049",
+   "52267946/56514465"
+  ]
+ },
+ "assets/mage/male-staff-basic.webp": {
+  "sha256": "21031a8ba45ea688889d50d0bdb95c64384bcbf2e5276d2cd6b3c9da348d7701",
+  "frames": [
+   "57656335/6151",
+   "56686335/6051",
+   "55656935/6249",
+   "57656335/6151"
+  ]
+ },
+ "assets/mage/male-staff-front.webp": {
+  "sha256": "0940521403ce19b602164c926c9bf323f67f17127b81dd81890be30109073bd7",
+  "frames": [
+   "33653335/33506560"
+  ]
+ },
+ "assets/mage/male-staff-frostNova.webp": {
+  "sha256": "0e53533bdabf3f19a9d000b9c265ef72dd7273bc77b21a67ae2016cdb093a2de",
+  "frames": [
+   "57656435/6151",
+   "54666538/58556563",
+   "59476815/65326758",
+   "47467005/63227055",
+   "58666536/6152"
+  ]
+ },
+ "assets/mage/male-staff-idle.webp": {
+  "sha256": "6ac17e4b73663768d89f390faab060c17e027b940ec194f99d07f96c0669fb83",
+  "frames": [
+   "56656436/6051",
+   "61656733/6051",
+   "68577026/5851",
+   "65556922/5651",
+   "66596826/5751",
+   "56686536/6051"
+  ]
+ },
+ "assets/mage/male-staff-jump.webp": {
+  "sha256": "7f9da4b7b775ab92ff9cfd6cf83a1ac12bd0a74a8aa27a34eaff44597bc77cfe",
+  "frames": [
+   "59676741/6159",
+   "52686847/5465",
+   "54687043/56617561",
+   "52697649/5569"
+  ]
+ },
+ "assets/mage/male-staff-magicBolt.webp": {
+  "sha256": "e569bc74d01e5ee5c73451649d51f19d4a785a7cd01426fe99de12fd41809ec2",
+  "frames": [
+   "61666334/6250",
+   "41676632/50507157",
+   "67419541/69411349",
+   "41676828/54486855"
+  ]
+ },
+ "assets/mage/male-staff-punch.webp": {
+  "sha256": "3644af74e6754da7643c044c45bcf22efc902465e6140620aaec0d2016e0dba8",
+  "frames": [
+   "61777138/50556957",
+   "59767138/50546756",
+   "41675139/45588040",
+   "60767038/53536556"
+  ]
+ },
+ "assets/mage/male-staff-rock.webp": {
+  "sha256": "a55ec5c38eea8b3d138de6189d3748068f1d4765164b27022fa84bdb87fad7bc",
+  "frames": [
+   "64716838/64562835",
+   "66717434/68523035",
+   "32714640/36567837",
+   "39705438/46557559"
+  ]
+ },
+ "assets/mage/male-staff-side.webp": {
+  "sha256": "664394f0d4f76de651b200a1f2b8651d13942aaee7d1d72837006e44449959e0",
+  "frames": [
+   "55656534/6050"
+  ]
+ },
+ "assets/mage/male-staff-walk.webp": {
+  "sha256": "824b1975a0373f0df3cd373a74a2b2418bc72eff20cd63ac5bd5af2ffd26fd71",
+  "frames": [
+   "53666538/5955",
+   "54666538/5955",
+   "53666839/6055",
+   "53666538/5955"
+  ]
+ },
+ "assets/mage/male-unequipped-basic.webp": {
+  "sha256": "68eef10ba264d35447639ca71fffa8a1d7c1be84d0b3e1cdf99f9b7aab8a75b1",
+  "frames": [
+   "-/4562",
+   "-/6439",
+   "-/7139",
+   "-/6143"
+  ]
+ },
+ "assets/mage/male-unequipped-front.webp": {
+  "sha256": "2780e606b201d78192878eaab72e78368633c780f25f27728ac461862cbfb13a",
+  "frames": [
+   "-/36646264"
+  ]
+ },
+ "assets/mage/male-unequipped-jump.webp": {
+  "sha256": "e00f828f426fe43b83b7384360a8b15272fc79038308270d8694ac212eb45ee2",
+  "frames": [
+   "-/3274",
+   "-/53596162",
+   "-/52647760",
+   "-/43706867"
+  ]
+ },
+ "assets/mage/male-unequipped-punch.webp": {
+  "sha256": "06a1121eb278eb4210c4348dc2289400cbcdcef111103b8c0570dc4ef234aa91",
+  "frames": [
+   "-/47626746",
+   "-/46626655",
+   "-/78606446",
+   "-/47626648"
+  ]
+ },
+ "assets/mage/male-unequipped-rock.webp": {
+  "sha256": "1715a28ccb65407bae491adf206e5b5578324897d36a24cad900e2197cd6d661",
+  "frames": [
+   "-/44647352",
+   "-/30476956",
+   "-/7544",
+   "-/45647256"
+  ]
+ },
+ "assets/mage/male-unequipped-side.webp": {
+  "sha256": "374f78b34d6dbf64d238c247948f6fe026fab76e82d53c97d7a0ab14f1875411",
+  "frames": [
+   "-/4661"
+  ]
+ },
+ "assets/mage/male-unequipped-walk.webp": {
+  "sha256": "3e2336361be43dbbd1a8358262c1685da58b4df9b01162080a7d13533a0d6700",
+  "frames": [
+   "-/4264",
+   "-/4462",
+   "-/5061",
+   "-/5761",
+   "-/6652",
+   "-/6453",
+   "-/5159",
+   "-/5363"
+  ]
+ }
+}

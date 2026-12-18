@@ -1,12 +1,16 @@
 'use strict';
-// Only replace the display copy returned to the native first-job warrior renderer.
+// Keep one wardrobe cache for the active first job. Never intercept projectiles or spell art.
 // The equipment, animation clocks, attack trails and canvas transforms stay with the caller.
 (()=>{
- if(typeof portraitLayer!=='function'||!window.LeafWarriorParts)return;
- const art=portraitLayer,parts=window.LeafWarriorParts;
+ if(typeof portraitLayer!=='function')return;
+ const art=portraitLayer;
+ const profiles={
+  warrior:[window.LeafWarriorParts,/^(female|male)-(greatsword|dualBlades|swordShield|unarmed)(?:-|$)/],
+  mage:[window.LeafMageParts,/^(female|male)-(staff|spellbook|distanceStaff|orb|unequipped)-/]
+ };
  const idle=window.requestIdleCallback?fn=>window.requestIdleCallback(fn,{timeout:100}):fn=>setTimeout(fn,16);
  let batch=null;
- const relevant=state=>state===batch&&p===state.actor&&p.job==='warrior'&&!p.secondJob&&
+ const relevant=state=>state===batch&&p===state.actor&&p.job===state.job&&!p.secondJob&&
   custom.gender===state.gender&&p.equipment?.weapon===state.weapon&&p.equipment?.armor===false;
  function release(){
   batch?.controller.abort();
@@ -30,7 +34,7 @@
     }
     const k=job.next++,{l,t,W,H}=sheet.frames[k];
     const f=window.LeafJobLayers.frame(sheet,k);
-    const {image:piece}=parts.render(image,sheet,k,'cloth');
+    const {image:piece}=state.parts.render(image,sheet,k,'cloth');
     const ctx=job.canvas.getContext('2d');
     ctx.clearRect(f.sx+l,f.sy+t,W,H);
     ctx.drawImage(piece,f.sx+l,f.sy+t);
@@ -56,18 +60,20 @@
  portraitLayer=function(id,folder){
   const image=art.apply(this,arguments);
   if(batch&&!relevant(batch))release();
-  if(folder!=='warrior'||p?.job!=='warrior'||p.secondJob||p.equipment?.armor!==false||
+  if(!Object.hasOwn(profiles,folder)||p?.job!==folder||p.secondJob||p.equipment?.armor!==false||
      !image?.complete||!image.naturalWidth)return image;
-  const file=/^(female|male)-(greatsword|dualBlades|swordShield|unarmed)(?:-|$)/.exec(id);
-  if(!file||file[1]!==custom.gender||file[2]!== (p.equipment.weapon||'unarmed'))return image;
+  const [parts,pattern]=profiles[folder],file=pattern.exec(id);
+  if(!parts||!file||file[1]!==custom.gender)return image;
+  const kit=file[2]==='unequipped'?'unarmed':file[2];
+  if(kit!==(p.equipment.weapon||'unarmed'))return image;
   if(!batch){
-   const state=batch={actor:p,gender:custom.gender,weapon:p.equipment.weapon,controller:new AbortController(),
+   const state=batch={actor:p,job:folder,parts,gender:custom.gender,weapon:p.equipment.weapon,controller:new AbortController(),
     cache:new Map(),queue:new Map(),bytes:0,failed:new Set()};
-   parts.load(file[1],file[2],state.controller.signal).then(index=>{
+   parts.load(file[1],kit,state.controller.signal).then(index=>{
     if(relevant(state))state.index=index;
    }).catch(()=>{ /* Keep the native image if a pack is missing or the player changes. */ });
   }
-  const sheet=batch.index?.get('assets/warrior/'+id+'.webp');
+  const sheet=batch.index?.get('assets/'+folder+'/'+id+'.webp');
   if(!sheet||sheet.width!==image.naturalWidth||sheet.height!==image.naturalHeight)return image;
   if(batch.cache.has(id)){
    const surface=batch.cache.get(id);

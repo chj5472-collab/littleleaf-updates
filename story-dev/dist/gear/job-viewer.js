@@ -20,15 +20,17 @@
  const figures=Array.from(document.querySelectorAll('figure'));
  const pressed=b=>b.getAttribute('aria-pressed')==='true';
  const kit=$('kit'),motion=$('motion'),scrub=$('scrub');
- const parts=window.LeafWarriorParts,view=$('warrior-view');
- let wardrobe=null;
+ const profiles={warrior:window.LeafWarriorParts,mage:window.LeafMageParts};
+ const view=$('warrior-view');
+ let wardrobe=null,parts;
  function requestPack(){
   const value=kit.value;
-  if(wardrobe?.kit===value)return wardrobe.ready;
+  if(wardrobe?.kit===value&&wardrobe.job===job)return wardrobe.ready;
   wardrobe?.controller.abort();
   const controller=new AbortController();
   const ready=Promise.all(['male','female'].map(sex=>parts.load(sex,value,controller.signal)));
-  wardrobe={kit:value,controller,ready};
+  wardrobe={job,kit:value,controller,ready};
+  ready.catch(()=>{if(wardrobe?.controller===controller)wardrobe=null});
   return ready;
  }
  const title=m=>names[m.replace(/^field-/,'')]||m;
@@ -73,7 +75,7 @@
     canvas.clientHeight*.09/Math.max(1,f.h-f.root[1]))*px*f.ref;
   }));
   if(!(scale>0))return;
-  const mode=job==='warrior'?view.value:'original';
+  const mode=parts?view.value:'original';
   clips.forEach((clip,i)=>{
    const {sheet,image,hands,split}=clip;
    const panel=figures[i],cv=panel.querySelector('canvas'),g=cv.getContext('2d');
@@ -101,13 +103,15 @@
     g.arc(x,y,3.6*px,0,Math.PI*2);g.fill();g.stroke();g.restore();
    }
    panel.querySelector('figcaption span').textContent=f.w+' × '+f.h+' px';
-   const slot=parts.names.indexOf(mode);
+   const slot=parts?.names.indexOf(mode)??-1;
    const empty=split&&slot>=0&&!split.frames[frame].counts[slot];
    panel.querySelector('output').textContent=empty?'이 프레임에는 보이지 않아요':'발 기준 ('+f.root.join(', ')+')  ·  원본 칸 '+f.tile;
   });
   const n=clips[0].sheet.count;
   if(clips[0].summary){
-   $('status').textContent=mode==='parts'?'빨강 주 무기 · 하늘 보조 · 초록 상의 · 파랑 하의 · 주황 장갑 · 보라 신발':
+   const legend=job==='mage'?'빨강 무기 · 하늘 망토 · 초록 상의 · 파랑 하의 · 주황 소매 · 분홍 손':
+    '빨강 주 무기 · 하늘 보조 · 초록 상의 · 파랑 하의 · 주황 장갑 · 보라 신발';
+   $('status').textContent=mode==='parts'?legend:
     mode==='joints'?'머리 · 어깨 · 팔꿈치 · 손 · 골반 · 무릎 · 신발 · 무기':
     mode==='hidden'||mode==='base'?'가려진 부분은 주변 픽셀로 복원한 검수용 외형이에요.':clips[0].summary;
   }
@@ -148,7 +152,7 @@
     }
    }
    if(ticket.signal.aborted){release(pair);return}
-   if(job==='warrior'){
+   if(parts){
     const packs=await requestPack();
     if(ticket.signal.aborted){release(pair);return}
     for(const [i,clip] of pair.entries()){
@@ -181,9 +185,17 @@
   change();
  }
  function chooseJob(id){
-  job=id;
-  $('warrior-menu').hidden=job!=='warrior';
-  if(job!=='warrior'){wardrobe?.controller.abort();wardrobe=null;view.value='original'}
+  if(job!==id){wardrobe?.controller.abort();wardrobe=null;view.value='original'}
+  job=id;parts=profiles[id];$('warrior-menu').hidden=!parts;
+  if(parts){
+   $('parts-title').textContent=jobs[id]+' 외형';
+   const labels=job==='mage'?{cloth:'로브 해제',hidden:'무기 숨김',gloves:'소매 · 손목',pants:'로브 자락 · 하의'}:
+    {cloth:'흉갑 해제',hidden:'검과 방패 숨김',gloves:'장갑 · 손목',pants:'하의'};
+   for(const option of view.options){
+    if(labels[option.value])option.textContent=labels[option.value];
+    if(option.parentElement.tagName==='OPTGROUP')option.hidden=option.disabled=!parts.names.includes(option.value);
+   }
+  }
   for(const b of $('jobs').children)b.setAttribute('aria-pressed',String(b.dataset.job===id));
   kit.replaceChildren(...Object.entries({...kits[job],unarmed:'무기 해제'}).map(([k,label])=>new Option(label,k)));
   chooseKit();

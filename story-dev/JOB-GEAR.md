@@ -1,4 +1,4 @@
-# 1차 직업 장비 분리 1·2단계와 전사 3단계
+# 1차 직업 장비 분리 · 공통 규격, 전사 3단계, 마법사 4단계
 
 2026-12-18 · 개발 브랜치 `feature/story-renewal` · ③ 장비 및 인터페이스
 
@@ -8,7 +8,7 @@
 
 [검수 화면](dist/gear/jobs.html)은 선택한 시트의 SHA-256과 해상도를 확인한다. **원본 전체 검사**는 격투가 손 좌표표와 298장을 순서대로 확인하고 디코딩한 이미지를 즉시 해제한다. 중간에 검사를 멈출 수 있다. 오류가 나면 표시된 경로의 설치판 파일부터 확인한다. 검수 선택은 캐릭터에게 저장되지 않는다.
 
-[자동 업데이트 규칙](rules.json)은 공통 합성기와 필드 연결을 불러온다. [격투가 필드 연결](dist/gear/job-field.js)은 1차 격투가의 기존 손 장비 그리기를 같은 원본과 좌표를 쓰는 공통 함수로 연결한다. [전사 필드 연결](dist/gear/warrior-field.js)은 1차 전사의 기존 흉갑 착용 상태를 읽어 외형을 바꾼다. 프레임 진행 시점은 기존 게임이 정한다. 2차 전직, 마법사와 궁수, 격투가의 다른 부위는 원래 모습으로 표시한다.
+[자동 업데이트 규칙](rules.json)은 공통 합성기와 필드 연결을 불러온다. [격투가 필드 연결](dist/gear/job-field.js)은 1차 격투가의 기존 손 장비 그리기를 같은 원본과 좌표를 쓰는 공통 함수로 연결한다. [전사·마법사 필드 연결](dist/gear/warrior-field.js)은 1차 전사와 마법사의 기존 수련용 흉갑·로브 착용 상태를 읽어 외형을 바꾼다. 프레임 진행 시점은 기존 게임이 정한다. 2차 전직, 궁수, 격투가의 다른 부위는 원래 모습으로 표시한다.
 
 ## 1단계 · 원본과 동작 목록
 
@@ -65,7 +65,7 @@ const missing = LeafJobLayers.validate(sheet, 0, rig)
 
 1. `backCape → backHair → backWeapon → backOffhand → farArm → farGlove`
 2. `body → pants → boots → shirt → capeClasp → hair → hat`
-3. `offhand → weapon → nearArm → glove → frontWeapon → frontOffhand → fingers`
+3. `offhand → weapon → nearArm → glove → frontWeapon → frontOffhand → fingers → effect`
 
 `draw(g, {sheet, k, x, y, unit, dir, layers, rig})`에 필수 `layers.body.image`와 필요한 레이어를 전달한다. 같은 격자면 `{image}`, 잘라낸 부분은 `{image, rect}`, 관절에 붙일 때는 `{image, mount, pivot, angle}`을 쓴다. `mount`는 실측 좌표 키, `pivot`은 장비 그림 안의 부착점이다. 몸과 같은 격자 또는 고정 사각형만 쓸 때는 `rig`를 생략할 수 있다.
 
@@ -127,5 +127,38 @@ LeafJobLayers.draw(ctx, { sheet, k, x, y, unit, dir, layers })
 ```
 
 원본에서 보이는 픽셀만 각 부위에 배정하므로 재합성할 때는 숨김 규칙을 다시 적용하지 않는다. 손 장비의 분류 키는 `gloves`, 공통 출력 순서의 키는 `glove`다. `split`이 둘을 연결한다. 별도 부착 그림을 그릴 때는 `sheet.frames[k].rig`를 전달한다. 검수용 복원 바탕은 `LeafWarriorParts.render(image, sheet, k, 'hidden')`으로 가져온다.
+
+## 4단계 · 남녀 1차 마법사
+
+| 원본 | 키 | 남성 | 여성 | 합계 |
+| --- | --- | ---: | ---: | ---: |
+| 수련용 지팡이 | staff | 37 | 37 | 74 |
+| 디스턴스 스태프 | distanceStaff | 46 | 46 | 92 |
+| 마법서 | spellbook | 43 | 43 | 86 |
+| 마력 보주 | orb | 50 | 50 | 100 |
+| 무기 해제 | unarmed | 26 | 26 | 52 |
+| 합계 | | 202 | 202 | 404 |
+
+### 적용 범위
+
+- 인벤토리 → 장비 → **수련용 로브**를 더블클릭한다. [마법사 외형](dist/gear/mage.js)은 1차 마법사의 `p.equipment.armor === false`일 때 천의 명암과 원래 윤곽을 유지하면서 상의와 어깨 망토를 청록색으로, 하단을 갈색으로 바꾼다. 별도의 신규 아이템은 만들지 않는다.
+- 게임의 `mageAppearanceImage`가 요청한 원본을 기준으로 한다. 원본 파일명의 `unequipped`는 마스크에서 `unarmed`로 찾는다. 보주 매직 볼트의 `forwardCast`, 지팡이 메테오의 `frostNova` 공용 모션, 발사점과 타격 시점은 게임이 결정한다.
+- [압축 파일 10개](dist/gear/mage)의 합계는 1,111,825바이트다. 필드에서는 사용 중인 성별과 무기 한 조합만 읽는다. 전사와 같은 시트 캐시를 공유하고 캐릭터·직업·무기 변경 시 진행 중인 작업을 취소한다. 준비 중이거나 읽기에 실패하면 원본이 보인다.
+- F8의 **마법사 외형**은 남녀 원본을 나란히 보여 준다. **부위만 보기**에서 얼굴·피부, 머리카락, 상의, 하의, 신발, 소매·손목, 주 무기, 어깨 망토, 손가락, 허리띠·주머니, 시트에 포함된 시전 효과를 확인한다. 장비창의 아이템 슬롯을 추가하지 않는다.
+- **무기 숨김**과 **기본 옷 · 빈손**은 F8 검수용이다. 원본에 없는 부분은 주변 픽셀로 추정해 채워서 지팡이가 몸을 가로지르거나 책을 두 손으로 잡을 때 일부 경계가 흐리거나 남을 수 있다. 실제 무기 해제는 원본의 빈손 자세로 돌아간다.
+
+### 마법사 좌표와 재생성
+
+[프레임 가이드](../art-source/story/gear/mage/guides.json)는 전사와 같은 100 × 100 좌표계를 쓴다. `/` 앞에는 지팡이의 아래 끝과 보석, 마법서의 좌상단과 우하단, 보주의 중심을 두 자리씩 XY 순서로 적는다. 식별할 물체가 없으면 `-`를 쓴다. 뒤에는 주 손과 보이는 반대 손의 위치를 적는다. [생성기](gear-tools/mage-parts.cjs)는 이 값과 색상·윤곽을 이용해 손, 관절, 가려진 경계를 추정한다.
+
+`LeafMageParts.load(sex, kit, signal)`과 `LeafMageParts.split(image, sheet, k)`는 전사와 같은 방법으로 사용한다. `rig.gripZone`은 손, `rig.focus`는 보석·책 모서리·보주 중심, `rig.bounds`는 무기 영역이다. 손을 떠난 무기를 손과 분리해 기록한다. 무기를 구별할 수 없는 프레임에서는 `focus`와 `bounds`가 모두 `null`이다. `rig.wrists`에는 주 손부터 보이는 손목만 담는다. 이 기준점은 장비 그림용이다. 스킬의 실제 발사 좌표 계산에는 사용하지 않는다.
+
+[공통 생성 코드](gear-tools/part-packs.cjs)는 원본 해시, 셀 경계, 가이드 수, 마스크를 검사한다. 404프레임 중 344프레임에서 별도 무기 영역을 검출한다. 나머지는 무기 해제 52프레임, 디스턴스 스태프 회전 중 잔상만 보이는 6프레임, 마법서가 나타나기 전 2프레임이다. 신규 시트를 교체하면 가이드를 갱신한 뒤 첫 명령의 `--check`를 빼고 마스크를 다시 만든다.
+
+```sh
+node story-dev/gear-tools/mage-parts.cjs --check
+node story-dev/gear-tools/warrior-parts.cjs --check
+node --test story-dev/gear-mage.test.cjs story-dev/gear-warrior.test.cjs story-dev/gear-jobs.test.cjs
+```
 
 [공통 장비 연동](GEAR-LINK.md)의 `e144e21`을 유지한다. 이 모듈은 `p.gear`, `p.equipment`, `p.coins`, 지급·저장·드롭·전투 수치를 변경하지 않는다. 신규 동작을 추가할 때는 남녀 원본과 프레임 순서, 발 기준, 가려진 손 및 무기 표시 조건을 함께 확인한다.

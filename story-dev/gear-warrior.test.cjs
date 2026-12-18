@@ -60,6 +60,7 @@ test('split produces eight drawable layers including the glove in the common pai
  const ctx=vm.createContext({window:{},LeafJobLayers:L,document:{currentScript:{src:'https://localhost/warrior.js'},
   createElement(){return {getContext(){return this},drawImage(){},getImageData(){return {data:src}},
    putImageData(pixels){this.data=pixels.data}}}},ImageData:class {constructor(data){this.data=data}},URL});
+ vm.runInContext(read('job-parts.js').toString(),ctx);
  vm.runInContext(read('warrior.js').toString(),ctx);
  const layers=ctx.LeafWarriorParts.split({},sheet,0),out=new Uint8ClampedArray(src.length);
  const canvas={save(){},restore(){},translate(){},scale(){},drawImage(layer){
