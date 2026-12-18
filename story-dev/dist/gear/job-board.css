@@ -1,0 +1,66 @@
+/* First-job gear paper doll. Reuse the game's green/gold parchment palette. */
+#game #menuBackdrop .ljb-header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+#game #menuBackdrop .ljb-ident{min-width:0;display:grid;gap:2px}
+#game #menuBackdrop .ljb-ident strong{font-size:16px;color:#533619;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#game #menuBackdrop .ljb-ident small{font-size:12px;color:#77512d}
+#game #menuBackdrop .ljb-modes{display:flex;gap:3px;flex:none;background:#e5c68b;border:1px solid #bb884a;border-radius:7px;padding:2px}
+#game #menuBackdrop :is(.ljb-mode,.ljb-reset,.ljb-confirm,.ljb-cancel){font:inherit;font-size:12px;border-radius:5px;border:1px solid #ac8548;background:#fbedd0;color:#533719;padding:5px 7px;cursor:pointer;white-space:nowrap}
+#game #menuBackdrop .ljb-mode[aria-pressed=true],#game #menuBackdrop .ljb-confirm{background:linear-gradient(#37694e,#214a35);color:#fff1c9;border-color:#2c5940}
+#game #menuBackdrop .ljb-stage{display:grid;grid-template-columns:minmax(57px,1fr) minmax(100px,2.15fr) minmax(57px,1fr);grid-template-rows:repeat(3,minmax(68px,1fr)) minmax(51px,.7fr);gap:5px;padding:7px;min-width:0;min-height:275px;background:radial-gradient(ellipse at 50% 45%,#fff9dd,#ecd39b 72%,#cda971);border:2px solid #875c2e;border-radius:9px}
+#game #menuBackdrop .ljb-center{grid-column:2;grid-row:1/4;display:flex;align-items:flex-end;justify-content:center;min-width:0;isolation:isolate;position:relative}
+#game #menuBackdrop .ljb-center:before{content:"";z-index:-1;position:absolute;left:8%;right:8%;bottom:5%;height:8%;border-radius:50%;background:#8b5b2c35}
+#game #menuBackdrop .ljb-center canvas{width:100%;max-width:260px;object-fit:contain;height:100%;min-height:0;image-rendering:auto;pointer-events:none}
+#game #menuBackdrop .ljb-slot{font:inherit;min-width:0;min-height:0;padding:4px 3px;display:grid;grid-template-rows:auto minmax(22px,1fr) auto;align-items:center;justify-items:center;gap:2px;background:linear-gradient(#fff9e7,#f2e0b4);color:#59391f;border:1px solid #ae8350;border-radius:7px;box-shadow:inset 0 0 0 1px #fff7d7;cursor:pointer;overflow:hidden}
+#game #menuBackdrop .ljb-slot[data-filled=true]{background:linear-gradient(#eef4d6,#d5dfb0);border-color:#688558}
+#game #menuBackdrop .ljb-slot:disabled{opacity:1;background:#e8d5ad;color:#856e4d;border-style:dashed;cursor:default}
+#game #menuBackdrop .ljb-slot[data-slot=hat]{grid-area:1/1}
+#game #menuBackdrop .ljb-slot[data-slot=weapon]{grid-area:1/3}
+#game #menuBackdrop .ljb-slot[data-slot=shirt]{grid-area:2/1}
+#game #menuBackdrop .ljb-slot[data-slot=gloves]{grid-area:2/3}
+#game #menuBackdrop .ljb-slot[data-slot=pants]{grid-area:3/1}
+#game #menuBackdrop .ljb-slot[data-slot=boots]{grid-area:3/3}
+#game #menuBackdrop .ljb-slot[data-slot=cape]{grid-area:4/2;max-width:160px;width:100%;justify-self:center}
+#game #menuBackdrop .ljb-label{font-size:11px;font-weight:800;color:#654323;line-height:1.1}
+#game #menuBackdrop .ljb-item-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600;color:#624927;line-height:1.1}
+#game #menuBackdrop .ljb-empty-mark{font-size:21px;color:#a7895f;line-height:1}
+#game #menuBackdrop .ljb-slot[data-filled=true] .ljb-item-name{color:#365334}
+#game #menuBackdrop .ljb-slot :is(img,canvas,i,svg){width:36px;height:36px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+#game #menuBackdrop .ljb-weapon-art{display:block;flex:none;width:48px;height:48px;background-size:192px 384px;background-repeat:no-repeat;image-rendering:pixelated}
+#game #menuBackdrop .ljb-slot .ljb-weapon-art{width:48px;height:48px}
+#game #menuBackdrop .ljb-armor-art{display:block;width:48px;height:48px;flex:none;object-fit:contain;image-rendering:pixelated}
+#game #menuBackdrop .ljb-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#684623;font-size:11px;line-height:1.4}
+#game #menuBackdrop .ljb-status{font-size:11px;line-height:1.4;color:#6c512f;min-height:14px}
+#game #menuBackdrop .ljb-dialog{width:min(445px,94vw);max-height:min(75dvh,530px);padding:12px;overflow:hidden;background:#f9e9be;color:#543519;border:2px solid #946a36;border-radius:12px;box-shadow:0 10px 35px #20160c88}
+#game #menuBackdrop .ljb-dialog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px}
+#game #menuBackdrop .ljb-dialog::backdrop{background:#18241e70}
+#game #menuBackdrop :is(.ljb-dialog-head,.ljb-actions){display:flex;align-items:center;justify-content:space-between;gap:6px}
+#game #menuBackdrop .ljb-dialog-head strong{font-size:17px;color:#55351b}
+#game #menuBackdrop .ljb-dialog-msg{font-size:12px;min-height:17px;color:#65502c}
+#game #menuBackdrop .ljb-options{overflow:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:6px}
+#game #menuBackdrop .ljb-choice{font:inherit;display:flex;align-items:center;min-width:0;gap:6px;padding:6px;min-height:64px;border:1px solid #c2995d;border-radius:7px;background:#fff6dd;color:#503c23;text-align:left;cursor:pointer}
+#game #menuBackdrop .ljb-choice[aria-pressed=true]{border:2px solid #568152;background:#e3ebc8}
+#game #menuBackdrop .ljb-choice :is(img,canvas,i,svg){width:48px;height:48px;object-fit:contain;flex:none;image-rendering:pixelated}
+#game #menuBackdrop .ljb-choice-name{display:grid;gap:3px;min-width:0}
+#game #menuBackdrop .ljb-choice-name strong{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+#game #menuBackdrop .ljb-choice-name small{font-size:10px;color:#735338}
+#game #menuBackdrop .ljb-actions button{flex:1;padding:8px}
+#game #menuBackdrop .ljb-actions button:disabled{opacity:.5;cursor:default}
+#game #menuBackdrop :is(.ljb-slot,.ljb-choice,.ljb-mode):focus-visible{outline:2px solid #be792d;outline-offset:1px}
+@media(max-width:400px){
+ #game #menuBackdrop .ljb-stage{grid-template-columns:minmax(54px,1fr) minmax(90px,1.8fr) minmax(54px,1fr);gap:4px;padding:5px;min-height:252px;grid-template-rows:repeat(3,minmax(64px,1fr)) 49px}
+ #game #menuBackdrop .ljb-ident strong{font-size:14px}
+ #game #menuBackdrop .ljb-mode{font-size:11px;padding:5px}
+ #game #menuBackdrop .ljb-options{grid-template-columns:1fr}
+}
+@media(max-height:440px) and (min-width:600px){
+ #game #menuBackdrop .ljb-stage{min-height:185px;grid-template-rows:repeat(3,minmax(41px,1fr)) 36px;padding:4px;gap:3px}
+ #game #menuBackdrop .ljb-slot{grid-template-rows:auto minmax(16px,1fr) auto;padding:1px}
+ #game #menuBackdrop .ljb-slot :is(img,canvas,i,svg){width:23px;height:23px}
+ #game #menuBackdrop .ljb-slot .ljb-weapon-art{width:48px;height:48px;transform:scale(.56);margin-block:-12px}
+ #game #menuBackdrop .ljb-item-name{font-size:9px}
+ #game #menuBackdrop .ljb-foot,#game #menuBackdrop .ljb-status{font-size:10px}
+}
+/* Native gearIcon may be a span/div rather than an image. */
+#game #menuBackdrop .ljb-slot>:not(.ljb-label,.ljb-item-name,.ljb-empty-mark,.ljb-weapon-art){width:36px;height:36px;max-width:100%;object-fit:contain}
+#game #menuBackdrop .ljb-choice>:not(.ljb-choice-name,.ljb-weapon-art){width:48px;height:48px;object-fit:contain;flex:none}
+@media(max-height:440px) and (min-width:600px){#game #menuBackdrop .ljb-slot>:not(.ljb-label,.ljb-item-name,.ljb-empty-mark,.ljb-weapon-art){width:23px;height:23px}}

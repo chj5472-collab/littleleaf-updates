@@ -253,7 +253,18 @@ window.LeafGearUI=(()=>{
   side.querySelector('.stat-board-header h3')?.remove();
   if(!p.job)side.querySelector('.stat-board-header')?.remove();
   grid.replaceWith(board);
-  if(p.job)hero.append(grid);
+  if(p.job&&window.LeafJobLayers?.firstJob(p)&&window.LeafJobBoard){
+   window.LeafJobBoard.render({hero,details,
+    context:()=>({actor:p,slot:activeCharacterSlot,sex:custom.gender,job:p.job,kit:p.equipment?.weapon??null,armor:!!p.equipment?.armor,secondJob:p.secondJob}),
+    character:{name:custom.name||'모험가',level:p.level,jobName:currentJobName(p)},
+    weaponItems:currentWeapons(),uniform:currentArmor(),icon:gearIcon,
+    changeNative:(kind,value)=>changeEquipment(kind,value),
+    portrait:()=>portrait(true),
+    refresh:()=>{if(menuOpen==='character'&&characterTab==='Equipment')refreshCharacter()},
+    compare:info.compare,nativeDetail:gearStats,weaponInfo:(item,worn)=>info.job(item,currentWeapons()[p.equipment?.weapon],worn),
+    armorInfo:worn=>info.job({def:2},p.equipment?.armor?{name:currentArmor(),def:2}:null,worn,true),
+    el,btn});
+  }else if(p.job)hero.append(grid);
   else{
    const vista=el('div','ll-vista'),record=owner(),hoe=field.hoe();
    const gear=p.gear,bag=read(p).bag;
@@ -601,11 +612,13 @@ window.LeafGearUI=(()=>{
  },'ll-book-button');
  const closeWithBook=closeMenu;
  closeMenu=function(...args){
+  window.LeafJobBoard?.reset();
   if(inventoryTab==='도감'){inventoryTab=previousTab;bookView=null;if(bookButton.parentNode)bookButton.remove()}
   return closeWithBook.apply(this,args);
  };
  const switchWithBook=openMenu;
  openMenu=function(type,...args){
+  if(type!=='character')window.LeafJobBoard?.reset();
   if(inventoryTab==='도감'){inventoryTab=previousTab;bookView=null;if(bookButton.parentNode)bookButton.remove()}
   return switchWithBook.call(this,type,...args);
  };
