@@ -1,4 +1,9 @@
 [
+  ["index.html", "<button id=\"settingsTab-test\">테스트</button>", "<template id=\"settingsTab-test\"></template>"],
+  ["game.js", "slots:[...firstRowActions]", "slots:!characterCreated||p.story?.hotbar?[]:[...firstRowActions]"],
+  ["game.js", "basic:'KeyX',punch:'KeyC',rock:'KeyZ',highJump:'KeyV',talk:'Space',potion:'KeyH'", "get basic(){return p.story?.hotbar&&!p.story.hotbar.basic?null:'KeyX'},\n get punch(){return p.skills?.punch?'KeyC':null},\n get rock(){return p.skills?.rock?'KeyZ':null},\n get highJump(){return p.skills?.highJump?'KeyV':null},\n talk:'Space',get potion(){return p.story?.hotbar&&!p.story.hotbar.potion?null:'KeyH'}"],
+  ["game.js", "function restoreCharacterQuickbar(){", "function restoreCharacterQuickbar(){\n if(p.directKeys&&!p.job){\n  for(const id of Object.keys(SKILLS))if(!p.skills[id]){\n   bindings[id]=null;\n   if(p.story?.hotbar)delete p.story.hotbar[id];\n  }\n  for(const bar of [p.desktopQuickbar,p.mobileQuickbar]){\n   if(Array.isArray(bar?.slots))bar.slots=bar.slots.map(id=>SKILLS[id]&&!p.skills[id]?null:id);\n  }\n }"],
+  ["game.js", "if(!control)return null;\n if(p.directKeys)", "if(!control||(SKILLS[control]&&!p.skills[control]))return null;\n if(p.directKeys)"],
   ["game.js","if(p.skills[id]===1)learnedQuickSkill(id);","if(p.skills[id]===1){learnedQuickSkill(id);window.LeafHotbar?.learn(id);}"],
   ["game.js","leafSound.play('adventurerSwordSwing')","leafSound.play(Story.here()&&window.LeafFieldPreview?.bareHands()?'adventurerPunch':'adventurerSwordSwing')"],
   ["game.js","kind==='punch'?'adventurerPunchHit'","(kind==='punch'||(kind==='basic'&&!p.job&&Story.here()&&window.LeafFieldPreview?.bareHands()))?'adventurerPunchHit'"],

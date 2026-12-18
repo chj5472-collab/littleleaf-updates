@@ -206,3 +206,36 @@ test('higher ranks show the correct level gates, resource upkeep and active vers
  assert.doesNotMatch(get('chips').textContent,/재사용|MP|단축키/);
  assert(!get('bind'));assert.equal(c.writes,0);
 });
+
+test('fresh and restored hotbars omit unlearned skills until the first rock investment',()=>{
+ for(const mobile of [false,true]){
+  const {p,c,run,get}=setup();
+  c.characterCreated=false;c.navigator={maxTouchPoints:mobile?1:0};
+  run(slice(game,'const firstRowActions=','const jobSkillSets=')+
+      'const jobControls=[];'+slice(game,'const DEFAULT_BINDINGS=','const needsRock='));
+  const reset=()=>run('bindings={...DEFAULT_BINDINGS}');
+  reset();run('restoreCharacterQuickbar()');
+  c.LeafHotbar.begin();c.characterCreated=true;
+  assert.equal(run('quickConfig.slots.length'),0);
+  p.desktopQuickbar={slots:['rock','punch','highJump']};
+  p.mobileQuickbar={slots:['rock','punch','highJump']};
+  Object.assign(c.bindings,{rock:'KeyZ',punch:'KeyC',highJump:'KeyV'});
+  p.story.hotbar.rock=true;
+  run('restoreCharacterQuickbar()');
+  for(const bar of [p.desktopQuickbar,p.mobileQuickbar])assert(!bar.slots.some(Boolean));
+  for(const id of ['rock','punch','highJump'])assert.equal(c.bindings[id],null);
+  reset();
+  for(const code of ['KeyX','KeyH','KeyZ','KeyC','KeyV'])assert.equal(c.controlOnKey(code),null);
+  p.story.id='stone';p.story.status='active';c.refreshMenus();get('learn').click();
+  assert.equal(c.controlOnKey('KeyZ'),'rock');
+  c.bindings.rock='KeyU';run('restoreCharacterQuickbar()');
+  assert.equal(c.controlOnKey('KeyU'),'rock');
+  reset();assert.equal(c.controlOnKey('KeyZ'),'rock');
+  for(const code of ['KeyC','KeyV'])assert.equal(c.controlOnKey(code),null);
+ }
+});
+test('settings home has no test button and retains normal navigation',()=>{
+ const home=slice(patched('index.html'),'<nav id="settingsHome"','</nav>');
+ assert.doesNotMatch(home,/<button[^>]*settingsTab-test|테스트/);
+ for(const id of ['settingsTab-options','returnToSlots','settingsClose'])assert(home.includes('id="'+id+'"'));
+});
