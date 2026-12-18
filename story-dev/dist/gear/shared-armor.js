@@ -50,9 +50,16 @@
   const g=out.getContext('2d',{willReadFrequently:true});
   g.drawImage(image,f.sx,f.sy,f.w,f.h,0,0,f.w,f.h);
   const px=g.getImageData(l,t,W,H),d=px.data;
+  const head=look.hat&&window.LeafHatFit.job(s,k);
+  const cap=head&&[0,3,12,18,19,20,21,40,45].includes(look.hat.index);
+  const sn=cap&&Math.sin(head.angle),cs=cap&&Math.cos(head.angle);
   const palette=[null,null,look.shirt,look.pants,look.boots,look.gloves,null,['mage','archer'].includes(s.job)?look.cape:null];
   for(let i=0;i<mask.length;i++){
    const a=palette[mask[i]],p=i*4;
+   if(cap&&mask[i]===1){
+    const dx=l+i%W-head.x,dy=t+Math.floor(i/W)-head.y;
+    if(dy*cs-dx*sn<-.24*head.width&&Math.abs(dx*cs+dy*sn)<.54*head.width)d[p+3]=0;
+   }
    if(!a||!d[p+3])continue;
    const v=(d[p]*3+d[p+1]*5+d[p+2]*2)/10;
    if(v<24)continue;
@@ -71,10 +78,10 @@
    stamp(g,look.cape,-r*.29,-r*.035,r*.39,r*.48);g.restore();
   }
   if(look.hat){
-   const pose=window.LeafHatFit.job(s,k),w=pose.width*1.14;
-   g.save();g.translate(pose.x,pose.y);g.rotate(pose.angle);
+   const pose=head,w=pose.width*1.14;
+   g.save();g.translate(pose.x,pose.y-.035*w);g.rotate(pose.angle);
    const cut=look.hat.index===18?56:look.hat.index===19?60:84;
-   const h=Math.min(w*cut/113,Math.max(0,pose.y-2));
+   const h=Math.min(w*cut/113,Math.max(0,pose.y-.035*w-2));
    stamp(g,look.hat,-w*.5,-h,w,h,cut);g.restore();
    // A raised weapon or a cast effect may cross the hat.
    const top=g.getImageData(l,t,W,H),a=top.data;
