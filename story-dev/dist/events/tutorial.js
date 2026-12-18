@@ -184,3 +184,46 @@ const StoryRewards=(()=>{
  }
  return {show};
 })();
+
+// Receipts are independent of quest prompts, the drop animation and its clock.
+window.LeafHuntLog=(()=>{
+ let owner,slot,feed,timer=0;
+ const pending=[];
+ function sync(){
+  if(owner===p&&slot===activeCharacterSlot)return;
+  owner=p;slot=activeCharacterSlot;
+  pending.length=0;if(timer)clearTimeout(timer);timer=0;
+  feed?.replaceChildren();
+ }
+ function mount(){
+  const stack=document.getElementById('quickStack');
+  if(!stack)return;
+  feed=document.createElement('div');
+  feed.id='leaf-hunt-log';feed.setAttribute('role','log');
+  feed.setAttribute('aria-label','사냥 획득 내역');
+  // Portrait places the XP bar directly above the keys. Use the play area there.
+  const portrait=matchMedia('(orientation:portrait) and (max-width:900px)');
+  const place=()=> (portrait.matches?document.getElementById('game'):stack).prepend(feed);
+  place();portrait.addEventListener('change',place);
+ }
+ function next(){
+  timer=0;sync();
+  if(!pending.length)return;
+  const line=document.createElement('div');
+  line.textContent=pending.shift();
+  if(feed.childElementCount===3)feed.firstElementChild.remove();
+  feed.append(line);
+  // Moving a line must never restart its own hold or fade.
+  const fade=line.animate([{opacity:1},{opacity:0}],{delay:3000,duration:850,fill:'forwards',easing:'ease-in'});
+  fade.onfinish=()=>line.remove();
+  timer=setTimeout(next,200);
+ }
+ function push(message){
+  sync();
+  if(!feed)mount();
+  if(!feed)return;
+  pending.push(message);
+  if(!timer)next();
+ }
+ return {push,sync};
+})();

@@ -229,6 +229,7 @@ const Story=(()=>{
  }
  function arrive(){
   pickups=[];
+  window.LeafHuntLog?.sync();
   if(get()){
    get().place=locations()||null;
    if(locations()==='ruins'&&get().raidEnd==='farewell')delete get().raidEnd;
@@ -364,18 +365,26 @@ const Story=(()=>{
  // are visual receipts only, independent of the legacy coin collector.
  let pickups=[];
  const atlases={};
+ function announceXP(xp){
+  if(xp>0)window.LeafHuntLog?.push('경험치 '+xp+([2,4,5,9].includes(xp%10)?'를':'을')+' 획득하였습니다.');
+ }
+ function itemNotice(name){
+  const last=name.charCodeAt(name.length-1)-0xac00;
+  return name+(last>=0&&last<11172&&last%28?'을':'를')+' 획득하였습니다.';
+ }
  function scatter(m,loot){
   if(!loot)return;
   const add=(type,label,offset,tile)=>{
    const x=m.x,y=(m.base??GROUND)-15;
-   pickups.push({type,label,offset,tile,x,y,ox:x,oy:y,age:0});
+   window.LeafHuntLog?.push(label);
+   pickups.push({type,offset,tile,x,y,ox:x,oy:y,age:0});
   };
   if(loot.coins){
-   add('coin','+'+loot.coins+' 코인',-30);
+   add('coin','코인 '+loot.coins+'원을 획득하였습니다.',-30);
    const id=({grass_slime:'archer2',mushroom_slime:'mage0',crystal_slime:'mage1',corrupted_crystal_slime:'mage2'})[m.monsterId];
    if(id&&typeof LOOT_ITEMS!=='undefined'&&LOOT_ITEMS[id]&&Math.random()<.4){
     p.loot??={};p.loot[id]=(p.loot[id]??0)+1;
-    add('misc',LOOT_ITEMS[id].name+' +1',32);
+    add('misc',itemNotice(LOOT_ITEMS[id].name),32);
    }
   }
   if(loot.item){
@@ -384,7 +393,7 @@ const Story=(()=>{
    if(!atlases[type]&&typeof Image!=='undefined'){
     const img=atlases[type]=new Image();img.src='gear/'+type+'.webp';
    }
-   add(type,lootName(item)+(item.pending?' · 수령 대기':' 획득'),0,i>=14?i-14:i);
+   add(type,item.pending?lootName(item)+' · 가방이 가득 차 수령 대기 중입니다.':itemNotice(lootName(item)),0,i>=14?i-14:i);
   }
  }
  function collectField(dt){
@@ -400,7 +409,6 @@ const Story=(()=>{
    }
    const dx=p.x-d.x,dy=p.y-35-d.y,r=Math.hypot(dx,dy),step=dt*(490+r);
    if(r>Math.max(10,step)){d.x+=dx*step/r;d.y+=dy*step/r;return true}
-   floats.push({x:p.x,y:p.y-(gear?165:d.type==='coin'?93:125),t:1,txt:d.label,color:gear?'#92ffdb':'#ffdf86'});
    return false;
   });
  }
@@ -420,10 +428,6 @@ const Story=(()=>{
      const w=img.naturalWidth/cols,h=img.naturalHeight/(cols===4?2:3);
      ctx.drawImage(img,tile%cols*w,Math.floor(tile/cols)*h,w,h,x-18,y-18,36,36);
     }
-    if(age<2){
-     const label=d.label.split(' 획득')[0],w=label.length*16+16;
-     round(ctx,x-w/2,y-50,w,24,6,'#102e26ef');text(ctx,label,x,y-33,15,'#ffedab');
-    }
    }
    ctx.restore();
   }
@@ -437,7 +441,6 @@ const Story=(()=>{
    if(item){
     scatter(m,{item});
     mobs=mobs.filter(x=>x.source!=='revisit');save();hud();
-    hint(lootName(item)+(item.pending?' 수령 대기':' 획득')+' · 왼쪽 포탈로 야영지 복귀');
    }else summon(p.x<WORLD/2?WORLD-300:640,row.boss,'revisit');
    return;
   }
@@ -446,6 +449,7 @@ const Story=(()=>{
   if(a.status==='training'&&rate){
    if(m.alive!==false||finishTraining())return;
    mobs=mobs.filter(x=>x!==m);
+   announceXP(rate);
    scatter(m,StoryLedger.defeat(p,activeCharacterSlot,m,q,kind));
    gainXP(rate);
    if(!finishTraining()){
@@ -457,15 +461,11 @@ const Story=(()=>{
   if(q.id==='boss'&&m.storyBoss&&m.source==='story'&&get().count===0)get().crystalX=m.x;
   if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'&&p.skills.rock)){
    const loot=StoryLedger.defeat(p,activeCharacterSlot,m,q,kind);
-   scatter(m,loot);
    const xp=rate&&!a.history?.[q.id]&&a.count<q.total&&a.count>=(a.xpKills?.[q.id]??0)?rate:0;
    if(xp)(a.xpKills??={})[q.id]=a.count+1;
+   announceXP(xp);
+   scatter(m,loot);
    progress(xp);
-   if(loot){
-    const item=loot.item,name=item?lootName(item):'';
-    hint((xp?'EXP +'+xp+' · ':'')+'+'+loot.coins+' 코인'+(item?' · '+name+(item.pending?' 수령 대기':' 획득'):'')+
-     (get().count===q.total?' · 목표 달성':''));
-   }
   }
   else if(get().count<q.total){
    if(q.id==='grass')hint('기본 공격으로 마지막 타격을 해야 해요.');

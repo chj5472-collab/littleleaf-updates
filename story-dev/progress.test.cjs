@@ -363,15 +363,19 @@ test('field pickups show all three rewards and never double-credit on collection
  const c=game(),s=c.s;
  c.StoryField.monsterId=()=> 'grass_slime';
  let coins=0,labels=0;
+ const log=[];c.LeafHuntLog={push:t=>log.push(t),sync(){}};
+ c.PrologueParts={huntSlots:[{}, {name:'풀방울 새싹모자'}]};
  Object.assign(c,{W:1280,LOOT_ITEMS:{archer2:{name:'씨앗'}},floats:[],ctx:new Proxy({},{get:()=>()=>{}}),
   drawDroppedCoin(){coins++},round(){},text(){labels++}});
  vm.runInContext('Math.random=()=>0',c);s.jump('grass');s.accept();
  const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
  assert.equal(c.p.loot.archer2,1);assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory.length,1);
  const before=JSON.stringify(c.p);
- s.collectField(.4);s.drawField();assert.equal(coins,1);assert.equal(labels,1);
+ s.collectField(.4);s.drawField();assert.equal(coins,1);assert.equal(labels,0);
  for(let i=0;i<300;i++)s.collectField(1/60);
- assert.equal(c.floats.length,3);assert.equal(JSON.stringify(c.p),before);
+ assert.equal(c.floats.length,0);
+ assert.deepEqual(log,['코인 1원을 획득하였습니다.','씨앗을 획득하였습니다.','풀방울 새싹모자를 획득하였습니다.']);
+ assert.equal(JSON.stringify(c.p),before);
  s.drawField();assert.equal(coins,1);
 });
 test('Leon hunts distribute each replacement over separate reachable homes',()=>{
@@ -425,4 +429,43 @@ test('a last monster overhead prompts movement first, then jumping and combat',(
  assert.deepEqual(frame(),['D','점프할 자리로 이동']);
  c.p.x=790;assert.equal(frame()[0],'W');
  c.p.x=1080;c.p.y=164;assert.equal(frame()[0],'X');
+});
+
+test('hunt receipts follow the actual kill and omit the old central reward toast',()=>{
+ const c=game(),s=c.s,lines=[],toasts=[];
+ c.msg=t=>toasts.push(t);c.LeafHuntLog={sync(){},push:t=>lines.push(t)};
+ c.StoryField.monsterId=()=> 'grass_slime';
+ c.PrologueParts={slots:[{},{},{},{name:'농부의 바지'}]};
+ vm.runInContext('Math.random=()=>0',c);s.jump('patrol');s.accept(true);
+ const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+ assert.deepEqual(lines,['경험치 2를 획득하였습니다.','코인 2원을 획득하였습니다.','농부의 바지를 획득하였습니다.']);
+ assert(!toasts.some(t=>/코인|EXP|획득/.test(t)));
+});
+test('quickbar log keeps three newest lines, independent timers and character isolation',()=>{
+ const c=game(),timers=[];
+ tutorial(c);
+ let feed;
+ c.setTimeout=(fn,ms)=>{assert.equal(ms,200);timers.push(fn);return 1};
+ c.clearTimeout=()=>{timers.length=0};
+ c.matchMedia=()=>({matches:false,addEventListener(){}});
+ c.document.getElementById=()=>({prepend(node){feed=node}});
+ c.document.createElement=()=>({
+  list:[],setAttribute(){},append(row){this.list.push(row)},replaceChildren(){this.list=[]},
+  get childElementCount(){return this.list.length},get firstElementChild(){return this.list[0]},
+  remove(){feed.list=feed.list.filter(row=>row!==this)},
+  animate(_,opts){assert.equal(opts.delay,3000);assert.equal(opts.duration,850);return this.fade={}}
+ });
+ const log=c.window.LeafHuntLog;
+ log.push('XP');const first=feed.list[0];
+ log.push('coin');log.push('gear');
+ assert.equal(feed.list.length,1);
+ timers.shift()();timers.shift()();
+ assert.deepEqual(feed.list.map(r=>r.textContent),['XP','coin','gear']);
+ log.push('seed');timers.shift()();
+ first.fade.onfinish();
+ assert.deepEqual(feed.list.map(r=>r.textContent),['coin','gear','seed']);
+ feed.list[0].fade.onfinish();
+ assert.deepEqual(feed.list.map(r=>r.textContent),['gear','seed']);
+ log.push('pending');c.activeCharacterSlot++;log.sync();
+ assert.equal(feed.list.length,0);assert.equal(timers.length,0);
 });
