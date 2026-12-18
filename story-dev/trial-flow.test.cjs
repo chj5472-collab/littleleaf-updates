@@ -15,7 +15,7 @@ let p={level:8,x:411,y:574,coins:50,story:{id:'try',status:'ready'},gear:{versio
  cool=0,skillCool=0,rockCool=0,jumpCool=0,jumpFX=0,immune=0,attack=0,diagonalJumpDirection=0,
  fighterHighJump=false,started=true,menuOpen=null,advancementStarted=null,
  speechIndex=0,conversation=['last'],saves=0,completed=0;
-var maxHP=()=>150,maxMP=()=>100;const bindings={skills:'KeyK',left:'ArrowLeft',right:'ArrowRight'},keyName=()=> 'K';
+var maxHP=()=>150,maxMP=()=>100;const bindings={skills:'KeyK',left:'ArrowLeft',right:'ArrowRight'},keyName=code=>code?.replace('Key','');
 const Story={ids:{ridge:102},paused:false,match:()=>true,finished:()=>p.story.id==='gate'&&p.story.status==='done',
  accept(){p.story.status='active'},complete(){completed++;p.story.status='done'}};
 const ROUTES={warrior:1,mage:2,archer:3,fighter:4},MAPS=[];
@@ -35,7 +35,7 @@ function fixture(){
  const listeners={},nodes=new Map();
  let focus;
  class Element {
-  children=[]; classList={add(){},remove(){},toggle(){}};
+  children=[]; dataset={}; classList={add(){},remove(){},toggle(){}};
   setAttribute(){} focus(){focus=this}
   append(...els){this.children.push(...els)}
   replaceChildren(...els){this.children=els}
@@ -53,8 +53,13 @@ function fixture(){
  run(patched.match(/function enterJobRoute\(job\)\{[^]*?\n\}/)[0]);
  const confirm=ui.match(/\$\('confirmJob'\)\.onclick=.*?;};/)[0];
  for(const content of [base('jobs-data.js'),read('dist/gear/model.js'),read('dist/gear/ledger.js'),setup,
-  jobs.slice(0,jobs.indexOf('function learnJobSkill')),game.match(/function nearbyMentor\(\)\{[^]*?\n\}/)[0],
+  jobs.slice(0,jobs.indexOf('function useJobSlot')),game.match(/function nearbyMentor\(\)\{[^]*?\n\}/)[0],
   confirm,read('dist/events/trial.js')])run(content);
+ for(const name of ['talk','renderQuestBoard','fieldQuestReady','claimFieldQuest','beginFieldQuest','keyboardControl','controlOnKey','changeEquipment']){
+  const src=name==='changeEquipment'?jobs:patched;
+  const start=src.indexOf('function '+name+'(');assert(start>=0);
+  run(src.slice(start,src.indexOf('\n}',start)+2));
+ }
  const sheet=document.body.children[1];
  function key(code,repeat=false){
   let blocked=false;
@@ -135,4 +140,61 @@ test('A returning adventurer cannot use a trial to overwrite their chosen job',(
  const cards=sheet.children.find(x=>x.className==='lp-grid').children;
  assert.equal(cards.length,1);cards[0].onclick();
  assert.equal(run('p.map'),run('ROUTES.mage'));assert.equal(run('p.job'),'mage');
+});
+function fieldFixture(id){
+ const f=fixture(),{run,ask,buttons}=f;
+ run(`
+ const ROUTE_FIELDS={warrior:[10],mage:[11],archer:[12],fighter:[13]},KING_LOBBY=500;
+ const SKILLS={},isBreaker=()=>false,isWildcard=()=>false,isQiMaster=()=>false,isSafeMap=()=>!!MAPS[p.map].room,learnedQuickSkill=()=>{},gainXP=n=>p.xp+=n;
+ let inventoryTab='기타';
+ Object.assign(bindings,{inventory:'KeyI',skills:'KeyK',talk:'Space',dropThrough:'ArrowDown',job1:'KeyB'});
+ for(const [job,[index]] of Object.entries(ROUTE_FIELDS))
+  MAPS[index]={job,name:'수련장',scenery:{name:'훈련관'},goal:6,reward:220,mob:'표적'};
+ `);
+ ask(id);run('Object.assign(p,{mapKills:[],questAccepted:[],rewards:[],directKeys:true,potions:0,xp:0})');
+ buttons()[2].onclick();
+ f.board=()=>run("StoryTrial.firstBoard()&&$('questText').textContent");
+ f.enter=()=>run('p.map=ROUTE_FIELDS[p.job][0];p.x=350');
+ return f;
+}
+for(const id of ['warrior','mage','archer','fighter'])test(id+' first lesson follows manual equipment, SP, key, hunt and single claim',()=>{
+ const {run,board,buttons,enter,key}=fieldFixture(id);
+ const first=run('JOBS[p.job].skills[0]');
+ if(id!=='fighter'){
+  assert.match(board(),/인벤토리/);
+  assert(run("menuOpen='inventory';changeEquipment('weapon',Object.keys(currentWeapons())[0])"));
+  run('closeMenu()');
+ }
+ assert.match(board(),/1 SP 투자/);assert.equal(run('jobPoints()'),1);
+ assert(run("menuOpen='skills';learnJobSkill('"+first+"')"));run('closeMenu()');
+ assert.equal(run('jobPoints()'),0);assert.match(board(),/B · /);
+ run('bindings.job1=null');assert.match(board(),/단축키 배치/);
+ run("bindings.job1='KeyU'");assert.match(board(),/U · /);
+ enter();assert.match(board(),/훈련관/);assert(run('StoryTrial.firstTalk()'));key('Escape');
+ assert(!run('p.questAccepted[p.map]'));run('StoryTrial.firstTalk()');buttons().at(-1).onclick();
+ assert(run('p.questAccepted[p.map]'));assert.match(board(),/6마리/);
+ run('p.mapKills[p.map]=5;p=JSON.parse(JSON.stringify(p))');assert.match(board(),/6마리/);
+ run('p.mapKills[p.map]++');assert.match(board(),/훈련관/);
+ run('StoryTrial.firstTalk()');key('Escape');assert.equal(run('p.xp'),0);
+ run('StoryTrial.firstTalk()');const claim=buttons().at(-1);claim.onclick();claim.onclick();
+ assert.equal(run('p.xp'),220);assert.equal(run('p.potions'),5);
+ assert(run('p.rewards[p.map]'));assert(!run('StoryTrial.firstTalk()||claimFieldQuest()||StoryTrial.firstBoard()'));
+});
+test('First lesson opens the correct tab, rejects stale slots and ignores later jobs',()=>{
+ const {run,enter,buttons}=fieldFixture('mage');enter();
+ run('StoryTrial.firstTalk()');buttons()[1].onclick();assert(run("menuOpen==='inventory'&&inventoryTab==='장비'"));
+ run("changeEquipment('weapon','staff');closeMenu();StoryTrial.firstTalk()");buttons()[1].onclick();
+ assert(run("menuOpen==='skills'&&skillTab==='job'"));run('closeMenu();StoryTrial.firstTalk();activeCharacterSlot++');
+ buttons().at(-1).onclick();assert(!run('p.questAccepted[p.map]'));
+ run("p.secondJob='druid'");assert(!run('StoryTrial.firstBoard()||StoryTrial.firstTalk()'));
+});
+test('Patched field dialogue and quest board use the normal interaction range and return to native dialogue after payment',()=>{
+ const {run,enter,buttons,sheet}=fieldFixture('archer');enter();
+ run(`const kingFight=null,nearRoadRecovery=()=>false,GIYU_TRAINING=600,KING_WELCOME=601,fieldNpcName=()=>'추적자';
+ Story.here=()=>false;
+ renderQuestBoard(MAPS[p.map]);p.x=501;talk()`);
+ assert.equal(run("$('questTitle').textContent"),'고사리 사이로');assert(!sheet.open);
+ run('p.x=350;talk()');assert(sheet.open);buttons().at(-1).onclick();
+ run('p.mapKills[p.map]=6;talk()');assert(sheet.open);buttons().at(-1).onclick();
+ run('talk()');assert.equal(run('menuOpen'),'villager');assert.equal(run('p.xp'),220);
 });

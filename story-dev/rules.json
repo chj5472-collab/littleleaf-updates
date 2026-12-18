@@ -150,7 +150,7 @@
   [
     "game.js",
     "function renderQuestBoard(map){",
-    "function renderQuestBoard(map){\n if(Story.here())return Story.board();\n if(Story.routeBoard(map))return;"
+    "function renderQuestBoard(map){\n if(Story.here())return Story.board();\n if(typeof StoryTrial!=='undefined'&&StoryTrial.firstBoard())return;\n if(Story.routeBoard(map))return;"
   ],
   [
     "game.js",
@@ -468,5 +468,8 @@
   ["game.js", "const npcX=Story.here()?Story.marker():map.capitalStage", "const npcX=map.leonX?map.leonX:Story.here()?Story.marker():map.capitalStage"],
   ["game.js", "if(map.room){p.x=PORTAL_X-100;cam=0;}", "if(map.room){p.x=220;cam=0;}"],
   ["game.js", "cam=cameraForPlayer();Story.arrive();", "cam=cameraForPlayer();Story.arrive();if(MAPS[index].leonX)MAPS[index].greet=!fromRight;"],
-  ["game.js", "if(index===JOB_GATE)images.push(...Object.values(CROSSROADS_ART));", "if(map.leonX)images.push(STARTER_NPCS[2].image);"]
+  ["game.js", "if(index===JOB_GATE)images.push(...Object.values(CROSSROADS_ART));", "if(map.leonX)images.push(STARTER_NPCS[2].image);"],
+  ["game.js", "function acceptFieldQuest(){", "function beginFieldQuest(){\n p.questAccepted[p.map]=true;save();hud();refreshMenus();\n}\nfunction acceptFieldQuest(){"],
+  ["game.js", " p.questAccepted[p.map]=true;\n save();hud();refreshMenus();", " beginFieldQuest();"],
+  ["game.js", " const turnedIn=claimFieldQuest();\n hud();save();", " if(StoryTrial.firstTalk())return;\n const turnedIn=claimFieldQuest();\n hud();save();"]
 ]

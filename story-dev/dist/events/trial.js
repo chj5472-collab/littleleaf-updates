@@ -119,6 +119,90 @@ const StoryTrial=(()=>{
   const stay=button(row,'잠시만요',dismiss);
   speaking=true;Story.paused=true;sheet.showModal();stay.focus();
  }
+ // The first field keeps its original acceptance, kill count and payment records.
+ const lessons={
+  warrior:['두 번째 칼끝','목검 훈련인형이 한 번 베고 나면 다시 일어서지? 첫 칼에 힘을 다 쓰지 말고, 돌아오는 칼끝까지 봐라.',
+   '인형 가까이에서 두 번 연속 베기','두 번째 칼끝이 처음보다 훨씬 가볍구나. 이제 손에 힘을 빼는 법을 알겠지?'],
+  mage:['길 잃은 불빛','광장의 마력등에서 불꽃들이 빠져나왔어요. 더 멀리 흩어지기 전에 가까운 불꽃부터 잠재워 주실래요?',
+   '불꽃 쪽을 보고 마력탄 날리기','저기 봐요. 꺼졌던 등불이 하나씩 켜지고 있어요. 오늘 밤은 다들 무사히 집을 찾겠네요.'],
+  archer:['고사리 사이로','고사리 잎이 흔들리면 곧장 가시 토끼가 튀어나와. 거리를 벌리고 두 발을 잇달아 쏴 봐.',
+   '거리를 벌리고 화살 두 발 쏘기','첫 화살이 빗나가도 두 번째는 놓치지 않는군. 이제 이 길을 혼자 걸어도 되겠어.'],
+  fighter:['발끝에서 시작하는 주먹','돌주먹 오소리의 앞발만 보고 있으면 늦는다. 한 발 먼저 파고들어 주먹을 이어 봐라.',
+   '오소리 곁으로 파고들어 연타하기','발을 딛는 소리와 주먹 소리가 하나가 됐구나. 그 박자를 잊지 마라.']
+ };
+ function firstTask(){
+  if(!started||!p||saved||p.secondJob||!lessons[p.job]||!Story.finished()||typeof ROUTE_FIELDS==='undefined')return;
+  const index=ROUTE_FIELDS[p.job]?.[0],field=MAPS[index],room=p.map===ROUTES[p.job];
+  if(!field||(!room&&p.map!==index)||p.rewards?.[index])return;
+  const [title,offer,tip,report]=lessons[p.job],skill=JOBS[p.job].skills[0],name=JOB_SKILLS[skill].name;
+  const npc=field.scenery?.name||'훈련관',accepted=!!p.questAccepted?.[index],count=Math.min(field.goal,p.mapKills?.[index]||0);
+  const ready=accepted&&count>=field.goal;
+  const key=id=>keyName(Object.values(bindings).find(code=>code&&controlOnKey(code)===id))||'';
+  const menu=(id,label)=>[key(id),label].filter(Boolean).join(' ');
+  let prompt='',panel='';
+  if(!ready){
+   if(!equippedWeapon()){
+    panel='inventory';prompt=menu(panel,'인벤토리')+' → 장비 → 직업 무기 더블 클릭';
+   }else if(!p.jobSkills?.[skill]&&jobPoints()>0){
+    panel='skills';prompt=menu(panel,'스킬')+' → '+name+' → 1 SP 투자';
+   }else if(p.jobSkills?.[skill]){
+    const hotkey=key(keyboardControl(skill));
+    if(hotkey)prompt=hotkey+' · '+name+' · '+tip;
+    else {panel='skills';prompt=menu(panel,'스킬')+' → '+name+' → 단축키 배치'}
+   }else prompt='다음 직업 SP로 '+name+' 배우기';
+  }
+  const destination=room?menu('dropThrough','오른쪽 출구')+' · '+field.name:
+   !accepted||ready?menu('talk',npc+' · 대화'):field.mob+' '+field.goal+'마리 처치';
+  return {index,room,field,title,offer,report,npc,accepted,ready,count,prompt,panel,destination};
+ }
+ function firstBoard(){
+  const task=firstTask();if(!task)return false;
+  const {room,title,field,accepted,ready,count,prompt,panel,destination}=task;
+  const board=$('questPanel'),state='lesson-'+(room?'room':ready?'report':accepted?'hunt':'offer')+panel;
+  board.hidden=false;
+  if(board.dataset.ready!==state){board.dataset.ready=state;board.open=true}
+  $('questTitle').textContent=title;
+  $('count').textContent=room?'수련 준비':ready?'보고':accepted?count+' / '+field.goal:'수락 가능';
+  $('questText').textContent=[prompt,destination].filter(Boolean).join('\n');
+  $('questProgress').max=field.goal;$('questProgress').value=accepted?count:0;
+  return true;
+ }
+ function firstTalk(){
+  const task=firstTask();
+  if(!task||task.room)return false;
+  if(Story.paused||sheet.open||window.leafLoading)return true;
+  const {title,npc,field,index,accepted,ready,offer,report,prompt,panel}=task;
+  const hero=p,slot=activeCharacterSlot;
+  const valid=()=>started&&p===hero&&slot===activeCharacterSlot&&!menuOpen&&!window.leafLoading&&
+   p.map===index&&Math.abs(p.x-350)<=150&&firstTask()?.index===index;
+  if(!valid())return true;
+  heading(npc+'　/　'+field.name,title);
+  part('p',ready?report:offer);
+  const box=part('div','');box.className='lp-details';
+  part('strong',field.mob+' 처치　'+task.count+' / '+field.goal,box);
+  if(prompt)part('span',prompt,box);
+  part('span','보상　경험치 '+field.reward+' · 물약 5개',box);
+  const row=part('footer','');
+  const cancel=button(row,accepted?'닫기':'나중에',dismiss);
+  if(panel)button(row,panel==='skills'?'스킬창 열기':'인벤토리 열기',()=>{
+   dismiss();if(!valid())return;
+   if(panel==='skills')skillTab='job';else inventoryTab='장비';
+   openMenu(panel);
+  });
+  if(!accepted||ready)button(row,ready?'보상 받기':'수락',()=>{
+   dismiss();if(!valid())return;
+   if(ready){
+    if(!claimFieldQuest())return;
+    msg(title+' 완료 · 경험치 +'+field.reward+' · 물약 5개');hud();
+   }
+   else{
+    if(p.questAccepted[index])return;
+    beginFieldQuest();msg(title+' · 수락했어요.');
+   }
+  });
+  save();hud();speaking=true;Story.paused=true;sheet.showModal();cancel.focus();
+  return true;
+ }
  const commitJob=advanceJob;
  function eligible(id){
   return started&&!p.job&&p.level>=10&&menuOpen==='mentor'&&selectedJob===id&&
@@ -144,7 +228,7 @@ const StoryTrial=(()=>{
   });
   button(row,job.name+' 전직 확정',()=>{
    dismiss();if(!valid()||!commitJob(id))return;
-   msg(job.name+' 전직 완료 · '+(keyName(bindings.skills)||'')+' 스킬창에서 '+first.name+' 배우기');
+   msg(job.name+' 전직 완료 · '+(firstTask()?.prompt||first.name+' 배우기'));
   });
   sheet.showModal();cancel.focus();return false;
  };
@@ -244,5 +328,5 @@ const StoryTrial=(()=>{
  }
  window.addEventListener('keydown',input,true);window.addEventListener('keyup',input,true);
  window.addEventListener('blur',()=>{if(saved)clearHeldInputs()});
- return {open,active,frame,contact,drawPaths,interact,welcome}
+ return {open,active,frame,contact,firstBoard,firstTalk,drawPaths,interact,welcome}
 })();
