@@ -169,7 +169,17 @@ const Story=(()=>{
    // The forge artwork stays in town even when its shopkeeper is absent.
    if(current()?.npc!=='던컨'||marker()==null)return null;
   }
-  return StoryField.shopAt(MAPS[p.map]?.shop,x,y);
+  const map=MAPS[p.map];
+  if(map?.storyId==='windhaven'&&Array.isArray(map.shops)){
+   let best=null,distance=Infinity;
+   for(const s of map.shops){
+    if(!s||s.scene!=='windhaven'||!StoryField.shopAt(s,x,y))continue;
+    const d=(s.x-x)**2+(s.y-y)**2;
+    if(d<distance){best=s;distance=d}
+   }
+   return best;
+  }
+  return StoryField.shopAt(map?.shop,x,y);
  }
  const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},journal:p.story?.journal,consumables:p.story?.consumables,springs:p.story?.springs,hotbar:p.story?.hotbar,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
  function checkGate(){

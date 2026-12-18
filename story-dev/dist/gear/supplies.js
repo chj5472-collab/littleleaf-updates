@@ -77,7 +77,8 @@ window.LeafSupplyUI=(()=>{
    const id=i.id;
    const cell=add(icon(i),i.name,false,()=>{if(current())use(id,v.slot)},v.counts[id],'',()=>{
     const state=api.snapshot(),left=delay(state,i);
-    return {detail:effect(i),meta:'보유 '+state.counts[id]+' / '+i.maxStack+' · '+(i.town?'주문서':'물약')+' 공용 '+i.cooldownMs/1000+'초'+
+    const route=id==='return_nearest'?api.previewReturn(id,v.slot):null;
+    return {detail:route?(route.ok?'귀환 예정 · '+route.name:route.message):effect(i),meta:'보유 '+state.counts[id]+' / '+i.maxStack+' · '+(i.town?'주문서':'물약')+' 공용 '+i.cooldownMs/1000+'초'+
      (left?' · 남은 시간 '+left+'초':'')+' · 판매 '+i.sell+' 코인',help:'더블 클릭으로 사용 · 한 번 눌러 단축키 선택'};
    },()=>select(i));
    cell.dataset.supply=id;cell.append(node('span','lsu-timer'));

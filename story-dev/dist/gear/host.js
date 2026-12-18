@@ -6,23 +6,31 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  if(!gear||gear.version!==1||!Number.isInteger(slot)||slot<0||
     ![quote,changed,manualEquip].every(fn=>typeof fn==='function'))throw TypeError('장비 연결 설정을 확인하세요.');
  const {ids,campIds,slots,allIds:all}=window.LeafEquipment;
+ const wind=['windhaven_weapon','windhaven_armor','windhaven_smith'];
+ const onSite=target=>!wind.includes(target)||(typeof Story!=='undefined'&&Story.shopAt()?.target===target&&
+  player===p&&slot===activeCharacterSlot);
  let shop=null,closed=false;
  const valid=()=>!closed&&!player.job&&gear===player.gear;
  function price(kind,counter,itemId){
   if(!valid()||shop!==counter||!shop)return null;
+  if(wind.includes(shop)){
+   const index=all.indexOf(itemId);
+   if(!onSite(shop)||shop==='windhaven_smith'||!['buy','sell'].includes(kind)||index<0||
+      (slots[index%slots.length]==='blade')!==(shop==='windhaven_weapon'))return null;
+  }
   if(kind==='potion')return itemId==='potion'?1:null;
   if(kind==='misc'){
    if(typeof LOOT_ITEMS==='undefined'||!Object.hasOwn(LOOT_ITEMS,itemId)||!LOOT_ITEMS[itemId]?.name)return null;
    const price=LOOT_ITEMS[itemId].price??1;
    return Number.isSafeInteger(price)&&price>0?price:null;
   }
-  const stock=shop==='camp'?campIds:ids;
+  const stock=(shop==='camp'||wind.includes(shop))?campIds:ids;
   if(kind==='buy'?!stock.includes(itemId):kind!=='sell'||!all.includes(itemId))return null;
   const value=quote({kind,shop,itemId});
   return Number.isSafeInteger(value)&&value>0?value:null;
  }
  function open(at){
-  if(!valid()||shop||!['duncan','camp','veron'].includes(at.target)||!link.interact(at))return false;
+  if(!valid()||shop||!['duncan','camp','veron',...wind].includes(at.target)||!onSite(at.target)||!link.interact(at))return false;
   shop=at.target;return true;
  }
  function close(){
@@ -72,7 +80,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   return true;
  }
  function forge(root,visiting){
-  const current=()=>valid()&&shop==='duncan'&&visiting();
+  const current=()=>valid()&&['duncan','windhaven_smith'].includes(shop)&&onSite(shop)&&visiting();
   if(!current())return null;
   return window.LeafForgeScreen.mount(root,{
    current,capacity:model.capacity,

@@ -19,8 +19,9 @@ window.LeafConsumables=(()=>{
  const trial=()=>typeof StoryTrial!=='undefined'&&StoryTrial.active();
  const owner=()=>typeof p!=='undefined'&&p?.story&&Number.isInteger(activeCharacterSlot)&&activeCharacterSlot>=0&&!trial();
  const canonical=id=>id==='return_windvale'?'return_windhaven':id;
- function data(){
-  const d=p.story.consumables||{version:1,counts:{},until:{},visited:{}};
+ function data(readOnly=false){
+  let d=p.story.consumables||{version:1,counts:{},until:{},visited:{}};
+  if(readOnly)d={...d,counts:{...d.counts},visited:{...d.visited}};
   const c=d.counts,v=d.visited;
   if(valid(c.return_windvale)){
    c.return_windhaven=(c.return_windhaven||0)+c.return_windvale;
@@ -93,12 +94,14 @@ window.LeafConsumables=(()=>{
    }
   }
  }
- function use(id,slot){
+ function prepare(id,slot,preview){
   id=canonical(id);
   const invalid=check(id,slot);if(invalid)return invalid;
   if(Story.paused||menuOpen&&menuOpen!=='inventory'||typeof StoryEvents!=='undefined'&&StoryEvents.active()||
     typeof StoryDialogue!=='undefined'&&StoryDialogue.active())return fail('busy','지금은 사용할 수 없어요.');
-  const d=data(),n=count(d,id),item=catalog[id],now=Date.now();
+  const item=catalog[id];
+  if(preview&&!item.town)return fail('unknown','귀환 주문서를 선택하세요.');
+  const d=data(preview),n=count(d,id),now=Date.now();
   if(!n)return fail('empty',item.name+'이(가) 없어요.');
   if(d.until[item.group]>now)return fail('cooldown','잠시 후 다시 사용해 주세요.');
   if(item.town){
@@ -109,6 +112,22 @@ window.LeafConsumables=(()=>{
     return fail('blocked','이곳에서는 귀환할 수 없어요.');
    const to=destination(item.town,d);
    if(to===undefined)return fail('route','귀환할 수 있는 마을이 없어요.');
+   return {ok:true,d,n,item,now,to};
+  }
+  return {ok:true,d,n,item,now};
+ }
+ function previewReturn(id,slot){
+  const r=prepare(id,slot,true);
+  if(!r.ok)return r;
+  const m=MAPS[r.to];
+  return {ok:true,code:'ok',map:r.to,mapId:m.storyId==='windvale'?'windhaven':m.storyId,name:m.name};
+ }
+ function use(id,slot){
+  const r=prepare(id,slot,false);
+  if(!r.ok)return r;
+  const {d,n,item,now,to}=r;
+  id=item.id;
+  if(item.town){
    if(menuOpen==='inventory')closeMenu();
    const until=d.until.scroll;
    set(d,id,n-1);d.until.scroll=now+item.cooldownMs;
@@ -126,6 +145,6 @@ window.LeafConsumables=(()=>{
   p.hp+=hp;p.mp+=mp;Story.healed();
   return done([hp&&'HP +'+hp,mp&&'MP +'+mp,'남은 물약 '+(n-1)+'개'].filter(Boolean).join(' · '));
  }
- return Object.freeze({catalog:()=>catalog,snapshot,use,arrive,
+ return Object.freeze({catalog:()=>catalog,snapshot,previewReturn,use,arrive,
   buy:(id,n,slot)=>trade(true,id,n,slot),sell:(id,n,slot)=>trade(false,id,n,slot)});
 })();

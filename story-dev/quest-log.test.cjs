@@ -176,3 +176,15 @@ test('windhaven migration, merchant, old portal key, data-driven return and revi
  assert(!('return_windvale' in p.story.consumables.counts));
  c.s.talk();c.loadMap(c.s.ids.farm);spring.x=2909;assert(a.revive());assert.equal(p.x,2909);
 });
+
+test('shopAt uses map ranges, nearest overlapping counter and stable ties',()=>{
+ const c=setup(),map=c.MAPS[c.p.map];
+ c.StoryField.shopAt=(s,x,y)=>Math.abs(x-s.x)<=s.rangeX&&Math.abs(y-s.y)<=s.rangeY?s:null;
+ map.storyId='windhaven';
+ map.shops=['weapon','armor','general','smith'].map((k,i)=>({
+  scene:'windhaven',target:'windhaven_'+k,x:100+i*100,y:574,rangeX:80,rangeY:20}));
+ for(const s of map.shops)assert.equal(c.s.shopAt(s.x,s.y),s);
+ assert.equal(c.s.shopAt(150,574),map.shops[0]);assert.equal(c.s.shopAt(151,574),map.shops[1]);
+ assert.equal(c.s.shopAt(480,594),map.shops[3]);assert.equal(c.s.shopAt(481,574),null);
+ assert.equal(c.s.shopAt(400,595),null);
+});

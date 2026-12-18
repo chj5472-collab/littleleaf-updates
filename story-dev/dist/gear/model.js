@@ -282,7 +282,7 @@
       return Object.freeze({slot,p,capacity,receive,equip,unequip,select,equippedMask,visualMask,grantOnce,buy,sell,
         ...(pinned?{getWeaponAtk}:{}),getBonuses,bag,pending,protectLesson,onDefeat,collectPending,onWindowClosed,closeWindow,
         openEquipment:()=>open({kind:'equipment'}),
-        openShop:({shop}={})=>['duncan','camp','veron'].includes(shop) && open({kind:'shop',shop}),
+        openShop:({shop}={})=>['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop) && open({kind:'shop',shop}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
     }
     return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,trialDrops,milestone,huntIds,allIds,huntDrops});
@@ -319,7 +319,7 @@ function createStoryEquipmentLink(equipment) {
     if (replay) return false;
     if (scene==='training' && target==='leon' && quest==='gear')
       return equipment?.openCompare?.({quest}) === true;
-    if ((scene==='village' && ['duncan','veron'].includes(target)) || (scene==='camp' && target==='camp'))
+    if ((scene==='windhaven'&&['windhaven_weapon','windhaven_armor','windhaven_smith'].includes(target)) || (scene==='village' && ['duncan','veron'].includes(target)) || (scene==='camp' && target==='camp'))
       return equipment?.openShop?.({shop:target}) === true;
     return false;
   }

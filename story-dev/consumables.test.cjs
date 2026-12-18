@@ -90,3 +90,46 @@ test('new Windhaven item retains old icon and saved binding, general merchant on
  vm.runInNewContext(live.slice(live.indexOf(' const windShop='),live.indexOf(' function available('))+'this.check=windShop;',c);
  assert(c.check('windhaven_general'));assert(!c.check('windhaven_weapon'));
 });
+
+test('preview is read-only and the actual scroll rechecks live routes',()=>{
+ const c=game(),a=c.api;
+ assert(a.buy(scroll,2,0).ok);c.MAPS[3].storyId='windhaven';c.MAPS[3].name='바람결 마을';
+ c.Story.ids.windhaven=3;c.loadMap(1);c.MAPS[1].returnLinks=['windhaven','village'];
+ const d=c.p.story.consumables;d.visited.windvale=true;d.counts.return_windvale=1;
+ const before=JSON.stringify(c.p),saved=c.saved;
+ assert.equal(a.previewReturn(scroll,0).name,'바람결 마을');
+ assert.equal(a.previewReturn('return_windhaven',0).map,3);
+ assert.equal(a.previewReturn(scroll,1).code,'unavailable');
+ assert.equal(a.previewReturn(mixed,0).code,'unknown');
+ assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,saved);
+ c.MAPS[3].closed=true;assert.equal(a.previewReturn(scroll,0).mapId,'village');
+ c.MAPS[0].returnBlocked=true;assert.equal(a.previewReturn(scroll,0).code,'route');
+ assert.equal(a.use(scroll,0).code,'route');assert.equal(a.snapshot().counts[scroll],2);
+ c.MAPS[3].closed=false;const dest=a.previewReturn(scroll,0);
+ assert(a.use(scroll,0).ok);assert.equal(c.p.map,dest.map);
+ assert.equal(a.previewReturn(scroll,0).code,'cooldown');
+});
+
+test('Windhaven gear host rechecks category, merchant and character for actual purchases',()=>{
+ const c={activeCharacterSlot:0,p:{coins:100},Story:{shopAt:()=>c.at}};
+ c.window=c;
+ vm.runInNewContext(read('dist/gear/model.js')+'\n'+read('dist/gear/host.js'),c);
+ const model=c.LeafEquipment.create({player:c.p,catalogIds:c.LeafEquipment.allIds});
+ let h;
+ c.attachLeafGearHost({model,link:c.createStoryEquipmentLink(model),ui:{bind(host){h=host;return ()=>{}}},
+  quote:()=>10,changed(){},manualEquip(){}});
+ const visit=target=>(c.at={scene:'windhaven',target});
+ const weapon='windhaven_weapon',armor='windhaven_armor',smith='windhaven_smith';
+ const itemId='steel_hunting_knife',hat='traveler_leather_hat';
+ assert(h.open(visit(weapon)));assert.equal(h.price('buy',weapon,hat),null);
+ assert.equal(h.price('buy',weapon,'amethyst_fang'),null);
+ assert(h.perform('buy',{itemId,shop:weapon,quoted:10}));
+ const uid=model.bag()[0].uid;
+ visit(armor);assert(!h.perform('sell',{uid,shop:weapon,quoted:10}));h.close();
+ assert(h.open(c.at));assert(!h.perform('sell',{uid,shop:armor,quoted:10}));
+ c.activeCharacterSlot=1;assert.equal(h.price('buy',armor,hat),null);
+ c.activeCharacterSlot=0;assert(h.perform('buy',{itemId:hat,shop:armor,quoted:10}));h.close();
+ assert(h.open(visit(smith)));assert.equal(h.price('sell',smith,hat),null);
+ assert.equal(h.price('buy',smith,itemId),null);assert.equal(c.p.coins,80);h.close();
+ assert(!h.open(visit('windhaven_general')));
+});
