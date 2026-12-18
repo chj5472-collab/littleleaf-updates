@@ -78,13 +78,23 @@
 - 기존 `검은 잎` 기록, `raidEnd`, `rage` 단계, `wind` 목적지 및 보상을 그대로 사용한다. ①과 ③에 필요한 추가 연결은 없다. ①에서 추후 수정 동굴의 표식에도 같은 잎을 쓸 경우 [갈라진 잎 원화](../art-source/story/ruined-village/forked-leaf.png)를 참고할 수 있다.
 - [원화와 빌드 코드](../art-source/story/ruined-village/)는 업데이트 목록 밖에 둔다. 배경과 효과 시트는 약 596 KiB, 디코딩 후 RGBA 기준 약 6.19 MiB다. `node --test story-dev/ruined-village.test.cjs`로 리소스, 수집, 저장 복원, 화면 밖 처리와 동작 줄이기를 검사한다.
 
+## 바람이 머무는 숲 · 2026-12-18
+
+- 폐허에서 검은 잎을 살핀 뒤 오른쪽 포탈로 이동한다. 바로 확인하려면 테스트용 모험가로 F8 → 퀘스트 → 1장 13 끝없는 분노 → 단계 시작을 선택한다. 이 기능은 현재 슬롯의 레벨과 스킬을 바꾼다.
+- [전용 모듈](dist/maps/wind-forest.js)은 `wind`에서만 잎 무늬 석문과 숲길을 다른 속도로 스크롤한다. 바람이 가지와 억새를 차례로 흔들고 씨앗과 잎을 날린다. 동작 줄이기를 켜면 배경 움직임이 멈춘다.
+- 폭 2320, 지면 Y 574, 출구 X 2170을 유지한다. 발판은 왼쪽부터 통나무(X 631~916, Y 457), 이끼 돌(X 965~1235, Y 363), 통나무(X 1320~1620, Y 457) 순이다. 기본 점프로 첫 통나무에서 중앙 돌에 올라갈 수 있다. 지상 길도 끝까지 이어진다.
+- [풀방울 시트](dist/assets/story/wind-forest/windleaf.webp)는 128×128, 4열 4행, 접지점 (64, 114)이다. 위에서부터 대기·도약 및 접촉·피격·소멸 각 4프레임이다. 소멸은 0.54초간 잔상만 그린다. 처치 판정이 끝난 개체에는 추가 타격이나 보상이 없다.
+- 동일한 `grass_slime`을 지상과 발판에 나눠 배치한다. ①의 `rage` 10마리 → `rescue` 레온 → `patrol` 30마리 → 필요 시 6레벨까지 자유 사냥 → `training` 경로를 사용한다. ③의 기존 장비 ID와 드롭 연결(`rage`의 `windleaf_tunic`, `patrol`의 `farm_pants`)을 유지한다. 재방문도 같은 지역과 몬스터 ID를 쓴다. 추가 연결은 없다.
+- [고개를 지나](dist/assets/music/after-the-pass.ogg)는 90 BPM, 3/4박자, 24마디의 48초 반복곡이다. [숲의 바람](dist/assets/story/wind-forest/reeds.ogg)은 16초 반복이며 효과음 음량을 따른다. 맵을 나가면 재생을 멈춘다.
+- [원화·시트 빌드 코드·작곡 소스](../art-source/story/wind-forest/)는 자동 업데이트에서 제외한다. 실행용 WebP 3장과 Ogg 2개는 합계 약 2.03 MiB다. 저장소 루트에서 `node --test story-dev/wind-forest.test.cjs`로 지형 정렬, 처치와 보상, 모션, 환경음 전환을 검사한다.
+
 ## 드롭 연결용 몬스터 목록
 
 | monsterId | 이름 | 지역 ID | 퀘스트 ID |
 |---|---|---|---|
 | `grass_slime` | 풀방울 | `farm` 베론의 농장 | `grass` |
 | `grass_slime` | 풀방울 | `hill` 작은 언덕 | `stone` |
-| `grass_slime` | 풀방울 | `wind` 바람이 머무는 숲 | `rage` |
+| `grass_slime` | 풀방울 | `wind` 바람이 머무는 숲 | `rage`, `patrol` |
 | `grass_slime` | 풀방울 | `training` 레온의 수련장 | `skill` |
 | `mushroom_slime` | 버섯방울 | `mushroom` 햇살 버섯숲 | `hunt` |
 | `crystal_slime` | 수정방울 | `crystal` 별빛 수정숲 | `test` |

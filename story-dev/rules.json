@@ -82,8 +82,18 @@
   ],
   [
     "game.js",
+    "if(mobArt){",
+    "if(mobArt||MAPS[p.map].windArt){"
+  ],
+  [
+    "game.js",
+    "if(!oni&&mobArt){m.strikeEnd=",
+    "if(!oni&&(mobArt||MAPS[p.map].windArt)){m.strikeEnd="
+  ],
+  [
+    "game.js",
     "const art=STARTER_SLIMES[p.map];",
-    "const art=STARTER_SLIMES[MAPS[p.map].skin??p.map];"
+    "if(MAPS[p.map].windArt?.slime(ctx,m,time,cam,W))return true;\n const art=STARTER_SLIMES[MAPS[p.map].skin??p.map];"
   ],
   [
     "game.js",
@@ -148,7 +158,7 @@
   [
     "game.js",
     "if(m.kingMinion)return;dropRewards(m);",
-    "if(m.kingMinion)return;if(Story.here()){Story.killed(m,kind);return;}dropRewards(m);"
+    "if(m.kingMinion)return;if(Story.here()){MAPS[p.map].windArt?.burst(m,performance.now()*.001,fieldArtScale.monster);Story.killed(m,kind);return;}dropRewards(m);"
   ],
   [
     "game.js",
@@ -218,22 +228,27 @@
   [
     "game.js",
     "ctx.restore();for(let i=0;i<18;i++){const x=(i*197",
-    "ctx.restore();if(!currentMap.interior&&!currentMap.yard&&currentMap.storyId!=='village'&&currentMap.storyId!=='fire'&&currentMap.storyId!=='ruins'&&!currentMap.farmArt&&!currentMap.hillArt&&!currentMap.groveArt)for(let i=0;i<18;i++){const x=(i*197"
+    "ctx.restore();if(!currentMap.interior&&!currentMap.yard&&currentMap.storyId!=='village'&&currentMap.storyId!=='fire'&&currentMap.storyId!=='ruins'&&!currentMap.farmArt&&!currentMap.hillArt&&!currentMap.groveArt&&!currentMap.windArt)for(let i=0;i<18;i++){const x=(i*197"
   ],
   [
     "audio.js",
     " const fieldTracks={",
-    " const fieldTracks={\n  elinaHome:{file:'elina-morning.ogg'},\n  starflower:{file:'five-white-stars.ogg'},"
+    " const fieldTracks={\n  elinaHome:{file:'elina-morning.ogg'},\n  starflower:{file:'five-white-stars.ogg'},\n  windForest:{file:'after-the-pass.ogg',loopEnd:48},"
+  ],
+  [
+    "audio.js",
+    "  fieldSource.loop=true;",
+    "  fieldSource.loop=true;\n  if(track.loopEnd)fieldSource.loopEnd=track.loopEnd;"
   ],
   [
     "audio.js",
     " function tick(){",
-    " function tick(){\n  const morning=theme==='elinaHome'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  ElinaHome.ambience(ctx,effects,morning&&!!MAPS[p.map].interior);\n  ElinaYard.birds(ctx,effects,morning&&!!MAPS[p.map].yard);\n  const inGrove=theme==='starflower'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  StarflowerGrove.ambience(ctx,effects,inGrove&&p.story?.id==='flower'&&!!MAPS[p.map].groveArt,inGrove?p.x:0);"
+    " function tick(){\n  const morning=theme==='elinaHome'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  ElinaHome.ambience(ctx,effects,morning&&!!MAPS[p.map].interior);\n  ElinaYard.birds(ctx,effects,morning&&!!MAPS[p.map].yard);\n  const inGrove=theme==='starflower'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  StarflowerGrove.ambience(ctx,effects,inGrove&&p.story?.id==='flower'&&!!MAPS[p.map].groveArt,inGrove?p.x:0);\n  WindForest.ambience(ctx,effects,theme==='windForest'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);"
   ],
   [
     "game.js",
     "if(flashRemaining>0||action||p.vx||p.vy||",
-    "if(Story.paused||((currentMap.interior||currentMap.yard||currentMap.storyId==='village'||currentMap.farmArt||currentMap.hillArt||currentMap.groveArt)&&!mobs.length)||flashRemaining>0||action||p.vx||p.vy||"
+    "if(Story.paused||((currentMap.interior||currentMap.yard||currentMap.storyId==='village'||currentMap.farmArt||currentMap.hillArt||currentMap.groveArt||currentMap.windArt)&&!mobs.length)||flashRemaining>0||action||p.vx||p.vy||"
   ],
   [
     "game.js",
@@ -273,7 +288,7 @@
   [
     "game.js",
     "text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');",
-    "if(!currentMap.yard&&currentMap.storyId!=='village'&&currentMap.storyId!=='fire'&&currentMap.storyId!=='ruins'&&!currentMap.farmArt&&!currentMap.hillArt&&!currentMap.groveArt)text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');"
+    "if(!currentMap.yard&&currentMap.storyId!=='village'&&currentMap.storyId!=='fire'&&currentMap.storyId!=='ruins'&&!currentMap.farmArt&&!currentMap.hillArt&&!currentMap.groveArt&&!currentMap.windArt)text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');"
   ],
   [
     "audio.js",
@@ -363,22 +378,22 @@
   [
     "index.html",
     "<script src=\"maps/elina-yard.js\"></script>",
-    "<script src=\"maps/elina-yard.js\"></script><script src=\"maps/sunleaf.js\"></script><script src=\"maps/burning-sunleaf.js\"></script><script src=\"maps/ruined-sunleaf.js\"></script><script src=\"maps/veron-farm.js\"></script><script src=\"maps/little-hill.js\"></script><script src=\"maps/starflower-grove.js\"></script>"
+    "<script src=\"maps/elina-yard.js\"></script><script src=\"maps/sunleaf.js\"></script><script src=\"maps/burning-sunleaf.js\"></script><script src=\"maps/ruined-sunleaf.js\"></script><script src=\"maps/veron-farm.js\"></script><script src=\"maps/little-hill.js\"></script><script src=\"maps/starflower-grove.js\"></script><script src=\"maps/wind-forest.js\"></script>"
   ],
   [
     "game.js",
     "function starterSceneImages(index){",
-    "function starterSceneImages(index){\n const field=MAPS[index]?.farmArt||MAPS[index]?.hillArt||MAPS[index]?.groveArt;\n if(field)return field.images(STARTER_SLIMES[MAPS[index].skin]);\n if(MAPS[index]?.villageArt)return MAPS[index].villageArt.images();"
+    "function starterSceneImages(index){\n const field=MAPS[index]?.farmArt||MAPS[index]?.hillArt||MAPS[index]?.groveArt||MAPS[index]?.windArt;\n if(field)return field.images(STARTER_SLIMES[MAPS[index].skin]);\n if(MAPS[index]?.villageArt)return MAPS[index].villageArt.images();"
   ],
   [
     "game.js",
     "function drawStarterBackdrop(){",
-    "function drawStarterBackdrop(){\n const field=MAPS[p.map].farmArt||MAPS[p.map].hillArt||MAPS[p.map].groveArt;\n if(field)return field.draw(ctx,Math.floor(cam/2)*2,W,performance.now()*.001,p.story);\n if(MAPS[p.map].villageArt)return MAPS[p.map].villageArt.draw(ctx,Math.floor(cam/2)*2,performance.now()*.001,MAPS[p.map].storyId,W,Story.shopAt());"
+    "function drawStarterBackdrop(){\n const field=MAPS[p.map].farmArt||MAPS[p.map].hillArt||MAPS[p.map].groveArt||MAPS[p.map].windArt;\n if(field)return field.draw(ctx,Math.floor(cam/2)*2,W,performance.now()*.001,p.story);\n if(MAPS[p.map].villageArt)return MAPS[p.map].villageArt.draw(ctx,Math.floor(cam/2)*2,performance.now()*.001,MAPS[p.map].storyId,W,Story.shopAt());"
   ],
   [
     "game.js",
     "function drawStarterTerrainAtlas(){",
-    "function drawStarterTerrainAtlas(){\n if(MAPS[p.map].villageArt||MAPS[p.map].farmArt||MAPS[p.map].hillArt||MAPS[p.map].groveArt)return true;"
+    "function drawStarterTerrainAtlas(){\n if(MAPS[p.map].villageArt||MAPS[p.map].farmArt||MAPS[p.map].hillArt||MAPS[p.map].groveArt||MAPS[p.map].windArt)return true;"
   ],
   [
     "index.html",
