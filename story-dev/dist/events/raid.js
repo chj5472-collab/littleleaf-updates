@@ -31,7 +31,9 @@ const StoryRaid=(()=>{
    src.start(at);src.stop(at+length+.01)
   }
   if(next!==phase||(!channel&&next&&next!=='silence')){
-   music.gain.setTargetAtTime(next&&next!=='grove'?0:1,now,next==='blast'?.028:.28);
+   // The grove falls quiet on the alarm. Let the score through in both villages.
+   const level=({blast:0,fire:.82,heart:.45,silence:0,wind:.94})[next]??1;
+   music.gain.setTargetAtTime(level,now,next==='blast'?.028:next==='wind'?.75:.28);
    fx.gain.setTargetAtTime(next==='silence'?0:1,now,next==='silence'?.045:.13);
    if(channel)channel.gain.setTargetAtTime(0,now,next==='heart'?.28:.06);
    channel=null;beat=crack=now;
@@ -57,15 +59,15 @@ const StoryRaid=(()=>{
    for(let i=0;i<3;i++)pulse(.135*i,.115,2200+i*132,3380,.009);
    crack=now+3+Math.random()*3;
   }else if(next==='wind'){
-   pulse(0,2.95,210,480,.11,'air',1.3);crack=now+1.2;
+   pulse(0,2.8,150+Math.random()*90,320+Math.random()*180,.043,'air',1.3);crack=now+2.2+Math.random()*4;
   }else if(next==='fire'||next==='blast'){
    if(now>=beat){
-    pulse(0,2.8,170,83,.24,'air',.56);
+    pulse(0,2.8,155+Math.random()*50,83,next==='fire'?.095:.17,'air',.56);
     if(next==='fire'&&now>beat+.02&&Math.random()<.18)pulse(0,1.2,83,30,.15);
-    beat=now+1;
+    beat=now+1.35+Math.random()*1.9;
    }
-   pulse(0,.06+Math.random()*.11,1500+Math.random()*3400,380,.06,'air',.004);
-   crack=now+.055+Math.random()*.16
+   pulse(0,.06+Math.random()*.11,1500+Math.random()*3400,380,.032,'air',.004);
+   crack=now+.085+Math.random()*.32
   }
  }
  function mode(){

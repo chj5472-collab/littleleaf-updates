@@ -96,34 +96,46 @@ const HighlandRoutes=(()=>{
  // the player climbs, even at the very top of the large mushroom canopy.
  function patrol(map){
   if(!['training','wind','mushroom','crystal'].includes(map.storyId))return;
-  const spots=map.platforms.flatMap(b=>(b.w>=620?[.25,.5,.75]:[.5]).map(f=>[Math.round(b.x+b.w*f),b.y]));
-  for(let x=640;x<=map.width-175;x+=355)spots.push([x,574]);
-  let turn=0;
-  return (player,living)=>{
-   const n=living.length;
-   if(!n)turn=0;
-   const station=turn%8;
-   const local=station<3||station%2===0;
-   const sector=station===3?[.29,.78]:station===5?[.84,.16]:[.74,.86];
-   const west=map.width*sector[0],level=574-(map.height-574)*sector[1];
-   let best,rank=-Infinity;
-   for(const spot of spots){
-    const [x,y]=spot,dx=Math.abs(player.x-x),dy=Math.abs(player.y-y);
+  const spots=map.platforms.flatMap(b=>{
+   const fractions=b.w>=760?[.2,.5,.8]:b.w>=500?[.25,.75]:[.5];
+   return fractions.map(f=>[Math.round(b.x+b.w*f),b.y,b.w]);
+  });
+  for(let x=665;x<=map.width-175;x+=325)spots.push([x,574,360]);
+  // Width supplies a ground population. Each extra screen of height adds
+  // another row per 1000px. Keep enough empty homes for safe replacements.
+  const capacity=Math.min(42,Math.floor(spots.length*.75),Math.round(map.width/1000*(2.5+map.height/720)+Math.max(0,map.height/720-3)));
+  const summit=Math.min(...spots.map(s=>s[1]));
+  function choose(player,living){
+   let best,rank=-Infinity,near=0,high=0;
+   for(const m of living)if(m.alive){
+    if(Math.abs(m.x-player.x)<615&&Math.abs(m.base-player.y)<303)near++;
+    if(m.base<=summit+115)high++;
+   }
+   const local=near<4;
+   // Prefer an empty stretch of terrain over adding another visible neighbour.
+   const empty=map.platforms.filter(b=>!living.some(m=>m.alive&&
+    Math.abs(m.x-b.x-b.w/2)<560&&Math.abs(m.base-b.y)<255));
+   for(const [x,y,w] of spots){
+    const dx=Math.abs(player.x-x),dy=Math.abs(player.y-y);
+    if(dx<165&&dy<95)continue;
     let gap=Infinity;
     for(const m of living)if(m.alive){
      const v=Math.abs(y-m.base),h=Math.min(Math.abs(m.x-x),Math.abs(m.home-x));
-     if(v<80&&h<148){gap=-1;break}
-     gap=Math.min(gap,Math.hypot(h,1.5*v));
+     if(v<80&&h<150){gap=-1;break}
+     gap=Math.min(gap,Math.hypot(h,v*1.55));
     }
     if(gap<0)continue;
-    const distance=Math.hypot(dx,1.35*dy);
-    const score=Math.min(gap,local?470:610)-(distance<185?2000:0)-
-     (local?Math.abs(distance-440)*.47:Math.hypot(x-west,y-level)*.68)+Math.cos(x*.11+turn*2.4)*31;
-    if(score>rank){best=spot;rank=score}
+    const nearby=dx<615&&dy<303;
+    const covers=empty.some(b=>Math.abs(x-b.x-b.w/2)<560&&Math.abs(y-b.y)<255);
+    const score=(covers?1800:0)+(local&&nearby?3000:0)+(high<2&&y<=summit+115?2400:0)
+     +Math.min(gap,local&&nearby?430:1500)+(w>=500?130:0)
+     -(local&&nearby?Math.abs(Math.hypot(dx,dy)-370)*.6:0);
+    if(score>rank){best=[x,y];rank=score}
    }
-   turn++;
    return best;
-  };
+  }
+  choose.capacity=capacity;
+  return choose;
  }
  return Object.freeze({sizes,build,patrol,widenLegacy});
 })();

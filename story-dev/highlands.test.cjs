@@ -112,9 +112,9 @@ test('expanded flower sites accept an arbitrary order and survive reload, then r
  }
  assert.equal(s.marker(),1000);assert.equal(s.target(),null);
 });
-test('known hunting IDs have distinct grounded homes in both axes without changing wave sizes',()=>{
- for(const [id,q,n,species] of [['wind','patrol',8,'grass_slime'],['training','drill',9,'grass_slime'],
-   ['mushroom','hunt',10,'mushroom_slime'],['crystal','test',12,'crystal_slime'],['cave','boss',1,'corrupted_crystal_slime']]){
+test('known hunting IDs have distinct grounded homes in both axes with populations scaled to field size',()=>{
+ for(const [id,q,n,species] of [['wind','patrol',25,'grass_slime'],['training','drill',14,'grass_slime'],
+   ['mushroom','watch',40,'mushroom_slime'],['mushroom','hunt',40,'mushroom_slime'],['crystal','test',25,'crystal_slime'],['cave','boss',1,'corrupted_crystal_slime']]){
   const {p,w,s,enter}=setup();
   p.story={id:q,place:id,status:'active',count:0,items:[]};
   const m=enter(id);assert.equal(w.mobs.length,n,id);
@@ -333,4 +333,56 @@ test('minimap returns only remaining fixed quest collection positions',()=>{
  assert.deepEqual(set('flower','flowers',0,'active',{huntTrip:'grass_slime'}),[]);
  const rule=rules.find(r=>r[2].includes('Story.minimapCollectibles()'));
  assert.ok(rule&&rule[2].includes('xPos(x)')&&rule[2].includes('yPos(y)'));
+});
+test('expanded terrain stays populated through the penultimate kill, then clears',()=>{
+ for(const [id,q] of [['wind','patrol'],['training','drill'],['mushroom','hunt'],['crystal','test']]){
+  const {w,p,s,enter}=setup();
+  p.story={id:q,place:id,status:'active',count:0,items:[]};
+  const map=enter(id),size=w.mobs.length;
+  for(const b of map.platforms)assert.ok(w.mobs.some(m=>Math.abs(m.x-b.x-b.w/2)<594&&Math.abs(m.base-b.y)<270),id+' '+b.x+'/'+b.y);
+  const top=map.platforms.reduce((a,b)=>a.y<b.y?a:b);
+  p.x=top.x+top.w/2;p.y=top.y;
+  const kill=()=>{
+   const mob=w.mobs.reduce((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)<Math.hypot(b.x-p.x,b.y-p.y)?a:b);
+   mob.alive=false;s.killed(mob,'basic');
+  };
+  for(let i=0;i<5;i++){
+   kill();assert.equal(w.mobs.length,size);
+   const m=w.mobs.at(-1);
+   assert.ok(Math.abs(m.x-p.x)>=165||Math.abs(m.base-p.y)>=95);
+   assert.ok(w.mobs.slice(0,-1).every(a=>Math.abs(m.x-a.x)>=150||Math.abs(m.base-a.base)>=80));
+   assert.ok(w.mobs.some(a=>Math.abs(a.x-p.x)<615&&Math.abs(a.y-p.y)<303),id);
+  }
+  if(q==='patrol'){
+   p.story.count=28;kill();assert.equal(w.mobs.length,size);
+   kill();assert.equal(w.mobs.length,0);
+  }
+ }
+});
+test('village scores resolve from the patched player and loop at the end of each Ogg',()=>{
+ const {enter}=setup();
+ let audio=read('../overlay/dist/audio.js');
+ for(const [key,from,to] of rules)if(key==='audio.js')audio=audio.replace(from,()=>to);
+ const tracks=vm.runInNewContext(audio.slice(audio.indexOf(' const fieldTracks='),audio.indexOf(' let fieldSource'))+';fieldTracks');
+ for(const [id,seconds] of [['fire',120],['ruins',144]]){
+  const track=tracks[enter(id).music];
+  const data=fs.readFileSync(path.join(__dirname,'dist/assets/music',track.file));
+  assert.equal(data.toString('ascii',0,4),'OggS');
+  assert.equal(track.loopEnd,seconds);
+  assert.equal(data.readBigUInt64LE(data.lastIndexOf('OggS')+6),BigInt(seconds*data.readUInt32LE(data.indexOf('vorbis')+11)));
+ }
+});
+test('raid score ducks on farewell, pauses and returns in the ruins',()=>{
+ const levels=[],param={setValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(){}};
+ const node=()=>({frequency:param,Q:{},gain:param,start(){},stop(){},connect(){}});
+ const ac={state:'running',currentTime:0,sampleRate:32,createGain:node,createBufferSource:node,createOscillator:node,createBiquadFilter:node,
+  createBuffer:()=>({sampleRate:32,getChannelData:()=>new Float32Array(96)})};
+ const p={map:0,story:{id:'farewell'}};
+ const ctx={p,started:true,MAPS:[{storyId:'fire'},{storyId:'ruins'}],window:{},matchMedia:()=>({matches:true}),
+  document:{getElementById:()=>({append(){}}),createElement:()=>({}),addEventListener(){}},
+  leafSound:{storyBus:()=>({ac,music:{gain:{setTargetAtTime(v){levels.push(v)}}},fx:node(),out:node()})}};
+ const code=read('dist/events/raid.js');
+ const raid=vm.runInNewContext(code.slice(0,code.indexOf(' function arrival()'))+' return {sync,line};})();StoryRaid',ctx);
+ raid.sync();raid.line(2);raid.line(11);p.map=1;raid.line(-1);
+ assert.deepEqual(levels,[.82,.45,0,.94]);
 });

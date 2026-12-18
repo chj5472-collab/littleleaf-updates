@@ -138,6 +138,8 @@ const Story=(()=>{
   ids[storyId]=maps.length;
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:terrainFor(storyId,width)});
+  if(storyId==='fire')maps[ids.fire].music='burningVillage';
+  if(storyId==='ruins')maps[ids.ruins].music='villageAftermath';
   if(storyId==='fire'&&typeof BurningSunleaf!=='undefined')maps[ids.fire].villageArt=BurningSunleaf;
   else if(storyId==='ruins'&&typeof RuinedSunleaf!=='undefined')maps[ids.ruins].villageArt=RuinedSunleaf;
   else if(['village','fire','ruins'].includes(storyId)&&typeof SunleafVillage!=='undefined')maps[ids[storyId]].villageArt=SunleafVillage;
@@ -255,7 +257,11 @@ const Story=(()=>{
   if(npcX==null&&current().id==='alarm')return 1510;
   return npcX??(current().npc==='던컨'&&shop?.target==='duncan'?shop.x-230:480)
  }
- const population=id=>({patrol:8,drill:9,hunt:10,watch:11,test:12})[id]??5;
+ function population(id){
+  const patrol=MAPS[p.map].highlands?.patrol;
+  if(patrol&&(trainingXP[id]||id==='rage'))return patrol.capacity;
+  return ({patrol:8,drill:9,hunt:10,watch:11,test:12})[id]??5;
+ }
  function spacedHome(){
   const post=MAPS[p.map].highlands?.patrol?.(p,mobs);
   if(post)return post;
@@ -274,7 +280,7 @@ const Story=(()=>{
  }
  function summon(x,boss=false,source='debug'){
   const field=MAPS[p.map]?.leafField;
-  const spread=trainingXP[current()?.id]||source==='revisit'&&MAPS[p.map].platforms.length>3;
+  const spread=trainingXP[current()?.id]||(current()?.id==='rage'&&MAPS[p.map].highlands?.patrol)||source==='revisit'&&MAPS[p.map].platforms.length>3;
   const spot=boss||source==='debug'?null:spread?spacedHome():field?.place(x,mobs,p.x);
   const m=spot?spawn(...spot):spawn(Math.min(WORLD-160,x));m.storyMob=true;
   m.monsterId=StoryField.monsterId(MAPS[p.map],boss,source);
@@ -305,7 +311,8 @@ const Story=(()=>{
   const q=current(),a=get();mobs=mobs.filter(m=>!m.storyMob);
   if(a?.huntTrip){
    const row=trip();
-   if(row&&row.scene===locations())for(let i=0;i<(row.boss?1:4);i++)summon(750+190*i,row.boss,'revisit');
+   const count=row?.boss?1:(MAPS[p.map].highlands?.patrol?.capacity??4);
+   if(row&&row.scene===locations())for(let i=0;i<count;i++)summon(750+190*i,row.boss,'revisit');
    return;
   }
   if(!match())return;
@@ -319,7 +326,10 @@ const Story=(()=>{
    return;
   }
   if(['처치','돌'].includes(q.goal)){
-   for(let i=0;i<Math.min(population(q.id),q.total-a.count);i++)summon(725+i*207,q.id==='boss','story');
+   if(a.count>=q.total)return;
+   const full=MAPS[p.map].highlands?.patrol&&trainingXP[q.id];
+   const n=full?population(q.id):Math.min(population(q.id),q.total-a.count);
+   for(let i=0;i<n;i++)summon(725+i*207,q.id==='boss','story');
   }
  }
  function arrive(){
@@ -648,7 +658,12 @@ const Story=(()=>{
   }
   if(q.goal==='돌')p.mp=maxMP();
   mobs=mobs.filter(x=>x!==m);
-  if(get().count+mobs.filter(x=>x.storyMob&&x.source==='story'&&x.alive).length<q.total)summon(p.x<WORLD/2?WORLD-300:640,q.id==='boss','story');
+  // A counter with one kill left must not strand the last target across the map.
+  if(rate&&MAPS[p.map].highlands?.patrol){
+   if(a.count>=q.total)mobs=mobs.filter(x=>x.source!=='story');
+   else summon(p.x,false,'story');
+  }else if(get().count+mobs.filter(x=>x.storyMob&&x.source==='story'&&x.alive).length<q.total)
+   summon(p.x<WORLD/2?WORLD-300:640,q.id==='boss','story');
   save()
  }
  // Use the actual quick-slot assignment in saves that predate direct bindings.
