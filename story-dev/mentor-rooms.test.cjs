@@ -55,7 +55,7 @@ test('the dev patch loads only the requested room, once, without the old floor',
   const url='assets/story/mentor-rooms/'+job+'.webp',images=run('mapEntryImages(p.map)');
   const [img]=images;assert.equal(img.src,url);assert.equal(images.filter(x=>x===img).length,1);
   assert.equal(draw(),false);assert.equal(run('starterSceneImages(p.map)[0]'),img);
-  const width=['warrior','mage'].includes(job)?1920:2450;
+  const width=job!=='fighter'?1920:2450;
   const file=fs.readFileSync(path.join(__dirname,'dist',url));
   assert.equal(file.toString('ascii',12,16),'VP8 ');
   assert.deepEqual([file.readUInt16LE(26),file.readUInt16LE(28)],[width,720]);
@@ -75,7 +75,7 @@ test('first-job access, mentor reach, both portals and reduced motion stay intac
   const {w,run,trace,draw}=fixture(reduced);
   for(const [i,job] of jobs.entries()){
    w.job=job;w.p.job=null;w.time=0;
-   run('p.map=ROUTES[job];starterSceneImages(p.map)[0].naturalWidth=["warrior","mage"].includes(job)?1920:2450');
+   run('p.map=ROUTES[job];starterSceneImages(p.map)[0].naturalWidth=job!=="fighter"?1920:2450');
    const x=run('MENTORS[job].x');assert.equal(x,[620,920,945,780][i]);
    w.p.x=x-125;assert.equal(run('nearbyMentor()'),null);
    w.p.x=x-124;assert.equal(run('nearbyMentor()'),job);

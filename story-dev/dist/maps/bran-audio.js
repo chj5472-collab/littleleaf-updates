@@ -1,7 +1,7 @@
 'use strict';
 // The main player still owns track selection, decoding, volume and resume.
 window.BranAudio=(()=>{
- const room='branArmoury',isRoom=id=>id===room||id==='mageStudy';
+ const room='branArmoury',isRoom=id=>id===room||id==='mageStudy'||id==='rianLookout';
  let current,tail,fadeIn=false,voice,clip,loading,generation=0,inside=false,dialog=false;
  function drop(item){
   if(!item)return;
@@ -37,7 +37,7 @@ window.BranAudio=(()=>{
  function change(ac,from,to){
   mute();inside=isRoom(to);dialog=false;
   if(to===room)prepare(ac);
-  fadeIn=inside||isRoom(from)&&['skyTrial','warrior','training'].includes(to);
+  fadeIn=inside||isRoom(from)&&['skyTrial','warrior','archer','training'].includes(to);
   if(!fadeIn||!current)return;
   const old=tail=current;current=null;
   const t=ac.currentTime,g=old.bus.gain;

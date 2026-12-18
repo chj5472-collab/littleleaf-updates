@@ -239,13 +239,16 @@ test('Rian orders tracks, corrects mistakes and hands off to the archer lesson w
  run("const kingFight=false,nearRoadRecovery=()=>false,GIYU_TRAINING=999,KING_WELCOME=998;Story.control=()=> 'Space';Story.here=()=>false;p.story.chapter=1;p.story.history={'windhaven:24':{}};p.y=GROUND");
  const choose=label=>buttons().find(b=>b.textContent===label).onclick();
  const start=()=>{run('talk()');key('Enter');key('Enter')};
+ run('const marks=[],MentorRooms={setCandle(){},tracks(sheet,count){marks.push(count)}}');
  assert.match(board(),/리안/);start();choose('장화 자국');choose('토끼 발');
  assert(sheet.children.some(x=>x.textContent?.includes('발밑')));
+ assert.equal(run('marks.slice(-2).join()'),'1,1');
  assert(!buttons().some(b=>b.textContent==='장화 자국'));
- key('Escape');assert(!run('p.story.pinewatch'));
+ key('Escape');assert.equal(run('marks.at(-1)'),0);assert(!run('p.story.pinewatch'));
  start();run('activeCharacterSlot++');choose('장화 자국');assert(!sheet.open);
  run('activeCharacterSlot--');start();
  for(const label of ['장화 자국','솔잎','토끼 발'])choose(label);
+ assert.equal(run('marks.slice(-3).join()'),'1,2,3');
  key('Enter');key('Enter');key('Enter');
  assert(!sheet.open);assert.equal(run('p.story.pinewatch.index'),1);
  assert(!run('p.story.stonewind||p.story.stillwater'));assert.match(board(),/인벤토리/);
