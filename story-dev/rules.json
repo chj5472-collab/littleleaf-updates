@@ -217,7 +217,7 @@
   [
     "game.js",
     "ctx.restore();for(let i=0;i<18;i++){const x=(i*197",
-    "ctx.restore();if(!currentMap.interior&&!currentMap.yard&&currentMap.storyId!=='village'&&!currentMap.farmArt&&!currentMap.hillArt&&!currentMap.groveArt)for(let i=0;i<18;i++){const x=(i*197"
+    "ctx.restore();if(!currentMap.interior&&!currentMap.yard&&currentMap.storyId!=='village'&&currentMap.storyId!=='fire'&&!currentMap.farmArt&&!currentMap.hillArt&&!currentMap.groveArt)for(let i=0;i<18;i++){const x=(i*197"
   ],
   [
     "audio.js",
@@ -272,7 +272,7 @@
   [
     "game.js",
     "text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');",
-    "if(!currentMap.yard&&currentMap.storyId!=='village'&&!currentMap.farmArt&&!currentMap.hillArt&&!currentMap.groveArt)text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');"
+    "if(!currentMap.yard&&currentMap.storyId!=='village'&&currentMap.storyId!=='fire'&&!currentMap.farmArt&&!currentMap.hillArt&&!currentMap.groveArt)text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');"
   ],
   [
     "audio.js",
@@ -362,7 +362,7 @@
   [
     "index.html",
     "<script src=\"maps/elina-yard.js\"></script>",
-    "<script src=\"maps/elina-yard.js\"></script><script src=\"maps/sunleaf.js\"></script><script src=\"maps/veron-farm.js\"></script><script src=\"maps/little-hill.js\"></script><script src=\"maps/starflower-grove.js\"></script>"
+    "<script src=\"maps/elina-yard.js\"></script><script src=\"maps/sunleaf.js\"></script><script src=\"maps/burning-sunleaf.js\"></script><script src=\"maps/veron-farm.js\"></script><script src=\"maps/little-hill.js\"></script><script src=\"maps/starflower-grove.js\"></script>"
   ],
   [
     "game.js",

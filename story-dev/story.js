@@ -55,7 +55,8 @@ const Story=(()=>{
   const ledge=['hill','training','wind','trial','mushroom','crystal'].includes(storyId);
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:ledge?[{x:631,y:457,w:285},{x:965,y:363,w:270}]:[]});
-  if(['village','fire','ruins'].includes(storyId)&&typeof SunleafVillage!=='undefined')maps[ids[storyId]].villageArt=SunleafVillage;
+  if(storyId==='fire'&&typeof BurningSunleaf!=='undefined')maps[ids.fire].villageArt=BurningSunleaf;
+  else if(['village','fire','ruins'].includes(storyId)&&typeof SunleafVillage!=='undefined')maps[ids[storyId]].villageArt=SunleafVillage;
   if(storyId==='farm'&&typeof VeronFarm!=='undefined')maps[ids.farm].farmArt=VeronFarm;
   if(storyId==='hill'&&typeof LittleHill!=='undefined')maps[ids.hill].hillArt=LittleHill;
   if(storyId==='flowers'&&typeof StarflowerGrove!=='undefined')Object.assign(maps[ids.flowers],{groveArt:StarflowerGrove,music:'starflower'});
@@ -134,6 +135,7 @@ const Story=(()=>{
   }
   npcX=null;showNpc=true;
   if(here()){
+   MAPS[p.map].villageArt?.enter?.();
    populate();StoryPrologue.arrive();
    const a=get();
    if(a?.actorPlace===locations()&&Number.isFinite(a.actorPlayerX)){
@@ -410,7 +412,7 @@ const Story=(()=>{
   }else if(current().id!=='ash')ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
   const next=exit();
   if(next!=null&&!StoryPrologue.outside()){
-   if(place==='village'&&MAPS[p.map].villageArt&&cam+W>WORLD-226)MAPS[p.map].villageArt.sign(ctx,WORLD-150,p.x);
+   if((place==='village'||fire)&&MAPS[p.map].villageArt&&cam+W>WORLD-226)MAPS[p.map].villageArt.sign(ctx,WORLD-150,p.x);
    if(field&&cam+W>WORLD-226)field.sign(ctx,WORLD-150,p.x);
    if(interior)interior.door(ctx,WORLD-150,MAPS[next].name);
    else drawTravelPortal(WORLD-150,MAPS[next].name,'다음 지역')
