@@ -1,0 +1,117 @@
+'use strict';
+window.LeafConsumables=(()=>{
+ const mixed='mixed_potion';
+ const rows=[
+  ['small_hp_potion','작은 체력 물약',5,1,50,0],
+  ['small_mp_potion','작은 마나 물약',5,1,0,50],
+  ['hp_potion','체력 물약',12,3,150,0],
+  ['mp_potion','마나 물약',12,3,0,150],
+  [mixed,'혼합 물약',8,2,50,50],
+  ['return_sunleaf','햇살잎 마을 귀환 주문서',15,3,0,0,'sunleaf'],
+  ['return_windvale','바람결 마을 귀환 주문서',15,3,0,0,'windvale'],
+  ['return_nearest','가까운 마을 귀환 주문서',10,2,0,0,'nearest']
+ ];
+ const catalog=Object.freeze(Object.fromEntries(rows.map(([id,name,buy,sell,hp,mp,town])=>
+  [id,Object.freeze({id,name,buy,sell,hp,mp,town:town||null,group:town?'scroll':'potion',
+   maxStack:town?99:999,cooldownMs:town?10000:2000})])));
+ const valid=n=>Number.isSafeInteger(n)&&n>=0;
+ const fail=(code,message)=>({ok:false,code,message});
+ const trial=()=>typeof StoryTrial!=='undefined'&&StoryTrial.active();
+ const owner=()=>typeof p!=='undefined'&&p?.story&&Number.isInteger(activeCharacterSlot)&&activeCharacterSlot>=0&&!trial();
+ const data=()=>p.story.consumables||{version:1,counts:{},until:{},visited:{}};
+ const count=(d,id)=>{const n=id===mixed?p.potions:d.counts[id];return valid(n)?n:0};
+ function set(d,id,n){
+  if(id===mixed)p.potions=n;else d.counts[id]=n;
+  p.story.consumables=d;
+ }
+ const townAt=m=>m?.storyId==='village'?'sunleaf':m?.storyId==='windvale'?'windvale':null;
+ function arrive(){
+  if(!owner())return;
+  const town=townAt(MAPS[p.map]);
+  if(town){const d=data();d.visited[town]=true;p.story.consumables=d}
+ }
+ function shop(){
+  const target=Story.shopAt()?.target,town=townAt(MAPS[p.map]);
+  if(town==='sunleaf'&&target==='veron'||town==='windvale'&&target==='windvale')return town;
+  if(target==='camp'&&MAPS[p.map]?.storyId==='camp')return 'camp';
+  return null;
+ }
+ const stocked=(id,at)=>!!at&&(!catalog[id].town||at!=='camp'&&['nearest',at].includes(catalog[id].town));
+ function snapshot(){
+  if(!owner()||!started)return {slot:null,counts:{},remainingMs:{potion:0,scroll:0},shop:null,stock:[]};
+  const d=data(),at=shop(),now=Date.now(),ids=Object.keys(catalog);
+  return {slot:activeCharacterSlot,coins:p.coins,shop:at,stock:ids.filter(id=>stocked(id,at)),
+   counts:Object.fromEntries(ids.map(id=>[id,count(d,id)])),
+   remainingMs:{potion:Math.max(0,(d.until.potion||0)-now),scroll:Math.max(0,(d.until.scroll||0)-now)}};
+ }
+ function check(id,slot){
+  if(!owner()||slot!==activeCharacterSlot||!started||window.leafLoading||!(p.hp>0))
+   return fail('unavailable','지금은 사용할 수 없어요.');
+  if(typeof id!=='string'||!Object.hasOwn(catalog,id))return fail('unknown','아이템을 찾지 못했어요.');
+ }
+ function done(message){save();hud();return {ok:true,code:'ok',message}}
+ function trade(buy,id,n,slot){
+  const invalid=check(id,slot);if(invalid)return invalid;
+  if(!valid(n)||!n)return fail('quantity','수량을 확인해 주세요.');
+  const at=shop(),item=catalog[id];
+  if(!at||buy&&!stocked(id,at))return fail('shop','이곳에서는 거래할 수 없어요.');
+  const d=data(),old=count(d,id),next=old+(buy?n:-n);
+  if(next<0||buy&&next>item.maxStack)return fail('stack','보유 수량과 최대 수량을 확인해 주세요.');
+  if(!buy&&id===mixed&&!next&&p.story.id==='heal'&&p.story.status==='active'&&!p.story.count)
+   return fail('lesson','수업에 쓸 물약 한 개를 남겨 주세요.');
+  const coins=p.coins+(buy?-item.buy:item.sell)*n;
+  if(!valid(p.coins)||!valid(coins))return fail('coins','거래 가능한 코인을 확인해 주세요.');
+  set(d,id,next);p.coins=coins;
+  return done(item.name+' '+n+'개 '+(buy?'구매':'판매'));
+ }
+ // Directed, currently unlocked portal edges. Never infer an edge from map order.
+ function destination(town,d){
+  const seen=new Set([p.map]),queue=[p.map];
+  if(townAt(MAPS[p.map])===town||town==='nearest'&&townAt(MAPS[p.map]))return;
+  for(let i=0;i<queue.length;i++){
+   const index=queue[i],map=MAPS[index],name=townAt(map);
+   if(name&&d.visited[name]&&(name===town||town==='nearest'))return index;
+   const links=Array.isArray(map.returnLinks)?map.returnLinks.slice():[];
+   if(i===0&&Story.here())links.push(Story.exit());
+   for(const key of links){
+    const to=typeof key==='string'?Story.ids[key]:key,next=MAPS[to];
+    if(!valid(to)||seen.has(to)||!next?.storyId||next.closed||next.returnBlocked)continue;
+    if(next.storyId==='village'&&(p.story.history?.alarm||['fire','ruins'].includes(map.storyId)))continue;
+    seen.add(to);queue.push(to);
+   }
+  }
+ }
+ function use(id,slot){
+  const invalid=check(id,slot);if(invalid)return invalid;
+  if(Story.paused||menuOpen&&menuOpen!=='inventory'||typeof StoryEvents!=='undefined'&&StoryEvents.active()||
+    typeof StoryDialogue!=='undefined'&&StoryDialogue.active())return fail('busy','지금은 사용할 수 없어요.');
+  const d=data(),n=count(d,id),item=catalog[id],now=Date.now();
+  if(!n)return fail('empty',item.name+'이(가) 없어요.');
+  if(d.until[item.group]>now)return fail('cooldown','잠시 후 다시 사용해 주세요.');
+  if(item.town){
+   const map=MAPS[p.map];
+   if(!Story.here()||map.returnBlocked||['trial','cave','fire','ruins'].includes(map.storyId)||
+      p.story.raidEnd||p.story.huntTrip||p.story.prologue==='wake'||p.story.prologue==='walk'||
+      typeof kingFight!=='undefined'&&kingFight||typeof mobs!=='undefined'&&mobs.some(m=>m.storyBoss&&m.alive))
+    return fail('blocked','이곳에서는 귀환할 수 없어요.');
+   const to=destination(item.town,d);
+   if(to===undefined)return fail('route','귀환할 수 있는 마을이 없어요.');
+   if(menuOpen==='inventory')closeMenu();
+   const until=d.until.scroll;
+   set(d,id,n-1);d.until.scroll=now+item.cooldownMs;
+   try{loadMap(to)}catch(error){console.error(error)}
+   if(p.map!==to){
+    set(d,id,n);d.until.scroll=until;save();
+    return fail('move','귀환하지 못했어요.');
+   }
+   return done(MAPS[to].name+' 귀환');
+  }
+  const hp=Math.max(0,Math.min(item.hp,maxHP()-p.hp)),mp=Math.max(0,Math.min(item.mp,maxMP()-p.mp));
+  if(!hp&&!mp)return fail('full','회복할 수 있는 체력이나 마나가 없어요.');
+  set(d,id,n-1);d.until.potion=now+item.cooldownMs;
+  p.hp+=hp;p.mp+=mp;Story.healed();
+  return done([hp&&'HP +'+hp,mp&&'MP +'+mp,'남은 물약 '+(n-1)+'개'].filter(Boolean).join(' · '));
+ }
+ return Object.freeze({catalog:()=>catalog,snapshot,use,arrive,
+  buy:(id,n,slot)=>trade(true,id,n,slot),sell:(id,n,slot)=>trade(false,id,n,slot)});
+})();

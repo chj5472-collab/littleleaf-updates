@@ -1,0 +1,46 @@
+# 소비 아이템 연결 규격
+
+## ③ 인벤토리, 상점, 퀵슬롯
+
+개발판 공통 모듈은 dist/events/consumables.js다. 아이템 정의는 읽기 전용이며 UI는 진입, 거래, 사용, 캐릭터 전환 시 snapshot()을 다시 읽는다. 화면을 열 때 받은 slot으로 요청한다.
+
+```js
+const api = window.LeafConsumables;
+const catalog = api.catalog();
+const view = api.snapshot();
+const mixed = catalog.mixed_potion;
+const count = view.counts[mixed.id] ?? 0;
+const remaining = view.remainingMs[mixed.group];
+const use = id => api.use(id, view.slot);
+const buy = (id, n) => api.buy(id, n, view.slot);
+const sell = (id, n) => api.sell(id, n, view.slot);
+```
+
+- catalog()는 ID를 키로 하는 객체다. 각 값에 id, name, buy, sell, hp, mp, town, group, maxStack, cooldownMs가 있다.
+- snapshot()은 slot, counts, remainingMs, shop, stock 및 활성 캐릭터의 coins를 제공한다. slot이 null이면 화면의 이전 캐릭터 정보를 지운다. stock은 현재 구매 가능한 ID 배열이다.
+- use, buy, sell은 동기 호출이며 {ok, code, message}를 반환한다. 실패한 거래를 재시도하거나 UI가 직접 차감하지 않는다. 수량은 양의 안전한 정수다. 상점 UI는 닫힌 창이나 이전 캐릭터의 콜백을 폐기한다.
+- 실패 코드는 unavailable, unknown, quantity, shop, stack, lesson, coins, busy, empty, cooldown, blocked, route, move, full이다. message를 안내 문구로 쓸 수 있다.
+- 물약은 potion 그룹 2초, 최대 999개다. 주문서는 scroll 그룹 10초, 최대 99개다. remainingMs는 그룹별 남은 밀리초다. 재사용 시간은 캐릭터별 기기 시각을 기준으로 저장한다.
+- 기존 potion 동작과 기존 물약 보상은 mixed_potion이다. 수량 원본은 p.potions 하나다. 기존 지급 수량은 임의로 잘라내지 않는다. 다른 수량, 만료 시각, 마을 방문은 p.story.consumables의 counts, until, visited에 저장한다. 별도 저장과 효과 처리는 필요 없다.
+- 기존 퀘스트 reward.potions도 혼합 물약이다. 소비 탭에서 사용 시 menuOpen은 inventory다. 이동 성공 시 인벤토리를 닫는다.
+
+| ID | 이름 | HP | MP | 구매 | 판매 |
+|---|---|---:|---:|---:|---:|
+| small_hp_potion | 작은 체력 물약 | 50 | 0 | 5 | 1 |
+| small_mp_potion | 작은 마나 물약 | 0 | 50 | 5 | 1 |
+| hp_potion | 체력 물약 | 150 | 0 | 12 | 3 |
+| mp_potion | 마나 물약 | 0 | 150 | 12 | 3 |
+| mixed_potion | 혼합 물약 | 50 | 50 | 8 | 2 |
+| return_sunleaf | 햇살잎 마을 귀환 주문서 | 0 | 0 | 15 | 3 |
+| return_windvale | 바람결 마을 귀환 주문서 | 0 | 0 | 15 | 3 |
+| return_nearest | 가까운 마을 귀환 주문서 | 0 | 0 | 10 | 2 |
+
+가격은 개발판 검증용이다. 햇살잎 마을 베론과 바람결 마을 상점은 물약과 자기 마을 및 가까운 마을 주문서를 판매한다. 야영지는 물약만 판매한다. 던컨 대장간은 기존 장비 역할을 유지한다.
+
+## ② 마을과 이동 연결
+
+- 기존 햇살잎 마을 storyId는 village, 상점 target은 veron이다. 새 바람결 마을은 storyId와 소비 상점 target 모두 windvale을 기준으로 한다. 상점 범위는 Story.shopAt()에서 확인한다.
+- Story.arrive()가 마을 방문을 등록한다. storyId가 있는 맵의 returnLinks는 현재 개방된 단방향 포탈 목적지 배열이다. storyId 문자열 또는 숫자 맵 인덱스를 쓴다. 조건이 바뀌면 배열도 갱신한다. 양방향은 양쪽에 기록한다.
+- 현재 Story.exit()도 첫 이동 후보에 포함한다. 포탈 수가 적은 경로부터 검사하며 동률이면 배열 순서가 우선이다. 방문하지 않은 마을, closed 또는 returnBlocked 맵, 습격 이후의 햇살잎 마을은 제외한다.
+- 귀환을 금지하는 필드는 returnBlocked를 true로 지정한다. 보스 동굴, 직업 체험, 연출, 사망, 로딩, 현재 마을 귀환은 제한한다. 목적지를 찾지 못하면 차감하지 않는다.
+- 신규 마을과 실제 포탈 배치는 별도 맵 작업으로 연결한다. 이 단계에서는 샘 등록, 부활, 회복 또는 퀘스트 동선을 바꾸지 않는다.

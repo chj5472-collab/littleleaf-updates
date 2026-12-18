@@ -88,3 +88,37 @@ test('two accepted quests survive a switch to another character and back',()=>{
  c.p=hero;c.activeCharacterSlot=0;c.reload();
  assert.equal(c.row('side:x').objectives[0].count,1);assert.equal(c.row('side:y').objectives[0].count,0);
 });
+test('stable requester and distinct goal IDs, returning to report',()=>{
+ const c=setup(),{log}=c,origin=c.p.map;
+ assert.equal(c.row('farm').npcId,'veron');
+ assert(c.add('side:walk',{npc:'루미',targetMap:c.s.ids.hill}));
+ assert(log.accept('side:walk',0));
+ const r=c.row('side:walk');assert.equal(r.npcName,'루미');assert.equal(r.requestRegionId,'farm');
+ assert.equal(r.targetRegionId,'hill');assert.equal(r.map,c.s.ids.hill);
+ assert(!log.progress(r.id,0,2,0));c.loadMap(r.map);
+ assert(log.progress(r.id,0,2,0));assert(log.progress(r.id,1,1,0));
+ assert.equal(c.row(r.id).map,origin);assert(!log.report(r.id,0));
+ c.loadMap(origin);assert(log.report(r.id,0));assert(log.snapshot().completedIds.includes(r.id));
+});
+test('daily resets at midnight in Korea and keeps one receipt per day',()=>{
+ const c=setup(),{log}=c,id='daily:test';
+ let now=Date.parse('2026-12-18T14:59:59Z');c.Date=class extends Date{static now(){return now}};
+ assert(c.add(id));const claim=()=>{
+  assert(log.accept(id,0));assert(log.progress(id,0,2,0));assert(log.progress(id,1,1,0));
+  assert(log.report(id,0));assert(!log.report(id,0));assert(!log.accept(id,0));
+ };
+ claim();c.reload();assert.equal(c.row(id).status,'completed');
+ now+=1000;assert.equal(c.row(id).status,'available');assert(!log.report(id,0));claim();
+ assert.deepEqual([...log.snapshot().dailyHistory[id]],['2026-12-18','2026-12-19']);
+});
+test('Mia lesson uses one existing mixed potion and retains inventory on the next stage',()=>{
+ const c=setup('heal');
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/consumables.js','utf8'),c);
+ const a=c.LeafConsumables;
+ c.p.hp=100;c.p.mp=100;c.p.coins=25;c.p.potions=2;
+ c.s.accept();assert.equal(c.p.story.count,0);
+ assert(a.use('mixed_potion',0).ok);assert.equal(c.p.potions,1);assert.equal(c.p.story.count,1);
+ const deadline=c.p.story.consumables.until.potion;
+ c.s.complete();c.reload();assert.equal(c.p.story.id,'knife');
+ assert.equal(c.p.story.consumables.until.potion,deadline);assert.equal(a.snapshot().counts.mixed_potion,1);
+});
