@@ -306,6 +306,7 @@ test('without a spring death still returns to the map entrance',engine,()=>{
 });
 test('warrior chapter opens only after the real final Leon report and survives restore',engine,()=>{
  const {s,c,L,p,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/job-chapters.js','utf8'),c);
  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stonewind.js','utf8'),c);
  move('windhaven','hall');L.tick();move('hall','ridge');
  p.x=350;c.menuOpen='leon';c.enterJobRoute('warrior');p.job='warrior';L.tick();
@@ -373,3 +374,20 @@ test('entry waits once per image even when equipment reuses the same object',eng
    GIYU_TRAINING:1,KING_WELCOME:2,KING_LOBBY:3,KING_COURT:4,MAPS:[{}],travelPortalArt:b,levelUpArt:a,starterSceneImages:()=>[a,null,b],jobEquipmentImages:()=>[b,d,d]});
   assert.deepEqual([...images],[a,b,d]);
 });
+
+test('mage chapter opens only after the real final Leon report and survives restore',engine,()=>{
+ const {s,c,L,p,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/job-chapters.js','utf8'),c);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stonewind.js','utf8'),c);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stillwater.js','utf8'),c);
+ move('windhaven','hall');L.tick();move('hall','ridge');
+ p.x=350;c.menuOpen='leon';c.enterJobRoute('mage');p.job='mage';L.tick();
+ assert(!c.LeafStillwater.current());
+ move('mentor_mage','ridge');p.x=350;L.talk('leon');assert.ok(s.finished());
+ Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();
+ assert.equal(c.LeafStillwater.current()?.id,'stillwater:01');
+ p.x=350;c.menuOpen='leon';c.enterJobRoute('mage');assert.ok(c.LeafStillwater.atMentor());
+ Object.assign(p.story.journal,{entries:{},pins:[],muted:[]});
+ assert.ok(c.LeafQuestLog.snapshot().tracked.includes('stillwater:01'));
+});
+

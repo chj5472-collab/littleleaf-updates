@@ -6,7 +6,8 @@ function fixture(){
   p:{job:'warrior',level:10,xp:0,hp:100,map:0,y:574,coins:0,potions:0,story:{chapter:1,status:'done',history:{'windhaven:24':{}}},rewards:{}},
   gainXP(x){const p=c.p;p.xp+=x;while(p.level<15&&p.xp>=750+100*(p.level-10))p.xp-=750+100*(p.level++-10)}
  };
- c.window=c;vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/stonewind.js','utf8'),c);
+ c.window=c;vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/job-chapters.js','utf8'),c);
+ vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/stonewind.js','utf8'),c);
  const api=c.LeafStonewind,plan=api.plan(),locations={mentor_warrior:0};
  for(const storyId of Object.keys(plan.places).slice(1))locations[storyId]=c.MAPS.push({storyId})-1;
  const adapter={index:id=>locations[id],near:(map,id)=>c.near===id};

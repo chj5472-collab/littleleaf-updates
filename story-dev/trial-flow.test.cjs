@@ -200,6 +200,7 @@ test('Patched field dialogue and quest board use the normal interaction range an
 });
 test('chapter two at Bran waits for Leon, supports cancel and re-entry, then restores the original lesson',()=>{
  const {run,board,key,sheet}=fieldFixture('warrior');
+ run(read('dist/events/job-chapters.js'));
  run(read('dist/events/stonewind.js'));
  run("const kingFight=false,nearRoadRecovery=()=>false,GIYU_TRAINING=999,KING_WELCOME=998;Story.control=()=> 'Space';Story.here=()=>false;p.story.chapter=1;p.story.history={};p.y=GROUND");
  assert(!run('LeafStonewind.current()'));
@@ -212,5 +213,20 @@ test('chapter two at Bran waits for Leon, supports cancel and re-entry, then res
  for(let i=0;i<6;i++)key('Enter');
  assert(!sheet.open);assert.equal(run('p.story.stonewind.index'),1);
  assert.match(board(),/인벤토리/);assert(!run('LeafStonewind.current()'));
+ run('talk()');assert.equal(run('menuOpen'),'mentor');
+});
+test('Sera lets the mage correct an inference and releases the room to the original lesson',()=>{
+ const {run,board,key,sheet,buttons}=fieldFixture('mage');
+ for(const file of ['job-chapters','stonewind','stillwater'])run(read('dist/events/'+file+'.js'));
+ run("const kingFight=false,nearRoadRecovery=()=>false,GIYU_TRAINING=999,KING_WELCOME=998;Story.control=()=> 'Space';Story.here=()=>false;p.story.chapter=1;p.story.history={'windhaven:24':{}};p.y=GROUND");
+ assert.match(board(),/세라/);
+ run('talk()');key('Enter');key('Enter');
+ buttons()[2].onclick();assert(sheet.children.some(x=>x.textContent?.includes('심지')));
+ assert(!run('p.story.stillwater'));key('Escape');
+ run('talk()');key('Enter');key('Enter');buttons()[4].onclick();
+ assert(sheet.children.some(x=>x.textContent?.includes('뜨겁다고')));
+ buttons()[3].onclick();key('Enter');key('Enter');key('Enter');
+ assert(!sheet.open);assert.equal(run('p.story.stillwater.index'),1);
+ assert(!run('p.story.stonewind'));assert.match(board(),/인벤토리/);
  run('talk()');assert.equal(run('menuOpen'),'mentor');
 });

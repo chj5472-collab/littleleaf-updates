@@ -159,22 +159,33 @@ const StoryTrial=(()=>{
    !accepted||ready?menu('talk',npc+' · 대화'):field.mob+' '+field.goal+'마리 처치';
   return {index,room,field,title,offer,report,npc,accepted,ready,count,prompt,panel,destination};
  }
- function branTalk(){
-  if(!window.LeafStonewind?.atBran()||nearbyMentor()!=='warrior'||Math.abs(p.y-GROUND)>=20)return false;
+ function chapterTalk(){
+  const chapter=window.LeafJobChapters?.active();
+  if(!chapter?.atMentor()||nearbyMentor()!==p.job||Math.abs(p.y-GROUND)>=20)return false;
   if(sheet.open||menuOpen||Story.paused||saved)return true;
-  const q=LeafStonewind.current(),hero=p,slot=activeCharacterSlot;
-  function page(i){
+  const q=chapter.current(),hero=p,slot=activeCharacterSlot;
+  let choice;
+  function page(i,feedback=''){
    const [who,line]=q.lines[i],last=i===q.lines.length-1;
-   heading('제2장　·　지켜야 하는 것　 '+(i+1)+' / '+q.lines.length,q.title);
+   heading('제2장　·　'+chapter.title+'　 '+(i+1)+' / '+q.lines.length,q.title);
    part('strong',who);part('p',line);
+   if(feedback)part('p',feedback);
    const row=part('footer','');
    button(row,'나중에',dismiss);
    if(i)button(row,'이전',()=>page(i-1));
+   if(q.question?.page===i){
+    for(const [n,[answer,hint]] of q.question.options.entries())button(row,answer,()=>{
+     if(hero!==p||slot!==activeCharacterSlot||!chapter.atMentor())return dismiss();
+     if(hint)page(i,hint);else{choice=n;page(i+1)}
+    });
+    // Require an explicit choice instead of carrying Enter over from the previous page.
+    sheet.setAttribute('tabindex','-1');sheet.focus();return;
+   }
    const next=button(row,last?'대화 마치기':'다음',()=>{
-    if(hero!==p||slot!==activeCharacterSlot||!LeafStonewind.atBran()||nearbyMentor()!=='warrior')return dismiss();
+    if(hero!==p||slot!==activeCharacterSlot||!chapter.atMentor()||nearbyMentor()!==p.job||chapter.current()?.id!==q.id)return dismiss();
     if(!last)return page(i+1);
     dismiss();
-    if(LeafStonewind.finish(slot,q.id))msg(q.title+' · 대화 완료');
+    if(chapter.finish(slot,q.id,choice))msg(q.title+' · 대화 완료');
    });
    if(!sheet.open){speaking=true;Story.paused=true;sheet.showModal()}
    next.focus();
@@ -182,11 +193,12 @@ const StoryTrial=(()=>{
   page(0);return true;
  }
  function firstBoard(){
-  if(window.LeafStonewind?.atBran()){
-   const q=LeafStonewind.current(),board=$('questPanel');
+  const chapter=window.LeafJobChapters?.active();
+  if(chapter?.atMentor()){
+   const q=chapter.current(),board=$('questPanel');
    board.hidden=false;
    if(board.dataset.ready!==q.id){board.dataset.ready=q.id;board.open=true}
-   $('questTitle').textContent=q.title;$('count').textContent='제2장 · 전사';
+   $('questTitle').textContent=q.title;$('count').textContent='제2장 · '+JOBS[p.job].name;
    $('questText').textContent=q.label+' · '+Story.control('talk');
    $('questProgress').max=1;$('questProgress').value=0;return true;
   }
@@ -364,5 +376,5 @@ const StoryTrial=(()=>{
  }
  window.addEventListener('keydown',input,true);window.addEventListener('keyup',input,true);
  window.addEventListener('blur',()=>{if(saved)clearHeldInputs()});
- return {firstLesson:job=>lessons[job]?.slice(),open,active,frame,contact,branTalk,firstBoard,firstTalk,drawPaths,interact,welcome}
+ return {firstLesson:job=>lessons[job]?.slice(),open,active,frame,contact,chapterTalk,firstBoard,firstTalk,drawPaths,interact,welcome}
 })();

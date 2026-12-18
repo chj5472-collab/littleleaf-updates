@@ -1,0 +1,98 @@
+'use strict';
+// Each job owns its map binding, receipts and save key. No fields unlock until bound.
+window.LeafJobChapters=(()=>{
+ const chapters=new Map();
+ function create({job,key,title,room,mentor,places,people,enemies,rows,consume={}}){
+  const copy=x=>JSON.parse(JSON.stringify(x));
+  const seen=new WeakSet();
+  let world=null;
+  function bind(adapter){
+   if(!adapter||typeof adapter.index!=='function'||typeof adapter.near!=='function')return false;
+   const ids=Object.keys(places).filter(k=>k!==room).map(k=>adapter.index(k));
+   if(new Set(ids).size!==ids.length||ids.some((v,i)=>!Number.isInteger(v)||!MAPS[v]||MAPS[v].storyId!==Object.keys(places)[i+1]))return false;
+   world=adapter;return true;
+  }
+  const index=key=>key===room?ROUTES[job]:world?.index(key);
+  function eligible(){
+   return typeof started!=='undefined'&&started&&p?.job===job&&!p.secondJob&&p.level>=10&&
+    p.story?.chapter&&p.story.status==='done'&&p.story.history?.['windhaven:24']&&
+    Number.isInteger(activeCharacterSlot)&&activeCharacterSlot>=0&&!window.leafLoading&&
+    !(typeof StoryTrial!=='undefined'&&StoryTrial.active());
+  }
+  function state(){
+   if(!eligible())return;
+   const s=p.story[key]??{version:1,index:0,count:0,seen:[],items:{},receipts:{}};
+   if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>rows.length||
+      !Number.isInteger(s.count)||s.count<0||s.count>(rows[s.index]?.total||0)||
+      !Array.isArray(s.seen)||!s.items||!s.receipts||rows.some((q,i)=>!!s.receipts[q.id] !== (i<s.index)))return;
+   return s;
+  }
+  function current(s=state()){
+   const q=rows[s?.index];
+   if(!q||p.level<q.level)return;
+   if(s.index&&(!world||!p.rewards?.[ROUTE_FIELDS[job][0]]))return;
+   return q;
+  }
+  function near(q,target){
+   return q.map===room?nearbyMentor()===job&&Math.abs(p.y-GROUND)<20:world.near(q.map,target);
+  }
+  function action(slot,id){
+   const s=state(),q=current(s);
+   if(!q||slot!==activeCharacterSlot||id!==q.id||p.map!==index(q.map)||menuOpen||Story.paused||!(p.hp>0))return;
+   return {s:copy(s),q};
+  }
+  function store(s){p.story[key]=s;save();hud();return true}
+  function record(slot,id,event){
+   const ctx=action(slot,id);
+   if(!ctx||!event)return false;
+   const {q,s}=ctx;
+   if(q.kind==='talk'||q.kind!==event.kind||s.count>=q.total)return false;
+   if(q.kind==='kill'){
+    const m=event.mob;
+    if(!m||m.source!==key||m.monsterId!==q.target||m.alive!==false||!mobs.includes(m)||seen.has(m))return false;
+    seen.add(m);
+   }else{
+    if(q.order&&event.key!==q.order[s.count])return false;
+    const keys=Array.from({length:q.total},(_,i)=>q.target+'_'+(i+1));
+    if(!keys.includes(event.key)||s.seen.includes(event.key)||!near(q,event.key))return false;
+    s.seen.push(event.key);
+   }
+   s.count++;return store(s);
+  }
+  // Each report closes a single scene. No auto-claim from a kill, preview or load.
+  function finish(slot,id,choice){
+   const ctx=action(slot,id);
+   if(!ctx)return false;
+   const {q,s}=ctx;
+   if(q.kind==='talk'?!near(q,q.target):s.count!==q.total)return false;
+   if(q.question&&(!Number.isInteger(choice)||q.question.options[choice]?.[1]!==''))return false;
+   const r=q.reward;
+   s.receipts[id]=copy(r);
+   for(const key of r.items)s.items[key]=1;
+   for(const item of consume[q.id]||[])delete s.items[item];
+   s.count=0;s.seen=[];s.index++;
+   p.story[key]=s;
+   p.coins=(p.coins||0)+r.coins;
+   if(r.potions)p.potions=(p.potions||0)+r.potions;
+   if(r.xp)gainXP(r.xp);
+   return store(s);
+  }
+  function log(){
+   const s=state();if(!s)return [];
+   const live=current(s);
+   return rows.slice(0,s.index+Number(!!live)).map((q,i)=>{
+    const done=i<s.index,count=done?q.total:s.count,map=index(q.map);
+    return {id:q.id,type:'job',level:q.level,title:q.title,npc:people[q.who],npcId:q.who,
+     description:q.label,map,region:places[q.map],claimed:done,reward:copy(q.reward),
+     targetNpcId:q.kind==='talk'?q.target:null,monsterId:q.kind==='kill'?q.target:null,
+     objectives:[{label:q.label,count,total:q.total}],status:done?'completed':count===q.total?'ready':'active'};
+   });
+  }
+  const atMentor=()=>p?.job===job&&p.map===ROUTES[job]&&current()?.target===mentor;
+  const api=Object.freeze({bind,record,finish,log,atMentor,...(job==='warrior'?{atBran:atMentor}:{}),title,
+   current:()=>copy(current()||null),plan:()=>copy({places,people,enemies,rows})});
+  chapters.set(job,api);
+  return api;
+ }
+ return Object.freeze({create,active:()=>chapters.get(p?.job)});
+})();

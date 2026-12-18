@@ -154,7 +154,7 @@ test('spring lifecycle, lesson, save, revive and dry fallback',()=>{
  assert.equal(c.events.join(','),'idle,near,activate,near,heal');
  c.s.jump('heal');p.story.status='active';p.hp=2;p.x=home.x;c.s.talk();assert.equal(p.hp,2);
  c.s.jump('grass');c.reload();c.p.hp=1;
- const rule=JSON.parse(fs.readFileSync(__dirname+'/rules.json','utf8'))[0];
+ const rule=require('./rules.json').find(([file,,patch])=>file==='game.js'&&patch.includes('LeafSprings?.revive()'));
  assert(vm.runInContext(rule[2],c));assert.equal(c.p.x,home.x);assert.equal(c.p.hp,100);
  assert.equal(a.snapshot().state,'revive');assert.equal(c.s.exit(),c.s.ids.farm);
  c.p.story.history.alarm={};a.tick();assert.equal(a.snapshot().state,'dry');assert(!a.revive());
