@@ -72,7 +72,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    input.value=String(Math.max(1,Math.min(count,n)));refresh();
   }
   const minus=btn('−1',()=>set((value()||1)-1)),plus=btn('+1',()=>set((value()||0)+1));
-  group.append(btn('최저(1개)',()=>set(1)),minus,input,plus,btn('최대',()=>set(count)));
+  group.append(btn('최저',()=>set(1)),minus,input,plus,btn('최대',()=>set(count)));
   actions.append(btn('취소',()=>finish(false)),confirm);
   dialog.append(el('strong','lm-heading','판매 수량'),el('div','',name+' · 보유 '+format(count)+'개 · 개당 '+format(unit)+' 코인'),group,sum,actions);
   input.oninput=refresh;

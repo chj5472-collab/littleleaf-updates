@@ -997,10 +997,10 @@ test('stack sales use the requested controls, validate input, cancel and settle 
    return dialog.querySelector('.lm-quantity');
   }
   let q=drop();assert(q.open);
-  assert.deepEqual(q.querySelector('.lm-stepper').children.map(n=>n.tag==='input'?'input':n.textContent),['최저(1개)','−1','input','+1','최대']);
+  assert.deepEqual(q.querySelector('.lm-stepper').children.map(n=>n.tag==='input'?'input':n.textContent),['최저','−1','input','+1','최대']);
   const input=q.querySelector('input');
   assert.equal(input.value,'1');click(q,'최대');assert.equal(input.value,'6');
-  click(q,'−1');assert.equal(input.value,'5');click(q,'최저(1개)');click(q,'+1');assert.equal(input.value,'2');
+  click(q,'−1');assert.equal(input.value,'5');click(q,'최저');click(q,'+1');assert.equal(input.value,'2');
   for(const v of ['0','-1','','1.5','7','1e2']){
    input.value=v;input.oninput();const button=q.querySelector('.lm-confirm');
    assert(button.disabled);button.onclick();assert.equal(amount(),6);

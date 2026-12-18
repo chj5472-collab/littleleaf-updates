@@ -345,3 +345,47 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
 
 #menuBackdrop .ll-bag button.ll-objective{outline:2px solid #24754f;outline-offset:0;background:#ffeb99;box-shadow:inset 0 0 0 2px #fff8cf,0 0 7px #23734e88}
 #menuBackdrop .ll-bag button.ll-objective:before{content:'!';position:absolute;right:-2px;top:-2px;z-index:2;border-radius:50%;width:16px;height:16px;background:#18593f;color:#ffea92;font:bold 13px/16px system-ui}
+
+/* The catalogue replaces the category tabs. Keep its back button and balance visible. */
+#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book){
+ box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:8px;
+ width:min(96vw,850px);height:min(94dvh,720px);max-height:100%;overflow:hidden;min-height:0
+}
+#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book)>.window-header{
+ flex:none;margin:0;min-height:0;padding:5px 12px;align-items:center
+}
+#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book) .eyebrow,
+#game #menuBackdrop #inventoryDetails:has(.ll-book)>.skill-tabs{display:none}
+#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book) #windowTitle{
+ margin:0;font-size:21px;line-height:1.2
+}
+#game #menuBackdrop #inventoryPanel:not([hidden]):has(.ll-book),
+#game #menuBackdrop #inventoryDetails:has(.ll-book),
+#game #menuBackdrop #inventoryDetails .ll-list:has(.ll-book){
+ display:flex;flex-direction:column;flex:1 1 0;min-height:0;max-height:none;
+ width:100%;margin:0;padding:0;box-sizing:border-box
+}
+#game #menuBackdrop #inventoryPanel:has(.ll-book) .inventory-footer{
+ flex:none;position:static;margin:0;padding:8px 0 0;min-height:0
+}
+#game #menuBackdrop #inventoryDetails .ll-list:has(.ll-book){overflow:auto;overscroll-behavior:contain}
+#inventoryDetails .ll-catalog:has(.ll-book){margin:0;flex:1 0 auto}
+#inventoryDetails .ll-catalog:has(.ll-book)>section{padding:9px;gap:6px}
+#inventoryDetails .ll-catalog .ll-grid.ll-book{max-height:none;overflow:visible}
+#inventoryDetails .ll-catalog:has(.ll-book) .ll-shop-view{min-height:110px}
+#inventoryDetails .ll-catalog:has(.ll-book) .ll-hero{height:100%;max-height:240px;width:auto;max-width:100%;object-fit:contain;object-position:bottom}
+#inventoryDetails .ll-catalog:has(.ll-book) .ll-compare{gap:3px;line-height:1.35}
+#inventoryDetails .ll-catalog:has(.ll-book) :is(.ll-progress,.ll-notice){margin:0;padding:5px 8px}
+@media(max-height:740px),(max-width:800px){
+ #inventoryDetails .ll-catalog:has(.ll-book)>section{padding:7px;gap:4px}
+ #inventoryDetails .ll-catalog:has(.ll-book) .ll-line{min-height:30px;padding-bottom:3px}
+ #inventoryDetails .ll-catalog:has(.ll-book) .ll-line .ll-icon{width:32px;height:32px}
+ #inventoryDetails .ll-catalog:has(.ll-book) .ll-compare{font-size:13px;gap:2px}
+ #inventoryDetails .ll-catalog:has(.ll-book) .ll-diff{padding:3px 6px}
+ #inventoryDetails .ll-book .ll-cell .ll-icon{width:min(95%,clamp(30px,6dvh,42px))}
+ #inventoryDetails .ll-book button.ll-cell{min-height:48px}
+}
+@media(max-width:690px){
+ #inventoryDetails .ll-catalog:has(.ll-book){grid-template-columns:minmax(0,1fr)}
+ #inventoryDetails .ll-catalog:has(.ll-book) .ll-shop-view{min-height:155px}
+}
