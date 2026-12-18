@@ -1,0 +1,8 @@
+/* Retain the atlas button, gold rim, current arrow and focus indicator. */
+#leaf-atlas .la-pin > svg.leaf-landmark{
+ width:calc(100% - 4px);height:calc(100% - 4px);border-radius:50%;
+ background-size:500% 300%;background-repeat:no-repeat;pointer-events:none
+}
+#leaf-atlas .leaf-landmark > path,#leaf-atlas .la-art.leaf-landscape > svg{display:none}
+/* The atlas keeps its original delayed inline fallback if a card fails. */
+#leaf-atlas .la-art.leaf-landscape{background-image:var(--leaf-landscape)!important}

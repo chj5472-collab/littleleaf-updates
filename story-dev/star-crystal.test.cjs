@@ -93,30 +93,42 @@ test('all 16 cels play on the existing body anchor, respecting hidden, debug and
  art.burst(dead,3,1.1);s.arrive();assert.ok(!render(3).some(d=>d[0]===2));
 });
 test('last test counts each kill once, keeps all 12 homes and unlocks the cave at level 10',()=>{
-  const {p,w,s,map}=forest(),id='test',n=12,total=70;
+  const {p,w,s,map}=forest(),n=12,total=79;
   w.StoryRewards={show(){}};
   w.gainXP=x=>{p.xp+=x;if(p.xp>=450){p.xp-=450;p.level++}};
   s.accept(true);
   assert.equal(s.target(),null);
   for(let i=0;i<total;i++){
-   assert.equal(w.mobs.length,Math.min(n,total-i));
+   assert.notEqual(s.exit(),s.ids.cave);
+   assert.equal(w.mobs.length,n);
    const m=w.mobs[0];
    assert.deepEqual([m.monsterId,m.hp,m.touch,m.level],['crystal_slime',98,8,9]);
    if(m.base!==574)assert.ok(map.platforms.some(b=>b.y===m.base&&b.x<m.home&&m.home<b.x+b.w));
    assert.equal(new Set(w.mobs.map(a=>a.home+'/'+a.base)).size,w.mobs.length);
    p.x=i%2?1370:430;m.alive=false;
-   s.killed(m,'basic');s.killed(m,'basic');
-   assert.deepEqual([p.story.count,p.story.paidKills[id],p.story.xpKills[id]],[i+1,i+1,i+1]);
+   const before=p.coins;
+   s.killed(m,'basic');
+   const paid=p.coins;
+   assert.ok(paid>before);
+   s.killed(m,'basic');
+   assert.equal(p.coins,paid);
+   assert.equal(p.story.xpKills.test,i+1);
+   assert.equal(p.story.count,Number(p.level>=10));
+   assert.equal(p.xp,((i+1)*4+(i>=69?135:0))%450);
+   // 70 kills award the one-off XP bonus. Keep all spawn sites until level 10.
+   if(i===69){
+    assert.equal(p.story.crystalBonus,true);
+    assert.equal(p.xp,415);s.complete();
+    assert.deepEqual([p.story.id,p.story.status,p.level],['test','active',9]);
+   }
    if(i===18)s.arrive();
   }
   assert.equal(w.mobs.length,0);
-  assert.equal(p.xp,280);
+  assert.equal(p.xp,1);
+  assert.equal(p.level,10);
+  const coins=p.coins;
   s.complete();
-  assert.deepEqual([p.story.status,p.xp,p.level],['training',415,9]);
-  for(let i=0;i<9;i++){
-   assert.notEqual(s.exit(),s.ids.cave);
-   const m=w.mobs[0];m.alive=false;s.killed(m,'basic');
-  }
+  assert.deepEqual([p.coins-coins,p.xp],[45,1]);
   assert.deepEqual([p.story.id,p.level,s.exit()],['boss',10,s.ids.cave]);
 });
 test('the music and crystal chimes loop at complete granules and use separate mixer channels',()=>{

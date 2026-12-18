@@ -13,6 +13,23 @@
 
 ## 2026-12-18 적용 기록
 
+### 햇살잎 일대 월드맵 일러스트
+
+- 화면 기준 800×460에 맞춰 [배경](dist/assets/story/world-atlas/sunleaf.webp)을 1600×920으로 적용했다. 지명, 길, 나침반과 안개는 그림에 넣지 않았다. ③의 방문 기록과 경로를 그대로 사용한다.
+- [아이콘 시트](dist/assets/story/world-atlas/landmarks.webp)는 무손실 WebP 480×288이다. 한 칸은 96×96이고 왼쪽 위부터 아래 순서로 읽는다. 15장 중 마을 세 장은 진행에 따라 한 자리에서 바뀌므로 동시에 표시할 수 있는 위치는 13곳이다.
+
+| 행 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| 1 | homeYard · 참나무 | home · 벽난로 | village · 분수 | farm · 풍차 | hill · 사과 |
+| 2 | flowers · 별꽃 | fire · 불길 | ruins · 잔해 | wind · 잎바람 | training · 과녁 |
+| 3 | mushroom · 버섯 | camp · 모닥불 | trial · 벚나무 | crystal · 수정 | cave · 동굴 |
+
+- 오른쪽 풍경은 `dist/assets/story/world-atlas/views/<storyId>.webp`의 448×224 이미지다. 앞뜰에는 집과 나무를 함께 배치했다. 야영지는 장작과 불꽃을 합성했고 동굴은 보스방 배경을 담았다. 각 필드 원화에서 HUD와 플레이어를 제외하고 구성했다.
+- [그림 연결](dist/maps/world-illustrations.js)과 [그림 스타일](dist/maps/world-illustrations.css)은 ③의 월드맵 다음에 불러온다. 월드맵을 열 때 햇살잎 일대의 방문한 버튼에만 그림을 연결한다. 이미지가 없으면 기본 지형과 기호가 남는다. 다른 지역, 조작, NPC 정보, 저장 데이터는 그대로다.
+- ③에서 월드맵 구조를 바꿀 때는 `.la-title`, `.la-map`, `.la-art`, `.la-pin`의 전체 맵 이름이 든 `aria-label`, 선택 상태 `aria-pressed`, `#la-fog` 마스크를 유지하거나 변경점을 공유해 주면 된다. 마을 세 상태의 표시는 축약된 캡션 대신 등록된 전체 맵 이름을 따른다.
+- [원본과 빌드](../art-source/story/world-atlas/pack.cjs)는 저장소 루트에서 sharp 0.35로 `node art-source/story/world-atlas/pack.cjs`를 실행해 재생성한다. 별도 PNG가 필요하면 기존 출력 폴더를 인자로 넘긴다. 실행판은 sharp를 사용하지 않는다.
+- 검증은 `node --test story-dev/world-illustrations.test.cjs story-dev/gear-world-map.test.cjs`로 진행한다. 별빛 수정숲의 필드 회귀 검사도 ①의 10레벨 목표에 맞춰 수정했다. 70마리 보너스 뒤에도 10레벨 전까지 12개 위치에서 계속 출현하는지, 중복 처치 보상이 없는지 확인한다. 퀘스트와 보상 로직은 유지했다.
+
 ### 전체 맵 확장과 세로 이동
 
 아래 치수는 현재 실행 시 등록되는 월드 크기다. 이후 본문에 기록한 초기 원화와 이전 지형의 크기는 제작 당시 기준이다. 화면은 1280×720이고 지면은 Y 574다. [맵별 지형](dist/maps/highland-routes.js)과 [확장 배경](dist/maps/highlands.js)을 ①의 [공용 카메라](handoffs/vertical-camera.md)에 연결했다. 세로 카메라의 상한은 `720 - map.height`이며 배경과 발판이 같은 프레임의 `StoryCamera.lift()`를 사용한다. 월드 좌표를 쓰는 NPC와 표식은 기존 카메라가 한 번만 변환한다.
