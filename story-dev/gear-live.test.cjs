@@ -14,6 +14,7 @@ class Node {
  replaceChildren(...nodes){this.children=[];this.append(...nodes)}
  replaceWith(n){const list=this.parentNode.children;list[list.indexOf(this)]=n;n.parentNode=this.parentNode}
  setAttribute(k,v){this[k]=v}
+ getAttribute(k){return this[k]??null}
  removeAttribute(k){delete this[k]}
  closest(sel){
   for(let n=this;n;n=n.parentNode)if(sel==='dialog[open]'&&n.tag==='dialog'&&n.open)return n;
@@ -86,7 +87,7 @@ function setup(integrated=false){
  }
  c.setTimeout=fn=>{c.finishHit=fn;return 1};
  c.clearTimeout=()=>{c.finishHit=null};
- for(const name of ['forge','forge-art','forge-ui','details','live'])run(gear(name));
+ for(const name of ['forge','forge-art','forge-ui','details','bag','live'])run(gear(name));
  const dialog=body.querySelector('.ll-shop');
  const click=(root,title)=>{
   const button=root.all().find(n=>n.tag==='button'&&n.textContent===title);
@@ -623,4 +624,145 @@ test('Duncan upgrades update comparisons once, including after reloading, withou
   assert.equal(popup(dialog).querySelector('.ll-equal').textContent,'교체 시 능력치 변화 없음');
  }
  click(dialog,'닫기');assert.equal(saves.length,3);assert.equal(JSON.stringify(c.p),saves.at(-1));
+});
+
+function bagStorage(c,store=new Map()){
+ c.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+ return store;
+}
+function selectBag(bag,field,value){
+ const target=bag.querySelector('.lb-'+field);assert.ok(target,field);
+ target.value=value;target.onchange();
+}
+const bagCells=bag=>bag.querySelectorAll('.ll-cell');
+test('bag sorts a copy, combines filters and preserves the original order, equipped UID and capacity',()=>{
+ const {c,bag,click}=setup(true);bagStorage(c);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ const a=m.receive('straw_hat'),b=m.receive('steel_hunting_knife'),d=m.receive('iron_dagger');
+ m.receive('amethyst_fang');d.enhance=2;m.equip(a.uid);
+ c.menuOpen='inventory';c.refreshInventory();const original=JSON.stringify(c.p);
+ selectBag(bag,'sort','자동 정렬');assert.match(bagCells(bag)[0]['aria-label'],/밀짚모자/);
+ selectBag(bag,'sort','최신순');assert.match(bagCells(bag)[0]['aria-label'],/자수정/);
+ selectBag(bag,'sort','강화순');assert.match(bagCells(bag)[0]['aria-label'],/무쇠 단검 \+2/);
+ selectBag(bag,'part','0');assert.equal(bagCells(bag).length,3);
+ selectBag(bag,'tier','1');assert.equal(bagCells(bag).length,1);
+ assert.match(bagCells(bag)[0]['aria-label'],/강철 사냥칼/);
+ assert.equal(bag.querySelector('.lb-count strong').textContent,'가방 4 / 50');
+ assert.equal(bag.querySelectorAll('.ll-free').length,0);
+ selectBag(bag,'part','1');assert.equal(bagCells(bag).length,0);assert(bag.querySelector('.lb-empty'));
+ click(bag,'전체');assert.equal(bagCells(bag).length,4);assert.equal(bag.querySelectorAll('.ll-free').length,46);
+ assert.equal(JSON.stringify(c.p),original);assert.equal(c.saved,undefined);
+ selectBag(bag,'part','0');selectBag(bag,'tier','1');bagCells(bag)[0].ondblclick();
+ assert.equal(c.p.gear.equipped.blade,b.uid);assert.equal(c.p.gear.equipped.hat,a.uid);
+});
+test('single tap selects the exact duplicate, long press only inspects, both markers survive reload and isolate slots',()=>{
+ const {c,body,bag,click}=setup(true),store=bagStorage(c);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});m.receive('straw_hat');m.receive('straw_hat');
+ c.menuOpen='inventory';c.refreshInventory();const original=JSON.stringify(c.p);
+ const [a,b]=bagCells(bag);b.onpointerdown(touch());b.onpointerup(touch(40));b.onclick({detail:1});
+ assert.equal(b.dataset.selected,'true');hold(c,a);release(body);assert.equal(b.dataset.selected,'true');
+ click(bag,'☆ 즐겨찾기');assert(!bagCells(bag)[0].querySelector('.lb-fav'));
+ assert(bagCells(bag)[1].querySelector('.lb-fav'));click(bag,'판매 잠금');
+ assert(bagCells(bag)[1].querySelector('.lb-padlock'));click(bag,'★ 즐겨찾기');
+ assert.equal(bagCells(bag).length,1);click(bag,'잠금');assert.equal(bagCells(bag).length,1);
+ assert.equal(c.p.gear.equipped.hat,null);assert.equal(c.saved,undefined);assert.equal(JSON.stringify(c.p),original);
+ const again=setup(true);bagStorage(again.c,store);again.c.p=JSON.parse(original);again.c.menuOpen='inventory';again.c.refreshInventory();
+ assert(bagCells(again.bag)[1].querySelector('.lb-padlock'));assert(bagCells(again.bag)[1].querySelector('.lb-fav'));
+ again.c.activeCharacterSlot=1;again.c.p=JSON.parse(original);again.c.refreshInventory();
+ assert(!again.bag.querySelector('.lb-padlock'));assert(!again.bag.querySelector('.lb-fav'));
+ again.c.LeafBag.reset(0);again.c.activeCharacterSlot=0;again.c.p=JSON.parse(original);again.c.refreshInventory();
+ assert(!again.bag.querySelector('.lb-padlock'));assert(!again.bag.querySelector('.lb-fav'));
+});
+test('NEW starts after migration, covers purchases and collected drops, and only acknowledges visible rows',()=>{
+ const {c,bag,click,dialog}=setup(true),store=bagStorage(c);
+ const m=c.LeafEquipment.create({player:c.p,slot:0,capacity:2});
+ m.receive('straw_hat');c.LeafGearUI.near();m.receive('forest_cloak');m.receive('redcap_boots',true);
+ c.menuOpen='inventory';c.refreshInventory();assert.equal(bag.querySelectorAll('.lb-new').length,1);
+ assert(!bagCells(bag)[0].querySelector('.lb-new'));assert.match(bagCells(bag)[1]['aria-label'],/신규/);
+ c.menuOpen=null;c.ACTIONS.talk();click(dialog,'구매');dialog.querySelectorAll('.ll-cell')[1].onclick();
+ click(dialog,'판매 +0 · 2 코인');click(dialog,'닫기');
+ c.menuOpen='inventory';c.refreshInventory();assert.equal(bag.querySelectorAll('.lb-new').length,3);
+ click(bag,'NEW');selectBag(bag,'part','0');click(bag,'NEW 확인');
+ assert.equal(bagCells(bag).length,0);click(bag,'전체');assert.equal(bag.querySelectorAll('.lb-new').length,2);
+ click(bag,'NEW 확인');assert(!bag.querySelector('.lb-new'));
+ const again=setup(true);bagStorage(again.c,store);again.c.p=JSON.parse(c.saved);again.c.menuOpen='inventory';again.c.refreshInventory();
+ assert(!again.bag.querySelector('.lb-new'));
+});
+test('filters never conceal the borrowed hoe or the required knife, even with another identical knife',()=>{
+ const {c,bag,click}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});m.receive('iron_dagger');const grant=m.receive('iron_dagger');
+ c.p.story={id:'knife',status:'active',count:0,knifeUid:grant.uid};c.menuOpen='inventory';c.refreshInventory();
+ selectBag(bag,'tier','2');click(bag,'잠금');assert.equal(bagCells(bag).length,1);
+ assert.equal(bag.querySelector('.ll-objective'),bagCells(bag)[0]);
+ c.p.story={id:'farm',status:'active',hoeIssued:true};c.refreshInventory();
+ assert.match(bag.querySelector('.ll-objective')['aria-label'],/베론의 호미/);
+});
+test('both shops confirm duplicate sales, keep a copy and never sell protected, equipped, enhanced or optioned items',()=>{
+ for(const scene of ['village','camp']){
+  const {c,bag,click,dialog}=setup(true);bagStorage(c);
+  const m=c.LeafEquipment.create({player:c.p,slot:0});
+  for(let j=0;j<4;j++)m.receive('straw_hat');
+  const grant=m.receive('iron_dagger');m.receive('iron_dagger');
+  const weapon=m.receive('amethyst_fang');m.equip(weapon.uid);
+  m.receive('amethyst_fang').enhance=1;m.receive('amethyst_fang').options=[{attackFlat:3}];
+  m.receive('amethyst_fang');const cape=m.receive('forest_cloak');m.receive('forest_cloak');
+  c.p.story={id:'knife',status:'active',count:0,knifeUid:grant.uid};
+  c.menuOpen='inventory';c.refreshInventory();bagCells(bag)[0].onclick({detail:1});click(bag,'☆ 즐겨찾기');
+  bagCells(bag)[1].onclick({detail:1});click(bag,'판매 잠금');click(bag,'잠금');
+  c.menuOpen=null;c.scene=scene;c.ACTIONS.talk();
+  const original=JSON.stringify(c.p),stale=dialog.querySelector('.lb-bulk');
+  c.confirm=message=>{assert.match(message,/5개/);assert.match(message,/밀짚모자 × 2/);assert.match(message,/\+43 코인/);return false};
+  stale.onclick();assert.equal(JSON.stringify(c.p),original);assert.equal(c.saved,undefined);
+  c.confirm=()=>true;stale.onclick();stale.onclick();
+  assert.equal(c.p.coins,166);assert.equal(c.p.gear.inventory.length,7);
+  assert.equal(dialog.querySelector('.lb-bulk'),undefined);
+  assert.deepEqual(Array.from(c.p.gear.inventory,r=>r.uid),['g1','g2',grant.uid,weapon.uid,'g8','g9',cape.uid]);
+  assert.equal(c.p.gear.equipped.blade,weapon.uid);assert.equal(c.p.gear.collection.length,4);
+  assert.equal(JSON.stringify(c.p),c.saved);
+  const tile=dialog.querySelectorAll('.ll-cell').find(b=>b.title==='밀짚모자');
+  tile.onclick();assert.equal(dialog.querySelectorAll('.lb-protected').length,2);
+  c.confirm=()=>assert.fail('protected sale');dialog.querySelector('.lb-protected').onclick();assert.equal(c.p.coins,166);
+ }
+});
+test('duplicate sale ignores stale price, slot, closed counter, and newly released pending gear',()=>{
+ const {c,dialog,click}=setup(true);const m=c.LeafEquipment.create({player:c.p,slot:0,capacity:2});
+ const keep=m.receive('straw_hat');m.receive('straw_hat');const pending=m.receive('straw_hat',true);
+ c.ACTIONS.talk();const stale=dialog.querySelector('.lb-bulk');
+ c.confirm=()=>{c.p.coins++;return true};stale.onclick();assert.equal(c.p.gear.inventory.length,3);
+ assert.equal(c.saved,undefined);const old=dialog.querySelector('.lb-bulk');
+ click(dialog,'닫기');c.ACTIONS.talk();old.onclick();assert.equal(c.p.coins,124);
+ c.confirm=()=>{c.activeCharacterSlot=1;return true};dialog.querySelector('.lb-bulk').onclick();
+ assert.equal(c.saved,undefined);c.activeCharacterSlot=0;click(dialog,'닫기');
+ c.ACTIONS.talk();c.confirm=()=>true;dialog.querySelector('.lb-bulk').onclick();
+ assert.equal(c.p.coins,126);assert.deepEqual(Array.from(c.p.gear.inventory,r=>r.uid),[keep.uid,pending.uid]);
+ assert(!c.p.gear.inventory[1].pending);
+});
+test('full 50-slot sale uses a single confirmation, keeps the earliest copy and never replays a ticket',()=>{
+ const {c,dialog}=setup(true);bagStorage(c);
+ const m=c.LeafEquipment.create({player:c.p,slot:0,capacity:50});
+ for(let j=0;j<50;j++)m.receive('straw_hat');
+ c.ACTIONS.talk();let prompts=0;
+ c.confirm=message=>{prompts++;assert.match(message,/49개/);assert.match(message,/123 → 221/);return true};
+ const sale=dialog.querySelector('.lb-bulk');sale.onclick();sale.onclick();
+ assert.equal(prompts,1);assert.equal(c.p.coins,221);assert.equal(c.p.gear.inventory.length,1);
+ assert.equal(c.p.gear.inventory[0].uid,'g1');assert.equal(c.p.gear.collection.length,1);
+ assert.equal(c.saved,JSON.stringify(c.p));
+});
+test('changed quotes invalidate the whole preview and the existing counter adapter enforces locks itself',()=>{
+ const {c,run,bag,dialog,click}=setup();run(gear('host'));
+ const model=c.LeafEquipment.create({player:c.p,slot:0}),link=c.createStoryEquipmentLink(model);
+ const first=model.receive('straw_hat');model.receive('straw_hat');
+ let host,price=2,count=0;
+ const ui={bind:handle=>{host=handle;return c.LeafGearUI.bind(handle)}};
+ c.attachLeafGearHost({ui,model,link,quote:()=>price,changed:()=>count++,manualEquip(){}});
+ c.menuOpen='inventory';c.refreshInventory();
+ assert(bag.querySelector('.lb-warning'));click(bag,'판매 잠금');
+ c.menuOpen=null;c.ACTIONS.talk();
+ assert.equal(host.perform('sell',{uid:first.uid,shop:'duncan',quoted:2}),false);
+ c.confirm=()=>{price=3;return true};dialog.querySelector('.lb-bulk').onclick();
+ assert.equal(c.p.coins,123);assert.equal(count,0);assert.equal(c.p.gear.inventory.length,2);
+ assert.match(dialog.querySelector('.ll-notice').textContent,/가격이 바뀌어/);
+ click(dialog,'닫기');c.menuOpen='inventory';c.refreshInventory();click(bag,'잠금 해제');
+ c.menuOpen=null;c.ACTIONS.talk();assert(host.perform('sell',{uid:first.uid,shop:'duncan',quoted:3}));
+ assert.equal(c.p.coins,126);assert.equal(count,1);
 });

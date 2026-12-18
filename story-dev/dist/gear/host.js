@@ -32,7 +32,8 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip}){
    const amount=price(kind,detail.shop,itemId);
    if(amount==null||amount!==detail.quoted)return false;
    if(!Number.isSafeInteger(player.coins)||player.coins<0)return false;
-   if(kind==='sell'&&(!Number.isSafeInteger(player.coins+amount)||
+   if(kind==='sell'&&(!row||window.LeafBag?.protectedItem(player,slot,row)||
+      !Number.isSafeInteger(player.coins+amount)||
       (uid===player.story?.knifeUid&&player.story.id==='knife')))return false;
    result=kind==='sell'?model.sell(uid,amount):model.buy(itemId,amount);
   }else{

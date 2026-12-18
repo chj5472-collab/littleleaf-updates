@@ -154,7 +154,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
  }
  // Ignore the compatibility click after a hold, even when the pointer has already lifted.
  // Do not capture or prevent the initial touch, so a vertical swipe still scrolls the bag.
- function attach(cell,active,info){
+ function attach(cell,active,info,select){
   cell.dataset.itemInfo='';
   const enabled=()=>cell.isConnected&&active();
   const open=pin=>{if(enabled())show(cell,info(),pin)};
@@ -166,7 +166,8 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
    // Wait for click to commit a double tap so a refreshed slot cannot
    // receive the compatibility click meant for a button that just vanished.
    if(touch&&double&&e){
-    if(!doubleTap||fn===double)return;
+    if(fn===double)return;
+    if(!doubleTap){select?.();return}
     suppress=true;
     return original.call(this);
    }

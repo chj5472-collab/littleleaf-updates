@@ -254,7 +254,7 @@ window.LeafGearUI=(()=>{
  // Only the bag uses owned instances. A sold item can still appear in the collection.
  const capacity=typeof StoryLedger==='undefined'?50:StoryLedger.capacity;
  const info=window.LeafItemDetails({items,ids,read,grade,shopName,prices,rate,glyph,el});
- const hideTip=info.hide;
+ const hideTip=info.hide,organizer=window.LeafBag;
  function hoeIcon(){
   const icon=el('i','ll-hoe');
   icon.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#432819" stroke-width="2" stroke-linejoin="round"><path fill="#c18543" d="M4 33 27 7l4 4L9 37H5Z"/><path fill="#888e88" d="M19 4h9l8 8-1 8-7 8-3-12-8-7Z"/></g><path fill="#fff5bb" d="M6 33 22 15 8 34ZM19 7l8-1 7 7-8-5ZM28 24l6-8-1 4Z"/></svg>';
@@ -267,11 +267,11 @@ window.LeafGearUI=(()=>{
   const record=owner(),host=p.job||tab!=='장비'?null:bound(),grid=el('div','ll-bag');
   grid.setAttribute('role','group');grid.setAttribute('aria-label',tab+' 보관함');grid.dataset.tab=tab;grid.tabIndex=0;
   grid.onscroll=hideTip;
-  function add(icon,name,worn,action,quantity,extra='',detail){
+  function add(icon,name,worn,action,quantity,extra='',detail,select){
    const gear=tab==='장비';
    const index=grid.children.length;
    const cell=btn('',event=>{
-    if(gear&&event?.detail>0)return;
+    if(gear&&event?.detail>0){if(event.detail===1)select?.();return}
     if(!same(record)||menuOpen!=='inventory'||inventoryTab!==tab||!cell.isConnected||
        event?.detail>1||!action)return;
     hideTip();action();
@@ -295,9 +295,14 @@ window.LeafGearUI=(()=>{
     if(specific===null)return null;
     return {title,tag:tab,detail:lines.join(' · '),icon:()=>icon.cloneNode(true),source:extra,
      meta:quantity==null?'':'보유 '+quantity.toLocaleString('ko-KR')+'개',help,...specific};
-   });
+   },select);
+   if(select){
+    const focus=cell.onfocus;
+    cell.onfocus=()=>{if(cell.matches(':focus-visible'))select();focus()};
+   }
    return cell;
   }
+  let managed;
   if(tab!=='장비'){
    // Keep the native icons and potion action, including the lesson checks.
    const counts=tab==='소비'?[p.potions]:[...(p.kingTokens?[p.kingTokens]:[]),...Object.values(p.loot||{})];
@@ -327,19 +332,32 @@ window.LeafGearUI=(()=>{
     },null,'베론의 농장 · 농장 일을 마치면 돌려줘요.',()=>({tag:'퀘스트 장비',meta:a.hoe?'착용 중':'착용 후 당근을 수확하세요.'}));
     if(!a.hoe)hoe.classList.add('ll-objective');
    }
-   for(const {i,uid,worn,level} of read(p).bag){
+   const {bag}=read(p),gear=p.gear;
+   const active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&
+    document.getElementById('inventoryDetails').querySelector('.ll-bag')===grid;
+   const view=organizer.sync(p,record.slot);
+   if(bag.length)managed=organizer.controls({view,bag,capacity,items,grades,el,btn,pressed,list,active,
+    objective:training()?a.knifeUid:null,refresh(reset){if(reset)grid.scrollTop=0;refreshInventory()}});
+   for(const row of managed?.rows||[]){
+    const {i,uid,worn,level}=row;
     const name=items[i].name+(level?' +'+level:'')+' · '+effect(i,level);
     const use=training()?uid===a.knifeUid?()=>{if(Story.wearKnife(uid))closeMenu()}:null:
      host?()=>request(host,worn?'unequip':'equip',{uid}):null;
-    const cell=add(glyph(i),name,worn,use,null,'',()=>info.gear(p,record.slot,i,uid));
+    const cell=add(glyph(i),name,worn,use,null,'',()=>{
+     const data=info.gear(p,record.slot,i,uid);
+     if(data&&badges)data.meta+=' · '+badges;
+     return data;
+    },()=>{if(active())managed.choose(row)});
+    const badges=managed.decorate(cell,row);
+    if(badges)cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · '+badges);
     if(training()&&a.knifeUid===uid)cell.classList.add('ll-objective');
    }
   }
   const count=grid.children.length;
-  for(let i=count;i<capacity;i++){
+  for(let i=count;!managed?.filtered&&i<capacity;i++){
    const empty=el('span','ll-free');empty.setAttribute('aria-hidden','true');grid.append(empty);
   }
-  if(count<=capacity)grid.append(el('span','ll-count',count+' / '+capacity));
+  if(!managed&&count<=capacity)grid.append(el('span','ll-count',count+' / '+capacity));
   list.append(grid);grid.scrollTop=scroll;
   if(count)list.append(el('small','ll-bag-guide',tab==='장비'?'길게 눌러 정보 보기 · 두 번 눌러 착용 또는 해제':
    tab==='소비'?'길게 눌러 정보 보기 · 한 번 눌러 사용':'길게 눌러 정보 보기'));
@@ -353,6 +371,11 @@ window.LeafGearUI=(()=>{
  function browse(mode,root){
   const {bag,book,coins}=read(p),shop=mode==='duncan'||mode==='camp';
   const gallery=mode==='book',host=bound(),visitor=owner(),counter=store;
+  const gear=p.gear;
+  if(shop)organizer.sync(p,visitor.slot);
+  const protectedItem=r=>organizer.protectedItem(visitor.player,visitor.slot,{uid:r.uid,itemId:ids[r.i]});
+  const atCounter=()=>same(visitor)&&p.gear===gear&&store===counter&&!!counter&&!counter.forge&&
+   counter.host===host&&started&&!p.job&&Story.shopAt()?.target===mode&&root.querySelector('.ll-catalog')===box;
   const quotes=new Map();
   const price=i=>{
    if(!quotes.has(i))quotes.set(i,host?host.price('buy',mode,ids[i]):prices[i]);
@@ -372,6 +395,11 @@ window.LeafGearUI=(()=>{
   if(shop){
    const waiting=p.gear?.inventory?.filter?.(x=>x?.pending).length||0;
    left.append(el('small','','가방 '+bag.length+' / '+capacity+(waiting?' · 판매 시 대기 장비 '+waiting+'개부터 수령':'')));
+  }
+  if(shop&&host?.perform){
+   const bulk=organizer.sellButton({player:p,slot:visitor.slot,shop:mode,host,current:atCounter,items,btn,
+    done(message){if(same(visitor)&&store===counter)report(message)}});
+   if(bulk)left.append(bulk);
   }
   const grid=el('div',gallery?'ll-grid ll-book':'ll-grid');
   for(const row of rows){
@@ -441,15 +469,21 @@ window.LeafGearUI=(()=>{
     for(const owned of bag.filter(x=>x.i===i&&!x.worn&&x.uid!==p.story?.knifeUid)){
      const amount=host.price('sell',mode,ids[i]);
      if(amount==null)continue;
-     const sell=btn('판매 +'+owned.level+' · '+amount+' 코인',()=>{
-      if(window.confirm(items[i].name+' +'+owned.level+'을 '+amount+'코인에 판매할까요?'+
-       (owned.level?'\n강화 비용은 돌려받을 수 없어요.':'')))
-       request(host,'sell',{shop:mode,uid:owned.uid,quoted:amount});
+     const blocked=protectedItem(owned);
+     const sell=btn(blocked?'판매 보호 +'+owned.level:'판매 +'+owned.level+' · '+amount+' 코인',()=>{
+      if(!atCounter()||blocked||protectedItem(owned))return;
+      if(!window.confirm(items[i].name+' +'+owned.level+'을 '+amount+'코인에 판매할까요?'+
+       (owned.level?'\n강화 비용은 돌려받을 수 없어요.':'')))return;
+      if(atCounter()&&!protectedItem(owned))request(host,'sell',{shop:mode,uid:owned.uid,quoted:amount});
      });
+     if(blocked){
+      sell.setAttribute('aria-disabled','true');sell.classList.add('lb-protected');
+      sell.title='가방에서 즐겨찾기와 판매 잠금을 해제하세요.';
+     }
      controls.append(sell);
      info.attach(sell,()=>same(visitor)&&store===counter&&!store.forge,()=>{
       const item=info.gear(p,visitor.slot,i,owned.uid);
-      return item&&{...item,help:'판매가　'+amount+' 코인 · 판매 전 확인'};
+      return item&&{...item,help:blocked?'가방에서 즐겨찾기와 판매 잠금을 해제하세요.':'판매가　'+amount+' 코인 · 판매 전 확인'};
      });
     }
    }
@@ -562,6 +596,8 @@ window.LeafGearUI=(()=>{
  const talk=ACTIONS.talk;
  ACTIONS.talk=function(...args){if(!openShop())return talk(...args)};
  function near(){
+  // The first field frame baselines existing items before the next pickup.
+  if(started&&!p.job&&Number.isInteger(activeCharacterSlot))organizer.start(p,activeCharacterSlot);
   const s=available();
   if(prompt.hidden===!!s)prompt.hidden=!s;
   if(!s)return;
