@@ -80,7 +80,7 @@
   character();showKnife();
   if(!p.story||!Story.match()||p.story.status!=='active')return;
   const id=p.story.id,stats=id==='stat',done=!!p.story.count;
-  if(!['farm','gear','stat'].includes(id)||stats!==(characterTab==='Stats'))return;
+  if(!['gear','stat'].includes(id)||stats!==(characterTab==='Stats'))return;
   const panel=document.createElement('div');
   panel.className='leaf-practice';
   $('characterDetails').prepend(panel);
@@ -91,23 +91,11 @@
   }else if(id==='gear'){
    panel.textContent='훈련용 무기 · 공격력이 높은 쪽을 고르세요.';
    panel.append(button('나무 검 +1',()=>{panel.firstChild.textContent='공격력 보너스가 더 큰 무기를 찾아보세요.'}),button('무쇠 단검 +4',finish));
-  }else{
-   const item='호미';
-   const equipped=p.story.hoe;
-   panel.textContent='착용 연습 · '+item+(equipped?' 장착 중':'');
-   if(!equipped)panel.append(button('착용',finish));
-   else{
-    const tile=panel.parentNode.querySelector('.equip-tile.weapon:not(.equipped)');
-    if(tile){
-     tile.querySelector('strong').textContent='연습 장비';
-     tile.querySelector('span').textContent=item;
-     tile.classList.add('equipped');
-    }
-   }
   }
  };
  const open=openMenu;
  openMenu=function(type,...args){
+  if(type==='inventory'&&p.story?.id==='farm'&&p.story.status==='active'&&!p.story.hoe)inventoryTab='장비';
   const learn=type==='skills'&&needsRock();
   if(learn)skillTab='adventurer';
   open(type,...args);

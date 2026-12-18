@@ -187,8 +187,8 @@
   ],
   [
     "game.js",
-    "if(action?.kind!=='zeroImpact'&&(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3))text(ctx,custom.name",
-    "if(!StoryEvents.art()&&!StoryDialogue.active()&&action?.kind!=='zeroImpact'&&(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3))text(ctx,custom.name"
+    "if(action?.kind!=='zeroImpact'&&(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3))text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14",
+    "if(!StoryEvents.art()&&!StoryDialogue.active()&&action?.kind!=='zeroImpact'&&(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3))text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14)"
   ],
   [
     "index.html",

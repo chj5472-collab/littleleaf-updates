@@ -31,6 +31,8 @@ const StoryTutorial=(()=>{
   }
   const q=Story.current(),a=p.story;
   if(!q||!Story.here())return;
+  if(StoryPrologue.outside()&&a.prologue==='walk'&&p.x<StoryPrologue.doorX()-140)
+   return ['move','방향키로 움직이세요.',StoryPrologue.doorX(),GROUND-212,'',true];
   const exit=Story.exit();
   if(exit!=null){
    const goal=StoryPrologue.doorX(),dest=MAPS[exit].name;
@@ -91,7 +93,12 @@ const StoryTutorial=(()=>{
   if(id==='left'||id==='right'){panel.hidden=true;return}
   const signature=[id,text,n,bindings[id],p.directKeys].join('|');
   if(signature!==last){
-   last=signature;glyph.textContent='✦';key.textContent=keyFor(id);label.textContent=text;count.textContent=n;
+   last=signature;
+   panel.className=id==='move'?'leaf-move':'';
+   glyph.textContent=id==='move'?'':'✦';
+   if(id==='move')key.innerHTML='<i>↑</i><i>←</i><i>↓</i><i>→</i>';
+   else key.textContent=keyFor(id);
+   label.textContent=text;count.textContent=n;
   }
   if(panel.hidden)panel.hidden=false;
  }

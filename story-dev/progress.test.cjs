@@ -62,7 +62,7 @@ function tutorial(c){
  return ()=>{t.frame();return guide.panel.hidden?null:guide.panel.children.slice(1,3).map(x=>x.textContent)};
 }
 test('guide distinguishes a house door from the F8 return point',()=>{
- const c=game(),frame=tutorial(c);c.s.jump('dream',true);c.p.story.prologue='walk';c.p.x=1756;
+ const c=game(),frame=tutorial(c);c.s.jump('dream',true);c.p.story.prologue='walk';c.p.x=456;assert.equal(frame()[1],'방향키로 움직이세요.');c.p.x=1756;
  assert.deepEqual(frame(),['Down','엘리나의 집 입장']);
  c.p.x-=140;assert.equal(frame(),null);
  c.loadMap(c.s.ids.home);c.p.x=c.s.marker();assert.deepEqual(frame(),['Space','엘리나와 대화']);
@@ -246,26 +246,26 @@ test('only eligible field kills pay once per objective across reset, reload and 
  s.jump('grass');s.accept();
  const kill=kind=>{const m=c.mobs.find(m=>m.alive);m.alive=false;s.killed(m,kind);return m};
  kill('rock');assert.equal(c.p.coins,0);
- const dead=kill('basic');assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory[0].itemId,'straw_hat');
+ const dead=kill('basic');assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory[0].itemId,'sprout_slime_cap');
  s.killed(dead,'basic');assert.equal(c.p.coins,1);
  s.restart();s.accept();c.reload();kill('basic');assert.equal(c.p.coins,1);
  for(let i=0;i<4;i++)kill('basic');
  assert.equal(c.p.coins,5);s.complete();assert.equal(c.p.coins,10);
  s.jump('grass');s.accept();kill('basic');assert.equal(c.p.coins,10);
 });
-test('real boss guarantees forest cloak, debug boss pays nothing',()=>{
+test('real boss guarantees amethyst fang, debug boss pays nothing',()=>{
  const c=game(),s=c.s;c.StoryField.monsterId=()=> 'corrupted_crystal_slime';
  s.jump('boss');s.accept();s.summon(900,true);
  const debug=c.mobs.at(-1);debug.alive=false;s.killed(debug,'basic');assert.equal(c.p.coins,0);
  const boss=c.mobs[0];boss.alive=false;s.killed(boss,'basic');
- assert(c.p.coins>=15&&c.p.coins<=25);assert.equal(c.p.gear.inventory[0].itemId,'forest_cloak');
+ assert(c.p.coins>=15&&c.p.coins<=25);assert.equal(c.p.gear.inventory[0].itemId,'amethyst_fang');
 });
 test('all seven live species and quest routes pay the configured drops on a winning roll',()=>{
  const c=game(),s=c.s;
  const field=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/maps/story-field.js','utf8')+';StoryField',{});
  c.StoryField.monsterId=field.monsterId;
  vm.runInContext('Math.random=()=>0',c);
- const expected=['straw_hat','worn_cotton_shirt','farm_pants','cotton_gloves','worn_leather_shoes','faded_cloak','forest_cloak'];
+ const expected=['sprout_slime_cap','hill_leaf_pants','windleaf_tunic','jade_training_gloves','redcap_boots','starlight_cape','amethyst_fang'];
  const ids=['grass','stone','rage','skill','hunt','test','boss'];
  for(const [i,id] of ids.entries()){
   s.jump(id);s.accept();c.p.skills.rock=1;
@@ -285,4 +285,28 @@ test('Leon hunts retain XP across restarts and honor already completed legacy ob
   c.reload();assert.equal(c.p.story.count,total);
  }
  s.jump('gate');c.p.level=9;c.reload();assert.equal(c.p.story.status,'training');assert.equal(c.p.story.afterTraining,'gate');
+});
+
+test('camp re-hunts survive reload, award only missing gear, and return to camp',()=>{
+ const c=game(),s=c.s;c.closeMenu=()=>{};
+ c.StoryField.monsterId=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/maps/story-field.js','utf8')+';StoryField',{}).monsterId;
+ s.jump('gate');s.accept();s.complete();
+ const before=c.p.coins;
+ for(const row of c.LeafEquipment.huntDrops()){
+  assert(s.canHunt(row.itemId));s.revisit(row.itemId);c.reload();
+  assert.equal(c.p.map,s.ids[row.scene]);assert.equal(s.exit(),s.ids.camp);
+  const kill=()=>{const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic')};
+  if(!row.boss){vm.runInContext('Math.random=()=>.99',c);kill();assert(c.mobs.length)}
+  vm.runInContext('Math.random=()=>0',c);kill();c.reload();assert.equal(c.mobs.length,0);
+  assert(c.p.gear.collection.includes(row.itemId));c.loadMap(s.exit());assert(!s.canHunt(row.itemId));
+  assert.equal(c.p.coins,before);assert(s.finished());assert.equal(s.exit(),c.JOB_GATE);
+ }
+ assert.equal(c.p.gear.inventory.length,7);
+});
+test('farm loan appears once after dialogue and survives reload until report',()=>{
+ const c=game(),s=c.s;s.jump('farm');assert(!c.p.story.hoeIssued);
+ c.StoryDialogue={open(q,mode,done){assert.equal(mode,'offer');done()}};
+ s.converse();c.reload();assert(c.p.story.hoeIssued);assert.equal(s.lesson()[0],'inventory');
+ s.practice('farm');c.reload();assert(c.p.story.hoe);c.p.story.count=3;s.complete();
+ assert(!c.p.story.hoeIssued);assert(!c.p.story.hoe);
 });

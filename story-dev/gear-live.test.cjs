@@ -98,7 +98,8 @@ test('O shows the live stats and seven slots alongside the native practice butto
   click(details,'일반');await details.querySelector('.ll-spot').onclick();
   assert.equal(c.mask,16383-128);await click(details,'모두 벗기');assert.equal(c.mask,0);
   assert.equal(JSON.stringify(c.p),before);assert.equal(c.practice,undefined);
-  click(details.querySelector('.leaf-practice'),id==='gear'?'무쇠 단검 +4':'착용');
+  if(id==='farm'){assert(!details.querySelector('.leaf-practice'));continue}
+  click(details.querySelector('.leaf-practice'),'무쇠 단검 +4');
   assert.equal(c.practice,id);delete c.practice;c.menuOpen='character';
  }
  c.p.story={id:'farm',status:'active',hoe:true};c.refreshCharacter();
@@ -393,4 +394,25 @@ test('opt-in adapter on a separate fixture confirms first and reports both paid 
  assert.equal(root.querySelector('.lf-run').disabled,true);
  assert.equal(c.p.coins,123);assert.equal(c.saved,undefined);
  view.close();
+});
+
+test('inventory hoe ignores single clicks and equips on double click',()=>{
+ const {c,bag}=setup();c.menuOpen='inventory';c.p.story={id:'farm',status:'active',hoeIssued:true};
+ c.refreshInventory();const cell=bag.querySelector('.ll-cell');
+ assert.match(cell['aria-label'],/호미/);cell.onclick({detail:1});assert(!c.practice);
+ cell.ondblclick();assert.equal(c.practice,'farm');
+});
+test('hunt equipment can be sold at the counter but never bought',()=>{
+ const {c,dialog,click}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});m.receive('amethyst_fang');
+ c.ACTIONS.talk();dialog.querySelectorAll('.ll-cell').at(-1).onclick();
+ assert(!dialog.all().some(n=>n.textContent==='구매'));click(dialog,'판매 +0 · 24 코인');
+ assert.equal(c.p.coins,147);assert.equal(c.p.gear.inventory.length,0);
+ assert(c.p.gear.collection.includes('amethyst_fang'));
+});
+test('the camp book routes the selected missing item to its own hunt',()=>{
+ const {c,bag,click,footer}=setup(true);
+ c.Story.canHunt=id=>id==='amethyst_fang';c.Story.revisit=id=>c.trip=id;
+ c.menuOpen='inventory';c.refreshInventory();click(footer,'장비 도감');
+ bag.querySelectorAll('.ll-cell')[14].onclick();click(bag,'다시 사냥');assert.equal(c.trip,'amethyst_fang');
 });

@@ -79,3 +79,11 @@ test('a legacy full bag collects waiting items into the new space once on arriva
  assert.equal(b.owned,50);assert.equal(b.pending,1);assert.equal(player.coins,22);
  assert.equal(new Set(player.gear.inventory.map(i=>i.uid)).size,51);
 });
+test('all 21 items restore with a single 3% book bonus and actual hunt stats',()=>{
+ const {m,ledger,E}=setup();
+ for(const id of E.huntIds)assert(m.equip(m.receive(id).uid));
+ const p=JSON.parse(JSON.stringify(m.p));ledger.restore(p);
+ assert.equal(ledger.inspect(p,0).registered,21);
+ assert.deepEqual({...ledger.bonus(p,0)},{attackFlat:6,attackPct:4,walkPct:1});
+ p.job='mage';assert.deepEqual({...ledger.bonus(p,0)},{attackFlat:0,attackPct:3,walkPct:0});
+});

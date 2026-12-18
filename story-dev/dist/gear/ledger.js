@@ -3,16 +3,17 @@
 const StoryLedger=(()=>{
  const E=window.LeafEquipment;
  const stats={
+  amethyst_fang:{attackFlat:6},jade_training_gloves:{attackPct:1},redcap_boots:{walkPct:1},
   iron_dagger:{attackFlat:4},steel_hunting_knife:{attackFlat:6},
   cotton_gloves:{attackPct:1},hunting_leather_gloves:{attackPct:2},
   worn_leather_shoes:{walkPct:1},traveler_boots:{walkPct:2}
  };
  function normalized(raw){
   if(raw==null||raw.version!==1||!Array.isArray(raw.inventory))return null;
-  const clean=E.restoreGear(raw,E.itemIds);
+  const clean=E.restoreGear(raw,E.allIds);
   // Unknown or duplicate records may contain future data. Preserve them verbatim.
   if(clean.inventory.length!==raw.inventory.length||
-    (raw.collection!=null&&(!Array.isArray(raw.collection)||raw.collection.some(id=>!E.itemIds.includes(id)))))return null;
+    (raw.collection!=null&&(!Array.isArray(raw.collection)||raw.collection.some(id=>!E.allIds.includes(id)))))return null;
   return clean;
  }
  function restore(player){
@@ -21,19 +22,23 @@ const StoryLedger=(()=>{
  }
  const capacity=50;
  const prices=[12,5,8,8,6,6,9,48,10,16,16,24,24,18];
- const drops=[
-  ['farm','grass','grass_slime',1,false,.05,1,2,'straw_hat'],
-  ['hill','stone','grass_slime',2,false,.05,1,3,'worn_cotton_shirt'],
-  ['wind','rage','grass_slime',5,false,.07,2,4,'farm_pants'],
-  ['wind','patrol','grass_slime',5,false,.07,2,4,'farm_pants'],
-  ['training','drill','grass_slime',6,false,.07,2,5,'cotton_gloves'],
-  ['mushroom','watch','mushroom_slime',8,false,.08,3,6,'worn_leather_shoes'],
-  ['training','skill','grass_slime',6,false,.07,2,5,'cotton_gloves'],
-  ['mushroom','hunt','mushroom_slime',7,false,.08,3,6,'worn_leather_shoes'],
-  ['crystal','test','crystal_slime',9,false,.10,4,7,'faded_cloak'],
-  ['cave','boss','corrupted_crystal_slime',9,true,1,15,25,'forest_cloak']
- ].map(([scene,quest,monsterId,dropLevel,boss,chance,low,high,itemId])=>
-   ({scene,quest,monsterId,dropLevel,boss,chance,low,high,itemId}));
+ const resale=[24,2,4,3,5,6,9];
+ const hunts=E.huntDrops();
+ // Leon's extra assignments keep their original drops. One event, one roll.
+ const drops=hunts.concat([
+  ['wind','patrol',5,'farm_pants'],['training','drill',6,'cotton_gloves'],
+  ['mushroom','watch',8,'worn_leather_shoes']
+ ].map(([scene,quest,dropLevel,itemId])=>({...hunts.find(h=>h.scene===scene),quest,dropLevel,itemId})));
+ function missing(player,id){
+  return hunts.find(r=>r.itemId===id&&!player.gear?.collection?.includes(id)&&
+   !player.gear?.inventory?.some(i=>i.itemId===id));
+ }
+ function recover(player,slot,mob){
+  const row=missing(player,player.story?.huntTrip);
+  if(!row||mob.source!=='revisit'||mob.alive!==false||row.scene!==player.story.place||
+     mob.monsterId!==row.monsterId||!!mob.storyBoss!==row.boss||Math.random()>=row.chance)return;
+  return session(player,slot)?.model.receive(row.itemId,true);
+ }
  const sessions=new WeakMap();
  function session(player,slot){
   if(!Number.isInteger(slot)||slot<0||player.adventurerGear!=null)return null;
@@ -114,6 +119,7 @@ const StoryLedger=(()=>{
   const {model,link,gear}=live;
   const detach=attachLeafGearHost({ui,model,link,
    quote({kind,itemId}){
+    if(E.huntIds.includes(itemId))return kind==='sell'?resale[E.huntIds.indexOf(itemId)]:null;
     const price=prices[E.itemIds.indexOf(itemId)];
     return kind==='sell'?Math.floor(price/2):price;
    },
@@ -163,11 +169,11 @@ const StoryLedger=(()=>{
    lines.push(same?'현재 장비와 저장본 일치':'현재 장비와 저장본이 다릅니다.');
   }
   if(b)lines.push('보유 '+b.owned+'개 · 수령 대기 '+b.pending+'개',
-   '도감 '+b.registered+' / '+E.itemIds.length+' · 공격력 +'+b.book+'%',
+   '도감 '+b.registered+' / '+E.allIds.length+' · 공격력 +'+b.book+'%',
    '무쇠 단검 퀘스트 지급 기록 '+(b.knife?'있음':'없음'),
    '실전 합계 (도감 포함)',
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({capacity,restore,inspect,report,bonus,connect,defeat,beginKnife,resume,wear});
+ return Object.freeze({capacity,missing,recover,restore,inspect,report,bonus,connect,defeat,beginKnife,resume,wear});
 })();

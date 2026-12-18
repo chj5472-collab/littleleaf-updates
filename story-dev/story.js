@@ -104,7 +104,23 @@ const Story=(()=>{
   if(q.id==='dream'&&['wake','walk'].includes(a.prologue))return ids[ElinaYard.id];
   return ids[q.place];
  }
+ function trip(){
+  const a=get();
+  return a?.huntTrip&&StoryLedger.missing(p,a.huntTrip);
+ }
+ function canHunt(id){
+  const a=get(),row=StoryLedger.missing(p,id);
+  return !!(row&&!a.huntTrip&&locations()==='camp'&&(a.history?.[row.quest]||finished())&&
+   !Story.paused&&!window.leafLoading);
+ }
+ function revisit(id){
+  if(!canHunt(id))return;
+  const row=StoryLedger.missing(p,id);
+  closeMenu();
+  get().huntTrip=id;loadMap(ids[row.scene]);save();hud();
+ }
  function exit(){
+  if(get()?.huntTrip)return ids.camp;
   // The yard has a physical house door, not a right-edge quest portal.
   if(MAPS[p.map]?.yard)return StoryPrologue.outside()?ids[ElinaYard.door.to]:undefined;
   if(!current())return;
@@ -153,6 +169,11 @@ const Story=(()=>{
  }
  function populate(){
   const q=current(),a=get();mobs=mobs.filter(m=>!m.storyMob);
+  if(a?.huntTrip){
+   const row=trip();
+   if(row&&row.scene===locations())for(let i=0;i<(row.boss?1:4);i++)summon(750+190*i,row.boss,'revisit');
+   return;
+  }
   if(!match())return;
   if(a.status==='training'){
    if(!finishTraining())for(let i=0;i<5;i++)summon(725+i*207,false,'story');
@@ -166,6 +187,8 @@ const Story=(()=>{
  function arrive(){
   if(get()){
    get().place=locations()||null;
+   if(locations()==='camp')delete get().huntTrip;
+   if(get().id==='farm'&&get().status==='active')get().hoeIssued=true;
    const error=StoryLedger.resume(p,activeCharacterSlot);
    if(error)hint(error);
   }
@@ -184,6 +207,7 @@ const Story=(()=>{
  function accept(quiet=false){
   if(!match()||get().status!=='ready')return;
   const q=current();
+  if(q.id==='farm')get().hoeIssued=true;
   if(q.id==='knife'){
    if(quiet!==true)return hint('던컨과 대화해 무쇠 단검을 받으세요.');
    const error=StoryLedger.beginKnife(p,activeCharacterSlot);
@@ -258,7 +282,7 @@ const Story=(()=>{
   const a=get(),q=current();
   if(!q||!match()||a.status!=='active'||a.count>=q.total)return;
   if(q.goal==='돌'&&!p.skills.rock)return ['skills','스킬창 → 돌 던지기 +'];
-  if(q.id==='farm'&&!a.hoe)return ['equipment','장비창 → 호미 착용'];
+  if(q.id==='farm'&&!a.hoe)return ['inventory','인벤토리 → 장비 → 호미 더블 클릭'];
   if(q.id==='knife')return ['equipment','장비창 → 무쇠 단검 착용'];
   if(q.id==='gear')return ['equipment','장비창 → 무기 비교'];
   if(q.id==='stat')return ['stats','능력치 → 체력과 공격력 확인'];
@@ -285,7 +309,22 @@ const Story=(()=>{
   if(!match()||get().status!=='active'||get().count>=current().total)return;
   get().count++;if(xp)gainXP(xp);else save();hud();if(get().count===current().total&&!Number.isFinite(get().crystalX))hint(soloLabel()||'목표 달성 · '+current().npc+'에게 돌아가세요.')
  }
+ function lootName(item){
+  const i=window.LeafEquipment.allIds.indexOf(item.itemId),parts=window.PrologueParts;
+  return [parts?.slots,parts?.campSlots,parts?.huntSlots][Math.floor(i/7)]?.[i%7]?.name??'장비';
+ }
  function killed(m,kind){
+  if(get()?.huntTrip){
+   const row=trip();
+   if(!row||locations()!==row.scene||!m.storyMob||m.source!=='revisit'||m.alive!==false||!mobs.includes(m))return;
+   mobs=mobs.filter(x=>x!==m);
+   const item=StoryLedger.recover(p,activeCharacterSlot,m);
+   if(item){
+    mobs=mobs.filter(x=>x.source!=='revisit');save();hud();
+    hint(lootName(item)+(item.pending?' 수령 대기':' 획득')+' · 오른쪽 포탈로 야영지 복귀');
+   }else summon(p.x<WORLD/2?WORLD-300:640,row.boss,'revisit');
+   return;
+  }
   if(!match()||!m.storyMob||m.source!=='story'||!mobs.includes(m))return;
   const q=current(),a=get(),rate=trainingXP[q.id];
   if(a.status==='training'&&rate){
@@ -305,9 +344,7 @@ const Story=(()=>{
    if(xp)(a.xpKills??={})[q.id]=a.count+1;
    progress(xp);
    if(loot){
-    const item=loot.item,index=item?window.LeafEquipment.itemIds.indexOf(item.itemId):-1;
-    const parts=window.PrologueParts;
-    const name=(index<7?parts?.slots[index]:parts?.campSlots[index-7])?.name??'장비';
+    const item=loot.item,name=item?lootName(item):'';
     hint((xp?'EXP +'+xp+' · ':'')+'+'+loot.coins+' 코인'+(item?' · '+name+(item.pending?' 수령 대기':' 획득'):'')+
      (get().count===q.total?' · 목표 달성':''));
    }
@@ -351,6 +388,7 @@ const Story=(()=>{
   const a=get(),q=current();
   if(StoryPrologue.outside())return '엘리나의 집에 들어가기';
   if(MAPS[p.map]?.yard)return '목적지 · '+MAPS[ids[ElinaYard.door.to]].name;
+  if(a.huntTrip)return (trip()?'도감 사냥':'사냥 종료')+' · 오른쪽 포탈로 야영지 복귀';
   if(a.status==='done'||!match())return '목적지 · '+(MAPS[exit()]?.name||'갈림길');
   if(a.status==='training')return trainingHint();
   const step=lesson();if(step)return (keyName(bindings[step[0]])||'메뉴')+' · '+step[1];
@@ -392,7 +430,7 @@ const Story=(()=>{
  function board(){
   const b=$('questPanel'),q=current();b.hidden=!q;if(!q)return;
   if(b.dataset.ready!=='story'){b.open=true;b.dataset.ready='story'}
-  $('questTitle').textContent=get().status==='training'?'레온의 자유 수련':q.title;$('count').textContent=get().status==='done'?'완료':(stages.indexOf(q)+1)+' / '+stages.length;
+  $('questTitle').textContent=get().huntTrip?'장비 도감 사냥':get().status==='training'?'레온의 자유 수련':q.title;$('count').textContent=get().status==='done'?'완료':(stages.indexOf(q)+1)+' / '+stages.length;
   $('questText').textContent=instruction();
   $('questProgress').max=stages.length;
   $('questProgress').value=finished()?stages.length:stages.indexOf(q)+Number(get().status==='training')
@@ -514,7 +552,7 @@ const Story=(()=>{
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
