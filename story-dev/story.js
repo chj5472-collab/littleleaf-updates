@@ -746,7 +746,14 @@ const Story=(()=>{
   $('questProgress').max=stages.length;
   $('questProgress').value=finished()?stages.length:stages.indexOf(q)+Number(get().status==='training')
  }
+ let npcLabel=null;
+ // The cave draws the NPC prompt before either warning renderer, in world coordinates.
+ function crystalWarningTop(cx,top){
+  const box=npcLabel;
+  return box&&cx+116>box.left&&cx-116<box.right&&top+36>box.top&&top<box.bottom?top-60:top;
+ }
  function scenery(){
+  npcLabel=null;
   if(MAPS[p.map].yard){
    const view=Math.floor(cam/2)*2;
    ElinaYard.garden(ctx,performance.now()*.001,p,view);
@@ -834,6 +841,7 @@ const Story=(()=>{
    text(ctx,mark,x,GROUND-178,34,tint);
    const label=q.npc+' · '+action+(Math.abs(p.x-x)<=134&&Math.abs(p.y-GROUND)<20?'  '+control('talk'):'');
    const width=Math.max(146,32+label.length*14);
+   if(place==='cave')npcLabel={left:x-width/2,right:x+width/2,top:GROUND-162,bottom:GROUND-131};
    round(ctx,x-width/2,GROUND-162,width,31,9,'#142d30f2');text(ctx,label,x,GROUND-141,16,tint);ctx.restore()}
   }
   let pt=target();
@@ -891,7 +899,7 @@ const Story=(()=>{
   }
   loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {installPaths,camera:StoryCamera,flowerPath,drawField,collectField,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,drawField,collectField,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

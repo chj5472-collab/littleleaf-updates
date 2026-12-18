@@ -625,3 +625,33 @@ test('the hero faces the speaker and inventory controls stay outside the spoken 
  }
  assert.match(s.brief({id:'veronTrade'},'offer'),/우클릭.*즐겨찾기.*판매 잠금.*가격.*판매/);
 });
+test('1280x720 crystal warnings lift 60px only over the visible Leon prompt',()=>{
+ const c=game(),s=c.s,rects=[],lines=[],noop=()=>{};
+ let hidden=false;
+ Object.assign(c,{W:1280,bindings:{talk:'SPACE',jump:'↑'},StoryActors:{draw:()=>false,sprite:noop},
+  StoryDialogue:{active:()=>hidden},StoryEvents:{active:()=>false},round:noop,ellipse:noop,
+  text:(g,label,x,y)=>lines.push([x,y]),ctx:{save:noop,restore:noop,translate:noop,fillRect:(...r)=>rects.push(r)}});
+ s.jump('boss');s.accept();
+ const boss=vm.runInContext(fs.readFileSync(__dirname+'/dist/events/crystal.js','utf8')+';StoryCrystal',c);
+ const m=c.mobs[0];
+ for(const wave of [false,true]){
+  function check(x,top){
+   m.crystal={phase:'warn',wave,x,left:.5,duration:1};
+   const before=JSON.stringify(m);
+   s.scenery();rects.length=0;boss.draw();
+   const cx=Math.max(c.cam+128,Math.min(c.cam+1152,x));
+   assert.deepEqual(rects.slice(-2),[[cx-116,top,232,36],[cx-116,top+33,116,3]]);
+   assert.deepEqual(lines.at(-1),[cx,top+23]);
+   assert.equal(JSON.stringify(m),before);
+  }
+  c.cam=0;hidden=false;c.p.x=480;check(480,322);
+  const half=(32+'레온 · 도움말  SPACE'.length*14)/2,left=480-half,right=480+half;
+  assert.equal(s.crystalWarningTop(480,274),274);
+  assert.equal(s.crystalWarningTop(480,376),376);
+  assert.equal(s.crystalWarningTop(480,377),317);
+  check(right+115,322);check(right+116,382);check(left-115,322);check(left-116,382);
+  c.p.x=850;check(right+115,382);
+  c.cam=350;check(180,322);
+  hidden=true;check(480,382);assert.equal(s.crystalWarningTop(480,382),382);
+ }
+});

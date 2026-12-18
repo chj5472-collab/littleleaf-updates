@@ -121,9 +121,10 @@ const StoryCrystal=(()=>{
     }
     const label=a.wave?'충격파  ·  '+(keyName(bindings.jump)||'↑')+' 점프':'수정 가시  ·  붉은 영역 피하기';
     const cx=Math.max(cam+128,Math.min(cam+W-128,x));
-    ctx.fillStyle='#201732ee';ctx.fillRect(cx-116,y-192,232,36);
-    ctx.fillStyle=a.wave?'#71edff':'#ff8091';ctx.fillRect(cx-116,y-159,232*t,3);
-    text(ctx,label,cx,y-169,16,'#fff8e5');
+    const top=Story.crystalWarningTop?.(cx,y-192)??y-192;
+    ctx.fillStyle='#201732ee';ctx.fillRect(cx-116,top,232,36);
+    ctx.fillStyle=a.wave?'#71edff':'#ff8091';ctx.fillRect(cx-116,top+33,232*t,3);
+    text(ctx,label,cx,top+23,16,'#fff8e5');
    }else if(a.wave){
     for(const sign of [-1,1]){
      const u=Math.round(x+sign*a.r);
