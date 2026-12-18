@@ -1,4 +1,39 @@
 'use strict';
+// Positive lift moves the world down. Coordinates are in unscaled canvas pixels.
+const StoryCamera=(()=>{
+ let scene,limit=0,offset=0,goal=0,last=null,focusY=null;
+ function enter(map){
+  scene=map;last=focusY=null;offset=goal=0;
+  const field=map?.groveArt||map?.leafField||map?.farmArt||map?.hillArt||map?.villageArt;
+  const top=map?.cameraTop??field?.cameraTop;
+  const peak=Math.min(0,...(map?.platforms||[]).map(b=>b.y));
+  limit=Number.isFinite(top)?Math.max(0,-top):peak<0?390-peak:0;
+ }
+ function tick(map,t){
+  if(scene!==map)enter(map);
+  if(!limit)return;
+  const dt=last==null?0:Math.min(.08,Math.max(0,t-last));
+  if(focusY!=null){
+   offset=goal=Math.min(limit,Math.max(0,360-focusY));
+  }else{
+   const y=p.y;
+   if(!p.vy||last==null)goal=390-y;
+   else goal=Math.max(244-y,Math.min(518-y,goal));
+   goal=Math.min(limit,Math.max(0,goal));
+   offset=last==null?goal:offset+(goal-offset)*(1-Math.exp(-10*dt));
+   offset=Math.min(limit,Math.max(0,184-y,Math.min(596-y,offset)));
+  }
+  last=t;
+ }
+ const lift=()=>Math.round(offset),left=()=>Math.floor(cam/2)*2;
+ const screen=(x,y)=>({x:x-left(),y:y+lift()});
+ const world=(x,y)=>({x:x+left(),y:y-lift()});
+ function focus(y){
+  focusY=y;
+  if(y!=null)offset=goal=Math.min(limit,Math.max(0,360-y));
+ }
+ return {enter,tick,lift,screen,world,focus};
+})();
 const Story=(()=>{
  const scenes=[
  ['home','엘리나의 집',0,1280],['village','햇살잎 마을',0,2050],['farm','베론의 농장',0,1810],
@@ -54,7 +89,7 @@ const Story=(()=>{
   const {hp,touch}=q.id==='watch'?{hp:80,touch:7}:encounters[q.id];
   Object.assign(m,{level:q.lv,hp,maxHP:hp,touch,xp:0});
  }
- const flowerPath=[[1580,574],[398,482],[1605,280],[462,-136],[1470,-546]];
+ const flowerPath=(typeof StarflowerGrove!=='undefined'&&StarflowerGrove.flowerPath)||[[1580,574],[398,482],[1605,280],[462,-136],[1470,-546]];
  // Old saves stored the first N flowers. New saves keep their pickup order.
  function blooms(a){
   return a.flowers??Array.from({length:a.count},(_,i)=>i)
@@ -259,6 +294,7 @@ const Story=(()=>{
   }
  }
  function arrive(){
+  StoryCamera.enter(MAPS[p.map]);
   pickups=[];
   window.LeafHuntLog?.sync();
   if(get()){
@@ -757,7 +793,7 @@ const Story=(()=>{
  }
  function debug(){
   if(!Story.lines)return;
-  ctx.save();ctx.translate(-Math.floor(cam/2)*2,MAPS[p.map].groveArt?.lift()??0);ctx.strokeStyle='#64ffce';ctx.lineWidth=3;
+  ctx.save();ctx.translate(-Math.floor(cam/2)*2,StoryCamera.lift());ctx.strokeStyle='#64ffce';ctx.lineWidth=3;
   for(let b of [...platforms,{x:0,y:GROUND,w:WORLD}])ctx.strokeRect(b.x,b.y,b.w,4);
   ctx.strokeStyle='#ffed78';ctx.strokeRect(p.x-18,p.y-100,36,100);
   if(marker()!=null)ctx.strokeRect(marker()-134,GROUND-110,268,110);
@@ -789,7 +825,7 @@ const Story=(()=>{
   }
   loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {flowerPath,drawField,collectField,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {camera:StoryCamera,flowerPath,drawField,collectField,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

@@ -513,3 +513,15 @@ test('hunt, training and codex visits never track an individual enemy or a jump'
   c.mobs=[];assert.match(frame()[1],/야영지/);
  }
 });
+
+test('crystal and training guide use screen height, with no hunting markers',()=>{
+ const c=game(),frame=tutorial(c),s=c.s;
+ for(const stage of ['test','drill','hunt']){
+  s.jump(stage);c.p.y=164;frame();assert.equal(c.guide.panel.style.top,'64%');
+  c.p.y=295;frame();assert.equal(c.guide.panel.style.top,'64%');
+  c.p.y=370;frame();assert.equal(c.guide.panel.style.top,'');
+  const map=c.MAPS[c.p.map];map.cameraTop=-800;s.camera.enter(map);
+  c.p.y=-230;s.camera.tick(map,0);frame();assert.equal(c.guide.panel.style.top,'');
+  s.accept();assert.equal(frame(),null);
+ }
+});

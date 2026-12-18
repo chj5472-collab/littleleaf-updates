@@ -103,16 +103,17 @@ const StoryTutorial=(()=>{
  }
  function arrow(x,y,portal){
   const left=Math.floor(cam/2)*2;
-  const onPortal=portal&&x>=left&&x<=left+W;
+  const lift=Story.camera?.lift()??0;
+  const onPortal=portal&&x>=left&&x<=left+W&&y+lift>=24&&y+lift<=696;
   const dx=x-p.x;
   // Same camera rounding as draw(). Switch anchors on this frame, with no interpolation.
   const cx=(onPortal?x:p.x)-left;
   const scale=MAPS[p.map]?.interior?.actorScale??1;
-  const cy=(MAPS[p.map].groveArt?.lift()??0)+(onPortal?y-(scale>1?100:0):p.y-124*fieldArtScale.player*scale-55);
+  const cy=lift+(onPortal?y-(scale>1?100:0):p.y-124*fieldArtScale.player*scale-55);
   const angle=onPortal?0:Math.abs(dx)>28?-Math.sign(dx)*Math.PI/2:
     (y!=null&&y<p.y-175?Math.PI:0);
   ctx.save();
-  ctx.translate(Math.round(Math.max(26,Math.min(W-26,cx))),Math.round(Math.max(25,cy+4*Math.sin(time*4))));
+  ctx.translate(Math.round(Math.max(26,Math.min(W-26,cx))),Math.round(Math.max(25,Math.min(695,cy+4*Math.sin(time*4)))));
   ctx.rotate(angle);
   ctx.beginPath();
   for(const [i,[u,v]] of [[-18,-9],[0,-2],[18,-9],[18,1],[0,15],[-18,1]].entries())i?ctx.lineTo(u,v):ctx.moveTo(u,v);
@@ -136,9 +137,10 @@ const StoryTutorial=(()=>{
    else key.textContent=binding;
    label.textContent=text;count.textContent=n;
   }
-  // Keep the two high hunting routes visible until the player descends.
+  // Compare screen Y, with hysteresis to avoid flicker at the threshold.
   const scene=MAPS[p.map].storyId;
-  const high=(scene==="training"||scene==="mushroom")&&p.y<(panel.style.top?320:260);
+  const lift=Story.camera?.lift()??0;
+  const high=(scene==="training"||scene==="mushroom"||scene==="crystal"||lift>0)&&p.y+lift<(panel.style.top?320:260);
   const top=high?"64%":"";
   if(panel.style.top!==top)panel.style.top=top;
   if(panel.hidden)panel.hidden=false;

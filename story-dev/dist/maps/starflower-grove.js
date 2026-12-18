@@ -182,20 +182,8 @@ const StarflowerGrove=(()=>{
    gleam(g,29,-9,5+3*sin(clock*3));g.restore();
   }
  }
- // Follow landings, leaving room above the player for the next jump.
- let offset=0,previous=null,goal=0,edge;
- const lift=()=>round(offset);
- function enter(){previous=null;offset=goal=0;petals=[];lastState=null}
- function follow(t){
-  const y=p.y;
-  const dt=previous==null?0:min(.08,max(0,t-previous));
-  if(!p.vy||previous==null)goal=390-y;
-  else goal=max(244-y,min(518-y,goal));
-  goal=max(0,min(920,goal));
-  offset=previous==null?goal:offset+(goal-offset)*(1-Math.exp(-10*dt));
-  offset=min(920,max(0,184-y,min(596-y,offset)));
-  previous=t;
- }
+ let edge;
+ function enter(){petals=[];lastState=null}
  function backdrop(g,view,width,dy){
   // Only the top strip of the lower plate needs a feathered edge.
   if(!edge&&typeof document!=='undefined'){
@@ -211,12 +199,11 @@ const StarflowerGrove=(()=>{
   const top=edge?96:0;
   g.drawImage(textures[0],view,top,width,720-top,0,dy+top,width,720-top);
  }
- function draw(g,view,width,t,a){
+ function draw(g,view,width,t,a,dy=0){
   if(images().some(img=>!img.naturalWidth))return false;
   const reduced=!!reduce.matches,clock=reduced?0:t;
   g.save();g.imageSmoothingEnabled=false;
-  follow(t);
-  const dy=lift();
+
   backdrop(g,view,width,dy);
   g.translate(-view,dy);
   if(dy<430)stream(g,clock);
@@ -291,5 +278,5 @@ const StarflowerGrove=(()=>{
    tone.connect(v);v.connect(out);tone.start(now);tone.stop(now+.78);
   }
  }
- return Object.freeze({images,picked,draw,mark,shadow,sign,ambience,enter,lift});
+ return Object.freeze({images,picked,draw,mark,shadow,sign,ambience,enter,cameraTop:-920});
 })();

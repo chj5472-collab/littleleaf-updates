@@ -95,7 +95,7 @@ test('a count-only save retains its pickups, and a different bloom can be picked
  assert.deepEqual([...p.story.flowers],[0,1,4]);assert.equal(p.story.count,3);
 });
 test('normal jumps reach the summit, with rounded world offset and slower sky movement',()=>{
- const {story,world,map,art}=forest(),p=world.p;
+ const {story,world,map,art}=forest(),p=world.p,camera=story.camera;
 for(const fps of [30,60,120]){
  const floor=[{x:0,y:574,w:1930},...map.platforms],seen=new Set([floor[0]]);
  for(const a of seen)for(let start=a.x+5;start<a.x+a.w;start+=10)for(const d of [-1,0,1]){
@@ -113,9 +113,14 @@ for(const fps of [30,60,120]){
   createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})});
  for(const img of art.images())img.naturalWidth=1;
  for(let i=0;i<=240;i++){
-  p.y=574-Math.min(1120,i*5);art.draw(g,0,1280,i/60,p.story);
-  assert(p.y+art.lift()>=184&&p.y+art.lift()<=596);
+  p.y=574-Math.min(1120,i*5);camera.tick(map,i/60);art.draw(g,0,1280,i/60,p.story,camera.lift());
+  assert(p.y+camera.lift()>=184&&p.y+camera.lift()<=596);
  }
- assert(art.lift()>850);assert(sky.at(-1)-sky[0]<art.lift());
- art.enter();assert.equal(art.lift(),0);
+ assert(camera.lift()>850);assert(sky.at(-1)-sky[0]<camera.lift());
+ world.cam=183;
+ const {x,y}=camera.screen(600,-546);assert.equal(x,418);assert(Math.abs(y-374)<=2);
+ assert.deepEqual({...camera.world(x,y)},{x:600,y:-546});
+ camera.focus(-120);assert.equal(camera.lift(),480);camera.focus(null);
+ camera.tick({platforms:[{y:-340}]},5);assert.equal(camera.lift(),730);
+ camera.tick({platforms:[{y:160}]},6);assert.equal(camera.lift(),0);
 });

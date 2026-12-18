@@ -14,13 +14,14 @@ const StoryEvents=(()=>{
  let run=null;
  function camera(at,y,scale){
   cam=clamp(at-W/2,0,Math.max(0,WORLD-W));
-  world.style.transformOrigin=clamp((at-cam)/W*100,0,100)+'% '+clamp(y/H*100,0,100)+'%';
+  Story.camera?.focus(y);
+  world.style.transformOrigin=clamp((at-cam)/W*100,0,100)+'% '+clamp((y+(Story.camera?.lift()??0))/H*100,0,100)+'%';
   world.style.transform='scale('+scale+')';
  }
  function finish(reason){
   if(!run)return;
   const r=run;run=null;
-  cancelAnimationFrame(r.raf);
+  cancelAnimationFrame(r.raf);Story.camera?.focus(null);
   world.style.transform=r.transform;world.style.transformOrigin=r.origin;
   if(r.player===p&&p.map===r.map){
    if(r.preview||reason==='cancel')Object.assign(p,r.pose);
@@ -83,7 +84,7 @@ const StoryEvents=(()=>{
     case 'leaf':{
      const rect=world.getBoundingClientRect(),ratio=Math.min(rect.width/W,rect.height/H);
      const x=rect.left+rect.width/2+(s.x-cam-W/2+Math.sin(t*10)*36+u*24+Math.pow(t,7)*270)*ratio;
-     const y=rect.top+rect.height/2+((s.y??GROUND)-H/2-285+275*Math.min(1,t*1.38)-Math.pow(t,6)*90)*ratio;
+     const y=rect.top+rect.height/2+((s.y??GROUND)+(Story.camera?.lift()??0)-H/2-285+275*Math.min(1,t*1.38)-Math.pow(t,6)*90)*ratio;
      const darkness=clamp((t-.52)*5,0,1);
      leaf.style.cssText='width:'+46*ratio+'px;left:'+x+'px;top:'+y+'px;transform:translate(-50%,-50%) rotate('+(t*320+Math.sin(t*11)*42)+'deg);filter:brightness('+(1-darkness*.90)+') drop-shadow(0 0 5px #c3e35a90);opacity:'+Math.min(1,t*9,(1-t)*6);
      break;
@@ -112,7 +113,7 @@ const StoryEvents=(()=>{
    const pose={x:p.x,y:p.y,dir:p.dir,vx:p.vx,vy:p.vy};
    clearHeldInputs();Story.paused=true;p.vx=0;
    run={player:p,map:p.map,pose,preview,steps,index:-1,last:performance.now(),cam,
-    transform:world.style.transform,origin:world.style.transformOrigin,focus:{x:cam+W/2,y:H/2,zoom:1},resolve};
+    transform:world.style.transform,origin:world.style.transformOrigin,focus:{x:cam+W/2,y:H/2-(Story.camera?.lift()??0),zoom:1},resolve};
    document.body.classList.add('ls-playing');
    black.style.opacity=0;screen.showModal();advance();
    if(run)run.raf=requestAnimationFrame(frame);

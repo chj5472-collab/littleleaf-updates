@@ -1,5 +1,6 @@
 [
-  ["game.js","spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action)","(currentMap.groveArt?.lift()??0)+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action)"],
+  ["game.js","const starterBackdrop=capital==null&&drawStarterBackdrop();","StoryCamera.tick(currentMap,performance.now()*.001);const starterBackdrop=capital==null&&drawStarterBackdrop();"],
+  ["game.js","spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action)","StoryCamera.lift()+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action)"],
   ["index.html", "<button id=\"settingsTab-test\">테스트</button>", "<template id=\"settingsTab-test\"></template>"],
   ["game.js", "slots:[...firstRowActions]", "slots:!characterCreated||p.story?.hotbar?[]:[...firstRowActions]"],
   ["game.js", "basic:'KeyX',punch:'KeyC',rock:'KeyZ',highJump:'KeyV',talk:'Space',potion:'KeyH'", "get basic(){return p.story?.hotbar&&!p.story.hotbar.basic?null:'KeyX'},\n get punch(){return p.skills?.punch?'KeyC':null},\n get rock(){return p.skills?.rock?'KeyZ':null},\n get highJump(){return p.skills?.highJump?'KeyV':null},\n talk:'Space',get potion(){return p.story?.hotbar&&!p.story.hotbar.potion?null:'KeyH'}"],
@@ -412,7 +413,7 @@
   [
     "game.js",
     "function drawStarterBackdrop(){",
-    "function drawStarterBackdrop(){\n const field=MAPS[p.map].farmArt||MAPS[p.map].hillArt||MAPS[p.map].groveArt||MAPS[p.map].leafField;\n if(field)return field.draw(ctx,Math.floor(cam/2)*2,W,performance.now()*.001,p.story);\n if(MAPS[p.map].villageArt)return MAPS[p.map].villageArt.draw(ctx,Math.floor(cam/2)*2,performance.now()*.001,MAPS[p.map].storyId,W,Story.shopAt());"
+    "function drawStarterBackdrop(){\n const field=MAPS[p.map].farmArt||MAPS[p.map].hillArt||MAPS[p.map].groveArt||MAPS[p.map].leafField;\n if(field)return field.draw(ctx,Math.floor(cam/2)*2,W,performance.now()*.001,p.story,StoryCamera.lift());\n if(MAPS[p.map].villageArt)return MAPS[p.map].villageArt.draw(ctx,Math.floor(cam/2)*2,performance.now()*.001,MAPS[p.map].storyId,W,Story.shopAt(),StoryCamera.lift());"
   ],
   [
     "game.js",

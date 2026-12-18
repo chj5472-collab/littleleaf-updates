@@ -45,8 +45,9 @@
  }
  function overlap(boxes,camera){
   if(!boxes.length)return '';
+  const lift=typeof StoryCamera==='undefined'?0:StoryCamera.lift();
   const size=fieldArtScale.player;
-  if(intersects(boxes,p.x-camera,p.y,39*size,124*size,3*size))return 'player';
+  if(intersects(boxes,p.x-camera,p.y+lift,39*size,124*size,3*size))return 'player';
   // Visible bounds relative to each (64,114) foot, not the whole
   // 128px transparent cell. Maximum lift is 11px for caps and 12px for gems.
   const scale=fieldArtScale.monster;
@@ -57,7 +58,7 @@
    const hurt=m.hurt>0,strike=!hurt&&time<m.strikeEnd,walking=!hurt&&!strike&&m.walking;
    const half=gem?43:hurt?47:strike?51:walking?46:43;
    const height=gem?(walking?88:76):hurt?85:strike?67:walking?106:84;
-   if(intersects(boxes,m.x-camera,m.y,half*scale,height*scale,scale))return 'monster';
+   if(intersects(boxes,m.x-camera,m.y+lift,half*scale,height*scale,scale))return 'monster';
   }
   return '';
  }
