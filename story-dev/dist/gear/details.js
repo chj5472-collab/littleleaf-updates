@@ -67,8 +67,8 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   const value=values([target],slot);
   const stage=level||enhancements.has(part)?'강화 +'+level:
    stats.some(([key])=>value[key])?'옵션 적용':'외형 · 도감용';
-  const detail=summary(value);
-  return {title:items[i].name,tag,stage,detail,source:source(i),equipped,changes,note,
+  const detail=summary(value),option=window.LeafOptions.describe(target.row?.options);
+  return {title:items[i].name,tag,stage,detail,option,source:source(i),equipped,changes,note,
    meta:'보유 '+count+'개 · 도감 '+(book.has(ids[i])?'등록':'미등록'),
    icon:()=>glyph(i),tier:Math.floor(i/7)};
  }
@@ -142,6 +142,10 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   title.append(el('strong','ll-tip-name',data.title),el('small','ll-tip-type',[data.tag,data.stage].filter(Boolean).join(' · ')));
   line.append(title);tip.replaceChildren(line);
   if(data.detail)tip.append(el('div','ll-tip-effect',data.detail));
+  if(data.option?.rank){
+   const o=data.option,line=el('div','lo-detail',o.label+' 옵션 포함 · '+o.text+(o.protected?' · 판매 보호':''));
+   line.dataset.rank=String(o.rank);tip.append(line);
+  }
   if(data.equipped)tip.append(compare(data));
   if(data.source)tip.append(el('div','ll-tip-source','획득　'+data.source));
   if(data.meta)tip.append(el('small','ll-tip-meta',data.meta));

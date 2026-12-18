@@ -1,7 +1,7 @@
 // Character-scoped integration for the development build.
 // Uses the one existing character model. The caller owns prices and save transactions.
 'use strict';
-function attachLeafGearHost({ui,model,link,quote,changed,manualEquip}){
+function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolicy=null}){
  const {p:player,slot}=model,gear=player.gear;
  if(!gear||gear.version!==1||!Number.isInteger(slot)||slot<0||
     ![quote,changed,manualEquip].every(fn=>typeof fn==='function'))throw TypeError('장비 연결 설정을 확인하세요.');
@@ -34,7 +34,8 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip}){
    if(!Number.isSafeInteger(player.coins)||player.coins<0)return false;
    if(kind==='sell'&&(!row||window.LeafBag?.protectedItem(player,slot,row)||
       !Number.isSafeInteger(player.coins+amount)||
-      (uid===player.story?.knifeUid&&player.story.id==='knife')))return false;
+      (uid===player.story?.knifeUid&&player.story.id==='knife')||
+      window.LeafOptions&&!window.LeafOptions.maySell(row)))return false;
    result=kind==='sell'?model.sell(uid,amount):model.buy(itemId,amount);
   }else{
    if(shop||!row||!all.includes(row.itemId))return false;
@@ -47,6 +48,8 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip}){
    }else if(kind==='unequip'&&gear.equipped[part]===uid)result=model.unequip(part);
   }
   if(!result)return false;
+  // Opt-in by the character ledger only. Never roll when loading or fulfilling a quest.
+  if(kind==='buy'&&optionPolicy)optionPolicy.acquired(result,'shop');
   changed({player,slot,kind,uid:result.uid??uid,shop});
   return true;
  }
@@ -60,7 +63,16 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip}){
    settled:result=>changed({player,slot,kind:'forge',uid:result.uid,shop})
   });
  }
- const detach=ui.bind({player,slot,price,open,close,perform,forge});
+ function options(root,visiting){
+  const current=()=>valid()&&shop==='duncan'&&visiting();
+  if(!optionPolicy||!current())return null;
+  return window.LeafOptionScreen.mount(root,{
+   current,start:()=>optionPolicy.session({player,slot,current}),
+   // Save the fee even if the new result is discarded. No second debit on replace.
+   settled:result=>changed({player,slot,kind:'options',uid:result.uid,shop,phase:result.phase})
+  });
+ }
+ const detach=ui.bind({player,slot,price,open,close,perform,forge,...(optionPolicy?{options}:{})});
  return ()=>{closed=true;detach();close()};
 }
 

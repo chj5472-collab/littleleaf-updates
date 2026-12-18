@@ -1,0 +1,79 @@
+/* Item quality and option rank are independent. Names accompany the grade colours. */
+:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list) [data-rank]{
+ --lo-ink:#554633;--lo-wash:#fff0c5;--lo-bright:#ffe2a1
+}
+:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list) [data-rank="1"]{
+ --lo-ink:#21513c;--lo-wash:#e5f3ce;--lo-bright:#b8efab
+}
+:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list) [data-rank="2"]{
+ --lo-ink:#164e85;--lo-wash:#d8edff;--lo-bright:#87d6ff
+}
+:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list) [data-rank="3"]{
+ --lo-ink:#712b88;--lo-wash:#f6ddff;--lo-bright:#edb2ff
+}
+.ll-gear-tip .lo-detail{font-size:12px;color:var(--lo-bright);margin:4px 0}
+.lb-tools .lo-selected:not([hidden]){
+ padding:5px 8px;background:var(--lo-wash);color:var(--lo-ink);border-left:3px solid;
+ font-size:12px;text-align:left;border-radius:3px
+}
+#menuBackdrop .ll-bag button.ll-cell[data-rank] .ll-icon{position:static;overflow:visible}
+.ll-bag .lo-gem{
+ position:absolute;top:-1px;left:50%;transform:translateX(-50%);pointer-events:none;
+ color:var(--lo-bright);background:var(--lo-ink);border-radius:0 0 4px 4px;
+ padding:0 2px;font:800 10px/1.25 system-ui;box-shadow:0 1px 2px #21120977
+}
+.ll-shop .ll-controls button[data-option]:after{
+ content:attr(data-option);display:block;color:var(--lo-ink);background:var(--lo-wash);
+ font-size:11px;border-radius:4px;padding:2px 6px;margin-top:3px
+}
+.ll-shop .ll-shop-head button.lo-toggle{margin-left:0}
+.ll-shop-head:has(.lo-toggle){flex-wrap:wrap}
+.lo-workshop .lo-grid{grid-template-columns:repeat(6,minmax(0,1fr));max-height:min(46dvh,344px);overflow-y:auto}
+.lo-workshop .lo-grid .lo-piece .lf-mark{
+ color:var(--lo-wash);background:var(--lo-ink);font-size:10px;padding:0 3px;line-height:1.35
+}
+.lo-workshop .lo-grid .lo-piece[aria-pressed=true]{
+ outline:2px solid #205137;outline-offset:1px;box-shadow:inset 0 0 0 2px #efc558
+}
+.lo-workshop .lo-banner{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+ color:var(--lo-bright);font-size:13px;min-height:110px;
+ background:radial-gradient(ellipse at 50% 36%,#517562,#143329 68%);
+ border:2px solid #5a341b;border-radius:8px;
+ box-shadow:inset 0 0 0 1px #f5d789,inset 0 0 0 4px #213b2f
+}
+.lo-workshop .lo-banner:empty,.lo-workshop .lo-faces:empty{display:none}
+.lo-workshop .lo-banner .lf-icon{
+ width:68px;height:68px;image-rendering:pixelated;
+ filter:drop-shadow(0 2px 1px #110c0e) drop-shadow(0 0 5px var(--lo-bright))
+}
+.lo-workshop .lo-faces,.lo-workshop .lo-actions{display:flex;gap:7px}
+.lo-workshop .lo-face{
+ display:grid;justify-items:center;align-content:center;flex:1;gap:4px;min-height:88px;
+ border:1px solid var(--lo-ink);border-radius:8px;background:var(--lo-wash);color:var(--lo-ink);
+ padding:6px;text-align:center;font-variant-numeric:tabular-nums
+}
+.lo-workshop .lo-face strong{font-size:16px}
+.lo-workshop .lo-rank{color:var(--lo-wash);background:var(--lo-ink);font-size:12px;padding:1px 9px;border-radius:4px}
+.lo-workshop .lo-odds{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.lo-workshop .lo-odds span{
+ font-size:12px;font-weight:800;text-align:center;padding:4px 6px;
+ border-radius:5px;color:var(--lo-ink);background:var(--lo-wash)
+}
+.lo-workshop .lo-actions{margin-top:auto}
+.lo-workshop .lo-actions button:is(.lf-reset,.lf-run){flex:1;min-height:43px;font-size:15px;margin:0}
+@media(max-width:660px){
+ .lo-workshop .lo-grid{max-height:170px}
+ .lo-workshop .lo-banner{flex-direction:row;gap:14px;min-height:64px}
+ .lo-workshop .lo-banner .lf-icon{width:52px;height:52px}
+ .lo-workshop .lo-face{min-height:74px}
+ .lo-workshop .lo-face strong{font-size:14px}
+ .lo-workshop .lo-odds span{font-size:11px;padding:3px}
+ .ll-shop .ll-shop-head:has(.lo-toggle) strong{flex-basis:100%}
+ .ll-shop .ll-shop-head:has(.lo-toggle) button:is(.lf-toggle,.ll-button){margin:0;flex:1}
+}
+@media(max-width:390px){
+ .lo-workshop .lo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .lo-workshop .lo-actions button:is(.lf-reset,.lf-run){padding:6px;font-size:13px}
+ .ll-bag .lo-gem{font-size:8px;padding-inline:1px}
+}

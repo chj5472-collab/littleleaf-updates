@@ -68,7 +68,7 @@ window.LeafBag=(()=>{
   const shown=rows.filter(r=>r.uid===objective||(
    (view.part===''||r.i%7===Number(view.part))&&
    (view.tier===''||Math.floor(r.i/7)===Number(view.tier))&&
-   (view.filter==='all'||r[view.filter])));
+   (view.filter==='all'||(view.filter==='option'?r.option?.rank:r[view.filter]))));
   if(view.sort==='자동 정렬')shown.sort((a,b)=>b.star-a.star||b.worn-a.worn||
    a.i%7-b.i%7||Math.floor(b.i/7)-Math.floor(a.i/7)||b.level-a.level||a.index-b.index);
   if(view.sort==='강화순')shown.sort((a,b)=>b.level-a.level||a.index-b.index);
@@ -103,7 +103,7 @@ window.LeafBag=(()=>{
   select('장비 등급','tier',[['','전체 등급'],...grades.map((name,i)=>[String(i),name])]);
   select('정렬 방식','sort',sorts.map(name=>[name,name]));
   const quick=el('div','lb-quick');
-  for(const [value,label] of [['all','전체'],['star','★ 즐겨찾기'],['lock','잠금'],['fresh','NEW']]){
+  for(const [value,label] of [['all','전체'],['star','★ 즐겨찾기'],['lock','잠금'],['fresh','NEW'],['option','옵션']]){
    const button=btn(label,()=>{
     if(!active())return;
     if(value==='all')Object.assign(view,defaults);
@@ -124,7 +124,7 @@ window.LeafBag=(()=>{
   const summary=el('div','lb-count');
   summary.append(el('span','',filtered?'표시 '+rows.length+'개':'아이콘 선택 후 관리'),
    el('strong','','가방 '+bag.length+' / '+capacity));
-  const edit=el('div','lb-edit'),name=el('strong','lb-selected');
+  const edit=el('div','lb-edit'),name=el('strong','lb-selected'),option=el('div','lo-selected');
   name.setAttribute('aria-live','polite');
   let current=rows.find(r=>r.uid===view.selected)||rows.find(r=>r.uid===objective)||rows[0];
   function toggle(field){
@@ -143,6 +143,10 @@ window.LeafBag=(()=>{
    current=row;view.selected=row.uid;
    const cell=tiles.get(row.uid);
    if(cell)cell.dataset.selected='true';
+   const o=row.option;
+   option.hidden=!o?.rank;
+   option.dataset.rank=String(o?.rank??0);
+   option.textContent=o?.rank?o.label+' 옵션 · '+o.text+(o.protected?' · 자동 판매 보호':''):'';
    const duplicate=bag.some(x=>x.i===row.i&&x.uid!==row.uid);
    name.textContent=(duplicate?(row.index+1)+'번 · ':'')+items[row.i].name+(row.level?' +'+row.level:'');
    favorite.textContent=row.star?'★ 해제':'☆ 즐겨찾기';
@@ -151,7 +155,7 @@ window.LeafBag=(()=>{
   }
   header.append(filters,quick,summary);
   if(current){
-   choose(current);edit.append(name,favorite,lock);header.append(edit);
+   choose(current);edit.append(name,favorite,lock);header.append(edit,option);
   }else header.append(el('small','lb-empty','조건에 맞는 장비가 없어요. 전체를 눌러 다시 보세요.'));
   if(!view.local)header.append(el('small','lb-warning','이 기기에서 설정을 저장할 수 없어 현재 실행 중에만 표시가 유지돼요.'));
   list.append(header);
@@ -161,6 +165,10 @@ window.LeafBag=(()=>{
    if(row.star){icon.append(el('span','lb-fav','★'));badges.push('즐겨찾기')}
    if(row.lock){icon.append(el('i','lb-padlock'));badges.push('판매 잠금')}
    if(row.fresh){icon.append(el('span','lb-new','NEW'));badges.push('신규')}
+   if(row.option?.rank){
+    cell.dataset.rank=String(row.option.rank);
+    const mark=el('span','lo-gem','◆');mark.setAttribute('aria-hidden','true');icon.append(mark);
+   }
    return badges.join(' · ');
   }
   return {rows,filtered,choose,decorate};

@@ -360,7 +360,7 @@
   [
     "index.html",
     "<script src=\"lab.js\"></script>",
-    "<link rel=\"stylesheet\" href=\"gear/theme.css\"><script src=\"gear/prologue-data.js\"></script><script src=\"gear/prologue.js\"></script><script src=\"gear/story-outfit.js\"></script><script src=\"gear/field-kit.js\"></script><script src=\"gear/entry.js\"></script><script src=\"gear/host.js\"></script><link rel=\"stylesheet\" href=\"gear/forge.css\"><script src=\"gear/forge.js\"></script><script src=\"gear/forge-art.js\"></script><script src=\"gear/forge-ui.js\"></script><link rel=\"stylesheet\" href=\"gear/details.css\"><script src=\"gear/details.js\"></script><link rel=\"stylesheet\" href=\"gear/bag.css\"><script src=\"gear/bag.js\"></script><script src=\"gear/live.js\"></script><script src=\"lab.js\"></script>"
+    "<link rel=\"stylesheet\" href=\"gear/theme.css\"><script src=\"gear/prologue-data.js\"></script><script src=\"gear/prologue.js\"></script><script src=\"gear/story-outfit.js\"></script><script src=\"gear/field-kit.js\"></script><script src=\"gear/entry.js\"></script><script src=\"gear/host.js\"></script><link rel=\"stylesheet\" href=\"gear/forge.css\"><script src=\"gear/forge.js\"></script><script src=\"gear/forge-art.js\"></script><script src=\"gear/forge-ui.js\"></script><link rel=\"stylesheet\" href=\"gear/details.css\"><script src=\"gear/options.js\"></script><script src=\"gear/options-ui.js\"></script><script src=\"gear/details.js\"></script><link rel=\"stylesheet\" href=\"gear/bag.css\"><script src=\"gear/bag.js\"></script><link rel=\"stylesheet\" href=\"gear/options.css\"><script src=\"gear/live.js\"></script><script src=\"lab.js\"></script>"
   ],
   [
     "game.js",

@@ -1,0 +1,134 @@
+'use strict';
+// e144e21 uses one numeric option object. Its rank is derived, never persisted separately.
+// Character rewards, save scheduling and combat invalidation stay with the story host.
+window.LeafOptions=(()=>{
+ const E=window.LeafEquipment;
+ const ranks=Object.freeze(['없음','일반','희귀','영웅']);
+ const odds=Object.freeze([70,25,5]),costs=[4,6,6];
+ const labels={attackPct:'공격력',walkPct:'보행 속도',attackFlat:'고정 공격력'};
+ const valid=n=>Number.isSafeInteger(n)&&n>=0;
+ const supported=r=>r&&typeof r.uid==='string'&&r.uid.trim()&&E.allIds.includes(r.itemId);
+ function describe(list){
+  if(list===undefined||Array.isArray(list)&&!list.length)
+   return {rank:0,label:ranks[0],text:'추가 옵션 없음',protected:false};
+  const lines=[];
+  let rank=0;
+  if(Array.isArray(list))for(const o of list){
+   if(!o||typeof o!=='object')continue;
+   for(const [stat,label] of Object.entries(labels)){
+    const n=o[stat];
+    if(!Number.isFinite(n)||n<=0)continue;
+    lines.push(label+' +'+n+(stat==='attackFlat'?'':'%'));
+    if(list.length===1&&Object.keys(o).length===1&&stat!=='attackFlat'&&valid(n)&&n<=3)rank=n;
+   }
+  }
+  // Keep unrecognised, compound or legacy options intact.
+  return {rank:rank||-1,label:ranks[rank]||'기존',text:lines.join(' · ')||'기존 옵션',
+   protected:rank!==1};
+ }
+ function roll(random){
+  const type=random(),chance=random();
+  if(![type,chance].every(n=>Number.isFinite(n)&&n>=0&&n<1))return null;
+  const amount=chance<odds[0]/100?1:chance<(odds[0]+odds[1])/100?2:3;
+  return Object.freeze({[type<.5?'attackPct':'walkPct']:amount});
+ }
+ // Opt-in at creation only. Neither restoring a save nor collecting a pending item calls this.
+ function acquired(row,source,random=Math.random){
+  if(!supported(row)||!['shop','hunt'].includes(source)||row.enhance!==0||
+     !Array.isArray(row.options)||row.options.length)return false;
+  const o=roll(random);
+  if(!o||row.options.length)return false;
+  row.options=[{...o}];return true;
+ }
+ function entries(player){
+  const g=player?.gear;
+  if(player?.job||g?.version!==1||!Array.isArray(g.inventory))return [];
+  const counts=new Map();
+  for(const row of g.inventory)if(row)counts.set(row.uid,(counts.get(row.uid)||0)+1);
+  return g.inventory.filter(row=>supported(row)&&counts.get(row.uid)===1&&!row.pending);
+ }
+ function session({player,slot,current,random=Math.random}){
+  if(!player||!valid(slot)||typeof current!=='function'||typeof random!=='function')throw TypeError('옵션 연결 오류');
+  const gear=player.gear;
+  let closed=false,offer=null,choice=null;
+  const active=()=>!closed&&!player.job&&gear===player.gear&&current(player,slot);
+  function info(row){
+   const index=E.allIds.indexOf(row.itemId),level=row.enhance??0,tier=Math.floor(index/7);
+   const cost=costs[tier],coins=player.coins,option=describe(row.options);
+   const worn=gear.equipped?.[E.slots[index%7]]===row.uid;
+   const lesson=player.story?.id==='knife'&&player.story.status==='active'&&!player.story.count&&
+    row.uid===player.story.knifeUid;
+   const reason=lesson?'lesson':option.rank<0||!valid(level)?'unknown':
+    !valid(coins)||coins<cost?'funds':null;
+   return {uid:row.uid,itemId:row.itemId,slot,index,tier,level,worn,cost,coins,reason,
+    option:Object.freeze(option)};
+  }
+  function list(){return active()?entries(player).map(info):[]}
+  function quote(uid){
+   offer=null;
+   if(!active()||choice)return null;
+   const row=entries(player).find(r=>r.uid===uid);
+   if(!row)return null;
+   const ticket=Object.freeze(info(row));
+   if(!ticket.reason)offer={ticket,row};
+   return ticket;
+  }
+  function unchanged(record){
+   if(!active()||!entries(player).includes(record.row))return false;
+   const now=info(record.row),old=record.ticket;
+   return ['uid','itemId','level','worn','coins','reason'].every(k=>old[k]===now[k])&&
+    old.option.rank===now.option.rank&&old.option.text===now.option.text;
+  }
+  // Spend once on drawing. Keeping the old option or closing never overwrites it.
+  function draw(ticket){
+   if(!offer||ticket!==offer.ticket)return null;
+   const record=offer;offer=null;
+   if(!unchanged(record))return null;
+   const next=roll(random);
+   if(!next||!unchanged(record))return null;
+   player.coins-=ticket.cost;
+   const result=Object.freeze({uid:ticket.uid,slot,cost:ticket.cost,coins:player.coins,
+    before:ticket.option,after:Object.freeze(describe([next]))});
+   choice={row:record.row,ticket:info(record.row),next,result};
+   return result;
+  }
+  function resolve(result,accept){
+   if(!choice||choice.result!==result||typeof accept!=='boolean')return false;
+   const record=choice;choice=null;
+   if(!unchanged(record))return false;
+   if(accept)record.row.options=[{...record.next}];
+   return true;
+  }
+  return Object.freeze({list,quote,draw,resolve,get coins(){return valid(player.coins)?player.coins:0},
+   close(){closed=true;choice=offer=null}});
+ }
+ function practice(player,slot,current,random=Math.random){
+  const rows=entries(player).map(({uid,itemId,enhance,options})=>({
+   uid,itemId,enhance,options:Array.isArray(options)?options.map(o=>({...o})):options
+  }));
+  const copy={coins:200,gear:{version:1,inventory:rows,equipped:{...player.gear?.equipped}},
+   story:{id:player.story?.id,status:player.story?.status,count:player.story?.count,knifeUid:player.story?.knifeUid}};
+  return session({player:copy,slot,current:()=>current(player,slot),random});
+ }
+ function sample(random=Math.random){
+  const player={coins:200},model=E.create({player,slot:0});
+  for(const id of E.allIds)acquired(model.receive(id),E.huntIds.includes(id)?'hunt':'shop',random);
+  return session({player,slot:0,current:()=>true,random});
+ }
+ // Protection can be lifted only for one explicit, synchronous individual sale.
+ const allowed=new WeakSet();
+ function maySell(row){
+  return !describe(row?.options).protected||allowed.delete(row);
+ }
+ function confirmSale(row,name,current,question,perform){
+  if(!row||!current())return;
+  const option=describe(row.options),signature=JSON.stringify(row.options);
+  if(option.protected&&!window.confirm(name+' · '+option.label+' 옵션\n'+option.text+
+   '\n이 장비 한 개의 자동 판매 보호를 이번에만 해제할까요?'))return;
+  if(!current()||signature!==JSON.stringify(row.options)||!window.confirm(question))return;
+  if(!current()||signature!==JSON.stringify(row.options))return;
+  if(option.protected)allowed.add(row);
+  try{return perform()}finally{allowed.delete(row)}
+ }
+ return Object.freeze({ranks,odds,describe,acquired,session,practice,sample,maySell,confirmSale});
+})();

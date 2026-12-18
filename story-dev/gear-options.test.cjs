@@ -1,0 +1,121 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
+const fs=require('node:fs'),path=require('node:path');
+const read=file=>fs.readFileSync(path.join(__dirname,'dist/gear',file),'utf8');
+function setup(){
+ const c=vm.createContext({});c.window=c;
+ for(const f of ['model','forge','ledger','options'])vm.runInContext(read(f+'.js'),c);
+ const E=c.LeafEquipment,O=c.LeafOptions,model=E.create({slot:1,coins:100,capacity:50});
+ return {c,E,O,model,p:model.p,ledger:vm.runInContext('StoryLedger',c)};
+}
+const fixed=(...values)=>()=>values.shift();
+const plain=obj=>JSON.parse(JSON.stringify(obj));
+test('all 21 samples get exactly one option, with deterministic type and grade boundaries',()=>{
+ const {E,O,model}=setup();
+ const counts=[0,0,0,0];
+ for(let i=0;i<100;i++){
+  const row={uid:'test',itemId:E.allIds[i%21],enhance:0,options:[]};
+  assert(O.acquired(row,i%2?'shop':'hunt',fixed(i%2 ? .5 : .4999,i/100)));
+  assert.equal(row.options.length,1);
+  assert.equal(Object.keys(row.options[0])[0],i%2?'walkPct':'attackPct');
+  const o=O.describe(row.options);counts[o.rank]++;
+  assert.equal(o.protected,o.rank>=2);
+  assert.equal(O.acquired(row,'hunt',()=>assert.fail('second roll')),false);
+ }
+ assert.deepEqual(counts,[0,70,25,5]);
+ const lab=O.sample(()=>.99);assert.equal(lab.list().length,21);
+ assert(lab.list().every(r=>r.option.rank===3&&r.option.text==='보행 속도 +3%'));
+ assert.equal(lab.coins,200);assert.equal(model.bag().length,0);
+});
+test('existing grants, purchases, field drops and pending releases never roll by themselves',()=>{
+ const {E,O,model,p,ledger}=setup();
+ model.grantOnce({slot:1,rewardKey:'story.knife',quantity:1});
+ const knife=model.bag()[0];
+ for(const src of ['quest','restore','f8','pending','replay'])assert(!O.acquired(knife,src,()=>assert.fail(src)));
+ assert.deepEqual(plain(knife.options),[]);
+ model.openShop({shop:'duncan'});assert.deepEqual(plain(model.buy('straw_hat',5).options),[]);
+ const bag=E.create({capacity:1});bag.receive('straw_hat');
+ const drop=bag.receive('amethyst_fang',true);
+ assert(drop.pending);assert(O.acquired(drop,'hunt',fixed(.4,.95)));
+ bag.sell(bag.bag()[0].uid,2);bag.collectPending();assert(!drop.pending);
+ assert(!O.acquired(drop,'hunt',()=>assert.fail('pending reroll')));
+ const restored=E.restoreGear(plain(bag.p.gear),E.allIds);
+ assert.deepEqual(plain(restored.inventory[0].options),[{attackPct:3}]);
+ assert.equal(ledger.inspect(p,1).attackPct,0);
+});
+test('option model excludes invalid IDs, lessons, duplicate UIDs, jobs, waiting items and foreign options',()=>{
+ const {O,p,model}=setup();
+ const lesson=model.receive('iron_dagger'),old=model.receive('straw_hat');
+ old.options=[{attackFlat:2},{walkPct:3}];
+ p.story={id:'knife',knifeUid:lesson.uid,status:'active',count:0};
+ const dup=model.receive('farm_pants');
+ p.gear.inventory.push({...dup},{...dup,uid:'wait',pending:true},{...dup,uid:'alien',itemId:'worn_dagger'});
+ const s=O.session({player:p,slot:1,current:()=>true}),before=plain(p);
+ assert.equal(s.list().length,2);assert.equal(s.quote(lesson.uid).reason,'lesson');
+ const ticket=s.quote(old.uid);assert.equal(ticket.reason,'unknown');assert.equal(s.draw(ticket),null);
+ assert.equal(s.quote('wait'),null);assert.equal(s.quote('alien'),null);assert.equal(s.quote(dup.uid),null);
+ assert.deepEqual(plain(p),before);
+ assert.equal(O.practice(p,1,()=>true).quote(lesson.uid).reason,'lesson');
+ p.story.count=1;assert.equal(s.quote(lesson.uid).reason,null);
+ assert.equal(O.practice(p,1,()=>true).quote(lesson.uid).reason,null);
+ p.job='mage';assert.equal(s.list().length,0);
+});
+test('the detached Duncan bench never mutates equipment, option arrays, coins or the live stat cache',()=>{
+ const {O,p,model,ledger}=setup();
+ const r=model.receive('iron_dagger');model.equip(r.uid);r.options=[{walkPct:1}];r.enhance=2;
+ const bonus=ledger.bonus(p,1),original=JSON.stringify(p);
+ const s=O.practice(p,1,()=>true,fixed(.3,.99));
+ const q=s.quote(r.uid),result=s.draw(q);assert.equal(result.coins,196);
+ assert(s.resolve(result,true));assert.equal(s.quote(r.uid).option.text,'공격력 +3%');
+ assert.equal(JSON.stringify(p),original);assert.equal(ledger.bonus(p,1),bonus);
+ s.close();assert.equal(s.list().length,0);
+});
+test('only the current ticket spends once, old option stays on dismissal, and replacement is explicit',()=>{
+ const {O,p,model}=setup(),r=model.receive('traveler_boots');r.options=[{attackPct:1}];
+ const s=O.session({player:p,slot:1,current:()=>true,random:fixed(.7,.97,.8,.8,.2,.4)});
+ const q=s.quote(r.uid),current=s.quote(r.uid);
+ assert(!s.draw(q));assert(!s.draw({...current}));assert.equal(p.coins,100);
+ const roll=s.draw(current);assert.equal(roll.cost,6);assert.equal(p.coins,94);
+ assert(!s.draw(current));assert(!s.quote(r.uid));assert(!s.resolve({...roll},true));
+ assert(s.resolve(roll,false));assert(!s.resolve(roll,true));
+ assert.deepEqual(plain(r.options),[{attackPct:1}]);
+ const second=s.draw(s.quote(r.uid));assert(s.resolve(second,true));assert.equal(p.coins,88);
+ assert.deepEqual(plain(r.options),[{walkPct:2}]);
+ const third=s.draw(s.quote(r.uid));s.close();assert(!s.resolve(third,true));assert.equal(p.coins,82);
+ assert.deepEqual(plain(r.options),[{walkPct:2}]);
+});
+test('stale quotes cannot spend and a stale choice cannot overwrite an item',()=>{
+ for(const alter of ['slot','coins','equipped','enhance','uid','options','gear','pending','job','lesson']){
+  const {O,p,model}=setup(),r=model.receive('iron_dagger');let current=true;
+  const s=O.session({player:p,slot:1,current:()=>current}),q=s.quote(r.uid);
+  ({slot:()=>current=false,coins:()=>p.coins--,equipped:()=>model.equip(r.uid),enhance:()=>r.enhance++,
+   uid:()=>r.uid='other',options:()=>r.options=[{walkPct:3}],gear:()=>p.gear=plain(p.gear),
+   pending:()=>r.pending=true,job:()=>p.job='mage',lesson:()=>p.story={id:'knife',status:'active',count:0,knifeUid:r.uid}})[alter]();
+  const original=JSON.stringify(p);assert.equal(s.draw(q),null,alter);assert.equal(JSON.stringify(p),original);
+ }
+ const {O,p,model}=setup(),r=model.receive('straw_hat');p.coins=3;
+ const s=O.session({player:p,slot:1,current:()=>true});assert.equal(s.quote(r.uid).reason,'funds');
+ p.coins=4;const result=s.draw(s.quote(r.uid));r.options=[{walkPct:2}];
+ assert.equal(s.resolve(result,true),false);assert.deepEqual(plain(r.options),[{walkPct:2}]);
+ for(const x of [NaN,-.1,1,Infinity]){
+  p.coins=8;const invalid=O.session({player:p,slot:1,current:()=>true,random:()=>x});
+  assert(!invalid.draw(invalid.quote(r.uid)));assert.equal(p.coins,8);
+ }
+});
+test('existing equipment inspector applies percent caps before the book and keeps enhancement separate',()=>{
+ const {O,E,p,model,ledger}=setup();
+ for(const id of E.allIds.slice(0,7)){
+  const r=model.receive(id);O.acquired(r,'shop',fixed(.1,.96));model.equip(r.uid);
+  r.enhance=2;
+ }
+ const b=ledger.inspect(p,1);assert.equal(b.attackFlat,6);assert.equal(b.attackPct,16);assert.equal(b.book,1);
+ for(const r of p.gear.inventory)r.options=[{walkPct:3}];
+ const walk=ledger.inspect(p,1);assert.equal(walk.walkPct,10);assert.equal(walk.attackPct,4);
+ p.job='mage';const mage=ledger.inspect(p,1);assert.equal(mage.walkPct,0);assert.equal(mage.attackPct,1);
+});
+test('standalone lab loads only the equipment dependencies and uses the local icon sheets',()=>{
+ const html=read('options.html');
+ assert.deepEqual(Array.from(html.matchAll(/src="(.*?)\.js"/g),m=>m[1]),['model','prologue-data','options','options-ui']);
+ assert.match(html,/LeafOptionScreen.lab/);assert.match(html,/options.css/);
+ assert.doesNotMatch(read('options.js')+read('options-ui.js'),/\bsave\(|localStorage|StoryLedger|\.onDefeat\(/);
+});

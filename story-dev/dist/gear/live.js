@@ -36,7 +36,7 @@ window.LeafGearUI=(()=>{
    const i=ids.indexOf(row.itemId);
    if(i<0||row.pending)continue;
    seen.add(row.uid);book.add(row.itemId);
-   bag.push({i,uid:row.uid,level:Number.isSafeInteger(row.enhance)&&row.enhance>0?row.enhance:0,
+   bag.push({i,uid:row.uid,option:window.LeafOptions.describe(row.options),level:Number.isSafeInteger(row.enhance)&&row.enhance>0?row.enhance:0,
     worn:gear.equipped?.[items[i].id]===row.uid});
   }
   return {bag,book,coins:Number.isSafeInteger(player.coins)?player.coins:0};
@@ -345,7 +345,10 @@ window.LeafGearUI=(()=>{
     objective:training()?a.knifeUid:null,refresh(reset){if(reset)grid.scrollTop=0;refreshInventory()}});
    for(const row of managed?.rows||[]){
     const {i,uid,worn,level}=row;
-    const name=items[i].name+(level?' +'+level:'')+' · '+effect(i,level);
+    const base=effect(i,level),option=row.option;
+    const name=items[i].name+(level?' +'+level:'')+
+     (option.rank&&base==='추가 효과 없음'?'':' · '+base)+
+     (option.rank?' · '+option.label+' 옵션 '+option.text+(option.protected?' · 자동 판매 보호':''):'');
     const use=training()?uid===a.knifeUid?()=>{if(Story.wearKnife(uid))closeMenu()}:null:
      host?()=>request(host,worn?'unequip':'equip',{uid}):null;
     const cell=add(glyph(i),name,worn,use,null,'',()=>{
@@ -474,13 +477,26 @@ window.LeafGearUI=(()=>{
     for(const owned of bag.filter(x=>x.i===i&&!x.worn&&x.uid!==p.story?.knifeUid)){
      const amount=host.price('sell',mode,ids[i]);
      if(amount==null)continue;
-     const blocked=protectedItem(owned);
-     const sell=btn(blocked?'판매 보호 +'+owned.level:'판매 +'+owned.level+' · '+amount+' 코인',()=>{
-      if(!atCounter()||blocked||protectedItem(owned))return;
-      if(!window.confirm(items[i].name+' +'+owned.level+'을 '+amount+'코인에 판매할까요?'+
-       (owned.level?'\n강화 비용은 돌려받을 수 없어요.':'')))return;
-      if(atCounter()&&!protectedItem(owned))request(host,'sell',{shop:mode,uid:owned.uid,quoted:amount});
+     const blocked=protectedItem(owned),row=gear?.inventory?.find(r=>r?.uid===owned.uid);
+     const name=items[i].name+' +'+owned.level;
+     const canSell=()=>!!row&&atCounter()&&!blocked&&!protectedItem(owned)&&
+      gear?.inventory?.includes(row)&&row.uid===owned.uid&&row.itemId===ids[i]&&!row.pending&&
+      (row.enhance??0)===owned.level&&!Object.values(gear.equipped||{}).includes(owned.uid)&&
+      owned.uid!==p.story?.knifeUid&&host.price('sell',mode,ids[i])===amount;
+     const text=blocked?'판매 보호 +'+owned.level:'판매 +'+owned.level+' · '+amount+' 코인';
+     const sell=btn(text,()=>{
+      if(!canSell())return;
+      const question=name+'을 '+amount+'코인에 판매할까요?'+
+       (owned.level?'\n강화 비용은 돌려받을 수 없어요.':'');
+      window.LeafOptions.confirmSale(row,name,canSell,question,()=>{
+       request(host,'sell',{shop:mode,uid:owned.uid,quoted:amount});
+      });
      });
+     if(owned.option.rank&&!blocked){
+      sell.dataset.rank=String(owned.option.rank);
+      sell.dataset.option=owned.option.label+(owned.option.protected?' · 보호':'');
+      sell.setAttribute('aria-label',text+' · '+sell.dataset.option+' · '+owned.option.text);
+     }
      if(blocked){
       sell.setAttribute('aria-disabled','true');sell.classList.add('lb-protected');
       sell.title='가방에서 즐겨찾기와 판매 잠금을 해제하세요.';
@@ -488,7 +504,7 @@ window.LeafGearUI=(()=>{
      controls.append(sell);
      info.attach(sell,()=>same(visitor)&&store===counter&&!store.forge,()=>{
       const item=info.gear(p,visitor.slot,i,owned.uid);
-      return item&&{...item,help:blocked?'가방에서 즐겨찾기와 판매 잠금을 해제하세요.':'판매가　'+amount+' 코인 · 판매 전 확인'};
+      return item&&{...item,help:blocked?'가방에서 즐겨찾기와 판매 잠금을 해제하세요.':owned.option.protected?'판매하려면 이번 한 번만 보호를 해제하세요.':'판매가　'+amount+' 코인 · 판매 전 확인'};
      });
     }
    }
@@ -571,21 +587,28 @@ window.LeafGearUI=(()=>{
    };
    bar.replaceChildren(label);
    if(at.target==='duncan'&&host?.forge){
-    const current=()=>store===visit&&same(visit)&&started&&!p.job&&Story.shopAt()?.target==='duncan';
-    const toggle=btn('장비 강화',event=>{
+    const originalGear=p.gear;
+    const current=()=>store===visit&&same(visit)&&p.gear===originalGear&&started&&!p.job&&Story.shopAt()?.target==='duncan';
+    const optionTitle=host.options?'옵션 재설정':'옵션 연습';
+    function changeDesk(kind,event){
      if(event?.detail>1||!current())return;
-     if(visit.forge){
-      visit.forge.close();visit.forge=null;
-      toggle.textContent='장비 강화';redraw();
-     }else{
-      hideTip();cancel();
-      visit.forge=host.forge(body,current);
-      if(!visit.forge)return;
-      toggle.textContent='거래로';
+     const back=visit.desk===kind;
+     hideTip();cancel();visit.forge?.close();visit.forge=null;
+     visit.desk=back?null:kind;
+     if(!back){
+      if(kind==='forge')visit.forge=host.forge(body,current);
+      else if(host.options)visit.forge=host.options(body,current);
+      else visit.forge=window.LeafOptionScreen.mount(body,{current,
+       start:()=>window.LeafOptions.practice(visit.player,visit.slot,current)});
      }
+     if(!visit.forge){visit.desk=null;redraw()}
+     toggle.textContent=visit.desk==='forge'?'거래로':'장비 강화';
+     options.textContent=visit.desk==='options'?'거래로':optionTitle;
      dialog.scrollTop=0;
-    },'lf-toggle');
-    bar.append(toggle);
+    }
+    const toggle=btn('장비 강화',e=>changeDesk('forge',e),'lf-toggle');
+    const options=btn(optionTitle,e=>changeDesk('options',e),'lf-toggle lo-toggle');
+    bar.append(toggle,options);
    }
    bar.append(exit);
    redraw();dialog.showModal();return true;

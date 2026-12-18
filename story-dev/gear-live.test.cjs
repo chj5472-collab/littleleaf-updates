@@ -87,7 +87,7 @@ function setup(integrated=false){
  }
  c.setTimeout=fn=>{c.finishHit=fn;return 1};
  c.clearTimeout=()=>{c.finishHit=null};
- for(const name of ['forge','forge-art','forge-ui','details','bag','live'])run(gear(name));
+ for(const name of ['forge','forge-art','forge-ui','options','options-ui','details','bag','live'])run(gear(name));
  const dialog=body.querySelector('.ll-shop');
  const click=(root,title)=>{
   const button=root.all().find(n=>n.tag==='button'&&n.textContent===title);
@@ -765,4 +765,86 @@ test('changed quotes invalidate the whole preview and the existing counter adapt
  click(dialog,'닫기');c.menuOpen='inventory';c.refreshInventory();click(bag,'잠금 해제');
  c.menuOpen=null;c.ACTIONS.talk();assert(host.perform('sell',{uid:first.uid,shop:'duncan',quoted:3}));
  assert.equal(c.p.coins,126);assert.equal(count,1);
+});
+test('F8 starts and resets 21 samples and never touches a real character or accepts a double click',()=>{
+ const {c,body,run}=setup(true),root=new Node('div');body.append(root);
+ const previous=JSON.stringify(c.p);
+ run('let probability=.99;Math.random=()=>probability');
+ const panel=c.LeafOptionScreen.lab(root),find=cls=>root.querySelector('.lo-'+cls);
+ assert.equal(root.querySelectorAll('.lo-piece').length,21);assert.equal(find('piece').dataset.rank,'3');
+ run('probability=0');find('draw').onclick();
+ const take=find('take');take.onclick({detail:2});assert.equal(find('take'),take);
+ c.confirm=()=>false;take.onclick();assert.equal(find('take'),take);
+ c.confirm=()=>true;take.onclick();assert.equal(find('piece').dataset.rank,'1');
+ assert.equal(root.querySelector('.lf-balance').textContent,'연습 잔액 196 코인');
+ find('reset').onclick();assert.equal(root.querySelector('.lf-balance').textContent,'연습 잔액 200 코인');
+ assert(root.querySelectorAll('.lo-piece').every(b=>b.dataset.rank==='1'));
+ panel.close();find('draw').onclick();assert(!find('take'));
+ assert.equal(JSON.stringify(c.p),previous);assert.equal(c.saved,undefined);
+});
+test('Duncan defaults to an isolated copy, switches desks safely and never rolls on ordinary purchases',()=>{
+ const {c,dialog,click,run}=setup(true),model=c.LeafEquipment.create({player:c.p,slot:0});
+ const row=model.receive('iron_dagger');model.equip(row.uid);
+ c.ACTIONS.talk();const original=JSON.stringify(c.p);
+ run('Math.random=()=>.99');click(dialog,'옵션 연습');
+ assert.equal(dialog.querySelectorAll('.lo-piece').length,1);
+ assert.equal(dialog.querySelector('.lo-piece').dataset.rank,'0');
+ const draw=dialog.querySelector('.lo-draw');draw.onclick();draw.onclick();
+ assert.equal(dialog.querySelector('.lf-balance').textContent,'연습 잔액 196 코인');
+ click(dialog,'새 옵션 적용');assert.equal(dialog.querySelector('.lo-piece').dataset.rank,'3');
+ click(dialog,'연습 초기화');assert.equal(dialog.querySelector('.lo-piece').dataset.rank,'0');
+ dialog.querySelector('.lo-draw').onclick();const stale=dialog.querySelector('.lo-take');
+ click(dialog,'장비 강화');assert(!dialog.querySelector('.lo-workshop'));stale.onclick();
+ click(dialog,'옵션 연습');assert.equal(dialog.querySelector('.lo-piece').dataset.rank,'0');
+ assert.equal(JSON.stringify(c.p),original);assert.equal(c.saved,undefined);
+ click(dialog,'거래로');click(dialog,'구매');assert.equal(c.p.gear.inventory.length,2);
+ assert(c.p.gear.inventory.every(r=>r.options.length===0));assert.equal(c.saved,JSON.stringify(c.p));
+ click(dialog,'닫기');assert.equal(c.Story.paused,false);c.scene='camp';c.ACTIONS.talk();
+ assert(!dialog.querySelector('.lo-toggle'));click(dialog,'닫기');
+});
+test('live bag filters and describes options, and each protected sale needs two fresh confirmations',()=>{
+ for(const scene of ['village','camp']){
+  const {c,dialog,click,bag,body}=setup(true);bagStorage(c);
+  const m=c.LeafEquipment.create({player:c.p,slot:0});
+  const r=m.receive('iron_dagger');r.options=[{attackPct:2}];m.receive('straw_hat');
+  c.menuOpen='inventory';c.refreshInventory();click(bag,'옵션');
+  assert.equal(bagCells(bag).length,1);const first=bagCells(bag)[0];
+  assert.match(first['aria-label'],/희귀 옵션 공격력 \+2%/);assert.equal(first.dataset.rank,'2');
+  assert.match(bag.querySelector('.lo-selected').textContent,/자동 판매 보호/);
+  first.onmouseenter();assert.match(popup(body).querySelector('.lo-detail').textContent,/희귀 옵션 포함 · 공격력 \+2%/);
+  assert.doesNotMatch(popup(body).querySelector('.ll-tip-meta').textContent,/희귀 옵션/);
+  c.menuOpen=null;c.scene=scene;c.ACTIONS.talk();
+  dialog.querySelectorAll('.ll-cell').find(cell=>cell.title==='무쇠 단검').onclick();
+  const sell=dialog.all().find(n=>n.dataset.option==='희귀 · 보호');
+  assert(sell);const prompts=[],before=JSON.stringify(c.p);
+  c.confirm=text=>{prompts.push(text);return false};sell.onclick();
+  assert.match(prompts[0],/이번에만/);assert.equal(prompts.length,1);
+  c.confirm=text=>{prompts.push(text);return prompts.length===2};sell.onclick();
+  assert.match(prompts[2],/판매할까요/);assert.equal(JSON.stringify(c.p),before);
+  assert(!c.LeafOptions.maySell(r));assert.equal(c.saved,undefined);
+  let approvals=0;c.confirm=()=>{approvals++;return true};sell.onclick();sell.onclick();
+  assert.equal(approvals,2);assert.equal(c.p.gear.inventory.length,1);assert(!c.LeafOptions.maySell(r));
+  assert.equal(JSON.stringify(c.p),c.saved);
+ }
+});
+test('explicit ledger opt-in rolls a purchase and debits only on draw, preserving the old option on close',()=>{
+ const {c,run,dialog,click}=setup();run(gear('host'));
+ const model=c.LeafEquipment.create({player:c.p,slot:0}),link=c.createStoryEquipmentLink(model),changes=[];
+ let host;
+ const ui={bind:h=>{host=h;return c.LeafGearUI.bind(h)}};
+ c.attachLeafGearHost({ui,model,link,optionPolicy:c.LeafOptions,quote:({kind})=>kind==='buy'?12:6,
+  changed:e=>changes.push([e.kind,e.phase,c.p.coins,model.bag()[0].options[0]]),manualEquip(){}});
+ run('Math.random=()=>.99');c.ACTIONS.talk();click(dialog,'구매');
+ const item=model.bag()[0];assert.equal(item.options[0].walkPct,3);
+ assert.equal(changes[0][3].walkPct,3);assert.equal(c.p.coins,111);
+ assert(!host.perform('sell',{shop:'duncan',uid:item.uid,quoted:6}));
+ run('Math.random=()=>0');click(dialog,'옵션 재설정');assert(!dialog.querySelector('.lo-reset'));
+ const draw=dialog.querySelector('.lo-draw');c.confirm=()=>false;draw.onclick();assert.equal(c.p.coins,111);
+ c.confirm=()=>true;draw.onclick();draw.onclick();assert.equal(c.p.coins,107);
+ assert.equal(item.options[0].walkPct,3);click(dialog,'새 옵션 적용');
+ assert.equal(item.options[0].attackPct,1);assert.equal(c.p.coins,107);
+ assert.deepEqual(changes.map(e=>e.slice(0,3)),[['buy',undefined,111],['options','draw',107],['options','replace',107]]);
+ run('Math.random=()=>.99');dialog.querySelector('.lo-draw').onclick();const stale=dialog.querySelector('.lo-take');
+ click(dialog,'닫기');stale.onclick();assert.equal(item.options[0].attackPct,1);
+ assert.equal(c.p.coins,103);assert.equal(changes.length,4);
 });
