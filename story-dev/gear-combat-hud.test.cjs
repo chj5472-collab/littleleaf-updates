@@ -147,3 +147,12 @@ test('a late portrait decode cannot overwrite a new character or leak into the n
  c.refresh();finish();await new Promise(resolve=>setImmediate(resolve));
  assert.equal(painted.length,1);assert.equal(painted[0][0],c.p);assert.equal(painted[0][1],'female');
 });
+
+test('field rack and its wrappers allow scenery through without fading key labels or icons',()=>{
+ const css=read('dist/gear/combat-hud.css').split('/* The rack floats')[1];
+ assert.doesNotMatch(css,/var\(--ll-timber\)|\bopacity\s*:/);
+ assert.match(css,/#quickRack\s*\{[^}]*background:transparent/);
+ assert.match(css,/\.leaf-navigation\)\s*\{[^}]*background:transparent/);
+ assert.match(css,/data-lc-state="empty"\]\{\s*background:linear-gradient\(#[a-f0-9]{8},#[a-f0-9]{8}\)/);
+ assert.match(read('dist/events/story.css'),/#leaf-guide\{[^}]*left:50%;top:20%/);
+});

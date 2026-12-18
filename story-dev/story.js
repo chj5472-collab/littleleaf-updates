@@ -273,7 +273,7 @@ const Story=(()=>{
   if(!next)return false;
   p.story={...state(next,a.items),history:a.history,place:a.place,loss:a.loss};
   mobs=mobs.filter(m=>!m.storyMob);
-  save();hud();hint('수련 완료 · '+instruction());
+  save();hud();
   return true;
  }
  function populate(){
@@ -338,7 +338,7 @@ const Story=(()=>{
   get().status='active';
   if(q.goal==='돌')p.mp=maxMP();
   if(q.goal==='물약'){p.potions=Math.max(1,p.potions);p.hp=Math.max(1,Math.min(p.hp,maxHP()-20))}
-  populate();save();hud();if(!quiet)hint(q.npc+'  ·  '+q.line)
+  populate();save();hud();
  }
  // Split each level's XP budget across its quests, including integer remainders.
  function reward(q=current()){
@@ -365,7 +365,7 @@ const Story=(()=>{
    Object.assign(a,{status:'training',afterTraining:next.id,history});
    p.coins=(p.coins??0)+grant.coins;
    gainXP(grant.xp);
-   if(!finishTraining()){populate();save();hud();hint(trainingHint())}
+   if(!finishTraining()){populate();save();hud()}
    StoryRewards.show(q,grant);
    return;
   }
@@ -419,7 +419,7 @@ const Story=(()=>{
  }
  function practice(id,uid){
   if(!lesson()||get().id!==id)return;
-  if(id==='farm'){get().hoe=true;save();hud();hint(instruction())}
+  if(id==='farm'){get().hoe=true;save();hud()}
   else if(id==='stat')progress()
   else if(id==='gear'){
    const a=get();
@@ -436,7 +436,7 @@ const Story=(()=>{
  }
  function progress(xp=0){
   if(!match()||get().status!=='active'||get().count>=current().total)return;
-  get().count++;if(xp)gainXP(xp);else save();hud();if(get().count===current().total&&!Number.isFinite(get().crystalX))hint(soloLabel()||'목표 달성 · '+current().npc+'에게 돌아가세요.')
+  get().count++;if(xp)gainXP(xp);else save();hud();
  }
  function lootName(item){
   const i=window.LeafEquipment.allIds.indexOf(item.itemId),parts=window.PrologueParts;
@@ -613,8 +613,8 @@ const Story=(()=>{
  }
  function talk(){
   if(!started||menuOpen||Story.paused)return;
-  if(StoryPrologue.outside())return hint('오른쪽 집 문 앞에서 '+(keyName(bindings.dropThrough)||'↓')+' 키를 누르세요.');
-  if(!match()||get().status==='done')return hint(instruction());
+  if(StoryPrologue.outside())return;
+  if(!match()||get().status==='done')return;
   const pt=target();
   if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){
    if(get().id==='flower'&&(Math.abs(p.y-pt[1])>1||Math.abs(p.vy||0)>1))return hint('발판에 내려선 뒤 별꽃을 따세요.');
@@ -622,7 +622,7 @@ const Story=(()=>{
    progress();return
   }
   const npc=marker();
-  if(npc==null||Math.abs(p.x-npc)>134||Math.abs(p.y-GROUND)>20)return hint(instruction());
+  if(npc==null||Math.abs(p.x-npc)>134||Math.abs(p.y-GROUND)>20)return;
   converse()
  }
  function converse(replay=false){
@@ -635,7 +635,7 @@ const Story=(()=>{
     if(q.id==='try'&&!p.job)return StoryTrial.open();
     accept(true);
     if(a.status!=='active')return;
-    if(q.total===0)complete();else if(!a.actorCue)hint(instruction())
+    if(q.total===0)complete();
    }else if(mode==='report')complete();
    if(q.id==='heal'&&mode==='report'&&p.story.tradeLesson)window.LeafGearUI?.teachTrade?.();
    if(p.story?.raidEnd)StoryRaid.tick();

@@ -1,6 +1,6 @@
 #leaf-guide,#leaf-scene{font-family:"Malgun Gothic",system-ui,sans-serif;color:#fff4cb}
 #leaf-guide[hidden],#leaf-scene [hidden],#leaf-scene:not([open]),body.ls-playing #leaf-guide,body.leaf-reading #leaf-guide{display:none!important}
-#leaf-guide{display:flex;position:fixed;pointer-events:none;z-index:401;gap:.68em;align-items:center;left:50%;top:12%;transform:translateX(-50%);padding:.48em 1.05em;border-radius:25px;box-shadow:0 0 0 2px #422a12,0 .16em .65em #12180480,inset 0 0 0 3px #1e4231;background:linear-gradient(#1f4739f7,#122f24f7);border:2px solid #e0bd66;font-size:clamp(14px,1.4vw,23px);white-space:nowrap;animation:guide-in .18s ease-out}
+#leaf-guide{display:flex;position:fixed;pointer-events:none;z-index:401;gap:.68em;align-items:center;left:50%;top:20%;transform:translateX(-50%);padding:.48em 1.05em;border-radius:25px;box-shadow:0 0 0 2px #422a12,0 .16em .65em #12180480,inset 0 0 0 3px #1e4231;background:linear-gradient(#1f4739f7,#122f24f7);border:2px solid #e0bd66;font-size:clamp(14px,1.4vw,23px);white-space:nowrap;animation:guide-in .18s ease-out}
 #leaf-guide span,#leaf-guide b{color:#ffdf81}
 #leaf-guide b:empty{display:none}
 #leaf-guide kbd{border:1px solid #fff8c9;box-shadow:0 2px #a57232;background:linear-gradient(#fffbdf,#ecd093);border-radius:.36em;padding:.12em .48em;line-height:1.25;font-family:inherit;font-weight:bold;font-size:1em;color:#33200b}
@@ -17,7 +17,7 @@ body.ls-playing #game>*:not(#world),body.ls-playing #lab-badge{visibility:hidden
 #leaf-scene .ls-caption{display:grid;place-items:center;gap:.28em;bottom:1%;left:0;width:100%;border:0;background:linear-gradient(90deg,transparent,#102218f5 20%,#102218f5 80%,transparent);padding:.62em 8%;font-size:1em;text-shadow:0 2px 3px #001605;word-break:keep-all}
 .ls-caption b{color:#ffdd8c;font-size:.85em}
 .ls-caption small{color:#cfe59c;font-size:.63em}
-@media(max-width:850px){#leaf-guide{font-size:13px;top:16%;max-width:94vw;white-space:normal;word-break:keep-all}#leaf-guide b{white-space:nowrap}}
+@media(max-width:850px){#leaf-guide{font-size:13px;top:20%;max-width:94vw;white-space:normal;word-break:keep-all}#leaf-guide b{white-space:nowrap}}
 @media(max-aspect-ratio:1/1){#leaf-guide{top:37%}}
 #leaf-receipt{position:fixed;pointer-events:none;z-index:1000;top:10%;left:50%;transform:translateX(-50%);text-align:center;color:#fff7d4;font:600 clamp(13px,1.35vw,20px)/1.45 system-ui;width:min(470px,80vw);padding:10px 0;text-shadow:0 2px 3px #141307;background:linear-gradient(90deg,transparent,#0b302af5 23%,#0b302af5 77%,transparent)}
 #leaf-receipt::before,#leaf-receipt::after{content:"";display:block;height:2px;background:linear-gradient(90deg,transparent,#dbab47,#fff2ab,#dbab47,transparent)}

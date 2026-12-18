@@ -529,3 +529,14 @@ test('crystal and training guide use screen height, with no hunting markers',()=
   s.accept();assert.equal(frame(),null);
  }
 });
+
+test('farm directions stay on the guide and never duplicate into the bottom toast',()=>{
+ const c=game(),s=c.s,frame=tutorial(c),messages=[];
+ c.msg=t=>messages.push(t);
+ c.bindings.inventory='I';s.jump('farm');c.p.x=s.marker();
+ c.StoryDialogue={open(q,mode,accept){assert.equal(mode,'offer');accept()}};
+ s.talk();assert.deepEqual(frame(),['I','인벤토리 → 장비 → 호미 더블 클릭']);
+ c.p.x=55;s.talk();s.practice('farm');
+ for(let i=0;i<3;i++){[c.p.x,c.p.y]=s.target();s.talk()}
+ assert.equal(c.p.story.count,3);assert.deepEqual(messages,[]);
+});

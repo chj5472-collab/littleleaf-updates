@@ -101,14 +101,17 @@
 .leaf-parchment #game #quickStack #quickRack{
  --lc-key:clamp(9px,calc(var(--cell,48px)*.24),13px);
  --lc-digit:clamp(11px,calc(var(--cell,48px)*.31),17px);
- border-radius:6px;background:var(--ll-timber);
- box-shadow:0 0 0 1px #653719,0 0 0 2px #d8a453,0 0 0 4px #382010,0 4px 5px #160d086b
+ border-radius:6px;background:transparent;
+ box-shadow:0 0 0 1px #65371999,0 0 0 2px #d8a45399,0 0 0 3px #38201099
 }
-.leaf-parchment #game #quickRack .leaf-navigation{border-color:#c8934e;border-radius:6px;background:var(--ll-timber)}
+.leaf-parchment #game #quickStack #quickRack :is(#extraQuickbar,.quickbar,.leaf-navigation){
+ background:transparent;box-shadow:none
+}
+.leaf-parchment #game #quickRack .leaf-navigation{border-color:#c8934eaa;border-radius:6px}
 .leaf-parchment #game #quickStack #quickRack .slot{
  position:relative;isolation:isolate;box-sizing:border-box;min-width:0;
  color:#fff3c7;border-radius:6px;border:1px solid #45240f;
- background:radial-gradient(at 50% 0,#415640,#1b3129 69%,#15221e);
+ background:radial-gradient(at 50% 0,#30463899,#122820a8 69%,#13211da8);
  box-shadow:inset 0 0 0 1px #f8d48a,inset 0 0 0 3px #6e421e,0 1px #110a05;
  text-shadow:0 1px #1c0e09
 }
@@ -130,11 +133,11 @@
  inset:1px auto auto 1px;background:#12342bf7;color:#efffbc;border-color:#aaca76
 }
 .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="empty"]{
- background:linear-gradient(#2b1d16,#422b1e);border-color:#361b0d;
- box-shadow:inset 0 0 0 1px #83512d,inset 0 3px 5px #180d08b3
+ background:linear-gradient(#20160f75,#32211685);border-color:#361b0d99;
+ box-shadow:inset 0 0 0 1px #e5bb7277,inset 0 3px 5px #180d0840
 }
 .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="empty"] kbd{
- background:transparent;border-color:transparent;color:#cda678
+ background:transparent;border-color:transparent;color:#fff2cd;text-shadow:0 1px 2px #160b04,0 0 3px #160b04
 }
 .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="command"]:before{
  content:attr(data-lc-command);position:absolute;left:0;right:0;top:13%;text-align:center;
@@ -161,7 +164,7 @@
 .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="depleted"] .slot-rank{
  background:#771a17;border-color:#f79977;color:white
 }
-.leaf-parchment #game #quickStack #quickRack .slot.locked{background:#372e29;box-shadow:inset 0 0 0 1px #835b3a}
+.leaf-parchment #game #quickStack #quickRack .slot.locked{background:#372e2999;box-shadow:inset 0 0 0 1px #835b3a99}
 .leaf-parchment #game #quickStack #quickRack .slot.locked img{filter:grayscale(1) brightness(.58)}
 .leaf-parchment #game #quickStack #quickRack .slot.locked .slot-state:not(:empty){
  width:12px;height:9px;padding:0;top:48%;font-size:0;background:#dfc59b;
@@ -180,7 +183,7 @@
 @media(max-width:900px),(max-height:540px){
  .leaf-parchment #game #quickStack #quickRack{--lc-key:10px;--lc-digit:12px;background:none;box-shadow:none}
  .leaf-parchment #game #quickStack #quickRack .slot kbd{padding-inline:1px}
- .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="empty"]{background:#291a13cc}
+ .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="empty"]{background:#291a1380}
  .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="cooldown"] .slot-state,
  .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="follow"] .slot-state{top:38%}
 }
