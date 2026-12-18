@@ -50,6 +50,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  ]);
  const contacts=new Map(['veron','lumi','robin','mia','duncan','leon','elina'].map((id,i)=>[id,villagers[i]||'엘리나']));
  function targetIcon(o){
+  const icon=window.LeafChapterUI?.icon(o.itemId);
+  if(icon)return '<img class="slm" alt="" src="'+icon+'">';
   const art=monsters.get(o.monsterId);
   if(art)return '<div aria-hidden="true" class="slm" style="background-image:url(assets/story/'+art+'.webp)"></div>';
   const npc=!o.monsterId&&contacts.get(o.targetNpcId);

@@ -1,0 +1,87 @@
+/* The quest tab shares the real inventory frame, footer and navigation. */
+#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .lq-bag){
+ width:min(96vw,930px);height:auto;max-height:94dvh;overflow:auto;padding:14px;display:block
+}
+#game #menuBackdrop #inventoryPanel:not([hidden]):has(.lq-bag),#game #menuBackdrop #inventoryDetails:has(.lq-bag),
+#game #menuBackdrop #inventoryDetails .ll-list:has(.lq-bag){
+ display:block;height:auto;min-height:0;max-height:none;margin:0;padding:0;width:100%;overflow:visible
+}
+#game #inventoryDetails:has(#ll-quest-tab)>.skill-tabs{display:flex;gap:5px;flex-wrap:nowrap;margin:6px 0 10px}
+#game #inventoryDetails:has(#ll-quest-tab) .skill-tab{min-width:0;flex:1;padding-inline:4px;white-space:nowrap}
+#game #menuBackdrop #inventoryPanel:has(.lq-bag) .inventory-footer{position:static;padding:8px 0 0;margin:0}
+.lq-bag{display:grid;grid-template-columns:45% 1fr;gap:12px;color:#432611;font-size:16px}
+.lq-rows,.lq-detail{display:flex;flex-direction:column;gap:6px;border:2px solid #875427;border-radius:9px;background:linear-gradient(115deg,#f9e2b0,#fff2d0);box-shadow:inset 0 0 0 2px #ffefc5;padding:10px;min-width:0}
+.lq-heading{background:linear-gradient(100deg,#103729,#245c43,#12382d);color:#ffe9b2;display:flex;justify-content:space-between;align-items:center;padding:7px 11px;border:2px solid #c49853;border-radius:8px;margin-bottom:4px}
+#inventoryDetails .lq-rows button.lq-item{display:flex;align-items:center;justify-content:flex-start;gap:10px;background:#ffefc9;color:#4b2e19;border:1px solid #c69e61;border-radius:6px;text-align:left;padding:5px 9px;font:inherit;cursor:pointer;text-shadow:none;min-width:0;white-space:normal;width:100%;height:auto}
+#inventoryDetails .lq-rows button[aria-pressed=true]{color:#fff3c9;background:linear-gradient(100deg,#275842,#133d30);box-shadow:inset 0 0 0 2px #f3c96c}
+.lq-item b{margin-left:auto;white-space:nowrap}
+.lq-item img,.lq-hero img{width:52px;border-radius:5px;background:radial-gradient(#fff6ce,#e4b86a);border:1px solid #a06e31}
+.lq-detail{padding:18px;gap:14px;background:radial-gradient(ellipse at 10% 5%,#fff8db,#ffebc5 66%,#f2d49d)}
+.lq-hero{display:flex;gap:15px;align-items:center}
+.lq-hero img{width:min(32%,104px);border:3px double #ad793c;border-radius:10px}
+.lq-hero b{font-size:14px;background:#26513d;color:#ffebb0;border-radius:4px;padding:4px 9px}
+.lq-hero strong{font-size:22px;display:block;margin:8px 0 3px;color:#482912}
+.lq-bag p{line-height:1.65;margin:0;font:inherit;color:#4c3019}
+.lq-link{margin-top:auto;border-block:1px solid #b59152;padding:12px 0;color:#714723;font-size:14px}
+.lq-link strong{font-size:17px;display:block;color:#184633;margin-top:4px}
+.lq-lock{display:flex;align-items:center;gap:9px;color:#783420;font-size:15px}
+.lq-lock:before{content:'';width:14px;height:15px;background:#884824;clip-path:polygon(0 100%,0 35%,15% 35%,15% 10%,28% 0,72% 0,85% 10%,85% 35%,70% 35%,70% 15%,30% 15%,30% 35%,100% 35%,100% 100%)}
+.lq-empty .lq-detail{justify-content:center;align-items:center;text-align:center}
+.lq-empty img{width:71px}
+@media(max-width:680px),(max-height:540px){
+ .lq-bag{gap:5px;font-size:13px}
+ .lq-hero strong{font-size:16px}
+ .lq-hero b,.lq-lock,.lq-link{font-size:12px}
+ .lq-link strong{font-size:14px}
+ .lq-rows,.lq-detail{padding:7px;gap:5px}
+ .lq-item img{width:33px}
+ .lq-hero img{max-width:62px}
+ .lq-hero{gap:7px}
+ .lq-link{padding:5px 0}
+ #game #menuBackdrop #inventoryDetails:has(#ll-quest-tab) .skill-tab{font-size:13px;padding:4px 1px}
+ #game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .lq-bag){padding:7px}
+}
+@media(max-width:520px){
+ .lq-bag{grid-template-columns:1fr}
+ #inventoryDetails .lq-rows button.lq-item{padding:3px 6px}
+ .lq-rows{max-height:34dvh;overflow:auto;overscroll-behavior:contain}
+ .lq-heading{margin:0;position:sticky;top:-7px}
+}
+#game #toast:has(.lq-toast){top:14%;left:50%;bottom:auto;z-index:470;transform:translateX(-50%);background:none;border:none;padding:0;box-shadow:none;width:max-content;max-width:94vw;pointer-events:none}
+.lq-toast{display:flex;align-items:center;text-align:left;gap:14px;border:1px solid #ffe698;border-radius:9px;background:linear-gradient(115deg,#113629f5,#103936f5);padding:12px 20px;box-shadow:0 0 0 3px #382712,0 6px 15px #0008,inset 0 0 0 4px #ccab5b44;animation:lq-appear .4s both;color:#ffeab4;font:600 clamp(13px,1.35vw,17px)/1.55 'Malgun Gothic',sans-serif;word-break:keep-all}
+.lq-toast svg{flex:none;width:clamp(30px,5vw,54px)}
+.lq-toast strong{display:block;font-size:clamp(16px,1.9vw,24px);color:#ffedb8}
+.lq-toast span{color:#f3fae5}
+.lq-show{position:fixed;inset:0;z-index:9500;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;margin:0;padding:0;border:0;background:transparent;color:#ffebba;text-align:center;pointer-events:none;isolation:isolate}
+.lq-show:not(dialog),dialog.lq-show[open]{display:grid;place-items:center}
+dialog.lq-show[open]{pointer-events:auto;cursor:pointer}
+dialog.lq-show::backdrop{background:#0005}
+.lq-start,.lq-end{background:radial-gradient(ellipse at 50% 45%,#0f221c 0%,#050b0a 32%,#010302 65%,black)}
+.lq-scene{position:relative;font-family:Batang,'Noto Serif CJK KR',serif;animation:lq-appear .9s both;text-shadow:0 2px 4px #000;max-width:94vw;word-break:keep-all}
+.lq-scene>strong{display:block;font-size:clamp(22px,min(4vw,8vh),56px);letter-spacing:.05em;line-height:1.5;margin:2vh auto;color:#ffedb9;white-space:pre-line}
+.lq-scene p{font-size:clamp(14px,1.8vw,24px);color:#fff4db;margin:0;letter-spacing:.05em}
+.lq-scene img{display:block;width:clamp(58px,15vh,117px);margin:0 auto 3vh;filter:drop-shadow(0 0 18px #d9de5577);animation:lq-float 4s ease-in-out infinite}
+.lq-gold{display:flex;gap:14px;justify-content:center;align-items:center;font-size:clamp(15px,1.7vw,22px);color:#f4d490;letter-spacing:4px}
+.lq-gold:before,.lq-gold:after{content:'';background:linear-gradient(90deg,transparent,#dcb25b);width:min(20vw,150px);height:2px;box-shadow:0 5px #d3b56830}
+.lq-gold:after{transform:scaleX(-1)}
+.lq-region .lq-scene,.lq-notice .lq-scene{align-self:start;margin-top:14vh}
+.lq-region .lq-scene{width:min(96vw,940px);background:linear-gradient(90deg,transparent,#082820ed 23%,#082820ed 77%,transparent);padding:1vh 0 3vh;animation:lq-arrival 5s both}
+.lq-region .lq-scene strong{margin:0 auto 5px}
+.lq-region .lq-gold{gap:0}
+.lq-region img{width:clamp(36px,8vh,58px);margin:0}
+.lq-end .lq-scene>strong{font-size:clamp(17px,min(3.2vw,6vh),42px)}
+.lq-spark{position:absolute;width:3px;height:3px;background:#f8de86;box-shadow:0 0 8px 1px #dfad4a;animation:lq-drift 6s infinite ease-in-out;z-index:-1}
+@keyframes lq-appear{from{opacity:0;transform:translateY(12px)}}
+@keyframes lq-arrival{0%,100%{opacity:0}16%,80%{opacity:1}}
+@keyframes lq-float{50%{transform:translateY(-7px);filter:drop-shadow(0 0 26px #eef584aa)}}
+@keyframes lq-drift{0%,100%{opacity:.08}50%{opacity:.9;transform:translate(16px,-44px)}}
+@media(prefers-reduced-motion:reduce){.lq-show *,.lq-toast{animation:none!important}}
+
+body:has(dialog.lq-show[open]) #lab-box{opacity:0}
+body:has(dialog.lq-show[open]) #lab-box::backdrop{background:transparent}
+#game #toast:has(.lq-toast){text-align:left;white-space:normal;text-shadow:none}
+@media(max-height:400px){
+ #game #toast:has(.lq-toast){top:21%}
+ .lq-toast{padding:5px 12px;gap:7px}
+ .lq-toast svg{height:38px}
+}

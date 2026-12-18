@@ -1070,7 +1070,7 @@ test('real counters roll once, save the fee before replacement, invalidate worn 
   const model=c.LeafEquipment.create({player:c.p,slot:0});
   const old=model.receive('straw_hat');
   run('Math.random=()=>0');c.ACTIONS.talk();
-  dialog.querySelector('.lm-buy').onclick();
+  dialog.querySelector('.lm-buy').onclick();dialog.querySelector('.lm-confirm').onclick();
   const row=c.p.gear.inventory[1],fee=scene==='camp'?6:4;
   assert.equal(row.options[0].attackPct,1);assert.equal(old.options.length,0);
   assert.equal(c.saved,JSON.stringify(c.p));click(dialog,'닫기');
@@ -1190,7 +1190,7 @@ test('all NPCs open stock and bag together, with icon then price and a separate 
   }
   assert.equal(stock.querySelector('.lm-price').dataset.short,'false');
   stock.scrollTop=87;
-  stock.children[0].onclick();
+  stock.children[0].onclick();assert.equal(c.p.coins,price);dialog.querySelector('.lm-confirm').onclick();
   assert.equal(c.p.coins,0);
   assert.equal(dialog.querySelector('.lm-stock').scrollTop,87);
   assert(dialog.querySelectorAll('.lm-price').every(n=>n.dataset.short==='true'));
@@ -1327,7 +1327,7 @@ test('combined panel displays independent critical chance and bonus damage perce
 test('a real shop crit roll appears in the bag, comparison, character stats, and after reload',()=>{
  const {c,dialog,click,run,body,bag,details}=setup(true);
  run(gear('market'));c.scene='village';run('Math.random=()=>.35');
- c.ACTIONS.talk();dialog.querySelector('.lm-buy').onclick();click(dialog,'닫기');
+ c.ACTIONS.talk();dialog.querySelector('.lm-buy').onclick();dialog.querySelector('.lm-confirm').onclick();click(dialog,'닫기');
  assert.equal(c.p.gear.inventory[0].options[0].critChancePct,5);
  c.menuOpen='inventory';c.refreshInventory();
  const cell=bagCells(bag)[0];cell.onmouseenter();
@@ -1369,9 +1369,10 @@ test('shop touch scroll, held drag and worn gear cannot settle a sale, confirmed
  other.listenpointerdown(e);hold(c,other);
  other.listenpointermove({...e,clientX:2});other.listenpointerup(e);
  assert.equal(c.p.coins,123);assert(popup(dialog));
- c.confirm=()=>false;popup(dialog).querySelector('.lm-sell').onclick();assert.equal(c.p.coins,123);
- c.confirm=()=>true;hold(c,other);
+ popup(dialog).querySelector('.lm-sell').onclick();dialog.querySelector('.lm-trade').oncancel({preventDefault(){}});
+ assert.equal(c.p.coins,123);hold(c,other);
  const sell=popup(dialog).querySelector('.lm-sell');sell.onclick();sell.onclick();
+ const ok=dialog.querySelector('.lm-confirm');ok.onclick();ok.onclick();
  assert.equal(c.p.coins,129);assert.equal(c.p.gear.inventory.length,1);
  assert.equal(JSON.parse(c.saved).gear.equipped.blade,item.uid);
 });

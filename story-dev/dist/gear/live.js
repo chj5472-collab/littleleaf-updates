@@ -579,6 +579,7 @@ window.LeafGearUI=(()=>{
   const list=root.querySelector('.inventory-list'),book=inventoryTab==='도감';
   const footer=document.getElementById('inventoryPanel').querySelector('.inventory-footer');
   if(!list||!footer)return;
+  if(window.LeafChapterUI&&!book)window.LeafChapterUI.tab(root);
   if(bookButton.parentNode!==footer)footer.prepend(bookButton);
   bookButton.textContent=book?'가방으로':'장비 도감';
   pressed(bookButton,book);
@@ -590,7 +591,9 @@ window.LeafGearUI=(()=>{
     root.isConnected&&root.querySelector('.ll-list')===list);
    list.scrollTop=bookScroll||0;
   }else{
-   bookView=null;inventorySlots(list,scroll);
+   bookView=null;
+   if(inventoryTab==='퀘스트'&&window.LeafChapterUI)window.LeafChapterUI.bag(list);
+   else inventorySlots(list,scroll);
   }
  };
  const windShop=target=>['windhaven_general','windhaven','windvale'].includes(target);

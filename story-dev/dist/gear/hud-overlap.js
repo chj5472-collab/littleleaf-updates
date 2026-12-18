@@ -80,7 +80,7 @@
    target.marked=false;target.mode='';target.lastHit=0;target.boxes.length=0;
   }
  }
- const lowlands=new Set(['village','farm','hill','mushroom','crystal']);
+ const lowlands=new Set(['village','farm','hill','mushroom','crystal','homeYard','fire','ruins','camp','trial','windhaven']);
  function frame(now){
   requestAnimationFrame(frame);
   const map=p&&MAPS[p.map],scene=map?.storyId;

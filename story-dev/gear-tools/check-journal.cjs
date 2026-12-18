@@ -142,6 +142,7 @@ await tapItem('small_mp_potion');await page.waitForSelector('.lsu-use:enabled');
 assert.equal(await run(()=>LeafConsumables.snapshot().counts.small_mp_potion),0);
 assert(await page.isDisabled('.lsu-use'));assert.equal(await run(()=>LeafConsumables.snapshot().counts.return_nearest),1);
 await key('Escape');await page.setViewportSize({width:1280,height:720});
+await run(()=>{const m=MAPS[p.map];window.shopFixture={map:m,id:m.storyId,shops:m.shops}});
 for(const [role,n] of [['weapon',1],['armor',6],['smith',0],['general',7]]){
  const ok=await run(role=>{
   const map=MAPS[p.map];map.storyId='windhaven';
@@ -171,10 +172,59 @@ for(const [role,n] of [['weapon',1],['armor',6],['smith',0],['general',7]]){
   assert.equal(await run(()=>LeafConsumables.snapshot().counts.return_windhaven),2);
  }else{
   assert.equal(await page.locator('.lm-buy').count(),n);
-  const before=await run(()=>p.coins);await click('.lm-buy');assert(await run(()=>p.coins)<before);
+  const before=await run(()=>p.coins);await click('.lm-buy');await click('.lm-trade .lm-confirm');assert(await run(()=>p.coins)<before);
  }
  await key('Escape');
 }
+await run(()=>{const {map,id,shops}=window.shopFixture;map.storyId=id;map.shops=shops;delete window.shopFixture});
+await page.waitForFunction(()=>window.LeafChapterUI&&$('lq-lab'));
+await run(()=>{stage('knife',3);p.story.history={};inventoryTab='장비';openMenu('inventory')});
+await click('#ll-quest-tab');
+assert(await page.isVisible('.lq-empty'));
+await run(()=>{p.story.items=['검은 잎'];refreshInventory()});
+assert.equal(await page.locator('.lq-item').count(),1);
+await run(()=>{
+ p.story.journal={version:1,entries:{},pins:[],muted:[],windhaven:{version:1,index:0,active:null,history:[],
+ items:{mushroom_cap:4,corrupted_mushroom_cap:1,crystal_fragment:3,corrupted_leaf:1,corrupted_leaf_core:1}}};
+ refreshInventory()
+});
+const beforeItems=await run(()=>JSON.stringify([p.story.journal,p.gear,p.coins]));
+assert.equal(await page.locator('.lq-item').count(),5);
+for(const [width,height] of [[1280,720],[390,844],[320,568],[568,320]]){
+ await page.setViewportSize({width,height});await sleep(150);
+ await page.locator('.lq-item').last().dblclick();
+ assert.match(await page.innerText('.lq-detail'),/타락한 수정방울의 잎새/);
+
+ assert(await run(()=>Array.from(document.querySelectorAll('.lq-bag,.lq-detail,.lq-rows,#inventoryDetails .skill-tabs')).every(el=>el.scrollWidth<=el.clientWidth+1)),String(width));
+}
+assert.equal(beforeItems,await run(()=>JSON.stringify([p.story.journal,p.gear,p.coins])));
+await page.setViewportSize({width:1280,height:720});await key('Escape');
+await key('F8');
+for(let i=0;i<7;i++){
+ await page.locator('#lq-lab button').nth(i).click();
+ await page.waitForSelector('dialog.lq-show[open]');
+ await click('.lq-show');assert.equal(await page.locator('.lq-show').count(),0);
+}
+await key('F8');
+assert.equal(await run(()=>LeafChapterUI.region()),'complete');
+assert.deepEqual(await run(()=>{const a=LeafChapterUI.chapter(),b=LeafChapterUI.chapter({end:true});LeafChapterUI.stop();return Promise.all([a,b])}),['replaced','cancelled']);
+
+await run(()=>{const s=MAPS[p.map].spring;p.x=s.x;p.y=s.y;p.hp=10;LeafSprings.arrive();LeafSprings.interact()});
+console.log('spring',await run(()=>[$('toast').innerText,getComputedStyle($('toast')).display]));
+assert.equal(await page.locator('#toast .lq-toast').count(),1);
+await sleep(520);
+await run(()=>{p.mp=1;LeafSprings.interact()});
+assert.match(await page.innerText('#toast'),/모두 회복/);
+assert(await run(()=>LeafSprings.revive()));assert.match(await page.innerText('#toast'),/햇살잎 마을에서 부활/);
+await run(()=>{
+ stage('paths',8);
+ MAPS[p.map].returnLinks=['village'];
+ p.story.consumables={version:1,counts:{return_nearest:1},until:{},visited:{sunleaf:true}};
+ inventoryTab='소비';openMenu('inventory');
+});
+await click('.ll-bag [data-supply=return_nearest]');await click('.lsu-use');
+assert.match(await page.innerText('#toast .lq-toast'),/햇살잎 마을 귀환/);
+await run(()=>msg('other'));assert.equal(await page.locator('.lq-toast').count(),0);
 console.log('errors',errors);assert(!errors.length);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close())

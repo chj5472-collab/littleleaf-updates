@@ -211,3 +211,12 @@ if(window.LeafConsumables){
  const script=document.createElement('script');
  script.src='gear/supplies.js';document.head.append(script);
 }
+
+if(window.LeafQuestItems){
+ const css=document.createElement('link'),script=document.createElement('script');
+ window.LeafChapterReady=Promise.all([css,script].map(tag=>new Promise(resolve=>{
+  tag.onload=()=>resolve(true);tag.onerror=()=>resolve(false);
+ }))).then(ok=>ok.every(Boolean)?window.LeafChapterUI:null);
+ css.rel='stylesheet';css.href='gear/chapter.css';script.src='gear/chapter.js';
+ document.head.append(css,script);
+}

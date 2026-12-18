@@ -179,7 +179,7 @@ test('vertical follow switches the overlapping panel and the interior clears an 
  const {w,p,story,frame,states}=scene(true);
  let t=0,count=0;
  for(const map of w.MAPS){
-  if(!map.highlands)continue;
+  if(!map.highlands||map.height<=720)continue;
   count++;p.map=story.ids[map.storyId];w.WORLD=map.width;
   p.x=story.portalX();p.y=574;story.camera.enter(map);
   frame(t+=200);assert.equal(states()[1],'player',map.storyId);
@@ -188,7 +188,7 @@ test('vertical follow switches the overlapping panel and the interior clears an 
   story.camera.tick(map,0);frame(t+=200);
   assert.deepEqual(states(),['',''],map.storyId);
  }
- assert.equal(count,11);
+ assert.equal(count,6); // FIELD-COMPACT keeps the other outdoor maps at 720px.
  p.y=w.GROUND;story.camera.enter(w.MAPS[p.map]);frame(t+=200);
  assert.equal(states()[1],'player');
  p.map=story.ids.home;frame(t+1,0);assert.deepEqual(states(),[null,null]);
