@@ -1,5 +1,5 @@
 'use strict';
-// Use the registered mushroom terrain and game camera with measured DOM rectangles.
+// Exercise the registered fields and game camera with simulated HUD rectangles.
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
@@ -155,19 +155,41 @@ test('stationary actors do not cause per-frame DOM measurements, writes or offsc
  assert.equal(reads(),n*2);assert.equal(changes.length,2);
 });
 
-test('all fourteen expanded fields project the player once and the interior clears both panels',()=>{
+test('the right exit fades only the rack on all 14 highlands maps, then walking away restores it',()=>{
+ const {w,p,story,frame,states}=scene(true);
+ const expanded=w.MAPS.filter(map=>map.highlands);
+ assert.equal(expanded.length,14);
+ let t=0;
+ for(const map of expanded){
+  p.map=story.ids[map.storyId];w.WORLD=map.width;
+  p.y=w.GROUND;p.vy=0;story.camera.enter(map);
+  // Use the normal right edge and camera follow, without forcing the viewport.
+  p.x=story.portalX();story.camera.tick(map,0);
+  frame(t+=200);
+  const point=story.camera.screen(p.x,p.y);
+  assert.deepEqual([point.x,point.y],[1130,574],map.storyId);
+  assert.deepEqual(states(),[null,'player'],map.storyId);
+  p.x=map.width/2;
+  frame(t+=100);assert.equal(states()[1],'player',map.storyId);
+  frame(t+=30);assert.deepEqual(states(),[null,''],map.storyId);
+ }
+});
+
+test('vertical follow switches the overlapping panel and the interior clears an active fade',()=>{
  const {w,p,story,frame,states}=scene(true);
  let t=0,count=0;
  for(const map of w.MAPS){
   if(!map.highlands)continue;
   count++;p.map=story.ids[map.storyId];w.WORLD=map.width;
-  p.x=map.width-150;p.y=574;story.camera.enter(map);
-  frame(t+=200,map.width-1280);assert.equal(states()[1],'player',map.storyId);
+  p.x=story.portalX();p.y=574;story.camera.enter(map);
+  frame(t+=200);assert.equal(states()[1],'player',map.storyId);
   p.y=180;story.camera.focus(null);
-  frame(t+=200,map.width-1280);assert.deepEqual(states(),['player','']);
-  story.camera.tick(map,0);frame(t+=200,map.width-1280);
+  frame(t+=200);assert.deepEqual(states(),['player','']);
+  story.camera.tick(map,0);frame(t+=200);
   assert.deepEqual(states(),['',''],map.storyId);
  }
  assert.equal(count,14);
- p.map=story.ids.home;frame(t+200,0);assert.deepEqual(states(),[null,null]);
+ p.y=w.GROUND;story.camera.enter(w.MAPS[p.map]);frame(t+=200);
+ assert.equal(states()[1],'player');
+ p.map=story.ids.home;frame(t+1,0);assert.deepEqual(states(),[null,null]);
 });
