@@ -64,6 +64,17 @@ window.LeafForge=(()=>{
    if(!ticket.reason)pending={ticket,row:item.row};
    return ticket;
   }
+  // Only inspect a detached loadout. The real quote stays valid and no roll is drawn.
+  function projection(ticket){
+   if(!active()||!ticket||ticket.slot!==slot||typeof StoryLedger==='undefined')return null;
+   const e=entries(player).find(x=>x.row.uid===ticket.uid);
+   if(!e||e.locked||e.level!==ticket.level||e.row.itemId!==ticket.itemId)return null;
+   const inspect=level=>StoryLedger.inspect({gear:{...gear,
+    equipped:{...gear.equipped,[e.part]:e.row.uid},
+    inventory:gear.inventory.map(r=>r===e.row?{...r,enhance:level}:r)}},slot);
+   const key=types[e.part].key,before=inspect(e.level),after=inspect(e.level+1);
+   return before&&after?{before:before[key],after:after[key]}:null;
+  }
   function attempt(ticket){
    if(!pending||pending.ticket!==ticket)return null;
    const {row}=pending;
@@ -81,7 +92,7 @@ window.LeafForge=(()=>{
    return Object.freeze({uid:row.uid,itemId:row.itemId,slot,success,cost:ticket.cost,
     before:ticket.level,level:ticket.level+Number(success),coins:player.coins});
   }
-  return Object.freeze({list,quote,attempt,close(){closed=true;pending=null},
+  return Object.freeze({list,quote,projection,attempt,close(){closed=true;pending=null},
    get coins(){return valid(player.coins)?player.coins:0}});
  }
  // Copy only data relevant to the rehearsal. No live row, options, story or wallet is shared.

@@ -62,7 +62,8 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
    const before=values(worn,slot,player),after=values(removal?others:[...others,target],slot,player);
    for(const [key,label,unit] of stats){
     const n=diff(after[key],before[key]);
-    if(n)changes.push(change(label,n,unit?'%p':''));
+    if(n)changes.push({...change(label,n,unit?'%p':''),
+     range:diff(before[key],0)+(unit?'%':'')+' → '+diff(after[key],0)+(unit?'%':'')});
    }
   }
   const count=bag.filter(x=>x.i===i).length;
@@ -74,7 +75,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   const stage=level||enhancements.has(part)?'강화 +'+level:
    stats.some(([key])=>value[key])?'옵션 적용':'외형 · 도감용';
   const detail=summary(value),option=window.LeafOptions.describe(target.row?.options);
-  return {title:items[i].name,tag,stage,detail,option,source:source(i),equipped,changes,note,removal,
+  return {title:items[i].name,tag,stage,detail,option,source:source(i),equipped,changes,note,removal,gearTotals:true,
    meta:'보유 '+count+'개 · 도감 '+(book.has(ids[i])?'등록':'미등록'),
    icon:()=>glyph(i),tier:Math.floor(i/7)};
  }
@@ -85,7 +86,8 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   if(!worn&&(current||armor)){
    for(const [key,label,unit] of keys){
     const n=diff(item[key]||0,current?.[key]||0);
-    if(n)changes.push(change(label,n,unit,key==='interval'));
+    if(n)changes.push({...change(label,n,unit,key==='interval'),
+     range:(current?.[key]||0)+unit+' → '+(item[key]||0)+unit});
    }
   }
   return {tag:armor?'직업 상의':'직업 무기',equipped:worn?'현재 착용 중':
@@ -98,8 +100,12 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   if(info.note)block.append(el('span','ll-equal',info.note));
   if(info.changes.length){
    const row=el('div','ll-deltas');
-   row.append(el('span','',info.removal?'해제 시':'교체 시'));
-   for(const {trend,text} of info.changes)row.append(el('strong','ll-'+trend,text));
+   row.append(el('span','ll-change-label',(info.removal?'해제 시':'교체 시')+(info.gearTotals?' · 도감 제외':'')));
+   for(const {trend,text,range} of info.changes){
+    const line=el('div','ll-change-row');
+    line.append(el('strong','ll-'+trend,text),el('span','ll-range',range));
+    row.append(line);
+   }
    block.append(row);
   }
   return block;

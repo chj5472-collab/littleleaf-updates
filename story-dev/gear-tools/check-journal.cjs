@@ -116,7 +116,20 @@ for(const [role,n] of [['weapon',1],['armor',6],['smith',0],['general',7]]){
  },role);
  assert(ok,role);
  console.log('open',role);
- if(role==='smith')assert(await page.isVisible('.lf-forge'));
+ if(role==='smith'){
+  assert(await page.isVisible('.lf-projection'));
+  const before=await run(()=>JSON.stringify([p.gear,p.coins]));
+  for(const [width,height] of [[1280,720],[390,844],[568,320],[320,568]]){
+   await page.setViewportSize({width,height});
+   await page.locator('.lf-projection').scrollIntoViewIfNeeded();
+   assert(await run(()=>['.lf-projection','.lf-quote','.lf-power'].every(sel=>{
+    const el=document.querySelector(sel),r=el.getBoundingClientRect();
+    return el.scrollWidth<=el.clientWidth+1&&r.left>=0&&r.right<=innerWidth+1;
+   })),String(width));
+  }
+  await page.setViewportSize({width:1280,height:720});
+  assert.equal(await run(()=>JSON.stringify([p.gear,p.coins])),before);
+ }
  else if(role==='general'){
   assert.equal(await page.locator('.lsu-stock [data-item]').count(),n);
   await click('[data-item=return_windhaven]');await click('.lsu-cart>.ll-button');

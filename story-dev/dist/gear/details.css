@@ -55,3 +55,15 @@
  .ll-gear-tip .ll-diff{padding:4px 7px}
  .ll-tip-source,.ll-tip-help,.ll-tip-effect,.ll-gear-tip .ll-diff{margin-top:4px}
 }
+.ll-diff .ll-deltas{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;font-variant-numeric:tabular-nums}
+.ll-change-label{font-size:12px;font-weight:700}
+.ll-change-row{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;justify-content:space-between;border-top:1px solid #a488563f;padding-top:2px}
+.ll-change-row .ll-range{white-space:nowrap;margin-left:auto;font-weight:700}
+.ll-gear-tip .ll-range{color:#fff9e7}
+.ll-gear-tip .ll-change-label{color:#ffe19a}
+.ll-gear-tip .ll-tip-meta,.ll-gear-tip .ll-tip-type{color:#deefdd}
+.ll-gear-tip .ll-tip-source{color:#ffedc3}
+@media(min-height:560px){
+ .ll-gear-tip{width:340px}
+ .ll-gear-tip :is(.ll-tip-help,.ll-tip-source,.ll-tip-type,.ll-tip-meta){font-size:13px}
+}

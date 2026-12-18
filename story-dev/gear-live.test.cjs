@@ -782,6 +782,7 @@ test('hover and focus compare two owned copies by UID, independent of field fitt
  assert.match(tip.querySelector('.ll-tip-meta').textContent,/보유 2개/);
  assert.equal(tip.querySelector('.ll-tip-effect').textContent,'공격력 +9');
  assert.match(tip.querySelector('.ll-current').textContent,/무쇠 단검/);
+ assert.deepEqual(tip.querySelectorAll('.ll-range').map(n=>n.textContent),['5 → 9','2% → 0%']);
  assert.equal(tip.querySelector('.ll-up').textContent,'공격력 +4');
  assert.equal(tip.querySelector('.ll-down').textContent,'보행 속도 −2%p');
  b.onblur();assert(!popup(body));assert.equal(c.mask,16385);
@@ -1410,4 +1411,25 @@ test('Windhaven counters require host approval and keep their stock and forge se
   function offersMatch(){return forging?!quotes.length:quotes.every(id=>(ids.indexOf(id)%7===0)===(target==='windhaven_weapon'))}
   click(dialog,'닫기');assert(!forging);assert.equal(closed,1);
  }
+});
+
+test('forge preview respects caps, alternate equipment, saved options and the open ticket',()=>{
+ const {c,dialog,click,run}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ const a=m.receive('traveler_boots'),b=m.receive('iron_dagger');
+ a.options=[{walkPct:9}];b.options=[{attackFlat:2}];m.equip(a.uid);
+ const original=JSON.stringify(c.p);
+ c.ACTIONS.talk();click(dialog,'장비 강화');
+ assert.equal(dialog.querySelector('.lf-range').textContent,'+10% → +10%');
+ assert.match(dialog.querySelector('.lf-gain').textContent,/상한/);
+ assert.match(dialog.querySelector('.lf-after').textContent,/117/);
+ let warning='';c.confirm=s=>{warning=s;return false};click(dialog,'+1 강화하기');
+ assert.match(warning,/상한/);
+ dialog.querySelectorAll('.lf-piece')[1].onclick();
+ assert.match(dialog.querySelector('.lf-scope').textContent,/가정/);
+ assert.equal(dialog.querySelector('.lf-range').textContent,'+6 → +7');
+ assert.equal(JSON.stringify(c.p),original);
+ c.confirm=()=>true;click(dialog,'+1 강화하기');c.finishHit();
+ assert.equal(c.p.coins,119);assert.equal(run('StoryLedger.inspect(p,0).attackFlat'),0);
+ assert.equal(dialog.querySelector('.lf-range').textContent,'+7 → +8');
 });

@@ -51,11 +51,13 @@ window.LeafForgeScreen=(()=>{
   const steps=el('div','lf-steps'),power=el('div','lf-power'),cost=el('strong','lf-cost'),chance=el('strong','lf-chance');
   const quote=el('div','lf-quote'),message=el('p','lf-result');
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
-  quote.append(cost,chance);
+  const projection=el('div','lf-projection'),balanceAfter=el('span','lf-after');
+  quote.append(cost,chance,balanceAfter);
   const run=button('lf-run','강화 연습',event=>{
    if(!active()||busy||run.disabled||!ticket||event?.detail>1)return;
    if(connected&&!window.confirm(items[ticket.index].name+' +'+ticket.level+' → +'+(ticket.level+1)+
-    (ticket.worn?' (착용 중)':'')+'\n성공 확률 '+ticket.chance+'% · 비용 '+ticket.cost+' 코인'+
+    (ticket.worn?' (착용 중)':'')+
+    (!projection.hidden&&projection.dataset.capped==='true'?'\n현재 조합은 상한에 도달해 성공해도 추가 증가가 없어요.':'')+'\n성공 확률 '+ticket.chance+'% · 비용 '+ticket.cost+' 코인'+
     '\n잔액 '+ticket.coins+' → '+(ticket.coins-ticket.cost)+' 코인'+
     (ticket.chance<100?'\n실패해도 비용은 소모되며 단계는 유지돼요.':'')+'\n강화할까요?'))return;
    if(!active())return;
@@ -70,7 +72,7 @@ window.LeafForgeScreen=(()=>{
     if(active())lock();
    },620);
   });
-  desk.append(top,stage,steps,power,quote,run,message);
+  desk.append(top,stage,steps,power,projection,quote,run,message);
   const note=el('p','lf-note',connected?'실패하면 코인만 소모돼요. 장비와 단계는 유지돼요.':lab?'시험용 장비와 200코인으로 연습해요. 실제 캐릭터에는 반영되지 않아요.':
    '강화 연습 중 · 실제 장비와 코인은 그대로예요. 거래로 돌아가면 연습 기록이 사라져요.');
   box.append(rack,desk,note);root.replaceChildren(box);
@@ -122,8 +124,9 @@ window.LeafForgeScreen=(()=>{
     star.dataset.on=String(i<=(ticket?.level||0));steps.append(star);
    }
    message.dataset.outcome=result?(result.success?'success':'miss'):'';
+   projection.replaceChildren();projection.hidden=true;balanceAfter.textContent='';
    if(!ticket){
-    title.textContent='던컨의 모루';tag.textContent='';
+    title.textContent='대장간';tag.textContent='';
     power.textContent='강화할 장비를 선택하세요.';cost.textContent='';chance.textContent='';
     run.textContent='장비 없음';message.textContent='F8 강화 연습에서는 모든 품목을 확인할 수 있어요.';
     lock();return;
@@ -133,8 +136,21 @@ window.LeafForgeScreen=(()=>{
    tag.textContent=grades[q.tier]+' · '+label;
    center.append(icon(q.index));
    const canTry=!q.reason||q.reason==='funds',suffix=q.stat==='attackFlat'?'':'%';
-   power.textContent=q.value===null?'강화 대상에서 제외':labels[q.stat]+' +'+q.value+suffix+
+   power.textContent=q.value===null?'강화 대상에서 제외':'장비 기본 효과 · '+labels[q.stat]+' +'+q.value+suffix+
     (canTry?'   →   +'+(q.value+1)+suffix:'');
+   if(canTry){
+    const totals=connected?session.projection?.(q):null;
+    if(totals){
+     const gain=Math.round((totals.after-totals.before)*1000)/1000;
+     const name=q.stat==='attackFlat'?'고정 공격력':q.stat==='attackPct'?'공격력 증가율':'보행 속도 증가율';
+     const line=el('div','lf-change');
+     line.append(el('span','',name),el('strong','lf-range','+'+totals.before+suffix+' → +'+totals.after+suffix));
+     projection.append(el('div','lf-scope',(q.worn?'착용 중':'이 장비 착용 가정')+' · 강화 성공 시 합계'),
+      line,el('strong','lf-gain',gain?'실제 증가 +'+gain+(suffix?'%p':''):'상한 도달 · 추가 증가 없음'));
+     projection.dataset.capped=String(!gain);projection.hidden=false;
+    }
+    if(q.coins>=q.cost)balanceAfter.textContent='시도 후 잔액 '+(q.coins-q.cost).toLocaleString('ko-KR')+' 코인';
+   }
    cost.textContent=canTry?'비용  '+q.cost+' 코인':'';
    chance.textContent=canTry?'성공 확률  '+q.chance+'%':'';
    run.textContent=canTry?'+'+(q.level+1)+(connected?' 강화하기':' 강화 연습'):q.reason==='max'?'최고 단계':'강화 불가';

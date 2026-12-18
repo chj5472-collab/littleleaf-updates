@@ -156,3 +156,18 @@ body.lf-lab{
  .ll-shop .lf-grid button.lf-piece{min-height:32px}
 }
 @media (max-height:520px) and (min-width:661px){.ll-shop .lf-grid{max-height:172px}}
+.lf-forge .lf-projection:not([hidden]){
+ display:grid;gap:3px;background:linear-gradient(125deg,#204f3a,#102f29);color:#ffefc5;
+ padding:7px 12px;border-radius:7px;border:1px solid #86632d;box-shadow:inset 0 0 0 1px #e6ba6b85;
+ font-variant-numeric:tabular-nums;font-size:14px
+}
+.lf-forge .lf-scope{font-size:12px;color:#ffe29e}
+.lf-forge .lf-change{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 7px}
+.lf-forge .lf-range{color:#fff9e6;font-size:16px;white-space:nowrap}
+.lf-forge .lf-gain{color:#abf7b5;font-size:13px}
+.lf-forge [data-capped=true] .lf-gain{color:#ffc3a4}
+.lf-forge .lf-after:not(:empty){flex-basis:100%;color:#493016;border-top:1px solid #bb915d77;padding-top:3px;font-size:13px}
+.lf-forge .lf-after:empty{display:none}
+.lf-forge .lf-desk:has(.lf-projection:not([hidden])){gap:6px}
+.lf-forge .lf-desk:has(.lf-projection:not([hidden])) .lf-stage{align-self:center;width:min(100%,288px)}
+.lf-forge .lf-power{font-size:15px}
