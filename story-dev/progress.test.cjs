@@ -68,10 +68,11 @@ test('guide distinguishes a house door from the F8 return point',()=>{
  c.p.x-=140;assert.deepEqual(frame(),['→','엘리나의 집 입구로 이동']);
  c.loadMap(c.s.ids.home);c.p.x=c.s.marker();assert.deepEqual(frame(),['Space','엘리나와 대화']);
 });
-test('guide ignores practice monsters and explains which attack counts',()=>{
+test('hunting guide stops after learning rock while wrong attacks retain their feedback',()=>{
  const c=game(),frame=tutorial(c);c.s.jump('stone');c.s.accept();c.p.skills.rock=1;
  c.s.summon(c.p.x+1);c.mobs=c.mobs.filter(m=>m.source==='debug');assert.equal(frame(),null);
- c.s.summon(725,false,'story');assert.deepEqual(frame(),['Z','돌 던지기로 처치']);
+ c.s.summon(725,false,'story');assert.equal(frame(),null);
+ c.p.skills.rock=0;assert.match(frame()[1],/돌 던지기/);c.p.skills.rock=1;
  const hints=[];c.msg=x=>hints.push(x);c.s.killed(c.mobs.at(-1),'basic');
  assert.equal(c.p.story.count,0);assert.match(hints.at(-1),/돌 던지기/);
  c.s.jump('grass');c.s.accept();c.s.killed(c.mobs[0],'rock');assert.match(hints.at(-1),/기본 공격/);
@@ -410,15 +411,17 @@ test('grove accepts any flower without prescribing a route, even after reloading
  assert.equal(p.story.count,5,JSON.stringify([p.x,p.y,frame()]));
  assert.deepEqual(frame(),['S','1층 냇가로 내려가기']);
 });
-test('a last monster overhead prompts movement first, then jumping and combat',()=>{
+test('route stops on arrival, even for the last monster overhead, then resumes for the report',()=>{
  const c=game(),s=c.s,frame=tutorial(c);
- Object.assign(c.bindings,{jump:'W',right:'D'});
- s.jump('drill');s.accept();
- const m={source:'story',storyMob:true,alive:true,x:1080,y:164,base:164};
- c.mobs=[m];c.p.x=220;
- assert.deepEqual(frame(),['D','점프할 자리로 이동']);
- c.p.x=790;assert.equal(frame()[0],'W');
- c.p.x=1080;c.p.y=164;assert.equal(frame()[0],'X');
+ s.jump('drill');c.loadMap(s.ids.wind);
+ assert.match(frame()[1],/레온의 수련장 입구/);
+ c.loadMap(s.ids.training);assert.match(frame()[1],/레온과 대화/);s.accept(true);
+ c.mobs=[{source:'story',storyMob:true,alive:true,x:1080,y:164,base:164}];
+ c.p.story.count=39;c.guide.anchor=null;
+ for(const x of [220,790,1080]){c.p.x=x;assert.equal(frame(),null)}
+ c.p.y=164;assert.equal(frame(),null);assert.equal(c.guide.anchor,null);
+ c.reload();assert.equal(frame(),null);
+ c.p.y=574;c.p.story.count=40;assert.match(frame()[1],/레온에게 보고/);
 });
 
 test('hunt receipts follow the actual kill and omit the old central reward toast',()=>{
@@ -497,23 +500,16 @@ test('new adventurer begins empty, discovers attacks on learning, and keeps cust
  c.LeafHotbar.learn('rock');assert.equal(c.bindings.rock,'KeyZ');
 });
 
-test('upper hunting platforms move the guide below the hero and restore it without flicker',()=>{
- for(const id of ['drill','hunt','watch']){
+test('hunt, training and codex visits never track an individual enemy or a jump',()=>{
+ for(const id of ['grass','rage','patrol','skill','drill','hunt','watch','test','boss']){
   const c=game(),s=c.s,frame=tutorial(c);
-  s.jump(id);s.accept(true);
-  const ledges=c.MAPS[c.p.map].platforms.filter(b=>b.y<260);
-  assert.equal(ledges.length,id==='drill'?1:2);
-  function at(y,top){
-   c.p.y=y;
-   c.mobs=[{source:'story',storyMob:true,alive:true,x:c.p.x,y,base:y}];
-   assert.equal(frame()[0],'X');
-   assert.equal(c.guide.panel.style.top,top);
+  s.jump(id);s.accept(true);c.p.skills.rock=1;
+  for(const y of [574,164,260,319,320,574]){
+   c.p.y=y;c.mobs=[{source:'story',storyMob:true,alive:true,x:c.p.x,y,base:y}];
+   assert.equal(frame(),null,id);assert.equal(c.guide.anchor,undefined);
   }
-  for(const ledge of ledges){
-   c.p.x=ledge.x+ledge.w/2;
-   at(260,'');at(ledge.y,'64%');at(260,'64%');at(319,'64%');at(320,'');at(574,'');
-  }
-  at(164,'64%');
-  s.jump('patrol');s.accept(true);at(164,'');
+  c.p.story.status='training';c.p.story.count=s.current().total;assert.equal(frame(),null);
+  c.p.story.huntTrip='trip';c.mobs[0].source='revisit';assert.equal(frame(),null);
+  c.mobs=[];assert.match(frame()[1],/야영지/);
  }
 });

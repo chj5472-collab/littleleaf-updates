@@ -19,11 +19,6 @@ const StoryTutorial=(()=>{
   if(!enabled)panel.hidden=true;
   return enabled;
  }
- function nearest(source){
-  let best;
-  for(const m of mobs)if(m.storyMob&&m.source===source&&m.alive&&(!best||Math.hypot(m.x-p.x,2*(m.y-p.y))<Math.hypot(best.x-p.x,2*(best.y-p.y))))best=m;
-  return best;
- }
  // Route between actual one-way ledges, with margin for ordinary jumps
  // (launch 650, gravity 1550, walking speed 260). Rebuild only on map change.
  let layout;
@@ -72,10 +67,8 @@ const StoryTutorial=(()=>{
   if(!q||!Story.here())return;
   if(StoryPrologue.outside()&&a.prologue==='walk'&&p.x<StoryPrologue.doorX()-140&&(!bindings.right||bindings.right==='ArrowRight'))
    return ['move','방향키로 움직이세요.',StoryPrologue.doorX(),GROUND-212,'',true];
-  if(a.huntTrip){
-   const m=nearest('revisit');
-   if(m)return floorRoute(m.x,m.base,'도감 사냥')||['basic',(Story.monsters[m.monsterId]||'몬스터')+' 사냥 · 왼쪽 포탈로 복귀',m.x,m.y-138];
-  }
+  // Revisit keeps its return portal. Prompt for it only after the hunt.
+  if(a.huntTrip&&mobs.some(m=>m.source==='revisit'&&m.alive))return;
   const exit=Story.exit();
   if(exit!=null){
    const goal=StoryPrologue.doorX(),dest=MAPS[exit].name;
@@ -95,6 +88,7 @@ const StoryTutorial=(()=>{
    const label=Story.soloLabel()||(a.status==='ready'?who+particle+' 대화':who+'에게 보고');
    return [near?'talk':marker>p.x?'right':'left',label,near?null:marker,GROUND-230]
   }
+  if(a.status==='training'||q.goal==='돌'||q.goal==='처치')return;
   const target=Story.target();
   if(target){
    const [x,y]=target,dx=x-p.x,high=p.y-y>64,near=Math.abs(dx)<95&&(q.id==='flower'?Math.abs(p.y-y)<=1&&Math.abs(p.vy||0)<=1:Math.abs(p.y-y)<64);
@@ -106,16 +100,6 @@ const StoryTutorial=(()=>{
    return [near?'talk':dx>=0?'right':'left',near?verb:q.goal+' 근처로 이동',near?null:x,y-109,progress]
   }
   if(q.goal==='물약')return ['potion','물약 마시기',null,null,progress];
-  if(q.goal==='돌'||q.goal==='처치'){
-   const target=nearest('story');
-   if(!target)return;
-   const route=floorRoute(target.x,target.base,a.status==='training'?'수련 중':progress);
-   if(route)return route;
-   if(a.status==='training')return ['basic',Story.trainingHint(),target.x,target.y-138];
-   const rock=q.goal==='돌';
-   const label=rock?'돌 던지기로 처치':q.id==='grass'?'기본 공격으로 마무리':Story.objective(q);
-   return [rock?'rock':'basic',label,target.x,target.y-138,progress]
-  }
  }
  function arrow(x,y,portal){
   const left=Math.floor(cam/2)*2;

@@ -103,7 +103,17 @@ test('aspect fit centers letterboxing and ignores slots outside the actual world
  events.scroll();frame(310);assert.deepEqual(states(),['','player']);
  world.area=rect(0,0,0,0);events.resize();frame(320);assert.deepEqual(states(),['','']);
 });
-test('no opacity changes outside live mushroom play, including pause, menu, dialogue, F8 and map handoff',()=>{
+test('crystal hunt keeps upper slimes and the cave entrance visible',()=>{
+ const {w,p,story,frame,states}=scene();
+ p.map=story.ids.crystal;w.WORLD=w.MAPS[p.map].width;
+ Object.assign(p,{x:1800,y:574,level:9,story:{id:'test',status:'active',count:0,place:'crystal',items:[]}});
+ const gem={x:1690,y:260,alive:true,walking:true,monsterId:'crystal_slime'};
+ w.mobs=[gem];frame(0);assert.deepEqual(states(),['monster','player']);
+ p.x=400;gem.x=1079;gem.y=164;frame(160);assert.deepEqual(states(),['monster','']);
+ gem.alive=false;frame(300);assert.deepEqual(states(),['','']);
+ p.map=story.ids.cave;frame(500);assert.deepEqual(states(),[null,null]);
+});
+test('no opacity changes outside live hunting fields, including pause, menu, dialogue, F8 and map handoff',()=>{
  const {w,p,story,states,frame,events,observed}=scene();
  p.x=2220;const map=p.map;
  for(const [target,key,v] of [[w,'menuOpen','skills'],[w,'started',false],[w,'leafLoading',true],[story,'paused',true],

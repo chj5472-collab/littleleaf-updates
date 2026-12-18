@@ -1,0 +1,225 @@
+/* Keep native field anchors, the local map canvas and details/summary controls. */
+#game .location .la-open,.la-task[hidden],#leaf-atlas [hidden]{display:none!important}
+#game .location .la-open{cursor:pointer}
+#game .location #localMap{cursor:pointer;pointer-events:auto}
+#game .location:has(.la-open){pointer-events:auto}
+.leaf-parchment #game .location,.leaf-parchment #game #questPanel{
+ --la-frame:inset 0 0 0 1px #ffdc8c,inset 0 0 0 3px #74401c,0 2px 0 #2b180f,0 3px 8px #170e0e61;
+ box-sizing:border-box;height:auto;color:#fff2c7;background:var(--ll-timber);
+ border:2px solid #402513;border-radius:8px;padding:4px;box-shadow:var(--la-frame);
+ text-shadow:none;text-align:left;font:700 13px/1.42 'Malgun Gothic',system-ui,sans-serif
+}
+.leaf-parchment #game .location{width:clamp(232px,20vw,292px);pointer-events:auto}
+.leaf-parchment #game .location .map-heading{
+ display:block;height:auto;margin:0;padding:0;background:none;border:0;min-width:0
+}
+.leaf-parchment #game .location .map-heading>small,
+.leaf-parchment #game .location #mapName{display:none}
+.leaf-parchment #game .location .la-open{
+ display:flex!important;position:static;box-sizing:border-box;width:100%;margin:0;padding:4px 6px 4px 8px;
+ border:0;border-bottom:1px solid #ae8445;border-radius:3px 3px 0 0;height:auto;min-height:26px;
+ align-items:center;justify-content:space-between;gap:4px;color:#fff2c7;
+ background:linear-gradient(#2e6149,#14382d);text-shadow:0 1px #11261a;pointer-events:auto;
+ font:inherit;line-height:1.3;transform:none
+}
+.leaf-parchment #game .location .la-open:hover{background:#36674b}
+.leaf-parchment #game .location .la-open small{
+ display:block;flex:none;padding:1px 3px;margin-right:2px;border-radius:3px;background:#112c24;
+ font:bold 10px/1.3 Arial,sans-serif;color:#d7ed9c;white-space:nowrap
+}
+.leaf-parchment #game .location .la-open small:empty{display:none}
+@media(max-width:1120px),(max-height:540px){
+ .leaf-parchment #game .location .la-open small{display:none}
+}
+.leaf-parchment #game .location .la-open strong{
+ flex:1;min-width:0;text-align:left;color:inherit;font:inherit;white-space:nowrap;text-overflow:ellipsis;overflow:hidden
+}
+.leaf-parchment #game .location .la-open span{color:#ffdb87;font-size:11px;white-space:nowrap}
+.leaf-parchment #game .location .la-open kbd{
+ position:static;display:inline-block;padding:1px 3px;border-radius:3px;background:#ffe4a6;color:#3f2815;
+ text-shadow:none;border:0;box-shadow:0 1px #593615;font:900 10px/1.2 Arial
+}
+#game .la-open kbd[hidden]{display:none!important}
+.leaf-parchment #game .location #localMap{
+ display:block;width:100%;height:auto;aspect-ratio:360/88;margin:0;border:0;border-radius:0 0 4px 4px;
+ background:linear-gradient(#152f29,#224539);box-shadow:inset 0 2px 6px #111e1980
+}
+.leaf-parchment #game #questPanel{width:clamp(255px,23vw,338px);overflow:visible}
+.leaf-parchment #game #questPanel>summary{
+ list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;height:auto;min-height:29px;
+ padding:5px 8px;margin:0;box-sizing:border-box;border:0;border-radius:4px;
+ background:linear-gradient(#2d5b40,#103527);color:#fff2bf;font:inherit;text-shadow:0 1px #152414
+}
+.leaf-parchment #game #questPanel>summary::-webkit-details-marker{display:none}
+.leaf-parchment #game #questPanel>summary:before{
+ content:"";display:block;width:11px;height:14px;flex:none;margin:0;transform:rotate(10deg);
+ border-radius:2px 2px 6px 0;background:linear-gradient(50deg,#b4d960 48%,#ffe48a 50%,#6c9c38 57%);
+ box-shadow:0 0 0 1px #63451e
+}
+.leaf-parchment #game #questPanel>summary:after{
+ content:"";position:static;display:block;flex:none;width:5px;height:5px;margin:0 2px 3px;
+ margin-left:4px;border:solid #ffda8c;border-width:0 2px 2px 0;background:none;transform:rotate(45deg)
+}
+.leaf-parchment #game #questPanel[open]>summary:after{transform:rotate(225deg);margin:3px 2px 0 4px}
+.leaf-parchment #game #questPanel #questTitle{
+ margin-left:3px;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit;font:inherit;text-align:left
+}
+.leaf-parchment #game #questPanel #count{
+ flex:none;position:static;color:#ffdf8b;font:800 11px/1.4 'Malgun Gothic',sans-serif;
+ font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.leaf-parchment #game #questPanel .quest-paper{
+ background:linear-gradient(115deg,#fbebbd,#f4d99e);border:0;border-top:1px solid #d6a456;
+ box-shadow:inset 0 0 10px #a764242e;color:#442910;padding:8px 10px 9px;margin:0;border-radius:0 0 4px 4px
+}
+.leaf-parchment #game #questPanel .quest-paper:before,.leaf-parchment #game #questPanel #questTitle:before,
+.leaf-parchment #game #questPanel #count:after{display:none}
+.leaf-parchment #game #questPanel #questText{
+ padding:0;margin:0;font:700 13px/1.45 'Malgun Gothic',system-ui,sans-serif;color:#402813;
+ white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere
+}
+#game #questPanel .la-task{display:none}
+.leaf-parchment #game #questPanel.la-hunt .la-task{display:block}
+.leaf-parchment #game #questPanel.la-hunt #questText,.leaf-parchment #game #questPanel.la-hunt #questProgress{display:none}
+#game #questPanel .la-task div{display:flex;align-items:center;gap:5px;justify-content:space-between}
+#game #questPanel .la-task strong{word-break:keep-all;font:inherit}
+#game #questPanel .la-task b{
+ background:#214838;color:#fff4bd;padding:1px 6px;border-radius:4px;white-space:nowrap;
+ font:800 12px/1.55 Arial,sans-serif;font-variant-numeric:tabular-nums
+}
+.leaf-parchment #game #questPanel progress{
+ display:block;width:100%;height:7px;margin:7px 0 0;-webkit-appearance:none;appearance:none;
+ box-sizing:border-box;border-radius:4px;overflow:hidden;border:1px solid #885731;accent-color:#588937
+}
+.leaf-parchment #game #questPanel progress::-webkit-progress-bar{background:#533821}
+.leaf-parchment #game #questPanel progress::-webkit-progress-value{background:linear-gradient(#c7e77f,#6ba338 60%,#528334)}
+@media(max-width:900px),(max-height:540px){
+ .leaf-parchment #game .location{width:min(32vw,196px)}
+ .leaf-parchment #game #questPanel{width:min(39vw,235px)}
+ .leaf-parchment #game .location,.leaf-parchment #game #questPanel,.leaf-parchment #game #questPanel #questText{font-size:11px}
+ .leaf-parchment #game #questPanel .quest-paper{padding:5px 7px}
+ .leaf-parchment #game #questPanel>summary{padding:3px 5px;gap:4px;min-height:24px}
+ .leaf-parchment #game #questPanel #count{font-size:10px}
+ .leaf-parchment #game .location .la-open span{font-size:10px}
+}
+@media(max-width:600px){
+ .leaf-parchment #game .location{width:43vw}
+ .leaf-parchment #game #questPanel{width:49vw}
+ .leaf-parchment #game .location .la-open span{font-size:0}
+ .leaf-parchment #game .location .la-open span:before{content:"지도";font-size:10px}
+ .leaf-parchment #game .location .la-open kbd{display:none}
+ .leaf-parchment #game #questPanel>summary:before{display:none}
+}
+
+/* Map window. The parchment legend stays clear of the interactive chart. */
+#leaf-atlas{
+ width:min(1080px,95vw,157vh);max-width:96vw;max-height:94vh;box-sizing:border-box;
+ margin:auto;position:fixed;inset:0;border:3px solid #462717;border-radius:12px;
+ padding:6px;background:repeating-linear-gradient(176deg,#58270133 0 2px,transparent 2px 7px),linear-gradient(#b87739,#552a18);
+ box-shadow:inset 0 0 0 2px #f6cc79,0 0 0 1px #e2b468,0 20px 60px #0c1209b0;
+ color:#ffedbd;font:700 14px/1.45 'Malgun Gothic',system-ui,sans-serif;text-shadow:none;
+ text-align:left;overflow:auto;overscroll-behavior:contain
+}
+#leaf-atlas:not([open]){display:none}
+#leaf-atlas::backdrop{background:#071715ad}
+#leaf-atlas *{box-sizing:border-box}
+#leaf-atlas header,#leaf-atlas footer{
+ display:flex;align-items:center;padding:9px 16px;
+ background:linear-gradient(110deg,#214d38,#10382e 66%,#184733);border-radius:6px 6px 0 0;
+ border-bottom:2px solid #d59d54;color:#ffedbb
+}
+#leaf-atlas footer{border:0;border-top:2px solid #d59d54;border-radius:0 0 6px 6px;font-size:13px}
+#leaf-atlas h2,#leaf-atlas h3{font:900 21px/1.3 'Malgun Gothic',system-ui,sans-serif;color:inherit;margin:0}
+#leaf-atlas header h2{margin-right:12px}
+#leaf-atlas header .la-title{padding-left:12px;border-left:1px solid #d9b57791}
+#leaf-atlas footer span{margin-left:10px}
+#leaf-atlas h2:before{content:"";display:inline-block;background:linear-gradient(60deg,#88b244 48%,#f8e99e 50%,#acde56 55%);width:15px;height:19px;border-radius:80% 0;transform:rotate(15deg);margin-right:10px}
+#leaf-atlas button,#leaf-atlas select{
+ appearance:auto;position:static;cursor:pointer;display:block;min-width:0;width:auto;min-height:0;height:auto;margin:0;
+ border:1px solid #cb9b54;border-radius:5px;background:#132e25;color:#fff1bd;
+ font:inherit;text-shadow:none;line-height:1.4;padding:5px 10px;box-shadow:inset 0 1px #ffffff30;transform:none
+}
+#leaf-atlas button:hover,#leaf-atlas button:focus-visible,#leaf-atlas select:focus-visible{outline:2px solid #fff09e;outline-offset:1px}
+#leaf-atlas .la-close{margin-left:auto;width:34px;height:34px;font:800 24px/1 Arial;padding:0;background:#63351e}
+#leaf-atlas .la-title{color:#bdd88e;font-size:15px}
+#leaf-atlas footer small{margin-left:auto;font-size:12px;color:#f3dfa9}
+#leaf-atlas .la-body{display:grid;grid-template-columns:minmax(0,1fr) 24%;align-items:center;background:#14382f}
+#leaf-atlas .la-body>section{min-width:0;width:100%}
+#leaf-atlas .la-map{width:100%;height:0;padding-bottom:57.5%;position:relative;isolation:isolate}
+#leaf-atlas .la-map>svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#leaf-atlas .la-pin{
+ position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);padding:0;
+ width:clamp(31px,3.25vw,43px);height:clamp(31px,3.25vw,43px);border-radius:50%;
+ border:2px solid #472814;color:#fff1b4;background:radial-gradient(at 35% 24%,#468053,#163528);
+ box-shadow:inset 0 0 0 2px #edc87a,0 3px 0 #342414,0 5px 6px #4530136b
+}
+#leaf-atlas .la-pin svg{width:59%;height:59%;display:block}
+#leaf-atlas .la-pin span{
+ position:absolute;pointer-events:auto;top:calc(100% + 5px);left:50%;transform:translateX(-50%);
+ font:800 clamp(10px,1.06vw,13px)/1.45 'Malgun Gothic',system-ui,sans-serif;color:#fff3c6;
+ white-space:nowrap;letter-spacing:-.025em;padding:2px 6px;background:#2e2219ed;
+ border-radius:5px;box-shadow:0 1px #7f6338
+}
+#leaf-atlas .la-here{background:#aa4525;color:#fffbe1;box-shadow:inset 0 0 0 2px #ffe6a1,0 0 0 4px #ffeb8c,0 4px 8px 3px #7643198f}
+#leaf-atlas .la-here:before{
+ content:"";position:absolute;bottom:calc(100% + 5px);border:7px solid transparent;border-top:10px solid #b93c1d
+}
+#leaf-atlas .la-here span{background:#81381b;color:#fff6a9}
+#leaf-atlas .la-pin[aria-pressed=true]{
+ z-index:2;outline:none;box-shadow:inset 0 0 0 2px #ffe7aa,0 0 0 3px #ffffc1,0 0 0 5px #714920a8,0 5px 8px #65482596
+}
+#leaf-atlas .la-pin[aria-pressed=true] span{color:#42250f;background:#fff2b5;box-shadow:0 0 0 1px #815728}
+#leaf-atlas aside{
+ background:linear-gradient(110deg,#f9eac5,#eed095);color:#442b13;
+ border-left:3px solid #885124;align-self:stretch;padding:14px;word-break:keep-all;overflow-wrap:anywhere
+}
+#leaf-atlas .la-art{
+ display:grid;place-items:center;width:100%;aspect-ratio:1.95;min-height:84px;
+ background:radial-gradient(#769663,#204836) center/cover;border:2px solid #814c20;border-radius:6px;
+ box-shadow:0 1px 0 #fff4ce,inset 0 0 0 1px #ffdfa5;color:#ffebae;margin-bottom:16px
+}
+#leaf-atlas .la-art svg{width:44px;height:44px}
+#leaf-atlas .la-meta small{color:#385426;font-size:12px}
+#leaf-atlas h3{margin:4px 0 10px;font-size:clamp(15px,1.5vw,20px)}
+#leaf-atlas dl{margin:0;font-size:14px}
+#leaf-atlas dt{padding-top:10px;border-top:1px solid #c19653;color:#754721;font-size:12px}
+#leaf-atlas dd{margin:2px 0 10px;font-weight:800}
+@media(max-height:600px),(max-width:860px){
+ #leaf-atlas{font-size:12px;width:min(96vw,178vh);padding:4px}
+ #leaf-atlas header,#leaf-atlas footer{padding:4px 9px}
+ #leaf-atlas header h2{margin-right:7px}
+ #leaf-atlas header .la-title{padding-left:7px}
+ #leaf-atlas footer,#leaf-atlas .la-title,#leaf-atlas dl{font-size:12px}
+ #leaf-atlas h2{font-size:16px}
+ #leaf-atlas .la-close{width:28px;height:28px}
+ #leaf-atlas .la-pin{width:30px;height:30px}
+ #leaf-atlas .la-pin span{padding:1px 3px;font-size:10px}
+ #leaf-atlas aside{padding:9px}
+ #leaf-atlas .la-art{min-height:48px;margin-bottom:6px}
+ #leaf-atlas dt{padding-top:4px;font-size:11px}
+ #leaf-atlas dd,#leaf-atlas h3{margin:1px 0 5px}
+}
+@media(max-height:490px),(max-width:735px){
+ #leaf-atlas .la-pin:not([aria-pressed=true]) span{display:none}
+ #leaf-atlas .la-pin span{pointer-events:none}
+ #leaf-atlas .la-pin.la-south span{top:auto;bottom:calc(100% + 6px)}
+ #leaf-atlas footer small{display:none}
+}
+@media(max-height:430px){
+ #leaf-atlas{width:min(96vw,155vh)}
+ #leaf-atlas .la-art{display:none}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #leaf-atlas{width:96vw}
+ #leaf-atlas .la-body{display:block}
+ #leaf-atlas aside{border:0;border-top:2px solid #855024;display:grid;grid-template-columns:32% 1fr;gap:8px}
+ #leaf-atlas .la-art{margin:0;min-height:55px}
+ #leaf-atlas .la-meta{align-self:center}
+ #leaf-atlas dl{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:10px}
+ #leaf-atlas dt{border:0;padding:0}
+ #leaf-atlas .la-pin{width:27px;height:27px}
+ /* The full name stays in the adjacent card, clear of all touch targets. */
+ #leaf-atlas .la-pin span{display:none}
+ #leaf-atlas .la-here:before{display:none}
+ #leaf-atlas h2:before{display:none}
+}

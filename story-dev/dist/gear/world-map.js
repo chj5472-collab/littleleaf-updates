@@ -1,0 +1,176 @@
+'use strict';
+window.LeafAtlas=(()=>{
+ const data=LeafAtlasData,board=$('questPanel'),location=$('localMap').closest('.location');
+ const heading=location.querySelector('.map-heading'),openKey=document.createElement('button');
+ openKey.type='button';openKey.className='la-open';openKey.setAttribute('aria-haspopup','dialog');
+ openKey.innerHTML='<small></small><strong></strong><span>월드맵 <kbd>M</kbd></span>';
+ heading.append(openKey);
+ const task=document.createElement('div');
+ task.className='la-task';task.hidden=true;
+ task.innerHTML='<div><strong></strong><b></b></div><progress aria-label="현재 목표 진행도"></progress>';
+ board.querySelector('.quest-paper').append(task);
+ const mapLevel=openKey.querySelector('small'),mapName=openKey.querySelector('strong'),letter=openKey.querySelector('kbd');
+ const goal=task.querySelector('strong'),tally=task.querySelector('b'),progress=task.querySelector('progress');
+ const put=(node,text)=>{if(node.textContent!==text)node.textContent=text};
+ const canUseM=()=>!controlOnKey('KeyM');
+ function refresh(map){
+  data.visit();
+  if(mapName.textContent!==map.name){
+   mapName.textContent=map.name;
+   put(mapLevel,map.storyId?'Lv.'+(Story.stages.find(q=>q.place===map.storyId)?.lv||1):map.range||'');
+  }
+  const range=mapLevel.textContent;
+  const free=canUseM();
+  if(letter.hidden===free)letter.hidden=!free;
+  const label=map.name+(range?' · '+range:'')+' · 월드맵 열기'+(free?' (M)':'');
+  if(openKey.title!==label)openKey.title=label;
+  const q=Story.current(),a=p.story;
+  // Preserve the original chapter count. Only the objective bar tracks kills.
+  const hunting=!!(q&&map.storyId===q.place&&!a.huntTrip&&a.status==='active'&&
+    (q.goal==='돌'||q.goal==='처치')&&!Story.lesson()&&a.count<q.total);
+  if(task.hidden===hunting){
+   task.hidden=!hunting;
+   board.classList.toggle('la-hunt',hunting);
+  }
+  if(!hunting)return;
+  put(goal,Story.objective(q));put(tally,a.count+' / '+q.total);
+  if(progress.max!==q.total)progress.max=q.total;
+  if(progress.value!==a.count)progress.value=a.count;
+ }
+ const nativeBoard=renderQuestBoard;
+ renderQuestBoard=function(map){
+  const result=nativeBoard.apply(this,arguments);
+  if(started&&map)refresh(map);
+  return result;
+ };
+
+ const dialog=document.createElement('dialog');
+ dialog.id='leaf-atlas';dialog.setAttribute('aria-labelledby','la-title');
+ dialog.innerHTML='<header><h2 id="la-title">월드맵</h2><select aria-label="지역 선택"></select><strong class="la-title"></strong>'+
+  '<button type="button" class="la-close" aria-label="월드맵 닫기">×</button></header>'+
+  '<div class="la-body"><section aria-label="방문한 지역"><div class="la-map"></div></section>'+
+  '<aside aria-live="polite"><div class="la-art"></div><div class="la-meta"><small></small><h3></h3></div>'+
+  '<dl><dt>몬스터</dt><dd></dd><dt>NPC</dt><dd></dd></dl></aside></div>'+
+  '<footer><button type="button" class="la-home">내 위치</button><span></span><small>마우스를 올리거나 지점을 선택하세요</small></footer>';
+ document.body.append(dialog);
+ const find=s=>dialog.querySelector(s),chart=find('.la-map'),select=find('select'),art=find('.la-art');
+ const [enemy,people]=dialog.querySelectorAll('dd');
+ const pictures={
+  tree:'M12 1 4 11h4l-6 8h8v4h4v-4h8l-6-8h4Z',
+  house:'M2 11 12 2l10 9h-3v10h-5v-7h-4v7H5V11Z',
+  farm:'M11 9 2 5l2-4 7 8 5-8 4 2-7 7 9 4-2 4-8-7-7 8-3-3ZM9 14l3-2 3 3 2 7H7Z',
+  peak:'m1 20 8-16 5 9 3-5 6 12Zm6-8 2-2 3 3-3-6Z',
+  flag:'M5 22V2h2v1c6-4 9 4 14 0v10c-6 4-9-3-14 0v9Z',
+  cap:'M2 13a10 10 0 0 1 20 0H2Zm7 2h6l2 6H7Z',
+  camp:'M6 2h3l3 4 3-4h3l-5 7 10 12h-8l-3-7-3 7H1L11 9Z',
+  gem:'m12 1 8 7-8 15L4 8Zm0 4-3 4 3 8 3-8Z',
+  cave:'M1 21 6 5l8-3 6 6 3 13h-7l-1-8-4-2-3 4v6Z'
+ };
+ const svg=(view,content)=>'<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="'+view+'">'+content+'</svg>';
+ const symbol=kind=>svg('0 0 24 24','<path fill="currentColor" fill-rule="evenodd" d="'+pictures[kind]+'"/>');
+ function terrain(page){
+  // Reveal circles and connecting trails come from the same visited nodes as the buttons.
+  const byKey=new Map(page.nodes.map(n=>[n.place,n]));
+  const roads=page.road.map(([u,v])=>{
+   const a=byKey.get(u),b=byKey.get(v);
+   return 'M'+a.x+' '+a.y+' Q'+((a.x+b.x)/2+(b.y-a.y)*.16)+' '+((a.y+b.y)/2-(b.x-a.x)*.16)+' '+b.x+' '+b.y;
+  }).join(' ');
+  const woods=[[46,194],[110,185],[230,74],[256,126],[372,264],[297,322],[447,272],[543,120],[591,308],[737,183],[576,379],[463,390],[188,276],[58,334],[369,120],[638,51],[713,332]];
+  const ridge=[[58,90],[111,83],[401,67],[611,94],[266,373],[403,361],[605,262],[747,298]];
+  const coast='M-20 68 Q49 16 131 43T260 22Q318-14 417 19T551 24Q640-6 732 36T830 114L787 237Q754 259 774 338T674 429Q559 397 505 449T364 437Q319 392 211 431T23 383Q-20 349 29 289T-20 155Z';
+  const river='M-10 306 Q61 300 83 330T192 310Q236 281 305 305T437 235Q441 117 581 150T788 97';
+  const patches=page.nodes.map(n=>'<circle cx="'+n.x+'" cy="'+n.y+'" r="127" fill="url(#la-mist)"/>').join('');
+  return svg('0 0 800 460',
+   '<defs><linearGradient id="la-land" x2=".4" y2="1"><stop stop-color="#a3be76"/><stop offset=".53" stop-color="#e4d492"/><stop offset="1" stop-color="#b2b971"/></linearGradient>'+
+   '<radialGradient id="la-mist"><stop offset=".65" stop-color="black"/><stop offset="1" stop-color="black" stop-opacity="0"/></radialGradient>'+
+   '<pattern id="la-sea" width="48" height="25" patternUnits="userSpaceOnUse"><rect width="48" height="25" fill="#487c76"/><path fill="none" stroke="#8fb8a0" d="M5 8q6 4 12 0m1 0q6 4 12 0"/></pattern>'+
+   '<mask id="la-fog"><rect width="800" height="460" fill="white"/>'+patches+
+   '<path d="'+roads+'" stroke="black" stroke-width="94" fill="none"/></mask>'+
+   '<g id="la-fir" stroke-linejoin="round"><ellipse fill="#624327" opacity=".22" rx="13" ry="4"/><path stroke="#564427" stroke-width="4" d="M0 0v-11"/><path d="M0-39-10-21h5l-9 15H14L5-21h5Z" fill="#427855" stroke="#2d573c" stroke-width="1.5"/><path d="M0-36-8-22h6l-8 13L0-14Z" fill="#92b95e"/></g>'+
+   '<g id="la-crag"><path d="M-35 0 0-48 31 0 9-5-6 0-18-5Z" fill="#93714d" stroke="#715837" stroke-width="2"/><path fill="#dbb871" d="M-29-5 0-45-8-12-19-10Z"/><path d="M-13-27 0-47 12-27 2-31-4-25-6-31Z" fill="#fff2bd"/></g></defs>'+
+   '<rect width="800" height="460" fill="url(#la-sea)"/><path d="'+coast+'" fill="url(#la-land)" stroke="#d1e3ba" stroke-width="9"/>'+
+   '<path d="'+coast+'" fill="none" stroke="#866837" stroke-width="3"/>'+
+   '<path d="'+river+'" fill="none" stroke="#f5e2a4" stroke-width="17"/><path d="'+river+'" fill="none" stroke="#61a69b" stroke-width="11"/>'+
+   ridge.map(([x,y])=>'<use href="#la-crag" x="'+x+'" y="'+y+'"/>').join('')+
+   woods.map(([x,y])=>'<g transform="translate('+x+' '+y+')"><use href="#la-fir" transform="translate(-15,1) scale(.72)"/><use href="#la-fir"/><use href="#la-fir" transform="translate(14,5) scale(.8)"/></g>').join('')+
+   '<rect width="800" height="460" fill="#324d46" opacity=".82" mask="url(#la-fog)"/>'+
+   '<path d="'+roads+'" stroke="#fce8a9" stroke-width="9" fill="none"/><path d="'+roads+'" stroke="#90572e" stroke-width="4" stroke-dasharray="7 5" fill="none"/>'+
+   '<g transform="translate(48 47)" fill="#ffebad" stroke="#4a3820"><circle r="19" fill="#173c34"/><path d="M0-27 5-5 22 0 5 4 0 22-5 4-22 0-5-5Z"/><path d="M0-27 0 0 5-5Z" fill="#cb5843"/></g>');
+ }
+ let pages=[],selected,timer;
+ function show(node,button){
+  if(selected===button)return;
+  selected?.setAttribute('aria-pressed','false');
+  selected=button;button.setAttribute('aria-pressed','true');
+  put(find('.la-meta small'),(node.current?'현재 위치':'방문한 지역')+
+   (node.place==='village'&&node.id!=='village'?' · 햇살잎 마을':''));
+  put(find('h3'),node.name);
+  put(enemy,node.monster?node.monster+' (Lv.'+node.level+')':'없음');
+  put(people,node.npcs.join(' · ')||'없음');
+  clearTimeout(timer);
+  art.style.backgroundImage='';art.innerHTML=symbol(node.kind);
+  if(node.art)timer=setTimeout(()=>{
+   art.style.backgroundImage='url("assets/story/'+node.art+'.webp")';art.replaceChildren();
+  },85);
+ }
+ function paint(index){
+  const page=pages[index];select.value=String(index);
+  put(find('.la-title'),page.title);
+  put(find('footer span'),'탐험한 지역 '+page.nodes.length+'곳');
+  chart.innerHTML=terrain(page);
+  const initial=page.nodes.find(n=>n.current)||page.nodes[0];
+  for(const n of page.nodes){
+   const b=document.createElement('button');
+   b.type='button';b.className='la-pin'+(n.current?' la-here':'');
+   if(n.y>=350)b.classList.add('la-south');
+   b.style.left=n.x/8+'%';b.style.top=n.y/4.6+'%';
+   b.innerHTML=symbol(n.kind)+'<span></span>';
+   b.querySelector('span').textContent=n.place==='village'?'햇살잎 마을':n.name;
+   b.setAttribute('aria-label',n.name+(n.current?' · 현재 위치':''));
+   b.setAttribute('aria-pressed','false');
+   b.onmouseenter=b.onfocus=b.onclick=()=>show(n,b);
+   chart.append(b);
+   if(initial===n)show(n,b);
+  }
+ }
+ const currentPage=()=>Math.max(0,pages.findIndex(page=>page.nodes.some(n=>n.current)));
+ function open(){
+  if(dialog.open||!started||!characterCreated||menuOpen||capturing||window.leafLoading||
+     Story.paused||StoryTrial.active()||document.querySelector('dialog[open]')||
+     $('game').inert)return;
+  pages=data.pages();if(!pages.length)return;
+  select.replaceChildren();
+  pages.forEach((page,i)=>select.add(new Option(page.title,i)));
+  select.hidden=pages.length<2;find('.la-title').hidden=!select.hidden;
+  paint(currentPage());
+  dialog.showModal();Story.paused=true;clearHeldInputs();
+  find('.la-close').focus({preventScroll:true});
+ }
+ function close(){
+  if(!dialog.open)return;
+  clearTimeout(timer);dialog.close();Story.paused=false;clearHeldInputs();
+  chart.replaceChildren();art.style.backgroundImage='';selected=null;pages=[];
+  $('world').focus({preventScroll:true});
+ }
+ select.onchange=()=>paint(Number(select.value));
+ find('.la-home').onclick=()=>paint(currentPage());
+ find('.la-close').onclick=close;
+ dialog.oncancel=e=>{e.preventDefault();close()};
+ dialog.onclick=e=>{if(e.target===dialog)close()};
+ openKey.onclick=$('localMap').onclick=open;
+ window.addEventListener('keydown',e=>{
+  if(dialog.open){
+   e.stopImmediatePropagation();
+   if(e.code==='Escape'||e.code==='KeyM'||e.code==='F8'){
+    e.preventDefault();if(!e.repeat)close();
+   }
+   return;
+  }
+  if(e.code!=='KeyM'||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.isComposing||
+     !started||capturing||menuOpen||Story.paused||!canUseM()||
+     e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+  if(!e.repeat)open();
+  if(dialog.open){e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+ return Object.freeze({reset:data.reset});
+})();

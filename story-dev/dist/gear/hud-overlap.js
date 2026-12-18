@@ -47,15 +47,16 @@
   if(!boxes.length)return '';
   const size=fieldArtScale.player;
   if(intersects(boxes,p.x-camera,p.y,39*size,124*size,3*size))return 'player';
-  // Visible bounds relative to the redcap's (64,114) foot, not the whole
-  // 128px transparent cell. A walking cap can lift up to 11px off the ground.
+  // Visible bounds relative to each (64,114) foot, not the whole
+  // 128px transparent cell. Maximum lift is 11px for caps and 12px for gems.
   const scale=fieldArtScale.monster;
   for(let i=0;i<mobs.length;i++){
    const m=mobs[i];
-   if(!m.alive||m.monsterId!=='mushroom_slime')continue;
+   const gem=m.monsterId==='crystal_slime';
+   if(!m.alive||(!gem&&m.monsterId!=='mushroom_slime'))continue;
    const hurt=m.hurt>0,strike=!hurt&&time<m.strikeEnd,walking=!hurt&&!strike&&m.walking;
-   const half=hurt?47:strike?51:walking?46:43;
-   const height=hurt?85:strike?67:walking?106:84;
+   const half=gem?43:hurt?47:strike?51:walking?46:43;
+   const height=gem?(walking?88:76):hurt?85:strike?67:walking?106:84;
    if(intersects(boxes,m.x-camera,m.y,half*scale,height*scale,scale))return 'monster';
   }
   return '';
@@ -78,7 +79,8 @@
  }
  function frame(now){
   requestAnimationFrame(frame);
-  if(!started||window.leafLoading||menuOpen||!p||MAPS[p.map]?.storyId!=='mushroom'||
+  const scene=p&&MAPS[p.map]?.storyId;
+  if(!started||window.leafLoading||menuOpen||(scene!=='mushroom'&&scene!=='crystal')||
      document.hidden||Story.paused||StoryTrial.active()||StoryEvents.active()||StoryDialogue.active()){
    leave();return;
   }
