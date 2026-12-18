@@ -919,6 +919,7 @@ test('Veron opens a real tutorial counter, quotes before release and sells only 
   assert.equal(c.p.coins,before);
   if(cancel)c.document.elementFromPoint=()=>dialog.querySelector('.lm-buy');
   cell.listenpointerup(evt);cell.listenpointerup(evt);
+  if(!cancel&&amount===8){assert.equal(c.p.coins,before);click(dialog.querySelector('.lm-quantity'),'판매')}
   assert.equal(c.p.coins,before+(cancel?0:amount));
  }
  drag(3,true);assert.equal(c.p.gear.inventory.length,1);
@@ -978,4 +979,57 @@ test('shop check follows the worn UID among identical weapons and clears on uneq
  c.menuOpen=null;c.ACTIONS.talk();
  assert.deepEqual(cells().map(b=>b.dataset.worn),['false','false']);
  assert(!cells().some(b=>b['aria-label'].includes('착용 중')));
+});
+
+test('stack sales use the requested controls, validate input, cancel and settle only once',()=>{
+ for(const potion of [false,true]){
+  const {c,dialog,run,click}=setup(true);run(gear('market'));
+  c.p.potions=6;c.p.loot={gem:6};c.LOOT_ITEMS={gem:{name:'보석',price:8}};
+  const unit=potion?1:8,amount=()=>potion?c.p.potions:c.p.loot.gem;
+  let saves=0;c.save=()=>{saves++;c.saved=JSON.stringify(c.p)};
+  c.ACTIONS.talk();click(dialog,potion?'소비':'기타');
+  function drop(){
+   const cells=dialog.querySelectorAll('.lm-misc');assert.equal(cells.length,1);
+   const event={isPrimary:true,pointerId:1,button:0,clientX:520,clientY:200};
+   c.document.elementFromPoint=()=>dialog.querySelector('.lm-drop');
+   cells[0].listenpointerdown(event);event.clientX=82;
+   cells[0].listenpointermove(event);cells[0].listenpointerup(event);
+   return dialog.querySelector('.lm-quantity');
+  }
+  let q=drop();assert(q.open);
+  assert.deepEqual(q.querySelector('.lm-stepper').children.map(n=>n.tag==='input'?'input':n.textContent),['최저(1개)','−1','input','+1','최대']);
+  const input=q.querySelector('input');
+  assert.equal(input.value,'1');click(q,'최대');assert.equal(input.value,'6');
+  click(q,'−1');assert.equal(input.value,'5');click(q,'최저(1개)');click(q,'+1');assert.equal(input.value,'2');
+  for(const v of ['0','-1','','1.5','7','1e2']){
+   input.value=v;input.oninput();const button=q.querySelector('.lm-confirm');
+   assert(button.disabled);button.onclick();assert.equal(amount(),6);
+  }
+  click(q,'취소');assert(dialog.open);assert.equal(saves,0);
+  q=drop();q.oncancel({preventDefault(){}});assert(dialog.open);assert.equal(saves,0);
+  q=drop();const typed=q.querySelector('input');typed.value='5';typed.oninput();
+  assert(q.querySelector('.lm-total').textContent.includes(5*unit+' 코인'));
+  const sell=q.querySelector('.lm-confirm');sell.onclick();sell.onclick();
+  assert.equal(amount(),1);assert.equal(saves,1);assert.equal(c.p.coins,123+5*unit);
+  assert(!drop());assert.equal(saves,2);assert.equal(c.p.coins,123+6*unit);
+  assert.equal(amount(),potion?0:undefined);assert.equal(c.saved,JSON.stringify(c.p));
+  assert.equal(potion?c.p.loot.gem:c.p.potions,6);
+ }
+});
+test('maximum stack sale rechecks the quote and available count',()=>{
+ const {c,dialog,run,click}=setup(true);run(gear('market'));
+ c.LOOT_ITEMS={gem:{name:'보석',price:3}};c.p.loot={gem:7};
+ c.ACTIONS.talk();click(dialog,'기타');
+ for(const change of ['price','count','none']){
+  const cell=dialog.querySelector('.lm-misc');
+  const e={isPrimary:true,pointerId:2,button:0,clientX:500,clientY:400};
+  c.document.elementFromPoint=()=>dialog.querySelector('.lm-drop');
+  cell.listenpointerdown(e);e.clientX=70;cell.listenpointermove(e);cell.listenpointerup(e);
+  const q=dialog.querySelector('.lm-quantity');click(q,'최대');
+  if(change==='price')c.LOOT_ITEMS.gem.price=4;
+  if(change==='count')c.p.loot.gem=5;
+  click(q,'판매');
+  if(change!=='none'){assert.equal(c.p.coins,123);assert.equal(c.saved,undefined)}
+ }
+ assert.equal(c.p.coins,143);assert(!Object.hasOwn(c.p.loot,'gem'));
 });

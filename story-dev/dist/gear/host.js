@@ -10,6 +10,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  const valid=()=>!closed&&!player.job&&gear===player.gear;
  function price(kind,counter,itemId){
   if(!valid()||shop!==counter||!shop)return null;
+  if(kind==='potion')return itemId==='potion'?1:null;
   if(kind==='misc'){
    if(typeof LOOT_ITEMS==='undefined'||!Object.hasOwn(LOOT_ITEMS,itemId)||!LOOT_ITEMS[itemId]?.name)return null;
    const price=LOOT_ITEMS[itemId].price??1;
@@ -32,12 +33,18 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   if(!valid())return false;
   const {uid}=detail,row=model.bag().find(x=>x.uid===uid);
   let result;
-  if(kind==='misc'){
-   const {itemId,quoted,shop:counter}=detail,amount=price(kind,counter,itemId),n=player.loot?.[itemId];
-   if(!amount||amount!==quoted||!Number.isSafeInteger(n)||n<1||!Number.isSafeInteger(player.coins)||
-      player.coins<0||!Number.isSafeInteger(player.coins+amount))return false;
-   if(n===1)delete player.loot[itemId];else player.loot[itemId]=n-1;
-   player.coins+=amount;result=true;
+  if(kind==='misc'||kind==='potion'){
+   const {itemId,quoted,shop:counter,quantity=1}=detail;
+   const unit=price(kind,counter,itemId);
+   const n=kind==='potion'?player.potions:player.loot?.[itemId];
+   if(!unit||unit!==quoted||!Number.isSafeInteger(n)||!Number.isSafeInteger(quantity)||
+      quantity<1||quantity>n||!Number.isSafeInteger(player.coins)||player.coins<0)return false;
+   const total=unit*quantity;
+   if(!Number.isSafeInteger(total)||!Number.isSafeInteger(player.coins+total))return false;
+   if(kind==='potion')player.potions=n-quantity;
+   else if(n===quantity)delete player.loot[itemId];
+   else player.loot[itemId]=n-quantity;
+   player.coins+=total;result=true;
   }else if(kind==='buy'||kind==='sell'){
    const itemId=kind==='sell'?row?.itemId:detail.itemId;
    const amount=price(kind,detail.shop,itemId);

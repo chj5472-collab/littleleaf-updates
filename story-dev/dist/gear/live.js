@@ -662,6 +662,8 @@ window.LeafGearUI=(()=>{
  dialog.oncancel=e=>{e.preventDefault();closeShop()};
  dialog.onclick=e=>{if(e.target===dialog)closeShop()};
  window.addEventListener('keydown',e=>{
+  // Let the topmost quantity dialog handle Escape without leaving the shop.
+  if(store&&e.key==='Escape'&&dialog.querySelector('.lm-quantity'))return;
   if(store&&(e.code==='F8'||e.key==='Escape')){
    e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)closeShop();
   }
