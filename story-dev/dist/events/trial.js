@@ -35,7 +35,7 @@ const StoryTrial=(()=>{
  }
  function dismiss(){
   if(!sheet.open)return;
-  if(typeof MentorRooms!=='undefined'){MentorRooms.setCandle(-1);MentorRooms.tracks?.(null,0)}
+  if(typeof MentorRooms!=='undefined'){MentorRooms.setCandle(-1);MentorRooms.drill?.(null,[]);MentorRooms.tracks?.(null,0)}
   window.BranAudio?.talk(false);
   sheet.close();clearHeldInputs();
   if(saved||speaking){speaking=false;Story.paused=false;$('world').focus({preventScroll:true})}
@@ -191,6 +191,7 @@ const StoryTrial=(()=>{
    if(q.id==='pinewatch:01'&&typeof MentorRooms!=='undefined'){
     MentorRooms.tracks(i<=sequence.page?sheet:null,choice?.length||0);
    }
+   if(q.id==='emberstep:01'&&typeof MentorRooms!=='undefined')MentorRooms.drill(i===sequence.page?sheet:null,choice||[]);
    if(q.id==='stonewind:01'&&i===3&&!knocked){
     knocked=true;window.BranAudio?.strike();
    }

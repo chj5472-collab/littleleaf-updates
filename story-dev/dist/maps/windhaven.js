@@ -110,6 +110,7 @@ const Windhaven=(()=>{
    m.fieldLinks=linksFrom('mentor_'+m.job);
    if(m.job==='warrior')m.music='branArmoury';
    if(m.job==='archer')m.music='rianLookout';
+   if(m.job==='fighter')m.music='danTemple';
    if(m.job==='mage')m.music??='mageStudy';
   }
  }

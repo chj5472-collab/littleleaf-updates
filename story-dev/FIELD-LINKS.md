@@ -66,9 +66,9 @@
 | [비 갠 산성의 무기고](dist/assets/story/mentor-rooms/warrior.webp) | 브란 | 620 | 횃불과 화로 반사광, 모루 주변 불티 |
 | [별빛이 머무는 원형 서고](dist/assets/story/mentor-rooms/mage.webp) | 세라 | 920 | 천체의와 책장 그림자, 수면 반사, 촛불과 물그릇 |
 | [솔바람 관측대](dist/assets/story/mentor-rooms/archer.webp) | 리안 | 945 | 표적 깃털, 잎 그림자와 추적 수업 흙판 |
-| [솔바람 도장](dist/assets/story/mentor-rooms/fighter.webp) | 단 | 780 | 단풍잎, 등불, 마루 위의 아침 햇빛 |
+| [새벽 산사의 수련당](dist/assets/story/mentor-rooms/fighter.webp) | 단 | 780 | 범종, 호흡에 맞춘 천과 먼지, 발놀림 표시 |
 
-- [원본 PNG와 변환 코드](../art-source/story/mentor-rooms/)를 보관한다. 전사·마법사·궁수 방은 1920×720(디코딩 시 약 5.27MiB), 격투가 방은 2450×720이다. 방문한 방의 그림만 요청하고 다른 교관 방에 들어가면 직전 배경 참조를 놓는다. 동작 줄이기를 켜면 환경 연출 시간이 멈춘다.
+- [원본 PNG와 변환 코드](../art-source/story/mentor-rooms/)를 보관한다. 교관실 네 곳 모두 1920×720(디코딩 시 약 5.27MiB)이다. 방문한 방의 그림만 요청하고 다른 교관 방에 들어가면 직전 배경 참조를 놓는다. 동작 줄이기를 켜면 환경 연출 시간이 멈춘다.
 - [실행 규칙](rules.json)이 새 지도를 읽고 구 배경과 바닥을 중복 표시하지 않도록 분기한다. 전사 방의 키는 mentor_warrior이고, 필드 음악 warrior와 방 음악 branArmoury를 구분한다.
 - 리안 방은 rianLookout 키로 [솔바람의 발걸음](dist/assets/music/rian-pinewatch.ogg)을 반복한다. 점4분음표 기준 84 BPM, 6/8박자, 48마디다. 흙판은 맞힌 흔적만 밝히고 취소 시 초기화한다. 수업 판정과 보상은 기존 스토리 모듈이 담당한다.
 - 세라 방은 기존 mageStudy 키로 [잔광의 서고](dist/assets/music/sera-afterglow.ogg)를 재생한다. 72 BPM, 3/4박자, 32마디로 80초다. 음원 로딩 실패 후 재시도 대기 중에는 기존 선율을 사용한다. 〈촛불은 몇 개일까요〉 첫 대사에서 초와 물그릇이 모두 빛나고, 다음 대사부터 물속의 빛만 남는다. 이전으로 돌아가거나 수업을 닫으면 해당 상태를 복원한다. 저장 데이터에는 기록하지 않는다.
