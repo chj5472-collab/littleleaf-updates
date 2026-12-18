@@ -139,7 +139,7 @@ const Story=(()=>{
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:terrainFor(storyId,width)});
   if(['village','fire','ruins'].includes(storyId))maps[ids[storyId]].spring={
-   id:'spring_sunleaf',x:1416,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};
+   id:'spring_sunleaf',x:1306,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};
   if(storyId==='fire')maps[ids.fire].music='burningVillage';
   if(storyId==='ruins')maps[ids.ruins].music='villageAftermath';
   if(storyId==='fire'&&typeof BurningSunleaf!=='undefined')maps[ids.fire].villageArt=BurningSunleaf;
@@ -239,6 +239,7 @@ const Story=(()=>{
   get().huntTrip=id;loadMap(ids[row.scene]);save();hud();
  }
  function portalX(){
+  if(locations()==='windhaven'&&typeof Windhaven!=='undefined')return Windhaven.returnX(exit());
   const back=here()&&(get()?.huntTrip||(locations()==='hill'&&current()?.id==='heal')||
    (locations()==='flowers'&&current()?.id==='farewell')||(locations()==='cave'&&current()?.id==='gate'));
   return back?150:WORLD-150;
@@ -347,6 +348,7 @@ const Story=(()=>{
  }
  function arrive(){
   StoryCamera.enter(MAPS[p.map]);
+  if(typeof Windhaven!=='undefined')Windhaven.arrive(MAPS[p.map]);
   pickups=[];pickupQueued=false;
   window.LeafHuntLog?.sync();
   if(get()){
@@ -762,6 +764,7 @@ const Story=(()=>{
   if(!started||menuOpen||Story.paused)return;
   if(StoryPrologue.outside())return;
   if(window.LeafSprings?.interact())return;
+  if(typeof Windhaven!=='undefined'&&Windhaven.talk())return;
   if(!match()||get().status==='done')return;
   const pt=target();
   if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){
@@ -821,6 +824,7 @@ const Story=(()=>{
   const base={min:10,range:'Lv.10',skin:2,platforms:[],hp:100,xp:0,touch:0,music:'skyTrial'};
   Object.assign(maps[JOB_GATE],base,{name:'네 영웅의 전당',width:1510,pathHall:true,leafField:SkyTrial.hall});
   ids.ridge=maps.push({...base,name:'약속의 전망대',width:1280,leonX:350,leafField:SkyTrial.ridge})-1;
+  if(typeof Windhaven!=='undefined')Windhaven.install(maps,ids,JOB_GATE);
  }
  function routeBoard(map){
   if(!finished()&&!map.pathHall&&!map.leonX)return false;
@@ -919,7 +923,9 @@ const Story=(()=>{
     ctx.beginPath();ctx.moveTo(-18,6);ctx.lineTo(7,-3);ctx.stroke();ctx.restore()
    }
   }
-  if(MAPS[p.map].spring)window.LeafSprings?.draw(ctx);
+  if(typeof Windhaven!=='undefined'&&(place==='windhaven'||place==='crystal'||MAPS[p.map].spring))
+   Windhaven.foreground(ctx,place,StoryCamera.left(),W,performance.now()*.001,exit());
+  if(MAPS[p.map].spring&&(typeof Windhaven==='undefined'||Windhaven.canPrompt()))window.LeafSprings?.draw(ctx);
   if(place==='village'&&get()?.history?.heal){
    StoryActors.sprite('베론',farmer.x,p.x<farmer.x?-1:1);
    text(ctx,'베론 · 상점',farmer.x,GROUND-146,16,'#ffefb1');
@@ -972,6 +978,11 @@ const Story=(()=>{
   }else if(current().id!=='ash')ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
   const next=exit();
   if(next!=null&&!StoryPrologue.outside()){
+   if(place==='windhaven'&&typeof Windhaven!=='undefined'){
+    if(!MAPS[p.map].portals.some(e=>Windhaven.indexOf(e.to)===next))
+     drawTravelPortal(portalX(),MAPS[next].name,'목표로 복귀',140);
+    return;
+   }
    if((place==='village'||fire||ruin)&&MAPS[p.map].villageArt&&cam+W>WORLD-226)MAPS[p.map].villageArt.sign(ctx,WORLD-150,p.x);
    if(field&&portalX()>cam-90&&portalX()<cam+W+90)field.sign(ctx,portalX(),p.x);
    if(interior)interior.door(ctx,WORLD-150,MAPS[next].name);

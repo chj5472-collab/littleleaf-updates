@@ -16,7 +16,7 @@ function camp(id='paths',still=false){
   MAPS:[],WORLD:1380,GROUND:574,W:1280,JOB_GATE:121,cam:0,time:0,ElinaHome:{},ctx,p,
   mobs:[],activeCharacterSlot:0,started:true,menuOpen:false,bindings:{talk:'Space'},keyName:k=>k,
   save(){},hud(){},msg(){},gainXP(){},xpToNextLevel:()=>400,maxMP:()=>120,round(){},text(){},ellipse(){},drawTravelPortal(x,name){w.portal=[x,name]},
-  StoryActors:{draw:()=>false,sprite:(name,x)=>actors.push([name,x])},
+  StoryActors:{draw:()=>false,markNpc:x=>w.merchantPin=x,sprite:(name,x)=>actors.push([name,x])},
   StoryEvents:{active:()=>false},StoryDialogue:{active:()=>false,open(q,mode,next){next()}},StoryRewards:{show(){}},
   matchMedia:()=>({matches:still}),Image:class{set src(url){urls.push(url);this.url=url}get src(){return this.url}}
  });
@@ -39,7 +39,7 @@ function camp(id='paths',still=false){
  return {p,w,s,map,art,render,ready,urls,ctx,draws,actors,translations};
 }
 test('camp lazily loads three textures and draws the existing shop and Leon once',()=>{
- const {map,art,ready,render,urls,ctx,draws,actors,translations}=camp();
+ const {w,map,art,ready,render,urls,ctx,draws,actors,translations}=camp();
  assert.equal(map.music,'campfire');assert.equal(map.width,1380);assert.equal(urls.length,0);
  assert.equal(art.draw(ctx,0,1280,0),false);ready();render(1,1150);
  assert.deepEqual(urls,['campfire/lake','campfire/provisions','campfire/flame','shops/camp'].map(k=>'assets/story/'+k+'.webp'));
@@ -52,6 +52,7 @@ test('camp lazily loads three textures and draws the existing shop and Leon once
  assert.deepEqual(draws.slice(0,2).map(row=>row.slice(1,5)),[[68,0,1280,550],[100,550,1280,170]]);
  assert.equal(draws.filter(([f])=>f.endsWith('shops/camp.webp')).length,1);
  assert.deepEqual(actors,[['레온',480]]);
+ assert.equal(w.merchantPin,856);
  assert.ok(translations.some(([x,y])=>x===856&&y===574));
 });
 test('all 48 flame frames play and a six-pose merchant greets once per approach',()=>{

@@ -31,6 +31,7 @@
  <section><strong>연출</strong><button id="lab-scene">연출 미리보기</button><button id="lab-guide">조작 안내</button><small>평지에서 재생 · Esc 건너뛰기</small></section>
  <section><strong>맵 이동</strong><select id="lab-map" aria-label="도착지"></select><button id="lab-go">이동</button><button id="lab-return">목표로 복귀</button><button id="lab-terrain">지형 시험</button></section>
  <section><strong>마을 상태</strong><button id="lab-cottage">집 외관</button><button id="lab-village">평화</button><button id="lab-fire">습격</button><button id="lab-ruins">폐허</button><small>진행 단계 유지</small></section>
+ <section><strong>바람결 마을</strong><select id="lab-wind-target" aria-label="바람결 현장 선택"></select><button id="lab-wind-go">현장 이동</button><button id="lab-wind-bloom">등록 연출</button><small>등록 연출은 샘 활성화 기록을 바꾸지 않습니다.</small></section>
  <section><strong>퀘스트</strong><select aria-label="퀘스트 단계" id="lab-stage"></select><button id="lab-jump">단계 시작</button>
  <small style="width:100%">단계 시작은 모험가의 레벨과 스킬을 해당 단계 기준으로 설정합니다. 현재 슬롯만 변경됩니다.</small>
  <button id="lab-accept">수락</button><button id="lab-finish">강제 완료</button><button id="lab-reset" class="warn">처음부터</button><button id="lab-line">대사 재생</button><button id="lab-opening">오프닝 재생</button></section>
@@ -97,6 +98,33 @@
   }
  });
  wire('return',()=>go(s.destination()));
+ if(typeof Windhaven!=='undefined'){
+  const data=Windhaven.data,w=data.windhaven;
+  const options=[['중앙 광장',w.plaza],...w.npcs.map(n=>[n.npcName+' · '+n.role,n]),
+   ['서쪽 길 · 잠금',{x:365},false],['서쪽 길 · 개방',{x:365},true],
+   ['동쪽 길 · 잠금',{x:4620},false],['동쪽 길 · 개방',{x:4620},true],
+   ...data.crystals.map((n,i)=>['오염된 수정 '+(i+1)+' · 반응',n,null,i]),
+   ['동굴 입구',data.discovery],['야영지 상인',data.campMerchant]];
+  options.forEach(([name],i)=>el('wind-target').add(new Option(name,i)));
+  function inspect(where,point,offset=0){
+   go(s.ids[where]);
+   p.x=point.x+offset;p.y=point.y??GROUND;p.dir=offset>0?-1:1;
+   p.vx=p.vy=0;cam=cameraForPlayer();
+  }
+  wire('wind-go',()=>{
+   const [,point,doors,index]=options[+el('wind-target').value];
+   inspect(point===data.campMerchant?'camp':point.mapId||w.id,point,
+    point===data.campMerchant?point.counterX-point.x:point.npcId?-64:point.kind?-56:0);
+   Windhaven.demoPortal(doors??null);
+   if(index!=null)Windhaven.inspectSample(index);
+   if(doors!=null)msg('포탈 외형 확인 · 이동 조건은 그대로입니다.');
+  });
+  wire('wind-bloom',()=>{
+   if(!MAPS[p.map].spring||MAPS[p.map].spring.dry)inspect(w.id,w.plaza,-86);
+   else inspect(MAPS[p.map].storyId,MAPS[p.map].spring,-86);
+   Windhaven.previewSpring();
+  });
+ }
  wire('terrain',()=>{
   go(s.ids.training);
   p.x=1490;p.y=457;p.vx=p.vy=0;cam=cameraForPlayer();

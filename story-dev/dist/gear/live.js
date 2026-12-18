@@ -749,7 +749,11 @@ window.LeafGearUI=(()=>{
   }
  },true);
  const talk=ACTIONS.talk;
- ACTIONS.talk=function(...args){if(!openShop())return talk(...args)};
+ ACTIONS.talk=function(...args){
+  // The shop prompt still opens directly. Talk uses the standard story card.
+  if(typeof Windhaven!=='undefined'&&Windhaven.greet(available(),()=>openShop()))return;
+  if(!openShop())return talk(...args)
+ };
  function near(){
   // The first field frame baselines existing items before the next pickup.
   if(started&&!p.job&&Number.isInteger(activeCharacterSlot))organizer.start(p,activeCharacterSlot);

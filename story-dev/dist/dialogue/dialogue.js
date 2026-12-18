@@ -297,8 +297,12 @@ const StoryDialogue=(()=>{
   name.textContent=hero?custom.name:speaker;
   card.classList.toggle('ld-right',hero);
   card.classList.toggle('ld-quiet',hero&&['alarm','farewell','ash','rage'].includes(job.q.id));
-  const elina=speaker==='엘리나',slot=hero?Number(custom.gender==='female'):elina?Number(job.q.id==='farewell'):villagers.indexOf(speaker);
-  const sheet=hero?'adventurers':elina?'elina':'villagers',columns=sheet==='villagers'?3:2;
+  const person=typeof Windhaven!=='undefined'&&!hero&&
+   (Windhaven.npc(entry.npcId||job.q.npcId)||Windhaven.data.windhaven.npcs.find(n=>n.npcName===speaker));
+  const merchant=person&&person.npcId!=='leon'&&(person.npcName===speaker||job.q.npc===speaker);
+  if(merchant)name.textContent=person.npcName;
+  const elina=speaker==='엘리나',slot=hero?Number(custom.gender==='female'):elina?Number(job.q.id==='farewell'):merchant?person.portrait.index:villagers.indexOf(speaker);
+  const sheet=hero?'adventurers':elina?'elina':merchant?'merchants':'villagers',columns=merchant||sheet==='villagers'?3:2;
   // Elina checks on the dreamer before smiling again as she offers bread.
   const care=sheet==='elina'&&((job.q.id==='dream'&&index<job.lines.length-1)||(job.q.id==='heal'&&(job.mode==='offer'||index<4)));
   const key=care?'elina-care':sheet+slot;
@@ -339,7 +343,7 @@ const StoryDialogue=(()=>{
     '빛나는 잎? 글쎄… 무슨 꿈을 꿨니?',
     '@하늘을 다 덮을 만큼 커다란 나무였어요.\n끝이 둘로 갈라진 잎이 손에 닿자마자 눈이 떠졌어요.',
     ...story.dream.slice(3)
-   ]:story[q.id]||[q.line];
+   ]:story[q.id]||q.fieldLines||[q.line];
   job={q,lines,choice,finish,mode,brief:Story.brief(q,mode)};index=0;
   clearHeldInputs();Story.paused=true;document.body.classList.add('leaf-reading');
   box.showModal();show()

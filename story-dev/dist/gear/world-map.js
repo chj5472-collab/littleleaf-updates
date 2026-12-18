@@ -17,7 +17,7 @@ window.LeafAtlas=(()=>{
   data.visit();
   if(mapName.textContent!==map.name){
    mapName.textContent=map.name;
-   put(mapLevel,map.storyId?'Lv.'+(Story.stages.find(q=>q.place===map.storyId)?.lv||1):map.range||'');
+   put(mapLevel,map.storyId==='windhaven'?map.range:map.storyId?'Lv.'+(Story.stages.find(q=>q.place===map.storyId)?.lv||1):map.range||'');
   }
   const range=mapLevel.textContent;
   const free=canUseM();

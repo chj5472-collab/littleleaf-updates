@@ -24,6 +24,12 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  const villagers=['베론','루미','로빈','미아','던컨','레온'];
  const views=new Set('homeYard home village farm hill flowers fire ruins wind training mushroom camp trial crystal cave windhaven'.split(' '));
  function portrait(q){
+  const person=typeof Windhaven!=='undefined'&&(Windhaven.npc(q.npcId)||
+   [...Windhaven.data.windhaven.npcs,Windhaven.data.campMerchant].find(n=>n.npcName===(q.npcName||q.npc)));
+  if(person&&person.npcId!=='leon'){
+   const k=person.portrait.index;
+   return 'merchants.webp) '+(k%3)*50+'% '+(k>=3?100:0)+'%/300% 200%';
+  }
   const i=villagers.indexOf(q.npcName||q.npc);
   if(i>=0)return 'villagers.webp) '+(i%3)*50+'% '+(i>=3?100:0)+'%/300% 200%';
   if(q.npc==='엘리나')return 'elina.webp) '+(q.id==='farewell'?100:0)+'% 0/200% 100%';
@@ -54,14 +60,14 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(icon)return '<img class="slm" alt="" src="'+icon+'">';
   const art=monsters.get(o.monsterId);
   if(art)return '<div aria-hidden="true" class="slm" style="background-image:url(assets/story/'+art+'.webp)"></div>';
-  const npc=!o.monsterId&&contacts.get(o.targetNpcId);
+  const npc=!o.monsterId&&(contacts.get(o.targetNpcId)||window.LeafWindhavenField?.npc(o.targetNpcId)?.npcName);
   return npc?'<div class="slm jrcontact" role="img" aria-label="목표 인물 '+npc+'" style="background:#f9dda0 url(dialogue/'+portrait({npc})+'"></div>':'';
  }
  const doneGoal=o=>o.total>0&&o.count>=o.total;
  // The journal owns the transition to the new route. Never append a second main quest here.
  const reports=new Map([['leon','레온'],['windhaven_general','잡화 상인'],['camp','야영지 상인']]);
  function reportLine(q){
-  const who=reports.get(q.reportNpcId);
+  const who=window.LeafWindhavenField?.npc(q.reportNpcId)?.npcName||reports.get(q.reportNpcId);
   if(!who||q.objectives.some(o=>o.kind==='deliver'&&o.targetNpcId===q.reportNpcId))return '';
   return '<div class="jr-report">'+(q.status==='completed'?ico('check',16):ico('flag',16))+who+'에게 보고'+
    (q.status==='ready'?' · 지금 가능':q.status==='completed'?' 완료':'')+'</div>';

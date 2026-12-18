@@ -311,7 +311,7 @@ const SunleafVillage=(()=>{
   if(end>1180){
    g.save();g.translate(1150,0);g.scale(right,1);g.translate(-1270,0);
    glow(g,1315,404,30,.38+.14*sin(3*t+.9));
-   if(end>1200)fountain(g,t);
+   if(end>1200&&(typeof Windhaven==='undefined'||!window.LeafSprings?.snapshot()))fountain(g,t);
    if(end>1270)pennants(g,t);
    if(end>1528)glow(g,1658,433,35,.38+.12*sin(3.2*t));
    if(end>1886)mill(g,t);

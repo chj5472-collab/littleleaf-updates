@@ -34,7 +34,7 @@ const StoryMotionArt=(()=>{
   let key;
   if(map.yard&&state?.id==='dream'&&state.prologue==='wake')key=gender(sex);
   else if(['hill','flowers'].includes(map.storyId))key='flowers';
-  else if(['village','wind','training','camp','trial','mushroom','crystal','cave'].includes(map.storyId))key='village';
+  else if(['village','wind','windhaven','training','camp','trial','mushroom','crystal','cave'].includes(map.storyId))key='village';
   const nap=map.storyId==='flowers'?gender(sex):null;
   for(const prev of cache.keys())if(prev!==key&&prev!==nap)cache.delete(prev);
   if(nap)return [image(key),image(nap)];

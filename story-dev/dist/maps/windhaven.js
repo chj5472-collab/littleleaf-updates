@@ -1,0 +1,214 @@
+'use strict';
+// Chapter 1 field art, coordinates and dialogue. Travel and quest decisions
+// stay with the story controller. Never infer progression from level or F8.
+const Windhaven=(()=>{
+ const data=WindhavenData,town=data.windhaven,art={},cache=new Map();
+ town.portals=data.links.filter(e=>e.from===town.storyId);
+ const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+ const site=town.storyId,people=[...town.npcs,data.campMerchant];
+ const {FieldDetails,WindhavenField,LifeSpringArt,TownArt}=WindhavenArt;
+ const imageKeys=['west','plaza','east','roots','cast'];
+ let replayId=0;
+ let fx,policy=null,override=null,sample=null,lastMap=null,lastPlayer=null;
+ const current=()=>MAPS[p.map];
+ const clips=Object.create(null);
+ let mixer,device,loading,retry=0;
+ const sink={update(...args){mixer?.update(...args)},dispose(){mixer?.dispose();mixer=null}};
+ function graphics(){
+  return fx??=WindhavenField.create({layout:data,art,host:window,audio:sink});
+ }
+ function image(key){
+  if(!cache.has(key)){
+   const img=new Image();cache.set(key,img);art[key]=img;
+   img.src='assets/story/windhaven/'+key+'.webp';
+  }
+  return cache.get(key);
+ }
+ function images(){return imageKeys.map(image)}
+ function root(){
+  if(art.spring)return;
+  const wet=document.createElement('canvas');wet.width=wet.height=440;
+  const g=wet.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(art.roots,0,0,440,440);
+  // A dry town is only requested by story events.
+  art.spring={wet,get dry(){
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=440;
+   const c=canvas.getContext('2d');c.filter='saturate(.17) sepia(.29) brightness(.75)';c.drawImage(wet,0,0);
+   Object.defineProperty(this,'dry',{value:canvas});return canvas;
+  }};
+ }
+ function leave(){
+  sink.dispose();fx?.dispose();fx=null;override=null;sample=null;
+  if(lastMap?.storyId===site){for(const id of imageKeys){delete art[id];cache.delete(id)}delete art.spring}
+  if(lastMap?.storyId==='crystal'){cache.delete('corruption');delete art.corruption}
+ }
+ function arrive(map){
+  if(lastMap!==map||lastPlayer!==p)leave();
+  override=null;sample=null;
+  lastMap=map;lastPlayer=p;
+  if(map.spring&&typeof window!=='undefined'&&typeof window.addEventListener==='function')graphics();
+  if(map.storyId==='crystal')image('corruption');
+ }
+ // Decode one cue at a time, retry missing buffers without replacing a healthy bank.
+ function audio(ac,bus,on){
+  const m=typeof p==='undefined'?null:MAPS[p.map];
+  if(!m?.spring||!on||typeof fetch!=='function'||!window.LeafSprings){
+   if(mixer){sink.dispose()}
+   return;
+  }
+  if(device!==ac){sink.dispose();device=ac}
+  if(!mixer&&!loading&&ac.currentTime>=retry){
+   if(data.springStates.every(k=>clips[k]))mixer=LifeSpringArt.sound(ac,bus,clips);
+   else loading=(async()=>{
+    for(const k of data.springStates){
+     if(clips[k])continue;
+     const res=await fetch('assets/story/springs/'+k+'.ogg');
+     if(!res.ok)throw Error(k);
+     clips[k]=await ac.decodeAudioData(await res.arrayBuffer());
+    }
+   })().catch(()=>{retry=ac.currentTime+8}).finally(()=>{loading=null});
+  }
+  if(mixer){
+   if(sample?.bloom&&sample.start!=null&&age()<2.48)
+    mixer.update(data.springs[m.spring.id],p.x-m.spring.x,'activate','demo'+replayId);
+   else graphics().update(p.x,true);
+  }
+ }
+ // The F8 control is a draw-only replay. It never calls interact() or land().
+ function previewSpring(){
+  if(!current()?.spring||window.LeafSprings?.dry(current()))return;
+  sample={bloom:true,start:null};replayId++;
+ }
+ const age=()=>performance.now()*.001-sample.start;
+ function preview(g,view,width){
+  if(!sample?.bloom||window.leafLoading)return false;
+  const state=window.LeafSprings?.snapshot()?.state;
+  if(state&&!['idle','near'].includes(state)){sample=null;return false}
+  sample.start??=performance.now()*.001;
+  const dt=age();
+  if(dt>=2.48){sample=null;return false}
+  const point=data.springs[current().spring.id];
+  g.save();g.translate(-view,0);
+  LifeSpringArt.paint(g,point,'activate',performance.now()*.001,dt,art.spring,view,width,reduced.matches);
+  g.restore();return true;
+ }
+ function install(maps,ids,gate){
+  if(ids[site]!=null)return;
+  // Append after the original outlook. Original saves refer to its number.
+  const m={...town,platforms:[],leafField:field,spring:{...data.springs[town.springId]},
+   portals:linksFrom(site),shops:town.shops.map(s=>({...s})),npcs:town.npcs.map(n=>({...n}))};
+  ids[site]=maps.push(m)-1;
+  for(const [id,i] of Object.entries(ids)){
+   const map=maps[i];if(!map)continue;
+   const edges=linksFrom(id);
+   if(edges.length)map.fieldLinks=edges;
+   if(id==='crystal'){map.corruptions=data.crystals;map.caveEntrance=data.discovery}
+   if(id==='camp')map.campMerchant=data.campMerchant;
+  }
+  if(maps[gate])maps[gate].fieldLinks=linksFrom('hall');
+  for(const m of maps)if(m?.room&&m.job&&linksFrom('mentor_'+m.job).length)m.fieldLinks=linksFrom('mentor_'+m.job);
+ }
+ function linksFrom(place){return data.links.filter(e=>e.from===place)}
+ function indexOf(place){
+  if(place==='hall')return JOB_GATE;
+  if(place.startsWith('mentor_'))return ROUTES[place.slice(7)];
+  return Story.ids[place];
+ }
+ function arrival(from,to,first=false){
+  const edge=linksFrom(from).find(e=>e.to===to);
+  if(!edge)return null;
+  return {...(first&&to===site?town.entry:edge.arrival)};
+ }
+ function bind(hooks){policy=hooks||null}
+ function isOpen(edge,next){
+  if(override!=null)return override;
+  if(policy?.isOpen)return !!policy.isOpen(edge);
+  return next!=null&&indexOf(edge.to)===next;
+ }
+ function returnX(next){
+  return linksFrom(site).find(e=>next!=null&&indexOf(e.to)===next)?.x??785;
+ }
+ function draw(g,view,width,t){
+  if(images().some(i=>!i.naturalWidth))return false;
+  root();
+  const next=Story.exit();
+  TownArt.draw(g,data,art,{view,width,still:reduced.matches,t,locked:e=>!isOpen(e,next),renderSpring:false});
+  if(preview(g,view,width))return true;
+  if(window.LeafSprings?.snapshot())graphics().spring(g,view,width,reduced.matches);
+  if(!window.LeafSprings?.snapshot()){
+   g.save();g.translate(-view,0);LifeSpringArt.paint(g,current().spring,'idle',t,0,art.spring,view,width,reduced.matches);g.restore();
+  }
+  return true;
+ }
+ // scenery() already uses world coordinates, including any vertical camera lift.
+ function foreground(g,place,view,width,t,next){
+  if(place==='crystal'){
+   if(!image('corruption').naturalWidth)return;
+   const journal=p.story?.journal?.windhaven;
+   const seen=journal?.active?.seen;
+   for(const q of data.crystals){
+    if(q.x+150<view||q.x-150>view+width)continue;
+    const done=journal?.index>=18||journal?.index===17&&seen?.includes(q.objectId);
+    const test=sample?.id===q.objectId;
+    if(test&&!window.leafLoading)sample.start??=t;
+    const age=test&&sample.start!=null?t-sample.start:0;
+    const status=policy?.crystal?.(q.objectId);
+    const state=test?(age<1.2?'react':'done'):status?.state||(done?'done':'idle');
+    FieldDetails.crystal(g,q,reduced.matches?0:t,state,reduced.matches?.56:status?.age??age,art);
+   }
+   const edge=linksFrom('crystal').find(e=>e.to==='cave');
+   if(edge.x<view+width+125&&edge.x>view-125&&indexOf('cave')!==next)
+    FieldDetails.portal(g,edge,reduced.matches?0:t,!isOpen(edge,next));
+   return;
+  }
+  if(place!==site){
+   if(!current().spring||!window.LeafSprings?.snapshot())return;
+   g.save();g.translate(view,0);if(!preview(g,view,width))graphics().spring(g,view,width,reduced.matches);g.restore();return;
+  }
+  for(const n of town.npcs)StoryActors.markNpc?.(n.x);
+  const l=town.npcs.find(n=>n.npcId==='leon');
+  if(l.x>=view-90&&l.x<=view+width+90)StoryActors.sprite('레온',l.x,p.x<l.x?-1:1);
+  if(StoryDialogue.active()||StoryEvents.active())return;
+  for(const n of town.npcs){
+   if(n.x<view-130||n.x>view+width+130)continue;
+   const near=Math.abs(p.x-n.x)<=n.rangeX&&Math.abs(p.y-n.y)<=n.rangeY;
+   const label=n.npcName+(n.npcId==='leon'?'':' · '+n.role)+(near?'  '+Story.control('talk'):'');
+   TownArt.tag(g,n.x,n.y-158,label,near?'#baffd6':'#ffe299');
+  }
+  for(const e of current().portals){
+   if(e.x<view-110||e.x>view+width+110)continue;
+   const ok=isOpen(e,next);
+   TownArt.tag(g,e.x,362,e.label+(ok?'':' · 잠김'),ok?'#bfffe9':'#ffda98');
+  }
+ }
+ function npc(id){return people.find(n=>n.npcId===id)}
+ function say(person,finish){
+  if(!person||!started||menuOpen||Story.paused||window.leafLoading||StoryDialogue.active()||StoryEvents.active())return false;
+  const hero=p,map=p.map,slot=activeCharacterSlot;
+  if(policy?.talk?.(person.npcId))return true;
+  if(person.x!==p.x)p.dir=Math.sign(person.x-p.x);
+  StoryDialogue.open({id:'windhaven-dialogue',npc:person.npcName,npcId:person.npcId,
+   fieldLines:person.lines,line:person.lines[0]},'field',()=>{
+   if(finish&&hero===p&&slot===activeCharacterSlot&&map===p.map&&Story.shopAt()?.target===person.npcId)finish();
+  });
+  return true;
+ }
+ function talk(){
+  if(current()?.storyId!==site)return false;
+  return say(town.npcs.find(n=>Math.abs(p.x-n.x)<=n.rangeX&&Math.abs(p.y-n.y)<=n.rangeY));
+ }
+ function greet(at,finish){
+  if(at?.scene!==site&&!(at?.scene==='camp'&&at.target===data.campMerchant.target))return false;
+  return say(npc(at.target),finish);
+ }
+ function canPrompt(){return !sample?.bloom&&(!fx||fx.canPrompt(reduced.matches))}
+ function inspectSample(i){
+  const q=data.crystals[i];
+  if(current()?.storyId!=='crystal'||!q)return;
+  sample={id:q.objectId,start:null};
+ }
+ function demoPortal(open){override=open}
+ const field=Object.freeze({images,draw,enter(){},place:()=>null,slime:()=>false,burst(){},sign(){},
+  shadow(g,actor,ground){ellipse(g,actor.x,ground,22,4,'#46281259')},portalHeight:140});
+ return Object.freeze({data,install,images,arrive,audio,foreground,npc,talk,greet,say,bind,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
+})();
+if(typeof window!=='undefined')window.LeafWindhavenField=Windhaven;

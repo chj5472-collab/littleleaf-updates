@@ -387,7 +387,9 @@ test('field pickups show all three rewards and never double-credit on collection
  let coins=0,labels=0;
  const log=[];c.LeafHuntLog={push:t=>log.push(t),sync(){}};
  c.PrologueParts={huntSlots:[{}, {name:'풀방울 새싹모자'}]};
- Object.assign(c,{W:1280,LOOT_ITEMS:{archer2:{name:'씨앗'}},floats:[],ctx:new Proxy({},{get:()=>()=>{}}),
+ c.Image=class{naturalWidth=30};
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/materials.js','utf8'),c);
+ Object.assign(c,{W:1280,floats:[],ctx:new Proxy({},{get:()=>()=>{}}),
   drawDroppedCoin(){coins++},round(){},text(){labels++}});
  vm.runInContext('Math.random=()=>0',c);s.jump('grass');s.accept();
  const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
@@ -398,10 +400,10 @@ test('field pickups show all three rewards and never double-credit on collection
  c.p.y=457;s.pickup();s.collectField(.25);assert.equal(c.p.coins,0);
  c.p.y=574;s.pickup();s.collectField(.1);assert.deepEqual(log,[]);
  assert.equal(c.p.coins,0);s.collectField(.14);
- assert.equal(c.p.loot.archer2,1);assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory.length,1);
+ assert.equal(c.p.story.materials.dew_jelly,1);assert(!c.p.loot);assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory.length,1);
  const before=JSON.stringify(c.p);take(c,m);
  assert.equal(c.floats.length,0);
- assert.deepEqual(log,['코인 1원을 획득하였습니다.','씨앗을 획득하였습니다.','풀방울 새싹모자를 획득하였습니다.']);
+ assert.deepEqual(log,['코인 1원을 획득하였습니다.','새잎 젤리를 획득하였습니다.','풀방울 새싹모자를 획득하였습니다.']);
  assert.equal(JSON.stringify(c.p),before);
  s.drawField();assert.equal(coins,1);
 });
@@ -524,7 +526,11 @@ test('new adventurer begins empty, discovers attacks on learning, and keeps cust
  for(const key of ['basic','punch','rock','highJump','potion'])assert.equal(c.bindings[key],null);
  s.jump('grass');s.accept(true);assert.equal(c.bindings.basic,'KeyX');assert.equal(c.bindings.rock,null);
  c.bindings.basic='KeyB';c.LeafHotbar.learn('basic');assert.equal(c.bindings.basic,'KeyB');
- c.LeafHotbar.learn('rock');assert.equal(c.bindings.rock,'KeyZ');
+ c.LeafHotbar.learn('rock');assert.equal(c.bindings.rock,null);
+ assert.equal(c.bindings.pickup,'KeyZ');assert.equal(c.LeafHotbar.assigned('rock'),false);
+ c.bindings.rock='KeyR';c.LeafHotbar.learn('rock');
+ assert.equal(c.bindings.rock,'KeyR');assert.equal(c.LeafHotbar.assigned('rock'),true);
+ assert.equal(c.bindings.pickup,'KeyZ');
 });
 
 test('hunt, training and codex visits never track an individual enemy or a jump',()=>{

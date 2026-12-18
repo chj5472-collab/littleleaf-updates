@@ -6,6 +6,7 @@ const LeafAtlasData=(()=>{
   homeYard:[91,249,'tree','yard/valley'],home:[149,175,'house','home/morning','homeYard'],
   village:[267,249,'house','village'],farm:[158,366,'farm','veron-farm'],
   hill:[349,368,'peak','little-hill'],flowers:[331,82,'tree','starflower/grove'],
+  windhaven:[467,253,'house','world-atlas/views/windhaven'],
   wind:[413,187,'tree','wind-forest/pass'],training:[491,77,'flag','leon-training/terrace'],
   mushroom:[562,204,'cap','sun-mushroom/glade'],camp:[678,130,'camp','campfire/lake'],
   trial:[707,251,'flag','sky-trial/terrace'],crystal:[501,318,'gem','star-crystal/lake'],cave:[658,372,'cave']
@@ -69,6 +70,8 @@ const LeafAtlasData=(()=>{
   let monster='',level;
   if(id){
    const local=Story.stages.filter(q=>q.place===id);
+   if(id==='windhaven')for(const n of map.npcs||[])npcs.add(n.npcName);
+   if(id==='camp'&&map.campMerchant)npcs.add(map.campMerchant.npcName);
    for(const q of local)if(events.has(q.id)&&q.npc!=='모험가')npcs.add(q.npc);
    if(id==='village'&&events.has('heal')){npcs.add('엘리나');if(p.story?.history?.heal)npcs.add('베론')}
    // Peaceful maps have a debug 'mob' too. Ask the field for the real species.
@@ -122,7 +125,10 @@ const LeafAtlasData=(()=>{
    const size=local?list.length:12;
    for(let n=0;n<list.length;n+=size){
     const nodes=list.slice(n,n+size),keys=new Set(nodes.map(row=>row.place));
-    const road=local?paths.filter(pair=>pair.every(x=>keys.has(x))):[];
+    const network=keys.has('windhaven')?[
+     ...paths.slice(0,6),...['wind','training','mushroom','camp','trial'].map(k=>['windhaven',k]),
+     ['mushroom','crystal'],['crystal','cave']]:paths;
+    const road=local?network.filter(pair=>pair.every(x=>keys.has(x))):[];
     const rows=Math.ceil(nodes.length/4);
     nodes.forEach((node,k)=>{
      const row=Math.floor(k/4),cols=Math.min(4,nodes.length-row*4);
