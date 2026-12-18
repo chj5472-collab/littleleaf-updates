@@ -309,3 +309,32 @@ test('Leon hands off only after Stillwater, cancels safely and returns to mentor
  assert(!sheet.open);assert.equal(run('p.story.wordfall.decision'),'sound');
  run('StoryTrial.interact()');assert(sheet.children.some(x=>x.className==='lp-grid'));
 });
+// Exercise the real lookout dialogue UI without binding absent fields.
+for(const [job,path,items] of [
+ ['warrior',['stonewind','ashgate','frostkeep','dawnwall'],['clasp','north_writ','gate_key']],
+ ['mage',['stillwater','wordfall','unbound','vowelspring'],['night_glass','void_type','first_breath']],
+ ['archer',['pinewatch','reedveil','saltflight','nightpine'],['black_fletching','salt_ring','blind_chart']],
+ ['fighter',['emberstep','tidebreak','cinderpit','openhand'],['clapper_piece','pair_mould','red_towel']]
+])test(job+' II–IV · cancel, choose, resume travel, final report',()=>{
+ const {run,key,sheet,buttons}=fieldFixture(job);
+ for(const file of ['job-chapters','expeditions',...path])run(read('dist/events/'+file+'.js'));
+ run(`Story.control=()=> 'Space';p.level=30;p.map=102;p.x=350;p.y=GROUND;
+ p.story.chapter=1;p.story.history={'windhaven:24':{}};p.rewards[ROUTE_FIELDS[p.job][0]]=true;`);
+ const api=name=>'Leaf'+name[0].toUpperCase()+name.slice(1);
+ for(const [i,item] of items.entries()){
+  const prior=path[i],next=path[i+1];
+  run(`p.story.${prior}={version:1,index:26,count:0,seen:[],items:{${item}:1},
+   receipts:Object.fromEntries(${api(prior)}.plan().rows.map(q=>[q.id,q.reward]))};`);
+  const start=()=>{run('StoryTrial.interact()');key('Enter');key('Enter');buttons().at(-1).onclick()};
+  start();key('Escape');assert(!run('p.story.'+next));
+  start();key('Enter');key('Enter');assert(!sheet.open);
+  assert.equal(run('p.story.'+next+'.decision'),run(api(next)+'.plan().rows[0].decision.options[1].id'));
+  run('StoryTrial.interact()');assert(sheet.children.some(x=>x.className==='lp-grid'));key('Escape');
+ }
+ const end=path[3],a=api(end);
+ run(`Object.assign(p.story.${end},{index:25,receipts:Object.fromEntries(${a}.plan().rows.slice(0,25).map(q=>[q.id,q.reward]))});
+ const zones={};for(const storyId of Object.keys(${a}.plan().places).slice(1))zones[storyId]=MAPS.push({storyId})-1;
+ ${a}.bind({index:id=>zones[id],near:()=>false});StoryTrial.interact()`);
+ assert(sheet.open);for(let i=0;i<5;i++)key('Enter');
+ assert(!sheet.open);assert(run(a+'.completed()'));
+});
