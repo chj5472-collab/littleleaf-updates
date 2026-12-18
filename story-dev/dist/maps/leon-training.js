@@ -204,7 +204,11 @@ const LeonTraining=(()=>{
   breeze(g,view,end,t);WindForest.drawFallen(g,clock,view,width);
   g.restore();return true;
  }
- const {shadow,slime,burst,sign,portalHeight}=WindForest;
+ const {slime,burst,sign,portalHeight}=WindForest;
+ function shadow(g,hero,base,ledges){
+  const decks=typeof TerrainTraversal==="undefined"?ledges:TerrainTraversal.surfaces(ledges);
+  WindForest.shadow(g,hero,base,decks);
+ }
  function forMap(platforms){
   return Object.freeze({draw:render.bind(null,platforms),enter,images,place,shadow,slime,burst,sign,portalHeight,mark});
  }

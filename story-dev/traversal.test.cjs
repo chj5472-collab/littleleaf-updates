@@ -100,3 +100,19 @@ test('runtime patches share collision data, existing remapped controls, draw and
   assert.ok(output.includes(part),part);
  assert.ok(read('lab.js').includes('lab-terrain'));
 });
+for(const hz of [30,60,120])test(`training decks clear the portal and adjacent landing margins at ${hz} Hz`,()=>{
+ const {T,map,movers,decks}=setup();
+ const p={x:2850,y:574,vy:0};
+ assert.equal(T.surfaces(map.platforms),decks);
+ assert.ok(574-movers[1].y<120);
+ for(let i=0;i<16*hz;i++){
+  T.advance(map,p,1/hz);
+  for(const b of movers){
+   assert.ok(574-b.y>20);
+   for(const a of map.platforms)if(Math.abs(a.y-b.y)<20)
+    assert.ok(a.x+a.w+24<=b.x||b.x+b.w+24<=a.x);
+  }
+ }
+ T.enter({platforms:[]});
+ assert.equal(T.surfaces(map.platforms),map.platforms);
+});

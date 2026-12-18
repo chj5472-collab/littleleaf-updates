@@ -9,8 +9,8 @@ const TerrainTraversal=(()=>{
     {id:'training-rope',type:'rope',x:2085,top:158,bottom:366}
    ],
    movers:[
-    {id:'training-ferry',type:'horizontal',x:1604,y:457,toX:2258,toY:457,w:220,seconds:6.8},
-    {id:'training-lift',type:'vertical',x:2770,y:560,toX:2770,toY:54,w:160,seconds:6}
+    {id:'training-ferry',type:'horizontal',x:1622,y:457,toX:2236,toY:457,w:220,seconds:6.8},
+    {id:'training-lift',type:'vertical',x:2784,y:536,toX:2784,toY:54,w:160,seconds:6}
    ]
   })
  });
@@ -28,7 +28,11 @@ const TerrainTraversal=(()=>{
   if(!map?.traversal)return map.platforms;
   const movers=map.traversal.movers.map(m=>({...m,movingTerrain:true,elapsed:0,prevX:m.x,prevY:m.y,startX:m.x,startY:m.y}));
   active={map,climbs:map.traversal.climbs,movers,climbing:null};
-  return [...map.platforms,...movers];
+  active.surfaces=[...map.platforms,...movers];
+  return active.surfaces;
+ }
+ function surfaces(ledges){
+  return active&&active.map.platforms===ledges?active.surfaces:ledges;
  }
  function phase(b){
   const period=2*(b.seconds+pause),t=b.elapsed%period;
@@ -184,5 +188,5 @@ const TerrainTraversal=(()=>{
   }
   g.restore();
  }
- return Object.freeze({install,enter,advance,attach,stepClimb,detach,climbing,landed,draw,minimap});
+ return Object.freeze({install,enter,surfaces,advance,attach,stepClimb,detach,climbing,landed,draw,minimap});
 })();

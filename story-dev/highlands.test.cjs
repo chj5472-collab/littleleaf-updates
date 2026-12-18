@@ -73,9 +73,9 @@ function reachable(map,hz){
  }
  return done;
 }
-test('all platforms reachable with normal jumps, movement and drop-through at 30 and 60 Hz',()=>{
+test('all platforms reachable with normal jumps, movement and drop-through at 30, 60 and 120 Hz',()=>{
  const {w}=setup();
- for(const m of w.MAPS)for(const hz of [30,60]){
+ for(const m of w.MAPS)for(const hz of [30,60,120]){
   const reached=reachable(m,hz);
   for(const b of m.platforms){
    const info=[m.name,hz,b.x,b.y].join(' ');
@@ -258,7 +258,7 @@ test('highland jumps track continuously through landing at 30, 60 and 120 Hz',()
   return track;
  }
  const base=trace(120);
- for(const hz of [30,60])trace(hz).forEach((y,i)=>assert.ok(Math.abs(y-base[i])<=2));
+ for(const hz of [30,60,120])trace(hz).forEach((y,i)=>assert.ok(Math.abs(y-base[i])<=2));
 });
 test('fast falls stay on screen and horizontal follow settles without projection drift',()=>{
  const {w,p,s,enter}=setup(),m=enter('flowers'),c=s.camera;
@@ -385,4 +385,21 @@ test('raid score ducks on farewell, pauses and returns in the ruins',()=>{
  const raid=vm.runInNewContext(code.slice(0,code.indexOf(' function arrival()'))+' return {sync,line};})();StoryRaid',ctx);
  raid.sync();raid.line(2);raid.line(11);p.map=1;raid.line(-1);
  assert.deepEqual(levels,[.82,.45,0,.94]);
+});
+test('training shadow follows both live platforms in the registered map',()=>{
+ const {w,s}=setup(),map=w.MAPS[s.ids.training],T=vm.runInContext('TerrainTraversal',w);
+ T.install(map);
+ const decks=T.enter(map);
+ const hero={x:100,y:574,vy:0};
+ for(let frame=0;frame<960;frame++){
+  T.advance(map,hero,1/60);
+  for(const b of decks.filter(b=>b.movingTerrain)){
+   for(const a of map.platforms)if(Math.abs(a.y-b.y)<20)
+    assert.ok(a.x+a.w+24<=b.x||b.x+b.w+24<=a.x,JSON.stringify([a,b]));
+   const contacts=[];
+   const g=new Proxy({ellipse(x,y){contacts.push(y)}},{get:(o,k)=>o[k]??(()=>{})});
+   map.leafField.shadow(g,{x:b.x+b.w/2,y:b.y},574,map.platforms);
+   assert.ok(contacts.some(y=>Math.abs(y-b.y)<=2),JSON.stringify([contacts,b]));
+  }
+ }
 });
