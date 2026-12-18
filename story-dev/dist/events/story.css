@@ -81,6 +81,13 @@ body.leaf-reading #leaf-receipt,body.ls-playing #leaf-receipt{visibility:hidden}
 
 /* XP occupies the bottom 14–31 px. Leave a visible gap below the lowest key. */
 #game #quickStack {bottom:max(38px,2cqh)}
+/* The desktop key rack sits above EXP, so it no longer needs a horizontal reserve. */
+@media (min-width:901px) and (min-height:541px) and (pointer:fine),
+       (min-width:1101px) and (min-height:541px){
+ #game #xpTrack{
+  left:1.25%;right:1.25%;width:auto;max-width:none;box-sizing:border-box;
+ }
+}
 #leaf-hunt-log {
  position:absolute;bottom:calc(100% + 6px);right:0;z-index:2;
  display:flex;flex-direction:column;align-items:flex-end;gap:2px;
