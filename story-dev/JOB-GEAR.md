@@ -1,0 +1,88 @@
+# 1차 직업 장비 분리 1·2단계
+
+2026-12-18 · 개발 브랜치 `feature/story-renewal` · ③ 장비 및 인터페이스
+
+## 개발판에서 확인하기
+
+`Start-Story.cmd`로 시작하고 F8 → **장비실 · 가방 · 도감** → **1차 직업 모션**을 연다. 직업, 무기 또는 무기 해제, 동작을 선택한다. 좌우 반전과 기준선을 켜고 남녀가 같은 순서의 프레임에서 발을 맞추는지 본다. 슬라이더와 ◀ ▶로 한 칸씩 점검한다. 초당 3·6·10장은 원본 칸을 차례로 보는 검수 속도다. 실제 동작의 반복 구간, 타격 시점, 공격 주기는 기존 게임이 정한다.
+
+[검수 화면](dist/gear/jobs.html)은 선택한 시트의 SHA-256과 해상도를 확인한다. **원본 전체 검사**는 격투가 손 좌표표와 298장을 순서대로 확인하고 디코딩한 이미지를 즉시 해제한다. 중간에 검사를 멈출 수 있다. 오류가 나면 표시된 경로의 설치판 파일부터 확인한다. 검수 선택은 캐릭터에게 저장되지 않는다.
+
+[자동 업데이트 규칙](rules.json)은 공통 합성기와 필드 연결을 불러온다. [필드 연결](dist/gear/job-field.js)은 1차 격투가의 기존 손 장비 그리기를 같은 원본과 좌표를 쓰는 공통 함수로 연결한다. 이미지와 프레임 진행 시점은 기존 코드가 제공한다. 2차 전직 상태에서는 기존 함수를 호출한다. 전사·마법사·궁수의 일체형 장비와 격투가의 다른 부위는 원래 모습으로 표시한다.
+
+## 1단계 · 원본과 동작 목록
+
+[정식판 v1.0.675](https://github.com/chj5472-collab/littleleaf-updates/releases/tag/v1.0.675)의 `LittleLeaf-Setup-1.0.675-x64.exe`에서 설치판 `resources/dist`의 아래 자료를 원래 바이트 그대로 추출했다. 설치 파일 SHA-256은 `cfaaa771bc3fe6e3923d2464345387c8d51845a7a1348d52e31a0f982457a488`이다.
+
+| 직업 | 무기 키 | 남녀 WebP | 남녀 캐릭터 프레임 |
+| --- | --- | ---: | ---: |
+| [전사](../art-source/story/gear/first-jobs/assets/warrior) | greatsword, dualBlades, swordShield | 84 | 542 |
+| [마법사](../art-source/story/gear/first-jobs/assets/mage) | staff, spellbook, distanceStaff, orb | 100 | 404 |
+| [궁수](../art-source/story/gear/first-jobs/assets/archer) | shortbow, longbow, crossbow | 74 | 450 |
+| [격투가](../art-source/story/gear/first-jobs/assets/fighter) | handWrap, leatherFist, ironFist | 40 | 160 |
+| 합계 | 무기 13종과 직업별 무기 해제 | 298 | 1,556 |
+
+- 정면과 측면 정지 이미지도 각각 한 칸으로 센다. 여러 기술에서 공유하거나 반복하는 칸은 한 번만 센다. 원본에 포함된 격투가 손 장비 6장은 별도 덧그림이므로 캐릭터 프레임 수에서 제외했다. [손 좌표표](../art-source/story/gear/first-jobs/fighter-hand-frames.js)는 별도로 보관한다.
+- 네 직업의 무기 해제 키는 `unarmed`로 맞춘다. 마법사 원본 파일명의 `unequipped`도 같은 키로 조회한다. 격투가 무기별 정면은 각각의 완성 이미지를 쓰고, 나머지는 공용 몸에 손 장비를 그린다. 공용 동작을 무기별로 조회하면 남녀 한 쌍 기준으로 검수 항목이 185개다.
+- WebP 합계는 124,172,280바이트다. 가장 큰 4,096 × 1,280 시트는 디코딩 시 RGBA 기준 한 장에 20 MiB를 사용한다. [검수 코드](dist/gear/job-viewer.js)는 선택이 바뀌면 이전 로딩을 취소하고 비트맵을 해제한다. 개발판 배포 경로에는 원본 사본을 넣지 않는다. F8에서 설치판의 `assets/`와 `fighter-hand-frames.js`를 읽는다.
+
+## 2단계 · 남녀 공통 합성 규격 v1
+
+[시트 목록](dist/gear/job-sheets.js)의 검색 키는 `job / sex / kit / move`다. 성별마다 원본 경로, 해시, 격자, 발 기준과 크기를 따로 기록한다. [공통 합성기](dist/gear/job-layers.js)는 F8과 필드에서 함께 사용한다.
+
+### 프레임과 발 기준
+
+- 셀 안의 왼쪽 위가 (0, 0)이고 오른쪽과 아래쪽이 양수다. 단위는 원본 픽셀, 회전은 캔버스의 라디안이다. 프레임 순번 `k`는 0부터 `count - 1`까지다. 실제 시트 칸은 `tile = first + k`이며 왼쪽부터 행 순서대로 읽는다. 격투가 피격은 9~11, 하이점프는 8~11번 칸을 사용한다.
+- `frame(sheet, k)`로 자르기 시작점 `sx, sy`, 셀 크기 `w, h`, 발 기준 `root`, 기준 높이 `ref`를 읽는다. 검수 화면 배율 `unit`은 공통 표시 높이를 각 `ref`로 나눈 값이다. `world(f, xy, x, y, unit, dir)`은 원본의 `xy`에서 발 기준을 빼고 배율을 적용한 뒤 화면 발 위치 `(x, y)`로 이동한다. 수평 방향 `dir`은 1 또는 -1이다. 좌우 반전은 전체 합성에서 한 번만 한다.
+- 대검 대기 남성은 410 × 724, 발 (205, 712), 기준 높이 648이다. 여성은 408 × 729, 발 (204, 717), 기준 높이 647이다. 대검 걷기는 1,024 × 640에 발 (512, 620)이고 쌍월참은 436 × 268에 발 (218, 251)이다. 직업이나 무기만으로 셀을 고정하지 않는다.
+
+### 관절 기록과 가림
+
+F8의 해당 탭에서 아래처럼 한 프레임의 실측용 기록을 만든다.
+
+```js
+const sheet = LeafJobSheets.sheets.find(s =>
+  s.job === 'warrior' && s.kit === 'greatsword' &&
+  s.sex === 'female' && s.move === 'idle')
+const frame = LeafJobLayers.frame(sheet, 0)
+const rig = LeafJobLayers.template(sheet, 0)
+const missing = LeafJobLayers.validate(sheet, 0, rig)
+```
+
+원본 경로와 SHA-256, 프레임 순번과 실제 칸, 발 위치를 함께 묶는다. 아직 재지 않은 값은 `null`로 남는다. `validate` 결과가 비어야 관절 기록을 합성에 쓸 수 있다. 시트가 바뀌면 해시를 대조하고 좌표를 다시 검수한다.
+
+| 부위 | 기록 항목과 조건 |
+| --- | --- |
+| 머리·투구 | 미간 `brow`, 기울기 `hatRad` |
+| 망토·상의·팔 | 목 뒤 `cape`, 어깨 `shoulder`, 어깨 각도 `shoulderRad`, 팔꿈치 `elbow`, 상체 중심 `shirtCenter` |
+| 하의·신발 | 골반 `hip`, 하의 중심 `pantsCenter`, 양 무릎 `knees`, 양쪽 신발 윗단 `bootTops`을 먼 쪽과 가까운 쪽 순서로 기록 |
+| 장갑·보조 장비 | 주 손 `gripZone`과 반대 손 `freeHandZone`을 기록한다. `farHandHidden=true`이면 먼 손 장갑과 보조 장비 레이어를 숨긴다. |
+| 무기 | `weaponVisible=true`이면 `guard`, `bladeRad`, 양수 `bladeLength`가 필요하다. 거짓이면 세 값은 모두 `null`이고 주 무기와 보조 장비 레이어를 숨긴다. |
+
+### 레이어와 필드 연결
+
+`LeafJobLayers.slots`는 몸, 머리카락, 투구, 상의, 하의, 신발, 장갑, 망토, 주 무기, 보조 장비의 외형을 구분한다. 한 부위가 몸 앞뒤에 걸치면 별도 레이어로 나눈다. `LeafJobLayers.order`의 뒤에서 앞으로 그리는 순서는 다음과 같다.
+
+1. `backCape → backHair → backWeapon → backOffhand → farArm → farGlove`
+2. `body → pants → boots → shirt → capeClasp → hair → hat`
+3. `offhand → weapon → nearArm → glove → frontWeapon → frontOffhand → fingers`
+
+`draw(g, {sheet, k, x, y, unit, dir, layers, rig})`에 필수 `layers.body.image`와 필요한 레이어를 전달한다. 같은 격자면 `{image}`, 잘라낸 부분은 `{image, rect}`, 관절에 붙일 때는 `{image, mount, pivot, angle}`을 쓴다. `mount`는 실측 좌표 키, `pivot`은 장비 그림 안의 부착점이다. 몸과 같은 격자 또는 고정 사각형만 쓸 때는 `rig`를 생략할 수 있다.
+
+격투가 손 장비는 `fighterHandFrames[sex][move][tile]`의 `[sx, sy, w, h, dx, dy]`를 사용한다. `patch(g, image, rect, x, y, unit)`의 원점은 기존 몸 셀의 왼쪽 위다. 필드는 이미 방향을 반영한 캔버스를 전달한다. 이 경로에서 발 기준 이동이나 반전을 반복하지 않는다.
+
+### 검증과 다음 단계
+
+저장소 루트에서 다음 명령을 실행한다. 마지막 명령은 설치된 원본 폴더가 있을 때 사용한다.
+
+```sh
+node story-dev/gear-tools/job-sheets.cjs --check
+node --test story-dev/gear-jobs.test.cjs story-dev/gear.test.cjs
+node story-dev/gear-tools/job-sheets.cjs --check "<설치 경로>/resources/dist"
+```
+
+[목록 생성기](gear-tools/job-sheets.cjs)는 `--check`를 빼면 목록을 다시 쓴다. 검증 시 성별 짝, 프레임 수, 해상도, 기준점, 파일 해시를 대조한다. [회귀 테스트](gear-jobs.test.cjs)에서 기존 격투가 손 장비 그리기 456건과 원본·목적지 사각형을 비교한다.
+
+3단계는 남녀 전사부터 원본에 함께 그려진 무기와 옷의 마스크를 만들고 가려진 바탕을 복원한다. 각각의 관절을 실측하고 부위별 레이어를 재합성해 원본 및 좌우 반전 상태와 비교한다. 숨김 플래그는 분리된 레이어에만 작동한다. 현재 일체형 시트에 그려진 무기는 그대로 보인다.
+
+[공통 장비 연동](GEAR-LINK.md)의 `e144e21`을 유지한다. 이 모듈은 `p.gear`, `p.equipment`, `p.coins`, 지급·저장·드롭·전투 수치를 변경하지 않는다. 신규 동작을 추가할 때는 남녀 원본과 프레임 순서, 발 기준, 가려진 손 및 무기 표시 조건을 함께 확인한다.

@@ -1,0 +1,189 @@
+'use strict';
+(()=>{
+ const db=window.LeafJobSheets,composer=window.LeafJobLayers,$=id=>document.getElementById(id);
+ const jobs={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'};
+ const kits={
+  warrior:{greatsword:'거대한 대검',dualBlades:'쌍검',swordShield:'검과 방패'},
+  mage:{staff:'수련용 지팡이',spellbook:'마법서',distanceStaff:'디스턴스 스태프',orb:'마력 보주'},
+  archer:{shortbow:'단궁',longbow:'장궁',crossbow:'쇠뇌'},
+  fighter:{handWrap:'맨손붕대',leatherFist:'가죽장갑',ironFist:'철장갑'}
+ };
+ const names={
+  idle:'대기',belt:'대기 · 허리띠',walk:'걷기',basic:'기본 공격',down:'기본 공격 · 내려베기',up:'기본 공격 · 올려베기',
+  slash:'기본 공격 · 베기',thrust:'기본 공격 · 찌르기',jump:'점프',punch:'정권지르기',rock:'돌 던지기',
+  motion:'피격',skills:'하이점프',doubleAttack:'더블 어택',double:'더블 어택',mega:'메가 슬래쉬',megaSlash:'메가 슬래쉬',
+  ironGuard:'아이언 가드',twinMoon:'쌍월참',magicBolt:'매직 볼트 · 파이어볼',forwardCast:'매직 볼트 · 파이어볼',
+  frostNova:'얼음 방패',meteor:'메테오',twinShot:'더블 샷',keenEye:'샤프 아이즈',piercingShot:'피어싱 샷',
+  backstep:'백스텝','arrow-rain':'애로우 레인',chain:'연환권',gale:'질풍각',flashStep:'순보',skybreaker:'천붕권',
+  side:'측면',front:'정면'
+ };
+ const figures=Array.from(document.querySelectorAll('figure'));
+ const pressed=b=>b.getAttribute('aria-pressed')==='true';
+ const kit=$('kit'),motion=$('motion'),scrub=$('scrub');
+ const title=m=>names[m.replace(/^field-/,'')]||m;
+ const rank=m=>Object.keys(names).indexOf(m.replace(/^field-/,''));
+ const byPath=new Map(db.sheets.map(s=>[[s.job,s.kit,s.sex,s.move].join('/'),s]));
+ let job,clips=[],loading,audit,playing=false,frame=0,last=0,timer=0;
+ const count=db.sheets.reduce((sum,s)=>sum+(s.count||0),0);
+ $('summary').textContent='남녀 4직업 · 원본 '+db.sheets.length+'장 · '+count.toLocaleString('ko-KR')+'프레임';
+ async function verified(path,expected,signal){
+  const response=await fetch('../'+path,{signal});
+  if(!response.ok)throw Error(path);
+  const data=await response.arrayBuffer();
+  const digest=await crypto.subtle.digest('SHA-256',data);
+  const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+  if(hex!==expected)throw Error(path);
+  return data;
+ }
+ async function picture(sheet,signal){
+  const bytes=await verified(sheet.path,sheet.sha256,signal);
+  const image=await createImageBitmap(new Blob([bytes],{type:'image/webp'}));
+  if(signal.aborted||image.width!==sheet.width||image.height!==sheet.height){
+   image.close();throw Error(sheet.path);
+  }
+  return image;
+ }
+ function source(sex,view){
+  const shared=job==='fighter'&&view!=='front'&&view!=='hands';
+  return byPath.get([job,shared?'unarmed':kit.value,sex,view].join('/'));
+ }
+ function release(list){
+  for(const {image,hands} of list){image?.close();hands?.close()}
+ }
+ function render(){
+  if(!clips.length)return;
+  const dir=pressed($('mirror'))?-1:1,guide=pressed($('guides'));
+  const frames=clips.map(({sheet})=>composer.frame(sheet,frame));
+  // Fit both full cells, but keep body height identical even on a tall phone.
+  const px=Math.min(2,window.devicePixelRatio||1);
+  const scale=Math.min(...frames.map((f,i)=>{
+   const canvas=figures[i].querySelector('canvas');
+   return Math.min(canvas.clientWidth*.96/f.w,canvas.clientHeight*.88/f.root[1],
+    canvas.clientHeight*.09/Math.max(1,f.h-f.root[1]))*px*f.ref;
+  }));
+  if(!(scale>0))return;
+  clips.forEach(({sheet,image,hands},i)=>{
+   const panel=figures[i],cv=panel.querySelector('canvas'),g=cv.getContext('2d');
+   const f=frames[i];
+   const w=Math.max(1,Math.round(cv.clientWidth*px)),h=Math.max(1,Math.round(cv.clientHeight*px));
+   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+   g.clearRect(0,0,w,h);
+   const x=w/2,y=h*.91;
+   const unit=scale/f.ref;
+   const layers={body:{image}};
+   if(hands)layers.glove={image:hands,rect:fighterHandFrames[sheet.sex][sheet.move][f.tile]};
+   composer.draw(g,{sheet,k:frame,x,y,unit,dir,layers});
+   if(guide){
+    g.save();g.lineWidth=px;g.strokeStyle='#123625aa';g.setLineDash([6*px,4*px]);
+    g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.moveTo(x,0);g.lineTo(x,h);g.stroke();
+    g.setLineDash([]);g.strokeStyle='#fff6ca';g.fillStyle='#b33d15';g.beginPath();
+    g.arc(x,y,3.6*px,0,Math.PI*2);g.fill();g.stroke();g.restore();
+   }
+   panel.querySelector('figcaption span').textContent=f.w+' × '+f.h+' px';
+   panel.querySelector('output').textContent='발 기준 ('+f.root.join(', ')+')  ·  원본 칸 '+f.tile;
+  });
+  const n=clips[0].sheet.count;
+  scrub.value=String(frame);$('counter').textContent=(frame+1)+' / '+n;
+ }
+ function tick(now){
+  if(!playing)return;
+  if(!window.studioHidden&&!document.hidden&&now-last>=1000/Number($('speed').value)){
+   last=now;frame=(frame+1)%clips[0].sheet.count;render();
+  }
+  timer=requestAnimationFrame(tick);
+ }
+ function play(on){
+  cancelAnimationFrame(timer);playing=!!on;
+  $('play').textContent=on?'일시 정지':'재생';
+  if(on){last=performance.now();timer=requestAnimationFrame(tick)}
+ }
+ function controls(disabled){
+  for(const id of ['prev','next','scrub','play','speed'])$(id).disabled=disabled;
+ }
+ async function change(){
+  const resume=playing;play(false);controls(true);
+  loading?.abort();release(clips);clips=[];frame=0;
+  const ticket=loading=new AbortController(),pair=[];
+  const status=$('status');
+  status.dataset.error='false';status.textContent='남녀 원본 확인 중…';
+  $('counter').textContent='—';scrub.value='0';
+  for(const fig of figures){
+   const cv=fig.querySelector('canvas');cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+   fig.querySelector('output').textContent='';fig.querySelector('figcaption span').textContent='';
+  }
+  try{
+   for(const sex of ['male','female']){
+    const sheet=source(sex,motion.value),part={sheet};
+    pair.push(part);part.image=await picture(sheet,ticket.signal);
+    if(sheet.job==='fighter'&&sheet.move!=='front'&&kit.value!=='unarmed'){
+     part.hands=await picture(source(sex,'hands'),ticket.signal);
+    }
+   }
+   if(ticket.signal.aborted){release(pair);return}
+   clips=pair;
+   const s=clips[0].sheet;
+   controls(s.count===1);scrub.max=String(s.count-1);render();
+   const split=clips[0].hands?' · 손 장비 별도 합성':'';
+   const shared=job==='mage'&&kit.value==='staff'&&s.move==='frostNova'?' · 메테오 공용':
+    job==='archer'&&s.move==='basic'&&kit.value!=='crossbow'&&kit.value!=='unarmed'?' · 더블 샷 공용':'';
+   status.textContent=jobs[job]+' · '+kit.selectedOptions[0].text+' · '+title(s.move)+shared+split;
+   if(resume&&s.count>1)play(true);
+  }catch(error){
+   release(pair);if(ticket.signal.aborted)return;
+   clips=[];controls(true);status.dataset.error='true';
+   status.textContent='원본을 확인할 수 없어요. v'+db.base+' 설치 파일을 확인하세요. '+error.message;
+  }
+ }
+ function chooseKit(){
+  const previous=motion.value;
+  const moves=db.sheets.filter(s=>s.job===job&&s.sex==='male'&&s.move!=='hands'&&source('male',s.move)===s)
+   .sort((a,b)=>rank(a.move)-rank(b.move));
+  motion.replaceChildren(...moves.map(s=>new Option(title(s.move)+' · '+s.count+'장',s.move)));
+  if(moves.some(s=>s.move===previous))motion.value=previous;
+  change();
+ }
+ function chooseJob(id){
+  job=id;
+  for(const b of $('jobs').children)b.setAttribute('aria-pressed',String(b.dataset.job===id));
+  kit.replaceChildren(...Object.entries({...kits[job],unarmed:'무기 해제'}).map(([k,label])=>new Option(label,k)));
+  chooseKit();
+ }
+ for(const [id,label] of Object.entries(jobs)){
+  const b=document.createElement('button');b.textContent=label;b.dataset.job=id;
+  b.onclick=()=>chooseJob(id);$('jobs').append(b);
+ }
+ function step(delta){
+  play(false);const n=clips[0].sheet.count;
+  frame=(frame+delta+n)%n;render();
+ }
+ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('play').onclick=()=>play(!playing);
+ scrub.oninput=()=>{play(false);frame=Number(scrub.value);render()};
+ for(const id of ['mirror','guides']){
+  const b=$(id);b.onclick=()=>{b.setAttribute('aria-pressed',String(!pressed(b)));render()};
+ }
+ kit.onchange=chooseKit;motion.onchange=change;
+ new ResizeObserver(render).observe($('pair'));
+ // Full verification is explicit, sequential and cancellable. Keep no decoded inspection atlas.
+ $('check').onclick=async()=>{
+  if(audit){audit.abort();return}
+  const button=$('check'),report=$('result'),controller=audit=new AbortController();
+  button.textContent='검사 중지';report.hidden=false;report.dataset.error='false';report.textContent='좌표표 확인 중…';
+  let n=0;
+  try{
+   await verified('fighter-hand-frames.js',db.handSHA,controller.signal);
+   for(const sheet of db.sheets){
+    if(controller.signal.aborted||window.studioHidden){controller.abort();break}
+    report.textContent='원본 검사 '+n+' / '+db.sheets.length+' · '+sheet.path.split('/').pop();
+    const image=await picture(sheet,controller.signal);image.close();n++;
+   }
+   if(!controller.signal.aborted)report.textContent='원본 '+n+'장과 격투가 손 좌표표가 v'+db.base+'와 일치해요.';
+  }catch(e){
+   report.dataset.error='true';report.textContent='검사 중단 · '+e.message;
+  }finally{
+   if(controller.signal.aborted){report.dataset.error='false';report.textContent=n+'장 확인 후 검사를 중지했어요.'}
+   audit=null;button.textContent='원본 전체 검사';
+  }
+ };
+ window.addEventListener('pagehide',()=>{play(false);loading?.abort();audit?.abort();release(clips);clips=[]});
+ chooseJob('warrior');
+})();

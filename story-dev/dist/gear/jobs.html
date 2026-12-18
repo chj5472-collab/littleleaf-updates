@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1차 직업 모션 검수</title>
+<link href="job-viewer.css" rel="stylesheet">
+</head>
+<body>
+<main>
+ <header>
+  <h1>1차 직업 모션</h1>
+  <span id="summary"></span>
+  <button id="check">원본 전체 검사</button>
+ </header>
+ <div id="result" role="status" hidden></div>
+ <nav id="jobs" aria-label="직업"></nav>
+ <div class="choices">
+  <label>무기<select id="kit"></select></label>
+  <label>동작<select id="motion"></select></label>
+  <button id="mirror" aria-pressed="false">좌우 반전</button>
+  <button id="guides" aria-pressed="true">기준선</button>
+ </div>
+ <section id="pair" aria-label="같은 동작의 남녀 원본">
+  <figure><figcaption>남성 <span></span></figcaption><div><canvas width="900" height="560" aria-label="남성 모션"></canvas></div><output></output></figure>
+  <figure><figcaption>여성 <span></span></figcaption><div><canvas width="900" height="560" aria-label="여성 모션"></canvas></div><output></output></figure>
+ </section>
+ <div id="status" role="status"></div>
+ <footer>
+  <button id="play">재생</button>
+  <button id="prev" aria-label="이전 프레임">◀</button>
+  <input id="scrub" aria-label="원본 프레임" type="range" min="0" max="0" value="0">
+  <button id="next" aria-label="다음 프레임">▶</button>
+  <b id="counter"></b>
+  <select id="speed" aria-label="검수 재생 속도">
+   <option value="3">초당 3장</option><option value="6" selected>초당 6장</option><option value="10">초당 10장</option>
+  </select>
+ </footer>
+</main>
+<script src="../fighter-hand-frames.js"></script>
+<script src="job-sheets.js"></script>
+<script src="job-layers.js"></script>
+<script src="job-viewer.js"></script>
+</body>
+</html>

@@ -23,7 +23,7 @@ test('the gear patches apply exactly once after all current rules on the signed 
    assert.ok(body.indexOf('gear/model.js')<body.indexOf('gear/ledger.js'));
    assert.ok(body.indexOf('gear/ledger.js')<body.indexOf('src="story.js"'));
    assert.equal(body.split('gear/host.js').length,2);
-   const assets=['prologue-data','prologue','story-outfit','field-kit','entry','host','forge','forge-art','forge-ui','options','options-ui','details','bag','swap','codex','live'].map(name=>'gear/'+name+'.js');
+   const assets=['prologue-data','prologue','story-outfit','field-kit','job-layers','job-field','entry','host','forge','forge-art','forge-ui','options','options-ui','details','bag','swap','codex','live'].map(name=>'gear/'+name+'.js');
    for(const [i,name] of assets.entries()){
     assert.equal(body.split(name).length,2);
     if(i)assert.ok(body.indexOf(assets[i-1])<body.indexOf(name));
@@ -98,7 +98,7 @@ function host(){
      if(selector==='iframe:not([hidden])')return this.children.find(x=>!x.hidden);
      if(selector.startsWith('[data-page='))return this.children.find(x=>selector.includes(x.dataset.page));
      return buttons[selector]??=node();
-   },querySelectorAll(){return ['starter','prologue','forge','options','sets','catalog','ui'].map(page=>{
+   },querySelectorAll(){return ['starter','jobs','prologue','forge','options','sets','catalog','ui'].map(page=>{
      const b=node();b.dataset.page=page;buttons[page]=b;return b;
    })}
  });
@@ -140,6 +140,9 @@ test('F8 alone opens the studio and respects pause, character, skills, story eve
  buttons.forge.onclick();
  assert.equal(buttons['[data-field]'].hidden,true);
  assert.equal(controls.dialog.querySelector('section').children.at(-1).src,'gear/forge.html');
+ buttons.jobs.onclick();
+ assert.equal(buttons['[data-field]'].hidden,true);
+ assert.equal(controls.dialog.querySelector('section').children.at(-1).src,'gear/jobs.html');
  buttons.options.onclick();
  assert.equal(buttons['[data-field]'].hidden,true);
  assert.equal(controls.dialog.querySelector('section').children.at(-1).src,'gear/options.html');
