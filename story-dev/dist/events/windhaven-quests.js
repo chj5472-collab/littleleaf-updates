@@ -1,0 +1,133 @@
+'use strict';
+// Chapter data and transitions. Field triggers and payouts belong to the story controller.
+window.LeafWindhaven=(()=>{
+ const town='windhaven',train='training',camp='camp',forest='mushroom',rock='crystal';
+ const names={mushroom_cap:'버섯갓',corrupted_mushroom_cap:'오염된 버섯갓',
+  crystal_fragment:'수정 파편',corrupted_leaf:'검게 물든 잎새',corrupted_leaf_core:'타락한 수정방울의 잎새'};
+ const at=(mapId,npcId='leon')=>({mapId,npcId});
+ const self=m=>at(m,'player'),v=at(town),t=at(train),l=at(camp),merchant=at(camp,'camp'),shop=at(town,'windhaven_general');
+ const goal=(mapId,kind,key,label,total=1)=>({mapId,targetMapId:mapId,kind,key,label,total,
+  targetNpcId:kind==='talk'?key:kind==='deliver'?'leon':null,monsterId:kind==='kill'||kind==='rockKill'?key:null,
+  itemId:kind==='collect'||kind==='deliver'?key:null});
+ const kill=(m,id,label,n)=>goal(m,'kill',id,label+' 처치',n);
+ const grass=(m,n)=>kill(m,'grass_slime','풀방울',n);
+ const mushrooms=n=>kill(forest,'mushroom_slime','버섯방울',n);
+ const talk=(a,name)=>goal(a.mapId,'talk',a.npcId,name+' 대화');
+ const enter=(m,name)=>goal(m,'enter',m,name+' 도착');
+ const collect=(m,id)=>goal(m,'collect',id,names[id]+' 수집',10);
+ const rows=[];
+ function add(level,title,request,groups,report=request){
+  const id='windhaven:'+String(rows.length+1).padStart(2,'0');
+  const objectives=groups.flatMap((group,phase)=>[group].flat().map(o=>({...o,phase})));
+  rows.push({id,type:'main',level,title,requires:rows.at(-1)?.id||'ash',
+   npcId:request.npcId,giverMapId:request.mapId,requestRegionId:request.mapId,
+   reportNpcId:report.npcId,reportMapId:report.mapId,objectives});
+ }
+ add(5,'끝없는 분노',self('wind'),[grass('wind',10)]);
+ add(5,'검은 잎새를 아는 남자',at('wind'),[talk(at('wind'),'레온')]);
+ add(5,'바람을 따라',at('wind'),[grass('wind',15),enter(town,'바람결 마을')],v);
+ add(5,'잠시 쉬어 가도 괜찮아',v,[goal(town,'spring','spring_windhaven','생명의 샘 활성화')]);
+ add(5,'새로운 마을, 새로운 사람들',v,[[talk(at(town,'windhaven_weapon'),'무기 상인'),
+  talk(at(town,'windhaven_armor'),'방어구 상인'),talk(shop,'잡화 상인'),talk(at(town,'windhaven_smith'),'대장장이')]]);
+ add(5,'강해지고 싶어요',v,[talk(v,'레온'),enter(train,'레온의 수련장')],t);
+ add(5,'힘만으로는 부족하다',t,[goal(train,'stats','view','능력치 확인'),goal(train,'stats','invest','능력치 투자')]);
+ add(6,'무기를 다루는 법',t,[goal(train,'gear','compare','두 무기 비교'),goal(train,'gear','equip','더 강한 무기 착용')]);
+ add(6,'싸움에도 기술이 필요하다',t,[goal(train,'rockKill','grass_slime','돌 던지기로 풀방울 처치')]);
+ add(6,'흔들리지 않는 자세',t,[grass(train,25)]);
+ add(7,'살아남는 자가 강한 자다',t,[goal(train,'pickup','flag','상단 발판 깃발 획득')]);
+ add(7,'첫 번째 수련을 마치고',t,[goal(town,'return',town,'귀환 주문서로 바람결 마을 복귀')],v);
+ add(7,'숲으로 향한 의뢰',shop,[[mushrooms(30),collect(forest,'mushroom_cap')]]);
+ add(7,'익숙한 검은 기운',self(town),[goal(town,'deliver','corrupted_mushroom_cap','레온에게 오염된 버섯갓 전달')],v);
+ add(8,'야영지에서 온 전갈',v,[talk(merchant,'야영지 상인')],merchant);
+ add(8,'숲의 길을 열어라',merchant,[mushrooms(40)]);
+ add(9,'빛을 잃은 수정',l,[[kill(rock,'crystal_slime','수정방울',40),collect(rock,'crystal_fragment')]]);
+ add(9,'더 깊은 곳으로',self(rock),[goal(rock,'inspect','corruption','서로 다른 오염된 수정 조사',3),
+  goal(rock,'discover','cave','동굴 입구 발견')],l);
+ add(9,'마지막 준비',l,[goal(null,'level','10','10레벨 달성')]);
+ add(10,'타락한 수정방울',l,[kill('cave','corrupted_crystal_slime','타락한 수정방울',1)],self('cave'));
+ add(10,'마지막 잎새',self('cave'),[enter(town,'바람결 마을')],v);
+ add(10,'세상에는 수많은 길이 있다',v,[talk(v,'레온')]);
+ add(10,'너에게 어울리는 길',v,[goal('trial','trial','finish','직업 한 가지 이상 체험')]);
+ add(10,'새로운 시작',v,[enter('hall','네 영웅의 전당'),goal('mentor','job','first','1차 전직')],at('ridge'));
+ const copy=o=>JSON.parse(JSON.stringify(o));
+ const owner=()=>typeof p!=='undefined'&&p?.story&&typeof activeCharacterSlot==='number'&&
+  Number.isInteger(activeCharacterSlot)&&activeCharacterSlot>=0&&typeof started!=='undefined'&&started&&
+  !window.leafLoading&&!(typeof StoryTrial!=='undefined'&&StoryTrial.active());
+ function location(){
+  const m=MAPS[p.map];
+  if(m?.pathHall)return 'hall';
+  if(m?.leonX&&p.map===Story.ids.ridge)return 'ridge';
+  if(m?.room&&m.job)return 'mentor';
+  return m?.storyId==='windvale'?town:m?.storyId;
+ }
+ function state(){
+  const a=p.story,s=a.journal?.windhaven;
+  if(!s)return a.history?.ash||a.items?.includes('검은 잎')
+   ?{version:1,index:0,items:{corrupted_leaf:1},history:[],active:null}:null;
+  if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>rows.length||
+     !Array.isArray(s.history)||s.history.length!==s.index||!s.items)return null;
+  const q=rows[s.index],a1=s.active;
+  if(a1&&(!q||!Array.isArray(a1.counts)||a1.counts.length!==q.objectives.length||
+    !a1.counts.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=q.objectives[i].total)||!Array.isArray(a1.seen)))return null;
+  return copy(s);
+ }
+ function view(q,s){
+  const objectives=q.objectives.map((o,i)=>({...o,count:s.active?.counts[i]||0}));
+  const next=objectives.find(o=>o.count<o.total);
+  const status=!s.active?'available':next?'active':'ready';
+  const map=status==='available'?q.giverMapId:next?next.mapId:q.reportMapId;
+  const npc=status==='available'?q.npcId:next?next.targetNpcId:q.reportNpcId;
+  return copy({...q,status,objectives,targetMapId:map,targetRegionId:map,targetNpcId:npc,
+   monsterId:next?.monsterId??null,phase:next?.phase??null});
+ }
+ function snapshot(){
+  if(!owner())return null;
+  const s=state();
+  if(!s)return null;
+  const q=rows[s.index];
+  return {slot:activeCharacterSlot,current:q?view(q,s):null,history:s.history,
+   items:Object.entries(names).map(([id,name])=>({id,name,count:s.items[id]||0,sellable:false,usable:false}))};
+ }
+ function change(slot,id,action,e={}){
+  if(!owner()||slot!==activeCharacterSlot||!(p.hp>0)||!e)return false;
+  const s=state(),q=s&&rows[s.index],map=location();
+  if(!q||id!==q.id||!map)return false;
+  const a=s.active,cur=view(q,s);
+  if(action==='accept'){
+   if(a||map!==q.giverMapId||e.npcId!==q.npcId)return false;
+   s.active={counts:q.objectives.map(o=>Number(o.kind==='level'&&p.level>=10||
+    o.kind==='spring'&&p.story.springs?.active?.[o.key]===true)),seen:[]};
+  }else if(action==='record'){
+   if(cur.status!=='active')return false;
+   const i=cur.objectives.findIndex(o=>o.phase===cur.phase&&o.count<o.total&&
+    (!o.mapId||o.mapId===map)&&o.kind===e.kind&&o.key===e.key);
+   if(i<0)return false;
+   const o=q.objectives[i];
+   if(o.kind==='inspect'){
+    if(typeof e.objectId!=='string'||!e.objectId.trim()||a.seen.includes(e.objectId))return false;
+    a.seen.push(e.objectId);
+   }
+   if(o.kind==='level'&&!(p.level>=10)||o.kind==='job'&&!p.job||
+      o.kind==='spring'&&!p.story.springs?.active?.[o.key])return false;
+   if(o.kind==='deliver'&&(e.npcId!==q.reportNpcId||!s.items[o.key]))return false;
+   if(o.kind==='collect')s.items[o.key]=(s.items[o.key]||0)+1;
+   a.counts[i]++;
+  }else if(action==='report'){
+   if(cur.status!=='ready'||map!==q.reportMapId||e.npcId!==q.reportNpcId)return false;
+   for(const o of q.objectives)if(o.itemId){
+    if(s.items[o.itemId]!==o.total)return false;
+    delete s.items[o.itemId];
+   }
+   if(id==='windhaven:13')s.items.corrupted_mushroom_cap=1;
+   if(id==='windhaven:20')s.items.corrupted_leaf_core=1;
+   s.history.push(id);s.index++;s.active=null;
+  }else return false;
+  const j=p.story.journal??={version:1,entries:{},pins:[],muted:[]};
+  j.windhaven=s;save();hud();return true;
+ }
+ return Object.freeze({list:()=>copy(rows),snapshot,
+  accept:(slot,id,npcId)=>change(slot,id,'accept',{npcId}),
+  record:(slot,id,event)=>change(slot,id,'record',event),
+  report:(slot,id,npcId)=>change(slot,id,'report',{npcId})});
+})();
+window.LeafQuestItems=Object.freeze({snapshot:()=>window.LeafWindhaven.snapshot()?.items??[]});
