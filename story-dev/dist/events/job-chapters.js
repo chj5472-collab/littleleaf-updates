@@ -33,8 +33,13 @@ window.LeafJobChapters=(()=>{
       !Array.isArray(s.seen)||!s.items||!s.receipts||rows.some((q,i)=>!!s.receipts[q.id] !== (i<s.index)))return;
    return s;
   }
+  // Resolve the same clue path for objective validation, dialogue and the journal.
+  function resolveRow(row,s){
+   const variant=row?.variants?.[s?.decision];
+   return variant?{...row,...variant}:row;
+  }
   function current(s=state()){
-   const q=rows[s?.index];
+   const q=resolveRow(rows[s?.index],s);
    if(!q||p.level<q.level)return;
    if(s.index&&(!world||!p.rewards?.[ROUTE_FIELDS[job][0]]))return;
    return q;
@@ -95,7 +100,8 @@ window.LeafJobChapters=(()=>{
   function log(){
    const s=state();if(!s)return [];
    const live=current(s);
-   const entries=rows.slice(0,s.index+Number(!!live)).map((q,i)=>{
+   const entries=rows.slice(0,s.index+Number(!!live)).map((row,i)=>{
+    const q=resolveRow(row,s);
     const done=i<s.index,count=done?q.total:s.count,map=index(q.map);
     return {id:q.id,type:'job',level:q.level,title:q.title,npc:people[q.who],npcId:q.who,
      description:q.label,map,region:places[q.map],claimed:done,reward:copy(q.reward),

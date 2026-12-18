@@ -288,3 +288,21 @@ test('Leon hands off only after Stonewind, cancels safely and returns to mentor 
  assert(!sheet.open);assert.equal(run('p.story.ashgate.decision'),'order');
  run('StoryTrial.interact()');assert(sheet.children.some(x=>x.className==='lp-grid'));
 });
+
+test('Leon hands off only after Stillwater, cancels safely and returns to mentor travel',()=>{
+ const {run,board,key,sheet,buttons}=fieldFixture('mage');
+ for(const file of ['job-chapters','stonewind','stillwater','ashgate','wordfall'])run(read('dist/events/'+file+'.js'));
+ run(`Story.control=()=> 'Space';p.level=15;p.map=102;p.x=350;p.y=GROUND;
+ p.story.chapter=1;p.story.history={'windhaven:24':{}};p.rewards[10]=true;
+ p.story.stillwater={version:1,index:26,count:0,seen:[],items:{night_glass:1},
+ receipts:Object.fromEntries(LeafStillwater.plan().rows.map(q=>[q.id,q.reward]))};`);
+ assert.match(board(),/새벽/);assert(!run('LeafAshgate.current()'));
+ run('StoryTrial.interact()');buttons().find(b=>b.textContent==='교관에게 이동').onclick();
+ assert(sheet.children.some(x=>x.className==='lp-grid'));key('Escape');assert(!run('p.story.wordfall'));
+ run('StoryTrial.interact()');key('Enter');key('Enter');buttons().at(-1).onclick();
+ key('Escape');assert(!run('p.story.wordfall'));
+ run('StoryTrial.interact()');key('Enter');key('Enter');buttons().at(-1).onclick();
+ key('Enter');key('Enter');
+ assert(!sheet.open);assert.equal(run('p.story.wordfall.decision'),'sound');
+ run('StoryTrial.interact()');assert(sheet.children.some(x=>x.className==='lp-grid'));
+});

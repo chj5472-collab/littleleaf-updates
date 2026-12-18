@@ -7,7 +7,8 @@ function setup(){
   gainXP(x){const p=c.p;p.xp+=x;while(p.level<15&&p.xp>=750+100*(p.level-10))p.xp-=750+100*(p.level++-10)}
  };
  c.window=c;
- for(const file of ['job-chapters','stonewind','stillwater'])vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/'+file+'.js','utf8'),c);
+ for(const file of ['job-chapters','stonewind','stillwater','wordfall'])vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/'+file+'.js','utf8'),c);
+ c.Story.ids={ridge:c.MAPS.push({leonX:350})-1};
  const api=c.LeafStillwater,plan=api.plan(),locations={mentor_mage:0};
  for(const storyId of Object.keys(plan.places).slice(1))locations[storyId]=c.MAPS.push({storyId})-1;
  const adapter={index:id=>locations[id],near:(map,id)=>c.near===id};
@@ -29,7 +30,7 @@ test('26 mage scenes, ordered puzzles after reload, combat sources, exact XP and
  assert.equal(plan.rows.length,26);
  for(const q of plan.rows){
   if(q.id==='stillwater:02'){c.p.rewards[98]=true;c.gainXP(750)}
-  assert.equal(api.current()?.id,q.id,q.title);assert(q.lines.every(([speaker,line])=>speaker&&line));
+  assert.equal(c.LeafJobChapters.active(),api);assert.equal(api.current()?.id,q.id,q.title);assert(q.lines.every(([speaker,line])=>speaker&&line));
   const p=c.p;p.map=locations[q.map];c.near=q.target;
   assert(!api.finish(0,q.id,1));
   if(q.kind!=='talk'){
@@ -52,4 +53,9 @@ test('26 mage scenes, ordered puzzles after reload, combat sources, exact XP and
  assert.deepEqual([c.p.level,c.p.xp,c.p.coins,c.p.potions],[15,0,293,9]);
  assert.equal(api.log().filter(q=>q.claimed).length,26);assert(!api.current());
  assert.deepEqual(Object.keys(c.p.story.stillwater.items),['dated_notice','lens','night_glass']);
+ c.p.map=c.Story.ids.ridge;c.p.x=350;
+ const next=c.LeafJobChapters.active();
+ assert.equal(next,c.LeafWordfall);assert.equal(next.current().id,'wordfall:01');
+ assert.equal(next.log().length,27);assert(next.finish(1,'wordfall:01',1));
+ assert(!next.current());assert.equal(c.p.story.stillwater.index,26);
 });
