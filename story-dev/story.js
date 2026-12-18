@@ -99,11 +99,14 @@ const Story=(()=>{
  };
  const hunts=new Map(stages.filter(q=>encounters[q.id]).map(q=>[q.place,q]));
  function tuneMob(m,boss){
-  const q=match()&&current().id==='watch'?current():hunts.get(locations());
+  const hereOnQuest=match();
+  const q=hereOnQuest&&current().id==='watch'?current():hunts.get(locations());
   // The ordinary debug slime in the boss room must not inherit boss stats.
   if(!q||boss!==(q.id==='boss'))return;
   const {hp,touch}=q.id==='watch'?{hp:80,touch:7}:encounters[q.id];
-  Object.assign(m,{level:q.lv,hp,maxHP:hp,touch,xp:0});
+  // The chapter journal supplies the encounter level. Legacy reward keys stay unchanged.
+  const level=hereOnQuest&&m.source==='story'&&chapter()?(LeafChapter.current()?.level??q.lv):q.lv;
+  Object.assign(m,{level,hp,maxHP:hp,touch,xp:0});
  }
  const flowerPath=(typeof StarflowerGrove!=='undefined'&&StarflowerGrove.flowerPath)||[[1580,574],[398,482],[1605,280],[462,-136],[1470,-546]];
  // Old saves stored the first N flowers. New saves keep their pickup order.

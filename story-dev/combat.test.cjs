@@ -82,3 +82,68 @@ test('Leon progression through the level ten cave keeps expected damage across l
   }
  }
 });
+
+// Exercise the development engine's collision and rendering branches, not just its formula.
+function engine(grade=0){
+ const {c,s,start,run}=setup(grade),frames=[],noop=()=>{};
+ const skills=read('../overlay/dist/jobs.js');
+ let src=game;
+ for(const [file,from,to] of JSON.parse(read('rules.json')))if(file==='game.js'){
+  assert.equal(src.split(from).length,2,from.slice(0,80));src=src.replace(from,()=>to);
+ }
+ const part=(a,b)=>{
+  const i=src.indexOf(a),j=src.indexOf(b,i+1);assert.ok(i>=0&&j>i,a);
+  return src.slice(i,j);
+ };
+ Object.assign(c,{time:1,cam:0,W:1280,immune:0,action:null,guardTime:0,performance,
+  isPaladin:()=>false,isBreaker:()=>false,druidDewRank:()=>0,rainHolds:()=>false,graspHolds:()=>false,
+  tickBurn:noop,absorbIceDamage:n=>n,recordAdventurerHit:noop,showPlayerDamage:noop,
+  clearElementalStatuses:noop,invalidateDruidLinkMonster:noop,offerSoul:noop,offerDruidFertilizer:noop,
+  leafSound:{play:noop},floats:[],STARTER_SLIMES:[{naturalWidth:3120,complete:true}],
+  ctx:{save:noop,restore:noop,translate:noop,scale:noop,drawImage:(...args)=>frames.push(args)}});
+ run([jobs.split('\n').find(l=>l.startsWith('const defense=')),line(jobs,'maxHP'),
+  line(skills,'incomingDamage'),read('dist/events/crystal.js'),
+  part('function starterSlimeFrame(','// The approved oni'),
+  part('const fieldArtScale=','function drawPlayerArt('),
+  part('function damageMob(','function monsterHitHeight('),
+  'function combatStep(dt){'+part('const mobArt=MAPS[p.map].monsterArt,oni=', 'updateWeaponIdle(dt);')+'}'
+ ].join('\n'));
+ return {c,s,start,frames,run};
+}
+test('contact respects distance, stun, immunity, invincibility and simultaneous attackers',()=>{
+ const {c,s,start}=engine();
+ for(const [id,,hp,touch] of [...table,['watch',8,80,7]]){
+  const m=start(id);c.p.hp=c.maxHP();c.platforms=c.MAPS[c.p.map].platforms;
+  if(!['grass','stone'].includes(id))c.MAPS[c.p.map].leafField={enter(){}};
+  assert.equal(m.maxHP,hp);c.immune=0;c.mobs=[m];
+  const hit=(dx,dy)=>{c.p.x=m.x+dx;c.p.y=m.y+dy;c.combatStep(0)};
+  hit(32,0);hit(0,42);m.hurt=.2;hit(0,0);m.hurt=0;m.stun=.2;hit(0,0);m.stun=0;
+  s.god=true;hit(0,0);s.god=false;
+  assert.equal(c.p.hp,100,id);
+  c.mobs.push({...m});hit(31,41);
+  assert.equal(c.p.hp,100-touch,id);assert.equal(m.strikeEnd,1.4,id);
+  assert.equal(c.immune,1.2);hit(0,0);assert.equal(c.p.hp,100-touch);
+  c.immune=0;hit(0,0);assert.equal(c.p.hp,100-touch*2);
+ }
+});
+test('starter contact hops, hurt takes priority and all six defeat frames are visual only',()=>{
+ const {c,start,frames,run}=engine();
+ for(const id of ['grass','stone']){
+  const m=start(id);c.platforms=c.MAPS[c.p.map].platforms;
+  Object.assign(c.p,{x:m.x,y:m.y,hp:100});c.time=1;c.immune=0;c.combatStep(0);
+  c.time=1.2;c.drawStarterSlime(m);assert.equal(frames.at(-1)[6],m.y-82-11);
+  const kind=id==='stone'?'rock':'basic';
+  c.damageMob(m,kind,1);c.drawStarterSlime(m);
+  assert.equal(frames.at(-1)[6],m.y-82);assert.equal(frames.at(-1)[1],780);
+  while(m.alive)c.damageMob(m,kind,1);
+  assert.equal(c.mobs.includes(m),false);assert.equal(c.p.story.count,1);
+  c.damageMob(m,kind,1);assert.equal(c.p.story.count,1);
+  frames.length=0;
+  for(const elapsed of [0,.12,.23,.36,.51,.69,.91])run('StoryField.drawFalls(time+'+elapsed+',0,1280)');
+  assert.deepEqual(frames.map(f=>f[1]/780+4*f[2]/650),[4,5,6,7,8,9]);
+  assert.equal(c.p.story.count,1);
+  const other=c.mobs[0];c.damageMob(other,kind,1,999);
+  run('StoryField.clearFalls();StoryField.drawFalls(time,0,1280)');
+  assert.equal(frames.length,6);
+ }
+});

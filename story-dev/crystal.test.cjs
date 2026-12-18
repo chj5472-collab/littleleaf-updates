@@ -1,11 +1,11 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-function fight(){
+function fight(dt=1/60,width=1650){
  const m={storyBoss:true,alive:true,x:720,hp:396,maxHP:396,stun:0},sounds=[];
- const c={mobs:[m],p:{x:450,y:574},GROUND:574,WORLD:1650,W:1280,cam:0,immune:0,Story:{god:false},
+ const c={mobs:[m],p:{x:450,y:574},GROUND:574,WORLD:width,W:1280,cam:0,immune:0,Story:{god:false},
   bindings:{jump:'Up'},keyName:x=>x,text(){},ctx:new Proxy({},{get:()=>()=>{}}),leafSound:{play:k=>sounds.push(k)}};
  const boss=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/crystal.js','utf8')+';StoryCrystal',c);
- function step(){const hit=boss.tick(m,1/60);boss.draw();return hit}
+ function step(){const hit=boss.tick(m,dt);boss.draw();return hit}
  function until(phase){
   for(let i=0;i<400;i++){assert(!step());if(m.crystal.phase===phase)return}
   assert.fail('missing phase '+phase);
@@ -43,5 +43,25 @@ test('invulnerability, debug protection, death and resets',()=>{
   for(let i=0;i<100;i++)assert(!step());
   assert.equal(sounds.length,mode==='dead'?0:1);
   assert(!fight().m.crystal);
+ }
+});
+test('expanded cave keeps the same warning times, half-health break and far-edge wave',()=>{
+ for(const hz of [30,40,60,120])for(const hp of [199,198])for(const side of [-1,1]){
+  const dt=Math.min(.033,1/hz),{m,c,step}=fight(dt,2000);
+  m.hp=hp;
+  const advance=(phase,seconds)=>{
+   let elapsed=0,hits=0;
+   do{hits+=Number(step());elapsed+=dt;assert.ok(elapsed<5)}while(m.crystal.phase!==phase);
+   assert.ok(Math.abs(elapsed-seconds)<=dt+.00001,phase+' at '+hz);
+   return hits;
+  };
+  assert.equal(advance('warn',1.4),0);
+  c.p.x=side<0?35:c.WORLD-35;
+  assert.equal(advance('strike',1.15),0);
+  assert.equal(advance('rest',.32),0);
+  assert.equal(advance('warn',hp<=198?1.1:1.7),0);
+  assert.equal(m.crystal.wave,true);
+  assert.equal(advance('strike',.95),0);
+  assert.equal(advance('rest',Math.max(m.x,c.WORLD-m.x)/580+.1),1);
  }
 });

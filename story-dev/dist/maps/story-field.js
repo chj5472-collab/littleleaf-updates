@@ -101,5 +101,32 @@ const StoryField=(()=>{
   if(source==='debug')return practice[map.skin]??null;
   return species[map.storyId]??null;
  }
- return {elina,images,drawElina,drawDuncan,shopFor,shopAt,drawShop,monsters,monsterId};
+ // Farm and hill use the starter atlas. Keep the six defeat frames separate
+ // from the live encounter so neither targeting nor loot sees another enemy.
+ const falls=[];
+ const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)');
+ function starter(m){
+  const id=MAPS[p.map].storyId;
+  return (id==='farm'||id==='hill')&&m.monsterId==='grass_slime'&&!m.storyBoss;
+ }
+ function contactLift(m,t){
+  if(!m.alive||m.hurt>0||!(t<m.strikeEnd)||!starter(m))return null;
+  const u=Math.max(0,1-(m.strikeEnd-t)/.4);
+  return reduced.matches?0:Math.round(11*4*u*(1-u));
+ }
+ function fall(m,t){
+  if(!starter(m)||m.alive||!m.storyMob||!['story','revisit'].includes(m.source))return;
+  falls.push({x:m.x,y:m.y,alive:false,start:t});
+ }
+ function clearFalls(){falls.length=0}
+ function drawFalls(t,view,width){
+  for(let i=falls.length-1;i>=0;i--){
+   const f=falls[i];
+   f.death=.9-(t-f.start);
+   if(f.death<=0||t<f.start){falls.splice(i,1);continue}
+   if(f.x<view-75||f.x>view+width+75)continue;
+   drawAtFieldScale(f.x,f.y,fieldArtScale.monster,()=>drawStarterSlime(f));
+  }
+ }
+ return {starter,contactLift,fall,clearFalls,drawFalls,elina,images,drawElina,drawDuncan,shopFor,shopAt,drawShop,monsters,monsterId};
 })();
