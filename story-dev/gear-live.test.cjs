@@ -140,7 +140,7 @@ test('both shortcuts show inline actual bonuses after caps and never count a fit
  }
  c.menuOpen='character';c.p.story={id:'stat',status:'active',count:0};
  const before=JSON.stringify(c.p);
- const numbers=()=>details.querySelectorAll('.ll-effects dd').map(n=>n.textContent);
+ const numbers=()=>details.querySelectorAll('.ll-effects .ll-effect-number').map(n=>n.textContent);
  c.refreshCharacter();
  assert.deepEqual(numbers(),['+8','+18%','+10%']);
  const profile=details.querySelector('.ll-profile');
@@ -164,15 +164,26 @@ test('both shortcuts show inline actual bonuses after caps and never count a fit
  c.p.job='mage';c.refreshCharacter();
  assert.deepEqual(numbers(),['+3%']);assert(!details.querySelector('.ll-effect-split'));
 });
+test('the effects strip stays outside the native two-column stat styles, even at zero',()=>{
+ const {c,details}=setup(true);
+ c.menuOpen='character';c.refreshCharacter();
+ const strip=details.querySelector('.ll-effect-list');
+ assert.equal(strip.tag,'div');assert.equal(strip.getAttribute('role'),'list');
+ assert.ok(details.querySelector('.ll-stats dl'));
+ assert.ok(!details.querySelector('.ll-effects dl'));
+ assert.deepEqual(strip.children.map(cell=>[
+  cell.getAttribute('role'),cell.querySelector('.ll-effect-label').textContent,cell.querySelector('.ll-effect-number').textContent
+ ]),[['listitem','고정 공격력','+0'],['listitem','공격력 증가','+0%'],['listitem','보행 속도','+0%']]);
+});
 test('the stats panel follows actual equipment, skips unknown saves, and does not create a ledger',()=>{
  const {c,details,bag}=setup(true);
  c.menuOpen='character';c.characterTab='Stats';c.refreshCharacter();
- assert.deepEqual(details.querySelectorAll('.ll-effects dd').map(n=>n.textContent),['+0','+0%','+0%']);
+ assert.deepEqual(details.querySelectorAll('.ll-effects .ll-effect-number').map(n=>n.textContent),['+0','+0%','+0%']);
  assert.equal(details.querySelector('.ll-book-count').textContent,'도감 0 / 21');
  assert.equal(c.p.gear,undefined);assert.equal(c.saved,undefined);
  const m=c.LeafEquipment.create({player:c.p,slot:0});
  const blade=m.receive('iron_dagger'),boots=m.receive('redcap_boots');m.equip(blade.uid);m.equip(boots.uid);
- const numbers=()=>details.querySelectorAll('.ll-effects dd').map(n=>n.textContent);
+ const numbers=()=>details.querySelectorAll('.ll-effects .ll-effect-number').map(n=>n.textContent);
  c.refreshCharacter();assert.deepEqual(numbers(),['+4','+0%','+1%']);
  c.menuOpen='inventory';c.refreshInventory();
  bag.querySelectorAll('.ll-cell').find(cell=>cell['aria-label']?.includes('무쇠 단검')).ondblclick();

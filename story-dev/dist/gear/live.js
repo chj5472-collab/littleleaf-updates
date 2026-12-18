@@ -177,10 +177,13 @@ window.LeafGearUI=(()=>{
   const bar=el('div','ll-effect-title');
   bar.append(el('strong','',p.job?'도감 효과':'착용 장비와 도감 효과'),
    el('span','ll-book-count','도감 '+b.registered+' / '+ids.length));
-  const list=el('dl','ll-effect-list');
+  // The installed character window lays out every dl as a two-column stats table.
+  const list=el('div','ll-effect-list');
+  list.setAttribute('role','list');
   const value=(label,amount,suffix='')=>{
    const cell=el('div','ll-effect');
-   cell.append(el('dt','',label),el('dd','','+'+Number(amount.toFixed(2))+suffix));
+   cell.setAttribute('role','listitem');
+   cell.append(el('span','ll-effect-label',label),el('strong','ll-effect-number','+'+Number(amount.toFixed(2))+suffix));
    list.append(cell);
   };
   if(!p.job)value('고정 공격력',b.attackFlat);
