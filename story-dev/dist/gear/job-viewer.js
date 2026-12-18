@@ -124,8 +124,8 @@
  }
  const costumes=document.createElement('label'),styles=document.createElement('select');
  const wear=document.createElement('button');
- costumes.style.flex='1 0 100%';wear.style.flex='0 0 auto';styles.setAttribute('aria-label','전사 세트');
- costumes.append('전사 세트 ',styles,wear);styles.add(new Option('기본 외형',''));
+ costumes.style.flex='1 0 100%';wear.style.flex='0 0 auto';styles.setAttribute('aria-label','기본 세트');
+ const caption=document.createElement('span');costumes.append(caption,styles,wear);styles.add(new Option('기본 외형',''));
  wear.textContent='시험 해제';wear.type='button';
  $('warrior-menu').after(costumes);
  const loadSets=document.createElement('script');
@@ -145,12 +145,85 @@
  wear.onclick=async()=>{
   wear.disabled=true;
   try{
-   const id=styles.value,ok=await window.parent.LeafWarriorWear?.show(id||null);
-   wear.textContent=ok?(id?'필드 적용됨':'해제됨'):'1차 전사 필요';
+   const id=styles.value,ok=!id?await window.parent.LeafSharedWear?.show([]):job==='warrior'?await window.parent.LeafWarriorWear?.show(id):await window.parent.LeafSharedWear?.showSet(id,job);
+   wear.textContent=ok?(id?'필드 적용됨':'해제됨'):'해당 1차 직업 필요';
   }catch{wear.textContent='연결 실패'}
   finally{wear.disabled=false}
  };
  hatMenu.onchange=()=>{if(hatMenu.value){styles.value='';wear.textContent='시험 해제'}inspectHats()};
+ let sharedLook=null;
+ const openShared=document.createElement('button');
+ openShared.textContent='공용 방어구';openShared.style.fontSize='13px';
+ $('check').before(openShared);
+ const module=document.createElement('script');
+ module.src='shared-armor.js';openShared.disabled=true;
+ module.onerror=()=>{openShared.textContent='방어구 로드 실패'};
+ module.onload=async()=>{
+  const api=window.LeafSharedArmor;
+  try{await api.ready}catch{return module.onerror()}
+  openShared.disabled=false;
+  const dialog=document.createElement('dialog');
+  dialog.style.cssText='width:min(700px,96vw);max-height:90dvh;padding:14px;border:2px solid #c89b50;border-radius:12px;color:#fff1bf;background:#153d31;box-shadow:0 6px 40px #15201488';
+  document.body.append(dialog);
+  const toolbar=document.createElement('div'),grid=document.createElement('div'),info=document.createElement('div');
+  toolbar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';
+  grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:6px;overflow:auto;max-height:48dvh';
+  info.style.cssText='margin:10px 0;font-size:14px';info.role='status';
+  dialog.append(toolbar,info,grid);
+  const filter=document.createElement('select');
+  filter.setAttribute('aria-label','장비 분류');toolbar.append(filter);
+  api.groups.forEach((name,i)=>filter.add(new Option(name,i)));
+  function button(text,fn){
+   const b=document.createElement('button');b.textContent=text;b.onclick=fn;toolbar.append(b);return b;
+  }
+  const all=button('3부위 착용',()=>select(list(),false));
+  button('비우기',()=>select([],false));
+  const field=button('필드 시험',async()=>{
+   field.disabled=true;
+   try{
+    const ids=chosen().map(it=>it.id);
+    const ok=await window.parent.LeafSharedWear?.show(ids);
+    info.textContent=ok?(ids.length?'현재 1차 직업 캐릭터에 외형만 적용했어요.':'공용 외형 시험을 해제했어요.'):'필드에서 1차 직업 캐릭터로 시도해 주세요.';
+   }catch{info.textContent='필드 연결을 확인해 주세요.'}
+   finally{field.disabled=false}
+  });
+  button('모션 보기',()=>dialog.close());
+  const chosen=()=>Object.values(sharedLook||{});
+  const list=()=>api.items.filter(it=>it.group===api.groups[+filter.value]);
+  function select(items,toggle){
+   const next=items.length?{...sharedLook}:{};
+   for(const it of items){
+    if(toggle&&next[it.slot]===it)delete next[it.slot];
+    else next[it.slot]=it;
+   }
+   sharedLook=Object.keys(next).length?api.outfit(Object.values(next).map(it=>it.id)):null;
+   view.value='original';hatMenu.value='';styles.value='';wear.textContent='시험 해제';
+   inspectHats();update();
+  }
+  function update(){
+   all.hidden=+filter.value>=6;
+   field.textContent=sharedLook?'필드 시험':'필드 해제';
+   info.textContent=sharedLook?chosen().map(it=>it.name).join(' · '):'같은 부위를 다시 누르면 벗어요. 필드 시험은 저장되지 않아요.';
+   openShared.textContent='공용 방어구'+(sharedLook?' · '+chosen().length:'');
+   for(const b of grid.children)b.setAttribute('aria-pressed',String(chosen().some(it=>it.id===b.dataset.id)));
+  }
+  filter.onchange=()=>{
+   grid.replaceChildren();
+   for(const it of list()){
+    const b=document.createElement('button'),icon=document.createElement('canvas');
+    b.style.cssText='font-size:13px;padding:6px';b.dataset.id=it.id;
+    icon.width=icon.height=96;icon.style.cssText='display:block;width:60px;margin:auto';
+    api.stamp(icon.getContext('2d'),it,0,0,96,96);
+    b.append(icon,it.name);b.onclick=()=>select([it],true);grid.append(b);
+   }
+   update();
+  };
+  openShared.onclick=()=>{filter.onchange();dialog.showModal()};
+  for(const control of [view,hatMenu,styles])control.addEventListener('change',()=>{
+   sharedLook=null;update();render();
+  });
+ };
+ document.head.append(module);
  function render(){
   if(!clips.length)return;
   const dir=pressed($('mirror'))?-1:1,guide=pressed($('guides'));
@@ -177,7 +250,11 @@
    const x=w/2,y=h*.91;
    const unit=scale/f.ref;
    const layers={body:{image}};
-   if(split&&job==='warrior'&&styles.value&&mode==='original'){
+   if(split&&sharedLook&&mode==='original'){
+    if(clip.shared?.look!==sharedLook||clip.shared.k!==frame)
+     clip.shared={look:sharedLook,k:frame,body:window.LeafSharedArmor.render(image,split,frame,sharedLook)};
+    layers.body=clip.shared.body;
+   }else if(split&&styles.value&&mode==='original'){
     const api=window.LeafWarriorSets;
     if(clip.style!==styles.value){
      clip.costumes=new Map();
@@ -185,7 +262,7 @@
     }
     if(!clip.costumes.has(frame)){
      if(clip.costumes.size>=4)clip.costumes.delete(clip.costumes.keys().next().value);
-     clip.costumes.set(frame,api.render(image,split,frame,api.outfit(styles.value)));
+     clip.costumes.set(frame,api.render(image,split,frame,job==='warrior'?api.outfit(styles.value):api.armor(styles.value)));
     }
     layers.body=clip.costumes.get(frame);
    }else if(split&&mode==='joined'){
@@ -308,7 +385,7 @@
  }
  function chooseJob(id){
   if(job!==id){wardrobe?.controller.abort();wardrobe=null;view.value='original'}
-  costumes.hidden=id!=='warrior';job=id;parts=profiles[id];$('warrior-menu').hidden=!parts;
+  caption.textContent=id==='warrior'?'전사 세트':'공용 세트 · 무기 유지';job=id;parts=profiles[id];$('warrior-menu').hidden=!parts;
   if(parts){
    $('parts-title').textContent=jobs[id]+' 외형';
    const labels=job==='fighter'?{cloth:'수련복 해제',hidden:'손 장비 숨김',gloves:'소매 끝 · 손목',pants:'하의'}:
