@@ -99,7 +99,7 @@ async function check(sex,tier){
  const {script}=await require('./prologue.cjs').output();
  assert.equal(hash(script),hash(read('prologue-data.js')),'Rebuild prologue data after a source change');
  assert.doesNotMatch(script,/coverLegacyGrip|closeFist|function knife/);
- for(const name of ['../maps/story-motion-art.js','prologue-data.js','prologue.js','story-outfit.js'])vm.runInContext(read(name).toString(),w);
+ for(const name of ['../maps/story-motion-art.js','hat-fit.js','prologue-data.js','prologue.js','story-outfit.js'])vm.runInContext(read(name).toString(),w);
  assert.equal(w.LeafEquipment,undefined);
  w.StoryMotionArt=vm.runInContext('StoryMotionArt',w);
  for(const tier of ['hunt','camp','village'])for(const sex of ['male','female'])await check(sex,tier);
