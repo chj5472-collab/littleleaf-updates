@@ -149,6 +149,7 @@ const Story=(()=>{
    platforms:terrainFor(storyId,width)});
   if(['village','fire','ruins'].includes(storyId))maps[ids[storyId]].spring={
    id:'spring_sunleaf',x:1306,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};
+  if(['village','farm','hill'].includes(storyId))maps[ids[storyId]].music='forest';
   if(storyId==='fire')maps[ids.fire].music='burningVillage';
   if(storyId==='ruins')maps[ids.ruins].music='villageAftermath';
   if(storyId==='fire'&&typeof BurningSunleaf!=='undefined')maps[ids.fire].villageArt=BurningSunleaf;

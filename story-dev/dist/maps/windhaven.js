@@ -24,7 +24,8 @@ const Windhaven=(()=>{
   }
   return cache.get(key);
  }
- function images(){return imageKeys.map(image)}
+ let townImages;
+ function images(){return townImages??=imageKeys.map(image)}
  function root(){
   if(art.spring)return;
   const wet=document.createElement('canvas');wet.width=wet.height=440;
@@ -38,7 +39,7 @@ const Windhaven=(()=>{
  }
  function leave(){
   sink.dispose();fx?.dispose();fx=null;override=null;sample=null;
-  if(lastMap?.storyId===site){for(const id of imageKeys){delete art[id];cache.delete(id)}delete art.spring}
+  if(lastMap?.storyId===site){townImages=null;for(const id of imageKeys){delete art[id];cache.delete(id)}delete art.spring}
   if(lastMap?.storyId==='crystal'){cache.delete('corruption');delete art.corruption}
  }
  function arrive(map){
@@ -94,7 +95,7 @@ const Windhaven=(()=>{
  function install(maps,ids,gate){
   if(ids[site]!=null)return;
   // Append after the original outlook. Original saves refer to its number.
-  const m={...town,platforms:[],leafField:field,spring:{...data.springs[town.springId]},
+  const m={...town,music:"windhaven",platforms:[],leafField:field,spring:{...data.springs[town.springId]},
    portals:linksFrom(site),shops:town.shops.map(s=>({...s})),npcs:town.npcs.map(n=>({...n}))};
   ids[site]=maps.push(m)-1;
   for(const [id,i] of Object.entries(ids)){
@@ -105,7 +106,10 @@ const Windhaven=(()=>{
    if(id==='camp')map.campMerchant=data.campMerchant;
   }
   if(maps[gate])maps[gate].fieldLinks=linksFrom('hall');
-  for(const m of maps)if(m?.room&&m.job&&linksFrom('mentor_'+m.job).length)m.fieldLinks=linksFrom('mentor_'+m.job);
+  for(const m of maps)if(m?.room&&m.job&&linksFrom('mentor_'+m.job).length){
+   m.fieldLinks=linksFrom('mentor_'+m.job);
+   if(m.job==='mage')m.music??='mageStudy';
+  }
  }
  function linksFrom(place){return data.links.filter(e=>e.from===place)}
  function indexOf(place){

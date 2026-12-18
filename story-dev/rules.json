@@ -1,4 +1,10 @@
 [
+  ["audio.js"," const tunes={"," const tunes={\n  mageStudy:[[69,76,81,null,83,79,74,null,72,76,81,84,83,null,79,null,77,81,84,null,86,83,79,null,76,80,83,88,81,null,null,null],[45,43,41,40],.42],\n  windhaven:[[76,null,79,81,83,79,74,null,72,76,79,null,74,null,71,74,76,79,84,null,83,79,74,null,72,76,77,76,74,null,null,null],[48,43,41,43],.38],"],
+  ["audio.js","fieldTheme=fieldTracks[job]?job:","fieldTheme=(Object.hasOwn(fieldTracks,job)||Object.hasOwn(tunes,job))?job:"],
+  ["audio.js"," let fieldSource,synthBus;"," let fieldSource,synthBus;\n // Keep the playing track and the most recent return trip. Ignore late decodes.\n const recentTracks=new Set();\n function rememberTrack(track){\n  recentTracks.delete(track);\n  recentTracks.add(track);\n  if(recentTracks.size>2){\n   const old=recentTracks.values().next().value;\n   recentTracks.delete(old);\n   old.buffer=null;\n  }\n }"],
+  ["audio.js","then(buffer=>{track.buffer=buffer;})","then(buffer=>{if(fieldTracks[theme]===track)track.buffer=buffer;})"],
+  ["audio.js","  fieldSource=ctx.createBufferSource();","  rememberTrack(track);\n  fieldSource=ctx.createBufferSource();"],
+  ["game.js","return [...images.filter(Boolean),...jobEquipmentImages()];","return [...new Set([...images,...jobEquipmentImages()].filter(Boolean))];"],
   ["game.js", "loadMap(p.map);msg(fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!')", "window.LeafSprings?.revive()||(loadMap(p.map),msg(Story.here()?'체력과 마나를 회복했어요. 입구에서 다시 출발해요!':fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!'))"],
   ["game.js", "y:m.y-75-numberOffset,t:1,damage:'monster',txt:String(Math.round(amount))", "y:m.y-75-numberOffset,t:1,critical,damage:'monster',txt:String(Math.round(amount))"],
   ["game.js", "for(const f of floats){if(f.damage&&drawDamageDigits(f))continue;", "for(const f of floats){\n if(f.critical){\n  text(ctx,'치명타!',f.x+1,f.y-28,17,'#581c0a');\n  text(ctx,'치명타!',f.x,f.y-30,17,'#ffe065');\n }\n if(f.damage&&drawDamageDigits(f))continue;"],
