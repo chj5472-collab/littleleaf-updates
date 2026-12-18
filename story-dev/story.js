@@ -138,6 +138,8 @@ const Story=(()=>{
   ids[storyId]=maps.length;
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:terrainFor(storyId,width)});
+  if(['village','fire','ruins'].includes(storyId))maps[ids[storyId]].spring={
+   id:'spring_sunleaf',x:1416,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};
   if(storyId==='fire')maps[ids.fire].music='burningVillage';
   if(storyId==='ruins')maps[ids.ruins].music='villageAftermath';
   if(storyId==='fire'&&typeof BurningSunleaf!=='undefined')maps[ids.fire].villageArt=BurningSunleaf;
@@ -169,7 +171,7 @@ const Story=(()=>{
   }
   return StoryField.shopAt(MAPS[p.map]?.shop,x,y);
  }
- const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},journal:p.story?.journal,consumables:p.story?.consumables,hotbar:p.story?.hotbar,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
+ const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},journal:p.story?.journal,consumables:p.story?.consumables,springs:p.story?.springs,hotbar:p.story?.hotbar,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
  function checkGate(){
   const a=get();
   if(a.id!=='gate'||a.status==='done'||p.job||p.level>=10)return;
@@ -194,6 +196,7 @@ const Story=(()=>{
    }else if(a.status==='training')a.count=1;
   }
   a.leonVersion=1;checkGate();
+  if(a.place==='windvale'&&ids.windhaven!==undefined)a.place='windhaven';
   if(ids[get().place]!==undefined)p.map=ids[get().place];
  }
  let newDream=false;
@@ -339,6 +342,7 @@ const Story=(()=>{
   if(get()){
    get().place=locations()||null;
    window.LeafConsumables?.arrive();
+   window.LeafSprings?.arrive();
    if(locations()==='ruins'&&get().raidEnd==='farewell')delete get().raidEnd;
    if(locations()==='camp')delete get().huntTrip;
    if(get().id==='farm'&&get().status==='active')get().hoeIssued=true;
@@ -562,6 +566,7 @@ const Story=(()=>{
   return item.pending?lootName(item)+' · 가방이 가득 차 수령 대기 중입니다.':itemNotice(lootName(item));
  }
  function collectField(dt){
+  if(MAPS[p.map]?.spring)window.LeafSprings?.tick();
   const pressed=pickupQueued||(typeof keys!=='undefined'&&keys.has(bindings.pickup));
   pickupQueued=false;
   if(typeof drops!=='undefined'&&drops.length&&pressed)collectDrops(dt);
@@ -731,6 +736,7 @@ const Story=(()=>{
  function talk(){
   if(!started||menuOpen||Story.paused)return;
   if(StoryPrologue.outside())return;
+  if(window.LeafSprings?.interact())return;
   if(!match()||get().status==='done')return;
   const pt=target();
   if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){
@@ -888,6 +894,7 @@ const Story=(()=>{
     ctx.beginPath();ctx.moveTo(-18,6);ctx.lineTo(7,-3);ctx.stroke();ctx.restore()
    }
   }
+  if(MAPS[p.map].spring)window.LeafSprings?.draw(ctx);
   if(place==='village'&&get()?.history?.heal){
    StoryActors.sprite('베론',farmer.x,p.x<farmer.x?-1:1);
    text(ctx,'베론 · 상점',farmer.x,GROUND-146,16,'#ffefb1');

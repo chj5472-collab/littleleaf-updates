@@ -2,7 +2,9 @@
 // Inventory, bindings and shop share ①'s catalog. No separate quantity, wallet or timer.
 window.LeafSupplyUI=(()=>{
  const api=window.LeafConsumables,cat=api.catalog(),items=Object.values(cat);
- const mixed='mixed_potion',control=id=>id===mixed?'potion':'supply_'+id;
+ // The icon filename and saved binding are stable even after the town ID migration.
+ const legacyKey=id=>id==='return_windhaven'?'return_windvale':id;
+ const mixed='mixed_potion',control=id=>id===mixed?'potion':'supply_'+legacyKey(id);
  const byControl=new Map(items.map(i=>[control(i.id),i]));
  function node(tag,cls,text){
   const n=document.createElement(tag);n.className=cls;if(text!=null)n.textContent=text;return n;
@@ -10,7 +12,7 @@ window.LeafSupplyUI=(()=>{
  function button(title,act){
   const b=node('button','ll-button',title);b.type='button';b.onclick=act;return b
  }
- const url=id=>'gear/supplies/'+id+'.webp';
+ const url=id=>'gear/supplies/'+legacyKey(id)+'.webp';
  function icon(item){
   const img=node('img','lsu-icon');img.alt='';img.src=url(item.id);return img;
  }

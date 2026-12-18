@@ -54,3 +54,7 @@ toggleQuestWindow는 ③에서 제공할 화면 함수다. 이 이벤트 자체�
 - daily는 한국 시간 자정에 다음 조회부터 다시 수락할 수 있다. 전날 미보고 진행도는 이월하지 않는다. 완료 내역은 남긴다. 날짜 기준은 기기 시계다. 테스트용 일일 의뢰는 게임에 등록하지 않았다.
 
 소비 아이템과 상점 호출은 [CONSUMABLES.md](CONSUMABLES.md)를 참고한다.
+
+## 목표 ID
+- snapshot().quests 각 행과 objectives 각 항목에 targetNpcId와 monsterId가 있다. 값이 null이면 해당 아이콘을 생략한다. npcId는 기존 의뢰인이다. 도시락 심부름은 elina가 의뢰하고 veron이 받는다.
+- register에서 두 ID를 선택적으로 지정한다. 목표별 ID가 퀘스트 기본값보다 우선한다. 여러 몬스터를 구분하려면 objectives를 순회한다. 진행 수치 갱신과 보상은 기존 규격을 따른다.

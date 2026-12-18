@@ -593,11 +593,12 @@ window.LeafGearUI=(()=>{
    bookView=null;inventorySlots(list,scroll);
   }
  };
+ const windShop=target=>['windhaven_general','windhaven','windvale'].includes(target);
  function available(){
   if(!started||menuOpen||p.job||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
-  if(!s||!((s.scene==='village'&&['duncan','veron'].includes(s.target))||(s.scene==='camp'&&s.target==='camp')||(s.target==='windvale'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windvale')))return null;
+  if(!s||!((s.scene==='village'&&['duncan','veron'].includes(s.target))||(s.scene==='camp'&&s.target==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
   if(s.target==='veron'&&p.story?.tradeLesson)return s;
   // A moved speaker or a collection target keeps priority over the counter.
   const point=Story.target(),npc=Story.marker();
@@ -635,16 +636,16 @@ window.LeafGearUI=(()=>{
   const at=available();
   if(!at||store)return false;
   if(at.target==='veron'&&p.story?.tradeLesson&&lesson!==true)return teachTrade();
-  const host=at.target==='windvale'?null:bound(true);
+  const host=windShop(at.target)?null:bound(true);
   if(host?.open&&!host.open(at))return false;
   store={...owner(),paused:Story.paused,host,lesson:lesson===true,
    bagTab:'장비'};
   try{
    prompt.hidden=true;Story.paused=true;clearHeldInputs();
-   label.textContent=at.name+(host||at.target==='windvale'?'':' · 외형 시험');
+   label.textContent=at.name+(host||windShop(at.target)?'':' · 외형 시험');
    const visit=store;
    const supplies=window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop;
-   const only=at.target==='windvale';
+   const only=windShop(at.target);
    let supplyMode=only;
    redraw=()=>{
     if(visit!==store||visit.forge)return;

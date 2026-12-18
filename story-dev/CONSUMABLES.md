@@ -32,15 +32,15 @@ const sell = (id, n) => api.sell(id, n, view.slot);
 | mp_potion | 마나 물약 | 0 | 150 | 12 | 3 |
 | mixed_potion | 혼합 물약 | 50 | 50 | 8 | 2 |
 | return_sunleaf | 햇살잎 마을 귀환 주문서 | 0 | 0 | 15 | 3 |
-| return_windvale | 바람결 마을 귀환 주문서 | 0 | 0 | 15 | 3 |
+| return_windhaven | 바람결 마을 귀환 주문서 | 0 | 0 | 15 | 3 |
 | return_nearest | 가까운 마을 귀환 주문서 | 0 | 0 | 10 | 2 |
 
 가격은 개발판 검증용이다. 햇살잎 마을 베론과 바람결 마을 상점은 물약과 자기 마을 및 가까운 마을 주문서를 판매한다. 야영지는 물약만 판매한다. 던컨 대장간은 기존 장비 역할을 유지한다.
 
 ## ② 마을과 이동 연결
 
-- 기존 햇살잎 마을 storyId는 village, 상점 target은 veron이다. 새 바람결 마을은 storyId와 소비 상점 target 모두 windvale을 기준으로 한다. 상점 범위는 Story.shopAt()에서 확인한다.
+- 기존 햇살잎 마을 storyId는 village, 상점 target은 veron이다. 새 바람결 마을은 storyId는 windhaven이며 소비 상점 target은 windhaven_general이다. 상점 범위는 Story.shopAt()에서 확인한다.
 - Story.arrive()가 마을 방문을 등록한다. storyId가 있는 맵의 returnLinks는 현재 개방된 단방향 포탈 목적지 배열이다. storyId 문자열 또는 숫자 맵 인덱스를 쓴다. 조건이 바뀌면 배열도 갱신한다. 양방향은 양쪽에 기록한다.
 - 현재 Story.exit()도 첫 이동 후보에 포함한다. 포탈 수가 적은 경로부터 검사하며 동률이면 배열 순서가 우선이다. 방문하지 않은 마을, closed 또는 returnBlocked 맵, 습격 이후의 햇살잎 마을은 제외한다.
 - 귀환을 금지하는 필드는 returnBlocked를 true로 지정한다. 보스 동굴, 직업 체험, 연출, 사망, 로딩, 현재 마을 귀환은 제한한다. 목적지를 찾지 못하면 차감하지 않는다.
-- 신규 마을과 실제 포탈 배치는 별도 맵 작업으로 연결한다. 이 단계에서는 샘 등록, 부활, 회복 또는 퀘스트 동선을 바꾸지 않는다.
+- 신규 마을과 실제 포탈 배치는 별도 맵 작업으로 연결한다. 귀환 시 [생명의 샘](SPRINGS.md) 위치로 이동한다. 기존 windvale 방문 기록과 return_windvale 잔량은 windhaven으로 합친다. 구 ID 호출과 포탈도 허용하며 UI에서는 새 ID만 사용한다.

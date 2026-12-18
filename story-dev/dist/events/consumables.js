@@ -8,7 +8,7 @@ window.LeafConsumables=(()=>{
   ['mp_potion','마나 물약',12,3,0,150],
   [mixed,'혼합 물약',8,2,50,50],
   ['return_sunleaf','햇살잎 마을 귀환 주문서',15,3,0,0,'sunleaf'],
-  ['return_windvale','바람결 마을 귀환 주문서',15,3,0,0,'windvale'],
+  ['return_windhaven','바람결 마을 귀환 주문서',15,3,0,0,'windhaven'],
   ['return_nearest','가까운 마을 귀환 주문서',10,2,0,0,'nearest']
  ];
  const catalog=Object.freeze(Object.fromEntries(rows.map(([id,name,buy,sell,hp,mp,town])=>
@@ -18,13 +18,24 @@ window.LeafConsumables=(()=>{
  const fail=(code,message)=>({ok:false,code,message});
  const trial=()=>typeof StoryTrial!=='undefined'&&StoryTrial.active();
  const owner=()=>typeof p!=='undefined'&&p?.story&&Number.isInteger(activeCharacterSlot)&&activeCharacterSlot>=0&&!trial();
- const data=()=>p.story.consumables||{version:1,counts:{},until:{},visited:{}};
+ const canonical=id=>id==='return_windvale'?'return_windhaven':id;
+ function data(){
+  const d=p.story.consumables||{version:1,counts:{},until:{},visited:{}};
+  const c=d.counts,v=d.visited;
+  if(valid(c.return_windvale)){
+   c.return_windhaven=(c.return_windhaven||0)+c.return_windvale;
+   delete c.return_windvale;
+  }
+  if(v.windvale)v.windhaven=true;
+  delete v.windvale;
+  return d;
+ }
  const count=(d,id)=>{const n=id===mixed?p.potions:d.counts[id];return valid(n)?n:0};
  function set(d,id,n){
   if(id===mixed)p.potions=n;else d.counts[id]=n;
   p.story.consumables=d;
  }
- const townAt=m=>m?.storyId==='village'?'sunleaf':m?.storyId==='windvale'?'windvale':null;
+ const townAt=m=>m?.storyId==='village'?'sunleaf':['windhaven','windvale'].includes(m?.storyId)?'windhaven':null;
  function arrive(){
   if(!owner())return;
   const town=townAt(MAPS[p.map]);
@@ -32,7 +43,7 @@ window.LeafConsumables=(()=>{
  }
  function shop(){
   const target=Story.shopAt()?.target,town=townAt(MAPS[p.map]);
-  if(town==='sunleaf'&&target==='veron'||town==='windvale'&&target==='windvale')return town;
+  if(town==='sunleaf'&&target==='veron'||town==='windhaven'&&['windhaven_general','windhaven','windvale'].includes(target))return town;
   if(target==='camp'&&MAPS[p.map]?.storyId==='camp')return 'camp';
   return null;
  }
@@ -51,6 +62,7 @@ window.LeafConsumables=(()=>{
  }
  function done(message){save();hud();return {ok:true,code:'ok',message}}
  function trade(buy,id,n,slot){
+  id=canonical(id);
   const invalid=check(id,slot);if(invalid)return invalid;
   if(!valid(n)||!n)return fail('quantity','수량을 확인해 주세요.');
   const at=shop(),item=catalog[id];
@@ -70,11 +82,11 @@ window.LeafConsumables=(()=>{
   if(townAt(MAPS[p.map])===town||town==='nearest'&&townAt(MAPS[p.map]))return;
   for(let i=0;i<queue.length;i++){
    const index=queue[i],map=MAPS[index],name=townAt(map);
-   if(name&&d.visited[name]&&(name===town||town==='nearest'))return index;
+   if(name&&!window.LeafSprings?.dry(map)&&d.visited[name]&&(name===town||town==='nearest'))return index;
    const links=Array.isArray(map.returnLinks)?map.returnLinks.slice():[];
    if(i===0&&Story.here())links.push(Story.exit());
    for(const key of links){
-    const to=typeof key==='string'?Story.ids[key]:key,next=MAPS[to];
+    const to=typeof key==='string'?(['windvale','windhaven'].includes(key)?Story.ids.windhaven??Story.ids.windvale:Story.ids[key]):key,next=MAPS[to];
     if(!valid(to)||seen.has(to)||!next?.storyId||next.closed||next.returnBlocked)continue;
     if(next.storyId==='village'&&(p.story.history?.alarm||['fire','ruins'].includes(map.storyId)))continue;
     seen.add(to);queue.push(to);
@@ -82,6 +94,7 @@ window.LeafConsumables=(()=>{
   }
  }
  function use(id,slot){
+  id=canonical(id);
   const invalid=check(id,slot);if(invalid)return invalid;
   if(Story.paused||menuOpen&&menuOpen!=='inventory'||typeof StoryEvents!=='undefined'&&StoryEvents.active()||
     typeof StoryDialogue!=='undefined'&&StoryDialogue.active())return fail('busy','지금은 사용할 수 없어요.');
@@ -104,6 +117,7 @@ window.LeafConsumables=(()=>{
     set(d,id,n);d.until.scroll=until;save();
     return fail('move','귀환하지 못했어요.');
    }
+   window.LeafSprings?.land('return');
    return done(MAPS[to].name+' 귀환');
   }
   const hp=Math.max(0,Math.min(item.hp,maxHP()-p.hp)),mp=Math.max(0,Math.min(item.mp,maxMP()-p.mp));

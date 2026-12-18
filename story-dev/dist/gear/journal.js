@@ -19,8 +19,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  const symbol=t=>ico(t==='daily'?'book':t==='side'?'sub':t,19);
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
  const number=n=>Number(n||0).toLocaleString('ko-KR');
- const supplies=new Set(['small_hp_potion','small_mp_potion','hp_potion','mp_potion','mixed_potion','return_sunleaf','return_windvale','return_nearest']);
- const supplyIcon=id=>supplies.has(id)?'gear/supplies/'+id+'.webp':null;
+ const supplies=new Set(['small_hp_potion','small_mp_potion','hp_potion','mp_potion','mixed_potion','return_sunleaf','return_windvale','return_windhaven','return_nearest']);
+ const supplyIcon=id=>supplies.has(id)?'gear/supplies/'+(id==='return_windhaven'?'return_windvale':id)+'.webp':null;
  const villagers=['베론','루미','로빈','미아','던컨','레온'];
  const views=new Set('homeYard home village farm hill flowers fire ruins wind training mushroom camp trial crystal cave'.split(' '));
  function portrait(q){

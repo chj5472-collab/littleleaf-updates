@@ -78,3 +78,15 @@ test('unassigned journal control is available in the settings palette',()=>{
  assert.equal(buttons[0].action,'questLog');buttons[0].onclick();assert.equal(c.selectedQuickSkill,'questLog');
  c.bindings.questLog='KeyU';c.renderKeyboard();assert.equal(buttons.length,0);
 });
+
+test('new Windhaven item retains old icon and saved binding, general merchant only',()=>{
+ const c=game(),id='return_windhaven';
+ const ui=read('dist/gear/supplies.js');
+ vm.runInNewContext(ui.slice(ui.indexOf(' const api='),ui.indexOf(' function node('))+
+  ui.slice(ui.indexOf(' const url='),ui.indexOf(' function icon('))+
+  'this.item=byControl.get("supply_return_windvale");this.icon=url(item.id)',c);
+ assert.equal(c.item.id,id);assert.equal(c.icon,'gear/supplies/return_windvale.webp');
+ const live=read('dist/gear/live.js');
+ vm.runInNewContext(live.slice(live.indexOf(' const windShop='),live.indexOf(' function available('))+'this.check=windShop;',c);
+ assert(c.check('windhaven_general'));assert(!c.check('windhaven_weapon'));
+});

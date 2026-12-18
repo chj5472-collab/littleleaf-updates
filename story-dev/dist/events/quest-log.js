@@ -3,12 +3,17 @@
 window.LeafQuestLog=(()=>{
  const definitions=new Map();
  const npcIds={'엘리나':'elina','베론':'veron','루미':'lumi','로빈':'robin','미아':'mia','던컨':'duncan','레온':'leon','모험가':'player'};
- const regionId=index=>MAPS[index]?.storyId??(Number.isInteger(index)?'map:'+index:null);
+ const monsters={grass:'grass_slime',stone:'grass_slime',rage:'grass_slime',patrol:'grass_slime',
+  skill:'grass_slime',drill:'grass_slime',hunt:'mushroom_slime',watch:'mushroom_slime',
+  test:'crystal_slime',boss:'corrupted_crystal_slime'};
+ const regionId=index=>MAPS[index]?.storyId==='windvale'?'windhaven':MAPS[index]?.storyId??(Number.isInteger(index)?'map:'+index:null);
  const day=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
  const entry=(d,j,today)=>{const e=j.entries[d.id];return d.type==='daily'&&e?.day!==today?undefined:e};
  function describe(q){
   const origin=q.requestMap??q.map,target=q.targetMap??q.map;
-  return {...q,npcId:q.npcId??npcIds[q.npc]??null,npcName:q.npc??'',
+  const targetNpcId=q.targetNpcId??null,monsterId=q.monsterId??null;
+  return {...q,targetNpcId,monsterId,objectives:q.objectives.map(o=>({...o,
+   targetNpcId:o.targetNpcId??targetNpcId,monsterId:o.monsterId??monsterId})),npcId:q.npcId??npcIds[q.npc]??null,npcName:q.npc??'',
    requestRegionId:q.requestRegionId??regionId(origin),targetRegionId:q.targetRegionId??regionId(target),
    requestMap:origin,targetMap:target};
  }
@@ -30,6 +35,7 @@ window.LeafQuestLog=(()=>{
   if(q.id==='knife')items.push('iron_dagger');
   if(q.id==='gear')items.push('iron_dagger','steel_hunting_knife');
   return {id:replay?'replay:'+q.id:q.id,type:'main',title:q.title,level:q.lv,npc:q.npc,description:q.line,
+   targetNpcId:q.id==='meal'?'veron':npcIds[q.npc]??null,monsterId:monsters[q.id]??null,
    requestMap:Story.ids[q.place],map,region:MAPS[map]?.name||q.place,status:status(accepted,count>=total,done),
    objectives:[objective(Story.objective(q),count,total)],
    reward:replay?null:{xp:reward.xp,coins:reward.coins,items},claimed:!!receipt};
@@ -48,7 +54,8 @@ window.LeafQuestLog=(()=>{
  function extra(d,j,today){
   const e=entry(d,j,today);
   if(!e&&(p.level<d.level||d.job&&d.job!==p.job||d.requires?.some(id=>!p.story.history?.[id]&&!j.entries[id]?.receipt&&!j.dailyHistory?.[id]?.length)))return;
-  const objectives=d.objectives.map(({label,total},i)=>objective(label,e?.counts[i],total));
+  const objectives=d.objectives.map(({label,total,targetNpcId,monsterId},i)=>({
+   ...objective(label,e?.counts[i],total),targetNpcId,monsterId}));
   const ready=objectives.every(o=>o.count===o.total),map=e&&!ready?(d.targetMap??d.map):d.map;
   return {...d,requestMap:d.map,targetMap:d.targetMap??d.map,map,objectives,region:MAPS[map]?.name||'',claimed:!!e?.receipt,reward:e?.receipt||d.reward,
    status:status(!!e,ready,!!e?.receipt)};
@@ -92,6 +99,7 @@ window.LeafQuestLog=(()=>{
  function register(d){
   if(!d||!['side','job','daily'].includes(d.type)||typeof d.id!=='string'||!new RegExp('^'+d.type+':[a-z0-9_-]+$').test(d.id)||
    definitions.has(d.id)||!d.title||!amount(d.level)||!amount(d.map)||d.targetMap!==undefined&&!amount(d.targetMap)||!Array.isArray(d.objectives)||!d.objectives.length||
+   ![d,...d.objectives].every(o=>[o?.targetNpcId,o?.monsterId].every(id=>id==null||typeof id==='string'&&id.trim()))||
    !d.objectives.every(o=>o?.label&&amount(o.total)&&o.total>0)||
    d.requires!==undefined&&(!Array.isArray(d.requires)||!d.requires.every(id=>typeof id==='string'&&id!==d.id)))return false;
   const reward={xp:0,coins:0,potions:0,...d.reward};

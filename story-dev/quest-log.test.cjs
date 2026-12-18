@@ -122,3 +122,57 @@ test('Mia lesson uses one existing mixed potion and retains inventory on the nex
  c.s.complete();c.reload();assert.equal(c.p.story.id,'knife');
  assert.equal(c.p.story.consumables.until.potion,deadline);assert.equal(a.snapshot().counts.mixed_potion,1);
 });
+
+test('target IDs match story and individual registered objectives',()=>{
+ const c=setup('meal');
+ assert.equal(c.row('meal').targetNpcId,'veron');
+ for(const [id,monster] of Object.entries({grass:'grass',stone:'grass',rage:'grass',patrol:'grass',
+  skill:'grass',drill:'grass',hunt:'mushroom',watch:'mushroom',test:'crystal',boss:'corrupted_crystal'})){
+  c.s.jump(id);assert.equal(c.row(id).monsterId,monster+'_slime');
+ }
+ assert(c.add('side:two',{targetNpcId:'leon',objectives:[
+  {label:'풀',total:2,monsterId:'grass_slime'},{label:'버섯',total:1,monsterId:'mushroom_slime',targetNpcId:'mia'}]}));
+ const q=c.row('side:two');
+ assert.equal(q.objectives[0].targetNpcId,'leon');assert.equal(q.objectives[1].targetNpcId,'mia');
+ assert.equal(q.objectives[1].monsterId,'mushroom_slime');assert.equal(q.monsterId,null);
+ assert(!c.add('side:bad',{monsterId:1}));
+});
+function springGame(){
+ const c=setup('meal');
+ Object.assign(c,{now:0,performance:{now:()=>c.now},events:[],dispatchEvent:e=>c.events.push(e.detail.state),
+  CustomEvent:class{constructor(type,init){this.detail=init.detail}}});
+ for(const name of ['springs','consumables'])vm.runInContext(fs.readFileSync(__dirname+'/dist/events/'+name+'.js','utf8'),c);
+ c.loadMap(c.s.ids.village);
+ return c;
+}
+test('spring lifecycle, lesson, save, revive and dry fallback',()=>{
+ const c=springGame(),a=c.LeafSprings,p=c.p,home=c.MAPS[p.map].spring;
+ assert.equal(a.snapshot().state,'idle');assert(!a.revive());
+ p.x=home.x;p.y=home.y;p.hp=4;a.tick();c.s.talk();
+ assert.equal(p.hp,100);assert(a.snapshot().active);c.now+=1500;a.tick();
+ p.mp=4;c.s.talk();assert.equal(p.mp,100);
+ assert.equal(c.events.join(','),'idle,near,activate,near,heal');
+ c.s.jump('heal');p.story.status='active';p.hp=2;p.x=home.x;c.s.talk();assert.equal(p.hp,2);
+ c.s.jump('grass');c.reload();c.p.hp=1;
+ const rule=JSON.parse(fs.readFileSync(__dirname+'/rules.json','utf8'))[0];
+ assert(vm.runInContext(rule[2],c));assert.equal(c.p.x,home.x);assert.equal(c.p.hp,100);
+ assert.equal(a.snapshot().state,'revive');assert.equal(c.s.exit(),c.s.ids.farm);
+ c.p.story.history.alarm={};a.tick();assert.equal(a.snapshot().state,'dry');assert(!a.revive());
+ c.p.story.springs=undefined;assert(!a.snapshot().active);
+});
+test('windhaven migration, merchant, old portal key, data-driven return and revive',()=>{
+ const c=springGame(),p=c.p,a=c.LeafSprings,api=c.LeafConsumables;
+ const i=c.MAPS.length;c.s.ids.windhaven=i;
+ const spring={id:'spring_windhaven',x:2777,y:557,rangeX:90,rangeY:30};
+ c.MAPS.push({storyId:'windhaven',width:5400,name:'바람결 마을',spring,platforms:[]});
+ c.s.jump('grass');c.MAPS[p.map].returnLinks=['windvale'];
+ p.story.consumables={counts:{return_windvale:3,return_windhaven:2},visited:{windvale:true},until:{}};
+ p.hp=10;p.coins=200;
+ c.s.shopAt=()=>({target:'windhaven_general'});
+ for(let k=0;k<2;k++)assert.equal(api.snapshot().counts.return_windhaven,5);
+ assert(api.use('return_windvale',0).ok);assert.equal(p.map,i);assert.equal(p.x,2777);assert.equal(p.y,557);
+ assert.equal(p.hp,10);assert.equal(a.snapshot().state,'return');assert(!a.snapshot().active);
+ assert(api.buy('return_windhaven',1,0).ok);assert.equal(api.snapshot().counts.return_windhaven,5);
+ assert(!('return_windvale' in p.story.consumables.counts));
+ c.s.talk();c.loadMap(c.s.ids.farm);spring.x=2909;assert(a.revive());assert.equal(p.x,2909);
+});
