@@ -79,7 +79,8 @@ const Story=(()=>{
   if(storyId==='fire'&&typeof BurningSunleaf!=='undefined')maps[ids.fire].villageArt=BurningSunleaf;
   else if(storyId==='ruins'&&typeof RuinedSunleaf!=='undefined')maps[ids.ruins].villageArt=RuinedSunleaf;
   else if(['village','fire','ruins'].includes(storyId)&&typeof SunleafVillage!=='undefined')maps[ids[storyId]].villageArt=SunleafVillage;
-  if(storyId==='wind'&&typeof WindForest!=='undefined')Object.assign(maps[ids.wind],{windArt:WindForest,platforms:WindForest.platforms,music:'windForest'});
+  if(storyId==='wind'&&typeof WindForest!=='undefined')Object.assign(maps[ids.wind],{windArt:WindForest,leafField:WindForest,platforms:WindForest.platforms,music:'windForest'});
+  if(storyId==='training'&&typeof LeonTraining!=='undefined')Object.assign(maps[ids.training],{leafField:LeonTraining.forMap(maps[ids.training].platforms),music:'leonTraining'});
   if(storyId==='farm'&&typeof VeronFarm!=='undefined')maps[ids.farm].farmArt=VeronFarm;
   if(storyId==='hill'&&typeof LittleHill!=='undefined')maps[ids.hill].hillArt=LittleHill;
   if(storyId==='flowers'&&typeof StarflowerGrove!=='undefined')Object.assign(maps[ids.flowers],{groveArt:StarflowerGrove,music:'starflower'});
@@ -184,9 +185,9 @@ const Story=(()=>{
   return best;
  }
  function summon(x,boss=false,source='debug'){
-  const forest=MAPS[p.map]?.windArt;
+  const field=MAPS[p.map]?.leafField;
   const spread=trainingXP[current()?.id]||source==='revisit'&&MAPS[p.map].platforms.length>3;
-  const spot=boss||source==='debug'?null:spread?spacedHome():forest?.place(x,mobs,p.x);
+  const spot=boss||source==='debug'?null:spread?spacedHome():field?.place(x,mobs,p.x);
   const m=spot?spawn(...spot):spawn(Math.min(WORLD-160,x));m.storyMob=true;
   m.monsterId=StoryField.monsterId(MAPS[p.map],boss,source);
   m.source=source;
@@ -239,7 +240,7 @@ const Story=(()=>{
   npcX=null;showNpc=true;
   if(here()){
    MAPS[p.map].villageArt?.enter?.();
-   MAPS[p.map].windArt?.enter();
+   MAPS[p.map].leafField?.enter();
    populate();StoryPrologue.arrive();
    const a=get();
    if(a?.actorPlace===locations()&&Number.isFinite(a.actorPlayerX)){
@@ -614,7 +615,7 @@ const Story=(()=>{
  function scenery(){
   if(MAPS[p.map].yard)return ElinaYard.garden(ctx,performance.now()*.001,p,Math.floor(cam/2)*2);
   const place=locations(),skin=MAPS[p.map].skin,fire=place==='fire',ruin=place==='ruins';
-  const {interior,shop,farmArt,hillArt,groveArt,windArt}=MAPS[p.map],field=farmArt||hillArt||groveArt||windArt;
+  const {interior,shop,farmArt,hillArt,groveArt,leafField}=MAPS[p.map],field=farmArt||hillArt||groveArt||leafField;
   const ruinsArt=ruin&&MAPS[p.map].villageArt?.clues?MAPS[p.map].villageArt:null;
   if(MAPS[p.map].villageArt){
    // The painted forge and houses are part of the same plate.
@@ -662,7 +663,7 @@ const Story=(()=>{
    // The moving actor replaces the standing quest sprite for this shot.
   }else if(marker()!=null&&soloLabel()){
    if(!StoryDialogue.active()&&(get().status==='ready'||get().count>=current().total)){
-    const x=marker(),base=GROUND-(ruinsArt||windArt?86:groveArt?23:0);
+    const x=marker(),base=GROUND-(ruinsArt||leafField?86:groveArt?23:0);
     const width=groveArt?286:182;
     round(ctx,x-width/2,base-155,width,33,9,'#182e31ec');
     text(ctx,soloLabel()+' · '+(keyName(bindings.talk)||'대화'),x,base-133,16,'#ffecaa')
@@ -703,7 +704,7 @@ const Story=(()=>{
    if((place==='village'||fire||ruin)&&MAPS[p.map].villageArt&&cam+W>WORLD-226)MAPS[p.map].villageArt.sign(ctx,WORLD-150,p.x);
    if(field&&portalX()>cam-90&&portalX()<cam+W+90)field.sign(ctx,portalX(),p.x);
    if(interior)interior.door(ctx,WORLD-150,MAPS[next].name);
-   else drawTravelPortal(portalX(),MAPS[next].name,portalX()<WORLD/2?'돌아가기':'다음 지역',ruinsArt?.portalHeight??windArt?.portalHeight)
+   else drawTravelPortal(portalX(),MAPS[next].name,portalX()<WORLD/2?'돌아가기':'다음 지역',ruinsArt?.portalHeight??leafField?.portalHeight)
   }
  }
  function debug(){

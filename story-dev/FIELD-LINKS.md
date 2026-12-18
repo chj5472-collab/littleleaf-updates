@@ -88,6 +88,17 @@
 - [고개를 지나](dist/assets/music/after-the-pass.ogg)는 90 BPM, 3/4박자, 24마디의 48초 반복곡이다. [숲의 바람](dist/assets/story/wind-forest/reeds.ogg)은 16초 반복이며 효과음 음량을 따른다. 맵을 나가면 재생을 멈춘다.
 - [원화·시트 빌드 코드·작곡 소스](../art-source/story/wind-forest/)는 자동 업데이트에서 제외한다. 실행용 WebP 3장과 Ogg 2개는 합계 약 2.03 MiB다. 저장소 루트에서 `node --test story-dev/wind-forest.test.cjs`로 지형 정렬, 처치와 보상, 모션, 환경음 전환을 검사한다.
 
+## 레온의 수련장 · 2026-12-18
+
+- 바람이 머무는 숲에서 레온의 첫 수련을 마치고 6레벨에 도달하면 오른쪽 포탈을 이용한다. 바로 확인하려면 테스트 전용 모험가로 F8 → 퀘스트 → 1장 16 힘만으로는 부족하다 → 단계 시작을 선택한다. 이 기능은 현재 슬롯의 레벨과 스킬을 바꾼다.
+- [수련장 렌더링](dist/maps/leon-training.js)은 `training` 전용이다. 폭 1710, 지면 Y 574, 레온 X 480, 출구 X 1560이다. 뒤쪽 계곡이 360px 움직이는 동안 훈련용 목재 발판과 앞쪽 참나무는 430px 움직인다. 폭포, 연기, 새와 잎, 바람에 펄럭이는 깃발을 더했다. 동작 줄이기를 지원한다.
+- X 311에 있는 짚 허수아비를 바라보고 가까이서 기본 공격하면 짚이 흩어지고 타격음이 난다. 공격의 방향과 사거리만 읽는다. 몬스터 목록, 전투 수치, 처치 집계, 보상과 장비 내역은 바꾸지 않는다.
+- ①의 `stat` 능력치 확인 → `gear` 무기 비교 → `skill` 돌 던지기 → `drill` 40마리와 필요 시 7레벨까지 자유 사냥 → `avoid` 깃발 확인 → `hunt` 햇살 버섯숲으로 연결된다. ①의 지형 좌표를 그대로 읽어 목재 발판 7개를 그린다. 왼쪽 아래부터 X 631–916, Y 457과 X 965–1235, Y 363을 거쳐 올라갈 수 있다. 첫 발판 (758, 457)의 깃발은 대화 키로 확인하고 레온에게 보고한다. 확인에 성공하면 두 음과 금빛 불꽃이 한 번 나온다.
+- 돌 던지기에서는 지상에 풀방울 1마리를 배치한다. 반복 수련에서는 지상과 발판에 최대 9마리가 등장한다. 기존 `grass_slime`의 레벨 6, HP 60, 접촉 피해 5와 ③의 `skill` 장비 `jade_training_gloves`, `drill` 장비 `cotton_gloves`를 유지한다. 도감 보충 사냥으로 재방문하면 왼쪽 X 150의 포탈로 야영지에 돌아간다. ③에 필요한 추가 연결은 없다.
+- ① 검토 요청 · 최상단 발판(X 944–1214, Y 164)에서 상단 조작 안내와 인물이 겹친다. [조작 안내 위치 조정안](handoffs/leon-guide.patch)을 별도 복사본에서 확인했다. 수련장 안에서 Y 260보다 높이 올라가면 안내를 화면 높이 64%로 옮기고 Y 320까지 내려오면 원래 위치로 복귀한다. 추가 이미지가 필요 없다. 튜토리얼 실행 코드에는 적용하지 않았다.
+- [깃발까지 두 걸음](dist/assets/music/two-steps.ogg)은 96 BPM, 4/4박자, 16마디로 구성한 40초 반복곡이다. [폭포와 새소리](dist/assets/story/leon-training/stream.ogg)는 효과음 채널에서 12초마다 반복한다. 맵을 벗어나면 두 소리가 모두 멈춘다.
+- [원화와 변환·작곡 코드](../art-source/story/leon-training/)는 원본 보관용이다. 업데이트용 신규 WebP 2장과 Ogg 2개는 약 1.60 MiB다. [숲의 16프레임 풀방울](dist/assets/story/wind-forest/windleaf.webp)을 공유하고, 숲의 다른 이미지는 수련장에 따로 로드하지 않는다. 새 이미지의 디코딩 후 RGBA 메모리는 약 5.90 MiB다. `node --test story-dev/leon-training.test.cjs story-dev/wind-forest.test.cjs`로 인접 지역을 함께 검사한다.
+
 ## 드롭 연결용 몬스터 목록
 
 | monsterId | 이름 | 지역 ID | 퀘스트 ID |
@@ -95,7 +106,7 @@
 | `grass_slime` | 풀방울 | `farm` 베론의 농장 | `grass` |
 | `grass_slime` | 풀방울 | `hill` 작은 언덕 | `stone` |
 | `grass_slime` | 풀방울 | `wind` 바람이 머무는 숲 | `rage`, `patrol` |
-| `grass_slime` | 풀방울 | `training` 레온의 수련장 | `skill` |
+| `grass_slime` | 풀방울 | `training` 레온의 수련장 | `skill`, `drill` |
 | `mushroom_slime` | 버섯방울 | `mushroom` 햇살 버섯숲 | `hunt` |
 | `crystal_slime` | 수정방울 | `crystal` 별빛 수정숲 | `test` |
 | `corrupted_crystal_slime` | 타락한 수정방울 | `cave` 오염된 수정 동굴 | `boss` |

@@ -23,13 +23,13 @@ const WindForest=(()=>{
   }
   return best||[x,ground];
  }
- let textures;
- function images(){
-  if(!textures)textures=['pass','boughs','windleaf'].map(key=>{
-   const img=new Image();img.src='assets/story/wind-forest/'+key+'.webp';return img;
-  });
-  return textures;
+ // The training yard can load the same slime without fetching the pass.
+ let textures,sheet;
+ function texture(key){
+  const img=new Image();img.src='assets/story/wind-forest/'+key+'.webp';return img;
  }
+ function slimeImage(){return sheet??=texture('windleaf')}
+ function images(){return textures??=[texture('pass'),texture('boughs'),slimeImage()]}
  // A travelling gust reaches long grass and the overhead crown at different times.
  function gust(x,t){
   const s=t-x*.0027;
@@ -139,21 +139,24 @@ const WindForest=(()=>{
    const stone=i===1;
    g.drawImage(textures[1],stone?2:318,2,308,stone?63:54,x-2,y-(stone?18:13),w+4,stone?63:54);
   }
-  air(g,t,view,width);
+  air(g,t,view,width);drawFallen(g,clock,view,width);
+  g.restore();return true;
+ }
+ function drawFallen(g,clock,view,width){
+  const end=view+width;
   for(let i=fallen.length-1;i>=0;i--){
    const a=fallen[i],u=(clock-a.start)/.54;
    if(u>=1){fallen.splice(i,1);continue}
    if(a.x+100>view&&a.x-100<end)scatter(g,a,max(0,u));
   }
-  g.restore();return true;
  }
  function shade(g,x,y,w,alpha){
   g.save();g.globalAlpha=alpha;g.fillStyle='#30221f';
   g.beginPath();g.ellipse(x,y,w,4,0,0,tau);g.fill();g.restore();
  }
- function shadow(g,p){
-  let y=ground;
-  for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&p.y<=b.y+.1)y=min(y,b.y);
+ function shadow(g,p,base=ground,ledges=platforms){
+  let y=base;
+  for(const b of ledges)if(p.x>b.x-12&&p.x<b.x+b.w+12&&p.y<=b.y+.1)y=min(y,b.y);
   shade(g,p.x,y,24,.46/(1+max(0,y-p.y)/58));
  }
  function sign(g,x,playerX){
@@ -165,7 +168,7 @@ const WindForest=(()=>{
  // center of the bounding box (the leaves extend behind the head).
  function sprite(g,k,x,y,dir){
   g.save();g.translate(round(x),round(y));g.scale(dir,1);g.imageSmoothingEnabled=false;
-  g.drawImage(textures[2],k%4*128,floor(k/4)*128,128,128,-64,-114,128,128);
+  g.drawImage(sheet,k%4*128,floor(k/4)*128,128,128,-64,-114,128,128);
   g.restore();
  }
  const fallen=[];
@@ -192,7 +195,7 @@ const WindForest=(()=>{
   g.restore();
  }
  function slime(g,m,t,view,width){
-  if(m.monsterId!=='grass_slime'||!textures?.[2].naturalWidth)return false;
+  if(m.monsterId!=='grass_slime'||!sheet?.naturalWidth)return false;
   if(m.x+88<view||m.x-88>view+width)return true;
   if(!m.alive){
    if(m.source==='debug')scatter(g,{x:m.x,y:m.y,dir:m.facing||-1,scale:1},max(0,1-m.death/.38));
@@ -219,30 +222,34 @@ const WindForest=(()=>{
   g.restore();return true;
  }
  // Music goes through fieldTracks. Wind uses the existing effects volume.
- let rustle,loading,retryAt=0,loop;
- function ambience(ac,fx,wanted){
-  if(!wanted){
-   if(loop){
-    loop.gain.gain.setTargetAtTime(0,ac.currentTime,.045);
-    loop.source.stop(ac.currentTime+.24);loop=null;
+ function makeAmbience(url,volume,seconds){
+  let buffer,loading,retryAt=0,loop;
+  function ambience(ac,fx,wanted){
+   if(!wanted){
+    if(loop){
+     loop.gain.gain.setTargetAtTime(0,ac.currentTime,.045);
+     loop.source.stop(ac.currentTime+.24);loop=null;
+    }
+    return;
    }
-   return;
-  }
-  if(!rustle){
-   if(!loading&&ac.currentTime>=retryAt){
-    loading=fetch('assets/story/wind-forest/reeds.ogg')
-     .then(r=>{if(!r.ok)throw Error('Wind unavailable');return r.arrayBuffer()})
-     .then(data=>ac.decodeAudioData(data)).then(buffer=>{rustle=buffer})
-     .catch(()=>{retryAt=ac.currentTime+8}).finally(()=>{loading=null});
+   if(!buffer){
+    if(!loading&&ac.currentTime>=retryAt){
+     loading=fetch(url)
+      .then(r=>{if(!r.ok)throw Error('Missing ambience');return r.arrayBuffer()})
+      .then(data=>ac.decodeAudioData(data)).then(decoded=>{buffer=decoded})
+      .catch(()=>{retryAt=ac.currentTime+8}).finally(()=>{loading=null});
+    }
+    return;
    }
-   return;
+   if(loop)return;
+   const source=ac.createBufferSource(),gain=ac.createGain();
+   source.buffer=buffer;source.loop=true;source.loopEnd=seconds;
+   gain.gain.value=0;gain.gain.setTargetAtTime(volume,ac.currentTime,.44);
+   source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};
+   source.start();loop={source,gain};
   }
-  if(loop)return;
-  const source=ac.createBufferSource(),gain=ac.createGain();
-  source.buffer=rustle;source.loop=true;
-  gain.gain.value=0;gain.gain.setTargetAtTime(.19,ac.currentTime,.44);
-  source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};
-  source.start();loop={source,gain};
+  return ambience;
  }
- return Object.freeze({images,enter,draw,shadow,sign,portalHeight:140,platforms,place,burst,slime,ambience});
+ const ambience=makeAmbience('assets/story/wind-forest/reeds.ogg',.19,16);
+ return Object.freeze({images,enter,draw,shadow,sign,portalHeight:140,platforms,place,burst,slime,ambience,slimeImage,drawFallen,makeAmbience});
 })();
