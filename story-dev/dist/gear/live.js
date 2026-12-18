@@ -287,6 +287,7 @@ window.LeafGearUI=(()=>{
    }else cell.setAttribute('aria-label',cell.title);
    pressed(cell,worn);cell.setAttribute('aria-disabled',String(!action));
    cell.append(icon);grid.append(cell);
+   return cell;
   }
   if(tab!=='장비'){
    // Keep the native icons and potion action, including the lesson checks.
@@ -307,17 +308,18 @@ window.LeafGearUI=(()=>{
   }else{
    const a=p.story;
    if(a?.id==='farm'&&a.status==='active'&&a.hoeIssued){
-    add(hoeIcon(),'베론의 호미 · 당근 수확용 농기구',!!a.hoe,a.hoe?null:()=>{
+    const hoe=add(hoeIcon(),'베론의 호미 · 당근 수확용 농기구',!!a.hoe,a.hoe?null:()=>{
      if(p.story!==a||!Story.match())return;
      Story.practice('farm');if(a.hoe)closeMenu();else refreshInventory();
     },null,'퀘스트 장비 · 농장 일을 마치면 돌려줘요.');
+    if(!a.hoe)hoe.classList.add('ll-objective');
    }
    for(const {i,uid,worn,level} of read(p).bag){
     const name=items[i].name+(level?' +'+level:'')+' · '+effect(i);
     const use=training()?uid===a.knifeUid?()=>{if(Story.wearKnife(uid))closeMenu()}:null:
      host?()=>request(host,worn?'unequip':'equip',{uid}):null;
-    add(glyph(i),name,worn,use,null,grade(i)+' · '+items[i].label+' · '+shopName(i)+(worn?' · 착용 중':''));
-
+    const cell=add(glyph(i),name,worn,use,null,grade(i)+' · '+items[i].label+' · '+shopName(i)+(worn?' · 착용 중':''));
+    if(training()&&a.knifeUid===uid)cell.classList.add('ll-objective');
    }
   }
   const count=grid.children.length;
@@ -326,6 +328,11 @@ window.LeafGearUI=(()=>{
   }
   if(count<=capacity)grid.append(el('span','ll-count',count+' / '+capacity));
   list.append(grid);grid.scrollTop=scroll;
+  const tile=grid.querySelector('.ll-objective');
+  if(tile&&grid.clientHeight){
+   const r=tile.getBoundingClientRect(),g=grid.getBoundingClientRect();
+   if(r.top<g.top||r.bottom>g.bottom)grid.scrollTop+=r.top-g.top-(g.height-r.height)/2;
+  }
  }
  // Detailed comparison belongs to the collection and shops.
  function browse(mode,root){

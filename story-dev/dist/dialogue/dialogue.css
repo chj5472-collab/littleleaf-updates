@@ -50,3 +50,13 @@ body.leaf-reading #game>*:not(#world),body.leaf-reading #lab-badge{visibility:hi
  body.leaf-reading #game{background:linear-gradient(#17291e,#384d32 50%,#1c1910)}
  body.leaf-reading #world{position:fixed;top:7%;left:0;width:100vw;height:47vh;object-fit:cover;object-position:26% 50%}
 }
+
+.ld-history{position:absolute;bottom:10%;left:30%;display:flex;gap:.6em;align-items:center;color:#684119;font-size:.72em}
+.ld-right .ld-history{left:5%}
+#leaf-dialogue .ld-history button{background:#fffae485;border:1px solid #a67c46;border-radius:.4em;padding:.12em .55em}
+#leaf-dialogue .ld-history button:disabled{visibility:hidden}
+#leaf-dialogue .ld-history button:is(:hover,:focus-visible){background:#fff8da;outline:2px solid #7f5727}
+.ld-history small{font-variant-numeric:tabular-nums;font-size:.94em}
+.ld-brief{position:absolute;top:max(6%,env(safe-area-inset-top));left:50%;translate:-50% 0;display:grid;gap:.24em;text-align:center;color:#fff4d5;font-size:clamp(13px,1.45vw,25px);width:max-content;max-width:94vw;padding:.65em 1.55em;background:linear-gradient(155deg,#204e3bf7,#102e29f7);border:2px solid #e3b964;border-radius:.75em;box-shadow:0 0 0 2px #33240d,0 5px 18px #20140755;word-break:keep-all}
+.ld-brief strong{color:#ffdb82;font-size:1.1em}
+@media(max-aspect-ratio:6/5){.ld-history,.ld-right .ld-history{left:6%;font-size:.85em;bottom:9%}}

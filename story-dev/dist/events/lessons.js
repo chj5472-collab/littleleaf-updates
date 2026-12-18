@@ -95,7 +95,7 @@
  };
  const open=openMenu;
  openMenu=function(type,...args){
-  if(type==='inventory'&&p.story?.id==='farm'&&p.story.status==='active'&&!p.story.hoe)inventoryTab='장비';
+  if(type==='inventory'&&Story.lesson()?.[0]==='inventory')inventoryTab=p.story.id==='heal'?'소비':'장비';
   const learn=type==='skills'&&needsRock();
   if(learn)skillTab='adventurer';
   open(type,...args);

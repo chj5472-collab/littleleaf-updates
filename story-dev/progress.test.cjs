@@ -64,7 +64,7 @@ function tutorial(c){
 test('guide distinguishes a house door from the F8 return point',()=>{
  const c=game(),frame=tutorial(c);c.s.jump('dream',true);c.p.story.prologue='walk';c.p.x=456;assert.equal(frame()[1],'방향키로 움직이세요.');c.p.x=1756;
  assert.deepEqual(frame(),['Down','엘리나의 집 입장']);
- c.p.x-=140;assert.equal(frame(),null);
+ c.p.x-=140;assert.deepEqual(frame(),['→','엘리나의 집 입구로 이동']);
  c.loadMap(c.s.ids.home);c.p.x=c.s.marker();assert.deepEqual(frame(),['Space','엘리나와 대화']);
 });
 test('guide ignores practice monsters and explains which attack counts',()=>{
@@ -309,4 +309,30 @@ test('farm loan appears once after dialogue and survives reload until report',()
  s.converse();c.reload();assert(c.p.story.hoeIssued);assert.equal(s.lesson()[0],'inventory');
  s.practice('farm');c.reload();assert(c.p.story.hoe);c.p.story.count=3;s.complete();
  assert(!c.p.story.hoeIssued);assert(!c.p.story.hoe);
+});
+test('guidance tracks movement, remapped actions, harvest steps and reporting across reloads',()=>{
+ const c=game(),s=c.s,frame=tutorial(c);
+ Object.assign(c.bindings,{talk:'E',inventory:'I',left:'A',right:'D',jump:'W'});
+ s.jump('farm');c.p.x=200;assert.deepEqual(frame(),['D','베론과 대화']);
+ s.accept(true);assert.deepEqual(frame(),['I','인벤토리 → 장비 → 호미 더블 클릭']);
+ s.practice('farm');c.reload();assert.deepEqual(frame(),['D','당근 근처로 이동']);
+ for(let n=0;n<3;n++){
+  [c.p.x,c.p.y]=s.target();assert.deepEqual(frame(),['E','당근 뽑기']);s.talk();
+ }
+ c.reload();assert.deepEqual(frame(),['A','베론에게 보고']);
+ c.p.x=s.marker();assert.deepEqual(frame(),['E','베론에게 보고']);
+ s.jump('fruit');s.accept();c.p.x=758;c.p.y=574;assert.equal(frame()[0],'W');
+ c.p.y=457;assert.deepEqual(frame(),['E','열매 따기']);
+});
+test('NPC guidance gives contextual advice without advancing quests or paying twice',()=>{
+ const c=game(),s=c.s;let tip;
+ c.StoryDialogue={open(q,mode,finish,guide){assert.equal(mode,'guide');tip=guide;finish()}};
+ s.jump('stone');s.accept();c.p.skills.rock=0;s.converse();assert.match(tip,/스킬창/);
+ c.bindings.rock='R';c.p.skills.rock=1;c.p.story.count=1;s.converse();assert.match(tip,/R 키로 2마리/);
+ s.jump('patrol');c.xpToNextLevel=l=>l*50;s.accept();
+ assert.match(s.brief(s.current(),'offer'),/30.*75 EXP.*25 코인/);
+ c.p.story.count=24;s.converse();assert.match(tip,/6마리/);
+ c.p.story.count=30;s.complete();c.p.xp=218;c.reload();const before=JSON.stringify(c.p);
+ s.converse();assert.match(tip,/16마리/);assert.match(s.instruction(),/16마리/);
+ assert.equal(JSON.stringify(c.p),before);
 });

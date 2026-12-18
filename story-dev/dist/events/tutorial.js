@@ -19,10 +19,10 @@ const StoryTutorial=(()=>{
   if(!enabled)panel.hidden=true;
   return enabled;
  }
- function keyFor(id){
-  let code=bindings[id];
-  if(!code||controlOnKey(code)!==id)code=Object.values(bindings).find(c=>controlOnKey(c)===id);
-  return keyName(code)||'퀵슬롯'
+ function nearest(source){
+  let best;
+  for(const m of mobs)if(m.storyMob&&m.source===source&&m.alive&&(!best||Math.abs(m.x-p.x)<Math.abs(best.x-p.x)))best=m;
+  return best;
  }
  function guide(){
   if(customGuide){
@@ -31,13 +31,17 @@ const StoryTutorial=(()=>{
   }
   const q=Story.current(),a=p.story;
   if(!q||!Story.here())return;
-  if(StoryPrologue.outside()&&a.prologue==='walk'&&p.x<StoryPrologue.doorX()-140)
+  if(StoryPrologue.outside()&&a.prologue==='walk'&&p.x<StoryPrologue.doorX()-140&&(!bindings.right||bindings.right==='ArrowRight'))
    return ['move','방향키로 움직이세요.',StoryPrologue.doorX(),GROUND-212,'',true];
+  if(a.huntTrip){
+   const m=nearest('revisit');
+   if(m)return ['basic',(Story.monsters[m.monsterId]||'몬스터')+' 사냥 · 오른쪽 포탈로 복귀',m.x,m.y-138];
+  }
   const exit=Story.exit();
   if(exit!=null){
    const goal=StoryPrologue.doorX(),dest=MAPS[exit].name;
    const near=Math.abs(p.x-goal)<140&&Math.abs(p.y-GROUND)<=20;
-   return [near?'dropThrough':goal>p.x?'right':'left',dest+' 입장',goal,GROUND-212,'',true];
+   return [near?'dropThrough':goal>p.x?'right':'left',near?dest+' 입장':dest+' 입구로 이동',goal,GROUND-212,'',true];
   }
   const marker=Story.marker();
   if(marker==null)return;
@@ -47,23 +51,24 @@ const StoryTutorial=(()=>{
   if(a.status!=='training'&&(a.status==='ready'||a.count>=q.total)){
    const near=Math.abs(p.x-marker)<=134;
    const who=q.npc,particle=(who.charCodeAt(who.length-1)-0xac00)%28?'과':'와';
-   return [near?'talk':marker>p.x?'right':'left',near?
-    (Story.soloLabel()||(a.status==='ready'?who+particle+' 대화':'완료하기')):'',near?null:marker,GROUND-230]
+   const label=Story.soloLabel()||(a.status==='ready'?who+particle+' 대화':who+'에게 보고');
+   return [near?'talk':marker>p.x?'right':'left',label,near?null:marker,GROUND-230]
   }
   const target=Story.target();
   if(target){
    const [x,y]=target,dx=x-p.x,high=p.y-y>64,near=Math.abs(dx)<95&&Math.abs(p.y-y)<64;
    if(high&&Math.abs(dx)<95)return ['jump','발판 위로 점프',x,y-109,progress];
-   return [near?'talk':dx>=0?'right':'left',near?q.goal+' 살펴보기':'',x,y-109,progress]
+   const verb=({farm:'당근 뽑기',fruit:'열매 따기',flower:'별꽃 따기',avoid:'깃발 확인'})[q.id]||q.goal+' 살펴보기';
+   return [near?'talk':dx>=0?'right':'left',near?verb:q.goal+' 근처로 이동',near?null:x,y-109,progress]
   }
   if(q.goal==='물약')return ['potion','물약 마시기',null,null,progress];
   if(q.goal==='돌'||q.goal==='처치'){
-   let target;
-   for(const m of mobs)if(m.storyMob&&m.source==='story'&&m.alive&&(!target||Math.abs(m.x-p.x)<Math.abs(target.x-p.x)))target=m;
+   const target=nearest('story');
    if(!target)return;
    if(a.status==='training')return ['basic',Story.trainingHint(),target.x,target.y-138];
    const rock=q.goal==='돌';
-   return [rock?'rock':'basic',rock?'돌 던지기로 처치':'기본 공격으로 사냥',target.x,target.y-138,progress]
+   const label=rock?'돌 던지기로 처치':q.id==='grass'?'기본 공격으로 마무리':Story.objective(q);
+   return [rock?'rock':'basic',label,target.x,target.y-138,progress]
   }
  }
  function arrow(x,y,portal){
@@ -90,14 +95,15 @@ const StoryTutorial=(()=>{
   if(!item){if(!panel.hidden)panel.hidden=true;return}
   const [id,text,x,y,n='',portal=false]=item;
   if(x!=null&&Number.isFinite(x))arrow(x,y,portal);
-  if(id==='left'||id==='right'){panel.hidden=true;return}
-  const signature=[id,text,n,bindings[id],p.directKeys].join('|');
+  if(!text){panel.hidden=true;return}
+  const binding=id==='move'?'':Story.control(id);
+  const signature=[id,text,n,binding].join('|');
   if(signature!==last){
    last=signature;
    panel.className=id==='move'?'leaf-move':'';
    glyph.textContent=id==='move'?'':'✦';
    if(id==='move')key.innerHTML='<i>↑</i><i>←</i><i>↓</i><i>→</i>';
-   else key.textContent=keyFor(id);
+   else key.textContent=binding;
    label.textContent=text;count.textContent=n;
   }
   if(panel.hidden)panel.hidden=false;
@@ -109,12 +115,13 @@ window.leafGuideReady=true;
 const StoryRewards=(()=>{
  const note=document.createElement('aside');
  note.id='leaf-receipt';note.hidden=true;note.setAttribute('role','status');
- note.innerHTML='<strong>QUEST COMPLETE</strong><span></span><b></b>';
+ note.innerHTML='<strong>QUEST COMPLETE</strong><span></span><b></b><small></small>';
  document.body.append(note);
  let timer;
  function show(q,r){
   clearTimeout(timer);
   note.querySelector('span').textContent=q.title;
+  note.querySelector('small').textContent='다음  ›  '+Story.instruction();
   note.querySelector('b').textContent=(r.xp?'EXP +'+r.xp+'　·　':'')+'코인 +'+r.coins;
   note.querySelectorAll('i').forEach(n=>n.remove());
   for(let i=0;i<16;i++){

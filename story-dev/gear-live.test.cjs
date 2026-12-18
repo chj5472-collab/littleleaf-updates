@@ -416,3 +416,14 @@ test('the camp book routes the selected missing item to its own hunt',()=>{
  c.menuOpen='inventory';c.refreshInventory();click(footer,'장비 도감');
  bag.querySelectorAll('.ll-cell')[14].onclick();click(bag,'다시 사냥');assert.equal(c.trip,'amethyst_fang');
 });
+test('the quest marker follows only the granted knife among identical items',()=>{
+ const {c,bag}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});m.receive('iron_dagger');
+ const uid=m.receive('iron_dagger').uid;
+ c.p.story={id:'knife',status:'active',count:0,knifeUid:uid};
+ c.menuOpen='inventory';c.refreshInventory();
+ const cells=bag.querySelectorAll('.ll-cell');
+ assert.equal(bag.querySelectorAll('.ll-objective').length,1);assert.equal(cells[1],bag.querySelector('.ll-objective'));
+ assert(!cells[0].ondblclick);c.Story.wearKnife=x=>{assert.equal(x,uid);return true};
+ cells[1].ondblclick();assert.equal(c.menuOpen,null);
+});

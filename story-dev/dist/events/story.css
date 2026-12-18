@@ -75,3 +75,6 @@ body.trying-job #game>*:not(#world),body.trying-job #lab-badge,body.trying-job #
 #leaf-guide.leaf-move i:last-child{background:#ffda67;animation:leaf-key-press 1.15s ease-in-out infinite}
 @keyframes leaf-key-press{0%,20%,85%,100%{transform:translateY(0)}38%,64%{transform:translateY(3px);box-shadow:0 1px #906625,0 0 10px #ffdc66;background:#ffb840}}
 @media(prefers-reduced-motion:reduce){#leaf-guide.leaf-move i:last-child{animation:none}}
+
+#leaf-receipt small{display:block;color:#c6ffcb;font-size:.88em;padding:0 8% .5em;word-break:keep-all}
+body.leaf-reading #leaf-receipt,body.ls-playing #leaf-receipt{visibility:hidden}

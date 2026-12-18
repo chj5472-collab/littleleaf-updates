@@ -154,8 +154,9 @@ const Story=(()=>{
   mobs.push(m)
  }
  function trainingHint(){
-  const q=current();
-  return '자유 사냥 · Lv.'+(q.lv+1)+'까지  '+(p.xp||0)+' / '+xpToNextLevel(p.level)+' EXP';
+  const q=current(),need=xpToNextLevel(p.level),xp=p.xp||0;
+  const left=Math.max(0,Math.ceil((need-xp)/trainingXP[q.id]));
+  return 'Lv.'+(q.lv+1)+'까지 '+left+'마리 · '+xp+' / '+need+' EXP';
  }
  function finishTraining(){
   const a=get(),q=current();
@@ -283,7 +284,7 @@ const Story=(()=>{
   if(!q||!match()||a.status!=='active'||a.count>=q.total)return;
   if(q.goal==='돌'&&!p.skills.rock)return ['skills','스킬창 → 돌 던지기 +'];
   if(q.id==='farm'&&!a.hoe)return ['inventory','인벤토리 → 장비 → 호미 더블 클릭'];
-  if(q.id==='knife')return ['equipment','장비창 → 무쇠 단검 착용'];
+  if(q.id==='knife')return ['inventory','장비 탭 → 무쇠 단검 더블 클릭'];
   if(q.id==='gear')return ['equipment','장비창 → 무기 비교'];
   if(q.id==='stat')return ['stats','능력치 → 체력과 공격력 확인'];
   if(q.id==='heal')return ['inventory','가방 → 소비 → 물약 사용'];
@@ -358,22 +359,72 @@ const Story=(()=>{
   if(get().count+mobs.filter(x=>x.storyMob&&x.source==='story'&&x.alive).length<q.total)summon(p.x<WORLD/2?WORLD-300:640,q.id==='boss','story');
   save()
  }
+ // Use the actual quick-slot assignment in saves that predate direct bindings.
+ function control(id){
+  let code=bindings[id];
+  if(typeof controlOnKey==='function'&&(!code||controlOnKey(code)!==id))
+   code=Object.values(bindings).find(k=>k&&controlOnKey(k)===id);
+  return keyName(code)||({talk:'대화',dropThrough:'↓',left:'←',right:'→',jump:'점프'}[id]||'퀵슬롯');
+ }
+ const goals={meal:'베론에게 도시락 전하기',farm:'호미를 들고 당근 뽑기',grass:'기본 공격으로 풀방울 처치',
+  fruit:'발판 위 빨간 열매 따기',stone:'돌 던지기로 풀방울 처치',heal:'가방에서 물약 사용',knife:'무쇠 단검 착용',
+  flower:'하얀 별꽃 모으기',ash:'검은 잎 살피기',rage:'풀방울 처치',stat:'체력과 공격력 확인',
+  gear:'무기 공격력 비교',skill:'돌 던지기로 풀방울 처치',avoid:'발판 위 깃발 확인',boss:'타락한 수정방울 처치'};
+ function objective(q=current()){
+  if(trainingXP[q.id])return (q.place==='mushroom'?'버섯방울':q.place==='crystal'?'수정방울':'풀방울')+' 처치';
+  return goals[q.id]||q.goal||q.title;
+ }
+ function brief(q,mode){
+  if(!['offer','report'].includes(mode)||(!q.total&&q.id!=='meal')||(q.id==='flower'&&mode==='report'))return '';
+  if(['ash','rage'].includes(q.id))return '';
+  const prize=reward(q),paid=get()?.history?.[q.id];
+  const goal=mode==='report'?'목표 달성':objective(q)+(q.total>1?' × '+q.total:'');
+  return goal+(paid?' · 보상 수령 완료':(prize.xp?'  ·  '+prize.xp+' EXP':'')+'  ·  '+prize.coins+' 코인');
+ }
+ function npcHelp(q,a){
+  const left=q.total-a.count,talk=control('talk');
+  if(a.status==='training'){
+   const n=Math.max(0,Math.ceil((xpToNextLevel(p.level)-(p.xp||0))/trainingXP[q.id]));
+   return '이곳에서 '+n+'마리만 더 잡으면 '+(q.lv+1)+'레벨이다.\n그땐 다시 보고하지 않아도 된다.';
+  }
+  if(trainingXP[q.id])return '이제 '+left+'마리 남았구나. 검을 써도, 돌을 던져도 좋아.\n다 잡고 나면 내게 돌아오렴.';
+  if(q.id==='farm')return !a.hoe?'가방을 열어 보렴. 장비 탭에서 호미를 두 번 누르면 돼.':
+   '당근이 '+left+'뿌리 더 필요하단다.\n잎이 나온 곳 가까이에서 '+talk+' 키로 뽑아 보렴.';
+  if(q.goal==='돌'){
+   if(!p.skills.rock)return '먼저 '+control('skills')+' 키로 스킬창을 열어 봐.\n돌 던지기 옆의 +를 누르면 배울 수 있어.';
+   return (q.id==='stone'?'돌로 마지막 한 방을 맞혀야 해!':'마지막 한 방은 돌로 맞혀라.')+'\n'+control('rock')+' 키로 '+left+'마리 더 쓰러뜨려 봐.';
+  }
+  switch(q.id){
+   case 'grass':return '풀방울이 '+left+'마리 더 남았구나.\n마지막 한 방은 기본 공격으로 부탁한다.';
+   case 'fruit':return '열매 바로 밑에서 '+control('jump')+' 키로 뛰어 봐!\n발판에 올라가면 '+talk+' 키로 딸 수 있어.';
+   case 'heal':return '가방의 소비 탭에서 물약을 한 번 눌러 보렴.\n다 마시면 상처를 다시 봐 줄게.';
+   case 'knife':return '가방에 넣어 준 무쇠 단검을 두 번 눌러 봐라.\n다른 단검 말고 방금 내가 준 거다.';
+   case 'gear':return '장비창에서 두 무기의 공격력을 비교해 봐라.\n더 높은 쪽을 골라 보렴.';
+   case 'stat':return '능력치 창에서 체력과 공격력을 확인해 봐라.\n지금은 포인트를 쓸 필요가 없단다.';
+   case 'avoid':return '깃발 아래에서 뛰어 발판 위에 올라가거라.\n깃발 옆에서 '+talk+' 키를 누르면 된다.';
+   case 'boss':return '바닥이 붉어지면 옆으로 피해라.\n푸른 충격파는 뛰어넘는 거다.';
+   case 'flower':return '@별꽃을 '+left+'송이 더 따야겠다.';
+   case 'rage':return '@아직 '+left+'마리나 남았어…';
+   case 'ash':return '@저 검은 잎… 조금 더 가까이 가 보자.';
+   default:return instruction();
+  }
+ }
  function talk(){
   if(!started||menuOpen||Story.paused)return;
   if(StoryPrologue.outside())return hint('오른쪽 집 문 앞에서 '+(keyName(bindings.dropThrough)||'↓')+' 키를 누르세요.');
-  if(!match()||get().status==='done')return hint('포탈 앞에서 '+keyName(bindings.dropThrough)+' 키로 이동하세요.');
-  const pt=target(),a=get(),q=current();
+  if(!match()||get().status==='done')return hint(instruction());
+  const pt=target();
   if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){progress();return}
-  if(!showNpc||Math.abs(p.x-marker())>134)return hint(soloLabel()?'표시된 곳에 가까이 가세요.':q.npc+' 가까이에서 대화하세요.');
+  const npc=marker();
+  if(npc==null||Math.abs(p.x-npc)>134)return hint(instruction());
   converse()
  }
  function converse(replay=false){
   const a=get(),q=current();
   if(!match()||a.status==='done')return;
-  if(!replay&&a.status==='training')return hint(trainingHint());
-  const mode=replay?'replay':a.status==='ready'?'offer':a.count>=q.total?'report':'guide';
+  const mode=replay?'replay':a.status==='training'?'guide':a.status==='ready'?'offer':a.count>=q.total?'report':'guide';
   StoryDialogue.open(q,mode,()=>{
-   if(replay||get()!==a||!match())return;
+   if(replay||mode==='guide'||get()!==a||!match())return;
    if(mode==='offer'){
     if(q.id==='try'&&!p.job)return StoryTrial.open();
     accept(true);
@@ -382,22 +433,25 @@ const Story=(()=>{
    }else if(mode==='report')complete();
    if(p.story?.raidEnd)StoryRaid.tick();
    if(p.story?.actorCue)StoryActors.tick();
-  },instruction())
+  },mode==='guide'?npcHelp(q,a):instruction())
  }
  function instruction(){
   const a=get(),q=current();
   if(StoryPrologue.outside())return '엘리나의 집에 들어가기';
   if(MAPS[p.map]?.yard)return '목적지 · '+MAPS[ids[ElinaYard.door.to]].name;
   if(a.huntTrip)return (trip()?'도감 사냥':'사냥 종료')+' · 오른쪽 포탈로 야영지 복귀';
-  if(a.status==='done'||!match())return '목적지 · '+(MAPS[exit()]?.name||'갈림길');
+  if(a.status==='done'||!match()){
+   const dest=MAPS[exit()]?.name||'갈림길';
+   return dest+' · '+(MAPS[p.map]?.interior?'오른쪽 문':'오른쪽 포탈')+'에서 '+control('dropThrough');
+  }
   if(a.status==='training')return trainingHint();
-  const step=lesson();if(step)return (keyName(bindings[step[0]])||'메뉴')+' · '+step[1];
-  const talkKey=keyName(bindings.talk)||'대화';
-  if((a.status==='ready'||a.count>=q.total)&&soloLabel())return soloLabel()+' · '+talkKey;
-  if(a.status==='ready'||a.count>=q.total)return q.npc+' · '+talkKey+(a.status==='ready'?' 대화':' 완료');
-  const k={처치:'basic',돌:'rock',물약:'potion'}[q.goal]||'talk';
-  const goal=trainingXP[q.id]?(q.place==='mushroom'?'버섯방울':q.place==='crystal'?'수정방울':'풀방울')+' 처치':q.id==='grass'?'기본 공격으로 처치':q.goal==='돌'?'돌 던지기로 처치':q.goal;
-  return goal+' · '+(keyName(bindings[k])||'퀵슬롯')+'  '+a.count+' / '+q.total
+  const step=lesson();if(step)return control(step[0])+' · '+step[1];
+  if(a.status==='ready'||a.count>=q.total){
+   const action=soloLabel()||q.npc+(a.status==='ready'?' 만나기':'에게 보고');
+   return action+' · '+control('talk');
+  }
+  const key=q.goal==='돌'?'rock':q.goal==='처치'?'basic':'talk';
+  return (q.id==='farm'?'당근 뽑기':objective(q))+' · '+control(key)+'  '+a.count+' / '+q.total;
  }
  function finished(){return get()?.id==='gate'&&get().status==='done'}
  function routeBoard(map){
@@ -500,13 +554,18 @@ const Story=(()=>{
    if(!StoryDialogue.active()&&!StoryEvents.active()){
    ctx.save();
    ctx.translate(0,-Math.round(122*((interior?.actorScale??1)-1)));
-   const mark=get().status==='training'?'…':get().status==='ready'?'!':'?';
+   const ready=get().status==='ready',report=get().status==='active'&&get().count>=q.total;
+   const mark=ready?'!':report?'✓':'?';
+   const tint=ready?'#ffe451':report?'#89ffad':'#a9deff';
+   const action=ready?'대화':report?'보고':'도움말';
    if(interior){
     ctx.save();ctx.font='600 34px system-ui';ctx.textAlign='center';
     ctx.strokeStyle='#573411';ctx.lineWidth=4;ctx.strokeText(mark,x,GROUND-178);ctx.restore()
    }
-   text(ctx,mark,x,GROUND-178,34,get().status==='active'&&get().count<q.total?'#bbc1c6':get().status==='ready'?'#ffe451':'#78ff91');
-   round(ctx,x-78,GROUND-162,156,31,9,'#182e31ec');text(ctx,q.npc+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-141,16,'#fff6b6');ctx.restore()}
+   text(ctx,mark,x,GROUND-178,34,tint);
+   const label=q.npc+' · '+action+(Math.abs(p.x-x)<=134?'  '+control('talk'):'');
+   const width=Math.max(146,32+label.length*14);
+   round(ctx,x-width/2,GROUND-162,width,31,9,'#142d30f2');text(ctx,label,x,GROUND-141,16,tint);ctx.restore()}
   }
   let pt=target();
   if(pt&&ruinsArt)ruinsArt.mark(ctx,pt[0],pt[1]);
@@ -552,7 +611,7 @@ const Story=(()=>{
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

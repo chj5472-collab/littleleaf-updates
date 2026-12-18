@@ -9,12 +9,14 @@ const StoryDialogue=(()=>{
   <div class="ld-portrait"></div>
   <div class="ld-nameplate"><b id="ld-name"></b></div>
   <p id="ld-line"></p>
+  <div class="ld-history"><button type="button" aria-label="이전 대사" title="이전 대사 (Backspace)">‹ 이전</button><small></small></div>
   <button type="button" class="ld-next"><kbd>Space</kbd><span>다음</span><i></i></button>
-  <div class="ld-choices" hidden><button type="button">수락</button><button type="button">거절</button></div>
- </section>`;
+  <div class="ld-choices" hidden><button type="button">수락</button><button type="button">나중에</button></div>
+ </section><aside class="ld-brief" hidden><strong></strong><span></span></aside>`;
  document.body.append(box);
  const find=s=>box.querySelector(s),card=find('.ld-card'),portrait=find('.ld-portrait'),name=find('#ld-name'),line=find('#ld-line'),next=find('.ld-next'),choices=find('.ld-choices');
  const buttons=[...choices.children];
+ const historyBar=find('.ld-history'),prev=historyBar.querySelector('button'),page=historyBar.querySelector('small'),summary=find('.ld-brief');
  const villagers=['베론','루미','로빈','미아','던컨','레온'];
  const story={
   dream:[
@@ -69,7 +71,7 @@ const StoryDialogue=(()=>{
     "@이건… 제 손보다 한참 작은데요?",
     "열어 보니 네가 다섯 살 때 찍은 손도장이라지 뭐냐.\n덕분에 손잡이를 두 번이나 깎았다.",
     "@그걸 아직도 갖고 계셨구나.",
-    "장비창을 열고 네 손으로 단검을 차 봐라.\n손잡이가 손에 꼭 맞는지 보자꾸나."
+    "가방에 넣어 준 무쇠 단검을 두 번 눌러 봐라.\n손잡이가 손에 꼭 맞는지 보자꾸나."
   ],
   flower:[
     "왔니? 그 손으로 무거운 거 들고 다닌 건 아니지?",
@@ -133,7 +135,18 @@ const StoryDialogue=(()=>{
   ],
   drill:['돌을 던지는 감각은 익혔구나. 이제 네 방식으로 해 보렴.',
    '풀방울 40마리를 쓰러뜨리고 돌아와라.\n검을 써도, 돌을 던져도 좋다.'],
-  hunt:['버섯방울들이 길을 막았구나.\n50마리를 잡아 숲길을 열어 보자.'],
+  gear:['무기 두 자루를 놓고 보니 어떤 차이가 보이지?',
+   '@한 자루는 나무로 만들었네요. 이걸로도 싸울 수 있나요?',
+   '연습할 땐 충분하지. 장비창을 열고\n둘 중 공격력이 더 높은 무기를 골라 봐라.'],
+  skill:['검을 휘두를 틈이 없을 땐 어떻게 하겠느냐?',
+   '@로빈이 가르쳐 준 게 있어요. 저기 작은 돌 하나만 있으면…',
+   '좋아. 풀방울 한 마리를 돌로 마무리해 보렴.'],
+  avoid:['적이 달려들 때마다 뒤로 물러나면 언젠간 길이 막힌다.\n이번엔 위를 봐라.',
+   '@저 깃발이 꽂힌 곳까지 올라가면 되나요?',
+   '그래. 발판으로 뛰어올라 깃발을 확인하고 와라.'],
+  hunt:['잠깐. 저 버섯들, 바람이 부는 쪽과 반대로 움직이지?',
+   '@버섯인 줄 알았는데… 길 한가운데로 몰려오고 있어요!',
+   '저 녀석들이 버섯방울이다.\n50마리를 잡아 야영지로 가는 길을 열어 보자.'],
   watch:['야영지까지 짐을 나르는 사람들이 숲을 건너야 한단다.',
    '버섯방울 60마리를 처치해 길을 지켜 주겠니?'],
   test:['수정방울이 동굴 앞에 모여드는구나.\n70마리를 쓰러뜨리고 돌아와라.'],
@@ -232,7 +245,13 @@ const StoryDialogue=(()=>{
   const choice=job.choice&&index===job.lines.length-1;
   choices.hidden=!choice;next.hidden=choice;
   if(choice)select(0);
-  else next.querySelector('span').textContent=index===job.lines.length-1?'닫기':'다음';
+  else next.querySelector('span').textContent=index<job.lines.length-1?'다음':
+   job.mode==='report'&&job.brief?'완료하기':job.mode==='offer'&&job.q.id==='try'?'체험 시작':'닫기';
+  if(index===job.lines.length-1&&job.brief){
+   summary.querySelector('strong').textContent=job.q.title;
+   summary.querySelector('span').textContent=job.brief;
+   summary.hidden=false;
+  }
  }
  function type(){
   const c=full[cursor++];
@@ -244,7 +263,15 @@ const StoryDialogue=(()=>{
    job.q.id==='alarm'?(pause?75:21):pause?108:32;
   timer=setTimeout(type,pace);
  }
+ function previous(){
+  if(!job||index===0)return;
+  clearTimeout(timer);index--;show();reveal();
+ }
  function show(){
+  summary.hidden=true;
+  historyBar.hidden=job.lines.length<2;
+  prev.disabled=!index;
+  page.textContent=(index+1)+' / '+job.lines.length;
   const entry=job.lines[index],phrase=typeof entry==='string'?entry:entry.line;
   const speaker=entry.speaker??(phrase.startsWith('~')?'엘리나':job.q.npc);
   const hero=phrase.startsWith('@')||speaker==='모험가';
@@ -292,11 +319,12 @@ const StoryDialogue=(()=>{
     '@하늘을 다 덮을 만큼 커다란 나무였어요.\n끝이 둘로 갈라진 잎이 손에 닿자마자 눈이 떠졌어요.',
     ...story.dream.slice(3)
    ]:story[q.id]||[q.line];
-  job={q,lines,choice,finish,mode};index=0;
+  job={q,lines,choice,finish,mode,brief:Story.brief(q,mode)};index=0;
   clearHeldInputs();Story.paused=true;document.body.classList.add('leaf-reading');
   box.showModal();show()
  }
- card.onclick=e=>{if(!e.target.closest('.ld-choices'))advance()};
+ prev.onclick=previous;
+ card.onclick=e=>{if(!e.target.closest('.ld-choices,.ld-history'))advance()};
  buttons.forEach((b,i)=>{b.onclick=()=>close(i===0);b.onpointerenter=()=>select(i)});
  box.oncancel=e=>{e.preventDefault();close(false)};
  window.addEventListener('keydown',e=>{
@@ -304,6 +332,7 @@ const StoryDialogue=(()=>{
   e.stopImmediatePropagation();e.preventDefault();
   if(e.repeat)return;
   if(e.code==='Escape')return close(false);
+  if(e.code==='Backspace'&&bindings.talk!==e.code)return previous();
   if(!choices.hidden&&['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))return select(1-selected);
   if([bindings.talk,'Space','Enter','NumpadEnter'].includes(e.code)){
    if(!choices.hidden)close(selected===0);else advance();
