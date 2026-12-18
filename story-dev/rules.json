@@ -474,5 +474,11 @@
   ["game.js", " const turnedIn=claimFieldQuest();\n hud();save();", " if(StoryTrial.firstTalk())return;\n const turnedIn=claimFieldQuest();\n hud();save();"],
   ["game.js", "Story.collectField(dt);cam=cameraForPlayer();", "Story.collectField(dt);cam=StoryCamera.pan(cameraForPlayer(),dt);"],
   ["game.js", "ctx.translate(-Math.floor(cam/2)*2,StoryCamera.lift()", "ctx.translate(-StoryCamera.left(),StoryCamera.lift()"],
-  ["game.js", "/scale+Math.floor(cam/2)*2;", "/scale+StoryCamera.left();"]
+  ["game.js", "/scale+Math.floor(cam/2)*2;", "/scale+StoryCamera.left();"],
+  ["index.html","<script src=\"maps/sky-trial.js\"></script>","<script src=\"maps/sky-trial.js\"></script><script src=\"maps/mentor-rooms.js\"></script>"],
+  ["game.js","const JOB_ROOM_ART=Object.fromEntries(['warrior','archer','mage','fighter','water'].map(job=>{","const JOB_ROOM_ART=Object.fromEntries(['warrior','archer','mage','fighter','water'].map(job=>{\n const scene=MentorRooms.get(job);if(scene)return [job,scene];"],
+  ["game.js","function starterSceneImages(index){","function starterSceneImages(index){\n if(MAPS[index]?.room){const scene=MentorRooms.get(MAPS[index].job);if(scene)return scene.images()}"],
+  ["game.js","const roomBackdrop=drawMentorRoomBackdrop(","const roomBackdrop=roomArt?.draw?roomArt.draw(ctx,cameraX,W,time,MENTORS[currentMap.job].x,p.job===currentMap.job):drawMentorRoomBackdrop("],
+  ["game.js","const roomGround=archeryRange?","const roomGround=roomArt?.draw?true:archeryRange?"],
+  ["game.js"," drawKnightHallFloor(roomGround);"," if(!roomArt?.draw)drawKnightHallFloor(roomGround);"]
 ]
