@@ -1,0 +1,102 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
+const source=read('dist/maps/terrain-traversal.js');
+const rules=JSON.parse(read('rules.json'));
+function setup(){
+ const T=vm.runInNewContext(source+'\nTerrainTraversal');
+ const staticDecks=[{x:1335,y:457,w:260},{x:2486,y:470,w:272},{x:1887,y:366,w:820},{x:1826,y:262,w:292},{x:2047,y:158,w:520},{x:2485,y:54,w:273}];
+ const map={storyId:'training',width:3000,platforms:staticDecks};
+ const before=JSON.stringify(staticDecks);
+ T.install(map);const decks=T.enter(map),movers=decks.filter(b=>b.movingTerrain);
+ return {T,map,decks,movers,before};
+}
+const near=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<eps,`${a} != ${b}`);
+function gravity(T,decks,p,dt){
+ const old=p.y;p.vy+=1550*dt;p.y+=p.vy*dt;
+ let floor=574;
+ for(const b of decks){
+  if(b.movingTerrain?T.landed(b,p.x,old,p.y,p.vy):p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)
+   floor=Math.min(floor,b.y);
+ }
+ if(p.y>=floor){p.y=floor;p.vy=0}
+}
+test('only opted-in maps gain collision decks; fixed terrain and old map list remain intact',()=>{
+ const {T,map,decks,movers,before}=setup();
+ assert.equal(movers.length,2);assert.equal(decks.length,map.platforms.length+2);
+ assert.equal(JSON.stringify(map.platforms),before);
+ const other={storyId:'flowers',platforms:[{x:1,y:2,w:3}]};
+ T.install(other);assert.equal(other.traversal,undefined);
+ assert.equal(T.enter(other),other.platforms);
+ const p={x:2600,y:574,vx:0,vy:0};assert.equal(T.attach(other,p,-1),false);
+ assert.equal(JSON.stringify(map.platforms),before);
+});
+for(const hz of [30,60,120]){
+ test(`ladder and rope: climb both ways, stop, detach and respect combat locks at ${hz}Hz`,()=>{
+  const {T,map}=setup(),dt=1/hz;
+  const p={x:2602,y:574,vx:0,vy:0};
+  assert.equal(T.attach(map,p,-1),true);
+  for(let i=0;i<Math.ceil(.45*hz);i++)assert.equal(T.stepClimb(map,p,dt,{up:true}),true);
+  assert.ok(p.y<574&&p.y>366);near(p.x,2600);
+  const y=p.y;
+  for(let i=0;i<hz;i++)assert.equal(T.stepClimb(map,p,dt,{}),true);
+  near(p.y,y);near(p.vy,0);
+  for(let i=0;i<Math.ceil(2*hz);i++)T.stepClimb(map,p,dt,{up:true});
+  near(p.y,366);assert.equal(T.climbing(map),null);
+  for(let i=0;i<Math.ceil(2*hz);i++)T.stepClimb(map,p,dt,{down:true});
+  near(p.y,574);assert.equal(T.climbing(map),null);
+  Object.assign(p,{x:2085,y:366,vx:0,vy:0});
+  for(let i=0;i<Math.ceil(2*hz);i++)T.stepClimb(map,p,dt,{up:true});
+  near(p.y,158);assert.equal(T.climbing(map),null);
+  for(let i=0;i<hz/2;i++)T.stepClimb(map,p,dt,{down:true});
+  assert.ok(T.climbing(map));assert.equal(T.stepClimb(map,p,dt,{horizontal:1}),false);assert.equal(T.climbing(map),null);
+  assert.equal(T.attach(map,p,1),true);
+  assert.equal(T.stepClimb(map,p,dt,{up:true,blocked:true}),false);assert.equal(T.climbing(map),null);
+  p.x=2185;assert.equal(T.attach(map,p,1),false);
+ });
+ test(`moving decks carry hero without drift, permit jumps and drop-through at ${hz}Hz`,()=>{
+  const {T,map,decks,movers,before}=setup(),dt=1/hz,[ferry,lift]=movers;
+  let p={x:ferry.x+80,y:ferry.y,vx:0,vy:0};
+  for(let i=0;i<hz*9;i++){T.advance(map,p,dt);gravity(T,decks,p,dt);near(p.x-ferry.x,80);near(p.y,ferry.y)}
+  assert.ok(ferry.x>ferry.startX);
+  // Re-enter resets the mechanism deterministically, then test the vertical lift.
+  const again=T.enter(map),b=again.filter(b=>b.movingTerrain)[1];
+  p={x:b.x+80,y:b.y,vx:0,vy:0};
+  let reachedTop=false;
+  for(let i=0;i<hz*7;i++){
+   T.advance(map,p,dt);gravity(T,again,p,dt);near(p.x-b.x,80);near(p.y,b.y);
+   if(b.y<55)reachedTop=true;
+  }
+  assert.ok(reachedTop);
+  p.vy=-650;const beforeJump=p.y;T.advance(map,p,dt);gravity(T,again,p,dt);assert.ok(p.y<beforeJump);
+  // Down-jump begins below the top and must not be immediately re-caught.
+  p.y=b.y+2;p.vy=110;T.advance(map,p,dt);gravity(T,again,p,dt);assert.ok(p.y>b.y+1);
+  assert.equal(JSON.stringify(map.platforms),before);
+ });
+}
+test('one-way lift catches a falling hero from above but never from underneath',()=>{
+ const {T,movers}=setup(),b=movers[1];
+ b.prevY=300;b.y=295;
+ assert.equal(T.landed(b,b.x+20,298,302,140),true);
+ assert.equal(T.landed(b,b.x+20,304,312,140),false);
+ assert.equal(T.landed(b,b.x+20,298,302,-120),false);
+ assert.equal(T.landed(b,b.x-40,298,302,140),false);
+});
+test('traversal art and minimap use the current physical deck positions and same coordinate plane',()=>{
+ const {T,map,movers}=setup(),records=[];
+ const g=new Proxy({fillRect(...a){records.push([this.fillStyle,...a])},measureText(){return {width:100}}},{get:(o,k)=>o[k]??(()=>{})});
+ const p={x:1600,y:457,vx:0,vy:0};
+ T.advance(map,p,2); // advances one capped frame, then sample several normal ticks
+ for(let i=0;i<120;i++)T.advance(map,p,1/60);
+ T.draw(g,map,p,1300,1280,0,'↑ / ↓');
+ assert.ok(records.some(r=>r[1]===Math.round(movers[0].x)&&r[2]===Math.round(movers[0].y)&&r[3]===220));
+ records.length=0;T.minimap(g,map,x=>x/10,y=>y/10);
+ assert.ok(records.some(r=>r[0]==='#71d8d1'&&r[1]===movers[0].x/10&&r[2]===movers[0].y/10));
+ records.length=0;T.draw(g,map,p,0,500,0,'↑ / ↓');assert.equal(records.length,0);
+});
+test('runtime patches share collision data, existing remapped controls, draw and minimap hooks',()=>{
+ const output=rules.map(r=>r[2]).join('\n');
+ for(const part of ['maps/terrain-traversal.js','TerrainTraversal.install(MAPS[Story.ids.training])','TerrainTraversal.enter(MAPS[index])','TerrainTraversal.attach(MAPS[p.map],p,-1','TerrainTraversal.attach(MAPS[p.map],p,1','terrainTraversal?.advance','terrainTraversal?.stepClimb','terrainTraversal?.landed','TerrainTraversal.draw','TerrainTraversal.minimap'])
+  assert.ok(output.includes(part),part);
+ assert.ok(read('lab.js').includes('lab-terrain'));
+});
