@@ -722,3 +722,15 @@ test('death reloads the current hunt without a phantom rescuer, lost credit or d
  assert(c.mobs.some(x=>x.alive));s.killed(m,'basic');c.reload();
  assert.equal(c.xp,2);assert.equal(c.p.story.count,1);assert.equal(c.p.map,s.ids.wind);
 });
+test('repeat off-objective kills on the farm and hill avoid occupied homes and the player',()=>{
+ for(const [id,wrong,count] of [['grass','rock',5],['stone','basic',3]]){
+  const c=game(),s=c.s;s.jump(id);s.accept();
+  for(const x of [640,1400,725,1300,770,930,1150,980,690,1180]){
+   c.p.x=x;const m=c.mobs[0];m.alive=false;s.killed(m,wrong);
+   assert.equal(c.p.story.count,0);assert.equal(c.mobs.length,count);
+   const fresh=c.mobs.at(-1);
+   assert.ok(Math.abs(fresh.x-x)>=165,id);
+   assert.ok(c.mobs.slice(0,-1).every(other=>Math.abs(other.x-fresh.x)>=120),id);
+  }
+ }
+});

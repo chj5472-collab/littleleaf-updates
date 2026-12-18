@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-function world(){
+function world(expanded=false){
  const noop=()=>{};
  const c=vm.createContext({started:true,activeCharacterSlot:0,menuOpen:false,W:1280,H:720,GROUND:574,WORLD:2050,cam:0,
   MAPS:[{}, {room:true,job:'mage'}],JOB_GATE:0,ROUTES:{mage:1},mobs:[],ElinaHome:{},SkyTrial:{enter(){}},WindhavenArt:{},
@@ -8,12 +8,14 @@ function world(){
   StoryDialogue:{active:()=>false,open(q,mode,finish){finish()}},StoryRewards:{show:noop},StoryMotionArt:{prepareActor:noop},
   p:{level:5,coins:0,x:300,y:574,xp:0,hp:100,mp:100,skills:{rock:1},story:{id:'rage',status:'ready',count:0,place:'ruins',items:['검은 잎'],history:{ash:{}}}},
   save:noop,hud:noop,msg:noop,cameraForPlayer:()=>0,maxHP:()=>100,maxMP:()=>100,spentStats:()=>0,
-  spawn:(x,y=574)=>({x,y,base:y,alive:true}),xpToNextLevel:l=>50*l,
+  spawn:(x,y=574)=>({x,y,home:x,base:y,alive:true}),xpToNextLevel:l=>50*l,
   gainXP(n){const p=c.p;p.xp+=n;while(p.xp>=50*p.level){p.xp-=50*p.level;p.level++}}
  });
  c.window=c;
  for(const path of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard','dist/maps/windhaven-data','dist/maps/windhaven','story','dist/events/quest-log','dist/events/consumables','dist/events/springs','dist/events/windhaven-quests','dist/events/chapter'])
   vm.runInContext(fs.readFileSync(__dirname+'/'+path+'.js','utf8'),c,{filename:path});
+ if(expanded)for(const file of ['wind-forest','leon-training','sun-mushroom','star-crystal','highland-routes','highlands'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c,{filename:file});
  const s=vm.runInContext('Story',c);
  s.register(c.MAPS);s.installPaths(c.MAPS);
  c.loadMap=i=>{c.p.map=i;c.WORLD=c.MAPS[i].width;s.arrive()};
@@ -25,8 +27,8 @@ test('preserve an older active route and completed payouts',()=>{
  c.p.story.history.rage={coins:10};s.restore();
  assert.equal(L.on(),false);assert.equal(c.p.story.count,12);assert.equal(c.p.coins,0);
 });
-test('field controller through all 24 reports, including pickups, return and a save round trip',()=>{
- const {s,c,L}=world(),p=c.p;
+for(const expanded of [false,true])test((expanded?'highlands: ':'')+'field controller through all 24 reports, including pickups, return and a save round trip',()=>{
+ const {s,c,L}=world(expanded),p=c.p;
  s.restore();c.loadMap(p.map);
  assert.ok(L.on());
  const talk=()=>{const [x,y]=L.focus();if(Number.isFinite(x)){p.x=x;p.y=y}s.talk()};
@@ -48,11 +50,37 @@ test('field controller through all 24 reports, including pickups, return and a s
   }
   switch(o.kind){
    case 'kill':case 'rockKill':case 'level':case 'collect':
-    for(let j=0;j<100&&L.spawnInfo();j++){
-     const m=c.mobs[0];assert.ok(m,desc);m.alive=false;p.x=m.x;p.y=m.y;
-     s.killed(m,o.kind==='rockKill'?'rock':'basic');s.killed(m,'basic');s.pickup();s.collectField(.3);
+    const cap=n===9?1:({wind:25,training:14,mushroom:40,crystal:25,cave:1})[loc];
+    if(expanded){
+     Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);
+     assert.equal(c.mobs.length,cap,desc);
+     if(n===9){
+      const target=c.mobs[0];target.alive=false;p.x=target.x;s.killed(target,'basic');
+      assert.equal(c.mobs.length,1);assert.ok(Math.abs(c.mobs[0].x-p.x)>=153);
+      assert.equal(L.current().status,'active');
+     }
     }
-    p.y=574;break;
+    for(let j=0;j<100&&L.spawnInfo();j++){
+     if(expanded){
+      assert.equal(c.mobs.length,cap,desc);
+      assert.equal(new Set(c.mobs.map(m=>m.x+'/'+m.y)).size,cap,desc);
+      for(const m of c.mobs){
+       assert.ok(m.alive&&m.source==='story',desc);
+       assert.equal(m.monsterId,({wind:'grass_slime',training:'grass_slime',mushroom:'mushroom_slime',crystal:'crystal_slime',cave:'corrupted_crystal_slime'})[loc]);
+       assert.ok(m.y===574||c.MAPS[p.map].platforms.some(b=>m.y===b.y&&m.x>b.x&&m.x<b.x+b.w),desc);
+      }
+      const [x,y,mode]=L.focus();
+      if(mode==='move')assert.equal(Math.hypot(x-p.x,y-p.y),Math.min(...c.mobs.map(m=>Math.hypot(m.x-p.x,m.y-p.y))),desc);
+     }
+     const m=c.mobs[0];assert.ok(m,desc);m.alive=false;p.x=m.x;p.y=m.y;
+     s.killed(m,o.kind==='rockKill'?'rock':'basic');s.killed(m,'basic');
+     if(expanded&&n===13&&j<30){
+      if(j===29)assert.equal(L.current().objectives.find(v=>v.count<v.total).kind,'collect');
+      continue;
+     }
+     s.pickup();s.collectField(.3);
+    }
+    assert.ok(!c.mobs.some(m=>m.source==='story'),desc);p.y=574;break;
    case 'stats':L.record('stats',o.key);break;
    case 'gear':{
     L.record('gear','compare');const uid=p.story.blades[1];p.gear.equipped.blade=uid;s.practice('gear',uid);break;

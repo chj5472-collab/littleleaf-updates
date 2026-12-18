@@ -135,12 +135,17 @@ window.LeafChapter=(()=>{
   if(!e)return false;
   if(!open(e)){msg('아직 열리지 않은 길이에요. '+instruction());return true}
   const dest=Windhaven.arrival(e.from,e.to,e.to===town&&number()===3);
-  loadMap(index(e.to));p.x=dest.x;p.y=dest.y;p.dir=dest.dir||1;cam=cameraForPlayer();save();return true;
+  loadMap(index(e.to));p.x=dest.x;p.y=dest.y;p.dir=dest.dir||1;
+  // loadMap populated around the default entry before the reverse portal moved us.
+  if(MAPS[p.map].highlands?.patrol&&mobs.some(m=>m.source==='story'&&Math.abs(m.x-p.x)<165&&Math.abs(m.base-p.y)<95))
+   Story.refreshChapter();
+  cam=cameraForPlayer();save();return true;
  }
  function spawnInfo(){
   const q=current(),o=next(q);
   if(q.status!=='active'||place()!==targetMap()||!['kill','rockKill','collect','level'].includes(o?.kind))return;
-  return {boss:number()===20,cap:number()===20?1:6};
+  const boss=number()===20;
+  return {boss,cap:boss||o.kind==='rockKill'?1:(MAPS[p.map].highlands?.patrol?.capacity??6)};
  }
  function kill(m,kind){
   const info=spawnInfo();
@@ -184,7 +189,11 @@ window.LeafChapter=(()=>{
    const drop=Story.questDrop(o.key);
    if(drop)return [drop.x,drop.oy,'pickup',o.label];
   }
-  const mob=mobs.find(m=>m.alive&&m.source==='story');
+  let mob,nearest=Infinity;
+  for(const m of mobs)if(m.alive&&m.source==='story'){
+   const distance=(p.x-m.x)**2+(p.y-m.y)**2;
+   if(distance<nearest){mob=m;nearest=distance}
+  }
   return [mob?.x,mob?.y,'move',o.label];
  }
  function instruction(){

@@ -307,10 +307,24 @@ const Story=(()=>{
   }
   return best;
  }
+ // Keep the original tutorial lanes unless retries or a reload would stack targets.
+ function groundHome(preferred){
+  let best,score=-Infinity;
+  function consider(x){
+   let gap=150;
+   for(const m of mobs)if(m.alive)gap=Math.min(gap,Math.abs(x-m.x),Math.abs(x-(m.home??m.x)));
+   const value=gap-(Math.abs(x-p.x)<165?50:0);
+   if(value>score){score=value;best=x}
+  }
+  consider(preferred);
+  for(let x=600;score<150&&x<=WORLD-210;x+=5)consider(x);
+  return [best,GROUND];
+ }
  function summon(x,boss=false,source='debug'){
   const field=MAPS[p.map]?.leafField;
   const spread=trainingXP[current()?.id]||(current()?.id==='rage'&&MAPS[p.map].highlands?.patrol)||source==='revisit'&&MAPS[p.map].platforms.length>3;
-  const spot=boss||source==='debug'?null:spread?spacedHome():field?.place(x,mobs,p.x);
+  const spot=boss||source==='debug'?null:spread?spacedHome():
+   ['farm','hill'].includes(locations())?groundHome(x):field?.place(x,mobs,p.x);
   const m=spot?spawn(...spot):spawn(Math.min(WORLD-160,x));m.storyMob=true;
   m.monsterId=StoryField.monsterId(MAPS[p.map],boss,source);
   m.source=source;
