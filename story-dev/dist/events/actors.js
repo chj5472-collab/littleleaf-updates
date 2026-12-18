@@ -3,6 +3,39 @@
 const StoryActors=(()=>{
  let archer;
  let active=null;
+ // Keep actual field actors, including those outside the camera. Dialogue
+ // portraits, empty buildings and solo quest targets never enter this list.
+ const points=new Set();
+ let frameMap;
+ function beginFrame(){
+  frameMap=p.map;
+  points.clear();
+ }
+ function markNpc(x){
+  if(frameMap===p.map&&Number.isFinite(x))points.add(x);
+ }
+ function drawMinimap(g,xPos,yPos,fallback){
+  markNpc(fallback);
+  if(frameMap!==p.map||!points.size)return;
+  const placed=[];
+  g.save();
+  for(const x of points){
+   const px=Math.round(xPos(x));
+   let py=Math.round(yPos(GROUND))-15;
+   // Keep the player's diamond and portals clear at the same world X.
+   while(py>12&&placed.some(([a,b])=>Math.abs(px-a)<9&&b===py))py-=10;
+   placed.push([px,py]);
+   g.beginPath();
+   g.arc(px,py-2,2.4,0,Math.PI*2);
+   g.moveTo(px-3.5,py+4);
+   g.quadraticCurveTo(px-3.5,py,px,py);
+   g.quadraticCurveTo(px+3.5,py,px+3.5,py+4);
+   g.closePath();
+   g.strokeStyle='#352311';g.lineWidth=2;g.lineJoin='round';g.stroke();
+   g.fillStyle='#ffda70';g.fill();
+  }
+  g.restore();
+ }
  const clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
  function imageFor(name){
   if(name==='엘리나')return StoryField.elina();
@@ -13,7 +46,9 @@ const StoryActors=(()=>{
   return STARTER_NPCS[['루미','미아'].includes(name)?0:name==='레온'?2:1].image;
  }
  function sprite(name,x,dir,speed=0,travel=0,opacity=1){
-  if(opacity<=0||x<cam-100||x>cam+W+100)return;
+  if(opacity<=0)return;
+  markNpc(x);
+  if(x<cam-100||x>cam+W+100)return;
   const running=speed>300,moving=speed>0;
   const phase=travel*Math.PI/(running?66:39),lift=moving?Math.abs(Math.sin(phase)):0;
   const h=name==='로빈'?117:122;
@@ -122,5 +157,5 @@ const StoryActors=(()=>{
    if(arrive&&Story.match()&&state.status==='ready')Story.converse();
   })
  }
- return {draw,tick,sprite};
+ return {draw,tick,sprite,beginFrame,markNpc,drawMinimap};
 })();
