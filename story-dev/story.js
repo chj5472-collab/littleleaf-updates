@@ -61,6 +61,7 @@ const Story=(()=>{
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:ledge?[{x:631,y:457,w:285},{x:965,y:363,w:270}]:[]});
   if(storyId==='fire'&&typeof BurningSunleaf!=='undefined')maps[ids.fire].villageArt=BurningSunleaf;
+  else if(storyId==='ruins'&&typeof RuinedSunleaf!=='undefined')maps[ids.ruins].villageArt=RuinedSunleaf;
   else if(['village','fire','ruins'].includes(storyId)&&typeof SunleafVillage!=='undefined')maps[ids[storyId]].villageArt=SunleafVillage;
   if(storyId==='farm'&&typeof VeronFarm!=='undefined')maps[ids.farm].farmArt=VeronFarm;
   if(storyId==='hill'&&typeof LittleHill!=='undefined')maps[ids.hill].hillArt=LittleHill;
@@ -400,6 +401,7 @@ const Story=(()=>{
   if(MAPS[p.map].yard)return ElinaYard.garden(ctx,performance.now()*.001,p,Math.floor(cam/2)*2);
   const place=locations(),skin=MAPS[p.map].skin,fire=place==='fire',ruin=place==='ruins';
   const {interior,shop,farmArt,hillArt,groveArt}=MAPS[p.map],field=farmArt||hillArt||groveArt;
+  const ruinsArt=ruin&&MAPS[p.map].villageArt?.clues?MAPS[p.map].villageArt:null;
   if(MAPS[p.map].villageArt){
    // The painted forge and houses are part of the same plate.
    if(place==='village')MAPS[p.map].villageArt.shadows(ctx,p,marker(),GROUND);
@@ -421,7 +423,9 @@ const Story=(()=>{
    }
    if(fire||ruin)block(ctx,cam,0,W,H,fire?'#9b190d47':'#12102369')
   }
-  if(ruin){
+  if(ruinsArt){
+   ruinsArt.clues(ctx,cam,W,performance.now()*.001,get(),p,GROUND);
+  }else if(ruin){
    const leafHere=match()&&current().id==='ash';
    for(const x of [301,446,690,907,1122,1493,1680]){
     if(x===690&&!leafHere)continue;
@@ -444,7 +448,7 @@ const Story=(()=>{
    // The moving actor replaces the standing quest sprite for this shot.
   }else if(marker()!=null&&soloLabel()){
    if(!StoryDialogue.active()&&(get().status==='ready'||get().count>=current().total)){
-    const x=marker(),base=GROUND-(groveArt?23:0);
+    const x=marker(),base=GROUND-(ruinsArt?86:groveArt?23:0);
     round(ctx,x-91,base-155,182,33,9,'#182e31ec');
     text(ctx,soloLabel()+' · '+(keyName(bindings.talk)||'대화'),x,base-133,16,'#ffecaa')
    }
@@ -467,7 +471,8 @@ const Story=(()=>{
    round(ctx,x-78,GROUND-162,156,31,9,'#182e31ec');text(ctx,q.npc+' · '+(keyName(bindings.talk)||'대화'),x,GROUND-141,16,'#fff6b6');ctx.restore()}
   }
   let pt=target();
-  if(pt&&field)field.mark(ctx,pt[0],pt[1],time);
+  if(pt&&ruinsArt)ruinsArt.mark(ctx,pt[0],pt[1]);
+  else if(pt&&field)field.mark(ctx,pt[0],pt[1],time);
   else if(pt){let [x,y]=pt;if(current().id==='flower'){
    const cy=y-27+Math.sin(time*4)*3;
    for(let k=0;k<5;k++)ellipse(ctx,x+9*Math.sin(k*1.257),cy-9*Math.cos(k*1.257),6,6,'#fffdf3');
@@ -475,10 +480,10 @@ const Story=(()=>{
   }else if(current().id!=='ash')ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
   const next=exit();
   if(next!=null&&!StoryPrologue.outside()){
-   if((place==='village'||fire)&&MAPS[p.map].villageArt&&cam+W>WORLD-226)MAPS[p.map].villageArt.sign(ctx,WORLD-150,p.x);
+   if((place==='village'||fire||ruin)&&MAPS[p.map].villageArt&&cam+W>WORLD-226)MAPS[p.map].villageArt.sign(ctx,WORLD-150,p.x);
    if(field&&cam+W>WORLD-226)field.sign(ctx,WORLD-150,p.x);
    if(interior)interior.door(ctx,WORLD-150,MAPS[next].name);
-   else drawTravelPortal(WORLD-150,MAPS[next].name,'다음 지역')
+   else drawTravelPortal(WORLD-150,MAPS[next].name,'다음 지역',ruinsArt?.portalHeight)
   }
  }
  function debug(){
