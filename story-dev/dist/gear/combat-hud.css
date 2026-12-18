@@ -1,0 +1,200 @@
+/* Development skin. Leave native field anchors, touch dimensions, row count,
+   buff timers, quest tracking, settings and quick-key remapping in control. */
+#game .status .lc-face{display:none}
+.leaf-parchment #game .status.panel{
+ --lc-light:#ffdc91;
+ box-sizing:border-box;height:auto;border:2px solid #371e10;border-radius:9px;
+ background:linear-gradient(110deg,#254f38f7,#122f2af7 72%),var(--ll-timber);
+ box-shadow:inset 0 0 0 1px #fad687,inset 0 0 0 3px #82431e,inset 0 0 0 4px #c69248,
+  inset 0 0 15px #0c1918,0 2px 0 #2d150b,0 4px 7px #130c0a60;
+ padding:8px 10px;color:#fff6dc;font-variant-numeric:tabular-nums
+}
+.leaf-parchment #game .status .vital-head{
+ display:flex;align-items:center;gap:6px;min-width:0;margin:0 0 4px;padding:0;
+ font:800 13px/1.3 'Malgun Gothic',system-ui,sans-serif;white-space:nowrap
+}
+.leaf-parchment #game .status #hudLevel{
+ color:#ffe29c;font:bold 13px/1.3 Arial,sans-serif;flex:none;
+ padding:0 5px;background:#10291f;border:1px solid #b68b48;border-radius:4px
+}
+.leaf-parchment #game .status #stats,.leaf-parchment #game .status #hudJob{
+ min-width:0;overflow:hidden;text-overflow:ellipsis;color:#fff6dc;white-space:nowrap
+}
+.leaf-parchment #game .status #hudJob{margin-left:auto;color:#d9f0ad;font-size:11px}
+.leaf-parchment #game .status .vital{
+ display:flex;align-items:center;gap:4px;min-width:0;margin:3px 0 0;padding:0
+}
+.leaf-parchment #game .status .vital>b{
+ font:900 11px/1 Arial,sans-serif;flex:0 0 20px;text-align:center;
+ color:var(--lc-light);text-shadow:0 1px #130c07
+}
+.leaf-parchment #game .status .vital-track{
+ position:relative;flex:1 1 auto;min-width:0;height:auto;margin:0;overflow:hidden;
+ border:1px solid #1e120b;border-radius:5px;background:#251c17;
+ box-shadow:0 0 0 1px #b78849,inset 0 2px 3px #0c090766
+}
+.leaf-parchment #game .status .vital-track>i{
+ position:absolute;left:0;top:0;height:100%;max-width:100%;border-radius:0;
+ box-shadow:inset 0 1px #ffffff70,inset -1px 0 #fff7d99c
+}
+.leaf-parchment #game .status #hpBar{background:linear-gradient(#fc9062,#d94e40 35%,#bc302f 65%,#8d2522)}
+.leaf-parchment #game .status #mpBar{background:linear-gradient(#82e4ff,#428bdc 38%,#2461b5 65%,#174581)}
+.leaf-parchment #game .status .vital-track>span{
+ position:relative;inset:auto;display:block;transform:none;margin:0;padding:1px 2px;
+ width:auto;height:auto;color:#fff;font:800 12px/14px 'Malgun Gothic',Arial,sans-serif;
+ text-align:center;white-space:normal;word-break:keep-all;font-variant-numeric:tabular-nums;
+ text-shadow:0 1px 1px #150e15,1px 0 #22121bb3,-1px 0 #22121bb3,0 -1px #24141999
+}
+.leaf-parchment #game .status[data-lc-health="low"] #hpText{background:#b41e224d;color:#ffefb6}
+.leaf-parchment #game .status[data-lc-health="low"] #hpText:before{
+ content:"!";display:inline-block;margin-right:4px;color:#4f130c;background:#ffdb86;
+ padding:0 4px;border-radius:4px;line-height:13px;text-shadow:none
+}
+.leaf-parchment #game .status[data-lc-mana="empty"] #mpText{color:#93d8ff;background:#102f47}
+@media(min-width:901px) and (min-height:541px){
+ .leaf-parchment #game .status.panel{width:clamp(286px,24vw,364px);padding:10px 12px 10px 74px}
+ .leaf-parchment #game .status .lc-face:not([hidden]){
+  display:block;position:absolute;pointer-events:none;left:10px;top:50%;transform:translateY(-50%);
+  width:54px;height:58px;box-sizing:border-box;border-radius:7px;border:1px solid #402613;
+  background:radial-gradient(ellipse at 50% 92%,#ffed95,#bace71 55%,#5d985e);
+  box-shadow:0 0 0 1px #efc375,0 0 0 3px #513020,inset 0 2px 5px #43261894
+ }
+ .leaf-parchment #game .status.panel:has(.lc-face[hidden]){padding-left:12px}
+ .leaf-parchment #game .status .vital-head:after{
+  content:"";width:9px;height:6px;flex:none;background:linear-gradient(145deg,#fbf689,#86b945);
+  transform:rotate(-23deg);border-radius:90% 0 85% 0;box-shadow:0 1px #301f12
+ }
+}
+@media(max-width:600px),(max-height:540px){
+ .leaf-parchment #game .status.panel{padding:6px 7px;border-width:1px}
+ .leaf-parchment #game .status .vital-head{gap:3px;font-size:11px;margin-bottom:2px}
+ .leaf-parchment #game .status #hudLevel{font-size:11px;padding:0 2px}
+ .leaf-parchment #game .status #hudJob{font-size:10px}
+ .leaf-parchment #game .status .vital{gap:3px;margin-top:2px}
+ .leaf-parchment #game .status .vital>b{font-size:10px;flex-basis:16px}
+ .leaf-parchment #game .status .vital-track>span{font-size:10px;line-height:12px;padding:0}
+}
+
+/* Each notch represents one tenth of the full EXP track. */
+.leaf-parchment #game #xpTrack{
+ background:linear-gradient(#1e130f,#473225);border-color:#512e12;border-radius:5px;
+ box-shadow:inset 0 0 0 1px #cd9d50,0 1px 0 #ffe6a078
+}
+.leaf-parchment #game #xpTrack #xpFill{background:linear-gradient(#eef999,#b0dd51 36%,#609934 78%,#49772d)}
+.leaf-parchment #game #xpTrack:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,transparent calc(100% - 1px),#39260d7a 0) 0 100% / 10% 33% repeat-x
+}
+.leaf-parchment #game #xpTrack #xpLabel{
+ color:#fffdec;font-weight:900;font-variant-numeric:tabular-nums;
+ text-shadow:0 1px 1px #24140d,1px 0 #281b0e,-1px 0 #281b0e,0 -1px #281b0e
+}
+.leaf-parchment #game #kingHUD .king-track{
+ border-color:#fad587;border-radius:5px;background:#311b22;box-shadow:0 0 0 2px #441c14
+}
+.leaf-parchment #game #kingHUD #kingHP{background:linear-gradient(#ff906e,#d9473d 45%,#8b1d2f)}
+.leaf-parchment #game #quickBuffs .buff-clock{border-color:#ffda87;box-shadow:0 0 0 1px #42220d}
+.leaf-parchment #game #quickBuffs #ironRoundBadge .loaded{background:linear-gradient(#fff4ad,#f3ab32 64%,#c16825)}
+
+/* The rack floats over the field. Never style the parent of the loot log
+   or move the navigation keys into a new row. */
+.leaf-parchment #game #quickStack #quickRack{
+ --lc-key:clamp(9px,calc(var(--cell,48px)*.24),13px);
+ --lc-digit:clamp(11px,calc(var(--cell,48px)*.31),17px);
+ border-radius:6px;background:var(--ll-timber);
+ box-shadow:0 0 0 1px #653719,0 0 0 2px #d8a453,0 0 0 4px #382010,0 4px 5px #160d086b
+}
+.leaf-parchment #game #quickRack .leaf-navigation{border-color:#c8934e;border-radius:6px;background:var(--ll-timber)}
+.leaf-parchment #game #quickStack #quickRack .slot{
+ position:relative;isolation:isolate;box-sizing:border-box;min-width:0;
+ color:#fff3c7;border-radius:6px;border:1px solid #45240f;
+ background:radial-gradient(at 50% 0,#415640,#1b3129 69%,#15221e);
+ box-shadow:inset 0 0 0 1px #f8d48a,inset 0 0 0 3px #6e421e,0 1px #110a05;
+ text-shadow:0 1px #1c0e09
+}
+.leaf-parchment #game #quickStack #quickRack .slot img:not([hidden]){
+ box-sizing:border-box;object-fit:contain;border-radius:5px;max-width:100%;max-height:100%
+}
+.leaf-parchment #game #quickStack #quickRack .slot kbd,
+.leaf-parchment #game #quickStack #quickRack .slot .slot-rank:not(:empty){
+ position:absolute;inset:auto 1px 1px auto;transform:none;margin:0;padding:0 3px;
+ width:auto;height:auto;box-sizing:border-box;max-width:100%;z-index:3;border-radius:4px;
+ border:1px solid #e1b879;background:#29180ef5;color:#ffedbb;
+ font:800 var(--lc-key)/1.05 Arial,'Malgun Gothic',sans-serif;white-space:nowrap;
+ font-variant-numeric:tabular-nums;letter-spacing:0;text-shadow:none;pointer-events:none
+}
+.leaf-parchment #game #quickStack #quickRack .slot[data-lc-key="long"] kbd{
+ font-size:min(var(--lc-key),clamp(8px,.72vw,11px));letter-spacing:-.025em;padding:0 1px
+}
+.leaf-parchment #game #quickStack #quickRack .slot .slot-rank:not(:empty){
+ inset:1px auto auto 1px;background:#12342bf7;color:#efffbc;border-color:#aaca76
+}
+.leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="empty"]{
+ background:linear-gradient(#2b1d16,#422b1e);border-color:#361b0d;
+ box-shadow:inset 0 0 0 1px #83512d,inset 0 3px 5px #180d08b3
+}
+.leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="empty"] kbd{
+ background:transparent;border-color:transparent;color:#cda678
+}
+.leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="command"]:before{
+ content:attr(data-lc-command);position:absolute;left:0;right:0;top:13%;text-align:center;
+ font:800 var(--lc-key)/1.1 'Malgun Gothic',sans-serif;color:#fbebb8
+}
+.leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="cooldown"] img,
+.leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="depleted"] img{filter:brightness(.55) saturate(.65)}
+.leaf-parchment #game #quickStack #quickRack .slot .slot-state:not(:empty){
+ position:absolute;inset:41% auto auto 50%;transform:translate(-50%,-50%);z-index:2;
+ width:auto;height:auto;margin:0;white-space:nowrap;padding:1px 3px;border:0;border-radius:4px;
+ background:#151817e8;color:#fffbde;font:900 var(--lc-digit)/1.05 Arial,'Malgun Gothic',sans-serif;
+ text-shadow:0 1px #000;font-variant-numeric:tabular-nums;letter-spacing:-.015em;pointer-events:none
+}
+.leaf-parchment #game #quickStack #quickRack .slot[data-lc-wide="yes"] .slot-state,
+.leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="follow"] .slot-state{
+ font-size:var(--lc-key);padding-inline:1px
+}
+.leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="follow"]{
+ box-shadow:inset 0 0 0 2px #ffdd70,0 0 4px #ffbc2a
+}
+.leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="follow"] .slot-state{
+ color:#ffec9c;background:#392107f5
+}
+.leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="depleted"] .slot-rank{
+ background:#771a17;border-color:#f79977;color:white
+}
+.leaf-parchment #game #quickStack #quickRack .slot.locked{background:#372e29;box-shadow:inset 0 0 0 1px #835b3a}
+.leaf-parchment #game #quickStack #quickRack .slot.locked img{filter:grayscale(1) brightness(.58)}
+.leaf-parchment #game #quickStack #quickRack .slot.locked .slot-state:not(:empty){
+ width:12px;height:9px;padding:0;top:48%;font-size:0;background:#dfc59b;
+ border:1px solid #251608;border-radius:2px;box-shadow:0 1px 2px #160c07
+}
+.leaf-parchment #game #quickStack #quickRack .slot.locked .slot-state:before{
+ content:"";position:absolute;top:-7px;left:1px;width:8px;height:6px;box-sizing:border-box;
+ border:2px solid #dfc59b;border-bottom:0;border-radius:5px 5px 0 0
+}
+.leaf-parchment #game #quickStack #quickRack .slot.locked .slot-state:after{
+ content:"";position:absolute;top:2px;left:4px;width:2px;height:4px;background:#4e341f
+}
+.leaf-parchment #game #quickStack #quickRack .slot:focus-visible{
+ outline:2px solid #fff2ab;outline-offset:1px
+}
+@media(max-width:900px),(max-height:540px){
+ .leaf-parchment #game #quickStack #quickRack{--lc-key:10px;--lc-digit:12px;background:none;box-shadow:none}
+ .leaf-parchment #game #quickStack #quickRack .slot kbd{padding-inline:1px}
+ .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="empty"]{background:#291a13cc}
+ .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="cooldown"] .slot-state,
+ .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="follow"] .slot-state{top:38%}
+}
+.leaf-parchment #game #quickStack #quickRack .slot[data-lc-tally="yes"] .slot-state:not(:empty){
+ top:50%;font-size:clamp(9px,calc(var(--cell,42px)*.26),12px);padding:0 1px
+}
+/* At 33px the count, timer and key each have a line. Keep the badges
+   inside the frame without shrinking the touch target. */
+@media(max-width:900px),(max-height:540px){
+ .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="cooldown"] kbd,
+ .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="follow"] kbd,
+ .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="cooldown"] .slot-rank:not(:empty),
+ .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="follow"] .slot-rank:not(:empty){
+  font-size:clamp(8px,calc(var(--cell,38px)*.25),10px);line-height:1;
+  padding:0 1px;border-width:0;box-shadow:0 0 0 1px #ba9559
+ }
+}
