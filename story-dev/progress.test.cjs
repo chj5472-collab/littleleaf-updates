@@ -22,8 +22,10 @@ test('debug mobs cannot consume the final story spawn',()=>{
  assert.equal(c.mobs.filter(m=>m.source==='story'&&m.alive).length,5);
  assert.equal(c.p.story.count,0);
 });
-test('24 quests with reloads, one reward per quest, no replay or forced grants',()=>{
+test('27 quests with reloads, one reward per quest, no replay or forced grants',()=>{
  const c=game(),s=c.s;s.jump('dream');let coins=0;
+ c.xpToNextLevel=l=>50*l;
+ c.gainXP=n=>{c.xp+=n;c.p.xp+=n;if(c.p.xp>=50*c.p.level)c.p.xp-=50*c.p.level++};
  for(const q of s.stages){
   assert.equal(s.current().id,q.id);c.loadMap(s.ids[q.place]);s.accept(true);c.reload();
   if(q.id==='farm')s.practice('farm');
@@ -38,10 +40,15 @@ test('24 quests with reloads, one reward per quest, no replay or forced grants',
    assert.equal(c.p.story.count,i+1,q.id);
    if(i===0)c.reload();
   }
-  s.complete();c.reload();coins+=5*q.lv;assert.equal(c.p.coins,coins);assert(c.p.story.history[q.id]);
+  s.complete();c.reload();
+  for(let i=0;c.p.story.status==='training';i++){
+   assert(i<200);const m=c.mobs[0];m.alive=false;s.killed(m,'basic');
+   if(i===0)c.reload();
+  }
+  coins+=5*q.lv;assert.equal(c.p.coins,coins);assert(c.p.story.history[q.id]);
  }
- assert.equal(s.stages.length,24);assert.equal(s.exit(),c.JOB_GATE);assert.equal(c.xp,909);assert.equal(c.p.gear.inventory.length,1);assert(c.p.gear.claimed['story.knife']);
- s.jump('dream');s.accept();s.complete();assert.equal(c.p.coins,coins);assert.equal(c.xp,909);
+ assert.equal(s.stages.length,27);assert.equal(c.p.level,10);assert.equal(s.exit(),c.JOB_GATE);assert.equal(c.xp,2252);assert.equal(c.p.gear.inventory.length,1);assert(c.p.gear.claimed['story.knife']);
+ s.jump('dream');s.accept();s.complete();assert.equal(c.p.coins,coins);assert.equal(c.xp,2252);
  const fresh=game();fresh.s.jump('knife');fresh.s.complete(true);assert.equal(fresh.p.coins,0);assert(!fresh.p.story.history.knife);assert.equal(fresh.p.gear,undefined);
 });
 
@@ -110,7 +117,7 @@ test('crystal reveal survives reload, skips safely and cannot pay twice',async()
     return new Promise(resolve=>result=resolve);
    }},StoryDialogue:{open(q,mode,done){assert.equal(mode,'report');report=done}}});
   const fx=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/crystal.js','utf8')+';StoryCrystal',c);
-  s.jump('boss');s.accept();s.killed(c.mobs[0],'basic');c.reload();
+  s.jump('boss');c.p.level=10;s.accept();s.killed(c.mobs[0],'basic');c.reload();
   assert.equal(c.p.story.crystalX,725);
   c.action={};fx.aftermath();assert.equal(plays,0);c.action=null;
   fx.aftermath();fx.aftermath();assert.equal(plays,1);assert.equal(sounds,1);
@@ -122,7 +129,7 @@ test('crystal reveal survives reload, skips safely and cannot pay twice',async()
   }
   assert.equal(c.p.story.crystalX,undefined);assert.equal(typeof report,'function');
   c.reload();fx.aftermath();assert.equal(plays,1);report();assert.equal(c.p.coins,0);
-  s.converse();report();report();assert.equal(c.p.coins,45);assert.equal(c.xp,51);
+  s.converse();report();report();assert.equal(c.p.coins,45);assert.equal(c.xp,0);
   assert.equal(s.current().id,'gate');assert.equal(s.exit(),s.ids.camp);
  }
 });
@@ -139,7 +146,7 @@ test('completed camp links to the crossroads and the original mentor rooms acros
  }
  s.jump('gate');assert(!s.finished());assert(!s.routeBoard(c.MAPS[c.JOB_GATE]));
  s.accept();s.complete();const receipt=JSON.stringify(c.p.story.history);
- assert(s.finished());s.board();assert.equal(ui.questProgress.value,24);assert.equal(s.exit(),c.JOB_GATE);
+ assert(s.finished());s.board();assert.equal(ui.questProgress.value,27);assert.equal(s.exit(),c.JOB_GATE);
  c.loadMap(c.JOB_GATE);c.reload();assert.equal(c.p.map,c.JOB_GATE);
  assert(s.routeBoard(c.MAPS[c.p.map]));assert.match(ui.questText.textContent,/S/);
  for(const job of Object.keys(c.ROUTES)){
@@ -266,4 +273,16 @@ test('all seven live species and quest routes pay the configured drops on a winn
   c.reload();assert.equal(c.p.gear.inventory[i].itemId,expected[i]);
  }
  assert.equal(c.p.coins,28);assert.equal(c.p.gear.collection.length,7);
+});
+
+test('Leon hunts retain XP across restarts and honor already completed legacy objectives',()=>{
+ const c=game(),s=c.s;s.jump('patrol');s.accept(true);
+ const kill=()=>{const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic')};
+ kill();assert.equal(c.xp,2);c.reload();s.restart();s.accept(true);kill();assert.equal(c.xp,2);
+ kill();assert.equal(c.xp,4);
+ for(const [id,count,total] of [['hunt',15,50],['test',3,70],['hunt',12,12]]){
+  s.jump(id);Object.assign(c.p.story,{status:'active',count});delete c.p.story.leonVersion;
+  c.reload();assert.equal(c.p.story.count,total);
+ }
+ s.jump('gate');c.p.level=9;c.reload();assert.equal(c.p.story.status,'training');assert.equal(c.p.story.afterTraining,'gate');
 });

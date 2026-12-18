@@ -58,10 +58,10 @@
   el('return').disabled=!s.current();
   el('scene').disabled=!s.here();el('guide').textContent='조작 안내 '+(StoryTutorial.enabled()?'끄기':'켜기');
   const q=s.current(),a=p.story;
-  el('retry').disabled=!q||!!p.job||a.status==='done';
+  el('retry').disabled=!q||!!p.job||a.status==='done'||a.status==='training';
   el('rewards').disabled=!q;
   el('progress').textContent=q?[(s.stages.indexOf(q)+1)+' / '+s.stages.length,q.id,
-   ({ready:'수락 전',active:a.count>=q.total?'완료 가능':'진행 중',done:'완료'})[a.status],
+   ({ready:'수락 전',training:a.status==='training'?s.trainingHint():'',active:a.count>=q.total?'완료 가능':'진행 중',done:'완료'})[a.status],
    q.total?a.count+' / '+q.total:'','지급 '+Object.keys(a.history??{}).length+'건'].filter(Boolean).join(' · '):'';
   const mob=mobs.find(m=>m.alive&&m.storyMob&&m.source==='story');
   const combat=el('combat');

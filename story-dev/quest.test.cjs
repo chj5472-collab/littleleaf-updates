@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function setup(){
- const world=vm.createContext({p:{level:1,xp:0,coins:17},MAPS:[],mobs:[],GROUND:574,
-  ElinaYard:{id:'homeYard',scene:['homeYard','앞뜰',0,2172]},ElinaHome:{},StoryField:{shopFor(){},monsters:{}},
+ const world=vm.createContext({p:{level:1,xp:0,coins:17},MAPS:[],WORLD:2000,spawn:x=>({x,alive:true}),mobs:[],GROUND:574,
+  ElinaYard:{id:'homeYard',scene:['homeYard','앞뜰',0,2172]},ElinaHome:{},StoryField:{shopFor(){},monsterId(){},monsters:{}},
   StoryRewards:{show(){}},keyName:x=>x,bindings:{talk:'Space'},save(){},hud(){},msg(){},maxHP:()=>90,maxMP:()=>80,
   xpToNextLevel:l=>l*50});
  world.gainXP=x=>{const p=world.p;p.xp+=x;if(p.xp>=p.level*50)p.xp-=p.level++*50};
@@ -18,9 +18,25 @@ test('quest XP reaches each milestone and receipts survive a save round trip',()
  p.story={id:'dream',items:[]};
  let coins=p.coins;
  for(const q of s.stages){
-  assert.equal(p.level,q.lv);assert.equal(p.story.id,q.id);
+  assert.ok(p.level>=q.lv);assert.equal(p.story.id,q.id);
   p.map=s.ids[q.place];p.story.status='active';p.story.count=q.total;
+  const rate={patrol:2,drill:4,hunt:4,watch:4,test:4}[q.id];
+  if(rate)world.gainXP(rate*q.total);
+  const before=p.level;
   s.complete();coins+=5*q.lv;
+  if(q.lv>=5)assert.equal(p.level,before);
+  if(rate){
+   assert.equal(p.story.history[q.id].xp,15*q.lv);
+   assert.equal(p.story.status,'training');
+   if(q.id==='patrol')assert.equal(p.xp,218);
+   s.complete();
+   let extra=0;
+   while(p.story.status==='training'){
+    assert(++extra<200);
+    const m=world.mobs[0];m.alive=false;s.killed(m,'basic');
+   }
+   assert.equal(extra,[16,13,11,10,9][q.lv-5]);
+  }
   assert.equal(p.coins,coins);
   p.story=JSON.parse(JSON.stringify(p.story));
   assert.ok(p.story.history[q.id]);

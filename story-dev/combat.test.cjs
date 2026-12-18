@@ -8,7 +8,7 @@ function setup(grade){
  const c=vm.createContext({p:{level:1,coins:0,x:450,y:574,skills:{rock:1,punch:1}},
   activeCharacterSlot:0,MAPS:[],mobs:[],GROUND:574,WORLD:2000,ElinaHome:{},
   statValue:()=>0,mainStat:()=>null,equippedWeapon:()=>null,fighterConditioning:()=>0,
-  attackPowerMultiplier:()=>1,maxMP:()=>100,save(){},hud(){},msg(){}});
+  attackPowerMultiplier:()=>1,maxMP:()=>100,gainXP(){},save(){},hud(){},msg(){}});
  c.window=c;
  const run=src=>vm.runInContext(src,c);
  run([jobs.match(/function trainingStats\(\)\{[^]*?\n\}/)[0],line(game,'spawn'),line(jobs,'basicPower'),line(game,'damage')].join('\n'));

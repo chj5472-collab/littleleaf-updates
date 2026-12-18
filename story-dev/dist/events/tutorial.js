@@ -42,7 +42,7 @@ const StoryTutorial=(()=>{
   const step=Story.lesson?.();
   if(step)return [...step,null,null];
   const progress=a.count+' / '+q.total;
-  if(a.status==='ready'||a.count>=q.total){
+  if(a.status!=='training'&&(a.status==='ready'||a.count>=q.total)){
    const near=Math.abs(p.x-marker)<=134;
    const who=q.npc,particle=(who.charCodeAt(who.length-1)-0xac00)%28?'과':'와';
    return [near?'talk':marker>p.x?'right':'left',near?
@@ -59,6 +59,7 @@ const StoryTutorial=(()=>{
    let target;
    for(const m of mobs)if(m.storyMob&&m.source==='story'&&m.alive&&(!target||Math.abs(m.x-p.x)<Math.abs(target.x-p.x)))target=m;
    if(!target)return;
+   if(a.status==='training')return ['basic',Story.trainingHint(),target.x,target.y-138];
    const rock=q.goal==='돌';
    return [rock?'rock':'basic',rock?'돌 던지기로 처치':'기본 공격으로 사냥',target.x,target.y-138,progress]
   }

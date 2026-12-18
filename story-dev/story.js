@@ -21,17 +21,22 @@ const Story=(()=>{
  ['ash','ruins',4,'검게 물든 잎새','모험가','꿈에 나온 잎과 모양이 같아. 이걸 남긴 녀석들을 반드시 찾아내겠어.','검은 잎',1],
  ['rage','wind',5,'끝없는 분노','모험가','내가 조금만 더 강했더라면…','처치',10],
  ['rescue','wind',5,'수상한 이방인','레온','무작정 검만 휘둘러서야 되겠나? 잠깐, 그 검은 잎은 어디서 났지?'],
+ ['patrol','wind',5,'레온의 첫 수련','레온','풀방울 30마리를 잡아 보자. 서두르지 말고 한 마리씩.','처치',30],
  ['stat','training',5,'힘만으로는 부족하다','레온','능력치 창부터 살펴봐라. 실제 투자는 전직 후 11레벨부터다.','능력치 확인',1],
  ['gear','training',6,'무기를 다루는 법','레온','장비를 비교하는 법부터 배워 보자.','무기 비교',1],
  ['skill','training',6,'싸움에도 기술이 필요하다','레온','돌을 던져 한 녀석을 쓰러뜨려 봐라.','돌',1],
+ ['drill','training',6,'흔들리지 않는 자세','레온','이번에는 풀방울 40마리다. 공격 방법은 네가 골라라.','처치',40],
  ['avoid','training',7,'살아남는 자가 강한 자다','레온','공격이 닿기 전에 발판 위로 뛰어올라라.','깃발',1],
- ['hunt','mushroom',7,'진정한 실전','레온','버섯방울 열다섯 마리다. 지켜보겠다.','처치',15],
+ ['hunt','mushroom',7,'진정한 실전','레온','버섯방울 50마리다. 지켜보겠다.','처치',50],
  ['paths','camp',8,'세상에는 수많은 길이 있다','레온','전사, 마법사, 궁수, 격투가… 벚꽃 포탈 너머에도 다른 길이 있지.'],
  ['try','trial',8,'너에게 어울리는 길','레온','어느 길이 네게 맞을지 천천히 생각해 봐라.'],
- ['test','crystal',9,'마지막 시험','레온','수정방울을 따돌리고 동굴 안으로 들어가자.','처치',3],
+ ['watch','mushroom',8,'야영지로 이어지는 길','레온','버섯방울 60마리를 잡고 야영지로 가는 길을 지켜 다오.','처치',60],
+ ['test','crystal',9,'마지막 시험','레온','수정방울 70마리를 잡고 동굴 안으로 들어가자.','처치',70],
  ['boss','cave',9,'타락한 수정방울','레온','저 기운… 검은 잎새다. 녀석을 쓰러뜨려라!','처치',1],
  ['gate','camp',10,'새로운 시작','레온','이제 전직할 수 있다. 포탈 앞에서 갈림길로 가거라. 언젠가 다시 지키고 싶은 것이 생길 테니까.']
  ].map(([id,place,lv,title,npc,line,goal='',total=0])=>({id,place,lv,title,npc,line,goal,total}));
+ // XP from ordinary kills is independent of the one-time report.
+ const trainingXP={patrol:2,drill:4,hunt:4,watch:4,test:4};
  const ids={},get=()=>p.story,here=()=>!!MAPS[p.map]?.storyId,current=()=>stages.find(q=>q.id===get()?.id);
  const locations=()=>MAPS[p.map].storyId;
  const match=()=>here()&&current()?.place===locations();
@@ -43,10 +48,10 @@ const Story=(()=>{
  };
  const hunts=new Map(stages.filter(q=>encounters[q.id]).map(q=>[q.place,q]));
  function tuneMob(m,boss){
-  const q=hunts.get(locations());
+  const q=match()&&current().id==='watch'?current():hunts.get(locations());
   // The ordinary debug slime in the boss room must not inherit boss stats.
   if(!q||boss!==(q.id==='boss'))return;
-  const {hp,touch}=encounters[q.id];
+  const {hp,touch}=q.id==='watch'?{hp:80,touch:7}:encounters[q.id];
   Object.assign(m,{level:q.lv,hp,maxHP:hp,touch,xp:0});
  }
  // Append the yard after all numbered areas so existing saves keep their indices.
@@ -67,10 +72,21 @@ const Story=(()=>{
  });
  let npcX=null,showNpc=true;
  const shopAt=(x=p.x,y=p.y)=>StoryField.shopAt(MAPS[p.map]?.shop,x,y);
- const state=(q,items=[])=>({version:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},paidKills:p.story?.paidKills??{}});
+ const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
+ function checkGate(){
+  const a=get();
+  if(a.id!=='gate'||a.status==='done'||p.job||p.level>=10)return;
+  // Older saves may already be inside the boss room with an incomplete XP bar.
+  const q=stages.find(t=>t.id==='test');
+  p.story={...a,id:q.id,count:q.total,status:'training',afterTraining:'gate'};
+ }
  function restore(){
   if(!get())return;
   if(!current())p.story=state(stages[0]);
+  const a=get();
+  // Keep the report available for old saves that had already met the old target.
+  if(a.status==='active'&&!a.leonVersion&&((a.id==='hunt'&&a.count===15)||(a.id==='test'&&a.count===3)))a.count=current().total;
+  a.leonVersion=1;checkGate();
   if(ids[get().place]!==undefined)p.map=ids[get().place];
  }
  let newDream=false;
@@ -120,9 +136,28 @@ const Story=(()=>{
   if(boss)m.storyBoss=true;
   mobs.push(m)
  }
+ function trainingHint(){
+  const q=current();
+  return '자유 사냥 · Lv.'+(q.lv+1)+'까지  '+(p.xp||0)+' / '+xpToNextLevel(p.level)+' EXP';
+ }
+ function finishTraining(){
+  const a=get(),q=current();
+  if(a?.status!=='training'||p.level<=q.lv)return false;
+  const next=stages.find(t=>t.id===a.afterTraining);
+  if(!next)return false;
+  p.story={...state(next,a.items),history:a.history,place:a.place,loss:a.loss};
+  mobs=mobs.filter(m=>!m.storyMob);
+  save();hud();hint('수련 완료 · '+instruction());
+  return true;
+ }
  function populate(){
   const q=current(),a=get();mobs=mobs.filter(m=>!m.storyMob);
-  if(!match()||a.status!=='active')return;
+  if(!match())return;
+  if(a.status==='training'){
+   if(!finishTraining())for(let i=0;i<5;i++)summon(725+i*207,false,'story');
+   return;
+  }
+  if(a.status!=='active')return;
   if(['처치','돌'].includes(q.goal)){
    for(let i=0;i<Math.min(5,q.total-a.count);i++)summon(725+i*207,q.id==='boss','story');
   }
@@ -162,6 +197,11 @@ const Story=(()=>{
  // Split each level's XP budget across its quests, including integer remainders.
  function reward(q=current()){
   if(!q)return null;
+  if(q.lv>=5){
+   const xp=trainingXP[q.id]?Math.round(xpToNextLevel(q.lv)*.30):
+    q.id==='rage'?Math.floor(xpToNextLevel(5)/3):0;
+   return {xp,coins:5*q.lv,item:null};
+  }
   const group=stages.filter(t=>t.lv===q.lv),i=group.indexOf(q);
   const portion=n=>Math.floor(xpToNextLevel(q.lv)*n/group.length);
   return {xp:q.id==='gate'?0:portion(i+1)-portion(i),coins:5*q.lv,
@@ -174,6 +214,15 @@ const Story=(()=>{
   const grant=!force&&!history[q.id]?reward(q):null;
   if(grant)history[q.id]={xp:grant.xp,coins:grant.coins};
   if(q.goal==='별꽃'||q.goal==='검은 잎')a.items=[...new Set([...a.items,q.goal])];
+  // Report immediately. Only actual combat can fill the remaining XP bar.
+  if(!force&&next&&trainingXP[q.id]&&p.level<=q.lv&&grant){
+   Object.assign(a,{status:'training',afterTraining:next.id,history});
+   p.coins=(p.coins??0)+grant.coins;
+   gainXP(grant.xp);
+   if(!finishTraining()){populate();save();hud();hint(trainingHint())}
+   StoryRewards.show(q,grant);
+   return;
+  }
   const from=marker();
   if(next)p.story={...state(next,a.items),place:locations(),history};
   else {a.status='done';a.history=history}
@@ -184,21 +233,22 @@ const Story=(()=>{
   }
   if(p.story.actorCue)Object.assign(p.story,{actorPlace:locations(),actorPlayerX:p.x});
   if(a.loss||q.id==='farewell')p.story.loss=true;
+  if(!force&&next?.id==='gate')checkGate();
   mobs=mobs.filter(m=>!m.storyMob);
   // gainXP saves, so advance the quest and post the coin receipt first.
   if(grant){
    p.coins=(p.coins??0)+grant.coins;
    if(grant.xp)gainXP(grant.xp);
   }
-  // Older saves, stage jumps and forced progression may lack previous XP.
-  if(next&&p.level<next.lv){p.level=next.lv;p.xp=0;p.hp=maxHP();p.mp=maxMP()}
+  // Only the opening tutorial may repair a missing pre-Leon milestone.
+  if(q.lv<5&&next&&p.level<next.lv){p.level=next.lv;p.xp=0;p.hp=maxHP();p.mp=maxMP()}
   save();hud();
   if(grant){if(!['flower','alarm','farewell','ash','rage'].includes(q.id))StoryRewards.show(q,grant)}
   else hint(force?'강제 완료 · 보상 없음':'이미 받은 보상입니다.')
  }
  function restart(){
   const a=get(),q=current();
-  if(!q||p.job||a.status==='done')return;
+  if(!q||p.job||a.status==='done'||a.status==='training')return;
   const yard=!!a.prologue&&q.id==='dream';
   p.story={...state(q,a.items),knifeUid:a.knifeUid,history:a.history??{},loss:!!a.loss};
   loadMap(yard?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
@@ -230,23 +280,34 @@ const Story=(()=>{
   if(!match()||a.status!=='active'||a.count>=q.total||lesson()||['처치','돌','물약'].includes(q.goal))return null;
   return ['깃발','열매'].includes(q.goal)?[758,457]:[690+a.count*177,GROUND]
  }
- function progress(){
+ function progress(xp=0){
   if(!match()||get().status!=='active'||get().count>=current().total)return;
-  get().count++;save();hud();if(get().count===current().total&&!Number.isFinite(get().crystalX))hint(soloLabel()||'목표 달성 · '+current().npc+'에게 돌아가세요.')
+  get().count++;if(xp)gainXP(xp);else save();hud();if(get().count===current().total&&!Number.isFinite(get().crystalX))hint(soloLabel()||'목표 달성 · '+current().npc+'에게 돌아가세요.')
  }
  function killed(m,kind){
-  if(!match()||!m.storyMob||m.source==='debug'||get().status!=='active')return;
-  const q=current();
-  if(!mobs.includes(m))return;
+  if(!match()||!m.storyMob||m.source!=='story'||!mobs.includes(m))return;
+  const q=current(),a=get(),rate=trainingXP[q.id];
+  if(a.status==='training'&&rate){
+   if(m.alive!==false||finishTraining())return;
+   mobs=mobs.filter(x=>x!==m);
+   gainXP(rate);
+   if(!finishTraining()){
+    summon(p.x<WORLD/2?WORLD-300:640,false,'story');hud();
+   }
+   return;
+  }
+  if(a.status!=='active'||(rate&&m.alive!==false))return;
   if(q.id==='boss'&&m.storyBoss&&m.source==='story'&&get().count===0)get().crystalX=m.x;
   if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'&&p.skills.rock)){
    const loot=StoryLedger.defeat(p,activeCharacterSlot,m,q,kind);
-   progress();
+   const xp=rate&&!a.history?.[q.id]&&a.count<q.total&&a.count>=(a.xpKills?.[q.id]??0)?rate:0;
+   if(xp)(a.xpKills??={})[q.id]=a.count+1;
+   progress(xp);
    if(loot){
     const item=loot.item,index=item?window.LeafEquipment.itemIds.indexOf(item.itemId):-1;
     const parts=window.PrologueParts;
     const name=(index<7?parts?.slots[index]:parts?.campSlots[index-7])?.name??'장비';
-    hint('+'+loot.coins+' 코인'+(item?' · '+name+(item.pending?' 수령 대기':' 획득'):'')+
+    hint((xp?'EXP +'+xp+' · ':'')+'+'+loot.coins+' 코인'+(item?' · '+name+(item.pending?' 수령 대기':' 획득'):'')+
      (get().count===q.total?' · 목표 달성':''));
    }
   }
@@ -271,6 +332,7 @@ const Story=(()=>{
  function converse(replay=false){
   const a=get(),q=current();
   if(!match()||a.status==='done')return;
+  if(!replay&&a.status==='training')return hint(trainingHint());
   const mode=replay?'replay':a.status==='ready'?'offer':a.count>=q.total?'report':'guide';
   StoryDialogue.open(q,mode,()=>{
    if(replay||get()!==a||!match())return;
@@ -289,12 +351,13 @@ const Story=(()=>{
   if(StoryPrologue.outside())return '엘리나의 집에 들어가기';
   if(MAPS[p.map]?.yard)return '목적지 · '+MAPS[ids[ElinaYard.door.to]].name;
   if(a.status==='done'||!match())return '목적지 · '+(MAPS[exit()]?.name||'갈림길');
+  if(a.status==='training')return trainingHint();
   const step=lesson();if(step)return (keyName(bindings[step[0]])||'메뉴')+' · '+step[1];
   const talkKey=keyName(bindings.talk)||'대화';
   if((a.status==='ready'||a.count>=q.total)&&soloLabel())return soloLabel()+' · '+talkKey;
   if(a.status==='ready'||a.count>=q.total)return q.npc+' · '+talkKey+(a.status==='ready'?' 대화':' 완료');
   const k={처치:'basic',돌:'rock',물약:'potion'}[q.goal]||'talk';
-  const goal=q.id==='grass'?'기본 공격으로 처치':q.goal==='돌'?'돌 던지기로 처치':q.goal;
+  const goal=trainingXP[q.id]?(q.place==='mushroom'?'버섯방울':q.place==='crystal'?'수정방울':'풀방울')+' 처치':q.id==='grass'?'기본 공격으로 처치':q.goal==='돌'?'돌 던지기로 처치':q.goal;
   return goal+' · '+(keyName(bindings[k])||'퀵슬롯')+'  '+a.count+' / '+q.total
  }
  function finished(){return get()?.id==='gate'&&get().status==='done'}
@@ -328,10 +391,10 @@ const Story=(()=>{
  function board(){
   const b=$('questPanel'),q=current();b.hidden=!q;if(!q)return;
   if(b.dataset.ready!=='story'){b.open=true;b.dataset.ready='story'}
-  $('questTitle').textContent=q.title;$('count').textContent=get().status==='done'?'완료':(stages.indexOf(q)+1)+' / '+stages.length;
+  $('questTitle').textContent=get().status==='training'?'레온의 자유 수련':q.title;$('count').textContent=get().status==='done'?'완료':(stages.indexOf(q)+1)+' / '+stages.length;
   $('questText').textContent=instruction();
   $('questProgress').max=stages.length;
-  $('questProgress').value=finished()?stages.length:stages.indexOf(q)
+  $('questProgress').value=finished()?stages.length:stages.indexOf(q)+Number(get().status==='training')
  }
  function scenery(){
   if(MAPS[p.map].yard)return ElinaYard.garden(ctx,performance.now()*.001,p,Math.floor(cam/2)*2);
@@ -395,7 +458,7 @@ const Story=(()=>{
    if(!StoryDialogue.active()&&!StoryEvents.active()){
    ctx.save();
    ctx.translate(0,-Math.round(122*((interior?.actorScale??1)-1)));
-   const mark=get().status==='ready'?'!':'?';
+   const mark=get().status==='training'?'…':get().status==='ready'?'!':'?';
    if(interior){
     ctx.save();ctx.font='600 34px system-ui';ctx.textAlign='center';
     ctx.strokeStyle='#573411';ctx.lineWidth=4;ctx.strokeText(mark,x,GROUND-178);ctx.restore()
@@ -447,7 +510,7 @@ const Story=(()=>{
   restoreCharacterQuickbar();loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
  return {finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
-  soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
+  trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
   replay(){converse(true)},paused:false,lines:false,god:false}

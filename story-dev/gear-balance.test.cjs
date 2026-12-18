@@ -20,7 +20,7 @@ test('first camp budget excludes camp quests and separates hypothetical drops',t
  const s=lab.make({player:{coins:q},capacity:14});
  const general=sum(s.prices.slice(0,7)),others=general-s.prices[0],advanced=sum(s.prices.slice(7));
  t.diagnostic(JSON.stringify({q,all:earned(story.stages),gain,general,advanced,after:q-others-advanced,proposed:q-others-sum(suggested)}));
- assert.equal(q,355);assert.equal(advanced,108);assert.equal(others,42);
+ assert.equal(q,410);assert.equal(advanced,108);assert.equal(others,42);
  assert(s.open('duncan'));assert(!s.purchase(7));for(let i=0;i<7;i++)assert(s.purchase(i));
  s.close();assert(s.open('camp'));for(let i=7;i<14;i++)assert(s.purchase(i));
  assert.equal(s.model.p.coins,q-general-advanced);assert.equal(s.gear.collection.length,14);

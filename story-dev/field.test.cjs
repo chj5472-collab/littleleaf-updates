@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 
 function field(){
  const world=vm.createContext({MAPS:[],GROUND:574,WORLD:2000,p:{skills:{rock:1},x:220,y:574},
-  spawn:x=>({x,alive:true}),mobs:[],ElinaHome:{},maxMP:()=>100,save(){},hud(){},msg(){}});
+  spawn:x=>({x,alive:true}),mobs:[],ElinaHome:{},maxMP:()=>100,gainXP(){},save(){},hud(){},msg(){}});
  world.window=world;world.activeCharacterSlot=0;
  for(const file of ['dist/gear/model.js','dist/gear/ledger.js','dist/maps/story-field.js','dist/maps/elina-yard.js','story.js'])
   vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),world,{filename:file});
@@ -43,7 +43,7 @@ test('only the two counters resolve, clear of quest speakers and portals',()=>{
 });
 test('each hunt uses a stable species, including reinforcements and the boss',()=>{
  const {story,world,enter}=field();
- const expected={grass:'grass_slime',stone:'grass_slime',rage:'grass_slime',skill:'grass_slime',
+ const expected={grass:'grass_slime',stone:'grass_slime',rage:'grass_slime',patrol:'grass_slime',drill:'grass_slime',watch:'mushroom_slime',skill:'grass_slime',
   hunt:'mushroom_slime',test:'crystal_slime',boss:'corrupted_crystal_slime'};
  for(const q of story.stages.filter(q=>['돌','처치'].includes(q.goal))){
   enter(q.place,q.id);story.accept(true);
@@ -71,7 +71,7 @@ test('homeYard is a separate flat map and the real entrance follows the prologue
  const {world,story,enter}=field();
  const {spawn,door,tree,rest,width}=world.MAPS[story.ids.homeYard].yard;
  assert.equal(story.ids.homeYard,story.ids.cave+1);
- assert.equal(story.stages.length,24);
+ assert.equal(story.stages.length,27);
  assert.equal(story.stages.find(s=>s.id==='dream').place,'home');
  assert.equal(world.MAPS[story.ids.homeYard].platforms.length,0);
  assert.ok(tree.x<spawn.x&&rest.left<=spawn.x-110&&rest.right>=spawn.x+110);
