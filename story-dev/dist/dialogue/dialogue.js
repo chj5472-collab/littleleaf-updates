@@ -9,14 +9,14 @@ const StoryDialogue=(()=>{
   <div class="ld-portrait"></div>
   <div class="ld-nameplate"><b id="ld-name"></b></div>
   <p id="ld-line"></p>
-  <div class="ld-history"><button type="button" aria-label="이전 대사" title="이전 대사 (Backspace)">‹ 이전</button><small></small></div>
+  <div class="ld-history"><button type="button" aria-label="이전 대사" title="이전 대사 (Backspace)">‹ 이전</button></div>
   <button type="button" class="ld-next"><kbd>Space</kbd><span>다음</span><i></i></button>
   <div class="ld-choices" hidden><button type="button">수락</button><button type="button">나중에</button></div>
  </section><aside class="ld-brief" hidden><strong></strong><span></span></aside>`;
  document.body.append(box);
  const find=s=>box.querySelector(s),card=find('.ld-card'),portrait=find('.ld-portrait'),name=find('#ld-name'),line=find('#ld-line'),next=find('.ld-next'),choices=find('.ld-choices');
  const buttons=[...choices.children];
- const historyBar=find('.ld-history'),prev=historyBar.querySelector('button'),page=historyBar.querySelector('small'),summary=find('.ld-brief');
+ const historyBar=find('.ld-history'),prev=historyBar.querySelector('button'),summary=find('.ld-brief');
  const villagers=['베론','루미','로빈','미아','던컨','레온'];
  const story={
   dream:[
@@ -290,7 +290,6 @@ const StoryDialogue=(()=>{
   summary.hidden=true;
   historyBar.hidden=job.lines.length<2;
   prev.disabled=!index;
-  page.textContent=(index+1)+' / '+job.lines.length;
   const entry=job.lines[index],phrase=typeof entry==='string'?entry:entry.line;
   const speaker=entry.speaker??(phrase.startsWith('~')?'엘리나':job.q.npc);
   const hero=phrase.startsWith('@')||speaker==='모험가';

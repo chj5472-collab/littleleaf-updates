@@ -59,10 +59,15 @@
 .leaf-parchment #menuBackdrop .skill-overview :is(span,b){color:#3c321c}
 .leaf-parchment #menuBackdrop .equip-tile.equipped,.leaf-parchment #menuBackdrop .primary-stat{border-color:#568052;background:#e8f1ce}
 .leaf-parchment #menuBackdrop .paper-doll{background:radial-gradient(ellipse at center,#fff8da,#ecd39e);border-color:#ad7945}
-.leaf-parchment .status.panel,.leaf-parchment .topnav .navbutton{
+.leaf-parchment .status.panel{
  background:var(--ll-timber);color:#fff2ca;border-color:#462711;box-shadow:var(--ll-gold);text-shadow:0 2px #311608
 }
-.leaf-parchment .status.panel :is(.vital-head,.vital-head>*,.vital>b),.leaf-parchment .topnav kbd{color:#ffedb6}
+.leaf-parchment .status.panel :is(.vital-head,.vital-head>*,.vital>b){color:#ffedb6}
+/* Pale menu keys should not inherit the dark status panel's offset lettering. */
+.leaf-parchment #game .topnav .navbutton,
+.leaf-parchment #game .topnav .navbutton kbd{
+ text-shadow:none!important;-webkit-text-stroke:0;
+}
 .leaf-parchment .status .vital-track{background:#241c18;border-color:#d4a460}
 .leaf-parchment #hpBar{background:linear-gradient(#ff9172,#cb3732 64%,#902622)}
 .leaf-parchment #mpBar{background:linear-gradient(#77ccff,#367dcc 64%,#244391)}
