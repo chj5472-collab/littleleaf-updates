@@ -49,7 +49,17 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip}){
   changed({player,slot,kind,uid:result.uid??uid,shop});
   return true;
  }
- const detach=ui.bind({player,slot,price,open,close,perform});
+ function forge(root,visiting){
+  const current=()=>valid()&&shop==='duncan'&&visiting();
+  if(!current())return null;
+  return window.LeafForgeScreen.mount(root,{
+   current,capacity:model.capacity,
+   start:()=>window.LeafForge.session({player,slot,current}),
+   // The session already settled the cost and rank, even for a failed roll.
+   settled:result=>changed({player,slot,kind:'forge',uid:result.uid,shop})
+  });
+ }
+ const detach=ui.bind({player,slot,price,open,close,perform,forge});
  return ()=>{closed=true;detach();close()};
 }
 

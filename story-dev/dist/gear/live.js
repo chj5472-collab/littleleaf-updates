@@ -10,12 +10,13 @@ window.LeafGearUI=(()=>{
  const prices=[12,5,8,8,6,6,9,48,10,16,16,24,24,18];
  const shopName=i=>i<7?'던컨의 대장간':i<14?'모닥불 야영지':items[i].scene;
  const grade=i=>grades[Math.floor(i/7)];
- const effect=i=>{
+ const effect=(i,level=0)=>{
+  const boost=level<=window.LeafForge.limit?level:0;
   const percent=grade(i)==='고급'?2:1;
   switch(i%7){
-   case 0:return '공격력 +'+(i===0?4:6);
-   case 4:return '공격력 +'+percent+'%';
-   case 5:return '보행 +'+percent+'%';
+   case 0:return '공격력 +'+((i===0?4:6)+boost);
+   case 4:return '공격력 +'+(percent+boost)+'%';
+   case 5:return '보행 +'+(percent+boost)+'%';
    default:return '추가 효과 없음';
   }
  };
@@ -315,7 +316,7 @@ window.LeafGearUI=(()=>{
     if(!a.hoe)hoe.classList.add('ll-objective');
    }
    for(const {i,uid,worn,level} of read(p).bag){
-    const name=items[i].name+(level?' +'+level:'')+' · '+effect(i);
+    const name=items[i].name+(level?' +'+level:'')+' · '+effect(i,level);
     const use=training()?uid===a.knifeUid?()=>{if(Story.wearKnife(uid))closeMenu()}:null:
      host?()=>request(host,worn?'unequip':'equip',{uid}):null;
     const cell=add(glyph(i),name,worn,use,null,grade(i)+' · '+items[i].label+' · '+shopName(i)+(worn?' · 착용 중':''));
@@ -392,12 +393,14 @@ window.LeafGearUI=(()=>{
   const figures=el('div','ll-compare');
   const before=shown>=0?items[shown].name:part===0?'낡은 단검':'기본 복장';
   figures.append(el('strong','',items[i].label+' · '+shopName(i)),el('span','','표시 중　'+before),
-   el('span','','착용 효과　'+effect(i)),el('small','',shop?(selected.resale?'보유 장비 판매':(host?'가격　':'시험 가격　')+cost(i)):book.has(ids[i])?'도감 등록 완료':'도감 미등록'));
+   el('span','','기본 효과　'+effect(i)),el('small','',shop?(selected.resale?'보유 장비 판매':(host?'가격　':'시험 가격　')+cost(i)):book.has(ids[i])?'도감 등록 완료':'도감 미등록'));
   if(i>=14){
    figures.append(el('strong','ll-source',items[i].mob+' · 드롭 '+rate(i)),
     el('small','',book.has(ids[i])?'사냥 전용 · 등록 완료':'미등록 · 야영지 도감에서 다시 사냥 가능'));
   }
-  if(shown>=0&&shown!==i)figures.append(el('small','','비교　'+effect(shown)+' → '+effect(i)));
+  const worn=bag.find(x=>x.worn&&x.i%7===part);
+  if(worn)figures.append(el('small','','실제 착용　'+items[worn.i].name+' +'+worn.level+' · '+effect(worn.i,worn.level)));
+  if(shown>=0&&shown!==i)figures.append(el('small','','기본값 비교　'+effect(shown)+' → '+effect(i)));
   if(i===0){
    if(shop&&!p.gear?.claimed?.['story.knife'])
     figures.append(el('small','','던컨의 단검 수업을 수락하면 무쇠 단검을 받아요.'));
@@ -423,7 +426,8 @@ window.LeafGearUI=(()=>{
      const amount=host.price('sell',mode,ids[i]);
      if(amount==null)continue;
      const sell=btn('판매 +'+owned.level+' · '+amount+' 코인',()=>{
-      if(window.confirm(items[i].name+' +'+owned.level+'을 '+amount+'코인에 판매할까요?'))
+      if(window.confirm(items[i].name+' +'+owned.level+'을 '+amount+'코인에 판매할까요?'+
+       (owned.level?'\n강화 비용은 돌려받을 수 없어요.':'')))
        request(host,'sell',{shop:mode,uid:owned.uid,quoted:amount});
      });
      controls.append(sell);
@@ -507,7 +511,7 @@ window.LeafGearUI=(()=>{
     body.replaceChildren();browse(at.target,body);
    };
    bar.replaceChildren(label);
-   if(at.target==='duncan'){
+   if(at.target==='duncan'&&host?.forge){
     const current=()=>store===visit&&same(visit)&&started&&!p.job&&Story.shopAt()?.target==='duncan';
     const toggle=btn('장비 강화',event=>{
      if(event?.detail>1||!current())return;
@@ -516,8 +520,8 @@ window.LeafGearUI=(()=>{
       toggle.textContent='장비 강화';redraw();
      }else{
       cancel();
-      const start=()=>window.LeafForge.practice(visit.player,visit.slot,current);
-      visit.forge=window.LeafForgeScreen.mount(body,{start,current,capacity});
+      visit.forge=host.forge(body,current);
+      if(!visit.forge)return;
       toggle.textContent='거래로';
      }
      dialog.scrollTop=0;

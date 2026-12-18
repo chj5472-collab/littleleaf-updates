@@ -37,7 +37,7 @@ window.LeafForge=(()=>{
   }
   return add;
  }
- // The caller owns this object. The development UI always passes a detached practice copy.
+ // The counter uses the active character. The F8 lab passes a detached copy.
  function session({player,slot,current,random=Math.random}){
   if(!valid(slot)||typeof current!=='function'||typeof random!=='function')throw TypeError('강화 연결 설정 오류');
   const gear=player.gear;

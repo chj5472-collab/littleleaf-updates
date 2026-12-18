@@ -22,7 +22,7 @@ window.LeafForgeScreen=(()=>{
  }
  // One panel is shared by the counter and the separate, reproducible F8 inventory.
  function mount(root,{start,current,lab=false,capacity=0,settled=null}){
-  // Reserved for ①. The live counter and F8 only pass practice sessions.
+  // Only the connected counter can charge the active character.
   const connected=typeof settled==='function'&&!lab;
   let session=start(),tier=0,uid=null,ticket=null,busy=false,timer=null,closed=false;
   const chosenByTier=[];
@@ -55,7 +55,9 @@ window.LeafForgeScreen=(()=>{
   const run=button('lf-run','강화 연습',event=>{
    if(!active()||busy||run.disabled||!ticket||event?.detail>1)return;
    if(connected&&!window.confirm(items[ticket.index].name+' +'+ticket.level+' → +'+(ticket.level+1)+
-    '  ·  성공 확률 '+ticket.chance+'%\n실패해도 '+ticket.cost+' 코인을 사용해요. 강화할까요?'))return;
+    (ticket.worn?' (착용 중)':'')+'\n성공 확률 '+ticket.chance+'% · 비용 '+ticket.cost+' 코인'+
+    '\n잔액 '+ticket.coins+' → '+(ticket.coins-ticket.cost)+' 코인'+
+    (ticket.chance<100?'\n실패해도 비용은 소모되며 단계는 유지돼요.':'')+'\n강화할까요?'))return;
    if(!active())return;
    const result=session.attempt(ticket);
    if(!result){render();message.textContent='장비와 잔액을 다시 확인해 주세요.';return}
@@ -78,6 +80,15 @@ window.LeafForgeScreen=(()=>{
    for(const b of tabs.children)b.disabled=busy;
    for(const b of grid.children)if(b.className==='lf-piece')b.disabled=busy;
   }
+  function revealSelected(){
+   if(closed||!grid.clientHeight)return;
+   const tile=grid.querySelector('[aria-pressed="true"]');
+   if(!tile)return;
+   const r=tile.getBoundingClientRect(),g=grid.getBoundingClientRect();
+   if(r.top<g.top+3||r.bottom>g.bottom-3)grid.scrollTop+=r.top-g.top-(g.height-r.height)/2;
+  }
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(revealSelected):null;
+  observer?.observe(grid);
   function render(result){
    const rows=session.list().filter(item=>!lab||item.tier===tier);
    const chosen=rows.find(r=>r.uid===uid)??rows.find(r=>r.worn&&!r.locked)??rows.find(r=>!r.locked)??rows[0];
@@ -104,7 +115,7 @@ window.LeafForgeScreen=(()=>{
     const free=el('span','lf-free');free.setAttribute('aria-hidden','true');tiles.push(free);
    }
    const scroll=grid.scrollTop;
-   grid.replaceChildren(...tiles);grid.scrollTop=scroll;
+   grid.replaceChildren(...tiles);grid.scrollTop=scroll;revealSelected();
    center.replaceChildren();steps.replaceChildren();
    for(let i=1;i<=F.limit;i++){
     const star=el('span','lf-step','+'+i);
@@ -137,7 +148,7 @@ window.LeafForgeScreen=(()=>{
   }
   render();
   return {close(){
-   closed=true;session.close();
+   closed=true;observer?.disconnect();session.close();
    if(timer!==null)window.clearTimeout(timer);
   }};
  }

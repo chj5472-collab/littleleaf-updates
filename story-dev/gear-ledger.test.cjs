@@ -87,3 +87,23 @@ test('all 21 items restore with a single 3% book bonus and actual hunt stats',()
  assert.deepEqual({...ledger.bonus(p,0)},{attackFlat:6,attackPct:4,walkPct:1});
  p.job='mage';assert.deepEqual({...ledger.bonus(p,0)},{attackFlat:0,attackPct:3,walkPct:0});
 });
+test('enhancements enter installed attack and walking once and respect equipment caps before collection',()=>{
+ const {c,m,E}=setup(),run=src=>vm.runInContext(src,c);
+ run(read('dist/gear/forge.js'));
+ for(const id of E.huntIds){const item=m.receive(id);item.enhance=3;m.equip(item.uid)}
+ Object.assign(c,{p:m.p,activeCharacterSlot:0,statValue:()=>0,mainStat:()=>0,equippedWeapon:()=>null,
+  fighterConditioning:()=>0,attackPowerMultiplier:()=>1.5,playerWalkSpeed:260,d:1,action:null});
+ Object.assign(c.p,{level:1,vy:0,jobSkills:{}});
+ run(read('../overlay/dist/jobs-data.js').split('\n').find(l=>l.startsWith('function basicPower(')));
+ run(read('dist/gear/host.js'));
+ const walk=JSON.parse(read('rules.json')).find(r=>r[1]==='p.vx=d*playerWalkSpeed*')[2]+'1';
+ const check=(power,speed)=>{
+  assert(Math.abs(run('basicPower()')-power)<1e-8);assert(Math.abs(run(walk)-speed)<1e-8);
+ };
+ check(21*1.5*1.07,260*1.04);
+ c.p=JSON.parse(JSON.stringify(c.p));
+ c.p.gear.inventory.find(r=>r.itemId==='jade_training_gloves').options=[{attackPct:14,walkPct:8}];
+ check(21*1.5*1.18,260*1.10);
+ assert.equal(run('StoryLedger.inspect(p,0).attackPct'),18);
+ c.p.job='mage';check(12*1.5*1.03,260);
+});

@@ -97,6 +97,12 @@ const StoryLedger=(()=>{
   return true;
  }
  const zero=Object.freeze({attackFlat:0,attackPct:0,walkPct:0});
+ function combined(player,base,book){
+  const extra=window.LeafForge?.delta(player)??zero;
+  return {attackFlat:base.attackFlat+extra.attackFlat,
+   attackPct:Math.min(15,base.attackPct+extra.attackPct)+book,
+   walkPct:Math.min(10,base.walkPct+extra.walkPct)};
+ }
  function bonus(player,slot){
   if(!player?.gear)return zero;
   const live=session(player,slot);
@@ -105,7 +111,7 @@ const StoryLedger=(()=>{
   if(!live.bonus||live.job!==player.job||live.registered!==gear.collection.length){
    const b=link.bonus(slot,player.job);
    live.job=player.job;live.registered=gear.collection.length;
-   live.bonus={attackFlat:b.attackFlat,attackPct:Math.min(15,b.attackPct)+E.milestone(gear.collection.length),walkPct:b.walkPct};
+   live.bonus=combined(player,b,E.milestone(gear.collection.length));
   }
   return live.bonus;
  }
@@ -154,7 +160,7 @@ const StoryLedger=(()=>{
   const b=createStoryEquipmentLink(model).bonus(slot,player.job);
   const book=E.milestone(gear.collection.length);
   return {
-   attackFlat:b.attackFlat,attackPct:Math.min(15,b.attackPct)+book,walkPct:b.walkPct,
+   ...combined(model.p,b,book),
    book,registered:gear.collection.length,owned:model.bag().length,pending:model.pending().length,
    knife:gear.claimed['story.knife']===true
   };

@@ -302,7 +302,7 @@ test('consumable and misc stacks keep counts and the native potion command',()=>
  bag.querySelector('.ll-cell').onclick();assert.equal(c.p.potions,2);
  c.p.potions=0;c.refreshInventory();assert.equal(bag.querySelectorAll('.ll-free').length,50);
 });
-test('Duncan practice keeps the 50th UID selected and leaves live sales, equipment, coins and bonuses unchanged',()=>{
+test('Duncan saves the 50th UID once, ignores stale clicks and refreshes worn stats',()=>{
  const {c,run,dialog,click,keys}=setup(true);
  const m=c.LeafEquipment.create({player:c.p,slot:0,capacity:50});
  for(let i=0;i<50;i++)m.receive('iron_dagger');
@@ -313,29 +313,32 @@ test('Duncan practice keeps the 50th UID selected and leaves live sales, equipme
  assert.equal(dialog.querySelectorAll('.lf-piece').length,50);
  const grid=dialog.querySelector('.lf-grid');
  grid.scrollTop=188;grid.children[49].onclick();
- click(dialog,'+1 강화 연습');
+ click(dialog,'+1 강화하기');
  const runButton=dialog.querySelector('.lf-run');
  assert.equal(runButton.disabled,true);
  runButton.onclick();assert.equal(grid.scrollTop,188);
  assert.equal(grid.children[49]['aria-pressed'],'true');
  assert.equal(grid.children[0].querySelector('.lf-mark'),undefined);
  assert.equal(grid.children[49].querySelector('.lf-mark').textContent,'+1');
- assert.equal(dialog.querySelector('.lf-balance').textContent,'연습 잔액 119 코인');
+ assert.equal(dialog.querySelector('.lf-balance').textContent,'잔액 119 코인');
  assert.match(dialog.querySelector('.lf-result').textContent,/성공/);
  c.finishHit();assert.equal(runButton.disabled,false);
  assert.equal(dialog.querySelector('.lf-chance').textContent,'성공 확률  85%');
  click(dialog,'거래로');runButton.onclick();
- assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,undefined);
+ assert.notEqual(JSON.stringify(c.p),before);assert.equal(c.saved,JSON.stringify(c.p));
+ assert.equal(c.p.coins,119);assert.equal(c.p.gear.inventory[49].enhance,1);
  assert.equal(JSON.stringify(run('StoryLedger.bonus(p,0)')),stats);
- click(dialog,'장비 강화');assert.equal(dialog.querySelectorAll('.lf-mark').length,0);
- click(dialog,'+1 강화 연습');
+ click(dialog,'장비 강화');assert.equal(dialog.querySelectorAll('.lf-mark').length,1);
+ click(dialog,'+1 강화하기');
  keys.keydown({key:'Escape',preventDefault(){},stopImmediatePropagation(){}});
  assert.equal(dialog.open,false);assert.equal(c.finishHit,null);
- assert.equal(c.Story.paused,false);assert.equal(JSON.stringify(c.p),before);
+ assert.equal(c.Story.paused,false);assert.equal(JSON.stringify(c.p),c.saved);
+ assert.equal(c.p.coins,115);assert.equal(run('StoryLedger.bonus(p,0).attackFlat'),5);
+ assert.equal(c.p.gear.inventory[0].enhance,1);assert(c.p.gear.inventory[50].pending);
  c.scene='camp';c.ACTIONS.talk();assert.equal(dialog.querySelector('.lf-toggle'),undefined);
  click(dialog,'닫기');
 });
-test('empty bag, live buy, practice reset and slot change do not create another save',()=>{
+test('empty bag, live buy, cancellation and slot change cannot spend extra coins',()=>{
  const {c,dialog,click}=setup(true);
  c.ACTIONS.talk();
  const staleBuy=dialog.all().find(button=>button.textContent==='구매');
@@ -345,11 +348,11 @@ test('empty bag, live buy, practice reset and slot change do not create another 
  click(dialog,'거래로');click(dialog,'구매');
  const saved=c.saved,original=JSON.stringify(c.p);
  click(dialog,'장비 강화');assert.equal(dialog.querySelectorAll('.lf-free').length,49);
- click(dialog,'+1 강화 연습');c.finishHit();
- click(dialog,'연습 초기화');
- assert.equal(dialog.querySelector('.lf-name').textContent,'무쇠 단검 +0');
- assert.equal(dialog.querySelector('.lf-balance').textContent,'연습 잔액 111 코인');
- c.activeCharacterSlot=1;click(dialog,'+1 강화 연습');
+ assert(!dialog.querySelector('.lf-reset'));
+ c.confirm=()=>false;click(dialog,'+1 강화하기');
+ assert.equal(c.saved,saved);assert.equal(JSON.stringify(c.p),original);
+ assert.equal(dialog.querySelector('.lf-balance').textContent,'잔액 111 코인');
+ c.confirm=()=>{c.activeCharacterSlot=1;return true};click(dialog,'+1 강화하기');
  assert.equal(dialog.querySelector('.lf-name').textContent,'무쇠 단검 +0');
  assert.equal(c.saved,saved);assert.equal(JSON.stringify(c.p),original);
  click(dialog,'닫기');
@@ -426,4 +429,30 @@ test('the quest marker follows only the granted knife among identical items',()=
  assert.equal(bag.querySelectorAll('.ll-objective').length,1);assert.equal(cells[1],bag.querySelector('.ll-objective'));
  assert(!cells[0].ondblclick);c.Story.wearKnife=x=>{assert.equal(x,uid);return true};
  cells[1].ondblclick();assert.equal(c.menuOpen,null);
+});
+test('Duncan confirms live costs, persists failures, and keeps equipped bonuses consistent after reload',()=>{
+ const {c,run,dialog,click,bag}=setup(true),saved=[];
+ c.save=()=>saved.push(JSON.stringify(c.p));run('Math.random=()=>.99');
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ for(const id of ['amethyst_fang','cotton_gloves','traveler_boots'])m.equip(m.receive(id).uid);
+ c.ACTIONS.talk();click(dialog,'장비 강화');
+ const stats=()=>({...run('StoryLedger.bonus(p,0)')});
+ assert.deepEqual(stats(),{attackFlat:6,attackPct:1,walkPct:2});
+ const confirmations=[];c.confirm=message=>{confirmations.push(message);return true};
+ click(dialog,'+1 강화하기');c.finishHit();assert.equal(stats().attackFlat,7);
+ assert.match(confirmations[0],/123 → 117/);
+ click(dialog,'+2 강화하기');c.finishHit();assert.match(dialog.querySelector('.lf-result').textContent,/실패/);
+ assert.equal(c.p.coins,105);assert.equal(stats().attackFlat,7);
+ assert.equal(saved.length,2);assert.equal(JSON.parse(saved[1]).coins,105);
+ for(const i of [1,2]){
+  dialog.querySelectorAll('.lf-piece')[i].onclick();click(dialog,'+1 강화하기');c.finishHit();
+ }
+ assert.equal(saved.length,4);assert.equal(c.p.coins,95);
+ const expected={attackFlat:7,attackPct:2,walkPct:3};assert.deepEqual(stats(),expected);
+ click(dialog,'닫기');c.p=JSON.parse(saved.at(-1));run('StoryLedger.restore(p)');
+ assert.deepEqual(stats(),expected);assert.equal(run('StoryLedger.inspect(p,0).attackFlat'),7);
+ c.menuOpen='inventory';c.refreshInventory();
+ assert.match(bag.querySelector('.ll-cell')['aria-label'],/송곳니 \+1 · 공격력 \+7/);
+ bag.querySelector('.ll-cell').ondblclick();assert.equal(stats().attackFlat,0);
+ c.p.job='mage';assert.deepEqual(stats(),{attackFlat:0,attackPct:0,walkPct:0});
 });
