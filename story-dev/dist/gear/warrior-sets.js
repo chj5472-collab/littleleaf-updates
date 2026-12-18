@@ -32,7 +32,7 @@
   const cape=sets[ids.cape];
   if(cape){
    const [,name,dark,light,base,edge]=cape;
-   const [x,y]=r.cape;
+   const [x,y]=s.job==='fighter'?r.shoulder:r.cape;
    g.save();g.translate(x,y);
    const wave=Math.sin(k*2*Math.PI/s.count);
    g.scale(Math.min(u,x/113),Math.min(u,(f.h-y)/194));
@@ -73,7 +73,7 @@
   }
   const pixels=b.getImageData(0,0,W,H),a=pixels.data;
   for(let j=0;j<mask.length;j++){
-   const id=mask[j],i=ids[byMask[id]],p=j*4;
+   const id=mask[j],i=ids[id===7&&['mage','archer'].includes(s.job)?'cape':byMask[id]],p=j*4;
    if(id===1&&head&&iHat<3){
     const dx=(l+j%W-head.x)/head.sx,dy=(t+Math.floor(j/W)-head.y)/head.sy;
     const h=dy*Math.cos(head.angle)-dx*Math.sin(head.angle);
@@ -114,13 +114,19 @@
    }else g.drawImage(atlas,200*i,0,200,149,-91,-99,200,149);
    g.restore();
    // Retain weapons raised across the head, including throwing poses.
-   if(r.weaponVisible&&r.guard[1]<head.y+head.sx*55){
+   if(s.job!=='warrior'||r.weaponVisible&&r.guard[1]<head.y+head.sx*55){
     const guard=canvas(W,H),ctx=guard.getContext('2d');
-    for(let j=0;j<mask.length;j++)if(mask[j]!==6)a[4*j+3]=0;
+    for(let j=0;j<mask.length;j++)if(mask[j]!==6&&!(s.job!=='warrior'&&mask[j]>=10))a[4*j+3]=0;
     ctx.putImageData(pixels,0,0);g.drawImage(guard,l,t);guard.width=0;
    }
   }
   return {image:out,rect:[0,0,f.w,f.h,0,0]};
  }
- window.LeafWarriorSets={sets,slots,ready,outfit,render};
+ function armor(id){
+  const look=outfit(id);
+  if(!look)return null;
+  delete look.weapon;
+  return Object.freeze(look);
+ }
+ window.LeafWarriorSets={sets,slots,ready,outfit,armor,render};
 })();
