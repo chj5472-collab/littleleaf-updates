@@ -174,6 +174,7 @@ const Windhaven=(()=>{
    return;
   }
   if(place!==site){
+   if(current().journey&&current().spring){if(!image("roots").naturalWidth)return;root()}
    if(!current().spring||!window.LeafSprings?.snapshot())return;
    g.save();g.translate(view,0);if(!preview(g,view,width))graphics().spring(g,view,width,reduced.matches);g.restore();return;
   }
@@ -227,6 +228,6 @@ const Windhaven=(()=>{
  function demoPortal(open){override=open}
  const field=Object.freeze({images,draw,enter(){},place:()=>null,slime:()=>false,burst(){},sign(){},
   shadow(g,actor,ground){ellipse(g,actor.x,ground,22,4,'#46281259')},portalHeight:140});
- return Object.freeze({data,install,images,arrive,audio,foreground,merchantTag,npc,talk,greet,say,bind,lockedPortal,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
+ return Object.freeze({springImage:()=>image("roots"),data,install,images,arrive,audio,foreground,merchantTag,npc,talk,greet,say,bind,lockedPortal,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
 })();
 if(typeof window!=='undefined')window.LeafWindhavenField=Windhaven;

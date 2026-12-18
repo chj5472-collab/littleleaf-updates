@@ -207,6 +207,7 @@ const Story=(()=>{
   if(!get())return;
   window.LeafChapter?.restore();
   if(get().chapter){
+   if(typeof LeafRoads!=='undefined')LeafRoads.restore();
    if(ids[get().place]!=null&&!p.job)p.map=ids[get().place];
    return;
   }
@@ -266,6 +267,7 @@ const Story=(()=>{
   return back?150:WORLD-150;
  }
  function exit(){
+  if(MAPS[p.map]?.journey)return;
   if(travel()){const e=LeafChapter.route();return e?Windhaven.indexOf(e.to):undefined}
   if(get()?.raidEnd==='farewell')return;
   if(get()?.huntTrip)return ids.camp;
@@ -408,6 +410,7 @@ const Story=(()=>{
    // A full recovery makes the use button unavailable. Keep the action manual.
    if(p.hp>=maxHP()&&p.mp>=maxMP())p.hp=Math.max(1,p.hp-1);
   }
+  if(MAPS[p.map].journey)return LeafRoads.enter();
   if(here()){
    MAPS[p.map].groveArt?.enter();
    MAPS[p.map].villageArt?.enter?.();
@@ -959,6 +962,7 @@ const Story=(()=>{
  }
  function scenery(){
   npcLabel=null;
+  if(MAPS[p.map].journey)return;
   if(MAPS[p.map].yard){
    const view=StoryCamera.left();
    ElinaYard.garden(ctx,performance.now()*.001,p,view);

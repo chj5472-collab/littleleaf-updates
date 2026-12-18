@@ -162,9 +162,9 @@ const StoryTrial=(()=>{
    !accepted||ready?menu('talk',npc+' · 대화'):field.mob+' '+field.goal+'마리 처치';
   return {index,room,field,title,offer,report,npc,accepted,ready,count,prompt,panel,destination};
  }
- function chapterTalk(leon=false){
+ function chapterTalk(leon=false,field=false){
   const chapter=window.LeafJobChapters?.active();
-  const nearby=()=>leon?chapter?.atLeon()&&Math.abs(p.x-MAPS[p.map].leonX)<=155:
+  const nearby=()=>field?LeafRoads.ready():leon?chapter?.atLeon()&&Math.abs(p.x-MAPS[p.map].leonX)<=155:
    chapter?.atMentor()&&nearbyMentor()===p.job;
   if(!nearby()||Math.abs(p.y-GROUND)>=20)return false;
   if(sheet.open||menuOpen||Story.paused||saved)return true;
@@ -236,7 +236,7 @@ const StoryTrial=(()=>{
    if(!sheet.open){speaking=true;Story.paused=true;sheet.showModal()}
    next.focus();
   }
-  if(!leon)window.BranAudio?.talk(true);
+  if(!leon&&!field)window.BranAudio?.talk(true);
   page(0);return true;
  }
  function firstBoard(){

@@ -532,5 +532,17 @@
   ["audio.js", "  fieldSource.connect(music);", "  if(window.BranAudio)window.BranAudio.connect(ctx,fieldSource,music,theme);\n  else fieldSource.connect(music);"],
   ["audio.js", "  theme=chosen;step=0;", "  if(ctx)window.BranAudio?.change(ctx,theme,chosen);\n  theme=chosen;step=0;"],
   ["audio.js", "  if(theme==='opening')return;", "  if((theme==='branArmoury'||theme==='mageStudy'||theme==='rianLookout'||theme==='danTemple')&&typeof StoryTrial!=='undefined')window.BranAudio?.talk(StoryTrial.mentorSpeaking()||menuOpen==='mentor');\n  if(theme==='opening')return;"],
-  ["audio.js", "if(ctx.state!=='running'||document.hidden||!prefs.music){stopFieldMusic();return;}", "if(ctx.state!=='running'||document.hidden||!prefs.music){window.BranAudio?.mute(ctx.state!=='running'||document.hidden);stopFieldMusic();return;}"]
+  ["audio.js", "if(ctx.state!=='running'||document.hidden||!prefs.music){stopFieldMusic();return;}", "if(ctx.state!=='running'||document.hidden||!prefs.music){window.BranAudio?.mute(ctx.state!=='running'||document.hidden);stopFieldMusic();return;}"],
+  ["index.html", "<script src=\"events/openhand.js\"></script>", "<script src=\"events/openhand.js\"></script><script src=\"maps/roads30.js\"></script>"],
+  ["game.js", "Story.installPaths(MAPS);", "Story.installPaths(MAPS);if(typeof LeafRoads!=='undefined')LeafRoads.install();"],
+  ["game.js", "const map=MAPS[p.map],previous=previousMapIndex();", "if(typeof LeafRoads!=='undefined'&&LeafRoads.portal())return true;const map=MAPS[p.map],previous=previousMapIndex();"],
+  ["game.js", "if(Story.here())return Story.board();", "if(typeof LeafRoads!=='undefined'&&LeafRoads.board())return;if(Story.here())return Story.board();"],
+  ["game.js", "if(MAPS[p.map]?.leonX||MAPS[p.map]?.pathHall)return StoryTrial.interact();", "if(MAPS[p.map]?.journey)return LeafRoads.talk();if(MAPS[p.map]?.leonX||MAPS[p.map]?.pathHall)return StoryTrial.interact();"],
+  ["game.js", "if(Story.here()){MAPS[p.map].leafField?.burst", "if(MAPS[p.map].journey)return LeafRoads.killed(m);if(Story.here()){MAPS[p.map].leafField?.burst"],
+  ["game.js", "const mobArt=MAPS[p.map].monsterArt,oni=mobArt?.oni;", "if(MAPS[p.map].journey)LeafRoads.tick(dt);const mobArt=MAPS[p.map].monsterArt,oni=mobArt?.oni;"],
+  ["game.js", "const crystalHit=m.storyBoss&&StoryCrystal.tick(m,dt);", "const crystalHit=m.roadBoss?LeafRoads.strike(m,dt):m.storyBoss&&StoryCrystal.tick(m,dt);"],
+  ["game.js", "drawMapDecorations();StoryField.drawFalls(time,cam,W);", "if(typeof LeafRoads!=='undefined')LeafRoads.sign();drawMapDecorations();StoryField.drawFalls(time,cam,W);"],
+  ["game.js", "if(map.storyId)images.push(...StoryField.images(map)", "if(map.storyId&&!map.journey)images.push(...StoryField.images(map)"],
+  ["game.js", "StoryActors.drawMinimap(g,xPos,yPos,npcX);", "StoryActors.drawMinimap(g,xPos,yPos,npcX);if(typeof LeafRoads!=='undefined')LeafRoads.mini(g,xPos,yPos);"],
+  ["game.js", "else drawMobHealth(m);return;}const u=4,bob=", "else drawMobHealth(m,m.roadBoss?144:82);return;}const u=4,bob="]
 ]
