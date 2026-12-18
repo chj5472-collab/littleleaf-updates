@@ -144,3 +144,39 @@
  #inventoryDetails .lc-codex .ll-catalog>section{padding:8px}
  #inventoryDetails .ll-book button.ll-cell:not(.ll-locked):after{width:12px;height:12px;line-height:12px;font-size:10px}
 }
+
+/* 125 design previews stay distinct from the real collection and its bonus. */
+#inventoryDetails .lc-library-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#inventoryDetails .lc-library-tab[aria-pressed=true],#inventoryDetails .lc-class-tab[aria-pressed=true]{
+ background:linear-gradient(#386b4e,#153a2a);color:#fff4ce;border-color:#745527;box-shadow:inset 0 0 0 1px #efc775
+}
+#inventoryDetails .lc-library-content,#inventoryDetails .lc-design-area{display:flex;flex-direction:column;gap:8px;min-width:0}
+#inventoryDetails .lc-design-note{padding:7px 10px;font-size:12px;background:#f3e3be;color:#64431f;border:1px solid #c7a66b;border-radius:6px;line-height:1.45}
+#inventoryDetails .lc-design-controls{display:grid;gap:6px}
+#inventoryDetails .lc-class-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#inventoryDetails .lc-class-tab{min-width:0;padding:5px 2px;font-size:12px}
+#inventoryDetails .lc-design-fields{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#inventoryDetails :is(.lc-design-search,.lc-design-select){box-sizing:border-box;width:100%;min-width:0;background:#fff8e4;color:#503b24;border:1px solid #aa824d;border-radius:5px;padding:6px;font:inherit;font-size:12px}
+#inventoryDetails .lc-design-search{grid-column:1/-1}
+#inventoryDetails .lc-design-count{font-size:12px;color:#70532b}
+#inventoryDetails .ll-grid.lc-design-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#inventoryDetails .lc-design-grid button.ll-cell{min-height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 3px}
+#inventoryDetails .lc-design-grid button.ll-cell small{white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:11px;line-height:1.25;min-height:2.5em}
+#inventoryDetails .lc-design-grid :is(.ljb-armor-art,.ljb-weapon-art),.ll-gear-tip .ll-tip-top :is(.ljb-armor-art,.ljb-weapon-art),#inventoryDetails .lc-design-portrait :is(.ljb-armor-art,.ljb-weapon-art){
+ display:block;flex:none;width:48px;height:48px;image-rendering:pixelated;object-fit:contain
+}
+#inventoryDetails .lc-design-grid .ljb-weapon-art,.ll-gear-tip .ljb-weapon-art,#inventoryDetails .lc-design-portrait .ljb-weapon-art{
+ background-size:192px 384px;background-repeat:no-repeat
+}
+#inventoryDetails .lc-design-grid .ll-book-group{font-size:12px;min-height:26px;flex-wrap:wrap}
+#inventoryDetails .lc-design-message{grid-column:1/-1;color:#694b2a;font-size:13px;text-align:center;padding:16px}
+#inventoryDetails .lc-design-pager{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#503a1e;font-size:12px}
+#inventoryDetails .lc-page:disabled{opacity:.5}
+#inventoryDetails .lc-design-portrait{display:grid;place-items:center;gap:4px;background:radial-gradient(ellipse,#fff4d8,#e8d29d);border:1px solid #bc975c;border-radius:9px;min-height:98px;padding:9px}
+#inventoryDetails .lc-design-portrait :is(.ljb-armor-art,.ljb-weapon-art){transform:scale(1.5);margin:12px}
+#inventoryDetails .lc-design-label{font-size:12px;color:#5e4427}
+#inventoryDetails .lc-set-members{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#inventoryDetails .lc-set-members>strong{grid-column:1/-1;font-size:13px;color:#65421f}
+#inventoryDetails .lc-set-member{font-size:11px;line-height:1.35;padding:5px 3px;overflow-wrap:anywhere}
+#inventoryDetails .lc-set-member[aria-pressed=true]{background:#e3ebc8;border-color:#567c4c;color:#2a4930}
+@media(max-width:380px){#inventoryDetails .ll-grid.lc-design-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

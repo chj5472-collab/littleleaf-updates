@@ -2,6 +2,23 @@
 // Per-window selection only. Inventory UIDs and the permanent collection remain separate.
 window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,portrait,tryButton,undo,notice})=>{
  const {milestone,slots}=window.LeafEquipment;
+ const jobs=[['all','전체'],['shared','공용'],['warrior','전사'],['mage','마법사'],['archer','궁수'],['fighter','격투가']];
+ const jobName=id=>jobs.find(([key])=>key===id)?.[1]||'공용';
+ const groupKey=row=>(row.job||'shared')+'/'+(row.set||row.group);
+ const pageSize=24;
+ function catalogRows(armor,weapons){
+  const rows=[...armor.items,...armor.exclusive,...weapons];
+  // Map grouping keeps weapons beside the armor from the same set.
+  const groups=new Map();
+  for(const row of rows){const key=groupKey(row);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row)}
+  return [...groups.values()].flat();
+ }
+ function filtered(rows,filter){
+  const query=(filter.query||'').trim().toLocaleLowerCase('ko');
+  return rows.filter(row=>(filter.job==='all'||(row.job||'shared')===filter.job)&&
+   (filter.group==='all'||groupKey(row)===filter.group)&&(filter.part==='all'||row.slot===filter.part)&&
+   (!query||[row.name,row.group,row.label,jobName(row.job)].some(t=>t?.toLocaleLowerCase('ko').includes(query))));
+ }
  const steps=[];
  for(let n=1;n<=ids.length;n++){
   if(milestone(n)>milestone(n-1))steps.push(n);
@@ -37,7 +54,8 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
   const box=el('div','lc-codex'),layout=el('div','ll-catalog');
   const left=el('section','lc-shelf'),filters=el('div','lc-filters'),grid=el('div','ll-grid ll-book');
   const side=el('section','ll-item');
-  const active=()=>current()&&root.contains(box);
+  const live=()=>current()&&root.contains(box);
+  const active=()=>live()&&view.catalogMode!=='design';
   const registered=i=>book.has(ids[i]);
   const categories=[
    ['전체',ids.length,()=>true],
@@ -123,7 +141,147 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
   });
   left.append(filters,grid,el('div','lc-key','✓ 등록한 장비는 판매해도 도감에 남아요.'));
   layout.append(left,side);
-  box.append(progress(book.size),layout);root.replaceChildren(box);
-  root.onscroll=info.hide;list();
+  const tabs=el('div','lc-library-tabs');
+  tabs.setAttribute('role','group');tabs.setAttribute('aria-label','장비 도감 종류');
+  const knownTab=btn('수집 도감 '+ids.length+'종',()=>switchMode('known'),'ll-button lc-library-tab');
+  const designTab=btn('1차 직업 장비 125종',()=>switchMode('design'),'ll-button lc-library-tab');
+  tabs.append(knownTab,designTab);
+  const content=el('div','lc-library-content');
+  box.append(progress(book.size),tabs,content);root.replaceChildren(box);
+  root.onscroll=info.hide;
+  function switchMode(mode){
+   if(!live())return;
+   info.hide();view.catalogMode=mode;
+   pressed(knownTab,mode==='known');pressed(designTab,mode==='design');
+   if(mode==='known'){content.replaceChildren(layout);list()}
+   else showDesign();
+  }
+  function showDesign(){
+   view.design??={job:'all',group:'all',part:'all',query:'',page:0,selected:null};
+   const filter=view.design;
+   const area=el('div','lc-design-area'),note=el('div','lc-design-note','신규 장비 125종 · 수집 연동 대기. 등록 수 및 도감 보너스는 위의 실제 수집 도감에만 적용됩니다.');
+   const designLayout=el('div','ll-catalog lc-design-layout'),shelf=el('section','lc-shelf lc-design-shelf'),detailSide=el('section','ll-item lc-design-side');
+   const controls=el('div','lc-design-controls'),classTabs=el('div','lc-class-tabs'),fields=el('div','lc-design-fields');
+   const display=el('div','ll-grid ll-book lc-design-grid'),pager=el('div','lc-design-pager');
+   shelf.append(controls,display,pager);designLayout.append(shelf,detailSide);area.append(note,designLayout);content.replaceChildren(area);
+   const valid=()=>live()&&view.catalogMode==='design'&&content.contains(area);
+   const board=window.LeafJobBoard,weaponAPI=window.LeafFirstWeapons;
+   let ticket=0;
+   if(!board?.armorAPI||!weaponAPI){display.append(el('p','lc-design-message','장비 자료를 불러올 수 없어요.'));return}
+   display.append(el('p','lc-design-message','장비 자료 불러오는 중…'));
+   board.armorAPI().then(armor=>{
+    if(!valid())return;
+    const weapons=weaponAPI.list(),rows=catalogRows(armor,weapons),allArmor=[...armor.items,...armor.exclusive];
+    const partLabels=new Map(board.slots);
+    const selectionTitle=el('strong','lc-design-count');
+    const search=el('input','lc-design-search');search.type='search';search.value=filter.query;search.placeholder='장비 이름 검색';search.setAttribute('aria-label','장비 이름 검색');
+    const group=el('select','lc-design-select'),part=el('select','lc-design-select');
+    group.setAttribute('aria-label','세트 및 분류');part.setAttribute('aria-label','장착 부위');
+    function options(select,values,value){
+     select.replaceChildren();
+     for(const [id,label] of values){const opt=el('option','',label);opt.value=id;select.append(opt)}
+     select.value=values.some(([id])=>id===value)?value:'all';return select.value;
+    }
+    function groups(){
+     const choices=new Map();
+     for(const row of rows)if(filter.job==='all'||(row.job||'shared')===filter.job)
+      choices.set(groupKey(row),row.group);
+     filter.group=options(group,[['all','모든 세트·분류'],...choices],filter.group);
+    }
+    const buttons=[];
+    for(const [id,label] of jobs){
+     const count=rows.filter(r=>id==='all'||(r.job||'shared')===id).length;
+     const b=btn(label+' '+count,()=>{
+      if(!valid())return;
+      filter.job=id;filter.group='all';filter.page=0;groups();render();
+     },'ll-button lc-class-tab');
+     buttons.push([id,b]);classTabs.append(b);
+    }
+    groups();filter.part=options(part,[['all','모든 부위'],...board.slots],filter.part);
+    group.onchange=()=>{if(valid()){filter.group=group.value;filter.page=0;render()}};
+    part.onchange=()=>{if(valid()){filter.part=part.value;filter.page=0;render()}};
+    search.oninput=()=>{if(valid()){filter.query=search.value;filter.page=0;render()}};
+    fields.append(search,group,part);controls.append(classTabs,fields,selectionTitle);
+    function detail(row,icon){
+     if(!valid())return;
+     const data=board.plannedDetail(row,{},allArmor,weapons);
+     const members=rows.filter(x=>row.set&&x.set===row.set&&x.job===row.job);
+     const total=new Set(members.map(x=>x.slot)).size;
+     const setText=row.set?row.group+' · '+total+'부위 / '+members.length+'종':'없음';
+     data.tag='수집 연동 대기';
+     data.facts=data.facts.map(([k,v])=>[k,k==='세트'?setText:v]);
+     data.meta='실제 수집 등록·보유·세트 보너스는 아직 연동되지 않았어요.';
+     const picture=el('div','lc-design-portrait');picture.append(icon(),el('span','lc-design-label',partLabels.get(row.slot)));
+     detailSide.replaceChildren(picture,info.panel(data));
+     if(row.set){
+      const setList=el('div','lc-set-members');
+      setList.append(el('strong','','세트 구성'));
+      for(const member of members){
+       const b=btn(member.name,()=>{
+        if(!valid())return;
+        filter.job=member.job||'shared';filter.group=groupKey(member);filter.part='all';filter.query='';search.value='';part.value='all';
+        filter.selected=member.id;groups();
+        const selectedRows=filtered(rows,filter);filter.page=Math.floor(selectedRows.findIndex(r=>r.id===member.id)/pageSize);render();
+       },'ll-button lc-set-member');
+       b.setAttribute('aria-pressed',String(member.id===row.id));setList.append(b);
+      }
+      detailSide.append(setList);
+     }
+     return data;
+    }
+    async function render(){
+     if(!valid())return;
+     info.hide();
+     const serial=++ticket,matching=filtered(rows,filter),pages=Math.max(1,Math.ceil(matching.length/pageSize));
+     filter.page=Math.max(0,Math.min(filter.page,pages-1));
+     const page=matching.slice(filter.page*pageSize,(filter.page+1)*pageSize);
+     if(!page.some(r=>r.id===filter.selected))filter.selected=page[0]?.id||null;
+     for(const [id,b] of buttons)pressed(b,filter.job===id);
+     selectionTitle.textContent=matching.length+'종 · 수집 등록 대기';
+     display.replaceChildren();detailSide.replaceChildren();
+     const nav=(label,inc)=>btn(label,()=>{if(valid()){filter.page+=inc;render()}},'ll-button lc-page');
+     const prev=nav('이전',-1),next=nav('다음',1);prev.disabled=filter.page===0;next.disabled=filter.page===pages-1;
+     pager.replaceChildren(prev,el('span','',filter.page+1+' / '+pages),next);
+     if(!page.length){display.append(el('p','lc-design-message','조건에 맞는 장비가 없어요.'));return}
+     display.append(el('p','lc-design-message','장비 외형 준비 중…'));
+     try{
+      // Decode only sheets needed by this page; reuse the existing art cache.
+      await Promise.all([...new Set(page.filter(r=>r.slot!=='weapon'&&r.job).map(r=>r.job))].map(job=>armor.prepare(job)));
+      if(!valid()||serial!==ticket)return;
+      display.replaceChildren();
+      let last=null;
+      const cells=new Map(),icon=row=>()=>board.artIcon(row,armor);
+      function choose(row){
+       if(!valid()||serial!==ticket)return;
+       info.hide();filter.selected=row.id;
+       for(const [id,b] of cells)pressed(b,id===row.id);
+       detail(row,icon(row));
+      }
+      for(const row of page){
+       const key=groupKey(row);
+       if(key!==last){
+        const heading=el('div','ll-book-group');
+        heading.append(el('strong','',jobName(row.job)+' · '+row.group),
+         el('span','',rows.filter(x=>groupKey(x)===key).length+'종'));
+        display.append(heading);last=key;
+       }
+       const cell=btn('',()=>choose(row),'ll-cell ll-locked lc-design-cell');
+       cell.title=row.name;cell.setAttribute('aria-label',row.name+' · 수집 연동 대기');
+       cell.append(icon(row)(),el('small','',row.name));display.append(cell);cells.set(row.id,cell);
+       // Read-only hover uses the same facts but does not claim actual collection status.
+       info.attach(cell,()=>valid()&&serial===ticket&&display.contains(cell),()=>{
+        const data=board.plannedDetail(row,{},allArmor,weapons);
+        data.tag='수집 연동 대기';data.meta='수집 연동 전 · 실제 보유 및 보너스와 무관';
+        data.facts=data.facts.map(([k,v])=>[k,k==='세트'&&row.set?row.group:v]);
+        return {...data,icon:icon(row)};
+       });
+      }
+      choose(page.find(r=>r.id===filter.selected)||page[0]);
+     }catch(e){if(valid()&&serial===ticket){display.replaceChildren(el('p','lc-design-message','장비 외형을 불러오지 못했어요.'));detailSide.replaceChildren()}}
+    }
+    render();
+   }).catch(()=>{if(valid())display.replaceChildren(el('p','lc-design-message','장비 자료를 불러오지 못했어요. 탭을 다시 열어 주세요.'))});
+  }
+  switchMode(view.catalogMode==='design'?'design':'known');
  };
 };

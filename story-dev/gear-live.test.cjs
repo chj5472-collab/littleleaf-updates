@@ -1457,3 +1457,58 @@ test('ordinary monster materials stack in 기타 and sell without touching chapt
  assert.equal(c.p.coins,before+3);assert.equal(JSON.parse(c.saved).story.materials.azure_cluster,1);
  assert.equal(c.p.story.items[0],'검은 잎');
 });
+
+test('expanded codex browses every design, preserves real milestones and never writes collection',async()=>{
+ const {c,bag,click,footer}=setup(true);
+ const board=require('./dist/gear/job-board.js'),weapons=require('./dist/gear/weapon-catalog.js');
+ const scope={window:{},Image:class{decode(){return Promise.resolve()}}};
+ vm.runInNewContext(gear('shared-armor'),scope);
+ const armor=scope.window.LeafSharedArmor,prepared=[];
+ c.LeafJobBoard={...board,armorAPI:async()=>({...armor,prepare:async job=>prepared.push(job)}),artIcon:()=>new Node('canvas')};
+ c.LeafFirstWeapons=weapons;
+ const model=c.LeafEquipment.create({player:c.p,slot:0});
+ for(const id of c.LeafEquipment.allIds.slice(0,7))model.receive(id);
+ const before=JSON.stringify(c.p);
+ openCollection(c,click);
+ const tick=()=>new Promise(resolve=>setImmediate(resolve));
+ const list=()=>bag.querySelectorAll('.lc-design-cell');
+ const select=(label,value)=>{const s=bag.querySelectorAll('.lc-design-select').find(x=>x['aria-label']===label);s.value=value;s.onchange()};
+ click(bag,'1차 직업 장비 125종');await tick();
+ assert.equal(list().length,24);assert.equal(prepared.length,0);
+ assert.equal(bag.querySelector('.lc-count strong').textContent,'7 / 21종');
+ assert.equal(bag.querySelector('.lc-attack').textContent,'도감 공격력 +1%');
+ const names=new Set();
+ for(let page=0;page<6;page++){
+  for(const tile of list())names.add(tile.title);
+  if(page<5){click(bag,'다음');await tick()}
+ }
+ assert.equal(names.size,125);
+ for(const [label,n] of [['공용',51],['전사',18],['마법사',20],['궁수',18],['격투가',18]]){
+  click(bag,label+' '+n);await tick();assert.equal(bag.querySelector('.lc-design-count').textContent,n+'종 · 수집 등록 대기');
+ }
+ click(bag,'전사 18');await tick();
+ select('장착 부위','weapon');await tick();assert.equal(list().length,6);
+ select('세트 및 분류','warrior/lion');await tick();assert.equal(list().length,3);
+ list()[0].onclick();
+ assert.equal(bag.querySelector('.ll-detail-tag').textContent,'수집 연동 대기');
+ assert.match(bag.querySelectorAll('.ll-fact-value').map(x=>x.textContent).join(' '),/7부위 \/ 9종/);
+ const setMember=bag.querySelectorAll('.lc-set-member').find(x=>x.textContent.includes('투구'));
+ setMember.onclick();await tick();assert.equal(list().length,9);
+ assert.match(bag.querySelector('.ll-detail-title').textContent,/투구/);
+ const search=bag.querySelector('.lc-design-search');search.value='존재하지 않는 이름';search.oninput();await tick();assert.equal(list().length,0);
+ click(bag,'수집 도감 21종');assert.equal(bag.querySelectorAll('.ll-cell').length,21);
+ assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,undefined);
+ click(footer,'장비창으로');
+});
+test('closing or changing slot before design decoding finishes cannot render stale catalogue',async()=>{
+ const {c,bag,click,footer}=setup(true);
+ const board=require('./dist/gear/job-board.js'),weapons=require('./dist/gear/weapon-catalog.js');
+ const scope={window:{},Image:class{decode(){return Promise.resolve()}}};
+ vm.runInNewContext(gear('shared-armor'),scope);let ready;
+ c.LeafJobBoard={...board,armorAPI:()=>new Promise(resolve=>ready=resolve),artIcon:()=>new Node('canvas')};
+ c.LeafFirstWeapons=weapons;
+ openCollection(c,click);click(bag,'1차 직업 장비 125종');
+ click(footer,'장비창으로');ready(scope.window.LeafSharedArmor);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(c.menuOpen,'character');assert.equal(bag.querySelectorAll('.lc-design-cell').length,0);assert.equal(c.p.gear,undefined);
+});

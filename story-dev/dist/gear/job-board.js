@@ -230,5 +230,5 @@
 
   }
  }
- return Object.freeze({slots,same,allowed,choices,plannedDetail,session,render,reset});
+ return Object.freeze({slots,same,allowed,choices,plannedDetail,armorAPI,artIcon,session,render,reset});
 });
