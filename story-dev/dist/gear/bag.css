@@ -159,7 +159,7 @@
 .lm-drop.lm-over{background:#e0f7cb;border-color:#26663e;box-shadow:inset 0 0 0 3px #7ab774}
 .lm-quote{position:fixed;pointer-events:none;background:#143c2a;color:#fff2ac;padding:7px 11px;border:1px solid #ffdb84;border-radius:7px;z-index:100;box-shadow:0 4px 12px #26170066}
 .lm-grid .lm-misc b{font-size:25px;color:#218e89}
-.lm-grid .lm-misc small,.lm-worn{position:absolute;bottom:1px;right:1px;background:#28513e;color:white;border-radius:4px;padding:0 3px}
+.lm-grid .lm-misc small{position:absolute;bottom:1px;right:1px;background:#28513e;color:white;border-radius:4px;padding:0 3px}
 .lm-dragging{opacity:.58}
 @media(max-width:710px){
  dialog.ll-shop:has(.lm-market){padding:6px}

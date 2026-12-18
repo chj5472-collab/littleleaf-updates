@@ -103,8 +103,9 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   for(const row of controls.rows){
    const {i,uid}=row,name=items[i].name+(row.level?' +'+row.level:'');
    const cell=btn('',()=>controls.choose(row),'ll-cell');
-   cell.setAttribute('aria-label',name);cell.append(glyph(i));grid.append(cell);
-   if(row.worn)cell.append(el('small','lm-worn','착용'));
+   cell.dataset.worn=String(row.worn);
+   cell.setAttribute('aria-label',name+(row.worn?' · 착용 중':''));
+   cell.append(glyph(i));grid.append(cell);
    info.attach(cell,active,()=>({...info.gear(player,slot,i,uid),help:'우클릭으로 관리 · 왼쪽 아래 판매 칸으로 끌기'}));
    controls.decorate(cell,row);
    draggable(cell,{uid,itemId:ids[i],name,kind:'sell',row});

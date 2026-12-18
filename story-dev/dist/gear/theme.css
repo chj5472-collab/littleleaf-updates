@@ -252,9 +252,10 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
 #menuBackdrop .ll-bag button.ll-cell[aria-pressed=true]{
  background:linear-gradient(#dcf1bc,#b7d990);border-color:#2b613c;box-shadow:inset 0 0 0 2px #49804a
 }
-#menuBackdrop .ll-bag .ll-cell[aria-pressed=true]:after{
+#menuBackdrop .ll-bag .ll-cell[aria-pressed=true]:after,
+.ll-shop .lm-grid .ll-cell[data-worn=true]:after{
  content:"✓";position:absolute;right:2px;bottom:2px;color:white;background:#23563c;
- width:17px;line-height:17px;border-radius:50%;font-size:12px;text-align:center
+ width:17px;height:17px;line-height:17px;border-radius:50%;font-size:12px;font-weight:800;text-align:center;pointer-events:none;box-shadow:0 0 0 1px #fff5ce
 }
 #menuBackdrop .ll-bag .ll-cell :is(.ll-icon,.gear-icon){
  width:86%;height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none;margin:0

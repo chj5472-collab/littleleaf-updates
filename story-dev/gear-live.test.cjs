@@ -916,3 +916,22 @@ test('all NPCs open stock and bag together, with icon then price and a separate 
   click(dialog,'닫기');
  }
 });
+
+test('shop check follows the worn UID among identical weapons and clears on unequip',()=>{
+ const {c,run,dialog,click}=setup(true);
+ run(gear('market'));
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ m.receive('iron_dagger');const second=m.receive('iron_dagger');
+ assert(m.equip(second.uid));
+ c.ACTIONS.talk();
+ const cells=()=>dialog.querySelector('.lm-grid').querySelectorAll('button');
+ assert.deepEqual(cells().map(b=>b.dataset.worn),['false','true']);
+ assert.match(cells()[1]['aria-label'],/착용 중/);
+ assert(!dialog.querySelector('.lm-worn'));
+ assert(!dialog.querySelector('.lm-buy').dataset.worn);
+ click(dialog,'닫기');
+ c.menuOpen='inventory';c.refreshInventory();bagCells(c.$('inventoryDetails'))[1].ondblclick();
+ c.menuOpen=null;c.ACTIONS.talk();
+ assert.deepEqual(cells().map(b=>b.dataset.worn),['false','false']);
+ assert(!cells().some(b=>b['aria-label'].includes('착용 중')));
+});
