@@ -72,7 +72,7 @@ const StoryRaid=(()=>{
   if(!started||document.hidden||window.leafLoading)return '';
   const id=MAPS[p.map]?.storyId,a=p.story;
   if(id==='flowers'){
-   if(a?.id==='flower')return 'grove';
+   if(a?.id==='flower'||(a?.actorCue==='alarm'&&![ 'wake','rise','standing'].includes(StoryEvents.art?.()?.id)))return 'grove';
    if(a?.id==='alarm'||a?.id==='farewell')return 'blast'
   }
   if(id==='fire'){
@@ -99,13 +99,20 @@ const StoryRaid=(()=>{
   const end=place==='fire'&&state.raidEnd==='farewell';
   const epilogue=place==='ruins'&&state.raidEnd==='ash';
   if(!intro&&!end&&!epilogue)return;
+  const aftermath=()=>{
+   if(state!==p.story||p.map!==Story.ids.fire)return;
+   const x=p.x;
+   loadMap(Story.ids.ruins);
+   p.x=x;p.dir=1;cam=cameraForPlayer();
+   delete state.raidEnd;
+  };
   const steps=intro?[
    {type:'focus',x:1130,y:380,zoom:1.12,ms:1050},
    {type:'wait',ms:490},{type:'focus',x:Story.marker()??480,y:510,zoom:1.24,ms:880},
    {type:'say',who:'player',line:'저기… 저 앞치마는… 아주머니!'},
    {type:'focus',x:p.x,zoom:1,ms:350}
   ]:end?[
-   {type:'wait',ms:680},{type:'fade',opacity:1,ms:1450},{type:'wait',ms:1100},
+   {type:'wait',ms:680},{type:'fade',opacity:1,ms:1450},{type:'wait',ms:1950,transfer:aftermath},
    {type:'fade',opacity:0,ms:880}
   ]:[
    {type:'fade',opacity:1,ms:900},
@@ -116,7 +123,7 @@ const StoryRaid=(()=>{
   StoryEvents.play(steps).then(result=>{
    busy=false;chapter.hidden=true;title=0;
    if(state!==p.story||!['complete','skip'].includes(result))return;
-   if(intro)state.seenFire=true;else delete state.raidEnd;
+   if(intro)state.seenFire=true;else if(end)aftermath();else delete state.raidEnd;
    save()
   })
  }

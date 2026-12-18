@@ -80,7 +80,17 @@ const StoryActors=(()=>{
       clamp(state.actorFrom??(p.x-95),58,WORLD-58);
   const speed=sprint?465:175;
   const a=active={map:p.map,state,name,x:start,dir:direction,speed:0,distance:0,alpha:arrive?0:1};
-  const steps=[{type:'face',dir:arrive?side:-1},{type:'wait',ms:cue==='alarm'?1160:210},
+  const steps=[{type:'face',dir:arrive?side:-1},{type:'wait',ms:210},
+   ...(cue==='alarm'?[
+    {type:'focus',x:p.x,y:GROUND-40,zoom:1.24,ms:850},
+    {type:'fade',opacity:1,ms:1050},
+    {type:'fade',opacity:0,art:'sleep',ms:800},
+    {type:'wait',art:'sleep',ms:3600},
+    {type:'say',who:'로빈',line:'야! 눈 좀 떠 봐! 빨리 일어나! 마을에 불이 났어!',minMs:750},
+    {type:'wait',art:'wake',ms:2400},
+    {type:'wait',art:'rise',ms:900},
+    {type:'focus',x:p.x,y:GROUND-60,zoom:1,art:'standing',ms:380}
+   ]:[]),
    {type:'actor',ms:Math.max(430,Math.abs(end-start)/speed*1000),update(t){
     const u=arrive?1-Math.pow(1-t,1.3):t*t*(2-t);
     a.x=start+(end-start)*u;a.distance=Math.abs(a.x-start);a.speed=t<1?speed:0;

@@ -4,13 +4,13 @@
 const StarflowerGrove=(()=>{
  const {sin,cos,abs,min,max,round,floor,PI}=Math;
  const fraction=v=>v-floor(v);
- const spots=[690,867,1044,1221,1398],ground=574;
+ const ground=574;
  const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)');
  let textures,lastState,lastTime=0,lastCount=0,petals=[];
  function images(){
-  if(!textures)textures=['grove','botany'].map(name=>{
+  if(!textures)textures=['grove','botany','boughs'].map(name=>{
    const img=new Image();
-   img.src='assets/story/starflower/'+name+'.webp';
+   img.src=name==='boughs'?'assets/story/wind-forest/boughs.webp':'assets/story/starflower/'+name+'.webp';
    return img;
   });
   return textures;
@@ -123,8 +123,8 @@ const StarflowerGrove=(()=>{
   g.drawImage(textures[1],2,2,96,94,-d/2,-d/2,d,d);
  }
  function patch(g,i,t,cut,lit){
-  const x=spots[i],swing=sin(t*1.8+i)*2.4+sin(t*3+i*.7);
-  g.save();g.translate(x,ground-4);
+  const [x,y]=Story.flowerPath[i],swing=sin(t*1.8+i)*2.4+sin(t*3+i*.7);
+  g.save();g.translate(x,y-4);
   g.fillStyle='#63441b70';g.beginPath();g.ellipse(0,0,31,4,0,0,PI*2);g.fill();
   const h=52+(i%3)*5;
   if(!cut){
@@ -156,14 +156,14 @@ const StarflowerGrove=(()=>{
   }
   lastState=a;lastTime=t;lastCount=n;
   const clock=reduced?0:t;
-  for(let i=0;i<spots.length;i++){
-   if(spots[i]<view-58||spots[i]>view+width+58)continue;
+  for(let i=0;i<Story.flowerPath.length;i++){
+   if(Story.flowerPath[i][0]<view-58||Story.flowerPath[i][0]>view+width+58)continue;
    patch(g,i,clock,i<n,active&&i===n);
   }
   for(let k=petals.length-1;k>=0;k--){
    const {i,start}=petals[k],u=(t-start)/.78;
    if(u>=1||reduced){petals.splice(k,1);continue}
-   g.save();g.translate(spots[i],ground-56);
+   g.save();g.translate(Story.flowerPath[i][0],Story.flowerPath[i][1]-56);
    g.globalAlpha=min(1,3*(1-u));
    for(let j=0;j<10;j++){
     const angle=2*PI*j/10;
@@ -172,9 +172,9 @@ const StarflowerGrove=(()=>{
    g.translate(28*sin(PI*u),-179*u+71*u*u);
    g.rotate(.42*sin(PI*u));bloom(g,48-28*u);g.restore();
   }
-  if(active&&n===5&&view+width>spots[4]-50){
+  if(active&&n===5&&view+width>950){
    const u=reduced||!petals.length?1:min(1,(t-petals[petals.length-1].start)/.78);
-   g.save();g.translate(spots[4],ground-222+sin(clock*2)*3);
+   g.save();g.translate(1000,ground-74+sin(clock*2)*3);
    g.globalAlpha=max(0,2*u-1);
    haze(g,0,0,54,'#ffef89db');
    g.drawImage(textures[1],104,100,160,89,-39,-22,78,44);
@@ -190,10 +190,16 @@ const StarflowerGrove=(()=>{
   stream(g,clock);light(g,clock,view,width,!alarm(a));
   g.imageSmoothingEnabled=true;
   if(!alarm(a))butterflies(g,clock,view,width);
+  g.imageSmoothingEnabled=false;
+  for(const {x,y,w} of MAPS[p.map].platforms)if(x+w>=view&&x<=view+width)
+   if(w>310)g.drawImage(textures[2],2,2,308,63,x-2,y-18,w+4,63);
+   else g.drawImage(textures[2],318,2,308,54,x-2,y-13,w+4,54);
+  g.imageSmoothingEnabled=true;
   garden(g,t,a,view,width,reduced);
   g.restore();return true;
  }
- function shadow(g,p,y){
+ function shadow(g,p,y,ledges){
+  for(const b of ledges)if(p.x>b.x-12&&p.x<b.x+b.w+12&&p.y<=b.y+.1)y=min(y,b.y);
   g.save();g.globalAlpha=1/(1+max(0,y-p.y)/64);
   g.fillStyle='#54270978';g.beginPath();g.ellipse(p.x,y,24,4,0,0,PI*2);g.fill();g.restore();
  }
@@ -201,7 +207,7 @@ const StarflowerGrove=(()=>{
   g.beginPath();g.roundRect(x-w/2,y,w,h,8);g.fillStyle='#152d30e8';g.fill();
  }
  function mark(g,x,y,t){
-  g.save();g.translate(x,y-206+(reduce.matches?0:3*sin(t*3)));
+  g.save();g.translate(x,y-81+(reduce.matches?0:3*sin(t*3)));
   label(g,0,-17,63,28);
   g.fillStyle='#fff3b3';g.font='bold 16px system-ui';g.textAlign='center';g.fillText('별꽃',0,3);
   for(let i=0;i<5;i++)dab(g,-10+i*2,15+2*i,20-i*4,2,'#ffdc50');

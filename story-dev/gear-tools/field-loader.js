@@ -11,7 +11,7 @@ window.LeafFieldKit=(()=>{
   if(window.requestIdleCallback)window.requestIdleCallback(()=>done(),{timeout:24});
   else setTimeout(done,0);
  });
- async function bake(sex,mask,copy,signal,portraitOnly=false){
+ async function bake(sex,mask,copy,signal,portraitOnly=false,loan=false){
   if(!['male','female'].includes(sex))throw Error('잘못된 모험가');
   const packs=new Map(),urls=new Set();
   const check=()=>signal?.throwIfAborted();
@@ -60,7 +60,9 @@ window.LeafFieldKit=(()=>{
     check();await kit.prepare(sex,m.id);
     for(let k=0;k<m.n;k++){
      check();
-     const c=kit.sprite(sex,m.id,k,mask,{weaponVisible:!!(mask&1)});
+     // The basic blade is already painted on the original body sheet.
+     const bodyMask=loan?mask&~1:mask;
+     const c=kit.sprite(sex,m.id,k,bodyMask,{weaponVisible:!!(mask&1)});
      const [x,y,angle,length]=kit.infoFor(sex,m.id,k).guard;
      const [cx,cy]=m.id==='walk'?[160,350]:m.id==='hit'?[150,290]:[200,380];
      copy(m.id,k,m[sex],c,280,472,{x:x-cx,y:y-cy,angle,length});

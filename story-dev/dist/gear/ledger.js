@@ -140,8 +140,9 @@ const StoryLedger=(()=>{
  }
  function defeat(player,slot,mob,q,kind){
   const a=player.story;
+  const training=a.status==='training'&&a.id===q.id&&a.afterTraining&&a.history?.[q.id]&&a.count===q.total;
   if(player.job||mob.alive!==false||mob.source!=='story'||!mob.monsterId||
-     a.history?.[q.id]||a.count>=q.total||a.count<(a.paidKills?.[q.id]??0))return;
+     (!training&&(a.history?.[q.id]||a.count>=q.total||a.count<(a.paidKills?.[q.id]??0))))return;
   const row=drops.find(r=>r.quest===q.id&&r.scene===q.place&&r.dropLevel===q.lv&&
    r.monsterId===mob.monsterId&&r.boss===!!mob.storyBoss);
   if(!row)return;
@@ -149,7 +150,7 @@ const StoryLedger=(()=>{
   if(!live)return;
   const {gear,link}=live,before=player.coins,n=gear.inventory.length;
   if(!link.defeated(mob,{slot,quest:q.id,scene:q.place,dropLevel:q.lv,kind,source:mob.source,monsterId:mob.monsterId}))return;
-  (a.paidKills??={})[q.id]=a.count+1;
+  if(!training)(a.paidKills??={})[q.id]=a.count+1;
   return {coins:player.coins-before,item:gear.inventory[n]};
  }
  function inspect(player,slot){

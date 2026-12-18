@@ -21,7 +21,7 @@ const StoryTutorial=(()=>{
  }
  function nearest(source){
   let best;
-  for(const m of mobs)if(m.storyMob&&m.source===source&&m.alive&&(!best||Math.abs(m.x-p.x)<Math.abs(best.x-p.x)))best=m;
+  for(const m of mobs)if(m.storyMob&&m.source===source&&m.alive&&(!best||Math.hypot(m.x-p.x,2*(m.y-p.y))<Math.hypot(best.x-p.x,2*(best.y-p.y))))best=m;
   return best;
  }
  function guide(){
@@ -35,11 +35,12 @@ const StoryTutorial=(()=>{
    return ['move','방향키로 움직이세요.',StoryPrologue.doorX(),GROUND-212,'',true];
   if(a.huntTrip){
    const m=nearest('revisit');
-   if(m)return ['basic',(Story.monsters[m.monsterId]||'몬스터')+' 사냥 · 오른쪽 포탈로 복귀',m.x,m.y-138];
+   if(m)return ['basic',(Story.monsters[m.monsterId]||'몬스터')+' 사냥 · 왼쪽 포탈로 복귀',m.x,m.y-138];
   }
   const exit=Story.exit();
   if(exit!=null){
    const goal=StoryPrologue.doorX(),dest=MAPS[exit].name;
+   if(p.y<GROUND-20)return ['dropThrough','아래로 내려가 포탈 찾기',goal,GROUND-212];
    const near=Math.abs(p.x-goal)<140&&Math.abs(p.y-GROUND)<=20;
    return [near?'dropThrough':goal>p.x?'right':'left',near?dest+' 입장':dest+' 입구로 이동',goal,GROUND-212,'',true];
   }
@@ -49,6 +50,7 @@ const StoryTutorial=(()=>{
   if(step)return [...step,null,null];
   const progress=a.count+' / '+q.total;
   if(a.status!=='training'&&(a.status==='ready'||a.count>=q.total)){
+   if(p.y<GROUND-20)return ['dropThrough',q.id==='flower'?'1층 냇가로 내려가기':'아래로 내려가기',marker,GROUND-110];
    const near=Math.abs(p.x-marker)<=134;
    const who=q.npc,particle=(who.charCodeAt(who.length-1)-0xac00)%28?'과':'와';
    const label=Story.soloLabel()||(a.status==='ready'?who+particle+' 대화':who+'에게 보고');
@@ -57,6 +59,9 @@ const StoryTutorial=(()=>{
   const target=Story.target();
   if(target){
    const [x,y]=target,dx=x-p.x,high=p.y-y>64,near=Math.abs(dx)<95&&Math.abs(p.y-y)<64;
+   if(q.id==='flower'&&p.y<y-64)return ['dropThrough','별꽃이 있는 층으로 내려가기',x,y-90,progress];
+   if(q.id==='flower'&&high&&MAPS[p.map].platforms.some(b=>b.y>=y&&b.y<p.y&&p.x>b.x+8&&p.x<b.x+b.w-8))
+    return ['jump','한 층 위로 점프',x,y-90,progress];
    if(high&&Math.abs(dx)<95)return ['jump','발판 위로 점프',x,y-109,progress];
    const verb=({farm:'당근 뽑기',fruit:'열매 따기',flower:'별꽃 따기',avoid:'깃발 확인'})[q.id]||q.goal+' 살펴보기';
    return [near?'talk':dx>=0?'right':'left',near?verb:q.goal+' 근처로 이동',near?null:x,y-109,progress]

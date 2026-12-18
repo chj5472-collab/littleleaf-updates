@@ -1,4 +1,11 @@
 [
+  ["game.js","leafSound.play('adventurerSwordSwing')","leafSound.play(Story.here()&&window.LeafFieldPreview?.bareHands()?'adventurerPunch':'adventurerSwordSwing')"],
+  ["game.js","kind==='punch'?'adventurerPunchHit'","(kind==='punch'||(kind==='basic'&&!p.job&&Story.here()&&window.LeafFieldPreview?.bareHands()))?'adventurerPunchHit'"],
+  ["game.js","collectDrops(dt);cam=","collectDrops(dt);Story.collectField(dt);cam="],
+  ["game.js","drawLevelUp();drawDrops();","drawLevelUp();drawDrops();Story.drawField();"],
+  ["game.js"," loadMap(nextIndex);"," const returning=Story.here()&&Story.portalX()<WORLD/2;loadMap(nextIndex,returning);if(returning)p.dir=-1;"],
+  ["game.js","if(started&&p.map!==index)window.startLeafLoading","const overnight=p.story?.raidEnd==='farewell'&&index===Story.ids.ruins;if(started&&p.map!==index&&!overnight)window.startLeafLoading"],
+  ["game.js","if(started)leafSound.play('portal');platforms=","if(started&&!overnight)leafSound.play('portal');platforms="],
   ["game.js", "Lv.10 · 별빛 수정숲 오른쪽 출구 너머의 파란 포탈로 가세요!", "Lv.10 · 레온의 안내를 따라 마지막 시험을 마치세요."],
   [
     "index.html",
@@ -213,7 +220,7 @@
   [
     "game.js",
     "const images=[...starterSceneImages(index),travelPortalArt,levelUpArt];",
-    "const images=[...starterSceneImages(index),travelPortalArt,levelUpArt];\n if(map.storyId)images.push(...StoryField.images(map),...StoryMotionArt.images(map,custom.gender,p.story));"
+    "const images=[...starterSceneImages(index),travelPortalArt,levelUpArt];\n if(map.storyId==='fire')images.push(...(MAPS[Story.ids.ruins].villageArt?.images()??[]));\n if(map.storyId)images.push(...StoryField.images(map),...StoryMotionArt.images(map,custom.gender,p.story));"
   ],
   [
     "game.js",
@@ -278,7 +285,7 @@
   [
     "game.js",
     " const nearRight=Math.abs(p.x-(WORLD-150))<140;",
-    " if(StoryPrologue.enter())return true;\n const nearRight=map.yard?map.yard.door.contains(p):Math.abs(p.x-(WORLD-150))<140;"
+    " if(StoryPrologue.enter())return true;\n const nearRight=map.yard?map.yard.door.contains(p):(!Story.here()||Math.abs(p.y-GROUND)<20)&&Math.abs(p.x-StoryPrologue.doorX())<140;"
   ],
   [
     "game.js",

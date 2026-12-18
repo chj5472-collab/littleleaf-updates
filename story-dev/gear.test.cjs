@@ -247,6 +247,16 @@ test('story hands use the farm loan without changing the gear ledger or rebaking
  delete w.p.gear.equipped.blade;await field.sync().ready;
  assert.deepEqual(calls,[0,0,1,0,1,0]);
 });
+test('Veron lends the original blade after grass and takes no inventory slot',async()=>{
+ const {w}=host(),field=w.window.LeafFieldPreview;
+ w.p.story={id:'grass',status:'active'};assert(field.bareHands());
+ for(const id of ['fruit','stone','heal','knife']){
+  w.p.story={id,status:'ready',history:{grass:{coins:5}}};
+  assert(field.borrowed());assert.equal(field.snapshot().mask,1);assert(!field.bareHands());
+ }
+ w.p.story.status='active';assert(field.bareHands());assert(!field.borrowed());
+ assert.equal(w.p.gear,undefined);
+});
 test('the packaged hand and field loader match the build source',()=>{
  const source=text('gear-tools/field-loader.js').split('__FIELD_SOURCE__')[1];
  assert.ok(text(build('field-kit.js')).endsWith(source));

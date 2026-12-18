@@ -35,7 +35,9 @@ const StoryMotionArt=(()=>{
   if(map.yard&&state?.id==='dream'&&state.prologue==='wake')key=gender(sex);
   else if(['hill','flowers'].includes(map.storyId))key='flowers';
   else if(['village','wind','training','camp','trial','mushroom','crystal','cave'].includes(map.storyId))key='village';
-  for(const prev of cache.keys())if(prev!==key)cache.delete(prev);
+  const nap=map.storyId==='flowers'?gender(sex):null;
+  for(const prev of cache.keys())if(prev!==key&&prev!==nap)cache.delete(prev);
+  if(nap)return [image(key),image(nap)];
   return key?[image(key)]:[];
  }
  function frame(times,ms,loop=false){
@@ -81,7 +83,8 @@ const StoryMotionArt=(()=>{
   }
  }
  function player(g,p,sex,map,cue){
-  if(!map.yard||p.story?.id!=='dream'||p.story.prologue!=='wake')return false;
+  const nap=map.storyId==='flowers'&&p.story?.actorCue==='alarm'&&['sleep','wake','rise'].includes(cue?.id);
+  if(!nap&&(!map.yard||p.story?.id!=='dream'||p.story.prologue!=='wake'))return false;
   const [id,k]=pose(cue);
   const unit=124*.85/(gender(sex)==='female'?334:338);
   return draw(g,image(gender(sex)),400,380,id==='palm'?k+12:k,id==='wake'?1:0,unit,p.x,p.y,p.dir);

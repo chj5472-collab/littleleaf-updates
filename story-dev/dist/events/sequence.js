@@ -39,6 +39,9 @@ const StoryEvents=(()=>{
   const r=run,s=r.steps[++r.index];
   if(!s)return finish('complete');
   r.nextQueued=false;
+  if(s.transfer&&black.style.opacity==='1'){
+   s.transfer();r.map=p.map;r.cam=cam;
+  }
   if(s.art)r.art={id:s.art,ms:0};
   r.ms=0;r.fromX=p.x;r.fromFocus={...r.focus};r.fade=Number(black.style.opacity);
   caption.hidden=s.type!=='say';

@@ -22,7 +22,7 @@ const Story=(()=>{
  ['rage','wind',5,'끝없는 분노','모험가','내가 조금만 더 강했더라면…','처치',10],
  ['rescue','wind',5,'수상한 이방인','레온','무작정 검만 휘둘러서야 되겠나? 잠깐, 그 검은 잎은 어디서 났지?'],
  ['patrol','wind',5,'레온의 첫 수련','레온','풀방울 30마리를 잡아 보자. 서두르지 말고 한 마리씩.','처치',30],
- ['stat','training',5,'힘만으로는 부족하다','레온','능력치 창부터 살펴봐라. 실제 투자는 전직 후 11레벨부터다.','능력치 확인',1],
+ ['stat','training',5,'힘만으로는 부족하다','레온','먼저 네 몸 상태를 살펴보거라.','능력치 확인',1],
  ['gear','training',6,'무기를 다루는 법','레온','장비를 비교하는 법부터 배워 보자.','무기 비교',1],
  ['skill','training',6,'싸움에도 기술이 필요하다','레온','돌을 던져 한 녀석을 쓰러뜨려 봐라.','돌',1],
  ['drill','training',6,'흔들리지 않는 자세','레온','이번에는 풀방울 40마리다. 공격 방법은 네가 골라라.','처치',40],
@@ -54,12 +54,28 @@ const Story=(()=>{
   const {hp,touch}=q.id==='watch'?{hp:80,touch:7}:encounters[q.id];
   Object.assign(m,{level:q.lv,hp,maxHP:hp,touch,xp:0});
  }
+ const flowerPath=[[1580,574],[398,482],[1110,379],[1605,280],[578,172]];
+ const ledges=rows=>rows.map(([x,y,w])=>({x,y,w}));
+ function terrainFor(id,width){
+  // Cross the brook in alternating directions. All gaps are within a walking jump.
+  if(id==='flowers')return ledges([
+   [1270,472,352],[938,492,241],[565,468,290],[240,482,260],
+   [350,375,332],[767,392,189],[1040,379,296],
+   [1384,280,353],[984,262,314],[699,252,205],[413,172,320]
+  ]);
+  if(id==='hill')return ledges([[631,457,285],[965,363,270]]);
+  if(!['wind','training','mushroom','crystal'].includes(id))return [];
+  const rows=[[631,457,285],[965,363,270],[353,359,240],[645,260,245],[944,164,270],
+   [width-375,457,260],[width-390,260,260]];
+  if(width>=1900)rows.push([1270,457,245],[1260,263,245]);
+  if(width>=2250)rows.push([1585,361,260],[1560,165,275]);
+  return ledges(rows);
+ }
  // Append the yard after all numbered areas so existing saves keep their indices.
  const register=maps=>[...scenes,ElinaYard.scene].forEach(([storyId,name,skin,width])=>{
   ids[storyId]=maps.length;
-  const ledge=['hill','training','wind','trial','mushroom','crystal'].includes(storyId);
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
-   platforms:ledge?[{x:631,y:457,w:285},{x:965,y:363,w:270}]:[]});
+   platforms:terrainFor(storyId,width)});
   if(storyId==='fire'&&typeof BurningSunleaf!=='undefined')maps[ids.fire].villageArt=BurningSunleaf;
   else if(storyId==='ruins'&&typeof RuinedSunleaf!=='undefined')maps[ids.ruins].villageArt=RuinedSunleaf;
   else if(['village','fire','ruins'].includes(storyId)&&typeof SunleafVillage!=='undefined')maps[ids[storyId]].villageArt=SunleafVillage;
@@ -120,7 +136,13 @@ const Story=(()=>{
   closeMenu();
   get().huntTrip=id;loadMap(ids[row.scene]);save();hud();
  }
+ function portalX(){
+  const back=here()&&(get()?.huntTrip||(locations()==='hill'&&current()?.id==='heal')||
+   (locations()==='flowers'&&current()?.id==='farewell')||(locations()==='cave'&&current()?.id==='gate'));
+  return back?150:WORLD-150;
+ }
  function exit(){
+  if(get()?.raidEnd==='farewell')return;
   if(get()?.huntTrip)return ids.camp;
   // The yard has a physical house door, not a right-edge quest portal.
   if(MAPS[p.map]?.yard)return StoryPrologue.outside()?ids[ElinaYard.door.to]:undefined;
@@ -132,7 +154,7 @@ const Story=(()=>{
  function soloLabel(){
   const q=current(),a=get();
   if(!match()||!q)return '';
-  if(q.id==='flower'&&a.status==='active')return '별꽃 엮기';
+  if(q.id==='flower'&&a.status==='active')return '1층 냇가에서 별꽃 엮기';
   if(q.id==='ash')return '검은 잎 살피기';
   if(q.id==='rage')return '숨 고르기';
   return ''
@@ -141,14 +163,30 @@ const Story=(()=>{
   if((typeof StoryTrial!=='undefined'&&StoryTrial.active())||!showNpc||!match()||get().status==='done')return null;
   if(npcX==null&&current().id==='ash')return 690;
   const shop=MAPS[p.map].shop;
-  if(npcX==null&&soloLabel()&&current().id==='flower')return 1398;
+  if(npcX==null&&soloLabel()&&current().id==='flower')return 1000;
   if(npcX==null&&Number.isFinite(get().actorX))return get().actorX;
   if(npcX==null&&current().id==='alarm')return 1510;
   return npcX??(current().npc==='던컨'&&shop?.target==='duncan'?shop.x-230:480)
  }
+ const population=id=>({patrol:8,drill:9,hunt:10,watch:11,test:12})[id]??5;
+ function spacedHome(){
+  const candidates=MAPS[p.map].platforms.map(b=>[b.x+b.w/2,b.y]);
+  for(let x=600;x<=WORLD-150;x+=190)candidates.push([x,GROUND]);
+  let best,score=-Infinity;
+  for(const [x,y] of candidates){
+   let gap=Infinity;
+   for(const m of mobs)if(m.alive&&Math.abs((m.base??GROUND)-y)<78)
+    gap=Math.min(gap,Math.abs(x-m.x),Math.abs(x-(m.home??m.x)));
+   const distance=Math.hypot(x-p.x,y-p.y);
+   const value=Math.min(260,gap)+Math.min(distance,450)*.08-(distance<135?130:0);
+   if(value>score){best=[x,y];score=value}
+  }
+  return best;
+ }
  function summon(x,boss=false,source='debug'){
   const forest=MAPS[p.map]?.windArt;
-  const spot=forest&&!boss&&source!=='debug'?forest.place(x,mobs,p.x):null;
+  const spread=trainingXP[current()?.id]||source==='revisit'&&MAPS[p.map].platforms.length>3;
+  const spot=boss||source==='debug'?null:spread?spacedHome():forest?.place(x,mobs,p.x);
   const m=spot?spawn(...spot):spawn(Math.min(WORLD-160,x));m.storyMob=true;
   m.monsterId=StoryField.monsterId(MAPS[p.map],boss,source);
   m.source=source;
@@ -180,17 +218,19 @@ const Story=(()=>{
   }
   if(!match())return;
   if(a.status==='training'){
-   if(!finishTraining())for(let i=0;i<5;i++)summon(725+i*207,false,'story');
+   if(!finishTraining())for(let i=0;i<population(q.id);i++)summon(725+i*207,false,'story');
    return;
   }
   if(a.status!=='active')return;
   if(['처치','돌'].includes(q.goal)){
-   for(let i=0;i<Math.min(5,q.total-a.count);i++)summon(725+i*207,q.id==='boss','story');
+   for(let i=0;i<Math.min(population(q.id),q.total-a.count);i++)summon(725+i*207,q.id==='boss','story');
   }
  }
  function arrive(){
+  pickups=[];
   if(get()){
    get().place=locations()||null;
+   if(locations()==='ruins'&&get().raidEnd==='farewell')delete get().raidEnd;
    if(locations()==='camp')delete get().huntTrip;
    if(get().id==='farm'&&get().status==='active')get().hoeIssued=true;
    const error=StoryLedger.resume(p,activeCharacterSlot);
@@ -308,6 +348,7 @@ const Story=(()=>{
  function target(){
   let a=get(),q=current();
   if(!match()||a.status!=='active'||a.count>=q.total||lesson()||['처치','돌','물약'].includes(q.goal))return null;
+  if(q.id==='flower')return [...flowerPath[a.count]];
   return ['깃발','열매'].includes(q.goal)?[758,457]:[690+a.count*177,GROUND]
  }
  function progress(xp=0){
@@ -318,6 +359,74 @@ const Story=(()=>{
   const i=window.LeafEquipment.allIds.indexOf(item.itemId),parts=window.PrologueParts;
   return [parts?.slots,parts?.campSlots,parts?.huntSlots][Math.floor(i/7)]?.[i%7]?.name??'장비';
  }
+ // Credit with the kill, before XP can save or move the player. The pickups
+ // are visual receipts only, independent of the legacy coin collector.
+ let pickups=[];
+ const atlases={};
+ function scatter(m,loot){
+  if(!loot)return;
+  const add=(type,label,offset,tile)=>{
+   const x=m.x,y=(m.base??GROUND)-15;
+   pickups.push({type,label,offset,tile,x,y,ox:x,oy:y,age:0});
+  };
+  if(loot.coins){
+   add('coin','+'+loot.coins+' 코인',-30);
+   const id=({grass_slime:'archer2',mushroom_slime:'mage0',crystal_slime:'mage1',corrupted_crystal_slime:'mage2'})[m.monsterId];
+   if(id&&typeof LOOT_ITEMS!=='undefined'&&LOOT_ITEMS[id]&&Math.random()<.4){
+    p.loot??={};p.loot[id]=(p.loot[id]??0)+1;
+    add('misc',LOOT_ITEMS[id].name+' +1',32);
+   }
+  }
+  if(loot.item){
+   const item=loot.item,i=window.LeafEquipment.allIds.indexOf(item.itemId);
+   const type=i>=14?'hunt':'icons';
+   if(!atlases[type]&&typeof Image!=='undefined'){
+    const img=atlases[type]=new Image();img.src='gear/'+type+'.webp';
+   }
+   add(type,lootName(item)+(item.pending?' · 수령 대기':' 획득'),0,i>=14?i-14:i);
+  }
+ }
+ function collectField(dt){
+  if(!pickups.length)return;
+  pickups=pickups.filter(d=>{
+   const gear=d.tile!=null;
+   d.age+=dt;
+   if(d.age<(gear?2:1.25)){
+    const u=Math.min(1,d.age/.45);
+    d.x=d.ox+u*d.offset;
+    d.y=d.oy-(gear?12:0)-Math.sin(u*Math.PI)*(gear?66:41)+Math.sin(d.age*5)*2;
+    return true;
+   }
+   const dx=p.x-d.x,dy=p.y-35-d.y,r=Math.hypot(dx,dy),step=dt*(490+r);
+   if(r>Math.max(10,step)){d.x+=dx*step/r;d.y+=dy*step/r;return true}
+   floats.push({x:p.x,y:p.y-(gear?165:d.type==='coin'?93:125),t:1,txt:d.label,color:gear?'#92ffdb':'#ffdf86'});
+   return false;
+  });
+ }
+ function drawField(){
+  for(const d of pickups){
+   const {x,y,type,tile,age}=d;
+   if(x<cam-100||x>cam+W+100)continue;
+   if(type==='coin'){drawDroppedCoin(x,y,age,age>=1.25);continue}
+   ctx.save();
+   if(type==='misc'){
+    ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle='#243f4f';ctx.fillRect(-9,-9,18,18);
+    ctx.fillStyle='#65dad0';ctx.fillRect(-7,-7,14,14);ctx.fillStyle='#ecffff';ctx.fillRect(-5,-2,5,5);
+   }else{
+    round(ctx,x-21,y-21,42,42,9,'#ffdc7c');round(ctx,x-19,y-19,38,38,8,'#fff2ce');
+    const img=atlases[type],cols=type==='hunt'?4:7;
+    if(img?.naturalWidth){
+     const w=img.naturalWidth/cols,h=img.naturalHeight/(cols===4?2:3);
+     ctx.drawImage(img,tile%cols*w,Math.floor(tile/cols)*h,w,h,x-18,y-18,36,36);
+    }
+    if(age<2){
+     const label=d.label.split(' 획득')[0],w=label.length*16+16;
+     round(ctx,x-w/2,y-50,w,24,6,'#102e26ef');text(ctx,label,x,y-33,15,'#ffedab');
+    }
+   }
+   ctx.restore();
+  }
+ }
  function killed(m,kind){
   if(get()?.huntTrip){
    const row=trip();
@@ -325,8 +434,9 @@ const Story=(()=>{
    mobs=mobs.filter(x=>x!==m);
    const item=StoryLedger.recover(p,activeCharacterSlot,m);
    if(item){
+    scatter(m,{item});
     mobs=mobs.filter(x=>x.source!=='revisit');save();hud();
-    hint(lootName(item)+(item.pending?' 수령 대기':' 획득')+' · 오른쪽 포탈로 야영지 복귀');
+    hint(lootName(item)+(item.pending?' 수령 대기':' 획득')+' · 왼쪽 포탈로 야영지 복귀');
    }else summon(p.x<WORLD/2?WORLD-300:640,row.boss,'revisit');
    return;
   }
@@ -335,6 +445,7 @@ const Story=(()=>{
   if(a.status==='training'&&rate){
    if(m.alive!==false||finishTraining())return;
    mobs=mobs.filter(x=>x!==m);
+   scatter(m,StoryLedger.defeat(p,activeCharacterSlot,m,q,kind));
    gainXP(rate);
    if(!finishTraining()){
     summon(p.x<WORLD/2?WORLD-300:640,false,'story');hud();
@@ -345,6 +456,7 @@ const Story=(()=>{
   if(q.id==='boss'&&m.storyBoss&&m.source==='story'&&get().count===0)get().crystalX=m.x;
   if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'&&p.skills.rock)){
    const loot=StoryLedger.defeat(p,activeCharacterSlot,m,q,kind);
+   scatter(m,loot);
    const xp=rate&&!a.history?.[q.id]&&a.count<q.total&&a.count>=(a.xpKills?.[q.id]??0)?rate:0;
    if(xp)(a.xpKills??={})[q.id]=a.count+1;
    progress(xp);
@@ -389,7 +501,7 @@ const Story=(()=>{
   const left=q.total-a.count,talk=control('talk');
   if(a.status==='training'){
    const n=Math.max(0,Math.ceil((xpToNextLevel(p.level)-(p.xp||0))/trainingXP[q.id]));
-   return '이곳에서 '+n+'마리만 더 잡으면 '+(q.lv+1)+'레벨이다.\n그땐 다시 보고하지 않아도 된다.';
+   return '이곳에서 '+n+'마리만 더 상대해 보렴.\n그땐 다시 보고하지 않아도 된다.';
   }
   if(trainingXP[q.id])return '이제 '+left+'마리 남았구나. 검을 써도, 돌을 던져도 좋아.\n다 잡고 나면 내게 돌아오렴.';
   if(q.id==='farm')return !a.hoe?'가방을 열어 보렴. 장비 탭에서 호미를 두 번 누르면 돼.':
@@ -420,7 +532,7 @@ const Story=(()=>{
   const pt=target();
   if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){progress();return}
   const npc=marker();
-  if(npc==null||Math.abs(p.x-npc)>134)return hint(instruction());
+  if(npc==null||Math.abs(p.x-npc)>134||Math.abs(p.y-GROUND)>20)return hint(instruction());
   converse()
  }
  function converse(replay=false){
@@ -443,10 +555,10 @@ const Story=(()=>{
   const a=get(),q=current();
   if(StoryPrologue.outside())return '엘리나의 집에 들어가기';
   if(MAPS[p.map]?.yard)return '목적지 · '+MAPS[ids[ElinaYard.door.to]].name;
-  if(a.huntTrip)return (trip()?'도감 사냥':'사냥 종료')+' · 오른쪽 포탈로 야영지 복귀';
+  if(a.huntTrip)return (trip()?'도감 사냥':'사냥 종료')+' · 왼쪽 포탈로 야영지 복귀';
   if(a.status==='done'||!match()){
    const dest=MAPS[exit()]?.name||'갈림길';
-   return dest+' · '+(MAPS[p.map]?.interior?'오른쪽 문':'오른쪽 포탈')+'에서 '+control('dropThrough');
+   return dest+' · '+(MAPS[p.map]?.interior?'오른쪽 문':portalX()<WORLD/2?'왼쪽 포탈':'오른쪽 포탈')+'에서 '+control('dropThrough');
   }
   if(a.status==='training')return trainingHint();
   const step=lesson();if(step)return control(step[0])+' · '+step[1];
@@ -545,7 +657,8 @@ const Story=(()=>{
   }else if(marker()!=null&&soloLabel()){
    if(!StoryDialogue.active()&&(get().status==='ready'||get().count>=current().total)){
     const x=marker(),base=GROUND-(ruinsArt||windArt?86:groveArt?23:0);
-    round(ctx,x-91,base-155,182,33,9,'#182e31ec');
+    const width=groveArt?286:182;
+    round(ctx,x-width/2,base-155,width,33,9,'#182e31ec');
     text(ctx,soloLabel()+' · '+(keyName(bindings.talk)||'대화'),x,base-133,16,'#ffecaa')
    }
   }else if(marker()!=null){
@@ -567,7 +680,7 @@ const Story=(()=>{
     ctx.strokeStyle='#573411';ctx.lineWidth=4;ctx.strokeText(mark,x,GROUND-178);ctx.restore()
    }
    text(ctx,mark,x,GROUND-178,34,tint);
-   const label=q.npc+' · '+action+(Math.abs(p.x-x)<=134?'  '+control('talk'):'');
+   const label=q.npc+' · '+action+(Math.abs(p.x-x)<=134&&Math.abs(p.y-GROUND)<20?'  '+control('talk'):'');
    const width=Math.max(146,32+label.length*14);
    round(ctx,x-width/2,GROUND-162,width,31,9,'#142d30f2');text(ctx,label,x,GROUND-141,16,tint);ctx.restore()}
   }
@@ -582,9 +695,9 @@ const Story=(()=>{
   const next=exit();
   if(next!=null&&!StoryPrologue.outside()){
    if((place==='village'||fire||ruin)&&MAPS[p.map].villageArt&&cam+W>WORLD-226)MAPS[p.map].villageArt.sign(ctx,WORLD-150,p.x);
-   if(field&&cam+W>WORLD-226)field.sign(ctx,WORLD-150,p.x);
+   if(field&&portalX()>cam-90&&portalX()<cam+W+90)field.sign(ctx,portalX(),p.x);
    if(interior)interior.door(ctx,WORLD-150,MAPS[next].name);
-   else drawTravelPortal(WORLD-150,MAPS[next].name,'다음 지역',ruinsArt?.portalHeight??windArt?.portalHeight)
+   else drawTravelPortal(portalX(),MAPS[next].name,portalX()<WORLD/2?'돌아가기':'다음 지역',ruinsArt?.portalHeight??windArt?.portalHeight)
   }
  }
  function debug(){
@@ -615,7 +728,7 @@ const Story=(()=>{
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {flowerPath,drawField,collectField,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
@@ -685,5 +798,5 @@ const StoryPrologue=(()=>{
   });
   return true;
  }
- return {connect,begin,arrive,tick,enter,outside,doorX:()=>outside()?site.door.x:WORLD-150};
+ return {connect,begin,arrive,tick,enter,outside,doorX:()=>outside()?site.door.x:Story.portalX()};
 })();

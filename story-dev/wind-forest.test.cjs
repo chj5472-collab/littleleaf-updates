@@ -46,7 +46,7 @@ test('wind alone loads the full route, two platform tiles and four rows of poses
  assert.deepEqual(frames.slice(0,2),[[0,672,0,1280,550,0,0,1280,550],[0,1040,550,1280,170,0,550,1280,170]]);
  render(2,510);
  const tops=frames.filter(r=>r[0]===1&&r[2]===2).map(r=>[r[5]+2,r[6]+(r[1]===2?18:13),r[7]-4]);
- assert.deepEqual(tops,Array.from(map.platforms,b=>[b.x,b.y,b.w]));
+ assert.deepEqual(tops,Array.from(map.platforms.filter(b=>b.x<=1790&&b.x+b.w>=510),b=>[b.x,b.y,b.w]));
  assert.notDeepEqual(render(1),render(2));
  const still=scene(true);still.ready();assert.deepEqual(still.render(1),still.render(2));
 });

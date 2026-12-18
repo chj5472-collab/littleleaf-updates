@@ -52,7 +52,7 @@ test('each hunt uses a stable species, including reinforcements and the boss',()
   assert.equal(first.monsterId,expected[q.id]);assert.equal(!!first.storyBoss,q.id==='boss');
   first.alive=false;story.killed(first,q.goal==='돌'?'rock':'basic');
   assert.equal(world.p.story.count,1);
-  assert.equal(world.mobs.length,Math.min(5,q.total-1));
+  assert.equal(world.mobs.length,Math.min(({patrol:8,drill:9,hunt:10,watch:11,test:12})[q.id]??5,q.total-1));
   for(const m of [first,...world.mobs]){
    assert.equal(m.monsterId,expected[q.id]);assert.equal(m.source,'story');
   }

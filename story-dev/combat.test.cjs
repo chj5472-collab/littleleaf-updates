@@ -51,7 +51,7 @@ test('production spawn, gear and attack formulas match all seven encounters and 
     if(id==='stone')assert.equal(rocks,2);
    }
    mob.alive=false;s.killed(mob,id==='skill'||id==='stone'?'rock':'basic');
-   if(id==='hunt'||id==='rage')assert.equal(c.mobs.length,5);
+   if(id==='hunt'||id==='rage')assert.equal(c.mobs.length,id==='hunt'?10:5);
    for(const m of c.mobs)verify(m);
    c.p=JSON.parse(JSON.stringify(c.p));s.arrive();
    for(const m of c.mobs)verify(m);

@@ -5,7 +5,9 @@ const WindForest=(()=>{
  const {abs,sin,cos,min,max,round,floor,PI}=Math;
  const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)');
  const fraction=x=>x-floor(x),tau=PI*2,ground=574;
- const platforms=[{x:631,y:457,w:285},{x:965,y:363,w:270},{x:1320,y:457,w:300}];
+ const platforms=[{x:631,y:457,w:285},{x:965,y:363,w:270},{x:1320,y:457,w:300},
+  {x:350,y:357,w:240},{x:650,y:260,w:250},{x:960,y:165,w:269},
+  {x:1310,y:263,w:290},{x:1680,y:361,w:275},{x:1670,y:162,w:270},{x:1995,y:457,w:220}];
  const homes=[[715,ground],[815,457],[1098,363],[1270,ground],[1715,ground],
   [1498,457],[1990,ground],[993,ground]];
  function place(x,others,playerX){

@@ -102,7 +102,7 @@ test('farewell camera, dialogue cancellation and report survive reload',async()=
  c.reload();c.s.converse();raid.line(1);assert.equal(raid.phase(),'heart');
  raid.line(-1);assert.equal(raid.phase(),'fire');assert.equal(c.s.current().id,'farewell');
  c.s.converse();report();await new Promise(resolve=>setImmediate(resolve));
- assert.equal(c.s.current().id,'ash');assert.equal(c.s.exit(),c.s.ids.ruins);
+ assert.equal(c.s.current().id,'ash');assert.equal(c.p.map,c.s.ids.ruins);assert.equal(c.s.exit(),undefined);
  assert(steps.some(s=>s.type==='fade'&&s.opacity===1));assert.equal(c.p.story.raidEnd,undefined);
 });
 test('crystal reveal survives reload, skips safely and cannot pay twice',async()=>{
@@ -335,4 +335,60 @@ test('NPC guidance gives contextual advice without advancing quests or paying tw
  c.p.story.count=30;s.complete();c.p.xp=218;c.reload();const before=JSON.stringify(c.p);
  s.converse();assert.match(tip,/16마리/);assert.match(s.instruction(),/16마리/);
  assert.equal(JSON.stringify(c.p),before);
+});
+
+test('all five flowers are supported, final weave requires the bank, Robin calls before the rise',async()=>{
+ const c=game(),s=c.s;s.jump('flower');s.accept();
+ const ledges=c.MAPS[c.p.map].platforms;
+ let steps,met=false;
+ Object.assign(c,{W:1280,action:null,StoryDialogue:{open(q,mode,done){
+  if(q.id==='flower'){assert.equal(mode,'report');done()}else met=q.id==='alarm'
+ }},StoryEvents:{play(list){steps=list;return Promise.resolve('complete')}}});
+ c.StoryActors=vm.runInContext(fs.readFileSync(__dirname+'/dist/events/actors.js','utf8')+';StoryActors',c);
+ for(let i=0;i<5;i++){
+  const [x,y]=s.target();
+  assert.equal(y,[574,482,379,280,172][i]);
+  if(i)assert(ledges.some(b=>b.y===y&&x>b.x&&x<b.x+b.w));
+  c.p.x=x;c.p.y=y;s.talk();c.reload();
+ }
+ c.p.x=s.marker();c.p.y=174;s.talk();assert.equal(s.current().id,'flower');
+ c.p.y=574;c.p.vy=0;s.talk();
+ assert.equal(c.p.story.actorCue,'alarm');
+ const order=steps.map(r=>r.art||r.who).filter(Boolean);
+ assert.deepEqual([...order],['sleep','sleep','로빈','wake','rise','standing']);
+ await new Promise(resolve=>setImmediate(resolve));assert(met);
+ s.accept();s.complete();assert.equal(s.portalX(),150);assert.equal(s.exit(),s.ids.fire);
+});
+test('field pickups show all three rewards and never double-credit on collection',()=>{
+ const c=game(),s=c.s;
+ c.StoryField.monsterId=()=> 'grass_slime';
+ let coins=0,labels=0;
+ Object.assign(c,{W:1280,LOOT_ITEMS:{archer2:{name:'씨앗'}},floats:[],ctx:new Proxy({},{get:()=>()=>{}}),
+  drawDroppedCoin(){coins++},round(){},text(){labels++}});
+ vm.runInContext('Math.random=()=>0',c);s.jump('grass');s.accept();
+ const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+ assert.equal(c.p.loot.archer2,1);assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory.length,1);
+ const before=JSON.stringify(c.p);
+ s.collectField(.4);s.drawField();assert.equal(coins,1);assert.equal(labels,1);
+ for(let i=0;i<300;i++)s.collectField(1/60);
+ assert.equal(c.floats.length,3);assert.equal(JSON.stringify(c.p),before);
+ s.drawField();assert.equal(coins,1);
+});
+test('Leon hunts distribute each replacement over separate reachable homes',()=>{
+ const c=game(),s=c.s;
+ c.spawn=(x,y=c.GROUND)=>({x,y,base:y,home:x,alive:true});
+ for(const [id,n] of Object.entries({patrol:8,drill:9,hunt:10,watch:11,test:12})){
+  s.jump(id);s.accept();
+  for(let i=0;i<20;i++){
+   assert.equal(c.mobs.length,n);assert(new Set(c.mobs.map(m=>m.base)).size>=4);
+   for(const m of c.mobs)for(const b of c.mobs)if(m!==b&&m.base===b.base)assert(Math.abs(m.home-b.home)>=145);
+   const m=c.mobs[0];c.p.x=m.x;c.p.y=m.y;m.alive=false;s.killed(m,'basic');
+  }
+ }
+});
+test('after reporting a hunt, further training still drops loot once per actual kill',()=>{
+ const c=game(),s=c.s;c.StoryField.monsterId=()=> 'grass_slime';
+ vm.runInContext('Math.random=()=>0',c);s.jump('patrol');s.accept();c.p.story.count=30;s.complete();
+ const m=c.mobs[0],before=c.p.coins;m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+ assert.equal(c.p.coins,before+2);assert.equal(c.p.gear.inventory.length,1);
 });
