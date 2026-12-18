@@ -19,19 +19,22 @@ function fixture(reduced=false){
  const ctx=new Proxy({drawImage:(img,...rest)=>trace.push([img.src,...rest]),
   fillRect:(...args)=>trace.push(['pixel',...args]),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
  const w=vm.createContext({ctx,Image:class{set src(url){this.url=url;urls.push(url)}get src(){return this.url}},
-  matchMedia:()=>({matches:reduced}),p:{x:220,y:574,level:10},W:1280,H:720,GROUND:574,DEFAULT_WORLD_WIDTH:3500,WORLD:2450,
+  matchMedia:()=>({matches:reduced}),p:{x:220,y:574,level:10},W:1280,H:720,GROUND:574,DEFAULT_WORLD_WIDTH:3500,WORLD:1920,
   Story:{here:()=>false,ids:{ridge:500}},StoryCamera:{tick:noop},GIYU_TRAINING:501,advancementArt:{},levelUpArt:{},travelPortalArt:{},
   inAdvancementRoom:()=>false,jobEquipmentImages:()=>[],cam:0,time:0,performance:{now:()=>0},
   STARTER_BACKDROPS:[],STARTER_TERRAIN:[],STARTER_NPCS:[],STARTER_SLIMES:[]});
  const run=code=>vm.runInContext(code,w);
  const fn=name=>part(game,'function '+name+'(','\n}')+'\n}';
  run(read('dist/maps/mentor-rooms.js'));
+ run(read('dist/maps/highland-routes.js'));
  run(read('../overlay/dist/jobs-data.js'));
  run([part(game,'const MAPS=[','const WELCOME_MENTOR_X='),
   part(game,'const JOB_ROOM_ART=','function drawMentorRoomBackdrop('),
   part(game,'const MENTOR_ART=','function drawJobMentor('),
   ...['starterSceneImages','mapEntryImages','nearbyMentor','nextMapIndex','previousMapIndex','drawStarterBackdrop','drawStarterTerrainAtlas'].map(fn)
  ].join('\n'));
+ const install=game.match(/if\(typeof HighlandRoutes[^;]+;Story\.register/)[0].split(';Story.')[0];
+ run(install);
  // Run the actual patched draw branches. A second draw of the old backdrop,
  // training path or route floor would invoke a deliberately absent renderer.
  const draw=run('()=>{const currentMap=MAPS[p.map];'+
@@ -48,7 +51,7 @@ test('the dev patch loads only the requested room, once, without the old floor',
  assert.equal(urls.filter(url=>url.includes('job-rooms/')).length,2);
  for(const job of jobs){
   w.job=job;const map=run('MAPS[p.map=ROUTES[job]]');
-  assert(map.room&&map.width===2450&&map.platforms.length===0);
+  assert(map.room&&map.width===1920&&map.platforms.length===0);
   const url='assets/story/mentor-rooms/'+job+'.webp',images=run('mapEntryImages(p.map)');
   const [img]=images;assert.equal(img.src,url);assert.equal(images.filter(x=>x===img).length,1);
   assert.equal(draw(),false);assert.equal(run('starterSceneImages(p.map)[0]'),img);
@@ -56,13 +59,14 @@ test('the dev patch loads only the requested room, once, without the old floor',
   assert.equal(file.toString('ascii',12,16),'VP8 ');
   assert.deepEqual([file.readUInt16LE(26),file.readUInt16LE(28)],[2450,720]);
   img.naturalWidth=2450;img.complete=true;
-  for(const cam of [0,585,1170]){
+  for(const cam of [0,319,640]){
    w.cam=cam;trace.length=0;assert.equal(draw(),true);
-   assert.deepEqual(trace.filter(x=>x[0]!=='pixel'),[[url,cam-cam%2,0,1280,720,0,0,1280,720]]);
+   assert.deepEqual(trace.filter(x=>x[0]!=='pixel'),[[url,(cam-cam%2)*(2450/1920),0,1280*(2450/1920),720,0,0,1280,720]]);
   }
   assert.equal(urls.filter(u=>u===url).length,1);
  }
  assert.equal(run("MentorRooms.get('water')"),undefined);
+ assert.equal(run("MAPS[ROUTES.water].width"),2450);
  assert.match(run("JOB_ROOM_ART.water.ground.src"),/job-rooms\/water-ground/);
 });
 test('first-job access, mentor reach, both portals and reduced motion stay intact',()=>{

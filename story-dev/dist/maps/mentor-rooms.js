@@ -164,13 +164,16 @@ const MentorRooms=(()=>{
   }
   return images;
  }
+ const roomWidth=1920,exitX=roomWidth-150;
  function scene(job,width,edge,paint){
-  const sx=2450/width,sy=574/edge;
+  const sx=roomWidth/width,sy=574/edge;
   function draw(g,view,w,t,mentorX,hasExit){
    const [plate]=load(job);
    if(!plate.naturalWidth)return false;
-   g.save();g.imageSmoothingEnabled=false;
-   g.drawImage(plate,view,0,w,720,0,0,w,720);
+   g.save();g.imageSmoothingEnabled=true;
+   // Use the whole original plate. Its animated details use the same scale.
+   const src=plate.naturalWidth/roomWidth;
+   g.drawImage(plate,view*src,0,w*src,720,0,0,w,720);
    g.translate(-view,0);
    g.save();g.scale(sx,sy);
    paint(g,still.matches?0:t,view/sx,(view+w)/sx);
@@ -178,7 +181,7 @@ const MentorRooms=(()=>{
    // Contrast under the existing talk prompt, not a second set of labels.
    if(mentorX+169>view&&mentorX-169<view+w)light(g,'shade',mentorX,413,169,65,.74);
    if(view<277)light(g,'shade',90,425,187,70,.8);
-   if(hasExit&&view+w>2100)light(g,'shade',2300,425,200,70,.8);
+   if(hasExit&&view+w>exitX-200)light(g,'shade',exitX,425,200,70,.8);
    g.restore();
    return true;
   }
@@ -188,5 +191,5 @@ const MentorRooms=(()=>{
   ['warrior',scene('warrior',2167,582,citadel)],['mage',scene('mage',2172,543,observatory)],
   ['archer',scene('archer',2172,571,lodge)],['fighter',scene('fighter',2172,585,dojang)]
  ]);
- return Object.freeze({get:job=>rooms.get(job)});
+ return Object.freeze({width:roomWidth,get:job=>rooms.get(job)});
 })();

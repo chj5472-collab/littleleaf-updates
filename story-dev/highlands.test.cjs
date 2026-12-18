@@ -8,9 +8,9 @@ for(const [key,from,to] of rules)if(key==='index.html')html=html.replace(from,()
 const files=Array.from(html.matchAll(/src="(maps\/[-a-z]+\.js)"/g),x=>x[1]);
 const expected={
  home:[1280,720],village:[2050,720],farm:[1810,720],hill:[1760,720],
- flowers:[4500,2160],fire:[3500,1080],ruins:[3500,1080],wind:[4500,2160],
- training:[3000,1440],mushroom:[6000,2880],camp:[3500,1080],trial:[2000,1080],
- crystal:[4500,2160],cave:[2000,1080],homeYard:[3500,1080]
+ flowers:[4500,2160],fire:[2050,720],ruins:[2050,720],wind:[4500,2160],
+ training:[3000,1440],mushroom:[6000,2880],camp:[1800,720],trial:[1650,720],
+ crystal:[4500,2160],cave:[2000,1080],homeYard:[2172,720]
 };
 function setup(){
  const p={level:4,x:400,y:574,vy:0,skills:{rock:1},story:{id:'flower',place:'flowers',status:'ready',count:0,items:[]}};
@@ -37,7 +37,7 @@ test('development script order installs all fifteen map sizes, leaving the origi
   const m=w.MAPS[s.ids[id]];
   assert.deepEqual([m.width,m.height],size,id);
   assert.equal(m.cameraTop,720-m.height);
-  if(m.height===720){assert.equal(m.highlands,undefined);continue}
+  if(m.height===720&&id!=='camp'){assert.equal(m.highlands,undefined);continue}
   assert.equal(m.highlands.images(),m.highlands.images());
   for(const a of m.highlands.images())assert.ok(fs.existsSync(path.join(__dirname,'dist',a.url)),a.url);
  }
@@ -139,7 +139,7 @@ test('last ledges render on the real camera plane, including maps that bind thei
     draws.push([x+r[4],y+r[5],r[6]]);
   }
  },{get:(o,k)=>o[k]??(()=>{})});
- for(const id of ['wind','training','flowers','mushroom','crystal','cave','trial']){
+ for(const id of ['wind','training','flowers','mushroom','crystal','cave']){
   const m=enter(id),b=m.platforms.reduce((a,c)=>a.y<c.y?a:c);
   p.x=b.x+100;p.y=b.y;w.cam=Math.floor(Math.min(m.width-1280,Math.max(0,p.x-512))/2)*2;
   s.camera.tick(m,1);draws=[];
@@ -400,6 +400,41 @@ test('training shadow follows both live platforms in the registered map',()=>{
    const g=new Proxy({ellipse(x,y){contacts.push(y)}},{get:(o,k)=>o[k]??(()=>{})});
    map.leafField.shadow(g,{x:b.x+b.w/2,y:b.y},574,map.platforms);
    assert.ok(contacts.some(y=>Math.abs(y-b.y)<=2),JSON.stringify([contacts,b]));
+  }
+ }
+});
+
+test('compact maps have no upper collisions, preserve arrivals, and keep the camp pier covered',()=>{
+ const {w,p,s,enter}=setup();
+ for(const [id,edge,arrival] of [['homeYard',2022,1962],['fire',1900,1840],['ruins',1900,1840],['camp',1650,1590],['trial',1500,1440]]){
+  const m=enter(id);
+  assert.deepEqual([m.platforms.length,m.height,m.cameraTop],[0,720,0],id);
+  assert.deepEqual([m.width-150,m.width-210],[edge,arrival],id);
+  for(const x of [220,arrival,edge]){
+   p.x=x;p.y=574;w.cam=Math.min(x-220,m.width-1280);
+   s.camera.enter(m);s.camera.focus(-350);s.camera.tick(m,1);
+   assert.equal(s.camera.lift(),0);
+   const at=s.camera.screen(x,574);assert.equal(s.camera.world(at.x,at.y).x,x);
+  }
+ }
+ const camp=enter('camp');
+ assert.equal(camp.shop.x-66,856);assert.equal(s.shopAt(922,574).target,'camp');
+ assert.deepEqual(Array.from(camp.highlands.images(),a=>a.url),['assets/story/highlands/jetty.webp','assets/story/yard/oak.webp']);
+ const jetty=camp.highlands.images()[0],file=fs.readFileSync(path.join(__dirname,"dist",jetty.url));
+ jetty.naturalWidth=file.readUInt16LE(26);jetty.naturalHeight=file.readUInt16LE(28);
+ assert.deepEqual([jetty.naturalWidth,jetty.naturalHeight],[1774,442]);
+ const draws=[],ink={addColorStop(){}};
+ const ctx=new Proxy({createLinearGradient:()=>ink,createRadialGradient:()=>ink,
+  drawImage(img,...args){if(img.url?.endsWith('jetty.webp'))draws.push(args)}
+ },{get:(o,k)=>o[k]??(()=>{})});
+ w.ellipse=()=>{};
+ for(const x of [0,260,520]){
+  draws.length=0;
+  assert.ok(camp.highlands.draw(ctx,x,1280,1,p.story,0));
+  assert.equal(draws.length,2);
+  for(const [sx,sy,sw,sh,dx,dy,dw] of draws){
+   assert.ok(sx>=0&&sx+sw<=1774&&sy>=0&&sy+sh<=442);
+   assert.equal(dx+dw,1280);
   }
  }
 });

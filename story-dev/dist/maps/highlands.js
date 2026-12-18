@@ -42,13 +42,15 @@ const Highlands=(()=>{
   }
   g.lineTo(width+1,728);g.closePath();g.clip();
  }
- function wingPlate(g,art,x,w,line,view,span){
+ function wingPlate(g,art,x,w,line,view,span,dock){
   const l=max(view,x),end=min(view+span,x+w);
   if(l>=end)return;
-  const sx=art.naturalWidth/w;
+  // Crop a native-density portion of the dock rather than squeezing the
+  // entire lake into the short strip between the tree and the east end.
+  const sx=dock?line/574:art.naturalWidth/w,start=dock?Math.round(art.naturalWidth*.41):0;
   g.save();edgePath(g,x,view,span);
-  g.drawImage(art,(l-x)*sx,0,(end-l)*sx,line,l-view,0,end-l,574);
-  g.drawImage(art,(l-x)*sx,line,(end-l)*sx,art.naturalHeight-line,l-view,574,end-l,146);
+  g.drawImage(art,start+(l-x)*sx,0,(end-l)*sx,line,l-view,0,end-l,574);
+  g.drawImage(art,start+(l-x)*sx,line,(end-l)*sx,art.naturalHeight-line,l-view,574,end-l,146);
   g.restore();
  }
  function canvas(w,h){
@@ -185,7 +187,9 @@ const Highlands=(()=>{
   if(id==='wind')map.platforms=spans;
   else map.platforms.push(...spans.slice(original));
   Object.assign(map,{width,height,cameraTop:720-height});
-  if(height===720)return;
+  // Camp keeps its short horizontal pier. Other single-floor scenes
+  // use their native renderer, including the yard's parallax and the raid.
+  if(height===720&&id!=='camp')return;
   if(id==='cave'&&typeof CrystalHeart!=='undefined')
    Object.assign(map,{leafField:CrystalHeart,music:'crystalHeart'});
   const rise=height-720;
@@ -195,8 +199,9 @@ const Highlands=(()=>{
   const native=map.farmArt||map.hillArt||map.groveArt||map.leafField;
   const stage=map.villageArt;
   const atlas=id==='cave'?'star-crystal/quartz':'walkways';
-  const names=Array.from(new Set([wing,sky,selfDrawn?null:atlas].filter(Boolean)));
-  if((wing&&id!=='cave')||['wind','mushroom','crystal'].includes(id))names.push('yard/oak','wind-forest/boughs');
+  const names=rise?Array.from(new Set([wing,sky,selfDrawn?null:atlas].filter(Boolean))):[wing];
+  if(id==='camp')names.push('yard/oak');
+  else if((wing&&id!=='cave')||['wind','mushroom','crystal'].includes(id))names.push('yard/oak','wind-forest/boughs');
   let ready;
   function images(){
    return ready??=names.map(name=>id==='flowers'&&name===sky?map.groveArt.images()[3]:image(name));
@@ -261,13 +266,13 @@ const Highlands=(()=>{
    const x=fixed-114;
    if(id==='cave'||!wing||view+span<x-700)return;
    const edge=image(wing),w=width-x;
-   wingPlate(g,edge,x,w,lines[wing],view,span);
+   wingPlate(g,edge,x,w,lines[wing],view,span,id==='camp');
    lane(g,view,span);
    if(view<x+820){
     const tone=({camp:'#22113998',fire:'#47101bd9',ruins:'#392437bc'})[id];
     const anchor=x-view+63;
     g.save();g.translate(anchor,574);
-    const size=({village:980,farm:885,hill:1080,flowers:1130,training:970,camp:1120})[id]||1030;
+    const size=({village:980,farm:885,hill:1080,flowers:1130,training:970,camp:740})[id]||1030;
     if(['flowers','camp','hill'].includes(id))g.scale(-1,1);
     g.drawImage(tree(tone),-round(size*.36),-round(size*.595),size,round(size*.625));
     if(!tone){
@@ -281,7 +286,7 @@ const Highlands=(()=>{
    }
    g.save();g.translate(x-view,0);
    if(id==='camp'){
-    pathLight(g,w*.782,220,132,123,'#ffc647',.35+.09*sin(4*t));
+    // The lantern on the larger panorama is outside the new dock crop.
     for(let j=0;j<28;j++){
      g.globalAlpha=.65*(.5+.5*cos(t*2+j));
      g.fillStyle=j%2?'#fb82a7':'#ffb36b';
@@ -322,8 +327,10 @@ const Highlands=(()=>{
      g.restore();
     }
     extend(g,view,span,t);
-    upper(g,view,span,t);
-    if(!map.yard)steps(g,view,span);
+    if(rise){
+     upper(g,view,span,t);
+     if(!map.yard)steps(g,view,span);
+    }
    }
    g.restore();
    if(rise)motes(g,id,view,span,dy,t);

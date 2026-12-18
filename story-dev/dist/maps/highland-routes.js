@@ -3,11 +3,11 @@
 // negative Y is above the starting camera, including on first-chapter saves.
 const HighlandRoutes=(()=>{
  const sizes=Object.freeze({
-  home:[1280,720],homeYard:[3500,1080],village:[2050,720],
+  home:[1280,720],homeYard:[2172,720],village:[2050,720],
   farm:[1810,720],hill:[1760,720],flowers:[4500,2160],
-  fire:[3500,1080],ruins:[3500,1080],wind:[4500,2160],
-  training:[3000,1440],mushroom:[6000,2880],camp:[3500,1080],
-  trial:[2000,1080],crystal:[4500,2160],cave:[2000,1080]
+  fire:[2050,720],ruins:[2050,720],wind:[4500,2160],
+  training:[3000,1440],mushroom:[6000,2880],camp:[1800,720],
+  trial:[1650,720],crystal:[4500,2160],cave:[2000,1080]
  });
  // Only open hunting fields receive combat decks. Match the original
  // world coordinates, not array indices, so quest footholds stay unchanged.
@@ -22,6 +22,10 @@ const HighlandRoutes=(()=>{
  // a neighbouring platform's horizontal passage.
  function widenLegacy(maps,defaultWidth){
   for(const map of maps){
+   if(map.room&&typeof MentorRooms!=='undefined'&&MentorRooms.get(map.job)){
+    map.width=MentorRooms.width;
+    continue;
+   }
    if(!map.mob||map.room||map.storyId||!map.platforms?.length)continue;
    const width=map.width??defaultWidth,spans=map.platforms;
    for(let i=0;i<spans.length;i+=3){
@@ -52,13 +56,6 @@ const HighlandRoutes=(()=>{
   }
   // Leave the original camera tracks, shop prompts and dialogue staging clear.
   switch(id){
-   case 'fire':case 'ruins':
-    path(2110,574,'01232',96);
-    add(2450,184,246);add(1860,165,243);add(2180,94,291);add(1527,94,277);break;
-   case 'homeYard':
-    path(2130,574,'32101',96);break;
-   case 'camp':
-    path(1415,574,'01232',96);path(2520,574,'21210',96);add(1440,268,256);break;
    case 'flowers':
     path(660,-546,'10121',88);
     path(1940,574,'012321012343210',104);
@@ -81,7 +78,7 @@ const HighlandRoutes=(()=>{
     path(1850,574,'012321012321012',104);path(3240,574,'321012321012321',104);
     add(1545,-156,281);break;
    // Keep the centre clear for the temporary trial avatars and boss telegraphs.
-   case 'trial':case 'cave':
+   case 'cave':
     path(1337,574,'10101',96);add(1034,188,264);add(746,94,254);break;
   }
   for(const [oldX,y,x,w] of combatDecks[id]??[]){
