@@ -385,14 +385,23 @@ window.LeafGearUI=(()=>{
     }
    }
   }else if(p.job){
+   const jobPlan=window.LeafJobLayers?.firstJob;
+   const armorPlan=jobPlan?.(p,null);
    for(const [id,item] of Object.entries(currentWeapons())){
+    const plan=jobPlan?.(p,id);
     const worn=p.equipment?.weapon===id;
     add(gearIcon(id),item.name+' · '+gearStats(item),worn,()=>changeEquipment('weapon',worn?null:id),
-     null,'',()=>info.job(item,currentWeapons()[p.equipment?.weapon],worn));
+     null,'',()=>{
+      const data=info.job(item,currentWeapons()[p.equipment?.weapon],worn);
+      return plan?{...data,tag:plan.weaponTag}:data;
+     });
    }
    const armor=currentArmor();
    if(armor)add(gearIcon('armor-'+p.job),armor+' · 방어력 +2',!!p.equipment?.armor,()=>changeEquipment('armor',!p.equipment?.armor),
-    null,'',()=>info.job({def:2},p.equipment?.armor?{name:armor,def:2}:null,!!p.equipment?.armor,true));
+    null,'',()=>{
+     const data=info.job({def:2},p.equipment?.armor?{name:armor,def:2}:null,!!p.equipment?.armor,true);
+     return armorPlan?{...data,tag:armorPlan.armorTag}:data;
+    });
   }else{
    const a=p.story;
    if(a?.id==='farm'&&a.status==='active'&&a.hoeIssued){
