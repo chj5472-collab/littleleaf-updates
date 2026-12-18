@@ -22,11 +22,11 @@ function forest(){
 test('only the forest requests the grove plate, sprites and theme, once per page',()=>{
  const {world,art,map,urls}=forest();
  assert.deepEqual(world.MAPS.filter(m=>m.groveArt||m.music==='starflower').map(m=>m.storyId),['flowers']);
- assert.equal(map.width,1930);assert.equal(map.platforms.length,0);
+ assert.equal(map.width,1930);assert.equal(map.platforms.length,11);
  assert.equal(map.music,'starflower');assert.equal(urls.length,0);
  assert.equal(art.draw(null,0,1280,0,world.p.story),false);
  assert.equal(art.images(),art.images());
- assert.deepEqual(urls,['assets/story/starflower/grove.webp','assets/story/starflower/botany.webp']);
+ assert.deepEqual(urls,['assets/story/starflower/grove.webp','assets/story/starflower/botany.webp','assets/story/wind-forest/boughs.webp']);
  const data=fs.readFileSync(path.join(__dirname,'dist',urls[0]));
  assert.equal(data.readUInt16LE(26)&16383,map.width);
  assert.equal(data.readUInt16LE(28)&16383,720);
@@ -40,14 +40,15 @@ test('five real pickups survive re-entry, then the alarm and departure keep the 
  story.accept(true);assert.equal(p.story.actorCue,'home');
  // StoryActors clears the exit cue when Elina finishes walking away.
  delete p.story.actorCue;delete p.story.actorPlace;delete p.story.actorPlayerX;delete p.story.actorFrom;
- for(const [i,x] of [690,867,1044,1221,1398].entries()){
-  assert.deepEqual([...story.target()],[x,574]);
-  p.x=x;p.y=457;world.StoryDialogue={open(q,mode){assert.equal(mode,'guide')}};story.talk();assert.equal(p.story.count,i);
-  p.y=574;story.talk();p.story=JSON.parse(JSON.stringify(p.story));story.restore();story.arrive();
+ for(const [i,[x,y]] of [[1580,574],[398,482],[1110,379],[1605,280],[578,172]].entries()){
+  assert.deepEqual([...story.target()],[x,y]);
+  p.x=x;p.y=y-30;world.StoryDialogue={open(q,mode){assert.equal(mode,'guide')}};story.talk();assert.equal(p.story.count,i);
+  p.y=y;story.talk();p.story=JSON.parse(JSON.stringify(p.story));story.restore();story.arrive();
   assert.equal(art.picked(p.story),i+1);assert.equal(p.story.count,i+1);
  }
- assert.equal(story.target(),null);assert.equal(story.marker(),1398);assert.equal(story.soloLabel(),'별꽃 엮기');
- story.complete();assert.equal(p.story.id,'alarm');assert.equal(p.story.actorCue,'alarm');
+ assert.equal(story.target(),null);assert.equal(story.marker(),1000);assert.equal(story.soloLabel(),'1층 냇가에서 별꽃 엮기');
+ p.x=story.marker();p.y=574;world.StoryDialogue={open(q,mode,done){assert.equal(mode,'report');done()}};
+ world.StoryActors={tick(){}};story.talk();assert.equal(p.story.id,'alarm');assert.equal(p.story.actorCue,'alarm');
  assert.equal(art.picked(p.story),5);assert.equal(story.exit(),undefined);
  story.accept(true);story.complete();
  assert.equal(p.story.id,'farewell');assert.equal(art.picked(p.story),5);assert.equal(story.exit(),story.ids.fire);
@@ -63,7 +64,7 @@ test('garden draws the remaining heads, one wreath only at five and no butterfli
  for(const img of art.images())img.naturalWidth=1;
  for(const [id,count,heads,wreath] of [['flower',0,5,0],['flower',2,3,0],['flower',5,0,1],['alarm',0,0,0]]){
   draws.length=0;
-  art.draw(g,650,1280,2,{id,count,status:'active'});
+  art.draw(g,0,1930,2,{id,count,status:'active'});
   assert.equal(draws.filter(d=>d[0]===2).length,heads);
   assert.equal(draws.filter(d=>d[0]===104&&d[1]===100).length,wreath);
   assert.equal(draws.some(d=>d[0]===54),id==='flower');

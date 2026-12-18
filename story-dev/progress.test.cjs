@@ -327,8 +327,8 @@ test('guidance tracks movement, remapped actions, harvest steps and reporting ac
 test('NPC guidance gives contextual advice without advancing quests or paying twice',()=>{
  const c=game(),s=c.s;let tip;
  c.StoryDialogue={open(q,mode,finish,guide){assert.equal(mode,'guide');tip=guide;finish()}};
- s.jump('stone');s.accept();c.p.skills.rock=0;s.converse();assert.match(tip,/스킬창/);
- c.bindings.rock='R';c.p.skills.rock=1;c.p.story.count=1;s.converse();assert.match(tip,/R 키로 2마리/);
+ s.jump('stone');s.accept();c.p.skills.rock=0;s.converse();assert.match(tip,/돌 던지는 법/);assert.match(s.brief(s.current(),'guide'),/스킬창/);
+ c.bindings.rock='R';c.p.skills.rock=1;c.p.story.count=1;s.converse();assert.match(tip,/2마리/);assert.doesNotMatch(tip,/키로/);assert.match(s.brief(s.current(),'guide'),/R.*1 \/ 3/);
  s.jump('patrol');c.xpToNextLevel=l=>l*50;s.accept();
  assert.match(s.brief(s.current(),'offer'),/30.*75 EXP.*25 코인/);
  c.p.story.count=24;s.converse();assert.match(tip,/6마리/);
@@ -391,4 +391,38 @@ test('after reporting a hunt, further training still drops loot once per actual 
  vm.runInContext('Math.random=()=>0',c);s.jump('patrol');s.accept();c.p.story.count=30;s.complete();
  const m=c.mobs[0],before=c.p.coins;m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
  assert.equal(c.p.coins,before+2);assert.equal(c.p.gear.inventory.length,1);
+});
+
+test('follow the grove keys from the bank through all five flowers, including reloads',()=>{
+ const c=game(),s=c.s,frame=tutorial(c),p=c.p;
+ Object.assign(c.bindings,{jump:'W',left:'A',right:'D',dropThrough:'S',talk:'E'});
+ s.jump('flower');s.accept();p.x=480;p.vy=0;
+ const floor=c.MAPS[p.map].platforms;
+ for(let n=0;n<1500&&p.story.count<5;n++){
+  const [key,label]=frame(),dir=key==='A'||label==='왼쪽으로 점프'?-1:key==='D'||label==='오른쪽으로 점프'?1:0;
+  if(key==='E'){
+   assert.equal(label,'별꽃 따기');s.talk();
+   p.story=JSON.parse(JSON.stringify(p.story));s.restore();s.arrive();continue;
+  }
+  if(key==='W')p.vy=-650;
+  if(key==='S'){p.y+=2;p.vy=110}
+  for(let k=0;k<90;k++){
+   const old=p.y;p.x+=dir*260/60;p.vy+=1550/60;p.y+=p.vy/60;
+   let land=574;
+   for(const b of floor)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)land=Math.min(land,b.y);
+   if(p.y>=land){p.y=land;p.vy=0;break}
+  }
+ }
+ assert.equal(p.story.count,5,JSON.stringify([p.x,p.y,frame()]));
+ assert.deepEqual(frame(),['S','1층 냇가로 내려가기']);
+});
+test('a last monster overhead prompts movement first, then jumping and combat',()=>{
+ const c=game(),s=c.s,frame=tutorial(c);
+ Object.assign(c.bindings,{jump:'W',right:'D'});
+ s.jump('drill');s.accept();
+ const m={source:'story',storyMob:true,alive:true,x:1080,y:164,base:164};
+ c.mobs=[m];c.p.x=220;
+ assert.deepEqual(frame(),['D','점프할 자리로 이동']);
+ c.p.x=790;assert.equal(frame()[0],'W');
+ c.p.x=1080;c.p.y=164;assert.equal(frame()[0],'X');
 });

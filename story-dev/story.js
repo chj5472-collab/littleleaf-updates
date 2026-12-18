@@ -491,6 +491,8 @@ const Story=(()=>{
   return goals[q.id]||q.goal||q.title;
  }
  function brief(q,mode){
+  if(mode==='guide')return instruction();
+  if(q.id==='try'&&mode==='offer')return '1~4 직업 변경 · X 기본 공격 · A/S 기술 · Enter 마치기';
   if(!['offer','report'].includes(mode)||(!q.total&&q.id!=='meal')||(q.id==='flower'&&mode==='report'))return '';
   if(['ash','rage'].includes(q.id))return '';
   const prize=reward(q),paid=get()?.history?.[q.id];
@@ -498,28 +500,28 @@ const Story=(()=>{
   return goal+(paid?' · 보상 수령 완료':(prize.xp?'  ·  '+prize.xp+' EXP':'')+'  ·  '+prize.coins+' 코인');
  }
  function npcHelp(q,a){
-  const left=q.total-a.count,talk=control('talk');
+  const left=q.total-a.count;
   if(a.status==='training'){
    const n=Math.max(0,Math.ceil((xpToNextLevel(p.level)-(p.xp||0))/trainingXP[q.id]));
    return '이곳에서 '+n+'마리만 더 상대해 보렴.\n그땐 다시 보고하지 않아도 된다.';
   }
   if(trainingXP[q.id])return '이제 '+left+'마리 남았구나. 검을 써도, 돌을 던져도 좋아.\n다 잡고 나면 내게 돌아오렴.';
-  if(q.id==='farm')return !a.hoe?'가방을 열어 보렴. 장비 탭에서 호미를 두 번 누르면 돼.':
-   '당근이 '+left+'뿌리 더 필요하단다.\n잎이 나온 곳 가까이에서 '+talk+' 키로 뽑아 보렴.';
+  if(q.id==='farm')return !a.hoe?'가방 안을 잘 보렴. 짧은 나무 손잡이가 달린 게 호미란다.':
+   '당근이 '+left+'뿌리 더 필요하단다.\n잎이 나온 곳 옆에 호미를 넣고 살살 들어 올리렴.';
   if(q.goal==='돌'){
-   if(!p.skills.rock)return '먼저 '+control('skills')+' 키로 스킬창을 열어 봐.\n돌 던지기 옆의 +를 누르면 배울 수 있어.';
-   return (q.id==='stone'?'돌로 마지막 한 방을 맞혀야 해!':'마지막 한 방은 돌로 맞혀라.')+'\n'+control('rock')+' 키로 '+left+'마리 더 쓰러뜨려 봐.';
+   if(!p.skills.rock)return '먼저 돌 던지는 법부터 익혀야지.\n팔에 힘을 빼고 손목으로 던져 봐.';
+   return (q.id==='stone'?'돌로 마지막 한 방을 맞혀야 해!':'마지막 한 방은 돌로 맞혀라.')+'\n이제 '+left+'마리 남았어.';
   }
   switch(q.id){
    case 'grass':return '풀방울이 '+left+'마리 더 남았구나.\n마지막 한 방은 기본 공격으로 부탁한다.';
-   case 'fruit':return '열매 바로 밑에서 '+control('jump')+' 키로 뛰어 봐!\n발판에 올라가면 '+talk+' 키로 딸 수 있어.';
-   case 'heal':return '가방의 소비 탭에서 물약을 한 번 눌러 보렴.\n다 마시면 상처를 다시 봐 줄게.';
-   case 'knife':return '가방에 넣어 준 무쇠 단검을 두 번 눌러 봐라.\n다른 단검 말고 방금 내가 준 거다.';
-   case 'gear':return '장비창에서 두 무기의 공격력을 비교해 봐라.\n더 높은 쪽을 골라 보렴.';
-   case 'stat':return '능력치 창에서 체력과 공격력을 확인해 봐라.\n지금은 포인트를 쓸 필요가 없단다.';
-   case 'avoid':return '깃발 아래에서 뛰어 발판 위에 올라가거라.\n깃발 옆에서 '+talk+' 키를 누르면 된다.';
+   case 'fruit':return '열매 바로 밑에서 폴짝 뛰어 봐!\n가지에 올라서면 손이 닿을 거야.';
+   case 'heal':return '물약이 조금 쓰지? 한 모금에 넘겨 보렴.\n다 마시면 상처를 다시 봐 줄게.';
+   case 'knife':return '가방에 넣어 준 무쇠 단검을 쥐어 봐라.\n다른 단검 말고 방금 내가 준 거다.';
+   case 'gear':return '두 자루를 번갈아 쥐어 보렴.\n어느 쪽이 더 날카롭지?';
+   case 'stat':return '숨이 차면 칼끝이 흔들린단다.\n지금 얼마나 더 휘두를 수 있을지 가늠해 봐라.';
+   case 'avoid':return '깃발 아래에서 뛰어 발판 위에 올라가거라.\n깃대에 손이 닿을 때까지 다가가 보렴.';
    case 'boss':return '바닥이 붉어지면 옆으로 피해라.\n푸른 충격파는 뛰어넘는 거다.';
-   case 'flower':return '@별꽃을 '+left+'송이 더 따야겠다.';
+   case 'flower':return '@이제 '+left+'송이 남았네. '+(a.count+1)+'층 '+(flowerPath[a.count][0]<1000?'왼쪽':'오른쪽')+'에 한 송이가 보여.';
    case 'rage':return '@아직 '+left+'마리나 남았어…';
    case 'ash':return '@저 검은 잎… 조금 더 가까이 가 보자.';
    default:return instruction();
@@ -530,7 +532,10 @@ const Story=(()=>{
   if(StoryPrologue.outside())return hint('오른쪽 집 문 앞에서 '+(keyName(bindings.dropThrough)||'↓')+' 키를 누르세요.');
   if(!match()||get().status==='done')return hint(instruction());
   const pt=target();
-  if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){progress();return}
+  if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){
+   if(get().id==='flower'&&(Math.abs(p.y-pt[1])>1||Math.abs(p.vy||0)>1))return hint('발판에 내려선 뒤 별꽃을 따세요.');
+   progress();return
+  }
   const npc=marker();
   if(npc==null||Math.abs(p.x-npc)>134||Math.abs(p.y-GROUND)>20)return hint(instruction());
   converse()
@@ -566,6 +571,7 @@ const Story=(()=>{
    const action=soloLabel()||q.npc+(a.status==='ready'?' 만나기':'에게 보고');
    return action+' · '+control('talk');
   }
+  if(q.id==='flower')return (a.count+1)+'층 '+(flowerPath[a.count][0]<1000?'왼쪽':'오른쪽')+' 별꽃 따기 · '+control('talk')+'  '+a.count+' / '+q.total;
   const key=q.goal==='돌'?'rock':q.goal==='처치'?'basic':'talk';
   return (q.id==='farm'?'당근 뽑기':objective(q))+' · '+control(key)+'  '+a.count+' / '+q.total;
  }

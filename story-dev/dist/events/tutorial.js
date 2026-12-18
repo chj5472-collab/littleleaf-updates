@@ -24,6 +24,45 @@ const StoryTutorial=(()=>{
   for(const m of mobs)if(m.storyMob&&m.source===source&&m.alive&&(!best||Math.hypot(m.x-p.x,2*(m.y-p.y))<Math.hypot(best.x-p.x,2*(best.y-p.y))))best=m;
   return best;
  }
+ // Route between actual one-way ledges, with margin for ordinary jumps
+ // (launch 650, gravity 1550, walking speed 260). Rebuild only on map change.
+ let layout;
+ function floorRoute(x,y,progress){
+  const map=MAPS[p.map],blocks=map.platforms;
+  if(!blocks?.length||!Number.isFinite(y)||Math.abs(p.vy||0)>1)return;
+  if(layout?.blocks!==blocks){
+   const floors=[{x:0,w:map.width,y:GROUND},...blocks];
+   const edges=floors.map(a=>floors.filter(b=>{
+    if(a===b)return false;
+    const gap=Math.max(a.x-b.x-b.w,b.x-a.x-a.w,0);
+    return Math.abs(a.y-b.y)<=119&&gap<=116;
+   }));
+   layout={blocks,floors,edges,paths:new Map()};
+  }
+  const {floors,edges,paths}=layout;
+  const at=(u,v)=>floors.find(b=>Math.abs(b.y-v)<2&&u>b.x-12&&u<b.x+b.w+12);
+  const from=at(p.x,p.y),dest=at(x,y);
+  if(!from||!dest||from===dest)return;
+  if(!paths.has(dest)){
+   const next=new Map([[dest,null]]),queue=[dest];
+   for(const b of queue)for(const a of edges[floors.indexOf(b)]){
+    if(next.has(a))continue;
+    next.set(a,b);queue.push(a);
+   }
+   paths.set(dest,next);
+  }
+  const b=paths.get(dest).get(from);
+  if(!b)return;
+  const left=Math.max(from.x,b.x),right=Math.min(from.x+from.w,b.x+b.w);
+  const vertical=right-left>=40;
+  const dir=b.x>from.x?1:-1;
+  const takeoff=vertical?Math.max(left+18,Math.min(right-18,x)):dir>0?from.x+from.w-12:from.x+12;
+  const ready=vertical?p.x>=left+4&&p.x<=right-4:Math.abs(takeoff-p.x)<18;
+  if(!ready)return [takeoff>p.x?'right':'left',vertical&&b.y>from.y?'내려갈 자리로 이동':'점프할 자리로 이동',takeoff,from.y-45,progress,true];
+  if(vertical&&b.y>from.y)return ['dropThrough','아래 발판으로 내려가기',p.x,b.y-35,progress,true];
+  const landing=vertical?p.x:dir>0?b.x+34:b.x+b.w-34;
+  return ['jump',vertical?'위 발판으로 점프':(dir>0?'오른쪽':'왼쪽')+'으로 점프',landing,b.y-42,progress,true];
+ }
  function guide(){
   if(customGuide){
    const hint=customGuide(p);
@@ -35,7 +74,7 @@ const StoryTutorial=(()=>{
    return ['move','방향키로 움직이세요.',StoryPrologue.doorX(),GROUND-212,'',true];
   if(a.huntTrip){
    const m=nearest('revisit');
-   if(m)return ['basic',(Story.monsters[m.monsterId]||'몬스터')+' 사냥 · 왼쪽 포탈로 복귀',m.x,m.y-138];
+   if(m)return floorRoute(m.x,m.base,'도감 사냥')||['basic',(Story.monsters[m.monsterId]||'몬스터')+' 사냥 · 왼쪽 포탈로 복귀',m.x,m.y-138];
   }
   const exit=Story.exit();
   if(exit!=null){
@@ -50,7 +89,7 @@ const StoryTutorial=(()=>{
   if(step)return [...step,null,null];
   const progress=a.count+' / '+q.total;
   if(a.status!=='training'&&(a.status==='ready'||a.count>=q.total)){
-   if(p.y<GROUND-20)return ['dropThrough',q.id==='flower'?'1층 냇가로 내려가기':'아래로 내려가기',marker,GROUND-110];
+   if(p.y<GROUND-20)return ['dropThrough',q.id==='flower'&&a.status==='active'?'1층 냇가로 내려가기':'아래로 내려가기',marker,GROUND-110];
    const near=Math.abs(p.x-marker)<=134;
    const who=q.npc,particle=(who.charCodeAt(who.length-1)-0xac00)%28?'과':'와';
    const label=Story.soloLabel()||(a.status==='ready'?who+particle+' 대화':who+'에게 보고');
@@ -58,10 +97,11 @@ const StoryTutorial=(()=>{
   }
   const target=Story.target();
   if(target){
-   const [x,y]=target,dx=x-p.x,high=p.y-y>64,near=Math.abs(dx)<95&&Math.abs(p.y-y)<64;
-   if(q.id==='flower'&&p.y<y-64)return ['dropThrough','별꽃이 있는 층으로 내려가기',x,y-90,progress];
-   if(q.id==='flower'&&high&&MAPS[p.map].platforms.some(b=>b.y>=y&&b.y<p.y&&p.x>b.x+8&&p.x<b.x+b.w-8))
-    return ['jump','한 층 위로 점프',x,y-90,progress];
+   const [x,y]=target,dx=x-p.x,high=p.y-y>64,near=Math.abs(dx)<95&&(q.id==='flower'?Math.abs(p.y-y)<=1&&Math.abs(p.vy||0)<=1:Math.abs(p.y-y)<64);
+   if(q.id==='flower'&&!near){
+    const step=floorRoute(x,y,(a.count+1)+'층 별꽃');
+    if(step)return step;
+   }
    if(high&&Math.abs(dx)<95)return ['jump','발판 위로 점프',x,y-109,progress];
    const verb=({farm:'당근 뽑기',fruit:'열매 따기',flower:'별꽃 따기',avoid:'깃발 확인'})[q.id]||q.goal+' 살펴보기';
    return [near?'talk':dx>=0?'right':'left',near?verb:q.goal+' 근처로 이동',near?null:x,y-109,progress]
@@ -70,6 +110,8 @@ const StoryTutorial=(()=>{
   if(q.goal==='돌'||q.goal==='처치'){
    const target=nearest('story');
    if(!target)return;
+   const route=floorRoute(target.x,target.base,a.status==='training'?'수련 중':progress);
+   if(route)return route;
    if(a.status==='training')return ['basic',Story.trainingHint(),target.x,target.y-138];
    const rock=q.goal==='돌';
    const label=rock?'돌 던지기로 처치':q.id==='grass'?'기본 공격으로 마무리':Story.objective(q);
