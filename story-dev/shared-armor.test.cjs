@@ -51,3 +51,29 @@ test('invalidate on slot, sex, actor, class and advancement, cancel pending load
  const pending=w.show(ids);await w.show(null);assert.equal(await pending,false);
  assert.equal(w.current(),null);
 });
+test('eight first-job sets, mixed outfits and job restrictions',async()=>{
+ const h=fixture(),a=h.LeafSharedArmor,w=h.LeafSharedWear;
+ assert.equal(a.exclusive.length,48);
+ assert.equal(new Set([...a.items,...a.exclusive].map(x=>x.id)).size,99);
+ for(const job of ['warrior','mage','archer','fighter']){
+  h.p.job=job;
+  const own=a.exclusive.filter(x=>x.job===job);
+  assert.equal(own.length,12);
+  const sets=new Set(own.map(x=>x.set));
+  assert.equal(sets.size,2);
+  for(const set of sets){
+   const ids=own.filter(x=>x.set===set).map(x=>x.id);
+   assert.equal(ids.length,6);
+   assert.ok(await w.show(ids));assert.equal(Object.keys(w.current()).length,6);
+   assert.equal(w.current().weapon,undefined);
+   const mixed=ids.slice(0,3).concat(a.items.slice(9,12).map(x=>x.id));
+   assert.ok(await w.show(mixed));assert.equal(w.current().cape.set,'storm');
+   assert.equal(w.current().hat.set,set);
+   const saved=w.current();
+   for(const it of a.exclusive.filter(x=>x.job!==job))assert.equal(await w.show([it.id]),false);
+   assert.equal(saved,w.current());
+   assert.equal(await w.show([ids[0],a.items[0].id]),false);
+   assert.ok(await w.show([]));assert.equal(w.current(),null);
+  }
+ }
+});
