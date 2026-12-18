@@ -6,10 +6,14 @@
  if(!P||typeof drawFighterSprite!=='function')return;
  const idle=window.requestIdleCallback?fn=>window.requestIdleCallback(fn,{timeout:100}):fn=>setTimeout(fn,20);
  const contexts=new WeakMap(),paths=new WeakMap();
- const active=()=>p?.job==='fighter'&&!p.secondJob&&p.equipment?.armor===false;
+ function costume(image,sheet,k,look){
+  return look.set?window.LeafWarriorSets.render(image,sheet,k,look.set):window.LeafSharedArmor.render(image,sheet,k,look);
+ }
+ const shared=()=>window.LeafSharedWear?.current()??null;
+ const active=()=>p?.job==='fighter'&&!p.secondJob&&(shared()||p.equipment?.armor===false);
  const sex=()=>custom.gender==='female'?'female':'male';
  let state=null;
- const current=s=>state===s&&active()&&s.actor===p&&s.sex===sex();
+ const current=s=>state===s&&active()&&s.look===shared()&&s.actor===p&&s.sex===sex();
  function clear(){
   state.controller.abort();
   state.front?.controller.abort();
@@ -19,7 +23,7 @@
   if(state&&!current(state))clear();
   if(!active())return null;
   if(!state){
-   const s=state={actor:p,sex:sex(),controller:new AbortController(),frames:new Map(),queue:new Map()};
+   const s=state={actor:p,look:shared(),sex:sex(),controller:new AbortController(),frames:new Map(),queue:new Map()};
    P.loadPack(s.sex,'unarmed',s.controller.signal).then(index=>{
     if(current(s))s.index=index;
    }).catch(()=>{ /* Keep the original art when unavailable. */ });
@@ -54,7 +58,8 @@
   const entry=sheet.frames[k];
   if(!s.frames.has(entry)){
    let piece=null;
-   try{piece=P.render(image,sheet,k,'cloth')}catch{ /* Native fallback. */ }
+   try{piece=s.look?costume(image,sheet,k,s.look):P.render(image,sheet,k,'cloth')}catch{ /* Native fallback. */ }
+   if(s.look&&s.frames.size>=24)s.frames.delete(s.frames.keys().next().value);
    s.frames.set(entry,piece);
    s.queue.delete(entry);
   }
@@ -85,6 +90,7 @@
      prepare(s);
     }
     if(part){
+     if(s.look)return g.drawImage(part.image,x,y,dw,dh);
      const {l,t,W,H}=sheet.frames[k];
      return g.drawImage(part.image,0,0,W,H,x+l*dw/w,y+t*dh/h,W*dw/w,H*dh/h);
     }
@@ -137,9 +143,9 @@
   if(owner.portrait===undefined){
    owner.portrait=null;
    try{
-    const piece=P.render(image,sheet,0,'cloth'),canvas=document.createElement('canvas');
+    const piece=s.look?costume(image,sheet,0,s.look):P.render(image,sheet,0,'cloth'),canvas=document.createElement('canvas');
     canvas.width=sheet.width;canvas.height=sheet.height;
-    canvas.getContext('2d').drawImage(piece.image,sheet.frames[0].l,sheet.frames[0].t);
+    canvas.getContext('2d').drawImage(piece.image,s.look?0:sheet.frames[0].l,s.look?0:sheet.frames[0].t);
     piece.image.width=0;
     owner.portrait=Object.assign(canvas,{complete:true,naturalWidth:canvas.width,naturalHeight:canvas.height});
    }catch{ /* Native fallback. */ }
