@@ -7,14 +7,21 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 function setup(extra={}){
  const p={map:0,x:285,y:574,dir:1,vy:0,vx:0,coins:100,skills:{rock:1},level:8,story:{id:'try',place:'trial',status:'ready',items:[],count:0,history:{}}};
  const listeners={},noop=()=>{},urls=[],shown=[],draws=[],grad=()=>({addColorStop:noop});
- const output={};const node=()=>({classList:{add:noop,remove:noop,toggle:noop},setAttribute:noop,focus:noop,append:noop,querySelector:k=>k==='output'?output:node(),children:[]});
+ const output={};let dialog;
+ function node(tag){
+  const el={classList:{add:noop,remove:noop,toggle:noop},setAttribute:noop,focus:noop,
+   children:[],append(...items){this.children.push(...items)},replaceChildren(){this.children=[]},
+   showModal(){this.open=true},close(){this.open=false},querySelector:k=>k==='output'?output:node()};
+  if(tag==='dialog')dialog=el;
+  return el;
+ }
  const ctx=new Proxy({createRadialGradient:grad,createLinearGradient:grad,drawImage(img,...args){draws.push([img.src,...args])}},
   {get:(o,k)=>o[k]??noop});
  const w=vm.createContext({Image:class{set src(v){urls.push(v);this.url=v}get src(){return this.url}},
   MAPS:[],WORLD:1650,W:1280,H:720,ctx,p,cam:0,GROUND:574,time:0,started:true,menuOpen:false,activeCharacterSlot:0,custom:{gender:'female',style:2},
   cameraForPlayer:()=>0,spawn:(x)=>({x,y:574,home:x,seed:.23,hurt:0,alive:true}),platforms:[],mobs:[],projectiles:[],floats:[],jobEvents:[],jobFX:[],jobCooldowns:{},action:null,cool:0,skillCool:0,rockCool:0,jumpCool:0,jumpFX:0,
   immune:0,attack:0,diagonalJumpDirection:0,fighterHighJump:false,skillTab:0,keys:new Set(),
-  document:{body:node(),createElement:node},addEventListener:(name,fn)=>{listeners[name]=fn},
+  document:{body:node(),createElement:node,querySelector:()=>null},advanceJob:noop,addEventListener:(name,fn)=>{listeners[name]=fn},
   structuredClone,clearHeldInputs:noop,refreshMenus:noop,prepareChangedPlayerArt:noop,$:node,jobSkillIcon:k=>k,trainingStats:()=>({}),playerHitFlashUntil:0,
   matchMedia:()=>({matches:false}),StoryEvents:{active:()=>false},StoryDialogue:{active:()=>false,open(q,mode,next){next()}},StoryRewards:{show:noop},
   StoryActors:{draw:()=>false,sprite:(name,x)=>shown.push([name,x])},round:noop,ellipse:noop,text:noop,drawTravelPortal(x,name){shown.push([name,x])},
@@ -36,7 +43,7 @@ function setup(extra={}){
  }
  run(read('dist/events/trial.js'),'events/trial');
  function open(){p.x=400;s.talk();return run('StoryTrial')}
- return {w,p,s,field,map,open,key,urls,shown,draws,ready,render,output};
+ return {w,p,s,field,map,open,key,urls,shown,draws,ready,render,output,dialog};
 }
 test('sky terrace uses two local textures, preserves the walkable surface and draws Leon once',()=>{
  const {map,field,w,urls,ready,render,shown}=setup();
@@ -55,7 +62,7 @@ test('sky terrace uses two local textures, preserves the walkable surface and dr
  assert.equal(w.mobs.length,0);
 });
 test('the actual four trial choices light only their own guardian and floor seal',()=>{
- const {p,w,s,open,key,ready,render,shown,output}=setup();ready();render();
+ const {p,w,s,open,key,ready,render,shown,output,dialog}=setup();ready();render();
  const trial=open();assert.ok(trial.active());
  const original=structuredClone(p);
  let count=0;
@@ -79,6 +86,10 @@ test('the actual four trial choices light only their own guardian and floor seal
  assert.ok(render(17).filter(r=>r[2]===256).every(r=>r[1]===960));
  assert.deepEqual(shown,[['레온',480]]);
  s.talk();assert.ok(trial.active());key('Enter');
+ assert.ok(dialog.open&&trial.active());assert.notEqual(w.p,p);
+ const finish=dialog.children.at(-1).children.at(-1);
+ assert.match(finish.textContent,/수련 마치기/);finish.onclick();
+ assert.ok(!dialog.open&&!trial.active());
  assert.equal(w.p,p);assert.equal(p.story.id,'watch');assert.equal(w.mobs.length,0);
  assert.equal(s.exit(),s.ids.mushroom);assert.equal(s.portalX(),1500);
  render(18,370);assert.deepEqual(shown,[['햇살 버섯숲',1500]]);

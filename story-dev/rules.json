@@ -265,7 +265,7 @@
   [
     "audio.js",
     " const fieldTracks={",
-    " const fieldTracks={\n  elinaHome:{file:'elina-morning.ogg'},\n  starflower:{file:'five-white-stars.ogg'},\n  windForest:{file:'after-the-pass.ogg',loopEnd:48},\n  leonTraining:{file:'two-steps.ogg',loopEnd:40},\n  sunMushroom:{file:'sunlit-spores.ogg',loopEnd:48},\n  campfire:{file:'lantern-lake.ogg',loopEnd:60},\n  skyTrial:{file:'four-petals.ogg',loopEnd:64},\n  starCrystal:{file:'fractured-stars.ogg',loopEnd:60},"
+    " const fieldTracks={\n  elinaHome:{file:'elina-morning.ogg'},\n  starflower:{file:'five-white-stars.ogg'},\n  windForest:{file:'after-the-pass.ogg',loopEnd:48},\n  leonTraining:{file:'two-steps.ogg',loopEnd:40},\n  sunMushroom:{file:'sunlit-spores.ogg',loopEnd:48},\n  campfire:{file:'lantern-lake.ogg',loopEnd:60},\n  skyTrial:{file:'four-petals.ogg',loopEnd:64},\n  starCrystal:{file:'fractured-stars.ogg',loopEnd:60},\n  crystalHeart:{file:'pulse-below.ogg',loopEnd:60},"
   ],
   [
     "audio.js",
@@ -275,7 +275,7 @@
   [
     "audio.js",
     " function tick(){",
-    " function tick(){\n  const morning=theme==='elinaHome'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  ElinaHome.ambience(ctx,effects,morning&&!!MAPS[p.map].interior);\n  ElinaYard.birds(ctx,effects,morning&&!!MAPS[p.map].yard);\n  const inGrove=theme==='starflower'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  StarflowerGrove.ambience(ctx,effects,inGrove&&p.story?.id==='flower'&&!!MAPS[p.map].groveArt,inGrove?p.x:0);\n  WindForest.ambience(ctx,effects,theme==='windForest'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  LeonTraining.ambience(ctx,effects,theme==='leonTraining'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  SunMushroom.ambience(ctx,effects,theme==='sunMushroom'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  Campfire.ambience(ctx,effects,theme==='campfire'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  SkyTrial.ambience(ctx,effects,theme==='skyTrial'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  StarCrystal.ambience(ctx,effects,theme==='starCrystal'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);"
+    " function tick(){\n  const morning=theme==='elinaHome'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  ElinaHome.ambience(ctx,effects,morning&&!!MAPS[p.map].interior);\n  ElinaYard.birds(ctx,effects,morning&&!!MAPS[p.map].yard);\n  const inGrove=theme==='starflower'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  StarflowerGrove.ambience(ctx,effects,inGrove&&p.story?.id==='flower'&&!!MAPS[p.map].groveArt,inGrove?p.x:0);\n  WindForest.ambience(ctx,effects,theme==='windForest'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  LeonTraining.ambience(ctx,effects,theme==='leonTraining'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  SunMushroom.ambience(ctx,effects,theme==='sunMushroom'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  Campfire.ambience(ctx,effects,theme==='campfire'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  SkyTrial.ambience(ctx,effects,theme==='skyTrial'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  StarCrystal.ambience(ctx,effects,theme==='starCrystal'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  CrystalHeart.sound(ctx,effects,theme==='crystalHeart'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0,tone);"
   ],
   [
     "game.js",
@@ -410,17 +410,22 @@
   [
     "game.js",
     "drawMapDecorations();drawSteamWalker();",
-    "drawMapDecorations();if(currentMap.storyId==='cave')StoryCrystal.draw();drawSteamWalker();"
+    "drawMapDecorations();if(currentMap.storyId==='cave'&&!currentMap.leafField?.effects(ctx,mobs,GROUND,cam,W,performance.now()*.001))StoryCrystal.draw();drawSteamWalker();"
   ],
   [
     "index.html",
     "<script src=\"maps/elina-yard.js\"></script>",
-    "<script src=\"maps/elina-yard.js\"></script><script src=\"maps/sunleaf.js\"></script><script src=\"maps/burning-sunleaf.js\"></script><script src=\"maps/ruined-sunleaf.js\"></script><script src=\"maps/veron-farm.js\"></script><script src=\"maps/little-hill.js\"></script><script src=\"maps/highland-routes.js\"></script><script src=\"maps/starflower-grove.js\"></script><script src=\"maps/wind-forest.js\"></script><script src=\"maps/leon-training.js\"></script><script src=\"maps/sun-mushroom.js\"></script><script src=\"maps/campfire.js\"></script><script src=\"maps/sky-trial.js\"></script><script src=\"maps/star-crystal.js\"></script><script src=\"maps/highlands.js\"></script>"
+    "<script src=\"maps/elina-yard.js\"></script><script src=\"maps/sunleaf.js\"></script><script src=\"maps/burning-sunleaf.js\"></script><script src=\"maps/ruined-sunleaf.js\"></script><script src=\"maps/veron-farm.js\"></script><script src=\"maps/little-hill.js\"></script><script src=\"maps/highland-routes.js\"></script><script src=\"maps/starflower-grove.js\"></script><script src=\"maps/wind-forest.js\"></script><script src=\"maps/leon-training.js\"></script><script src=\"maps/sun-mushroom.js\"></script><script src=\"maps/campfire.js\"></script><script src=\"maps/sky-trial.js\"></script><script src=\"maps/star-crystal.js\"></script><script src=\"maps/crystal-heart.js\"></script><script src=\"maps/highlands.js\"></script>"
+  ],
+  [
+    "game.js",
+    "if(drawStarterSlime(m)){drawFireballBurn(m);drawMobHealth(m);return;}",
+    "if(drawStarterSlime(m)){drawFireballBurn(m);drawMobHealth(m,m.storyBoss&&currentMap.storyId==='cave'?118:82);return;}"
   ],
   [
     "game.js",
     "function starterSceneImages(index){",
-    "function starterSceneImages(index){\n if(MAPS[index]?.highlands&&MAPS[index].storyId==='cave')return [STARTER_SLIMES[MAPS[index].skin]];\n const field=MAPS[index]?.farmArt||MAPS[index]?.hillArt||MAPS[index]?.groveArt||MAPS[index]?.leafField;\n if(field)return field.images(STARTER_SLIMES[MAPS[index].skin]);\n if(MAPS[index]?.villageArt)return MAPS[index].villageArt.images();"
+    "function starterSceneImages(index){\n if(MAPS[index]?.highlands&&MAPS[index].storyId==='cave'&&!MAPS[index].leafField)return [STARTER_SLIMES[MAPS[index].skin]];\n const field=MAPS[index]?.farmArt||MAPS[index]?.hillArt||MAPS[index]?.groveArt||MAPS[index]?.leafField;\n if(field)return field.images(STARTER_SLIMES[MAPS[index].skin]);\n if(MAPS[index]?.villageArt)return MAPS[index].villageArt.images();"
   ],
   [
     "game.js",

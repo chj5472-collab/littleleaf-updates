@@ -100,6 +100,8 @@ const Highlands=(()=>{
   else map.platforms.push(...spans.slice(original));
   Object.assign(map,{width,height,cameraTop:720-height});
   if(id==='home')return;
+  if(id==='cave'&&typeof CrystalHeart!=='undefined')
+   Object.assign(map,{leafField:CrystalHeart,music:'crystalHeart'});
   const rise=height-720;
   const wing=wings[id],sky=skies[id]||'starflower/canopy';
   const forest=['wind','mushroom','crystal'].includes(id);
