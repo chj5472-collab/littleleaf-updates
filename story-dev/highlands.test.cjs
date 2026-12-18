@@ -7,7 +7,7 @@ let html=read('../overlay/dist/index.html');
 for(const [key,from,to] of rules)if(key==='index.html')html=html.replace(from,()=>to);
 const files=Array.from(html.matchAll(/src="(maps\/[-a-z]+\.js)"/g),x=>x[1]);
 const expected={
- home:[1280,720],village:[3500,1080],farm:[3000,1440],hill:[3000,1440],
+ home:[1280,720],village:[2050,720],farm:[1810,720],hill:[1760,720],
  flowers:[4500,2160],fire:[3500,1080],ruins:[3500,1080],wind:[4500,2160],
  training:[3000,1440],mushroom:[6000,2880],camp:[3500,1080],trial:[2000,1080],
  crystal:[4500,2160],cave:[2000,1080],homeYard:[3500,1080]
@@ -37,7 +37,7 @@ test('development script order installs all fifteen map sizes, leaving the origi
   const m=w.MAPS[s.ids[id]];
   assert.deepEqual([m.width,m.height],size,id);
   assert.equal(m.cameraTop,720-m.height);
-  if(id==='home')continue;
+  if(m.height===720){assert.equal(m.highlands,undefined);continue}
   assert.equal(m.highlands.images(),m.highlands.images());
   for(const a of m.highlands.images())assert.ok(fs.existsSync(path.join(__dirname,'dist',a.url)),a.url);
  }
@@ -45,7 +45,9 @@ test('development script order installs all fifteen map sizes, leaving the origi
  const yard=w.MAPS[s.ids.homeYard].yard;
  assert.deepEqual([yard.spawn.x,yard.spawn.y,yard.door.x],[456,574,1756]);
  assert.equal(w.MAPS[s.ids.fire].platforms.length,w.MAPS[s.ids.ruins].platforms.length);
- assert.deepEqual(w.MAPS[s.ids.fire].platforms,w.MAPS[s.ids.village].platforms);
+ assert.deepEqual(w.MAPS[s.ids.fire].platforms,w.MAPS[s.ids.ruins].platforms);
+ for(const id of ['village','farm'])assert.equal(w.MAPS[s.ids[id]].platforms.length,0);
+ assert.equal(w.MAPS[s.ids.hill].platforms.length,2);
 });
 // Simulate an ordinary running jump or dropping through an overlapping
 // platform, including interception by a third ledge. No gear or job bonuses.
@@ -80,7 +82,7 @@ test('all platforms reachable with normal jumps, movement and drop-through at 30
    assert.ok(b.x>=0&&b.x+b.w<=m.width&&b.y<574,info);
    assert.ok(reached.has(b),info);
    // Even a -1000 high jump needs a full body of space at the apex.
-   assert.ok(b.y-m.cameraTop-1000**2/(2*1550)>120,info);
+   if(m.height>720)assert.ok(b.y-m.cameraTop-1000**2/(2*1550)>120,info);
   }
  }
 });
@@ -274,8 +276,8 @@ test('fast falls stay on screen and horizontal follow settles without projection
  c.focus(-300);assert.equal(c.lift(),660);
  c.focus(null);enter('home');assert.equal(c.lift(),0);
 });
-test('extended farm draws one solid path with a clipped edge and continuous ground',()=>{
- const {enter}=setup(),m=enter('farm'),draws=[];
+test('extended training field draws one solid path with a clipped edge and continuous ground',()=>{
+ const {enter}=setup(),m=enter('training'),draws=[];
  const g=new Proxy({globalAlpha:1,drawImage(a,...r){draws.push([a.url,this.globalAlpha,...r])}},
   {get:(o,k)=>o[k]??(()=>{})});
  m.highlands.extend(g,1100,1280,0);

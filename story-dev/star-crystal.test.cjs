@@ -108,6 +108,7 @@ test('last test counts each kill once, keeps all 12 homes and unlocks the cave a
    p.x=i%2?1370:430;m.alive=false;
    const before=p.coins;
    s.killed(m,'basic');
+   assert.equal(p.coins,before);p.x=m.x;p.y=m.base;s.pickup();s.collectField(.25);
    const paid=p.coins;
    assert.ok(paid>before);
    s.killed(m,'basic');

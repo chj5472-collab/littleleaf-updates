@@ -324,7 +324,7 @@ const Story=(()=>{
  }
  function arrive(){
   StoryCamera.enter(MAPS[p.map]);
-  pickups=[];
+  pickups=[];pickupQueued=false;
   window.LeafHuntLog?.sync();
   if(get()){
    get().place=locations()||null;
@@ -474,9 +474,9 @@ const Story=(()=>{
   const i=window.LeafEquipment.allIds.indexOf(item.itemId),parts=window.PrologueParts;
   return [parts?.slots,parts?.campSlots,parts?.huntSlots][Math.floor(i/7)]?.[i%7]?.name??'장비';
  }
- // Credit with the kill, before XP can save or move the player. The pickups
- // are visual receipts only, independent of the legacy coin collector.
- let pickups=[];
+ // Ground rewards belong to one map and character. Flying icons are not
+ // eligible for a second pickup, even when the key stays down.
+ let pickups=[],pickupQueued=false;
  // Preload the shared cutouts before the first kill. No frame-time masking.
  let dropArt;
  function prepareDropArt(){
@@ -494,55 +494,88 @@ const Story=(()=>{
  }
  function scatter(m,loot){
   if(!loot)return;
-  const add=(type,label,offset,tile)=>{
-   const x=m.x,y=(m.base??GROUND)-15;
-   window.LeafHuntLog?.push(label);
-   pickups.push({type,offset,tile,x,y,ox:x,oy:y,age:0});
+  const add=(type,value,offset,tile)=>{
+   const x=m.x,y=m.base??m.y??GROUND;
+   pickups.push({type,value,offset,tile,x,y:y-15,ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map});
   };
   if(loot.coins){
-   add('coin','코인 '+loot.coins+'원을 획득하였습니다.',-30);
+   add('coin',loot.coins,-30);
    const id=({grass_slime:'archer2',mushroom_slime:'mage0',crystal_slime:'mage1',corrupted_crystal_slime:'mage2'})[m.monsterId];
-   if(id&&typeof LOOT_ITEMS!=='undefined'&&LOOT_ITEMS[id]&&Math.random()<.4){
-    p.loot??={};p.loot[id]=(p.loot[id]??0)+1;
-    add('misc',itemNotice(LOOT_ITEMS[id].name),32);
-   }
+   if(id&&typeof LOOT_ITEMS!=='undefined'&&LOOT_ITEMS[id]&&Math.random()<.4)add('misc',id,32);
   }
   if(loot.item){
-   const item=loot.item,i=window.LeafEquipment.allIds.indexOf(item.itemId);
    prepareDropArt();
-   add('gear',item.pending?lootName(item)+' · 가방이 가득 차 수령 대기 중입니다.':itemNotice(lootName(item)),0,i);
+   add('gear',loot.item,0,window.LeafEquipment.allIds.indexOf(loot.item.itemId));
   }
  }
+ const nearDrop=d=>Math.abs(p.x-d.x)<=112&&Math.abs(p.y-d.oy)<=58;
+ function pickup(){pickupQueued=true}
+ function pickupGuide(){
+  const d=pickups.find(v=>!v.flight&&nearDrop(v));
+  if(d)return ['pickup','주변 전리품 줍기'];
+  const gear=pickups.find(v=>!v.flight&&v.type==='gear');
+  if(gear&&(get()?.huntTrip||['grass','stone','boss'].includes(current()?.id)))
+   return [gear.x<p.x?'left':'right','떨어진 장비 가까이 이동',gear.x,gear.oy-45];
+ }
+ function credit(d){
+  if(d.type==='coin'){
+   p.coins=(p.coins??0)+d.value;
+   return '코인 '+d.value+'원을 획득하였습니다.';
+  }
+  if(d.type==='misc'){
+   p.loot??={};p.loot[d.value]=(p.loot[d.value]??0)+1;
+   return itemNotice(LOOT_ITEMS[d.value].name);
+  }
+  const item=StoryLedger.collectGear(p,activeCharacterSlot,d.value);
+  if(!item)return;
+  return item.pending?lootName(item)+' · 가방이 가득 차 수령 대기 중입니다.':itemNotice(lootName(item));
+ }
  function collectField(dt){
+  const pressed=pickupQueued||(typeof keys!=='undefined'&&keys.has(bindings.pickup));
+  pickupQueued=false;
+  if(typeof drops!=='undefined'&&drops.length&&pressed)collectDrops(dt);
   if(!pickups.length)return;
+  let dirty=false;
   pickups=pickups.filter(d=>{
-   const gear=d.tile!=null;
+   if(d.map!==p.map||d.slot!==activeCharacterSlot)return false;
    d.age+=dt;
-   if(d.age<(gear?2:1.25)){
-    const u=Math.min(1,d.age/.45);
+   if(!d.flight){
+    const gear=d.type==='gear',u=Math.min(1,d.age/.45);
     d.x=d.ox+u*d.offset;
-    d.y=d.oy-(gear?12:0)-Math.sin(u*Math.PI)*(gear?66:41)+Math.sin(d.age*5)*2;
-    return true;
+    d.y=d.oy-(gear?27:15)-Math.sin(u*Math.PI)*(gear?66:41)+Math.sin(d.age*5)*2;
+    if(!pressed||!nearDrop(d))return true;
+    d.fromX=d.x;d.fromY=d.y;
    }
-   const dx=p.x-d.x,dy=p.y-35-d.y,r=Math.hypot(dx,dy),step=dt*(490+r);
-   if(r>Math.max(10,step)){d.x+=dx*step/r;d.y+=dy*step/r;return true}
+   d.flight=Math.min(1,d.flight+dt/.23);
+   const t=d.flight*d.flight;
+   d.x=d.fromX+(p.x-d.fromX)*t;
+   d.y=d.fromY+(p.y-48-d.fromY)*t-14*Math.sin(Math.PI*d.flight);
+   if(d.flight<1)return true;
+   const notice=credit(d);
+   if(!notice){d.flight=0;return true}
+   dirty=true;window.LeafHuntLog?.push(notice);
    return false;
   });
+  if(dirty){save();hud()}
  }
  function drawField(){
   for(const d of pickups){
-   const {x,y,type,tile,age}=d;
+   const {x,y,type,tile,age,flight}=d;
    if(x<cam-100||x>cam+W+100)continue;
-   if(type==='coin'){drawDroppedCoin(x,y,age,age>=1.25);continue}
-   if(type==='misc'){
+   if(flight){
+    ctx.save();ctx.translate(x,y);
+    const k=1-flight*flight;ctx.scale(k,k);ctx.translate(-x,-y);
+   }
+   if(type==='coin')drawDroppedCoin(x,y,age,!!flight);
+   else if(type==='misc'){
     ctx.save();
     ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle='#243f4f';ctx.fillRect(-9,-9,18,18);
     ctx.fillStyle='#65dad0';ctx.fillRect(-7,-7,14,14);ctx.fillStyle='#ecffff';ctx.fillRect(-5,-2,5,5);
     ctx.restore();
    }else if(dropArt?.naturalWidth&&tile>=0&&tile<21){
-    // Same order as LeafEquipment.allIds. Transparent gutter included at 2x.
     ctx.drawImage(dropArt,tile%7*84,Math.floor(tile/7)*84,84,84,Math.round(x)-21,Math.round(y)-21,42,42);
    }
+   if(flight)ctx.restore();
   }
  }
  function killed(m,kind){
@@ -609,7 +642,7 @@ const Story=(()=>{
   let code=bindings[id];
   if(typeof controlOnKey==='function'&&(!code||controlOnKey(code)!==id))
    code=Object.values(bindings).find(k=>k&&controlOnKey(k)===id);
-  return keyName(code)||({talk:'대화',dropThrough:'↓',left:'←',right:'→',jump:'점프'}[id]||'퀵슬롯');
+  return keyName(code)||({pickup:'E',talk:'대화',dropThrough:'↓',left:'←',right:'→',jump:'점프'}[id]||'퀵슬롯');
  }
  const goals={meal:'베론에게 도시락 전하기',farm:'호미를 들고 당근 뽑기',grass:'기본 공격으로 풀방울 처치',
   fruit:'발판 위 빨간 열매 따기',stone:'돌 던지기로 풀방울 처치',heal:'가방에서 물약 사용',knife:'무쇠 단검 착용',
@@ -909,7 +942,7 @@ const Story=(()=>{
   }
   loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,drawField,collectField,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,drawField,collectField,pickup,pickupGuide,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

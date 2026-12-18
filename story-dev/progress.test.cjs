@@ -258,12 +258,16 @@ test('equipment button rejects stale slots, closes on manual wear and shows save
  assert.equal(panel.children[0].textContent,'해제');panel.children[0].onclick();
  assert.equal(c.p.gear.equipped.blade,null);
 });
+function take(c,m){
+ c.p.x=m.x;c.p.y=m.base??m.y??574;
+ c.s.pickup();c.s.collectField(.25);
+}
 test('only eligible field kills pay once per objective across reset, reload and replay',()=>{
  const c=game(),s=c.s;
  c.StoryField.monsterId=()=> 'grass_slime';
  vm.runInContext('Math.random=()=>0',c);
  s.jump('grass');s.accept();
- const kill=kind=>{const m=c.mobs.find(m=>m.alive);m.alive=false;s.killed(m,kind);return m};
+ const kill=kind=>{const m=c.mobs.find(m=>m.alive);m.alive=false;s.killed(m,kind);take(c,m);return m};
  kill('rock');assert.equal(c.p.coins,0);
  const dead=kill('basic');assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory[0].itemId,'sprout_slime_cap');
  s.killed(dead,'basic');assert.equal(c.p.coins,1);
@@ -276,7 +280,7 @@ test('real boss guarantees amethyst fang, debug boss pays nothing',()=>{
  const c=game(),s=c.s;c.StoryField.monsterId=()=> 'corrupted_crystal_slime';
  s.jump('boss');s.accept();s.summon(900,true);
  const debug=c.mobs.at(-1);debug.alive=false;s.killed(debug,'basic');assert.equal(c.p.coins,0);
- const boss=c.mobs[0];boss.alive=false;s.killed(boss,'basic');
+ const boss=c.mobs[0];boss.alive=false;s.killed(boss,'basic');take(c,boss);
  assert(c.p.coins>=15&&c.p.coins<=25);assert.equal(c.p.gear.inventory[0].itemId,'amethyst_fang');
 });
 test('all seven live species and quest routes pay the configured drops on a winning roll',()=>{
@@ -289,7 +293,7 @@ test('all seven live species and quest routes pay the configured drops on a winn
  for(const [i,id] of ids.entries()){
   s.jump(id);s.accept();c.p.skills.rock=1;
   const m=c.mobs[0];m.alive=false;s.killed(m,s.current().goal==='돌'?'rock':'basic');
-  c.reload();assert.equal(c.p.gear.inventory[i].itemId,expected[i]);
+  take(c,m);c.reload();assert.equal(c.p.gear.inventory[i].itemId,expected[i]);
  }
  assert.equal(c.p.coins,28);assert.equal(c.p.gear.collection.length,7);
 });
@@ -314,7 +318,7 @@ test('camp re-hunts survive reload, award only missing gear, and return to camp'
  for(const row of c.LeafEquipment.huntDrops()){
   assert(s.canHunt(row.itemId));s.revisit(row.itemId);c.reload();
   assert.equal(c.p.map,s.ids[row.scene]);assert.equal(s.exit(),s.ids.camp);
-  const kill=()=>{const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic')};
+  const kill=()=>{const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');take(c,m)};
   if(!row.boss){vm.runInContext('Math.random=()=>.99',c);kill();assert(c.mobs.length)}
   vm.runInContext('Math.random=()=>0',c);kill();c.reload();assert.equal(c.mobs.length,0);
   assert(c.p.gear.collection.includes(row.itemId));c.loadMap(s.exit());assert(!s.canHunt(row.itemId));
@@ -387,10 +391,15 @@ test('field pickups show all three rewards and never double-credit on collection
   drawDroppedCoin(){coins++},round(){},text(){labels++}});
  vm.runInContext('Math.random=()=>0',c);s.jump('grass');s.accept();
  const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
- assert.equal(c.p.loot.archer2,1);assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory.length,1);
- const before=JSON.stringify(c.p);
+ c.p.x=m.x;c.p.y=574;
  s.collectField(.4);s.drawField();assert.equal(coins,1);assert.equal(labels,0);
  for(let i=0;i<300;i++)s.collectField(1/60);
+ assert.equal(c.p.coins,0);assert.equal(c.p.gear.inventory.length,0);assert(!c.p.loot);assert.deepEqual(log,[]);
+ c.p.y=457;s.pickup();s.collectField(.25);assert.equal(c.p.coins,0);
+ c.p.y=574;s.pickup();s.collectField(.1);assert.deepEqual(log,[]);
+ assert.equal(c.p.coins,0);s.collectField(.14);
+ assert.equal(c.p.loot.archer2,1);assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory.length,1);
+ const before=JSON.stringify(c.p);take(c,m);
  assert.equal(c.floats.length,0);
  assert.deepEqual(log,['코인 1원을 획득하였습니다.','씨앗을 획득하였습니다.','풀방울 새싹모자를 획득하였습니다.']);
  assert.equal(JSON.stringify(c.p),before);
@@ -412,7 +421,7 @@ test('after reporting a hunt, further training still drops loot once per actual 
  const c=game(),s=c.s;c.StoryField.monsterId=()=> 'grass_slime';
  vm.runInContext('Math.random=()=>0',c);s.jump('patrol');s.accept();c.p.story.count=30;s.complete();
  const m=c.mobs[0],before=c.p.coins;m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
- assert.equal(c.p.coins,before+2);assert.equal(c.p.gear.inventory.length,1);
+ take(c,m);assert.equal(c.p.coins,before+2);assert.equal(c.p.gear.inventory.length,1);
 });
 
 test('grove accepts any flower without prescribing a route, even after reloading',()=>{
@@ -448,6 +457,7 @@ test('hunt receipts follow the actual kill and omit the old central reward toast
  c.PrologueParts={slots:[{},{},{},{name:'농부의 바지'}]};
  vm.runInContext('Math.random=()=>0',c);s.jump('patrol');s.accept(true);
  const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+ assert.deepEqual(lines,['경험치 2를 획득하였습니다.']);take(c,m);
  assert.deepEqual(lines,['경험치 2를 획득하였습니다.','코인 2원을 획득하였습니다.','농부의 바지를 획득하였습니다.']);
  assert(!toasts.some(t=>/코인|EXP|획득/.test(t)));
 });
@@ -487,7 +497,7 @@ test('first stone lesson kill grants exactly one pair on hit or miss, including 
   vm.runInContext('Math.random=()=>'+roll,c);
   s.jump('stone');s.accept(true);c.p.skills.rock=1;
   function finish(){
-   const m=c.mobs[0];m.alive=false;s.killed(m,'rock');s.killed(m,'rock');
+   const m=c.mobs[0];m.alive=false;s.killed(m,'rock');s.killed(m,'rock');take(c,m);
    assert.equal(c.p.gear.inventory.length,1);
    assert.equal(c.p.gear.inventory[0].itemId,'hill_leaf_pants');
   }

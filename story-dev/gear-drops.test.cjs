@@ -16,7 +16,7 @@ function field(){
   LeafHuntLog:{push:t=>messages.push(t),sync(){}},
   drawDroppedCoin(...args){coins.push(args)},
   // Any attempt to draw a frame, backplate or temporary canvas must fail.
-  ctx:{drawImage(...args){draws.push(args)}}
+  ctx:{save(){},restore(){},translate(){},scale(){},drawImage(...args){draws.push(args)}}
  });
  c.window=c;
  for(const file of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard','story'])
@@ -47,7 +47,7 @@ test('actual kills draw one cutout for each of the seven hunting and three Leon 
   images[0].naturalWidth=588;
   const m=kill();c.p.x=m.x-350;
   const before=JSON.stringify(c.p);
-  assert.equal(c.p.gear.inventory.at(-1).itemId,c.LeafEquipment.allIds[index]);
+  const n=c.p.gear.inventory.length;
   s.collectField(.23);s.drawField();
   assert.equal(coins.length,1);coins.length=0;
   assert.equal(draws.length,1);
@@ -55,11 +55,14 @@ test('actual kills draw one cutout for each of the seven hunting and three Leon 
   assert.equal(img,images[0]);assert.deepEqual([x,y,w,h],[index%7*84,Math.floor(index/7)*84,84,84]);
   assert.deepEqual([dx,dw,dh],[Math.round(m.x)-21,42,42]);assert(dy<m.base-80);
   s.collectField(.35);s.drawField();assert(draws.pop()[6]>dy);
-  for(let i=0;i<86;i++)s.collectField(1/60);
-  s.drawField();assert.equal(draws.length,1);assert(draws.pop()[5]<dx);
-  for(let i=0;i<400;i++)s.collectField(1/60);
-  coins.length=0;s.drawField();assert.equal(draws.length,0);
+  s.pickup();s.collectField(6);
+  s.drawField();assert.equal(draws.length,1);assert.equal(draws.pop()[5],dx);
   assert.equal(JSON.stringify(c.p),before);
+  c.p.x=m.x;c.p.y=m.base;
+  s.pickup();s.collectField(.24);s.pickup();s.collectField(.24);
+  assert.equal(c.p.gear.inventory.length,n+1);
+  assert.equal(c.p.gear.inventory.at(-1).itemId,c.LeafEquipment.allIds[index]);
+  coins.length=0;s.drawField();assert.equal(draws.length,0);assert.equal(coins.length,0);
  }
 });
 test('pending art, failed loads and offscreen sprites never paint a box or affect receipt',()=>{
@@ -77,8 +80,9 @@ test('a full bag keeps the same cutout, notice and pending item without creditin
  s.jump('grass');s.accept();
  const model=c.LeafEquipment.create({player:c.p,slot:0,capacity:50});
  for(let i=0;i<50;i++)model.receive('straw_hat');
- images[0].naturalWidth=588;kill();s.drawField();
+ images[0].naturalWidth=588;const m=kill();s.drawField();
  assert.deepEqual(draws.pop().slice(1,5),[84,168,84,84]);
+ assert.equal(messages.length,0);c.p.x=m.x;c.p.y=m.base;s.pickup();s.collectField(.25);
  assert.match(messages.at(-1),/수령 대기/);
  for(let i=0;i<360;i++)s.collectField(1/60);
  const waiting=c.p.gear.inventory.filter(i=>i.pending);
@@ -89,9 +93,50 @@ test('revisiting from camp uses the same outline and clears it on map change',()
  const {s,c,images,draws,kill,coins}=field();
  s.jump('gate');s.accept();s.complete();
  const before=c.p.coins;
- s.revisit('redcap_boots');images[0].naturalWidth=588;kill();s.drawField();
+ s.revisit('redcap_boots');images[0].naturalWidth=588;const m=kill();s.drawField();
  assert.equal(coins.length,0);assert.equal(c.p.coins,before);assert.equal(draws.length,1);
  assert.deepEqual(draws.pop().slice(1,5),[420,168,84,84]);
+ c.p.x=m.x;c.p.y=m.base;s.pickup();s.collectField(.25);
  c.loadMap(s.exit());s.drawField();assert.equal(draws.length,0);
  assert.equal(c.p.gear.inventory.filter(i=>i.itemId==='redcap_boots').length,1);
+});
+
+test('a remapped held pickup draws a shrinking sprite and pays only on arrival, once',()=>{
+ const {s,c,kill,images,messages,draws}=field();
+ s.jump('grass');s.accept();images[0].naturalWidth=588;
+ const m=kill();c.p.x=m.x;c.p.y=m.base;
+ c.keys=new Set(['KeyE']);c.bindings.pickup='KeyJ';
+ s.collectField(.6);assert.equal(c.p.coins,0);assert.equal(s.pickupGuide()[0],'pickup');
+ const scales=[];c.ctx.scale=(x,y)=>{assert.equal(x,y);scales.push(x)};
+ c.keys.add('KeyJ');s.collectField(.07);s.drawField();
+ c.p.x+=60;s.collectField(.1);s.drawField();
+ assert.equal(messages.length,0);assert.equal(c.p.gear.inventory.length,0);
+ assert(scales[0]>scales[2]&&scales[2]>0);
+ assert(draws[1][5]>draws[0][5]);
+ s.collectField(.07);s.collectField(.5);
+ assert.equal(c.p.coins,1);assert.equal(messages.length,2);assert.equal(c.p.gear.inventory.length,1);
+});
+test('a map change abandons unclaimed items and clears a queued pickup',()=>{
+ const {s,c,kill,messages}=field();
+ s.jump('grass');s.accept();const m=kill();c.p.x=m.x;c.p.y=m.base;
+ s.pickup();c.loadMap(s.ids.hill);s.collectField(1);
+ assert.equal(c.p.coins,0);assert.equal(c.p.gear.inventory.length,0);assert.equal(messages.length,0);
+});
+test('desktop E tap runs the patched action, ignores menus, and survives keyup before a frame',
+ {skip:!process.env.LEAF_TEST_DIST},()=>{
+ let src=fs.readFileSync(path.join(process.env.LEAF_TEST_DIST,'game.js'),'utf8');
+ for(const [file,a,b] of JSON.parse(read('rules.json')))if(file==='game.js')src=src.replace(a,()=>b);
+ const {s,c,kill}=field();
+ s.jump('grass');s.accept();const m=kill();c.p.x=m.x;c.p.y=m.base;
+ const code=src.match(/\.\.\.quickDefaults,pickup:'(\w+)'/)[1];
+ assert.equal(code,'KeyE');
+ Object.assign(c,{keys:new Set(),action:null,capturing:null,MENU_ACTIONS:new Set(),
+  controlOnKey:key=>key===code?'pickup':null,withScholarInput:(_,fn)=>fn()});
+ c.bindings.pickup=code;
+ const fn=src.slice(src.indexOf('function handleKeyDown('),src.indexOf("window.addEventListener('keydown',handleKeyDown)"));
+ const invoke=src.match(/const ACTIONS=\{(pickup:[^,]+),/)[1];
+ vm.runInContext('const ACTIONS={'+invoke+'};'+fn,c);
+ function tap(){c.handleKeyDown({code,preventDefault(){}});c.keys.clear();s.collectField(.25)}
+ c.menuOpen='inventory';tap();assert.equal(c.p.coins,0);
+ c.menuOpen=null;tap();assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory.length,1);
 });

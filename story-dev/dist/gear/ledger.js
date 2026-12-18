@@ -65,10 +65,27 @@ const StoryLedger=(()=>{
  }
  function recover(player,slot,mob){
   const row=missing(player,player.story?.huntTrip);
-  if(!row||mob.source!=='revisit'||mob.alive!==false||row.scene!==player.story.place||
-     mob.monsterId!==row.monsterId||!!mob.storyBoss!==row.boss||Math.random()>=row.chance)return;
-  const item=session(player,slot)?.model.receive(row.itemId,true);
-  if(item)window.LeafOptions?.acquired(item,'hunt');
+  if(!row||rolled.has(mob)||mob.source!=='revisit'||mob.alive!==false||row.scene!==player.story.place||
+     mob.monsterId!==row.monsterId||!!mob.storyBoss!==row.boss||!session(player,slot))return;
+  rolled.add(mob);
+  if(Math.random()<row.chance)return groundGear(player,slot,row.itemId);
+ }
+ // A field roll is not an inventory item. Allocate its UID, options and
+ // collection credit together only when the player actually picks it up.
+ const rolled=new WeakSet(),unclaimed=new WeakMap();
+ function groundGear(player,slot,itemId){
+  const drop=Object.freeze({itemId});
+  unclaimed.set(drop,{player,slot});
+  return drop;
+ }
+ function collectGear(player,slot,drop){
+  const owner=unclaimed.get(drop);
+  if(!owner||owner.player!==player||owner.slot!==slot)return;
+  const item=session(player,slot)?.model.receive(drop.itemId,true);
+  if(item){
+   unclaimed.delete(drop);
+   window.LeafOptions?.acquired(item,'hunt');
+  }
   return item;
  }
  const sessions=new WeakMap();
@@ -204,16 +221,12 @@ const StoryLedger=(()=>{
   const row=drops.find(r=>r.quest===q.id&&r.scene===q.place&&r.dropLevel===q.lv&&
    r.monsterId===mob.monsterId&&r.boss===!!mob.storyBoss);
   if(!row)return;
-  const live=session(player,slot);
-  if(!live)return;
-  const {gear,link}=live,before=player.coins,n=gear.inventory.length;
-  if(!link.defeated(mob,{slot,quest:q.id,scene:q.place,dropLevel:q.lv,kind,source:mob.source,monsterId:mob.monsterId}))return;
-  // Use the first eligible stone kill's normal roll, filling in only a miss.
-  if(q.id==='stone'&&a.count===0&&gear.inventory.length===n)live.model.receive(row.itemId,true);
-  const item=gear.inventory[n];
-  if(item)window.LeafOptions?.acquired(item,'hunt');
+  if(!mob.storyMob||rolled.has(mob)||!session(player,slot))return;
+  rolled.add(mob);
+  const coins=row.low+Math.floor(Math.random()*(row.high-row.low+1));
+  const won=Math.random()<row.chance||(q.id==='stone'&&a.count===0);
   if(!training)(a.paidKills??={})[q.id]=a.count+1;
-  return {coins:player.coins-before,item};
+  return {coins,item:won?groundGear(player,slot,row.itemId):null};
  }
  function inspect(player,slot){
   const gear=normalized(player.gear);
@@ -244,5 +257,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({critChance,critDamage,criticalHit,capacity,missing,recover,restore,inspect,report,bonus,connect,defeat,beginKnife,beginComparison,resume,wear});
+ return Object.freeze({critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,beginKnife,beginComparison,resume,wear});
 })();

@@ -79,10 +79,11 @@
    target.marked=false;target.mode='';target.lastHit=0;target.boxes.length=0;
   }
  }
+ const lowlands=new Set(['village','farm','hill','mushroom','crystal']);
  function frame(now){
   requestAnimationFrame(frame);
   const map=p&&MAPS[p.map],scene=map?.storyId;
-  if(!started||window.leafLoading||menuOpen||(!map?.highlands&&scene!=='mushroom'&&scene!=='crystal')||
+  if(!started||window.leafLoading||menuOpen||(!map?.highlands&&!lowlands.has(scene))||
      document.hidden||Story.paused||StoryTrial.active()||StoryEvents.active()||StoryDialogue.active()){
    leave();return;
   }

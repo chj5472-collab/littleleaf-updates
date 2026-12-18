@@ -1,6 +1,7 @@
 'use strict';
 // Derive each prompt from the live objective, including after loading a slot.
 const StoryTutorial=(()=>{
+ if(typeof ACTION_NAMES!=='undefined')ACTION_NAMES.pickup='줍기';
  const panel=document.createElement('aside');
  panel.id='leaf-guide';panel.hidden=true;panel.setAttribute('aria-live','polite');
  panel.innerHTML='<span></span><kbd></kbd><strong></strong><b></b>';
@@ -65,6 +66,8 @@ const StoryTutorial=(()=>{
   }
   const q=Story.current(),a=p.story;
   if(!q||!Story.here())return;
+  const loot=Story.pickupGuide?.();
+  if(loot)return loot;
   if(StoryPrologue.outside()&&a.prologue==='walk'&&p.x<StoryPrologue.doorX()-140&&(!bindings.right||bindings.right==='ArrowRight'))
    return ['move','방향키로 움직이세요.',StoryPrologue.doorX(),GROUND-212,'',true];
   // Revisit keeps its return portal. Prompt for it only after the hunt.

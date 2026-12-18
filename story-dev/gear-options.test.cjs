@@ -133,8 +133,13 @@ test('story ledger rolls once per new field item, including guaranteed hill miss
   const loot=ledger.defeat(p,1,mob,q,quest==='stone'?'rock':'basic');
   assert.equal(ledger.defeat(p,1,mob,q,'basic'),undefined);
   if(quest==='grass'&&roll>.5){assert(!loot.item);assert.equal(rolls.length,2);continue}
+  assert.equal(rolls.length,2);
+  const drop=loot.item;
+  assert.equal(drop.itemId,route.itemId);
+  assert.equal(ledger.collectGear(p,0,drop),undefined);
+  loot.item=ledger.collectGear(p,1,drop);
+  assert.equal(ledger.collectGear(p,1,drop),undefined);
   assert.equal(rolls.length,0);
-  assert.equal(loot.item.itemId,route.itemId);
   assert.deepEqual(plain(loot.item.options),[quest==='boss'?{critChancePct:10}:{attackPct:3}]);
   assert.equal(!!loot.item.pending,full);
   if(full)p.gear.inventory.shift();
@@ -153,7 +158,9 @@ test('missing-item revisit rolls once and neither restored equipment nor quest k
  ledger.resume(p,1);
  assert.equal(p.gear.inventory.length,2);
  const mob={source:'revisit',alive:false,monsterId:route.monsterId,storyBoss:route.boss};
- const item=ledger.recover(p,1,mob);
+ const drop=ledger.recover(p,1,mob);
+ assert.equal(p.gear.inventory.length,2);
+ const item=ledger.collectGear(p,1,drop);
  assert.deepEqual(plain(item.options),[{walkPct:2}]);assert(!ledger.recover(p,1,mob));
  const saved=plain(p);ledger.restore(saved);ledger.resume(saved,1);
  assert.deepEqual(plain(saved.gear.inventory.map(r=>r.options)),[[],[],[{walkPct:2}]]);

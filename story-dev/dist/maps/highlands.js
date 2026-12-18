@@ -185,7 +185,7 @@ const Highlands=(()=>{
   if(id==='wind')map.platforms=spans;
   else map.platforms.push(...spans.slice(original));
   Object.assign(map,{width,height,cameraTop:720-height});
-  if(id==='home')return;
+  if(height===720)return;
   if(id==='cave'&&typeof CrystalHeart!=='undefined')
    Object.assign(map,{leafField:CrystalHeart,music:'crystalHeart'});
   const rise=height-720;

@@ -155,9 +155,9 @@ test('stationary actors do not cause per-frame DOM measurements, writes or offsc
  assert.equal(reads(),n*2);assert.equal(changes.length,2);
 });
 
-test('the right exit fades only the rack on all 14 highlands maps, then walking away restores it',()=>{
+test('the right exit fades only the rack on all 14 outdoor maps, then walking away restores it',()=>{
  const {w,p,story,frame,states}=scene(true);
- const expanded=w.MAPS.filter(map=>map.highlands);
+ const expanded=w.MAPS.filter(map=>map.storyId&&map.storyId!=='home');
  assert.equal(expanded.length,14);
  let t=0;
  for(const map of expanded){
@@ -188,7 +188,7 @@ test('vertical follow switches the overlapping panel and the interior clears an 
   story.camera.tick(map,0);frame(t+=200);
   assert.deepEqual(states(),['',''],map.storyId);
  }
- assert.equal(count,14);
+ assert.equal(count,11);
  p.y=w.GROUND;story.camera.enter(w.MAPS[p.map]);frame(t+=200);
  assert.equal(states()[1],'player');
  p.map=story.ids.home;frame(t+1,0);assert.deepEqual(states(),[null,null]);

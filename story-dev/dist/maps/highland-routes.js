@@ -3,8 +3,8 @@
 // negative Y is above the starting camera, including on first-chapter saves.
 const HighlandRoutes=(()=>{
  const sizes=Object.freeze({
-  home:[1280,720],homeYard:[3500,1080],village:[3500,1080],
-  farm:[3000,1440],hill:[3000,1440],flowers:[4500,2160],
+  home:[1280,720],homeYard:[3500,1080],village:[2050,720],
+  farm:[1810,720],hill:[1760,720],flowers:[4500,2160],
   fire:[3500,1080],ruins:[3500,1080],wind:[4500,2160],
   training:[3000,1440],mushroom:[6000,2880],camp:[3500,1080],
   trial:[2000,1080],crystal:[4500,2160],cave:[2000,1080]
@@ -23,19 +23,13 @@ const HighlandRoutes=(()=>{
   }
   // Leave the original camera tracks, shop prompts and dialogue staging clear.
   switch(id){
-   case 'village':case 'fire':case 'ruins':
+   case 'fire':case 'ruins':
     path(2110,574,'01232',96);
     add(2450,184,246);add(1860,165,243);add(2180,94,291);add(1527,94,277);break;
    case 'homeYard':
     path(2130,574,'32101',96);break;
    case 'camp':
     path(1415,574,'01232',96);path(2520,574,'21210',96);add(1440,268,256);break;
-   case 'farm':
-    path(1325,574,'01234321',102);add(2290,471,272);add(2596,368,280);
-    add(1060,375,247);add(771,276,259);add(455,175,278);break;
-   case 'hill':
-    path(1260,363,'012343',101);add(1954,467,277);add(2270,365,251);
-    path(310,457,'0101010');break;
    case 'flowers':
     path(660,-546,'10121',88);
     path(1940,574,'012321012343210',104);
