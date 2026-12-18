@@ -103,7 +103,7 @@ const StoryTutorial=(()=>{
   if(q.goal==='물약')return ['potion','물약 마시기',null,null,progress];
  }
  function arrow(x,y,portal){
-  const left=Math.floor(cam/2)*2;
+  const left=Story.camera?.left?.()??Math.floor(cam/2)*2;
   const lift=Story.camera?.lift()??0;
   const onPortal=portal&&x>=left&&x<=left+W&&y+lift>=24&&y+lift<=696;
   const dx=x-p.x;

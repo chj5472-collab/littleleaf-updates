@@ -1,38 +1,48 @@
 'use strict';
 // Positive lift moves the world down. Coordinates are in unscaled canvas pixels.
 const StoryCamera=(()=>{
- let scene,limit=0,offset=0,goal=0,last=null,focusY=null;
+ let scene,velocity=0,limit=0,offset=0,goal=0,last=null,focusY=null;
  function enter(map){
-  scene=map;last=focusY=null;offset=goal=0;
+  scene=map;last=focusY=null;velocity=offset=goal=0;
   const field=map?.groveArt||map?.leafField||map?.farmArt||map?.hillArt||map?.villageArt;
   const top=map?.cameraTop??field?.cameraTop;
   const peak=Math.min(0,...(map?.platforms||[]).map(b=>b.y));
   limit=Number.isFinite(top)?Math.max(0,-top):peak<0?390-peak:0;
  }
+ // Critically damped follow, integrated along the segment between physics samples.
+ // Following the same target in flight and on landing avoids recentering in a single frame.
  function tick(map,t){
   if(scene!==map)enter(map);
   if(!limit)return;
   const dt=last==null?0:Math.min(.08,Math.max(0,t-last));
-  if(focusY!=null){
-   offset=goal=Math.min(limit,Math.max(0,360-focusY));
-  }else{
-   const y=p.y;
-   if(!p.vy||last==null)goal=390-y;
-   else goal=Math.max(244-y,Math.min(518-y,goal));
-   goal=Math.min(limit,Math.max(0,goal));
-   offset=last==null?goal:offset+(goal-offset)*(1-Math.exp(-10*dt));
-   offset=Math.min(limit,Math.max(0,184-y,Math.min(596-y,offset)));
+  const next=Math.min(limit,Math.max(0,focusY==null?390-p.y:360-focusY));
+  if(focusY!=null||last==null){
+   offset=goal=next;velocity=0;
+  }else if(dt>0){
+   const rate=18,drift=(next-goal)/dt,decay=Math.exp(-rate*dt);
+   const error=offset-goal+2*drift/rate,b=velocity-drift+rate*error;
+   offset=next-2*drift/rate+(error+b*dt)*decay;
+   velocity=drift+(velocity-drift-rate*b*dt)*decay;
+   goal=next;
+   // Protect the viewport on very long falls or a warp. Regular jumps stay inside.
+   const safe=Math.min(limit,Math.max(0,184-p.y,Math.min(596-p.y,offset)));
+   if(safe!==offset){velocity=0;offset=safe}
   }
   last=t;
  }
- const lift=()=>Math.round(offset),left=()=>Math.floor(cam/2)*2;
+ function pan(target,dt){
+  if(!scene?.highlands||focusY!=null||Math.abs(target-cam)>160)return target;
+  const gap=target-cam;
+  return Math.abs(gap)<.25?target:cam+gap*(1-Math.exp(-15*dt));
+ }
+ const lift=()=>Math.round(offset),left=()=>scene?.highlands?Math.round(cam):Math.floor(cam/2)*2;
  const screen=(x,y)=>({x:x-left(),y:y+lift()});
  const world=(x,y)=>({x:x+left(),y:y-lift()});
  function focus(y){
-  focusY=y;
+  focusY=y;velocity=0;
   if(y!=null)offset=goal=Math.min(limit,Math.max(0,360-y));
  }
- return {enter,tick,lift,screen,world,focus};
+ return {enter,tick,pan,left,lift,screen,world,focus};
 })();
 const Story=(()=>{
  const scenes=[
@@ -755,7 +765,7 @@ const Story=(()=>{
  function scenery(){
   npcLabel=null;
   if(MAPS[p.map].yard){
-   const view=Math.floor(cam/2)*2;
+   const view=StoryCamera.left();
    ElinaYard.garden(ctx,performance.now()*.001,p,view);
    MAPS[p.map].highlands?.garden(ctx,view,W);return;
   }
@@ -867,7 +877,7 @@ const Story=(()=>{
  }
  function debug(){
   if(!Story.lines)return;
-  ctx.save();ctx.translate(-Math.floor(cam/2)*2,StoryCamera.lift());ctx.strokeStyle='#64ffce';ctx.lineWidth=3;
+  ctx.save();ctx.translate(-StoryCamera.left(),StoryCamera.lift());ctx.strokeStyle='#64ffce';ctx.lineWidth=3;
   for(let b of [...platforms,{x:0,y:GROUND,w:WORLD}])ctx.strokeRect(b.x,b.y,b.w,4);
   ctx.strokeStyle='#ffed78';ctx.strokeRect(p.x-18,p.y-100,36,100);
   if(marker()!=null)ctx.strokeRect(marker()-134,GROUND-110,268,110);

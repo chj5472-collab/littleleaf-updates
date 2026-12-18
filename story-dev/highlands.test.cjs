@@ -239,3 +239,56 @@ test('27 stages on expanded maps use playable portals, supported targets and per
  assert.equal(Object.keys(p.story.history).length,27);assert.equal(p.level,10);
  reload();travel(w.JOB_GATE);
 });
+
+test('highland jumps track continuously through landing at 30, 60 and 120 Hz',()=>{
+ function trace(hz){
+  const {s,p,enter}=setup(),m=enter('flowers'),c=s.camera,track=[];
+  for(let i=0;i<=2*hz;i++){
+   const t=i/hz;
+   p.y=t<.6?-200-650*t+775*t*t:-311;
+   p.grounded=t>=.6;
+   c.tick(m,t);
+   if(i%(hz/30)===0)track.push(c.lift());
+  }
+  assert.ok(track[4]>605);
+  assert.ok(Math.abs(track[19]-track[18])<11);
+  assert.equal(track.at(-1),701);
+  return track;
+ }
+ const base=trace(120);
+ for(const hz of [30,60])trace(hz).forEach((y,i)=>assert.ok(Math.abs(y-base[i])<=2));
+});
+test('fast falls stay on screen and horizontal follow settles without projection drift',()=>{
+ const {w,p,s,enter}=setup(),m=enter('flowers'),c=s.camera;
+ p.y=-950;c.tick(m,0);
+ for(let i=1;i<=120;i++){
+  p.y=Math.min(574,p.y+35);
+  c.tick(m,i/60);
+  assert.ok(c.screen(p.x,p.y).y<=596);
+  const before=w.cam;w.cam=c.pan(100,1/60);
+  assert.ok(w.cam>=before&&w.cam<=100&&w.cam-before<24);
+  const {x,y}=c.screen(523,574);
+  assert.equal(c.world(x,y).x,523);
+ }
+ assert.equal(c.lift(),0);assert.equal(w.cam,100);
+ c.focus(-300);assert.equal(c.lift(),660);
+ c.focus(null);enter('home');assert.equal(c.lift(),0);
+});
+test('extended farm draws one solid path with a clipped edge and continuous ground',()=>{
+ const {enter}=setup(),m=enter('farm'),draws=[];
+ const g=new Proxy({globalAlpha:1,drawImage(a,...r){draws.push([a.url,this.globalAlpha,...r])}},
+  {get:(o,k)=>o[k]??(()=>{})});
+ m.highlands.extend(g,1100,1280,0);
+ const edge=draws.filter(([url])=>url.endsWith('lookout.webp'));
+ assert.equal(edge.length,2);
+ assert.ok(edge.every(r=>r[1]===1));
+ assert.equal(edge[0][9],574);assert.equal(edge[1][7],574);
+ assert.ok(draws.some(r=>r[7]===556&&r[9]===164));
+ assert.ok(draws.some(([url])=>url.endsWith('yard/oak.webp')));
+});
+
+test('the crystal cavern uses its full panorama without a second wing or outdoor trees',()=>{
+ const {enter}=setup(),m=enter('cave');
+ m.highlands.extend({drawImage(){assert.fail('unexpected outdoor layer')}},720,1280,0);
+ assert.ok(m.highlands.images().some(img=>img.url.endsWith('heart.webp')));
+});

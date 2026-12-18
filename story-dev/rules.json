@@ -430,7 +430,7 @@
   [
     "game.js",
     "function drawStarterBackdrop(){",
-    "function drawStarterBackdrop(){\n if(MAPS[p.map].highlands)return MAPS[p.map].highlands.draw(ctx,Math.floor(cam/2)*2,W,performance.now()*.001,p.story,StoryCamera.lift());\n const field=MAPS[p.map].farmArt||MAPS[p.map].hillArt||MAPS[p.map].groveArt||MAPS[p.map].leafField;\n if(field)return field.draw(ctx,Math.floor(cam/2)*2,W,performance.now()*.001,p.story,StoryCamera.lift());\n if(MAPS[p.map].villageArt)return MAPS[p.map].villageArt.draw(ctx,Math.floor(cam/2)*2,performance.now()*.001,MAPS[p.map].storyId,W,Story.shopAt(),StoryCamera.lift());"
+    "function drawStarterBackdrop(){\n if(MAPS[p.map].highlands)return MAPS[p.map].highlands.draw(ctx,StoryCamera.left(),W,performance.now()*.001,p.story,StoryCamera.lift());\n const field=MAPS[p.map].farmArt||MAPS[p.map].hillArt||MAPS[p.map].groveArt||MAPS[p.map].leafField;\n if(field)return field.draw(ctx,Math.floor(cam/2)*2,W,performance.now()*.001,p.story,StoryCamera.lift());\n if(MAPS[p.map].villageArt)return MAPS[p.map].villageArt.draw(ctx,Math.floor(cam/2)*2,performance.now()*.001,MAPS[p.map].storyId,W,Story.shopAt(),StoryCamera.lift());"
   ],
   [
     "game.js",
@@ -471,5 +471,8 @@
   ["game.js", "if(index===JOB_GATE)images.push(...Object.values(CROSSROADS_ART));", "if(map.leonX)images.push(STARTER_NPCS[2].image);"],
   ["game.js", "function acceptFieldQuest(){", "function beginFieldQuest(){\n p.questAccepted[p.map]=true;save();hud();refreshMenus();\n}\nfunction acceptFieldQuest(){"],
   ["game.js", " p.questAccepted[p.map]=true;\n save();hud();refreshMenus();", " beginFieldQuest();"],
-  ["game.js", " const turnedIn=claimFieldQuest();\n hud();save();", " if(StoryTrial.firstTalk())return;\n const turnedIn=claimFieldQuest();\n hud();save();"]
+  ["game.js", " const turnedIn=claimFieldQuest();\n hud();save();", " if(StoryTrial.firstTalk())return;\n const turnedIn=claimFieldQuest();\n hud();save();"],
+  ["game.js", "Story.collectField(dt);cam=cameraForPlayer();", "Story.collectField(dt);cam=StoryCamera.pan(cameraForPlayer(),dt);"],
+  ["game.js", "ctx.translate(-Math.floor(cam/2)*2,StoryCamera.lift()", "ctx.translate(-StoryCamera.left(),StoryCamera.lift()"],
+  ["game.js", "/scale+Math.floor(cam/2)*2;", "/scale+StoryCamera.left();"]
 ]

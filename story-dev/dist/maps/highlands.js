@@ -2,7 +2,7 @@
 // Scenery and elevation for the expanded story fields. Keep the actors, story
 // interactions and landing surfaces in the original world coordinate system.
 const Highlands=(()=>{
- const {cos,sin,round,min,max,PI}=Math,frac=x=>x-Math.floor(x);
+ const {cos,sin,round,min,max,PI,abs}=Math,frac=x=>x-Math.floor(x);
  const still=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
  const cache=new Map();
  const wings={
@@ -32,19 +32,105 @@ const Highlands=(()=>{
    g.restore();x+=count;
   }
  }
- function blend(g,art,x,w,line,view,span){
-  // An overlap softens the edge where the old street meets its new outskirts.
+ // Keep the two paths on one ground line. The join follows a trunk down to
+ // its roots, then crosses the soil along a broken rock face.
+ function edgePath(g,x,view,width){
+  g.beginPath();g.moveTo(width+1,-1);
+  for(let y=0;y<=728;y+=4){
+   const d=sin(y*.017)*13+cos(y*.071)*5+sin(y*.413)*3;
+   g.lineTo(x-view+round(63+d+(y>570?22*sin(y*.05):0)),y);
+  }
+  g.lineTo(width+1,728);g.closePath();g.clip();
+ }
+ function wingPlate(g,art,x,w,line,view,span){
   const l=max(view,x),end=min(view+span,x+w);
   if(l>=end)return;
   const sx=art.naturalWidth/w;
-  g.save();g.translate(-view,0);
-  for(let a=l;a<end;){
-   const d=a-x,step=min(end-a,d<112?7:Infinity);
-   g.globalAlpha=min(1,(d+step*.5)/112);
-   g.drawImage(art,d*sx,0,step*sx,line,a,0,step,574);
-   g.drawImage(art,d*sx,line,step*sx,art.naturalHeight-line,a,574,step,146);
-   a+=step;
+  g.save();edgePath(g,x,view,span);
+  g.drawImage(art,(l-x)*sx,0,(end-l)*sx,line,l-view,0,end-l,574);
+  g.drawImage(art,(l-x)*sx,line,(end-l)*sx,art.naturalHeight-line,l-view,574,end-l,146);
+  g.restore();
+ }
+ function canvas(w,h){
+  if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(w,h);
+  if(typeof document==='undefined'||!document.createElement)return null;
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  return c.getContext?c:null;
+ }
+ const trees=new Map(),banks=new Map();
+ function tree(tone,name='yard/oak'){
+  const oak=image(name),key=name+tone;
+  if(!tone)return oak;
+  if(!trees.has(key)){
+   const c=name==='yard/oak'?canvas(920,558):canvas(oak.naturalWidth,oak.naturalHeight);if(!c)return oak;
+   const b=c.getContext('2d');b.drawImage(oak,0,0,c.width,c.height);
+   b.globalCompositeOperation='source-atop';b.fillStyle=tone;b.fillRect(0,0,c.width,c.height);
+   trees.set(key,c);
   }
+  return trees.get(key);
+ }
+ // Periodic, world-anchored cloud banks. Sample the relief from above to
+ // light the edges of each billow instead of mixing the two panoramas.
+ const palettes={
+  day:[ [255,253,225],[254,255,253],[206,234,255],[155,207,255],[104,177,234] ],
+  dusk:[[255,208,173],[229,150,160],[145,96,168],[91,65,144],[54,45,105]],
+  smoke:[[248,111,50],[147,51,38],[82,29,35],[48,19,32],[30,15,31]],
+  ash:[[214,188,199],[187,152,176],[149,130,160],[114,99,131],[84,71,103]],
+  night:[[239,179,255],[169,132,226],[103,85,171],[67,60,142],[42,38,100]],
+  cave:[[145,111,223],[98,71,165],[72,50,122],[48,32,87],[32,19,57]]
+ };
+ let relief;
+ function cloudRelief(){
+  const data=new Float32Array(1024*128);
+  let seed=371;
+  for(let n=4;n<=512;n*=2){
+   const step=1024/n,rows=Math.ceil(128/step)+1,weight=min(27,step**.68*2.5);
+   const noise=Float32Array.from({length:n*rows},()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5);
+   const column=new Uint16Array(1024),mix=new Float32Array(1024);
+   for(let x=0;x<1024;x++){
+    const u=frac(x/step);column[x]=Math.floor(x/step);mix[x]=u*u*(3-2*u);
+   }
+   for(let y=0;y<128;y++){
+    const j=Math.floor(y/step)*n,v=frac(y/step),fy=v*v*(3-2*v);
+    for(let x=0;x<1024;x++){
+     const i=column[x],fx=mix[x];
+     const a=j+i,b=j+(i+1)%n;
+     data[y*1024+x]+=((noise[a]*(1-fx)+noise[b]*fx)*(1-fy)+(noise[a+n]*(1-fx)+noise[b+n]*fx)*fy)*weight;
+    }
+   }
+  }
+  for(let x=0;x<1024;x++){
+   const a=x*PI/512,center=60+6*sin(4*a)+3*sin(16*a);
+   const bulge=14*(.5+.5*sin(7*a+sin(9*a)))+6*cos(23*a);
+   for(let y=0;y<128;y++){
+    const i=y*1024+x;
+    const thickness=20+bulge+data[i]*.72;
+    data[i]=max(6-abs(y-60),max(13+3*sin(27*a)+2*cos(45*a),thickness)-abs(y-center));
+   }
+  }
+  return data;
+ }
+ function bank(kind){
+  if(banks.has(kind))return banks.get(kind);
+  const c=canvas(1024,128);if(!c)return null;
+  const b=c.getContext('2d'),colors=palettes[kind],d=relief??=cloudRelief();
+  const pixels=b.createImageData(1024,128),out=pixels.data;
+  for(let i=0;i<d.length;i++){
+   const y=i>>10;
+   if(d[i]<-6)continue;
+   const light=d[i]-d[i-3072]||0;
+   const shade=min(3.999,max(0,2.1+(y-60)*.034-light*.26));
+   const k=Math.floor(shade),v=shade-k;
+   for(let a=0;a<3;a++)out[4*i+a]=colors[k][a]*(1-v)+colors[k+1][a]*v;
+   out[4*i+3]=min(1,max(0,(d[i]+6)/10))*255;
+  }
+  b.putImageData(pixels,0,0);banks.set(kind,c);return c;
+ }
+ function ridge(g,kind,view,span){
+  const strip=bank(kind);
+  if(!strip)return;
+  g.save();g.imageSmoothingEnabled=false;
+  for(let x=-(view%2048);x<span;x+=2048)g.drawImage(strip,x,-120,2048,256);
   g.restore();
  }
  function pathLight(g,x,y,w,h,c,a){
@@ -110,6 +196,7 @@ const Highlands=(()=>{
   const stage=map.villageArt;
   const atlas=id==='cave'?'star-crystal/quartz':'walkways';
   const names=Array.from(new Set([wing,sky,selfDrawn?null:atlas].filter(Boolean)));
+  if((wing&&id!=='cave')||['wind','mushroom','crystal'].includes(id))names.push('yard/oak','wind-forest/boughs');
   let ready;
   function images(){
    return ready??=names.map(name=>id==='flowers'&&name===sky?map.groveArt.images()[3]:image(name));
@@ -119,38 +206,79 @@ const Highlands=(()=>{
    for(const b of spans)if(b.y<y&&hero.y<=b.y+.1&&hero.x>b.x-12&&hero.x<b.x+b.w+12)y=b.y;
    return y;
   }
+  const wooded=['wind','hill','flowers','training','mushroom','crystal'].includes(id);
+  const weather=({fire:'smoke',ruins:'ash',camp:'dusk',trial:'night',crystal:'night',cave:'cave'})[id]||'day';
   function upper(g,view,span,t){
    const dy=StoryCamera.lift();
-   if(!dy)return;
-   const bg=id==='flowers'?map.groveArt.images()[3]:image(sky);
-   const sw=bg.naturalWidth;
-   const sh=bg.naturalHeight;
-   const w=round(1830+(width-1280)*.245),h=rise===360?780:max(900,w*.5);
-   const left=round((w-span)*view/(width-span)),sx=sw/w,sy=sh/h;
-   const scroll=round((rise-dy)*(h-720)/rise);
-   // Draw under world-space actors. Only the thin overlap is composited.
-   // The entire lower world remains in the same coordinate system as the feet.
-   const stop=min(720,dy+min(96,dy));
-   g.save();g.translate(0,-dy);
-   for(let a=0;a<stop;){
-    const n=min(stop-a,a<dy?dy:6);
-    g.globalAlpha=a<dy?1:1-(a-dy+1)/(stop-dy);
-    g.drawImage(bg,left*sx,(scroll+a)*sy,span*sx,n*sy,0,a,span,n);
-    a+=n;
+   if(dy>0){
+    const bg=id==='flowers'?map.groveArt.images()[3]:image(sky);
+    const w=round(1830+(width-1280)*.245),h=rise===360?780:max(900,w*.5);
+    const daylight=!wooded&&weather==='day';
+    const left=round((w-span)*view/(width-span)),sx=bg.naturalWidth/w*(daylight?.6:1);
+    const sy=bg.naturalHeight/h*(daylight?.36:1);
+    const scroll=round((rise-dy)*(h-720)/rise),visible=min(720,dy);
+    g.drawImage(bg,left*sx+(daylight?bg.naturalWidth*.2:0),scroll*sy,span*sx,visible*sy,0,-dy,span,visible);
    }
-   if(id==='crystal'||id==='mushroom'||id==='flowers'||id==='wind'){
-    const shade=g.createLinearGradient(0,dy-86,0,dy+86);
-    const ink=id==='crystal'?'#130b32':'#123d49';
-    shade.addColorStop(0,ink+'31');shade.addColorStop(1,ink+'00');
-    g.globalAlpha=1;g.fillStyle=shade;g.fillRect(0,0,span,stop);
+   if(dy>930)return;
+   if(wooded){
+    const tone=id==='crystal'?'#211453a8':id==='wind'?'#003d4485':null;
+    const oak=tree(tone),bough=tree(tone,'wind-forest/boughs');
+    for(let i=Math.floor(view/256)-2;i*256<view+span+521;i++){
+     const x=i*256-view,h=round(205+42*sin(i*1.9)+24*sin(i*.64));
+     g.save();g.translate(x,0);if(i%2)g.scale(-1,1);
+     g.save();g.beginPath();g.moveTo(-370,-200);g.lineTo(520,-200);
+     for(let u=520;u>=-372;u-=8)g.lineTo(u,round(39+17*sin(u*.031+i)+8*sin(u*.12)));
+     g.closePath();g.clip();
+     g.drawImage(oak,0,0,oak.width||oak.naturalWidth,(oak.height||oak.naturalHeight)*.46,-370,-h+84,890,h);
+     g.restore();
+     g.drawImage(bough,2,69,624,152,-248,-20,500,122);
+     g.restore();
+    }
+   }else ridge(g,weather,view,span);
+  }
+  // Reflect the native walking lane at its last usable column. The
+  // horizontal extension never introduces a second soil or grass line.
+  function lane(g,view,span){
+   const start=fixed-88;
+   if(view+span<=start)return;
+   const art=map.yard?map.yard.images()[1]:(stage||native).images()[0];
+   const [sy,sh,ratio]=({homeYard:[127,164,1],farm:[591,174,654/673],
+    hill:[596,204,549/525],village:[552,164,845/900]})[id]||[556,164,1];
+   const size=700,end=view+span,src=art.naturalWidth-88*ratio;
+   g.save();g.translate(-view,0);
+   g.beginPath();g.moveTo(start,720);
+   for(let x=start;x<end+6;x+=6)g.lineTo(x,round(560+3*sin(x*.083)+2*sin(x)));
+   g.lineTo(end+6,720);g.closePath();g.clip();
+   for(let x=start,i=0;x<end;x+=size,i++){
+    if(x+size<=view)continue;
+    g.save();g.translate(x+(i%2?0:size),0);if(!(i%2))g.scale(-1,1);
+    g.drawImage(art,src-size*ratio,sy,size*ratio,sh,0,556,size,164);
+    g.restore();
    }
    g.restore();
   }
   function extend(g,view,span,t){
    const x=fixed-114;
-   if(!wing||view+span<x)return;
+   if(id==='cave'||!wing||view+span<x-700)return;
    const edge=image(wing),w=width-x;
-   blend(g,edge,x,w,lines[wing],view,span);
+   wingPlate(g,edge,x,w,lines[wing],view,span);
+   lane(g,view,span);
+   if(view<x+820){
+    const tone=({camp:'#22113998',fire:'#47101bd9',ruins:'#392437bc'})[id];
+    const anchor=x-view+63;
+    g.save();g.translate(anchor,574);
+    const size=({village:980,farm:885,hill:1080,flowers:1130,training:970,camp:1120})[id]||1030;
+    if(['flowers','camp','hill'].includes(id))g.scale(-1,1);
+    g.drawImage(tree(tone),-round(size*.36),-round(size*.595),size,round(size*.625));
+    if(!tone){
+     const fern=image('wind-forest/boughs');
+     for(let i=0;i<6;i++){
+      const size=40+i*11%31;
+      g.drawImage(fern,2,225,171,104,i*60-175,-size+3,size*1.65,size);
+     }
+    }
+    g.restore();
+   }
    g.save();g.translate(x-view,0);
    if(id==='camp'){
     pathLight(g,w*.782,220,132,123,'#ffc647',.35+.09*sin(4*t));
@@ -198,7 +326,7 @@ const Highlands=(()=>{
     if(!map.yard)steps(g,view,span);
    }
    g.restore();
-   if(dy||id==='cave'||view+span>fixed-114)motes(g,id,view,span,dy,t);
+   if(rise)motes(g,id,view,span,dy,t);
    return ok;
   }
   function garden(g,view,span){
