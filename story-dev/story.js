@@ -84,7 +84,8 @@ const Story=(()=>{
  const trainingXP={patrol:2,drill:4,hunt:4,watch:4,test:4};
  const ids={},get=()=>p.story,here=()=>!!MAPS[p.map]?.storyId,current=()=>stages.find(q=>q.id===get()?.id);
  const locations=()=>MAPS[p.map].storyId;
- const match=()=>here()&&current()?.place===locations();
+ const chapter=()=>window.LeafChapter?.on();
+ const match=()=>here()&&(chapter()?LeafChapter.destination()===p.map:current()?.place===locations());
  // Access is independent of encounter level. Keep low-level F8 visits loadable.
  const encounters={
   grass:{hp:28,touch:3},stone:{hp:26,touch:4},
@@ -195,6 +196,11 @@ const Story=(()=>{
  }
  function restore(){
   if(!get())return;
+  window.LeafChapter?.restore();
+  if(get().chapter){
+   if(ids[get().place]!=null&&!p.job)p.map=ids[get().place];
+   return;
+  }
   if(!current())p.story=state(stages[0]);
   const a=get();
   // Keep the report available for old saves that had already met the old target.
@@ -221,6 +227,7 @@ const Story=(()=>{
   requestAnimationFrame(()=>{if(started&&match()&&current().id==='dream'&&get().status==='ready'&&!menuOpen)converse()})
  }
  function destination(){
+  if(chapter()){return LeafChapter.destination()}
   const a=get(),q=current();
   if(!q)return;
   if(a.status==='done')return JOB_GATE;
@@ -243,12 +250,14 @@ const Story=(()=>{
   get().huntTrip=id;loadMap(ids[row.scene]);save();hud();
  }
  function portalX(){
+  if(chapter()&&here()){return LeafChapter.route()?.x??-1000}
   if(locations()==='windhaven'&&typeof Windhaven!=='undefined')return Windhaven.returnX(exit());
   const back=here()&&(get()?.huntTrip||(locations()==='hill'&&current()?.id==='heal')||
    (locations()==='flowers'&&current()?.id==='farewell')||(locations()==='cave'&&current()?.id==='gate'));
   return back?150:WORLD-150;
  }
  function exit(){
+  if(chapter()){const e=LeafChapter.route();return e?Windhaven.indexOf(e.to):undefined}
   if(get()?.raidEnd==='farewell')return;
   if(get()?.huntTrip)return ids.camp;
   // The yard has a physical house door, not a right-edge quest portal.
@@ -259,6 +268,7 @@ const Story=(()=>{
  }
  function hint(str){msg(str)}
  function soloLabel(){
+  if(chapter()){return ''}
   const q=current(),a=get();
   if(!match()||!q)return '';
   if(q.id==='flower'&&a.status==='active')return '1층 냇가에서 별꽃 엮기';
@@ -267,6 +277,7 @@ const Story=(()=>{
   return ''
  }
  function marker(){
+  if(chapter()){return showNpc?LeafChapter.marker():null}
   if((typeof StoryTrial!=='undefined'&&StoryTrial.active())||!showNpc||!match()||get().status==='done')return null;
   if(npcX==null&&current().id==='ash')return 690;
   const shop=MAPS[p.map].shop;
@@ -326,6 +337,10 @@ const Story=(()=>{
   return true;
  }
  function populate(){
+  if(chapter()){mobs=mobs.filter(m=>!m.storyMob);
+   const plan=LeafChapter.spawnInfo();
+   if(plan)for(let i=0;i<plan.cap;i++)summon(725+i*207,plan.boss,'story');
+   return}
   const q=current(),a=get();mobs=mobs.filter(m=>!m.storyMob);
   if(a?.huntTrip){
    const row=trip();
@@ -384,6 +399,7 @@ const Story=(()=>{
   }
  }
  function accept(quiet=false){
+  if(chapter()){return}
   if(!match()||get().status!=='ready')return;
   const q=current();
   if(q.id==='gear'){
@@ -421,6 +437,7 @@ const Story=(()=>{
    item:q.id==='knife'?'story.knife':null}
  }
  function complete(force=false){
+  if(chapter()){return}
   const a=get(),q=current();
   if(!match()||!q||a.status==='done'||(!force&&(a.status!=='active'||a.count<q.total)))return;
   if(!force&&q.id==='test'&&p.level<10)return;
@@ -447,6 +464,7 @@ const Story=(()=>{
    if(q.id==='alarm')Object.assign(p.story,{actorCue:'leave',actorFrom:from});
   }
   if(p.story.actorCue)Object.assign(p.story,{actorPlace:locations(),actorPlayerX:p.x});
+  if(q.id==='ash'&&!force&&window.LeafChapter){p.story.chapter=1;LeafChapter.restore()}
   if(a.loss||q.id==='farewell')p.story.loss=true;
   if(!force&&next?.id==='gate')checkGate();
   mobs=mobs.filter(m=>!m.storyMob);
@@ -488,6 +506,12 @@ const Story=(()=>{
   return true;
  }
  function practice(id,uid){
+  if(chapter()){
+   if(id==='gear'&&get().id==='gear'&&uid&&get().blades?.[1]===uid&&p.gear.equipped.blade===uid){
+    LeafChapter.record('gear','equip');
+   }
+   return;
+  }
   if(!lesson()||get().id!==id)return;
   if(id==='farm'){get().hoe=true;save();hud()}
   else if(id==='stat')progress()
@@ -499,6 +523,7 @@ const Story=(()=>{
   }
  }
  function target(){
+  if(chapter()){return LeafChapter.number()===11&&locations()==='training'&&LeafChapter.current().status==='active'?[758,457]:null}
   let a=get(),q=current();
   if(!match()||a.status!=='active'||a.count>=q.total||lesson()||['처치','돌','물약','레벨'].includes(q.goal))return null;
   if(q.id==='flower')return flowerPath[closestBloom(a)]?.slice()??null;
@@ -507,6 +532,7 @@ const Story=(()=>{
  // Fixed collection objects, not NPCs, monsters, or random drops.
  // All uncollected flowers share their persistent IDs with the field art.
  function minimapCollectibles(){
+  if(chapter()){const [x,y]=LeafChapter.focus();return Number.isFinite(x)&&Number.isFinite(y)?[[x,y]]:[]}
   const a=get(),q=current();
   if(!q||!match()||a.huntTrip||a.status!=='active'||a.count>=q.total)return [];
   if(q.id==='flower'){
@@ -530,6 +556,7 @@ const Story=(()=>{
  // eligible for a second pickup, even when the key stays down.
  let pickups=[],pickupQueued=false;
  // Preload the shared cutouts before the first kill. No frame-time masking.
+ const questArt={};
  let dropArt;
  function prepareDropArt(){
   if(dropArt||typeof Image==='undefined')return;
@@ -550,6 +577,12 @@ const Story=(()=>{
    const x=m.x,y=m.base??m.y??GROUND;
    pickups.push({type,value,offset,tile,x,y:y-15,ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map});
   };
+  if(loot.quest&&pickups.filter(d=>d.type==='quest'&&d.value===loot.quest).length<10){
+   add('quest',loot.quest,54);
+   if(!questArt[loot.quest]&&typeof Image!=='undefined'){
+    const img=questArt[loot.quest]=new Image();img.src='gear/quest/'+loot.quest+'.webp';
+   }
+  }
   if(loot.coins)add('coin',loot.coins,-30);
   const material=window.LeafMaterials?.forMonster(m.monsterId);
   if(material&&Math.random()<.4)add('misc',material.id,32);
@@ -576,6 +609,13 @@ const Story=(()=>{
    return [gear.x<p.x?'left':'right','떨어진 장비 가까이 이동',gear.x,gear.oy-45];
  }
  function credit(d){
+  if(d.type==='quest'){
+   if(chapter()&&LeafChapter.record('collect',d.value)){
+    if(!LeafChapter.spawnInfo())mobs=mobs.filter(m=>m.source!=='story');
+    return itemNotice(d.value==='mushroom_cap'?'버섯갓':'수정 파편');
+   }
+   return '';
+  }
   if(d.type==='coin'){
    p.coins=(p.coins??0)+d.value;
    return '코인 '+d.value+'원을 획득하였습니다.';
@@ -614,6 +654,7 @@ const Story=(()=>{
    d.y=d.fromY+(p.y-48-d.fromY)*t-14*Math.sin(Math.PI*d.flight);
    if(d.flight<1)return true;
    const notice=credit(d);
+   if(notice==='')return false;
    if(!notice){d.flight=0;return true}
    if(get()?.id==='grass')get().pickupTaught=true;
    dirty=true;window.LeafHuntLog?.push(notice);
@@ -631,7 +672,11 @@ const Story=(()=>{
     const k=1-flight*flight;ctx.scale(k,k);ctx.translate(-x,-y);
    }
    if(type==='coin')drawDroppedCoin(x,y,age,!!flight);
-   else if(type==='misc'){
+   else if(type==='quest'){
+    const img=questArt[d.value];
+    if(img?.naturalWidth)ctx.drawImage(img,x-17,y-17,34,34);
+    else text(ctx,'◆',x,y,21,'#afeaff');
+   }else if(type==='misc'){
     const img=window.LeafMaterials?.get(d.value)?.image;
     if(img?.naturalWidth)ctx.drawImage(img,Math.round(x)-15,Math.round(y)-15,30,30);
     else if(typeof text==='function')text(ctx,'◆',x,y,18,'#94ebbf');
@@ -645,6 +690,7 @@ const Story=(()=>{
   }
  }
  function killed(m,kind){
+  if(chapter()){return LeafChapter.kill(m,kind)}
   if(get()?.huntTrip){
    const row=trip();
    if(!row||locations()!==row.scene||!m.storyMob||m.source!=='revisit'||m.alive!==false||!mobs.includes(m))return;
@@ -726,6 +772,10 @@ const Story=(()=>{
   return goals[q.id]||q.goal||q.title;
  }
  function brief(q,mode){
+  if(q.id.startsWith('windhaven:')){
+   const r=LeafChapter.reward(LeafChapter.number()-1);
+   return q.objectives.map(o=>o.label+(o.total>1?' × '+o.total:'')).join(' · ')+'　'+r.xp+' EXP · '+r.coins+' 코인';
+  }
   if(q.id==='veronTrade')return '장비 우클릭 → 즐겨찾기·판매 잠금　｜　판매 칸에 끌면 가격 확인 · 놓으면 판매';
   if(q.id==='grass'&&mode==='offer')return '기본 공격 '+(bindings.basic?control('basic'):'X')+' · 퀵슬롯 확인 · 풀방울 5마리';
   if(mode==='guide')return instruction();
@@ -768,6 +818,7 @@ const Story=(()=>{
   if(!started||menuOpen||Story.paused)return;
   if(StoryPrologue.outside())return;
   if(window.LeafSprings?.interact())return;
+  if(chapter())return LeafChapter.talk();
   if(typeof Windhaven!=='undefined'&&Windhaven.talk())return;
   if(!match()||get().status==='done')return;
   const pt=target();
@@ -782,6 +833,7 @@ const Story=(()=>{
   converse()
  }
  function converse(replay=false){
+  if(chapter()){return LeafChapter.talk()}
   const a=get(),q=current();
   if(!match()||a.status==='done')return;
   const hero=p,slot=activeCharacterSlot;
@@ -800,6 +852,7 @@ const Story=(()=>{
   },mode==='guide'?npcHelp(q,a):instruction())
  }
  function instruction(){
+  if(chapter()){return LeafChapter.instruction()}
   const a=get(),q=current();
   if(StoryPrologue.outside())return '엘리나의 집에 들어가기';
   if(MAPS[p.map]?.yard)return '목적지 · '+MAPS[ids[ElinaYard.door.to]].name;
@@ -822,13 +875,13 @@ const Story=(()=>{
   const key=q.goal==='돌'?'rock':q.goal==='처치'?'basic':'talk';
   return (q.id==='farm'?'당근 뽑기':objective(q))+' · '+control(key)+'  '+a.count+' / '+q.total;
  }
- function finished(){return get()?.id==='gate'&&get().status==='done'}
+ function finished(){return !!(chapter()&&LeafChapter.number()===24&&LeafChapter.current().status!=='available')||get()?.id==='gate'&&get().status==='done'}
  // Reuse the old gate index. The overlook is appended after every saved field.
  function installPaths(maps){
   const base={min:10,range:'Lv.10',skin:2,platforms:[],hp:100,xp:0,touch:0,music:'skyTrial'};
   Object.assign(maps[JOB_GATE],base,{name:'네 영웅의 전당',width:1510,pathHall:true,leafField:SkyTrial.hall});
   ids.ridge=maps.push({...base,name:'약속의 전망대',width:1280,leonX:350,leafField:SkyTrial.ridge})-1;
-  if(typeof Windhaven!=='undefined')Windhaven.install(maps,ids,JOB_GATE);
+  if(typeof Windhaven!=='undefined'){Windhaven.install(maps,ids,JOB_GATE);window.LeafChapter?.bind()}
  }
  function routeBoard(map){
   if(!finished()&&!map.pathHall&&!map.leonX)return false;
@@ -859,6 +912,9 @@ const Story=(()=>{
   return true;
  }
  function board(){
+  if(chapter()){const b=$('questPanel'),q=LeafChapter.current();
+   b.hidden=false;b.dataset.ready='story';$('questTitle').textContent=q.title;$('count').textContent=LeafChapter.number()+' / 24';
+   $('questText').textContent=instruction();$('questProgress').max=24;$('questProgress').value=LeafChapter.number()-1;return}
   const b=$('questPanel'),q=current();b.hidden=!q;if(!q)return;
   if(b.dataset.ready!=='story'){b.open=true;b.dataset.ready='story'}
   $('questTitle').textContent=get().huntTrip?'장비 도감 사냥':get().status==='training'?'레온의 자유 수련':q.title;$('count').textContent=get().status==='done'?'완료':(stages.indexOf(q)+1)+' / '+stages.length;
@@ -937,7 +993,17 @@ const Story=(()=>{
   }else if(place==='camp'&&MAPS[p.map].campMerchant&&typeof Windhaven!=='undefined'){
    Windhaven.merchantTag(ctx,MAPS[p.map].campMerchant,StoryCamera.left(),W);
   }
-  if(StoryActors.draw()){
+  if(chapter()){
+   if(!StoryActors.draw()&&marker()!=null){
+    const x=marker();
+    StoryActors.sprite('레온',x,p.x<x?-1:1);
+    text(ctx,'레온 · '+control('talk'),x,GROUND-148,16,'#ffefb1');
+   }
+   if(place!=='windhaven')for(const e of Windhaven.linksFrom(place)){
+    if(LeafChapter.open(e)&&e.x>=cam-100&&e.x<=cam+W+100&&!(place==='crystal'&&e.to==='cave'&&exit()!==ids.cave))
+     drawTravelPortal(e.x,MAPS[Windhaven.indexOf(e.to)].name,'이동',140);
+   }
+  }else if(StoryActors.draw()){
    // The moving actor replaces the standing quest sprite for this shot.
   }else if(marker()!=null&&soloLabel()){
    if(!StoryDialogue.active()&&(get().status==='ready'||get().count>=current().total)){
@@ -985,6 +1051,7 @@ const Story=(()=>{
    for(let k=0;k<5;k++)ellipse(ctx,x+9*Math.sin(k*1.257),cy-9*Math.cos(k*1.257),6,6,'#fffdf3');
    ellipse(ctx,x,cy,5,5,'#ffbf45')
   }else if(current().id!=='ash')ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
+  if(chapter())return;
   const next=exit();
   if(next!=null&&!StoryPrologue.outside()){
    if(place==='windhaven'&&typeof Windhaven!=='undefined'){
@@ -1032,7 +1099,7 @@ const Story=(()=>{
   }
   loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupGuide,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupGuide,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

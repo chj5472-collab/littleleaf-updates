@@ -64,6 +64,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    if(kind==='sell'&&(!row||window.LeafBag?.protectedItem(player,slot,row)||
       !Number.isSafeInteger(player.coins+amount)||
       (uid===player.story?.knifeUid&&player.story.id==='knife')||
+      (player.story?.chapter&&player.story.id==='gear'&&player.story.blades?.includes(uid))||
       window.LeafOptions&&!window.LeafOptions.maySell(row)))return false;
    result=kind==='sell'?model.sell(uid,amount):model.buy(itemId,amount);
   }else{

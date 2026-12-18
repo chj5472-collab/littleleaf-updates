@@ -69,6 +69,7 @@ window.LeafConsumables=(()=>{
   const at=shop(),item=catalog[id];
   if(!at||buy&&!stocked(id,at))return fail('shop','이곳에서는 거래할 수 없어요.');
   const d=data(),old=count(d,id),next=old+(buy?n:-n);
+  if(!buy&&id==='return_windhaven'&&next<1&&window.LeafChapter?.on()&&LeafChapter.number()===12)return fail('lesson','수련에 쓸 주문서 한 장을 남겨 주세요.');
   if(next<0||buy&&next>item.maxStack)return fail('stack','보유 수량과 최대 수량을 확인해 주세요.');
   if(!buy&&id===mixed&&!next&&p.story.id==='heal'&&p.story.status==='active'&&!p.story.count)
    return fail('lesson','수업에 쓸 물약 한 개를 남겨 주세요.');
@@ -85,7 +86,9 @@ window.LeafConsumables=(()=>{
    const index=queue[i],map=MAPS[index],name=townAt(map);
    if(name&&!window.LeafSprings?.dry(map)&&d.visited[name]&&(name===town||town==='nearest'))return index;
    const links=Array.isArray(map.returnLinks)?map.returnLinks.slice():[];
-   if(i===0&&Story.here())links.push(Story.exit());
+   if(window.LeafChapter?.on()){
+    for(const e of map.fieldLinks||[])if(LeafChapter.open(e))links.push(e.to);
+   }else if(i===0&&Story.here())links.push(Story.exit());
    for(const key of links){
     const to=typeof key==='string'?(['windvale','windhaven'].includes(key)?Story.ids.windhaven??Story.ids.windvale:Story.ids[key]):key,next=MAPS[to];
     if(!valid(to)||seen.has(to)||!next?.storyId||next.closed||next.returnBlocked)continue;
@@ -131,9 +134,10 @@ window.LeafConsumables=(()=>{
    if(menuOpen==='inventory')closeMenu();
    const until=d.until.scroll;
    set(d,id,n-1);d.until.scroll=now+item.cooldownMs;
+   if(window.LeafChapter?.on()&&LeafChapter.number()===12&&MAPS[to].storyId==='windhaven')p.story.scrollArrival=true;
    try{loadMap(to)}catch(error){console.error(error)}
    if(p.map!==to){
-    set(d,id,n);d.until.scroll=until;save();
+    delete p.story.scrollArrival;set(d,id,n);d.until.scroll=until;save();
     return fail('move','귀환하지 못했어요.');
    }
    window.LeafSprings?.land('return');

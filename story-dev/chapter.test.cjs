@@ -1,0 +1,87 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+function world(){
+ const noop=()=>{};
+ const c=vm.createContext({started:true,activeCharacterSlot:0,menuOpen:false,W:1280,H:720,GROUND:574,WORLD:2050,cam:0,
+  MAPS:[{}, {room:true,job:'mage'}],JOB_GATE:0,ROUTES:{mage:1},mobs:[],ElinaHome:{},SkyTrial:{enter(){}},WindhavenArt:{},
+  CustomEvent:class{},dispatchEvent:noop,Image:class{},performance,bindings:{},keyName:x=>x,StoryEvents:{active:()=>false},StoryTrial:{active:()=>false},
+  StoryDialogue:{active:()=>false,open(q,mode,finish){finish()}},StoryRewards:{show:noop},StoryMotionArt:{prepareActor:noop},
+  p:{level:5,coins:0,x:300,y:574,xp:0,hp:100,mp:100,skills:{rock:1},story:{id:'rage',status:'ready',count:0,place:'ruins',items:['검은 잎'],history:{ash:{}}}},
+  save:noop,hud:noop,msg:noop,cameraForPlayer:()=>0,maxHP:()=>100,maxMP:()=>100,spentStats:()=>0,
+  spawn:(x,y=574)=>({x,y,base:y,alive:true}),xpToNextLevel:l=>50*l,
+  gainXP(n){const p=c.p;p.xp+=n;while(p.xp>=50*p.level){p.xp-=50*p.level;p.level++}}
+ });
+ c.window=c;
+ for(const path of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard','dist/maps/windhaven-data','dist/maps/windhaven','story','dist/events/quest-log','dist/events/consumables','dist/events/springs','dist/events/windhaven-quests','dist/events/chapter'])
+  vm.runInContext(fs.readFileSync(__dirname+'/'+path+'.js','utf8'),c,{filename:path});
+ const s=vm.runInContext('Story',c);
+ s.register(c.MAPS);s.installPaths(c.MAPS);
+ c.loadMap=i=>{c.p.map=i;c.WORLD=c.MAPS[i].width;s.arrive()};
+ return {s,c,L:c.LeafChapter};
+}
+test('preserve an older active route and completed payouts',()=>{
+ const {s,c,L}=world();
+ Object.assign(c.p.story,{id:'hunt',status:'active',count:12,place:'mushroom'});
+ c.p.story.history.rage={coins:10};s.restore();
+ assert.equal(L.on(),false);assert.equal(c.p.story.count,12);assert.equal(c.p.coins,0);
+});
+test('field controller through all 24 reports, including pickups, return and a save round trip',()=>{
+ const {s,c,L}=world(),p=c.p;
+ s.restore();c.loadMap(p.map);
+ assert.ok(L.on());
+ const talk=()=>{const [x,y]=L.focus();if(Number.isFinite(x)){p.x=x;p.y=y}s.talk()};
+ for(let i=0;i<175&&L.on();i++){
+  L.tick();const q=L.current(),n=L.number(),loc=c.MAPS[p.map].storyId;
+  const edge=L.route(),o=q.objectives.find(v=>v.count<v.total);
+  const desc=[n,loc,q.status,o?.kind,L.instruction()].join('/');
+  if(process.env.TRACE)console.log(desc);
+  assert.ok(c.LeafQuestLog.snapshot().quests.some(r=>r.id===q.id),desc);
+  if(edge){
+   if(n===6)assert.equal(p.level,5);
+   p.x=edge.x;p.y=edge.y;L.portal();assert.equal(p.map,edge.to==='hall'?0:s.ids[edge.to],desc);continue;
+  }
+  if(q.status!=='active'){
+   if(n===2)delete p.story.actorCue;
+   if(n===20)delete p.story.crystalX;
+   if(n===24&&p.job){c.loadMap(s.ids.ridge);L.talk('leon');continue}
+   talk();assert.notEqual(L.current()?.id+L.current()?.status,q.id+q.status,desc);continue
+  }
+  switch(o.kind){
+   case 'kill':case 'rockKill':case 'level':case 'collect':
+    for(let j=0;j<100&&L.spawnInfo();j++){
+     const m=c.mobs[0];assert.ok(m,desc);m.alive=false;p.x=m.x;p.y=m.y;
+     s.killed(m,o.kind==='rockKill'?'rock':'basic');s.killed(m,'basic');s.pickup();s.collectField(.3);
+    }
+    p.y=574;break;
+   case 'stats':L.record('stats',o.key);break;
+   case 'gear':{
+    L.record('gear','compare');const uid=p.story.blades[1];p.gear.equipped.blade=uid;s.practice('gear',uid);break;
+   }
+   case 'return':assert.equal(c.LeafConsumables.use('return_windhaven',0).ok,true);break;
+   case 'trial':L.record('trial','finish');break;
+   case 'job':c.loadMap(1);p.job='mage';L.tick();break;
+   case 'inspect':
+    talk();Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);break;
+   default:talk();
+  }
+ }
+ assert.equal(p.story.journal.windhaven.index,24);
+ assert.equal(p.level,10);assert.equal(p.story.journal.windhaven.items.corrupted_leaf_core,1);
+ assert.equal(Object.keys(p.story.history).length,25);
+ const coins=p.coins;s.restore();assert.equal(p.coins,coins);assert.equal(s.finished(),true);
+});
+test('blade lesson stat point stays through job change without adding normal points',()=>{
+ const c=vm.createContext({started:true,p:{level:5,story:{trainingPoint:true},hp:5,mp:5},maxHP:()=>100,maxMP:()=>100,menuOpen:'character',save(){},refreshCharacter(){},hud(){}});
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/chapter-stats.js','utf8'),c);
+ c.initializeStats();assert.equal(c.investStat('vigor'),true);assert.equal(c.investStat('spirit'),false);
+ c.p.job='mage';c.p.level=11;c.initializeStats();
+ assert.equal(c.p.stats.vigor,1);assert.equal(vm.runInContext('availableStats()',c),3);
+});
+test('ash report switches route once and blocks premature exits',()=>{
+ const {c,s,L}=world();
+ const a=c.p.story;
+ Object.assign(a,{id:'ash',status:'active',count:1,items:[],history:{}});
+ c.p.level=4;c.loadMap(s.ids.ruins);s.complete();
+ assert.equal(L.number(),1);assert.equal(L.on(),true);assert.equal(s.exit(),s.ids.wind);
+ for(const to of ['training','camp','mushroom','cave','trial','hall','windhaven'])assert.equal(L.open({to}),false);
+});

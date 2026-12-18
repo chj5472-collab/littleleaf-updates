@@ -80,6 +80,18 @@
   if(a?.id!=='stat'||!Story.match()||a.status!=='active'||a.count)return;
   const panel=document.createElement('div');
   panel.className='leaf-practice';
+  if(window.LeafChapter?.on()){
+   if(menuOpen!=='character')return;
+   LeafChapter.record('stats','view');
+   panel.textContent='수련 포인트 1점 · 원하는 능력치를 골라 보세요.';
+   for(const [id,label] of [['vigor','체력 +1'],['spirit','정신 +1']]){
+    panel.append(button(label,()=>{
+     if(p.story!==a||a.count||menuOpen!=='character'||!Story.match())return;
+     if(investStat(id)){LeafChapter.record('stats','invest');closeMenu()}
+    }));
+   }
+   $('characterDetails').prepend(panel);return;
+  }
   panel.textContent='오른쪽에서 체력과 공격력을 확인하세요.';
   panel.append(button('확인했어요',()=>{if(p.story===a){Story.practice('stat');closeMenu()}}));
   $('characterDetails').prepend(panel);

@@ -63,7 +63,10 @@ window.LeafQuestLog=(()=>{
  function snapshot(){
   if(!usable())return {slot:null,completedIds:[],dailyHistory:{},quests:[],tracked:[],guidance:null};
   const a=p.story,j=journal(),today=day(),quests=[],current=Story.current();
-  for(const q of Story.stages){
+  if(a.chapter&&window.LeafChapter){
+   for(const q of Story.stages){if(a.history?.[q.id])quests.push(main(q,false));if(q.id==='ash')break}
+   quests.push(...LeafChapter.log());
+  }else for(const q of Story.stages){
    if(q!==current&&!a.history?.[q.id])continue;
    if(q===current&&a.status==='training'){
     if(a.history?.[q.id])quests.push(main(q,false));

@@ -419,7 +419,10 @@ window.LeafGearUI=(()=>{
    if(pair){
     view.filter='all';
     bag.sort((x,y)=>Number(pair.includes(y.uid))-Number(pair.includes(x.uid)));
-    list.append(el('p','ll-training','레온의 무기 두 자루를 비교하고 더 강한 쪽을 더블 클릭하세요.'));
+    if(a.chapter&&window.LeafChapter?.on()&&pair.every(id=>bag.some(r=>r.uid===id))){
+     list.append(el('p','ll-training',items[ids.indexOf('iron_dagger')].name+' +4 · '+items[ids.indexOf('steel_hunting_knife')].name+' +6　강한 무기를 더블 클릭하세요.'));
+     LeafChapter.record('gear','compare');
+    }else list.append(el('p','ll-training','레온의 무기 두 자루를 비교하고 더 강한 쪽을 더블 클릭하세요.'));
    }
    if(bag.length)managed=organizer.controls({view,bag,capacity,items,grades,el,btn,pressed,list,active,
     objective:training()?a.knifeUid:null,refresh(reset){if(reset)grid.scrollTop=0;refreshInventory()}});

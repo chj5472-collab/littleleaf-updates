@@ -26,7 +26,7 @@ window.LeafAtlas=(()=>{
   if(openKey.title!==label)openKey.title=label;
   const q=Story.current(),a=p.story;
   // Preserve the original chapter count. Only the objective bar tracks kills.
-  const hunting=!!(q&&map.storyId===q.place&&!a.huntTrip&&a.status==='active'&&
+  const hunting=!!(q&&!a.chapter&&map.storyId===q.place&&!a.huntTrip&&a.status==='active'&&
     (q.goal==='돌'||q.goal==='처치')&&!Story.lesson()&&a.count<q.total);
   if(task.hidden===hunting){
    task.hidden=!hunting;

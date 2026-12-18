@@ -56,6 +56,9 @@ const StoryTrial=(()=>{
   const row=part('footer','');
   button(row,'연습 계속　Esc',dismiss);
   const finish=button(row,saved.hall?'체험을 마치고 석상으로':'모험가로 돌아가 수련 마치기',()=>{dismiss();exit(true)});
+  if(!saved.hall&&saved.hero.story?.chapter&&!saved.visited.size){
+   finish.disabled=true;finish.textContent='허수아비를 한 번 이상 맞혀 보세요';
+  }
   sheet.showModal();Story.paused=true;finish.focus();
  }
  function drawPaths(){
@@ -95,6 +98,7 @@ const StoryTrial=(()=>{
   }
   if(!map.leonX||Math.abs(map.leonX-p.x)>155||Math.abs(map.leonX-clickX)>155||p.level<10)return;
   map.greet=false;
+  if(typeof LeafChapter!=='undefined'&&LeafChapter.on()&&LeafChapter.current().status==='ready')return LeafChapter.talk('leon');
   const hero=p,slot=activeCharacterSlot;
   const valid=()=>hero===p&&slot===activeCharacterSlot&&map===MAPS[p.map]&&p.level>=10&&Math.abs(map.leonX-p.x)<=155;
   heading('약속의 전망대　/　레온',p.job?'다시 스승을 만나러 왔느냐?':'기다리고 있었다. 어느 길을 골랐느냐?');
@@ -228,6 +232,7 @@ const StoryTrial=(()=>{
   });
   button(row,job.name+' 전직 확정',()=>{
    dismiss();if(!valid()||!commitJob(id))return;
+   if(typeof LeafChapter!=='undefined'&&LeafChapter.on())LeafChapter.record('job','first');
    msg(job.name+' 전직 완료 · '+(firstTask()?.prompt||first.name+' 배우기'));
   });
   sheet.showModal();cancel.focus();return false;
@@ -292,7 +297,8 @@ const StoryTrial=(()=>{
   ({hero:p,slot:activeCharacterSlot,mobs,platforms,projectiles,floats,action,cam,jobEvents,jobFX,jobCooldowns,cool,skillCool,rockCool,jumpCool,jumpFX,immune,attack,diagonalJumpDirection,fighterHighJump,skillTab}=original);
   box.hidden=true;document.body.classList.remove('trying-job');
   if(!original.hall&&finish&&Story.match()&&p.story.id==='try'&&p.story.status==='ready'){
-   Story.accept(true);Story.complete()
+   if(typeof LeafChapter!=='undefined'&&LeafChapter.on()&&original.visited.size)LeafChapter.record('trial','finish');
+   else {Story.accept(true);Story.complete()}
   }
   refreshMenus();hud();$('world').focus({preventScroll:true});
   if(original.hall)msg('오른쪽 출구로 나가면 레온을 만날 수 있어요.');else if(!finish)msg('모험가로 돌아왔어요. 레온에게 다시 말을 걸면 체험할 수 있어요.')

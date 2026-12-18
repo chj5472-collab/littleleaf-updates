@@ -123,9 +123,13 @@ window.LeafWindhaven=(()=>{
    s.history.push(id);s.index++;s.active=null;
   }else return false;
   const j=p.story.journal??={version:1,entries:{},pins:[],muted:[]};
-  j.windhaven=s;save();hud();return true;
+  j.windhaven=s;window.LeafChapter?.changed(action,q);save();hud();return true;
  }
- return Object.freeze({list:()=>copy(rows),snapshot,
+ function readCurrent(){
+  const s=state(),q=s&&rows[s.index];
+  return q?view(q,s):null;
+ }
+ return Object.freeze({readCurrent,list:()=>copy(rows),snapshot,
   accept:(slot,id,npcId)=>change(slot,id,'accept',{npcId}),
   record:(slot,id,event)=>change(slot,id,'record',event),
   report:(slot,id,npcId)=>change(slot,id,'report',{npcId})});

@@ -65,6 +65,7 @@ const StoryTutorial=(()=>{
    if(hint)return [hint.key,hint.text,hint.x,hint.y,hint.progress,hint.portal===true||hint.key==='dropThrough'];
   }
   const q=Story.current(),a=p.story;
+  if(window.LeafChapter?.on()&&LeafChapter.number()===24)return LeafChapter.guide();
   if(!q||!Story.here())return;
   const loot=Story.pickupGuide?.();
   if(loot)return loot;
@@ -72,6 +73,7 @@ const StoryTutorial=(()=>{
    return ['move','방향키로 움직이세요.',StoryPrologue.doorX(),GROUND-212,'',true];
   // Revisit keeps its return portal. Prompt for it only after the hunt.
   if(a.huntTrip&&mobs.some(m=>m.source==='revisit'&&m.alive))return;
+  if(window.LeafChapter?.on())return LeafChapter.guide();
   const exit=Story.exit();
   if(exit!=null){
    const goal=StoryPrologue.doorX(),dest=MAPS[exit].name;
@@ -126,7 +128,7 @@ const StoryTutorial=(()=>{
   ctx.fillStyle='#87d335';ctx.fill();ctx.restore();
  }
  function frame(){
-  const item=enabled&&started&&!menuOpen&&!Story.paused&&!window.leafLoading&&Story.here()&&guide();
+  const item=enabled&&started&&!menuOpen&&!Story.paused&&!window.leafLoading&&(Story.here()||window.LeafChapter?.on()&&LeafChapter.number()===24)&&guide();
   if(!item){if(!panel.hidden)panel.hidden=true;return}
   const [id,text,x,y,n='',portal=false]=item;
   if(x!=null&&Number.isFinite(x))arrow(x,y,portal);
