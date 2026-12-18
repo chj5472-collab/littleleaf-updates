@@ -665,3 +665,54 @@ test('1280x720 crystal warnings lift 60px only over the visible Leon prompt',()=
   hidden=true;check(480,382);assert.equal(s.crystalWarningTop(480,382),382);
  }
 });
+
+test('F8 replay of a paid crystal quest still levels through real kills without another report or bonus',()=>{
+ const c=game(),s=c.s;
+ s.jump('test');c.p.level=10;s.accept();s.complete();
+ const receipt=JSON.stringify(c.p.story.history.test),coins=c.p.coins;
+ s.jump('test');s.accept();c.p.story.xpKills.test=69;c.p.xp=442;
+ c.xpToNextLevel=l=>50*l;
+ c.gainXP=n=>{c.p.xp+=n;if(c.p.xp>=450){c.p.level++;c.p.xp-=450}};
+ for(let i=0;i<2;i++){
+  c.reload();const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+  assert.equal(c.p.xp,i?0:446);
+ }
+ c.reload();assert.equal(c.p.level,10);s.complete();assert.equal(s.current().id,'boss');
+ assert.equal(c.p.coins,coins);assert.equal(JSON.stringify(c.p.story.history.test),receipt);
+});
+
+test('full bars on return do not block the manual potion lesson',()=>{
+ const c=game(),s=c.s;s.jump('heal');s.accept();
+ c.p.hp=c.p.mp=100;c.reload();
+ assert(c.p.hp<100);assert.equal(c.p.story.count,0);assert.equal(c.p.potions,1);
+ c.p.potions--;c.p.hp=100;s.healed();c.reload();
+ assert.equal(c.p.hp,100);assert.equal(c.p.potions,0);assert.equal(c.p.story.count,1);
+});
+
+test('dialogue cancellation, slot changes and immediate farewell saves never strand the story',()=>{
+ const c=game(),s=c.s;s.jump('farewell');let finish;
+ c.StoryDialogue={open(q,mode,done){finish=done}};c.StoryRaid={tick(){}};
+ s.converse();assert.equal(c.p.story.status,'ready');
+ c.activeCharacterSlot=1;finish();assert.equal(c.p.story.status,'ready');
+ c.activeCharacterSlot=0;const writes=[];c.save=()=>writes.push(JSON.parse(JSON.stringify(c.p.story)));
+ s.converse();finish();finish();assert(writes.length);
+ assert(writes.every(a=>a.id==='ash'&&a.raidEnd==='farewell'&&a.history.farewell));
+ assert.equal(c.p.coins,20);
+});
+
+test('death reloads the current hunt without a phantom rescuer, lost credit or duplicate XP',()=>{
+ const c=game(),s=c.s;s.jump('patrol');s.accept();
+ const m=c.mobs[0];m.alive=false;s.killed(m,'basic');
+ const original=fs.readFileSync(__dirname+'/../overlay/dist/game.js','utf8');
+ const [,from,to]=require('./rules.json').find(([file,key])=>file==='game.js'&&key.startsWith('msg(fieldNpcName()'));
+ assert.equal(original.split(from).length,2);
+ const code=original.replace(from,to).match(/if\(p.hp<=0\)\{p.hp=maxHP\(\);p.mp=maxMP\(\);if\(kingFight\).*?break;\}/)[0];
+ let message;
+ Object.assign(c,{kingFight:null,Story:s,msg:t=>message=t,fieldNpcName:()=>'숲지기 루미'});
+ c.p.hp=0;c.p.mp=0;
+ vm.runInContext('do{'+code+'}while(false)',c);
+ assert.match(message,/체력과 마나/);assert.doesNotMatch(message,/루미/);
+ assert.equal(c.p.hp,100);assert.equal(c.p.mp,100);assert.equal(c.p.story.count,1);
+ assert(c.mobs.some(x=>x.alive));s.killed(m,'basic');c.reload();
+ assert.equal(c.xp,2);assert.equal(c.p.story.count,1);assert.equal(c.p.map,s.ids.wind);
+});

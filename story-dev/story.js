@@ -345,6 +345,10 @@ const Story=(()=>{
    if(error)hint(error);
   }
   npcX=null;showNpc=true;
+  if(match()&&get().id==='heal'&&get().status==='active'&&!get().count){
+   // A full recovery makes the use button unavailable. Keep the action manual.
+   if(p.hp>=maxHP()&&p.mp>=maxMP())p.hp=Math.max(1,p.hp-1);
+  }
   if(here()){
    MAPS[p.map].groveArt?.enter();
    MAPS[p.map].villageArt?.enter?.();
@@ -378,6 +382,8 @@ const Story=(()=>{
   get().status='active';
   if(q.goal==='돌')p.mp=maxMP();
   if(q.goal==='물약'){p.potions=Math.max(1,p.potions);p.hp=Math.max(1,Math.min(p.hp,maxHP()-20))}
+  // Dialogue and trial callers immediately complete zero-objective stages.
+  if(quiet===true&&!q.total)return;
   populate();save();hud();
  }
  // Split each level's XP budget across its quests, including integer remainders.
@@ -629,14 +635,15 @@ const Story=(()=>{
   }
   if(a.status!=='active'||(rate&&m.alive!==false))return;
   if(q.id==='test'){
-   if(a.history?.test||syncLevelGoal())return;
+   if(syncLevelGoal())return;
+   // F8 retains quest receipts but resets level. Normal kills still earn XP.
    mobs=mobs.filter(x=>x!==m);
    const loot=StoryLedger.defeat(p,activeCharacterSlot,m,q,kind);
    const kills=a.xpKills??={};
    kills.test=(kills.test||0)+1;
    // Preserve the old 30% training reward without a second report or a kill gate.
    let xp=rate;
-   if(kills.test>=70&&!a.crystalBonus){
+   if(kills.test>=70&&!a.crystalBonus&&!a.history?.test){
     a.crystalBonus=true;xp+=Math.round(xpToNextLevel(q.lv)*.30);
    }
    announceXP(xp);scatter(m,loot);gainXP(xp);
@@ -738,9 +745,10 @@ const Story=(()=>{
  function converse(replay=false){
   const a=get(),q=current();
   if(!match()||a.status==='done')return;
+  const hero=p,slot=activeCharacterSlot;
   const mode=replay?'replay':a.status==='training'?'guide':a.status==='ready'?'offer':a.count>=q.total?'report':'guide';
   StoryDialogue.open(q,mode,()=>{
-   if(replay||mode==='guide'||get()!==a||!match())return;
+   if(replay||mode==='guide'||p!==hero||activeCharacterSlot!==slot||get()!==a||!match())return;
    if(mode==='offer'){
     if(q.id==='try'&&!p.job)return StoryTrial.open();
     accept(true);
