@@ -11,6 +11,44 @@
  const idle=window.requestIdleCallback?fn=>window.requestIdleCallback(fn,{timeout:100}):fn=>setTimeout(fn,16);
  // Session-only appearance. The host supplies item ownership, never this renderer.
  let trial=null,loadSet,revision=0;
+ // Share IDs only. The host actor and its equipment record remain untouched.
+ let common=null,loadingCommon;
+ const baseURL=typeof document!=='undefined'?document.currentScript?.src:null;
+ const slotNow=()=>typeof activeCharacterSlot==='number'?activeCharacterSlot:null;
+ const same=t=>!!t&&t.actor===p&&p?.job===t.job&&!p.secondJob&&custom.gender===t.sex&&slotNow()===t.slot;
+ function current(){
+  if(!same(common))common=null;
+  return common?.look??null;
+ }
+ function script(name){
+  return new Promise((resolve,reject)=>{
+   const tag=document.createElement('script');
+   tag.src=new URL(name,baseURL).href;tag.onload=resolve;tag.onerror=reject;document.head.append(tag);
+  });
+ }
+ window.LeafSharedWear=Object.freeze({current,async showSet(id,job){
+  if(job&&p?.job!==job)return false;
+  if(id===null)return window.LeafSharedWear.show([]);
+  const ticket=++revision;
+  if(!p||p.secondJob||!['warrior','mage','archer','fighter'].includes(p.job))return false;
+  const owner={actor:p,job:p.job,sex:custom.gender,slot:slotNow()};
+  await assets();
+  const set=window.LeafWarriorSets.armor(id);
+  if(!set||!same(owner)||ticket!==revision)return false;
+  trial=null;common={...owner,look:Object.freeze({set})};release();return true;
+ },async show(ids){
+  const ticket=++revision;
+  if(ids===null||Array.isArray(ids)&&!ids.length){common=null;trial=null;release();return true}
+  if(!Array.isArray(ids)||!p||p.secondJob||!['warrior','mage','archer','fighter'].includes(p.job))return false;
+  const owner={actor:p,job:p.job,sex:custom.gender,slot:slotNow()},input=ids.slice();
+  try{
+   loadingCommon??=Promise.all([window.LeafHatFit||script('hat-fit.js'),window.LeafSharedArmor||script('shared-armor.js')]);
+   await loadingCommon;await window.LeafSharedArmor.ready;
+  }catch{loadingCommon=null;return false}
+  const look=window.LeafSharedArmor.outfit(input);
+  if(!look||!same(owner)||ticket!==revision)return false;
+  trial=null;common={...owner,look};release();return true;
+ }});
  const setsURL=typeof document!=='undefined'&&document.currentScript?.src?
   new URL('warrior-sets.js',document.currentScript.src).href:null;
  function assets(){
@@ -41,13 +79,14 @@
    const look=typeof input==='string'?api.outfit(input):input;
    if(!look||!Object.keys(look).length||Object.entries(look).some(([part,id])=>
      !api.slots.includes(part)||!api.sets.some(row=>row[0]===id)))return false;
-   trial={actor,sex,slot,look:Object.freeze(look)};release();return !!currentSet();
+   common=null;trial={actor,sex,slot,look:Object.freeze(look)};release();return !!currentSet();
   },
   current:currentSet
  });
+ const activeLook=()=>current()||currentSet();
  let batch=null;
  const relevant=state=>state===batch&&p===state.actor&&p.job===state.job&&!p.secondJob&&
-  custom.gender===state.gender&&p.equipment?.weapon===state.weapon&&state.look===currentSet()&&(state.look||p.equipment?.armor===false);
+  custom.gender===state.gender&&p.equipment?.weapon===state.weapon&&state.look===activeLook()&&(state.look||p.equipment?.armor===false);
  function release(){
   batch?.controller.abort();
   batch=null;
@@ -70,7 +109,7 @@
     }
     const k=job.next++,{l,t,W,H}=sheet.frames[k];
     const f=window.LeafJobLayers.frame(sheet,k);
-    const {image:piece}=state.look?window.LeafWarriorSets.render(image,sheet,k,state.look):state.parts.render(image,sheet,k,'cloth');
+    const {image:piece}=state.look?(current()&&!state.look.set?window.LeafSharedArmor:window.LeafWarriorSets).render(image,sheet,k,state.look.set||state.look):state.parts.render(image,sheet,k,'cloth');
     const ctx=job.canvas.getContext('2d');
     if(state.look)ctx.clearRect(f.sx,f.sy,f.w,f.h);else ctx.clearRect(f.sx+l,f.sy+t,W,H);
     ctx.drawImage(piece,f.sx+(state.look?0:l),f.sy+(state.look?0:t));
@@ -96,14 +135,14 @@
  portraitLayer=function(id,folder){
   const image=art.apply(this,arguments);
   if(batch&&!relevant(batch))release();
-  if(!Object.hasOwn(profiles,folder)||p?.job!==folder||p.secondJob||(!currentSet()&&p.equipment?.armor!==false)||
+  if(!Object.hasOwn(profiles,folder)||p?.job!==folder||p.secondJob||(!activeLook()&&p.equipment?.armor!==false)||
      !image?.complete||!image.naturalWidth)return image;
   const [parts,pattern]=profiles[folder],file=pattern.exec(id);
   if(!parts||!file||file[1]!==custom.gender)return image;
   const kit=file[2]==='unequipped'?'unarmed':file[2];
   if(kit!==(p.equipment.weapon||'unarmed'))return image;
   if(!batch){
-   const state=batch={actor:p,look:currentSet(),job:folder,parts,gender:custom.gender,weapon:p.equipment.weapon,controller:new AbortController(),
+   const state=batch={actor:p,look:activeLook(),job:folder,parts,gender:custom.gender,weapon:p.equipment.weapon,controller:new AbortController(),
     cache:new Map(),queue:new Map(),bytes:0,failed:new Set()};
    parts.load(file[1],kit,state.controller.signal).then(index=>{
     if(relevant(state))state.index=index;
