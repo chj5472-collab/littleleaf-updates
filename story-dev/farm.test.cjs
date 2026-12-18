@@ -26,11 +26,12 @@ test('only the farm uses this renderer and loads each texture once on demand',()
  assert.equal(loaded.length,0);
  const slime={};
  assert.equal(art.actor(null,0,574,1),false);
+ assert.deepEqual(loaded,['assets/story/npcs/veron.webp']);
  assert.equal(art.draw(null,0,1280,0,world.p.story),false);
  assert.equal(art.images(slime),art.images(slime));
  assert.equal(art.images().length,3);
  assert.equal(art.images()[2],slime);
- assert.deepEqual(loaded,['assets/story/veron-farm.webp','assets/story/npcs/veron.webp']);
+ assert.deepEqual(loaded,['assets/story/npcs/veron.webp','assets/story/veron-farm.webp']);
  for(const url of loaded)assert.ok(fs.existsSync(path.join(__dirname,'dist',url)));
 });
 
@@ -58,4 +59,19 @@ test('hoe, harvest targets, map re-entry and the following hunt agree with the v
  assert.equal(art.picked({id:'fruit',history:{farm:true}}),3);
  assert.equal(art.picked({id:'farm',count:0,history:{farm:true}}),0);
  assert.equal(art.picked({id:'meal',count:3}),0);
+});
+
+test('a fresh village preloads Veron once and reuses his sprite without loading the farm',()=>{
+ const {world,art,loaded,story}=setup();
+ const map=world.MAPS[story.ids.village];
+ const images=vm.runInContext('StoryField',world).images(map);
+ const farmer=art.farmerImage();
+ assert(images.includes(farmer));
+ farmer.naturalWidth=188;
+ let painted;
+ assert(art.actor({save(){},translate(){},scale(){},drawImage(img){painted=img},restore(){}},448,574,1));
+ assert.equal(painted,farmer);
+ assert(!loaded.includes('assets/story/veron-farm.webp'));
+ assert.equal(art.images()[1],farmer);
+ assert.equal(loaded.filter(x=>x.endsWith('/veron.webp')).length,1);
 });

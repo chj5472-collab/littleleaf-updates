@@ -126,3 +126,16 @@ test('Dry spring waits for approach and sounds once per visit, without a new reg
  assert.deepEqual(played,['loop','dry']);
  mixer.update(s,5,'dry',2);assert.deepEqual(played,['loop','dry','dry']);mixer.dispose();
 });
+test('offscreen names are omitted, visible nameplates stay within the viewport, and camp labels use the actor position',()=>{
+ const {field,w,enter,p}=setup();
+ const labels=[],g=new Proxy({measureText:t=>({width:t.length*16}),translate(x){this.x=x},fillText(t){labels.push([t,this.x])}},{get:(o,k)=>o[k]??(()=>{})});
+ w.keyName=k=>k;w.bindings.talk='Space';
+ field.foreground(g,'windhaven',1070,1280,0,null);
+ assert.equal(labels.length,3);
+ for(const [name,x] of labels)assert(x>=1070+name.length*8+15&&x<=2350-name.length*8-15,name);
+ labels.length=0;
+ const camp=enter('camp');p.x=922;field.merchantTag(g,camp.campMerchant,0,1280);
+ assert.deepEqual(labels,[['타라 · 야영지 상인  Space',856]]);
+ w.StoryDialogue.active=()=>true;
+ field.merchantTag(g,camp.campMerchant,0,1280);assert.equal(labels.length,1);
+});

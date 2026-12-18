@@ -558,12 +558,16 @@ const TownArt=(()=>{
   }
   c.restore();
  }
- function tag(c,x,y,label,accent='#ffe299'){
-  c.save();c.translate(round(x),round(y));c.font='bold 16px "Noto Sans CJK KR",sans-serif';
+ function tag(c,x,y,label,accent='#ffe299',view=0,width=1280){
+  if(x<view||x>view+width)return;
+  c.save();c.font='bold 16px "Noto Sans CJK KR",sans-serif';
   const w=Math.ceil(c.measureText(label).width/2)+15;
+  const center=max(view+w+5,min(view+width-w-5,x));
+  const tip=max(-w+12,min(w-12,x-center));
+  c.translate(round(center),round(y));
   c.fillStyle='#092428ea';c.strokeStyle=accent;c.lineWidth=1.5;
   c.beginPath();c.roundRect(-w,-17,w*2,34,10);c.fill();c.stroke();
-  c.beginPath();c.moveTo(-6,17);c.lineTo(0,24);c.lineTo(6,17);c.fillStyle=accent;c.fill();
+  c.beginPath();c.moveTo(tip-6,17);c.lineTo(tip,24);c.lineTo(tip+6,17);c.fillStyle=accent;c.fill();
   c.fillStyle=accent;c.textAlign='center';c.fillText(label,0,6);c.restore();
  }
  function draw(c,layout,art,{scene='windhaven',state='idle',view=2060,t=0,age=0,marks=false,still=false,width=1280,cast=true,model=null,locked=false,focus=-1,renderSpring=true,renderLeon=true}={}){

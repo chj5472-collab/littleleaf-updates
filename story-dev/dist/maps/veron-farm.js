@@ -9,12 +9,18 @@ const VeronFarm=(()=>{
  const beds=[690,867,1044];
  let assets,ground,henBody,henHead,chick,greens,smoke,grain;
  let lastState,lastCount=0,ripples=[];
+ // Village visits must not decode the farm backdrop just to draw Veron.
+ let farmer;
+ function farmerImage(){
+  if(!farmer){farmer=new Image();farmer.src='assets/story/npcs/veron.webp'}
+  return farmer;
+ }
  function images(slime){
   if(!assets){
-   const field=new Image(),farmer=new Image();
+   const field=new Image();
    field.onload=()=>{if(!ground)prepare(field)};
-   field.src='assets/story/veron-farm.webp';farmer.src='assets/story/npcs/veron.webp';
-   assets=[field,farmer];
+   field.src='assets/story/veron-farm.webp';
+   assets=[field,farmerImage()];
   }
   if(slime&&assets.length===2)assets.push(slime);
   return assets;
@@ -361,11 +367,11 @@ const VeronFarm=(()=>{
   g.restore();
  }
  function actor(g,x,y,dir){
-  const farmer=images()[1];
+  const farmer=farmerImage();
   if(!farmer.naturalWidth)return false;
   g.save();g.translate(round(x),y);g.scale(dir<0?-1:1,1);
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.drawImage(farmer,-23.5,-122,47,122);g.restore();return true;
  }
- return Object.freeze({images,draw,actor,shadow,sign,mark,picked});
+ return Object.freeze({images,farmerImage,draw,actor,shadow,sign,mark,picked});
 })();

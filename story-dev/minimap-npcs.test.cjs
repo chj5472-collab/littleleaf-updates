@@ -7,13 +7,13 @@ function scene(){
  const ctx=new Proxy({arc(x,y,r){if(r===2.4)dots.push([x,y])}},{get:(obj,k)=>obj[k]??noop});
  const c=vm.createContext({
   p:{skills:{},level:1,coins:0,x:448,y:574},activeCharacterSlot:0,
-  MAPS:[],mobs:[],W:1280,H:720,GROUND:574,WORLD:2000,JOB_GATE:100,ElinaHome:{},
+  MAPS:[],mobs:[],W:1280,H:720,GROUND:574,WORLD:2000,JOB_GATE:100,ElinaHome:{shadows:noop,door:noop},
   started:true,cam:0,menuOpen:false,cameraForPlayer:()=>0,bindings:{},keyName:k=>k,
   spawn:(x,y=574)=>({x,y,base:y,home:x,alive:true}),maxHP:()=>100,maxMP:()=>100,
   msg:noop,hud:noop,save:noop,xpToNextLevel:()=>101,gainXP:noop,
   initializeStats:noop,restoreCharacterQuickbar:noop,StoryRewards:{show:noop},
   performance,Image:class{},ctx,block:noop,ellipse:noop,round:noop,text:noop,drawTravelPortal:noop,
-  StoryRaid:{house:noop},StoryMotionArt:{actor:()=>true,prepareActor:noop},StoryEvents:{active:()=>false},
+  StoryRaid:{house:noop,flames:noop},StoryMotionArt:{actor:()=>true,prepareActor:noop},StoryEvents:{active:()=>false},
   StoryDialogue:{active:()=>false},time:0,platforms:[],druidGardenRank:()=>0,
   previousMapIndex:noop,nextMapIndex:noop,KING_LOBBY:-1,kingFight:false,$:()=>({getContext:()=>ctx})
  });
@@ -86,4 +86,70 @@ test('quest NPCs appear on arrival and disappear when hidden across story fields
   assert.deepEqual(frame(),[[px(480),21]],id);
   s.toggle();assert.deepEqual(frame(),[],id);
  }
+});
+test('all story stages restore exactly their visible speakers, without leaking old pins or solo targets',()=>{
+ const {s,c,frame,px}=scene();
+ for(const q of s.stages){
+  s.jump(q.id);c.p.story.history={};
+  const xs=q.id==='heal'?[585,480]:q.npc==='모험가'?[]:[q.id==='knife'?692:q.id==='alarm'?1510:480];
+  const expected=xs.map(x=>[px(x),21]);
+  assert.deepEqual(frame(),expected,q.id);
+  const saved=JSON.stringify(c.p);
+  c.loadMap(s.ids.ruins);assert.deepEqual(frame(),[],q.id);
+  c.p=JSON.parse(saved);s.restore();c.loadMap(c.p.map);
+  assert.deepEqual(frame(),expected,q.id+' reload');
+ }
+});
+test('village replay keeps old receipts but does not draw a shop over Mia or Elina',()=>{
+ const {s,c,frame,px}=scene();
+ c.p.story={history:{heal:true}};
+ for(const id of ['meal','heal']){
+  s.jump(id);
+  assert.equal(s.shopAt(448,574),null);
+  assert.deepEqual(frame(),(id==='heal'?[585,480]:[480]).map(x=>[px(x),21]));
+ }
+ s.jump('knife');assert.equal(s.shopAt(448,574).target,'veron');
+ assert.deepEqual(frame(),[[px(448),21],[px(692),21]]);
+});
+test('patched hall, overlook and four mentor rooms use the correct NPC pins', {skip:!process.env.LEAF_TEST_DIST},()=>{
+ let src=fs.readFileSync(process.env.LEAF_TEST_DIST+'/game.js','utf8');
+ for(const [file,a,b] of JSON.parse(read('rules.json')))if(file==='game.js')src=src.replace(a,()=>b);
+ const {s,c,a,px}=scene(),dots=[];
+ c.ctx.arc=(x,y,r)=>{if(r===2.4)dots.push(x)};
+ Object.assign(c,{SkyTrial:{hallStones:[144,373,918,1150]},MENTORS:{},isSafeMap:()=>true,inAdvancementRoom:()=>false});
+ c.MAPS[c.JOB_GATE]={};s.installPaths(c.MAPS);
+ const draw=vm.runInContext(src.slice(src.indexOf('function drawLocalMap()'),src.indexOf('let nextMapDraw'))+';drawLocalMap',c);
+ function pins(i,actor){
+  dots.length=0;c.p.map=i;c.WORLD=c.MAPS[i].width;a.beginFrame();
+  if(actor)a.sprite('레온',actor,1);
+  draw();return dots.slice();
+ }
+ assert.deepEqual(pins(c.JOB_GATE),[]);
+ assert.deepEqual(pins(s.ids.homeYard),[]);
+ assert.deepEqual(pins(s.ids.ridge,350),[px(350)]);
+ for(const [i,job] of ['warrior','mage','archer','fighter'].entries()){
+  const x=510+125*i;c.MENTORS[job]={x};
+  const index=c.MAPS.push({room:true,job,width:1920})-1;
+  assert.deepEqual(pins(index),[px(x)],job);
+ }
+ // Use the installed safety and instructor branches for post-advancement maps.
+ Object.assign(c,{CAPITAL_GATE:201,KING_COURT:202,KING_LOBBY:203,KING_WELCOME:204,GIYU_TRAINING:205,WELCOME_MENTOR_X:690});
+ vm.runInContext(src.match(/^function inAdvancementRoom.*$/m)[0]+'\n'+src.match(/^const isSafeMap=.*$/m)[0],c);
+ for(const [i,x] of [[200,350],[201,null],[202,null],[203,350],[204,690],[205,690],[206,null]]){
+  c.MAPS[i]={width:2000,capitalStage:i===206?1:null};
+  assert.deepEqual(pins(i),x===null?[]:[px(x)],String(i));
+ }
+});
+test('quest labels fit both camera edges without moving the speaker or the minimap pin',()=>{
+ const {s,c,frame,px}=scene(),labels=[];
+ c.round=(_,x,y,w)=>{if(y===412)labels.push([x,x+w])};
+ s.jump('alarm');
+ for(const [view,x] of [[0,64],[300,1576]]){
+  c.cam=view;c.p.x=x;c.p.story.actorX=x;
+  assert.deepEqual(frame(),[[px(x),21]]);
+  const [l,r]=labels.pop();assert(l>=view&&r<=view+c.W);
+  assert.equal(s.marker(),x);
+ }
+ c.cam=500;c.p.story.actorX=64;
+ assert.deepEqual(frame(),[[px(64),21]]);assert.equal(labels.length,0);
 });

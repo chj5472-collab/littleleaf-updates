@@ -161,10 +161,14 @@ const Story=(()=>{
   if(typeof Highlands!=='undefined')Highlands.install(maps[ids[storyId]]);
  });
  let npcX=null,showNpc=true;
- const farmer={scene:'village',target:'veron',name:'베론의 농장 상점',x:448,y:574,rangeX:104,rangeY:20};
+ const farmer={scene:'village',target:'veron',npcName:'베론',role:'상점',name:'베론의 농장 상점',x:448,y:574,rangeX:104,rangeY:20};
+ // A replay can keep a later save's receipts while Mia or Elina occupies this spot.
+ function farmerPresent(){
+  return locations()==='village'&&!!get()?.history?.heal&&!['meal','heal'].includes(current()?.id);
+ }
  function shopAt(x=p.x,y=p.y){
   if(locations()==='village'){
-   if(get()?.history?.heal&&Math.abs(y-GROUND)<=farmer.rangeY&&
+   if(farmerPresent()&&Math.abs(y-GROUND)<=farmer.rangeY&&
       (Math.abs(x-farmer.x)<=farmer.rangeX||get().tradeLesson&&Math.abs(x-480)<=134))return farmer;
    // The forge artwork stays in town even when its shopkeeper is absent.
    if(current()?.npc!=='던컨'||marker()==null)return null;
@@ -926,9 +930,12 @@ const Story=(()=>{
   if(typeof Windhaven!=='undefined'&&(place==='windhaven'||place==='crystal'||MAPS[p.map].spring))
    Windhaven.foreground(ctx,place,StoryCamera.left(),W,performance.now()*.001,exit());
   if(MAPS[p.map].spring&&(typeof Windhaven==='undefined'||Windhaven.canPrompt()))window.LeafSprings?.draw(ctx);
-  if(place==='village'&&get()?.history?.heal){
+  if(farmerPresent()){
    StoryActors.sprite('베론',farmer.x,p.x<farmer.x?-1:1);
-   text(ctx,'베론 · 상점',farmer.x,GROUND-146,16,'#ffefb1');
+   if(typeof Windhaven!=='undefined')Windhaven.merchantTag(ctx,farmer,StoryCamera.left(),W);
+   else text(ctx,'베론 · 상점',farmer.x,GROUND-146,16,'#ffefb1');
+  }else if(place==='camp'&&MAPS[p.map].campMerchant&&typeof Windhaven!=='undefined'){
+   Windhaven.merchantTag(ctx,MAPS[p.map].campMerchant,StoryCamera.left(),W);
   }
   if(StoryActors.draw()){
    // The moving actor replaces the standing quest sprite for this shot.
@@ -946,7 +953,8 @@ const Story=(()=>{
     StoryActors.sprite('엘리나',guest,guest>x?-1:1);
    }
    StoryActors.sprite(q.npc,x,p.x<x?-1:1);
-   if(!StoryDialogue.active()&&!StoryEvents.active()){
+   const view=StoryCamera.left();
+   if(x>=view&&x<=view+W&&!StoryDialogue.active()&&!StoryEvents.active()){
    ctx.save();
    ctx.translate(0,fire?55:-Math.round(122*((interior?.actorScale??1)-1)));
    const ready=get().status==='ready',report=get().status==='active'&&get().count>=q.total;
@@ -960,8 +968,9 @@ const Story=(()=>{
    text(ctx,mark,x,GROUND-178,34,tint);
    const label=q.npc+' · '+action+(Math.abs(p.x-x)<=134&&Math.abs(p.y-GROUND)<20?'  '+control('talk'):'');
    const width=Math.max(146,32+label.length*14);
-   if(place==='cave')npcLabel={left:x-width/2,right:x+width/2,top:GROUND-162,bottom:GROUND-131};
-   round(ctx,x-width/2,GROUND-162,width,31,9,'#142d30f2');text(ctx,label,x,GROUND-141,16,tint);ctx.restore()}
+   const center=Math.max(view+width/2+4,Math.min(x,view+W-width/2-4));
+   if(place==='cave')npcLabel={left:center-width/2,right:center+width/2,top:GROUND-162,bottom:GROUND-131};
+   round(ctx,center-width/2,GROUND-162,width,31,9,'#142d30f2');text(ctx,label,center,GROUND-141,16,tint);ctx.restore()}
   }
   let pt=target();
   if(pt&&groveArt){

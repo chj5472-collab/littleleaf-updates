@@ -172,13 +172,18 @@ const Windhaven=(()=>{
    if(n.x<view-130||n.x>view+width+130)continue;
    const near=Math.abs(p.x-n.x)<=n.rangeX&&Math.abs(p.y-n.y)<=n.rangeY;
    const label=n.npcName+(n.npcId==='leon'?'':' · '+n.role)+(near?'  '+Story.control('talk'):'');
-   TownArt.tag(g,n.x,n.y-158,label,near?'#baffd6':'#ffe299');
+   TownArt.tag(g,n.x,n.y-158,label,near?'#baffd6':'#ffe299',view,width);
   }
   for(const e of current().portals){
    if(e.x<view-110||e.x>view+width+110)continue;
    const ok=isOpen(e,next);
-   TownArt.tag(g,e.x,362,e.label+(ok?'':' · 잠김'),ok?'#bfffe9':'#ffda98');
+   TownArt.tag(g,e.x,362,e.label+(ok?'':' · 잠김'),ok?'#bfffe9':'#ffda98',view,width);
   }
+ }
+ function merchantTag(g,n,view,width){
+  if(StoryDialogue.active()||StoryEvents.active())return;
+  const near=Story.shopAt()?.target===n.target;
+  TownArt.tag(g,n.x,n.y-158,n.npcName+' · '+n.role+(near?'  '+Story.control('talk'):''),near?'#baffd6':'#ffe299',view,width);
  }
  function npc(id){return people.find(n=>n.npcId===id)}
  function say(person,finish){
@@ -209,6 +214,6 @@ const Windhaven=(()=>{
  function demoPortal(open){override=open}
  const field=Object.freeze({images,draw,enter(){},place:()=>null,slime:()=>false,burst(){},sign(){},
   shadow(g,actor,ground){ellipse(g,actor.x,ground,22,4,'#46281259')},portalHeight:140});
- return Object.freeze({data,install,images,arrive,audio,foreground,npc,talk,greet,say,bind,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
+ return Object.freeze({data,install,images,arrive,audio,foreground,merchantTag,npc,talk,greet,say,bind,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
 })();
 if(typeof window!=='undefined')window.LeafWindhavenField=Windhaven;

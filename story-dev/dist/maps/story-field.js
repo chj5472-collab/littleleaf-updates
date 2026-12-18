@@ -21,7 +21,10 @@ const StoryField=(()=>{
   if(map.shop&&!map.villageArt)assets.push(image('shops/'+map.shop.target));
   if(['village','flowers','fire'].includes(map.storyId))assets.push(elina(map.storyId==='fire'));
   // Mia can hand off to Duncan without re-entering the village.
-  if(map.storyId==='village')assets.push(image('npcs/duncan'));
+  if(map.storyId==='village'){
+   assets.push(image('npcs/duncan'));
+   if(typeof VeronFarm!=='undefined'&&VeronFarm.farmerImage)assets.push(VeronFarm.farmerImage());
+  }
   return assets;
  }
  function drawElina(g,x,y,dir,t){
