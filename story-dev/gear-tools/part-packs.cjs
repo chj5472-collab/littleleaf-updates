@@ -47,7 +47,8 @@ async function pack(check,{job,guides,separate,Parts,validate}){
  const sharp=require('sharp');
  const index=build();
  assert.equal(serialize(index),fs.readFileSync(path.join(__dirname,'../dist/gear/job-sheets.js'),'utf8'));
- const sheets=index.sheets.filter(s=>s.job===job),packs=new Map();
+ // The installed fighter hand atlases are separate overlays, with no body cells.
+ const sheets=index.sheets.filter(s=>s.job===job&&s.move!=='hands'),packs=new Map();
  let pixels=0;
  assert.equal(Object.keys(guides).length,sheets.length);
  for(const s of sheets){

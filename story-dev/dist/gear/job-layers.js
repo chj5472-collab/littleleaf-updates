@@ -8,8 +8,8 @@
  const slots=Object.freeze(['body','hair','hat','shirt','pants','boots','gloves','cape','weapon','offhand']);
  const order=Object.freeze(['quiver','backCape','backHair','backWeapon','backOffhand','farArm','farGlove',
   'body','pants','boots','shirt','capeClasp','hair','hat','offhand','bowstring','weapon','arrow','nearArm','glove',
-  'frontWeapon','frontOffhand','fingers','effect']);
- const weapons=new Set(['bowstring','arrow','backWeapon','weapon','frontWeapon','backOffhand','offhand','frontOffhand']);
+  'frontWeapon','frontOffhand','fingers','handGear','effect']);
+ const weapons=new Set(['handGear','bowstring','arrow','backWeapon','weapon','frontWeapon','backOffhand','offhand','frontOffhand']);
  const far=new Set(['farGlove','backOffhand','offhand','frontOffhand']);
  const points=['brow','cape','shoulder','elbow','shirtCenter','hip','pantsCenter','gripZone'];
  const finite=Number.isFinite;
