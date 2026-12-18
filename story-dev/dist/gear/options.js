@@ -8,7 +8,18 @@ window.LeafOptions=(()=>{
  const labels={attackPct:'공격력',walkPct:'보행 속도',attackFlat:'고정 공격력'};
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
  const supported=r=>r&&typeof r.uid==='string'&&r.uid.trim()&&E.allIds.includes(r.itemId);
+ const criticalTiers=[null,...[[5,20],[8,25],[10,30]].map(([chance,damage],i)=>
+  Object.freeze({rank:i+1,chance,damage}))];
+ function critical(list){
+  if(!Array.isArray(list)||list.length!==1)return null;
+  const o=list[0],n=o?.critChancePct;
+  if(!Number.isInteger(n)||Object.keys(o).length!==1)return null;
+  return criticalTiers[n===5?1:n===8?2:n===10?3:0];
+ }
  function describe(list){
+  const crit=critical(list);
+  if(crit)return {rank:crit.rank,label:ranks[crit.rank],protected:crit.rank>1,
+   text:'치명타 확률 +'+crit.chance+'%p · 치명타 데미지 +'+crit.damage+'%',critical:true};
   if(list===undefined||Array.isArray(list)&&!list.length)
    return {rank:0,label:ranks[0],text:'추가 옵션 없음',protected:false};
   const lines=[];
@@ -30,7 +41,8 @@ window.LeafOptions=(()=>{
   const type=random(),chance=random();
   if(![type,chance].every(n=>Number.isFinite(n)&&n>=0&&n<1))return null;
   const amount=chance<odds[0]/100?1:chance<(odds[0]+odds[1])/100?2:3;
-  return Object.freeze({[type<.5?'attackPct':'walkPct']:amount});
+  if(type>=.30&&type<.50)return Object.freeze({critChancePct:criticalTiers[amount].chance});
+  return Object.freeze({[type<.30?'attackPct':'walkPct']:amount});
  }
  // Opt-in at creation only. Neither restoring a save nor collecting a pending item calls this.
  function acquired(row,source,random=Math.random){
@@ -130,5 +142,5 @@ window.LeafOptions=(()=>{
   if(option.protected)allowed.add(row);
   try{return perform()}finally{allowed.delete(row)}
  }
- return Object.freeze({ranks,odds,describe,acquired,session,practice,sample,maySell,confirmSale});
+ return Object.freeze({ranks,odds,critical,describe,acquired,session,practice,sample,maySell,confirmSale});
 })();

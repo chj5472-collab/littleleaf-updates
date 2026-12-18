@@ -18,15 +18,35 @@ const StoryLedger=(()=>{
  }
  // Character percentages are independent from equipment and stat-point spending.
  const percent=n=>Number.isFinite(n)&&n>0?n:0;
- const critChance=player=>Math.min(100,percent(player.critChancePct));
- const critDamage=player=>percent(player.critDamagePct);
+ const firstJobs={warrior:[5,60],mage:[6,50],archer:[10,30],fighter:[12,25]};
+ // Read only equipped rows. Option rerolls can replace a list without changing its UID.
+ function criticalBonus(player,field){
+  if(player.job)return firstJobs[player.job]?.[field]??0;
+  const g=player.gear,lookup=window.LeafOptions?.critical;
+  if(!lookup||g?.version!==1||!g.equipped||!Array.isArray(g.inventory))return 0;
+  let total=0;
+  for(const row of g.inventory){
+   if(!row?.options?.[0]?.critChancePct||row.pending||typeof row.uid!=='string'||!row.uid.trim())continue;
+   const index=E.allIds.indexOf(row.itemId);
+   if(index<0||g.equipped[E.slots[index%E.slots.length]]!==row.uid)continue;
+   const option=lookup(row.options);
+   if(!option)continue;
+   let matches=0;
+   for(const other of g.inventory)if(other?.uid===row.uid&&++matches>1)break;
+   if(matches!==1)continue;
+   total=field===0?total+option.chance:Math.max(total,option.damage);
+  }
+  return total;
+ }
+ const critChance=player=>Math.min(100,percent(player.critChancePct)+criticalBonus(player,0));
+ const critDamage=player=>percent(player.critDamagePct)+criticalBonus(player,1);
  function criticalHit(player){
   const chance=critChance(player);
   return chance>0&&(chance===100||Math.random()*100<chance);
  }
  function restore(player){
-  player.critChancePct=critChance(player);
-  player.critDamagePct=critDamage(player);
+  player.critChancePct=Math.min(100,percent(player.critChancePct));
+  player.critDamagePct=percent(player.critDamagePct);
   const clean=normalized(player.gear);
   if(clean)player.gear=clean;
  }

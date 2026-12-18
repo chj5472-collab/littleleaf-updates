@@ -1,14 +1,14 @@
 'use strict';
 // Read equipment by UID. No character, shop session or quest is created to inspect an item.
 window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
- const stats=[['attackFlat','공격력',''],['attackPct','공격력','%'],['walkPct','보행 속도','%']];
+ const stats=[['attackFlat','공격력',''],['attackPct','공격력','%'],['walkPct','보행 속도','%'],['critChancePct','치명타 확률','%p'],['critDamagePct','치명타 데미지','%']];
  const signed=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
  const diff=(a,b)=>Math.round((a-b)*1000)/1000;
  const rank=n=>Number.isSafeInteger(n)&&n>=0?n:0;
  const enhancements=new Set(['blade','gloves','boots']);
  // Base-only fallback for an unbound UI test. In the game the same inspector as F8
  // evaluates actual item options, effective caps and future balance changes.
- function values(rows,slot){
+ function values(rows,slot,player={}){
   const gear={version:1,equipped:{},inventory:[]};
   for(const {i,row} of rows){
    const part=items[i].id;
@@ -18,9 +18,13 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   const b=typeof StoryLedger!=='undefined'&&StoryLedger.inspect({gear},slot);
   // A swap never changes the book. A projection with seven slots can look like
   // a new collection milestone to the inspector, so strip its book component.
-  if(b)return {attackFlat:b.attackFlat,attackPct:b.attackPct-b.book,walkPct:b.walkPct};
-  const out={attackFlat:0,attackPct:0,walkPct:0};
+  if(b)return {attackFlat:b.attackFlat,attackPct:b.attackPct-b.book,walkPct:b.walkPct,
+   critChancePct:StoryLedger.critChance({gear,critChancePct:player.critChancePct}),
+   critDamagePct:StoryLedger.critDamage({gear,critDamagePct:player.critDamagePct})};
+  const out={attackFlat:0,attackPct:0,walkPct:0,critChancePct:0,critDamagePct:0};
   for(const {i,row} of rows){
+   const crit=window.LeafOptions.critical?.(row?.options);
+   if(crit){out.critChancePct+=crit.chance;out.critDamagePct=Math.max(out.critDamagePct,crit.damage)}
    const level=rank(row?.enhance),boost=level<=window.LeafForge.limit?level:0;
    if(i%7===0)out.attackFlat=(i===0?4:6)+boost;
    if(i%7===4)out.attackPct=(i===11?2:1)+boost;
@@ -55,7 +59,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   const removal=active&&showRemoval;
   if((!active||removal)&&!player.job){
    const others=worn.filter(x=>x!==old);
-   const before=values(worn,slot),after=values(removal?others:[...others,target],slot);
+   const before=values(worn,slot,player),after=values(removal?others:[...others,target],slot,player);
    for(const [key,label,unit] of stats){
     const n=diff(after[key],before[key]);
     if(n)changes.push(change(label,n,unit?'%p':''));
@@ -146,8 +150,9 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   line.append(title);tip.replaceChildren(line);
   if(data.detail)tip.append(el('div','ll-tip-effect',data.detail));
   if(data.option?.rank){
-   const o=data.option,line=el('div','lo-detail',o.label+' 옵션 포함 · '+o.text+(o.protected?' · 판매 보호':''));
+   const o=data.option,line=el('div','lo-detail',(o.critical?o.label+' 치명타 옵션':o.label+' 옵션 포함 · '+o.text)+(o.protected?' · 판매 보호':''));
    line.dataset.rank=String(o.rank);tip.append(line);
+   if(o.critical)tip.append(el('small','ll-tip-meta','치명타 확률은 합산 · 추가 피해는 최고값만 적용'));
   }
   if(data.equipped)tip.append(compare(data));
   if(data.source)tip.append(el('div','ll-tip-source','획득　'+data.source));

@@ -44,10 +44,10 @@ window.LeafOptionScreen=(()=>{
   top.append(name,tag);
   const banner=el('div','lo-banner'),faces=el('div','lo-faces'),odds=el('div','lo-odds');
   for(const [i,rate] of O.odds.entries()){
-   const chip=el('span','',O.ranks[i+1]+' +'+(i+1)+'% · '+rate+'%');
+   const chip=el('span','',O.ranks[i+1]+' · '+rate+'%');
    chip.dataset.rank=String(i+1);odds.append(chip);
   }
-  const rule=el('p','lf-help','공격력 또는 보행 속도 중 하나가 같은 확률로 나와요.');
+  const rule=el('p','lf-help','공격력 30% · 보행 속도 50% · 치명타 20%');
   const actions=el('div','lo-actions'),message=el('p','lf-result');
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
   desk.append(top,banner,faces,odds,rule,actions,message);

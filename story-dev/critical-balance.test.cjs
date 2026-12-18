@@ -1,5 +1,5 @@
 'use strict';
-// Offline proposal only. No game script imports this file.
+// Verify the live ledger against the design and enumerate the roll distribution offline.
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,'dist',f+'.js'),'utf8');
@@ -8,14 +8,19 @@ for(const f of ['model','ledger','options'])vm.runInContext(read('gear/'+f),ctx)
 const {slots}=ctx.LeafEquipment,{odds}=ctx.LeafOptions;
 const base={warrior:[5,60],mage:[6,50],archer:[10,30],fighter:[12,25]};
 const tiers=[[0,0],[5,20],[8,25],[10,30]];
+const ledger=vm.runInContext('StoryLedger',ctx);
 function stats(job,equipped=[]){
- if(job)return base[job]||[0,0];
- return equipped.reduce(([chance,bonus],rank)=>{
-  const [c,d]=tiers[rank];return [Math.min(100,chance+c),Math.max(bonus,d)];
- },[0,0]);
+ const player={},m=ctx.LeafEquipment.create({player,slot:0});
+ for(const [i,rank] of equipped.entries()){
+  const row=m.receive(ctx.LeafEquipment.allIds[i]);
+  row.options=[{critChancePct:tiers[rank][0]}];
+  assert(m.equip(row.uid));
+ }
+ player.job=job;
+ return [ledger.critChance(player),ledger.critDamage(player)];
 }
 const uplift=([c,d])=>c*d/100;
-test('starter crit proposal: one option works by itself and does not survive first advancement',()=>{
+test('starter crit rules: one option works by itself and does not survive first advancement',()=>{
  assert.equal(slots.length,7);assert.deepEqual([...odds],[70,25,5]);
  assert.deepEqual(stats(null),[0,0]);
  assert.deepEqual(tiers.map(uplift),[0,1,2,3]);

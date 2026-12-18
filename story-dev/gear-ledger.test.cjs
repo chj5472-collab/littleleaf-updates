@@ -134,4 +134,17 @@ test('critical stats default to zero and each real hit rolls once before HP and 
  assert.equal(c.p.critChancePct,100);assert.deepEqual(strike('punch'),[220,true,'220']);
  c.p.critChancePct=-1;c.p.critDamagePct=Infinity;ledger.restore(c.p);
  assert.equal(c.p.critChancePct,0);assert.equal(c.p.critDamagePct,0);
+ vm.runInContext(read('dist/gear/options.js'),c);
+ const model=c.LeafEquipment.create({player:c.p,slot:0});
+ const blade=model.receive('iron_dagger');
+ assert(c.LeafOptions.acquired(blade,'hunt',()=>.35));assert(model.equip(blade.uid));
+ c.Math.random=()=>.049;
+ assert.deepEqual(strike('basic'),[120,true,'120']);
+ c.Math.random=()=>.05;
+ assert.deepEqual(strike('rock'),[100,false,'100']);
+ for(const [job,dmg] of [['warrior',160],['mage',150],['archer',130],['fighter',125]]){
+  c.p.job=job;c.Math.random=()=>0;
+  assert.deepEqual(strike('basic'),[dmg,true,String(dmg)]);
+  assert.deepEqual(strike('basic',100,true),[0,false,'100']);
+ }
 });

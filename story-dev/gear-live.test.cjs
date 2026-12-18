@@ -1209,3 +1209,19 @@ test('combined panel displays independent critical chance and bonus damage perce
  c.p.critChancePct=12.5;c.p.critDamagePct=50;
  assert.equal(values()['치명타 확률'],'12.5%');assert.equal(values()['치명타 데미지'],'50%');
 });
+
+test('a real shop crit roll appears in the bag, comparison, character stats, and after reload',()=>{
+ const {c,dialog,click,run,body,bag,details}=setup(true);
+ run(gear('market'));c.scene='village';run('Math.random=()=>.35');
+ c.ACTIONS.talk();dialog.querySelector('.lm-buy').onclick();click(dialog,'닫기');
+ assert.equal(c.p.gear.inventory[0].options[0].critChancePct,5);
+ c.menuOpen='inventory';c.refreshInventory();
+ const cell=bagCells(bag)[0];cell.onmouseenter();
+ const up=popup(body).querySelectorAll('.ll-up').map(n=>n.textContent);
+ assert.deepEqual(up,['공격력 +4','치명타 확률 +5%p','치명타 데미지 +20%p']);
+ cell.onmouseleave();cell.ondblclick();
+ c.p=JSON.parse(c.saved);run('StoryLedger.restore(p)');
+ c.menuOpen='character';c.refreshCharacter();
+ const values=Object.fromEntries(details.querySelectorAll('.ll-value').map(n=>[n.querySelector('dt').textContent,n.querySelector('dd').textContent]));
+ assert.equal(values['치명타 확률'],'5%');assert.equal(values['치명타 데미지'],'20%');
+});

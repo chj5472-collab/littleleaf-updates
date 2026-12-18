@@ -15,7 +15,7 @@ test('all 21 samples get exactly one option, with deterministic type and grade b
  const counts=[0,0,0,0];
  for(let i=0;i<100;i++){
   const row={uid:'test',itemId:E.allIds[i%21],enhance:0,options:[]};
-  assert(O.acquired(row,i%2?'shop':'hunt',fixed(i%2 ? .5 : .4999,i/100)));
+  assert(O.acquired(row,i%2?'shop':'hunt',fixed(i%2 ? .5 : .2999,i/100)));
   assert.equal(row.options.length,1);
   assert.equal(Object.keys(row.options[0])[0],i%2?'walkPct':'attackPct');
   const o=O.describe(row.options);counts[o.rank]++;
@@ -36,7 +36,7 @@ test('existing grants, purchases, field drops and pending releases never roll by
  model.openShop({shop:'duncan'});assert.deepEqual(plain(model.buy('straw_hat',5).options),[]);
  const bag=E.create({capacity:1});bag.receive('straw_hat');
  const drop=bag.receive('amethyst_fang',true);
- assert(drop.pending);assert(O.acquired(drop,'hunt',fixed(.4,.95)));
+ assert(drop.pending);assert(O.acquired(drop,'hunt',fixed(.2,.95)));
  bag.sell(bag.bag()[0].uid,2);bag.collectPending();assert(!drop.pending);
  assert(!O.acquired(drop,'hunt',()=>assert.fail('pending reroll')));
  const restored=E.restoreGear(plain(bag.p.gear),E.allIds);
@@ -64,7 +64,7 @@ test('the detached Duncan bench never mutates equipment, option arrays, coins or
  const {O,p,model,ledger}=setup();
  const r=model.receive('iron_dagger');model.equip(r.uid);r.options=[{walkPct:1}];r.enhance=2;
  const bonus=ledger.bonus(p,1),original=JSON.stringify(p);
- const s=O.practice(p,1,()=>true,fixed(.3,.99));
+ const s=O.practice(p,1,()=>true,fixed(.2,.99));
  const q=s.quote(r.uid),result=s.draw(q);assert.equal(result.coins,196);
  assert(s.resolve(result,true));assert.equal(s.quote(r.uid).option.text,'공격력 +3%');
  assert.equal(JSON.stringify(p),original);assert.equal(ledger.bonus(p,1),bonus);
@@ -127,7 +127,7 @@ test('story ledger rolls once per new field item, including guaranteed hill miss
   p.story={id:quest,status:'active',count:0,history:{}};
   const mob={storyMob:true,source:'story',alive:false,monsterId:route.monsterId,storyBoss:route.boss};
   const q={id:quest,place:route.scene,lv:route.dropLevel,total:3};
-  const rolls=[.5,roll,.1,.98];
+  const rolls=[.5,roll,quest==='boss'?.35:.1,.98];
   c.random=()=>{assert(rolls.length,'duplicate draw');return rolls.shift()};
   vm.runInContext('Math.random=random',c);
   const loot=ledger.defeat(p,1,mob,q,quest==='stone'?'rock':'basic');
@@ -135,12 +135,12 @@ test('story ledger rolls once per new field item, including guaranteed hill miss
   if(quest==='grass'&&roll>.5){assert(!loot.item);assert.equal(rolls.length,2);continue}
   assert.equal(rolls.length,0);
   assert.equal(loot.item.itemId,route.itemId);
-  assert.deepEqual(plain(loot.item.options),[{attackPct:3}]);
+  assert.deepEqual(plain(loot.item.options),[quest==='boss'?{critChancePct:10}:{attackPct:3}]);
   assert.equal(!!loot.item.pending,full);
   if(full)p.gear.inventory.shift();
   const save=plain(p);ledger.restore(save);ledger.resume(save,1);
   const item=save.gear.inventory.find(x=>x.uid===loot.item.uid);
-  assert(!item.pending);assert.deepEqual(plain(item.options),[{attackPct:3}]);
+  assert(!item.pending);assert.deepEqual(plain(item.options),[quest==='boss'?{critChancePct:10}:{attackPct:3}]);
   assert(save.gear.inventory.filter(x=>x!==item).every(x=>!x.options.length));
  }
 });
@@ -160,4 +160,47 @@ test('missing-item revisit rolls once and neither restored equipment nor quest k
  const novice={story:{id:'knife',status:'active',count:0,history:{}},coins:0};
  assert.equal(ledger.beginKnife(novice,0),undefined);
  assert.deepEqual(plain(novice.gear.inventory[0].options),[]);
+});
+
+test('option type and rank rolls cover each boundary including the paired critical option',()=>{
+ const {O,E}=setup(),counts={};
+ for(let i=0;i<100;i++)for(let j=0;j<100;j++){
+  const row={uid:'gear',itemId:E.allIds[i%21],enhance:0,options:[]};
+  assert(O.acquired(row,i%2?'hunt':'shop',fixed(i/100,j/100)));
+  const key=Object.keys(row.options[0])[0],info=O.describe(row.options);
+  counts[key]=(counts[key]||0)+1;
+  assert.equal(info.rank,j<70?1:j<95?2:3);
+  assert.equal(info.protected,j>=70);
+  if(key==='critChancePct'){
+   const o=O.critical(row.options);
+   assert.deepEqual([o.chance,o.damage],[[5,20],[8,25],[10,30]][info.rank-1]);
+  }
+ }
+ assert.deepEqual(counts,{attackPct:3000,critChancePct:2000,walkPct:5000});
+ for(const option of [{critChancePct:7},{critChancePct:8,extra:1},{critChancePct:'10'}]){
+  assert.equal(O.critical([option]),null);assert.equal(O.describe([option]).rank,-1);
+ }
+});
+test('equipped crit uses valid UIDs and the highest damage after removal, reroll, restore and advancement',()=>{
+ const {O,E,p,model,ledger}=setup();
+ const pair=()=>[ledger.critChance(p),ledger.critDamage(p)];
+ const rows=E.itemIds.slice(0,7).map(id=>model.receive(id));
+ for(const r of rows)assert(O.acquired(r,'hunt',fixed(.3,.99)));
+ assert.deepEqual(pair(),[0,0]);
+ for(const r of rows)assert(model.equip(r.uid));
+ assert.deepEqual(pair(),[70,30]);
+ for(const r of rows.slice(2))model.unequip(E.slots[rows.indexOf(r)]);
+ rows[0].options=[{critChancePct:5}];rows[1].options=[{critChancePct:8}];
+ assert.deepEqual(pair(),[13,25]);
+ const session=O.session({player:p,slot:1,current:()=>true,random:fixed(.32,.99)});
+ const result=session.draw(session.quote(rows[0].uid));assert.deepEqual(pair(),[13,25]);
+ assert(session.resolve(result,true));assert.deepEqual(pair(),[18,30]);
+ model.unequip('blade');assert.deepEqual(pair(),[8,25]);
+ rows[1].pending=true;assert.deepEqual(pair(),[0,0]);delete rows[1].pending;
+ p.gear.inventory.push({...rows[1]});assert.deepEqual(pair(),[0,0]);p.gear.inventory.pop();
+ p.critChancePct=1;p.critDamagePct=2;
+ for(const [job,x,y] of [['warrior',6,62],['mage',7,52],['archer',11,32],['fighter',13,27],[null,9,27]]){
+  p.job=job;ledger.restore(p);ledger.restore(p);
+  assert.deepEqual(pair(),[x,y]);assert.deepEqual([p.critChancePct,p.critDamagePct],[1,2]);
+ }
 });
