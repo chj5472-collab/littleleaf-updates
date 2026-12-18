@@ -26,12 +26,12 @@ test('empty cache uses packaged files, and retries only missing changes',async t
  t.after(()=>{global.fetch=originalFetch});
  global.fetch=async url=>{
   if(url.startsWith('https://raw.githubusercontent.com/')){
-   raw++;assert(url.endsWith('/story-dev/dist/maps/sunleaf.js'));return new Response(data);
+   raw++;assert(new URL(url).pathname.endsWith('/story-dev/dist/maps/sunleaf.js'));return new Response(data);
   }
   api++;
   if(blocked)return new Response('Forbidden',{status:403});
   if(url.includes('/contents/'))return Response.json(list);
-  if(url.includes('/git/trees/'))return Response.json({sha,tree,truncated:false});
+  if(url.includes('/git/trees/'))return Response.json({sha:list.at(-1).sha,tree,truncated:false});
   throw Error('Unexpected per-file API request: '+url);
  };
  const start=()=>create(tmp,cache);
@@ -41,9 +41,18 @@ test('empty cache uses packaged files, and retries only missing changes',async t
  blocked=false;api=0;
  const first=await up.check();assert.equal(first.id,offline.id);assert.deepEqual([api,raw],[2,0]);
  up.commit(first);
+ list.at(-1).sha='b'.repeat(40);
  tree.find(f=>f.path==='maps/sunleaf.js').sha=hash(data);
  const next=await up.check();assert.deepEqual([api,raw],[4,1]);up.commit(next);
  assert.deepEqual(fs.readFileSync(start().local().paths.get('maps/sunleaf.js')),data);
- assert.equal((await start().check()).id,next.id);assert.deepEqual([api,raw],[6,1]);
+ assert.equal((await start().check()).id,next.id);assert.deepEqual([api,raw],[5,1]);
+ const other=path.join(tmp,'other-pc','Updates');
+ fs.cpSync(cache,other,{recursive:true});blocked=true;
+ const moved=create(tmp,other);
+ await assert.rejects(moved.check(),/403/);
+ assert.equal(moved.local().id,next.id);
+ blocked=false;
+ fs.writeFileSync(path.join(other,'dist-tree.json'),'{');
+ assert.equal((await moved.check()).id,next.id);assert.equal(raw,1);
  t.diagnostic(files.length+' dist assets: 0 offline requests, 2 metadata calls, 1 raw request for 1 change');
 });

@@ -17,12 +17,21 @@ function validate(rows){
  for(const k of core)if(!rows.some(x=>x.name===k))throw Error('Incomplete build');
  return rows;
 }
+async function retry(run){
+ for(let attempt=0;;attempt++){
+  try{return await run()}
+  catch(err){
+   if(attempt||!(err.name==='TimeoutError'||err instanceof TypeError||err.status>=500))throw err;
+   await new Promise(resolve=>setTimeout(resolve,450));
+  }
+ }
+}
 async function github(url,raw=false,file){
  if(raw&&file){
   const relative=(core.includes(file.name)?'':'dist/')+file.name.split('/').map(encodeURIComponent).join('/');
   const source='https://raw.githubusercontent.com/chj5472-collab/littleleaf-updates/refs/heads/feature/story-renewal/story-dev/';
   try{
-   const res=await fetch(source+relative,{signal:AbortSignal.timeout(30000),redirect:'error',headers:{'Cache-Control':'no-cache'}});
+   const res=await retry(()=>fetch(source+relative+'?blob='+file.sha,{signal:AbortSignal.timeout(30000),redirect:'error',headers:{'Cache-Control':'no-cache'}}));
    if(res.ok&&Number(res.headers.get('content-length'))<=104857600){
     const bytes=Buffer.from(await res.arrayBuffer());
     if(hash(bytes)===file.sha)return bytes;
@@ -44,19 +53,31 @@ async function github(url,raw=false,file){
  if(Number(response.headers.get('content-length'))>104857600)throw Error('File too large');
  return Buffer.from(await response.arrayBuffer());
 }
-async function latest(get){
+const online=url=>retry(()=>github(url));
+async function latest(get,cache){
  const list=await get(endpoint);
+ if(get===online&&!list.some(x=>x.name==='dist'))throw Error('Missing dist');
  const rows=core.map(name=>({name,sha:list.find(x=>x.name===name&&x.type==='file')?.sha}));
  const dir=list.find(x=>x.name==='dist');
  if(dir){
   if(dir.type!=='dir'||!valid(dir.sha))throw Error('Invalid asset folder');
-  const tree=await get('git/trees/'+dir.sha+'?recursive=1');
+  // The immutable tree only needs fetching once per asset revision.
+  const index=path.join(cache,'dist-tree.json');
+  let tree;
+  try{
+   const saved=JSON.parse(fs.readFileSync(index,'utf8'));
+   if(saved.digest===hash(Buffer.from(JSON.stringify(saved.tree))))tree=saved.tree;
+  }catch{}
+  const reuse=tree?.sha===dir.sha && !tree.truncated && Array.isArray(tree.tree);
+  if(!reuse)tree=await get('git/trees/'+dir.sha+'?recursive=1');
   if(tree.truncated||tree.sha!==dir.sha)throw Error('Incomplete asset tree');
   for(const x of tree.tree){
    if(x.type==='tree')continue;
    if(x.type!=='blob'||!/^100(644|755)$/.test(x.mode)||core.includes(x.path)||Object.hasOwn(require('./base.json'),x.path))throw Error('Invalid asset');
    rows.push({name:x.path,sha:x.sha});
   }
+  validate(rows);
+  if(!reuse)atomic(index,JSON.stringify({tree,digest:hash(Buffer.from(JSON.stringify(tree)))}));
  }
  return validate(rows);
 }
@@ -91,12 +112,12 @@ function create(root,cache,get=github){
   try{return open(JSON.parse(fs.readFileSync(pointer,'utf8')))}catch{return open(bundled)}
  }
  async function check(progress=()=>{}){
-  const rows=await latest(get);
+  const rows=await latest(get===github?online:get,cache);
   const missing=rows.filter(x=>!intact(x));
   let i=0;
   for(const x of missing){
    progress(++i,missing.length);
-   const bytes=await get('git/blobs/'+x.sha,true,x);
+   const bytes=await retry(()=>get('git/blobs/'+x.sha,true,x));
    if(hash(bytes)!==x.sha)throw Error('Download check failed: '+x.name);
    atomic(location(x),bytes);
   }

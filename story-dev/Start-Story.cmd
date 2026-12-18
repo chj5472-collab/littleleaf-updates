@@ -2,7 +2,8 @@
 setlocal EnableExtensions DisableDelayedExpansion
 set "src="
 cd /d "%~dp0"
-set "rt=%~dp0runtime"
+set "rt=%LOCALAPPDATA%\LittleLeaf-Story-Dev4\runtime"
+set "LITTLELEAF_UPDATES=%~dp0Updates"
 if not "%~1"=="" set "src=%~dp1."
 if not defined src if exist "%rt%\source.txt" set /p "src="<"%rt%\source.txt"
 if defined src if not exist "%src%\resources\dist\game.js" set "src="
