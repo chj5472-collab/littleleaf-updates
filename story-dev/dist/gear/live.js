@@ -161,10 +161,12 @@ window.LeafGearUI=(()=>{
   const b=btn('원래 모습',revert,'ll-button ll-undo');
   b.disabled=!state().preview&&!field.sync()?.failed;return b;
  }
+ function perform(handle,kind,detail){
+  if(store?.forge||!handle||handle!==bound()||!handle.perform||!handle.perform(kind,detail))return false;
+  cancel();field.reset();return true;
+ }
  function request(handle,kind,detail){
-  if(store?.forge||!handle||handle!==bound()||!handle.perform)return;
-  const ok=handle.perform(kind,detail);
-  if(ok){cancel();field.reset()}
+  const ok=perform(handle,kind,detail);
   report(ok?'':'처리할 수 없어요. 코인과 가방, 착용 상태를 확인하세요.');
  }
  // Inspect a detached snapshot. Fitting masks and the training preview are never equipment.
@@ -198,6 +200,13 @@ window.LeafGearUI=(()=>{
   parent.append(panel);
  }
  // Enrich the native O window only after the existing lesson has decorated it.
+ function canSwap(j){
+  const a=p.story;
+  if(!started||window.leafLoading||p.job||store||training()||!p.gear||(!integrated&&!same(binding)))return false;
+  // The farm loan and Leon's comparison lesson own the weapon slot.
+  return j!==0||(!field.hoe()&&!(a?.status==='active'&&
+   ((a.id==='farm'&&a.hoeIssued)||(a.id==='gear'&&!a.count))));
+ }
  function character(details){
   if(!details)return;
   document.getElementById('windowTitle').textContent='장비 · 스탯';
@@ -234,24 +243,49 @@ window.LeafGearUI=(()=>{
   if(p.job)hero.append(grid);
   else{
    const vista=el('div','ll-vista'),record=owner(),hoe=field.hoe();
-   const worn=read(p).bag.filter(row=>row.worn);
+   const gear=p.gear,bag=read(p).bag;
+   const current=()=>same(record)&&menuOpen==='character'&&characterTab==='Equipment'&&
+    p.gear===gear&&details.querySelector('.ll-board')===board;
    hero.append(head(22,custom.name||'모험가','Lv. '+p.level+' · '+(hoe?'호미 착용 중':'현재 장비')),vista);
    vista.append(portrait(true));
    for(let j=0;j<7;j++){
-    const row=worn.find(r=>r.i%7===j);
-    const slot=btn('',null,'ll-spot');
+    const rows=bag.filter(r=>r.i%7===j),row=rows.find(r=>r.worn);
+    const enabled=rows.length>0&&canSwap(j);
+    const slot=btn('',enabled?()=>{
+     if(!current()||!canSwap(j)||details.querySelector('.ll-swap'))return;
+     hideTip();
+     const snapshot=JSON.stringify(bag);
+     const valid=()=>current()&&canSwap(j)&&snapshot===JSON.stringify(read(p).bag);
+     if(!valid()){refreshCharacter();return}
+     window.LeafGearSwap({details,slot,rows,bag,items,grade,glyph,el,btn,info,valid,
+      inspect:r=>info.gear(p,record.slot,r.i,r.uid,true),
+      apply:r=>perform(bound(),r.worn?'unequip':'equip',{uid:r.uid}),
+      refresh(){
+       if(!same(record)||menuOpen!=='character')return;
+       refreshCharacter();
+       details.querySelectorAll('.ll-spot')[j]?.focus({preventScroll:true});
+      }
+     });
+    }:null,'ll-spot');
     slot.dataset.part=String(j);
     if(j===0&&hoe){
      slot.append(hoeIcon(),el('small','','호미'));
      slot.setAttribute('aria-label','베론의 호미 · 착용 중');slot.disabled=true;
     }else if(!row){
      slot.append(el('small','',j===0?'빈손':items[j].label));
-     slot.setAttribute('aria-label',items[j].label+' · 미착용');slot.disabled=true;
+     slot.setAttribute('aria-label',items[j].label+' · 미착용');slot.disabled=!enabled;
     }else{
      slot.append(glyph(row.i),el('small','',items[j].label));
      slot.setAttribute('aria-label',items[row.i].name+' · 착용 중');
-     info.attach(slot,()=>same(record)&&menuOpen==='character'&&characterTab==='Equipment'&&
-      p.gear?.equipped?.[items[j].id]===row.uid,()=>info.gear(p,record.slot,row.i,row.uid));
+     info.attach(slot,()=>current()&&p.gear?.equipped?.[items[j].id]===row.uid,()=>{
+      const item=info.gear(p,record.slot,row.i,row.uid);
+      return enabled&&item?{...item,help:'눌러서 장비 교체 또는 해제'}:item;
+     });
+    }
+    if(enabled){
+     slot.setAttribute('aria-haspopup','dialog');
+     slot.setAttribute('aria-label',slot.getAttribute('aria-label')+' · 보유 '+rows.length+'개 보기');
+     if(!row)slot.append(el('span','ll-swap-plus','+'));
     }
     vista.append(slot);
    }

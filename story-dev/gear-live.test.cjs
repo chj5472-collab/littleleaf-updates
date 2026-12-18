@@ -91,7 +91,7 @@ function setup(integrated=false){
  }
  c.setTimeout=fn=>{c.finishHit=fn;return 1};
  c.clearTimeout=()=>{c.finishHit=null};
- for(const name of ['forge','forge-art','forge-ui','options','options-ui','details','bag','live'])run(gear(name));
+ for(const name of ['forge','forge-art','forge-ui','options','options-ui','details','bag','swap','live'])run(gear(name));
  const dialog=body.querySelector('.ll-shop');
  const click=(root,title)=>{
   const button=root.all().find(n=>n.tag==='button'&&n.textContent===title);
@@ -153,7 +153,7 @@ test('both shortcuts show inline actual bonuses after caps and never count a fit
  c.mask=127;c.actual=false;c.refreshCharacter();
  assert.equal(c.actual,true);assert.equal(c.mask,127);
  assert.match(details.querySelector('.ll-spot')['aria-label'],/자수정 송곳니/);
- assert(details.querySelectorAll('.ll-spot').every(n=>!n.onclick&&n.onmouseenter));
+ assert(details.querySelectorAll('.ll-spot').every(n=>n.onclick&&n.onmouseenter&&n['aria-haspopup']==='dialog'));
  assert.deepEqual(numbers(),['+8','+18%','+10%']);
  c.characterTab='Stats';c.refreshCharacter();c.refreshCharacter();
  assert.equal(details.querySelectorAll('.ll-effects').length,1);
@@ -192,7 +192,7 @@ test('the stats panel follows actual equipment, skips unknown saves, and does no
  c.refreshCharacter();assert(!details.querySelector('.ll-effects'));assert.equal(c.p.gear.version,12);
  assert.match(details.querySelector('.ll-profile .ll-empty').textContent,/확인할 수 없어요/);
 });
-test('only the existing Duncan lesson button equips the granted UID, the seven slots are read-only',()=>{
+test('only the existing Duncan lesson button equips the granted UID during the lesson',()=>{
  const {c,run,details,bag,click}=setup(),ledger=run(gear('ledger')+'\n;StoryLedger');
  c.menuOpen='character';
  c.p.story={id:'knife',status:'active',count:0};
@@ -220,6 +220,106 @@ test('only the existing Duncan lesson button equips the granted UID, the seven s
  click(details.querySelector('.leaf-practice'),'해제');
  assert.equal(c.p.gear.equipped.blade,null);assert.equal(c.p.gear.inventory.length,1);
  assert.equal(c.p.gear.claimed['story.knife'],true);
+});
+test('O filters all seven parts, equips and removes through the host, and refreshes effects and field once',()=>{
+ const {c,details,run,click}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ const owned=c.LeafEquipment.allIds.map(id=>m.receive(id));
+ const original=JSON.stringify(c.p.gear.collection),coins=c.p.coins;
+ let saves=0,resets=0;
+ c.save=()=>{saves++;c.saved=JSON.stringify(c.p)};
+ c.LeafFieldPreview.reset=()=>{resets++;c.mask=0};
+ c.menuOpen='character';c.mask=127;c.refreshCharacter();
+ const slots=()=>details.querySelectorAll('.ll-spot');
+ for(let j=0;j<7;j++){
+  const part=c.LeafEquipment.slots[j];
+  const slot=slots()[j];
+  assert.equal(slot.getAttribute('aria-haspopup'),'dialog');
+  assert.ok(slot.querySelector('.ll-swap-plus'));
+  slot.onclick();
+  const picker=details.querySelector('.ll-swap');
+  assert(picker.open);
+  const choices=picker.querySelectorAll('.lsw-item');
+  assert.equal(choices.length,3);
+  choices[2].onclick();
+  assert.equal(saves,j*2);assert.equal(resets,j*2);
+  const stale=picker.querySelector('.lsw-action');
+  click(picker,'착용');stale.onclick();
+  assert.equal(picker.open,false);assert(!details.querySelector('.ll-swap'));
+  assert.equal(JSON.parse(c.saved).gear.equipped[part],owned[j+14].uid);
+  assert.equal(c.mask,0);assert.equal(c.menuOpen,'character');
+  assert.ok(slots()[j].querySelector('.ll-hunt-icon'));
+  if(!j){
+   assert.equal(run('StoryLedger.bonus(p,0).attackFlat'),6);
+   assert.equal(details.querySelector('.ll-effect-number').textContent,'+6');
+  }
+  slots()[j].onclick();
+  const again=details.querySelector('.ll-swap');
+  assert.ok(again.querySelector('.lsw-item .lsw-worn'));
+  if(!j)assert.equal(again.querySelector('.ll-down').textContent,'공격력 −6');
+  click(again,'해제');
+  assert.equal(JSON.parse(c.saved).gear.equipped[part],null);
+  assert(!slots()[j].querySelector('.ll-icon'));
+  assert.equal(saves,(j+1)*2);assert.equal(resets,saves);
+ }
+ assert.equal(c.p.coins,coins);assert.equal(c.p.gear.inventory.length,21);
+ assert.equal(JSON.stringify(c.p.gear.collection),original);
+ assert.equal(details.querySelector('.ll-effect-number').textContent,'+0');
+});
+test('O compares exact duplicate UIDs, levels and options, and excludes waiting and catalog-only items',()=>{
+ const {c,details,click}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0,capacity:3});
+ const a=m.receive('iron_dagger');m.receive('straw_hat');
+ const b=m.receive('iron_dagger');m.receive('amethyst_fang',true);
+ a.options=[{walkPct:2}];b.options=[{attackPct:3}];b.enhance=2;m.equip(a.uid);
+ c.p.gear.collection.push('steel_hunting_knife');
+ c.menuOpen='character';c.refreshCharacter();
+ const original=JSON.stringify(c.p);
+ const slot=details.querySelector('.ll-spot');
+ slot.onclick();const picker=details.querySelector('.ll-swap');
+ const choices=picker.querySelectorAll('.lsw-item');
+ assert.equal(choices.length,2);
+ assert.match(choices[1].querySelector('strong').textContent,/3번 · 무쇠 단검 \+2/);
+ choices[1].onclick();
+ assert.match(picker.querySelector('.lsw-option').textContent,/영웅.*공격력 \+3%/);
+ assert.equal(picker.querySelector('.lsw-title span').textContent,'강화 +2');
+ assert.deepEqual(picker.querySelectorAll('.ll-up').map(x=>x.textContent),['공격력 +2','공격력 +3%p']);
+ assert.equal(picker.querySelector('.ll-down').textContent,'보행 속도 −2%p');
+ assert.equal(JSON.stringify(c.p),original);assert.equal(c.saved,undefined);
+ click(picker,'착용');
+ assert.equal(c.p.gear.equipped.blade,b.uid);
+ assert.equal(c.p.gear.inventory.filter(x=>x.pending).length,1);
+ assert.equal(details.querySelector('.ll-effect-number').textContent,'+6');
+});
+test('O rejects stale confirmations, backing out and interrupted comparison lessons without saves',()=>{
+ for(const change of ['cancel','escape','player','slot','ledger','pending','worn','option','job','refresh','knife','gear','farm']){
+  const {c,details,click}=setup(true);
+  const m=c.LeafEquipment.create({player:c.p,slot:0});
+  const blade=m.receive('iron_dagger'),other=m.receive('amethyst_fang');
+  const player=c.p;c.menuOpen='character';c.mask=129;c.refreshCharacter();
+  details.querySelector('.ll-spot').onclick();
+  const picker=details.querySelector('.ll-swap'),action=picker.querySelector('.lsw-action');
+  if(change==='cancel')click(picker,'취소');
+  if(change==='escape')picker.onkeydown({key:'Escape',preventDefault(){},stopPropagation(){}});
+  if(change==='player')c.p={...player};
+  if(change==='slot')c.activeCharacterSlot=1;
+  if(change==='ledger')c.p.gear=structuredClone(c.p.gear);
+  if(change==='pending')c.p.gear.inventory[0].pending=true;
+  if(change==='worn')c.p.gear.equipped.blade=other.uid;
+  if(change==='option')c.p.gear.inventory[0].options=[{walkPct:1}];
+  if(change==='job')c.p.job='mage';
+  if(change==='refresh')c.refreshCharacter();
+  if(['gear','knife','farm'].includes(change)){
+   c.p.story={id:change,count:0,status:'active',hoeIssued:true,knifeUid:blade.uid,blades:[blade.uid,other.uid]};
+  }
+  const before=JSON.stringify(player);
+  action.onclick();
+  assert.equal(JSON.stringify(player),before,change);
+  assert.equal(c.saved,undefined,change);assert.equal(c.practice,undefined,change);assert.equal(c.mask,129,change);
+  if(['gear','knife','farm'].includes(change)){
+   c.refreshCharacter();assert(!details.querySelector('.ll-spot').onclick);
+  }
+ }
 });
 test('I shows real inventory and collection without claiming pending items or changing the potion lesson',async()=>{
  const {c,bag,footer,click}=setup();c.menuOpen='inventory';c.refreshInventory();

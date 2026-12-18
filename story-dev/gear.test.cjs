@@ -23,7 +23,7 @@ test('the gear patches apply exactly once after all current rules on the signed 
    assert.ok(body.indexOf('gear/model.js')<body.indexOf('gear/ledger.js'));
    assert.ok(body.indexOf('gear/ledger.js')<body.indexOf('src="story.js"'));
    assert.equal(body.split('gear/host.js').length,2);
-   const assets=['prologue-data','prologue','story-outfit','field-kit','entry','host','forge','forge-art','forge-ui','options','options-ui','details','bag','live'].map(name=>'gear/'+name+'.js');
+   const assets=['prologue-data','prologue','story-outfit','field-kit','entry','host','forge','forge-art','forge-ui','options','options-ui','details','bag','swap','live'].map(name=>'gear/'+name+'.js');
    for(const [i,name] of assets.entries()){
     assert.equal(body.split(name).length,2);
     if(i)assert.ok(body.indexOf(assets[i-1])<body.indexOf(name));
@@ -32,6 +32,7 @@ test('the gear patches apply exactly once after all current rules on the signed 
    assert.equal(body.split('gear/forge.css').length,2);
    assert.equal(body.split('gear/details.css').length,2);
    assert.equal(body.split('gear/bag.css').length,2);
+   assert.equal(body.split('gear/swap.css').length,2);
    assert.equal(body.split('gear/options.css').length,2);
   }else{
    new vm.Script(body);

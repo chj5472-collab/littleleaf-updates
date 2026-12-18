@@ -41,7 +41,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   return shopName(i)+' · '+prices[i]+' 코인'+(i===0?' / Lv.3 나만의 작은 검':
    also?' / '+items[also[0]].scene+' · '+also[1]+' '+rate(also[0]):'');
  }
- function gear(player,slot,i,uid){
+ function gear(player,slot,i,uid,showRemoval=false){
   const {bag,book}=read(player),part=items[i].id;
   const bagRow=uid==null?null:bag.find(x=>x.uid===uid&&x.i===i);
   if(uid!=null&&!bagRow)return null;
@@ -52,8 +52,10 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   const actual=old?items[old.i].name+(enhancements.has(part)?' +'+rank(old.row?.enhance):''):
    part==='blade'?(player.story?.id==='farm'&&player.story.hoe?'베론의 호미':'빈손'):'기본 복장';
   const changes=[];
-  if(!active&&!player.job){
-   const before=values(worn,slot),after=values([...worn.filter(x=>x!==old),target],slot);
+  const removal=active&&showRemoval;
+  if((!active||removal)&&!player.job){
+   const others=worn.filter(x=>x!==old);
+   const before=values(worn,slot),after=values(removal?others:[...others,target],slot);
    for(const [key,label,unit] of stats){
     const n=diff(after[key],before[key]);
     if(n)changes.push(change(label,n,unit?'%p':''));
@@ -62,13 +64,13 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   const count=bag.filter(x=>x.i===i).length;
   const equipped=active?'현재 착용 중':player.job?'모험가 전용 · 전직 후 착용 불가':
    '실제 착용　'+actual+(old?' · '+summary(values([old],slot)):'');
-  const note=changes.length||active||player.job?'':'교체 시 능력치 변화 없음';
+  const note=changes.length||player.job?'':removal?'해제 시 능력치 변화 없음':active?'':'교체 시 능력치 변화 없음';
   const tag=grade(i)+' · '+items[i].label;
   const value=values([target],slot);
   const stage=level||enhancements.has(part)?'강화 +'+level:
    stats.some(([key])=>value[key])?'옵션 적용':'외형 · 도감용';
   const detail=summary(value),option=window.LeafOptions.describe(target.row?.options);
-  return {title:items[i].name,tag,stage,detail,option,source:source(i),equipped,changes,note,
+  return {title:items[i].name,tag,stage,detail,option,source:source(i),equipped,changes,note,removal,
    meta:'보유 '+count+'개 · 도감 '+(book.has(ids[i])?'등록':'미등록'),
    icon:()=>glyph(i),tier:Math.floor(i/7)};
  }
@@ -92,7 +94,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   if(info.note)block.append(el('span','ll-equal',info.note));
   if(info.changes.length){
    const row=el('div','ll-deltas');
-   row.append(el('span','','교체 시'));
+   row.append(el('span','',info.removal?'해제 시':'교체 시'));
    for(const {trend,text} of info.changes)row.append(el('strong','ll-'+trend,text));
    block.append(row);
   }
