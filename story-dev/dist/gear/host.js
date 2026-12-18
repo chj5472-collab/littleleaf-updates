@@ -10,13 +10,18 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  const valid=()=>!closed&&!player.job&&gear===player.gear;
  function price(kind,counter,itemId){
   if(!valid()||shop!==counter||!shop)return null;
+  if(kind==='misc'){
+   if(typeof LOOT_ITEMS==='undefined'||!Object.hasOwn(LOOT_ITEMS,itemId)||!LOOT_ITEMS[itemId]?.name)return null;
+   const price=LOOT_ITEMS[itemId].price??1;
+   return Number.isSafeInteger(price)&&price>0?price:null;
+  }
   const stock=shop==='camp'?campIds:ids;
   if(kind==='buy'?!stock.includes(itemId):kind!=='sell'||!all.includes(itemId))return null;
   const value=quote({kind,shop,itemId});
   return Number.isSafeInteger(value)&&value>0?value:null;
  }
  function open(at){
-  if(!valid()||shop||!['duncan','camp'].includes(at.target)||!link.interact(at))return false;
+  if(!valid()||shop||!['duncan','camp','veron'].includes(at.target)||!link.interact(at))return false;
   shop=at.target;return true;
  }
  function close(){
@@ -27,7 +32,13 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   if(!valid())return false;
   const {uid}=detail,row=model.bag().find(x=>x.uid===uid);
   let result;
-  if(kind==='buy'||kind==='sell'){
+  if(kind==='misc'){
+   const {itemId,quoted,shop:counter}=detail,amount=price(kind,counter,itemId),n=player.loot?.[itemId];
+   if(!amount||amount!==quoted||!Number.isSafeInteger(n)||n<1||!Number.isSafeInteger(player.coins)||
+      player.coins<0||!Number.isSafeInteger(player.coins+amount))return false;
+   if(n===1)delete player.loot[itemId];else player.loot[itemId]=n-1;
+   player.coins+=amount;result=true;
+  }else if(kind==='buy'||kind==='sell'){
    const itemId=kind==='sell'?row?.itemId:detail.itemId;
    const amount=price(kind,detail.shop,itemId);
    if(amount==null||amount!==detail.quoted)return false;

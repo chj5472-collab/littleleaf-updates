@@ -100,3 +100,5 @@ body.leaf-reading #leaf-receipt,body.ls-playing #leaf-receipt{visibility:hidden}
        (orientation:landscape) and (max-width:1100px) and (max-height:500px){
  #game #quickStack{position:relative;bottom:auto}
 }
+.leaf-key-note{position:absolute;bottom:calc(100% + 88px);right:0;width:max-content;max-width:88vw;padding:8px 12px;border:1px solid #ffd479;border-radius:8px;background:#123527f5;color:#ffefba;font:bold 14px/1.4 system-ui;pointer-events:none;z-index:5}
+@media(orientation:portrait) and (max-width:900px){.leaf-key-note{position:fixed;bottom:23%;right:10px}}

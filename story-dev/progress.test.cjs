@@ -469,3 +469,40 @@ test('quickbar log keeps three newest lines, independent timers and character is
  log.push('pending');c.activeCharacterSlot++;log.sync();
  assert.equal(feed.list.length,0);assert.equal(timers.length,0);
 });
+
+test('first stone lesson kill grants exactly one pair on hit or miss, including after restart',()=>{
+ for(const roll of [0,.99]){
+  const c=game(),s=c.s;
+  c.StoryField.monsterId=()=> 'grass_slime';
+  vm.runInContext('Math.random=()=>'+roll,c);
+  s.jump('stone');s.accept(true);c.p.skills.rock=1;
+  function finish(){
+   const m=c.mobs[0];m.alive=false;s.killed(m,'rock');s.killed(m,'rock');
+   assert.equal(c.p.gear.inventory.length,1);
+   assert.equal(c.p.gear.inventory[0].itemId,'hill_leaf_pants');
+  }
+  finish();c.reload();s.restart();s.accept(true);finish();
+ }
+});
+test('Mia report calls the farmer once and the counter stays available at the village',()=>{
+ const c=game(),s=c.s;let calls=0;
+ c.StoryField.shopAt=()=>null;
+ s.jump('heal');s.accept(true);s.healed();c.p.x=610;
+ c.StoryDialogue={open(q,mode,finish){assert.equal(mode,'report');finish()}};
+ c.LeafGearUI={teachTrade(){calls++;assert(c.p.story.tradeLesson);assert.equal(s.shopAt().target,'veron')}};
+ s.converse();assert.equal(calls,1);assert.equal(s.current().id,'knife');
+ delete c.p.story.tradeLesson;c.reload();assert.equal(s.shopAt(448,574).target,'veron');assert.equal(s.shopAt(610,574),null);
+});
+test('new adventurer begins empty, discovers attacks on learning, and keeps customized keys',()=>{
+ const c=game(),s=c.s;
+ const source=fs.readFileSync(__dirname+'/dist/events/lessons.js','utf8');
+ Object.assign(c,{quickConfig:{slots:['basic']},quickButtons:[],bindings:{talk:'Space',basic:'KeyX',rock:'KeyZ',potion:'KeyH'},
+  controlOnKey:code=>Object.keys(c.bindings).find(x=>c.bindings[x]===code),swapBinding:(id,k)=>c.bindings[id]=k,
+  updateExtraSlots(){},renderExtraSlots(){}});
+ vm.runInContext(source.slice(source.indexOf('window.LeafHotbar=')),c);
+ s.start();assert.equal(c.quickConfig.slots.length,0);assert.equal(c.bindings.talk,'Space');
+ for(const key of ['basic','punch','rock','highJump','potion'])assert.equal(c.bindings[key],null);
+ s.jump('grass');s.accept(true);assert.equal(c.bindings.basic,'KeyX');assert.equal(c.bindings.rock,null);
+ c.bindings.basic='KeyB';c.LeafHotbar.learn('basic');assert.equal(c.bindings.basic,'KeyB');
+ c.LeafHotbar.learn('rock');assert.equal(c.bindings.rock,'KeyZ');
+});

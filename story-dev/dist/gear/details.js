@@ -138,6 +138,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   cell.setAttribute('aria-describedby',tip.id);
   tip.dataset.tier=String(data.tier??0);tip.dataset.pinned=String(pin);
   const line=el('div','ll-tip-top'),title=el('div','ll-tip-caption');
+  cell.readBadge?.();
   if(data.icon)line.append(data.icon());
   title.append(el('strong','ll-tip-name',data.title),el('small','ll-tip-type',[data.tag,data.stage].filter(Boolean).join(' · ')));
   line.append(title);tip.replaceChildren(line);
@@ -152,6 +153,11 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   const hint=[pin?data.help?.replace('더블 클릭으로','두 번 눌러'):data.help,
    pin?'바깥을 눌러 닫기':''].filter(Boolean).join(' · ');
   if(hint)tip.append(el('div','ll-tip-help',hint));
+  if(pin&&cell.manage){
+   const manage=el('button','ll-button','장비 관리');manage.type='button';
+   manage.onclick=e=>{hide();cell.manage(e)};
+   tip.append(manage);
+  }
   host.append(tip);tip.hidden=false;tip.scrollTop=0;
   const pos=place(cell.getBoundingClientRect(),tip.offsetWidth,tip.offsetHeight,window.innerWidth,window.innerHeight);
   tip.style.left=pos.left+'px';tip.style.top=pos.top+'px';

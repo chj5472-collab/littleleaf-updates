@@ -85,3 +85,52 @@
 @media(pointer:coarse){
  #menuBackdrop #inventoryDetails .lb-tools :is(select,button){min-height:36px}
 }
+
+.lb-edit[hidden],.lb-edit[popover]:not(:popover-open){display:none!important}
+.lb-edit[popover]:popover-open{
+ display:grid;position:fixed;inset:auto;margin:0;width:min(226px,91vw);padding:10px;
+ grid-template-columns:1fr;gap:6px;box-shadow:0 5px 16px #1a0f1180,inset 0 0 0 2px #dbb56a;
+ font:700 14px/1.4 "Malgun Gothic",system-ui,sans-serif
+}
+.lb-edit .lb-selected{padding:2px 4px 6px;text-align:center;color:#fff2c6}
+.lb-edit button,.lm-inventory .lb-tools :is(button,select){
+ color:#48290e;background:linear-gradient(#fffbde,#ebc586);border:1px solid #90652c;
+ border-radius:6px;padding:6px;cursor:pointer;font:inherit;min-width:0;text-shadow:none
+}
+.lb-edit button[aria-pressed=true],.lm-inventory .lb-tools button[aria-pressed=true]{background:#26593e;color:#fff4c0}
+.lm-market{margin-top:9px;padding:12px;border-radius:10px;color:#482d16;background:linear-gradient(#fff4ce,#efd49d);font:700 14px/1.45 "Malgun Gothic",system-ui,sans-serif}
+.lm-market .lm-tabs button.ll-button{max-width:132px}
+.lm-wallet{margin-left:auto;background:#fffae2;border:1px solid #bf9458;border-radius:7px;padding:6px 11px;color:#50330b}
+.lm-stock,.lm-grid{display:grid;gap:7px;align-content:start;margin:12px 0 0;padding:5px;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid #b0844d;border-radius:9px;background:#daba85}
+.lm-stock{grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}
+.ll-shop .lm-market button.ll-cell{position:relative;display:grid;justify-items:center;align-items:center;min-width:0;background:linear-gradient(#fff7db,#fffdf5);color:#482d16;border:1px solid #ac8049;box-shadow:inset 0 2px 4px #75461224;text-shadow:none;cursor:pointer;padding:4px;gap:4px}
+.lm-buy .ll-icon{width:min(100%,68px)}
+.lm-price{color:#000;font-size:14px}
+.lm-price[data-short=true]{color:#bb1010}
+.lm-split{display:grid;grid-template-columns:1.45fr 1fr;gap:12px}
+.lm-help{font-size:13px;margin:10px 0}
+.lm-inventory,.lm-drop{min-width:0;border-radius:10px;padding:11px;border:1px solid #b58e55;background:#fff8dd}
+.lm-inventory>strong,.lm-drop>strong{display:block;color:#224d37;margin-bottom:8px;font-size:17px}
+.lm-inventory .lb-tools{display:grid;gap:5px;margin-top:6px;font-size:12px}
+.lm-inventory .lb-quick button{flex:1}
+.lm-inventory .lm-grid{max-height:min(320px,40vh);overflow:auto;gap:4px;min-height:62px}
+.ll-shop .lm-grid .ll-cell{aspect-ratio:1;cursor:grab;touch-action:none;user-select:none}
+.ll-shop .lm-grid .ll-icon{width:100%;pointer-events:none}
+.lm-drop{border:2px dashed #99723d;text-align:center;min-height:184px;background:#f6e5c2}
+.lm-drop.lm-over{background:#e0f7cb;border-color:#26663e;box-shadow:inset 0 0 0 3px #7ab774}
+.lm-sold{padding:6px 0;border-top:1px dotted #aa8951;margin-top:6px;font-size:13px}
+.lm-drop .lb-bulk{margin-top:15px}
+.lm-quote{position:fixed;pointer-events:none;background:#143c2a;color:#fff2ac;padding:7px 11px;border:1px solid #ffdb84;border-radius:7px;z-index:100;box-shadow:0 4px 12px #26170066}
+.lm-grid .lm-misc b{font-size:25px;color:#218e89}
+.lm-grid .lm-misc small,.lm-worn{position:absolute;bottom:1px;right:1px;background:#28513e;color:white;border-radius:4px;padding:0 3px}
+.lm-dragging{opacity:.58}
+@media(max-width:650px){
+ .lm-market{padding:6px}.lm-split{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:5px}
+ .lm-inventory,.lm-drop{padding:5px;font-size:12px}
+ .lm-inventory .lm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lm-inventory .lb-filters{grid-template-columns:1fr}
+ .ll-shop-head{flex-wrap:wrap}.lm-stock{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .lm-market .ll-controls button.ll-button,.lm-wallet{font-size:12px;padding:6px}
+}
+/* The inventory panel is hidden while an NPC dialog owns the tooltip. */ 
+body .ll-shop[open] > #ll-item-tooltip.ll-gear-tip:not([hidden]){display:block}

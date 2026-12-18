@@ -150,6 +150,8 @@ const StoryLedger=(()=>{
   if(!live)return;
   const {gear,link}=live,before=player.coins,n=gear.inventory.length;
   if(!link.defeated(mob,{slot,quest:q.id,scene:q.place,dropLevel:q.lv,kind,source:mob.source,monsterId:mob.monsterId}))return;
+  // Use the first eligible stone kill's normal roll, filling in only a miss.
+  if(q.id==='stone'&&a.count===0&&gear.inventory.length===n)live.model.receive(row.itemId,true);
   if(!training)(a.paidKills??={})[q.id]=a.count+1;
   return {coins:player.coins-before,item:gear.inventory[n]};
  }

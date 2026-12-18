@@ -90,8 +90,11 @@ const Story=(()=>{
   if(shop)maps[ids[storyId]].shop=shop;
  });
  let npcX=null,showNpc=true;
- const shopAt=(x=p.x,y=p.y)=>StoryField.shopAt(MAPS[p.map]?.shop,x,y);
- const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
+ const farmer={scene:'village',target:'veron',name:'베론의 농장 상점',x:448,y:574,rangeX:104,rangeY:20};
+ const shopAt=(x=p.x,y=p.y)=>locations()==='village'&&get()?.history?.heal&&
+  (Math.abs(x-farmer.x)<=farmer.rangeX||get().tradeLesson&&Math.abs(x-480)<=134)&&Math.abs(y-GROUND)<=20?
+  farmer:StoryField.shopAt(MAPS[p.map]?.shop,x,y);
+ const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},hotbar:p.story?.hotbar,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
  function checkGate(){
   const a=get();
   if(a.id!=='gate'||a.status==='done'||p.job||p.level>=10)return;
@@ -109,7 +112,7 @@ const Story=(()=>{
   if(ids[get().place]!==undefined)p.map=ids[get().place];
  }
  let newDream=false;
- function start(){p.story=state(stages[0]);newDream=true;loadMap(StoryPrologue.begin(p.story))}
+ function start(){p.story=state(stages[0]);window.LeafHotbar?.begin();newDream=true;loadMap(StoryPrologue.begin(p.story))}
  function greet(){
   if(!newDream)return;
   newDream=false;
@@ -255,6 +258,8 @@ const Story=(()=>{
   if(!match()||get().status!=='ready')return;
   const q=current();
   if(q.id==='farm')get().hoeIssued=true;
+  if(q.id==='grass')window.LeafHotbar?.learn('basic');
+  if(q.id==='heal')window.LeafHotbar?.learn('potion');
   if(q.id==='knife'){
    if(quiet!==true)return hint('던컨과 대화해 무쇠 단검을 받으세요.');
    const error=StoryLedger.beginKnife(p,activeCharacterSlot);
@@ -299,6 +304,7 @@ const Story=(()=>{
   if(next)p.story={...state(next,a.items),place:locations(),history};
   else {a.status='done';a.history=history}
   if(!force&&next){
+   if(q.id==='heal'&&grant)p.story.tradeLesson=true;
    if(q.id==='farewell'||q.id==='ash')p.story.raidEnd=q.id;
    if(q.id==='flower'||q.id==='rage')p.story.actorCue=next.id;
    if(q.id==='alarm')Object.assign(p.story,{actorCue:'leave',actorFrom:from});
@@ -315,7 +321,7 @@ const Story=(()=>{
   // Only the opening tutorial may repair a missing pre-Leon milestone.
   if(q.lv<5&&next&&p.level<next.lv){p.level=next.lv;p.xp=0;p.hp=maxHP();p.mp=maxMP()}
   save();hud();
-  if(grant){if(!['flower','alarm','farewell','ash','rage'].includes(q.id))StoryRewards.show(q,grant)}
+  if(grant){if(!['heal','flower','alarm','farewell','ash','rage'].includes(q.id))StoryRewards.show(q,grant)}
   else hint(force?'강제 완료 · 보상 없음':'이미 받은 보상입니다.')
  }
  function restart(){
@@ -492,6 +498,8 @@ const Story=(()=>{
   return goals[q.id]||q.goal||q.title;
  }
  function brief(q,mode){
+  if(q.id==='veronTrade')return '장비 우클릭 · 판매 칸에 끌어 놓기';
+  if(q.id==='grass'&&mode==='offer')return '기본 공격 '+(bindings.basic?control('basic'):'X')+' · 퀵슬롯 확인 · 풀방울 5마리';
   if(mode==='guide')return instruction();
   if(q.id==='try'&&mode==='offer')return '1~4 직업 변경 · X 기본 공격 · A/S 기술 · Enter 마치기';
   if(!['offer','report'].includes(mode)||(!q.total&&q.id!=='meal')||(q.id==='flower'&&mode==='report'))return '';
@@ -553,6 +561,7 @@ const Story=(()=>{
     if(a.status!=='active')return;
     if(q.total===0)complete();else if(!a.actorCue)hint(instruction())
    }else if(mode==='report')complete();
+   if(q.id==='heal'&&mode==='report'&&p.story.tradeLesson)window.LeafGearUI?.teachTrade?.();
    if(p.story?.raidEnd)StoryRaid.tick();
    if(p.story?.actorCue)StoryActors.tick();
   },mode==='guide'?npcHelp(q,a):instruction())
@@ -659,6 +668,10 @@ const Story=(()=>{
     ctx.beginPath();ctx.moveTo(-18,6);ctx.lineTo(7,-3);ctx.stroke();ctx.restore()
    }
   }
+  if(place==='village'&&get()?.history?.heal){
+   StoryActors.sprite('베론',farmer.x,p.x<farmer.x?-1:1);
+   text(ctx,'베론 · 상점',farmer.x,GROUND-146,16,'#ffefb1');
+  }
   if(StoryActors.draw()){
    // The moving actor replaces the standing quest sprite for this shot.
   }else if(marker()!=null&&soloLabel()){
@@ -733,7 +746,13 @@ const Story=(()=>{
   p.story={...state(q),knifeUid:get()?.knifeUid,history:get()?.history??{}};p.level=q.lv;p.xp=0;
   
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
-  restoreCharacterQuickbar();loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
+  restoreCharacterQuickbar();
+  if(p.story.hotbar){
+   if(stages.indexOf(q)>stages.findIndex(x=>x.id==='grass'))window.LeafHotbar?.learn('basic');
+   if(p.skills.rock)window.LeafHotbar?.learn('rock');
+   if(q.lv>=3)window.LeafHotbar?.learn('potion');
+  }
+  loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
  return {flowerPath,drawField,collectField,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,

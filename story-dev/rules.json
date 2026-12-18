@@ -1,4 +1,5 @@
 [
+  ["game.js","if(p.skills[id]===1)learnedQuickSkill(id);","if(p.skills[id]===1){learnedQuickSkill(id);window.LeafHotbar?.learn(id);}"],
   ["game.js","leafSound.play('adventurerSwordSwing')","leafSound.play(Story.here()&&window.LeafFieldPreview?.bareHands()?'adventurerPunch':'adventurerSwordSwing')"],
   ["game.js","kind==='punch'?'adventurerPunchHit'","(kind==='punch'||(kind==='basic'&&!p.job&&Story.here()&&window.LeafFieldPreview?.bareHands()))?'adventurerPunchHit'"],
   ["game.js","collectDrops(dt);cam=","collectDrops(dt);Story.collectField(dt);cam="],
@@ -270,7 +271,7 @@
   [
     "game.js",
     "  draw(); Story.debug();",
-    "  StoryPrologue.tick(); StoryRaid.tick(); StoryActors.tick(); StoryCrystal.aftermath(); draw(); StoryRaid.draw(); Story.debug(); if(StoryTrial.active())StoryTrial.frame();else StoryTutorial.frame();"
+    "  window.LeafHotbar?.show(); StoryPrologue.tick(); StoryRaid.tick(); StoryActors.tick(); StoryCrystal.aftermath(); draw(); StoryRaid.draw(); Story.debug(); if(StoryTrial.active())StoryTrial.frame();else StoryTutorial.frame();"
   ],
   [
     "game.js",
@@ -360,7 +361,7 @@
   [
     "index.html",
     "<script src=\"lab.js\"></script>",
-    "<link rel=\"stylesheet\" href=\"gear/theme.css\"><script src=\"gear/prologue-data.js\"></script><script src=\"gear/prologue.js\"></script><script src=\"gear/story-outfit.js\"></script><script src=\"gear/field-kit.js\"></script><script src=\"gear/entry.js\"></script><script src=\"gear/host.js\"></script><link rel=\"stylesheet\" href=\"gear/forge.css\"><script src=\"gear/forge.js\"></script><script src=\"gear/forge-art.js\"></script><script src=\"gear/forge-ui.js\"></script><link rel=\"stylesheet\" href=\"gear/details.css\"><script src=\"gear/options.js\"></script><script src=\"gear/options-ui.js\"></script><script src=\"gear/details.js\"></script><link rel=\"stylesheet\" href=\"gear/bag.css\"><script src=\"gear/bag.js\"></script><link rel=\"stylesheet\" href=\"gear/options.css\"><script src=\"gear/live.js\"></script><script src=\"lab.js\"></script>"
+    "<link rel=\"stylesheet\" href=\"gear/theme.css\"><script src=\"gear/prologue-data.js\"></script><script src=\"gear/prologue.js\"></script><script src=\"gear/story-outfit.js\"></script><script src=\"gear/field-kit.js\"></script><script src=\"gear/entry.js\"></script><script src=\"gear/host.js\"></script><link rel=\"stylesheet\" href=\"gear/forge.css\"><script src=\"gear/forge.js\"></script><script src=\"gear/forge-art.js\"></script><script src=\"gear/forge-ui.js\"></script><link rel=\"stylesheet\" href=\"gear/details.css\"><script src=\"gear/options.js\"></script><script src=\"gear/options-ui.js\"></script><script src=\"gear/details.js\"></script><link rel=\"stylesheet\" href=\"gear/bag.css\"><script src=\"gear/bag.js\"></script><link rel=\"stylesheet\" href=\"gear/options.css\"><script src=\"gear/market.js\"></script><script src=\"gear/live.js\"></script><script src=\"lab.js\"></script>"
   ],
   [
     "game.js",

@@ -7,7 +7,7 @@ const gear=name=>read('dist/gear/'+name+'.js');
 class Node {
  constructor(tag){
   this.tag=tag;this.children=[];this.className='';this.style={};this.dataset={};
-  this.classList={add:name=>this.className+=' '+name,toggle:(name,on)=>{if(on)this.classList.add(name)}};
+  this.classList={remove:name=>this.className=this.className.split(' ').filter(x=>x!==name).join(' '),add:name=>this.className+=' '+name,toggle:(name,on)=>{if(on)this.classList.add(name)}};
  }
  append(...nodes){for(const n of nodes){n.parentNode=this;this.children.push(n)}}
  prepend(n){n.parentNode=this;this.children.unshift(n)}
@@ -31,6 +31,9 @@ class Node {
  get offsetHeight(){return 210}
  getContext(){return {clearRect(){},drawImage(){},fillRect(){},createRadialGradient(){return {addColorStop(){}}}}}
  focus(){}
+ contains(node){return this===node||this.all().includes(node)}
+ addEventListener(type,fn){this['listen'+type]=fn}
+ setPointerCapture(){}
  get isConnected(){return this.tag==='body'||!!this.parentNode?.isConnected}
  remove(){const a=this.parentNode.children;a.splice(a.indexOf(this),1);this.parentNode=null}
  close(){this.open=false}
@@ -54,7 +57,7 @@ function setup(integrated=false){
  const footer=new Node('footer');footer.className='inventory-footer';
  $('inventoryPanel').append(footer);
  const no=()=>false,noop=()=>{};
- const c=vm.createContext({$,document:{body,getElementById:$,createElement:t=>new Node(t),
+ const c=vm.createContext({$,document:{body,addEventListener:noop,removeEventListener:noop,getElementById:$,createElement:t=>new Node(t),
    querySelectorAll:sel=>body.querySelectorAll(sel)},addEventListener:(e,fn)=>keys[e]=fn,AbortController,atob,Path2D:class{},
    innerWidth:1280,innerHeight:720,started:true,menuOpen:null,characterTab:'Equipment',inventoryTab:'장비',activeCharacterSlot:0,
    custom:{name:'잎새',gender:'female'},p:{level:5,job:null,coins:123,x:922,y:574,story:{},equipment:{},loot:{}},
@@ -682,9 +685,10 @@ test('NEW starts after migration, covers purchases and collected drops, and only
  c.menuOpen=null;c.ACTIONS.talk();click(dialog,'구매');dialog.querySelectorAll('.ll-cell')[1].onclick();
  click(dialog,'판매 +0 · 2 코인');click(dialog,'닫기');
  c.menuOpen='inventory';c.refreshInventory();assert.equal(bag.querySelectorAll('.lb-new').length,3);
- click(bag,'NEW');selectBag(bag,'part','0');click(bag,'NEW 확인');
- assert.equal(bagCells(bag).length,0);click(bag,'전체');assert.equal(bag.querySelectorAll('.lb-new').length,2);
- click(bag,'NEW 확인');assert(!bag.querySelector('.lb-new'));
+ assert(!bag.all().some(b=>b.textContent==='NEW 확인'||b.tag==='button'&&b.textContent==='NEW'));
+ selectBag(bag,'part','0');bagCells(bag)[0].onmouseenter();
+ assert.equal(bag.querySelectorAll('.lb-new').length,0);click(bag,'전체');assert.equal(bag.querySelectorAll('.lb-new').length,2);
+ for(const cell of bagCells(bag))cell.onmouseenter();assert(!bag.querySelector('.lb-new'));
  const again=setup(true);bagStorage(again.c,store);again.c.p=JSON.parse(c.saved);again.c.menuOpen='inventory';again.c.refreshInventory();
  assert(!again.bag.querySelector('.lb-new'));
 });
@@ -847,4 +851,32 @@ test('explicit ledger opt-in rolls a purchase and debits only on draw, preservin
  run('Math.random=()=>.99');dialog.querySelector('.lo-draw').onclick();const stale=dialog.querySelector('.lo-take');
  click(dialog,'닫기');stale.onclick();assert.equal(item.options[0].attackPct,1);
  assert.equal(c.p.coins,103);assert.equal(changes.length,4);
+});
+
+test('Veron opens a real tutorial counter, quotes before release and sells only inside the target',()=>{
+ const {c,dialog,run,click}=setup(true);
+ run(gear('market'));
+ c.Story.shopAt=()=>({target:'veron',scene:'village',name:'베론'});
+ c.p.story.tradeLesson=true;
+ c.StoryDialogue.open=(q,mode,done)=>{assert.equal(q.id,'veronTrade');done()};
+ c.p.loot={gem:2};c.LOOT_ITEMS={gem:{name:'보석',price:8}};
+ const m=c.LeafEquipment.create({player:c.p,slot:0});m.receive('hill_leaf_pants');
+ c.ACTIONS.talk();assert(dialog.open);
+ function drag(amount,cancel){
+  const cell=dialog.querySelector('.lm-grid').querySelector('button');
+  const evt={isPrimary:true,pointerId:1,button:0,clientX:100,clientY:100};
+  const before=c.p.coins;
+  c.document.elementFromPoint=()=>dialog.querySelector('.lm-drop');
+  cell.listenpointerdown(evt);evt.clientX=570;cell.listenpointermove(evt);
+  assert(dialog.querySelector('.lm-quote').textContent.includes('판매가 '+amount+' 코인'));
+  assert.equal(c.p.coins,before);
+  if(cancel)c.document.elementFromPoint=()=>cell;
+  cell.listenpointerup(evt);cell.listenpointerup(evt);
+  assert.equal(c.p.coins,before+(cancel?0:amount));
+ }
+ drag(3,true);assert.equal(c.p.gear.inventory.length,1);
+ drag(3,false);assert.equal(c.p.gear.inventory.length,0);
+ click(dialog,'기타');drag(8,false);assert.equal(JSON.parse(c.saved).loot.gem,1);
+ click(dialog,'구매');assert.equal(dialog.querySelectorAll('.lm-buy').length,7);
+ click(dialog,'닫기');assert(!c.p.story.tradeLesson);assert(!c.Story.paused);
 });

@@ -353,7 +353,8 @@ window.LeafGearUI=(()=>{
      host?()=>request(host,worn?'unequip':'equip',{uid}):null;
     const cell=add(glyph(i),name,worn,use,null,'',()=>{
      const data=info.gear(p,record.slot,i,uid);
-     if(data&&badges)data.meta+=' · '+badges;
+     const marks=badges.split(' · ').filter(x=>x&&x!=='신규');
+     if(data&&marks.length)data.meta+=' · '+marks.join(' · ');
      return data;
     },()=>{if(active())managed.choose(row)});
     const badges=managed.decorate(cell,row);
@@ -547,7 +548,8 @@ window.LeafGearUI=(()=>{
   if(!started||menuOpen||p.job||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
-  if(!s||!((s.scene==='village'&&s.target==='duncan')||(s.scene==='camp'&&s.target==='camp')))return null;
+  if(!s||!((s.scene==='village'&&['duncan','veron'].includes(s.target))||(s.scene==='camp'&&s.target==='camp')))return null;
+  if(s.target==='veron'&&p.story?.tradeLesson)return s;
   // A moved speaker or a collection target keeps priority over the counter.
   const point=Story.target(),npc=Story.marker();
   if((point&&Math.abs(p.x-point[0])<95&&Math.abs(p.y-point[1])<64)||
@@ -570,20 +572,36 @@ window.LeafGearUI=(()=>{
   Story.paused=session.paused;clearHeldInputs();
   document.getElementById('world')?.focus({preventScroll:true});
   session.host?.close?.();
+  if(session.lesson&&same(session)){delete p.story.tradeLesson;save();hud()}
  }
- function openShop(){
+ function teachTrade(){
+  if(!p.story?.tradeLesson||available()?.target!=='veron')return false;
+  const a=p.story;
+  StoryDialogue.open({id:'veronTrade',npc:'베론',title:'베론의 장비 수업'},'offer',()=>{
+   if(a===p.story)openShop(true);
+  });
+  return true;
+ }
+ function openShop(lesson=false){
   const at=available();
   if(!at||store)return false;
+  if(at.target==='veron'&&p.story?.tradeLesson&&lesson!==true)return teachTrade();
   const host=bound(true);
   if(host?.open&&!host.open(at))return false;
-  store={...owner(),paused:Story.paused,host};
+  store={...owner(),paused:Story.paused,host,lesson:lesson===true,
+   page:at.target==='veron'?'판매':'구매',bagTab:'장비'};
   try{
    prompt.hidden=true;Story.paused=true;clearHeldInputs();
    label.textContent=at.name+(host?'':' · 외형 시험');
    const visit=store;
    redraw=()=>{
     if(visit!==store||visit.forge)return;
-    hideTip();body.replaceChildren();browse(at.target,body);
+    hideTip();body.replaceChildren();
+    if(window.LeafMarket&&host){
+     const ownGear=p.gear;
+     window.LeafMarket({root:body,visit,shop:at.target,host,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,redraw,
+      current:()=>visit===store&&same(visit)&&p.gear===ownGear&&started&&!p.job&&!visit.forge&&Story.shopAt()?.target===at.target});
+    }else browse(at.target,body);
    };
    bar.replaceChildren(label);
    if(at.target==='duncan'&&host?.forge){
@@ -611,7 +629,9 @@ window.LeafGearUI=(()=>{
     bar.append(toggle,options);
    }
    bar.append(exit);
-   redraw();dialog.showModal();return true;
+   redraw();dialog.showModal();
+
+   return true;
   }catch(e){closeShop();throw e}
  }
  dialog.oncancel=e=>{e.preventDefault();closeShop()};
@@ -632,5 +652,5 @@ window.LeafGearUI=(()=>{
   const title=(keyName(bindings.talk)||'대화')+'　'+s.name;
   if(prompt.textContent!==title)prompt.textContent=title;
  }
- return Object.freeze({near,openShop,bind,cancel,refresh:report});
+ return Object.freeze({near,openShop,teachTrade,bind,cancel,refresh:report});
 })();

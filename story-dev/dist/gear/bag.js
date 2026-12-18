@@ -103,7 +103,7 @@ window.LeafBag=(()=>{
   select('장비 등급','tier',[['','전체 등급'],...grades.map((name,i)=>[String(i),name])]);
   select('정렬 방식','sort',sorts.map(name=>[name,name]));
   const quick=el('div','lb-quick');
-  for(const [value,label] of [['all','전체'],['star','★ 즐겨찾기'],['lock','잠금'],['fresh','NEW'],['option','옵션']]){
+  for(const [value,label] of [['all','전체'],['star','★ 즐겨찾기'],['lock','잠금'],['option','옵션']]){
    const button=btn(label,()=>{
     if(!active())return;
     if(value==='all')Object.assign(view,defaults);
@@ -112,23 +112,39 @@ window.LeafBag=(()=>{
    },'lb-tab');
    pressed(button,value==='all'?!filtered:view.filter===value);quick.append(button);
   }
-  const fresh=rows.filter(r=>r.fresh);
-  if(fresh.length){
-   const ack=btn('NEW 확인',()=>{
-    if(!active())return;
-    for(const row of fresh)view.seen.add(row.k);
-    persist(view);refresh(false);
-   },'lb-ack');
-   ack.setAttribute('aria-label','현재 보이는 새 장비 '+fresh.length+'개 확인');quick.append(ack);
-  }
   const summary=el('div','lb-count');
-  summary.append(el('span','',filtered?'표시 '+rows.length+'개':'아이콘 선택 후 관리'),
+  summary.append(el('span','',filtered?'표시 '+rows.length+'개':'우클릭 · 장비 관리'),
    el('strong','','가방 '+bag.length+' / '+capacity));
   const edit=el('div','lb-edit'),name=el('strong','lb-selected'),option=el('div','lo-selected');
   name.setAttribute('aria-live','polite');
+  edit.setAttribute('popover','manual');edit.hidden=true;
+  function dismiss(){
+   edit.hidePopover?.();edit.hidden=true;
+   document.removeEventListener('pointerdown',outside,true);
+   document.removeEventListener('keydown',escape,true);
+  }
+  edit.ontoggle=()=>{if(!edit.matches(':popover-open')&&!edit.hidden)dismiss()};
+  function outside(e){if(!edit.contains(e.target))dismiss()}
+  function escape(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dismiss()}}
+  function context(cell,row,e){
+   e.preventDefault();e.stopPropagation();
+   if(!active())return;
+   choose(row);
+   cell.onmouseleave?.();
+   edit.hidden=false;
+   document.addEventListener('pointerdown',outside,true);
+   document.addEventListener('keydown',escape,true);
+   if(edit.showPopover&&!edit.matches(':popover-open'))edit.showPopover();
+   const rect=cell.getBoundingClientRect();
+   const x=e.clientX||rect.right,y=e.clientY||rect.top;
+   edit.style.left=Math.max(5,Math.min(x,innerWidth-edit.offsetWidth-8))+'px';
+   edit.style.top=Math.max(5,Math.min(y,innerHeight-edit.offsetHeight-8))+'px';
+   favorite.focus({preventScroll:true});
+  }
   let current=rows.find(r=>r.uid===view.selected)||rows.find(r=>r.uid===objective)||rows[0];
   function toggle(field){
    if(!active()||!current||!tiles.get(current.uid)?.isConnected)return;
+   dismiss();
    const group=view[field];
    if(group.has(current.k))group.delete(current.k);else group.add(current.k);
    view.selected=current.uid;
@@ -155,16 +171,31 @@ window.LeafBag=(()=>{
   }
   header.append(filters,quick,summary);
   if(current){
-   choose(current);edit.append(name,favorite,lock);header.append(edit,option);
+   choose(current);edit.append(name,option,favorite,lock);header.append(edit);
   }else header.append(el('small','lb-empty','조건에 맞는 장비가 없어요. 전체를 눌러 다시 보세요.'));
   if(!view.local)header.append(el('small','lb-warning','이 기기에서 설정을 저장할 수 없어 현재 실행 중에만 표시가 유지돼요.'));
   list.append(header);
   function decorate(cell,row){
+   cell.oncontextmenu=e=>{if(!e.pointerType||e.pointerType==='mouse')context(cell,row,e);else e.preventDefault()};
+   cell.manage=e=>context(cell,row,e);
+   const keydown=cell.onkeydown;
+   cell.onkeydown=e=>{
+    if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10')return context(cell,row,e);
+    keydown?.(e);
+   };
    tiles.set(row.uid,cell);cell.dataset.selected=String(current===row);
    const badges=[],icon=cell.querySelector('.ll-icon');
    if(row.star){icon.append(el('span','lb-fav','★'));badges.push('즐겨찾기')}
    if(row.lock){icon.append(el('i','lb-padlock'));badges.push('판매 잠금')}
-   if(row.fresh){icon.append(el('span','lb-new','NEW'));badges.push('신규')}
+   if(row.fresh){
+    icon.append(el('span','lb-new','NEW'));badges.push('신규');
+    cell.readBadge=()=>{
+     if(!active()||!row.fresh)return;
+     row.fresh=false;view.seen.add(row.k);persist(view);
+     icon.querySelector('.lb-new')?.remove();
+     cell.setAttribute('aria-label',(cell.getAttribute('aria-label')||'').replace(' · 신규',''));
+    };
+   }
    if(row.option?.rank){
     cell.dataset.rank=String(row.option.rank);
     const mark=el('span','lo-gem','◆');mark.setAttribute('aria-hidden','true');icon.append(mark);

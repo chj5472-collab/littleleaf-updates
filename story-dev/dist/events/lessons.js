@@ -112,3 +112,42 @@
   }
  };
 })();
+
+// New adventurers unlock combat keys as they learn them. Keep movement, talk,
+// menus and every existing character's assignments intact.
+window.LeafHotbar=(()=>{
+ const defaults={basic:'KeyX',rock:'KeyZ',punch:'KeyC',highJump:'KeyV',potion:'KeyH'};
+ const names={basic:'기본 공격',rock:'돌 던지기',punch:'정권지르기',highJump:'하이점프',potion:'물약'};
+ let notice;
+ function begin(){
+  p.directKeys=true;p.story.hotbar={};
+  quickConfig.slots=[];
+  for(const id in defaults)bindings[id]=null;
+  renderExtraSlots();
+ }
+ function learn(id){
+  if(!p.story||p.job||!Object.hasOwn(defaults,id)||p.story.hotbar?.[id])return;
+  if(!p.story.hotbar){notice={player:p,id};return}
+  const codes=quickButtons.map(b=>b.dataset.code);
+  const free=k=>!controlOnKey(k);
+  if(!bindings[id]){
+   const code=[defaults[id],...codes].find(free);
+   if(code)swapBinding(id,code);
+  }
+  p.story.hotbar[id]=true;
+  notice={player:p,id};updateExtraSlots();
+ }
+ function show(){
+  if(!notice||menuOpen||Story.paused||window.leafLoading||!started)return;
+  const {player,id}=notice;notice=null;
+  if(player!==p)return;
+  const tile=quickButtons.find(b=>controlOnKey(b.dataset.code)===id),code=tile?.dataset.code||bindings[id];
+  const line=document.createElement('div');line.className='leaf-key-note';
+  line.textContent=names[id]+' · '+(code?keyName(code)+' 키로 사용':'스킬창에서 키 지정')+
+    (tile?' · 퀵슬롯에 등록됨':' · 스킬창에서 키 변경');
+  $('quickStack').append(line);
+  tile?.animate([{outline:'3px solid #ffdc69'},{outline:'3px solid transparent'}],{duration:850,iterations:5});
+  setTimeout(()=>line.remove(),4800);
+ }
+ return {begin,learn,show};
+})();
