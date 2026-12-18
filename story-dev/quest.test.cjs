@@ -20,7 +20,14 @@ test('quest XP reaches each milestone and receipts survive a save round trip',()
  for(const q of s.stages){
   assert.ok(p.level>=q.lv);assert.equal(p.story.id,q.id);
   p.map=s.ids[q.place];p.story.status='active';p.story.count=q.total;
-  const rate={patrol:2,drill:4,hunt:4,watch:4,test:4}[q.id];
+  if(q.id==='test'){
+   p.story.count=0;s.arrive();
+   for(let i=0;i<79;i++){
+    const m=world.mobs[0];m.alive=false;s.killed(m,'basic');
+   }
+   assert.equal(p.level,10);assert.equal(p.story.count,1);
+  }
+  const rate={patrol:2,drill:4,hunt:4,watch:4}[q.id];
   if(rate)world.gainXP(rate*q.total);
   const before=p.level;
   s.complete();coins+=5*q.lv;
@@ -35,7 +42,7 @@ test('quest XP reaches each milestone and receipts survive a save round trip',()
     assert(++extra<200);
     const m=world.mobs[0];m.alive=false;s.killed(m,'basic');
    }
-   assert.equal(extra,[16,13,11,10,9][q.lv-5]);
+   assert.equal(extra,[16,13,11,10][q.lv-5]);
   }
   assert.equal(p.coins,coins);
   p.story=JSON.parse(JSON.stringify(p.story));

@@ -176,7 +176,9 @@ const StoryLedger=(()=>{
  }
  function defeat(player,slot,mob,q,kind){
   const a=player.story;
-  const training=a.status==='training'&&a.id===q.id&&a.afterTraining&&a.history?.[q.id]&&a.count===q.total;
+  const training=a.id===q.id&&(
+   (a.status==='training'&&a.afterTraining&&a.history?.[q.id]&&a.count===q.total)||
+   (q.id==='test'&&a.status==='active'&&player.level<10&&!a.history?.test));
   if(player.job||mob.alive!==false||mob.source!=='story'||!mob.monsterId||
      (!training&&(a.history?.[q.id]||a.count>=q.total||a.count<(a.paidKills?.[q.id]??0))))return;
   const row=drops.find(r=>r.quest===q.id&&r.scene===q.place&&r.dropLevel===q.lv&&

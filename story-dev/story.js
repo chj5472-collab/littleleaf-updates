@@ -66,7 +66,7 @@ const Story=(()=>{
  ['paths','camp',8,'세상에는 수많은 길이 있다','레온','전사, 마법사, 궁수, 격투가… 벚꽃 포탈 너머에도 다른 길이 있지.'],
  ['try','trial',8,'너에게 어울리는 길','레온','어느 길이 네게 맞을지 천천히 생각해 봐라.'],
  ['watch','mushroom',8,'야영지로 이어지는 길','레온','버섯방울 60마리를 잡고 야영지로 가는 길을 지켜 다오.','처치',60],
- ['test','crystal',9,'마지막 시험','레온','수정방울 70마리를 잡고 동굴 안으로 들어가자.','처치',70],
+ ['test','crystal',9,'마지막 시험','레온','수정방울을 상대하며 실력을 더 쌓고 돌아오렴.','레벨',1],
  ['boss','cave',9,'타락한 수정방울','레온','저 기운… 검은 잎새다. 녀석을 쓰러뜨려라!','처치',1],
  ['gate','camp',10,'새로운 시작','레온','이제 전직할 수 있다. 포탈 앞에서 갈림길로 가거라. 언젠가 다시 지키고 싶은 것이 생길 테니까.']
  ].map(([id,place,lv,title,npc,line,goal='',total=0])=>({id,place,lv,title,npc,line,goal,total}));
@@ -170,7 +170,17 @@ const Story=(()=>{
   if(!current())p.story=state(stages[0]);
   const a=get();
   // Keep the report available for old saves that had already met the old target.
-  if(a.status==='active'&&!a.leonVersion&&((a.id==='hunt'&&a.count===15)||(a.id==='test'&&a.count===3)))a.count=current().total;
+  if(a.status==='active'&&!a.leonVersion&&a.id==='hunt'&&a.count===15)a.count=current().total;
+  if(a.id==='test'){
+   // Legacy saves stored kills in count. Keep the XP receipt independent of the level goal.
+   if(a.status==='active'){
+    if(!a.levelGoal){
+     const kills=!a.leonVersion&&a.count===3?70:a.count;
+     (a.xpKills??={}).test=Math.max(a.xpKills.test||0,kills||0);
+    }
+    a.levelGoal=true;a.count=Number(p.level>=10);
+   }else if(a.status==='training')a.count=1;
+  }
   a.leonVersion=1;checkGate();
   if(ids[get().place]!==undefined)p.map=ids[get().place];
  }
@@ -264,10 +274,12 @@ const Story=(()=>{
   if(boss)m.storyBoss=true;
   mobs.push(m)
  }
- function trainingHint(){
-  const q=current(),need=xpToNextLevel(p.level),xp=p.xp||0;
-  const left=Math.max(0,Math.ceil((need-xp)/trainingXP[q.id]));
-  return 'Lv.'+(q.lv+1)+'까지 '+left+'마리 · '+xp+' / '+need+' EXP';
+ function trainingHint(){return (current().lv+1)+'레벨 달성하기'}
+ function syncLevelGoal(){
+  const a=get();
+  a.count=Number(p.level>=10);
+  if(a.count)mobs=mobs.filter(m=>!m.storyMob);
+  return !!a.count;
  }
  function finishTraining(){
   const a=get(),q=current();
@@ -292,6 +304,10 @@ const Story=(()=>{
    return;
   }
   if(a.status!=='active')return;
+  if(q.id==='test'){
+   if(!syncLevelGoal())for(let i=0;i<population(q.id);i++)summon(725+i*207,false,'story');
+   return;
+  }
   if(['처치','돌'].includes(q.goal)){
    for(let i=0;i<Math.min(population(q.id),q.total-a.count);i++)summon(725+i*207,q.id==='boss','story');
   }
@@ -329,6 +345,7 @@ const Story=(()=>{
    const error=StoryLedger.beginComparison(p,activeCharacterSlot);
    if(error)return hint(error);
   }
+  if(q.id==='test')get().levelGoal=true;
   if(q.id==='farm')get().hoeIssued=true;
   if(q.id==='grass')window.LeafHotbar?.learn('basic');
   if(q.id==='heal')window.LeafHotbar?.learn('potion');
@@ -347,7 +364,7 @@ const Story=(()=>{
  function reward(q=current()){
   if(!q)return null;
   if(q.lv>=5){
-   const xp=trainingXP[q.id]?Math.round(xpToNextLevel(q.lv)*.30):
+   const xp=q.id==='test'?0:trainingXP[q.id]?Math.round(xpToNextLevel(q.lv)*.30):
     q.id==='rage'?Math.floor(xpToNextLevel(5)/3):0;
    return {xp,coins:5*q.lv,item:null};
   }
@@ -359,6 +376,7 @@ const Story=(()=>{
  function complete(force=false){
   const a=get(),q=current();
   if(!match()||!q||a.status==='done'||(!force&&(a.status!=='active'||a.count<q.total)))return;
+  if(!force&&q.id==='test'&&p.level<10)return;
   const history=a.history??{},next=stages[stages.indexOf(q)+1];
   const grant=!force&&!history[q.id]?reward(q):null;
   if(grant)history[q.id]={xp:grant.xp,coins:grant.coins};
@@ -401,6 +419,7 @@ const Story=(()=>{
   if(!q||p.job||a.status==='done'||a.status==='training')return;
   const yard=!!a.prologue&&q.id==='dream';
   p.story={...state(q,a.items),knifeUid:a.knifeUid,history:a.history??{},loss:!!a.loss};
+  if(q.id==='test'&&a.crystalBonus)p.story.crystalBonus=true;
   loadMap(yard?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
  function lesson(){
@@ -433,7 +452,7 @@ const Story=(()=>{
  }
  function target(){
   let a=get(),q=current();
-  if(!match()||a.status!=='active'||a.count>=q.total||lesson()||['처치','돌','물약'].includes(q.goal))return null;
+  if(!match()||a.status!=='active'||a.count>=q.total||lesson()||['처치','돌','물약','레벨'].includes(q.goal))return null;
   if(q.id==='flower')return flowerPath[closestBloom(a)]?.slice()??null;
   return ['깃발','열매'].includes(q.goal)?[758,457]:[690+a.count*177,GROUND]
  }
@@ -542,6 +561,21 @@ const Story=(()=>{
    return;
   }
   if(a.status!=='active'||(rate&&m.alive!==false))return;
+  if(q.id==='test'){
+   if(a.history?.test||syncLevelGoal())return;
+   mobs=mobs.filter(x=>x!==m);
+   const loot=StoryLedger.defeat(p,activeCharacterSlot,m,q,kind);
+   const kills=a.xpKills??={};
+   kills.test=(kills.test||0)+1;
+   // Preserve the old 30% training reward without a second report or a kill gate.
+   let xp=rate;
+   if(kills.test>=70&&!a.crystalBonus){
+    a.crystalBonus=true;xp+=Math.round(xpToNextLevel(q.lv)*.30);
+   }
+   announceXP(xp);scatter(m,loot);gainXP(xp);
+   if(!syncLevelGoal())summon(p.x<WORLD/2?WORLD-300:640,false,'story');
+   save();hud();return;
+  }
   if(q.id==='boss'&&m.storyBoss&&m.source==='story'&&get().count===0)get().crystalX=m.x;
   if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'&&p.skills.rock)){
    const loot=StoryLedger.defeat(p,activeCharacterSlot,m,q,kind);
@@ -572,6 +606,7 @@ const Story=(()=>{
   flower:'하얀 별꽃 모으기',ash:'검은 잎 살피기',rage:'풀방울 처치',stat:'체력과 공격력 확인',
   gear:'더 강한 무기 착용',skill:'돌 던지기로 풀방울 처치',avoid:'발판 위 깃발 확인',boss:'타락한 수정방울 처치'};
  function objective(q=current()){
+  if(q.id==='test')return '10레벨 달성하기';
   if(trainingXP[q.id])return (q.place==='mushroom'?'버섯방울':q.place==='crystal'?'수정방울':'풀방울')+' 처치';
   return goals[q.id]||q.goal||q.title;
  }
@@ -579,6 +614,7 @@ const Story=(()=>{
   if(q.id==='veronTrade')return '장비 우클릭 · 판매 칸에 끌어 놓기';
   if(q.id==='grass'&&mode==='offer')return '기본 공격 '+(bindings.basic?control('basic'):'X')+' · 퀵슬롯 확인 · 풀방울 5마리';
   if(mode==='guide')return instruction();
+  if(q.id==='test'&&mode==='offer')return objective(q);
   if(q.id==='try'&&mode==='offer')return '1~4 직업 변경 · X 기본 공격 · A/S 기술 · Enter 마치기';
   if(!['offer','report'].includes(mode)||(!q.total&&q.id!=='meal')||(q.id==='flower'&&mode==='report'))return '';
   if(['ash','rage'].includes(q.id))return '';
@@ -588,10 +624,8 @@ const Story=(()=>{
  }
  function npcHelp(q,a){
   const left=q.total-a.count;
-  if(a.status==='training'){
-   const n=Math.max(0,Math.ceil((xpToNextLevel(p.level)-(p.xp||0))/trainingXP[q.id]));
-   return '이곳에서 '+n+'마리만 더 상대해 보렴.\n그땐 다시 보고하지 않아도 된다.';
-  }
+  if(a.status==='training')return '이곳에서 조금 더 수련하렴.\n준비가 되면 바로 길을 떠나도 좋다.';
+  if(q.id==='test')return '수정방울이 튀어 오를 때 발밑을 잘 보렴.\n움직임이 눈에 익으면 내게 돌아오거라.';
   if(trainingXP[q.id])return '이제 '+left+'마리 남았구나. 검을 써도, 돌을 던져도 좋아.\n다 잡고 나면 내게 돌아오렴.';
   if(q.id==='farm')return !a.hoe?'가방 안을 잘 보렴. 짧은 나무 손잡이가 달린 게 호미란다.':
    '당근이 '+left+'뿌리 더 필요하단다.\n잎이 나온 곳 옆에 호미를 넣고 살살 들어 올리렴.';
@@ -663,6 +697,7 @@ const Story=(()=>{
    const action=soloLabel()||q.npc+(a.status==='ready'?' 만나기':'에게 보고');
    return action+' · '+control('talk');
   }
+  if(q.id==='test')return objective(q);
   if(q.id==='flower')return '숲과 나무 위에서 별꽃 따기 · '+control('talk')+'  '+a.count+' / '+q.total;
   const key=q.goal==='돌'?'rock':q.goal==='처치'?'basic':'talk';
   return (q.id==='farm'?'당근 뽑기':objective(q))+' · '+control(key)+'  '+a.count+' / '+q.total;

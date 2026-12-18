@@ -31,7 +31,14 @@ test('27 quests with reloads, one reward per quest, no replay or forced grants',
   if(q.id==='farm')s.practice('farm');
   if(q.id==='stone'){assert.equal(s.lesson()[0],'skills');c.p.skills.rock=1}
   for(let i=0;i<q.total;i++){
-   if(['처치','돌'].includes(q.goal)){
+   if(q.id==='test'){
+    let n=0;
+    while(c.p.level<10){
+     assert(++n<120);const m=c.mobs[0];m.alive=false;s.killed(m,'basic');
+     if(n===70)c.reload();
+    }
+    assert.equal(n,79);
+   }else if(['처치','돌'].includes(q.goal)){
     const m=c.mobs.find(x=>x.alive);assert(m);m.alive=false;s.killed(m,q.goal==='돌'?'rock':'basic');
    }else if(q.goal==='물약')s.healed();
    else if(q.id==='knife')assert(s.wearKnife(c.p.story.knifeUid));
@@ -286,7 +293,7 @@ test('Leon hunts retain XP across restarts and honor already completed legacy ob
  const kill=()=>{const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic')};
  kill();assert.equal(c.xp,2);c.reload();s.restart();s.accept(true);kill();assert.equal(c.xp,2);
  kill();assert.equal(c.xp,4);
- for(const [id,count,total] of [['hunt',15,50],['test',3,70],['hunt',12,12]]){
+ for(const [id,count,total] of [['hunt',15,50],['test',3,0],['hunt',12,12]]){
   s.jump(id);Object.assign(c.p.story,{status:'active',count});delete c.p.story.leonVersion;
   c.reload();assert.equal(c.p.story.count,total);
  }
@@ -339,7 +346,7 @@ test('NPC guidance gives contextual advice without advancing quests or paying tw
  assert.match(s.brief(s.current(),'offer'),/30.*75 EXP.*25 코인/);
  c.p.story.count=24;s.converse();assert.match(tip,/6마리/);
  c.p.story.count=30;s.complete();c.p.xp=218;c.reload();const before=JSON.stringify(c.p);
- s.converse();assert.match(tip,/16마리/);assert.match(s.instruction(),/16마리/);
+ s.converse();assert.doesNotMatch(tip,/마리|레벨/);assert.equal(s.instruction(),'6레벨 달성하기');
  assert.equal(JSON.stringify(c.p),before);
 });
 
@@ -568,4 +575,35 @@ test('fire fade waits for automatic arrival without advertising a phantom crossr
  const c=game(),s=c.s;s.jump('farewell');s.accept();s.complete();c.reload();
  assert.equal(s.exit(),undefined);assert.doesNotMatch(s.instruction(),/포탈|갈림길/);
  c.loadMap(s.ids.ruins);assert.match(s.instruction(),/검은 잎/);
+});
+
+test('Leon checks level, not kills, including immediate turn-in, reload and the old paid training state',()=>{
+ const c=game(),s=c.s;
+ let message;
+ c.StoryDialogue={open(q,mode,done,guide){if(mode==='guide')message=guide;else done()}};
+ s.jump('test');c.p.level=9;c.p.xp=449;
+ c.gainXP=n=>{c.p.xp+=n;if(c.p.xp>=450){c.p.level++;c.p.xp-=450}};
+ assert.equal(s.brief(s.current(),'offer'),'10레벨 달성하기');
+ s.accept(true);c.reload();s.converse();
+ assert.doesNotMatch(message,/마리|레벨|EXP/);
+ assert.equal(s.instruction(),'10레벨 달성하기');assert.equal(c.mobs.length,12);
+ s.complete();assert.equal(s.current().id,'test');
+ const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+ assert.equal(c.p.xp,3);assert.equal(c.p.level,10);assert.equal(c.mobs.length,0);
+ c.reload();assert.match(s.instruction(),/레온에게 보고/);s.converse();
+ assert.equal(s.current().id,'boss');assert.equal(c.p.coins,45);
+ s.jump('test');c.p.level=10;s.accept();assert.equal(c.mobs.length,0);
+ assert.match(s.instruction(),/레온에게 보고/);
+ s.jump('test');Object.assign(c.p.story,{status:'training',count:70,afterTraining:'boss'});
+ c.p.xp=449;c.reload();assert.equal(s.instruction(),'10레벨 달성하기');
+ const last=c.mobs[0];last.alive=false;s.killed(last,'basic');
+ assert.equal(s.current().id,'boss');assert.equal(c.p.coins,45);
+});
+test('crystal training grants its former report XP once across reloads and restarts',()=>{
+ const c=game(),s=c.s;s.jump('test');c.xpToNextLevel=l=>50*l;
+ Object.assign(c.p.story,{status:'active',count:69,xpKills:{test:69}});
+ const kill=()=>{const m=c.mobs[0];m.alive=false;s.killed(m,'rock')};
+ c.reload();kill();assert.equal(c.xp,139);assert.equal(c.mobs.length,12);
+ s.restart();s.accept();c.reload();kill();assert.equal(c.xp,143);
+ assert.equal(s.instruction(),'10레벨 달성하기');
 });

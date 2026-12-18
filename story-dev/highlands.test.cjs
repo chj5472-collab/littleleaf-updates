@@ -209,7 +209,14 @@ test('27 stages on expanded maps use playable portals, supported targets and per
    if(q.id==='farm')s.practice('farm');
    if(q.id==='stone')p.skills.rock=1;
    for(let k=0;k<q.total;k++){
-    if(['처치','돌'].includes(q.goal))hit(q);
+    if(q.id==='test'){
+     let n=0;
+     while(p.level<10){
+      assert.equal(s.instruction(),'10레벨 달성하기');assert(++n<=113);hit(q);
+      if(n===70)reload();
+     }
+     assert.equal(n,79);assert.equal(s.exit(),undefined);
+    }else if(['처치','돌'].includes(q.goal))hit(q);
     else if(q.id==='heal')s.healed();
     else if(q.id==='knife')assert(s.wearKnife(p.story.knifeUid));
     else if(q.id==='stat')s.practice('stat');

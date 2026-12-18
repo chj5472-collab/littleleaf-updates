@@ -75,7 +75,7 @@ const LeafAtlasData=(()=>{
    const type=StoryField.monsterId(map,id==='cave','story');
    if(type){
     monster=Story.monsters[type];
-    level=local.find(q=>q.goal==='처치'||q.goal==='돌')?.lv;
+    level=local.find(q=>q.goal==='처치'||q.goal==='돌'||q.goal==='레벨')?.lv;
     if(id==='mushroom'&&p.story?.id==='watch')level=Story.current().lv;
    }
   }else{

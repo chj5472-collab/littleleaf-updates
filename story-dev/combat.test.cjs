@@ -69,3 +69,16 @@ test('F8 shows full-health counts using current equipment and ignores debug summ
  assert(!c.mobs[0].storyBoss);assert.notEqual(c.mobs[0].hp,396);
  refresh();assert(output.hidden);
 });
+
+test('Leon progression through the level ten cave keeps expected damage across loadouts',()=>{
+ for(const [i,grade] of [0,7,14].entries()){
+  const {c,start}=setup(grade);
+  for(const [id,level,hits] of [
+   ['patrol',5,[4,3,3]],['drill',6,[4,3,3]],['hunt',7,[4,3,3]],
+   ['watch',8,[4,4,3]],['test',9,[5,4,4]],['boss',10,[16,14,13]]
+  ]){
+   const m=start(id);c.p.level=level;
+   assert.equal(Math.ceil(m.hp/c.damage('basic')),hits[i],id+' grade '+grade);
+  }
+ }
+});

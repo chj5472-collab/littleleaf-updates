@@ -88,7 +88,7 @@ const StoryTutorial=(()=>{
    const label=Story.soloLabel()||(a.status==='ready'?who+particle+' 대화':who+'에게 보고');
    return [near?'talk':marker>p.x?'right':'left',label,near?null:marker,GROUND-230]
   }
-  if(a.status==='training'||q.goal==='돌'||q.goal==='처치')return;
+  if(a.status==='training'||q.goal==='레벨'||q.goal==='돌'||q.goal==='처치')return;
   const target=Story.target();
   if(target){
    const [x,y]=target,dx=x-p.x,high=p.y-y>=64,near=Math.abs(dx)<95&&(q.id==='flower'?Math.abs(p.y-y)<=1&&Math.abs(p.vy||0)<=1:Math.abs(p.y-y)<64);
