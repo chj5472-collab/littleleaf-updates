@@ -153,6 +153,11 @@ const StoryTutorial=(()=>{
    else key.textContent=binding;
    label.textContent=text;count.textContent=n;
   }
+  // Keep the two high hunting routes visible until the player descends.
+  const scene=MAPS[p.map].storyId;
+  const high=(scene==="training"||scene==="mushroom")&&p.y<(panel.style.top?320:260);
+  const top=high?"64%":"";
+  if(panel.style.top!==top)panel.style.top=top;
   if(panel.hidden)panel.hidden=false;
  }
  return {frame,direct,toggle,enabled:()=>enabled,hide:()=>{customGuide=null;panel.hidden=true;last=''}};

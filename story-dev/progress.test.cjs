@@ -53,11 +53,12 @@ test('27 quests with reloads, one reward per quest, no replay or forced grants',
 });
 
 function tutorial(c){
- const make=()=>({setAttribute(){},children:[{},{},{},{}]});
+ const make=()=>({style:{top:''},setAttribute(){},children:[{},{},{},{}]});
  const guide=make();
  Object.assign(c,{Story:c.s,StoryPrologue:c.pro,window:{},document:{createElement:()=>make(),body:{append(el){if(el.id==='leaf-guide')guide.panel=el}}},
   bindings:{talk:'Space',dropThrough:'Down',basic:'X',rock:'Z'},controlOnKey:k=>Object.keys(c.bindings).find(id=>c.bindings[id]===k),
   W:1280,fieldArtScale:{player:.85},time:0,ctx:new Proxy({translate:(x,y)=>{guide.anchor=[x,y]},rotate:r=>{guide.angle=r}},{get:(o,k)=>o[k]??(()=>{})})});
+ c.guide=guide;
  const t=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/tutorial.js','utf8')+';StoryTutorial',c);
  return ()=>{t.frame();return guide.panel.hidden?null:guide.panel.children.slice(1,3).map(x=>x.textContent)};
 }
@@ -505,4 +506,25 @@ test('new adventurer begins empty, discovers attacks on learning, and keeps cust
  s.jump('grass');s.accept(true);assert.equal(c.bindings.basic,'KeyX');assert.equal(c.bindings.rock,null);
  c.bindings.basic='KeyB';c.LeafHotbar.learn('basic');assert.equal(c.bindings.basic,'KeyB');
  c.LeafHotbar.learn('rock');assert.equal(c.bindings.rock,'KeyZ');
+});
+
+test('upper hunting platforms move the guide below the hero and restore it without flicker',()=>{
+ for(const id of ['drill','hunt','watch']){
+  const c=game(),s=c.s,frame=tutorial(c);
+  s.jump(id);s.accept(true);
+  const ledges=c.MAPS[c.p.map].platforms.filter(b=>b.y<260);
+  assert.equal(ledges.length,id==='drill'?1:2);
+  function at(y,top){
+   c.p.y=y;
+   c.mobs=[{source:'story',storyMob:true,alive:true,x:c.p.x,y,base:y}];
+   assert.equal(frame()[0],'X');
+   assert.equal(c.guide.panel.style.top,top);
+  }
+  for(const ledge of ledges){
+   c.p.x=ledge.x+ledge.w/2;
+   at(260,'');at(ledge.y,'64%');at(260,'64%');at(319,'64%');at(320,'');at(574,'');
+  }
+  at(164,'64%');
+  s.jump('patrol');s.accept(true);at(164,'');
+ }
 });
