@@ -222,10 +222,10 @@ test('Sera lets the mage correct an inference and releases the room to the origi
  const {run,board,key,sheet,buttons}=fieldFixture('mage');
  for(const file of ['job-chapters','stonewind','stillwater'])run(read('dist/events/'+file+'.js'));
  run("const kingFight=false,nearRoadRecovery=()=>false,GIYU_TRAINING=999,KING_WELCOME=998;Story.control=()=> 'Space';Story.here=()=>false;p.story.chapter=1;p.story.history={'windhaven:24':{}};p.y=GROUND");
- assert.match(board(),/세라/);
+ assert.match(board(),/세라/);run('const pages=[],MentorRooms={lesson(s,i){pages.push(i)},setCandle(i){pages.push(i)}}');
  run('talk()');key('Enter');key('Enter');
  buttons()[2].onclick();assert(sheet.children.some(x=>x.textContent?.includes('심지')));
- assert(!run('p.story.stillwater'));key('Escape');
+ assert(!run('p.story.stillwater'));key('Escape');assert.equal(run('pages.join()'),'0,1,2,2,-1');
  run('talk()');key('Enter');key('Enter');buttons()[4].onclick();
  assert(sheet.children.some(x=>x.textContent?.includes('뜨겁다고')));
  buttons()[3].onclick();key('Enter');key('Enter');key('Enter');

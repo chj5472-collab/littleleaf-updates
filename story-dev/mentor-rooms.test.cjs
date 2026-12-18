@@ -55,7 +55,7 @@ test('the dev patch loads only the requested room, once, without the old floor',
   const url='assets/story/mentor-rooms/'+job+'.webp',images=run('mapEntryImages(p.map)');
   const [img]=images;assert.equal(img.src,url);assert.equal(images.filter(x=>x===img).length,1);
   assert.equal(draw(),false);assert.equal(run('starterSceneImages(p.map)[0]'),img);
-  const width=job==='warrior'?1920:2450;
+  const width=['warrior','mage'].includes(job)?1920:2450;
   const file=fs.readFileSync(path.join(__dirname,'dist',url));
   assert.equal(file.toString('ascii',12,16),'VP8 ');
   assert.deepEqual([file.readUInt16LE(26),file.readUInt16LE(28)],[width,720]);
@@ -75,7 +75,7 @@ test('first-job access, mentor reach, both portals and reduced motion stay intac
   const {w,run,trace,draw}=fixture(reduced);
   for(const [i,job] of jobs.entries()){
    w.job=job;w.p.job=null;w.time=0;
-   run('p.map=ROUTES[job];starterSceneImages(p.map)[0].naturalWidth=job==="warrior"?1920:2450');
+   run('p.map=ROUTES[job];starterSceneImages(p.map)[0].naturalWidth=["warrior","mage"].includes(job)?1920:2450');
    const x=run('MENTORS[job].x');assert.equal(x,[620,920,945,780][i]);
    w.p.x=x-125;assert.equal(run('nearbyMentor()'),null);
    w.p.x=x-124;assert.equal(run('nearbyMentor()'),job);
@@ -122,4 +122,25 @@ test('armoury fades both ways, ducks once, and cancels late effects',async()=>{
  a.mute();assert.equal(room.end,0);
  assert.match(patched('index.html'),/maps\/bran-audio.js/);
  assert.match(patched('audio.js'),/branArmoury:.*bran-armoury\.ogg/);
+});
+test('Sera leaves the water flame lit through choices, reset, and reduced motion',()=>{
+ for(const reduced of [false,true]){
+  const {run,trace,w,draw}=fixture(reduced);
+  run('p.map=ROUTES.mage;starterSceneImages(p.map)[0].naturalWidth=1920');
+  for(const page of [0,1,2,0,1,-1]){
+   run('MentorRooms.setCandle('+page+')');trace.length=0;draw();
+   const flame=y=>trace.some(([kind,x,h,width,height])=>kind==='pixel'&&h===y&&height===2);
+   assert.equal(flame(-73),page<=0);assert.ok(flame(-35));
+  }
+ }
+ assert.match(patched('audio.js'),/mageStudy:.*sera-afterglow\.ogg/);
+});
+test('Sera keeps her own music while speaking and never requests the anvil cue',()=>{
+ const c={};c.window=c;vm.runInNewContext(read('dist/maps/bran-audio.js'),c);
+ const gains=[],ac={currentTime:4,createGain:()=>({context:ac,connect(){},disconnect(){},gain:{
+  cancelAndHoldAtTime(){},setTargetAtTime:v=>gains.push(v),setValueAtTime(){},linearRampToValueAtTime:(v,t)=>gains.push([v,t])}})};
+ const a=c.BranAudio,src={connect(){},stop(t){this.until=t},disconnect(){}};
+ a.change(ac,'skyTrial','mageStudy');a.connect(ac,src,{},'mageStudy');
+ a.talk(true);a.talk(true);a.talk(false);ac.currentTime=8;a.change(ac,'mageStudy','skyTrial');a.stop(src);
+ assert.equal(src.until,9);assert.deepEqual(gains,[[1,5],.501187,1,[0,9]]);
 });

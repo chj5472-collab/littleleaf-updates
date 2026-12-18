@@ -35,6 +35,7 @@ const StoryTrial=(()=>{
  }
  function dismiss(){
   if(!sheet.open)return;
+  if(typeof MentorRooms!=='undefined')MentorRooms.setCandle(-1);
   window.BranAudio?.talk(false);
   sheet.close();clearHeldInputs();
   if(saved||speaking){speaking=false;Story.paused=false;$('world').focus({preventScroll:true})}
@@ -172,6 +173,7 @@ const StoryTrial=(()=>{
    const [who,line]=q.lines[i],last=i===q.lines.length-1;
    heading('제2장　·　'+chapter.title+'　 '+(i+1)+' / '+q.lines.length,q.title);
    part('strong',who);part('p',line);
+   if(q.id==='stillwater:01'&&typeof MentorRooms!=='undefined')MentorRooms.lesson(sheet,i);
    if(sequence?.page===i){
     if(!choice||choice.length===sequence.order.length)choice=[];
     const box=part('div','');box.className='lp-details';
