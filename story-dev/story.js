@@ -466,6 +466,20 @@ const Story=(()=>{
   if(q.id==='flower')return flowerPath[closestBloom(a)]?.slice()??null;
   return ['깃발','열매'].includes(q.goal)?[758,457]:[690+a.count*177,GROUND]
  }
+ // Fixed collection objects, not NPCs, monsters, or random drops.
+ // All uncollected flowers share their persistent IDs with the field art.
+ function minimapCollectibles(){
+  const a=get(),q=current();
+  if(!q||!match()||a.huntTrip||a.status!=='active'||a.count>=q.total)return [];
+  if(q.id==='flower'){
+   const cut=blooms(a);
+   return flowerPath.filter((_,i)=>!cut.includes(i)).map(pt=>pt.slice());
+  }
+  if(q.id==='farm')return Array.from({length:q.total-a.count},(_,i)=>[690+(a.count+i)*177,GROUND]);
+  if(q.id==='fruit'||q.id==='avoid')return [[758,457]];
+  if(q.id==='ash')return [[690,GROUND]];
+  return [];
+ }
  function progress(xp=0){
   if(!match()||get().status!=='active'||get().count>=current().total)return;
   get().count++;if(xp)gainXP(xp);else save();hud();
@@ -942,7 +956,7 @@ const Story=(()=>{
   }
   loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,drawField,collectField,pickup,pickupGuide,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupGuide,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

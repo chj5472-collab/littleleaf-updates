@@ -9,6 +9,35 @@ const HighlandRoutes=(()=>{
   training:[3000,1440],mushroom:[6000,2880],camp:[3500,1080],
   trial:[2000,1080],crystal:[4500,2160],cave:[2000,1080]
  });
+ // Only open hunting fields receive combat decks. Match the original
+ // world coordinates, not array indices, so quest footholds stay unchanged.
+ const combatDecks=Object.freeze({
+  wind:[[626,60,515,520],[1285,-150,1164,520],[954,-675,689,820],[973,-885,698,820],[2566,366,2392,620],[3186,158,3022,620],[2254,-362,1976,820],[2234,-570,1966,820],[4200,471,3855,620],[3540,265,3377,620],[3888,-250,3761,520]],
+  training:[[993,-256,818,620],[2156,366,1887,820],[2175,158,2047,520],[2155,-50,1987,620],[2174,-258,1896,820]],
+  mushroom:[[678,60,406,820],[987,-460,870,520],[656,-980,495,620],[364,-1500,89,820],[2023,-147,1911,520],[1731,-667,1555,620],[2040,-1187,1769,820],[2349,-1707,2234,520],[4025,54,3857,620],[3694,-466,3431,820],[3402,-986,3275,520],[3382,-1194,3215,620],[4351,-1506,4020,620],[3691,-1714,3430,820],[5060,262,4789,820],[5040,54,4929,520],[5369,-258,5254,520],[4748,-466,4573,620],[5387,-882,5213,620],[5386,-1298,5212,620],[4726,-1506,4702,500],[2300,158,2024,820],[2510,460,2390,520]],
+  crystal:[[663,-151,390,820],[992,-466,864,520],[661,-991,539,520],[2526,262,2347,620],[2176,-50,2062,520],[2195,-258,2022,620],[2524,-570,2246,820],[2174,-882,2011,620],[3252,158,3215,520],[3561,-362,3300,820],[3890,-674,3724,620],[3579,-986,3309,820]],
+ });
+ // Existing post-advancement fields have their own art and ground coordinates.
+ // Extend selected footholds without moving their old support area or closing
+ // a neighbouring platform's horizontal passage.
+ function widenLegacy(maps,defaultWidth){
+  for(const map of maps){
+   if(!map.mob||map.room||map.storyId||!map.platforms?.length)continue;
+   const width=map.width??defaultWidth,spans=map.platforms;
+   for(let i=0;i<spans.length;i+=3){
+    const b=spans[i],goal=i%2?620:800;
+    const center=b.x+b.w/2;
+    let left=Math.max(30,center-goal/2),right=Math.min(width-30,center+goal/2);
+    for(const a of spans){
+     if(a===b||Math.abs(a.y-b.y)>=65)continue;
+     if(a.x+a.w<=b.x)left=Math.max(left,a.x+a.w+36);
+     if(a.x>=b.x+b.w)right=Math.min(right,a.x-36);
+    }
+    if(left<=b.x&&right>=b.x+b.w&&right-left>=500&&right-left>b.w)
+     Object.assign(b,{x:Math.round(left),w:Math.round(right)-Math.round(left)});
+   }
+  }
+ }
  function build(map){
   const id=map.storyId,[width,height]=sizes[id],original=map.platforms.length;
   const spans=map.platforms.slice();
@@ -55,6 +84,11 @@ const HighlandRoutes=(()=>{
    case 'trial':case 'cave':
     path(1337,574,'10101',96);add(1034,188,264);add(746,94,254);break;
   }
+  for(const [oldX,y,x,w] of combatDecks[id]??[]){
+   const b=spans.find(b=>b.x===oldX&&b.y===y);
+   // New decks are extensions only. Never remove an old landing pixel.
+   if(b&&x<=oldX&&x+w>=oldX+b.w)Object.assign(b,{x,w});
+  }
   // Keep the legacy terrain arrays private to their original renderers.
   return {width,height,original,spans};
  }
@@ -62,7 +96,7 @@ const HighlandRoutes=(()=>{
  // the player climbs, even at the very top of the large mushroom canopy.
  function patrol(map){
   if(!['training','wind','mushroom','crystal'].includes(map.storyId))return;
-  const spots=map.platforms.map(b=>[Math.round(b.x+b.w/2),b.y]);
+  const spots=map.platforms.flatMap(b=>(b.w>=620?[.25,.5,.75]:[.5]).map(f=>[Math.round(b.x+b.w*f),b.y]));
   for(let x=640;x<=map.width-175;x+=355)spots.push([x,574]);
   let turn=0;
   return (player,living)=>{
@@ -91,5 +125,5 @@ const HighlandRoutes=(()=>{
    return best;
   };
  }
- return Object.freeze({sizes,build,patrol});
+ return Object.freeze({sizes,build,patrol,widenLegacy});
 })();

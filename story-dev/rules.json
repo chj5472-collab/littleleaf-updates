@@ -82,7 +82,7 @@
   [
     "game.js",
     "const PORTAL_X=430;",
-    "Story.register(MAPS);Story.installPaths(MAPS);StoryPrologue.connect(ElinaYard.site);\nconst PORTAL_X=430;"
+    "if(typeof HighlandRoutes!=='undefined')HighlandRoutes.widenLegacy(MAPS,DEFAULT_WORLD_WIDTH);Story.register(MAPS);Story.installPaths(MAPS);StoryPrologue.connect(ElinaYard.site);\nconst PORTAL_X=430;"
   ],
   [
     "game.js",
@@ -482,5 +482,6 @@
   ["game.js","function starterSceneImages(index){","function starterSceneImages(index){\n if(MAPS[index]?.room){const scene=MentorRooms.get(MAPS[index].job);if(scene)return scene.images()}"],
   ["game.js","const roomBackdrop=drawMentorRoomBackdrop(","const roomBackdrop=roomArt?.draw?roomArt.draw(ctx,cameraX,W,time,MENTORS[currentMap.job].x,p.job===currentMap.job):drawMentorRoomBackdrop("],
   ["game.js","const roomGround=archeryRange?","const roomGround=roomArt?.draw?true:archeryRange?"],
-  ["game.js"," drawKnightHallFloor(roomGround);"," if(!roomArt?.draw)drawKnightHallFloor(roomGround);"]
+  ["game.js"," drawKnightHallFloor(roomGround);"," if(!roomArt?.draw)drawKnightHallFloor(roomGround);"],
+  ["game.js", " g.translate(xPos(p.x),yPos(p.y)-4);", " // Gold star with dark outline: fixed quest collection targets.\n for(const [x,y] of Story.minimapCollectibles()){\n  const px=xPos(x),py=yPos(y)-4;\n  g.beginPath();\n  g.moveTo(px,py-3.5);g.lineTo(px+1.5,py-1.3);g.lineTo(px+3.5,py);\n  g.lineTo(px+1.5,py+1.3);g.lineTo(px,py+3.5);\n  g.lineTo(px-1.5,py+1.3);g.lineTo(px-3.5,py);g.lineTo(px-1.5,py-1.3);g.closePath();\n  g.lineWidth=1;g.strokeStyle='#392a19';g.stroke();g.fillStyle='#ffec83';g.fill();\n }\n g.translate(xPos(p.x),yPos(p.y)-4);"]
 ]

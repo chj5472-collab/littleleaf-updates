@@ -294,3 +294,43 @@ test('the crystal cavern uses its full panorama without a second wing or outdoor
  m.highlands.extend({drawImage(){assert.fail('unexpected outdoor layer')}},720,1280,0);
  assert.ok(m.highlands.images().some(img=>img.url.endsWith('heart.webp')));
 });
+
+test('open hunting maps mix short stepping ledges and wide combat decks',()=>{
+ const {w,s}=setup();
+ for(const id of ['wind','training','mushroom','crystal']){
+  const m=w.MAPS[s.ids[id]];
+  assert.ok(m.platforms.some(b=>b.w>=800),id);
+  assert.ok(m.platforms.some(b=>b.w>=500&&b.w<=680),id);
+  assert.ok(m.platforms.some(b=>b.w<=350),id);
+ }
+ for(const id of ['home','homeYard','village','farm','hill','flowers','fire','ruins','camp','trial','cave']){
+  assert.ok(w.MAPS[s.ids[id]].platforms.every(b=>b.w<500),id);
+ }
+ for(const id of ['hill','training']){
+  assert.ok(w.MAPS[s.ids[id]].platforms.some(b=>b.y===457&&b.x<=758&&b.x+b.w>=758),id);
+ }
+});
+
+test('minimap returns only remaining fixed quest collection positions',()=>{
+ const {w,p,s}=setup();
+ const set=(id,place,count=0,status='active',extra={})=>{
+  p.map=s.ids[place];p.story={id,place,count,status,items:[],...extra};
+  return JSON.parse(JSON.stringify(s.minimapCollectibles()));
+ };
+ const flowers=JSON.parse(JSON.stringify(s.flowerPath));
+ assert.deepEqual(set('flower','flowers'),flowers);
+ assert.deepEqual(set('flower','flowers',2,'active',{flowers:[3,0]}),flowers.filter((_,i)=>i!==0&&i!==3));
+ assert.deepEqual(set('flower','flowers',2),flowers.slice(2)); // older saves
+ assert.deepEqual(set('flower','flowers',5,'active',{flowers:[0,1,2,3,4]}),[]);
+ assert.deepEqual(set('flower','flowers',0,'ready'),[]);
+ assert.deepEqual(set('flower','village'),[]);
+ assert.deepEqual(set('farm','farm',1),[[867,574],[1044,574]]);
+ assert.deepEqual(set('fruit','hill'),[[758,457]]);
+ assert.deepEqual(set('avoid','training'),[[758,457]]);
+ assert.deepEqual(set('ash','ruins'),[[690,574]]);
+ for(const [id,place] of [['grass','farm'],['stone','hill'],['patrol','wind'],['knife','village'],['test','crystal']])
+  assert.deepEqual(set(id,place),[]);
+ assert.deepEqual(set('flower','flowers',0,'active',{huntTrip:'grass_slime'}),[]);
+ const rule=rules.find(r=>r[2].includes('Story.minimapCollectibles()'));
+ assert.ok(rule&&rule[2].includes('xPos(x)')&&rule[2].includes('yPos(y)'));
+});
