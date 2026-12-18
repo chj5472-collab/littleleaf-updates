@@ -1,4 +1,6 @@
 [
+  ["game.js", "y:m.y-75-numberOffset,t:1,damage:'monster',txt:String(Math.round(amount))", "y:m.y-75-numberOffset,t:1,critical,damage:'monster',txt:String(Math.round(amount))"],
+  ["game.js", "for(const f of floats){if(f.damage&&drawDamageDigits(f))continue;", "for(const f of floats){\n if(f.critical){\n  text(ctx,'치명타!',f.x+1,f.y-28,17,'#581c0a');\n  text(ctx,'치명타!',f.x,f.y-30,17,'#ffe065');\n }\n if(f.damage&&drawDamageDigits(f))continue;"],
   ["game.js", "highJump:{name:'하이점프',max:1,min:9,mp:0}", "highJump:{name:'하이점프',max:1,min:5,mp:0}"],
   ["game.js", "bindings,bindingVersion:4,directKeys:p.directKeys", "bindings,bindingVersion:4,potionKeyVersion:p.potionKeyVersion,directKeys:p.directKeys"],
   ["index.html", "id=\"openCharacter\" class=\"navbutton\">캐릭터</button>", "id=\"openCharacter\" class=\"navbutton\">장비 <kbd data-bind=\"equipment\"></kbd></button>"],
@@ -348,7 +350,7 @@
   [
     "game.js",
     "m.hp=Math.max(0,m.hp-amount);if(kind!==",
-    "if(m.trialTarget){StoryTrial.contact();m.hp=m.maxHP}else m.hp=Math.max(0,m.hp-amount);if(kind!=="
+    "const critical=!m.trialTarget&&amount>0&&StoryLedger.criticalHit(p);\nif(critical)amount*=1+StoryLedger.critDamage(p)/100;\nif(m.trialTarget){StoryTrial.contact();m.hp=m.maxHP}else m.hp=Math.max(0,m.hp-amount);if(kind!=="
   ],
   [
     "game.js",
@@ -433,7 +435,7 @@
   [
     "game.js",
     "custom,p:{story:p.story,level:p.level",
-    "custom,p:{story:p.story,gear:p.gear,level:p.level"
+    "custom,p:{story:p.story,gear:p.gear,critChancePct:p.critChancePct,critDamagePct:p.critDamagePct,level:p.level"
   ],
   [
     "game.js",

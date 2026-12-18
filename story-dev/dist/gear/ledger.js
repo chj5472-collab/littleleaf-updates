@@ -16,7 +16,17 @@ const StoryLedger=(()=>{
     (raw.collection!=null&&(!Array.isArray(raw.collection)||raw.collection.some(id=>!E.allIds.includes(id)))))return null;
   return clean;
  }
+ // Character percentages are independent from equipment and stat-point spending.
+ const percent=n=>Number.isFinite(n)&&n>0?n:0;
+ const critChance=player=>Math.min(100,percent(player.critChancePct));
+ const critDamage=player=>percent(player.critDamagePct);
+ function criticalHit(player){
+  const chance=critChance(player);
+  return chance>0&&(chance===100||Math.random()*100<chance);
+ }
  function restore(player){
+  player.critChancePct=critChance(player);
+  player.critDamagePct=critDamage(player);
   const clean=normalized(player.gear);
   if(clean)player.gear=clean;
  }
@@ -212,5 +222,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({capacity,missing,recover,restore,inspect,report,bonus,connect,defeat,beginKnife,beginComparison,resume,wear});
+ return Object.freeze({critChance,critDamage,criticalHit,capacity,missing,recover,restore,inspect,report,bonus,connect,defeat,beginKnife,beginComparison,resume,wear});
 })();

@@ -110,7 +110,7 @@ test('O shows the live stats and seven slots in one view and never advances a qu
   assert.equal(c.mask,127*16385-16384+128);
   click(details,'고급');await click(details,'모두 입기');
   assert.equal(c.mask,16383);assert.equal(details.querySelectorAll('.ll-piece').length,0);
-  assert.equal(details.querySelectorAll('.ll-value').length,10);
+  assert.equal(details.querySelectorAll('.ll-value').length,12);
   assert.ok(details.querySelector('.ll-stats .stat-board'));
   assert.equal(details.querySelectorAll('.ll-value')[2].querySelector('dd').textContent,'86 / 100');
   click(details,'일반');await details.querySelector('.ll-spot').onclick();
@@ -650,6 +650,7 @@ test('job weapon speed is better when its interval decreases and no adventurer g
 });
 test('Duncan upgrades update comparisons once, including after reloading, without a further transaction',()=>{
  const {c,dialog,body,bag,click,run}=setup(true),saves=[];
+ run('StoryLedger.restore(p)');
  const model=c.LeafEquipment.create({player:c.p,slot:0});
  for(const id of ['iron_dagger','cotton_gloves','worn_leather_shoes'])model.equip(model.receive(id).uid);
  c.save=()=>saves.push(JSON.stringify(c.p));
@@ -1073,4 +1074,16 @@ test('combined equipment panel retains +1 and bulk investment and updates remain
  assert.equal(points(),'남은 포인트 2');
  details.querySelector('.stat-board-header button').onclick();
  assert.equal(points(),'남은 포인트 0');assert.equal(JSON.parse(c.saved).stats.strength,3);
+});
+
+test('combined panel displays independent critical chance and bonus damage percentages',()=>{
+ const {c,details}=setup(true);
+ c.menuOpen='character';
+ function values(){
+  c.refreshCharacter();
+  return Object.fromEntries(details.querySelectorAll('.ll-value').map(n=>[n.querySelector('dt').textContent,n.querySelector('dd').textContent]));
+ }
+ assert.equal(values()['치명타 확률'],'0%');assert.equal(values()['치명타 데미지'],'0%');
+ c.p.critChancePct=12.5;c.p.critDamagePct=50;
+ assert.equal(values()['치명타 확률'],'12.5%');assert.equal(values()['치명타 데미지'],'50%');
 });

@@ -209,16 +209,19 @@ window.LeafGearUI=(()=>{
   const weapon=equippedWeapon();
   const reach=isDarkKnight()?(weapon?.range??105)*darkCutScale:
    weapon?.range??(!p.job||p.job==='warrior'||p.job==='fighter'?105:670);
+  const critical=typeof StoryLedger!=='undefined'?StoryLedger:null;
   const pairs=[
    ['레벨',p.level],['직업',currentJobName(p)],
    ['HP',p.hp+' / '+maxHP()],['MP',Math.floor(p.mp)+' / '+maxMP()],
    [p.job==='mage'?'주문력':'공격력',basicPower().toFixed(1)],['방어력',defense()],
    ['공격 간격',attackInterval().toFixed(2)+'초'],['사거리',reach],
+   ['치명타 확률',(critical?.critChance(p)??0)+'%'],['치명타 데미지',(critical?.critDamage(p)??0)+'%'],
    ['모험가 SP',skillPoints()],['직업 SP',jobPoints()]
   ];
   const stats=el('dl','ll-values');
   for(const [label,value] of pairs){
    const cell=el('div','ll-value');
+   if(label==='치명타 데미지')cell.title='치명타가 발생할 때 기본 피해에 더해지는 비율입니다.';
    cell.append(el('dt','',label),el('dd','',String(value)));stats.append(cell);
   }
   const title=head(23,'스탯','남은 포인트 '+availableStats());

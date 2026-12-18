@@ -44,14 +44,14 @@ test('patched save and restore keep character slots, story, coins and job gear s
   cut('function restoreCharacterSlot','restoreCharacterSlot(0,true)')+
   cut('function save(){','function round('),c);
  assert.match(src,/Story\.restore\(\); StoryLedger\.restore\(p\)/);
- c.p.story={history:{knife:{xp:5,coins:15}}};c.p.equipment={weapon:'bow'};c.p.gear.claimed['story.knife']=true;
+ c.p.critChancePct=17.5;c.p.critDamagePct=65;c.p.story={history:{knife:{xp:5,coins:15}}};c.p.equipment={weapon:'bow'};c.p.gear.claimed['story.knife']=true;
  c.save();c.restoreCharacterSlot(1);ledger.restore(c.p);assert.equal(c.p.gear,undefined);
  c.characterCreated=true;c.p.coins=9;c.save();
  c.restoreCharacterSlot(0);ledger.restore(c.p);
- assert.equal(c.p.coins,51);assert.equal(c.p.equipment.weapon,'bow');assert(c.p.gear.claimed['story.knife']);
+ assert.equal(c.p.critChancePct,17.5);assert.equal(c.p.critDamagePct,65);assert.equal(c.p.coins,51);assert.equal(c.p.equipment.weapon,'bow');assert(c.p.gear.claimed['story.knife']);
  assert.equal(c.p.story.history.knife.coins,15);assert.equal(ledger.inspect(c.p,0).registered,14);
  assert.equal(ledger.inspect(c.p,0).attackFlat,6);
- c.restoreCharacterSlot(1);assert.equal(c.p.gear,undefined);assert.equal(c.p.coins,9);
+ c.restoreCharacterSlot(1);assert.equal(c.p.gear,undefined);assert.equal(c.p.coins,9);assert.equal(c.p.critChancePct,0);assert.equal(c.p.critDamagePct,0);
  c.activeCharacterSlot=null;const prior=JSON.stringify([...data]);c.p.coins=1234;c.save();assert.equal(JSON.stringify([...data]),prior);
 });
 test('installed attack formula and movement use worn stats once, including the job transition',()=>{
@@ -106,4 +106,32 @@ test('enhancements enter installed attack and walking once and respect equipment
  check(21*1.5*1.18,260*1.10);
  assert.equal(run('StoryLedger.inspect(p,0).attackPct'),18);
  c.p.job='mage';check(12*1.5*1.03,260);
+});
+
+test('critical stats default to zero and each real hit rolls once before HP and digits',()=>{
+ const {c,ledger}=setup();
+ let src=read('../overlay/dist/game.js');
+ for(const [file,a,b] of require('./rules.json'))if(file==='game.js')src=src.replace(a,()=>b);
+ new vm.Script(src);
+ const hit=src.slice(src.indexOf('function damageMob('),src.indexOf('function launchRock('));
+ let rolls=0;
+ Object.assign(c,{p:{},floats:[],isPaladin:()=>false,isBreaker:()=>false,StoryTrial:{contact(){}},
+   Math:Object.assign(Object.create(Math),{random(){return [0.10,0.25][rolls++]}})});
+ vm.runInContext(hit,c);ledger.restore(c.p);
+ assert.equal(c.p.critChancePct,0);assert.equal(c.p.critDamagePct,0);
+ function strike(kind,amount=100,trialTarget=false){
+  const m={alive:true,x:1,y:2,hp:1000,maxHP:1000,trialTarget};
+  c.damageMob(m,kind,1,amount,0,false);
+  const f=c.floats.pop();return [1000-m.hp,f.critical,f.txt];
+ }
+ assert.deepEqual(strike('basic'),[100,false,'100']);assert.equal(rolls,0);
+ c.p.critChancePct=25;c.p.critDamagePct=50;
+ assert.deepEqual(strike('basic'),[150,true,'150']);
+ assert.deepEqual(strike('rock'),[100,false,'100']);
+ assert.deepEqual(strike('punch',0),[0,false,'0']);
+ assert.deepEqual(strike('basic',100,true),[0,false,'100']);assert.equal(rolls,2);
+ c.p.critChancePct=150;c.p.critDamagePct=120;ledger.restore(c.p);
+ assert.equal(c.p.critChancePct,100);assert.deepEqual(strike('punch'),[220,true,'220']);
+ c.p.critChancePct=-1;c.p.critDamagePct=Infinity;ledger.restore(c.p);
+ assert.equal(c.p.critChancePct,0);assert.equal(c.p.critDamagePct,0);
 });
