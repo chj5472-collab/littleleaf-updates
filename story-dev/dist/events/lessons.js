@@ -107,7 +107,7 @@
 // New adventurers unlock combat keys as they learn them. Keep movement, talk,
 // menus and every existing character's assignments intact.
 window.LeafHotbar=(()=>{
- const defaults={basic:'KeyX',rock:'KeyZ',punch:'KeyC',highJump:'KeyV',potion:'KeyH'};
+ const defaults={basic:'KeyX',rock:'KeyZ',punch:'KeyC',highJump:'KeyV',potion:'Digit1'};
  const names={basic:'기본 공격',rock:'돌 던지기',punch:'정권지르기',highJump:'하이점프',potion:'물약'};
  let notice;
  function begin(){

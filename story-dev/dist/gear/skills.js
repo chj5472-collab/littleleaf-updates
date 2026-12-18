@@ -187,6 +187,7 @@
  function populate(state,base,ids){
   return ids.map(id=>{
    const card=$((base?'card-':'jobcard-')+id),def=base?SKILLS[id]:JOB_SKILLS[id];
+   if(base&&id==='highJump')card.querySelector('.skill-meta').textContent='Lv.'+def.min+' · MP 0 · 재사용 2초 · 두 번째 발판 높이';
    const icon=card.querySelector('img'),node=card.querySelector('.invest-button'),title=card.querySelector('h3');
    const {flag,bar}=cardInfo.get(card)??setupCard(card,icon,title,node,def);
    const row={id,base,state,def,card,icon,node,title,flag,bar,passive:def.type==='passive'};

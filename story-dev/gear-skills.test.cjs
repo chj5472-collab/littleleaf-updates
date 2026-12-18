@@ -239,3 +239,43 @@ test('settings home has no test button and retains normal navigation',()=>{
  assert.doesNotMatch(home,/<button[^>]*settingsTab-test|테스트/);
  for(const id of ['settingsTab-options','returnToSlots','settingsClose'])assert(home.includes('id="'+id+'"'));
 });
+
+test('unassigned job placeholders show as empty keys, real job icons still bind',()=>{
+ const {p,c,run,$}=setup();
+ c.bindings={job1:'KeyA',job5:'KeyG',job6:'KeyR',job8:'KeyT'};
+ c.refreshMenus();
+ for(const code of Object.values(c.bindings)){
+  assert.equal(c.controlOnKey(code),null);
+  assert.match($('bindingRows').find(n=>n.dataset.code===code).title,/빈 키/);
+ }
+ p.job='warrior';p.level=15;p.jobSkills[run('activeJobSkills()[0]')]=1;
+ assert.equal(c.controlOnKey('KeyA'),'job1');
+ assert(run("controlArt('job1').icon"));
+});
+test('high jump uses level 5 in the requirement, the card and the actual SP handler',()=>{
+ const {p,c,$,get}=setup();c.LeafHotbar.begin();
+ p.level=4;c.refreshMenus();const card=$('card-highJump');card.querySelector('h3').click();
+ assert.match(card.querySelector('.skill-meta').textContent,/Lv\.5/);
+ assert.match(get('hint').textContent,/Lv\.5/);assert(!c.learnSkill('highJump'));
+ assert.equal(p.skills.highJump,0);assert.equal(c.bindings.highJump,null);
+ p.level=5;c.refreshMenus();get('learn').click();
+ assert.equal(p.skills.highJump,1);assert.equal(c.bindings.highJump,'KeyV');
+ assert.equal(c.learnSkill('highJump'),false);
+});
+test('potion unlock, reset and one-time H migration respect assigned keys',()=>{
+ const {c,p,run}=setup();
+ c.characterCreated=true;c.navigator={maxTouchPoints:0};
+ run(slice(game,'const firstRowActions=','const jobSkillSets=')+
+      'const jobControls=[];'+slice(game,'const DEFAULT_BINDINGS=','const needsRock='));
+ p.quickbarVersion=1;
+ c.LeafHotbar.begin();assert.equal(c.bindings.potion,null);
+ c.LeafHotbar.learn('potion');assert.equal(c.controlOnKey('Digit1'),'potion');
+ run('bindings={...DEFAULT_BINDINGS}');assert.equal(c.controlOnKey('Digit1'),'potion');
+ c.bindings={potion:'KeyH',quick7:'Digit1'};run('restoreCharacterQuickbar()');
+ assert.equal(c.bindings.potion,'Digit1');
+ run("swapBinding('potion','KeyH');restoreCharacterQuickbar()");assert.equal(c.bindings.potion,'KeyH');
+ delete p.potionKeyVersion;c.bindings={potion:'KeyH',basic:'Digit1'};run('restoreCharacterQuickbar()');
+ assert.equal(c.bindings.basic,'Digit1');assert.equal(c.bindings.potion,'KeyH');
+ delete p.potionKeyVersion;c.bindings={potion:'KeyB'};run('restoreCharacterQuickbar()');
+ assert.equal(c.bindings.potion,'KeyB');
+});
