@@ -25,6 +25,11 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   pressed(button,visit.bagTab===tab);tabs.append(button);
  }
  for(let i=0;i<ids.length;i++){
+  // Keep the original catalog index for the icon, grade and comparison.
+  if(shop==='windhaven_weapon'||shop==='windhaven_armor'){
+   const weapon=window.LeafEquipment.slots[i%window.LeafEquipment.slots.length]==='blade';
+   if(weapon!==(shop==='windhaven_weapon'))continue;
+  }
   const itemId=ids[i],quoted=host.price('buy',shop,itemId);
   if(!quoted)continue;
   const name=items[i].name,cell=btn('',e=>{

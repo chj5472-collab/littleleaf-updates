@@ -1390,3 +1390,24 @@ test('live NPC prices match all 14 item descriptions and exclude hunt gear',()=>
   }
  }
 });
+
+test('Windhaven counters require host approval and keep their stock and forge separate',()=>{
+ for(const target of ['windhaven_weapon','windhaven_armor','windhaven_smith']){
+  const {c,run,dialog,click}=setup();
+  run(gear('market'));c.LeafEquipment.create({player:c.p,slot:0,trial:false});
+  const quotes=[];let approved=false,forging=false,closed=0;
+  c.Story.shopAt=()=>({scene:'windhaven',target,name:target});
+  c.LeafGearUI.bind({player:c.p,slot:0,open:s=>approved&&s.target===target,
+   price(kind,shop,id){assert.equal(shop,target);quotes.push(id);return c.LeafEquipment.itemIds.includes(id)?1:0},
+   perform(){assert.fail('unexpected trade')},close(){closed++},
+   forge(root,valid){assert(valid());forging=true;return {close(){forging=false}}}});
+  assert.equal(c.LeafGearUI.openShop(),false);
+  approved=true;assert(c.LeafGearUI.openShop());
+  assert.equal(forging,target==='windhaven_smith');
+  assert.equal(dialog.querySelectorAll('.lm-buy').length,forging?0:target==='windhaven_weapon'?2:12);
+  const ids=c.LeafEquipment.allIds;
+  assert(offersMatch());
+  function offersMatch(){return forging?!quotes.length:quotes.every(id=>(ids.indexOf(id)%7===0)===(target==='windhaven_weapon'))}
+  click(dialog,'닫기');assert(!forging);assert.equal(closed,1);
+ }
+});

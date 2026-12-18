@@ -22,7 +22,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  const supplies=new Set(['small_hp_potion','small_mp_potion','hp_potion','mp_potion','mixed_potion','return_sunleaf','return_windvale','return_windhaven','return_nearest']);
  const supplyIcon=id=>supplies.has(id)?'gear/supplies/'+(id==='return_windhaven'?'return_windvale':id)+'.webp':null;
  const villagers=['베론','루미','로빈','미아','던컨','레온'];
- const views=new Set('homeYard home village farm hill flowers fire ruins wind training mushroom camp trial crystal cave'.split(' '));
+ const views=new Set('homeYard home village farm hill flowers fire ruins wind training mushroom camp trial crystal cave windhaven'.split(' '));
  function portrait(q){
   const i=villagers.indexOf(q.npcName||q.npc);
   if(i>=0)return 'villagers.webp) '+(i%3)*50+'% '+(i>=3?100:0)+'%/300% 200%';
@@ -43,12 +43,23 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  let slot=null,selected=null,category='all',last='',lastRead=0,previous=new Set(),owner,notice='',lastKey='',lastHint='';
  const folded=new Set();
  const current=q=>q.type==='main'&&q.status!=='completed';
+ // The sheets have four columns. Preserve the natural height (eight rows on the boss).
+ const monsters=new Map([
+  ['grass_slime','wind-forest/windleaf'],['mushroom_slime','sun-mushroom/redcap'],
+  ['crystal_slime','star-crystal/stardrop'],['corrupted_crystal_slime','crystal-heart/boss']
+ ]);
+ const contacts=new Map(['veron','lumi','robin','mia','duncan','leon','elina'].map((id,i)=>[id,villagers[i]||'엘리나']));
+ function targetIcon(o){
+  const art=monsters.get(o.monsterId);
+  if(art)return '<div aria-hidden="true" class="slm" style="background-image:url(assets/story/'+art+'.webp)"></div>';
+  const npc=!o.monsterId&&contacts.get(o.targetNpcId);
+  return npc?'<div class="slm jrcontact" role="img" aria-label="목표 인물 '+npc+'" style="background:#f9dda0 url(dialogue/'+portrait({npc})+'"></div>':'';
+ }
  function goal(o,animate=false){
   const done=o.total>0&&o.count>=o.total;
   const percent=Math.max(0,Math.min(100,100*o.count/(o.total||1)));
-  const art=o.label.includes('풀방울')?'wind-forest/windleaf':o.label.includes('버섯방울')?'sun-mushroom/redcap':o.label.includes('수정방울')&&!o.label.includes('타락')?'star-crystal/stardrop':'';
   return '<div class="target'+(done?' achieved':'')+(animate?' pop':'')+'">'+
-   (done?ico('check',22):art?'<div class="slm" style="background-image:url(assets/story/'+art+'.webp)"></div>':'')+
+   (done?ico('check',22):targetIcon(o))+
    '<div class="jrmeasure"><div class="jrf"><span>'+escape(o.label)+'</span><span class="tally"><b>'+number(o.count)+'</b> / '+number(o.total)+'</span></div>'+
    '<div class="jrbar"><i style="width:'+percent+'%"></i></div></div></div>';
  }

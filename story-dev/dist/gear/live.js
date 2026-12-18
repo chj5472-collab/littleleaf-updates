@@ -594,11 +594,12 @@ window.LeafGearUI=(()=>{
   }
  };
  const windShop=target=>['windhaven_general','windhaven','windvale'].includes(target);
+ const windGear=target=>['windhaven_weapon','windhaven_armor','windhaven_smith'].includes(target);
  function available(){
   if(!started||menuOpen||p.job||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
-  if(!s||!((s.scene==='village'&&['duncan','veron'].includes(s.target))||(s.scene==='camp'&&s.target==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
+  if(!s||!(windGear(s.target)||(s.scene==='village'&&['duncan','veron'].includes(s.target))||(s.scene==='camp'&&s.target==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
   if(s.target==='veron'&&p.story?.tradeLesson)return s;
   // A moved speaker or a collection target keeps priority over the counter.
   const point=Story.target(),npc=Story.marker();
@@ -637,6 +638,9 @@ window.LeafGearUI=(()=>{
   if(!at||store)return false;
   if(at.target==='veron'&&p.story?.tradeLesson&&lesson!==true)return teachTrade();
   const host=windShop(at.target)?null:bound(true);
+  // Never alias Windhaven to another merchant or enable preview trading here.
+  const smith=at.target==='windhaven_smith';
+  if(windGear(at.target)&&(!host?.open||!(smith?host.forge:window.LeafMarket&&host.price&&host.perform)))return false;
   if(host?.open&&!host.open(at))return false;
   store={...owner(),paused:Story.paused,host,lesson:lesson===true,
    bagTab:'장비'};
@@ -659,7 +663,7 @@ window.LeafGearUI=(()=>{
     }else browse(at.target,body);
    };
    bar.replaceChildren(label);
-   if(supplies&&!only){
+   if(supplies&&!only&&!windGear(at.target)){
     const swap=btn('잡화',()=>{
      if(visit!==store||!same(visit)||visit.forge)return;
      supplyMode=!supplyMode;swap.textContent=supplyMode?'장비':'잡화';redraw();dialog.scrollTop=0;
@@ -692,7 +696,12 @@ window.LeafGearUI=(()=>{
     bar.append(options);
    }
    bar.append(exit);
-   redraw();dialog.showModal();
+   if(smith){
+    const ledger=p.gear;
+    visit.forge=host.forge(body,()=>store===visit&&same(visit)&&p.gear===ledger&&started&&!p.job&&Story.shopAt()?.target===at.target);
+    if(!visit.forge){closeShop();return false}
+   }else redraw();
+   dialog.showModal();
 
    return true;
   }catch(e){closeShop();throw e}

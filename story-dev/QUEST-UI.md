@@ -1,6 +1,6 @@
 # ③ 퀘스트 일지와 소비 아이템 UI
 
-feature/story-renewal 전용. [퀘스트 공통 규격](QUEST-LOG.md) 및 ①의 e2eadf8을 기준으로 연결한다.
+feature/story-renewal 전용. [퀘스트 공통 규격](QUEST-LOG.md) 및 ①의 b1e4378을 기준으로 연결한다.
 
 ## 퀘스트
 
@@ -14,7 +14,11 @@ feature/story-renewal 전용. [퀘스트 공통 규격](QUEST-LOG.md) 및 ①의
 - LeafConsumables.catalog(), snapshot()에서 설명, 가격, 수량, 남은 공용 대기시간과 판매 목록을 읽는다. 사용과 거래는 use(id, slot), buy(id, quantity, slot), sell(id, quantity, slot) 결과로 갱신한다. 별도 저장이나 귀환 경로 계산을 하지 않는다.
 - 인벤토리 소비 탭에서 선택 후 사용하거나 더블 클릭한다. 퀵슬롯에는 기존 키 설정을 이용한다. 혼합 물약은 potion을 유지하고 나머지 supply_<아이템 ID>는 비어 있는 키에 등록할 수 있다.
 - 베론 및 야영지에서 공통 판매 목록에 따라 잡화를 연다. 구매·판매 수량, 최대치, 합계와 거래 후 잔액을 표시한다. 기존 장비 21종의 가격과 거래 단위는 그대로다.
-- 바람결 마을은 Story.shopAt().target과 소비 snapshot().shop이 모두 windvale인 경우 잡화 화면에 진입한다. 무기·방어구·잡화·대장간을 서로 다른 NPC에서 열려면 ②의 NPC와 상호작용 ID 및 ①의 상점별 거래 허용 범위를 먼저 맞춰야 한다.
+- 바람결 마을의 맵 ID는 windhaven이다. 귀환 주문서 ID는 return_windhaven이며 기존 키와 임시 이미지 파일명에는 return_windvale을 유지한다. 과거 수량과 방문 기록 변환은 ①이 처리한다.
+- Story.shopAt()의 target이 windhaven_general이고 snapshot().shop이 windhaven이면 잡화 화면을 연다. windhaven_weapon과 windhaven_armor는 각각 무기와 나머지 부위 중 host.price가 승인한 상품만 보인다. windhaven_smith는 host.forge만 연다. 기존 NPC의 거래 권한을 빌리지 않는다.
+- ①에서 해당 상점의 상호작용, host.open, 가격·거래 및 강화 허용 범위를 연결해야 한다. ②에서 NPC별 이름과 위치, 초상화 경로를 제공한다. 실제 맵 생성 전 장비 상점은 테스트용 어댑터로만 검사한다. 좌표는 UI에 고정하지 않는다.
+- 퀘스트 창과 HUD는 objectives의 monsterId를 우선한다. 일반 3종은 512×512 시트에서 128×128, 보스는 896×1792에서 224×224 첫 프레임을 표시한다. 미등록 몬스터 그림은 생략한다. 인물 목표는 targetNpcId로 기존 초상화를 표시한다.
+- 월드맵이 공개한 windhaven 지점만 퀘스트 배경으로 assets/story/world-atlas/views/windhaven.webp(448×224)를 사용한다. 월드맵 자체의 96×96 아이콘과 지점 추가는 ②에서 진행한다.
 - 가까운 마을 주문서는 공통 이름을 표시한다. 사용 전 확정 목적지 표시가 필요하면 ①의 공통 경로 판정 결과를 읽을 수 있도록 제공해 달라.
 
 ## 재현 방법

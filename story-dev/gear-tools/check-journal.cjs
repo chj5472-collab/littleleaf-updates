@@ -52,6 +52,19 @@ await click('#jrwin nav [data-type=main]');await click('#jrwin [data-id=knife]')
 await click('#jrwin [data-id=patrol]');await click('.jrwhere');assert(await run(()=>$('leaf-atlas').open));await key('Escape');
 await run(()=>{placeOnKeyboard('questLog','KeyJ');hud()});await key('q');assert(!await run(()=>$('journal').open));await key('j');assert(await run(()=>$('journal').open));await key('Escape');
 console.log('menu',await run(()=>[menuOpen,$('journal').open]));
+// Use identical labels to verify that only the objective IDs choose the sprite.
+await run(()=>{
+ const L=LeafQuestLog,objectives=['grass_slime','mushroom_slime','crystal_slime','corrupted_crystal_slime','unknown'].map(monsterId=>({label:'풀방울',total:1,monsterId}));
+ objectives.push({label:'전달',targetNpcId:'veron',total:1});
+ if(!L.register({id:'side:icons',type:'side',title:'icons',level:1,map:p.map,npc:'엘리나',description:'test',objectives,reward:{coins:1}}))throw Error('register');
+ LeafQuestUI.open('side:icons');
+});
+const sprites=await run(async()=>Promise.all(Array.from(document.querySelectorAll('#jrwin article .slm'),async el=>{
+ const css=getComputedStyle(el),img=new Image();img.src=css.backgroundImage.split('"')[1];await img.decode();
+ return [img.src.split('/').pop(),img.naturalWidth,img.naturalHeight,css.backgroundSize];
+})));
+assert.deepEqual(sprites.slice(0,4),['windleaf','redcap','stardrop','boss'].map((name,i)=>[name+'.webp',i===3?896:512,i===3?1792:512,'400%']));
+assert.equal(sprites.length,5);assert.equal(sprites[4][0],'villagers.webp');await key('Escape');
 const triple=await run(()=>{
  const L=LeafQuestLog;
  for(const [id,type] of [['side:a','side'],['job:b','job'],['side:c','side']]){

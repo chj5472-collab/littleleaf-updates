@@ -52,7 +52,8 @@
 #jrwin h3:before,#jrwin h3:after{content:"";background:#b98338;width:7px;height:7px;transform:rotate(45deg)}
 #jrwin h3:after{height:1px;transform:none;flex:1;background:linear-gradient(90deg,#b88749,transparent)}
 #jrwin .target{margin:9px 0 14px;background:#fffcdf8a;border:1px solid #bf9356;border-radius:6px;padding:0 17px 0 5px;min-height:69px}
-.slm{width:61px;height:61px;background:none 0 0/400% 400%;image-rendering:pixelated}
+#jrwin .slm,#jrhud .slm{width:61px;height:61px;background:transparent 0 0/400% auto no-repeat;image-rendering:pixelated}
+.jrcontact{border-radius:50%;box-shadow:0 0 0 1px #be944b;overflow:hidden}
 .jrf{justify-content:space-between}
 .tally{font:700 16px Arial;color:#735332}
 .tally b{font-size:19px;color:#1c653d}
