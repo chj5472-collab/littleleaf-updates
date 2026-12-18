@@ -45,7 +45,10 @@
    loadingCommon??=Promise.all([window.LeafHatFit||script('hat-fit.js'),window.LeafSharedArmor||script('shared-armor.js')]);
    await loadingCommon;await window.LeafSharedArmor.ready;
   }catch{loadingCommon=null;return false}
-  const look=window.LeafSharedArmor.outfit(input);
+  const api=window.LeafSharedArmor,look=api.outfit(input,owner.job);
+  if(look&&Object.values(look).some(it=>it.job)){
+   try{await api.prepare(owner.job)}catch{return false}
+  }
   if(!look||!same(owner)||ticket!==revision)return false;
   trial=null;common={...owner,look};release();return true;
  }});
