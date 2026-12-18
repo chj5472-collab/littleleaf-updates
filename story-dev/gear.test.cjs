@@ -23,12 +23,13 @@ test('the gear patches apply exactly once after all current rules on the signed 
    assert.ok(body.indexOf('gear/model.js')<body.indexOf('gear/ledger.js'));
    assert.ok(body.indexOf('gear/ledger.js')<body.indexOf('src="story.js"'));
    assert.equal(body.split('gear/host.js').length,2);
-   const assets=['prologue-data','prologue','story-outfit','field-kit','entry','host','live'].map(name=>'gear/'+name+'.js');
+   const assets=['prologue-data','prologue','story-outfit','field-kit','entry','host','forge','forge-art','forge-ui','live'].map(name=>'gear/'+name+'.js');
    for(const [i,name] of assets.entries()){
     assert.equal(body.split(name).length,2);
     if(i)assert.ok(body.indexOf(assets[i-1])<body.indexOf(name));
    }
    assert.ok(body.includes('gear/theme.css'));
+   assert.equal(body.split('gear/forge.css').length,2);
   }else{
    new vm.Script(body);
    if(file==='game.js'){
@@ -92,7 +93,7 @@ function host(){
      if(selector==='iframe:not([hidden])')return this.children.find(x=>!x.hidden);
      if(selector.startsWith('[data-page='))return this.children.find(x=>selector.includes(x.dataset.page));
      return buttons[selector]??=node();
-   },querySelectorAll(){return ['starter','prologue','sets','catalog','ui'].map(page=>{
+   },querySelectorAll(){return ['starter','prologue','forge','sets','catalog','ui'].map(page=>{
      const b=node();b.dataset.page=page;buttons[page]=b;return b;
    })}
  });
@@ -131,6 +132,9 @@ test('F8 and menu preview respect pause, character, skills, story events and res
  const start=()=>{controls['lab-box'].showModal();buttons['[data-open]'].onclick()};
  assert.equal(draw(),false);
  start();assert.ok(controls.dialog.open);assert.ok(w.Story.paused);
+ buttons.forge.onclick();
+ assert.equal(buttons['[data-field]'].hidden,true);
+ assert.equal(controls.dialog.querySelector('section').children.at(-1).src,'gear/forge.html');
  buttons.prologue.onclick();
  assert.equal(buttons['[data-field]'].hidden,true);
  assert.equal(controls.dialog.querySelector('section').children.at(-1).src,'gear/prologue.html');

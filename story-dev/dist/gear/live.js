@@ -158,7 +158,7 @@ window.LeafGearUI=(()=>{
   b.disabled=!state().preview&&!field.sync()?.failed;return b;
  }
  function request(handle,kind,detail){
-  if(!handle||handle!==bound()||!handle.perform)return;
+  if(store?.forge||!handle||handle!==bound()||!handle.perform)return;
   const ok=handle.perform(kind,detail);
   if(ok){cancel();field.reset()}
   report(ok?'':'처리할 수 없어요. 코인과 가방, 착용 상태를 확인하세요.');
@@ -428,12 +428,14 @@ window.LeafGearUI=(()=>{
  prompt.hidden=true;
  const bar=el('header','ll-shop-head');
  const label=el('strong');
- bar.append(label,btn('닫기',closeShop));dialog.append(bar,body);
+ const exit=btn('닫기',closeShop);
+ dialog.append(bar,body);
  document.body.append(dialog,prompt);
  function closeShop(){
   if(!store)return;
   const session=store;store=redraw=null;
-  dialog.close();body.replaceChildren();
+  session.forge?.close();
+  dialog.close();body.replaceChildren();bar.replaceChildren();
   Story.paused=session.paused;clearHeldInputs();
   document.getElementById('world')?.focus({preventScroll:true});
   session.host?.close?.();
@@ -447,7 +449,30 @@ window.LeafGearUI=(()=>{
   try{
    prompt.hidden=true;Story.paused=true;clearHeldInputs();
    label.textContent=at.name+(host?'':' · 외형 시험');
-   redraw=()=>{body.replaceChildren();browse(at.target,body)};
+   const visit=store;
+   redraw=()=>{
+    if(visit!==store||visit.forge)return;
+    body.replaceChildren();browse(at.target,body);
+   };
+   bar.replaceChildren(label);
+   if(at.target==='duncan'){
+    const current=()=>store===visit&&same(visit)&&started&&!p.job&&Story.shopAt()?.target==='duncan';
+    const toggle=btn('장비 강화',event=>{
+     if(event?.detail>1||!current())return;
+     if(visit.forge){
+      visit.forge.close();visit.forge=null;
+      toggle.textContent='장비 강화';redraw();
+     }else{
+      cancel();
+      const start=()=>window.LeafForge.practice(visit.player,visit.slot,current);
+      visit.forge=window.LeafForgeScreen.mount(body,{start,current,capacity});
+      toggle.textContent='거래로';
+     }
+     dialog.scrollTop=0;
+    },'lf-toggle');
+    bar.append(toggle);
+   }
+   bar.append(exit);
    redraw();dialog.showModal();return true;
   }catch(e){closeShop();throw e}
  }

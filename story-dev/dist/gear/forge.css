@@ -1,0 +1,158 @@
+/* Duncan's workshop. Same parchment panels in the village and the F8 workbench. */
+body.lf-lab{
+ margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;
+ color:#ffe8b0;background:radial-gradient(ellipse at center,#30533d,#102b23);
+ font:600 15px/1.4 'Malgun Gothic',system-ui,sans-serif
+}
+.lf-lab main{
+ box-sizing:border-box;width:min(860px,97vw);margin:8px auto;padding:12px;
+ background:linear-gradient(#91512b,#58321d);border:3px solid #402010;border-radius:14px;
+ box-shadow:inset 0 0 0 2px #ffdc91,inset 0 0 0 4px #713614,0 8px 25px #08171177
+}
+.lf-lab h1{
+ font-size:19px;border-radius:8px;padding:9px 15px;margin:0;
+ background:linear-gradient(95deg,#123f2b,#39734d,#173e30);border:2px solid #f5c665
+}
+.lf-forge,.lf-forge *{box-sizing:border-box}
+.lf-forge{
+ display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;
+ margin-top:9px;letter-spacing:-.02em;word-break:keep-all;text-shadow:none;color:#432610;
+ font:600 14px/1.4 'Malgun Gothic',system-ui,sans-serif
+}
+.lf-forge p{margin:0}
+.lf-forge :is(.lf-rack,.lf-desk){
+ display:flex;flex-direction:column;min-width:0;gap:9px;padding:15px;align-items:stretch;
+ background:radial-gradient(ellipse at center,#fff8df,#f6e1b2 75%,#e9bd77);
+ border:2px solid #673815;border-radius:11px;
+ box-shadow:inset 0 0 0 2px #fff1b9,inset 0 0 0 4px #bc843e,inset 0 0 16px #a64a152b
+}
+.lf-forge :is(.lf-bar,.lf-top,.lf-quote){
+ display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap
+}
+.lf-forge :is(.lf-top,.lf-bar){
+ min-height:32px;border-bottom:1px solid #b48953;padding-bottom:7px;text-align:left
+}
+.lf-forge :is(.lf-name,.lf-label){font-weight:900;font-size:17px;color:#41210e}
+.lf-forge .lf-tag{padding:3px 9px;border-radius:5px;background:#305b3d;color:#fff4cb;font-size:12px}
+.lf-forge .lf-balance{font-size:13px;color:#70441d;font-variant-numeric:tabular-nums}
+.lf-balance:before{
+ content:'';display:inline-block;width:10px;height:10px;vertical-align:-2px;margin-right:5px;
+ border-radius:50%;border:2px solid #a95b12;box-shadow:inset 0 0 0 2px #fff168;background:#eea21c
+}
+.lf-forge button:is(.lf-tab,.lf-piece,.lf-reset,.lf-run),.ll-shop .ll-shop-head button.lf-toggle{
+ position:relative;left:auto;top:auto;margin:0;min-width:0;max-width:100%;width:auto;height:auto;min-height:40px;
+ padding:7px 12px;font:700 14px/1.3 'Malgun Gothic',system-ui,sans-serif;letter-spacing:-.03em;
+ background:linear-gradient(#fff4d3,#eec382);color:#543214;
+ border:1px solid #91602c;border-radius:7px;box-shadow:inset 0 0 0 1px #fff2c4,0 1px 2px #532a1660;
+ cursor:pointer;touch-action:manipulation;text-shadow:none;transform:none
+}
+.ll-shop .ll-shop-head button.lf-toggle{margin-left:auto;flex:none}
+.ll-shop-head strong{min-width:0;overflow-wrap:anywhere}
+.lf-forge .lf-grid{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+ padding:8px;background:#d7b177;border:2px solid #9c632d;border-radius:9px;
+ box-shadow:inset 0 0 0 2px #ffe6b6,inset 0 0 12px #622c1655;align-content:start
+}
+.lf-forge .lf-grid button.lf-piece{
+ display:grid;place-items:center;width:100%;padding:0;aspect-ratio:1;min-height:0;border:1px solid #94653b;
+ background:linear-gradient(140deg,#fff9e7,#f5e8c3);box-shadow:inset 0 2px 4px #743f162b,0 1px #ffebba
+}
+.lf-forge button.lf-piece[aria-pressed=true]{
+ background:radial-gradient(#fffbe3,#b6da8d);border-color:#235a31;
+ box-shadow:inset 0 0 0 2px #437844,0 0 0 1px #faffcc
+}
+.lf-forge button:is(:hover,:focus-visible):enabled{outline:2px solid #b66912;outline-offset:1px}
+.lf-forge button:disabled{cursor:default}
+.lf-forge :is(.lf-mark,.lf-worn){
+ position:absolute;border-radius:4px;font-size:11px;line-height:1.5;padding:0 4px
+}
+.lf-forge .lf-mark{right:1px;bottom:1px;background:#612716;color:#ffe995}
+.lf-forge .lf-worn{left:1px;top:1px;background:#235538;color:#fff1c8}
+.lf-icon{
+ display:block;width:84%;aspect-ratio:1;pointer-events:none;
+ background:url('icons.webp') no-repeat;background-size:700% 300%
+}
+.lf-icon.lf-hunt{background-image:url('hunt.webp');background-size:400% 200%}
+.lf-piece[data-lock=cosmetic]:not([aria-pressed=true]) .lf-icon{opacity:.7;filter:saturate(.6)}
+.lf-tabs{display:flex;gap:5px}
+.lf-forge button.lf-tab{flex:1;min-height:36px}
+.lf-forge .lf-empty{grid-column:1/-1;padding:18px 9px;text-align:center;background:#fff4d4;border-radius:6px}
+.lf-forge .lf-help{color:#704623;font-size:13px;text-align:center;padding:3px 0}
+.lf-forge button.lf-reset{margin-top:auto}
+.lf-forge .lf-stage{
+ position:relative;overflow:hidden;aspect-ratio:192/72;isolation:isolate;
+ width:100%;border-radius:8px;box-shadow:0 0 0 2px #693618,0 2px 0 2px #fff5cd
+}
+.lf-stage canvas{display:block;position:absolute;image-rendering:pixelated;pointer-events:none}
+.lf-stage .lf-hearth{inset:0;width:100%;height:100%}
+.lf-stage .lf-center{position:absolute;top:4%;left:38.5%;width:23%;filter:drop-shadow(0 2px 2px #3c1109)}
+.lf-center .lf-icon{width:100%}
+.lf-stage .lf-hammer{
+ width:15%;height:auto;top:12%;left:62%;transform:rotate(24deg);transform-origin:50% 90%;opacity:0
+}
+.lf-stage .lf-sparks{
+ position:absolute;left:50%;top:60%;background:#fffbe0;width:4px;height:4px;opacity:0;
+ box-shadow:-8px -6px #fff6a4,13px -5px #ffd26c,6px -18px #fff4b7,-16px -13px #ffb940,22px -12px #fff27b,-25px -2px #fff494
+}
+.lf-stage:is([data-hit=success],[data-hit=miss]) .lf-hammer{animation:lf-strike .55s ease-out}
+.lf-stage[data-hit=success] .lf-sparks{animation:lf-flare .38s .16s ease-out}
+.lf-stage[data-hit=success] .lf-center{animation:lf-shine .43s .16s ease-out}
+.lf-stage[data-hit=miss] .lf-center{animation:lf-shake .33s .16s ease-out}
+@keyframes lf-strike{
+ 0%{opacity:0;transform:rotate(35deg)}20%{opacity:1}36%{transform:rotate(-64deg)}
+ 65%{opacity:1;transform:rotate(3deg)}100%{opacity:0;transform:rotate(20deg)}
+}
+@keyframes lf-flare{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(3.9)}}
+@keyframes lf-shine{35%{filter:brightness(1.8) drop-shadow(0 0 11px #fff9bb);transform:scale(1.11)}}
+@keyframes lf-shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.lf-steps{display:flex;justify-content:center;gap:7px}
+.lf-steps .lf-step{color:#775232;background:#eed8a6;border:1px solid #ae8043;border-radius:5px;padding:2px 12px}
+.lf-steps .lf-step[data-on=true]{color:#fff5b9;background:#215237;box-shadow:inset 0 0 0 1px #eac364}
+.lf-forge .lf-power{
+ text-align:center;color:#19512e;font-size:17px;font-weight:800;white-space:pre-wrap
+}
+.lf-forge .lf-quote{color:#633915;background:#ffeebd;padding:7px 12px;border-radius:6px;min-height:34px}
+.lf-forge .lf-chance{color:#245324}
+.lf-forge button.lf-run,.lf-forge button.lf-tab[aria-pressed=true]{
+ color:#fff2c2;background:linear-gradient(#347a50,#143c2b);border-color:#533718;
+ box-shadow:inset 0 0 0 1px #e7bc64,inset 0 0 0 3px #21512e,0 2px 2px #49241655
+}
+.lf-forge button.lf-run{min-height:46px;font-size:16px;margin-top:auto}
+.lf-forge button.lf-run:disabled{background:#755e46;color:#fff4d3;box-shadow:inset 0 0 0 1px #dfb879}
+.lf-forge .lf-result{font-size:13px;min-height:20px;color:#74401f;text-align:center}
+.lf-result[data-outcome=success]{color:#20552c;font-weight:800}
+.lf-result[data-outcome=miss]{color:#912510;font-weight:800}
+.lf-forge .lf-note{grid-column:1/-1;color:#fff0bb;text-align:center;padding:2px 5px 4px;font-size:13px}
+@media (max-width:660px){
+ .lf-forge{grid-template-columns:minmax(0,1fr);gap:7px}
+ .lf-forge :is(.lf-rack,.lf-desk){gap:7px;padding:12px}
+ .lf-forge .lf-grid{max-height:168px;overflow-y:auto}
+ .lf-forge .lf-grid .lf-icon{max-width:58px}
+ .lf-forge .lf-stage{width:min(100%,350px);align-self:center}
+ .lf-forge .lf-note{grid-row:1}
+ .lf-forge .lf-help{font-size:12px;padding:0}
+ .lf-forge button.lf-reset{min-height:36px}
+ .ll-shop .ll-shop-head{padding:5px 6px;gap:4px;font-size:14px}
+ .ll-shop .ll-shop-head button:is(.lf-toggle,.ll-button){padding:5px 7px;font-size:13px}
+ .lf-lab main{padding:8px}
+}
+@media (max-height:520px) and (min-width:661px){
+ .lf-forge :is(.lf-rack,.lf-desk){padding:10px;gap:6px}
+ .lf-forge .lf-grid{max-height:180px;overflow-y:auto}
+ .lf-forge .lf-stage{width:min(100%,252px);align-self:center}
+ .lf-forge button.lf-run{min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){.lf-stage *{animation:none!important}}
+/* Match the six-column character inventory, including empty slots and touch scrolling. */
+.ll-shop .lf-grid{
+ grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-height:min(285px,43dvh);overflow-y:auto;
+ overscroll-behavior:contain;scrollbar-gutter:stable;touch-action:pan-y;scrollbar-width:thin;
+ scrollbar-color:#976337 #ebcf99
+}
+.ll-shop .lf-free{display:block;aspect-ratio:1;background:#f4e4c2;border-radius:6px;border:1px solid #b18b53}
+.ll-shop .lf-piece .lf-worn{font-size:10px;padding:0 3px}
+@media(max-width:660px){
+ .ll-shop .lf-grid{max-height:152px;padding:5px;gap:4px}
+ .ll-shop .lf-grid button.lf-piece{min-height:32px}
+}
+@media (max-height:520px) and (min-width:661px){.ll-shop .lf-grid{max-height:172px}}

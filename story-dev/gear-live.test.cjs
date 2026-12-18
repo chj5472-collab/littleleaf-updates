@@ -14,7 +14,7 @@ class Node {
  replaceChildren(...nodes){this.children=[];this.append(...nodes)}
  replaceWith(n){const list=this.parentNode.children;list[list.indexOf(this)]=n;n.parentNode=this.parentNode}
  setAttribute(k,v){this[k]=v}
- getContext(){return {clearRect(){},drawImage(){}}}
+ getContext(){return {clearRect(){},drawImage(){},fillRect(){},createRadialGradient(){return {addColorStop(){}}}}}
  focus(){}
  get isConnected(){return this.tag==='body'||!!this.parentNode?.isConnected}
  remove(){const a=this.parentNode.children;a.splice(a.indexOf(this),1);this.parentNode=null}
@@ -70,7 +70,9 @@ function setup(integrated=false){
   c.save=()=>c.saved=JSON.stringify(c.p);c.hud=noop;
   run(gear('ledger'));run(gear('host'));
  }
- run(gear('live'));
+ c.setTimeout=fn=>{c.finishHit=fn;return 1};
+ c.clearTimeout=()=>{c.finishHit=null};
+ for(const name of ['forge','forge-art','forge-ui','live'])run(gear(name));
  const dialog=body.querySelector('.ll-shop');
  const click=(root,title)=>{
   const button=root.all().find(n=>n.tag==='button'&&n.textContent===title);
@@ -298,4 +300,97 @@ test('consumable and misc stacks keep counts and the native potion command',()=>
  c.menuOpen='inventory';c.p.hp=c.p.mp=100;c.refreshInventory();
  bag.querySelector('.ll-cell').onclick();assert.equal(c.p.potions,2);
  c.p.potions=0;c.refreshInventory();assert.equal(bag.querySelectorAll('.ll-free').length,50);
+});
+test('Duncan practice keeps the 50th UID selected and leaves live sales, equipment, coins and bonuses unchanged',()=>{
+ const {c,run,dialog,click,keys}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0,capacity:50});
+ for(let i=0;i<50;i++)m.receive('iron_dagger');
+ m.equip(m.bag()[0].uid);m.receive('traveler_boots',true);
+ c.ACTIONS.talk();
+ const before=JSON.stringify(c.p),stats=JSON.stringify(run('StoryLedger.bonus(p,0)'));
+ click(dialog,'장비 강화');
+ assert.equal(dialog.querySelectorAll('.lf-piece').length,50);
+ const grid=dialog.querySelector('.lf-grid');
+ grid.scrollTop=188;grid.children[49].onclick();
+ click(dialog,'+1 강화 연습');
+ const runButton=dialog.querySelector('.lf-run');
+ assert.equal(runButton.disabled,true);
+ runButton.onclick();assert.equal(grid.scrollTop,188);
+ assert.equal(grid.children[49]['aria-pressed'],'true');
+ assert.equal(grid.children[0].querySelector('.lf-mark'),undefined);
+ assert.equal(grid.children[49].querySelector('.lf-mark').textContent,'+1');
+ assert.equal(dialog.querySelector('.lf-balance').textContent,'연습 잔액 119 코인');
+ assert.match(dialog.querySelector('.lf-result').textContent,/성공/);
+ c.finishHit();assert.equal(runButton.disabled,false);
+ assert.equal(dialog.querySelector('.lf-chance').textContent,'성공 확률  85%');
+ click(dialog,'거래로');runButton.onclick();
+ assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,undefined);
+ assert.equal(JSON.stringify(run('StoryLedger.bonus(p,0)')),stats);
+ click(dialog,'장비 강화');assert.equal(dialog.querySelectorAll('.lf-mark').length,0);
+ click(dialog,'+1 강화 연습');
+ keys.keydown({key:'Escape',preventDefault(){},stopImmediatePropagation(){}});
+ assert.equal(dialog.open,false);assert.equal(c.finishHit,null);
+ assert.equal(c.Story.paused,false);assert.equal(JSON.stringify(c.p),before);
+ c.scene='camp';c.ACTIONS.talk();assert.equal(dialog.querySelector('.lf-toggle'),undefined);
+ click(dialog,'닫기');
+});
+test('empty bag, live buy, practice reset and slot change do not create another save',()=>{
+ const {c,dialog,click}=setup(true);
+ c.ACTIONS.talk();
+ const staleBuy=dialog.all().find(button=>button.textContent==='구매');
+ click(dialog,'장비 강화');staleBuy.onclick();
+ assert.equal(c.saved,undefined);assert.equal(c.p.coins,123);
+ assert.ok(dialog.querySelector('.lf-empty'));assert.equal(dialog.querySelector('.lf-run').disabled,true);
+ click(dialog,'거래로');click(dialog,'구매');
+ const saved=c.saved,original=JSON.stringify(c.p);
+ click(dialog,'장비 강화');assert.equal(dialog.querySelectorAll('.lf-free').length,49);
+ click(dialog,'+1 강화 연습');c.finishHit();
+ click(dialog,'연습 초기화');
+ assert.equal(dialog.querySelector('.lf-name').textContent,'무쇠 단검 +0');
+ assert.equal(dialog.querySelector('.lf-balance').textContent,'연습 잔액 111 코인');
+ c.activeCharacterSlot=1;click(dialog,'+1 강화 연습');
+ assert.equal(dialog.querySelector('.lf-name').textContent,'무쇠 단검 +0');
+ assert.equal(c.saved,saved);assert.equal(JSON.stringify(c.p),original);
+ click(dialog,'닫기');
+});
+test('F8 workshop uses its own 21 items, lab wallet and reset, with failure and max-rank feedback',()=>{
+ const {c,run,click,body}=setup(true),before=JSON.stringify(c.p);
+ const root=new Node('div');body.append(root);
+ const html=read('dist/gear/forge.html');
+ assert.deepEqual(Array.from(html.matchAll(/src="(.*?)\.js"/g),m=>m[1]),['model','prologue-data','forge','forge-art','forge-ui']);
+ run('Math.random=()=>.99');
+ const panel=c.LeafForgeScreen.lab(root);
+ const label=cls=>root.querySelector('.lf-'+cls).textContent;
+ for(const [i,grade] of ['일반','고급','사냥'].entries()){
+  click(root,grade);assert.equal(root.querySelectorAll('.lf-piece').length,7);
+  assert.equal(label('name'),['무쇠 단검 +0','강철 사냥칼 +0','자수정 송곳니 +0'][i]);
+  root.querySelectorAll('.lf-piece')[1].onclick();assert.equal(label('run'),'강화 불가');
+ }
+ root.querySelectorAll('.lf-piece')[5].onclick();assert.match(label('power'),/보행 속도/);
+ click(root,'+1 강화 연습');c.finishHit();
+ click(root,'+2 강화 연습');c.finishHit();
+ assert.match(label('result'),/실패.*유지/);
+ assert.equal(label('balance'),'연습 잔액 182 코인');
+ run('Math.random=()=>0');click(root,'연습 초기화');
+ for(const n of [1,2,3]){click(root,'+'+n+' 강화 연습');c.finishHit()}
+ assert.equal(label('run'),'최고 단계');assert.equal(label('balance'),'연습 잔액 164 코인');
+ click(root,'일반');click(root,'사냥');assert.equal(label('name'),'자수정 송곳니 +3');
+ panel.close();assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,undefined);
+});
+test('opt-in adapter on a separate fixture confirms first and reports both paid outcomes once',()=>{
+ const {c,body,click}=setup(true),results=[];
+ const player={coins:12},model=c.LeafEquipment.create({player,slot:0});
+ const knife=model.receive('iron_dagger'),root=new Node('div');body.append(root);
+ const current=()=>true,start=()=>c.LeafForge.session({player,slot:0,current,random:()=>.99});
+ const view=c.LeafForgeScreen.mount(root,{start,current,settled:r=>results.push(r)});
+ assert.equal(root.querySelector('.lf-reset'),undefined);
+ c.confirm=()=>false;click(root,'+1 강화하기');
+ assert.equal(player.coins,12);assert.equal(results.length,0);
+ c.confirm=()=>true;click(root,'+1 강화하기');c.finishHit();
+ click(root,'+2 강화하기');c.finishHit();
+ assert.equal(player.coins,0);assert.equal(knife.enhance,1);
+ assert.deepEqual(results.map(r=>r.success),[true,false]);
+ assert.equal(root.querySelector('.lf-run').disabled,true);
+ assert.equal(c.p.coins,123);assert.equal(c.saved,undefined);
+ view.close();
 });
