@@ -46,6 +46,7 @@ const TerrainTraversal=(()=>{
   const rider=canCarry&&!active.climbing&&Math.abs(p.vy)<.01?
    active.movers.find(b=>Math.abs(p.y-b.y)<.02&&inside(p,b)):null;
   for(const b of active.movers){
+   b.carried=b===rider;
    b.prevX=b.x;b.prevY=b.y;b.elapsed+= Math.max(0,Math.min(.1,dt));
    const f=phase(b);
    b.x=b.startX+(b.toX-b.startX)*f;
@@ -92,8 +93,9 @@ const TerrainTraversal=(()=>{
  function landed(b,x,old,y,vy){
   if(vy<0||!inside({x},b)||y<b.y)return false;
   const was=b.movingTerrain?b.prevY:b.y;
-  // Riders were already carried to the new top before gravity.
-  return old<=was+1||b.movingTerrain&&Math.abs(old-b.y)<.02;
+  // A descending deck can move exactly the two pixels of a down-jump.
+  // Only a rider carried this tick may use the new top as the previous height.
+  return old<=was+1||b.carried===true&&Math.abs(old-b.y)<.02;
  }
  function rect(g,x,y,w,h,color){g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
  function rope(g,x,top,bottom,thick=6){

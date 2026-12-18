@@ -116,3 +116,17 @@ for(const hz of [30,60,120])test(`training decks clear the portal and adjacent l
  T.enter({platforms:[]});
  assert.equal(T.surfaces(map.platforms),map.platforms);
 });
+test('descending lift distinguishes riders from a deliberate two-pixel drop at 40 Hz',()=>{
+ for(const hz of [30,40,60,90,120]){
+  const {T,map,decks,movers}=setup(),dt=1/hz,b=movers[1],p={x:b.x+80,y:b.y,vy:0};
+  for(let i=0;i<hz*9;i++){
+   T.advance(map,p,dt);gravity(T,decks,p,dt);near(p.y,b.y);
+  }
+  assert.ok(b.y>b.prevY);
+  p.y+=2;p.vy=110;
+  for(let i=0;i<5;i++){
+   T.advance(map,p,dt);gravity(T,decks,p,dt);
+   assert.ok(p.y>b.y+1&&p.vy>0,'down-jump caught at '+hz+' Hz');
+  }
+ }
+});

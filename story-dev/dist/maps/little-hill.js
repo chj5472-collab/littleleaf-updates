@@ -141,11 +141,17 @@ const LittleHill=(()=>{
   }
   g.globalAlpha=1;
  }
- function draw(g,view,width,t,state){
+ function draw(g,view,width,t,state,lift=0){
   const [art]=images();
   if(!art.naturalWidth)return false;
   if(!landscape)prepare(art);
-  g.save();g.drawImage(landscape,view,0,width,720,0,0,width,720);
+  g.save();
+  if(lift){
+   // Only extend the sky. The fruit, both ledges and ground stay on the world grid.
+   g.drawImage(landscape,view,0,width,240,0,0,width,240+lift);
+   g.translate(0,lift);
+   g.drawImage(landscape,view,240,width,480,0,240,width,480);
+  }else g.drawImage(landscape,view,0,width,720,0,0,width,720);
   g.translate(-view,0);atmosphere(g,t,view,view+width);fruit(g,t,state);g.restore();
   return true;
  }
@@ -174,5 +180,5 @@ const LittleHill=(()=>{
   g.save();g.beginPath();g.roundRect(x-78,near?399:422,156,near?53:30,8);
   g.fillStyle='#142e27e8';g.fill();g.restore();
  }
- return Object.freeze({images,draw,actor,shadow,mark,sign,picked});
+ return Object.freeze({jumpRoom:112,images,draw,actor,shadow,mark,sign,picked});
 })();

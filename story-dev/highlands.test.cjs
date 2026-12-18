@@ -438,3 +438,54 @@ test('compact maps have no upper collisions, preserve arrivals, and keep the cam
   }
  }
 });
+test('highest ledge jumps retain headroom, then settle without moving the hill on normal jumps',()=>{
+ const {w,p,s,enter}=setup(),c=s.camera;
+ for(const id of ['hill','flowers','wind','training','mushroom','crystal','cave'])
+ for(const hz of [30,40,60,120])for(const initial of [-650,-1000]){
+  const m=enter(id),dt=Math.min(.033,1/hz);
+  const deck=m.platforms.reduce((a,b)=>a.y<b.y?a:b);
+  p.x=deck.x+deck.w/2;p.y=deck.y;let v=initial;
+  c.tick(m,0);const rest=c.lift();
+  for(let i=1;i<=3*hz;i++){
+   v+=1550*dt;p.y=Math.min(deck.y,p.y+v*dt);
+   if(p.y===deck.y)v=0;
+   const before=c.lift();c.tick(m,i/hz);
+   const pos=c.screen(p.x,p.y);
+   assert.ok(pos.y>=120&&pos.y<=596,[id,hz,initial,pos.y].join('/'));
+   assert.ok(Math.abs(c.lift()-before)<=Math.ceil(1000*dt)+1,id);
+   assert.ok(Math.abs(c.world(pos.x,pos.y).y-p.y)<1e-6);
+   if(id==='hill'&&initial===-650)assert.equal(c.lift(),0);
+  }
+  assert.equal(c.lift(),rest,id);
+ }
+});
+test('vertical scrolling reuses the same canopy paths on repeated frames',()=>{
+ const {w,s,enter}=setup();let builds=0;
+ w.Path2D=class{constructor(){builds++}moveTo(){}lineTo(){}closePath(){}};
+ const map=enter('mushroom'),g=new Proxy({},{get:()=>()=>{}});
+ const frame=y=>{s.camera.focus(y);map.highlands.upper(g,630,1280,0)};
+ frame(0);const first=builds;assert.ok(first>0);
+ for(let i=0;i<120;i++)frame(250-i*5);
+ assert.equal(builds,first);
+ s.camera.focus(null);
+});
+test('patched engine honors both foot margins, ascent and drop-through on every fixed ledge',
+ {skip:!process.env.LEAF_TEST_DIST},()=>{
+ let game=fs.readFileSync(path.join(process.env.LEAF_TEST_DIST,'game.js'),'utf8');
+ for(const [file,a,b] of rules)if(file==='game.js')game=game.replace(a,()=>b);
+ const start=game.indexOf('let floor=GROUND;for(const b of platforms)');
+ const stop=game.indexOf('if(p.y>=floor)',start);
+ assert.ok(start>=0&&stop>start);
+ const floor=vm.runInNewContext('(platforms,p,old)=>{'+game.slice(start,stop)+'return floor}',{GROUND:574});
+ const {w}=setup();
+ for(const m of w.MAPS)for(const b of m.platforms){
+  const label=[m.name,b.x,b.y].join('/');
+  for(const [x,inside] of [[b.x-12,false],[b.x-11,true],[b.x+b.w+11,true],[b.x+b.w+12,false]]){
+   assert.equal(floor([b],{x,y:b.y+1,vy:100},b.y-2),inside?b.y:574,label);
+   if(!inside)continue;
+   assert.equal(floor(m.platforms,{x,y:b.y+1,vy:100},b.y-2),b.y,label);
+   assert.equal(floor([b],{x,y:b.y+1,vy:-100},b.y+3),574,label);
+   assert.equal(floor([b],{x,y:b.y+5,vy:110},b.y+2),574,label);
+  }
+ }
+});

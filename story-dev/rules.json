@@ -100,7 +100,7 @@
   [
     "game.js",
     "function nextMapIndex(){",
-    "function nextMapIndex(){\n if(MAPS[p.map]?.yard)return Story.ids[MAPS[p.map].yard.door.to];\n if(MAPS[p.map]?.pathHall)return Story.ids.ridge;if(Story.here())return Story.exit();\n if(MAPS[p.map]?.room&&window.LeafChapter?.on()&&LeafChapter.number()===24)return;"
+    "function nextMapIndex(){\n if(MAPS[p.map]?.yard)return Story.ids[MAPS[p.map].yard.door.to];\n if(MAPS[p.map]?.pathHall)return Story.ids.ridge;if(Story.here())return Story.exit();\n if(MAPS[p.map]?.room&&typeof LeafChapter!=='undefined'&&LeafChapter.on()&&LeafChapter.number()===24)return;"
   ],
   [
     "game.js",

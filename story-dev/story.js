@@ -1,10 +1,11 @@
 'use strict';
 // Positive lift moves the world down. Coordinates are in unscaled canvas pixels.
 const StoryCamera=(()=>{
- let scene,velocity=0,limit=0,offset=0,goal=0,last=null,focusY=null;
+ let scene,velocity=0,jumpRoom=0,limit=0,offset=0,goal=0,last=null,focusY=null;
  function enter(map){
   scene=map;last=focusY=null;velocity=offset=goal=0;
   const field=map?.groveArt||map?.leafField||map?.farmArt||map?.hillArt||map?.villageArt;
+  jumpRoom=field?.jumpRoom??0;
   const top=map?.cameraTop??field?.cameraTop;
   const peak=Math.min(0,...(map?.platforms||[]).map(b=>b.y));
   limit=Number.isFinite(top)?Math.max(0,-top):peak<0?390-peak:0;
@@ -13,9 +14,12 @@ const StoryCamera=(()=>{
  // Following the same target in flight and on landing avoids recentering in a single frame.
  function tick(map,t){
   if(scene!==map)enter(map);
-  if(!limit)return;
+  // The short hill needs overscan only above the apex of a regular jump.
+  const ceiling=focusY==null&&jumpRoom?jumpRoom:limit;
+  if(!ceiling)return;
   const dt=last==null?0:Math.min(.08,Math.max(0,t-last));
-  const next=Math.min(limit,Math.max(0,focusY==null?390-p.y:360-focusY));
+  const target=jumpRoom?220-p.y:390-p.y;
+  const next=Math.min(ceiling,Math.max(0,focusY==null?target:360-focusY));
   if(focusY!=null||last==null){
    offset=goal=next;velocity=0;
   }else if(dt>0){
@@ -25,7 +29,7 @@ const StoryCamera=(()=>{
    velocity=drift+(velocity-drift-rate*b*dt)*decay;
    goal=next;
    // Protect the viewport on very long falls or a warp. Regular jumps stay inside.
-   const safe=Math.min(limit,Math.max(0,184-p.y,Math.min(596-p.y,offset)));
+   const safe=Math.min(ceiling,Math.max(0,(jumpRoom?128:184)-p.y,Math.min(596-p.y,offset)));
    if(safe!==offset){velocity=0;offset=safe}
   }
   last=t;

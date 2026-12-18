@@ -178,6 +178,20 @@ const Highlands=(()=>{
   }
   g.restore();
  }
+ // These silhouettes depend only on the tree index. Reuse the local path
+ // while the camera moves instead of rebuilding its 112 segments each frame.
+ const canopyMasks=new Map();
+ function clipCanopy(g,i){
+  const cached=canopyMasks.get(i);
+  if(cached){g.clip(cached);return}
+  const path=typeof Path2D==='function'?new Path2D():g;
+  if(path===g)g.beginPath();
+  path.moveTo(-370,-200);path.lineTo(520,-200);
+  for(let u=520;u>=-372;u-=8)path.lineTo(u,round(39+17*sin(u*.031+i)+8*sin(u*.12)));
+  path.closePath();
+  if(path===g)g.clip();
+  else{canopyMasks.set(i,path);g.clip(path)}
+ }
  function install(map){
   const id=map.storyId;
   if(!HighlandRoutes.sizes[id])return;
@@ -231,9 +245,7 @@ const Highlands=(()=>{
     for(let i=Math.floor(view/256)-2;i*256<view+span+521;i++){
      const x=i*256-view,h=round(205+42*sin(i*1.9)+24*sin(i*.64));
      g.save();g.translate(x,0);if(i%2)g.scale(-1,1);
-     g.save();g.beginPath();g.moveTo(-370,-200);g.lineTo(520,-200);
-     for(let u=520;u>=-372;u-=8)g.lineTo(u,round(39+17*sin(u*.031+i)+8*sin(u*.12)));
-     g.closePath();g.clip();
+     g.save();clipCanopy(g,i);
      g.drawImage(oak,0,0,oak.width||oak.naturalWidth,(oak.height||oak.naturalHeight)*.46,-370,-h+84,890,h);
      g.restore();
      g.drawImage(bough,2,69,624,152,-248,-20,500,122);
