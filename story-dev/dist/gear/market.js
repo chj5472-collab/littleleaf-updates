@@ -20,7 +20,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   visit.bagScroll=reset?0:grid.scrollTop;
   visit.feedback=message;redraw();
  }
- for(const tab of ['장비','소비','기타']){
+ for(const tab of (window.LeafSupplyUI?['장비','기타']:['장비','소비','기타'])){
   const button=btn(tab,()=>{if(active()){visit.bagTab=tab;update('',true)}});
   pressed(button,visit.bagTab===tab);tabs.append(button);
  }

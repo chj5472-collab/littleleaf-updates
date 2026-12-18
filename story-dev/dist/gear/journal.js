@@ -1,0 +1,248 @@
+'use strict';
+// Presentation only. All receipts, tracking and active-slot checks belong to LeafQuestLog.
+window.LeafQuestUI=(()=>{
+ const log=window.LeafQuestLog,board=$('questPanel'),paper=board.querySelector('.quest-paper');
+ const types={main:'메인',side:'서브',job:'직업',daily:'일일'};
+ const states={active:'진행 중',ready:'완료 가능',available:'수락 가능',completed:'완료한 퀘스트'};
+ const icons={
+main:'<path d="M12 1 22 11 12 23 2 11Z" fill="currentColor" stroke="#84521a"/><path d="M7 15Q6 7 17 6Q18 14 10 16L15 9Z" fill="#705019"/>',
+sub:'<path d="M3 4h18v13H11l-6 5v-5H3Z" fill="#559fc4" stroke="#315a73"/><path d="M7 9h10M7 12h7" stroke="white" stroke-width="1.5"/>',
+job:'<path d="M12 2 21 5v7Q21 17 12 22Q3 17 3 12V5Z" fill="#9663b9" stroke="#5a376c"/><path d="M12 5 14 10 18 11 14 13 12 18 10 13 6 11 10 10Z" fill="#fce3ff"/>',
+pin:'<path d="M12 22C5 14 4 11 4 9a8 8 0 1 1 16 0q0 4-8 13Z" fill="currentColor"/><circle cx="12" cy="9" r="3.3" fill="#fff2ca"/>',
+flag:'<path d="M5 22V3M6 4Q9 1 13 4T21 4L21 14Q18 16 13 14T6 14Z" stroke="currentColor" fill="currentColor" stroke-width="2"/>',
+check:'<path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="3.2" fill="none"/>',
+book:'<path d="M2 5Q7 3 12 7Q17 3 22 5V20Q16 18 12 21Q8 18 2 20Z" fill="#d8973a" stroke="#ffde88"/><path d="M3 3Q7 2 12 5Q17 2 21 3V17Q16 16 12 19Q8 16 3 17Z" fill="#fff1b6" stroke="#91602b"/><path d="M12 5v14M5 7l5 1m-5 2 5 1m4-2q0-3 5-3q0 4-5 4" stroke="#996c30" fill="none"/>',
+up:'<path d="M5 15L12 8L19 15" stroke="currentColor" stroke-width="2" fill="none"/>',
+down:'<path d="M5 9L12 16L19 9" stroke="currentColor" stroke-width="2" fill="none"/>'};
+const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+icons[key]+'</svg>';
+
+ const symbol=t=>ico(t==='daily'?'book':t==='side'?'sub':t,19);
+ const escape=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ const number=n=>Number(n||0).toLocaleString('ko-KR');
+ const supplies=new Set(['small_hp_potion','small_mp_potion','hp_potion','mp_potion','mixed_potion','return_sunleaf','return_windvale','return_nearest']);
+ const supplyIcon=id=>supplies.has(id)?'gear/supplies/'+id+'.webp':null;
+ const villagers=['베론','루미','로빈','미아','던컨','레온'];
+ const views=new Set('homeYard home village farm hill flowers fire ruins wind training mushroom camp trial crystal cave'.split(' '));
+ function portrait(q){
+  const i=villagers.indexOf(q.npcName||q.npc);
+  if(i>=0)return 'villagers.webp) '+(i%3)*50+'% '+(i>=3?100:0)+'%/300% 200%';
+  if(q.npc==='엘리나')return 'elina.webp) '+(q.id==='farewell'?100:0)+'% 0/200% 100%';
+  if(q.npc==='모험가'||q.npc===custom.name)return 'adventurers.webp) '+(custom.gender==='female'?100:0)+'% 0/200% 100%';
+  return 'leaves.svg) center/80% no-repeat';
+ }
+ const dialog=document.createElement('dialog'),nav=document.createElement('button');
+ dialog.id='journal';dialog.setAttribute('aria-labelledby','jr-title');
+ dialog.innerHTML='<div id="jrwin"><header>'+ico('book',33)+'<span id="jr-title">퀘스트</span><div class="flour"></div><span class="jr-count"></span><button class="closejr" aria-label="퀘스트 닫기">×</button></header>'+
+  '<div class="jrbody"><aside><nav aria-label="분류"></nav><div class="jrlist"></div></aside><article></article></div></div>';
+ document.body.append(dialog);
+ const find=s=>dialog.querySelector(s),list=find('.jrlist'),detail=find('article');
+ nav.type='button';nav.className='navbutton';nav.id='jr-open';nav.setAttribute('aria-haspopup','dialog');
+ nav.innerHTML='퀘스트 <kbd hidden></kbd>';$('openSkills').before(nav);
+ const summary=document.createElement('span'),hud=document.createElement('div');
+ summary.className='jrhead';hud.id='jrhud';board.querySelector('summary').append(summary);paper.append(hud);
+ let slot=null,selected=null,category='all',last='',lastRead=0,previous=new Set(),owner,notice='',lastKey='',lastHint='';
+ const folded=new Set();
+ const current=q=>q.type==='main'&&q.status!=='completed';
+ function goal(o,animate=false){
+  const done=o.total>0&&o.count>=o.total;
+  const percent=Math.max(0,Math.min(100,100*o.count/(o.total||1)));
+  const art=o.label.includes('풀방울')?'wind-forest/windleaf':o.label.includes('버섯방울')?'sun-mushroom/redcap':o.label.includes('수정방울')&&!o.label.includes('타락')?'star-crystal/stardrop':'';
+  return '<div class="target'+(done?' achieved':'')+(animate?' pop':'')+'">'+
+   (done?ico('check',22):art?'<div class="slm" style="background-image:url(assets/story/'+art+'.webp)"></div>':'')+
+   '<div class="jrmeasure"><div class="jrf"><span>'+escape(o.label)+'</span><span class="tally"><b>'+number(o.count)+'</b> / '+number(o.total)+'</span></div>'+
+   '<div class="jrbar"><i style="width:'+percent+'%"></i></div></div></div>';
+ }
+ function fillReward(q){
+  const row=find('.rewards'),r=q.reward;
+  if(!row||!r)return;
+  const add=(name,count,src,icon)=>{
+   const entry=document.createElement('div');
+   if(src){icon=document.createElement('img');icon.src=src;icon.alt=''}
+   if(icon)entry.append(icon);
+   entry.append(document.createTextNode(name));
+   if(count){const qty=document.createElement('b');qty.textContent=number(count);entry.append(qty)}
+   row.append(entry);
+  };
+  if(r.xp)add('경험치',r.xp,'dialogue/leaves.svg');
+  if(r.coins)add('코인',r.coins,'assets/leaf-coin.png');
+  if(r.potions)add('혼합 물약',r.potions,supplyIcon('mixed_potion'));
+  for(const id of r.items||[]){
+   const item=window.LeafGearUI?.rewardItem(id);
+   add(item?.name||id,null,supplyIcon(id),item?.icon);
+  }
+  if(!row.children.length)row.textContent='별도 보상 없음';
+ }
+ function locationOf(q){
+  const id=MAPS[q.map]?.storyId||'field-'+q.map;
+  return LeafAtlasData.pages().flatMap(page=>page.nodes).find(n=>n.id===id||
+   (['village','fire','ruins'].includes(id)&&n.place==='village'));
+ }
+ function showDetail(q,v){
+  if(!q){detail.innerHTML='<div class="blank">'+ico('book',46)+'표시할 퀘스트가 없어요.</div>';return}
+  const pinned=v.tracked.includes(q.id),complete=q.status==='completed',area=locationOf(q);
+  const full=!pinned&&v.tracked.length>=3;
+  const status=complete?'완료':states[q.status];
+  const mode=q.type==='main'&&q.reward?.items?.length;
+  detail.innerHTML='<div class="jrhero"><div class="jrmeta">'+symbol(q.type)+escape(types[q.type])+' 퀘스트 <em>'+status+'</em></div>'+
+   '<h1>'+escape(q.title)+'</h1><div class="place">권장 Lv. '+number(q.level)+' <span></span>'+ico('pin',16)+escape(q.region)+'</div></div>'+
+   '<section><div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+escape(q.description)+'</p></div></div>'+
+   (v.dailyHistory?.[q.id]?.length?'<p>완료 기록 · '+escape(v.dailyHistory[q.id].join(', '))+'</p>':'')+'<h3>퀘스트 목표</h3>'+q.objectives.map(o=>goal(o)).join('')+
+   (q.reward?'<h3>완료 보상'+(q.claimed?'<em>수령 완료</em>':'')+'</h3><div class="rewards"></div>':'')+
+   (mode?'<small>장비는 수락할 때 지급돼요.</small>':'')+'</section>'+
+   '<footer><small role="status">'+escape(notice||(full&&!complete?'최대 3개까지 추적할 수 있어요.':''))+'</small>'+
+   '<button class="jrwhere">'+ico('pin',19)+'위치 확인</button>'+
+   (complete?'':'<button class="jrpin" '+(full?'disabled':'')+'>'+ico('flag',17)+(pinned?'추적 해제':'퀘스트 추적')+'</button>')+'</footer>';
+  if(area&&views.has(area.id))find('.jrhero').style.setProperty('--scenery','url("../assets/story/world-atlas/views/'+area.id+'.webp")');
+  find('.leon').style.background='#e0bb7f url(dialogue/'+portrait(q);
+  fillReward(q);
+  find('.jrwhere').onclick=()=>{
+   if(!valid(v.slot))return;
+   if(!area){find('footer small').textContent='아직 방문하지 않은 지역이에요.';return}
+   close();
+   if(!window.LeafAtlas.locate(q.map))open(q.id);
+  };
+  if(!complete)find('.jrpin').onclick=()=>{
+   if(!valid(v.slot))return;
+   notice=log.track(q.id,!pinned,v.slot)?'':'추적 목록을 다시 확인해 주세요.';
+   refresh(true);
+  };
+ }
+ function draw(v){
+  const oldScroll=list.scrollTop,detailScroll=detail.scrollTop;
+  const focus=dialog.contains(document.activeElement)?document.activeElement:null;
+  const filter=v.quests.filter(q=>category==='all'||q.type===category);
+  const sorted=Object.keys(states).flatMap(s=>filter.filter(q=>q.status===s));
+  const q=sorted.find(q=>q.id===selected)||sorted[0];
+  selected=q?.id;
+  find('.jr-count').innerHTML='추적 중 <b>'+v.tracked.length+' / 3</b>';
+  find('nav').innerHTML=Object.entries({all:'전체',...types}).filter(([t])=>t!=='daily'||v.quests.some(r=>r.type===t)).map(([t,title])=>
+   '<button data-type="'+t+'" aria-pressed="'+(category===t)+'">'+(t==='all'?'':symbol(t))+title+'</button>').join('');
+  list.replaceChildren();
+  for(const [state,title] of Object.entries(states)){
+   const rows=filter.filter(r=>r.status===state);
+   if(state==='completed')rows.reverse();
+   const group=document.createElement('details');
+   group.open=!!rows.length&&!folded.has(state);
+   group.innerHTML='<summary class="group">'+ico('up',16)+title+'<b>'+rows.length+'</b></summary>';
+   group.ontoggle=()=>{if(group.isConnected&&rows.length)group.open?folded.delete(state):folded.add(state)};
+   if(!rows.length)group.insertAdjacentHTML('beforeend','<p>해당하는 퀘스트가 없어요.</p>');
+   for(const r of rows){
+    const b=document.createElement('button'),active=selected===r.id;
+    b.className=active?'current':'past';b.dataset.id=r.id;b.setAttribute('aria-pressed',String(active));
+    b.innerHTML=(state==='completed'?ico('check',17):symbol(r.type))+'<span>'+escape(r.title)+
+     (active?'<div>Lv. '+number(r.level)+'　·　'+escape(r.region)+'</div>':'')+'</span>'+
+     (v.tracked.includes(r.id)?ico('flag',17):active?'':'<small>Lv. '+number(r.level)+'</small>');
+    group.append(b);
+   }
+   list.append(group);
+  }
+  showDetail(q,v);list.scrollTop=oldScroll;detail.scrollTop=detailScroll;
+  if(focus&&!focus.isConnected){
+   const next=[...dialog.querySelectorAll('button')].find(b=>focus.dataset.id?b.dataset.id===focus.dataset.id:
+    focus.dataset.type?b.dataset.type===focus.dataset.type:b.className===focus.className);
+   next?.focus({preventScroll:true});
+  }
+ }
+ function renderHud(v,key){
+  const tracked=v.tracked.map(id=>v.quests.find(q=>q.id===id)).filter(Boolean);
+  const achieved=new Set();
+  summary.innerHTML=ico('book',19)+'퀘스트 <small>'+tracked.length+' / 3</small>'+(key?'<kbd>'+escape(key)+'</kbd>':'');
+  const markup=tracked.map(q=>{
+   const ready=q.status==='ready';
+   const hint=current(q)&&!board.classList.contains('la-hunt')?v.guidance:'';
+   const objectives=q.objectives.map((o,i)=>{
+    const id=q.id+'#'+i;
+    if(o.total>0&&o.count>=o.total)achieved.add(id);
+    return goal(o,achieved.has(id)&&!previous.has(id));
+   }).join('');
+
+   return '<button class="jrcard'+(ready?' ready':'')+'" data-id="'+escape(q.id)+'">'+
+    '<span class="jrquest">'+symbol(q.type)+'<span>'+escape(q.title)+'</span><small>'+
+    (ready?'완료 가능':q.status==='available'?'수락 가능':'Lv. '+number(q.level))+'</small></span>'+
+    (q.status==='available'&&hint?'':objectives)+(hint?'<span class="jrguide">'+escape(hint)+'</span>':'')+'</button>';
+  }).join('');
+  hud.innerHTML=markup||'<button class="jrempty">추적할 퀘스트 선택</button>';
+  previous=achieved;
+ }
+ function clear(){
+  board.classList.remove('jr-live');hud.replaceChildren();summary.replaceChildren();
+  if(dialog.open)close();
+  list.replaceChildren();detail.replaceChildren();folded.clear();previous.clear();
+  slot=selected=owner=null;last=notice=lastHint='';category='all';
+ }
+ function valid(id){
+  if(activeCharacterSlot!==id||slot!==id||p!==owner||!started||window.leafLoading||StoryTrial.active()){
+   clear();return false
+  }
+  return true;
+ }
+ function refresh(force=false){
+  if(!started||window.leafLoading||!Number.isInteger(activeCharacterSlot)||StoryTrial.active()||!p?.story){
+   if(slot!==null)clear();nav.hidden=true;return;
+  }
+  if(slot!==null&&(slot!==activeCharacterSlot||owner!==p))clear();
+  if(dialog.open&&menuOpen!=='questLog')close();
+  const key=keyName(bindings.questLog)||'';
+  if(lastKey!==key){lastKey=key;nav.firstElementChild.hidden=!key;nav.firstElementChild.textContent=key}
+  const mode=board.dataset.ready||'';
+  const special=mode.startsWith('route-')||p.story.huntTrip||Story.finished()&&mode==='story';
+  const hint=$('questText').textContent+'|'+mode+'|'+p.map+'|'+key+'|'+board.classList.contains('la-hunt');
+  const now=performance.now();
+  // Native HUD updates can run every frame. Poll only as a backstop for side-quest changes.
+  if(!force&&slot!==null&&lastHint===hint&&now-lastRead<450)return;
+  lastRead=now;lastHint=hint;
+  const v=log.snapshot();
+  if(v.slot===null){clear();nav.hidden=true;return}
+  nav.hidden=false;slot=v.slot;owner=p;
+  const customHud=!special&&(mode==='story'||v.quests.some(q=>q.id.startsWith('first:')&&q.status!=='completed')||
+   v.tracked.length>0&&!$('questTitle').textContent);
+  board.classList.toggle('jr-live',customHud);
+  const signature=JSON.stringify([v,customHud,key,board.classList.contains('la-hunt')]);
+  if(last===signature&&!force)return;
+  last=signature;
+  if(customHud)renderHud(v,key);else hud.replaceChildren();
+  if(dialog.open)draw(v);
+ }
+ function close(){
+  if(!dialog.open)return false;
+  dialog.close();if(menuOpen==='questLog')menuOpen=null;clearHeldInputs();$('world').focus({preventScroll:true});
+  return true;
+ }
+ function open(id){
+  if(dialog.open||!started||!characterCreated||menuOpen||capturing||window.leafLoading||Story.paused||
+     StoryEvents.active()||StoryDialogue.active()||StoryTrial.active()||document.querySelector('dialog[open]')||$('game').inert)return false;
+  refresh(true);if(slot===null)return false;
+  const v=log.snapshot();if(v.slot!==slot)return false;
+  category='all';notice='';selected=typeof id==='string'?id:v.tracked[0];folded.clear();
+  list.scrollTop=detail.scrollTop=0;draw(v);
+  dialog.showModal();menuOpen='questLog';clearHeldInputs();find('.closejr').focus({preventScroll:true});
+  return true;
+ }
+ const toggle=()=>dialog.open?close():open();
+ window.addEventListener('leaf:quest-toggle',e=>{
+  const v=log.snapshot();
+  if(v.slot!==null&&v.slot===e.detail?.slot)toggle();
+ });
+ // Escape and menu shortcuts are already dispatched by the engine.
+ const nativeClose=closeMenu,nativeOpen=openMenu;
+ closeMenu=function(...args){if(dialog.open&&menuOpen==='questLog')return close();return nativeClose.apply(this,args)};
+ openMenu=function(...args){if(dialog.open)close();return nativeOpen.apply(this,args)};
+ nav.onclick=()=>open();
+ hud.onclick=e=>{if(valid(slot))open(e.target.closest('button')?.dataset.id)};
+ find('nav').onclick=e=>{
+  const b=e.target.closest('button');if(!b||!valid(slot))return;
+  category=b.dataset.type;selected=null;notice='';folded.clear();list.scrollTop=detail.scrollTop=0;
+  refresh(true);
+ };
+ list.onclick=e=>{
+  const b=e.target.closest('button');if(!b||!valid(slot))return;
+  selected=b.dataset.id;notice='';detail.scrollTop=0;refresh(true);
+ };
+ find('.closejr').onclick=close;
+ dialog.oncancel=e=>{e.preventDefault();close()};
+ dialog.onclick=e=>{if(e.target===dialog)close()};
+ // Paused scenes do not necessarily call renderQuestBoard. Drop stale slot data even then.
+ setInterval(()=>{if(!document.hidden&&(dialog.open||slot!==null||started))refresh()},500);
+ refresh(true);
+ return Object.freeze({open,close,toggle,refresh,isOpen:()=>dialog.open,supplyIcon});
+})();

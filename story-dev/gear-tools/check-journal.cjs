@@ -1,0 +1,78 @@
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),{chromium}=require('playwright');
+const dist=path.resolve(process.env.LEAF_TEST_DIST),source=path.resolve(__dirname,'..');
+const patch=require(source+'/patch.cjs')(dist);
+const server=http.createServer((req,res)=>{
+ const file=decodeURIComponent(new URL(req.url,'http://localhost').pathname.slice(1))||'index.html';
+ if(file.includes('..')||file.includes('\\'))return res.writeHead(400).end();
+ const r=path.join(source,'dist',file);
+ try{
+ const data=Object.hasOwn(patch,file)?Buffer.from(patch[file]):fs.readFileSync(fs.existsSync(r)?r:path.join(dist,file));
+ res.setHeader('Content-Type',({svg:'image/svg+xml',js:'text/javascript',css:'text/css',html:'text/html',webp:'image/webp',png:'image/png',ogg:'audio/ogg',mp3:'audio/mpeg',mp4:'video/mp4'})[file.split('.').at(-1)]||'application/octet-stream');res.end(data)
+ }catch(e){res.writeHead(404).end()}
+});
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const base='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--disable-dev-shm-usage']});
+ try{
+ const page=await browser.newPage({hasTouch:true,viewport:{width:1280,height:720}}),errors=[];
+ page.on('pageerror',err=>{console.log('error',err.message.slice(0,156));errors.push(err)});
+ page.on('console',m=>{if(m.type()==='error')console.log('console',m.text().slice(0,96))});
+ page.on('response',r=>{if(r.status()>=400) console.log('HTTP',r.status(),r.url().slice(-90))});page.setDefaultTimeout(4000);
+ await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+ await page.waitForSelector('#lab-badge',{state:'attached'});
+
+ await page.evaluate(()=>{
+  started=true;window.leafLoading=false;characterCreated=true;Story.paused=false;
+  $('titleScreen').hidden=true;$('game').inert=false;$('loadingScreen').hidden=true;
+  window.stage=(id='paths',lv=8)=>{
+    const q=Story.stages.find(q=>q.id===id),idx=MAPS.findIndex(m=>m.storyId===q.place);
+    p.map=idx;p.level=lv;p.story={id,version:1,status:'ready',place:q.place,count:0,history:{},items:[],paidKills:{},xpKills:{}};
+    p.x=MAPS[idx].shop?.x||400;p.y=GROUND;p.vy=0;
+  };stage();
+  custom.name='모험가1';p.coins=250;p.loot={};p.hp=23;p.mp=42;p.xp=15;
+  const E=LeafEquipment,m=E.create({player:p,slot:0,trial:false});
+  for(const [i,id] of E.allIds.entries()){
+   const row=m.receive(id);row.options=[i%2?{critChancePct:10}:{attackPct:2}];if(i<7)m.equip(row.uid);
+  }
+  inventoryTab='장비';characterTab='Equipment';hud();save();
+ });
+ const run=(fn,...args)=>page.evaluate(fn,...args),click=sel=>page.locator(sel).first().click();
+ const sleep=n=>page.waitForTimeout(n);
+ const q=[];page.on('dialog',async d=>{q.push(d.message().slice(0,28));await d.accept()});
+await run(()=>{stage('patrol',5);p.story.status='active';p.story.count=7; p.gear.equipped={};p.hp=93;p.mp=72; p.x=630;hud();console.log(Story.current())});
+const key=async k=>{await page.keyboard.press(k);await sleep(75)};
+await page.waitForFunction(()=>window.LeafSupplyUI&&window.LeafQuestUI);
+await run(()=>{for(const q of Story.stages.slice(0,14))p.story.history[q.id]=Story.reward(q);hud()});
+console.log('key',await run(()=>[bindings.questLog,controlOnKey('KeyQ'),typeof LeafSupplyUI]));
+await key('q');assert(await run(()=>$('journal').open));await key('q');assert(!await run(()=>$('journal').open));
+await click('#jrhud .jrcard');await click('.jrpin');assert.deepEqual(await run(()=>readCharacterSlot(0).p.story.journal.muted),['patrol']);
+await click('.jrpin');await click('#jrwin nav [data-type=side]');assert(await page.locator('.blank').isVisible());
+await click('#jrwin nav [data-type=main]');await click('#jrwin [data-id=knife]');console.log('knife',await run(()=>document.querySelector('#jrwin article').innerText));assert(await run(()=>document.querySelector('#jrwin article').innerText.includes('수령 완료')));
+await click('#jrwin [data-id=patrol]');await click('.jrwhere');assert(await run(()=>$('leaf-atlas').open));await key('Escape');
+await run(()=>{placeOnKeyboard('questLog','KeyJ');hud()});await key('q');assert(!await run(()=>$('journal').open));await key('j');assert(await run(()=>$('journal').open));await key('Escape');
+console.log('menu',await run(()=>[menuOpen,$('journal').open]));
+const triple=await run(()=>{
+ const L=LeafQuestLog;
+ for(const [id,type] of [['side:a','side'],['job:b','job'],['side:c','side']]){
+  if(!L.register({id,type,title:id,level:1,map:p.map,npc:'레온',description:'test',objectives:[{label:'test',total:2}],reward:{coins:1}})||!L.accept(id,0))throw Error(id);
+  L.track(id,true,0);
+ }
+ L.progress('side:a',0,2,0);LeafQuestUI.refresh(true);
+ return [L.snapshot().tracked,$('jrhud').innerText];
+});console.log('tracking',triple);assert.equal(triple[0].length,3);assert(triple[1].includes('완료 가능'));
+await run(()=>{stage('paths',8);p.coins=250;hud()});await sleep(140);console.log('shop',await run(()=>[LeafConsumables.snapshot(),LeafGearUI.openShop()]));
+await click('.lsu-toggle');await click('.lsu-stock [data-item=small_hp_potion]');await page.fill('.lsu-cart input','3');await click('.lsu-cart>.ll-button');console.log('bought',await run(()=>[p.coins,p.story.consumables]));assert.equal(await run(()=>p.coins),235);
+await click('.lsu-switch button:nth-child(2)');await click('.lsu-stock [data-item=small_hp_potion]');await click('.lsu-cart>.ll-button');assert.equal(await run(()=>p.coins),236);await key('Escape');
+await run(()=>{p.hp=10;p.potions=3;inventoryTab='소비';openMenu('inventory')});await sleep(180);
+const cell='.ll-bag [data-supply=small_hp_potion]';
+await click(cell);assert.equal(await run(()=>LeafConsumables.snapshot().counts.small_hp_potion),2);
+await click('.lsu-tools>.ll-button');await page.locator('.lsu-keys button:enabled').first().click();let kb=await run(()=>bindings.supply_small_hp_potion);console.log('bound',kb);assert(kb);
+await page.locator(cell).dblclick();await sleep(180);console.log('used',await run(()=>[p.hp,LeafConsumables.snapshot().counts,menuOpen,readCharacterSlot(0).p.bindings.supply_small_hp_potion]));
+assert.equal(await run(()=>LeafConsumables.snapshot().counts.small_hp_potion),1);await key('Escape');await key(kb);assert.equal(await run(()=>LeafConsumables.snapshot().counts.small_hp_potion),1);
+await page.setViewportSize({width:568,height:320});await sleep(2100);await page.tap('#quickRack [data-supply=small_hp_potion]');await page.setViewportSize({width:1280,height:720});assert.equal(await run(()=>LeafConsumables.snapshot().counts.small_hp_potion),0);
+await run(()=>{stage('knife',3);p.story.history.heal={coins:15};p.x=448;p.y=GROUND;hud()});console.log('farmer',await run(()=>[Story.shopAt(),LeafConsumables.snapshot().stock,LeafGearUI.openShop()]));await click('.lsu-toggle');await click('[data-item=return_sunleaf]');await click('.lsu-cart>.ll-button');await key('Escape');assert.equal(await run(()=>LeafConsumables.snapshot().counts.return_sunleaf),1);
+
+console.log('errors',errors);assert(!errors.length);
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close())

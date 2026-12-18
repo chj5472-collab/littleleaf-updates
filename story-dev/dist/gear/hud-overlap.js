@@ -54,10 +54,11 @@
   for(let i=0;i<mobs.length;i++){
    const m=mobs[i];
    const gem=m.monsterId==='crystal_slime';
-   if(!m.alive||(!gem&&m.monsterId!=='mushroom_slime'))continue;
+   const grass=m.monsterId==='grass_slime'&&['farm','hill','wind','training'].includes(MAPS[p.map]?.storyId);
+   if(!m.alive||(!grass&&!gem&&m.monsterId!=='mushroom_slime'))continue;
    const hurt=m.hurt>0,strike=!hurt&&time<m.strikeEnd,walking=!hurt&&!strike&&m.walking;
-   const half=gem?43:hurt?47:strike?51:walking?46:43;
-   const height=gem?(walking?88:76):hurt?85:strike?67:walking?106:84;
+   const half=grass?42:gem?43:hurt?47:strike?51:walking?46:43;
+   const height=grass?92:gem?(walking?88:76):hurt?85:strike?67:walking?106:84;
    const point=StoryCamera.screen(m.x,m.y);
    if(intersects(boxes,point.x,point.y,half*scale,height*scale,scale))return 'monster';
   }

@@ -41,6 +41,7 @@ window.LeafAtlas=(()=>{
  renderQuestBoard=function(map){
   const result=nativeBoard.apply(this,arguments);
   if(started&&map)refresh(map);
+  window.LeafQuestUI?.refresh();
   return result;
  };
 
@@ -181,5 +182,32 @@ window.LeafAtlas=(()=>{
   if(!e.repeat)open();
   if(dialog.open){e.preventDefault();e.stopImmediatePropagation()}
  },true);
- return Object.freeze({reset:data.reset});
+ // Only focus existing pins. Do not mark the quest destination as visited.
+ function locate(index){
+  const id=MAPS[index]?.storyId||'field-'+index;
+  const matches=n=>n.id===id||(['village','fire','ruins'].includes(id)&&n.place==='village');
+  const found=data.pages().some(page=>page.nodes.some(matches));
+  if(!found)return false;
+  open();
+  if(!dialog.open)return false;
+  const i=pages.findIndex(page=>page.nodes.some(matches));
+  if(i<0)return false;
+  if(Number(select.value)!==i)paint(i);
+  const pin=chart.querySelectorAll('.la-pin')[pages[i].nodes.findIndex(matches)];
+  pin?.focus({preventScroll:true});
+  return !!pin;
+ }
+ return Object.freeze({reset:data.reset,locate});
 })();
+
+// Optional development overlay. Leave the native board intact during boot.
+if(window.LeafQuestLog){
+ const css=document.createElement('link'),script=document.createElement('script');
+ css.rel='stylesheet';css.href='gear/journal.css';script.src='gear/journal.js';
+ document.head.append(css,script);
+}
+
+if(window.LeafConsumables){
+ const script=document.createElement('script');
+ script.src='gear/supplies.js';document.head.append(script);
+}

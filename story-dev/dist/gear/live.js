@@ -324,7 +324,7 @@ window.LeafGearUI=(()=>{
   grid.setAttribute('role','group');grid.setAttribute('aria-label',tab+' 보관함');grid.dataset.tab=tab;grid.tabIndex=0;
   grid.onscroll=hideTip;
   function add(icon,name,worn,action,quantity,extra='',detail,select){
-   const gear=tab==='장비';
+   const gear=tab==='장비'||(tab==='소비'&&!!window.LeafSupplyUI);
    const index=grid.children.length;
    const cell=btn('',event=>{
     if(gear&&event?.detail>0){if(event.detail===1)select?.();return}
@@ -337,7 +337,7 @@ window.LeafGearUI=(()=>{
     cell.title=name+' · '+quantity+'개'+(action?' · 사용':'');
     cell.append(el('span','ll-quantity',quantity.toLocaleString('ko-KR')));
    }
-   const help=gear?(action?'더블 클릭으로 '+(worn?'해제':'착용'):
+   const help=gear&&tab==='소비'?'더블 클릭으로 사용':gear?(action?'더블 클릭으로 '+(worn?'해제':'착용'):
     worn?'착용 중':training()?'먼저 지급받은 단검을 착용하세요':'조회 전용'):action?'눌러서 사용':'';
    if(gear){
     if(action)cell.ondblclick=()=>cell.onclick();
@@ -359,7 +359,9 @@ window.LeafGearUI=(()=>{
    return cell;
   }
   let managed;
-  if(tab!=='장비'){
+  if(tab==='소비'&&window.LeafSupplyUI){
+   window.LeafSupplyUI.renderBag({add,grid,list,record,hide:hideTip});
+  }else if(tab!=='장비'){
    // Keep the native icons and potion action, including the lesson checks.
    const counts=tab==='소비'?[p.potions]:[...(p.kingTokens?[p.kingTokens]:[]),...Object.values(p.loot||{})];
    rows.forEach((row,i)=>{
@@ -367,7 +369,7 @@ window.LeafGearUI=(()=>{
     const use=row.querySelector('.leaf-action');
     add(row.children[0],row.querySelector('h3').textContent,false,
      use&&!use.disabled?()=>use.onclick():null,counts[i],'',()=>tab==='소비'?
-      {detail:'HP +50 · MP +50',source:'미아 · 다친 상처',help:use?.disabled?'HP와 MP가 가득해요.':'눌러서 사용'}:
+      {detail:['hp','mp'].map(k=>{const n=window.LeafConsumables?.catalog().mixed_potion[k];return n&&k.toUpperCase()+' +'+n}).filter(Boolean).join(' · '),source:'미아 · 다친 상처',help:use?.disabled?'HP와 MP가 가득해요.':'눌러서 사용'}:
       {detail:row.querySelector('small')?.textContent?.split(' · ').slice(1).join(' · ')||'기타 아이템'});
    });
   }else if(p.job){
@@ -426,7 +428,7 @@ window.LeafGearUI=(()=>{
   if(!managed&&count<=capacity)grid.append(el('span','ll-count',count+' / '+capacity));
   list.append(grid);grid.scrollTop=scroll;
   if(count)list.append(el('small','ll-bag-guide',tab==='장비'?'길게 눌러 정보 보기 · 두 번 눌러 착용 또는 해제':
-   tab==='소비'?'길게 눌러 정보 보기 · 한 번 눌러 사용':'길게 눌러 정보 보기'));
+   tab==='소비'?'길게 눌러 정보 보기 · 두 번 눌러 사용':'길게 눌러 정보 보기'));
   const tile=grid.querySelector('.ll-objective');
   if(tile&&grid.clientHeight){
    const r=tile.getBoundingClientRect(),g=grid.getBoundingClientRect();
@@ -595,7 +597,7 @@ window.LeafGearUI=(()=>{
   if(!started||menuOpen||p.job||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
-  if(!s||!((s.scene==='village'&&['duncan','veron'].includes(s.target))||(s.scene==='camp'&&s.target==='camp')))return null;
+  if(!s||!((s.scene==='village'&&['duncan','veron'].includes(s.target))||(s.scene==='camp'&&s.target==='camp')||(s.target==='windvale'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windvale')))return null;
   if(s.target==='veron'&&p.story?.tradeLesson)return s;
   // A moved speaker or a collection target keeps priority over the counter.
   const point=Story.target(),npc=Story.marker();
@@ -633,24 +635,36 @@ window.LeafGearUI=(()=>{
   const at=available();
   if(!at||store)return false;
   if(at.target==='veron'&&p.story?.tradeLesson&&lesson!==true)return teachTrade();
-  const host=bound(true);
+  const host=at.target==='windvale'?null:bound(true);
   if(host?.open&&!host.open(at))return false;
   store={...owner(),paused:Story.paused,host,lesson:lesson===true,
    bagTab:'장비'};
   try{
    prompt.hidden=true;Story.paused=true;clearHeldInputs();
-   label.textContent=at.name+(host?'':' · 외형 시험');
+   label.textContent=at.name+(host||at.target==='windvale'?'':' · 외형 시험');
    const visit=store;
+   const supplies=window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop;
+   const only=at.target==='windvale';
+   let supplyMode=only;
    redraw=()=>{
     if(visit!==store||visit.forge)return;
     hideTip();body.replaceChildren();
-    if(window.LeafMarket&&host){
+    if(supplyMode){
+     window.LeafSupplyUI.shop(body,visit,()=>store===visit&&same(visit)&&!visit.forge&&supplyMode&&started&&Story.shopAt()?.target===at.target);
+    }else if(window.LeafMarket&&host){
      const ownGear=p.gear;
      window.LeafMarket({root:body,visit,shop:at.target,host,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,redraw,
       current:()=>visit===store&&same(visit)&&p.gear===ownGear&&started&&!p.job&&!visit.forge&&Story.shopAt()?.target===at.target});
     }else browse(at.target,body);
    };
    bar.replaceChildren(label);
+   if(supplies&&!only){
+    const swap=btn('잡화',()=>{
+     if(visit!==store||!same(visit)||visit.forge)return;
+     supplyMode=!supplyMode;swap.textContent=supplyMode?'장비':'잡화';redraw();dialog.scrollTop=0;
+    },'ll-button lsu-toggle');
+    bar.append(swap);
+   }
    if((at.target==='duncan'&&host?.forge)||(at.target==='camp'&&host?.options)){
     const originalGear=p.gear;
     const current=()=>store===visit&&same(visit)&&p.gear===originalGear&&started&&!p.job&&Story.shopAt()?.target===at.target;
@@ -702,5 +716,7 @@ window.LeafGearUI=(()=>{
   const title=(keyName(bindings.talk)||'대화')+'　'+s.name;
   if(prompt.textContent!==title)prompt.textContent=title;
  }
- return Object.freeze({near,openShop,teachTrade,bind,cancel,refresh:report});
+ return Object.freeze({near,openShop,rewardItem(id){
+  const i=ids.indexOf(id);return i<0?null:{name:items[i].name,icon:glyph(i)};
+ },teachTrade,bind,cancel,refresh:report});
 })();

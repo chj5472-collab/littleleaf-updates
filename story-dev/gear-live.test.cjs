@@ -84,7 +84,7 @@ function setup(integrated=false){
  run(slice('../overlay/dist/ui.js','function gearStats(item)','for(const job of Object.keys(JOBS)){'));
  run('(()=>{'+slice('dist/events/lessons.js','function button(label,run)','const open=openMenu;')+'})();');
  run(read('../overlay/dist/stats.js'));
- run(gear('model'));run(gear('prologue-data'));
+ run(gear('model'));run(gear('prologue-data'));run(read('dist/events/consumables.js'));
  if(integrated){
   c.save=()=>c.saved=JSON.stringify(c.p);c.hud=noop;
   run(gear('ledger'));run(gear('host'));
