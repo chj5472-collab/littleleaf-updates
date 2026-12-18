@@ -58,7 +58,7 @@ const Story=(()=>{
  ['rescue','wind',5,'수상한 이방인','레온','무작정 검만 휘둘러서야 되겠나? 잠깐, 그 검은 잎은 어디서 났지?'],
  ['patrol','wind',5,'레온의 첫 수련','레온','풀방울 30마리를 잡아 보자. 서두르지 말고 한 마리씩.','처치',30],
  ['stat','training',5,'힘만으로는 부족하다','레온','먼저 네 몸 상태를 살펴보거라.','능력치 확인',1],
- ['gear','training',6,'무기를 다루는 법','레온','장비를 비교하는 법부터 배워 보자.','무기 비교',1],
+ ['gear','training',6,'무기를 다루는 법','레온','가방에 넣어 둔 두 자루 중 더 강한 무기를 장착해 보거라.','더 강한 무기 착용',1],
  ['skill','training',6,'싸움에도 기술이 필요하다','레온','돌을 던져 한 녀석을 쓰러뜨려 봐라.','돌',1],
  ['drill','training',6,'흔들리지 않는 자세','레온','이번에는 풀방울 40마리다. 공격 방법은 네가 골라라.','처치',40],
  ['avoid','training',7,'살아남는 자가 강한 자다','레온','공격이 닿기 전에 발판 위로 뛰어올라라.','깃발',1],
@@ -322,6 +322,10 @@ const Story=(()=>{
  function accept(quiet=false){
   if(!match()||get().status!=='ready')return;
   const q=current();
+  if(q.id==='gear'){
+   const error=StoryLedger.beginComparison(p,activeCharacterSlot);
+   if(error)return hint(error);
+  }
   if(q.id==='farm')get().hoeIssued=true;
   if(q.id==='grass')window.LeafHotbar?.learn('basic');
   if(q.id==='heal')window.LeafHotbar?.learn('potion');
@@ -402,8 +406,8 @@ const Story=(()=>{
   if(q.goal==='돌'&&!p.skills.rock)return ['skills','스킬창 → 돌 던지기 +'];
   if(q.id==='farm'&&!a.hoe)return ['inventory','인벤토리 → 장비 → 호미 더블 클릭'];
   if(q.id==='knife')return ['inventory','장비 탭 → 무쇠 단검 더블 클릭'];
-  if(q.id==='gear')return ['equipment','장비창 → 무기 비교'];
-  if(q.id==='stat')return ['stats','능력치 → 체력과 공격력 확인'];
+  if(q.id==='gear')return ['inventory','레온의 무기 두 자루 중 공격력이 높은 쪽 더블 클릭'];
+  if(q.id==='stat')return ['equipment','장비 · 스탯에서 체력과 공격력 확인'];
   if(q.id==='heal')return ['inventory','가방 → 소비 → 물약 사용'];
  }
  function wearKnife(uid){
@@ -413,10 +417,16 @@ const Story=(()=>{
   if(training)progress();else{save();hud()}
   return true;
  }
- function practice(id){
+ function practice(id,uid){
   if(!lesson()||get().id!==id)return;
   if(id==='farm'){get().hoe=true;save();hud();hint(instruction())}
-  else if(['stat','gear'].includes(id))progress()
+  else if(id==='stat')progress()
+  else if(id==='gear'){
+   const a=get();
+   if(!uid||p.gear?.equipped?.blade!==uid||!a.blades?.includes(uid))return;
+   if(uid!==a.blades[1])return hint('다른 무기의 공격력도 확인해 보세요.');
+   if(p.gear.inventory.some(r=>r.uid===uid&&!r.pending&&r.itemId==='steel_hunting_knife'))progress();
+  }
  }
  function target(){
   let a=get(),q=current();
@@ -557,7 +567,7 @@ const Story=(()=>{
  const goals={meal:'베론에게 도시락 전하기',farm:'호미를 들고 당근 뽑기',grass:'기본 공격으로 풀방울 처치',
   fruit:'발판 위 빨간 열매 따기',stone:'돌 던지기로 풀방울 처치',heal:'가방에서 물약 사용',knife:'무쇠 단검 착용',
   flower:'하얀 별꽃 모으기',ash:'검은 잎 살피기',rage:'풀방울 처치',stat:'체력과 공격력 확인',
-  gear:'무기 공격력 비교',skill:'돌 던지기로 풀방울 처치',avoid:'발판 위 깃발 확인',boss:'타락한 수정방울 처치'};
+  gear:'더 강한 무기 착용',skill:'돌 던지기로 풀방울 처치',avoid:'발판 위 깃발 확인',boss:'타락한 수정방울 처치'};
  function objective(q=current()){
   if(trainingXP[q.id])return (q.place==='mushroom'?'버섯방울':q.place==='crystal'?'수정방울':'풀방울')+' 처치';
   return goals[q.id]||q.goal||q.title;
@@ -591,7 +601,7 @@ const Story=(()=>{
    case 'fruit':return '열매 바로 밑에서 폴짝 뛰어 봐!\n가지에 올라서면 손이 닿을 거야.';
    case 'heal':return '물약이 조금 쓰지? 한 모금에 넘겨 보렴.\n다 마시면 상처를 다시 봐 줄게.';
    case 'knife':return '가방에 넣어 준 무쇠 단검을 쥐어 봐라.\n다른 단검 말고 방금 내가 준 거다.';
-   case 'gear':return '두 자루를 번갈아 쥐어 보렴.\n어느 쪽이 더 날카롭지?';
+   case 'gear':return '내가 준 두 자루에 마우스를 올려 공격력을 비교해 보렴.\n더 강한 쪽을 두 번 누르면 손에 쥘 수 있단다.';
    case 'stat':return '숨이 차면 칼끝이 흔들린단다.\n지금 얼마나 더 휘두를 수 있을지 가늠해 봐라.';
    case 'avoid':return '깃발 아래에서 뛰어 발판 위에 올라가거라.\n깃대에 손이 닿을 때까지 다가가 보렴.';
    case 'boss':return '바닥이 붉어지면 옆으로 피해라.\n푸른 충격파는 뛰어넘는 거다.';

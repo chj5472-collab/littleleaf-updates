@@ -53,7 +53,7 @@ test('force and replay cannot mint a second reward',()=>{
 });
 test('practice actions gate harvest and NPC reports across saves',()=>{
  const {s,world}=setup(),p=world.p;
- for(const id of ['farm','gear','stat']){
+ for(const id of ['farm','stat']){
   const q=s.stages.find(x=>x.id===id);
   p.map=s.ids[q.place];p.story={id,status:'active',count:0,items:[]};
   assert.ok(s.lesson());assert.equal(s.target(),null);
@@ -78,4 +78,16 @@ test('the dagger lesson waits for manual equip after re-entry',()=>{
  assert.ok(s.wearKnife(uid));
  assert.equal(s.lesson(),undefined);
  assert.equal(world.p.story.count,1);assert.equal(world.p.gear.equipped.blade,uid);
+});
+
+test('old active comparison is repaired once, including with a full bag and no nearby shop',()=>{
+ const {s,world}=setup(),p=world.p;
+ p.map=s.ids.training;p.story={id:'gear',status:'active',count:0,items:[]};
+ const m=world.LeafEquipment.create({player:p,slot:0});
+ for(let i=0;i<50;i++)m.receive('iron_dagger');
+ s.arrive();s.arrive();s.practice('gear');
+ assert.equal(p.story.count,0);assert.equal(p.gear.inventory.length,52);
+ assert.deepEqual([...p.gear.inventory.slice(-2)].map(r=>r.itemId),['iron_dagger','steel_hunting_knife']);
+ assert(p.gear.inventory.slice(-2).every(r=>!r.pending&&!r.options.length));
+ assert.equal(p.coins,17);
 });

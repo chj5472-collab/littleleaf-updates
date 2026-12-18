@@ -35,7 +35,11 @@ test('27 quests with reloads, one reward per quest, no replay or forced grants',
     const m=c.mobs.find(x=>x.alive);assert(m);m.alive=false;s.killed(m,q.goal==='돌'?'rock':'basic');
    }else if(q.goal==='물약')s.healed();
    else if(q.id==='knife')assert(s.wearKnife(c.p.story.knifeUid));
-   else if(['gear','stat'].includes(q.id))s.practice(q.id);
+   else if(q.id==='stat')s.practice(q.id);
+   else if(q.id==='gear'){
+    const uid=c.p.story.blades[1];
+    c.p.gear.equipped.blade=uid;s.practice('gear',uid);
+   }
    else {[c.p.x,c.p.y]=s.target();s.talk()}
    assert.equal(c.p.story.count,i+1,q.id);
    if(i===0)c.reload();
@@ -47,7 +51,7 @@ test('27 quests with reloads, one reward per quest, no replay or forced grants',
   }
   coins+=5*q.lv;assert.equal(c.p.coins,coins);assert(c.p.story.history[q.id]);
  }
- assert.equal(s.stages.length,27);assert.equal(c.p.level,10);assert.equal(s.exit(),c.JOB_GATE);assert.equal(c.xp,2252);assert.equal(c.p.gear.inventory.length,1);assert(c.p.gear.claimed['story.knife']);
+ assert.equal(s.stages.length,27);assert.equal(c.p.level,10);assert.equal(s.exit(),c.JOB_GATE);assert.equal(c.xp,2252);assert.equal(c.p.gear.inventory.length,3);assert(c.p.gear.claimed['story.knife']);assert(c.p.gear.claimed['story.leonBlades']);
  s.jump('dream');s.accept();s.complete();assert.equal(c.p.coins,coins);assert.equal(c.xp,2252);
  const fresh=game();fresh.s.jump('knife');fresh.s.complete(true);assert.equal(fresh.p.coins,0);assert(!fresh.p.story.history.knife);assert.equal(fresh.p.gear,undefined);
 });

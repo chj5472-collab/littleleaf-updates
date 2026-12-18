@@ -67,12 +67,33 @@ const StoryLedger=(()=>{
   a.knifeUid=uid;
   model.protectLesson(a.count?null:uid);
  }
+ // Stage both awards on a copy. A full bag must not strand a character
+ // in the training field, where no merchant is available.
+ function beginComparison(player,slot){
+  const a=player.story;
+  if(player.job||a?.id!=='gear'||a.count)return;
+  const live=session(player,slot);
+  if(!live)return '장비 기록을 확인할 수 없어요.';
+  const receipt='story.leonBlades',ids=['iron_dagger','steel_hunting_knife'];
+  if(live.gear.claimed[receipt]){
+   if(!a.blades)a.blades=ids.map(id=>live.model.bag().findLast(r=>r.itemId===id)?.uid);
+   return;
+  }
+  const draft={gear:live.gear,coins:player.coins};
+  const model=E.create({player:draft,slot,stats,capacity:Math.max(capacity,live.model.bag().length+2),trial:false,drops:[]});
+  const pair=ids.map(id=>model.receive(id));
+  if(pair.some(item=>!item))return '레온의 무기를 받을 수 없어요.';
+  draft.gear.claimed[receipt]=true;
+  player.gear=draft.gear;
+  a.blades=pair.map(item=>item.uid);
+ }
  function resume(player,slot){
   const a=player.story;
   // A save from the smaller bag can already have equipment waiting.
   if(Array.isArray(player.gear?.inventory)&&player.gear.inventory.some(i=>i?.pending))
    session(player,slot)?.model.collectPending();
   if(a.id!=='knife')sessions.get(player)?.model.protectLesson(null);
+  if(a.id==='gear'&&a.status==='active'&&!a.count)return beginComparison(player,slot);
   if(a.id==='knife'&&a.status==='active'){
    const error=beginKnife(player,slot);
    if(error){a.count=0;a.status='ready'}
@@ -131,7 +152,10 @@ const StoryLedger=(()=>{
     const price=prices[E.itemIds.indexOf(itemId)];
     return kind==='sell'?Math.floor(price/2):price;
    },
-   manualEquip(){}, // The knife lesson uses its own UID-checked button.
+   manualEquip({uid}){
+    if(player.story?.id==='gear'&&player.story.status==='active'&&!player.story.count&&
+       player===p&&slot===activeCharacterSlot)Story.practice('gear',uid);
+   },
    changed({kind}){
     live.bonus=null;
     if(kind==='sell')model.collectPending();
@@ -188,5 +212,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({capacity,missing,recover,restore,inspect,report,bonus,connect,defeat,beginKnife,resume,wear});
+ return Object.freeze({capacity,missing,recover,restore,inspect,report,bonus,connect,defeat,beginKnife,beginComparison,resume,wear});
 })();

@@ -29,7 +29,7 @@
  }
  function showKnife(){
   const items=knives();
-  if(!items.length||characterTab!=='Equipment')return;
+  if(!items.length||characterTab!=='Equipment'||p.story?.id!=='knife')return;
   const details=$('characterDetails'),owner=p,slot=activeCharacterSlot,a=p.story;
   const worn=items.find(i=>i.uid===p.gear.equipped?.blade);
   const tile=details.querySelector('.equip-tile.weapon');
@@ -38,7 +38,6 @@
    tile.classList.add('equipped');
   }
   const training=a?.id==='knife'&&a.status==='active'&&!a.count;
-  if(!training&&a?.status==='active'&&['farm','gear'].includes(a.id))return;
   const item=training?items.find(i=>i.uid===a.knifeUid):worn||items[0];
   if(!item)return;
   const panel=document.createElement('div');
@@ -74,24 +73,16 @@
    details.querySelectorAll('.skill-tab')[1].classList.add('leaf-focus');
   }
  };
- // Practice slots live only in quest progress, separate from gear, claims and combat.
  const character=refreshCharacter;
  refreshCharacter=function(){
   character();showKnife();
-  if(!p.story||!Story.match()||p.story.status!=='active')return;
-  const id=p.story.id,stats=id==='stat',done=!!p.story.count;
-  if(!['gear','stat'].includes(id)||stats!==(characterTab==='Stats'))return;
+  const a=p.story;
+  if(a?.id!=='stat'||!Story.match()||a.status!=='active'||a.count)return;
   const panel=document.createElement('div');
   panel.className='leaf-practice';
+  panel.textContent='오른쪽에서 체력과 공격력을 확인하세요.';
+  panel.append(button('확인했어요',()=>{if(p.story===a){Story.practice('stat');closeMenu()}}));
   $('characterDetails').prepend(panel);
-  const finish=()=>{Story.practice(id);closeMenu()};
-  if(stats){
-   panel.textContent='내 체력과 공격력을 아래에서 확인해 보세요.';
-   if(!done)panel.append(button('확인했어요',finish));
-  }else if(id==='gear'){
-   panel.textContent='훈련용 무기 · 공격력이 높은 쪽을 고르세요.';
-   panel.append(button('나무 검 +1',()=>{panel.firstChild.textContent='공격력 보너스가 더 큰 무기를 찾아보세요.'}),button('무쇠 단검 +4',finish));
-  }
  };
  const open=openMenu;
  openMenu=function(type,...args){

@@ -389,3 +389,44 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
  #inventoryDetails .ll-catalog:has(.ll-book){grid-template-columns:minmax(0,1fr)}
  #inventoryDetails .ll-catalog:has(.ll-book) .ll-shop-view{min-height:155px}
 }
+
+/* Shared equipment and allocation window. */
+#game #menuBackdrop #characterPanel:has(.ll-board) .character-tabs{display:none}
+#game #menuBackdrop .game-window:has(#characterPanel:not([hidden]) .ll-board){
+ box-sizing:border-box;padding:12px;max-height:94dvh
+}
+#game #menuBackdrop .game-window:has(#characterPanel:not([hidden]) .ll-board) .window-header{
+ margin:0;padding:6px 12px;min-height:0;align-items:center
+}
+#game #menuBackdrop .game-window:has(#characterPanel:not([hidden]) .ll-board) .eyebrow{display:none}
+#game #menuBackdrop #characterDetails .ll-stat-title span{
+ color:#184431;font-size:15px;font-weight:800;background:#fff9df;border:1px solid #bf9455;
+ padding:4px 10px;border-radius:7px;font-variant-numeric:tabular-nums
+}
+#game #menuBackdrop .ll-stats .stat-board-header:empty{display:none}
+#game #menuBackdrop .ll-stats .ll-check-effects{flex:none;margin-top:auto;color:#392007}
+#game #menuBackdrop .ll-stats .ll-value{background:#fff9e9;padding:6px 8px}
+#game #menuBackdrop .ll-stats .ll-value dt{color:#502f14}
+#game #menuBackdrop .ll-stats .stat-allocation{padding:5px 8px}
+#game #menuBackdrop .ll-stats .stat-allocation :is(strong,small){color:#40250e}
+#game #menuBackdrop .ll-effect-window{
+ width:min(420px,92vw);max-height:88dvh;overflow:auto;box-sizing:border-box;padding:14px;
+ border:3px solid #77421e;border-radius:13px;background:#fff1ce;color:#38210e;
+ box-shadow:inset 0 0 0 2px #e8bc78,0 12px 30px #16070670;text-shadow:none
+}
+.ll-effect-window::backdrop{background:#101810a6}
+#game #menuBackdrop .ll-effect-window .ll-effects{padding:14px;background:#14392d}
+#game #menuBackdrop .ll-effect-window .ll-effect-list{display:grid;gap:6px;margin:12px 0}
+#game #menuBackdrop .ll-effect-window .ll-effect{
+ display:flex;align-items:center;justify-content:space-between;padding:8px 10px;
+ border:0;border-radius:6px;background:#fff4d8
+}
+#game #menuBackdrop .ll-effect-window .ll-effect dt{font-size:14px;color:#422409}
+#game #menuBackdrop .ll-effect-window .ll-effect dd{color:#10432f;font-size:18px}
+#game #menuBackdrop .ll-effect-window :is(.ll-effect-title strong,.ll-effect-split,.ll-book-count){color:#fff5cf}
+#game #menuBackdrop .ll-effect-window .ll-button{width:100%;margin-top:10px}
+#game #inventoryDetails:has(.ll-bag) .ll-training{flex:none;margin:0;font-size:12px}
+@media(min-width:691px){
+ #game #menuBackdrop #characterDetails .ll-board{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+ #game #menuBackdrop #characterDetails .ll-stats{max-height:min(565px,74dvh);overflow-y:auto}
+}

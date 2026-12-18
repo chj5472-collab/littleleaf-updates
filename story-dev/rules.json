@@ -1,4 +1,7 @@
 [
+  ["index.html", "id=\"openCharacter\" class=\"navbutton\">캐릭터</button>", "id=\"openCharacter\" class=\"navbutton\">장비 <kbd data-bind=\"equipment\"></kbd></button>"],
+  ["game.js", "const y=(event.clientY-rect.top-(rect.height-H*scale)/2)/scale;", "const y=(event.clientY-rect.top-(rect.height-H*scale)/2)/scale-StoryCamera.lift();"],
+  ["game.js","stats:()=>openCharacterTab('Stats')","stats:()=>openCharacterTab('Equipment')"],
   ["game.js","const starterBackdrop=capital==null&&drawStarterBackdrop();","StoryCamera.tick(currentMap,performance.now()*.001);const starterBackdrop=capital==null&&drawStarterBackdrop();"],
   ["game.js","spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action)","StoryCamera.lift()+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action)"],
   ["index.html", "<button id=\"settingsTab-test\">테스트</button>", "<template id=\"settingsTab-test\"></template>"],

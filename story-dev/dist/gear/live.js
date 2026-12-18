@@ -200,7 +200,7 @@ window.LeafGearUI=(()=>{
  let choice=null;
  function character(details){
   if(!details)return;
-  if(characterTab==='Stats')return effects(details);
+  document.getElementById('windowTitle').textContent='장비 · 스탯';
   if(characterTab!=='Equipment')return;
   const grid=details.querySelector('.paper-doll');
   if(!grid)return;
@@ -221,9 +221,24 @@ window.LeafGearUI=(()=>{
    const cell=el('div','ll-value');
    cell.append(el('dt','',label),el('dd','',String(value)));stats.append(cell);
   }
-  side.append(head(23,'스탯','현재 능력치'),stats);
-  effects(side);
+  const title=head(23,'스탯','남은 포인트 '+availableStats());
+  title.classList.add('ll-stat-title');
+  side.append(title,stats);
   renderStatAllocation(side);
+  side.querySelector('.stat-board-header h3')?.remove();
+  if(!p.job)side.querySelector('.stat-board-header')?.remove();
+  const popup=el('dialog','ll-effect-window');
+  popup.setAttribute('aria-label','착용 장비와 도감 효과');
+  effects(popup);
+  if(!popup.querySelector('.ll-effects'))popup.append(el('p','ll-empty','등록된 장비 효과가 없어요.'));
+  const dismiss=btn('닫기',()=>popup.close(),'ll-button ll-main');
+  popup.append(dismiss);
+  popup.onkeydown=e=>e.stopPropagation();
+  const show=btn('착용 장비와 도감 효과',()=>{
+   if(menuOpen==='character'&&popup.isConnected&&!popup.open){hideTip();popup.showModal()}
+  },'ll-button ll-check-effects');
+  show.setAttribute('aria-haspopup','dialog');
+  side.append(show,popup);
   if(p.job){
    grid.replaceWith(board);hero.append(grid);board.append(hero,side);return;
   }
@@ -364,7 +379,13 @@ window.LeafGearUI=(()=>{
    const {bag}=read(p),gear=p.gear;
    const active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&
     document.getElementById('inventoryDetails').querySelector('.ll-bag')===grid;
+   const pair=a?.id==='gear'&&a.status==='active'&&!a.count?a.blades:null;
    const view=organizer.sync(p,record.slot);
+   if(pair){
+    view.filter='all';
+    bag.sort((x,y)=>Number(pair.includes(y.uid))-Number(pair.includes(x.uid)));
+    list.append(el('p','ll-training','레온의 무기 두 자루를 비교하고 더 강한 쪽을 더블 클릭하세요.'));
+   }
    if(bag.length)managed=organizer.controls({view,bag,capacity,items,grades,el,btn,pressed,list,active,
     objective:training()?a.knifeUid:null,refresh(reset){if(reset)grid.scrollTop=0;refreshInventory()}});
    for(const row of managed?.rows||[]){
@@ -383,7 +404,7 @@ window.LeafGearUI=(()=>{
     },()=>{if(active())managed.choose(row)});
     const badges=managed.decorate(cell,row);
     if(badges)cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · '+badges);
-    if(training()&&a.knifeUid===uid)cell.classList.add('ll-objective');
+    if((training()&&a.knifeUid===uid)||pair?.includes(uid))cell.classList.add('ll-objective');
    }
   }
   const count=grid.children.length;
@@ -539,6 +560,7 @@ window.LeafGearUI=(()=>{
  }
  const originalCharacter=refreshCharacter,originalInventory=refreshInventory;
  refreshCharacter=function(...args){
+  characterTab='Equipment';
   hideTip();originalCharacter(...args);
   if(menuOpen==='character')character(document.getElementById('characterDetails'));
  };
