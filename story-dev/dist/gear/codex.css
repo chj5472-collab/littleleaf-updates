@@ -1,0 +1,146 @@
+/* The catalogue replaces the category tabs. Keep its back button and balance visible. */
+#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book){
+ box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:8px;
+ width:min(96vw,936px);height:min(94dvh,720px);max-height:100%;overflow:hidden;min-height:0
+}
+#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book)>.window-header{
+ flex:none;margin:0;min-height:0;padding:5px 12px;align-items:center
+}
+#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book) .eyebrow,
+#game #menuBackdrop #inventoryDetails:has(.ll-book)>.skill-tabs{display:none}
+#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book) #windowTitle{
+ margin:0;font-size:21px;line-height:1.2
+}
+#game #menuBackdrop #inventoryPanel:not([hidden]):has(.ll-book),
+#game #menuBackdrop #inventoryDetails:has(.ll-book),
+#game #menuBackdrop #inventoryDetails .ll-list:has(.ll-book){
+ display:flex;flex-direction:column;flex:1 1 0;min-height:0;max-height:none;
+ width:100%;margin:0;padding:0;box-sizing:border-box
+}
+#game #menuBackdrop #inventoryPanel:has(.ll-book) .inventory-footer{
+ flex:none;position:static;margin:0;padding:8px 0 0;min-height:0
+}
+#game #menuBackdrop #inventoryDetails .ll-list:has(.ll-book){overflow:auto;overscroll-behavior:contain}
+
+#inventoryDetails .lc-codex{
+ display:flex;flex-direction:column;flex:1 0 auto;gap:8px;font-variant-numeric:tabular-nums
+}
+#inventoryDetails .lc-progress{
+ display:grid;grid-template-columns:minmax(225px,34%) 1fr;align-items:center;gap:20px;
+ background:linear-gradient(105deg,#22583e,#12392e 58%,#184936);border:2px solid #583414;
+ box-shadow:inset 0 0 0 1px #f4cd74,inset 0 0 0 3px #74532a;
+ border-radius:10px;color:#fff5d8;padding:11px 18px
+}
+.lc-summary{
+ display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 12px;
+ border-right:1px solid #dfc78c88
+}
+.lc-summary .ll-icon{grid-row:span 2;width:48px;height:48px}
+#inventoryDetails .lc-count{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:12px;font-size:17px;font-weight:800;color:#fff9e2}
+#inventoryDetails .lc-count strong{color:#ffdc86;font-size:19px}
+#inventoryDetails .lc-attack{color:#fff5cc;font-size:14px}
+.lc-track{display:grid;gap:6px;text-align:center}
+#inventoryDetails .lc-next{color:#fff4c7;font-size:15px}
+.lc-bar{
+ position:relative;height:10px;border:1px solid #bc9b58;border-radius:6px;
+ background:#0b281f;box-shadow:inset 0 2px 2px #0a100a99
+}
+.lc-fill{background:linear-gradient(#ffed9d,#e8a63c);height:100%;border-radius:6px}
+.lc-tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:#ffedb0;box-shadow:0 0 0 1px #613c17}
+.lc-marks{display:flex}
+.lc-marks .lc-step{flex:1}
+.lc-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#inventoryDetails .lc-step{font-size:13px;color:#dae6d7}
+#inventoryDetails .lc-step.lc-earned{color:#ffdc86}
+.lc-earned:before{content:'✓ ';font-weight:900}
+#inventoryDetails .lc-step[aria-current]{color:#fff8cf;font-weight:800}
+#inventoryDetails .lc-codex .ll-catalog{
+ margin:0;flex:1 0 auto;grid-template-columns:minmax(0,1.21fr) minmax(0,1fr);gap:8px
+}
+#inventoryDetails .lc-codex .ll-catalog>section{gap:8px;padding:12px}
+#inventoryDetails .lc-key{
+ padding:6px 4px;border-top:1px solid #b98d4f;color:#295033;text-align:center;font-size:13px
+}
+#inventoryDetails .lc-filter[aria-pressed=true]{
+ color:#fff5cc;background:linear-gradient(#336648,#163b2b);border-color:#613714;
+ box-shadow:inset 0 0 0 1px #ffd780,inset 0 0 0 3px #254724,0 1px 2px #4d331a66
+}
+#inventoryDetails .lc-filter:disabled{opacity:1;color:#775a37;background:#ede0bd;border-color:#bba170}
+#inventoryDetails .ll-grid.ll-book{
+ grid-template-columns:repeat(7,minmax(0,1fr));align-content:start;gap:6px;max-height:none;
+ padding:0;overflow:visible;flex:1
+}
+#inventoryDetails .ll-book-group{
+ grid-column:1/-1;display:flex;align-items:center;gap:5px;padding:4px 9px;
+ background:linear-gradient(90deg,#e5c689,#f5e0af);border-bottom:1px solid #b88b49;
+ border-radius:5px;color:#493015;font-size:14px;min-height:30px
+}
+.ll-book-group:not(:first-child){margin-top:5px}
+.ll-book-group .ll-icon{height:21px;width:21px}
+.ll-book-group span{margin-left:auto;color:#2a4d31;font-weight:800}
+#inventoryDetails .ll-book button.ll-cell{
+ position:relative;gap:3px;padding:5px 1px;min-height:0;width:100%;color:#382312;
+ background:linear-gradient(#fff8de,#f1d08a);border-color:#a06926
+}
+#inventoryDetails .ll-book .ll-cell .ll-icon{width:min(96%,clamp(40px,6.9dvh,56px));height:auto;aspect-ratio:1}
+#inventoryDetails .ll-book .ll-cell small{font-size:12px;color:inherit;white-space:nowrap}
+#inventoryDetails .ll-book button.ll-locked{
+ background:#e8dfc7;border-color:#ac9167;color:#5c4932;box-shadow:inset 0 1px 3px #68401238
+}
+#inventoryDetails .ll-book button.ll-cell[aria-pressed=true]{
+ color:#fff6ce;background:linear-gradient(#357051,#133e30);border-color:#17341d;
+ box-shadow:inset 0 0 0 2px #ffd461,0 0 0 1px #653b12
+}
+#inventoryDetails .ll-book button.ll-cell:not(.ll-locked):after{
+ content:'✓';position:absolute;right:2px;top:2px;width:16px;height:16px;background:#14543b;
+ color:#ffffd9;border-radius:50%;box-shadow:0 0 0 1px #f5cf70;font:900 12px/16px system-ui;text-align:center
+}
+#inventoryDetails .lc-codex .ll-button:focus-visible,
+#inventoryDetails .ll-book button.ll-cell:focus-visible{outline:3px solid #186353;outline-offset:1px}
+#inventoryDetails .lc-codex .ll-line{min-height:0;padding-bottom:4px;gap:6px}
+#inventoryDetails .lc-codex .ll-line span{color:#603814}
+#inventoryDetails .lc-codex .ll-shop-view{min-height:125px}
+#inventoryDetails .lc-codex .ll-hero{height:100%;max-height:240px;width:auto;max-width:100%;object-fit:contain;object-position:bottom}
+#inventoryDetails .lc-status{
+ position:absolute;top:6px;left:6px;font-size:12px;background:#49331e;color:#fff4d1;
+ border:1px solid #efcf77;border-radius:6px;padding:3px 7px
+}
+#inventoryDetails .lc-found{background:#16442e}
+#inventoryDetails .lc-codex .ll-compare{font-size:14px;line-height:1.4;gap:5px;color:#4d2c14}
+.lc-route{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px}
+.lc-route b{color:#5c3715}
+#inventoryDetails .lc-route .ll-source{color:#15472f;font-weight:750;border:0;padding:0}
+#inventoryDetails .lc-codex .ll-diff{padding:5px 8px;background:#fff6d9}
+#inventoryDetails .lc-codex .lc-hint{color:#63401c;font-size:12px}
+#inventoryDetails .lc-codex .ll-notice{margin:0;padding:4px 7px;background:#fff5cf;color:#4f3518;font-size:13px}
+@media(max-height:740px),(max-width:820px){
+ #inventoryDetails .lc-progress{padding:9px 13px;gap:12px}
+ #inventoryDetails .lc-track{gap:4px}
+ #inventoryDetails .lc-codex .ll-catalog>section{gap:6px;padding:9px}
+ #inventoryDetails .ll-grid.ll-book{gap:4px}
+ #inventoryDetails .lc-codex .ll-line .ll-icon{width:34px;height:34px}
+ #inventoryDetails .lc-codex .ll-compare{font-size:13px;gap:4px}
+ #inventoryDetails .lc-codex button.ll-button{font-size:13px;padding:6px 4px}
+ #inventoryDetails .lc-codex .ll-shop-view{min-height:106px}
+}
+@media(max-width:690px){
+ #game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book){padding:8px;gap:5px}
+ #inventoryDetails .lc-codex .ll-catalog{grid-template-columns:minmax(0,1fr)}
+ #inventoryDetails .lc-progress{grid-template-columns:minmax(0,1fr);gap:6px}
+ #inventoryDetails .lc-summary{display:flex;justify-content:space-between;gap:5px;border:0}
+ #inventoryDetails .lc-summary .ll-icon{display:none}
+ #inventoryDetails .lc-count,#inventoryDetails .lc-count strong,#inventoryDetails .lc-next{font-size:14px;gap:6px}
+ #inventoryDetails .lc-step,#inventoryDetails .lc-attack{font-size:12px}
+ #inventoryDetails .lc-key{font-size:12px;padding:4px 0}
+ #inventoryDetails .lc-codex .ll-shop-view{min-height:138px}
+ #inventoryDetails .ll-book button.ll-cell{min-height:44px;padding:3px 0;gap:0}
+ #inventoryDetails .ll-book .ll-cell .ll-icon{width:min(96%,40px)}
+ #inventoryDetails .ll-book .ll-cell small{font-size:11px}
+ #inventoryDetails .ll-book-group{font-size:13px;min-height:24px;padding:2px 7px}
+ .ll-book-group:not(:first-child){margin-top:2px}
+}
+@media(max-width:380px){
+ #inventoryDetails .ll-grid.ll-book{gap:3px}
+ #inventoryDetails .lc-codex .ll-catalog>section{padding:8px}
+ #inventoryDetails .ll-book button.ll-cell:not(.ll-locked):after{width:12px;height:12px;line-height:12px;font-size:10px}
+}

@@ -91,7 +91,7 @@ function setup(integrated=false){
  }
  c.setTimeout=fn=>{c.finishHit=fn;return 1};
  c.clearTimeout=()=>{c.finishHit=null};
- for(const name of ['forge','forge-art','forge-ui','options','options-ui','details','bag','swap','live'])run(gear(name));
+ for(const name of ['forge','forge-art','forge-ui','options','options-ui','details','bag','swap','codex','live'])run(gear(name));
  const dialog=body.querySelector('.ll-shop');
  const click=(root,title)=>{
   const button=root.all().find(n=>n.tag==='button'&&n.textContent===title);
@@ -597,6 +597,119 @@ test('hunt equipment can be sold at the counter but never bought',()=>{
  assert(!dialog.all().some(n=>n.textContent==='구매'));click(dialog,'판매 +0 · 24 코인');
  assert.equal(c.p.coins,147);assert.equal(c.p.gear.inventory.length,0);
  assert(c.p.gear.collection.includes('amethyst_fang'));
+});
+test('the live codex shows cumulative attack thresholds from zero to the last available piece',()=>{
+ const {c,bag,footer,click}=setup(true);
+ const model=c.LeafEquipment.create({player:c.p,slot:0}),ids=c.LeafEquipment.allIds;
+ c.menuOpen='inventory';c.inventoryTab='기타';c.refreshInventory();click(footer,'장비 도감');
+ for(let n=0;n<=ids.length;n++){
+  if(n)model.receive(ids[n-1]);
+  const before=JSON.stringify(c.p);
+  c.refreshInventory();
+  const level=Math.floor(n/7);
+  assert.equal(bag.querySelector('.lc-count strong').textContent,n+' / 21종');
+  assert.equal(bag.querySelector('.lc-attack').textContent,'도감 공격력 +'+level+'%');
+  assert.equal(bag.querySelector('.lc-bar')['aria-valuenow'],String(n));
+  assert.equal(bag.querySelector('.lc-bar')['aria-valuemax'],'21');
+  assert.equal(bag.querySelector('.lc-fill').style.width,n/21*100+'%');
+  assert.deepEqual(bag.querySelectorAll('.lc-step').map(x=>x.textContent),['7종 +1%','14종 +2%','21종 +3%']);
+  assert.equal(bag.querySelectorAll('.lc-earned').length,level);
+  const hint=n===21?'모든 장비 등록 완료':(7-n%7)+'종 더 모으면 공격력 +'+(level+1)+'%';
+  assert.equal(bag.querySelector('.lc-next').textContent,hint);
+  assert.equal(bag.querySelectorAll('.lc-filter')[1].disabled,n===21);
+  assert.equal(bag.querySelectorAll('.lc-filter')[2].disabled,n===0);
+  assert.equal(bag.querySelectorAll('.ll-locked').length,21-n);
+  assert.equal(JSON.stringify(c.p),before);
+ }
+ assert.equal(c.saved,undefined);
+});
+test('registration survives sale, duplicates count once, and pending gear never prompts another hunt',()=>{
+ const {c,bag,footer,click}=setup(true);
+ const ids=c.LeafEquipment.allIds;
+ c.p.gear={version:1,collection:[ids[0],ids[0],ids[8],'future_item'],equipped:{blade:'b'},inventory:[
+  {uid:'a',itemId:ids[0]},{uid:'b',itemId:ids[0]},{uid:'c',itemId:ids[14],pending:true}
+ ]};
+ const before=JSON.stringify(c.p);
+ c.Story.canHunt=id=>id===ids[14];
+ c.menuOpen='inventory';c.inventoryTab='소비';c.refreshInventory();click(footer,'장비 도감');
+ assert.equal(bag.querySelector('.lc-status').textContent,'등록 · 보유 2개 · 착용 중');
+ click(bag,'등록 2');
+ assert.deepEqual(bag.querySelectorAll('.ll-book-group span').map(n=>n.textContent),['등록 1 / 7','등록 1 / 7']);
+ const registered=bag.querySelectorAll('.ll-cell');
+ assert.equal(registered.length,2);registered[1].onclick();
+ assert.equal(bag.querySelector('.lc-status').textContent,'등록 · 미보유');
+ assert.match(bag.querySelector('.ll-source').textContent,/모닥불 야영지/);
+ click(bag,'미등록 19');
+ assert.equal(bag.querySelectorAll('.ll-cell').length,19);
+ assert.equal(bag.querySelectorAll('.ll-locked').length,19);
+ assert.equal(bag.querySelector('[aria-pressed="true"].ll-cell').title,'밀짚모자');
+ registered[1].onclick();
+ assert.equal(bag.querySelector('.lc-status').textContent,'미등록');
+ bag.querySelectorAll('.ll-cell').find(b=>b.title==='자수정 송곳니').onclick();
+ assert.match(bag.querySelector('.lc-status').textContent,/수령 대기/);
+ assert.ok(!bag.all().some(n=>n.textContent==='다시 사냥'));
+ click(bag,'전체 21');assert.equal(bag.querySelector('[aria-pressed="true"].ll-cell').title,'자수정 송곳니');
+ click(footer,'가방으로');assert.equal(c.inventoryTab,'소비');
+ assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,undefined);
+});
+test('filtered previews retain the selected item and scroll, invalidate stale actions and reset per character',async()=>{
+ const {c,bag,footer,click}=setup(true);
+ const model=c.LeafEquipment.create({player:c.p,slot:0});model.receive('iron_dagger');
+ c.Story.canHunt=id=>id==='amethyst_fang';c.Story.revisit=id=>c.trip=id;
+ c.menuOpen='inventory';c.inventoryTab='기타';c.refreshInventory();click(footer,'장비 도감');
+ const before=JSON.stringify(c.p);
+ click(bag,'미등록 20');
+ const cells=bag.querySelectorAll('.ll-cell');
+ cells.find(b=>b.title==='자수정 송곳니').onclick();
+ const oldHunt=bag.all().find(b=>b.textContent==='다시 사냥');
+ cells[0].onclick();oldHunt.onclick();assert.equal(c.trip,undefined);
+ cells.find(b=>b.title==='자수정 송곳니').onclick();
+ bag.querySelector('.ll-list').scrollTop=132;
+ await click(bag,'입어보기');
+ assert.equal(c.mask,16385);
+ assert.match(bag.querySelector('.ll-notice').textContent,/미리보기 · 자수정 송곳니/);
+ assert.equal(bag.querySelector('.ll-list').scrollTop,132);
+ assert.equal(bag.querySelector('[aria-pressed="true"].lc-filter').textContent,'미등록 20');
+ assert.equal(bag.querySelector('[aria-pressed="true"].ll-cell').title,'자수정 송곳니');
+ click(bag,'원래 모습');assert.equal(c.mask,0);
+ assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,undefined);
+ const stale=bag.querySelector('.ll-controls');
+ c.activeCharacterSlot=1;c.p={...c.p,gear:undefined};c.custom.gender='male';c.refreshInventory();
+ await click(stale,'입어보기');click(stale,'다시 사냥');
+ assert.equal(c.trip,undefined);assert.equal(c.mask,0);assert.equal(c.p.gear,undefined);
+ assert.equal(bag.querySelector('[aria-pressed="true"].lc-filter').textContent,'전체 21');
+ assert.equal(bag.querySelector('[aria-pressed="true"].ll-cell').title,'무쇠 단검');
+ assert.equal(bag.querySelector('.ll-list').scrollTop,0);
+ assert.equal(bag.querySelector('.lc-count strong').textContent,'0 / 21종');
+});
+test('codex compares base gear against worn critical options without changing them or the collection',()=>{
+ const {c,bag,footer,click}=setup(true);
+ const model=c.LeafEquipment.create({player:c.p,slot:0});
+ const knife=model.receive('iron_dagger');
+ knife.options=[{critChancePct:5}];model.equip(knife.uid);
+ c.menuOpen='inventory';c.inventoryTab='기타';c.refreshInventory();
+ const before=JSON.stringify(c.p);
+ click(footer,'장비 도감');click(bag,'미등록 20');
+ bag.querySelectorAll('.ll-cell').find(b=>b.title==='강철 사냥칼').onclick();
+ const changes=bag.querySelector('.ll-deltas');
+ assert.equal(changes.querySelector('.ll-up').textContent,'공격력 +2');
+ assert.deepEqual(changes.querySelectorAll('.ll-down').map(b=>b.textContent),['치명타 확률 −5%p','치명타 데미지 −20%p']);
+ assert.equal(bag.querySelector('.lc-count strong').textContent,'1 / 21종');
+ assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,undefined);
+});
+test('last registration switches an empty missing-only list back to the full codex',()=>{
+ const {c,bag,footer,click}=setup(true);
+ const model=c.LeafEquipment.create({player:c.p,slot:0}),ids=c.LeafEquipment.allIds;
+ for(const id of ids.slice(0,20))model.receive(id);
+ c.menuOpen='inventory';c.inventoryTab='기타';c.refreshInventory();click(footer,'장비 도감');
+ click(bag,'미등록 1');
+ assert.equal(bag.querySelectorAll('.ll-cell').length,1);
+ assert.equal(bag.querySelector('.ll-cell').title,'별빛 수정 망토');
+ model.receive(ids[20]);c.refreshInventory();
+ assert.equal(bag.querySelectorAll('.ll-cell').length,21);
+ assert.equal(bag.querySelector('[aria-pressed="true"].lc-filter').textContent,'전체 21');
+ assert.equal(bag.querySelector('[aria-pressed="true"].ll-cell').title,'별빛 수정 망토');
+ assert.equal(bag.querySelector('.lc-attack').textContent,'도감 공격력 +3%');
 });
 test('the camp book routes the selected missing item to its own hunt',()=>{
  const {c,bag,click,footer}=setup(true);

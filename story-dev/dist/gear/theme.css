@@ -139,8 +139,8 @@
 .ll-catalog button.ll-cell[aria-pressed=true]{
  background:#e2efcb;box-shadow:inset 0 0 0 2px #608447;border-color:#345331;color:#19432b
 }
-.ll-notice,.ll-progress,.ll-training{margin:6px 0 0;border-radius:6px;padding:7px 10px;background:#fff1c9;color:#603b1a;font-size:13px}
-.ll-progress,.ll-training{background:#28543c;color:#fff0b9}
+.ll-notice,.ll-training{margin:6px 0 0;border-radius:6px;padding:7px 10px;background:#fff1c9;color:#603b1a;font-size:13px}
+.ll-training{background:#28543c;color:#fff0b9}
 .ll-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-content:start;max-height:min(408px,56vh);overflow-y:auto;padding:3px}
 .ll-catalog .ll-grid button.ll-cell{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 1px;gap:3px}
 .ll-cell .ll-icon{width:clamp(38px,5.1vw,54px);height:auto;aspect-ratio:1}
@@ -324,80 +324,13 @@ dialog.ll-shop{position:fixed;inset:0;width:min(860px,96vw);max-width:96vw;max-h
  .ll-stats .ll-value{padding:6px}
 }
 
-/* Seven columns line up with blade, hat, shirt, pants, gloves, boots and cape. */
 .ll-icon.ll-hunt-icon{background-image:url("hunt.webp");background-size:400% 200%}
-.ll-catalog .ll-grid.ll-book{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.ll-book .ll-book-group{
- grid-column:1/-1;display:flex;align-items:center;gap:5px;min-height:26px;
- background:#eddbaf;border-radius:4px;padding:2px 7px;color:#513118;font-size:13px
-}
-.ll-book .ll-book-group .ll-icon{height:22px;width:22px}
-.ll-book-group span{margin-left:auto}
-.ll-catalog .ll-book button.ll-cell{min-height:57px;padding:3px 0;gap:2px}
-.ll-catalog .ll-book .ll-cell .ll-icon{width:min(95%,46px)}
-.ll-catalog .ll-book .ll-cell small{font-size:11px;white-space:nowrap;letter-spacing:-.05em}
 .ll-source{color:#23523b;line-height:1.5}
-@media(max-width:860px){
- .ll-catalog .ll-grid.ll-book{gap:3px}
- .ll-catalog .ll-book .ll-cell small{font-size:10px}
-}
-@media(max-width:690px){
- .ll-catalog .ll-grid.ll-book{max-height:none}
- .ll-catalog .ll-book button.ll-cell{min-height:46px}
-}
-@media(max-width:385px){
- .ll-catalog .ll-grid.ll-book{grid-template-columns:repeat(4,minmax(0,1fr));max-height:255px}
-}
-
 .ll-hoe{display:block;width:90%;line-height:0;pointer-events:none}
 .ll-hoe svg{width:100%}
 
 #menuBackdrop .ll-bag button.ll-objective{outline:2px solid #24754f;outline-offset:0;background:#ffeb99;box-shadow:inset 0 0 0 2px #fff8cf,0 0 7px #23734e88}
 #menuBackdrop .ll-bag button.ll-objective:before{content:'!';position:absolute;right:-2px;top:-2px;z-index:2;border-radius:50%;width:16px;height:16px;background:#18593f;color:#ffea92;font:bold 13px/16px system-ui}
-
-/* The catalogue replaces the category tabs. Keep its back button and balance visible. */
-#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book){
- box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:8px;
- width:min(96vw,850px);height:min(94dvh,720px);max-height:100%;overflow:hidden;min-height:0
-}
-#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book)>.window-header{
- flex:none;margin:0;min-height:0;padding:5px 12px;align-items:center
-}
-#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book) .eyebrow,
-#game #menuBackdrop #inventoryDetails:has(.ll-book)>.skill-tabs{display:none}
-#game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book) #windowTitle{
- margin:0;font-size:21px;line-height:1.2
-}
-#game #menuBackdrop #inventoryPanel:not([hidden]):has(.ll-book),
-#game #menuBackdrop #inventoryDetails:has(.ll-book),
-#game #menuBackdrop #inventoryDetails .ll-list:has(.ll-book){
- display:flex;flex-direction:column;flex:1 1 0;min-height:0;max-height:none;
- width:100%;margin:0;padding:0;box-sizing:border-box
-}
-#game #menuBackdrop #inventoryPanel:has(.ll-book) .inventory-footer{
- flex:none;position:static;margin:0;padding:8px 0 0;min-height:0
-}
-#game #menuBackdrop #inventoryDetails .ll-list:has(.ll-book){overflow:auto;overscroll-behavior:contain}
-#inventoryDetails .ll-catalog:has(.ll-book){margin:0;flex:1 0 auto}
-#inventoryDetails .ll-catalog:has(.ll-book)>section{padding:9px;gap:6px}
-#inventoryDetails .ll-catalog .ll-grid.ll-book{max-height:none;overflow:visible}
-#inventoryDetails .ll-catalog:has(.ll-book) .ll-shop-view{min-height:110px}
-#inventoryDetails .ll-catalog:has(.ll-book) .ll-hero{height:100%;max-height:240px;width:auto;max-width:100%;object-fit:contain;object-position:bottom}
-#inventoryDetails .ll-catalog:has(.ll-book) .ll-compare{gap:3px;line-height:1.35}
-#inventoryDetails .ll-catalog:has(.ll-book) :is(.ll-progress,.ll-notice){margin:0;padding:5px 8px}
-@media(max-height:740px),(max-width:800px){
- #inventoryDetails .ll-catalog:has(.ll-book)>section{padding:7px;gap:4px}
- #inventoryDetails .ll-catalog:has(.ll-book) .ll-line{min-height:30px;padding-bottom:3px}
- #inventoryDetails .ll-catalog:has(.ll-book) .ll-line .ll-icon{width:32px;height:32px}
- #inventoryDetails .ll-catalog:has(.ll-book) .ll-compare{font-size:13px;gap:2px}
- #inventoryDetails .ll-catalog:has(.ll-book) .ll-diff{padding:3px 6px}
- #inventoryDetails .ll-book .ll-cell .ll-icon{width:min(95%,clamp(30px,6dvh,42px))}
- #inventoryDetails .ll-book button.ll-cell{min-height:48px}
-}
-@media(max-width:690px){
- #inventoryDetails .ll-catalog:has(.ll-book){grid-template-columns:minmax(0,1fr)}
- #inventoryDetails .ll-catalog:has(.ll-book) .ll-shop-view{min-height:155px}
-}
 
 /* Shared equipment and allocation window. */
 #game #menuBackdrop #characterPanel:has(.ll-board) .character-tabs{display:none}
