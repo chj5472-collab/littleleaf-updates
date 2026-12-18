@@ -20,6 +20,37 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   visit.bagScroll=reset?0:grid.scrollTop;
   visit.feedback=message;redraw();
  }
+ function askTrade(name,price,icon,buy,commit){
+  if(!active()||box.querySelector('.lm-quantity'))return;
+  info.hide();
+  const verb=buy?'구매':'판매',balance=player.coins;
+  const dialog=el('dialog','lm-quantity lm-trade'),actions=el('div','lm-choice');
+  dialog.setAttribute('aria-label',name+' '+verb+' 확인');
+  const format=n=>n.toLocaleString('ko-KR')+' 코인';
+  let closed=false;
+  function finish(ok){
+   if(closed||!dialog.open)return;
+   closed=true;dialog.close();dialog.remove();
+   if(!ok||!active())return;
+   if(player.coins!==balance)return update('보유 코인이 바뀌었어요. 다시 확인해 주세요.');
+   commit();
+  }
+  const yes=btn(verb+'하기',()=>finish(true),'ll-button ll-main lm-confirm');
+  actions.append(btn('취소',()=>finish(false)),yes);
+  const item=el('div','lm-product');
+  item.append(icon,el('strong','',name));
+  dialog.append(el('strong','lm-heading',verb+' 확인'),item,
+   el('div','lm-total',format(price)+'에 '+verb+'할까요?'),
+   el('div','lm-after','보유 '+format(balance)+' → '+verb+' 후 '+format(balance+(buy?-price:price))),actions);
+  dialog.oncancel=e=>{e.preventDefault();finish(false)};
+  dialog.onclick=e=>{
+   if(e.target!==dialog)return;
+   const r=dialog.getBoundingClientRect();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)finish(false);
+  };
+  dialog.onkeydown=e=>{if(e.repeat&&['Enter',' '].includes(e.key))e.preventDefault()};
+  box.append(dialog);dialog.showModal();yes.focus();
+ }
  for(const tab of (window.LeafSupplyUI?['장비','기타']:['장비','소비','기타'])){
   const button=btn(tab,()=>{if(active()){visit.bagTab=tab;update('',true)}});
   pressed(button,visit.bagTab===tab);tabs.append(button);
@@ -36,9 +67,11 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    if(!active()||e?.detail>1)return;
    if(player.coins<quoted)return update('코인이 부족해요.');
    if(bag.length>=capacity)return update('장비 가방을 한 칸 비워 주세요.');
-   if(!window.confirm(name+' · '+quoted+'코인에 구매할까요?')||!active())return;
-   const ok=host.perform('buy',{shop,itemId,quoted});
-   update(ok?name+' 구매 완료 · −'+quoted+' 코인':'보유 코인과 가방을 확인해 주세요.');
+   askTrade(name,quoted,glyph(i),true,()=>{
+    if(host.price('buy',shop,itemId)!==quoted)return update('가격이 바뀌었어요. 다시 확인해 주세요.');
+    const ok=host.perform('buy',{shop,itemId,quoted});
+    update(ok?name+' 구매 완료 · −'+quoted+' 코인':'보유 코인과 가방을 확인해 주세요.');
+   });
   },'ll-cell lm-buy');
   const amount=el('b','lm-price',quoted.toLocaleString('ko-KR')+' 코인');
   amount.dataset.short=String(coins<quoted);
@@ -110,7 +143,8 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    };
    if(count>1)return askQuantity(name,count,quoted,commit);
    if(row?.option.protected)window.LeafOptions.confirmSale(source,name,()=>!reason(),name+' 판매 · '+quoted+' 코인',commit);
-   else if(!byButton||window.confirm(name+' · '+quoted+' 코인에 판매할까요?'))commit();
+   else if(!byButton)commit();
+   else askTrade(name,quoted,row?glyph(row.i):el('b','','◆'),false,commit);
   }
   const inside=e=>{
    const hit=document.elementFromPoint(e.clientX,e.clientY);

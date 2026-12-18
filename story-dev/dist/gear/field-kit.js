@@ -102,7 +102,7 @@ function hat(g,info,behind,leather=false,sprout=false){
  const {hx,hy,u,m,k}=info;
  if(sprout){
   // The little lip is behind the fringe. The raised front clears the eyes.
-  g.save();g.translate(hx+1*u,hy+5*u);g.rotate(tilts[m][k]-.12);g.scale(u,u);
+  g.save();g.translate(hx,hy+(m==="hit"?3:7)*u);g.rotate(tilts[m][k]-.06);g.scale(.78*u,.87*u);
   if(behind){
    g.beginPath();g.ellipse(-3,-10,44,12,-.08,0,2*Math.PI);
    g.fillStyle='#414421';g.fill();g.strokeStyle='#382321';g.lineWidth=2;g.stroke();
@@ -113,7 +113,7 @@ function hat(g,info,behind,leather=false,sprout=false){
  }
  if(leather){
   // Front, lifted brim and feather follow the brow. Keep the rear behind the hair.
-  g.save();g.translate(hx+3*u,hy+9*u);g.rotate(tilts[m][k]);g.scale(.414*u,.414*u);
+  g.save();g.translate(hx+3*u,hy+(m==="hit"?4:9)*u);g.rotate(tilts[m][k]+.08);g.scale(.342*u,.366*u);
   g.translate(-599,-246);
   if(behind){
    g.fillStyle='#44241b';g.fill(rearBrim);
@@ -125,7 +125,7 @@ function hat(g,info,behind,leather=false,sprout=false){
   }else fabricPiece(g,leatherHat,464,119,241,134,camp);
   g.restore();return
  }
- g.save();g.translate(hx-1*u,hy+6*u);g.rotate(tilts[m][k]); g.scale(.42*u,.42*u);g.translate(-605,-247);
+ g.save();g.translate(hx+2*u,hy+(m==="hit"?4:9)*u);g.rotate(tilts[m][k]+.24); g.scale(.327*u,.327*u);g.translate(-605,-247);
  if(behind){
   g.save();g.translate(587,222);g.rotate(-.49);g.beginPath();g.ellipse(0,0,132,39,0,0,Math.PI*2);
   g.fillStyle='#b16a2b';g.fill();g.lineWidth=4;g.strokeStyle='#4b2418';g.stroke();g.clip();
