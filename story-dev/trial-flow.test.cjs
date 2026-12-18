@@ -252,3 +252,22 @@ test('Rian orders tracks, corrects mistakes and hands off to the archer lesson w
  assert.equal(run('StoryTrial.firstLesson("archer")[0]'),'고사리 사이로');
  run('talk()');assert.equal(run('menuOpen'),'mentor');
 });
+test('Dan accepts a repeated step, keeps correct steps after a mistake and resumes the fighter skill lesson',()=>{
+ const {run,board,key,sheet,buttons}=fieldFixture('fighter');
+ for(const file of ['job-chapters','stonewind','stillwater','pinewatch','emberstep'])run(read('dist/events/'+file+'.js'));
+ run("const kingFight=false,nearRoadRecovery=()=>false,GIYU_TRAINING=999,KING_WELCOME=998;Story.control=()=> 'Space';Story.here=()=>false;p.story.chapter=1;p.story.history={'windhaven:24':{}};p.y=GROUND");
+ const choose=label=>buttons().find(b=>b.textContent===label).onclick();
+ const start=()=>{run('talk()');key('Enter');key('Enter')};
+ assert.match(board(),/단의 손바닥/);start();choose('전진');choose('멈춤');
+ assert(sheet.children.some(x=>x.textContent?.includes('거리')));
+ assert(sheet.children.some(x=>x.children.some(y=>y.textContent?.includes('1 / 4'))));
+ key('Escape');assert(!run('p.story.emberstep'));
+ start();run('activeCharacterSlot++');choose('전진');assert(!sheet.open);
+ run('activeCharacterSlot--');start();
+ for(const label of ['전진','후퇴','전진','멈춤'])choose(label);
+ key('Enter');key('Enter');key('Enter');
+ assert(!sheet.open);assert.equal(run('p.story.emberstep.index'),1);
+ assert(!run('p.story.stonewind||p.story.stillwater||p.story.pinewatch'));assert.match(board(),/1 SP 투자/);
+ assert.equal(run('StoryTrial.firstLesson("fighter")[0]'),'발끝에서 시작하는 주먹');
+ run('talk()');assert.equal(run('menuOpen'),'mentor');
+});

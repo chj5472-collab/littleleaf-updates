@@ -410,3 +410,21 @@ test('archer chapter opens only after the real final Leon report and survives re
  Object.assign(p.story.journal,{entries:{},pins:[],muted:[]});
  assert.ok(c.LeafQuestLog.snapshot().tracked.includes('pinewatch:01'));
 });
+
+test('fighter chapter opens only after the real final Leon report and survives restore',engine,()=>{
+ const {s,c,L,p,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/job-chapters.js','utf8'),c);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stonewind.js','utf8'),c);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stillwater.js','utf8'),c);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/pinewatch.js','utf8'),c);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/emberstep.js','utf8'),c);
+ move('windhaven','hall');L.tick();move('hall','ridge');
+ p.x=350;c.menuOpen='leon';c.enterJobRoute('fighter');p.job='fighter';L.tick();
+ assert(!c.LeafEmberstep.current());
+ move('mentor_fighter','ridge');p.x=350;L.talk('leon');assert.ok(s.finished());
+ Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();
+ assert.equal(c.LeafEmberstep.current()?.id,'emberstep:01');
+ p.x=350;c.menuOpen='leon';c.enterJobRoute('fighter');assert.ok(c.LeafEmberstep.atMentor());
+ Object.assign(p.story.journal,{entries:{},pins:[],muted:[]});
+ assert.ok(c.LeafQuestLog.snapshot().tracked.includes('emberstep:01'));
+});

@@ -65,8 +65,9 @@ window.LeafJobChapters=(()=>{
    if(!ctx)return false;
    const {q,s}=ctx;
    if(q.kind==='talk'?!near(q,q.target):s.count!==q.total)return false;
-   if(q.trail&&(!Array.isArray(choice)||choice.length!==q.trail.order.length||
-      q.trail.order.some((n,i)=>n!==choice[i])))return false;
+   const sequence=q.trail||q.drill;
+   if(sequence&&(!Array.isArray(choice)||choice.length!==sequence.order.length||
+      sequence.order.some((n,i)=>n!==choice[i])))return false;
    if(q.question&&(!Number.isInteger(choice)||q.question.options[choice]?.[1]!==''))return false;
    const r=q.reward;
    s.receipts[id]=copy(r);

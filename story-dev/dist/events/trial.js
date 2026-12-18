@@ -165,17 +165,22 @@ const StoryTrial=(()=>{
   if(!chapter?.atMentor()||nearbyMentor()!==p.job||Math.abs(p.y-GROUND)>=20)return false;
   if(sheet.open||menuOpen||Story.paused||saved)return true;
   const q=chapter.current(),hero=p,slot=activeCharacterSlot;
+  const sequence=q.trail||q.drill;
   let choice,knocked=false;
   const valid=()=>hero===p&&slot===activeCharacterSlot&&chapter.atMentor()&&nearbyMentor()===p.job&&chapter.current()?.id===q.id;
   function page(i,feedback=''){
    const [who,line]=q.lines[i],last=i===q.lines.length-1;
    heading('제2장　·　'+chapter.title+'　 '+(i+1)+' / '+q.lines.length,q.title);
    part('strong',who);part('p',line);
-   if(q.trail?.page===i){
-    if(!choice||choice.length===q.trail.order.length)choice=[];
+   if(sequence?.page===i){
+    if(!choice||choice.length===sequence.order.length)choice=[];
     const box=part('div','');box.className='lp-details';
-    part('strong','추적 기록　'+choice.length+' / '+q.trail.order.length,box);
-    part('span',choice.map(n=>q.trail.labels[n]).join(' → ')||'가장 오래된 흔적을 골라 보세요.',box);
+    part('strong',(q.drill?'발놀림　':'추적 기록　')+choice.length+' / '+sequence.order.length,box);
+    const history=choice.map(n=>sequence.labels[n]).join(' → ');
+    if(q.drill){
+     if(history)part('span',history,box);
+     part('strong',sequence.cues[choice.length],box);
+    }else part('span',history||'가장 오래된 흔적을 골라 보세요.',box);
    }
    if(q.id==='stonewind:01'&&i===3&&!knocked){
     knocked=true;window.BranAudio?.strike();
@@ -184,14 +189,14 @@ const StoryTrial=(()=>{
    const row=part('footer','');
    button(row,'나중에',dismiss);
    if(i)button(row,'이전',()=>page(i-1));
-   if(q.trail?.page===i){
-    for(const [n,label] of q.trail.labels.entries()){
-     if(choice.includes(n))continue;
+   if(sequence?.page===i){
+    for(const [n,label] of sequence.labels.entries()){
+     if(q.trail&&choice.includes(n))continue;
      button(row,label,()=>{
       if(!valid())return dismiss();
-      if(n!==q.trail.order[choice.length])return page(i,q.trail.hints[choice.length]);
+      if(n!==sequence.order[choice.length])return page(i,sequence.hints[choice.length]);
       choice.push(n);
-      page(choice.length===q.trail.order.length?i+1:i);
+      page(choice.length===sequence.order.length?i+1:i);
      });
     }
     sheet.setAttribute('tabindex','-1');sheet.focus();return;
