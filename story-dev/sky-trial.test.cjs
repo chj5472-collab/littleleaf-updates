@@ -130,13 +130,50 @@ test('sky trial uses independent 64-second music and 24-second wind loops',()=>{
  assert.match(rules,/SkyTrial\.ambience\(ctx,effects,theme==='skyTrial'.+!document.hidden&&prefs.effects>0/);
  assert.match(rules,/four-petals\.ogg',loopEnd:64/);
 });
-test('Hall draws four separately reachable statues and the overlook leaves the sky clear for Leon',()=>{
- const {w,s,ready,draws}=setup();
- w.MAPS[w.JOB_GATE]={};s.installPaths(w.MAPS);ready();
+test('the hall and ridge load only their own floor and the shared guardian atlas',()=>{
+ const {w,s,urls,draws}=setup();
+ w.MAPS[w.JOB_GATE]={};s.installPaths(w.MAPS);
  const hall=w.MAPS[w.JOB_GATE],ridge=w.MAPS[s.ids.ridge];
- assert(hall.leafField.draw(w.ctx,0,1280,1));
- const centers=draws.filter(r=>r[3]===192).map(r=>r[5]+96);
- assert.deepEqual(centers,[290,580,870,1160]);
- draws.length=0;assert(ridge.leafField.draw(w.ctx,0,1280,1));
- assert(!draws.some(r=>r[3]===192));assert.equal(ridge.leonX,350);
+ assert.deepEqual(urls,[]);
+ assert.equal(hall.leafField.draw(w.ctx,0,1280,1),false);
+ for(const [map,key,width] of [[hall,'hall',1510],[ridge,'ridge',1280]]){
+  const field=map.leafField,images=field.images();
+  assert.equal(field.images(),images);assert.equal(map.width,width);
+  assert.equal(images.length,2);assert.equal(images[0].src,'assets/story/sky-trial/'+key+'.webp');
+  const b=fs.readFileSync(path.join(root,'dist',images[0].src));
+  assert.deepEqual([b.readUInt16LE(26),b.readUInt16LE(28)],[width,720]);
+  images[0].naturalWidth=width;images[1].naturalWidth=1200;
+  for(const x of [0,width-1280]){
+   draws.length=0;assert(field.draw(w.ctx,x,1280,1));
+   assert.deepEqual(draws[0].slice(1),[x,0,1280,720,0,0,1280,720]);
+   assert.equal(draws.filter(r=>r[0]===images[0].src).length,1);
+   assert.deepEqual(draws.filter(r=>r[3]===192).map(r=>r[5]+96+x),map===hall?[290,580,870,1160]:[]);
+  }
+ }
+ assert.equal(hall.leafField.images()[1],ridge.leafField.images()[1]);
+ assert.deepEqual(urls,['sky-trial/hall','sky-trial/spirits','motions/village','sky-trial/ridge'].map(k=>'assets/story/'+k+'.webp'));
+ assert.equal(ridge.leonX,350);
+});
+test('hall light matches the interaction boundaries and follows the job during practice',()=>{
+ const {w,p,s,draws,key}=setup();
+ w.MAPS[w.JOB_GATE]={};s.installPaths(w.MAPS);p.level=10;p.map=w.JOB_GATE;
+ const field=w.MAPS[p.map].leafField;
+ field.images().forEach((image,i)=>{image.naturalWidth=i?1200:1510});
+ const wheels=()=>{
+  draws.length=0;assert(field.draw(w.ctx,0,1280,2));
+  return draws.filter(r=>r[2]===256).map(r=>r[1]/240);
+ };
+ const trial=vm.runInContext('StoryTrial',w);
+ for(const [i,x] of [290,580,870,1160].entries()){
+  for(const delta of [-123,-122,0,122,123]){
+   p.x=x+delta;
+   assert.deepEqual(wheels(),Math.abs(delta)<=122?[i,i]:[]);
+  }
+  p.x=x;p.y=554;assert.deepEqual(wheels(),[]);
+  p.y=555;assert.deepEqual(wheels(),[i,i]);p.y=574;
+  trial.interact(x);assert(trial.active());
+  assert.deepEqual(wheels(),[i,i,i,i]);
+  assert.equal(w.p.x,510);key('Escape');assert.equal(w.p,p);assert(!trial.active());
+ }
+ p.job='warrior';assert.deepEqual(wheels(),[]);
 });
