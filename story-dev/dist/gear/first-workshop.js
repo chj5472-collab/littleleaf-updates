@@ -175,14 +175,19 @@ window.LeafFirstWorkshop=(()=>{
      detail.scrollTop=0;
     },!ticket));
   }
-  function finishForge(result,stale){
-   if(result)api.changed(p);
-   draw(!result?stale:result.success?(result.level===3?'✦ 최대 강화 달성 · +3':'강화 성공 · +'+result.level):'강화 실패 · 단계 유지');
-   if(result){
-    detail.scrollTop=0;
-    const line=detail.querySelector?.('.lfw-result');if(line)detail.prepend(line);
-    window.LeafGearFeedback?.forge?.(detail,result);
-   }
+  function finishForge(result,stale,stones=0){
+   if(!result)return draw(stale);
+   api.changed(p);
+   const max=result.success&&result.level===3;
+   const outcome=result.success?(max?'✦ 최대 강화 달성':'강화 성공')+' · +'+result.before+' → +'+result.level:'강화 실패 · +'+result.level+' 유지';
+   draw();
+   const line=el('div','lfw-outcome',outcome);
+   line.setAttribute('role','status');
+   line.setAttribute('style','padding:6px;margin-bottom:8px;border:1px solid currentColor;border-radius:6px;background:#081a20;color:'+(max?'#ffda76':result.success?'#87fbd1':'#ffab91'));
+   const cost=el('small','',stones?'강화석 '+stones+'개 사용':result.cost+' 코인 사용');
+   cost.setAttribute('style','display:block;color:#e2e9ea');
+   line.append(cost);detail.prepend(line);detail.scrollTop=0;
+   window.LeafGearFeedback?.forge?.(detail,result);
   }
   function draw(message=''){
    multi.disabled=!!pending||supplies;multi.textContent=bulk?'개별 관리':'일괄 분해';
@@ -237,7 +242,7 @@ window.LeafFirstWorkshop=(()=>{
       detail.append(el('p','lfw-result','실패해도 강화석은 소모되며 단계는 유지돼요.'));
       confirm('강화석 '+stone.required+'개 사용',()=>{
        const result=v.forge.attempt(stone);
-       finishForge(result,'강화 조건이 바뀌었어요.');
+       finishForge(result,'강화 조건이 바뀌었어요.',stone.required);
       });
      },(p.gear.forgeShards??0)<quote.required));
     }

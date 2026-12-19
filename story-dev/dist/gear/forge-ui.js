@@ -76,12 +76,12 @@ window.LeafForgeScreen=(()=>{
    busy=true;
    if(connected)settled(result);
    stage.dataset.hit=result.success?'success':'miss';
-   window.LeafGearFeedback?.forge?.(stage,result);
    const index=E.allIds.indexOf(result.itemId),row=el('div','lf-history-row');
    row.dataset.outcome=result.success?'success':'miss';
    row.append(el('strong','',items[index]?.name||'장비'),el('span','',result.success?'+'+result.before+' → +'+result.level:'실패 · +'+result.level+' 유지'),el('small','','−'+result.cost+' 코인'));
    history.prepend(row);while(history.children.length>5)history.children.at(-1)?.remove();
    render(result);
+   window.LeafGearFeedback?.forge?.(stage,result);
    timer=window.setTimeout(()=>{
     timer=null;busy=false;stage.dataset.hit='';
     if(active())lock();

@@ -245,6 +245,7 @@ test('smith supply tab confirms price, rejects stale clicks, buys one stack and 
  find('분해 · 강화석 +1').onclick();const scrap=find('분해 확정 · 강화석 +1');scrap.onclick();scrap.onclick();
  assert.equal(c.F.rows(p).length,1);assert.equal(p.gear.forgeShards,1);
  find('강화석 1개로 강화 · 100%').onclick();find('강화석 1개 사용').onclick();
+ assert.ok(find('강화 성공 · +0 → +1'));assert.ok(find('강화석 1개 사용'));
  assert.equal(keep.enhance,1);assert.equal(p.gear.forgeShards,0);assert.equal(p.coins,50);
  find('닫기').onclick();assert.equal(c.Story.paused,false);assert.equal(body.children.length,0);
 });

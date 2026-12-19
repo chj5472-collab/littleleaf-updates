@@ -10,47 +10,94 @@ window.LeafGearFeedback=(()=>{
  function play(kind){
   const bus=typeof leafSound!=='undefined'?leafSound.storyBus?.():null;
   const a=bus?.ac||context();if(!a)return false;
-  const spec={max:[[523,.12],[659,.17],[784,.2],[1047,.33]],success:[[520,.07],[780,.14]],miss:[[180,.1],[120,.17]],rare:[[620,.08],[930,.16]],heroic:[[520,.06],[820,.12],[1180,.2]],draw:[[330,.05],[460,.1]]}[kind];
+  const spec={max:[[523,.12],[659,.17],[784,.2],[1047,.33],[1319,.48]],success:[[523,.12],[659,.17],[784,.26]],miss:[[220,.12],[147,.22]],rare:[[620,.08],[930,.16]],heroic:[[520,.06],[820,.12],[1180,.2]],draw:[[330,.05],[460,.1]]}[kind];
   if(!spec)return false;
-  const now=a.currentTime;
+  const now=a.currentTime+(['success','miss','max'].includes(kind) ? .16 : 0);
   spec.forEach(([hz,duration],i)=>{
-   const o=a.createOscillator(),g=a.createGain();o.type=kind==='miss'?'square':'sine';o.frequency.value=hz;
+   const o=a.createOscillator(),g=a.createGain();o.type=kind==='miss'?'triangle':'sine';o.frequency.value=hz;
    g.gain.setValueAtTime(.0001,now+i*.055);g.gain.exponentialRampToValueAtTime(.06,now+i*.055+.012);
    g.gain.exponentialRampToValueAtTime(.0001,now+i*.055+duration);o.connect(g).connect(bus?.out||a.destination);
    o.start(now+i*.055);o.stop(now+i*.055+duration+.02);
   });return true;
  }
+ const active=new WeakMap();
  function forge(node,result){
-  if(!result)return;
-  const max=result.success&&result.level===3;
-  try{play(max?'max':result.success?'success':'miss')}catch{}
-  if(!node?.animate)return;
-  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const glow=max?'#ffcf52':result.success?'#60ffc8':'#ff8366';
-  const target=node.querySelector('canvas')||node;
-  target.animate([{filter:'brightness(1)'},{offset:.52,filter:'brightness(1.35) drop-shadow(0 0 6px '+glow+')'},
-   {offset:.65,filter:'brightness(2) drop-shadow(0 0 12px '+glow+')',transform:reduced?'none':result.success?'scale(1.08)':'translateX(-4px)'},
-   {filter:'brightness(1)',transform:'none'}],{duration:reduced?180:max?1050:620});
-  if(!reduced){
-   const bar=document.createElement('div');
-   bar.style.cssText='height:3px;border-radius:2px;pointer-events:none;background:'+glow+';transform-origin:left;position:absolute;left:5%;right:5%;bottom:2px';
-   const parent=target.parentElement||node;
-   if(getComputedStyle(parent).position==='static')parent.style.position='relative';
-   parent.append(bar);
-   const sweep=bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)',offset:.65},{opacity:0}],{duration:max?1050:620});
-   sweep.onfinish=sweep.oncancel=()=>bar.remove();
+  if(!result||!node)return;
+  active.get(node)?.();
+  const ok=result.success,max=ok&&result.level===3;
+  try{play(max?'max':ok?'success':'miss')}catch{}
+  const center=node.querySelector('.lf-center'),target=center||node.querySelector('canvas');
+  if(!target||!target.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return;
+  const color=max?'#ffcb48':ok?'#41f6bb':'#ff8053';
+  const duration=max?1030:ok?670:540;
+  // The existing hammer hits the centered icon at 160 ms. Keep the hearth still.
+  const pulse=target.animate([
+   {filter:'brightness(1)'},
+   {filter:'brightness(1.6) drop-shadow(0 0 6px '+color+')',offset:.12},
+   {filter:'brightness(1)'}
+  ],{delay:160,duration:duration-160});
+  const kick=center?null:target.animate(ok?[
+   {transform:'scale(1)'},{transform:'scale(.91)',offset:.27},
+   {transform:'scale(1.16)',offset:.42},{transform:'scale(1)'}
+  ]:[0,-4,3,-2,1,0].map(x=>({transform:'translateX('+x+'px)'})),
+  {delay:ok?0:160,duration:ok?560:260});
+  // A small local surface keeps every pixel inside the scrolling panel or dialog.
+  const layer=document.createElement('canvas'),g=layer.getContext('2d');
+  if(!g)return;
+  if(getComputedStyle(node).position==='static')node.style.position='relative';
+  layer.width=96;layer.height=72;layer.setAttribute('aria-hidden','true');
+  const x=target.offsetLeft+target.offsetWidth/2,y=target.offsetTop+target.offsetHeight/2;
+  layer.style.cssText='position:absolute;pointer-events:none;z-index:2;image-rendering:pixelated;width:192px;height:144px;left:'+(x-96)+'px;top:'+(y-72)+'px';
+  node.append(layer);
+  let frame;
+  const start=performance.now(),count=max?24:ok?14:10;
+  const particles=Array.from({length:count},(_,i)=>{
+   const a=i*2*Math.PI/count,r=(max?37:ok?31:23)*(1-i%3*.11);
+   return [Math.cos(a)*r,Math.sin(a)*r*.76];
+  });
+  function stop(){
+   cancelAnimationFrame(frame);layer.remove();pulse.cancel();kick?.cancel();active.delete(node);
   }
-  if(!reduced&&result.success){
-   const rect=target.getBoundingClientRect(),count=max?16:8;
-   for(let i=0;i<count;i++){
-    const spark=document.createElement('i'),angle=2*Math.PI*i/count;
-    spark.style.cssText='position:fixed;pointer-events:none;z-index:9999;width:4px;height:4px;background:'+glow+';box-shadow:0 0 5px '+glow+';left:'+(rect.left+rect.width/2)+'px;top:'+(rect.top+rect.height/2)+'px';
-    (node.closest('dialog')||document.body).append(spark);
-    const radius=max?76:50;
-    const anim=spark.animate([{opacity:1},{opacity:0,transform:'translate('+Math.cos(angle)*radius+'px,'+Math.sin(angle)*radius+'px)'}],{delay:max?470:300,duration:max?620:360,fill:'both'});
-    anim.onfinish=anim.oncancel=()=>spark.remove();
+  active.set(node,stop);
+  function tick(now){
+   const ms=Math.max(0,now-start);
+   if(ms>=duration||!layer.isConnected||!target.isConnected)return stop();
+   g.clearRect(0,0,96,72);
+   const t=(ms-160)/(duration-160);
+   function dot(x,y,c,size=1){
+    g.fillStyle=c;g.fillRect(Math.round(48+x),Math.round(36+y),size,size);
    }
+   if(t<0){
+    for(let i=0;i<8;i++){
+     const a=i*Math.PI/4,r=28-ms*.105;
+     dot(r*Math.cos(a),r*Math.sin(a),'#fff1be',2);
+    }
+   }else{
+    const f=1-(1-t)**3;
+    if(t<.56){
+     g.globalAlpha=1-t/.56;
+     for(let i=0;i<64;i++){
+      const a=i*Math.PI/32,r=8+f*21;
+      dot(Math.cos(a)*r,Math.sin(a)*r,i%4?color:'#fffde4',2);
+     }
+    }
+    g.globalAlpha=Math.min(1,(1-t)*3);
+    particles.forEach(([dx,dy],i)=>{
+     const x=dx*f,y=dy*f+(ok?-6:17)*t*t;
+     dot(x,y,i%2?color:'#fff7ce',2);
+     if(ok&&i%3===0&&t<.8){
+      for(const d of [-2,-1,2,3]){dot(x+d,y,color);dot(x,y+d,color)}
+     }
+    });
+    if(max&&t>.2)for(let i=-1;i<=1;i++){
+     const h=-20-4*f+Math.abs(i)*3;
+     for(let d=-4;d<=4;d++)dot(i*10+d,h+Math.abs(d),color,2);
+     dot(i*10,h,'#fffce3',2);
+    }
+   }
+   g.globalAlpha=1;frame=requestAnimationFrame(tick);
   }
+  frame=requestAnimationFrame(tick);
  }
  return Object.freeze({play,forge});
 })();

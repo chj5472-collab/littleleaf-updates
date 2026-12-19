@@ -551,7 +551,7 @@ test('F8 workshop uses its own 21 items, lab wallet and reset, with failure and 
  const {c,run,click,body}=setup(true),before=JSON.stringify(c.p);
  const root=new Node('div');body.append(root);
  const html=read('dist/gear/forge.html');
- assert.deepEqual(Array.from(html.matchAll(/src="(.*?)\.js"/g),m=>m[1]),['model','prologue-data','forge','forge-art','forge-ui']);
+ assert.deepEqual(Array.from(html.matchAll(/src="(.*?)\.js"/g),m=>m[1]),['model','prologue-data','forge','forge-art','gear-feedback','forge-ui']);
  run('Math.random=()=>.99');
  const panel=c.LeafForgeScreen.lab(root);
  const label=cls=>root.querySelector('.lf-'+cls).textContent;
@@ -1741,4 +1741,31 @@ test('duplicate selection retains each option and rechecks the spare before comm
  assert.equal(m.bag().length,3);assert.equal(c.p.gear.forgeShards,2);
  for(const row of [first,different,enhanced])assert(m.bag().includes(row));
  dialog.oncancel({preventDefault(){}});
+});
+test('forge feedback aims at the item, separates outcomes and releases frames on replay and close',()=>{
+ const queue=new Map(),notes=[],pixels=[],animations=[];
+ let id=0,reduced=false,layer;
+ const target={offsetLeft:50,offsetTop:12,offsetWidth:68,offsetHeight:68,isConnected:true,
+  animate(frames){animations.push(frames);return {cancel(){}}}};
+ const panel={style:{},querySelector:s=>s==='.lf-center'?target:null,append(n){layer=n;n.isConnected=true}};
+ const ac={currentTime:0,createOscillator(){return {frequency:{},connect:g=>g,start(t){notes.push([this.frequency.value,t])},stop(){}}},
+  createGain:()=>({connect(){},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}}})};
+ const c={window:{matchMedia:()=>({matches:reduced})},leafSound:{storyBus:()=>({ac,out:{}})},
+  performance:{now:()=>0},getComputedStyle:()=>({position:'relative'}),
+  requestAnimationFrame:f=>{queue.set(++id,f);return id},cancelAnimationFrame:k=>queue.delete(k),
+  document:{createElement:()=>({style:{},setAttribute(){},remove(){this.isConnected=false},
+   getContext:()=>({clearRect(){},fillRect(x,y){assert(Number.isFinite(x+y));pixels.push(this.fillStyle)}})})}};
+ vm.runInNewContext(gear('gear-feedback'),c);
+ const fire=(success,level)=>c.window.LeafGearFeedback.forge(panel,{success,level});
+ function tick(ms){assert.equal(queue.size,1);const f=[...queue.values()][0];queue.clear();f(ms)}
+ for(const [success,level,color,hz] of [[true,1,'#41f6bb',784],[false,1,'#ff8053',147],[true,3,'#ffcb48',1319]]){
+  pixels.length=notes.length=0;fire(success,level);
+  assert.equal(notes.at(-1)[0],hz);assert.equal(notes[0][1],.16);
+  tick(50);tick(240);assert.ok(pixels.includes(color));tick(1100);
+  assert.equal(layer.isConnected,false);assert.equal(queue.size,0);
+ }
+ assert.equal(animations.length,3);
+ for(let i=0;i<12;i++)fire(true,3);
+ target.isConnected=false;tick(40);assert.equal(queue.size,0);assert.equal(layer.isConnected,false);
+ target.isConnected=true;reduced=true;fire(true,1);assert.equal(queue.size,0);
 });
