@@ -15,7 +15,7 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
  const visited=new Set(),ui={},ctx=new Proxy({measureText:()=>({width:50}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
  let reports=0,bosses=0,loot=0;
  const c={started:true,activeCharacterSlot:1,GROUND:574,ROUTES:{[job]:0},ROUTE_FIELDS:{[job]:[2]},performance,ctx,W:1280,cam:0,immune:0,
-  MAPS:[{room:true},{leonX:350},{}],mobs:[],menuOpen:null,Story:{paused:false,ids:{ridge:1},control:id=>id,scatter(){loot++}},
+  xpToNextLevel:lv=>xp[lv-10],MAPS:[{room:true,job},{leonX:350},{goal:5,reward:370}],mobs:[],menuOpen:null,Story:{paused:false,ids:{ridge:1},control:id=>id,scatter(){loot++}},
   Windhaven:{data:{springs:{}},springImage(){},foreground(){}},LeafSprings:{interact(){return false},draw(){}},
   $:id=>ui[id]??={dataset:{}},save(){},hud(){},msg(){},nearbyMentor:()=>job,p,leafSound:{play(){}},
   Image:class{naturalWidth=1448},spawn(x,y=574){return {x,y,alive:true,seed:1}},
@@ -80,7 +80,7 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
  let fields=0,extra=0,extraXP=0;
  for(let step=0;step<104;step++){
   const api=c.LeafJobChapters.active(),q=api.current();assert(q,'missing '+step);
-  if(step===1)assert.equal(p.map,2);
+  if(step===1)assert.equal(p.map,f.firstTown());
   if(q.map!==map().storyId&&!(q.map==='ridge'&&p.map===1)&&!(q.map.startsWith('mentor_')&&p.map===0)){
    const door=f.gates().at(-1);assert(door,q.id);
    p.x=door.x;f.sign();assert(f.portal(),q.id);
@@ -151,7 +151,13 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
     sheet.children.at(-1).children[0].onclick();
     assert.equal(api.current().id,q.id);assert(!sheet.open);f.talk();
    }
-   for(let i=0;i<q.lines.length&&sheet.open;i++)sheet.children.at(-1).children.at(-1).onclick();
+   for(let i=0;i<q.lines.length&&sheet.open;i++){
+    const seq=q.trail||q.drill;
+    const click=label=>sheet.children.at(-1).children.find(b=>b.textContent===label).onclick();
+    if(seq?.page===i)for(const n of seq.order)click(seq.labels[n]);
+    else if(q.question?.page===i)click(q.question.options.find(o=>o[1]==='')[0]);
+    else sheet.children.at(-1).children.at(-1).onclick();
+   }
    assert(!sheet.open,q.id);reports++;
    assert.equal(fields,reports,q.id);
   }else p.x=350;
@@ -161,15 +167,8 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   assert(!api.finish(1,q.id,choice),q.id);
   p.story=JSON.parse(JSON.stringify(p.story));
   if(!step){
-   c.loadMap(2);
-   Object.assign(c.MAPS[2],{goal:5,reward:370});
-   c.xpToNextLevel=lv=>xp[lv-10];p.questAccepted={2:true};p.mapKills={2:0};
-   for(let n=1;n<=5;n++){
-    p.mapKills[2]=n;
-    const amount=f.trainingXP(150);assert.equal(amount,76);c.gainXP(amount);
-   }
-   assert.equal(p.level,10);p.rewards[2]=true;c.gainXP(c.MAPS[2].reward);
-   assert.equal(p.level,11);assert.equal(p.xp,0);assert.equal(f.trainingXP(162),12);
+   assert.equal(p.map,f.firstTown());assert(p.rewards[2]);
+   assert.equal(p.level,11);assert.equal(p.xp,0);assert.equal(p.potions,5);
   }
  }
  assert.equal(p.level,30);assert.equal(p.xp,extraXP);assert.equal(p.map,1);

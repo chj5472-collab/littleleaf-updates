@@ -27,12 +27,14 @@ function world(job){
   MAPS:[{room:true,job,width:2450},{leonX:350,width:1920},{job,width:4025,stage:0,goal:5,reward:370,min:10,name:'수련장'}],
   ROUTES:{[job]:0},ROUTE_FIELDS:{[job]:[2]},MENTORS:{[job]:{x:350}},JOBS:Object.fromEntries(['warrior','mage','archer','fighter'].map(j=>[j,{name:j,skills:['test']}])),
   JOB_SKILLS:{test:{name:'수련'}},JOB_GATE:-1,KING_LOBBY:-2,KING_WELCOME:-3,GIYU_TRAINING:-4,KING_COURT:-5,CAPITAL_GATE:-6,
-  leafSound:{play:noop},Windhaven:{arrive:noop,data:{springs:{}}},mobs:[],floats:[],kingFight:null,menuOpen:null,
+  leafSound:{play:noop},Windhaven:{arrive:noop,indexOf:()=>1,npc:noop,data:{springs:{}}},mobs:[],floats:[],kingFight:null,menuOpen:null,
   Image:class{decode(){return Promise.resolve()}},CustomEvent:class{},dispatchEvent:noop,
   Math:Object.assign(Object.create(Math),{random:()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}),
   document:{body:new Node(),createElement:t=>t==='dialog'?sheet:new Node()},$:id=>ui[id]??=new Node(),
   bindings:{pickup:'KeyZ'},keys:new Set(),keyName:x=>x,controlOnKey:noop,
   msg:noop,save(){c.saved=JSON.stringify(c.p)},hud:noop,refreshMenus:noop,clearHeldInputs:noop,addEventListener:noop,advanceJob:noop,
+  jobCooldowns:{},jobEvents:[],jobFX:[],guardTime:0,skillTab:'',closeMenu(){c.menuOpen=null},prepareChangedPlayerArt:noop,
+  nearbyMentor:()=>job,JOB_ITEMS:{[job]:{}},advancementStarted:null,StoryRewards:{show:noop},StoryPrologue:{outside:no},
   maxHP:()=>500,maxMP:()=>200,skillBudget:zero,jobBudget:zero,advancementPoints:zero,
   nearRoadRecovery:no,inAdvancementRoom:no,isPaladin:no,isBreaker:no,equippedWeapon:noop,
   clearElementalStatuses:noop,offerSoul:noop,invalidateDruidLinkMonster:noop,offerDruidFertilizer:noop,monsterDeathDuration:zero,
@@ -44,6 +46,9 @@ function world(job){
  for(const id of 'model ledger weapon-catalog first-job-data first-job-drops shared-armor first-job options materials'.split(' '))dist('gear/'+id+'.js');
  dist('maps/story-field.js');run(read(__dirname+'/story.js'),'story.js');
  const s=run('Story');s.ids.ridge=1;
+ if(fs.existsSync(root+'/jobs.js')){
+  const src=read(root+'/jobs.js');run(src.slice(0,src.indexOf('function learnJobSkill(')),'jobs.js');
+ }
  for(const file of [...events,'maps/roads30.js','events/trial.js','events/springs.js','events/quest-log.js'])dist(file);
  const native=fs.existsSync(root+'/loot.js');
  if(native)run(read(root+'/loot.js'),'loot.js');else c.dropRewards=noop;
@@ -58,7 +63,14 @@ function world(job){
   c.mobs=[];Object.assign(c.p,{map:i,x:220,y:574});c.WORLD=c.MAPS[i].width;s.arrive();c.save();
  };
  c.loadMap(1);
- return {c,s,f,sheet,native};
+ function pending(){
+  dist('events/windhaven-quests.js');dist('events/chapter.js');
+  c.loadMap(0);c.p.job=null;c.p.x=350;c.selectedJob=job;c.menuOpen='mentor';
+  Object.assign(c.p.story,{status:'active',history:{},journal:{version:1,entries:{},pins:[],muted:[],windhaven:{
+   version:1,pace:2,index:23,history:c.LeafWindhaven.list().slice(0,23).map(r=>r.id),items:{},active:{counts:[1,0],seen:[]}
+  }}});
+ }
+ return {c,s,f,sheet,native,pending};
 }
 for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]){
  test(job+' · Lv10–30 real reports, portals and loot · '+branch,{skip:!available},async t=>{
@@ -103,6 +115,8 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
    assert.deepEqual(bag().map(i=>i.uid).join(),(old.gear?.inventory||[]).map(i=>i.uid).join());
    c.loadMap(c.p.map);
   }
+  c.leafLoading=true;s.greet();c.leafLoading=false;await Promise.resolve();
+  assert.equal(c.p.map,f.firstTown());assert(f.ready());reload();assert(f.ready());
   for(let step=0;step<104;step++){
    const book=api(),q=book.current();assert(q,[job,step,c.p.level,c.p.xp,book.key,book.log().at(-1)?.title].join(' '));
    const entry=book.log().at(-1);assert.equal(entry.id,q.id);
@@ -174,12 +188,9 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
    assert.equal(c.p.coins,before+q.reward.coins,q.id);
    assert(c.p.story[book.key].receipts[q.id]);assert(!book.finish(1,q.id));
    if(!step){
-    walk(c.WORLD-150);assert(c.travelPortal());assert.equal(c.p.map,2);
-    walk(350);c.talk();click('수락');
-    for(let i=0;i<5;i++){strike(c.spawn(350));take()}
-    assert.equal(c.p.mapKills[2],5);assert.equal(c.p.xp,380);
-    c.talk();click('보상 받기');assert(c.p.rewards[2]);assert.equal(c.p.level,11);
-    if(native)assert(c.p.coins>before+q.reward.coins);
+    assert.equal(c.p.map,f.firstTown());assert(c.p.rewards[2]);assert.equal(c.p.level,11);
+    assert.equal(c.p.xp,0);assert.equal(c.p.potions,5);assert.equal(c.p.mapKills[2],0);
+    reload();assert(!f.beginJob());assert.equal(c.p.potions,5);
    }
   }
   assert.equal(c.p.map,1);assert.equal(c.p.level,30);assert.equal(c.p.xp,extra);assert.equal(Number(!!extra),branch);
@@ -209,3 +220,51 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   t.diagnostic(JSON.stringify({job,branch,doors,kills,bosses,coins,equipment,native,detours:hidden.size}));
  });
 }
+for(const [job,id] of Object.entries({warrior:'stonewind',mage:'stillwater',archer:'pinewatch',fighter:'emberstep'})){
+ test(job+' · job confirmation takes the hero to the town mentor exactly once',{skip:!available||!fs.existsSync(root+'/jobs.js')},()=>{
+  const {c,f,sheet,pending}=world(job);pending();
+  c.advanceJob(job);sheet.children.at(-1).children[0].onclick();
+  assert.equal(c.p.job,null);assert.equal(c.p.map,0);assert.equal(c.p.coins,0);
+  c.advanceJob(job);sheet.children.at(-1).children.at(-1).onclick();
+  assert.equal(c.p.job,job);assert.equal(c.p.jobSkills.test,0);
+  assert.equal(c.MAPS[c.p.map].storyId,id);assert.equal(c.p.story.place,id);
+  assert.equal(c.p.story.journal.windhaven.index,24);assert.equal(c.p.coins,15);assert.equal(c.p.level,10);
+  assert.equal(c.p.potions,0);assert(f.ready());assert.equal(f.home(),c.p.map);
+  const api=c.LeafJobChapters.active();
+  assert.equal(api.current().map,id);assert.equal(api.current().reward.xp,750);
+  assert(!c.LeafQuestLog.snapshot().quests.some(q=>q.id==='first:'+job));
+  assert(!f.beginJob());assert.equal(c.p.coins,15);
+  c.loadMap(0);assert.equal(c.nextMapIndex(),f.firstTown());assert(!api.atMentor());
+ });
+}
+test('partial legacy hunt is credited once, completed training is not paid twice',{skip:!available},()=>{
+ for(const n of [0,2,5,6]){
+  const {c,f}=world('archer'),p=c.p;
+  c.loadMap(2);p.questAccepted[2]=true;p.mapKills[2]=Math.min(5,n);
+  p.story.pinewatch={version:1,index:1,count:0,seen:[],items:{},receipts:{'pinewatch:01':{xp:0,coins:0,items:[],potions:0}}};
+  if(n===6){p.rewards[2]=true;p.level=11;p.potions=2}else p.xp=n*76;
+  assert(f.beginJob());assert.equal(p.map,f.firstTown());assert.equal(p.level,11);assert.equal(p.xp,0);
+  assert.equal(c.LeafPinewatch.current().id,'pinewatch:02');assert.equal(p.potions,n===6?2:5);
+  c.p=JSON.parse(c.saved);assert(!f.beginJob());assert.equal(c.p.potions,n===6?2:5);
+ }
+});
+test('old archer saves can resume before or after the last Leon report without cross-slot claims',{skip:!available},async()=>{
+ for(const stage of ['confirmed','ready','ridge']){
+  const {c,f,s,pending}=world('archer');pending();
+  c.p.job='archer';c.menuOpen=null;
+  if(stage!=='confirmed')assert(c.LeafChapter.record('job','first'));
+  if(stage==='ridge')c.loadMap(1);
+  c.leafLoading=true;s.greet();c.activeCharacterSlot=2;c.leafLoading=false;await Promise.resolve();
+  assert.equal(c.p.coins,0);assert.equal(c.p.story.journal.windhaven.index,23);
+  c.activeCharacterSlot=1;c.leafLoading=true;s.greet();c.leafLoading=false;await Promise.resolve();
+  assert.equal(c.p.map,f.firstTown());assert.equal(c.p.coins,15);assert.equal(c.p.level,10);
+  s.greet();await Promise.resolve();assert.equal(c.p.coins,15);assert.equal(c.p.potions,0);
+ }
+});
+test('second job, unrelated mentor, and unconfirmed choice cannot settle a transfer',{skip:!available},()=>{
+ const {c,f,pending}=world('archer');pending();
+ c.menuOpen=null;assert(!f.beginJob());c.p.job='archer';
+ c.MAPS[0].job='mage';assert(!f.beginJob());assert.equal(c.p.coins,0);
+ c.MAPS[0].job='archer';c.p.secondJob='ranger';assert(!f.beginJob());assert.equal(c.p.coins,0);
+ assert.equal(c.p.story.journal.windhaven.index,23);
+});

@@ -239,7 +239,7 @@ const Story=(()=>{
   // The title loader releases its input lock after startAdventure returns.
   if(p.job&&window.LeafRoads?.recoverHuntXP){
    const hero=p,slot=activeCharacterSlot;
-   Promise.resolve().then(()=>{if(p===hero&&activeCharacterSlot===slot)LeafRoads.recoverHuntXP()});
+   Promise.resolve().then(()=>{if(p===hero&&activeCharacterSlot===slot){LeafRoads.beginJob?.();LeafRoads.recoverHuntXP()}});
   }
   if(!newDream)return;
   newDream=false;
@@ -941,6 +941,8 @@ const Story=(()=>{
  }
  function instruction(){
   if(chapter()){return LeafChapter.instruction()}
+  const town=window.LeafRoads?.firstTown?.();
+  if(town!=null&&p.map===ROUTES[p.job])return MAPS[town].name+'에서 스승과 대화하기';
   const a=get(),q=current();
   if(StoryPrologue.outside())return '엘리나의 집에 들어가기';
   if(MAPS[p.map]?.yard)return '목적지 · '+MAPS[ids[ElinaYard.door.to]].name;
@@ -982,14 +984,15 @@ const Story=(()=>{
    guide=(p.job?'':('석상 앞에서 '+talk+' · 직업 체험\n'))+'오른쪽 출구에서 '+down+' · 레온 만나기';
   }else if(map.leonX){
    step=1;title='레온과의 약속';
-   guide='레온 곁에서 '+talk+' · '+(p.job?'교관에게 이동':'직업 선택')+'\n왼쪽 출구 · 네 영웅의 전당';
+   guide='레온 곁에서 '+talk+' · '+(window.LeafRoads?.firstTown?.()!=null?'첫 마을로 이동':p.job?'교관에게 이동':'직업 선택')+'\n왼쪽 출구 · 네 영웅의 전당';
   }else if(!p.job){
    title='1차 전직 상담';step=2;
    guide=MENTORS[map.job].name+' 가까이에서 '+talk+' · 전직 상담\n다른 직업은 왼쪽 포탈로 돌아가서 선택';
   }else if(p.job===map.job){
-   const field=MAPS[ROUTE_FIELDS[map.job]?.[0]];
+   const town=window.LeafRoads?.firstTown?.();
+   const field=MAPS[town??ROUTE_FIELDS[map.job]?.[0]];
    if(!field)return false;
-   title='첫 수련장으로';step=3;guide='오른쪽 포탈에서 '+down+' · '+field.name;
+   title=town!=null?'직업 마을로':'첫 수련장으로';step=3;guide='오른쪽 포탈에서 '+down+' · '+field.name;
   }else return false;
   const b=$('questPanel'),mode='route-'+step;
   b.hidden=false;

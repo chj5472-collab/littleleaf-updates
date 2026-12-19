@@ -41,6 +41,7 @@ window.LeafQuestLog=(()=>{
    reward:replay?null:{xp:reward.xp,coins:reward.coins,items},claimed:!!receipt};
  }
  function firstJob(){
+  if(window.LeafRoads?.firstTown?.()!=null)return;
   if(!p.job||window.LeafChapter?.on()||!Story.finished()||typeof ROUTE_FIELDS==='undefined'||typeof StoryTrial==='undefined')return;
   const lesson=StoryTrial.firstLesson?.(p.job),map=ROUTE_FIELDS[p.job]?.[0],field=MAPS[map];
   if(!lesson||!field)return;

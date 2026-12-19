@@ -123,7 +123,9 @@ window.LeafWindhaven=(()=>{
    if(o.kind==='collect')s.items[o.key]=(s.items[o.key]||0)+1;
    a.counts[i]++;
   }else if(action==='report'){
-   if(cur.status!=='ready'||map!==q.reportMapId||e.npcId!==q.reportNpcId)return false;
+   const transfer=id==='windhaven:24'&&map==='mentor'&&MAPS[p.map].job===p.job&&
+    window.LeafRoads?.firstTown?.()!=null&&p.map===ROUTES[p.job];
+   if(cur.status!=='ready'||(!transfer&&map!==q.reportMapId)||e.npcId!==q.reportNpcId)return false;
    for(const o of q.objectives)if(o.itemId){
     if(s.items[o.itemId]!==o.total)return false;
     delete s.items[o.itemId];

@@ -231,7 +231,8 @@ window.LeafRoads=(()=>{
   });
   const locations={};
   for(const q of book.plan.rows){
-   if(q.kind==='kill'&&q.total>1){
+   if(!book.part&&q.map===book.room)locations[q.id]=book.key;
+   else if(q.kind==='kill'&&q.total>1){
     const choices=hunts.filter(h=>h.min<=q.level&&q.level<=h.max&&h.slots.some(s=>s.monsterId===q.target));
     const h=choices.find(h=>h.id===q.map)||choices.at(-1);
     if(!h)throw Error('No hunting ground for '+q.id);
@@ -288,7 +289,8 @@ window.LeafRoads=(()=>{
     }
     ids.set(id,MAPS.push(map)-1);
    });
-   if(!api.bind({index,near,locations}))throw Error('Unbound fields '+key);
+   if(!api.bind({index,near,locations,intro:part?null:introReward}))throw Error('Unbound fields '+key);
+   book.plan=api.plan();
   }));
  }
  // Appended after all main chapters. Keep the gear catalog's 80 sources stable.
@@ -459,6 +461,49 @@ window.LeafRoads=(()=>{
    o.connect(v);v.connect(target);o.start(start);o.stop(start+dur+.01);
   }
  }
+ // The old field's payout bit is shared by both routes. A saved partial hunt
+ // already earned XP for each of its first five kills.
+ function introReward(){
+  const field=ROUTE_FIELDS[p.job][0];
+  if(p.rewards?.[field])return;
+  const {goal,reward}=MAPS[field],total=xpToNextLevel(10);
+  const done=p.questAccepted?.[field]?Math.min(goal,Math.max(0,p.mapKills?.[field]||0)):0;
+  return {xp:total-done*Math.floor((total-reward)/goal),potions:5};
+ }
+ function firstTown(){
+  if(!p?.story?.chapter||p.secondJob||!routes[p.job]||!(p.level>=10))return;
+  return index(routes[p.job][0]);
+ }
+ function beginJob(){
+  const town=firstTown();
+  if(town==null||!started||!Number.isInteger(activeCharacterSlot)||activeCharacterSlot<0||
+     window.leafLoading||menuOpen||Story.paused||!(p.hp>0)||StoryTrial.active())return false;
+  const key=routes[p.job][0],field=ROUTE_FIELDS[p.job][0],s=p.story[key];
+  const mentor=p.map===ROUTES[p.job]&&current()?.room&&current().job===p.job;
+  if(!mentor&&p.map!==Story.ids.ridge&&p.map!==field&&p.map!==town)return false;
+  if(s?.index>1&&(!mentor&&p.map!==field||LeafJobChapters.active()?.key!==key))return false;
+  const id='windhaven:24';
+  if(!p.story.history?.[id]){
+   if(!window.LeafChapter?.on()||LeafChapter.current()?.id!==id)return false;
+   if(mentor&&LeafChapter.current().status==='active')LeafChapter.record('job','first');
+   if(!LeafWindhaven.report(activeCharacterSlot,id,'leon'))return false;
+  }
+  if(p.story.status!=='done'||!p.story.history?.[id])return false;
+  const book=books.get(key);
+  // A player who already finished the mentor scene should never have to replay it.
+  if(s?.index>=1){
+   if(!book.api.log()[0]?.claimed)return false;
+   const remaining=introReward();
+   if(!remaining&&p.map!==field&&!mentor)return false;
+   if(remaining&&s.index!==1)return false;
+   if(remaining){
+    p.rewards[field]=true;
+    p.potions=(p.potions||0)+remaining.potions;
+    gainXP(remaining.xp);
+   }
+  }else if(p.map===town||!book.api.current())return false;
+  loadMap(town);save();hud();return true;
+ }
  function entry(){
   return p.job&&[Story.ids.ridge,ROUTES[p.job],ROUTE_FIELDS[p.job]?.[0]].includes(p.map);
  }
@@ -564,12 +609,16 @@ window.LeafRoads=(()=>{
    cooldown[lane]=rareWait.get(p)?.get(hunt.id)||0;
   }
   if(p.x<240){p.x=288;p.dir=1}
+  if(p.map===firstTown()&&(p.story[current().journey.key]?.index??0)<2){
+   p.x=actorX()-110;p.dir=1;
+   if(typeof cameraForPlayer==='function')cam=cameraForPlayer();
+  }
  }
  // Resolve the local town by chapter key, never by map offset or a different character's last visit.
  function home(){
   const j=current()?.journey,book=books.get(j?.key);
-  if(!book||p.secondJob||j.job!==p.job||p.level<book.level||!p.story?.[j.key]?.index||
-     !p.story.history?.['windhaven:24']||!p.rewards?.[ROUTE_FIELDS[p.job]?.[0]])return;
+  if(!book||p.secondJob||j.job!==p.job||p.level<book.level||!p.story?.history?.['windhaven:24'])return;
+  if(p.map!==firstTown()&&(!p.story[j.key]?.index||!p.rewards?.[ROUTE_FIELDS[p.job]?.[0]]))return;
   const to=index(j.key),town=MAPS[to];
   if(town?.spring&&!town.closed&&!town.returnBlocked)return to;
  }
@@ -1434,5 +1483,5 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();

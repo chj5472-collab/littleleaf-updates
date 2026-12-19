@@ -70,6 +70,10 @@ window.LeafJobChapters=(()=>{
    return s?.count&&!s.roundedHunts&&rows[s.index]===row?old:row;
   }
   function resolveRow(row,s){
+   if(row===rows[0]&&world?.intro){
+    const reward=s?.receipts?.[row.id]||world.intro();
+    if(reward)row={...row,reward:{...row.reward,...reward}};
+   }
    row=huntRow(row,s);
    const variant=row?.variants?.[s?.decision];
    return placed(variant?{...row,...variant}:row);
@@ -128,6 +132,7 @@ window.LeafJobChapters=(()=>{
     s.decision=q.decision.options[choice].id;
    }
    const r=q.reward;
+   if(!s.index&&world?.intro)p.rewards[ROUTE_FIELDS[job][0]]=true;
    s.receipts[id]=copy(r);
    for(const key of r.items)s.items[key]=1;
    for(const item of consume[q.id]||[])delete s.items[item];
@@ -153,7 +158,10 @@ window.LeafJobChapters=(()=>{
    return previous?previous.log().concat(entries):entries;
   }
   const completed=()=>state()?.index===rows.length;
-  const atMentor=()=>!atRidge&&p?.job===job&&p.map===ROUTES[job]&&current()?.target===mentor;
+  function atMentor(){
+   if(atRidge||p?.job!==job||p.map!==ROUTES[job])return false;
+   const q=current();return q?.map===room&&q.target===mentor;
+  }
   const atLeon=()=>atRidge&&p.map===index(room)&&current()?.target==='leon';
   function snapshot(){
    const q=current();if(!q)return null;
