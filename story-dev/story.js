@@ -236,6 +236,11 @@ const Story=(()=>{
  let newDream=false;
  function start(){p.story=state(stages[0]);window.LeafHotbar?.begin();newDream=true;loadMap(StoryPrologue.begin(p.story))}
  function greet(){
+  // The title loader releases its input lock after startAdventure returns.
+  if(p.job&&window.LeafRoads?.recoverHuntXP){
+   const hero=p,slot=activeCharacterSlot;
+   Promise.resolve().then(()=>{if(p===hero&&activeCharacterSlot===slot)LeafRoads.recoverHuntXP()});
+  }
   if(!newDream)return;
   newDream=false;
   requestAnimationFrame(()=>{if(started&&match()&&current().id==='dream'&&get().status==='ready'&&!menuOpen)converse()})

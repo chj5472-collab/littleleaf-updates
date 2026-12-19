@@ -78,11 +78,12 @@ window.LeafQuestLog=(()=>{
    }else quests.push(main(q,q===current));
   }
   const chapter=window.LeafJobChapters?.active(),expedition=chapter?.log()||[];
-  const inRoom=chapter?.atMentor()||chapter?.atLeon();
+  // At the lookout the mentor scene precedes the first field lesson, just as on the portal HUD.
+  const storyFirst=expedition.some(q=>!q.claimed);
   const job=firstJob();
-  if(inRoom)quests.push(...expedition);
+  if(storyFirst)quests.push(...expedition);
   if(job)quests.push(job);
-  if(!inRoom)quests.push(...expedition);
+  if(!storyFirst)quests.push(...expedition);
   for(const d of definitions.values()){const row=extra(d,j,today);if(row)quests.push(row)}
   const live=quests.filter(q=>q.status!=='completed');
   const focus=live.find(q=>q.type==='main'||q===job||expedition.includes(q));

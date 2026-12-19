@@ -136,6 +136,7 @@ window.LeafJobChapters=(()=>{
    p.coins=(p.coins||0)+r.coins;
    if(r.potions)p.potions=(p.potions||0)+r.potions;
    if(r.xp)gainXP(r.xp);
+   if(rows[s.index]?.level===p.level+1)window.LeafRoads?.recoverHuntXP?.();
    return store(s);
   }
   function log(){

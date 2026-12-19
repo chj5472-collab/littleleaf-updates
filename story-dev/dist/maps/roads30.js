@@ -491,7 +491,12 @@ window.LeafRoads=(()=>{
   }
   if(!q||!book)return out;
   const to=q.map===book.room?(book.part?Story.ids.ridge:ROUTES[book.job]):index(q.map);
-  if(j){if(out[0]?.to===to)out.push(out.shift());else gate(current().width-154,to)}
+  if(j){
+   // A nearby secret entrance can precede the normal exit in the list.
+   const existing=out.findIndex(d=>d.to===to);
+   if(existing>=0)out.push(...out.splice(existing,1));
+   else gate(current().width-154,to);
+  }
   else if(to!==p.map)gate(current().leonX?854:current().room?550:792,to);
   return out;
  }
@@ -534,7 +539,9 @@ window.LeafRoads=(()=>{
  function board(){
   const j=current().journey;
   if(!j&&!entry())return false;
-  const q=objective(),doors=gates(),door=q?doors.at(-1):doors[0];
+  const q=objective(),doors=gates();
+  // In a hidden field the left portal returns to the parent, the right one to town.
+  const door=!q?doors.find(d=>!d.hidden):j?.secret&&q.map===j.parent?doors[0]:doors.at(-1);
   if(!j&&(!door||!q||q.map==='ridge'&&current().leonX))return false;
   const panel=$('questPanel'),here=q?.map===current().storyId&&!!j;
   panel.hidden=false;
@@ -779,6 +786,35 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
+ function killXP(book,boss,level,target){
+  const full=book.part?LeafExpeditions.killXP(book.level,boss):boss?100:20;
+  return target?full:Math.ceil(full*(p.level>level+4 ? .1 : .35));
+ }
+ // Older saves could finish a whole level's contracts with mixed-pack XP.
+ // Only reconcile a locked next level when the recorded contracts prove the full budget.
+ function recoverHuntXP(){
+  if(!started||window.leafLoading||menuOpen||Story.paused||p.secondJob||!routes[p.job]||
+     !p.rewards?.[ROUTE_FIELDS[p.job]?.[0]]||!Number.isInteger(p.level)||p.level<11||p.level>=30||
+     !Number.isSafeInteger(p.xp)||p.xp<0)return;
+  const api=LeafJobChapters.active(),book=books.get(api?.key),s=p.story?.[api?.key];
+  if(!book||!s||s.count!==0||book.plan.rows[s.index]?.level!==p.level+1||api.current())return;
+  const log=new Map(api.log().map(q=>[q.id,q]));
+  let earned=0;
+  for(const row of book.plan.rows){
+   if(row.level!==p.level)continue;
+   const q=log.get(row.id);
+   if(!q?.claimed||s.receipts[row.id]?.xp!==q.reward.xp)return;
+   earned+=q.reward.xp;
+   if(row.kind==='kill'){
+    const n=q.objectives[0].total;
+    earned+=n*killXP(book,n===1,p.level,true);
+   }
+  }
+  if(earned===xpToNextLevel(p.level)&&p.xp<earned){
+   gainXP(earned-p.xp);
+   hud();
+  }
+ }
  function tick(dt){
   if(window.leafLoading||Story.paused||menuOpen||p.hp<=0)return;
   const map=current(),j=map.journey,book=books.get(j.key),q=objective();
@@ -811,9 +847,7 @@ window.LeafRoads=(()=>{
   const level=rare?j.hunt.max:repeat?map.min:boss?q.level:map.min+species%3;
   const stats=encounter(level,boss,book.part);
   if(rare)stats.hp=Math.ceil(stats.hp*1.85);
-  const full=book.part?LeafExpeditions.killXP(book.level,boss):boss?100:20;
-  // Do not let unrelated kills in mixed packs overwhelm the next chapter's budget.
-  const xp=repeat?0:combat&&monsterId===q.target?full:Math.ceil(full*(p.level>level+4 ? .1 : .35));
+  const xp=repeat?0:killXP(book,boss,level,combat&&monsterId===q.target);
   mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,monsterId,roadBoss:boss,roadRematch:repeat,
    species,rare,name:rare?j.rareName:book.plan.enemies[monsterId],level,...stats,maxHP:stats.hp,xp,pulse:2.5}));
   wait=.13;
@@ -821,7 +855,9 @@ window.LeafRoads=(()=>{
  function killed(m){
   const api=LeafJobChapters.active(),q=objective(),j=current().journey;
   if(!j||j.job!==p.job||p.secondJob||p.hp<=0||!m.road||m.paid||m.alive!==false||!mobs.includes(m)||m.source!==j.key||!api||menuOpen||Story.paused||window.leafLoading)return;
-  const target=q?.map===current().storyId&&q.kind==='kill'&&q.target===m.monsterId;
+  // A mixed pack can outlive its objective. Extra kills in the same hit still
+  // earn ordinary drops without advancing or paying the completed objective twice.
+  const target=q?.map===current().storyId&&q.kind==='kill'&&q.target===m.monsterId&&count()<q.total;
   if(m.roadRematch){
    const book=books.get(j.key);
    if(j.i!==6||!m.roadBoss||!rematch(book)||m.monsterId!==Object.keys(book.plan.enemies).at(-1))return;
@@ -835,7 +871,10 @@ window.LeafRoads=(()=>{
    rareWait.get(p).set(current().storyId,40);
   }
   p.kills=(p.kills||0)+1;
-  if(!m.roadRematch)gainXP(m.xp);
+  if(!m.roadRematch){
+   m.xp=killXP(books.get(j.key),m.roadBoss,m.level,target);
+   gainXP(m.xp);
+  }
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,current(),m);
   Story.scatter(m,{coins:m.roadRematch?0:m.rare?5:m.roadBoss?10+5*j.part:1,first});
   save();hud();
@@ -1395,5 +1434,5 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();
