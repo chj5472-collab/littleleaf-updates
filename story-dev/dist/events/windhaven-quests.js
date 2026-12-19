@@ -17,8 +17,11 @@ window.LeafWindhaven=(()=>{
  const collect=(m,id)=>goal(m,'collect',id,names[id]+' 수집',10);
  const rows=[];
  function add(level,title,request,groups,report=request){
-  // Keep the original quest IDs and save cursor after retiring windhaven:09.
-  const id='windhaven:'+String(rows.length+(rows.length>=8?2:1)).padStart(2,'0');
+  // Keep saved IDs stable across the two retired lessons.
+  let number=rows.length+1;
+  if(number>=9)number++;
+  if(number>=11)number++;
+  const id='windhaven:'+String(number).padStart(2,'0');
   const objectives=groups.flatMap((group,phase)=>[group].flat().map(o=>({...o,phase})));
   rows.push({id,type:'main',level,title,requires:rows.at(-1)?.id||'ash',
    npcId:request.npcId,giverMapId:request.mapId,requestRegionId:request.mapId,
@@ -33,9 +36,8 @@ window.LeafWindhaven=(()=>{
  add(5,'강해지고 싶어요',v,[talk(v,'레온'),enter(train,'레온의 수련장')],t);
  add(5,'힘만으로는 부족하다',t,[goal(train,'stats','close','스탯창 열고 닫기')]);
  add(6,'무기를 다루는 법',t,[goal(train,'gear','compare','두 무기 비교'),goal(train,'gear','equip','더 강한 무기 착용')]);
- add(6,'흔들리지 않는 자세',t,[grass(train,25)]);
- add(7,'살아남는 자가 강한 자다',t,[goal(train,'pickup','flag','상단 발판 깃발 획득')]);
- add(7,'첫 번째 수련을 마치고',t,[goal(town,'return',town,'귀환 주문서로 바람결 마을 복귀')],v);
+ add(6,'흔들리지 않는 자세',t,[grass(train,20)]);
+ add(7,'첫 번째 수련을 마치고',t,[enter(town,'바람결 마을')],v);
  add(7,'숲으로 향한 의뢰',shop,[[mushrooms(30),collect(forest,'mushroom_cap')]]);
  add(7,'익숙한 검은 기운',self(town),[goal(town,'deliver','corrupted_mushroom_cap','레온에게 오염된 버섯갓 전달')],v);
  add(8,'야영지에서 온 전갈',v,[talk(merchant,'야영지 상인')],merchant);
@@ -50,7 +52,7 @@ window.LeafWindhaven=(()=>{
  add(10,'너에게 어울리는 길',v,[goal('trial','trial','finish','직업 한 가지 이상 체험')]);
  add(10,'새로운 시작',v,[enter('hall','네 영웅의 전당'),goal('mentor','job','first','1차 전직')],at('ridge'));
  // Keep a journal started on the old schedule intact, including its active hunt.
- const targets={3:30,10:35,13:40,16:45,17:50};
+ const targets={3:30,13:40,16:45,17:50};
  function balanced(){
   const journal=typeof p!=='undefined'&&p?.story?.journal?.windhaven;
   return !journal||journal.pace===2;
@@ -70,11 +72,18 @@ window.LeafWindhaven=(()=>{
   if(m?.room&&m.job)return 'mentor';
   return m?.storyId==='windvale'?town:m?.storyId;
  }
- const atCursor=i=>rows[i>8?i-1:i];
+ const cursors=new Map(rows.map(q=>[Number(q.id.split(':')[1])-1,q]));
+ const atCursor=i=>cursors.get(i);
  function skipRetired(s){
-  if(s?.version===1&&s.index===8&&Array.isArray(s.history)&&s.history.length===8){
-   s.index=9;s.active=null;
+  if(s?.version!==1||!Array.isArray(s.history))return;
+  if(s.index===8){s.index=9;s.active=null}
+  if(s.index===9&&s.active?.counts?.[0]>20&&Number.isInteger(s.active.counts[0])){
+   s.extraDrillKills=Math.min(15,s.active.counts[0]-20);
+   s.active.counts[0]=20;
   }
+  if(s.index===10){s.index=11;s.active=null}
+  // The return trip starts with Leon's report, including on old flag saves.
+  if(s.index===11&&!s.active)s.active={counts:[0],seen:[]};
  }
  function state(){
   const a=p.story,s=a.journal?.windhaven;
@@ -82,8 +91,9 @@ window.LeafWindhaven=(()=>{
    ?{version:1,pace:2,index:0,items:{corrupted_leaf:1},history:[],active:null}:null;
   if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>24||
      !Array.isArray(s.history)||!s.items)return null;
-  // Older saves beyond this point have one extra real completion in history.
-  if(s.history.length!==s.index&&!(s.index>8&&s.history.length===s.index-1))return null;
+  // Previous journals may contain either or both of the retired reports.
+  const retired=Number(s.index>8)+Number(s.index>10);
+  if(s.history.length>s.index||s.history.length<s.index-retired)return null;
   const result=copy(s);skipRetired(result);
   const row=atCursor(result.index),q=row&&contract(row),a1=result.active;
   // Old saves tracked viewing and spending separately. Preserve ready reports.

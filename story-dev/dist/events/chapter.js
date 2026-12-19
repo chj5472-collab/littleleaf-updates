@@ -3,8 +3,8 @@
 window.LeafChapter=(()=>{
  const api=window.LeafWindhaven,rows=api.list(true),legacy=api.list(false),town='windhaven';
  // Field gates, reports and old saves use the original quest numbers.
- for(const list of [rows,legacy])list.splice(8,0,null);
- const keys='rage rescue patrol patrol patrol patrol stat gear - drill avoid avoid hunt hunt paths watch test test test boss paths paths try gate'.split(' ');
+ for(const list of [rows,legacy]){list.splice(8,0,null);list.splice(10,0,null)}
+ const keys='rage rescue patrol patrol patrol patrol stat gear - drill - drill hunt hunt paths watch test test test boss paths paths try gate'.split(' ');
  const lines=[
  '…저 녀석들도 마을을 덮친 놈들과 똑같아. 이번엔 도망치지 않겠어.',
  '그 잎새를 어디서 얻었지? 검은 기운이 손끝까지 번졌구나. 우선 숨부터 골라라.',
@@ -15,9 +15,9 @@ window.LeafChapter=(()=>{
  '자기 몸을 알아야 오래 싸울 수 있다. 스탯창을 열어 네 상태를 살펴보고 닫아 보렴.',
  '같은 단검이라도 날이 다르면 위력이 달라진다. 두 자루를 비교하고 더 강한 쪽을 쥐어 봐라.',
  null,
- '이번엔 풀방울을 상대해 보자. 공격할 때마다 자세가 흐트러지지 않도록 해라.',
- '적을 피하려면 발판도 잘 써야 한다. 위쪽 깃발을 가져오렴.',
- '첫 수련은 여기까지다. 가방의 소비 탭에서 귀환 주문서를 써 보렴.',
+ '자세를 유지하면서 풀방울 20마리를 잡고 돌아오렴.',
+ null,
+ '바람결 마을로 돌아가 레온을 만나자.',
  '요즘 버섯방울이 유난히 사나워졌어요. 버섯갓 열 개만 가져다줄래요? 숲길도 좀 정리해 주세요.',
  '버섯갓 안쪽이 시커멓다. 그 잎새와 같은 기운이야. 레온에게 보여 드리자.',
  '타라가 보낸 전갈에도 같은 이야기가 있었다. 야영지로 가서 직접 들어 보렴.',
@@ -58,8 +58,16 @@ window.LeafChapter=(()=>{
   // Keep level 6 on pace without paying the removed lesson twice on upgraded saves.
   if(level===6){
    const received=p.story.history?.['windhaven:09']||state()?.history?.includes('windhaven:09');
-   if(api.balanced()){if(i===9&&!received)xp+=reports[8]}
+   if(api.balanced()){
+    // Move the XP from the shortened hunt into the report. Count paid kills only once.
+    if(i===9)xp+=(received?0:reports[8])+(15-(state()?.extraDrillKills||0))*huntXP[10];
+   }
    else xp=i===7?Math.floor(budget/3):budget-Math.floor(budget*(received?2:1)/3);
+  }
+  if(level===7){
+   const paid=p.story.history?.['windhaven:11']||state()?.history?.includes('windhaven:11');
+   if(api.balanced()){if(i===11&&!paid)xp+=reports[10]}
+   else if(paid)xp=Math.floor(budget*(k+2)/4)-Math.floor(budget*(k+1)/4);
   }
   return {coins:5+level,xp,
    items:i===7?['iron_dagger','steel_hunting_knife']:i===11?['return_windhaven']:[]};
@@ -88,13 +96,12 @@ window.LeafChapter=(()=>{
   if(action==='record'&&event?.kind==='kill'&&api.balanced()&&huntXP[n])gainXP(huntXP[n]);
   if(action==='accept'){
    if(n===7)a.trainingPoint=true;
-   if(n===12){
-    delete a.scrollArrival;
+  }
+  if(action==='report'){
+   if(n===10&&!a.history?.[q.id]){
     const d=a.consumables??={version:1,counts:{},until:{},visited:{}};
     d.counts.return_windhaven=Math.min(99,(d.counts.return_windhaven||0)+1);
    }
-  }
-  if(action==='report'){
    // The next offer is part of the same conversation in the forest.
    if(n!==2)delete a.actorX;
    delete a.actorPlace;delete a.actorPlayerX;
@@ -115,7 +122,6 @@ window.LeafChapter=(()=>{
  }
  function targetMap(){
   const q=current();
-  if(q.status==='active'&&next(q)?.kind==='return')return 'training';
   return q.targetMapId||'crystal';
  }
  function open(e){
@@ -208,6 +214,7 @@ window.LeafChapter=(()=>{
   if(number()===24&&here==='mentor')return p.job?[90,574,'dropThrough','전망대로 돌아가 레온에게 보고',true]:[MENTORS[MAPS[p.map].job].x,574,'talk','스승과 대화해 전직하기'];
   if(here==='ridge')return [350,574,'talk',p.job?'레온에게 보고':'레온에게 직업 선택'];
   if(here!==targetMap())return [];
+  if(number()===1&&id==='player')return [];
   if(id==='player')return [p.x,p.y,'talk',q.status==='ready'?'마음 정리하기':q.title];
   if(id==='leon'&&here!==town||here==='trial'&&o?.kind==='trial')return [p.story.actorX??480,GROUND,'talk','레온과 대화'];
   if(id){const n=Windhaven.npc(id);if(n)return [n.x,n.y,'talk',n.npcName+' 대화']}
@@ -217,8 +224,7 @@ window.LeafChapter=(()=>{
   if(o.kind==='inspect')point=Windhaven.data.crystals.find(x=>!state().active.seen.includes(x.objectId));
   if(o.kind==='discover')point=Windhaven.data.discovery;
   if(point)return [point.x,point.y,'talk',o.label];
-  if(o.kind==='pickup')return [758,457,'talk',o.label];
-  if(['stats','gear','return'].includes(o.kind))return [null,null,o.kind==='stats'?'equipment':'inventory',o.label];
+  if(['stats','gear'].includes(o.kind))return [null,null,o.kind==='stats'?'equipment':'inventory',o.label];
   if(o.kind==='collect'){
    const drop=Story.questDrop(o.key);
    if(drop)return [drop.x,drop.oy,'pickup',o.label];
@@ -252,6 +258,7 @@ window.LeafChapter=(()=>{
  function talk(id){
   if(!on()||StoryTrial.active()||p.story.actorCue||p.story.crystalX!=null)return false;
   const q=current(),n=number(),o=next(q),a=p.story,slot=activeCharacterSlot,map=p.map;
+  if(n===1)return false;
   if(id&&q.targetNpcId==='player'&&place()===targetMap())id='player';
   if(!id){
    if(q.targetNpcId!=='player'&&place()===town&&Windhaven.talk())return true;
@@ -261,7 +268,7 @@ window.LeafChapter=(()=>{
    else{
     if(place()===targetMap()&&q.status==='active'){
      const [x,y]=focus();
-     if(['discover','pickup'].includes(o.kind)&&Math.abs(p.x-x)<=90&&Math.abs(p.y-y)<=30)record(o.kind,o.key);
+     if(o.kind==='discover'&&Math.abs(p.x-x)<=90&&Math.abs(p.y-y)<=30)record(o.kind,o.key);
      if(o.kind==='inspect'){
       const pt=Windhaven.data.crystals.find(v=>Math.abs(p.x-v.x)<=v.rangeX&&Math.abs(p.y-v.y)<=v.rangeY);
       if(pt&&record(o.kind,o.key,pt))Windhaven.inspectSample(Windhaven.data.crystals.indexOf(pt));
@@ -269,11 +276,6 @@ window.LeafChapter=(()=>{
     }
     return true;
    }
-  }
-  if(n===12&&q.status==='active'&&place()==='training'&&id==='leon'){
-   const bag=a.consumables.counts;
-   if(!bag.return_windhaven){bag.return_windhaven=1;save();hud()}
-   msg('가방의 소비 탭에서 바람결 마을 귀환 주문서를 사용하세요.');return true;
   }
   if(n===23&&q.status==='active'&&place()==='trial'&&id==='leon'){StoryTrial.open();return true}
   const visit=q.status==='active'&&q.objectives.some(v=>v.kind==='talk'&&v.phase===q.phase&&v.key===id&&v.mapId===place()&&v.count<v.total);
@@ -287,8 +289,7 @@ window.LeafChapter=(()=>{
    6:'잘 찾아왔다. 이곳에선 네가 직접 해 보는 게 중요하다.',
    7:'좋다. 싸울 때도 네 몸 상태를 잊지 마라.',
    8:'날이 더 단단한 쪽을 골랐구나. 이제 그 칼은 네 것이다.',
-   10:'이제 발에 힘이 실리는구나. 다음은 발판 위에서 해 보자.',
-   11:'그 높이까지 올랐다면 숲길에서도 겁낼 것 없겠구나.',
+   10:'좋아, 자세가 한결 안정됐구나. 수련은 여기까지다.\n이제 바람결 마을로 돌아오렴.',
    12:'무사히 돌아왔구나. 마침 잡화 상인이 널 찾더라.',
    13:'잠깐만요. 이 버섯갓 하나만 안쪽이 새까매요. 레온에게 꼭 보여 주세요.',
    16:'이제 보급 수레가 지나갈 수 있겠어요. 레온이 저쪽 모닥불 곁에서 기다려요.',
@@ -302,7 +303,7 @@ window.LeafChapter=(()=>{
   };
   const line=ready?(reports[n]||'고생했어. 이제 다음 길로 가자.'):
    visit?person?.lines?.[0]||'반갑구나.':o?.kind==='deliver'?'버섯갓의 무늬가 잎새와 같구나.':lines[n-1];
-  StoryDialogue.open({...q,npc:who(id),npcId:id,fieldLines:[line],total:id==='player'?0:1},
+  StoryDialogue.open({...q,alwaysShow:n===10&&ready,npc:who(id),npcId:id,fieldLines:[line],total:id==='player'?0:1},
    !ready&&!visit&&q.status==='available'?'offer':'field',()=>{
     if(slot!==activeCharacterSlot||a!==p.story||p.map!==map||current()?.id!==q.id||current().status!==q.status)return;
     if(q.status==='available'){
@@ -317,14 +318,20 @@ window.LeafChapter=(()=>{
   return true;
  }
  function tick(){
-  if(!started||!p.story||window.leafLoading||StoryTrial.active()||!on()||Story.paused||menuOpen||p.hp<=0)return;
+  if(!started||!p.story||window.leafLoading||Story.paused||menuOpen||p.hp<=0||StoryTrial.active())return;
+  if(p.story.id==='rage'&&place()==='wind'&&Story.match()){
+   if(!on())return Story.autoRage();
+   const q=current();
+   if(q.status==='available')return Story.autoRage();
+   if(q.status==='ready')return api.report(activeCharacterSlot,q.id,'player');
+  }
+  if(!on())return;
   const q=current(),o=next(q),here=place();
   if(q.status!=='active')return;
   if(o.kind==='enter'&&here===o.key)record('enter',here);
   else if(o.kind==='job'&&p.job&&here==='mentor')record('job','first');
   else if(o.kind==='spring'&&p.story.springs?.active?.[o.key])record('spring',o.key);
   else if(o.kind==='level'&&p.level>=10)record('level','10');
-  else if(o.kind==='return'&&p.story.scrollArrival&&here===town){delete p.story.scrollArrival;record('return',town)}
  }
  function log(){
   const q=current();

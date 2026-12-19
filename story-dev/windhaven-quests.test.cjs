@@ -12,7 +12,7 @@ test('load rule installs once, legacy save remains unchanged until acceptance',(
  const rules=JSON.parse(read('rules.json'));
  assert.equal(rules.filter(r=>r[2].includes('events/windhaven-quests.js')).length,1);
  const c=game(),a=c.api,before=JSON.stringify(c.p);
- const list=a.list();assert.equal(new Set(list.map(x=>x.id)).size,23);
+ const list=a.list();assert.equal(new Set(list.map(x=>x.id)).size,22);
  list[0].objectives[0].total=99;
  assert.equal(a.snapshot().current.objectives[0].total,10);
  assert.equal(c.LeafQuestItems.snapshot().length,5);
@@ -28,7 +28,10 @@ test('chapter through job and ridge, reverse parallel order, distinct objects, s
  for(const q of a.list()){
   const {id}=q;
   c.go('wrong');assert(!a.accept(0,id,q.npcId));
-  c.go(q.giverMapId);assert(a.accept(0,id,q.npcId));assert(!a.accept(0,id,q.npcId));
+  c.go(q.giverMapId);
+  if(id==='windhaven:12')assert.equal(a.snapshot().current.status,'active');
+  else assert(a.accept(0,id,q.npcId));
+  assert(!a.accept(0,id,q.npcId));
   assert(!a.report(0,id,q.reportNpcId));
   if(id==='windhaven:03'){c.go('windhaven');assert(!a.record(0,id,{kind:'enter',key:'windhaven'}))}
   for(const o of [...q.objectives].sort((x,y)=>x.phase-y.phase||q.objectives.indexOf(y)-q.objectives.indexOf(x))){
@@ -53,7 +56,7 @@ test('chapter through job and ridge, reverse parallel order, distinct objects, s
   if(id==='windhaven:13'){assert.equal(count('mushroom_cap'),0);assert.equal(count('corrupted_mushroom_cap'),1)}
   if(id==='windhaven:14')assert.equal(count('corrupted_mushroom_cap'),0);
  }
- assert.equal(a.snapshot().current,null);assert.equal(a.snapshot().history.length,23);
+ assert.equal(a.snapshot().current,null);assert.equal(a.snapshot().history.length,22);
  assert.equal(count('corrupted_leaf_core'),1);assert.equal(count('crystal_fragment'),0);
  assert.equal(c.p.story.count,7);assert.equal(c.p.story.history.ash.coins,12);
 });

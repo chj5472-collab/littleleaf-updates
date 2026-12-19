@@ -145,15 +145,11 @@ const StoryDialogue=(()=>{
    '그래. 이번엔 한 마리 잡을 때마다 숨을 한 번 고르는 거다.\n서른 마리를 잡으면 내게 돌아오렴.',
    '한꺼번에 덤벼들거든 한 발 물러서라.\n등 뒤에 나무를 두면 뒤를 내줄 걱정은 없을 게다.'
   ],
-  drill:['돌을 던지는 감각은 익혔구나. 이제 네 방식으로 해 보렴.',
-   '이번엔 저 풀방울 떼를 네 힘으로 몰아내 봐라.\n검을 써도, 돌을 던져도 좋다.'],
+  drill:['이번에는 풀방울 20마리를 잡고 돌아오렴.\n검을 써도, 돌을 던져도 좋다.'],
   gear:['이쪽은 무쇠 단검, 이쪽은 강철 사냥칼이다.',
    '@길이도 비슷한데, 어느 쪽이 더 잘 들까요?',
    '둘 다 네 가방에 넣어 뒀다. 꺼내서 날을 나란히 대 봐라.',
    '같은 힘으로도 더 깊이 벨 수 있는 쪽을 골라 쥐어 보렴.'],
-  avoid:['적이 달려들 때마다 뒤로 물러나면 언젠간 길이 막힌다.\n이번엔 위를 봐라.',
-   '@저 깃발이 꽂힌 곳까지 올라가면 되나요?',
-   '그래. 발판으로 뛰어올라 깃발을 확인하고 와라.'],
   hunt:['잠깐. 저 버섯들, 바람이 부는 쪽과 반대로 움직이지?',
    '@버섯인 줄 알았는데… 길 한가운데로 몰려오고 있어요!',
    '저 녀석들이 버섯방울이다.\n야영지로 가는 길부터 열어 보자.'],
@@ -232,10 +228,10 @@ const StoryDialogue=(()=>{
   ],
   stat:'그래. 숨이 돌아올 때까지 기다리는 것도 수련이다.',
   patrol:'아까보다 숨소리가 고르구나.\n발걸음이 가벼워지거든 수련장으로 오렴.',
-  drill:'좋아. 이번엔 숨이 차도 그 자세를 유지해 보거라.',
+  drill:'좋아, 자세가 한결 안정됐구나. 수련은 여기까지다.\n이제 바람결 마을로 돌아오렴.',
   watch:'덕분에 모두 무사히 건넜다.\n이 길이 잠잠해지거든 별빛 수정숲에서 만나자.',
   gear:'그래, 강철 사냥칼을 골랐구나.\n두 자루 모두 네게 주마. 손에 익을 때까지 써 보거라.',
-  avoid:'잘했다. 피할 자리를 먼저 보는 게 중요하지.',hunt:'이제 혼자서도 제법 하는구나.\n해 지기 전에 야영지로 오렴.',test:'동굴 안에서 무언가 움직인다.\n검을 쥔 손이 떨리지 않을 때 들어가자.',boss:[
+  hunt:'이제 혼자서도 제법 하는구나.\n해 지기 전에 야영지로 오렴.',test:'동굴 안에서 무언가 움직인다.\n검을 쥔 손이 떨리지 않을 때 들어가자.',boss:[
    '@끝이 둘로 갈라졌어요. 마을에서 주운 잎하고 똑같아요.',
    '그래. 이번엔 수정 속에 박혀 있었지. 누가 볼 수 있는 자리도 아닌데.',
    '@그럼 이 녀석도… 누군가 이렇게 만든 걸까요?',
@@ -245,10 +241,11 @@ const StoryDialogue=(()=>{
  function close(yes){
   if(!job)return;
   clearTimeout(timer);
+  const autoStart=job.mode==='auto'&&job.q.id==='rage';
   const callback=job.finish,parting=job.q.id==='farewell'&&job.mode==='offer';job=null;
   box.close();document.body.classList.remove('leaf-reading');
   Story.paused=false;clearHeldInputs();document.getElementById('world').focus({preventScroll:true});
-  if(yes)callback();
+  if(yes||autoStart)callback();
   if(parting)StoryRaid.line(-1);
  }
  function select(i){
@@ -332,7 +329,7 @@ const StoryDialogue=(()=>{
   if(job||Story.paused||!started)return;
   // Reuse the original settlement callback. Only a completed introduction counts.
   const npc=q.npc,hero=p;
-  if(npc&&npc!=='모험가'&&q.npcId!=='player'&&mode!=='replay'&&
+  if(!q.alwaysShow&&!(q.id==='drill'&&mode==='report')&&npc&&npc!=='모험가'&&q.npcId!=='player'&&mode!=='replay'&&
      !['dream','farewell','rage','ash','boss','try'].includes(q.id)){
    const met=(hero.helpSeen??={}).npcs??={};
    if(Object.hasOwn(met,npc)){finish();return}

@@ -54,7 +54,7 @@ function playOpening(s,c){
  }
  assert.equal(p.level,5);
 }
-for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage','fighter']:['mage'])])test((job?'highlands '+job+': ':'')+'field controller through all 23 reports, including pickups, return and a save round trip',()=>{
+for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage','fighter']:['mage'])])test((job?'highlands '+job+': ':'')+'field controller through all 22 reports, including pickups, return and a save round trip',()=>{
  const expanded=!!job,{s,c,L}=world(expanded),p=c.p;
  const live=expanded&&!!process.env.LEAF_TEST_DIST;
  if(live){
@@ -128,15 +128,13 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
      }
      s.pickup();s.collectField(.7);
     }
+    if(n===10)assert.equal(kills,20);
     if(n===19)assert.equal(kills,25);
     assert.ok(!c.mobs.some(m=>m.source==='story'),desc);p.y=574;break;
    case 'stats':L.record('stats',o.key);break;
    case 'gear':{
     L.record('gear','compare');const uid=p.story.blades[1];p.gear.equipped.blade=uid;s.practice('gear',uid);break;
    }
-   case 'return':
-    assert.equal(c.LeafConsumables.use('return_windhaven',0).ok,true);
-    assert.deepEqual([p.map,p.x,p.y,c.LeafSprings.snapshot().state],[s.ids.windhaven,2700,574,'return']);break;
    case 'trial':L.record('trial','finish');break;
    case 'job':
     if(live){
@@ -157,9 +155,9 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
  }
  assert.equal(p.story.journal.windhaven.index,24);
  assert.equal(p.level,10);assert.equal(p.story.journal.windhaven.items.corrupted_leaf_core,1);
- assert.equal(Object.keys(p.story.history).length,expanded?35:24);
+ assert.equal(Object.keys(p.story.history).length,expanded?34:23);
  if(expanded){
-  assert.deepEqual(Object.values(p.story.history).reduce((r,h)=>[r[0]+h.xp,r[1]+h.coins],[0,0]),[1465,433]);
+  assert.deepEqual(Object.values(p.story.history).reduce((r,h)=>[r[0]+h.xp,r[1]+h.coins],[0,0]),[1510,421]);
   assert.equal(p.xp,0);
  }
  const coins=p.coins;s.restore();assert.equal(p.coins,coins);assert.equal(s.finished(),true);
@@ -274,12 +272,16 @@ test('hall detour retains the route to the mentors',engine,()=>{
  move('windhaven','hall');L.tick();move('hall','windhaven');
  assert.equal(L.route()?.to,'hall');
 });
-test('only a scroll used during the training task earns credit',engine,()=>{
- const {s,c,L,move,p}=roads(12,null,7);c.loadMap(s.ids.windhaven);
- p.story.consumables.counts.return_windhaven=1;move('windhaven','training');
- assert.ok(c.LeafConsumables.use('return_windhaven',0).ok);L.tick();
- move('windhaven','training');p.x=480;s.talk();assert.equal(L.current().status,'active');
- move('training','windhaven');L.tick();assert.equal(L.current().status,'active');
+test('the portal and an optional return scroll both finish the trip to town',engine,()=>{
+ for(const scroll of [false,true]){
+  const {s,c,L,move,p}=roads(12,null,7);c.loadMap(s.ids.windhaven);
+  move('windhaven','training');assert.equal(L.current().status,'active');
+  if(scroll){
+   p.story.consumables.counts.return_windhaven=1;
+   assert.ok(c.LeafConsumables.use('return_windhaven',0).ok);
+  }else move('training','windhaven');
+  L.tick();assert.equal(L.current().status,'ready');
+ }
 });
 test('Leon skips the retired rock lesson on offer, during combat and before report',()=>{
  for(const active of [null,{counts:[0],seen:[]},{counts:[1],seen:[]}]){
@@ -291,7 +293,7 @@ test('Leon skips the retired rock lesson on offer, during combat and before repo
   s.restore();c.loadMap(s.ids.training);
   assert.equal(L.number(),10);assert.equal(L.current().id,'windhaven:10');
   assert.equal(L.current().requires,'windhaven:08');assert.equal(L.current().status,'available');
-  assert.equal(L.current().objectives[0].count,0);assert.equal(L.reward(9).xp,135);
+  assert.equal(L.current().objectives[0].count,0);assert.equal(L.reward(9).xp,180);
   assert.ok(!L.log().some(q=>q.id==='windhaven:09'));assert.equal(p.story.id,'drill');
   assert.equal(p.xp,0);assert.equal(p.coins,0);assert.equal(p.mp,13);
   assert.equal(c.LeafWindhaven.accept(0,'windhaven:09','leon'),false);
@@ -305,7 +307,7 @@ test('old completed lesson keeps paid XP and a partially completed hunt',()=>{
  const history=c.LeafWindhaven.list().slice(0,8).map(q=>q.id).concat('windhaven:09');
  Object.assign(p.story,{chapter:1,id:'drill',place:'training',journal:{windhaven:{
   version:1,pace:2,index:9,history,items:{},active:{counts:[12],seen:[]}}}});
- s.restore();assert.equal(L.current().objectives[0].count,12);assert.equal(L.reward(9).xp,75);
+ s.restore();assert.equal(L.current().objectives[0].count,12);assert.equal(L.reward(9).xp,120);
  assert.ok(!L.log().some(q=>q.id==='windhaven:09'));
 });
 test('legacy Leon saves move to drill without resetting the opening',()=>{
@@ -469,7 +471,7 @@ test('Windhaven keeps the previous journal while new contracts require the full 
  assert.equal(L.current().objectives[0].total,15);assert.ok(L.open({to:'windhaven'}));
  assert.equal(L.reward(2).xp,36);
  p.story.journal=journal(2);s.restore();
- assert.deepEqual([3,10,13,16,17].map(n=>c.LeafWindhaven.list().find(q=>q.id==='windhaven:'+String(n).padStart(2,'0')).objectives[0].total),[30,35,40,45,50]);
+ assert.deepEqual([3,10,13,16,17].map(n=>c.LeafWindhaven.list().find(q=>q.id==='windhaven:'+String(n).padStart(2,'0')).objectives[0].total),[30,20,40,45,50]);
  assert.equal(L.reward(2).xp,75);assert.ok(!L.open({to:'windhaven'}));
  for(let n=0;n<15;n++)assert.ok(L.record('kill','grass_slime'));
  assert.equal(p.xp,30);assert.ok(L.open({to:'windhaven'}));
@@ -498,4 +500,82 @@ test('crystal retry returns to the same job town and has no XP, drop, or chapter
   assert(challenge.retreat());assert.equal(p.map,town);assert(!challenge.retreat());
  }
  assert(!challenge.canRetry());
+});
+function dialogue(c){
+ const noop=()=>{},nodes=new Map();
+ function node(key){
+  if(!nodes.has(key))nodes.set(key,{setAttribute:noop,append:noop,focus:noop,animate:noop,showModal:noop,
+   close:noop,querySelector:node,children:[],style:{},dataset:{},classList:{add:noop,remove:noop,toggle:noop}});
+  return nodes.get(key);
+ }
+ let press;
+ Object.assign(c,{custom:{name:'모험가'},leafSound:{play:noop},clearHeldInputs:noop,setTimeout:noop,clearTimeout:noop,
+  addEventListener:(event,fn)=>{if(event==='keydown')press=fn},
+  document:{body:node('body'),createElement:node,getElementById:node}});
+ const box=vm.runInContext(fs.readFileSync(__dirname+'/dist/dialogue/dialogue.js','utf8')+';StoryDialogue',c);
+ delete c.addEventListener;
+ return {box,node,key:(code='Space')=>press({code,stopImmediatePropagation:noop,preventDefault:noop})};
+}
+test('forest entry waits for loading, opens the original monologue automatically and never needs a self-report',()=>{
+ for(const chapter of [false,true]){
+  const {s,c,L}=world(),p=c.p,{box,node,key}=dialogue(c);
+  if(chapter)s.restore();
+  c.loadMap(s.ids.ruins);L.tick();assert(!box.active());
+  c.leafLoading=true;c.loadMap(s.ids.wind);L.tick();assert(!box.active());
+  c.leafLoading=false;L.tick();assert(box.active());key();
+  assert.equal(node('#ld-line').textContent,'…또 한 마리.');
+  assert.equal(node('#ld-name').textContent,'모험가');
+  assert.equal(s.soloLabel(),'');assert.equal(s.marker(),null);
+  if(chapter){for(let i=0;i<5;i++)key()}else key('Escape');
+  assert(!box.active());assert.equal(p.story.status,'active');assert.equal(p.story.count,0);
+  c.loadMap(s.ids.wind);L.tick();assert(!box.active());
+  for(let i=0;i<10;i++){
+   const m=c.mobs[0];m.alive=false;s.killed(m,'basic');
+  }
+  L.tick();assert.equal(p.story.id,'rescue');assert.equal(p.story.actorCue,'rescue');
+  assert(!box.active());
+ }
+});
+test('twenty kills lead straight to the town even after meeting Leon and reloading',()=>{
+ for(const chapter of [false,true]){
+  const {s,c,L}=world(),p=c.p,{box,node,key}=dialogue(c);
+  p.level=6;p.xp=chapter?60:0;p.helpSeen={npcs:{'레온':true}};
+  Object.assign(p.story,{id:'drill',status:'active',place:'training'});
+  if(chapter)Object.assign(p.story,{chapter:1,journal:{pins:[],muted:[],entries:{},windhaven:{version:1,pace:2,index:9,
+   history:c.LeafWindhaven.list().slice(0,8).map(q=>q.id),items:{},active:{counts:[0],seen:[]}}}});
+  s.restore();c.loadMap(s.ids.training);
+  for(let i=0;i<20;i++){
+   const m=c.mobs[0];m.alive=false;s.killed(m,i%2?'basic':'rock');
+   if(i===18)assert.equal(p.story.count,19);
+  }
+  if(chapter)assert.equal(L.current().status,'ready');else assert.equal(p.story.count,20);
+  p.x=480;p.y=574;s.talk();assert(box.active());key();
+  assert.match(node('#ld-line').textContent,/바람결 마을로 돌아오렴/);key();
+  assert(!box.active());assert.equal(p.level,7);assert.equal(s.exit(),s.ids.windhaven);
+  if(chapter)assert.equal(L.current().status,'active');
+  Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(s.ids.training);
+  assert.equal(s.exit(),s.ids.windhaven);
+  assert(!c.LeafQuestLog.snapshot().quests.some(q=>q.id==='windhaven:11'||q.id==='avoid'));
+ }
+});
+test('old drill and flag saves keep paid progress, skip retired targets and reach town',()=>{
+ for(const n of [10,11,12])for(const count of n===10?[20,28,35]:[null,0,1]){
+  const {s,c,L}=world(),p=c.p;
+  const history=Array.from({length:n-1},(_,i)=>'windhaven:'+String(i+1).padStart(2,'0'));
+  Object.assign(p.story,{chapter:1,place:'training',journal:{windhaven:{version:1,pace:2,index:n-1,
+   history,items:{},active:count===null?null:{counts:[count],seen:[]}}}});
+  s.restore();c.loadMap(s.ids.training);
+  if(n===10){
+   assert.equal(L.current().status,'ready');assert.equal(L.current().objectives[0].count,20);
+   assert.equal(L.reward(9).xp,120-(count-20)*3);
+  }else{
+   assert.equal(L.number(),12);assert.equal(s.exit(),s.ids.windhaven);
+   assert.equal(L.reward(11).xp,n===12?40:80);
+  }
+  assert.equal(p.coins,0);assert.equal(p.xp,0);
+ }
+ for(const id of ['avoid','drill']){
+  const {s,c}=world();Object.assign(c.p.story,{id,status:id==='avoid'?'active':'training',place:'training'});
+  s.restore();c.loadMap(s.ids.training);assert.equal(s.exit(),s.ids.windhaven);
+ }
 });

@@ -31,8 +31,10 @@ test('quest XP reaches each milestone and receipts survive a save round trip',()
   if(rate)world.gainXP(rate*q.total);
   const before=p.level;
   s.complete();coins+=5*q.lv;
-  if(q.lv>=5)assert.equal(p.level,before);
-  if(rate){
+  if(q.id==='drill'){
+   assert.equal(p.level,7);assert.equal(p.story.id,'hunt');
+  }else if(q.lv>=5)assert.equal(p.level,before);
+  if(rate&&q.id!=='drill'){
    assert.equal(p.story.history[q.id].xp,15*q.lv);
    assert.equal(p.story.status,'training');
    if(q.id==='patrol')assert.equal(p.xp,218);

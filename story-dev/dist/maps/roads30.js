@@ -523,7 +523,7 @@ window.LeafRoads=(()=>{
   const rows=window.LeafWindhaven?.list(true);
   if(rows?.at(-1)?.id!=='windhaven:24')return false;
   const journal=a.journal?.windhaven,ids=rows.map(q=>q.id);
-  const history=journal?.history?.filter?.(id=>id!=='windhaven:09');
+  const history=journal?.history?.filter?.(id=>id!=='windhaven:09'&&id!=='windhaven:11');
   const completed=journal?.index===24&&history?.length===ids.length&&
    ids.every((id,i)=>history[i]===id);
   const legacy=a.id==='gate'&&a.status==='done'&&(!a.chapter||!journal);

@@ -117,7 +117,7 @@ const StoryTutorial=(()=>{
    }
    if(y-p.y>=64)return ['dropThrough',q.goal+' 위치로 내려가기',p.x,y-35,progress];
    if(high&&Math.abs(dx)<95)return ['jump','발판 위로 점프',x,y-109,progress];
-   const verb=({farm:'당근 뽑기',fruit:'열매 따기',flower:'별꽃 따기',avoid:'깃발 확인'})[q.id]||q.goal+' 살펴보기';
+   const verb=({farm:'당근 뽑기',fruit:'열매 따기',flower:'별꽃 따기'})[q.id]||q.goal+' 살펴보기';
    return [near?'talk':dx>=0?'right':'left',near?verb:q.goal+' 근처로 이동',near?null:x,y-109,progress]
   }
   if(q.goal==='물약')return ['potion','물약 마시기',null,null,progress];

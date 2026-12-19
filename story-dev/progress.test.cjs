@@ -22,7 +22,7 @@ test('debug mobs cannot consume the final story spawn',()=>{
  assert.equal(c.mobs.filter(m=>m.source==='story'&&m.alive).length,5);
  assert.equal(c.p.story.count,0);
 });
-test('27 quests with reloads, one reward per quest, no replay or forced grants',()=>{
+test('25 quests with reloads, one reward per quest, no replay or forced grants',()=>{
  const c=game(),s=c.s;s.jump('dream');let coins=0;
  c.xpToNextLevel=l=>50*l;
  c.gainXP=n=>{c.xp+=n;c.p.xp+=n;if(c.p.xp>=50*c.p.level)c.p.xp-=50*c.p.level++};
@@ -58,7 +58,7 @@ test('27 quests with reloads, one reward per quest, no replay or forced grants',
   }
   coins+=5*q.lv;assert.equal(c.p.coins,coins);assert(c.p.story.history[q.id]);
  }
- assert.equal(s.stages.length,27);assert.equal(c.p.level,10);assert.equal(s.exit(),c.JOB_GATE);assert.equal(c.xp,2252);assert.equal(c.p.gear.inventory.length,3);assert(c.p.gear.claimed['story.knife']);assert(c.p.gear.claimed['story.leonBlades']);
+ assert.equal(s.stages.length,25);assert.equal(c.p.level,10);assert.equal(s.exit(),c.JOB_GATE);assert.equal(c.xp,2252);assert.equal(c.p.gear.inventory.length,3);assert(c.p.gear.claimed['story.knife']);assert(c.p.gear.claimed['story.leonBlades']);
  s.jump('dream');s.accept();s.complete();assert.equal(c.p.coins,coins);assert.equal(c.xp,2252);
  const fresh=game();fresh.s.jump('knife');fresh.s.complete(true);assert.equal(fresh.p.coins,0);assert(!fresh.p.story.history.knife);assert.equal(fresh.p.gear,undefined);
 });
@@ -159,7 +159,7 @@ test('completed camp links to the crossroads and the original mentor rooms acros
  }
  s.jump('gate');assert(!s.finished());assert(!s.routeBoard(c.MAPS[c.JOB_GATE]));
  s.accept();s.complete();const receipt=JSON.stringify(c.p.story.history);
- assert(s.finished());s.board();assert.equal(ui.questProgress.value,27);assert.equal(s.exit(),c.JOB_GATE);
+ assert(s.finished());s.board();assert.equal(ui.questProgress.value,s.stages.length);assert.equal(s.exit(),c.JOB_GATE);
  c.loadMap(c.JOB_GATE);c.reload();assert.equal(c.p.map,c.JOB_GATE);
  assert(s.routeBoard(c.MAPS[c.p.map]));assert.match(ui.questText.textContent,/S/);
  for(const job of Object.keys(c.ROUTES)){
@@ -413,7 +413,9 @@ test('Leon hunts distribute each replacement over separate reachable homes',()=>
  for(const [id,n] of Object.entries({patrol:8,drill:9,hunt:10,watch:11,test:12})){
   s.jump(id);s.accept();
   for(let i=0;i<20;i++){
-   assert.equal(c.mobs.length,n);assert(new Set(c.mobs.map(m=>m.base)).size>=4);
+   const left=id==='drill'?20-i:n;
+   assert.equal(c.mobs.length,Math.min(n,left));
+   if(left>=n)assert(new Set(c.mobs.map(m=>m.base)).size>=4);
    for(const m of c.mobs)for(const b of c.mobs)if(m!==b&&m.base===b.base)assert(Math.abs(m.home-b.home)>=145);
    const m=c.mobs[0];c.p.x=m.x;c.p.y=m.y;m.alive=false;s.killed(m,'basic');
   }
@@ -445,11 +447,11 @@ test('route stops on arrival, even for the last monster overhead, then resumes f
  assert.match(frame()[1],/레온의 수련장 입구/);
  c.loadMap(s.ids.training);assert.match(frame()[1],/레온과 대화/);s.accept(true);
  c.mobs=[{source:'story',storyMob:true,alive:true,x:1080,y:164,base:164}];
- c.p.story.count=39;c.guide.anchor=null;
+ c.p.story.count=19;c.guide.anchor=null;
  for(const x of [220,790,1080]){c.p.x=x;assert.equal(frame(),null)}
  c.p.y=164;assert.equal(frame(),null);assert.equal(c.guide.anchor,null);
  c.reload();assert.equal(frame(),null);
- c.p.y=574;c.p.story.count=40;assert.match(frame()[1],/레온에게 보고/);
+ c.p.y=574;c.p.story.count=20;assert.match(frame()[1],/레온에게 보고/);
 });
 
 test('hunt receipts follow the actual kill and omit the old central reward toast',()=>{
@@ -581,7 +583,7 @@ test('expanded farm moves the guide before camera lift and restores it after tra
 test('tall ledges give the bound down key and a downward arrow before lateral movement',()=>{
  const c=game(),s=c.s,frame=tutorial(c);
  Object.assign(c.bindings,{dropThrough:'V',talk:'E',jump:'J'});
- for(const id of ['farm','fruit','avoid']){
+ for(const id of ['farm','fruit']){
   s.jump(id);s.accept();if(id==='farm')s.practice('farm');
   const [x,y]=s.target();c.p.x=x+220;c.p.y=y-120;
   const label=s.current().goal+' 위치로 내려가기';
