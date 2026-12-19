@@ -99,5 +99,119 @@ window.LeafGearFeedback=(()=>{
   }
   frame=requestAnimationFrame(tick);
  }
- return Object.freeze({play,forge});
+ // Take snapshots only at a manual equipment transaction, never from the draw loop.
+ function snapshot(a,slot){
+  if(typeof p==='undefined'||p!==a||slot!==activeCharacterSlot||typeof StoryLedger==='undefined')return null;
+  const first=window.LeafFirstJob,load=first?.eligible(a)?first.load(a):null;
+  const sets=new Map(),stats=new Map();
+  for(const item of Object.values(load?.items||{})){
+   if(!item.set)continue;
+   for(const step of first.plan(item).setEffects){
+    if(load.counts[item.set]>=step.count)sets.set(item.set+':'+step.count,
+     {name:item.group+' '+step.count+'세트',effect:step.text});
+   }
+  }
+  function add(name,value,unit='',digits=0){
+   if(Number.isFinite(value))stats.set(name,{value:+value.toFixed(digits),unit,digits});
+  }
+  if(typeof basicPower==='function')add(a.job==='mage'?'주문력':'공격력',basicPower(),'',1);
+  if(typeof defense==='function'){
+   const base=defense();
+   add('방어력',base+(load?first.defenseBonus(a,base):0));
+  }
+  if(typeof maxHP==='function')add('최대 HP',maxHP());
+  if(typeof maxMP==='function')add('최대 MP',maxMP());
+  add('치명타 확률',StoryLedger.critChance(a),'%',2);
+  add('치명타 데미지',StoryLedger.critDamage(a),'%',2);
+  add('보행 속도 보너스',StoryLedger.bonus(a,slot).walkPct,'%',2);
+  if(typeof attackInterval==='function')add('공격 간격',attackInterval(),'초',2);
+  if(typeof equippedWeapon==='function'){
+   const weapon=equippedWeapon();
+   add('사거리',weapon?.range??(!a.job||a.job==='warrior'||a.job==='fighter'?105:670));
+  }
+  const cape=load?.items.cape;
+  return {a,slot,sets,stats,skill:cape?.chapter?cape.skill:null};
+ }
+ function changes(before,after){
+  const rows=[];
+  if(!before||!after||before.a!==after.a||before.slot!==after.slot)return rows;
+  for(const [left,right,gain] of [[after,before,true],[before,after,false]]){
+   for(const [id,s] of left.sets)if(!right.sets.has(id))
+    rows.push({kind:'set',gain,label:s.name+(gain?' 발동':' 해제'),text:s.effect});
+   if(left.skill&&left.skill!==right.skill)
+    rows.push({kind:'skill',gain,label:gain?'고유 효과 발동':'고유 효과 해제',text:left.skill});
+  }
+  for(const [label,{value,unit,digits}] of after.stats){
+   const old=before.stats.get(label)?.value;
+   if(old===undefined||old===value)continue;
+   const delta=+(value-old).toFixed(digits),diff=unit==='%'?'%p':unit;
+   rows.push({kind:'stat',label,gain:label==='공격 간격'?delta<0:delta>0,
+    text:old+unit+' → '+value+unit+' ('+(delta>0?'+':'')+delta+diff+')'});
+  }
+  return rows;
+ }
+ let dismiss=null;
+ function present(rows,title,a,slot){
+  dismiss?.();
+  if(!rows.length||typeof document==='undefined'||!document.body)return;
+  const gain=rows.some(r=>r.kind==='set'&&r.gain),loss=rows.some(r=>r.kind==='set'&&!r.gain);
+  const accent=gain?'#ffe38a':loss?'#ffbf9a':'#88e9c3';
+  const make=(tag,css,text)=>{
+   const n=document.createElement(tag);n.style.cssText=css;
+   if(text)n.textContent=text;return n;
+  };
+  const box=make('aside','position:fixed;right:10px;top:12px;z-index:2147483600;pointer-events:none;box-sizing:border-box;width:min(328px,calc(100vw - 20px));border-radius:9px;padding:10px 13px;background:linear-gradient(115deg,#183b37fa,#101f2afb);color:#fff7e3;border:1px solid '+accent+';box-shadow:0 4px 18px #0006;font:600 13px/1.45 "Malgun Gothic",sans-serif;word-break:keep-all;text-align:left');
+  const panel=document.querySelector?.(menuOpen==='inventory'?'#inventoryPanel':'#characterPanel');
+  const bounds=panel?.getBoundingClientRect?.();
+  if(bounds?.width&&bounds.left>window.innerWidth-bounds.right){
+   box.style.left='10px';box.style.right='auto';
+  }
+  box.setAttribute('role','status');box.setAttribute('aria-atomic','true');
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  const size=Math.max(1,Math.min(7,Math.floor((window.innerHeight-90)/48)));
+  const pages=Math.ceil(rows.length/size);
+  let timer;
+  function hide(){
+   clearTimeout(timer);box.remove();
+   if(dismiss===hide)dismiss=null;
+  }
+  dismiss=hide;
+  function page(i){
+   if(dismiss!==hide)return;
+   if(a!==p||activeCharacterSlot!==slot||!started||window.leafLoading||
+      i&&!['character','inventory'].includes(menuOpen))return hide();
+   const header=make('strong','display:flex;align-items:center;gap:8px;color:'+accent+';font-size:14px;padding-bottom:4px',
+    (gain&&loss?'세트 교체':gain?'세트 효과 발동':loss?'세트 효과 해제':title)+(pages>1?'   '+(i+1)+' / '+pages:''));
+   box.replaceChildren(header);
+   for(const row of rows.slice(i*size,(i+1)*size)){
+    const stat=row.kind==='stat',color=row.gain?'#92ffd0':'#ffb197';
+    const line=make('div','border-top:1px solid #ffffff1a;padding:4px 0;'+(stat?'display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap':''));
+    line.append(make('span',stat?'':'display:block;color:'+color,(stat?'':row.gain?'✦ ':'− ')+row.label),
+     make('b','display:block;font-variant-numeric:tabular-nums;color:'+(stat?color:'#fff3cd'),row.text));
+    box.append(line);
+   }
+   if(!i)document.body.append(box);
+   if(!reduced){
+    box.animate?.([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:170});
+    if(!i&&gain){
+     const leaf=make('i','display:block;flex:none;width:7px;height:7px;background:#ffe38a;transform:rotate(45deg);box-shadow:-5px 0 #aaef9d,0 5px #60c897; margin:0 5px');
+     header.prepend(leaf);
+     leaf.animate?.([{transform:'rotate(-45deg) scale(.3)'},{transform:'rotate(55deg) scale(1.35)',offset:.65},{transform:'rotate(45deg)'}],{duration:440});
+     header.animate?.([{textShadow:'none'},{textShadow:'0 0 10px #ffd656',offset:.4},{textShadow:'none'}],{duration:780});
+    }
+   }
+   timer=setTimeout(()=>i+1<pages?page(i+1):hide(),Math.min(5400,2350+Math.min(size,rows.length-i*size)*440));
+  }
+  page(0);
+  if(gain)try{play('heroic')}catch{}
+ }
+ function watch(a,slot){
+  let before;
+  try{before=snapshot(a,slot)}catch{return}
+  if(!before)return;
+  return title=>{
+   try{present(changes(before,snapshot(a,slot)),title,a,slot)}catch{dismiss?.()}
+  };
+ }
+ return Object.freeze({play,forge,watch,snapshot,changes});
 })();

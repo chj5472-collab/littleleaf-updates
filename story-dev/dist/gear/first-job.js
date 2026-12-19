@@ -168,10 +168,11 @@ window.LeafFirstJob=(()=>{
   if(uid!==null&&(!usable(a,item)||item.kit&&!Object.hasOwn(currentWeapons(),item.kit)))return false;
   const worn=a.gear.firstEquipped??={};
   if(uid===null&&!worn[part])return false;
+  const notify=window.LeafGearFeedback?.watch?.(a,slot);
   if(part==='weapon')a.equipment.weapon=item?.kit??null;
   if(part==='shirt')a.equipment.armor=false;
   if(uid===null)delete worn[part];else worn[part]=uid;
-  changed(a);refreshMenus();return true;
+  changed(a);refreshMenus();notify?.(uid===null?'장비 해제':'장비 장착');return true;
  }
  const presetSlots=Object.freeze(['hat','weapon','shirt','gloves','pants','boots','cape']);
  function capture(a){
@@ -219,9 +220,10 @@ window.LeafFirstJob=(()=>{
    const result=inspectPreset(a,entry);
    if(result.error)return result.error;
    if(action==='apply'){
+    const notify=window.LeafGearFeedback?.watch?.(a,slot);
     a.gear.firstEquipped=result.worn;
     a.equipment.weapon=entry.weapon;a.equipment.armor=entry.armor;
-    changed(a);refreshMenus();return '';
+    changed(a);refreshMenus();notify?.('프리셋 적용');return '';
    }
    entries[index]=entry;
   }else return '저장된 조합을 선택하세요.';

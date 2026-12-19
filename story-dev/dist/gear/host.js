@@ -42,7 +42,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  function perform(kind,detail){
   if(!valid())return false;
   const {uid}=detail,row=model.bag().find(x=>x.uid===uid);
-  let result;
+  let result,notify;
   if(kind==='misc'||kind==='potion'){
    const {itemId,quoted,shop:counter,quantity=1}=detail;
    const unit=price(kind,counter,itemId);
@@ -72,6 +72,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    // The active knife quest already owns its UID-specific manual action.
    if(player.story?.id==='knife'&&player.story.status==='active'&&!player.story.count)return false;
    const part=slots[all.indexOf(row.itemId)%slots.length];
+   notify=window.LeafGearFeedback?.watch?.(player,slot);
    if(kind==='equip'&&gear.equipped[part]!==uid){
     result=model.equip(uid);
     if(result)manualEquip({player,slot,uid,source:'manual'});
@@ -81,6 +82,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   // Opt-in by the character ledger only. Never roll when loading or fulfilling a quest.
   if(kind==='buy'&&optionPolicy)optionPolicy.acquired(result,'shop');
   changed({player,slot,kind,uid:result.uid??uid,shop});
+  notify?.(kind==='equip'?'장비 장착':'장비 해제');
   return true;
  }
  function forge(root,visiting){
@@ -149,12 +151,16 @@ if(window.LeafFirstJob&&typeof JOB_ITEMS!=='undefined'){
   shield(rank);if(iceShield)iceShield.capacity*=1+stat('shield')/100;
  };
  changeEquipment=function(part,value){
+  let notify;
   if(first.eligible(p)&&started&&!window.leafLoading&&['inventory','character'].includes(menuOpen)&&
      (part==='weapon'&&(value===null||Object.hasOwn(currentWeapons(),value))||
       part==='armor'&&typeof value==='boolean'&&(!value||currentArmor()))){
+   notify=window.LeafGearFeedback?.watch?.(p,activeCharacterSlot);
    first.clear(p,part==='weapon'?'weapon':'shirt');
   }
-  return nativeChange(part,value);
+  const result=nativeChange(part,value);
+  if(result)notify?.(value?'장비 장착':'장비 해제');
+  return result;
  };
  for(const job of window.LeafFirstJobDrops.jobs)for(const item of Object.values(JOB_ITEMS[job])){
   const {interval,range}=item;

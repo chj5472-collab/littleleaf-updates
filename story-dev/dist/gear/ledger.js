@@ -163,11 +163,18 @@ const StoryLedger=(()=>{
   if(!live)return false;
   const {model,link,gear}=live;
   if(!model.bag().some(i=>i.uid===uid&&i.itemId==='iron_dagger'))return false;
+  const notify=window.LeafGearFeedback?.watch?.(player,slot);
   live.bonus=null;
-  if(!training)return gear.equipped.blade===uid?model.unequip('blade'):model.equip(uid);
+  if(!training){
+   const remove=gear.equipped.blade===uid;
+   const ok=remove?model.unequip('blade'):model.equip(uid);
+   if(ok)notify?.(remove?'장비 해제':'장비 장착');
+   return ok;
+  }
   const lesson=link.knifeLesson(player,slot,uid);
   if(!lesson||!model.equip(uid)||!lesson.confirm({player,slot,uid,source:'manual'}))return false;
   model.protectLesson(null);
+  notify?.('장비 장착');
   return true;
  }
  const zero=Object.freeze({attackFlat:0,attackPct:0,walkPct:0});

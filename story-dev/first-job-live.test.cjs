@@ -547,3 +547,108 @@ test('sixteen distinct mantle sprites stay in bounds and reuse their canvas',()=
  }
  assert.equal(frames.length,16);assert.equal(new Set(frames.map(f=>JSON.stringify(f))).size,16);
 });
+
+function wearFeedback(c){
+ const timers=new Map(),cards=new Set();
+ let ticket=0;
+ class Element{
+  constructor(){this.children=[];this.style={}}
+  setAttribute(k,v){this[k]=v}
+  append(...nodes){this.children.push(...nodes)}
+  prepend(n){this.children.unshift(n)}
+  replaceChildren(...nodes){this.children=nodes}
+  remove(){cards.delete(this)}
+  text(){return [this.textContent,...this.children.map(n=>n.text())].join(' ')}
+ }
+ c.innerHeight=720;c.innerWidth=1280;
+ c.document={body:{append:n=>cards.add(n)},createElement:()=>new Element()};
+ c.setTimeout=f=>{timers.set(++ticket,f);return ticket};c.clearTimeout=i=>timers.delete(i);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/gear-feedback.js','utf8'),c);
+ const text=()=>[...cards].map(n=>n.text()).join(' ');
+ function read(){
+  const pages=[];
+  while(timers.size){
+   assert.equal(cards.size,1);assert.equal(timers.size,1);
+   pages.push(text());const [id,next]=timers.entries().next().value;timers.delete(id);next();
+   assert.ok(pages.length<12);
+  }
+  assert.equal(cards.size,0);return pages.join(' ');
+ }
+ return {text,read,cards,timers,fx:c.LeafGearFeedback};
+}
+for(const job of ['warrior','mage','archer','fighter'])test(job+' · set feedback follows every actual threshold, preset and removal',()=>{
+ const c=setup(job),{F,L,p}=c,m=L.session(p,0).model,{fx,read,text}=wearFeedback(c);
+ c.menuOpen='character';c.currentArmor=()=>true;
+ c.equippedWeapon=()=>c.currentWeapons()[p.equipment.weapon];
+ c.attackInterval=()=>c.equippedWeapon()?.interval??1;
+ c.maxHP=()=>Math.round((500+F.stat(p,'maxHp'))*(1+F.stat(p,'hpPct')/100));
+ c.maxMP=()=>Math.round(200*(1+F.stat(p,'mpPct')/100));
+ const preset=(i,action)=>F.preset(p,0,i,action,JSON.stringify(p.gear.firstPresets?.[i]??null));
+ assert.equal(preset(2,'store'),'');
+ const sets=new Set(c.items.filter(it=>it.job===job&&it.set).map(it=>it.set));
+ assert.equal(sets.size,2);
+ let i=0;
+ for(const set of sets){
+  const pieces=c.items.filter(it=>it.set===set),steps=F.plan(pieces[0]).setEffects;
+  const start=fx.snapshot(p,0);
+  for(const [index,item] of pieces.entries()){
+   const row=m.receive(item.id);
+   assert.ok(F.equip(p,0,item.slot,row.uid));
+   const report=read(),step=steps.find(s=>s.count===index+1);
+   assert.equal(report.includes('세트 발동'),!!step);
+   if(step)assert.ok(report.includes(step.text),report);
+  }
+  const end=fx.snapshot(p,0),delta=fx.changes(start,end);
+  assert.equal(delta.filter(r=>r.kind==='set').length,4);
+  assert.ok(delta.some(r=>r.label===(job==='mage'?'주문력':'공격력')&&r.gain));
+  assert.equal(end.stats.get('방어력').value,c.defense()+F.defenseBonus(p,c.defense()));
+  if(set==='falcon')assert.ok(delta.some(r=>r.label==='공격 간격'&&r.gain));
+  if(job==='mage')assert.equal(end.stats.get('최대 MP').value,212);
+  assert.equal(preset(i++,'store'),'');assert.equal(text(),'');
+  assert.equal(preset(2,'apply'),'');
+  const off=read();for(const step of steps)assert.ok(off.includes(step.count+'세트 해제'),off);
+ }
+ assert.equal(preset(0,'apply'),'');assert.equal(preset(1,'apply'),'');
+ const swap=read();assert.match(swap,/세트 교체/);
+ assert.equal(swap.match(/세트 발동/g).length,4);assert.equal(swap.match(/세트 해제/g).length,4);
+ assert.equal(preset(1,'apply'),'');assert.equal(read(),'');
+});
+test('shared thresholds, same item copies, capped crit, rejected slots and quick swaps',()=>{
+ const c=setup(),{p,F,L}=c,m=L.session(p,0).model,{text,read,timers,cards}=wearFeedback(c);
+ const sets=new Set(c.items.filter(it=>!it.job&&it.set).map(it=>it.set));
+ assert.equal(sets.size,6);
+ for(const set of sets){
+  const pieces=c.items.filter(it=>it.set===set),steps=F.plan(pieces[0]).setEffects;
+  for(const [i,item] of pieces.entries()){
+   const r=m.receive(item.id);
+   assert.ok(F.equip(p,0,item.slot,r.uid));
+   const msg=read();
+   if(i)assert.ok(msg.includes(steps[i-1].text),msg);
+   else assert.doesNotMatch(msg,/세트 발동/);
+   assert.ok(F.equip(p,0,item.slot,m.receive(item.id).uid));
+   assert.equal(text(),'');
+  }
+  for(const [i,item] of pieces.entries()){
+   assert.ok(F.equip(p,0,item.slot,null));
+   if(i<2)assert.ok(text().includes((3-i)+'세트 해제'));
+  }
+  read();
+ }
+ p.critChancePct=100;
+ const hat=m.receive('shared_rabbit_hat');hat.options=[{critChancePct:10}];
+ assert.equal(F.equip(p,1,'hat',hat.uid),false);assert.equal(text(),'');
+ assert.ok(F.equip(p,0,'hat',hat.uid));assert.doesNotMatch(text(),/치명타 확률/);
+ assert.match(text(),/치명타 데미지.*60% → 90%/);
+ assert.equal(timers.size,1);assert.equal(cards.size,1);read();
+});
+test('adventurer knife and bag actions report final bonuses only on successful changes',()=>{
+ const c=setup(),{p,L}=c;p.job=null;
+ const m=L.session(p,0).model,knife=m.receive('iron_dagger'),boots=m.receive('traveler_boots');
+ const {read,text}=wearFeedback(c);
+ let host;L.connect({bind(h){host=h;return ()=>{}}},p,0,'male');
+ assert.ok(L.wear(p,0,knife.uid,false));assert.match(read(),/공격력.*10 → 14/);
+ assert.ok(L.wear(p,0,knife.uid,false));assert.match(read(),/공격력.*14 → 10/);
+ assert.ok(host.perform('equip',{uid:boots.uid}));assert.match(read(),/보행 속도 보너스.*0% → 2%/);
+ assert.equal(host.perform('equip',{uid:boots.uid}),false);assert.equal(text(),'');
+ assert.ok(host.perform('unequip',{uid:boots.uid}));assert.match(read(),/2% → 0%/);
+});
