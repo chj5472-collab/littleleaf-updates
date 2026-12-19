@@ -62,7 +62,8 @@
     }
     const valid = x => Number.isFinite(x) && x >= 0 ? x : 0;
     const milestone = count => Math.min(4, Math.floor(valid(count)/7));
-    const slotOf = id => slots[allIds.indexOf(id)%slots.length];
+    const first = id => !pinned && typeof window!=='undefined' && window.LeafFirstJob?.get(id);
+    const slotOf = id => slots[allIds.indexOf(id)%slots.length] || (first(id)?.slot);
     const rows = value => Array.isArray(value) ? value : [];
     // Copy v1 data. Unknown versions must never be silently replaced with empty gear.
     function restoreGear(data, catalogIds=ids) {
@@ -87,15 +88,20 @@
       const equipped = {};
       for (const part of slots) {
         const uid = data?.equipped?.[part];
-        equipped[part] = items.some(i=>i.uid===uid && slotOf(i.itemId)===part) ? uid : null;
+        equipped[part] = items.some(i=>i.uid===uid && !first(i.itemId) && slotOf(i.itemId)===part) ? uid : null;
       }
       const known = new Set([...allIds,...catalogIds]);
-      const catalog = new Set(rows(pinned ? data?.catalog : data?.collection).filter(id=>known.has(id)));
+      const catalog = new Set(rows(pinned ? data?.catalog : data?.collection).filter(id=>known.has(id)||first(id)));
       for (const item of items) catalog.add(item.itemId);
       const grants = Object.fromEntries(Object.entries((pinned ? data?.grants : data?.claimed) ?? {}).filter(([,v])=>v===true));
       if (pinned) return {version:1,items,equipped,catalog:[...catalog],grants,pendingDrops};
       for (const item of pendingDrops) item.pending=true;
-      return {version:1,inventory:items.concat(pendingDrops),equipped,collection:[...catalog],claimed:grants};
+      const restored={version:1,inventory:items.concat(pendingDrops),equipped,collection:[...catalog],claimed:grants};
+      if(data?.firstEquipped){
+        restored.firstEquipped={...data.firstEquipped};
+        if(typeof window!=='undefined')window.LeafFirstJob?.restore(restored);
+      }
+      return restored;
     }
 
     function create({slot=0, coins=0, job=null, player=job?{coins,job}:{coins}, capacity=Infinity, stats={}, sets=[],
@@ -152,7 +158,7 @@
       }
       function equip(uid) {
         const item = owns(uid);
-        if (!item || !slotOf(item.itemId) || p.job) return false;
+        if (!item || !slotOf(item.itemId) || first(item.itemId) || p.job) return false;
         gear.equipped[slotOf(item.itemId)] = uid;
         return true;
       }
@@ -272,7 +278,7 @@
       }
       function sell(uid,price) {
         if (!Number.isSafeInteger(price) || price<0 || Object.values(gear.equipped).includes(uid)) return false;
-        if (lessonUid===uid) return false;
+        if (lessonUid===uid || Object.values(gear.firstEquipped||{}).includes(uid)) return false;
         const index=inventory.findIndex(i=>i.uid===uid && !i.pending);
         if (index<0) return false;
         inventory.splice(index,1);

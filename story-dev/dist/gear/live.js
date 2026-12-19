@@ -235,7 +235,7 @@ window.LeafGearUI=(()=>{
   const pairs=[
    ['레벨',p.level],['직업',currentJobName(p)],
    ['HP',p.hp+' / '+maxHP()],['MP',Math.floor(p.mp)+' / '+maxMP()],
-   [p.job==='mage'?'주문력':'공격력',basicPower().toFixed(1)],['방어력',defense()],
+   [p.job==='mage'?'주문력':'공격력',basicPower().toFixed(1)],['방어력',defense()+(window.LeafFirstJob?.defenseBonus(p,defense())||0)],
    ['공격 간격',attackInterval().toFixed(2)+'초'],['사거리',reach],
    ['치명타 확률',(critical?.critChance(p)??0)+'%'],['치명타 데미지',(critical?.critDamage(p)??0)+'%'],
    ['모험가 SP',skillPoints()],['직업 SP',jobPoints()]
@@ -397,10 +397,18 @@ window.LeafGearUI=(()=>{
    }
   }else if(p.job){
    const jobPlan=window.LeafJobLayers?.firstJob;
-   const armorPlan=jobPlan?.(p,null);
+   const armorPlan=jobPlan?.(p,null),first=window.LeafFirstJob;
+   if(first?.eligible(p)){
+    for(const row of first.rows(p)){
+     const item=first.get(row.itemId),worn=first.equipped(p,row);
+     const toggle=()=>first.equip(record.player,record.slot,item.slot,worn?null:row.uid);
+     const cell=add(first.icon(item),item.name,worn,first.usable(p,item)?toggle:null,null,'',()=>first.detail(p,row));
+     if(row.enhance)cell.append(el('span','ll-quantity','+'+row.enhance));
+    }
+   }
    for(const [id,item] of Object.entries(currentWeapons())){
     const plan=jobPlan?.(p,id);
-    const worn=p.equipment?.weapon===id;
+    const worn=p.equipment?.weapon===id&&!p.gear?.firstEquipped?.weapon;
     add(gearIcon(id),item.name+' · '+gearStats(item),worn,()=>changeEquipment('weapon',worn?null:id),
      null,'',()=>{
       const data=info.job(item,currentWeapons()[p.equipment?.weapon],worn,false,currentJobName());
@@ -460,7 +468,10 @@ window.LeafGearUI=(()=>{
   for(let i=count;!managed?.filtered&&i<capacity;i++){
    const empty=el('span','ll-free');empty.setAttribute('aria-hidden','true');grid.append(empty);
   }
-  if(!managed&&count<=capacity)grid.append(el('span','ll-count',count+' / '+capacity));
+  if(tab==='장비'&&window.LeafFirstJob?.eligible(p)){
+   const waiting=p.gear?.inventory?.filter(r=>r.pending&&window.LeafFirstJob.get(r.itemId)).length||0;
+   grid.append(el('span','ll-count',window.LeafFirstJob.rows(p).length+' / '+capacity+(waiting?' · 대기 '+waiting:'')));
+  }else if(!managed&&count<=capacity)grid.append(el('span','ll-count',count+' / '+capacity));
   list.append(grid);grid.scrollTop=scroll;
   if(count)list.append(el('small','ll-bag-guide',tab==='장비'?'길게 눌러 정보 보기 · 두 번 눌러 착용 또는 해제':
    tab==='소비'?'길게 눌러 정보 보기 · 두 번 눌러 사용':'길게 눌러 정보 보기'));

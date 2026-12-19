@@ -581,6 +581,8 @@ const Story=(()=>{
   get().count++;if(xp)gainXP(xp);else save();hud();
  }
  function lootName(item){
+  const first=window.LeafFirstJob?.get(item.itemId);
+  if(first)return first.name;
   const i=window.LeafEquipment.allIds.indexOf(item.itemId),parts=window.PrologueParts;
   return [parts?.slots,parts?.campSlots,parts?.huntSlots][Math.floor(i/7)]?.[i%7]?.name??'장비';
  }
@@ -618,12 +620,16 @@ const Story=(()=>{
   if(loot.coins)add('coin',loot.coins,-30);
   const material=window.LeafMaterials?.forMonster(m.monsterId);
   if(material&&Math.random()<.4)add('misc',material.id,32);
+  for(const [i,item] of (loot.first||[]).entries()){
+   const def=window.LeafFirstJob.get(item.itemId);
+   add('gear',item,(i%2?-1:1)*Math.ceil(i/2)*36,7*(window.LeafFirstJob.plan(def).rank-1));
+  }
   if(loot.item){
    prepareDropArt();
    add('gear',loot.item,0,window.LeafEquipment.allIds.indexOf(loot.item.itemId));
   }
  }
- const nearDrop=d=>Math.abs(p.x-d.x)<=112&&Math.abs(p.y-d.oy)<=58;
+ const nearDrop=d=>Math.abs(p.x-d.x)<=112+(window.LeafFirstJob?.stat(p,"radius")||0)&&Math.abs(p.y-d.oy)<=58;
  function pickup(){pickupQueued=true}
  function firstPickup(){
   return get()?.id==='grass'&&!get().pickupTaught&&pickups.find(v=>!v.flight&&v.slot===activeCharacterSlot&&v.map===p.map);
@@ -717,7 +723,9 @@ const Story=(()=>{
     else if(typeof text==='function')text(ctx,'◆',x,y,18,'#94ebbf');
    }else if(type==='gear'){
     window.LeafLootFX?.draw(ctx,d,typeof text==='function'?text:null);
-    if(dropArt?.naturalWidth&&tile>=0&&tile<21)
+    const design=window.LeafFirstJob?.get(d.value.itemId);
+    if(design)window.LeafFirstJob.draw(ctx,design,Math.round(x)-21,Math.round(y)-21,42);
+    else if(dropArt?.naturalWidth&&tile>=0&&tile<21)
      ctx.drawImage(dropArt,tile%7*84,Math.floor(tile/7)*84,84,84,Math.round(x)-21,Math.round(y)-21,42,42);
    }
    if(flight)ctx.restore();

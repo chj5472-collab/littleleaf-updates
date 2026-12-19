@@ -7,21 +7,22 @@
   actor:p,slot:typeof activeCharacterSlot==='number'?activeCharacterSlot:null,
   sex:custom.gender,job:p.job,kit:p.equipment?.weapon,secondJob:p.secondJob
  });
+ const current=()=>state.current()??window.LeafFirstJob?.load(p).items.weapon??null;
  let cached=null,revision=0;
  const idle=window.requestIdleCallback?fn=>window.requestIdleCallback(fn,{timeout:160}):fn=>setTimeout(fn,20);
  function hands(image){
-  const item=state.current();
+  const item=current();
   if(!item||item.job!=='fighter'||!image?.complete||!image.naturalWidth){cached=null;return image}
   if(cached?.source===image&&cached?.item===item)return cached.result||image;
   const ticket=++revision,record=cached={source:image,item,result:null};
   idle(()=>{
-   if(ticket!==revision||state.current()!==item||cached!==record)return;
+   if(ticket!==revision||current()!==item||cached!==record)return;
    try{record.result=art.handAtlas(image,item)}catch{ /* Original gloves stay available. */ }
   });
   return image;
  }
  window.LeafWeaponWear=Object.freeze({
-  current:state.current,
+  current,preview:state.current,
   show(id){
    if(!state.show(id))return false;
    cached=null;revision++;

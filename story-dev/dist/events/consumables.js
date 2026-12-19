@@ -144,7 +144,8 @@ window.LeafConsumables=(()=>{
    window.LeafSprings?.land('return');
    return done(MAPS[to].name+' 귀환');
   }
-  const hp=Math.max(0,Math.min(item.hp,maxHP()-p.hp)),mp=Math.max(0,Math.min(item.mp,maxMP()-p.mp));
+  const rate=1+(window.LeafFirstJob?.stat(p,'healing')||0)/100;
+  const hp=Math.max(0,Math.min(Math.round(item.hp*rate),maxHP()-p.hp)),mp=Math.max(0,Math.min(Math.round(item.mp*rate),maxMP()-p.mp));
   if(!hp&&!mp)return fail('full','회복할 수 있는 체력이나 마나가 없어요.');
   set(d,id,n-1);d.until.potion=now+item.cooldownMs;
   p.hp+=hp;p.mp+=mp;Story.healed();

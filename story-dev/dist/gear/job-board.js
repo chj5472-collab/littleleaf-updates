@@ -1,6 +1,5 @@
 'use strict';
-// ③ presentation only. Native weapon and training uniform use existing changeEquipment;
-// planned items stay in an isolated, nonpersistent fitting room until ① supplies owned UIDs.
+// Actual inventory selections are UID-based. Fitting-room selections never write to the actor.
 ((root,make)=>{
  const api=make(root);
  if(typeof module==='object'&&module.exports)module.exports=api;else root.LeafJobBoard=api;
@@ -25,7 +24,7 @@
   const chosen={...selection,[item.slot]:item};
   const count=Object.values(chosen).filter(r=>r.set===item.set&&r.job===item.job).length;
   const plan=root.LeafFirstJobGearData?.get(item),drop=root.LeafFirstJobDrops?.get(item),effects=plan?.setEffects||[];
-  return {title:item.name,tag:plan?'밸런스 개발안 · 실제 연동 대기':'외형 시험 전용',facts:[
+  return {title:item.name,tag:root.LeafFirstJob?'외형 시험':plan?'밸런스 개발안 · 실제 연동 대기':'외형 시험 전용',facts:[
    ['착용 직업',item.job?names[item.job]:'공용 (1차 직업)'],
    ['장착 부위',slots.find(([slot])=>slot===item.slot)?.[1]],
    ['디자인 분류',item.group||'미정'],
@@ -37,9 +36,9 @@
    ...(drop?[['드롭 구간',drop.sources[0].kind==='boss'?'스토리 보스':'일반 사냥터'],['드롭 확률',drop.sources[0].chanceText]]:[]),
    ['세트',item.set?item.group+' · 시험 '+count+'/'+total+'부위':'없음'],
    ...(item.set?[['세트 효과',effects.length?effects.map(e=>e.count+'세트 '+e.text).join(' / '):'없음']]:[])
-  ],detail:plan?'기본 능력치 개발안 · '+plan.statText:'능력치 · 미확정 (실제 적용 없음)',
+  ],detail:root.LeafFirstJob?plan.statText:plan?'기본 능력치 개발안 · '+plan.statText:'능력치 · 미확정 (실제 적용 없음)',
    source:drop?.summary||plan?.acquisition||'미확정',
-   meta:plan?'수치·드롭표·세트 효과는 메인 개발실 연동 전 개발안입니다. 시험 외형과 저장·전투에는 반영되지 않습니다.':
+   meta:root.LeafFirstJob?'외형 시험은 실제 장비와 능력치를 바꾸지 않습니다.':plan?'수치·드롭표·세트 효과는 메인 개발실 연동 전 개발안입니다. 시험 외형과 저장·전투에는 반영되지 않습니다.':
     '시험 외형만 변경됩니다. 실제 장비·저장·전투 능력치에 영향 없음.'};
  }
  // Fitting state is deliberately separate from actor.equipment/gear. IDs, not game UIDs.
@@ -106,23 +105,25 @@
   const initial=portrait();center.append(initial);stage.append(center);
   const slotNodes=new Map();
   const currentKit=here.kit??'unarmed';
-  const actual=slot=>slot==='weapon'&&here.kit&&weaponItems[here.kit]?{id:here.kit,name:weaponItems[here.kit].name}:slot==='shirt'&&here.armor&&uniform?{id:'uniform',name:uniform}:null;
+  const live=root.LeafFirstJob,owned=live?.load(here.actor).items||{};
+  const actual=slot=>owned[slot]||nativeSlot(slot);
+  const nativeSlot=slot=>slot==='weapon'&&here.kit&&weaponItems[here.kit]?{id:here.kit,name:weaponItems[here.kit].name}:slot==='shirt'&&here.armor&&uniform?{id:'uniform',name:uniform}:null;
   function paintSlot(slot,node){
    const item=fitting?selection[slot]:actual(slot),label=slots.find(([k])=>k===slot)[1];
    node.replaceChildren(el('small','ljb-label',label));
    if(item){
-    const pic=fitting?item.slot==='weapon'?artIcon(item):armor?artIcon(item,armor):null:icon(slot==='weapon'?item.id:'armor-'+here.job);
+    const pic=!fitting&&item.slot?live.icon(item):fitting?item.slot==='weapon'?artIcon(item):armor?artIcon(item,armor):null:icon(slot==='weapon'?item.id:'armor-'+here.job);
     if(pic)node.append(pic);
     node.append(el('span','ljb-item-name',item.name));
    }else{
-    node.append(el('span','ljb-empty-mark',fitting?'+':slot==='weapon'||slot==='shirt'?'+':'—'));
-    node.append(el('span','ljb-item-name',fitting?'선택 안 함':slot==='weapon'||slot==='shirt'?'미착용':'미연동'));
+    node.append(el('span','ljb-empty-mark',fitting||live||slot==='weapon'||slot==='shirt'?'+':'—'));
+    node.append(el('span','ljb-item-name',fitting?'선택 안 함':live||slot==='weapon'||slot==='shirt'?'미착용':'미연동'));
    }
    node.dataset.filled=String(!!item);
-   node.setAttribute('aria-label',label+' · '+(item?.name||(fitting?'외형 선택':slot==='weapon'||slot==='shirt'?'미착용':'아직 개별 장착 미연동')));
+   node.setAttribute('aria-label',label+' · '+(item?.name||(fitting?'외형 선택':live||slot==='weapon'||slot==='shirt'?'미착용':'아직 개별 장착 미연동')));
   }
   for(const [slot,label] of slots){
-   const active=fitting||slot==='weapon'||slot==='shirt'&&!!uniform;
+   const active=!!live||fitting||slot==='weapon'||slot==='shirt'&&!!uniform;
    const b=btn('',()=>{if(alive())open(slot,b)},'ljb-slot');
    b.dataset.slot=slot;b.disabled=!active;
    if(active)b.setAttribute('aria-haspopup','dialog');
@@ -134,8 +135,12 @@
    foot.append(el('span','','시험 외형 · 저장 및 능력치에 반영하지 않음'),resetButton);
    status.textContent='장비 칸을 눌러 외형을 골라 보세요.';
   }else{
-   foot.append(el('span','','무기·수련복은 실제 착용 · 나머지 5부위는 시스템 연동 대기'));
-   status.textContent=(root.LeafSharedWear?.current()||root.LeafWeaponWear?.current())?'F8 외형 시험 중 · 슬롯은 실제 착용 장비를 표시해요.':'기존 장비는 칸을 눌러 교체하거나 해제할 수 있어요.';
+   const sets=Object.entries(live?.load(here.actor).counts||{}).map(([key,n])=>{
+    const part=Object.values(owned).find(it=>it.set===key);
+    return part.group+' '+n+'세트';
+   });
+   foot.append(el('span','',sets.join(' · ')||'장비 칸을 눌러 보유 장비를 선택하세요.'));
+   status.textContent=(root.LeafSharedWear?.preview?.()||root.LeafWeaponWear?.preview?.())?'F8 외형 시험 중 · 슬롯은 실제 착용 장비를 표시해요.':'강화와 옵션 재설정은 직업 마을 대장장이에게 맡기세요.';
   }
   hero.append(head,stage,foot,status);
   function ensureArmor(){
@@ -203,14 +208,16 @@
    const actions=el('div','ljb-actions'),confirm=btn(fitting?'입어보기':'착용',()=>{
     if(!valid()||selected===null)return;
     if(fitting){if(!state.select(slot,selected.item))return;close();refresh()}
-    else{const value=selected.value;close();changeNative(slot==='shirt'?'armor':'weapon',value);refresh()}
+    else if(selected.first){
+     close();live.equip(here.actor,here.slot,slot,selected.uid);
+    }else{const value=selected.value;close();changeNative(slot==='shirt'?'armor':'weapon',value);refresh()}
    },'ljb-confirm');confirm.disabled=true;
    actions.append(btn('취소',close,'ljb-cancel'),confirm);
    dialog.append(toolbar,list,msg,actions);details.append(dialog);
    dialog.oncancel=e=>{e.preventDefault();close()};dialog.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}};
    dialog.onclick=e=>{if(e.target===dialog)close()};dialog.showModal();
    function add(option,pic,description,checked=false){
-    const b=btn('',()=>{if(!valid())return;selected=option;for(const tile of list.querySelectorAll('.ljb-choice'))tile.setAttribute('aria-pressed',String(tile===b));confirm.disabled=!fitting&&(slot==='weapon'?option.value===(here.kit??null):option.value===!!here.armor);confirm.textContent=confirm.disabled?'현재 장착':option.remove?(fitting?'외형 해제':'해제'):(fitting?'입어보기':'착용');msg.replaceChildren();
+    const b=btn('',()=>{if(!valid())return;selected=option;for(const tile of list.querySelectorAll('.ljb-choice'))tile.setAttribute('aria-pressed',String(tile===b));confirm.disabled=!fitting&&(option.first?checked||option.blocked:!owned[slot]&&(slot==='weapon'?option.value===(here.kit??null):option.value===!!here.armor));confirm.textContent=option.blocked?'레벨 부족':confirm.disabled?'현재 장착':option.remove?(fitting?'외형 해제':'해제'):(fitting?'입어보기':'착용');msg.replaceChildren();
      if(option.detail&&detailPanel)msg.append(detailPanel(option.detail()));
      else if(!fitting&&option.info&&detailPanel)msg.append(detailPanel({...option.info(),title:option.name,detail:description}));
      else{msg.textContent=description;if(!fitting&&option.info&&compare)msg.append(compare(option.info()))}},'ljb-choice');
@@ -226,12 +233,22 @@
      add({name:'기본 외형으로',item:null,remove:true},null,'선택한 부위만 초기화',!selection[slot]);
      for(const item of rows)add({name:item.name,item,detail:()=>plannedDetail(item,state.selection(),allArmor,weapons)},artIcon(item,api),item.group||'일반',selection[slot]?.id===item.id);
     }catch(e){if(valid())msg.textContent='장비 목록 로드 실패'}
-   }else if(slot==='weapon'){
-    add({name:'무기 해제',value:null,remove:true},null,'맨손',!here.kit);
-    for(const [id,item] of Object.entries(weaponItems))add({name:item.name,value:id,info:weaponInfo?()=>weaponInfo(item,here.kit===id):null},icon(id),nativeDetail?nativeDetail(item):'기존 직업 무기',here.kit===id);
+   }else{
+    if(live){
+     if(owned[slot])add({name:label+' 해제',first:true,uid:null,remove:true},null,'착용한 장비를 벗습니다.');
+     for(const row of live.rows(here.actor,slot)){
+      const item=live.get(row.itemId),d=live.detail(here.actor,row);
+      add({first:true,uid:row.uid,name:d.title,detail:()=>d,blocked:!live.usable(here.actor,item)},live.icon(item),d.detail,live.equipped(here.actor,row));
+     }
+     if(slot!=='weapon'&&slot!=='shirt'&&!list.children.length)msg.textContent='보유한 '+label+' 장비가 없어요. 장비 도감에서 획득처를 확인하세요.';
+    }
+    if(slot==='weapon'){
+    if(!owned.weapon)add({name:'무기 해제',value:null,remove:true},null,'맨손',!here.kit);
+    for(const [id,item] of Object.entries(weaponItems))add({name:item.name,value:id,info:weaponInfo?()=>weaponInfo(item,here.kit===id):null},icon(id),nativeDetail?nativeDetail(item):'기존 직업 무기',!owned.weapon&&here.kit===id);
    }else if(slot==='shirt'){
-    add({name:'수련복 해제',value:false,remove:true},null,'기본 복장',!here.armor);
+    if(!owned.shirt)add({name:'수련복 해제',value:false,remove:true},null,'기본 복장',!here.armor);
     if(uniform)add({name:uniform,value:true,info:armorInfo?()=>armorInfo(!!here.armor):null},icon('armor-'+here.job),'기존 수련복 · 방어력 +2',!!here.armor);
+    }
    }
 
   }

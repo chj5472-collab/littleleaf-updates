@@ -127,3 +127,40 @@ if(typeof StoryLedger!=='undefined'&&typeof basicPower==='function'){
   return nativePower()+(flat?flat*attackPowerMultiplier():0);
  };
 }
+
+// The official build owns the weapon motion, hit frames, and skill definitions.
+// Read the active loadout at use time, including after switching character slots.
+if(window.LeafFirstJob&&typeof JOB_ITEMS!=='undefined'){
+ const first=window.LeafFirstJob,stat=k=>first.stat(p,k);
+ const hurt=incomingDamage,cast=castJobSkill,shield=summonIceShield,nativeChange=changeEquipment;
+
+ incomingDamage=function(raw){
+  if(!first.eligible(p))return hurt(raw);
+  const amount=hurt(raw-first.defenseBonus(p,defense()));
+  if(amount>0&&stat('brace')&&!Story.god)first.load(p).buffs.brace=3;
+  return amount>0?Math.max(1,Math.round(amount*(1-stat('reduce')/100))):amount;
+ };
+ castJobSkill=function(id){
+  const before=jobCooldowns[id]||0,result=cast(id);
+  if(jobCooldowns[id]>before&&stat('cooldown'))jobCooldowns[id]*=1-stat('cooldown')/100;
+  return result;
+ };
+ summonIceShield=function(rank){
+  shield(rank);if(iceShield)iceShield.capacity*=1+stat('shield')/100;
+ };
+ changeEquipment=function(part,value){
+  if(first.eligible(p)&&started&&!window.leafLoading&&['inventory','character'].includes(menuOpen)&&
+     (part==='weapon'&&(value===null||Object.hasOwn(currentWeapons(),value))||
+      part==='armor'&&typeof value==='boolean'&&(!value||currentArmor()))){
+   first.clear(p,part==='weapon'?'weapon':'shirt');
+  }
+  return nativeChange(part,value);
+ };
+ for(const job of window.LeafFirstJobDrops.jobs)for(const item of Object.values(JOB_ITEMS[job])){
+  const {interval,range}=item;
+  Object.defineProperties(item,{
+   interval:{configurable:true,enumerable:true,get:()=>p?.job===job?interval/(1+stat('speed')/100):interval},
+   range:{configurable:true,enumerable:true,get:()=>p?.job===job?Math.round(range*(1+stat('range')/100)):range}
+  });
+ }
+}

@@ -133,6 +133,10 @@ window.LeafRoads=(()=>{
  function entry(){
   return p.job&&[Story.ids.ridge,ROUTES[p.job],ROUTE_FIELDS[p.job]?.[0]].includes(p.map);
  }
+ const smithX=330,rematchX=2225;
+ function rematch(book){
+  return book?.job===p.job&&!p.secondJob&&book.api.completed()&&p.level>=book.level+4;
+ }
  function gates(){
   const j=current().journey;
   if(!j&&!entry())return [];
@@ -144,6 +148,7 @@ window.LeafRoads=(()=>{
    for(const [n,h] of books.get(j.key).hunts.entries()){
     if(p.level>=h.min&&h.id!==q?.map)gate([812,1090,1780,2080][n],index(h.id));
    }
+   if(rematch(books.get(j.key)))gate(rematchX,index(books.get(j.key).areas[6]));
    if(j.part>0)gate(2390,index(routes[j.job][j.part-1]));
   }
   if(current().leonX&&book){
@@ -159,7 +164,7 @@ window.LeafRoads=(()=>{
  function portal(){
   if(!current().journey&&!entry())return false;
   if(Story.paused||window.leafLoading||menuOpen||p.hp<=0)return false;
-  const door=gates().find(d=>close(d.x,103));
+  const door=gates().filter(d=>close(d.x,103)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
   if(!door)return false;
   loadMap(door.to);save();hud();msg(MAPS[door.to].name);return true;
  }
@@ -172,6 +177,7 @@ window.LeafRoads=(()=>{
  }
  function talk(){
   if(!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return;
+  if(current().journey.i===0&&close(smithX,82)&&window.LeafFirstWorkshop)return window.LeafFirstWorkshop.open(smithX);
   if(current().spring&&LeafSprings.interact())return;
   const q=objective();
   if(!q||q.map!==current().storyId)return msg('빛나는 길표지를 따라 이동하세요.');
@@ -222,6 +228,7 @@ window.LeafRoads=(()=>{
   const dot=(a,color)=>{g.fillStyle=color;g.fillRect(x(a)-2,y(GROUND)-10,4,6)};
   for(const gate of gates())dot(gate.x,'#9bfbff');
   if(!current().journey)return;
+  if(current().journey.i===0)dot(smithX,'#ffc372');
   if(current().spring)dot(current().spring.x,'#61ecac');
   const q=objective();
   if(q?.map!==current().storyId)return;
@@ -397,7 +404,8 @@ window.LeafRoads=(()=>{
   if(window.leafLoading||Story.paused||menuOpen||p.hp<=0)return;
   const map=current(),j=map.journey,book=books.get(j.key),q=objective();
   const local=q?.map===map.storyId,combat=local&&q.kind==='kill'&&count()<q.total;
-  const boss=j.i===6&&combat&&q.total===1;
+  const repeat=j.i===6&&rematch(book);
+  const boss=j.i===6&&(combat&&q.total===1||repeat);
   // Quiet ground while a conversation, search or report is pending.
   const active=boss||j.hunt&&(!local||combat)&&book.job===p.job&&!p.secondJob&&
    p.level>=map.min&&p.story?.[book.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
@@ -409,16 +417,16 @@ window.LeafRoads=(()=>{
   if(!active)return;
   for(let i=0;i<8;i++)cooldown[i]-=dt;
   if((wait-=dt)>0)return;
-  const slots=boss?[{x:map.width*.64,y:GROUND,monsterId:q.target}]:j.hunt.slots;
+  const slots=boss?[{x:map.width*.64,y:GROUND,monsterId:repeat?Object.keys(book.plan.enemies).at(-1):q.target}]:j.hunt.slots;
   const free=i=>cooldown[i]<=0&&!mobs.some(m=>m.road&&m.lane===i);
   let lane=combat?slots.findIndex((s,i)=>s.monsterId===q.target&&free(i)):-1;
   if(lane<0)lane=slots.findIndex((s,i)=>free(i));
   if(lane<0)return;
   const {x,y,monsterId}=slots[lane],species=Object.keys(book.plan.enemies).indexOf(monsterId);
-  const level=boss?q.level:map.min+species%3;
+  const level=repeat?map.min:boss?q.level:map.min+species%3;
   const hp=(120+(level-10)*24)*(boss?13:1);
   const xp=book.part?LeafExpeditions.killXP(book.level,boss):boss?100:20;
-  mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,monsterId,roadBoss:boss,
+  mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,monsterId,roadBoss:boss,roadRematch:repeat,
    species,name:book.plan.enemies[monsterId],level,hp,maxHP:hp,xp,touch:map.touch+(boss?12:0),pulse:2.5}));
   wait=.13;
  }
@@ -426,12 +434,17 @@ window.LeafRoads=(()=>{
   const api=LeafJobChapters.active(),q=objective(),j=current().journey;
   if(!m.road||m.paid||m.alive!==false||!mobs.includes(m)||m.source!==j.key||!api||menuOpen||Story.paused||window.leafLoading)return;
   const target=q?.map===current().storyId&&q.kind==='kill'&&q.target===m.monsterId;
-  if(target){
+  if(m.roadRematch){
+   const book=books.get(j.key);
+   if(j.i!==6||!m.roadBoss||!rematch(book)||m.monsterId!==Object.keys(book.plan.enemies).at(-1))return;
+  }else if(target){
    if(!api.record(activeCharacterSlot,q.id,{kind:'kill',mob:m}))return;
   }else if(!j.hunt||j.hunt.slots[m.lane]?.monsterId!==m.monsterId)return;
-  m.paid=true;cooldown[m.lane]=2.4;
-  gainXP(m.xp);p.kills=(p.kills||0)+1;
-  Story.scatter(m,{coins:m.roadBoss?10:1});
+  m.paid=true;cooldown[m.lane]=m.roadRematch?12:2.4;
+  if(!m.roadRematch)gainXP(m.xp);
+  p.kills=(p.kills||0)+1;
+  const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,current(),m);
+  Story.scatter(m,{coins:m.roadRematch?0:m.roadBoss?10:1,first});
   save();hud();
   if(target&&count()===q.total)msg('목표 달성 · '+Story.control('talk')+' 키로 대화하세요.');
  }
@@ -573,7 +586,7 @@ window.LeafRoads=(()=>{
    const dest=MAPS[to],h=dest.journey?.hunt;
    const target=objective()?.map;
    const goal=!!target&&(target===dest.storyId||dest.leonX&&target==='ridge'||dest.room&&target==='mentor_'+dest.job);
-   tag(g,x,418,(goal?'◆ ':'')+dest.name+'  '+Story.control('dropThrough'),goal?'#ffda64':c);
+   tag(g,x,x===rematchX?320:418,(x===rematchX?'재도전 · ':'')+(goal?'◆ ':'')+dest.name+'  '+Story.control('dropThrough'),goal?'#ffda64':c);
    if(h){
     tag(g,x,384,dest.range,'#ffefb6');
     if(lit){
@@ -585,6 +598,11 @@ window.LeafRoads=(()=>{
   }
   if(j){
    const q=objective(),book=books.get(j.key),a=palette[j.style];
+   if(j.i===0){
+    pixels(g,citizen,smithX,574,8,['#291c26','#784338','#bd6735','#ffbf64','#ffdbb6']);
+    pixels(g,['..11111..','.1333331.','111111111'],smithX,484,8,['#291c26','#784338','#bd6735','#ffbf64','#ffdbb6']);
+    tag(g,smithX,438,'대장장이 · '+Story.control('talk'),'#ffe5a8');
+   }
    if(map.spring){
     Windhaven.foreground(g,map.storyId,cam,W,t);LeafSprings.draw(g);
     if(!close(map.spring.x))tag(g,map.spring.x,372,'생명의 샘','#a5fff4');

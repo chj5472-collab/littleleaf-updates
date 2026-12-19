@@ -38,18 +38,28 @@ window.LeafForge=(()=>{
   return add;
  }
  // The counter uses the active character. The F8 lab passes a detached copy.
- function session({player,slot,current,random=Math.random}){
+ function session({player,slot,current,random=Math.random,first=false}){
   if(!valid(slot)||typeof current!=='function'||typeof random!=='function')throw TypeError('강화 연결 설정 오류');
   const gear=player.gear;
   let closed=false,pending=null;
-  const active=()=>!closed&&!player.job&&player.gear===gear&&gear?.version===1&&current(player,slot);
+  function inventory(){
+   if(!first)return entries(player);
+   const api=window.LeafFirstJob;
+   return api.rows(player).map(row=>{
+    const item=api.get(row.itemId),level=row.enhance;
+    return {row,index:-1,tier:2,part:item.slot,level,worn:api.equipped(player,row),
+     locked:!valid(level)||level>limit?'unknown':level===limit?'max':null};
+   });
+  }
+  const active=()=>!closed&&(first?window.LeafFirstJob.eligible(player):!player.job)&&player.gear===gear&&gear?.version===1&&current(player,slot);
   function list(){
    if(!active())return [];
-   return entries(player).map(({row,...item})=>({...item,uid:row.uid,itemId:row.itemId}));
+   return inventory().map(({row,...item})=>({...item,uid:row.uid,itemId:row.itemId}));
   }
   function terms(entry){
    const {row,index,part,tier,level,worn,locked}=entry;
-   const type=types[part],coins=player.coins;
+   const stat=first&&window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).stat;
+   const type=first?{key:stat.key,base:[0,0,stat.value]}:types[part],coins=player.coins;
    const cost=locked?0:costs[tier][level];
    return {uid:row.uid,itemId:row.itemId,slot,index,tier,part,level,worn,coins,cost,
     stat:type?.key,value:type&&level<=limit?type.base[tier]+level:null,
@@ -58,7 +68,7 @@ window.LeafForge=(()=>{
   function quote(uid){
    pending=null;
    if(!active())return null;
-   const item=entries(player).find(x=>x.row.uid===uid);
+   const item=inventory().find(x=>x.row.uid===uid);
    if(!item)return null;
    const ticket=Object.freeze(terms(item));
    if(!ticket.reason)pending={ticket,row:item.row};
@@ -66,7 +76,7 @@ window.LeafForge=(()=>{
   }
   // Only inspect a detached loadout. The real quote stays valid and no roll is drawn.
   function projection(ticket){
-   if(!active()||!ticket||ticket.slot!==slot||typeof StoryLedger==='undefined')return null;
+   if(first||!active()||!ticket||ticket.slot!==slot||typeof StoryLedger==='undefined')return null;
    const e=entries(player).find(x=>x.row.uid===ticket.uid);
    if(!e||e.locked||e.level!==ticket.level||e.row.itemId!==ticket.itemId)return null;
    const inspect=level=>StoryLedger.inspect({gear:{...gear,
@@ -80,7 +90,7 @@ window.LeafForge=(()=>{
    const {row}=pending;
    pending=null;
    if(!active())return null;
-   const item=entries(player).find(x=>x.row===row);
+   const item=inventory().find(x=>x.row===row);
    if(!item)return null;
    const next=terms(item);
    if(Object.keys(next).some(key=>ticket[key]!==next[key]))return null;

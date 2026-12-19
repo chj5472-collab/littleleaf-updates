@@ -8,7 +8,7 @@ window.LeafOptions=(()=>{
  const typeOdds=Object.freeze({attackPct:30,walkPct:50,critChancePct:20});
  const labels={attackPct:'공격력',walkPct:'보행 속도',attackFlat:'고정 공격력'};
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
- const supported=r=>r&&typeof r.uid==='string'&&r.uid.trim()&&E.allIds.includes(r.itemId);
+ const supported=r=>r&&typeof r.uid==='string'&&r.uid.trim()&&(E.allIds.includes(r.itemId)||!!window.LeafFirstJob?.get(r.itemId));
  const criticalTiers=[null,...[[5,20],[8,25],[10,30]].map(([chance,damage],i)=>
   Object.freeze({rank:i+1,chance,damage}))];
  function critical(list){
@@ -54,22 +54,23 @@ window.LeafOptions=(()=>{
   if(!o||row.options.length)return false;
   row.options=[{...o}];return true;
  }
- function entries(player){
+ function entries(player,first=false){
+  if(first)return window.LeafFirstJob.rows(player);
   const g=player?.gear;
   if(player?.job||g?.version!==1||!Array.isArray(g.inventory))return [];
   const counts=new Map();
   for(const row of g.inventory)if(row)counts.set(row.uid,(counts.get(row.uid)||0)+1);
   return g.inventory.filter(row=>supported(row)&&counts.get(row.uid)===1&&!row.pending);
  }
- function session({player,slot,current,random=Math.random}){
+ function session({player,slot,current,random=Math.random,first=false}){
   if(!player||!valid(slot)||typeof current!=='function'||typeof random!=='function')throw TypeError('옵션 연결 오류');
   const gear=player.gear;
   let closed=false,offer=null,choice=null;
-  const active=()=>!closed&&!player.job&&gear===player.gear&&current(player,slot);
+  const active=()=>!closed&&(first?window.LeafFirstJob.eligible(player):!player.job)&&gear===player.gear&&current(player,slot);
   function info(row){
    const index=E.allIds.indexOf(row.itemId),level=row.enhance??0,tier=Math.floor(index/7);
-   const cost=costs[tier],coins=player.coins,option=describe(row.options);
-   const worn=gear.equipped?.[E.slots[index%7]]===row.uid;
+   const cost=first?6:costs[tier],coins=player.coins,option=describe(row.options);
+   const worn=first?window.LeafFirstJob.equipped(player,row):gear.equipped?.[E.slots[index%7]]===row.uid;
    const lesson=player.story?.id==='knife'&&player.story.status==='active'&&!player.story.count&&
     row.uid===player.story.knifeUid;
    const reason=lesson?'lesson':option.rank<0||!valid(level)?'unknown':
@@ -77,18 +78,18 @@ window.LeafOptions=(()=>{
    return {uid:row.uid,itemId:row.itemId,slot,index,tier,level,worn,cost,coins,reason,
     option:Object.freeze(option)};
   }
-  function list(){return active()?entries(player).map(info):[]}
+  function list(){return active()?entries(player,first).map(info):[]}
   function quote(uid){
    offer=null;
    if(!active()||choice)return null;
-   const row=entries(player).find(r=>r.uid===uid);
+   const row=entries(player,first).find(r=>r.uid===uid);
    if(!row)return null;
    const ticket=Object.freeze(info(row));
    if(!ticket.reason)offer={ticket,row};
    return ticket;
   }
   function unchanged(record){
-   if(!active()||!entries(player).includes(record.row))return false;
+   if(!active()||!entries(player,first).includes(record.row))return false;
    const now=info(record.row),old=record.ticket;
    return ['uid','itemId','level','worn','coins','reason'].every(k=>old[k]===now[k])&&
     old.option.rank===now.option.rank&&old.option.text===now.option.text;

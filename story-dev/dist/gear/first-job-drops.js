@@ -11,7 +11,7 @@
   boss:Object.freeze({1:.18,2:.14,3:.10,4:.06})
  });
  const hash=text=>[...text].reduce((n,ch)=>(n*33+ch.codePointAt(0))>>>0,5381);
- const percent=n=>(n*100).toFixed(n<.01?1:0).replace(/\.0$/,'')+'%';
+ const percent=n=>(n*100).toFixed(1).replace(/\.0$/,'')+'%';
  const catalog=()=>root.LeafRoads?.catalog?.()||[];
  function pick(rows,seed){
   return rows.length?rows[hash(seed)%rows.length]:null;

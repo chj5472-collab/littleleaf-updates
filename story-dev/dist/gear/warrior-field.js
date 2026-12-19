@@ -18,7 +18,7 @@
  const same=t=>!!t&&t.actor===p&&p?.job===t.job&&!p.secondJob&&custom.gender===t.sex&&slotNow()===t.slot;
  function current(){
   if(!same(common))common=null;
-  return common?.look??null;
+  return common?.look??(trial?null:window.LeafFirstJob?.load(p).look)??null;
  }
  function script(name){
   return new Promise((resolve,reject)=>{
@@ -26,7 +26,7 @@
    tag.src=new URL(name,baseURL).href;tag.onload=resolve;tag.onerror=reject;document.head.append(tag);
   });
  }
- window.LeafSharedWear=Object.freeze({current,async showSet(id,job){
+ window.LeafSharedWear=Object.freeze({current,preview:()=>same(common)||!!trial,async showSet(id,job){
   if(job&&p?.job!==job)return false;
   if(id===null)return window.LeafSharedWear.show([]);
   const ticket=++revision;

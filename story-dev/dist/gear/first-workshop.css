@@ -1,0 +1,16 @@
+.lfw{width:min(740px,90vw);height:min(510px,84vh);color:#fff3cf;background:#172b32;border:2px solid #c5a569;border-radius:16px;box-shadow:0 16px 60px #0009;padding:16px;font-size:15px;line-height:1.45;font-weight:600}
+.lfw[open]{display:grid;grid-template:48px minmax(0,1fr)/minmax(0,44fr) minmax(0,56fr);gap:12px}
+.lfw::backdrop{background:#06121ba8}
+.lfw header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d1b87a66;padding-bottom:10px}
+.lfw button{font:inherit;color:inherit;padding:8px 12px;border-radius:8px;border:1px solid #5c797f;background:#26454e;cursor:pointer}
+.lfw button:disabled{opacity:.52;cursor:default}
+.lfw button:hover:not(:disabled),.lfw button[aria-pressed=true]{border-color:#e9c884;background:#38645d}
+.lfw-list,.lfw section{overflow:auto;min-height:0;scrollbar-width:thin}
+.lfw-list button{display:flex;width:100%;align-items:center;gap:8px;margin-bottom:5px;text-align:left}
+.lfw canvas,.ll-bag .ljb-armor-art{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}
+.lfw section{padding:12px;background:#10232a;border-radius:10px;text-align:center}
+.lfw section canvas{width:68px;height:68px}
+.lfw h3,.lfw p{margin:4px 0 10px}
+.lfw small{white-space:pre-line;color:#b6cdd0}
+.lfw-actions{display:grid;gap:6px;margin:12px 0}
+.lfw-result{color:#ffdb81}

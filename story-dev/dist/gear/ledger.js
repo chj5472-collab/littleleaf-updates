@@ -2,6 +2,8 @@
 // A missing ledger must stay absent so the preview renderer can use its own mask.
 const StoryLedger=(()=>{
  const E=window.LeafEquipment;
+ const first=id=>window.LeafFirstJob?.get(id);
+ const originalCount=g=>g.collection.filter(id=>E.allIds.includes(id)).length;
  const stats={
   amethyst_fang:{attackFlat:6},jade_training_gloves:{attackPct:1},redcap_boots:{walkPct:1},
   iron_dagger:{attackFlat:4},steel_hunting_knife:{attackFlat:6},
@@ -13,7 +15,7 @@ const StoryLedger=(()=>{
   const clean=E.restoreGear(raw,E.allIds);
   // Unknown or duplicate records may contain future data. Preserve them verbatim.
   if(clean.inventory.length!==raw.inventory.length||
-    (raw.collection!=null&&(!Array.isArray(raw.collection)||raw.collection.some(id=>!E.allIds.includes(id)))))return null;
+    (raw.collection!=null&&(!Array.isArray(raw.collection)||raw.collection.some(id=>!E.allIds.includes(id)&&!first(id)))))return null;
   return clean;
  }
  // Character percentages are independent from equipment and stat-point spending.
@@ -21,7 +23,7 @@ const StoryLedger=(()=>{
  const firstJobs={warrior:[5,60],mage:[6,50],archer:[10,30],fighter:[12,25]};
  // Read only equipped rows. Option rerolls can replace a list without changing its UID.
  function criticalBonus(player,field){
-  if(player.job)return firstJobs[player.job]?.[field]??0;
+  if(player.job)return (firstJobs[player.job]?.[field]??0)+(window.LeafFirstJob?.stat(player,field?'critDamagePct':'critChancePct')||0);
   const g=player.gear,lookup=window.LeafOptions?.critical;
   if(!lookup||g?.version!==1||!g.equipped||!Array.isArray(g.inventory))return 0;
   let total=0;
@@ -92,10 +94,12 @@ const StoryLedger=(()=>{
  function session(player,slot){
   if(!Number.isInteger(slot)||slot<0||player.adventurerGear!=null)return null;
   const last=sessions.get(player);
-  if(last?.gear===player.gear&&last?.slot===slot)return last;
+  if(last?.gear===player.gear&&last?.slot===slot&&last.jobKey===player.job)return last;
   if(player.gear!=null&&!normalized(player.gear))return null;
-  const model=E.create({player,slot,stats,capacity,trial:false,drops});
-  const value={slot,gear:player.gear,model,link:createStoryEquipmentLink(model)};
+  // Archived adventurer gear stays in the same save but does not consume the new 50 slots.
+  const archive=window.LeafFirstJob?.eligible(player)?player.gear?.inventory?.filter(r=>!first(r.itemId)&&!r.pending).length||0:0;
+  const model=E.create({player,slot,stats,capacity:capacity+archive,trial:false,drops});
+  const value={slot,jobKey:player.job,gear:player.gear,model,link:createStoryEquipmentLink(model)};
   if(player.story?.knifeUid&&!player.story.count)model.protectLesson(player.story.knifeUid);
   sessions.set(player,value);
   return value;
@@ -181,9 +185,9 @@ const StoryLedger=(()=>{
   if(!live.bonus||live.job!==player.job||live.registered!==gear.collection.length){
    const b=link.bonus(slot,player.job);
    live.job=player.job;live.registered=gear.collection.length;
-   live.bonus=combined(player,b,E.milestone(gear.collection.length));
+   live.bonus=combined(player,b,E.milestone(originalCount(gear)));
   }
-  return live.bonus;
+  return window.LeafFirstJob?.bonus(player,live.bonus)??live.bonus;
  }
  let mounted;
  function connect(ui,player,slot,sex){
@@ -234,10 +238,10 @@ const StoryLedger=(()=>{
   // Detached read-only calculation. Never open a shop, grant, or enable sample drops.
   const model=E.create({slot,trial:false,drops:[],stats,player:{gear,job:player.job}});
   const b=createStoryEquipmentLink(model).bonus(slot,player.job);
-  const book=E.milestone(gear.collection.length);
+  const book=E.milestone(originalCount(gear));
   return {
-   ...combined(model.p,b,book),
-   book,registered:gear.collection.length,owned:model.bag().length,pending:model.pending().length,
+   ...(window.LeafFirstJob?.bonus(player,combined(model.p,b,book))??combined(model.p,b,book)),
+   book,registered:originalCount(gear),owned:model.bag().length,pending:model.pending().length,
    knife:gear.claimed['story.knife']===true
   };
  }
@@ -257,5 +261,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,beginKnife,beginComparison,resume,wear});
+ return Object.freeze({session,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,beginKnife,beginComparison,resume,wear});
 })();

@@ -1,0 +1,196 @@
+'use strict';
+// One inventory, one permanent collection, two independent loadouts. The old seven
+// slots remain intact when changing jobs. Only UIDs go into the new loadout.
+window.LeafFirstJob=(()=>{
+ const armor=window.LeafSharedArmor,plans=window.LeafFirstJobGearData;
+ const items=[...armor.items,...armor.exclusive,...window.LeafFirstWeapons.list()];
+ const definitions=new Map(items.map(item=>[item.id,item]));
+ const get=id=>definitions.get(id),plan=item=>plans.get(item);
+ const jobs=window.LeafFirstJobDrops.jobs;
+ const eligible=a=>!!a&&!a.secondJob&&jobs.includes(a.job);
+ const parts=Object.keys(plans.slots);
+ const rows=(a,part)=>eligible(a)&&Array.isArray(a.gear?.inventory)?a.gear.inventory.filter(r=>{
+  const item=get(r?.itemId);
+  return item&&typeof r.uid==="string"&&r.uid.trim()&&!r.pending&&(!item.job||item.job===a.job)&&(!part||item.slot===part);
+ }):[];
+ const equipped=(a,row)=>!!row&&a.gear?.firstEquipped?.[get(row.itemId)?.slot]===row.uid;
+ const usable=(a,item)=>eligible(a)&&item&&(!item.job||item.job===a.job)&&a.level>=plan(item).level;
+ function restore(g){
+  const result={};
+  for(const part of parts){
+   const uid=g.firstEquipped?.[part];
+   if(uid&&g.inventory.some(r=>!r.pending&&r.uid===uid&&get(r.itemId)?.slot===part))result[part]=uid;
+  }
+  g.firstEquipped=result;
+ }
+ const effects={
+  rabbit:{2:{walkPct:2},3:{radius:40}},fairy:{2:{attackPct:2},3:{rest:2}},
+  vampire:{2:{critChancePct:3},3:{drain:2}},storm:{2:{walkPct:3},3:{speed:4}},
+  rage:{2:{attackPct:3},3:{rage:5}},moon:{2:{critChancePct:4},3:{critDamagePct:12}},
+  lion:{2:{attackPct:3},4:{critDamagePct:10},6:{skill:5},7:{boss:5}},
+  citadel:{2:{guard:5},4:{hpPct:8},6:{reduce:4},7:{brace:8}},
+  stars:{2:{mpPct:6},4:{critChancePct:4},6:{skill:6},7:{cooldown:5}},
+  sun:{2:{mpPct:6},4:{healing:8},6:{regen:8},7:{shield:10}},
+  grove:{2:{range:4},4:{walkPct:3},6:{skill:5},7:{haste:5}},
+  falcon:{2:{speed:4},4:{critChancePct:4},6:{pierce:6},7:{air:8}},
+  tiger:{2:{basic:4},4:{walkPct:3},6:{chain:5},7:{combo:6}},
+  dragon:{2:{critDamagePct:12},4:{skill:5},6:{boss:6},7:{ultimate:8}}
+ };
+ const cache=new WeakMap(),empty={stats:{},items:{},counts:{},buffs:{}};
+ const prepared=new Set();
+ function prepare(job){
+  if(!jobs.includes(job)||prepared.has(job))return;
+  prepared.add(job);
+  Promise.all([armor.ready,armor.prepare(job)]).then(()=>{if(typeof p!=='undefined'&&p?.job===job)cache.delete(p)},()=>prepared.delete(job));
+ }
+ function load(a){
+  if(!eligible(a)||!a.gear?.firstEquipped)return empty;
+  let l=cache.get(a);
+  if(l&&l.gear===a.gear&&l.job===a.job&&l.level===a.level&&l.policy===window.LeafOptions&&l.kit===a.equipment?.weapon&&l.uniform===a.equipment?.armor)return l;
+  const stats={},counts={},selected={},buffs=l?.gear===a.gear&&l.job===a.job?l.buffs:{};
+  const plus=(k,n)=>stats[k]=(stats[k]||0)+n;
+  let crit=0;
+  const idsSeen=new Set(),duplicates=new Set();
+  if(!Array.isArray(a.gear.inventory))return empty;
+  for(const r of a.gear.inventory){
+   if(idsSeen.has(r?.uid))duplicates.add(r?.uid);
+   idsSeen.add(r?.uid);
+  }
+  for(const r of rows(a)){
+   if(!equipped(a,r)||duplicates.has(r.uid))continue;
+   const item=get(r.itemId);
+   if(!usable(a,item)||item.kit&&a.equipment?.weapon!==item.kit||item.slot==='shirt'&&a.equipment?.armor)continue;
+   selected[item.slot]=item;
+   const {stat}=plan(item);
+   plus(stat.key,stat.value+(Number.isInteger(r.enhance)&&r.enhance>=1&&r.enhance<=3?r.enhance:0));
+   const option=window.LeafOptions?.describe(r.options);
+   if(option?.rank>0){
+    const [k,v]=Object.entries(r.options[0])[0];
+    plus(k,v);
+    crit=Math.max(crit,window.LeafOptions.critical(r.options)?.damage||0);
+   }
+   if(item.set)counts[item.set]=(counts[item.set]||0)+1;
+  }
+  plus('critDamagePct',crit);
+  for(const [set,count] of Object.entries(counts))
+   for(const [n,bonus] of Object.entries(effects[set]||{}))
+    if(count>=+n)for(const [key,v] of Object.entries(bonus))plus(key,v);
+  const ids=Object.values(selected).filter(r=>!r.kit).map(r=>r.id);
+  if(ids.length)prepare(a.job);
+  l={policy:window.LeafOptions,gear:a.gear,job:a.job,level:a.level,kit:a.equipment?.weapon,uniform:a.equipment?.armor,items:selected,stats,counts,buffs,
+   look:ids.length?armor.outfit(ids,a.job):null};
+  cache.set(a,l);return l;
+ }
+ function stat(a,k){return load(a).stats[k]||0}
+ function bonus(a,base){
+  const {stats:s,buffs:b}=load(a);
+  if(!eligible(a))return base;
+  return {...base,attackFlat:base.attackFlat+(s.attackFlat||0),
+   attackPct:base.attackPct+(s.attackPct||0)+(b.power>0&&s.combo||0),
+   walkPct:base.walkPct+(s.walkPct||0)+(b.haste>0&&s.haste||0)};
+ }
+ function clear(a,part){
+  if(a.gear?.firstEquipped)delete a.gear.firstEquipped[part];
+  cache.delete(a);
+ }
+ function equip(a,slot,part,uid){
+  if(!eligible(a)||a!==p||activeCharacterSlot!==slot||!Number.isInteger(slot)||slot<0||
+     !parts.includes(part)||!a.equipment||!a.gear||!['character','inventory'].includes(menuOpen)||
+     !started||window.leafLoading||!StoryLedger.session(a,slot))return false;
+  const row=rows(a,part).find(r=>r.uid===uid),item=get(row?.itemId);
+  if(uid!==null&&(!usable(a,item)||item.kit&&!Object.hasOwn(currentWeapons(),item.kit)))return false;
+  const worn=a.gear.firstEquipped??={};
+  if(uid===null&&!worn[part])return false;
+  if(part==='weapon')a.equipment.weapon=item?.kit??null;
+  if(part==='shirt')a.equipment.armor=false;
+  if(uid===null)delete worn[part];else worn[part]=uid;
+  changed(a);refreshMenus();return true;
+ }
+ function changed(a){
+  cache.delete(a);
+  a.hp=Math.min(a.hp,maxHP());a.mp=Math.min(a.mp,maxMP());
+  save();hud();
+ }
+ const table=new Map(),seen=new WeakSet();
+ function roll(a,slot,map,m,random=Math.random){
+  if(!eligible(a)||a!==p||slot!==activeCharacterSlot||map!==MAPS[a.map]||map.journey?.job!==a.job||
+     !m.road||!m.paid||m.alive!==false||m.source!==map.journey.key||seen.has(m))return [];
+  seen.add(m);
+  if(!table.size){
+   const roads=window.LeafRoads.catalog();
+   for(const item of items)for(const s of window.LeafFirstJobDrops.get(item,roads)?.sources||[]){
+    const key=s.mapId+'/'+s.monsterId;
+    if(!table.has(key))table.set(key,new Map());
+    table.get(key).set(item.id,s);
+   }
+  }
+  const won=[];
+  for(const [id,s] of table.get(map.storyId+'/'+m.monsterId)||[]){
+   if(s.job===a.job&&(s.kind==='boss')===!!m.roadBoss&&random()<s.chance)
+    won.push(StoryLedger.groundGear(a,slot,id));
+  }
+  return won;
+ }
+ function tick(a,dt){
+  const {buffs:b,stats:s}=load(a);
+  if(!b.combat)return;
+  for(const k of ['power','haste','brace','combat','chain'])if(b[k]>0)b[k]=Math.max(0,b[k]-dt);
+  if(!b.chain)b.hits=0;
+  if(!b.combat&&s.rest&&a.hp>0)a.hp=Math.min(maxHP(),a.hp+Math.ceil(maxHP()*s.rest/100));
+ }
+ function hit(a,m,kind,amount){
+  const current=load(a),{stats:s,buffs:b}=current;
+  if(current===empty||m.trialTarget||amount<=0||!a.gear?.firstEquipped)return amount;
+  const basic=kind==='basic'||kind==='arrow'&&!action?.kind?.includes('Shot');
+  b.combat=5;b.hits=(b.hits||0)+1;b.chain=2;
+  if(s.combo&&b.hits%10===0)b.power=5;
+  if(s.haste&&Math.random()<.1)b.haste=3;
+  let pct=basic?s.basic:s.skill;
+  pct=pct||0;
+  if(s.boss&&(m.boss||m.roadBoss||m.king||m.storyBoss))pct+=s.boss;
+  if(s.rage&&a.hp<=maxHP()*.3)pct+=s.rage;
+  if(s.pierce&&['piercing','piercingShot'].includes(kind))pct+=s.pierce;
+  if(s.air&&a.vy!==0)pct+=s.air;
+  if(s.chain&&b.hits>1)pct+=s.chain;
+  if(s.ultimate&&kind==='skybreaker')pct+=s.ultimate;
+  return amount*(1+pct/100);
+ }
+ function drain(a,m,amount){
+  const rate=stat(a,'drain');
+  if(rate&&!m.trialTarget&&a.hp>0&&amount>0){
+   const b=load(a).buffs;
+   b.leech=(b.leech||0)+Math.min(amount,m.hp)*rate/100;
+   a.hp=Math.min(maxHP(),a.hp+Math.floor(b.leech));b.leech%=1;
+  }
+ }
+ function defenseBonus(a,n){
+  const {stats:s,buffs:b}=load(a);
+  return Math.round((n+(s.defense||0))*(1+((s.guard||0)+(b.brace>0&&s.brace||0))/100))-n;
+ }
+ const atlas=typeof Image==='function'?new Image():null;
+ if(atlas)atlas.src='gear/first-job-weapons.png';
+ function draw(g,item,x,y,w){
+  if(item.kit){
+   if(atlas?.naturalWidth)g.drawImage(atlas,...item.rect,x,y,w,w);
+  }else{if(item.job)prepare(item.job);armor.stamp(g,item,x,y,w,w)}
+ }
+ function icon(item){
+  const c=document.createElement('canvas');c.width=c.height=96;c.className='ljb-armor-art';
+  Promise.resolve(item.kit?atlas.decode():item.job?armor.prepare(item.job):armor.ready)
+   .then(()=>draw(c.getContext('2d'),item,0,0,96)).catch(()=>{c.title=item.name});
+  return c;
+ }
+ function source(a,item){
+  const drop=window.LeafFirstJobDrops.get(item);
+  return drop?.sources.filter(r=>r.job===a.job).map(r=>r.mapName+' · '+r.monsterName+' '+r.chanceText).join(' / ')||drop?.summary;
+ }
+ function detail(a,row){
+  const item=get(row.itemId),d=plan(item),option=window.LeafOptions.describe(row.options);
+  const count=load(a).counts[item.set]||0;
+  return {title:item.name+(row.enhance?' +'+row.enhance:''),tag:d.rarityName+' · Lv. '+d.level,
+   icon:()=>icon(item),detail:d.stat.label+' +'+(d.stat.value+row.enhance)+d.stat.unit+' · '+option.text,
+   facts:[['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text],...(item.set?[[item.group,count+'부위 착용'],...d.setEffects.map(e=>[(count>=e.count?'✓ ':'')+e.count+'세트',e.text])]:[])],
+   source:source(a,item),meta:!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중'};
+ }
+ return Object.freeze({detail,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+})();

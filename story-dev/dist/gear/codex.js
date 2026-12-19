@@ -159,7 +159,10 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
   function showDesign(){
    view.design??={job:'all',group:'all',part:'all',query:'',page:0,selected:null};
    const filter=view.design;
-   const area=el('div','lc-design-area'),note=el('div','lc-design-note','신규 장비 125종 · 수집 연동 대기. 등록 수 및 도감 보너스는 위의 실제 수집 도감에만 적용됩니다.');
+   const liveGear=window.LeafFirstJob;
+   const status=row=>!liveGear?'수집 연동 대기':player.gear?.collection?.includes(row.id)?'등록 · 보유 '+(player.gear.inventory||[]).filter(r=>!r.pending&&r.itemId===row.id).length+'개':'미등록';
+   const totalKnown=player.gear?.collection?.filter(id=>liveGear?.get(id)).length||0;
+   const area=el('div','lc-design-area'),note=el('div','lc-design-note','1차 장비 등록 '+totalKnown+' / 125종 · 모험가 도감 보너스는 별도로 계산합니다.');
    const designLayout=el('div','ll-catalog lc-design-layout'),shelf=el('section','lc-shelf lc-design-shelf'),detailSide=el('section','ll-item lc-design-side');
    const controls=el('div','lc-design-controls'),classTabs=el('div','lc-class-tabs'),fields=el('div','lc-design-fields');
    const display=el('div','ll-grid ll-book lc-design-grid'),pager=el('div','lc-design-pager');
@@ -208,9 +211,9 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
      const members=rows.filter(x=>row.set&&x.set===row.set&&x.job===row.job);
      const total=new Set(members.map(x=>x.slot)).size;
      const setText=row.set?row.group+' · '+total+'부위 / '+members.length+'종':'없음';
-     data.tag='수집 연동 대기';
+     data.tag=status(row);
      data.facts=data.facts.map(([k,v])=>[k,k==='세트'?setText:v]);
-     data.meta='실제 수집 등록·보유·세트 보너스는 아직 연동되지 않았어요.';
+     data.meta=liveGear?.source(player,row)||data.source;
      const picture=el('div','lc-design-portrait');picture.append(icon(),el('span','lc-design-label',partLabels.get(row.slot)));
      detailSide.replaceChildren(picture,info.panel(data));
      if(row.set){
@@ -237,7 +240,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
      const page=matching.slice(filter.page*pageSize,(filter.page+1)*pageSize);
      if(!page.some(r=>r.id===filter.selected))filter.selected=page[0]?.id||null;
      for(const [id,b] of buttons)pressed(b,filter.job===id);
-     selectionTitle.textContent=matching.length+'종 · 수집 등록 대기';
+     selectionTitle.textContent=!liveGear?matching.length+'종 · 수집 등록 대기':matching.length+'종 · 등록 '+matching.filter(r=>player.gear?.collection?.includes(r.id)).length+'종';
      display.replaceChildren();detailSide.replaceChildren();
      const nav=(label,inc)=>btn(label,()=>{if(valid()){filter.page+=inc;render()}},'ll-button lc-page');
      const prev=nav('이전',-1),next=nav('다음',1);prev.disabled=filter.page===0;next.disabled=filter.page===pages-1;
@@ -266,12 +269,14 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
         display.append(heading);last=key;
        }
        const cell=btn('',()=>choose(row),'ll-cell ll-locked lc-design-cell');
-       cell.title=row.name;cell.setAttribute('aria-label',row.name+' · 수집 연동 대기');
-       cell.append(icon(row)(),el('small','',row.name));display.append(cell);cells.set(row.id,cell);
+       const found=player.gear?.collection?.includes(row.id);
+       if(found)cell.classList.remove('ll-locked');
+       cell.title=row.name;cell.setAttribute('aria-label',row.name+' · '+status(row));
+       cell.append(icon(row)(),el('small','',(found?'✓ ':'')+row.name));display.append(cell);cells.set(row.id,cell);
        // Read-only hover uses the same facts but does not claim actual collection status.
        info.attach(cell,()=>valid()&&serial===ticket&&display.contains(cell),()=>{
         const data=board.plannedDetail(row,{},allArmor,weapons);
-        data.tag='수집 연동 대기';data.meta='수집 연동 전 · 실제 보유 및 보너스와 무관';
+        data.tag=status(row);data.meta=liveGear?.source(player,row)||data.source;
         data.facts=data.facts.map(([k,v])=>[k,k==='세트'&&row.set?row.group:v]);
         return {...data,icon:icon(row)};
        });

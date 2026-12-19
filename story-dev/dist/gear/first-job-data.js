@@ -63,8 +63,8 @@
    stat:Object.freeze({key:stat[1],label:stat[0],value,unit}),
    statText:stat[0]+' +'+value+unit,
    acquisition:acquisition(level,quality.rank,item),
-   enhancement:item.slot==='weapon'?'강화 가능 · 공격력 증가':'강화 규칙은 메인 연동 시 확정',
-   randomOption:'공격력 30% · 보행 속도 50% · 치명타 20% 적용안',
+   enhancement:'최대 +3 · 단계마다 '+stat[0]+' +1'+unit,
+   randomOption:'공격력 30% · 보행 속도 50% · 치명타 20%',
    setEffects:Object.freeze((effects[item.set]||[]).map(([count,text])=>Object.freeze({count,text}))),
    status:'balance-proposal'
   });
