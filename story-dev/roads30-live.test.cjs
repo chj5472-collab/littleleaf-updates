@@ -50,6 +50,8 @@ function world(job){
   const src=read(root+'/jobs.js');run(src.slice(0,src.indexOf('function learnJobSkill(')),'jobs.js');
  }
  for(const file of [...events,'maps/roads30.js','events/trial.js','events/springs.js','events/quest-log.js'])dist(file);
+ c.LeafFinaleView={create(act){c.act=act;return {show(v){c.scene=v},close(){c.scene=null}}}};
+ dist('events/finale.js');
  const native=fs.existsSync(root+'/loot.js');
  if(native)run(read(root+'/loot.js'),'loot.js');else c.dropRewards=noop;
  for(const [a,b] of [['const isSafeMap=', 'function enterJobRoute('],['function travelPortal(','function acceptFieldQuest('],
@@ -123,7 +125,8 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
     else if(q.decision?.page===i)click(q.decision.options[branch].label);
     else click(i===q.lines.length-1?'대화 마치기':'다음');
    }
-   assert(!sheet.open&&!s.paused,q.id);
+   assert(!sheet.open,q.id);
+   assert.equal(!!s.paused,q.level===30&&q.target==='leon',q.id);
   }
   function strike(m){
    c.damageMob(m,job==='mage'?'bolt':job==='archer'?'arrow':'basic',1,100000);
@@ -238,6 +241,29 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
    }
   }
   assert.deepEqual(leon,[15,20,20,25,25,30]);assert.equal(c.p.map,towns[3]);
+  const finalId='main:leaf-veins',initial=c.p.coins;
+  assert.equal(c.scene.page,0);assert.equal(c.scene.r.job,job);
+  assert.equal(c.scene.line,c.scene.r[branch?'b':'a']);
+  assert(c.LeafQuestLog.snapshot().tracked.includes(finalId));
+  c.act('exit');assert(!s.paused);
+  reload();walk(map().width/2);c.talk();assert.equal(c.scene.page,0);
+  c.act('next');c.act('next');c.act('next');c.act(2);c.act(2);c.act('next');
+  assert.equal(c.scene.page,3);assert.equal(c.scene.mask,4);
+  c.act('exit');reload();walk(map().width/2);c.talk();
+  assert.equal(c.scene.page,3);assert.equal(c.scene.mask,4);
+  c.act(1);c.act(0);c.act(3);c.act('next');assert.equal(c.scene.page,4);
+  for(let i=4;i<14;i++)c.act('next');
+  assert.equal(c.scene.art,'end');assert.equal(c.p.coins,initial);
+  const stale=c.act;c.activeCharacterSlot=2;stale('next');c.activeCharacterSlot=1;
+  assert(!s.paused);assert(!c.p.story.history[finalId]);assert.equal(c.p.coins,initial);
+  c.talk();assert.equal(c.scene.art,'end');const pay=c.act;
+  pay('next');pay('next');assert.equal(c.p.coins,initial+100);
+  assert.equal(c.p.story.finale30.destination,'royal_archive');assert(!s.paused);
+  reload();walk(map().width/2);c.talk();assert(c.scene.replay);
+  for(let i=0;i<=14;i++){if(i===3)for(let k=0;k<4;k++)c.act(k);c.act('next')}
+  assert(!s.paused);assert.equal(c.p.coins,initial+100);
+  assert(c.LeafQuestLog.snapshot().completedIds.includes(finalId));
+  assert(!c.LeafQuestLog.snapshot().tracked.includes(finalId));
   checkSave(3);assert.equal(c.p.level,30);assert.equal(c.p.xp,extra);assert.equal(Number(!!extra),branch);
   assert.equal(visited.size,28);assert.equal(kills,824);assert.equal(bosses,4);assert.equal(coins,890+branch);
   assert.equal(api().log().filter(q=>q.claimed).length,104);

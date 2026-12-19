@@ -236,6 +236,7 @@ const StoryTrial=(()=>{
     if(!last)return page(i+1);
     dismiss();
     if(chapter.finish(slot,q.id,choice)){
+     if(field&&q.target==='leon'&&q.level===30&&window.LeafFinale?.open())return;
      const intro=field&&p.map===window.LeafRoads?.firstTown?.()&&q.level===10&&q.reward.potions;
      msg(q.title+(intro?' · 경험치 +'+q.reward.xp+' · 물약 '+intro+'개':' · 대화 완료'));
     }

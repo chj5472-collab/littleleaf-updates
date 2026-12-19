@@ -22,8 +22,9 @@ window.LeafRoads=(()=>{
   const api=LeafJobChapters.active();
   if(!api)return;
   const state=p.story?.[api.key],training=p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
-  if(cached?.p===p&&cached.api===api&&cached.state===state&&cached.level===p.level&&cached.training===training&&cached.q)return cached.q;
-  const q=api.current();cached={api,p,state,training,level:p.level,q};return q;
+  const finale=p.story?.history?.['main:leaf-veins'];
+  if(cached?.p===p&&cached.finale===finale&&cached.api===api&&cached.state===state&&cached.level===p.level&&cached.training===training&&cached.q)return cached.q;
+  const q=api.current()||window.LeafFinale?.objective(api);cached={api,p,state,training,level:p.level,q,finale};return q;
  }
  // Keep the active volume and its return trip. Never decode source PNGs here.
  function sheet(j,kind){
@@ -621,6 +622,7 @@ window.LeafRoads=(()=>{
   if(atSmith()&&window.LeafFirstWorkshop)return window.LeafFirstWorkshop.open(smithX);
   if(current().spring&&LeafSprings.interact())return;
   const q=objective();
+  if((q?.id==='main:leaf-veins'||!q&&window.LeafFinale?.replayHere())&&current().journey.i===0&&close(actorX(),150)&&window.LeafFinale?.open())return true;
   if(!q||q.map!==current().storyId)return msg('빛나는 길표지를 따라 이동하세요.');
   if(!ground())return msg('바닥에 내려와 대화하세요.');
   if(!ready()&&q.kind==='inspect'){
@@ -697,6 +699,7 @@ window.LeafRoads=(()=>{
   if(current().journey.i===0)dot(smithX,'#ffc372');
   if(current().spring)dot(current().spring.x,'#61ecac');
   const q=objective();
+  if(!q&&window.LeafFinale?.replayHere())dot(actorX(),'#abbcec');
   if(q?.map!==current().storyId)return;
   if(q.kind==='talk')dot(actorX(),'#ffcd59');
   if(q.kind==='inspect')for(let n=1;n<=q.total;n++){
@@ -1511,6 +1514,10 @@ window.LeafRoads=(()=>{
    if(map.spring){
     Windhaven.foreground(g,map.storyId,cam,W,t);LeafSprings.draw(g);
     if(!close(map.spring.x))tag(g,map.spring.x,372,'생명의 샘','#a5fff4');
+   }
+   if(!q&&window.LeafFinale?.replayHere()){
+    StoryActors.sprite('레온',actorX(),p.x<actorX()?-1:1);
+    tag(g,actorX(),438,'레온 · 이야기 다시 보기  '+Story.control('talk'));
    }
    if(q?.map===map.storyId){
     if(q.kind==='talk'){

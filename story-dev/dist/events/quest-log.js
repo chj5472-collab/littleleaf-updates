@@ -85,6 +85,8 @@ window.LeafQuestLog=(()=>{
   if(storyFirst)quests.push(...expedition);
   if(job)quests.push(job);
   if(!storyFirst)quests.push(...expedition);
+  const ending=window.LeafFinale?.log(chapter);
+  if(ending)quests.push(ending);
   for(const d of definitions.values()){const row=extra(d,j,today);if(row)quests.push(row)}
   const live=quests.filter(q=>q.status!=='completed');
   const focus=live.find(q=>q.type==='main'||q===job||expedition.includes(q));

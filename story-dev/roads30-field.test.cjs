@@ -69,10 +69,12 @@ test('96 chapter variants use actual patched patrol, ledge limits, attack warnin
 test('weather is layered behind platforms, with lower opacity in boss rooms',()=>{
  const c=fixture();
  for(const [i,map] of c.MAPS.entries()){
-  c.p.map=i;let max=0;
-  const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{}),
-   set(o,k,v){if(k==='globalAlpha')max=Math.max(max,v);o[k]=v;return true}});
+  c.p.map=i;let max=0,depth=0,terrain=false;
+  // The cave has its own nested translation. The outer translation starts the terrain pass.
+  const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}}),
+   save(){depth++},restore(){depth--},translate(){if(depth===1)terrain=true}},{get:(o,k)=>o[k]??(()=>{}),
+   set(o,k,v){if(k==='globalAlpha'&&!terrain)max=Math.max(max,v);o[k]=v;return true}});
   map.leafField.draw(ctx,0,1280,55);
-  assert(max>0&&max<=(map.journey.i===6 ? .141 : .241));
+  assert(terrain&&max>0&&max<=(map.journey.i===6 ? .141 : .241));
  }
 });
