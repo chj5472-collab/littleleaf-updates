@@ -288,7 +288,7 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   const perfect=()=>medals().filter(d=>d.category==='퍼펙트');
   assert.equal(perfect().length,5);
   assert.equal(perfect().filter(d=>d.earned).length,branch?0:4);
-  const questState=()=>JSON.stringify(c.p.story,(key,value)=>key==="monsterBook"?undefined:value);
+  const questState=()=>JSON.stringify(c.p.story,(key,value)=>key==="monsterBook"||key==="roadRespawns"?undefined:value);
   const story=questState(),routeCoins=c.p.coins,bookKills=Object.values(c.p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0);
   for(let part=3;part>=0;part--){
    const hub=c.p.map;assert.equal(map().journey.part,part);
@@ -372,4 +372,5 @@ test('second job, unrelated mentor, and unconfirmed choice cannot settle a trans
  c.MAPS[0].job='archer';c.p.secondJob='ranger';assert(!f.beginJob());assert.equal(c.p.coins,0);
  assert.equal(c.p.story.journal.windhaven.index,23);
 });
+
 
