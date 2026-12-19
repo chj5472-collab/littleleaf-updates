@@ -205,9 +205,10 @@ const Story=(()=>{
  }
  function restore(){
   if(!get())return;
+  const migrated=window.LeafRoads?.migrateLegacy?.();
   window.LeafChapter?.restore();
   if(get().chapter){
-   if(typeof LeafRoads!=='undefined')LeafRoads.restore();
+   if(typeof LeafRoads!=='undefined')LeafRoads.restore(migrated);
    if(ids[get().place]!=null&&!p.job)p.map=ids[get().place];
    return;
   }
@@ -1271,3 +1272,4 @@ const StoryPrologue=(()=>{
  }
  return {connect,begin,arrive,tick,enter,outside,doorX:()=>outside()?site.door.x:Story.portalX()};
 })();
+
