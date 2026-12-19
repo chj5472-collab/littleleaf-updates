@@ -327,19 +327,20 @@ window.LeafRoads=(()=>{
  // Per-channel debounce keeps simultaneous area damage from stacking audio peaks.
  const lastCue=new Map();
  function cue(m,type){
-  if(typeof leafSound==='undefined'||m.x<cam-100||m.x>cam+W+100)return;
+  if(typeof leafSound==='undefined'||!m.roadBoss&&(m.x<cam-100||m.x>cam+W+100))return;
   const bus=leafSound.storyBus?.();
   if(!bus?.out)return;
   const {ac,out}=bus,now=ac.currentTime;
   if(now-(lastCue.get(type)??-1)<.075)return;
   lastCue.set(type,now);
   const j=current().journey,pitch=(1+j.style*.11+j.part*.04+m.species*.072)*(m.roadBoss ? .52 : 1);
+  const accent=m.duel&&type>=4?[1,1.25,1.5][m.duel.slot]:1;
   const [start,end,duration]=[[190,45,.15],[380,78,.09],[310,34,.35],[80,360,.7],[150,640,.58],[120,24,.32]][type];
   for(const ratio of [1,1.51]){
    const o=ac.createOscillator(),v=ac.createGain();
    o.type=ratio===1?'triangle':'sine';
-   o.frequency.setValueAtTime(start*pitch*ratio,now);
-   o.frequency.exponentialRampToValueAtTime(end*pitch*ratio,now+duration);
+   o.frequency.setValueAtTime(start*pitch*ratio*accent,now);
+   o.frequency.exponentialRampToValueAtTime(end*pitch*ratio*accent,now+duration);
    v.gain.setValueAtTime(.0001,now);v.gain.linearRampToValueAtTime((m.roadBoss ? .094 : .046)/ratio,now+.009);
    v.gain.exponentialRampToValueAtTime(.0001,now+duration);
    o.connect(v);v.connect(out);o.start(now);o.stop(now+duration+.01);
@@ -448,7 +449,277 @@ window.LeafRoads=(()=>{
   save();hud();
   if(target&&count()===q.total)msg('목표 달성 · '+Story.control('talk')+' 키로 대화하세요.');
  }
+ // Times are in simulation seconds. All positions are world coordinates.
+ // A cast owns its locked targets, so death, travel and rematches cannot leak hazards.
+ const bossColors=[
+  '#ffc368','#ff8459','#9eeaff','#ffe9a0','#67fbe8','#cd9fff','#ffcde1','#bafaff',
+  '#d4ff93','#6cdffa','#fff4d1','#b4acff','#ffbc74','#69faff','#ff704a','#ffda8f'
+ ];
+ // Each entry contains a title, an actionable cue, and a score of timed hit regions.
+ const techniques=[
+  // 그라모르
+  [
+   ['광맥 연쇄','균열을 따라 두 번 점프',({line})=>{line(1,[-2,-1,0,1,2],148,.15,84);line(2.4,[2,1,0,-1,-2],148,.15,84)}],
+   ['종유석 낙하','표식이 멈추면 옆으로',({mark})=>{mark(1.2,90);mark(2.45,108)}],
+   ['암반 융기','두 바위 사이로',({gate,shock})=>{gate(1.35,158,112);shock(2.35,0,490)}]
+  ],
+  // 아르덴
+  [
+   ['성문 압착','중앙에 머물기',({gate})=>{gate(1,0,235);gate(1.65,0,105)}],
+   ['사슬 견인','되돌아오는 사슬 점프',({wave})=>{wave(.95,1,-360,360);wave(2.08,1,360,-360)}],
+   ['철창 교대','열리는 쪽으로 이동',({gate})=>{gate(1.4,130,126);gate(2.85,-130,126)}]
+  ],
+  // 베른
+  [
+   ['동결 영장','발자국에서 벗어나기',({mark})=>{mark(1,65);mark(1.78,65);mark(2.56,65)}],
+   ['서리 심문','땅에 있다가 점프',({sky,shock})=>{sky(1);sky(1.46);shock(2.14,0,2200)}],
+   ['빙결 철책','기둥 사이로 한 칸씩',({comb})=>{comb(1.2,0,300,74);comb(2.45,150,300,74);comb(3.7,0,300,74)}]
+  ],
+  // 볼트
+  [
+   ['방패 돌격','방패가 닿기 전에 점프',({wave})=>wave(.96,1.5,-500,630,65)],
+   ['창벽 전진','빈틈을 따라 걷기',({gate})=>{gate(1.1,-110,108);gate(1.95,32,108);gate(2.8,174,108)}],
+   ['성루 포위','협공을 넘고 중앙 이탈',({wave,pillar})=>{wave(.96,1.32,-480,480);wave(.96,1.32,480,-480);pillar(2.86,0,132)}]
+  ],
+  // 네레
+  [
+   ['기억의 물거울','처음 선 자리 피하기',({pillar})=>{pillar(1.12,0,104);pillar(1.95,0,104)}],
+   ['역류','양쪽 물결을 한 번에 점프',({wave})=>{wave(1,1.35,-400,400);wave(1,1.35,400,-400)}],
+   ['수면 뒤집기','점프 후 착지 유지',({shock,sky})=>{shock(1,0,2200);sky(2.06);sky(2.43)}]
+  ],
+  // 베스퍼
+  [
+   ['먹물 마침표','번지는 먹물 밖으로',({pillar})=>{pillar(1,0,54);pillar(1.45,0,132);pillar(1.9,0,212)}],
+   ['행간 삭제','글줄 사이에 서기',({comb})=>{comb(1.25,0,346,102);comb(2.62,173,346,102)}],
+   ['되쓰기','첫 낙인 위치를 기억하기',({pillar,mark})=>{pillar(1.15,0,82);mark(2.35,92);pillar(3.55,0,134)}]
+  ],
+  // 모르
+  [
+   ['책등 봉합','바늘이 닫히면 점프',({shock})=>{for(let k=0;k<4;k++)for(const d of [-1,1])shock(1+k*.2,d*(460-140*k),82)}],
+   ['천공의 열','한 칸씩 옆으로',({comb})=>{for(let k=0;k<4;k++)comb(1.1+k*.84,100*k,300,76)}],
+   ['절단선','세로선 피한 뒤 점프',({comb,wave})=>{comb(1.1,0,400,95);wave(1.82,1.35,540,-540,58)}]
+  ],
+  // 아리아
+  [
+   ['들숨과 날숨','착지 후 두 번째 박에 점프',({sky,shock})=>{sky(.98);shock(1.74,0,2200);sky(2.7)}],
+   ['불협화음','짧게 두 번 점프',({shock})=>{for(const t of [1,1.25,2.35,2.6])shock(t,0,2200)}],
+   ['마지막 합창','빛나는 틈에서 점프',({gate,shock})=>{gate(1.32,142,108);gate(2.22,142,108);shock(2.22,0,2200)}]
+  ],
+  // 엘룬
+  [
+   ['가지 뻗기','양옆으로 번지는 뿔 넘기',({shock})=>{shock(1,0,90);for(let k=1;k<=4;k++)for(const d of [-1,1])shock(1+k*.19,d*k*155,82)}],
+   ['흰뿔 도약','착지 지점을 벗어나기',({mark,shock})=>{mark(1.28,115);shock(2.12,-265,175);shock(2.12,265,175)}],
+   ['숲의 품','가운데 피신 후 옆으로',({gate,pillar})=>{gate(1,0,128);pillar(2.36,0,155)}]
+  ],
+  // 가락
+  [
+   ['투망','그물 표식에서 이동',({mark})=>mark(1.55,142)],
+   ['수몰 새장','우리 안에서 물결 점프',({gate,wave})=>{gate(1,0,160);gate(1.85,0,160);wave(1.15,1.4,-420,420)}],
+   ['날갯짓 금지','낮게 걸어 빈 칸으로',({sky,comb})=>{sky(1);comb(1.5,0,360,92);sky(1.5);comb(2.8,180,360,92);sky(2.8)}]
+  ],
+  // 라크
+  [
+   ['소금비','떨어지는 결정 사이로',({pillar})=>{for(let k=-3;k<=3;k++)pillar(1.05+(k+3)*.16,k*170,54)}],
+   ['낙찰 표식','큰 표식 다음 작은 표식',({mark})=>{mark(1.4,126);mark(2.22,54);mark(3.04,54)}],
+   ['유리 폭풍','깃털을 넘고 발밑 피하기',({wave,mark})=>{wave(1,1.2,450,-450);mark(2.86,100);wave(3.45,1.2,-450,450)}]
+  ],
+  // 칼루
+  [
+   ['함포 일제사격','먼저 터진 쪽으로',({pillar})=>{pillar(1.18,0,120);for(const d of [-1,1])pillar(2.18,d*245,126)}],
+   ['달빛 조준','조준선 고정 후 이동',({mark,sky})=>{mark(1.55,114);sky(1.55);mark(2.96,114);sky(2.96)}],
+   ['검은 돛 횡단','낮은 파도 두 번 넘기',({wave,sky})=>{wave(.94,1.1,-470,470);sky(2.18);wave(2.38,1.1,470,-470)}]
+  ],
+  // 무간
+  [
+   ['메아리 쌍권','두 박자에 맞춰 점프',({shock})=>{shock(1,0,315);shock(2.16,0,500)}],
+   ['잔상 돌파','첫 주먹 넘고 표식 이탈',({wave,mark})=>{wave(.98,1,-400,400);mark(2.75,88)}],
+   ['무간 삼단','낮게 • 점프 • 옆으로',({sky,shock,mark})=>{sky(1);shock(1.86,0,2200);mark(3.18,98)}]
+  ],
+  // 해진
+  [
+   ['밀려오는 장단','같은 방향 두 파도 점프',({wave})=>{wave(.94,1.28,-420,420);wave(2.22,1.28,-420,420)}],
+   ['역박','느린 박 뒤 빠른 두 박 점프',({shock})=>{for(const t of [1,2.54,2.8])shock(t,0,2200)}],
+   ['썰물의 틈','틈을 따라 이동 후 점프',({gate,shock})=>{gate(1.24,-134,122);gate(2.52,76,115);shock(3.32,0,2200)}]
+  ],
+  // 강철
+  [
+   ['연소 난타','같은 방향으로 계속 이동',({mark})=>{for(let k=0;k<5;k++)mark(1+k*.55,62)}],
+   ['화로 폭주','불기둥 두 개 사이에서 점프',({pillar,shock})=>{for(const d of [-1,1])pillar(1.2,d*238,128);shock(1.2,0,2200);shock(2.38,0,2200)}],
+   ['결승의 일격','바깥쪽에서 안쪽으로',({pillar,gate})=>{pillar(1.45,0,184);gate(2.92,0,82)}]
+  ],
+  // 태산
+  [
+   ['산을 가르는 손','손날을 피해 두 번 방향 전환',({gate})=>{gate(1.38,-145,105);gate(2.72,130,105);gate(4.06,-145,105)}],
+   ['천지 반전','점프 • 착지 • 점프',({shock,sky})=>{shock(1,0,2200);sky(2.04);shock(2.86,0,2200)}],
+   ['대지의 심장','양손을 넘고 낙인 피한 뒤 점프',({wave,mark,shock})=>{for(const d of [-1,1])wave(.96,1.28,d*465,-d*465);mark(3,116);shock(4.15,0,2200)}]
+  ]
+ ];
+ // Different eight-cast cycles keep each enraged boss readable on rematches.
+ const enrageOrders=['20101020', '20102010', '20102121', '20120201', '20121021', '20201021', '20202121', '20210201', '20212101', '21010201', '21012021', '21020120', '21021010', '21021210', '21201201', '21202101'];
+ function prepareCast(m,j,last){
+  const id=j.style*4+j.part,late=!!last?.late||m.hp<=m.maxHP*.5;
+  // Enter phase two only between casts. Never retarget a visible warning.
+  const turn=last&&last.late===late?last.turn+1:last?.slot===2?1:0;
+  const order=late?enrageOrders[id]:"012";
+  const slot=Number(order[turn%order.length]);
+  const [title,hint,write]=techniques[id][slot];
+  const cast={id,slot,title,hint,late,turn,t:0,end:0,events:[]};
+  const width=current().width,x=p.x,dir=x<width/2?1:-1;
+  function add(at,center,r,kind,travel=0,duration=0,track=false){
+   const lead=track?Math.min(at,1.35):Math.min(at,1.05);
+   cast.events.push({at,center,r,kind,travel,duration,lead,lock:track?at-.76:0});
+   cast.end=Math.max(cast.end,at+duration);
+  }
+  const shock=(t,dx,r)=>add(t,x+dir*dx,r,'ground');
+  const pillar=(t,dx,r)=>add(t,x+dir*dx,r,'column');
+  const gate=(t,dx,r)=>{
+   const safe=Math.min(width-145,Math.max(145,Math.min(width-185,Math.max(185,x))+dir*dx));
+   add(t,safe,r,'gap');
+  };
+  const comb=(t,dx,step,r)=>{
+   for(let at=(x+dir*dx)%step;at<=width+r;at+=step)add(t,at,r,'column');
+  };
+  const line=(t,steps,step,delay,r)=>steps.forEach((n,k)=>shock(t+k*delay,n*step,r));
+  const wave=(at,d,a,b,r=42)=>add(at,x+dir*a,r,'wave',dir*(b-a),d);
+  write({shock,pillar,gate,comb,line,wave,sky:t=>add(t,width/2,width,'sky'),mark:(t,r)=>add(t,x,r,'column',0,0,true)});
+  cast.events.sort((a,b)=>a.at-b.at);
+  cast.end+=(late ? .82 : 1.32)-j.part*.07;
+  return cast;
+ }
+ function advanceCast(m,dt,j){
+  const c=m.duel,prev=c.t;
+  c.t+=dt;
+  let hit=false;
+  for(const e of c.events){
+   if(c.t<e.at-e.lead||prev>=e.at+e.duration)continue;
+   if(prev<e.lock)e.center=p.x;
+   if(!e.warned){e.warned=true;cue(m,4)}
+   if(c.t<e.at)continue;
+   if(!e.fired){e.fired=true;cue(m,5)}
+   if(e.spent||immune>0)continue;
+   const altitude=GROUND-p.y;
+   if(e.kind==='sky'?altitude<56:(e.kind==='ground'||e.kind==='wave')&&altitude>=56)continue;
+   // Sweep the moving front over this frame, including its final partial step.
+   const a=e.center+(e.duration?e.travel*Math.max(0,(prev-e.at)/e.duration):0);
+   const b=e.center+(e.duration?e.travel*Math.min(1,(c.t-e.at)/e.duration):0);
+   const inside=p.x>Math.min(a,b)-e.r&&p.x<Math.max(a,b)+e.r;
+   if(e.kind==='gap'?!inside:inside){e.spent=true;hit=true}
+  }
+  if(c.t>=.2)m.last=null;
+  if(c.t>=c.end)m.duel=prepareCast(m,j,c);
+  return hit;
+ }
+ function drawSeal(g,m){
+  const c=m.duel,next=c.events.find(e=>c.t<e.at);
+  if(!next)return;
+  const charge=Math.max(0,1-(next.at-c.t)/next.lead);
+  const n=4+c.id%4,rad=124-42*charge;
+  g.save();g.translate(m.x,m.y-72);
+  g.rotate(c.t*(c.late?-1.6:1)*(1+c.slot*.4));
+  g.strokeStyle=bossColors[c.id];g.fillStyle=g.strokeStyle;
+  g.lineWidth=c.late?4:2;g.globalAlpha=.4+.55*charge;
+  g.beginPath();g.arc(0,0,rad,-Math.PI/2,charge*Math.PI*2-Math.PI/2);g.stroke();
+  for(let i=0;i<n;i++){
+   g.rotate(2*Math.PI/n);
+   g.save();g.translate(0,-rad);
+   if(c.id<4){
+    g.fillRect(-4,-18,8,27);g.fillRect(-11,-1,22,4);
+   }else if(c.id<8){
+    g.rotate(c.t*3);g.strokeRect(-9,-9,18,18);g.fillRect(-3,-3,6,6);
+   }else if(c.id<12){
+    for(let k=-2;k<=2;k++)g.fillRect(k*4,Math.abs(k)*6-15,4,14);
+   }else{
+    g.beginPath();g.arc(0,0,8+charge*6,0,Math.PI*2);g.stroke();g.fillRect(-4,-4,8,8);
+   }
+   g.restore();
+  }
+  g.restore();
+ }
+ function drawCast(g,c){
+  const hue=bossColors[c.id],world=current().width;
+  g.save();
+  const t=c.t;
+  // Draw later beats first so that the nearest deadline stays legible.
+  for(let i=c.events.length-1;i>=0;i--){
+   const e=c.events[i],u=t-e.at,after=u-e.duration;
+   if(u < -e.lead||after>.2)continue;
+   const active=u>=0,lock=t<e.lock;
+   const progress=Math.max(0,Math.min(1,1+u/e.lead));
+   const x=e.center+(e.duration?e.travel*Math.min(1,Math.max(0,u/e.duration)):0);
+   const sky=e.kind==='sky',low=e.kind==='ground'||e.kind==='wave';
+   const y=sky?GROUND-56:GROUND,top=low?GROUND-56:0;
+   const ink=active?hue:lock?'#ffbe49':'#ff564f';
+   const fade=1-Math.max(0,after)*5;
+   function danger(left,right){
+    const l=Math.max(0,cam,left),r=Math.min(cam+W,world,right);
+    if(l>=r)return;
+    g.fillStyle=ink;g.globalAlpha=fade*(active ? .45 : .08+.12*progress);
+    g.fillRect(l,top,r-l,y-top);
+    g.globalAlpha=fade;g.fillRect(l,y-6,r-l,6);
+    if(sky||low)g.fillRect(l,sky?y-10:top,r-l,2);
+    if(!low&&!sky)for(const edge of [left,right])if(edge>=l&&edge<=r)g.fillRect(edge-1,top,2,y-top);
+    // A shrinking white bar and chevrons show time and the direction of travel.
+    const middle=(l+r)/2;
+    g.fillStyle='#fff8da';g.fillRect(middle-(r-l)*(1-progress)/2,y-10,(r-l)*(1-progress),3);
+    for(let k=l+14;k<r-6;k+=40){
+     g.fillRect(k-5,y-21,12,3);g.fillRect(k-2,y-18,6,3);
+    }
+    if(!active)return;
+    g.fillStyle=hue;
+    for(let k=l+8;k<r;k+=26){
+     const h=Math.min(y-top,23+Math.abs(Math.sin(k*.079+c.id))*104);
+     g.save();g.translate(k,y-6);
+
+     if(c.id<4){
+      g.fillRect(-7,-h,14,h);g.fillRect(-4,-h-6,8,6);
+     }else if(c.id<8){
+      g.translate(0,-h*.65);g.rotate(Math.PI*.25+t*4);
+      g.strokeStyle=hue;g.lineWidth=3;g.strokeRect(-11,-11,22,22);g.fillRect(-4,-4,8,8);
+     }else if(c.id<12){
+      g.rotate(.15);g.fillRect(-2,-h,4,h);g.fillRect(-5,-h,10,12);
+     }else{
+      g.fillRect(-8,-h*.68,16,h*.68);g.fillRect(-4,-h,8,h*.4);
+      g.fillStyle='#fff9bc';g.fillRect(-2,-h*.42,4,h*.42);g.fillStyle=hue;
+     }
+     g.restore();
+    }
+   }
+   if(e.kind==='gap'){
+    danger(0,x-e.r);danger(x+e.r,world);
+    g.globalAlpha=.92*fade;g.fillStyle='#79ffd7';g.fillRect(x-e.r,GROUND-6,e.r*2,6);
+    tag(g,x,GROUND-82,'통로','#79ffd7');
+   }else danger(x-e.r,x+e.r);
+   if(e.kind==='wave'&&!active){
+    const dir=Math.sign(e.travel);
+    g.globalAlpha=.8;g.fillStyle=hue;
+    for(let d=10;d<Math.abs(e.travel);d+=52){
+     const pos=x+dir*d;
+     if(pos<cam||pos>cam+W)continue;
+     for(let k=-2;k<=2;k++)g.fillRect(pos-Math.abs(k)*dir*4,GROUND-39+k*4,5,4);
+    }
+   }
+   if(!active&&e.kind==='column'&&x>=cam-24&&x<cam+W+24){
+    g.globalAlpha=1;g.strokeStyle=ink;g.lineWidth=3;
+    g.beginPath();g.arc(x,GROUND-128,17,0,Math.PI*2*progress);g.stroke();
+    g.fillStyle=ink;g.fillRect(x-8,GROUND-130,16,4);g.fillRect(x-2,GROUND-136,4,16);
+    if(lock)tag(g,x,GROUND-164,'추적 중','#ffcd69');
+   }
+  }
+  g.globalAlpha=1;
+  if(t<=c.end-(c.late ? .82 : 1.32)+.46){
+   const next=c.events.find(e=>t<=e.at+e.duration);
+   tag(g,cam+W/2,174,(c.late?'◆ 2단계  ':'')+c.title+'  ·  '+c.hint,hue);
+   if(next){
+    const f=Math.max(0,Math.min(1,(next.at-t)/next.lead));
+    g.fillStyle='#151029';g.fillRect(cam+W/2-122,190,244,7);
+    g.fillStyle=hue;g.fillRect(cam+W/2-120,192,240*(1-f),3);
+   }
+  }
+  g.restore();
+ }
  function strike(m,dt){
+  if(!m.alive||Story.paused||window.leafLoading||typeof menuOpen!=='undefined'&&menuOpen)return false;
+  if(m.duel)return advanceCast(m,dt,current().journey);
   m.pulse-=dt;
   if(m.pulse<.95&&!m.zones){
    const {part,style}=current().journey,center=p.x;
@@ -458,7 +729,8 @@ window.LeafRoads=(()=>{
   }
   if(m.pulse>0)return false;
   const hit=immune<=0&&Math.abs(p.y-GROUND)<56&&m.zones.some(x=>Math.abs(x-p.x)<m.radius);
-  cue(m,5);m.last=m.zones;m.zones=null;m.pulse=3.4-current().journey.part*.24;return hit;
+  cue(m,5);m.last=m.zones;m.zones=null;
+  m.duel=prepareCast(m,current().journey);return hit;
  }
  // Each sheet is a pair of panoramas. The camera pans inside one panel, without tiling its landmarks.
  const palette=[
@@ -541,6 +813,7 @@ window.LeafRoads=(()=>{
   if(!m.alive)g.globalAlpha=Math.max(0,Math.min(1,m.death/.36));
   g.fillStyle='#10091c77';g.beginPath();g.ellipse(m.x,m.y,boss?59:29,6,0,Math.PI*2);g.fill();
   if(boss){
+   if(m.duel&&m.alive)drawSeal(g,m);
    g.save();g.strokeStyle=palette[map.journey.style][3];g.lineWidth=3;g.translate(m.x,m.y-70);g.rotate(t*.48);
    for(let k=0;k<8;k++){g.rotate(Math.PI/4);g.strokeRect(-5,-96,10,15)}g.restore();
   }
@@ -635,7 +908,8 @@ window.LeafRoads=(()=>{
     const v=j.style*4+j.part;
     if(m.age<1.25)tag(g,cam+W/2,174,'◆  '+m.name+'  ◆',a[4]);
     if(m.zones)tag(g,cam+W/2,174,powers[v]+'  ·  점프',a[4]);
-    const hit=m.pulse>3.2-j.part*.24;
+    if(m.duel)drawCast(g,m.duel);
+    const hit=m.last&&m.duel&&m.duel.t<.2;
     for(const x of (m.zones||(hit&&m.last)||[])){
      g.fillStyle=hit?'#ffdc83bc':'#ff462979';g.fillRect(x-m.radius,hit?518:560,2*m.radius,hit?56:14);
      if(m.zones){
@@ -647,7 +921,7 @@ window.LeafRoads=(()=>{
       }
      }
      if(hit){
-      const life=(3.4-j.part*.24-m.pulse)*5;
+      const life=m.duel.t*5;
       for(let k=0;k<7;k++){
        const h=(1-life)*(65+((v+3)*(k+5)*17)%122);
        const dx=(k-3)*m.radius*.26;
