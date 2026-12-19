@@ -74,6 +74,144 @@ window.LeafRoads=(()=>{
   '01010101','01222100','12100121','01232101',
   '11111111','00121100','12211221','12333210'
  ];
+ // The six letters in each row follow the chapter's enemy order.
+ // D rush, J leap, R ranged, H hunt, F flee, G guard. Lowercase waits for damage.
+ const behavior={
+  stonewind:'DhRjfG',ashgate:'DrGhHD',frostkeep:'HDgrfR',dawnwall:'DjRgDH',
+  stillwater:'frJHRr',wordfall:'fRjDhR',unbound:'RjgFfH',vowelspring:'fjRhDg',
+  pinewatch:'JgDRrH',reedveil:'fHRJrD',saltflight:'hRDgfJ',nightpine:'gRDfrH',
+  emberstep:'jgRDHr',tidebreak:'HJRdgr',cinderpit:'fRDJrh',openhand:'JgHRrD'
+ };
+ function ladders(map){
+  const ledges=map.platforms;
+  if(!ledges.length)return;
+  // Reach local high points from the ground, one ladder per continuous summit.
+  const climbs=[];
+  for(let k=0;k<ledges.length;k++){
+   const b=ledges[k],prev=ledges[k-1],next=ledges[k+1];
+   if(prev&&b.x-prev.x-prev.w<90&&prev.y<=b.y)continue;
+   if(next&&next.x-b.x-b.w<90&&next.y<b.y)continue;
+   const x=Math.round((k+map.journey.style)%2?b.x+74:b.x+b.w-74);
+   climbs.push({id:map.storyId+'-ladder-'+k,type:'ladder',x,top:b.y,bottom:574});
+  }
+  if(climbs.length)map.traversal={climbs,movers:[]};
+ }
+ // Short leash and a single outstanding shot per monster. No independent timers.
+ function patrol(m,dt){
+  const j=current().journey,code=behavior[j.key][m.species],kind=code.toUpperCase();
+  const ai=m.brain??={kind,passive:code!==kind,cool:.58+.12*(m.lane%4),alert:0};
+  const dx=p.x-m.x,d=Math.abs(dx),dir=Math.sign(dx)||1;
+  const near=Math.abs(p.y-m.base)<72&&d<((kind==='R'?380:250)+j.part*15);
+  const pace=1+.04*j.part+.025*m.species;
+  if(near&&(!ai.passive||m.hp<m.maxHP))ai.alert=2.2;
+  else ai.alert=Math.max(0,ai.alert-dt);
+  ai.cool=Math.max(0,ai.cool-dt);
+  const walk=(target,speed)=>{m.x+=Math.max(-speed*dt,Math.min(speed*dt,target-m.x))};
+  const leash=m.base===574?295:186;
+  const limit=x=>Math.min(m.home+leash,Math.max(m.home-leash,x));
+  if(ai.wind>0){
+   ai.wind=Math.max(0,ai.wind-dt);m.facing=ai.dir;
+   if(ai.wind>0)return;
+   ai.cool=(kind==='R'?3.4:2.5)/pace;
+   cue(m,0);
+   if(kind==='R'){
+    ai.bolt={x:m.x,y:m.base-36,v:ai.dir*258*pace,life:1.55};
+   }else{
+    ai.duration=kind==='J' ? .64 : .39;ai.run=ai.duration;
+   }
+   return;
+  }
+  if(ai.run>0){
+   const delta=Math.min(dt,ai.run);
+   ai.run-=delta;
+   m.x=limit(m.x+ai.dir*(kind==='D'?445:255)*pace*delta);
+   if(kind==='J'){
+    const u=ai.run/ai.duration;
+    m.y=m.base-4*u*(1-u)*(78+j.part*5);
+   }
+   return;
+  }
+  if(!ai.alert||Math.abs(p.y-m.base)>125){
+   walk(m.home+Math.sin((m.age||0)*.85+(m.seed||0))*45,40*pace);
+   return;
+  }
+  m.facing=dir;
+  if(kind==='F'){
+   if(d<145)walk(limit(m.x-dir*110),129*pace);
+   return;
+  }
+  if(kind==='R'&&d<80){walk(limit(m.x-dir*70),68);return}
+  if(!ai.cool&&near&&d>48&&((kind==='R'&&!ai.bolt)||((kind==='J'||kind==='D')&&d<220))){
+   ai.wind=kind==='R' ? .72 : kind==='J' ? .46 : .56;ai.dir=dir;return;
+  }
+  if(kind==='R'&&d<300)return;
+  const target=kind==='G'?m.home+Math.max(-85,Math.min(85,p.x-m.home)):p.x;
+  walk(limit(target),(kind==='H'?114:kind==='G'?62:76)*pace);
+ }
+ function boltHit(m,dt){
+  const ai=m.brain,b=ai?.bolt;
+  if(!b||!m.alive)return false;
+  const old=b.x;
+  b.x+=b.v*Math.min(b.life,dt);b.life-=dt;
+  const crossed=p.x>=Math.min(old,b.x)-18&&p.x<=Math.max(old,b.x)+18;
+  const hit=crossed&&Math.abs(p.y-35-b.y)<34;
+  if(hit||b.life<=0||b.x<0||b.x>current().width)ai.bolt=null;
+  return hit&&immune<=0;
+ }
+ function intent(g,m,color){
+  const a=m.brain;
+  if(!a||!m.alive)return;
+  if(a.wind>0&&m.x>cam-90&&m.x<cam+W+90){
+   const x=m.x,y=m.base-42;
+   g.save();g.translate(x,y);g.scale(a.dir,1);
+   g.fillStyle='#ffce73';
+   for(let k=0;k<3;k++){
+    const h=a.kind==='J'?-(k+1)*14:0;
+    for(let l=-2;l<=2;l++)g.fillRect(43+k*13-Math.abs(l)*3,h+l*3,4,3);
+   }
+   if(a.kind==='R'){g.fillStyle=color;g.fillRect(35,-5,10,10)}
+   g.restore();
+  }
+  const b=a.bolt;
+  if(!b||b.x<cam-40||b.x>cam+W+40)return;
+  g.save();g.translate(b.x,b.y);g.scale(Math.sign(b.v),1);
+  g.fillStyle=color+'77';g.fillRect(-28,-3,22,6);
+  g.fillStyle='#331e34';g.fillRect(-9,-8,17,16);
+  g.fillStyle=color;g.fillRect(-7,-6,13,12);
+  g.fillStyle='#fff8d3';g.fillRect(-2,-3,6,6);g.restore();
+ }
+ const climates=[
+  ['dust','ash','snow','leaf'],['mist','stars','dust','stars'],
+  ['leaf','mist','rain','stars'],['ash','rain','ash','leaf']
+ ];
+ function air(g,j,w,view,t){
+  const type=climates[j.style][j.part],boss=j.i===6;
+  const count=boss?5:type==='rain'?18:type==='mist'?4:12;
+  const color={leaf:'#ffe096',ash:'#ffa966',dust:'#ffeab8',stars:'#c1ffe5',snow:'#e3f5ff',rain:'#c6eaff',mist:'#c3edf0'}[type];
+  const rise={leaf:15,ash:-21,dust:-6,stars:-4,snow:23,rain:122,mist:0}[type];
+  const wrap=(x,n)=>(x%n+n)%n;
+  g.save();g.fillStyle=color;
+  for(let i=0;i<count;i++){
+   const phase=i*2.4+j.i+t*.75;
+   const x=Math.round(wrap(i*317+73*j.i+t*(type==='rain'?-14:9)-view*.13+Math.sin(phase)*11,w+100)-50);
+   const y=Math.round(60+wrap(i*109+j.part*63+t*rise+Math.cos(phase)*6,410));
+   g.globalAlpha=(boss ? .09 : .19)+.05*Math.sin(phase);
+   if(type==='mist'){
+    const haze=g.createLinearGradient(x-118,0,x+118,0);
+    haze.addColorStop(0,'#d3fafe00');haze.addColorStop(.5,'#d3fafe47');haze.addColorStop(1,'#d3fafe00');
+    g.fillStyle=haze;g.fillRect(x-118,y,236,9);g.fillRect(x-88,y+9,180,4);
+   }else if(type==='leaf'){
+    g.fillRect(x,y,5,2);g.fillRect(x+(Math.sin(phase)>0?2:-2),y+2,4,2);
+   }else if(type==='rain'){
+    g.fillRect(x,y,1,5);g.fillRect(x-1,y+5,1,4);
+   }else{
+    const size=type==='snow'?3:2;
+    if(type==='stars')g.fillRect(x-2,y-2,6,6);
+    g.fillRect(x,y,size,size);
+   }
+  }
+  g.restore();
+ }
  function district(book){
   const [scene,patterns]=districts[book.key],foes=Object.keys(book.plan.enemies);
   const fields=book.areas.slice(1,6).filter(id=>id!==book.areas[scene]);
@@ -144,6 +282,7 @@ window.LeafRoads=(()=>{
      const spring=map.spring={id:'spring_'+key,regionId:id,x:530,y:574,rangeX:100,rangeY:20,baseY:552,art:'roots',soundRangeX:740};
      Windhaven.data.springs[spring.id]=spring;
     }
+    if(hunt)ladders(map);
     ids.set(id,MAPS.push(map)-1);
    });
    if(!api.bind({index,near,locations}))throw Error('Unbound fields '+key);
@@ -234,6 +373,7 @@ window.LeafRoads=(()=>{
  }
  let wait=0;
  function enter(){
+  victory=null;
   cached=null;wait=0;cooldown.fill(0);
   if(p.x<240){p.x=288;p.dir=1}
  }
@@ -380,7 +520,21 @@ window.LeafRoads=(()=>{
  }
  function animate(m,dt){
   if(!m.alive){if(!m.faded)cue(m,2);m.faded=true;return}
-  if(m.roadBoss&&!m.age)cue(m,3);
+  if(m.roadBoss){
+   if(!m.age)cue(m,3);
+   const ratio=m.maxHP?m.hp/m.maxHP:1;
+   m.trailHP=Math.max(ratio,(m.trailHP??1)-dt*.52);
+   if(m.duel?.late&&!m.phaseShown){
+    m.phaseShown=true;m.phaseGlow=1;cue(m,3);
+   }
+   if(m.phaseGlow)m.phaseGlow=Math.max(0,m.phaseGlow-dt*.74);
+  }else if(m.brain&&(m.stun>0||m.hurt>0)){
+   const ai=m.brain;
+   if(ai.wind||ai.run){ai.wind=ai.run=0;ai.cool=.75}
+   if(ai.kind==='J'&&m.y<m.base)m.y=Math.min(m.base,m.y+dt*620);
+  }else if(m.brain?.kind==='J'&&!m.brain.run&&m.y<m.base){
+   m.y=Math.min(m.base,m.y+dt*620);
+  }
   m.age=(m.age||0)+dt;
   if(m.hurt>(m.oldHurt||0))cue(m,1);
   if(m.strikeEnd>(m.oldStrike||0))cue(m,0);
@@ -437,6 +591,7 @@ window.LeafRoads=(()=>{
   if(window.leafLoading||Story.paused||menuOpen||p.hp<=0)return;
   const map=current(),j=map.journey,book=books.get(j.key),q=objective();
   const local=q?.map===map.storyId,combat=local&&q.kind==='kill'&&count()<q.total;
+  if(victory&&(victory.map!==map||victory.owner!==p||victory.roster!==mobs||(victory.age+=dt)>=2))victory=null;
   const repeat=j.i===6&&rematch(book);
   const boss=j.i===6&&(combat&&q.total===1||repeat);
   // Quiet ground while a conversation, search or report is pending.
@@ -475,6 +630,7 @@ window.LeafRoads=(()=>{
   }else if(target){
    if(!api.record(activeCharacterSlot,q.id,{kind:'kill',mob:m}))return;
   }else if(!j.hunt||j.hunt.slots[m.lane]?.monsterId!==m.monsterId)return;
+  if(m.roadBoss)victory={owner:p,map:current(),roster:mobs,x:m.x,y:m.y,name:m.name,age:0};
   m.paid=true;cooldown[m.lane]=m.roadRematch?12:2.4;
   p.kills=(p.kills||0)+1;
   if(!m.roadRematch)gainXP(m.xp);
@@ -783,6 +939,7 @@ window.LeafRoads=(()=>{
   fog.addColorStop(0,'#13142b15');fog.addColorStop(.45,'#13142b03');
   fog.addColorStop(1,i===6?'#210e3180':'#1017315e');
   g.fillStyle=fog;g.fillRect(0,0,w,574);
+  air(g,map.journey,w,view,t);
   g.translate(-view,0);
   const rect=(x,y,b,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),b,h)};
   for(let y=574;y<720;y+=32){
@@ -799,17 +956,6 @@ window.LeafRoads=(()=>{
    for(const x of [b.x+15,b.x+b.w-35]){
     rect(x,b.y-3,20,27,a[1]);rect(x+4,b.y,12,18,a[3]);rect(x+7,b.y+4,6,6,a[0]);
    }
-  }
-  // Keep the landmarks and the interaction lane clear. Offset particles with camera travel.
-  const winter=style===0&&part===2,embers=style===3&&part===2;
-  const day=style===2&&part!==3;
-  const weather=winter?'#e8f9ff':embers?'#ff9749':day?'#ffe699':a[4];
-  for(let n=0;n<46;n++){
-   const y=(n*91+t*(winter?29:embers?-27:10)+Math.sin(t+n)*8+545)%545;
-   const px=((n*149+18*t-view*.22)%(w+40)+w+40)%(w+40);
-   const x=view+px-20,size=n%3+2;
-   rect(x,y,size,size,weather+'b3');
-   if(!winter&&n%4===0)rect(x-2,y+1,size+4,2,weather+'80');
   }
   g.restore();return true;
  }
@@ -878,6 +1024,61 @@ window.LeafRoads=(()=>{
   }
   g.restore();return true;
  }
+ // Keep the HUD in screen space, independent of skill camera translations.
+ let victory=null;
+ function bossBar(g){
+  const map=current(),j=map?.journey;
+  if(j?.i!==6)return;
+  const m=mobs.find(v=>v.roadBoss&&v.alive);
+  const clear=!m&&victory?.map===map&&victory.owner===p&&victory.roster===mobs? victory:null;
+  if(!m&&!clear)return;
+  const color=bossColors[j.style*4+j.part],cx=W/2;
+  g.save();g.textAlign='center';g.textBaseline='middle';
+  if(clear){
+   const t=clear.age;
+   g.globalAlpha=Math.max(0,Math.min(1,t*7,(2-t)*3));
+   g.fillStyle='#171327ed';g.fillRect(cx-194,92,388,46);
+   g.fillStyle=color;g.fillRect(cx-194,92,388,2);g.fillRect(cx-194,136,388,2);
+   g.font='bold 19px system-ui';g.fillText(clear.name+'  ·  토벌 완료',cx,115);
+   for(let k=0;k<26;k++){
+    const a=k*2.4,r=(48+11*(k%5))*Math.min(1,t*2);
+    g.fillRect(clear.x-cam+Math.sin(a)*r,clear.y-65+Math.cos(a)*r-80*t+42*t*t,4+k%3,5);
+   }
+   g.restore();return;
+  }
+  const age=m.age||0,late=m.duel?.late,hp=Math.max(0,Math.min(1,m.hp/m.maxHP));
+  const half=222,bar=half*2,top=90,opening=Math.min(1,age*2.4);
+  g.translate(cx,top-16*(1-opening));
+  g.globalAlpha=.35+.65*opening;
+  g.fillStyle='#120f21ec';g.fillRect(-half-9,-5,bar+18,51);
+  g.strokeStyle=color;g.lineWidth=2;g.strokeRect(-half-7,-3,bar+14,47);
+  g.fillStyle='#fff2d1';g.font='bold 16px system-ui';
+  g.fillText('Lv.'+m.level+'   '+m.name,0,11);
+  g.font='bold 13px system-ui';g.fillStyle=late?'#ff9278':color;
+  g.fillText(late?'2단계':'1단계',-half+26,11);
+  g.fillText(Math.ceil(hp*100)+'%',half-28,11);
+  g.fillStyle='#4c273a';g.fillRect(-half,25,bar,13);
+  g.fillStyle='#ffe4b4';g.fillRect(-half,25,bar*(m.trailHP??hp),13);
+  g.fillStyle=late?'#e75844':'#b9325b';g.fillRect(-half,25,bar*hp,13);
+  g.fillStyle=late?'#ffb763':'#f77b85';g.fillRect(-half,25,bar*hp,3);
+  for(let i=1;i<10;i++){
+   g.fillStyle=i===5?'#fff2c0':'#2c102766';g.fillRect(-half+bar*i/10,24,i===5?3:1,15);
+  }
+  const phase=m.phaseGlow||0;
+  const flash=phase||Math.max(0,1-age/1.25);
+  if(flash>0){
+   g.fillStyle=phase?'#ff9163':color;
+   for(const side of [-1,1])for(let i=0;i<8;i++){
+    const x=side*(half+16+i*7+(1-flash)*20);
+    g.globalAlpha=flash*(1-i/9);g.fillRect(x,7+i,4,24-2*i);
+   }
+   if(phase){
+    g.globalAlpha=Math.min(1,phase*3);g.fillStyle='#2d141a';g.fillRect(-98,-34,196,26);
+    g.fillStyle='#ffd08c';g.fillText('◆  2단계 돌입  ◆',0,-20);
+   }
+  }
+  g.restore();
+ }
  function sign(){
   if(!started||!p)return;
   const map=current(),j=map?.journey;
@@ -938,6 +1139,7 @@ window.LeafRoads=(()=>{
     }
     if(q.kind!=='talk'&&count()===q.total)tag(g,p.x,Math.max(120,p.y-205),ground()?'대화로 마무리  '+Story.control('talk'):'바닥으로 내려오세요');
    }
+   if(j.hunt)for(const m of mobs)if(m.road)intent(g,m,a[3]);
    for(const m of mobs)if(m.roadBoss&&m.alive){
     const v=j.style*4+j.part;
     if(m.age<1.25)tag(g,cam+W/2,174,'◆  '+m.name+'  ◆',a[4]);
@@ -981,5 +1183,5 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({atSmith,home,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({patrol,boltHit,bossBar,atSmith,home,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();

@@ -9,6 +9,9 @@ const scripts=files.concat('maps/roads30.js').map(name=>new vm.Script(fs.readFil
 for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]){
  test('walking '+job+' Lv.10–30 · '+branch,{skip:!game},()=>{
  const p={job,level:10,xp:0,hp:500,map:0,x:350,y:574,coins:0,potions:0,story:{chapter:1,status:'done',history:{'windhaven:24':{}}},rewards:{}};
+ const captions=[];
+ const bar=new Proxy({fillText(label){captions.push(label)},fillRect(...args){assert(args.every(Number.isFinite))}},
+  {get:(target,key)=>target[key]??(()=>{})});
  const visited=new Set(),ui={},ctx=new Proxy({measureText:()=>({width:50}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
  let reports=0,bosses=0,loot=0;
  const c={started:true,activeCharacterSlot:1,GROUND:574,ROUTES:{[job]:0},ROUTE_FIELDS:{[job]:[2]},performance,ctx,W:1280,cam:0,immune:0,
@@ -117,7 +120,13 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
      let m;
      for(let wait=0;wait<20&&!m;wait++){f.tick(.25);m=c.mobs.find(m=>m.alive&&m.monsterId===q.target)}
      assert(m,q.id);
-     if(m.roadBoss){bosses++;assert(!f.strike(m,1.7));f.sign();p.y=440;assert(!f.strike(m,1));p.y=574}
+     if(m.roadBoss){
+      bosses++;captions.length=0;f.bossBar(bar);assert(captions.includes('100%'));assert(captions.includes('1단계'));
+      assert(!f.strike(m,1.7));f.sign();p.y=440;
+      if(branch)m.hp=m.maxHP/2;
+      assert(!f.strike(m,1));p.y=574;f.tick(.016);
+      if(branch){f.bossBar(bar);assert(captions.includes('50%'));assert(captions.includes('2단계'))}
+     }
      if(!i)map().leafField.slime(ctx,m,1);
      m.alive=false;m.death=0;f.killed(m);const before=loot;f.killed(m);assert.equal(loot,before);
      assert.equal(p.story[api.key].count,i+1,q.id);
@@ -130,7 +139,12 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
       assert.equal(p.story[api.key].count,1);
      }
     }
-    f.tick(.1);assert(!c.mobs.some(m=>m.alive));f.talk();
+    f.tick(.1);assert(!c.mobs.some(m=>m.alive));
+    if(map().journey.i===6){
+     captions.length=0;f.bossBar(bar);assert(captions.some(v=>v.includes('토벌 완료')));
+     f.tick(2.1);captions.length=0;f.bossBar(bar);assert.equal(captions.length,0);
+    }
+    f.talk();
    }
    assert(sheet.open,q.id);
    if(step===1){
