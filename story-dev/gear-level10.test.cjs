@@ -64,6 +64,8 @@ test('pre-camp economy separates quest rewards, eligible kills, training and ran
   [low,(low+high)/2,high].forEach((n,i)=>drops[i]+=n*stage.total);
  }
  assert.equal(rewards(before),410);assert.equal(rewards(story.stages),670);
- assert.deepEqual(drops,[320,502,684]);
+ // The hill now requires five rock kills, each worth 1–3 coins.
+ assert.equal(before.find(q=>q.id==='stone').total,5);
+ assert.deepEqual(drops,[322,506,690]);
  t.diagnostic(JSON.stringify({beforeCamp:rewards(before),all:rewards(story.stages),drops}));
 });

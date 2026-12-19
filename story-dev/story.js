@@ -397,7 +397,7 @@ const Story=(()=>{
  function arrive(){
   StoryCamera.enter(MAPS[p.map]);
   if(typeof Windhaven!=='undefined')Windhaven.arrive(MAPS[p.map]);
-  pickups=[];pickupQueued=false;
+  pickups=[];pickupQueued=false;reach=0;
   window.LeafHuntLog?.sync();
   if(get()){
    get().place=locations()||null;
@@ -588,7 +588,14 @@ const Story=(()=>{
  }
  // Ground rewards belong to one map and character. Flying icons are not
  // eligible for a second pickup, even when the key stays down.
- let pickups=[],pickupQueued=false;
+ let pickups=[],pickupQueued=false,reach=0;
+ const tossTime=.45,flightTime=.23;
+ // One gesture for a whole handful. Keep the feet anchored and leave combat poses alone.
+ function pickupPose(g){
+  if(!reach||p.vx||p.vy||p.hp<=0||(typeof StoryEvents!=='undefined'&&StoryEvents.art()))return;
+  const bend=Math.sin(Math.PI*reach/flightTime);
+  g.translate(p.x,p.y);g.rotate((p.dir||1)*bend*.14);g.scale(1,1-.09*bend);g.translate(-p.x,-p.y);
+ }
  // Preload the shared cutouts before the first kill. No frame-time masking.
  const questArt={};
  let dropArt;
@@ -612,24 +619,27 @@ const Story=(()=>{
    pickups.push({type,value,offset,tile,x,y:y-15,ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map});
   };
   if(loot.quest&&pickups.filter(d=>d.type==='quest'&&d.value===loot.quest).length<10){
-   add('quest',loot.quest,54);
+   add('quest',loot.quest,80);
    if(!questArt[loot.quest]&&typeof Image!=='undefined'){
     const img=questArt[loot.quest]=new Image();img.src='gear/quest/'+loot.quest+'.webp';
    }
   }
-  if(loot.coins)add('coin',loot.coins,-30);
+  if(loot.coins)add('coin',loot.coins,-42);
   const material=window.LeafMaterials?.forMonster(m.monsterId);
-  if(material&&Math.random()<.4)add('misc',material.id,32);
+  if(material&&Math.random()<.4)add('misc',material.id,40);
   for(const [i,item] of (loot.first||[]).entries()){
    const def=window.LeafFirstJob.get(item.itemId);
-   add('gear',item,(i%2?-1:1)*Math.ceil(i/2)*36,7*(window.LeafFirstJob.plan(def).rank-1));
+   // Keep the coin lane free when a boss drops several pieces.
+   const lane=loot.coins?i+1:i;
+   const offset=!i?0:(lane%2?-1:1)*Math.ceil(lane/2)*42;
+   add('gear',item,offset,7*(window.LeafFirstJob.plan(def).rank-1));
   }
   if(loot.item){
    prepareDropArt();
    add('gear',loot.item,0,window.LeafEquipment.allIds.indexOf(loot.item.itemId));
   }
  }
- const nearDrop=d=>Math.abs(p.x-d.x)<=112+(window.LeafFirstJob?.stat(p,"radius")||0)&&Math.abs(p.y-d.oy)<=58;
+ const nearDrop=(d,floor=d.oy)=>Math.abs(p.x-d.x)<=112+(window.LeafFirstJob?.stat(p,"radius")||0)&&Math.abs(p.y-floor)<=58;
  function pickup(){pickupQueued=true}
  function firstPickup(){
   return get()?.id==='grass'&&!get().pickupTaught&&pickups.find(v=>!v.flight&&v.slot===activeCharacterSlot&&v.map===p.map);
@@ -673,28 +683,55 @@ const Story=(()=>{
   window.LeafLootFX?.pickup?.(d.tile);
   return window.LeafLootFX?.notice(name,!known)??itemNotice(name);
  }
+ // Both renderers use the same tap/hold rules. Only time after landing counts as flight.
+ function fly(d,pressed,dt,native=false){
+  const landing=native ? .28 : tossTime;
+  let travel=dt;
+  if(!d.flight){
+   if(pressed&&nearDrop(d,native?d.y:d.oy))d.requested=true;
+   if(!d.requested||d.age<=landing)return false;
+   travel=Math.min(dt,d.age-landing);
+   d.requested=false;d.fromX=d.x;d.fromY=native?d.y-8:d.y;
+   reach=Math.max(0,flightTime-travel);
+  }
+  d.flight=Math.min(1,(d.flight||0)+travel/flightTime);
+  const t=d.flight*d.flight;
+  const handX=native?p.x:p.x+12*(p.dir||1),handY=native?37:52;
+  d.x=d.fromX+(handX-d.fromX)*t;
+  d.y=d.fromY+(p.y-handY-d.fromY)*t-22*Math.sin(Math.PI*d.flight);
+  return d.flight===1;
+ }
+ // The original training fields combine aging with automatic collection in collectDrops.
+ // Advance their sprites every frame but let that routine settle only manual arrivals.
+ function tickDrops(dt,pressed){
+  let arrived=false;
+  for(const d of drops){
+   d.age+=dt;
+   if(fly(d,pressed,dt,true))arrived=true;
+   if(d.flight)d.homing=true;
+  }
+  if(!arrived)return;
+  const waiting=drops.filter(d=>d.flight!==1);
+  drops=drops.filter(d=>d.flight===1);
+  try{collectDrops(0)}finally{drops=waiting.concat(drops)}
+ }
  function collectField(dt){
   if(MAPS[p.map]?.spring)window.LeafSprings?.tick();
   const pressed=pickupQueued||(typeof keys!=='undefined'&&keys.has(bindings.pickup));
   pickupQueued=false;
-  if(typeof drops!=='undefined'&&drops.length&&pressed)collectDrops(dt);
+  reach=Math.max(0,reach-dt);
+  if(typeof drops!=='undefined'&&drops.length)tickDrops(dt,pressed);
   if(!pickups.length)return;
   let dirty=false;
   pickups=pickups.filter(d=>{
    if(d.map!==p.map||d.slot!==activeCharacterSlot)return false;
    d.age+=dt;
    if(!d.flight){
-    const gear=d.type==='gear',u=Math.min(1,d.age/.45);
+    const gear=d.type==='gear',u=Math.min(1,d.age/tossTime);
     d.x=d.ox+u*d.offset;
     d.y=d.oy-(gear?27:15)-Math.sin(u*Math.PI)*(gear?66:41)+Math.sin(d.age*5)*2;
-    if(!pressed||!nearDrop(d))return true;
-    d.fromX=d.x;d.fromY=d.y;
    }
-   d.flight=Math.min(1,d.flight+dt/.23);
-   const t=d.flight*d.flight;
-   d.x=d.fromX+(p.x-d.fromX)*t;
-   d.y=d.fromY+(p.y-48-d.fromY)*t-14*Math.sin(Math.PI*d.flight);
-   if(d.flight<1)return true;
+   if(!fly(d,pressed,dt))return true;
    const notice=credit(d);
    if(notice==='')return false;
    if(!notice){d.flight=0;return true}
@@ -1147,7 +1184,7 @@ const Story=(()=>{
   }
   loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupGuide,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

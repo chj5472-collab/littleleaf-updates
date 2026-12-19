@@ -43,7 +43,7 @@ function playOpening(s,c){
   for(let i=0;i<q.total;i++){
    if(['처치','돌'].includes(q.goal)){
     const m=c.mobs.find(m=>m.alive);m.alive=false;p.x=m.x;p.y=m.y;
-    s.killed(m,q.id==='stone'?'rock':'basic');s.pickup();s.collectField(.3);
+    s.killed(m,q.id==='stone'?'rock':'basic');s.pickup();s.collectField(.7);
    }else if(q.id==='heal')assert.ok(c.LeafConsumables.use('mixed_potion',0).ok);
    else if(q.id==='knife')assert.ok(s.wearKnife(p.story.knifeUid));
    else {[p.x,p.y]=s.target();s.talk()}
@@ -127,7 +127,7 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
       if(j===39)assert.equal(L.current().objectives.find(v=>v.count<v.total).kind,'collect');
       continue;
      }
-     s.pickup();s.collectField(.3);
+     s.pickup();s.collectField(.7);
     }
     if(n===19)assert.equal(kills,25);
     assert.ok(!c.mobs.some(m=>m.source==='story'),desc);p.y=574;break;
@@ -287,7 +287,7 @@ test('training reminds a player to bind a learned rock skill',engine,()=>{
 test('spring revival, reload and lab retry preserve chapter kill and collection counts',engine,()=>{
  const {s,c,L,move,p,die}=roads(13,[0,0],7);c.loadMap(s.ids.windhaven);
  p.x=2700;assert.ok(c.LeafSprings.interact());move('windhaven','mushroom');
- const m=c.mobs[0];m.alive=false;p.x=m.x;p.y=m.y;s.killed(m,'basic');s.pickup();s.collectField(.3);
+ const m=c.mobs[0];m.alive=false;p.x=m.x;p.y=m.y;s.killed(m,'basic');s.pickup();s.collectField(.7);
  const check=()=>assert.deepEqual([L.number(),...L.current().objectives.map(o=>o.count)],[13,1,1]);
  check();const loads=[],load=c.loadMap;c.loadMap=i=>{loads.push(i);load(i)};
  die();check();assert.deepEqual(loads,[s.ids.windhaven]);assert.equal(p.hp,100);

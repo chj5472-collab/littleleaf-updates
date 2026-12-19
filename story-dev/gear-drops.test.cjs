@@ -82,7 +82,7 @@ test('a full bag keeps the same cutout, notice and pending item without creditin
  for(let i=0;i<50;i++)model.receive('straw_hat');
  images[0].naturalWidth=588;const m=kill();s.drawField();
  assert.deepEqual(draws.pop().slice(1,5),[84,168,84,84]);
- assert.equal(messages.length,0);c.p.x=m.x;c.p.y=m.base;s.pickup();s.collectField(.25);
+ assert.equal(messages.length,0);c.p.x=m.x;c.p.y=m.base;s.pickup();s.collectField(.7);
  assert.match(messages.at(-1),/수령 대기/);
  for(let i=0;i<360;i++)s.collectField(1/60);
  const waiting=c.p.gear.inventory.filter(i=>i.pending);
@@ -96,7 +96,7 @@ test('revisiting from camp uses the same outline and clears it on map change',()
  s.revisit('redcap_boots');images[0].naturalWidth=588;const m=kill();s.drawField();
  assert.equal(coins.length,0);assert.equal(c.p.coins,before);assert.equal(draws.length,1);
  assert.deepEqual(draws.pop().slice(1,5),[420,168,84,84]);
- c.p.x=m.x;c.p.y=m.base;s.pickup();s.collectField(.25);
+ c.p.x=m.x;c.p.y=m.base;s.pickup();s.collectField(.7);
  c.loadMap(s.exit());s.drawField();assert.equal(draws.length,0);
  assert.equal(c.p.gear.inventory.filter(i=>i.itemId==='redcap_boots').length,1);
 });
@@ -136,7 +136,7 @@ test('desktop Z tap runs the patched action, ignores menus, and survives keyup b
  const fn=src.slice(src.indexOf('function handleKeyDown('),src.indexOf("window.addEventListener('keydown',handleKeyDown)"));
  const invoke=src.match(/const ACTIONS=\{(pickup:[^,]+),/)[1];
  vm.runInContext('const ACTIONS={'+invoke+'};'+fn,c);
- function tap(){c.handleKeyDown({code,preventDefault(){}});c.keys.clear();s.collectField(.25)}
+ function tap(){c.handleKeyDown({code,preventDefault(){}});c.keys.clear();s.collectField(.7)}
  c.menuOpen='inventory';tap();assert.equal(c.p.coins,0);
  c.menuOpen=null;tap();assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory.length,1);
 });
@@ -149,7 +149,7 @@ test('first post-carrot drop points at the coin, follows rebinding and retires o
  assert.equal(hint[0],'pickup');assert.equal(hint[2],m.x);assert.equal(hint[5],true);
  assert.equal(c.p.story.pickupTaught,undefined);
  c.bindings.pickup='KeyJ';assert.equal(s.control('pickup'),'KeyJ');
- c.p.x=m.x;s.pickup();s.collectField(.25);
+ c.p.x=m.x;s.pickup();s.collectField(.7);
  assert.equal(c.p.story.pickupTaught,true);assert.equal(c.p.story.materials.dew_jelly,1);
  const saved=JSON.parse(JSON.stringify(c.p));c.p=saved;
  s.jump('stone');assert.equal(c.p.story.materials.dew_jelly,1);assert(c.p.story.pickupTaught);
@@ -159,7 +159,7 @@ test('four monster materials have distinct stacks, no double pickup, independent
   const {c,s,kill}=field();vm.runInContext(read('dist/gear/materials.js'),c);
   s.jump(id);s.accept(true);const m=kill();c.p.x=m.x;c.p.y=m.base;
   assert.equal(c.p.story.materials,undefined);
-  s.pickup();s.collectField(.26);s.pickup();s.collectField(.26);
+  s.pickup();s.collectField(.7);s.pickup();s.collectField(.26);
   assert.equal(c.p.story.materials[material],1);
   assert.equal(c.LeafMaterials.entries(c.p).length,1);
   assert.equal(c.p.loot,undefined);
@@ -180,4 +180,83 @@ test('gear rarity glow is presentation-only and new collection notices are expli
  assert.match(c.LeafLootFX.notice('별빛 수정 망토',true),/^NEW · 장비도감 등록/);
  assert.match(c.LeafLootFX.notice('별빛 수정 망토',false),/^장비 획득/);
  const snapshot=JSON.stringify(drop);c.LeafLootFX.draw(g,{...drop,flight:.5});assert.equal(JSON.stringify(drop),snapshot);
+});
+
+test('a tap or a held key during a kill preserves the full toss, landing and pickup',()=>{
+ for(const hz of [30,60,120])for(const held of [false,true]){
+  const {s,c,kill,images,coins,draws,messages}=field();
+  s.jump('grass');s.accept();images[0].naturalWidth=588;
+  const m=kill();c.p.x=m.x;c.p.y=m.base;c.bindings.pickup='KeyZ';
+  c.keys=new Set(held?['KeyZ']:[]);if(!held)s.pickup();
+  const frames=[];
+  for(let i=0;i<hz;i++){
+   s.collectField(1/hz);s.drawField();
+   assert.equal(coins.length,draws.length);
+   if(coins.length)frames.push([coins.pop(),draws.pop()]);
+   if(i<hz*.6)assert.equal(c.p.coins,0);
+  }
+  const air=frames.filter(([[,,,fly]])=>!fly),flight=frames.slice(air.length);
+  assert(air.length>=Math.floor(hz*.44));assert(flight.length>=Math.floor(hz*.20));
+  assert(Math.min(...air.map(([[,y]])=>y))<m.base-52);
+  assert(Math.min(...air.map(([,item])=>item[6]))<m.base-100);
+  assert(air.at(-1)[0][1]>m.base-25);
+  assert(flight.at(-1)[0][1]<m.base-40);
+  assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory.length,1);assert.equal(messages.length,2);
+ }
+});
+test('only nearby drops remember an early tap, and changing maps cancels the request',()=>{
+ const {s,c,kill}=field();s.jump('grass');s.accept();
+ const m=kill();c.p.x=m.x;c.p.y=m.base;
+ s.scatter({x:m.x+400,base:m.base},{coins:8});
+ s.pickup();s.collectField(.1);c.p.x+=400;s.collectField(.7);
+ assert.equal(c.p.coins,1);
+ s.scatter({x:c.p.x,base:c.p.y},{coins:5});s.pickup();s.collectField(.2);
+ c.loadMap(s.ids.hill);s.collectField(1);
+ assert.equal(c.p.coins,1);
+});
+test('the pickup pose follows facing, keeps the feet anchored and clears after flight',()=>{
+ const {s,c,kill}=field();s.jump('grass');s.accept();
+ const m=kill();Object.assign(c.p,{x:m.x,y:m.base,dir:-1,hp:10});
+ const ops=[],g={translate:(x,y)=>ops.push([x,y]),rotate:a=>ops.push(a),scale:(x,y)=>ops.push([x,y])};
+ s.pickup();s.collectField(.22);s.pickupPose(g);assert.equal(ops.length,0);
+ s.collectField(.34);s.pickupPose(g);
+ assert.deepEqual(ops[0],[m.x,m.base]);assert(ops[1]<0);assert(ops[2][1]<1);
+ assert.deepEqual(ops[3],[-m.x,-m.base]);
+ c.p.vy=-30;s.pickupPose(g);assert.equal(ops.length,4);
+ c.p.vy=0;s.collectField(.13);s.pickupPose(g);assert.equal(ops.length,4);
+});
+test('first-job equipment fans out beside the coin on a raised platform',()=>{
+ const {s,c,coins}=field();s.jump('grass');s.accept();
+ const x=600,y=320,centers=[];
+ c.LeafFirstJob={get:id=>({id}),plan:()=>({rank:2}),stat:()=>0,draw:(_g,_i,left)=>centers.push(left+21)};
+ s.scatter({x,base:y},{coins:5,first:[1,2,3,4].map(n=>({itemId:'gear'+n}))});
+ c.p.x=x;c.p.y=574;s.pickup();s.collectField(.8);s.drawField();
+ assert.equal(c.p.coins,0);assert.equal(centers.length,4);
+ centers.push(coins[0][0]);centers.sort((a,b)=>a-b);
+ assert(centers.every((v,i)=>Math.abs(v-x)<=112&&(!i||v-centers[i-1]>=40)));
+});
+
+const lootScript=path.join(process.env.LEAF_TEST_DIST||path.join(__dirname,'../overlay/dist'),'loot.js');
+test('training loot animates without input, and only requested arrivals enter the original ledger',
+ {skip:!fs.existsSync(lootScript)},()=>{
+ const {s,c}=field();s.jump('grass');s.accept();
+ Object.assign(c,{floats:[],ellipse(){},block(){},KING_TOKEN_GOAL:10,KING_TOKEN_NAME:'증표'});
+ Object.assign(c.p,{x:550,y:574,loot:{},kingTokens:0});
+ const run=code=>vm.runInContext(code,c);
+ run(fs.readFileSync(lootScript,'utf8'));
+ Object.assign(c.MAPS[c.p.map],{job:'warrior',stage:0});
+ run('dropRewards({x:550,base:574,level:10});drops.push({x:970,y:574,amount:500,age:0},{x:990,y:574,id:"kingToken",age:0})');
+ for(let i=0;i<180;i++){s.collectField(1/60);run('drawDrops()')}
+ assert(run('drops.every(d=>d.age>2.9&&!d.homing)'));
+ assert.equal(c.p.coins,0);assert.equal(c.floats.length,0);
+ s.pickup();s.collectField(.07);assert(run('drops[0].homing&&drops[1].homing'));
+ assert.equal(c.p.coins,0);s.collectField(.18);
+ assert.equal(c.p.coins,5);assert.equal(c.p.loot.warrior0,1);assert.equal(run('drops.length'),2);
+ c.p.x=980;s.collectField(3);assert.equal(c.p.coins,5);assert.equal(c.p.kingTokens,0);
+ s.pickup();s.collectField(.24);assert.equal(c.p.coins,505);assert.equal(c.p.kingTokens,1);
+ run('dropRewards({x:980,base:574,level:10})');
+ s.pickup();s.collectField(.1);assert(run('drops[0].age===.1&&!drops[0].homing'));
+ s.collectField(.25);assert(run('drops[0].homing'));assert.equal(c.p.coins,505);
+ s.collectField(.2);s.collectField(5);assert.equal(run('drops.length'),0);
+ assert.equal(c.p.coins,510);assert.equal(c.p.loot.warrior0,2);assert.equal(c.floats.length,6);
 });

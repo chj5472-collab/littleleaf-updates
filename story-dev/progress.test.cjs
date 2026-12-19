@@ -260,7 +260,7 @@ test('equipment button rejects stale slots, closes on manual wear and shows save
 });
 function take(c,m){
  c.p.x=m.x;c.p.y=m.base??m.y??574;
- c.s.pickup();c.s.collectField(.25);
+ c.s.pickup();c.s.collectField(.7);
 }
 test('only eligible field kills pay once per objective across reset, reload and replay',()=>{
  const c=game(),s=c.s;
