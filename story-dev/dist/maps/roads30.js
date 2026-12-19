@@ -342,6 +342,7 @@ window.LeafRoads=(()=>{
  ];
  const secretKinds=[3,5,2,3,0,1,2,5,5,3,0,5,1,2,3,5];
  function installSecrets(){
+  fieldBookRows=null;
   for(const book of books.values()){
    const {key,part,style,job}=book,id=key+'_hollow';
    if(ids.has(id))continue;
@@ -617,11 +618,283 @@ window.LeafRoads=(()=>{
   return started&&p.hp>0&&!window.leafLoading&&!menuOpen&&current()?.journey?.i===0&&
    home()===p.map&&close(smithX,82);
  }
+ // Field gathering and monster records are character-owned, not global map state.
+ const gatherDuration=[1.35,1.8,1.6], gatherRespawn=[35,50,45],gatherNodesCache=new WeakMap();
+ let gathering=null;
+ const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+ function fieldEligible(map=current()){
+  const j=map?.journey;
+  return !!(p?.story&&j?.hunt&&j.job===p.job&&!p.secondJob&&p.hp>0&&p.level>=map.min&&
+   p.story[j.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]]);
+ }
+ function gatherNodes(map){
+  if(!map?.journey?.hunt)return [];
+  let nodes=gatherNodesCache.get(map);if(nodes)return nodes;
+  const j=map.journey,order=(j.style+j.part+j.i)%3;
+  nodes=Object.freeze(Array.from({length:3},(_,i)=>{
+   const kind=(order+i)%3,ideal=Math.round(map.width*(.22+i*.28));
+   // Avoid ladders, secret gates and portal interaction zones without altering collision geometry.
+   const blocked=x=>x<330||x>map.width-330||Math.abs(x-(j.hollow?.x??-1000))<125||
+    map.traversal?.climbs?.some(v=>Math.abs(x-v.x)<85);
+   const choices=[0,105,-105,210,-210,315,-315,420,-420];
+   const x=choices.map(n=>ideal+n).find(v=>!blocked(v))??ideal;
+   return Object.freeze({id:map.storyId+':g'+i,mapId:map.storyId,x,y:GROUND,kind,part:j.part,
+    itemId:'gather_'+j.part+'_'+['herb','ore','crystal'][kind],seconds:gatherDuration[kind]});
+  }));
+  gatherNodesCache.set(map,nodes);return nodes;
+ }
+ function remaining(node,hero=p,now=Date.now()){
+  const t=hero?.story?.gathering?.cooldowns?.[node.id];
+  // Ignore invalid or impossible timestamps in old/corrupt saves.
+  return Number.isFinite(t)&&t>now&&t<=now+(gatherRespawn[node.kind]+5)*1000?Math.min(gatherRespawn[node.kind],(t-now)/1000):0;
+ }
+ function nearestNode(map=current()){
+  if(!fieldEligible(map)||!ground())return;
+  return gatherNodes(map).filter(n=>Math.abs(p.x-n.x)<=67).sort((a,b)=>Math.abs(p.x-a.x)-Math.abs(p.x-b.x))[0];
+ }
+ function questPriority(q,map){
+  if(q?.map!==map.storyId)return false;
+  if(ready())return true;
+  return q.kind==='inspect'&&Array.from({length:q.total},(_,i)=>i+1).some(n=>close(siteX(n,q.total),96));
+ }
+ function beginGather(q){
+  const map=current(),node=nearestNode(map);
+  if(!node||questPriority(q,map))return false;
+  if(gathering)return true;
+  const item=window.LeafMaterials?.get(node.itemId);
+  if(!item)return false;
+  const left=remaining(node);
+  if(left>0){msg('채집물이 다시 자라는 중 · '+Math.ceil(left)+'초');return true}
+  if(typeof action!=='undefined'&&action){msg('전투 동작이 끝나면 채집할 수 있어요.');return true}
+  gathering={hero:p,slot:activeCharacterSlot,map,node,x:p.x,hp:p.hp,elapsed:0};
+  msg(item.name+' 채집 중');return true;
+ }
+ function cancelGather(notice=false){
+  if(!gathering)return;
+  gathering=null;if(notice)msg('채집이 중단됐어요.');
+ }
+ function gatheringValid(a){
+  return a.hero===p&&a.slot===activeCharacterSlot&&a.map===current()&&fieldEligible(a.map)&&
+   !Story.paused&&!menuOpen&&!window.leafLoading&&Math.abs(p.x-a.x)<=14&&ground()&&p.hp>=a.hp&&
+   !(typeof action!=='undefined'&&action)&&!(typeof keys!=='undefined'&&typeof bindings!=='undefined'&&
+   [bindings.left,bindings.right,bindings.jump,bindings.basic,...Object.keys(bindings).filter(k=>/^job\d+$/.test(k)).map(k=>bindings[k])].some(k=>k&&keys.has(k)));
+ }
+ function stepGather(dt){
+  const a=gathering;if(!a)return;
+  if(!gatheringValid(a)){cancelGather(a.hero===p&&a.map===current());return}
+  a.elapsed+=Math.max(0,Math.min(.25,dt));if(a.elapsed<a.node.seconds)return;
+  gathering=null;const {node}=a,item=window.LeafMaterials?.get(node.itemId),now=Date.now();
+  if(!item||remaining(node,p,now)>0)return;
+  if(!object(p.story.gathering)||p.story.gathering.version!==1)p.story.gathering={version:1,cooldowns:{}};
+  const state=p.story.gathering;if(!object(state.cooldowns))state.cooldowns={};
+  if(!object(p.story.materials))p.story.materials={};
+  const bag=p.story.materials,n=bag[item.id],count=Number.isSafeInteger(n)&&n>0?n:0;
+  if(count>=999999){msg('이 재료를 더 보관할 수 없어요.');return}
+  bag[item.id]=count+1;
+  state.cooldowns[node.id]=now+1000*gatherRespawn[node.kind];
+  save();hud();msg(item.name+' × 1 획득');
+  if(typeof leafSound!=='undefined')leafSound.play('portal');
+ }
+ function drawGather(g,map,t){
+  if(!fieldEligible(map))return;
+  const nearby=nearestNode(map),near=nearby&&!questPriority(objective(),map)?nearby:null,now=Date.now(),a=gathering;
+  for(const node of gatherNodes(map)){
+   if(node.x<cam-75||node.x>cam+W+75)continue;
+   const item=window.LeafMaterials?.get(node.itemId);if(!item)continue;
+   const left=remaining(node,p,now),active=a?.node===node&&a.hero===p;
+   g.save();g.translate(node.x,node.y);
+   g.fillStyle='#171c2770';g.beginPath();g.ellipse(0,-1,23,5,0,Math.PI*2);g.fill();
+   if(left>0){
+    g.fillStyle='#52605e';g.fillRect(-13,-4,26,4);g.fillRect(-6,-8,12,4);
+   }else{
+    g.imageSmoothingEnabled=false;
+    if(item.image?.naturalWidth)g.drawImage(item.image,-25,-50,50,50);
+    else {g.fillStyle=['#85d578','#b8b8cb','#8ce5e1'][node.kind];g.fillRect(-12,-26,24,26)}
+    g.fillStyle='#fff2ae';const glow=Math.sin(t*2+node.x)*4;
+    g.globalAlpha=.45;g.fillRect(14,-39+glow,3,3);g.globalAlpha=1;
+   }
+   g.restore();
+   if(node===near&&!active)tag(g,node.x,node.y-70,left>0?item.name+' · '+Math.ceil(left)+'초':item.name+' · '+Story.control('talk')+' 채집',left>0?'#a8b6b4':'#d0f7a5');
+   if(active){
+    const f=Math.min(1,a.elapsed/node.seconds),dir=p.x<node.x?1:-1;
+    g.save();g.translate(p.x+dir*25,p.y-43);g.scale(dir,1);
+    // Small held-tool swing with a cut/strike on each beat. The original hero art is unchanged.
+    const swing=Math.sin(f*Math.PI*5);
+    g.rotate(-.85+swing*.75);
+    g.fillStyle='#46342c';g.fillRect(-2,-30,6,43);
+    g.fillStyle='#c59665';g.fillRect(0,-29,3,41);
+    g.fillStyle=node.kind===0?'#8bd6a0':'#c7d4e6';g.fillRect(-13,-34,26,8);
+    g.fillStyle='#eefbdb';g.fillRect(-11,-34,22,2);g.restore();
+    g.fillStyle='#14252e';g.fillRect(p.x-43,p.y-114,86,8);
+    g.fillStyle='#9be5ac';g.fillRect(p.x-41,p.y-112,82*f,4);
+    if(swing>.6){g.fillStyle='#ffefac';for(let k=0;k<3;k++)g.fillRect(node.x-8+k*8,node.y-35-k*5,4,4)}
+   }
+  }
+ }
+
+ // Main catalog remains unchanged (gear drop distribution depends on its 80 entries).
+ let fieldBookRows,fieldDrops;
+ function monsterBook(){
+  if(fieldBookRows)return fieldBookRows;
+  if(!books.size)return [];
+  const out=[];
+  for(const book of books.values()){
+   const names=Object.entries(book.plan.enemies),maps=book.hunts.map(h=>MAPS[index(h.id)]),
+    bossMap=MAPS[index(book.areas[6])],secret=MAPS[index(book.key+'_hollow')];
+   if(secret)maps.push(secret);
+   for(const [species,[monsterId,name]] of names.entries()){
+    const sources=species===names.length-1?[{id:bossMap.storyId,name:bossMap.name,level:bossMap.min,boss:true}]:
+     maps.filter(m=>m.journey.hunt.slots.some(s=>s.monsterId===monsterId&&!s.rare)).map(m=>({id:m.storyId,name:m.name,level:m.min+species%3}));
+    if(sources.length)out.push(Object.freeze({id:book.key+'/'+monsterId,monsterId,name,job:book.job,key:book.key,style:book.style,part:book.part,species,
+     kind:species===names.length-1?'boss':'field',sources:Object.freeze(sources)}));
+   }
+   if(secret)out.push(Object.freeze({id:book.key+'/'+secret.journey.rareId,monsterId:secret.journey.rareId,name:secret.journey.rareName,
+    job:book.job,key:book.key,style:book.style,part:book.part,species:secret.journey.rareSpecies,kind:'rare',
+    sources:Object.freeze([{id:secret.storyId,name:secret.name,level:secret.journey.hunt.max}])}));
+  }
+  fieldBookRows=Object.freeze(out);return fieldBookRows;
+ }
+ function knowledge(hero,id){
+  const row=hero?.story?.monsterBook?.entries?.[id];
+  return {seen:row?.seen===true||Number.isSafeInteger(row?.kills)&&row.kills>0,kills:Number.isSafeInteger(row?.kills)&&row.kills>0?row.kills:0};
+ }
+ function noteMonster(m,kill=false){
+  const map=current(),j=map?.journey;
+  if(!p?.story||!j||j.job!==p.job||!m?.road||m.source!==j.key||!mobs.includes(m)||kill&&(!m.paid||m.alive!==false))return false;
+  const id=j.key+'/'+m.monsterId,before=knowledge(p,id);if(before.seen&&!kill)return false;
+  const row=monsterBook().find(r=>r.id===id&&r.sources.some(s=>s.id===map.storyId));
+  if(!row)return false;
+  if(!object(p.story.monsterBook)||p.story.monsterBook.version!==1)p.story.monsterBook={version:1,entries:{}};
+  const book=p.story.monsterBook;if(!object(book.entries))book.entries={};
+  book.entries[id]={seen:true,kills:Math.min(Number.MAX_SAFE_INTEGER,before.kills+(kill?1:0))};
+  return true;
+ }
+ function discoverNearby(){
+  let dirty=false;
+  for(const m of mobs)if(m.alive&&m.road&&Math.abs(m.x-p.x)<=410&&Math.abs(m.y-p.y)<=170)
+   if(noteMonster(m))dirty=true;
+  if(dirty)save();
+ }
+ function getFieldDrops(row){
+  if(!fieldDrops){
+   const armor=window.LeafSharedArmor,weapon=window.LeafFirstWeapons,api=window.LeafFirstJobDrops;
+   if(!armor||!weapon||!api)return [];
+   fieldDrops=new Map();
+   for(const item of [...armor.items,...armor.exclusive,...weapon.list()])
+    for(const s of api.get(item,catalog())?.sources||[]){
+     const key=s.mapId+'/'+s.monsterId;
+     if(!fieldDrops.has(key))fieldDrops.set(key,new Map());
+     fieldDrops.get(key).set(item.id,item.name);
+    }
+  }
+  const items=new Map();
+  for(const source of row.sources)for(const [id,name] of fieldDrops.get(source.id+'/'+row.monsterId)||[])items.set(id,name);
+  const material=window.LeafMaterials?.forMonster(row.monsterId);
+  if(material)items.set(material.id,material.name);
+  return [...items].map(([id,name])=>({id,name}));
+ }
+ let bookButton=null,bookDialog=null,bookOwner=null,bookSerial=0;
+ const jobLabels={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'};
+ const kindLabels={field:'일반',rare:'희귀',boss:'보스'};
+ function syncFieldBook(){
+  if(typeof document==='undefined'||!document.querySelector||!document.createElement)return;
+  if(bookOwner&&(bookOwner.hero!==p||bookOwner.slot!==activeCharacterSlot))closeFieldBook();
+  if(!bookButton){
+   const nav=document.querySelector('.topnav');if(!nav)return;
+   bookButton=document.createElement('button');bookButton.type='button';bookButton.className='navbutton';
+   bookButton.textContent='몬스터 도감';bookButton.title='몬스터 발견, 처치 수, 서식지, 획득 아이템';
+   bookButton.onclick=openFieldBook;nav.append(bookButton);
+  }
+  const hide=!(started&&p?.story?.chapter&&routes[p.job]),disable=!!(menuOpen||Story.paused&&!bookOwner);
+  if(bookButton.hidden!==hide)bookButton.hidden=hide;if(bookButton.disabled!==disable)bookButton.disabled=disable;
+ }
+ function closeFieldBook(){
+  if(!bookOwner)return;
+  const owner=bookOwner;bookOwner=null;bookSerial++;
+  if(bookDialog?.open)bookDialog.close();
+  if(owner.hero===p&&owner.slot===activeCharacterSlot){Story.paused=false;if(typeof clearHeldInputs==='function')clearHeldInputs()}
+ }
+ function openFieldBook(){
+  if(bookOwner||!started||!p?.story?.chapter||!routes[p.job]||menuOpen||Story.paused||window.leafLoading)return false;
+  if(typeof document==='undefined'||!document.createElement)return false;
+  const element=(tag,text,css)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(css)n.style.cssText=css;return n};
+  const makeButton=(text,onclick)=>{const b=element('button',text,'cursor:pointer;background:#203943;color:#ecf4e6;border:1px solid #59766e;border-radius:7px;padding:8px 12px;font:inherit');b.type='button';b.onclick=onclick;return b};
+  if(!bookDialog){
+   bookDialog=element('dialog',null,'box-sizing:border-box;width:min(880px,94vw);max-height:90vh;overflow:auto;background:#14252d;color:#e4f0e8;border:2px solid #6b8677;border-radius:12px;padding:20px;box-shadow:0 16px 70px #080e14bb;font:14px system-ui');
+   bookDialog.setAttribute('aria-label','몬스터 도감');
+   bookDialog.addEventListener('cancel',e=>{e.preventDefault();closeFieldBook()});
+   bookDialog.addEventListener('close',()=>{if(bookOwner&&!bookDialog.open)closeFieldBook()});
+   document.body.append(bookDialog);
+  }
+  const hero=p,slot=activeCharacterSlot;bookOwner={hero,slot};cancelGather();Story.paused=true;
+  if(typeof clearHeldInputs==='function')clearHeldInputs();
+  const all=monsterBook();
+  const title=element('header',null,'display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px');
+  title.append(element('h2','몬스터 도감','font-size:23px;margin:0;color:#dfebbf'),makeButton('닫기',closeFieldBook));
+  const filter=element('div',null,'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px');
+  const select=(choices,value)=>{const s=element('select',null,'font:inherit;background:#203943;color:#e6efe9;border:1px solid #6a8178;border-radius:6px;padding:7px');
+   for(const [v,label] of choices){const o=element('option',label);o.value=v;s.append(o)}s.value=value;return s};
+  const job=select([['all','모든 직업'],...Object.entries(jobLabels)],p.job),kind=select([['all','모든 종류'],...Object.entries(kindLabels)],'all'),
+   status=select([['all','전체'],['seen','발견'],['unknown','미발견']],'all');
+  job.setAttribute('aria-label','직업');kind.setAttribute('aria-label','몬스터 종류');status.setAttribute('aria-label','발견 상태');
+  const search=element('input',null,'flex:1;min-width:120px;background:#0e2028;color:#fff;border:1px solid #59766e;border-radius:6px;padding:7px;font:inherit');
+  search.placeholder='몬스터 / 서식지 검색';search.setAttribute('aria-label','몬스터 검색');filter.append(job,kind,status,search);
+  const summary=element('p',null,'color:#acc4b6;margin:6px 0 12px');
+  const body=element('div',null,'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px;align-items:start');
+  const list=element('div',null,'display:flex;flex-direction:column;gap:5px;max-height:52vh;min-height:220px;overflow:auto;padding-right:5px');
+  const detail=element('section',null,'min-height:220px;background:#1d333d;border:1px solid #45645f;border-radius:8px;padding:14px');
+  body.append(list,detail);bookDialog.replaceChildren(title,filter,summary,body);
+  let selected='',buttons=new Map();
+  function paint(row){
+   selected=row.id;for(const [id,b] of buttons){b.style.borderColor=id===selected?'#d7d99b':'#45645f';b.setAttribute('aria-pressed',String(id===selected))}
+   const serial=++bookSerial,k=knowledge(hero,row.id),portrait=element('canvas',null,'width:142px;height:126px;display:block;margin:0 auto 10px;background:#11222a;border-radius:7px;image-rendering:pixelated');
+   portrait.width=142;portrait.height=126;portrait.setAttribute('aria-label',row.name+' 외형');
+   const image=new Image();image.onload=()=>{
+    if(serial!==bookSerial||!bookOwner||bookOwner.hero!==hero)return;
+    const g=portrait.getContext('2d'),boss=row.kind==='boss',w=boss?192:112,h=boss?172:100,sx=boss?672:112*row.species,sy=boss?0:72;
+    if(!g)return;g.imageSmoothingEnabled=false;const scale=Math.min(130/w,112/h);
+    g.drawImage(image,sx,sy,w,h,(142-w*scale)/2,120-h*scale,w*scale,h*scale);
+   };image.src='assets/story/roads30/cast-'+row.style+row.part+'.webp';
+   const levels=row.sources.map(v=>v.level),lo=Math.min(...levels),hi=Math.max(...levels);
+   const name=element('h3',row.name,'margin:0 0 6px;text-align:center;color:#f1e6bc;font-size:19px');
+   const facts=element('p',jobLabels[row.job]+' · '+kindLabels[row.kind]+' · Lv.'+lo+(hi===lo?'':'~'+hi)+' · '+(k.seen?'발견 완료':'미발견'),'text-align:center;color:#adc7be;margin:0 0 12px');
+   const tally=element('strong','누적 처치 '+k.kills.toLocaleString('ko')+'마리','display:block;text-align:center;color:#9be1b1;margin-bottom:12px');
+   const where=element('div');where.append(element('strong','서식지','color:#dce6bd'));
+   for(const s of row.sources)where.append(element('div',s.name+' · Lv.'+s.level,'margin:5px 0;color:#cfdfd9'));
+   const drops=element('div',null,'margin-top:13px;border-top:1px solid #45645f;padding-top:10px');
+   drops.append(element('strong','획득 가능 아이템','color:#dce6bd'));
+   const items=getFieldDrops(row);if(!items.length)drops.append(element('p','등록된 장비·재료 드롭 없음','color:#aac1ba;margin:6px 0'));
+   for(const item of items)drops.append(element('div',item.name,'color:#d8e9e1;margin:5px 0'));
+   const coins=row.kind==='rare'?5:row.kind==='boss'?10+row.part*5:1;
+   drops.append(element('p','코인 '+coins+(row.kind==='boss'?' · 재도전 제외':''),'color:#e9cf8b;margin:8px 0 0'));
+   detail.replaceChildren(portrait,name,facts,tally,where,drops);
+  }
+  function render(){
+   const base=all.filter(r=>(job.value==='all'||r.job===job.value)&&(kind.value==='all'||r.kind===kind.value));
+   const seen=base.filter(r=>knowledge(hero,r.id).seen).length;
+   summary.textContent='발견 '+seen+' / '+base.length+'종 · 처치 '+base.reduce((n,r)=>n+knowledge(hero,r.id).kills,0).toLocaleString('ko')+'마리';
+   const q=search.value.trim().toLocaleLowerCase('ko');
+   const rows=base.filter(r=>(status.value==='all'||knowledge(hero,r.id).seen===(status.value==='seen'))&&
+    (!q||[r.name,...r.sources.map(s=>s.name)].some(s=>s.toLocaleLowerCase('ko').includes(q))));
+   buttons=new Map();list.replaceChildren();
+   for(const row of rows){
+    const k=knowledge(hero,row.id),button=makeButton('',()=>paint(row));button.style.cssText+=';text-align:left;padding:9px 10px;border-color:#45645f';
+    button.append(element('strong',row.name,'display:block'),element('small',kindLabels[row.kind]+' · '+(k.seen?'발견':'미발견')+' · '+k.kills.toLocaleString('ko')+'마리','color:#a9c5b9'));
+    buttons.set(row.id,button);list.append(button);
+   }
+   if(rows.length)paint(rows.find(r=>r.id===selected)||rows[0]);
+   else {bookSerial++;detail.replaceChildren(element('p','검색 결과가 없어요.','color:#aac1ba'));selected=''}
+  }
+  job.onchange=kind.onchange=status.onchange=search.oninput=render;
+  try{render();bookDialog.showModal()}catch(e){closeFieldBook();return false}
+  return true;
+ }
  function talk(){
   if(!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return;
   if(atSmith()&&window.LeafFirstWorkshop)return window.LeafFirstWorkshop.open(smithX);
   if(current().spring&&LeafSprings.interact())return;
   const q=objective();
+  if(beginGather(q))return true;
   if((q?.id==='main:leaf-veins'||!q&&window.LeafFinale?.replayHere())&&current().journey.i===0&&close(actorX(),150)&&window.LeafFinale?.open())return true;
   if(!q||q.map!==current().storyId)return msg('빛나는 길표지를 따라 이동하세요.');
   if(!ground())return msg('바닥에 내려와 대화하세요.');
@@ -656,6 +929,7 @@ window.LeafRoads=(()=>{
  }
  let wait=0;
  function enter(){
+  cancelGather();
   victory=null;
   cached=null;wait=0;cooldown.fill(0);
   const hunt=current()?.journey?.hunt;
@@ -698,6 +972,7 @@ window.LeafRoads=(()=>{
   if(!current().journey)return;
   if(current().journey.i===0)dot(smithX,'#ffc372');
   if(current().spring)dot(current().spring.x,'#61ecac');
+  if(fieldEligible(current()))for(const node of gatherNodes(current()))if(!remaining(node))dot(node.x,['#8fe19d','#c4d2df','#acb7ff'][node.kind]);
   const q=objective();
   if(!q&&window.LeafFinale?.replayHere())dot(actorX(),'#abbcec');
   if(q?.map!==current().storyId)return;
@@ -929,6 +1204,7 @@ window.LeafRoads=(()=>{
   }
  }
  function tick(dt){
+  stepGather(dt);
   if(window.leafLoading||Story.paused||menuOpen||p.hp<=0)return;
   const map=current(),j=map.journey,book=books.get(j.key),q=objective();
   const local=q?.map===map.storyId,combat=local&&q.kind==='kill'&&count()<q.total;
@@ -944,6 +1220,7 @@ window.LeafRoads=(()=>{
    if(m.road&&(m.alive?!active:m.death<=0))mobs.splice(i,1);
   }
   if(!active)return;
+  discoverNearby();
   for(let i=0;i<8;i++)cooldown[i]-=dt;
   const timers=rareWait.get(p);
   if(timers)for(const [id,left] of timers){
@@ -978,6 +1255,7 @@ window.LeafRoads=(()=>{
   }else if(!j.hunt||j.hunt.slots[m.lane]?.monsterId!==m.monsterId)return;
   if(m.roadBoss)victory={owner:p,map:current(),roster:mobs,x:m.x,y:m.y,name:m.name,age:0};
   m.paid=true;cooldown[m.lane]=respawnDelay(m,j,target);
+  noteMonster(m,true);
   if(m.rare){
    if(!rareWait.has(p))rareWait.set(p,new Map());
    rareWait.get(p).set(current().storyId,40);
@@ -1474,10 +1752,13 @@ window.LeafRoads=(()=>{
  }
  function sign(){
   if(!started||!p)return;
+  syncFieldBook();
+  if(gathering&&!gatheringValid(gathering))cancelGather();
   const map=current(),j=map?.journey;
   if(!j&&!entry())return;
   const t=performance.now()/1000,g=ctx;
   g.save();
+  if(j?.hunt)drawGather(g,map,t);
   if(j?.hollow&&p.job===j.job&&!p.secondJob&&p.level>=map.min&&Math.abs(p.x-j.hollow.x)<300){
    const lit=close(j.hollow.x,96)&&home()!=null;
    hollowGate(g,j.hollow.x,t,lit,MAPS[index(j.hollow.id)]);
@@ -1588,6 +1869,7 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({resumeTown,redirect,legacyField,firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({resumeTown,gatherNodes,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();
+
 
