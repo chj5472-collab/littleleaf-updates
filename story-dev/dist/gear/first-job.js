@@ -73,13 +73,17 @@ window.LeafFirstJob=(()=>{
   a.gear.firstStyle=next;
   save();return true;
  }
+ function power(stat,n){
+  const level=Number.isInteger(n)&&n>=1&&n<=3?n:0;
+  return stat.value+level*(stat.key==='maxHp'?5:1);
+ }
  function load(a,preview=false){
   if(!eligible(a)||!a.gear?.firstEquipped&&!a.gear?.firstStyle)return empty;
   let l=cache.get(a);
   if(l&&l.gear===a.gear&&l.style===a.gear.firstStyle&&l.job===a.job&&l.level===a.level&&l.policy===window.LeafOptions&&l.kit===a.equipment?.weapon&&l.uniform===a.equipment?.armor)return l;
   const stats={},counts={},selected={},buffs=l?.gear===a.gear&&l.job===a.job?l.buffs:{};
   const plus=(k,n)=>stats[k]=(stats[k]||0)+n;
-  let crit=0;
+  let crit=0,optionChance=0,weaponLevel=0;
   const idsSeen=new Set(),duplicates=new Set();
   if(!Array.isArray(a.gear.inventory))return empty;
   for(const r of a.gear.inventory){
@@ -92,15 +96,18 @@ window.LeafFirstJob=(()=>{
    if(!usable(a,item)||item.kit&&a.equipment?.weapon!==item.kit||item.slot==='shirt'&&a.equipment?.armor)continue;
    selected[item.slot]=item;
    const {stat}=plan(item);
-   plus(stat.key,stat.value+(Number.isInteger(r.enhance)&&r.enhance>=1&&r.enhance<=3?r.enhance:0));
+   plus(stat.key,power(stat,r.enhance));
+   if(item.slot==='weapon')weaponLevel=r.enhance;
    const option=window.LeafOptions?.describe(r.options);
    if(option?.rank>0){
     const [k,v]=Object.entries(r.options[0])[0];
-    plus(k,v);
+    if(k==='critChancePct')optionChance+=v;
+    else plus(k,v);
     crit=Math.max(crit,window.LeafOptions.critical(r.options)?.damage||0);
    }
    if(item.set)counts[item.set]=(counts[item.set]||0)+1;
   }
+  plus('critChancePct',Math.min(40,optionChance));
   plus('critDamagePct',crit);
   for(const [set,count] of Object.entries(counts))
    for(const [n,bonus] of Object.entries(effects[set]||{}))
@@ -113,7 +120,7 @@ window.LeafFirstJob=(()=>{
   }
   const ids=Object.values(visible).filter(r=>!r.kit).map(r=>r.id);
   if(ids.length)prepare(a.job);
-  l={visible,style:a.gear.firstStyle,policy:window.LeafOptions,gear:a.gear,job:a.job,level:a.level,kit:a.equipment?.weapon,uniform:a.equipment?.armor,items:selected,stats,counts,buffs,
+  l={visible,weaponLevel,style:a.gear.firstStyle,policy:window.LeafOptions,gear:a.gear,job:a.job,level:a.level,kit:a.equipment?.weapon,uniform:a.equipment?.armor,items:selected,stats,counts,buffs,
    look:ids.length?armor.outfit(ids,a.job):null};
   cache.set(a,l);return l;
  }
@@ -366,9 +373,9 @@ window.LeafFirstJob=(()=>{
  function detail(a,row,remove=false){
   const item=get(row.itemId),d=plan(item),option=window.LeafOptions.describe(row.options);
   return {title:item.name+(row.enhance?' +'+row.enhance:''),tag:d.rarityName+' · Lv. '+d.level,
-   icon:()=>icon(item),detail:d.stat.label+' +'+(d.stat.value+row.enhance)+d.stat.unit+' · '+option.text,
-   facts:[...(!usable(a,item)?[['착용 조건','Lv. '+d.level+' 필요 · 현재 Lv. '+a.level,'loss']]:[]),['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text],...comparison(a,row,remove)],
+   icon:()=>icon(item),detail:d.stat.label+' +'+power(d.stat,row.enhance)+d.stat.unit+' · '+option.text,
+   facts:[...(!usable(a,item)?[['착용 조건','Lv. '+d.level+' 필요 · 현재 Lv. '+a.level,'loss']]:[]),['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text+(option.critical?' · 옵션 확률 합계 최대 40%p, 추가 피해는 최고값만 적용':'')],...comparison(a,row,remove)],
    source:source(a,item),meta:remove?'해제 예상 · 1차 장비 보너스 기준':!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중 · 1차 장비 보너스 비교 (무기 계열 고유 수치 제외)'};
  }
- return Object.freeze({unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

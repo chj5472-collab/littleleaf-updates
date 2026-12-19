@@ -17,7 +17,27 @@
  };
  const rgb=h=>h.match(/../g).map(c=>parseInt(c,16));
  const palettes=Object.fromEntries(Object.entries(colors).map(([k,v])=>[k,v.map(rgb)]));
- const valid=(item,job,kit)=>!!item&&catalog.get(item.id,job)===item&&item.kit===kit;
+ const originals=new WeakMap(),variants=new WeakMap();
+ const valid=(item,job,kit)=>!!item&&catalog.get(item.id,job)===(originals.get(item)||item)&&item.kit===kit;
+ // Stable identity per appearance and level invalidates only the affected field frames.
+ function enhanced(item,level){
+  if(!item||!Number.isInteger(level)||level<1||level>3)return item;
+  const base=originals.get(item)||item;
+  if(!valid(base,base.job,base.kit))return item;
+  if(!variants.has(base))variants.set(base,[]);
+  const list=variants.get(base);
+  if(!list[level]){
+   list[level]=Object.freeze({...base,glow:level});
+   originals.set(list[level],base);
+  }
+  return list[level];
+ }
+ const light=[null,[120,241,255],[202,151,255],[255,222,112]];
+ function illuminate(bytes,p,level,accent){
+  const tint=light[level];if(!tint)return;
+  const strength=(accent ? .76 : .16)+level*.07;
+  for(let i=0;i<3;i++)bytes[p+i]+=(255-bytes[p+i])*tint[i]/255*strength;
+ }
  const isWeapon=(job,id)=>id===6||job==='warrior'&&id===7;
  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
  const mix=(a,b,t,c)=>a[c]+(b[c]-a[c])*clamp(t);
@@ -82,7 +102,9 @@
     const u=(x*a.dx+y*a.dy)/a.length,v=(-x*a.dy+y*a.dx)/a.length;
     motif=engraving(item,u,v,a.radial);
    }
-   tone(bytes,p,palette,motif,.53);n++;
+   tone(bytes,p,palette,motif,.53);
+   if(item.glow)illuminate(bytes,p,item.glow,motif||bytes[p+1]>185);
+   n++;
   }
   return n;
  }
@@ -117,7 +139,10 @@
   if(!valid(item,'fighter',item?.kit)||!image?.width||!image.height)return image;
   const c=surface(image.width,image.height),g=c.getContext('2d',{willReadFrequently:true});
   g.drawImage(image,0,0);const px=g.getImageData(0,0,c.width,c.height),p=palettes[item.set];
-  for(let i=0;i<px.data.length;i+=4)if(px.data[i+3])tone(px.data,i,p,false,0);
+  for(let i=0;i<px.data.length;i+=4)if(px.data[i+3]){
+   tone(px.data,i,p,false,0);
+   if(item.glow)illuminate(px.data,i,item.glow,px.data[i+1]>165);
+  }
   g.putImageData(px,0,0);
   return Object.assign(c,{complete:true,naturalWidth:c.width,naturalHeight:c.height});
  }
@@ -138,5 +163,5 @@
   }
   return Object.freeze({current,show});
  }
- return Object.freeze({valid,isWeapon,paint,render,handAtlas,trial});
+ return Object.freeze({enhanced,valid,isWeapon,paint,render,handAtlas,trial});
 });

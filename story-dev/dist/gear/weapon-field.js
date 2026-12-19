@@ -7,7 +7,11 @@
   actor:p,slot:typeof activeCharacterSlot==='number'?activeCharacterSlot:null,
   sex:custom.gender,job:p.job,kit:p.equipment?.weapon,secondJob:p.secondJob
  });
- const current=()=>state.current()??window.LeafFirstJob?.load(p).visible?.weapon??null;
+ function current(){
+  const trial=state.current();if(trial)return trial;
+  const look=window.LeafFirstJob?.load(p);
+  return art.enhanced(look?.visible?.weapon??null,look?.weaponLevel);
+ }
  let cached=null,revision=0;
  const idle=window.requestIdleCallback?fn=>window.requestIdleCallback(fn,{timeout:160}):fn=>setTimeout(fn,20);
  function hands(image){

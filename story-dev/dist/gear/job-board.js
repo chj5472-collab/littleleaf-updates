@@ -213,10 +213,10 @@
   function ensureArmor(){
    return ready??=(armorAPI().then(async api=>{await api.prepare(here.job);armor=api;if(alive())for(const [slot,b] of slotNodes)paintSlot(slot,b);return api}).catch(e=>{ready=null;throw e}));
   }
-  async function drawFit(){
+  async function drawFit(candidate=null,target=center){
    if(!fitting&&!styling)return;
    const request=++ticket,control=controller=new AbortController(),signal=control.signal;
-   const selected=styling?shown:state.selection(),kit=selected.weapon?.kit??currentKit;
+   const selected=candidate||(styling?shown:state.selection()),kit=selected.weapon?.kit??currentKit;
    try{
     status.textContent='착용 외형을 준비하고 있어요.';
     const profile=profiles()[here.job];
@@ -245,18 +245,18 @@
      if(ids.length&&!look)throw Error('외형 조합 오류');
      let piece=look?api.render(image,sheet,0,look):!here.armor?profile.render(image,sheet,0,'cloth'):null;
      if(selected.weapon){
-      const old=piece;piece=root.LeafWeaponArt.render(image,sheet,0,selected.weapon,piece);
+      const old=piece;piece=root.LeafWeaponArt.render(image,sheet,0,styling?root.LeafWeaponArt.enhanced(selected.weapon,live.load(here.actor).weaponLevel):selected.weapon,piece);
       if(old&&old!==piece)old.image.width=0;
      }
      const cv=el('canvas','ljb-portrait');cv.width=260;cv.height=240;cv.setAttribute('aria-label',character.name+' 외형 시험 모습');
      const g=cv.getContext('2d'),f=root.LeafJobLayers.frame(sheet,0),unit=Math.min(215/f.ref,248/f.w,224/f.h);
      const layer=piece??{image};
      root.LeafJobLayers.draw(g,{sheet,k:0,x:130,y:230,unit,layers:{body:layer}});
-     center.replaceChildren(cv);
+     target.replaceChildren(cv);
      if(piece)piece.image.width=0;
      status.textContent=styling?'도감 등록 외형만 적용 가능 · 무기는 같은 계열만 가능':'외형 시험 · 실제 장착과 능력치는 바뀌지 않아요.';
     }finally{image.close()}
-   }catch(e){if(!signal.aborted&&request===ticket&&alive())status.textContent='외형 미리보기를 불러오지 못했어요. 실제 장비는 유지됩니다.'}
+   }catch(e){if(!signal.aborted&&request===ticket&&alive()){status.textContent='외형 미리보기를 불러오지 못했어요. 실제 장비는 유지됩니다.';if(candidate)target.textContent='미리보기 불가'}}
   }
   if(fitting||styling)drawFit();
   else{
@@ -270,7 +270,7 @@
    dialog.setAttribute('aria-label',label+' 선택');msg.setAttribute('role','status');
    let closed=false,selected=null;
    const valid=()=>!closed&&dialog.open&&dialog.isConnected&&alive()&&state.mode()===mode&&context().kit===here.kit&&context().armor===here.armor;
-   function close(){if(closed)return;closed=true;dialog.close();dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true})}
+   function close(){if(closed)return;closed=true;if(styling){cleanup();if(alive())drawFit()}dialog.close();dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true})}
    const exit=btn('닫기',close,'ljb-cancel');toolbar.append(el('strong','',label+(fitting||styling?' 외형 선택':' 장비 선택')),exit);
    const actions=el('div','ljb-actions'),confirm=btn(fitting?'입어보기':'착용',()=>{
     if(!valid()||selected===null)return;
@@ -292,7 +292,11 @@
     const b=btn('',()=>{if(!valid())return;selected=option;for(const tile of list.querySelectorAll('.ljb-choice'))tile.setAttribute('aria-pressed',String(tile===b));confirm.disabled=!fitting&&(option.first?checked||option.blocked:!owned[slot]&&(slot==='weapon'?option.value===(here.kit??null):option.value===!!here.armor));confirm.textContent=option.blocked?'레벨 부족':confirm.disabled?'현재 장착':option.remove?(fitting?'외형 해제':'해제'):(fitting?'입어보기':'착용');msg.replaceChildren();msg.scrollTop=0;
      if(styling){
       confirm.disabled=checked;confirm.textContent=checked?'적용 중':option.skin?'외형 적용':'원복';
-      msg.textContent=description;return;
+      const preview=el('div','ljb-preview','미리보기 준비 중…');
+      msg.replaceChildren(preview,el('small','',description));
+      const candidate={...shown},skin=live.get(option.skin)||owned[slot];
+      if(skin)candidate[slot]=skin;else delete candidate[slot];
+      controller?.abort();drawFit(candidate,preview);return;
      }
      if(option.detail&&detailPanel)msg.append(detailPanel(option.detail()));
      else if(!fitting&&option.info&&detailPanel)msg.append(detailPanel({...option.info(),title:option.name,detail:description}));

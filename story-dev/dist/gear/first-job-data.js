@@ -11,9 +11,9 @@
   relic:Object.freeze({id:'relic',name:'유물',rank:4})
  });
  const slots=Object.freeze({
-  weapon:['공격력','attackFlat',[8,12,16,20]],
+  weapon:['공격력','attackFlat',[8,12,16,22]],
   hat:['치명타 확률','critChancePct',[1,2,3,4]],
-  shirt:['방어력','defense',[3,5,7,9]],
+  shirt:['방어력','defense',[3,5,7,10]],
   pants:['최대 HP','maxHp',[20,35,55,80]],
   gloves:['공격력','attackPct',[1,2,3,4]],
   boots:['보행 속도','walkPct',[1,2,3,4]],
@@ -63,7 +63,7 @@
    stat:Object.freeze({key:stat[1],label:stat[0],value,unit}),
    statText:stat[0]+' +'+value+unit,
    acquisition:acquisition(level,quality.rank,item),
-   enhancement:'최대 +3 · 단계마다 '+stat[0]+' +1'+unit,
+   enhancement:'최대 +3 · 단계마다 '+stat[0]+' +'+(stat[1]==='maxHp'?5:1)+unit,
    randomOption:'공격력 30% · 보행 속도 50% · 치명타 20%',
    setEffects:Object.freeze((effects[item.set]||[]).map(([count,text])=>Object.freeze({count,text}))),
    status:'balance-proposal'

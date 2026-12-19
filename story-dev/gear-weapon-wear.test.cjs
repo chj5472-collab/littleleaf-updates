@@ -40,3 +40,31 @@ test('field and F8 registration include one read-only appearance layer per nativ
  assert.ok(read('job-viewer.js').includes('weaponArt.render'));assert.ok(read('job-viewer.js').includes('weaponArt.handAtlas'));
  assert.ok(read('weapons.html').includes('LeafWeaponWear?.show'));
 });
+test('all 26 weapons have stable +1/+2/+3 colors without moving any mask or affecting body pixels',()=>{
+ for(const item of catalog.list()){
+  const colors=new Set(),cell={W:2,H:1,l:0,t:0,mask:[6,2],rig:{},span:2};
+  for(let n=0;n<=3;n++){
+   const ink=A.enhanced(item,n);
+   assert.equal(A.enhanced(item,n),ink);
+   const bytes=new Uint8ClampedArray([125,115,92,191,11,22,33,255]);
+   assert.equal(A.paint(bytes,cell,ink,item.job,item.kit),1);
+   assert.deepEqual([...bytes.slice(3)],[191,11,22,33,255]);
+   colors.add(bytes.slice(0,3).join());
+  }
+  assert.equal(colors.size,4);
+ }
+});
+test('development motion index keeps paired anchors and all source frames within sheet bounds',()=>{
+ const context={window:{}};
+ require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname,'dist/gear/job-sheets.js'),'utf8'),context);
+ const {sheets}=context.window.LeafJobSheets,L=require('./dist/gear/job-layers.js');
+ for(const s of sheets){
+  assert.ok(sheets.some(t=>t.sex!==s.sex&&s.job===t.job&&s.kit===t.kit&&s.move===t.move&&s.count===t.count));
+  if(s.move==='hands')continue;
+  for(let i=0;i<s.count;i++){
+   const f=L.frame(s,i);
+   assert.ok(f.sx>=0&&f.sy>=0&&f.sx+f.w<=s.width&&f.sy+f.h<=s.height,s.path);
+   assert.ok(f.root[0]>=0&&f.root[0]<=f.w&&f.root[1]>=0&&f.root[1]<=f.h);
+  }
+ }
+});

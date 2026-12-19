@@ -38,3 +38,13 @@
  .lfw-list canvas{width:28px;height:28px}
  .lfw-list button{flex-wrap:wrap}
 }
+#menuBackdrop .window-header,.lfw header,.ljb-dialog-head,.leaf-display>strong{cursor:move;touch-action:none;user-select:none}
+#windowEyebrow[data-shortcut]:after{content:'  [ ' attr(data-shortcut) ' ]'}
+.leaf-muted-log #leaf-hunt-log{display:none!important}
+.leaf-display{width:min(340px,90vw);padding:18px;box-sizing:border-box;border-radius:14px;border:2px solid #caa96e;background:#173337;color:#fff1c5;font:600 15px/1.5 system-ui}
+.leaf-display[open]{display:grid;gap:12px}
+.leaf-display::backdrop{background:#07182099}
+.leaf-display label{display:flex;justify-content:space-between;align-items:center}
+.leaf-display small{color:#b2dacf}
+.leaf-display button,.leaf-display select{font:inherit;padding:6px 12px;border:1px solid #81a598;background:#28534e;color:#fff3d3;border-radius:7px;cursor:pointer}
+.leaf-display input{accent-color:#86dc95;width:18px;height:18px}

@@ -1678,3 +1678,41 @@ test('workshop grade selection, review, cancel and commit keep enhanced copies a
  assert.equal(m.bag().length,1);assert.equal(m.bag()[0],keep);assert.equal(c.p.gear.forgeShards,4);
  dialog.oncancel({preventDefault(){}});assert.equal(c.Story.paused,false);assert.equal(dialog.open,false);
 });
+test('display preferences: clamped position, bindings, notices and damage toggles persist independently',()=>{
+ const storage=new Map(),events={};
+ function boot(){
+  const main=new Node('section'),options=new Node('nav'),body=new Node('body'),key=new Node('kbd');
+  key.dataset.bind='inventory';body.append(main,options);
+  main.getClientRects=()=>[{}];
+  const c={window:null,menuOpen:'inventory',inventoryTab:'장비',innerWidth:800,innerHeight:450,
+   keyName:k=>k,bindings:{inventory:'KeyI'},Option:class{},requestAnimationFrame:f=>f(),MutationObserver:class{observe(){}},
+   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},addEventListener(k,f){events[k]=f},
+   document:{body,documentElement:body,addEventListener(k,f){events[k]=f},querySelector:s=>s.includes('.game-window')?main:null,
+    querySelectorAll:s=>s==='[data-bind]'?[key]:[],getElementById:()=>options,createElement(t){const n=new Node(t);n.add=()=>{};return n}}};
+  c.window=c;vm.runInNewContext(gear('display'),c);
+  return {c,main,key,dialog:body.querySelector('dialog'),api:c.LeafDisplay};
+ }
+ const {c,key,main,dialog,api}=boot();
+ for(const [w,h] of [[360,640],[800,450],[1280,720],[1920,1080]]){
+  const r={left:20,top:15,width:303,height:355};
+  for(const n of [-5000,5000]){
+   const [x,y]=api.position(r,w,h,n,n);
+   assert.ok(r.left+x>=0&&r.top+y>=0&&r.left+x+r.width<=w&&r.top+y+r.height<=h);
+  }
+ }
+ const size=dialog.querySelector('select');size.value='110';size.onchange();assert.equal(main.style.zoom,'1.1');
+ const [damage,notices]=dialog.querySelectorAll('input');
+ damage.checked=false;damage.onchange();assert.equal(api.damage,false);assert.equal(api.notices,true);
+ notices.checked=false;notices.onchange();assert.equal(api.notices,false);
+ c.bindings.inventory='KeyB';api.refresh();assert.equal(key.textContent,'KeyB');
+ const handle={closest:()=>main,setPointerCapture(){}};
+ events.pointerdown({target:{closest:s=>s.startsWith('button')?null:handle},button:0,isPrimary:true,pointerId:2,clientX:30,clientY:40});
+ handle.onpointermove({pointerId:2,clientX:70,clientY:80});handle.onlostpointercapture();
+ assert.equal(boot().main.style.translate,main.style.translate);
+ const current=boot();current.c.Event=class{};current.dialog.showModal();
+ current.dialog.matches=()=>true;current.dialog.dispatchEvent=()=>true;
+ current.c.document.querySelectorAll=()=>[current.dialog];
+ let stopped=false;
+ events.keydown({code:'Escape',stopImmediatePropagation(){stopped=true},preventDefault(){}});
+ assert.ok(stopped);assert.equal(current.dialog.open,false);assert.equal(current.c.menuOpen,'inventory');
+});

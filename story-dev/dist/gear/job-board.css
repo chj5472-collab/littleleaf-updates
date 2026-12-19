@@ -87,3 +87,5 @@
 .ljb-summary p{grid-column:1/-1}
 .ljb-summary strong{text-align:right;overflow-wrap:anywhere}
 #game #menuBackdrop .ljb-presets .ljb-actions button{padding:7px 3px;white-space:normal}
+#game #menuBackdrop .ljb-preview{display:grid;place-items:center;background:radial-gradient(ellipse,#486353,#132e2c);border-radius:8px;color:#fff4d9;margin-bottom:4px}
+#game #menuBackdrop .ljb-preview canvas.ljb-portrait{position:static;transform:none;width:auto;height:min(18vh,130px);image-rendering:pixelated}

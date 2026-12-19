@@ -76,7 +76,7 @@ window.LeafForgeScreen=(()=>{
    busy=true;
    if(connected)settled(result);
    stage.dataset.hit=result.success?'success':'miss';
-   window.LeafGearFeedback?.play(result.success?'success':'miss');
+   window.LeafGearFeedback?.forge?.(stage,result);
    const index=E.allIds.indexOf(result.itemId),row=el('div','lf-history-row');
    row.dataset.outcome=result.success?'success':'miss';
    row.append(el('strong','',items[index]?.name||'장비'),el('span','',result.success?'+'+result.before+' → +'+result.level:'실패 · +'+result.level+' 유지'),el('small','','−'+result.cost+' 코인'));
@@ -176,7 +176,7 @@ window.LeafForgeScreen=(()=>{
    let hint=errors[q.reason]||'실패해도 장비와 강화 단계는 유지돼요.';
    if(q.reason==='funds')hint=(connected?'코인이 ':'연습 코인이 ')+(q.cost-session.coins)+'개 부족해요.';
    if(result){
-    const outcome=result.success?'성공!  +'+result.before+' → +'+result.level:'실패 · +'+result.level+' 유지';
+    const outcome=result.success?(result.level===3?'최대 강화 달성!  +':'성공!  +')+result.before+' → +'+result.level:'실패 · +'+result.level+' 유지';
     hint=outcome+' · '+result.cost+' 코인 사용'+(q.reason==='funds'?' · 다음 시도 잔액 부족':'');
    }
    message.textContent=hint;lock();

@@ -413,3 +413,51 @@ for(const job of ['warrior','mage','archer','fighter']){
   assert.ok(p.gear.collection.includes(first.itemId));
  });
 }
+for(const job of ['warrior','mage','archer','fighter']){
+ test(job+' · levels 10–30, growth, stacked critical rolls and retained enhancement under skins',()=>{
+  const c=setup(job),{p,L,F}=c,m=L.session(p,0).model;
+  const pool=c.items.filter(it=>!it.job||it.job===job);
+  let previous=0;
+  for(p.level=10;p.level<=30;p.level++){
+   const available=pool.filter(it=>F.usable(p,it));
+   assert.ok(available.length>=previous&&available.length);
+   previous=available.length;
+  }
+  assert.equal(previous,pool.length);
+  p.level=30;
+  const set=pool.find(it=>it.kit&&F.plan(it).rank===4).set;
+  for(const it of pool.filter(it=>it.set===set)){
+   const r=m.receive(it.id);r.enhance=3;r.options=[{critChancePct:10}];
+   assert.ok(F.equip(p,0,it.slot,r.uid));
+  }
+  const look=F.load(p);
+  assert.equal(look.weaponLevel,3);
+  assert.equal(look.stats.attackFlat,25);
+  assert.equal(look.stats.maxHp,95);
+  assert.equal(look.stats.critChancePct,47+(set==='falcon'?4:0));
+  const replacement=pool.find(it=>it.kit===p.equipment.weapon&&it.set!==set);
+  m.receive(replacement.id);c.menuOpen='character';
+  assert.ok(F.style(p,0,'weapon',replacement.id));
+  assert.equal(F.load(p).visible.weapon.id,replacement.id);
+  assert.equal(F.load(p).weaponLevel,3);
+  assert.deepEqual(F.load(p).stats,look.stats);
+ });
+}
+test('first job forge uses the same growth as the equipped stats, prices and odds for every grade',()=>{
+ const c=setup(),{p,L,F}=c,m=L.session(p,0).model;
+ c.menuOpen=null;p.coins=100000;
+ const v=c.LeafFirstWorkshop.visit(330,()=>0);
+ for(let rank=1;rank<=4;rank++){
+  const item=c.items.find(it=>F.usable(p,it)&&it.slot==='pants'&&F.plan(it).rank===rank);
+  assert.ok(item);
+  const r=m.receive(item.id),plan=F.plan(item);
+  for(let i=0;i<3;i++){
+   const q=v.forge.quote(r.uid);
+   assert.equal(q.value,plan.stat.value+5*i);
+   assert.equal(q.cost,[0,4,6,9,12][rank]*(i+1));
+   assert.equal(q.chance,[100,85,65][i]);assert.equal(q.required,rank*(i+1));
+   assert.ok(v.forge.attempt(q).success);
+  }
+  assert.equal(v.forge.quote(r.uid).reason,'max');
+ }
+});

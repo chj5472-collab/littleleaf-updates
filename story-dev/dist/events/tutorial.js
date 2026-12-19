@@ -204,6 +204,7 @@ window.LeafHuntLog=(()=>{
  }
  function next(){
   timer=0;sync();
+  if(window.LeafDisplay?.notices===false)pending.length=0;
   if(!pending.length)return;
   const line=document.createElement('div');
   line.textContent=pending.shift();
@@ -215,6 +216,7 @@ window.LeafHuntLog=(()=>{
   timer=setTimeout(next,200);
  }
  function push(message){
+  if(window.LeafDisplay?.notices===false)return;
   sync();
   if(!feed)mount();
   if(!feed)return;
