@@ -112,8 +112,12 @@ window.LeafRoads=(()=>{
   return questTarget?1.65:roles[roleOf(j,m.species)][2];
  }
  function patrol(m,dt){
-  const j=current().journey,code=behavior[j.key][m.species],kind=code.toUpperCase();
-  const ai=m.brain??={kind,passive:!m.rare&&code!==kind,cool:.58+.12*(m.lane%4),alert:0};
+  const map=current(),j=map.journey;
+  if(!m.brain){
+   const code=behavior[j.key][m.species],kind=code.toUpperCase();
+   m.brain={kind,passive:!m.rare&&code!==kind,cool:.58+.12*(m.lane%4),alert:0};
+  }
+  const ai=m.brain,kind=ai.kind;
   const dx=p.x-m.x,d=Math.abs(dx),dir=Math.sign(dx)||1;
   const near=Math.abs(p.y-m.base)<72&&d<((kind==='R'?380:250)+j.part*15);
   const pace=1+.04*j.part+.025*m.species+(m.rare ? .1 : 0);
@@ -121,10 +125,13 @@ window.LeafRoads=(()=>{
   else ai.alert=Math.max(0,ai.alert-dt);
   ai.cool=Math.max(0,ai.cool-dt);
   const walk=(target,speed)=>{m.x+=Math.max(-speed*dt,Math.min(speed*dt,target-m.x))};
-  const leash=m.base===574?295:186;
-  const ledge=m.base!==GROUND&&current().platforms.find(b=>b.y===m.base&&m.home>=b.x&&m.home<=b.x+b.w);
-  const left=Math.max(40,m.home-leash,ledge?ledge.x+16:0),right=Math.min(current().width-40,m.home+leash,ledge?ledge.x+ledge.w-16:Infinity);
-  const limit=x=>Math.min(right,Math.max(left,x));
+  if(!ai.bounds||ai.bounds.map!==map||ai.bounds.base!==m.base||ai.bounds.home!==m.home){
+   const leash=m.base===574?295:186;
+   const ledge=m.base!==GROUND&&map.platforms.find(b=>b.y===m.base&&m.home>=b.x&&m.home<=b.x+b.w);
+   ai.bounds={map,base:m.base,home:m.home,left:Math.max(40,m.home-leash,ledge?ledge.x+16:0),
+    right:Math.min(map.width-40,m.home+leash,ledge?ledge.x+ledge.w-16:Infinity)};
+  }
+  const {left,right}=ai.bounds,limit=x=>Math.min(right,Math.max(left,x));
   if(ai.wind>0){
    ai.wind=Math.max(0,ai.wind-dt);m.facing=ai.dir;
    if(ai.wind>0)return;
@@ -650,12 +657,15 @@ window.LeafRoads=(()=>{
  }
  function nearestNode(map=current()){
   if(!fieldEligible(map)||!ground())return;
-  return gatherNodes(map).filter(n=>Math.abs(p.x-n.x)<=67).sort((a,b)=>Math.abs(p.x-a.x)-Math.abs(p.x-b.x))[0];
+  let nearest,distance=68;
+  for(const node of gatherNodes(map)){const d=Math.abs(p.x-node.x);if(d<=67&&d<distance){nearest=node;distance=d}}
+  return nearest;
  }
  function questPriority(q,map){
   if(q?.map!==map.storyId)return false;
   if(ready())return true;
-  return q.kind==='inspect'&&Array.from({length:q.total},(_,i)=>i+1).some(n=>close(siteX(n,q.total),96));
+  if(q.kind==='inspect')for(let n=1;n<=q.total;n++)if(close(siteX(n,q.total),96))return true;
+  return false;
  }
  function beginGather(q){
   const map=current(),node=nearestNode(map);
@@ -733,7 +743,7 @@ window.LeafRoads=(()=>{
  }
 
  // Main catalog remains unchanged (gear drop distribution depends on its 80 entries).
- let fieldBookRows,fieldDrops;
+ let fieldBookRows,fieldBookIndex,fieldDrops;
  function monsterBook(){
   if(fieldBookRows)return fieldBookRows;
   if(!books.size)return [];
@@ -752,7 +762,7 @@ window.LeafRoads=(()=>{
     job:book.job,key:book.key,style:book.style,part:book.part,species:secret.journey.rareSpecies,kind:'rare',
     sources:Object.freeze([{id:secret.storyId,name:secret.name,level:secret.journey.hunt.max}])}));
   }
-  fieldBookRows=Object.freeze(out);return fieldBookRows;
+  fieldBookRows=Object.freeze(out);fieldBookIndex=new Map(out.map(row=>[row.id,row]));return fieldBookRows;
  }
  function knowledge(hero,id){
   const row=hero?.story?.monsterBook?.entries?.[id];
@@ -762,8 +772,8 @@ window.LeafRoads=(()=>{
   const map=current(),j=map?.journey;
   if(!p?.story||!j||j.job!==p.job||!m?.road||m.source!==j.key||!mobs.includes(m)||kill&&(!m.paid||m.alive!==false))return false;
   const id=j.key+'/'+m.monsterId,before=knowledge(p,id);if(before.seen&&!kill)return false;
-  const row=monsterBook().find(r=>r.id===id&&r.sources.some(s=>s.id===map.storyId));
-  if(!row)return false;
+  monsterBook();const row=fieldBookIndex?.get(id);
+  if(!row||!row.sources.some(s=>s.id===map.storyId))return false;
   if(!object(p.story.monsterBook)||p.story.monsterBook.version!==1)p.story.monsterBook={version:1,entries:{}};
   const book=p.story.monsterBook;if(!object(book.entries))book.entries={};
   book.entries[id]={seen:true,kills:Math.min(Number.MAX_SAFE_INTEGER,before.kills+(kill?1:0))};
@@ -932,13 +942,12 @@ window.LeafRoads=(()=>{
   cancelGather();
   victory=null;
   cached=null;wait=0;cooldown.fill(0);
-  const hunt=current()?.journey?.hunt;
-  if(current()?.journey?.secret){
-   const lane=hunt.slots.findIndex(slot=>slot.rare);
-   cooldown[lane]=rareWait.get(p)?.get(hunt.id)||0;
-  }
+  const map=current(),j=map?.journey;
+  if(j?.secret){
+   const lane=j.hunt.slots.findIndex(slot=>slot.rare);
+   cooldown[lane]=respawnLeft(map.storyId,40);
+  }else if(j?.i===6)cooldown[0]=respawnLeft(map.storyId,12);
   if(p.x<240){p.x=288;p.dir=1}
-  const j=current()?.journey;
   if(j&&!j.i&&(p.story[j.key]?.index??0)<2){
    p.x=actorX()-110;p.dir=1;
    if(typeof cameraForPlayer==='function')cam=cameraForPlayer();
@@ -959,6 +968,7 @@ window.LeafRoads=(()=>{
   if(saved!=null&&MAPS[saved].journey.job===p.job&&!p.secondJob)p.map=saved;
   if(p.map===Story.ids.ridge)p.map=resumeTown()??p.map;
   else p.map=redirect(p.map);
+  if(!MAPS[p.map])p.map=resumeTown()??Story.ids.ridge;
   const map=MAPS[p.map],j=map?.journey;
   if(j){
    if(home()==null)p.map=resumeTown()??Story.ids.ridge;
@@ -1000,7 +1010,17 @@ window.LeafRoads=(()=>{
   }
   sourceCatalog=Object.freeze(rows);return sourceCatalog;
  }
- const cooldown=new Float32Array(8),rareWait=new WeakMap();
+ const cooldown=new Float32Array(8);
+ // Rare and completed-boss cooldowns belong to the saved character, not to the map session.
+ function respawnLeft(id,seconds,now=Date.now()){
+  const deadline=p.story?.roadRespawns?.[id];
+  return Number.isFinite(deadline)&&deadline>now&&deadline<=now+(seconds+5)*1000?
+   Math.min(seconds,(deadline-now)/1000):0;
+ }
+ function rememberRespawn(id,seconds){
+  if(!object(p.story.roadRespawns))p.story.roadRespawns={};
+  p.story.roadRespawns[id]=Date.now()+seconds*1000;
+ }
  // Each chapter keeps a recognizable eight-bar motif across its seven arrangements.
  function score(){
   const motifs=[
@@ -1081,14 +1101,15 @@ window.LeafRoads=(()=>{
   return {monster:row?.monsters.map(v=>v.name).join(' · ')||'',level:row?row.min+'~'+row.max:null,npcs:[...new Set(npcs)]};
  }
  // Per-channel debounce keeps simultaneous area damage from stacking audio peaks.
- const lastCue=new Map();
+ const lastCue=new WeakMap();
  function cue(m,type){
   if(typeof leafSound==='undefined'||!m.roadBoss&&(m.x<cam-100||m.x>cam+W+100))return;
   const bus=leafSound.storyBus?.();
   if(!bus?.out)return;
   const {ac,out}=bus,now=ac.currentTime;
-  if(now-(lastCue.get(type)??-1)<.075)return;
-  lastCue.set(type,now);
+  let last=lastCue.get(ac);if(!last){last=new Map();lastCue.set(ac,last)}
+  if(now-(last.get(type)??-1)<.075)return;
+  last.set(type,now);
   const j=current().journey,pitch=(1+j.style*.11+j.part*.04+m.species*.072)*(m.roadBoss ? .52 : 1);
   const accent=m.duel&&type>=4?[1,1.25,1.5][m.duel.slot]:1;
   const role=m.roadBoss?'G':roleOf(j,m.species);
@@ -1206,14 +1227,17 @@ window.LeafRoads=(()=>{
  function tick(dt){
   stepGather(dt);
   if(window.leafLoading||Story.paused||menuOpen||p.hp<=0)return;
-  const map=current(),j=map.journey,book=books.get(j.key),q=objective();
+  const map=current(),j=map?.journey;
+  if(!j)return;
+  const book=books.get(j.key),q=objective();
   const local=q?.map===map.storyId,combat=local&&q.kind==='kill'&&count()<q.total;
   if(victory&&(victory.map!==map||victory.owner!==p||victory.roster!==mobs||(victory.age+=dt)>=2))victory=null;
   const repeat=j.i===6&&rematch(book);
   const boss=j.i===6&&(combat&&q.total===1||repeat);
   // Quiet ground while a conversation, search or report is pending.
-  const active=boss||j.hunt&&(!local||combat)&&book.job===p.job&&!p.secondJob&&
-   p.level>=map.min&&p.story?.[book.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
+  const eligible=book.job===p.job&&!p.secondJob&&p.level>=map.min&&
+   p.story?.[book.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
+  const active=eligible&&(boss||j.hunt&&(!local||combat));
   for(let i=mobs.length-1;i>=0;i--){
    const m=mobs[i];
    if(m.road)animate(m,dt);
@@ -1221,14 +1245,14 @@ window.LeafRoads=(()=>{
   }
   if(!active)return;
   discoverNearby();
-  for(let i=0;i<8;i++)cooldown[i]-=dt;
-  const timers=rareWait.get(p);
-  if(timers)for(const [id,left] of timers){
-   if(left<=dt)timers.delete(id);else timers.set(id,left-dt);
-  }
+  for(let i=0;i<8;i++)cooldown[i]=Math.max(0,cooldown[i]-dt);
+  if(j.secret)cooldown[j.hunt.slots.findIndex(s=>s.rare)]=respawnLeft(map.storyId,40);
+  else if(repeat)cooldown[0]=Math.max(cooldown[0],respawnLeft(map.storyId,12));
   if((wait-=dt)>0)return;
   const slots=boss?[{x:map.width*.64,y:GROUND,monsterId:repeat?Object.keys(book.plan.enemies).at(-1):q.target}]:j.hunt.slots;
-  const free=i=>cooldown[i]<=0&&!mobs.some(m=>m.road&&m.lane===i);
+  let occupied=0;
+  for(const m of mobs)if(m.road)occupied|=1<<m.lane;
+  const free=i=>cooldown[i]<=0&&!(occupied&(1<<i));
   let lane=combat?slots.findIndex((s,i)=>s.monsterId===q.target&&free(i)):-1;
   if(lane<0)lane=slots.findIndex((s,i)=>free(i));
   if(lane<0)return;
@@ -1237,14 +1261,14 @@ window.LeafRoads=(()=>{
   const level=rare?j.hunt.max:repeat?map.min:boss?q.level:map.min+species%3;
   const stats=boss?encounter(level,true,book.part):fieldStats(level,j,species,rare);
   const xp=repeat?0:killXP(book,boss,level,combat&&monsterId===q.target);
-  mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,monsterId,roadBoss:boss,roadRematch:repeat,
+  mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,roadMap:map.storyId,roadSlot:activeCharacterSlot,monsterId,roadBoss:boss,roadRematch:repeat,
    species,rare,name:rare?j.rareName:book.plan.enemies[monsterId],level,...stats,maxHP:stats.hp,xp,pulse:2.5}));
   if(boss)window.LeafPerfect?.start(mobs.at(-1));
   wait=.13;
  }
  function killed(m){
   const api=LeafJobChapters.active(),q=objective(),j=current().journey;
-  if(!j||j.job!==p.job||p.secondJob||p.hp<=0||!m.road||m.paid||m.alive!==false||!mobs.includes(m)||m.source!==j.key||!api||menuOpen||Story.paused||window.leafLoading)return;
+  if(!j||j.job!==p.job||p.secondJob||p.hp<=0||!m.road||m.paid||m.alive!==false||!mobs.includes(m)||m.source!==j.key||m.roadMap!==current().storyId||m.roadSlot!==activeCharacterSlot||!api||menuOpen||Story.paused||window.leafLoading)return;
   // A mixed pack can outlive its objective. Extra kills in the same hit still
   // earn ordinary drops without advancing or paying the completed objective twice.
   const target=q?.map===current().storyId&&q.kind==='kill'&&q.target===m.monsterId&&count()<q.total;
@@ -1257,10 +1281,7 @@ window.LeafRoads=(()=>{
   if(m.roadBoss)victory={perfect:window.LeafPerfect?.finish(m),owner:p,map:current(),roster:mobs,x:m.x,y:m.y,name:m.name,age:0};
   m.paid=true;cooldown[m.lane]=respawnDelay(m,j,target);
   noteMonster(m,true);
-  if(m.rare){
-   if(!rareWait.has(p))rareWait.set(p,new Map());
-   rareWait.get(p).set(current().storyId,40);
-  }
+  if(m.rare||m.roadRematch)rememberRespawn(current().storyId,m.rare?40:12);
   p.kills=(p.kills||0)+1;
   if(!m.roadRematch){
    m.xp=killXP(books.get(j.key),m.roadBoss,m.level,target);
@@ -1588,6 +1609,32 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
+ // One transparent ground strip for the active palette/width; no animation or collision cached.
+ let groundStrip;
+ function paintGround(rect,from,to,a){
+  for(let y=574;y<720;y+=32){
+   for(let x=Math.floor(from/90)*90-(y%64?45:0);x<to;x+=90){
+    rect(x,y,88,30,a[1]);rect(x,y,88,4,a[2]);rect(x+4,y+6,66,3,a[2]+'88');
+    rect(x+((x+90)*y%43),y+20,19,4,a[0]+'66');
+   }
+  }
+ }
+ function groundImage(map,style,a){
+  const width=Math.ceil(map.width)+90;
+  if(groundStrip?.width===width&&groundStrip.style===style)return groundStrip.canvas;
+  groundStrip={width,style,canvas:null};
+  // Keep the allocation bounded on small devices, or use the original renderer.
+  if(width>8192||width<=0)return null;
+  try{
+   const c=typeof OffscreenCanvas==='function'?new OffscreenCanvas(width,158):
+    typeof document!=='undefined'&&document.createElement?document.createElement('canvas'):null;
+   if(!c)return null;
+   c.width=width;c.height=158;
+   const ctx=c.getContext('2d');if(!ctx)return null;
+   paintGround((x,y,b,h,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),y-574,b,h)},0,width,a);
+   groundStrip.canvas=c;return c;
+  }catch{return null}
+ }
  function draw(g,view,w,t,state,lift=0){
   const map=current(),{style,i,part}=map.journey,a=palette[style],img=sheet(map.journey,'vista');
   g.save();g.imageSmoothingEnabled=false;
@@ -1605,12 +1652,10 @@ window.LeafRoads=(()=>{
   air(g,map.journey,w,view,t);
   g.translate(-view,lift);
   const rect=(x,y,b,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),b,h)};
-  for(let y=574;y<720;y+=32){
-   for(let x=Math.floor(view/90)*90-(y%64?45:0);x<view+w;x+=90){
-    rect(x,y,88,30,a[1]);rect(x,y,88,4,a[2]);rect(x+4,y+6,66,3,a[2]+'88');
-    rect(x+((x+90)*y%43),y+20,19,4,a[0]+'66');
-   }
-  }
+  const strip=groundImage(map,style,a),left=Math.floor(view),right=Math.ceil(view+w);
+  if(strip&&left>=0&&right<=strip.width&&right>left)
+   g.drawImage(strip,left,0,right-left,158,left,574,right-left,158);
+  else paintGround(rect,view,view+w,a);
   const shade=g.createLinearGradient(0,574,0,720);shade.addColorStop(0,'#13102400');shade.addColorStop(1,'#0a0f22ea');
   rect(view,574,w,146,shade);rect(view,574,w,5,a[4]);
   for(const b of map.platforms){
@@ -1634,8 +1679,11 @@ window.LeafRoads=(()=>{
    }
   });
  }
+ const tagWidths=new WeakMap();
  function tag(g,x,y,label,color='#fff3bd'){
-  g.save();g.textAlign='center';g.font='bold 16px system-ui';const w=g.measureText(label).width+26;
+  g.save();g.textAlign='center';g.font='bold 16px system-ui';
+  let widths=tagWidths.get(g);if(!widths){widths=new Map();tagWidths.set(g,widths)}
+  let w=widths.get(label);if(w===undefined){if(widths.size>=256)widths.clear();w=g.measureText(label).width+26;widths.set(label,w)}
   g.fillStyle='#111728dc';g.beginPath();g.roundRect(x-w/2,y-20,w,30,9);g.fill();
   g.fillStyle=color;g.fillText(label,x,y);g.restore();
  }
@@ -1872,5 +1920,6 @@ window.LeafRoads=(()=>{
  }
  return Object.freeze({resumeTown,gatherNodes,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();
+
 
 
