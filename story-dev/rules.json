@@ -577,5 +577,7 @@
   ["game.js", "p.hp-=dmg;recordAdventurerHit(dmg);", "window.LeafPerfect?.hit();p.hp-=dmg;recordAdventurerHit(dmg);"],
   ["game.js", "window.LeafSprings?.revive()||", "window.LeafPerfect?.retreat()||window.LeafSprings?.revive()||"],
   ["game.js", "if(!started||menuOpen||Math.abs(p.y-GROUND)>20)return false;", "if(!started||menuOpen||Math.abs(p.y-GROUND)>20)return false;\n if(window.LeafPerfect?.retreat())return true;"],
-  ["index.html", "<script src=\"events/achievements.js\"></script>", "<script src=\"events/achievements.js\"></script><script src=\"events/perfect.js\"></script>"]
+  ["index.html", "<script src=\"events/achievements.js\"></script>", "<script src=\"events/achievements.js\"></script><script src=\"events/perfect.js\"></script>"],
+  ["game.js", "for(const m of mobs){if(!m.alive&&m.death<=0)continue;if(m.king){", "const roadDrawLeft=StoryCamera.left();for(const m of mobs){if((!m.alive&&m.death<=0)||(m.road&&(m.x<roadDrawLeft-320||m.x>roadDrawLeft+W+320)))continue;if(m.king){"]
 ]
+
