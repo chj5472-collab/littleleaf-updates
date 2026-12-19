@@ -1885,7 +1885,7 @@ window.LeafRoads=(()=>{
    if(j.i===0){
     pixels(g,citizen,smithX,574,8,['#291c26','#784338','#bd6735','#ffbf64','#ffdbb6']);
     pixels(g,['..11111..','.1333331.','111111111'],smithX,484,8,['#291c26','#784338','#bd6735','#ffbf64','#ffdbb6']);
-    tag(g,smithX,438,'대장장이 · 물약 · '+Story.control('talk'),'#ffe5a8');
+    Story.npcName?.(g,'대장장이 · 대장간',smithX,438);
    }
    if(map.spring){
     Windhaven.foreground(g,map.storyId,cam,W,t);LeafSprings.draw(g);
@@ -1893,7 +1893,7 @@ window.LeafRoads=(()=>{
    }
    if(!q&&window.LeafFinale?.replayHere()){
     StoryActors.sprite('레온',actorX(),p.x<actorX()?-1:1);
-    tag(g,actorX(),438,'레온 · 이야기 다시 보기  '+Story.control('talk'));
+    Story.npcName?.(g,'레온',actorX(),438);
    }
    if(q?.map===map.storyId){
     if(q.kind==='talk'){
@@ -1908,7 +1908,7 @@ window.LeafRoads=(()=>{
      const hats=[['....4....','...434...','..33333..','111111111'],['..22222..','.2333332.','233444332'],['...2.2...','..44344..','.4333334.'],['...1111..','..133331.','.13332221'],['...444...','..32223..','..33333..']];
      pixels(g,hats[Math.abs(id)%5],actorX(),y-90,8,clothes);
      }
-     tag(g,actorX(),438,name+'  '+Story.control('talk'));
+     Story.npcName?.(g,name,actorX(),438);
      }
     }else if(q.kind==='inspect'){
      for(let n=1;n<=q.total;n++){
@@ -1966,6 +1966,7 @@ window.LeafRoads=(()=>{
  }
  return Object.freeze({resumeTown,migrateLegacy,gatherNodes,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();
+
 
 
 
