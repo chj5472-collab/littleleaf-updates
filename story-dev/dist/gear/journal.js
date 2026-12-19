@@ -222,7 +222,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    if(slot!==null)clear();nav.hidden=true;return;
   }
   if(slot!==null&&(slot!==activeCharacterSlot||owner!==p))clear();
-  if(dialog.open&&menuOpen!=='questLog')close();
+  if(dialog.open&&!window.LeafWindows&&menuOpen!=='questLog')close();
   const key=keyName(bindings.questLog)||'';
   if(lastKey!==key){lastKey=key;nav.firstElementChild.hidden=!key;nav.firstElementChild.textContent=key}
   const mode=board.dataset.ready||'';
@@ -247,17 +247,19 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  }
  function close(){
   if(!dialog.open)return false;
-  dialog.close();if(menuOpen==='questLog')menuOpen=null;clearHeldInputs();$('world').focus({preventScroll:true});
+  dialog.close();if(menuOpen==='questLog')menuOpen=null;if(!window.LeafWindows)clearHeldInputs();$('world').focus({preventScroll:true});
   return true;
  }
  function open(id){
   if(dialog.open||!started||!characterCreated||menuOpen||capturing||window.leafLoading||Story.paused||
-     StoryEvents.active()||StoryDialogue.active()||StoryTrial.active()||document.querySelector('dialog[open]')||$('game').inert)return false;
+     StoryEvents.active()||StoryDialogue.active()||StoryTrial.active()||document.querySelector(window.LeafWindows?'dialog:modal':'dialog[open]')||$('game').inert)return false;
   refresh(true);if(slot===null)return false;
   const v=log.snapshot();if(v.slot!==slot)return false;
   category='all';notice='';selected=typeof id==='string'?id:v.tracked[0];folded.clear();
   list.scrollTop=detail.scrollTop=0;draw(v);
-  dialog.showModal();menuOpen='questLog';clearHeldInputs();find('.closejr').focus({preventScroll:true});
+  if(window.LeafWindows)window.LeafWindows.show(dialog,close);
+  else{dialog.showModal();menuOpen='questLog';clearHeldInputs()}
+  find('.closejr').focus({preventScroll:true});
   return true;
  }
  const toggle=()=>dialog.open?close():open();
@@ -268,7 +270,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  // Escape and menu shortcuts are already dispatched by the engine.
  const nativeClose=closeMenu,nativeOpen=openMenu;
  closeMenu=function(...args){if(dialog.open&&menuOpen==='questLog')return close();return nativeClose.apply(this,args)};
- openMenu=function(...args){if(dialog.open)close();return nativeOpen.apply(this,args)};
+ openMenu=function(...args){if(dialog.open&&!window.LeafWindows)close();return nativeOpen.apply(this,args)};
  nav.onclick=()=>open();
  hud.onclick=e=>{if(valid(slot))open(e.target.closest('button')?.dataset.id)};
  find('nav').onclick=e=>{

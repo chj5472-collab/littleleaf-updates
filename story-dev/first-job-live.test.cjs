@@ -103,10 +103,13 @@ test('a cleared chapter allows boss gear rematches without new story receipts, X
  const m=c.mobs[0];assert.ok(m.roadRematch);m.alive=false;m.death=0;
  let n=0;c.Story.scatter=(m,d)=>{assert.equal(d.coins,0);n++};
  f.killed(m);f.killed(m);assert.equal(n,1);assert.ok(!c.xp);
- const {monsterBook,...unchanged}=p.story;
+ const {monsterBook,roadRespawns,...unchanged}=p.story;
+ assert(roadRespawns[c.MAPS[p.map].storyId]>Date.now());
  assert.equal(monsterBook.entries[m.source+'/'+m.monsterId].kills,1);
  assert.equal(JSON.stringify(unchanged),before);
- f.tick(1);assert.equal(c.mobs.length,0);f.tick(12);assert.ok(c.mobs[0].roadRematch);
+ f.tick(1);assert.equal(c.mobs.length,0);
+ c.Date={now:()=>roadRespawns[c.MAPS[p.map].storyId]+1};
+ f.tick(12);assert.ok(c.mobs[0].roadRematch);
 });
 
 test('all drop rates and class-specific source labels match the real roads',()=>{
@@ -651,4 +654,24 @@ test('adventurer knife and bag actions report final bonuses only on successful c
  assert.ok(host.perform('equip',{uid:boots.uid}));assert.match(read(),/보행 속도 보너스.*0% → 2%/);
  assert.equal(host.perform('equip',{uid:boots.uid}),false);assert.equal(text(),'');
  assert.ok(host.perform('unequip',{uid:boots.uid}));assert.match(read(),/2% → 0%/);
+});
+
+test('workshop buyback preserves options and rank across reload, refuses a full bag or a stale NPC',()=>{
+ const c=setup(),{p,L}=c;
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/buyback.js','utf8'),c);
+ c.menuOpen=null;
+ const row=L.session(p,0).model.receive(c.items[0].id);
+ row.enhance=2;row.options=[{type:'walkPct',value:1}];
+ const original=JSON.stringify(row);
+ const v=c.LeafFirstWorkshop.visit(330,()=>0);
+ assert(v.sell(row));const old=p.buyback[0];
+ c.p=JSON.parse(c.saved);const a=c.p,m=L.session(a,0).model,receipt=a.buyback[0];
+ const shop=c.LeafFirstWorkshop.visit(330,()=>0),redeem=()=>c.LeafBuyback.redeem(a,0,receipt,shop.current);
+ assert.match(c.LeafBuyback.redeem(p,0,old,v.current),/다시/);
+ for(let i=0;i<50;i++)assert.notEqual(m.receive(c.items[1].id).uid,row.uid);
+ assert.match(redeem(),/가방/);assert.equal(a.buyback.length,1);
+ assert(m.sell(m.bag()[0].uid,0));a.x=500;assert.match(redeem(),/다시/);a.x=330;
+ assert.match(redeem(),/완료/);assert.equal(a.coins,100);
+ assert.equal(JSON.stringify(m.bag().find(r=>r.uid===row.uid)),original);
+ assert.match(redeem(),/다시/);assert.equal(m.bag().length,50);
 });

@@ -216,13 +216,8 @@ window.LeafChapter=(()=>{
    const drop=Story.questDrop(o.key);
    if(drop)return [drop.x,drop.oy,'pickup',o.label];
   }
-  let mob,nearest=Infinity;
-  for(const m of mobs)if(m.alive&&m.source==='story'){
-   const distance=(p.x-m.x)**2+(p.y-m.y)**2;
-   if(distance<nearest){mob=m;nearest=distance}
-  }
   const label=o.kind==='level'?o.label+' · EXP '+p.xp+' / '+xpToNextLevel(p.level):o.label;
-  return [mob?.x,mob?.y,'move',label];
+  return [null,null,'move',label];
  }
  function instruction(){
   const q=current();
@@ -235,7 +230,12 @@ window.LeafChapter=(()=>{
    const lesson=Story.lesson();
    if(lesson)return lesson;
   }
+  const q=current(),o=q&&next(q);
+  // Only a portal may be a navigation target during a hunt.
+  if(q?.status==='active'&&!q.targetNpcId&&place()===targetMap()&&
+     ['kill','rockKill','collect','level'].includes(o?.kind))return;
   const [x,y,key,label,portal]=focus();
+  if(key==='move'&&!portal)return;
   if(!label)return;
   if(portal&&p.y<GROUND-20)return ['dropThrough','아래로 내려가 포탈 찾기',x,GROUND-35];
   if(key==='talk'&&Number.isFinite(x)&&Math.abs(x-p.x)>100)return [x<p.x?'left':'right',label,x,y-160];

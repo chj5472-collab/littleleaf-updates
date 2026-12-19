@@ -138,7 +138,9 @@ window.LeafAtlas=(()=>{
   for(const n of page.nodes){
    const b=document.createElement('button');
    b.type='button';b.className='la-pin'+(n.current?' la-here':'');
+   if(n.current)b.setAttribute('aria-current','location');
    if(n.indoor)b.classList.add('la-indoor');
+   if(n.y<110)b.classList.add('la-north');
    if(n.y>=350)b.classList.add('la-south');
    b.style.left=n.x/8+'%';b.style.top=n.y/4.6+'%';
    b.innerHTML=symbol(n.kind)+'<span></span>';
@@ -156,19 +158,29 @@ window.LeafAtlas=(()=>{
  const currentPage=()=>Math.max(0,pages.findIndex(page=>page.nodes.some(n=>n.current)));
  function open(){
   if(dialog.open||!started||!characterCreated||menuOpen||capturing||window.leafLoading||
-     Story.paused||StoryTrial.active()||document.querySelector('dialog[open]')||
+     Story.paused||StoryTrial.active()||document.querySelector(window.LeafWindows?'dialog:modal':'dialog[open]')||
      $('game').inert)return;
+  renderLocation();
+  if(!pages.length)return;
+  let map=p.map;
+  if(window.LeafWindows)window.LeafWindows.show(dialog,close,()=>{
+   if(p.map!==map&&!window.leafLoading){map=p.map;renderLocation()}
+   return true;
+  });
+  else{dialog.showModal();Story.paused=true;clearHeldInputs()}
+  find('.la-close').focus({preventScroll:true});
+ }
+ function renderLocation(){
   pages=data.pages();if(!pages.length)return;
   select.replaceChildren();
   pages.forEach((page,i)=>select.add(new Option(page.title,i)));
   select.hidden=pages.length<2;find('.la-title').hidden=!select.hidden;
   paint(currentPage());
-  dialog.showModal();Story.paused=true;clearHeldInputs();
-  find('.la-close').focus({preventScroll:true});
+
  }
  function close(){
   if(!dialog.open)return;
-  clearTimeout(timer);dialog.close();Story.paused=false;clearHeldInputs();
+  clearTimeout(timer);dialog.close();if(!window.LeafWindows){Story.paused=false;clearHeldInputs()}
   chart.replaceChildren();art.style.backgroundImage='';selected=null;pages=[];
   $('world').focus({preventScroll:true});
  }
@@ -180,6 +192,7 @@ window.LeafAtlas=(()=>{
  openKey.onclick=$('localMap').onclick=open;
  window.addEventListener('keydown',e=>{
   if(dialog.open){
+   if(window.LeafWindows&&!['KeyM','F8'].includes(e.code))return;
    e.stopImmediatePropagation();
    if(e.code==='Escape'||e.code==='KeyM'||e.code==='F8'){
     e.preventDefault();if(!e.repeat)close();

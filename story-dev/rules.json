@@ -521,7 +521,7 @@
   ["game.js", "...quickDefaults,pickup:'KeyZ'", "...quickDefaults,pickup:'KeyZ',questLog:'KeyQ'"],
   ["game.js", "new Set(['settings','equipment','inventory','skills','stats'])", "new Set(['settings','equipment','inventory','skills','stats','questLog'])"],
   ["game.js", "const ACTIONS={pickup:()=>Story.pickup(),", "const ACTIONS={pickup:()=>Story.pickup(),questLog:()=>{\n if(menuOpen&&menuOpen!=='questLog'||typeof StoryTrial!=='undefined'&&StoryTrial.active())return;\n window.dispatchEvent(new CustomEvent('leaf:quest-toggle',{detail:{slot:activeCharacterSlot}}));\n},"],
-  ["game.js", "function potion(){if(!started||menuOpen)return;if(p.hp>=maxHP()&&p.mp>=maxMP())return msg('체력과 마나가 가득해요.');if(p.potions<=0)return msg('물약이 없어요. 맵 입구의 쉼터에서 회복해요.');p.potions--;Story.healed();p.hp=Math.min(maxHP(),p.hp+50);p.mp=Math.min(maxMP(),p.mp+50);msg('HP +50 · MP +50 · 남은 물약 '+p.potions+'개');save();}", "function potion(){\n if(!started||menuOpen)return;\n const result=window.LeafConsumables.use('mixed_potion',activeCharacterSlot);\n msg(result.message);\n}"],
+  ["game.js", "function potion(){if(!started||menuOpen)return;if(p.hp>=maxHP()&&p.mp>=maxMP())return msg('체력과 마나가 가득해요.');if(p.potions<=0)return msg('물약이 없어요. 맵 입구의 쉼터에서 회복해요.');p.potions--;Story.healed();p.hp=Math.min(maxHP(),p.hp+50);p.mp=Math.min(maxMP(),p.mp+50);msg('HP +50 · MP +50 · 남은 물약 '+p.potions+'개');save();}", "function potion(){\n if(!started||menuOpen)return;\n const result=window.LeafConsumables.use('mixed_potion',activeCharacterSlot);\n if(result.message)msg(result.message);\n}"],
   ["game.js", " const npcX=map.leonX?map.leonX:Story.here()?Story.marker():map.capitalStage!=null?null:inAdvancementRoom()?WELCOME_MENTOR_X:map.room?MENTORS[map.job].x:(!isSafeMap()||p.map===KING_LOBBY?350:null);\n if(npcX!==null){\n  g.fillStyle='#ffda82';\n  g.fillRect(xPos(npcX)-2,yPos(GROUND)-6,4,4);\n }", " const npcX=map.leonX?map.leonX:Story.here()?null:map.capitalStage!=null?null:inAdvancementRoom()?WELCOME_MENTOR_X:map.room?MENTORS[map.job].x:(!isSafeMap()||p.map===KING_LOBBY?350:null);\n StoryActors.drawMinimap(g,xPos,yPos,npcX);"],
   ["index.html", "src=\"stats.js?v=qi-growth\"", "src=\"events/chapter-stats.js\""],
   ["game.js", "if(p.map===JOB_GATE&&Story.finished())return Story.ids.camp;", "if(p.map===JOB_GATE&&Story.finished())return p.story?.chapter?Story.ids.windhaven:Story.ids.camp;"],
@@ -571,13 +571,14 @@
   ["game.js", "  if(map.room)return fields[0];", "  const town=window.LeafRoads?.resumeTown?.();\n  if(map.room)return town??window.LeafRoads?.firstTown?.()??(p.story&&!p.secondJob?undefined:fields[0]);\n  if(p.story&&!p.secondJob&&map.stage!=null&&['warrior','mage','archer','fighter'].includes(p.job))return town??Story.ids.ridge;\n  if(town!=null&&window.LeafRoads.legacyField(map))return town;"],
   ["game.js", " if(p.map===KING_LOBBY)return routeEnd(p.job);", " if(p.map===KING_LOBBY)return window.LeafRoads?.resumeTown?.()??routeEnd(p.job);"],
   ["index.html", "<script src=\"events/trial.js\"></script>", "<script src=\"events/trial.js\"></script><link rel=\"stylesheet\" href=\"events/finale.css\"><script src=\"events/finale-view.js\"></script><script src=\"events/finale.js\"></script>"],
-  ["game.js", "custom,p:{story:p.story,gear:p.gear,", "custom,p:{story:p.story,achievements:p.achievements,gear:p.gear,"],
+  ["game.js", "custom,p:{story:p.story,gear:p.gear,", "custom,p:{story:p.story,achievements:p.achievements,helpSeen:p.helpSeen,buyback:p.buyback,gear:p.gear,"],
   ["game.js", "stats:p.stats}}));}catch{}}", "stats:p.stats}}));return true;}catch{return false}}"],
   ["index.html", "<script src=\"gear/world-map.js\"></script>", "<script src=\"gear/world-map.js\"></script><link rel=\"stylesheet\" href=\"events/medals.css\"><script src=\"events/achievements.js\"></script><script src=\"events/medals.js\"></script>"],
   ["game.js", "p.hp-=dmg;recordAdventurerHit(dmg);", "window.LeafPerfect?.hit();p.hp-=dmg;recordAdventurerHit(dmg);"],
   ["game.js", "window.LeafSprings?.revive()||", "window.LeafPerfect?.retreat()||window.LeafSprings?.revive()||"],
   ["game.js", "if(!started||menuOpen||Math.abs(p.y-GROUND)>20)return false;", "if(!started||menuOpen||Math.abs(p.y-GROUND)>20)return false;\n if(window.LeafPerfect?.retreat())return true;"],
   ["index.html", "<script src=\"events/achievements.js\"></script>", "<script src=\"events/achievements.js\"></script><script src=\"events/perfect.js\"></script>"],
-  ["game.js", "for(const m of mobs){if(!m.alive&&m.death<=0)continue;if(m.king){", "const roadDrawLeft=StoryCamera.left();for(const m of mobs){if((!m.alive&&m.death<=0)||(m.road&&(m.x<roadDrawLeft-320||m.x>roadDrawLeft+W+320)))continue;if(m.king){"]
+  ["game.js", "for(const m of mobs){if(!m.alive&&m.death<=0)continue;if(m.king){", "const roadDrawLeft=StoryCamera.left();for(const m of mobs){if((!m.alive&&m.death<=0)||(m.road&&(m.x<roadDrawLeft-320||m.x>roadDrawLeft+W+320)))continue;if(m.king){"],
+  ["index.html", "<script src=\"events/lessons.js\"></script>", "<link rel=\"stylesheet\" href=\"gear/windows.css\"><script src=\"gear/buyback.js\"></script><script src=\"gear/windows.js\"></script><script src=\"events/lessons.js\"></script>"],
+  ["game.js", "function frame(now){", "function frame(now){\n window.LeafWindows?.tick();"]
 ]
-

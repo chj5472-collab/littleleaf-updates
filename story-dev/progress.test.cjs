@@ -550,6 +550,7 @@ test('hunt, training and codex visits never track an individual enemy or a jump'
 test('crystal and training guide use screen height, with no hunting markers',()=>{
  const c=game(),frame=tutorial(c),s=c.s;
  for(const stage of ['test','drill','hunt']){
+  delete c.p.helpSeen; // independently check the first prompt at each camera height
   s.jump(stage);c.p.y=164;frame();assert.equal(c.guide.panel.style.top,'64%');
   c.p.y=295;frame();assert.equal(c.guide.panel.style.top,'64%');
   c.p.y=370;frame();assert.equal(c.guide.panel.style.top,'');
@@ -742,4 +743,11 @@ test('completed three-target saves stay reportable, new five-target saves resume
   delete c.p.story.fiveTargets;c.reload();assert.equal(c.p.story.count,5);
   c.reload();assert.equal(c.p.story.count,5);
  }
+});
+
+test('a hint expires while its arrow remains, stays learned on reload and resets by character',()=>{
+ const c=game(),s=c.s,frame=tutorial(c);
+ let now=1000;c.Date={now:()=>now};s.jump('farm');c.p.x=200;
+ assert(frame());now+=3501;c.guide.anchor=null;assert.equal(frame(),null);assert(c.guide.anchor);
+ c.reload();assert.equal(frame(),null);c.p={...c.p,helpSeen:undefined};assert(frame());
 });

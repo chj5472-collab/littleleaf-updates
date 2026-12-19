@@ -1,16 +1,2 @@
-/* Only the quest sheet and key rack carry this attribute. Keep the surrounding
-   quickStack (hotbar lesson, rewards, buffs) and all pointer targets intact. */
-#game [data-leaf-overlap]{transition:opacity 140ms ease-out}
-#game [data-leaf-overlap="monster"]{opacity:.42}
-#game [data-leaf-overlap="player"]{opacity:.26}
-#game [data-leaf-overlap]:active{opacity:1;transition-duration:0s}
-#game [data-leaf-overlap]:focus-visible,
-#game [data-leaf-overlap]:focus-within:has(:focus-visible){
- opacity:1;transition-duration:0s
-}
-@media (hover:hover) and (pointer:fine){
- #game [data-leaf-overlap]:hover{opacity:1;transition-duration:0s}
-}
-@media (prefers-reduced-motion:reduce){
- #game [data-leaf-overlap]{transition:none}
-}
+/* Quest tracker and key rack retain their normal opacity in combat. */
+#game #questPanel,#game #quickRack,#game #extraQuickbar{opacity:1!important}

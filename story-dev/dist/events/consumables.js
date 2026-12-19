@@ -62,7 +62,7 @@ window.LeafConsumables=(()=>{
    return fail('unavailable','지금은 사용할 수 없어요.');
   if(typeof id!=='string'||!Object.hasOwn(catalog,id))return fail('unknown','아이템을 찾지 못했어요.');
  }
- function done(message){save();hud();return {ok:true,code:'ok',message}}
+ function done(message){save();hud();window.LeafWindows?.refresh();return {ok:true,code:'ok',message}}
  function trade(buy,id,n,slot){
   id=canonical(id);
   const invalid=check(id,slot);if(invalid)return invalid;
@@ -77,6 +77,7 @@ window.LeafConsumables=(()=>{
   const coins=p.coins+(buy?-item.buy:item.sell)*n;
   if(!valid(p.coins)||!valid(coins))return fail('coins','거래 가능한 코인을 확인해 주세요.');
   set(d,id,next);p.coins=coins;
+  if(!buy)window.LeafBuyback?.record(p,'supply',id,n,item.sell*n);
   return done(item.name+' '+n+'개 '+(buy?'구매':'판매'));
  }
  // Directed, currently unlocked portal edges. Never infer an edge from map order.
@@ -155,7 +156,7 @@ window.LeafConsumables=(()=>{
   if(!hp&&!mp)return fail('full','회복할 수 있는 체력이나 마나가 없어요.');
   set(d,id,n-1);d.until.potion=now+item.cooldownMs;
   p.hp+=hp;p.mp+=mp;Story.healed();
-  return done([hp&&'HP +'+hp,mp&&'MP +'+mp,'남은 물약 '+(n-1)+'개'].filter(Boolean).join(' · '));
+  return done('');
  }
  return Object.freeze({catalog:()=>catalog,snapshot,previewReturn,use,arrive,
   buy:(id,n,slot)=>trade(true,id,n,slot),sell:(id,n,slot)=>trade(false,id,n,slot)});

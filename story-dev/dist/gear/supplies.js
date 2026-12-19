@@ -21,7 +21,7 @@ window.LeafSupplyUI=(()=>{
   [i.hp&&'HP +'+i.hp,i.mp&&'MP +'+i.mp].filter(Boolean).join(' · ');
  const delay=(v,i)=>Math.ceil(v.remainingMs[i.group]/100)/10;
  function use(id,slot){
-  const r=api.use(id,slot);msg(r.message);
+  const r=api.use(id,slot);if(r.message)msg(r.message);
   if(r.ok&&menuOpen==='inventory'){
    if(p.story.id==='heal')closeMenu();else refreshInventory();
   }
@@ -139,7 +139,7 @@ window.LeafSupplyUI=(()=>{
    if(badge.children[1].textContent!==n)badge.children[1].textContent=n;
    if(badge.lastChild.textContent!==cd)badge.lastChild.textContent=cd;
   }
-  if(menuOpen==='inventory'&&v.slot!==null){
+  if((menuOpen==='inventory'||window.LeafWindows?.has('inventory'))&&v.slot!==null){
    const tools=document.querySelector('#inventoryDetails .lsu-tools');
    if(tools)updateSelection(tools,v);
    for(const b of document.querySelectorAll('.ll-bag [data-supply]')){

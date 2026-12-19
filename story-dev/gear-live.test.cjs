@@ -1769,3 +1769,21 @@ test('forge feedback aims at the item, separates outcomes and releases frames on
  target.isConnected=false;tick(40);assert.equal(queue.size,0);assert.equal(layer.isConnected,false);
  target.isConnected=true;reduced=true;fire(true,1);assert.equal(queue.size,0);
 });
+
+test('NPC counter returns the sold UID after reopening, once, at the actual sale price',()=>{
+ const {c,run,click,dialog}=setup(true);run(gear('buyback'));
+ c.ACTIONS.talk();click(dialog,'구매');click(dialog,'닫기');
+ const row=c.p.gear.inventory[0],wallet=c.p.coins;
+ c.scene='camp';c.ACTIONS.talk();dialog.querySelectorAll('.ll-cell')[7].onclick();click(dialog,'판매 +0 · 6 코인');
+ assert.equal(JSON.parse(c.saved).buyback[0].row.uid,row.uid);
+ click(dialog,'닫기');c.p=JSON.parse(c.saved);
+ c.ACTIONS.talk();click(dialog,'재구매');
+ const receipt=c.p.buyback[0];
+ assert.equal(receipt.cost,6);
+ const claim=dialog.querySelector('.leaf-buyback').querySelector('button');
+ claim.onclick({detail:1});
+ assert.equal(c.p.coins,wallet);assert.equal(c.p.gear.inventory[0].uid,row.uid);
+ assert.equal(JSON.parse(c.saved).buyback.length,0);
+ c.LeafBuyback.redeem(c.p,0,receipt,()=>true);
+ assert.equal(c.p.coins,wallet);assert.equal(c.p.gear.inventory.length,1);
+});

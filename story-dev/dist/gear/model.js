@@ -130,6 +130,8 @@
       // A sold copy must not silently bind to another drop after reloading.
       for(const preset of gear.firstPresets||[])
         for(const r of preset?.pieces||[])if(r?.uid)allocated.add(r.uid);
+      if(Array.isArray(p.buyback))for(const sale of p.buyback)
+        if(sale?.row?.uid)allocated.add(sale.row.uid);
       let serial = 0, lessonUid = null;
       const owns = uid => inventory.find(i=>i.uid===uid && !i.pending);
       const bag = () => inventory.filter(i=>!i.pending);

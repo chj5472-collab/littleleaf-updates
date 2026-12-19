@@ -124,6 +124,7 @@ window.LeafGearUI=(()=>{
   if(menuOpen==='character'&&characterTab==='Equipment')refreshCharacter();
   if(menuOpen==='inventory')refreshInventory();
   if(store)redraw();
+  window.LeafWindows?.refresh();
   if(message)for(const line of document.querySelectorAll('.ll-notice'))line.textContent=message;
  }
  async function fit(mask){
@@ -630,7 +631,8 @@ window.LeafGearUI=(()=>{
   if(menuOpen!=='character'||characterTab!=='Equipment')return;
   previousTab=inventoryTab==='도감'?'장비':inventoryTab;
   inventoryTab='도감';
-  switchWithBook('inventory');
+  if(window.LeafWindows){window.LeafWindows.open('inventory');menuOpen='inventory'}
+  else switchWithBook('inventory');
   if(menuOpen!=='inventory'){inventoryTab=previousTab;return}
   if(inventoryTab!=='도감'){inventoryTab='도감';refreshInventory()}
   document.getElementById('inventoryDetails').querySelector('.lc-filter')?.focus();
@@ -638,19 +640,19 @@ window.LeafGearUI=(()=>{
  const bookButton=btn('장비창으로',()=>{
   if(menuOpen!=='inventory'||inventoryTab!=='도감')return;
   inventoryTab=previousTab;bookView=null;if(bookButton.parentNode)bookButton.remove();
-  characterTab='Equipment';openMenu('character');
+  characterTab='Equipment';if(window.LeafWindows)window.LeafWindows.open('character');else openMenu('character');
   document.getElementById('characterDetails').querySelector('.ll-book-open')?.focus();
  },'ll-book-button');
  const closeWithBook=closeMenu;
  closeMenu=function(...args){
   window.LeafJobBoard?.reset();
-  if(inventoryTab==='도감'){inventoryTab=previousTab;bookView=null;if(bookButton.parentNode)bookButton.remove()}
+  if((!window.LeafWindows||menuOpen==='inventory')&&inventoryTab==='도감'){inventoryTab=previousTab;bookView=null;if(bookButton.parentNode)bookButton.remove()}
   return closeWithBook.apply(this,args);
  };
  const switchWithBook=openMenu;
  openMenu=function(type,...args){
-  if(type!=='character')window.LeafJobBoard?.reset();
-  if(inventoryTab==='도감'){inventoryTab=previousTab;bookView=null;if(bookButton.parentNode)bookButton.remove()}
+  if(!window.LeafWindows&&type!=='character')window.LeafJobBoard?.reset();
+  if(!window.LeafWindows&&inventoryTab==='도감'){inventoryTab=previousTab;bookView=null;if(bookButton.parentNode)bookButton.remove()}
   return switchWithBook.call(this,type,...args);
  };
  refreshInventory=function(...args){
@@ -709,7 +711,7 @@ window.LeafGearUI=(()=>{
   const session=store;store=redraw=null;
   hideTip();session.forge?.close();
   dialog.close();body.replaceChildren();bar.replaceChildren();
-  Story.paused=session.paused;clearHeldInputs();
+  if(!window.LeafWindows){Story.paused=session.paused;clearHeldInputs()}
   document.getElementById('world')?.focus({preventScroll:true});
   session.host?.close?.();
   if(session.lesson&&same(session)){delete p.story.tradeLesson;save();hud()}
@@ -734,15 +736,21 @@ window.LeafGearUI=(()=>{
   store={...owner(),paused:Story.paused,host,target:at.target,lesson:lesson===true,
    bagTab:'장비'};
   try{
-   prompt.hidden=true;Story.paused=true;clearHeldInputs();
+   prompt.hidden=true;if(!window.LeafWindows){Story.paused=true;clearHeldInputs()}
    label.textContent=at.name+(host||windShop(at.target)?'':' · 외형 시험');
    const visit=store;
    const supplies=window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop;
    const only=windShop(at.target);
-   let supplyMode=only;
-   redraw=()=>{
+   let supplyMode=only,buyback=false;
+   const back=btn('재구매',()=>{
+    if(visit!==store||!same(visit)||visit.forge)return;
+    buyback=!buyback;back.textContent=buyback?'거래로':'재구매';redraw();
+   },'ll-button');
+   redraw=(message='')=>{
     if(visit!==store||visit.forge)return;
     hideTip();body.replaceChildren();
+    if(buyback)return window.LeafBuyback.draw(body,()=>store===visit&&same(visit)&&buyback&&
+     !visit.forge&&Story.shopAt()?.target===at.target,redraw,message);
     if(supplyMode){
      window.LeafSupplyUI.shop(body,visit,()=>store===visit&&same(visit)&&!visit.forge&&supplyMode&&started&&Story.shopAt()?.target===at.target);
     }else if(window.LeafMarket&&host){
@@ -752,10 +760,11 @@ window.LeafGearUI=(()=>{
     }else browse(at.target,body);
    };
    bar.replaceChildren(label);
+   if(!smith&&(host||only)&&window.LeafBuyback)bar.append(back);
    if(supplies&&!only&&!windGear(at.target)){
     const swap=btn('잡화',()=>{
      if(visit!==store||!same(visit)||visit.forge)return;
-     supplyMode=!supplyMode;swap.textContent=supplyMode?'장비':'잡화';redraw();dialog.scrollTop=0;
+     buyback=false;back.textContent='재구매';supplyMode=!supplyMode;swap.textContent=supplyMode?'장비':'잡화';redraw();dialog.scrollTop=0;
     },'ll-button lsu-toggle');
     bar.append(swap);
    }
@@ -803,7 +812,9 @@ window.LeafGearUI=(()=>{
     bar.append(exit);
     if(!changeSmith('forge'))return false;
    }else{bar.append(exit);redraw()}
-   dialog.showModal();
+   if(window.LeafWindows)window.LeafWindows.show(dialog,closeShop,()=>store===visit&&same(visit)&&
+    !p.job&&Story.shopAt()?.target===at.target);
+   else dialog.showModal();
 
    return true;
   }catch(e){closeShop();throw e}
@@ -813,7 +824,7 @@ window.LeafGearUI=(()=>{
  window.addEventListener('keydown',e=>{
   // Let the topmost quantity dialog handle Escape without leaving the shop.
   if(store&&e.key==='Escape'&&dialog.querySelector('.lm-quantity'))return;
-  if(store&&(e.code==='F8'||e.key==='Escape')){
+  if(store&&(e.code==='F8'||!window.LeafWindows&&e.key==='Escape')){
    e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)closeShop();
   }
  },true);
@@ -851,7 +862,7 @@ window.LeafGearUI=(()=>{
   if(['forge','options'].includes(store?.desk)&&(!same(store)||p.job||Story.shopAt()?.target!==store.target))closeShop();
   // The first field frame baselines existing items before the next pickup.
   trackBag();
-  const s=available();
+  const s=store?null:available();
   if(prompt.hidden===!!s)prompt.hidden=!s;
   if(!s)return;
   const title=(keyName(bindings.talk)||'대화')+'　'+s.name+(s.target==='windhaven_smith'?' · 장비 강화 / 옵션':'');

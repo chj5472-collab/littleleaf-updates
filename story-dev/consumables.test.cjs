@@ -133,3 +133,18 @@ test('Windhaven gear host rechecks category, merchant and character for actual p
  assert.equal(h.price('buy',smith,itemId),null);assert.equal(c.p.coins,80);h.close();
  assert(!h.open(visit('windhaven_general')));
 });
+
+test('potion heal is silent and a stack sale rolls back if repurchase cannot be saved',()=>{
+ const c=game(),a=c.api;
+ vm.runInNewContext(read('dist/gear/buyback.js'),c);
+ c.p.mp=87.7465;assert(a.buy('small_mp_potion',4,0).ok);
+ assert.equal(a.use('small_mp_potion',0).message,'');assert.equal(c.p.mp,100);
+ const balance=c.p.coins;assert(a.sell('small_mp_potion',3,0).ok);
+ c.p=JSON.parse(c.saved);const r=c.p.buyback[0],saved=c.save;
+ const undo=()=>c.LeafBuyback.redeem(c.p,0,r,()=>true);
+ c.p.coins=0;assert.match(undo(),/부족/);c.p.coins=balance+r.cost;
+ c.save=()=>false;assert.match(undo(),/저장/);assert.equal(a.snapshot().counts[r.id],0);
+ assert.equal(c.p.coins,balance+r.cost);assert.equal(c.p.buyback[0],r);
+ c.save=saved;assert.match(undo(),/완료/);assert.equal(c.p.coins,balance);
+ assert.equal(a.snapshot().counts[r.id],3);assert.equal(c.p.buyback.length,0);
+});

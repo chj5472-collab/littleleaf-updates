@@ -173,6 +173,9 @@ const StoryTrial=(()=>{
   if(sheet.open||menuOpen||Story.paused||saved)return true;
   const q=chapter.current(),hero=p,slot=activeCharacterSlot;
   const sequence=q.trail||q.drill;
+  const repeatable=field&&!sequence&&!q.decision&&!q.question&&q.level<30;
+  const speaker=repeatable&&q.lines[0]?.[0];
+  const seen=speaker&&speaker!=='모험가'?((hero.helpSeen??={}).npcs??={}):null;
   let choice,knocked=false;
   const valid=()=>hero===p&&slot===activeCharacterSlot&&nearby()&&chapter.current()?.id===q.id;
   function page(i,feedback=''){
@@ -235,6 +238,7 @@ const StoryTrial=(()=>{
     if(!valid())return dismiss();
     if(!last)return page(i+1);
     dismiss();
+    if(seen)seen[speaker]=true;
     if(chapter.finish(slot,q.id,choice)){
      if(field&&q.target==='leon'&&q.level===30&&window.LeafFinale?.open())return;
      const intro=field&&p.map===window.LeafRoads?.firstTown?.()&&q.level===10&&q.reward.potions;
@@ -243,6 +247,9 @@ const StoryTrial=(()=>{
    });
    if(!sheet.open){speaking=true;Story.paused=true;sheet.showModal()}
    next.focus();
+  }
+  if(seen&&Object.hasOwn(seen,speaker)&&valid()){
+   chapter.finish(slot,q.id);return true;
   }
   if(!leon&&!field)window.BranAudio?.talk(true);
   page(0);return true;

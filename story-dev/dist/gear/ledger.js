@@ -217,7 +217,7 @@ const StoryLedger=(()=>{
    changed({kind}){
     live.bonus=null;
     if(kind==='sell')model.collectPending();
-    save();hud();
+    save();hud();window.LeafWindows?.refresh();
    }
   });
   mounted={player,slot,sex,gear,detach};

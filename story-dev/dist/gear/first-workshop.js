@@ -86,12 +86,13 @@ window.LeafFirstWorkshop=(()=>{
    if(!current()||!api.rows(a).includes(row)||api.equipped(a,row)||window.LeafBag?.protectedItem(a,slot,row))return false;
    const price=api.plan(api.get(row.itemId)).rank*5;
    if(!Number.isSafeInteger(a.coins)||a.coins<0||!Number.isSafeInteger(a.coins+price)||!live.model.sell(row.uid,price))return false;
+   window.LeafBuyback?.record(a,'gear',row.itemId,1,price,row);
    live.model.collectPending();api.changed(a);return true;
   }
   return {current,forge,options,sell,candidate,batchQuote,dismantle,salvageQuote,salvage,close(){closed=true;forge.close();options.close()}};
  }
  function open(x){
-  if(Story.paused)return;
+  if(Story.paused||window.LeafWindows&&document.querySelector('dialog.lfw[open]'))return;
   const v=visit(x);if(!v)return;
   const el=(tag,cls,label)=>{
    const node=document.createElement(tag);node.className=cls;
@@ -106,9 +107,10 @@ window.LeafFirstWorkshop=(()=>{
   let pending=null,selected=null,done=false;
   function close(){
    if(done)return;
-   done=true;v.close();dialog.close();dialog.remove();Story.paused=false;clearHeldInputs();
+   done=true;v.close();dialog.close();dialog.remove();if(!window.LeafWindows){Story.paused=false;clearHeldInputs()}
   }
-  let supplies=false;
+  let supplies=false,buyback=false;
+  const back=button('재구매',()=>{buyback=!buyback;draw()});
   const tab=button('보급품',()=>{supplies=!supplies;draw()});
   function supplyList(message){
    const a=window.LeafConsumables,s=a.snapshot(),items=a.catalog();
@@ -190,12 +192,17 @@ window.LeafFirstWorkshop=(()=>{
    window.LeafGearFeedback?.forge?.(detail,result);
   }
   function draw(message=''){
-   multi.disabled=!!pending||supplies;multi.textContent=bulk?'개별 관리':'일괄 분해';
-   tab.disabled=!!pending||bulk;tab.textContent=supplies?'장비 관리':'보급품';
+   back.disabled=!!pending||bulk;back.textContent=buyback?'돌아가기':'재구매';
+   multi.disabled=!!pending||supplies||buyback;multi.textContent=bulk?'개별 관리':'일괄 분해';
+   tab.disabled=!!pending||bulk||buyback;tab.textContent=supplies?'장비 관리':'보급품';
    wallet.textContent=p.coins+' 코인 · 강화석 '+(p.gear.forgeShards??0)+'개';
    const rows=api.rows(p),offset=list.scrollTop;
    if(!rows.includes(selected))selected=rows[0];
    list.replaceChildren();detail.replaceChildren();
+   if(buyback){
+    detail.textContent='분해한 장비는 재구매할 수 없어요.';
+    return window.LeafBuyback.draw(list,()=>buyback&&v.current(),draw,message);
+   }
    if(supplies)return supplyList(message);
    if(bulk)return bulkPanel(rows,offset);
    for(const [index,row] of rows.entries()){
@@ -262,11 +269,15 @@ window.LeafFirstWorkshop=(()=>{
    detail.append(actions,el('p','lfw-result',message));
   }
   const head=el('header','');
-  head.append(el('strong','','직업 장비 대장간'),wallet,multi,tab,button('닫기',close));
+  head.append(el('strong','','직업 장비 대장간'),wallet,multi,tab,back,button('닫기',close));
   dialog.append(head,list,detail);dialog.oncancel=e=>{e.preventDefault();close()};
-  dialog.onkeydown=e=>e.stopPropagation();
-  Story.paused=true;clearHeldInputs();
-  try{document.body.append(dialog);dialog.showModal();draw()}catch(e){close();throw e}
+  dialog.onkeydown=e=>{if(!window.LeafWindows)e.stopPropagation()};
+  try{
+   document.body.append(dialog);
+   if(window.LeafWindows)window.LeafWindows.show(dialog,close,v.current);
+   else{Story.paused=true;clearHeldInputs();dialog.showModal()}
+   draw();
+  }catch(e){close();throw e}
  }
  return Object.freeze({open,visit});
 })();

@@ -88,7 +88,7 @@ window.LeafMedals=(()=>{
   get('footer span').textContent=message||'보상은 캐릭터마다 한 번씩 받을 수 있어요.';
  }
  function owns(hero,index){
-  return book.open&&owner===hero&&slot===index&&Story.paused&&!menuOpen&&model.eligible(hero,index);
+  return book.open&&owner===hero&&slot===index&&(window.LeafWindows?!Story.paused:Story.paused)&&!menuOpen&&model.eligible(hero,index);
  }
  function refresh(message){
   if(!owns(owner,slot))return close(false);
@@ -110,29 +110,33 @@ window.LeafMedals=(()=>{
   if(book.open||!started||!characterCreated||capturing||Story.paused||!(p.hp>0)||$('game').inert||
      StoryEvents.active()||StoryDialogue.active()||!model.eligible(p,activeCharacterSlot))return;
   if(journal){
-   if(menuOpen!=='questLog'||!LeafQuestUI.isOpen())return;
-  }else if(menuOpen||document.querySelector('dialog[open]'))return;
+   if(!window.LeafWindows&&menuOpen!=='questLog'||!LeafQuestUI.isOpen())return;
+  }else if(menuOpen||document.querySelector(window.LeafWindows?'dialog:modal':'dialog[open]'))return;
   const rows=model.read(p,activeCharacterSlot);if(!rows)return;
-  if(journal)LeafQuestUI.close();
+  if(journal&&!window.LeafWindows)LeafQuestUI.close();
   fromJournal=journal;owner=p;slot=activeCharacterSlot;
   const hero=owner,index=slot;
   all.onclick=()=>collect(hero,index,'all');
   waiting=[];toast.hidden=true;category='전체';status.selectedIndex=0;
-  render(rows);book.showModal();Story.paused=true;clearHeldInputs();list.scrollTop=0;
+  render(rows);
+  if(window.LeafWindows)window.LeafWindows.show(book,()=>close(false));
+  else{book.showModal();Story.paused=true;clearHeldInputs()}
+  list.scrollTop=0;
   get('header button').focus({preventScroll:true});
  }
  function close(back=true){
   if(!book.open)return;
   const restore=back&&fromJournal&&owns(owner,slot);
-  book.close();Story.paused=false;clearHeldInputs();
+  book.close();if(!window.LeafWindows){Story.paused=false;clearHeldInputs()}
   owner=slot=null;list.replaceChildren();all.onclick=null;
-  if(restore)LeafQuestUI.open();else if(started)$('world').focus({preventScroll:true});
+  if(restore&&!window.LeafWindows)LeafQuestUI.open();else if(started)$('world').focus({preventScroll:true});
  }
  entry.onclick=()=>open(true);get('header button').onclick=()=>close();
  book.oncancel=e=>{e.preventDefault();close()};
  book.onclick=e=>{if(e.target===book)close()};
  window.addEventListener('keydown',e=>{
   if(book.open){
+   if(window.LeafWindows&&!['KeyY','F8'].includes(e.code))return;
    e.stopImmediatePropagation();
    if(e.code==='Escape'||e.code==='KeyY'||e.code==='F8'){e.preventDefault();if(!e.repeat)close()}
    return;

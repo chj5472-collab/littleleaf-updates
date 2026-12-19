@@ -231,3 +231,26 @@
  #leaf-atlas .la-here:before{display:none}
  #leaf-atlas h2:before{display:none}
 }
+
+/* Keep the player's marker visible even while inspecting a different pin. */
+#leaf-atlas .la-pin.la-here[aria-current]{
+ z-index:4;isolation:isolate;color:#fff9d3;background:#a83219;
+ box-shadow:inset 0 0 0 2px #fff9ce,0 0 0 4px #ffd651,0 0 0 6px #682b14,0 5px 9px #361b16;
+}
+#leaf-atlas .la-pin.la-here[aria-current]::before{
+ content:"내 위치 ▼";position:absolute;display:block;left:50%;transform:translateX(-50%);
+ bottom:calc(100% + 9px);width:max-content;height:auto;background:#812814;color:#fff8c6;
+ border:2px solid #ffe882;border-radius:7px;font:bold clamp(11px,1vw,14px)/1.4 system-ui;
+ text-shadow:0 1px #4b1408;padding:3px 8px;box-shadow:0 2px 5px #42261877;pointer-events:none
+}
+#leaf-atlas .la-pin.la-here.la-north[aria-current]::before{
+ content:"내 위치 ▲";top:calc(100% + 9px);bottom:auto
+}
+@media(prefers-reduced-motion:no-preference){
+ #leaf-atlas .la-pin.la-here[aria-current]::before{animation:leaf-locate 1.5s ease-in-out infinite}
+ @keyframes leaf-locate{50%{translate:0 -3px}}
+}
+#leaf-atlas .la-pin.la-here:is(.la-south,.la-north) span{
+ top:50%;bottom:auto;left:calc(100% + 10px);transform:translateY(-50%)
+}
+#leaf-atlas .la-pin.la-here.la-south span{left:auto;right:calc(100% + 10px)}

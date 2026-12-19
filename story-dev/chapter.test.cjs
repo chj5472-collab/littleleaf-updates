@@ -119,7 +119,10 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
        assert.ok(m.y===574||c.MAPS[p.map].platforms.some(b=>m.y===b.y&&m.x>b.x&&m.x<b.x+b.w),desc);
       }
       const [x,y,mode]=L.focus();
-      if(mode==='move')assert.equal(Math.hypot(x-p.x,y-p.y),Math.min(...c.mobs.map(m=>Math.hypot(m.x-p.x,m.y-p.y))),desc);
+      if(mode==='move'){
+       assert.equal(x,null,desc);assert.equal(y,null,desc);
+       if(n!==9)assert.equal(L.guide(),undefined,desc);
+      }
      }
      const m=c.mobs[0];assert.ok(m,desc);m.alive=false;p.x=m.x;p.y=m.y;
      s.killed(m,o.kind==='rockKill'?'rock':'basic');s.killed(m,'basic');
@@ -255,7 +258,9 @@ test('hall, overlook, Leon selection and all four mentor returns, then travel af
  p.x=4350;c.travelPortal();assert.equal(p.map,s.ids.crystal);
  move('crystal','mushroom');move('mushroom','windhaven');
  move('windhaven','hall');move('hall','ridge');p.x=350;c.menuOpen='leon';c.enterJobRoute('mage');
- assert.equal(c.nextMapIndex(),101);
+ assert.equal(c.nextMapIndex(),undefined,'no legacy route if job maps are not mounted');
+ c.LeafRoads={firstTown:()=>303};
+ assert.equal(c.nextMapIndex(),303,'use the job town after the report');
 });
 test('registered springs restore the correct town and keep blocked and dry maps out',engine,()=>{
  const {s,c,p,move}=roads(13,[0,0],7);

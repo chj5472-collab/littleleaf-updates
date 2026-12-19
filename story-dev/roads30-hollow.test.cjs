@@ -4,7 +4,7 @@ const rules=require('./rules.json'),tag=rules.find(r=>r[2].includes('events/job-
 const events=Array.from(tag.slice(tag.indexOf('events/job-chapters.js')).matchAll(/events\/[\w-]+\.js/g),m=>m[0]);
 const jobs=['warrior','mage','archer','fighter'];
 function world(){
- const c={started:true,p:{map:0,x:288,y:574,hp:10},W:1280,GROUND:574,cam:0,JOB_GATE:0,
+ const c={Date,xpToNextLevel:level=>{assert.equal(level,10);return 750},started:true,p:{map:0,x:288,y:574,hp:10},W:1280,GROUND:574,cam:0,JOB_GATE:0,
   MAPS:[{},...jobs.map(job=>({job,room:true,platforms:[]}))],mobs:[],Image:class{},performance,
   matchMedia:()=>({matches:false}),activeCharacterSlot:0,menuOpen:false,ROUTE_FIELDS:{},ROUTES:{},
   save(){},hud(){},msg(){},gainXP(){},spawn(x,y){return {x,y,home:x,base:y,alive:true,seed:0}},
@@ -73,7 +73,9 @@ test('16 hidden routes, per-character discovery, rare drops, return portals and 
   assert.equal(p.story[j.key].count,0);
   p.x=126;assert(f.portal());assert.equal(p.map,parent);
   p.x=entry;assert(f.portal());for(let k=0;k<10;k++)f.tick(.15);
-  assert(!c.mobs.some(v=>v.rare));f.tick(41);assert(c.mobs.some(v=>v.rare));
+  assert(!c.mobs.some(v=>v.rare));
+  const deadline=p.story.roadRespawns[m.storyId];assert(deadline>c.Date.now());
+  c.Date={now:()=>deadline+1};f.tick(41);assert(c.mobs.some(v=>v.rare));
   p.x=m.width-154;assert(f.portal());assert.equal(MAPS[p.map].storyId,j.key);
  }
  assert.equal(rares.size,16);assert.equal(loot,16);

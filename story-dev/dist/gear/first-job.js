@@ -232,7 +232,7 @@ window.LeafFirstJob=(()=>{
  function changed(a){
   cache.delete(a);
   a.hp=Math.min(a.hp,maxHP());a.mp=Math.min(a.mp,maxMP());
-  save();hud();
+  save();hud();window.LeafWindows?.refresh();
  }
  const table=new Map(),seen=new WeakSet();
  function roll(a,slot,map,m,random=Math.random){

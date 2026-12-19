@@ -59,6 +59,21 @@ const StoryTutorial=(()=>{
   const landing=vertical?p.x:dir>0?b.x+34:b.x+b.w-34;
   return ['jump',vertical?'위 발판으로 점프':(dir>0?'오른쪽':'왼쪽')+'으로 점프',landing,b.y-42,progress,true];
  }
+ let cardOwner,cardKind,deadline=0;
+ function firstHint(id,portal){
+  const q=window.LeafChapter?.on()?LeafChapter.current():Story.current();
+  const kind=q?.objectives?.find(o=>o.count<o.total)?.kind||q?.goal;
+  const phase=q?.status|| (p.story.status==='ready'?'offer':p.story.count>=q?.total?'report':'active');
+  const key=portal?'portal':id==='pickup'||id==='potion'?id:
+   ['left','right','talk','jump','dropThrough'].includes(id)?phase+'-'+(kind||'talk'):id;
+  const now=Date.now();
+  if(cardOwner===p&&cardKind===key)return now<deadline;
+  cardOwner=p;cardKind=key;deadline=0;
+  const seen=(p.helpSeen??={}).hints??={};
+  if(seen[key])return false;
+  seen[key]=true;deadline=now+3500;
+  return true;
+ }
  function guide(){
   if(customGuide){
    const hint=customGuide(p);
@@ -129,10 +144,10 @@ const StoryTutorial=(()=>{
  }
  function frame(){
   const item=enabled&&started&&!menuOpen&&!Story.paused&&!window.leafLoading&&(Story.here()||window.LeafChapter?.on()&&LeafChapter.number()===24)&&guide();
-  if(!item){if(!panel.hidden)panel.hidden=true;return}
+  if(!item){cardKind=null;if(!panel.hidden)panel.hidden=true;return}
   const [id,text,x,y,n='',portal=false]=item;
   if(x!=null&&Number.isFinite(x))arrow(x,y,portal);
-  if(!text){panel.hidden=true;return}
+  if(!text||!firstHint(id,portal)){panel.hidden=true;return}
   const binding=id==='move'?'':Story.control(id);
   const signature=[id,text,n,binding].join('|');
   if(signature!==last){

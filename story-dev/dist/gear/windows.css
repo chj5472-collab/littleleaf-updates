@@ -1,0 +1,35 @@
+#game #menuBackdrop.leaf-desktop:not([hidden]){
+ display:contents!important;background:none!important;backdrop-filter:none!important
+}
+#game #menuBackdrop.leaf-desktop>.game-window:not([data-leaf-panel]),
+#game #menuBackdrop.leaf-desktop>.game-window[hidden]{display:none!important}
+#game #menuBackdrop [data-leaf-panel],dialog[data-leaf-float][open]{
+ position:fixed!important;inset:0!important;margin:auto!important;height:fit-content;max-height:95vh;
+ pointer-events:auto;box-sizing:border-box;outline:none
+}
+#game #menuBackdrop [data-leaf-panel]:focus-within,dialog[data-leaf-float]:focus-within{
+ outline:2px solid #ffdc87;outline-offset:1px
+}
+[data-leaf-panel]>.window-header,dialog[data-leaf-float]>header,#jrwin>header,.leaf-display>strong{
+ cursor:grab;touch-action:none;user-select:none
+}
+[data-leaf-panel]>.window-header:active,dialog[data-leaf-float]>header:active,#jrwin>header:active{cursor:grabbing}
+[data-leaf-float] dialog::backdrop,[data-leaf-panel] dialog::backdrop,
+dialog.ljb-dialog::backdrop,dialog.ll-swap::backdrop,dialog.leaf-display::backdrop{
+ background:transparent!important;backdrop-filter:none!important
+}
+.leaf-buyback{box-sizing:border-box;width:100%;padding:16px;max-height:60vh;overflow:auto;
+ color:#ffe9b4;background:#173c33;border:1px solid #b58b4b;border-radius:8px}
+.leaf-buyback p{font-size:13px;color:#c7e6cc}
+.leaf-buyback button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;
+ font:inherit;padding:10px 12px;margin:5px 0;text-align:left;border:1px solid #af8851;border-radius:5px;
+ background:#fff1cb;color:#382b17;cursor:pointer}
+.leaf-buyback b{white-space:nowrap;color:#804816}
+.leaf-buyback button:is(:hover,:focus-visible){background:#ffe29d;outline:2px solid #f5bc4f}
+
+dialog.lfw[data-leaf-float][open]{height:min(510px,84vh)}
+dialog[data-leaf-float] .ll-shop-head,dialog.lfw[data-leaf-float] header{flex-wrap:wrap;gap:5px}
+dialog.lfw[data-leaf-float] header button{padding:6px 9px}
+dialog.lfw[data-leaf-float][open]{grid-template-rows:auto minmax(0,1fr)}
+dialog.lfw .lfw-list .leaf-buyback{padding:10px;text-align:left}
+dialog.lfw .lfw-list .leaf-buyback button{flex-wrap:wrap;color:#382b17;background:#fff1cb}

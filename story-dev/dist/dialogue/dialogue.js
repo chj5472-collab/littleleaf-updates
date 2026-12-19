@@ -333,6 +333,15 @@ const StoryDialogue=(()=>{
  }
  function open(q,mode,finish,guide){
   if(job||Story.paused||!started)return;
+  // Reuse the original settlement callback. Only a completed introduction counts.
+  const npc=q.npc,hero=p;
+  if(npc&&npc!=='모험가'&&q.npcId!=='player'&&mode!=='replay'&&
+     !['dream','farewell','rage','ash','boss','try'].includes(q.id)){
+   const met=(hero.helpSeen??={}).npcs??={};
+   if(Object.hasOwn(met,npc)){finish();return}
+   const accept=finish;
+   finish=()=>{if(p!==hero)return;met[npc]=true;accept();if(typeof save==='function')save()};
+  }
   const choice=mode==='offer'&&(q.id==='meal'||(q.total>0&&!['rage','ash','boss'].includes(q.id)));
   const outsideDream=q.id==='dream'&&['inside','entered'].includes(p.story?.prologue);
   const report=reports[q.id];

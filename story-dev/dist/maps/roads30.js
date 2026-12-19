@@ -867,7 +867,7 @@ window.LeafRoads=(()=>{
   if(!bookOwner)return;
   const owner=bookOwner;bookOwner=null;bookSerial++;
   if(bookDialog?.open)bookDialog.close();
-  if(owner.hero===p&&owner.slot===activeCharacterSlot){Story.paused=false;if(typeof clearHeldInputs==='function')clearHeldInputs()}
+  if(!window.LeafWindows&&owner.hero===p&&owner.slot===activeCharacterSlot){Story.paused=false;if(typeof clearHeldInputs==='function')clearHeldInputs()}
  }
  function openFieldBook(){
   if(bookOwner||!started||!p?.story?.chapter||!routes[p.job]||menuOpen||Story.paused||window.leafLoading)return false;
@@ -881,7 +881,7 @@ window.LeafRoads=(()=>{
    bookDialog.addEventListener('close',()=>{if(bookOwner&&!bookDialog.open)closeFieldBook()});
    document.body.append(bookDialog);
   }
-  const hero=p,slot=activeCharacterSlot;bookOwner={hero,slot};cancelGather();Story.paused=true;
+  const hero=p,slot=activeCharacterSlot;bookOwner={hero,slot};cancelGather();if(!window.LeafWindows)Story.paused=true;
   if(typeof clearHeldInputs==='function')clearHeldInputs();
   const all=monsterBook();
   const title=element('header',null,'display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px');
@@ -941,7 +941,7 @@ window.LeafRoads=(()=>{
    else {bookSerial++;detail.replaceChildren(element('p','검색 결과가 없어요.','color:#aac1ba'));selected=''}
   }
   job.onchange=kind.onchange=status.onchange=search.oninput=render;
-  try{render();bookDialog.showModal()}catch(e){closeFieldBook();return false}
+  try{render();if(window.LeafWindows)window.LeafWindows.show(bookDialog,closeFieldBook);else bookDialog.showModal()}catch(e){closeFieldBook();return false}
   return true;
  }
  function talk(){

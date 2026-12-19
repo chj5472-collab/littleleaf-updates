@@ -40,7 +40,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   shop=null;model.closeWindow();
  }
  function perform(kind,detail){
-  if(!valid())return false;
+  if(!valid()||shop&&window.LeafWindows&&Story.shopAt()?.target!==shop)return false;
   const {uid}=detail,row=model.bag().find(x=>x.uid===uid);
   let result,notify;
   if(kind==='misc'||kind==='potion'){
@@ -56,6 +56,8 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    else if(n===quantity)delete bag[itemId];
    else bag[itemId]=n-quantity;
    player.coins+=total;result=true;
+   if(kind==='potion')window.LeafBuyback?.record(player,'supply','mixed_potion',quantity,total);
+   else window.LeafBuyback?.record(player,'misc',itemId,quantity,total);
   }else if(kind==='buy'||kind==='sell'){
    const itemId=kind==='sell'?row?.itemId:detail.itemId;
    const amount=price(kind,detail.shop,itemId);
@@ -80,6 +82,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   }
   if(!result)return false;
   // Opt-in by the character ledger only. Never roll when loading or fulfilling a quest.
+  if(kind==='sell')window.LeafBuyback?.record(player,'gear',row.itemId,1,detail.quoted,row);
   if(kind==='buy'&&optionPolicy)optionPolicy.acquired(result,'shop');
   changed({player,slot,kind,uid:result.uid??uid,shop});
   notify?.(kind==='equip'?'장비 장착':'장비 해제');

@@ -206,11 +206,15 @@ for(const job of ['warrior','mage','archer','fighter'])for(const [branch,legacy]
     f.board();assert(c.$('questText').textContent.includes(c.MAPS[parent].name),q.id+' return to '+c.MAPS[parent].name);
     door(parent);
    }
+   let beforeKillReport;const walletBeforeReport=c.p.coins;
    if(q.kind==='talk'){walk(map().journey?map().width/2:350);c.talk()}
    if(q.kind==='inspect')for(let i=0;i<q.total;i++){
     const n=q.order?Number(q.order[i].split('_').pop()):i+1;
     walk(520+(map().width-1040)*n/(q.total+1));c.talk();
-    assert.equal(c.p.story[book.key].count,i+1,q.id);
+    if(c.p.story[book.key].receipts[q.id]){
+     assert.equal(i+1,q.total,q.id);
+     assert.equal(c.p.story[book.key].count,0,q.id);
+    }else assert.equal(c.p.story[book.key].count,i+1,q.id);
    }
    if(q.kind==='kill'){
     for(let n=1;n<=q.total;n++){
@@ -247,9 +251,15 @@ for(const job of ['warrior','mage','archer','fighter'])for(const [branch,legacy]
      if(n===1)reload();
     }
     if(branch)f.tick(.1);
-    walk(500);c.talk();
+    beforeKillReport=c.p.coins;walk(500);c.talk();
    }
-   const before=c.p.coins;finish(q);
+   const before=beforeKillReport??walletBeforeReport;
+   if(sheet.open)finish(q);
+   else {
+    assert(!q.decision&&!q.question&&!q.trail&&!q.drill&&q.level<30,q.id);
+    assert(c.p.helpSeen?.npcs?.[q.lines[0][0]],q.id);
+    assert(!s.paused,q.id);
+   }
    assert.equal(c.p.coins,before+q.reward.coins,q.id);
    assert(c.p.story[book.key].receipts[q.id]);assert(!book.finish(1,q.id));
    if(!step){

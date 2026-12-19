@@ -35,13 +35,18 @@ window.LeafDisplay=(()=>{
  dialog.append(help,reset,done);document.body.append(dialog);
  const hint=()=>['equipment','inventory','skills','questLog','pickup'].map((k,i)=>
   ['장비','가방','스킬','퀘스트','줍기'][i]+' '+(keyName(bindings[k])||'미지정')).join('  ·  ');
- open.onclick=()=>{help.textContent=hint();dialog.showModal()};
+ open.onclick=()=>{
+  help.textContent=hint();
+  if(dialog.open)return;
+  if(window.LeafWindows)window.LeafWindows.show(dialog,()=>dialog.close());
+  else dialog.showModal();
+ };
  done.onclick=()=>dialog.close();
- dialog.onkeydown=e=>e.stopPropagation();
+ dialog.onkeydown=e=>{if(!window.LeafWindows)e.stopPropagation()};
  dialog.onclose=()=>open.focus({preventScroll:true});
- const selector='dialog.lfw[open],dialog.ljb-dialog[open],dialog.leaf-display[open]';
+ const selector='[data-leaf-panel],dialog[data-leaf-float][open],dialog.lfw[open],dialog.ljb-dialog[open],dialog.leaf-display[open]';
  const offsets=new WeakMap();
- const id=node=>node===main?String(menuOpen)+(inventoryTab==='도감'&&menuOpen==='inventory'?'-book':''):node.className.split(' ')[0];
+ const id=node=>node.dataset.leafPanel||node.dataset.leafFloat||(node===main?String(menuOpen)+(inventoryTab==='도감'&&menuOpen==='inventory'?'-book':''):node.className.split(' ')[0]);
  function move(node,x,y){
   const r=node.getBoundingClientRect(),[ox,oy]=offsets.get(node)||[0,0],z=Number(node.style.zoom)||1;
   const delta=position({left:r.left-ox,top:r.top-oy,width:r.width,height:r.height},innerWidth,innerHeight,x,y);
@@ -54,7 +59,8 @@ window.LeafDisplay=(()=>{
   node.style.zoom=String(z);
   node.style.maxWidth=Math.floor((innerWidth-10)/z)+'px';
   node.style.maxHeight=Math.floor((innerHeight-10)/z)+'px';
-  const pos=prefs.positions[id(node)];
+  const defaults={inventory:[95,32],character:[-95,-30],skills:[0,-54],journal:[-55,45]};
+  const pos=prefs.positions[id(node)]||defaults[id(node)];
   move(node,...(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite)?pos:[0,0]));
  }
  let pending=false;
@@ -80,7 +86,7 @@ window.LeafDisplay=(()=>{
  window.addEventListener('resize',schedule);
  document.addEventListener('toggle',e=>{if(e.target.matches?.(selector))schedule()},true);
  document.addEventListener('pointerdown',e=>{
-  const handle=e.target.closest('.window-header,.lfw header,.ljb-dialog-head,.leaf-display>strong');
+  const handle=e.target.closest('.window-header,dialog[data-leaf-float]>header,#jrwin>header,.lfw header,.ljb-dialog-head,.leaf-display>strong');
   if(!handle||e.button!==0||!e.isPrimary||e.target.closest('button,input,select,a'))return;
   const node=handle.closest('dialog,.game-window');
   if(!node||node!==main&&!node.matches(selector))return;

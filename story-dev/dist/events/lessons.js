@@ -104,7 +104,7 @@
   const learn=type==='skills'&&(needsRock()||window.LeafHotbar?.needsSlot('rock'));
   if(learn)skillTab='adventurer';
   open(type,...args);
-  if(learn&&menuOpen==='skills')$('card-rock').scrollIntoView({block:'nearest'});
+  if(learn&&(menuOpen==='skills'||window.LeafWindows?.has('skills')))$('card-rock').scrollIntoView({block:'nearest'});
  };
  const refresh=refreshMenus;
  refreshMenus=function(){
