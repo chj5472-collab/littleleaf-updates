@@ -1719,3 +1719,26 @@ test('display preferences: clamped position, bindings, notices and damage toggle
  events.keydown({code:'Escape',stopImmediatePropagation(){stopped=true},preventDefault(){}});
  assert.ok(stopped);assert.equal(current.dialog.open,false);assert.equal(current.c.menuOpen,'inventory');
 });
+test('duplicate selection retains each option and rechecks the spare before commit',()=>{
+ const {c,run,click,body}=setup(true);bagStorage(c);
+ c.Image=class{decode(){return Promise.resolve()}};
+ for(const name of ['weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','first-workshop'])run(gear(name));
+ Object.assign(c.p,{job:'warrior',level:30,x:330,y:574,map:0});
+ c.GROUND=574;c.MAPS=[{journey:{job:'warrior',i:0}}];c.menuOpen=null;
+ const m=run('StoryLedger.session(p,0).model');
+ const add=()=>m.receive('shared_rabbit_hat');
+ const first=add(),second=add(),different=add(),enhanced=add();
+ different.options=[{walkPct:1}];enhanced.enhance=1;
+ const v=c.LeafFirstWorkshop.visit(330);
+ const ticket=v.batchQuote([second],true);
+ first.enhance=1;
+ assert.equal(v.dismantle(ticket,true),false);
+ assert.equal(m.bag().length,4);first.enhance=0;v.close();
+ c.LeafFirstWorkshop.open(330);
+ const dialog=body.querySelector('.lfw');click(dialog,'일괄 분해');
+ click(dialog,'중복만 선택 · 1개');click(dialog,'분해 검토 · 강화석 +2');
+ click(dialog,'일괄 분해 확정');
+ assert.equal(m.bag().length,3);assert.equal(c.p.gear.forgeShards,2);
+ for(const row of [first,different,enhanced])assert(m.bag().includes(row));
+ dialog.oncancel({preventDefault(){}});
+});

@@ -1,6 +1,15 @@
 'use strict';
 window.LeafFirstWorkshop=(()=>{
  const api=window.LeafFirstJob;
+ const copyKey=r=>JSON.stringify([r.itemId,r.options??[]]);
+ function extras(rows){
+  const seen=new Set();
+  return rows.filter(r=>{
+   const key=copyKey(r);
+   if(seen.has(key))return true;
+   seen.add(key);return false;
+  });
+ }
  function visit(x,random=Math.random){
   const a=p,slot=activeCharacterSlot,map=MAPS[a.map];
   const near=()=>started&&a===p&&slot===activeCharacterSlot&&api.eligible(a)&&a.hp>0&&
@@ -49,7 +58,7 @@ window.LeafFirstWorkshop=(()=>{
    return !t.reason&&!api.get(row.itemId).chapter&&!t.level&&!window.LeafOptions.describe(row.options).protected?t:null;
   }
   let batch=null;
-  function batchQuote(rows){
+  function batchQuote(rows,duplicatesOnly=false){
    batch=null;
    if(!Array.isArray(rows)||!rows.length||new Set(rows).size!==rows.length)return null;
    const terms=rows.map(candidate);
@@ -57,12 +66,17 @@ window.LeafFirstWorkshop=(()=>{
    const count=terms.reduce((n,t)=>n+t.count,0);
    if(!Number.isSafeInteger(terms[0].balance+count))return null;
    const ticket=Object.freeze({count,extra:terms.some(t=>t.extra),size:rows.length});
-   batch={ticket,rows:rows.slice(),snapshot:JSON.stringify(terms)};
+   batch={ticket,duplicatesOnly,rows:rows.slice(),snapshot:JSON.stringify(terms)};
    return ticket;
   }
   function dismantle(ticket,confirmed=false){
    if(!batch||batch.ticket!==ticket)return false;
-   const {rows,snapshot}=batch;batch=null;
+   const {rows,snapshot,duplicatesOnly}=batch;batch=null;
+   if(!current())return false;
+   if(duplicatesOnly){
+    const remaining=new Set(api.rows(a).filter(r=>!rows.includes(r)&&candidate(r)).map(copyKey));
+    if(rows.some(r=>!remaining.has(copyKey(r))))return false;
+   }
    const now=rows.map(candidate);
    if(confirmed!==true||snapshot!==JSON.stringify(now)||!live.model.discardBatch(rows))return false;
    a.gear.forgeShards=now[0].balance+ticket.count;
@@ -116,8 +130,8 @@ window.LeafFirstWorkshop=(()=>{
    }
   }
   const chosen=new Set();
-  let bulk=false;
-  const multi=button('일괄 분해',()=>{bulk=!bulk;chosen.clear();draw()});
+  let bulk=false,duplicatesOnly=false;
+  const multi=button('일괄 분해',()=>{bulk=!bulk;duplicatesOnly=false;chosen.clear();draw()});
   function bulkPanel(rows,offset){
    const safe=rows.filter(v.candidate),groups=new Map();
    for(const r of chosen)if(!safe.includes(r))chosen.delete(r);
@@ -126,25 +140,32 @@ window.LeafFirstWorkshop=(()=>{
     if(!groups.has(plan.rank))groups.set(plan.rank,[]);
     groups.get(plan.rank).push(row);
     const b=button((chosen.has(row)?'✓ ':'')+item.name+' · '+plan.rarityName+' · '+window.LeafOptions.describe(row.options).text,()=>{
-     if(!chosen.delete(row))chosen.add(row);draw();
+     duplicatesOnly=false;if(!chosen.delete(row))chosen.add(row);draw();
     });
     b.prepend(api.icon(item));b.setAttribute('aria-pressed',String(chosen.has(row)));list.append(b);
    }
    list.scrollTop=offset;
    if(!safe.length)list.append(el('p','','분해할 수 있는 장비가 없어요.'));
-   const actions=el('div','lfw-actions'),selected=[...chosen],ticket=v.batchQuote(selected);
+   const actions=el('div','lfw-actions'),selected=[...chosen],ticket=v.batchQuote(selected,duplicatesOnly);
    detail.append(el('h3','','일괄 분해 · '+chosen.size+'개 선택'),
     el('small','','보스 고유·착용·강화·잠금·즐겨찾기·프리셋·보호 옵션 장비는 제외합니다.'),actions);
+   const copies=extras(safe);
+   actions.append(button('중복만 선택 · '+copies.length+'개',()=>{
+    chosen.clear();duplicatesOnly=true;
+    for(const r of copies)chosen.add(r);
+    draw();
+   },!copies.length));
+   detail.append(el('small','','중복만 선택하면 분해 가능한 장비 중 이름과 옵션이 같은 장비를 한 개씩 남겨요.'));
    for(const [rank,group] of [...groups].sort(([a],[b])=>a-b)){
     const all=group.every(r=>chosen.has(r));
     actions.append(button(api.plan(api.get(group[0].itemId)).rarityName+' '+group.length+'개 '+(all?'해제':'선택'),()=>{
-     for(const r of group)if(all)chosen.delete(r);else chosen.add(r);
+     duplicatesOnly=false;for(const r of group)if(all)chosen.delete(r);else chosen.add(r);
      draw();
     }));
    }
-   actions.append(button('선택 초기화',()=>{chosen.clear();draw()},!ticket),
+   actions.append(button('선택 초기화',()=>{duplicatesOnly=false;chosen.clear();draw()},!ticket),
     button('분해 검토 · 강화석 +'+(ticket?.count||0),()=>{
-     detail.replaceChildren(el('h3','',ticket.size+'개 분해 · 강화석 +'+ticket.count),
+     detail.replaceChildren(el('h3','',(duplicatesOnly?'중복 장비 · ':'')+ticket.size+'개 분해 · 강화석 +'+ticket.count),
       el('p','lfw-result',(ticket.extra?'영웅 이상 장비 포함 · ':'')+'장비와 옵션이 사라지며 되돌릴 수 없어요.'),
       button('취소',()=>draw()),button('일괄 분해 확정',()=>{
        const ok=v.dismantle(ticket,true);chosen.clear();bulk=false;
