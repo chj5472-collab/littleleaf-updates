@@ -184,9 +184,8 @@ const Windhaven=(()=>{
   if(StoryDialogue.active()||StoryEvents.active())return;
   for(const n of town.npcs){
    if(n.x<view-130||n.x>view+width+130)continue;
-   const near=Math.abs(p.x-n.x)<=n.rangeX&&Math.abs(p.y-n.y)<=n.rangeY;
-   const label=n.npcName+(n.npcId==='leon'?'':' · '+n.role)+(near?'  '+Story.control('talk'):'');
-   TownArt.tag(g,n.x,n.y-158,label,near?'#baffd6':'#ffe299',view,width);
+   const label=n.npcName+(n.npcId==='leon'?'':' · '+n.role);
+   Story.npcName?.(g,label,n.x,n.y-146);
   }
   for(const e of current().portals){
    if(e.x<view-110||e.x>view+width+110)continue;
@@ -196,8 +195,9 @@ const Windhaven=(()=>{
  }
  function merchantTag(g,n,view,width){
   if(StoryDialogue.active()||StoryEvents.active())return;
-  const near=Story.shopAt()?.target===n.target;
-  TownArt.tag(g,n.x,n.y-158,n.npcName+' · '+n.role+(near?'  '+Story.control('talk'):''),near?'#baffd6':'#ffe299',view,width);
+  if(n.x<view-130||n.x>view+width+130)return;
+  const role=n.target==='veron'?'농장 상점':n.target==='camp'?'야영지 상점':n.role;
+  Story.npcName?.(g,n.npcName+' · '+role,n.x,n.y-146);
  }
  function npc(id){return people.find(n=>n.npcId===id)}
  function say(person,finish){
@@ -231,3 +231,4 @@ const Windhaven=(()=>{
  return Object.freeze({springImage:()=>image("roots"),data,install,images,arrive,audio,foreground,merchantTag,npc,talk,greet,say,bind,lockedPortal,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
 })();
 if(typeof window!=='undefined')window.LeafWindhavenField=Windhaven;
+
