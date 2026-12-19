@@ -61,6 +61,14 @@ window.LeafSprings=(()=>{
  // Called after the engine restores HP. Keep its original entrance fallback.
  function revive(){
   const a=p.story,m=current();
+  if(m?.journey){
+   const to=window.LeafRoads?.home(),town=MAPS[to];
+   if(!town||town.reviveBlocked||m.reviveBlocked||dry(town)||!unlocked(town.spring)||
+      typeof StoryTrial!=='undefined'&&StoryTrial.active())return false;
+   if(to!==p.map)loadMap(to);
+   if(p.map!==to||!land('revive'))return false;
+   save();hud();msg(town.name+' 생명의 샘에서 부활했어요.');return true;
+  }
   if(!a?.springs?.last||!m?.storyId||p.job||a.status==='done'||m.reviveBlocked||a.raidEnd||a.huntTrip||
     ['trial','fire','ruins'].includes(m.storyId)||typeof StoryTrial!=='undefined'&&StoryTrial.active())return false;
   const to=MAPS.findIndex(v=>v?.storyId&&!v.closed&&!v.reviveBlocked&&valid(v.spring)&&

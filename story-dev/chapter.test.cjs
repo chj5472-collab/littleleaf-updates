@@ -104,7 +104,7 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
      }
     }
     let kills=0;
-    if(n===19)assert.match(L.instruction(),/EXP 300 \/ 450/);
+    if(n===19)assert.match(L.instruction(),/EXP 350 \/ 450/);
     for(let j=0;j<100&&L.spawnInfo();j++){
      kills++;
      if(expanded){
@@ -123,13 +123,13 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
      }
      const m=c.mobs[0];assert.ok(m,desc);m.alive=false;p.x=m.x;p.y=m.y;
      s.killed(m,o.kind==='rockKill'?'rock':'basic');s.killed(m,'basic');
-     if(expanded&&n===13&&j<30){
-      if(j===29)assert.equal(L.current().objectives.find(v=>v.count<v.total).kind,'collect');
+     if(expanded&&n===13&&j<40){
+      if(j===39)assert.equal(L.current().objectives.find(v=>v.count<v.total).kind,'collect');
       continue;
      }
      s.pickup();s.collectField(.3);
     }
-    if(n===19)assert.equal(kills,38);
+    if(n===19)assert.equal(kills,25);
     assert.ok(!c.mobs.some(m=>m.source==='story'),desc);p.y=574;break;
    case 'stats':L.record('stats',o.key);break;
    case 'gear':{
@@ -160,8 +160,8 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
  assert.equal(p.level,10);assert.equal(p.story.journal.windhaven.items.corrupted_leaf_core,1);
  assert.equal(Object.keys(p.story.history).length,expanded?36:25);
  if(expanded){
-  assert.deepEqual(Object.values(p.story.history).reduce((r,h)=>[r[0]+h.xp,r[1]+h.coins],[0,0]),[2250,444]);
-  assert.equal(p.xp,152);
+  assert.deepEqual(Object.values(p.story.history).reduce((r,h)=>[r[0]+h.xp,r[1]+h.coins],[0,0]),[1465,444]);
+  assert.equal(p.xp,0);
  }
  const coins=p.coins;s.restore();assert.equal(p.coins,coins);assert.equal(s.finished(),true);
 });
@@ -430,4 +430,19 @@ test('fighter chapter opens only after the real final Leon report and survives r
  p.x=350;c.menuOpen='leon';c.enterJobRoute('fighter');assert.ok(c.LeafEmberstep.atMentor());
  Object.assign(p.story.journal,{entries:{},pins:[],muted:[]});
  assert.ok(c.LeafQuestLog.snapshot().tracked.includes('emberstep:01'));
+});
+
+test('Windhaven keeps the previous journal while new contracts require the full patrol before travel',()=>{
+ const {c,L,s}=world(),p=c.p;
+ p.story.chapter=1;c.loadMap(s.ids.wind);
+ const journal=pace=>({windhaven:{version:1,pace,index:2,items:{},history:['windhaven:01','windhaven:02'],active:{counts:[15,0],seen:[]}}});
+ p.story.journal=journal();s.restore();
+ assert.equal(L.current().objectives[0].total,15);assert.ok(L.open({to:'windhaven'}));
+ assert.equal(L.reward(2).xp,36);
+ p.story.journal=journal(2);s.restore();
+ assert.deepEqual([3,10,13,16,17].map(n=>c.LeafWindhaven.list()[n-1].objectives[0].total),[30,35,40,45,50]);
+ assert.equal(L.reward(2).xp,75);assert.ok(!L.open({to:'windhaven'}));
+ for(let n=0;n<15;n++)assert.ok(L.record('kill','grass_slime'));
+ assert.equal(p.xp,30);assert.ok(L.open({to:'windhaven'}));
+ assert.ok(!L.record('kill','grass_slime'));assert.equal(p.xp,30);
 });

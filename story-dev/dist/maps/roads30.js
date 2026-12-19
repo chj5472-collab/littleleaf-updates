@@ -102,6 +102,25 @@ window.LeafRoads=(()=>{
   }
   return {scene,hunts,locations};
  }
+ // Shared by the world map and spawned enemies. Armor reduces direct and periodic damage equally.
+ function encounter(level,boss,part){
+  const step=level-10;
+  const hp=(118+18*step)*(boss?9+part:1);
+  return {hp,touch:14+Math.floor(step*.8)+(boss?8+part:0),armorPct:part*3+(boss?4:0)};
+ }
+ // The original Lv.10 field grants 370 on report. Only the five contracted kills pay the remaining 380.
+ function trainingXP(base){
+  const map=current();
+  if(!routes[p.job]||p.secondJob||!p.story?.history?.['windhaven:24']||p.map!==ROUTE_FIELDS[p.job]?.[0])return base;
+  if(p.questAccepted?.[p.map]&&!p.rewards?.[p.map]&&p.mapKills[p.map]<=map.goal)
+   return Math.max(0,Math.floor((xpToNextLevel(10)-map.reward)/map.goal));
+  return p.level<=12?12:4;
+ }
+ function damage(m,amount,basic,interval){
+  if(!m.road||amount<=0)return amount;
+  const scale=basic&&interval>0?Math.pow(interval/.42,.62):1;
+  return amount*scale*(1-(m.armorPct||0)/100);
+ }
  function install(){
   if(books.size)return;
   Object.entries(routes).forEach(([job,keys],style)=>keys.forEach((key,part)=>{
@@ -118,7 +137,7 @@ window.LeafRoads=(()=>{
     const width=hunt?.width??(i===0?2880:i===6?1980:1920),platforms=hunt?.platforms||[];
     const range=hunt?'Lv.'+min+'~'+hunt.max:story?'스토리 전용':i===6?'Lv.'+min+' · 보스':'Lv.'+level+'~'+(level+5);
     const journey={key,i,style,part,job,hunt,story},map={returnBlocked:i===6,returnLinks:[Story.ids.windhaven],journey,name:plan.places[id],storyId:id,min,range,
-     width,platforms,skin:0,hp:120+(min-10)*24,xp:0,touch:9+min,goal:0,
+     width,platforms,skin:0,...encounter(min,i===6,part),xp:0,goal:0,
      music:'road_'+key+'_'+i,
      leafField:{draw,slime,images:()=>images(journey),enter(){},burst(){}}};
     if(!i){
@@ -175,9 +194,13 @@ window.LeafRoads=(()=>{
   const q=objective();
   return !!q&&q.map===current().storyId&&(q.kind==='talk'?near(q.map,q.target):count()===q.total);
  }
+ function atSmith(){
+  return started&&p.hp>0&&!window.leafLoading&&!menuOpen&&current()?.journey?.i===0&&
+   home()===p.map&&close(smithX,82);
+ }
  function talk(){
   if(!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return;
-  if(current().journey.i===0&&close(smithX,82)&&window.LeafFirstWorkshop)return window.LeafFirstWorkshop.open(smithX);
+  if(atSmith()&&window.LeafFirstWorkshop)return window.LeafFirstWorkshop.open(smithX);
   if(current().spring&&LeafSprings.interact())return;
   const q=objective();
   if(!q||q.map!==current().storyId)return msg('빛나는 길표지를 따라 이동하세요.');
@@ -214,12 +237,20 @@ window.LeafRoads=(()=>{
   cached=null;wait=0;cooldown.fill(0);
   if(p.x<240){p.x=288;p.dir=1}
  }
+ // Resolve the local town by chapter key, never by map offset or a different character's last visit.
+ function home(){
+  const j=current()?.journey,book=books.get(j?.key);
+  if(!book||p.secondJob||j.job!==p.job||p.level<book.level||!p.story?.[j.key]?.index||
+     !p.story.history?.['windhaven:24']||!p.rewards?.[ROUTE_FIELDS[p.job]?.[0]])return;
+  const to=index(j.key),town=MAPS[to];
+  if(town?.spring&&!town.closed&&!town.returnBlocked)return to;
+ }
  function restore(){
   const saved=ids.get(p.story?.place);
   if(saved!=null&&MAPS[saved].journey.job===p.job&&!p.secondJob)p.map=saved;
   const map=MAPS[p.map],j=map?.journey;
   if(j){
-   if(p.secondJob||j.job!==p.job)p.map=Story.ids.ridge;
+   if(home()==null)p.map=Story.ids.ridge;
    else if(p.level<map.min)p.map=p.level>=books.get(j.key).level?index(j.key):Story.ids.ridge;
   }
  }
@@ -322,6 +353,7 @@ window.LeafRoads=(()=>{
   const row=catalog().find(v=>v.mapId===map.storyId),book=books.get(map.journey.key);
   const npcs=book.plan.rows.filter(q=>q.kind==='talk'&&q.map===map.storyId)
    .map(q=>book.plan.people[q.target]||book.plan.people[q.who]).filter(Boolean);
+  if(map.journey.i===0)npcs.push('대장장이 · 보급품');
   return {monster:row?.monsters.map(v=>v.name).join(' · ')||'',level:row?row.min+'~'+row.max:null,npcs:[...new Set(npcs)]};
  }
  // Per-channel debounce keeps simultaneous area damage from stacking audio peaks.
@@ -425,15 +457,17 @@ window.LeafRoads=(()=>{
   if(lane<0)return;
   const {x,y,monsterId}=slots[lane],species=Object.keys(book.plan.enemies).indexOf(monsterId);
   const level=repeat?map.min:boss?q.level:map.min+species%3;
-  const hp=(120+(level-10)*24)*(boss?13:1);
-  const xp=book.part?LeafExpeditions.killXP(book.level,boss):boss?100:20;
+  const stats=encounter(level,boss,book.part);
+  const full=book.part?LeafExpeditions.killXP(book.level,boss):boss?100:20;
+  // Do not let unrelated kills in mixed packs overwhelm the next chapter's budget.
+  const xp=repeat?0:combat&&monsterId===q.target?full:Math.ceil(full*(p.level>level+4 ? .1 : .35));
   mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,monsterId,roadBoss:boss,roadRematch:repeat,
-   species,name:book.plan.enemies[monsterId],level,hp,maxHP:hp,xp,touch:map.touch+(boss?12:0),pulse:2.5}));
+   species,name:book.plan.enemies[monsterId],level,...stats,maxHP:stats.hp,xp,pulse:2.5}));
   wait=.13;
  }
  function killed(m){
   const api=LeafJobChapters.active(),q=objective(),j=current().journey;
-  if(!m.road||m.paid||m.alive!==false||!mobs.includes(m)||m.source!==j.key||!api||menuOpen||Story.paused||window.leafLoading)return;
+  if(!j||j.job!==p.job||p.secondJob||p.hp<=0||!m.road||m.paid||m.alive!==false||!mobs.includes(m)||m.source!==j.key||!api||menuOpen||Story.paused||window.leafLoading)return;
   const target=q?.map===current().storyId&&q.kind==='kill'&&q.target===m.monsterId;
   if(m.roadRematch){
    const book=books.get(j.key);
@@ -442,10 +476,10 @@ window.LeafRoads=(()=>{
    if(!api.record(activeCharacterSlot,q.id,{kind:'kill',mob:m}))return;
   }else if(!j.hunt||j.hunt.slots[m.lane]?.monsterId!==m.monsterId)return;
   m.paid=true;cooldown[m.lane]=m.roadRematch?12:2.4;
-  if(!m.roadRematch)gainXP(m.xp);
   p.kills=(p.kills||0)+1;
+  if(!m.roadRematch)gainXP(m.xp);
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,current(),m);
-  Story.scatter(m,{coins:m.roadRematch?0:m.roadBoss?10:1,first});
+  Story.scatter(m,{coins:m.roadRematch?0:m.roadBoss?10+5*j.part:1,first});
   save();hud();
   if(target&&count()===q.total)msg('목표 달성 · '+Story.control('talk')+' 키로 대화하세요.');
  }
@@ -874,7 +908,7 @@ window.LeafRoads=(()=>{
    if(j.i===0){
     pixels(g,citizen,smithX,574,8,['#291c26','#784338','#bd6735','#ffbf64','#ffdbb6']);
     pixels(g,['..11111..','.1333331.','111111111'],smithX,484,8,['#291c26','#784338','#bd6735','#ffbf64','#ffdbb6']);
-    tag(g,smithX,438,'대장장이 · '+Story.control('talk'),'#ffe5a8');
+    tag(g,smithX,438,'대장장이 · 물약 · '+Story.control('talk'),'#ffe5a8');
    }
    if(map.spring){
     Windhaven.foreground(g,map.storyId,cam,W,t);LeafSprings.draw(g);
@@ -947,5 +981,5 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({atSmith,home,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();

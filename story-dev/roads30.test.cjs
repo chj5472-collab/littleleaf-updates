@@ -121,6 +121,14 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
      if(!i)map().leafField.slime(ctx,m,1);
      m.alive=false;m.death=0;f.killed(m);const before=loot;f.killed(m);assert.equal(loot,before);
      assert.equal(p.story[api.key].count,i+1,q.id);
+     if(i===0){
+      p.story.place=map().storyId;
+      const restored=JSON.parse(JSON.stringify(p));
+      const prior=p.map;
+      Object.assign(p,restored,{map:1});f.restore();
+      assert.equal(p.map,prior);assert.equal(api.current().id,q.id);
+      assert.equal(p.story[api.key].count,1);
+     }
     }
     f.tick(.1);assert(!c.mobs.some(m=>m.alive));f.talk();
    }
@@ -138,7 +146,17 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   assert(p.story[api.key].receipts[q.id],q.id);
   assert(!api.finish(1,q.id,choice),q.id);
   p.story=JSON.parse(JSON.stringify(p.story));
-  if(!step){c.loadMap(2);p.rewards[2]=true;c.gainXP(750)}
+  if(!step){
+   c.loadMap(2);
+   Object.assign(c.MAPS[2],{goal:5,reward:370});
+   c.xpToNextLevel=lv=>xp[lv-10];p.questAccepted={2:true};p.mapKills={2:0};
+   for(let n=1;n<=5;n++){
+    p.mapKills[2]=n;
+    const amount=f.trainingXP(150);assert.equal(amount,76);c.gainXP(amount);
+   }
+   assert.equal(p.level,10);p.rewards[2]=true;c.gainXP(c.MAPS[2].reward);
+   assert.equal(p.level,11);assert.equal(p.xp,0);assert.equal(f.trainingXP(162),12);
+  }
  }
  assert.equal(p.level,30);assert.equal(p.xp,extraXP);assert.equal(p.map,1);
  assert.equal(visited.size,28);assert.equal(bosses,4);assert.equal(loot,824+extra);

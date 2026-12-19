@@ -1,7 +1,7 @@
 'use strict';
 // The journal owns objectives. The legacy stage key only adapts combat, gear and cutscenes.
 window.LeafChapter=(()=>{
- const api=window.LeafWindhaven,rows=api.list(),town='windhaven';
+ const api=window.LeafWindhaven,rows=api.list(true),legacy=api.list(false),town='windhaven';
  const keys='rage rescue patrol patrol patrol patrol stat gear skill drill avoid avoid hunt hunt paths watch test test test boss paths paths try gate'.split(' ');
  const lines=[
  '…저 녀석들도 마을을 덮친 놈들과 똑같아. 이번엔 도망치지 않겠어.',
@@ -13,13 +13,13 @@ window.LeafChapter=(()=>{
  '자기 몸을 알아야 오래 싸울 수 있다. 장비창에서 능력치를 살펴보고 수련 포인트를 직접 써 보렴.',
  '같은 단검이라도 날이 다르면 위력이 달라진다. 두 자루를 비교하고 더 강한 쪽을 쥐어 봐라.',
  '거리를 벌리고 돌 던지기로 마지막 일격을 넣어 보렴.',
- '이제 자세를 유지하며 풀방울 스물다섯 마리를 상대해 보자.',
+ '이번엔 풀방울을 상대해 보자. 공격할 때마다 자세가 흐트러지지 않도록 해라.',
  '적을 피하려면 발판도 잘 써야 한다. 위쪽 깃발을 가져오렴.',
  '첫 수련은 여기까지다. 가방의 소비 탭에서 귀환 주문서를 써 보렴.',
  '요즘 버섯방울이 유난히 사나워졌어요. 버섯갓 열 개만 가져다줄래요? 숲길도 좀 정리해 주세요.',
  '버섯갓 안쪽이 시커멓다. 그 잎새와 같은 기운이야. 레온에게 보여 드리자.',
  '타라가 보낸 전갈에도 같은 이야기가 있었다. 야영지로 가서 직접 들어 보렴.',
- '보급품을 실은 수레가 숲을 지나지 못해요. 버섯방울 마흔 마리를 쫓아 주세요.',
+ '보급품을 실은 수레가 숲을 지나지 못해요. 길을 막고 있는 버섯방울을 쫓아 주세요.',
  '수정숲까지 오염이 번졌구나. 수정방울을 쓰러뜨리고 파편 열 개를 모아 오렴.',
  '파편이 숲 안쪽을 향해 떨린다. 오염된 수정 세 곳을 조사하고 동굴 입구를 찾아보자.',
  '저 안에는 지금껏 본 것보다 강한 녀석이 있다. 수정을 지키는 방울들과 싸워 10레벨까지 준비하자.',
@@ -44,10 +44,14 @@ window.LeafChapter=(()=>{
  const next=q=>q.objectives.find(o=>o.count<o.total);
  const who=id=>id==='player'?'모험가':Windhaven.npc(id)?.npcName||'레온';
  const index=id=>id==='mentor'?Story.ids.ridge:Windhaven.indexOf(id||'crystal');
+ // Indexed by quest number. A full level includes the hunt and its reports.
+ // Lv.9 leaves exactly 100 XP for the final training, before the Lv.10 cap.
+ const huntXP={1:2,3:2,10:3,13:3,16:4,17:4};
+ const reports=[25,20,75,10,15,10,15,60,60,75,40,40,100,50,80,140,90,60,0];
  function reward(i){
   const level=rows[i].level,group=rows.filter(q=>q.level===level);
   const k=group.indexOf(rows[i]),budget=level<10?xpToNextLevel(level):0;
-  return {coins:5+level,xp:Math.floor(budget*(k+1)/group.length)-Math.floor(budget*k/group.length),
+  return {coins:5+level,xp:api.balanced()?(reports[i]??0):Math.floor(budget*(k+1)/group.length)-Math.floor(budget*k/group.length),
    items:i===7?['iron_dagger','steel_hunting_knife']:i===11?['return_windhaven']:[]};
  }
  function sync(){
@@ -66,10 +70,12 @@ window.LeafChapter=(()=>{
   if(a.chapter&&a.place==='windvale')a.place=town;
   if(a.chapter)sync();
  }
- function changed(action,q){
+ function changed(action,q,event){
   if(!p.story.chapter)return;
   const n=rows.findIndex(r=>r.id===q.id)+1,a=p.story;
   sync();
+  // Only a journal-confirmed kill earns experience, never a second pickup or a replay.
+  if(action==='record'&&event?.kind==='kill'&&api.balanced()&&huntXP[n])gainXP(huntXP[n]);
   if(action==='accept'){
    if(n===7)a.trainingPoint=true;
    if(n===9)p.mp=maxMP();
@@ -109,7 +115,7 @@ window.LeafChapter=(()=>{
   switch(e.to){
    case 'ruins':return false;
    case 'wind':return true;
-   case town:return n>3||n===3&&current().objectives[0].count>=15;
+   case town:return n>3||n===3&&current().objectives[0].count>=current().objectives[0].total;
    case 'training':return unlocked(6);
    case 'mushroom':return unlocked(13)&&p.level>=7;
    case 'camp':return unlocked(15)&&p.level>=8;
@@ -320,10 +326,11 @@ window.LeafChapter=(()=>{
  }
  function log(){
   const q=current();
+  const contracts=api.balanced()?rows:legacy;
   return rows.slice(0,(state()?.index||0)+Number(!!q)).map((r,i)=>{
    const done=r.id!==q?.id,w=done?r:q,map=index(done?r.reportMapId:targetMap());
    return {...w,npc:who(r.npcId),description:lines[i],status:done?'completed':q.status,
-    objectives:done?r.objectives.map(o=>({...o,count:o.total})):q.objectives,claimed:done,
+    objectives:done?contracts[i].objectives.map(o=>({...o,count:o.total})):q.objectives,claimed:done,
     reward:p.story.history[r.id]||reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   });
  }

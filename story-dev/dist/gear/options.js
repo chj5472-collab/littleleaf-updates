@@ -69,7 +69,7 @@ window.LeafOptions=(()=>{
   const active=()=>!closed&&(first?window.LeafFirstJob.eligible(player):!player.job)&&gear===player.gear&&current(player,slot);
   function info(row){
    const index=E.allIds.indexOf(row.itemId),level=row.enhance??0,tier=Math.floor(index/7);
-   const cost=first?6:costs[tier],coins=player.coins,option=describe(row.options);
+   const cost=first?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId)):costs[tier],coins=player.coins,option=describe(row.options);
    const worn=first?window.LeafFirstJob.equipped(player,row):gear.equipped?.[E.slots[index%7]]===row.uid;
    const lesson=player.story?.id==='knife'&&player.story.status==='active'&&!player.story.count&&
     row.uid===player.story.knifeUid;

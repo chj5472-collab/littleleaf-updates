@@ -554,5 +554,9 @@
   ["game.js", "const critical=!m.trialTarget", "if(window.LeafFirstJob)amount=window.LeafFirstJob.hit(p,m,kind,amount);\nconst critical=!m.trialTarget"],
   ["game.js", "if(m.trialTarget){StoryTrial.contact();", "window.LeafFirstJob?.drain(p,m,amount);\nif(m.trialTarget){StoryTrial.contact();"],
   ["game.js", "p.mp=Math.min(maxMP(),p.mp+5*dt);", "window.LeafFirstJob?.tick(p,dt);p.mp=Math.min(maxMP(),p.mp+5*dt*(1+(window.LeafFirstJob?.stat(p,'regen')||0)/100));"],
-  ["game.js", "function initializeCharacterState(){", "if(window.LeafFirstJob){\n const baseHP=maxHP;\n maxHP=function(){return Math.round((baseHP()+window.LeafFirstJob.stat(p,'maxHp'))*(1+window.LeafFirstJob.stat(p,'hpPct')/100))};\n}\nfunction initializeCharacterState(){"]
+  ["game.js", "function initializeCharacterState(){", "if(window.LeafFirstJob){\n const baseHP=maxHP;\n maxHP=function(){return Math.round((baseHP()+window.LeafFirstJob.stat(p,'maxHp'))*(1+window.LeafFirstJob.stat(p,'hpPct')/100))};\n}\nfunction initializeCharacterState(){"],
+  ["game.js", "p.mapKills[p.map]++;gainXP(m.xp);save();", "p.mapKills[p.map]++;gainXP(window.LeafRoads?.trainingXP(m.xp)??m.xp);save();"],
+  ["game.js", "function damageMob(m,kind,dir,amount=damage(kind),stun=0,sound=true,numberOffset=0)", "function damageMob(m,kind,dir,amount=damage(kind),stun=0,sound=true,numberOffset=0,twin=false)"],
+  ["game.js", "damage('rock'),0,!r.staffBolt);r.hits.add(target)", "damage('rock'),0,!r.staffBolt,0,!!r.twin);r.hits.add(target)"],
+  ["game.js", "if(window.LeafFirstJob)amount=window.LeafFirstJob.hit(p,m,kind,amount);", "const roadBasic=kind==='basic'||kind==='bolt'||kind==='arrow'&&!twin;\nif(m.road)amount=LeafRoads.damage(m,amount,roadBasic,equippedWeapon()?.interval);\nif(window.LeafFirstJob)amount=window.LeafFirstJob.hit(p,m,kind,amount,roadBasic);"]
 ]

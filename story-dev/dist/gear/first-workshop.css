@@ -14,3 +14,7 @@
 .lfw small{white-space:pre-line;color:#b6cdd0}
 .lfw-actions{display:grid;gap:6px;margin:12px 0}
 .lfw-result{color:#ffdb81}
+
+.lfw-line{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 15px}
+.lfw-line strong{grid-column:1/-1}
+.lfw-line button{font-size:14px;padding:7px 3px}

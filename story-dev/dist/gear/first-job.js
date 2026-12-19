@@ -9,6 +9,7 @@ window.LeafFirstJob=(()=>{
  const jobs=window.LeafFirstJobDrops.jobs;
  const eligible=a=>!!a&&!a.secondJob&&jobs.includes(a.job);
  const parts=Object.keys(plans.slots);
+ const price=item=>[0,4,6,9,12][plan(item).rank];
  const rows=(a,part)=>eligible(a)&&Array.isArray(a.gear?.inventory)?a.gear.inventory.filter(r=>{
   const item=get(r?.itemId);
   return item&&typeof r.uid==="string"&&r.uid.trim()&&!r.pending&&(!item.job||item.job===a.job)&&(!part||item.slot===part);
@@ -125,10 +126,18 @@ window.LeafFirstJob=(()=>{
     table.get(key).set(item.id,s);
    }
   }
-  const won=[];
+  const won=[],missing=[];
   for(const [id,s] of table.get(map.storyId+'/'+m.monsterId)||[]){
-   if(s.job===a.job&&(s.kind==='boss')===!!m.roadBoss&&random()<s.chance)
-    won.push(StoryLedger.groundGear(a,slot,id));
+   if(s.job!==a.job||(s.kind==='boss')!==!!m.roadBoss)continue;
+   if(m.roadBoss&&!a.gear?.collection?.includes(id))missing.push(id);
+   if(random()<s.chance)won.push(StoryLedger.groundGear(a,slot,id));
+  }
+  // A paid story boss always leaves at least one new design when possible.
+  // Rematches keep the normal rolls and get one extra 25% catch-up roll.
+  if(m.roadBoss&&missing.length&&!won.some(r=>missing.includes(r.itemId))&&
+     (m.roadRematch===false||m.roadRematch===true&&random()<.25)){
+   const id=missing[Math.floor(random()*missing.length)];
+   if(id)won.push(StoryLedger.groundGear(a,slot,id));
   }
   return won;
  }
@@ -139,10 +148,9 @@ window.LeafFirstJob=(()=>{
   if(!b.chain)b.hits=0;
   if(!b.combat&&s.rest&&a.hp>0)a.hp=Math.min(maxHP(),a.hp+Math.ceil(maxHP()*s.rest/100));
  }
- function hit(a,m,kind,amount){
+ function hit(a,m,kind,amount,basic=kind==='basic'||kind==='bolt'||kind==='arrow'){
   const current=load(a),{stats:s,buffs:b}=current;
   if(current===empty||m.trialTarget||amount<=0||!a.gear?.firstEquipped)return amount;
-  const basic=kind==='basic'||kind==='arrow'&&!action?.kind?.includes('Shot');
   b.combat=5;b.hits=(b.hits||0)+1;b.chain=2;
   if(s.combo&&b.hits%10===0)b.power=5;
   if(s.haste&&Math.random()<.1)b.haste=3;
@@ -186,7 +194,8 @@ window.LeafFirstJob=(()=>{
   if(!drop)return '';
   const local=drop.sources.filter(r=>r.job===a?.job);
   return (local.length?local:drop.sources).map(r=>r.jobName+' · '+r.mapName+' (Lv.'+r.min+'~'+r.max+') · '+
-   (r.kind==='boss'?'보스 ':'')+r.monsterName+' '+r.chanceText).join(' / ');
+   (r.kind==='boss'?'보스 ':'')+r.monsterName+' '+r.chanceText).join(' / ')+
+   (drop.sources[0]?.kind==='boss'?' · 미등록 장비가 나오지 않으면 첫 처치 시 1종 확정, 재도전 시 25% 추가 추첨':'');
  }
  function setFacts(a,item,next){
   if(!item.set)return [];
@@ -226,5 +235,5 @@ window.LeafFirstJob=(()=>{
    facts:[['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text],...comparison(a,row,remove)],
    source:source(a,item),meta:remove?'해제 예상 · 1차 장비 보너스 기준':!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중 · 1차 장비 보너스 비교 (무기 계열 고유 수치 제외)'};
  }
- return Object.freeze({detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({price,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

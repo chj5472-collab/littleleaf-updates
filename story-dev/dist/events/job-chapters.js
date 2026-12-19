@@ -107,7 +107,11 @@ window.LeafJobChapters=(()=>{
     s.seen.push(event.key);
    }
    if(!s.count)s.roundedHunts=true;
-   s.count++;return store(s);
+   s.count++;
+   // Road kills commit the count and XP together in killed(). Never persist just
+   // the count: a reload between those writes can leave the next level locked.
+   if(q.kind==='kill'&&event.mob.road){p.story[key]=s;return true}
+   return store(s);
   }
   // Each report closes a single scene. No auto-claim from a kill, preview or load.
   function finish(slot,id,choice){

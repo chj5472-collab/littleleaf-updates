@@ -115,7 +115,7 @@ test('all drop rates and class-specific source labels match the real roads',()=>
   assert.equal(parseFloat(src.chanceText),Math.round(src.chance*1000)/10);
   seen.add(src.chanceText);
  }
- for(const n of ['2.5%','1.2%','0.6%'])assert.ok(seen.has(n));
+ for(const n of ['2.5%','2%','1.2%','8%','12%'])assert.ok(seen.has(n));
 });
 test('comparison calculates both set thresholds and exact UID without mutating the save',()=>{
  const {p,L,F}=setup(),model=L.session(p,0).model;
@@ -144,4 +144,94 @@ test('hero and relic use distinct beams and game effects bus with a pickup coold
  assert.ok(draw(21)>draw(14)&&draw(14)>draw(7));assert.equal(notes,0);
  fx.pickup(7);assert.equal(notes,0);fx.pickup(14);fx.pickup(14);assert.equal(notes,3);
  fx.pickup(21);assert.equal(notes,8);ac.state='suspended';ac.currentTime=3;fx.pickup(21);assert.equal(notes,8);
+});
+
+for(const job of ['warrior','mage','archer','fighter']){
+ test(job+' · hub supplies, nearest return, spring revival, quest and gear continuity across four regions',()=>{
+  const c=setup(job),{p,LeafRoads:f}=c;
+  Object.assign(c,{CustomEvent:class{},dispatchEvent(){},cameraForPlayer:()=>0,cam:0,menuOpen:null,
+   loadMap(i){p.map=i;p.x=288;p.y=574;p.story.place=c.MAPS[i].storyId;c.LeafConsumables.arrive();c.LeafSprings.arrive()}});
+  Object.assign(c.Story,{here:()=>true,shopAt:()=>null,exit:()=>undefined,healed(){}});
+  for(const n of ['consumables','springs'])vm.runInContext(fs.readFileSync(__dirname+'/dist/events/'+n+'.js','utf8'),c);
+  const a=c.LeafConsumables,b=c.LeafSprings;
+  c.L.session(p,0).model.receive('shared_rabbit_hat');
+  const gear=JSON.stringify(p.gear);
+  for(const [hub,town] of c.MAPS.entries()){
+   if(town.journey?.i!==0||town.journey.job!==job)continue;
+   const {key}=town.journey,field=c.MAPS.findIndex(m=>m.journey?.key===key&&m.journey.hunt);
+   const boss=c.MAPS.findIndex(m=>m.journey?.key===key&&m.journey.i===6);
+   const state=p.story[key]={index:2,count:3,receipts:{one:true,two:true}};
+   const before=JSON.stringify(state);
+   c.loadMap(hub);p.x=330;p.coins=100;
+   assert.equal(f.home(),hub);assert.equal(a.snapshot().shop,'road');
+   assert.ok(a.buy('hp_potion',5,0).ok);assert.ok(a.buy('return_nearest',1,0).ok);assert.equal(p.coins,40);
+   assert.ok(!a.buy('return_windhaven',1,0).ok);
+   p.x=530;assert.ok(!a.buy('hp_potion',1,0).ok);
+   assert.ok(b.interact());c.loadMap(boss);
+   assert.ok(!a.use('return_nearest',0).ok);assert.equal(a.snapshot().counts.return_nearest,1);
+   c.loadMap(field);assert.equal(a.previewReturn('return_nearest',0).map,hub);
+   assert.ok(!a.use('return_nearest',1).ok);assert.ok(a.use('return_nearest',0).ok);
+   assert.equal(p.map,hub);assert.equal(p.x,town.spring.x);
+   assert.equal(a.snapshot().counts.return_nearest,0);
+   c.loadMap(boss);p.hp=1;p.mp=0;assert.ok(b.revive());
+   assert.deepEqual([p.map,p.x,p.hp,p.mp],[hub,530,500,200]);
+   assert.equal(JSON.stringify(p.story[key]),before);assert.equal(JSON.stringify(p.gear),gear);
+   p.story.consumables.until.scroll=0;
+  }
+ });
+ test(job+' · first clear and bonus draw only use missing designs from this boss',()=>{
+  const c=setup(job),{p,F,L}=c;
+  for(const source of c.LeafRoads.catalog().filter(r=>r.job===job&&r.kind==='boss')){
+   p.map=c.MAPS.findIndex(m=>m.storyId===source.mapId);
+   const map=c.MAPS[p.map],mob={road:true,alive:false,paid:true,source:source.key,monsterId:source.monsters[0].id,roadBoss:true,roadRematch:false};
+   const eligible=c.items.filter(i=>c.LeafFirstJobDrops.get(i).sources.some(s=>s.mapId===map.storyId));
+   const result=F.roll(p,0,map,mob,()=>.999);assert.equal(result.length,1);
+   const row=L.collectGear(p,0,result[0]);assert.ok(eligible.some(i=>i.id===row.itemId));
+   assert.equal(F.roll(p,0,map,mob,()=>0).length,0);
+   const rematch={...mob,roadRematch:true};
+   assert.equal(F.roll(p,0,map,{...rematch},()=>.25).length,0);
+   const bonus=F.roll(p,0,map,rematch,()=>.249);
+   assert.equal(bonus.length,Number(eligible.length>1));assert.notEqual(bonus[0]?.itemId,row.itemId);
+  }
+ });
+}
+test('all ranks use the displayed fee and cannot spend twice',()=>{
+ const c=setup(),{p,F,L}=c;
+ const model=L.session(p,0).model;c.menuOpen=null;p.coins=1000;
+ const v=c.LeafFirstWorkshop.visit(330,()=>0);
+ for(const rank of [1,2,3,4]){
+  const cost=[0,4,6,9,12][rank],it=c.items.find(i=>F.usable(p,i)&&F.plan(i).rank===rank);
+  const r=model.receive(it.id),before=p.coins;
+  for(let i=1;i<=3;i++){
+   const q=v.forge.quote(r.uid);assert.equal(q.cost,i*cost);assert.ok(v.forge.attempt(q).success);
+   assert.equal(v.forge.attempt(q),null);
+  }
+  assert.equal(v.forge.quote(r.uid).reason,'max');
+  const quote=v.options.quote(r.uid);assert.equal(quote.cost,cost);const proposal=v.options.draw(quote);
+  assert.ok(v.options.resolve(proposal,false));assert.equal(before-p.coins,7*cost);
+ }
+});
+test('smith supply tab confirms price, rejects stale clicks, buys one stack and resumes play',()=>{
+ const c=setup(),{p}=c;c.menuOpen=null;p.story.stonewind={index:1};
+ c.Story.shopAt=()=>null;c.clearHeldInputs=()=>{};
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/consumables.js','utf8'),c);
+ class Node{
+  constructor(){this.children=[];this.scrollTop=0}
+  setAttribute(){}
+  append(...nodes){for(const node of nodes){node.parent=this;this.children.push(node)}}
+  replaceChildren(...nodes){this.children=[];this.append(...nodes)}
+  showModal(){this.open=true}
+  close(){this.open=false}
+  remove(){this.parent.children=[]}
+  get isConnected(){return this===body||this.parent?.isConnected&&this.parent.children.includes(this)}
+  all(){return [this,...this.children.flatMap(n=>n.all())]}
+ }
+ const body=new Node();c.document={body,createElement:()=>new Node()};
+ const find=t=>body.all().find(n=>n.textContent===t);
+ c.LeafRoads.talk();assert.equal(c.Story.paused,true);find('보급품').onclick();
+ const buy=()=>find('5개 · 50 코인').onclick();
+ buy();find('취소').onclick();assert.equal(p.coins,100);
+ buy();const stale=find('구매 확정');stale.onclick();stale.onclick();
+ assert.equal(p.coins,50);assert.equal(c.LeafConsumables.snapshot().counts.hp_potion,5);
+ find('닫기').onclick();assert.equal(c.Story.paused,false);assert.equal(body.children.length,0);
 });

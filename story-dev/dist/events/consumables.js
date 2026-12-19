@@ -4,8 +4,8 @@ window.LeafConsumables=(()=>{
  const rows=[
   ['small_hp_potion','작은 체력 물약',5,1,50,0],
   ['small_mp_potion','작은 마나 물약',5,1,0,50],
-  ['hp_potion','체력 물약',12,3,150,0],
-  ['mp_potion','마나 물약',12,3,0,150],
+  ['hp_potion','체력 물약',10,3,150,0],
+  ['mp_potion','마나 물약',10,3,0,150],
   [mixed,'혼합 물약',8,2,50,50],
   ['return_sunleaf','햇살잎 마을 귀환 주문서',15,3,0,0,'sunleaf'],
   ['return_windhaven','바람결 마을 귀환 주문서',15,3,0,0,'windhaven'],
@@ -39,16 +39,17 @@ window.LeafConsumables=(()=>{
  const townAt=m=>m?.storyId==='village'?'sunleaf':['windhaven','windvale'].includes(m?.storyId)?'windhaven':null;
  function arrive(){
   if(!owner())return;
-  const town=townAt(MAPS[p.map]);
+  const map=MAPS[p.map],town=map?.journey?.i===0?map.storyId:townAt(map);
   if(town){const d=data();d.visited[town]=true;p.story.consumables=d}
  }
  function shop(){
+  if(window.LeafRoads?.atSmith?.())return 'road';
   const target=Story.shopAt()?.target,town=townAt(MAPS[p.map]);
   if(town==='sunleaf'&&target==='veron'||town==='windhaven'&&['windhaven_general','windhaven','windvale'].includes(target))return town;
   if(target==='camp'&&MAPS[p.map]?.storyId==='camp')return 'camp';
   return null;
  }
- const stocked=(id,at)=>!!at&&(!catalog[id].town||at!=='camp'&&['nearest',at].includes(catalog[id].town));
+ const stocked=(id,at)=>!!at&&(!catalog[id].town||at==='road'&&catalog[id].town==='nearest'||at!=='camp'&&['nearest',at].includes(catalog[id].town));
  function snapshot(){
   if(!owner()||!started)return {slot:null,counts:{},remainingMs:{potion:0,scroll:0},shop:null,stock:[]};
   const d=data(),at=shop(),now=Date.now(),ids=Object.keys(catalog);
@@ -80,6 +81,11 @@ window.LeafConsumables=(()=>{
  }
  // Directed, currently unlocked portal edges. Never infer an edge from map order.
  function destination(town,d){
+  if(town==='nearest'&&MAPS[p.map]?.journey){
+   const home=window.LeafRoads?.home(),hub=MAPS[home];
+   if(!hub||home===p.map)return;
+   if(d.visited[hub.storyId]||p.story.springs?.active?.[hub.spring.id])return home;
+  }
   const seen=new Set([p.map]),queue=[p.map];
   if(townAt(MAPS[p.map])===town||town==='nearest'&&townAt(MAPS[p.map]))return;
   for(let i=0;i<queue.length;i++){

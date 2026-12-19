@@ -60,7 +60,7 @@ window.LeafForge=(()=>{
    const {row,index,part,tier,level,worn,locked}=entry;
    const stat=first&&window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).stat;
    const type=first?{key:stat.key,base:[0,0,stat.value]}:types[part],coins=player.coins;
-   const cost=locked?0:costs[tier][level];
+   const cost=locked?0:first?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId))*(level+1):costs[tier][level];
    return {uid:row.uid,itemId:row.itemId,slot,index,tier,part,level,worn,coins,cost,
     stat:type?.key,value:type&&level<=limit?type.base[tier]+level:null,
     chance:locked?0:rates[level],reason:locked||(!valid(coins)||coins<cost?'funds':null)};

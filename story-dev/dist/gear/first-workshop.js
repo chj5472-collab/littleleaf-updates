@@ -30,7 +30,7 @@ window.LeafFirstWorkshop=(()=>{
   };
   const button=(name,fn,disabled=false)=>{
    const b=el('button','',name);b.disabled=disabled;
-   b.onclick=()=>{if(dialog.open&&v.current())fn();else close()};return b;
+   b.onclick=()=>{if(!b.isConnected||b.disabled)return;if(dialog.open&&v.current())fn();else close()};return b;
   };
   const dialog=el('dialog','lfw'),wallet=el('strong',''),list=el('div','lfw-list'),detail=el('section','');
   dialog.setAttribute('aria-label','직업 장비 대장간');
@@ -39,11 +39,34 @@ window.LeafFirstWorkshop=(()=>{
    if(done)return;
    done=true;v.close();dialog.close();dialog.remove();Story.paused=false;clearHeldInputs();
   }
+  let supplies=false;
+  const tab=button('보급품',()=>{supplies=!supplies;draw()});
+  function supplyList(message){
+   const a=window.LeafConsumables,s=a.snapshot(),items=a.catalog();
+   if(s.shop!=='road')return close();
+   list.append(el('strong','','여행 보급품'),el('p','','구매할 수량을 선택하세요.'),el('p','lfw-result',message));
+   for(const id of s.stock){
+    const it=items[id],line=el('div','lfw-line');
+    line.append(el('strong','',it.name+' · '+s.counts[id]+'개 보유'));
+    for(const n of [1,5])line.append(button(n+'개 · '+it.buy*n+' 코인',()=>{
+     const total=it.buy*n,balance=p.coins;
+     list.replaceChildren(el('strong','',it.name+' '+n+'개'),el('p','',total+' 코인에 구매할까요?'),
+      el('p','lfw-result','구매 후 '+(balance-total)+' 코인'),
+      button('취소',()=>draw()),button('구매 확정',()=>{
+       if(balance!==p.coins)return draw('보유 코인이 바뀌었어요.');
+       draw(a.buy(id,n,activeCharacterSlot).message);
+      }));
+    },it.buy*n>p.coins||s.counts[id]+n>it.maxStack));
+    detail.append(line);
+   }
+  }
   function draw(message=''){
+   tab.disabled=!!pending;tab.textContent=supplies?'장비 관리':'보급품';
    wallet.textContent=p.coins+' 코인';
    const rows=api.rows(p),offset=list.scrollTop;
    if(!rows.includes(selected))selected=rows[0];
    list.replaceChildren();detail.replaceChildren();
+   if(supplies)return supplyList(message);
    for(const row of rows){
     const item=api.get(row.itemId),b=button((api.equipped(p,row)?'✓ ':'')+item.name+' +'+row.enhance,()=>{selected=row;draw()},!!pending);
     b.prepend(api.icon(item));b.setAttribute('aria-pressed',String(selected===row));list.append(b);
@@ -72,7 +95,7 @@ window.LeafFirstWorkshop=(()=>{
      const result=v.forge.attempt(quote);
      if(result)api.changed(p);
      draw(!result?'장비를 다시 확인하세요.':result.success?'강화 성공 · +'+result.level:'강화 실패 · 단계 유지');
-    }),!!quote.reason),button('옵션 재설정 · 6 코인',()=>confirm('6 코인 사용',()=>{
+    }),!!quote.reason),button('옵션 재설정 · '+option.cost+' 코인',()=>confirm(option.cost+' 코인 사용',()=>{
      pending=v.options.draw(option);
      if(pending)api.changed(p);
      draw();
@@ -82,7 +105,7 @@ window.LeafFirstWorkshop=(()=>{
    detail.append(actions,el('p','lfw-result',message));
   }
   const head=el('header','');
-  head.append(el('strong','','직업 장비 대장간'),wallet,button('닫기',close));
+  head.append(el('strong','','직업 장비 대장간'),wallet,tab,button('닫기',close));
   dialog.append(head,list,detail);dialog.oncancel=e=>{e.preventDefault();close()};
   dialog.onkeydown=e=>e.stopPropagation();
   Story.paused=true;clearHeldInputs();

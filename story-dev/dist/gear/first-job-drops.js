@@ -7,8 +7,8 @@
  const jobs=Object.freeze(['warrior','mage','archer','fighter']);
  const labels=Object.freeze({warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'});
  const rates=Object.freeze({
-  field:Object.freeze({1:.06,2:.025,3:.012,4:.006}),
-  boss:Object.freeze({1:.18,2:.14,3:.10,4:.06})
+  field:Object.freeze({1:.06,2:.025,3:.02,4:.012}),
+  boss:Object.freeze({1:.18,2:.14,3:.12,4:.08})
  });
  const hash=text=>[...text].reduce((n,ch)=>(n*33+ch.codePointAt(0))>>>0,5381);
  const percent=n=>(n*100).toFixed(1).replace(/\.0$/,'')+'%';

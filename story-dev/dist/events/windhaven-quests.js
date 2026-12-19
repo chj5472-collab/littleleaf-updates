@@ -49,6 +49,16 @@ window.LeafWindhaven=(()=>{
  add(10,'세상에는 수많은 길이 있다',v,[talk(v,'레온')]);
  add(10,'너에게 어울리는 길',v,[goal('trial','trial','finish','직업 한 가지 이상 체험')]);
  add(10,'새로운 시작',v,[enter('hall','네 영웅의 전당'),goal('mentor','job','first','1차 전직')],at('ridge'));
+ // Keep a journal started on the old schedule intact, including its active hunt.
+ const targets={3:30,10:35,13:40,16:45,17:50};
+ function balanced(){
+  const journal=typeof p!=='undefined'&&p?.story?.journal?.windhaven;
+  return !journal||journal.pace===2;
+ }
+ function contract(q,modern=balanced()){
+  const total=targets[Number(q.id.split(':')[1])];
+  return !total||!modern?q:{...q,objectives:q.objectives.map(o=>o.kind==='kill'?{...o,total}:o)};
+ }
  const copy=o=>JSON.parse(JSON.stringify(o));
  const owner=()=>typeof p!=='undefined'&&p?.story&&typeof activeCharacterSlot==='number'&&
   Number.isInteger(activeCharacterSlot)&&activeCharacterSlot>=0&&typeof started!=='undefined'&&started&&
@@ -63,16 +73,16 @@ window.LeafWindhaven=(()=>{
  function state(){
   const a=p.story,s=a.journal?.windhaven;
   if(!s)return a.history?.ash||a.items?.includes('검은 잎')
-   ?{version:1,index:0,items:{corrupted_leaf:1},history:[],active:null}:null;
+   ?{version:1,pace:2,index:0,items:{corrupted_leaf:1},history:[],active:null}:null;
   if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>rows.length||
      !Array.isArray(s.history)||s.history.length!==s.index||!s.items)return null;
-  const q=rows[s.index],a1=s.active;
+  const q=rows[s.index]&&contract(rows[s.index]),a1=s.active;
   if(a1&&(!q||!Array.isArray(a1.counts)||a1.counts.length!==q.objectives.length||
     !a1.counts.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=q.objectives[i].total)||!Array.isArray(a1.seen)))return null;
   return copy(s);
  }
  function view(q,s){
-  const objectives=q.objectives.map((o,i)=>({...o,count:s.active?.counts[i]||0}));
+  const objectives=contract(q).objectives.map((o,i)=>({...o,count:s.active?.counts[i]||0}));
   const next=objectives.find(o=>o.count<o.total);
   const status=!s.active?'available':next?'active':'ready';
   const map=status==='available'?q.giverMapId:next?next.mapId:q.reportMapId;
@@ -123,13 +133,13 @@ window.LeafWindhaven=(()=>{
    s.history.push(id);s.index++;s.active=null;
   }else return false;
   const j=p.story.journal??={version:1,entries:{},pins:[],muted:[]};
-  j.windhaven=s;window.LeafChapter?.changed(action,q);save();hud();return true;
+  j.windhaven=s;window.LeafChapter?.changed(action,q,e);save();hud();return true;
  }
  function readCurrent(){
   const s=state(),q=s&&rows[s.index];
   return q?view(q,s):null;
  }
- return Object.freeze({readCurrent,list:()=>copy(rows),snapshot,
+ return Object.freeze({readCurrent,balanced,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
   accept:(slot,id,npcId)=>change(slot,id,'accept',{npcId}),
   record:(slot,id,event)=>change(slot,id,'record',event),
   report:(slot,id,npcId)=>change(slot,id,'report',{npcId})});
