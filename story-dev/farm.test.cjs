@@ -42,7 +42,7 @@ test('hoe, harvest targets, map re-entry and the following hunt agree with the v
  assert.equal(story.target(),null);
  assert.equal(art.picked(p.story),0);
  story.practice('farm');
- for(const [n,x] of [690,867,1044].entries()){
+ for(const [n,x] of [690,780,870,960,1050].entries()){
   assert.deepEqual([...story.target()],[x,574]);
   p.x=x;story.talk();
   p.map=story.ids.village;story.arrive();
@@ -53,10 +53,10 @@ test('hoe, harvest targets, map re-entry and the following hunt agree with the v
  assert.equal(story.target(),null);
  p.story={id:'grass',status:'ready',count:0};
  story.accept(true);
- assert.equal(art.picked(p.story),3);
+ assert.equal(art.picked(p.story),5);
  assert.equal(world.mobs.length,5);
  assert.ok(world.mobs.every(m=>m.monsterId==='grass_slime'));
- assert.equal(art.picked({id:'fruit',history:{farm:true}}),3);
+ assert.equal(art.picked({id:'fruit',history:{farm:true}}),5);
  assert.equal(art.picked({id:'farm',count:0,history:{farm:true}}),0);
  assert.equal(art.picked({id:'meal',count:3}),0);
 });

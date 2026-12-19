@@ -61,3 +61,14 @@ test('unknown save version and inconsistent receipts are not overwritten',()=>{
   c.p.story.stonewind=data;assert(!api.current());assert(!api.finish(1,'stonewind:01'));assert.equal(c.p.story.stonewind,data);
  }
 });
+test('legacy hunts retain their count, payout and ready status through reload',()=>{
+ const {c,api,plan,locations,adapter}=fixture();assert(api.bind(adapter));
+ const i=plan.rows.findIndex(q=>q.kind==='kill'),q=plan.rows[i];
+ assert.equal(q.total,10);c.p.level=11;c.p.map=locations[q.map];c.p.rewards[98]=true;
+ c.p.story.stonewind={index:i,version:1,count:11,seen:[],items:{},receipts:Object.fromEntries(plan.rows.slice(0,i).map(r=>[r.id,r.reward]))};
+ assert.equal(api.current().total,12);assert.equal(api.log().at(-1).objectives[0].count,11);
+ const mob={source:'stonewind',monsterId:q.target,alive:false};c.mobs=[mob];
+ assert(api.record(1,q.id,{kind:'kill',mob}));c.p=JSON.parse(JSON.stringify(c.p));
+ assert.equal(api.log().at(-1).status,'ready');assert(api.finish(1,q.id));assert(!api.finish(1,q.id));
+ assert.equal(c.p.xp,q.reward.xp-40);assert.equal(api.log()[i].objectives[0].total,12);
+});

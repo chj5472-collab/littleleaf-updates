@@ -544,5 +544,9 @@
   ["game.js", "drawMapDecorations();StoryField.drawFalls(time,cam,W);", "if(typeof LeafRoads!=='undefined')LeafRoads.sign();drawMapDecorations();StoryField.drawFalls(time,cam,W);"],
   ["game.js", "if(map.storyId)images.push(...StoryField.images(map)", "if(map.storyId&&!map.journey)images.push(...StoryField.images(map)"],
   ["game.js", "StoryActors.drawMinimap(g,xPos,yPos,npcX);", "StoryActors.drawMinimap(g,xPos,yPos,npcX);if(typeof LeafRoads!=='undefined')LeafRoads.mini(g,xPos,yPos);"],
-  ["game.js", "else drawMobHealth(m);return;}const u=4,bob=", "else drawMobHealth(m,m.roadBoss?144:82);return;}const u=4,bob="]
+  ["game.js", "else drawMobHealth(m);return;}const u=4,bob=", "else drawMobHealth(m,m.roadBoss?144:82);return;}const u=4,bob="],
+  ["game.js", "goal:6+Math.floor(stage/2),reward:220+stage*60", "goal:stage<6?5:10,reward:220+stage*60+(6+Math.floor(stage/2)-(stage<6?5:10))*(150+stage*27)"],
+  ["game.js", "goal:8,reward:150,platforms:", "goal:5,reward:345,platforms:"],
+  ["game.js", "goal:8,reward:250,platforms:", "goal:5,reward:580,platforms:"],
+  ["game.js", "goal:12,reward:900,platforms:", "goal:10,reward:1600,platforms:"]
 ]

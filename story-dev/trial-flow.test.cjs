@@ -149,7 +149,7 @@ function fieldFixture(id){
  let inventoryTab='기타';
  Object.assign(bindings,{inventory:'KeyI',skills:'KeyK',talk:'Space',dropThrough:'ArrowDown',job1:'KeyB'});
  for(const [job,[index]] of Object.entries(ROUTE_FIELDS))
-  MAPS[index]={job,name:'수련장',scenery:{name:'훈련관'},goal:6,reward:220,mob:'표적'};
+  MAPS[index]={job,name:'수련장',scenery:{name:'훈련관'},goal:5,reward:370,mob:'표적'};
  `);
  ask(id);run('Object.assign(p,{mapKills:[],questAccepted:[],rewards:[],directKeys:true,potions:0,xp:0})');
  buttons()[2].onclick();
@@ -172,12 +172,12 @@ for(const id of ['warrior','mage','archer','fighter'])test(id+' first lesson fol
  run("bindings.job1='KeyU'");assert.match(board(),/U · /);
  enter();assert.match(board(),/훈련관/);assert(run('StoryTrial.firstTalk()'));key('Escape');
  assert(!run('p.questAccepted[p.map]'));run('StoryTrial.firstTalk()');buttons().at(-1).onclick();
- assert(run('p.questAccepted[p.map]'));assert.match(board(),/6마리/);
- run('p.mapKills[p.map]=5;p=JSON.parse(JSON.stringify(p))');assert.match(board(),/6마리/);
+ assert(run('p.questAccepted[p.map]'));assert.match(board(),/5마리/);
+ run('p.mapKills[p.map]=4;p=JSON.parse(JSON.stringify(p))');assert.match(board(),/5마리/);
  run('p.mapKills[p.map]++');assert.match(board(),/훈련관/);
  run('StoryTrial.firstTalk()');key('Escape');assert.equal(run('p.xp'),0);
  run('StoryTrial.firstTalk()');const claim=buttons().at(-1);claim.onclick();claim.onclick();
- assert.equal(run('p.xp'),220);assert.equal(run('p.potions'),5);
+ assert.equal(run('p.xp'),370);assert.equal(run('p.potions'),5);
  assert(run('p.rewards[p.map]'));assert(!run('StoryTrial.firstTalk()||claimFieldQuest()||StoryTrial.firstBoard()'));
 });
 test('First lesson opens the correct tab, rejects stale slots and ignores later jobs',()=>{
@@ -196,7 +196,7 @@ test('Patched field dialogue and quest board use the normal interaction range an
  assert.equal(run("$('questTitle').textContent"),'고사리 사이로');assert(!sheet.open);
  run('p.x=350;talk()');assert(sheet.open);buttons().at(-1).onclick();
  run('p.mapKills[p.map]=6;talk()');assert(sheet.open);buttons().at(-1).onclick();
- run('talk()');assert.equal(run('menuOpen'),'villager');assert.equal(run('p.xp'),220);
+ run('talk()');assert.equal(run('menuOpen'),'villager');assert.equal(run('p.xp'),370);
 });
 test('chapter two at Bran waits for Leon, supports cancel and re-entry, then restores the original lesson',()=>{
  const {run,board,key,sheet}=fieldFixture('warrior');

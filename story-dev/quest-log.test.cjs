@@ -26,7 +26,7 @@ test('legacy history, no mutation on read, active, ready, complete and new main'
  assert.equal(c.row('dream').reward.xp,3);assert.equal(c.row('farm').status,'available');
  assert.equal(c.row('grass'),undefined);assert.equal(JSON.stringify(c.p),before);
  assert(!log.report('farm',0));s.accept();assert.equal(c.row('farm').status,'active');
- c.p.story.count=3;assert.equal(c.row('farm').status,'ready');s.complete();c.reload();
+ c.p.story.count=5;assert.equal(c.row('farm').status,'ready');s.complete();c.reload();
  assert.equal(c.row('farm').status,'completed');assert.equal(log.snapshot().tracked[0],'grass');
 });
 test('parallel objectives, saving, prerequisites and one payout',()=>{
@@ -35,7 +35,7 @@ test('parallel objectives, saving, prerequisites and one payout',()=>{
  assert(!c.add('side:a'));assert(!c.add('side:d',{reward:{coins:-1}}));
  assert(!log.accept('job:b',0));assert(!log.accept('side:c',0));assert(log.accept('side:a',0));
  assert(!log.accept('side:a',0));assert(log.progress('side:a',0,1,0));assert(!log.progress('side:a',0,1,0));
- s.accept();c.p.story.count=3;s.complete();c.reload();
+ s.accept();c.p.story.count=5;s.complete();c.reload();
  assert.equal(c.row('side:a').objectives[0].count,1);
  assert(log.progress('side:a',0,9,0));assert(!log.report('side:a',0));
  assert(log.progress('side:a',1,1,0));assert.equal(c.row('side:a').status,'ready');
@@ -75,7 +75,7 @@ test('every real offer has a destination and a usable objective',()=>{
  }
 });
 test('F8 replay keeps its original receipt and has no second reward',()=>{
- const c=setup();c.s.accept();c.p.story.count=3;c.s.complete();c.s.jump('farm');
+ const c=setup();c.s.accept();c.p.story.count=5;c.s.complete();c.s.jump('farm');
  assert(c.row('farm').claimed);assert.equal(c.row('replay:farm').reward,null);
  assert.equal(c.log.snapshot().tracked[0],'replay:farm');
 });

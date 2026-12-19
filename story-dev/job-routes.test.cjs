@@ -44,6 +44,7 @@ for(const [job,keys] of Object.entries(routes))for(const route of [0,1,2,3,4,5,6
     const p=c.p;p.map=locations[q.map];c.near=q.target;
     if(q.decision)assert(!api.finish(1,q.id,-1));
     if(row.variants)assert.equal(q.label,row.variants[c.p.story[key].decision]?.label||row.label);
+    if(q.kind==="kill"&&q.total>1)assert.equal(q.total%5,0,q.id);
     if(q.kind==='kill')assert(plan.enemies[q.target]);
     if(q.kind!=='talk')for(let j=0;j<q.total;j++){
      const mob={source:key,monsterId:q.target,alive:false};c.mobs=[mob];

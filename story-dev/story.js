@@ -58,10 +58,10 @@ const Story=(()=>{
  const stages=[
  ['dream','home',1,'이상한 꿈','엘리나','많이 뒤척이던데, 무서운 꿈을 꿨니? 아침은 먹고 가렴.'],
  ['meal','village',1,'아주머니의 심부름','엘리나','베론 아저씨께 도시락을 전해 주겠니?'],
- ['farm','farm',1,'농장 일손 돕기','베론','도시락 고맙구나. 저쪽 밭에서 당근 세 뿌리만 뽑아 주렴.','당근',3],
+ ['farm','farm',1,'농장 일손 돕기','베론','도시락 고맙구나. 저쪽 밭에서 당근 다섯 뿌리만 뽑아 주렴.','당근',5],
  ['grass','farm',1,'말썽꾸러기 풀방울','베론','풀방울이 당근을 노리는구나. 다섯 마리만 쫓아 주렴.','처치',5],
  ['fruit','hill',2,'높은 곳의 열매','루미','저 위에 빨간 열매 보이지? 하나만 따 줘.','열매',1],
- ['stone','hill',2,'겁쟁이 사냥꾼','로빈','멀리 있는 적에게는 돌을 던져 봐. 이번 수련을 위해 돌 던지기를 알려 줄게.','돌',3],
+ ['stone','hill',2,'겁쟁이 사냥꾼','로빈','멀리 있는 적에게는 돌을 던져 봐. 이번 수련을 위해 돌 던지기를 알려 줄게.','돌',5],
  ['heal','village',3,'다친 상처','미아','상처가 났구나. 물약을 마셔 보렴.','물약',1],
  ['knife','village',3,'나만의 작은 검','던컨','네 손에 맞는 단검을 준비했단다.','단검 착용',1],
  ['flower','flowers',4,'아주머니가 좋아하는 꽃','엘리나','저녁 먹기 전에 하얀 별꽃을 조금만 꺾어다 줄래?','별꽃',5],
@@ -214,6 +214,10 @@ const Story=(()=>{
   if(!current())p.story=state(stages[0]);
   const a=get();
   // Keep the report available for old saves that had already met the old target.
+  if(a.status==='active'&&['farm','stone'].includes(a.id)&&!a.fiveTargets){
+   if(a.count===3)a.count=current().total;
+   a.fiveTargets=true;
+  }
   if(a.status==='active'&&!a.leonVersion&&a.id==='hunt'&&a.count===15)a.count=current().total;
   if(a.id==='test'){
    // Legacy saves stored kills in count. Keep the XP receipt independent of the level goal.
@@ -432,6 +436,7 @@ const Story=(()=>{
    const error=StoryLedger.beginComparison(p,activeCharacterSlot);
    if(error)return hint(error);
   }
+  if(q.id==='farm'||q.id==='stone')get().fiveTargets=true;
   if(q.id==='test')get().levelGoal=true;
   if(q.id==='farm')get().hoeIssued=true;
   if(q.id==='grass')window.LeafHotbar?.learn('basic');
@@ -554,7 +559,7 @@ const Story=(()=>{
   let a=get(),q=current();
   if(!match()||a.status!=='active'||a.count>=q.total||lesson()||['처치','돌','물약','레벨'].includes(q.goal))return null;
   if(q.id==='flower')return flowerPath[closestBloom(a)]?.slice()??null;
-  return ['깃발','열매'].includes(q.goal)?[758,457]:[690+a.count*177,GROUND]
+  return ['깃발','열매'].includes(q.goal)?[758,457]:[690+a.count*90,GROUND]
  }
  // Fixed collection objects, not NPCs, monsters, or random drops.
  // All uncollected flowers share their persistent IDs with the field art.
@@ -566,7 +571,7 @@ const Story=(()=>{
    const cut=blooms(a);
    return flowerPath.filter((_,i)=>!cut.includes(i)).map(pt=>pt.slice());
   }
-  if(q.id==='farm')return Array.from({length:q.total-a.count},(_,i)=>[690+(a.count+i)*177,GROUND]);
+  if(q.id==='farm')return Array.from({length:q.total-a.count},(_,i)=>[690+(a.count+i)*90,GROUND]);
   if(q.id==='fruit'||q.id==='avoid')return [[758,457]];
   if(q.id==='ash')return [[690,GROUND]];
   return [];

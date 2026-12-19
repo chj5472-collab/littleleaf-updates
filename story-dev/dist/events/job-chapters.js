@@ -2,8 +2,32 @@
 // Each job owns its map binding, receipts and save key. No fields unlock until bound.
 window.LeafJobChapters=(()=>{
  const chapters=new Map();
+ // Preserve each hunt's combined kill and report XP, and each volume's total workload.
+ function roundHunts(rows){
+  const previous=new Map(),byLevel=new Map();
+  for(const q of rows)if(q.kind==='kill'&&q.total>1){
+   if(!byLevel.has(q.level))byLevel.set(q.level,[]);
+   byLevel.get(q.level).push(q);
+  }
+  for(const [level,group] of byLevel){
+   const xp=[20,25,30,35][Math.floor((level-10)/5)];
+   const sum=group.reduce((n,q)=>n+q.total,0);
+   const total=5*Math.round(sum/5);
+   const first=group.length===2?5*Math.round((group[0].total+(total-sum)/2)/5):total;
+   group.forEach((q,i)=>{
+    const goal=i?total-first:first;
+    if(goal===q.total)return;
+    const bonus=q.reward.xp+(q.total-goal)*xp;
+    if(!Number.isInteger(bonus)||bonus<0||goal<5||group.length>2)throw Error('Hunt budget '+q.id);
+    previous.set(q.id,{...q});
+    q.reward={...q.reward,xp:bonus};q.total=goal;
+   });
+  }
+  return previous;
+ }
  function create({job,key,title,room,mentor,places,people,enemies,rows,consume={},after,requires}){
   const previous=chapters.get(job);
+  const oldHunts=roundHunts(rows);
   if((previous?.key)!==after)throw Error('Unexpected job chapter order: '+key);
   const atRidge=room==='ridge';
   const unlocked=()=>!previous||(p?.job===job&&p.level>=rows[0].level&&previous.completed()&&
@@ -29,7 +53,7 @@ window.LeafJobChapters=(()=>{
    if(!eligible()||!unlocked())return;
    const s=p.story[key]??{version:1,index:0,count:0,seen:[],items:{},receipts:{}};
    if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>rows.length||
-      !Number.isInteger(s.count)||s.count<0||s.count>(rows[s.index]?.total||0)||
+      !Number.isInteger(s.count)||s.count<0||s.count>(huntRow(rows[s.index],s)?.total||0)||
       !Array.isArray(s.seen)||!s.items||!s.receipts||rows.some((q,i)=>!!s.receipts[q.id] !== (i<s.index)))return;
    return s;
   }
@@ -38,7 +62,15 @@ window.LeafJobChapters=(()=>{
    const map=world?.locations?.[row?.id];
    return map&&Object.hasOwn(places,map)?{...row,map}:row;
   }
+  // An already started hunt keeps its original contract until the player reports.
+  function huntRow(row,s){
+   const old=oldHunts.get(row?.id);
+   if(!old)return row;
+   if(s?.receipts?.[row.id]?.xp===old.reward.xp)return old;
+   return s?.count&&!s.roundedHunts&&rows[s.index]===row?old:row;
+  }
   function resolveRow(row,s){
+   row=huntRow(row,s);
    const variant=row?.variants?.[s?.decision];
    return placed(variant?{...row,...variant}:row);
   }
@@ -74,6 +106,7 @@ window.LeafJobChapters=(()=>{
     if(!keys.includes(event.key)||s.seen.includes(event.key)||!near(q,event.key))return false;
     s.seen.push(event.key);
    }
+   if(!s.count)s.roundedHunts=true;
    s.count++;return store(s);
   }
   // Each report closes a single scene. No auto-claim from a kill, preview or load.
@@ -94,7 +127,7 @@ window.LeafJobChapters=(()=>{
    s.receipts[id]=copy(r);
    for(const key of r.items)s.items[key]=1;
    for(const item of consume[q.id]||[])delete s.items[item];
-   s.count=0;s.seen=[];s.index++;
+   s.count=0;s.seen=[];s.index++;s.roundedHunts=true;
    p.story[key]=s;
    p.coins=(p.coins||0)+r.coins;
    if(r.potions)p.potions=(p.potions||0)+r.potions;

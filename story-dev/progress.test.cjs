@@ -330,7 +330,7 @@ test('farm loan appears once after dialogue and survives reload until report',()
  const c=game(),s=c.s;s.jump('farm');assert(!c.p.story.hoeIssued);
  c.StoryDialogue={open(q,mode,done){assert.equal(mode,'offer');done()}};
  s.converse();c.reload();assert(c.p.story.hoeIssued);assert.equal(s.lesson()[0],'inventory');
- s.practice('farm');c.reload();assert(c.p.story.hoe);c.p.story.count=3;s.complete();
+ s.practice('farm');c.reload();assert(c.p.story.hoe);c.p.story.count=5;s.complete();
  assert(!c.p.story.hoeIssued);assert(!c.p.story.hoe);
 });
 test('guidance tracks movement, remapped actions, harvest steps and reporting across reloads',()=>{
@@ -339,7 +339,7 @@ test('guidance tracks movement, remapped actions, harvest steps and reporting ac
  s.jump('farm');c.p.x=200;assert.deepEqual(frame(),['D','베론과 대화']);
  s.accept(true);assert.deepEqual(frame(),['I','인벤토리 → 장비 → 호미 더블 클릭']);
  s.practice('farm');c.reload();assert.deepEqual(frame(),['D','당근 근처로 이동']);
- for(let n=0;n<3;n++){
+ for(let n=0;n<5;n++){
   [c.p.x,c.p.y]=s.target();assert.deepEqual(frame(),['E','당근 뽑기']);s.talk();
  }
  c.reload();assert.deepEqual(frame(),['A','베론에게 보고']);
@@ -351,7 +351,7 @@ test('NPC guidance gives contextual advice without advancing quests or paying tw
  const c=game(),s=c.s;let tip;
  c.StoryDialogue={open(q,mode,finish,guide){assert.equal(mode,'guide');tip=guide;finish()}};
  s.jump('stone');s.accept();c.p.skills.rock=0;s.converse();assert.match(tip,/돌 던지는 법/);assert.match(s.brief(s.current(),'guide'),/스킬창/);
- c.bindings.rock='R';c.p.skills.rock=1;c.p.story.count=1;s.converse();assert.match(tip,/2마리/);assert.doesNotMatch(tip,/키로/);assert.match(s.brief(s.current(),'guide'),/R.*1 \/ 3/);
+ c.bindings.rock='R';c.p.skills.rock=1;c.p.story.count=1;s.converse();assert.match(tip,/4마리/);assert.doesNotMatch(tip,/키로/);assert.match(s.brief(s.current(),'guide'),/R.*1 \/ 5/);
  s.jump('patrol');c.xpToNextLevel=l=>l*50;s.accept();
  assert.match(s.brief(s.current(),'offer'),/30.*75 EXP.*25 코인/);
  c.p.story.count=24;s.converse();assert.match(tip,/6마리/);
@@ -723,7 +723,7 @@ test('death reloads the current hunt without a phantom rescuer, lost credit or d
  assert.equal(c.xp,2);assert.equal(c.p.story.count,1);assert.equal(c.p.map,s.ids.wind);
 });
 test('repeat off-objective kills on the farm and hill avoid occupied homes and the player',()=>{
- for(const [id,wrong,count] of [['grass','rock',5],['stone','basic',3]]){
+ for(const [id,wrong,count] of [['grass','rock',5],['stone','basic',5]]){
   const c=game(),s=c.s;s.jump(id);s.accept();
   for(const x of [640,1400,725,1300,770,930,1150,980,690,1180]){
    c.p.x=x;const m=c.mobs[0];m.alive=false;s.killed(m,wrong);
@@ -732,5 +732,14 @@ test('repeat off-objective kills on the farm and hill avoid occupied homes and t
    assert.ok(Math.abs(fresh.x-x)>=165,id);
    assert.ok(c.mobs.slice(0,-1).every(other=>Math.abs(other.x-fresh.x)>=120),id);
   }
+ }
+});
+test('completed three-target saves stay reportable, new five-target saves resume at three',()=>{
+ for(const id of ['farm','stone']){
+  const c=game(),s=c.s;s.jump(id);s.accept(true);
+  assert.equal(s.current().total,5);
+  c.p.story.count=3;c.reload();assert.equal(c.p.story.count,3);
+  delete c.p.story.fiveTargets;c.reload();assert.equal(c.p.story.count,5);
+  c.reload();assert.equal(c.p.story.count,5);
  }
 });

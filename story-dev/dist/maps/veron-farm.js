@@ -6,7 +6,7 @@ const VeronFarm=(()=>{
  const turn=2*PI,phase=x=>x-Math.floor(x);
  const breeze=t=>.71+.21*sin(1.12*t)+.13*sin(2.34*t+.75);
  const sy=574/610,west=625/820,east=673/654;
- const beds=[690,867,1044];
+ const beds=[690,780,870,960,1050];
  let assets,ground,henBody,henHead,chick,greens,smoke,grain;
  let lastState,lastCount=0,ripples=[];
  // Village visits must not decode the farm backdrop just to draw Veron.
@@ -288,8 +288,8 @@ const VeronFarm=(()=>{
  // The display is derived from the quest receipt. An F8 jump to grass also
  // means the player has finished harvesting, even without a reward receipt.
  function picked(a){
-  if(a?.id==='farm')return min(3,max(0,a.count||0));
-  return a?.history?.farm||a?.id==='grass'?3:0;
+  if(a?.id==='farm')return min(beds.length,max(0,a.count||0));
+  return a?.history?.farm||a?.id==='grass'?beds.length:0;
  }
  function carrot(g,x,y,t,k,raised){
   g.save();g.translate(round(x),round(y));g.rotate(.035*sin(4*t+k)+k*.03-.03);
@@ -313,7 +313,7 @@ const VeronFarm=(()=>{
   else if(state!==lastState||n<lastCount)ripples.length=0;
   lastState=state;lastCount=n;
   g.save();g.translate(-view,0);
-  for(let i=0;i<3;i++){
+  for(let i=0;i<beds.length;i++){
    const x=beds[i];
    if(x<view-45||x>view+width+45)continue;
    oval(g,x,514,19,4,'#602914');oval(g,x,514,14,3,'#34170f');
