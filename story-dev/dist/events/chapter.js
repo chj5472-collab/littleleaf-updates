@@ -10,7 +10,7 @@ window.LeafChapter=(()=>{
  '광장 한가운데 샘에 손을 대 봐라. 지쳤을 때 돌아올 곳이 생길 거다.',
  '혼자서 모든 걸 해결할 수는 없단다. 네 명의 상인에게 인사를 건네 보렴.',
  '강해지고 싶다고? 그럼 서쪽 수련장으로 오렴. 내가 먼저 가 있으마.',
- '자기 몸을 알아야 오래 싸울 수 있다. 장비창에서 능력치를 살펴보고 수련 포인트를 직접 써 보렴.',
+ '자기 몸을 알아야 오래 싸울 수 있다. 스탯창을 열어 네 상태를 살펴보고 닫아 보렴.',
  '같은 단검이라도 날이 다르면 위력이 달라진다. 두 자루를 비교하고 더 강한 쪽을 쥐어 봐라.',
  '거리를 벌리고 돌 던지기로 마지막 일격을 넣어 보렴.',
  '이번엔 풀방울을 상대해 보자. 공격할 때마다 자세가 흐트러지지 않도록 해라.',
@@ -282,7 +282,7 @@ window.LeafChapter=(()=>{
    4:'이제 길을 잃더라도 샘을 기억하면 된다.',
    5:'이제 필요한 게 생기면 누구를 찾아갈지 알겠구나.',
    6:'잘 찾아왔다. 이곳에선 네가 직접 해 보는 게 중요하다.',
-   7:'좋다. 몸에 달라진 점을 기억해 둬라.',
+   7:'좋다. 싸울 때도 네 몸 상태를 잊지 마라.',
    8:'날이 더 단단한 쪽을 골랐구나. 이제 그 칼은 네 것이다.',
    9:'좋은 솜씨구나. 거리를 두는 것도 훌륭한 전술이다.',
    10:'이제 발에 힘이 실리는구나. 다음은 발판 위에서 해 보자.',
@@ -318,8 +318,7 @@ window.LeafChapter=(()=>{
   if(!started||!p.story||window.leafLoading||StoryTrial.active()||!on()||Story.paused||menuOpen||p.hp<=0)return;
   const q=current(),o=next(q),here=place();
   if(q.status!=='active')return;
-  if(o.kind==='stats'&&o.key==='invest'&&p.story.trainingPoint&&spentStats()>0)record('stats','invest');
-  else if(o.kind==='enter'&&here===o.key)record('enter',here);
+  if(o.kind==='enter'&&here===o.key)record('enter',here);
   else if(o.kind==='job'&&p.job&&here==='mentor')record('job','first');
   else if(o.kind==='spring'&&p.story.springs?.active?.[o.key])record('spring',o.key);
   else if(o.kind==='level'&&p.level>=10)record('level','10');

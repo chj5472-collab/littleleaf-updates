@@ -30,7 +30,7 @@ window.LeafWindhaven=(()=>{
  add(5,'새로운 마을, 새로운 사람들',v,[[talk(at(town,'windhaven_weapon'),'무기 상인'),
   talk(at(town,'windhaven_armor'),'방어구 상인'),talk(shop,'잡화 상인'),talk(at(town,'windhaven_smith'),'대장장이')]]);
  add(5,'강해지고 싶어요',v,[talk(v,'레온'),enter(train,'레온의 수련장')],t);
- add(5,'힘만으로는 부족하다',t,[goal(train,'stats','view','능력치 확인'),goal(train,'stats','invest','능력치 투자')]);
+ add(5,'힘만으로는 부족하다',t,[goal(train,'stats','close','스탯창 열고 닫기')]);
  add(6,'무기를 다루는 법',t,[goal(train,'gear','compare','두 무기 비교'),goal(train,'gear','equip','더 강한 무기 착용')]);
  add(6,'싸움에도 기술이 필요하다',t,[goal(train,'rockKill','grass_slime','돌 던지기로 풀방울 처치')]);
  add(6,'흔들리지 않는 자세',t,[grass(train,25)]);
@@ -71,12 +71,18 @@ window.LeafWindhaven=(()=>{
   return m?.storyId==='windvale'?town:m?.storyId;
  }
  function state(){
-  const a=p.story,s=a.journal?.windhaven;
+  const a=p.story;let s=a.journal?.windhaven;
   if(!s)return a.history?.ash||a.items?.includes('검은 잎')
    ?{version:1,pace:2,index:0,items:{corrupted_leaf:1},history:[],active:null}:null;
   if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>rows.length||
      !Array.isArray(s.history)||s.history.length!==s.index||!s.items)return null;
-  const q=rows[s.index]&&contract(rows[s.index]),a1=s.active;
+  const q=rows[s.index]&&contract(rows[s.index]);
+  // Old saves tracked viewing and spending separately. Preserve ready reports.
+  const counts=s.active?.counts;
+  if(q?.id==='windhaven:07'&&Array.isArray(counts)&&counts.length===2&&counts.every(n=>n===0||n===1)){
+   s={...s,active:{...s.active,counts:[Math.min(...counts)]}};
+  }
+  const a1=s.active;
   if(a1&&(!q||!Array.isArray(a1.counts)||a1.counts.length!==q.objectives.length||
     !a1.counts.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=q.objectives[i].total)||!Array.isArray(a1.seen)))return null;
   return copy(s);

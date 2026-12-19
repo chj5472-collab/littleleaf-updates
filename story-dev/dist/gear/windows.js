@@ -39,7 +39,7 @@ window.LeafWindows=(()=>{
   }
  }
  function hide(type){
-  const frame=frames.get(type);if(!stack.delete(frame))return;
+  const frame=frames.get(type),item=stack.get(frame);if(!stack.delete(frame))return;
   for(const d of frame.querySelectorAll('dialog[open]'))d.dispatchEvent(new Event('cancel',{cancelable:true}));
   if(type==='character')window.LeafJobBoard?.reset();
   if(type==='skills'){selectedQuickSkill=null;$('quickStack').append($('quickRack'))}
@@ -51,6 +51,8 @@ window.LeafWindows=(()=>{
    dock.hidden=true;dock.classList.remove('leaf-desktop');main.hidden=false;
   }
   if(started)$('world').focus({preventScroll:true});
+  if(item.statLesson&&started&&!window.leafLoading&&p.hp>0&&item.hero===p&&
+     item.slot===activeCharacterSlot&&item.statLesson===p.story)Story.practice('stat');
  }
  function create(type){
   const node=document.createElement('section');
@@ -70,6 +72,8 @@ window.LeafWindows=(()=>{
   dock.hidden=node.hidden=panel(type).hidden=false;
   $('touchSkillList').hidden=true;
   track(node,()=>hide(type));
+  // A refresh or a window left open before accepting the lesson doesn't count.
+  if(type==='character'&&p.story?.id==='stat'&&Story.lesson())stack.get(node).statLesson=p.story;
   scope(type,()=>{refreshMenus();node.querySelector('h2').textContent=
     type==='inventory'&&inventoryTab==='도감'?'장비 도감':names[type]});
   node.focus({preventScroll:true});

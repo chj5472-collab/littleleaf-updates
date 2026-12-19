@@ -72,3 +72,35 @@ test('UI loads before lessons and live extensions, and save includes per-charact
  assert.match(game,/window.LeafWindows\?\.tick\(\)/);
  new vm.Script(game);
 });
+test('Leon stat lesson counts only closing the same character window, without spending a point',()=>{
+ for(const counts of [null,[0],[0,0],[1,0],[1,1]]){
+  const {c,$,escape}=fixture();
+  Object.assign(c,{MAPS:[{storyId:'training'}],Windhaven:{indexOf:()=>0},StoryField:{monsters:{}},save(){},hud(){}});
+  c.p.map=0;
+  const a=c.p.story={id:'stat',status:'active',count:0};
+  for(const file of ['story.js','dist/events/windhaven-quests.js','dist/events/chapter.js'])
+   vm.runInContext(read(file),c);
+  if(counts){
+   a.chapter=1;a.trainingPoint=true;
+   a.journal={windhaven:{version:1,index:6,history:c.LeafWindhaven.list().slice(0,6).map(q=>q.id),
+    items:{},active:{counts,seen:[]}}};
+   c.LeafChapter.restore();
+   if(counts[1]===1){assert.equal(c.LeafChapter.current().status,'ready');continue}
+  }
+  a.status='ready';c.openMenu('character');a.status='active';escape();
+  assert.equal(a.count,0);
+  c.openMenu('character');c.activeCharacterSlot=1;c.LeafWindows.tick();c.activeCharacterSlot=0;
+  assert.equal(a.count,0);
+  c.openMenu('character');c.openMenu('inventory');escape();
+  assert.equal(a.count,0);
+  if(!counts)escape();
+  else if(counts[0])$('characterPanel').parent.querySelector('button').onclick();
+  else c.openMenu('character');
+  assert.equal(a.count,1);
+  if(counts){
+   assert.equal(c.LeafChapter.current().status,'ready');
+   assert.equal(a.trainingPoint,true);
+  }
+  c.openMenu('character');escape();assert.equal(a.count,1);
+ }
+});

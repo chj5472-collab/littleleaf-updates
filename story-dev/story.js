@@ -71,7 +71,7 @@ const Story=(()=>{
  ['rage','wind',5,'끝없는 분노','모험가','내가 조금만 더 강했더라면…','처치',10],
  ['rescue','wind',5,'수상한 이방인','레온','무작정 검만 휘둘러서야 되겠나? 잠깐, 그 검은 잎은 어디서 났지?'],
  ['patrol','wind',5,'레온의 첫 수련','레온','풀방울 30마리를 잡아 보자. 서두르지 말고 한 마리씩.','처치',30],
- ['stat','training',5,'힘만으로는 부족하다','레온','먼저 네 몸 상태를 살펴보거라.','능력치 확인',1],
+ ['stat','training',5,'힘만으로는 부족하다','레온','먼저 네 몸 상태를 살펴보거라.','스탯창 열고 닫기',1],
  ['gear','training',6,'무기를 다루는 법','레온','가방에 넣어 둔 두 자루 중 더 강한 무기를 장착해 보거라.','더 강한 무기 착용',1],
  ['skill','training',6,'싸움에도 기술이 필요하다','레온','돌을 던져 한 녀석을 쓰러뜨려 봐라.','돌',1],
  ['drill','training',6,'흔들리지 않는 자세','레온','이번에는 풀방울 40마리다. 공격 방법은 네가 골라라.','처치',40],
@@ -536,7 +536,7 @@ const Story=(()=>{
   if(q.id==='farm'&&!a.hoe)return ['inventory','인벤토리 → 장비 → 호미 더블 클릭'];
   if(q.id==='knife')return ['inventory','장비 탭 → 무쇠 단검 더블 클릭'];
   if(q.id==='gear')return ['inventory','무기에 마우스를 올려 비교 → 공격력이 높은 쪽 더블 클릭'];
-  if(q.id==='stat')return ['equipment','장비 · 스탯에서 체력과 공격력 확인'];
+  if(q.id==='stat')return ['equipment','장비 · 스탯 창 열고 닫기'];
   if(q.id==='heal')return ['inventory','가방 → 소비 → 물약 사용'];
  }
  function wearKnife(uid){
@@ -548,6 +548,7 @@ const Story=(()=>{
  }
  function practice(id,uid){
   if(chapter()){
+   if(id==='stat'&&get().id==='stat'&&lesson())LeafChapter.record('stats','close');
    if(id==='gear'&&get().id==='gear'&&uid&&get().blades?.[1]===uid&&p.gear.equipped.blade===uid){
     LeafChapter.record('gear','equip');
    }
@@ -860,7 +861,7 @@ const Story=(()=>{
  }
  const goals={meal:'베론에게 도시락 전하기',farm:'호미를 들고 당근 뽑기',grass:'기본 공격으로 풀방울 처치',
   fruit:'발판 위 빨간 열매 따기',stone:'돌 던지기로 풀방울 처치',heal:'가방에서 물약 사용',knife:'무쇠 단검 착용',
-  flower:'하얀 별꽃 모으기',ash:'검은 잎 살피기',rage:'풀방울 처치',stat:'체력과 공격력 확인',
+  flower:'하얀 별꽃 모으기',ash:'검은 잎 살피기',rage:'풀방울 처치',
   gear:'더 강한 무기 착용',skill:'돌 던지기로 풀방울 처치',avoid:'발판 위 깃발 확인',boss:'타락한 수정방울 처치'};
  function objective(q=current()){
   if(q.id==='test')return '10레벨 달성하기';
