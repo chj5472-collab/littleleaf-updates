@@ -104,10 +104,10 @@ const StoryTrial=(()=>{
   if(!travelOnly&&chapterTalk(true))return true;
   const hero=p,slot=activeCharacterSlot;
   const valid=()=>hero===p&&slot===activeCharacterSlot&&map===MAPS[p.map]&&p.level>=10&&Math.abs(map.leonX-p.x)<=155;
-  const town=window.LeafRoads?.firstTown?.();
+  const town=window.LeafRoads?.resumeTown?.();
   heading('약속의 전망대　/　레온',town!=null?MAPS[town].name+'에 다시 가겠느냐?':p.job?'다시 스승을 만나러 왔느냐?':'기다리고 있었다. 어느 길을 골랐느냐?');
   part('div','').className='lp-leon';
-  part('p',town!=null?'처음 떠났던 마을로 안내해 주마.':p.job?'네 스승에게 데려다주마.':'내가 그 길의 스승에게 데려다주마. 이야기를 듣고 나서 마음을 정해도 늦지 않아.');
+  part('p',town!=null?'네가 머물던 마을로 안내해 주마.':p.job?'네 스승에게 데려다주마.':'내가 그 길의 스승에게 데려다주마. 이야기를 듣고 나서 마음을 정해도 늦지 않아.');
   const grid=part('div','');grid.className='lp-grid';
   function guide(id){
    dismiss();
@@ -202,7 +202,7 @@ const StoryTrial=(()=>{
    if(feedback)part('p',feedback);
    const row=part('footer','');
    button(row,'나중에',dismiss);
-   if(leon&&!i)button(row,window.LeafRoads?.firstTown?.()!=null?'첫 마을로 이동':'교관에게 이동',()=>{dismiss();if(valid())interact(p.x,true)});
+   if(leon&&!i)button(row,window.LeafRoads?.firstTown?.()!=null?'직업 마을로 이동':'교관에게 이동',()=>{dismiss();if(valid())interact(p.x,true)});
    if(i)button(row,'이전',()=>page(i-1));
    if(sequence?.page===i){
     for(const [n,label] of sequence.labels.entries()){

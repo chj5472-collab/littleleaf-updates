@@ -2,7 +2,7 @@
 window.LeafPinewatch=(()=>{
  const room='mentor_archer',town='pinewatch',path='pw_fern',ford='pw_ford',bridge='pw_bridge',
   post='pw_post',ridge='pw_ridge',nest='pw_nest';
- const places={[room]:'리안의 관측대',[town]:'솔바람 초소',[path]:'고사리 오솔길',[ford]:'여울 징검돌',
+ const places={[room]:'리안의 관측대',[town]:'솔바람 초소',[path]:'솔이슬 오솔길',[ford]:'여울 징검돌',
   [bridge]:'흔들다리 숲',[post]:'버려진 봉화대',[ridge]:'바늘잎 능선',[nest]:'흰뿔의 골짜기'};
  const people={rian:'리안',hero:'모험가',birch:'초소장 자작',bomi:'수습 정찰병 보미',danbi:'약초꾼 단비',
   maro:'나루지기 마로',gil:'다리목수 길',yeon:'봉화지기 연',hae:'전령 해솔'};

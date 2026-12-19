@@ -320,7 +320,7 @@
   [
     "game.js",
     "function loadMap(index,fromRight=false,testVisit=null){",
-    "function loadMap(index,fromRight=false,testVisit=null){\n if(window.leafGuideReady)StoryTutorial.hide();"
+    "function loadMap(index,fromRight=false,testVisit=null){\n if(window.leafGuideReady)StoryTutorial.hide();\n index=window.LeafRoads?.redirect?.(index)??index;"
   ],
   [
     "game.js",
@@ -488,7 +488,7 @@
   ["game.js", "const npcX=Story.here()?Story.marker():map.capitalStage", "const npcX=map.leonX?map.leonX:Story.here()?Story.marker():map.capitalStage"],
   ["game.js", "if(map.room){p.x=PORTAL_X-100;cam=0;}", "if(map.room){p.x=220;cam=0;}"],
   ["game.js", "cam=cameraForPlayer();Story.arrive();", "cam=cameraForPlayer();StoryField.clearFalls();Story.arrive();if(MAPS[index].leonX)MAPS[index].greet=!fromRight;"],
-  ["game.js", "if(index===JOB_GATE)images.push(...Object.values(CROSSROADS_ART));", "if(map.leonX)images.push(STARTER_NPCS[2].image);"],
+  ["game.js", "if(index===JOB_GATE)images.push(...Object.values(CROSSROADS_ART));", "if(map.leonX||map.journey?.i===0&&map.journey.part>0)images.push(STARTER_NPCS[2].image);"],
   ["game.js", "function acceptFieldQuest(){", "function beginFieldQuest(){\n p.questAccepted[p.map]=true;save();hud();refreshMenus();\n}\nfunction acceptFieldQuest(){"],
   ["game.js", " p.questAccepted[p.map]=true;\n save();hud();refreshMenus();", " beginFieldQuest();"],
   ["game.js", " const turnedIn=claimFieldQuest();\n hud();save();", " if(StoryTrial.firstTalk())return;\n const turnedIn=claimFieldQuest();\n hud();save();"],
@@ -567,5 +567,6 @@
   ["game.js", "m.recoil=strong?17:9;", "m.recoil=strong?17:9;if((m.road||m.storyMob)&&typeof LeafRoads!=='undefined')LeafRoads.react(m,dir,strong,critical);"],
   ["game.js", "function drawMobHealth(m,height=82){", "function drawMobHealth(m,height=82){\n if(m.storyMob&&!m.road&&typeof LeafRoads!=='undefined')LeafRoads.impact(ctx,m);"],
   ["audio.js", "  const morning=theme==='elinaHome'", "  if(typeof LeafRoads!=='undefined')LeafRoads.ambience(ctx,effects,theme,ctx.state==='running'&&!document.hidden&&prefs.effects>0&&started);\n  const morning=theme==='elinaHome'"],
-  ["game.js", "  if(map.room)return fields[0];", "  if(map.room)return window.LeafRoads?.firstTown?.()??fields[0];"]
+  ["game.js", "  if(map.room)return fields[0];", "  const town=window.LeafRoads?.resumeTown?.();\n  if(map.room)return town??window.LeafRoads?.firstTown?.()??fields[0];\n  if(town!=null&&window.LeafRoads.legacyField(map))return town;"],
+  ["game.js", " if(p.map===KING_LOBBY)return routeEnd(p.job);", " if(p.map===KING_LOBBY)return window.LeafRoads?.resumeTown?.()??routeEnd(p.job);"]
 ]

@@ -38,7 +38,7 @@
  <section><strong>진행 기록</strong><button id="lab-retry">현재 퀘스트 초기화</button><button id="lab-rewards">보상 확인</button><button id="lab-ledger">장비 저장 확인</button><small id="lab-progress"></small></section>
  <section><strong>캐릭터</strong><input aria-label="레벨" type="number" min="1" max="60" id="lab-level"><button id="lab-apply">레벨 적용</button><button id="lab-god">무적</button><button id="lab-lines">지형 표시</button><button id="lab-heal">체력·마나 회복</button></section>
  <section><strong>현장 점검</strong><button id="lab-near">NPC 앞으로</button><button id="lab-move">NPC 불러오기</button><button id="lab-hide">NPC 표시 전환</button><button id="lab-add">몬스터 소환</button><button id="lab-clear">몬스터 제거</button><small id="lab-combat" style="width:100%"></small></section>
- <footer><small>스토리 맵은 임시 지형과 대역 NPC를 사용합니다. 1차 전직은 기존 갈림길에서 진행합니다.</small></footer>`;
+ <footer><small>1차 전직을 확정하면 직업 마을로 이동합니다. 다음 마을은 이전 지역 이야기를 마치면 열립니다.</small></footer>`;
  document.body.append(panel);
  // Read plans only. Keep the preview cursor and choices outside character saves.
  function mountReader(){
@@ -106,7 +106,7 @@
   el('next').onclick=()=>{scene.selectedIndex++;draw()};
  }
  mountReader();
- for(const [i,m] of MAPS.entries())el('map').add(new Option((m.storyId?'스토리 · ':'기존 · ')+m.name,i));
+ for(const [i,m] of MAPS.entries())if(!window.LeafRoads?.legacyField?.(m))el('map').add(new Option((m.storyId?'스토리 · ':'기존 · ')+m.name,i));
  for(const [i,q] of s.stages.entries())el('stage').add(new Option((i<12?'서장 ':'1장 ')+String(i+1).padStart(2,'0')+'  '+q.title+' · Lv.'+q.lv,q.id));
  function close(){panel.close();s.paused=false;clearHeldInputs();$('world').focus()}
  function show(){
@@ -153,7 +153,7 @@
  function go(i){
   if(i===KING_COURT&&kingFight)return;
   loadMap(i);
-  msg(MAPS[i].name+' · 개발 이동')
+  msg(MAPS[p.map].name+' · 개발 이동')
  }
  el('scene').onclick=()=>{close();StoryEvents.demo()};
  el('guide').onclick=()=>{close();msg(StoryTutorial.toggle()?'조작 안내 켜짐':'조작 안내 꺼짐')};

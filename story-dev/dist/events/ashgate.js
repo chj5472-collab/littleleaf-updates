@@ -15,7 +15,7 @@ window.LeafAshgate=(()=>{
   rows.push({id,level,title,map,who,kind,target,total,label,order,reward:{xp,coins,potions,items:item?[item]:[]},
    lines:text.split('|').map(line=>{const [speaker,words]=line.split('>');return [people[speaker]||speaker,words]})});
  }
- add(15,'고리 안쪽의 일곱 홈',room,'leon','talk','leon',1,'전망대의 레온에게 망토 고리 보여 주기',0,0,
+ add(15,'고리 안쪽의 일곱 홈',room,'leon','talk','leon',1,'잿빛 관문에서 레온에게 망토 고리 보여 주기',0,0,
  'hero>브란 선생님이 이 고리를 알아보셨어요. 돌바람 광산에서 검은 망토가 흘린 거예요.|leon>뒤집어 봐라. 작은 홈이 일곱 개 있지? 내가 칼끝으로 판 거다. 잿빛 관문의 마지막 당번이 일곱이었거든.|leon>그날 나는 성문을 내리라고 명령했다. 일곱이 아직 밖에 있었는데도. 무엇부터 듣고 싶으냐?|leon>어제 관문에서 같은 명령서가 왔다. 내 서명까지 그대로더구나. 그런데 이번엔 내가 쓴 적이 없다.|hero>원본을 확인하고 올게요. 이번에는 문을 닫기 전에 밖에 누가 있는지부터 세겠습니다.');
  rows[0].decision={page:2,options:[
   {id:'names',label:'일곱 사람의 이름은요?',reply:'레온　가람, 이솔, 우진, 연호, 모루, 해원, 나루. 마지막 둘은 형제였다.'},

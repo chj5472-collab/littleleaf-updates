@@ -231,7 +231,7 @@ window.LeafRoads=(()=>{
   });
   const locations={};
   for(const q of book.plan.rows){
-   if(!book.part&&q.map===book.room)locations[q.id]=book.key;
+   if(q.map===book.room)locations[q.id]=book.key;
    else if(q.kind==='kill'&&q.total>1){
     const choices=hunts.filter(h=>h.min<=q.level&&q.level<=h.max&&h.slots.some(s=>s.monsterId===q.target));
     const h=choices.find(h=>h.id===q.map)||choices.at(-1);
@@ -299,7 +299,7 @@ window.LeafRoads=(()=>{
   ['눈꽃 지하문','백야의 창병'],['새벽 성벽 틈','금빛 철갑수'],
   ['달을 비추는 샘','달유리 나방'],['별잉크 인쇄실','금박 피리꾼'],
   ['책갈피 미로','은장 활자거북'],['고요한 발아지','새벽씨앗 인형'],
-  ['솔방울 둥지','비취 갈기삵'],['물안개 나루','청옥 수달'],
+  ['솔방울 둥지','비취 갈기삵'],['물비늘 나루','청옥 수달'],
   ['소금꽃 테라스','백금 전갈'],['달그늘 돛대','밤바다 매'],
   ['불씨 가마','적동 집게왕'],['산호 수련터','진주 문어'],
   ['주홍빛 관중석','금강 원숭이'],['태산의 숨터','구름 갈기사자']
@@ -474,14 +474,30 @@ window.LeafRoads=(()=>{
   if(!p?.story?.chapter||p.secondJob||!routes[p.job]||!(p.level>=10))return;
   return index(routes[p.job][0]);
  }
+ // Follow the saved quest chain rather than the hero's level. No awards on migration.
+ function resumeTown(){
+  const first=firstTown();
+  if(first==null||!p.story.history?.['windhaven:24']||p.story.status!=='done')return;
+  if(!p.rewards?.[ROUTE_FIELDS[p.job]?.[0]])return first;
+  const key=routes[p.job].findLast(k=>books.get(k).api.canEnter());
+  return index(key)??first;
+ }
+ function legacyField(map){
+  return !!map?.job&&Object.hasOwn(routes,map.job)&&!map.room&&map.stage!=null;
+ }
+ function redirect(to){
+  const map=MAPS[to];
+  if(!legacyField(map)&&!(map?.room&&map.job===p.job))return to;
+  return resumeTown()??to;
+ }
  function beginJob(){
   const town=firstTown();
   if(town==null||!started||!Number.isInteger(activeCharacterSlot)||activeCharacterSlot<0||
      window.leafLoading||menuOpen||Story.paused||!(p.hp>0)||StoryTrial.active())return false;
   const key=routes[p.job][0],field=ROUTE_FIELDS[p.job][0],s=p.story[key];
   const mentor=p.map===ROUTES[p.job]&&current()?.room&&current().job===p.job;
-  if(!mentor&&p.map!==Story.ids.ridge&&p.map!==field&&p.map!==town)return false;
-  if(s?.index>1&&(!mentor&&p.map!==field||LeafJobChapters.active()?.key!==key))return false;
+  const legacy=legacyField(current());
+  if(!mentor&&!legacy&&p.map!==Story.ids.ridge&&p.map!==town)return false;
   const id='windhaven:24';
   if(!p.story.history?.[id]){
    if(!window.LeafChapter?.on()||LeafChapter.current()?.id!==id)return false;
@@ -489,20 +505,21 @@ window.LeafRoads=(()=>{
    if(!LeafWindhaven.report(activeCharacterSlot,id,'leon'))return false;
   }
   if(p.story.status!=='done'||!p.story.history?.[id])return false;
-  const book=books.get(key);
-  // A player who already finished the mentor scene should never have to replay it.
-  if(s?.index>=1){
-   if(!book.api.log()[0]?.claimed)return false;
+  let paid=false;
+  if(s?.index===1&&!p.rewards[field]){
+   if(!books.get(key).api.log()[0]?.claimed)return false;
    const remaining=introReward();
-   if(!remaining&&p.map!==field&&!mentor)return false;
-   if(remaining&&s.index!==1)return false;
-   if(remaining){
-    p.rewards[field]=true;
-    p.potions=(p.potions||0)+remaining.potions;
-    gainXP(remaining.xp);
-   }
-  }else if(p.map===town||!book.api.current())return false;
-  loadMap(town);save();hud();return true;
+   p.rewards[field]=true;
+   p.potions=(p.potions||0)+remaining.potions;
+   gainXP(remaining.xp);paid=true;
+  }
+  if(p.map===town){
+   if(paid){save();hud()}
+   return false;
+  }
+  const to=resumeTown();
+  if(to==null)return false;
+  loadMap(to);save();hud();return true;
  }
  function entry(){
   return p.job&&[Story.ids.ridge,ROUTES[p.job],ROUTE_FIELDS[p.job]?.[0]].includes(p.map);
@@ -519,7 +536,8 @@ window.LeafRoads=(()=>{
   if(j?.secret){
    gate(126,index(j.parent));gate(current().width-154,index(j.key));return out;
   }
-  if(j)gate(126,j.i?index(j.key):Story.ids.ridge);
+  if(j?.i)gate(126,index(j.key));
+  if(j&&!j.i&&j.part>0)gate(126,index(routes[j.job][j.part-1]));
   const unlocked=b=>b&&b.job===p.job&&!p.secondJob&&p.story?.[b.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
   if(j?.hollow&&close(j.hollow.x,96)&&home()!=null&&p.level>=current().min)
    out.unshift({x:j.hollow.x,to:index(j.hollow.id),hidden:true});
@@ -528,21 +546,21 @@ window.LeafRoads=(()=>{
     if(p.level>=h.min&&h.id!==q?.map)gate([812,1090,1780,2080][n],index(h.id));
    }
    if(rematch(books.get(j.key)))gate(rematchX,index(books.get(j.key).areas[6]));
-   if(j.part>0)gate(2390,index(routes[j.job][j.part-1]));
+   if(book?.job===j.job&&book.part>j.part)
+    gate(current().width-154,index(routes[j.job][j.part+1]));
   }
-  if(current().leonX&&book){
-   const latest=unlocked(book)?book:books.get(routes[book.job][book.part-1]);
-   if(unlocked(latest)&&latest.key!==q?.map)gate(594,index(latest.key));
+  if(!j&&book&&p.story?.history?.['windhaven:24']){
+   gate(current().leonX?854:current().room?550:792,index(book.key));
+   return out;
   }
-  if(!q||!book)return out;
-  const to=q.map===book.room?(book.part?Story.ids.ridge:ROUTES[book.job]):index(q.map);
-  if(j){
+  if(!j||!q||!book||book.key!==j.key)return out;
+  const to=index(q.map);
+  if(to!=null){
    // A nearby secret entrance can precede the normal exit in the list.
    const existing=out.findIndex(d=>d.to===to);
    if(existing>=0)out.push(...out.splice(existing,1));
    else gate(current().width-154,to);
   }
-  else if(to!==p.map)gate(current().leonX?854:current().room?550:792,to);
   return out;
  }
  function portal(){
@@ -586,8 +604,8 @@ window.LeafRoads=(()=>{
   if(!j&&!entry())return false;
   const q=objective(),doors=gates();
   // In a hidden field the left portal returns to the parent, the right one to town.
-  const door=!q?doors.find(d=>!d.hidden):j?.secret&&q.map===j.parent?doors[0]:doors.at(-1);
-  if(!j&&(!door||!q||q.map==='ridge'&&current().leonX))return false;
+  const door=!q?(j?.i===0?null:doors.find(d=>!d.hidden)):j?.secret&&q.map===j.parent?doors[0]:doors.at(-1);
+  if(!j&&(!door||!q))return false;
   const panel=$('questPanel'),here=q?.map===current().storyId&&!!j;
   panel.hidden=false;
   const label=q?.id||'road-exit';
@@ -596,7 +614,7 @@ window.LeafRoads=(()=>{
   $('count').textContent=here?count()+' / '+q.total:'직업 이야기';
   const n=here&&q.order?.[count()]?.split('_').pop();
   $('questText').textContent=here?(ready()?'대화 · '+Story.control('talk'):q.label+(n?' · '+n+'번부터':'')+(q.kind!=='kill'?'  '+Story.control('talk'):'')):
-    (door?(door.x<200?'← ':'→ ')+MAPS[door.to].name+' · '+Story.control('dropThrough'):'전망대로 돌아가세요.');
+    (door?(door.x<200?'← ':'→ ')+MAPS[door.to].name+' · '+Story.control('dropThrough'):'직업 이야기 완료');
   $('questProgress').max=q?.total||1;$('questProgress').value=here?count():0;return true;
  }
  let wait=0;
@@ -609,7 +627,8 @@ window.LeafRoads=(()=>{
    cooldown[lane]=rareWait.get(p)?.get(hunt.id)||0;
   }
   if(p.x<240){p.x=288;p.dir=1}
-  if(p.map===firstTown()&&(p.story[current().journey.key]?.index??0)<2){
+  const j=current()?.journey;
+  if(j&&!j.i&&(p.story[j.key]?.index??0)<2){
    p.x=actorX()-110;p.dir=1;
    if(typeof cameraForPlayer==='function')cam=cameraForPlayer();
   }
@@ -618,16 +637,20 @@ window.LeafRoads=(()=>{
  function home(){
   const j=current()?.journey,book=books.get(j?.key);
   if(!book||p.secondJob||j.job!==p.job||p.level<book.level||!p.story?.history?.['windhaven:24'])return;
-  if(p.map!==firstTown()&&(!p.story[j.key]?.index||!p.rewards?.[ROUTE_FIELDS[p.job]?.[0]]))return;
+  if(!j.i&&!p.story[j.key]?.index){
+   if(!book.api.canEnter()||book.part&&!p.rewards?.[ROUTE_FIELDS[p.job]?.[0]])return;
+  }else if(!p.story[j.key]?.index||!p.rewards?.[ROUTE_FIELDS[p.job]?.[0]])return;
   const to=index(j.key),town=MAPS[to];
   if(town?.spring&&!town.closed&&!town.returnBlocked)return to;
  }
  function restore(){
   const saved=ids.get(p.story?.place);
   if(saved!=null&&MAPS[saved].journey.job===p.job&&!p.secondJob)p.map=saved;
+  if(p.map===Story.ids.ridge)p.map=resumeTown()??p.map;
+  else p.map=redirect(p.map);
   const map=MAPS[p.map],j=map?.journey;
   if(j){
-   if(home()==null)p.map=Story.ids.ridge;
+   if(home()==null)p.map=resumeTown()??Story.ids.ridge;
    else if(p.level<map.min)p.map=p.level>=books.get(j.key).level?index(j.key):Story.ids.ridge;
   }
  }
@@ -1384,7 +1407,8 @@ window.LeafRoads=(()=>{
    const lit=close(j.hollow.x,96)&&home()!=null;
    hollowGate(g,j.hollow.x,t,lit,MAPS[index(j.hollow.id)]);
   }
-  for(const {x,to,hidden} of gates()){
+  const doors=gates();
+  for(const {x,to,hidden} of doors){
    if(hidden)continue;
    if(x<cam-150||x>cam+W+150)continue;
    const lit=close(x,103),c=lit?'#ffe498':'#91f6fa';
@@ -1393,7 +1417,8 @@ window.LeafRoads=(()=>{
    for(let k=0;k<10;k++){g.fillStyle=c;g.fillRect(x+48*Math.sin(k*.628+t),510+71*Math.cos(k*.628+t),5,5)}
    const dest=MAPS[to],h=dest.journey?.hunt;
    const target=objective()?.map;
-   const goal=!!target&&(target===dest.storyId||dest.leonX&&target==='ridge'||dest.room&&target==='mentor_'+dest.job);
+   const goal=!!target&&(target===dest.storyId||dest.journey?.i===0&&
+    (!j||j.key!==LeafJobChapters.active()?.key)&&to===doors.at(-1)?.to);
    tag(g,x,x===rematchX?320:418,(x===rematchX?'재도전 · ':'')+(goal?'◆ ':'')+dest.name+'  '+Story.control('dropThrough'),goal?'#ffda64':c);
    if(h){
     tag(g,x,384,dest.range,'#ffefb6');
@@ -1419,7 +1444,8 @@ window.LeafRoads=(()=>{
     if(q.kind==='talk'){
      const name=book.plan.people[q.target]||book.plan.people[q.who]||q.target;
      if(Math.abs(actorX()-cam-W/2)<=W/2+150){
-     if(!actor(g,name,actorX(),t)){
+     if(q.target==='leon'&&typeof StoryActors!=='undefined'&&StoryActors.sprite)StoryActors.sprite('레온',actorX(),p.x<actorX()?-1:1);
+     else if(!actor(g,name,actorX(),t)){
      const color=palette[(j.style+Object.keys(book.plan.people).indexOf(q.target))%4]||a;
      const y=574-Math.round(Math.sin(t*3)*1.6),id=Object.keys(book.plan.people).indexOf(q.target);
      const clothes=[...color.slice(0,4),'#ffdbb6'];
@@ -1483,5 +1509,5 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({resumeTown,redirect,legacyField,firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();

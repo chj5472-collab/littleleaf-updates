@@ -156,6 +156,7 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
     const click=label=>sheet.children.at(-1).children.find(b=>b.textContent===label).onclick();
     if(seq?.page===i)for(const n of seq.order)click(seq.labels[n]);
     else if(q.question?.page===i)click(q.question.options.find(o=>o[1]==='')[0]);
+    else if(q.decision?.page===i)click(q.decision.options[branch].label);
     else sheet.children.at(-1).children.at(-1).onclick();
    }
    assert(!sheet.open,q.id);reports++;
@@ -171,12 +172,11 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
    assert.equal(p.level,11);assert.equal(p.xp,0);assert.equal(p.potions,5);
   }
  }
- assert.equal(p.level,30);assert.equal(p.xp,extraXP);assert.equal(p.map,1);
+ assert.equal(p.level,30);assert.equal(p.xp,extraXP);assert.equal(p.map,f.resumeTown());assert.equal(map().journey.part,3);
  assert.equal(visited.size,28);assert.equal(bosses,4);assert.equal(loot,824+extra);
  assert.equal(c.LeafJobChapters.active().log().length,104);
  const journal=JSON.stringify(p.story);
  function use(d){assert(d);p.x=d.x;assert(f.portal());assert.equal(p.map,d.to)}
- use(f.gates()[0]);
  for(let part=3;part>=0;part--){
   const hub=map();assert.equal(hub.journey.part,part);assert(hub.spring);
   const exits=f.gates().filter(d=>c.MAPS[d.to].journey?.hunt);
@@ -191,7 +191,7 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
    assert.equal(c.mobs.length,8);
    use(f.gates()[0]);assert.equal(map(),hub);
   }
-  if(part)use(f.gates().find(d=>c.MAPS[d.to]?.spring));
+  if(part)use(f.gates().find(d=>c.MAPS[d.to]?.spring&&c.MAPS[d.to].journey.part===part-1));
  }
  assert.equal(JSON.stringify(p.story),journal);
  });

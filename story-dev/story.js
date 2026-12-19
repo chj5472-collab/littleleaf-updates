@@ -249,7 +249,7 @@ const Story=(()=>{
   if(chapter()){return LeafChapter.destination()}
   const a=get(),q=current();
   if(!q)return;
-  if(a.status==='done')return JOB_GATE;
+  if(a.status==='done')return window.LeafRoads?.resumeTown?.()??JOB_GATE;
   if(q.id==='dream'&&['wake','walk'].includes(a.prologue))return ids[ElinaYard.id];
   return ids[q.place];
  }
@@ -984,7 +984,7 @@ const Story=(()=>{
    guide=(p.job?'':('석상 앞에서 '+talk+' · 직업 체험\n'))+'오른쪽 출구에서 '+down+' · 레온 만나기';
   }else if(map.leonX){
    step=1;title='레온과의 약속';
-   guide='레온 곁에서 '+talk+' · '+(window.LeafRoads?.firstTown?.()!=null?'첫 마을로 이동':p.job?'교관에게 이동':'직업 선택')+'\n왼쪽 출구 · 네 영웅의 전당';
+   guide='레온 곁에서 '+talk+' · '+(window.LeafRoads?.firstTown?.()!=null?'직업 마을로 이동':p.job?'교관에게 이동':'직업 선택')+'\n왼쪽 출구 · 네 영웅의 전당';
   }else if(!p.job){
    title='1차 전직 상담';step=2;
    guide=MENTORS[map.job].name+' 가까이에서 '+talk+' · 전직 상담\n다른 직업은 왼쪽 포탈로 돌아가서 선택';

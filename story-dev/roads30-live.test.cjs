@@ -74,9 +74,35 @@ function world(job){
 }
 for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]){
  test(job+' · Lv10–30 real reports, portals and loot · '+branch,{skip:!available},async t=>{
-  const {c,s,f,sheet,native}=world(job);
+  const {c,s,f,sheet,native,pending}=world(job);
+  if(branch&&fs.existsSync(root+'/jobs.js')){
+   pending();c.advanceJob(job);sheet.children.at(-1).children.at(-1).onclick();
+   assert.equal(c.p.map,f.firstTown());assert.equal(c.p.coins,15);
+  }
   const map=()=>c.MAPS[c.p.map],api=()=>c.LeafJobChapters.active(),bag=()=>c.p.gear?.inventory||[];
-  const visited=new Set(),hidden=new Set();
+  const visited=new Set(),hidden=new Set(),leon=[];
+  const towns=c.MAPS.flatMap((m,i)=>m.journey?.job===job&&m.journey.i===0?[i]:[]);
+  assert.equal(towns.length,4);
+  const old=[2,...[15,20,25].map((min,k)=>c.MAPS.push({job,min,stage:[2,5,9][k]})-1)];
+  c.ROUTE_FIELDS[job]=old;
+  function checkSave(part){
+   const original=c.p;
+   for(const from of [0,1,...old]){
+    c.p=JSON.parse(JSON.stringify(original));
+    c.p.map=from;c.p.story.place=null;
+    const before=JSON.stringify(c.p.story);
+    c.leafLoading=true;c.started=false;
+    s.restore();
+    assert.equal(c.p.map,towns[part],job+' load '+from);
+    assert.equal(JSON.stringify(c.p.story),before);
+    assert.equal(c.p.coins,original.coins);assert.equal(c.p.xp,original.xp);
+    c.started=true;c.leafLoading=false;
+    assert.equal(api().key,c.MAPS[towns[part]].storyId);
+    c.p.level=30;assert.equal(f.resumeTown(),towns[part]);
+    if(from!==1)assert.equal(f.redirect(from),towns[part]);
+   }
+   c.p=original;
+  }
   let kills=0,bosses=0,coins=0,equipment=0,doors=0,extra=0;
   function walk(x,y=574){c.p.x=x;c.p.y=y}
   function door(to){
@@ -136,7 +162,25 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
     assert.equal(JSON.stringify(blocked.story),JSON.stringify(live.story));
     c.p=live;c.save();
    }
+   const part=Math.floor(step/26);
+   assert.equal(c.MAPS[entry.map].journey?.job,job);
+   assert.equal(c.MAPS[entry.map].journey.part,part);
+   if(step%26===0)checkSave(part);
    if(c.p.map!==entry.map)door(entry.map);
+   if(step%26===0&&part){
+    door(towns[part-1]);door(towns[part]);
+    assert.equal(api().current().id,q.id);
+   }
+   for(const d of f.gates()){
+    const dest=c.MAPS[d.to].journey;
+    assert.equal(dest?.job,job);
+    assert(dest.part<=part&&Math.abs(dest.part-map().journey.part)<=1);
+   }
+   if(q.target==='leon'){
+    assert.equal(c.p.map,towns[part]);assert(!book.atLeon());
+    assert(!q.label.includes('전망대'));leon.push(q.level);
+    assert.equal(f.home(),c.p.map);reload();assert.equal(api().current().id,q.id);
+   }
    if(map().journey)visited.add(map().storyId);
    if(map().journey?.hollow&&!hidden.has(map().storyId)){
     const parent=c.p.map,portal=map().journey.hollow;
@@ -193,14 +237,14 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
     reload();assert(!f.beginJob());assert.equal(c.p.potions,5);
    }
   }
-  assert.equal(c.p.map,1);assert.equal(c.p.level,30);assert.equal(c.p.xp,extra);assert.equal(Number(!!extra),branch);
+  assert.deepEqual(leon,[15,20,20,25,25,30]);assert.equal(c.p.map,towns[3]);
+  checkSave(3);assert.equal(c.p.level,30);assert.equal(c.p.xp,extra);assert.equal(Number(!!extra),branch);
   assert.equal(visited.size,28);assert.equal(kills,824);assert.equal(bosses,4);assert.equal(coins,890+branch);
   assert.equal(api().log().filter(q=>q.claimed).length,104);
   assert.equal(new Set(bag().map(i=>i.uid)).size,equipment);
   assert(bag().every(row=>!c.LeafFirstJob.get(row.itemId).job||c.LeafFirstJob.get(row.itemId).job===job));
   // Once the story is complete, retrace all four towns without quest shortcuts.
   const story=JSON.stringify(c.p.story),routeCoins=c.p.coins;
-  door(f.gates()[0].to);
   for(let part=3;part>=0;part--){
    const hub=c.p.map;assert.equal(map().journey.part,part);
    const parent=f.gates().find(d=>c.MAPS[d.to].journey?.hollow).to;
@@ -213,9 +257,9 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
    door(parent);walk(portal.x);door(side);
    for(let i=0;i<12;i++)f.tick(.16);
    assert(!c.mobs.some(m=>m.rare));door(hub);
-   if(part)door(f.gates().find(d=>c.MAPS[d.to].spring).to);
+   if(part)door(towns[part-1]);
   }
-  door(1);
+  for(const town of towns.slice(1))door(town);
   assert.equal(JSON.stringify(c.p.story),story);
   t.diagnostic(JSON.stringify({job,branch,doors,kills,bosses,coins,equipment,native,detours:hidden.size}));
  });

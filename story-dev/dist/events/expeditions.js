@@ -19,7 +19,7 @@ window.LeafExpeditions=(()=>{
    rows.push(q);return q;
   }
   const [intro,ask,answer,question,send,pledge]=opening;
-  const start=add(level,intro,room,'leon','talk','leon',1,'전망대에서 레온과 대화 · '+intro,0,0,
+  const start=add(level,intro,room,'leon','talk','leon',1,labels[0]+'에서 레온과 대화 · '+intro,0,0,
    [hero(ask),leon(answer),leon(question),leon(send),hero(pledge)]);
   start.decision={page:2,options:paths.map(([label,reply],i)=>({id:i?'b':'a',label,reply:'모험가　'+reply}))};
   // Each leg specifies speaker, scene, exchange, first encounter, interaction, second encounter and outcome.
@@ -54,7 +54,7 @@ window.LeafExpeditions=(()=>{
      pool-unit*4,last?17:16,[say(npcLine),hero(heroLine)],[],last?4:2);
    }
   });
-  const finish=add(level+5,title,room,'leon','talk','leon',1,'전망대의 레온에게 보고 · '+title,0,25,
+  const finish=add(level+5,title,room,'leon','talk','leon',1,labels[0]+'에서 레온에게 보고 · '+title,0,25,
    [leon(returning[0]),hero(returning[1]),leon(returning[2]),hero(returning[3])]);
   finish.replies={a:hero(paths[0][2]),b:hero(paths[1][3])};
   return LeafJobChapters.create({job,key,title,room,mentor:'leon',places,people,enemies,rows,after,requires});

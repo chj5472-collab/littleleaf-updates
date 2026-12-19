@@ -3,7 +3,7 @@
 window.LeafStonewind=(()=>{
  const room='mentor_warrior',town='stonewind',pass='sw_pass',gate='sw_gate',drift='sw_drift',
   vein='sw_vein',fork='sw_fork',core='sw_core';
- const places={[room]:'전사 교관실',[town]:'돌바람 마을',[pass]:'바람고개',[gate]:'운반차 선로',
+ const places={[room]:'전사 교관실',[town]:'돌바람 마을',[pass]:'파수꾼 고개',[gate]:'운반차 선로',
   [drift]:'메아리 갱도',[vein]:'검은 광맥',[fork]:'갈림갱',[core]:'수호자의 심장부'};
  const people={bran:'브란',lia:'리아',hagen:'경비대장 하겐',nora:'의무관 노라',otto:'기관사 오토',
   finn:'광부 핀',maren:'기록관 마렌',tomas:'토마스',hero:'모험가'};
@@ -20,7 +20,7 @@ window.LeafStonewind=(()=>{
  add(11,'한 짝 남은 장갑',town,'lia','talk','lia',1,'우편함 옆 리아에게 말 걸기',35,6,
  'lia>모험가님, 손 좀 펴 보세요. …아빠 손이 훨씬 크네.|hero>그 장갑, 한 짝뿐이니?|lia>나머지는 아빠가 끼고 있어요. 저녁에 기워 준다고 했는데, 벌써 아침이에요.','left_glove');
  add(11,'빈칸 셋',town,'hagen','talk','hagen',1,'경비대장과 야간 근무표 확인하기',35,6,
- 'hagen>핀, 토마스, 그리고 교대조 한 명. 셋 다 퇴근 도장이 비었어.|hero>토마스가 리아의 아버지죠? 제가 가 볼게요.|hagen>바람고개부터 뚫어 줘. 구조대 수레가 거기 묶였거든.');
+ 'hagen>핀, 토마스, 그리고 교대조 한 명. 셋 다 퇴근 도장이 비었어.|hero>토마스가 리아의 아버지죠? 제가 가 볼게요.|hagen>파수꾼 고개부터 뚫어 줘. 구조대 수레가 거기 묶였거든.');
  add(11,'길을 비켜 줘',pass,'hagen','kill','boar',12,'바위멧돼지 처치',75,12,
  'hagen>멧돼지들이 산에서 내려왔다. 죄다 뭔가에 쫓기는 눈이야.|hero>등에 묻은 이 가루… 잿빛이 아니야. 새까매.');
  add(11,'돌아오는 길',pass,'hero','inspect','ribbon',3,'갈림길 세 곳에 구조대 리본 묶기',60,10,

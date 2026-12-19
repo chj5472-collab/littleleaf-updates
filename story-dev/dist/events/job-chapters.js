@@ -30,8 +30,9 @@ window.LeafJobChapters=(()=>{
   const oldHunts=roundHunts(rows);
   if((previous?.key)!==after)throw Error('Unexpected job chapter order: '+key);
   const atRidge=room==='ridge';
-  const unlocked=()=>!previous||(p?.job===job&&p.level>=rows[0].level&&previous.completed()&&
-   (!requires||p.story[after].items[requires]===1));
+  const allowsNext=()=>p?.job===job&&p.level>=rows[0].level&&
+   (!requires||p.story[after]?.items?.[requires]===1);
+  const unlocked=()=>!previous||allowsNext()&&previous.completed();
   const copy=x=>JSON.parse(JSON.stringify(x));
   const seen=new WeakSet();
   let world=null;
@@ -50,7 +51,10 @@ window.LeafJobChapters=(()=>{
     !(typeof StoryTrial!=='undefined'&&StoryTrial.active());
   }
   function state(){
-   if(!eligible()||!unlocked())return;
+   if(eligible()&&unlocked())return progress();
+  }
+  // Loading a slot may inspect its receipts before the game accepts input.
+  function progress(){
    const s=p.story[key]??{version:1,index:0,count:0,seen:[],items:{},receipts:{}};
    if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>rows.length||
       !Number.isInteger(s.count)||s.count<0||s.count>(huntRow(rows[s.index],s)?.total||0)||
@@ -162,7 +166,11 @@ window.LeafJobChapters=(()=>{
    if(atRidge||p?.job!==job||p.map!==ROUTES[job])return false;
    const q=current();return q?.map===room&&q.target===mentor;
   }
-  const atLeon=()=>atRidge&&p.map===index(room)&&current()?.target==='leon';
+  function atLeon(){
+   if(!atRidge||p.map!==index(room))return false;
+   const q=current();return q?.map===room&&q.target==='leon';
+  }
+  const canEnter=()=>allowsNext()&&(!previous||previous.savedComplete());
   function snapshot(){
    const q=current();if(!q)return null;
    const result=copy(q);
@@ -170,9 +178,9 @@ window.LeafJobChapters=(()=>{
    if(reply)result.lines.splice(1,0,reply.slice());
    return result;
   }
-  const api=Object.freeze({key,completed,bind,record,finish,log,atMentor,atLeon,...(!previous&&job==='warrior'?{atBran:atMentor}:{}),title,
+  const api=Object.freeze({key,completed,canEnter,bind,record,finish,log,atMentor,atLeon,...(!previous&&job==='warrior'?{atBran:atMentor}:{}),title,
    current:snapshot,plan:()=>copy({places,people,enemies,rows:rows.map(placed)})});
-  chapters.set(job,{key,completed,log,resolve:()=>unlocked()?api:previous.resolve()});
+  chapters.set(job,{key,completed,log,savedComplete:()=>canEnter()&&progress()?.index===rows.length,resolve:()=>unlocked()?api:previous.resolve()});
   return api;
  }
  return Object.freeze({create,active:()=>chapters.get(p?.job)?.resolve()});
