@@ -14,7 +14,8 @@ test('load rule installs once, legacy save remains unchanged until acceptance',(
  const c=game(),a=c.api,before=JSON.stringify(c.p);
  const list=a.list();assert.equal(new Set(list.map(x=>x.id)).size,22);
  list[0].objectives[0].total=99;
- assert.equal(a.snapshot().current.objectives[0].total,10);
+ assert.equal(a.snapshot().current.objectives[0].total,1);
+ assert.equal(a.snapshot().current.objectives[0].kind,'scene');
  assert.equal(c.LeafQuestItems.snapshot().length,5);
  assert.equal(JSON.stringify(c.p),before);
  c.go('wind');assert(!a.accept(1,list[0].id,'player'));

@@ -57,6 +57,7 @@ const StoryLedger=(()=>{
  const resale=[24,2,4,3,5,6,9];
  const hunts=E.huntDrops();
  // Leon's extra assignments keep their original drops. One event, one roll.
+ const forestDrop=hunts.find(h=>h.scene==='wind');
  const drops=hunts.concat([
   ['wind','patrol',5,'farm_pants'],['training','drill',6,'cotton_gloves'],
   ['mushroom','watch',8,'worn_leather_shoes']
@@ -235,9 +236,14 @@ const StoryLedger=(()=>{
   if(!mob.storyMob||rolled.has(mob)||!session(player,slot))return;
   rolled.add(mob);
   const coins=row.low+Math.floor(Math.random()*(row.high-row.low+1));
-  const won=Math.random()<row.chance||(q.id==='stone'&&a.count===0);
+  const roll=Math.random(),won=roll<row.chance||(q.id==='stone'&&a.count===0);
+  // Preserve the forest tunic's original ten chances on the patrol, without
+  // a second roll or a second coin drop. Already played intro kills still count.
+  const journal=a.journal?.windhaven;
+  const tunic=!won&&q.id==='patrol'&&journal?.index===2&&journal.forestIntro&&
+   a.count+(journal.introKills||0)<10&&roll<row.chance+forestDrop.chance;
   if(!training)(a.paidKills??={})[q.id]=a.count+1;
-  return {coins,item:won?groundGear(player,slot,row.itemId):null};
+  return {coins,item:won?groundGear(player,slot,row.itemId):tunic?groundGear(player,slot,forestDrop.itemId):null};
  }
  function inspect(player,slot){
   const gear=normalized(player.gear);

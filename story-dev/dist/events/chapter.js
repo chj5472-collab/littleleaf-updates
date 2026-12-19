@@ -8,7 +8,7 @@ window.LeafChapter=(()=>{
  const lines=[
  '…저 녀석들도 마을을 덮친 놈들과 똑같아. 이번엔 도망치지 않겠어.',
  '그 잎새를 어디서 얻었지? 검은 기운이 손끝까지 번졌구나. 우선 숨부터 골라라.',
- '내 이름은 레온이다. 숲길의 풀방울을 정리하고 바람결 마을에서 다시 만나자.',
+ '이 숲에서 풀방울 30마리를 잡고 내게 돌아오렴. 그다음에 바람결 마을로 가자꾸나.',
  '광장 한가운데 샘에 손을 대 봐라. 지쳤을 때 돌아올 곳이 생길 거다.',
  '혼자서 모든 걸 해결할 수는 없단다. 네 명의 상인에게 인사를 건네 보렴.',
  '강해지고 싶다고? 그럼 서쪽 수련장으로 오렴. 내가 먼저 가 있으마.',
@@ -48,13 +48,15 @@ window.LeafChapter=(()=>{
  const index=id=>id==='mentor'?Story.ids.ridge:Windhaven.indexOf(id||'crystal');
  // Indexed by quest number. A full level includes the hunt and its reports.
  // Lv.9 leaves exactly 100 XP for the final training, before the Lv.10 cap.
- const huntXP={1:2,3:2,10:3,13:3,16:4,17:4};
+ const huntXP={3:2,10:3,13:3,16:4,17:4};
  const reports=[25,20,75,10,15,10,15,60,60,75,40,40,100,50,80,140,90,60,0];
  function reward(i){
   if(!rows[i])return null;
   const level=rows[i].level,group=rows.filter(q=>q?.level===level);
   const k=group.indexOf(rows[i]),budget=level<10?xpToNextLevel(level):0;
   let xp=api.balanced()?(reports[i]??0):Math.floor(budget*(k+1)/group.length)-Math.floor(budget*k/group.length);
+  // Preserve the original forest XP without paying again for old kills.
+  if(i===0&&api.balanced())xp+=2*(10-(state()?.introKills||0));
   // Keep level 6 on pace without paying the removed lesson twice on upgraded saves.
   if(level===6){
    const received=p.story.history?.['windhaven:09']||state()?.history?.includes('windhaven:09');
@@ -80,11 +82,26 @@ window.LeafChapter=(()=>{
   a.count=q.status==='ready'?1:o?.kind==='kill'?o.count:0;
   if(n===23)a.status='ready';
  }
+ // Older characters used a separate patrol and an extra level gate. Join the
+ // journal at the matching step without replaying paid quests or losing kills.
+ function joinForest(a){
+  const paid=a.id==='patrol'&&a.status==='training'||a.id==='stat'&&a.place==='wind'&&a.history?.patrol;
+  const index=paid?3:['rage','rescue','patrol'].indexOf(a.id);
+  if(index<0||p.job||a.huntTrip)return;
+  const j=a.journal??={version:1,entries:{},pins:[],muted:[]};
+  const active=!paid&&a.status==='active';
+  const count=index===2?Math.min(30,a.count||0):index===0?Math.min(10,a.count||0):0;
+  const history=rows.slice(0,index).map(q=>q.id);
+  j.windhaven={version:1,pace:2,index,history,items:{corrupted_leaf:1},
+   active:active?{counts:[count],seen:[]}:null};
+  a.chapter=1;
+  delete a.afterTraining;
+  if(paid){delete a.actorX;delete a.actorPlayerX;delete a.actorPlace}
+ }
  function restore(){
   const a=p.story;
   if(!a||!window.LeafWindhaven)return;
-  // Do not replay rewards for characters already on the old Leon route.
-  if(!a.chapter&&a.id==='rage'&&a.status==='ready'&&!a.history?.rage&&a.history?.ash&&!p.job)a.chapter=1;
+  if(!a.chapter)joinForest(a);
   if(a.chapter&&a.place==='windvale')a.place=town;
   if(a.chapter){api.skipRetired(state());sync()}
  }
@@ -94,9 +111,7 @@ window.LeafChapter=(()=>{
   sync();
   // Only a journal-confirmed kill earns experience, never a second pickup or a replay.
   if(action==='record'&&event?.kind==='kill'&&api.balanced()&&huntXP[n])gainXP(huntXP[n]);
-  if(action==='accept'){
-   if(n===7)a.trainingPoint=true;
-  }
+  if(action==='accept'&&n===7)a.trainingPoint=true;
   if(action==='report'){
    if(n===10&&!a.history?.[q.id]){
     const d=a.consumables??={version:1,counts:{},until:{},visited:{}};
@@ -111,7 +126,7 @@ window.LeafChapter=(()=>{
     const r=book[q.id]=reward(n-1);
     p.coins=(p.coins||0)+r.coins;
     if(r.xp)gainXP(r.xp);
-    StoryRewards.show(q,r);
+    if(n!==1)StoryRewards.show(q,r);
    }
   }
   if(action!=='record')Story.refreshChapter();
@@ -130,7 +145,7 @@ window.LeafChapter=(()=>{
   switch(e.to){
    case 'ruins':return false;
    case 'wind':return true;
-   case town:return n>3||n===3&&current().objectives[0].count>=current().objectives[0].total;
+   case town:return n>3;
    case 'training':return unlocked(6);
    case 'mushroom':return unlocked(13)&&p.level>=7;
    case 'camp':return unlocked(15)&&p.level>=8;
@@ -174,7 +189,7 @@ window.LeafChapter=(()=>{
  function cross(from,to){
   const edge=MAPS[p.map].fieldLinks?.find(e=>e.from===from&&e.to===to);
   if(!travel()||!edge||edge.requiresJobSelection||!open(edge)||StoryTrial.active())return false;
-  const dest=Windhaven.arrival(from,to,to===town&&number()===3&&current().status==='active');
+  const dest=Windhaven.arrival(from,to,to===town&&number()===4&&!p.story.consumables?.visited?.windhaven);
   loadMap(index(to),dest.dir===-1);
   p.x=dest.x;p.y=dest.y;p.dir=dest.dir||1;
   // loadMap populated around the default entry before the reverse portal moved us.
@@ -214,7 +229,7 @@ window.LeafChapter=(()=>{
   if(number()===24&&here==='mentor')return p.job?[90,574,'dropThrough','전망대로 돌아가 레온에게 보고',true]:[MENTORS[MAPS[p.map].job].x,574,'talk','스승과 대화해 전직하기'];
   if(here==='ridge')return [350,574,'talk',p.job?'레온에게 보고':'레온에게 직업 선택'];
   if(here!==targetMap())return [];
-  if(number()===1&&id==='player')return [];
+  if(number()===1)return [];
   if(id==='player')return [p.x,p.y,'talk',q.status==='ready'?'마음 정리하기':q.title];
   if(id==='leon'&&here!==town||here==='trial'&&o?.kind==='trial')return [p.story.actorX??480,GROUND,'talk','레온과 대화'];
   if(id){const n=Windhaven.npc(id);if(n)return [n.x,n.y,'talk',n.npcName+' 대화']}
@@ -282,8 +297,7 @@ window.LeafChapter=(()=>{
   if(!visit&&(q.targetNpcId!==id||targetMap()!==place()))return false;
   const ready=q.status==='ready',person=Windhaven.npc(id);
   const reports={
-   1:'쓰러뜨려도 마음이 가라앉지 않아. 그때 누군가 내 이름을 불렀다.',
-   3:'여기가 바람결 마을이다. 서두르지 말고 먼저 다친 곳부터 살피자.',
+   3:'잘했다. 이걸로 첫 수련은 끝이다.\n오른쪽 숲길을 따라 바람결 마을로 오렴. 마을에서 다시 만나자.',
    4:'이제 길을 잃더라도 샘을 기억하면 된다.',
    5:'이제 필요한 게 생기면 누구를 찾아갈지 알겠구나.',
    6:'잘 찾아왔다. 이곳에선 네가 직접 해 보는 게 중요하다.',
@@ -303,7 +317,9 @@ window.LeafChapter=(()=>{
   };
   const line=ready?(reports[n]||'고생했어. 이제 다음 길로 가자.'):
    visit?person?.lines?.[0]||'반갑구나.':o?.kind==='deliver'?'버섯갓의 무늬가 잎새와 같구나.':lines[n-1];
-  StoryDialogue.open({...q,alwaysShow:n===10&&ready,npc:who(id),npcId:id,fieldLines:[line],total:id==='player'?0:1},
+  const forest=n===2||n===3;
+  StoryDialogue.open({...q,alwaysShow:forest||n===10&&ready,npc:who(id),npcId:id,
+   dialogueKey:forest&&!ready?keys[n-1]:null,fieldLines:[line],total:id==='player'||n===2?0:1},
    !ready&&!visit&&q.status==='available'?'offer':'field',()=>{
     if(slot!==activeCharacterSlot||a!==p.story||p.map!==map||current()?.id!==q.id||current().status!==q.status)return;
     if(q.status==='available'){
@@ -313,17 +329,18 @@ window.LeafChapter=(()=>{
     const step=next(current());
     if(step?.kind==='talk')record('talk',id);
     if(step?.kind==='deliver')record('deliver',step.key,{npcId:id});
-    if(current().status==='ready'&&q.reportNpcId===id&&q.reportMapId===place())api.report(slot,q.id,id);
+    if(current().status==='ready'&&q.reportNpcId===id&&q.reportMapId===place()){
+     if(api.report(slot,q.id,id)&&n===2)talk('leon');
+    }
    });
   return true;
  }
  function tick(){
   if(!started||!p.story||window.leafLoading||Story.paused||menuOpen||p.hp<=0||StoryTrial.active())return;
   if(p.story.id==='rage'&&place()==='wind'&&Story.match()){
-   if(!on())return Story.autoRage();
-   const q=current();
-   if(q.status==='available')return Story.autoRage();
-   if(q.status==='ready')return api.report(activeCharacterSlot,q.id,'player');
+   if(!on()||current().status==='available')return Story.autoRage();
+   if(current().status==='active')record('scene','rage');
+   if(current().status==='ready')return api.report(activeCharacterSlot,current().id,'player');
   }
   if(!on())return;
   const q=current(),o=next(q),here=place();

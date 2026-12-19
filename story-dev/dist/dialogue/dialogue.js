@@ -141,7 +141,7 @@ const StoryDialogue=(()=>{
   ],
   patrol:[
    '어깨에 잔뜩 힘이 들어갔구나. 칼을 쥔 손부터 풀어 봐라.',
-   '@또 풀방울을 잡으라고요?',
+   '@저 풀방울들을 상대하면 되나요?',
    '그래. 이번엔 한 마리 잡을 때마다 숨을 한 번 고르는 거다.\n서른 마리를 잡으면 내게 돌아오렴.',
    '한꺼번에 덤벼들거든 한 발 물러서라.\n등 뒤에 나무를 두면 뒤를 내줄 걱정은 없을 게다.'
   ],
@@ -227,7 +227,7 @@ const StoryDialogue=(()=>{
     "이상하다. 힘을 빼려고 해도 손이 안 펴져."
   ],
   stat:'그래. 숨이 돌아올 때까지 기다리는 것도 수련이다.',
-  patrol:'아까보다 숨소리가 고르구나.\n발걸음이 가벼워지거든 수련장으로 오렴.',
+  patrol:'아까보다 숨소리가 고르구나.\n이제 오른쪽 숲길을 따라 바람결 마을로 오렴.',
   drill:'좋아, 자세가 한결 안정됐구나. 수련은 여기까지다.\n이제 바람결 마을로 돌아오렴.',
   watch:'덕분에 모두 무사히 건넜다.\n이 길이 잠잠해지거든 별빛 수정숲에서 만나자.',
   gear:'그래, 강철 사냥칼을 골랐구나.\n두 자루 모두 네게 주마. 손에 익을 때까지 써 보거라.',
@@ -346,7 +346,7 @@ const StoryDialogue=(()=>{
     '빛나는 잎? 글쎄… 무슨 꿈을 꿨니?',
     '@하늘을 다 덮을 만큼 커다란 나무였어요.\n끝이 둘로 갈라진 잎이 손에 닿자마자 눈이 떠졌어요.',
     ...story.dream.slice(3)
-   ]:story[q.id]||q.fieldLines||[q.line];
+   ]:story[q.dialogueKey||q.id]||q.fieldLines||[q.line];
   job={q,lines,choice,finish,mode,brief:Story.brief(q,mode)};index=0;
   clearHeldInputs();Story.paused=true;document.body.classList.add('leaf-reading');
   box.showModal();show()

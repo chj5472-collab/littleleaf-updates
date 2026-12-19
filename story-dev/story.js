@@ -411,6 +411,8 @@ const Story=(()=>{
   window.LeafPerfect?.arrive();
   StoryCamera.enter(MAPS[p.map]);
   if(typeof Windhaven!=='undefined')Windhaven.arrive(MAPS[p.map]);
+  // Direct stage starts in the forest use the same gates as a regular save.
+  if(locations()==='wind'&&p.story&&!p.story.chapter)window.LeafChapter?.restore();
   pickups=[];pickupQueued=false;reach=0;
   window.LeafHuntLog?.sync();
   if(get()){
@@ -519,7 +521,7 @@ const Story=(()=>{
    if(q.id==='alarm')Object.assign(p.story,{actorCue:'leave',actorFrom:from});
   }
   if(p.story.actorCue)Object.assign(p.story,{actorPlace:locations(),actorPlayerX:p.x});
-  if(q.id==='ash'&&!force&&window.LeafChapter){p.story.chapter=1;LeafChapter.restore()}
+  if(q.id==='ash'&&!force)window.LeafChapter?.restore();
   if(a.loss||q.id==='farewell')p.story.loss=true;
   if(!force&&next?.id==='gate')checkGate();
   mobs=mobs.filter(m=>!m.storyMob);
@@ -953,8 +955,9 @@ const Story=(()=>{
   if(a.status!=='ready')return;
   StoryDialogue.open(current(),'auto',()=>{
    if(p!==hero||slot!==activeCharacterSlot||get()!==a||!match()||a.status!=='ready')return;
-   if(chapter())LeafWindhaven.accept(slot,'windhaven:01','player');
-   else accept(true);
+   if(chapter()){
+    if(LeafWindhaven.accept(slot,'windhaven:01','player'))LeafChapter.tick();
+   }else{accept(true);a.count=current().total;complete()}
   });
  }
  function converse(replay=false){

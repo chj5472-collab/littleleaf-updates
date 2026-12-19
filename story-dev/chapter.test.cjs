@@ -157,7 +157,7 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
  assert.equal(p.level,10);assert.equal(p.story.journal.windhaven.items.corrupted_leaf_core,1);
  assert.equal(Object.keys(p.story.history).length,expanded?34:23);
  if(expanded){
-  assert.deepEqual(Object.values(p.story.history).reduce((r,h)=>[r[0]+h.xp,r[1]+h.coins],[0,0]),[1510,421]);
+  assert.deepEqual(Object.values(p.story.history).reduce((r,h)=>[r[0]+h.xp,r[1]+h.coins],[0,0]),[1530,421]);
   assert.equal(p.xp,0);
  }
  const coins=p.coins;s.restore();assert.equal(p.coins,coins);assert.equal(s.finished(),true);
@@ -210,7 +210,7 @@ function roads(n,counts,level=10){
 }
 const engine={skip:!process.env.LEAF_TEST_DIST};
 test('chapter gates respect both axes, locks, first arrival and repeat visits',engine,()=>{
- const {c,p,s,L,w,move}=roads(3,[15,0],5);
+ const {c,p,s,L,w,move}=roads(4,null,5);
  c.loadMap(s.ids.wind);
  p.x=4350-63;assert.equal(c.travelPortal(),false);assert.equal(p.map,s.ids.wind);
  p.x=4350;p.y=553;assert.equal(c.travelPortal(),false);
@@ -328,8 +328,10 @@ test('spring revival, reload and lab retry preserve chapter kill and collection 
 test('Leon stays at his rescue position for the next offer',engine,()=>{
  const {s,c,L,p}=roads(2,null,5);c.loadMap(s.ids.wind);
  p.x=2000;p.story.actorX=2100;s.talk();assert.equal(L.number(),3);
- assert.equal(L.marker(),2100);assert.equal(L.focus()[0],2100);
- s.talk();assert.equal(L.current().status,'active');
+ assert.equal(L.marker(),2100);assert.equal(L.current().status,'active');
+ for(let i=0;i<30;i++)assert(L.record('kill','grass_slime'));
+ assert.equal(L.focus()[0],2100);assert.equal(s.exit(),undefined);
+ s.talk();assert.equal(s.exit(),s.ids.windhaven);
 });
 test('without a spring death still returns to the map entrance',engine,()=>{
  const {s,c,p,die}=roads(13,[0,0],7);c.loadMap(s.ids.mushroom);
@@ -463,19 +465,20 @@ test('fighter chapter opens only after the real final Leon report and survives r
  assert.ok(c.LeafQuestLog.snapshot().tracked.includes('emberstep:01'));
 });
 
-test('Windhaven keeps the previous journal while new contracts require the full patrol before travel',()=>{
+test('Both forest journal versions require 30 kills and a report before town',()=>{
  const {c,L,s}=world(),p=c.p;
  p.story.chapter=1;c.loadMap(s.ids.wind);
  const journal=pace=>({windhaven:{version:1,pace,index:2,items:{},history:['windhaven:01','windhaven:02'],active:{counts:[15,0],seen:[]}}});
  p.story.journal=journal();s.restore();
- assert.equal(L.current().objectives[0].total,15);assert.ok(L.open({to:'windhaven'}));
+ assert.equal(L.current().objectives[0].total,30);assert.ok(!L.open({to:'windhaven'}));
  assert.equal(L.reward(2).xp,36);
  p.story.journal=journal(2);s.restore();
  assert.deepEqual([3,10,13,16,17].map(n=>c.LeafWindhaven.list().find(q=>q.id==='windhaven:'+String(n).padStart(2,'0')).objectives[0].total),[30,20,40,45,50]);
  assert.equal(L.reward(2).xp,75);assert.ok(!L.open({to:'windhaven'}));
  for(let n=0;n<15;n++)assert.ok(L.record('kill','grass_slime'));
- assert.equal(p.xp,30);assert.ok(L.open({to:'windhaven'}));
- assert.ok(!L.record('kill','grass_slime'));assert.equal(p.xp,30);
+ assert.equal(p.xp,30);assert.ok(!L.open({to:'windhaven'}));
+ L.talk('leon');assert.ok(L.open({to:'windhaven'}));
+ assert.ok(!L.record('kill','grass_slime'));assert.equal(p.xp,105);
 });
 test('crystal retry returns to the same job town and has no XP, drop, or chapter payout',()=>{
  const {c,s}=world(),p=c.p;
@@ -512,6 +515,7 @@ function dialogue(c){
  Object.assign(c,{custom:{name:'모험가'},leafSound:{play:noop},clearHeldInputs:noop,setTimeout:noop,clearTimeout:noop,
   addEventListener:(event,fn)=>{if(event==='keydown')press=fn},
   document:{body:node('body'),createElement:node,getElementById:node}});
+ node('.ld-choices').children=[node('accept'),node('later')];
  const box=vm.runInContext(fs.readFileSync(__dirname+'/dist/dialogue/dialogue.js','utf8')+';StoryDialogue',c);
  delete c.addEventListener;
  return {box,node,key:(code='Space')=>press({code,stopImmediatePropagation:noop,preventDefault:noop})};
@@ -527,14 +531,53 @@ test('forest entry waits for loading, opens the original monologue automatically
   assert.equal(node('#ld-name').textContent,'모험가');
   assert.equal(s.soloLabel(),'');assert.equal(s.marker(),null);
   if(chapter){for(let i=0;i<5;i++)key()}else key('Escape');
-  assert(!box.active());assert.equal(p.story.status,'active');assert.equal(p.story.count,0);
+  assert(!box.active());assert.equal(p.story.id,'rescue');assert.equal(p.story.actorCue,'rescue');
+  assert.equal(c.mobs.length,0);assert(!L.open({to:'windhaven'}));
   c.loadMap(s.ids.wind);L.tick();assert(!box.active());
-  for(let i=0;i<10;i++){
-   const m=c.mobs[0];m.alive=false;s.killed(m,'basic');
+  c.action=null;c.StoryEvents.play=steps=>({then:finish=>finish('complete')});
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/actors.js','utf8')+';StoryActors.tick()',c);
+  assert(box.active());key();assert.equal(node('#ld-name').textContent,'레온');
+  assert.match(node('#ld-line').textContent,/뒤꿈치/);
+  for(let i=0;i<40&&node('.ld-choices').hidden;i++)key();
+  assert.equal(node('.ld-choices').hidden,false);
+  assert.equal(node('.ld-brief').querySelector('strong').textContent,'레온의 첫 수련');
+  assert.match(node('.ld-brief').querySelector('span').textContent,/30/);
+  key();assert(!box.active());assert.equal(L.current().status,'active');
+  for(let i=0;i<30;i++){
+   if(i===14){Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map)}
+   const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+   assert.equal(L.current().objectives[0].count,i+1);assert(!L.open({to:'windhaven'}));
   }
-  L.tick();assert.equal(p.story.id,'rescue');assert.equal(p.story.actorCue,'rescue');
-  assert(!box.active());
+  assert.equal(L.current().status,'ready');assert.equal(c.mobs.length,0);
+  p.x=L.marker();p.y=574;s.talk();assert(box.active());key();
+  assert.match(node('#ld-line').textContent,/바람결 마을/);assert(!L.open({to:'windhaven'}));
+  key();assert(!box.active());assert.equal(p.level,5);assert.equal(p.xp,200);
+  assert.equal(s.exit(),s.ids.windhaven);assert.equal(L.number(),4);
+  assert(!L.open({to:'training'}));
+  assert(L.cross('wind','windhaven'));assert.equal(p.x,220);
+  assert.equal(L.current().title,'잠시 쉬어 가도 괜찮아');
  }
+});
+test('existing forest saves retain patrol progress and skip paid reports',()=>{
+ for(const [id,status,count] of [['patrol','ready',0],['patrol','active',17],['patrol','active',30],['patrol','training',30],['stat','ready',0]]){
+  const {s,c,L}=world(),p=c.p;
+  const paid=status==='training'||id==='stat';
+  Object.assign(p.story,{id,status,count,place:'wind',history:paid?{patrol:{xp:75,coins:25}}:{}});
+  s.restore();c.loadMap(s.ids.wind);assert(L.on());
+  if(paid){assert.equal(L.number(),4);assert.equal(s.exit(),s.ids.windhaven)}
+  else{
+   assert.equal(L.number(),3);assert.equal(L.current().objectives[0].count,count);
+   assert.equal(L.current().objectives[0].total,30);assert(!L.open({to:'windhaven'}));
+  }
+  assert.equal(p.coins,0);assert.equal(p.xp,0);
+ }
+});
+test('a partially paid old intro moves to Leon with no more kills and no duplicate XP',()=>{
+ const {s,c,L}=world(),p=c.p;
+ p.story.chapter=1;p.story.place='wind';p.xp=12;
+ p.story.journal={windhaven:{version:1,pace:2,index:0,history:[],items:{},active:{counts:[6],seen:[]}}};
+ s.restore();c.loadMap(s.ids.wind);L.tick();L.tick();
+ assert.equal(L.number(),2);assert.equal(p.xp,45);assert.equal(p.story.actorCue,'rescue');
 });
 test('twenty kills lead straight to the town even after meeting Leon and reloading',()=>{
  for(const chapter of [false,true]){
@@ -578,4 +621,19 @@ test('old drill and flag saves keep paid progress, skip retired targets and reac
   const {s,c}=world();Object.assign(c.p.story,{id,status:id==='avoid'?'active':'training',place:'training'});
   s.restore();c.loadMap(s.ids.training);assert.equal(s.exit(),s.ids.windhaven);
  }
+});
+
+test('patrol retains the old forest drop chances and does not repeat credited kills',()=>{
+ const {s,c}=world(),p=c.p;
+ Object.assign(p.story,{id:'patrol',status:'active',count:0,place:'wind',chapter:1,
+  journal:{windhaven:{version:1,pace:2,index:2,history:['windhaven:01','windhaven:02'],items:{},forestIntro:true,introKills:3,active:{counts:[0],seen:[]}}}});
+ s.restore();c.loadMap(s.ids.wind);
+ vm.runInContext('Math.random=()=>.10',c);
+ const ledger=vm.runInContext('StoryLedger',c);
+ const drop=()=>ledger.defeat(p,0,{alive:false,storyMob:true,source:'story',monsterId:'grass_slime'},s.current(),'basic');
+ assert.equal(drop().item.itemId,'windleaf_tunic');assert.equal(drop(),undefined);
+ p.story.count=6;assert.equal(drop().item.itemId,'windleaf_tunic');
+ p.story.count=7;assert.equal(drop().item,null);
+ vm.runInContext('Math.random=()=>0',c);
+ p.story.count=8;assert.equal(drop().item.itemId,'farm_pants');
 });

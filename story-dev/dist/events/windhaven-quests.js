@@ -27,9 +27,9 @@ window.LeafWindhaven=(()=>{
    npcId:request.npcId,giverMapId:request.mapId,requestRegionId:request.mapId,
    reportNpcId:report.npcId,reportMapId:report.mapId,objectives});
  }
- add(5,'끝없는 분노',self('wind'),[grass('wind',10)]);
+ add(5,'끝없는 분노',self('wind'),[goal('wind','scene','rage','숲에서 마음 추스르기')]);
  add(5,'검은 잎새를 아는 남자',at('wind'),[talk(at('wind'),'레온')]);
- add(5,'바람을 따라',at('wind'),[grass('wind',15),enter(town,'바람결 마을')],v);
+ add(5,'레온의 첫 수련',at('wind'),[grass('wind',30)]);
  add(5,'잠시 쉬어 가도 괜찮아',v,[goal(town,'spring','spring_windhaven','생명의 샘 활성화')]);
  add(5,'새로운 마을, 새로운 사람들',v,[[talk(at(town,'windhaven_weapon'),'무기 상인'),
   talk(at(town,'windhaven_armor'),'방어구 상인'),talk(shop,'잡화 상인'),talk(at(town,'windhaven_smith'),'대장장이')]]);
@@ -52,7 +52,7 @@ window.LeafWindhaven=(()=>{
  add(10,'너에게 어울리는 길',v,[goal('trial','trial','finish','직업 한 가지 이상 체험')]);
  add(10,'새로운 시작',v,[enter('hall','네 영웅의 전당'),goal('mentor','job','first','1차 전직')],at('ridge'));
  // Keep a journal started on the old schedule intact, including its active hunt.
- const targets={3:30,13:40,16:45,17:50};
+ const targets={13:40,16:45,17:50};
  function balanced(){
   const journal=typeof p!=='undefined'&&p?.story?.journal?.windhaven;
   return !journal||journal.pace===2;
@@ -76,6 +76,17 @@ window.LeafWindhaven=(()=>{
  const atCursor=i=>cursors.get(i);
  function skipRetired(s){
   if(s?.version!==1||!Array.isArray(s.history))return;
+  // Keep the original journal slots. The forest monologue now leads straight to Leon.
+  const counts=s.active?.counts;
+  if(s.index===0&&Array.isArray(counts)&&!s.forestIntro){
+   s.introKills=Math.min(10,Math.max(0,counts[0]||0));
+   s.forestIntro=true;
+   s.active.counts=[1];
+  }
+  if(s.index===2&&Array.isArray(counts)&&counts.length===2){
+   // The old second counter tracked arrival in town, not an additional kill.
+   s.active.counts=[counts[0]];
+  }
   if(s.index===8){s.index=9;s.active=null}
   if(s.index===9&&s.active?.counts?.[0]>20&&Number.isInteger(s.active.counts[0])){
    s.extraDrillKills=Math.min(15,s.active.counts[0]-20);
@@ -129,6 +140,7 @@ window.LeafWindhaven=(()=>{
   const a=s.active,cur=view(q,s);
   if(action==='accept'){
    if(a||map!==q.giverMapId||e.npcId!==q.npcId)return false;
+   if(id==='windhaven:01')s.forestIntro=true;
    s.active={counts:q.objectives.map(o=>Number(o.kind==='level'&&p.level>=10||
     o.kind==='spring'&&p.story.springs?.active?.[o.key]===true)),seen:[]};
   }else if(action==='record'){
