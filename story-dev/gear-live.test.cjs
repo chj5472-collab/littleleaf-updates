@@ -333,7 +333,7 @@ test('I shows real inventory and collection without claiming pending items or ch
  openCollection(c,click);assert.equal(bag.querySelectorAll('.ll-cell').length,21);
  assert.equal(bag.querySelectorAll('.ll-book-group').length,3);
  const fang=bag.querySelectorAll('.ll-cell')[14];assert.equal(fang.title,'자수정 송곳니');
- fang.onclick();assert.match(bag.querySelector('.ll-source').textContent,/타락한 수정방울.*100%/);
+ fang.onclick();assert.match(bag.querySelector('.ll-source').textContent,/타락한 수정방울$/);
  await click(bag,'입어보기');assert.equal(c.mask,16385);assert.equal(c.p.gear,undefined);
  bag.querySelectorAll('.ll-cell')[0].onclick();
  await click(bag,'입어보기');assert.equal(c.p.gear,undefined);assert.equal(c.mask,1);
@@ -808,10 +808,10 @@ test('book inspects all three tiers without adding a milestone or exceeding effe
  for(const [i,b] of icons.entries()){
   b.onmouseenter();const tip=popup(body);
   assert.equal(tip.dataset.tier,String(Math.floor(i/7)));
-  assert.match(tip.querySelector('.ll-tip-source').textContent,i===14?/타락한 수정방울 100%/:
-    i>=14?/방울 \d+%/:i<7?/던컨의 대장간/:/모닥불 야영지/);
+  assert.match(tip.querySelector('.ll-tip-source').textContent,i===14?/타락한 수정방울$/:
+    i>=14?/방울$/:i<7?/던컨의 대장간/:/모닥불 야영지/);
   if([6,11,12].includes(i))assert.match(tip.querySelector('.ll-equal').textContent,/변화 없음/);
-  if(i===3)assert.match(tip.querySelector('.ll-tip-source').textContent,/레온의 첫 수련 7%/);
+  if(i===3)assert.match(tip.querySelector('.ll-tip-source').textContent,/레온의 첫 수련$/);
   b.onmouseleave();
  }
  assert.equal(JSON.stringify(c.p),original);assert.equal(c.saved,undefined);
@@ -1458,6 +1458,26 @@ test('ordinary monster materials stack in 기타 and sell without touching chapt
  assert.equal(c.p.story.items[0],'검은 잎');
 });
 
+test('collection UI suppresses acquisition odds and claims a reward only once',async()=>{
+ const {c,run,bag,click}=setup(true);
+ c.Image=class{decode(){return Promise.resolve()}};
+ for(const name of ['weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','job-board'])run(gear(name));
+ const armor=c.LeafSharedArmor;
+ c.LeafJobBoard={...c.LeafJobBoard,armorAPI:async()=>({...armor,prepare:async()=>{}}),artIcon:()=>new Node('canvas')};
+ c.LeafRoads={catalog:()=>[{kind:'field',part:0,job:'warrior',mapId:'field',mapName:'바람고개',monsters:[{id:'boar',name:'바위멧돼지'}]}]};
+ c.p.job='warrior';c.p.level=30;
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ for(const item of armor.items.slice(18,28))m.receive(item.id);
+ c.menuOpen='inventory';c.inventoryTab='도감';c.refreshInventory();
+ click(bag,'1차 직업 장비 125종');await new Promise(resolve=>setImmediate(resolve));
+ const source=bag.querySelector('.ll-detail-source').textContent;
+ assert.match(source,/바람고개.*바위멧돼지/);assert.doesNotMatch(source,/%|Lv\./);
+ assert.ok(!bag.querySelectorAll('.ll-fact-label').some(n=>/강화|옵션|드롭/.test(n.textContent)));
+ click(bag,'수집 보상 (1)');
+ const take=bag.querySelector('.lc-prize button');take.onclick();take.onclick();
+ assert.equal(c.p.gear.forgeShards,2);
+ assert.equal(bag.querySelector('.lc-prize button').textContent,'수령 완료');
+});
 test('expanded codex browses every design, preserves real milestones and never writes collection',async()=>{
  const {c,bag,click,footer}=setup(true);
  const board=require('./dist/gear/job-board.js'),weapons=require('./dist/gear/weapon-catalog.js');

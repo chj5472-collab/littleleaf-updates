@@ -39,13 +39,14 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
  });
  // Leon's extra quests keep the regular drops and rates from their hunting areas.
  const extraRoutes={3:[16,'레온의 첫 수련'],4:[18,'흔들리지 않는 자세'],5:[19,'야영지로 이어지는 길']};
- function source(i){
-  if(i>=14)return shopName(i)+' · '+items[i].mob+' '+rate(i);
+ function source(i,codex=false){
+  const odds=index=>codex?'':' '+rate(index);
+  if(i>=14)return shopName(i)+' · '+items[i].mob+odds(i);
   const also=extraRoutes[i];
   return shopName(i)+' · '+prices[i]+' 코인'+(i===0?' / Lv.3 나만의 작은 검':
-   also?' / '+items[also[0]].scene+' · '+also[1]+' '+rate(also[0]):'');
+   also?' / '+items[also[0]].scene+' · '+also[1]+odds(also[0]):'');
  }
- function gear(player,slot,i,uid,showRemoval=false){
+ function gear(player,slot,i,uid,showRemoval=false,codex=false){
   const {bag,book}=read(player),part=items[i].id;
   const bagRow=uid==null?null:bag.find(x=>x.uid===uid&&x.i===i);
   if(uid!=null&&!bagRow)return null;
@@ -75,7 +76,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   const stage=level||enhancements.has(part)?'강화 +'+level:
    stats.some(([key])=>value[key])?'옵션 적용':'외형 · 도감용';
   const detail=summary(value),option=window.LeafOptions.describe(target.row?.options);
-  return {title:items[i].name,tag,stage,detail,option,source:source(i),equipped,changes,note,removal,gearTotals:true,
+  return {title:items[i].name,tag,stage:codex?null:stage,detail,option:codex?null:option,source:source(i,codex),equipped,changes,note,removal,gearTotals:true,
    facts:[['착용 직업','모험가'],['장착 부위',items[i].label],['분류',grade(i)],['획득 레벨',items[i].level!=null?'Lv. '+items[i].level:'별도 지정 없음']],
    meta:'보유 '+count+'개 · 도감 '+(book.has(ids[i])?'등록':'미등록'),
    icon:()=>glyph(i),tier:Math.floor(i/7)};

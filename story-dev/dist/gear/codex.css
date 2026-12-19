@@ -180,3 +180,15 @@
 #inventoryDetails .lc-set-member{font-size:11px;line-height:1.35;padding:5px 3px;overflow-wrap:anywhere}
 #inventoryDetails .lc-set-member[aria-pressed=true]{background:#e3ebc8;border-color:#567c4c;color:#2a4930}
 @media(max-width:380px){#inventoryDetails .ll-grid.lc-design-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#inventoryDetails .lc-library-tabs:has(:nth-child(3)){grid-template-columns:1fr 1.2fr 1fr}
+#inventoryDetails .lc-rewards{display:grid;gap:5px;color:#503419;padding:10px;background:#fff1cc;border-radius:10px}
+.lc-prize-heading,.lc-prize-section{color:#22543d;padding:5px 3px}
+.lc-prize-msg{font-size:12px}
+.lc-prize{display:grid;grid-template-columns:minmax(0,1fr) 64px 88px 90px;align-items:center;gap:6px;font-size:13px;padding:5px 9px;border-radius:6px;background:#f4e4be}
+.lc-prize[data-state=ready]{background:#d3ebc6;box-shadow:inset 3px 0 #397754}
+.lc-prize[data-state=taken]{opacity:.72}
+@media(max-width:540px){
+ #inventoryDetails .lc-library-tab{white-space:normal;font-size:11px;padding:4px}
+ .lc-prize{grid-template-columns:1fr auto;gap:3px}
+}

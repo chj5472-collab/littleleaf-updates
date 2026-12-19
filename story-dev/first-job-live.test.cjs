@@ -355,3 +355,39 @@ test('salvage respects protected rows, stale tickets, pending rewards and NPC di
  assert.equal(F.rows(p).length,50);assert.ok(p.gear.collection.includes(waiting.itemId));
  assert.equal(p.gear.forgeShards,1);
 });
+
+for(const job of ['warrior','mage','archer','fighter'])test(job+' · permanent codex, grade and slot rewards, once per character',()=>{
+ const c=setup(job),{p,F,L}=c;
+ L.session(p,0);c.inventoryTab='도감';
+ const pool=c.items.filter(i=>!i.job||i.job===job);
+ const entry=id=>F.rewards(p).find(r=>r.id==='codex.first.'+id);
+ assert.equal(entry('total.all').total,job==='mage'?71:69);
+ assert.equal(F.rewards(p).length,16);
+ p.gear.collection=Array(12).fill(pool[0].id);
+ assert.equal(entry('total.10').n,1);
+ assert.equal(F.claimReward(p,0,entry('total.10').id),0);
+ const set=pool.find(i=>i.job).set,group=pool.filter(i=>i.set===set);
+ p.gear.collection=group.filter(i=>i.slot!=='hat').map(i=>i.id);
+ assert.equal(entry('set.'+set).n,6);
+ p.gear.collection.push(group.find(i=>i.slot==='hat').id);
+ assert.equal(entry('set.'+set).ready,true);
+ p.gear.collection=pool.map(i=>i.id);
+ const all=F.rewards(p);
+ assert.ok(all.every(r=>r.ready));
+ assert.equal(F.claimReward(p,1,all[0].id),0);
+ c.inventoryTab='장비';assert.equal(F.claimReward(p,0,all[0].id),0);c.inventoryTab='도감';
+ let total=0;
+ for(const r of all){
+  assert.equal(F.claimReward(p,0,r.id),r.amount);total+=r.amount;
+  assert.equal(F.claimReward(p,0,r.id),0);
+ }
+ const b=c.p=JSON.parse(c.saved);L.restore(b);
+ assert.equal(b.gear.forgeShards,total);
+ assert.ok(F.rewards(b).every(r=>r.claimed&&!r.ready));
+ assert.equal(F.claimReward(b,0,all[0].id),0);
+ for(const it of pool){
+  const source=F.source(b,it,true);
+  assert.ok(source&&!source.includes('%')&&!source.includes('Lv.'));
+  assert.ok(source.includes(c.LeafFirstJobDrops.get(it).sources.find(r=>r.job===job).monsterName));
+ }
+});

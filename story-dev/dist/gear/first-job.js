@@ -277,10 +277,50 @@ window.LeafFirstJob=(()=>{
    .then(()=>draw(c.getContext('2d'),item,0,0,96)).catch(()=>{c.title=item.name});
   return c;
  }
- function source(a,item){
+ // Rewards use permanent registrations, never the number of copies in the bag.
+ function rewards(a){
+  if(!eligible(a))return [];
+  const pool=items.filter(it=>!it.job||it.job===a.job);
+  const known=new Set(a.gear?.collection||[]),has=it=>known.has(it.id);
+  const count=pool.filter(has).length,result=[];
+  function add(key,name,n,total,amount){
+   const id='codex.first.'+key,claimed=a.gear?.claimed?.[id]===true;
+   result.push({id,name,n,total,amount,claimed,ready:!claimed&&n>=total});
+  }
+  for(const [target,amount] of [[10,2],[25,4],[50,6],[pool.length,10]])
+   add('total.'+(target===pool.length?'all':target),target===pool.length?'내 직업 전체 수집':target+'종 등록',count,target,amount);
+  const groups=new Map(),grades=new Map();
+  for(const it of pool){
+   const {rank,rarityName}=plan(it);
+   if(!grades.has(rank))grades.set(rank,{name:rarityName,rows:[]});
+   grades.get(rank).rows.push(it);
+   if(it.set){
+    if(!groups.has(it.set))groups.set(it.set,[]);
+    groups.get(it.set).push(it);
+   }
+  }
+  for(const [rank,{name,rows}] of [...grades].sort(([a],[b])=>a-b))
+   add('grade.'+rank,name+' 등급 완성',rows.filter(has).length,rows.length,rank*2);
+  const slotsOf=rows=>new Set(rows.map(r=>r.slot)).size;
+  for(const [key,rows] of groups)
+   add('set.'+key,rows[0].group,slotsOf(rows.filter(has)),slotsOf(rows),rows[0].job?5:2);
+  return result;
+ }
+ function claimReward(a,slot,id){
+  if(a!==p||!eligible(a)||!Number.isInteger(slot)||slot<0||activeCharacterSlot!==slot||
+     !started||window.leafLoading||menuOpen!=='inventory'||inventoryTab!=='도감'||
+     !a.gear||!StoryLedger.session(a,slot))return 0;
+  const reward=rewards(a).find(r=>r.id===id&&r.ready),balance=a.gear.forgeShards??0;
+  if(!reward||!Number.isSafeInteger(balance)||balance<0||!Number.isSafeInteger(balance+reward.amount))return 0;
+  a.gear.claimed[id]=true;
+  a.gear.forgeShards=balance+reward.amount;
+  save();hud();return reward.amount;
+ }
+ function source(a,item,codex=false){
   const drop=window.LeafFirstJobDrops.get(item);
   if(!drop)return '';
   const local=drop.sources.filter(r=>r.job===a?.job);
+  if(codex)return (local.length?local:drop.sources).map(r=>r.jobName+' · '+r.mapName+' · '+r.monsterName).join(' / ');
   return (local.length?local:drop.sources).map(r=>r.jobName+' · '+r.mapName+' (Lv.'+r.min+'~'+r.max+') · '+
    (r.kind==='boss'?'보스 ':'')+r.monsterName+' '+r.chanceText).join(' / ')+
    (drop.sources[0]?.kind==='boss'?' · 미등록 장비가 나오지 않으면 첫 처치 시 1종 확정, 재도전 시 25% 추가 추첨':'');
@@ -323,5 +363,5 @@ window.LeafFirstJob=(()=>{
    facts:[['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text],...comparison(a,row,remove)],
    source:source(a,item),meta:remove?'해제 예상 · 1차 장비 보너스 기준':!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중 · 1차 장비 보너스 비교 (무기 계열 고유 수치 제외)'};
  }
- return Object.freeze({preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

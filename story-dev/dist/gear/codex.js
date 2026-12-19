@@ -55,7 +55,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
   const left=el('section','lc-shelf'),filters=el('div','lc-filters'),grid=el('div','ll-grid ll-book');
   const side=el('section','ll-item');
   const live=()=>current()&&root.contains(box);
-  const active=()=>live()&&view.catalogMode!=='design';
+  const active=()=>live()&&view.catalogMode==='known';
   const registered=i=>book.has(ids[i]);
   const categories=[
    ['전체',ids.length,()=>true],
@@ -64,7 +64,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
   ];
   if(!categories[view.filter][1])view.filter=0;
   function detail(i){
-   const data=info.gear(player,slot,i),owned=bag.filter(row=>row.i===i);
+   const data=info.gear(player,slot,i,undefined,false,true),owned=bag.filter(row=>row.i===i);
    const id=ids[i];
    const waiting=!registered(i)&&player.gear?.version===1&&Array.isArray(player.gear.inventory)&&
     player.gear.inventory.some(row=>row?.pending&&row.itemId===id);
@@ -124,7 +124,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
      if(!registered(i))cell.classList.add('ll-locked');
      cell.append(glyph(i),el('small','',items[i].label));
      grid.append(cell);
-     info.attach(cell,()=>active()&&grid.contains(cell),()=>({...info.gear(player,slot,i),help:'도감 · 기본 품목 기준'}));
+     info.attach(cell,()=>active()&&grid.contains(cell),()=>({...info.gear(player,slot,i,undefined,false,true),help:'도감 · 기본 품목 기준'}));
     }
    }
    detail(view.index);
@@ -146,6 +146,13 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
   const knownTab=btn('수집 도감 '+ids.length+'종',()=>switchMode('known'),'ll-button lc-library-tab');
   const designTab=btn('1차 직업 장비 125종',()=>switchMode('design'),'ll-button lc-library-tab');
   tabs.append(knownTab,designTab);
+  const api=window.LeafFirstJob;
+  const rewardTab=btn('수집 보상',()=>switchMode('rewards'),'ll-button lc-library-tab');
+  function badge(){
+   const n=api.rewards(player).filter(r=>r.ready).length;
+   rewardTab.textContent='수집 보상'+(n?' ('+n+')':'');
+  }
+  if(api?.rewards&&api.eligible(player)){badge();tabs.append(rewardTab)}
   const content=el('div','lc-library-content');
   box.append(progress(book.size),tabs,content);root.replaceChildren(box);
   root.onscroll=info.hide;
@@ -154,7 +161,32 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
    info.hide();view.catalogMode=mode;
    pressed(knownTab,mode==='known');pressed(designTab,mode==='design');
    if(mode==='known'){content.replaceChildren(layout);list()}
+   else if(mode==='rewards')showRewards();
    else showDesign();
+   pressed(rewardTab,mode==='rewards');
+  }
+  function showRewards(message=''){
+   const panel=el('section','ll-book lc-rewards'),summary=el('strong','lc-prize-heading');
+   const entries=api.rewards(player);
+   if(!entries.length)return switchMode('known');
+   summary.textContent='공용 + 내 직업  '+entries[3].n+' / '+entries[3].total+'종　·　강화석 '+(player.gear?.forgeShards??0)+'개';
+   const result=el('div','lc-prize-msg',message||'보상은 캐릭터마다 한 번씩 받아요. 판매하거나 분해해도 등록 기록은 남아요.');
+   result.setAttribute('role','status');panel.append(summary,result);
+   for(const [i,r] of entries.entries()){
+    if(i===0||i===4||i===8)panel.append(el('strong','lc-prize-section',i===0?'등록 수':i===4?'등급별 수집':'세트별 수집 · 같은 부위는 한 번만 계산'));
+    const row=el('div','lc-prize'),label=el('span','',r.name);
+    const take=btn(r.claimed?'수령 완료':r.ready?'받기':'수집 중',()=>{
+     if(!live()||view.catalogMode!=='rewards'||!content.contains(panel)||take.disabled)return;
+     take.disabled=true;
+     const amount=api.claimReward(player,slot,r.id);
+     badge();showRewards(amount?r.name+' · 강화석 '+amount+'개 획득':'수령 조건을 다시 확인하세요.');
+    },'ll-button');
+    take.disabled=!r.ready;take.setAttribute('aria-label',r.name+' '+take.textContent);
+    row.dataset.state=r.claimed?'taken':r.ready?'ready':'waiting';
+    row.append(label,el('span','',Math.min(r.n,r.total)+' / '+r.total),el('strong','','강화석 '+r.amount+'개'),take);
+    panel.append(row);
+   }
+   content.replaceChildren(panel);
   }
   function showDesign(){
    view.design??={job:'all',group:'all',part:'all',query:'',page:0,selected:null};
@@ -206,8 +238,10 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
     search.oninput=()=>{if(valid()){filter.query=search.value;filter.page=0;render()}};
     fields.append(search,group,part);controls.append(classTabs,fields,selectionTitle);
     function annotate(data,row){
-     if(!liveGear)return;
-     data.source=liveGear.source(player,row);
+     data.facts=data.facts.filter(([key])=>!['강화','강화 후 옵션','랜덤 옵션','드롭 구간','드롭 확률'].includes(key));
+     data.detail='';
+     if(!liveGear){data.source='';return}
+     data.source=liveGear.source(player,row,true);
      data.meta='도감은 기본 수치와 현재 착용한 세트 효과를 표시합니다.';
      data.facts=data.facts.filter(([key])=>key!=='세트 효과');
      data.facts.push(...liveGear.setFacts(player,row));
@@ -294,6 +328,6 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
     render();
    }).catch(()=>{if(valid())display.replaceChildren(el('p','lc-design-message','장비 자료를 불러오지 못했어요. 탭을 다시 열어 주세요.'))});
   }
-  switchMode(view.catalogMode==='design'?'design':'known');
+  switchMode(view.catalogMode==='rewards'&&tabs.contains(rewardTab)?'rewards':view.catalogMode==='design'?'design':'known');
  };
 };
