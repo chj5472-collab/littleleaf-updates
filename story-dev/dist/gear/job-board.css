@@ -77,3 +77,6 @@
 .ljb-threshold b{display:inline-block;margin-left:3px;padding:1px 4px;border-radius:4px}
 .ljb-threshold .ljb-on{background:#19563f;color:#f3ffda}
 .ljb-threshold .ljb-off{background:#e6d4ad;color:#615038}
+
+#game #menuBackdrop .ljb-header{flex-wrap:wrap}
+#game #menuBackdrop .ljb-modes{max-width:100%;flex-wrap:wrap}

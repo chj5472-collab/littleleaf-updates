@@ -50,7 +50,7 @@
    return next;
   }
   return Object.freeze({
-   mode(){check();return mode},setMode(next){check();mode=next==='fit'?'fit':'actual';return mode},
+   mode(){check();return mode},setMode(next){check();mode=['fit','style'].includes(next)?next:'actual';return mode},
    selection(){check();return {...worn}},reset(){check();worn={}},
    select(slot,item){
     const c=check();
@@ -87,7 +87,7 @@
  function reset(){cleanup();packCache=null;state=null;contextNow=()=>null}
  function render({hero,details,context,character,weaponItems,uniform,icon,changeNative,portrait,refresh,weaponInfo,armorInfo,compare,nativeDetail,detailPanel,el,btn}){
   contextNow=context;state??=makeState();
-  const here=context(),mode=state.mode(),fitting=mode==='fit',selection=state.selection(),owner={...here};
+  const here=context(),mode=state.mode(),styling=mode==='style',fitting=mode==='fit',selection=state.selection(),owner={...here};
   // Rendering is tied to this fresh DOM and active actor. Never let an old dialog write a different save slot.
   const alive=()=>hero.isConnected&&same(owner,context())&&details.contains(hero);
   cleanup();
@@ -95,7 +95,7 @@
   const head=el('div','ljb-header'),title=el('div','ljb-ident');
   title.append(el('strong','',character.name),el('small','','Lv. '+character.level+' · '+character.jobName));
   const modes=el('div','ljb-modes');
-  for(const [id,name] of [['actual','실제 장비'],['fit','외형 시험']]){
+  for(const [id,name] of [['actual','실제 장비'],['fit','외형 시험'],...(root.LeafFirstJob?.style?[['style','외형 변경']]:[])]){
    const b=btn(name,()=>{if(!alive())return;state.setMode(id);refresh()},'ljb-mode');
    b.setAttribute('aria-pressed',String(mode===id));modes.append(b);
   }
@@ -106,15 +106,17 @@
   const slotNodes=new Map();
   const currentKit=here.kit??'unarmed';
   const live=root.LeafFirstJob,owned=live?.load(here.actor).items||{};
+  const shown=live?.load(here.actor).visible||owned;
+  const saved=here.actor.gear?.firstStyle||{};
   const actual=slot=>owned[slot]||nativeSlot(slot);
   const nativeSlot=slot=>slot==='weapon'&&here.kit&&weaponItems[here.kit]?{id:here.kit,name:weaponItems[here.kit].name}:slot==='shirt'&&here.armor&&uniform?{id:'uniform',name:uniform}:null;
   function paintSlot(slot,node){
-   const item=fitting?selection[slot]:actual(slot),label=slots.find(([k])=>k===slot)[1];
+   const item=fitting?selection[slot]:styling?shown[slot]||actual(slot):actual(slot),label=slots.find(([k])=>k===slot)[1];
    node.replaceChildren(el('small','ljb-label',label));
    if(item){
     const pic=!fitting&&item.slot?live.icon(item):fitting?item.slot==='weapon'?artIcon(item):armor?artIcon(item,armor):null:icon(slot==='weapon'?item.id:'armor-'+here.job);
     if(pic)node.append(pic);
-    node.append(el('span','ljb-item-name',item.name));
+    node.append(el('span','ljb-item-name',(styling&&saved[slot]===item.id?'✦ ':'')+item.name));
    }else{
     node.append(el('span','ljb-empty-mark',fitting||live||slot==='weapon'||slot==='shirt'?'+':'—'));
     node.append(el('span','ljb-item-name',fitting?'선택 안 함':live||slot==='weapon'||slot==='shirt'?'미착용':'미연동'));
@@ -130,7 +132,14 @@
    paintSlot(slot,b);slotNodes.set(slot,b);stage.append(b);
   }
   const foot=el('div','ljb-foot');
-  if(fitting){
+  if(styling){
+   const reset=btn('전체 원복',()=>{
+    if(alive()&&live.style(here.actor,here.slot,null,null))refresh();
+   },'ljb-reset');
+   reset.disabled=!Object.keys(saved).length;
+   foot.append(el('span','','✦ 변경한 외형 · 능력치 유지'),reset);
+   status.textContent='착용 부위를 선택하세요. 도감에 등록된 외형을 무료로 적용합니다.';
+  }else if(fitting){
    const resetButton=btn('외형 초기화',()=>{if(alive()){state.reset();refresh()}},'ljb-reset');
    foot.append(el('span','','시험 외형 · 저장 및 능력치에 반영하지 않음'),resetButton);
    status.textContent='장비 칸을 눌러 외형을 골라 보세요.';
@@ -157,9 +166,9 @@
    return ready??=(armorAPI().then(async api=>{await api.prepare(here.job);armor=api;if(alive())for(const [slot,b] of slotNodes)paintSlot(slot,b);return api}).catch(e=>{ready=null;throw e}));
   }
   async function drawFit(){
-   if(!fitting)return;
+   if(!fitting&&!styling)return;
    const request=++ticket,control=controller=new AbortController(),signal=control.signal;
-   const selected=state.selection(),kit=selected.weapon?.kit??currentKit;
+   const selected=styling?shown:state.selection(),kit=selected.weapon?.kit??currentKit;
    try{
     status.textContent='착용 외형을 준비하고 있어요.';
     const profile=profiles()[here.job];
@@ -197,11 +206,11 @@
      root.LeafJobLayers.draw(g,{sheet,k:0,x:130,y:230,unit,layers:{body:layer}});
      center.replaceChildren(cv);
      if(piece)piece.image.width=0;
-     status.textContent='외형 시험 · 실제 장착과 능력치는 바뀌지 않아요.';
+     status.textContent=styling?'도감 등록 외형만 적용 가능 · 무기는 같은 계열만 가능':'외형 시험 · 실제 장착과 능력치는 바뀌지 않아요.';
     }finally{image.close()}
    }catch(e){if(!signal.aborted&&request===ticket&&alive())status.textContent='외형 미리보기를 불러오지 못했어요. 실제 장비는 유지됩니다.'}
   }
-  if(fitting)drawFit();
+  if(fitting||styling)drawFit();
   else{
    // Native front images can finish decoding just after opening the character window.
    for(const delay of [250,800,1600])setTimeout(()=>{if(alive()&&state.mode()==='actual')center.replaceChildren(portrait())},delay);
@@ -214,9 +223,14 @@
    let closed=false,selected=null;
    const valid=()=>!closed&&dialog.open&&dialog.isConnected&&alive()&&state.mode()===mode&&context().kit===here.kit&&context().armor===here.armor;
    function close(){if(closed)return;closed=true;dialog.close();dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true})}
-   const exit=btn('닫기',close,'ljb-cancel');toolbar.append(el('strong','',label+(fitting?' 외형 선택':' 장비 선택')),exit);
+   const exit=btn('닫기',close,'ljb-cancel');toolbar.append(el('strong','',label+(fitting||styling?' 외형 선택':' 장비 선택')),exit);
    const actions=el('div','ljb-actions'),confirm=btn(fitting?'입어보기':'착용',()=>{
     if(!valid()||selected===null)return;
+    if(styling){
+     if(live.style(here.actor,here.slot,slot,selected.skin)){close();refresh()}
+     else msg.textContent='현재 장비와 수집 기록을 다시 확인해 주세요.';
+     return;
+    }
     if(fitting){if(!state.select(slot,selected.item))return;close();refresh()}
     else if(selected.first){
      close();live.equip(here.actor,here.slot,slot,selected.uid);
@@ -228,13 +242,24 @@
    dialog.onclick=e=>{if(e.target===dialog)close()};dialog.showModal();
    function add(option,pic,description,checked=false){
     const b=btn('',()=>{if(!valid())return;selected=option;for(const tile of list.querySelectorAll('.ljb-choice'))tile.setAttribute('aria-pressed',String(tile===b));confirm.disabled=!fitting&&(option.first?checked||option.blocked:!owned[slot]&&(slot==='weapon'?option.value===(here.kit??null):option.value===!!here.armor));confirm.textContent=option.blocked?'레벨 부족':confirm.disabled?'현재 장착':option.remove?(fitting?'외형 해제':'해제'):(fitting?'입어보기':'착용');msg.replaceChildren();msg.scrollTop=0;
+     if(styling){
+      confirm.disabled=checked;confirm.textContent=checked?'적용 중':option.skin?'외형 적용':'원복';
+      msg.textContent=description;return;
+     }
      if(option.detail&&detailPanel)msg.append(detailPanel(option.detail()));
      else if(!fitting&&option.info&&detailPanel)msg.append(detailPanel({...option.info(),title:option.name,detail:description}));
      else{msg.textContent=description;if(!fitting&&option.info&&compare)msg.append(compare(option.info()))}},'ljb-choice');
     b.setAttribute('aria-pressed','false');const text=el('div','ljb-choice-name');text.append(el('strong','',option.name),el('small','',checked?'현재 선택':description));if(pic)b.append(pic);b.append(text);list.append(b);
     if(checked)b.click();
    }
-   if(fitting){
+   if(styling){
+    const base=actual(slot),current=saved[slot];
+    const hint=!base?'먼저 해당 부위 장비를 착용하세요.':slot==='weapon'?'같은 계열로 등록한 무기만 표시해요.':'도감에 등록한 외형만 표시해요.';
+    if(current)add({name:'원래 외형으로',skin:null},null,'저장된 외형을 해제합니다.');
+    const skins=(here.actor.gear?.collection||[]).map(live.get).filter(it=>live.compatible(here.actor,slot,it,owned));
+    for(const it of skins)add({name:it.name,skin:it.id},live.icon(it),'실제 장비 · '+base.name+' / 능력치와 세트 효과 유지',current===it.id);
+    if(!msg.textContent)msg.textContent=hint;
+   }else if(fitting){
     msg.textContent='외형 목록을 불러오는 중…';
     try{
      const api=await ensureArmor();if(!valid())return;

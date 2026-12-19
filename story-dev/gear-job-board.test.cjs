@@ -94,6 +94,19 @@ test('native change and isolated seven-slot fitting dialogs use separate action 
  await new Promise(resolve=>setImmediate(resolve));assert.equal(slot('hat').dataset.filled,'true');assert.equal(slot('weapon').dataset.filled,'true');
  assert.ok(draws>0);assert.equal(JSON.stringify(actor),snapshot);assert.equal(nativeCalls.length,1);
  hero.querySelectorAll('.ljb-mode')[0].click();assert.equal(slot('hat').disabled,true);assert.equal(slot('hat').dataset.filled,'false');assert.equal(slot('weapon').dataset.filled,'true');
+ const skin=weapons.list('warrior').find(w=>w.kit==='dualBlades');
+ actor.gear.collection=[skin.id];
+ sandbox.LeafFirstJob={load:()=>({items:{},visible:{},counts:{}}),get:id=>weapons.get(id),
+  compatible:(a,k,i)=>k==='weapon'&&i.kit===a.equipment.weapon,icon:()=>el('canvas'),
+  style(a,n,k,id){assert.equal(a,actor);assert.equal(n,0);assert.equal(k,'weapon');a.gear.firstStyle=id?{weapon:id}:{};return true}};
+ refresh();hero.querySelectorAll('.ljb-mode')[2].click();
+ const chooseSkin=()=>{
+  slot('weapon').click();const box=details.querySelector('.ljb-dialog');
+  box.querySelector('.ljb-choice').click();box.querySelector('.ljb-confirm').click();
+ };
+ chooseSkin();assert.equal(actor.gear.firstStyle.weapon,skin.id);
+ chooseSkin();assert.deepEqual(actor.gear.firstStyle,{});
+ assert.equal(nativeCalls.length,1);api.reset();
 });
 
 test('all 125 designs expose one balance proposal without mutating catalog rows',()=>{

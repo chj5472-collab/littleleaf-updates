@@ -23,6 +23,8 @@ window.LeafFirstJob=(()=>{
    if(uid&&g.inventory.some(r=>!r.pending&&r.uid===uid&&get(r.itemId)?.slot===part))result[part]=uid;
   }
   g.firstEquipped=result;
+  if(g.firstStyle)g.firstStyle=Object.fromEntries(Object.entries(g.firstStyle).filter(([part,id])=>
+   parts.includes(part)&&get(id)?.slot===part&&g.collection.includes(id)));
  }
  const effects={
   rabbit:{2:{walkPct:2},3:{radius:40}},fairy:{2:{attackPct:2},3:{rest:2}},
@@ -44,10 +46,37 @@ window.LeafFirstJob=(()=>{
   prepared.add(job);
   Promise.all([armor.ready,armor.prepare(job)]).then(()=>{if(typeof p!=='undefined'&&p?.job===job)cache.delete(p)},()=>prepared.delete(job));
  }
+ function compatible(a,part,item,worn){
+  if(!eligible(a)||!item||item.slot!==part||item.job&&item.job!==a.job||
+     !a.gear?.collection?.includes(item.id))return false;
+  if(part==='weapon')return !!item.kit&&item.kit===a.equipment?.weapon;
+  return !!worn[part]||part==='shirt'&&!!a.equipment?.armor;
+ }
+ function style(a,slot,part,id){
+  if(!eligible(a)||a!==p||activeCharacterSlot!==slot||!Number.isInteger(slot)||slot<0||
+     !a.gear||menuOpen!=='character'||!started||window.leafLoading||
+     !StoryLedger.session(a,slot))return false;
+  let next={...a.gear.firstStyle};
+  if(part===null&&id===null){
+   if(!Object.keys(next).length)return false;
+   next={};
+  }else{
+   if(!parts.includes(part))return false;
+   if(id===null){
+    if(!next[part])return false;
+    delete next[part];
+   }else{
+    if(next[part]===id||!compatible(a,part,get(id),load(a).items))return false;
+    next[part]=id;
+   }
+  }
+  a.gear.firstStyle=next;
+  save();return true;
+ }
  function load(a,preview=false){
-  if(!eligible(a)||!a.gear?.firstEquipped)return empty;
+  if(!eligible(a)||!a.gear?.firstEquipped&&!a.gear?.firstStyle)return empty;
   let l=cache.get(a);
-  if(l&&l.gear===a.gear&&l.job===a.job&&l.level===a.level&&l.policy===window.LeafOptions&&l.kit===a.equipment?.weapon&&l.uniform===a.equipment?.armor)return l;
+  if(l&&l.gear===a.gear&&l.style===a.gear.firstStyle&&l.job===a.job&&l.level===a.level&&l.policy===window.LeafOptions&&l.kit===a.equipment?.weapon&&l.uniform===a.equipment?.armor)return l;
   const stats={},counts={},selected={},buffs=l?.gear===a.gear&&l.job===a.job?l.buffs:{};
   const plus=(k,n)=>stats[k]=(stats[k]||0)+n;
   let crit=0;
@@ -77,9 +106,14 @@ window.LeafFirstJob=(()=>{
    for(const [n,bonus] of Object.entries(effects[set]||{}))
     if(count>=+n)for(const [key,v] of Object.entries(bonus))plus(key,v);
   if(preview)return {stats,counts,items:selected};
-  const ids=Object.values(selected).filter(r=>!r.kit).map(r=>r.id);
+  const visible={...selected};
+  for(const part of parts){
+   const skin=get(a.gear.firstStyle?.[part]);
+   if(compatible(a,part,skin,selected))visible[part]=skin;
+  }
+  const ids=Object.values(visible).filter(r=>!r.kit).map(r=>r.id);
   if(ids.length)prepare(a.job);
-  l={policy:window.LeafOptions,gear:a.gear,job:a.job,level:a.level,kit:a.equipment?.weapon,uniform:a.equipment?.armor,items:selected,stats,counts,buffs,
+  l={visible,style:a.gear.firstStyle,policy:window.LeafOptions,gear:a.gear,job:a.job,level:a.level,kit:a.equipment?.weapon,uniform:a.equipment?.armor,items:selected,stats,counts,buffs,
    look:ids.length?armor.outfit(ids,a.job):null};
   cache.set(a,l);return l;
  }
@@ -235,5 +269,5 @@ window.LeafFirstJob=(()=>{
    facts:[['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text],...comparison(a,row,remove)],
    source:source(a,item),meta:remove?'해제 예상 · 1차 장비 보너스 기준':!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중 · 1차 장비 보너스 비교 (무기 계열 고유 수치 제외)'};
  }
- return Object.freeze({price,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

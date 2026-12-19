@@ -235,3 +235,25 @@ test('smith supply tab confirms price, rejects stale clicks, buys one stack and 
  assert.equal(p.coins,50);assert.equal(c.LeafConsumables.snapshot().counts.hp_potion,5);
  find('닫기').onclick();assert.equal(c.Story.paused,false);assert.equal(body.children.length,0);
 });
+
+for(const job of ['warrior','mage','archer','fighter'])test(job+' · wardrobe respects collection, kit, slot and stats after reload',()=>{
+ const c=setup(job),{p,F,L}=c,model=L.session(p,0).model;
+ const pair=c.items.filter(it=>it.job===job&&it.kit);
+ const weapon=pair[0],skin=pair.find(it=>it.kit===weapon.kit&&it!==weapon),wrong=pair.find(it=>it.kit!==weapon.kit);
+ for(const item of [weapon,...c.items.filter(it=>it.set===weapon.set&&!it.kit)]){
+  assert.ok(F.equip(p,0,item.slot,model.receive(item.id).uid));
+ }
+ const before=JSON.stringify([F.load(p).stats,F.load(p).counts,p.gear.firstEquipped,p.equipment,p.coins]);
+ c.menuOpen='character';
+ assert.ok(!F.style(p,0,'weapon',skin.id));
+ model.receive(wrong.id);model.receive(skin.id);model.receive('shared_fairy_hat');
+ assert.ok(!F.style(p,0,'weapon',wrong.id));assert.ok(!F.style(p,1,'weapon',skin.id));
+ assert.ok(F.style(p,0,'weapon',skin.id));assert.ok(F.style(p,0,'hat','shared_fairy_hat'));
+ const b=c.p=JSON.parse(c.saved);L.restore(b);
+ assert.equal(F.load(b).visible.weapon.id,skin.id);assert.equal(F.load(b).look.hat.id,'shared_fairy_hat');
+ assert.equal(JSON.stringify([F.load(b).stats,F.load(b).counts,b.gear.firstEquipped,b.equipment,b.coins]),before);
+ assert.ok(F.equip(b,0,'weapon',F.rows(b,'weapon').find(r=>r.itemId===wrong.id).uid));
+ assert.equal(F.load(b).visible.weapon.id,wrong.id);
+ assert.ok(F.style(b,0,'hat',null));assert.equal(F.load(b).look.hat.id,F.load(b).items.hat.id);
+ assert.ok(F.style(b,0,null,null));assert.equal(Object.keys(b.gear.firstStyle).length,0);
+});

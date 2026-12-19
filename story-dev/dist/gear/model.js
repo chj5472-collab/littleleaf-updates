@@ -97,7 +97,8 @@
       if (pinned) return {version:1,items,equipped,catalog:[...catalog],grants,pendingDrops};
       for (const item of pendingDrops) item.pending=true;
       const restored={version:1,inventory:items.concat(pendingDrops),equipped,collection:[...catalog],claimed:grants};
-      if(data?.firstEquipped){
+      if(data?.firstEquipped||data?.firstStyle){
+        if(data.firstStyle)restored.firstStyle={...data.firstStyle};
         restored.firstEquipped={...data.firstEquipped};
         if(typeof window!=='undefined')window.LeafFirstJob?.restore(restored);
       }

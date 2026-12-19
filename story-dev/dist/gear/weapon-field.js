@@ -7,7 +7,7 @@
   actor:p,slot:typeof activeCharacterSlot==='number'?activeCharacterSlot:null,
   sex:custom.gender,job:p.job,kit:p.equipment?.weapon,secondJob:p.secondJob
  });
- const current=()=>state.current()??window.LeafFirstJob?.load(p).items.weapon??null;
+ const current=()=>state.current()??window.LeafFirstJob?.load(p).visible?.weapon??null;
  let cached=null,revision=0;
  const idle=window.requestIdleCallback?fn=>window.requestIdleCallback(fn,{timeout:160}):fn=>setTimeout(fn,20);
  function hands(image){
