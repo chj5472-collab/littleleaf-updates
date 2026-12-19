@@ -77,8 +77,7 @@ const StoryTrial=(()=>{
   }else if(map.leonX){
    const x=map.leonX;
    StoryActors.sprite('레온',x,p.x<x?-1:1);
-   round(ctx,x-98,GROUND-184,196,34,10,'#142d30f2');
-   text(ctx,'레온 · '+key+' 대화',x,GROUND-161,17,'#ffdf81');
+   Story.npcName?.(ctx,'레온',x,GROUND-154);
   }
  }
  function welcome(){
@@ -445,3 +444,4 @@ const StoryTrial=(()=>{
  function mentorSpeaking(){return sheet.open}
  return {mentorSpeaking,firstLesson:job=>lessons[job]?.slice(),open,active,frame,contact,chapterTalk,firstBoard,firstTalk,drawPaths,interact,welcome}
 })();
+
