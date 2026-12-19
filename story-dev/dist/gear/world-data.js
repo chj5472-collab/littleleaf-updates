@@ -59,7 +59,7 @@ const LeafAtlasData=(()=>{
   return book;
  }
  function area(map,i){
-  if(map.journey)return MAPS.find(m=>m.storyId===map.journey.key).name+' 일대';
+  if(map.journey)return (map.journey.region||MAPS.find(m=>m.storyId===map.journey.key)?.name||map.name)+' 일대';
   if(map.storyId)return '햇살잎 일대';
   if(map.job)return (JOBS[map.job]?.name||'직업')+' 수련길';
   if(map.capitalStage!=null||i===KING_WELCOME||i===GIYU_TRAINING)return '왕도 가는 길';
@@ -138,6 +138,10 @@ const LeafAtlasData=(()=>{
      const [x,y,kind,art,parent]=places[node.place]||fallback;
      if(node.journey){
       const j=node.journey;
+      if(j.secret){
+       if(keys.has(j.parent))road.push([j.parent,node.place]);
+       Object.assign(node,{x:592,y:206,kind:'cave'});return;
+      }
       if(j.i&&keys.has(j.key))road.push([j.key,node.place]);
       const [cx,cy]=[[400,208],[132,115],[400,65],[668,115],[132,310],[400,345],[668,310]][j.i];
       Object.assign(node,{x:cx,y:cy,kind});return;
