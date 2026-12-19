@@ -509,10 +509,34 @@ window.LeafRoads=(()=>{
  // already earned XP for each of its first five kills.
  function introReward(){
   const field=ROUTE_FIELDS[p.job][0];
-  if(p.rewards?.[field])return;
-  const {goal,reward}=MAPS[field],total=xpToNextLevel(10);
-  const done=p.questAccepted?.[field]?Math.min(goal,Math.max(0,p.mapKills?.[field]||0)):0;
-  return {xp:total-done*Math.floor((total-reward)/goal),potions:5};
+  const total=xpToNextLevel(10),paid=!!p.rewards?.[field];
+  if(paid&&(!p.story?.legacyRoadMigration||p.level>=11))return;
+  // Credit existing XP, not legacy kill counts: old builds used different XP per kill.
+  const xp=p.level>=11?0:Math.max(0,total-Math.max(0,Math.min(total,Number(p.xp)||0)));
+  return {xp,potions:paid||p.level>=11?0:5};
+ }
+ // A completed pre-renewal gate is equivalent to a finished first chapter.
+ // Never replay its rewards, reset XP, or invent completion for an unfinished save.
+ function migrateLegacy(){
+  const a=p?.story;
+  if(!a||!routes[p.job]||p.secondJob||p.level<10)return false;
+  const rows=window.LeafWindhaven?.list(true);
+  if(!rows||rows.length!==24)return false;
+  const journal=a.journal?.windhaven,ids=rows.map(q=>q.id);
+  const completed=journal?.index===ids.length&&Array.isArray(journal.history)&&
+   ids.every((id,i)=>journal.history[i]===id);
+  const legacy=a.id==='gate'&&a.status==='done'&&(!a.chapter||!journal);
+  const receipt=a.history?.['windhaven:24'];
+  if(a.chapter&&completed&&receipt)return false;
+  if(!completed&&!legacy&&!receipt)return false;
+  a.chapter=1;a.id='gate';a.status='done';a.count=0;
+  if(!completed){
+   const j=a.journal??={version:1,entries:{},pins:[],muted:[]};
+   j.windhaven={version:1,pace:2,index:ids.length,history:ids,items:{},active:null};
+  }
+  (a.history??={})['windhaven:24']??={xp:0,coins:0,legacy:true};
+  a.legacyRoadMigration=true;
+  return true;
  }
  function firstTown(){
   if(!p?.story?.chapter||p.secondJob||!routes[p.job]||!(p.level>=10))return;
@@ -532,16 +556,23 @@ window.LeafRoads=(()=>{
  function redirect(to){
   const map=MAPS[to];
   if(!legacyField(map)&&!(map?.room&&map.job===p.job))return to;
-  return resumeTown()??to;
+  migrateLegacy();
+  const town=resumeTown();
+  if(town!=null)return town;
+  // Development story characters cannot fall through to the retired job fields.
+  if(legacyField(map)&&routes[p.job]&&!p.secondJob&&p.story)return Story.ids.ridge??to;
+  return to;
  }
  function beginJob(){
+  if(!started||!Number.isInteger(activeCharacterSlot)||activeCharacterSlot<0||window.leafLoading||menuOpen||Story.paused||p.hp<=0||StoryTrial.active())return false;
+  const migrated=migrateLegacy();
   const town=firstTown();
   if(town==null||!started||!Number.isInteger(activeCharacterSlot)||activeCharacterSlot<0||
      window.leafLoading||menuOpen||Story.paused||!(p.hp>0)||StoryTrial.active())return false;
   const key=routes[p.job][0],field=ROUTE_FIELDS[p.job][0],s=p.story[key];
   const mentor=p.map===ROUTES[p.job]&&current()?.room&&current().job===p.job;
   const legacy=legacyField(current());
-  if(!mentor&&!legacy&&p.map!==Story.ids.ridge&&p.map!==town)return false;
+  if(!mentor&&!legacy&&p.map!==Story.ids.ridge&&p.map!==town&&!migrated)return false;
   const id='windhaven:24';
   if(!p.story.history?.[id]){
    if(!window.LeafChapter?.on()||LeafChapter.current()?.id!==id)return false;
@@ -550,12 +581,13 @@ window.LeafRoads=(()=>{
   }
   if(p.story.status!=='done'||!p.story.history?.[id])return false;
   let paid=false;
-  if(s?.index===1&&!p.rewards[field]){
+  if(s?.index===1&&(!p.rewards[field]||p.story.legacyRoadMigration&&p.level===10)){
    if(!books.get(key).api.log()[0]?.claimed)return false;
    const remaining=introReward();
    p.rewards[field]=true;
    p.potions=(p.potions||0)+remaining.potions;
-   gainXP(remaining.xp);paid=true;
+   if(remaining.xp)gainXP(remaining.xp);
+   paid=true;
   }
   if(p.map===town){
    if(paid){save();hud()}
@@ -608,8 +640,21 @@ window.LeafRoads=(()=>{
   return out;
  }
  function portal(){
-  if(!current().journey&&!entry())return false;
   if(Story.paused||window.leafLoading||menuOpen||p.hp<=0)return false;
+  const map=current();
+  // The actual right portal, not just the confirmation dialogue, owns the transfer.
+  if(routes[p.job]&&!p.secondJob&&map?.room&&map.job===p.job&&p.map===ROUTES[p.job]&&
+     close(map.width-154,156)){
+   if(beginJob())return true;
+   if(p.story?.chapter||p.story?.id==='gate'&&p.story.status==='done'){
+    msg('레온의 전직 보고를 마치고 직업 마을로 이동하세요.');return true;
+   }
+  }
+  if(legacyField(map)&&routes[p.job]&&!p.secondJob&&p.story&&ground()){
+   if(beginJob())return true;
+   if(Story.ids.ridge!=null){loadMap(Story.ids.ridge);save();hud();return true}
+  }
+  if(!map?.journey&&!entry())return false;
   const door=gates().filter(d=>close(d.x,103)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
   if(!door)return false;
   loadMap(door.to);save();hud();msg(MAPS[door.to].name);return true;
@@ -963,7 +1008,8 @@ window.LeafRoads=(()=>{
   const to=index(j.key),town=MAPS[to];
   if(town?.spring&&!town.closed&&!town.returnBlocked)return to;
  }
- function restore(){
+ function restore(migrated=false){
+  if(migrated&&!current()?.journey){p.map=resumeTown()??p.map;return}
   const saved=ids.get(p.story?.place);
   if(saved!=null&&MAPS[saved].journey.job===p.job&&!p.secondJob)p.map=saved;
   if(p.map===Story.ids.ridge)p.map=resumeTown()??p.map;
@@ -1918,7 +1964,7 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({resumeTown,gatherNodes,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({resumeTown,migrateLegacy,gatherNodes,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();
 
 
