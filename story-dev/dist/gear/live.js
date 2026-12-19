@@ -374,6 +374,11 @@ window.LeafGearUI=(()=>{
    }
    return cell;
   }
+  function markUpgrade(cell,trends){
+   if(cell.getAttribute('aria-disabled')==='true'||!trends.includes('gain')||trends.includes('loss'))return;
+   const arrow=el('span','lb-up','▲');arrow.setAttribute('aria-hidden','true');cell.append(arrow);
+   cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · 능력치 상승');
+  }
   let managed;
   if(tab==='소비'&&window.LeafSupplyUI){
    window.LeafSupplyUI.renderBag({add,grid,list,record,hide:hideTip});
@@ -399,28 +404,42 @@ window.LeafGearUI=(()=>{
    const jobPlan=window.LeafJobLayers?.firstJob;
    const armorPlan=jobPlan?.(p,null),first=window.LeafFirstJob;
    if(first?.eligible(p)){
-    for(const row of first.rows(p)){
+    const owned=first.rows(p),catalog=owned.map(r=>first.get(r.itemId));
+    const bag=owned.map((r,i)=>({i,itemId:r.itemId,uid:r.uid,level:r.enhance,worn:first.equipped(p,r),
+     grade:first.plan(catalog[i]).rank,part:Object.keys(window.LeafFirstJobGearData.slots).indexOf(catalog[i].slot),
+     option:window.LeafOptions.describe(r.options)}));
+    const gear=p.gear,active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&grid.isConnected;
+    if(bag.length)managed=organizer.controls({view:organizer.sync(p,record.slot),bag,capacity,items:catalog,el,btn,pressed,list,active,
+     searchable:true,refresh(reset){if(reset)grid.scrollTop=0;refreshInventory()}});
+    for(const entry of managed?.rows||[]){
+     const row=owned[entry.i];
      const item=first.get(row.itemId),worn=first.equipped(p,row);
      const toggle=()=>first.equip(record.player,record.slot,item.slot,worn?null:row.uid);
-     const cell=add(first.icon(item),item.name,worn,first.usable(p,item)?toggle:null,null,'',()=>first.detail(p,row));
+     const cell=add(first.icon(item),item.name,worn,first.usable(p,item)?toggle:null,null,'',()=>first.detail(p,row),()=>{if(active())managed.choose(entry)});
+     const badges=managed.decorate(cell,entry);
+     if(badges)cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · '+badges);
+     if(!first.usable(p,item))cell.append(el('span','lb-level','Lv.'+first.plan(item).level));
+     else if(!worn)markUpgrade(cell,first.comparison(p,row).map(f=>f[2]));
      if(row.enhance)cell.append(el('span','ll-quantity','+'+row.enhance));
     }
    }
-   for(const [id,item] of Object.entries(currentWeapons())){
-    const plan=jobPlan?.(p,id);
-    const worn=p.equipment?.weapon===id&&!p.gear?.firstEquipped?.weapon;
-    add(gearIcon(id),item.name+' · '+gearStats(item),worn,()=>changeEquipment('weapon',worn?null:id),
+   if(!managed?.filtering){
+    for(const [id,item] of Object.entries(currentWeapons())){
+     const plan=jobPlan?.(p,id);
+     const worn=p.equipment?.weapon===id&&!p.gear?.firstEquipped?.weapon;
+     add(gearIcon(id),item.name+' · '+gearStats(item),worn,()=>changeEquipment('weapon',worn?null:id),
+      null,'',()=>{
+       const data=info.job(item,currentWeapons()[p.equipment?.weapon],worn,false,currentJobName());
+       return plan?{...data,tag:plan.weaponTag}:data;
+      });
+    }
+    const armor=currentArmor();
+    if(armor)add(gearIcon('armor-'+p.job),armor+' · 방어력 +2',!!p.equipment?.armor,()=>changeEquipment('armor',!p.equipment?.armor),
      null,'',()=>{
-      const data=info.job(item,currentWeapons()[p.equipment?.weapon],worn,false,currentJobName());
-      return plan?{...data,tag:plan.weaponTag}:data;
+      const data=info.job({name:armor,def:2},p.equipment?.armor?{name:armor,def:2}:null,!!p.equipment?.armor,true,currentJobName());
+      return armorPlan?{...data,tag:armorPlan.armorTag}:data;
      });
    }
-   const armor=currentArmor();
-   if(armor)add(gearIcon('armor-'+p.job),armor+' · 방어력 +2',!!p.equipment?.armor,()=>changeEquipment('armor',!p.equipment?.armor),
-    null,'',()=>{
-     const data=info.job({name:armor,def:2},p.equipment?.armor?{name:armor,def:2}:null,!!p.equipment?.armor,true,currentJobName());
-     return armorPlan?{...data,tag:armorPlan.armorTag}:data;
-    });
   }else{
    const a=p.story;
    if(a?.id==='farm'&&a.status==='active'&&a.hoeIssued){
@@ -460,6 +479,7 @@ window.LeafGearUI=(()=>{
      return data;
     },()=>{if(active())managed.choose(row)});
     const badges=managed.decorate(cell,row);
+    if(!worn&&use)markUpgrade(cell,info.gear(p,record.slot,i,uid).changes.map(c=>c.trend==='up'?'gain':'loss'));
     if(badges)cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · '+badges);
     if((training()&&a.knifeUid===uid)||pair?.includes(uid))cell.classList.add('ll-objective');
    }
@@ -803,18 +823,41 @@ window.LeafGearUI=(()=>{
   if(typeof Windhaven!=='undefined'&&Windhaven.greet(available(),()=>openShop()))return;
   if(!openShop())return talk(...args)
  };
+ let progress=null;
+ function progressNotices(){
+  const gear=p.gear,api=window.LeafFirstJob;
+  if(!Array.isArray(gear?.collection)||!Array.isArray(gear.inventory)){progress=null;return}
+  const n=gear.collection.length,len=gear.inventory.length;
+  const prev=progress;
+  if(prev?.gear===gear&&prev.slot===activeCharacterSlot&&prev.job===p.job&&prev.n===n&&prev.len===len)return;
+  const size=api?.eligible(p)?api.rows(p).length:gear.inventory.filter(r=>!r.pending).length;
+  progress={gear,n,len,size,slot:activeCharacterSlot,job:p.job};
+  if(prev?.gear!==gear||prev.slot!==activeCharacterSlot||prev.job!==p.job)return;
+  const notify=t=>window.LeafHuntLog?.push(t);
+  if(size>prev.size&&(size===capacity||prev.size<capacity-5&&size>=capacity-5))
+   notify(size===capacity?'장비 가방 가득 참 · 다음 장비는 수령 대기':'장비 가방 · '+(capacity-size)+'칸 남음');
+  if(n<=prev.n||!api?.eligible(p))return;
+  const fresh=api.unlocked(p,prev.n);
+  if(!fresh.length)return;
+  const sets=fresh.filter(r=>r.id.startsWith('codex.first.set.'));
+  if(sets.length)notify('세트 수집 완료 · '+sets.map(r=>r.name).join(', '));
+  notify('장비 도감 · 수집 보상 '+fresh.length+'건 수령 가능');
+ }
+ function trackBag(){
+  if(started&&Number.isInteger(activeCharacterSlot)){organizer.start(p,activeCharacterSlot);progressNotices()}
+ }
  function near(){
   // An open workshop cannot survive the NPC leaving, a scene change or a slot switch.
   if(['forge','options'].includes(store?.desk)&&(!same(store)||p.job||Story.shopAt()?.target!==store.target))closeShop();
   // The first field frame baselines existing items before the next pickup.
-  if(started&&!p.job&&Number.isInteger(activeCharacterSlot))organizer.start(p,activeCharacterSlot);
+  trackBag();
   const s=available();
   if(prompt.hidden===!!s)prompt.hidden=!s;
   if(!s)return;
   const title=(keyName(bindings.talk)||'대화')+'　'+s.name+(s.target==='windhaven_smith'?' · 장비 강화 / 옵션':'');
   if(prompt.textContent!==title)prompt.textContent=title;
  }
- return Object.freeze({near,openShop,rewardItem(id){
+ return Object.freeze({near,trackBag,openShop,rewardItem(id){
   const i=ids.indexOf(id);return i<0?null:{name:items[i].name,icon:glyph(i)};
  },teachTrade,bind,cancel,refresh:report});
 })();

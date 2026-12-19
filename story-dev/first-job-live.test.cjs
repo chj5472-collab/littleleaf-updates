@@ -391,3 +391,25 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' · permanent c
   assert.ok(source.includes(c.LeafFirstJobDrops.get(it).sources.find(r=>r.job===job).monsterName));
  }
 });
+for(const job of ['warrior','mage','archer','fighter']){
+ test(job+' · bulk salvage requires a current, unique, unprotected selection and is atomic',()=>{
+  const c=setup(job),{p,L,F}=c,m=L.session(p,0).model;
+  const first=m.receive('shared_rabbit_hat'),other=m.receive(first.itemId);
+  c.menuOpen=null;
+  const v=c.LeafFirstWorkshop.visit(330);
+  assert.equal(v.batchQuote([first,first]),null);
+  let t=v.batchQuote([first,other]);assert.equal(t.count,4);
+  assert.ok(!v.dismantle(t));assert.ok(!v.dismantle(t,true));
+  t=v.batchQuote([first,other]);other.enhance=1;
+  assert.ok(!v.dismantle(t,true));assert.equal(v.batchQuote([other]),null);
+  other.enhance=0;t=v.batchQuote([first,other]);
+  c.LeafBag={protectedItem:(a,s,r)=>r===other};
+  assert.ok(!v.dismantle(t,true));assert.equal(F.rows(p).length,2);
+  c.LeafBag=null;t=v.batchQuote([first,other]);p.x=450;
+  assert.ok(!v.dismantle(t,true));p.x=330;
+  t=v.batchQuote([first,other]);assert.ok(v.dismantle(t,true));assert.ok(!v.dismantle(t,true));
+  assert.equal(p.gear.forgeShards,4);assert.equal(p.coins,100);
+  assert.equal(JSON.parse(c.saved).gear.inventory.length,0);
+  assert.ok(p.gear.collection.includes(first.itemId));
+ });
+}

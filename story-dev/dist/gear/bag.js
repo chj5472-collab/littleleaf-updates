@@ -27,7 +27,7 @@ window.LeafBag=(()=>{
    saved=JSON.parse(window.localStorage.getItem(storageKey(slot))||'null');
   }catch{local=false}
   const marks=name=>new Set(Array.isArray(saved?.[name])?saved[name].filter(x=>typeof x==='string'):[]);
-  const sorts=new Set(['acquired','name','part','grade','level','option']);
+  const sorts=new Set(['acquired','name','part','grade','level','option','auto']);
   const view={...defaults,slot,local,seen:marks('seen'),stars:marks('stars'),locks:marks('locks'),
    sort:sorts.has(saved?.sort)?saved.sort:'acquired'};
   views.set(player,view);
@@ -42,7 +42,7 @@ window.LeafBag=(()=>{
  function owned(player){
   const gear=player.gear;
   return gear?.version===1&&Array.isArray(gear.inventory)?
-   gear.inventory.filter(r=>r&&!r.pending&&typeof r.uid==='string'&&ids.includes(r.itemId)):[];
+   gear.inventory.filter(r=>r&&!r.pending&&typeof r.uid==='string'&&(ids.includes(r.itemId)||window.LeafFirstJob?.get(r.itemId))):[];
  }
  function sync(player,slot){
   const view=start(player,slot);
@@ -60,7 +60,7 @@ window.LeafBag=(()=>{
   return view.stars.has(k)||view.locks.has(k);
  }
  function marksFor(view,row){
-  const k=key({itemId:ids[row.i],uid:row.uid});
+  const k=key({itemId:row.itemId??ids[row.i],uid:row.uid});
   return {k,star:view.stars.has(k),lock:view.locks.has(k),fresh:!view.seen.has(k)};
  }
  function arrange(view,bag,objective,items){
@@ -69,11 +69,14 @@ window.LeafBag=(()=>{
    (r.uid===objective||view.filter==='all'||r[view.filter])&&
    (!query||r.uid===objective||items?.[r.i]?.name?.toLocaleLowerCase('ko').includes(query)));
   const name=r=>items?.[r.i]?.name||'';
+  const gradeOf=r=>r.grade??Math.floor(r.i/7)+1,partOf=r=>r.part??r.i%7;
   const compare={
+   auto:(a,b)=>Number(b.worn)-Number(a.worn)||Number(b.star)-Number(a.star)||gradeOf(b)-gradeOf(a)||
+    partOf(a)-partOf(b)||(b.level||0)-(a.level||0)||name(a).localeCompare(name(b),'ko')||a.index-b.index,
    acquired:(a,b)=>a.index-b.index,
    name:(a,b)=>name(a).localeCompare(name(b),'ko')||a.index-b.index,
-   part:(a,b)=>a.i%7-b.i%7||name(a).localeCompare(name(b),'ko')||a.index-b.index,
-   grade:(a,b)=>Math.floor(b.i/7)-Math.floor(a.i/7)||name(a).localeCompare(name(b),'ko')||a.index-b.index,
+   part:(a,b)=>partOf(a)-partOf(b)||name(a).localeCompare(name(b),'ko')||a.index-b.index,
+   grade:(a,b)=>gradeOf(b)-gradeOf(a)||name(a).localeCompare(name(b),'ko')||a.index-b.index,
    level:(a,b)=>(b.level??0)-(a.level??0)||name(a).localeCompare(name(b),'ko')||a.index-b.index,
    option:(a,b)=>(b.option?.rank??0)-(a.option?.rank??0)||name(a).localeCompare(name(b),'ko')||a.index-b.index
   };
@@ -99,7 +102,7 @@ window.LeafBag=(()=>{
   }
   const find=el('div','lb-find'),search=el('input','lb-search'),sort=el('select','lb-sort');
   search.type='search';search.value=view.query;search.placeholder='장비 이름 검색';search.setAttribute('aria-label','장비 이름 검색');
-  for(const [value,label] of [['acquired','획득순'],['name','이름순'],['part','부위순'],['grade','등급순'],['level','강화순'],['option','옵션순']]){
+  for(const [value,label] of [['auto','자동 정렬'],['acquired','획득순'],['name','이름순'],['part','부위순'],['grade','등급순'],['level','강화순'],['option','옵션순']]){
    const option=el('option','',label);option.value=value;sort.append(option);
   }
   sort.value=view.sort;sort.setAttribute('aria-label','장비 정렬');
@@ -108,6 +111,11 @@ window.LeafBag=(()=>{
   sort.onchange=()=>{if(active()){view.sort=sort.value;view.selected=null;persist(view);refresh(true)}};
   find.append(search,sort);
   const summary=el('div','lb-count');
+  const left=capacity-bag.length;
+  if(left<=5){
+   summary.classList.add('lb-low');
+   quick.querySelector('button').textContent='전체 · '+(left<=0?'가득 참':left+'칸 남음');
+  }
   summary.append(el('span','',filtered?'표시 '+rows.length+'개':'우클릭 · 장비 관리'),
    el('strong','','가방 '+bag.length+' / '+capacity));
   const edit=el('div','lb-edit'),name=el('strong','lb-selected'),option=el('div','lo-selected');
@@ -158,7 +166,7 @@ window.LeafBag=(()=>{
    option.hidden=!o?.rank;
    option.dataset.rank=String(o?.rank??0);
    option.textContent=o?.rank?o.label+' 옵션 · '+o.text+(o.protected?' · 자동 판매 보호':''):'';
-   const duplicate=bag.some(x=>x.i===row.i&&x.uid!==row.uid);
+   const duplicate=bag.some(x=>(x.itemId??x.i)===(row.itemId??row.i)&&x.uid!==row.uid);
    name.textContent=(duplicate?(row.index+1)+'번 · ':'')+items[row.i].name+(row.level?' +'+row.level:'');
    favorite.textContent=row.star?'★ 해제':'☆ 즐겨찾기';
    lock.textContent=row.lock?'잠금 해제':'판매 잠금';
@@ -179,7 +187,8 @@ window.LeafBag=(()=>{
     keydown?.(e);
    };
    tiles.set(row.uid,cell);cell.dataset.selected=String(current===row);
-   const badges=[],icon=cell.querySelector('.ll-icon');
+   const badges=[],icon=cell.querySelector('.ll-icon')||cell;
+   cell.dataset.quality=String(row.grade??Math.floor(row.i/7)+1);
    if(row.star){icon.append(el('span','lb-fav','★'));badges.push('즐겨찾기')}
    if(row.lock){icon.append(el('i','lb-padlock'));badges.push('판매 잠금')}
    if(row.fresh){
@@ -197,7 +206,7 @@ window.LeafBag=(()=>{
    }
    return badges.join(' · ');
   }
-  return {rows,filtered,choose,decorate};
+  return {rows,filtered,filtering:filtered||!!(searchable&&view.query.trim()),choose,decorate};
  }
 
  // Reuse only the bound counter's existing prices and character transactions.

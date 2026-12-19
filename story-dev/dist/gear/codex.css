@@ -192,3 +192,5 @@
  #inventoryDetails .lc-library-tab{white-space:normal;font-size:11px;padding:4px}
  .lc-prize{grid-template-columns:1fr auto;gap:3px}
 }
+#inventoryDetails .lc-set-members .lc-set-member[data-worn=true]{background:#205845;color:#fff3bf;border-color:#83d9a1}
+#inventoryDetails .lc-set-member[data-worn=true][aria-pressed=true]{outline:2px solid #d8931f}

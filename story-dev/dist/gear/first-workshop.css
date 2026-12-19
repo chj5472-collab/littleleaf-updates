@@ -27,3 +27,14 @@
  .lfw header{flex-wrap:wrap;gap:5px;font-size:12px}
  .lfw header button,.lfw-actions button{padding:6px;font-size:12px}
 }
+.lfw,.lfw *{box-sizing:border-box}
+.lfw[open]{grid-template-rows:auto minmax(0,1fr)}
+.lfw header{gap:5px;flex-wrap:wrap}
+.lfw-list button{overflow-wrap:anywhere}
+.lfw-list canvas{flex:none}
+@media(max-width:540px){
+ .lfw[open]{width:96vw;max-width:96vw;padding:8px;gap:6px;font-size:12px}
+ .lfw section,.lfw-list button{padding:5px}
+ .lfw-list canvas{width:28px;height:28px}
+ .lfw-list button{flex-wrap:wrap}
+}

@@ -1467,9 +1467,13 @@ test('collection UI suppresses acquisition odds and claims a reward only once',a
  c.LeafRoads={catalog:()=>[{kind:'field',part:0,job:'warrior',mapId:'field',mapName:'바람고개',monsters:[{id:'boar',name:'바위멧돼지'}]}]};
  c.p.job='warrior';c.p.level=30;
  const m=c.LeafEquipment.create({player:c.p,slot:0});
- for(const item of armor.items.slice(18,28))m.receive(item.id);
+ for(const item of armor.items.slice(18,27))m.receive(item.id);
+ const hat=m.receive(armor.items[0].id);
+ c.p.gear.firstEquipped={hat:hat.uid};
  c.menuOpen='inventory';c.inventoryTab='도감';c.refreshInventory();
  click(bag,'1차 직업 장비 125종');await new Promise(resolve=>setImmediate(resolve));
+ const marked=bag.querySelectorAll('.lc-set-member').find(b=>b.dataset.worn==='true');
+ assert.ok(marked?.textContent.includes('착용'));
  const source=bag.querySelector('.ll-detail-source').textContent;
  assert.match(source,/바람고개.*바위멧돼지/);assert.doesNotMatch(source,/%|Lv\./);
  assert.ok(!bag.querySelectorAll('.ll-fact-label').some(n=>/강화|옵션|드롭/.test(n.textContent)));
@@ -1618,4 +1622,59 @@ test('equipment search and sort are view-only and keep favorites and locks attac
  view.sort='level';assert.deepEqual(c.LeafBag.arrange(view,bag,null,items).map(r=>r.uid),['blade-a','boots-c','hat-a','hat-b']);
  view.sort='option';assert.deepEqual(c.LeafBag.arrange(view,bag,null,items).map(r=>r.uid),['boots-c','hat-a','hat-b','blade-a']);
  assert.equal(JSON.stringify(bag),snapshot);
+});
+test('first job inventory carries over badges, locks, sorting, level gates and milestone notices',()=>{
+ const {c,run,bag,click}=setup(true);bagStorage(c);
+ c.Image=class{decode(){return Promise.resolve()}};
+ for(const name of ['weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job'])run(gear(name));
+ c.p.job='warrior';c.p.level=10;c.p.equipment={};c.currentArmor=()=>null;c.currentWeapons=()=>({});
+ const lines=[];c.LeafHuntLog={push:t=>lines.push(t)};
+ const m=c.LeafEquipment.create({player:c.p,slot:0});
+ c.LeafFirstJob.tick(c.p,.016);
+ const items=c.LeafSharedArmor.items;
+ for(const item of items.slice(0,10))m.receive(item.id);
+ c.LeafFirstJob.tick(c.p,.016);c.LeafFirstJob.tick(c.p,.016);
+ assert.equal(lines.filter(s=>s.includes('수령 가능')).length,1);
+ assert.ok(lines.some(s=>s.includes('세트 수집 완료')));
+ c.menuOpen='inventory';c.inventoryTab='장비';c.refreshInventory();
+ assert.equal(bag.querySelectorAll('.lb-new').length,10);
+ assert.ok(bag.querySelector('.lb-level'));assert.ok(bag.querySelector('.lb-up'));
+ const sort=bag.querySelector('.lb-sort');sort.value='auto';sort.onchange();
+ assert.equal(bag.querySelector('.lb-sort').value,'auto');
+ const cell=bagCells(bag)[0];cell.oncontextmenu({preventDefault(){},stopPropagation(){},clientX:11,clientY:12});
+ click(bag,'판매 잠금');assert.ok(bag.querySelector('.lb-padlock'));
+ assert.ok(m.bag().some(r=>c.LeafBag.protectedItem(c.p,0,r)));
+ for(let i=10;i<45;i++)m.receive(items[0].id);
+ c.LeafFirstJob.tick(c.p,.016);assert.ok(lines.some(s=>s.includes('5칸 남음')));
+});
+test('equipment tooltip placement inside all corners at seven viewport sizes',()=>{
+ const {c,bag,body}=setup(true);
+ const m=c.LeafEquipment.create({player:c.p,slot:0});m.receive('iron_dagger');
+ c.menuOpen='inventory';c.refreshInventory();const cell=bagCells(bag)[0];
+ for(const [w,h] of [[1920,1080],[1280,720],[1024,576],[800,450],[390,844],[360,640],[667,375]]){
+  c.innerWidth=w;c.innerHeight=h;
+  for(const left of [0,w-44])for(const top of [0,h-44]){
+   cell.rect={left,top,right:left+44,bottom:top+44};cell.onmouseenter();
+   const tip=popup(body),x=parseInt(tip.style.left),y=parseInt(tip.style.top);
+   assert(x>=8&&x+tip.offsetWidth<=w-8&&y>=8&&y+tip.offsetHeight<=h-8);
+   cell.onmouseleave();assert.ok(!popup(body));
+  }
+ }
+});
+test('workshop grade selection, review, cancel and commit keep enhanced copies and restore input',()=>{
+ const {c,run,click,body}=setup(true);bagStorage(c);
+ c.Image=class{decode(){return Promise.resolve()}};
+ for(const name of ['weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','first-workshop'])run(gear(name));
+ Object.assign(c.p,{job:'warrior',level:30,x:330,y:574,map:0});
+ c.GROUND=574;c.MAPS=[{journey:{job:'warrior',i:0}}];c.menuOpen=null;
+ const m=run('StoryLedger.session(p,0).model');
+ const keep=m.receive('shared_rabbit_hat');keep.enhance=1;
+ m.receive(keep.itemId);m.receive(keep.itemId);
+ c.LeafFirstWorkshop.open(330);
+ const dialog=body.querySelector('.lfw');assert(dialog.open);click(dialog,'일괄 분해');
+ click(dialog,'희귀 2개 선택');click(dialog,'분해 검토 · 강화석 +4');click(dialog,'취소');
+ assert.equal(m.bag().length,3);
+ click(dialog,'분해 검토 · 강화석 +4');click(dialog,'일괄 분해 확정');
+ assert.equal(m.bag().length,1);assert.equal(m.bag()[0],keep);assert.equal(c.p.gear.forgeShards,4);
+ dialog.oncancel({preventDefault(){}});assert.equal(c.Story.paused,false);assert.equal(dialog.open,false);
 });

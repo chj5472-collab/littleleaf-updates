@@ -44,13 +44,37 @@ window.LeafFirstWorkshop=(()=>{
    a.gear.forgeShards=ticket.balance+ticket.count;
    live.model.collectPending();save();hud();return true;
   }
+  function candidate(row){
+   const t=salvageTerms(row);
+   return !t.reason&&!t.level&&!window.LeafOptions.describe(row.options).protected?t:null;
+  }
+  let batch=null;
+  function batchQuote(rows){
+   batch=null;
+   if(!Array.isArray(rows)||!rows.length||new Set(rows).size!==rows.length)return null;
+   const terms=rows.map(candidate);
+   if(terms.some(t=>!t))return null;
+   const count=terms.reduce((n,t)=>n+t.count,0);
+   if(!Number.isSafeInteger(terms[0].balance+count))return null;
+   const ticket=Object.freeze({count,extra:terms.some(t=>t.extra),size:rows.length});
+   batch={ticket,rows:rows.slice(),snapshot:JSON.stringify(terms)};
+   return ticket;
+  }
+  function dismantle(ticket,confirmed=false){
+   if(!batch||batch.ticket!==ticket)return false;
+   const {rows,snapshot}=batch;batch=null;
+   const now=rows.map(candidate);
+   if(confirmed!==true||snapshot!==JSON.stringify(now)||!live.model.discardBatch(rows))return false;
+   a.gear.forgeShards=now[0].balance+ticket.count;
+   live.model.collectPending();save();hud();return true;
+  }
   function sell(row){
    if(!current()||!api.rows(a).includes(row)||api.equipped(a,row)||window.LeafBag?.protectedItem(a,slot,row))return false;
    const price=api.plan(api.get(row.itemId)).rank*5;
    if(!Number.isSafeInteger(a.coins)||a.coins<0||!Number.isSafeInteger(a.coins+price)||!live.model.sell(row.uid,price))return false;
    live.model.collectPending();api.changed(a);return true;
   }
-  return {current,forge,options,sell,salvageQuote,salvage,close(){closed=true;forge.close();options.close()}};
+  return {current,forge,options,sell,candidate,batchQuote,dismantle,salvageQuote,salvage,close(){closed=true;forge.close();options.close()}};
  }
  function open(x){
   if(Story.paused)return;
@@ -91,13 +115,54 @@ window.LeafFirstWorkshop=(()=>{
     detail.append(line);
    }
   }
+  const chosen=new Set();
+  let bulk=false;
+  const multi=button('일괄 분해',()=>{bulk=!bulk;chosen.clear();draw()});
+  function bulkPanel(rows,offset){
+   const safe=rows.filter(v.candidate),groups=new Map();
+   for(const r of chosen)if(!safe.includes(r))chosen.delete(r);
+   for(const row of safe){
+    const item=api.get(row.itemId),plan=api.plan(item);
+    if(!groups.has(plan.rank))groups.set(plan.rank,[]);
+    groups.get(plan.rank).push(row);
+    const b=button((chosen.has(row)?'✓ ':'')+item.name+' · '+plan.rarityName+' · '+window.LeafOptions.describe(row.options).text,()=>{
+     if(!chosen.delete(row))chosen.add(row);draw();
+    });
+    b.prepend(api.icon(item));b.setAttribute('aria-pressed',String(chosen.has(row)));list.append(b);
+   }
+   list.scrollTop=offset;
+   if(!safe.length)list.append(el('p','','분해할 수 있는 장비가 없어요.'));
+   const actions=el('div','lfw-actions'),selected=[...chosen],ticket=v.batchQuote(selected);
+   detail.append(el('h3','','일괄 분해 · '+chosen.size+'개 선택'),
+    el('small','','착용·강화·잠금·즐겨찾기·프리셋·보호 옵션 장비는 제외합니다.'),actions);
+   for(const [rank,group] of [...groups].sort(([a],[b])=>a-b)){
+    const all=group.every(r=>chosen.has(r));
+    actions.append(button(api.plan(api.get(group[0].itemId)).rarityName+' '+group.length+'개 '+(all?'해제':'선택'),()=>{
+     for(const r of group)if(all)chosen.delete(r);else chosen.add(r);
+     draw();
+    }));
+   }
+   actions.append(button('선택 초기화',()=>{chosen.clear();draw()},!ticket),
+    button('분해 검토 · 강화석 +'+(ticket?.count||0),()=>{
+     detail.replaceChildren(el('h3','',ticket.size+'개 분해 · 강화석 +'+ticket.count),
+      el('p','lfw-result',(ticket.extra?'영웅 이상 장비 포함 · ':'')+'장비와 옵션이 사라지며 되돌릴 수 없어요.'),
+      button('취소',()=>draw()),button('일괄 분해 확정',()=>{
+       const ok=v.dismantle(ticket,true);chosen.clear();bulk=false;
+       draw(ok?'분해 완료 · 강화석 +'+ticket.count:'장비 상태가 바뀌어 분해하지 않았어요.');
+      }));
+     for(const r of selected)detail.append(el('p','',api.get(r.itemId).name+' · '+window.LeafOptions.describe(r.options).text));
+     detail.scrollTop=0;
+    },!ticket));
+  }
   function draw(message=''){
-   tab.disabled=!!pending;tab.textContent=supplies?'장비 관리':'보급품';
+   multi.disabled=!!pending||supplies;multi.textContent=bulk?'개별 관리':'일괄 분해';
+   tab.disabled=!!pending||bulk;tab.textContent=supplies?'장비 관리':'보급품';
    wallet.textContent=p.coins+' 코인 · 강화석 '+(p.gear.forgeShards??0)+'개';
    const rows=api.rows(p),offset=list.scrollTop;
    if(!rows.includes(selected))selected=rows[0];
    list.replaceChildren();detail.replaceChildren();
    if(supplies)return supplyList(message);
+   if(bulk)return bulkPanel(rows,offset);
    for(const [index,row] of rows.entries()){
     const item=api.get(row.itemId),b=button((index+1)+'번 · '+(api.equipped(p,row)?'✓ ':'')+item.name+' +'+row.enhance,()=>{selected=row;draw()},!!pending);
     b.prepend(api.icon(item));b.setAttribute('aria-pressed',String(selected===row));list.append(b);
@@ -159,7 +224,7 @@ window.LeafFirstWorkshop=(()=>{
    detail.append(actions,el('p','lfw-result',message));
   }
   const head=el('header','');
-  head.append(el('strong','','직업 장비 대장간'),wallet,tab,button('닫기',close));
+  head.append(el('strong','','직업 장비 대장간'),wallet,multi,tab,button('닫기',close));
   dialog.append(head,list,detail);dialog.oncancel=e=>{e.preventDefault();close()};
   dialog.onkeydown=e=>e.stopPropagation();
   Story.paused=true;clearHeldInputs();

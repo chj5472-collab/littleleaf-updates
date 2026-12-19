@@ -230,6 +230,8 @@ window.LeafFirstJob=(()=>{
   return won;
  }
  function tick(a,dt){
+  // The adventurer draw hook is bypassed after promotion.
+  if(eligible(a)&&a===p)window.LeafGearUI?.trackBag?.();
   const {buffs:b,stats:s}=load(a);
   if(!b.combat)return;
   for(const k of ['power','haste','brace','combat','chain'])if(b[k]>0)b[k]=Math.max(0,b[k]-dt);
@@ -306,6 +308,11 @@ window.LeafFirstJob=(()=>{
    add('set.'+key,rows[0].group,slotsOf(rows.filter(has)),slotsOf(rows),rows[0].job?5:2);
   return result;
  }
+ function unlocked(a,previous){
+  const old=new Set(rewards({...a,gear:{...a.gear,collection:a.gear.collection.slice(0,previous)}})
+   .filter(r=>r.ready).map(r=>r.id));
+  return rewards(a).filter(r=>r.ready&&!old.has(r.id));
+ }
  function claimReward(a,slot,id){
   if(a!==p||!eligible(a)||!Number.isInteger(slot)||slot<0||activeCharacterSlot!==slot||
      !started||window.leafLoading||menuOpen!=='inventory'||inventoryTab!=='도감'||
@@ -333,7 +340,7 @@ window.LeafFirstJob=(()=>{
    ...steps.map(({count:n,text})=>{
     const on=count>=n,will=end>=n;
     const state=on===will?(on?'active':'locked'):(will?'gain':'loss');
-    return [n+'세트 '+({active:'✓ 발동',locked:'미달',gain:'＋ 활성',loss:'− 해제'})[state],text,state];
+    return [n+'세트 '+({active:'✓ 발동',locked:'미달',gain:'＋ 활성',loss:'− 해제'})[state],text+(on===will?'':will?' · 미적용 → 적용':' · 적용 → 미적용'),state];
    })];
  }
  function comparison(a,row,remove=false){
@@ -360,8 +367,8 @@ window.LeafFirstJob=(()=>{
   const item=get(row.itemId),d=plan(item),option=window.LeafOptions.describe(row.options);
   return {title:item.name+(row.enhance?' +'+row.enhance:''),tag:d.rarityName+' · Lv. '+d.level,
    icon:()=>icon(item),detail:d.stat.label+' +'+(d.stat.value+row.enhance)+d.stat.unit+' · '+option.text,
-   facts:[['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text],...comparison(a,row,remove)],
+   facts:[...(!usable(a,item)?[['착용 조건','Lv. '+d.level+' 필요 · 현재 Lv. '+a.level,'loss']]:[]),['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text],...comparison(a,row,remove)],
    source:source(a,item),meta:remove?'해제 예상 · 1차 장비 보너스 기준':!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중 · 1차 장비 보너스 비교 (무기 계열 고유 수치 제외)'};
  }
- return Object.freeze({rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

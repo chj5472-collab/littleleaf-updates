@@ -244,6 +244,9 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
      data.source=liveGear.source(player,row,true);
      data.meta='도감은 기본 수치와 현재 착용한 세트 효과를 표시합니다.';
      data.facts=data.facts.filter(([key])=>key!=='세트 효과');
+     const level=liveGear.plan(row).level;
+     if(row.job&&row.job!==player.job)data.facts.push(['착용 조건',jobName(row.job)+' 전용','loss']);
+     else if(!liveGear.eligible(player)||player.level<level)data.facts.push(['착용 조건','1차 전직 · Lv. '+level+' 필요','loss']);
      data.facts.push(...liveGear.setFacts(player,row));
     }
     function detail(row,icon){
@@ -259,14 +262,18 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
      detailSide.replaceChildren(picture,info.panel(data));
      if(row.set){
       const setList=el('div','lc-set-members');
-      setList.append(el('strong','','세트 구성'));
+      const equipped=liveGear?.load(player).items||{};
+      setList.append(el('strong','','세트 구성 · 부위를 누르면 획득처 확인'));
       for(const member of members){
-       const b=btn(member.name,()=>{
+       const worn=equipped[member.slot]?.id===member.id;
+       const b=btn((worn?'✓ 착용 · ':'')+member.name,()=>{
         if(!valid())return;
         filter.job=member.job||'shared';filter.group=groupKey(member);filter.part='all';filter.query='';search.value='';part.value='all';
         filter.selected=member.id;groups();
         const selectedRows=filtered(rows,filter);filter.page=Math.floor(selectedRows.findIndex(r=>r.id===member.id)/pageSize);render();
        },'ll-button lc-set-member');
+       b.dataset.worn=String(worn);
+       if(!worn&&liveGear)b.title=liveGear.source(player,member,true);
        b.setAttribute('aria-pressed',String(member.id===row.id));setList.append(b);
       }
       detailSide.append(setList);

@@ -288,6 +288,17 @@
         if (item) p.coins-=price;
         return item;
       }
+      // Resolve all identities and guards before removing any item. Never pay coins here.
+      function discardBatch(selected) {
+        if(!Array.isArray(selected)||!selected.length)return false;
+        const ids=new Set(selected.map(row=>row.uid));
+        if(ids.size!==selected.length||ids.has(lessonUid)||
+          inventory.filter(row=>ids.has(row.uid)).length!==selected.length)return false;
+        const worn=new Set([...Object.values(gear.equipped),...Object.values(gear.firstEquipped||{})]);
+        if(selected.some(row=>owns(row.uid)!==row||worn.has(row.uid)))return false;
+        for(let i=inventory.length-1;i>=0;i--)if(ids.has(inventory[i].uid))inventory.splice(i,1);
+        return true;
+      }
       function sell(uid,price) {
         if (!Number.isSafeInteger(price) || price<0 || Object.values(gear.equipped).includes(uid)) return false;
         if (lessonUid===uid || Object.values(gear.firstEquipped||{}).includes(uid)) return false;
@@ -297,7 +308,7 @@
         p.coins+=price;
         return true;
       }
-      return Object.freeze({slot,p,capacity,receive,equip,unequip,select,equippedMask,visualMask,grantOnce,buy,sell,
+      return Object.freeze({slot,p,capacity,receive,equip,unequip,select,equippedMask,visualMask,grantOnce,buy,sell,discardBatch,
         ...(pinned?{getWeaponAtk}:{}),getBonuses,bag,pending,protectLesson,onDefeat,collectPending,onWindowClosed,closeWindow,
         openEquipment:()=>open({kind:'equipment'}),
         openShop:({shop}={})=>['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop) && open({kind:'shop',shop}),
