@@ -121,3 +121,48 @@ test('book screen filters, searches, draws selected portrait and releases paused
  const close=find(dialog,n=>n.tag==='button'&&n.textContent==='닫기');close.onclick();assert(!dialog.open&&!c.Story.paused);
  assert(f.openFieldBook());dialog.listeners.cancel({preventDefault(){}});assert(!dialog.open&&!c.Story.paused);
 });
+
+test('rare respawn deadline survives reload, travel and expires independently of character slot',()=>{
+ const {c,f,p,pick,advance,step}=fixture(),secret=c.MAPS.find(m=>m.journey.secret&&m.journey.job==='warrior');
+ pick(secret);step(180);const rare=c.mobs.find(m=>m.rare);assert(rare);
+ rare.alive=false;rare.death=0;f.killed(rare);assert(p.story.roadRespawns[secret.storyId]>0);
+ const saved=JSON.parse(JSON.stringify(p.story));p.story=saved;
+ pick(secret);step(180);assert(!c.mobs.some(m=>m.rare));
+ advance(40001);step(180);assert(c.mobs.some(m=>m.rare));
+ advance(1000);p.story=saved;const prior=c.p;
+ c.p={...p,story:{chapter:1,[secret.journey.key]:{index:1}}};c.activeCharacterSlot=2;
+ pick(secret);step(180);assert(c.mobs.some(m=>m.rare));assert.notEqual(c.p.story,prior.story);
+});
+test('stale map and slot entities cannot pay or record kills',()=>{
+ const {c,f,p,map,pick,step}=fixture();step(180);
+ const m=c.mobs[0];assert(m);
+ const row=f.monsterBook().find(r=>r.key===map.journey.key&&r.monsterId===m.monsterId);
+ const prior=f.knowledge(p,row.id).kills;
+ m.alive=false;m.death=0;c.activeCharacterSlot++;f.killed(m);assert.equal(f.knowledge(p,row.id).kills,prior);
+ c.activeCharacterSlot--;m.roadMap='wrong_map';f.killed(m);assert.equal(f.knowledge(p,row.id).kills,prior);
+ m.roadMap=map.storyId;f.killed(m);assert.equal(f.knowledge(p,row.id).kills,prior+1);
+});
+test('boss generation respects job, training and minimum level even with kill objective',()=>{
+ const {c,f,p,pick,step}=fixture(),boss=c.MAPS.find(m=>m.journey.i===6&&m.journey.job==='warrior');
+ pick(boss);const target=f.monsterBook().find(r=>r.kind==='boss'&&r.key===boss.journey.key);
+ const api={key:boss.journey.key,current:()=>({map:boss.storyId,kind:'kill',total:1,target:target.monsterId,level:boss.min})};
+ c.LeafJobChapters={active:()=>api};
+ p.job='mage';step(90);assert.equal(c.mobs.length,0);
+ p.job='warrior';p.level=boss.min-1;step(90);assert.equal(c.mobs.length,0);
+ p.level=boss.min;p.rewards[0]=false;step(90);assert.equal(c.mobs.length,0);
+ p.rewards[0]=true;step(90);assert.equal(c.mobs.filter(m=>m.roadBoss).length,1);
+});
+test('cached ground reduces repeated paint calls and is bounded to one active strip',()=>{
+ const {c,f,p,map,pick}=fixture();
+ const mock=()=>{const calls={fillRect:0,drawImage:0};const g=new Proxy({createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:50})},{get:(o,k)=>o[k]??(()=>{if(k in calls)calls[k]++})});return {g,calls}};
+ const plain=mock();map.leafField.draw(plain.g,0,1280,1,{},0);
+ let strips=0,paint=0;
+ c.OffscreenCanvas=class{constructor(w,h){this.width=w;this.height=h;strips++}getContext(){return {fillRect(){paint++}}}};
+ // Changing to a different terrain width/style invalidates the remembered unsupported strip.
+ const other=c.MAPS.find(v=>v.journey.hunt&&v.width!==map.width);pick(other);
+ other.leafField.draw(mock().g,0,1280,1,{},0);pick(map);
+ const cached=mock();map.leafField.draw(cached.g,0,1280,1,{},0);
+ assert(cached.calls.fillRect<plain.calls.fillRect-200);assert.equal(strips,2);
+ const before=paint;map.leafField.draw(mock().g,900,1280,2,{},0);assert.equal(paint,before);assert.equal(strips,2);
+ console.log('terrain fillRect calls per frame:',plain.calls.fillRect,'→',cached.calls.fillRect);
+});
