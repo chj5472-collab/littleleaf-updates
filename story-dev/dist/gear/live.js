@@ -464,7 +464,7 @@ window.LeafGearUI=(()=>{
     }else list.append(el('p','ll-training','레온의 무기 두 자루를 비교하고 더 강한 쪽을 더블 클릭하세요.'));
    }
    if(bag.length)managed=organizer.controls({view,bag,capacity,items,grades,el,btn,pressed,list,active,searchable:true,
-    objective:training()?a.knifeUid:null,refresh(reset){if(reset)grid.scrollTop=0;refreshInventory()}});
+    objective:training()?a.knifeUid:pair,refresh(reset){if(reset)grid.scrollTop=0;refreshInventory()}});
    for(const row of managed?.rows||[]){
     const {i,uid,worn,level}=row;
     const base=effect(i,level),option=row.option;
@@ -823,7 +823,7 @@ window.LeafGearUI=(()=>{
  dialog.onclick=e=>{if(e.target===dialog)closeShop()};
  window.addEventListener('keydown',e=>{
   // Let the topmost quantity dialog handle Escape without leaving the shop.
-  if(store&&e.key==='Escape'&&dialog.querySelector('.lm-quantity'))return;
+  if(store&&e.key==='Escape'&&(dialog.querySelector('.lm-quantity')||dialog.querySelector('.lb-sale')))return;
   if(store&&(e.code==='F8'||!window.LeafWindows&&e.key==='Escape')){
    e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)closeShop();
   }

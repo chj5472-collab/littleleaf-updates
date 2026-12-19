@@ -116,7 +116,14 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    settled:result=>changed({player,slot,kind:'options',uid:result.uid,shop,phase:result.phase})
   });
  }
- const detach=ui.bind({player,slot,price,open,close,perform,forge,...(optionPolicy?{options}:{})});
+ function batchSale(counter,ticket,uids){
+  if(!valid()||!shop||shop!==counter||player!==p||slot!==activeCharacterSlot||
+     !started||!(player.hp>0)||window.leafLoading||Story.shopAt()?.target!==shop)return false;
+  if(!window.LeafBag.settleSale(model,id=>price('sell',shop,id),false,ticket,uids))return false;
+  changed({player,slot,kind:'sell',shop,uids});
+  return true;
+ }
+ const detach=ui.bind({player,slot,price,open,close,perform,forge,batchSale,...(optionPolicy?{options}:{})});
  return ()=>{closed=true;detach();close()};
 }
 

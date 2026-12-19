@@ -82,14 +82,22 @@ window.LeafFirstWorkshop=(()=>{
    a.gear.forgeShards=now[0].balance+ticket.count;
    live.model.collectPending();save();hud();return true;
   }
+  const priceFor=id=>api.plan(api.get(id)).rank*5;
+  const counter={
+   price:(_kind,_shop,id)=>priceFor(id),
+   batchSale(_shop,ticket,uids){
+    if(!current()||!window.LeafBag.settleSale(live.model,priceFor,true,ticket,uids))return false;
+    live.model.collectPending();api.changed(a);return true;
+   }
+  };
   function sell(row){
    if(!current()||!api.rows(a).includes(row)||api.equipped(a,row)||window.LeafBag?.protectedItem(a,slot,row))return false;
-   const price=api.plan(api.get(row.itemId)).rank*5;
+   const price=priceFor(row.itemId);
    if(!Number.isSafeInteger(a.coins)||a.coins<0||!Number.isSafeInteger(a.coins+price)||!live.model.sell(row.uid,price))return false;
    window.LeafBuyback?.record(a,'gear',row.itemId,1,price,row);
    live.model.collectPending();api.changed(a);return true;
   }
-  return {current,forge,options,sell,candidate,batchQuote,dismantle,salvageQuote,salvage,close(){closed=true;forge.close();options.close()}};
+  return {current,counter,forge,options,sell,candidate,batchQuote,dismantle,salvageQuote,salvage,close(){closed=true;forge.close();options.close()}};
  }
  function open(x){
   if(Story.paused||window.LeafWindows&&document.querySelector('dialog.lfw[open]'))return;
@@ -196,7 +204,8 @@ window.LeafFirstWorkshop=(()=>{
    multi.disabled=!!pending||supplies||buyback;multi.textContent=bulk?'개별 관리':'일괄 분해';
    tab.disabled=!!pending||bulk||buyback;tab.textContent=supplies?'장비 관리':'보급품';
    wallet.textContent=p.coins+' 코인 · 강화석 '+(p.gear.forgeShards??0)+'개';
-   const rows=api.rows(p),offset=list.scrollTop;
+   const owned=api.rows(p),offset=list.scrollTop;
+   const rows=window.LeafBag?.workshopOrder?.(p,activeCharacterSlot,owned)??owned;
    if(!rows.includes(selected))selected=rows[0];
    list.replaceChildren();detail.replaceChildren();
    if(buyback){
@@ -205,6 +214,12 @@ window.LeafFirstWorkshop=(()=>{
    }
    if(supplies)return supplyList(message);
    if(bulk)return bulkPanel(rows,offset);
+   if(!pending){
+    const sale=window.LeafBag?.sellButton?.({player:p,slot:activeCharacterSlot,shop:'workshop',host:v.counter,
+     current:()=>dialog.open&&v.current()&&!pending&&!bulk&&!supplies,first:true,done:draw,
+     btn:(label,fn,cls)=>{const b=button(label,fn);b.className=cls;return b}});
+    if(sale)list.append(sale);
+   }
    for(const [index,row] of rows.entries()){
     const item=api.get(row.itemId),b=button((index+1)+'번 · '+(api.equipped(p,row)?'✓ ':'')+item.name+' +'+row.enhance,()=>{selected=row;draw()},!!pending);
     b.prepend(api.icon(item));b.setAttribute('aria-pressed',String(selected===row));list.append(b);

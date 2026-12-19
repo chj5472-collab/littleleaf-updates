@@ -255,3 +255,33 @@ body .ll-shop[open] > #ll-item-tooltip.ll-gear-tip:not([hidden]){display:block}
 .lb-count.lb-low strong{color:#ad3223}
 #menuBackdrop #inventoryDetails .lb-tools:has(.lb-low) .lb-quick button:first-child{background:#7c291e;color:#fff0bf}
 #menuBackdrop .ll-bag .ljb-armor-art{max-width:90%;height:auto;max-height:90%}
+
+/* The review stays inside the current NPC dialog. Only the item list scrolls. */
+dialog.lb-sale[open]{
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(480px,95vw);
+ max-width:95vw;max-height:94dvh;height:fit-content;display:grid;
+ grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:10px;
+ padding:16px;border:2px solid #d4b078;border-radius:14px;
+ background:linear-gradient(145deg,#1b3c3c,#11232c);color:#fff4da;
+ font:600 14px/1.45 'Malgun Gothic',system-ui,sans-serif;text-align:left;
+ box-shadow:0 14px 46px #0007;overflow:auto
+}
+dialog.lb-sale::backdrop{background:transparent}
+.lb-sale-head{color:#ffe099;font-size:18px}
+.lb-sale-note{color:#c1dbd8;word-break:keep-all}
+.lb-sale-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.lb-sale-list{min-height:44px;max-height:44dvh;overflow:auto;scrollbar-width:thin;display:grid;gap:4px}
+dialog.lb-sale button{cursor:pointer;font:inherit;color:#ebfafa;border-radius:6px;padding:6px 10px;
+ border:1px solid #618584;background:#223f47;min-width:0;white-space:normal}
+dialog.lb-sale .lb-sale-row{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left}
+dialog.lb-sale .lb-sale-row[aria-pressed=true]{color:#c4ffde;border-color:#7bc9a4;background:#215649;opacity:1}
+dialog.lb-sale .lb-sale-row b{flex:none;color:#ffe5ac}
+dialog.lb-sale .lb-sale-ok,.lfw-list button.lb-bulk{background:#67441f;color:#fff0be;border-color:#d5a860}
+dialog.lb-sale button:not(:disabled):is(:hover,:focus-visible){border-color:#ffe793}
+dialog.lb-sale button:disabled{opacity:.52;cursor:default}
+.lb-sale-sum{color:#ffde8f;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-height:470px),(max-width:430px){
+ dialog.lb-sale[open]{font-size:12px;padding:8px;gap:4px}
+ dialog.lb-sale button{padding:4px 6px}
+ .lb-sale-head{font-size:15px}
+}
