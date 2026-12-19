@@ -79,10 +79,18 @@ function world(job){
  }
  return {c,s,f,sheet,native,pending};
 }
-for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]){
- test(job+' · Lv10–30 real reports, portals and loot · '+branch,{skip:!available},async t=>{
+for(const job of ['warrior','mage','archer','fighter'])for(const [branch,legacy] of [[0,false],[1,false],[1,true]]){
+ test(job+' · Lv10–30 real reports, portals and loot · '+(legacy?'legacy right portal':branch),{skip:!available},async t=>{
   const {c,s,f,sheet,native,pending}=world(job);
-  if(branch&&fs.existsSync(root+'/jobs.js')){
+  if(legacy){
+   pending();c.p.job=job;c.menuOpen=null;
+   // Old completed gate, no new chapter or history. Enter via the actual right portal.
+   c.p.story={id:'gate',status:'done',history:{gate:{xp:0}},place:null};
+   c.p.xp=200;c.p.x=c.MAPS[0].width-150;c.p.y=574;
+   assert(c.travelPortal());assert.equal(c.p.map,f.firstTown());
+   assert.equal(c.p.story.journal.windhaven.index,24);assert.equal(c.p.xp,200);assert.equal(c.p.coins,0);
+   assert.equal(c.LeafJobChapters.active().current().reward.xp,550);
+  }else if(branch&&fs.existsSync(root+'/jobs.js')){
    pending();c.advanceJob(job);sheet.children.at(-1).children.at(-1).onclick();
    assert.equal(c.p.map,f.firstTown());assert.equal(c.p.coins,15);
   }
@@ -321,7 +329,7 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
    door(hub);if(part)door(towns[part-1]);
   }
   assert.equal(perfect().filter(d=>d.earned).length,4);
-  t.diagnostic(JSON.stringify({job,branch,doors,kills,bosses,coins,equipment,native,detours:hidden.size}));
+  t.diagnostic(JSON.stringify({job,branch,legacy,doors,kills,bosses,coins,equipment,native,detours:hidden.size}));
  });
 }
 for(const [job,id] of Object.entries({warrior:'stonewind',mage:'stillwater',archer:'pinewatch',fighter:'emberstep'})){
@@ -374,3 +382,39 @@ test('second job, unrelated mentor, and unconfirmed choice cannot settle a trans
 });
 
 
+
+for(const job of ['warrior','mage','archer','fighter']){
+ test(job+' · old Lv11 save on retired field migrates on load with XP, equipment and receipts intact',{skip:!available},()=>{
+  for(const missingJournal of [false,true]){
+   const {c,s,f,pending}=world(job);pending();
+   const p=c.p;p.job=job;c.menuOpen=null;p.map=2;p.level=11;p.xp=682;p.coins=125;p.potions=7;p.rewards[2]=true;
+   p.story={id:'gate',status:'done',history:{gate:{xp:0}},place:null};
+   if(missingJournal){p.story.chapter=1;p.story.history['windhaven:24']={xp:0,coins:15}}
+   c.started=false;c.leafLoading=true;s.restore();
+   assert.equal(p.map,f.firstTown());assert.equal(p.level,11);assert.equal(p.xp,682);
+   assert.equal(p.coins,125);assert.equal(p.potions,7);assert.equal(p.rewards[2],true);
+   assert.equal(p.story.journal.windhaven.index,24);
+   if(missingJournal)assert.equal(p.story.history['windhaven:24'].coins,15);
+   c.started=true;c.leafLoading=false;c.loadMap(p.map);
+   const q=c.LeafJobChapters.active().current();assert.equal(q.map,c.MAPS[p.map].storyId);assert.equal(q.reward.xp,0);
+   assert.equal(f.redirect(2),f.firstTown());assert(!f.migrateLegacy());
+  }
+ });
+ test(job+' · confirmed mentor right exit settles pending report once, never falls through',{skip:!available},()=>{
+  const {c,f,pending}=world(job);pending();c.p.job=job;c.menuOpen=null;
+  c.p.x=c.MAPS[0].width-150;assert(c.travelPortal());
+  assert.equal(c.p.map,f.firstTown());assert.equal(c.p.story.journal.windhaven.index,24);
+  assert.equal(c.p.coins,15);assert.equal(c.p.level,10);
+  c.loadMap(0);c.p.x=c.MAPS[0].width-150;assert(c.travelPortal());
+  assert.equal(c.p.map,f.firstTown());assert.equal(c.p.coins,15);
+ });
+}
+test('incomplete journal cannot enter or earn the retired field route',()=>{
+ const {c,f,pending}=world('archer');pending();c.p.job='archer';c.menuOpen=null;
+ c.p.story={id:'rage',status:'active',chapter:1,history:{},journal:{windhaven:{version:1,index:0,history:[],items:{}}}};
+ assert(!f.migrateLegacy());
+ assert.equal(f.redirect(2),c.Story?.ids?.ridge??1);
+ c.loadMap(2);assert.equal(c.nextMapIndex(),1);
+ c.p.x=c.MAPS[2].width-150;assert(c.travelPortal());assert.equal(c.p.map,1);
+ assert(!c.p.story.history['windhaven:24']);assert.equal(c.p.coins,0);assert.equal(c.p.xp,0);
+});
