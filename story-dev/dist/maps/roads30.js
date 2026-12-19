@@ -119,7 +119,7 @@ window.LeafRoads=(()=>{
     const range=hunt?'Lv.'+min+'~'+hunt.max:story?'스토리 전용':i===6?'Lv.'+min+' · 보스':'Lv.'+level+'~'+(level+5);
     const journey={key,i,style,part,job,hunt,story},map={returnBlocked:i===6,returnLinks:[Story.ids.windhaven],journey,name:plan.places[id],storyId:id,min,range,
      width,platforms,skin:0,hp:120+(min-10)*24,xp:0,touch:9+min,goal:0,
-     music:i===6?['crystalHeart','kingCourt','expedition','crystalHeart'][part]:i?['warrior','starCrystal','archer','fighter'][style]:['branArmoury','mageStudy','rianLookout','danTemple'][style],
+     music:'road_'+key+'_'+i,
      leafField:{draw,slime,images:()=>images(journey),enter(){},burst(){}}};
     if(!i){
      const spring=map.spring={id:'spring_'+key,regionId:id,x:530,y:574,rangeX:100,rangeY:20,baseY:552,art:'roots',soundRangeX:740};
@@ -250,6 +250,149 @@ window.LeafRoads=(()=>{
   sourceCatalog=Object.freeze(rows);return sourceCatalog;
  }
  const cooldown=new Float32Array(8);
+ // Each chapter keeps a recognizable eight-bar motif across its seven arrangements.
+ function score(){
+  const motifs=[
+   '0245.42754.2021.','04.356420.312.10','740.312.04.76542','004.567.86454210',
+   '2.476.42.13547.4','65.2467.531.302.','0.234.62.531.20.','42.075.482.34574',
+   '024.754.9.757421','5.2457.432.1420.','7.624.527.30124.','4.17542.67.43520',
+   '00.342.064.3102.','3.032.750.24532.','04.047.586.45421','02.542.704.57420'
+  ],out={};
+  Object.values(routes).flat().forEach((key,n)=>{
+   const root=[58,55,57,60,62,60,59,62,60,62,58,57,57,55,58,60][n];
+   const chords=[[0,-5,-4,-7],[0,-3,-5,-7],[0,-7,-5,-2],[0,-2,-5,-7]][n%4];
+   for(let i=0;i<7;i++){
+    const boss=i===6,scale=boss||[1,2].includes(n%4)?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];
+    const melody=Array.from({length:64},(_,k)=>{
+     const bar=k>>4,step=k%16,token=motifs[n][(step+[0,2,4,6,8,12,0][i])%16];
+     if(step===15&&bar===3)return null;
+     if(step===14&&bar===3)return root;
+     if(token==='.')return boss?root-5:null;
+     if(!i&&k%4===3)return null;
+     const degree=Number(token)+[0,2,1,0][bar]+[0,1,3,0,2,4,0][i];
+     return root+scale[degree%7]+12*Math.floor(degree/7)-(boss&&k%4===0?12:0);
+    });
+    out['road_'+key+'_'+i]=[melody,chords.map(c=>root-12+c),[.37,.29,.26,.31,.245,.225,.174][i]-(n%4)*.008];
+   }
+  });
+  return out;
+ }
+ const castNames=["리아|경비대장 하겐|의무관 노라|기관사 오토|광부 핀|기록관 마렌|토마스|성문대장 에다|마부 렌|종이장이 피오|신호수 린|퇴역병 가람|수리공 몰|서기 이든|신병 로하|기록사 이나|등지기 솔|종지기 도란|유리공 윤|오리|뱃사공 매화|우편배달부 노엘|조판사 나림|과수지기 다래|조율사 소이|인쇄공 모건|천문학자 예울|낭독가 이음|제본사 루|식자공 잉","초소장 자작|수습 정찰병 보미|약초꾼 단비|나루지기 마로|다리목수 길|봉화지기 연|전령 해솔|뱃사공 누리|새잡이 온|수의사 나리|정찰병 유라|염부 소금이|검은 망토 서린|피난민 이솔|도공 봄이|아루|가마지기 목진|약손 개울|수문지기 산들|종장이 달솔|파발꾼 한빛|권사 무간|수련생 솔|주물공 유담|북잡이 범|의무관 연두|심판 하루|권사 강철|견습생 묵|정원사 여울|인형사 토리|브란|세라|리안|단"].map(row=>row.split('|')),portraits=[];
+ function face(name){
+  const alias={'수습생 오리':'오리','수련생 아루':'아루','돌바람의 오토':'기관사 오토','무간':'권사 무간','해솔':'전령 해솔','핀':'광부 핀','에다와 교대조':'성문대장 에다'};
+  const key=name.replace(/^(교관|사범) |의 (기억|목소리|쪽지)$/g,'');
+  for(const [page,list] of castNames.entries()){
+   const i=list.indexOf(alias[key]||key);
+   if(i>=0)return {page,x:i%5*136,y:Math.floor(i/5)*160,url:'assets/story/roads30/people-'+page+'.webp'};
+  }
+ }
+ function portrait(parent,who,key){
+  let f=face(who);
+  const book=books.get(key);
+  if(!f&&book){
+   const name=({'네레':'기억을 엮는 네레','파수병':'고장 난 파수병'})[who]||who;
+   const n=Object.values(book.plan.enemies).indexOf(name);
+   if(n>=0)f={url:'assets/story/roads30/cast-'+book.style+book.part+'.webp',
+    x:n===6?700:112*n-12,y:n===6?10:72};
+  }
+  if(!f)return;
+  const node=document.createElement('div');
+  if(!node.style)return;
+  node.style.cssText='float:left;width:92px;height:92px;border-radius:14px;margin:0 16px 8px 0;background:#182c38 url("'+f.url+'") -'+(f.x+22)+'px -'+(f.y+4)+'px no-repeat;box-shadow:inset 0 0 0 2px #dabe76';
+  parent.append(node);
+ }
+ function actor(g,name,x,t){
+  const f=face(name);
+  if(!f)return false;
+  let img=portraits[f.page];
+  if(!img){img=portraits[f.page]=new Image();img.src=f.url}
+  if(!img.naturalWidth)return false;
+  const h=114+Math.round(Math.sin(t*2.7+f.x+f.y)*1.6);
+  g.drawImage(img,f.x,f.y,136,160,x-48,576-h,96,h);
+  return true;
+ }
+ function info(map){
+  const row=catalog().find(v=>v.mapId===map.storyId),book=books.get(map.journey.key);
+  const npcs=book.plan.rows.filter(q=>q.kind==='talk'&&q.map===map.storyId)
+   .map(q=>book.plan.people[q.target]||book.plan.people[q.who]).filter(Boolean);
+  return {monster:row?.monsters.map(v=>v.name).join(' · ')||'',level:row?row.min+'~'+row.max:null,npcs:[...new Set(npcs)]};
+ }
+ // Per-channel debounce keeps simultaneous area damage from stacking audio peaks.
+ const lastCue=new Map();
+ function cue(m,type){
+  if(typeof leafSound==='undefined'||m.x<cam-100||m.x>cam+W+100)return;
+  const bus=leafSound.storyBus?.();
+  if(!bus?.out)return;
+  const {ac,out}=bus,now=ac.currentTime;
+  if(now-(lastCue.get(type)??-1)<.075)return;
+  lastCue.set(type,now);
+  const j=current().journey,pitch=(1+j.style*.11+j.part*.04+m.species*.072)*(m.roadBoss ? .52 : 1);
+  const [start,end,duration]=[[190,45,.15],[380,78,.09],[310,34,.35],[80,360,.7],[150,640,.58],[120,24,.32]][type];
+  for(const ratio of [1,1.51]){
+   const o=ac.createOscillator(),v=ac.createGain();
+   o.type=ratio===1?'triangle':'sine';
+   o.frequency.setValueAtTime(start*pitch*ratio,now);
+   o.frequency.exponentialRampToValueAtTime(end*pitch*ratio,now+duration);
+   v.gain.setValueAtTime(.0001,now);v.gain.linearRampToValueAtTime((m.roadBoss ? .094 : .046)/ratio,now+.009);
+   v.gain.exponentialRampToValueAtTime(.0001,now+duration);
+   o.connect(v);v.connect(out);o.start(now);o.stop(now+duration+.01);
+  }
+ }
+ function animate(m,dt){
+  if(!m.alive){if(!m.faded)cue(m,2);m.faded=true;return}
+  if(m.roadBoss&&!m.age)cue(m,3);
+  m.age=(m.age||0)+dt;
+  if(m.hurt>(m.oldHurt||0))cue(m,1);
+  if(m.strikeEnd>(m.oldStrike||0))cue(m,0);
+  m.oldStrike=m.strikeEnd;m.oldHurt=m.hurt;
+ }
+ const powers=[
+  '광맥 파열','쇄도하는 성문','빙결 명령','철벽 진군',
+  '거울 파문','먹빛 낙인','제본의 바늘','침묵의 화음',
+  '뿔의 울림','물그물','유리 깃털','달그림자 포격',
+  '잔향권','밀물 장단','불꽃 난타','태산 붕권'
+ ];
+ function flourish(g,m,j,t,phase,lunging,dir,flying){
+  const v=j.style*4+j.part,n=m.species,base=palette[j.style],big=m.roadBoss;
+  const dead=!m.alive,progress=dead?1-Math.min(1,m.death/.38):big&&m.age<1.2?m.age/1.2:0;
+  g.save();g.translate(m.x,m.y);g.fillStyle=base[3];g.strokeStyle=base[4];
+  if(progress){
+   const count=big?28:11;
+   for(let k=0;k<count;k++){
+    const a=k*6.283/count+progress*(1+v%4),r=(big?160:69)*(dead?progress:1-progress);
+    g.fillStyle=base[2+k%3];g.fillRect(Math.sin(a)*r,-(big?80:38)+Math.cos(a)*r*.65+progress*(dead?26:-10),4+k%4,4+k%4);
+   }
+  }
+  if(flying&&!dead&&/새|까마귀|매|박쥐|나방|벌|솔개|날개/.test(m.name)){
+   for(const side of [-1,1]){
+    g.save();g.translate(side*14,-46);g.scale(side,1);g.rotate(Math.sin(phase*2.4)*.63);
+    g.globalAlpha=.58;
+    for(let k=0;k<5;k++){
+     g.fillStyle=base[4-k%3];g.fillRect(5*k,-6*k,20-k*2,7);
+    }
+    g.restore();
+   }
+  }
+  if(!dead&&lunging){
+   const u=Math.min(1,(m.strikeEnd-t)/.4);
+   g.scale(dir,1);g.translate(0,big?-75:-36);
+   for(let k=0;k<2+(n+v)%3;k++){
+    g.strokeStyle=base[4-k%3];g.lineWidth=2+4*u;
+    g.beginPath();g.arc(0,0,(big?90:39)+k*6,(1-u)*1.9-1.7+k*.09,(1-u)*1.9-.06+k*.09);g.stroke();
+   }
+  }else if(!dead&&m.walking&&!flying){
+   for(let k=0;k<4;k++){
+    const f=(phase/6.28+k*.25)%1;
+    g.globalAlpha=1-f;g.fillRect(-dir*(16+f*34),-3-f*14,5,4);
+   }
+  }else if(!dead){
+   for(let k=0;k<(big?9:3);k++){
+    const a=t*(1+n*.08)+k*2.4;
+    g.fillRect(Math.cos(a)*(big?90:34),-(big?80:32)+Math.sin(a)*(big?66:25),3,3);
+   }
+  }
+  g.restore();
+ }
  function tick(dt){
   if(window.leafLoading||Story.paused||menuOpen||p.hp<=0)return;
   const map=current(),j=map.journey,book=books.get(j.key),q=objective();
@@ -260,6 +403,7 @@ window.LeafRoads=(()=>{
    p.level>=map.min&&p.story?.[book.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
   for(let i=mobs.length-1;i>=0;i--){
    const m=mobs[i];
+   if(m.road)animate(m,dt);
    if(m.road&&(m.alive?!active:m.death<=0))mobs.splice(i,1);
   }
   if(!active)return;
@@ -296,11 +440,12 @@ window.LeafRoads=(()=>{
   if(m.pulse<.95&&!m.zones){
    const {part,style}=current().journey,center=p.x;
    const patterns=[[0],[-230,0,230],[-370,-120,120,370],[-470,-235,0,235,470]];
+   cue(m,4);
    m.radius=75+style*8;m.zones=patterns[(style+part)%4].map(dx=>center+dx);
   }
   if(m.pulse>0)return false;
   const hit=immune<=0&&Math.abs(p.y-GROUND)<56&&m.zones.some(x=>Math.abs(x-p.x)<m.radius);
-  m.last=m.zones;m.zones=null;m.pulse=3.4-current().journey.part*.24;return hit;
+  cue(m,5);m.last=m.zones;m.zones=null;m.pulse=3.4-current().journey.part*.24;return hit;
  }
  // Each sheet is a pair of panoramas. The camera pans inside one panel, without tiling its landmarks.
  const palette=[
@@ -370,12 +515,14 @@ window.LeafRoads=(()=>{
   if(m.x<cam-160||m.x>cam+W+160)return true;
   const map=current(),art=sheet(map.journey,'cast'),boss=m.roadBoss;
   if(!art.naturalWidth)return true;
-  const flying=/새$|매$|박쥐|나방|벌$|솔개|날개|망령|가오리|해파리|먼지령/.test(m.name)&&!boss;
-  const phase=t*(m.walking?9:4)+(m.seed||0);
+  const flying=/새$|까마귀|매$|박쥐|나방|벌$|솔개|날개|망령|가오리|해파리|먼지령/.test(m.name)&&!boss;
+  const stride=1+(m.species%3)*.12+map.journey.part*.04;
+  const phase=t*(m.walking?9:3)*stride+(m.seed||0);
   const dy=flying?10+Math.round(5*Math.sin(phase)):m.walking?Math.round(3*Math.abs(Math.sin(phase))):0;
   const hurt=m.hurt>.17,lunging=m.strikeEnd>t;
   const dir=m.facing===1?1:-1;
-  const x=Math.round(m.x)+(hurt?Math.sign(Math.sin(t*70))*3:lunging?dir*4:0);
+  flourish(g,m,map.journey,t,phase,lunging,dir,flying);
+  const x=Math.round(m.x)+(hurt?Math.sign(Math.sin(t*70))*3:lunging?dir*10*Math.sin((m.strikeEnd-t)*7.85):0);
   const width=boss?166:88,height=boss?146:78;
   g.save();
   if(!m.alive)g.globalAlpha=Math.max(0,Math.min(1,m.death/.36));
@@ -386,9 +533,20 @@ window.LeafRoads=(()=>{
   }
   // Sources face left. Both halves of a turn share the same foot anchor.
   g.save();g.translate(x,Math.round(m.y)-dy);g.scale(-dir,1);
+  const swing=Math.sin(phase);
+  g.rotate(!m.alive?(1-m.death/.38)*.74:hurt ? .12 :lunging?-.14:m.walking?swing*.058:swing*.012);
+  g.scale(1,1+.022*swing);
   g.imageSmoothingEnabled=true;
   const sx=boss?672:112*m.species,sy=boss?0:72,sw=boss?192:112,sh=boss?172:100;
-  g.drawImage(art,sx,sy,sw,sh,-width/2,-height+(boss?3:2),width,height);
+  // Offset paired foot strips in opposite phases. Keep the torso and outline anchored.
+  if(m.walking&&!flying&&m.alive&&!hurt&&!lunging){
+   const cut=Math.round(sh*.81),top=height*cut/sh,bottom=boss?3:2;
+   g.drawImage(art,sx,sy,sw,cut,-width/2,-height+bottom,width,top);
+   for(let i=0;i<2;i++){
+    const lift=Math.max(0,(i?1:-1)*swing)*4;
+    g.drawImage(art,sx+i*sw/2,sy+cut,sw/2,sh-cut,(i-1)*width/2,-height+top+bottom-.5,width/2,height-top+.5-lift);
+   }
+  }else g.drawImage(art,sx,sy,sw,sh,-width/2,-height+(boss?3:2),width,height);
   if(hurt){
    g.globalCompositeOperation='lighter';g.globalAlpha*=.42;
    g.drawImage(art,sx,sy,sw,sh,-width/2,-height+(boss?3:2),width,height);
@@ -434,13 +592,17 @@ window.LeafRoads=(()=>{
    if(q?.map===map.storyId){
     if(q.kind==='talk'){
      const name=book.plan.people[q.target]||book.plan.people[q.who]||q.target;
+     if(Math.abs(actorX()-cam-W/2)<=W/2+150){
+     if(!actor(g,name,actorX(),t)){
      const color=palette[(j.style+Object.keys(book.plan.people).indexOf(q.target))%4]||a;
      const y=574-Math.round(Math.sin(t*3)*1.6),id=Object.keys(book.plan.people).indexOf(q.target);
      const clothes=[...color.slice(0,4),'#ffdbb6'];
      pixels(g,citizen,actorX(),y,8,clothes);
      const hats=[['....4....','...434...','..33333..','111111111'],['..22222..','.2333332.','233444332'],['...2.2...','..44344..','.4333334.'],['...1111..','..133331.','.13332221'],['...444...','..32223..','..33333..']];
      pixels(g,hats[Math.abs(id)%5],actorX(),y-90,8,clothes);
+     }
      tag(g,actorX(),438,name+'  '+Story.control('talk'));
+     }
     }else if(q.kind==='inspect'){
      for(let n=1;n<=q.total;n++){
       const x=siteX(n,q.total),key=q.target+'_'+n,done=status()?.seen?.includes(key),next=!done&&(!q.order||q.order[count()]===key);
@@ -452,14 +614,46 @@ window.LeafRoads=(()=>{
     if(q.kind!=='talk'&&count()===q.total)tag(g,p.x,Math.max(120,p.y-205),ground()?'대화로 마무리  '+Story.control('talk'):'바닥으로 내려오세요');
    }
    for(const m of mobs)if(m.roadBoss&&m.alive){
+    const v=j.style*4+j.part;
+    if(m.age<1.25)tag(g,cam+W/2,174,'◆  '+m.name+'  ◆',a[4]);
+    if(m.zones)tag(g,cam+W/2,174,powers[v]+'  ·  점프',a[4]);
     const hit=m.pulse>3.2-j.part*.24;
     for(const x of (m.zones||(hit&&m.last)||[])){
      g.fillStyle=hit?'#ffdc83bc':'#ff462979';g.fillRect(x-m.radius,hit?518:560,2*m.radius,hit?56:14);
+     if(m.zones){
+      const u=Math.max(0,m.pulse/.95);
+      g.fillStyle=a[4];g.fillRect(x-m.radius*u,561,m.radius*2*u,3);
+      for(let k=0;k<4+j.part;k++){
+       const offset=k*6.283/(4+j.part)+u*4;
+       g.fillRect(x+Math.cos(offset)*m.radius*u,552-32*u+Math.sin(offset)*10,5,5);
+      }
+     }
+     if(hit){
+      const life=(3.4-j.part*.24-m.pulse)*5;
+      for(let k=0;k<7;k++){
+       const h=(1-life)*(65+((v+3)*(k+5)*17)%122);
+       const dx=(k-3)*m.radius*.26;
+       g.save();g.translate(x+dx,574);
+       g.fillStyle=a[2+k%3];
+       if(j.style===0){
+        g.rotate(dx*.003);g.fillRect(-8,-h,16,h);g.fillRect(-5,-h-9,10,9);
+       }else if(j.style===1){
+        g.translate(0,-h);g.rotate(.785+life*2);g.fillRect(-9,-9,18,18);
+        g.strokeStyle=a[4];g.strokeRect(-13,-13,26,26);
+       }else if(j.style===2){
+        g.rotate(-.3);g.fillRect(-2,-h,4,h);g.fillRect(-5,-h,10,14);
+       }else{
+        g.fillRect(-9,-h*.68,18,h*.68);g.fillRect(-5,-h,10,h*.44);
+        g.fillStyle=a[4];g.fillRect(-3,-h*.5,6,h*.5);
+       }
+       g.restore();
+      }
+     }
      g.fillStyle='#ffeba7';g.fillRect(x-m.radius,571,2*m.radius,3);
     }
    }
   }
   g.restore();
  }
- return Object.freeze({install,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();

@@ -59,6 +59,7 @@ const LeafAtlasData=(()=>{
   return book;
  }
  function area(map,i){
+  if(map.journey)return MAPS.find(m=>m.storyId===map.journey.key).name+' 일대';
   if(map.storyId)return '햇살잎 일대';
   if(map.job)return (JOBS[map.job]?.name||'직업')+' 수련길';
   if(map.capitalStage!=null||i===KING_WELCOME||i===GIYU_TRAINING)return '왕도 가는 길';
@@ -67,6 +68,7 @@ const LeafAtlasData=(()=>{
  }
  function inhabitants(i,events){
   const map=MAPS[i],id=map.storyId,npcs=new Set();
+  if(map.journey)return LeafRoads.info(map);
   let monster='',level;
   if(id){
    const local=Story.stages.filter(q=>q.place===id);
@@ -114,7 +116,7 @@ const LeafAtlasData=(()=>{
    const place=town[id]?'village':id;
    const region=area(m,i);
    if(!groups.has(region))groups.set(region,[]);
-   groups.get(region).push({id,place,name:m.name,current:p.map===i,...inhabitants(i,events)});
+   groups.get(region).push({id,place,journey:m.journey,name:m.name,current:p.map===i,...inhabitants(i,events)});
   });
   const result=[];
   for(const [title,list] of groups){
@@ -134,6 +136,12 @@ const LeafAtlasData=(()=>{
      const row=Math.floor(k/4),cols=Math.min(4,nodes.length-row*4);
      const fallback=[400+((row%2?cols-1-k%4:k%4)-(cols-1)/2)*182,204+(row-(rows-1)/2)*137,node.monster?'peak':'house'];
      const [x,y,kind,art,parent]=places[node.place]||fallback;
+     if(node.journey){
+      const j=node.journey;
+      if(j.i&&keys.has(j.key))road.push([j.key,node.place]);
+      const [cx,cy]=[[400,208],[132,115],[400,65],[668,115],[132,310],[400,345],[668,310]][j.i];
+      Object.assign(node,{x:cx,y:cy,kind});return;
+     }
      Object.assign(node,{x,y,kind,art:town[node.id]||art});
      // Indoor rooms branch off their own entrance, never through to the next field.
      if(parent){

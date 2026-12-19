@@ -17,7 +17,7 @@ window.LeafAtlas=(()=>{
   data.visit();
   if(mapName.textContent!==map.name){
    mapName.textContent=map.name;
-   put(mapLevel,map.storyId==='windhaven'?map.range:map.storyId?'Lv.'+(Story.stages.find(q=>q.place===map.storyId)?.lv||1):map.range||'');
+   put(mapLevel,map.journey||map.storyId==='windhaven'?map.range:map.storyId?'Lv.'+(Story.stages.find(q=>q.place===map.storyId)?.lv||1):map.range||'');
   }
   const range=mapLevel.textContent;
   const free=canUseM();
@@ -107,6 +107,11 @@ window.LeafAtlas=(()=>{
    '<g transform="translate(48 47)" fill="#ffebad" stroke="#4a3820"><circle r="19" fill="#173c34"/><path d="M0-27 5-5 22 0 5 4 0 22-5 4-22 0-5-5Z"/><path d="M0-27 0 0 5-5Z" fill="#cb5843"/></g>');
  }
  let pages=[],selected,timer;
+ function vista(el,j,pin){
+  el.style.backgroundImage='url("assets/story/roads30/vista-'+j.style+j.part+'.webp")';
+  el.style.backgroundSize=pin?'232% 700%':'100% 700%';
+  el.style.backgroundPosition='center '+(100*j.i/6)+'%';
+ }
  function show(node,button){
   if(selected===button)return;
   selected?.setAttribute('aria-pressed','false');
@@ -117,6 +122,8 @@ window.LeafAtlas=(()=>{
   put(enemy,node.monster?node.monster+' (Lv.'+node.level+')':'없음');
   put(people,node.npcs.join(' · ')||'없음');
   clearTimeout(timer);
+  art.style.backgroundSize='';art.style.backgroundPosition='';
+  if(node.journey){art.replaceChildren();vista(art,node.journey,false);return}
   art.style.backgroundImage='';art.innerHTML=symbol(node.kind);
   if(node.art)timer=setTimeout(()=>{
    art.style.backgroundImage='url("assets/story/'+node.art+'.webp")';art.replaceChildren();
@@ -135,6 +142,9 @@ window.LeafAtlas=(()=>{
    if(n.y>=350)b.classList.add('la-south');
    b.style.left=n.x/8+'%';b.style.top=n.y/4.6+'%';
    b.innerHTML=symbol(n.kind)+'<span></span>';
+   if(n.journey){
+    const icon=b.querySelector('svg');icon.classList.add('leaf-landmark');vista(icon,n.journey,true);
+   }
    b.querySelector('span').textContent=n.place==='village'?'햇살잎 마을':n.name;
    b.setAttribute('aria-label',n.name+(n.current?' · 현재 위치':''));
    b.setAttribute('aria-pressed','false');

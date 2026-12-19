@@ -548,5 +548,6 @@
   ["game.js", "goal:6+Math.floor(stage/2),reward:220+stage*60", "goal:stage<6?5:10,reward:220+stage*60+(6+Math.floor(stage/2)-(stage<6?5:10))*(150+stage*27)"],
   ["game.js", "goal:8,reward:150,platforms:", "goal:5,reward:345,platforms:"],
   ["game.js", "goal:8,reward:250,platforms:", "goal:5,reward:580,platforms:"],
-  ["game.js", "goal:12,reward:900,platforms:", "goal:10,reward:1600,platforms:"]
+  ["game.js", "goal:12,reward:900,platforms:", "goal:10,reward:1600,platforms:"],
+  ["audio.js", " const titleMelody=[", " if(typeof LeafRoads!=='undefined'&&LeafRoads.score)Object.assign(tunes,LeafRoads.score());\n const titleMelody=["]
 ]
