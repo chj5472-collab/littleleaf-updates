@@ -257,3 +257,41 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' · wardrobe re
  assert.ok(F.style(b,0,'hat',null));assert.equal(F.load(b).look.hat.id,F.load(b).items.hat.id);
  assert.ok(F.style(b,0,null,null));assert.equal(Object.keys(b.gear.firstStyle).length,0);
 });
+
+for(const job of ['warrior','mage','archer','fighter'])test(job+' · three presets, exact copies, reload, missing gear and atomic switches',()=>{
+ const c=setup(job),{F,L}=c;
+ let a=c.p,m=L.session(a,0).model;
+ c.currentArmor=()=>true;c.menuOpen='character';
+ const key=i=>JSON.stringify(a.gear.firstPresets?.[i]??null);
+ const run=(i,op)=>F.preset(a,0,i,op,key(i));
+ const weapon=c.items.find(it=>it.job===job&&it.kit);
+ a.equipment.weapon=weapon.kit;
+ assert.equal(run(2,'store'),'');
+ const first=m.receive('shared_rabbit_hat'),second=m.receive(first.itemId);
+ for(const it of c.items.filter(it=>it.set===weapon.set&&!it.kit||it===weapon))
+  assert.ok(F.equip(a,0,it.slot,m.receive(it.id).uid));
+ const full=JSON.stringify(F.load(a).stats);
+ assert.equal(run(1,'store'),'');
+ assert.ok(F.equip(a,0,'hat',second.uid));
+ assert.ok(F.style(a,0,'hat',first.itemId));
+ assert.equal(run(0,'store'),'');
+ a=c.p=JSON.parse(c.saved);L.restore(a);m=L.session(a,0).model;
+ let saves=0;c.save=()=>saves++;
+ assert.equal(run(2,'apply'),'');assert.equal(saves,1);
+ assert.equal(a.equipment.armor,true);assert.equal(Object.keys(a.gear.firstEquipped).length,0);
+ assert.equal(run(1,'apply'),'');assert.equal(saves,2);
+ assert.equal(JSON.stringify(F.load(a).stats),full);
+ assert.equal(run(0,'apply'),'');assert.equal(a.gear.firstEquipped.hat,second.uid);
+ assert.equal(a.gear.firstStyle.hat,first.itemId);
+ assert.equal(run(2,'apply'),'');
+ a.level=10;const snapshot=JSON.stringify(a);
+ assert.match(run(1,'apply'),/레벨/);assert.ok(F.preset(a,1,1,'apply',key(1)));
+ assert.equal(JSON.stringify(a),snapshot);a.level=30;
+ assert.ok(m.sell(second.uid,1));
+ a=c.p=JSON.parse(JSON.stringify(a));L.restore(a);m=L.session(a,0).model;
+ assert.notEqual(m.receive(first.itemId).uid,second.uid);
+ const before=JSON.stringify(a);
+ assert.match(run(0,'apply'),/찾을 수/);assert.equal(JSON.stringify(a),before);
+ const stale=key(0);assert.equal(run(0,'clear'),'');
+ assert.ok(F.preset(a,0,0,'store',stale));assert.equal(key(0),'null');
+});

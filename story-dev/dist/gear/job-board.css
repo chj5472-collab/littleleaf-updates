@@ -80,3 +80,10 @@
 
 #game #menuBackdrop .ljb-header{flex-wrap:wrap}
 #game #menuBackdrop .ljb-modes{max-width:100%;flex-wrap:wrap}
+
+#game #menuBackdrop .ljb-status .ljb-reset{margin-right:6px;padding:3px 7px}
+#game #menuBackdrop .ljb-presets[open]{grid-template-rows:auto auto minmax(0,1fr) auto auto;overflow:auto}
+#game #menuBackdrop .ljb-summary{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;padding:10px;background:#fff5d8;border:1px solid #c99d57;border-radius:8px;font-size:13px;overflow:auto;min-height:52px}
+.ljb-summary p{grid-column:1/-1}
+.ljb-summary strong{text-align:right;overflow-wrap:anywhere}
+#game #menuBackdrop .ljb-presets .ljb-actions button{padding:7px 3px;white-space:normal}

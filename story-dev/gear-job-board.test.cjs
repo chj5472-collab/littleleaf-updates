@@ -106,7 +106,20 @@ test('native change and isolated seven-slot fitting dialogs use separate action 
  };
  chooseSkin();assert.equal(actor.gear.firstStyle.weapon,skin.id);
  chooseSkin();assert.deepEqual(actor.gear.firstStyle,{});
- assert.equal(nativeCalls.length,1);api.reset();
+ assert.equal(nativeCalls.length,1);
+ const ops=[];
+ sandbox.LeafFirstJob.inspectPreset=(a,entry)=>entry?{labels:Array(7).fill('장비')}:{error:'빈 조합'};
+ sandbox.LeafFirstJob.preset=(a,n,i,op)=>{
+  ops.push([i,op]);a.gear.firstPresets??=[];a.gear.firstPresets[i]=op==='clear'?null:{};return '';
+ };
+ hero.querySelectorAll('.ljb-mode')[0].click();
+ hero.querySelector('.ljb-status').querySelector('.ljb-reset').click();
+ const dlg=details.querySelector('.ljb-presets');
+ dlg.querySelectorAll('.ljb-mode')[1].click();
+ dlg.querySelector('.ljb-reset').click();dlg.querySelector('.ljb-reset').click();
+ dlg.querySelector('.ljb-actions').parentNode.children.at(-1).querySelector('.ljb-cancel').click();
+ dlg.querySelector('.ljb-confirm').click();
+ assert.deepEqual(ops,[[1,'store'],[1,'apply']]);assert.equal(dlg.open,false);api.reset();
 });
 
 test('all 125 designs expose one balance proposal without mutating catalog rows',()=>{

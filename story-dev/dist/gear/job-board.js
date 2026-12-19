@@ -161,7 +161,55 @@
    else foot.append(el('span','','장비 칸을 눌러 보유 장비를 선택하세요.'));
    status.textContent=(root.LeafSharedWear?.preview?.()||root.LeafWeaponWear?.preview?.())?'F8 외형 시험 중 · 슬롯은 실제 착용 장비를 표시해요.':'강화와 옵션 재설정은 직업 마을 대장장이에게 맡기세요.';
   }
+  if(mode==='actual'&&live?.preset){
+   const trigger=btn('장비 프리셋',()=>{if(alive())openPresets(trigger)},'ljb-reset');
+   const hint=status.textContent;
+   status.textContent='';status.append(trigger,el('span','',hint));
+  }
   hero.append(head,stage,foot,status);
+  function openPresets(trigger){
+   if(details.querySelector('.ljb-dialog'))return;
+   const dialog=el('dialog','ljb-dialog ljb-presets'),bar=el('div','ljb-dialog-head');
+   const tabs=el('div','ljb-actions'),list=el('div','ljb-summary'),note=el('div','ljb-status'),actions=el('div','ljb-actions');
+   const names=['사냥용','보스용','이동용'];
+   let index=0,revision=0;
+   const valid=()=>alive()&&dialog.open&&dialog.isConnected&&state.mode()==='actual';
+   function close(){revision++;dialog.close();dialog.remove();if(trigger.isConnected)trigger.focus()}
+   dialog.setAttribute('aria-label','장비 프리셋');note.setAttribute('role','status');
+   bar.append(el('strong','','장비 프리셋'),btn('닫기',close,'ljb-cancel'));
+   dialog.append(bar,tabs,list,note,actions);details.append(dialog);
+   dialog.oncancel=e=>{e.preventDefault();close()};
+   dialog.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}};
+   function show(i,notice=''){
+    index=i;
+    const ticket=++revision,entry=here.actor.gear?.firstPresets?.[i]??null;
+    const expected=JSON.stringify(entry),result=live.inspectPreset(here.actor,entry);
+    tabs.replaceChildren();list.replaceChildren();actions.replaceChildren();
+    names.forEach((name,n)=>{
+     const tab=btn(name,()=>{if(valid())show(n)},'ljb-mode');
+     tab.setAttribute('aria-pressed',String(n===i));tabs.append(tab);
+    });
+    if(result.error)list.append(el('p','',result.error));
+    else slots.forEach(([,label],n)=>list.append(el('span','',label),el('strong','',result.labels[n])));
+    note.textContent=notice||'빈 부위까지 함께 변경해요. 외형 설정은 유지됩니다.';
+    function run(action){
+     if(!valid()||ticket!==revision||index!==i)return;
+     const error=live.preset(here.actor,here.slot,i,action,expected);
+     if(error)return show(i,error);
+     if(action==='apply'){close();return}
+     show(i,names[i]+(action==='clear'?' 프리셋을 비웠어요.':' 프리셋을 저장했어요.'));
+    }
+    function ask(action){
+     if(!valid()||ticket!==revision)return;
+     note.textContent=names[i]+(action==='clear'?' 프리셋을 비울까요? 장비는 유지돼요.':' 조합을 현재 장비로 덮어쓸까요?');
+     actions.replaceChildren(btn('취소',()=>show(i),'ljb-cancel'),btn('확인',()=>run(action),'ljb-confirm'));
+    }
+    const apply=btn('일괄 착용',()=>run('apply'),'ljb-confirm');apply.disabled=!!result.error;
+    if(entry)actions.append(btn('비우기',()=>ask('clear'),'ljb-cancel'));
+    actions.append(btn('현재 장비 저장',()=>entry?ask('store'):run('store'),'ljb-reset'),apply);
+   }
+   dialog.showModal();show(0);
+  }
   function ensureArmor(){
    return ready??=(armorAPI().then(async api=>{await api.prepare(here.job);armor=api;if(alive())for(const [slot,b] of slotNodes)paintSlot(slot,b);return api}).catch(e=>{ready=null;throw e}));
   }

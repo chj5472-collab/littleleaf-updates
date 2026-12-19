@@ -142,6 +142,60 @@ window.LeafFirstJob=(()=>{
   if(uid===null)delete worn[part];else worn[part]=uid;
   changed(a);refreshMenus();return true;
  }
+ const presetSlots=Object.freeze(['hat','weapon','shirt','gloves','pants','boots','cape']);
+ function capture(a){
+  return {job:a.job,weapon:a.equipment.weapon??null,armor:!!a.equipment.armor,
+   pieces:presetSlots.map(part=>{
+    const uid=a.gear.firstEquipped?.[part];
+    return uid?{uid,itemId:a.gear.inventory.find(r=>r.uid===uid)?.itemId}:null;
+   })};
+ }
+ function inspectPreset(a,entry){
+  if(!entry)return {error:'저장된 조합이 없어요.'};
+  if(!eligible(a)||entry.job!==a.job||!Array.isArray(entry.pieces)||entry.pieces.length!==7||
+     typeof entry.armor!=='boolean'||entry.weapon!==null&&typeof entry.weapon!=='string')
+   return {error:'현재 직업에 맞지 않는 조합이에요.'};
+  const worn={},labels=[];
+  for(const [i,part] of presetSlots.entries()){
+   const piece=entry.pieces[i];
+   if(piece===null){
+    labels.push(part==='weapon'&&entry.weapon?currentWeapons()[entry.weapon]?.name||entry.weapon:
+     part==='shirt'&&entry.armor?'수련복':'비어 있음');
+    continue;
+   }
+   const item=get(piece?.itemId),matches=a.gear.inventory.filter(r=>r.uid===piece?.uid);
+   if(!item||item.slot!==part||!piece?.uid||matches.length!==1||matches[0].pending||matches[0].itemId!==item.id)
+    return {error:(item?.name||'저장 장비')+' · 가방에서 해당 장비를 찾을 수 없어요.'};
+   if(!usable(a,item))return {error:item.name+' · 직업 또는 레벨 조건을 확인하세요.'};
+   if(item.kit&&entry.weapon!==item.kit||part==='shirt'&&entry.armor)
+    return {error:'무기 또는 수련복 정보가 일치하지 않아요.'};
+   worn[part]=piece.uid;
+   labels.push(item.name+(matches[0].enhance?' +'+matches[0].enhance:''));
+  }
+  if(entry.weapon!==null&&!Object.hasOwn(currentWeapons(),entry.weapon)||entry.armor&&!currentArmor())
+   return {error:'현재 사용할 수 없는 기본 장비가 있어요.'};
+  return {worn,labels};
+ }
+ function preset(a,slot,index,action,expected){
+  if(a!==p||!eligible(a)||slot!==activeCharacterSlot||!Number.isInteger(slot)||slot<0||
+     !Number.isInteger(index)||index<0||index>2||menuOpen!=='character'||!started||window.leafLoading||
+     !a.equipment||!StoryLedger.session(a,slot))return '장비창을 다시 열어 주세요.';
+  const entries=a.gear.firstPresets?.slice()||[],old=entries[index]??null;
+  if(JSON.stringify(old)!==expected)return '저장된 조합이 변경됐어요. 다시 선택하세요.';
+  if(action==='clear'&&old)entries[index]=null;
+  else if(action==='store'||action==='apply'){
+   const entry=action==='store'?capture(a):old;
+   const result=inspectPreset(a,entry);
+   if(result.error)return result.error;
+   if(action==='apply'){
+    a.gear.firstEquipped=result.worn;
+    a.equipment.weapon=entry.weapon;a.equipment.armor=entry.armor;
+    changed(a);refreshMenus();return '';
+   }
+   entries[index]=entry;
+  }else return '저장된 조합을 선택하세요.';
+  a.gear.firstPresets=entries;save();return '';
+ }
  function changed(a){
   cache.delete(a);
   a.hp=Math.min(a.hp,maxHP());a.mp=Math.min(a.mp,maxMP());
@@ -269,5 +323,5 @@ window.LeafFirstJob=(()=>{
    facts:[['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text],...comparison(a,row,remove)],
    source:source(a,item),meta:remove?'해제 예상 · 1차 장비 보너스 기준':!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중 · 1차 장비 보너스 비교 (무기 계열 고유 수치 제외)'};
  }
- return Object.freeze({price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

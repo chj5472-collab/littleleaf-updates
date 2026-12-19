@@ -97,6 +97,13 @@
       if (pinned) return {version:1,items,equipped,catalog:[...catalog],grants,pendingDrops};
       for (const item of pendingDrops) item.pending=true;
       const restored={version:1,inventory:items.concat(pendingDrops),equipped,collection:[...catalog],claimed:grants};
+      if(Array.isArray(data?.firstPresets)){
+        restored.firstPresets=data.firstPresets.slice(0,3).map(entry=>{
+          if(!entry||typeof entry.job!=='string'||!Array.isArray(entry.pieces)||entry.pieces.length!==7)return null;
+          return {job:entry.job,weapon:entry.weapon,armor:entry.armor,
+            pieces:entry.pieces.map(r=>r===null?null:{uid:r?.uid,itemId:r?.itemId})};
+        });
+      }
       if(data?.firstEquipped||data?.firstStyle){
         if(data.firstStyle)restored.firstStyle={...data.firstStyle};
         restored.firstEquipped={...data.firstEquipped};
@@ -119,6 +126,9 @@
       const grants=pinned?gear.grants:gear.claimed;
       const handled = new WeakSet(), known = new Set([...allIds,...catalogIds]);
       const allocated = new Set([...inventory,...(gear.pendingDrops||[])].map(i=>i.uid));
+      // A sold copy must not silently bind to another drop after reloading.
+      for(const preset of gear.firstPresets||[])
+        for(const r of preset?.pieces||[])if(r?.uid)allocated.add(r.uid);
       let serial = 0, lessonUid = null;
       const owns = uid => inventory.find(i=>i.uid===uid && !i.pending);
       const bag = () => inventory.filter(i=>!i.pending);
