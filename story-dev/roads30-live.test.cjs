@@ -52,7 +52,7 @@ function world(job){
  for(const file of [...events,'maps/roads30.js','events/trial.js','events/springs.js','events/quest-log.js'])dist(file);
  c.LeafFinaleView={create(act){c.act=act;return {show(v){c.scene=v},close(){c.scene=null}}}};
  dist('events/finale.js');
- dist('events/achievements.js');
+ dist('events/achievements.js');dist('events/perfect.js');
  const discovered=new Set();
  c.characterCreated=true;c.secondJobTestVisit=null;
  c.LeafAtlasData={visit:()=>({maps:discovered,owner:c.p,slot:c.activeCharacterSlot})};
@@ -215,7 +215,12 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
       second=c.mobs.find(r=>r!==m&&r.alive&&r.monsterId===q.target);
      }
      const before=c.p.coins,old=bag().length;
+     if(m.roadBoss){
+      assert.match(c.LeafPerfect.status(),/도전 중/);
+      if(branch){c.LeafPerfect.hit();assert.match(c.LeafPerfect.status(),/실패/)}
+     }
      strike(m);f.killed(m);
+     if(m.roadBoss)assert.equal(c.p.achievements?.records['perfect:'+m.source],branch?undefined:1);
      assert(m.paid,q.id);
      const full=map().journey.part?c.LeafExpeditions.killXP(10+5*map().journey.part,m.roadBoss):m.roadBoss?100:20;
      assert.equal(m.xp,full,q.id);
@@ -280,6 +285,9 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   assert.equal(medals().find(d=>d.id==='secret-4').n,hidden.size);
   assert.equal(medals().find(d=>d.id==='gear-50').n,Math.min(50,new Set(c.p.gear.collection).size));
   // Once the story is complete, retrace all four towns without quest shortcuts.
+  const perfect=()=>medals().filter(d=>d.category==='퍼펙트');
+  assert.equal(perfect().length,5);
+  assert.equal(perfect().filter(d=>d.earned).length,branch?0:4);
   const questState=()=>JSON.stringify(c.p.story,(key,value)=>key==="monsterBook"?undefined:value);
   const story=questState(),routeCoins=c.p.coins,bookKills=Object.values(c.p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0);
   for(let part=3;part>=0;part--){
@@ -300,6 +308,19 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   assert.equal(questState(),story);
   assert.equal(Object.values(c.p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0),bookKills+4);
   assert(medals().find(d=>d.id==='secret-4').earned);
+  for(let part=3;part>=0;part--){
+   const hub=c.p.map;
+   const arena=f.gates().find(d=>c.MAPS[d.to].journey?.i===6);
+   door(arena.to);
+   for(let i=0;i<15;i++)f.tick(.2);
+   const boss=c.mobs.find(m=>m.roadBoss);assert(boss?.roadRematch);
+   const before=c.p.coins;
+   strike(boss);assert(boss.paid);
+   assert.equal(c.p.coins,before);
+   assert.equal(c.p.achievements.records['perfect:'+boss.source],1);
+   door(hub);if(part)door(towns[part-1]);
+  }
+  assert.equal(perfect().filter(d=>d.earned).length,4);
   t.diagnostic(JSON.stringify({job,branch,doors,kills,bosses,coins,equipment,native,detours:hidden.size}));
  });
 }

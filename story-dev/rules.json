@@ -573,5 +573,9 @@
   ["index.html", "<script src=\"events/trial.js\"></script>", "<script src=\"events/trial.js\"></script><link rel=\"stylesheet\" href=\"events/finale.css\"><script src=\"events/finale-view.js\"></script><script src=\"events/finale.js\"></script>"],
   ["game.js", "custom,p:{story:p.story,gear:p.gear,", "custom,p:{story:p.story,achievements:p.achievements,gear:p.gear,"],
   ["game.js", "stats:p.stats}}));}catch{}}", "stats:p.stats}}));return true;}catch{return false}}"],
-  ["index.html", "<script src=\"gear/world-map.js\"></script>", "<script src=\"gear/world-map.js\"></script><link rel=\"stylesheet\" href=\"events/medals.css\"><script src=\"events/achievements.js\"></script><script src=\"events/medals.js\"></script>"]
+  ["index.html", "<script src=\"gear/world-map.js\"></script>", "<script src=\"gear/world-map.js\"></script><link rel=\"stylesheet\" href=\"events/medals.css\"><script src=\"events/achievements.js\"></script><script src=\"events/medals.js\"></script>"],
+  ["game.js", "p.hp-=dmg;recordAdventurerHit(dmg);", "window.LeafPerfect?.hit();p.hp-=dmg;recordAdventurerHit(dmg);"],
+  ["game.js", "window.LeafSprings?.revive()||", "window.LeafPerfect?.retreat()||window.LeafSprings?.revive()||"],
+  ["game.js", "if(!started||menuOpen||Math.abs(p.y-GROUND)>20)return false;", "if(!started||menuOpen||Math.abs(p.y-GROUND)>20)return false;\n if(window.LeafPerfect?.retreat())return true;"],
+  ["index.html", "<script src=\"events/achievements.js\"></script>", "<script src=\"events/achievements.js\"></script><script src=\"events/perfect.js\"></script>"]
 ]

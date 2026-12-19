@@ -1,6 +1,6 @@
 'use strict';
 window.LeafMedals=(()=>{
- const model=LeafAchievements,groups=[...new Set(model.defs.map(d=>d.category))];
+ const model=LeafAchievements,groups=[...new Set(model.defs.map(d=>d.category)),'퍼펙트'];
  const book=document.createElement('dialog'),entry=document.createElement('button'),toast=document.createElement('div');
  entry.type='button';entry.id='medals-open';entry.setAttribute('aria-haspopup','dialog');
  // The map overlay loads journal.js asynchronously. Either script may finish first.
@@ -11,7 +11,8 @@ window.LeafMedals=(()=>{
  book.innerHTML='<header><h2 id="medals-title">모험 업적</h2><strong></strong><progress aria-label="전체 달성도"></progress><button aria-label="업적 닫기">×</button></header>'+
   '<nav aria-label="업적 분류"></nav><div class="lm-bar"><span></span><select aria-label="달성 상태"><option>전체 상태</option><option>수령 가능</option><option>진행 중</option><option>수령 완료</option></select></div>'+
   '<section aria-label="업적 목록"></section><footer><span role="status"></span><button>모두 받기</button></footer>';
- document.body.append(book,toast);
+ const badge=document.createElement('div');badge.id='perfect-status';badge.hidden=true;
+ document.body.append(book,toast,badge);
  const get=s=>book.querySelector(s),list=get('section'),filters=get('nav'),status=get('select'),all=get('footer button');
  const pending=d=>d.earned&&!d.claimed;
  const available=rows=>rows.filter(pending).reduce((sum,d)=>sum+d.coins,0);
@@ -20,7 +21,7 @@ window.LeafMedals=(()=>{
  let owner,slot,category='전체',fromJournal=false,timer,noticeOwner,waiting=[];
  function announce(){
   if(!waiting.length||menuOpen||Story.paused||!toast.hidden||document.querySelector('dialog[open]'))return;
-  toast.textContent='업적 달성　'+waiting[0].title+(waiting.length>1?' 외 '+(waiting.length-1)+'개':'')+'　·　'+(keyFree()?'Y':'퀘스트 → 업적');
+  toast.textContent=(waiting[0].category==='퍼펙트'?'퍼펙트 클리어　':'업적 달성　')+waiting[0].title+(waiting.length>1?' 외 '+(waiting.length-1)+'개':'')+'　·　'+(keyFree()?'Y':'퀘스트 → 업적');
   waiting=[];toast.hidden=false;
   clearTimeout(timer);timer=setTimeout(()=>{toast.hidden=true},3600);
  }
@@ -43,7 +44,8 @@ window.LeafMedals=(()=>{
   'M3 5H10V6H14V5H21V18H14V20H10V18H3ZM6 8V15H10V8ZM14 8V15H18V8Z',
   'M15 3H21V9H19V11H17V13H15V15H13V13H11V11H13V9H15ZM5 10H8V12H10V14H12V16H14V19H11V17H9V19H7V21H3V17H5V15H7V13H5Z',
   'M10 2H14V6H17V9H22V13H17V16H14V22H10V16H7V13H2V9H7V6H10ZM10 9V13H14V9Z',
-  'M6 4H18V6H20V8H22V12H20V14H18V16H16V18H14V20H10V18H8V16H6V14H4V12H2V8H4V6H6ZM8 7V9H5V11H10V9H13V7Z'
+  'M6 4H18V6H20V8H22V12H20V14H18V16H16V18H14V20H10V18H8V16H6V14H4V12H2V8H4V6H6ZM8 7V9H5V11H10V9H13V7Z',
+  'M5 3H19V5H23V11H21V13H17V15H14V19H18V22H6V19H10V15H7V13H3V11H1V5H5ZM3 7V10H5V7ZM19 7V10H21V7ZM11 5V8H8V10H11V13H13V10H16V8H13V5Z'
  ];
  function card(d){
   const item=document.createElement('article'),i=groups.indexOf(d.category);
@@ -55,6 +57,13 @@ window.LeafMedals=(()=>{
   b.disabled=!pending(d);b.setAttribute('aria-label',d.title+' '+b.textContent);
   const hero=owner,index=slot;
   b.onclick=()=>collect(hero,index,d.id);
+  if(!d.earned&&d.id===window.LeafPerfect?.common.id&&LeafPerfect.canRetry()){
+   b.disabled=false;b.textContent='재도전';b.setAttribute('aria-label','타락한 수정방울 재도전');
+   b.onclick=()=>{
+    if(!owns(hero,index)||!LeafPerfect.canRetry())return;
+    close(false);LeafPerfect.retry(hero,index);
+   };
+  }
   return item;
  }
  function render(rows,message=''){
@@ -134,6 +143,11 @@ window.LeafMedals=(()=>{
  },true);
  return Object.freeze({owns,notify,attach,check(){
   if(book.open&&!owns(owner,slot))close(false);
+  const label=window.LeafPerfect?.status()||'';
+  if(label!==badge.textContent){
+   badge.textContent=label;badge.hidden=!label;
+   badge.dataset.failed=String(label.includes('실패')||label.includes('피격 있음'));
+  }
   if(noticeOwner!==p||!started||window.leafLoading){
    if(waiting.length)waiting=[];
    if(!toast.hidden)toast.hidden=true;

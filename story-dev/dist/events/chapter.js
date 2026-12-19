@@ -176,6 +176,7 @@ window.LeafChapter=(()=>{
  function kill(m,kind){
   const info=spawnInfo();
   if(!info||m.alive!==false||m.source!=='story'||!m.storyMob||!mobs.includes(m)||!!m.storyBoss!==info.boss)return;
+  if(info.boss)window.LeafPerfect?.finish(m);
   mobs=mobs.filter(x=>x!==m);
   const q=current(),o=next(q);
   if(o.kind==='rockKill'&&kind!=='rock'){msg('돌 던지기로 마지막 공격을 해 보세요.');p.mp=maxMP()}

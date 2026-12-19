@@ -227,7 +227,7 @@
   if(n<9)p.skills.highJump=0;
   p.hp=maxHP();p.mp=maxMP();restoreCharacterQuickbar();refreshMenus();msg('개발 레벨 '+p.level)
  });
- for(const k of ['god','lines'])wire(k,()=>{s[k]=!s[k];msg(el(k).textContent+(s[k]?' 켜짐':' 꺼짐'))});
+ for(const k of ['god','lines'])wire(k,()=>{s[k]=!s[k];if(k==='god'&&s[k])window.LeafPerfect?.hit();msg(el(k).textContent+(s[k]?' 켜짐':' 꺼짐'))});
  wire('heal',()=>{p.hp=maxHP();p.mp=maxMP()});
  wire('near',()=>{if(s.marker()===null)s.toggle();p.x=s.marker()-70;p.y=GROUND;p.vy=0;cam=cameraForPlayer()});
  wire('move',()=>s.moveNpc(p.x+92));wire('hide',s.toggle);

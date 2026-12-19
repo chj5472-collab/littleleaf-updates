@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function world(expanded=false,withAudio=false){
  const noop=()=>{};
- const c=vm.createContext({started:true,activeCharacterSlot:0,menuOpen:false,W:1280,H:720,GROUND:574,WORLD:2050,cam:0,
+ const c=vm.createContext({started:true,characterCreated:true,secondJobTestVisit:null,activeCharacterSlot:0,menuOpen:false,W:1280,H:720,GROUND:574,WORLD:2050,cam:0,
   MAPS:[{},...['mage','warrior','archer','fighter'].map(job=>({room:true,job,width:1920}))],JOB_GATE:0,ROUTES:{mage:1,warrior:2,archer:3,fighter:4},mobs:[],ElinaHome:{},SkyTrial:{enter(){}},WindhavenArt:{},
   CustomEvent:class{},dispatchEvent:noop,Image:class{},performance,bindings:{},keyName:x=>x,StoryEvents:{active:()=>false},StoryTrial:{active:()=>false},
   StoryDialogue:{active:()=>false,open(q,mode,finish){finish()}},StoryRewards:{show:noop},StoryMotionArt:{prepareActor:noop},
@@ -12,7 +12,7 @@ function world(expanded=false,withAudio=false){
   gainXP(n){const p=c.p;p.xp+=n;while(p.xp>=50*p.level){p.xp-=50*p.level;p.level++}}
  });
  c.window=c;
- for(const path of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard','dist/maps/windhaven-data','dist/maps/windhaven','story','dist/events/quest-log','dist/events/consumables','dist/events/springs','dist/events/windhaven-quests','dist/events/chapter'])
+ for(const path of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard','dist/maps/windhaven-data','dist/maps/windhaven','story','dist/events/quest-log','dist/events/consumables','dist/events/springs','dist/events/windhaven-quests','dist/events/chapter','dist/events/achievements','dist/events/perfect'])
   vm.runInContext(fs.readFileSync(__dirname+'/'+path+'.js','utf8'),c,{filename:path});
  if(expanded)for(const file of ['wind-forest','leon-training','sun-mushroom','star-crystal','highland-routes','highlands'])
   vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c,{filename:file});
@@ -123,6 +123,7 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
      }
      const m=c.mobs[0];assert.ok(m,desc);m.alive=false;p.x=m.x;p.y=m.y;
      s.killed(m,o.kind==='rockKill'?'rock':'basic');s.killed(m,'basic');
+     if(n===20)assert.equal(c.p.achievements.records['perfect:corrupted_crystal_slime'],1);
      if(expanded&&n===13&&j<40){
       if(j===39)assert.equal(L.current().objectives.find(v=>v.count<v.total).kind,'collect');
       continue;
@@ -445,4 +446,28 @@ test('Windhaven keeps the previous journal while new contracts require the full 
  for(let n=0;n<15;n++)assert.ok(L.record('kill','grass_slime'));
  assert.equal(p.xp,30);assert.ok(L.open({to:'windhaven'}));
  assert.ok(!L.record('kill','grass_slime'));assert.equal(p.xp,30);
+});
+test('crystal retry returns to the same job town and has no XP, drop, or chapter payout',()=>{
+ const {c,s}=world(),p=c.p;
+ p.job='mage';p.level=11;
+ Object.assign(p.story,{status:'done',id:'gate',chapter:1,history:{'windhaven:24':{},'windhaven:20':{}}});
+ const town=c.MAPS.push({storyId:'stillwater',journey:{job:p.job,i:0},width:2880})-1;
+ c.LeafRoads={enter(){}};
+ const load=c.loadMap;c.loadMap=i=>{c.mobs=[];load(i)};
+ c.loadMap(town);
+ const challenge=c.LeafPerfect,base=p.coins;
+ for(const hit of [true,false]){
+  assert(challenge.canRetry());
+  challenge.retry(p,0);
+  assert.equal(c.p.map,s.ids.cave);assert.equal(c.mobs.length,1);
+  assert.equal(p.story.place,'stillwater');assert.equal(challenge.home(),town);
+  const m=c.mobs[0];assert(m.storyBoss&&m.alive&&m.source==='echo');
+  if(hit)challenge.hit();
+  m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+  assert.equal(!!p.achievements?.records?.[challenge.common.id],!hit);
+  assert.equal(p.coins,base);assert.equal(p.xp,0);
+  assert.equal(Object.keys(p.story.history).length,2);
+  assert(challenge.retreat());assert.equal(p.map,town);assert(!challenge.retreat());
+ }
+ assert(!challenge.canRetry());
 });

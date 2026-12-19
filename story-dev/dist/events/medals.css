@@ -45,3 +45,5 @@
 @media(max-width:760px){#leaf-medals section{grid-template-columns:1fr}#leaf-medals :is(header,footer,nav,.lm-bar){padding:7px 9px;gap:6px}#leaf-medals article{gap:8px;padding:10px}#leaf-medals .lm-seal{width:2.4em}#jrwin #medals-open{font-size:12px;padding:5px;margin:0 5px}}
 @media(max-width:490px){#jrwin header .jr-count,#leaf-medals .lm-seal{display:none}#leaf-medals section{padding:4px 7px 10px}#leaf-medals footer span{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#medals-toast:not([hidden]){animation:none}}
+#perfect-status:not([hidden]){position:fixed;top:20vh;left:50%;transform:translateX(-50%);z-index:36;pointer-events:none;border:1px solid #ebc872;border-radius:6px;padding:4px 12px;background:#112c29ed;color:#ffe7a7;box-shadow:0 2px 6px #0006;font:700 clamp(12px,1.9vh,16px)/1.4 "Malgun Gothic",sans-serif;text-shadow:none;white-space:nowrap}
+#perfect-status[data-failed=true]{background:#331d25e8;color:#ffb9ae;border-color:#ac6858}

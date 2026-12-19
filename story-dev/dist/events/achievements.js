@@ -66,8 +66,8 @@ window.LeafAchievements=(()=>{
   const atlas=LeafAtlasData.visit();
   const values=metrics(hero,v.quests,MAPS,atlas?.slot===v.slot&&atlas.owner===hero?atlas.maps:null);
   const records=hero.achievements?.records||{};
-  return defs.map(d=>{
-   const state=records[d.id],n=Math.min(d.goal,values[d.metric]);
+  return defs.concat(window.LeafPerfect?.list(hero)||[]).map(d=>{
+   const state=records[d.id],n=Math.min(d.goal,values[d.metric]??0);
    const claimed=state===2,earned=claimed||state===1||n===d.goal;
    return {...d,n:earned?d.goal:n,earned,claimed,fresh:earned&&!claimed&&state!==1};
   });
@@ -87,7 +87,10 @@ window.LeafAchievements=(()=>{
   if(!eligible(p,v.slot)||Story.paused)return;
   const rows=scan(p,v),fresh=rows.filter(d=>d.fresh);
   const saved=!fresh.length||store(p,fresh,0);
-  window.LeafMedals?.notify(rows,saved?fresh:[]);
+  const notices=saved?fresh:[];
+  const clear=window.LeafPerfect?.takeNotice(p);
+  if(clear)notices.unshift(clear);
+  window.LeafMedals?.notify(rows,notices);
  }
  function read(hero,slot){
   if(!eligible(hero,slot))return;

@@ -111,7 +111,7 @@ test('actual patched save writes a single receipt and rolls back on quota failur
 test('build injects the book once, after the atlas with asynchronous journal support',{skip:!fs.existsSync(root+'/index.html')},()=>{
  const html=patched('index.html');
  let previous=-1;
- for(const path of ['gear/world-data.js','gear/world-map.js','events/medals.css','events/achievements.js','events/medals.js']){
+ for(const path of ['gear/world-data.js','gear/world-map.js','events/medals.css','events/achievements.js','events/perfect.js','events/medals.js']){
   assert.equal(html.split(path).length,2,path);assert(html.indexOf(path)>previous);previous=html.indexOf(path);
  }
 });
@@ -133,4 +133,67 @@ test('a single character can complete all 30 and cash out once even with a filte
  key();get('nav').children[1].onclick();assert.equal(get('section').children.length,6);
  get('footer button').onclick();assert.equal(saved().coins,11+sum);
  assert(rows().every(d=>d.claimed));get('footer button').onclick();assert.equal(saved().coins,11+sum);
+});
+function fightFixture(){
+ const f=fixture(),{c}=f;
+ c.Story.ids={cave:0};c.MAPS[0].storyId='cave';c.Story.control=()=>'↓';
+ vm.runInContext(read(__dirname+'/dist/events/perfect.js'),c);
+ const api=c.LeafPerfect;
+ function start(){
+  const m={storyMob:true,storyBoss:true,alive:true,source:'story',monsterId:'corrupted_crystal_slime',touch:5,x:30,y:574,hurt:0,stun:0};
+  c.mobs=[m];api.start(m);return m;
+ }
+ const kill=m=>{m.alive=false;return api.finish(m)};
+ return {...f,api,start,kill};
+}
+test('no retroactive credit, debug and interrupted attempts excluded, new boss starts clean',()=>{
+ const {c,api,start,kill,rows,observe}=fightFixture();
+ const done=()=>rows().find(d=>d.id===api.common.id).earned;
+ c.p.story.history['windhaven:20']={};observe();assert(!done());
+ const debug={...start(),source:'debug'};api.arrive();api.start(debug);assert(!kill(debug));
+ const old=start();api.arrive();assert(!kill(old));
+ const first=start(),other=start();assert(!kill(first));
+ c.activeCharacterSlot=1;assert(!kill(other));c.activeCharacterSlot=0;
+ const interrupted=start();c.p=JSON.parse(JSON.stringify(c.p));assert(!kill(interrupted));
+ c.Story.god=true;const god=start();c.Story.god=false;assert(!kill(god));
+ assert(!done());const m=start();assert(kill(m));assert(!kill(m));assert(done());
+});
+test('perfect medal can be redeemed once, including after a repeated clear and reload',()=>{
+ const {c,api,start,kill,key,model,rows,saved}=fightFixture();
+ assert(kill(start()));key();const id=api.common.id;
+ assert.equal(model.claim(c.p,0,id),10);assert(!model.claim(c.p,0,id));key();
+ c.p=saved();assert(kill(start()));key();
+ assert(rows().find(d=>d.id===id).claimed);
+ assert(!model.claim(c.p,0,id));assert.equal(c.p.coins,21);
+});
+test('contact, skill and shield hits fail even after healing, dodging succeeds',{skip:!fs.existsSync(root+'/game.js')},()=>{
+ const js=patched('game.js'),startAt=js.indexOf('const touchesPlayer=oni?');
+ assert(startAt>=0);
+ const code=js.slice(startAt,js.indexOf('if(p.hp<=0)',startAt))+'}';
+ for(const [x,skill,absorb,immune,success] of [[30,false,false,0,false],[200,true,false,0,false],[200,true,true,0,false],[30,false,false,1,true],[200,false,false,0,true]]){
+  const {c,start,kill}=fightFixture();
+  Object.assign(c,{m:start(),oni:false,StoryCrystal:{tick:()=>skill},immune,dt:.02,mobArt:true,time:1,
+   incomingDamage:n=>n,absorbIceDamage:n=>absorb?0:n,recordAdventurerHit(){},showPlayerDamage(){}});
+  Object.assign(c.p,{x,y:574});
+  vm.runInContext(code,c);
+  c.p.hp=90;assert.equal(kill(c.m),success);
+ }
+});
+test('only my four bosses and the crystal are visible, shortcut starts the crystal rematch from town',()=>{
+ const {c,api,rows,key,get,book}=fightFixture();
+ c.LeafRoads={catalog:()=>['archer','mage'].flatMap(job=>[0,1,2,3].map(i=>({
+  kind:'boss',key:job+i,job,mapName:'cave '+i,monsters:[{id:'boss'+i,name:job+i}]
+ })))};
+ assert.equal(rows().length,31);
+ c.p.job='archer';c.p.level=10;c.p.story.status='done';c.p.story.history['windhaven:24']={};
+ c.p.map=c.MAPS.push({storyId:'pinewatch',journey:{job:c.p.job,i:0}})-1;
+ c.loadMap=i=>{c.p.map=i;api.arrive()};
+ assert.equal(rows().length,35);
+ assert.equal(rows().reduce((n,d)=>n+d.coins,0),240);
+ assert(!rows().some(d=>d.id.startsWith('perfect:mage')));
+ key();get('nav').children.at(-1).onclick();
+ const list=get('section');assert.equal(list.children.length,5);
+ const retry=list.children[0].querySelector('button');assert.equal(retry.textContent,'재도전');
+ retry.onclick();assert(!book.open);assert.equal(c.p.map,0);assert.equal(api.home(),1);
+ assert(api.retreat());assert.equal(c.p.map,1);
 });

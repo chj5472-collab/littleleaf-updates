@@ -1239,6 +1239,7 @@ window.LeafRoads=(()=>{
   const xp=repeat?0:killXP(book,boss,level,combat&&monsterId===q.target);
   mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,monsterId,roadBoss:boss,roadRematch:repeat,
    species,rare,name:rare?j.rareName:book.plan.enemies[monsterId],level,...stats,maxHP:stats.hp,xp,pulse:2.5}));
+  if(boss)window.LeafPerfect?.start(mobs.at(-1));
   wait=.13;
  }
  function killed(m){
@@ -1253,7 +1254,7 @@ window.LeafRoads=(()=>{
   }else if(target){
    if(!api.record(activeCharacterSlot,q.id,{kind:'kill',mob:m}))return;
   }else if(!j.hunt||j.hunt.slots[m.lane]?.monsterId!==m.monsterId)return;
-  if(m.roadBoss)victory={owner:p,map:current(),roster:mobs,x:m.x,y:m.y,name:m.name,age:0};
+  if(m.roadBoss)victory={perfect:window.LeafPerfect?.finish(m),owner:p,map:current(),roster:mobs,x:m.x,y:m.y,name:m.name,age:0};
   m.paid=true;cooldown[m.lane]=respawnDelay(m,j,target);
   noteMonster(m,true);
   if(m.rare){
@@ -1710,7 +1711,7 @@ window.LeafRoads=(()=>{
    g.globalAlpha=Math.max(0,Math.min(1,t*7,(2-t)*3));
    g.fillStyle='#171327ed';g.fillRect(cx-194,92,388,46);
    g.fillStyle=color;g.fillRect(cx-194,92,388,2);g.fillRect(cx-194,136,388,2);
-   g.font='bold 19px system-ui';g.fillText(clear.name+'  ·  토벌 완료',cx,115);
+   g.font='bold 19px system-ui';g.fillText(clear.name+(clear.perfect?'  ·  퍼펙트 클리어':'  ·  토벌 완료'),cx,115,366);
    for(let k=0;k<26;k++){
     const a=k*2.4,r=(48+11*(k%5))*Math.min(1,t*2);
     g.fillRect(clear.x-cam+Math.sin(a)*r,clear.y-65+Math.cos(a)*r-80*t+42*t*t,4+k%3,5);

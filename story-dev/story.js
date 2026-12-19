@@ -351,7 +351,8 @@ const Story=(()=>{
   if(m.monsterId&&source!=='debug')prepareDropArt();
   tuneMob(m,boss);
   if(boss)m.storyBoss=true;
-  mobs.push(m)
+  mobs.push(m);
+  if(boss)window.LeafPerfect?.start(m);
  }
  function trainingHint(){return (current().lv+1)+'레벨 달성하기'}
  function syncLevelGoal(){
@@ -400,12 +401,13 @@ const Story=(()=>{
   }
  }
  function arrive(){
+  window.LeafPerfect?.arrive();
   StoryCamera.enter(MAPS[p.map]);
   if(typeof Windhaven!=='undefined')Windhaven.arrive(MAPS[p.map]);
   pickups=[];pickupQueued=false;reach=0;
   window.LeafHuntLog?.sync();
   if(get()){
-   get().place=locations()||null;
+   get().place=MAPS[window.LeafPerfect?.home()]?.storyId||locations()||null;
    window.LeafConsumables?.arrive();
    window.LeafSprings?.arrive();
    if(locations()==='ruins'&&get().raidEnd==='farewell')delete get().raidEnd;
@@ -424,6 +426,7 @@ const Story=(()=>{
    MAPS[p.map].groveArt?.enter();
    MAPS[p.map].villageArt?.enter?.();
    MAPS[p.map].leafField?.enter();
+   if(window.LeafPerfect?.home()!=null){summon(725,true,'echo');return}
    populate();StoryPrologue.arrive();
    const a=get();
    if(a?.actorPlace===locations()&&Number.isFinite(a.actorPlayerX)){
@@ -780,11 +783,13 @@ const Story=(()=>{
   }
  }
  function killed(m,kind){
+  if(window.LeafPerfect?.resolveEcho(m))return;
   if(chapter()){return LeafChapter.kill(m,kind)}
   if(get()?.huntTrip){
    const row=trip();
    if(!row||locations()!==row.scene||!m.storyMob||m.source!=='revisit'||m.alive!==false||!mobs.includes(m))return;
    mobs=mobs.filter(x=>x!==m);
+   if(row.boss)window.LeafPerfect?.finish(m);
    const item=StoryLedger.recover(p,activeCharacterSlot,m);
    if(item){
     scatter(m,{item});
@@ -822,7 +827,7 @@ const Story=(()=>{
    if(!syncLevelGoal())summon(p.x<WORLD/2?WORLD-300:640,false,'story');
    save();hud();return;
   }
-  if(q.id==='boss'&&m.storyBoss&&m.source==='story'&&get().count===0)get().crystalX=m.x;
+  if(q.id==='boss'&&m.storyBoss&&m.source==='story'&&get().count===0){window.LeafPerfect?.finish(m);get().crystalX=m.x;}
   if((q.goal==='처치'&&(q.id!=='grass'||kind==='basic'))||(q.goal==='돌'&&kind==='rock'&&p.skills.rock)){
    const loot=StoryLedger.defeat(p,activeCharacterSlot,m,q,kind);
    const xp=rate&&!a.history?.[q.id]&&a.count<q.total&&a.count>=(a.xpKills?.[q.id]??0)?rate:0;
