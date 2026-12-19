@@ -68,19 +68,8 @@ const Story=(()=>{
  ['alarm','flowers',4,'다급한 외침','로빈','어서 돌아가! 마을이 불타고 있어. 엘리나가 위험해!'],
  ['farewell','fire',4,'지키지 못한 약속','엘리나','우리 착한 아이… 넌 무엇이든 해낼 수 있단다. 그 따뜻한 마음을 잃지 말아 주렴.'],
  ['ash','ruins',4,'검게 물든 잎새','모험가','꿈에 나온 잎과 모양이 같아. 이걸 남긴 녀석들을 반드시 찾아내겠어.','검은 잎',1],
- ['rage','wind',5,'끝없는 분노','모험가','내가 조금만 더 강했더라면…','처치',10],
- ['rescue','wind',5,'수상한 이방인','레온','무작정 검만 휘둘러서야 되겠나? 잠깐, 그 검은 잎은 어디서 났지?'],
- ['patrol','wind',5,'레온의 첫 수련','레온','풀방울 30마리를 잡아 보자. 서두르지 말고 한 마리씩.','처치',30],
- ['stat','training',5,'힘만으로는 부족하다','레온','먼저 네 몸 상태를 살펴보거라.','스탯창 열고 닫기',1],
- ['gear','training',6,'무기를 다루는 법','레온','가방에 넣어 둔 두 자루 중 더 강한 무기를 장착해 보거라.','더 강한 무기 착용',1],
- ['drill','training',6,'흔들리지 않는 자세','레온','풀방울 20마리를 잡고 돌아오렴. 공격 방법은 네가 골라라.','처치',20],
- ['hunt','mushroom',7,'진정한 실전','레온','버섯방울 50마리다. 지켜보겠다.','처치',50],
- ['paths','camp',8,'세상에는 수많은 길이 있다','레온','전사, 마법사, 궁수, 격투가… 벚꽃 포탈 너머에도 다른 길이 있지.'],
- ['try','trial',8,'너에게 어울리는 길','레온','어느 길이 네게 맞을지 천천히 생각해 봐라.'],
- ['watch','mushroom',8,'야영지로 이어지는 길','레온','버섯방울 60마리를 잡고 야영지로 가는 길을 지켜 다오.','처치',60],
- ['test','crystal',9,'마지막 시험','레온','수정방울을 상대하며 실력을 더 쌓고 돌아오렴.','레벨',1],
- ['boss','cave',9,'타락한 수정방울','레온','저 기운… 검은 잎새다. 녀석을 쓰러뜨려라!','처치',1],
- ['gate','camp',10,'새로운 시작','레온','석상에 손을 얹으면 그 길을 다시 걸어 볼 수 있다. 전당 너머에서 기다리마.']
+ ['rage','wind',5,'끝없는 분노','모험가','내가 조금만 더 강했더라면…'],
+ ['rescue','wind',5,'검은 잎새를 아는 남자','레온','무작정 검만 휘둘러서야 되겠나? 잠깐, 그 검은 잎은 어디서 났지?'],
  ].map(([id,place,lv,title,npc,line,goal='',total=0])=>({id,place,lv,title,npc,line,goal,total}));
  // XP from ordinary kills is independent of the one-time report.
  const trainingXP={patrol:2,drill:4,hunt:4,watch:4,test:4};
@@ -194,13 +183,6 @@ const Story=(()=>{
   return StoryField.shopAt(map?.shop,x,y);
  }
  const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},materials:p.story?.materials,pickupTaught:p.story?.pickupTaught,journal:p.story?.journal,consumables:p.story?.consumables,springs:p.story?.springs,hotbar:p.story?.hotbar,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
- function checkGate(){
-  const a=get();
-  if(a.id!=='gate'||a.status==='done'||p.job||p.level>=10)return;
-  // Older saves may already be inside the boss room with an incomplete XP bar.
-  const q=stages.find(t=>t.id==='test');
-  p.story={...a,id:q.id,count:q.total,status:'training',afterTraining:'gate'};
- }
  function restore(){
   if(!get())return;
   const migrated=window.LeafRoads?.migrateLegacy?.();
@@ -235,7 +217,7 @@ const Story=(()=>{
     a.levelGoal=true;a.count=Number(p.level>=10);
    }else if(a.status==='training')a.count=1;
   }
-  a.leonVersion=1;checkGate();
+  a.leonVersion=1;
   if(a.place==='windvale'&&ids.windhaven!==undefined)a.place='windhaven';
   if(ids[get().place]!==undefined)p.map=ids[get().place];
  }
@@ -252,6 +234,7 @@ const Story=(()=>{
   requestAnimationFrame(()=>{if(started&&match()&&current().id==='dream'&&get().status==='ready'&&!menuOpen)converse()})
  }
  function destination(){
+  if(forestEnd())return;
   if(chapter()){return LeafChapter.destination()}
   const a=get(),q=current();
   if(!q)return;
@@ -282,7 +265,9 @@ const Story=(()=>{
    (locations()==='flowers'&&current()?.id==='farewell')||(locations()==='cave'&&current()?.id==='gate'));
   return back?150:WORLD-150;
  }
+ function forestEnd(){return get()?.id==='rescue'&&get().status==='done'}
  function exit(){
+  if(forestEnd())return;
   if(MAPS[p.map]?.journey)return;
   if(travel()){const e=LeafChapter.route();return e?Windhaven.indexOf(e.to):undefined}
   if(get()?.raidEnd==='farewell')return;
@@ -523,7 +508,6 @@ const Story=(()=>{
   if(p.story.actorCue)Object.assign(p.story,{actorPlace:locations(),actorPlayerX:p.x});
   if(q.id==='ash'&&!force)window.LeafChapter?.restore();
   if(a.loss||q.id==='farewell')p.story.loss=true;
-  if(!force&&next?.id==='gate')checkGate();
   mobs=mobs.filter(m=>!m.storyMob);
   // gainXP saves, so advance the quest and post the coin receipt first.
   if(grant){
@@ -582,6 +566,7 @@ const Story=(()=>{
   }
  }
  function target(){
+  if(forestEnd())return null;
   if(chapter())return null;
   let a=get(),q=current();
   if(!match()||a.status!=='active'||a.count>=q.total||lesson()||['처치','돌','물약','레벨'].includes(q.goal))return null;
@@ -980,6 +965,7 @@ const Story=(()=>{
   },mode==='guide'?npcHelp(q,a):instruction())
  }
  function instruction(){
+  if(forestEnd())return '';
   if(chapter()){return LeafChapter.instruction()}
   const town=window.LeafRoads?.firstTown?.();
   if(town!=null&&p.map===ROUTES[p.job])return MAPS[town].name+'에서 스승과 대화하기';
@@ -1006,7 +992,7 @@ const Story=(()=>{
   const key=q.goal==='돌'?'rock':q.goal==='처치'?'basic':'talk';
   return (q.id==='farm'?'당근 뽑기':objective(q))+' · '+control(key)+'  '+a.count+' / '+q.total;
  }
- function finished(){return !!(chapter()&&LeafChapter.number()===24&&LeafChapter.current().status!=='available')||get()?.id==='gate'&&get().status==='done'}
+ function finished(){return !!p.job&&forestEnd()}
  // Reuse the old gate index. The overlook is appended after every saved field.
  function installPaths(maps){
   const base={min:10,range:'Lv.10',skin:2,platforms:[],hp:100,xp:0,touch:0,music:'skyTrial'};
@@ -1044,9 +1030,10 @@ const Story=(()=>{
   return true;
  }
  function board(){
+  if(forestEnd()){ $('questPanel').hidden=true;return }
   if(chapter()){const b=$('questPanel'),q=LeafChapter.current();
-   b.hidden=false;b.dataset.ready='story';$('questTitle').textContent=q.title;$('count').textContent=LeafChapter.number()+' / 24';
-   $('questText').textContent=instruction();$('questProgress').max=24;$('questProgress').value=LeafChapter.number()-1;return}
+   b.hidden=false;b.dataset.ready='story';$('questTitle').textContent=q.title;$('count').textContent=LeafChapter.number()+' / 2';
+   $('questText').textContent=instruction();$('questProgress').max=2;$('questProgress').value=LeafChapter.number()-1;return}
   const b=$('questPanel'),q=current();b.hidden=!q;if(!q)return;
   if(b.dataset.ready!=='story'){b.open=true;b.dataset.ready='story'}
   $('questTitle').textContent=get().huntTrip?'장비 도감 사냥':get().status==='training'?'레온의 자유 수련':q.title;$('count').textContent=get().status==='done'?'완료':(stages.indexOf(q)+1)+' / '+stages.length;
@@ -1219,6 +1206,7 @@ const Story=(()=>{
  function jump(id,fromYard=false){
   const q=stages.find(a=>a.id===id);if(!q||p.job)return;
   p.story={...state(q),knifeUid:get()?.knifeUid,history:get()?.history??{}};p.level=q.lv;p.xp=0;
+  if(p.story.journal)delete p.story.journal.windhaven;
   
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();

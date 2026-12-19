@@ -38,74 +38,8 @@
  <section><strong>진행 기록</strong><button id="lab-retry">현재 퀘스트 초기화</button><button id="lab-rewards">보상 확인</button><button id="lab-ledger">장비 저장 확인</button><small id="lab-progress"></small></section>
  <section><strong>캐릭터</strong><input aria-label="레벨" type="number" min="1" max="60" id="lab-level"><button id="lab-apply">레벨 적용</button><button id="lab-god">무적</button><button id="lab-lines">지형 표시</button><button id="lab-heal">체력·마나 회복</button></section>
  <section><strong>현장 점검</strong><button id="lab-near">NPC 앞으로</button><button id="lab-move">NPC 불러오기</button><button id="lab-hide">NPC 표시 전환</button><button id="lab-add">몬스터 소환</button><button id="lab-clear">몬스터 제거</button><small id="lab-combat" style="width:100%"></small></section>
- <footer><small>1차 전직을 확정하면 직업 마을로 이동합니다. 다음 마을은 이전 지역 이야기를 마치면 열립니다.</small></footer>`;
+ <footer><small>현재 스토리는 숲에서 레온과 첫 대화를 마치면 끝납니다.</small></footer>`;
  document.body.append(panel);
- // Read plans only. Keep the preview cursor and choices outside character saves.
- function mountReader(){
-  const routes={
-   전사:[window.LeafStonewind,window.LeafAshgate,window.LeafFrostkeep,window.LeafDawnwall],
-   마법사:[window.LeafStillwater,window.LeafWordfall,window.LeafUnbound,window.LeafVowelspring],
-   궁수:[window.LeafPinewatch,window.LeafReedveil,window.LeafSaltflight,window.LeafNightpine],
-   격투가:[window.LeafEmberstep,window.LeafTidebreak,window.LeafCinderpit,window.LeafOpenhand]
-  };
-  if(!Object.values(routes).flat().every(api=>api?.plan))return;
-  const section=document.createElement('section');
-  section.innerHTML=`<strong>직업 스토리</strong><button id="lab-book" aria-expanded="false">Lv.10~30 미리보기</button>
-   <small>대사와 목표만 확인 · 저장 및 보상 변화 없음</small>
-   <div id="lab-reader" hidden style="width:100%;padding:12px;background:#0c2326;border-radius:12px;box-sizing:border-box">
-    <div style="display:flex;flex-wrap:wrap;gap:6px"><select id="lab-path" aria-label="직업"></select><select id="lab-volume" aria-label="부 선택"></select>
-    <select id="lab-branch" aria-label="첫 대화 선택"></select></div>
-    <div style="display:flex;gap:6px;margin-top:8px"><button id="lab-prev">이전</button><select id="lab-scene-index" aria-label="장면"></select><button id="lab-next">다음</button></div>
-    <article id="lab-script" aria-live="polite"></article>
-   </div>`;
-  el('status').after(section);
-  const job=el('path'),vol=el('volume'),choice=el('branch'),scene=el('scene-index'),book=el('book'),reader=el('reader');
-  let plan;
-  const resolve=row=>({...row,...row.variants?.[choice.value]});
-  function draw(){
-   const q=resolve(plan.rows[scene.selectedIndex]),lines=q.lines.slice(),body=el('script');
-   body.replaceChildren();
-   const print=(tag,t)=>{const node=document.createElement(tag);node.textContent=t;body.append(node)};
-   print('p','Lv.'+q.level+'　·　'+plan.places[q.map]+'　·　'+q.label+(q.total>1?' × '+q.total:''));
-   if(q.decision)lines.splice(q.decision.page+1,0,['선택',q.decision.options[choice.selectedIndex].reply]);
-   if(q.replies?.[choice.value])lines.splice(1,0,q.replies[choice.value]);
-   for(const [speaker,words] of lines)print('div',speaker+'　'+words);
-   const sequence=q.trail||q.drill;
-   if(sequence)print('p','수업　'+sequence.order.map(n=>sequence.labels[n]).join(' → '));
-   if(q.question)print('p','수업　'+q.question.options.find(x=>!x[1])[0]);
-   print('small',q.id+'　·　경험치 '+q.reward.xp+'　·　'+q.reward.coins+' 코인　·　물약 '+q.reward.potions);
-   el('prev').disabled=scene.selectedIndex===0;
-   el('next').disabled=scene.selectedIndex===plan.rows.length-1;
-  }
-  function list(i=0){
-   scene.replaceChildren();
-   plan.rows.forEach((row,n)=>scene.add(new Option((n+1)+' / '+plan.rows.length+'　'+resolve(row).title,n)));
-   scene.selectedIndex=i;draw();
-  }
-  function volume(){
-   plan=routes[job.value][vol.selectedIndex].plan();
-   choice.replaceChildren();
-   const options=plan.rows[0].decision?.options||[];
-   choice.hidden=!options.length;
-   for(const opt of options)choice.add(new Option(opt.label,opt.id));
-   list();
-  }
-  function path(){
-   const i=Math.max(0,vol.selectedIndex);
-   vol.replaceChildren();
-   routes[job.value].forEach((api,n)=>vol.add(new Option((n+1)+'부 · '+api.title,n)));
-   vol.selectedIndex=i;volume();
-  }
-  for(const name of Object.keys(routes))job.add(new Option(name,name));
-  book.onclick=()=>{
-   reader.hidden=!reader.hidden;book.setAttribute('aria-expanded',String(!reader.hidden));
-   if(!plan)path();
-  };
-  job.onchange=path;vol.onchange=volume;choice.onchange=()=>list(scene.selectedIndex);scene.onchange=draw;
-  el('prev').onclick=()=>{scene.selectedIndex--;draw()};
-  el('next').onclick=()=>{scene.selectedIndex++;draw()};
- }
- mountReader();
  for(const [i,m] of MAPS.entries())if(!window.LeafRoads?.legacyField?.(m))el('map').add(new Option((m.storyId?'스토리 · ':'기존 · ')+m.name,i));
  for(const [i,q] of s.stages.entries())el('stage').add(new Option((i<12?'서장 ':'1장 ')+String(i+1).padStart(2,'0')+'  '+q.title+' · Lv.'+q.lv,q.id));
  function close(){panel.close();s.paused=false;clearHeldInputs();$('world').focus()}
@@ -129,7 +63,7 @@
   el('retry').textContent=chapter?'목표 지역 다시 불러오기':'현재 퀘스트 초기화';
   el('retry').disabled=!q||!!p.job||a.status==='done'||a.status==='training';
   el('rewards').disabled=!q;
-  el('progress').textContent=chapter?chapter.number()+' / 24 · '+chapter.instruction():q?[(s.stages.indexOf(q)+1)+' / '+s.stages.length,q.id,
+  el('progress').textContent=chapter?chapter.number()+' / 2 · '+chapter.instruction():q?[(s.stages.indexOf(q)+1)+' / '+s.stages.length,q.id,
    ({ready:'수락 전',training:a.status==='training'?s.trainingHint():'',active:a.count>=q.total?'완료 가능':'진행 중',done:'완료'})[a.status],
    q.total?a.count+' / '+q.total:'','지급 '+Object.keys(a.history??{}).length+'건'].filter(Boolean).join(' · '):'';
   const mob=mobs.find(m=>m.alive&&m.storyMob&&m.source==='story');

@@ -40,18 +40,6 @@ window.LeafQuestLog=(()=>{
    objectives:[objective(Story.objective(q),count,total)],
    reward:replay?null:{xp:reward.xp,coins:reward.coins,items},claimed:!!receipt};
  }
- function firstJob(){
-  if(window.LeafRoads?.firstTown?.()!=null)return;
-  if(!p.job||window.LeafChapter?.on()||!Story.finished()||typeof ROUTE_FIELDS==='undefined'||typeof StoryTrial==='undefined')return;
-  const lesson=StoryTrial.firstLesson?.(p.job),map=ROUTE_FIELDS[p.job]?.[0],field=MAPS[map];
-  if(!lesson||!field)return;
-  const claimed=!!p.rewards?.[map],accepted=!!p.questAccepted?.[map],total=field.goal;
-  if(p.secondJob&&!claimed&&!accepted)return;
-  const count=claimed?total:accepted?p.mapKills?.[map]||0:0;
-  return {id:'first:'+p.job,type:'job',title:lesson[0],description:lesson[1],level:field.min||10,
-   npcId:'trainer:'+p.job,npc:field.scenery?.name||'훈련관',map,region:field.name,status:status(accepted,count>=total,claimed),
-   objectives:[objective(lesson[2],count,total)],reward:{xp:field.reward,coins:0,items:[],potions:5},claimed};
- }
  function extra(d,j,today){
   const e=entry(d,j,today);
   if(!e&&(p.level<d.level||d.job&&d.job!==p.job||d.requires?.some(id=>!p.story.history?.[id]&&!j.entries[id]?.receipt&&!j.dailyHistory?.[id]?.length)))return;
@@ -78,23 +66,14 @@ window.LeafQuestLog=(()=>{
     quests.push(main(q,false),main(q,true,true));
    }else quests.push(main(q,q===current));
   }
-  const chapter=window.LeafJobChapters?.active(),expedition=chapter?.log()||[];
-  // At the lookout the mentor scene precedes the first field lesson, just as on the portal HUD.
-  const storyFirst=expedition.some(q=>!q.claimed);
-  const job=firstJob();
-  if(storyFirst)quests.push(...expedition);
-  if(job)quests.push(job);
-  if(!storyFirst)quests.push(...expedition);
-  const ending=window.LeafFinale?.log(chapter);
-  if(ending)quests.push(ending);
   for(const d of definitions.values()){const row=extra(d,j,today);if(row)quests.push(row)}
   const live=quests.filter(q=>q.status!=='completed');
-  const focus=live.find(q=>q.type==='main'||q===job||expedition.includes(q));
+  const focus=live.find(q=>q.type==='main');
   const tracked=[...new Set(j.pins.filter(id=>live.some(q=>q.id===id)))].slice(0,3);
   if(focus&&tracked.length<3&&!tracked.includes(focus.id)&&!j.muted.includes(focus.id))tracked.unshift(focus.id);
   const dailyHistory=j.dailyHistory||{};
   const completedIds=[...new Set([...quests.filter(q=>q.status==='completed').map(q=>q.id),...Object.keys(dailyHistory)])];
-  return copy({slot:activeCharacterSlot,quests:quests.map(describe),completedIds,dailyHistory,tracked,guidance:current&&(window.LeafChapter?.on()||!Story.finished())?Story.instruction():null});
+  return copy({slot:activeCharacterSlot,quests:quests.map(describe),completedIds,dailyHistory,tracked,guidance:current&&a.status!=='done'&&(window.LeafChapter?.on()||!Story.finished())?Story.instruction():null});
  }
  function track(id,on,slot){
   const view=snapshot();

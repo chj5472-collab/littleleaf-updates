@@ -198,143 +198,21 @@ test('Patched field dialogue and quest board use the normal interaction range an
  run('p.mapKills[p.map]=6;talk()');assert(sheet.open);buttons().at(-1).onclick();
  run('talk()');assert.equal(run('menuOpen'),'villager');assert.equal(run('p.xp'),370);
 });
-test('chapter two at Bran waits for Leon, supports cancel and re-entry, then restores the original lesson',()=>{
- const {run,board,key,sheet}=fieldFixture('warrior');
+for(const job of ['warrior','mage','archer','fighter'])test(job+' keeps field data without restarting removed chapters',()=>{
+ const {run}=fieldFixture(job);
+ const scripts=require('./rules.json').find(r=>r[2].includes('events/job-chapters.js'))[2].split('events/job-chapters.js')[1];
  run(read('dist/events/job-chapters.js'));
- run(read('dist/events/stonewind.js'));
- run("const kingFight=false,nearRoadRecovery=()=>false,GIYU_TRAINING=999,KING_WELCOME=998;Story.control=()=> 'Space';Story.here=()=>false;p.story.chapter=1;p.story.history={};p.y=GROUND");
- assert(!run('LeafStonewind.current()'));
- run("p.story.history['windhaven:24']={xp:0};");
- assert.match(board(),/브란/);
- run('talk()');assert(sheet.open);key('Enter');key('Escape');
- assert(!sheet.open);assert(!run('p.story.stonewind'));
- run('talk();activeCharacterSlot++');key('Enter');assert(!sheet.open);assert(!run('p.story.stonewind'));
- run('activeCharacterSlot--;window.knocks=0;window.BranAudio={talk(){},strike(){window.knocks++}};talk()');
- key('Enter');key('Enter');assert.equal(run('window.knocks'),0);
- key('Enter');assert.equal(run('window.knocks'),1);
- for(let i=0;i<3;i++)key('Enter');
- assert.equal(run('window.knocks'),1);
- assert(!sheet.open);assert.equal(run('p.story.stonewind.index'),1);
- assert.match(board(),/인벤토리/);assert(!run('LeafStonewind.current()'));
- run('talk()');assert.equal(run('menuOpen'),'mentor');
-});
-test('Sera lets the mage correct an inference and releases the room to the original lesson',()=>{
- const {run,board,key,sheet,buttons}=fieldFixture('mage');
- for(const file of ['job-chapters','stonewind','stillwater'])run(read('dist/events/'+file+'.js'));
- run("const kingFight=false,nearRoadRecovery=()=>false,GIYU_TRAINING=999,KING_WELCOME=998;Story.control=()=> 'Space';Story.here=()=>false;p.story.chapter=1;p.story.history={'windhaven:24':{}};p.y=GROUND");
- assert.match(board(),/세라/);run('const pages=[],MentorRooms={lesson(s,i){pages.push(i)},setCandle(i){pages.push(i)}}');
- run('talk()');key('Enter');key('Enter');
- buttons()[2].onclick();assert(sheet.children.some(x=>x.textContent?.includes('심지')));
- assert(!run('p.story.stillwater'));key('Escape');assert.equal(run('pages.join()'),'0,1,2,2,-1');
- run('talk()');key('Enter');key('Enter');buttons()[4].onclick();
- assert(sheet.children.some(x=>x.textContent?.includes('뜨겁다고')));
- buttons()[3].onclick();key('Enter');key('Enter');key('Enter');
- assert(!sheet.open);assert.equal(run('p.story.stillwater.index'),1);
- assert(!run('p.story.stonewind'));assert.match(board(),/인벤토리/);
- run('talk()');assert.equal(run('menuOpen'),'mentor');
-});
-test('Rian orders tracks, corrects mistakes and hands off to the archer lesson without a second reward',()=>{
- const {run,board,key,sheet,buttons}=fieldFixture('archer');
- for(const file of ['job-chapters','stonewind','stillwater','pinewatch'])run(read('dist/events/'+file+'.js'));
- run("const kingFight=false,nearRoadRecovery=()=>false,GIYU_TRAINING=999,KING_WELCOME=998;Story.control=()=> 'Space';Story.here=()=>false;p.story.chapter=1;p.story.history={'windhaven:24':{}};p.y=GROUND");
- const choose=label=>buttons().find(b=>b.textContent===label).onclick();
- const start=()=>{run('talk()');key('Enter');key('Enter')};
- run('const marks=[],MentorRooms={setCandle(){},tracks(sheet,count){marks.push(count)}}');
- assert.match(board(),/리안/);start();choose('장화 자국');choose('토끼 발');
- assert(sheet.children.some(x=>x.textContent?.includes('발밑')));
- assert.equal(run('marks.slice(-2).join()'),'1,1');
- assert(!buttons().some(b=>b.textContent==='장화 자국'));
- key('Escape');assert.equal(run('marks.at(-1)'),0);assert(!run('p.story.pinewatch'));
- start();run('activeCharacterSlot++');choose('장화 자국');assert(!sheet.open);
- run('activeCharacterSlot--');start();
- for(const label of ['장화 자국','솔잎','토끼 발'])choose(label);
- assert.equal(run('marks.slice(-3).join()'),'1,2,3');
- key('Enter');key('Enter');key('Enter');
- assert(!sheet.open);assert.equal(run('p.story.pinewatch.index'),1);
- assert(!run('p.story.stonewind||p.story.stillwater'));assert.match(board(),/인벤토리/);
- assert.equal(run('StoryTrial.firstLesson("archer")[0]'),'고사리 사이로');
- run('talk()');assert.equal(run('menuOpen'),'mentor');
-});
-test('Dan accepts a repeated step, keeps correct steps after a mistake and resumes the fighter skill lesson',()=>{
- const {run,board,key,sheet,buttons}=fieldFixture('fighter');
- for(const file of ['job-chapters','stonewind','stillwater','pinewatch','emberstep'])run(read('dist/events/'+file+'.js'));
- run("const kingFight=false,nearRoadRecovery=()=>false,GIYU_TRAINING=999,KING_WELCOME=998;Story.control=()=> 'Space';Story.here=()=>false;p.story.chapter=1;p.story.history={'windhaven:24':{}};p.y=GROUND");
- const choose=label=>buttons().find(b=>b.textContent===label).onclick();
- const start=()=>{run('talk()');key('Enter');key('Enter')};
- assert.match(board(),/단의 손바닥/);start();choose('전진');choose('멈춤');
- assert(sheet.children.some(x=>x.textContent?.includes('거리')));
- assert(sheet.children.some(x=>x.children.some(y=>y.textContent?.includes('1 / 4'))));
- key('Escape');assert(!run('p.story.emberstep'));
- start();run('activeCharacterSlot++');choose('전진');assert(!sheet.open);
- run('activeCharacterSlot--');start();
- for(const label of ['전진','후퇴','전진','멈춤'])choose(label);
- key('Enter');key('Enter');key('Enter');
- assert(!sheet.open);assert.equal(run('p.story.emberstep.index'),1);
- assert(!run('p.story.stonewind||p.story.stillwater||p.story.pinewatch'));assert.match(board(),/1 SP 투자/);
- assert.equal(run('StoryTrial.firstLesson("fighter")[0]'),'발끝에서 시작하는 주먹');
- run('talk()');assert.equal(run('menuOpen'),'mentor');
-});
-test('Leon hands off only after Stonewind, cancels safely and returns to mentor travel',()=>{
- const {run,board,key,sheet,buttons}=fieldFixture('warrior');
- for(const file of ['job-chapters','stonewind','ashgate'])run(read('dist/events/'+file+'.js'));
- run(`Story.control=()=> 'Space';p.level=15;p.map=102;p.x=350;p.y=GROUND;
- p.story.chapter=1;p.story.history={'windhaven:24':{}};p.rewards[10]=true;
- p.story.stonewind={version:1,index:26,count:0,seen:[],items:{clasp:1},
- receipts:Object.fromEntries(LeafStonewind.plan().rows.map(q=>[q.id,q.reward]))};`);
- assert.match(board(),/고리/);
- run('StoryTrial.interact()');buttons().find(b=>b.textContent==='교관에게 이동').onclick();
- assert(sheet.children.some(x=>x.className==='lp-grid'));key('Escape');assert(!run('p.story.ashgate'));
- run('StoryTrial.interact()');key('Enter');key('Enter');buttons().at(-1).onclick();
- key('Escape');assert(!run('p.story.ashgate'));
- run('StoryTrial.interact()');key('Enter');key('Enter');buttons().at(-1).onclick();
- key('Enter');key('Enter');
- assert(!sheet.open);assert.equal(run('p.story.ashgate.decision'),'order');
- run('StoryTrial.interact()');assert(sheet.children.some(x=>x.className==='lp-grid'));
-});
-
-test('Leon hands off only after Stillwater, cancels safely and returns to mentor travel',()=>{
- const {run,board,key,sheet,buttons}=fieldFixture('mage');
- for(const file of ['job-chapters','stonewind','stillwater','ashgate','wordfall'])run(read('dist/events/'+file+'.js'));
- run(`Story.control=()=> 'Space';p.level=15;p.map=102;p.x=350;p.y=GROUND;
- p.story.chapter=1;p.story.history={'windhaven:24':{}};p.rewards[10]=true;
- p.story.stillwater={version:1,index:26,count:0,seen:[],items:{night_glass:1},
- receipts:Object.fromEntries(LeafStillwater.plan().rows.map(q=>[q.id,q.reward]))};`);
- assert.match(board(),/새벽/);assert(!run('LeafAshgate.current()'));
- run('StoryTrial.interact()');buttons().find(b=>b.textContent==='교관에게 이동').onclick();
- assert(sheet.children.some(x=>x.className==='lp-grid'));key('Escape');assert(!run('p.story.wordfall'));
- run('StoryTrial.interact()');key('Enter');key('Enter');buttons().at(-1).onclick();
- key('Escape');assert(!run('p.story.wordfall'));
- run('StoryTrial.interact()');key('Enter');key('Enter');buttons().at(-1).onclick();
- key('Enter');key('Enter');
- assert(!sheet.open);assert.equal(run('p.story.wordfall.decision'),'sound');
- run('StoryTrial.interact()');assert(sheet.children.some(x=>x.className==='lp-grid'));
-});
-// Exercise the real lookout dialogue UI without binding absent fields.
-for(const [job,path,items] of [
- ['warrior',['stonewind','ashgate','frostkeep','dawnwall'],['clasp','north_writ','gate_key']],
- ['mage',['stillwater','wordfall','unbound','vowelspring'],['night_glass','void_type','first_breath']],
- ['archer',['pinewatch','reedveil','saltflight','nightpine'],['black_fletching','salt_ring','blind_chart']],
- ['fighter',['emberstep','tidebreak','cinderpit','openhand'],['clapper_piece','pair_mould','red_towel']]
-])test(job+' II–IV · cancel, choose, resume travel, final report',()=>{
- const {run,key,sheet,buttons}=fieldFixture(job);
- for(const file of ['job-chapters','expeditions',...path])run(read('dist/events/'+file+'.js'));
- run(`Story.control=()=> 'Space';p.level=30;p.map=102;p.x=350;p.y=GROUND;
- p.story.chapter=1;p.story.history={'windhaven:24':{}};p.rewards[ROUTE_FIELDS[p.job][0]]=true;`);
- const api=name=>'Leaf'+name[0].toUpperCase()+name.slice(1);
- for(const [i,item] of items.entries()){
-  const prior=path[i],next=path[i+1];
-  run(`p.story.${prior}={version:1,index:26,count:0,seen:[],items:{${item}:1},
-   receipts:Object.fromEntries(${api(prior)}.plan().rows.map(q=>[q.id,q.reward]))};`);
-  const start=()=>{run('StoryTrial.interact()');key('Enter');key('Enter');buttons().at(-1).onclick()};
-  start();key('Escape');assert(!run('p.story.'+next));
-  start();key('Enter');key('Enter');assert(!sheet.open);
-  assert.equal(run('p.story.'+next+'.decision'),run(api(next)+'.plan().rows[0].decision.options[1].id'));
-  run('StoryTrial.interact()');assert(sheet.children.some(x=>x.className==='lp-grid'));key('Escape');
+ run("p.story.chapter=1;p.story.history={'windhaven:24':{xp:0}}");
+ let fields=0;
+ for(const [,name] of scripts.matchAll(/events\/(\w+)\.js/g)){
+  run(read('dist/events/'+name+'.js'));
+  if(name==='expeditions')continue;
+  const api='Leaf'+name[0].toUpperCase()+name.slice(1);
+  assert.equal(run(api+'.current()'),null);
+  assert.equal(run(api+'.plan().rows.length'),0);
+  assert(run('Object.keys('+api+'.plan().enemies).length')>0);
+  fields++;
  }
- const end=path[3],a=api(end);
- run(`Object.assign(p.story.${end},{index:25,receipts:Object.fromEntries(${a}.plan().rows.slice(0,25).map(q=>[q.id,q.reward]))});
- const zones={};for(const storyId of Object.keys(${a}.plan().places).slice(1))zones[storyId]=MAPS.push({storyId})-1;
- ${a}.bind({index:id=>zones[id],near:()=>false});StoryTrial.interact()`);
- assert(sheet.open);for(let i=0;i<5;i++)key('Enter');
- assert(!sheet.open);assert(run(a+'.completed()'));
+ assert.equal(fields,16);
+ assert.equal(run('LeafJobChapters.active()'),null);
 });
