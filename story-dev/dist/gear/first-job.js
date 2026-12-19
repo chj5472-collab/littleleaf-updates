@@ -43,7 +43,7 @@ window.LeafFirstJob=(()=>{
   prepared.add(job);
   Promise.all([armor.ready,armor.prepare(job)]).then(()=>{if(typeof p!=='undefined'&&p?.job===job)cache.delete(p)},()=>prepared.delete(job));
  }
- function load(a){
+ function load(a,preview=false){
   if(!eligible(a)||!a.gear?.firstEquipped)return empty;
   let l=cache.get(a);
   if(l&&l.gear===a.gear&&l.job===a.job&&l.level===a.level&&l.policy===window.LeafOptions&&l.kit===a.equipment?.weapon&&l.uniform===a.equipment?.armor)return l;
@@ -75,6 +75,7 @@ window.LeafFirstJob=(()=>{
   for(const [set,count] of Object.entries(counts))
    for(const [n,bonus] of Object.entries(effects[set]||{}))
     if(count>=+n)for(const [key,v] of Object.entries(bonus))plus(key,v);
+  if(preview)return {stats,counts,items:selected};
   const ids=Object.values(selected).filter(r=>!r.kit).map(r=>r.id);
   if(ids.length)prepare(a.job);
   l={policy:window.LeafOptions,gear:a.gear,job:a.job,level:a.level,kit:a.equipment?.weapon,uniform:a.equipment?.armor,items:selected,stats,counts,buffs,
@@ -182,15 +183,48 @@ window.LeafFirstJob=(()=>{
  }
  function source(a,item){
   const drop=window.LeafFirstJobDrops.get(item);
-  return drop?.sources.filter(r=>r.job===a.job).map(r=>r.mapName+' · '+r.monsterName+' '+r.chanceText).join(' / ')||drop?.summary;
+  if(!drop)return '';
+  const local=drop.sources.filter(r=>r.job===a?.job);
+  return (local.length?local:drop.sources).map(r=>r.jobName+' · '+r.mapName+' (Lv.'+r.min+'~'+r.max+') · '+
+   (r.kind==='boss'?'보스 ':'')+r.monsterName+' '+r.chanceText).join(' / ');
  }
- function detail(a,row){
+ function setFacts(a,item,next){
+  if(!item.set)return [];
+  const count=load(a).counts[item.set]||0,end=next?(next.counts[item.set]||0):count;
+  const steps=plan(item).setEffects;
+  return [[item.group,count+(end===count?'':' → '+end)+' / '+steps.at(-1).count+'부위'],
+   ...steps.map(({count:n,text})=>{
+    const on=count>=n,will=end>=n;
+    const state=on===will?(on?'active':'locked'):(will?'gain':'loss');
+    return [n+'세트 '+({active:'✓ 발동',locked:'미달',gain:'＋ 활성',loss:'− 해제'})[state],text,state];
+   })];
+ }
+ function comparison(a,row,remove=false){
+  const item=get(row.itemId),part=item.slot,before=load(a),old=before.items[part];
+  if(!usable(a,item)||!remove&&equipped(a,row))return setFacts(a,item);
+  const equipment={...a.equipment};
+  if(part==='shirt')equipment.armor=false;
+  if(part==='weapon')equipment.weapon=remove?null:item.kit;
+  const gear={...a.gear,firstEquipped:{...a.gear.firstEquipped,[part]:remove?null:row.uid}};
+  const next=load({...a,gear,equipment},true);
+  const facts=[[remove?'해제 후':'교체 대상',remove?'빈 슬롯':old?.name||(part==='shirt'&&a.equipment.armor?'수련복':part==='weapon'&&a.equipment.weapon?'기본 무기':'빈 슬롯')]];
+  for(const [label,key] of Object.values(plans.slots)){
+   const from=(before.stats[key]||0)+(key==='defense'&&a.equipment.armor?2:0);
+   const to=(next.stats[key]||0)+(key==='defense'&&equipment.armor?2:0);
+   if(from===to)continue;
+   const unit=key==='critChancePct'?'%p':key.endsWith('Pct')?'%':'';
+   facts.push([label+(key==='attackPct'?' 비율':''),from+' → '+to+' ('+(to>from?'+':'')+(to-from)+unit+')',to>from?'gain':'loss']);
+  }
+  if(facts.length===1)facts.push(['기본 수치','변화 없음']);
+  if(old?.set&&old.set!==item.set)facts.push(...setFacts(a,old,next));
+  return facts.concat(setFacts(a,item,next));
+ }
+ function detail(a,row,remove=false){
   const item=get(row.itemId),d=plan(item),option=window.LeafOptions.describe(row.options);
-  const count=load(a).counts[item.set]||0;
   return {title:item.name+(row.enhance?' +'+row.enhance:''),tag:d.rarityName+' · Lv. '+d.level,
    icon:()=>icon(item),detail:d.stat.label+' +'+(d.stat.value+row.enhance)+d.stat.unit+' · '+option.text,
-   facts:[['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text],...(item.set?[[item.group,count+'부위 착용'],...d.setEffects.map(e=>[(count>=e.count?'✓ ':'')+e.count+'세트',e.text])]:[])],
-   source:source(a,item),meta:!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중'};
+   facts:[['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text],...comparison(a,row,remove)],
+   source:source(a,item),meta:remove?'해제 예상 · 1차 장비 보너스 기준':!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중 · 1차 장비 보너스 비교 (무기 계열 고유 수치 제외)'};
  }
- return Object.freeze({detail,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

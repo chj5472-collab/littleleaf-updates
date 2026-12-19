@@ -137,9 +137,19 @@
   }else{
    const sets=Object.entries(live?.load(here.actor).counts||{}).map(([key,n])=>{
     const part=Object.values(owned).find(it=>it.set===key);
-    return part.group+' '+n+'세트';
+    const steps=live.plan(part).setEffects;
+    const badge=el('span','ljb-threshold',part.group+' '+n+'/'+steps.at(-1).count+' ');
+    for(const step of steps){
+     const on=n>=step.count;
+     const mark=el('b',on?'ljb-on':'ljb-off',(on?'✓':'○')+step.count);
+     mark.title=step.count+'세트 · '+step.text;
+     mark.setAttribute('aria-label',mark.title+(on?' 발동':' 미달'));
+     badge.append(mark);
+    }
+    return badge;
    });
-   foot.append(el('span','',sets.join(' · ')||'장비 칸을 눌러 보유 장비를 선택하세요.'));
+   if(sets.length)foot.append(...sets);
+   else foot.append(el('span','','장비 칸을 눌러 보유 장비를 선택하세요.'));
    status.textContent=(root.LeafSharedWear?.preview?.()||root.LeafWeaponWear?.preview?.())?'F8 외형 시험 중 · 슬롯은 실제 착용 장비를 표시해요.':'강화와 옵션 재설정은 직업 마을 대장장이에게 맡기세요.';
   }
   hero.append(head,stage,foot,status);
@@ -217,7 +227,7 @@
    dialog.oncancel=e=>{e.preventDefault();close()};dialog.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}};
    dialog.onclick=e=>{if(e.target===dialog)close()};dialog.showModal();
    function add(option,pic,description,checked=false){
-    const b=btn('',()=>{if(!valid())return;selected=option;for(const tile of list.querySelectorAll('.ljb-choice'))tile.setAttribute('aria-pressed',String(tile===b));confirm.disabled=!fitting&&(option.first?checked||option.blocked:!owned[slot]&&(slot==='weapon'?option.value===(here.kit??null):option.value===!!here.armor));confirm.textContent=option.blocked?'레벨 부족':confirm.disabled?'현재 장착':option.remove?(fitting?'외형 해제':'해제'):(fitting?'입어보기':'착용');msg.replaceChildren();
+    const b=btn('',()=>{if(!valid())return;selected=option;for(const tile of list.querySelectorAll('.ljb-choice'))tile.setAttribute('aria-pressed',String(tile===b));confirm.disabled=!fitting&&(option.first?checked||option.blocked:!owned[slot]&&(slot==='weapon'?option.value===(here.kit??null):option.value===!!here.armor));confirm.textContent=option.blocked?'레벨 부족':confirm.disabled?'현재 장착':option.remove?(fitting?'외형 해제':'해제'):(fitting?'입어보기':'착용');msg.replaceChildren();msg.scrollTop=0;
      if(option.detail&&detailPanel)msg.append(detailPanel(option.detail()));
      else if(!fitting&&option.info&&detailPanel)msg.append(detailPanel({...option.info(),title:option.name,detail:description}));
      else{msg.textContent=description;if(!fitting&&option.info&&compare)msg.append(compare(option.info()))}},'ljb-choice');
@@ -231,11 +241,14 @@
      const allArmor=[...api.items,...api.exclusive],weapons=root.LeafFirstWeapons.list();
      const rows=choices(allArmor,weapons,here.job,slot);
      add({name:'기본 외형으로',item:null,remove:true},null,'선택한 부위만 초기화',!selection[slot]);
-     for(const item of rows)add({name:item.name,item,detail:()=>plannedDetail(item,state.selection(),allArmor,weapons)},artIcon(item,api),item.group||'일반',selection[slot]?.id===item.id);
+     for(const item of rows)add({name:item.name,item,detail:()=>{const d=plannedDetail(item,state.selection(),allArmor,weapons);if(live)d.source=live.source(here.actor,item);return d}},artIcon(item,api),item.group||'일반',selection[slot]?.id===item.id);
     }catch(e){if(valid())msg.textContent='장비 목록 로드 실패'}
    }else{
     if(live){
-     if(owned[slot])add({name:label+' 해제',first:true,uid:null,remove:true},null,'착용한 장비를 벗습니다.');
+     if(owned[slot]){
+      const worn=live.rows(here.actor,slot).find(r=>live.equipped(here.actor,r));
+      if(worn)add({name:label+' 해제',first:true,uid:null,remove:true,detail:()=>live.detail(here.actor,worn,true)},null,'착용한 장비를 벗습니다.');
+     }
      for(const row of live.rows(here.actor,slot)){
       const item=live.get(row.itemId),d=live.detail(here.actor,row);
       add({first:true,uid:row.uid,name:d.title,detail:()=>d,blocked:!live.usable(here.actor,item)},live.icon(item),d.detail,live.equipped(here.actor,row));

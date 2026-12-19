@@ -85,3 +85,12 @@
 .ll-detail-panel .ll-down{color:#a13b28}
 .ll-gear-tip .ll-tip-effect::before{content:'능력치';display:block;font-size:11px;font-weight:600;color:#c4dac7}
 .ll-gear-tip:not(:has(.ll-detail-facts)) .ll-tip-effect::before{content:none}
+
+.ll-detail-fact[data-gear-tone]{border-inline-start:3px solid currentColor;padding-inline-start:5px}
+.ll-detail-fact:is([data-gear-tone=active],[data-gear-tone=gain]){color:#14643f;background:#3cac7514}
+.ll-detail-fact[data-gear-tone=loss]{color:#a33325;background:#d64e3012}
+.ll-detail-fact[data-gear-tone=locked]{color:#705e49;opacity:.8}
+.ll-gear-tip .ll-detail-fact[data-gear-tone] :is(.ll-fact-value,.ll-fact-label){color:inherit}
+.ll-gear-tip .ll-detail-fact:is([data-gear-tone=active],[data-gear-tone=gain]){color:#88efb9}
+.ll-gear-tip .ll-detail-fact[data-gear-tone=loss]{color:#ffad99}
+.ll-gear-tip .ll-detail-fact[data-gear-tone=locked]{color:#c4cbbc}

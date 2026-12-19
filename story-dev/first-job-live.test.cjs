@@ -106,3 +106,42 @@ test('a cleared chapter allows boss gear rematches without new story receipts, X
  assert.equal(JSON.stringify(p.story),before);
  f.tick(1);assert.equal(c.mobs.length,0);f.tick(12);assert.ok(c.mobs[0].roadRematch);
 });
+
+test('all drop rates and class-specific source labels match the real roads',()=>{
+ const c=setup(),seen=new Set();
+ for(const item of c.items)for(const src of c.LeafFirstJobDrops.get(item).sources){
+  const label=c.F.source({job:src.job},item);
+  assert.ok(label.includes(src.monsterName)&&label.includes(src.mapName)&&label.includes(src.jobName));
+  assert.equal(parseFloat(src.chanceText),Math.round(src.chance*1000)/10);
+  seen.add(src.chanceText);
+ }
+ for(const n of ['2.5%','1.2%','0.6%'])assert.ok(seen.has(n));
+});
+test('comparison calculates both set thresholds and exact UID without mutating the save',()=>{
+ const {p,L,F}=setup(),model=L.session(p,0).model;
+ const add=id=>model.receive(id);
+ for(const id of ['shared_rabbit_hat','shared_rabbit_gloves','shared_fairy_cape']){
+  const row=add(id);assert.ok(F.equip(p,0,F.get(id).slot,row.uid));
+ }
+ const row=add('shared_fairy_hat'),other=add('shared_fairy_hat');
+ row.enhance=3;
+ const before=JSON.stringify(p),facts=F.detail(p,row).facts;
+ assert.ok(facts.some(([k,v,t])=>t==='loss'&&v.includes('보행')));
+ assert.ok(facts.some(([k,v,t])=>t==='gain'&&v.includes('공격력')));
+ assert.ok(facts.some(([k,v])=>k==='치명타 확률'&&v.includes('+3%p')));
+ assert.ok(!F.detail(p,other).facts.some(([k])=>k==='치명타 확률'));
+ assert.equal(JSON.stringify(p),before);
+});
+test('hero and relic use distinct beams and game effects bus with a pickup cooldown',()=>{
+ let notes=0,rects=0;
+ const mute=()=>{},ac={state:'running',currentTime:1,createOscillator:()=>({frequency:{},connect:mute,start(){notes++},stop:mute}),
+ createGain:()=>({connect:mute,gain:{setValueAtTime:mute,exponentialRampToValueAtTime:mute}})};
+ const c={window:{},leafSound:{storyBus:()=>({ac,out:{}})}};
+ vm.runInNewContext(fs.readFileSync(__dirname+'/dist/gear/loot-fx.js','utf8'),c);
+ const fx=c.window.LeafLootFX,gradient=()=>({addColorStop:mute});
+ const g={createLinearGradient:gradient,createRadialGradient:gradient,fillRect(){rects++}};
+ const draw=tile=>{rects=0;fx.draw(g,{type:'gear',tile,x:1,y:2,age:.4});return rects};
+ assert.ok(draw(21)>draw(14)&&draw(14)>draw(7));assert.equal(notes,0);
+ fx.pickup(7);assert.equal(notes,0);fx.pickup(14);fx.pickup(14);assert.equal(notes,3);
+ fx.pickup(21);assert.equal(notes,8);ac.state='suspended';ac.currentTime=3;fx.pickup(21);assert.equal(notes,8);
+});

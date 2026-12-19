@@ -100,9 +100,10 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
  // Display facts in a shared structure without modifying inventory or stat data.
  function facts(info){
   const grid=el('div','ll-detail-facts');
-  for(const [label,value] of info.facts||[]){
+  for(const [label,value,tone] of info.facts||[]){
    if(value==null||value==='')continue;
    const row=el('div','ll-detail-fact');
+   if(tone)row.dataset.gearTone=tone;
    row.append(el('span','ll-fact-label',label),el('strong','ll-fact-value',String(value)));grid.append(row);
   }
   return grid;

@@ -205,6 +205,13 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
     part.onchange=()=>{if(valid()){filter.part=part.value;filter.page=0;render()}};
     search.oninput=()=>{if(valid()){filter.query=search.value;filter.page=0;render()}};
     fields.append(search,group,part);controls.append(classTabs,fields,selectionTitle);
+    function annotate(data,row){
+     if(!liveGear)return;
+     data.source=liveGear.source(player,row);
+     data.meta='도감은 기본 수치와 현재 착용한 세트 효과를 표시합니다.';
+     data.facts=data.facts.filter(([key])=>key!=='세트 효과');
+     data.facts.push(...liveGear.setFacts(player,row));
+    }
     function detail(row,icon){
      if(!valid())return;
      const data=board.plannedDetail(row,{},allArmor,weapons);
@@ -213,7 +220,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
      const setText=row.set?row.group+' · '+total+'부위 / '+members.length+'종':'없음';
      data.tag=status(row);
      data.facts=data.facts.map(([k,v])=>[k,k==='세트'?setText:v]);
-     data.meta=liveGear?.source(player,row)||data.source;
+     annotate(data,row);
      const picture=el('div','lc-design-portrait');picture.append(icon(),el('span','lc-design-label',partLabels.get(row.slot)));
      detailSide.replaceChildren(picture,info.panel(data));
      if(row.set){
@@ -276,8 +283,8 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
        // Read-only hover uses the same facts but does not claim actual collection status.
        info.attach(cell,()=>valid()&&serial===ticket&&display.contains(cell),()=>{
         const data=board.plannedDetail(row,{},allArmor,weapons);
-        data.tag=status(row);data.meta=liveGear?.source(player,row)||data.source;
-        data.facts=data.facts.map(([k,v])=>[k,k==='세트'&&row.set?row.group:v]);
+        data.tag=status(row);
+        data.facts=data.facts.map(([k,v])=>[k,k==='세트'&&row.set?row.group:v]);annotate(data,row);
         return {...data,icon:icon(row)};
        });
       }
