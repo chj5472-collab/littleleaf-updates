@@ -280,7 +280,8 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   assert.equal(medals().find(d=>d.id==='secret-4').n,hidden.size);
   assert.equal(medals().find(d=>d.id==='gear-50').n,Math.min(50,new Set(c.p.gear.collection).size));
   // Once the story is complete, retrace all four towns without quest shortcuts.
-  const story=JSON.stringify(c.p.story),routeCoins=c.p.coins;
+  const questState=()=>JSON.stringify(c.p.story,(key,value)=>key==="monsterBook"?undefined:value);
+  const story=questState(),routeCoins=c.p.coins,bookKills=Object.values(c.p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0);
   for(let part=3;part>=0;part--){
    const hub=c.p.map;assert.equal(map().journey.part,part);
    const parent=f.gates().find(d=>c.MAPS[d.to].journey?.hollow).to;
@@ -296,7 +297,8 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
    if(part)door(towns[part-1]);
   }
   for(const town of towns.slice(1))door(town);
-  assert.equal(JSON.stringify(c.p.story),story);
+  assert.equal(questState(),story);
+  assert.equal(Object.values(c.p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0),bookKills+4);
   assert(medals().find(d=>d.id==='secret-4').earned);
   t.diagnostic(JSON.stringify({job,branch,doors,kills,bosses,coins,equipment,native,detours:hidden.size}));
  });
@@ -349,3 +351,4 @@ test('second job, unrelated mentor, and unconfirmed choice cannot settle a trans
  c.MAPS[0].job='archer';c.p.secondJob='ranger';assert(!f.beginJob());assert.equal(c.p.coins,0);
  assert.equal(c.p.story.journal.windhaven.index,23);
 });
+
