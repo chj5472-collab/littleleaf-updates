@@ -29,20 +29,77 @@ window.LeafRoads=(()=>{
   if(!sheets.has(n)){const img=new Image();img.src='assets/story/roads30/'+n+'.webp';sheets.set(n,img)}
   return sheets.get(n);
  }
+ // First column is the original scene kept for narrative actions. Each group
+ // gives the eight west-to-east enemy slots, indexed by the book's enemy list.
+ const districts={
+  stonewind:[3,'00000000 00111122 22334444 55555555'],
+  ashgate:[4,'00001111 23232323 44444444 55553322'],
+  frostkeep:[3,'00211021 33333333 45545010 32323232'],
+  dawnwall:[4,'00011100 22332443 55555555 00112233'],
+  stillwater:[3,'00101010 22222222 33344433 55455545'],
+  wordfall:[2,'00001101 22554425 33333333 55524452'],
+  unbound:[2,'01010101 23323323 44455500 11113322'],
+  vowelspring:[4,'01100110 32224243 55555555 00223311'],
+  pinewatch:[4,'00000000 11222211 33334334 55445555'],
+  reedveil:[4,'00001100 33222332 44550132 22222222'],
+  saltflight:[3,'10200121 33323333 44554455 23010123'],
+  nightpine:[3,'11100111 33332232 55440101 23223333'],
+  emberstep:[3,'00011100 22222222 34343434 44555544'],
+  tidebreak:[4,'11110000 22233222 54545450 22113311'],
+  cinderpit:[2,'01300103 22222222 04405511 33332222'],
+  openhand:[3,'10010010 33223233 55445544 00231231']
+ };
+ // Heights are measured in single-jump steps. Zero leaves an open stretch.
+ const paths=[
+  '00000000','01100110','01211210','01233210',
+  '11001100','01210121','12321011','11222211',
+  '01010101','01222100','12100121','01232101',
+  '11111111','00121100','12211221','12333210'
+ ];
+ function district(book){
+  const [scene,patterns]=districts[book.key],foes=Object.keys(book.plan.enemies);
+  const fields=book.areas.slice(1,6).filter(id=>id!==book.areas[scene]);
+  const hunts=patterns.split(' ').map((pattern,n)=>{
+   const min=book.level+n,seed=book.style*16+book.part*4+n;
+   const profile=paths[(book.style*5+book.part*7+n*3)%paths.length];
+   const gap=400+((seed*13)%17)*10,width=1120+7*gap,platforms=[];
+   const slots=[...pattern].map((digit,k)=>{
+    const tier=Number(profile[k]),x=560+k*gap,y=574-tier*(88+seed%5*4);
+    if(tier){
+     const w=gap-26-(seed+k)%4*12;
+     platforms.push({x:x-w/2,y,w});
+    }
+    return {x,y,monsterId:foes[Number(digit)]};
+   });
+   return {id:fields[n],min,max:min+2,width,platforms,slots,profile};
+  });
+  const locations={};
+  for(const q of book.plan.rows){
+   if(q.kind==='kill'&&q.total>1){
+    const choices=hunts.filter(h=>h.min<=q.level&&q.level<=h.max&&h.slots.some(s=>s.monsterId===q.target));
+    const h=choices.find(h=>h.id===q.map)||choices.at(-1);
+    if(!h)throw Error('No hunting ground for '+q.id);
+    locations[q.id]=h.id;
+   }else if(hunts.some(h=>h.id===q.map&&q.level<h.min))locations[q.id]=book.areas[scene];
+  }
+  return {scene,hunts,locations};
+ }
  function install(){
   if(books.size)return;
   Object.entries(routes).forEach(([job,keys],style)=>keys.forEach((key,part)=>{
    const api=window['Leaf'+key[0].toUpperCase()+key.slice(1)],plan=api.plan();
    const [room,...areas]=Object.keys(plan.places),level=10+part*5;
    const book={job,key,style,part,level,api,room,areas,plan};
+   const {scene,hunts,locations}=district(book);
+   book.hunts=hunts;
    books.set(key,book);
    areas.forEach((id,i)=>{
     if(ids.has(id))throw Error('Duplicate field '+id);
-    const quests=plan.rows.filter(q=>q.map===id),min=Math.min(...quests.map(q=>q.level));
-    const width=i===0?2500:i===6?1980:2460+((i+part+style)%4)*180;
-    const platforms=i&&i!==6?Array.from({length:3},(_,k)=>({x:450+k*(width-1100)/2,y:460-((part+k+i)%3)*32,w:260})): [];
-    for(const b of platforms.slice())if(b.y<460)platforms.push({x:b.x-150,y:480,w:142});
-    const journey={key,i,style,part,job},map={returnBlocked:i===6,returnLinks:[Story.ids.windhaven],journey,name:plan.places[id],storyId:id,min,range:'Lv.'+min,
+    const hunt=hunts.find(h=>h.id===id),story=i===scene;
+    const min=hunt?.min??(i===6?level+4:level);
+    const width=hunt?.width??(i===0?2880:i===6?1980:1920),platforms=hunt?.platforms||[];
+    const range=hunt?'Lv.'+min+'~'+hunt.max:story?'스토리 전용':i===6?'Lv.'+min+' · 보스':'Lv.'+level+'~'+(level+5);
+    const journey={key,i,style,part,job,hunt,story},map={returnBlocked:i===6,returnLinks:[Story.ids.windhaven],journey,name:plan.places[id],storyId:id,min,range,
      width,platforms,skin:0,hp:120+(min-10)*24,xp:0,touch:9+min,goal:0,
      music:i===6?['crystalHeart','kingCourt','expedition','crystalHeart'][part]:i?['warrior','starCrystal','archer','fighter'][style]:['branArmoury','mageStudy','rianLookout','danTemple'][style],
      leafField:{draw,slime,images:()=>[sheet(style),...(!i?[Windhaven.springImage()]:[])],enter(){},burst(){}}};
@@ -52,7 +109,7 @@ window.LeafRoads=(()=>{
     }
     ids.set(id,MAPS.push(map)-1);
    });
-   if(!api.bind({index,near}))throw Error('Unbound fields '+key);
+   if(!api.bind({index,near,locations}))throw Error('Unbound fields '+key);
   }));
  }
  function entry(){
@@ -63,10 +120,21 @@ window.LeafRoads=(()=>{
   if(!j&&!entry())return [];
   const api=LeafJobChapters.active(),book=books.get(api?.key),q=objective(),out=[];
   const gate=(x,to)=>{if(to!=null&&to!==p.map)out.push({x,to})};
-  if(j)gate(126,j.i&&book?.key===j.key?index(book.key):Story.ids.ridge);
+  if(j)gate(126,j.i?index(j.key):Story.ids.ridge);
+  const unlocked=b=>b&&b.job===p.job&&!p.secondJob&&p.story?.[b.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
+  if(j&&!j.i&&unlocked(books.get(j.key))){
+   for(const [n,h] of books.get(j.key).hunts.entries()){
+    if(p.level>=h.min&&h.id!==q?.map)gate([812,1090,1780,2080][n],index(h.id));
+   }
+   if(j.part>0)gate(2390,index(routes[j.job][j.part-1]));
+  }
+  if(current().leonX&&book){
+   const latest=unlocked(book)?book:books.get(routes[book.job][book.part-1]);
+   if(unlocked(latest)&&latest.key!==q?.map)gate(594,index(latest.key));
+  }
   if(!q||!book)return out;
   const to=q.map===book.room?(book.part?Story.ids.ridge:ROUTES[book.job]):index(q.map);
-  if(j)gate(current().width-154,to);
+  if(j){if(out[0]?.to===to)out.push(out.shift());else gate(current().width-154,to)}
   else if(to!==p.map)gate(current().leonX?854:current().room?550:792,to);
   return out;
  }
@@ -104,8 +172,8 @@ window.LeafRoads=(()=>{
  function board(){
   const j=current().journey;
   if(!j&&!entry())return false;
-  const q=objective(),door=gates().at(-1);
-  if(!j&&!door)return false;
+  const q=objective(),doors=gates(),door=q?doors.at(-1):doors[0];
+  if(!j&&(!door||!q||q.map==='ridge'&&current().leonX))return false;
   const panel=$('questPanel'),here=q?.map===current().storyId&&!!j;
   panel.hidden=false;
   const label=q?.id||'road-exit';
@@ -119,13 +187,17 @@ window.LeafRoads=(()=>{
  }
  let wait=0;
  function enter(){
-  cached=null;wait=0;
+  cached=null;wait=0;cooldown.fill(0);
   if(p.x<240){p.x=288;p.dir=1}
  }
  function restore(){
   const saved=ids.get(p.story?.place);
   if(saved!=null&&MAPS[saved].journey.job===p.job&&!p.secondJob)p.map=saved;
-  if(MAPS[p.map]?.journey&&(p.secondJob||MAPS[p.map].journey.job!==p.job))p.map=Story.ids.ridge;
+  const map=MAPS[p.map],j=map?.journey;
+  if(j){
+   if(p.secondJob||j.job!==p.job)p.map=Story.ids.ridge;
+   else if(p.level<map.min)p.map=p.level>=books.get(j.key).level?index(j.key):Story.ids.ridge;
+  }
  }
  function mini(g,x,y){
   if(!current().journey&&!entry())return;
@@ -140,30 +212,47 @@ window.LeafRoads=(()=>{
    if(!status()?.seen?.includes(q.target+'_'+n))dot(siteX(n,q.total),'#fff3a7');
   }
  }
+ const cooldown=new Float32Array(8);
  function tick(dt){
   if(window.leafLoading||Story.paused||menuOpen||p.hp<=0)return;
-  for(let i=mobs.length-1;i>=0;i--)if(mobs[i].road&&!mobs[i].alive&&mobs[i].death<=0)mobs.splice(i,1);
-  const map=current(),j=map.journey,q=objective();
-  if(!q||q.map!==map.storyId||q.kind!=='kill'||(wait-=dt)>0)return;
-  const book=books.get(j.key),boss=q.total===1,cap=Math.min(6,q.total-count());
-  const alive=mobs.filter(m=>m.road&&m.alive);
-  if(alive.length>=cap)return;
-  const slot=Array.from({length:6},(_,i)=>i).find(i=>!alive.some(m=>m.lane===i));
-  const ledge=!boss&&map.platforms.length&&slot%2===1?map.platforms[(slot-1)/2]:null;
-  const x=boss?map.width*.64:ledge?ledge.x+ledge.w/2:580+slot*(map.width-1010)/5;
-  const hp=(120+(q.level-10)*24)*(boss?13:1);
+  const map=current(),j=map.journey,book=books.get(j.key),q=objective();
+  const local=q?.map===map.storyId,combat=local&&q.kind==='kill'&&count()<q.total;
+  const boss=j.i===6&&combat&&q.total===1;
+  // Quiet ground while a conversation, search or report is pending.
+  const active=boss||j.hunt&&(!local||combat)&&book.job===p.job&&!p.secondJob&&
+   p.level>=map.min&&p.story?.[book.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
+  for(let i=mobs.length-1;i>=0;i--){
+   const m=mobs[i];
+   if(m.road&&(m.alive?!active:m.death<=0))mobs.splice(i,1);
+  }
+  if(!active)return;
+  for(let i=0;i<8;i++)cooldown[i]-=dt;
+  if((wait-=dt)>0)return;
+  const slots=boss?[{x:map.width*.64,y:GROUND,monsterId:q.target}]:j.hunt.slots;
+  const free=i=>cooldown[i]<=0&&!mobs.some(m=>m.road&&m.lane===i);
+  let lane=combat?slots.findIndex((s,i)=>s.monsterId===q.target&&free(i)):-1;
+  if(lane<0)lane=slots.findIndex((s,i)=>free(i));
+  if(lane<0)return;
+  const {x,y,monsterId}=slots[lane],species=Object.keys(book.plan.enemies).indexOf(monsterId);
+  const level=boss?q.level:map.min+species%3;
+  const hp=(120+(level-10)*24)*(boss?13:1);
   const xp=book.part?LeafExpeditions.killXP(book.level,boss):boss?100:20;
-  mobs.push(Object.assign(spawn(x,ledge?.y??GROUND),{road:true,lane:slot,storyMob:true,source:j.key,monsterId:q.target,roadBoss:boss,
-   name:book.plan.enemies[q.target],level:q.level,hp,maxHP:hp,xp,touch:map.touch+(boss?12:0),pulse:2.5}));
-  wait=.18;
+  mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,monsterId,roadBoss:boss,
+   species,name:book.plan.enemies[monsterId],level,hp,maxHP:hp,xp,touch:map.touch+(boss?12:0),pulse:2.5}));
+  wait=.13;
  }
  function killed(m){
-  const api=LeafJobChapters.active(),q=objective();
-  if(!m.road||!q||!api.record(activeCharacterSlot,q.id,{kind:'kill',mob:m}))return;
+  const api=LeafJobChapters.active(),q=objective(),j=current().journey;
+  if(!m.road||m.paid||m.alive!==false||!mobs.includes(m)||m.source!==j.key||!api||menuOpen||Story.paused||window.leafLoading)return;
+  const target=q?.map===current().storyId&&q.kind==='kill'&&q.target===m.monsterId;
+  if(target){
+   if(!api.record(activeCharacterSlot,q.id,{kind:'kill',mob:m}))return;
+  }else if(!j.hunt||j.hunt.slots[m.lane]?.monsterId!==m.monsterId)return;
+  m.paid=true;cooldown[m.lane]=2.4;
   gainXP(m.xp);p.kills=(p.kills||0)+1;
   Story.scatter(m,{coins:m.roadBoss?10:1});
   save();hud();
-  if(ready()||count()===q.total)msg('목표 달성 · '+Story.control('talk')+' 키로 대화하세요.');
+  if(target&&count()===q.total)msg('목표 달성 · '+Story.control('talk')+' 키로 대화하세요.');
  }
  function strike(m,dt){
   m.pulse-=dt;
@@ -271,7 +360,8 @@ window.LeafRoads=(()=>{
   const {style,part}=current().journey;
   const type=m.roadBoss?5:/새|매|박쥐|나방|벌$/.test(m.name)?1:/거미|게$|전갈|문어/.test(m.name)?3:
    /귀|망령|인형|방울|령|가면/.test(m.name)?4:/병|갑옷|목인|도깨비/.test(m.name)?2:0;
-  const a=palette[(style+part+type)%4].slice(),u=m.roadBoss?9:6;
+  const a=palette[(style+part+(m.roadBoss?type:m.species))%4].slice(),u=m.roadBoss?9:6;
+  if(!m.roadBoss)a[3]=['#ffbd75','#88effb','#b2f177','#f6aac9','#e2a9ff','#ff815c'][m.species];
   a[0]='#130f24';if(m.hurt>.17)a[2]=a[3]='#fff4db';
   const bob=Math.round(Math.sin(t*6+m.seed)*(type===1?7:2)),y=m.y+(type===1?-12:0)+bob;
   g.save();if(!m.alive)g.globalAlpha=Math.max(0,Math.min(1,m.death/.36));
@@ -295,7 +385,10 @@ window.LeafRoads=(()=>{
    g.restore();
   }
   pixels(g,bodies[type],m.x,y,u,a);
-  if(m.alive)tag(g,m.x,m.y-(m.roadBoss?178:112),m.name,m.roadBoss?'#ffb59e':a[4]);
+  if(m.alive){
+   const q=objective(),target=q?.map===current().storyId&&q.kind==='kill'&&q.target===m.monsterId;
+   tag(g,m.x,m.y-(m.roadBoss?178:112),(target?'◆ ':'')+m.name,target?'#ffe270':'#e6eff5');
+  }
   g.restore();return true;
  }
  function sign(){
@@ -310,7 +403,18 @@ window.LeafRoads=(()=>{
    g.fillStyle='#163047a8';g.strokeStyle=c;g.lineWidth=4;
    g.beginPath();g.ellipse(x,510,42,64,0,0,Math.PI*2);g.fill();g.stroke();
    for(let k=0;k<10;k++){g.fillStyle=c;g.fillRect(x+48*Math.sin(k*.628+t),510+71*Math.cos(k*.628+t),5,5)}
-   tag(g,x,418,MAPS[to].name+'  '+Story.control('dropThrough'),c);
+   const dest=MAPS[to],h=dest.journey?.hunt;
+   const target=objective()?.map;
+   const goal=!!target&&(target===dest.storyId||dest.leonX&&target==='ridge'||dest.room&&target==='mentor_'+dest.job);
+   tag(g,x,418,(goal?'◆ ':'')+dest.name+'  '+Story.control('dropThrough'),goal?'#ffda64':c);
+   if(h){
+    tag(g,x,384,dest.range,'#ffefb6');
+    if(lit){
+     const names=books.get(dest.journey.key).plan.enemies;
+     const list=[...new Set(h.slots.map(s=>names[s.monsterId]))];
+     for(let n=0;n<list.length;n+=2)tag(g,x,350-n*17,list.slice(n,n+2).join(' · '),'#bcf7df');
+    }
+   }
   }
   if(j){
    const q=objective(),book=books.get(j.key),a=palette[j.style];

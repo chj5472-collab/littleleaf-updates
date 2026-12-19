@@ -34,9 +34,13 @@ window.LeafJobChapters=(()=>{
    return s;
   }
   // Resolve the same clue path for objective validation, dialogue and the journal.
+  function placed(row){
+   const map=world?.locations?.[row?.id];
+   return map&&Object.hasOwn(places,map)?{...row,map}:row;
+  }
   function resolveRow(row,s){
    const variant=row?.variants?.[s?.decision];
-   return variant?{...row,...variant}:row;
+   return placed(variant?{...row,...variant}:row);
   }
   function current(s=state()){
    const q=resolveRow(rows[s?.index],s);
@@ -121,7 +125,7 @@ window.LeafJobChapters=(()=>{
    return result;
   }
   const api=Object.freeze({key,completed,bind,record,finish,log,atMentor,atLeon,...(!previous&&job==='warrior'?{atBran:atMentor}:{}),title,
-   current:snapshot,plan:()=>copy({places,people,enemies,rows})});
+   current:snapshot,plan:()=>copy({places,people,enemies,rows:rows.map(placed)})});
   chapters.set(job,{key,completed,log,resolve:()=>unlocked()?api:previous.resolve()});
   return api;
  }
