@@ -25,9 +25,27 @@ window.LeafRoads=(()=>{
   if(cached?.p===p&&cached.api===api&&cached.state===state&&cached.level===p.level&&cached.training===training&&cached.q)return cached.q;
   const q=api.current();cached={api,p,state,training,level:p.level,q};return q;
  }
- function sheet(n){
-  if(!sheets.has(n)){const img=new Image();img.src='assets/story/roads30/'+n+'.webp';sheets.set(n,img)}
-  return sheets.get(n);
+ // Keep the active volume and its return trip. Never decode source PNGs here.
+ function sheet(j,kind){
+  const id=''+j.style+j.part;
+  let pair=sheets.get(id);
+  if(!pair){
+   if(sheets.size===2)sheets.delete(sheets.keys().next().value);
+   pair={};sheets.set(id,pair);
+  }else if(sheets.size===2&&sheets.keys().next().value===id){
+   sheets.delete(id);sheets.set(id,pair);
+  }
+  if(!pair[kind]){
+   const img=new Image();img.decoding='async';
+   img.src='assets/story/roads30/'+kind+'-'+id+'.webp';pair[kind]=img;
+  }
+  return pair[kind];
+ }
+ function images(j){
+  const list=[sheet(j,'vista')];
+  if(j.hunt||j.i===6)list.push(sheet(j,'cast'));
+  if(!j.i)list.push(Windhaven.springImage());
+  return list;
  }
  // First column is the original scene kept for narrative actions. Each group
  // gives the eight west-to-east enemy slots, indexed by the book's enemy list.
@@ -102,7 +120,7 @@ window.LeafRoads=(()=>{
     const journey={key,i,style,part,job,hunt,story},map={returnBlocked:i===6,returnLinks:[Story.ids.windhaven],journey,name:plan.places[id],storyId:id,min,range,
      width,platforms,skin:0,hp:120+(min-10)*24,xp:0,touch:9+min,goal:0,
      music:i===6?['crystalHeart','kingCourt','expedition','crystalHeart'][part]:i?['warrior','starCrystal','archer','fighter'][style]:['branArmoury','mageStudy','rianLookout','danTemple'][style],
-     leafField:{draw,slime,images:()=>[sheet(style),...(!i?[Windhaven.springImage()]:[])],enter(){},burst(){}}};
+     leafField:{draw,slime,images:()=>images(journey),enter(){},burst(){}}};
     if(!i){
      const spring=map.spring={id:'spring_'+key,regionId:id,x:530,y:574,rangeX:100,rangeY:20,baseY:552,art:'roots',soundRangeX:740};
      Windhaven.data.springs[spring.id]=spring;
@@ -290,14 +308,17 @@ window.LeafRoads=(()=>{
   ['#182938','#22514c','#59824a','#c6dc62','#fff4b9'],['#351b31','#792f40','#bd4838','#ff8c50','#ffdf8b']
  ];
  function draw(g,view,w,t){
-  const map=current(),{style,i,part}=map.journey,a=palette[style],img=sheet(style);
+  const map=current(),{style,i,part}=map.journey,a=palette[style],img=sheet(map.journey,'vista');
   g.save();g.imageSmoothingEnabled=false;
   g.fillStyle=a[0];g.fillRect(0,0,w,720);
-  const sw=Math.min(716,Math.round(w*256/596)),sx=(i===0||i===1||i===4?0:724)+4;
-  const fraction=Math.min(1,Math.max(0,view/Math.max(1,map.width-w)));
-  if(img.naturalWidth)g.drawImage(img,sx+Math.floor((716-sw)*fraction),2,sw,256,0,0,w,596);
-  g.fillStyle=['#30133312','#12465e33','#648ab232','#52204633'][part];g.fillRect(0,0,w,574);
-  if(i===6){g.fillStyle='#210e314d';g.fillRect(0,0,w,574)}
+  // Seven independently packed panoramas. Clip inside the row to prevent sampling neighbours.
+  const progress=Math.min(1,Math.max(0,view/Math.max(1,map.width-w)));
+  const span=Math.min(342,Math.round(w*146/574));
+  if(img.naturalWidth)g.drawImage(img,1+Math.round((342-span)*progress),148*i+1,span,146,0,0,w,574);
+  const fog=g.createLinearGradient(0,0,0,574);
+  fog.addColorStop(0,'#13142b15');fog.addColorStop(.45,'#13142b03');
+  fog.addColorStop(1,i===6?'#210e3180':'#1017315e');
+  g.fillStyle=fog;g.fillRect(0,0,w,574);
   g.translate(-view,0);
   const rect=(x,y,b,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),b,h)};
   for(let y=574;y<720;y+=32){
@@ -315,48 +336,19 @@ window.LeafRoads=(()=>{
     rect(x,b.y-3,20,27,a[1]);rect(x+4,b.y,12,18,a[3]);rect(x+7,b.y+4,6,6,a[0]);
    }
   }
-  // District props share the ground datum with NPCs and monsters.
-  const accent=['#ffd899','#87e5ff','#e3eefa','#ffc196'][part];
-  for(let n=0;n<(i===6?2:4);n++){
-   const x=i===6?(n?map.width-355:355):310+n*(map.width-620)/3;
-   if(x<view-100||x>view+w+100||(!i&&Math.abs(x-530)<260))continue;
-   const y=574-(94+(n+i+part)%3*16);
-   rect(x-9,y,18,574-y,a[0]);rect(x-5,y,6,574-y,a[2]);
-   rect(x-24,556,48,18,a[0]);rect(x-18,556,36,5,a[3]);
-   if(style===0){
-    rect(x-34,y,68,9,a[0]);rect(x-30,y+8,60,60,a[1]);
-    for(let k=0;k<6;k++)rect(x-30+k*5,y+68+k*4,60-k*10,4,a[1]);
-    rect(x-3,y+16,6,44,accent);rect(x-15,y+28,30,5,accent);
-   }else if(style===1){
-    const h=y+Math.sin(t*1.8+n)*6;
-    rect(x-24,y,48,8,a[2]);
-    for(let k=0;k<9;k++){const r=4*(5-Math.abs(4-k));rect(x-r,h-64+k*6,r*2,6,k<4?accent:a[3])}
-    rect(x-4,h-52,6,26,'#fffde9');
-   }else if(style===2){
-    for(let k=0;k<5;k++){
-     g.beginPath();g.arc(x,y+24,38-8*k,0,Math.PI*2);g.fillStyle=[a[0],a[3],a[1],accent,'#b13926'][k];g.fill();
-    }
-    rect(x-3,y+19,54,5,a[0]);rect(x+36,y+15,15,13,a[4]);
-   }else{
-    rect(x-40,y,80,8,a[0]);rect(x-24,y+8,48,58,a[2]);
-    rect(x-30,y+15,60,42,a[3]);rect(x-22,y+19,44,34,accent);
-    rect(x-7,y+63,14,21,a[1]);rect(x-3,y+65,6,24,a[3]);
-   }
-  }
-  for(let n=0;n<48;n++){
-   const x=(n*137+22*t+view*.53)%map.width,y=60+((n*91+Math.sin(t+n)*13+t*(10+part*5))%490);
-   if(x>=view&&x<view+w){rect(x,y,8,3,a[3]+'77');rect(x+2,y-2,3,6,a[4]+'bd')}
+  // Keep the landmarks and the interaction lane clear. Offset particles with camera travel.
+  const winter=style===0&&part===2,embers=style===3&&part===2;
+  const day=style===2&&part!==3;
+  const weather=winter?'#e8f9ff':embers?'#ff9749':day?'#ffe699':a[4];
+  for(let n=0;n<46;n++){
+   const y=(n*91+t*(winter?29:embers?-27:10)+Math.sin(t+n)*8+545)%545;
+   const px=((n*149+18*t-view*.22)%(w+40)+w+40)%(w+40);
+   const x=view+px-20,size=n%3+2;
+   rect(x,y,size,size,weather+'b3');
+   if(!winter&&n%4===0)rect(x-2,y+1,size+4,2,weather+'80');
   }
   g.restore();return true;
  }
- const bodies=[
- ['..1.......1..','..31.111.13..','..233333332..','.12444444421.','1233333333321','1231513315131','1222222222221','.12245554221.','..111222111..','..22.....22..'],
- ['1...........1','31...111...13','231.13431.132','2431333331342','1234414144321','.12233333221.','..112555211..','..1.12221.1..','.....111.....'],
- ['...1.....1...','...21...12...','.11333333311.','1234444444321','1223155513221','.12231113221.','1311222221131','2321234321232','121.12221.121','....21.12....'],
- ['..1.......1..','..31.....13..','...3111113...','1.134444431.1','2123313133212','1233155513321','.12233333221.','11.1222221.11','1..11...11..1'],
- ['......4......','.....454.....','..4.34543.4..','.34234543243.','2342344432432','1232315132321','.12232223221.','..132555231..','...1122211...','.....111.....'],
- ['.4....5....4.','.34..454..43.','.34333433343.','..123444321..','.12333333321.','1123111113211','3412155512143','2321233321232','1212344432121','1511235321151','111.13331.111','.11.12121.11.','...122.221...']
- ];
  const citizen=['....11111....','...1222221...','..123333321..','..122222221..','..121555121..','..151515151..','..115555511..','...1244421...','..133242331..','..132242231..','..152343251..','...1222221...','...121.121...','...111.111...'];
  function pixels(g,rows,x,y,u,colors){
   const x0=Math.round(x-rows[0].length*u/2),y0=Math.round(y-rows.length*u);
@@ -376,37 +368,35 @@ window.LeafRoads=(()=>{
  function slime(g,m,t){
   if(!m.road)return false;
   if(m.x<cam-160||m.x>cam+W+160)return true;
-  const {style,part}=current().journey;
-  const type=m.roadBoss?5:/새|매|박쥐|나방|벌$/.test(m.name)?1:/거미|게$|전갈|문어/.test(m.name)?3:
-   /귀|망령|인형|방울|령|가면/.test(m.name)?4:/병|갑옷|목인|도깨비/.test(m.name)?2:0;
-  const a=palette[(style+part+(m.roadBoss?type:m.species))%4].slice(),u=m.roadBoss?9:6;
-  if(!m.roadBoss)a[3]=['#ffbd75','#88effb','#b2f177','#f6aac9','#e2a9ff','#ff815c'][m.species];
-  a[0]='#130f24';if(m.hurt>.17)a[2]=a[3]='#fff4db';
-  const bob=Math.round(Math.sin(t*6+m.seed)*(type===1?7:2)),y=m.y+(type===1?-12:0)+bob;
-  g.save();if(!m.alive)g.globalAlpha=Math.max(0,Math.min(1,m.death/.36));
-  g.fillStyle='#10091c77';g.beginPath();g.ellipse(m.x,m.y,5*u,7,0,0,Math.PI*2);g.fill();
-  if(m.roadBoss){
-   g.save();g.strokeStyle=a[3];g.lineWidth=4;g.translate(m.x,y-62);g.rotate(t*.5);
-   for(let k=0;k<8;k++){g.rotate(Math.PI/4);g.strokeRect(-6,-94,12,18)}g.restore();
+  const map=current(),art=sheet(map.journey,'cast'),boss=m.roadBoss;
+  if(!art.naturalWidth)return true;
+  const flying=/새$|매$|박쥐|나방|벌$|솔개|날개|망령|가오리|해파리|먼지령/.test(m.name)&&!boss;
+  const phase=t*(m.walking?9:4)+(m.seed||0);
+  const dy=flying?10+Math.round(5*Math.sin(phase)):m.walking?Math.round(3*Math.abs(Math.sin(phase))):0;
+  const hurt=m.hurt>.17,lunging=m.strikeEnd>t;
+  const dir=m.facing===1?1:-1;
+  const x=Math.round(m.x)+(hurt?Math.sign(Math.sin(t*70))*3:lunging?dir*4:0);
+  const width=boss?166:88,height=boss?146:78;
+  g.save();
+  if(!m.alive)g.globalAlpha=Math.max(0,Math.min(1,m.death/.36));
+  g.fillStyle='#10091c77';g.beginPath();g.ellipse(m.x,m.y,boss?59:29,6,0,Math.PI*2);g.fill();
+  if(boss){
+   g.save();g.strokeStyle=palette[map.journey.style][3];g.lineWidth=3;g.translate(m.x,m.y-70);g.rotate(t*.48);
+   for(let k=0;k<8;k++){g.rotate(Math.PI/4);g.strokeRect(-5,-96,10,15)}g.restore();
   }
-  if(m.roadBoss){
-   g.save();g.translate(m.x,y-63);
-   for(const direction of [-1,1]){
-    g.save();g.scale(direction,1);g.translate(49,Math.sin(t*3)*6);
-    const styleRows=[
-     ['...4...','..454..','..454..','..454..','..454..','..454..','3444443','...2...','...3...'],
-     ['...4...','..454..','.44544.','4455544','.44544.','..454..','...4...'],
-     ['......4','....444','..44443','444433.','44333..','433....','33.....'],
-     ['.3333.','345543','345543','344443','234432','123321','.1221.']
-    ];
-    pixels(g,styleRows[style],18,25,7,a);g.restore();
-   }
-   g.restore();
+  // Sources face left. Both halves of a turn share the same foot anchor.
+  g.save();g.translate(x,Math.round(m.y)-dy);g.scale(-dir,1);
+  g.imageSmoothingEnabled=true;
+  const sx=boss?672:112*m.species,sy=boss?0:72,sw=boss?192:112,sh=boss?172:100;
+  g.drawImage(art,sx,sy,sw,sh,-width/2,-height+(boss?3:2),width,height);
+  if(hurt){
+   g.globalCompositeOperation='lighter';g.globalAlpha*=.42;
+   g.drawImage(art,sx,sy,sw,sh,-width/2,-height+(boss?3:2),width,height);
   }
-  pixels(g,bodies[type],m.x,y,u,a);
+  g.restore();
   if(m.alive){
-   const q=objective(),target=q?.map===current().storyId&&q.kind==='kill'&&q.target===m.monsterId;
-   tag(g,m.x,m.y-(m.roadBoss?178:112),(target?'◆ ':'')+m.name,target?'#ffe270':'#e6eff5');
+   const q=objective(),target=q?.map===map.storyId&&q.kind==='kill'&&q.target===m.monsterId;
+   tag(g,m.x,m.y-(boss?182:112),(target?'◆ ':'')+m.name,target?'#ffe270':'#e6eff5');
   }
   g.restore();return true;
  }
