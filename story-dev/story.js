@@ -685,7 +685,9 @@ const Story=(()=>{
   if(!item)return;
   const name=lootName(item);
   if(item.pending)return name+' · 가방이 가득 차 수령 대기 중입니다.';
-  window.LeafLootFX?.pickup?.(d.tile);
+  const unique=!!window.LeafFirstJob?.get(item.itemId)?.chapter;
+  window.LeafLootFX?.pickup?.(d.tile,unique);
+  if(unique)return (known?'✦ 보스 고유 장비 · ':'✦ NEW · 고유 장비 등록 · ')+name;
   return window.LeafLootFX?.notice(name,!known)??itemNotice(name);
  }
  // Both renderers use the same tap/hold rules. Only time after landing counts as flight.

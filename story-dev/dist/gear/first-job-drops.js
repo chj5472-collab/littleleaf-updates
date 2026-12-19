@@ -38,6 +38,14 @@
  function get(item,roads=catalog()){
   const plan=root.LeafFirstJobGearData?.get(item);
   if(!plan||!Array.isArray(roads)||!roads.length)return null;
+  if(item.chapter){
+   const area=roads.find(r=>r.kind==='boss'&&r.job===item.job&&r.key===item.chapter);
+   const mob=area?.monsters.find(m=>m.id===item.monster);
+   if(!mob)return null;
+   const src=Object.freeze({job:item.job,jobName:labels[item.job],kind:'boss',part:area.part,
+    mapId:area.mapId,mapName:area.mapName,monsterId:mob.id,monsterName:mob.name,min:area.min,max:area.max,chance:.15});
+   return Object.freeze({itemId:item.id,level:plan.level,rarity:plan.rarity,rank:plan.rank,sources:Object.freeze([src]),summary:area.mapName+' · '+mob.name});
+  }
   const allowed=item.job?[item.job]:jobs;
   const sources=allowed.flatMap(job=>{
    const main=source(item,job,plan,roads);

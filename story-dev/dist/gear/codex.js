@@ -147,6 +147,8 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
   const designTab=btn('1차 직업 장비 125종',()=>switchMode('design'),'ll-button lc-library-tab');
   tabs.append(knownTab,designTab);
   const api=window.LeafFirstJob;
+  const bossTab=btn('보스 고유 16종',()=>switchMode('boss'),'ll-button lc-library-tab');
+  if(api?.trophies)tabs.append(bossTab);
   const rewardTab=btn('수집 보상',()=>switchMode('rewards'),'ll-button lc-library-tab');
   function badge(){
    const n=api.rewards(player).filter(r=>r.ready).length;
@@ -160,10 +162,32 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
    if(!live())return;
    info.hide();view.catalogMode=mode;
    pressed(knownTab,mode==='known');pressed(designTab,mode==='design');
-   if(mode==='known'){content.replaceChildren(layout);list()}
+   pressed(bossTab,mode==='boss');
+   if(mode==='boss')showBoss();
+   else if(mode==='known'){content.replaceChildren(layout);list()}
    else if(mode==='rewards')showRewards();
    else showDesign();
    pressed(rewardTab,mode==='rewards');
+  }
+  function showBoss(){
+   const panel=el('section','ll-book lc-boss'),known=new Set(player.gear?.collection||[]);
+   const order=jobs.slice(2).sort(([a],[b])=>Number(b===player.job)-Number(a===player.job));
+   panel.append(el('strong','lc-boss-count','보스 고유 망토 · '+api.trophies.filter(it=>known.has(it.id)).length+' / 16종'));
+   for(const [id,label] of order){
+    const group=api.trophies.filter(it=>it.job===id);
+    panel.append(el('strong','lc-boss-count',label+' · '+group.filter(it=>known.has(it.id)).length+' / 4'));
+    for(const item of group){
+     const data=api.plan(item),registered=known.has(item.id),worn=api.load(player).items.cape===item;
+     const row=el('article','lc-trophy'),body=el('div','');
+     row.dataset.known=String(registered);
+     body.append(el('strong','',item.name+' · '+(worn?'착용 중':registered?'등록':'미등록')),
+      el('small','',data.rarityName+' · Lv. '+data.level+' · '+data.statText),
+      el('span','',item.skill+' · '+item.description),
+      el('small','lc-boss-source','획득처 · '+(api.source(player,item,true)||'지역 정보 준비 중')));
+     row.append(api.icon(item),body);panel.append(row);
+    }
+   }
+   content.replaceChildren(panel);
   }
   function showRewards(message=''){
    const panel=el('section','ll-book lc-rewards'),summary=el('strong','lc-prize-heading');
@@ -193,7 +217,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
    const filter=view.design;
    const liveGear=window.LeafFirstJob;
    const status=row=>!liveGear?'수집 연동 대기':player.gear?.collection?.includes(row.id)?'등록 · 보유 '+(player.gear.inventory||[]).filter(r=>!r.pending&&r.itemId===row.id).length+'개':'미등록';
-   const totalKnown=player.gear?.collection?.filter(id=>liveGear?.get(id)).length||0;
+   const totalKnown=player.gear?.collection?.filter(id=>liveGear?.get(id)&&!liveGear.get(id).chapter).length||0;
    const area=el('div','lc-design-area'),note=el('div','lc-design-note','1차 장비 등록 '+totalKnown+' / 125종 · 모험가 도감 보너스는 별도로 계산합니다.');
    const designLayout=el('div','ll-catalog lc-design-layout'),shelf=el('section','lc-shelf lc-design-shelf'),detailSide=el('section','ll-item lc-design-side');
    const controls=el('div','lc-design-controls'),classTabs=el('div','lc-class-tabs'),fields=el('div','lc-design-fields');
@@ -335,6 +359,6 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
     render();
    }).catch(()=>{if(valid())display.replaceChildren(el('p','lc-design-message','장비 자료를 불러오지 못했어요. 탭을 다시 열어 주세요.'))});
   }
-  switchMode(view.catalogMode==='rewards'&&tabs.contains(rewardTab)?'rewards':view.catalogMode==='design'?'design':'known');
+  switchMode(view.catalogMode==='boss'&&api?.trophies?'boss':view.catalogMode==='rewards'&&tabs.contains(rewardTab)?'rewards':view.catalogMode==='design'?'design':'known');
  };
 };

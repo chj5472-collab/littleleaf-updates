@@ -39,19 +39,28 @@ window.LeafLootFX=(()=>{
    }
    g.restore?.();
   }
-  if(typeof label==='function'&&(d.age||0)<2.4)label(g,t.name,d.x,d.y-52,12,t.color);
+  const trophy=d.value?.itemId&&window.LeafFirstJob?.get(d.value.itemId);
+  if(trophy?.chapter&&g.fillRect){
+   g.save?.();g.fillStyle=trophy.trim;
+   for(let i=0;i<6;i++){
+    const angle=(d.age||0)*1.7+i*Math.PI/3,x=Math.round(d.x+Math.cos(angle)*27),y=Math.round(d.y+Math.sin(angle)*20);
+    g.fillRect(x-2,y,5,1);g.fillRect(x,y-2,1,5);
+   }
+   g.restore?.();
+  }
+  if(typeof label==='function'&&(d.age||0)<2.4)label(g,trophy?.chapter?'✦ 보스 고유':t.name,d.x,d.y-52,12,trophy?.trim||t.color);
   return true;
  }
  let last=-Infinity,lastRank=0;
- function pickup(tile){
-  if(!(tile>=14)||typeof leafSound==='undefined')return;
+ function pickup(tile,unique=false){
+  if((!unique&&!(tile>=14))||typeof leafSound==='undefined')return;
   try{
    const bus=leafSound.storyBus?.(),ac=bus?.ac;
    if(!bus?.out||ac?.state!=='running')return;
-   const now=ac.currentTime,rank=tile>=21?4:3;
+   const now=ac.currentTime,rank=unique?5:tile>=21?4:3;
    if(now>=last&&now-last<.32&&rank<=lastRank)return;
    last=now;lastRank=rank;
-   const tones=rank===4?[659,988,1319,1661,1976]:[523,784,1047];
+   const tones=unique?[494,740,988,1245,1480,1976]:rank===4?[659,988,1319,1661,1976]:[523,784,1047];
    tones.forEach((hz,i)=>{
     const start=now+i*.064,o=ac.createOscillator(),amp=ac.createGain();
     o.frequency.value=hz;

@@ -4,7 +4,30 @@
 window.LeafFirstJob=(()=>{
  const armor=window.LeafSharedArmor,plans=window.LeafFirstJobGearData;
  const items=[...armor.items,...armor.exclusive,...window.LeafFirstWeapons.list()];
- const definitions=new Map(items.map(item=>[item.id,item]));
+ // One trophy per chapter. The permanent 125-piece milestones stay unchanged.
+ const trophies=Object.freeze([
+  ['warrior','stonewind','gramor','그라모르의 암석 장막','바위 심장','받는 피해 4% 감소','reduce',4,'486072','b2eecc','7c44546c381000'],
+  ['warrior','ashgate','arden','아르덴의 잿불 수문','불씨의 반격','HP 30% 이하에서 피해 +12%','rage',12,'982d25','ffb342','08182c2c567c38'],
+  ['warrior','frostkeep','frostkeep_mob6','베른의 서리 휘장','서릿발 명령','피격 후 3초간 방어력 +15%','brace',15,'3972ab','c2ffff','105438fe385410'],
+  ['warrior','dawnwall','dawnwall_mob6','볼트의 새벽 성벽','성문 돌파','보스에게 주는 피해 +10%','boss',10,'423871','ffe179','54547c446c6c7c'],
+  ['mage','stillwater','nere','네레의 기억 물결','고요한 수반','기본 MP 회복 속도 +25%','regen',25,'136977','8ffff5','10284444543810'],
+  ['mage','wordfall','vesper','베스퍼의 별빛 원고','여백의 주문','스킬 재사용 대기시간 4% 감소','cooldown',4,'655192','ffeca5','0e1e3c78281020'],
+  ['mage','unbound','unbound_mob6','모르의 풀린 제본','천공의 실','스킬 피해 +7%','skill',7,'752d60','ffb1c8','38444410284438'],
+  ['mage','vowelspring','vowelspring_mob6','아리아의 첫 울림','화음의 파동','MP 70% 이상에서 스킬 피해 +12%','chorus',12,'24518a','f9bcff','0e0a0e0a3a7620'],
+  ['archer','pinewatch','elun','엘룬의 백각 깃옷','흰뿔의 시야','기본 무기 사거리 +8%','range',8,'256241','e6ffac','82445454381010'],
+  ['archer','reedveil','reedveil_mob6','가락의 갈대 날개','새장 탈출','공중에서 주는 피해 +11%','air',11,'7b642b','fff398','027e3c78102040'],
+  ['archer','saltflight','saltflight_mob6','라크의 소금 등대','회전 광선','관통 사격 피해 +15%','pierce',15,'217f92','ffda8b','1054381038287c'],
+  ['archer','nightpine','nightpine_mob6','칼루의 검은 돛','추적자의 표식','HP 35% 이하인 적에게 피해 +14%','pursuit',14,'292b59','a9bcff','101838587cfe7c'],
+  ['fighter','emberstep','mugan','무간의 메아리 띠','울림권','기본 공격 피해 +8%','basic',8,'a34426','ffd376','3854547c443810'],
+  ['fighter','tidebreak','tidebreak_mob6','해진의 파도 장단','밀물 연격','2초 안에 이어지는 두 번째 타격부터 피해 +7%','chain',7,'145577','77f5e1','001c2248503e00'],
+  ['fighter','cinderpit','cinderpit_mob6','강철의 불패 전포','투지 흡수','실제 피해의 2%만큼 HP 회복','drain',2,'762036','ff9250','106cfe7c381000'],
+  ['fighter','openhand','openhand_mob6','태산의 진동 장삼','대지의 박동','연속 타격 5회마다 해당 타격 피해 +45%','drum',45,'4a3333','ffd98a','387c5444547c38']
+ ].map(([job,chapter,monster,name,skill,description,key,value,base,trim,pattern],index)=>Object.freeze({
+  id:'mantle_'+chapter,slot:'cape',group:'보스 고유',job,chapter,monster,name,skill,description,key,value,
+  level:14+5*(index%4),index,trim:'#'+trim,base:'#'+base,pattern,
+  rgb:Object.freeze(base.match(/../g).map(v=>parseInt(v,16)))
+ })));
+ const definitions=new Map([...items,...trophies].map(item=>[item.id,item]));
  const get=id=>definitions.get(id),plan=item=>plans.get(item);
  const jobs=window.LeafFirstJobDrops.jobs;
  const eligible=a=>!!a&&!a.secondJob&&jobs.includes(a.job);
@@ -95,6 +118,7 @@ window.LeafFirstJob=(()=>{
    const item=get(r.itemId);
    if(!usable(a,item)||item.kit&&a.equipment?.weapon!==item.kit||item.slot==='shirt'&&a.equipment?.armor)continue;
    selected[item.slot]=item;
+   if(item.chapter)plus(item.key,item.value);
    const {stat}=plan(item);
    plus(stat.key,power(stat,r.enhance));
    if(item.slot==='weapon')weaponLevel=r.enhance;
@@ -234,14 +258,21 @@ window.LeafFirstJob=(()=>{
    const id=missing[Math.floor(random()*missing.length)];
    if(id)won.push(StoryLedger.groundGear(a,slot,id));
   }
+  // Independent roll after the original first-clear and rematch guarantees.
+  if(m.roadBoss){
+   const relic=trophies.find(it=>it.job===a.job&&it.chapter===m.source&&it.monster===m.monsterId);
+   const src=relic&&window.LeafFirstJobDrops.get(relic)?.sources[0];
+   if(src?.mapId===map.storyId&&random()<src.chance)won.push(StoryLedger.groundGear(a,slot,relic.id));
+  }
   return won;
  }
  function tick(a,dt){
   // The adventurer draw hook is bypassed after promotion.
   if(eligible(a)&&a===p)window.LeafGearUI?.trackBag?.();
   const {buffs:b,stats:s}=load(a);
+  if(b.brace>0)b.brace=Math.max(0,b.brace-dt);
   if(!b.combat)return;
-  for(const k of ['power','haste','brace','combat','chain'])if(b[k]>0)b[k]=Math.max(0,b[k]-dt);
+  for(const k of ['power','haste','combat','chain'])if(b[k]>0)b[k]=Math.max(0,b[k]-dt);
   if(!b.chain)b.hits=0;
   if(!b.combat&&s.rest&&a.hp>0)a.hp=Math.min(maxHP(),a.hp+Math.ceil(maxHP()*s.rest/100));
  }
@@ -258,6 +289,9 @@ window.LeafFirstJob=(()=>{
   if(s.pierce&&['piercing','piercingShot'].includes(kind))pct+=s.pierce;
   if(s.air&&a.vy!==0)pct+=s.air;
   if(s.chain&&b.hits>1)pct+=s.chain;
+  if(s.chorus&&!basic&&a.mp>=maxMP()*.7)pct+=s.chorus;
+  if(s.pursuit&&m.maxHP>0&&m.hp<=m.maxHP*.35)pct+=s.pursuit;
+  if(s.drum&&b.hits%5===0)pct+=s.drum;
   if(s.ultimate&&kind==='skybreaker')pct+=s.ultimate;
   return amount*(1+pct/100);
  }
@@ -273,15 +307,49 @@ window.LeafFirstJob=(()=>{
   const {stats:s,buffs:b}=load(a);
   return Math.round((n+(s.defense||0))*(1+((s.guard||0)+(b.brace>0&&s.brace||0))/100))-n;
  }
+ // Pixel cloth is generated lazily and reused by field frames, icons and the codex.
+ const cloth=new Map();
+ function stampTrophy(g,it,x,y,w,h){
+  if(!cloth.has(it)){
+   const cv=document.createElement('canvas');cv.width=32;cv.height=36;
+   const c=cv.getContext('2d'),ink='#161627',edge=it.trim,mode=it.index%4;
+   function rect(color,x,y,w,h){c.fillStyle=color;c.fillRect(x,y,w,h)}
+   for(let i=3;i<29;i++){
+    const d=Math.abs(i-15.5);
+    const top=3+Math.round(Math.max(0,d-5)*2.2);
+    const tail=[33-Math.floor(d*.6),26+Math.floor(d*.6),32-(i%6<2?4:0),34-Math.floor(Math.abs(d-6))][mode];
+    const shade=d<2||d>10?'#0005':d<4||d>8?'#ffffff30':'#0001';
+    rect(ink,i,top,1,tail-top);
+    if(i===3||i===28)continue;
+    rect(it.base,i,top+1,1,tail-top-2);
+    rect(shade,i,top+1,1,tail-top-2);
+    rect(edge,i,tail-3,1,1);
+    if(d>9&&d<11)rect(edge,i,top+2,1,tail-top-6);
+    if(d>8&&i%3===0)rect('#fff7bf',i,tail-5,1,1);
+    if(d<9)rect(edge,i,5+Math.floor((9-d)/2),1,2);
+   }
+   rect(ink,13,6,6,5);rect(edge,14,6,4,4);rect('#fffbea',14,6,2,2);
+   for(let j=0;j<7;j++){
+    const bits=parseInt(it.pattern.slice(j*2,j*2+2),16);
+    for(let k=0;k<8;k++)if(bits&(128>>k)){
+     rect(ink,8+k*2,14+j*2,2,2);rect(edge,8+k*2,13+j*2,2,2);
+    }
+   }
+   cloth.set(it,cv);
+  }
+  g.save();g.imageSmoothingEnabled=false;g.drawImage(cloth.get(it),x,y,w,h);g.restore();
+ }
  const atlas=typeof Image==='function'?new Image():null;
  if(atlas)atlas.src='gear/first-job-weapons.png';
  function draw(g,item,x,y,w){
+  if(item.chapter)return stampTrophy(g,item,x,y,w,w);
   if(item.kit){
    if(atlas?.naturalWidth)g.drawImage(atlas,...item.rect,x,y,w,w);
   }else{if(item.job)prepare(item.job);armor.stamp(g,item,x,y,w,w)}
  }
  function icon(item){
   const c=document.createElement('canvas');c.width=c.height=96;c.className='ljb-armor-art';
+  if(item.chapter){draw(c.getContext('2d'),item,0,0,96);return c}
   Promise.resolve(item.kit?atlas.decode():item.job?armor.prepare(item.job):armor.ready)
    .then(()=>draw(c.getContext('2d'),item,0,0,96)).catch(()=>{c.title=item.name});
   return c;
@@ -334,7 +402,7 @@ window.LeafFirstJob=(()=>{
   const drop=window.LeafFirstJobDrops.get(item);
   if(!drop)return '';
   const local=drop.sources.filter(r=>r.job===a?.job);
-  if(codex)return (local.length?local:drop.sources).map(r=>r.jobName+' · '+r.mapName+' · '+r.monsterName).join(' / ');
+  if(codex||item.chapter)return (local.length?local:drop.sources).map(r=>r.jobName+' · '+r.mapName+' · '+r.monsterName).join(' / ');
   return (local.length?local:drop.sources).map(r=>r.jobName+' · '+r.mapName+' (Lv.'+r.min+'~'+r.max+') · '+
    (r.kind==='boss'?'보스 ':'')+r.monsterName+' '+r.chanceText).join(' / ')+
    (drop.sources[0]?.kind==='boss'?' · 미등록 장비가 나오지 않으면 첫 처치 시 1종 확정, 재도전 시 25% 추가 추첨':'');
@@ -366,6 +434,8 @@ window.LeafFirstJob=(()=>{
    const unit=key==='critChancePct'?'%p':key.endsWith('Pct')?'%':'';
    facts.push([label+(key==='attackPct'?' 비율':''),from+' → '+to+' ('+(to>from?'+':'')+(to-from)+unit+')',to>from?'gain':'loss']);
   }
+  if(old?.chapter&&next.items[part]!==old)facts.push(['고유 효과 해제',old.skill+' · '+old.description,'loss']);
+  if(item.chapter&&next.items[part]===item&&old!==item)facts.push(['고유 효과 적용',item.skill,'gain']);
   if(facts.length===1)facts.push(['기본 수치','변화 없음']);
   if(old?.set&&old.set!==item.set)facts.push(...setFacts(a,old,next));
   return facts.concat(setFacts(a,item,next));
@@ -374,8 +444,8 @@ window.LeafFirstJob=(()=>{
   const item=get(row.itemId),d=plan(item),option=window.LeafOptions.describe(row.options);
   return {title:item.name+(row.enhance?' +'+row.enhance:''),tag:d.rarityName+' · Lv. '+d.level,
    icon:()=>icon(item),detail:d.stat.label+' +'+power(d.stat,row.enhance)+d.stat.unit+' · '+option.text,
-   facts:[...(!usable(a,item)?[['착용 조건','Lv. '+d.level+' 필요 · 현재 Lv. '+a.level,'loss']]:[]),['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text+(option.critical?' · 옵션 확률 합계 최대 40%p, 추가 피해는 최고값만 적용':'')],...comparison(a,row,remove)],
+   facts:[...(item.chapter?[[item.skill,item.description,'active']]:[]),...(!usable(a,item)?[['착용 조건','Lv. '+d.level+' 필요 · 현재 Lv. '+a.level,'loss']]:[]),['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text+(option.critical?' · 옵션 확률 합계 최대 40%p, 추가 피해는 최고값만 적용':'')],...comparison(a,row,remove)],
    source:source(a,item),meta:remove?'해제 예상 · 1차 장비 보너스 기준':!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중 · 1차 장비 보너스 비교 (무기 계열 고유 수치 제외)'};
  }
- return Object.freeze({power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

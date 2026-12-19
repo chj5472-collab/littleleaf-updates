@@ -29,7 +29,7 @@ class Node {
  getBoundingClientRect(){return this.rect||{left:32,top:30,right:72,bottom:70}}
  get offsetWidth(){return 296}
  get offsetHeight(){return 210}
- getContext(){return {clearRect(){},drawImage(){},fillRect(){},createRadialGradient(){return {addColorStop(){}}}}}
+ getContext(){return {save(){},restore(){},clearRect(){},drawImage(){},fillRect(){},createRadialGradient(){return {addColorStop(){}}}}}
  focus(){}
  contains(node){return this===node||this.all().includes(node)}
  addEventListener(type,fn){this['listen'+type]=fn}
@@ -1477,6 +1477,9 @@ test('collection UI suppresses acquisition odds and claims a reward only once',a
  const source=bag.querySelector('.ll-detail-source').textContent;
  assert.match(source,/바람고개.*바위멧돼지/);assert.doesNotMatch(source,/%|Lv\./);
  assert.ok(!bag.querySelectorAll('.ll-fact-label').some(n=>/강화|옵션|드롭/.test(n.textContent)));
+ click(bag,'보스 고유 16종');
+ assert.equal(bag.querySelectorAll('.lc-trophy').length,16);
+ assert.ok(bag.querySelectorAll('.lc-boss-source').every(x=>!x.textContent.includes('%')));
  click(bag,'수집 보상 (1)');
  const take=bag.querySelector('.lc-prize button');take.onclick();take.onclick();
  assert.equal(c.p.gear.forgeShards,2);

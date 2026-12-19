@@ -194,3 +194,16 @@
 }
 #inventoryDetails .lc-set-members .lc-set-member[data-worn=true]{background:#205845;color:#fff3bf;border-color:#83d9a1}
 #inventoryDetails .lc-set-member[data-worn=true][aria-pressed=true]{outline:2px solid #d8931f}
+#inventoryDetails .lc-library-tabs:has(:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+#inventoryDetails .lc-library-tabs .lc-library-tab{white-space:normal;min-width:0;line-height:1.25;height:auto;padding:6px 3px}
+#inventoryDetails .lc-boss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:7px;text-align:left;padding:8px;background:#f4e1b9;border-radius:10px}
+.lc-boss-count{grid-column:1/-1;color:#604523;font-size:14px}
+.lc-trophy{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid #c2a273;background:#fff6e3;border-radius:8px;color:#50361c}
+.lc-trophy>div{display:grid;gap:3px;font-size:13px;line-height:1.42;overflow-wrap:anywhere}
+.lc-trophy small{font-size:12px}
+.lc-trophy span{color:#245844}
+.lc-trophy .lc-boss-source{color:#735332}
+#inventoryDetails .lc-trophy canvas{width:54px;height:54px;image-rendering:pixelated;flex:none}
+.lc-trophy[data-known=false] canvas{filter:saturate(.45);opacity:.72}
+.lc-trophy[data-known=true]{border-color:#528458;box-shadow:inset 3px 0 #528458}
+@media(max-width:650px){#inventoryDetails .lc-library-tabs:has(:nth-child(4)){grid-template-columns:1fr 1fr}}

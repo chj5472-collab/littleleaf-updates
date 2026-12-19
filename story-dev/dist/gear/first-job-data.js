@@ -55,7 +55,7 @@
  }
  function get(item){
   if(!item||!slots[item.slot])return null;
-  const [rarityId,level]=item.job?(plans[item.set]||['heroic',20]):sharedPlan(item);
+  const [rarityId,level]=item.chapter?[item.level===14?'rare':item.level===29?'relic':'heroic',item.level]:item.job?(plans[item.set]||['heroic',20]):sharedPlan(item);
   const quality=rarity[rarityId],stat=slots[item.slot],value=stat[2][quality.rank-1];
   const unit=stat[1]==='critChancePct'?'%p':['attackPct','walkPct','critDamagePct'].includes(stat[1])?'%':'';
   return Object.freeze({

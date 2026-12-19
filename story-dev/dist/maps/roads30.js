@@ -780,7 +780,7 @@ window.LeafRoads=(()=>{
    const armor=window.LeafSharedArmor,weapon=window.LeafFirstWeapons,api=window.LeafFirstJobDrops;
    if(!armor||!weapon||!api)return [];
    fieldDrops=new Map();
-   for(const item of [...armor.items,...armor.exclusive,...weapon.list()])
+   for(const item of [...armor.items,...armor.exclusive,...weapon.list(),...(window.LeafFirstJob?.trophies||[])])
     for(const s of api.get(item,catalog())?.sources||[]){
      const key=s.mapId+'/'+s.monsterId;
      if(!fieldDrops.has(key))fieldDrops.set(key,new Map());

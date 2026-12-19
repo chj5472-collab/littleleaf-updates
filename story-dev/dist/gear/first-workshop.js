@@ -27,7 +27,7 @@ window.LeafFirstWorkshop=(()=>{
       !Number.isInteger(row.enhance)||row.enhance<0||row.enhance>3||option.rank<0)
     return {reason:'장비 또는 강화석 정보를 확인하세요.'};
    return {uid:row.uid,itemId:row.itemId,level:row.enhance,options:JSON.stringify(row.options),
-    balance,count,extra:!!row.enhance||option.protected||rank>=3};
+    balance,count,extra:!!api.get(row.itemId).chapter||!!row.enhance||option.protected||rank>=3};
   }
   function salvageQuote(row){
    const ticket=Object.freeze(salvageTerms(row));
@@ -46,7 +46,7 @@ window.LeafFirstWorkshop=(()=>{
   }
   function candidate(row){
    const t=salvageTerms(row);
-   return !t.reason&&!t.level&&!window.LeafOptions.describe(row.options).protected?t:null;
+   return !t.reason&&!api.get(row.itemId).chapter&&!t.level&&!window.LeafOptions.describe(row.options).protected?t:null;
   }
   let batch=null;
   function batchQuote(rows){
@@ -134,7 +134,7 @@ window.LeafFirstWorkshop=(()=>{
    if(!safe.length)list.append(el('p','','분해할 수 있는 장비가 없어요.'));
    const actions=el('div','lfw-actions'),selected=[...chosen],ticket=v.batchQuote(selected);
    detail.append(el('h3','','일괄 분해 · '+chosen.size+'개 선택'),
-    el('small','','착용·강화·잠금·즐겨찾기·프리셋·보호 옵션 장비는 제외합니다.'),actions);
+    el('small','','보스 고유·착용·강화·잠금·즐겨찾기·프리셋·보호 옵션 장비는 제외합니다.'),actions);
    for(const [rank,group] of [...groups].sort(([a],[b])=>a-b)){
     const all=group.every(r=>chosen.has(r));
     actions.append(button(api.plan(api.get(group[0].itemId)).rarityName+' '+group.length+'개 '+(all?'해제':'선택'),()=>{
@@ -180,6 +180,7 @@ window.LeafFirstWorkshop=(()=>{
    if(!selected){detail.append(el('p','',message||'사냥터에서 장비를 주워 오세요.'));return}
    const r=selected,item=api.get(r.itemId),d=api.detail(p,r),plan=api.plan(item);
    detail.append(api.icon(item),el('h3','',(rows.indexOf(r)+1)+'번 · '+d.title),el('p','',d.tag),el('p','',d.detail));
+   if(item.chapter)detail.append(el('p','lfw-result',item.skill+' · '+item.description+' (옵션 재설정 시 유지)'));
    const actions=el('div','lfw-actions');
    if(pending){
     const result=pending;
@@ -224,7 +225,7 @@ window.LeafFirstWorkshop=(()=>{
      detail.append(warn);warn.scrollIntoView?.({block:'nearest'});
      const finish=()=>draw(v.salvage(scrap,true)?'분해 완료 · 강화석 +'+scrap.count:'장비 상태가 바뀌어 분해하지 않았어요.');
      if(scrap.extra)confirm('분해 주의사항 확인',()=>{
-      warn.textContent='고등급·강화·보호 옵션 중 하나에 해당해요. '+d.title+'을 정말 분해할까요?';
+      warn.textContent='보스 고유·고등급·강화·보호 옵션 중 하나에 해당해요. '+d.title+'을 정말 분해할까요?';
       confirm('최종 분해 · 강화석 +'+scrap.count,finish);
      });
      else confirm('분해 확정 · 강화석 +'+scrap.count,finish);

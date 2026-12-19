@@ -103,7 +103,9 @@ test('a cleared chapter allows boss gear rematches without new story receipts, X
  const m=c.mobs[0];assert.ok(m.roadRematch);m.alive=false;m.death=0;
  let n=0;c.Story.scatter=(m,d)=>{assert.equal(d.coins,0);n++};
  f.killed(m);f.killed(m);assert.equal(n,1);assert.ok(!c.xp);
- assert.equal(JSON.stringify(p.story),before);
+ const {monsterBook,...unchanged}=p.story;
+ assert.equal(monsterBook.entries[m.source+'/'+m.monsterId].kills,1);
+ assert.equal(JSON.stringify(unchanged),before);
  f.tick(1);assert.equal(c.mobs.length,0);f.tick(12);assert.ok(c.mobs[0].roadRematch);
 });
 
@@ -143,7 +145,9 @@ test('hero and relic use distinct beams and game effects bus with a pickup coold
  const draw=tile=>{rects=0;fx.draw(g,{type:'gear',tile,x:1,y:2,age:.4});return rects};
  assert.ok(draw(21)>draw(14)&&draw(14)>draw(7));assert.equal(notes,0);
  fx.pickup(7);assert.equal(notes,0);fx.pickup(14);fx.pickup(14);assert.equal(notes,3);
- fx.pickup(21);assert.equal(notes,8);ac.state='suspended';ac.currentTime=3;fx.pickup(21);assert.equal(notes,8);
+ fx.pickup(21);assert.equal(notes,8);
+ fx.pickup(7,true);assert.equal(notes,14);fx.pickup(7,true);assert.equal(notes,14);
+ ac.state='suspended';ac.currentTime=3;fx.pickup(21);assert.equal(notes,14);
 });
 
 for(const job of ['warrior','mage','archer','fighter']){
@@ -460,4 +464,85 @@ test('first job forge uses the same growth as the equipped stats, prices and odd
   }
   assert.equal(v.forge.quote(r.uid).reason,'max');
  }
+});
+for(const job of ['warrior','mage','archer','fighter']){
+ test(job+' · boss-only drops, codex, permanent effect, wardrobe, protection and reload',()=>{
+  const c=setup(job),{L,F,LeafRoads:roads}=c;
+  assert.equal(F.trophies.length,16);
+  assert.equal(new Set(F.trophies.map(it=>it.skill)).size,16);
+  const bosses=roads.catalog().filter(r=>r.job===job&&r.kind==='boss');
+  assert.equal(bosses.length,4);
+  for(const source of bosses){
+   const p=c.p={...c.p,gear:undefined,equipment:{armor:false},level:30};c.menuOpen='inventory';
+   p.map=c.MAPS.findIndex(m=>m.storyId===source.mapId);
+   const it=F.trophies.find(it=>it.chapter===source.key);
+   const map=c.MAPS[p.map],mob={road:true,alive:false,paid:true,source:source.key,monsterId:source.monsters[0].id,roadBoss:true,roadRematch:true};
+   const roll=(n,patch={})=>F.roll(p,0,map,{...mob,...patch},()=>n).filter(d=>F.get(d.itemId).chapter);
+   assert.equal(roll(.15).length,0);assert.equal(roll(0,{roadBoss:false}).length,0);
+   assert.equal(roll(0,{monsterId:'other'}).length,0);
+   const result=roll(.149);assert.equal(result.length,1);assert.equal(result[0].itemId,it.id);
+   assert.equal(roll(.149,{roadRematch:false}).length,1);
+   assert.equal(it.level,source.min);
+   const entry=roads.monsterBook().find(r=>r.id===it.chapter+'/'+it.monster);
+   assert.ok(roads.getFieldDrops(entry).some(d=>d.id===it.id));
+   assert.ok(F.source(p,it,true).includes(source.monsters[0].name));
+   assert.ok(!F.source(p,it,true).includes('%'));
+   const row=L.collectGear(p,0,result[0]);assert.ok(row);
+   assert.equal(L.collectGear(p,0,result[0]),undefined);
+   assert.ok(p.gear.collection.includes(it.id));
+   assert.equal(F.rewards(p)[0].n,0);
+   p.level=it.level-1;assert.ok(!F.equip(p,0,'cape',row.uid));p.level=it.level;
+   assert.ok(F.equip(p,0,'cape',row.uid));
+   assert.equal(F.stat(p,it.key),it.value);assert.equal(F.load(p).look.cape.id,it.id);
+   assert.ok(F.detail(p,row).facts.some(([k,v])=>k===it.skill&&v===it.description));
+   const b=c.p=JSON.parse(c.saved);L.restore(b);
+   assert.equal(F.stat(b,it.key),it.value);
+   assert.ok(F.equip(b,0,'cape',null));assert.equal(F.stat(b,it.key),0);
+   b.map=c.MAPS.findIndex(m=>m.journey?.job===job&&m.journey.i===0);
+   c.menuOpen=null;
+   const v=c.LeafFirstWorkshop.visit(330,()=>0),r=F.rows(b)[0];
+   assert.ok(v.salvageQuote(r).extra);assert.equal(v.batchQuote([r]),null);
+   const opt=v.options.draw(v.options.quote(r.uid));assert.ok(opt&&v.options.resolve(opt,true));
+   assert.ok(v.forge.attempt(v.forge.quote(r.uid)).success);
+   c.menuOpen='inventory';assert.ok(F.equip(b,0,'cape',r.uid));assert.equal(F.stat(b,it.key),it.value);
+  }
+ });
+}
+test('boss mantle combat conditions use the actual skill, enemy and character state',()=>{
+ function wear(chapter){
+  const it=setup().F.trophies.find(t=>t.chapter===chapter),c=setup(it.job),{p,F,L}=c;
+  const row=L.session(p,0).model.receive(it.id);assert.ok(F.equip(p,0,'cape',row.uid));
+  return {c,p,F,hit:(kind='basic',m={})=>Math.round(F.hit(p,m,kind,100))};
+ }
+ let s=wear('stonewind');assert.equal(s.c.incomingDamage(105),96);
+ s=wear('ashgate');s.p.hp=151;assert.equal(s.hit(),100);s.p.hp=150;assert.equal(s.hit(),112);
+ s=wear('frostkeep');s.c.incomingDamage(10);assert.equal(s.F.load(s.p).buffs.brace,3);s.F.tick(s.p,3);assert.equal(s.F.load(s.p).buffs.brace,0);
+ s=wear('dawnwall');assert.equal(s.hit('basic',{roadBoss:true}),110);
+ s=wear('stillwater');assert.equal(s.F.stat(s.p,'regen'),25);
+ s=wear('wordfall');s.c.castJobSkill('fireball');assert.equal(s.c.jobCooldowns.fireball,9.6);
+ s=wear('unbound');assert.equal(s.hit('fireball'),107);
+ s=wear('vowelspring');s.p.mp=140;assert.equal(s.hit('fireball'),112);assert.equal(s.hit(),100);
+ s=wear('pinewatch');assert.equal(s.F.stat(s.p,'range'),8);
+ s=wear('reedveil');s.p.vy=-5;assert.equal(s.hit(),111);
+ s=wear('saltflight');assert.equal(s.hit('piercing'),115);
+ s=wear('nightpine');assert.equal(s.hit('arrow',{hp:35,maxHP:100}),114);
+ s=wear('emberstep');assert.equal(s.hit(),108);
+ s=wear('tidebreak');assert.equal(s.hit(),100);assert.equal(s.hit(),107);s.F.tick(s.p,2.1);assert.equal(s.hit(),100);
+ s=wear('cinderpit');s.F.drain(s.p,{hp:100},200);assert.equal(s.p.hp,92);
+ s=wear('openhand');for(let i=1;i<=5;i++)assert.equal(s.hit(),i===5?145:100);
+});
+test('sixteen distinct mantle sprites stay in bounds and reuse their canvas',()=>{
+ const c=setup(),frames=[];
+ c.document={createElement(){
+  const marks=[];frames.push(marks);
+  return {getContext:()=>({fillRect(x,y,w,h){
+   assert.ok(x>=0&&y>=0&&x+w<=32&&y+h<=36);
+   marks.push([this.fillStyle,x,y,w,h]);
+  }})};
+ }};
+ const g={save(){},restore(){},drawImage(){}};
+ for(const item of c.F.trophies){
+  c.F.draw(g,item,0,0,96);c.F.draw(g,item,0,0,42);
+ }
+ assert.equal(frames.length,16);assert.equal(new Set(frames.map(f=>JSON.stringify(f))).size,16);
 });
