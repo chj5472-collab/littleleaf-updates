@@ -175,7 +175,8 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
  assert.equal(p.level,30);assert.equal(p.xp,extraXP);assert.equal(p.map,f.resumeTown());assert.equal(map().journey.part,3);
  assert.equal(visited.size,28);assert.equal(bosses,4);assert.equal(loot,824+extra);
  assert.equal(c.LeafJobChapters.active().log().length,104);
- const journal=JSON.stringify(p.story);
+ const questState=()=>JSON.stringify(p.story,(key,value)=>key==='monsterBook'?undefined:value);
+ const journal=questState(),priorKills=Object.values(p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0);
  function use(d){assert(d);p.x=d.x;assert(f.portal());assert.equal(p.map,d.to)}
  for(let part=3;part>=0;part--){
   const hub=map();assert.equal(hub.journey.part,part);assert(hub.spring);
@@ -193,6 +194,8 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   }
   if(part)use(f.gates().find(d=>c.MAPS[d.to]?.spring&&c.MAPS[d.to].journey.part===part-1));
  }
- assert.equal(JSON.stringify(p.story),journal);
+ assert.equal(questState(),journal);
+ assert.equal(Object.values(p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0),priorKills+16);
  });
 }
+
