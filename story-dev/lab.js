@@ -38,7 +38,7 @@
  <section><strong>진행 기록</strong><button id="lab-retry">현재 퀘스트 초기화</button><button id="lab-rewards">보상 확인</button><button id="lab-ledger">장비 저장 확인</button><small id="lab-progress"></small></section>
  <section><strong>캐릭터</strong><input aria-label="레벨" type="number" min="1" max="60" id="lab-level"><button id="lab-apply">레벨 적용</button><button id="lab-god">무적</button><button id="lab-lines">지형 표시</button><button id="lab-heal">체력·마나 회복</button></section>
  <section><strong>현장 점검</strong><button id="lab-near">NPC 앞으로</button><button id="lab-move">NPC 불러오기</button><button id="lab-hide">NPC 표시 전환</button><button id="lab-add">몬스터 소환</button><button id="lab-clear">몬스터 제거</button><small id="lab-combat" style="width:100%"></small></section>
- <footer><small>현재 스토리는 숲에서 레온과 첫 대화를 마치면 끝납니다.</small></footer>`;
+ <footer><small>레온의 첫 수련을 마치면 숲 오른쪽 포탈로 바람결 마을에 갈 수 있습니다.</small></footer>`;
  document.body.append(panel);
  for(const [i,m] of MAPS.entries())if(!window.LeafRoads?.legacyField?.(m))el('map').add(new Option((m.storyId?'스토리 · ':'기존 · ')+m.name,i));
  for(const [i,q] of s.stages.entries())el('stage').add(new Option((i<12?'서장 ':'1장 ')+String(i+1).padStart(2,'0')+'  '+q.title+' · Lv.'+q.lv,q.id));
@@ -63,7 +63,7 @@
   el('retry').textContent=chapter?'목표 지역 다시 불러오기':'현재 퀘스트 초기화';
   el('retry').disabled=!q||!!p.job||a.status==='done'||a.status==='training';
   el('rewards').disabled=!q;
-  el('progress').textContent=chapter?chapter.number()+' / 2 · '+chapter.instruction():q?[(s.stages.indexOf(q)+1)+' / '+s.stages.length,q.id,
+  el('progress').textContent=chapter?chapter.number()+' / 3 · '+chapter.instruction():q?[(s.stages.indexOf(q)+1)+' / '+s.stages.length,q.id,
    ({ready:'수락 전',training:a.status==='training'?s.trainingHint():'',active:a.count>=q.total?'완료 가능':'진행 중',done:'완료'})[a.status],
    q.total?a.count+' / '+q.total:'','지급 '+Object.keys(a.history??{}).length+'건'].filter(Boolean).join(' · '):'';
   const mob=mobs.find(m=>m.alive&&m.storyMob&&m.source==='story');

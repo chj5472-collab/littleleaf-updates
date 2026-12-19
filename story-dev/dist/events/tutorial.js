@@ -89,6 +89,7 @@ const StoryTutorial=(()=>{
   // Revisit keeps its return portal. Prompt for it only after the hunt.
   if(a.huntTrip&&mobs.some(m=>m.source==='revisit'&&m.alive))return;
   if(window.LeafChapter?.on())return LeafChapter.guide();
+  if(a.status==='done'&&a.id==='patrol'&&MAPS[p.map].storyId==='windhaven')return;
   const exit=Story.exit();
   if(exit!=null){
    const goal=StoryPrologue.doorX(),dest=MAPS[exit].name;
@@ -179,8 +180,9 @@ const StoryRewards=(()=>{
  function show(q,r){
   clearTimeout(timer);
   note.querySelector('span').textContent=q.title;
-  note.querySelector('small').textContent='다음  ›  '+Story.instruction();
-  note.querySelector('b').textContent=(r.xp?'EXP +'+r.xp+'　·　':'')+'코인 +'+r.coins;
+  const next=Story.instruction();
+  note.querySelector('small').textContent=next?'다음  ›  '+next:'';
+  note.querySelector('b').textContent=[r.xp&&'EXP +'+r.xp,r.coins&&'코인 +'+r.coins].filter(Boolean).join('　·　');
   note.querySelectorAll('i').forEach(n=>n.remove());
   for(let i=0;i<16;i++){
    const leaf=document.createElement('i'),side=i%2?1:-1;

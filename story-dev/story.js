@@ -70,6 +70,7 @@ const Story=(()=>{
  ['ash','ruins',4,'검게 물든 잎새','모험가','꿈에 나온 잎과 모양이 같아. 이걸 남긴 녀석들을 반드시 찾아내겠어.','검은 잎',1],
  ['rage','wind',5,'끝없는 분노','모험가','내가 조금만 더 강했더라면…'],
  ['rescue','wind',5,'검은 잎새를 아는 남자','레온','무작정 검만 휘둘러서야 되겠나? 잠깐, 그 검은 잎은 어디서 났지?'],
+ ['patrol','wind',5,'레온의 첫 수련','레온','풀방울 30마리를 잡고 내게 돌아오렴.','처치',30],
  ].map(([id,place,lv,title,npc,line,goal='',total=0])=>({id,place,lv,title,npc,line,goal,total}));
  // XP from ordinary kills is independent of the one-time report.
  const trainingXP={patrol:2,drill:4,hunt:4,watch:4,test:4};
@@ -265,12 +266,11 @@ const Story=(()=>{
    (locations()==='flowers'&&current()?.id==='farewell')||(locations()==='cave'&&current()?.id==='gate'));
   return back?150:WORLD-150;
  }
- function forestEnd(){return get()?.id==='rescue'&&get().status==='done'}
+ function forestEnd(){return get()?.id==='patrol'&&get().status==='done'}
  function exit(){
-  if(forestEnd())return;
   if(MAPS[p.map]?.journey)return;
   if(travel()){const e=LeafChapter.route();return e?Windhaven.indexOf(e.to):undefined}
-  if(get()?.raidEnd==='farewell')return;
+  if(forestEnd()||get()?.raidEnd==='farewell')return;
   if(get()?.huntTrip)return ids.camp;
   // The yard has a physical house door, not a right-edge quest portal.
   if(MAPS[p.map]?.yard)return StoryPrologue.outside()?ids[ElinaYard.door.to]:undefined;
@@ -364,7 +364,7 @@ const Story=(()=>{
   return true;
  }
  function populate(){
-  if(chapter()){mobs=mobs.filter(m=>!m.storyMob);
+  if(chapter()||forestEnd()&&travel()){mobs=mobs.filter(m=>!m.storyMob);
    const plan=LeafChapter.spawnInfo();
    if(plan)for(let i=0;i<plan.cap;i++)summon(725+i*207,plan.boss,'story');
    return}
@@ -460,6 +460,7 @@ const Story=(()=>{
  // Split each level's XP budget across its quests, including integer remainders.
  function reward(q=current()){
   if(!q)return null;
+  if(q.id==='patrol'&&window.LeafChapter)return get().history?.['windhaven:03']||LeafChapter.reward(2);
   if(q.lv>=5){
    if(q.id==='drill'&&p.level===6){
     const remaining=Math.max(0,20-(get()?.xpKills?.drill??get()?.count??0));
@@ -788,7 +789,7 @@ const Story=(()=>{
  }
  function killed(m,kind){
   if(window.LeafPerfect?.resolveEcho(m))return;
-  if(chapter()){return LeafChapter.kill(m,kind)}
+  if(chapter()||forestEnd()&&travel()){return LeafChapter.kill(m,kind)}
   if(get()?.huntTrip){
    const row=trip();
    if(!row||locations()!==row.scene||!m.storyMob||m.source!=='revisit'||m.alive!==false||!mobs.includes(m))return;
@@ -872,6 +873,7 @@ const Story=(()=>{
  }
  function brief(q,mode){
   if(q.id.startsWith('windhaven:')){
+   if(q.id==='windhaven:03')return '풀방울 처치 × 30　·　보고할 때 현재 레벨 필요 경험치의 30%';
    const r=LeafChapter.reward(LeafChapter.number()-1);
    return q.objectives.map(o=>o.label+(o.total>1?' × '+o.total:'')).join(' · ')+'　'+r.xp+' EXP · '+r.coins+' 코인';
   }
@@ -965,7 +967,7 @@ const Story=(()=>{
   },mode==='guide'?npcHelp(q,a):instruction())
  }
  function instruction(){
-  if(forestEnd())return '';
+  if(forestEnd())return travel()?LeafChapter.instruction():'';
   if(chapter()){return LeafChapter.instruction()}
   const town=window.LeafRoads?.firstTown?.();
   if(town!=null&&p.map===ROUTES[p.job])return MAPS[town].name+'에서 스승과 대화하기';
@@ -1032,8 +1034,8 @@ const Story=(()=>{
  function board(){
   if(forestEnd()){ $('questPanel').hidden=true;return }
   if(chapter()){const b=$('questPanel'),q=LeafChapter.current();
-   b.hidden=false;b.dataset.ready='story';$('questTitle').textContent=q.title;$('count').textContent=LeafChapter.number()+' / 2';
-   $('questText').textContent=instruction();$('questProgress').max=2;$('questProgress').value=LeafChapter.number()-1;return}
+   b.hidden=false;b.dataset.ready='story';$('questTitle').textContent=q.title;$('count').textContent=LeafChapter.number()+' / 3';
+   $('questText').textContent=instruction();$('questProgress').max=3;$('questProgress').value=LeafChapter.number()-1;return}
   const b=$('questPanel'),q=current();b.hidden=!q;if(!q)return;
   if(b.dataset.ready!=='story'){b.open=true;b.dataset.ready='story'}
   $('questTitle').textContent=get().huntTrip?'장비 도감 사냥':get().status==='training'?'레온의 자유 수련':q.title;$('count').textContent=get().status==='done'?'완료':(stages.indexOf(q)+1)+' / '+stages.length;

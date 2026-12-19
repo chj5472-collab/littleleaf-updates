@@ -112,20 +112,21 @@ const StoryActors=(()=>{
   const state=p.story,cue=state?.actorCue;
   if(!cue||active||Story.paused||!started||menuOpen||window.leafLoading||action||p.vy||p.y!==GROUND)return;
   const place=MAPS[p.map].storyId;
+  const depart=cue==='leonExit';
   const arrive=cue==='alarm'||cue==='rescue';
-  if(place!==(cue==='rescue'?'wind':'flowers'))return;
-  const name=cue==='home'?'엘리나':cue==='rescue'?'레온':'로빈';
+  if(place!==(cue==='rescue'||depart?'wind':'flowers'))return;
+  const name=cue==='home'?'엘리나':cue==='rescue'||depart?'레온':'로빈';
   if(typeof StoryMotionArt!=='undefined')StoryMotionArt.prepareActor(name);
   const sprint=name==='로빈';
   // Robin arrives from the village. Leon enters from the longer visible side.
   const side=cue==='alarm'||p.x-cam>=W/2?-1:1;
-  const direction=arrive?-side:-1;
-  const end=arrive?clamp(p.x+side*112,64,WORLD-64):Math.max(4,cam-65);
+  const direction=depart?1:arrive?-side:-1;
+  const end=depart?Math.min(WORLD+60,cam+W+64,state.actorFrom+640):arrive?clamp(p.x+side*112,64,WORLD-64):Math.max(4,cam-65);
   const start=arrive?clamp(p.x+side*(sprint?710:442),4,WORLD-4):
       clamp(state.actorFrom??(p.x-95),58,WORLD-58);
-  const speed=sprint?465:175;
+  const speed=depart?270:sprint?465:175;
   const a=active={map:p.map,state,name,x:start,dir:cue==='home'?(Math.sign(p.x-start)||1):direction,speed:0,distance:0,alpha:arrive?0:1};
-  const steps=[{type:'face',dir:arrive?side:(Math.sign(start-p.x)||-1)},{type:'wait',ms:sprint?90:210},
+  const steps=[{type:'face',dir:depart?1:arrive?side:(Math.sign(start-p.x)||-1)},{type:'wait',ms:sprint?90:210},
    ...(cue==='home'?[
     {type:'wait',ms:520},
     {type:'face',dir:-1}
@@ -141,10 +142,10 @@ const StoryActors=(()=>{
     {type:'focus',x:p.x,y:GROUND-60,zoom:1,art:'standing',ms:380}
    ]:[]),
    {type:'actor',ms:Math.max(430,Math.abs(end-start)/speed*1000),update(t){
-    const u=arrive?1-Math.pow(1-t,1.3):t*t*(2-t);
+    const u=depart?t:arrive?1-Math.pow(1-t,1.3):t*t*(2-t);
     a.dir=direction;
     a.x=start+(end-start)*u;a.distance=Math.abs(a.x-start);a.speed=t<1?speed:0;
-    a.alpha=arrive?Math.min(1,t*6):Math.min(1,(1-t)*5);
+    a.alpha=depart?Math.min(1,(1-t)*4):arrive?Math.min(1,t*6):Math.min(1,(1-t)*5);
    }},{type:'wait',ms:cue==='rescue'?560:cue==='alarm'?140:100}];
   StoryEvents.play(steps).then(result=>{
    if(active!==a)return;

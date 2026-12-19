@@ -225,7 +225,9 @@ const StoryLedger=(()=>{
  }
  function defeat(player,slot,mob,q,kind){
   const a=player.story;
-  const training=a.id===q.id&&(
+  const forest=q.id==='patrol'&&a.id==='patrol'&&a.place==='wind'&&a.chapter&&
+   (a.status==='done'||a.count>=30)&&mob.monsterId==='grass_slime';
+  const training=forest||a.id===q.id&&(
    (a.status==='training'&&a.afterTraining&&a.history?.[q.id]&&a.count===q.total)||
    (q.id==='test'&&a.status==='active'&&player.level<10&&!a.history?.test));
   if(player.job||mob.alive!==false||mob.source!=='story'||!mob.monsterId||

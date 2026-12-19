@@ -216,7 +216,7 @@ test('chapter gates respect both axes, locks, first arrival and repeat visits',e
  p.x=4350;p.y=553;assert.equal(c.travelPortal(),false);
  move('wind','windhaven',220);L.tick();
  for(const e of w.linksFrom('windhaven').filter(e=>e.to!=='wind')){
-  p.x=e.x;assert.ok(c.travelPortal());assert.equal(p.map,s.ids.windhaven,e.to);
+  p.x=e.x;assert(!L.open(e));c.travelPortal();assert.equal(p.map,s.ids.windhaven,e.to);
  }
  move('windhaven','wind');move('wind','windhaven',300);
  p.x=150+62;p.y=554;assert.ok(c.travelPortal());assert.equal(p.map,s.ids.wind);
@@ -329,7 +329,9 @@ test('Leon stays at his rescue position for the next offer',engine,()=>{
  const {s,c,L,p}=roads(2,null,5);c.loadMap(s.ids.wind);
  p.x=2000;p.story.actorX=2100;s.talk();assert.equal(L.number(),3);
  assert.equal(L.marker(),2100);assert.equal(L.current().status,'active');
- for(let i=0;i<30;i++)assert(L.record('kill','grass_slime'));
+ for(let i=0;i<30;i++){const m=c.mobs[0];m.alive=false;s.killed(m,'basic')}
+ c.action=null;c.cam=1400;c.StoryEvents.play=()=>({then:finish=>finish('complete')});
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/actors.js','utf8'),c);
  assert.equal(L.focus()[0],2100);assert.equal(s.exit(),undefined);
  s.talk();assert.equal(s.exit(),s.ids.windhaven);
 });
@@ -466,19 +468,20 @@ test('fighter chapter opens only after the real final Leon report and survives r
 });
 
 test('Both forest journal versions require 30 kills and a report before town',()=>{
- const {c,L,s}=world(),p=c.p;
- p.story.chapter=1;c.loadMap(s.ids.wind);
- const journal=pace=>({windhaven:{version:1,pace,index:2,items:{},history:['windhaven:01','windhaven:02'],active:{counts:[15,0],seen:[]}}});
- p.story.journal=journal();s.restore();
- assert.equal(L.current().objectives[0].total,30);assert.ok(!L.open({to:'windhaven'}));
- assert.equal(L.reward(2).xp,36);
- p.story.journal=journal(2);s.restore();
- assert.deepEqual([3,10,13,16,17].map(n=>c.LeafWindhaven.list().find(q=>q.id==='windhaven:'+String(n).padStart(2,'0')).objectives[0].total),[30,20,40,45,50]);
- assert.equal(L.reward(2).xp,75);assert.ok(!L.open({to:'windhaven'}));
- for(let n=0;n<15;n++)assert.ok(L.record('kill','grass_slime'));
- assert.equal(p.xp,30);assert.ok(!L.open({to:'windhaven'}));
- L.talk('leon');assert.ok(L.open({to:'windhaven'}));
- assert.ok(!L.record('kill','grass_slime'));assert.equal(p.xp,105);
+ for(const pace of [undefined,2]){
+  const {c,L,s}=world(),p=c.p;
+  Object.assign(p.story,{id:'patrol',chapter:1,place:'wind',journal:{windhaven:{version:1,pace,index:2,items:{},
+   history:['windhaven:01','windhaven:02'],active:{counts:[15,0],seen:[]}}}});
+  s.restore();c.loadMap(s.ids.wind);
+  assert.equal(L.current().objectives[0].total,30);assert.equal(L.reward(2).xp,75);
+  assert(!L.record('kill','grass_slime'));
+  for(let n=0;n<15;n++){const m=c.mobs[0];m.alive=false;s.killed(m,'basic')}
+  assert.equal(p.xp,30);assert(!L.open({to:'windhaven'}));
+  c.action=null;c.StoryEvents.play=()=>({then:finish=>finish('complete')});
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/actors.js','utf8'),c);
+  p.x=L.marker();L.talk('leon');assert(L.open({to:'windhaven'}));
+  assert(!L.record('kill','grass_slime'));assert.equal(p.xp,105);
+ }
 });
 test('crystal retry returns to the same job town and has no XP, drop, or chapter payout',()=>{
  const {c,s}=world(),p=c.p;
@@ -548,14 +551,14 @@ test('forest entry waits for loading, opens the original monologue automatically
    const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
    assert.equal(L.current().objectives[0].count,i+1);assert(!L.open({to:'windhaven'}));
   }
-  assert.equal(L.current().status,'ready');assert.equal(c.mobs.length,0);
-  p.x=L.marker();p.y=574;s.talk();assert(box.active());key();
+  assert.equal(L.current().status,'ready');assert(c.mobs.length>0);
+  p.x=L.marker();p.y=574;s.talk();assert(box.active());key();key();key();
   assert.match(node('#ld-line').textContent,/바람결 마을/);assert(!L.open({to:'windhaven'}));
   key();assert(!box.active());assert.equal(p.level,5);assert.equal(p.xp,200);
   assert.equal(s.exit(),s.ids.windhaven);assert.equal(L.number(),4);
   assert(!L.open({to:'training'}));
   assert(L.cross('wind','windhaven'));assert.equal(p.x,220);
-  assert.equal(L.current().title,'잠시 쉬어 가도 괜찮아');
+  assert.equal(L.current(),null);
  }
 });
 test('existing forest saves retain patrol progress and skip paid reports',()=>{
@@ -563,7 +566,7 @@ test('existing forest saves retain patrol progress and skip paid reports',()=>{
   const {s,c,L}=world(),p=c.p;
   const paid=status==='training'||id==='stat';
   Object.assign(p.story,{id,status,count,place:'wind',history:paid?{patrol:{xp:75,coins:25}}:{}});
-  s.restore();c.loadMap(s.ids.wind);assert(L.on());
+  s.restore();c.loadMap(s.ids.wind);assert.equal(L.on(),!paid);
   if(paid){assert.equal(L.number(),4);assert.equal(s.exit(),s.ids.windhaven)}
   else{
    assert.equal(L.number(),3);assert.equal(L.current().objectives[0].count,count);

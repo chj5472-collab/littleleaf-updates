@@ -39,10 +39,20 @@ function dialogue(c){
  delete c.addEventListener;
  return {box,node,key:(code='Space')=>press({code,stopImmediatePropagation:noop,preventDefault:noop})};
 }
+function installPortal(c){
+ let src=fs.readFileSync((process.env.LEAF_TEST_DIST||__dirname+'/../overlay/dist')+'/game.js','utf8');
+ for(const [file,from,to] of require('./rules.json'))if(file==='game.js'){
+  assert.equal(src.split(from).length,2);src=src.replace(from,()=>to);
+ }
+ for(const name of ['previousMapIndex','travelPortal']){
+  const i=src.indexOf('function '+name+'(');assert(i>=0);
+  vm.runInContext(src.slice(i,src.indexOf('\n}',i)+2),c);
+ }
+}
 test('forest entry waits for loading, opens the original monologue automatically and never needs a self-report',()=>{
  for(const chapter of [false,true]){
-  const {s,c,L}=world(),p=c.p,{box,node,key}=dialogue(c);
-  if(chapter)s.restore();
+  const {s,c,L}=world(chapter),p=c.p,{box,node,key}=dialogue(c);
+  installPortal(c);if(chapter)s.restore();
   c.loadMap(s.ids.ruins);L.tick();assert(!box.active());
   c.leafLoading=true;c.loadMap(s.ids.wind);L.tick();assert(!box.active());
   c.leafLoading=false;L.tick();assert(box.active());key();
@@ -57,23 +67,61 @@ test('forest entry waits for loading, opens the original monologue automatically
   vm.runInContext(fs.readFileSync(__dirname+'/dist/events/actors.js','utf8')+';StoryActors.tick()',c);
   assert(box.active());key();assert.equal(node('#ld-name').textContent,'레온');
   assert.match(node('#ld-line').textContent,/뒤꿈치/);
-  for(let i=0;i<50&&box.active();i++)key();
-  assert(!box.active());
-  assert.equal(p.story.status,'done');
-  assert.equal(p.story.id,'rescue');
-  assert.equal(p.xp,65);
-  for(let i=0;i<2;i++){
-   assert.equal(L.current(),null);assert(!L.on());assert(!L.talk('leon'));
-   assert.equal(s.exit(),undefined);assert.equal(s.instruction(),'');
-   assert.equal(c.LeafQuestLog.snapshot().tracked.length,0);
-   assert(!L.open({to:'windhaven'}));
-   Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);L.tick();
-   assert(!box.active());assert.equal(p.xp,65);
+  for(let i=0;i<50&&node('.ld-choices').hidden;i++)key();
+  assert.equal(node('.ld-choices').hidden,false);
+  assert.equal(node('.ld-brief').querySelector('strong').textContent,'레온의 첫 수련');
+  key();assert(!box.active());assert.equal(L.current().status,'active');
+  assert.equal(p.xp,65);const cap=c.mobs.length;assert(cap>1);
+  for(let i=0;i<30;i++){
+   if(i===14){Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map)}
+   const [m,other]=c.mobs;
+   m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+   assert.equal(c.mobs.length,cap);assert(c.mobs.includes(other));
+   assert.equal(L.current().objectives[0].count,i+1);assert(!L.open({to:'windhaven'}));
   }
+  assert.equal(L.current().status,'ready');assert.equal(p.xp,125);
+  const extra=c.mobs[0];extra.alive=false;s.killed(extra,'rock');
+  assert.equal(L.current().objectives[0].count,30);
+  const survivors=c.mobs.slice();
+  if(chapter){p.level=7;p.xp=340}
+  const before=p.xp,level=p.level,expected=Math.round(c.xpToNextLevel(level)*0.3);
+  let finishExit,actor;
+  c.StoryEvents.play=steps=>({then:finish=>{finishExit=finish;actor=steps.find(x=>x.type==='actor')}});
+  p.x=L.marker();p.y=574;s.talk();assert(box.active());key();key();key();
+  assert.match(node('#ld-line').textContent,/바람결 마을/);assert(!L.open({to:'windhaven'}));
+  key();assert(!box.active());assert.equal(p.story.status,'done');
+  assert.equal(p.story.history['windhaven:03'].xp,expected);
+  assert.equal(p.xp,(before+expected)%c.xpToNextLevel(level));
+  assert.equal(L.current(),null);assert(!L.on());assert(!L.talk('leon'));
+  assert(!L.open({to:'windhaven'}));assert.equal(c.LeafQuestLog.snapshot().tracked.length,0);
+  const frames=[];
+  c.ctx={save(){},restore(){},globalAlpha:1};c.ellipse=()=>{};
+  c.StoryMotionArt.actor=(ctx,name,x,y,dir,speed,d)=>{frames.push({name,x,dir,speed,d});return true};
+  for(const t of [0,.3,.55]){actor.update(t);vm.runInContext('StoryActors.draw()',c)}
+  assert(frames.length>=2&&frames.every(f=>f.dir===1&&f.speed>0&&f.name==='레온'));
+  assert(frames[1].x>frames[0].x&&frames[1].d>frames[0].d);
+  actor.update(1);finishExit('complete');assert.equal(s.marker(),null);
+  assert(survivors.every(m=>c.mobs.includes(m)));assert.equal(c.mobs.length,cap);
+  assert.equal(s.exit(),s.ids.windhaven);assert.equal(p.map,s.ids.wind);
+  const after=c.mobs[0];after.alive=false;s.killed(after,'basic');assert.equal(c.mobs.length,cap);
+  const xp=p.xp;Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);
+  assert.equal(p.xp,xp);assert.equal(c.mobs.length,cap);assert.equal(s.marker(),null);
+  p.x=s.portalX();assert(p.x>c.WORLD-200);p.y=500;assert(!c.travelPortal());p.y=574;assert(c.travelPortal());
+  assert.equal(p.map,s.ids.windhaven);assert.equal(p.x,220);
+  assert(!L.open({to:'training'}));assert.equal(c.mobs.length,0);
+  assert.equal(c.MAPS[p.map].npcs.length,5);assert.equal(c.MAPS[p.map].shops.length,4);
+  s.restore();assert.equal(p.map,s.ids.windhaven);
+  p.x=3050;s.talk();assert(box.active());key();assert.match(node('#ld-line').textContent,/바람결 마을/);
+  for(let i=0;i<10&&box.active();i++)key();
+  assert.equal(L.current(),null);assert.equal(p.xp,xp);
+  for(const shop of c.MAPS[p.map].shops){
+   p.x=shop.x;assert.equal(s.shopAt()?.target,shop.target);
+  }
+  p.x=150;assert(c.travelPortal());assert.equal(p.map,s.ids.wind);assert.equal(c.mobs.length,cap);assert.equal(s.marker(),null);
  }
 });
 test('retired quests stop without touching job, skills, inventory or rewards',()=>{
- for(const job of [null,'warrior','mage','fighter','archer']){
+ for(const job of ['warrior','mage','fighter','archer']){
   const {s,c,L}=world(),p=c.p;
   Object.assign(p,{job,secondJob:job?'advanced':null,level:32,coins:983,skills:{strike:5},gear:{bag:[1]},map:job?1:s.ids.windhaven});
   Object.assign(p.story,{chapter:1,id:job?'gate':'patrol',place:'windhaven',journal:{windhaven:{version:1,index:job?24:2,history:[],items:{},active:{counts:[13]}}}});
@@ -91,6 +139,12 @@ test('ash report switches route once and blocks premature exits',()=>{
  for(const to of ['training','camp','mushroom','cave','trial','hall','windhaven'])assert.equal(L.open({to}),false);
 });
 
+test('old patrol progress resumes in the forest',()=>{
+ const {s,c,L}=world(),p=c.p;
+ Object.assign(p.story,{chapter:1,id:'patrol',status:'active',journal:{windhaven:{version:1,index:2,history:[],items:{},active:{counts:[13]}}}});
+ s.restore();c.loadMap(p.map);assert.equal(p.map,s.ids.wind);
+ assert.equal(L.current().objectives[0].count,13);assert(c.mobs.length>0);
+});
 test('all forest gates stay closed after the first meeting even when standing at the portal',()=>{
  const {c,s,L}=world(true),p=c.p;
  Object.assign(p.story,{id:'rescue',status:'done',place:'wind'});

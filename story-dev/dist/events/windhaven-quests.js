@@ -21,6 +21,7 @@ window.LeafWindhaven=(()=>{
  }
  add(5,'끝없는 분노',self('wind'),[goal('wind','scene','rage','숲에서 마음 추스르기')]);
  add(5,'검은 잎새를 아는 남자',at('wind'),[talk(at('wind'),'레온')]);
+ add(5,'레온의 첫 수련',at('wind'),[goal('wind','kill','grass_slime','풀방울 처치',30)]);
  const balanced=()=>true,contract=q=>q;
  const copy=o=>JSON.parse(JSON.stringify(o));
  const owner=()=>typeof p!=='undefined'&&p?.story&&typeof activeCharacterSlot==='number'&&
@@ -44,13 +45,17 @@ window.LeafWindhaven=(()=>{
    s.forestIntro=true;
    s.active.counts=[1];
   }
-  if(s.index>=2){s.index=2;s.history=rows.map(q=>q.id);s.active=null}
+  if(s.index===2){
+   s.history=rows.slice(0,2).map(q=>q.id);
+   if(counts)s.active={counts:[Math.min(30,Math.max(0,counts[0]||0))],seen:[]};
+  }
+  if(s.index>=3){s.index=3;s.history=rows.map(q=>q.id);s.active=null}
  }
  function state(){
   const a=p.story,s=a.journal?.windhaven;
   if(!s)return a.history?.ash||a.items?.includes('검은 잎')
    ?{version:1,pace:2,index:0,items:{corrupted_leaf:1},history:[],active:null}:null;
-  if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>2||
+  if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>3||
      !Array.isArray(s.history)||!s.items)return null;
   if(s.history.length!==s.index)return null;
   const result=copy(s);skipRetired(result);
@@ -88,11 +93,14 @@ window.LeafWindhaven=(()=>{
     o.kind==='spring'&&p.story.springs?.active?.[o.key]===true)),seen:[]};
   }else if(action==='record'){
    if(cur.status!=='active')return false;
+   if(e.kind==='kill'&&(!e.mob?.storyMob||e.mob.source!=='story'||e.mob.storyBoss||
+      e.mob.alive!==false||e.mob.monsterId!==e.key||!mobs.includes(e.mob)))return false;
    const i=cur.objectives.findIndex(o=>o.phase===cur.phase&&o.count<o.total&&
     (!o.mapId||o.mapId===map)&&o.kind===e.kind&&o.key===e.key);
    if(i<0)return false;
    a.counts[i]++;
   }else if(action==='report'){
+   if(id==='windhaven:03'&&(Math.abs(p.x-(p.story.actorX??480))>134||Math.abs(p.y-GROUND)>20))return false;
    if(cur.status!=='ready'||map!==q.reportMapId||e.npcId!==q.reportNpcId)return false;
    s.history.push(id);s.index++;s.active=null;skipRetired(s);
   }else return false;
