@@ -44,6 +44,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  const find=s=>dialog.querySelector(s),list=find('.jrlist'),detail=find('article');
  nav.type='button';nav.className='navbutton';nav.id='jr-open';nav.setAttribute('aria-haspopup','dialog');
  nav.innerHTML='퀘스트 <kbd hidden></kbd>';$('openSkills').before(nav);
+ window.LeafMedals?.attach();
  const summary=document.createElement('span'),hud=document.createElement('div');
  summary.className='jrhead';hud.id='jrhud';board.querySelector('summary').append(summary);paper.append(hud);
  let slot=null,selected=null,category='all',last='',lastRead=0,previous=new Set(),owner,notice='',lastKey='',lastHint='';
@@ -216,6 +217,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   return true;
  }
  function refresh(force=false){
+  window.LeafMedals?.check();
   if(!started||window.leafLoading||!Number.isInteger(activeCharacterSlot)||StoryTrial.active()||!p?.story){
    if(slot!==null)clear();nav.hidden=true;return;
   }
@@ -233,6 +235,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const v=log.snapshot();
   if(v.slot===null){clear();nav.hidden=true;return}
   nav.hidden=false;slot=v.slot;owner=p;
+  window.LeafAchievements?.observe(v);
   const customHud=!special&&(mode==='story'||v.quests.some(q=>q.id.startsWith('first:')&&q.status!=='completed')||
    v.tracked.length>0&&!$('questTitle').textContent);
   board.classList.toggle('jr-live',customHud);

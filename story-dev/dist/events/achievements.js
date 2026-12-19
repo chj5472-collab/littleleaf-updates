@@ -1,0 +1,106 @@
+'use strict';
+// A permanent record belongs to the character, not to a chapter or a hotbar.
+// State 1 = earned, 2 = collected. The same save writes both the receipt and coins.
+window.LeafAchievements=(()=>{
+ const defs=[],jobs=['warrior','mage','archer','fighter'];
+ function add(category,id,title,hint,metric,goal,coins){
+  defs.push(Object.freeze({category,id,title,hint,metric,goal,coins}));
+ }
+ function tiers(category,metric,format,goals,names,prizes){
+  goals.forEach((n,i)=>add(category,metric+'-'+n,names[i],format(n),metric,n,prizes[i]));
+ }
+ const level=n=>n+'레벨 달성';
+ tiers('성장','level',level,[5,10],['바람을 타는 새싹','갈림길에 서다'],[2,3]);
+ add('성장','calling','내가 고른 길','1차 전직 확정','job',1,5);
+ tiers('성장','level',level,[15,20,30],['뿌리내린 마음','숲을 넘어서','서른 번의 봄'],[5,8,15]);
+ for(const [id,title,hint,coins] of [
+  ['knife','작은 칼날','나만의 작은 검 완료',2],
+  ['flower','별꽃 한 다발','아주머니가 좋아하는 꽃 완료',2],
+  ['ash','재 속의 잎새','검게 물든 잎새 완료',3],
+  ['windhaven:20','금이 간 수정','타락한 수정방울 퀘스트 완료',5],
+  ['windhaven:24','레온과의 약속','바람결 마을 마지막 임무 완료',5],
+  ['main:leaf-veins','한 장의 기억','네 갈래의 잎맥 완료',15]
+ ])add('이야기','story-'+id,title,hint,id,1,coins);
+ tiers('전투','kills',n=>'전직 후 몬스터 '+n.toLocaleString('ko-KR')+'마리 처치',[50,250,500,1000],
+  ['사냥의 시작','백전연마','거침없는 발걸음','천 번의 승리'],[3,5,8,15]);
+ tiers('전투','boss',n=>'내 직업의 스토리 보스 '+n+'종 처치 임무 완료',[1,4],['돌파구','네 관문의 정복자'],[5,15]);
+ tiers('탐험','places',n=>'스토리 지역 '+n+'곳 방문',[5,10],['집 밖의 세상','발자국을 따라서'],[2,3]);
+ add('탐험','towns','네 곳의 안식처','내 직업의 거점 마을 4곳 방문','towns',4,8);
+ add('탐험','hunts','길 위의 모험가','내 직업의 일반 사냥터 10곳 방문','hunts',10,5);
+ tiers('탐험','secret',n=>'숨은 사냥터 '+n+'곳 발견',[1,4],['지도 너머로','비밀의 길잡이'],[5,15]);
+ tiers('수집','gear',n=>'장비 도감에 서로 다른 장비 '+n+'종 등록',[1,5,10,20,35,50],
+  ['첫 장을 펴다','여행자의 옷장','작은 진열장','손때 묻은 도감','감정사의 눈','걸어 다니는 박물관'],[1,2,3,5,8,12]);
+ Object.freeze(defs);
+ const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
+ function metrics(hero,quests,maps,visits){
+  const items=new Set(),bosses=new Set(),places=new Set(),towns=new Set(),hunts=new Set(),secret=new Set();
+  const job=jobs.includes(hero.job);
+  for(const id of Array.isArray(hero.gear?.collection)?hero.gear.collection:[]){
+   const item=window.LeafFirstJob?.get(id);
+   if(window.LeafEquipment?.allIds.includes(id)||item&&(!item.job||item.job===hero.job))items.add(id);
+  }
+  for(const q of quests){
+   const j=maps[q.map]?.journey;
+   if(job&&q.type==='job'&&q.claimed&&q.monsterId&&j?.job===hero.job&&j.i===6)bosses.add(j.key);
+  }
+  for(const m of maps){
+   const id=m.storyId,j=m.journey;
+   if(!id||!visits?.has(id)||j&&(!job||j.job!==hero.job))continue;
+   places.add(id);
+   if(j?.secret)secret.add(id);
+   else if(j?.i===0)towns.add(id);
+   else if(j?.hunt)hunts.add(id);
+  }
+  const result={level:count(hero.level),job:+job,kills:job?count(hero.kills):0,boss:bosses.size,
+   places:places.size,towns:towns.size,hunts:hunts.size,secret:secret.size,gear:items.size};
+  for(const d of defs)if(d.category==='이야기')result[d.metric]=Number(!!hero.story.history?.[d.metric]);
+  return result;
+ }
+ function eligible(owner,slot){
+  return started&&characterCreated&&Number.isInteger(slot)&&slot>=0&&activeCharacterSlot===slot&&
+   owner===p&&!!p?.story&&!window.leafLoading&&!StoryTrial.active()&&!secondJobTestVisit&&
+   (p.achievements==null||p.achievements.version===1&&p.achievements.records&&
+    typeof p.achievements.records==='object'&&!Array.isArray(p.achievements.records));
+ }
+ function scan(hero,v){
+  const atlas=LeafAtlasData.visit();
+  const values=metrics(hero,v.quests,MAPS,atlas?.slot===v.slot&&atlas.owner===hero?atlas.maps:null);
+  const records=hero.achievements?.records||{};
+  return defs.map(d=>{
+   const state=records[d.id],n=Math.min(d.goal,values[d.metric]);
+   const claimed=state===2,earned=claimed||state===1||n===d.goal;
+   return {...d,n:earned?d.goal:n,earned,claimed,fresh:earned&&!claimed&&state!==1};
+  });
+ }
+ function store(hero,rows,credits){
+  const old=hero.achievements,coins=hero.coins;
+  if(!Number.isSafeInteger((coins??0)+credits))return false;
+  const records={...old?.records};
+  for(const d of rows)records[d.id]=credits?2:1;
+  hero.achievements={version:1,records};
+  if(credits)hero.coins=(coins??0)+credits;
+  if(save()===true)return true;
+  hero.achievements=old;hero.coins=coins;
+  return false;
+ }
+ function observe(v){
+  if(!eligible(p,v.slot)||Story.paused)return;
+  const rows=scan(p,v),fresh=rows.filter(d=>d.fresh);
+  const saved=!fresh.length||store(p,fresh,0);
+  window.LeafMedals?.notify(rows,saved?fresh:[]);
+ }
+ function read(hero,slot){
+  if(!eligible(hero,slot))return;
+  const v=LeafQuestLog.snapshot();
+  if(v.slot===slot)return scan(hero,v);
+ }
+ function claim(hero,slot,id){
+  if(!eligible(hero,slot)||!(hero.hp>0)||!window.LeafMedals?.owns(hero,slot))return false;
+  const ready=read(hero,slot)?.filter(d=>d.earned&&!d.claimed&&(id==='all'||d.id===id));
+  if(!ready?.length)return false;
+  const sum=ready.reduce((s,d)=>s+d.coins,0);
+  if(!store(hero,ready,sum))return false;
+  hud();leafSound.play('questDone');return sum;
+ }
+ return Object.freeze({defs,read,observe,claim,eligible});
+})();

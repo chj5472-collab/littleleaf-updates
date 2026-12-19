@@ -570,5 +570,8 @@
   ["audio.js", "  const morning=theme==='elinaHome'", "  if(typeof LeafRoads!=='undefined')LeafRoads.ambience(ctx,effects,theme,ctx.state==='running'&&!document.hidden&&prefs.effects>0&&started);\n  const morning=theme==='elinaHome'"],
   ["game.js", "  if(map.room)return fields[0];", "  const town=window.LeafRoads?.resumeTown?.();\n  if(map.room)return town??window.LeafRoads?.firstTown?.()??fields[0];\n  if(town!=null&&window.LeafRoads.legacyField(map))return town;"],
   ["game.js", " if(p.map===KING_LOBBY)return routeEnd(p.job);", " if(p.map===KING_LOBBY)return window.LeafRoads?.resumeTown?.()??routeEnd(p.job);"],
-  ["index.html", "<script src=\"events/trial.js\"></script>", "<script src=\"events/trial.js\"></script><link rel=\"stylesheet\" href=\"events/finale.css\"><script src=\"events/finale-view.js\"></script><script src=\"events/finale.js\"></script>"]
+  ["index.html", "<script src=\"events/trial.js\"></script>", "<script src=\"events/trial.js\"></script><link rel=\"stylesheet\" href=\"events/finale.css\"><script src=\"events/finale-view.js\"></script><script src=\"events/finale.js\"></script>"],
+  ["game.js", "custom,p:{story:p.story,gear:p.gear,", "custom,p:{story:p.story,achievements:p.achievements,gear:p.gear,"],
+  ["game.js", "stats:p.stats}}));}catch{}}", "stats:p.stats}}));return true;}catch{return false}}"],
+  ["index.html", "<script src=\"gear/world-map.js\"></script>", "<script src=\"gear/world-map.js\"></script><link rel=\"stylesheet\" href=\"events/medals.css\"><script src=\"events/achievements.js\"></script><script src=\"events/medals.js\"></script>"]
 ]

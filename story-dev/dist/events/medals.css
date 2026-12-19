@@ -1,0 +1,47 @@
+#jrwin #medals-open{z-index:1;white-space:nowrap;font:700 14px 'Malgun Gothic',sans-serif;padding:7px 12px;margin:0 10px 0 0;color:#ffebb0;border:1px solid #bb9555;border-radius:7px;background:#184939}
+#jrwin #medals-open[data-ready=true]{background:#ffdf8f;color:#452916}
+#game #jr-open.lm-pending:after{content:'';display:inline-block;width:7px;height:7px;background:#ffce4d;box-shadow:0 0 0 1px #7e4d13,0 0 5px #f3a239;border-radius:50%;margin:0 2px 3px 4px}
+#medals-toast:not([hidden]){position:fixed;z-index:400;top:18%;right:3vw;pointer-events:none;background:linear-gradient(110deg,#153d35f7,#205847f7);color:#ffecb1;font:700 clamp(12px,1.9vh,16px) 'Malgun Gothic',sans-serif;border:1px solid #e6c07d;border-radius:8px;padding:12px 16px;max-width:85vw;box-shadow:0 4px 18px #1a100b60;animation:lm-notice 3.6s ease both}
+@keyframes lm-notice{0%,100%{opacity:0}10%,85%{opacity:1}}
+#leaf-medals{position:fixed;inset:0;margin:auto;padding:7px;width:min(960px,95vw);height:min(680px,92vh);max-height:none;max-width:none;box-sizing:border-box;overflow:hidden;letter-spacing:0;text-align:left;color:#452d1d;background:linear-gradient(#784d28,#442818);border:2px solid #efc576;border-radius:16px;box-shadow:0 0 0 2px #261913,0 14px 50px #0d0a08aa;font:600 clamp(13px,1.95vh,16px)/1.45 'Malgun Gothic','Noto Sans CJK KR',sans-serif;text-shadow:none}
+#leaf-medals::backdrop{background:#061e21aa}
+#leaf-medals[open]{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto}
+#leaf-medals:not([open]){display:none}
+#leaf-medals *{box-sizing:border-box;margin:0;min-width:0}
+#leaf-medals :is(header,footer,nav,.lm-bar){position:static;display:flex;align-items:center;gap:12px;height:auto;padding:12px 20px}
+#leaf-medals :is(header,footer){color:#fff0be;background:linear-gradient(115deg,#153e35,#285f49 54%,#11362e);border:1px solid #dcb771;border-radius:9px 9px 0 0}
+#leaf-medals h2{font:800 1.55em 'Noto Serif CJK KR',Batang,serif;margin-right:auto;color:#fff3ca}
+#leaf-medals header progress{width:26%;height:10px}
+#leaf-medals progress{display:inline-block;appearance:none;width:55%;height:7px;vertical-align:middle;border:none;border-radius:9px;background:#d6bf96;overflow:hidden}
+#leaf-medals progress::-webkit-progress-bar{background:#47291629}
+#leaf-medals progress::-webkit-progress-value{background:#41856b;border-radius:8px}
+#leaf-medals header progress::-webkit-progress-value{background:#fdc765}
+#leaf-medals button,#leaf-medals select{position:static;min-height:0;width:auto;height:auto;cursor:pointer;color:#4f2c11;padding:7px 12px;border:1px solid #99652f;border-radius:6px;background:linear-gradient(#ffeb9a,#eeb657);box-shadow:inset 0 1px #fff4cd;font:inherit;transform:none;text-shadow:none;white-space:nowrap}
+#leaf-medals button:hover:enabled{filter:brightness(1.08)}
+#leaf-medals :focus-visible{outline:2px solid #c67b1e;outline-offset:1px}
+#leaf-medals button:disabled{cursor:default;background:#ede2cc;border-color:#cab38e;color:#765e43;box-shadow:none}
+#leaf-medals header button{font-size:1.4em;line-height:1;padding:4px 8px}
+#leaf-medals nav{padding:9px 12px;background:#ddbf86;gap:6px;overflow-x:auto}
+#leaf-medals nav button{flex:1;padding:7px 8px;font-size:.93em;color:#664422;background:#f8e7ba;border-color:#bf9862}
+#leaf-medals nav [aria-pressed=true]{color:#ffefc8;background:#245645;border-color:#163e30;box-shadow:inset 0 1px #639776}
+#leaf-medals .lm-bar{background:#faedcc;justify-content:space-between;padding:7px 18px;color:#785330;font-size:.92em}
+#leaf-medals select{background:#fff5da;border-color:#b6955e;padding:4px 10px}
+#leaf-medals section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start;padding:4px 14px 14px;background:linear-gradient(#faedcc,#e8ce9b);min-height:0;overflow:auto;scrollbar-color:#a6793f #eddaa9;overscroll-behavior:contain}
+#leaf-medals section>p{grid-column:1/-1;text-align:center;padding:3em 1em}
+#leaf-medals article{position:relative;display:flex;align-items:center;gap:13px;padding:14px;border:1px solid #caac78;box-shadow:0 2px 0 #ad815436,inset 0 0 0 3px #fff5d9;border-radius:10px;background:#fffaed}
+#leaf-medals article.earned{background:linear-gradient(115deg,#fff0b5,#fff8e2);border-color:#b88031;box-shadow:0 2px 0 #ad815436,inset 0 0 0 3px #efd083}
+#leaf-medals .lm-seal{flex:none;display:grid;place-items:center;background:#887559;border:3px double #fff0c5;color:#f1e5cc;box-shadow:0 0 0 2px #b39567;width:3.15em;aspect-ratio:1;border-radius:50%}
+#leaf-medals .lm-seal svg{width:69%}
+#leaf-medals .earned .lm-seal,#leaf-medals .claimed .lm-seal{color:#ffda7f;background:#1d5949;box-shadow:0 0 0 2px #bd8130,0 3px 6px #57331944}
+#leaf-medals .lm-body{flex:1}
+#leaf-medals .lm-body div,#leaf-medals small{color:#765330;font-size:.8em}
+#leaf-medals .lm-body div{font-variant-numeric:tabular-nums;white-space:nowrap}
+#leaf-medals h3{font:800 1.15em/1.4 'Malgun Gothic',sans-serif;color:#412811}
+#leaf-medals article p{font-size:.88em;margin:3px 0 6px;word-break:keep-all}
+#leaf-medals .lm-prize{flex:none;display:grid;gap:7px;text-align:center;font-size:.88em;color:#8a5014}
+#leaf-medals .lm-prize button{min-width:6.2em;padding:6px 8px}
+#leaf-medals .claimed button{color:#2c6050;background:#dbead8;border-color:#9db495}
+#leaf-medals footer{border-radius:0 0 9px 9px;justify-content:space-between;font-size:.92em}
+@media(max-width:760px){#leaf-medals section{grid-template-columns:1fr}#leaf-medals :is(header,footer,nav,.lm-bar){padding:7px 9px;gap:6px}#leaf-medals article{gap:8px;padding:10px}#leaf-medals .lm-seal{width:2.4em}#jrwin #medals-open{font-size:12px;padding:5px;margin:0 5px}}
+@media(max-width:490px){#jrwin header .jr-count,#leaf-medals .lm-seal{display:none}#leaf-medals section{padding:4px 7px 10px}#leaf-medals footer span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#medals-toast:not([hidden]){animation:none}}

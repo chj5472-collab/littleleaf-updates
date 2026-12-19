@@ -52,6 +52,10 @@ function world(job){
  for(const file of [...events,'maps/roads30.js','events/trial.js','events/springs.js','events/quest-log.js'])dist(file);
  c.LeafFinaleView={create(act){c.act=act;return {show(v){c.scene=v},close(){c.scene=null}}}};
  dist('events/finale.js');
+ dist('events/achievements.js');
+ const discovered=new Set();
+ c.characterCreated=true;c.secondJobTestVisit=null;
+ c.LeafAtlasData={visit:()=>({maps:discovered,owner:c.p,slot:c.activeCharacterSlot})};
  const native=fs.existsSync(root+'/loot.js');
  if(native)run(read(root+'/loot.js'),'loot.js');else c.dropRewards=noop;
  for(const [a,b] of [['const isSafeMap=', 'function enterJobRoute('],['function travelPortal(','function acceptFieldQuest('],
@@ -61,6 +65,7 @@ function world(job){
  for(const fn of ['gainXP','spawn'])run(game.split('\n').find(l=>l.startsWith('function '+fn+'(')),'game.js');
  const f=c.LeafRoads;f.install();f.installSecrets();
  c.loadMap=i=>{
+  discovered.add(c.MAPS[i].storyId);
   if(native)run('drops=[]');
   c.mobs=[];Object.assign(c.p,{map:i,x:220,y:574});c.WORLD=c.MAPS[i].width;s.arrive();c.save();
  };
@@ -189,7 +194,7 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
     const parent=c.p.map,portal=map().journey.hollow;
     hidden.add(map().storyId);
     walk(portal.x);door(c.MAPS.findIndex(a=>a.storyId===portal.id));
-    assert(map().journey.secret);assert.equal(api().current().id,q.id);
+    assert(map().journey.secret);assert.equal(c.LeafAchievements.read(c.p,1).find(d=>d.id==='secret-4').n,hidden.size);assert.equal(api().current().id,q.id);
     f.board();assert(c.$('questText').textContent.includes(c.MAPS[parent].name),q.id+' return to '+c.MAPS[parent].name);
     door(parent);
    }
@@ -269,6 +274,11 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   assert.equal(api().log().filter(q=>q.claimed).length,104);
   assert.equal(new Set(bag().map(i=>i.uid)).size,equipment);
   assert(bag().every(row=>!c.LeafFirstJob.get(row.itemId).job||c.LeafFirstJob.get(row.itemId).job===job));
+  const medals=()=>c.LeafAchievements.read(c.p,1);
+  for(const id of ['level-30','calling','boss-4','kills-500','towns','hunts','story-main:leaf-veins'])
+   assert(medals().find(d=>d.id===id).earned,job+' '+id);
+  assert.equal(medals().find(d=>d.id==='secret-4').n,hidden.size);
+  assert.equal(medals().find(d=>d.id==='gear-50').n,Math.min(50,new Set(c.p.gear.collection).size));
   // Once the story is complete, retrace all four towns without quest shortcuts.
   const story=JSON.stringify(c.p.story),routeCoins=c.p.coins;
   for(let part=3;part>=0;part--){
@@ -287,6 +297,7 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   }
   for(const town of towns.slice(1))door(town);
   assert.equal(JSON.stringify(c.p.story),story);
+  assert(medals().find(d=>d.id==='secret-4').earned);
   t.diagnostic(JSON.stringify({job,branch,doors,kills,bosses,coins,equipment,native,detours:hidden.size}));
  });
 }
