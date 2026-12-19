@@ -56,21 +56,25 @@ window.LeafForge=(()=>{
    if(!active())return [];
    return inventory().map(({row,...item})=>({...item,uid:row.uid,itemId:row.itemId}));
   }
-  function terms(entry){
+  function terms(entry,shards=false){
    const {row,index,part,tier,level,worn,locked}=entry;
    const stat=first&&window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).stat;
    const type=first?{key:stat.key,base:[0,0,stat.value]}:types[part],coins=player.coins;
-   const cost=locked?0:first?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId))*(level+1):costs[tier][level];
+   const material=first&&shards===true;
+   const balance=gear.forgeShards??0;
+   const required=first&&!locked?window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).rank*(level+1):0;
+   const cost=locked||material?0:first?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId))*(level+1):costs[tier][level];
    return {uid:row.uid,itemId:row.itemId,slot,index,tier,part,level,worn,coins,cost,
+    ...(first?{material,required,...(material?{balance}:{})}:{}),
     stat:type?.key,value:type&&level<=limit?type.base[tier]+level:null,
-    chance:locked?0:rates[level],reason:locked||(!valid(coins)||coins<cost?'funds':null)};
+    chance:locked?0:rates[level],reason:locked||(material&&(!valid(balance)||balance<required)?'shards':null)||(!valid(coins)||coins<cost?'funds':null)};
   }
-  function quote(uid){
+  function quote(uid,shards=false){
    pending=null;
    if(!active())return null;
    const item=inventory().find(x=>x.row.uid===uid);
    if(!item)return null;
-   const ticket=Object.freeze(terms(item));
+   const ticket=Object.freeze(terms(item,shards));
    if(!ticket.reason)pending={ticket,row:item.row};
    return ticket;
   }
@@ -92,12 +96,13 @@ window.LeafForge=(()=>{
    if(!active())return null;
    const item=inventory().find(x=>x.row===row);
    if(!item)return null;
-   const next=terms(item);
+   const next=terms(item,ticket.material);
    if(Object.keys(next).some(key=>ticket[key]!==next[key]))return null;
    const roll=ticket.chance===100?0:random();
    if(!Number.isFinite(roll)||roll<0||roll>=1)return null;
    const success=roll<ticket.chance/100;
-   player.coins-=ticket.cost;
+   if(ticket.material)gear.forgeShards-=ticket.required;
+   else player.coins-=ticket.cost;
    if(success)row.enhance=ticket.level+1;
    return Object.freeze({uid:row.uid,itemId:row.itemId,slot,success,cost:ticket.cost,
     before:ticket.level,level:ticket.level+Number(success),coins:player.coins});

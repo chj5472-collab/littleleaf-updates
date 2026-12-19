@@ -97,6 +97,7 @@
       if (pinned) return {version:1,items,equipped,catalog:[...catalog],grants,pendingDrops};
       for (const item of pendingDrops) item.pending=true;
       const restored={version:1,inventory:items.concat(pendingDrops),equipped,collection:[...catalog],claimed:grants};
+      if(Number.isSafeInteger(data?.forgeShards)&&data.forgeShards>=0)restored.forgeShards=data.forgeShards;
       if(Array.isArray(data?.firstPresets)){
         restored.firstPresets=data.firstPresets.slice(0,3).map(entry=>{
           if(!entry||typeof entry.job!=='string'||!Array.isArray(entry.pieces)||entry.pieces.length!==7)return null;

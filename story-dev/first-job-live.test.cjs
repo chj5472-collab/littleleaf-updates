@@ -218,6 +218,7 @@ test('smith supply tab confirms price, rejects stale clicks, buys one stack and 
  class Node{
   constructor(){this.children=[];this.scrollTop=0}
   setAttribute(){}
+  prepend(node){node.parent=this;this.children.unshift(node)}
   append(...nodes){for(const node of nodes){node.parent=this;this.children.push(node)}}
   replaceChildren(...nodes){this.children=[];this.append(...nodes)}
   showModal(){this.open=true}
@@ -233,6 +234,14 @@ test('smith supply tab confirms price, rejects stale clicks, buys one stack and 
  buy();find('취소').onclick();assert.equal(p.coins,100);
  buy();const stale=find('구매 확정');stale.onclick();stale.onclick();
  assert.equal(p.coins,50);assert.equal(c.LeafConsumables.snapshot().counts.hp_potion,5);
+ const m=c.L.session(p,0).model;
+ m.receive('shared_iron_helm');const keep=m.receive('shared_iron_helm');
+ find('장비 관리').onclick();find('분해 · 강화석 +1').onclick();find('취소').onclick();
+ assert.equal(c.F.rows(p).length,2);
+ find('분해 · 강화석 +1').onclick();const scrap=find('분해 확정 · 강화석 +1');scrap.onclick();scrap.onclick();
+ assert.equal(c.F.rows(p).length,1);assert.equal(p.gear.forgeShards,1);
+ find('강화석 1개로 강화 · 100%').onclick();find('강화석 1개 사용').onclick();
+ assert.equal(keep.enhance,1);assert.equal(p.gear.forgeShards,0);assert.equal(p.coins,50);
  find('닫기').onclick();assert.equal(c.Story.paused,false);assert.equal(body.children.length,0);
 });
 
@@ -294,4 +303,55 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' · three prese
  assert.match(run(0,'apply'),/찾을 수/);assert.equal(JSON.stringify(a),before);
  const stale=key(0);assert.equal(run(0,'clear'),'');
  assert.ok(F.preset(a,0,0,'store',stale));assert.equal(key(0),'null');
+});
+
+test('salvage all ranks once, preserve collection and appearance, restore and spend stones without coins',()=>{
+ const c=setup(),{p,L,F}=c,m=L.session(p,0).model;
+ p.coins=0;c.menuOpen=null;
+ const v=c.LeafFirstWorkshop.visit(330,()=>.99);
+ let sum=0;
+ for(const rank of [1,2,3,4]){
+  const item=c.items.find(it=>F.usable(p,it)&&F.plan(it).rank===rank);
+  const r=m.receive(item.id),copy=m.receive(item.id);
+  const t=v.salvageQuote(r);sum+=[0,1,2,4,8][rank];
+  if(rank>=3){assert.ok(!v.salvage(t));assert.ok(v.salvage(v.salvageQuote(r),true))}
+  else assert.ok(v.salvage(t));
+  assert.ok(!v.salvage(t,true));assert.equal(p.gear.forgeShards,sum);
+  assert.equal(p.coins,0);assert.ok(p.gear.collection.includes(item.id));
+  assert.ok(!F.rows(p).includes(r)&&F.rows(p).includes(copy));
+ }
+ const a=c.p=JSON.parse(c.saved);L.restore(a);
+ const shop=c.LeafFirstWorkshop.visit(330,()=>.99),r=F.rows(a)[0];
+ assert.equal(a.gear.forgeShards,15);
+ assert.equal(shop.forge.quote(r.uid).reason,'funds');
+ const q=shop.forge.quote(r.uid,true);
+ assert.ok(shop.forge.attempt(q).success);assert.equal(shop.forge.attempt(q),null);
+ assert.equal(a.gear.forgeShards,14);assert.equal(r.enhance,1);
+ assert.equal(shop.forge.attempt(shop.forge.quote(r.uid,true)).success,false);
+ assert.equal(r.enhance,1);assert.equal(a.gear.forgeShards,12);assert.equal(a.coins,0);
+ const stale=shop.forge.quote(r.uid,true);a.gear.forgeShards=0;
+ assert.equal(shop.forge.attempt(stale),null);
+ assert.equal(shop.forge.quote(r.uid,true).reason,'shards');
+});
+test('salvage respects protected rows, stale tickets, pending rewards and NPC distance',()=>{
+ const c=setup(),{p,L,F}=c,m=L.session(p,0).model;
+ const r=m.receive('shared_iron_helm');
+ assert.ok(F.equip(p,0,'hat',r.uid));c.menuOpen=null;
+ const v=c.LeafFirstWorkshop.visit(330);
+ assert.ok(v.salvageQuote(r).reason);
+ c.currentArmor=()=>true;
+ c.menuOpen='character';assert.equal(F.preset(p,0,0,'store','null'),'');
+ assert.ok(F.equip(p,0,'hat',null));c.menuOpen=null;
+ assert.match(v.salvageQuote(r).reason,/프리셋/);
+ p.gear.firstPresets=[];c.LeafBag={protectedItem:()=>true};
+ assert.ok(v.salvageQuote(r).reason);c.LeafBag=null;
+ let t=v.salvageQuote(r);r.enhance=1;assert.ok(!v.salvage(t,true));
+ assert.ok(!v.salvage(v.salvageQuote(r)));
+ t=v.salvageQuote(r);p.x=500;assert.ok(!v.salvage(t,true));p.x=330;
+ for(let i=1;i<50;i++)m.receive(r.itemId);
+ const waiting=m.receive('shared_rabbit_hat',true);assert.ok(waiting.pending);
+ assert.ok(v.salvageQuote(waiting).reason);
+ assert.ok(v.salvage(v.salvageQuote(r),true));assert.ok(!waiting.pending);
+ assert.equal(F.rows(p).length,50);assert.ok(p.gear.collection.includes(waiting.itemId));
+ assert.equal(p.gear.forgeShards,1);
 });

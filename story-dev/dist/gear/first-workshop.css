@@ -18,3 +18,12 @@
 .lfw-line{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 15px}
 .lfw-line strong{grid-column:1/-1}
 .lfw-line button{font-size:14px;padding:7px 3px}
+
+.lfw button.lfw-salvage{border-color:#ce9568;background:#54362f;color:#ffe2bf}
+.lfw button.lfw-salvage:hover:not(:disabled){background:#754432}
+.lfw header strong:nth-child(2){color:#ffda8a;text-align:center}
+@media(max-width:600px){
+ .lfw[open]{grid-template-rows:auto minmax(0,1fr)}
+ .lfw header{flex-wrap:wrap;gap:5px;font-size:12px}
+ .lfw header button,.lfw-actions button{padding:6px;font-size:12px}
+}

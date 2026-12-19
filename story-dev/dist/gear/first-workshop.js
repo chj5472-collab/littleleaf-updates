@@ -13,13 +13,44 @@ window.LeafFirstWorkshop=(()=>{
   const current=()=>!closed&&near()&&live.gear===a.gear;
   const config={player:a,slot,current,first:true,random};
   const forge=window.LeafForge.session(config),options=window.LeafOptions.session(config);
+  let offer=null;
+  function salvageTerms(row){
+   if(!current()||!api.rows(a).includes(row)||a.gear.inventory.filter(r=>r.uid===row.uid).length!==1)
+    return {reason:'보유 장비를 다시 확인하세요.'};
+   if(api.equipped(a,row))return {reason:'착용 중인 장비예요.'};
+   if(a.gear.firstPresets?.some(entry=>entry?.pieces.some(r=>r?.uid===row.uid)))
+    return {reason:'프리셋에 등록된 장비예요.'};
+   if(window.LeafBag?.protectedItem(a,slot,row))return {reason:'즐겨찾기 또는 잠금 장비예요.'};
+   const option=window.LeafOptions.describe(row.options),rank=api.plan(api.get(row.itemId)).rank;
+   const balance=a.gear.forgeShards??0,count=[0,1,2,4,8][rank];
+   if(!Number.isSafeInteger(balance)||balance<0||!Number.isSafeInteger(balance+count)||
+      !Number.isInteger(row.enhance)||row.enhance<0||row.enhance>3||option.rank<0)
+    return {reason:'장비 또는 강화석 정보를 확인하세요.'};
+   return {uid:row.uid,itemId:row.itemId,level:row.enhance,options:JSON.stringify(row.options),
+    balance,count,extra:!!row.enhance||option.protected||rank>=3};
+  }
+  function salvageQuote(row){
+   const ticket=Object.freeze(salvageTerms(row));
+   offer=ticket.reason?null:{row,ticket};
+   return ticket;
+  }
+  function salvage(ticket,confirmed=false){
+   if(!offer||ticket!==offer.ticket)return false;
+   const {row}=offer;offer=null;
+   const now=salvageTerms(row);
+   if(now.reason||ticket.extra&&confirmed!==true||Object.keys(ticket).some(k=>ticket[k]!==now[k]))return false;
+   // Remove exactly one UID using the ledger's existing removal guards, with no coin payout.
+   if(!live.model.sell(row.uid,0))return false;
+   a.gear.forgeShards=ticket.balance+ticket.count;
+   live.model.collectPending();save();hud();return true;
+  }
   function sell(row){
    if(!current()||!api.rows(a).includes(row)||api.equipped(a,row)||window.LeafBag?.protectedItem(a,slot,row))return false;
    const price=api.plan(api.get(row.itemId)).rank*5;
    if(!Number.isSafeInteger(a.coins)||a.coins<0||!Number.isSafeInteger(a.coins+price)||!live.model.sell(row.uid,price))return false;
    live.model.collectPending();api.changed(a);return true;
   }
-  return {current,forge,options,sell,close(){closed=true;forge.close();options.close()}};
+  return {current,forge,options,sell,salvageQuote,salvage,close(){closed=true;forge.close();options.close()}};
  }
  function open(x){
   if(Story.paused)return;
@@ -62,19 +93,19 @@ window.LeafFirstWorkshop=(()=>{
   }
   function draw(message=''){
    tab.disabled=!!pending;tab.textContent=supplies?'장비 관리':'보급품';
-   wallet.textContent=p.coins+' 코인';
+   wallet.textContent=p.coins+' 코인 · 강화석 '+(p.gear.forgeShards??0)+'개';
    const rows=api.rows(p),offset=list.scrollTop;
    if(!rows.includes(selected))selected=rows[0];
    list.replaceChildren();detail.replaceChildren();
    if(supplies)return supplyList(message);
-   for(const row of rows){
-    const item=api.get(row.itemId),b=button((api.equipped(p,row)?'✓ ':'')+item.name+' +'+row.enhance,()=>{selected=row;draw()},!!pending);
+   for(const [index,row] of rows.entries()){
+    const item=api.get(row.itemId),b=button((index+1)+'번 · '+(api.equipped(p,row)?'✓ ':'')+item.name+' +'+row.enhance,()=>{selected=row;draw()},!!pending);
     b.prepend(api.icon(item));b.setAttribute('aria-pressed',String(selected===row));list.append(b);
    }
    list.scrollTop=offset;
    if(!selected){detail.append(el('p','',message||'사냥터에서 장비를 주워 오세요.'));return}
    const r=selected,item=api.get(r.itemId),d=api.detail(p,r),plan=api.plan(item);
-   detail.append(api.icon(item),el('h3','',d.title),el('p','',d.tag),el('p','',d.detail));
+   detail.append(api.icon(item),el('h3','',(rows.indexOf(r)+1)+'번 · '+d.title),el('p','',d.tag),el('p','',d.detail));
    const actions=el('div','lfw-actions');
    if(pending){
     const result=pending;
@@ -86,7 +117,7 @@ window.LeafFirstWorkshop=(()=>{
     }));
    }else{
     const quote=v.forge.quote(r.uid),option=v.options.quote(r.uid);
-    const price=plan.rank*5;
+    const price=plan.rank*5,scrap=v.salvageQuote(r);
     function confirm(label,fn){
      actions.replaceChildren(button('취소',()=>draw()),button(label,fn));
     }
@@ -100,6 +131,29 @@ window.LeafFirstWorkshop=(()=>{
      if(pending)api.changed(p);
      draw();
     }),!!option.reason),button('판매 · '+price+' 코인',()=>confirm('이 장비 판매 확정',()=>draw(v.sell(r)?'판매 완료':'판매할 수 없습니다.')),api.equipped(p,r)));
+    if(quote.required){
+     actions.append(button('강화석 '+quote.required+'개로 강화 · '+quote.chance+'%',()=>{
+      const stone=v.forge.quote(r.uid,true);
+      if(!stone||stone.reason||stone.required!==quote.required||stone.level!==quote.level)return draw('강화 조건을 다시 확인하세요.');
+      detail.append(el('p','lfw-result','실패해도 강화석은 소모되며 단계는 유지돼요.'));
+      confirm('강화석 '+stone.required+'개 사용',()=>{
+       const result=v.forge.attempt(stone);
+       if(result)api.changed(p);
+       draw(!result?'강화 조건이 바뀌었어요.':result.success?'강화 성공 · +'+result.level:'강화 실패 · 단계 유지');
+      });
+     },(p.gear.forgeShards??0)<quote.required));
+    }
+    const breakButton=button(scrap.reason?'분해 불가 · '+scrap.reason:'분해 · 강화석 +'+scrap.count,()=>{
+     const warn=el('p','lfw-result',d.title+' 1개를 분해하면 장비와 옵션이 사라집니다. 되돌릴 수 없어요.');
+     detail.append(warn);warn.scrollIntoView?.({block:'nearest'});
+     const finish=()=>draw(v.salvage(scrap,true)?'분해 완료 · 강화석 +'+scrap.count:'장비 상태가 바뀌어 분해하지 않았어요.');
+     if(scrap.extra)confirm('분해 주의사항 확인',()=>{
+      warn.textContent='고등급·강화·보호 옵션 중 하나에 해당해요. '+d.title+'을 정말 분해할까요?';
+      confirm('최종 분해 · 강화석 +'+scrap.count,finish);
+     });
+     else confirm('분해 확정 · 강화석 +'+scrap.count,finish);
+    },!!scrap.reason);
+    breakButton.className='lfw-salvage';actions.append(breakButton);
     detail.append(el('small','','공격력 30% · 보행 속도 50% · 치명타 20%\n일반 70% · 희귀 25% · 영웅 5%'));
    }
    detail.append(actions,el('p','lfw-result',message));
