@@ -12,11 +12,32 @@ window.LeafMaterials=(()=>{
   const item=Object.freeze({id,name,source,price,image});
   items.set(id,item);monsters.set(monster,item);
  });
+ // Small original pixel icons are embedded to avoid twelve separate network requests.
+ const gathered=[
+  ["gather_0_herb","새잎 약초","Lv.10~15 지역 채집",1,0,0,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAA40lEQVR42tWUsQ3DIBBFPxZLeAEXUeTGI+A2I2QB6oyR2gtkBFoyAk0UuWCBjOFUF2G4YJCb5CQkJOBx/PsH8Osh9gK6YVxo7p0Vci/kNB0AAEbPAABZCuhVCwB43F8rUBxNeIjG1gUEux7PyZrkNhqNpSTzy/OWB35undYbSZ+qKnfDuMRPCTMgKKed0TO8syKxTQjlwBw0hG1WmdPIOytyGksu/bhInI6h/8gZ3lkhSg3MwTgdmxyQtOlVCzL2VlGamg751h1sp+QiB4u1LerlXrUwek4+glCWKmCcTQz5r3gDPutyTjo76RcAAAAASUVORK5CYII="],
+  ["gather_0_ore","청동 광석","Lv.10~15 지역 채집",1,1,0,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAA7ElEQVR42uWUsQ3DIBBFPxazOLUVIVGlSp8+W7jMFFG6DBB5hFQewJJluWeIrOBUoA8GQ+QyVBjD+3f/DoC/GyK3oT6eFzs3U5/dL3Mw1WheWvgjJiBLYOM8AAACOAAsIVTkYK/Hxa0fTjc3ZzGGylxk7+fH/btfawBA25mkTdUWzAJ4tJ3xUleN9gpX7WkR9tZCfwJydDYDC81GqBrtecXzlB1elcOeC5W3vLViZuqFTPnCFY30X1mVw/YotYIFK75G4zysDsSMT8GiN4V7KuYhW6Ma7cTsbVmlXPKiMNRMveAzxYfDyH8R3jW+tS2DqZx+qKcAAAAASUVORK5CYII="],
+  ["gather_0_crystal","맑은 수정","Lv.10~15 지역 채집",1,2,0,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAwUlEQVR42mNgGEigZuzyn6qGVb+8+Z8qhsIM+//1NEFDmagdLEyEwknN2OV/6LapKGpCt03FGZ5M2DTDFGMzDJuhyIYzEVJMaswzobuuhecTSWEWum0qigOY8CnEB1Z7ZWNVw0QorIg1DOZKDBfWfOEj2dv0TYdUMfDW2T2Mq72yUbxNKljtlc1w6+weRqJd2MLziSiLWNBtwWbzzUPtGIbB1KLHNtzAW2f3MOKyVd2OASNZwdSv9sr+P/DlISklNgCc0HHK9GoI7AAAAABJRU5ErkJggg=="],
+  ["gather_1_herb","은잎 약초","Lv.15~20 지역 채집",1,0,1,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAA6klEQVR42s2UsQ2DMBBFv5EXcGOJBVLSZATSe4v0EXNE7tkivRmBhpIFkNJkBFJEh4xz2EY0/IoCP//7d2fg7BJHAZfrbabvsXdCHoXcXw8AQGssAEDmAqq6BAAM3bQChZJb1mMXEKxRGs/Pmweu7WPOcR7C2JIbpYGgHMonRwV3a6P0D+w5H7oJQzex2bXGLjGJMHz/AEGpNHLq/+PDkl3mMhp7J2IZS85+2CQuR3/+aELG3gmRO8AcjMuxiAEpm6ouQYOdakqxZ0O2tiM6NpxisDDbrF2u6hKtsX8PAbemu14bAqV2/dz6AvI/ddY36GiVAAAAAElFTkSuQmCC"],
+  ["gather_1_ore","은빛 광석","Lv.15~20 지역 채집",1,1,1,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAA7UlEQVR42uWUsQ7CIBRFLw3fojMxTZic3I1f0zg0jXFy9B8c/Igubk2apnt/pk6QC4WC6SgTpXDue/c9AP5uiNSG3eE0m/k0tMn9MgUrlealmT9CAjIH1o8dAMCDA8DsQ0UK9nqe7fr+eLVzFmOoTEX2/lzsv9v9AQBo6ipqU7EGMwAeTV05qZdKO4UrtrQIe2ugPwE5OpOBgSYjLJV2vOJ5zA6nyn7P+cpr3hqxaWiFjPnCFQ30X16V/fbItYIFC75G/dgtDoSMj8GCN4V7KuQhW1MqbcXMbVmknPOiMHQaWsFnsg/7kf8ivGl8AfVqga0SqLLeAAAAAElFTkSuQmCC"],
+  ["gather_1_crystal","별빛 수정","Lv.15~20 지역 채집",1,2,1,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAwUlEQVR42mNgGEigZuzyn6qGbT72/z9VDIUZ9v/raYKGMlE7WJgIhZOascv/3sm7UdT0Tt6NMzyZsGmGKcZmGDZDkQ1nIqSY1JhnQnedj/4ZksKsd/JuFAcw4VOIDxTnumJVw0QorIg1DOZKDBduuWhCsrfpmw6pYuCts3sYi3NdUbxNKijOdWW4dXYPI9Eu9NE/Q5RFLOi2YLP55qF2DMNgatFjG27grbN7GHHZqm7HgJGsYOqLc13/D3x5SEqJDQCFG3TJzO34CwAAAABJRU5ErkJggg=="],
+  ["gather_2_herb","달잎 약초","Lv.20~25 지역 채집",2,0,2,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAA5klEQVR42tVTuw2DMBS8Z7EEfURJwwh8NmAMRqBiBMZgg8SM4IbSomcMUj3JGNs4oUlOQkKyfe/dvXvAr4PuEmRFtfO/VpKSuyRjPwEAuqEFACSxBHmZAgCWeTsQ2RDmI/6uCjBZU6+ns8R1sRvaPabz5+sRJuSqI45y2J8YCFfVpl4PcsZ+wjJvWObN6V03tNBK0ik2WVHt5gMmZWncqXnHJLucsssjrSSFPCZfvlydMKGpxPRXK0kUG2BfIVu6CBGyN3mZgoN9NRTxyYb4tiMYGxdCZHZG6ZsO7UEENyUEc9L4W7wB4Dl7mPKadFoAAAAASUVORK5CYII="],
+  ["gather_2_ore","청강 광석","Lv.20~25 지역 채집",2,1,2,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAA7UlEQVR42uWUMQ7CIBSGfxrOonNjSJicnHTwLI6adDLp7h08Q+PQAzRpmu69TJ0gPxQKpqNMlML3v/e/B8DfDZHasDucZjOfhja5X6ZgqtS8NPNHSEDmwPqxAwB4cACYfahIwd6vq13fH+92zmIMlanIbp+L/Xd+PAEATV1FbSrWYAbAo6krJ3VVaqdwxZYWYW8N9CcgR2cyMNBkhKrUjlc8j9nhVNnvOV95zVsjNg2tkDFfuKKB/surst8euVawYMHXqB+7xYGQ8TFY8KZwT4U8ZGtUqa2YuS2LlHNeFIZOQyv4TPZhP/JfhDeNL2QNgjluNGNuAAAAAElFTkSuQmCC"],
+  ["gather_2_crystal","달빛 수정","Lv.20~25 지역 채집",2,2,2,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAuElEQVR42mNgGEigZuzyn6qGPd76/z9VDIUZ9v/raYKGMtE9nGCuQ3YhPlcyoWve27QbbiiMjw2gq8PrZWTFpPqICd11Mg5nSAqivU27URzAhE8hPuBc54pVDROhsCLWMJgrMVz45IAJyd6maTqkjYG3zu5hdK5zRfE2qcC5zpXh1tk9jES7UMbhDFEWsaDbgs3mm4faMQyDqUWPbbiBt87uYcRlq7odA0aygql3rnP9P/DlISklNgDIiIR8aMy2bAAAAABJRU5ErkJggg=="],
+  ["gather_3_herb","황금잎 약초","Lv.25~30 지역 채집",2,0,3,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAA4klEQVR42s2UIRKDMBREN0w0nhkUojKmkxPQU+A5VT2nSE/AYCoRUZ2p7wVa9SFJP0kYDKsQ8PLZvxvg7BJHAZfr7UvP82SEPAoZhwYAoDsLAJC5ANVWAIDn4+2BQsmt0WMHEKyse3xedx7oj7/CYwph7C+XdY9x8F8kf3IkuVPLuvcmGIdmgXLe6c4uNonQfPeDEMxBXVhyy5xH82REzGPJjR8uifPRzR8lZJ6MELkB5mCcj0UMSN6otgIFO7WUYk9DttrhqsjJVgwWepvVZdVW0J39uwi4mu66bQiU6vq59QO+IHUEjStg6AAAAABJRU5ErkJggg=="],
+  ["gather_3_ore","금빛 광석","Lv.25~30 지역 채집",2,1,3,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAA7UlEQVR42uWUMQ6DIBSGfwxnadORNCROTt17ni4OvUHv0GM4NJ1MjHE08QYdewI7QX4QBONYJkT4/vf+9wD4uyFSGw7ny2zmU98k98sUTKuSl2b+CAnIHFg3tAAADw4Asw8VKdjzcbXrx+pm5yzGUJmK7PP62n/v+wkAUNVj1KZiDWYAPKp6dFLXqnQKV+xpEfbWQDcBOTqTgYEmI9SqdLziecwOp8p+z/nKa94asalvhIz5whUN9F9elf32yLWCBQu+Rt3QLg6EjI/BgjeFeyrkIVujVWnFzG1ZpJzzojB06hvBZ7IP+5FvEd41fiDTgu0J3hKuAAAAAElFTkSuQmCC"],
+  ["gather_3_crystal","여명 수정","Lv.25~30 지역 채집",2,2,3,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAx0lEQVR42mNgGEigZuzyn6qG/X+08D9VDIUZ9v/raYKGMlE7WJgIhZOascv/m+tjUdTcXB+LMzyZsGmGKcZmGDZDkQ1nwaVYPZDhPzkxz4LhNWEtBoa314gOM5gP1AMZ/t86u4eRiZBCXEA9cDFWNSyEwopYw2DBhOnCt9cg3qZWsqF6OqSKgbfO7mFUD1yM6m0SgXrgYga8sYwBiExOLOi2YI3RQ+0YhsHUosc23MBbZ/cw4vSOHQNGsoKpJzZH0bY8JKXEBgAsNnOBBep4vwAAAABJRU5ErkJggg=="]
+ ];
+ for(const [id,name,source,price,kind,part,src] of gathered){
+  const image=new Image();image.src=src;
+  items.set(id,Object.freeze({id,name,source,price,kind,part,image,gathered:true}));
+ }
+ function gatheredAt(part,kind){return gathered.find(r=>r[5]===part&&r[4]===kind)?.[0]}
  function entries(player){
   return Object.entries(player.story?.materials||{}).filter(([id,n])=>items.has(id)&&Number.isSafeInteger(n)&&n>0);
  }
  function icon(id){
   const img=items.get(id).image.cloneNode();img.className='gear-icon';img.alt='';return img;
  }
- return Object.freeze({get:id=>items.get(id),forMonster:id=>monsters.get(id),entries,icon});
+ return Object.freeze({get:id=>items.get(id),forMonster:id=>monsters.get(id),gatheredAt,entries,icon});
 })();
+
