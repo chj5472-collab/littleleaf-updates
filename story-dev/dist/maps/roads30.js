@@ -212,6 +212,25 @@ window.LeafRoads=(()=>{
    if(!status()?.seen?.includes(q.target+'_'+n))dot(siteX(n,q.total),'#fff3a7');
   }
  }
+ let sourceCatalog;
+ function catalog(){
+  if(sourceCatalog)return sourceCatalog;
+  if(!books.size)return Object.freeze([]);
+  const rows=[];
+  for(const book of books.values()){
+   const names=book.plan.enemies;
+   for(const hunt of book.hunts){
+    const monsters=[...new Set(hunt.slots.map(s=>s.monsterId))].map(id=>Object.freeze({id,name:names[id]}));
+    rows.push(Object.freeze({kind:'field',job:book.job,key:book.key,part:book.part,
+     level:hunt.min,min:hunt.min,max:hunt.max,mapId:hunt.id,mapName:book.plan.places[hunt.id],monsters:Object.freeze(monsters)}));
+   }
+   const bossId=Object.keys(names).at(-1),mapId=book.areas[6];
+   rows.push(Object.freeze({kind:'boss',job:book.job,key:book.key,part:book.part,
+    level:book.level+4,min:book.level+4,max:book.level+5,mapId,mapName:book.plan.places[mapId],
+    monsters:Object.freeze([Object.freeze({id:bossId,name:names[bossId]})])}));
+  }
+  sourceCatalog=Object.freeze(rows);return sourceCatalog;
+ }
  const cooldown=new Float32Array(8);
  function tick(dt){
   if(window.leafLoading||Story.paused||menuOpen||p.hp<=0)return;
@@ -452,5 +471,5 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({install,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({install,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();

@@ -32,6 +32,12 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
  const f=c.LeafRoads;f.install();f.install();
  assert.equal(c.MAPS.length,115);assert.equal(Object.keys(c.Windhaven.data.springs).length,16);
  assert.equal(new Set(c.MAPS.slice(3).map(m=>m.storyId)).size,112);
+ const dropSources=f.catalog();
+ assert.equal(dropSources.length,80);
+ assert.equal(dropSources.filter(row=>row.kind==='field').length,64);
+ assert.equal(dropSources.filter(row=>row.kind==='boss').length,16);
+ assert.ok(dropSources.every(row=>row.mapId&&row.mapName&&row.monsters.length&&row.monsters.every(m=>m.id&&m.name)));
+ assert.equal(f.catalog(),dropSources);
  const areas=c.MAPS.slice(3),hunts=areas.filter(m=>m.journey.hunt);
  assert.equal(hunts.length,64);
  assert.equal(areas.filter(m=>m.journey.story).length,16);

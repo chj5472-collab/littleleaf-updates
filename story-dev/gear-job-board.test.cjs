@@ -3,6 +3,15 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 // Works from story-dev in the repository and from the isolated verification directory.
 const base=fs.existsSync(path.join(__dirname,'dist/gear/job-board.js'))?path.join(__dirname,'dist/gear'):__dirname;
 const data=require(base+'/first-job-data.js');global.LeafFirstJobGearData=data;
+const roadSources=Object.freeze(['warrior','mage','archer','fighter'].flatMap(job=>Array.from({length:4},(_,part)=>{
+ const level=10+part*5,key=job+'_part_'+part;
+ const fields=Array.from({length:4},(_,n)=>Object.freeze({kind:'field',job,key,part,level:level+n,min:level+n,max:level+n+2,
+  mapId:key+'_'+(n+1),mapName:job+' '+part+'-'+n,monsters:Object.freeze([Object.freeze({id:key+'_mob'+n,name:job+' 몬스터 '+n})])}));
+ return [...fields,Object.freeze({kind:'boss',job,key,part,level:level+4,min:level+4,max:level+5,
+  mapId:key+'_6',mapName:job+' 보스 '+part,monsters:Object.freeze([Object.freeze({id:key+'_mob6',name:job+' 보스'})])})];
+}).flat()));
+global.LeafRoads={catalog:()=>roadSources};
+const drops=require(base+'/first-job-drops.js');global.LeafFirstJobDrops=drops;
 const board=require(base+'/job-board.js'),weapons=require(base+'/weapon-catalog.js');
 const scope={window:{},Image:class{decode(){return Promise.resolve()}}};
 vm.runInNewContext(fs.readFileSync(base+'/shared-armor.js','utf8'),scope);
@@ -95,7 +104,7 @@ test('all 125 designs expose one balance proposal without mutating catalog rows'
   assert.ok(plan&&plan.level>=10&&plan.level<=30);assert.ok(plan.stat.value>0);
   assert.equal(detail.title,row.name);assert.match(detail.tag,/밸런스 개발안/);
   assert.match(facts['등급 / 요구 레벨'],/Lv\. /);assert.equal(facts['기본 능력치'],plan.statText);
-  assert.match(facts['랜덤 옵션'],/공격력 30%/);assert.match(detail.source,/보상안|드롭안/);
+  assert.match(facts['랜덤 옵션'],/공격력 30%/);assert.match(detail.source,/%/);assert.match(facts['드롭 구간'],/사냥터|보스/);assert.match(facts['드롭 확률'],/%/);
   assert.match(detail.meta,/메인 개발실 연동 전/);
   if(row.set){
    assert.match(facts['세트 효과'],/세트/);
@@ -106,4 +115,25 @@ test('all 125 designs expose one balance proposal without mutating catalog rows'
  const weapon=allWeapons[0],hat=allArmor.find(r=>r.job===weapon.job&&r.set===weapon.set&&r.slot==='hat');
  const detail=board.plannedDetail(weapon,{hat},allArmor,allWeapons);
  assert.match(Object.fromEntries(detail.facts)['세트'],/시험 2\/7부위$/);
+});
+
+
+test('all 125 drop plans use exact job routes, level bands and immutable rates',()=>{
+ const rows=[...allArmor,...weapons.list()],snapshot=JSON.stringify(rows);
+ assert.deepEqual(drops.validate(allArmor,weapons.list()),{count:125,planned:125,complete:true});
+ for(const item of rows){
+  const plan=data.get(item),drop=drops.get(item);
+  assert.equal(drop.level,plan.level);assert.equal(new Set(drop.sources.map(source=>source.job)).size,item.job?1:4);
+  assert.ok(drop.sources.every(source=>source.job===item.job||!item.job));
+  assert.ok(drop.sources.every(source=>source.part===Math.min(3,Math.floor((plan.level-10)/5))));
+  assert.ok(drop.sources.every(source=>source.chance>0&&source.chanceText.endsWith('%')));
+  if(item.slot==='weapon'||item.slot==='cape'||!item.job&&plan.rank===4)
+   assert.ok(drop.sources.every(source=>source.kind==='boss'));
+ }
+ for(const map of roadSources){
+  const rowsOnMap=drops.byMap(map.mapId,rows);
+  assert.ok(rowsOnMap.length>0,map.mapId);
+  assert.ok(rowsOnMap.every(row=>row.sources.every(source=>source.mapId===map.mapId)));
+ }
+ assert.equal(JSON.stringify(rows),snapshot);
 });
