@@ -157,7 +157,7 @@ window.LeafHotbar=(()=>{
   return Object.values(bindings).some(code=>code&&controlOnKey(code)===id);
  }
  function needsSlot(id){
-  return !!p.skills[id]&&!assigned(id)&&p.story?.status==='active'&&['stone','skill'].includes(p.story.id);
+  return !!p.skills[id]&&!assigned(id)&&p.story?.status==='active'&&p.story.id==='stone';
  }
  return {begin,learn,show,assigned,needsSlot};
 })();

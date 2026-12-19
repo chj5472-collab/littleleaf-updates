@@ -521,10 +521,11 @@ window.LeafRoads=(()=>{
   const a=p?.story;
   if(!a||!routes[p.job]||p.secondJob||p.level<10)return false;
   const rows=window.LeafWindhaven?.list(true);
-  if(!rows||rows.length!==24)return false;
+  if(rows?.at(-1)?.id!=='windhaven:24')return false;
   const journal=a.journal?.windhaven,ids=rows.map(q=>q.id);
-  const completed=journal?.index===ids.length&&Array.isArray(journal.history)&&
-   ids.every((id,i)=>journal.history[i]===id);
+  const history=journal?.history?.filter?.(id=>id!=='windhaven:09');
+  const completed=journal?.index===24&&history?.length===ids.length&&
+   ids.every((id,i)=>history[i]===id);
   const legacy=a.id==='gate'&&a.status==='done'&&(!a.chapter||!journal);
   const receipt=a.history?.['windhaven:24'];
   if(a.chapter&&completed&&receipt)return false;
@@ -532,7 +533,7 @@ window.LeafRoads=(()=>{
   a.chapter=1;a.id='gate';a.status='done';a.count=0;
   if(!completed){
    const j=a.journal??={version:1,entries:{},pins:[],muted:[]};
-   j.windhaven={version:1,pace:2,index:ids.length,history:ids,items:{},active:null};
+   j.windhaven={version:1,pace:2,index:24,history:ids,items:{},active:null};
   }
   (a.history??={})['windhaven:24']??={xp:0,coins:0,legacy:true};
   a.legacyRoadMigration=true;

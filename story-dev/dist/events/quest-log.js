@@ -4,7 +4,7 @@ window.LeafQuestLog=(()=>{
  const definitions=new Map();
  const npcIds={'엘리나':'elina','베론':'veron','루미':'lumi','로빈':'robin','미아':'mia','던컨':'duncan','레온':'leon','모험가':'player'};
  const monsters={grass:'grass_slime',stone:'grass_slime',rage:'grass_slime',patrol:'grass_slime',
-  skill:'grass_slime',drill:'grass_slime',hunt:'mushroom_slime',watch:'mushroom_slime',
+  drill:'grass_slime',hunt:'mushroom_slime',watch:'mushroom_slime',
   test:'crystal_slime',boss:'corrupted_crystal_slime'};
  const regionId=index=>MAPS[index]?.storyId==='windvale'?'windhaven':MAPS[index]?.storyId??(Number.isInteger(index)?'map:'+index:null);
  const day=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);

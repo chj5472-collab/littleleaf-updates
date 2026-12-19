@@ -2,7 +2,9 @@
 // The journal owns objectives. The legacy stage key only adapts combat, gear and cutscenes.
 window.LeafChapter=(()=>{
  const api=window.LeafWindhaven,rows=api.list(true),legacy=api.list(false),town='windhaven';
- const keys='rage rescue patrol patrol patrol patrol stat gear skill drill avoid avoid hunt hunt paths watch test test test boss paths paths try gate'.split(' ');
+ // Field gates, reports and old saves use the original quest numbers.
+ for(const list of [rows,legacy])list.splice(8,0,null);
+ const keys='rage rescue patrol patrol patrol patrol stat gear - drill avoid avoid hunt hunt paths watch test test test boss paths paths try gate'.split(' ');
  const lines=[
  '…저 녀석들도 마을을 덮친 놈들과 똑같아. 이번엔 도망치지 않겠어.',
  '그 잎새를 어디서 얻었지? 검은 기운이 손끝까지 번졌구나. 우선 숨부터 골라라.',
@@ -12,7 +14,7 @@ window.LeafChapter=(()=>{
  '강해지고 싶다고? 그럼 서쪽 수련장으로 오렴. 내가 먼저 가 있으마.',
  '자기 몸을 알아야 오래 싸울 수 있다. 스탯창을 열어 네 상태를 살펴보고 닫아 보렴.',
  '같은 단검이라도 날이 다르면 위력이 달라진다. 두 자루를 비교하고 더 강한 쪽을 쥐어 봐라.',
- '거리를 벌리고 돌 던지기로 마지막 일격을 넣어 보렴.',
+ null,
  '이번엔 풀방울을 상대해 보자. 공격할 때마다 자세가 흐트러지지 않도록 해라.',
  '적을 피하려면 발판도 잘 써야 한다. 위쪽 깃발을 가져오렴.',
  '첫 수련은 여기까지다. 가방의 소비 탭에서 귀환 주문서를 써 보렴.',
@@ -49,9 +51,17 @@ window.LeafChapter=(()=>{
  const huntXP={1:2,3:2,10:3,13:3,16:4,17:4};
  const reports=[25,20,75,10,15,10,15,60,60,75,40,40,100,50,80,140,90,60,0];
  function reward(i){
-  const level=rows[i].level,group=rows.filter(q=>q.level===level);
+  if(!rows[i])return null;
+  const level=rows[i].level,group=rows.filter(q=>q?.level===level);
   const k=group.indexOf(rows[i]),budget=level<10?xpToNextLevel(level):0;
-  return {coins:5+level,xp:api.balanced()?(reports[i]??0):Math.floor(budget*(k+1)/group.length)-Math.floor(budget*k/group.length),
+  let xp=api.balanced()?(reports[i]??0):Math.floor(budget*(k+1)/group.length)-Math.floor(budget*k/group.length);
+  // Keep level 6 on pace without paying the removed lesson twice on upgraded saves.
+  if(level===6){
+   const received=p.story.history?.['windhaven:09']||state()?.history?.includes('windhaven:09');
+   if(api.balanced()){if(i===9&&!received)xp+=reports[8]}
+   else xp=i===7?Math.floor(budget/3):budget-Math.floor(budget*(received?2:1)/3);
+  }
+  return {coins:5+level,xp,
    items:i===7?['iron_dagger','steel_hunting_knife']:i===11?['return_windhaven']:[]};
  }
  function sync(){
@@ -68,17 +78,16 @@ window.LeafChapter=(()=>{
   // Do not replay rewards for characters already on the old Leon route.
   if(!a.chapter&&a.id==='rage'&&a.status==='ready'&&!a.history?.rage&&a.history?.ash&&!p.job)a.chapter=1;
   if(a.chapter&&a.place==='windvale')a.place=town;
-  if(a.chapter)sync();
+  if(a.chapter){api.skipRetired(state());sync()}
  }
  function changed(action,q,event){
   if(!p.story.chapter)return;
-  const n=rows.findIndex(r=>r.id===q.id)+1,a=p.story;
+  const n=rows.findIndex(r=>r?.id===q.id)+1,a=p.story;
   sync();
   // Only a journal-confirmed kill earns experience, never a second pickup or a replay.
   if(action==='record'&&event?.kind==='kill'&&api.balanced()&&huntXP[n])gainXP(huntXP[n]);
   if(action==='accept'){
    if(n===7)a.trainingPoint=true;
-   if(n===9)p.mp=maxMP();
    if(n===12){
     delete a.scrollArrival;
     const d=a.consumables??={version:1,counts:{},until:{},visited:{}};
@@ -169,9 +178,9 @@ window.LeafChapter=(()=>{
  }
  function spawnInfo(){
   const q=current(),o=next(q);
-  if(q.status!=='active'||place()!==targetMap()||!['kill','rockKill','collect','level'].includes(o?.kind))return;
+  if(q.status!=='active'||place()!==targetMap()||!['kill','collect','level'].includes(o?.kind))return;
   const boss=number()===20;
-  return {boss,cap:boss||o.kind==='rockKill'?1:(MAPS[p.map].highlands?.patrol?.capacity??6)};
+  return {boss,cap:boss?1:(MAPS[p.map].highlands?.patrol?.capacity??6)};
  }
  function kill(m,kind){
   const info=spawnInfo();
@@ -179,8 +188,7 @@ window.LeafChapter=(()=>{
   if(info.boss)window.LeafPerfect?.finish(m);
   mobs=mobs.filter(x=>x!==m);
   const q=current(),o=next(q);
-  if(o.kind==='rockKill'&&kind!=='rock'){msg('돌 던지기로 마지막 공격을 해 보세요.');p.mp=maxMP()}
-  else{
+  {
    const loot=StoryLedger.defeat(p,activeCharacterSlot,m,Story.current(),kind)||{};
    const item=q.objectives.find(v=>v.kind==='collect'&&v.count<v.total);
    if(item)loot.quest=item.key;
@@ -188,7 +196,6 @@ window.LeafChapter=(()=>{
    if(info.boss)p.story.crystalX=m.x;
    if(o.kind==='level'){gainXP(4);if(p.level>=10)record('level','10')}
    else if(o.kind!=='collect')record(o.kind,m.monsterId);
-   if(o.kind==='rockKill')p.mp=maxMP();
   }
   if(!spawnInfo())mobs=mobs.filter(x=>x.source!=='story');
   else Story.summon(p.x<WORLD/2?WORLD-300:640,false,'story');
@@ -226,14 +233,10 @@ window.LeafChapter=(()=>{
   return (focus()[3]||q.title)+(q.status==='active'&&o?.total>1?' · '+o.count+' / '+o.total:'');
  }
  function guide(){
-  if(number()===9&&current().status==='active'&&place()==='training'){
-   const lesson=Story.lesson();
-   if(lesson)return lesson;
-  }
   const q=current(),o=q&&next(q);
   // Only a portal may be a navigation target during a hunt.
   if(q?.status==='active'&&!q.targetNpcId&&place()===targetMap()&&
-     ['kill','rockKill','collect','level'].includes(o?.kind))return;
+     ['kill','collect','level'].includes(o?.kind))return;
   const [x,y,key,label,portal]=focus();
   if(key==='move'&&!portal)return;
   if(!label)return;
@@ -284,7 +287,6 @@ window.LeafChapter=(()=>{
    6:'잘 찾아왔다. 이곳에선 네가 직접 해 보는 게 중요하다.',
    7:'좋다. 싸울 때도 네 몸 상태를 잊지 마라.',
    8:'날이 더 단단한 쪽을 골랐구나. 이제 그 칼은 네 것이다.',
-   9:'좋은 솜씨구나. 거리를 두는 것도 훌륭한 전술이다.',
    10:'이제 발에 힘이 실리는구나. 다음은 발판 위에서 해 보자.',
    11:'그 높이까지 올랐다면 숲길에서도 겁낼 것 없겠구나.',
    12:'무사히 돌아왔구나. 마침 잡화 상인이 널 찾더라.',
@@ -328,11 +330,12 @@ window.LeafChapter=(()=>{
   const q=current();
   const contracts=api.balanced()?rows:legacy;
   return rows.slice(0,(state()?.index||0)+Number(!!q)).map((r,i)=>{
+   if(!r)return null;
    const done=r.id!==q?.id,w=done?r:q,map=index(done?r.reportMapId:targetMap());
    return {...w,npc:who(r.npcId),description:lines[i],status:done?'completed':q.status,
     objectives:done?contracts[i].objectives.map(o=>({...o,count:o.total})):q.objectives,claimed:done,
     reward:p.story.history[r.id]||reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
-  });
+  }).filter(Boolean);
  }
  return {on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,tick,log,reward,
   destination:()=>index(targetMap()),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};

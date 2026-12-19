@@ -54,7 +54,7 @@ function playOpening(s,c){
  }
  assert.equal(p.level,5);
 }
-for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage','fighter']:['mage'])])test((job?'highlands '+job+': ':'')+'field controller through all 24 reports, including pickups, return and a save round trip',()=>{
+for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage','fighter']:['mage'])])test((job?'highlands '+job+': ':'')+'field controller through all 23 reports, including pickups, return and a save round trip',()=>{
  const expanded=!!job,{s,c,L}=world(expanded),p=c.p;
  const live=expanded&&!!process.env.LEAF_TEST_DIST;
  if(live){
@@ -92,16 +92,11 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
    talk();assert.notEqual(L.current()?.id+L.current()?.status,q.id+q.status,desc);continue
   }
   switch(o.kind){
-   case 'kill':case 'rockKill':case 'level':case 'collect':
-    const cap=n===9?1:({wind:25,training:14,mushroom:40,crystal:25,cave:1})[loc];
+   case 'kill':case 'level':case 'collect':
+    const cap=({wind:25,training:14,mushroom:40,crystal:25,cave:1})[loc];
     if(expanded){
      Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);
      assert.equal(c.mobs.length,cap,desc);
-     if(n===9){
-      const target=c.mobs[0];target.alive=false;p.x=target.x;s.killed(target,'basic');
-      assert.equal(c.mobs.length,1);assert.ok(Math.abs(c.mobs[0].x-p.x)>=153);
-      assert.equal(L.current().status,'active');
-     }
     }
     let kills=0;
     if(n===19)assert.match(L.instruction(),/EXP 350 \/ 450/);
@@ -121,11 +116,11 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
       const [x,y,mode]=L.focus();
       if(mode==='move'){
        assert.equal(x,null,desc);assert.equal(y,null,desc);
-       if(n!==9)assert.equal(L.guide(),undefined,desc);
+       assert.equal(L.guide(),undefined,desc);
       }
      }
      const m=c.mobs[0];assert.ok(m,desc);m.alive=false;p.x=m.x;p.y=m.y;
-     s.killed(m,o.kind==='rockKill'?'rock':'basic');s.killed(m,'basic');
+     s.killed(m,'basic');s.killed(m,'basic');
      if(n===20)assert.equal(c.p.achievements.records['perfect:corrupted_crystal_slime'],1);
      if(expanded&&n===13&&j<40){
       if(j===39)assert.equal(L.current().objectives.find(v=>v.count<v.total).kind,'collect');
@@ -162,9 +157,9 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
  }
  assert.equal(p.story.journal.windhaven.index,24);
  assert.equal(p.level,10);assert.equal(p.story.journal.windhaven.items.corrupted_leaf_core,1);
- assert.equal(Object.keys(p.story.history).length,expanded?36:25);
+ assert.equal(Object.keys(p.story.history).length,expanded?35:24);
  if(expanded){
-  assert.deepEqual(Object.values(p.story.history).reduce((r,h)=>[r[0]+h.xp,r[1]+h.coins],[0,0]),[1465,444]);
+  assert.deepEqual(Object.values(p.story.history).reduce((r,h)=>[r[0]+h.xp,r[1]+h.coins],[0,0]),[1465,433]);
   assert.equal(p.xp,0);
  }
  const coins=p.coins;s.restore();assert.equal(p.coins,coins);assert.equal(s.finished(),true);
@@ -286,9 +281,37 @@ test('only a scroll used during the training task earns credit',engine,()=>{
  move('windhaven','training');p.x=480;s.talk();assert.equal(L.current().status,'active');
  move('training','windhaven');L.tick();assert.equal(L.current().status,'active');
 });
-test('training reminds a player to bind a learned rock skill',engine,()=>{
- const {s,c,L}=roads(9,[0],6);c.loadMap(s.ids.training);
- c.LeafHotbar={needsSlot:()=>true};assert.equal(L.guide()[0],'skills');
+test('Leon skips the retired rock lesson on offer, during combat and before report',()=>{
+ for(const active of [null,{counts:[0],seen:[]},{counts:[1],seen:[]}]){
+  const {s,c,L}=world(),p=c.p;
+  const history=c.LeafWindhaven.list().slice(0,8).map(q=>q.id);
+  const windhaven={version:1,pace:2,index:8,history,items:{},active};
+  Object.assign(p.story,{chapter:1,id:'skill',place:'training',journal:{windhaven}});
+  p.level=6;p.skills.rock=1;p.mp=13;
+  s.restore();c.loadMap(s.ids.training);
+  assert.equal(L.number(),10);assert.equal(L.current().id,'windhaven:10');
+  assert.equal(L.current().requires,'windhaven:08');assert.equal(L.current().status,'available');
+  assert.equal(L.current().objectives[0].count,0);assert.equal(L.reward(9).xp,135);
+  assert.ok(!L.log().some(q=>q.id==='windhaven:09'));assert.equal(p.story.id,'drill');
+  assert.equal(p.xp,0);assert.equal(p.coins,0);assert.equal(p.mp,13);
+  assert.equal(c.LeafWindhaven.accept(0,'windhaven:09','leon'),false);
+  assert.ok(c.LeafWindhaven.accept(0,'windhaven:10','leon'));
+  L.record('kill','grass_slime');s.restore();assert.equal(L.current().objectives[0].count,1);
+  assert.equal(p.skills.rock,1);
+ }
+});
+test('old completed lesson keeps paid XP and a partially completed hunt',()=>{
+ const {s,c,L}=world(),p=c.p;
+ const history=c.LeafWindhaven.list().slice(0,8).map(q=>q.id).concat('windhaven:09');
+ Object.assign(p.story,{chapter:1,id:'drill',place:'training',journal:{windhaven:{
+  version:1,pace:2,index:9,history,items:{},active:{counts:[12],seen:[]}}}});
+ s.restore();assert.equal(L.current().objectives[0].count,12);assert.equal(L.reward(9).xp,75);
+ assert.ok(!L.log().some(q=>q.id==='windhaven:09'));
+});
+test('legacy Leon saves move to drill without resetting the opening',()=>{
+ const {s,c}=world();Object.assign(c.p.story,{id:'skill',place:'training',status:'active',count:1});
+ s.restore();assert.equal(c.p.story.id,'drill');assert.equal(c.p.story.count,0);
+ assert.ok(s.stages.some(q=>q.id==='stone'&&q.lv===2));
 });
 test('spring revival, reload and lab retry preserve chapter kill and collection counts',engine,()=>{
  const {s,c,L,move,p,die}=roads(13,[0,0],7);c.loadMap(s.ids.windhaven);
@@ -446,7 +469,7 @@ test('Windhaven keeps the previous journal while new contracts require the full 
  assert.equal(L.current().objectives[0].total,15);assert.ok(L.open({to:'windhaven'}));
  assert.equal(L.reward(2).xp,36);
  p.story.journal=journal(2);s.restore();
- assert.deepEqual([3,10,13,16,17].map(n=>c.LeafWindhaven.list()[n-1].objectives[0].total),[30,35,40,45,50]);
+ assert.deepEqual([3,10,13,16,17].map(n=>c.LeafWindhaven.list().find(q=>q.id==='windhaven:'+String(n).padStart(2,'0')).objectives[0].total),[30,35,40,45,50]);
  assert.equal(L.reward(2).xp,75);assert.ok(!L.open({to:'windhaven'}));
  for(let n=0;n<15;n++)assert.ok(L.record('kill','grass_slime'));
  assert.equal(p.xp,30);assert.ok(L.open({to:'windhaven'}));

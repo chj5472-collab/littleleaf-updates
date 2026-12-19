@@ -73,7 +73,6 @@ const Story=(()=>{
  ['patrol','wind',5,'레온의 첫 수련','레온','풀방울 30마리를 잡아 보자. 서두르지 말고 한 마리씩.','처치',30],
  ['stat','training',5,'힘만으로는 부족하다','레온','먼저 네 몸 상태를 살펴보거라.','스탯창 열고 닫기',1],
  ['gear','training',6,'무기를 다루는 법','레온','가방에 넣어 둔 두 자루 중 더 강한 무기를 장착해 보거라.','더 강한 무기 착용',1],
- ['skill','training',6,'싸움에도 기술이 필요하다','레온','돌을 던져 한 녀석을 쓰러뜨려 봐라.','돌',1],
  ['drill','training',6,'흔들리지 않는 자세','레온','이번에는 풀방울 40마리다. 공격 방법은 네가 골라라.','처치',40],
  ['avoid','training',7,'살아남는 자가 강한 자다','레온','공격이 닿기 전에 발판 위로 뛰어올라라.','깃발',1],
  ['hunt','mushroom',7,'진정한 실전','레온','버섯방울 50마리다. 지켜보겠다.','처치',50],
@@ -94,7 +93,7 @@ const Story=(()=>{
  // Access is independent of encounter level. Keep low-level F8 visits loadable.
  const encounters={
   grass:{hp:28,touch:3},stone:{hp:26,touch:4},
-  rage:{hp:54,touch:5},skill:{hp:60,touch:5},
+  rage:{hp:54,touch:5},drill:{hp:60,touch:5},
   hunt:{hp:68,touch:6},test:{hp:98,touch:8},boss:{hp:396,touch:12}
  };
  const hunts=new Map(stages.filter(q=>encounters[q.id]).map(q=>[q.place,q]));
@@ -212,6 +211,8 @@ const Story=(()=>{
    if(ids[get().place]!=null&&!p.job)p.map=ids[get().place];
    return;
   }
+  if(get().id==='skill')Object.assign(get(),{id:'drill',status:'ready',count:0});
+  if(get().afterTraining==='skill')get().afterTraining='drill';
   if(!current())p.story=state(stages[0]);
   const a=get();
   // Keep the report available for old saves that had already met the old target.
@@ -862,7 +863,7 @@ const Story=(()=>{
  const goals={meal:'베론에게 도시락 전하기',farm:'호미를 들고 당근 뽑기',grass:'기본 공격으로 풀방울 처치',
   fruit:'발판 위 빨간 열매 따기',stone:'돌 던지기로 풀방울 처치',heal:'가방에서 물약 사용',knife:'무쇠 단검 착용',
   flower:'하얀 별꽃 모으기',ash:'검은 잎 살피기',rage:'풀방울 처치',
-  gear:'더 강한 무기 착용',skill:'돌 던지기로 풀방울 처치',avoid:'발판 위 깃발 확인',boss:'타락한 수정방울 처치'};
+  gear:'더 강한 무기 착용',avoid:'발판 위 깃발 확인',boss:'타락한 수정방울 처치'};
  function objective(q=current()){
   if(q.id==='test')return '10레벨 달성하기';
   if(trainingXP[q.id])return (q.place==='mushroom'?'버섯방울':q.place==='crystal'?'수정방울':'풀방울')+' 처치';

@@ -7,7 +7,7 @@ window.LeafWindhaven=(()=>{
  const at=(mapId,npcId='leon')=>({mapId,npcId});
  const self=m=>at(m,'player'),v=at(town),t=at(train),l=at(camp),merchant=at(camp,'camp'),shop=at(town,'windhaven_general');
  const goal=(mapId,kind,key,label,total=1)=>({mapId,targetMapId:mapId,kind,key,label,total,
-  targetNpcId:kind==='talk'?key:kind==='deliver'?'leon':null,monsterId:kind==='kill'||kind==='rockKill'?key:null,
+  targetNpcId:kind==='talk'?key:kind==='deliver'?'leon':null,monsterId:kind==='kill'?key:null,
   itemId:kind==='collect'||kind==='deliver'?key:null});
  const kill=(m,id,label,n)=>goal(m,'kill',id,label+' 처치',n);
  const grass=(m,n)=>kill(m,'grass_slime','풀방울',n);
@@ -17,7 +17,8 @@ window.LeafWindhaven=(()=>{
  const collect=(m,id)=>goal(m,'collect',id,names[id]+' 수집',10);
  const rows=[];
  function add(level,title,request,groups,report=request){
-  const id='windhaven:'+String(rows.length+1).padStart(2,'0');
+  // Keep the original quest IDs and save cursor after retiring windhaven:09.
+  const id='windhaven:'+String(rows.length+(rows.length>=8?2:1)).padStart(2,'0');
   const objectives=groups.flatMap((group,phase)=>[group].flat().map(o=>({...o,phase})));
   rows.push({id,type:'main',level,title,requires:rows.at(-1)?.id||'ash',
    npcId:request.npcId,giverMapId:request.mapId,requestRegionId:request.mapId,
@@ -32,7 +33,6 @@ window.LeafWindhaven=(()=>{
  add(5,'강해지고 싶어요',v,[talk(v,'레온'),enter(train,'레온의 수련장')],t);
  add(5,'힘만으로는 부족하다',t,[goal(train,'stats','close','스탯창 열고 닫기')]);
  add(6,'무기를 다루는 법',t,[goal(train,'gear','compare','두 무기 비교'),goal(train,'gear','equip','더 강한 무기 착용')]);
- add(6,'싸움에도 기술이 필요하다',t,[goal(train,'rockKill','grass_slime','돌 던지기로 풀방울 처치')]);
  add(6,'흔들리지 않는 자세',t,[grass(train,25)]);
  add(7,'살아남는 자가 강한 자다',t,[goal(train,'pickup','flag','상단 발판 깃발 획득')]);
  add(7,'첫 번째 수련을 마치고',t,[goal(town,'return',town,'귀환 주문서로 바람결 마을 복귀')],v);
@@ -70,22 +70,30 @@ window.LeafWindhaven=(()=>{
   if(m?.room&&m.job)return 'mentor';
   return m?.storyId==='windvale'?town:m?.storyId;
  }
+ const atCursor=i=>rows[i>8?i-1:i];
+ function skipRetired(s){
+  if(s?.version===1&&s.index===8&&Array.isArray(s.history)&&s.history.length===8){
+   s.index=9;s.active=null;
+  }
+ }
  function state(){
-  const a=p.story;let s=a.journal?.windhaven;
+  const a=p.story,s=a.journal?.windhaven;
   if(!s)return a.history?.ash||a.items?.includes('검은 잎')
    ?{version:1,pace:2,index:0,items:{corrupted_leaf:1},history:[],active:null}:null;
-  if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>rows.length||
-     !Array.isArray(s.history)||s.history.length!==s.index||!s.items)return null;
-  const q=rows[s.index]&&contract(rows[s.index]);
+  if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>24||
+     !Array.isArray(s.history)||!s.items)return null;
+  // Older saves beyond this point have one extra real completion in history.
+  if(s.history.length!==s.index&&!(s.index>8&&s.history.length===s.index-1))return null;
+  const result=copy(s);skipRetired(result);
+  const row=atCursor(result.index),q=row&&contract(row),a1=result.active;
   // Old saves tracked viewing and spending separately. Preserve ready reports.
-  const counts=s.active?.counts;
+  const counts=result.active?.counts;
   if(q?.id==='windhaven:07'&&Array.isArray(counts)&&counts.length===2&&counts.every(n=>n===0||n===1)){
-   s={...s,active:{...s.active,counts:[Math.min(...counts)]}};
+   result.active.counts=[Math.min(...counts)];
   }
-  const a1=s.active;
   if(a1&&(!q||!Array.isArray(a1.counts)||a1.counts.length!==q.objectives.length||
     !a1.counts.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=q.objectives[i].total)||!Array.isArray(a1.seen)))return null;
-  return copy(s);
+  return result;
  }
  function view(q,s){
   const objectives=contract(q).objectives.map((o,i)=>({...o,count:s.active?.counts[i]||0}));
@@ -100,13 +108,13 @@ window.LeafWindhaven=(()=>{
   if(!owner())return null;
   const s=state();
   if(!s)return null;
-  const q=rows[s.index];
+  const q=atCursor(s.index);
   return {slot:activeCharacterSlot,current:q?view(q,s):null,history:s.history,
    items:Object.entries(names).map(([id,name])=>({id,name,count:s.items[id]||0,sellable:false,usable:false}))};
  }
  function change(slot,id,action,e={}){
   if(!owner()||slot!==activeCharacterSlot||!(p.hp>0)||!e)return false;
-  const s=state(),q=s&&rows[s.index],map=location();
+  const s=state(),q=s&&atCursor(s.index),map=location();
   if(!q||id!==q.id||!map)return false;
   const a=s.active,cur=view(q,s);
   if(action==='accept'){
@@ -138,16 +146,16 @@ window.LeafWindhaven=(()=>{
    }
    if(id==='windhaven:13')s.items.corrupted_mushroom_cap=1;
    if(id==='windhaven:20')s.items.corrupted_leaf_core=1;
-   s.history.push(id);s.index++;s.active=null;
+   s.history.push(id);s.index++;s.active=null;skipRetired(s);
   }else return false;
   const j=p.story.journal??={version:1,entries:{},pins:[],muted:[]};
   j.windhaven=s;window.LeafChapter?.changed(action,q,e);save();hud();return true;
  }
  function readCurrent(){
-  const s=state(),q=s&&rows[s.index];
+  const s=state(),q=s&&atCursor(s.index);
   return q?view(q,s):null;
  }
- return Object.freeze({readCurrent,balanced,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
+ return Object.freeze({readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
   accept:(slot,id,npcId)=>change(slot,id,'accept',{npcId}),
   record:(slot,id,event)=>change(slot,id,'record',event),
   report:(slot,id,npcId)=>change(slot,id,'report',{npcId})});

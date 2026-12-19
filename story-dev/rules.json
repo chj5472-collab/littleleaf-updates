@@ -386,7 +386,7 @@
   [
     "game.js",
     "const skillBudget=()=>Math.max(0,Math.min(10,p.level)-1);",
-    "const needsRock=()=>p.story?.status==='active'&&['stone','skill'].includes(p.story.id)&&!p.skills.rock;\nconst rockReserved=()=>needsRock()&&skillPoints()===1;\nconst skillBudget=()=>{\n const normal=Math.max(0,Math.min(10,p.level)-1);\n // Borrow only the missing first rank. The next level catches up with the usual budget.\n return Math.max(normal,(p.skills?.rock||needsRock())?Math.min(normal,p.skills.punch+p.skills.highJump)+1:0);\n};"
+    "const needsRock=()=>p.story?.status==='active'&&p.story.id==='stone'&&!p.skills.rock;\nconst rockReserved=()=>needsRock()&&skillPoints()===1;\nconst skillBudget=()=>{\n const normal=Math.max(0,Math.min(10,p.level)-1);\n // Borrow only the missing first rank. The next level catches up with the usual budget.\n return Math.max(normal,(p.skills?.rock||needsRock())?Math.min(normal,p.skills.punch+p.skills.highJump)+1:0);\n};"
   ],
   [
     "game.js",

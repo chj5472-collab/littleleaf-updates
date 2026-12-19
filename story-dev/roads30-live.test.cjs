@@ -74,7 +74,7 @@ function world(job){
   dist('events/windhaven-quests.js');dist('events/chapter.js');
   c.loadMap(0);c.p.job=null;c.p.x=350;c.selectedJob=job;c.menuOpen='mentor';
   Object.assign(c.p.story,{status:'active',history:{},journal:{version:1,entries:{},pins:[],muted:[],windhaven:{
-   version:1,pace:2,index:23,history:c.LeafWindhaven.list().slice(0,23).map(r=>r.id),items:{},active:{counts:[1,0],seen:[]}
+   version:1,pace:2,index:23,history:c.LeafWindhaven.list().slice(0,-1).map(r=>r.id),items:{},active:{counts:[1,0],seen:[]}
   }}});
  }
  return {c,s,f,sheet,native,pending};
