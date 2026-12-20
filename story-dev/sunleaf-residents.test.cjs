@@ -111,7 +111,12 @@ test('Sunleaf width, distinct fixed portals and return coordinates persist throu
  c.p.x=150;c.p.y=475;assert.equal(s.useLocalPortal(),false);
  c.p.y=574;c.p.story.id='farewell';assert.equal(s.localPortals()[0].to,'fire');
  assert.equal(s.useLocalPortal(),true);assert.equal(c.p.map,ids.fire);
- assert.equal(c.MAPS[ids.fire].width,2050);
+ assert.equal(c.p.x,2105);
+ for(const id of [ids.fire,ids.ruins]){
+  assert.equal(c.MAPS[id].width,c.MAPS[ids.village].width);
+  assert.equal(c.MAPS[id].spring.x,c.MAPS[ids.village].spring.x);
+  assert.equal(c.MAPS[id].spring.dry,true);
+ }
  const rules=JSON.parse(read('rules.json'));
  assert.ok(rules.some(r=>r[2].includes('Story.localPortals().length)return Story.useLocalPortal()')));
  assert.ok(rules.some(r=>r[2].includes('Story.localPortals().map(e=>e.x)')));

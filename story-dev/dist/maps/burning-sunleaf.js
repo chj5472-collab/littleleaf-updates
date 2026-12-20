@@ -5,37 +5,37 @@ const BurningSunleaf=(()=>{
  const {sin,cos,abs,max,min,round,floor,PI}=Math;
  const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)');
  const clip=n=>max(0,min(1,n)),phase=n=>n-floor(n);
- let textures,seconds=0,previous,sound,crash;
+ let plate,textures,seconds=0,previous,sound,crash;
  function images(){
   if(!textures)textures=['street','combustion'].map(name=>{
    const img=new Image();
-   img.src='assets/story/burning-village/'+name+'.webp';
+   img.src=name==='street'?'assets/story/burning-panorama.webp':'assets/story/burning-village/'+name+'.webp';
    return img;
   });
   return textures;
  }
  // x, base y, width, height. Keep the doorway and lane around Elina clear.
  const fires=[
-  [19,459,67,111],[64,495,66,82],[86,187,52,75],[162,80,76,63],
-  [139,330,104,99],[178,308,122,166],[211,251,86,99],[252,224,84,115],
-  [343,230,96,142],[375,266,119,199],[392,297,84,119],[372,419,55,86],
-  [192,482,47,52],[118,542,67,61],[547,433,48,36],[605,439,55,43],
-  [623,536,89,114],[648,542,87,66],
-  [731,184,82,121],[743,317,121,128],[793,299,125,166],[839,257,94,129],
-  [783,461,84,76],[1007,247,110,137],[1045,275,131,200],[1098,304,145,181],
-  [1117,330,88,113],[1134,538,77,86],[1170,538,90,63],
-  [1412,305,90,108],[1453,260,106,125],[1500,228,80,93],
-  [1600,218,104,151],[1646,272,142,193],[1684,312,136,191],[1751,338,137,149],
-  [1570,352,88,58],[1712,434,71,88],[1774,531,113,89],[1996,539,110,97]
+  [56,303,83,126],[157,185,99,86],[263,155,81,102],[378,215,111,123],
+  [437,268,85,109],[98,490,56,78],[23,540,54,59],
+  [466,91,113,89],[612,87,100,80],[734,161,91,85],
+  [755,310,92,105],[857,215,96,100],[974,166,70,84],[1094,250,96,133],
+  [1158,320,76,103],[816,492,53,62],[1097,498,62,84],
+  [1287,210,95,108],[1348,134,87,112],[1447,198,99,93],
+  [1612,183,97,113],[1711,230,88,99],[1776,294,72,126],
+  [1489,468,74,75],[1789,528,54,64],
+  [2381,282,83,92],[2461,215,102,121],[2609,189,90,110],
+  [2708,200,97,130],[2806,254,79,89],[2751,129,88,103],
+  [2430,493,46,67],[2740,506,68,83],[2885,528,52,48]
  ];
- const vents=[[163,301,99],[360,238,131],[617,415,41],[738,180,70],
-  [802,271,127],[1051,262,162],[1434,267,106],[1661,282,156],[1765,320,94],[1978,513,51]];
- const panes=[[192,452,82],[301,306,102],[320,458,68],[783,433,129],
-  [976,420,63],[1110,390,87],[1572,339,126],[1568,246,54],[1555,435,64]];
+ const vents=[[82,151,87],[367,212,94],[725,140,104],[864,210,91],[1078,171,97],
+  [1347,137,96],[1660,189,121],[2450,214,93],[2748,150,121],[2820,248,76]];
+ const panes=[[136,422,68],[279,246,76],[409,419,53],[953,246,76],
+  [838,463,68],[1088,464,78],[1483,462,92],[1579,259,72],[2560,246,68],[2721,449,74]];
  const debris=[[2,1235,176,74],[182,1235,160,80],[346,1235,184,42],[534,1235,104,59]];
  const drops=[
-  {kind:0,x:1060,y:286,size:121,angle:.52,drift:96,delay:.45},
-  {kind:1,x:1689,y:307,size:129,angle:.48,drift:-68,delay:.075}
+  {kind:0,x:1109,y:289,size:121,angle:.52,drift:96,delay:.45},
+  {kind:1,x:1740,y:297,size:129,angle:.48,drift:-68,delay:.075}
  ];
  function stopImpact(){
   if(crash){crash.stop();crash=null}
@@ -167,7 +167,14 @@ const BurningSunleaf=(()=>{
   if(!still)seconds+=dt*(quiet?.25:loud?1:.64);
   const t=still?0:seconds,end=view+width;
   g.save();g.imageSmoothingEnabled=false;
-  g.drawImage(textures[0],view,0,width,720,0,0,width,720);
+  // Match SunleafVillage's full painted frame and y=574 walking lane.
+  if(!plate){
+   plate=document.createElement('canvas');plate.width=3075;plate.height=720;
+   const base=plate.getContext('2d');
+   base.imageSmoothingEnabled=true;base.imageSmoothingQuality='high';
+   base.drawImage(textures[0],0,0,3075,815);
+  }
+  g.drawImage(plate,view,0,width,720,0,0,width,720);
   g.translate(-view,0);
   for(const [x,y,r] of vents)if(x+r+210>view&&x-r<end)plume(g,t,x,y,r);
   g.globalAlpha=1;

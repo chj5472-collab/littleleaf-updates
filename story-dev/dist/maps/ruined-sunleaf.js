@@ -1,15 +1,15 @@
 'use strict';
-// 'ruins' uses the same three street sections as SunleafVillage. StoryRaid
+// 'ruins' uses the same continuous street as SunleafVillage. StoryRaid
 // retains the wind channel, screen desaturation, airborne ash and chapter end.
 const RuinedSunleaf=(()=>{
  const {sin,cos,min,max,round,abs,PI,floor}=Math;
  const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)');
  const fraction=n=>n-floor(n);
- let textures,lastQuest,lastCount,pickup,reveal;
+ let plate,textures,lastQuest,lastCount,pickup,reveal;
  function images(){
   if(!textures)textures=['dawn','ashes'].map(name=>{
    const img=new Image();
-   img.src='assets/story/ruined-village/'+name+'.webp';
+   img.src=name==='dawn'?'assets/story/ruined-panorama.webp':'assets/story/ruined-village/'+name+'.webp';
    return img;
   });
   return textures;
@@ -17,22 +17,9 @@ const RuinedSunleaf=(()=>{
  function enter(){
   lastQuest=null;lastCount=0;pickup=null;reveal=null;
  }
- // Hinge and chains move together. A gust reaches the sign before the forge.
- function pretzel(g,t){
-  const gust=.5+.5*sin(t*1.21);
-  const a=(.11+.12*gust)*sin(3.7*t)+.045*sin(6.9*t);
-  const dx=-sin(a)*23,dy=(cos(a)-1)*23;
-  g.save();g.translate(448,399);g.rotate(a*.28);
-  g.lineWidth=2.5;g.strokeStyle='#20182e';
-  g.beginPath();g.moveTo(-11,3);g.lineTo(-11+dx,16+dy);
-  g.moveTo(10,0);g.lineTo(10+dx,10+dy);g.stroke();
-  g.drawImage(textures[1],0,196,60,55,dx-22,6+dy,51,55);
-  g.restore();
- }
- // Smouldering timber, the cold forge and its chimney. Coordinates are on
- // the collapsed plate, well below the roofs used by the fire map.
- const beds=[[130,523,51],[330,506,29],[643,503,28],[783,463,58],
-  [1018,444,26],[1128,539,37],[1381,530,24],[1738,515,49],[1862,532,21]];
+ // The ruined bakery retains its carved pretzel in the gable.
+ const beds=[[90,532,34],[440,536,31],[810,516,27],[1090,535,34],[1310,542,31],
+  [1482,519,53],[1630,518,34],[1820,529,39],[2420,534,29],[2752,530,36],[2980,546,19]];
  function coals(g,t,x,y,w){
   const t0=t+x,glow=.54+.19*sin(t0*2.1)+.17*sin(t0*5.17)+.1*sin(t0*8.7);
   const r=w*(.8+.4*glow);
@@ -65,18 +52,18 @@ const RuinedSunleaf=(()=>{
  }
  function dust(g,t,view,end){
   // Thin banks collect below the distant church, then sweep along the lane.
-  for(let i=0;i<15;i++){
-   const far=i<6,w=far?560:356;
+  for(let i=0;i<23;i++){
+   const far=i<9,w=far?560:356;
    const u=fraction(i*.609+t*(far?.023:.076));
-   const x=(i*(far?377:256)+u*(far?330:494))%2860-572;
+   const x=(i*(far?377:256)+u*(far?330:494))%3885-572;
    if(x+w<view||x>end)continue;
    const y=(far?349:504)+(i%3)*13+6*sin(t*.92+i);
    g.globalAlpha=(far?.25:.32)*sin(PI*u);
    g.drawImage(textures[1],256*(i%2),128,256,64,round(x),round(y),w,far?94:47);
   }
-  for(let i=0;i<36;i++){
+  for(let i=0;i<54;i++){
    const u=fraction(.73*i+t*(.152+i%5*.007));
-   const x=(i*233+u*307)%2360-305;
+   const x=(i*233+u*307)%3385-305;
    if(x<view||x>end)continue;
    const y=554+i%6*6-sin(u*PI)*(22+15*sin(12*i)+10*cos(i+u*10));
    g.globalAlpha=.76*sin(u*PI);
@@ -88,11 +75,17 @@ const RuinedSunleaf=(()=>{
   if(scene!=='ruins'||images().some(img=>!img.naturalWidth))return false;
   const t=reduce.matches?0:now,end=view+width;
   g.save();g.imageSmoothingEnabled=false;
-  g.drawImage(textures[0],view,0,width,720,0,0,width,720);
+  // Match SunleafVillage's full painted frame and y=574 walking lane.
+  if(!plate){
+   plate=document.createElement('canvas');plate.width=3075;plate.height=720;
+   const base=plate.getContext('2d');
+   base.imageSmoothingEnabled=true;base.imageSmoothingQuality='high';
+   base.drawImage(textures[0],0,0,3075,815);
+  }
+  g.drawImage(plate,view,0,width,720,0,0,width,720);
   g.translate(-view,0);
-  if(view<490&&end>407)pretzel(g,t);
   for(const [x,y,w] of beds)if(x+2*w>view&&x-w<end)coals(g,t,x,y,w);
-  if(view<1030&&end>652)smoke(g,t,739,195,92,225);
+  if(view<1590&&end>1250)smoke(g,t,1346,134,92,225);
   for(const [x,y,w] of beds)if(w>26&&x+w*4>view&&x-w<end)smoke(g,t,x,y,w,3.3*w);
   dust(g,t,view,end);
   g.restore();return true;
@@ -112,7 +105,7 @@ const RuinedSunleaf=(()=>{
    tone.connect(gain);gain.connect(out);tone.start(start);tone.stop(start+1.28);
   }
  }
- const sills=[[301,556,-.18],[446,551,.45],[907,551,.26],[1122,556,-.22],[1493,555,.21],[1680,547,.49]];
+ const sills=[[301,556,-.18],[446,551,.45],[907,551,.26],[1122,556,-.22],[1493,555,.21],[1680,547,.49],[2085,554,.26],[2450,548,-.3],[2752,551,.21]];
  function leaf(g,x,y,angle,w,h){
   g.save();g.translate(round(x),round(y));g.rotate(angle);
   g.drawImage(textures[1],70,196,96,62,-w/2,-h/2,w,h);g.restore();

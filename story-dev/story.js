@@ -51,8 +51,8 @@ const StoryCamera=(()=>{
 const Story=(()=>{
  const scenes=[
  ['home','엘리나의 집',0,1280],['village','햇살잎 마을',0,3075],['farm','베론의 농장',0,1810],
- ['hill','작은 언덕',0,1760],['flowers','별꽃이 피는 숲',0,1930],['fire','불타는 햇살잎 마을',1,2050],
- ['ruins','폐허가 된 마을',2,2050],['wind','바람이 머무는 숲',0,2320],['training','레온의 수련장',0,1710],
+ ['hill','작은 언덕',0,1760],['flowers','별꽃이 피는 숲',0,1930],['fire','불타는 햇살잎 마을',1,3075],
+ ['ruins','폐허가 된 마을',2,3075],['wind','바람이 머무는 숲',0,2320],['training','레온의 수련장',0,1710],
  ['mushroom','햇살 버섯숲',1,2370],['camp','모닥불 야영지',1,1380],['trial','환영의 수련장',2,1650],
  ['crystal','별빛 수정숲',2,1950],['cave','오염된 수정 동굴',2,1650]];
  const stages=[
@@ -145,7 +145,7 @@ const Story=(()=>{
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:terrainFor(storyId,width)});
   if(['village','fire','ruins'].includes(storyId))maps[ids[storyId]].spring={
-   id:'spring_sunleaf',x:storyId==='village'?2237:1306,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};
+   id:'spring_sunleaf',x:2237,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};
   if(sunleafLinks[storyId])maps[ids[storyId]].returnLinks=sunleafLinks[storyId].map(e=>e.to);
   if(['village','farm','hill'].includes(storyId))maps[ids[storyId]].music='sunleafMorning';
   if(storyId==='fire')maps[ids.fire].music='burningVillage';
@@ -294,7 +294,7 @@ const Story=(()=>{
   // The established alarm event changes the destination to the burning version
   // of the same village. The physical portal remains in the same place.
   if(scene==='flowers'&&current()?.id==='farewell')
-   return [{...links[0],to:'fire',arrival:1840,dir:-1}];
+   return [{...links[0],to:'fire',dir:-1}];
   return links;
  }
  function localGuide(){
