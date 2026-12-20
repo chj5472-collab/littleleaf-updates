@@ -11,7 +11,7 @@ body.ls-playing #game>*:not(#world),body.ls-playing #lab-badge{visibility:hidden
 .ls-shade,.ls-black{position:absolute;inset:0;pointer-events:none}
 .ls-shade{background:radial-gradient(ellipse,transparent 40%,#1116087a 100%);border-block:7vh solid #0a100d}
 .ls-black{z-index:2;background:#070e0c}
-.ls-leaf{position:absolute;color:#89c437;pointer-events:none}
+.ls-leaf{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#070e0c;pointer-events:none}
 #leaf-scene button{position:absolute;cursor:pointer;color:inherit;outline:none;font-family:inherit;background:none}
 #leaf-scene .ls-skip{top:1.4%;right:3%;font-size:.67em;border:0;color:#ffe599;z-index:3;padding:.55em}
 #leaf-scene .ls-caption{display:grid;place-items:center;gap:.28em;bottom:1%;left:0;width:100%;border:0;background:linear-gradient(90deg,transparent,#102218f5 20%,#102218f5 80%,transparent);padding:.62em 8%;font-size:1em;text-shadow:0 2px 3px #001605;word-break:keep-all}

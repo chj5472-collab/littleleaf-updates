@@ -356,7 +356,7 @@
   [
     "audio.js",
     " return {enableCutinAudio,start,play,",
-    " let storyMusic,storyFx;\n function storyBus(){if(ctx&&storyMusic)return {ac:ctx,music:storyMusic,fx:storyFx,out:effects}}\n return {storyBus,enableCutinAudio,start,play,"
+    " let storyMusic,storyFx;\n function storyBus(){if(ctx&&storyMusic)return {ac:ctx,music:storyMusic,fx:storyFx,out:effects}}\n return {storyBus,sceneVolume:()=>.42*prefs.master*prefs.music/100,enableCutinAudio,start,play,"
   ],
   [
     "audio.js",

@@ -55,7 +55,7 @@ function dialogueFixture(){
 }
 test('only a completed NPC greeting bypasses later dialogue and still invokes the original action',()=>{
  const c=dialogueFixture();
- let n=0;const act=()=>c.open({npc:'루미',id:'windhaven-dialogue',fieldLines:['반가워요']},'field',()=>n++);
+ let n=0;const act=()=>c.open({npc:'루미',id:'windhaven-dialogue',onceGreeting:true,fieldLines:['반가워요']},'field',()=>n++);
  act();assert(c.job);c.job=null;c.Story.paused=false;
  act();assert(c.job);c.job.finish();c.job=null;c.Story.paused=false;
  c.p=JSON.parse(JSON.stringify(c.p));act();assert.equal(c.job,null);assert.equal(n,2);

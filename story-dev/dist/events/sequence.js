@@ -5,13 +5,62 @@ const StoryEvents=(()=>{
  screen.id='leaf-scene';
  screen.setAttribute('aria-label','이야기 연출');
  screen.innerHTML=`<div class="ls-shade"></div><div class="ls-black"></div>
- <svg class="ls-leaf" viewBox="0 0 60 52" hidden><path fill="currentColor" stroke="#3c3617" stroke-width="2" d="M6 45Q11 15 27 15L25 8L34 11L51 3L49 18L56 16L50 27L53 30Q40 47 6 45Z"/><path d="M1 51L46 10M17 37L18 27M25 29L39 28M33 22L34 14" stroke="#e9d784" stroke-width="2" fill="none"/></svg>
+ <video class="ls-leaf" hidden playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
  <button class="ls-skip">건너뛰기　Esc</button>
  <button class="ls-caption" hidden><b></b><span></span><small>다음　Space ▾</small></button>`;
  document.body.append(screen);
  const find=s=>screen.querySelector('.ls-'+s),black=find('black'),leaf=find('leaf'),caption=find('caption'),world=document.getElementById('world');
  const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),ease=x=>x*x*(3-2*x);
  let run=null;
+ // The score and picture share a clock. Duck only the game buses, never player settings.
+ function ramp(param,now,target,seconds){
+  if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(now);
+  else{const value=param.value;param.cancelScheduledValues(now);param.setValueAtTime(value,now)}
+  param.linearRampToValueAtTime(target,now+seconds);
+ }
+ function playLeaf(cue){
+  if(document.hidden||cue.failed)return;
+  try{
+   const attempt=++cue.attempt;
+   leaf.play().catch(err=>{
+    if(run?.cue!==cue||attempt!==cue.attempt||document.hidden)return;
+    if(err.name==='NotAllowedError'&&!leaf.muted){
+     leaf.muted=true;playLeaf(cue);
+    }else cue.failed=true;
+   });
+  }catch{cue.failed=true}
+ }
+ function startLeaf(r){
+  const sound=typeof leafSound==='undefined'?null:leafSound;
+  const bus=sound?.storyBus?.();
+  const cue=r.cue={attempt:0,last:0,position:0,bus};
+  if(bus){
+   const now=bus.ac.currentTime;
+   cue.bed=bus.music.gain.value;cue.ambient=bus.fx.gain.value;
+   ramp(bus.music.gain,now,0,.16);ramp(bus.fx.gain,now,0,.16);
+  }
+  leaf.volume=clamp(sound?.sceneVolume?.()??0,0,1);
+  leaf.muted=leaf.volume===0;
+  leaf.hidden=false;
+  playLeaf(cue);
+ }
+ function releaseLeaf(r){
+  if(!r.film)return;
+  const cue=r.cue;
+  r.film=false;r.cue=null;
+  leaf.pause();leaf.hidden=true;leaf.removeAttribute('src');leaf.load();
+  if(cue?.bus){
+   const {ac,music,fx}=cue.bus;
+   ramp(music.gain,ac.currentTime,cue.bed,.65);
+   ramp(fx.gain,ac.currentTime,cue.ambient,.35);
+  }
+ }
+ document.addEventListener('visibilitychange',()=>{
+  const cue=run?.cue;
+  if(!cue||leaf.ended)return;
+  if(document.hidden){cue.attempt++;leaf.pause()}
+  else playLeaf(cue);
+ });
  function camera(at,y,scale){
   cam=clamp(at-W/2,0,Math.max(0,WORLD-W));
   Story.camera?.focus(y);
@@ -21,7 +70,7 @@ const StoryEvents=(()=>{
  function finish(reason){
   if(!run)return;
   const r=run;run=null;
-  cancelAnimationFrame(r.raf);Story.camera?.focus(null);
+  cancelAnimationFrame(r.raf);releaseLeaf(r);Story.camera?.focus(null);
   world.style.transform=r.transform;world.style.transformOrigin=r.origin;
   if(r.player===p&&p.map===r.map){
    if(r.preview||reason==='cancel')Object.assign(p,r.pose);
@@ -46,7 +95,8 @@ const StoryEvents=(()=>{
   if(s.art)r.art={id:s.art,ms:0};
   r.ms=0;r.fromX=p.x;r.fromFocus={...r.focus};r.fade=Number(black.style.opacity);
   caption.hidden=s.type!=='say';
-  leaf.toggleAttribute('hidden',s.type!=='leaf');
+  if(s.type==='leaf')startLeaf(r);
+  else if(r.cue)releaseLeaf(r);
   if(s.type==='say'){
    caption.querySelector('b').textContent=s.who==='player'?custom.name:s.who;
    caption.querySelector('span').textContent=s.line;
@@ -81,18 +131,19 @@ const StoryEvents=(()=>{
      if(s.follow){r.focus.x=p.x;camera(p.x,r.focus.y,r.focus.zoom)}
      if(t===1)p.vx=0;
      break;
-    case 'leaf':{
-     const rect=world.getBoundingClientRect(),ratio=Math.min(rect.width/W,rect.height/H);
-     const x=rect.left+rect.width/2+(s.x-cam-W/2+Math.sin(t*10)*36+u*24+Math.pow(t,7)*270)*ratio;
-     const y=rect.top+rect.height/2+((s.y??GROUND)+(Story.camera?.lift()??0)-H/2-285+275*Math.min(1,t*1.38)-Math.pow(t,6)*90)*ratio;
-     const darkness=clamp((t-.52)*5,0,1);
-     leaf.style.cssText='width:'+46*ratio+'px;left:'+x+'px;top:'+y+'px;transform:translate(-50%,-50%) rotate('+(t*320+Math.sin(t*11)*42)+'deg);filter:brightness('+(1-darkness*.90)+') drop-shadow(0 0 5px #c3e35a90);opacity:'+Math.min(1,t*9,(1-t)*6);
+    case 'leaf':
+     if(leaf.currentTime>r.cue.position){
+      r.cue.position=leaf.currentTime;r.cue.last=r.ms;
+     }
+     // The video clock drives the cut. A broken local decoder must not strand a save.
+     if(leaf.ended||leaf.error||r.cue.failed||r.ms-r.cue.last>2500||r.ms>s.ms+4000){
+      black.style.opacity=1;advance();
+     }
      break;
-    }
    }
    if(s.type==='say'){
     if(r.nextQueued&&r.ms>=s.minMs)advance();
-   }else if(t===1)advance();
+   }else if(s.type!=='leaf'&&t===1)advance();
   }
   if(run===r)r.raf=requestAnimationFrame(frame);
  }
@@ -115,6 +166,10 @@ const StoryEvents=(()=>{
    run={player:p,map:p.map,pose,preview,steps,index:-1,last:performance.now(),cam,
     transform:world.style.transform,origin:world.style.transformOrigin,focus:{x:cam+W/2,y:H/2-(Story.camera?.lift()??0),zoom:1},resolve};
    document.body.classList.add('ls-playing');
+   if(steps.some(s=>s.type==='leaf')){
+    run.film=true;
+    leaf.preload='auto';leaf.src='assets/story/yard/under-the-oak.mp4';
+   }
    black.style.opacity=0;screen.showModal();advance();
    if(run)run.raf=requestAnimationFrame(frame);
   })
@@ -126,8 +181,7 @@ const StoryEvents=(()=>{
    {type:'fade',opacity:0,ms:650},{type:'say',who:'player',line:'…방금, 내 손에 분명히 잎사귀가 있었는데.'},
    {type:'face',dir},{type:'say',who:'???',line:'얘야, 어디 있니? 아침밥 다 식겠다!'},
    {type:'focus',x:end,zoom:1.1,ms:600},{type:'walk',x:end,ms:940},
-   {type:'focus',x,zoom:1.48,ms:870},{type:'leaf',x,ms:2600},
-   {type:'fade',opacity:1,ms:500},
+   {type:'focus',x,zoom:1.48,ms:870},{type:'leaf',x,ms:10750},
    ...(x>=32&&x<=WORLD-32?[{type:'walk',x,ms:1},{type:'face',dir:p.dir}]:[]),
    {type:'focus',x:cam+W/2,y:H/2,zoom:1,ms:60},
    {type:'fade',opacity:0,ms:450}],{preview:true});

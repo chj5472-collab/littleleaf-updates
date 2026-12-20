@@ -1378,8 +1378,9 @@ const StoryPrologue=(()=>{
   if(!outside())return false;
   const a=p.story,{door,tree}=site;
   if(a.prologue!=='walk'||Story.paused||Math.abs(p.x-door.x)>=140||Math.abs(p.y-door.y)>20)return true;
-  StoryEvents.play([{type:'focus',x:tree.x,y:tree.y-115,zoom:1.3,ms:800},
-    {type:'leaf',x:tree.x,y:tree.y,ms:2250},{type:'fade',opacity:1,ms:450}]).then(result=>{
+  // Match the first frame at the hanging bough. The shot includes its own fade out.
+  StoryEvents.play([{type:'focus',x:tree.x+220,y:tree.y-246,zoom:1.45,ms:1000},
+    {type:'leaf',x:tree.x,y:tree.y,ms:10750}]).then(result=>{
    if((result==='complete'||result==='skip')&&p.story===a&&outside()){
     a.prologue='inside';loadMap(Story.ids.home);hud();
    }
