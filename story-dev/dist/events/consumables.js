@@ -128,7 +128,7 @@ window.LeafConsumables=(()=>{
    const links=Array.isArray(map.returnLinks)?map.returnLinks.slice():[];
    if(window.LeafChapter?.travel?.()){
     for(const e of map.fieldLinks||[])if(LeafChapter.open(e))links.push(e.to);
-   }else if(i===0&&Story.here())links.push(Story.exit());
+   }else if(i===0&&Story.here()&&!links.length)links.push(Story.exit());
    for(const key of links){
     const to=typeof key==='string'?(['windvale','windhaven'].includes(key)?Story.ids.windhaven??Story.ids.windvale:Story.ids[key]):key,next=MAPS[to];
     if(!valid(to)||seen.has(to)||!next?.storyId||next.closed||next.returnBlocked)continue;

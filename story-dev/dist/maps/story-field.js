@@ -56,7 +56,7 @@ const StoryField=(()=>{
  function shopFor(scene,ground){
   const target=scene==='village'?'duncan':scene==='camp'?'camp':null;
   if(!target)return null;
-  return Object.freeze({scene,target,x:922,y:ground,rangeX:80,rangeY:20,
+  return Object.freeze({scene,target,x:scene==='village'?1682:922,y:ground,rangeX:80,rangeY:20,
    name:target==='duncan'?'던컨의 대장간':'야영지 상점'});
  }
  function shopAt(shop,x,y){

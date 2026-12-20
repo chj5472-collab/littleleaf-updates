@@ -87,7 +87,7 @@ const Windhaven=(()=>{
   sample.start??=performance.now()*.001;
   const dt=age();
   if(dt>=LifeSpringArt.registrationSeconds){sample=null;return false}
-  const point=data.springs[current().spring.id];
+  const point={...data.springs[current().spring.id],x:current().spring.x,y:current().spring.y};
   g.save();g.translate(-view,0);
   LifeSpringArt.paint(g,point,'activate',performance.now()*.001,dt,art.spring,view,width,reduced.matches);
   g.restore();return true;

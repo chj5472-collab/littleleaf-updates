@@ -694,13 +694,13 @@ const WindhavenField=(()=>{
   function update(playerX,enabled=true){
    const q=current();if(!q)return null;
    const s=style(q.id);
-   audio?.update(s,playerX-s.x,q.state,serial,enabled);
+   audio?.update(s,playerX-(q.x??s.x),q.state,serial,enabled);
    return q;
   }
   // Camera-space canvas. On the Sunleaf street skip the old stream if this returns true.
   function spring(g,view,width=1280,still=false){
    const q=current();if(!q)return false;
-   const point=style(q.id),t=clock(),age=Math.max(0,t-since)*(scale[q.state]||1);
+   const base=style(q.id),point={...base,x:q.x??base.x,y:q.y??base.y},t=clock(),age=Math.max(0,t-since)*(scale[q.state]||1);
    g.save();g.translate(-view,0);
    const tail=!still&&t-registeredAt<LifeSpringArt.registrationSeconds&&['near','idle'].includes(q.state);
    const ok=LifeSpringArt.paint(g,point,tail?'activate':q.state,t,tail?t-registeredAt:age,art.spring,view,width,still);

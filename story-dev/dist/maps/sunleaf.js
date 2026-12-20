@@ -7,11 +7,13 @@ const SunleafVillage=(()=>{
  const phase=x=>x-Math.floor(x);
  const wind=t=>.72+.19*sin(1.27*t)+.12*sin(2.06*t+.4);
  const left=660/780,right=900/845;
- let assets,street,ember,puff;
+ let assets,street,expandedStreet,ember,puff;
+ const west=760,breakAt=1150,gap=265,total=3075;
  function images(){
   if(!assets){
    const art=new Image();
-   assets=[art];
+   const yard=ElinaYard.images();
+   assets=[art,yard[0],yard[1],yard[3]];
    art.onload=()=>{if(!street)prepare(art)};
    art.src='assets/story/village.webp';
   }
@@ -106,6 +108,43 @@ const SunleafVillage=(()=>{
    }
   }
   shape(cloud,'#fffdfa',[3,13,3,10,7,8,10,4,16,1,21,4,24,9,19,8,14,10,10,15,5,16]);
+ }
+ // Expand the walking lane without stretching the existing houses or changing
+ // the original painted ground height. Reuse the actual intro cottage art.
+ function expand(){
+  if(expandedStreet)return expandedStreet;
+  const [,valley,lawn,cottage]=images();
+  if(!street||![valley,lawn,cottage].every(a=>a.naturalWidth))return null;
+  const canvas=surface(total,720),g=canvas.getContext('2d');
+  g.imageSmoothingEnabled=true;
+  function park(x,w,offset){
+   // Crop the existing yard landscape and matching lane, rather than duplicate houses.
+   const v=Math.min(valley.naturalWidth,w/1.3);
+   g.drawImage(valley,Math.max(0,Math.min(valley.naturalWidth-v,offset)),0,v,valley.naturalHeight,x,0,w,574);
+   const l=Math.min(w,lawn.naturalWidth);
+   g.drawImage(lawn,Math.min(Math.max(0,offset),lawn.naturalWidth-l),0,l,lawn.naturalHeight,x,429,w,291);
+  }
+  park(0,west,80);
+  park(west+breakAt,gap,Math.floor(valley.naturalWidth*.58));
+  g.drawImage(street,0,0,breakAt,720,west,0,breakAt,720);
+  g.drawImage(street,breakAt,0,2050-breakAt,720,west+breakAt+gap,0,2050-breakAt,720);
+  // Keep the cottage's original aspect and put its door on the left-hand path.
+  g.drawImage(cottage,10,152,620,428);
+  // Soften the joins on the inserted park strips using a narrow fade of the
+  // neighbouring painted columns. No structure is scaled to fill the gap.
+  function blend(edge,source,dir){
+   const w=22,patch=surface(w,720),ctx=patch.getContext('2d');
+   ctx.drawImage(street,source,0,1,720,0,0,w,720);
+   ctx.globalCompositeOperation='destination-in';
+   const grad=ctx.createLinearGradient(0,0,w,0);
+   grad.addColorStop(dir>0?0:1,'#fff');grad.addColorStop(dir>0?1:0,'#fff0');
+   ctx.fillStyle=grad;ctx.fillRect(0,0,w,720);
+   g.drawImage(patch,dir>0?edge:edge-w,0);
+  }
+  blend(west,0,-1);
+  blend(west+breakAt,breakAt-1,1);
+  blend(west+breakAt+gap,breakAt,-1);
+  expandedStreet=canvas;return canvas;
  }
  function glow(g,x,y,r,opacity){
   g.save();g.globalCompositeOperation='screen';g.globalAlpha=opacity;
@@ -292,32 +331,45 @@ const SunleafVillage=(()=>{
    g.restore();return true;
   }
   if(!street)prepare(plate);
+  const expanded=expand();if(!expanded)return false;
   const end=view+width;
   g.save();g.imageSmoothingEnabled=false;
-  g.drawImage(street,view,0,width,720,0,0,width,720);
+  g.drawImage(expanded,view,0,width,720,0,0,width,720);
   g.translate(-view,4);
-  if(view<350){
+  // Each animated detail remains pinned to its original building.
+  g.save();g.translate(west,0);
+  const v1=view-west,e1=end-west;
+  if(v1<350&&e1>0){
    g.save();g.scale(left,1);
    plume(g,t+.7,223,177,68,67,.77);
    glow(g,351,435,39,.34+.11*sin(4*t));g.restore();
   }
   g.save();g.translate(-120,0);
-  if(view<879&&end>720){
+  if(v1<879&&e1>720){
    plume(g,t,855,173,92,69,.76);
    plume(g,t+2,891,173,73,73,.59);
   }
-  if(view<1090&&end>736)forge(g,t,near);
+  if(v1<1090&&e1>736)forge(g,t,near);
   g.restore();
-  if(end>1180){
+  g.restore();
+  g.save();g.translate(west+gap,0);
+  const v2=view-west-gap,e2=end-west-gap;
+  if(e2>1180&&v2<2050){
    g.save();g.translate(1150,0);g.scale(right,1);g.translate(-1270,0);
    glow(g,1315,404,30,.38+.14*sin(3*t+.9));
-   if(end>1200&&(typeof Windhaven==='undefined'||!window.LeafSprings?.snapshot()))fountain(g,t);
-   if(end>1270)pennants(g,t);
-   if(end>1528)glow(g,1658,433,35,.38+.12*sin(3.2*t));
-   if(end>1886)mill(g,t);
+   if(e2>1200&&(typeof Windhaven==='undefined'||!window.LeafSprings?.snapshot()))fountain(g,t);
+   if(e2>1270)pennants(g,t);
+   if(e2>1528)glow(g,1658,433,35,.38+.12*sin(3.2*t));
+   if(e2>1886)mill(g,t);
    g.restore();
   }
-  breeze(g,t,view,end);g.restore();
+  g.restore();
+  for(const [start,finish,offset] of [[0,breakAt,west],[breakAt,2050,west+gap]]){
+   if(end<=start+offset||view>=finish+offset)continue;
+   g.save();g.translate(offset,0);g.beginPath();g.rect(start,-4,finish-start,720);g.clip();
+   breeze(g,t,view-offset,end-offset);g.restore();
+  }
+  g.restore();
   return true;
  }
  function sign(g,x,playerX){

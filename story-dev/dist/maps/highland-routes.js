@@ -3,7 +3,7 @@
 // negative Y is above the starting camera, including on first-chapter saves.
 const HighlandRoutes=(()=>{
  const sizes=Object.freeze({
-  home:[1280,720],homeYard:[2172,720],village:[2050,720],
+  home:[1280,720],homeYard:[2172,720],village:[3075,720],
   farm:[1810,720],hill:[1760,720],flowers:[4500,2160],
   fire:[2050,720],ruins:[2050,720],wind:[4500,2160],
   training:[3000,1440],mushroom:[6000,2880],camp:[1800,720],

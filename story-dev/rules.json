@@ -326,12 +326,12 @@
   [
     "game.js",
     " const nearRight=Math.abs(p.x-(WORLD-150))<140;",
-    " if(StoryPrologue.enter())return true;\n if(typeof LeafChapter!=='undefined'&&LeafChapter.handlesPortal())return LeafChapter.portal();\n const nearRight=map.yard?map.yard.door.contains(p):(!Story.here()||Math.abs(p.y-GROUND)<20)&&Math.abs(p.x-StoryPrologue.doorX())<140;"
+    " if(StoryPrologue.enter())return true;\n if(Story.localPortals().length)return Story.useLocalPortal();\n if(typeof LeafChapter!=='undefined'&&LeafChapter.handlesPortal())return LeafChapter.portal();\n const nearRight=map.yard?map.yard.door.contains(p):(!Story.here()||Math.abs(p.y-GROUND)<20)&&Math.abs(p.x-StoryPrologue.doorX())<140;"
   ],
   [
     "game.js",
     "portals.push(WORLD-150);",
-    "portals.push(map.yard?.door.x??StoryPrologue.doorX());"
+    "portals.push(...(Story.localPortals().length?[]:[map.yard?.door.x??StoryPrologue.doorX()]));"
   ],
   [
     "game.js",
@@ -525,7 +525,7 @@
   ["game.js", " const npcX=map.leonX?map.leonX:Story.here()?Story.marker():map.capitalStage!=null?null:inAdvancementRoom()?WELCOME_MENTOR_X:map.room?MENTORS[map.job].x:(!isSafeMap()||p.map===KING_LOBBY?350:null);\n if(npcX!==null){\n  g.fillStyle='#ffda82';\n  g.fillRect(xPos(npcX)-2,yPos(GROUND)-6,4,4);\n }", " const npcX=map.leonX?map.leonX:Story.here()?null:map.capitalStage!=null?null:inAdvancementRoom()?WELCOME_MENTOR_X:map.room?MENTORS[map.job].x:(!isSafeMap()||p.map===KING_LOBBY?350:null);\n StoryActors.drawMinimap(g,xPos,yPos,npcX);"],
   ["index.html", "src=\"stats.js?v=qi-growth\"", "src=\"events/chapter-stats.js\""],
   ["game.js", "if(p.map===JOB_GATE&&Story.finished())return Story.ids.camp;", "if(p.map===JOB_GATE&&Story.finished())return p.story?.chapter?Story.ids.windhaven:Story.ids.camp;"],
-  ["game.js", " const portals=[];", " const portals=[];\n if(typeof LeafChapter!=='undefined'&&LeafChapter.travel()&&Story.here())for(const e of Windhaven.linksFrom(map.storyId))if(LeafChapter.open(e)&&e.x!==Story.portalX())portals.push(e.x);"],
+  ["game.js", " const portals=[];", " const portals=Story.here()?Story.localPortals().map(e=>e.x):[];\n if(typeof LeafChapter!=='undefined'&&LeafChapter.travel()&&Story.here())for(const e of Windhaven.linksFrom(map.storyId))if(LeafChapter.open(e)&&e.x!==Story.portalX())portals.push(e.x);"],
   ["game.js", "room: '철벽성 기사단 접견실'", "room: '비 갠 산성의 무기고'"],
   ["index.html", "<script src=\"maps/mentor-rooms.js\"></script>", "<script src=\"maps/mentor-rooms.js\"></script><script src=\"maps/bran-audio.js\"></script>"],
   ["audio.js", " const fieldTracks={", " const fieldTracks={\n  title:{file:'first-light.ogg'},\n  sunleafMorning:{file:'sunleaf-breeze.ogg'},\n  branArmoury:{file:'bran-armoury.ogg'},\n  mageStudy:{file:'sera-afterglow.ogg'},\n  rianLookout:{file:'rian-pinewatch.ogg'},\n  danTemple:{file:'dan-first-light.ogg'},"],

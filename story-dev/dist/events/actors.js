@@ -121,12 +121,13 @@ const StoryActors=(()=>{
   // Robin arrives from the village. Leon enters from the longer visible side.
   const side=cue==='alarm'||p.x-cam>=W/2?-1:1;
   const direction=depart?1:arrive?-side:-1;
-  const end=elinaExit?WORLD-6:depart?Math.min(WORLD+60,cam+W+64,state.actorFrom+640):arrive?clamp(p.x+side*112,64,WORLD-64):Math.max(4,cam-65);
+  const homeX=state.actorFrom??320,showDeparture=elinaExit&&(homeX<cam+80||homeX>cam+W-160);
+  const end=elinaExit?Math.min(Story.localPortals?.().find(e=>e.to==='flowers')?.x??WORLD-6,homeX+470):depart?Math.min(WORLD+60,cam+W+64,state.actorFrom+640):arrive?clamp(p.x+side*112,64,WORLD-64):Math.max(4,cam-65);
   const start=arrive?clamp(p.x+side*(sprint?710:442),4,WORLD-4):
       clamp(state.actorFrom??(p.x-95),58,WORLD-58);
   const speed=elinaExit?175:depart?270:sprint?465:175;
   const a=active={map:p.map,state,name,x:start,dir:cue==='home'?(Math.sign(p.x-start)||1):direction,speed:0,distance:0,alpha:arrive?0:1};
-  const steps=[{type:'face',dir:depart?1:arrive?side:(Math.sign(start-p.x)||-1)},{type:'wait',ms:sprint?90:210},
+  const steps=[...(showDeparture?[{type:'focus',x:Math.min(WORLD,homeX+235),y:GROUND-100,zoom:1,ms:520}]:[]),{type:'face',dir:depart?1:arrive?side:(Math.sign(start-p.x)||-1)},{type:'wait',ms:sprint?90:210},
    ...(cue==='home'?[
     {type:'wait',ms:520},
     {type:'face',dir:-1}
@@ -146,7 +147,7 @@ const StoryActors=(()=>{
     a.dir=direction;
     a.x=start+(end-start)*u;a.distance=Math.abs(a.x-start);a.speed=t<1?speed:0;
     a.alpha=elinaExit?clamp((end-a.x)/58,0,1):depart?Math.min(1,(1-t)*4):arrive?Math.min(1,t*6):Math.min(1,(1-t)*5);
-   }},{type:'wait',ms:cue==='rescue'?560:cue==='alarm'?140:100}];
+   }},{type:'wait',ms:cue==='rescue'?560:cue==='alarm'?140:100},...(showDeparture?[{type:'focus',x:p.x,y:GROUND-100,zoom:1,ms:520}]:[])];
   StoryEvents.play(steps).then(result=>{
    if(active!==a)return;
    active=null;

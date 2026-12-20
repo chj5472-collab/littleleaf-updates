@@ -50,7 +50,7 @@ const StoryCamera=(()=>{
 })();
 const Story=(()=>{
  const scenes=[
- ['home','엘리나의 집',0,1280],['village','햇살잎 마을',0,2050],['farm','베론의 농장',0,1810],
+ ['home','엘리나의 집',0,1280],['village','햇살잎 마을',0,3075],['farm','베론의 농장',0,1810],
  ['hill','작은 언덕',0,1760],['flowers','별꽃이 피는 숲',0,1930],['fire','불타는 햇살잎 마을',1,2050],
  ['ruins','폐허가 된 마을',2,2050],['wind','바람이 머무는 숲',0,2320],['training','레온의 수련장',0,1710],
  ['mushroom','햇살 버섯숲',1,2370],['camp','모닥불 야영지',1,1380],['trial','환영의 수련장',2,1650],
@@ -75,6 +75,13 @@ const Story=(()=>{
  ].map(([id,place,lv,title,npc,line,goal='',total=0])=>({id,place,lv,title,npc,line,goal,total}));
  // XP from ordinary kills is independent of the one-time report.
  const trainingXP={patrol:2,drill:4,hunt:4,watch:4,test:4};
+ // Stable, bidirectional opening-region links. Story goals select a guide, never a gate.
+ const sunleafLinks=Object.freeze({
+  village:Object.freeze([{to:'hill',x:650,arrival:220,dir:1},{to:'flowers',x:2035,arrival:220,dir:1},{to:'farm',x:2925,arrival:220,dir:1}]),
+  hill:Object.freeze([{to:'village',x:150,arrival:720,dir:1}]),
+  flowers:Object.freeze([{to:'village',x:150,arrival:2105,dir:1}]),
+  farm:Object.freeze([{to:'village',x:150,arrival:2855,dir:-1}])
+ });
  const ids={},get=()=>p.story,here=()=>!!MAPS[p.map]?.storyId,current=()=>stages.find(q=>q.id===get()?.id);
  const locations=()=>MAPS[p.map].storyId;
  const chapter=()=>window.LeafChapter?.on();
@@ -137,7 +144,8 @@ const Story=(()=>{
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:terrainFor(storyId,width)});
   if(['village','fire','ruins'].includes(storyId))maps[ids[storyId]].spring={
-   id:'spring_sunleaf',x:1306,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};
+   id:'spring_sunleaf',x:storyId==='village'?2331:1306,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};
+  if(sunleafLinks[storyId])maps[ids[storyId]].returnLinks=sunleafLinks[storyId].map(e=>e.to);
   if(['village','farm','hill'].includes(storyId))maps[ids[storyId]].music='sunleafMorning';
   if(storyId==='fire')maps[ids.fire].music='burningVillage';
   if(storyId==='ruins')maps[ids.ruins].music='villageAftermath';
@@ -162,10 +170,10 @@ const Story=(()=>{
  let npcX=null,showNpc=true;
  // Peaceful Sunleaf residents have fixed positions; Elina leaves for the flower grove after treatment.
  const sunleafResidents=Object.freeze([
-  Object.freeze({npcName:'베론',x:448}),
-  Object.freeze({npcName:'던컨',x:922,target:'duncan',role:'장비 상점',name:'던컨의 장비 상점'}),
-  Object.freeze({npcName:'미아',x:1548,target:'mia',role:'물약 상점',name:'미아의 물약 상점'}),
-  Object.freeze({npcName:'엘리나',x:1768})
+  Object.freeze({npcName:'베론',x:1208}),
+  Object.freeze({npcName:'던컨',x:1682,target:'duncan',role:'장비 상점',name:'던컨의 장비 상점'}),
+  Object.freeze({npcName:'미아',x:2573,target:'mia',role:'물약 상점',name:'미아의 물약 상점'}),
+  Object.freeze({npcName:'엘리나',x:320})
  ]);
  const sunleafAfterTreatment=Object.freeze(sunleafResidents.filter(r=>r.npcName!=='엘리나'));
  const treatmentStage=stages.findIndex(q=>q.id==='heal');
@@ -231,6 +239,7 @@ const Story=(()=>{
     a.levelGoal=true;a.count=Number(p.level>=10);
    }else if(a.status==='training')a.count=1;
   }
+  if(a.actorCue==='elinaExit'&&a.actorFrom===1768)a.actorFrom=320;
   a.leonVersion=1;
   if(a.place==='windvale'&&ids.windhaven!==undefined)a.place='windhaven';
   if(ids[get().place]!==undefined)p.map=ids[get().place];
@@ -272,7 +281,31 @@ const Story=(()=>{
   closeMenu();
   get().huntTrip=id;loadMap(ids[row.scene]);save();hud();
  }
+ function localPortals(){
+  const scene=MAPS[p.map]?.storyId,links=sunleafLinks[scene]||[];
+  // The established alarm event changes the destination to the burning version
+  // of the same village. The physical portal remains in the same place.
+  if(scene==='flowers'&&current()?.id==='farewell')
+   return [{...links[0],to:'fire',arrival:1840,dir:-1}];
+  return links;
+ }
+ function localGuide(){
+  const edges=localPortals(),goal=current()?.place;
+  if(!edges.length||!goal||match())return;
+  return edges.find(e=>e.to===goal)||edges.find(e=>e.to==='village'&&sunleafLinks.village.some(v=>v.to===goal));
+ }
+ function useLocalPortal(){
+  if(!started||Story.paused||menuOpen||window.leafLoading||StoryTrial.active()||StoryEvents.active()||StoryDialogue.active())return false;
+  if(Math.abs(p.y-GROUND)>20)return false;
+  const edge=localPortals().filter(e=>Math.abs(p.x-e.x)<140).sort((a,b)=>Math.abs(p.x-a.x)-Math.abs(p.x-b.x))[0];
+  if(!edge||ids[edge.to]==null)return false;
+  loadMap(ids[edge.to],edge.dir<0);
+  if(p.map!==ids[edge.to])return false;
+  Object.assign(p,{x:edge.arrival,y:GROUND,dir:edge.dir,vx:0,vy:0});
+  cam=cameraForPlayer();save();hud();return true;
+ }
  function portalX(){
+  if(localPortals().length)return localGuide()?.x??-1000;
   if(travel()&&here()){return LeafChapter.route()?.x??-1000}
   if(locations()==='windhaven'&&typeof Windhaven!=='undefined')return Windhaven.returnX(exit());
   const back=here()&&(get()?.huntTrip||get()?.returnToTown&&locations()==='training'||(locations()==='hill'&&current()?.id==='heal')||
@@ -282,6 +315,7 @@ const Story=(()=>{
  function forestEnd(){return get()?.id==='patrol'&&get().status==='done'}
  function exit(){
   if(MAPS[p.map]?.journey)return;
+  if(localPortals().length){const e=localGuide();return e?ids[e.to]:undefined}
   if(travel()){const e=LeafChapter.route();return e?Windhaven.indexOf(e.to):undefined}
   if(forestEnd()||get()?.raidEnd==='farewell')return;
   if(get()?.huntTrip)return ids.camp;
@@ -1079,7 +1113,8 @@ const Story=(()=>{
   if(a.huntTrip)return (trip()?'도감 사냥':'사냥 종료')+' · 왼쪽 포탈로 야영지 복귀';
   if(a.raidEnd==='farewell'&&locations()==='fire')return '잠시 후 이야기가 이어집니다.';
   if(a.status==='done'||!match()){
-   const dest=MAPS[exit()]?.name||'네 영웅의 전당';
+   const dest=MAPS[exit()]?.name||MAPS[destination()]?.name||'네 영웅의 전당';
+   if(localPortals().length)return dest+' 포탈에서 '+control('dropThrough');
    return dest+' · '+(MAPS[p.map]?.interior?'오른쪽 문':portalX()<WORLD/2?'왼쪽 포탈':'오른쪽 포탈')+'에서 '+control('dropThrough');
   }
   if(q.id==='rage'&&(a.status==='ready'||a.count>=q.total))return '';
@@ -1280,6 +1315,13 @@ const Story=(()=>{
    for(let k=0;k<5;k++)ellipse(ctx,x+9*Math.sin(k*1.257),cy-9*Math.cos(k*1.257),6,6,'#fffdf3');
    ellipse(ctx,x,cy,5,5,'#ffbf45')
   }else if(current().id!=='ash')ellipse(ctx,x,y-29+Math.sin(time*4)*4,12,14,'#ffcc5d');text(ctx,current().goal,x,y-61,17,'#fffce5')}
+  if(localPortals().length){
+   for(const e of localPortals()){
+    if(e.x<cam-160||e.x>cam+W+160)continue;
+    drawTravelPortal(e.x,MAPS[ids[e.to]].name,e.to==='village'?'마을로 돌아가기':'이동',140);
+   }
+   return;
+  }
   if(travel())return;
   const next=exit();
   if(next!=null&&!StoryPrologue.outside()){
@@ -1330,7 +1372,7 @@ const Story=(()=>{
   }
   loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {npcName,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {npcName,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,villageResidents,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
