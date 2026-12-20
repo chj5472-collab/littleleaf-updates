@@ -169,7 +169,7 @@ const Story=(()=>{
   if(typeof Highlands!=='undefined')Highlands.install(maps[ids[storyId]]);
  });
  let npcX=null,showNpc=true;
- // Peaceful Sunleaf residents have fixed positions; Elina leaves for the flower grove after treatment.
+ // Elina waits at home until Robin's report, then joins Mia for treatment.
  const sunleafResidents=Object.freeze([
   Object.freeze({npcName:'베론',x:1060}),
   Object.freeze({npcName:'던컨',x:1682,target:'duncan',role:'장비 상점',name:'던컨의 장비 상점'}),
@@ -183,14 +183,17 @@ const Story=(()=>{
   return stage<0?!!get()?.history?.grass:stage>farmEndStage;
  }
  const sunleafAfterTreatment=Object.freeze(sunleafResidents.filter(r=>r.npcName!=='엘리나'));
+ const elinaByMia=Object.freeze({npcName:'엘리나',x:sunleafResidents.find(r=>r.target==='mia').x+112});
+ const sunleafTreatment=Object.freeze([...sunleafAfterTreatment,elinaByMia]);
  const treatmentStage=stages.findIndex(q=>q.id==='heal');
  function villageResidents(){
   if(locations()!=='village')return [];
   // Use the active stage rather than the reward receipt: F8 can revisit treatment
   // after a prior completion, and reloading a later stage must not resurrect Elina.
   if(!veronInVillage())return sunleafDuringFarm;
-  const afterTreatment=stages.indexOf(current())>treatmentStage;
-  return afterTreatment?sunleafAfterTreatment:sunleafResidents;
+  const stage=stages.indexOf(current());
+  if(stage===treatmentStage)return sunleafTreatment;
+  return stage>treatmentStage?sunleafAfterTreatment:sunleafResidents;
  }
  function shopAt(x=p.x,y=p.y){
   if(locations()==='village'){
@@ -247,7 +250,7 @@ const Story=(()=>{
     a.levelGoal=true;a.count=Number(p.level>=10);
    }else if(a.status==='training')a.count=1;
   }
-  if(a.actorCue==='elinaExit'&&a.actorFrom===1768)a.actorFrom=320;
+  if(a.actorCue==='elinaExit')a.actorFrom=elinaByMia.x;
   a.leonVersion=1;
   if(a.place==='windvale'&&ids.windhaven!==undefined)a.place='windhaven';
   if(ids[get().place]!==undefined)p.map=ids[get().place];
@@ -347,7 +350,7 @@ const Story=(()=>{
   if((typeof StoryTrial!=='undefined'&&StoryTrial.active())||!showNpc||!match()||get().status==='done')return null;
   if(current().id==='rage')return null;
   if(npcX==null&&current().id==='ash')return 690;
-  if(locations()==='village'){const resident=sunleafResidents.find(v=>v.npcName===current().npc);if(resident)return resident.x}
+  if(locations()==='village'){const resident=villageResidents().find(v=>v.npcName===current().npc);if(resident)return resident.x}
   const shop=MAPS[p.map].shop;
   if(npcX==null&&soloLabel()&&current().id==='flower')return 1000;
   if(npcX==null&&Number.isFinite(get().actorX))return get().actorX;
@@ -562,7 +565,7 @@ const Story=(()=>{
    if(q.id==='farewell'||q.id==='ash')p.story.raidEnd=q.id;
    if(q.id==='flower'||q.id==='rage')p.story.actorCue=next.id;
    if(q.id==='alarm')Object.assign(p.story,{actorCue:'leave',actorFrom:from});
-   if(q.id==='heal')Object.assign(p.story,{actorCue:'elinaExit',actorFrom:sunleafResidents.find(r=>r.npcName==='엘리나').x});
+   if(q.id==='heal')Object.assign(p.story,{actorCue:'elinaExit',actorFrom:elinaByMia.x});
   }
   if(p.story.actorCue)Object.assign(p.story,{actorPlace:locations(),actorPlayerX:p.x});
   if(q.id==='ash'&&!force)window.LeafChapter?.restore();
@@ -1351,10 +1354,9 @@ const Story=(()=>{
     else Windhaven.lockedPortal(ctx,e);
    }
   }else if(place==='village'){
-   // Elina walks away from her fixed spot. Before the animation starts (e.g.
-   // after a save reload or while landing), keep her at that same position.
+   // Keep Elina beside Mia while waiting for the walk to start, including on reload.
    if(get()?.actorCue==='elinaExit'&&!StoryActors.draw()){
-    const x=sunleafResidents.find(r=>r.npcName==='엘리나').x;
+    const x=elinaByMia.x;
     StoryActors.sprite('엘리나',x,1);
     if(x>=StoryCamera.left()-100&&x<=StoryCamera.left()+W+100)npcName(ctx,'엘리나',x,GROUND-146);
    }

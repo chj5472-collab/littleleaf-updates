@@ -8,12 +8,13 @@ function game(){
  vm.runInNewContext(read('dist/events/consumables.js'),c);
  return c;
 }
-test('fixed residents stay in place; Elina leaves after treatment regardless of receipts',()=>{
- const c=game(),s=c.Story,expected='베론:1060,던컨:1682,미아:2573,엘리나:320';
+test('Elina moves from home to Mia for treatment and leaves regardless of receipts',()=>{
+ const c=game(),s=c.Story,shops='던컨:1682,미아:2573',residents='베론:1060,'+shops;
  for(const [id,x] of [['meal',320],['heal',2573],['miaMana',2573],['knife',1682],['veronTrade',1682],['flower',null]]){
   for(const history of [{},{heal:{xp:1,coins:1}}]){
    c.p.story={id,status:'ready',history};
-   assert.equal(s.villageResidents().map(r=>r.npcName+':'+r.x).join(','),id==='meal'?expected.replace('베론:1060,',''):id==='heal'?expected:expected.replace(',엘리나:320',''));
+   const expected=id==='meal'?shops+',엘리나:320':id==='heal'?residents+',엘리나:2685':residents;
+   assert.equal(s.villageResidents().map(r=>r.npcName+':'+r.x).join(','),expected);
    assert.equal(s.marker(),x);
    assert.equal(s.shopAt(1060,574),null);assert.equal(s.shopAt(1682,574).target,'duncan');
    assert.equal(s.shopAt(2573,574).target,'mia');assert.equal(s.shopAt(2573,490),null);
@@ -61,6 +62,27 @@ test('consumable UI is registered after consumable API and gear live host',()=>{
  assert.ok(rules.some(r=>r[1]==='<script src="events/quest-log.js"></script>'&&r[2].includes('events/consumables.js')));
 });
 
+test('reporting to Robin and returning from the hill puts Elina beside Mia until the report',()=>{
+ const c=game(),s=c.Story;
+ c.xpToNextLevel=()=>100;c.gainXP=()=>{};c.StoryRewards={show(){}};
+ c.StoryLedger={resume(){}};c.StoryPrologue={arrive(){}};
+ c.loadMap=i=>{c.p.map=i;c.WORLD=c.MAPS[i].width;s.arrive()};
+ c.cam=0;c.cameraForPlayer=()=>Math.max(0,c.p.x-640);
+ c.p.story={id:'stone',status:'active',count:5,items:[],history:{}};
+ assert.equal(s.villageResidents().find(r=>r.npcName==='엘리나').x,320);
+ c.p.map=s.ids.hill;s.complete();
+ assert.equal(c.p.story.id,'heal');assert.equal(s.villageResidents().length,0);
+ c.p.x=s.localPortals().find(e=>e.to==='village').x;
+ assert.ok(s.useLocalPortal());assert.equal(c.p.map,s.ids.village);
+ for(const state of ['offer','active','report']){
+  if(state==='active')s.accept();
+  if(state==='report')s.healed();
+  c.p.story=JSON.parse(JSON.stringify(c.p.story));s.restore();
+  assert.deepEqual([...s.villageResidents()].filter(r=>r.npcName==='엘리나').map(r=>r.x),[2685]);
+  assert.equal(s.marker(),2573);assert.equal(s.npcQuestState(2573),state);assert.equal(s.npcQuestState(2685),null);
+ }
+});
+
 test('Elina remains until the heal report finishes, then waits in the flower grove',()=>{
  const c=game(),s=c.Story,hasElina=()=>s.villageResidents().some(r=>r.npcName==='엘리나');
  c.xpToNextLevel=()=>100;c.gainXP=()=>{};c.bindings={talk:'Space'};c.keyName=k=>k;
@@ -70,7 +92,7 @@ test('Elina remains until the heal report finishes, then waits in the flower gro
  s.converse();assert.equal(hasElina(),true);
  // Closing/cancelling without the completion callback leaves the resident intact.
  s.converse();assert.equal(hasElina(),true);c.finish();
- assert.equal(c.p.story.id,'miaMana');assert.equal(hasElina(),false);assert.equal(cue,'elinaExit');assert.equal(c.p.story.actorFrom,320);
+ assert.equal(c.p.story.id,'miaMana');assert.equal(hasElina(),false);assert.equal(cue,'elinaExit');assert.equal(c.p.story.actorFrom,2685);
  // Reloading or jumping back observes the selected story stage, not payout receipts.
  c.p.story=JSON.parse(JSON.stringify(c.p.story));assert.equal(hasElina(),false);
  c.p.story.id='flower';c.p.story.status='ready';c.p.map=s.ids.flowers;
@@ -78,6 +100,33 @@ test('Elina remains until the heal report finishes, then waits in the flower gro
  c.p.map=s.ids.village;assert.equal(hasElina(),false);
  c.p.story.id='heal';assert.equal(hasElina(),true);
  assert.match(read('dist/dialogue/dialogue.js'),/미아한테 물약 쓰는 법을 마저 배우고 대장간에 들르렴\."[,\s]+"~나는 별꽃을 좀 따러 숲에 먼저 가 볼까 한다/);
+});
+
+test('a saved treatment exit resumes at Mia, walks right and fades before the farm portal',async()=>{
+ const c=game(),s=c.Story,frames=[];
+ let steps;
+ c.cam=1795;c.W=1280;c.p.x=2573;c.action=null;c.ellipse=()=>{};
+ c.ctx={globalAlpha:1,save(){},restore(){this.globalAlpha=1}};
+ c.StoryMotionArt={prepareActor(){},actor(g,name,x,y,dir){frames.push({name,x,dir,alpha:g.globalAlpha});return true}};
+ c.StoryEvents.play=list=>{steps=list;return Promise.resolve('complete')};
+ const actors=c.StoryActors=vm.runInNewContext(read('dist/events/actors.js')+';StoryActors',c);
+ for(const actorFrom of [320,1768,2685]){
+  c.p.story={id:'miaMana',status:'ready',place:'village',actorCue:'elinaExit',actorFrom};
+  s.restore();actors.tick();
+  const move=steps.find(step=>step.type==='actor');
+  const frame=t=>{
+   actors.beginFrame();move.update(t);assert.ok(actors.draw());
+   const f=frames.at(-1);
+   assert.deepEqual([...actors.minimapPoints()],[f.x]);
+   return f;
+  };
+  assert.deepEqual(frame(0),{name:'엘리나',x:2685,dir:1,alpha:1});
+  const mid=frame(.5),last=frame(.9);
+  assert.ok(mid.x>2685&&mid.alpha===1&&last.x>mid.x&&last.alpha>0&&last.alpha<1);
+  assert.ok(last.x<s.localPortals().find(e=>e.to==='farm').x);
+  move.update(1);await Promise.resolve();
+  assert.equal(actors.draw(),false);assert.equal(c.p.story.actorCue,undefined);
+ }
 });
 
 test('Sunleaf width, distinct fixed portals and return coordinates persist through every opening quest',()=>{
@@ -122,7 +171,7 @@ test('Sunleaf width, distinct fixed portals and return coordinates persist throu
  assert.ok(rules.some(r=>r[2].includes('Story.localPortals().map(e=>e.x)')));
 });
 test('Sunleaf shop, spring, and portal layout matches west-to-east order',()=>{
- const c=game(),s=c.Story;c.p.story={id:'heal',status:'ready'};
+ const c=game(),s=c.Story;c.p.story={id:'stone',status:'ready'};
  assert.deepEqual([...s.villageResidents().map(r=>r.x)].sort((a,b)=>a-b),[320,1060,1682,2573]);
  assert.deepEqual([...s.localPortals()].map(e=>e.x),[650,2035,2925]);
  const all=[320,650,1060,1682,2035,c.MAPS[s.ids.village].spring.x,2573,2925];
