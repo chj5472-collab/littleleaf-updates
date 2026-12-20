@@ -48,6 +48,8 @@
     "</html>",
     "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><link rel=\"stylesheet\" href=\"events/story.css\"><script src=\"events/sequence.js\"></script><script src=\"events/tutorial.js\"></script><script src=\"events/raid.js\"></script><script src=\"events/actors.js\"></script><script src=\"events/trial.js\"></script><script src=\"events/lessons.js\"></script><script src=\"lab.js\"></script></html>"
   ],
+  ["title-screen.js", "  started = false;\n  window.startLeafLoading(game, () => {", "  started = false;\n  window.clearLeafFieldGuides?.();\n  window.startLeafLoading(game, () => {"],
+  ["title-screen.js", " function showSlot() {", " function showSlot() {\n  window.clearLeafFieldGuides?.();"],
   [
     "title-screen.js",
     "     nameInput.value = '';",

@@ -204,7 +204,7 @@ const StoryTutorial=(()=>{
   if(panel.style.top!==top)panel.style.top=top;
   if(panel.hidden)panel.hidden=false;
  }
- return {frame,direct,toggle,enabled:()=>enabled,hide:()=>{hidePointer();customGuide=null;panel.hidden=true;last=''}};
+ return {frame,direct,toggle,enabled:()=>enabled,hide:()=>{hidePointer();customGuide=null;panel.hidden=true;last='';cardOwner=cardKind=null;deadline=0;panel.style.top=''}};
 })();
 window.leafGuideReady=true;
 
@@ -232,8 +232,14 @@ const StoryRewards=(()=>{
   leafSound.play('questDone');
   timer=setTimeout(()=>note.hidden=true,2100);
  }
- return {show};
+ return {show,hide(){clearTimeout(timer);note.hidden=true}};
 })();
+
+// Gameplay frames stop on slot selection. Retire body-level prompts synchronously.
+window.clearLeafFieldGuides=()=>{
+ StoryTutorial.hide();
+ StoryRewards.hide();
+};
 
 // Receipts are independent of quest prompts, the drop animation and its clock.
 window.LeafHuntLog=(()=>{
