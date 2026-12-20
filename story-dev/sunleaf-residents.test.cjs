@@ -8,18 +8,18 @@ function game(){
  vm.runInNewContext(read('dist/events/consumables.js'),c);
  return c;
 }
-test('four residents and shop counters stay fixed across quests, regardless of receipts',()=>{
+test('fixed residents stay in place; Elina leaves after treatment regardless of receipts',()=>{
  const c=game(),s=c.Story,expected='베론:448,던컨:922,미아:1548,엘리나:1768';
- for(const [id,x] of [['meal',1768],['heal',1548],['knife',922],['flower',null]]){
+ for(const [id,x] of [['meal',1768],['heal',1548],['knife',922],['veronTrade',922],['flower',null]]){
   for(const history of [{},{heal:{xp:1,coins:1}}]){
    c.p.story={id,status:'ready',history};
-   assert.equal(s.villageResidents().map(r=>r.npcName+':'+r.x).join(','),expected);
+   assert.equal(s.villageResidents().map(r=>r.npcName+':'+r.x).join(','),['meal','heal'].includes(id)?expected:expected.replace(',엘리나:1768',''));
    assert.equal(s.marker(),x);
    assert.equal(s.shopAt(448,574),null);assert.equal(s.shopAt(922,574).target,'duncan');
    assert.equal(s.shopAt(1548,574).target,'mia');assert.equal(s.shopAt(1548,490),null);
   }
  }
- c.p.story={id:'knife',status:'ready',tradeLesson:true};
+ c.p.story={id:'veronTrade',status:'active',count:0};
  assert.equal(s.shopAt(922-134,574).target,'duncan');
  c.p.map=s.ids.fire;assert.equal(s.villageResidents().length,0);assert.equal(s.shopAt(1548,574),null);
  c.p.map=s.ids.ruins;assert.equal(s.villageResidents().length,0);
@@ -42,8 +42,8 @@ test('actual shop availability preserves quest dialogue priority and redirects t
  c.LeafSupplyUI={};vm.runInNewContext(code.slice(begin,end)+'\nwindow.available=available;window.supplyOnly=supplyOnly;',c);
  c.p.story={id:'heal',status:'ready'};c.p.x=1548;assert.equal(c.available(),null);
  c.p.x=922;assert.equal(c.available().target,'duncan');
- c.p.story={id:'knife',status:'ready',tradeLesson:true};c.p.x=922;assert.equal(c.available().target,'duncan');
- delete c.p.story.tradeLesson;assert.equal(c.available(),null);
+ c.p.story={id:'veronTrade',status:'active',count:0};c.p.x=922;assert.equal(c.available().target,'duncan');
+ c.p.story.count=2;assert.equal(c.available(),null);
  c.p.x=1548;assert.equal(c.available().target,'mia');assert.equal(c.supplyOnly('mia'),true);
  c.p.x=448;assert.equal(c.available(),null);
 });
@@ -54,4 +54,22 @@ test('consumable UI is registered after consumable API and gear live host',()=>{
  assert.ok(supply[2].indexOf('gear/live.js')<supply[2].indexOf('gear/supplies.js'));
  // API is placed immediately after story.js in the game boot, before gear/live.js.
  assert.ok(rules.some(r=>r[1]==='<script src="events/quest-log.js"></script>'&&r[2].includes('events/consumables.js')));
+});
+
+test('Elina remains until the heal report finishes, then waits in the flower grove',()=>{
+ const c=game(),s=c.Story,hasElina=()=>s.villageResidents().some(r=>r.npcName==='엘리나');
+ c.xpToNextLevel=()=>100;c.gainXP=()=>{};c.bindings={talk:'Space'};c.keyName=k=>k;
+ c.p.story={id:'heal',status:'active',count:1,items:[],history:{}};
+ c.StoryDialogue.open=(q,mode,finish)=>{assert.equal(q.id,'heal');assert.equal(mode,'report');c.finish=finish};
+ s.converse();assert.equal(hasElina(),true);
+ // Closing/cancelling without the completion callback leaves the resident intact.
+ s.converse();assert.equal(hasElina(),true);c.finish();
+ assert.equal(c.p.story.id,'knife');assert.equal(hasElina(),false);
+ // Reloading or jumping back observes the selected story stage, not payout receipts.
+ c.p.story=JSON.parse(JSON.stringify(c.p.story));assert.equal(hasElina(),false);
+ c.p.story.id='flower';c.p.story.status='ready';c.p.map=s.ids.flowers;
+ assert.ok(Number.isFinite(s.marker()));assert.equal(s.current().npc,'엘리나');
+ c.p.map=s.ids.village;assert.equal(hasElina(),false);
+ c.p.story.id='heal';assert.equal(hasElina(),true);
+ assert.match(read('dist/dialogue/dialogue.js'),/던컨 아저씨가 대장간에서 널 기다리고 계신단다\."[,\s]+"~나는 별꽃을 좀 따러 숲에 먼저 가 볼까 한다/);
 });

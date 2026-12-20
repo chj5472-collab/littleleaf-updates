@@ -160,14 +160,22 @@ const Story=(()=>{
   if(typeof Highlands!=='undefined')Highlands.install(maps[ids[storyId]]);
  });
  let npcX=null,showNpc=true;
- // Peaceful Sunleaf residents never depend on the current quest or receipts.
+ // Peaceful Sunleaf residents have fixed positions; Elina leaves for the flower grove after treatment.
  const sunleafResidents=Object.freeze([
   Object.freeze({npcName:'베론',x:448}),
   Object.freeze({npcName:'던컨',x:922,target:'duncan',role:'장비 상점',name:'던컨의 장비 상점'}),
   Object.freeze({npcName:'미아',x:1548,target:'mia',role:'물약 상점',name:'미아의 물약 상점'}),
   Object.freeze({npcName:'엘리나',x:1768})
  ]);
- function villageResidents(){return locations()==='village'?sunleafResidents:[]}
+ const sunleafAfterTreatment=Object.freeze(sunleafResidents.filter(r=>r.npcName!=='엘리나'));
+ const treatmentStage=stages.findIndex(q=>q.id==='heal');
+ function villageResidents(){
+  if(locations()!=='village')return [];
+  // Use the active stage rather than the reward receipt: F8 can revisit treatment
+  // after a prior completion, and reloading a later stage must not resurrect Elina.
+  const afterTreatment=stages.indexOf(current())>treatmentStage;
+  return afterTreatment?sunleafAfterTreatment:sunleafResidents;
+ }
  function shopAt(x=p.x,y=p.y){
   if(locations()==='village'){
    if(Math.abs(y-GROUND)>20)return null;
