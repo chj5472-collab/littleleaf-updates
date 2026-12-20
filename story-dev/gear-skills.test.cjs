@@ -368,3 +368,27 @@ test('Veron pickup uses the shared hand over the first drop until a manual picku
  assert.equal(pointer.style.left,'260px');assert(!pointer.hidden);
  tutorial.toggle();assert(pointer.hidden);
 });
+
+test('trade hand follows moving windows, yields to confirmations and stops after equipping',()=>{
+ const {c,p,$,body}=setup();
+ p.story={id:'veronTrade',status:'active',count:0};
+ const pants=new N('button'),drop=new N('section'),sell=new N('button','lm-checkout');
+ body.append(pants,drop,sell);
+ let modal=false,step={node:pants,label:'바지를 끌어다 놓으세요',destination:drop};
+ Object.assign(c,{Story:{paused:false},innerWidth:1280,innerHeight:720,LeafGearUI:{tradeGuide:()=>step}});
+ Object.assign(c.document,{body,querySelector:()=>modal?{}:null});
+ const tick=c.LeafTradeGuide.tick;
+ drop.getBoundingClientRect=()=>({left:20,top:120,width:200,height:400});
+ tick();
+ const overlay=$('trade-guide'),hand=overlay.lastChild;
+ assert(hand.classList.contains('lt-drag'));assert.equal(hand.style['--to-x'],'-202px');
+ assert.equal(overlay.firstChild.textContent,step.label);
+ pants.getBoundingClientRect=()=>({left:500,top:180,bottom:224,width:44,height:44});
+ tick();assert.equal(hand.style.left,'506px');
+ step={node:sell,label:'판매'};tick();
+ assert(!hand.classList.contains('lt-drag'));assert(hand.classList.contains('rg-up'));
+ assert(!pants.classList.contains('lt-point'));assert(sell.classList.contains('lt-point'));
+ modal=true;tick();assert(overlay.hidden);
+ modal=false;tick();assert(!overlay.hidden);
+ p.story.count=4;tick();assert(overlay.hidden);assert(!sell.classList.contains('lt-point'));
+});

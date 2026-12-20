@@ -202,3 +202,17 @@
 #pickup-guide:not([hidden]){inset:auto;width:0;height:0;z-index:900}
 #pickup-guide svg{left:-16px;top:-54px}
 #pickup-guide span{bottom:56px;width:max-content;transform:translateX(-50%)}
+
+.lt-point{outline:3px solid #ffca38!important;outline-offset:1px;box-shadow:0 0 10px #ffd45b!important}
+#trade-guide svg.lt-drag{animation:lt-drag 2.35s ease-in-out infinite}
+@keyframes lt-drag{
+ 0%,22%{translate:0 0;opacity:1}
+ 70%,82%{translate:var(--to-x) var(--to-y);opacity:1}
+ 90%{translate:var(--to-x) var(--to-y);opacity:0}
+ 94%{translate:0 0;opacity:0}
+}
+.lm-choice.lt-confirm{position:relative;padding-top:52px}
+#hat-confirm-guide:not([hidden]){position:absolute;inset:0 auto auto 25%;width:0;height:0}
+#hat-confirm-guide span{display:none}
+#hat-confirm-guide svg{top:-3px;left:-16px}
+@media(prefers-reduced-motion:reduce){#trade-guide svg.lt-drag{animation:none}}

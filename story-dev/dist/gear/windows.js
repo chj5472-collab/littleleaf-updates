@@ -107,6 +107,7 @@ window.LeafWindows=(()=>{
  function tick(){
   // A drop ends on window, after the panel's bubbling handler releases menuOpen.
   // Refresh the keyboard in the skill frame once the native assignment is saved.
+  window.LeafTradeGuide?.tick();
   if(window.LeafRockGuide?.tick()&&has('skills'))scope('skills',refreshMenus);
   if(!stack.size)return;
   release();

@@ -481,6 +481,7 @@ window.LeafGearUI=(()=>{
      if(data&&marks.length)data.meta+=' · '+marks.join(' · ');
      return data;
     },()=>{if(active())managed.choose(row)});
+    if(hat&&uid===hat)cell.classList.add('lt-hat');
     const badges=managed.decorate(cell,row);
     if(!worn&&use)markUpgrade(cell,info.gear(p,record.slot,i,uid).changes.map(c=>c.trend==='up'?'gain':'loss'));
     if(badges)cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · '+badges);
@@ -879,7 +880,23 @@ window.LeafGearUI=(()=>{
   const title=(keyName(bindings.talk)||'대화')+'　'+s.name+(s.target==='windhaven_smith'?' · 장비 강화 / 옵션':'');
   if(prompt.textContent!==title)prompt.textContent=title;
  }
- return Object.freeze({near,trackBag,openShop,rewardItem(id){
+ function tradeGuide(){
+  const a=p?.story;
+  if(a?.id!=='veronTrade'||a.status!=='active'||a.count>=4)return;
+  if(store){
+   if(!same(store)||store.target!=='duncan'||!dialog.open||store.forge||
+      body.querySelector('.lm-quantity')||Story.shopAt()?.target!=='duncan')return;
+   if(a.count===3)return {node:exit,label:'상점을 닫고 모자를 장착해 보세요'};
+   return store.tradeStep;
+  }
+  if(a.count!==3||!a.hatUid)return;
+  if(!(window.LeafWindows?.has?.('inventory')??(menuOpen==='inventory')))
+   return {node:document.getElementById('openInventory'),label:'인벤토리를 열어 보세요'};
+  const root=document.getElementById('inventoryDetails');
+  if(inventoryTab!=='장비')return {node:root.querySelector('.skill-tab'),label:'장비 탭을 눌러 보세요'};
+  return {node:root.querySelector('.lt-hat'),label:'밀짚모자를 더블 클릭해 장착하세요',scroll:root.querySelector('.ll-bag')};
+ }
+ return Object.freeze({near,trackBag,openShop,tradeGuide,rewardItem(id){
   const i=ids.indexOf(id);return i<0?null:{name:items[i].name,icon:glyph(i)};
  },teachTrade,bind,cancel,refresh:report});
 })();

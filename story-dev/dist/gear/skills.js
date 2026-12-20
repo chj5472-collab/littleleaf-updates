@@ -343,3 +343,47 @@ window.LeafRockGuide=(()=>{
  }
  return {tick};
 })();
+
+// The same pointer follows Duncan's actual controls as windows move or rebuild.
+window.LeafTradeGuide=(()=>{
+ let pointer,target;
+ function hide(){
+  target?.classList.remove('lt-point');target=null;
+  if(pointer)pointer.overlay.hidden=true;
+ }
+ function tick(){
+  if(!started||p?.story?.id!=='veronTrade'||p.story.status!=='active'||p.job||
+     p.story.count>=4||p.hp<=0||document.hidden||window.leafLoading||Story.paused||
+     document.querySelector('dialog:modal,.ll-tip-shield'))return hide();
+  const step=window.LeafGearUI?.tradeGuide?.(),node=step?.node;
+  if(!node?.isConnected||node.disabled)return hide();
+  if(target!==node){
+   hide();target=node;node.classList.add('lt-point');
+   if(step.scroll)node.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  const clip=step.scroll?.getBoundingClientRect();
+  if(!r.width||!r.height||x<0||x>innerWidth||y<0||y>innerHeight||
+     clip&&(y<clip.top||y>clip.bottom)){
+   if(pointer)pointer.overlay.hidden=true;
+   return;
+  }
+  pointer??=window.LeafTutorialHand('trade-guide');
+  const {hand,caption,overlay}=pointer;
+  const above=r.bottom+100>innerHeight||node.classList.contains('lm-checkout');
+  const tip=above?r.top-54:r.bottom+2;
+  overlay.hidden=false;
+  hand.classList.toggle('rg-up',above);
+  hand.style.left=Math.round(x-16)+'px';hand.style.top=Math.round(tip)+'px';
+  if(caption.textContent!==step.label)caption.textContent=step.label;
+  caption.style.left=Math.max(6,Math.min(innerWidth-caption.offsetWidth-6,x-caption.offsetWidth/2))+'px';
+  caption.style.top=(above?tip-caption.offsetHeight:tip+51)+'px';
+  const end=step.destination?.getBoundingClientRect();
+  if(end){
+   hand.style.setProperty('--to-x',Math.round(end.left+end.width/2-x)+'px');
+   hand.style.setProperty('--to-y',Math.round(end.top+end.height/2-tip-22)+'px');
+  }
+  hand.classList.toggle('lt-drag',!!end);
+ }
+ return {tick};
+})();
