@@ -108,13 +108,21 @@ const StoryRaid=(()=>{
    p.x=x;p.dir=1;cam=cameraForPlayer();
    delete state.raidEnd;
   };
+  // Start at the eastern edge, keeping the portal arrival and the spring on screen.
+  // Pan across the entire street before tightening on Elina.
+  const width=typeof W==='number'?W:1280;
+  if(intro)cam=Math.max(0,WORLD-width);
   const steps=intro?[
    {type:'face',dir:p.x>(Story.marker()??480)?-1:1},
-   {type:'focus',x:1130,y:380,zoom:1.12,ms:1050},
-   {type:'wait',ms:490},{type:'focus',x:Story.marker()??480,y:510,zoom:1.24,ms:880},
+   {type:'wait',ms:850},
+   {type:'focus',x:WORLD/2,y:360,zoom:1,ms:1450},
+   {type:'wait',ms:320},
+   {type:'focus',x:width/2,y:360,zoom:1,ms:1450},
+   {type:'wait',ms:350},
+   {type:'focus',x:Story.marker()??480,y:510,zoom:1.24,ms:750},
    {type:'wait',ms:350},
    {type:'say',who:'player',line:'저기, 저 앞치마… 아주머니!',minMs:700},
-   {type:'focus',x:p.x,zoom:1,ms:Math.min(1150,Math.max(350,Math.abs(p.x-(Story.marker()??480))*.4))}
+   {type:'focus',x:cameraForPlayer()+width/2,zoom:1,ms:1450}
   ]:end?[
    {type:'wait',ms:680},{type:'fade',opacity:1,ms:1450},{type:'wait',ms:1950,transfer:aftermath},
    {type:'fade',opacity:0,ms:880}
