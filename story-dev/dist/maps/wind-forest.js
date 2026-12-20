@@ -38,7 +38,7 @@ const WindForest=(()=>{
  function crown(g,x,y,w,dir,t){
   g.save();g.translate(x,y);g.scale(dir,1);
   g.rotate(.052*gust(x,t)+.014*sin(t*3.7+x));
-  g.drawImage(textures[1],2,69,624,152,-8,-w*.153,w,w*.244);
+  drawFieldAtlas(g,textures[1],628,2,69,624,152,-8,-w*.153,w,w*.244);
   g.restore();
  }
  const tufts=[[27,106],[171,61],[398,74],[515,52],[617,72],[842,58],[1180,67],
@@ -46,7 +46,7 @@ const WindForest=(()=>{
  function reeds(g,x,h,t,index){
   const f=gust(x,t),y=554;
   g.save();g.translate(x,y);g.rotate(.11*f-.06);
-  if(index%3!==1)g.drawImage(textures[1],2,225,171,104,-.38*h,-h,h*1.65,h);
+  if(index%3!==1)drawFieldAtlas(g,textures[1],628,2,225,171,104,-.38*h,-h,h*1.65,h);
   g.restore();
   // Each narrow stalk has a rooted base, a bending stem and a heavier tip.
   for(let i=0;i<12;i++){
@@ -69,7 +69,7 @@ const WindForest=(()=>{
    }
   }
   g.save();g.translate(x-26,y+2);g.rotate(.064*f);
-  g.drawImage(textures[1],178,225,160,104,-.54*h,-h*.53,h*.96,h*.57);g.restore();
+  drawFieldAtlas(g,textures[1],628,178,225,160,104,-.54*h,-h*.53,h*.96,h*.57);g.restore();
  }
  function leaf(g,x,y,a,i){
   g.save();g.translate(round(x),round(y));g.rotate(a);
@@ -140,7 +140,7 @@ const WindForest=(()=>{
    if(area&&(y+dy<-65||y+dy>743))continue;
    if(x+w<view||x>end)continue;
    const stone=i===1;
-   g.drawImage(textures[1],stone?2:318,2,308,stone?63:54,x-2,y-(stone?18:13),w+4,stone?63:54);
+   drawFieldAtlas(g,textures[1],628,stone?2:318,2,308,stone?63:54,x-2,y-(stone?18:13),w+4,stone?63:54);
   }
   air(g,t,view,width);drawFallen(g,clock,view,width);
   g.restore();return true;

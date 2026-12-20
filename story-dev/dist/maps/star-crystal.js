@@ -29,7 +29,7 @@ const StarCrystal=(()=>{
  }
  function shard(g,x,y,kind,angle,d){
   g.save();g.translate(round(x),round(y));g.rotate(angle);
-  g.drawImage(art[1],kind*48,192,48,48,-d/2,-d/2,d,d);g.restore();
+  drawFieldAtlas(g,art[1],320,kind*48,192,48,48,-d/2,-d/2,d,d);g.restore();
  }
  // Coordinates refer to the far plate. The crystal seams line up with
  // the veins in the rock and intensify towards the empty doorway.
@@ -90,7 +90,7 @@ const StarCrystal=(()=>{
  function surface(g,b,i,t,world=1950){
   const {x,y,w}=b,kind=x>=world*.789?2:x>=world*.482?1:0;
   g.save();g.globalAlpha=.87+.055*cos(t*1.9+i);
-  g.drawImage(art[1],0,kind*64,320,64,x-2,y-5,w+4,64);
+  drawFieldAtlas(g,art[1],320,0,kind*64,320,64,x-2,y-5,w+4,64);
   g.globalAlpha=1;
   const u=frac(t*.226+i*.314),a=sin(PI*u)**4;
   if(a>.045){

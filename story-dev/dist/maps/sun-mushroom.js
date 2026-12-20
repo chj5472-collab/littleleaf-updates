@@ -74,7 +74,7 @@ const SunMushroom=(()=>{
   const {x,y,w}=b,kind=y<0?(i+Math.floor(-y/250))%3:y>=450?0:y<200?1:i%2?1:2;
   // The long flat edge starts 11 px down. Only the rolled lips extend
   // past the collision span. Neither footsteps nor glints move the surface.
-  g.drawImage(textures[1],0,72*kind,320,70,x-20,y-11,w+40,70);
+  drawFieldAtlas(g,textures[1],320,0,72*kind,320,70,x-20,y-11,w+40,70);
   g.save();
   for(let j=0;j<6;j++){
    const u=frac(.197*j+.733*i+t*(.32+.025*(j%3)));

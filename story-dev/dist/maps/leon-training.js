@@ -50,7 +50,7 @@ const LeonTraining=(()=>{
   g.beginPath();g.ellipse(0,1,38,5,0,0,2*PI);g.fill();
   g.rotate(kick);
   if(dt<.075&&!reduced.matches)g.filter='brightness(1.52)';
-  g.drawImage(textures[1],2,62,152,212,-56,-156,112,156);
+  drawFieldAtlas(g,textures[1],552,2,62,152,212,-56,-156,112,156);
   g.restore();
   if(dt<.59&&!reduced.matches){
    g.save();g.globalAlpha=min(1,(.59-dt)*3.8);
@@ -121,7 +121,7 @@ const LeonTraining=(()=>{
    const a=(.12+.20*u)*sin(phase)*gust+.09*(1-gust)+.054*cos(phase*2);
    const xx=x+4*cos(a)-.5*(1+sin(phase+1))*u,yy=y+4*sin(a);
    const w=round(xx)-round(x);
-   g.drawImage(textures[1],2+i*8,294,8,104,round(x),round(y),w,43);
+   drawFieldAtlas(g,textures[1],552,2+i*8,294,8,104,round(x),round(y),w,43);
    x=xx;y=yy;
   }
  }
@@ -135,11 +135,11 @@ const LeonTraining=(()=>{
   raised=target;
   const dt=clock-confirmed;
   g.save();g.translate(flagX,flagY);
-  g.drawImage(textures[1],158,60,26,224,-9,-159,18,159);
+  drawFieldAtlas(g,textures[1],552,158,60,26,224,-9,-159,18,159);
   g.translate(3,target||dt<.7?-140:-119);
   if(target&&!reduced.matches){
    g.shadowColor='#ffe565';g.shadowBlur=9;
-   g.drawImage(textures[1],2,294,9,104,0,0,5,43);
+   drawFieldAtlas(g,textures[1],552,2,294,9,104,0,0,5,43);
    g.shadowBlur=0;
   }
   flutter(g,t);
@@ -188,7 +188,7 @@ const LeonTraining=(()=>{
   g.drawImage(textures[0],view,550,width,170,0,550,width,170);
   g.save();g.translate(-far,0);valley(g,t,far,width);g.restore();
   g.translate(-view,0);
-  if(end>1470)g.drawImage(textures[1],310,2,240,568,1470,0,240,568);
+  if(end>1470)drawFieldAtlas(g,textures[1],552,310,2,240,568,1470,0,240,568);
   if(view<post+100)dummy(g,clock);
   banner(g,clock,t,state);
   if(area){
@@ -199,7 +199,7 @@ const LeonTraining=(()=>{
    if(x+w<view||x>end||(area&&(y+dy<-50||y+dy>740)))continue;
    // Keep the gap over the instructor and flag clear on the upper tiers.
    const h=y<360?26:33;
-   g.drawImage(textures[1],4,2,300,42,x-3,y-round(h*.2),w+6,h);
+   drawFieldAtlas(g,textures[1],552,4,2,300,42,x-3,y-round(h*.2),w+6,h);
   }
   breeze(g,view,end,t);WindForest.drawFallen(g,clock,view,width);
   g.restore();return true;

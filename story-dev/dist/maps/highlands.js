@@ -248,7 +248,7 @@ const Highlands=(()=>{
      g.save();clipCanopy(g,i);
      g.drawImage(oak,0,0,oak.width||oak.naturalWidth,(oak.height||oak.naturalHeight)*.46,-370,-h+84,890,h);
      g.restore();
-     g.drawImage(bough,2,69,624,152,-248,-20,500,122);
+     drawFieldAtlas(g,bough,628,2,69,624,152,-248,-20,500,122);
      g.restore();
     }
    }else ridge(g,weather,view,span);
@@ -291,7 +291,7 @@ const Highlands=(()=>{
      const fern=image('wind-forest/boughs');
      for(let i=0;i<6;i++){
       const size=40+i*11%31;
-      g.drawImage(fern,2,225,171,104,i*60-175,-size+3,size*1.65,size);
+      drawFieldAtlas(g,fern,628,2,225,171,104,i*60-175,-size+3,size*1.65,size);
      }
     }
     g.restore();
@@ -318,7 +318,7 @@ const Highlands=(()=>{
     const {x,y,w}=spans[i];
     if(x>view+span+4||x+w<view-4||y+dy<-64||y+dy>728)continue;
     const k=id==='fire'?1:id==='ruins'||id==='cave'?2:id==='trial'?3:0;
-    g.drawImage(art,0,k*64,320,64,x-view-2,y-(id==='cave'?5:3),w+4,64);
+    drawFieldAtlas(g,art,320,0,k*64,320,64,x-view-2,y-(id==='cave'?5:3),w+4,64);
    }
   }
   function draw(g,view,span,time,state,dy){

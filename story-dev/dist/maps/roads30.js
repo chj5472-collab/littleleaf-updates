@@ -1670,6 +1670,10 @@ window.LeafRoads=(()=>{
    for(let x=Math.floor(from/90)*90-(y%64?45:0);x<to;x+=90){
     rect(x,y,88,30,a[1]);rect(x,y,88,4,a[2]);rect(x+4,y+6,66,3,a[2]+'88');
     rect(x+((x+90)*y%43),y+20,19,4,a[0]+'66');
+    const chip=8+Math.abs((x*7+y*13)%41);
+    rect(x+1,y+4,1,24,a[3]+'66');rect(x+2,y+28,85,2,a[0]+'88');
+    rect(x+chip,y+4,24,1,a[4]+'88');rect(x+chip+7,y+18,14,1,a[2]);
+    rect(x+chip+21,y+17,4,1,a[2]);rect(x+chip+19,y+24,9,1,a[0]+'66');
    }
   }
  }
@@ -1715,8 +1719,13 @@ window.LeafRoads=(()=>{
   for(const b of map.platforms){
    if(b.x>view+w||b.x+b.w<view)continue;
    rect(b.x,b.y,b.w,18,a[0]);rect(b.x,b.y,b.w,4,a[4]);rect(b.x+5,b.y+4,b.w-10,8,a[2]);
+   for(let dx=6;dx<b.w-10;dx+=36){
+    rect(b.x+dx,b.y+4,1,9,a[0]);rect(b.x+dx+1,b.y+5,1,6,a[3]);
+    rect(b.x+dx+2,b.y+13,Math.min(30,b.w-dx-4),1,a[2]);
+   }
    for(const x of [b.x+15,b.x+b.w-35]){
     rect(x,b.y-3,20,27,a[1]);rect(x+4,b.y,12,18,a[3]);rect(x+7,b.y+4,6,6,a[0]);
+    rect(x+8,b.y+5,3,2,a[4]);rect(x+5,b.y+16,10,1,a[0]);
    }
   }
   detail(g,map,view,w,t);

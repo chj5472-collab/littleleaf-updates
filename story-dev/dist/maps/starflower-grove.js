@@ -215,8 +215,8 @@ const StarflowerGrove=(()=>{
   if(!alarm(a)&&dy<510)butterflies(g,clock,view,width);
   g.imageSmoothingEnabled=false;
   for(const {x,y,w} of MAPS[p.map].platforms)if(x+w>=view&&x<=view+width&&y+dy>-65&&y+dy<740)
-   if(w>310)g.drawImage(textures[2],2,2,308,63,x-2,y-18,w+4,63);
-   else g.drawImage(textures[2],318,2,308,54,x-2,y-13,w+4,54);
+   if(w>310)drawFieldAtlas(g,textures[2],628,2,2,308,63,x-2,y-18,w+4,63);
+   else drawFieldAtlas(g,textures[2],628,318,2,308,54,x-2,y-13,w+4,54);
   g.imageSmoothingEnabled=true;
   garden(g,t,a,view,width,reduced);
   g.restore();return true;

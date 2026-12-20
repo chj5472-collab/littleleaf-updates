@@ -1,4 +1,12 @@
 'use strict';
+// Source coordinates stay in the original atlas grid, including for cached 1x art.
+function drawFieldAtlas(g,img,baseWidth,sx,sy,sw,sh,x,y,w,h){
+ const scale=(img.naturalWidth||img.width)===2*baseWidth?2:1;
+ const smooth=scale===2&&!g.imageSmoothingEnabled&&(w<sw*scale||h<sh*scale);
+ if(smooth)g.imageSmoothingEnabled=true;
+ try{g.drawImage(img,sx*scale,sy*scale,sw*scale,sh*scale,x,y,w,h)}
+ finally{if(smooth)g.imageSmoothingEnabled=false}
+}
 // Logical pixels. Preserve the original ground and left-hand landmarks. A
 // negative Y is above the starting camera, including on first-chapter saves.
 const HighlandRoutes=(()=>{
