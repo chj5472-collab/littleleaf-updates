@@ -536,7 +536,7 @@ const Story=(()=>{
   const a=get(),q=current();
   if(!q||!match()||a.status!=='active'||a.count>=q.total)return;
   if(q.goal==='돌'&&!p.skills.rock)return ['skills','스킬창 → 돌 던지기 → 1 SP 투자'];
-  if(q.goal==='돌'&&window.LeafHotbar?.needsSlot('rock'))return ['skills','돌 던지기 → 퀵슬롯 배치 → 빈 키 선택'];
+  if(q.goal==='돌'&&window.LeafHotbar?.needsSlot('rock'))return ['skills','돌 던지기 아이콘을 빈 퀵슬롯으로 드래그'];
   if(q.id==='farm'&&!a.hoe)return ['inventory','인벤토리 → 장비 → 호미 더블 클릭'];
   if(q.id==='knife')return ['inventory','장비 탭 → 무쇠 단검 더블 클릭'];
   if(q.id==='gear')return ['inventory','무기에 마우스를 올려 비교 → 공격력이 높은 쪽 더블 클릭'];
@@ -977,7 +977,7 @@ const Story=(()=>{
   if(q.id==='farm')return !a.hoe?'가방 안을 잘 보렴. 짧은 나무 손잡이가 달린 게 호미란다.':
    '당근이 '+left+'뿌리 더 필요하단다.\n잎이 나온 곳 옆에 호미를 넣고 살살 들어 올리렴.';
   if(q.goal==='돌'){
-   if(window.LeafHotbar?.needsSlot('rock'))return '스킬창에서 돌 던지기를 선택하고 퀵슬롯 배치를 눌러 봐. 빈 키를 직접 골라 주면 돼.';
+   if(window.LeafHotbar?.needsSlot('rock'))return '스킬창에서 돌 던지기 아이콘을 아래쪽 빈 퀵슬롯으로 끌어다 놓아 봐.';
    if(!p.skills.rock)return '먼저 돌 던지는 법부터 익혀야지.\n팔에 힘을 빼고 손목으로 던져 봐.';
    return (q.id==='stone'?'돌로 마지막 한 방을 맞혀야 해!':'마지막 한 방은 돌로 맞혀라.')+'\n이제 '+left+'마리 남았어.';
   }

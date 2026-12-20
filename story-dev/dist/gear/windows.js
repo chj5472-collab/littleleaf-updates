@@ -66,6 +66,7 @@ window.LeafWindows=(()=>{
  }
  function open(type){
   if(!started||Story.paused||window.leafLoading||menuOpen&&!floating(menuOpen))return;
+  if(type==='skills'&&started&&p?.story?.id==='stone'&&p.story.status==='active'&&(!p.skills.rock||window.LeafHotbar?.needsSlot('rock')))skillTab='adventurer';
   const node=frames.get(type)||create(type);
   if(type!=='settings')capturing=null;
   main.hidden=true;dock.classList.add('leaf-desktop');
@@ -104,6 +105,9 @@ window.LeafWindows=(()=>{
   document.addEventListener(name,release);
  }
  function tick(){
+  // A drop ends on window, after the panel's bubbling handler releases menuOpen.
+  // Refresh the keyboard in the skill frame once the native assignment is saved.
+  if(window.LeafRockGuide?.tick()&&has('skills'))scope('skills',refreshMenus);
   if(!stack.size)return;
   release();
   for(const [node,item] of stack){

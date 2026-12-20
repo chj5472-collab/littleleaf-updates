@@ -266,3 +266,95 @@
  };
  panel.classList.add('ls-book');
 })();
+
+// Follow the actual controls, including when the player moves the skills window.
+window.LeafRockGuide=(()=>{
+ let overlay,hand,caption,stage='',source,destination,board,owner,slot,dragging=false;
+ const panel=$('skillsPanel');
+ function create(){
+  overlay=document.createElement('div');overlay.id='rock-guide';
+  overlay.innerHTML=`<span role="status"></span><svg aria-hidden="true" width="40" height="48" viewBox="0 0 40 48">
+   <path fill="#fff5d1" stroke="#512f19" stroke-linejoin="round" stroke-width="2.4" d="M13 37 3 24Q1 17 7 19L13 24V6C13 1 20 1 20 6V17C21 13 26 14 26 18C28 15 32 17 32 21C35 19 38 21 37 26L34 33 31 38Z"/>
+   <path stroke="#cc9054" fill="none" stroke-width="2" stroke-linecap="round" d="M20 17v5m6-4v5m6-2v4M8 24l8 10h14"/>
+   <rect x="11" y="36" width="23" height="9" rx="3" fill="#286449" stroke="#432714" stroke-width="2"/>
+   <path stroke="#ffda75" stroke-width="2" d="M13 39h19"/><circle cx="28" cy="42" r="1.6" fill="#ffdf84"/>
+  </svg>`;
+  caption=overlay.firstChild;hand=overlay.lastChild;document.body.append(overlay);
+  const release=()=>{dragging=false};
+  panel.addEventListener('pointerdown',e=>{if(stage==='drag'&&e.target===source)dragging=true},true);
+  for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,release,true);
+ }
+ function reset(){
+  source?.classList.remove('rg-point');destination?.classList.remove('rg-goal');
+  panel.classList.remove('rg-drag','rg-learn');
+  if(overlay)overlay.hidden=true;
+  stage='';source=destination=board=owner=null;dragging=false;
+ }
+ function slots(){
+  board=$('bindingRows').querySelector('.key-layout');
+  if(!board)return;
+  const keys=new Map(Array.from(board.querySelectorAll('.key-cap'),n=>[n.dataset.code,n]));
+  const free=[];
+  for(const button of quickButtons){
+   const code=button.dataset.code,key=keys.get(code);
+   if(!key||key.disabled)continue;
+   key.classList.add('rg-slot');
+   if(!controlOnKey(code))free.push(key);
+  }
+  // Use a free key in the middle of the first visible row. Never move a binding.
+  destination=free.find(k=>k.dataset.code==='Digit3')||free.find(k=>k.dataset.code==='KeyC')||free[0];
+  if(!destination){
+   panel.classList.remove('rg-drag');
+   destination=[...keys.values()].find(k=>!k.disabled&&!controlOnKey(k.dataset.code));
+  }
+  destination?.classList.add('rg-goal');
+ }
+ function tick(){
+  if(!started||window.leafLoading||!p?.story||p.story.id!=='stone'||p.story.status!=='active'||
+     p.job||p.hp<=0||Story.paused||document.hidden||!window.LeafHotbar){
+   if(stage)reset();return;
+  }
+  const open=window.LeafWindows?.has('skills')??(menuOpen==='skills'),learn=!p.skills.rock;
+  if(!learn&&!LeafHotbar.needsSlot('rock')){
+   const placed=stage==='drag'&&owner===p&&slot===activeCharacterSlot;
+   if(stage)reset();
+   return placed;
+  }
+  if(menuOpen&&menuOpen!=='skills'||document.querySelector('dialog:modal')){
+   if(stage)reset();return;
+  }
+  const next=!open?'open':skillTab!=='adventurer'?'tab':learn?'learn':'drag';
+  const target=next==='open'?$('openSkills'):next==='tab'?$('tabAdventurer'):
+   $('card-rock')?.querySelector(learn?'.invest-button':'img');
+  if(!target||target.disabled){if(stage)reset();return}
+  if(next!==stage||owner!==p||slot!==activeCharacterSlot||target!==source||
+     next==='drag'&&board!==$('bindingRows').querySelector('.key-layout')){
+   const entering=next!==stage||owner!==p||slot!==activeCharacterSlot;
+   reset();if(!overlay)create();
+   owner=p;slot=activeCharacterSlot;stage=next;source=target;
+   source.classList.add('rg-point');
+   overlay.dataset.step=stage;
+   caption.textContent=stage==='open'?'스킬창을 열어 주세요':stage==='tab'?'모험가 탭을 열어 주세요':
+    stage==='learn'?'1 SP로 돌 던지기를 배워 보세요':'스킬 아이콘을 드래그 하여 퀵슬롯 장착';
+   if(stage==='learn')panel.classList.add('rg-learn');
+   if(stage==='drag'){panel.classList.add('rg-drag');slots()}
+   if(open&&entering){panel.scrollTop=0;source.scrollIntoView({block:'nearest',inline:'nearest'})}
+  }
+  const a=source.getBoundingClientRect(),clip=open?panel.getBoundingClientRect():{top:0,bottom:innerHeight};
+  const x=a.left+a.width/2,y=a.top+a.height/2;
+  overlay.hidden=dragging||!a.width||y<clip.top||y>clip.bottom||x<0||x>innerWidth;
+  if(overlay.hidden)return;
+  const drag=stage==='drag',b=drag&&destination?.getBoundingClientRect();
+  const to=b&&b.width&&b.top<clip.bottom?b:null;
+  const flip=!drag&&a.bottom+90>Math.min(innerHeight,clip.bottom+30);
+  const tip=drag?y:flip?a.top-1:a.bottom+1;
+  hand.style.left=(x-16)+'px';hand.style.top=(tip-(flip?46:3))+'px';
+  hand.style.setProperty('--dx',(to?to.left+to.width/2-x:0)+'px');
+  hand.style.setProperty('--dy',(to?to.top+to.height/2-y:64)+'px');
+  hand.classList.toggle('rg-up',flip);
+  caption.style.left=Math.max(8,Math.min(innerWidth-caption.offsetWidth-8,x-caption.offsetWidth/2))+'px';
+  caption.style.top=Math.max(4,Math.min(innerHeight-caption.offsetHeight-5,
+   drag?a.top-caption.offsetHeight-7:flip?tip-47-caption.offsetHeight:tip+46))+'px';
+ }
+ return {tick};
+})();

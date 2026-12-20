@@ -142,6 +142,7 @@ window.LeafHotbar=(()=>{
   if(!notice||menuOpen||Story.paused||window.leafLoading||!started)return;
   const {player,id}=notice;notice=null;
   if(player!==p)return;
+  if(id==='rock'&&needsSlot(id))return;
   const tile=quickButtons.find(b=>controlOnKey(b.dataset.code)===id),code=tile?.dataset.code||bindings[id];
   const line=document.createElement('div');line.className='leaf-key-note';
   line.textContent=!code&&(id==='rock'||id==='punch')?

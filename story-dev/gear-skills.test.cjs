@@ -19,13 +19,18 @@ const game=patched('game.js'),ui=base('ui.js'),skills=read('dist/gear/skills.js'
 class N {
  constructor(tag,cls=''){
   this.tag=tag;this.className=cls;this.children=[];this.dataset={};this.events={};this.style={setProperty(k,v){this[k]=v}};
-  this.classList={contains:s=>this.className.split(' ').includes(s),add:s=>this.className+=' '+s,
+  this.classList={remove:(...names)=>names.forEach(n=>this.classList.toggle(n,false)),contains:s=>this.className.split(' ').includes(s),add:s=>this.className+=' '+s,
    toggle:(s,v)=>{this.className=this.className.split(' ').filter(c=>c!==s).join(' ');if(v)this.classList.add(s)}};
  }
+ get firstChild(){return this.children[0]}
+ get lastChild(){return this.children.at(-1)}
+ getBoundingClientRect(){return {left:300,width:44,height:44,top:this.tag==='button'?380:150,bottom:this.tag==='button'?424:194}}
+ querySelectorAll(sel){return [...(this.classList.contains(sel.slice(1))?[this]:[]),...this.children.flatMap(n=>n.querySelectorAll(sel))]}
  get isConnected(){return this.tag==='body'||!!this.parentNode?.isConnected}
  set textContent(v){this.replaceChildren();this.text=String(v)}
  get textContent(){return (this.text||'')+this.children.map(x=>x.textContent).join('')}
  set innerHTML(html){
+  if(html.includes('<svg')){this.append(new N('span'),new N('svg'));return}
   const image=new N('img'),wrap=new N('div'),name=new N('h3');
   image.src=html.match(/src="([^"]+)"/)[1];name.textContent=html.match(/<h3>([^<]+)/)[1];
   name.append(new N('span','rank-label'));wrap.append(name,new N('div','skill-meta'));
@@ -289,4 +294,41 @@ test('punch stays unassigned and gives placement guidance after learning',()=>{
  assert.match(get('place-tip').textContent,/퀵슬롯 배치/);
  get('bind').click();$('bindingRows').find(n=>n.dataset.code==='KeyC').click();
  assert.equal(c.bindings.punch,'KeyC');assert.equal(c.bindings.pickup,'KeyZ');
+});
+
+test('stone guide follows the training button, resumes on reopen and ends after a native drag',()=>{
+ const {c,p,$,body,panel}=setup(),guide=c.LeafRockGuide;
+ panel.getBoundingClientRect=()=>({top:60,bottom:680});
+ const nav=new N('button');nav.id='openSkills';body.append(nav);
+ let opened=false;
+ Object.assign(c,{innerHeight:720,innerWidth:1280,Story:{paused:false},LeafWindows:{has:()=>opened},
+  AbortController,addEventListener:(k,fn)=>{(events[k]??=[]).push(fn)},setTimeout:()=>{}});
+ const events={};
+ Object.assign(c.document,{body,querySelector:()=>null});
+ c.bindings.rock=null;c.bindings.basic='KeyX';c.bindings.potion='Digit1';
+ c.quickButtons=['Digit1','Digit3','KeyX','KeyC'].map(code=>({dataset:{code}}));
+ c.menuOpen=null;guide.tick();assert(!$('rock-guide'));
+ p.story={id:'stone',status:'active'};guide.tick();
+ const overlay=$('rock-guide');
+ assert(nav.classList.contains('rg-point'));assert.equal(overlay.dataset.step,'open');
+ opened=true;c.openMenu('skills');guide.tick();
+ const card=$('card-rock'),button=card.querySelector('button'),icon=card.querySelector('img');
+ assert(button.classList.contains('rg-point'));assert(!nav.classList.contains('rg-point'));
+ button.click();guide.tick();
+ assert.equal(p.skills.rock,1);assert.equal(c.bindings.rock,null);
+ assert.equal(overlay.firstChild.textContent,'스킬 아이콘을 드래그 하여 퀵슬롯 장착');
+ assert(icon.classList.contains('rg-point'));assert(panel.classList.contains('rg-drag'));
+ opened=false;c.menuOpen=null;guide.tick();assert.equal(overlay.dataset.step,'open');
+ opened=true;c.openMenu('skills');guide.tick();
+ const goal=$('bindingRows').querySelector('.rg-goal');
+ assert.equal(goal.dataset.code,'Digit3');assert.equal(overlay.lastChild.style['--dy'],'230px');
+ icon.closest=()=>panel;goal.closest=()=>goal;c.document.elementFromPoint=()=>goal;
+ const pointer={isPrimary:true,button:0,pointerId:1,clientX:320,clientY:172};
+ icon.onpointerdown({...pointer});c.menuOpen=null;
+ pointer.clientY=400;
+ for(const type of ['pointermove','pointerup'])for(const fn of events[type])fn(pointer);
+ assert(guide.tick());assert(overlay.hidden);assert(!panel.classList.contains('rg-drag'));
+ assert.equal(c.bindings.rock,'Digit3');assert.equal(c.bindings.basic,'KeyX');
+ assert.equal(c.bindings.potion,'Digit1');assert.equal(c.writes,2);
+ guide.tick();assert(overlay.hidden);
 });
