@@ -9,13 +9,13 @@ function game(){
  return c;
 }
 test('fixed residents stay in place; Elina leaves after treatment regardless of receipts',()=>{
- const c=game(),s=c.Story,expected='베론:1208,던컨:1682,미아:2573,엘리나:320';
+ const c=game(),s=c.Story,expected='베론:1060,던컨:1682,미아:2573,엘리나:320';
  for(const [id,x] of [['meal',320],['heal',2573],['miaMana',2573],['knife',1682],['veronTrade',1682],['flower',null]]){
   for(const history of [{},{heal:{xp:1,coins:1}}]){
    c.p.story={id,status:'ready',history};
-   assert.equal(s.villageResidents().map(r=>r.npcName+':'+r.x).join(','),['meal','heal'].includes(id)?expected:expected.replace(',엘리나:320',''));
+   assert.equal(s.villageResidents().map(r=>r.npcName+':'+r.x).join(','),id==='meal'?expected.replace('베론:1060,',''):id==='heal'?expected:expected.replace(',엘리나:320',''));
    assert.equal(s.marker(),x);
-   assert.equal(s.shopAt(1208,574),null);assert.equal(s.shopAt(1682,574).target,'duncan');
+   assert.equal(s.shopAt(1060,574),null);assert.equal(s.shopAt(1682,574).target,'duncan');
    assert.equal(s.shopAt(2573,574).target,'mia');assert.equal(s.shopAt(2573,490),null);
   }
  }
@@ -26,7 +26,7 @@ test('fixed residents stay in place; Elina leaves after treatment regardless of 
 });
 test('Mia alone has village consumables; purchases save in existing character ledger',()=>{
  const c=game(),api=c.LeafConsumables;c.p.story={id:'knife',status:'ready'};
- for(const x of [1208,1682,2331,320]){
+ for(const x of [1060,1682,2237,320]){
   c.p.x=x;assert.equal(api.snapshot().shop,null);assert.equal(api.buy('small_hp_potion',2,0).ok,false);
  }
  c.p.x=2573;assert.equal(api.snapshot().shop,'sunleaf');
@@ -50,7 +50,7 @@ test('actual shop availability preserves quest dialogue priority and redirects t
  c.p.story.count=2;assert.equal(c.available(),null); // Equip the purchased hat.
  c.p.story.count=3;assert.equal(c.available(),null);
  c.p.x=2573;assert.equal(c.available().target,'mia');assert.equal(c.supplyOnly('mia'),true);
- c.p.x=1208;assert.equal(c.available(),null);
+ c.p.x=1060;assert.equal(c.available(),null);
 });
 test('consumable UI is registered after consumable API and gear live host',()=>{
  const rules=JSON.parse(read('rules.json')),html=rules.filter(r=>r[0]==='index.html').map(r=>r[2]).join('');
@@ -85,7 +85,7 @@ test('Sunleaf width, distinct fixed portals and return coordinates persist throu
  c.loadMap=(i)=>{c.p.map=i;c.WORLD=c.MAPS[i].width;c.p.x=220};
  c.cam=0;c.cameraForPlayer=()=>Math.max(0,c.p.x-640);
  assert.equal(c.MAPS[ids.village].width,3075);
- assert.equal(c.MAPS[ids.village].spring.x,2331);
+ assert.equal(c.MAPS[ids.village].spring.x,2237);
  for(const id of ['meal','farm','grass','fruit','stone','heal','miaMana','knife','veronTrade','flower','alarm']){
   c.p.story={id,status:'active',count:1,history:{}};
   c.p.map=ids.village;c.WORLD=3075;
@@ -117,9 +117,9 @@ test('Sunleaf width, distinct fixed portals and return coordinates persist throu
  assert.ok(rules.some(r=>r[2].includes('Story.localPortals().map(e=>e.x)')));
 });
 test('Sunleaf shop, spring, and portal layout matches west-to-east order',()=>{
- const c=game(),s=c.Story;c.p.story={id:'meal',status:'ready'};
- assert.deepEqual([...s.villageResidents().map(r=>r.x)].sort((a,b)=>a-b),[320,1208,1682,2573]);
+ const c=game(),s=c.Story;c.p.story={id:'heal',status:'ready'};
+ assert.deepEqual([...s.villageResidents().map(r=>r.x)].sort((a,b)=>a-b),[320,1060,1682,2573]);
  assert.deepEqual([...s.localPortals()].map(e=>e.x),[650,2035,2925]);
- const all=[320,650,1208,1682,2035,c.MAPS[s.ids.village].spring.x,2573,2925];
+ const all=[320,650,1060,1682,2035,c.MAPS[s.ids.village].spring.x,2573,2925];
  assert.ok(all.every((x,i)=>!i||all[i-1]<x));
 });

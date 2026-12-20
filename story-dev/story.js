@@ -145,7 +145,7 @@ const Story=(()=>{
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:terrainFor(storyId,width)});
   if(['village','fire','ruins'].includes(storyId))maps[ids[storyId]].spring={
-   id:'spring_sunleaf',x:storyId==='village'?2331:1306,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};
+   id:'spring_sunleaf',x:storyId==='village'?2237:1306,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};
   if(sunleafLinks[storyId])maps[ids[storyId]].returnLinks=sunleafLinks[storyId].map(e=>e.to);
   if(['village','farm','hill'].includes(storyId))maps[ids[storyId]].music='sunleafMorning';
   if(storyId==='fire')maps[ids.fire].music='burningVillage';
@@ -171,7 +171,7 @@ const Story=(()=>{
  let npcX=null,showNpc=true;
  // Peaceful Sunleaf residents have fixed positions; Elina leaves for the flower grove after treatment.
  const sunleafResidents=Object.freeze([
-  Object.freeze({npcName:'베론',x:1208}),
+  Object.freeze({npcName:'베론',x:1060}),
   Object.freeze({npcName:'던컨',x:1682,target:'duncan',role:'장비 상점',name:'던컨의 장비 상점'}),
   Object.freeze({npcName:'미아',x:2573,target:'mia',role:'물약 상점',name:'미아의 물약 상점'}),
   Object.freeze({npcName:'엘리나',x:320})
