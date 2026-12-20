@@ -167,7 +167,8 @@ const BurningSunleaf=(()=>{
   if(!still)seconds+=dt*(quiet?.25:loud?1:.64);
   const t=still?0:seconds,end=view+width;
   g.save();g.imageSmoothingEnabled=false;
-  // Match SunleafVillage's full painted frame and y=574 walking lane.
+  // Native plates already include the alignment offsets. Only resample legacy art.
+  if(!plate&&textures[0].naturalWidth===3075&&textures[0].naturalHeight===720)plate=textures[0];
   if(!plate){
    plate=document.createElement('canvas');plate.width=3075;plate.height=720;
    const base=plate.getContext('2d');

@@ -1,6 +1,6 @@
 'use strict';
 // The peaceful village is one painting. Camera positions and effect anchors
-// are world pixels. Source lane y=510 maps to the actor baseline y=574.
+// are world pixels. The native 3075×720 plate includes the lane at y=574.
 const SunleafVillage=(()=>{
  const {sin,cos,PI,round,abs}=Math;
  const phase=x=>x-Math.floor(x);
@@ -29,10 +29,14 @@ const SunleafVillage=(()=>{
   g.fillStyle=color;g.fillRect(round(x),round(y),w,h);
  }
  function prepare(art){
-  street=surface(3075,720);
-  const g=street.getContext('2d');
-  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  g.drawImage(art,0,0,3075,815);
+  street=art;
+  if(art.naturalWidth!==3075||art.naturalHeight!==720){
+   // Older cached panoramas include extra rock below the playfield.
+   street=surface(3075,720);
+   const g=street.getContext('2d');
+   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+   g.drawImage(art,0,0,3075,815);
+  }
   ember=surface(112,112);
   const light=ember.getContext('2d'),radial=light.createRadialGradient(56,56,0,56,56,56);
   radial.addColorStop(0,'#ffeb88');radial.addColorStop(.4,'#ff983964');radial.addColorStop(1,'#ff681400');
