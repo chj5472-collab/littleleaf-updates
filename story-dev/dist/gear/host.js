@@ -84,6 +84,13 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   if(!result)return false;
   // Opt-in by the character ledger only. Never roll when loading or fulfilling a quest.
   if(kind==='sell')window.LeafBuyback?.record(player,'gear',row.itemId,1,detail.quoted,row);
+  const a=player.story;
+  if(a?.id==='veronTrade'&&a.status==='active'){
+   if(kind==='buy'&&shop==='duncan'&&a.count===2&&result.itemId==='straw_hat'){
+    a.hatUid=result.uid;a.count=3;
+   }
+   if(kind==='equip'&&a.count===3&&a.hatUid===uid&&gear.equipped.hat===uid)a.count=4;
+  }
   if(kind==='buy'&&optionPolicy)optionPolicy.acquired(result,'shop');
   changed({player,slot,kind,uid:result.uid??uid,shop});
   if(kind==='buy')window.LeafGearFeedback?.trade?.('buy');

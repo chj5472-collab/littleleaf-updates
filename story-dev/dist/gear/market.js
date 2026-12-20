@@ -7,7 +7,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
  const heading=el('div','lm-heading'),tabs=el('div','ll-controls');
  root.append(box);box.append(counter,inventory);
  const active=()=>current()&&box.isConnected&&root.contains(box);
- const mode=visit.mode??=(visit.lesson?'판매':'구매');
+ const mode=visit.mode??=(visit.lesson&&player.story.count<2?'판매':'구매');
  const cart=visit.cart??=[];
  const nav=el('div','lm-heading lm-nav');
  nav.append(el('strong','','상점 상품'));counter.append(nav);
@@ -68,6 +68,8 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
  if(visit.lesson&&player.story.count<2)inventory.append(el('div','lm-help',
   '판매 탭에 일반 잎새 덧댄 바지 '+(2-player.story.count)+'벌을 담고 판매를 누르세요.'));
 
+ if(visit.lesson&&player.story.count===2)inventory.append(el('div','lm-help','구매 탭 → 밀짚모자 → 구매하기'));
+ if(visit.lesson&&player.story.count===3)inventory.append(el('div','lm-help','상점을 닫고 인벤토리에서 방금 산 밀짚모자를 더블 클릭하세요.'));
  function update(message,reset=false){
   if(!active())return;
   if(mode==='구매')visit.stockScroll=stock.scrollTop;
@@ -127,6 +129,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
     update(ok?name+' 구매 완료 · −'+quoted+' 코인':'보유 코인과 가방을 확인해 주세요.');
    });
   },'ll-cell lm-buy');
+  if(visit.lesson&&player.story.count===2&&itemId==='straw_hat')cell.classList.add('ll-objective');
   const amount=el('b','lm-price',quoted.toLocaleString('ko-KR')+' 코인');
   amount.dataset.short=String(coins<quoted);
   cell.setAttribute('aria-label',name+' · '+amount.textContent);

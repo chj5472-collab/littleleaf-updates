@@ -37,7 +37,11 @@ window.LeafQuestLog=(()=>{
   return {id:replay?'replay:'+q.id:q.id,type:'main',title:q.title,level:q.lv,npc:q.npc,description:q.line,
    targetNpcId:q.id==='meal'?'veron':npcIds[q.npc]??null,monsterId:monsters[q.id]??null,
    requestMap:Story.ids[q.place],map,region:MAPS[map]?.name||q.place,status:status(accepted,count>=total,done),
-   objectives:[objective(Story.objective(q),count,total)],
+   objectives:q.id==='veronTrade'?[
+    objective('일반 잎새 덧댄 바지 판매',count,2),
+    objective('던컨에게 밀짚모자 구매',count-2,1),
+    objective('구매한 밀짚모자 장착',count-3,1)
+   ]:[objective(Story.objective(q),count,total)],
    reward:replay?null:{xp:reward.xp,coins:reward.coins,items},claimed:!!receipt};
  }
  function extra(d,j,today){

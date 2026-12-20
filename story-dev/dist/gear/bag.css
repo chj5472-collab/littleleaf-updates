@@ -118,6 +118,7 @@
  background:linear-gradient(#fff7db,#fffdf5);color:#482d16;border:1px solid #ac8049;
  box-shadow:inset 0 2px 4px #75461224;text-shadow:none;cursor:pointer;padding:4px;border-radius:7px
 }
+.ll-shop .lm-stock button.lm-buy.ll-objective{outline:2px solid #24754f;outline-offset:-2px;background:#ffeb99}
 .ll-shop .lm-stock button.lm-buy{
  grid-template-columns:auto 1fr;justify-items:start;min-height:62px;padding:5px 18px 5px 10px;
  background:linear-gradient(105deg,#fffdf1,#fff1ce);

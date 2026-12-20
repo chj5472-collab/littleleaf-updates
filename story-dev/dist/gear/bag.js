@@ -56,6 +56,8 @@ window.LeafBag=(()=>{
   return view;
  }
  function protectedItem(player,slot,row){
+  const a=player.story;
+  if(a?.id==='veronTrade'&&a.count===3&&a.hatUid===row.uid)return true;
   const view=start(player,slot),k=key(row);
   return view.stars.has(k)||view.locks.has(k);
  }

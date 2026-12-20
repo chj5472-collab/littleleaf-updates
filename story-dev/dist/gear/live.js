@@ -453,12 +453,14 @@ window.LeafGearUI=(()=>{
    const {bag}=read(p),gear=p.gear;
    const active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&
     document.getElementById('inventoryDetails').querySelector('.ll-bag')===grid;
-   const pair=a?.id==='gear'&&a.status==='active'&&!a.count?a.blades:null;
+   const hat=a?.id==='veronTrade'&&a.status==='active'&&a.count===3?a.hatUid:null;
+   const pair=hat?[hat]:a?.id==='gear'&&a.status==='active'&&!a.count?a.blades:null;
    const view=organizer.sync(p,record.slot);
    if(pair){
     view.filter='all';
     bag.sort((x,y)=>Number(pair.includes(y.uid))-Number(pair.includes(x.uid)));
-    if(a.chapter&&window.LeafChapter?.on()&&pair.every(id=>bag.some(r=>r.uid===id))){
+    if(hat)list.append(el('p','ll-training','방금 산 밀짚모자를 더블 클릭해 장착하세요.'));
+    else if(a.chapter&&window.LeafChapter?.on()&&pair.every(id=>bag.some(r=>r.uid===id))){
      list.append(el('p','ll-training',items[ids.indexOf('iron_dagger')].name+' +4 · '+items[ids.indexOf('steel_hunting_knife')].name+' +6　강한 무기를 더블 클릭하세요.'));
      LeafChapter.record('gear','compare');
     }else list.append(el('p','ll-training','레온의 무기 두 자루를 비교하고 더 강한 쪽을 더블 클릭하세요.'));
@@ -687,7 +689,17 @@ window.LeafGearUI=(()=>{
  const windShop=target=>['windhaven_general','windhaven','windvale'].includes(target);
  const supplyOnly=target=>target==='mia'||windShop(target);
  const windGear=target=>['windhaven_weapon','windhaven_armor','windhaven_smith'].includes(target);
- const trading=()=>p.story?.id==='veronTrade'&&p.story.status==='active'&&p.story.count<2;
+ const trading=()=>p.story?.id==='veronTrade'&&p.story.status==='active'&&p.story.count<3;
+ function explainHat(visit){
+  const a=p.story;
+  if(!visit.lesson||!same(visit)||!trading()||a.count!==2||a.hatExplained||visit.explained||
+     Story.paused||!started||Story.shopAt()?.target!=='duncan'||!StoryDialogue.open)return;
+  visit.explained=true;
+  StoryDialogue.open({id:'duncanHat',npc:'던컨'},'field',()=>{
+   if(!same(visit)||p.story!==a||a.count!==2)return;
+   a.hatExplained=true;save();
+  });
+ }
  function available(){
   if(!started||menuOpen||p.job||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
@@ -717,7 +729,10 @@ window.LeafGearUI=(()=>{
   document.getElementById('world')?.focus({preventScroll:true});
   session.host?.close?.();
   window.LeafBuyback?.clear?.(session.player);
-  if(session.lesson&&same(session))hud();
+  if(session.lesson&&same(session)){
+   hud();
+   if(!window.LeafWindows)explainHat(session);
+  }
  }
  function teachTrade(){
   return trading()&&available()?.target==='duncan'&&openShop();
@@ -757,6 +772,7 @@ window.LeafGearUI=(()=>{
      window.LeafMarket({root:body,visit,shop:at.target,host,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,redraw,
       current:()=>visit===store&&same(visit)&&p.gear===ownGear&&started&&!p.job&&!visit.forge&&Story.shopAt()?.target===at.target});
     }else browse(at.target,body);
+    if(dialog.open)explainHat(visit);
    };
    bar.replaceChildren(label);
    if(only&&window.LeafBuyback)bar.append(back);
@@ -814,7 +830,7 @@ window.LeafGearUI=(()=>{
    if(window.LeafWindows)window.LeafWindows.show(dialog,closeShop,()=>store===visit&&same(visit)&&
     !p.job&&Story.shopAt()?.target===at.target);
    else dialog.showModal();
-
+   explainHat(visit);
    return true;
   }catch(e){closeShop();throw e}
  }

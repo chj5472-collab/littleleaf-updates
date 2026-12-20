@@ -1162,6 +1162,9 @@ test('explicit ledger opt-in rolls a purchase and debits only on draw, preservin
 test('Duncan accepts only the two training pants, stages sales and forgets receipts on close',()=>{
  const {c,dialog,run,click}=setup(true);
  run(gear('market'));run(gear('buyback'));
+ const lines=[];
+ c.LeafWindows={show:node=>node.showModal(),refresh(){}};
+ c.StoryDialogue.open=(q,mode,finish)=>{lines.push([q.id,mode]);finish()};
  c.p.story={id:'veronTrade',status:'active',count:0};
  c.Story.marker=()=>922;
  run('StoryLedger.prepareSale(p,0)');
@@ -1180,6 +1183,7 @@ test('Duncan accepts only the two training pants, stages sales and forgets recei
  add();assert.equal(dialog.querySelector('.lm-proceeds').querySelector('strong').textContent,'6 코인');
  const sell=dialog.querySelector('.lm-checkout');sell.onclick();sell.onclick();
  assert.equal(c.p.coins,129);assert.equal(c.p.story.count,2);assert.equal(c.p.gear.inventory.length,0);
+ assert.deepEqual(lines,[['duncanHat','field']]);
  assert(!JSON.parse(c.saved).buyback);
  click(dialog,'재구매');
  const list=dialog.querySelector('.leaf-buyback');
@@ -1190,6 +1194,31 @@ test('Duncan accepts only the two training pants, stages sales and forgets recei
  assert.deepEqual(JSON.stringify(c.p.gear.inventory[0]),JSON.stringify(pair[0]));
  click(dialog,'닫기');c.Story.marker=()=>null;c.ACTIONS.talk();click(dialog,'재구매');
  assert.equal(dialog.querySelector('.leaf-buyback').querySelectorAll('button').length,0);
+});
+
+test('Duncan requires a confirmed purchase after sale and equipping that exact hat',()=>{
+ const {c,dialog,run,click,bag}=setup(true);
+ run(gear('market'));
+ c.p.story={id:'veronTrade',status:'active',saleIds:[],count:2};
+ c.p.coins=6;c.Story.marker=()=>922;
+ const old=run("StoryLedger.session(p,0).model.receive('straw_hat')");
+ c.ACTIONS.talk();
+ const hat=()=>dialog.querySelector('.lm-buy.ll-objective');
+ hat().onclick();click(dialog,'취소');
+ assert.equal(c.p.story.count,2);assert.equal(c.p.coins,6);
+ hat().onclick();click(dialog,'구매하기');
+ const a=c.p.story;
+ assert.equal(c.p.coins,1);assert.equal(a.count,3);assert.notEqual(a.hatUid,old.uid);
+ assert.equal(JSON.parse(c.saved).story.hatUid,a.hatUid);
+ assert(c.p.gear.collection.includes('straw_hat'));
+ assert(c.LeafBag.protectedItem(c.p,0,c.p.gear.inventory.find(r=>r.uid===a.hatUid)));
+ click(dialog,'닫기');
+ c.menuOpen='inventory';c.refreshInventory();
+ bagCells(bag).find(n=>!n.matches('.ll-objective')).ondblclick();
+ assert.equal(c.p.gear.equipped.hat,old.uid);assert.equal(a.count,3);
+ bag.querySelector('.ll-objective').ondblclick();
+ assert.equal(c.p.gear.equipped.hat,a.hatUid);
+ assert.equal(JSON.parse(c.saved).story.count,4);
 });
 
 test('all NPCs open stock and bag together, with icon then price and three trade tabs',()=>{

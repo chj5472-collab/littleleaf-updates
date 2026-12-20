@@ -110,6 +110,11 @@ const StoryTutorial=(()=>{
    return [near?'talk':marker>p.x?'right':'left',label,near?null:marker,GROUND-230]
   }
   if(a.status==='training'||q.goal==='레벨'||q.goal==='돌'||q.goal==='처치')return;
+  if(q.id==='veronTrade'&&a.status==='active'){
+   const near=Math.abs(p.x-marker)<=134;
+   const label=a.count<2?'던컨에게 일반 바지 두 벌 판매':'던컨에게 밀짚모자 구매';
+   return [near?'talk':marker>p.x?'right':'left',label,near?null:marker,GROUND-230];
+  }
   const target=Story.target();
   if(target){
    const [x,y]=target,dx=x-p.x,high=p.y-y>=64,near=Math.abs(dx)<95&&(q.id==='flower'?Math.abs(p.y-y)<=1&&Math.abs(p.vy||0)<=1:Math.abs(p.y-y)<64);
