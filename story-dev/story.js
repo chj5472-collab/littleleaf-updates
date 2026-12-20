@@ -76,12 +76,12 @@ const Story=(()=>{
  ].map(([id,place,lv,title,npc,line,goal='',total=0])=>({id,place,lv,title,npc,line,goal,total}));
  // XP from ordinary kills is independent of the one-time report.
  const trainingXP={patrol:2,drill:4,hunt:4,watch:4,test:4};
- // Stable, bidirectional opening-region links. Story goals select a guide, never a gate.
+ // Land 70 px inside the matching gate. Story goals select a guide, never a gate.
  const sunleafLinks=Object.freeze({
-  village:Object.freeze([{to:'hill',x:650,arrival:220,dir:1},{to:'flowers',x:2035,arrival:220,dir:1},{to:'farm',x:2925,arrival:220,dir:1}]),
-  hill:Object.freeze([{to:'village',x:150,arrival:720,dir:1}]),
+  village:Object.freeze([{to:'hill',x:650,arrival:1540,dir:-1},{to:'flowers',x:2035,arrival:220,dir:1},{to:'farm',x:2925,arrival:220,dir:1}]),
+  hill:Object.freeze([{to:'farm',x:150,arrival:1590,dir:-1},{to:'village',x:1610,arrival:720,dir:1}]),
   flowers:Object.freeze([{to:'village',x:150,arrival:2105,dir:1}]),
-  farm:Object.freeze([{to:'village',x:150,arrival:2855,dir:-1}])
+  farm:Object.freeze([{to:'village',x:150,arrival:2855,dir:-1},{to:'hill',x:1660,arrival:220,dir:1}])
  });
  const ids={},get=()=>p.story,here=()=>!!MAPS[p.map]?.storyId,current=()=>stages.find(q=>q.id===get()?.id);
  const locations=()=>MAPS[p.map].storyId;
@@ -319,7 +319,7 @@ const Story=(()=>{
   if(localPortals().length)return localGuide()?.x??-1000;
   if(travel()&&here()){return LeafChapter.route()?.x??-1000}
   if(locations()==='windhaven'&&typeof Windhaven!=='undefined')return Windhaven.returnX(exit());
-  const back=here()&&(get()?.huntTrip||get()?.returnToTown&&locations()==='training'||(locations()==='hill'&&current()?.id==='heal')||
+  const back=here()&&(get()?.huntTrip||get()?.returnToTown&&locations()==='training'||
    (locations()==='flowers'&&current()?.id==='farewell')||(locations()==='cave'&&current()?.id==='gate'));
   return back?150:WORLD-150;
  }
@@ -1129,7 +1129,9 @@ const Story=(()=>{
   if(a.raidEnd==='farewell'&&locations()==='fire')return '잠시 후 이야기가 이어집니다.';
   if(a.status==='done'||!match()){
    const dest=MAPS[exit()]?.name||MAPS[destination()]?.name||'네 영웅의 전당';
-   if(localPortals().length)return dest+' 포탈에서 '+control('dropThrough');
+   // The two-exit fields have one gate at each end. Keep the village and grove hints by name.
+   const links=localPortals();
+   if(links.length&&links.length!==2)return dest+' 포탈에서 '+control('dropThrough');
    return dest+' · '+(MAPS[p.map]?.interior?'오른쪽 문':portalX()<WORLD/2?'왼쪽 포탈':'오른쪽 포탈')+'에서 '+control('dropThrough');
   }
   if(q.id==='rage'&&(a.status==='ready'||a.count>=q.total))return '';

@@ -624,7 +624,31 @@ test('tall ledges give the bound down key and a downward arrow before lateral mo
  }
  s.jump('heal');c.loadMap(s.ids.hill);
  c.p.x=900;c.p.y=160;assert.equal(frame()[0],'V');assert.equal(c.guide.angle,0);
- c.p.y=574;assert.match(frame()[1],/입구로 이동/);assert.match(s.instruction(),/왼쪽 포탈/);
+ c.p.y=574;assert.match(frame()[1],/입구로 이동/);assert.match(s.instruction(),/오른쪽 포탈/);
+});
+test('Veron and Robin reports guide to the right gate, then hand off to Lumi and Mia',()=>{
+ for(const [quest,next,gate,to,npc] of [
+  ['grass','fruit',1660,'hill','루미'],['stone','heal',1610,'village','미아']
+ ]){
+  const c=game(),s=c.s;
+  c.StoryTrial=c.StoryEvents={active:()=>false};
+  c.StoryDialogue={active:()=>false,open(q,mode,done){assert.equal(mode,'report');done()}};
+  s.jump(quest);s.accept(true);c.p.story.count=s.current().total;c.p.x=s.marker();
+  assert.equal(s.exit(),undefined);
+  s.converse();
+  assert.equal(s.current().id,next);
+  c.reload();
+  const frame=tutorial(c),name=c.MAPS[s.ids[to]].name;
+  c.bindings.dropThrough='V';
+  assert.equal(s.exit(),s.ids[to]);assert.equal(s.portalX(),gate);
+  assert.equal(s.instruction(),name+' · 오른쪽 포탈에서 V');
+  assert.deepEqual(frame(),['→',name+' 입구로 이동']);assert.equal(c.guide.angle,-Math.PI/2);
+  c.cam=c.WORLD-c.W;c.p.x=gate;
+  assert.deepEqual(frame(),['V',name+' 입장']);assert.equal(c.guide.anchor[0],gate-c.cam);
+  assert(s.useLocalPortal());assert.equal(c.p.map,s.ids[to]);
+  assert.equal(s.exit(),undefined);assert.equal(s.current().npc,npc);
+  assert.match(s.instruction(),new RegExp(npc+' 만나기'));
+ }
 });
 test('fire fade waits for automatic arrival without advertising a phantom crossroads portal',()=>{
  const c=game(),s=c.s;s.jump('farewell');s.accept();s.complete();c.reload();

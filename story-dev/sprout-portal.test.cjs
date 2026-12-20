@@ -25,21 +25,33 @@ test('one portal renderer loads before the maps, without the old image or square
  assert.deepEqual(events,[[650,574,140,2],'작은 언덕']);
  c.p.x=511;c.drawTravelPortal(650,'작은 언덕');assert.equal(events.at(-1),'S · 이동');
 });
-test('all three minimap markers and both directions use the same world coordinates',()=>{
+test('the minimap and Down input agree on both ends of all four Sunleaf paths',()=>{
  const c={p:{story:{id:'fruit',status:'ready'},y:574},GROUND:574,MAPS:[],ElinaHome:{},ElinaYard:{scene:['homeYard','yard',0,2172],id:'homeYard'},
   StoryField:{shopFor(){}},started:true,menuOpen:false,StoryEvents:{active:()=>false},StoryTrial:{active:()=>false},StoryDialogue:{active:()=>false},
-  previousMapIndex(){},nextMapIndex:()=>2,KING_LOBBY:80,kingFight:false,cam:0,cameraForPlayer:()=>0,save(){},hud(){},loadMap:i=>c.p.map=i};
+  KING_LOBBY:80,kingFight:false,cam:0,cameraForPlayer:()=>0,save(){},hud(){},loadMap(i){c.p.map=i;c.WORLD=c.MAPS[i].width},
+  $(){},platforms:[],mobs:[],StoryActors:{minimapEntries:()=>[]},druidGardenRank:()=>0,
+  LeafMinimap:{render(d){c.pins=Array.from(d.portals,e=>[e.x,e.name])}}};
  c.window=c;
  const story=vm.runInNewContext(file('story.js')+';Story',c);
  story.register(c.MAPS);
- const markers=vm.runInNewContext('()=>{const map=MAPS[p.map];'+part(game,' const portals=Story.here()',' for(const x of portals)')+'return portals}',c);
- for(const [x,id,back] of [[650,'hill',720],[2035,'flowers',2105],[2925,'farm',2855]]){
-  c.p.map=story.ids.village;
-  assert.deepEqual([...markers()],[650,2035,2925]);
-  c.p.x=x-140;assert.equal(story.useLocalPortal(),false);
-  c.p.x=x;assert(story.useLocalPortal());assert.equal(c.p.map,story.ids[id]);assert.equal(c.p.x,220);
-  assert.deepEqual([...markers()],[150]);
-  c.p.x=150;assert(story.useLocalPortal());assert.equal(c.p.map,story.ids.village);assert.equal(c.p.x,back);
+ for(const name of ['previousMapIndex','nextMapIndex','travelPortal','drawLocalMap'])
+  vm.runInNewContext(part(game,'function '+name+'(','\n}')+'\n}',c);
+ const pins={
+  village:[[650,'작은 언덕'],[2035,'별꽃이 피는 숲'],[2925,'베론의 농장']],
+  farm:[[150,'햇살잎 마을'],[1660,'작은 언덕']],
+  hill:[[150,'베론의 농장'],[1610,'햇살잎 마을']],
+  flowers:[[150,'햇살잎 마을']]
+ };
+ for(const [from,x,to,other,arrival,back] of [
+  ['village',650,'hill',1610,1540,720],['village',2035,'flowers',150,220,2105],
+  ['village',2925,'farm',150,220,2855],['farm',1660,'hill',150,220,1590]
+ ]){
+  c.loadMap(story.ids[from]);c.drawLocalMap();assert.deepEqual(c.pins,pins[from]);
+  c.p.x=x-140;assert.equal(c.travelPortal(),false);
+  c.p.x=x;c.p.y=457;assert.equal(c.travelPortal(),false);
+  c.p.y=574;assert(c.travelPortal());assert.equal(c.p.map,story.ids[to]);assert.equal(c.p.x,arrival);
+  c.drawLocalMap();assert.deepEqual(c.pins,pins[to]);
+  c.p.x=other;assert(c.travelPortal());assert.equal(c.p.map,story.ids[from]);assert.equal(c.p.x,back);
  }
 });
 test('open Windhaven and job travel gates share the sprout, while locked and secret gates stay separate',()=>{

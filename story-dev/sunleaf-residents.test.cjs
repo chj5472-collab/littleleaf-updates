@@ -143,18 +143,32 @@ test('Sunleaf width, distinct fixed portals and return coordinates persist throu
   for(const e of links){
    c.p.x=e.x;c.p.y=574;
    assert.equal(s.useLocalPortal(),true);
-   assert.equal(c.p.map,ids[e.to]);assert.equal(c.p.x,220);
+   assert.equal(c.p.map,ids[e.to]);assert.equal(c.p.x,e.to==='hill'?1540:220);
+   assert.equal(c.p.dir,e.to==='hill'?-1:1);
    assert.equal(c.p.story.count,1);assert.equal(c.p.story.id,id);
-   assert.equal(s.localPortals()[0].to,'village');
-   c.p.x=150;assert.equal(s.useLocalPortal(),true);
+   const back=s.localPortals().find(link=>link.to==='village');
+   assert.equal(back.x,e.to==='hill'?1610:150);
+   assert.equal(c.p.x,back.x+70*c.p.dir);
+   c.p.x=back.x;assert.equal(s.useLocalPortal(),true);
    assert.equal(c.p.map,ids.village);
    assert.ok(Math.abs(c.p.x-e.x)<140);
    assert.equal(c.p.story.count,1);
   }
+  c.p.x=2925;assert(s.useLocalPortal());
+  assert.equal(c.p.map,ids.farm);
+  c.p.x=1660;assert(s.useLocalPortal());
+  assert.deepEqual([c.p.map,c.p.x,c.p.dir],[ids.hill,220,1]);
+  c.p.x=150;assert(s.useLocalPortal());
+  assert.deepEqual([c.p.map,c.p.x,c.p.dir],[ids.farm,1590,-1]);
+  assert.equal(c.p.story.count,1);assert.equal(c.p.story.id,id);
  }
  c.p.story={id:'fruit',status:'ready'};c.p.map=ids.farm;
- assert.equal(s.exit(),ids.village);assert.equal(s.portalX(),150);
+ assert.equal(s.exit(),ids.hill);assert.equal(s.portalX(),1660);
  c.p.map=ids.village;assert.equal(s.exit(),ids.hill);assert.equal(s.portalX(),650);
+ c.p.map=ids.hill;c.p.story.id='heal';
+ assert.equal(s.exit(),ids.village);assert.equal(s.portalX(),1610);
+ c.p.story.id='farm';assert.equal(s.exit(),ids.farm);assert.equal(s.portalX(),150);
+ c.p.story.id='flower';assert.equal(s.exit(),ids.village);assert.equal(s.portalX(),1610);
  c.p.story={id:'flower',status:'active',count:2};c.p.map=ids.flowers;
  assert.equal(s.exit(),undefined);assert.equal(s.localPortals()[0].to,'village');
  c.p.x=150;c.p.y=475;assert.equal(s.useLocalPortal(),false);

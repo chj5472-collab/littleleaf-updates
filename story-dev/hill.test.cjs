@@ -51,7 +51,7 @@ test('the ground cannot harvest the fruit and a completed pickup stays gone for 
  p.story={id:'stone',count:0,status:'ready'};
  story.accept(true);
  assert.equal(art.picked(p.story),true);
- assert.equal(w.mobs.length,3);
+ assert.equal(w.mobs.length,story.current().total);
  assert.ok(w.mobs.every(m=>m.monsterId==='grass_slime'));
  assert.equal(art.picked({id:'heal',history:{fruit:{coins:10}}}),true);
  assert.equal(art.picked({id:'fruit',history:{fruit:true},count:0}),false);
