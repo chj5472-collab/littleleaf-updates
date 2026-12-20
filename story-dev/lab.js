@@ -54,7 +54,7 @@
   el('level').value=p.level;el('map').value=p.map;el('stage').value=s.current()?.id||'dream';
   for(const k of ['god','lines'])el(k).setAttribute('aria-pressed',s[k]);
   for(const k of ['near','move','hide','line','accept','finish'])el(k).disabled=!s.match()||p.story.status==='done';
-  el('accept').disabled ||= p.story?.status!=='ready'||p.story.id==='knife';
+  el('accept').disabled ||= p.story?.status!=='ready';
   for(const k of ['add','clear'])el(k).disabled=!s.here();
   for(const k of ['reset','jump'])el(k).disabled=!!p.job;
   el('return').disabled=!s.current();
@@ -148,7 +148,16 @@
    '강제 완료 시 지급 없음','', '이 캐릭터의 지급 기록',
    ...[...s.stages,...(p.story.chapter?LeafChapter.log():[])].filter(t=>h[t.id]).map(t=>t.title+'  '+fmt(h[t.id]))].join('\n'));
  };
- wire('jump',()=>s.jump(el('stage').value));wire('accept',s.accept);wire('finish',()=>s.complete(true));
+ wire('jump',()=>s.jump(el('stage').value));
+ wire('accept',()=>{
+  // Use the real quest conversation instead of silently accepting the quest.
+  if(window.LeafChapter?.on()){
+   if(p.story.id==='rage')return s.autoRage();
+   const x=s.marker();
+   if(Number.isFinite(x)){p.x=x-70;p.y=GROUND;p.vx=p.vy=0;cam=cameraForPlayer()}
+  }
+  s.converse();
+ });wire('finish',()=>s.complete(true));
  wire('reset',()=>{if(confirm('앞뜰 수면 장면부터 다시 시작할까요? 레벨·스킬·스탯이 초기화되고 보상 기록은 유지됩니다.'))s.jump('dream',true)});
  wire('line',s.replay);wire('opening',window.replayOpening);
  wire('apply',()=>{

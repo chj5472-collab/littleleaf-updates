@@ -29,6 +29,7 @@ window.LeafChapter=(()=>{
  function sync(){
   const a=p.story,q=current();
   if(!q){
+   if(state()?.index===3)delete state().debugReplay;
    const leaving=a.actorCue==='leonExit'&&!p.job&&a.place==='wind';
    Object.assign(a,{id:'patrol',status:'done',count:30});
    if(!p.job&&a.place!=='windhaven')a.place='wind';
@@ -44,7 +45,7 @@ window.LeafChapter=(()=>{
   if(!a.chapter&&!keys.includes(a.id)&&!old.includes(a.id))return;
   const j=a.journal??={version:1,entries:{},pins:[],muted:[]};
   a.history??={};
-  const paid=p.job||old.includes(a.id)||a.history['windhaven:03']||a.history.patrol||a.id==='patrol'&&['done','training'].includes(a.status);
+  const paid=!j.windhaven?.debugReplay&&(p.job||old.includes(a.id)||a.history['windhaven:03']||a.history.patrol||a.id==='patrol'&&['done','training'].includes(a.status));
   const index=paid?3:a.id==='rescue'&&a.status==='done'?2:Math.max(0,keys.indexOf(a.id));
   if(!j.windhaven||paid&&j.windhaven.index<3||index===2&&j.windhaven.index<2){
    const active=index===2&&a.id==='patrol'&&a.status==='active'?{counts:[a.count||0],seen:[]}:null;
@@ -58,13 +59,13 @@ window.LeafChapter=(()=>{
  function changed(action,q){
   if(!p.story.chapter)return;
   const n=rows.findIndex(r=>r.id===q.id)+1,a=p.story;
-  const from=a.actorX??480;
+  const from=a.actorX??480,replaying=state()?.debugReplay;
   sync();
   if(action==='report'){
    if(n===1)Object.assign(a,{actorCue:'rescue',actorPlace:'wind',actorPlayerX:p.x});
    if(n===3)Object.assign(a,{actorCue:'leonExit',actorFrom:from,actorPlayerX:p.x,actorPlace:'wind'});
    const book=a.history??={};
-   if(!book[q.id]){
+   if(!book[q.id]&&!(replaying&&book[keys[n-1]])){
     const r=book[q.id]=reward(n-1);
     p.coins=(p.coins||0)+r.coins;
     if(r.xp)gainXP(r.xp);
@@ -154,6 +155,34 @@ window.LeafChapter=(()=>{
   if(key==='talk'&&Number.isFinite(x)&&Math.abs(x-p.x)>100)return [x<p.x?'left':'right',label,x,y-160];
   return [portal&&Math.abs(x-p.x)>62?(x<p.x?'left':'right'):key,label,x,y-160,'',portal];
  }
+ // F8 starts paid quests again without changing their payout receipts.
+ function debugStart(id){
+  const index=keys.indexOf(id),a=p.story;
+  if(index<0||!a||p.job)return false;
+  const j=a.journal??={version:1,entries:{},pins:[],muted:[]};
+  j.windhaven={version:1,pace:2,index,history:rows.slice(0,index).map(q=>q.id),items:{corrupted_leaf:1},active:null,debugReplay:true};
+  a.chapter=1;sync();return true;
+ }
+ function patrolLines(q){
+  return q.status==='available'?[
+    '내가 싸우는 법을 알려 주마. 먼저 상대를 똑바로 봐라.',
+    '멀리 있을 땐 돌을 던져라. 가까이 오면 검을 한 번 휘두르고, 한 걸음 물러서서 다음 공격을 준비하는 거다.',
+    '자, 이 숲에서 풀방울 30마리를 잡아 보렴. 다 잡으면 내게 돌아오너라.'
+   ]:q.status==='ready'?[
+    '잘했다. 이젠 상대가 움직일 때까지 기다릴 줄 아는구나.',
+    '오른쪽 숲길 끝에 있는 포탈을 지나면 바람결 마을이 나온다. 내가 먼저 가 있을 테니, 거기서 보자꾸나.'
+   ]:['아직 '+(30-q.objectives[0].count)+'마리 남았구나. 서두르지 말고 한 마리씩 상대해 보렴.'];
+ }
+ // Dialogue preview is read-only, even if the player is next to Leon.
+ function replay(){
+  const q=current(),n=number();
+  if(!on()||!q)return false;
+  const card=n===1?{...q,npc:'모험가',npcId:'player',dialogueKey:'rage',fieldLines:[lines[0]]}:
+   n===2?{...q,npc:'레온',npcId:'leon',dialogueKey:'rescue',fieldLines:[lines[1]]}:
+   {...q,npc:'레온',npcId:'leon',fieldLines:patrolLines(q)};
+  StoryDialogue.open(card,'replay',()=>{});
+  return true;
+ }
  function talk(id){
   if(!on()||StoryTrial.active()||p.story.actorCue||p.story.crystalX!=null)return false;
   const q=current(),n=number(),a=p.story,slot=activeCharacterSlot,map=p.map;
@@ -162,14 +191,7 @@ window.LeafChapter=(()=>{
   if(marker()!==p.x)p.dir=Math.sign(marker()-p.x);
   if(n===3){
    const offer=q.status==='available',report=q.status==='ready';
-   const fieldLines=offer?[
-    '내가 싸우는 법을 알려 주마. 먼저 상대를 똑바로 봐라.',
-    '멀리 있을 땐 돌을 던져라. 가까이 오면 검을 한 번 휘두르고, 한 걸음 물러서서 다음 공격을 준비하는 거다.',
-    '자, 이 숲에서 풀방울 30마리를 잡아 보렴. 다 잡으면 내게 돌아오너라.'
-   ]:report?[
-    '잘했다. 이젠 상대가 움직일 때까지 기다릴 줄 아는구나.',
-    '오른쪽 숲길 끝에 있는 포탈을 지나면 바람결 마을이 나온다. 내가 먼저 가 있을 테니, 거기서 보자꾸나.'
-   ]:['아직 '+(30-q.objectives[0].count)+'마리 남았구나. 서두르지 말고 한 마리씩 상대해 보렴.'];
+   const fieldLines=patrolLines(q);
    StoryDialogue.open({...q,alwaysShow:true,npc:'레온',npcId:'leon',fieldLines,total:offer?30:0},offer?'offer':'field',()=>{
     if(slot!==activeCharacterSlot||a!==p.story||p.map!==map||current()?.id!==q.id||current().status!==q.status)return;
     if(offer)api.accept(slot,q.id,'leon');
@@ -203,6 +225,6 @@ window.LeafChapter=(()=>{
     reward:p.story.history[r.id]||reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
  }
- return {on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,tick,log,reward,
+ return {on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStart,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

@@ -1033,7 +1033,7 @@ const Story=(()=>{
   });
  }
  function converse(replay=false){
-  if(chapter()){return LeafChapter.talk()}
+  if(chapter()){return replay?LeafChapter.replay():LeafChapter.talk()}
   const a=get(),q=current();
   if(!match()||a.status==='done')return;
   const hero=p,slot=activeCharacterSlot;
@@ -1294,6 +1294,7 @@ const Story=(()=>{
   const q=stages.find(a=>a.id===id);if(!q||p.job)return;
   p.story={...state(q),knifeUid:get()?.knifeUid,history:get()?.history??{}};p.level=q.lv;p.xp=0;
   if(p.story.journal)delete p.story.journal.windhaven;
+  window.LeafChapter?.debugStart?.(q.id);
   
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();

@@ -205,7 +205,7 @@ const Windhaven=(()=>{
   const hero=p,map=p.map,slot=activeCharacterSlot;
   if(policy?.talk?.(person.npcId))return true;
   if(person.x!==p.x)p.dir=Math.sign(person.x-p.x);
-  StoryDialogue.open({id:'windhaven-dialogue',npc:person.npcName,npcId:person.npcId,
+  StoryDialogue.open({id:'windhaven-dialogue',onceGreeting:true,npc:person.npcName,npcId:person.npcId,
    fieldLines:person.lines,line:person.lines[0]},'field',()=>{
    if(finish&&hero===p&&slot===activeCharacterSlot&&map===p.map&&Story.shopAt()?.target===person.npcId)finish();
   });

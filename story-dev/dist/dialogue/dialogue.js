@@ -273,10 +273,10 @@ const StoryDialogue=(()=>{
  }
  function open(q,mode,finish,guide){
   if(job||Story.paused||!started)return;
-  // Reuse the original settlement callback. Only a completed introduction counts.
+  // Only explicitly optional merchant greetings are one-time. Quest offers,
+  // reports and help must never run their settlement just because an NPC was met.
   const npc=q.npc,hero=p;
-  if(!q.alwaysShow&&!(q.id==='drill'&&mode==='report')&&npc&&npc!=='모험가'&&q.npcId!=='player'&&mode!=='replay'&&
-     !['dream','grass','farewell','rage','ash','boss','try'].includes(q.id)){
+  if(q.onceGreeting===true&&mode==='field'&&npc&&npc!=='모험가'){
    const met=(hero.helpSeen??={}).npcs??={};
    if(Object.hasOwn(met,npc)){finish();return}
    const accept=finish;
