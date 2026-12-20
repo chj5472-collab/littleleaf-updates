@@ -45,17 +45,35 @@ test('I, O, K and shop share the field, original handlers see their own panel, E
  escape();assert(!w.has('skills'));assert(w.has('character'));
  c.p={hp:1};w.tick();assert(!w.has('character'));assert($('menuBackdrop').hidden);
 });
-test('only a completed NPC greeting bypasses later dialogue and still invokes the original action',()=>{
+function dialogueFixture(){
  const code=read('dist/dialogue/dialogue.js');
  const open=code.slice(code.indexOf(' function open(q,mode,finish,guide){'),code.indexOf(' prev.onclick=previous;'));
  const c={Story:{paused:false,brief(){}},started:true,p:{story:{}},job:null,story:{},reports:{},show(){},
   clearHeldInputs(){},box:{showModal(){}},document:{body:{classList:{add(){}}}}};
  vm.runInNewContext(open,c);
+ return c;
+}
+test('only a completed NPC greeting bypasses later dialogue and still invokes the original action',()=>{
+ const c=dialogueFixture();
  let n=0;const act=()=>c.open({npc:'루미',id:'windhaven-dialogue',fieldLines:['반가워요']},'field',()=>n++);
  act();assert(c.job);c.job=null;c.Story.paused=false;
  act();assert(c.job);c.job.finish();c.job=null;c.Story.paused=false;
  c.p=JSON.parse(JSON.stringify(c.p));act();assert.equal(c.job,null);assert.equal(n,2);
  c.p={story:{}};act();assert(c.job);
+});
+test('meeting Veron for carrots cannot auto-accept or auto-complete the grass quest',()=>{
+ const c=dialogueFixture(),q={id:'grass',npc:'베론',total:5};
+ c.p.helpSeen={npcs:{베론:true}};
+ const actions=[];
+ for(const [mode,confirm] of [['offer',false],['offer',true],['report',true]]){
+  c.open(q,mode,()=>actions.push(mode));
+  assert.deepEqual(actions,mode==='offer'?[]:['offer']);
+  assert.equal(c.job.choice,mode==='offer');
+  if(confirm)c.job.finish();
+  c.job=null;c.Story.paused=false;
+ }
+ assert.deepEqual(actions,['offer','report']);
+ assert.equal(c.p.helpSeen.npcs.베론,true);
 });
 test('UI loads before lessons and live extensions, and save includes per-character records',()=>{
  function patch(file){
