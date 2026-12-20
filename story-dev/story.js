@@ -846,9 +846,8 @@ const Story=(()=>{
   if(!item)return;
   const name=lootName(item);
   if(item.pending)return name+' · 가방이 가득 차 수령 대기 중입니다.';
-  const unique=!!window.LeafFirstJob?.get(item.itemId)?.chapter;
-  window.LeafLootFX?.pickup?.(d.tile,unique);
-  if(unique)return (known?'✦ 보스 고유 장비 · ':'✦ NEW · 고유 장비 등록 · ')+name;
+  d.unique=!!window.LeafFirstJob?.get(item.itemId)?.chapter;
+  if(d.unique)return (known?'✦ 보스 고유 장비 · ':'✦ NEW · 고유 장비 등록 · ')+name;
   return window.LeafLootFX?.notice(name,!known)??itemNotice(name);
  }
  // Both renderers use the same tap/hold rules. Only time after landing counts as flight.
@@ -878,19 +877,20 @@ const Story=(()=>{
    if(fly(d,pressed,dt,true))arrived=true;
    if(d.flight)d.homing=true;
   }
-  if(!arrived)return;
+  if(!arrived)return false;
   const waiting=drops.filter(d=>d.flight!==1);
   drops=drops.filter(d=>d.flight===1);
-  try{collectDrops(0)}finally{drops=waiting.concat(drops)}
+  const count=drops.length;
+  try{collectDrops(0);return drops.length<count}finally{drops=waiting.concat(drops)}
  }
  function collectField(dt){
   if(MAPS[p.map]?.spring)window.LeafSprings?.tick();
   const pressed=pickupQueued||(typeof keys!=='undefined'&&keys.has(bindings.pickup));
   pickupQueued=false;
   reach=Math.max(0,reach-dt);
-  if(typeof drops!=='undefined'&&drops.length)tickDrops(dt,pressed);
-  if(!pickups.length)return;
-  let dirty=false;
+  const nativePickup=typeof drops!=='undefined'&&drops.length&&tickDrops(dt,pressed);
+  if(!pickups.length&&!nativePickup)return;
+  let dirty=false,bestGear;
   pickups=pickups.filter(d=>{
    if(d.map!==p.map||d.slot!==activeCharacterSlot)return false;
    d.age+=dt;
@@ -904,10 +904,13 @@ const Story=(()=>{
    if(notice==='')return false;
    if(!notice){d.flight=0;return true}
    if(get()?.id==='grass')get().pickupTaught=true;
+   // Only settled equipment gets a tier chime. Unique drops take priority.
+   if(d.unique!==undefined&&(!bestGear||d.unique||!bestGear.unique&&d.tile>bestGear.tile))bestGear=d;
    dirty=true;window.LeafHuntLog?.push(notice);
    return false;
   });
   if(dirty){save();hud()}
+  if(dirty||nativePickup)window.LeafLootFX?.pickup?.(bestGear?.tile,bestGear?.unique);
  }
  function drawField(){
   for(const d of pickups){

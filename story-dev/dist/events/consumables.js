@@ -193,6 +193,7 @@ window.LeafConsumables=(()=>{
   set(d,id,n-1);d.until.potion=now+item.cooldownMs;
   p.hp+=hp;p.mp+=mp;
   if(lesson)p.story.count=2;else Story.healed();
+  window.LeafLootFX?.drink?.();
   return done('');
  }
  return Object.freeze({catalog:()=>catalog,snapshot,previewReturn,use,arrive,sellBasket,

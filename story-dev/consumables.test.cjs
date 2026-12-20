@@ -6,7 +6,7 @@ function game(){
   p:{hp:12,mp:90,map:0,potions:5,story:{id:'grass',history:{}},coins:5000},
   MAPS:['village','farm','hill','windvale','cave'].map(storyId=>({name:storyId,storyId})),
   maxHP:()=>200,maxMP:()=>100,loadMap(i){c.p.map=i;c.api.arrive()},save(){c.saved=JSON.stringify(c.p)},hud(){},hits:0,
-  Story:{ids:{village:0,farm:1,hill:2,windvale:3,cave:4},shopAt:()=>({target:c.p.map===0?'veron':'windvale'}),
+  Story:{ids:{village:0,farm:1,hill:2,windvale:3,cave:4},shopAt:()=>({target:c.p.map===0?'mia':'windvale'}),
    here:()=>true,healed(){c.hits++},exit:()=>c.exit}};
  c.window=c;vm.runInNewContext(read('dist/events/consumables.js'),c);c.api=c.LeafConsumables;c.api.arrive();return c;
 }
@@ -134,17 +134,30 @@ test('Windhaven gear host rechecks category, merchant and character for actual p
  assert(!h.open(visit('windhaven_general')));
 });
 
-test('potion heal is silent and a stack sale rolls back if repurchase cannot be saved',()=>{
+test('potion healing plays once without a popup and a failed repurchase rolls back',()=>{
  const c=game(),a=c.api;
+ let drinks=0;c.LeafLootFX={drink(){drinks++}};
  vm.runInNewContext(read('dist/gear/buyback.js'),c);
  c.p.mp=87.7465;assert(a.buy('small_mp_potion',4,0).ok);
  assert.equal(a.use('small_mp_potion',0).message,'');assert.equal(c.p.mp,100);
+ assert.equal(a.use('small_mp_potion',0).code,'cooldown');assert.equal(drinks,1);
  const balance=c.p.coins;assert(a.sell('small_mp_potion',3,0).ok);
- c.p=JSON.parse(c.saved);const r=c.p.buyback[0],saved=c.save;
- const undo=()=>c.LeafBuyback.redeem(c.p,0,r,()=>true);
- c.p.coins=0;assert.match(undo(),/부족/);c.p.coins=balance+r.cost;
- c.save=()=>false;assert.match(undo(),/저장/);assert.equal(a.snapshot().counts[r.id],0);
- assert.equal(c.p.coins,balance+r.cost);assert.equal(c.p.buyback[0],r);
+ // Buyback receipts belong to the open shop and are never saved with the character.
+ assert.equal(JSON.parse(c.saved).buyback,undefined);
+ const saved=c.save,cost=4;let button,message;
+ c.document={createElement(tag){
+  const node={isConnected:true,append(){},setAttribute(){}};
+  if(tag==='button')button=node;
+  return node;
+ }};
+ function undo(){
+  c.LeafBuyback.draw({replaceChildren(){}},()=>true,m=>message=m);
+  button.onclick({detail:1});return message;
+ }
+ c.p.coins=0;assert.match(undo(),/부족/);c.p.coins=balance+cost;
+ c.save=()=>false;assert.match(undo(),/저장/);assert.equal(a.snapshot().counts.small_mp_potion,0);
+ assert.equal(c.p.coins,balance+cost);
  c.save=saved;assert.match(undo(),/완료/);assert.equal(c.p.coins,balance);
- assert.equal(a.snapshot().counts[r.id],3);assert.equal(c.p.buyback.length,0);
+ assert.equal(a.snapshot().counts.small_mp_potion,3);assert.equal(drinks,1);
+ button.onclick({detail:1});assert.match(message,/다시 확인/);
 });

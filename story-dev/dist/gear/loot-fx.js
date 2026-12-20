@@ -1,5 +1,5 @@
 'use strict';
-// Lightweight canvas-only loot presentation. No pickup, reward, inventory or save writes.
+// Item visuals and sound only. No reward, inventory or save writes.
 window.LeafLootFX=(()=>{
  const tiers=Object.freeze([
   Object.freeze({name:'일반',color:'#d9f0cc',beam:'#81c98a'}),
@@ -51,28 +51,52 @@ window.LeafLootFX=(()=>{
   if(typeof label==='function'&&(d.age||0)<2.4)label(g,trophy?.chapter?'✦ 보스 고유':t.name,d.x,d.y-52,12,trophy?.trim||t.color);
   return true;
  }
- let last=-Infinity,lastRank=0;
- function pickup(tile,unique=false){
-  if((!unique&&!(tile>=14))||typeof leafSound==='undefined')return;
+ let last=-Infinity,lastRank=0,context;
+ function play(kind,rank=0){
   try{
+   if(typeof leafSound==='undefined'||globalThis.document?.hidden)return;
    const bus=leafSound.storyBus?.(),ac=bus?.ac;
-   if(!bus?.out||ac?.state!=='running')return;
-   const now=ac.currentTime,rank=unique?5:tile>=21?4:3;
-   if(now>=last&&now-last<.32&&rank<=lastRank)return;
-   last=now;lastRank=rank;
-   const tones=unique?[494,740,988,1245,1480,1976]:rank===4?[659,988,1319,1661,1976]:[523,784,1047];
-   tones.forEach((hz,i)=>{
-    const start=now+i*.064,o=ac.createOscillator(),amp=ac.createGain();
-    o.frequency.value=hz;
+   if(!bus?.out||ac?.state!=='running'||bus.out.gain?.value===0)return;
+   if(context!==ac){context=ac;last=-Infinity;lastRank=0}
+   const now=ac.currentTime;
+   function tone(delay,hz,length,level,attack,endHz,glide){
+    const start=now+delay,o=ac.createOscillator(),amp=ac.createGain();
+    o.frequency.setValueAtTime(hz,start);
+    if(endHz)o.frequency.exponentialRampToValueAtTime(endHz,start+glide);
     amp.gain.setValueAtTime(.0001,start);
-    amp.gain.exponentialRampToValueAtTime(.046,start+.009);
-    amp.gain.exponentialRampToValueAtTime(.0001,start+.34);
-    o.connect(amp);amp.connect(bus.out);o.start(start);o.stop(start+.35);
-   });
+    amp.gain.exponentialRampToValueAtTime(level,start+attack);
+    amp.gain.exponentialRampToValueAtTime(.0001,start+length);
+    o.connect(amp);amp.connect(bus.out);
+    o.onended=()=>{o.disconnect();amp.disconnect()};
+    o.start(start);o.stop(start+length+.01);
+   }
+   if(kind==='drink'){
+    // A light bottle tap, two liquid glides and a quiet, rising glass tail.
+    tone(0,1320,.068,.036,.003);
+    tone(.018,428,.125,.094,.006,210,.045);
+    tone(.102,246,.154,.086,.009,586,.06);
+    tone(.175,784,.235,.046,.014);
+    tone(.22,1175,.21,.035,.016);
+    return;
+   }
+   // Group near-simultaneous arrivals. A higher tier may still take priority.
+   if(now-last<(lastRank ? .32 : .105)&&rank<=lastRank)return;
+   last=now;lastRank=rank;
+   if(!rank){
+    tone(0,554,.105,.071,.004,784,.032);
+    tone(.034,1175,.154,.054,.005);
+    tone(.035,2357,.074,.014,.004);
+    return;
+   }
+   const tones=rank===5?[494,740,988,1245,1480,1976]:rank===4?[659,988,1319,1661,1976]:[523,784,1047];
+   tones.forEach((hz,i)=>tone(i*.064,hz,.34,.046,.009));
   }catch{/* Audio availability must never affect item settlement. */}
+ }
+ function pickup(tile,unique=false){
+  play('loot',unique?5:tile>=21?4:tile>=14?3:0);
  }
  function notice(name,fresh){
   return (fresh?'NEW · 장비도감 등록 · ':'장비 획득 · ')+name;
  }
- return Object.freeze({tiers,tier,draw,notice,pickup});
+ return Object.freeze({tiers,tier,draw,notice,pickup,drink:()=>play('drink')});
 })();
