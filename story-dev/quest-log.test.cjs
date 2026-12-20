@@ -119,7 +119,7 @@ test('Mia lesson uses one existing mixed potion and retains inventory on the nex
  c.s.accept();assert.equal(c.p.story.count,0);
  assert(a.use('mixed_potion',0).ok);assert.equal(c.p.potions,1);assert.equal(c.p.story.count,1);
  const deadline=c.p.story.consumables.until.potion;
- c.s.complete();c.reload();assert.equal(c.p.story.id,'knife');
+ c.s.complete();c.reload();assert.equal(c.p.story.id,'miaMana');
  assert.equal(c.p.story.consumables.until.potion,deadline);assert.equal(a.snapshot().counts.mixed_potion,1);
 });
 
@@ -207,4 +207,18 @@ test('Duncan resumes at the hat purchase after selling one pair, then requires e
  c.p.story.count=2;s.complete();assert.equal(c.p.story.id,'veronTrade');
  assert.deepEqual(steps(),[1,1,0]);
  c.p.story.count=3;s.complete();assert.equal(c.p.story.id,'flower');
+});
+test('Mia mana purchase persists and only the lesson permits drinking at full MP',()=>{
+ const c=setup('miaMana');
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/consumables.js','utf8'),c);
+ const a=c.LeafConsumables,counts=()=>Array.from(c.row('miaMana').objectives,o=>o.count);
+ c.p.x=c.s.marker();c.p.hp=c.p.mp=100;c.p.coins=30;c.s.accept(true);
+ assert(a.buy('small_mp_potion',1,0).ok);assert.deepEqual(counts(),[0,0]);
+ c.save=()=>false;assert.equal(a.buy('mp_potion',1,0).code,'save');c.save=()=>true;
+ assert.equal(c.p.coins,25);assert.deepEqual(counts(),[0,0]);
+ assert(a.buy('mp_potion',1,0).ok);c.reload();assert.equal(c.p.coins,15);
+ assert.deepEqual(counts(),[1,0]);assert.equal(a.sell('mp_potion',1,0).code,'lesson');
+ assert.equal(a.use('small_mp_potion',0).code,'full');
+ assert(a.use('mp_potion',0).ok);c.reload();assert.deepEqual(counts(),[1,1]);
+ assert.equal(a.snapshot().counts.mp_potion,0);assert.equal(c.p.mp,100);
 });

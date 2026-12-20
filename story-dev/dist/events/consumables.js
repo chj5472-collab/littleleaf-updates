@@ -63,6 +63,7 @@ window.LeafConsumables=(()=>{
   if(typeof id!=='string'||!Object.hasOwn(catalog,id))return fail('unknown','아이템을 찾지 못했어요.');
  }
  function done(message){save();hud();window.LeafWindows?.refresh();return {ok:true,code:'ok',message}}
+ const manaLesson=(id,step)=>id==='mp_potion'&&p.story.id==='miaMana'&&p.story.status==='active'&&p.story.count===step;
  function trade(buy,id,n,slot){
   id=canonical(id);
   const invalid=check(id,slot);if(invalid)return invalid;
@@ -72,14 +73,17 @@ window.LeafConsumables=(()=>{
   const d=data(true),old=count(d,id),next=old+(buy?n:-n);
 
   if(next<0||buy&&next>item.maxStack)return fail('stack','보유 수량과 최대 수량을 확인해 주세요.');
-  if(!buy&&id===mixed&&!next&&p.story.id==='heal'&&p.story.status==='active'&&!p.story.count)
+  if(!buy&&!next&&(manaLesson(id,1)||id===mixed&&p.story.id==='heal'&&p.story.status==='active'&&!p.story.count))
    return fail('lesson','수업에 쓸 물약 한 개를 남겨 주세요.');
   const coins=p.coins+(buy?-item.buy:item.sell)*n;
   if(!valid(p.coins)||!valid(coins))return fail('coins','거래 가능한 코인을 확인해 주세요.');
   const before={data:p.story.consumables,potions:p.potions,coins:p.coins};
+  const lesson=buy&&at==='sunleaf'&&manaLesson(id,0);
   set(d,id,next);p.coins=coins;
+  if(lesson)p.story.count=1;
   if(save()===false){
    p.story.consumables=before.data;p.potions=before.potions;p.coins=before.coins;
+   if(lesson)p.story.count=0;
    return fail('save','저장하지 못해 거래를 취소했어요.');
   }
   if(!buy)window.LeafBuyback?.record(p,'supply',id,n,item.sell*n);
@@ -98,7 +102,7 @@ window.LeafConsumables=(()=>{
    const item=catalog[e.itemId],n=count(d,e.itemId);
    if(e.count!==n||e.quoted!==item.sell||!valid(e.quantity)||!e.quantity||e.quantity>n)
     return fail('quantity','보유 수량과 가격을 다시 확인해 주세요.');
-   if(e.itemId===mixed&&e.quantity===n&&p.story.id==='heal'&&p.story.status==='active'&&!p.story.count)
+   if(e.quantity===n&&(manaLesson(e.itemId,1)||e.itemId===mixed&&p.story.id==='heal'&&p.story.status==='active'&&!p.story.count))
     return fail('lesson','수업에 쓸 물약 한 개를 남겨 주세요.');
    seen.add(e.itemId);total+=e.quantity*item.sell;
   }
@@ -184,9 +188,11 @@ window.LeafConsumables=(()=>{
   }
   const rate=1+(window.LeafFirstJob?.stat(p,'healing')||0)/100;
   const hp=Math.max(0,Math.min(Math.round(item.hp*rate),maxHP()-p.hp)),mp=Math.max(0,Math.min(Math.round(item.mp*rate),maxMP()-p.mp));
-  if(!hp&&!mp)return fail('full','회복할 수 있는 체력이나 마나가 없어요.');
+  const lesson=manaLesson(id,1);
+  if(!hp&&!mp&&!lesson)return fail('full','회복할 수 있는 체력이나 마나가 없어요.');
   set(d,id,n-1);d.until.potion=now+item.cooldownMs;
-  p.hp+=hp;p.mp+=mp;Story.healed();
+  p.hp+=hp;p.mp+=mp;
+  if(lesson)p.story.count=2;else Story.healed();
   return done('');
  }
  return Object.freeze({catalog:()=>catalog,snapshot,previewReturn,use,arrive,sellBasket,

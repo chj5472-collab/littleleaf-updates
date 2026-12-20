@@ -353,7 +353,7 @@ window.LeafTradeGuide=(()=>{
  }
  function tick(){
   const a=started&&p?.story;
-  if(!a||a.status!=='active'||!(a.id==='knife'&&!a.count&&a.knifeUid||a.id==='veronTrade'&&a.count<3)||
+  if(!a||a.status!=='active'||!(a.id==='knife'&&!a.count&&a.knifeUid||a.id==='veronTrade'&&a.count<3||a.id==='miaMana'&&a.count<2)||
      p.job||p.hp<=0||document.hidden||window.leafLoading||Story.paused||
      document.querySelector('dialog:modal,.ll-tip-shield'))return hide();
   const step=window.LeafGearUI?.tradeGuide?.(),node=step?.node;

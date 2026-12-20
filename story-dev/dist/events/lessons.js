@@ -92,7 +92,7 @@
  };
  const open=openMenu;
  openMenu=function(type,...args){
-  if(type==='inventory'&&inventoryTab!=='도감'&&Story.lesson()?.[0]==='inventory')inventoryTab=p.story.id==='heal'?'소비':'장비';
+  if(type==='inventory'&&inventoryTab!=='도감'&&Story.lesson()?.[0]==='inventory')inventoryTab=['heal','miaMana'].includes(p.story.id)?'소비':'장비';
   const learn=type==='skills'&&(needsRock()||window.LeafHotbar?.needsSlot('rock'));
   if(learn)skillTab='adventurer';
   open(type,...args);

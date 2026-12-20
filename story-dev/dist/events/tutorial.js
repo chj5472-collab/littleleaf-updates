@@ -132,6 +132,10 @@ const StoryTutorial=(()=>{
    return [near?'talk':marker>p.x?'right':'left',label,near?null:marker,GROUND-230]
   }
   if(a.status==='training'||q.goal==='레벨'||q.goal==='돌'||q.goal==='처치')return;
+  if(q.id==='miaMana'&&a.status==='active'&&!a.count){
+   const near=Math.abs(p.x-marker)<=134;
+   return [near?'talk':marker>p.x?'right':'left','미아에게 마나 물약 구매',near?null:marker,GROUND-230];
+  }
   if(q.id==='veronTrade'&&a.status==='active'){
    const near=Math.abs(p.x-marker)<=134;
    const label=a.count===0?'던컨에게 바지 한 벌 판매':'던컨에게 밀짚모자 구매';

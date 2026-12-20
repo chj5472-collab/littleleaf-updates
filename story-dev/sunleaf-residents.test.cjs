@@ -10,7 +10,7 @@ function game(){
 }
 test('fixed residents stay in place; Elina leaves after treatment regardless of receipts',()=>{
  const c=game(),s=c.Story,expected='베론:1208,던컨:1682,미아:2573,엘리나:320';
- for(const [id,x] of [['meal',320],['heal',2573],['knife',1682],['veronTrade',1682],['flower',null]]){
+ for(const [id,x] of [['meal',320],['heal',2573],['miaMana',2573],['knife',1682],['veronTrade',1682],['flower',null]]){
   for(const history of [{},{heal:{xp:1,coins:1}}]){
    c.p.story={id,status:'ready',history};
    assert.equal(s.villageResidents().map(r=>r.npcName+':'+r.x).join(','),['meal','heal'].includes(id)?expected:expected.replace(',엘리나:320',''));
@@ -41,9 +41,13 @@ test('actual shop availability preserves quest dialogue priority and redirects t
  const begin=code.indexOf(' const windShop='),end=code.indexOf(' const dialog=',begin);
  c.LeafSupplyUI={};vm.runInNewContext(code.slice(begin,end)+'\nwindow.available=available;window.supplyOnly=supplyOnly;',c);
  c.p.story={id:'heal',status:'ready'};c.p.x=2573;assert.equal(c.available(),null);
+ c.p.story={id:'miaMana',status:'ready',count:0};assert.equal(c.available(),null);
+ c.p.story.status='active';assert.equal(c.available().target,'mia');
+ c.p.story.count=2;assert.equal(c.available(),null);
  c.p.x=1682;assert.equal(c.available().target,'duncan');
  c.p.story={id:'veronTrade',status:'active',count:0};c.p.x=1682;assert.equal(c.available().target,'duncan');
- c.p.story.count=2;assert.equal(c.available().target,'duncan');
+ c.p.story.count=1;assert.equal(c.available().target,'duncan');
+ c.p.story.count=2;assert.equal(c.available(),null); // Equip the purchased hat.
  c.p.story.count=3;assert.equal(c.available(),null);
  c.p.x=2573;assert.equal(c.available().target,'mia');assert.equal(c.supplyOnly('mia'),true);
  c.p.x=1208;assert.equal(c.available(),null);
@@ -66,14 +70,14 @@ test('Elina remains until the heal report finishes, then waits in the flower gro
  s.converse();assert.equal(hasElina(),true);
  // Closing/cancelling without the completion callback leaves the resident intact.
  s.converse();assert.equal(hasElina(),true);c.finish();
- assert.equal(c.p.story.id,'knife');assert.equal(hasElina(),false);assert.equal(cue,'elinaExit');assert.equal(c.p.story.actorFrom,320);
+ assert.equal(c.p.story.id,'miaMana');assert.equal(hasElina(),false);assert.equal(cue,'elinaExit');assert.equal(c.p.story.actorFrom,320);
  // Reloading or jumping back observes the selected story stage, not payout receipts.
  c.p.story=JSON.parse(JSON.stringify(c.p.story));assert.equal(hasElina(),false);
  c.p.story.id='flower';c.p.story.status='ready';c.p.map=s.ids.flowers;
  assert.ok(Number.isFinite(s.marker()));assert.equal(s.current().npc,'엘리나');
  c.p.map=s.ids.village;assert.equal(hasElina(),false);
  c.p.story.id='heal';assert.equal(hasElina(),true);
- assert.match(read('dist/dialogue/dialogue.js'),/던컨 아저씨가 대장간에서 널 기다리고 계신단다\."[,\s]+"~나는 별꽃을 좀 따러 숲에 먼저 가 볼까 한다/);
+ assert.match(read('dist/dialogue/dialogue.js'),/미아한테 물약 쓰는 법을 마저 배우고 대장간에 들르렴\."[,\s]+"~나는 별꽃을 좀 따러 숲에 먼저 가 볼까 한다/);
 });
 
 test('Sunleaf width, distinct fixed portals and return coordinates persist through every opening quest',()=>{
@@ -82,7 +86,7 @@ test('Sunleaf width, distinct fixed portals and return coordinates persist throu
  c.cam=0;c.cameraForPlayer=()=>Math.max(0,c.p.x-640);
  assert.equal(c.MAPS[ids.village].width,3075);
  assert.equal(c.MAPS[ids.village].spring.x,2331);
- for(const id of ['meal','farm','grass','fruit','stone','heal','knife','veronTrade','flower','alarm']){
+ for(const id of ['meal','farm','grass','fruit','stone','heal','miaMana','knife','veronTrade','flower','alarm']){
   c.p.story={id,status:'active',count:1,history:{}};
   c.p.map=ids.village;c.WORLD=3075;
   const links=s.localPortals();

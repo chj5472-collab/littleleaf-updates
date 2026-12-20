@@ -11,6 +11,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
  const lesson=visit.lesson&&!supply&&shop==='duncan'&&player.story?.id==='veronTrade'&&player.story.status==='active';
  const selling=lesson&&player.story.count===0,buying=lesson&&player.story.count===1;
  const pants=selling?player.story.saleIds||[]:[];
+ const mana=supply&&shop==='mia'&&player.story?.id==='miaMana'&&player.story.status==='active'&&!player.story.count;
  visit.tradeStep=null;
  const cart=supply?(visit.supplyCart??=[]):(visit.cart??=[]);
  const pending=pants.filter(uid=>!cart.some(e=>e.kind==='sell'&&e.uid===uid));
@@ -24,7 +25,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   },'ll-button lm-tab');
   pressed(tab,mode===name);nav.append(tab);
   if(selling&&mode!=='판매'&&name==='판매')visit.tradeStep={node:tab,label:'판매 탭을 눌러 보세요'};
-  if(buying&&mode!=='구매'&&name==='구매')visit.tradeStep={node:tab,label:'구매 탭을 눌러 보세요'};
+  if((buying||mana)&&mode!=='구매'&&name==='구매')visit.tradeStep={node:tab,label:'구매 탭을 눌러 보세요'};
  }
  const notice=el('div','lm-notice',visit.feedback||'');
  notice.setAttribute('role','status');
@@ -102,12 +103,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   }
   const yes=btn(verb+'하기',()=>finish(true),'ll-button ll-main lm-confirm');
   actions.append(yes,btn('취소',()=>finish(false)));
-  // The confirmation is modal. Keep its pointer in the same top layer.
-  if(guide&&window.LeafTutorialHand){
-   const {overlay,hand}=window.LeafTutorialHand('hat-confirm-guide');
-   actions.classList.add('lt-confirm');actions.append(overlay);
-   hand.classList.add('rg-up');overlay.hidden=false;
-  }
+  if(guide)confirmHand(actions);
   const item=el('div','lm-product');
   item.append(icon,el('strong','',name));
   dialog.append(el('strong','lm-heading',verb+' 확인'),item,
@@ -140,12 +136,16 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
    askQuantity(name,max,quoted,n=>{
     const ok=host.perform('buy',{shop,itemId,quoted,quantity:n,count:owned});
     update(ok?name+' 구매 완료 · −'+quoted*n+' 코인':'보유 코인과 수량을 다시 확인해 주세요.');
-   },true,owned);
+   },true,owned,mana&&itemId==='mp_potion');
   },'ll-cell lm-buy');
   const amount=el('b','lm-price',quoted.toLocaleString('ko-KR')+' 코인');
   amount.dataset.short=String(coins<quoted);
   cell.setAttribute('aria-label',name+' · '+amount.textContent);
   cell.append(supply.icon(itemId),amount);stock.append(cell);
+  if(mana&&itemId==='mp_potion'){
+   cell.classList.add('ll-objective');
+   visit.tradeStep={node:cell,label:'마나 물약을 한 병 구매하세요',scroll:stock};
+  }
   info.attach(cell,active,()=>({title:name,tag:'소비',detail:supply.effect(itemId),meta:'보유 '+owned+'개',icon:()=>supply.icon(itemId),help:coins<quoted?'코인 부족':'클릭하여 구매'}));
  }
  if(mode==='구매'&&!supply)for(let i=0;i<ids.length;i++){
@@ -177,7 +177,15 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   info.attach(cell,active,()=>({...info.gear(player,slot,i),help:coins<quoted?'코인 부족':'클릭하여 구매'}));
  }
  const tip=el('div','lm-quote');tip.hidden=true;box.append(tip);
- function askQuantity(name,count,unit,commit,buy=false,owned=count){
+ function confirmHand(actions){
+  // The confirmation is modal. Keep its pointer in the same top layer.
+  if(window.LeafTutorialHand){
+   const {overlay,hand}=window.LeafTutorialHand('hat-confirm-guide');
+   actions.classList.add('lt-confirm');actions.append(overlay);
+   hand.classList.add('rg-up');overlay.hidden=false;
+  }
+ }
+ function askQuantity(name,count,unit,commit,buy=false,owned=count,guide=false){
   const verb=buy?'구매':'판매',balance=player.coins;
   info.hide();
   if(!active()||box.querySelector('.lm-quantity'))return;
@@ -211,6 +219,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   const minus=btn('−1',()=>set((value()||1)-1)),plus=btn('+1',()=>set((value()||0)+1));
   group.append(btn('최저',()=>set(1)),minus,input,plus,btn('최대',()=>set(count)));
   if(buy)actions.append(confirm,btn('취소',()=>finish(false)));else actions.append(btn('취소',()=>finish(false)),confirm);
+  if(guide)confirmHand(actions);
   dialog.append(el('strong','lm-heading',verb+' 수량'),el('div','',name+' · 보유 '+format(owned)+'개 · 개당 '+format(unit)+' 코인'),group,sum,actions);
   input.oninput=refresh;
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!e.repeat)finish(true)}};

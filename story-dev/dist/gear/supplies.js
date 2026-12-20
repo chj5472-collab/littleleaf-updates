@@ -23,7 +23,7 @@ window.LeafSupplyUI=(()=>{
  function use(id,slot){
   const r=api.use(id,slot);if(r.message)msg(r.message);
   if(r.ok&&menuOpen==='inventory'){
-   if(p.story.id==='heal')closeMenu();else refreshInventory();
+   if(p.story.id==='heal'||p.story.id==='miaMana'&&id==='mp_potion'&&p.story.count===2)closeMenu();else refreshInventory();
   }
   tick();
  }
@@ -94,6 +94,9 @@ window.LeafSupplyUI=(()=>{
     return {detail:route?(route.ok?'귀환 예정 · '+route.name:route.message):effect(i),meta:'보유 '+state.counts[id]+' / '+i.maxStack+' · '+(i.town?'주문서':'물약')+' 공용 '+i.cooldownMs/1000+'초'+
      (left?' · 남은 시간 '+left+'초':'')+' · 판매 '+i.sell+' 코인',help:'더블 클릭으로 사용 · 한 번 눌러 단축키 선택'};
    },()=>select(i));
+   if(id==='mp_potion'&&p.story.id==='miaMana'&&p.story.status==='active'&&p.story.count===1){
+    cell.classList.add('lt-mana');cell.classList.add('ll-objective');
+   }
    cell.dataset.supply=id;cell.append(node('span','lsu-timer'));
   }
   // The grid is attached by the inventory after this synchronous pass.

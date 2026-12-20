@@ -708,6 +708,7 @@ window.LeafGearUI=(()=>{
   const s=Story.shopAt();
   if(!s||!(windGear(s.target)||(s.scene==='village'&&(s.target==='duncan'||s.target==='mia'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='sunleaf'))||(s.scene==='camp'&&s.target==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
   if(s.target==='duncan'&&trading())return s;
+  if(s.target==='mia'&&p.story?.id==='miaMana'&&p.story.status==='active'&&!p.story.count)return s;
   // A moved speaker or a collection target keeps priority over the counter.
   const point=Story.target(),npc=Story.marker();
   if((point&&Math.abs(p.x-point[0])<95&&Math.abs(p.y-point[1])<64)||
@@ -884,17 +885,24 @@ window.LeafGearUI=(()=>{
  function tradeGuide(){
   const a=p?.story;
   const knife=training()&&!!a.knifeUid;
-  if(!knife&&(a?.id!=='veronTrade'||a.status!=='active'||a.count>=3))return;
+  const mana=a?.id==='miaMana'&&a.status==='active'&&a.count<2;
+  if(!knife&&!mana&&(a?.id!=='veronTrade'||a.status!=='active'||a.count>=3))return;
   if(store){
-   if(knife||!same(store)||store.target!=='duncan'||!dialog.open||store.forge||
-      body.querySelector('.lm-quantity')||Story.shopAt()?.target!=='duncan')return;
+   const target=mana?'mia':'duncan';
+   if(knife||!same(store)||store.target!==target||!dialog.open||store.forge||
+      body.querySelector('.lm-quantity')||Story.shopAt()?.target!==target)return;
+   if(mana&&a.count===1)return {node:exit,label:'상점을 닫고 마나 물약을 마셔 보세요'};
    if(a.count===2)return {node:exit,label:'상점을 닫고 모자를 장착해 보세요'};
    return store.tradeStep;
   }
-  if(!knife&&(a.count!==2||!a.hatUid))return;
+  if(mana?a.count!==1:!knife&&(a.count!==2||!a.hatUid))return;
   if(!(window.LeafWindows?.has?.('inventory')??(menuOpen==='inventory')))
    return {node:document.getElementById('openInventory'),label:'인벤토리를 열어 보세요'};
   const root=document.getElementById('inventoryDetails');
+  if(mana){
+   if(inventoryTab!=='소비')return {node:Array.from(root.querySelectorAll('.skill-tab')).find(b=>b.textContent==='소비'),label:'소비 탭을 눌러 보세요'};
+   return {node:root.querySelector('.lt-mana'),label:'마나 물약을 더블 클릭해 마셔 보세요',scroll:root.querySelector('.ll-bag')};
+  }
   if(inventoryTab!=='장비')return {node:root.querySelector('.skill-tab'),label:'장비 탭을 눌러 보세요'};
   return {node:root.querySelector(knife?'.lt-knife':'.lt-hat'),
    label:(knife?'무쇠단검을':'밀짚모자를')+' 더블 클릭해 장착하세요',scroll:root.querySelector('.ll-bag')};

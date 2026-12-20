@@ -515,6 +515,10 @@ test('Robin gives only one farm pair across five kills, reload, restart and the 
   }
   s.complete();assert.equal(s.current().id,'heal');
   c.loadMap(s.ids.village);s.accept(true);s.healed();s.complete();c.reload();
+  assert.equal(s.current().id,'miaMana');c.p.x=s.marker();s.accept(true);
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/consumables.js','utf8'),c);
+  assert(c.LeafConsumables.buy('mp_potion',1,0).ok);
+  assert(c.LeafConsumables.use('mp_potion',0).ok);s.complete();
   assert.equal(s.current().id,'knife');s.accept(true);assert(s.wearKnife(c.p.story.knifeUid));s.complete();
   assert.equal(s.current().id,'veronTrade');assert.equal(s.current().total,3);
   s.accept(true);c.reload();s.restart();s.accept(true);
@@ -530,14 +534,18 @@ test('Robin gives only one farm pair across five kills, reload, restart and the 
   }
  }
 });
-test('Mia report calls the farmer once and the counter stays available at the village',()=>{
- const c=game(),s=c.s;let calls=0;
- c.StoryField.shopAt=()=>null;
- s.jump('heal');s.accept(true);s.healed();c.p.x=610;
- c.StoryDialogue={open(q,mode,finish){assert.equal(mode,'report');finish()}};
- c.LeafGearUI={teachTrade(){calls++;assert(c.p.story.tradeLesson);assert.equal(s.shopAt().target,'veron')}};
- s.converse();assert.equal(calls,1);assert.equal(s.current().id,'knife');
- delete c.p.story.tradeLesson;c.reload();assert.equal(s.shopAt(448,574).target,'veron');assert.equal(s.shopAt(610,574),null);
+test('Mia teaches mana after healing and explains the spring before Duncan',()=>{
+ const c=game(),s=c.s,modes=[];
+ c.StoryActors={tick(){}};
+ c.StoryDialogue={active:()=>false,open(q,mode,finish){modes.push(q.id+'-'+mode);finish()}};
+ s.jump('heal');s.accept(true);s.healed();s.converse();
+ assert.equal(s.current().id,'miaMana');s.converse();c.p.x=s.marker();
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/consumables.js','utf8'),c);
+ assert(c.LeafConsumables.buy('mp_potion',1,0).ok);
+ s.converse();assert.equal(s.current().id,'miaMana');
+ c.p.mp=10;assert(c.LeafConsumables.use('mp_potion',0).ok);assert.equal(c.p.mp,100);
+ s.converse();assert.equal(s.current().id,'knife');
+ assert.deepEqual(modes,['heal-report','miaMana-offer','miaMana-guide','miaMana-report']);
 });
 test('new adventurer begins empty, discovers attacks on learning, and keeps customized keys',()=>{
  const c=game(),s=c.s;

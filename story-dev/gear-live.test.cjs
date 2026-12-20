@@ -77,6 +77,11 @@ function setup(integrated=false){
  c.p.hp=86;c.p.mp=45;c.p.stats={};
  const run=code=>vm.runInContext(code,c);
  const field=run(read('dist/maps/story-field.js')+'\n;StoryField');
+ // Place the test player at each map's own counter.
+ let sceneId;
+ Object.defineProperty(c,'scene',{get:()=>sceneId,set(scene){
+  sceneId=scene;const shop=field.shopFor(scene,574);if(shop)c.p.x=shop.x;
+ }});
  c.scene='village';
  c.Story.shopAt=()=>field.shopAt(field.shopFor(c.scene,574),c.p.x,c.p.y);
  c.LeafFieldPreview={eligible:()=>!c.p.job,snapshot:()=>({mask:c.mask||0,preview:!!c.mask}),sync:actual=>{c.actual=actual},
@@ -379,7 +384,7 @@ test('both real shop zones, remapped talk, quest priority, pause and touch promp
  const fallback=()=>assert.equal(c.ACTIONS.talk(),'original');
  c.Story.target=()=>[900,574];fallback();c.Story.target=()=>null;
  c.Story.marker=()=>840;fallback();c.Story.marker=()=>null;
- c.p.x=840;fallback();c.p.x=922;
+ c.p.x=840;fallback();c.p.x=field.shopFor('village',574).x;
  for(const k of ['StoryDialogue','StoryTrial','StoryEvents']){
   c[k].active=()=>true;fallback();c[k].active=()=>false;
  }
@@ -927,7 +932,7 @@ test('Duncan upgrades update comparisons once, including after reloading, withou
   dialog.querySelectorAll('.ll-cell')[i].onmouseenter();
   assert.equal(popup(dialog).querySelector('.ll-equal').textContent,'교체 시 능력치 변화 없음');
  }
- click(dialog,'닫기');assert.equal(saves.length,3);assert.equal(JSON.stringify(c.p),saves.at(-1));
+ click(dialog,'닫기');c.scene='village';assert.equal(saves.length,3);assert.equal(JSON.stringify(c.p),saves.at(-1));
 });
 
 function bagStorage(c,store=new Map()){
@@ -1176,7 +1181,7 @@ test('Duncan accepts only one training pair, stages sales and forgets receipts o
  c.LeafWindows={show:node=>node.showModal(),refresh(){}};
  c.StoryDialogue.open=(q,mode,finish)=>{lines.push([q.id,mode]);finish()};
  c.p.story={id:'veronTrade',status:'active',count:0};
- c.Story.marker=()=>922;
+ c.Story.marker=()=>c.p.x;
  run('StoryLedger.prepareSale(p,0)');
  const pair=c.p.gear.inventory.slice();
  assert.equal(pair.length,1);assert.equal(pair[0].itemId,'farm_pants');
@@ -1218,7 +1223,7 @@ test('Duncan requires a confirmed purchase after sale and equipping that exact h
  const {c,dialog,run,click,bag}=setup(true);
  run(gear('market'));
  c.p.story={id:'veronTrade',status:'active',saleIds:[],singleSale:true,count:1};
- c.p.coins=6;c.Story.marker=()=>922;
+ c.p.coins=6;c.Story.marker=()=>c.p.x;
  const old=run("StoryLedger.session(p,0).model.receive('straw_hat')");
  c.ACTIONS.talk();
  const hat=()=>dialog.querySelector('.lm-buy.ll-objective');
@@ -1971,4 +1976,18 @@ test('shop checkout reports one total to the field log, plays distinct cues and 
  c.p.coins+=20000;
  dialog.querySelector('.leaf-buyback').querySelector('button').onclick({detail:1});
  assert.deepEqual(notes,[1047,784]);assert.equal(lines.length,1);
+});
+test('Mia hand follows shop purchase, inventory, and mana potion use',()=>{
+ const {c,run,dialog,click}=setup(true);
+ Object.assign(c,{DEFAULT_BINDINGS:{},validKey:()=>true,ACTION_NAMES:{},controlArt:()=>({}),setInterval:()=>{},quickButtons:[],controlOnKey:()=>null,queueMicrotask:()=>{},msg(){}});
+ c.Story.shopAt=()=>({target:'mia',scene:'village',name:'미아'});c.Story.marker=()=>c.p.x;
+ c.MAPS=[{storyId:'village'}];c.p.map=0;c.p.story={id:'miaMana',status:'active',count:0};
+ run(gear('market'));run(gear('supplies'));
+ const step=()=>c.LeafGearUI.tradeGuide();
+ c.ACTIONS.talk();assert(dialog.open);step().node.onclick();click(dialog,'취소');
+ assert.equal(c.p.story.count,0);step().node.onclick();click(dialog,'구매하기');
+ assert.equal(c.p.story.count,1);assert.equal(step().node.textContent,'닫기');click(dialog,'닫기');
+ assert.equal(step().node,c.$('openInventory'));c.inventoryTab='소비';c.openMenu('inventory');
+ assert.equal(step().node.dataset.supply,'mp_potion');step().node.ondblclick();
+ assert.equal(c.p.story.count,2);assert(!step());
 });
