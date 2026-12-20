@@ -39,6 +39,14 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   if(!shop)return;
   shop=null;model.closeWindow();
  }
+ function soldLessonPair(row){
+  const a=player.story;
+  if(shop==='duncan'&&a?.id==='veronTrade'&&a.status==='active'&&a.count===0&&
+     a.saleIds?.includes(row.uid)&&['farm_pants','hill_leaf_pants'].includes(row.itemId)&&
+     (!window.LeafOptions||LeafOptions.describe(row.options).rank===1)){
+   a.saleIds=[];a.count=1;
+  }
+ }
  function perform(kind,detail){
   if(!valid()||shop&&window.LeafWindows&&Story.shopAt()?.target!==shop)return false;
   const {uid}=detail,row=model.bag().find(x=>x.uid===uid);
@@ -83,13 +91,16 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   }
   if(!result)return false;
   // Opt-in by the character ledger only. Never roll when loading or fulfilling a quest.
-  if(kind==='sell')window.LeafBuyback?.record(player,'gear',row.itemId,1,detail.quoted,row);
+  if(kind==='sell'){
+   window.LeafBuyback?.record(player,'gear',row.itemId,1,detail.quoted,row);
+   soldLessonPair(row);
+  }
   const a=player.story;
   if(a?.id==='veronTrade'&&a.status==='active'){
-   if(kind==='buy'&&shop==='duncan'&&a.count===2&&result.itemId==='straw_hat'){
-    a.hatUid=result.uid;a.count=3;
+   if(kind==='buy'&&shop==='duncan'&&a.count===1&&result.itemId==='straw_hat'){
+    a.hatUid=result.uid;a.count=2;
    }
-   if(kind==='equip'&&a.count===3&&a.hatUid===uid&&gear.equipped.hat===uid)a.count=4;
+   if(kind==='equip'&&a.count===2&&a.hatUid===uid&&gear.equipped.hat===uid)a.count=3;
   }
   if(kind==='buy'&&optionPolicy)optionPolicy.acquired(result,'shop');
   changed({player,slot,kind,uid:result.uid??uid,shop});
@@ -161,11 +172,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   }
   for(const row of rows){
    window.LeafBuyback?.record(player,'gear',row.itemId,1,price('sell',shop,row.itemId),row);
-   if(shop==='duncan'&&a?.id==='veronTrade'&&a.status==='active'&&a.saleIds?.includes(row.uid)&&
-      row.itemId==='hill_leaf_pants'&&(!window.LeafOptions||LeafOptions.describe(row.options).rank===1)){
-    a.saleIds=a.saleIds.filter(uid=>uid!==row.uid);
-    a.count=Math.min(2,a.count+1);
-   }
+   soldLessonPair(row);
   }
   changed({player,slot,kind:'sell',shop,uids:rows.map(r=>r.uid)});
   window.LeafGearFeedback?.trade?.('sell',total);

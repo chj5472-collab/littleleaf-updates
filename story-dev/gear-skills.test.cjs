@@ -390,5 +390,5 @@ test('trade hand follows moving windows, yields to confirmations and stops after
  assert(!pants.classList.contains('lt-point'));assert(sell.classList.contains('lt-point'));
  modal=true;tick();assert(overlay.hidden);
  modal=false;tick();assert(!overlay.hidden);
- p.story.count=4;tick();assert(overlay.hidden);assert(!sell.classList.contains('lt-point'));
+ p.story.count=3;tick();assert(overlay.hidden);assert(!sell.classList.contains('lt-point'));
 });

@@ -453,7 +453,7 @@ window.LeafGearUI=(()=>{
    const {bag}=read(p),gear=p.gear;
    const active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&
     document.getElementById('inventoryDetails').querySelector('.ll-bag')===grid;
-   const hat=a?.id==='veronTrade'&&a.status==='active'&&a.count===3?a.hatUid:null;
+   const hat=a?.id==='veronTrade'&&a.status==='active'&&a.count===2?a.hatUid:null;
    const pair=hat?[hat]:a?.id==='gear'&&a.status==='active'&&!a.count?a.blades:null;
    const view=organizer.sync(p,record.slot);
    if(pair){
@@ -690,14 +690,14 @@ window.LeafGearUI=(()=>{
  const windShop=target=>['windhaven_general','windhaven','windvale'].includes(target);
  const supplyOnly=target=>target==='mia'||windShop(target);
  const windGear=target=>['windhaven_weapon','windhaven_armor','windhaven_smith'].includes(target);
- const trading=()=>p.story?.id==='veronTrade'&&p.story.status==='active'&&p.story.count<3;
+ const trading=()=>p.story?.id==='veronTrade'&&p.story.status==='active'&&p.story.count<2;
  function explainHat(visit){
   const a=p.story;
-  if(!visit.lesson||!same(visit)||!trading()||a.count!==2||a.hatExplained||visit.explained||
+  if(!visit.lesson||!same(visit)||!trading()||a.count!==1||a.hatExplained||visit.explained||
      Story.paused||!started||Story.shopAt()?.target!=='duncan'||!StoryDialogue.open)return;
   visit.explained=true;
   StoryDialogue.open({id:'duncanHat',npc:'던컨'},'field',()=>{
-   if(!same(visit)||p.story!==a||a.count!==2)return;
+   if(!same(visit)||p.story!==a||a.count!==1)return;
    a.hatExplained=true;save();
   });
  }
@@ -882,14 +882,14 @@ window.LeafGearUI=(()=>{
  }
  function tradeGuide(){
   const a=p?.story;
-  if(a?.id!=='veronTrade'||a.status!=='active'||a.count>=4)return;
+  if(a?.id!=='veronTrade'||a.status!=='active'||a.count>=3)return;
   if(store){
    if(!same(store)||store.target!=='duncan'||!dialog.open||store.forge||
       body.querySelector('.lm-quantity')||Story.shopAt()?.target!=='duncan')return;
-   if(a.count===3)return {node:exit,label:'상점을 닫고 모자를 장착해 보세요'};
+   if(a.count===2)return {node:exit,label:'상점을 닫고 모자를 장착해 보세요'};
    return store.tradeStep;
   }
-  if(a.count!==3||!a.hatUid)return;
+  if(a.count!==2||!a.hatUid)return;
   if(!(window.LeafWindows?.has?.('inventory')??(menuOpen==='inventory')))
    return {node:document.getElementById('openInventory'),label:'인벤토리를 열어 보세요'};
   const root=document.getElementById('inventoryDetails');

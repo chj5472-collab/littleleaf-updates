@@ -57,7 +57,7 @@ window.LeafBag=(()=>{
  }
  function protectedItem(player,slot,row){
   const a=player.story;
-  if(a?.id==='veronTrade'&&a.count===3&&a.hatUid===row.uid)return true;
+  if(a?.id==='veronTrade'&&a.count===2&&a.hatUid===row.uid)return true;
   const view=start(player,slot),k=key(row);
   return view.stars.has(k)||view.locks.has(k);
  }
@@ -230,6 +230,7 @@ window.LeafBag=(()=>{
   if(!Array.isArray(g?.inventory)||!Number.isSafeInteger(player.coins)||player.coins<0)return null;
   const reserved=new Set([...Object.values(g.equipped||{}),...Object.values(g.firstEquipped||{}),story?.knifeUid]);
   if(story?.id==='gear')for(const uid of story.blades||[])reserved.add(uid);
+  for(const uid of story?.saleIds||[])reserved.add(uid);
   for(const entry of g.firstPresets||[])for(const piece of entry?.pieces||[])if(piece)reserved.add(piece.uid);
   const groups=new Map(),seen=new Set(),offers=[];
   for(const r of g.inventory){

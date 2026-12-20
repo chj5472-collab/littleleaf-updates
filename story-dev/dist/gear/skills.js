@@ -353,7 +353,7 @@ window.LeafTradeGuide=(()=>{
  }
  function tick(){
   if(!started||p?.story?.id!=='veronTrade'||p.story.status!=='active'||p.job||
-     p.story.count>=4||p.hp<=0||document.hidden||window.leafLoading||Story.paused||
+     p.story.count>=3||p.hp<=0||document.hidden||window.leafLoading||Story.paused||
      document.querySelector('dialog:modal,.ll-tip-shield'))return hide();
   const step=window.LeafGearUI?.tradeGuide?.(),node=step?.node;
   if(!node?.isConnected||node.disabled)return hide();

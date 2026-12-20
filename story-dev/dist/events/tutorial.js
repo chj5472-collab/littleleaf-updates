@@ -134,7 +134,7 @@ const StoryTutorial=(()=>{
   if(a.status==='training'||q.goal==='레벨'||q.goal==='돌'||q.goal==='처치')return;
   if(q.id==='veronTrade'&&a.status==='active'){
    const near=Math.abs(p.x-marker)<=134;
-   const label=a.count<2?'던컨에게 일반 바지 두 벌 판매':'던컨에게 밀짚모자 구매';
+   const label=a.count===0?'던컨에게 바지 한 벌 판매':'던컨에게 밀짚모자 구매';
    return [near?'talk':marker>p.x?'right':'left',label,near?null:marker,GROUND-230];
   }
   const target=Story.target();

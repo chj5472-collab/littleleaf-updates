@@ -9,7 +9,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
  const active=()=>current()&&box.isConnected&&root.contains(box);
  const mode=visit.mode??='구매';
  const lesson=visit.lesson&&!supply&&shop==='duncan'&&player.story?.id==='veronTrade'&&player.story.status==='active';
- const selling=lesson&&player.story.count<2,buying=lesson&&player.story.count===2;
+ const selling=lesson&&player.story.count===0,buying=lesson&&player.story.count===1;
  const pants=selling?player.story.saleIds||[]:[];
  visit.tradeStep=null;
  const cart=supply?(visit.supplyCart??=[]):(visit.cart??=[]);
@@ -74,11 +74,11 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
  if(visit.feedback&&mode!=='재구매')counter.append(notice);
  heading.append(el('strong','','내 인벤토리'),el('span','lm-wallet','보유 '+coins.toLocaleString('ko-KR')+' 코인'));
  inventory.append(heading,tabs);
- if(visit.lesson&&player.story.count<2)inventory.append(el('div','lm-help',
-  '판매 탭에 일반 잎새 덧댄 바지 '+(2-player.story.count)+'벌을 담고 판매를 누르세요.'));
+ if(selling)inventory.append(el('div','lm-help',
+  '표시된 바지 한 벌을 판매 탭에 담고 판매를 누르세요.'));
 
- if(visit.lesson&&player.story.count===2)inventory.append(el('div','lm-help','구매 탭 → 밀짚모자 → 구매하기'));
- if(visit.lesson&&player.story.count===3)inventory.append(el('div','lm-help','상점을 닫고 인벤토리에서 방금 산 밀짚모자를 더블 클릭하세요.'));
+ if(buying)inventory.append(el('div','lm-help','구매 탭 → 밀짚모자 → 구매하기'));
+ if(lesson&&player.story.count===2)inventory.append(el('div','lm-help','상점을 닫고 인벤토리에서 방금 산 밀짚모자를 더블 클릭하세요.'));
  function update(message,reset=false){
   if(!active())return;
   if(mode==='구매')visit.stockScroll=stock.scrollTop;
@@ -322,7 +322,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
     const locked=organizer.protectedItem(player,slot,player.gear.inventory.find(r=>r.uid===uid));
     visit.tradeStep={node:cell,scroll:grid,
      label:row.worn?'장착한 바지를 먼저 벗어 주세요':locked?'즐겨찾기와 판매 잠금을 해제하세요':
-      (pending.length===1?'남은 바지를':'바지를')+' 왼쪽 판매 칸으로 끌어다 놓으세요',
+      '바지를 왼쪽 판매 칸으로 끌어다 놓으세요',
      destination:row.worn||locked?null:drop};
    }
   }

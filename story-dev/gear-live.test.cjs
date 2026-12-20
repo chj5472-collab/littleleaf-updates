@@ -1159,7 +1159,7 @@ test('explicit ledger opt-in rolls a purchase and debits only on draw, preservin
  assert.equal(c.p.coins,103);assert.equal(changes.length,4);
 });
 
-test('Duncan accepts only the two training pants, stages sales and forgets receipts on close',()=>{
+test('Duncan accepts only one training pair, stages sales and forgets receipts on close',()=>{
  const {c,dialog,run,click}=setup(true);
  run(gear('market'));run(gear('buyback'));
  const lines=[];
@@ -1169,7 +1169,7 @@ test('Duncan accepts only the two training pants, stages sales and forgets recei
  c.Story.marker=()=>922;
  run('StoryLedger.prepareSale(p,0)');
  const pair=c.p.gear.inventory.slice();
- assert.equal(pair.length,2);
+ assert.equal(pair.length,1);assert.equal(pair[0].itemId,'farm_pants');
  c.ACTIONS.talk();assert(dialog.open);
  const step=()=>c.LeafGearUI.tradeGuide();
  assert.equal(step().node.textContent,'판매');click(dialog,'판매');
@@ -1180,24 +1180,25 @@ test('Duncan accepts only the two training pants, stages sales and forgets recei
   c.document.elementFromPoint=()=>dialog.querySelector('.lm-cart');
   cell.listenpointerdown(e);e.clientX=20;cell.listenpointermove(e);cell.listenpointerup(e);
  };
- add();assert.match(step().label,/남은 바지/);
- add();assert.equal(dialog.querySelectorAll('.lm-staged').length,2);
+ assert.match(step().node['aria-label'],/농부의 작업 바지/);
+ assert.doesNotMatch(step().label,/남은/);
+ add();assert.equal(dialog.querySelectorAll('.lm-staged').length,1);
  assert(step().node.matches('.lm-checkout'));
  assert.equal(c.p.coins,123);assert.equal(c.p.story.count,0);
- dialog.querySelector('.lm-staged').onclick();assert(step().destination);assert.equal(dialog.querySelector('.lm-proceeds').querySelector('strong').textContent,'3 코인');
- add();assert.equal(dialog.querySelector('.lm-proceeds').querySelector('strong').textContent,'6 코인');
+ dialog.querySelector('.lm-staged').onclick();assert(step().destination);assert.equal(dialog.querySelector('.lm-proceeds').querySelector('strong').textContent,'0 코인');
+ add();assert.equal(dialog.querySelector('.lm-proceeds').querySelector('strong').textContent,'4 코인');
  const sell=dialog.querySelector('.lm-checkout');sell.onclick();sell.onclick();
- assert.equal(c.p.coins,129);assert.equal(c.p.story.count,2);assert.equal(c.p.gear.inventory.length,0);
+ assert.equal(c.p.coins,127);assert.equal(c.p.story.count,1);assert.equal(c.p.gear.inventory.length,0);
  assert.deepEqual(lines,[['duncanHat','field']]);
  assert.equal(step().node.textContent,'구매');click(dialog,'구매');
  assert(step().node.matches('.lm-buy.ll-objective'));
  assert(!JSON.parse(c.saved).buyback);
  click(dialog,'재구매');
  const list=dialog.querySelector('.leaf-buyback');
- assert.equal(list.querySelectorAll('button').length,2);
- const b=list.querySelector('button');assert.equal(b.querySelector('b').textContent,'4 코인');
+ assert.equal(list.querySelectorAll('button').length,1);
+ const b=list.querySelector('button');assert.equal(b.querySelector('b').textContent,'5 코인');
  b.onclick({detail:1});b.onclick({detail:1});
- assert.equal(c.p.coins,125);assert.equal(c.p.gear.inventory.length,1);
+ assert.equal(c.p.coins,122);assert.equal(c.p.gear.inventory.length,1);
  assert.deepEqual(JSON.stringify(c.p.gear.inventory[0]),JSON.stringify(pair[0]));
  click(dialog,'닫기');c.Story.marker=()=>null;c.ACTIONS.talk();click(dialog,'재구매');
  assert.equal(dialog.querySelector('.leaf-buyback').querySelectorAll('button').length,0);
@@ -1206,7 +1207,7 @@ test('Duncan accepts only the two training pants, stages sales and forgets recei
 test('Duncan requires a confirmed purchase after sale and equipping that exact hat',()=>{
  const {c,dialog,run,click,bag}=setup(true);
  run(gear('market'));
- c.p.story={id:'veronTrade',status:'active',saleIds:[],count:2};
+ c.p.story={id:'veronTrade',status:'active',saleIds:[],singleSale:true,count:1};
  c.p.coins=6;c.Story.marker=()=>922;
  const old=run("StoryLedger.session(p,0).model.receive('straw_hat')");
  c.ACTIONS.talk();
@@ -1216,10 +1217,10 @@ test('Duncan requires a confirmed purchase after sale and equipping that exact h
  c.LeafTutorialHand=id=>({overlay:new Node('div'),hand:new Node('svg')});
  hat().onclick();assert(!step());assert(dialog.querySelector('.lt-confirm'));
  click(dialog,'취소');assert.equal(step().node,hat());
- assert.equal(c.p.story.count,2);assert.equal(c.p.coins,6);
+ assert.equal(c.p.story.count,1);assert.equal(c.p.coins,6);
  hat().onclick();click(dialog,'구매하기');
  const a=c.p.story;
- assert.equal(step().node.textContent,'닫기');assert.equal(c.p.coins,1);assert.equal(a.count,3);assert.notEqual(a.hatUid,old.uid);
+ assert.equal(step().node.textContent,'닫기');assert.equal(c.p.coins,1);assert.equal(a.count,2);assert.notEqual(a.hatUid,old.uid);
  assert.equal(JSON.parse(c.saved).story.hatUid,a.hatUid);
  assert(c.p.gear.collection.includes('straw_hat'));
  assert(c.LeafBag.protectedItem(c.p,0,c.p.gear.inventory.find(r=>r.uid===a.hatUid)));
@@ -1230,10 +1231,10 @@ test('Duncan requires a confirmed purchase after sale and equipping that exact h
  c.inventoryTab='장비';c.refreshInventory();
  assert.equal(step().node,bag.querySelector('.ll-objective'));
  bagCells(bag).find(n=>!n.matches('.ll-objective')).ondblclick();
- assert.equal(c.p.gear.equipped.hat,old.uid);assert.equal(a.count,3);
+ assert.equal(c.p.gear.equipped.hat,old.uid);assert.equal(a.count,2);
  bag.querySelector('.ll-objective').ondblclick();
  assert.equal(c.p.gear.equipped.hat,a.hatUid);assert(!step());
- assert.equal(JSON.parse(c.saved).story.count,4);
+ assert.equal(JSON.parse(c.saved).story.count,3);
 });
 
 test('all NPCs open stock and bag together, with icon then price and three trade tabs',()=>{

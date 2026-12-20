@@ -288,7 +288,7 @@ test('all seven live species and quest routes pay the configured drops on a winn
  const field=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/maps/story-field.js','utf8')+';StoryField',{});
  c.StoryField.monsterId=field.monsterId;
  vm.runInContext('Math.random=()=>0',c);
- const expected=['sprout_slime_cap','hill_leaf_pants','windleaf_tunic','jade_training_gloves','redcap_boots','starlight_cape','amethyst_fang'];
+ const expected=['sprout_slime_cap','farm_pants','windleaf_tunic','jade_training_gloves','redcap_boots','starlight_cape','amethyst_fang'];
  const ids=['grass','stone','rage','skill','hunt','test','boss'];
  for(const [i,id] of ids.entries()){
   s.jump(id);s.accept();c.p.skills.rock=1;
@@ -494,18 +494,40 @@ test('quickbar log keeps three newest lines, independent timers and character is
  assert.equal(feed.list.length,0);assert.equal(timers.length,0);
 });
 
-test('first stone lesson kill grants exactly one pair on hit or miss, including after restart',()=>{
+test('Robin gives only one farm pair across five kills, reload, restart and the Duncan lesson',()=>{
  for(const roll of [0,.99]){
   const c=game(),s=c.s;
   c.StoryField.monsterId=()=> 'grass_slime';
   vm.runInContext('Math.random=()=>'+roll,c);
   s.jump('stone');s.accept(true);c.p.skills.rock=1;
-  function finish(){
-   const m=c.mobs[0];m.alive=false;s.killed(m,'rock');s.killed(m,'rock');take(c,m);
-   assert.equal(c.p.gear.inventory.length,1);
-   assert.equal(c.p.gear.inventory[0].itemId,'hill_leaf_pants');
+  const kill=kind=>{
+   const m=c.mobs.find(m=>m.alive);
+   m.alive=false;s.killed(m,kind);s.killed(m,kind);take(c,m);
+  };
+  kill('basic');assert.equal(c.p.story.count,0);assert(!c.p.gear?.inventory?.length);
+  kill('rock');
+  const uid=c.p.gear.inventory[0].uid;
+  c.reload();s.restart();s.accept(true);
+  for(let i=0;i<5;i++){
+   kill('rock');assert.equal(c.p.story.count,i+1);
+   assert.equal(c.p.gear.inventory.length,1);assert.equal(c.p.gear.inventory[0].itemId,'farm_pants');
+   if(i===1)c.reload();
   }
-  finish();c.reload();s.restart();s.accept(true);finish();
+  s.complete();assert.equal(s.current().id,'heal');
+  c.loadMap(s.ids.village);s.accept(true);s.healed();s.complete();c.reload();
+  assert.equal(s.current().id,'knife');s.accept(true);assert(s.wearKnife(c.p.story.knifeUid));s.complete();
+  assert.equal(s.current().id,'veronTrade');assert.equal(s.current().total,3);
+  s.accept(true);c.reload();s.restart();s.accept(true);
+  assert.deepEqual([...c.p.story.saleIds],[uid]);
+  assert.equal(c.p.gear.inventory.filter(r=>r.itemId==='farm_pants').length,1);
+  assert(c.p.coins>=1);
+  c.Story=s;vm.runInContext(fs.readFileSync(__dirname+'/dist/events/quest-log.js','utf8'),c);
+  for(let n=0;n<=3;n++){
+   c.p.story.count=n;
+   const trade=c.LeafQuestLog.snapshot().quests.find(q=>q.id==='veronTrade');
+   assert.deepEqual(Array.from(trade.objectives,o=>o.total),[1,1,1]);
+   assert.deepEqual(Array.from(trade.objectives,o=>o.count),[+(n>0),+(n>1),+(n>2)]);
+  }
  }
 });
 test('Mia report calls the farmer once and the counter stays available at the village',()=>{
@@ -642,7 +664,7 @@ test('the hero faces the speaker and inventory controls stay outside the spoken 
   assert.equal(c.p.dir,-sign);assert.doesNotMatch(line,/마우스|클릭|공격력/);
   assert.match(s.brief(s.current(),'guide'),/마우스.*공격력.*더블 클릭/);
  }
- assert.match(s.brief({id:'veronTrade'},'offer'),/우클릭.*즐겨찾기.*판매 잠금.*가격.*판매/);
+ assert.match(s.brief({id:'veronTrade'},'offer'),/바지 한 벌 판매.*밀짚모자 구매.*장착/);
 });
 test('1280x720 crystal warnings lift 60px only over the visible Leon prompt',()=>{
  const c=game(),s=c.s,rects=[],lines=[],noop=()=>{};

@@ -149,26 +149,60 @@ test('critical stats default to zero and each real hit rolls once before HP and 
  }
 });
 
-test('five rock kills always drop exactly two normal pants, even at extreme RNG',()=>{
+test('Robin drops only one common farm pair on the first valid stone kill, independent of RNG',()=>{
  for(const roll of [0,.9999]){
-  const {c,ledger}=setup();
+  const {c,ledger,E}=setup();
   vm.runInContext(read('dist/gear/options.js'),c);vm.runInContext('Math.random=()=>'+roll,c);
   const q={id:'stone',place:'hill',lv:2,total:5};
   const p={story:{id:q.id,status:'active',count:0},skills:{rock:1}};
+  const mob=()=>({storyMob:true,source:'story',monsterId:'grass_slime',alive:false});
+  assert(!ledger.defeat(p,0,mob(),q,'basic'));
+  assert(!ledger.defeat(p,0,{...mob(),source:'debug'},q,'rock'));
   const drops=[];
   for(;p.story.count<5;p.story.count++){
-   const mob={storyMob:true,source:'story',monsterId:'grass_slime',alive:false};
-   const loot=ledger.defeat(p,0,mob,q,'rock');
-   assert(!ledger.defeat(p,0,mob,q,'rock'));
+   const m=mob(),loot=ledger.defeat(p,0,m,q,'rock');
+   assert(!ledger.defeat(p,0,m,q,'rock'));
+   assert(loot.pantsOnly);assert.equal(!!loot.item,p.story.count===0);
    if(loot.item)drops.push(loot.item);
   }
-  assert.equal(drops.length,2);
-  for(const item of drops){
-   const row=ledger.collectGear(p,0,item);
-   assert.equal(row.itemId,'hill_leaf_pants');assert.equal(c.LeafOptions.describe(row.options).rank,1);
-   assert(!ledger.collectGear(p,0,item));
-  }
-  p.story={id:'veronTrade'};ledger.prepareSale(p,0);
-  assert.equal(p.gear.inventory.length,2);assert.equal(p.story.saleIds.length,2);
+  assert.equal(drops.length,1);
+  const row=ledger.collectGear(p,0,drops[0]);
+  assert.equal(row.itemId,'farm_pants');assert(E.ids.includes(row.itemId));
+  assert.equal(row.enhance,0);assert.equal(c.LeafOptions.describe(row.options).rank,1);
+  assert(!ledger.collectGear(p,0,drops[0]));
+  assert(!p.gear.collection.includes('hill_leaf_pants'));
+  p.story={id:'veronTrade',count:0,saleIds:p.story.saleIds};
+  ledger.prepareSale(p,0);ledger.prepareSale(p,0);
+  assert.equal(p.gear.inventory.length,1);assert.deepEqual([...p.story.saleIds],[row.uid]);
  }
+});
+test('Duncan recovers a missed pair once, even while the bag is full',()=>{
+ const {ledger}=setup(),p={story:{id:'veronTrade',count:0,status:'active'}};
+ const model=ledger.session(p,0).model;
+ for(let i=0;i<ledger.capacity;i++)model.receive('straw_hat');
+ ledger.prepareSale(p,0);ledger.resume(p,0);ledger.restore(p);ledger.resume(p,0);
+ const rows=p.gear.inventory.filter(r=>r.itemId==='farm_pants');
+ assert.equal(rows.length,1);assert(rows[0].pending);assert.deepEqual([...p.story.saleIds],[rows[0].uid]);
+});
+test('Duncan retains old pants and converts each saved trade step only once',()=>{
+ for(const [count,expected] of [[0,0],[1,1],[2,1],[3,2],[4,3]]){
+  const {ledger}=setup(),p={story:{id:'veronTrade',count,status:'active',saleIds:[]}};
+  const model=ledger.session(p,0).model;
+  for(let i=count;i<2;i++){
+   const old=model.receive('hill_leaf_pants');old.options=[{walkPct:1}];p.story.saleIds.push(old.uid);
+  }
+  if(count>=3)p.story.hatUid=model.receive('straw_hat').uid;
+  const before=JSON.stringify(p.gear.inventory),hat=p.story.hatUid;
+  ledger.resume(p,0);ledger.restore(p);ledger.resume(p,0);
+  assert.equal(p.story.count,expected);assert.equal(p.story.hatUid,hat);
+  assert.equal(p.story.saleIds.length,count===0?1:0);
+  assert.equal(JSON.stringify(p.gear.inventory),before);
+ }
+});
+test('a save made between Robin and Duncan reuses a legacy pair without adding another',()=>{
+ const {c,ledger}=setup(),p={story:{id:'veronTrade',count:0,paidKills:{stone:5}}};
+ vm.runInContext(read('dist/gear/options.js'),c);
+ const old=ledger.session(p,0).model.receive('hill_leaf_pants');
+ old.options=[{walkPct:1}];ledger.prepareSale(p,0);
+ assert.equal(p.gear.inventory.length,1);assert.deepEqual([...p.story.saleIds],[old.uid]);
 });

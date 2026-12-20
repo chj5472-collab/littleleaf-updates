@@ -64,7 +64,7 @@ const Story=(()=>{
  ['stone','hill',2,'겁쟁이 사냥꾼','로빈','멀리 있는 적에게는 돌을 던져 봐. 이번 수련을 위해 돌 던지기를 알려 줄게.','돌',5],
  ['heal','village',3,'다친 상처','미아','상처가 났구나. 물약을 마셔 보렴.','물약',1],
  ['knife','village',3,'나만의 작은 검','던컨','네 손에 맞는 단검을 준비했단다.','단검 착용',1],
- ['veronTrade','village',3,'장비 구매 및 판매','던컨','던컨에게 일반 등급 잎새 덧댄 바지 두 벌을 팔고 그 돈으로 밀짚모자를 사서 써 보자.','바지 판매와 밀짚모자 구매·장착',4],
+ ['veronTrade','village',3,'장비 구매 및 판매','던컨','던컨에게 언덕에서 얻은 바지 한 벌을 팔고 밀짚모자를 사서 써 보자.','바지 판매와 밀짚모자 구매·장착',3],
  ['flower','flowers',4,'아주머니가 좋아하는 꽃','엘리나','저녁 먹기 전에 하얀 별꽃을 조금만 꺾어다 줄래?','별꽃',5],
  ['alarm','flowers',4,'다급한 외침','로빈','어서 돌아가! 마을이 불타고 있어. 엘리나가 위험해!'],
  ['farewell','fire',4,'지키지 못한 약속','엘리나','우리 착한 아이… 넌 무엇이든 해낼 수 있단다. 그 따뜻한 마음을 잃지 말아 주렴.'],
@@ -195,7 +195,8 @@ const Story=(()=>{
   }
   return StoryField.shopAt(map?.shop,x,y);
  }
- const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},materials:p.story?.materials,pickupTaught:p.story?.pickupTaught,journal:p.story?.journal,consumables:p.story?.consumables,springs:p.story?.springs,hotbar:p.story?.hotbar,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
+ const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},materials:p.story?.materials,pickupTaught:p.story?.pickupTaught,journal:p.story?.journal,consumables:p.story?.consumables,springs:p.story?.springs,hotbar:p.story?.hotbar,
+  saleIds:['stone','heal','knife','veronTrade'].includes(q.id)?p.story?.saleIds:undefined,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
  function restore(){
   if(!get())return;
   const migrated=window.LeafRoads?.migrateLegacy?.();
@@ -542,7 +543,7 @@ const Story=(()=>{
   if(chapter()){loadMap(destination());save();hud();return}
   const yard=!!a.prologue&&q.id==='dream';
   p.story={...state(q,a.items),knifeUid:a.knifeUid,history:a.history??{},loss:!!a.loss};
-  if(q.id==='veronTrade'&&a.saleIds)Object.assign(p.story,{saleIds:a.saleIds,count:a.count,hatUid:a.hatUid,hatExplained:a.hatExplained});
+  if(q.id==='veronTrade'&&a.saleIds)Object.assign(p.story,{singleSale:a.singleSale,count:a.count,hatUid:a.hatUid,hatExplained:a.hatExplained});
   if(q.id==='test'&&a.crystalBonus)p.story.crystalBonus=true;
   loadMap(yard?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
@@ -552,7 +553,7 @@ const Story=(()=>{
   if(q.goal==='돌'&&!p.skills.rock)return ['skills','스킬창 → 돌 던지기 → 1 SP 투자'];
   if(q.goal==='돌'&&window.LeafHotbar?.needsSlot('rock'))return ['skills','스킬 아이콘을 끌어다 단축키에 등록하세요'];
   if(q.id==='farm'&&!a.hoe)return ['inventory','인벤토리 → 장비 → 호미 더블 클릭'];
-  if(q.id==='veronTrade'&&a.count===3)return ['inventory','장비 탭 → 방금 산 밀짚모자 더블 클릭'];
+  if(q.id==='veronTrade'&&a.count===2)return ['inventory','장비 탭 → 방금 산 밀짚모자 더블 클릭'];
   if(q.id==='knife')return ['inventory','장비 탭 → 무쇠 단검 더블 클릭'];
   if(q.id==='gear')return ['inventory','무기에 마우스를 올려 비교 → 공격력이 높은 쪽 더블 클릭'];
   if(q.id==='stat')return ['equipment','장비 · 스탯 창 열고 닫기'];
@@ -978,7 +979,7 @@ const Story=(()=>{
    const r=LeafChapter.reward(LeafChapter.number()-1);
    return q.objectives.map(o=>o.label+(o.total>1?' × '+o.total:'')).join(' · ')+'　'+r.xp+' EXP · '+r.coins+' 코인';
   }
-  if(q.id==='veronTrade'&&mode==='offer')return '일반 바지 2벌 판매 → 밀짚모자 구매 → 장착';
+  if(q.id==='veronTrade'&&mode==='offer')return '바지 한 벌 판매 → 밀짚모자 구매 → 장착';
   if(q.id==='grass'&&mode==='offer')return '기본 공격 '+(bindings.basic?control('basic'):'X')+' · 퀵슬롯 확인 · 풀방울 5마리';
   if(mode==='guide')return instruction();
   if(q.id==='test'&&mode==='offer')return objective(q);
@@ -1005,7 +1006,7 @@ const Story=(()=>{
    case 'grass':return '풀방울이 '+left+'마리 더 남았구나.\n마지막엔 주먹으로 톡 쳐 주렴.';
    case 'fruit':return '열매 바로 밑에서 폴짝 뛰어 봐!\n가지에 올라서면 손이 닿을 거야.';
    case 'heal':return '물약이 조금 쓰지? 한 모금에 넘겨 보렴.\n다 마시면 상처를 다시 봐 줄게.';
-   case 'veronTrade':return a.count===3?'인벤토리의 장비 탭에서 방금 산 밀짚모자를 두 번 눌러 보렴.':a.count===2?'구매 탭에서 밀짚모자를 골라 구매하기를 누르렴.':'판매 탭에 일반 바지 두 벌을 넣고 판매를 누르렴.';
+   case 'veronTrade':return a.count===2?'인벤토리의 장비 탭에서 방금 산 밀짚모자를 두 번 눌러 보렴.':a.count===1?'구매 탭에서 밀짚모자를 골라 구매하기를 누르렴.':'판매 탭에 언덕에서 얻은 바지 한 벌을 넣고 판매를 누르렴.';
    case 'knife':return '가방에 넣어 준 무쇠 단검을 쥐어 봐라.\n다른 단검 말고 방금 내가 준 거다.';
    case 'gear':return '두 자루를 빛에 비춰 보렴. 어느 쪽 날이 더 곱게 섰지?\n그걸 손에 쥐고 내게 보여 다오.';
    case 'stat':return '숨이 차면 칼끝이 흔들린단다.\n지금 얼마나 더 휘두를 수 있을지 가늠해 봐라.';
@@ -1091,7 +1092,7 @@ const Story=(()=>{
    return action+' · '+control('talk');
   }
   if(q.id==='test')return objective(q);
-  if(q.id==='veronTrade')return '던컨 상점 · '+control('talk')+(a.count===2?' → 구매 탭 → 밀짚모자 구매':' → 판매 탭 → 바지 판매');
+  if(q.id==='veronTrade')return '던컨 상점 · '+control('talk')+(a.count===1?' → 구매 탭 → 밀짚모자 구매':' → 판매 탭 → 바지 판매');
   if(q.id==='flower')return '숲과 나무 위에서 별꽃 따기 · '+control('talk')+'  '+a.count+' / '+q.total;
   const key=q.goal==='돌'?'rock':q.goal==='처치'?'basic':'talk';
   return (q.id==='farm'?'당근 뽑기':objective(q))+' · '+control(key)+'  '+a.count+' / '+q.total;

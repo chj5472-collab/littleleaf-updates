@@ -55,6 +55,7 @@ const StoryLedger=(()=>{
  const capacity=50;
  const prices=[12,5,8,8,6,6,9,48,10,16,16,24,24,18];
  const resale=[24,2,4,3,5,6,9];
+ const lessonPants='farm_pants';
  const hunts=E.huntDrops();
  // Leon's extra assignments keep their original drops. One event, one roll.
  const forestDrop=hunts.find(h=>h.scene==='wind');
@@ -87,8 +88,10 @@ const StoryLedger=(()=>{
   const item=session(player,slot)?.model.receive(drop.itemId,true);
   if(item){
    unclaimed.delete(drop);
-   if(drop.lesson)item.options=[{walkPct:1}];
-   else window.LeafOptions?.acquired(item,'hunt');
+   if(drop.lesson){
+    item.options=[{walkPct:1}];
+    player.story.saleIds=[item.uid];
+   }else window.LeafOptions?.acquired(item,'hunt');
   }
   return item;
  }
@@ -140,25 +143,41 @@ const StoryLedger=(()=>{
   player.gear=draft.gear;
   a.blades=pair.map(item=>item.uid);
  }
- // On leaving the hill, unclaimed ground loot expires. Restore only missing
- // training pairs once, including on characters started before the fixed drops.
+ // Keep the actual pickup, including pending gear. Older saves may already
+ // have the hunting pair assigned to this lesson, or have sold one of two.
  function prepareSale(player,slot){
-  const a=player.story,live=session(player,slot);
-  if(!live||a.id!=='veronTrade'||a.saleIds)return;
-  const rows=live.gear.inventory.filter(r=>r.itemId==='hill_leaf_pants'&&
-   (!window.LeafOptions||LeafOptions.describe(r.options).rank===1)).slice(0,2);
-  while(rows.length<2){
-   const item=live.model.receive('hill_leaf_pants',true);
-   if(!item)return;
-   item.options=[{walkPct:1}];rows.push(item);
+  const a=player.story;
+  if(a.id!=='veronTrade')return;
+  if(!a.singleSale){
+   if(a.count>1)a.count--;
+   a.singleSale=true;
   }
-  a.saleIds=rows.map(r=>r.uid);
+  if(a.count>0){a.saleIds=[];return}
+  const live=session(player,slot);
+  if(!live)return;
+  const normal=r=>!window.LeafOptions||LeafOptions.describe(r.options).rank===1;
+  const bag=live.gear.inventory;
+  let item=bag.find(r=>a.saleIds?.includes(r.uid)&&
+   (r.itemId===lessonPants||r.itemId==='hill_leaf_pants')&&normal(r));
+  // Before pickup UIDs were carried to Duncan, saves between Robin and
+  // the lesson could already contain the original unenhanced training pants.
+  if(!item&&!a.saleIds&&a.paidKills?.stone)
+   item=bag.find(r=>r.itemId==='hill_leaf_pants'&&!r.enhance&&normal(r));
+  item??=bag.find(r=>r.itemId===lessonPants&&!r.enhance&&normal(r));
+  // Loose loot disappears on leaving the hill. Replace just the missed pair.
+  if(!item){
+   item=live.model.receive(lessonPants,true);
+   if(!item)return;
+   item.options=[{walkPct:1}];
+  }
+  a.saleIds=[item.uid];
  }
  function resume(player,slot){
   const a=player.story;
   // A save from the smaller bag can already have equipment waiting.
   if(Array.isArray(player.gear?.inventory)&&player.gear.inventory.some(i=>i?.pending))
    session(player,slot)?.model.collectPending();
+  if(a.id==='veronTrade'&&a.status==='active')prepareSale(player,slot);
   if(a.id!=='knife')sessions.get(player)?.model.protectLesson(null);
   if(a.id==='gear'&&a.status==='active'&&!a.count)return beginComparison(player,slot);
   if(a.id==='knife'&&a.status==='active'){
@@ -255,7 +274,7 @@ const StoryLedger=(()=>{
   if(q.id==='stone'){
    if(kind!=='rock'||a.id!=='stone'||a.status!=='active')return;
    (a.paidKills??={}).stone=a.count+1;
-   return {pantsOnly:true,item:a.count===0||a.count===2?groundGear(player,slot,row.itemId,true):null};
+   return {pantsOnly:true,item:a.count===0?groundGear(player,slot,lessonPants,true):null};
   }
   const coins=row.low+Math.floor(Math.random()*(row.high-row.low+1));
   const roll=Math.random(),won=roll<row.chance;
