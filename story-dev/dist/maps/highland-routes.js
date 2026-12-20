@@ -10,10 +10,11 @@ function drawFieldAtlas(g,img,baseWidth,sx,sy,sw,sh,x,y,w,h){
 // Logical pixels. Preserve the original ground and left-hand landmarks. A
 // negative Y is above the starting camera, including on first-chapter saves.
 const HighlandRoutes=(()=>{
+ const sunleaf=Object.freeze([3075,720]);
  const sizes=Object.freeze({
-  home:[1280,720],homeYard:[2172,720],village:[3075,720],
+  home:[1280,720],homeYard:[2172,720],village:sunleaf,
   farm:[1810,720],hill:[1760,720],flowers:[2250,1080],
-  fire:[2050,720],ruins:[2050,720],wind:[4500,2160],
+  fire:sunleaf,ruins:sunleaf,wind:[4500,2160],
   training:[3000,1440],mushroom:[6000,2880],camp:[1800,720],
   trial:[1650,720],crystal:[4500,2160],cave:[2000,1080]
  });

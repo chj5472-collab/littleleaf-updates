@@ -1,9 +1,10 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const read=path=>fs.readFileSync(__dirname+'/'+path,'utf8');
-function game(){
+function game(withTerrain=false){
  const c={p:{skills:{rock:0},coins:100,level:3,x:0,y:574,hp:50,mp:25,potions:1},MAPS:[],GROUND:574,WORLD:3075,H:720,JOB_GATE:100,ElinaHome:{},ElinaYard:{scene:['homeYard','yard',0,2000],id:'homeYard',door:{to:'home',x:1756}},StoryField:{shopFor(id){return id==='village'?{target:'duncan',x:1682}:null},shopAt(){return null},monsterId(){}},mobs:[],msg(){},hud(){},save(){},maxHP:()=>100,maxMP:()=>100,activeCharacterSlot:0,started:true,menuOpen:false,StoryEvents:{active:()=>false},StoryDialogue:{active:()=>false},StoryTrial:{active:()=>false}};
  c.window=c;vm.runInNewContext(read('story.js')+';window.Story=Story',c);
+ if(withTerrain)vm.runInContext(read('dist/maps/highland-routes.js')+'\n'+read('dist/maps/highlands.js'),c);
  c.Story.register(c.MAPS);c.p.map=c.Story.ids.village;
  vm.runInNewContext(read('dist/events/consumables.js'),c);
  return c;
@@ -130,7 +131,7 @@ test('a saved treatment exit resumes at Mia, walks right and fades before the fa
 });
 
 test('Sunleaf width, distinct fixed portals and return coordinates persist through every opening quest',()=>{
- const c=game(),s=c.Story,ids=s.ids;
+ const c=game(true),s=c.Story,ids=s.ids;
  c.loadMap=(i)=>{c.p.map=i;c.WORLD=c.MAPS[i].width;c.p.x=220};
  c.cam=0;c.cameraForPlayer=()=>Math.max(0,c.p.x-640);
  assert.equal(c.MAPS[ids.village].width,3075);
@@ -174,7 +175,7 @@ test('Sunleaf width, distinct fixed portals and return coordinates persist throu
  c.p.x=150;c.p.y=475;assert.equal(s.useLocalPortal(),false);
  c.p.y=574;c.p.story.id='farewell';assert.equal(s.localPortals()[0].to,'fire');
  assert.equal(s.useLocalPortal(),true);assert.equal(c.p.map,ids.fire);
- assert.equal(c.p.x,2105);
+ assert.equal(c.p.x,2105);assert.equal(c.WORLD-1280,1795);
  for(const id of [ids.fire,ids.ruins]){
   assert.equal(c.MAPS[id].width,c.MAPS[ids.village].width);
   assert.equal(c.MAPS[id].spring.x,c.MAPS[ids.village].spring.x);
