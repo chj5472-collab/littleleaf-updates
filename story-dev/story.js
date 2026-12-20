@@ -540,7 +540,12 @@ const Story=(()=>{
    item:q.id==='knife'?'story.knife':null}
  }
  function complete(force=false){
-  if(chapter()){return}
+  if(chapter()){
+   if(force===true&&match()&&LeafChapter.debugFinishPatrol()){
+    save();hud();hint('강제 완료 · 보상 없음');
+   }
+   return;
+  }
   const a=get(),q=current();
   if(!match()||!q||a.status==='done'||(!force&&(a.status!=='active'||a.count<q.total)))return;
   if(!force&&q.id==='test'&&p.level<10)return;

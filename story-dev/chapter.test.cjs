@@ -724,3 +724,23 @@ test('patrol retains the old forest drop chances and does not repeat credited ki
  vm.runInContext('Math.random=()=>0',c);
  p.story.count=8;assert.equal(drop().item.itemId,'farm_pants');
 });
+
+test('F8 completes Leon training without rewards or replacing live monsters and persists the town portal',()=>{
+ for(const count of [null,0,17,30]){
+  const {s,c,L}=world(),p=c.p;
+  Object.assign(p.story,{id:'patrol',status:count===null?'ready':'active',count:count??0,place:'wind'});
+  s.restore();c.loadMap(s.ids.wind);
+  assert(s.match());assert(!L.open({to:'windhaven'}));
+  const present=c.mobs.slice(),book=JSON.stringify(p.story.history);
+  s.complete();assert(L.on());
+  s.complete(true);
+  assert.equal(L.current(),null);assert.equal(p.story.status,'done');
+  assert.equal(p.story.count,30);assert.equal(s.exit(),s.ids.windhaven);
+  assert(c.mobs.length>0);assert(present.every(m=>c.mobs.includes(m)));
+  assert.equal(p.xp,0);assert.equal(p.coins,0);assert.equal(JSON.stringify(p.story.history),book);
+  s.complete(true);c.p=JSON.parse(JSON.stringify(p));s.restore();c.loadMap(s.ids.wind);
+  assert.equal(c.p.story.journal.windhaven.history.filter(id=>id==='windhaven:03').length,1);
+  assert.equal(s.exit(),s.ids.windhaven);assert(L.cross('wind','windhaven'));
+  assert.equal(c.p.map,s.ids.windhaven);
+ }
+});

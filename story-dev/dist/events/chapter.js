@@ -163,6 +163,15 @@ window.LeafChapter=(()=>{
   j.windhaven={version:1,pace:2,index,history:rows.slice(0,index).map(q=>q.id),items:{corrupted_leaf:1},active:null,debugReplay:true};
   a.chapter=1;sync();return true;
  }
+ // F8 skips the field report without issuing rewards or recording fake kills.
+ function debugFinishPatrol(){
+  if(!on()||place()!=='wind'||current()?.id!=='windhaven:03')return false;
+  const s=state();
+  p.story.journal.windhaven={...s,index:s.index+1,history:[...s.history,current().id],active:null};
+  sync();
+  if(!mobs.some(m=>m.storyMob&&m.alive))Story.refreshChapter();
+  return true;
+ }
  function patrolLines(q){
   return q.status==='available'?[
     '내가 싸우는 법을 알려 주마. 먼저 상대를 똑바로 봐라.',
@@ -225,6 +234,6 @@ window.LeafChapter=(()=>{
     reward:p.story.history[r.id]||reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
  }
- return {on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStart,tick,log,reward,
+ return {on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStart,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();
