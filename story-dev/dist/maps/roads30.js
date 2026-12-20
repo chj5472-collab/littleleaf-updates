@@ -1864,9 +1864,7 @@ window.LeafRoads=(()=>{
    if(hidden)continue;
    if(x<cam-150||x>cam+W+150)continue;
    const lit=close(x,103),c=lit?'#ffe498':'#91f6fa';
-   g.fillStyle='#163047a8';g.strokeStyle=c;g.lineWidth=4;
-   g.beginPath();g.ellipse(x,510,42,64,0,0,Math.PI*2);g.fill();g.stroke();
-   for(let k=0;k<10;k++){g.fillStyle=c;g.fillRect(x+48*Math.sin(k*.628+t),510+71*Math.cos(k*.628+t),5,5)}
+   SproutPortal.draw(g,x,GROUND,128,t);
    const dest=MAPS[to],h=dest.journey?.hunt;
    const target=objective()?.map;
    const goal=!!target&&(target===dest.storyId||dest.journey?.i===0&&

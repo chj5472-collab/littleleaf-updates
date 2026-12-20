@@ -499,6 +499,8 @@ const FieldDetails=(()=>{
  function portal(c,p,t,locked){
   const rune=p.kind==='rune',forest=['forest','mushrooms','path'].includes(p.kind);
   const h=p.kind==='stairs'?156:forest?110:136,w=forest?72:90;
+  // The standalone town art viewer does not load the game's travel renderer.
+  if(!locked&&typeof SproutPortal!=='undefined')return SproutPortal.draw(c,p.x,p.y,h,t);
   c.save();c.translate(p.x,p.y-29);
   if(locked){
    aura(c,0,-h*.44,127,'#130938',.95);
