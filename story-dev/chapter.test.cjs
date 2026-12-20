@@ -384,7 +384,7 @@ test('field music follows map metadata, ignores stale decodes and reuses the las
   assert.ok(api.fieldTracks[key]||api.tunes[key],map.storyId||map.name||key);
  }
  assert.equal(full[ids.village].music,'sunleafMorning');
- for(const id of ['farm','hill'])assert.equal(full[ids[id]].music,'forest');
+ for(const id of ['farm','hill'])assert.equal(full[ids[id]].music,'sunleafMorning');
  assert.equal(api.fieldTracks.title.file,'first-light.ogg');
  assert.equal(api.fieldTracks.sunleafMorning.file,'sunleaf-breeze.ogg');
  assert.equal(full[ids.fire].music,'burningVillage');
@@ -413,7 +413,11 @@ test('field music follows map metadata, ignores stale decodes and reuses the las
  api.leaveTitle();pending();await flush();
  assert.equal(api.fieldTracks.sunleafMorning.buffer,'assets/music/sunleaf-breeze.ogg');
  assert.equal(starts,7);
- go('farm');go('hill');
+ const before=stops;
+ go('farm');go('hill');go('village');
+ api.setTheme(ids.farm,'forest');assert.equal(api.get(),'sunleafMorning');
+ api.setTheme(0);assert.equal(api.get(),'sunleafMorning');
+ assert.equal(stops,before);assert.equal(starts,7);
  api.setTheme(c.ROUTES.mage,full[c.ROUTES.mage].music);assert.equal(api.get(),'mageStudy');
  assert.equal(starts,7);
 });
