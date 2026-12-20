@@ -178,7 +178,7 @@ const Windhaven=(()=>{
    if(!current().spring||!window.LeafSprings?.snapshot())return;
    g.save();g.translate(view,0);if(!preview(g,view,width))graphics().spring(g,view,width,reduced.matches);g.restore();return;
   }
-  for(const n of town.npcs)StoryActors.markNpc?.(n.x);
+  for(const n of town.npcs)StoryActors.markNpc?.(n.x,n.npcName);
   const l=town.npcs.find(n=>n.npcId==='leon');
   if(l.x>=view-90&&l.x<=view+width+90)StoryActors.sprite('레온',l.x,p.x<l.x?-1:1);
   if(StoryDialogue.active()||StoryEvents.active())return;

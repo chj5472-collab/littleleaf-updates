@@ -27,3 +27,11 @@
 @media(orientation:portrait) and (max-height:640px) and (max-width:900px){
  .leaf-parchment #game section.location #localMap{height:25px}
 }
+.leaf-minimap-tooltip{
+ position:fixed;z-index:10000;pointer-events:none;max-width:min(280px,calc(100vw - 8px));
+ padding:5px 9px;border:1px solid #c49a56;border-radius:5px;
+ background:linear-gradient(#293f30,#152b22);color:#fff1cd;
+ box-shadow:0 2px 7px #0009,inset 0 0 0 1px #514329;
+ font:600 13px/1.4 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+.leaf-minimap-tooltip[hidden]{display:none}

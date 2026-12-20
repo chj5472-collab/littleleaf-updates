@@ -1025,16 +1025,16 @@ window.LeafRoads=(()=>{
  // Shared semantic markers feed the HUD, rather than drawing anonymous rectangles.
  function miniMarkers(){
   if(!current().journey&&!entry())return [];
-  const markers=[],add=(x,kind,color,y=GROUND)=>markers.push({x,y,kind,color});
-  for(const gate of gates())if(!gate.hidden)add(gate.x,'portal','#9bfbff');
+  const markers=[],add=(x,kind,color,y=GROUND,name)=>markers.push({x,y,kind,color,name});
+  for(const gate of gates())if(!gate.hidden)add(gate.x,'portal','#9bfbff',GROUND,MAPS[gate.to]?.name);
   if(!current().journey)return markers;
-  if(current().journey.i===0)add(smithX,'npc','#ffc372');
+  if(current().journey.i===0)add(smithX,'npc','#ffc372',GROUND,'대장장이');
   if(current().spring)add(current().spring.x,'spring','#61ecac');
   if(fieldEligible(current()))for(const node of gatherNodes(current()))if(!remaining(node))add(node.x,'gather',['#8fe19d','#c4d2df','#acb7ff'][node.kind],node.y);
   const q=objective();
-  if(!q&&window.LeafFinale?.replayHere())add(actorX(),'npc','#abbcec');
+  if(!q&&window.LeafFinale?.replayHere())add(actorX(),'npc','#abbcec',GROUND,'레온');
   if(q?.map!==current().storyId)return markers;
-  if(q.kind==='talk')add(actorX(),'questNpc','#ffcd59');
+  if(q.kind==='talk'){const book=books.get(current().journey.key);add(actorX(),'questNpc','#ffcd59',GROUND,book?.plan.people[q.target]||book?.plan.people[q.who]||q.target)}
   if(q.kind==='inspect')for(let n=1;n<=q.total;n++){
    if(!status()?.seen?.includes(q.target+'_'+n))add(siteX(n,q.total),'quest','#fff3a7');
   }

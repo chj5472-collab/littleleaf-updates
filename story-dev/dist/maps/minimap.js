@@ -156,6 +156,48 @@ window.LeafMinimap=(()=>{
   const side=dir<0?-1:1,cy=y-radius-3*s;
   poly(g,[[x+side*3.6*s,cy],[x-side*1.8*s,cy-2.6*s],[x-side*1.8*s,cy+2.6*s]],'#8fe96b','#1b321d',.9*s);
  }
+ const hoverStates=new WeakMap();
+ function hitTest(hits,x,y){
+  let result=null,best=1;
+  for(const h of hits){
+   const distance=((x-h.x)/h.rx)**2+((y-h.y)/h.ry)**2;
+   if(distance<=best){best=distance;result=h}
+  }
+  return result;
+ }
+ function updateHover(canvas,frame){
+  if(!canvas.addEventListener||!canvas.getBoundingClientRect||!document.body)return;
+  let state=hoverStates.get(canvas);
+  if(!state){
+   state={frame:null,point:null,tip:null};
+   hoverStates.set(canvas,state);
+   state.hide=()=>{if(state.tip)state.tip.hidden=true;canvas.style.cursor=''};
+   state.refresh=()=>{
+    const {point,frame}=state;
+    if(!point||!frame||window.leafLoading)return state.hide();
+    const rect=canvas.getBoundingClientRect();
+    if(!rect.width||!rect.height||point.x<rect.left||point.x>rect.right||point.y<rect.top||point.y>rect.bottom)return state.hide();
+    const hit=hitTest(frame.hits,(point.x-rect.left)*frame.width/rect.width,(point.y-rect.top)*frame.height/rect.height);
+    if(!hit)return state.hide();
+    if(!state.tip){
+     state.tip=document.createElement('div');state.tip.className='leaf-minimap-tooltip';
+     state.tip.setAttribute('role','tooltip');document.body.appendChild(state.tip);
+    }
+    if(state.tip.textContent!==hit.label)state.tip.textContent=hit.label;
+    state.tip.hidden=false;canvas.style.cursor='help';
+    const w=state.tip.offsetWidth,h=state.tip.offsetHeight;
+    state.tip.style.left=clamp(point.x+12,4,Math.max(4,window.innerWidth-w-4))+'px';
+    state.tip.style.top=clamp(point.y+14+h>window.innerHeight?point.y-h-10:point.y+14,4,Math.max(4,window.innerHeight-h-4))+'px';
+   };
+   const leave=()=>{state.point=null;state.hide()};
+   canvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;state.point={x:e.clientX,y:e.clientY};state.refresh()});
+   for(const e of ['pointerleave','pointercancel'])canvas.addEventListener(e,leave);
+   window.addEventListener?.('blur',leave);
+  }
+  if(state.frame?.map!==frame.map){state.point=null;state.hide()}
+  state.frame=frame;
+  if(state.point)state.refresh();
+ }
  function render(d){
   const canvas=d.canvas,g=canvas?.getContext('2d');if(!g||!d.map)return;
   const width=clamp(Math.round(canvas.clientWidth||280),120,420),height=clamp(Math.round(canvas.clientHeight||76),30,120);
@@ -177,17 +219,25 @@ window.LeafMinimap=(()=>{
    else circle(g,x,y,2.05*s,'#f97879','#541f25',.8*s);
   }
   for(const plant of d.plants||[])if(finite(plant.x)&&finite(plant.y))star(g,pos.x(plant.x),pos.y(plant.y)-3,plant.state==='flower'?'#ffe16f':'#a7db64',s*.8);
-  const pins=new Map(),portals=new Set(d.portals.filter(finite));
-  function npc(x,y,quest){if(!finite(x)||!finite(y))return;const key=Math.round(x)+':'+Math.round(y);pins.set(key,{x,y,quest:quest||pins.get(key)?.quest})}
-  for(const x of d.npcs)npc(x,d.ground,finite(d.questNpcX)&&Math.abs(x-d.questNpcX)<3);
+  const pins=new Map(),portals=new Map(),hits=[];
+  function addPortal(entry){
+   const x=typeof entry==='number'?entry:entry.x;if(!finite(x))return;
+   const names=portals.get(x)||new Set();if(entry.name)names.add(entry.name);portals.set(x,names);
+  }
+  for(const entry of d.portals)addPortal(entry);
+  function npc(x,y,quest,name){if(!finite(x)||!finite(y))return;const key=Math.round(x)+':'+Math.round(y),old=pins.get(key);pins.set(key,{x,y,quest:quest||old?.quest,name:name||old?.name})}
+  for(const entry of d.npcs){const x=typeof entry==='number'?entry:entry.x;npc(x,entry.y??d.ground,finite(d.questNpcX)&&Math.abs(x-d.questNpcX)<3,entry.name)}
   for(const m of d.roadMarkers||[]){
    if(!finite(m.x)||!finite(m.y))continue;
-   if(m.kind==='portal')portals.add(m.x);
-   else if(m.kind==='npc'||m.kind==='questNpc')npc(m.x,m.y,m.kind==='questNpc');
+   if(m.kind==='portal')addPortal(m);
+   else if(m.kind==='npc'||m.kind==='questNpc')npc(m.x,m.y,m.kind==='questNpc',m.name);
    else if(m.kind==='spring'){if(height<48)star(g,pos.x(m.x),pos.y(m.y)-7,'#79ebd7',s)}
    else star(g,pos.x(m.x),pos.y(m.y)-5,m.color||'#fff0a2',s);
   }
-  for(const x of portals)portal(g,pos.x(x),pos.base-5*s,s);
+  for(const [worldX,names] of portals){
+   const x=pos.x(worldX),y=pos.base-5*s;portal(g,x,y,s);
+   if(names.size)hits.push({x,y,rx:5*s,ry:6*s,label:[...names].join(' / ')});
+  }
   if(d.map.spring&&!d.map.spring.dry&&height<48)star(g,pos.x(d.map.spring.x),pos.base-6,'#7cf2dd',s);
   for(const [x,y] of d.collectibles||[])if(finite(x)&&finite(y))star(g,pos.x(x),pos.y(y)-4,'#ffe788',s);
   for(const x of d.hallStones||[])if(finite(x))star(g,pos.x(x),pos.base-5,'#ead299',s*.7);
@@ -197,9 +247,11 @@ window.LeafMinimap=(()=>{
    // Only move pins vertically to resolve overlap; their horizontal coordinates stay exact.
    while(y>12*s&&(placed.some(([a,b])=>Math.abs(x-a)<9*s&&Math.abs(y-b)<9*s)||Math.abs(x-playerX)<10*s&&Math.abs(y-playerY)<10*s))y-=10*s;
    person(g,x,y,s,m.quest);placed.push([x,y]);
+   if(m.name)hits.push({x,y,rx:6*s,ry:6*s,label:m.name});
   }
   if(finite(d.player.x)&&finite(d.player.y))player(g,playerX,playerY,s,d.player.dir);
   g.restore();
+  updateHover(canvas,{width,height,map:d.map,hits});
  }
- return Object.freeze({render,projection,landmarks});
+ return Object.freeze({render,projection,landmarks,hitTest});
 })();

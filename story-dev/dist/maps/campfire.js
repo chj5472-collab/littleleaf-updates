@@ -130,7 +130,7 @@ const Campfire=(()=>{
   enter();
   function merchant(g,p,t){
    const x=shop.x-66,y=shop.y,dist=abs(shop.x-p.x);
-   if(typeof StoryActors!=='undefined')StoryActors.markNpc(x);
+   if(typeof StoryActors!=='undefined')StoryActors.markNpc(x,'타라');
    // Trigger before reaching the counter. Stepping around the interaction
    // boundary does not restart the greeting. Re-entry resets the latch.
    if(!inside&&dist<256){inside=true;greeting=t}

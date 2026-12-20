@@ -5,17 +5,20 @@ const StoryActors=(()=>{
  let active=null;
  // Keep actual field actors, including those outside the camera. Dialogue
  // portraits, empty buildings and solo quest targets never enter this list.
- const points=new Set();
+ const points=new Set(),names=new Map();
  let frameMap;
  function beginFrame(){
   frameMap=p.map;
-  points.clear();
+  points.clear();names.clear();
  }
- function markNpc(x){
-  if(frameMap===p.map&&Number.isFinite(x))points.add(x);
+ function markNpc(x,name){
+  if(frameMap===p.map&&Number.isFinite(x)){points.add(x);if(name)names.set(x,name)}
  }
  function minimapPoints(fallback){
   markNpc(fallback);return frameMap===p.map?[...points]:[];
+ }
+ function minimapEntries(fallback,name){
+  markNpc(fallback,name);return frameMap===p.map?[...points].map(x=>({x,name:names.get(x)})):[];
  }
  function drawMinimap(g,xPos,yPos,fallback){
   markNpc(fallback);
@@ -50,7 +53,7 @@ const StoryActors=(()=>{
  }
  function sprite(name,x,dir,speed=0,travel=0,opacity=1){
   if(opacity<=0)return;
-  markNpc(x);
+  markNpc(x,name);
   if(x<cam-100||x>cam+W+100)return;
   const running=speed>300,moving=speed>0;
   const phase=travel*Math.PI/(running?66:39),lift=moving?Math.abs(Math.sin(phase)):0;
@@ -162,5 +165,5 @@ const StoryActors=(()=>{
    if(arrive&&Story.match()&&state.status==='ready')Story.converse();
   })
  }
- return {draw,tick,sprite,beginFrame,markNpc,minimapPoints,drawMinimap};
+ return {draw,tick,sprite,beginFrame,markNpc,minimapPoints,minimapEntries,drawMinimap};
 })();

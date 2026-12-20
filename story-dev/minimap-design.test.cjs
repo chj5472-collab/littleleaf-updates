@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
-function setup(){
+function setup(interactive=false){
  let layers=0,depth=0,draws=0;
  const ops=[];
  const context=()=>new Proxy({},{
@@ -14,9 +14,12 @@ function setup(){
   set(o,k,v){o[k]=v;return true}
  });
  const makeCanvas=()=>({clientWidth:280,clientHeight:80,getContext:()=>context()});
- const c={document:{createElement(){layers++;return makeCanvas()}},window:null};
+ const listeners={},tips=[];
+ const c={innerWidth:800,innerHeight:600,document:{createElement(tag){if(tag==='div')return {style:{},setAttribute(){},offsetWidth:100,offsetHeight:25};layers++;return makeCanvas()},...(interactive?{body:{appendChild(el){tips.push(el)}}}:{})},window:null};
+ const canvas=makeCanvas();
+ if(interactive)Object.assign(canvas,{style:{},addEventListener(type,fn){assert.equal(listeners[type],undefined);listeners[type]=fn},getBoundingClientRect(){return {left:100,top:50,right:660,bottom:210,width:560,height:160}}});
  c.window=c;vm.runInNewContext(read('dist/maps/minimap.js'),c);
- return {api:c.LeafMinimap,canvas:makeCanvas(),ops,get layers(){return layers},get depth(){return depth},get draws(){return draws}};
+ return {api:c.LeafMinimap,canvas,listeners,tips,ops,get layers(){return layers},get depth(){return depth},get draws(){return draws}};
 }
 const ground=574;
 test('axes preserve actual positions and platform levels on horizontal and tall maps',()=>{
@@ -46,7 +49,41 @@ test('new module and CSS are registered once, and actual patch passes every data
  const rules=JSON.parse(read('rules.json'));
  const last=rules.filter(r=>r[0]==='game.js'&&r[2].includes('LeafMinimap.render'));
  assert.equal(last.length,1);
- for(const text of ['Story.localPortals()','StoryActors.minimapPoints','LeafRoads.miniMarkers','plants:','Story.minimapCollectibles()','SkyTrial.hallStones','platforms,mobs,player:p'])assert.ok(last[0][2].includes(text),text);
+ for(const text of ['Story.localPortals()','StoryActors.minimapEntries','LeafRoads.miniMarkers','plants:','Story.minimapCollectibles()','SkyTrial.hallStones','platforms,mobs,player:p'])assert.ok(last[0][2].includes(text),text);
  assert.equal(rules.filter(r=>r[2].includes('src="maps/minimap.js"')).length,1);
  assert.equal(rules.filter(r=>r[2].includes('href="maps/minimap.css"')).length,1);
+});
+
+test('named portal and stacked NPC use actual drawing coordinates, scaled pointer, and clear on exit or map change',()=>{
+ const s=setup(true),map={storyId:'village'};
+ const d={canvas:s.canvas,map,world:1000,ground,platforms:[],mobs:[],player:{x:500,y:ground,dir:1},npcs:[{x:500,name:'미아'},{x:510,name:'던컨'}],portals:[{x:100,name:'작은 언덕'},{x:900,name:'별꽃이 피는 숲'}]};
+ s.api.render(d);
+ const pr=s.api.projection(d,280,80);
+ const hover=(x,y)=>s.listeners.pointermove({clientX:100+2*x,clientY:50+2*y,pointerType:'mouse'});
+ hover(pr.x(100),65);assert.equal(s.tips[0].textContent,'작은 언덕');assert.equal(s.tips[0].hidden,false);
+ hover(pr.x(500),55);assert.equal(s.tips[0].textContent,'미아');
+ hover(pr.x(510),45);assert.equal(s.tips[0].textContent,'던컨');
+ hover(pr.x(900),65);assert.equal(s.tips[0].textContent,'별꽃이 피는 숲');
+ d.portals[1].name='불타는 햇살잎 마을';s.api.render(d);assert.equal(s.tips[0].textContent,'불타는 햇살잎 마을');
+ s.listeners.pointerleave();assert.equal(s.tips[0].hidden,true);
+ hover(pr.x(100),65);d.map={storyId:'hill'};s.api.render(d);assert.equal(s.tips[0].hidden,true);
+ hover(140,15);assert.equal(s.tips[0].hidden,true);
+});
+test('actor labels are collected offscreen and reset with every frame and map',()=>{
+ const c={p:{map:1},cam:0,W:100,window:null};c.window=c;
+ const a=vm.runInNewContext(read('dist/events/actors.js')+';StoryActors',c);
+ a.beginFrame();a.sprite('미아',900,1);a.markNpc(300,'던컨');
+ assert.deepEqual(JSON.parse(JSON.stringify(a.minimapEntries(350,'레온'))),[{x:900,name:'미아'},{x:300,name:'던컨'},{x:350,name:'레온'}]);
+ c.p.map=2;assert.equal(a.minimapEntries().length,0);a.beginFrame();assert.equal(a.minimapEntries().length,0);
+});
+test('actual wrapper resolves map labels from live local, chapter and legacy destinations',()=>{
+ const r=JSON.parse(read('rules.json')).find(r=>r[2].includes('LeafMinimap.render'));
+ let result;
+ const c={p:{map:0},MAPS:[{storyId:'village'}, {name:'작은 언덕'}, {name:'별꽃 숲'}, {name:'농장'}],Story:{here:()=>true,localPortals:()=>[{x:90,to:'hill'},{x:400,to:'flowers'}],ids:{hill:1,flowers:2},marker:()=>null,minimapCollectibles:()=>[]},previousMapIndex:()=>undefined,nextMapIndex:()=>undefined,kingFight:false,KING_LOBBY:20,StoryActors:{minimapEntries:()=>[]},LeafMinimap:{render:d=>result=d},$:()=>({}),WORLD:1000,GROUND:574,platforms:[],mobs:[],druidGardenRank:()=>0};
+ const draw=vm.runInNewContext(r[2]+';drawLocalMap',c);draw();
+ assert.deepEqual(JSON.parse(JSON.stringify(result.portals)),[{x:90,name:'작은 언덕'},{x:400,name:'별꽃 숲'}]);
+ c.Story.localPortals=()=>[];c.LeafChapter={travel:()=>true,open:()=>true};c.Windhaven={linksFrom:()=>[{x:800,to:'farm'}],indexOf:()=>3};
+ draw();assert.deepEqual(JSON.parse(JSON.stringify(result.portals)),[{x:800,name:'농장'}]);
+ c.Story.here=()=>false;c.MAPS[0].leonX=350;c.previousMapIndex=()=>1;c.nextMapIndex=()=>2;c.StoryPrologue={doorX:()=>850};
+ draw();assert.deepEqual(JSON.parse(JSON.stringify(result.portals)),[{x:90,name:'작은 언덕'},{x:850,name:'별꽃 숲'}]);
 });
