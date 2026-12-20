@@ -154,25 +154,60 @@ const StoryTutorial=(()=>{
   }
   if(q.goal==='물약')return ['potion','물약 마시기',null,null,progress];
  }
+ // Native orientation points down. Quarter turns keep every two-pixel step sharp.
+ const quietArrow=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)');
+ const mint=['#09283e','#298fa1','#70edce','#acffda','#eaffff'];
+ const aqua=['#09283e','#05718d','#00afa5','#12e2bd','#97fff2'];
+ function chevron(g,half,top,colors){
+  // Draw one column per logical pixel, including the shaded inner edge.
+  for(let i=-half;i<half;i++){
+   const d=i<0?-1-i:i,edge=half-1-d;
+   const x=i*2,y=top+Math.round(edge*.9)*2;
+   g.fillStyle=colors[0];g.fillRect(x,y,2,16);
+   if(!edge)continue;
+   g.fillStyle=colors[1];g.fillRect(x,y+2,2,11);
+   g.fillStyle=colors[i<0?2:3];g.fillRect(x,y+2,2,8);
+   if(edge>1){
+    g.fillStyle=colors[4];g.fillRect(x,y+2,2,2);
+    if(i===1||i===2)g.fillRect(x,y+4,2,2);
+   }
+  }
+ }
  function arrow(x,y,portal){
   const left=Story.camera?.left?.()??Math.floor(cam/2)*2;
   const lift=Story.camera?.lift()??0;
   const onPortal=portal&&x>=left&&x<=left+W&&y+lift>=24&&y+lift<=696;
   const dx=x-p.x;
-  // Same camera rounding as draw(). Switch anchors on this frame, with no interpolation.
-  const cx=(onPortal?x:p.x)-left;
-  const scale=MAPS[p.map]?.interior?.actorScale??1;
-  const cy=lift+(onPortal?y-(scale>1?100:0):p.y-124*fieldArtScale.player*scale-55);
+  const room=MAPS[p.map]?.interior,scale=room?.actorScale??1;
+  const nameY=lift+p.y-124*fieldArtScale.player*scale-(room?22:14);
   const angle=onPortal?0:Math.abs(dx)>28?-Math.sign(dx)*Math.PI/2:
     (y!=null&&y<p.y-175?Math.PI:0);
-  ctx.save();
-  ctx.translate(Math.round(Math.max(26,Math.min(W-26,cx))),Math.round(Math.max(25,Math.min(695,cy+4*Math.sin(time*4)))));
-  ctx.rotate(angle);
-  ctx.beginPath();
-  for(const [i,[u,v]] of [[-18,-9],[0,-2],[18,-9],[18,1],[0,15],[-18,1]].entries())i?ctx.lineTo(u,v):ctx.moveTo(u,v);
-  ctx.closePath();ctx.lineJoin='round';ctx.strokeStyle='#12361d';ctx.lineWidth=6;ctx.stroke();
-  ctx.strokeStyle='#fff7ac';ctx.lineWidth=3;ctx.stroke();
-  ctx.fillStyle='#87d335';ctx.fill();ctx.restore();
+  const phase=quietArrow.matches?0:(time*.8)%1;
+  const push=Math.round(2*Math.sin(phase*2*Math.PI));
+  const clampX=v=>Math.round(Math.max(34,Math.min(W-34,v)));
+  let cx=clampX((onPortal?x:p.x)-left);
+  let cy=onPortal?lift+y-(scale>1?100:0):nameY-52;
+  // Keep the live name clear even when the destination comes into view.
+  const px=p.x-left;
+  if(Math.abs(cx-px)<96&&Math.abs(cy-nameY)<48)cy=nameY-52;
+  cy=Math.round(Math.max(34,Math.min(686,cy)));
+  if(Math.abs(cx-px)<96&&Math.abs(cy-nameY)<48)cx=clampX(px+(px<W/2?100:-100));
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.translate(0,push);
+  const alpha=ctx.globalAlpha;
+  for(let j=0;j<2;j++){
+   const u=(phase+j*.5)%1;
+   const v=-30+Math.round(12*u);
+   ctx.globalAlpha=alpha*(.55+.45*u);
+   ctx.fillStyle=aqua[0];ctx.fillRect(-2,v,5,5);
+   ctx.fillStyle=u>.5?mint[4]:aqua[3];ctx.fillRect(-1,v+1,3,3);
+  }
+  const pulse=quietArrow.matches?0:Math.max(0,Math.sin((phase-.18)*Math.PI*2));
+  ctx.globalAlpha=alpha*(.88+.12*pulse);
+  chevron(ctx,6,-14,aqua);
+  if(pulse>0){ctx.globalAlpha=alpha*pulse*.68;chevron(ctx,6,-14,mint)}
+  ctx.globalAlpha=alpha;
+  chevron(ctx,8,-1,mint);
+  ctx.restore();
  }
  function frame(){
   const item=enabled&&started&&!menuOpen&&!Story.paused&&!window.leafLoading&&(Story.here()||window.LeafChapter?.on()&&LeafChapter.number()===24)&&guide();
