@@ -741,6 +741,7 @@ window.LeafGearUI=(()=>{
   const at=available();
   if(!at||store)return false;
   const host=supplyOnly(at.target)?null:bound(true);
+  if(supplyOnly(at.target)&&!(window.LeafMarket&&window.LeafSupplyUI?.market))return false;
   // Never alias Windhaven to another merchant or enable preview trading here.
   const smith=at.target==='windhaven_smith';
   if(windGear(at.target)&&(!host?.open||!(smith?host.forge:window.LeafMarket&&host.price&&host.perform)))return false;
@@ -754,19 +755,14 @@ window.LeafGearUI=(()=>{
    const visit=store;
    const supplies=window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop;
    const only=supplyOnly(at.target);
-   let supplyMode=only,buyback=false;
-   const back=btn('재구매',()=>{
-    if(visit!==store||!same(visit)||visit.forge)return;
-    buyback=!buyback;back.textContent=buyback?'거래로':'재구매';redraw();
-   },'ll-button');
+   let supplyMode=only;
    redraw=(message='')=>{
     if(visit!==store||visit.forge)return;
     hideTip();body.replaceChildren();
-    if(buyback)return window.LeafBuyback.draw(body,()=>store===visit&&same(visit)&&buyback&&
-     !visit.forge&&Story.shopAt()?.target===at.target,redraw,message,
-     at.target==='mia'?r=>r.kind==='supply':at.scene==='village'&&at.target==='duncan'?r=>r.kind!=='supply':undefined);
     if(supplyMode){
-     window.LeafSupplyUI.shop(body,visit,()=>store===visit&&same(visit)&&!visit.forge&&supplyMode&&started&&Story.shopAt()?.target===at.target);
+     const current=()=>store===visit&&same(visit)&&!visit.forge&&supplyMode&&started&&Story.shopAt()?.target===at.target;
+     const supply=window.LeafSupplyUI.market(visit,at.target,current);
+     if(supply)window.LeafMarket({root:body,visit,shop:at.target,host:supply.host,supply,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,redraw,current});
     }else if(window.LeafMarket&&host){
      const ownGear=p.gear;
      window.LeafMarket({root:body,visit,shop:at.target,host,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,redraw,
@@ -775,11 +771,10 @@ window.LeafGearUI=(()=>{
     if(dialog.open)explainHat(visit);
    };
    bar.replaceChildren(label);
-   if(only&&window.LeafBuyback)bar.append(back);
    if(supplies&&!only&&!windGear(at.target)){
     const swap=btn('잡화',()=>{
      if(visit!==store||!same(visit)||visit.forge)return;
-     buyback=false;back.textContent='재구매';supplyMode=!supplyMode;swap.textContent=supplyMode?'장비':'잡화';redraw();dialog.scrollTop=0;
+     visit.feedback='';visit.stockScroll=0;visit.bagScroll=0;supplyMode=!supplyMode;swap.textContent=supplyMode?'장비':'잡화';redraw();dialog.scrollTop=0;
     },'ll-button lsu-toggle');
     bar.append(swap);
    }

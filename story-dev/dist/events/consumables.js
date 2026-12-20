@@ -69,18 +69,49 @@ window.LeafConsumables=(()=>{
   if(!valid(n)||!n)return fail('quantity','수량을 확인해 주세요.');
   const at=shop(),item=catalog[id];
   if(!at||buy&&!stocked(id,at))return fail('shop','이곳에서는 거래할 수 없어요.');
-  const d=data(),old=count(d,id),next=old+(buy?n:-n);
+  const d=data(true),old=count(d,id),next=old+(buy?n:-n);
 
   if(next<0||buy&&next>item.maxStack)return fail('stack','보유 수량과 최대 수량을 확인해 주세요.');
   if(!buy&&id===mixed&&!next&&p.story.id==='heal'&&p.story.status==='active'&&!p.story.count)
    return fail('lesson','수업에 쓸 물약 한 개를 남겨 주세요.');
   const coins=p.coins+(buy?-item.buy:item.sell)*n;
   if(!valid(p.coins)||!valid(coins))return fail('coins','거래 가능한 코인을 확인해 주세요.');
+  const before={data:p.story.consumables,potions:p.potions,coins:p.coins};
   set(d,id,next);p.coins=coins;
+  if(save()===false){
+   p.story.consumables=before.data;p.potions=before.potions;p.coins=before.coins;
+   return fail('save','저장하지 못해 거래를 취소했어요.');
+  }
   if(!buy)window.LeafBuyback?.record(p,'supply',id,n,item.sell*n);
-  const result=done(item.name+' '+n+'개 '+(buy?'구매':'판매'));
-  window.LeafGearFeedback?.trade?.(buy?'buy':'sell',item.sell*n);
-  return result;
+  hud();window.LeafWindows?.refresh();
+  window.LeafGearFeedback?.trade?.(buy?'buy':'sell',(buy?item.buy:item.sell)*n);
+  return {ok:true,code:'ok',message:item.name+' '+n+'개 '+(buy?'구매':'판매')};
+ }
+ // Atomic cart checkout: no partial sale, duplicate lines or stale quantities.
+ function sellBasket(cart,slot,expectedShop){
+  if(!Array.isArray(cart)||!cart.length||!expectedShop||!owner()||shop()!==expectedShop)
+   return fail('shop','거래 목록을 다시 확인해 주세요.');
+  const d=data(true),seen=new Set(),before={data:p.story.consumables,potions:p.potions,coins:p.coins};
+  let total=0;
+  for(const e of cart){
+   if(!e||e.kind!=='supply'||check(e.itemId,slot)||seen.has(e.itemId))return fail('item','거래 목록을 다시 확인해 주세요.');
+   const item=catalog[e.itemId],n=count(d,e.itemId);
+   if(e.count!==n||e.quoted!==item.sell||!valid(e.quantity)||!e.quantity||e.quantity>n)
+    return fail('quantity','보유 수량과 가격을 다시 확인해 주세요.');
+   if(e.itemId===mixed&&e.quantity===n&&p.story.id==='heal'&&p.story.status==='active'&&!p.story.count)
+    return fail('lesson','수업에 쓸 물약 한 개를 남겨 주세요.');
+   seen.add(e.itemId);total+=e.quantity*item.sell;
+  }
+  if(!valid(total)||!valid(p.coins)||!valid(p.coins+total))return fail('coins','거래 가능한 코인을 확인해 주세요.');
+  for(const e of cart)set(d,e.itemId,e.count-e.quantity);
+  p.coins+=total;
+  if(save()===false){
+   p.story.consumables=before.data;p.potions=before.potions;p.coins=before.coins;
+   return fail('save','저장하지 못해 판매를 취소했어요.');
+  }
+  for(const e of cart)window.LeafBuyback?.record(p,'supply',e.itemId,e.quantity,e.quoted*e.quantity);
+  hud();window.LeafWindows?.refresh();window.LeafGearFeedback?.trade?.('sell',total);
+  return {ok:true,code:'ok',message:''};
  }
  // Directed, currently unlocked portal edges. Never infer an edge from map order.
  function destination(town,d){
@@ -158,6 +189,6 @@ window.LeafConsumables=(()=>{
   p.hp+=hp;p.mp+=mp;Story.healed();
   return done('');
  }
- return Object.freeze({catalog:()=>catalog,snapshot,previewReturn,use,arrive,
+ return Object.freeze({catalog:()=>catalog,snapshot,previewReturn,use,arrive,sellBasket,
   buy:(id,n,slot)=>trade(true,id,n,slot),sell:(id,n,slot)=>trade(false,id,n,slot)});
 })();

@@ -1,6 +1,6 @@
 'use strict';
 // Render only inside the currently bound NPC counter. No independent wallet.
-window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,current,redraw})=>{
+window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,current,redraw})=>{
  const {player,slot}=visit,{bag,coins}=read(player);
  const box=el('section','lm-market'),counter=el('section','lm-counter'),inventory=el('section','lm-inventory');
  const stock=el('div','lm-stock'),drop=el('section','lm-cart'),grid=el('div','lm-grid ll-bag');
@@ -8,7 +8,8 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
  root.append(box);box.append(counter,inventory);
  const active=()=>current()&&box.isConnected&&root.contains(box);
  const mode=visit.mode??=(visit.lesson&&player.story.count<2?'판매':'구매');
- const cart=visit.cart??=[];
+ const cart=supply?(visit.supplyCart??=[]):(visit.cart??=[]);
+ const bagTab=supply?'소비':visit.bagTab;
  const nav=el('div','lm-heading lm-nav');
  nav.append(el('strong','','상점 상품'));counter.append(nav);
  for(const name of ['구매','판매','재구매']){
@@ -23,7 +24,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
  if(mode==='구매')counter.append(stock);
  else if(mode==='재구매'){
   const list=el('div','lm-history');counter.append(list);
-  window.LeafBuyback?.draw(list,()=>active()&&visit.mode==='재구매',msg=>update(msg),visit.feedback);
+  window.LeafBuyback?.draw(list,()=>active()&&visit.mode==='재구매',msg=>update(msg),visit.feedback,r=>supply?r.kind==='supply':r.kind!=='supply');
  }else{
   counter.append(drop);
   let total=0;
@@ -34,7 +35,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
     cart.splice(cart.indexOf(entry),1);update('');
    },'ll-cell lm-staged');
    cell.setAttribute('aria-label',entry.name+' · 판매 목록에서 빼기');
-   cell.append(entry.row?glyph(entry.row.i):entry.kind==='potion'?gearIcon('potion'):
+   cell.append(entry.row?glyph(entry.row.i):entry.kind==='supply'?supply.icon(entry.itemId):entry.kind==='potion'?gearIcon('potion'):
     window.LeafMaterials?.get(entry.itemId)?LeafMaterials.icon(entry.itemId):el('b','','◆'));
    if(entry.quantity>1)cell.append(el('small','',String(entry.quantity)));
    drop.append(cell);
@@ -107,11 +108,31 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   dialog.onkeydown=e=>{if(e.repeat&&['Enter',' '].includes(e.key))e.preventDefault()};
   box.append(dialog);dialog.showModal();yes.focus();
  }
- for(const tab of (window.LeafSupplyUI?['장비','기타']:['장비','소비','기타'])){
-  const button=btn(tab,()=>{if(active()){visit.bagTab=tab;update('',true)}});
-  pressed(button,visit.bagTab===tab);tabs.append(button);
+ for(const tab of (supply?['소비']:window.LeafSupplyUI?['장비','기타']:['장비','소비','기타'])){
+  const button=btn(tab,()=>{if(active()){if(!supply)visit.bagTab=tab;update('',true)}});
+  pressed(button,bagTab===tab);tabs.append(button);
  }
- if(mode==='구매')for(let i=0;i<ids.length;i++){
+ if(mode==='구매'&&supply)for(const itemId of supply.stock){
+  const item=supply.catalog[itemId],quoted=host.price('buy',shop,itemId);
+  if(!item||!quoted)continue;
+  const owned=supply.count(itemId),name=item.name;
+  const cell=btn('',e=>{
+   if(!active()||e?.detail>1)return;
+   if(player.coins<quoted)return update('코인이 부족해요.');
+   const max=Math.min(item.maxStack-owned,Math.floor(player.coins/quoted));
+   if(max<1)return update('최대 보유 수량이에요.');
+   askQuantity(name,max,quoted,n=>{
+    const ok=host.perform('buy',{shop,itemId,quoted,quantity:n,count:owned});
+    update(ok?name+' 구매 완료 · −'+quoted*n+' 코인':'보유 코인과 수량을 다시 확인해 주세요.');
+   },true,owned);
+  },'ll-cell lm-buy');
+  const amount=el('b','lm-price',quoted.toLocaleString('ko-KR')+' 코인');
+  amount.dataset.short=String(coins<quoted);
+  cell.setAttribute('aria-label',name+' · '+amount.textContent);
+  cell.append(supply.icon(itemId),amount);stock.append(cell);
+  info.attach(cell,active,()=>({title:name,tag:'소비',detail:supply.effect(itemId),meta:'보유 '+owned+'개',icon:()=>supply.icon(itemId),help:coins<quoted?'코인 부족':'클릭하여 구매'}));
+ }
+ if(mode==='구매'&&!supply)for(let i=0;i<ids.length;i++){
   // Keep the original catalog index for the icon, grade and comparison.
   if(shop==='windhaven_weapon'||shop==='windhaven_armor'){
    const weapon=window.LeafEquipment.slots[i%window.LeafEquipment.slots.length]==='blade';
@@ -137,13 +158,15 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   info.attach(cell,active,()=>({...info.gear(player,slot,i),help:coins<quoted?'코인 부족':'클릭하여 구매'}));
  }
  const tip=el('div','lm-quote');tip.hidden=true;box.append(tip);
- function askQuantity(name,count,unit,commit){
+ function askQuantity(name,count,unit,commit,buy=false,owned=count){
+  const verb=buy?'구매':'판매',balance=player.coins;
+  info.hide();
   if(!active()||box.querySelector('.lm-quantity'))return;
   const dialog=el('dialog','lm-quantity'),group=el('div','lm-stepper');
-  dialog.setAttribute('aria-label',name+' 판매 수량');
+  dialog.setAttribute('aria-label',name+' '+verb+' 수량');
   const input=el('input','lm-count');
   input.type='number';input.inputMode='numeric';input.min='1';input.max=String(count);
-  input.step='1';input.value='1';input.setAttribute('aria-label','판매 수량');
+  input.step='1';input.value='1';input.setAttribute('aria-label',verb+' 수량');
   const sum=el('strong','lm-total'),actions=el('div','lm-choice');
   sum.setAttribute('aria-live','polite');
   const format=n=>n.toLocaleString('ko-KR');
@@ -154,13 +177,13 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    const n=value();
    if(closed||!active()||!dialog.open||sell&&!valid(n))return;
    closed=true;dialog.close();dialog.remove();
-   if(sell)commit(n);
+   if(sell){if(buy&&player.coins!==balance)return update('보유 코인이 바뀌었어요. 다시 확인해 주세요.');commit(n);}
   }
-  const confirm=btn('담기',()=>finish(true),'ll-button ll-main lm-confirm');
+  const confirm=btn(buy?'구매하기':'담기',()=>finish(true),'ll-button ll-main lm-confirm');
   function refresh(){
    const n=value();
    confirm.disabled=!valid(n);
-   sum.textContent=confirm.disabled?'1~'+format(count)+' 사이의 정수를 입력하세요.':'총 판매가  '+format(unit*n)+' 코인';
+   sum.textContent=confirm.disabled?'1~'+format(count)+' 사이의 정수를 입력하세요.':'총 '+verb+'가  '+format(unit*n)+' 코인'+(buy?' · 구매 후 '+format(balance-unit*n)+' 코인':'');
    minus.disabled=n===1;plus.disabled=n===count;
   }
   function set(n){
@@ -168,8 +191,8 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   }
   const minus=btn('−1',()=>set((value()||1)-1)),plus=btn('+1',()=>set((value()||0)+1));
   group.append(btn('최저',()=>set(1)),minus,input,plus,btn('최대',()=>set(count)));
-  actions.append(btn('취소',()=>finish(false)),confirm);
-  dialog.append(el('strong','lm-heading','판매 수량'),el('div','',name+' · 보유 '+format(count)+'개 · 개당 '+format(unit)+' 코인'),group,sum,actions);
+  if(buy)actions.append(confirm,btn('취소',()=>finish(false)));else actions.append(btn('취소',()=>finish(false)),confirm);
+  dialog.append(el('strong','lm-heading',verb+' 수량'),el('div','',name+' · 보유 '+format(owned)+'개 · 개당 '+format(unit)+' 코인'),group,sum,actions);
   input.oninput=refresh;
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!e.repeat)finish(true)}};
   dialog.oncancel=e=>{e.preventDefault();finish(false)};
@@ -185,7 +208,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   const quoted=host.price(kind,shop,itemId),source=row&&player.gear.inventory.find(x=>x.uid===uid);
   const reason=()=>{
    if(!active()||!quoted||host.price(kind,shop,itemId)!==quoted)return '판매 불가';
-   if(!row)return (kind==='potion'?player.potions:window.LeafMaterials?.get(itemId)?player.story?.materials?.[itemId]:player.loot?.[itemId])===count?'':'보유 수량이 바뀌었어요.';
+   if(!row)return (kind==='supply'?supply.count(itemId):kind==='potion'?player.potions:window.LeafMaterials?.get(itemId)?player.story?.materials?.[itemId]:player.loot?.[itemId])===count?'':'보유 수량이 바뀌었어요.';
    if(!source||!player.gear.inventory.includes(source)||source.pending||(player.story?.id==='knife'&&uid===player.story.knifeUid))return '판매 불가';
    if(Object.values(player.gear.equipped).includes(uid))return '착용 중';
    if(organizer.protectedItem(player,slot,source))return '즐겨찾기 또는 판매 잠금';
@@ -254,7 +277,17 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   cell.ondragstart=()=>false;
   cell.oncontextmenu??=e=>e.preventDefault();
  }
- if(visit.bagTab==='장비'){
+ if(supply){
+  for(const [itemId,count] of Object.entries(supply.counts)){
+   const item=supply.catalog[itemId],price=host.price('supply',shop,itemId);
+   if(!item||!Number.isSafeInteger(count)||count<1||!price)continue;
+   const name=item.name,cell=btn('',()=>{},'ll-cell lm-misc');
+   cell.setAttribute('aria-label',name+' '+count+'개');
+   cell.append(supply.icon(itemId),el('small','',String(count)));grid.append(cell);
+   info.attach(cell,active,()=>({title:name,tag:'소비',detail:supply.effect(itemId),meta:'보유 '+count+'개 · 개당 '+price+' 코인',icon:()=>supply.icon(itemId),help:'판매 탭에서 끌거나 더블 클릭'}));
+   draggable(cell,{name,kind:'supply',itemId,count});
+  }
+ }else if(bagTab==='장비'){
   const view=organizer.sync(player,slot);
   const controls=organizer.controls({view,bag,items,grades,capacity,el,btn,pressed,list:inventory,active,refresh:reset=>update('',reset)});
   for(const row of controls.rows){
@@ -283,9 +316,8 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   }
  }
  inventory.append(grid);
- if(!grid.children.length)grid.append(el('p','lm-empty','표시할 아이템이 없어요.'));
- else if(visit.bagTab==='장비'){
+ if(supply||bagTab==='장비'){
   for(let i=grid.children.length;i<capacity;i++)grid.append(el('i','lm-free'));
- }
+ }else if(!grid.children.length)grid.append(el('p','lm-empty','표시할 아이템이 없어요.'));
  stock.scrollTop=visit.stockScroll||0;grid.scrollTop=visit.bagScroll||0;
 };

@@ -26,3 +26,8 @@
 .lsu-badge b,.lsu-badge small{position:absolute;color:#fff;font-size:10px;text-shadow:0 1px 2px #000}
 .lsu-badge b{right:2px;top:2px}.lsu-badge small{left:2px;bottom:2px}
 @media(max-width:680px){.lsu-shop{grid-template-columns:1fr}.lsu-stock{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Consumable artwork in the shared Duncan shop cells. */
+.lm-market .lm-supply-icon{display:block;width:42px;height:42px;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}
+.lm-market .lm-stock .lm-supply-icon{width:48px;height:48px}
+@media(max-width:800px){.lm-market .lm-stock .lm-supply-icon{width:32px;height:32px}}

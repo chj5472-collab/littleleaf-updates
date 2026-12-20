@@ -214,5 +214,26 @@ window.LeafSupplyUI=(()=>{
    const id=stockIds.includes(visit.item)?visit.item:stockIds[0];choose(cat[id],stock.children[stockIds.indexOf(id)]);
   }else stock.textContent='판매할 소비 아이템이 없어요.';
  }
- return Object.freeze({shop,renderBag,tick});
+ // The common Duncan counter owns all transaction UI. This adapter only exposes consumables.
+ function market(visit,counter,current){
+  const v=api.snapshot();
+  if(v.slot!==visit.slot||!v.shop)return null;
+  const valid=()=>current()&&p===visit.player&&activeCharacterSlot===visit.slot&&api.snapshot().shop===v.shop;
+  const count=id=>api.snapshot().counts[id]||0;
+  const price=(kind,shop,id)=>{
+   if(shop!==counter||!valid()||!Object.hasOwn(cat,id))return 0;
+   if(kind==='buy')return api.snapshot().stock.includes(id)?cat[id].buy:0;
+   return kind==='supply'?cat[id].sell:0;
+  };
+  const host={
+   price,
+   perform(kind,{shop,itemId,quoted,quantity,count:owned}){
+    return kind==='buy'&&price(kind,shop,itemId)===quoted&&quoted>0&&count(itemId)===owned&&api.buy(itemId,quantity,visit.slot).ok;
+   },
+   checkout(shop,cart){return shop===counter&&valid()&&api.sellBasket(cart,visit.slot,v.shop).ok}
+  };
+  return {catalog:cat,stock:v.stock,counts:v.counts,count,host,effect:id=>effect(cat[id]),
+   icon:id=>{const img=icon(cat[id]);img.classList.add('lm-supply-icon');return img}};
+ }
+ return Object.freeze({shop,market,renderBag,tick});
 })();
