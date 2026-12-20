@@ -557,7 +557,7 @@ const Story=(()=>{
    return;
   }
   if(!lesson()||get().id!==id)return;
-  if(id==='farm'){get().hoe=true;save();hud()}
+  if(id==='farm'){get().hoe=true;save();hud();carrotSound(0)}
   else if(id==='stat')progress()
   else if(id==='gear'){
    const a=get();
@@ -589,9 +589,54 @@ const Story=(()=>{
   if(q.id==='ash')return [[690,GROUND]];
   return [];
  }
+ // One short mono sample per audio context. The hoe equips silently.
+ const carrotSound=(()=>{
+  let context,buffer;
+  function build(ac){
+   const {sin,cos,exp,min,imul}=Math;
+   const rate=24000,b=ac.createBuffer(1,rate*.38,rate),data=b.getChannelData(0);
+   let seed=3917,low=0,mid=0,phase=0;
+   const tau=2*Math.PI;
+   for(let i=0;i<data.length;i++){
+    const t=i/rate;
+    seed=(imul(seed,1664525)+1013904223)>>>0;
+    const noise=seed/2147483648-1;
+    low+=.09*(noise-low);mid+=.58*(noise-mid);
+    // A short soil scrape, then the root releases and its leaves flutter.
+    const dirt=sin(Math.PI*min(1,t/.128))**2;
+    let v=(mid-low)*dirt*(.13+.042*sin(tau*47*t)+.03*sin(tau*89*t));
+    v+=.10*sin(tau*157*t)*exp(-48*t);
+    const u=t-.083;
+    if(u>=0){
+     phase+=tau*(285+420*(1-exp(-54*u)))/rate;
+     const attack=1-exp(-700*u);
+     v+=attack*(.25*sin(phase)+.055*sin(2*phase))*exp(-32*u);
+     v+=attack*.16*sin(tau*178*u)*exp(-42*u);
+     v+=(noise-mid)*(.045+.027*cos(tau*23*u))*sin(Math.PI*min(1,u/.245))**2;
+    }
+    data[i]=v*min(1,(data.length-1-i)/320);
+   }
+   return b;
+  }
+  return function harvest(count){
+   try{
+    const bus=typeof leafSound!=='undefined'&&leafSound.storyBus?.();
+    if(!bus?.ac||!bus.out)return;
+    const ac=bus.ac;
+    if(ac!==context){buffer=build(ac);context=ac}
+    if(!count||ac.state!=='running'||globalThis.document?.hidden||bus.out.gain?.value===0)return;
+    const source=ac.createBufferSource();
+    source.buffer=buffer;
+    source.playbackRate.value=[1,.96,1.04,.985,1.09][count-1]??1;
+    source.connect(bus.out);source.onended=()=>source.disconnect();source.start();
+   }catch{ /* Audio availability must never block quest progress. */ }
+  };
+ })();
  function progress(xp=0){
   if(!match()||get().status!=='active'||get().count>=current().total)return;
-  get().count++;if(xp)gainXP(xp);else save();hud();
+  const a=get();
+  a.count++;if(xp)gainXP(xp);else save();hud();
+  if(a.id==='farm'&&a.hoe)carrotSound(a.count);
  }
  function lootName(item){
   const first=window.LeafFirstJob?.get(item.itemId);
