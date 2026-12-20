@@ -126,19 +126,16 @@ const StoryActors=(()=>{
   const sprint=name==='로빈';
   // Robin arrives from the village. Leon enters from the longer visible side.
   const side=cue==='alarm'||p.x-cam>=W/2?-1:1;
-  const direction=depart?1:arrive?-side:-1;
   const start=arrive?clamp(p.x+side*(sprint?710:442),4,WORLD-4):
       clamp(state.actorFrom??(p.x-95),58,WORLD-58);
-  // The grove is left of Mia. Walk right and fade before reaching the farm portal.
-  let end;
-  if(elinaExit){
-   end=Math.min(WORLD-6,start+470);
-   for(const gate of Story.localPortals())if(gate.x>start+72)end=Math.min(end,gate.x-72);
-  }else end=depart?Math.min(WORLD+60,cam+W+64,state.actorFrom+640):arrive?clamp(p.x+side*112,64,WORLD-64):Math.max(4,cam-65);
-  const showDeparture=elinaExit&&(start<cam+80||end>cam+W-64);
+  // Follow the grove link even when the village has several exits.
+  const end=elinaExit?(Story.localPortals().find(e=>e.to==='flowers')?.x??Math.max(35,start-470)):
+   depart?Math.min(WORLD+60,cam+W+64,state.actorFrom+640):arrive?clamp(p.x+side*112,64,WORLD-64):Math.max(4,cam-65);
+  const direction=elinaExit?(Math.sign(end-start)||-1):depart?1:arrive?-side:-1;
+  const showDeparture=elinaExit&&(Math.min(start,end)<cam+80||Math.max(start,end)>cam+W-64);
   const speed=elinaExit?175:depart?270:sprint?465:175;
   const a=active={map:p.map,state,name,x:start,dir:cue==='home'?(Math.sign(p.x-start)||1):direction,speed:0,distance:0,alpha:arrive?0:1};
-  const steps=[...(showDeparture?[{type:'focus',x:(start+end)/2,y:GROUND-100,zoom:1,ms:520}]:[]),{type:'face',dir:depart?1:arrive?side:(Math.sign(start-p.x)||-1)},{type:'wait',ms:sprint?90:210},
+  const steps=[...(showDeparture?[{type:'focus',x:(start+end)/2,y:GROUND-100,zoom:1,ms:520}]:[]),{type:'face',dir:depart?direction:arrive?side:(Math.sign(start-p.x)||-1)},{type:'wait',ms:sprint?90:210},
    ...(cue==='home'?[
     {type:'wait',ms:520},
     {type:'face',dir:-1}
@@ -157,7 +154,7 @@ const StoryActors=(()=>{
     const u=depart?t:arrive?1-Math.pow(1-t,1.3):t*t*(2-t);
     a.dir=direction;
     a.x=start+(end-start)*u;a.distance=Math.abs(a.x-start);a.speed=t<1?speed:0;
-    a.alpha=elinaExit?clamp((end-a.x)/58,0,1):depart?Math.min(1,(1-t)*4):arrive?Math.min(1,t*6):Math.min(1,(1-t)*5);
+    a.alpha=elinaExit?clamp(Math.abs(end-a.x)/58,0,1):depart?Math.min(1,(1-t)*4):arrive?Math.min(1,t*6):Math.min(1,(1-t)*5);
    }},{type:'wait',ms:cue==='rescue'?560:cue==='alarm'?140:100},...(showDeparture?[{type:'focus',x:p.x,y:GROUND-100,zoom:1,ms:520}]:[])];
   StoryEvents.play(steps).then(result=>{
    if(active!==a)return;

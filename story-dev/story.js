@@ -1359,7 +1359,7 @@ const Story=(()=>{
    // Keep Elina beside Mia while waiting for the walk to start, including on reload.
    if(get()?.actorCue==='elinaExit'&&!StoryActors.draw()){
     const x=elinaByMia.x;
-    StoryActors.sprite('엘리나',x,1);
+    StoryActors.sprite('엘리나',x,-1);
     if(x>=StoryCamera.left()-100&&x<=StoryCamera.left()+W+100)npcName(ctx,'엘리나',x,GROUND-146);
    }
   }else if(StoryActors.draw()){
