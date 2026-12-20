@@ -36,8 +36,10 @@ const StoryMotionArt=(()=>{
   else if(['hill','flowers'].includes(map.storyId))key='flowers';
   else if(['village','wind','windhaven','training','camp','trial','mushroom','crystal','cave'].includes(map.storyId))key='village';
   const nap=map.storyId==='flowers'?gender(sex):null;
-  for(const prev of cache.keys())if(prev!==key&&prev!==nap)cache.delete(prev);
-  if(nap)return [image(key),image(nap)];
+  // Preload the real Elina walk atlas on treatment visits and mid-exit reloads.
+  const departure=map.storyId==='village'&&(state?.id==='heal'||state?.actorCue==='elinaExit')?'flowers':null;
+  for(const prev of cache.keys())if(prev!==key&&prev!==nap&&prev!==departure)cache.delete(prev);
+  if(nap||departure)return [image(key),image(nap||departure)];
   return key?[image(key)]:[];
  }
  function frame(times,ms,loop=false){

@@ -59,12 +59,13 @@ test('consumable UI is registered after consumable API and gear live host',()=>{
 test('Elina remains until the heal report finishes, then waits in the flower grove',()=>{
  const c=game(),s=c.Story,hasElina=()=>s.villageResidents().some(r=>r.npcName==='엘리나');
  c.xpToNextLevel=()=>100;c.gainXP=()=>{};c.bindings={talk:'Space'};c.keyName=k=>k;
+ let cue;c.StoryActors={tick(){cue=c.p.story.actorCue}};
  c.p.story={id:'heal',status:'active',count:1,items:[],history:{}};
  c.StoryDialogue.open=(q,mode,finish)=>{assert.equal(q.id,'heal');assert.equal(mode,'report');c.finish=finish};
  s.converse();assert.equal(hasElina(),true);
  // Closing/cancelling without the completion callback leaves the resident intact.
  s.converse();assert.equal(hasElina(),true);c.finish();
- assert.equal(c.p.story.id,'knife');assert.equal(hasElina(),false);
+ assert.equal(c.p.story.id,'knife');assert.equal(hasElina(),false);assert.equal(cue,'elinaExit');assert.equal(c.p.story.actorFrom,1768);
  // Reloading or jumping back observes the selected story stage, not payout receipts.
  c.p.story=JSON.parse(JSON.stringify(c.p.story));assert.equal(hasElina(),false);
  c.p.story.id='flower';c.p.story.status='ready';c.p.map=s.ids.flowers;

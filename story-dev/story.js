@@ -519,6 +519,7 @@ const Story=(()=>{
    if(q.id==='farewell'||q.id==='ash')p.story.raidEnd=q.id;
    if(q.id==='flower'||q.id==='rage')p.story.actorCue=next.id;
    if(q.id==='alarm')Object.assign(p.story,{actorCue:'leave',actorFrom:from});
+   if(q.id==='heal')Object.assign(p.story,{actorCue:'elinaExit',actorFrom:sunleafResidents.find(r=>r.npcName==='엘리나').x});
   }
   if(p.story.actorCue)Object.assign(p.story,{actorPlace:locations(),actorPlayerX:p.x});
   if(q.id==='ash'&&!force)window.LeafChapter?.restore();
@@ -1231,7 +1232,13 @@ const Story=(()=>{
     else Windhaven.lockedPortal(ctx,e);
    }
   }else if(place==='village'){
-   // The fixed residents already include the quest speaker.
+   // Elina alone leaves her fixed spot. Before the animation starts (e.g.
+   // after a save reload or while landing), keep her at that same position.
+   if(get()?.actorCue==='elinaExit'&&!StoryActors.draw()){
+    const x=sunleafResidents.find(r=>r.npcName==='엘리나').x;
+    StoryActors.sprite('엘리나',x,1);
+    if(x>=StoryCamera.left()-100&&x<=StoryCamera.left()+W+100)npcName(ctx,'엘리나',x,GROUND-146);
+   }
   }else if(StoryActors.draw()){
    // The moving actor replaces the standing quest sprite for this shot.
   }else if(marker()!=null&&soloLabel()){
