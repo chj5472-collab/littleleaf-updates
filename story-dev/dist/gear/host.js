@@ -42,6 +42,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  function perform(kind,detail){
   if(!valid()||shop&&window.LeafWindows&&Story.shopAt()?.target!==shop)return false;
   const {uid}=detail,row=model.bag().find(x=>x.uid===uid);
+  const balance=player.coins;
   let result,notify;
   if(kind==='misc'||kind==='potion'){
    const {itemId,quoted,shop:counter,quantity=1}=detail;
@@ -85,6 +86,8 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   if(kind==='sell')window.LeafBuyback?.record(player,'gear',row.itemId,1,detail.quoted,row);
   if(kind==='buy'&&optionPolicy)optionPolicy.acquired(result,'shop');
   changed({player,slot,kind,uid:result.uid??uid,shop});
+  if(kind==='buy')window.LeafGearFeedback?.trade?.('buy');
+  else if(['sell','misc','potion'].includes(kind))window.LeafGearFeedback?.trade?.('sell',player.coins-balance);
   notify?.(kind==='equip'?'장비 장착':'장비 해제');
   return true;
  }
@@ -158,6 +161,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    }
   }
   changed({player,slot,kind:'sell',shop,uids:rows.map(r=>r.uid)});
+  window.LeafGearFeedback?.trade?.('sell',total);
   return true;
  }
  function batchSale(counter,ticket,uids){

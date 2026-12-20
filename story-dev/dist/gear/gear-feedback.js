@@ -10,7 +10,7 @@ window.LeafGearFeedback=(()=>{
  function play(kind){
   const bus=typeof leafSound!=='undefined'?leafSound.storyBus?.():null;
   const a=bus?.ac||context();if(!a)return false;
-  const spec={max:[[523,.12],[659,.17],[784,.2],[1047,.33],[1319,.48]],success:[[523,.12],[659,.17],[784,.26]],miss:[[220,.12],[147,.22]],rare:[[620,.08],[930,.16]],heroic:[[520,.06],[820,.12],[1180,.2]],draw:[[330,.05],[460,.1]]}[kind];
+  const spec={buy:[[1047,.09],[784,.16]],sell:[[784,.10],[1175,.13],[1568,.23]],max:[[523,.12],[659,.17],[784,.2],[1047,.33],[1319,.48]],success:[[523,.12],[659,.17],[784,.26]],miss:[[220,.12],[147,.22]],rare:[[620,.08],[930,.16]],heroic:[[520,.06],[820,.12],[1180,.2]],draw:[[330,.05],[460,.1]]}[kind];
   if(!spec)return false;
   const now=a.currentTime+(['success','miss','max'].includes(kind) ? .16 : 0);
   spec.forEach(([hz,duration],i)=>{
@@ -19,6 +19,11 @@ window.LeafGearFeedback=(()=>{
    g.gain.exponentialRampToValueAtTime(.0001,now+i*.055+duration);o.connect(g).connect(bus?.out||a.destination);
    o.start(now+i*.055);o.stop(now+i*.055+duration+.02);
   });return true;
+ }
+ // One cue per committed transaction, including a multi-item basket.
+ function trade(kind,amount){
+  if(kind==='sell')window.LeafHuntLog?.push('코인 '+amount.toLocaleString('ko-KR')+'원을 획득하였습니다.');
+  try{play(kind)}catch{}
  }
  const active=new WeakMap();
  function forge(node,result){
@@ -213,5 +218,5 @@ window.LeafGearFeedback=(()=>{
    try{present(changes(before,snapshot(a,slot)),title,a,slot)}catch{dismiss?.()}
   };
  }
- return Object.freeze({play,forge,watch,snapshot,changes});
+ return Object.freeze({play,trade,forge,watch,snapshot,changes});
 })();

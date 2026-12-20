@@ -286,9 +286,19 @@ dialog.lb-sale button:disabled{opacity:.52;cursor:default}
 .lm-cart .ll-icon{width:90%;height:auto;pointer-events:none}
 .lm-staged small{position:absolute;bottom:2px;right:3px;background:#28513e;color:white;border-radius:3px;padding:1px 3px}
 .lm-queued{opacity:.42}
-.lm-payment{padding:0 4px}
-.ll-shop .lm-payment .lm-checkout{min-width:90px}
+.lm-payment{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;flex:none}
+.lm-proceeds{
+ display:flex;align-items:center;justify-content:space-between;gap:3px 8px;flex-wrap:wrap;
+ padding:4px 10px;border:1px solid #b68f53;border-radius:6px;background:#fff4d6;
+ box-shadow:inset 0 1px 3px #784f2029;color:#285038;font-size:14px;line-height:1.35
+}
+.lm-proceeds strong{margin-left:auto;text-align:right;color:#563612;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ll-shop .lm-market .lm-payment button.lm-checkout{
+ box-sizing:border-box;width:100%;min-width:0;margin:0;min-height:30px;padding:4px 8px;font-size:14px;line-height:1.3
+}
+.lm-cart{scrollbar-width:none}
+.lm-cart::-webkit-scrollbar{display:none}
 .lm-history .leaf-buyback{max-height:none;padding:10px;font-size:14px}
 .lm-history .leaf-buyback button{flex-wrap:wrap;font-size:13px}
 .ll-shop .lm-nav .lm-tab[aria-pressed=true]{background:linear-gradient(#28654b,#163d30);color:#fff0bf;border-color:#b17c39}
-@media(max-width:700px){.lm-cart{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.lm-payment{flex-wrap:wrap;font-size:13px}}
+@media(max-width:700px){.lm-cart{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.lm-proceeds{padding:3px 6px;font-size:12px}}

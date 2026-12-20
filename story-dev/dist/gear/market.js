@@ -41,7 +41,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    info.attach(cell,active,()=>({title:entry.name,tag:'판매',meta:entry.quoted*entry.quantity+' 코인',help:'클릭하여 빼기'}));
   }
   for(let i=cart.length;i<capacity;i++)drop.append(el('i','lm-free'));
-  const foot=el('div','lm-heading lm-payment');
+  const foot=el('div','lm-payment');
   const sell=btn('판매',()=>{
    if(!active()||!cart.length)return;
    const protectedRows=cart.filter(e=>e.source&&window.LeafOptions?.describe(e.source.options).protected);
@@ -51,12 +51,15 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
     if(e)return LeafOptions.confirmSale(e.source,e.name,active,e.name+' 판매 · '+e.quoted+' 코인',finish);
     const ok=host.checkout(shop,cart);
     cart.length=0;
-    update(ok?'판매 완료 · +'+total+' 코인':'판매 목록이 바뀌었어요. 다시 담아 주세요.');
+    update(ok?'':'판매 목록이 바뀌었어요. 다시 담아 주세요.');
    }
    finish();
   },'ll-button ll-main lm-checkout');
   sell.disabled=!cart.length;
-  foot.append(el('strong','lm-proceeds','받을 코인 '+total.toLocaleString('ko-KR')),sell);
+  const proceeds=el('div','lm-proceeds');
+  proceeds.setAttribute('role','status');
+  proceeds.append(el('span','','판매 예상액'),el('strong','',total.toLocaleString('ko-KR')+' 코인'));
+  foot.append(proceeds,sell);
   counter.append(foot);
  }
  if(visit.feedback&&mode!=='재구매')counter.append(notice);
@@ -87,7 +90,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    commit();
   }
   const yes=btn(verb+'하기',()=>finish(true),'ll-button ll-main lm-confirm');
-  actions.append(btn('취소',()=>finish(false)),yes);
+  actions.append(yes,btn('취소',()=>finish(false)));
   const item=el('div','lm-product');
   item.append(icon,el('strong','',name));
   dialog.append(el('strong','lm-heading',verb+' 확인'),item,

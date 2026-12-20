@@ -1176,8 +1176,8 @@ test('Duncan accepts only the two training pants, stages sales and forgets recei
  };
  add();add();assert.equal(dialog.querySelectorAll('.lm-staged').length,2);
  assert.equal(c.p.coins,123);assert.equal(c.p.story.count,0);
- dialog.querySelector('.lm-staged').onclick();assert.equal(dialog.querySelector('.lm-proceeds').textContent,'받을 코인 3');
- add();assert.equal(dialog.querySelector('.lm-proceeds').textContent,'받을 코인 6');
+ dialog.querySelector('.lm-staged').onclick();assert.equal(dialog.querySelector('.lm-proceeds').querySelector('strong').textContent,'3 코인');
+ add();assert.equal(dialog.querySelector('.lm-proceeds').querySelector('strong').textContent,'6 코인');
  const sell=dialog.querySelector('.lm-checkout');sell.onclick();sell.onclick();
  assert.equal(c.p.coins,129);assert.equal(c.p.story.count,2);assert.equal(c.p.gear.inventory.length,0);
  assert(!JSON.parse(c.saved).buyback);
@@ -1885,4 +1885,35 @@ test('batch buyback restores each ordinary option and UID exactly once with a ro
   assert.equal(JSON.stringify(c.p.gear.inventory.at(-1)),JSON.stringify(row));
  }
  assert.equal(c.p.coins,coins-2);assert(!c.p.buyback);
+});
+test('shop checkout reports one total to the field log, plays distinct cues and keeps purchase on the left',()=>{
+ const {c,dialog,run,click}=setup(true);
+ const lines=[],notes=[],out={};
+ c.LeafHuntLog={push:message=>lines.push(message)};
+ const ac={currentTime:0,createOscillator(){return {frequency:{},connect:g=>g,start(){notes.push(this.frequency.value)},stop(){}}},
+  createGain:()=>({connect(dest){assert.equal(dest,out)},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}}})};
+ c.leafSound={storyBus:()=>({ac,out})};
+ run(gear('market'));run(gear('buyback'));run(gear('gear-feedback'));
+ c.p.loot={gem:1};c.LOOT_ITEMS={gem:{name:'보석',price:123456}};
+ c.ACTIONS.talk();
+ dialog.querySelector('.lm-buy').onclick();
+ assert.deepEqual(dialog.querySelector('.lm-choice').children.map(b=>b.textContent),['구매하기','취소']);
+ click(dialog,'취소');assert.deepEqual(notes,[]);
+ dialog.querySelector('.lm-buy').onclick();click(dialog,'구매하기');
+ assert.deepEqual(notes,[1047,784]);notes.length=0;
+ click(dialog,'판매');click(dialog,'기타');
+ dialog.querySelector('.lm-misc').ondblclick();
+ const foot=dialog.querySelector('.lm-payment');
+ assert(foot.children[0].matches('.lm-proceeds'));
+ assert.equal(foot.querySelector('strong').textContent,'123,456 코인');
+ assert.deepEqual(lines,[]);assert.deepEqual(notes,[]);
+ const commit=foot.children[1];assert.equal(commit.textContent,'판매');commit.onclick();commit.onclick();
+ assert.deepEqual(lines,['코인 123,456원을 획득하였습니다.']);assert(!dialog.querySelector('.lm-notice'));
+ assert.deepEqual(notes,[784,1175,1568]);notes.length=0;
+ click(dialog,'재구매');
+ dialog.querySelector('.leaf-buyback').querySelector('button').onclick({detail:1});
+ assert.deepEqual(notes,[]);assert.equal(lines.length,1);
+ c.p.coins+=20000;
+ dialog.querySelector('.leaf-buyback').querySelector('button').onclick({detail:1});
+ assert.deepEqual(notes,[1047,784]);assert.equal(lines.length,1);
 });

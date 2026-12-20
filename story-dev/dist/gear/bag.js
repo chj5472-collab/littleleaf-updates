@@ -269,6 +269,7 @@ window.LeafBag=(()=>{
   player.coins+=total;
   const prices=new Map(chosen.map(r=>[r.uid,r.amount]));
   for(const row of rows)window.LeafBuyback?.record(player,'gear',row.itemId,1,prices.get(row.uid),row);
+  window.LeafGearFeedback?.trade?.('sell',total);
   return true;
  }
  function sellButton({player,slot,shop,host,current,items,btn,done,first=false}){
@@ -342,7 +343,7 @@ window.LeafBag=(()=>{
      close();
      if(!current()||!trigger.isConnected)return;
      const ok=host.batchSale(shop,ticket,chosen.map(r=>r.uid));
-     done(ok?'장비 '+chosen.length+'개 판매 · +'+total+' 코인':'가방이나 가격이 바뀌어 판매하지 않았어요. 다시 확인하세요.');
+     done(ok?'':'가방이나 가격이 바뀌어 판매하지 않았어요. 다시 확인하세요.');
     },'lb-sale-ok');
     next.disabled=!chosen.length||!Number.isSafeInteger(coins+total);
     actions.append(next);

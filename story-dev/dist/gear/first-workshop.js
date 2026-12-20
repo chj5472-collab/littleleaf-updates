@@ -95,6 +95,7 @@ window.LeafFirstWorkshop=(()=>{
    const price=priceFor(row.itemId);
    if(!Number.isSafeInteger(a.coins)||a.coins<0||!Number.isSafeInteger(a.coins+price)||!live.model.sell(row.uid,price))return false;
    window.LeafBuyback?.record(a,'gear',row.itemId,1,price,row);
+   window.LeafGearFeedback?.trade?.('sell',price);
    live.model.collectPending();api.changed(a);return true;
   }
   return {current,counter,forge,options,sell,candidate,batchQuote,dismantle,salvageQuote,salvage,close(){closed=true;forge.close();options.close()}};
@@ -258,7 +259,7 @@ window.LeafFirstWorkshop=(()=>{
      pending=v.options.draw(option);
      if(pending)api.changed(p);
      draw();
-    }),!!option.reason),button('판매 · '+price+' 코인',()=>confirm('이 장비 판매 확정',()=>draw(v.sell(r)?'판매 완료':'판매할 수 없습니다.')),api.equipped(p,r)));
+    }),!!option.reason),button('판매 · '+price+' 코인',()=>confirm('이 장비 판매 확정',()=>draw(v.sell(r)?'':'판매할 수 없습니다.')),api.equipped(p,r)));
     if(quote.required){
      actions.append(button('강화석 '+quote.required+'개로 강화 · '+quote.chance+'%',()=>{
       const stone=v.forge.quote(r.uid,true);

@@ -78,7 +78,9 @@ window.LeafConsumables=(()=>{
   if(!valid(p.coins)||!valid(coins))return fail('coins','거래 가능한 코인을 확인해 주세요.');
   set(d,id,next);p.coins=coins;
   if(!buy)window.LeafBuyback?.record(p,'supply',id,n,item.sell*n);
-  return done(item.name+' '+n+'개 '+(buy?'구매':'판매'));
+  const result=done(item.name+' '+n+'개 '+(buy?'구매':'판매'));
+  window.LeafGearFeedback?.trade?.(buy?'buy':'sell',item.sell*n);
+  return result;
  }
  // Directed, currently unlocked portal edges. Never infer an edge from map order.
  function destination(town,d){

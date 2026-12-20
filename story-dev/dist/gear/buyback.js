@@ -54,6 +54,7 @@ window.LeafBuyback=(()=>{
   }
   if(a.job&&r.row)window.LeafFirstJob.changed(a);else hud();
   window.LeafWindows?.refresh();
+  window.LeafGearFeedback?.trade?.('buy');
   return '재구매 완료 · '+title(r);
  }
  function draw(root,current,repaint,message='',filter=()=>true){
