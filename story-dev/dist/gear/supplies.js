@@ -43,48 +43,52 @@ window.LeafSupplyUI=(()=>{
  controlArt=function(key){
   const i=byControl.get(key);return i?{icon:url(i.id),label:i.name}:nativeArt(key);
  };
- // Selection is ephemeral and scoped to the character, never written into the save.
- const selected=new WeakMap();
+ let dragging=null;
+ function bindSupply(item,code,remove=false){
+  const id=control(item.id),other=controlOnKey(code);
+  if(other&&other!==id)return;
+  if(other===id&&!remove)return;
+  if(other===id?clearKeyboardKey(code):placeOnKeyboard(id,code)){refreshInventory();hud();tick()}
+ }
+ function dropSupply(e){
+  if(!dragging)return;
+  const b=e.target.closest('.slot[data-code]');
+  if(!b||!Array.from(quickButtons).includes(b))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const {item,valid}=dragging,code=b.dataset.code;
+  if(e.type==='dragover'){
+   e.dataTransfer.dropEffect=valid()&&!controlOnKey(code)&&!b.classList.contains('locked')?'move':'none';
+   return;
+  }
+  dragging=null;
+  if(valid()&&!b.classList.contains('locked')&&api.snapshot().counts[item.id]>0)bindSupply(item,code);
+ }
+ for(const type of ['dragover','drop'])$('quickRack').addEventListener(type,dropSupply,true);
  function renderBag({add,grid,list,record,hide}){
   const v=api.snapshot();
   if(v.slot===null||v.slot!==record.slot)return;
   const current=()=>menuOpen==='inventory'&&inventoryTab==='소비'&&grid.isConnected&&record.player===p&&record.slot===activeCharacterSlot;
-  const tools=node('div','lsu-tools'),label=node('strong',''),assign=button('퀵슬롯 등록',()=>{}),slots=node('div','lsu-keys');
+  dragging=null;
   const available=items.filter(i=>v.counts[i.id]>0);
   if(!available.length){list.append(node('div','lsu-empty','보유한 소비 아이템이 없어요.'));return}
-  const status=node('small','lsu-status'),action=button('사용',e=>{
-   if(!current()||e.detail>1||action.disabled)return;
-   const item=cat[tools.dataset.item];
-   if(!item||item.id!==selected.get(record.player))return;
-   hide();use(item.id,v.slot);
-  });
-  label.textContent="아이템을 선택하세요";action.disabled=assign.disabled=true;
-  action.classList.add('lsu-use');
-  tools.append(label,assign,action,status,slots);slots.hidden=true;list.append(tools);
-  function select(item){
+  let picker;
+  function closePicker(){picker?.remove();picker=null}
+  function choose(item){
    if(!current())return;
-   const id=control(item.id),key=keyName(bindings[id]);
-   assign.disabled=false;
-   selected.set(record.player,item.id);tools.dataset.item=item.id;
-   label.textContent=item.name+(key?' · '+key:'');
-   updateSelection(tools,api.snapshot(),true);
-   slots.hidden=true;
-   for(const b of grid.querySelectorAll('[data-supply]'))b.setAttribute('aria-pressed',String(b.dataset.supply===item.id));
-   assign.onclick=()=>{
-    if(!current())return;
-    hide();slots.hidden=!slots.hidden;slots.replaceChildren();
-    if(slots.hidden)return;
-    for(const b of quickButtons){
-     const code=b.dataset.code,other=controlOnKey(code);
-     const pick=button(keyName(code),()=>{
-      if(!current()||controlOnKey(code)!==other)return;
-      const ok=other===id?clearKeyboardKey(code):placeOnKeyboard(id,code);
-      if(ok){refreshInventory();hud();tick()}
-     });
-     pick.disabled=!!other&&other!==id;pick.title=other===id?'등록 해제':other?ACTION_NAMES[other]:'등록';
-     pick.setAttribute('aria-pressed',String(other===id));slots.append(pick);
-    }
-   };
+   hide();
+   const same=picker?.dataset.item===item.id;
+   closePicker();if(same)return;
+   picker=node('div','lsu-keys');picker.dataset.item=item.id;
+   picker.append(button('닫기',closePicker));
+   for(const b of quickButtons){
+    const code=b.dataset.code,other=controlOnKey(code),id=control(item.id);
+    const pick=button(keyName(code),()=>{
+     if(current()&&controlOnKey(code)===other)bindSupply(item,code,true);
+    });
+    pick.disabled=!!other&&other!==id;pick.title=other===id?'등록 해제':other?ACTION_NAMES[other]:'등록';
+    pick.setAttribute('aria-pressed',String(other===id));picker.append(pick);
+   }
+   list.append(picker);
   }
   for(const i of available){
    const id=i.id;
@@ -92,37 +96,23 @@ window.LeafSupplyUI=(()=>{
     const state=api.snapshot(),left=delay(state,i);
     const route=i.town?api.previewReturn(id,v.slot):null;
     return {detail:route?(route.ok?'귀환 예정 · '+route.name:route.message):effect(i),meta:'보유 '+state.counts[id]+' / '+i.maxStack+' · '+(i.town?'주문서':'물약')+' 공용 '+i.cooldownMs/1000+'초'+
-     (left?' · 남은 시간 '+left+'초':'')+' · 판매 '+i.sell+' 코인',help:'더블 클릭으로 사용 · 한 번 눌러 단축키 선택'};
-   },()=>select(i));
+     (left?' · 남은 시간 '+left+'초':'')+' · 판매 '+i.sell+' 코인',help:'더블 클릭으로 사용 · 드래그 또는 우클릭으로 퀵슬롯 등록'};
+   });
+   cell.draggable=true;
+   cell.querySelector('img').draggable=false;
+   cell.oncontextmenu=e=>{e.preventDefault();choose(i)};
+   cell.ondragstart=e=>{
+    if(!current()){e.preventDefault();return}
+    hide();closePicker();dragging={item:i,valid:current};
+    e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-leaf-supply',id);
+   };
+   cell.ondragend=()=>{dragging=null};
    if(id==='mp_potion'&&p.story.id==='miaMana'&&p.story.status==='active'&&p.story.count===1){
     cell.classList.add('lt-mana');cell.classList.add('ll-objective');
    }
    cell.dataset.supply=id;cell.append(node('span','lsu-timer'));
   }
-  // The grid is attached by the inventory after this synchronous pass.
-  queueMicrotask(()=>{
-   if(!current())return;
-   // Never arm a different item under the same button after using the last copy.
-   const prior=selected.get(record.player);
-   const pick=prior?available.find(i=>i.id===prior):available[0];
-   if(pick)select(pick);
-   tick();
-  });
- }
- function updateSelection(tools,v,force=false){
-  const item=cat[tools.dataset.item];
-  if(!item||v.slot!==activeCharacterSlot)return;
-  const left=delay(v,item),n=v.counts[item.id];
-  // Recheck portal eligibility on selection and after cooldown, never on every HUD frame.
-  const key=[item.id,n,p.map,left>0].join('/');
-  if(!force&&tools.dataset.state===key)return;
-  tools.dataset.state=key;
-  const route=item.town&&n&&!left?api.previewReturn(item.id,v.slot):null;
-  const status=tools.querySelector('.lsu-status'),action=tools.querySelector('.lsu-use');
-  action.disabled=!n||left>0||!!route&&!route.ok;
-  action.textContent=item.town?'귀환':'사용';
-  action.setAttribute('aria-label',item.name+' '+action.textContent);
-  status.textContent='보유 '+amount(n)+'개 · '+(left?'재사용 대기 중':route?(route.ok?'귀환 예정 · '+route.name:route.message):effect(item));
+  queueMicrotask(()=>{if(current())tick()});
  }
  function tick(){
   if(!started||window.leafLoading||document.hidden)return;
@@ -143,8 +133,6 @@ window.LeafSupplyUI=(()=>{
    if(badge.lastChild.textContent!==cd)badge.lastChild.textContent=cd;
   }
   if((menuOpen==='inventory'||window.LeafWindows?.has('inventory'))&&v.slot!==null){
-   const tools=document.querySelector('#inventoryDetails .lsu-tools');
-   if(tools)updateSelection(tools,v);
    for(const b of document.querySelectorAll('.ll-bag [data-supply]')){
     const i=cat[b.dataset.supply],left=delay(v,i),text=left?left.toFixed(1):'';
     if(b.lastChild.textContent!==text)b.lastChild.textContent=text;
