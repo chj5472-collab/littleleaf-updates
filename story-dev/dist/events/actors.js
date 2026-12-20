@@ -14,6 +14,9 @@ const StoryActors=(()=>{
  function markNpc(x){
   if(frameMap===p.map&&Number.isFinite(x))points.add(x);
  }
+ function minimapPoints(fallback){
+  markNpc(fallback);return frameMap===p.map?[...points]:[];
+ }
  function drawMinimap(g,xPos,yPos,fallback){
   markNpc(fallback);
   if(frameMap!==p.map||!points.size)return;
@@ -159,5 +162,5 @@ const StoryActors=(()=>{
    if(arrive&&Story.match()&&state.status==='ready')Story.converse();
   })
  }
- return {draw,tick,sprite,beginFrame,markNpc,drawMinimap};
+ return {draw,tick,sprite,beginFrame,markNpc,minimapPoints,drawMinimap};
 })();

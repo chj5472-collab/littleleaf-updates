@@ -1022,20 +1022,27 @@ window.LeafRoads=(()=>{
    else if(p.level<map.min)p.map=p.level>=books.get(j.key).level?index(j.key):Story.ids.ridge;
   }
  }
- function mini(g,x,y){
-  if(!current().journey&&!entry())return;
-  const dot=(a,color)=>{g.fillStyle=color;g.fillRect(x(a)-2,y(GROUND)-10,4,6)};
-  for(const gate of gates())if(!gate.hidden)dot(gate.x,'#9bfbff');
-  if(!current().journey)return;
-  if(current().journey.i===0)dot(smithX,'#ffc372');
-  if(current().spring)dot(current().spring.x,'#61ecac');
-  if(fieldEligible(current()))for(const node of gatherNodes(current()))if(!remaining(node))dot(node.x,['#8fe19d','#c4d2df','#acb7ff'][node.kind]);
+ // Shared semantic markers feed the HUD, rather than drawing anonymous rectangles.
+ function miniMarkers(){
+  if(!current().journey&&!entry())return [];
+  const markers=[],add=(x,kind,color,y=GROUND)=>markers.push({x,y,kind,color});
+  for(const gate of gates())if(!gate.hidden)add(gate.x,'portal','#9bfbff');
+  if(!current().journey)return markers;
+  if(current().journey.i===0)add(smithX,'npc','#ffc372');
+  if(current().spring)add(current().spring.x,'spring','#61ecac');
+  if(fieldEligible(current()))for(const node of gatherNodes(current()))if(!remaining(node))add(node.x,'gather',['#8fe19d','#c4d2df','#acb7ff'][node.kind],node.y);
   const q=objective();
-  if(!q&&window.LeafFinale?.replayHere())dot(actorX(),'#abbcec');
-  if(q?.map!==current().storyId)return;
-  if(q.kind==='talk')dot(actorX(),'#ffcd59');
+  if(!q&&window.LeafFinale?.replayHere())add(actorX(),'npc','#abbcec');
+  if(q?.map!==current().storyId)return markers;
+  if(q.kind==='talk')add(actorX(),'questNpc','#ffcd59');
   if(q.kind==='inspect')for(let n=1;n<=q.total;n++){
-   if(!status()?.seen?.includes(q.target+'_'+n))dot(siteX(n,q.total),'#fff3a7');
+   if(!status()?.seen?.includes(q.target+'_'+n))add(siteX(n,q.total),'quest','#fff3a7');
+  }
+  return markers;
+ }
+ function mini(g,x,y){
+  for(const m of miniMarkers()){
+   g.fillStyle=m.color;g.fillRect(x(m.x)-2,y(m.y)-10,4,6);
   }
  }
  let sourceCatalog;
@@ -1963,7 +1970,7 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({resumeTown,migrateLegacy,gatherNodes,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({resumeTown,migrateLegacy,gatherNodes,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();
 
 
