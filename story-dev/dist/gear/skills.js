@@ -352,8 +352,9 @@ window.LeafTradeGuide=(()=>{
   if(pointer)pointer.overlay.hidden=true;
  }
  function tick(){
-  if(!started||p?.story?.id!=='veronTrade'||p.story.status!=='active'||p.job||
-     p.story.count>=3||p.hp<=0||document.hidden||window.leafLoading||Story.paused||
+  const a=started&&p?.story;
+  if(!a||a.status!=='active'||!(a.id==='knife'&&!a.count&&a.knifeUid||a.id==='veronTrade'&&a.count<3)||
+     p.job||p.hp<=0||document.hidden||window.leafLoading||Story.paused||
      document.querySelector('dialog:modal,.ll-tip-shield'))return hide();
   const step=window.LeafGearUI?.tradeGuide?.(),node=step?.node;
   if(!node?.isConnected||node.disabled)return hide();

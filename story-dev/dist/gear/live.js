@@ -481,6 +481,7 @@ window.LeafGearUI=(()=>{
      if(data&&marks.length)data.meta+=' · '+marks.join(' · ');
      return data;
     },()=>{if(active())managed.choose(row)});
+    if(training()&&uid===a.knifeUid)cell.classList.add('lt-knife');
     if(hat&&uid===hat)cell.classList.add('lt-hat');
     const badges=managed.decorate(cell,row);
     if(!worn&&use)markUpgrade(cell,info.gear(p,record.slot,i,uid).changes.map(c=>c.trend==='up'?'gain':'loss'));
@@ -882,19 +883,21 @@ window.LeafGearUI=(()=>{
  }
  function tradeGuide(){
   const a=p?.story;
-  if(a?.id!=='veronTrade'||a.status!=='active'||a.count>=3)return;
+  const knife=training()&&!!a.knifeUid;
+  if(!knife&&(a?.id!=='veronTrade'||a.status!=='active'||a.count>=3))return;
   if(store){
-   if(!same(store)||store.target!=='duncan'||!dialog.open||store.forge||
+   if(knife||!same(store)||store.target!=='duncan'||!dialog.open||store.forge||
       body.querySelector('.lm-quantity')||Story.shopAt()?.target!=='duncan')return;
    if(a.count===2)return {node:exit,label:'상점을 닫고 모자를 장착해 보세요'};
    return store.tradeStep;
   }
-  if(a.count!==2||!a.hatUid)return;
+  if(!knife&&(a.count!==2||!a.hatUid))return;
   if(!(window.LeafWindows?.has?.('inventory')??(menuOpen==='inventory')))
    return {node:document.getElementById('openInventory'),label:'인벤토리를 열어 보세요'};
   const root=document.getElementById('inventoryDetails');
   if(inventoryTab!=='장비')return {node:root.querySelector('.skill-tab'),label:'장비 탭을 눌러 보세요'};
-  return {node:root.querySelector('.lt-hat'),label:'밀짚모자를 더블 클릭해 장착하세요',scroll:root.querySelector('.ll-bag')};
+  return {node:root.querySelector(knife?'.lt-knife':'.lt-hat'),
+   label:(knife?'무쇠단검을':'밀짚모자를')+' 더블 클릭해 장착하세요',scroll:root.querySelector('.ll-bag')};
  }
  return Object.freeze({near,trackBag,openShop,tradeGuide,rewardItem(id){
   const i=ids.indexOf(id);return i<0?null:{name:items[i].name,icon:glyph(i)};

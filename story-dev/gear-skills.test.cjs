@@ -392,3 +392,20 @@ test('trade hand follows moving windows, yields to confirmations and stops after
  modal=false;tick();assert(!overlay.hidden);
  p.story.count=3;tick();assert(overlay.hidden);assert(!sell.classList.contains('lt-point'));
 });
+
+test("Duncan's hand moves from inventory to the knife and disappears on equip",()=>{
+ const {c,p,$,body}=setup();
+ const button=new N('button'),knife=new N('button');
+ body.append(button,knife);
+ p.story={id:'knife',status:'active',count:0,knifeUid:'gift'};
+ let step={node:button,label:'인벤토리를 열어 보세요'};
+ Object.assign(c,{Story:{paused:false},innerWidth:1280,innerHeight:720,LeafGearUI:{tradeGuide:()=>step}});
+ Object.assign(c.document,{body,querySelector:()=>null});
+ const tick=c.LeafTradeGuide.tick;
+ tick();const pointer=$('trade-guide');
+ assert(button.classList.contains('lt-point'));assert(!pointer.hidden);
+ step={node:knife,label:'무쇠단검을 더블 클릭해 장착하세요',scroll:knife};tick();
+ assert(!button.classList.contains('lt-point'));assert(knife.classList.contains('lt-point'));
+ assert(knife.scrolled);assert.equal(pointer.firstChild.textContent,step.label);
+ p.story.count=1;tick();assert(pointer.hidden);assert(!knife.classList.contains('lt-point'));
+});

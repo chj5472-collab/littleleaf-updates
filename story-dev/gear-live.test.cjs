@@ -726,12 +726,22 @@ test('the quest marker follows only the granted knife among identical items',()=
  const {c,bag}=setup(true);
  const m=c.LeafEquipment.create({player:c.p,slot:0});m.receive('iron_dagger');
  const uid=m.receive('iron_dagger').uid;
- c.p.story={id:'knife',status:'active',count:0,knifeUid:uid};
+ const step=()=>c.LeafGearUI.tradeGuide();
+ c.p.story={id:'knife',status:'ready',count:0,knifeUid:uid};
+ assert(!step());c.p.story.status='active';
+ assert.equal(step().node,c.$('openInventory'));
+ c.menuOpen='inventory';c.inventoryTab='기타';c.refreshInventory();
+ assert.equal(step().node.textContent,'장비');
+ c.inventoryTab='장비';c.refreshInventory();
+ assert.equal(step().label,'무쇠단검을 더블 클릭해 장착하세요');
+ c.closeMenu();assert.equal(step().node,c.$('openInventory'));
  c.menuOpen='inventory';c.refreshInventory();
  const cells=bag.querySelectorAll('.ll-cell');
  assert.equal(bag.querySelectorAll('.ll-objective').length,1);assert.equal(cells[1],bag.querySelector('.ll-objective'));
- assert(!cells[0].ondblclick);c.Story.wearKnife=x=>{assert.equal(x,uid);return true};
- cells[1].ondblclick();assert.equal(c.menuOpen,null);
+ assert.equal(step().node,cells[1]);assert(!cells[0].ondblclick);
+ c.Story.wearKnife=x=>{assert.equal(x,uid);c.p.story.count=1;return true};
+ cells[1].onclick({detail:1});assert.equal(step().node,cells[1]);
+ cells[1].ondblclick();assert.equal(c.menuOpen,null);assert(!step());
 });
 test('Duncan confirms live costs, persists failures, and keeps equipped bonuses consistent after reload',()=>{
  const {c,run,dialog,click,bag}=setup(true),saved=[];
