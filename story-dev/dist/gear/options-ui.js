@@ -147,7 +147,7 @@ window.LeafOptionScreen=(()=>{
     const label=q.reason&&q.reason!=='funds'?'재설정 불가':(live?'옵션 재설정':'재설정 연습')+' · '+q.cost+' 코인';
     const run=button('lf-run lo-draw',label,e=>draw(q,e));run.disabled=!!q.reason;actions.append(run);
    }
-   const reason={lesson:'던컨의 단검 수업을 먼저 마쳐 주세요.',unknown:'기존 옵션 형식을 보호하기 위해 조회만 가능해요.',
+   const reason={lesson:'던컨의 장비 수업을 먼저 마쳐 주세요.',unknown:'기존 옵션 형식을 보호하기 위해 조회만 가능해요.',
     funds:'코인이 부족해요.'}[ticket?.reason];
    message.textContent=status||reason||'기존 옵션을 유지해도 뽑기 비용은 소모돼요.';
   }

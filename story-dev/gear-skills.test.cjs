@@ -316,12 +316,12 @@ test('stone guide follows the training button, resumes on reopen and ends after 
  assert(button.classList.contains('rg-point'));assert(!nav.classList.contains('rg-point'));
  button.click();guide.tick();
  assert.equal(p.skills.rock,1);assert.equal(c.bindings.rock,null);
- assert.equal(overlay.firstChild.textContent,'스킬 아이콘을 드래그 하여 퀵슬롯 장착');
- assert(icon.classList.contains('rg-point'));assert(panel.classList.contains('rg-drag'));
+ assert.equal(overlay.firstChild.textContent,'스킬 아이콘을 끌어다 단축키에 등록하세요');
+ assert(icon.classList.contains('rg-point'));assert(!panel.classList.contains('rg-drag'));assert(overlay.lastChild.classList.contains('rg-up'));
  opened=false;c.menuOpen=null;guide.tick();assert.equal(overlay.dataset.step,'open');
  opened=true;c.openMenu('skills');guide.tick();
- const goal=$('bindingRows').querySelector('.rg-goal');
- assert.equal(goal.dataset.code,'Digit3');assert.equal(overlay.lastChild.style['--dy'],'230px');
+ const goal=$('bindingRows').find(n=>n.dataset.code==='Digit3');
+ assert.equal(goal.dataset.code,'Digit3');assert.equal(overlay.lastChild.style['--dy'],'164px');
  icon.closest=()=>panel;goal.closest=()=>goal;c.document.elementFromPoint=()=>goal;
  const pointer={isPrimary:true,button:0,pointerId:1,clientX:320,clientY:172};
  icon.onpointerdown({...pointer});c.menuOpen=null;

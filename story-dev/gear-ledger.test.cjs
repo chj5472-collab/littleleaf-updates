@@ -148,3 +148,27 @@ test('critical stats default to zero and each real hit rolls once before HP and 
   assert.deepEqual(strike('basic',100,true),[0,false,'100']);
  }
 });
+
+test('five rock kills always drop exactly two normal pants, even at extreme RNG',()=>{
+ for(const roll of [0,.9999]){
+  const {c,ledger}=setup();
+  vm.runInContext(read('dist/gear/options.js'),c);vm.runInContext('Math.random=()=>'+roll,c);
+  const q={id:'stone',place:'hill',lv:2,total:5};
+  const p={story:{id:q.id,status:'active',count:0},skills:{rock:1}};
+  const drops=[];
+  for(;p.story.count<5;p.story.count++){
+   const mob={storyMob:true,source:'story',monsterId:'grass_slime',alive:false};
+   const loot=ledger.defeat(p,0,mob,q,'rock');
+   assert(!ledger.defeat(p,0,mob,q,'rock'));
+   if(loot.item)drops.push(loot.item);
+  }
+  assert.equal(drops.length,2);
+  for(const item of drops){
+   const row=ledger.collectGear(p,0,item);
+   assert.equal(row.itemId,'hill_leaf_pants');assert.equal(c.LeafOptions.describe(row.options).rank,1);
+   assert(!ledger.collectGear(p,0,item));
+  }
+  p.story={id:'veronTrade'};ledger.prepareSale(p,0);
+  assert.equal(p.gear.inventory.length,2);assert.equal(p.story.saleIds.length,2);
+ }
+});

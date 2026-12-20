@@ -687,12 +687,13 @@ window.LeafGearUI=(()=>{
  const windShop=target=>['windhaven_general','windhaven','windvale'].includes(target);
  const supplyOnly=target=>target==='mia'||windShop(target);
  const windGear=target=>['windhaven_weapon','windhaven_armor','windhaven_smith'].includes(target);
+ const trading=()=>p.story?.id==='veronTrade'&&p.story.status==='active'&&p.story.count<2;
  function available(){
   if(!started||menuOpen||p.job||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
   if(!s||!(windGear(s.target)||(s.scene==='village'&&(s.target==='duncan'||s.target==='mia'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='sunleaf'))||(s.scene==='camp'&&s.target==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
-  if(s.target==='duncan'&&p.story?.tradeLesson)return s;
+  if(s.target==='duncan'&&trading())return s;
   // A moved speaker or a collection target keeps priority over the counter.
   const point=Story.target(),npc=Story.marker();
   if((point&&Math.abs(p.x-point[0])<95&&Math.abs(p.y-point[1])<64)||
@@ -715,26 +716,22 @@ window.LeafGearUI=(()=>{
   if(!window.LeafWindows){Story.paused=session.paused;clearHeldInputs()}
   document.getElementById('world')?.focus({preventScroll:true});
   session.host?.close?.();
-  if(session.lesson&&same(session)){delete p.story.tradeLesson;save();hud()}
+  window.LeafBuyback?.clear?.(session.player);
+  if(session.lesson&&same(session))hud();
  }
  function teachTrade(){
-  if(!p.story?.tradeLesson||available()?.target!=='duncan')return false;
-  const a=p.story;
-  StoryDialogue.open({id:'veronTrade',npc:'던컨',title:'던컨의 장비 수업'},'offer',()=>{
-   if(a===p.story)openShop(true);
-  });
-  return true;
+  return trading()&&available()?.target==='duncan'&&openShop();
  }
- function openShop(lesson=false){
+ function openShop(){
   const at=available();
   if(!at||store)return false;
-  if(at.target==='duncan'&&p.story?.tradeLesson&&lesson!==true)return teachTrade();
   const host=supplyOnly(at.target)?null:bound(true);
   // Never alias Windhaven to another merchant or enable preview trading here.
   const smith=at.target==='windhaven_smith';
   if(windGear(at.target)&&(!host?.open||!(smith?host.forge:window.LeafMarket&&host.price&&host.perform)))return false;
   if(host?.open&&!host.open(at))return false;
-  store={...owner(),paused:Story.paused,host,target:at.target,lesson:lesson===true,
+  window.LeafBuyback?.clear?.(p);
+  store={...owner(),paused:Story.paused,host,target:at.target,lesson:trading()&&at.target==='duncan',
    bagTab:'장비'};
   try{
    prompt.hidden=true;if(!window.LeafWindows){Story.paused=true;clearHeldInputs()}
@@ -762,7 +759,7 @@ window.LeafGearUI=(()=>{
     }else browse(at.target,body);
    };
    bar.replaceChildren(label);
-   if(!smith&&(host||only)&&window.LeafBuyback)bar.append(back);
+   if(only&&window.LeafBuyback)bar.append(back);
    if(supplies&&!only&&!windGear(at.target)){
     const swap=btn('잡화',()=>{
      if(visit!==store||!same(visit)||visit.forge)return;

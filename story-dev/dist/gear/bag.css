@@ -149,14 +149,6 @@
 .ll-shop .lm-grid .ll-icon{width:86%;height:auto;pointer-events:none}
 .lm-free{cursor:default;touch-action:auto;background:#fff5de}
 .lm-empty{grid-column:1/-1;text-align:center}
-.lm-drop{
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
- min-height:clamp(90px,15vh,115px);padding:8px;border:2px dashed #7b8a50;border-radius:9px;
- text-align:center;background:linear-gradient(#faf7db,#ede9bf)
-}
-.lm-drop strong{color:#224d37;font-size:17px}
-.lm-drop small{font-size:13px}
-.lm-drop.lm-over{background:#e0f7cb;border-color:#26663e;box-shadow:inset 0 0 0 3px #7ab774}
 .lm-quote{position:fixed;pointer-events:none;background:#143c2a;color:#fff2ac;padding:7px 11px;border:1px solid #ffdb84;border-radius:7px;z-index:100;box-shadow:0 4px 12px #26170066}
 .lm-grid .lm-misc b{font-size:25px;color:#218e89}
 .lm-grid .lm-misc small{position:absolute;bottom:1px;right:1px;background:#28513e;color:white;border-radius:4px;padding:0 3px}
@@ -172,8 +164,8 @@
  .lm-inventory .lm-grid{--lm-gaps:9px;--lm-cols:4;grid-template-columns:repeat(4,minmax(0,1fr))}
  .lm-inventory .lb-quick button{font-size:11px;padding:5px 2px}
  .ll-shop-head{flex-wrap:wrap}
- .lm-price,.lm-market .ll-controls button.ll-button,.lm-wallet,.lm-drop small{font-size:12px}
- .lm-wallet,.lm-market .ll-controls button.ll-button,.lm-drop{padding:4px}
+ .lm-price,.lm-market .ll-controls button.ll-button,.lm-wallet{font-size:12px}
+ .lm-wallet,.lm-market .ll-controls button.ll-button{padding:4px}
 }
 @media(max-width:480px){
  .lm-inventory .lm-grid{--lm-gaps:6px;--lm-cols:3;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -221,9 +213,6 @@ body .ll-shop[open] > #ll-item-tooltip.ll-gear-tip:not([hidden]){display:block}
  .lm-market :is(.lm-counter,.lm-inventory){padding:5px;gap:4px}
  .lm-market .lm-heading{min-height:22px;font-size:14px}
  .lm-market .lm-wallet{padding:2px 4px;font-size:12px}
- .lm-market .lm-drop{padding:4px;min-height:62px;gap:1px}
- .lm-market .lm-drop strong{font-size:14px}
- .lm-market .lm-drop small{font-size:11px}
  .lm-market .lm-inventory .lb-tools{gap:2px}
  .lm-market .lm-inventory .lb-quick button,.ll-shop .lm-market .ll-controls button.ll-button{min-height:29px;padding:3px;font-size:12px}
  .lm-market .lm-inventory .lb-count{font-size:11px}
@@ -285,3 +274,21 @@ dialog.lb-sale button:disabled{opacity:.52;cursor:default}
  dialog.lb-sale button{padding:4px 6px}
  .lb-sale-head{font-size:15px}
 }
+
+.lm-nav{gap:4px;flex-wrap:wrap}
+.lm-nav strong{margin-right:auto;font-size:15px}
+.ll-shop .lm-market .lm-nav .lm-tab{min-width:0;flex:0 1 auto;padding:5px 9px;font-size:14px}
+.lm-cart,.lm-history{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}
+.lm-cart{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-content:start;
+ padding:6px;border-radius:9px;background:#debd85;border:1px solid #a9783f;box-shadow:inset 0 1px 5px #6c3e182e}
+.lm-cart.lm-over{background:#a9cb86}
+.ll-shop .lm-market .lm-cart :is(button.ll-cell,.lm-free){width:100%;height:auto;aspect-ratio:1}
+.lm-cart .ll-icon{width:90%;height:auto;pointer-events:none}
+.lm-staged small{position:absolute;bottom:2px;right:3px;background:#28513e;color:white;border-radius:3px;padding:1px 3px}
+.lm-queued{opacity:.42}
+.lm-payment{padding:0 4px}
+.ll-shop .lm-payment .lm-checkout{min-width:90px}
+.lm-history .leaf-buyback{max-height:none;padding:10px;font-size:14px}
+.lm-history .leaf-buyback button{flex-wrap:wrap;font-size:13px}
+.ll-shop .lm-nav .lm-tab[aria-pressed=true]{background:linear-gradient(#28654b,#163d30);color:#fff0bf;border-color:#b17c39}
+@media(max-width:700px){.lm-cart{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.lm-payment{flex-wrap:wrap;font-size:13px}}

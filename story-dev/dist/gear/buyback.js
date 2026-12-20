@@ -1,14 +1,17 @@
 'use strict';
-// Store completed sales on the character. A receipt is consumed as a whole.
+// Receipts live only for the open counter. Never serialize them in a save.
 window.LeafBuyback=(()=>{
- const limit=50;
- const history=a=>Array.isArray(a.buyback)?a.buyback:[];
+ const visits=new WeakMap();
+ const history=a=>visits.get(a)||[];
+ function clear(a){visits.delete(a);delete a.buyback}
  const positive=n=>Number.isSafeInteger(n)&&n>0;
  function record(a,kind,id,qty,cost,row){
   if(!positive(qty)||!positive(cost))return;
-  const receipt={kind,id,qty,cost};
+  const price=cost+Math.ceil(cost/10);
+  if(!positive(price))return;
+  const receipt={kind,id,qty,cost:price};
   if(row)receipt.row=JSON.parse(JSON.stringify(row));
-  a.buyback=[receipt,...history(a)].slice(0,limit);
+  visits.set(a,[receipt,...history(a)]);
  }
  function title(r){
   if(r.row){
@@ -24,7 +27,7 @@ window.LeafBuyback=(()=>{
   if(!started||p!==a||slot!==activeCharacterSlot||!(a.hp>0)||window.leafLoading||
      !current()||!history(a).includes(r)||!positive(r.qty)||!positive(r.cost))return invalid;
   if(!Number.isSafeInteger(a.coins)||a.coins<r.cost)return '코인이 부족해요.';
-  const before=a.buyback,coins=a.coins;
+  const before=history(a),coins=a.coins;
   let undo;
   if(r.kind==='gear'){
    const live=StoryLedger.session(a,slot),row=r.row;
@@ -45,9 +48,9 @@ window.LeafBuyback=(()=>{
    bag[key]=next;
    undo=()=>{if(old===undefined)delete bag[key];else bag[key]=old};
   }
-  a.coins-=r.cost;a.buyback=before.filter(v=>v!==r);
+  a.coins-=r.cost;visits.set(a,before.filter(v=>v!==r));
   if(save()===false){
-   a.coins=coins;a.buyback=before;undo();return '저장하지 못해 재구매를 취소했어요.';
+   a.coins=coins;visits.set(a,before);undo();return '저장하지 못해 재구매를 취소했어요.';
   }
   if(a.job&&r.row)window.LeafFirstJob.changed(a);else hud();
   window.LeafWindows?.refresh();
@@ -57,9 +60,9 @@ window.LeafBuyback=(()=>{
   const a=p,slot=activeCharacterSlot,receipts=history(a).filter(filter);
   const box=document.createElement('section');box.className='leaf-buyback';
   const head=document.createElement('strong'),status=document.createElement('p');
-  head.textContent='재구매 · 최근 '+limit+'건　　보유 '+a.coins.toLocaleString()+' 코인';
+  head.textContent='재구매 · 수수료 10%　　보유 '+a.coins.toLocaleString()+' 코인';
   status.setAttribute('role','status');
-  status.textContent=message||(receipts.length?'판매 당시 수량과 가격으로 돌려받습니다.':'판매한 물건이 없어요.');
+  status.textContent=message||(receipts.length?'수수료 포함 가격입니다. 상점을 닫으면 목록이 사라져요.':'판매한 물건이 없어요.');
   box.append(head,status);
   for(const r of receipts){
    const b=document.createElement('button'),cost=document.createElement('b');
@@ -73,5 +76,5 @@ window.LeafBuyback=(()=>{
   }
   root.replaceChildren(box);
  }
- return Object.freeze({record,redeem,draw});
+ return Object.freeze({record,redeem,draw,clear});
 })();

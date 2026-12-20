@@ -312,7 +312,7 @@ window.LeafBag=(()=>{
     heading.textContent=review?'판매 내역 확인':'장비 일괄 판매';
     note.textContent=review?(last?'마지막 한 개까지 판매하는 품목이 있어요. 목록을 확인해 주세요.':'판매한 장비는 가방에서 사라져요.'):
      '착용·강화·희귀 이상 옵션·잠금·즐겨찾기·퀘스트·프리셋·보스 고유 장비는 제외해요. 빠른 선택은 종류별로 한 개 이상 남기며 서로 다른 일반 옵션도 보관해요.';
-    if(review&&window.LeafBuyback)note.textContent+=' 재구매 기록은 최근 50건까지 남아요.';
+    if(review&&window.LeafBuyback)note.textContent+=' 재구매는 상점을 닫기 전까지만 가능하며 수수료가 10% 붙어요.';
     tools.replaceChildren();list.replaceChildren();actions.replaceChildren();
     if(!review){
      const pick=rows=>{selected.clear();for(const r of rows)selected.add(r.uid);render()};

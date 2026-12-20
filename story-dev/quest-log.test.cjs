@@ -188,3 +188,14 @@ test('shopAt uses map ranges, nearest overlapping counter and stable ties',()=>{
  assert.equal(c.s.shopAt(480,594),map.shops[3]);assert.equal(c.s.shopAt(481,574),null);
  assert.equal(c.s.shopAt(400,595),null);
 });
+
+test('Duncan offers the sale after the equipped dagger and resumes after a partial sale',()=>{
+ const c=setup('knife'),{p,s,row,reload}=c;
+ s.accept(true);assert(s.wearKnife(p.story.knifeUid));s.complete();
+ assert.equal(p.story.id,'veronTrade');assert.equal(p.story.status,'ready');
+ assert.equal(row('veronTrade').title,'장비 구매 및 판매');
+ s.accept(true);assert.equal(p.story.saleIds.length,2);
+ p.story.saleIds.shift();p.story.count=1;reload();s.complete();
+ assert.equal(c.p.story.id,'veronTrade');assert.equal(c.p.story.count,1);assert.equal(c.p.story.saleIds.length,1);
+ c.p.story.count=2;s.complete();assert.equal(c.p.story.id,'flower');
+});

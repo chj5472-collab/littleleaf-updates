@@ -76,8 +76,8 @@ const StoryLedger=(()=>{
  // A field roll is not an inventory item. Allocate its UID, options and
  // collection credit together only when the player actually picks it up.
  const rolled=new WeakSet(),unclaimed=new WeakMap();
- function groundGear(player,slot,itemId){
-  const drop=Object.freeze({itemId});
+ function groundGear(player,slot,itemId,lesson=false){
+  const drop=Object.freeze(lesson?{itemId,lesson:true}:{itemId});
   unclaimed.set(drop,{player,slot});
   return drop;
  }
@@ -87,7 +87,8 @@ const StoryLedger=(()=>{
   const item=session(player,slot)?.model.receive(drop.itemId,true);
   if(item){
    unclaimed.delete(drop);
-   window.LeafOptions?.acquired(item,'hunt');
+   if(drop.lesson)item.options=[{walkPct:1}];
+   else window.LeafOptions?.acquired(item,'hunt');
   }
   return item;
  }
@@ -138,6 +139,20 @@ const StoryLedger=(()=>{
   draft.gear.claimed[receipt]=true;
   player.gear=draft.gear;
   a.blades=pair.map(item=>item.uid);
+ }
+ // On leaving the hill, unclaimed ground loot expires. Restore only missing
+ // training pairs once, including on characters started before the fixed drops.
+ function prepareSale(player,slot){
+  const a=player.story,live=session(player,slot);
+  if(!live||a.id!=='veronTrade'||a.saleIds)return;
+  const rows=live.gear.inventory.filter(r=>r.itemId==='hill_leaf_pants'&&
+   (!window.LeafOptions||LeafOptions.describe(r.options).rank===1)).slice(0,2);
+  while(rows.length<2){
+   const item=live.model.receive('hill_leaf_pants',true);
+   if(!item)return;
+   item.options=[{walkPct:1}];rows.push(item);
+  }
+  a.saleIds=rows.map(r=>r.uid);
  }
  function resume(player,slot){
   const a=player.story;
@@ -237,8 +252,13 @@ const StoryLedger=(()=>{
   if(!row)return;
   if(!mob.storyMob||rolled.has(mob)||!session(player,slot))return;
   rolled.add(mob);
+  if(q.id==='stone'){
+   if(kind!=='rock'||a.id!=='stone'||a.status!=='active')return;
+   (a.paidKills??={}).stone=a.count+1;
+   return {pantsOnly:true,item:a.count===0||a.count===2?groundGear(player,slot,row.itemId,true):null};
+  }
   const coins=row.low+Math.floor(Math.random()*(row.high-row.low+1));
-  const roll=Math.random(),won=roll<row.chance||(q.id==='stone'&&a.count===0);
+  const roll=Math.random(),won=roll<row.chance;
   // Preserve the forest tunic's original ten chances on the patrol, without
   // a second roll or a second coin drop. Already played intro kills still count.
   const journal=a.journal?.windhaven;
@@ -276,5 +296,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({session,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,beginKnife,beginComparison,resume,wear});
+ return Object.freeze({session,prepareSale,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,beginKnife,beginComparison,resume,wear});
 })();

@@ -3,20 +3,71 @@
 window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,current,redraw})=>{
  const {player,slot}=visit,{bag,coins}=read(player);
  const box=el('section','lm-market'),counter=el('section','lm-counter'),inventory=el('section','lm-inventory');
- const stock=el('div','lm-stock'),drop=el('section','lm-drop'),grid=el('div','lm-grid ll-bag');
+ const stock=el('div','lm-stock'),drop=el('section','lm-cart'),grid=el('div','lm-grid ll-bag');
  const heading=el('div','lm-heading'),tabs=el('div','ll-controls');
  root.append(box);box.append(counter,inventory);
- counter.append(el('strong','lm-heading','상점 상품'),stock,drop);
- drop.append(el('strong','','판매하기'),el('small','','낱개는 즉시 판매 · 묶음은 수량 선택'));
- const notice=el('div','lm-notice',visit.feedback||'끌어서 가격 확인 · 밖에 놓으면 취소');
- notice.setAttribute('role','status');drop.append(notice);
+ const active=()=>current()&&box.isConnected&&root.contains(box);
+ const mode=visit.mode??=(visit.lesson?'판매':'구매');
+ const cart=visit.cart??=[];
+ const nav=el('div','lm-heading lm-nav');
+ nav.append(el('strong','','상점 상품'));counter.append(nav);
+ for(const name of ['구매','판매','재구매']){
+  const tab=btn(name,()=>{
+   if(!active()||mode===name)return;
+   visit.mode=name;visit.stockScroll=0;visit.feedback='';redraw();
+  },'ll-button lm-tab');
+  pressed(tab,mode===name);nav.append(tab);
+ }
+ const notice=el('div','lm-notice',visit.feedback||'');
+ notice.setAttribute('role','status');
+ if(mode==='구매')counter.append(stock);
+ else if(mode==='재구매'){
+  const list=el('div','lm-history');counter.append(list);
+  window.LeafBuyback?.draw(list,()=>active()&&visit.mode==='재구매',msg=>update(msg),visit.feedback);
+ }else{
+  counter.append(drop);
+  let total=0;
+  for(const entry of cart){
+   total+=entry.quoted*entry.quantity;
+   const cell=btn('',()=>{
+    if(!active())return;
+    cart.splice(cart.indexOf(entry),1);update('');
+   },'ll-cell lm-staged');
+   cell.setAttribute('aria-label',entry.name+' · 판매 목록에서 빼기');
+   cell.append(entry.row?glyph(entry.row.i):entry.kind==='potion'?gearIcon('potion'):
+    window.LeafMaterials?.get(entry.itemId)?LeafMaterials.icon(entry.itemId):el('b','','◆'));
+   if(entry.quantity>1)cell.append(el('small','',String(entry.quantity)));
+   drop.append(cell);
+   info.attach(cell,active,()=>({title:entry.name,tag:'판매',meta:entry.quoted*entry.quantity+' 코인',help:'클릭하여 빼기'}));
+  }
+  for(let i=cart.length;i<capacity;i++)drop.append(el('i','lm-free'));
+  const foot=el('div','lm-heading lm-payment');
+  const sell=btn('판매',()=>{
+   if(!active()||!cart.length)return;
+   const protectedRows=cart.filter(e=>e.source&&window.LeafOptions?.describe(e.source.options).protected);
+   function finish(){
+    if(!active())return;
+    const e=protectedRows.pop();
+    if(e)return LeafOptions.confirmSale(e.source,e.name,active,e.name+' 판매 · '+e.quoted+' 코인',finish);
+    const ok=host.checkout(shop,cart);
+    cart.length=0;
+    update(ok?'판매 완료 · +'+total+' 코인':'판매 목록이 바뀌었어요. 다시 담아 주세요.');
+   }
+   finish();
+  },'ll-button ll-main lm-checkout');
+  sell.disabled=!cart.length;
+  foot.append(el('strong','lm-proceeds','받을 코인 '+total.toLocaleString('ko-KR')),sell);
+  counter.append(foot);
+ }
+ if(visit.feedback&&mode!=='재구매')counter.append(notice);
  heading.append(el('strong','','내 인벤토리'),el('span','lm-wallet','보유 '+coins.toLocaleString('ko-KR')+' 코인'));
  inventory.append(heading,tabs);
- if(visit.lesson)inventory.append(el('div','lm-help','우클릭으로 즐겨찾기와 판매 잠금을 연습해 보세요. 판매하지 않아도 돼요.'));
- const active=()=>current()&&box.isConnected&&root.contains(box);
+ if(visit.lesson&&player.story.count<2)inventory.append(el('div','lm-help',
+  '판매 탭에 일반 잎새 덧댄 바지 '+(2-player.story.count)+'벌을 담고 판매를 누르세요.'));
+
  function update(message,reset=false){
   if(!active())return;
-  visit.stockScroll=stock.scrollTop;
+  if(mode==='구매')visit.stockScroll=stock.scrollTop;
   visit.bagScroll=reset?0:grid.scrollTop;
   visit.feedback=message;redraw();
  }
@@ -55,7 +106,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   const button=btn(tab,()=>{if(active()){visit.bagTab=tab;update('',true)}});
   pressed(button,visit.bagTab===tab);tabs.append(button);
  }
- for(let i=0;i<ids.length;i++){
+ if(mode==='구매')for(let i=0;i<ids.length;i++){
   // Keep the original catalog index for the icon, grade and comparison.
   if(shop==='windhaven_weapon'||shop==='windhaven_armor'){
    const weapon=window.LeafEquipment.slots[i%window.LeafEquipment.slots.length]==='blade';
@@ -99,7 +150,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    closed=true;dialog.close();dialog.remove();
    if(sell)commit(n);
   }
-  const confirm=btn('판매',()=>finish(true),'ll-button ll-main lm-confirm');
+  const confirm=btn('담기',()=>finish(true),'ll-button ll-main lm-confirm');
   function refresh(){
    const n=value();
    confirm.disabled=!valid(n);
@@ -134,18 +185,20 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    if(organizer.protectedItem(player,slot,source))return '즐겨찾기 또는 판매 잠금';
    return '';
   };
-  function settle(byButton=false){
-   if(reason())return;
+  const staged=()=>cart.some(e=>e.kind===kind&&(uid?e.uid===uid:e.itemId===itemId));
+  if(staged())cell.classList.add('lm-queued');
+  function settle(){
+   if(!active()||staged())return;
    const commit=(quantity=1)=>{
     const blocked=reason();if(blocked)return update(blocked);
-    const ok=host.perform(kind,{shop,uid,itemId,quoted,quantity});
-    update(ok?name+(row?'':' × '+quantity)+' 판매 · +'+(quoted*quantity).toLocaleString('ko-KR')+' 코인':'판매할 수 없는 아이템입니다.');
+    if(staged())return;
+    cart.push({...data,source,quantity,quoted,signature:source&&JSON.stringify([source.options,source.enhance])});
+    visit.mode='판매';update('');
    };
    if(count>1)return askQuantity(name,count,quoted,commit);
-   if(row?.option.protected)window.LeafOptions.confirmSale(source,name,()=>!reason(),name+' 판매 · '+quoted+' 코인',commit);
-   else if(!byButton)commit();
-   else askTrade(name,quoted,row?glyph(row.i):el('b','','◆'),false,commit);
+   commit();
   }
+  cell.ondblclick=()=>{if(mode==='판매'&&!document.querySelectorAll('.ll-tip-shield').length)settle()};
   const inside=e=>{
    const hit=document.elementFromPoint(e.clientX,e.clientY);
    return hit&&drop.contains(hit);
@@ -155,10 +208,10 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
   // never sell an item behind the pinned card.
   cell.inspectSale=()=>{
    cancel();
-   const blocked=reason();
-   const button=btn(blocked||((count>1?'수량 선택 · 개당 ':'판매 · ')+quoted+' 코인'),()=>{
+   const blocked=reason()||(staged()?'이미 담은 물건':'');
+   const button=btn(blocked||((count>1?'수량 선택 · 개당 ':'판매 목록에 담기 · ')+quoted+' 코인'),()=>{
     if(blocked||!active())return;
-    info.hide();settle(true);
+    info.hide();settle();
    },'ll-button lm-sell');
    button.disabled=!!blocked;return button;
   };
@@ -182,7 +235,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    const over=inside(e),blocked=reason();
    drop.classList.toggle('lm-over',!!over&&!blocked);
    tip.hidden=false;
-   tip.textContent=name+' · '+(blocked||(over?(count>1?'개당 판매가 ':'판매가 ')+quoted+' 코인'+(row?.option.protected?' · 보호 확인':''):'왼쪽 아래 판매 칸으로 이동'));
+   tip.textContent=name+' · '+(blocked||(over?(count>1?'개당 판매가 ':'판매가 ')+quoted+' 코인'+(row?.option.protected?' · 보호 확인':''):'판매 탭의 빈칸으로 이동'));
    tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-5,e.clientX-tip.offsetWidth/2))+'px';
    tip.style.top=Math.min(innerHeight-tip.offsetHeight-5,e.clientY+18)+'px';
   });
@@ -204,12 +257,10 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    cell.dataset.worn=String(row.worn);
    cell.setAttribute('aria-label',name+(row.worn?' · 착용 중':''));
    cell.append(glyph(i));grid.append(cell);
-   info.attach(cell,active,()=>({...info.gear(player,slot,i,uid),help:'우클릭으로 관리 · 왼쪽 아래 판매 칸으로 끌기'}));
+   info.attach(cell,active,()=>({...info.gear(player,slot,i,uid),help:'우클릭으로 관리 · 판매 탭에서 끌거나 더블 클릭'}));
    controls.decorate(cell,row);
    draggable(cell,{uid,itemId:ids[i],name,kind:'sell',row});
   }
-  const bulk=organizer.sellButton({player,slot,shop,host,current:active,items,btn,done:update});
-  if(bulk)tabs.append(bulk);
  }else{
   const potion=visit.bagTab==='소비',kind=potion?'potion':'misc';
   const stacks=potion?[['potion',player.potions]]:[...Object.entries(player.loot||{}),...(window.LeafMaterials?.entries(player)||[])];
@@ -221,7 +272,7 @@ window.LeafMarket=({root,visit,shop,host,el,btn,glyph,ids,items,grades,info,read
    const cell=btn('',()=>{},'ll-cell lm-misc');
    cell.setAttribute('aria-label',name+' '+count+'개');
    cell.append(potion?gearIcon('potion'):mat?window.LeafMaterials.icon(itemId):el('b','','◆'),el('small','',String(count)));grid.append(cell);
-   info.attach(cell,active,()=>({title:name,tag:visit.bagTab,meta:'보유 '+count+'개 · 개당 '+price+' 코인',help:count>1?'판매 칸에 놓고 수량 선택':'판매 칸에 놓으면 즉시 판매'}));
+   info.attach(cell,active,()=>({title:name,tag:visit.bagTab,meta:'보유 '+count+'개 · 개당 '+price+' 코인',help:count>1?'판매 칸에 놓고 수량 선택':'판매 탭에 끌어 담기'}));
    draggable(cell,{name,kind,itemId,count});
   }
  }

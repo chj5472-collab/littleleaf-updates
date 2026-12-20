@@ -102,6 +102,8 @@ window.LeafFirstWorkshop=(()=>{
  function open(x){
   if(Story.paused||window.LeafWindows&&document.querySelector('dialog.lfw[open]'))return;
   const v=visit(x);if(!v)return;
+  const customer=p;
+  window.LeafBuyback?.clear?.(customer);
   const el=(tag,cls,label)=>{
    const node=document.createElement(tag);node.className=cls;
    if(label)node.textContent=label;return node;
@@ -115,7 +117,7 @@ window.LeafFirstWorkshop=(()=>{
   let pending=null,selected=null,done=false;
   function close(){
    if(done)return;
-   done=true;v.close();dialog.close();dialog.remove();if(!window.LeafWindows){Story.paused=false;clearHeldInputs()}
+   done=true;window.LeafBuyback?.clear?.(customer);v.close();dialog.close();dialog.remove();if(!window.LeafWindows){Story.paused=false;clearHeldInputs()}
   }
   let supplies=false,buyback=false;
   const back=button('재구매',()=>{buyback=!buyback;draw()});

@@ -140,7 +140,7 @@
     if(!available(row)||state.selected!==id||!canEquipQuick(id))return;
     row.icon.click();jump(dock);
    });
-   if((id==='rock'||id==='punch')&&shortcut(row)==='미지정'){
+   if(!(id==='rock'&&p.story?.id==='stone')&&(id==='rock'||id==='punch')&&shortcut(row)==='미지정'){
     bind.classList.add('leaf-focus');
     footer.append(el('strong','ls-place-tip','퀵슬롯 배치를 누르고 아래 키보드에서 빈 키를 선택하세요.'));
    }
@@ -176,7 +176,7 @@
    const row=cardInfo.get(card);
    if(!available(row))return;
    select(row,e.target!==icon||row.passive||!row.rank);
-   if(e.target===icon&&!row.passive&&row.rank&&onPhone())jump(dock);
+   if(e.target===icon&&!row.passive&&row.rank&&onPhone()&&!(row.id==='rock'&&p.story?.id==='stone'))jump(dock);
   });
   // Do not replace the native handler. Its checks, side effects and save run once.
   node.addEventListener('click',e=>{
@@ -269,7 +269,7 @@
 
 // Follow the actual controls, including when the player moves the skills window.
 window.LeafRockGuide=(()=>{
- let overlay,hand,caption,stage='',source,destination,board,owner,slot,dragging=false;
+ let overlay,hand,caption,stage='',source,owner,slot;
  const panel=$('skillsPanel');
  function create(){
   overlay=document.createElement('div');overlay.id='rock-guide';
@@ -280,34 +280,12 @@ window.LeafRockGuide=(()=>{
    <path stroke="#ffda75" stroke-width="2" d="M13 39h19"/><circle cx="28" cy="42" r="1.6" fill="#ffdf84"/>
   </svg>`;
   caption=overlay.firstChild;hand=overlay.lastChild;document.body.append(overlay);
-  const release=()=>{dragging=false};
-  panel.addEventListener('pointerdown',e=>{if(stage==='drag'&&e.target===source)dragging=true},true);
-  for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,release,true);
  }
  function reset(){
-  source?.classList.remove('rg-point');destination?.classList.remove('rg-goal');
-  panel.classList.remove('rg-drag','rg-learn');
+  source?.classList.remove('rg-point');
+  panel.classList.remove('rg-learn');
   if(overlay)overlay.hidden=true;
-  stage='';source=destination=board=owner=null;dragging=false;
- }
- function slots(){
-  board=$('bindingRows').querySelector('.key-layout');
-  if(!board)return;
-  const keys=new Map(Array.from(board.querySelectorAll('.key-cap'),n=>[n.dataset.code,n]));
-  const free=[];
-  for(const button of quickButtons){
-   const code=button.dataset.code,key=keys.get(code);
-   if(!key||key.disabled)continue;
-   key.classList.add('rg-slot');
-   if(!controlOnKey(code))free.push(key);
-  }
-  // Use a free key in the middle of the first visible row. Never move a binding.
-  destination=free.find(k=>k.dataset.code==='Digit3')||free.find(k=>k.dataset.code==='KeyC')||free[0];
-  if(!destination){
-   panel.classList.remove('rg-drag');
-   destination=[...keys.values()].find(k=>!k.disabled&&!controlOnKey(k.dataset.code));
-  }
-  destination?.classList.add('rg-goal');
+  stage='';source=owner=null;
  }
  function tick(){
   if(!started||window.leafLoading||!p?.story||p.story.id!=='stone'||p.story.status!=='active'||
@@ -327,34 +305,34 @@ window.LeafRockGuide=(()=>{
   const target=next==='open'?$('openSkills'):next==='tab'?$('tabAdventurer'):
    $('card-rock')?.querySelector(learn?'.invest-button':'img');
   if(!target||target.disabled){if(stage)reset();return}
-  if(next!==stage||owner!==p||slot!==activeCharacterSlot||target!==source||
-     next==='drag'&&board!==$('bindingRows').querySelector('.key-layout')){
+  if(next!==stage||owner!==p||slot!==activeCharacterSlot||target!==source){
    const entering=next!==stage||owner!==p||slot!==activeCharacterSlot;
    reset();if(!overlay)create();
    owner=p;slot=activeCharacterSlot;stage=next;source=target;
    source.classList.add('rg-point');
    overlay.dataset.step=stage;
    caption.textContent=stage==='open'?'스킬창을 열어 주세요':stage==='tab'?'모험가 탭을 열어 주세요':
-    stage==='learn'?'1 SP로 돌 던지기를 배워 보세요':'스킬 아이콘을 드래그 하여 퀵슬롯 장착';
+    stage==='learn'?'1 SP로 돌 던지기를 배워 보세요':'스킬 아이콘을 끌어다 단축키에 등록하세요';
    if(stage==='learn')panel.classList.add('rg-learn');
-   if(stage==='drag'){panel.classList.add('rg-drag');slots()}
-   if(open&&entering){panel.scrollTop=0;source.scrollIntoView({block:'nearest',inline:'nearest'})}
+
+   if(open&&entering&&stage!=='drag'){panel.scrollTop=0;source.scrollIntoView({block:'nearest',inline:'nearest'})}
   }
-  const a=source.getBoundingClientRect(),clip=open?panel.getBoundingClientRect():{top:0,bottom:innerHeight};
+  const drag=stage==='drag',anchor=drag?$('card-rock').querySelector('.invest-button'):source;
+  const a=anchor.getBoundingClientRect(),clip=open?panel.getBoundingClientRect():{top:0,bottom:innerHeight};
   const x=a.left+a.width/2,y=a.top+a.height/2;
-  overlay.hidden=dragging||!a.width||y<clip.top||y>clip.bottom||x<0||x>innerWidth;
+  overlay.hidden=!a.width||y<clip.top||y>clip.bottom||x<0||x>innerWidth;
   if(overlay.hidden)return;
-  const drag=stage==='drag',b=drag&&destination?.getBoundingClientRect();
-  const to=b&&b.width&&b.top<clip.bottom?b:null;
   const flip=!drag&&a.bottom+90>Math.min(innerHeight,clip.bottom+30);
-  const tip=drag?y:flip?a.top-1:a.bottom+1;
+  const tip=flip?a.top-1:a.bottom+1;
   hand.style.left=(x-16)+'px';hand.style.top=(tip-(flip?46:3))+'px';
-  hand.style.setProperty('--dx',(to?to.left+to.width/2-x:0)+'px');
-  hand.style.setProperty('--dy',(to?to.top+to.height/2-y:64)+'px');
-  hand.classList.toggle('rg-up',flip);
+  hand.classList.toggle('rg-up',flip||drag);
+  if(drag){
+   const travel=Math.min(170,Math.max(0,Math.min(clip.bottom,innerHeight)-tip-91))+'px';
+   hand.style.setProperty('--dy',travel);caption.style.setProperty('--dy',travel);
+  }
   caption.style.left=Math.max(8,Math.min(innerWidth-caption.offsetWidth-8,x-caption.offsetWidth/2))+'px';
   caption.style.top=Math.max(4,Math.min(innerHeight-caption.offsetHeight-5,
-   drag?a.top-caption.offsetHeight-7:flip?tip-47-caption.offsetHeight:tip+46))+'px';
+   flip?tip-47-caption.offsetHeight:tip+46))+'px';
  }
  return {tick};
 })();

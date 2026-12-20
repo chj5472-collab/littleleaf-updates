@@ -116,6 +116,50 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    settled:result=>changed({player,slot,kind:'options',uid:result.uid,shop,phase:result.phase})
   });
  }
+ // Validate the complete basket again before changing any inventory.
+ function checkout(counter,cart){
+  if(!valid()||!shop||shop!==counter||player!==p||slot!==activeCharacterSlot||
+     !started||!(player.hp>0)||window.leafLoading||Story.shopAt()?.target!==shop||
+     !cart.length||!Number.isSafeInteger(player.coins)||player.coins<0)return false;
+  const keys=new Set(),rows=[],stacks=[],a=player.story;
+  let total=0;
+  for(const {kind,itemId,uid,quantity,quoted,source,count,signature} of cart){
+   const key=kind+':'+(kind==='sell'?uid:itemId);
+   if(keys.has(key)||!['sell','potion','misc'].includes(kind)||!quoted||
+      price(kind,shop,itemId)!==quoted||!Number.isSafeInteger(quantity)||quantity<1)return false;
+   keys.add(key);total+=quantity*quoted;
+   if(kind==='sell'){
+    const row=model.bag().find(r=>r.uid===uid);
+    if(!row||row!==source||row.itemId!==itemId||quantity!==1||
+       signature!==JSON.stringify([row.options,row.enhance])||
+       (a?.id==='knife'&&a.knifeUid===uid)||(a?.chapter&&a.id==='gear'&&a.blades?.includes(uid))||
+       window.LeafBag?.protectedItem(player,slot,row)||window.LeafOptions&&!LeafOptions.maySell(row))return false;
+    rows.push(row);
+   }else{
+    const potion=kind==='potion',bag=potion?player:window.LeafMaterials?.get(itemId)?a?.materials:player.loot;
+    const prop=potion?'potions':itemId;
+    if(!Number.isSafeInteger(count)||bag?.[prop]!==count||quantity>count)return false;
+    stacks.push({bag,prop,potion,quantity,amount:quantity*quoted});
+   }
+  }
+  if(!Number.isSafeInteger(player.coins+total)||rows.length&&!model.discardBatch(rows))return false;
+  player.coins+=total;
+  for(const {bag,prop,potion,quantity,amount} of stacks){
+   bag[prop]-=quantity;
+   if(!potion&&!bag[prop])delete bag[prop];
+   window.LeafBuyback?.record(player,potion?'supply':'misc',potion?'mixed_potion':prop,quantity,amount);
+  }
+  for(const row of rows){
+   window.LeafBuyback?.record(player,'gear',row.itemId,1,price('sell',shop,row.itemId),row);
+   if(shop==='duncan'&&a?.id==='veronTrade'&&a.status==='active'&&a.saleIds?.includes(row.uid)&&
+      row.itemId==='hill_leaf_pants'&&(!window.LeafOptions||LeafOptions.describe(row.options).rank===1)){
+    a.saleIds=a.saleIds.filter(uid=>uid!==row.uid);
+    a.count=Math.min(2,a.count+1);
+   }
+  }
+  changed({player,slot,kind:'sell',shop,uids:rows.map(r=>r.uid)});
+  return true;
+ }
  function batchSale(counter,ticket,uids){
   if(!valid()||!shop||shop!==counter||player!==p||slot!==activeCharacterSlot||
      !started||!(player.hp>0)||window.leafLoading||Story.shopAt()?.target!==shop)return false;
@@ -123,7 +167,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   changed({player,slot,kind:'sell',shop,uids});
   return true;
  }
- const detach=ui.bind({player,slot,price,open,close,perform,forge,batchSale,...(optionPolicy?{options}:{})});
+ const detach=ui.bind({player,slot,price,open,close,perform,forge,batchSale,checkout,...(optionPolicy?{options}:{})});
  return ()=>{closed=true;detach();close()};
 }
 

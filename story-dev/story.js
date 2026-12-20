@@ -64,6 +64,7 @@ const Story=(()=>{
  ['stone','hill',2,'겁쟁이 사냥꾼','로빈','멀리 있는 적에게는 돌을 던져 봐. 이번 수련을 위해 돌 던지기를 알려 줄게.','돌',5],
  ['heal','village',3,'다친 상처','미아','상처가 났구나. 물약을 마셔 보렴.','물약',1],
  ['knife','village',3,'나만의 작은 검','던컨','네 손에 맞는 단검을 준비했단다.','단검 착용',1],
+ ['veronTrade','village',3,'장비 구매 및 판매','던컨','풀방울에게서 얻은 일반 등급 잎새 덧댄 바지 두 벌을 팔아 보자.','일반 바지 판매',2],
  ['flower','flowers',4,'아주머니가 좋아하는 꽃','엘리나','저녁 먹기 전에 하얀 별꽃을 조금만 꺾어다 줄래?','별꽃',5],
  ['alarm','flowers',4,'다급한 외침','로빈','어서 돌아가! 마을이 불타고 있어. 엘리나가 위험해!'],
  ['farewell','fire',4,'지키지 못한 약속','엘리나','우리 착한 아이… 넌 무엇이든 해낼 수 있단다. 그 따뜻한 마음을 잃지 말아 주렴.'],
@@ -170,7 +171,7 @@ const Story=(()=>{
  function shopAt(x=p.x,y=p.y){
   if(locations()==='village'){
    if(Math.abs(y-GROUND)>20)return null;
-   const range=v=>v.target==='duncan'&&get()?.tradeLesson?134:80;
+   const range=v=>v.target==='duncan'&&get()?.id==='veronTrade'?134:80;
    const r=sunleafResidents.find(v=>v.target&&Math.abs(x-v.x)<=range(v));
    return r?{...r,scene:'village',y:GROUND,rangeX:range(r),rangeY:20}:null;
   }
@@ -454,6 +455,7 @@ const Story=(()=>{
    const error=StoryLedger.beginKnife(p,activeCharacterSlot);
    if(error)return hint(error);
   }
+  if(q.id==='veronTrade')StoryLedger.prepareSale(p,activeCharacterSlot);
   if(quiet&&q.id==='flower')Object.assign(get(),{actorCue:'home',actorFrom:marker(),actorPlace:locations(),actorPlayerX:p.x});
   get().status='active';
   if(q.goal==='돌')p.mp=maxMP();
@@ -505,7 +507,6 @@ const Story=(()=>{
   if(next)p.story={...state(next,a.items),place:locations(),history};
   else {a.status='done';a.history=history}
   if(!force&&next){
-   if(q.id==='heal'&&grant)p.story.tradeLesson=true;
    if(q.id==='drill'&&ids.windhaven!=null)p.story.returnToTown=true;
    if(q.id==='farewell'||q.id==='ash')p.story.raidEnd=q.id;
    if(q.id==='flower'||q.id==='rage')p.story.actorCue=next.id;
@@ -532,6 +533,7 @@ const Story=(()=>{
   if(chapter()){loadMap(destination());save();hud();return}
   const yard=!!a.prologue&&q.id==='dream';
   p.story={...state(q,a.items),knifeUid:a.knifeUid,history:a.history??{},loss:!!a.loss};
+  if(q.id==='veronTrade'&&a.saleIds)Object.assign(p.story,{saleIds:a.saleIds,count:a.count});
   if(q.id==='test'&&a.crystalBonus)p.story.crystalBonus=true;
   loadMap(yard?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
@@ -539,7 +541,7 @@ const Story=(()=>{
   const a=get(),q=current();
   if(!q||!match()||a.status!=='active'||a.count>=q.total)return;
   if(q.goal==='돌'&&!p.skills.rock)return ['skills','스킬창 → 돌 던지기 → 1 SP 투자'];
-  if(q.goal==='돌'&&window.LeafHotbar?.needsSlot('rock'))return ['skills','돌 던지기 아이콘을 빈 퀵슬롯으로 드래그'];
+  if(q.goal==='돌'&&window.LeafHotbar?.needsSlot('rock'))return ['skills','스킬 아이콘을 끌어다 단축키에 등록하세요'];
   if(q.id==='farm'&&!a.hoe)return ['inventory','인벤토리 → 장비 → 호미 더블 클릭'];
   if(q.id==='knife')return ['inventory','장비 탭 → 무쇠 단검 더블 클릭'];
   if(q.id==='gear')return ['inventory','무기에 마우스를 올려 비교 → 공격력이 높은 쪽 더블 클릭'];
@@ -723,7 +725,7 @@ const Story=(()=>{
   }
   if(loot.coins)add('coin',loot.coins,-42);
   const material=window.LeafMaterials?.forMonster(m.monsterId);
-  if(material&&Math.random()<.4)add('misc',material.id,40);
+  if(!loot.pantsOnly&&material&&Math.random()<.4)add('misc',material.id,40);
   for(const [i,item] of (loot.first||[]).entries()){
    const def=window.LeafFirstJob.get(item.itemId);
    // Keep the coin lane free when a boss drops several pieces.
@@ -961,7 +963,7 @@ const Story=(()=>{
    const r=LeafChapter.reward(LeafChapter.number()-1);
    return q.objectives.map(o=>o.label+(o.total>1?' × '+o.total:'')).join(' · ')+'　'+r.xp+' EXP · '+r.coins+' 코인';
   }
-  if(q.id==='veronTrade')return '장비 우클릭 → 즐겨찾기·판매 잠금　｜　판매 칸에 끌면 가격 확인 · 놓으면 판매';
+  if(q.id==='veronTrade')return '판매 탭 → 일반 바지 두 벌을 격자에 넣기 → 판매';
   if(q.id==='grass'&&mode==='offer')return '기본 공격 '+(bindings.basic?control('basic'):'X')+' · 퀵슬롯 확인 · 풀방울 5마리';
   if(mode==='guide')return instruction();
   if(q.id==='test'&&mode==='offer')return objective(q);
@@ -980,7 +982,7 @@ const Story=(()=>{
   if(q.id==='farm')return !a.hoe?'가방 안을 잘 보렴. 짧은 나무 손잡이가 달린 게 호미란다.':
    '당근이 '+left+'뿌리 더 필요하단다.\n잎이 나온 곳 옆에 호미를 넣고 살살 들어 올리렴.';
   if(q.goal==='돌'){
-   if(window.LeafHotbar?.needsSlot('rock'))return '스킬창에서 돌 던지기 아이콘을 아래쪽 빈 퀵슬롯으로 끌어다 놓아 봐.';
+   if(window.LeafHotbar?.needsSlot('rock'))return '스킬 아이콘을 끌어다 단축키에 등록하세요';
    if(!p.skills.rock)return '먼저 돌 던지는 법부터 익혀야지.\n팔에 힘을 빼고 손목으로 던져 봐.';
    return (q.id==='stone'?'돌로 마지막 한 방을 맞혀야 해!':'마지막 한 방은 돌로 맞혀라.')+'\n이제 '+left+'마리 남았어.';
   }
@@ -988,6 +990,7 @@ const Story=(()=>{
    case 'grass':return '풀방울이 '+left+'마리 더 남았구나.\n마지막엔 주먹으로 톡 쳐 주렴.';
    case 'fruit':return '열매 바로 밑에서 폴짝 뛰어 봐!\n가지에 올라서면 손이 닿을 거야.';
    case 'heal':return '물약이 조금 쓰지? 한 모금에 넘겨 보렴.\n다 마시면 상처를 다시 봐 줄게.';
+   case 'veronTrade':return '던컨과 대화해 판매 탭에 일반 바지 두 벌을 넣고 판매하세요.';
    case 'knife':return '가방에 넣어 준 무쇠 단검을 쥐어 봐라.\n다른 단검 말고 방금 내가 준 거다.';
    case 'gear':return '두 자루를 빛에 비춰 보렴. 어느 쪽 날이 더 곱게 섰지?\n그걸 손에 쥐고 내게 보여 다오.';
    case 'stat':return '숨이 차면 칼끝이 흔들린단다.\n지금 얼마나 더 휘두를 수 있을지 가늠해 봐라.';
@@ -1073,6 +1076,7 @@ const Story=(()=>{
    return action+' · '+control('talk');
   }
   if(q.id==='test')return objective(q);
+  if(q.id==='veronTrade')return '던컨 상점 · '+control('talk')+' → 판매 탭 → 바지 판매';
   if(q.id==='flower')return '숲과 나무 위에서 별꽃 따기 · '+control('talk')+'  '+a.count+' / '+q.total;
   const key=q.goal==='돌'?'rock':q.goal==='처치'?'basic':'talk';
   return (q.id==='farm'?'당근 뽑기':objective(q))+' · '+control(key)+'  '+a.count+' / '+q.total;
