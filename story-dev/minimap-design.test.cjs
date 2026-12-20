@@ -35,7 +35,7 @@ test('axes preserve actual positions and platform levels on horizontal and tall 
 });
 test('live player, alive monster, NPC, boss, three unique portals and cached terrain draw safely',()=>{
  const s=setup(),map={storyId:'village',spring:{x:2331},width:3075};
- const d={canvas:s.canvas,map,world:3075,ground,platforms:[],mobs:[{alive:true,x:900,y:574},{alive:false,x:1000,y:574},{alive:true,roadBoss:true,x:1400,y:574}],player:{x:1682,y:574,dir:1},npcs:[1682,320,2573],questNpcX:1682,portals:[650,2035,2925,650],roadMarkers:[{x:650,y:574,kind:'portal'}],collectibles:[[2700,574]]};
+ const d={canvas:s.canvas,map,world:3075,ground,platforms:[],mobs:[{alive:true,x:900,y:574},{alive:false,x:1000,y:574},{alive:true,roadBoss:true,x:1400,y:574}],player:{x:1682,y:574,dir:1},npcs:[1682,320,2573],questNpcX:1682,portals:[650,1870,2925,650],roadMarkers:[{x:650,y:574,kind:'portal'}],collectibles:[[2700,574]]};
  assert.equal(s.api.landmarks(map).length,5);
  s.api.render(d);assert.equal(s.layers,1);assert.equal(s.depth,0);assert.equal(s.ops.filter(x=>x[0]==='ellipse').length,3);
  const old=s.ops.length;d.player.x=2800;d.player.dir=-1;d.mobs[0].x=2000;s.api.render(d);

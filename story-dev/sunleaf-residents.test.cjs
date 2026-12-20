@@ -28,7 +28,7 @@ test('Elina moves from home to Mia for treatment and leaves regardless of receip
 });
 test('Mia alone has village consumables; purchases save in existing character ledger',()=>{
  const c=game(),api=c.LeafConsumables;c.p.story={id:'knife',status:'ready'};
- for(const x of [1060,1682,2237,320]){
+ for(const x of [1060,1682,2156,320]){
   c.p.x=x;assert.equal(api.snapshot().shop,null);assert.equal(api.buy('small_hp_potion',2,0).ok,false);
  }
  c.p.x=2573;assert.equal(api.snapshot().shop,'sunleaf');
@@ -100,10 +100,10 @@ test('Elina remains until the heal report finishes, then waits in the flower gro
  assert.ok(Number.isFinite(s.marker()));assert.equal(s.current().npc,'엘리나');
  c.p.map=s.ids.village;assert.equal(hasElina(),false);
  c.p.story.id='heal';assert.equal(hasElina(),true);
- assert.match(read('dist/dialogue/dialogue.js'),/미아한테 물약 쓰는 법을 마저 배우고 대장간에 들르렴\."[,\s]+"~나는 별꽃을 좀 따러 숲에 먼저 가 볼까 한다/);
+ assert.match(read('dist/dialogue/dialogue.js'),/던컨 아저씨가 대장간에서 널 기다리고 계신단다\."[,\s]+"~나는 별꽃을 좀 따러 숲에 먼저 가 볼까 한다/);
 });
 
-test('a saved treatment exit resumes at Mia, walks right and fades before the farm portal',async()=>{
+test('a saved treatment exit resumes at Mia, walks left and fades at the grove portal',async()=>{
  const c=game(),s=c.Story,frames=[];
  let steps;
  c.cam=1795;c.W=1280;c.p.x=2573;c.action=null;c.ellipse=()=>{};
@@ -121,10 +121,10 @@ test('a saved treatment exit resumes at Mia, walks right and fades before the fa
    assert.deepEqual([...actors.minimapPoints()],[f.x]);
    return f;
   };
-  assert.deepEqual(frame(0),{name:'엘리나',x:2685,dir:1,alpha:1});
-  const mid=frame(.5),last=frame(.9);
-  assert.ok(mid.x>2685&&mid.alpha===1&&last.x>mid.x&&last.alpha>0&&last.alpha<1);
-  assert.ok(last.x<s.localPortals().find(e=>e.to==='farm').x);
+  assert.deepEqual(frame(0),{name:'엘리나',x:2685,dir:-1,alpha:1});
+  const mid=frame(.5),last=frame(.96);
+  assert.ok(mid.x<2685&&mid.alpha===1&&last.x<mid.x&&last.alpha>0&&last.alpha<1);
+  assert.ok(last.x>s.localPortals().find(e=>e.to==='flowers').x);
   move.update(1);await Promise.resolve();
   assert.equal(actors.draw(),false);assert.equal(c.p.story.actorCue,undefined);
  }
@@ -135,12 +135,12 @@ test('Sunleaf width, distinct fixed portals and return coordinates persist throu
  c.loadMap=(i)=>{c.p.map=i;c.WORLD=c.MAPS[i].width;c.p.x=220};
  c.cam=0;c.cameraForPlayer=()=>Math.max(0,c.p.x-640);
  assert.equal(c.MAPS[ids.village].width,3075);
- assert.equal(c.MAPS[ids.village].spring.x,2237);
+ assert.equal(c.MAPS[ids.village].spring.x,2156);
  for(const id of ['meal','farm','grass','fruit','stone','heal','miaMana','knife','veronTrade','flower','alarm']){
   c.p.story={id,status:'active',count:1,history:{}};
   c.p.map=ids.village;c.WORLD=3075;
   const links=s.localPortals();
-  assert.equal(links.map(e=>e.to+':'+e.x).join(','),'hill:650,flowers:2035,farm:2925');
+  assert.equal(links.map(e=>e.to+':'+e.x).join(','),'hill:650,flowers:1870,farm:2925');
   for(const e of links){
    c.p.x=e.x;c.p.y=574;
    assert.equal(s.useLocalPortal(),true);
@@ -175,7 +175,7 @@ test('Sunleaf width, distinct fixed portals and return coordinates persist throu
  c.p.x=150;c.p.y=475;assert.equal(s.useLocalPortal(),false);
  c.p.y=574;c.p.story.id='farewell';assert.equal(s.localPortals()[0].to,'fire');
  assert.equal(s.useLocalPortal(),true);assert.equal(c.p.map,ids.fire);
- assert.equal(c.p.x,2105);assert.equal(c.WORLD-1280,1795);
+ assert.equal(c.p.x,1940);assert.equal(c.WORLD-1280,1795);
  for(const id of [ids.fire,ids.ruins]){
   assert.equal(c.MAPS[id].width,c.MAPS[ids.village].width);
   assert.equal(c.MAPS[id].spring.x,c.MAPS[ids.village].spring.x);
@@ -183,12 +183,12 @@ test('Sunleaf width, distinct fixed portals and return coordinates persist throu
  }
  const rules=JSON.parse(read('rules.json'));
  assert.ok(rules.some(r=>r[2].includes('Story.localPortals().length)return Story.useLocalPortal()')));
- assert.ok(rules.some(r=>r[2].includes('Story.localPortals().map(e=>e.x)')));
+ assert.ok(rules.some(r=>r[2].includes('for(const e of local)add(e.x,Story.ids[e.to])')));
 });
 test('Sunleaf shop, spring, and portal layout matches west-to-east order',()=>{
  const c=game(),s=c.Story;c.p.story={id:'stone',status:'ready'};
  assert.deepEqual([...s.villageResidents().map(r=>r.x)].sort((a,b)=>a-b),[320,1060,1682,2573]);
- assert.deepEqual([...s.localPortals()].map(e=>e.x),[650,2035,2925]);
- const all=[320,650,1060,1682,2035,c.MAPS[s.ids.village].spring.x,2573,2925];
+ assert.deepEqual([...s.localPortals()].map(e=>e.x),[650,1870,2925]);
+ const all=[320,650,1060,1682,1870,c.MAPS[s.ids.village].spring.x,2573,2925];
  assert.ok(all.every((x,i)=>!i||all[i-1]<x));
 });

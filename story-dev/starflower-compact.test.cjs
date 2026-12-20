@@ -38,6 +38,6 @@ test('pickup order survives reload, weaving and return portal stay accessible',(
  }
  assert.equal(p.story.count,5);assert.equal(s.marker(),1000);
  p.x=150;p.y=574;s.useLocalPortal();assert.equal(p.map,s.ids.village);
- p.x=2035;s.useLocalPortal();assert.equal(p.map,s.ids.flowers);assert.equal(p.x,220);
+ p.x=1870;s.useLocalPortal();assert.equal(p.map,s.ids.flowers);assert.equal(p.x,220);
  p.story.id='farewell';p.x=150;s.useLocalPortal();assert.equal(p.map,s.ids.fire);
 });

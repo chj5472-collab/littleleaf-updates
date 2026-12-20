@@ -5,7 +5,7 @@ function scene(){
  const samples=[],stack=[];let steps,finish,saves=0;
  const ctx={globalAlpha:1,save(){stack.push(this.globalAlpha)},restore(){this.globalAlpha=stack.pop()}};
  const p={map:0,x:2490,y:574,vx:0,vy:0,story:{id:'knife',status:'ready',actorCue:'elinaExit',actorFrom:2685,actorPlace:'village',actorPlayerX:2490}};
- const c={p,ctx,MAPS:[{storyId:'village'}],WORLD:3075,W:1280,cam:1795,GROUND:574,started:true,menuOpen:false,action:null,Story:{paused:false,localPortals:()=>[{to:'hill',x:650},{to:'farm',x:2925},{to:'flowers',x:2035}]},ellipse(){},hud(){},save(){saves++},
+ const c={p,ctx,MAPS:[{storyId:'village'}],WORLD:3075,W:1280,cam:1795,GROUND:574,started:true,menuOpen:false,action:null,Story:{paused:false,localPortals:()=>[{to:'hill',x:650},{to:'farm',x:2925},{to:'flowers',x:1870}]},ellipse(){},hud(){},save(){saves++},
  StoryMotionArt:{prepareActor(name){assert.equal(name,'엘리나')},actor(g,name,x,y,dir,speed,travel){samples.push({name,x,y,dir,speed,travel,alpha:g.globalAlpha});return true}},
  StoryEvents:{play(s){steps=s;return new Promise(resolve=>finish=resolve)}}};
  c.window=c;const api=vm.runInNewContext(read('dist/events/actors.js')+'\nStoryActors',c);
@@ -13,13 +13,13 @@ function scene(){
 }
 test('Elina travels left from Mia to the grove portal on the walk atlas, fading only at the end',async()=>{
  const s=scene();s.api.tick();
- assert.equal(s.steps[0].dir,-1);
- const walk=s.steps.find(v=>v.type==='actor');assert.ok(Math.abs(walk.ms-650/175*1000)<1);
+ assert.equal(s.steps.find(step=>step.type==='face').dir,-1);
+ const walk=s.steps.find(v=>v.type==='actor');assert.ok(Math.abs(walk.ms-815/175*1000)<1);
  for(const t of [0,.2,.5,.8,.9,.995,1]){walk.update(t);s.api.draw()}
  assert.equal(s.samples[0].x,2685);assert.equal(s.samples[0].name,'엘리나');
  assert.ok(s.samples.every(v=>v.dir===-1&&v.y===574&&v.speed===175));
  assert.ok(s.samples[4].alpha===1&&s.samples[0].alpha===1);
- assert.ok(s.samples.at(-1).x>2035&&s.samples.at(-1).x<2043&&s.samples.at(-1).alpha<.1);
+ assert.ok(s.samples.at(-1).x>1870&&s.samples.at(-1).x<1878&&s.samples.at(-1).alpha<.1);
  assert.ok(s.samples.every((v,i)=>!i||v.x<s.samples[i-1].x));
  assert.equal(s.c.p.x,2490);assert.equal(s.c.p.story.id,'knife');
  s.finish('complete');await Promise.resolve();

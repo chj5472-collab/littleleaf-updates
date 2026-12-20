@@ -377,7 +377,9 @@ const LifeSpringArt=(()=>{
   if(!Object.hasOwn(style,state))throw new RangeError('Unknown spring state');
   const [a,b]=style[state],large=point.art==='roots',dry=state==='dry',near=state==='near';
   if(still){t=0;age=1.03}
+  const size=point.id==='spring_sunleaf'?1.72:1;
   c.save();c.translate(point.x,point.baseY);
+  if(size!==1)c.scale(size,size);
   if(large){
    oval(c,0,-4,184,11,'#472014',.26);oval(c,0,-1,143,6,'#472014',.24);
    c.globalAlpha=1;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
@@ -396,7 +398,7 @@ const LifeSpringArt=(()=>{
   const energy=state==='activate'?.94*sat((registrationSeconds-age)/.88):near?.82:state==='idle'?0:.97*sat((2.8-age)/.8);
   if(large){
    glow(c,0,-107,104,'#078d9f',.49);falls(c,t,a,energy);
-  }else sprout(c,t);
+  }else {c.save();c.scale(1,.62);sprout(c,t);c.restore()}
   pool(c,t,a,energy,large);
   const crestY=large?-288:-56;
   c.save();c.globalCompositeOperation='screen';
@@ -417,8 +419,8 @@ const LifeSpringArt=(()=>{
    }
    for(let i=0;i<2;i++){
     const r=frac(i*.5+t*.76);
-    ring(c,0,point.y-point.baseY+(large?64:58)-3,37+r*95,5+11*r,a,1-r,3);
-    ring(c,0,point.y-point.baseY+(large?64:58)-4,38+r*98,6+11*r,'#fff576',1-r,2);
+    ring(c,0,(point.y-point.baseY)/size+(large?64:58)-3,37+r*95,5+11*r,a,1-r,3);
+    ring(c,0,(point.y-point.baseY)/size+(large?64:58)-4,38+r*98,6+11*r,'#fff576',1-r,2);
    }
    for(let i=0;i<3;i++)star(c,(i-1)*21,crestY-(large?48:37)-9*(i%2)+3*sin(4*t),5+i%2*3,b,.97);
   }
@@ -429,7 +431,7 @@ const LifeSpringArt=(()=>{
    if(i%5===0)leaf(c,x,y,i+t*2.4,.92,'#d0f879',sin(u*PI));
    else star(c,x,y,i%4+2,i%3?'#ffffdb':a,sin(u*PI)**2);
   }
-  if(state==='activate'){registrationSeal(c,age,large,point.y-point.baseY+(large?64:58)-3);awaken(c,age,large);}
+  if(state==='activate'){registrationSeal(c,age,large,(point.y-point.baseY)/size+(large?64:58)-3);awaken(c,age,large);}
   else if(!near&&state!=='idle'){
    c.save();if(!large)c.scale(.82,.99);
    rite(c,state,t,age,a,b);c.restore();

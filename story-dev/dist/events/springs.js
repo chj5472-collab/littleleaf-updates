@@ -85,7 +85,7 @@ window.LeafSprings=(()=>{
  function draw(g){
   const s=current().spring;
   if(!valid(s)||!p.story||dry(current())||!near(s)||Story.paused)return;
-  text(g,'생명의 샘 · '+(unlocked(s)?'회복':'활성화')+'  '+Story.control('talk'),s.x,s.y-185,16,'#b9fff7');
+  text(g,'생명의 샘 · '+(unlocked(s)?'회복':'활성화')+'  '+Story.control('talk'),s.x,s.y-(s.id==='spring_sunleaf'?318:185),16,'#b9fff7');
  }
  return Object.freeze({arrive,tick,interact,land,revive,dry,snapshot,draw});
 })();

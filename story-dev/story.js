@@ -78,9 +78,9 @@ const Story=(()=>{
  const trainingXP={patrol:2,drill:4,hunt:4,watch:4,test:4};
  // Land 70 px inside the matching gate. Story goals select a guide, never a gate.
  const sunleafLinks=Object.freeze({
-  village:Object.freeze([{to:'hill',x:650,arrival:1540,dir:-1},{to:'flowers',x:2035,arrival:220,dir:1},{to:'farm',x:2925,arrival:220,dir:1}]),
+  village:Object.freeze([{to:'hill',x:650,arrival:1540,dir:-1},{to:'flowers',x:1870,arrival:220,dir:1},{to:'farm',x:2925,arrival:220,dir:1}]),
   hill:Object.freeze([{to:'farm',x:150,arrival:1590,dir:-1},{to:'village',x:1610,arrival:720,dir:1}]),
-  flowers:Object.freeze([{to:'village',x:150,arrival:2105,dir:1}]),
+  flowers:Object.freeze([{to:'village',x:150,arrival:1940,dir:1}]),
   farm:Object.freeze([{to:'village',x:150,arrival:2855,dir:-1},{to:'hill',x:1660,arrival:220,dir:1}])
  });
  const ids={},get=()=>p.story,here=()=>!!MAPS[p.map]?.storyId,current=()=>stages.find(q=>q.id===get()?.id);
@@ -145,7 +145,7 @@ const Story=(()=>{
   maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:terrainFor(storyId,width)});
   if(['village','fire','ruins'].includes(storyId))maps[ids[storyId]].spring={
-   id:'spring_sunleaf',x:2237,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};
+   id:'spring_sunleaf',x:2156,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};
   if(sunleafLinks[storyId])maps[ids[storyId]].returnLinks=sunleafLinks[storyId].map(e=>e.to);
   if(['village','farm','hill'].includes(storyId))maps[ids[storyId]].music='sunleafMorning';
   if(storyId==='fire')maps[ids.fire].music='burningVillage';
