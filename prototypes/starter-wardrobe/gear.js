@@ -103,14 +103,18 @@ function hat(g,info,behind,leather=false,sprout=false){
  }
  const {hx,hy,u,m,k}=info;
  if(sprout){
-  // The little lip is behind the fringe. The raised front clears the eyes.
-  g.save();g.translate(hx,hy+(m==="hit"?3:7)*u);g.rotate(tilts[m][k]-.06);g.scale(.78*u,.87*u);
-  if(behind){
-   g.beginPath();g.ellipse(-3,-10,44,12,-.08,0,2*Math.PI);
-   g.fillStyle='#414421';g.fill();g.strokeStyle='#382321';g.lineWidth=2;g.stroke();
-  }else{
-   g.scale(-1,1);g.drawImage(hunt,128,0,128,128,-46,-66,92,70);
-  }
+  // Split at the lower edge of the gold piping in hunt.webp tile coordinates.
+  // A small overlap inside the piping prevents a seam at fractional scales.
+  g.save();g.translate(hx,hy+(m==="hit"?0:4)*u);g.rotate(tilts[m][k]-.10);
+  g.scale(-.78*u,.87*u);g.translate(-46,-66);g.scale(92/128,70/128);
+  g.beginPath();
+  if(behind)g.moveTo(0,128);else g.moveTo(0,0);
+  const inset=behind?-4:0;
+  g.lineTo(0,107+inset);
+  g.bezierCurveTo(19,91+inset,32,85+inset,51,94+inset);
+  g.bezierCurveTo(72,104+inset,83,114+inset,104,106+inset);
+  g.lineTo(128,103+inset);g.lineTo(128,behind?128:0);g.closePath();g.clip();
+  g.drawImage(hunt,128,0,128,128,0,0,128,128);
   g.restore();return
  }
  if(leather){
@@ -469,7 +473,7 @@ function outfit(g,rec,o,mask,hidden=false){
   if(!p[i+3])continue;
   let id=z&&z[i+3]?z[i]:0,v=z?z[i+1]:0;
   if(t&&t[i+3]){id=4;v=Math.min(255,Math.max(0,(.44*t[i]+.56*t[i+1]-39)*1.77))}
-  else if(!id||id>3||!(mask&(4<<id)))continue;
+  else if(!id||id>3||!(mask&grade[id]))continue;
   if(id===3&&z[i+2])v=Math.max(32,v-45);
   let col=(wild&grade[id]?huntRamps:high&grade[id]?campRamps:ramps)[id][v|0];p[i]=col[0];p[i+1]=col[1];p[i+2]=col[2];
   if(parts[id])parts[id].data[i+3]=p[i+3]
