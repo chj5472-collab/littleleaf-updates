@@ -160,17 +160,20 @@ const Story=(()=>{
   if(typeof Highlands!=='undefined')Highlands.install(maps[ids[storyId]]);
  });
  let npcX=null,showNpc=true;
- const farmer={scene:'village',target:'veron',npcName:'베론',role:'상점',name:'베론의 농장 상점',x:448,y:574,rangeX:104,rangeY:20};
- // A replay can keep a later save's receipts while Mia or Elina occupies this spot.
- function farmerPresent(){
-  return locations()==='village'&&!!get()?.history?.heal&&!['meal','heal'].includes(current()?.id);
- }
+ // Peaceful Sunleaf residents never depend on the current quest or receipts.
+ const sunleafResidents=Object.freeze([
+  Object.freeze({npcName:'베론',x:448}),
+  Object.freeze({npcName:'던컨',x:922,target:'duncan',role:'장비 상점',name:'던컨의 장비 상점'}),
+  Object.freeze({npcName:'미아',x:1548,target:'mia',role:'물약 상점',name:'미아의 물약 상점'}),
+  Object.freeze({npcName:'엘리나',x:1768})
+ ]);
+ function villageResidents(){return locations()==='village'?sunleafResidents:[]}
  function shopAt(x=p.x,y=p.y){
   if(locations()==='village'){
-   if(farmerPresent()&&Math.abs(y-GROUND)<=farmer.rangeY&&
-      (Math.abs(x-farmer.x)<=farmer.rangeX||get().tradeLesson&&Math.abs(x-480)<=134))return farmer;
-   // The forge artwork stays in town even when its shopkeeper is absent.
-   if(current()?.npc!=='던컨'||marker()==null)return null;
+   if(Math.abs(y-GROUND)>20)return null;
+   const range=v=>v.target==='duncan'&&get()?.tradeLesson?134:80;
+   const r=sunleafResidents.find(v=>v.target&&Math.abs(x-v.x)<=range(v));
+   return r?{...r,scene:'village',y:GROUND,rangeX:range(r),rangeY:20}:null;
   }
   const map=MAPS[p.map];
   if(map?.storyId==='windhaven'&&Array.isArray(map.shops)){
@@ -293,6 +296,7 @@ const Story=(()=>{
   if((typeof StoryTrial!=='undefined'&&StoryTrial.active())||!showNpc||!match()||get().status==='done')return null;
   if(current().id==='rage')return null;
   if(npcX==null&&current().id==='ash')return 690;
+  if(locations()==='village'){const resident=sunleafResidents.find(v=>v.npcName===current().npc);if(resident)return resident.x}
   const shop=MAPS[p.map].shop;
   if(npcX==null&&soloLabel()&&current().id==='flower')return 1000;
   if(npcX==null&&Number.isFinite(get().actorX))return get().actorX;
@@ -1042,7 +1046,6 @@ const Story=(()=>{
     if(a.status!=='active')return;
     if(q.total===0)complete();
    }else if(mode==='report')complete();
-   if(q.id==='heal'&&mode==='report'&&p.story.tradeLesson)window.LeafGearUI?.teachTrade?.();
    if(p.story?.raidEnd)StoryRaid.tick();
    if(p.story?.actorCue)StoryActors.tick();
   },mode==='guide'?npcHelp(q,a):instruction())
@@ -1195,10 +1198,13 @@ const Story=(()=>{
   if(typeof Windhaven!=='undefined'&&(place==='windhaven'||place==='crystal'||MAPS[p.map].spring))
    Windhaven.foreground(ctx,place,StoryCamera.left(),W,performance.now()*.001,exit());
   if(MAPS[p.map].spring&&(typeof Windhaven==='undefined'||Windhaven.canPrompt()))window.LeafSprings?.draw(ctx);
-  if(farmerPresent()){
-   StoryActors.sprite('베론',farmer.x,p.x<farmer.x?-1:1);
-   if(typeof Windhaven!=='undefined')Windhaven.merchantTag(ctx,farmer,StoryCamera.left(),W);
-   else npcName(ctx,'베론 · 농장 상점',farmer.x,GROUND-146);
+  if(place==='village'){
+   const view=StoryCamera.left();
+   for(const resident of villageResidents()){
+    const {npcName:name,role,x}=resident;
+    StoryActors.sprite(name,x,p.x<x?-1:1);
+    if(x>=view-100&&x<=view+W+100)npcName(ctx,name+(role?' · '+role:''),x,GROUND-146);
+   }
   }else if(place==='camp'&&MAPS[p.map].campMerchant&&typeof Windhaven!=='undefined'){
    Windhaven.merchantTag(ctx,MAPS[p.map].campMerchant,StoryCamera.left(),W);
   }
@@ -1213,6 +1219,8 @@ const Story=(()=>{
     if(LeafChapter.open(e))drawTravelPortal(e.x,MAPS[Windhaven.indexOf(e.to)].name,'이동',140);
     else Windhaven.lockedPortal(ctx,e);
    }
+  }else if(place==='village'){
+   // The fixed residents already include the quest speaker.
   }else if(StoryActors.draw()){
    // The moving actor replaces the standing quest sprite for this shot.
   }else if(marker()!=null&&soloLabel()){
@@ -1224,10 +1232,6 @@ const Story=(()=>{
    }
   }else if(marker()!=null){
    let q=current(),x=marker();
-   if(q.id==='heal'){
-    const guest=x+(p.x<x?105:-105);
-    StoryActors.sprite('엘리나',guest,guest>x?-1:1);
-   }
    StoryActors.sprite(q.npc,x,p.x<x?-1:1);
    const view=StoryCamera.left();
    if(x>=view&&x<=view+W&&!StoryDialogue.active()&&!StoryEvents.active()){
@@ -1301,7 +1305,7 @@ const Story=(()=>{
   loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
  return {npcName,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
-  trainingHint,soloLabel,restart,reward,shopAt,monsters:StoryField.monsters,
+  trainingHint,soloLabel,restart,reward,shopAt,villageResidents,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
   replay(){converse(true)},paused:false,lines:false,god:false}

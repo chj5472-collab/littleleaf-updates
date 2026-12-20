@@ -685,13 +685,14 @@ window.LeafGearUI=(()=>{
   }
  };
  const windShop=target=>['windhaven_general','windhaven','windvale'].includes(target);
+ const supplyOnly=target=>target==='mia'||windShop(target);
  const windGear=target=>['windhaven_weapon','windhaven_armor','windhaven_smith'].includes(target);
  function available(){
   if(!started||menuOpen||p.job||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
-  if(!s||!(windGear(s.target)||(s.scene==='village'&&['duncan','veron'].includes(s.target))||(s.scene==='camp'&&s.target==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
-  if(s.target==='veron'&&p.story?.tradeLesson)return s;
+  if(!s||!(windGear(s.target)||(s.scene==='village'&&(s.target==='duncan'||s.target==='mia'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='sunleaf'))||(s.scene==='camp'&&s.target==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
+  if(s.target==='duncan'&&p.story?.tradeLesson)return s;
   // A moved speaker or a collection target keeps priority over the counter.
   const point=Story.target(),npc=Story.marker();
   if((point&&Math.abs(p.x-point[0])<95&&Math.abs(p.y-point[1])<64)||
@@ -717,9 +718,9 @@ window.LeafGearUI=(()=>{
   if(session.lesson&&same(session)){delete p.story.tradeLesson;save();hud()}
  }
  function teachTrade(){
-  if(!p.story?.tradeLesson||available()?.target!=='veron')return false;
+  if(!p.story?.tradeLesson||available()?.target!=='duncan')return false;
   const a=p.story;
-  StoryDialogue.open({id:'veronTrade',npc:'베론',title:'베론의 장비 수업'},'offer',()=>{
+  StoryDialogue.open({id:'veronTrade',npc:'던컨',title:'던컨의 장비 수업'},'offer',()=>{
    if(a===p.story)openShop(true);
   });
   return true;
@@ -727,8 +728,8 @@ window.LeafGearUI=(()=>{
  function openShop(lesson=false){
   const at=available();
   if(!at||store)return false;
-  if(at.target==='veron'&&p.story?.tradeLesson&&lesson!==true)return teachTrade();
-  const host=windShop(at.target)?null:bound(true);
+  if(at.target==='duncan'&&p.story?.tradeLesson&&lesson!==true)return teachTrade();
+  const host=supplyOnly(at.target)?null:bound(true);
   // Never alias Windhaven to another merchant or enable preview trading here.
   const smith=at.target==='windhaven_smith';
   if(windGear(at.target)&&(!host?.open||!(smith?host.forge:window.LeafMarket&&host.price&&host.perform)))return false;
@@ -737,10 +738,10 @@ window.LeafGearUI=(()=>{
    bagTab:'장비'};
   try{
    prompt.hidden=true;if(!window.LeafWindows){Story.paused=true;clearHeldInputs()}
-   label.textContent=at.name+(host||windShop(at.target)?'':' · 외형 시험');
+   label.textContent=at.name+(host||supplyOnly(at.target)?'':' · 외형 시험');
    const visit=store;
    const supplies=window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop;
-   const only=windShop(at.target);
+   const only=supplyOnly(at.target);
    let supplyMode=only,buyback=false;
    const back=btn('재구매',()=>{
     if(visit!==store||!same(visit)||visit.forge)return;
@@ -750,7 +751,8 @@ window.LeafGearUI=(()=>{
     if(visit!==store||visit.forge)return;
     hideTip();body.replaceChildren();
     if(buyback)return window.LeafBuyback.draw(body,()=>store===visit&&same(visit)&&buyback&&
-     !visit.forge&&Story.shopAt()?.target===at.target,redraw,message);
+     !visit.forge&&Story.shopAt()?.target===at.target,redraw,message,
+     at.target==='mia'?r=>r.kind==='supply':at.scene==='village'&&at.target==='duncan'?r=>r.kind!=='supply':undefined);
     if(supplyMode){
      window.LeafSupplyUI.shop(body,visit,()=>store===visit&&same(visit)&&!visit.forge&&supplyMode&&started&&Story.shopAt()?.target===at.target);
     }else if(window.LeafMarket&&host){
@@ -863,6 +865,7 @@ window.LeafGearUI=(()=>{
   // The first field frame baselines existing items before the next pickup.
   trackBag();
   const s=store?null:available();
+  if(MAPS[p.map]?.storyId==='village'){prompt.hidden=true;return}
   if(prompt.hidden===!!s)prompt.hidden=!s;
   if(!s)return;
   const title=(keyName(bindings.talk)||'대화')+'　'+s.name+(s.target==='windhaven_smith'?' · 장비 강화 / 옵션':'');

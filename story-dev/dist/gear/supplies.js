@@ -126,7 +126,7 @@ window.LeafSupplyUI=(()=>{
   const v=api.snapshot();
   for(const b of quickButtons){
    const i=byControl.get(controlOnKey(b.dataset.code));
-   if(!i||v.slot===null){
+   if(!i||i.id===mixed||v.slot===null){
     if(b.dataset.supply){delete b.dataset.supply;b.querySelector('.lsu-badge')?.remove()}
     continue;
    }

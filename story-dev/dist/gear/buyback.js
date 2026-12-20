@@ -53,15 +53,15 @@ window.LeafBuyback=(()=>{
   window.LeafWindows?.refresh();
   return '재구매 완료 · '+title(r);
  }
- function draw(root,current,repaint,message=''){
-  const a=p,slot=activeCharacterSlot;
+ function draw(root,current,repaint,message='',filter=()=>true){
+  const a=p,slot=activeCharacterSlot,receipts=history(a).filter(filter);
   const box=document.createElement('section');box.className='leaf-buyback';
   const head=document.createElement('strong'),status=document.createElement('p');
   head.textContent='재구매 · 최근 '+limit+'건　　보유 '+a.coins.toLocaleString()+' 코인';
   status.setAttribute('role','status');
-  status.textContent=message||(history(a).length?'판매 당시 수량과 가격으로 돌려받습니다.':'판매한 물건이 없어요.');
+  status.textContent=message||(receipts.length?'판매 당시 수량과 가격으로 돌려받습니다.':'판매한 물건이 없어요.');
   box.append(head,status);
-  for(const r of history(a)){
+  for(const r of receipts){
    const b=document.createElement('button'),cost=document.createElement('b');
    b.type='button';b.textContent=title(r)+' × '+r.qty;
    cost.textContent=r.cost.toLocaleString()+' 코인';b.append(cost);

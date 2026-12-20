@@ -45,7 +45,7 @@ window.LeafConsumables=(()=>{
  function shop(){
   if(window.LeafRoads?.atSmith?.())return 'road';
   const target=Story.shopAt()?.target,town=townAt(MAPS[p.map]);
-  if(town==='sunleaf'&&target==='veron'||town==='windhaven'&&['windhaven_general','windhaven','windvale'].includes(target))return town;
+  if(town==='sunleaf'&&target==='mia'||town==='windhaven'&&['windhaven_general','windhaven','windvale'].includes(target))return town;
   if(target==='camp'&&MAPS[p.map]?.storyId==='camp')return 'camp';
   return null;
  }
