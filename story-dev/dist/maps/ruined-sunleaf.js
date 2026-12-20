@@ -80,7 +80,19 @@ const RuinedSunleaf=(()=>{
    plate=document.createElement('canvas');plate.width=3075;plate.height=720;
    const base=plate.getContext('2d');
    base.imageSmoothingEnabled=true;base.imageSmoothingQuality='high';
-   base.drawImage(textures[0],0,0,3075,815);
+   // Correct the painted offsets at roof peaks, doorsteps and eaves once.
+   // Each pair is [world pixel, source offset in scaled pixels]. Adjacent
+   // spans share their endpoints. The walkable lane and camera stay fixed.
+   const xs=[[0,0],[76,-1],[285,-1],[400,-2],[487,-6],[740,-4],[898,-3],[960,-2],[1077,0],[1145,-4],[1230,-1],[1350,-1],[1440,0],[1518,4],[1578,0],[1690,3],[1810,3],[2237,0],[2440,1],[2558,1],[2610,2],[2750,2],[2830,-1],[2880,0],[3075,0]];
+   const ys=[[0,0],[162,2],[318,2],[430,1],[490,1],[536,2],[557,2],[574,0],[720,0]];
+   const image=textures[0],sx=(image.naturalWidth||2172)/3075,sy=(image.naturalHeight||724)/815;
+   for(let i=1;i<xs.length;i++){
+    const [x,dx]=xs[i-1],[right,dr]=xs[i],w=right-x;
+    for(let j=1;j<ys.length;j++){
+     const [y,dy]=ys[j-1],[bottom,db]=ys[j],h=bottom-y;
+     base.drawImage(image,(x+dx)*sx,(y+dy)*sy,(w+dr-dx)*sx,(h+db-dy)*sy,x,y,w,h);
+    }
+   }
   }
   g.drawImage(plate,view,0,width,720,0,0,width,720);
   g.translate(-view,0);

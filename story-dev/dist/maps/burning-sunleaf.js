@@ -34,8 +34,8 @@ const BurningSunleaf=(()=>{
   [838,463,68],[1088,464,78],[1483,462,92],[1579,259,72],[2560,246,68],[2721,449,74]];
  const debris=[[2,1235,176,74],[182,1235,160,80],[346,1235,184,42],[534,1235,104,59]];
  const drops=[
-  {kind:0,x:1109,y:289,size:121,angle:.52,drift:96,delay:.45},
-  {kind:1,x:1740,y:297,size:129,angle:.48,drift:-68,delay:.075}
+  {kind:1,x:1109,y:289,size:121,angle:.52,drift:96,delay:.45},
+  {kind:0,x:1740,y:297,size:129,angle:.48,drift:-68,delay:.075}
  ];
  function stopImpact(){
   if(crash){crash.stop();crash=null}
@@ -172,7 +172,19 @@ const BurningSunleaf=(()=>{
    plate=document.createElement('canvas');plate.width=3075;plate.height=720;
    const base=plate.getContext('2d');
    base.imageSmoothingEnabled=true;base.imageSmoothingQuality='high';
-   base.drawImage(textures[0],0,0,3075,815);
+   // Correct the painted offsets at roof peaks, doorsteps and eaves once.
+   // Each pair is [world pixel, source offset in scaled pixels]. Adjacent
+   // spans share their endpoints. The walkable lane and camera stay fixed.
+   const xs=[[0,0],[46,-1],[1485,-1],[2010,0],[3075,0]];
+   const ys=[[0,1],[155,1],[262,0],[409,0],[470,-1],[540,-1],[574,0],[720,0]];
+   const image=textures[0],sx=(image.naturalWidth||2172)/3075,sy=(image.naturalHeight||724)/815;
+   for(let i=1;i<xs.length;i++){
+    const [x,dx]=xs[i-1],[right,dr]=xs[i],w=right-x;
+    for(let j=1;j<ys.length;j++){
+     const [y,dy]=ys[j-1],[bottom,db]=ys[j],h=bottom-y;
+     base.drawImage(image,(x+dx)*sx,(y+dy)*sy,(w+dr-dx)*sx,(h+db-dy)*sy,x,y,w,h);
+    }
+   }
   }
   g.drawImage(plate,view,0,width,720,0,0,width,720);
   g.translate(-view,0);
