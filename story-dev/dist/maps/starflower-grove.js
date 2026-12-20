@@ -124,7 +124,7 @@ const StarflowerGrove=(()=>{
  }
  function patch(g,i,t,cut,lit){
   const [x,y]=Story.flowerPath[i],swing=sin(t*1.8+i)*2.4+sin(t*3+i*.7);
-  g.save();g.translate(x,y-4);
+  g.save();g.translate(x,y===ground?y-4:y+1);
   g.fillStyle='#63441b70';g.beginPath();g.ellipse(0,0,31,4,0,0,PI*2);g.fill();
   const h=52+(i%3)*5;
   if(!cut){

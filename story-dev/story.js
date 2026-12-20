@@ -122,11 +122,14 @@ const Story=(()=>{
  };
  const ledges=rows=>rows.map(([x,y,w])=>({x,y,w}));
  function terrainFor(id,width){
-  // One ascent over the brook, then back above the weaving spot.
+  // Three connected climbs. Leave the portal and weaving spot clear.
   if(id==='flowers')return ledges([
-   [480,474,310],[850,374,310],[1220,274,310],[1590,174,320],
-   [1250,74,280],[890,-26,300],
-   [1550,474,300],[1900,374,250],[1820,274,250]
+   [480,474,310],[1180,474,270],[1550,474,300],
+   [170,374,250],[850,374,310],[1900,374,250],
+   [470,274,310],[1220,274,310],[1800,274,260],
+   [130,174,280],[830,174,320],[1590,174,310],
+   [460,74,300],[1250,74,280],[1960,74,240],
+   [160,-26,245],[890,-26,300],[1590,-26,310]
   ]);
   if(id==='hill')return ledges([[631,457,285],[965,363,270]]);
   if(!['wind','training','mushroom','crystal'].includes(id))return [];

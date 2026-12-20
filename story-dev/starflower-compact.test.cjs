@@ -10,7 +10,7 @@ function setup(){
 }
 test('compact grove supports all flowers with ordinary jumps',()=>{
  const {map,s}=setup(),b=map.platforms;
- assert.deepEqual([map.width,map.height,map.cameraTop,b.length],[2250,1080,-360,9]);
+ assert.deepEqual([map.width,map.height,map.cameraTop,b.length],[2250,1080,-360,18]);
  assert.equal(s.flowerPath.length,5);
  for(const [x,y] of s.flowerPath)assert.ok(y===574||b.some(a=>a.y===y&&a.x<x&&x<a.x+a.w));
  for(const a of b)assert.ok(a.x>=0&&a.x+a.w<=map.width&&a.y>map.cameraTop+200);
