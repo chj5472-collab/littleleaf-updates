@@ -38,8 +38,38 @@ test('silent, suspended, background and unavailable audio never block harvesting
   s.talk();assert.equal(c.p.story.count,1);assert.equal(plays.length,0);
  }
 });
-test('other gather objectives remain silent',()=>{
- const {s,c,plays}=farm();
- c.p.story.id='fruit';c.MAPS[0].storyId=s.current().place;c.p.x=758;c.p.y=457;
+test('fruit plays once at the branch and the five stars follow collection order, not position',()=>{
+ const {s,c,plays,buffers,out}=farm();
+ c.msg=()=>{};
+ c.p.story.id='fruit';c.MAPS[0].storyId=s.current().place;
+ c.p.x=758;c.p.y=574;s.talk();assert.equal(plays.length,0);
+ c.p.y=457;s.talk();s.talk();assert.equal(plays.length,1);assert.equal(c.p.story.count,1);
+ c.p.story={id:'flower',status:'active',count:0};c.MAPS[0].storyId=s.current().place;
+ for(const i of [4,2,0,1,3]){
+  [c.p.x,c.p.y]=s.flowerPath[i];c.p.vy=3;s.talk();
+  assert.equal(plays.length,1+c.p.story.count);c.p.vy=0;
+  s.talk();assert.equal(c.p.story.flowers.at(-1),i);
+  c.p.story=JSON.parse(JSON.stringify(c.p.story));
+ }
+ assert.equal(c.p.story.count,5);assert.equal(plays.length,6);assert.equal(buffers.length,2);
+ assert.ok(plays.every(x=>x.bus===out));assert.equal(plays[0].buffer,buffers[0]);
+ for(let i=1;i<=5;i++){
+  assert.equal(plays[i].buffer,buffers[1]);
+  if(i>1)assert.ok(plays[i].playbackRate.value>plays[i-1].playbackRate.value);
+ }
+ for(const {data} of buffers){
+  const peak=Math.max(...data.map(Math.abs));
+  assert.ok(peak>.07&&peak<.85);assert.equal(Math.abs(data[0])+Math.abs(data.at(-1)),0);
+ }
+});
+test('harvest sound respects mute and missing audio on both new quests',()=>{
+ for(const id of ['fruit','flower'])for(const muted of [true,false]){
+  const {s,c,plays,out}=farm();c.p.story.id=id;c.MAPS[0].storyId=s.current().place;
+  if(muted)out.gain.value=0;else delete c.leafSound;
+  [c.p.x,c.p.y]=s.target();s.talk();assert.equal(c.p.story.count,1);assert.equal(plays.length,0);
+ }
+});
+test('unrelated interaction objectives remain silent',()=>{
+ const {s,c,plays}=farm();c.p.story.id='ash';c.MAPS[0].storyId=s.current().place;
  s.talk();assert.equal(c.p.story.count,1);assert.equal(plays.length,0);
 });

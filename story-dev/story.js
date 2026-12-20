@@ -443,6 +443,7 @@ const Story=(()=>{
   if(q.id==='farm'||q.id==='stone')get().fiveTargets=true;
   if(q.id==='test')get().levelGoal=true;
   if(q.id==='farm')get().hoeIssued=true;
+  if(q.id==='fruit'||q.id==='flower')harvestSound(q.id,0);
   if(q.id==='grass')window.LeafHotbar?.learn('basic');
   if(q.id==='heal')window.LeafHotbar?.learn('potion');
   if(q.id==='knife'){
@@ -558,7 +559,7 @@ const Story=(()=>{
    return;
   }
   if(!lesson()||get().id!==id)return;
-  if(id==='farm'){get().hoe=true;save();hud();carrotSound(0)}
+  if(id==='farm'){get().hoe=true;save();hud();harvestSound('farm',0)}
   else if(id==='stat')progress()
   else if(id==='gear'){
    const a=get();
@@ -590,9 +591,42 @@ const Story=(()=>{
   if(q.id==='ash')return [[690,GROUND]];
   return [];
  }
- // One short mono sample per audio context. The hoe equips silently.
- const carrotSound=(()=>{
-  let context,buffer;
+ // Warm each mono sample silently on first use, then reuse it for that context.
+ const harvestSound=(()=>{
+  let context;
+  const buffers=new Map();
+  const rates={farm:[1,.96,1.04,.985,1.09],fruit:[1],flower:[1,1.122462,1.259921,1.498307,1.681793]};
+  function pick(ac,fruit){
+   const {sin,exp,PI,imul,min}=Math,tau=2*PI,rate=24000;
+   const b=ac.createBuffer(1,fruit?7680:17280,rate),data=b.getChannelData(0);
+   let seed=fruit?721:487,low=0,mid=0;
+   for(let i=0;i<data.length;i++){
+    const t=i/rate;
+    seed=(imul(seed,1664525)+1013904223)>>>0;
+    const noise=seed/2147483648-1;
+    low+=.14*(noise-low);mid+=.69*(noise-mid);
+    const rustle=(mid-low)*sin(PI*min(1,t/(fruit ? .16 : .22)))**2;
+    let v;
+    if(fruit){
+     // Two tiny stem cracks followed by the rounded pluck of the berry.
+     v=.071*rustle+.14*noise*exp(-155*t);
+     const u=t-.026;
+     if(u>0){
+      const a=1-exp(-1200*u);
+      v+=a*(.16*noise*exp(-228*u)+.235*exp(-30*u)*sin(tau*(332*u+5*(1-exp(-90*u)))));
+      v+=a*.113*exp(-19*u)*sin(tau*493.88*u);
+     }
+    }else{
+     // Petal swish and three staggered bell partials. The five flowers form a pentatonic phrase.
+     v=.067*rustle*(1+.32*sin(tau*21*t));
+     const u=t-.036,w=t-.128;
+     if(u>0)v+=(1-exp(-175*u))*(.116*sin(tau*783.99*u)*exp(-6.8*u)+.043*sin(tau*1582*u)*exp(-14*u));
+     if(w>0)v+=.071*(1-exp(-118*w))*sin(tau*1174.66*w)*exp(-9*w);
+    }
+    data[i]=v*min(1,i/12,(data.length-1-i)/540);
+   }
+   return b;
+  }
   function build(ac){
    const {sin,cos,exp,min,imul}=Math;
    const rate=24000,b=ac.createBuffer(1,rate*.38,rate),data=b.getChannelData(0);
@@ -619,16 +653,17 @@ const Story=(()=>{
    }
    return b;
   }
-  return function harvest(count){
+  return function harvest(id,count){
    try{
     const bus=typeof leafSound!=='undefined'&&leafSound.storyBus?.();
     if(!bus?.ac||!bus.out)return;
     const ac=bus.ac;
-    if(ac!==context){buffer=build(ac);context=ac}
+    if(ac!==context){buffers.clear();context=ac}
+    if(!buffers.has(id))buffers.set(id,id==='farm'?build(ac):pick(ac,id==='fruit'));
     if(!count||ac.state!=='running'||globalThis.document?.hidden||bus.out.gain?.value===0)return;
     const source=ac.createBufferSource();
-    source.buffer=buffer;
-    source.playbackRate.value=[1,.96,1.04,.985,1.09][count-1]??1;
+    source.buffer=buffers.get(id);
+    source.playbackRate.value=rates[id][count-1]??1;
     source.connect(bus.out);source.onended=()=>source.disconnect();source.start();
    }catch{ /* Audio availability must never block quest progress. */ }
   };
@@ -637,7 +672,7 @@ const Story=(()=>{
   if(!match()||get().status!=='active'||get().count>=current().total)return;
   const a=get();
   a.count++;if(xp)gainXP(xp);else save();hud();
-  if(a.id==='farm'&&a.hoe)carrotSound(a.count);
+  if((a.id==='farm'&&a.hoe)||a.id==='fruit'||a.id==='flower')harvestSound(a.id,a.count);
  }
  function lootName(item){
   const first=window.LeafFirstJob?.get(item.itemId);
