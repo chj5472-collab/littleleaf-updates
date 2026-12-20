@@ -176,12 +176,19 @@ const Story=(()=>{
   Object.freeze({npcName:'미아',x:2573,target:'mia',role:'물약 상점',name:'미아의 물약 상점'}),
   Object.freeze({npcName:'엘리나',x:320})
  ]);
+ const sunleafDuringFarm=Object.freeze(sunleafResidents.filter(r=>r.npcName!=='베론'));
+ const farmEndStage=stages.findIndex(q=>q.id==='grass');
+ function veronInVillage(){
+  const stage=stages.indexOf(current());
+  return stage<0?!!get()?.history?.grass:stage>farmEndStage;
+ }
  const sunleafAfterTreatment=Object.freeze(sunleafResidents.filter(r=>r.npcName!=='엘리나'));
  const treatmentStage=stages.findIndex(q=>q.id==='heal');
  function villageResidents(){
   if(locations()!=='village')return [];
   // Use the active stage rather than the reward receipt: F8 can revisit treatment
   // after a prior completion, and reloading a later stage must not resurrect Elina.
+  if(!veronInVillage())return sunleafDuringFarm;
   const afterTreatment=stages.indexOf(current())>treatmentStage;
   return afterTreatment?sunleafAfterTreatment:sunleafResidents;
  }
@@ -1280,7 +1287,7 @@ const Story=(()=>{
     else Windhaven.lockedPortal(ctx,e);
    }
   }else if(place==='village'){
-   // Elina alone leaves her fixed spot. Before the animation starts (e.g.
+   // Elina walks away from her fixed spot. Before the animation starts (e.g.
    // after a save reload or while landing), keep her at that same position.
    if(get()?.actorCue==='elinaExit'&&!StoryActors.draw()){
     const x=sunleafResidents.find(r=>r.npcName==='엘리나').x;
@@ -1379,7 +1386,7 @@ const Story=(()=>{
   loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
  return {npcName,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
-  trainingHint,soloLabel,restart,reward,shopAt,villageResidents,monsters:StoryField.monsters,
+  trainingHint,soloLabel,restart,reward,shopAt,villageResidents,veronInVillage,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},
   replay(){converse(true)},paused:false,lines:false,god:false}

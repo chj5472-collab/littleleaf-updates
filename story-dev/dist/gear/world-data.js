@@ -75,7 +75,9 @@ const LeafAtlasData=(()=>{
    if(id==='windhaven')for(const n of map.npcs||[])npcs.add(n.npcName);
    if(id==='camp'&&map.campMerchant)npcs.add(map.campMerchant.npcName);
    for(const q of local)if(events.has(q.id)&&q.npc!=='모험가')npcs.add(q.npc);
-   if(id==='village'&&events.has('heal')){npcs.add('엘리나');if(p.story?.history?.heal)npcs.add('베론')}
+   if(id==='village'&&events.has('heal'))npcs.add('엘리나');
+   if(id==='village'&&Story.veronInVillage())npcs.add('베론');
+   if(id==='farm'&&Story.veronInVillage())npcs.delete('베론');
    // Peaceful maps have a debug 'mob' too. Ask the field for the real species.
    const type=StoryField.monsterId(map,id==='cave','story');
    if(type){

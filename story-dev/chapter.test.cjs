@@ -29,6 +29,38 @@ test('preserve an older active route and completed payouts',()=>{
  c.p.story.history.rage={coins:10};s.restore();
  assert.equal(L.on(),false);assert.equal(c.p.story.count,12);assert.equal(c.p.coins,0);
 });
+test('Veron stays on the farm through the grass report, then returns to the village and its atlas',()=>{
+ const {s,c}=world(),{p}=c;
+ const atlas=vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/world-data.js','utf8')+';LeafAtlasData',c);
+ const village=()=>{
+  p.map=s.ids.village;p.story.place='village';
+  return s.villageResidents().filter(r=>r.npcName==='베론');
+ };
+ const listed=id=>atlas.pages().flatMap(page=>page.nodes).find(node=>node.id===id)?.npcs.includes('베론');
+ p.story={id:'meal',status:'ready',count:0,history:{},items:[]};
+ assert.equal(village().length,0);assert.equal(listed('village'),false);
+ s.converse();assert.equal(p.story.id,'farm');
+ for(const id of ['farm','grass']){
+  assert.equal(village().length,0);
+  p.map=s.ids.farm;p.story.place='farm';
+  assert.equal(s.current().npc,'베론');assert.ok(Number.isFinite(s.marker()));
+  assert.equal(listed('farm'),true);
+  p.story.status='active';p.story.count=s.current().total;
+  assert.equal(village().length,0);
+  p.story=JSON.parse(JSON.stringify(p.story));s.restore();
+  assert.equal(listed('village'),false);
+  p.map=s.ids.farm;p.story.place='farm';s.converse();
+ }
+ assert.equal(p.story.id,'fruit');assert.equal(s.marker(),null);
+ assert.equal(listed('farm'),false);
+ assert.equal(village().length,1);assert.equal(listed('village'),true);
+ p.story=JSON.parse(JSON.stringify(p.story));s.restore();
+ assert.equal(village().length,1);
+ p.story.id='miaMana';assert.equal(village().length,1);
+ assert.ok(!s.villageResidents().some(r=>r.npcName==='엘리나'));
+ p.story.id='grass';assert.equal(village().length,0);
+ assert.equal(listed('village'),false);
+});
 function playOpening(s,c){
  const p=c.p;
  Object.assign(p,{level:1,xp:0,story:null,coins:0,potions:0,skills:{rock:0}});
