@@ -1194,8 +1194,72 @@ const Story=(()=>{
   $('questProgress').max=stages.length;
   $('questProgress').value=finished()?stages.length:stages.indexOf(q)+Number(get().status==='training')
  }
+ // Stage "ready" is an offer, whereas journal "ready" is a completed objective.
+ function npcQuestState(x){
+  if(x==null||x!==marker()||soloLabel())return null;
+  if(chapter()){
+   const status=LeafChapter.current()?.status;
+   return status==='available'?'offer':status==='ready'?'report':status==='active'?'active':null;
+  }
+  const a=get(),q=current();
+  if(!q||q.npc==='모험가')return null;
+  if(a.status==='ready')return 'offer';
+  if(a.status==='active')return a.count>=q.total?'report':'active';
+  return null;
+ }
+ // Build the three outlined glyphs once. Their position follows the nameplate, not the player.
+ const questBadges=new Map();
+ const stillBadges=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+ function questBadge(state){
+  if(questBadges.has(state))return questBadges.get(state);
+  const tile=document.createElement('canvas');tile.width=tile.height=112;
+  const g=tile.getContext('2d');
+  g.scale(2,2);g.translate(28,28);g.lineJoin='round';
+  const active=state==='active',done=state==='report';
+  const paint=g.createLinearGradient(0,active?-5:-17,0,active?6:18);
+  paint.addColorStop(0,'#ffffee');
+  paint.addColorStop(.24,done?'#c7ff8a':active?'#edfbff':'#fff570');
+  paint.addColorStop(.64,done?'#49ed86':active?'#a9d9ff':'#ffce16');
+  paint.addColorStop(1,done?'#0a9c59':active?'#6493cd':'#ff8908');
+  g.beginPath();
+  if(active){
+   for(const x of [-13,0,13]){g.moveTo(x+4.5,0);g.arc(x,0,4.5,0,2*Math.PI)}
+  }else if(done){
+   g.moveTo(-17,0);for(const [x,y] of [[-11,-6],[-4,1],[11,-15],[17,-9],[-4,14]])g.lineTo(x,y);
+   g.closePath();
+  }else{
+   g.moveTo(-6,-17);g.lineTo(6,-17);g.lineTo(4,5);g.lineTo(-4,5);g.closePath();
+   g.moveTo(4,14);g.arc(0,14,4,0,2*Math.PI);
+  }
+  g.shadowColor=done?'#5cff90':active?'#84dfff':'#ffbe16';g.shadowBlur=12;
+  g.strokeStyle='#351608';g.lineWidth=6;g.stroke();g.shadowBlur=0;
+  g.strokeStyle='#ffb632';g.lineWidth=2;g.stroke();
+  g.fillStyle=paint;g.fill();
+  g.fillStyle='#fffde2';
+  if(active){for(const x of [-13,0,13])g.fillRect(x-2,-3,3,2)}
+  else if(done)g.fillRect(9,-11,3,2);
+  else{g.fillRect(-4,-15,2,7);g.fillRect(-2,11,3,2)}
+  questBadges.set(state,tile);
+  return tile;
+ }
+ function npcQuestMark(g,x,y,state){
+  if(!state||StoryDialogue.active()||StoryEvents.active()||window.leafLoading)return;
+  const t=stillBadges?.matches?0:performance.now()*.003;
+  g.save();g.translate(Math.round(x),Math.round(y-39+2*Math.sin(t)));
+  g.drawImage(questBadge(state),-28,-28,56,56);
+  for(const side of [-1,1]){
+   const size=(state==='active'?3:5)+side*Math.sin(1.7*t);
+   g.save();g.translate(side*(state==='offer'?17:20),side*10);
+   g.fillStyle='#ffea83';g.beginPath();
+   g.moveTo(0,-size*1.45);g.lineTo(size*.31,-1);g.lineTo(size,0);g.lineTo(1,1);
+   g.lineTo(0,size*1.45);g.lineTo(-1,1);g.lineTo(-size,0);g.lineTo(-1,-1);g.closePath();g.fill();
+   g.fillStyle='#fff';g.fillRect(-1,-2,2,4);g.restore();
+  }
+  g.restore();
+ }
  // NPC identity is permanent plain text. Proximity must not create a panel or change the label.
- function npcName(g,label,x,y,color='#fff3c8'){
+ function npcName(g,label,x,y,color='#fff3c8',quest=null){
+  if(quest)npcQuestMark(g,x,y,quest);
   g.save();g.font='600 16px system-ui';g.textAlign='center';g.textBaseline='middle';
   g.lineWidth=3;g.lineJoin='round';g.strokeStyle='#182522';g.strokeText?.(label,x,y);
   g.fillStyle=color;g.fillText(label,x,y);g.restore();
@@ -1270,7 +1334,7 @@ const Story=(()=>{
    for(const resident of villageResidents()){
     const {npcName:name,role,x}=resident;
     StoryActors.sprite(name,x,p.x<x?-1:1);
-    if(x>=view-100&&x<=view+W+100)npcName(ctx,name+(role?' · '+role:''),x,GROUND-146);
+    if(x>=view-100&&x<=view+W+100)npcName(ctx,name+(role?' · '+role:''),x,GROUND-146,undefined,npcQuestState(x));
    }
   }else if(place==='camp'&&MAPS[p.map].campMerchant&&typeof Windhaven!=='undefined'){
    Windhaven.merchantTag(ctx,MAPS[p.map].campMerchant,StoryCamera.left(),W);
@@ -1279,7 +1343,7 @@ const Story=(()=>{
    if(!StoryActors.draw()&&marker()!=null){
     const x=marker();
     StoryActors.sprite('레온',x,p.x<x?-1:1);
-    npcName(ctx,'레온',x,GROUND-148);
+    npcName(ctx,'레온',x,GROUND-148,undefined,npcQuestState(x));
    }
    if(place!=='windhaven')for(const e of Windhaven.linksFrom(place)){
     if(e.x<cam-100||e.x>cam+W+100||place==='crystal'&&e.to==='cave'&&exit()!==ids.cave)continue;
@@ -1313,7 +1377,7 @@ const Story=(()=>{
    const label=q.npc+(q.npc==='던컨'&&shop?.target==='duncan'?' · 장비 상점':'');
    const width=Math.max(36,16+label.length*16);
    if(place==='cave')npcLabel={left:x-width/2,right:x+width/2,top:GROUND-158,bottom:GROUND-134};
-   npcName(ctx,label,x,GROUND-146);ctx.restore()}
+   npcName(ctx,label,x,GROUND-146,undefined,npcQuestState(x));ctx.restore()}
   }
   let pt=target();
   if(pt&&groveArt){
@@ -1385,7 +1449,7 @@ const Story=(()=>{
   }
   loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {npcName,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {npcName,npcQuestState,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,villageResidents,veronInVillage,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

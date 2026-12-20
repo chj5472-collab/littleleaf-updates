@@ -61,6 +61,42 @@ test('Veron stays on the farm through the grass report, then returns to the vill
  p.story.id='grass';assert.equal(village().length,0);
  assert.equal(listed('village'),false);
 });
+test('quest badges follow the current NPC and switch from carrots to the next offer at the same spot',()=>{
+ const {s,c}=world(),p=c.p;
+ p.map=s.ids.farm;
+ p.story={id:'farm',place:'farm',status:'active',items:[],history:{},count:4,hoe:true};
+ const x=s.marker();
+ assert.equal(s.npcQuestState(x),'active');
+ p.story.count=5;
+ assert.equal(s.npcQuestState(x),'report');
+ s.converse();
+ assert.equal(p.story.id,'grass');assert.equal(s.npcQuestState(x),'offer');
+ p.story.status='active';assert.equal(s.npcQuestState(x),'active');
+ p.story.count=5;assert.equal(s.npcQuestState(x),'report');
+ s.converse();assert.equal(s.npcQuestState(x),null);
+ for(const q of s.stages){
+  p.story={id:q.id,place:q.place,status:'ready',count:0,items:[],history:{}};
+  p.map=s.ids[q.place];
+  if(q.npc==='모험가'){assert.equal(s.npcQuestState(s.marker()),null);continue}
+  assert.equal(s.npcQuestState(s.marker()),'offer',q.id);
+  for(const n of s.villageResidents())if(n.npcName!==q.npc)assert.equal(s.npcQuestState(n.x),null,n.npcName);
+  if(q.total){
+   p.story.status='active';
+   assert.equal(s.npcQuestState(s.marker()),q.id==='flower'?null:'active',q.id);
+   p.story.count=q.total;
+   assert.equal(s.npcQuestState(s.marker()),q.id==='flower'?null:'report',q.id);
+  }
+ }
+});
+test('Leon uses journal status for his quest badge',()=>{
+ const {s,c,L}=world();
+ c.p.map=s.ids.wind;c.p.story={id:'patrol',chapter:1,place:'wind',history:{},journal:{windhaven:{index:2}}};
+ for(const [status,mark] of [['available','offer'],['active','active'],['ready','report']]){
+  L.current=()=>({status});
+  assert.equal(s.npcQuestState(s.marker()),mark);
+ }
+ c.p.story.actorCue='leonExit';assert.equal(s.npcQuestState(480),null);
+});
 function playOpening(s,c){
  const p=c.p;
  Object.assign(p,{level:1,xp:0,story:null,coins:0,potions:0,skills:{rock:0}});

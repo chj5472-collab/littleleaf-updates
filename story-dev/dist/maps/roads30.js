@@ -1907,7 +1907,7 @@ window.LeafRoads=(()=>{
      const hats=[['....4....','...434...','..33333..','111111111'],['..22222..','.2333332.','233444332'],['...2.2...','..44344..','.4333334.'],['...1111..','..133331.','.13332221'],['...444...','..32223..','..33333..']];
      pixels(g,hats[Math.abs(id)%5],actorX(),y-90,8,clothes);
      }
-     Story.npcName?.(g,name,actorX(),438);
+     Story.npcName?.(g,name,actorX(),438,undefined,'offer');
      }
     }else if(q.kind==='inspect'){
      for(let n=1;n<=q.total;n++){
