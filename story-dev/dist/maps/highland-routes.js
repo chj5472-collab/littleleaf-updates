@@ -4,7 +4,7 @@
 const HighlandRoutes=(()=>{
  const sizes=Object.freeze({
   home:[1280,720],homeYard:[2172,720],village:[3075,720],
-  farm:[1810,720],hill:[1760,720],flowers:[4500,2160],
+  farm:[1810,720],hill:[1760,720],flowers:[2250,1080],
   fire:[2050,720],ruins:[2050,720],wind:[4500,2160],
   training:[3000,1440],mushroom:[6000,2880],camp:[1800,720],
   trial:[1650,720],crystal:[4500,2160],cave:[2000,1080]
@@ -56,11 +56,6 @@ const HighlandRoutes=(()=>{
   }
   // Leave the original camera tracks, shop prompts and dialogue staging clear.
   switch(id){
-   case 'flowers':
-    path(660,-546,'10121',88);
-    path(1940,574,'012321012343210',104);
-    path(3222,574,'210123210121012',104);
-    add(1750,175,197);add(1680,-239,219);break;
    case 'training':
     path(644,164,'0101',105);path(1820,574,'21012101',104);
     add(1560,-125,230);break;

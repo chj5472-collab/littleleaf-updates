@@ -105,7 +105,7 @@ const Story=(()=>{
   const level=hereOnQuest&&m.source==='story'&&chapter()?(LeafChapter.current()?.level??q.lv):q.lv;
   Object.assign(m,{level,hp,maxHP:hp,touch,xp:0});
  }
- const flowerPath=(typeof StarflowerGrove!=='undefined'&&StarflowerGrove.flowerPath)||[[1580,574],[398,482],[1605,280],[462,-136],[1470,-546]];
+ const flowerPath=(typeof StarflowerGrove!=='undefined'&&StarflowerGrove.flowerPath)||[[390,574],[650,474],[1375,274],[1750,174],[1040,-26]];
  // Old saves stored the first N flowers. New saves keep their pickup order.
  function blooms(a){
   return a.flowers??Array.from({length:a.count},(_,i)=>i)
@@ -122,14 +122,11 @@ const Story=(()=>{
  };
  const ledges=rows=>rows.map(([x,y,w])=>({x,y,w}));
  function terrainFor(id,width){
-  // Cross the brook in alternating directions. All gaps are within a walking jump.
+  // One ascent over the brook, then back above the weaving spot.
   if(id==='flowers')return ledges([
-   [1270,472,352],[938,492,241],[565,468,290],[240,482,260],
-   [350,375,332],[767,392,189],[1040,379,296],
-   [1384,280,353],[984,262,314],[699,252,205],[413,172,320],
-   [784,72,222],[1070,-31,270],[1398,-134,276],
-   [722,-128,278],[300,-136,350],[472,-239,248],
-   [770,-339,260],[1092,-443,277],[1320,-546,305]
+   [480,474,310],[850,374,310],[1220,274,310],[1590,174,320],
+   [1250,74,280],[890,-26,300],
+   [1550,474,300],[1900,374,250],[1820,274,250]
   ]);
   if(id==='hill')return ledges([[631,457,285],[965,363,270]]);
   if(!['wind','training','mushroom','crystal'].includes(id))return [];

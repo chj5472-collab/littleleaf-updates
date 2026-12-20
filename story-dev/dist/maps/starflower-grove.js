@@ -281,8 +281,6 @@ const StarflowerGrove=(()=>{
    tone.connect(v);v.connect(out);tone.start(now);tone.stop(now+.78);
   }
  }
- const flowerPath=Object.freeze(typeof HighlandRoutes==='undefined'?
-  [[1580,574],[398,482],[1605,280],[462,-136],[1470,-546]]:
-  [[1580,574],[398,482],[3360,262],[462,-136],[2085,-986]]);
- return Object.freeze({images,picked,draw,mark,shadow,sign,ambience,enter,flowerPath,cameraTop:-920});
+ const flowerPath=Object.freeze([[390,574],[650,474],[1375,274],[1750,174],[1040,-26]]);
+ return Object.freeze({images,picked,draw,mark,shadow,sign,ambience,enter,flowerPath,cameraTop:-360});
 })();
