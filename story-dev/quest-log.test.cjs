@@ -189,13 +189,22 @@ test('shopAt uses map ranges, nearest overlapping counter and stable ties',()=>{
  assert.equal(c.s.shopAt(400,595),null);
 });
 
-test('Duncan offers the sale after the equipped dagger and resumes after a partial sale',()=>{
+test('Duncan resumes at the hat purchase after selling one pair, then requires equipping it',()=>{
  const c=setup('knife'),{p,s,row,reload}=c;
  s.accept(true);assert(s.wearKnife(p.story.knifeUid));s.complete();
  assert.equal(p.story.id,'veronTrade');assert.equal(p.story.status,'ready');
  assert.equal(row('veronTrade').title,'장비 구매 및 판매');
- s.accept(true);assert.equal(p.story.saleIds.length,2);
- p.story.saleIds.shift();p.story.count=1;reload();s.complete();
- assert.equal(c.p.story.id,'veronTrade');assert.equal(c.p.story.count,1);assert.equal(c.p.story.saleIds.length,1);
- c.p.story.count=2;s.complete();assert.equal(c.p.story.id,'flower');
+ s.accept(true);assert.equal(p.story.saleIds.length,1);
+ const [uid]=p.story.saleIds;
+ assert(p.gear.inventory.some(r=>r.uid===uid&&r.itemId==='farm_pants'));
+ p.gear.inventory=p.gear.inventory.filter(r=>r.uid!==uid);
+ p.story.saleIds=[];p.story.count=1;reload();s.complete();
+ assert.equal(c.p.story.id,'veronTrade');assert.equal(c.p.story.count,1);
+ assert.equal(c.p.story.saleIds.length,0);
+ assert(!c.p.gear.inventory.some(r=>r.itemId==='farm_pants'));
+ const steps=()=>Array.from(row('veronTrade').objectives,o=>o.count);
+ assert.deepEqual(steps(),[1,0,0]);
+ c.p.story.count=2;s.complete();assert.equal(c.p.story.id,'veronTrade');
+ assert.deepEqual(steps(),[1,1,0]);
+ c.p.story.count=3;s.complete();assert.equal(c.p.story.id,'flower');
 });
