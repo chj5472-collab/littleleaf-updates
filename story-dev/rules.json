@@ -528,7 +528,7 @@
   ["game.js", " const portals=[];", " const portals=[];\n if(typeof LeafChapter!=='undefined'&&LeafChapter.travel()&&Story.here())for(const e of Windhaven.linksFrom(map.storyId))if(LeafChapter.open(e)&&e.x!==Story.portalX())portals.push(e.x);"],
   ["game.js", "room: '철벽성 기사단 접견실'", "room: '비 갠 산성의 무기고'"],
   ["index.html", "<script src=\"maps/mentor-rooms.js\"></script>", "<script src=\"maps/mentor-rooms.js\"></script><script src=\"maps/bran-audio.js\"></script>"],
-  ["audio.js", " const fieldTracks={", " const fieldTracks={\n  branArmoury:{file:'bran-armoury.ogg'},\n  mageStudy:{file:'sera-afterglow.ogg'},\n  rianLookout:{file:'rian-pinewatch.ogg'},\n  danTemple:{file:'dan-first-light.ogg'},"],
+  ["audio.js", " const fieldTracks={", " const fieldTracks={\n  title:{file:'first-light.ogg'},\n  sunleafMorning:{file:'sunleaf-breeze.ogg'},\n  branArmoury:{file:'bran-armoury.ogg'},\n  mageStudy:{file:'sera-afterglow.ogg'},\n  rianLookout:{file:'rian-pinewatch.ogg'},\n  danTemple:{file:'dan-first-light.ogg'},"],
   ["audio.js", "  fieldSource.stop();\n  fieldSource.disconnect();", "  if(window.BranAudio)window.BranAudio.stop(fieldSource);\n  else{fieldSource.stop();fieldSource.disconnect()}"],
   ["audio.js", "  fieldSource.connect(music);", "  if(window.BranAudio)window.BranAudio.connect(ctx,fieldSource,music,theme);\n  else fieldSource.connect(music);"],
   ["audio.js", "  theme=chosen;step=0;", "  if(ctx)window.BranAudio?.change(ctx,theme,chosen);\n  theme=chosen;step=0;"],

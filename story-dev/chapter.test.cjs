@@ -378,12 +378,17 @@ test('field music follows map metadata, ignores stale decodes and reuses the las
   fetch:url=>new Promise(resolve=>{pending=()=>resolve({ok:true,arrayBuffer:()=>url})})};
  for(const key of ['ElinaHome','ElinaYard','StarflowerGrove','WindForest','LeonTraining','SunMushroom','Campfire','SkyTrial','StarCrystal','CrystalHeart','Windhaven'])host[key]=fx;
  const api=vm.runInNewContext(src.slice(0,src.indexOf(' return {storyBus,enableCutinAudio'))+
-  ' ctx=ac;synthBus=ac.createGain();tone=()=>{};return {setTheme,fieldTracks,tunes,tick,prefs,get:()=>theme};})();leafSound',host);
+  ' ctx=ac;synthBus=ac.createGain();tone=()=>{};return {setTheme,leaveTitle,switchTheme,fieldTracks,tunes,tick,prefs,get:()=>theme};})();leafSound',host);
  for(const map of full){
   const key=map.music??(map.room?map.job:null);
   assert.ok(api.fieldTracks[key]||api.tunes[key],map.storyId||map.name||key);
  }
- for(const id of ['village','farm','hill'])assert.equal(full[ids[id]].music,'forest');
+ assert.equal(full[ids.village].music,'sunleafMorning');
+ for(const id of ['farm','hill'])assert.equal(full[ids[id]].music,'forest');
+ assert.equal(api.fieldTracks.title.file,'first-light.ogg');
+ assert.equal(api.fieldTracks.sunleafMorning.file,'sunleaf-breeze.ogg');
+ assert.equal(full[ids.fire].music,'burningVillage');
+ assert.equal(full[ids.ruins].music,'villageAftermath');
  assert.equal(full[ids.windhaven].music,'windhaven');
  assert.equal(full[c.ROUTES.warrior].music,'branArmoury');
  assert.equal(full[c.ROUTES.archer].music,'rianLookout');
@@ -401,9 +406,16 @@ test('field music follows map metadata, ignores stale decodes and reuses the las
  host.document.hidden=false;api.prefs.music=0;api.tick();assert.equal(starts,4);
  api.prefs.music=10;api.tick();assert.equal(starts,5);
  go('windhaven');assert.equal(stops,5);
- go('village');go('farm');go('hill');
+ api.switchTheme('title');pending();await flush();
+ assert.equal(api.fieldTracks.title.buffer,'assets/music/first-light.ogg');
+ api.setTheme(ids.village,full[ids.village].music);
+ assert.equal(api.get(),'title');
+ api.leaveTitle();pending();await flush();
+ assert.equal(api.fieldTracks.sunleafMorning.buffer,'assets/music/sunleaf-breeze.ogg');
+ assert.equal(starts,7);
+ go('farm');go('hill');
  api.setTheme(c.ROUTES.mage,full[c.ROUTES.mage].music);assert.equal(api.get(),'mageStudy');
- assert.equal(starts,5);
+ assert.equal(starts,7);
 });
 test('entry waits once per image even when equipment reuses the same object',engine,()=>{
   let src=fs.readFileSync(require('node:path').join(process.env.LEAF_TEST_DIST,'game.js'),'utf8');
