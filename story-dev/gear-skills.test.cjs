@@ -30,6 +30,7 @@ class N {
  set textContent(v){this.replaceChildren();this.text=String(v)}
  get textContent(){return (this.text||'')+this.children.map(x=>x.textContent).join('')}
  set innerHTML(html){
+  if(html.includes('<kbd>')){this.append(...['span','kbd','strong','b'].map(tag=>new N(tag)));return}
   if(html.includes('<svg')){this.append(new N('span'),new N('svg'));return}
   const image=new N('img'),wrap=new N('div'),name=new N('h3');
   image.src=html.match(/src="([^"]+)"/)[1];name.textContent=html.match(/<h3>([^<]+)/)[1];
@@ -331,4 +332,39 @@ test('stone guide follows the training button, resumes on reopen and ends after 
  assert.equal(c.bindings.rock,'Digit3');assert.equal(c.bindings.basic,'KeyX');
  assert.equal(c.bindings.potion,'Digit1');assert.equal(c.writes,2);
  guide.tick();assert(overlay.hidden);
+});
+
+test('Veron pickup uses the shared hand over the first drop until a manual pickup succeeds',()=>{
+ const {p,c,$,run,body}=setup();
+ Object.assign(c,{menuOpen:null,StoryField:{},LeafEquipment:{allIds:['sprout_slime_cap']},MAPS:[{storyId:'farm'}],cam:0,W:1280,H:720,GROUND:574,innerWidth:1280,
+  keyName:code=>code?.replace('Key','')||'',controlOnKey:code=>code===c.bindings.pickup?'pickup':null});
+ Object.assign(p,{map:0,x:100,y:574,coins:0,story:{id:'grass',place:'farm',status:'active',count:1}});
+ const world=new N('canvas');world.id='world';body.append(world);
+ world.getBoundingClientRect=()=>({left:10,top:20,width:640,height:360});
+ Object.assign(c.document,{body,getElementById:$});
+ c.bindings.pickup='KeyZ';
+ const story=run(read('story.js')+'\nStory');
+ const tutorial=run(read('dist/events/tutorial.js').split('const StoryRewards=')[0]+'\nStoryTutorial');
+ story.scatter({x:500,y:574},{coins:2});
+ story.collectField(.5);tutorial.frame();
+ const pointer=$('pickup-guide');
+ assert(pointer.lastChild.classList.contains('rg-up'));
+ assert.equal(pointer.firstChild.textContent,'가까이 가서 Z키로 주워 보세요');
+ assert.equal(pointer.style.left,'239px');assert($('leaf-guide').hidden);
+ story.pickup();story.collectField(.3);assert(!p.story.pickupTaught);
+ c.cam=100;p.x=460;tutorial.frame();
+ assert.equal(pointer.style.left,'189px');assert.equal(pointer.firstChild.textContent,'Z키로 주워 보세요');
+ c.bindings.pickup='KeyG';tutorial.frame();assert.equal(pointer.firstChild.textContent,'G키로 주워 보세요');
+ c.menuOpen='inventory';tutorial.frame();assert(pointer.hidden);
+ c.menuOpen=null;tutorial.frame();assert(!pointer.hidden);
+ story.pickup();story.collectField(.3);
+ assert.equal(p.coins,2);assert(p.story.pickupTaught);
+ story.scatter({x:500,y:574},{coins:1});assert(!story.pickupGuide());
+ tutorial.direct(()=>({key:'talk',text:'다음'}));tutorial.frame();assert(pointer.hidden);
+ p.story={id:'grass',place:'farm',status:'active',count:1};
+ c.activeCharacterSlot=1;tutorial.hide();
+ story.scatter({x:600,y:574},{coins:1,item:{itemId:'sprout_slime_cap'}});
+ story.collectField(.5);tutorial.frame();
+ assert.equal(pointer.style.left,'260px');assert(!pointer.hidden);
+ tutorial.toggle();assert(pointer.hidden);
 });

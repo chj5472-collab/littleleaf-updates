@@ -751,14 +751,23 @@ const Story=(()=>{
  const nearDrop=(d,floor=d.oy)=>Math.abs(p.x-d.x)<=112+(window.LeafFirstJob?.stat(p,"radius")||0)&&Math.abs(p.y-floor)<=58;
  function pickup(){pickupQueued=true}
  function firstPickup(){
-  return get()?.id==='grass'&&!get().pickupTaught&&pickups.find(v=>!v.flight&&v.slot===activeCharacterSlot&&v.map===p.map);
+  const a=get();
+  if(a?.id!=='grass'||a.pickupTaught)return;
+  const first=pickups.find(v=>v.slot===activeCharacterSlot&&v.map===p.map);
+  if(!first)return;
+  // Coins are added first. Prefer an item from that same drop, never a later kill.
+  return pickups.find(v=>v.type!=='coin'&&v.age===first.age&&v.ox===first.ox&&v.oy===first.oy)??first;
  }
  function pickupGuide(){
   const first=firstPickup();
   if(first){
-   const near=nearDrop(first);
-   return [bindings.pickup?'pickup':'move',!bindings.pickup?'키 설정에서 줍기를 등록하세요':near?'줍기 · 아이템과 코인을 주워 보세요':'가까이 다가가서 줍기',first.x,first.y-54,'',true];
+   if(first.flight)return;
+   const key=control('pickup');
+   const label=key==='미지정'?'키 설정에서 줍기를 등록하세요':
+    (nearDrop(first)?'':'가까이 가서 ')+key+'키로 주워 보세요';
+   return ['pickup',label,first.x,first.y-(first.type==='gear'?24:18),'',true,'hand'];
   }
+  if(get()?.id==='grass'&&get().pickupTaught)return;
   const d=pickups.find(v=>!v.flight&&nearDrop(v));
   if(d&&bindings.pickup)return ['pickup','주변 전리품 줍기'];
   const gear=pickups.find(v=>!v.flight&&v.type==='gear');
@@ -853,7 +862,6 @@ const Story=(()=>{
   if(dirty){save();hud()}
  }
  function drawField(){
-  const first=firstPickup();
   for(const d of pickups){
    const {x,y,type,tile,age,flight}=d;
    if(x<cam-100||x>cam+W+100)continue;
@@ -878,9 +886,6 @@ const Story=(()=>{
      ctx.drawImage(dropArt,tile%7*84,Math.floor(tile/7)*84,84,84,Math.round(x)-21,Math.round(y)-21,42,42);
    }
    if(flight)ctx.restore();
-   if(d===first&&bindings.pickup&&typeof text==='function'){
-    text(ctx,'줍기 ('+control('pickup')+')',x,y-78,17,'#fff3a4');
-   }
   }
  }
  function killed(m,kind){

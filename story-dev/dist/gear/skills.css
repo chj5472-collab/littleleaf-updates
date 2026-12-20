@@ -177,18 +177,18 @@
 #bindingRows .key-cap.ll-free-key{outline:2px solid #49b479;outline-offset:-3px;background:#dff4cf;color:#143c2d}
 #skillsPanel .ls-place-tip{display:block;color:#235638;background:#fff2bf;border-radius:5px;padding:5px 8px;font-size:13px;line-height:1.4}
 
-/* The stone lesson reflows the real binding buttons. Native drag and touch stay intact. */
-#rock-guide:not([hidden]){display:block;position:fixed;inset:0;z-index:9000;pointer-events:none;user-select:none}
-#rock-guide,#rock-guide *{pointer-events:none!important}
-#rock-guide span{
+/* Shared tutorial pointer. Always leave the controls beneath it interactive. */
+.leaf-tutorial-hand:not([hidden]){display:block;position:fixed;inset:0;z-index:9000;pointer-events:none;user-select:none}
+.leaf-tutorial-hand,.leaf-tutorial-hand *{pointer-events:none!important}
+.leaf-tutorial-hand span{
  position:absolute;display:block;max-width:calc(100vw - 20px);padding:7px 14px;border-radius:10px;
  background:linear-gradient(#204b38,#102e27);border:2px solid #f7c565;color:#fff1bb;
  font:800 15px/1.35 'Malgun Gothic',sans-serif;letter-spacing:-.04em;text-shadow:0 1px 2px #061609;
  box-shadow:0 2px 7px #1c11086b,inset 0 0 0 1px #573e22;white-space:nowrap
 }
-#rock-guide svg{position:absolute;filter:drop-shadow(0 2px 2px #2710048c);animation:rg-point 1.25s ease-in-out infinite}
-#rock-guide svg.rg-up{rotate:180deg;transform-origin:16px 24px}
-#rock-guide[data-step=drag] :is(svg,span){animation:rg-place 2.1s ease-in-out infinite}
+.leaf-tutorial-hand svg{position:absolute;filter:drop-shadow(0 2px 2px #2710048c);animation:rg-point 1.25s ease-in-out infinite}
+.leaf-tutorial-hand svg.rg-up{rotate:180deg;transform-origin:16px 24px}
+.leaf-tutorial-hand[data-step=drag] :is(svg,span){animation:rg-place 2.1s ease-in-out infinite}
 @keyframes rg-point{50%{transform:translateY(6px)}}
 @keyframes rg-place{50%{translate:0 var(--dy)}}
 #game .rg-point{
@@ -197,4 +197,8 @@
 #game #skillsPanel.rg-learn #adventurerPane:has(#card-rock[data-chosen=true]) .ls-learn:enabled{
  outline:2px solid #f4b735;outline-offset:2px
 }
-@media(prefers-reduced-motion:reduce){#rock-guide svg,#rock-guide[data-step=drag] :is(svg,span){animation:none}}
+@media(prefers-reduced-motion:reduce){.leaf-tutorial-hand svg,.leaf-tutorial-hand[data-step=drag] :is(svg,span){animation:none}}
+
+#pickup-guide:not([hidden]){inset:auto;width:0;height:0;z-index:900}
+#pickup-guide svg{left:-16px;top:-54px}
+#pickup-guide span{bottom:56px;width:max-content;transform:translateX(-50%)}

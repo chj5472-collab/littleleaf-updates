@@ -267,19 +267,26 @@
  panel.classList.add('ls-book');
 })();
 
-// Follow the actual controls, including when the player moves the skills window.
-window.LeafRockGuide=(()=>{
- let overlay,hand,caption,stage='',source,owner,slot;
- const panel=$('skillsPanel');
- function create(){
-  overlay=document.createElement('div');overlay.id='rock-guide';
+// One tutorial hand for field drops and UI controls. Callers own visibility.
+window.LeafTutorialHand=id=>{
+  const overlay=document.createElement('div');
+  overlay.id=id;overlay.className='leaf-tutorial-hand';overlay.hidden=true;
   overlay.innerHTML=`<span role="status"></span><svg aria-hidden="true" width="40" height="48" viewBox="0 0 40 48">
    <path fill="#fff5d1" stroke="#512f19" stroke-linejoin="round" stroke-width="2.4" d="M13 37 3 24Q1 17 7 19L13 24V6C13 1 20 1 20 6V17C21 13 26 14 26 18C28 15 32 17 32 21C35 19 38 21 37 26L34 33 31 38Z"/>
    <path stroke="#cc9054" fill="none" stroke-width="2" stroke-linecap="round" d="M20 17v5m6-4v5m6-2v4M8 24l8 10h14"/>
    <rect x="11" y="36" width="23" height="9" rx="3" fill="#286449" stroke="#432714" stroke-width="2"/>
    <path stroke="#ffda75" stroke-width="2" d="M13 39h19"/><circle cx="28" cy="42" r="1.6" fill="#ffdf84"/>
   </svg>`;
-  caption=overlay.firstChild;hand=overlay.lastChild;document.body.append(overlay);
+  document.body.append(overlay);
+  return {overlay,caption:overlay.firstChild,hand:overlay.lastChild};
+};
+
+// Follow the actual controls, including when the player moves the skills window.
+window.LeafRockGuide=(()=>{
+ let overlay,hand,caption,stage='',source,owner,slot;
+ const panel=$('skillsPanel');
+ function create(){
+  ({overlay,caption,hand}=window.LeafTutorialHand('rock-guide'));
  }
  function reset(){
   source?.classList.remove('rg-point');

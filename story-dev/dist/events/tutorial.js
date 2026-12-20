@@ -8,6 +8,28 @@ const StoryTutorial=(()=>{
  document.body.append(panel);
  const [glyph,key,label,count]=panel.children;
  let last='',enabled=true,customGuide=null;
+ let pointer;
+ function hidePointer(){
+  if(pointer&&!pointer.overlay.hidden)pointer.overlay.hidden=true;
+ }
+ function pointAtDrop([,message,x,y]){
+  const {x:dx,y:dy}=Story.camera.screen(x,y);
+  if(dx<0||dx>W||dy<0||dy>H||!window.LeafTutorialHand)return false;
+  const rect=document.getElementById('world').getBoundingClientRect();
+  if(!rect.width||!rect.height)return false;
+  if(!pointer){
+   pointer=window.LeafTutorialHand('pickup-guide');
+   pointer.hand.classList.add('rg-up');
+  }
+  const {overlay,caption}=pointer;
+  const left=rect.left+dx*rect.width/W,top=rect.top+dy*rect.height/H;
+  if(caption.textContent!==message)caption.textContent=message;
+  overlay.hidden=false;
+  const margin=caption.offsetWidth/2+6;
+  caption.style.left=(Math.max(margin,Math.min(innerWidth-margin,left))-left)+'px';
+  overlay.style.left=Math.round(left)+'px';overlay.style.top=Math.round(top)+'px';
+  return true;
+ }
  function direct(provider){
   if(typeof provider!=='function')throw TypeError('안내 함수를 지정하세요.');
   customGuide=provider;
@@ -17,7 +39,7 @@ const StoryTutorial=(()=>{
  function toggle(){
   enabled=!enabled;
   try{localStorage.setItem('leaf-dev-guides',enabled?'on':'off')}catch{}
-  if(!enabled)panel.hidden=true;
+  if(!enabled){panel.hidden=true;hidePointer()}
   return enabled;
  }
  // Route between actual one-way ledges, with margin for ordinary jumps
@@ -150,6 +172,12 @@ const StoryTutorial=(()=>{
  }
  function frame(){
   const item=enabled&&started&&!menuOpen&&!Story.paused&&!window.leafLoading&&(Story.here()||window.LeafChapter?.on()&&LeafChapter.number()===24)&&guide();
+  if(item?.[6]==='hand'){
+   panel.hidden=true;
+   if(!pointAtDrop(item)){hidePointer();arrow(item[2],item[3],true)}
+   return;
+  }
+  hidePointer();
   if(!item){cardKind=null;if(!panel.hidden)panel.hidden=true;return}
   const [id,text,x,y,n='',portal=false]=item;
   if(x!=null&&Number.isFinite(x))arrow(x,y,portal);
@@ -172,7 +200,7 @@ const StoryTutorial=(()=>{
   if(panel.style.top!==top)panel.style.top=top;
   if(panel.hidden)panel.hidden=false;
  }
- return {frame,direct,toggle,enabled:()=>enabled,hide:()=>{customGuide=null;panel.hidden=true;last=''}};
+ return {frame,direct,toggle,enabled:()=>enabled,hide:()=>{hidePointer();customGuide=null;panel.hidden=true;last=''}};
 })();
 window.leafGuideReady=true;
 
