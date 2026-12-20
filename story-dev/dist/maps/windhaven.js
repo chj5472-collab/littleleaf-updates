@@ -58,9 +58,9 @@ const Windhaven=(()=>{
   }
   if(device!==ac){sink.dispose();device=ac}
   if(!mixer&&!loading&&ac.currentTime>=retry){
-   if(data.springStates.every(k=>clips[k]))mixer=LifeSpringArt.sound(ac,bus,clips);
+   if(LifeSpringArt.cues.every(k=>clips[k]))mixer=LifeSpringArt.sound(ac,bus,clips);
    else loading=(async()=>{
-    for(const k of data.springStates){
+    for(const k of LifeSpringArt.cues){
      if(clips[k])continue;
      const res=await fetch('assets/story/springs/'+k+'.ogg');
      if(!res.ok)throw Error(k);
@@ -69,7 +69,7 @@ const Windhaven=(()=>{
    })().catch(()=>{retry=ac.currentTime+8}).finally(()=>{loading=null});
   }
   if(mixer){
-   if(sample?.bloom&&sample.start!=null&&age()<2.48)
+   if(sample?.bloom&&sample.start!=null&&age()<LifeSpringArt.registrationSeconds)
     mixer.update(data.springs[m.spring.id],p.x-m.spring.x,'activate','demo'+replayId);
    else graphics().update(p.x,true);
   }
@@ -86,7 +86,7 @@ const Windhaven=(()=>{
   if(state&&!['idle','near'].includes(state)){sample=null;return false}
   sample.start??=performance.now()*.001;
   const dt=age();
-  if(dt>=2.48){sample=null;return false}
+  if(dt>=LifeSpringArt.registrationSeconds){sample=null;return false}
   const point=data.springs[current().spring.id];
   g.save();g.translate(-view,0);
   LifeSpringArt.paint(g,point,'activate',performance.now()*.001,dt,art.spring,view,width,reduced.matches);
@@ -231,4 +231,5 @@ const Windhaven=(()=>{
  return Object.freeze({springImage:()=>image("roots"),data,install,images,arrive,audio,foreground,merchantTag,npc,talk,greet,say,bind,lockedPortal,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
 })();
 if(typeof window!=='undefined')window.LeafWindhavenField=Windhaven;
+
 

@@ -6,6 +6,8 @@ const WindhavenArt=(()=>{
 const LifeSpringArt=(()=>{
  const {min,max,sin,cos,PI,sqrt,abs,round}=Math, TAU=PI*2;
  const frac=n=>n-Math.floor(n),sat=n=>min(1,max(0,n)),ease=n=>1-(1-sat(n))**3;
+ const registrationSeconds=3.12;
+ const cues=Object.freeze(['activate','heal','return','revive']);
  const style={
    idle:['#54faff','#e8ffff'],near:['#62ffff','#fff7a4'],
    activate:['#ffd356','#fffcd5'],heal:['#62ffb3','#e6ffed'],
@@ -115,8 +117,69 @@ const LifeSpringArt=(()=>{
    c.beginPath();c.moveTo(0,0);c.lineTo(0,-h*.82);c.stroke();c.restore();
   }c.restore();
  }
- // Registration is committed by the game. The first 1.2s carries the complete
- // motif, then only light, leaves and ripples decay, independent of player input.
+ // A site-bound blessing: inscribed ground seal, rising water veil, then
+ // a golden wave that resolves into leaf sparks. No screen flash or input lock.
+ function registrationSeal(c,sec,wide,floorY){
+  if(sec<=0||sec>=registrationSeconds)return;
+  const smooth=(a,b)=>{const f=sat((sec-a)/(b-a));return f*f*(3-2*f)};
+  const light=smooth(.06,.40)*(1-smooth(2.38,registrationSeconds));
+  const radius=(wide?208:150)*(.18+.82*ease(sec/.57));
+  const cyan='#67ffe7',gold='#ffce62',ivory='#fff9d4';
+  c.save();c.globalCompositeOperation='screen';
+  // Two independently counter-rotating engraved bands at the actual ground Y.
+  ring(c,0,floorY,radius,radius*.18,cyan,.78*light,5);
+  ring(c,0,floorY,radius*.96,radius*.17,gold,light,2);
+  ring(c,0,floorY,radius*.75,radius*.13,ivory,.82*light,1.5);
+  for(let i=0;i<12;i++){
+   const theta=i*TAU/12+sec*.56;
+   ring(c,0,floorY,radius*.86,radius*.155,i%2?cyan:gold,.8*light,2.8,theta+.04,.067);
+   const x=cos(theta)*radius*.95,y=floorY+sin(theta)*radius*.17;
+   c.save();c.translate(x,y);c.rotate(theta+PI/2);c.globalAlpha=light;
+   c.beginPath();c.moveTo(0,-7);c.lineTo(6,0);c.lineTo(0,7);c.lineTo(-6,0);c.closePath();
+   c.fillStyle=i%2?cyan:gold;c.fill();c.strokeStyle=ivory;c.lineWidth=1.2;c.stroke();c.restore();
+  }
+  // Ribbons form a tall translucent water column, with a bright gold rim.
+  const lift=smooth(.18,.64)*(1-smooth(1.45,2.48)),height=(wide?354:258)*ease((sec-.1)/.65);
+  if(lift>.005&&height>2){
+   const base=wide?84:58;
+   const veil=c.createLinearGradient(0,floorY-height,0,floorY);
+   veil.addColorStop(0,'#e9fff400');veil.addColorStop(.22,'#80fff44e');
+   veil.addColorStop(.65,'#12dfbf95');veil.addColorStop(1,'#a9ffef00');
+   c.globalAlpha=lift*.72;c.fillStyle=veil;c.beginPath();c.moveTo(-base,floorY);
+   c.bezierCurveTo(-base*1.15,floorY-height*.45,-base*.46,floorY-height*.8,0,floorY-height);
+   c.bezierCurveTo(base*.46,floorY-height*.8,base*1.15,floorY-height*.45,base,floorY);c.closePath();c.fill();
+   for(let k=0;k<5;k++){
+    c.beginPath();
+    for(let j=0;j<=28;j++){
+     const u=j/28,x=sin(sec*3.7+k*TAU/5+u*5.8)*base*(1-u*.57);
+     const y=floorY-height*u;
+     if(j===0)c.moveTo(x,y);else c.lineTo(x,y);
+    }
+    c.globalAlpha=lift*(k%2?.66:.9);c.strokeStyle=k%2?gold:cyan;c.lineWidth=k%2?1.6:3.3;c.stroke();
+   }
+  }
+  // A final expanding ground ripple and ascending golden petals mark registration.
+  for(let k=0;k<3;k++){
+   const f=sat((sec-1.42-k*.22)/1.30);
+   if(!f||f===1)continue;
+   const r=(wide?88:66)+(wide?205:145)*ease(f);
+   ring(c,0,floorY,r,r*.17,k%2?cyan:gold,sin(PI*f)*.88,4-k*.85);
+   ring(c,0,floorY,r-4,r*.17-1.2,ivory,sin(PI*f)*.65,1.5);
+  }
+  const burst=smooth(1.28,1.58)*(1-smooth(1.75,2.28));
+  glow(c,0,floorY-(wide?112:82),wide?180:126,gold,burst*.48);
+  for(let i=0;i<36;i++){
+   const f=sat((sec-1.28-(i%9)*.036)/(1.18+i%5*.1));
+   if(!f||f===1)continue;
+   const angle=i*2.399+f*1.3,r=(wide?90:65)+(i%7+3)*(wide?19:13)*ease(f);
+   const x=cos(angle)*r,y=floorY-(wide?245:178)*f+sin(angle)*r*.24;
+   const alpha=sin(PI*f)*light;
+   if(i%4===0)leaf(c,x,y,angle+f*3,.8+i%3*.24,i%2?gold:cyan,alpha);
+   else star(c,x,y,2+i%4,i%2?gold:ivory,alpha);
+  }
+  c.restore();
+ }
+ // The original three-leaf crest remains the centre of the blessing.
  function awaken(c,sec,wide){
   if(sec<=0||sec>=2.48)return;
   const curve=(a,b)=>{const x=sat((sec-a)/(b-a));return x*x*(3-2*x)};
@@ -330,7 +393,7 @@ const LifeSpringArt=(()=>{
    }
    c.restore();return true;
   }
-  const energy=state==='activate'?.94*sat((2.48-age)/.63):near?.82:state==='idle'?0:.97*sat((2.8-age)/.8);
+  const energy=state==='activate'?.94*sat((registrationSeconds-age)/.88):near?.82:state==='idle'?0:.97*sat((2.8-age)/.8);
   if(large){
    glow(c,0,-107,104,'#078d9f',.49);falls(c,t,a,energy);
   }else sprout(c,t);
@@ -366,41 +429,37 @@ const LifeSpringArt=(()=>{
    if(i%5===0)leaf(c,x,y,i+t*2.4,.92,'#d0f879',sin(u*PI));
    else star(c,x,y,i%4+2,i%3?'#ffffdb':a,sin(u*PI)**2);
   }
-  if(state==='activate')awaken(c,age,large);
+  if(state==='activate'){registrationSeal(c,age,large,point.y-point.baseY+(large?64:58)-3);awaken(c,age,large);}
   else if(!near&&state!=='idle'){
    c.save();if(!large)c.scale(.82,.99);
    rite(c,state,t,age,a,b);c.restore();
   }
   c.restore();return true;
  }
- // A single loop with a single event voice. Calling update() per frame never retriggers a cue.
+ // Only explicit use events may start a voice. Passing a spring is silent,
+ // including its idle water loop, proximity cue, and the dry approach cue.
  function sound(ac,bus,clips){
-  const volume=ac.createGain();volume.gain.value=0;volume.connect(bus);
-  const loop=ac.createBufferSource();loop.buffer=clips.idle;loop.loop=true;loop.connect(volume);loop.start();
-  let voice=null,lastKey=null,oldVolume=-1;
-  function stopVoice(){if(voice){voice.stop();voice.disconnect();voice=null}}
-  function update(point,distance,state,eventKey,enabled=true){
-   const reach=sat(1-abs(distance)/point.soundRangeX);
-   const v=enabled&&state!=='dry'?reach**2*.81:0;
-   if(abs(oldVolume-v)>.002||v===0&&oldVolume!==0){
-    volume.gain.setTargetAtTime(v,ac.currentTime,.055);oldVolume=v;
-   }
-   const id=point.id+'/'+state+'/'+eventKey;
-   // On a ruined street the controller stays dry from the entrance onward.
-   // Wait for the player to reach the fountain before consuming this cue.
-   if(!enabled||!reach){stopVoice();if(state!=='dry')lastKey=id;return}
-   if(state==='dry'&&abs(distance)>point.rangeX)return;
-   if(lastKey===id)return;
-   const tail=lastKey?.startsWith(point.id+'/activate/')&&['idle','near'].includes(state);
-   lastKey=id;if(tail)return;
-   stopVoice();
-   if(state!=='idle'){
-    voice=ac.createBufferSource();voice.buffer=clips[state];voice.connect(bus);voice.start();
-   }
+  let voice=null,lastKey=null,disposed=false;
+  function stopVoice(){
+   const node=voice;voice=null;
+   if(node){node.onended=null;try{node.stop()}catch{}node.disconnect()}
   }
-  return {update,dispose(){stopVoice();loop.stop();loop.disconnect();volume.disconnect()}};
+  function update(point,distance,state,eventKey,enabled=true){
+   if(disposed)return;
+   if(!enabled){stopVoice();return}
+   if(!point||!cues.includes(state))return;
+   const id=point.id+'/'+state+'/'+eventKey;
+   if(lastKey===id)return;
+   lastKey=id;
+   if(!clips[state]||!Number.isFinite(distance)||abs(distance)>point.soundRangeX)return;
+   stopVoice();
+   const node=ac.createBufferSource();voice=node;node.buffer=clips[state];node.connect(bus);
+   node.onended=()=>{if(voice===node)voice=null;node.disconnect()};
+   node.start();
+  }
+  return {update,dispose(){if(disposed)return;disposed=true;stopVoice()}};
  }
- return Object.freeze({paint,sound});
+ return Object.freeze({paint,sound,cues,registrationSeconds});
 })();
 
 'use strict';
@@ -643,7 +702,7 @@ const WindhavenField=(()=>{
    const q=current();if(!q)return false;
    const point=style(q.id),t=clock(),age=Math.max(0,t-since)*(scale[q.state]||1);
    g.save();g.translate(-view,0);
-   const tail=!still&&t-registeredAt<2.48&&['near','idle'].includes(q.state);
+   const tail=!still&&t-registeredAt<LifeSpringArt.registrationSeconds&&['near','idle'].includes(q.state);
    const ok=LifeSpringArt.paint(g,point,tail?'activate':q.state,t,tail?t-registeredAt:age,art.spring,view,width,still);
    g.restore();return ok;
   }
@@ -671,7 +730,7 @@ const WindhavenField=(()=>{
   // Keep the interaction prompt off the crest until the last golden ring fades.
   function canPrompt(still){
    const state=current()?.state;
-   return (state==='idle'||state==='near')&&(still||clock()-registeredAt>=2.48);
+   return (state==='idle'||state==='near')&&(still||clock()-registeredAt>=LifeSpringArt.registrationSeconds);
   }
   return {update,spring,village,forest,canPrompt,dispose};
  }
@@ -680,3 +739,4 @@ const WindhavenField=(()=>{
 
 return Object.freeze({WindhavenField,FieldDetails,LifeSpringArt,TownArt});
 })();
+
