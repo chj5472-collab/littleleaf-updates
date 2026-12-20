@@ -117,7 +117,7 @@ const StoryTutorial=(()=>{
    const goal=StoryPrologue.doorX(),dest=MAPS[exit].name;
    if(p.y<GROUND-20)return ['dropThrough','아래로 내려가 포탈 찾기',p.x,GROUND-35];
    const near=Math.abs(p.x-goal)<140&&Math.abs(p.y-GROUND)<=20;
-   return [near?'dropThrough':goal>p.x?'right':'left',near?dest+' 입장':dest+' 입구로 이동',goal,GROUND-212,'',true];
+   return [near?'dropThrough':goal>p.x?'right':'left',near?dest+' 입장':dest+' 입구로 이동',goal,GROUND-252,'',true];
   }
   const marker=Story.marker();
   if(marker==null)return;

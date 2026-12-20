@@ -1880,18 +1880,19 @@ window.LeafRoads=(()=>{
    if(hidden)continue;
    if(x<cam-150||x>cam+W+150)continue;
    const lit=close(x,103),c=lit?'#ffe498':'#91f6fa';
-   SproutPortal.draw(g,x,GROUND,128,t);
+   SproutPortal.draw(g,x,GROUND,SproutPortal.height,t);
+   const titleY=GROUND-SproutPortal.height-28;
    const dest=MAPS[to],h=dest.journey?.hunt;
    const target=objective()?.map;
    const goal=!!target&&(target===dest.storyId||dest.journey?.i===0&&
     (!j||j.key!==LeafJobChapters.active()?.key)&&to===doors.at(-1)?.to);
-   tag(g,x,x===rematchX?320:418,(x===rematchX?'재도전 · ':'')+(goal?'◆ ':'')+dest.name+'  '+Story.control('dropThrough'),goal?'#ffda64':c);
+   tag(g,x,x===rematchX?320:titleY,(x===rematchX?'재도전 · ':'')+(goal?'◆ ':'')+dest.name+'  '+Story.control('dropThrough'),goal?'#ffda64':c);
    if(h){
-    tag(g,x,384,dest.range,'#ffefb6');
+    tag(g,x,titleY-34,dest.range,'#ffefb6');
     if(lit){
      const names=books.get(dest.journey.key).plan.enemies;
      const list=[...new Set(h.slots.map(s=>names[s.monsterId]))];
-     for(let n=0;n<list.length;n+=2)tag(g,x,350-n*17,list.slice(n,n+2).join(' · '),'#bcf7df');
+     for(let n=0;n<list.length;n+=2)tag(g,x,titleY-68-n*17,list.slice(n,n+2).join(' · '),'#bcf7df');
     }
    }
   }

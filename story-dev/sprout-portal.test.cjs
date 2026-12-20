@@ -19,11 +19,11 @@ test('one portal renderer loads before the maps, without the old image or square
  for(const src of ['maps/windhaven-art.js','maps/roads30.js','game.js?'])assert(html.indexOf(src)>html.indexOf(path));
  assert.doesNotMatch(game,/travelPortalArt|travel-portal\.webp/);
  const events=[],c={cam:0,W:1280,GROUND:574,ctx:{},time:2,p:{x:510},keyName:k=>k,bindings:{dropThrough:'S'},
-  SproutPortal:{draw:(g,...args)=>events.push(args)},Story:{npcName:(g,name)=>events.push(name)}};
+  SproutPortal:{height:168,draw:(g,...args)=>events.push(args)},Story:{npcName:(g,name,x,y)=>events.push([name,x,y])}};
  vm.runInNewContext(part(game,'function drawTravelPortal(','const tau='),c);
  c.drawTravelPortal(650,'작은 언덕','이동',140);c.drawTravelPortal(2035,'별꽃이 피는 숲');
- assert.deepEqual(events,[[650,574,140,2],'작은 언덕']);
- c.p.x=511;c.drawTravelPortal(650,'작은 언덕');assert.equal(events.at(-1),'S · 이동');
+ assert.deepEqual(events,[[650,574,168,2],['작은 언덕',650,388]]);
+ c.p.x=511;c.drawTravelPortal(650,'작은 언덕');assert.deepEqual(events.at(-1),['S · 이동',650,366]);
 });
 test('the minimap and Down input agree on both ends of all four Sunleaf paths',()=>{
  const c={p:{story:{id:'fruit',status:'ready'},y:574},GROUND:574,MAPS:[],ElinaHome:{},ElinaYard:{scene:['homeYard','yard',0,2172],id:'homeYard'},
@@ -55,28 +55,48 @@ test('the minimap and Down input agree on both ends of all four Sunleaf paths',(
  }
 });
 test('open Windhaven and job travel gates share the sprout, while locked and secret gates stay separate',()=>{
- const calls=[],c={SproutPortal:{draw:(g,...args)=>calls.push(args)}};
+ const calls=[],c={SproutPortal:{height:168,draw:(g,...args)=>calls.push(args)}};
  const art=vm.runInNewContext(file('dist/maps/windhaven-art.js')+';WindhavenArt',c);
  const g=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(obj,key)=>obj[key]||(()=>{})});
  const edge={x:785,y:574,kind:'forest'};
  art.FieldDetails.portal(g,edge,3,true);assert.equal(calls.length,0);
- art.FieldDetails.portal(g,edge,3,false);assert.deepEqual(calls,[[785,574,110,3]]);
+ art.FieldDetails.portal(g,edge,3,false);assert.deepEqual(calls,[[785,574,168,3]]);
  const src=file('dist/maps/roads30.js');
  Object.assign(c,{g,GROUND:574,W:1280,cam:0,MAPS:[{name:'마을'}],t:5,rematchX:1600,
   gates:()=>[{x:126,to:0},{x:230,to:0,hidden:true},{x:1800,to:0}],close:()=>true,objective(){},tag(){},Story:{control(){}}});
  vm.runInNewContext(part(src.slice(src.indexOf(' function sign(){')),'  const doors=gates();','  if(j){'),c);
- assert.deepEqual(calls[1],[126,574,128,5]);assert.equal(calls.length,2);
+ assert.deepEqual(calls[1],[126,574,168,5]);assert.equal(calls.length,2);
 });
-test('animation is continuous across the loop, reuses its plates and respects reduced motion',()=>{
- let plates=0,depth=0,trace=[],idle;
- const prefs={matches:false},g=new Proxy({globalAlpha:1,save(){depth++},restore(){depth--},
-  createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},
-  {get:(o,k)=>o[k]??((...args)=>{for(const n of args)if(typeof n==='number'){assert(Number.isFinite(n));trace.push(n)}})});
- const api=vm.runInNewContext(file('dist/maps/sprout-portal.js')+';SproutPortal',{
-  requestIdleCallback:fn=>{idle=fn},matchMedia:()=>prefs,document:{createElement(){plates++;return {getContext:()=>g}}}});
- const sample=(t,x=650)=>{trace=[];api.draw(g,x,574,140,t);assert.equal(depth,0);return trace};
- assert.equal(plates,0);idle();const warm=plates;assert.equal(warm,4);
- const a=sample(0);assert.deepEqual(sample(12),a);assert.notDeepEqual(sample(1),a);
- assert.notDeepEqual(sample(0,2035).slice(4),a.slice(4));
- prefs.matches=true;assert.deepEqual(sample(7),a);assert.equal(plates,warm);
+test('36 cells loop on one atlas, remain foot-locked, and respect reduced motion',()=>{
+ const prefs={matches:false},images=[],calls=[];
+ class Image{constructor(){images.push(this)}}
+ const api=vm.runInNewContext(file('dist/maps/sprout-portal.js')+';SproutPortal',{matchMedia:()=>prefs,Image});
+ assert.equal(api.height,168);assert.equal(images.length,1);
+ const img=images[0],path=__dirname+'/dist/'+img.src;
+ const data=fs.readFileSync(path);
+ assert.equal(data.toString('ascii',8,12),'WEBP');
+ assert.equal(data.toString('ascii',12,16),'VP8L');
+ const dims=data.readUInt32LE(21);
+ Object.assign(img,{complete:true,naturalWidth:(dims&16383)+1,naturalHeight:((dims>>14)&16383)+1});
+ assert.equal(img.naturalWidth,816);assert.equal(img.naturalHeight,1080);
+ let depth=0;
+ const g={save(){depth++},restore(){depth--},drawImage(image,...args){assert.equal(image,img);calls.push(args)}};
+ function frame(i,x=650){
+  api.draw(g,x,574,168,(i+.1)/15);
+  assert.equal(depth,0);return calls.at(-1);
+ }
+ for(let i=0;i<36;i++){
+  assert.deepEqual(frame(i),[(i%6)*136,Math.floor(i/6)*180,136,180,582,404,136,180]);
+ }
+ assert.deepEqual(frame(36),calls[0]);assert.deepEqual(frame(-1),calls[35]);
+ assert.deepEqual(frame(9,2035).slice(4),[1967,404,136,180]);
+ prefs.matches=true;assert.deepEqual(frame(13),calls[0]);assert.equal(images.length,1);
+});
+test('a missing or incomplete sheet still renders a gate at the ground anchor',()=>{
+ const api=vm.runInNewContext(file('dist/maps/sprout-portal.js')+';SproutPortal',{Image:class{}});
+ const positions=[];let fills=0;
+ const g=new Proxy({translate(...a){positions.push(a)},fill(){fills++},drawImage(){assert.fail('invalid texture')}},
+  {get:(obj,k)=>obj[k]??(()=>{})});
+ api.draw(g,650,574,168,.2);
+ assert.deepEqual(positions,[[650,574]]);assert.ok(fills>0);
 });

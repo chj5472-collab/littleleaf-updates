@@ -153,7 +153,7 @@ window.LeafChapter=(()=>{
   if(!label)return;
   if(portal&&p.y<GROUND-20)return ['dropThrough','아래로 내려가 포탈 찾기',x,GROUND-35];
   if(key==='talk'&&Number.isFinite(x)&&Math.abs(x-p.x)>100)return [x<p.x?'left':'right',label,x,y-160];
-  return [portal&&Math.abs(x-p.x)>62?(x<p.x?'left':'right'):key,label,x,y-160,'',portal];
+  return [portal&&Math.abs(x-p.x)>62?(x<p.x?'left':'right'):key,label,x,y-(portal?252:160),'',portal];
  }
  // F8 starts paid quests again without changing their payout receipts.
  function debugStart(id){
