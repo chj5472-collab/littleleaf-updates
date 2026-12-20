@@ -22,6 +22,7 @@
 .ll-gear-tip[data-tier="2"]{--trim:#dfbdff}
 .ll-gear-tip[data-pinned=true]{pointer-events:auto;touch-action:pan-y}
 .ll-gear-tip[hidden],body:has(#menuBackdrop[hidden])>:is(.ll-gear-tip,.ll-tip-shield){display:none}
+body:has(dialog.ll-shop[open]) > #ll-item-tooltip[data-shop-hover=true]:not([hidden]){display:block}
 .ll-tip-top{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid #dfc68d66}
 .ll-tip-top>:is(.ll-icon,img,.ll-hoe,.loot-icon){
  box-sizing:border-box;display:grid;place-items:center;width:46px;height:46px;flex:none;

@@ -1221,6 +1221,29 @@ test('all NPCs open stock and bag together, with icon then price and a separate 
  }
 });
 
+test('floating shop hover tracks the pointer across wide rows without inheriting dialog offsets',()=>{
+ const {c,dialog,run,body,click}=setup(true);
+ run(gear('market'));
+ c.Story.shopAt=()=>({target:'veron',scene:'village',name:'베론'});
+ c.ACTIONS.talk();
+ dialog.dataset.leafFloat='ll-shop';dialog.style.translate='140px 80px';dialog.style.zoom='1.2';
+ const [row,next]=dialog.querySelector('.lm-stock').children;
+ row.rect={left:160,top:120,right:510,bottom:180};
+ row.onmouseenter({clientX:185,clientY:144});
+ const tip=popup(body);
+ assert.equal(tip.parentNode,body);assert.equal(tip.style.left,'195px');assert.equal(tip.style.top,'144px');
+ const content=tip.children[0];
+ row.onpointermove({pointerType:'mouse',clientX:425,clientY:170});
+ assert.equal(tip.children[0],content);assert.equal(tip.style.left,'435px');assert.equal(tip.style.top,'170px');
+ row.onmouseleave();assert.ok(!popup(body));
+ next.onmouseenter({clientX:1270,clientY:710});
+ assert.equal(parseInt(tip.style.left)+tip.offsetWidth,1260);
+ assert.equal(parseInt(tip.style.top)+tip.offsetHeight,712);
+ next.onmouseleave();
+ row.onfocus();assert.equal(tip.style.left,'520px');
+ click(dialog,'닫기');assert.ok(!popup(body));
+});
+
 test('shop check follows the worn UID among identical weapons and clears on unequip',()=>{
  const {c,run,dialog,click}=setup(true);
  run(gear('market'));

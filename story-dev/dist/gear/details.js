@@ -162,10 +162,23 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   }
   return {left:Math.max(pad,Math.min(x,vw-width-pad)),top:Math.max(pad,Math.min(y,vh-height-pad))};
  }
- function show(cell,data,pin){
+ function position(rect){
+  const pos=place(rect,visible.width,visible.height,window.innerWidth,window.innerHeight);
+  tip.style.left=pos.left+'px';tip.style.top=pos.top+'px';
+ }
+ function follow({clientX:x,clientY:y}){
+  position({left:x,right:x,top:y,bottom:y});
+ }
+ function show(cell,data,pin,event){
   if(!data)return;
   hide();
-  const host=cell.closest('dialog[open]')||document.body;
+  const dialog=cell.closest('dialog[open]');
+  const shop=dialog?.matches('.ll-shop')&&!pin;
+  // Translated, zoomed floating dialogs establish their own fixed coordinate space.
+  // Keep viewport coordinates outside them, but stay inside native modal dialogs.
+  const floating=shop&&dialog.dataset.leafFloat!==undefined;
+  const host=floating?document.body:dialog||document.body;
+  tip.dataset.shopHover=String(!!floating);
   const shield=pin?el('div','ll-tip-shield'):null;
   // Some touch browsers retarget the click that ends a hold to the new
   // shield or to a button under the finger. Require a new press or keyboard click.
@@ -209,15 +222,17 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
    button.onclick=e=>{if(button.isConnected&&(armed||!e?.detail))action(e)};
   }
   host.append(tip);tip.hidden=false;tip.scrollTop=0;
-  const pos=place(cell.getBoundingClientRect(),tip.offsetWidth,tip.offsetHeight,window.innerWidth,window.innerHeight);
-  tip.style.left=pos.left+'px';tip.style.top=pos.top+'px';
+  visible.width=tip.offsetWidth;visible.height=tip.offsetHeight;
+  visible.follow=shop&&Number.isFinite(event?.clientX)&&Number.isFinite(event?.clientY);
+  if(visible.follow)follow(event);
+  else position(cell.getBoundingClientRect());
  }
  // Ignore the compatibility click after a hold, even when the pointer has already lifted.
  // Do not capture or prevent the initial touch, so a vertical swipe still scrolls the bag.
  function attach(cell,active,info,select){
   cell.dataset.itemInfo='';
   const enabled=()=>cell.isConnected&&active();
-  const open=pin=>{if(enabled())show(cell,info(),pin)};
+  const open=(pin,event)=>{if(enabled())show(cell,info(),pin,event)};
   let suppress=false,touch=false,doubleTap=false;
   const original=cell.onclick,double=cell.ondblclick;
   const protect=fn=>function(e){
@@ -236,7 +251,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   if(original)cell.onclick=protect(original);
   if(double)cell.ondblclick=protect(double);
   cell.onmouseenter=e=>{
-   if(!suppress&&!press&&!visible?.shield&&!e?.sourceCapabilities?.firesTouchEvents)open(false);
+   if(!suppress&&!press&&!visible?.shield&&!e?.sourceCapabilities?.firesTouchEvents)open(false,e);
   };
   cell.onfocus=()=>{if(!suppress&&!press&&!visible?.shield&&cell.matches(':focus-visible'))open(false)};
   cell.onmouseleave=cell.onblur=()=>{if(visible?.cell===cell&&!visible.shield)hide()};
@@ -254,6 +269,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   };
   const matches=e=>press?.cell===cell&&press.id===e.pointerId;
   cell.onpointermove=e=>{
+   if(visible?.cell===cell&&visible.follow&&e.pointerType==='mouse')follow(e);
    if(matches(e)&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10){
     lastTap=null;suppress=true;cancelPress();
    }
