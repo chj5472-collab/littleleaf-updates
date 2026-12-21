@@ -932,6 +932,7 @@ test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/5
  }
  assert(p.level>=10);assert(p.story.history[c.LeafWindhaven.levelId]);
  assert.equal(L.current().id,c.LeafWindhaven.bossId);assert.equal(L.current().status,'active');
+ assert.equal(s.marker(),1160);assert.match(s.brief(L.current()),/바람결 마을 레온/);
  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/crystal.js','utf8'),c);
  for(const to of [...maps,'cave']){
   assert.equal(L.route().to,to);
@@ -947,10 +948,16 @@ test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/5
  assert(!p.story.history[c.LeafWindhaven.bossId]);assert(p.story.mossbackCleared);
  reload();assert(!c.mobs.some(m=>m.mossback));assert.equal(L.current().status,'ready');
  assert(!L.talk('leon'));
+ assert.equal(L.current().targetMapId,'windhaven');assert.match(L.instruction(),/바람결 마을/);
  for(const to of ['camp',...maps].reverse()){assert.equal(L.route().to,to);travel(to)}
- p.x=1160;s.talk();assert.match(finish(),/마지막 인사/);
+ assert.equal(s.marker(),null);p.x=1160;assert(!L.talk('leon'));
+ assert(!c.LeafWindhaven.report(0,c.LeafWindhaven.bossId,'leon'));
+ for(const to of ['mistVale','crystal','mushroom','windhaven']){assert.equal(L.route().to,to);travel(to)}
+ assert.equal(s.marker(),3050);assert.equal(L.focus()[0],3050);
+ p.x=3050;s.talk();assert.match(finish(),/정말 수고 많았다/);
  assert(p.story.history[c.LeafWindhaven.bossId].xp>0);
- assert.equal(L.current(),null);reload();assert.equal(s.marker(),1160);assert.equal(count(),0);
+ assert.equal(L.current(),null);reload();assert.equal(s.marker(),3050);assert.equal(count(),0);
+ const paid=p.xp;p.x=3050;s.talk();assert.match(finish(),/정말 수고 많았다/);assert.equal(p.xp,paid);
  assert.equal(L.log().at(-1).status,'completed');
 });
 
@@ -1176,4 +1183,24 @@ test('level ten accepts an actual level-up outside the sanctum and requires Leon
  assert(L.cross('mapleDusk','camp'));p.x=1160;s.talk();
  assert.equal(L.current().id,api.bossId);assert.equal(L.current().status,'active');
  assert.equal(L.current().objectives[0].count,0);assert.equal(L.current().targetMapId,'cave');
+});
+test('older guardian saves put Leon in Windhaven after the kill, including scroll returns',()=>{
+ for(const done of [false,true]){
+  const {s,c,L}=world(true),p=c.p,api=c.LeafWindhaven;
+  for(const file of ['terrain-traversal','ascent','ascent-hunt'])
+   vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c);
+  vm.runInContext('AscentFields.install(MAPS,Story.ids)',c);
+  const quests=api.list(),bossIndex=quests.findIndex(q=>q.id===api.bossId);
+  const history=quests.slice(0,bossIndex+Number(done)).map(q=>q.id);
+  Object.assign(p.story,{chapter:1,place:'camp',id:'patrol',status:done?'done':'active',count:1,mossbackCleared:true,
+   consumables:{version:1,counts:{return_windhaven:1},until:{},visited:{windhaven:true}},
+   journal:{version:1,entries:{},pins:[],muted:[],windhaven:{version:1,pace:2,index:history.length,route:1,atCamp:true,
+    items:{},history,active:done?null:{counts:[1],seen:[]}}}});
+  p.level=10;s.restore();c.loadMap(s.ids.camp);assert.equal(s.marker(),null);
+  assert(c.LeafConsumables.use('return_windhaven',0).ok);assert.equal(p.map,s.ids.windhaven);
+  assert.equal(s.marker(),3050);assert.equal(p.x,2700);p.x=3050;
+  let lines;c.StoryDialogue.open=(q,mode,finish)=>{lines=q.fieldLines;finish()};
+  s.talk();assert.deepEqual([...lines],['무사히 돌아왔구나. 정말 수고 많았다.']);
+  assert(!L.on());assert.equal(p.xp>0,!done);
+ }
 });

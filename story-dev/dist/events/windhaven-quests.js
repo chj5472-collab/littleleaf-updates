@@ -43,7 +43,7 @@ window.LeafWindhaven=(()=>{
  add(10,'문을 등진 파수꾼',l,[goal('darkSanctum','kill','blightGuard','침식된 석상병 처치',55)]);
  const levelId='windhaven:level-ten',bossId='windhaven:sealed-guardian';
  add(9,'문을 열기 전에',l,[goal('darkSanctum','level','ten','10레벨 달성')],l,levelId);
- add(10,'문 너머의 발톱 소리',l,[goal('cave','kill','corrupted_crystal_slime','잠식된 이끼거북 처치')],l,bossId);
+ add(10,'문 너머의 발톱 소리',l,[goal('cave','kill','corrupted_crystal_slime','잠식된 이끼거북 처치')],v,bossId);
  const balanced=()=>true,contract=q=>q;
  const copy=o=>JSON.parse(JSON.stringify(o));
  const owner=()=>typeof p!=='undefined'&&p?.story&&typeof activeCharacterSlot==='number'&&
@@ -62,6 +62,8 @@ window.LeafWindhaven=(()=>{
   if(s?.version!==1||!Array.isArray(s.history))return;
   // Keep the original journal slots. The forest monologue now leads straight to Leon.
   const counts=s.active?.counts;
+  // Earlier saves kept Leon at camp after the guardian fell.
+  if(s.history.at(-1)===bossId||(atCursor(s.index)?.id===bossId&&counts?.[0]===1))s.atCamp=false;
   if(s.index===0&&Array.isArray(counts)&&!s.forestIntro){
    s.introKills=Math.min(10,Math.max(0,counts[0]||0));
    s.forestIntro=true;
@@ -159,7 +161,7 @@ window.LeafWindhaven=(()=>{
     if(!row||row.uid!==e.uid||row.itemId!==e.key||row.pending||row.enhance!==1||
        Story.shopAt()?.target!=='windhaven_smith')return false;
    }
-   if(e.kind==='scroll')s.atCamp=false;
+   if(e.kind==='scroll'||id===bossId)s.atCamp=false;
    a.counts[i]++;
   }else if(action==='report'){
    if((id===levelId||id===bossId)&&p.level<10)return false;

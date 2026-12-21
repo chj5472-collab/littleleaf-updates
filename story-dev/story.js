@@ -1089,7 +1089,8 @@ const Story=(()=>{
    if(q.id===window.LeafWindhaven?.backId)return '모닥불 야영지에서 레온과 대화';
    if(q.giverMapId==='camp'&&q.objectives?.[0]?.kind==='kill'){
     const o=q.objectives[0];
-    return o.label+' × '+o.total+' → 야영지 레온에게 보고　·　'+LeafChapter.reward(LeafChapter.number()-1).xp+' EXP';
+    const report=q.reportMapId==='windhaven'?'바람결 마을':'야영지';
+    return o.label+' × '+o.total+' → '+report+' 레온에게 보고　·　'+LeafChapter.reward(LeafChapter.number()-1).xp+' EXP';
    }
    if(q.id===window.LeafWindhaven?.optionId)return '보든에게서 강철 사냥칼 새 옵션 적용 (뽑기 6코인) → 레온에게 보고';
    if(q.id===window.LeafWindhaven?.smithId)return '보든에게서 강철 사냥칼 +1 강화 (6코인) → 레온에게 보고';
@@ -1144,8 +1145,11 @@ const Story=(()=>{
   if(window.LeafSprings?.interact())return;
   if(chapter()&&LeafChapter.talk())return true;
   if(chapter())return Windhaven.talk();
-  if(travel()&&locations()==='windhaven'&&get().history?.['windhaven:training-08']&&marker()!=null&&Math.abs(marker()-p.x)<=134&&Math.abs(p.y-GROUND)<=20){
-   StoryDialogue.open({id:'windhaven-reunion',npc:'레온',npcId:'leon',fieldLines:['천천히 준비하렴. 난 여기서 기다리마.']},'field',()=>{});
+  if(travel()&&locations()==='windhaven'&&marker()!=null&&Math.abs(marker()-p.x)<=134&&Math.abs(p.y-GROUND)<=20){
+   const cleared=get().journal?.windhaven?.history?.at(-1)===LeafWindhaven.bossId;
+   if(!cleared&&!get().history?.['windhaven:training-08'])return false;
+   const line=cleared?LeafChapter.bossGreeting:'천천히 준비하렴. 난 여기서 기다리마.';
+   StoryDialogue.open({id:'windhaven-reunion',npc:'레온',npcId:'leon',fieldLines:[line]},'field',()=>{});
    return true;
   }
   if(travel()&&locations()==='camp'&&marker()!=null&&Math.abs(marker()-p.x)<=134&&Math.abs(p.y-GROUND)<=20){

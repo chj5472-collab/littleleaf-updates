@@ -2,6 +2,7 @@
 // The journal owns objectives. The legacy stage key only adapts combat, gear and cutscenes.
 window.LeafChapter=(()=>{
  const api=window.LeafWindhaven,rows=api.list(),keys=['rage','rescue','patrol'];
+ const bossGreeting='무사히 돌아왔구나. 정말 수고 많았다.';
  const lines=[
  '…저 녀석들도 마을을 덮친 놈들과 똑같아. 이번엔 도망치지 않겠어.',
  '그 잎새를 어디서 얻었지? 검은 기운이 손끝까지 번졌구나. 우선 숨부터 골라라.',
@@ -19,7 +20,7 @@ window.LeafChapter=(()=>{
  '속삭이는 고목숲에서 가시등 멧돼지 50마리를 처치하고 야영지의 레온에게 돌아가자.',
  '검게 물든 성소에서 침식된 석상병 55기를 처치하고 야영지의 레온에게 보고하자.',
  '사냥터에서 10레벨을 달성한 뒤 모닥불 야영지의 레온에게 돌아가자.',
- '검게 물든 성소 오른쪽의 붉은 포탈로 암흑잎의 봉인전에 들어가 잠식된 이끼거북을 처치하고 레온에게 돌아가자.',
+ '검게 물든 성소 오른쪽의 붉은 포탈로 암흑잎의 봉인전에 들어가 잠식된 이끼거북을 처치한 뒤 바람결 마을 생명의 샘 오른쪽에서 레온을 만나자.',
  ];
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
@@ -189,6 +190,8 @@ window.LeafChapter=(()=>{
  const awaitingScroll=()=>number()===8&&current()?.status==='active'&&next(current())?.kind==='scroll';
  function focus(){
   if(awaitingScroll())return [];
+  if(current()?.id===api.bossId&&current().status==='ready'&&place()==='windhaven')
+   return [marker(),GROUND,'talk','생명의 샘 오른쪽에서 레온과 대화'];
   if(workshop(current()?.id)&&place()==='windhaven'){
    const option=current().id===api.optionId;
    if(current().status!=='active')return [marker(),GROUND,'talk',current().status==='ready'?(option?'레온에게 바꾼 옵션 보여 주기':'레온에게 강화한 칼 보여 주기'):'레온과 대화'];
@@ -211,6 +214,8 @@ window.LeafChapter=(()=>{
  function instruction(){
   if(completed()&&!on())return state().route?'':place()==='wind'?'오른쪽 포탈로 바람결 마을 이동':'';
   if(!on())return '';
+  if(current().id===api.bossId&&current().status==='ready')
+   return place()==='windhaven'?focus()[3]:'바람결 마을의 레온에게 보고 · '+(focus()[3]||'바람결 마을로 이동');
   if(current().id===api.levelId&&current().status==='active')return '사냥터에서 10레벨 달성 · 현재 Lv.'+p.level;
   if(current().id===api.bossId&&current().status==='active'&&place()==='darkSanctum')return '오른쪽 붉은 포탈로 암흑잎의 봉인전 입장';
   if(awaitingScroll())return place()==='windhaven'?'마을 밖에서 바람결 마을 귀환 주문서 사용':'인벤토리 소비 탭에서 바람결 마을 귀환 주문서 사용';
@@ -279,6 +284,7 @@ window.LeafChapter=(()=>{
    loadMap(index(nextStage.place));debugNear();
   }else{
    p.story.journal.windhaven={...s,index:s.index+1,history:[...s.history,q.id],active:null};
+   if(q.id===api.bossId)p.story.journal.windhaven.atCamp=false;
    sync();
   }
   return true;
@@ -337,13 +343,7 @@ window.LeafChapter=(()=>{
    return [...memory,'문을 열기 전에 한 가지 약속하자. 사냥터에서 10레벨을 달성하고 내게 돌아오렴. 그때 내가 아는 이야기를 다 해 주마.'];
   }
   if(q.id===api.bossId){
-   if(q.status==='ready')return [
-    '@레온, 이끼거북이 마지막에 발톱으로 바닥을 세 번 긁었어요. 그러곤 고개를 제 쪽으로 돌렸어요.',
-    '…내가 어릴 적엔 녀석이 그렇게 인사를 했단다. 나도 지팡이로 땅을 세 번 두드려 주곤 했지.',
-    '@저도… 검 손잡이로 세 번 두드려 줬어요. 왠지 그래야 할 것 같아서요.',
-    '그랬니. 그럼 마지막 인사는 잘 전해졌겠구나.',
-    '@등껍질에서 검은 잎이 떨어질 때, 아주머니 목소리도 멎었어요. 숲이 이렇게 조용한 건 처음이에요.',
-    '고생했다. 오늘은 내가 불을 지키마. 너는 마음 놓고 좀 자거라.'];
+   if(q.status==='ready')return [bossGreeting];
    if(q.status==='active')return ['검게 물든 성소 맨 오른쪽의 붉은 포탈이 봉인전으로 이어진단다.',
     '녀석이 크게 몸을 웅크리면 공격을 멈추고 바닥에 표시된 범위에서 벗어나거라.'];
    return ['문 너머에는 이끼거북 한 마리가 살고 있어. 길을 잃은 아이들을 등에 태워 숲 밖까지 데려다주던 녀석이지.',
@@ -351,7 +351,8 @@ window.LeafChapter=(()=>{
     '그래. 내가 처음으로 저 숲에서 길을 잃었을 때였단다.',
     '타라가 문틈으로 녀석을 봤대. 등껍질을 뒤덮은 검은 뿌리가 문밖으로 뻗어 고목숲까지 이어져 있더구나.',
     '검게 물든 성소 맨 오른쪽에 붉은 포탈이 있어. 그 너머가 암흑잎의 봉인전이야.',
-    '부탁하마. 잠식된 이끼거북을 쓰러뜨리고 돌아오렴. 힘이 다할 무렵엔 특히 조심해라. 바닥에 위험한 범위가 보이면 바로 피하거라.'];
+    '부탁하마. 잠식된 이끼거북을 쓰러뜨려 주렴. 녀석의 힘이 다할 무렵엔 특히 조심해라.',
+   '일이 끝나면 바람결 마을로 돌아오렴. 생명의 샘 오른쪽에서 기다리마.'];
   }
   if(q.id===api.backId)return q.status==='available'?[
    '이제 준비가 됐구나. 다시 모닥불 야영지로 가 보자.',
@@ -587,6 +588,6 @@ window.LeafChapter=(()=>{
     reward:p.story.history[r.id]||reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
  }
- return {respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
+ return {bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();
