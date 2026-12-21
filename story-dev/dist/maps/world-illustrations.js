@@ -62,9 +62,10 @@
    const name=(pin.getAttribute('aria-label')||'').split(' · ')[0];
    const id=places.get(name);
    if(!id)continue;
+   pin.dataset.landmark=id;
    const tile=ascent.indexOf(id);
    if(tile!==-1){
-    // These maps already use their own landscape in world-map.js.
+    // Use the dedicated preview above and keep the field background as fallback.
     ready('ascent-pins',url=>{
      if(!chart.contains(pin))return;
      const icon=pin.querySelector('svg');
@@ -76,7 +77,6 @@
     });
     continue;
    }
-   pin.dataset.landmark=id;
    if(id==='windhaven'){
     ready(id,url=>{
      if(!chart.contains(pin))return;
