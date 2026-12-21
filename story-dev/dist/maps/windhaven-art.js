@@ -119,183 +119,6 @@ const LifeSpringArt=(()=>{
    c.beginPath();c.moveTo(0,0);c.lineTo(0,-h*.82);c.stroke();c.restore();
   }c.restore();
  }
- // A site-bound blessing: inscribed ground seal, rising water veil, then
- // a golden wave that resolves into leaf sparks. No screen flash or input lock.
- function registrationSeal(c,sec,wide,floorY){
-  if(sec<=0||sec>=registrationSeconds)return;
-  const smooth=(a,b)=>{const f=sat((sec-a)/(b-a));return f*f*(3-2*f)};
-  const light=smooth(.06,.40)*(1-smooth(2.38,registrationSeconds));
-  const radius=(wide?208:150)*(.18+.82*ease(sec/.57));
-  const cyan='#67ffe7',gold='#ffce62',ivory='#fff9d4';
-  c.save();c.globalCompositeOperation='screen';
-  // Two independently counter-rotating engraved bands at the actual ground Y.
-  ring(c,0,floorY,radius,radius*.18,cyan,.78*light,5);
-  ring(c,0,floorY,radius*.96,radius*.17,gold,light,2);
-  ring(c,0,floorY,radius*.75,radius*.13,ivory,.82*light,1.5);
-  for(let i=0;i<12;i++){
-   const theta=i*TAU/12+sec*.56;
-   ring(c,0,floorY,radius*.86,radius*.155,i%2?cyan:gold,.8*light,2.8,theta+.04,.067);
-   const x=cos(theta)*radius*.95,y=floorY+sin(theta)*radius*.17;
-   c.save();c.translate(x,y);c.rotate(theta+PI/2);c.globalAlpha=light;
-   c.beginPath();c.moveTo(0,-7);c.lineTo(6,0);c.lineTo(0,7);c.lineTo(-6,0);c.closePath();
-   c.fillStyle=i%2?cyan:gold;c.fill();c.strokeStyle=ivory;c.lineWidth=1.2;c.stroke();c.restore();
-  }
-  // Ribbons form a tall translucent water column, with a bright gold rim.
-  const lift=smooth(.18,.64)*(1-smooth(1.45,2.48)),height=(wide?354:258)*ease((sec-.1)/.65);
-  if(lift>.005&&height>2){
-   const base=wide?84:58;
-   const veil=c.createLinearGradient(0,floorY-height,0,floorY);
-   veil.addColorStop(0,'#e9fff400');veil.addColorStop(.22,'#80fff44e');
-   veil.addColorStop(.65,'#12dfbf95');veil.addColorStop(1,'#a9ffef00');
-   c.globalAlpha=lift*.72;c.fillStyle=veil;c.beginPath();c.moveTo(-base,floorY);
-   c.bezierCurveTo(-base*1.15,floorY-height*.45,-base*.46,floorY-height*.8,0,floorY-height);
-   c.bezierCurveTo(base*.46,floorY-height*.8,base*1.15,floorY-height*.45,base,floorY);c.closePath();c.fill();
-   for(let k=0;k<5;k++){
-    c.beginPath();
-    for(let j=0;j<=28;j++){
-     const u=j/28,x=sin(sec*3.7+k*TAU/5+u*5.8)*base*(1-u*.57);
-     const y=floorY-height*u;
-     if(j===0)c.moveTo(x,y);else c.lineTo(x,y);
-    }
-    c.globalAlpha=lift*(k%2?.66:.9);c.strokeStyle=k%2?gold:cyan;c.lineWidth=k%2?1.6:3.3;c.stroke();
-   }
-  }
-  // A final expanding ground ripple and ascending golden petals mark registration.
-  for(let k=0;k<3;k++){
-   const f=sat((sec-1.42-k*.22)/1.30);
-   if(!f||f===1)continue;
-   const r=(wide?88:66)+(wide?205:145)*ease(f);
-   ring(c,0,floorY,r,r*.17,k%2?cyan:gold,sin(PI*f)*.88,4-k*.85);
-   ring(c,0,floorY,r-4,r*.17-1.2,ivory,sin(PI*f)*.65,1.5);
-  }
-  const burst=smooth(1.28,1.58)*(1-smooth(1.75,2.28));
-  glow(c,0,floorY-(wide?112:82),wide?180:126,gold,burst*.48);
-  for(let i=0;i<36;i++){
-   const f=sat((sec-1.28-(i%9)*.036)/(1.18+i%5*.1));
-   if(!f||f===1)continue;
-   const angle=i*2.399+f*1.3,r=(wide?90:65)+(i%7+3)*(wide?19:13)*ease(f);
-   const x=cos(angle)*r,y=floorY-(wide?245:178)*f+sin(angle)*r*.24;
-   const alpha=sin(PI*f)*light;
-   if(i%4===0)leaf(c,x,y,angle+f*3,.8+i%3*.24,i%2?gold:cyan,alpha);
-   else star(c,x,y,2+i%4,i%2?gold:ivory,alpha);
-  }
-  c.restore();
- }
- // The original three-leaf crest remains the centre of the blessing.
- function awaken(c,sec,wide){
-  if(sec<=0||sec>=2.48)return;
-  const curve=(a,b)=>{const x=sat((sec-a)/(b-a));return x*x*(3-2*x)};
-  const open=ease((sec-.22)/.49),a=curve(.04,.32)*(1-curve(1.29,2.18)),spark=curve(.42,.71)*(1-curve(1.02,1.51));
-  const y=-28-123*ease(sec/.61)-10*curve(.65,1.9);
-  const cyan='#7fffee',white='#ffffe4',gold='#ffda72';
-  function shine(x,y,r,alpha,cl=white){
-   if(alpha<.01)return;
-   c.save();c.translate(x,y);glow(c,0,0,2.1*r,cl,.57*alpha);
-   c.beginPath();c.moveTo(0,-1.56*r);c.quadraticCurveTo(1,-2,r,0);c.quadraticCurveTo(1,2,0,1.56*r);
-   c.quadraticCurveTo(-1,2,-r,0);c.quadraticCurveTo(-1,-2,0,-1.56*r);
-   c.fillStyle=white;c.globalAlpha=alpha;c.fill();c.restore();
-  }
-  c.save();if(!wide)c.scale(.78,.8);
-  c.globalCompositeOperation='source-over';
-  const depth=c.createRadialGradient(0,y,12,0,y,306);
-  [[0,'#02363f'],[.35,'#032d3e'],[.65,'#01405eb8'],[1,'#07344600']].forEach(([v,t])=>depth.addColorStop(v,t));
-  c.globalAlpha=.78*a;c.fillStyle=depth;c.fillRect(-310,y-310,620,620);
-  c.globalCompositeOperation='screen';
-  for(let i=0;i<3;i++){
-   const f=sat((sec-i*.285)/1.52),d=sin(PI*f)**.8;
-   if(!d)continue;
-   const r=20+245*(1-(1-f)**2);
-   ring(c,0,5+i*5,r,.14*r,cyan,d*.68,5);
-   ring(c,0,5+i*5,r-6,.14*r-1.3,white,d,1.6);
-  }
-  for(const side of [-1,1]){
-   for(let j=0;j<2;j++){
-    c.beginPath();
-    for(let i=0;i<70;i++){
-     const f=sat((sec-.12*j)/.89-i/92),x=side*(51+125*sin(f*PI))*sin((1-f)*PI*.87+j*.15),z=-f*142+sin(6*f)*16;
-     if(i===0){shine(x,z,11,sin(PI*f),cyan);c.moveTo(x,z)}else c.lineTo(x,z);
-    }
-    c.strokeStyle=j?white:cyan;c.lineWidth=j?1.5:4;c.globalAlpha=a*(1-curve(.74,1.24));c.stroke();
-   }
-  }
-  c.save();c.translate(0,y);
-  glow(c,0,0,96,'#23e9c2',a*.93);
-  glow(c,0,0,72,gold,(1-curve(.21,.59))*.94);
-  for(let k=0;k<32;k++){
-   const rot=k*TAU/32+sin(sec*1.5)*.16;
-   const ray=(k%4===0?227:k%2?145:186)*open*(1+.16*sin(12*k+sec*4.6));
-   if(ray<1)continue;
-   c.save();c.rotate(rot);c.beginPath();c.moveTo(-5,-24);c.lineTo(0,-ray);c.lineTo(5,-24);
-   c.fillStyle=k%2?cyan:gold;c.globalAlpha=a*(.22+spark*.39);c.fill();c.restore();
-  }
-  for(let k=0;k<2;k++){
-   const f=sat((sec-.54-k*.11)/.93);
-   if(f>0&&f<1){
-    const r=70+195*ease(f);
-    ring(c,0,0,r,r,k?cyan:gold,.72*(1-f)**2,3.5-k);
-   }
-  }
-  const size=.05+.95*open+.045*sin(curve(.42,.91)*PI);
-  c.save();c.scale(size,size);c.globalCompositeOperation='source-over';
-  ring(c,0,0,119,119,'#05434f',a*.74,9);
-  ring(c,0,0,122,122,gold,a,2.5);
-  ring(c,0,0,116,116,white,a*.94,1.5);
-  for(let k=0;k<8;k++){
-   const p=TAU*k/8+.21*sec;
-   ring(c,0,0,102,102,cyan,a*.9,2,p+.035,.112);
-   c.save();c.rotate(p);c.globalAlpha=a;
-   c.beginPath();c.moveTo(0,-141);c.lineTo(8,-119);c.lineTo(0,-105);c.lineTo(-8,-119);c.closePath();
-   c.fillStyle='#076f70';c.fill();c.strokeStyle=gold;c.lineWidth=2;c.stroke();
-   shine(0,-120,k%2?5:9,a,cyan);c.restore();
-  }
-  for(let j=0;j<24;j++){
-   const rot=j*PI/12-.32*sec;
-   if(j%3===0)shine(cos(rot)*151,sin(rot)*151,6+4*sin(6*sec+j),a,gold);
-   else star(c,cos(rot)*135,sin(rot)*135,3,white,.84*a);
-  }
-  c.restore();
-  // Bevelled, two-tone vein and rim. Each blade opens around its own stem.
-  const iris=curve(.21,.54)*(1-curve(1.33,1.94));
-  c.globalCompositeOperation='source-over';
-  for(const dir of [-1,1,0]){
-   const f=ease((sec-(dir?.34:.22))/.39);
-   if(f===0)continue;
-   const L=(dir?93:126)*f*(1-.23*curve(1.37,1.94));
-   c.save();c.translate(0,43);c.rotate(dir*(.34+f*.74+.035*sin(6*sec)));
-   c.scale(L/100,L/100);c.globalAlpha=iris;
-   const col=c.createLinearGradient(0,-100,0,0);
-   [[0,'#fffdd2'],[.23,dir?'#bfff86':'#fff785'],[.54,dir?'#33e3a9':'#ffc441'],[1,dir?'#046e71':'#de7223']].forEach(([f,h])=>col.addColorStop(f,h));
-   c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-37,-24,-27,-73,0,-100);c.bezierCurveTo(27,-73,37,-24,0,0);c.closePath();
-   c.fillStyle=col;c.fill();c.strokeStyle='#633e27';c.lineWidth=6;c.stroke();c.strokeStyle='#ffed91';c.lineWidth=4;c.stroke();
-   c.beginPath();c.moveTo(0,-98);c.bezierCurveTo(25,-70,34,-25,0,-3);c.closePath();
-   c.fillStyle=dir?'#08726466':'#e16e244d';c.fill();
-   c.beginPath();c.moveTo(0,0);c.lineTo(0,-93);
-   for(const y0 of [-21,-43])for(const s of [-1,1]){c.moveTo(0,y0);c.quadraticCurveTo(12*s,y0-7,18*s,y0-23)}
-   c.lineWidth=2;c.strokeStyle='#ffffd2';c.stroke();c.restore();
-  }
-  c.globalCompositeOperation='screen';
-  shine(0,43,15+spark*8,iris,gold);
-  shine(0,-83,5+spark*11,iris,gold);
-  shine(0,0,22,curve(.06,.22)*(1-curve(.24,.55)),cyan);
-  c.restore();
-  for(let i=0;i<76;i++){
-   const f=sat((sec-.46-(i%8)*.041)/(1.06+i%6*.12));
-   if(!f||f===1)continue;
-   const angle=2.4*i+.63*f,d=78+(59+i%9*21)*(1-(1-f)**2);
-   const x=cos(angle)*d+29*sin(i+f*5)*f,h=-139+sin(angle)*d*.74-72*f+92*f*f;
-   const opacity=sin(f*PI)**.7*sat((Math.hypot(x,h-y)-84)/36);
-   if(i%3===0){
-    c.save();c.globalCompositeOperation='source-over';c.translate(x,h);c.rotate(angle+f*5);
-    c.scale(1+.28*sin(i+f*7),.44+.56*abs(sin(i+f*8)));
-    glow(c,0,0,23,i%2?'#8affbb':gold,opacity*.5);
-    c.globalAlpha=opacity;c.beginPath();c.moveTo(-11,0);c.quadraticCurveTo(0,-13,11,0);c.quadraticCurveTo(0,10,-11,0);
-    c.fillStyle=i%2?'#7bff99':'#ffd94b';c.fill();c.strokeStyle='#fff7b4';c.lineWidth=1.5;c.stroke();
-    c.beginPath();c.moveTo(-10,0);c.quadraticCurveTo(0,-2,8,0);c.stroke();c.restore();
-   }
-   else shine(x,h,(3+i%7)*(1+.37*sin(14*f+i)),opacity,i%2?gold:cyan);
-  }
-  c.restore();
- }
  function rite(c,k,t,age,a,b){
   const rev=k==='revive',home=k==='return',heal=k==='heal';
   const dur=rev?3.1:home?2.35:heal?2.22:2.65;
@@ -480,7 +303,8 @@ const LifeSpringArt=(()=>{
   if(point.x+360<view||point.x-360>view+width)return false;
   if(!Object.hasOwn(style,state))throw new RangeError('Unknown spring state');
   const [a,b]=style[state],large=point.art==='roots',dry=state==='dry',near=state==='near';
-  const bloom=point.id==='spring_sunleaf'&&state==='activate';
+  // Every spring uses the same registration animation, regardless of basin art.
+  const bloom=state==='activate';
   if(still){t=0;if(!bloom)age=1.03}
   const size=point.id==='spring_sunleaf'?1.72:1;
   c.save();c.translate(point.x,point.baseY);
@@ -538,8 +362,7 @@ const LifeSpringArt=(()=>{
   }
   if(bloom){
    c.save();c.scale(1/size,1/size);leafBlessing(c,age,still);c.restore();
-  }else if(state==='activate'){registrationSeal(c,age,large,(point.y-point.baseY)/size+(large?64:58)-3);awaken(c,age,large);}
-  else if(!near&&state!=='idle'){
+  }else if(!near&&state!=='idle'){
    c.save();if(!large)c.scale(.82,.99);
    rite(c,state,t,age,a,b);c.restore();
   }
@@ -813,7 +636,7 @@ const WindhavenField=(()=>{
    const q=current();if(!q)return false;
    const base=style(q.id),point={...base,x:q.x??base.x,y:q.y??base.y},t=clock(),age=Math.max(0,t-since)*(scale[q.state]||1);
    g.save();g.translate(-view,0);
-   const tail=(!still||q.id==='spring_sunleaf')&&t-registeredAt<LifeSpringArt.registrationSeconds&&['near','idle'].includes(q.state);
+   const tail=t-registeredAt<LifeSpringArt.registrationSeconds&&['near','idle'].includes(q.state);
    const ok=LifeSpringArt.paint(g,point,tail?'activate':q.state,t,tail?t-registeredAt:age,art.spring,view,width,still);
    g.restore();return ok;
   }
@@ -839,9 +662,9 @@ const WindhavenField=(()=>{
    silence();latest=null;audio?.dispose();disposed=true;
   }
   // Keep the interaction prompt off the crest until registration finishes.
-  function canPrompt(still){
+  function canPrompt(){
    const state=current()?.state;
-   return (state==='idle'||state==='near')&&((still&&latest?.id!=='spring_sunleaf')||clock()-registeredAt>=LifeSpringArt.registrationSeconds);
+   return (state==='idle'||state==='near')&&clock()-registeredAt>=LifeSpringArt.registrationSeconds;
   }
   return {update,spring,village,forest,canPrompt,dispose};
  }

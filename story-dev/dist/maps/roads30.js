@@ -1907,8 +1907,11 @@ window.LeafRoads=(()=>{
     Story.npcName?.(g,'대장장이 · 대장간',smithX,438);
    }
    if(map.spring){
-    Windhaven.foreground(g,map.storyId,cam,W,t);LeafSprings.draw(g);
-    if(!close(map.spring.x))tag(g,map.spring.x,372,'생명의 샘','#a5fff4');
+    Windhaven.foreground(g,map.storyId,cam,W,t);
+    if(Windhaven.canPrompt()){
+     LeafSprings.draw(g);
+     if(!close(map.spring.x))tag(g,map.spring.x,372,'생명의 샘','#a5fff4');
+    }
    }
    if(!q&&window.LeafFinale?.replayHere()){
     StoryActors.sprite('레온',actorX(),p.x<actorX()?-1:1);
