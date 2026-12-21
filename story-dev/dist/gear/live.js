@@ -840,7 +840,7 @@ window.LeafGearUI=(()=>{
  dialog.onclick=e=>{if(e.target===dialog)closeShop()};
  window.addEventListener('keydown',e=>{
   // Let the topmost quantity dialog handle Escape without leaving the shop.
-  if(store&&e.key==='Escape'&&(dialog.querySelector('.lm-quantity')||dialog.querySelector('.lb-sale')))return;
+  if(store&&e.key==='Escape'&&(dialog.querySelector('.lf-confirm[open],.lm-quantity')||dialog.querySelector('.lb-sale')))return;
   if(store&&(e.code==='F8'||!window.LeafWindows&&e.key==='Escape')){
    e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)closeShop();
   }

@@ -1,7 +1,7 @@
 'use strict';
 window.LeafForgeScreen=(()=>{
  const F=window.LeafForge,E=window.LeafEquipment,parts=window.PrologueParts;
- const items=[...parts.slots,...parts.campSlots,...parts.huntSlots],grades=['일반','고급','사냥'];
+ const items=[...parts.slots,...parts.campSlots,...parts.huntSlots],grades=['일반','희귀','사냥'];
  const labels={attackFlat:'공격력',attackPct:'공격력',walkPct:'보행 속도'};
  const errors={cosmetic:'외형과 도감용 장비예요.',lesson:'던컨의 단검 수업을 먼저 마쳐 주세요.',
   max:'최고 단계에 도달했어요.',unknown:'지원하지 않는 강화 단계예요.'};
@@ -63,15 +63,62 @@ window.LeafForgeScreen=(()=>{
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
   const projection=el('div','lf-projection'),balanceAfter=el('span','lf-after');
   quote.append(cost,chance,balanceAfter);
+  let prompt=null;
   const run=button('lf-run','강화 연습',event=>{
-   if(!active()||busy||run.disabled||!ticket||event?.detail>1)return;
-   if(connected&&!window.confirm(items[ticket.index].name+' +'+ticket.level+' → +'+(ticket.level+1)+
-    (ticket.worn?' (착용 중)':'')+
-    (!projection.hidden&&projection.dataset.capped==='true'?'\n현재 조합은 상한에 도달해 성공해도 추가 증가가 없어요.':'')+'\n성공 확률 '+ticket.chance+'% · 비용 '+ticket.cost+' 코인'+
-    '\n잔액 '+ticket.coins+' → '+(ticket.coins-ticket.cost)+' 코인'+
-    (ticket.chance<100?'\n실패해도 비용은 소모되며 단계는 유지돼요.':'')+'\n강화할까요?'))return;
-   if(!active())return;
-   const result=session.attempt(ticket);
+   if(!active()||busy||prompt||run.disabled||!ticket||event?.detail>1)return;
+   if(!connected){attempt(ticket);return}
+   ask(ticket);
+  });
+  function ask(q){
+   const modal=el('dialog','lf-confirm');
+   prompt=modal;
+   modal.setAttribute('aria-label','장비 강화 확인');
+   const heading=el('div','lf-confirm-title');
+   heading.append(window.LeafForgeArt.hammer(),el('strong','','장비 강화'));
+   const card=el('section','lf-confirm-body'),item=el('div','lf-confirm-item');
+   const frame=el('div','lf-confirm-icon'),identity=el('div','lf-confirm-name');
+   frame.append(icon(q.index));
+   identity.append(el('strong','',items[q.index].name),el('small','',grades[q.tier]+' · '+items[q.index].label+(q.worn?' · 착용 중':'')));
+   const level=el('div','lf-confirm-level');
+   level.append(el('span','','+'+q.level),el('span','','→'),el('strong','','+'+(q.level+1)));
+   item.append(frame,identity,level);
+   const terms=el('div','lf-confirm-terms');
+   function line(name,value,cls=''){
+    terms.append(el('span','',name),el('strong',cls,value));
+   }
+   const coins=n=>n.toLocaleString('ko-KR');
+   const unit=q.stat==='attackFlat'?'':'%';
+   line('성공 시 '+labels[q.stat],'+'+q.value+unit+' → +'+(q.value+1)+unit,'lf-confirm-up');
+   line('성공 확률',q.chance+'%','lf-confirm-up');
+   line('강화 비용',coins(q.cost)+' 코인','lf-balance');
+   line('보유 코인',coins(q.coins)+' → '+coins(q.coins-q.cost));
+   card.append(item,terms);
+   if(!projection.hidden&&projection.dataset.capped==='true')
+    card.append(el('p','lf-confirm-warning','능력치 상한에 도달해 성공해도 실제 수치는 오르지 않아요.'));
+   if(q.chance<100)card.append(el('p','lf-confirm-warning','실패하면 코인만 소모되고 장비와 강화 단계는 유지돼요.'));
+   const actions=el('div','lf-confirm-actions');
+   function finish(accept){
+    if(prompt!==modal)return;
+    prompt=null;modal.close();modal.remove();
+    if(accept)attempt(q);
+    if(active()&&!run.disabled)run.focus({preventScroll:true});
+   }
+   const cancel=button('lf-no','취소',()=>finish(false));
+   const confirm=button('lf-yes','+'+(q.level+1)+' 강화하기',e=>{
+    if(!(e?.detail>1))finish(true);
+   });
+   actions.append(cancel,confirm);card.append(actions);modal.append(heading,card);
+   modal.oncancel=e=>{e.preventDefault();finish(false)};
+   modal.onclick=e=>{if(e.target===modal)finish(false)};
+   modal.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.repeat&&['Enter','Space'].includes(e.code))e.preventDefault();
+   };
+   box.append(modal);modal.showModal();cancel.focus({preventScroll:true});
+  }
+  function attempt(q){
+   if(!active()||busy||ticket!==q)return;
+   const result=session.attempt(q);
    if(!result){render();message.textContent='장비와 잔액을 다시 확인해 주세요.';return}
    busy=true;
    if(connected)settled(result);
@@ -79,14 +126,14 @@ window.LeafForgeScreen=(()=>{
    const index=E.allIds.indexOf(result.itemId),row=el('div','lf-history-row');
    row.dataset.outcome=result.success?'success':'miss';
    row.append(el('strong','',items[index]?.name||'장비'),el('span','',result.success?'+'+result.before+' → +'+result.level:'실패 · +'+result.level+' 유지'),el('small','','−'+result.cost+' 코인'));
-   history.prepend(row);while(history.children.length>5)history.children.at(-1)?.remove();
+   history.prepend(row);while(history.children.length>5)history.lastElementChild.remove();
    render(result);
    window.LeafGearFeedback?.forge?.(stage,result);
    timer=window.setTimeout(()=>{
     timer=null;busy=false;stage.dataset.hit='';
     if(active())lock();
    },620);
-  });
+  }
   desk.append(top,stage,steps,power,projection,quote,run,message,history);
   const note=el('p','lf-note',connected?(counterName?counterName+' · ':'')+'NPC 강화 서비스 · 실패하면 코인만 소모돼요. 장비와 단계는 유지돼요.':lab?'시험용 장비와 200코인으로 연습해요. 실제 캐릭터에는 반영되지 않아요.':
    '강화 연습 중 · 실제 장비와 코인은 그대로예요. 거래로 돌아가면 연습 기록이 사라져요.');
@@ -183,7 +230,9 @@ window.LeafForgeScreen=(()=>{
   }
   render();
   return {close(){
-   closed=true;observer?.disconnect();session.close();
+   closed=true;
+   if(prompt){prompt.close();prompt.remove();prompt=null}
+   observer?.disconnect();session.close();
    if(timer!==null)window.clearTimeout(timer);
   }};
  }
