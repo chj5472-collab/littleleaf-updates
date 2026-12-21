@@ -174,3 +174,86 @@ test('climb pose moves arms and boots with distance and freezes on a stationary 
  T.stepClimb(map,p,.1,{down:true});assert.deepEqual(draw(),first);
  T.enter(map);assert(!T.climber({},map,p,frame));
 });
+
+// Run the actual patched jump handler and movement tick together. Jump and
+// climb share one binding, and the key events may straddle a physics tick.
+function movementScript(){
+ let game=read('../overlay/dist/game.js');
+ for(const [file,match,replacement] of rules)if(file==='game.js'){
+  assert.equal(game.split(match).length,2,match.slice(0,65));
+  game=game.replace(match,()=>replacement);
+ }
+ function part(start,end){
+  const i=game.indexOf(start),j=game.indexOf(end,i);
+  assert(i>=0&&j>i,start);return game.slice(i,j);
+ }
+ return new vm.Script(part('function ropeJumpFX(', 'function dropThrough(')+
+  'function tick(dt){'+part('let d=((keys.has(bindings.right)', 'if(ranActive()){')+'}');
+}
+const movement=movementScript();
+function hanging(){
+ const {T,map,decks}=setup(),sounds=[];
+ const p={map:0,x:2085,y:302,vx:0,vy:0,dir:1,directKeys:true};
+ const c={p,T,map,sounds,MAPS:[map],TerrainTraversal:T,platforms:decks,WORLD:map.width,GROUND:574,playerWalkSpeed:260,
+  keys:new Set(),bindings:{left:'KeyA',right:'KeyD',jump:'KeyJ',dropThrough:'KeyS'},touchActions:new Map(),
+  started:true,menuOpen:false,action:null,scholarFlight:false,kingFight:null,movementLocked:false,stuckX:null,
+  skillLocksMovement:()=>false,isShadowArcher:()=>false,isDarkKnight:()=>false,ranActive:()=>false,
+  StoryLedger:{bonus:()=>({walkPct:0})},activeCharacterSlot:0,leafSound:{play:id=>sounds.push(id)},
+  fighterHighJump:false,diagonalJumpDirection:0,shadowPad:null,shadowStepReady:false,jumpFX:0,adventurerLandingTime:0};
+ movement.runInNewContext(c);
+ assert(T.attach(map,p,-1));c.tick(1/60);
+ return c;
+}
+for(const hz of [30,60,120])test('rope jumps work in either input order and do not re-grab at '+hz+' Hz',()=>{
+ const dt=1/hz;
+ for(const side of [-1,1])for(const order of ['together','side-first','up-first']){
+  const c=hanging(),{p,keys,T,map}=c,key=side<0?'KeyA':'KeyD';
+  if(order==='up-first'){keys.add('KeyJ');c.jump();c.tick(dt);assert(T.climbing(map))}
+  keys.add(key);
+  if(order==='side-first')for(let i=0;i<.1*hz;i++)c.tick(dt);
+  const x=p.x,y=p.y;
+  if(order!=='up-first'){keys.add('KeyJ');assert(c.jump())}
+  c.tick(dt);
+  assert.equal(T.climbing(map),null);near(p.vy,-650+1550*dt);assert.equal(p.dir,side);
+  for(let i=1;i<Math.round(.3*hz);i++)c.tick(dt);
+  assert.ok((p.x-x)*side>70&&p.y<y-100);assert.deepEqual(c.sounds,['jump']);
+  assert(!T.jumpOff(map,p,side));
+ }
+});
+test('carried direction on a midair grab does not launch until a new jump press',()=>{
+ const c=hanging(),{p,keys,T,map}=c;
+ T.detach();Object.assign(p,{x:2100,vy:220});
+ keys.add('KeyA');keys.add('KeyJ');c.jump();
+ for(let i=0;i<5;i++)c.tick(1/60);
+ assert(T.climbing(map));near(p.x,2085);assert.deepEqual(c.sounds,[]);
+ keys.delete('KeyJ');c.tick(1/60);keys.add('KeyJ');assert(c.jump());c.tick(1/60);
+ assert.ok(p.x<2085&&p.vy<0);assert.equal(T.climbing(map),null);
+ keys.clear();c.tick(1/60);keys.add('KeyJ');c.jump();assert(T.climbing(map));
+});
+test('touch, one-tap diagonal jump, grounded jumps and expired side release',()=>{
+ for(const side of [-1,1]){
+  const c=hanging();c.touchActions.set(side<0?'left':'right',1);c.touchActions.set('jump',2);
+  assert(c.jump());c.tick(1/60);assert.equal(c.p.dir,side);assert.ok(c.p.vy<0);
+  const tap=hanging();tap.diagonalJump(side);tap.tick(1/60);
+  assert.ok((tap.p.x-2085)*side>0&&tap.p.vy<0);assert.deepEqual(tap.sounds,['jump']);
+ }
+ const c=hanging();c.keys.add('KeyA');
+ for(let i=0;i<14;i++)c.tick(1/60);
+ assert.ok(c.p.vy>0);assert(!c.jump());assert.deepEqual(c.sounds,[]);
+ c.p.y=574;c.p.vy=0;assert(c.jump());near(c.p.vy,-650);
+});
+test('a platform crossing the rope between key presses does not cause a re-grab',()=>{
+ const c=hanging(),{T,map,p,keys}=c;
+ p.y=261;keys.add('KeyA');
+ for(let i=0;i<12;i++)c.tick(1/120);
+ near(p.y,262);near(p.vy,0);
+ keys.add('KeyJ');assert(c.jump());c.tick(1/120);
+ assert.equal(T.climbing(map),null);assert.ok(p.vy<0&&p.x<2085);
+});
+test('rope jump is unavailable on ladders, during movement locks and after changing maps',()=>{
+ const {T,map,p}=hanging();
+ assert(!T.stepClimb(map,p,1/60,{blocked:true,up:true,horizontal:1}));assert(!T.jumpOff(map,p,1));
+ Object.assign(p,{x:2600,y:420});assert(T.attach(map,p,-1));assert(!T.jumpOff(map,p,-1));
+ T.detach();Object.assign(p,{x:2085,y:280});assert(T.attach(map,p,-1));
+ assert(!T.stepClimb(map,p,1/60,{horizontal:-1}));T.enter(map);assert(!T.jumpOff(map,p,-1));
+});

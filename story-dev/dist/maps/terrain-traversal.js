@@ -27,7 +27,7 @@ const TerrainTraversal=(()=>{
   active=null;
   if(!map?.traversal)return map.platforms;
   const movers=map.traversal.movers.map(m=>({...m,movingTerrain:true,elapsed:0,prevX:m.x,prevY:m.y,startX:m.x,startY:m.y}));
-  active={map,climbs:map.traversal.climbs,movers,climbing:null};
+  active={map,climbs:map.traversal.climbs,movers,climbing:null,ropeGrace:0};
   active.surfaces=[...map.platforms,...movers];
   return active.surfaces;
  }
@@ -43,6 +43,8 @@ const TerrainTraversal=(()=>{
  }
  function advance(map,p,dt,canCarry=true){
   if(active?.map!==map)return;
+  // A platform can catch the player between the direction and jump events.
+  if(active.ropeGrace>0)active.ropeGrace=canCarry&&p.vy>=0?Math.max(0,active.ropeGrace-dt):0;
   const rider=canCarry&&!active.climbing&&Math.abs(p.vy)<.01?
    active.movers.find(b=>Math.abs(p.y-b.y)<.02&&inside(p,b)):null;
   for(const b of active.movers){
@@ -73,28 +75,48 @@ const TerrainTraversal=(()=>{
    (p.y!==574&&!active.surfaces.some(b=>p.x>=b.x-12&&p.x<=b.x+b.w+12&&Math.abs(p.y-b.y)<.01)));
   if(horizontal&&!aerial)return false;
   active.released=false;
+  active.ropeGrace=0;
   active.climbing=c;
-  active.carryInput=aerial&&!!horizontal;
+  active.carryInput=aerial?horizontal:0;
   active.facing=p.dir===-1?-1:1;
   active.startY=p.y;
   p.x=c.x;p.y=clamp(p.y,c.top,c.bottom);p.vx=p.vy=0;
   return true;
  }
- function stepClimb(map,p,dt,{up=false,down=false,horizontal=0,blocked=false}={}){
+ function withinClimb(c,p){
+  return Math.abs(p.x-c.x)<=32&&p.y>=c.top-8&&p.y<=c.bottom+10;
+ }
+ function jumpOff(map,p,direction){
+  if(active?.map!==map||(direction!==1&&direction!==-1))return false;
+  const c=active.climbing;
+  if(c){
+   if(c.type!=='rope'||!withinClimb(c,p))return false;
+  }else if(!active.ropeGrace||p.vy<0)return false;
+  detach();
+  active.released=true; // Holding jump must not grab the rope again.
+  p.dir=direction;p.vy=-650;
+  return true;
+ }
+ function stepClimb(map,p,dt,{up=false,down=false,horizontal=0,blocked=false,onRopeJump}={}){
   if(active?.map!==map)return false;
   if(blocked){detach();return false}
   if(!up)active.released=false;
   if(active.released)return false;
-  if(!horizontal)active.carryInput=false;
+  // Do not let a teleport trigger a jump or snap the hero back.
+  if(active.climbing&&!withinClimb(active.climbing,p)){detach();return false}
+  if(horizontal!==active.carryInput)active.carryInput=0;
   if(active.climbing&&horizontal&&!active.carryInput){
-   active.released=up&&active.climbing.type==='rope';
-   detach();return false;
+   if(up&&!down&&jumpOff(map,p,horizontal)){onRopeJump?.();return false}
+   const rope=active.climbing.type==='rope';
+   active.released=up&&rope;
+   detach();
+   // A direction key can arrive a few frames before the jump key.
+   if(rope&&!up&&!down)active.ropeGrace=.18;
+   return false;
   }
   const dir=Number(down)-Number(up);
   if(!active.climbing&&(!dir||!attach(map,p,dir,horizontal)))return false;
   const c=active.climbing;
-  // A teleported or scripted character must not snap back to the rope.
-  if(Math.abs(p.x-c.x)>32||p.y<c.top-8||p.y>c.bottom+10){active.climbing=null;return false}
   p.x=c.x;p.vx=p.vy=0;
   const next=p.y+dir*(c.type==='rope'?145:170)*Math.max(0,Math.min(.1,dt));
   p.y=clamp(next,c.top,c.bottom);
@@ -102,7 +124,7 @@ const TerrainTraversal=(()=>{
   // This frame has already resolved vertical movement, even at an endpoint.
   return true;
  }
- function detach(){if(active)active.climbing=null}
+ function detach(){if(active){active.climbing=null;active.ropeGrace=0}}
  function climbing(map){return active?.map===map?active.climbing:null}
  // A rising lift can cross a falling hero between ticks. Use the previous
  // deck top for the approach test; a deliberate down-jump starts below it.
@@ -426,5 +448,5 @@ const TerrainTraversal=(()=>{
   }
   g.restore();
  }
- return Object.freeze({install,enter,surfaces,advance,attach,stepClimb,detach,climbing,climber,landed,draw,minimap});
+ return Object.freeze({install,enter,surfaces,advance,attach,jumpOff,stepClimb,detach,climbing,climber,landed,draw,minimap});
 })();
