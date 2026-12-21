@@ -576,7 +576,7 @@
   ["game.js", "if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*patrolDt;", "if(m.road&&!m.roadBoss)LeafRoads.patrol(m,patrolDt);else if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*patrolDt;"],
   ["game.js", "const crystalHit=m.roadBoss?LeafRoads.strike(m,dt):m.storyBoss&&StoryCrystal.tick(m,dt);", "const crystalHit=m.roadBoss?LeafRoads.strike(m,dt):m.road?LeafRoads.boltHit(m,dt):m.storyBoss&&StoryCrystal.tick(m,dt);"],
   ["game.js", "else drawMobHealth(m,m.roadBoss?144:82);", "else if(!m.roadBoss||m.cardStacks||m.darkMarks)drawMobHealth(m,m.roadBoss?144:82);"],
-  ["game.js", "ctx.restore();if(!currentMap.interior&&!currentMap.yard", "ctx.restore();if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);if(!currentMap.interior&&!currentMap.yard"],
+  ["game.js", "ctx.restore();if(!currentMap.interior&&!currentMap.yard", "ctx.restore();if(currentMap.storyId==='cave')currentMap.leafField?.bossBar?.(ctx,mobs,W,performance.now()*.001);if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);if(!currentMap.interior&&!currentMap.yard"],
   ["game.js", "if(typeof LeafRoads!=='undefined')LeafRoads.install();", "if(typeof LeafRoads!=='undefined'){LeafRoads.install();LeafRoads.installSecrets();}if(typeof AscentFields!=='undefined')AscentFields.install(MAPS,Story.ids);"],
   ["game.js", "m.recoil=strong?17:9;", "m.recoil=strong?17:9;if((m.road||m.storyMob)&&typeof LeafRoads!=='undefined')LeafRoads.react(m,dir,strong,critical);"],
   ["game.js", "function drawMobHealth(m,height=82){", "function drawMobHealth(m,height=82){\n if(m.storyMob&&!m.road&&typeof LeafRoads!=='undefined')LeafRoads.impact(ctx,m);"],
@@ -639,5 +639,6 @@
   ["game.js", "npcs:StoryActors.minimapEntries(npcX,npcName)", "npcs:map.storyId==='leafHarbor'?[{x:map.npcs[0].x,y:574,name:'미라 · 출항 준비'}]:StoryActors.minimapEntries(npcX,npcName)"],
   ["game.js", "const terrainClimbing=terrainTraversal?.stepClimb", "terrainMap.harborWalk?.(p,dt);const terrainClimbing=terrainTraversal?.stepClimb"],
   ["game.js", "let floor=GROUND;for(const b of platforms)", "let floor=terrainMap.harborFloor?.(p.x,performance.now()*.001)??GROUND;for(const b of platforms)"],
-  ["game.js", " if(!m.alive||(m.hp>=m.maxHP&&!m.cardStacks&&!m.darkMarks))return;", " if(!m.alive)return;\n const showBar=m.hp<m.maxHP||m.cardStacks||m.darkMarks;\n StoryField.drawMonsterName(ctx,m,height,showBar);\n if(!showBar)return;"]
+  ["game.js", " if(!m.alive||(m.hp>=m.maxHP&&!m.cardStacks&&!m.darkMarks))return;", " if(!m.alive)return;\n const showBar=m.hp<m.maxHP||m.cardStacks||m.darkMarks;\n if(!m.mossback)StoryField.drawMonsterName(ctx,m,height,showBar);\n if(!showBar)return;"],
+  ["game.js"," block(ctx,m.x-24,m.y-height,48,6,'#344c43');"," if(m.mossback)return;\n block(ctx,m.x-24,m.y-height,48,6,'#344c43');"]
 ]

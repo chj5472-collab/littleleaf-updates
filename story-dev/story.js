@@ -92,12 +92,12 @@ const Story=(()=>{
  const encounters={
   grass:{hp:28,touch:3},stone:{hp:26,touch:4},
   rage:{hp:54,touch:5},drill:{hp:60,touch:5},
-  hunt:{hp:68,touch:6},test:{hp:98,touch:8},boss:{hp:396,touch:12}
+  hunt:{hp:68,touch:6},test:{hp:98,touch:8},boss:{hp:594,touch:12}
  };
  const hunts=new Map(stages.filter(q=>encounters[q.id]).map(q=>[q.place,q]));
  function tuneMob(m,boss){
   if(boss&&locations()==='cave'){
-   Object.assign(m,{level:10,hp:396,maxHP:396,touch:12,xp:0,mossback:true});
+   Object.assign(m,{level:10,...encounters.boss,maxHP:encounters.boss.hp,xp:0,mossback:true});
    return;
   }
   const fieldLevel=MAPS[p.map]?.huntLevel;

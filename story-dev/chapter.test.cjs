@@ -176,7 +176,7 @@ for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage'
       for(const m of c.mobs){
        assert.ok(m.alive&&m.source==='story',desc);
        assert.equal(m.level,q.level,desc);
-       const expected={wind:[54,5],training:[60,5],mushroom:n===16?[80,7]:[68,6],crystal:[98,8],cave:[396,12]};
+       const expected={wind:[54,5],training:[60,5],mushroom:n===16?[80,7]:[68,6],crystal:[98,8],cave:[594,12]};
        assert.deepEqual([m.maxHP,m.touch],expected[loc],desc);
        assert.equal(m.monsterId,({wind:'grass_slime',training:'grass_slime',mushroom:'mushroom_slime',crystal:'crystal_slime',cave:'corrupted_crystal_slime'})[loc]);
        assert.ok(m.y===574||c.MAPS[p.map].platforms.some(b=>m.y===b.y&&m.x>b.x&&m.x<b.x+b.w),desc);

@@ -66,13 +66,50 @@ const CrystalHeart=(()=>{
   else if(m.walking&&!reduced&&sin(t*4)>.45)k=1;
   g.save();g.fillStyle='#160c28ac';g.beginPath();g.ellipse(m.x,m.y,108,9,0,0,2*PI);g.fill();
   sprite(g,k,m.x,m.y,dir);
-  const x=round(m.x),y=round(m.y)-266;
-  g.fillStyle="#160e26";g.fillRect(x-94,y-25,188,38);
-  g.fillStyle="#502340";g.fillRect(x-90,y,180,9);
-  g.fillStyle=m.hp<=m.maxHP/4?"#ff5074":"#e7ab47";g.fillRect(x-90,y,round(180*m.hp/m.maxHP),9);
-  g.fillStyle="#fff3c1";g.fillRect(x-46,y-2,2,13);
-  text(g,"Lv.10  잠식된 이끼거북",x,y-6,14,"#fff2d1");
   g.restore();return true;
+ }
+ // Draw after the world transform so camera motion cannot displace the bar.
+ let tracked=null,trail=0,last=0;
+ function bossBar(g,enemies,width,now){
+  const m=enemies.find(e=>e.mossback&&e.alive&&e.hp>0&&e.maxHP>0);
+  if(!m){tracked=null;return}
+  const ratio=min(1,m.hp/m.maxHP);
+  if(tracked!==m||reduced||now-last>.5)trail=ratio;
+  else trail=max(ratio,trail-max(0,now-last)*.38);
+  tracked=m;last=now;
+  const half=min(292,round(width*.23)),x=-half,w=half*2;
+  const ink='#180f22',gold='#d99a50',light='#ffe4a2';
+  g.save();g.translate(round(width/2),90);
+  const box=(c,l,t,b,h)=>{g.fillStyle=c;g.fillRect(l,t,b,h)};
+  // Stepped bronze bezel with a dark enamel nameplate.
+  box(ink,-126,-8,252,36);box(ink,-134,-2,268,30);
+  box(gold,-123,-6,246,2);box('#492335',-123,-4,246,24);
+  box('#291828',-119,-1,238,22);
+  for(const d of [-1,1]){
+   box(gold,d<0?x:130,15,half-130,2);
+   for(let i=0;i<3;i++)box(i===0?light:gold,d*(134+i*9)-3,6+i*2,6,6);
+  }
+  g.textBaseline='middle';text(g,'Lv.10  잠식된 이끼거북',0,9,18,'#fff1c7');
+  box(ink,x-9,20,w+18,32);box(gold,x-5,23,w+10,26);
+  box(light,x-4,23,w+8,2);box('#713c36',x-4,47,w+8,2);
+  box(ink,x-2,26,w+4,20);box('#402133',x,28,w,16);
+  const fill=max(1,round(w*ratio));
+  box('#ffb964',x,28,round(w*trail),16);
+  box('#a51d41',x,28,fill,16);box('#e23950',x,29,fill,11);
+  box('#ff6b62',x,29,fill,4);box('#ffb680',x,29,fill,1);
+  box('#ffefbc',x+fill-1,28,1,16);
+  for(const d of [-1,1]){
+   const end=d*(half+12);
+   for(let i=-5;i<=5;i++){
+    const r=(6-Math.abs(i))*4;
+    box(ink,end-r,34+4*i,r*2,4);
+    if(r>4)box(gold,end-r+4,34+4*i,2*r-8,4);
+    if(r>8)box('#53162d',end-r+8,34+4*i,2*r-16,4);
+    if(r>12)box(i<0?'#ff8672':'#c72852',end-r+12,34+4*i,2*r-24,4);
+   }
+   box('#fff2bf',end-4,30,5,5);
+  }
+  g.restore();
  }
  function burst(m,at,scale){
   if(!m.alive&&m.storyBoss)broken={x:m.x,y:m.y,dir:m.crystal?.dir||m.facing||1,at,scale};
@@ -257,6 +294,6 @@ const CrystalHeart=(()=>{
   }
   g.restore();
  }
- return Object.freeze({images,enter,draw,slime,burst,effects,sound,zone,bodyScale:2.32,sign:WindForest.sign,
+ return Object.freeze({images,enter,draw,slime,bossBar,burst,effects,sound,zone,bodyScale:2.32,sign:WindForest.sign,
   shadow:WindForest.shadow,portalHeight:140,place:x=>[x,574]});
 })();
