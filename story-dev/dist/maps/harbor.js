@@ -329,7 +329,7 @@ const LeafHarbor=(()=>{
   if(!m||m.landingJob!==job)return false;
   loadMap(index);
   journal().arrivedJob=job;
-  // Keep the traveler ashore, facing left and clear of the return portal at x=540.
+  // Keep the traveler ashore, facing the inland exit.
   Object.assign(p,{x:430,y:m.harborFloor(430,performance.now()*.001),vx:0,vy:0,dir:-1});
   cam=cameraForPlayer();save();hud();return true;
  }
@@ -376,11 +376,132 @@ const LeafHarbor=(()=>{
   }
   const leafField={images:assets,draw:render,enter:assets,shadow(g,a){WindForest.shadow(g,a,floor(a.x,performance.now()*.001),[])},
    slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
-  Windhaven.data.links.push({id:storyId+'_to_'+id,from:storyId,to:id,x:540,y:574,rangeX:62,rangeY:20,
-   arrival:{x:330,y:574,dir:1},kind:'harbor',ascent:true,label:maps[ids[id]].name});
   ids[storyId]=maps.push({storyId,name,landingJob:job,music:'windhaven',width,height:720,groundY:574,
    harborWalk:step,harborFloor:floor,platforms:[],leafField,npcs:[],fieldLinks:Windhaven.linksFrom(storyId),
    min:10,range:'항구',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
+ }
+ const gate='caldeonGate',city='caldeonCity',dock='landing_warrior';
+ const guard={npcName:'수호병',npcId:'caldeonGuard',x:438,y:574};
+ const approved=()=>!!journal()?.gatePermit;
+ function guardTalk(){
+  const hero=p,slot=activeCharacterSlot,record=journal();
+  const near=()=>hero===p&&slot===activeCharacterSlot&&record&&record===journal()&&p.hp>0&&
+    MAPS[p.map]?.storyId===gate&&Math.abs(p.x-guard.x)<=132&&Math.abs(p.y-574)<20;
+  if(!started||!near()||menuOpen||Story.paused||StoryDialogue.active()||window.leafLoading)return false;
+  const fieldLines=approved()?['문은 열려 있네. 왼쪽 성문을 지나면 칼데온 시가지야.']:[
+   '잠깐! 여기는 수도 칼데온의 동문이다. 무슨 일로 왔지?',
+   '@햇살잎 마을에서 왔어요. 전사 교관님을 만나고 싶습니다.',
+   '햇살잎이라면…… 얼마 전 습격을 당했다는 그 마을 말인가?',
+   '@네. 그날 저는 도망치는 것밖에 할 수 없었어요. 저를 키워 주신 분도 그곳에서 잃었고요.',
+   '@그래서 검을 배웠어요. 바람결 마을의 레온 님이 더 강해지고 싶다면 이곳의 교관님을 찾아가라고 하셨어요.',
+   '레온이 보냈구나. 그 먼 바다를 혼자 건너오다니…… 고생 많았네.',
+   '통과해도 좋다. 왼쪽 성문으로 들어가면 시가지가 나올 거야.',
+   '그리고 이건 선배로서 하는 말이네. 그날 살아 돌아온 걸 부끄러워하지 말게. 그래야 오늘처럼 다시 검을 들 수도 있지.',
+   '@……네. 감사합니다.'];
+  StoryDialogue.open({id:'caldeon-entry',npc:guard.npcName,npcId:guard.npcId,fieldLines,alwaysShow:true},'field',()=>{
+   if(!near()||approved())return;
+   record.gatePermit=true;save();hud();
+  });
+  return true;
+ }
+ function capitalFocus(place){
+  if(place===dock)return [126,574,'dropThrough','칼데온 성벽 입구로 이동',true];
+  if(place===gate)return approved()?[212,574,'dropThrough','칼데온 시가지로 입장',true]:[guard.x,574,'talk','성문 앞 수호병과 대화'];
+  return [];
+ }
+ // Build the stonework once on a half-resolution pixel grid.
+ function masonry(){
+  const a=document.createElement('canvas');a.width=900;a.height=360;
+  const g=a.getContext('2d');
+  const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  const stone=(x,y,w,h,seed)=>{
+   box(x,y,w,h,'#42374b');box(x+1,y+1,w-2,h-3,['#967e80','#af9183','#a28379','#857581'][seed%4]);
+   box(x+1,y+1,w-2,1,'#ffdb9f');box(x+w-2,y+2,1,h-4,'#d6a57e');
+   box(x+2,y+h-3,w-5,1,'#685766');box(x+2+seed%(w-6),y+3,3,1,'#69505d');
+  };
+  const wall=(x,y,w,h)=>{
+   for(let j=0;j<h;j+=12)for(let i=0;i<w;i+=24)stone(x+i,y+j,24,12,(i/24*7+j/12*13)%29);
+  };
+  // Bridge balustrade, illuminated roadway and recessed arches.
+  for(let x=0;x<900;x+=60){
+   wall(x,243,24,36);stone(x-2,238,28,7,x);stone(x-1,236,26,5,x+1);
+   for(let y of [251,266])box(x+24,y,36,5,'#443441'),box(x+24,y,36,1,'#ffc578');
+  }
+  wall(0,270,900,90);
+  for(let x=0;x<900;x+=36)stone(x,285,36,8,x%17);
+  for(let x=38;x<900;x+=180)for(let j=0;j<29;j++){
+   const y=304+j*2,d=Math.round(Math.sqrt(1-((56-j*2)/56)**2)*66);
+   box(x+40-d,y,d*2,2,'#3b3045');if(j>5)g.clearRect(x+50-d,y,d*2-24,2);
+  }
+  wall(0,97,216,168);
+  for(let x=0;x<216;x+=36)stone(x,81,26,18,x);
+  for(const x of [0,162]){
+   wall(x,54,48,216);
+   for(let i=0;i<23;i++){
+    box(x-10+i,51-i*2,68-i*2,3,i%4?'#363555':'#77617d');
+    box(x+54-i,51-i*2,4,2,'#eda86d');
+   }
+   for(let y of [54,89,171,251])stone(x-4,y,56,9,y);
+   box(x+18,116,12,34,'#432939');box(x+21,118,6,26,'#ffbb54');box(x+23,119,2,20,'#fff5ac');
+  }
+  for(let j=0;j<68;j++){
+   const d=j<26?Math.round(Math.sqrt(26*26-(26-j)**2)*2):52;
+   box(106-d,135+j*2,d*2,2,'#523843');
+   box(106-d,135+j*2,6,2,'#dba172');box(100+d,135+j*2,6,2,'#ebbb85');
+   if(d>9)box(115-d,135+j*2,(d-9)*2,2,'#261e36');
+  }
+  for(let x of [60,140]){
+   box(x-2,99,24,4,'#4a3344');box(x,101,20,37,'#f3bd60');box(x+1,102,18,34,'#9c233e');
+   for(let i=0;i<7;i++)box(x+9-i,112+i,2+i*2,2,'#ffce65'),box(x+9-i,124-i,2+i*2,2,'#ffce65');
+  }
+  return a;
+ }
+ function installCapital(maps,ids){
+  let vista,people,bridge;
+  function texture(name){const i=new Image();i.src='assets/story/roads30/'+name+'.webp';return i}
+  for(const [storyId,name] of [[gate,'칼데온 성벽 입구'],[city,'칼데온 시가지']]){
+   const outside=storyId===gate;
+   function images(){
+    vista??=texture('0');
+    return outside?[vista,people??=texture('people-0')]:[vista];
+   }
+   function draw(g,view,span,time){
+    if(!vista?.naturalWidth)return false;
+    g.save();g.translate(-view,0);g.imageSmoothingEnabled=false;
+    if(outside){
+     g.drawImage(vista,86,0,522,246,0,0,1800,720);
+     g.drawImage(bridge??=masonry(),0,0,1800,720);
+     if(!approved()){
+      for(let x=136;x<=288;x+=16){
+       const y=374-Math.round(Math.sqrt(1-((x-212)/76)**2)*80);
+       g.fillStyle='#534357';g.fillRect(x,y,9,540-y);
+       g.fillStyle='#bb8666';g.fillRect(x+1,y,2,535-y);
+      }
+      for(const y of [384,452,516]){g.fillStyle='#675060';g.fillRect(134,y,158,10)}
+     }
+     if(people?.naturalWidth){
+      const h=120+(quiet?0:Math.round(1.5*Math.sin(time*3)));
+      g.save();g.translate(guard.x,574);if(p.x>guard.x)g.scale(-1,1);
+      g.drawImage(people,136,0,136,160,-51,-h,102,h);g.restore();
+     }
+     if(!StoryDialogue.active())Story.npcName(g,guard.npcName,guard.x,425,undefined,approved()?null:'offer');
+    }else{
+     g.drawImage(vista,0,0,724,267,0,0,1800,622);
+     for(let y=622;y<720;y+=48)g.drawImage(vista,0,247,724,20,0,y,1800,48);
+    }
+    g.restore();return true;
+   }
+   const leafField={images,draw,enter:images,shadow(g,a){WindForest.shadow(g,a,574,[])},
+    slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
+   ids[storyId]=maps.push({storyId,name,caldeon:true,leafField,width:1800,height:720,groundY:574,
+    npcs:outside?[guard]:[],music:'windhaven',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
+  }
+  for(const [from,to,x,arrival,dir] of [[dock,gate,126,1510,-1],[gate,dock,1670,278,1],
+    [gate,city,212,1510,-1],[city,gate,1670,322,1]]){
+   Windhaven.data.links.push({id:from+'_to_'+to,from,to,x,y:574,rangeX:62,rangeY:20,arrival:{x:arrival,y:574,dir},
+    kind:to===city?'cityGate':'caldeon',ascent:true,label:maps[ids[to]].name});
+  }
+  for(const key of [dock,gate,city])maps[ids[key]].fieldLinks=Windhaven.linksFrom(key);
  }
  function install(maps,ids){
   if(ids[id]!=null||ids[town]==null)return;
@@ -397,6 +518,7 @@ const LeafHarbor=(()=>{
    if(from===town){m.portals.push(edge);if(Windhaven.data.windhaven.portals!==m.portals)Windhaven.data.windhaven.portals.push(edge)}
   }
   for(const job of Object.keys(docks))installDock(maps,ids,job);
+  installCapital(maps,ids);
  }
- return Object.freeze({install,land,draw,images,talk,focus,setDeparture,pose,floorAt});
+ return Object.freeze({install,guardTalk,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
 })();

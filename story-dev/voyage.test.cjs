@@ -111,9 +111,10 @@ for(const [job,sex,seconds] of [['warrior','male',15],['mage','female',17.5],['a
   tick(12);h.closed();
   assert(tracks.every(a=>a.paused&&!a.src));assert.equal(changes.at(-1).value,.8);
   assert.deepEqual(h.transfers,['landing_'+job]);
-  const dock=c.MAPS[p.map],edge=dock.fieldLinks.find(e=>e.to==='leafHarbor');
+  const dock=c.MAPS[p.map],edge=dock.fieldLinks[0];
+  assert.deepEqual([...dock.fieldLinks].map(e=>e.to),job==='warrior'?['caldeonGate']:[]);
   assert.equal(dock.landingJob,job);assert.equal(p.dir,-1);assert.equal(p.y,574);
-  assert(p.x<edge.x-edge.rangeX);assert.equal(selection.items['pass_'+job],undefined);
+  if(edge)assert(p.x>edge.x+edge.rangeX);assert.equal(selection.items['pass_'+job],undefined);
   assert.equal(selection.passageJob,job);assert.equal(selection.arrivedJob,job);
   assert.equal(dock.name,({warrior:'칼데온 왕성항',mage:'아르카나 협곡 선착장',archer:'솔바람 숲 부두',fighter:'청운도 선착장'})[job]);
  });

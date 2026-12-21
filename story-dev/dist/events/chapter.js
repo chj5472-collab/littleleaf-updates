@@ -26,7 +26,7 @@ window.LeafChapter=(()=>{
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
  const completed=()=>!p.job&&!!p.story?.chapter&&state()?.index>=3;
- const trail=id=>MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
+ const trail=id=>!!MAPS[Story.ids[id]]?.landingJob||MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
  const travel=()=>on()||completed()&&(['wind','windhaven','hall'].includes(place())||trail(place()));
  const number=()=>(state()?.index||0)+1;
  const place=()=>MAPS[p.map]?.pathHall?'hall':MAPS[p.map]?.leonX?'ridge':MAPS[p.map]?.room?'mentor':MAPS[p.map]?.storyId;
@@ -160,6 +160,7 @@ window.LeafChapter=(()=>{
   if(!completed()||p.story.actorCue)return false;
   const from=e.from??place();
   if(e.kind==='sanctuary')return from==='hall'||p.level>=10;
+  if(e.kind==='cityGate')return !!state().gatePermit;
   if(e.ascent)return true;
   return from==='wind'&&e.to==='windhaven'||from==='windhaven'&&e.to==='wind';
  }
@@ -217,6 +218,7 @@ window.LeafChapter=(()=>{
   on()&&number()>=2&&place()==='wind'&&!p.story.actorCue?p.story.actorX??480:null;
  const awaitingScroll=()=>number()===8&&current()?.status==='active'&&next(current())?.kind==='scroll';
  function focus(){
+  if(MAPS[p.map]?.caldeon||MAPS[p.map]?.landingJob)return LeafHarbor.capitalFocus(place());
   if(place()==='leafHarbor')return LeafHarbor.focus();
   if(awaitingScroll())return [];
   if(current()?.id===api.trialId&&place()==='windhaven'&&current().status==='active')
@@ -243,7 +245,7 @@ window.LeafChapter=(()=>{
   return marker()==null?[]:[marker(),GROUND,'talk','레온과 대화'];
  }
  function instruction(){
-  if(place()==='leafHarbor')return focus()[3]||'';
+  if(place()==='leafHarbor'||MAPS[p.map]?.caldeon||MAPS[p.map]?.landingJob)return focus()[3]||'';
   if(current()?.id===api.trialId){
    const q=current();
    if(q.status==='active')return '동쪽 성소에서 네 직업 체험 · '+q.objectives.filter(o=>o.count).length+'/4';

@@ -3,7 +3,8 @@
 // or legacy map indices. Neither a level nor a quest destination is a visit.
 const LeafAtlasData=(()=>{
  const places={
-  landing_warrior:[400,215,'house','landings/warrior'],landing_mage:[400,80,'house','landings/mage'],
+  caldeonCity:[175,215,'house'],caldeonGate:[400,215,'house'],
+  landing_warrior:[625,215,'house','landings/warrior'],landing_mage:[400,80,'house','landings/mage'],
   landing_archer:[160,205,'house','landings/archer'],landing_fighter:[640,300,'house','landings/fighter'],
   leafHarbor:[319,310,'house','world-atlas/views/leafHarbor'],
   homeYard:[91,249,'tree','yard/valley'],home:[149,175,'house','home/morning','homeYard'],
@@ -63,6 +64,7 @@ const LeafAtlasData=(()=>{
   return book;
  }
  function area(map,i){
+  if(map.caldeon||map.landingJob==='warrior')return '수도 칼데온';
   if(map.landingJob)return '대륙의 항구';
   if(map.journey)return (map.journey.region||MAPS.find(m=>m.storyId===map.journey.key)?.name||map.name)+' 일대';
   if(map.storyId)return '햇살잎 일대';
@@ -78,7 +80,7 @@ const LeafAtlasData=(()=>{
   let monster='',level;
   if(id){
    const local=Story.stages.filter(q=>q.place===id);
-   if(id==='windhaven'||id==='leafHarbor')for(const n of map.npcs||[])npcs.add(n.npcName);
+   if(map.caldeon||id==='windhaven'||id==='leafHarbor')for(const n of map.npcs||[])npcs.add(n.npcName);
    if(id==='camp'&&map.campMerchant)npcs.add(map.campMerchant.npcName);
    for(const q of local)if(events.has(q.id)&&q.npc!=='모험가')npcs.add(q.npc);
    const chapter=p.story?.journal?.windhaven;
@@ -146,6 +148,8 @@ const LeafAtlasData=(()=>{
     const nodes=list.slice(n,n+size),keys=new Set(nodes.map(row=>row.place));
     const network=paths;
     const road=local?network.filter(pair=>pair.every(x=>keys.has(x))):[];
+    if(title==='수도 칼데온')for(const pair of [['landing_warrior','caldeonGate'],['caldeonGate','caldeonCity']])
+     if(pair.every(x=>keys.has(x)))road.push(pair);
     const rows=Math.ceil(nodes.length/4);
     nodes.forEach((node,k)=>{
      const row=Math.floor(k/4),cols=Math.min(4,nodes.length-row*4);

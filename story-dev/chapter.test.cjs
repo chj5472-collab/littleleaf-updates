@@ -248,7 +248,7 @@ test('ash report switches route once and blocks premature exits',()=>{
 
 // Run the same engine functions Start-Story patches, including the generic portal fallback.
 function installTravel(c){
- let src=fs.readFileSync(require('node:path').join(process.env.LEAF_TEST_DIST,'game.js'),'utf8');
+ let src=fs.readFileSync(require('node:path').join(process.env.LEAF_TEST_DIST||__dirname+'/../overlay/dist','game.js'),'utf8');
  for(const [f,a,b] of require('./rules.json'))if(f==='game.js'){
   assert.equal(src.split(a).length,2,a);src=src.replace(a,()=>b);
  }
@@ -1325,4 +1325,33 @@ for(const job of ['warrior','mage','archer','fighter'])test('statue trial and si
  assert.deepEqual(Object.entries(state.items).filter(([k,v])=>v&&k.startsWith('pass_')),[[api.paths[job].ticket,1]]);
  const passes=c.LeafQuestItems.snapshot().filter(r=>r.count>0&&r.id.startsWith('pass_'));assert.equal(passes.length,1);assert.equal(passes[0].name,api.paths[job].town+'행 승선권');
  assert.equal(L.route().to,'leafHarbor');p.x=4310;assert(L.portal());assert.equal(p.map,s.ids.leafHarbor);p.x=140;assert(L.portal());assert.equal(p.map,s.ids.windhaven);
+});
+test('Caldeon checks the traveler once, opens the city after dialogue and keeps both return paths',()=>{
+ const {s,c,L}=world(),p=c.p;
+ Object.assign(c,{initializeStats(){},restoreCharacterQuickbar(){}});
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/harbor.js','utf8')+';LeafHarbor.install(MAPS,Story.ids)',c);
+ s.jump(c.LeafWindhaven.trialId);
+ const src=installTravel(c);
+ Object.assign(c,{platforms:[],StoryActors:{minimapEntries:()=>[]},LeafMinimap:{render:d=>c.mini=d},$:()=>null,druidGardenRank:()=>0});
+ vm.runInContext(src.match(/function drawLocalMap\(\)\{[^]*?\n\}/)[0],c);
+ function pins(...xs){c.drawLocalMap();assert.deepEqual(Array.from(c.mini.portals,e=>e.x),xs)}
+ const state=p.story.journal.windhaven;
+ state.history.push(c.LeafWindhaven.trialId);state.index++;state.active=null;
+ Object.assign(state,{destinationJob:'warrior',passageJob:'warrior',arrivedJob:'warrior'});
+ const go=id=>c.loadMap(s.ids[id]),at=id=>assert.equal(p.map,s.ids[id]);
+ function reload(){p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map)}
+ for(const job of ['fighter','mage','archer','warrior']){
+  const id='landing_'+job;go(id);reload();at(id);
+  pins(...(job==='warrior'?[126]:[]));
+  p.x=540;assert(!c.travelPortal());assert.equal(s.exit(),undefined);
+ }
+ p.x=126;assert(c.travelPortal());at('caldeonGate');assert.equal(p.x,1510);
+ pins(1670);assert.equal(c.mini.npcs[0].name,'수호병');assert(!s.talk());p.x=212;assert(!c.travelPortal());assert(!L.cross('caldeonGate','caldeonCity'));
+ let end;c.StoryDialogue.open=(q,mode,next)=>{assert.equal(q.npc,'수호병');end=next};
+ p.x=438;assert(s.talk());assert(!L.open(c.MAPS[p.map].fieldLinks.find(e=>e.to==='caldeonCity')));
+ c.activeCharacterSlot=1;end();c.activeCharacterSlot=0;assert(!p.story.journal.windhaven.gatePermit);
+ assert(s.talk());end();reload();at('caldeonGate');assert(p.story.journal.windhaven.gatePermit);
+ pins(1670,212);p.x=212;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,1510);reload();at('caldeonCity');
+ p.x=1670;assert(c.travelPortal());at('caldeonGate');assert.equal(p.x,322);
+ p.x=1670;assert(c.travelPortal());at('landing_warrior');assert.equal(p.x,278);
 });

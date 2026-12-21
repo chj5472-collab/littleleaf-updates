@@ -106,6 +106,7 @@ const StoryTutorial=(()=>{
   const q=Story.current(),a=p.story;
   if(window.LeafChapter?.on()&&LeafChapter.number()===24)return LeafChapter.guide();
   if(!q||!Story.here())return;
+  if(MAPS[p.map]?.caldeon||MAPS[p.map]?.landingJob==='warrior')return LeafChapter.guide();
   const loot=Story.pickupGuide?.();
   if(loot)return loot;
   if(StoryPrologue.outside()&&a.prologue==='walk'&&p.x<StoryPrologue.doorX()-140&&(!bindings.right||bindings.right==='ArrowRight'))

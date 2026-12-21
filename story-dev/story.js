@@ -1146,6 +1146,8 @@ const Story=(()=>{
  }
  function talk(){
   if(!started||menuOpen||Story.paused)return;
+  if(locations()==='caldeonGate')return LeafHarbor.guardTalk();
+  if(MAPS[p.map]?.landingJob||MAPS[p.map]?.caldeon)return false;
   if(StoryPrologue.outside())return;
   if(window.LeafSprings?.interact())return;
   if(chapter()&&LeafChapter.talk())return true;
@@ -1472,7 +1474,7 @@ const Story=(()=>{
      if(e.bossGate)drawTravelPortal(e.x,'[보스] '+name,'보스방 입장',168,true);
      else drawTravelPortal(e.x,name,'이동',140);
     }
-    else Windhaven.lockedPortal(ctx,e);
+    else if(e.kind!=='cityGate')Windhaven.lockedPortal(ctx,e);
    }
   }else if(place==='village'){
    // Keep Elina beside Mia while waiting for the walk to start, including on reload.
