@@ -24,7 +24,7 @@ test('all 21 item definitions, 9 enhancement paths, three levels and no spending
   for(let level=0;level<3;level++){
    const q=session.quote(uid);
    assert.equal(q.stat,({0:'attackFlat',4:'haste',5:'walkPct'})[i%7]);
-   const base=i%7===0?(i===0?4:6):(i<7||i>=14?1:2);
+   const base=i%7===0?(i===0?3:i===7?6:8):(i<7?1:2);
    assert.equal(q.value,base+level);
    assert.equal(q.chance,[100,85,65][level]);
    assert.equal(q.cost,(i<7?4:6)*(level+1));

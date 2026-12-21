@@ -14,13 +14,8 @@ window.LeafGearUI=(()=>{
  const grade=(i,rank=1)=>grades[rank-1]||grades[0];
  const effect=(i,level=0)=>{
   const boost=level<=window.LeafForge.limit?level:0;
-  const percent=items[i].camp?2:1;
-  switch(i%7){
-   case 0:return '공격력 +'+((i===0?4:6)+boost);
-   case 4:return '공격속도 +'+(percent+boost)+'%';
-   case 5:return '보행 +'+(percent+boost)+'%';
-   default:return '추가 효과 없음';
-  }
+  const base=window.LeafEquipment.intrinsic({itemId:ids[i]});
+  return base.label+' +'+(base.value+([0,4,5].includes(i%7)?boost:0))+base.unit;
  };
  const at=(mask,i)=>mask&(1<<i)?i+(mask&(16384<<i)?14:mask&(128<<i)?7:0):-1;
  function change(mask,index){
@@ -466,7 +461,7 @@ window.LeafGearUI=(()=>{
     bag.sort((x,y)=>Number(pair.includes(y.uid))-Number(pair.includes(x.uid)));
     if(hat)list.append(el('p','ll-training','방금 산 밀짚모자를 더블 클릭해 장착하세요.'));
     else if(a.chapter&&window.LeafChapter?.on()&&pair.every(id=>bag.some(r=>r.uid===id))){
-     list.append(el('p','ll-training',items[ids.indexOf('iron_dagger')].name+' +4 · '+items[ids.indexOf('steel_hunting_knife')].name+' +6　강한 무기를 더블 클릭하세요.'));
+     list.append(el('p','ll-training',items[ids.indexOf('iron_dagger')].name+' +3 · '+items[ids.indexOf('steel_hunting_knife')].name+' +6　강한 무기를 더블 클릭하세요.'));
      LeafChapter.record('gear','compare');
     }else list.append(el('p','ll-training','레온의 무기 두 자루를 비교하고 더 강한 쪽을 더블 클릭하세요.'));
    }
@@ -478,7 +473,8 @@ window.LeafGearUI=(()=>{
     const name=grades[row.grade-1]+' · '+items[i].name+(level?' +'+level:'')+
      (option.rank&&base==='추가 효과 없음'?'':' · '+base)+
      (option.rank?' · '+option.label+' 옵션 '+option.text+(option.protected?' · 자동 판매 보호':''):'');
-    const use=training()?uid===a.knifeUid?()=>{if(Story.wearKnife(uid))closeMenu()}:null:
+    const locked=!worn&&!window.LeafEquipment.canWear(p,ids[i]);
+    const use=locked?null:training()?uid===a.knifeUid?()=>{if(Story.wearKnife(uid))closeMenu()}:null:
      host?()=>request(host,worn?'unequip':'equip',{uid}):null;
     const cell=add(glyph(i),name,worn,use,null,'',()=>{
      const data=info.gear(p,record.slot,i,uid);
@@ -489,7 +485,8 @@ window.LeafGearUI=(()=>{
     if(training()&&uid===a.knifeUid)cell.classList.add('lt-knife');
     if(hat&&uid===hat)cell.classList.add('lt-hat');
     const badges=managed.decorate(cell,row);
-    if(!worn&&use)markUpgrade(cell,info.gear(p,record.slot,i,uid).changes.map(c=>c.trend==='up'?'gain':'loss'));
+    if(locked)cell.append(el('span','lb-level','Lv.'+window.LeafEquipment.levelOf(ids[i])));
+    else if(!worn&&use)markUpgrade(cell,info.gear(p,record.slot,i,uid).changes.map(c=>c.trend==='up'?'gain':'loss'));
     if(badges)cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · '+badges);
     if((training()&&a.knifeUid===uid)||pair?.includes(uid))cell.classList.add('ll-objective');
    }

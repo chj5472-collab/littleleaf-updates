@@ -58,16 +58,16 @@ test('installed attack formula and movement use worn stats once, including the j
  const {c,m}=setup();
  Object.assign(c,{p:m.p,activeCharacterSlot:0,statValue:()=>0,mainStat:()=>0,equippedWeapon:()=>null,
   fighterConditioning:()=>0,attackPowerMultiplier:()=>1.5,playerWalkSpeed:260,d:1,action:null});
- Object.assign(c.p,{level:1,vy:0,jobSkills:{}});
+ Object.assign(c.p,{level:7,vy:0,jobSkills:{}});
  const run=src=>vm.runInContext(src,c);
  const formula=read('../overlay/dist/jobs-data.js').split('\n').find(l=>l.startsWith('function basicPower('));
  assert(formula);run(formula);run(read('dist/gear/host.js'));
  const walk=JSON.parse(read('rules.json')).find(r=>r[1]==='p.vx=d*playerWalkSpeed*')[2]+'1';
  const close=(a,b)=>assert(Math.abs(a-b)<1e-8,a+' vs '+b);
- close(run('basicPower()'),(12+6)*1.5*1.02);close(run(walk),265.2);
+ close(run('basicPower()'),(12*1.72+6)*1.5*1.02);close(run(walk),265.2);
  c.p.vy=-100;close(run(walk),260);c.p.vy=0;c.action={};close(run(walk),260);
- c.action=null;c.p.job='mage';close(run('basicPower()'),12*1.5*1.02);close(run(walk),260);
- c.activeCharacterSlot=null;close(run('basicPower()'),18);
+ c.action=null;c.p.job='mage';close(run('basicPower()'),12*1.72*1.5*1.02);close(run(walk),260);
+ c.activeCharacterSlot=null;close(run('basicPower()'),18*1.72);
 });
 test('a legacy full bag collects waiting items into the new space once on arrival',()=>{
  const {ledger,E}=setup(),player={coins:22,story:{id:'hunt'}};
@@ -84,7 +84,7 @@ test('all 21 items restore with a single 3% book bonus and actual hunt stats',()
  for(const id of E.huntIds)assert(m.equip(m.receive(id).uid));
  const p=JSON.parse(JSON.stringify(m.p));ledger.restore(p);
  assert.equal(ledger.inspect(p,0).registered,21);
- assert.deepEqual({...ledger.bonus(p,0)},{attackFlat:6,attackPct:3,walkPct:1});
+ assert.deepEqual({...ledger.bonus(p,0)},{attackFlat:8,attackPct:3,walkPct:2});
  p.job='mage';assert.deepEqual({...ledger.bonus(p,0)},{attackFlat:0,attackPct:3,walkPct:0});
 });
 test('enhancements enter installed attack and walking once and respect equipment caps before collection',()=>{
@@ -93,19 +93,19 @@ test('enhancements enter installed attack and walking once and respect equipment
  for(const id of E.huntIds){const item=m.receive(id);item.enhance=3;m.equip(item.uid)}
  Object.assign(c,{p:m.p,activeCharacterSlot:0,statValue:()=>0,mainStat:()=>0,equippedWeapon:()=>null,
   fighterConditioning:()=>0,attackPowerMultiplier:()=>1.5,playerWalkSpeed:260,d:1,action:null});
- Object.assign(c.p,{level:1,vy:0,jobSkills:{}});
+ Object.assign(c.p,{level:7,vy:0,jobSkills:{}});
  run(read('../overlay/dist/jobs-data.js').split('\n').find(l=>l.startsWith('function basicPower(')));
  run(read('dist/gear/host.js'));
  const walk=JSON.parse(read('rules.json')).find(r=>r[1]==='p.vx=d*playerWalkSpeed*')[2]+'1';
  const check=(power,speed)=>{
   assert(Math.abs(run('basicPower()')-power)<1e-8);assert(Math.abs(run(walk)-speed)<1e-8);
  };
- check(21*1.5*1.03,260*1.04);
+ check((12*1.72+11)*1.5*1.03,260*1.05);
  c.p=JSON.parse(JSON.stringify(c.p));
  c.p.gear.inventory.find(r=>r.itemId==='jade_training_gloves').options=[{attackPct:14,walkPct:8}];
- check(21*1.5*1.17,260*1.10);
+ check((12*1.72+11)*1.5*1.17,260*1.10);
  assert.equal(run('StoryLedger.inspect(p,0).attackPct'),17);
- c.p.job='mage';check(12*1.5*1.03,260);
+ c.p.job='mage';check(12*1.72*1.5*1.03,260);
 });
 
 test('critical stats default to zero and each real hit rolls once before HP and digits',()=>{
@@ -196,7 +196,7 @@ test('Duncan retains old pants and converts each saved trade step only once',()=
   ledger.resume(p,0);ledger.restore(p);ledger.resume(p,0);
   assert.equal(p.story.count,expected);assert.equal(p.story.hatUid,hat);
   assert.equal(p.story.saleIds.length,count===0?1:0);
-  assert.equal(JSON.stringify(p.gear.inventory, (key,value)=>key==='baseRoll'?undefined:value),before);
+  assert.equal(JSON.stringify(p.gear.inventory, (key,value)=>['baseRoll','rollVersion'].includes(key)?undefined:value),before);
  }
 });
 test('a save made between Robin and Duncan reuses a legacy pair without adding another',()=>{

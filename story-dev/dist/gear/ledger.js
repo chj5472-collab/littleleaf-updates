@@ -5,13 +5,13 @@ const StoryLedger=(()=>{
  const first=id=>window.LeafFirstJob?.get(id);
  const originalCount=g=>g.collection.filter(id=>E.allIds.includes(id)).length;
  const stats={
-  amethyst_fang:{attackFlat:6},redcap_boots:{walkPct:1},
-  iron_dagger:{attackFlat:4},steel_hunting_knife:{attackFlat:6},
+  amethyst_fang:{attackFlat:8},redcap_boots:{walkPct:1},
+  iron_dagger:{attackFlat:3},steel_hunting_knife:{attackFlat:6},
   worn_leather_shoes:{walkPct:1},traveler_boots:{walkPct:2}
  };
- function normalized(raw){
+ function normalized(raw,level){
   if(raw==null||raw.version!==1||!Array.isArray(raw.inventory))return null;
-  const clean=E.restoreGear(raw,E.allIds);
+  const clean=E.restoreGear(raw,E.allIds,level);
   // Unknown or duplicate records may contain future data. Preserve them verbatim.
   if(clean.inventory.length!==raw.inventory.length||
     (raw.collection!=null&&(!Array.isArray(raw.collection)||raw.collection.some(id=>!E.allIds.includes(id)&&!first(id)))))return null;
@@ -29,7 +29,7 @@ const StoryLedger=(()=>{
   for(const row of g.inventory){
    if(!row||row.pending||typeof row.uid!=='string'||!row.uid.trim())continue;
    const index=E.allIds.indexOf(row.itemId);
-   if(index<0||g.equipped[E.slots[index%E.slots.length]]!==row.uid)continue;
+   if(index<0||!E.canWear(player,row.itemId)||g.equipped[E.slots[index%E.slots.length]]!==row.uid)continue;
    const option=lookup(row.options);
    if(!option)continue;
    let matches=0;
@@ -48,7 +48,7 @@ const StoryLedger=(()=>{
  function restore(player){
   player.critChancePct=Math.min(100,percent(player.critChancePct));
   player.critDamagePct=percent(player.critDamagePct);
-  const clean=normalized(player.gear);
+  const clean=normalized(player.gear,player.level);
   if(clean)player.gear=clean;
  }
  const capacity=50;
@@ -106,7 +106,7 @@ const StoryLedger=(()=>{
   if(!Number.isInteger(slot)||slot<0||player.adventurerGear!=null)return null;
   const last=sessions.get(player);
   if(last?.gear===player.gear&&last?.slot===slot&&last.jobKey===player.job)return last;
-  if(player.gear!=null&&!normalized(player.gear))return null;
+  if(player.gear!=null&&!normalized(player.gear,player.level))return null;
   // Archived adventurer gear stays in the same save but does not consume the new 50 slots.
   const archive=window.LeafFirstJob?.eligible(player)?player.gear?.inventory?.filter(r=>!first(r.itemId)&&!r.pending).length||0:0;
   const model=E.create({player,slot,stats,capacity:capacity+archive,trial:false,drops});
@@ -301,7 +301,7 @@ const StoryLedger=(()=>{
   return {coins,item:won?groundGear(player,slot,row.itemId):null};
  }
  function inspect(player,slot){
-  const gear=normalized(player.gear);
+  const gear=normalized(player.gear,player.level);
   if(!gear||!Number.isInteger(slot)||slot<0)return null;
   // Detached read-only calculation. Never open a shop, grant, or enable sample drops.
   const model=E.create({slot,trial:false,drops:[],stats,player:{gear,job:player.job}});
@@ -319,7 +319,7 @@ const StoryLedger=(()=>{
   if(!b)lines.push(player.gear==null?'실제 장비 기록이 없습니다. F8 시험 착용은 저장되지 않습니다.':'읽을 수 없는 장비 기록입니다. 원본을 유지했습니다.');
   if(!saved)lines.push('저장본을 확인할 수 없습니다.');
   else{
-   const same=JSON.stringify(normalized(saved.gear)??saved.gear)===JSON.stringify(normalized(player.gear)??player.gear);
+   const same=JSON.stringify(normalized(saved.gear,saved.level)??saved.gear)===JSON.stringify(normalized(player.gear,player.level)??player.gear);
    lines.push(same?'현재 장비와 저장본 일치':'현재 장비와 저장본이 다릅니다.');
   }
   if(b)lines.push('보유 '+b.owned+'개 · 수령 대기 '+b.pending+'개',

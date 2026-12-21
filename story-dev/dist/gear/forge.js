@@ -5,9 +5,9 @@ window.LeafForge=(()=>{
  const rates=[100,85,65],costs=[[4,8,12],[6,12,18],[6,12,18]];
  const limit=rates.length;
  const types={
-  blade:{key:'attackFlat',base:[4,6,6]},
-  gloves:{key:'haste',base:[1,2,1]},
-  boots:{key:'walkPct',base:[1,2,1]}
+  blade:{key:'attackFlat'},
+  gloves:{key:'haste'},
+  boots:{key:'walkPct'}
  };
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
  const protectedKnife=(player,row)=>player.story?.id==='knife'&&player.story.status==='active'&&
@@ -59,7 +59,7 @@ window.LeafForge=(()=>{
   function terms(entry,shards=false){
    const {row,index,part,tier,level,worn,locked}=entry;
    const stat=first&&window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).stat;
-   const type=first?{key:stat.key,base:[0,0,stat.value]}:types[part],coins=player.coins;
+   const type=first?{key:stat.key}:types[part],coins=player.coins;
    const material=first&&shards===true;
    const balance=gear.forgeShards??0;
    const required=first&&!locked?window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).rank*(level+1):0;
@@ -121,7 +121,7 @@ window.LeafForge=(()=>{
   const copy={coins:valid(player.coins)?player.coins:0,job:player.job,
    story:story&&{id:story.id,status:story.status,count:story.count,knifeUid:story.knifeUid},
    gear:{version:1,equipped:{...gear?.equipped},inventory:gear?.version===1&&Array.isArray(gear.inventory)?
-    gear.inventory.map(r=>r&&({uid:r.uid,itemId:r.itemId,baseRoll:r.baseRoll,enhance:r.enhance,options:r.options?.map?.(o=>({...o})),pending:r.pending})):[]}};
+    gear.inventory.map(r=>r&&({uid:r.uid,itemId:r.itemId,baseRoll:r.baseRoll,rollVersion:r.rollVersion,enhance:r.enhance,options:r.options?.map?.(o=>({...o})),pending:r.pending})):[]}};
   return session({player:copy,slot,current:()=>current()});
  }
  return Object.freeze({session,practice,delta,limit,rateAt:level=>rates[level]});

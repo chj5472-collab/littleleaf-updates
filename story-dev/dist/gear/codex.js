@@ -95,7 +95,13 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
     if(!group.some((_,j)=>visible(start+j)))continue;
     const label=el('div','ll-book-group');
     label.classList.add('lc-adventurer-set');
-    label.append(el('strong','',setTitle(setNames[start/width])+' ('+count+'/'+group.length+')'),
+    const E=window.LeafEquipment,lv=E.levelOf(group[0]);
+    const best=Math.max(...group.map(id=>E.bestGrade(player.gear,id)));
+    const badge=el('b','lc-best-grade',best?'최고 '+E.gradeNames[best-1]:'미획득');
+    badge.style.color=best?E.gradeColors[best-1]:'#c3cfcb';
+    badge.title='세트에서 실제로 획득한 최고 등급';
+    label.append(el('strong','','Lv.'+lv+' '+setTitle(setNames[start/width])+' ('+count+'/'+group.length+')'),badge,
+     el('small','lc-set-limit','상한 '+E.gradeNames[E.gradeCap(lv)-1]),
      el('span','',info.setBase(start,group.length,slot)));
     grid.append(label);
     for(let j=0;j<group.length;j++){
@@ -136,7 +142,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
    },'ll-button lc-filter');
    pressed(filter,index===view.filter);filter.disabled=!n;filters.append(filter);
   });
-  left.append(filters,grid,el('div','lc-key','7종 착용 기본 합계 · 별도 세트 효과 없음 · 판매 후에도 등록 유지'));
+  left.append(filters,grid,el('div','lc-key','최고는 세트 내 획득 기록 · 상한은 가능한 태생 등급 · 판매 후에도 기록 유지'));
   layout.append(left,side);
   const tabs=el('div','lc-library-tabs');
   tabs.setAttribute('role','group');tabs.setAttribute('aria-label','도감 종류');

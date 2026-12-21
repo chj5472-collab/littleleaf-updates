@@ -231,3 +231,6 @@
 @media(max-width:690px){
  #inventoryDetails .lc-codex .ll-grid.ll-book{max-height:42dvh;flex:auto}
 }
+
+#inventoryDetails .lc-best-grade{display:inline-block;white-space:nowrap;font-size:12px;line-height:1.5;background:#15382e;border-radius:5px;padding:1px 7px}
+#inventoryDetails .lc-set-limit{white-space:nowrap;font-size:11px;color:#664622}

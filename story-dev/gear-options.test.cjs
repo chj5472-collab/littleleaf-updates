@@ -108,7 +108,7 @@ test('existing equipment inspector applies percent caps before the book and keep
   const r=model.receive(id);O.acquired(r,'shop',fixed(.1,.96));model.equip(r.uid);
   r.enhance=2;
  }
- const b=ledger.inspect(p,1);assert.equal(b.attackFlat,6);assert.equal(b.attackPct,16);assert.equal(b.book,1);
+ const b=ledger.inspect(p,1);assert.equal(b.attackFlat,5);assert.equal(b.attackPct,16);assert.equal(b.book,1);
  for(const r of p.gear.inventory)r.options=[{walkPct:3}];
  const walk=ledger.inspect(p,1);assert.equal(walk.walkPct,10);assert.equal(walk.attackPct,1);
  p.job='mage';const mage=ledger.inspect(p,1);assert.equal(mage.walkPct,0);assert.equal(mage.attackPct,1);
@@ -213,7 +213,7 @@ test('equipped crit uses valid UIDs and the highest damage after removal, reroll
  for(const r of rows)assert(O.acquired(r,'hunt',fixed(.3,.99)));
  assert.deepEqual(pair(),[0,0]);
  for(const r of rows)assert(model.equip(r.uid));
- assert.deepEqual(pair(),[71,30]);
+ assert.deepEqual(pair(),[70.5,30]);
  for(const r of rows.slice(2))model.unequip(E.slots[rows.indexOf(r)]);
  rows[0].options=[{critChancePct:5}];rows[1].options=[{critChancePct:8}];
  assert.deepEqual(pair(),[13,25]);
@@ -295,13 +295,66 @@ test('every drop has a ceiling at least as high as its current grade and no high
 test('all seven inherent stats use actual worn rolls and turn off after job change',()=>{
  const {E,c,p,model,ledger}=setup();
  for(const [i,id] of E.ids.entries()){
-  const r=model.receive(id);r.baseRoll=[12,13,20,5,6,5,6][i];r.options=[{attackPct:1}];model.equip(r.uid);
+  const r=model.receive(id);r.rollVersion=2;r.baseRoll=[9,15,15,2,4,4,2][i];r.options=[{attackPct:1}];model.equip(r.uid);
  }
- assert.deepEqual([...E.slots].map(slot=>E.equippedBase(p,slot)),[12,13,20,5,6,5,6]);
- assert.equal(ledger.critChance(p),6);assert.equal(ledger.inspect(p,1).walkPct,5);
+ assert.deepEqual([...E.slots].map(slot=>E.equippedBase(p,slot)),[9,15,15,2,4,4,2]);
+ assert.equal(ledger.critChance(p),2);assert.equal(ledger.inspect(p,1).walkPct,4);
  c.p=p;c.incomingDamage=x=>x;vm.runInContext(read('host.js'),c);
- assert.equal(c.incomingDamage(100),95);
- assert.equal(Array.from({length:10},()=>c.incomingDamage(4)).reduce((a,b)=>a+b),38);
+ assert.equal(c.incomingDamage(100),98);
+ assert.equal(Array.from({length:25},()=>c.incomingDamage(4)).reduce((a,b)=>a+b),98);
  p.job='mage';assert.equal(c.incomingDamage(100),100);
  assert([...E.slots].every(slot=>!E.equippedBase(p,slot)));
+});
+
+test('wear levels and grade limits are independent of player level and drop zone',()=>{
+ const {E,p,model,ledger}=setup();
+ for(const [i,id] of E.allIds.entries()){
+  const min=[1,5,7][Math.floor(i/7)],r=model.receive(id);
+  assert.equal(E.levelOf(id),min);p.level=min-1;assert(!model.equip(r.uid));
+  p.level=min;assert(model.equip(r.uid));
+ }
+ p.level=6;ledger.restore(p);
+ assert.equal(p.gear.inventory.length,21);assert(Object.values(p.gear.equipped).every(v=>v===null));
+ for(const [lv,cap] of [[1,3],[10,3],[11,4],[30,4],[31,5],[60,5]])assert.equal(E.gradeCap(lv),cap);
+});
+test('all 30 levels have adjacent disjoint bands, 5-step HP/MP and tenth-step percentage rolls',()=>{
+ const {E}=setup(),band=E.rangeAt;
+ for(let lv=1;lv<=30;lv++)for(const slot of E.slots){
+  let last;
+  for(let rank=1;rank<=E.gradeCap(lv);rank++){
+   const b=band(lv,slot,rank);
+   if(last)assert.equal(Math.round((last.max+b.step)*10),Math.round(b.min*10));
+   if(['shirt','hat'].includes(slot)){
+    assert.equal(b.min%5,0);assert.equal(b.max%5,0);assert.equal(b.count,lv<=10?1:2);
+   }else if(slot!=='blade')assert.equal(b.step,.1);
+   last=b;
+  }
+  assert.equal(band(lv,slot,E.gradeCap(lv)+1),null);
+ }
+ const pair=(lv,part,r)=>{const {min,max}=band(lv,part,r);return [min,max]};
+ assert.deepEqual(pair(1,'blade',3),[7,9]);assert.deepEqual(pair(5,'blade',3),[11,14]);
+ assert.deepEqual(pair(7,'blade',3),[13,16]);assert.deepEqual(pair(10,'blade',3),[16,19]);
+ assert.deepEqual(pair(11,'hat',4),[45,50]);assert.deepEqual(pair(30,'shirt',4),[90,95]);
+ assert.deepEqual(pair(30,'hat',4),[65,70]);assert.deepEqual(pair(30,'blade',4),[52,59]);
+ assert.deepEqual(pair(30,'cape',1),[4.5,5]);assert.deepEqual(pair(7,'gloves',1),[1.7,2.7]);
+});
+test('earlier rolls retain birth grade on migration, including pending items, without promoting the codex',()=>{
+ const {E}=setup();
+ for(const [i,id] of E.allIds.entries()){
+  const [min,width]=[[3,4],[3,4],[5,6],[1,2],[1,2],[1,2],[1,2]][i%7];
+  for(let rank=1;rank<=3;rank++)for(let n=0;n<width;n++){
+   const old={uid:'a',itemId:id,baseRoll:min+(rank-1)*width+n,enhance:2,options:[{walkPct:1}]};
+   const saved=E.restoreGear({version:1,inventory:[old,{...old,uid:'b',pending:true}]});
+   for(const r of saved.inventory)assert.equal(E.intrinsic(r).rank,rank);
+   assert.equal(E.bestGrade(saved,id),1);
+   assert.deepEqual(plain(E.restoreGear(plain(saved))),plain(saved));
+  }
+ }
+});
+test('generated equipment data and runtime requirements match for all sets',()=>{
+ const {E,c}=setup();
+ c.Path2D=class{};
+ vm.runInContext(read('prologue-data.js'),c);
+ const {slots,campSlots,huntSlots}=c.PrologueParts;
+ assert.deepEqual([...slots,...campSlots,...huntSlots].map(x=>x.level),[...E.allIds].map(E.levelOf));
 });

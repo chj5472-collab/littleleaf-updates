@@ -44,9 +44,9 @@ window.LeafGearSwap=({details,slot,rows,bag,items,grade,glyph,el,btn,info,valid,
   summary.replaceChildren(title,el('div','lsw-total',data.detail),
    el('div','lsw-option',option.rank?option.label+' 옵션 포함 · '+option.text:'추가 옵션 없음'),
    info.facts(data),info.compare(data));
-  action.textContent=row.worn?'해제':'착용';
+  action.textContent=row.worn?'해제':data.usable===false?'Lv.'+data.required+'부터 착용':'착용';
   action.dataset.remove=String(row.worn);
-  action.disabled=false;
+  action.disabled=!row.worn&&data.usable===false;
  }
  // Keep the original bag number for identical items, including after filtering.
  const ordered=[...rows].sort((a,b)=>Number(b.worn)-Number(a.worn));

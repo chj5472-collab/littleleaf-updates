@@ -32,6 +32,7 @@ const huntSlots=[
  icon:[i%4*128,Math.floor(i/4)*128,128,128]}));
 const items=[...slots,...campSlots,...huntSlots];
 
+items.forEach((item,i)=>{item.level=[1,5,7][Math.floor(i/7)]});
 const ids=Object.freeze(["iron_dagger","straw_hat","worn_cotton_shirt","farm_pants","cotton_gloves","worn_leather_shoes","faded_cloak"]),knife=ids[0];
 const campIds=Object.freeze(["steel_hunting_knife","traveler_leather_hat","sturdy_leather_vest","hunter_leather_pants","hunting_leather_gloves","traveler_boots","forest_cloak"]);
 const huntIds=Object.freeze(["amethyst_fang","sprout_slime_cap","windleaf_tunic","hill_leaf_pants","jade_training_gloves","redcap_boots","starlight_cape"]);

@@ -117,6 +117,7 @@ function parts(){
  const catalog=section('const slots=','const motions=');
  assert.deepEqual([...catalog.matchAll(/\['(\w+)',/g)].map(m=>m[1]),equipment.slots);
  return ['window.PrologueParts=(()=>{',"'use strict';",catalog,
+  'items.forEach((item,i)=>{item.level=[1,5,7][Math.floor(i/7)]});',
   'const ids=Object.freeze('+JSON.stringify(equipment.ids)+'),knife=ids[0];',
   'const campIds=Object.freeze('+JSON.stringify(equipment.campIds)+');',
   'const huntIds=Object.freeze('+JSON.stringify(equipment.huntIds)+');',policy.trim(),

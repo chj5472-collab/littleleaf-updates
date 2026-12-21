@@ -12,7 +12,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   const gear={version:1,equipped:{},inventory:[]};
   for(const {i,row} of rows){
    const part=items[i].id;
-   gear.inventory.push({uid:part,itemId:ids[i],baseRoll:row?.baseRoll,enhance:rank(row?.enhance),options:row?.options||[]});
+   gear.inventory.push({uid:part,itemId:ids[i],baseRoll:row?.baseRoll,rollVersion:2,enhance:rank(row?.enhance),options:row?.options||[]});
    gear.equipped[part]=part;
   }
   const b=typeof StoryLedger!=='undefined'&&StoryLedger.inspect({gear},slot);
@@ -81,8 +81,8 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   const stage=level||enhancements.has(part)?'강화 +'+level:
    stats.some(([key])=>value[key])?'옵션 적용':'외형 · 도감용';
   const detail=summary(value),option=window.LeafOptions.describe(target.row?.options);
-  return {title:items[i].name,base,quality,tag,stage:codex?null:stage,detail,option:codex?null:option,source:source(i,codex),equipped,changes,note,removal,gearTotals:true,
-   facts:[['착용 직업','모험가'],['장착 부위',items[i].label],[best?'최고 획득 등급':'등급',grade(i,quality)],['획득 레벨',items[i].level!=null?'Lv. '+items[i].level:'별도 지정 없음']],
+  return {title:items[i].name,required:E.levelOf(ids[i]),usable:E.canWear(player,ids[i]),base,quality,tag,stage:codex?null:stage,detail,option:codex?null:option,source:source(i,codex),equipped,changes,note,removal,gearTotals:true,
+   facts:[['착용 직업','모험가'],['장착 부위',items[i].label],[best?'최고 획득 등급':'등급',grade(i,quality)],['착용 레벨','Lv. '+E.levelOf(ids[i]),E.canWear(player,ids[i])?null:'locked']],
    meta:'보유 '+count+'개 · 도감 '+(book.has(ids[i])?'등록':'미등록'),
    icon:()=>glyph(i),tier:quality-1};
  }
@@ -311,8 +311,8 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
  },true);
  function setBase(start,width,slot){
   const rows=Array.from({length:width},(_,j)=>({i:start+j}));
-  const {attackFlat,attackPct,walkPct}=values(rows,slot);
-  return '기본 합계  공격력 +'+attackFlat+' / +'+attackPct+'% · 보행 +'+walkPct+'%';
+  const {attackFlat,walkPct}=values(rows,slot);
+  return '기본 공격력 +'+attackFlat+' · 이동속도 +'+walkPct+'%';
  }
  return Object.freeze({gear,job,compare,facts,panel,attach,hide,setBase});
 };

@@ -38,50 +38,92 @@
     }
     const gradeNames=Object.freeze(['일반','희귀','영웅','유니크','전설','신화']);
     const gradeColors=Object.freeze(['#ffffff','#70c6ff','#d9a1ff','#ffda50','#ff963f','#ff6464']);
-    // key, caption, unit, minimum, width per grade, guaranteed/legacy values by set
-    const bases=[
-      ['attackFlat','공격력','',3,4,4,6,6],
-      ['maxMp','최대 MP','',3,4,4,6,6],
-      ['maxHp','최대 HP','',5,6,7,10,10],
-      ['reduce','받는 피해 감소','%',1,2,1,2,2],
-      ['haste','공격속도','%',1,2,1,2,1],
-      ['walkPct','이동속도','%',1,2,1,2,1],
-      ['critChancePct','치명타 확률','%p',1,2,1,2,2]
+    const setLevels=Object.freeze([1,5,7]);
+    const levelOf=id=>setLevels[Math.floor(allIds.indexOf(id)/slots.length)]??1;
+    // Mythic remains reserved until levels above 60 have a defined progression.
+    const gradeCap=level=>level<=10?3:level<=30?4:5;
+    const canWear=(player,id)=>!Number.isFinite(player?.level)||player.level>=levelOf(id);
+    // Integer steps, with tenths for percentage stats. Level is the item's requirement.
+    const specs=[
+      ['attackFlat','공격력','',3,4],['maxMp','최대 MP','',3,4],
+      ['maxHp','최대 HP','',5,6],['reduce','받는 피해 감소','%',1,2],
+      ['haste','공격속도','%',1,2],['walkPct','이동속도','%',1,2],
+      ['critChancePct','치명타 확률','%p',1,2]
     ];
+    function rangeAt(level,part,rank=1){
+      if(!Number.isInteger(level)||level<1||level>30||!slots.includes(part)||
+        !Number.isInteger(rank)||rank<1||rank>gradeCap(level))return null;
+      let start,count,step=1,scale=1;
+      if(part==='blade'){
+        start=level<5?[0,1,1,2,2][level]:level-2;
+        count=level<5?[0,3,4,3,4][level]:level<=10?4:level<20?5:level<25?6:level<30?7:8;
+      }else if(part==='shirt'||part==='hat'){
+        const band=[1,5,7,10,15,20,25,30].filter(n=>level>=n).length-1;
+        start=(part==='shirt'?[5,10,15,20,30,40,50,60]:[5,5,10,15,20,25,30,35])[band];
+        step=5;count=level<=10?1:2;
+      }else{
+        scale=10;
+        const fast=part==='gloves'||part==='boots';
+        count=fast?11:6;
+        start=(fast?10:5)+level-(level<5?1:0);
+        if(part==='gloves')start+=Math.max(0,level-10);
+        if(part==='cape')start+=Math.max(0,level-20);
+      }
+      start+=(rank-1)*step*count;
+      return Object.freeze({min:start/scale,max:(start+step*(count-1))/scale,step:step/scale,count});
+    }
+    const bands=allIds.map(id=>Array.from({length:gradeCap(levelOf(id))},(_,n)=>
+      rangeAt(levelOf(id),slots[allIds.indexOf(id)%7],n+1)));
+    const atStep=(band,n)=>Math.round((band.min+band.step*n)*10)/10;
+    // Old saves used fixed widths for all sets. Preserve the birth rank and relative roll.
+    function migrateBase(row){
+      const i=allIds.indexOf(row.itemId),v=row.baseRoll;
+      if(row.rollVersion===2||!Number.isInteger(v))return v;
+      const [,,,min,width]=specs[i%7],offset=v-min;
+      const band=bands[i][Math.floor(offset/width)];
+      if(!band)return;
+      const pos=band.step===1&&v>=band.min&&v<=band.max?v-band.min:
+        Math.round(offset%width*(band.count-1)/(width-1));
+      return atStep(band,pos);
+    }
     function intrinsic(row){
       const i=allIds.indexOf(row?.itemId);
       if(pinned||i<0)return null;
-      const [key,label,unit,min,width,...fixed]=bases[i%7];
-      const floor=min+(gradeOf(row)-1)*width;
+      const [key,label,unit]=specs[i%7],floor=gradeOf(row);
       const saved=row.baseRoll;
-      const value=Number.isSafeInteger(saved)&&saved>=floor&&saved<min+width*Math.max(3,gradeOf(row))
-        ?saved:Math.max(floor,fixed[Math.floor(i/7)]);
-      const rank=1+Math.floor((value-min)/width);
+      const found=bands[i].findIndex(b=>Number.isFinite(saved)&&saved>=b.min&&saved<=b.max&&
+        atStep(b,Math.round((saved-b.min)/b.step))===saved);
+      const rank=Math.max(floor,found+1),band=bands[i][rank-1];
+      const value=found+1===rank?saved:key==='attackFlat'?band.max:
+        ['haste','walkPct'].includes(key)&&i>=7&&rank===1?2:band.min;
       return {key,label,unit,value,rank,color:gradeColors[rank-1],text:label+' +'+value+unit};
     }
     function rollBase(row,rank,random){
       const i=allIds.indexOf(row.itemId);
       if(i<0||pinned||row.baseRoll!=null)return;
-      const spec=bases[i%7],grade=gradeOf(row);
-      if(!rank){row.baseRoll=intrinsic(row).value;return}
-      const n=random();
-      if(!Number.isFinite(n)||n<0||n>=1)return;
-      row.baseRoll=spec[3]+(Math.max(grade,Math.min(rank,3))-1)*spec[4]+Math.floor(n*spec[4]);
+      if(!rank)row.baseRoll=intrinsic(row).value;
+      else{
+        const band=bands[i][Math.max(gradeOf(row),Math.min(rank,bands[i].length))-1];
+        const n=random();
+        if(!band||!Number.isFinite(n)||n<0||n>=1)return;
+        row.baseRoll=atStep(band,Math.floor(n*band.count));
+      }
+      row.rollVersion=2;
     }
     function equippedBase(player,part){
       const gear=player?.gear,uid=gear?.equipped?.[part];
       if(!uid||player.job||!Array.isArray(gear.inventory))return 0;
       const row=gear.inventory.find(r=>r?.uid===uid);
-      if(!row||row.pending||slots[allIds.indexOf(row.itemId)%7]!==part)return 0;
+      if(!row||row.pending||!canWear(player,row.itemId)||slots[allIds.indexOf(row.itemId)%7]!==part)return 0;
       return intrinsic(row).value+(part==='gloves'&&Number.isInteger(row.enhance)&&row.enhance>0&&row.enhance<=3?row.enhance:0);
     }
     function gradeOf(item){
-      return Math.min(gradeNames.length,Math.max(1,Array.isArray(item?.options)?item.options.length:0));
+      return Math.min(allIds.includes(item?.itemId)?gradeCap(levelOf(item.itemId)):gradeNames.length,Math.max(1,Array.isArray(item?.options)?item.options.length:0));
     }
     function bestGrade(gear,id){
       if(!allIds.includes(id)||!gear?.collection?.includes(id))return 0;
       const rank=gear.bestGrades?.[id];
-      return Number.isInteger(rank)&&rank>0&&rank<=gradeNames.length?rank:1;
+      return Number.isInteger(rank)&&rank>0&&rank<=gradeNames.length?Math.min(rank,gradeCap(levelOf(id))):1;
     }
     function rememberGrade(gear,item){
       if(item.pending||!allIds.includes(item.itemId))return;
@@ -131,7 +173,7 @@
     const slotOf = id => slots[allIds.indexOf(id)%slots.length] || (first(id)?.slot);
     const rows = value => Array.isArray(value) ? value : [];
     // Copy v1 data. Unknown versions must never be silently replaced with empty gear.
-    function restoreGear(data, catalogIds=ids) {
+    function restoreGear(data, catalogIds=ids, level) {
       if (data != null && data.version !== 1) throw new RangeError('Unsupported '+field+' version');
       const seen = new Set();
       function readItems(list, pending) {
@@ -141,7 +183,7 @@
               || !slotOf(item.itemId) || (pinned && pending && item.itemId === knife)) continue;
           seen.add(item.uid);
           result.push({uid:item.uid,itemId:item.itemId,
-            ...(!pinned&&allIds.includes(item.itemId)?{baseRoll:intrinsic(item).value}:{}),
+            ...(!pinned&&allIds.includes(item.itemId)?{baseRoll:intrinsic({...item,baseRoll:migrateBase(item)}).value,rollVersion:2}:{}),
             enhance:Number.isSafeInteger(item.enhance) && item.enhance>=0 ? item.enhance : 0,
             options:rows(item.options).filter(o=>o && typeof o==='object' && !Array.isArray(o))
               .map(o=>({...o}))});
@@ -154,7 +196,7 @@
       const equipped = {};
       for (const part of slots) {
         const uid = data?.equipped?.[part];
-        equipped[part] = items.some(i=>i.uid===uid && !first(i.itemId) && slotOf(i.itemId)===part) ? uid : null;
+        equipped[part] = items.some(i=>i.uid===uid && !first(i.itemId) && (pinned||canWear({level},i.itemId)) && slotOf(i.itemId)===part) ? uid : null;
       }
       const known = new Set([...allIds,...catalogIds]);
       const catalog = new Set(rows(pinned ? data?.catalog : data?.collection).filter(id=>known.has(id)||first(id)));
@@ -190,7 +232,7 @@
       if (!Number.isInteger(slot) || slot < 0) throw new TypeError('slot');
       if (capacity!==Infinity && (!Number.isSafeInteger(capacity) || capacity<0)) throw new TypeError('capacity');
       if (player[pinned?'gear':'adventurerGear']!=null) throw new Error('Select the matching gear contract');
-      const p = player, gear = restoreGear(p[field],catalogIds);
+      const p = player, gear = restoreGear(p[field],catalogIds,p.level);
       p[field] = gear;
       if (p.coins == null) p.coins = 0;
       const inventory=pinned?gear.items:gear.inventory;
@@ -245,7 +287,7 @@
       }
       function equip(uid) {
         const item = owns(uid);
-        if (!item || !slotOf(item.itemId) || first(item.itemId) || p.job) return false;
+        if (!item || !slotOf(item.itemId) || first(item.itemId) || p.job || (!pinned&&!canWear(p,item.itemId))) return false;
         gear.equipped[slotOf(item.itemId)] = uid;
         return true;
       }
@@ -391,7 +433,7 @@
         openShop:({shop}={})=>['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop) && open({kind:'shop',shop}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
     }
-    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
+    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,setLevels,levelOf,gradeCap,rangeAt,canWear,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
   }
   return Object.freeze(contract(false));
 });
