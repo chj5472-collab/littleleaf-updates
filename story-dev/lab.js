@@ -29,7 +29,7 @@
  panel.innerHTML=`<header><h2>리틀리프　·　스토리 개발 도구</h2><button id="lab-close">닫기　F8</button></header>
  <p id="lab-status"></p>
  <section><strong>연출</strong><button id="lab-scene">연출 미리보기</button><button id="lab-guide">조작 안내</button><small>평지에서 재생 · Esc 건너뛰기</small></section>
- <section><strong>맵 이동</strong><select id="lab-map" aria-label="도착지"></select><button id="lab-go">이동</button><button id="lab-return">목표로 복귀</button><button id="lab-terrain">지형 시험</button></section>
+ <section><strong>맵 이동</strong><select id="lab-map" aria-label="도착지"></select><button id="lab-go">이동</button><button id="lab-return">목표로 복귀</button></section>
  <section><strong>마을 상태</strong><button id="lab-cottage">집 외관</button><button id="lab-village">평화</button><button id="lab-fire">습격</button><button id="lab-ruins">폐허</button><small>진행 단계 유지</small></section>
  <section><strong>바람결 마을</strong><select id="lab-wind-target" aria-label="바람결 현장 선택"></select><button id="lab-wind-go">현장 이동</button><button id="lab-wind-bloom">등록 연출</button><small>등록 연출은 샘 활성화 기록을 바꾸지 않습니다.</small></section>
  <section><strong>퀘스트</strong><select aria-label="퀘스트 단계" id="lab-stage"></select><button id="lab-jump">단계 시작</button>
@@ -40,7 +40,26 @@
  <section><strong>현장 점검</strong><button id="lab-near">NPC 앞으로</button><button id="lab-move">NPC 불러오기</button><button id="lab-hide">NPC 표시 전환</button><button id="lab-add">몬스터 소환</button><button id="lab-clear">몬스터 제거</button><small id="lab-combat" style="width:100%"></small></section>
  <footer><small>레온의 첫 수련을 마치면 숲 오른쪽 포탈로 바람결 마을에 갈 수 있습니다.</small></footer>`;
  document.body.append(panel);
- for(const [i,m] of MAPS.entries())if(!window.LeafRoads?.legacyField?.(m))el('map').add(new Option((m.storyId?'스토리 · ':'기존 · ')+m.name,i));
+ // The boss arena reuses an older map slot, so map indices do not follow story order.
+ const mapRoute=[
+  'homeYard','home','village','farm','hill','flowers','fire','ruins',
+  'wind','windhaven','mushroom','crystal','mistVale','camp','mapleDusk','whisperWood','darkSanctum','cave'
+ ];
+ function onRoute(i){
+  const id=MAPS[i]?.storyId;
+  return mapRoute.includes(id)&&s.ids[id]===i;
+ }
+ function fillMaps(){
+  const select=el('map');select.replaceChildren();
+  for(const id of mapRoute){
+   const i=s.ids[id],map=MAPS[i];
+   if(map?.storyId!==id)continue;
+   const number=String(select.options.length+1).padStart(2,'0');
+   select.add(new Option(number+' · '+map.name+(id==='cave'?' · Lv.10 보스':''),String(i)));
+  }
+  select.value=onRoute(p.map)?String(p.map):select.options[0]?.value??'';
+  el('go').disabled=!select.options.length;
+ }
  // Resolve on open so the chapter module can load after the lab script.
  function fillStages(chapter){
   const rows=window.LeafChapter?.debugStages?.()||[];
@@ -65,7 +84,7 @@
   const chapter=window.LeafChapter?.on()?LeafChapter:null;
   const {finished,total}=fillStages(chapter);
   el('status').textContent=custom.name+'  ·  Lv.'+p.level+'  /  '+MAPS[p.map].name+'  /  '+(chapter?.current()?.title||(finished?'현재 스토리 완료':s.current()?.title)||'자유 테스트')+'  '+(p.story?.items.join(' · ')||'');
-  el('level').value=p.level;el('map').value=p.map;
+  el('level').value=p.level;fillMaps();
   for(const k of ['god','lines'])el(k).setAttribute('aria-pressed',s[k]);
   for(const k of ['near','move','hide','line','accept','finish'])el(k).disabled=!s.match()||p.story.status==='done';
   if(chapter){
@@ -76,7 +95,7 @@
   el('accept').disabled ||= p.story?.status!=='ready';
   for(const k of ['add','clear'])el(k).disabled=!s.here();
   for(const k of ['reset','jump'])el(k).disabled=!!p.job;
-  el('return').disabled=!s.current()||!!finished;
+  el('return').disabled=!s.current()||!!finished||!onRoute(s.destination());
   el('scene').disabled=!s.here();el('guide').textContent='조작 안내 '+(StoryTutorial.enabled()?'끄기':'켜기');
   const q=s.current(),a=p.story;
   el('retry').textContent=chapter?'목표 지역 다시 불러오기':'현재 퀘스트 초기화';
@@ -111,14 +130,20 @@
  el('scene').onclick=()=>{close();StoryEvents.demo()};
  el('guide').onclick=()=>{close();msg(StoryTutorial.toggle()?'조작 안내 켜짐':'조작 안내 꺼짐')};
  wire('close',()=>{});
- wire('go',()=>go(+el('map').value));
+ wire('go',()=>{
+  const value=el('map').value;
+  if(value!==''&&onRoute(Number(value)))go(Number(value));
+ });
  wire('cottage',()=>{
   go(s.ids[ElinaYard.id]);
   if(!StoryPrologue.outside()){
    p.x=ElinaYard.door.x-195;p.dir=1;cam=cameraForPlayer();
   }
  });
- wire('return',()=>go(s.destination()));
+ wire('return',()=>{
+  const target=s.destination();
+  if(onRoute(target))go(target);
+ });
  if(typeof Windhaven!=='undefined'){
   const data=Windhaven.data,w=data.windhaven;
   const options=[['중앙 광장',w.plaza],...w.npcs.map(n=>[n.npcName+' · '+n.role,n]),
@@ -146,12 +171,6 @@
    Windhaven.previewSpring();
   });
  }
- wire('terrain',()=>{
-  go(s.ids.training);
-  p.x=1490;p.y=457;p.vx=p.vy=0;cam=cameraForPlayer();
-  msg('지형 시험 · 오른쪽의 이동 발판, 사다리, 로프, 승강 발판');
- });
-
  for(const id of ['village','fire','ruins'])wire(id,()=>go(s.ids[id]));
  wire('retry',()=>{if(confirm(window.LeafChapter?.on()?'진행도를 유지하고 목표 지역을 다시 불러올까요?':'현재 퀘스트만 처음부터 다시 진행할까요? 받은 보상은 유지됩니다.'))s.restart()});
  el('ledger').onclick=()=>{

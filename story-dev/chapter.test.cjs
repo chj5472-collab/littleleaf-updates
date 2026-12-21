@@ -1077,7 +1077,7 @@ test('Boden recognizes a prior lesson save, including an already enhanced or mis
   assert.equal(p.coins,0);
  }
 });
-test('F8 lists all stages once and starts every Windhaven quest at the actual giver',()=>{
+function labWorld(){
  const {s,c,L}=world(true),p=c.p;
  for(const file of ["terrain-traversal","ascent","ascent-hunt"])vm.runInContext(fs.readFileSync(__dirname+"/dist/maps/"+file+".js","utf8"),c);
  vm.runInContext("AscentFields.install(MAPS,Story.ids)",c);
@@ -1085,7 +1085,7 @@ test('F8 lists all stages once and starts every Windhaven quest at the actual gi
   replaceChildren(){this.options=[]},add(option){this.options.push(option)},showModal(){this.open=true},close(){this.open=false}});
  const get=id=>nodes[id]??=node();
  let f8;
- Object.assign(c,{initializeStats(){},restoreCharacterQuickbar(){},custom:{name:'test'},action:null,
+ Object.assign(c,{KING_COURT:-1,initializeStats(){},restoreCharacterQuickbar(){},custom:{name:'test'},action:null,
   document:{createElement:node,body:node(),head:node(),getElementById:get},$:get,
   Option:class{constructor(text,value){Object.assign(this,{text,value})}},clearHeldInputs(){},
   addEventListener(type,cb){if(type==='keydown')f8=()=>cb({code:'F8',preventDefault(){},stopImmediatePropagation(){}})},
@@ -1093,6 +1093,37 @@ test('F8 lists all stages once and starts every Windhaven quest at the actual gi
  c.loadMap(s.ids.wind);
  vm.runInContext(fs.readFileSync(__dirname+'/lab.js','utf8'),c);
  delete c.addEventListener; // Use the headless field after binding the F8 key.
+ return {s,c,L,p,get,f8};
+}
+test('F8 map travel follows the current story only, ending in the level 10 boss room',()=>{
+ const {s,c,L,p,get,f8}=labWorld(),select=get('lab-map');
+ const route=['homeYard','home','village','farm','hill','flowers','fire','ruins','wind','windhaven',
+  'mushroom','crystal','mistVale','camp','mapleDusk','whisperWood','darkSanctum','cave'];
+ s.ids.leafHarbor=c.MAPS.push({storyId:'leafHarbor',name:'바람잎 항구'})-1;
+ s.jump(c.LeafWindhaven.bossId);s.talk();
+ assert.equal(L.current().status,'active');
+ const history=JSON.stringify(p.story.history);
+ for(const [i,id] of route.entries()){
+  f8();
+  assert.deepEqual(select.options.map(o=>c.MAPS[Number(o.value)].storyId),route);
+  assert.equal(select.value,String(p.map));
+  const option=select.options[i];
+  assert(option.text.includes(c.MAPS[s.ids[id]].name));
+  select.value=option.value;get('lab-go').onclick();
+  assert.equal(p.map,s.ids[id]);assert.equal(p.story.place,id);
+ }
+ assert.match(select.options.at(-1).text,/암흑잎의 봉인전.*Lv\.10 보스/);
+ assert.equal(c.mobs.filter(m=>m.storyBoss&&m.mossback&&m.alive&&m.level===10).length,1);
+ assert.equal(L.current().id,c.LeafWindhaven.bossId);assert.equal(L.current().status,'active');
+ assert.equal(JSON.stringify(p.story.history),history);
+ c.loadMap(s.ids.training);f8();
+ assert.equal(select.value,String(s.ids.homeYard));
+ assert(!get('lab-return').disabled);get('lab-return').onclick();assert.equal(p.map,s.ids.cave);
+ f8();select.value='';get('lab-go').onclick();assert.equal(p.map,s.ids.cave);
+ f8();select.value=String(s.ids.trial);get('lab-go').onclick();assert.equal(p.map,s.ids.cave);
+});
+test('F8 lists all stages once and starts every Windhaven quest at the actual giver',()=>{
+ const {s,c,L,p,get,f8}=labWorld();
  const select=get('lab-stage');
  for(const [i,row] of L.debugStages().entries()){
   f8();assert.equal(select.options.length,31);assert.equal(new Set(select.options.map(o=>o.value)).size,31);
