@@ -44,10 +44,20 @@ const StoryTrial=(()=>{
   if(saved||sheet.open||Story.paused||menuOpen||!started||p.job||window.leafLoading)return;
   heading('바람결 마을　/　레온','어떤 직업으로 전직하고 싶니?');
   part('p','원하는 직업을 고르면 해당 마을행 승선권을 받을 수 있습니다. 전직은 마을에서 진행됩니다.');
-  const grid=part('div','');grid.className='lp-grid';
+  const grid=part('div','');grid.className='job-portal-cards lp-destinations';
+  const gender=custom.gender==='female'?'female':'male';
   for(const [id] of choices){
-   const path=paths[id],card=button(grid,'',()=>{dismiss();confirm(id)});
-   part('strong',path.name,card);part('b',path.town+'행',card);part('span',path.style,card);
+   const path=paths[id];
+   // Reuse the first-job artwork without inheriting the portal's travel action.
+   const card=button(grid,'',()=>{dismiss();confirm(id)});
+   card.className='character-card';
+   const portrait=part('img','',card);
+   portrait.width=540;portrait.height=810;portrait.alt='';
+   portrait.onerror=()=>{portrait.hidden=true};
+   portrait.src='assets/job-cards/'+id+'-'+gender+'.webp';
+   const caption=part('span',path.name,card);
+   part('small',path.town+'행',caption);
+   part('em',path.style,card);
   }
   const back=button(part('footer',''),'조금 더 생각할게요',dismiss);
   speaking=true;Story.paused=true;sheet.showModal();back.focus();

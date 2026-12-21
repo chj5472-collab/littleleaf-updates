@@ -289,3 +289,39 @@ body.leaf-reading #leaf-receipt,body.ls-playing #leaf-receipt{visibility:hidden}
 #settings-keys #bindingRows .key-cap.leaf-key-current{
  background:#d6edcb;color:#153f2c;outline:2px solid #42845c;outline-offset:-2px
 }
+
+/* Leon's ticket dialog only. Other trial and instructor dialogs share #leaf-paths. */
+#leaf-paths:has(.lp-destinations){
+ width:min(1060px,95vw,calc(220dvh - 610px));min-width:min(94vw,660px);
+ padding:clamp(12px,2.4dvh,24px)
+}
+#leaf-paths .lp-destinations{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1vw,16px);
+ width:100%;margin:0;padding:0
+}
+#leaf-paths .lp-destinations button.character-card{
+ position:relative;display:flex;flex-direction:column;align-items:stretch;
+ width:100%;min-width:0;height:auto;aspect-ratio:auto;overflow:hidden;padding:0;
+ border:2px solid #af803c;border-radius:12px;background:#fff6dd;color:#412b18;
+ box-shadow:0 3px 5px #56341138;text-align:center;white-space:normal;word-break:keep-all
+}
+#leaf-paths .lp-destinations img{
+ position:static;display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;background:#193e33
+}
+#leaf-paths .lp-destinations img[hidden]{display:none}
+#leaf-paths .lp-destinations span{
+ position:static;display:block;box-sizing:border-box;width:100%;padding:.35em .1em;
+ background:#194d3c;color:#fff6dc;font-weight:800;font-size:1.22em;line-height:1.35
+}
+#leaf-paths .lp-destinations small{display:block;color:#ffe29c;font-size:.75em;margin-top:.1em}
+#leaf-paths .lp-destinations em{margin:auto 0;padding:.55em .45em;font:600 .87em/1.4 system-ui}
+#leaf-paths .lp-destinations button:is(:focus-visible,:hover){border-color:#ffda79;outline:3px solid #a45a16}
+@media(max-width:680px){
+ #leaf-paths .lp-destinations{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #leaf-paths .lp-destinations img{max-height:25dvh}
+}
+#leaf-paths:has(.lp-destinations) footer{margin-top:.65em}
+#leaf-paths:has(.lp-destinations) p{margin:.2em 0 .65em}
+@media(min-width:681px) and (max-height:650px){
+ #leaf-paths:has(.lp-destinations){font-size:13px;padding:12px}
+}
