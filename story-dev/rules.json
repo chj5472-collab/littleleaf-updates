@@ -1,4 +1,5 @@
 [
+  ["index.html","<link rel=\"stylesheet\" href=\"title-screen.css?v=slot-entry\">","<link rel=\"stylesheet\" href=\"title-screen.css?v=slot-entry\"><link rel=\"stylesheet\" href=\"slot-layout.css\">"],
   ["game.js","room:'솔바람 도장'","room:'새벽 산사의 수련당'"],
   ["game.js","room: '깊은숲 사냥꾼 오두막'","room: '솔바람 관측대'"],
   ["audio.js","  if(fieldTracks[theme]){playFieldMusic(fieldTracks[theme]);return;}","  if(fieldTracks[theme]&&!(theme==='mageStudy'&&ctx.currentTime<fieldTracks[theme].retryAt)){playFieldMusic(fieldTracks[theme]);return;}"],
