@@ -196,8 +196,12 @@ window.LeafConsumables=(()=>{
     set(d,id,n);d.until.scroll=until;save();
     return fail('move','귀환하지 못했어요.');
    }
-   window.LeafSprings?.land('return');
+   const landed=window.LeafSprings?.land('return');
    if(reserved(id))window.LeafChapter.record('scroll',id);
+   if(landed&&window.LeafChapterUI?.springNotice){
+    window.LeafChapterUI.springNotice('return');
+    return done('');
+   }
    return done(MAPS[to].name+' 귀환');
   }
   const rate=1+(window.LeafFirstJob?.stat(p,'healing')||0)/100;

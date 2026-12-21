@@ -47,11 +47,6 @@
  .lq-rows{max-height:34dvh;overflow:auto;overscroll-behavior:contain}
  .lq-heading{margin:0;position:sticky;top:-7px}
 }
-#game #toast:has(.lq-toast){top:14%;left:50%;bottom:auto;z-index:470;transform:translateX(-50%);background:none;border:none;padding:0;box-shadow:none;width:max-content;max-width:94vw;pointer-events:none}
-.lq-toast{display:flex;align-items:center;text-align:left;gap:14px;border:1px solid #ffe698;border-radius:9px;background:linear-gradient(115deg,#113629f5,#103936f5);padding:12px 20px;box-shadow:0 0 0 3px #382712,0 6px 15px #0008,inset 0 0 0 4px #ccab5b44;animation:lq-appear .4s both;color:#ffeab4;font:600 clamp(13px,1.35vw,17px)/1.55 'Malgun Gothic',sans-serif;word-break:keep-all}
-.lq-toast svg{flex:none;width:clamp(30px,5vw,54px)}
-.lq-toast strong{display:block;font-size:clamp(16px,1.9vw,24px);color:#ffedb8}
-.lq-toast span{color:#f3fae5}
 .lq-show{position:fixed;inset:0;z-index:9500;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;margin:0;padding:0;border:0;background:transparent;color:#ffebba;text-align:center;pointer-events:none;isolation:isolate}
 .lq-show:not(dialog),dialog.lq-show[open]{display:grid;place-items:center}
 dialog.lq-show[open]{pointer-events:auto;cursor:pointer}
@@ -75,17 +70,10 @@ dialog.lq-show::backdrop{background:#0005}
 @keyframes lq-arrival{0%,100%{opacity:0}16%,80%{opacity:1}}
 @keyframes lq-float{50%{transform:translateY(-7px);filter:drop-shadow(0 0 26px #eef584aa)}}
 @keyframes lq-drift{0%,100%{opacity:.08}50%{opacity:.9;transform:translate(16px,-44px)}}
-@media(prefers-reduced-motion:reduce){.lq-show *,.lq-toast{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.lq-show *{animation:none!important}}
 
 body:has(dialog.lq-show[open]) #lab-box{opacity:0}
 body:has(dialog.lq-show[open]) #lab-box::backdrop{background:transparent}
-#game #toast:has(.lq-toast){text-align:left;white-space:normal;text-shadow:none}
-@media(max-height:400px){
- #game #toast:has(.lq-toast){top:21%}
- .lq-toast{padding:5px 12px;gap:7px}
- .lq-toast svg{height:38px}
-}
-
 /* Two lines in the sky, clear of the fountain and field interactions. */
 #game>.lq-registration{
  position:absolute;z-index:470;top:9%;inset-inline:0;display:flex;justify-content:center;
@@ -104,6 +92,19 @@ body:has(dialog.lq-show[open]) #lab-box::backdrop{background:transparent}
 .lq-wings i{display:block;width:1.52em;filter:drop-shadow(0 2px 1px #301d1499)}
 .lq-wings svg{display:block;width:100%}
 .lq-wings i:last-child{transform:scaleX(-1)}
+.lq-wind .lq-wings strong{position:relative;color:#d7ff88;-webkit-text-stroke-color:#0b311a}
+.lq-wind .lq-wings strong::after{
+ content:attr(data-title);position:absolute;inset:0;-webkit-text-stroke:0;text-shadow:none;
+ background:linear-gradient(#ffffec 20%,#e6ffae 50%,#9be52d 83%);
+ -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.lq-wind .lq-wings i{position:relative;width:2em;filter:drop-shadow(0 1px 2px #184718)}
+.lq-wind .lq-wings svg{position:absolute;top:50%;transform:translateY(-50%);width:100%;left:0}
+.lq-wind .lq-wings i:last-child{transform:scaleX(-1) translateY(-.18em)}
+@media(prefers-reduced-motion:no-preference){
+ .lq-breeze{animation:lq-breeze 1.1s ease-in-out alternate 2}
+ @keyframes lq-breeze{from{transform:translate(-4px,3px)}to{transform:translate(3px,-2px)}}
+}
 .lq-crest span{display:block;margin-top:.32em;font-size:max(11px,.64em);color:#fffef0;-webkit-text-stroke:.22em #102e30}
 .lq-glint{
  position:absolute;left:3%;top:61%;width:.28em;height:.28em;background:#fff4af;
@@ -160,3 +161,9 @@ body:has(dialog.lq-show[open]) #lab-box::backdrop{background:transparent}
 }
 @keyframes lq-stamp{0%{opacity:0;transform:scale(1.7) rotate(-18deg)}60%{opacity:1;transform:scale(.85)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.lq-scroll,.lq-seal{animation:none}}
+/* Keep small Hangul counters clear even without paint-order support. */
+.lq-wind span{
+ -webkit-text-stroke:0;color:#fffef0;
+ text-shadow:-1px -1px #102e30,0 -2px #102e30,1px -1px #102e30,2px 0 #102e30,
+  1px 1px #102e30,0 2px #102e30,-1px 1px #102e30,-2px 0 #102e30,0 3px 3px #061d25
+}

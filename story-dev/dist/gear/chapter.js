@@ -70,20 +70,29 @@ window.LeafChapterUI=(()=>{
  };
  function decorate(node,kind,name,registered=false){
   const [title,body]=texts[kind](name,registered);
-  if(kind!=='return'){
-   const crest=el('div','lq-crest'),line=el('div','lq-wings');
-   const wing=el('i','');
-   wing.setAttribute('aria-hidden','true');
+  const wind=kind==='return';
+  const crest=el('div',wind?'lq-crest lq-wind':'lq-crest'),line=el('div','lq-wings');
+  const wing=el('i',''),heading=el('strong','',title);
+  wing.setAttribute('aria-hidden','true');
+  if(wind){
+   const leaf='<path d="M1 12L3 5 7 3 16 0 14 8 9 13 3 13 0 16Z" fill="#83d62a" stroke="#103a15" stroke-width="1.5"/><path d="M3 10L5 6 14 2 9 7Z" fill="#f7ff97"/><path d="M2 13L13 4M7 9V5M8 8H13" fill="none" stroke="#387c0a"/>';
+   wing.innerHTML=`<svg viewBox="0 0 74 45" overflow="visible">
+    <g fill="none" stroke-linecap="round">
+     <path d="M1 25Q18 8 43 24T78 29" stroke="#9bff91" stroke-width="3"/>
+     <path d="M6 19Q19 5 45 20T79 25M16 26Q28 20 46 31T75 35" stroke="#f4ffdb" stroke-width="1.2"/>
+    </g>
+    <g class="lq-breeze"><g transform="translate(31 -5)">${leaf}</g>
+     <g transform="translate(24 32) rotate(73 8 8) scale(.78)">${leaf}</g></g>
+    <g fill="#fff577"><circle cx="14" cy="7" r="2"/><circle cx="54" cy="41" r="2"/><circle cx="55" cy="10" r="1.6"/></g>
+   </svg>`;
+   heading.dataset.title=title;
+  }else{
    wing.innerHTML='<svg viewBox="0 0 30 18" shape-rendering="crispEdges"><path fill="#482809" d="M0 0h9v1h6v2h5v2h4v3h3v4h3v4h-5v-1h-3v3H11v-2H7v-2H4v-3H2V7H0Z"/><path fill="#dc7714" d="M2 2h7v1h6v2h5v2h3v2h2v4h3v1h-4v-1h-5v2h2v1h-9v-2H8v-2H6V9H4V6H2Z"/><path fill="#ffc22b" d="M3 2h6v1h6v2h5v2h3v2h1v3h-3v-2h-4V8h-5V6H8v2h4v2h4v2h-5v-2H7V8H5V6H3Zm7 11h7v2h-5Z"/><path fill="#fff397" d="M4 2h5v1h5v2H8V4H4Zm12 3h3v2h-3ZM6 8h3v1H6Z"/></svg>';
-   line.append(wing,el('strong','',title),wing.cloneNode(true));
-   crest.append(line,el('span','',body));
-   for(let i=0;i<6;i++)crest.append(el('i','lq-glint'));
-   node.replaceChildren(crest);return;
   }
-  const toast=el('div','lq-toast'),copy=el('div','');
-  toast.innerHTML='<svg width="52" height="58" viewBox="0 0 48 58" fill="none" aria-hidden="true"><path d="M24 3Q53 38 24 43Q-5 38 24 3Z" fill="#53cda7" stroke="#ffde85" stroke-width="2"/><path d="M23 17Q12 31 20 34" stroke="#fff9cc" stroke-width="3"/><path d="M12 39Q-9 47 24 52Q57 47 36 39M16 44Q24 48 32 44" stroke="#ffde85" stroke-width="2"/></svg>';
-  copy.append(el('strong','',title),el('span','',body));
-  toast.append(copy);node.replaceChildren(toast);
+  line.append(wing,heading,wing.cloneNode(true));
+  crest.append(line,el('span','',body));
+  for(let i=0;i<6;i++)crest.append(el('i','lq-glint'));
+  node.replaceChildren(crest);
  }
  // Queue only new registrations, with the same anchor as the spring crest.
  const books=[];
@@ -141,12 +150,6 @@ window.LeafChapterUI=(()=>{
  const activation=()=>springNotice('activate');
  window.addEventListener('leaf:spring',({detail:s})=>{
   if(s?.state==='dry'||s?.state==='return')clearCrest?.();
-  if(s?.state!=='return')return;
-  const owner=p,map=MAPS[p.map],box=$('toast');
-  if(!box||map.spring?.id!==s.id)return;
-  queueMicrotask(()=>{
-   if(owner===p&&map===MAPS[p.map]&&box.textContent===map.name+' 귀환')decorate(box,'return',map.name);
-  });
  });
  const first={title:'잿더미 속에서 피어난 잎새',ending:'그리고 작은 잎새는\n세상을 향해 첫걸음을 내디뎠다.'};
  let running=null;
