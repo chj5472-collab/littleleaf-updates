@@ -15,7 +15,7 @@ window.LeafAshgate=LeafJobChapters.field('ashgate',{
   "hero": "모험가",
   "edda": "성문대장 에다",
   "ren": "마부 렌",
-  "otto": "돌바람의 오토",
+  "otto": "칼데온의 오토",
   "pio": "종이장이 피오",
   "lin": "신호수 린",
   "gara": "퇴역병 가람",

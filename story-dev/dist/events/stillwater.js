@@ -2,7 +2,7 @@
 window.LeafStillwater=LeafJobChapters.field('stillwater',{
  "places": {
   "mentor_mage": "세라의 서재",
-  "stillwater": "물거울 마을",
+  "stillwater": "마법도시 아르카나",
   "st_shore": "등불 나루",
   "st_tower": "잠긴 종탑",
   "st_archive": "물밑 서고",

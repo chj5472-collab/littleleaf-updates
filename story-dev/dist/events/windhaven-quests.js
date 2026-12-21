@@ -46,10 +46,10 @@ window.LeafWindhaven=(()=>{
  add(10,'문 너머의 발톱 소리',l,[goal('cave','kill','corrupted_crystal_slime','잠식된 이끼거북 처치')],v,bossId);
  const trialId='windhaven:four-statues';
  const paths=Object.freeze({
-  warrior:{name:'전사',town:'돌바람 마을',style:'대검으로 여러 적을 한꺼번에 베어 내는 길'},
-  mage:{name:'마법사',town:'물거울 마을',style:'마력을 모아 적들 사이에 폭발을 일으키는 길'},
+  warrior:{name:'전사',town:'수도 칼데온',style:'대검으로 여러 적을 한꺼번에 베어 내는 길'},
+  mage:{name:'마법사',town:'마법도시 아르카나',style:'마력을 모아 적들 사이에 폭발을 일으키는 길'},
   archer:{name:'궁수',town:'솔바람 초소',style:'먼 거리에서 화살로 적의 대열을 꿰뚫는 길'},
-  fighter:{name:'격투가',town:'온돌재 마을',style:'순식간에 파고들어 주먹과 발로 연타하는 길'}
+  fighter:{name:'격투가',town:'청운도',style:'순식간에 파고들어 주먹과 발로 연타하는 길'}
  });
  for(const [key,path] of Object.entries(paths)){
   path.ticket='pass_'+key;names[path.ticket]=path.town+'행 승선권';Object.freeze(path);

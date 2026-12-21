@@ -2,7 +2,7 @@
 window.LeafStonewind=LeafJobChapters.field('stonewind',{
  "places": {
   "mentor_warrior": "전사 교관실",
-  "stonewind": "돌바람 마을",
+  "stonewind": "수도 칼데온",
   "sw_pass": "파수꾼 고개",
   "sw_gate": "운반차 선로",
   "sw_drift": "메아리 갱도",

@@ -2,7 +2,7 @@
 window.LeafEmberstep=LeafJobChapters.field('emberstep',{
  "places": {
   "mentor_fighter": "단의 수련당",
-  "emberstep": "온돌재 마을",
+  "emberstep": "청운도",
   "es_hill": "붉은 흙길",
   "es_yard": "옹기 마당",
   "es_kiln": "식은 가마터",

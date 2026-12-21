@@ -825,7 +825,7 @@ test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/5
  const greet=cb=>vm.runInContext('Windhaven',c).greet(s.shopAt(),cb);
  let shop=false;
  assert(greet(()=>shop=true));const text=finish();
- for(const name of ['돌바람 마을','물거울 마을','솔바람 초소','온돌재 마을'])assert(text.includes(name),text);
+ for(const name of ['수도 칼데온','마법도시 아르카나','솔바람 초소','청운도'])assert(text.includes(name),text);
  assert(!text.includes('전직'));assert(!shop);assert.equal(L.current().targetNpcId,'leon');
  assert(greet(()=>shop=true));finish();assert(shop);
  reload();p.x=s.marker();s.talk();assert.match(finish(),/가까운 마을 귀환 주문서/);
@@ -1318,7 +1318,7 @@ for(const job of ['warrior','mage','archer','fighter'])test('statue trial and si
  for(const key of ['mage','warrior','archer'])assert(L.record('trial',key));
  assert.equal(L.current().status,'ready');leave();
  p.x=3050;s.talk();assert(choose);assert(!api.report(0,api.trialId,'leon','fake'));
- s.talk();choose(job);assert(lines.includes(api.paths[job].town));assert.match(lines,/바람잎 항구에서 만나자/);
+ s.talk();choose(job);assert(lines.includes(({warrior:'수도 칼데온으로',mage:'마법도시 아르카나로',archer:'솔바람 초소로',fighter:'청운도로'})[job]+' 가거라'));assert.match(lines,/바람잎 항구에서 만나자/);
  choose('fighter');s.talk();assert(!p.job);assert(!L.on());
  p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(s.ids.windhaven);
  const state=p.story.journal.windhaven;assert.equal(state.destinationJob,job);

@@ -267,7 +267,7 @@ const LeafHarbor=(()=>{
   }
   if(!job)return say('ticket',[n===leon?'아직 갈 곳을 정하지 못했니? 바람결 마을의 성소에서 네 길을 찾아보렴.':
     '배에 타려면 목적지가 적힌 승선권이 필요해. 바람결 마을에서 레온을 만나 봐.']);
-  const place=docks[job][0],again=s.passageJob===job;
+  const place=window.LeafWindhaven?.paths?.[job]?.town??docks[job][0],again=s.passageJob===job;
   if(n===leon){
    if(s.farewellJob===job)return say('safe-travels',[s.arrivedJob===job?'다녀왔구나. 이번엔 네가 본 세상 이야기를 좀 들려주겠니?':'미라에게 승선권을 건네렴. 배가 떠날 때까지 여기서 보고 있으마.']);
    return say('parting',[
@@ -316,8 +316,8 @@ const LeafHarbor=(()=>{
   if(pier)for(let x=-150;x<view+span;x+=640)if(x+640>view)g.drawImage(pier,x,574,641,150);
  }
  const docks={
-  warrior:['돌바람 왕성항','#ffe6a2'],mage:['물거울 협곡 선착장','#85faff'],
-  archer:['솔바람 숲 부두','#d5ff71'],fighter:['온돌재 섬 선착장','#ffbfd6']
+  warrior:['칼데온 왕성항','#ffe6a2'],mage:['아르카나 협곡 선착장','#85faff'],
+  archer:['솔바람 숲 부두','#d5ff71'],fighter:['청운도 선착장','#ffbfd6']
  };
  function destination(){
   const s=p.story?.journal?.windhaven,key=s?.destinationJob;
