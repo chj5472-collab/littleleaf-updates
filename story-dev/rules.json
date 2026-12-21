@@ -608,5 +608,8 @@
   ["game.js","kind==='basic'?attackInterval():kind==='punch'","kind==='basic'?attackInterval()/(1+window.LeafEquipment.equippedBase(p,'gloves')/100):kind==='punch'"],
   ["game.js","incomingDamage(m.touch)","incomingDamage(m.mossback?StoryCrystal.damage(m):m.touch)"],
   ["game.js","Math.abs(m.x-p.x)<reach&&Math.abs(m.y-p.y)<65*scale","Math.abs(m.x-p.x)<reach+(m.mossback?82:0)&&Math.abs(m.y-p.y)<65*scale"],
-  ["game.js","if(m.site){AscentHunt.draw(ctx,m,time);","if(m.mossback){if(m.alive&&drawStarterSlime(m)){drawFireballBurn(m);if(m.cardStacks||m.darkMarks)drawMobHealth(m,260);}return;}if(m.site){AscentHunt.draw(ctx,m,time);"]
+  ["game.js","if(m.site){AscentHunt.draw(ctx,m,time);","if(m.mossback){if(m.alive&&drawStarterSlime(m)){drawFireballBurn(m);if(m.cardStacks||m.darkMarks)drawMobHealth(m,260);}return;}if(m.site){AscentHunt.draw(ctx,m,time);"],
+  ["index.html", "<script src=\"maps/ascent-hunt.js\"></script>", "<script src=\"maps/ascent-sound.js\"></script><script src=\"maps/ascent-hunt.js\"></script>"],
+  ["game.js", "p.map=index;leafSound.setTheme", "p.map=index;window.AscentSound?.enter(MAPS[index]);leafSound.setTheme"],
+  ["game.js", "m.hp=Math.max(0,m.hp-amount);if(kind!==", "m.hp=Math.max(0,m.hp-amount);if((m.site||m.mossback)&&amount>0&&(m.hp<=0||kind!=='burn'))window.AscentSound?.play(m,m.hp<=0?2:1);if(kind!=="]
 ]

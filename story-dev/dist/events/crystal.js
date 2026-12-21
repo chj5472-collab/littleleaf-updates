@@ -32,7 +32,8 @@ const StoryCrystal=(()=>{
   if(a.phase==='warn'){
    if(a.left>0)return false;
    a.phase='strike';a.left=s.active;
-   leafSound.play(a.kind==='vine'?'adventurerRockHit':'worldTreeRootSlam');
+   if(m.mossback&&window.AscentSound)window.AscentSound.play(m,a.kind==='burst'?4:a.kind==='vine'?3:0);
+   else leafSound.play(a.kind==='vine'?'adventurerRockHit':'worldTreeRootSlam');
   }
   const inside=p.x>=a.lo&&p.x<=a.hi&&p.y>=GROUND-s.height&&p.y<=GROUND+12;
   const hit=inside&&!a.hit&&immune<=0&&!Story.god;

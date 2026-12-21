@@ -79,6 +79,7 @@ const AscentHunt=(()=>{
   a.t+=dt;m.facing=a.dir;
   if(a.t>=2){m.swing=null;m.cool=1.1+.25*k+Math.random()*.6;return false}
   const f=Math.floor(a.t*24),u=clamp((f-16)/22,0,1);
+  if(!a.sounded&&f>=(k<2?16:17)){a.sounded=true;window.AscentSound?.play(m,0)}
   m.x=clamp(a.x+(k<2?a.dir*[165,190][k]*u*u*(3-2*u):0),l,h);
   if(f<16||f>=38||a.hit||immune>0||Story.god)return false;
   const x=(p.x-m.x)*a.dir,y=p.y-m.y,t=(f-17)/20;
