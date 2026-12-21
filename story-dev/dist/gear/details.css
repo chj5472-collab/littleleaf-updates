@@ -95,3 +95,9 @@ body:has(dialog.ll-shop[open]) > #ll-item-tooltip[data-shop-hover=true]:not([hid
 .ll-gear-tip .ll-detail-fact:is([data-gear-tone=active],[data-gear-tone=gain]){color:#88efb9}
 .ll-gear-tip .ll-detail-fact[data-gear-tone=loss]{color:#ffad99}
 .ll-gear-tip .ll-detail-fact[data-gear-tone=locked]{color:#c4cbbc}
+
+.ll-detail-facts .ll-innate{background:#102f29;border-radius:5px;padding:4px 6px;align-items:center}
+.ll-detail-facts .ll-innate .ll-fact-value{color:inherit}
+.ll-detail-facts .ll-innate .ll-fact-label{color:#d0e1cb}
+.ll-book .ll-cell[data-quality]{border-color:var(--rim)!important}
+.ll-book .ll-cell[data-quality] small{background:#102f29;color:var(--rim);padding:1px 5px;border-radius:4px}

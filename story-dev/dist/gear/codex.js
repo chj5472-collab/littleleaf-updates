@@ -109,7 +109,10 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
      },'ll-cell');
      pressed(cell,i===view.index);
      const best=window.LeafEquipment.bestGrade(player.gear,ids[i]);
-     if(best)cell.dataset.quality=String(best);
+     if(best){
+      cell.dataset.quality=String(best);
+      cell.style.setProperty('--rim',window.LeafEquipment.gradeColors[best-1]);
+     }
      cell.title=items[i].name+(best?' · 최고 '+grade(i,best):'');
      cell.setAttribute('aria-label',cell.title+' · '+(registered(i)?'등록':'미등록'));
      if(!registered(i))cell.classList.add('ll-locked');

@@ -17,7 +17,7 @@ window.LeafGearUI=(()=>{
   const percent=items[i].camp?2:1;
   switch(i%7){
    case 0:return '공격력 +'+((i===0?4:6)+boost);
-   case 4:return '공격력 +'+(percent+boost)+'%';
+   case 4:return '공격속도 +'+(percent+boost)+'%';
    case 5:return '보행 +'+(percent+boost)+'%';
    default:return '추가 효과 없음';
   }
@@ -38,7 +38,7 @@ window.LeafGearUI=(()=>{
    const i=ids.indexOf(row.itemId);
    if(i<0||row.pending)continue;
    seen.add(row.uid);book.add(row.itemId);
-   bag.push({i,grade:window.LeafEquipment.gradeOf(row),uid:row.uid,option:window.LeafOptions.describe(row.options),level:Number.isSafeInteger(row.enhance)&&row.enhance>0?row.enhance:0,
+   bag.push({i,base:window.LeafEquipment.intrinsic(row),grade:window.LeafEquipment.gradeOf(row),uid:row.uid,option:{...window.LeafOptions.describe(row.options),protected:window.LeafOptions.protectedGear(row)},level:Number.isSafeInteger(row.enhance)&&row.enhance>0?row.enhance:0,
     worn:gear.equipped?.[items[i].id]===row.uid});
   }
   return {bag,book,coins:Number.isSafeInteger(player.coins)?player.coins:0};
@@ -205,7 +205,11 @@ window.LeafGearUI=(()=>{
   };
   if(!p.job)value('고정 공격력',b.attackFlat);
   value('공격력 증가',b.attackPct,'%');
-  if(!p.job)value('보행 속도',b.walkPct,'%');
+  if(!p.job){
+   value('이동속도',b.walkPct,'%');
+   value('공격속도',window.LeafEquipment.equippedBase(p,'gloves'),'%');
+   value('받는 피해 감소',window.LeafEquipment.equippedBase(p,'pants'),'%');
+  }
   panel.append(bar,list);
   if(!p.job){
    // The cap has already been applied by the ledger. The book is included exactly once.
@@ -238,7 +242,7 @@ window.LeafGearUI=(()=>{
    ['레벨',p.level],['직업',currentJobName(p)],
    ['HP',p.hp+' / '+maxHP()],['MP',Math.floor(p.mp)+' / '+maxMP()],
    [p.job==='mage'?'주문력':'공격력',basicPower().toFixed(1)],['방어력',defense()+(window.LeafFirstJob?.defenseBonus(p,defense())||0)],
-   ['공격 간격',attackInterval().toFixed(2)+'초'],['사거리',reach],
+   ['공격 간격',(attackInterval()/(1+window.LeafEquipment.equippedBase(p,'gloves')/100)).toFixed(2)+'초'],['사거리',reach],
    ['치명타 확률',(critical?.critChance(p)??0)+'%'],['치명타 데미지',(critical?.critDamage(p)??0)+'%'],
    ['모험가 SP',skillPoints()],['직업 SP',jobPoints()]
   ];
@@ -470,8 +474,8 @@ window.LeafGearUI=(()=>{
     objective:training()?a.knifeUid:pair,refresh(reset){if(reset)grid.scrollTop=0;refreshInventory()}});
    for(const row of managed?.rows||[]){
     const {i,uid,worn,level}=row;
-    const base=effect(i,level),option=row.option;
-    const name=items[i].name+(level?' +'+level:'')+
+    const base=row.base.text,option=row.option;
+    const name=grades[row.grade-1]+' · '+items[i].name+(level?' +'+level:'')+
      (option.rank&&base==='추가 효과 없음'?'':' · '+base)+
      (option.rank?' · '+option.label+' 옵션 '+option.text+(option.protected?' · 자동 판매 보호':''):'');
     const use=training()?uid===a.knifeUid?()=>{if(Story.wearKnife(uid))closeMenu()}:null:

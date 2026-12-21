@@ -96,7 +96,13 @@ window.LeafOptionScreen=(()=>{
    const identity=el('div','lf-confirm-name'),option=O.describe(e.source.options);
    const mark=el('strong','lo-sale-option',option.label+' 옵션 · '+option.text);
    mark.dataset.rank=String(option.rank);
-   identity.append(el('strong','',e.name),mark);
+   identity.append(el('strong','',e.name));
+   const base=window.LeafEquipment.intrinsic(e.source);
+   if(base){
+    const line=el('small','', '고유 옵션 · '+base.text);
+    line.style.color=base.color;line.style.background='#102f29';identity.append(line);
+   }
+   identity.append(mark);
    line.append(frame,identity,el('strong','lo-sale-price',money(e.quoted)));
    list.append(line);
   }
@@ -250,9 +256,14 @@ window.LeafOptionScreen=(()=>{
    }
    const {index,level,tier,option}=selected;
    name.textContent=items[index].name+(level?' +'+level:'');
+   tag.style.color=grades[selected.grade-1]?window.LeafEquipment.gradeColors[selected.grade-1]:'';
    tag.textContent=grades[selected.grade-1]+' · '+items[index].label+(selected.worn?' · 착용 중':'');
    banner.dataset.rank=String(result?.after.rank??option.rank);banner.dataset.phase=phase;
-   banner.append(icon(index),el('span','',result?'새 옵션을 발견했어요':option.protected?'자동 판매 보호 중':'장비 추가 옵션'));
+   banner.append(icon(index),el('span','',result?'새 옵션을 발견했어요':option.protected||selected.base?.rank>1?'자동 판매 보호 중':'장비 추가 옵션'));
+   if(selected.base){
+    const fixed=el('small','',selected.base.text);
+    fixed.style.color=selected.base.color;fixed.style.background='#102f29';banner.append(fixed);
+   }
    if(phase&&phase!=='keep'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)glints(banner,phase);
    compare(faces,result?.before??option,result?.after,phase);
    if(result){

@@ -2,8 +2,8 @@
 window.LeafForgeScreen=(()=>{
  const F=window.LeafForge,E=window.LeafEquipment,parts=window.PrologueParts;
  const items=[...parts.slots,...parts.campSlots,...parts.huntSlots],grades=window.LeafEquipment.gradeNames;
- const labels={attackFlat:'공격력',attackPct:'공격력',walkPct:'보행 속도'};
- const errors={cosmetic:'외형과 도감용 장비예요.',lesson:'던컨의 단검 수업을 먼저 마쳐 주세요.',
+ const labels={attackFlat:'공격력',haste:'공격속도',attackPct:'공격력',walkPct:'보행 속도'};
+ const errors={cosmetic:'고유 옵션이 적용되는 강화 불가 부위예요.',lesson:'던컨의 단검 수업을 먼저 마쳐 주세요.',
   max:'최고 단계에 도달했어요.',unknown:'지원하지 않는 강화 단계예요.'};
  function el(tag,cls,text){
   const node=document.createElement(tag);node.className=cls;
@@ -174,7 +174,9 @@ window.LeafForgeScreen=(()=>{
    const pair=el('div','lf-pair');
    function column(label,level,n){
     const col=el('div','lf-side');
-    col.append(el('span','lf-caption',label+'  +'+level),el('strong','lf-stat',value(n)),el('small','lf-extra',option));
+    const stat=el('strong','lf-stat',q.value===null&&q.baseText?q.baseText:value(n));
+    if(q.baseColor){stat.style.color=q.baseColor;stat.style.background='#102f29'}
+    col.append(el('span','lf-caption',label+'  +'+level),stat,el('small','lf-extra',option));
     return col;
    }
    const left=column(won?'강화 전':'현재 장비',q.level-Number(won),q.value-Number(won));
@@ -237,6 +239,7 @@ window.LeafForgeScreen=(()=>{
    }
    const q=ticket,{name,label}=items[q.index];
    title.textContent=name+' +'+q.level;
+   tag.style.color=window.LeafEquipment.gradeColors[q.grade-1];
    tag.textContent=grades[q.grade-1]+' · '+label;
    center.append(icon(q.index));
    compare(q,!!result?.success);

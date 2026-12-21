@@ -5,9 +5,8 @@ const StoryLedger=(()=>{
  const first=id=>window.LeafFirstJob?.get(id);
  const originalCount=g=>g.collection.filter(id=>E.allIds.includes(id)).length;
  const stats={
-  amethyst_fang:{attackFlat:6},jade_training_gloves:{attackPct:1},redcap_boots:{walkPct:1},
+  amethyst_fang:{attackFlat:6},redcap_boots:{walkPct:1},
   iron_dagger:{attackFlat:4},steel_hunting_knife:{attackFlat:6},
-  cotton_gloves:{attackPct:1},hunting_leather_gloves:{attackPct:2},
   worn_leather_shoes:{walkPct:1},traveler_boots:{walkPct:2}
  };
  function normalized(raw){
@@ -40,7 +39,7 @@ const StoryLedger=(()=>{
   }
   return total;
  }
- const critChance=player=>Math.min(100,percent(player.critChancePct)+criticalBonus(player,0));
+ const critChance=player=>Math.min(100,percent(player.critChancePct)+criticalBonus(player,0)+E.equippedBase(player,'cape'));
  const critDamage=player=>percent(player.critDamagePct)+criticalBonus(player,1);
  function criticalHit(player){
   const chance=critChance(player);
@@ -95,7 +94,7 @@ const StoryLedger=(()=>{
   if(item){
    unclaimed.delete(drop);
    if(drop.lesson){
-    item.options=[{walkPct:1}];
+    E.rollBase(item,0);item.options=[{walkPct:1}];
     player.story.saleIds=[item.uid];
    }else window.LeafOptions?.acquired(item,'drop',Math.random,drop.lines);
    E.rememberGrade(player.gear,item);
@@ -163,7 +162,7 @@ const StoryLedger=(()=>{
   if(a.count>0){a.saleIds=[];return}
   const live=session(player,slot);
   if(!live)return;
-  const normal=r=>!window.LeafOptions||!LeafOptions.describe(r.options).protected;
+  const normal=r=>!window.LeafOptions||!LeafOptions.protectedGear(r);
   const bag=live.gear.inventory;
   let item=bag.find(r=>a.saleIds?.includes(r.uid)&&
    (r.itemId===lessonPants||r.itemId==='hill_leaf_pants')&&normal(r));
@@ -176,7 +175,7 @@ const StoryLedger=(()=>{
   if(!item){
    item=live.model.receive(lessonPants,true);
    if(!item)return;
-   item.options=[{walkPct:1}];
+   E.rollBase(item,0);item.options=[{walkPct:1}];
   }
   a.saleIds=[item.uid];
  }
@@ -259,6 +258,10 @@ const StoryLedger=(()=>{
    },
    changed({kind}){
     live.bonus=null;
+    if(kind==='equip'||kind==='unequip'){
+     if(typeof maxHP==='function')player.hp=Math.min(player.hp,maxHP());
+     if(typeof maxMP==='function')player.mp=Math.min(player.mp,maxMP());
+    }
     if(kind==='sell')model.collectPending();
     save();hud();window.LeafWindows?.refresh();
    }

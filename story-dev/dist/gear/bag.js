@@ -195,6 +195,7 @@ window.LeafBag=(()=>{
    tiles.set(row.uid,cell);cell.dataset.selected=String(current===row);
    const badges=[],icon=cell.querySelector('.ll-icon')||cell;
    cell.dataset.quality=String(row.grade??1);
+   if(row.base)cell.style.setProperty('--rim',window.LeafEquipment.gradeColors[(row.grade||1)-1]);
    if(row.star){icon.append(el('span','lb-fav','★'));badges.push('즐겨찾기')}
    if(row.lock){icon.append(el('i','lb-padlock'));badges.push('판매 잠금')}
    if(row.fresh){
@@ -245,7 +246,7 @@ window.LeafBag=(()=>{
    if(first?(!item||item.chapter||item.job&&item.job!==player.job):!ids.includes(id))continue;
    const amount=price(id);
    if(!Number.isSafeInteger(amount)||amount<=0)continue;
-   const safe=group.filter(r=>!reserved.has(r.uid)&&!protectedItem(player,slot,r)&&(r.enhance??0)===0&&
+   const safe=group.filter(r=>!(window.LeafEquipment.intrinsic(r)?.rank>1)&&!reserved.has(r.uid)&&!protectedItem(player,slot,r)&&(r.enhance??0)===0&&
     (r.options===undefined||Array.isArray(r.options)&&(!r.options.length||window.LeafOptions?.describe(r.options).protected===false)));
    const variants=new Set();
    for(const r of safe){

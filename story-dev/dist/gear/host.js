@@ -201,6 +201,19 @@ if(typeof StoryLedger!=='undefined'&&typeof basicPower==='function'){
  };
 }
 
+if(typeof incomingDamage==='function'){
+ const originalDamage=incomingDamage;
+ // Carry fractional mitigation so a 1% roll also works against small hits.
+ const remainder=new WeakMap();
+ incomingDamage=function(raw){
+  const amount=originalDamage(raw),reduce=window.LeafEquipment.equippedBase(p,'pants');
+  if(!reduce||amount<=1)return amount;
+  const credit=amount*reduce+(remainder.get(p)||0);
+  remainder.set(p,credit%100);
+  return Math.max(1,amount-Math.floor(credit/100));
+ };
+}
+
 // The official build owns the weapon motion, hit frames, and skill definitions.
 // Read the active loadout at use time, including after switching character slots.
 if(window.LeafFirstJob&&typeof JOB_ITEMS!=='undefined'){

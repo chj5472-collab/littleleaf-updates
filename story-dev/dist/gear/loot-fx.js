@@ -2,12 +2,14 @@
 // Item visuals and sound only. No reward, inventory or save writes.
 window.LeafLootFX=(()=>{
  const tiers=Object.freeze([
-  Object.freeze({name:'일반',color:'#d9f0cc',beam:'#81c98a'}),
+  Object.freeze({name:'일반',color:'#ffffff',beam:'#e7efff'}),
   Object.freeze({name:'희귀',color:'#9ee2ff',beam:'#469fe8'}),
   Object.freeze({name:'영웅',color:'#e8b4ff',beam:'#a855d6'}),
-  Object.freeze({name:'유물',color:'#ffe48f',beam:'#ffad26'})
+  Object.freeze({name:'유니크',color:'#ffda50',beam:'#efbc25'}),
+  Object.freeze({name:'전설',color:'#ff963f',beam:'#ff7e23'}),
+  Object.freeze({name:'신화',color:'#ff6464',beam:'#f13535'})
  ]);
- const tier=tile=>tiers[tile>=21?3:tile>=14?2:tile>=7?1:0];
+ const tier=tile=>tiers[Math.max(0,Math.min(5,Math.floor(tile/7)||0))];
  function draw(g,d,label){
   if(!g||d?.type!=='gear'||d.flight||!Number.isFinite(d.x)||!Number.isFinite(d.y))return false;
   const tile=d.value?.lines?(d.value.lines-1)*7:d.tile;

@@ -12,7 +12,7 @@ function setup(){
 test('non-trial preview adds the collection once and excludes worn stats after advancement',()=>{
  const {ledger,m}=setup(),p=m.p,snapshot=JSON.stringify(p);
  const stats=()=>{const b=ledger.inspect(p,0);return [b.attackFlat,b.attackPct,b.walkPct,b.book]};
- assert.deepEqual(stats(),[6,4,2,2]);
+ assert.deepEqual(stats(),[6,2,2,2]);
  assert.match(ledger.report(p,0,JSON.parse(snapshot)),/저장본 일치/);
  assert.equal(JSON.stringify(p),snapshot);
  p.job='mage';assert.deepEqual(stats(),[0,2,0,2]);
@@ -64,7 +64,7 @@ test('installed attack formula and movement use worn stats once, including the j
  assert(formula);run(formula);run(read('dist/gear/host.js'));
  const walk=JSON.parse(read('rules.json')).find(r=>r[1]==='p.vx=d*playerWalkSpeed*')[2]+'1';
  const close=(a,b)=>assert(Math.abs(a-b)<1e-8,a+' vs '+b);
- close(run('basicPower()'),(12+6)*1.5*1.04);close(run(walk),265.2);
+ close(run('basicPower()'),(12+6)*1.5*1.02);close(run(walk),265.2);
  c.p.vy=-100;close(run(walk),260);c.p.vy=0;c.action={};close(run(walk),260);
  c.action=null;c.p.job='mage';close(run('basicPower()'),12*1.5*1.02);close(run(walk),260);
  c.activeCharacterSlot=null;close(run('basicPower()'),18);
@@ -84,7 +84,7 @@ test('all 21 items restore with a single 3% book bonus and actual hunt stats',()
  for(const id of E.huntIds)assert(m.equip(m.receive(id).uid));
  const p=JSON.parse(JSON.stringify(m.p));ledger.restore(p);
  assert.equal(ledger.inspect(p,0).registered,21);
- assert.deepEqual({...ledger.bonus(p,0)},{attackFlat:6,attackPct:4,walkPct:1});
+ assert.deepEqual({...ledger.bonus(p,0)},{attackFlat:6,attackPct:3,walkPct:1});
  p.job='mage';assert.deepEqual({...ledger.bonus(p,0)},{attackFlat:0,attackPct:3,walkPct:0});
 });
 test('enhancements enter installed attack and walking once and respect equipment caps before collection',()=>{
@@ -100,11 +100,11 @@ test('enhancements enter installed attack and walking once and respect equipment
  const check=(power,speed)=>{
   assert(Math.abs(run('basicPower()')-power)<1e-8);assert(Math.abs(run(walk)-speed)<1e-8);
  };
- check(21*1.5*1.07,260*1.04);
+ check(21*1.5*1.03,260*1.04);
  c.p=JSON.parse(JSON.stringify(c.p));
  c.p.gear.inventory.find(r=>r.itemId==='jade_training_gloves').options=[{attackPct:14,walkPct:8}];
- check(21*1.5*1.18,260*1.10);
- assert.equal(run('StoryLedger.inspect(p,0).attackPct'),18);
+ check(21*1.5*1.17,260*1.10);
+ assert.equal(run('StoryLedger.inspect(p,0).attackPct'),17);
  c.p.job='mage';check(12*1.5*1.03,260);
 });
 
@@ -196,7 +196,7 @@ test('Duncan retains old pants and converts each saved trade step only once',()=
   ledger.resume(p,0);ledger.restore(p);ledger.resume(p,0);
   assert.equal(p.story.count,expected);assert.equal(p.story.hatUid,hat);
   assert.equal(p.story.saleIds.length,count===0?1:0);
-  assert.equal(JSON.stringify(p.gear.inventory),before);
+  assert.equal(JSON.stringify(p.gear.inventory, (key,value)=>key==='baseRoll'?undefined:value),before);
  }
 });
 test('a save made between Robin and Duncan reuses a legacy pair without adding another',()=>{

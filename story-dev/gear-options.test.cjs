@@ -110,7 +110,7 @@ test('existing equipment inspector applies percent caps before the book and keep
  }
  const b=ledger.inspect(p,1);assert.equal(b.attackFlat,6);assert.equal(b.attackPct,16);assert.equal(b.book,1);
  for(const r of p.gear.inventory)r.options=[{walkPct:3}];
- const walk=ledger.inspect(p,1);assert.equal(walk.walkPct,10);assert.equal(walk.attackPct,4);
+ const walk=ledger.inspect(p,1);assert.equal(walk.walkPct,10);assert.equal(walk.attackPct,1);
  p.job='mage';const mage=ledger.inspect(p,1);assert.equal(mage.walkPct,0);assert.equal(mage.attackPct,1);
 });
 test('standalone lab loads only the equipment dependencies and uses the local icon sheets',()=>{
@@ -171,7 +171,7 @@ test('revisit and quest grant roll once and restored equipment stays unchanged',
  const {c,p,E,ledger,model}=setup(),route=E.huntDrops()[0];
  model.receive('worn_cotton_shirt');
  p.story={id:'gate',place:route.scene,huntTrip:route.itemId,history:{knife:{xp:10,coins:15}}};
- const rolls=[0,0,0,0,.6,.7,0,0];c.random=()=>{assert(rolls.length);return rolls.shift()};
+ const rolls=[0,0,0,0,.6,.7,0,0,0,0];c.random=()=>{assert(rolls.length);return rolls.shift()};
  vm.runInContext('Math.random=random',c);
  ledger.resume(p,1);
  assert.equal(p.gear.inventory.length,2);
@@ -213,7 +213,7 @@ test('equipped crit uses valid UIDs and the highest damage after removal, reroll
  for(const r of rows)assert(O.acquired(r,'hunt',fixed(.3,.99)));
  assert.deepEqual(pair(),[0,0]);
  for(const r of rows)assert(model.equip(r.uid));
- assert.deepEqual(pair(),[70,30]);
+ assert.deepEqual(pair(),[71,30]);
  for(const r of rows.slice(2))model.unequip(E.slots[rows.indexOf(r)]);
  rows[0].options=[{critChancePct:5}];rows[1].options=[{critChancePct:8}];
  assert.deepEqual(pair(),[13,25]);
@@ -253,4 +253,55 @@ test('codex details show the historic best while the bag shows the selected copy
   read:()=>({bag:[{i:14,uid:held.uid}],book:new Set([id])}),grade:(_,rank)=>E.gradeNames[rank-1]});
  assert.equal(info.gear(p,1,14,held.uid).tag,'일반 · 무기');
  assert.equal(info.gear(p,1,14,undefined,false,true).tag,'최고 영웅 · 무기');
+});
+
+test('birth colors, grade thresholds and the current tier stay separate through forge, reroll and save',()=>{
+ const {E,O,p,c,model,ledger}=setup();
+ assert.deepEqual([...E.gradeNames],['일반','희귀','영웅','유니크','전설','신화']);
+ for(const [value,rank] of [[3,1],[6,1],[7,2],[8,2],[10,2],[11,3],[14,3]]){
+  const row={itemId:E.allIds[7],options:[{walkPct:1}],baseRoll:value};
+  assert.equal(E.intrinsic(row).rank,rank);assert.equal(E.gradeOf(row),1);
+  assert.equal(E.intrinsic(row).color,E.gradeColors[rank-1]);
+ }
+ const row=model.receive(E.allIds[7]);
+ O.acquired(row,'drop',fixed(0,0,.95,0),1);
+ assert.equal(row.baseRoll,11);assert.equal(E.gradeOf(row),1);
+ assert.equal(E.bestGrade(p.gear,row.itemId),1);assert(!O.maySell(row));
+ assert(model.equip(row.uid));
+ const forge=c.LeafForge.session({player:p,slot:1,current:()=>true});
+ const q=forge.quote(row.uid);assert.equal(q.value,11);assert(forge.attempt(q).success);
+ const s=O.session({player:p,slot:1,current:()=>true,random:()=>.99});
+ assert(s.resolve(s.draw(s.quote(row.uid)),true));
+ const saved=plain(p);ledger.restore(saved);
+ assert.equal(saved.gear.inventory[0].baseRoll,11);
+ assert.equal(ledger.inspect(saved,1).attackFlat,12);assert.equal(E.bestGrade(saved.gear,row.itemId),1);
+ const low={...row,baseRoll:6,enhance:3};assert.equal(E.intrinsic(low).rank,1);
+});
+test('every drop has a ceiling at least as high as its current grade and no higher than hero',()=>{
+ const {E,O}=setup();
+ for(const itemId of E.allIds)for(let lines=1;lines<=3;lines++)for(const r of [0,.699,.70,.949,.95,.999]){
+  const row={uid:'x',itemId,options:[],enhance:0};
+  assert(O.acquired(row,'drop',()=>r,lines));
+  const base=E.intrinsic(row);
+  assert.equal(base.rank,Math.max(lines,O.dropCount(r)));
+  assert.equal(E.gradeOf(row),lines);
+  assert.equal(E.intrinsic(E.restoreGear({version:1,inventory:[row]}).inventory[0]).value,base.value);
+ }
+ for(const source of ['shop','quest'])for(const itemId of E.allIds){
+  const row={uid:'x',itemId,options:[],enhance:0};
+  assert(O.acquired(row,source,()=>.99));assert.equal(E.intrinsic(row).rank,1);
+ }
+});
+test('all seven inherent stats use actual worn rolls and turn off after job change',()=>{
+ const {E,c,p,model,ledger}=setup();
+ for(const [i,id] of E.ids.entries()){
+  const r=model.receive(id);r.baseRoll=[12,13,20,5,6,5,6][i];r.options=[{attackPct:1}];model.equip(r.uid);
+ }
+ assert.deepEqual([...E.slots].map(slot=>E.equippedBase(p,slot)),[12,13,20,5,6,5,6]);
+ assert.equal(ledger.critChance(p),6);assert.equal(ledger.inspect(p,1).walkPct,5);
+ c.p=p;c.incomingDamage=x=>x;vm.runInContext(read('host.js'),c);
+ assert.equal(c.incomingDamage(100),95);
+ assert.equal(Array.from({length:10},()=>c.incomingDamage(4)).reduce((a,b)=>a+b),38);
+ p.job='mage';assert.equal(c.incomingDamage(100),100);
+ assert([...E.slots].every(slot=>!E.equippedBase(p,slot)));
 });

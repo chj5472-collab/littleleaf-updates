@@ -53,7 +53,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   const foot=el('div','lm-payment');
   const sell=btn('판매',()=>{
    if(!active()||!cart.length)return;
-   const protectedRows=cart.filter(e=>e.source&&window.LeafOptions?.describe(e.source.options).protected);
+   const protectedRows=cart.filter(e=>e.source&&window.LeafOptions?.protectedGear(e.source));
    function finish(){
     if(!active())return;
     const ok=host.checkout(shop,cart);

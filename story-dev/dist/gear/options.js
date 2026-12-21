@@ -80,7 +80,9 @@ window.LeafOptions=(()=>{
   if(![1,2,3].includes(count))return false;
   const o=rollLines(random,count);
   if(!o||row.options.length)return false;
-  row.options=o;return true;
+  row.options=o;
+  if(E.allIds.includes(row.itemId))E.rollBase(row,source==='drop'?dropCount(random()):0,random);
+  return true;
  }
  function entries(player,first=false){
   if(first)return window.LeafFirstJob.rows(player);
@@ -103,7 +105,7 @@ window.LeafOptions=(()=>{
     row.uid===player.story.knifeUid||player.story?.id==='veronTrade'&&player.story.saleIds?.includes(row.uid);
    const reason=lesson?'lesson':option.rank<0||!valid(level)?'unknown':
     !valid(coins)||coins<cost?'funds':null;
-   return {uid:row.uid,itemId:row.itemId,slot,index,tier,grade:E.gradeOf(row),level,worn,cost,coins,reason,
+   return {uid:row.uid,itemId:row.itemId,slot,index,tier,grade:E.gradeOf(row),base:E.intrinsic(row),level,worn,cost,coins,reason,
     option:Object.freeze(option)};
   }
   function list(){return active()?entries(player,first).map(info):[]}
@@ -146,7 +148,7 @@ window.LeafOptions=(()=>{
    close(){closed=true;choice=offer=null}});
  }
  function practice(player,slot,current,random=Math.random){
-  const rows=entries(player).map(({uid,itemId,enhance,options})=>({
+  const rows=entries(player).map(({uid,itemId,enhance,options,baseRoll})=>({baseRoll,
    uid,itemId,enhance,options:Array.isArray(options)?options.map(o=>({...o})):options
   }));
   const copy={coins:200,gear:{version:1,inventory:rows,equipped:{...player.gear?.equipped}},
@@ -160,17 +162,20 @@ window.LeafOptions=(()=>{
  }
  // Protection can be lifted only for one explicit, synchronous individual sale.
  const allowed=new WeakSet();
+ function protectedGear(row){
+  return E.intrinsic(row)?.rank>1||describe(row?.options).protected;
+ }
  function maySell(row){
-  return !describe(row?.options).protected||allowed.delete(row);
+  return !protectedGear(row)||allowed.delete(row);
  }
  async function confirmSale(owner,entries,player,total,count,current,perform){
   if(!entries.length||!current())return;
   const balance=player.coins;
-  const signatures=entries.map(({source:r})=>JSON.stringify([r.uid,r.itemId,r.enhance,r.options]));
+  const signatures=entries.map(({source:r})=>JSON.stringify([r.uid,r.itemId,r.baseRoll,r.enhance,r.options]));
   const valid=()=>current()&&player.coins===balance&&entries.every(({source:r},i)=>
-   player.gear.inventory.includes(r)&&signatures[i]===JSON.stringify([r.uid,r.itemId,r.enhance,r.options]));
+   player.gear.inventory.includes(r)&&signatures[i]===JSON.stringify([r.uid,r.itemId,r.baseRoll,r.enhance,r.options]));
   const ask=final=>window.LeafOptionScreen.askSale(owner,entries,balance,total,count,final);
-  if(entries.some(e=>describe(e.source.options).protected)&&!await ask(false))return;
+  if(entries.some(e=>protectedGear(e.source))&&!await ask(false))return;
   if(!valid()||!await ask(true)||!valid())return;
   // No permission survives a cancelled dialog or an asynchronous boundary.
   const rows=entries.map(e=>e.source);
@@ -185,5 +190,5 @@ window.LeafOptions=(()=>{
    value:type==='critChancePct'?'+'+criticalTiers[i+1].chance+'%p / +'+criticalTiers[i+1].damage+'%':'+'+(i+1)+'%',
   })))
  })));
- return Object.freeze({ranks,odds,typeOdds,outcomes,critical,describe,dropCount,acquired,session,practice,sample,maySell,confirmSale});
+ return Object.freeze({ranks,odds,typeOdds,outcomes,critical,describe,dropCount,acquired,session,practice,sample,protectedGear,maySell,confirmSale});
 })();

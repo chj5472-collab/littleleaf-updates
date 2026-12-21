@@ -36,7 +36,45 @@
       if(!Number.isFinite(roll)||roll<0||!(roll<chance))return null;
       return allIds[Math.min(allIds.length-1,Math.floor(roll/chance*allIds.length))];
     }
-    const gradeNames=Object.freeze(['일반','희귀','영웅','전설','신화']);
+    const gradeNames=Object.freeze(['일반','희귀','영웅','유니크','전설','신화']);
+    const gradeColors=Object.freeze(['#ffffff','#70c6ff','#d9a1ff','#ffda50','#ff963f','#ff6464']);
+    // key, caption, unit, minimum, width per grade, guaranteed/legacy values by set
+    const bases=[
+      ['attackFlat','공격력','',3,4,4,6,6],
+      ['maxMp','최대 MP','',3,4,4,6,6],
+      ['maxHp','최대 HP','',5,6,7,10,10],
+      ['reduce','받는 피해 감소','%',1,2,1,2,2],
+      ['haste','공격속도','%',1,2,1,2,1],
+      ['walkPct','이동속도','%',1,2,1,2,1],
+      ['critChancePct','치명타 확률','%p',1,2,1,2,2]
+    ];
+    function intrinsic(row){
+      const i=allIds.indexOf(row?.itemId);
+      if(pinned||i<0)return null;
+      const [key,label,unit,min,width,...fixed]=bases[i%7];
+      const floor=min+(gradeOf(row)-1)*width;
+      const saved=row.baseRoll;
+      const value=Number.isSafeInteger(saved)&&saved>=floor&&saved<min+width*Math.max(3,gradeOf(row))
+        ?saved:Math.max(floor,fixed[Math.floor(i/7)]);
+      const rank=1+Math.floor((value-min)/width);
+      return {key,label,unit,value,rank,color:gradeColors[rank-1],text:label+' +'+value+unit};
+    }
+    function rollBase(row,rank,random){
+      const i=allIds.indexOf(row.itemId);
+      if(i<0||pinned||row.baseRoll!=null)return;
+      const spec=bases[i%7],grade=gradeOf(row);
+      if(!rank){row.baseRoll=intrinsic(row).value;return}
+      const n=random();
+      if(!Number.isFinite(n)||n<0||n>=1)return;
+      row.baseRoll=spec[3]+(Math.max(grade,Math.min(rank,3))-1)*spec[4]+Math.floor(n*spec[4]);
+    }
+    function equippedBase(player,part){
+      const gear=player?.gear,uid=gear?.equipped?.[part];
+      if(!uid||player.job||!Array.isArray(gear.inventory))return 0;
+      const row=gear.inventory.find(r=>r?.uid===uid);
+      if(!row||row.pending||slots[allIds.indexOf(row.itemId)%7]!==part)return 0;
+      return intrinsic(row).value+(part==='gloves'&&Number.isInteger(row.enhance)&&row.enhance>0&&row.enhance<=3?row.enhance:0);
+    }
     function gradeOf(item){
       return Math.min(gradeNames.length,Math.max(1,Array.isArray(item?.options)?item.options.length:0));
     }
@@ -103,6 +141,7 @@
               || !slotOf(item.itemId) || (pinned && pending && item.itemId === knife)) continue;
           seen.add(item.uid);
           result.push({uid:item.uid,itemId:item.itemId,
+            ...(!pinned&&allIds.includes(item.itemId)?{baseRoll:intrinsic(item).value}:{}),
             enhance:Number.isSafeInteger(item.enhance) && item.enhance>=0 ? item.enhance : 0,
             options:rows(item.options).filter(o=>o && typeof o==='object' && !Array.isArray(o))
               .map(o=>({...o}))});
@@ -244,7 +283,7 @@
         const blade=owns(gear.equipped.blade);
         if (requestedSlot!==slot || p.job || slotOf(blade?.itemId)!=='blade') return 0;
         const fallback=blade.itemId===knife ? weaponAtk : trial ? 6 : 0;
-        return valid(stats[blade.itemId]?.attackFlat ?? fallback) +
+        return valid(!pinned&&stats[blade.itemId]?.attackFlat!=null?intrinsic(blade).value:stats[blade.itemId]?.attackFlat ?? fallback) +
           blade.options.reduce((total,o)=>total+valid(o.attackFlat),0);
       }
       function getBonuses(requestedSlot) {
@@ -262,7 +301,7 @@
             const item = owns(gear.equipped[part]);
             if (!item || slotOf(item.itemId)!==part || worn.has(item.itemId)) continue;
             worn.add(item.itemId);
-            add(stats[item.itemId]);
+            add(!pinned&&stats[item.itemId]?.walkPct!=null?{walkPct:intrinsic(item).value}:stats[item.itemId]);
             item.options.forEach(add);
           }
           for (const rule of sets) {
@@ -352,7 +391,7 @@
         openShop:({shop}={})=>['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop) && open({kind:'shop',shop}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
     }
-    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeOf,bestGrade,rememberGrade});
+    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
   }
   return Object.freeze(contract(false));
 });

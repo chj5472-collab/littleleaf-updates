@@ -1,7 +1,7 @@
 'use strict';
 // Read equipment by UID. No character, shop session or quest is created to inspect an item.
 window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
- const stats=[['attackFlat','공격력',''],['attackPct','공격력','%'],['walkPct','보행 속도','%'],['critChancePct','치명타 확률','%p'],['critDamagePct','치명타 데미지','%']];
+ const stats=[['maxHp','최대 HP',''],['maxMp','최대 MP',''],['reduce','받는 피해 감소','%'],['haste','공격속도','%'],['attackFlat','공격력',''],['attackPct','공격력','%'],['walkPct','보행 속도','%'],['critChancePct','치명타 확률','%p'],['critDamagePct','치명타 데미지','%']];
  const signed=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
  const diff=(a,b)=>Math.round((a-b)*1000)/1000;
  const rank=n=>Number.isSafeInteger(n)&&n>=0?n:0;
@@ -12,23 +12,25 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   const gear={version:1,equipped:{},inventory:[]};
   for(const {i,row} of rows){
    const part=items[i].id;
-   gear.inventory.push({uid:part,itemId:ids[i],enhance:rank(row?.enhance),options:row?.options||[]});
+   gear.inventory.push({uid:part,itemId:ids[i],baseRoll:row?.baseRoll,enhance:rank(row?.enhance),options:row?.options||[]});
    gear.equipped[part]=part;
   }
   const b=typeof StoryLedger!=='undefined'&&StoryLedger.inspect({gear},slot);
   // A swap never changes the book. A projection with seven slots can look like
   // a new collection milestone to the inspector, so strip its book component.
-  if(b)return {attackFlat:b.attackFlat,attackPct:b.attackPct-b.book,walkPct:b.walkPct,
+  const E=window.LeafEquipment;
+  const innate={maxHp:E.equippedBase({gear},'shirt'),maxMp:E.equippedBase({gear},'hat'),
+   reduce:E.equippedBase({gear},'pants'),haste:E.equippedBase({gear},'gloves')};
+  if(b)return {...innate,attackFlat:b.attackFlat,attackPct:b.attackPct-b.book,walkPct:b.walkPct,
    critChancePct:StoryLedger.critChance({gear,critChancePct:player.critChancePct}),
    critDamagePct:StoryLedger.critDamage({gear,critDamagePct:player.critDamagePct})};
-  const out={attackFlat:0,attackPct:0,walkPct:0,critChancePct:0,critDamagePct:0};
+  const out={...innate,attackFlat:0,attackPct:0,walkPct:0,critChancePct:E.equippedBase({gear},'cape'),critDamagePct:0};
   for(const {i,row} of rows){
    const crit=window.LeafOptions.critical?.(row?.options);
    if(crit){out.critChancePct+=crit.chance;out.critDamagePct=Math.max(out.critDamagePct,crit.damage)}
    const level=rank(row?.enhance),boost=level<=window.LeafForge.limit?level:0;
-   if(i%7===0)out.attackFlat=(i===0?4:6)+boost;
-   if(i%7===4)out.attackPct=(i===11?2:1)+boost;
-   if(i%7===5)out.walkPct=(i===12?2:1)+boost;
+   if(i%7===0)out.attackFlat=E.equippedBase({gear},'blade')+boost;
+   if(i%7===5)out.walkPct=E.equippedBase({gear},'boots')+boost;
   }
   return out;
  }
@@ -73,12 +75,13 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   const note=changes.length||player.job?'':removal?'해제 시 능력치 변화 없음':active?'':'교체 시 능력치 변화 없음';
   const E=window.LeafEquipment,best=codex&&E.bestGrade(player.gear,ids[i]);
   const quality=best||E.gradeOf(target.row);
+  const base=codex?null:E.intrinsic(target.row||{itemId:ids[i]});
   const tag=(best?'최고 ':'')+grade(i,quality)+' · '+items[i].label;
   const value=values([target],slot);
   const stage=level||enhancements.has(part)?'강화 +'+level:
    stats.some(([key])=>value[key])?'옵션 적용':'외형 · 도감용';
   const detail=summary(value),option=window.LeafOptions.describe(target.row?.options);
-  return {title:items[i].name,tag,stage:codex?null:stage,detail,option:codex?null:option,source:source(i,codex),equipped,changes,note,removal,gearTotals:true,
+  return {title:items[i].name,base,quality,tag,stage:codex?null:stage,detail,option:codex?null:option,source:source(i,codex),equipped,changes,note,removal,gearTotals:true,
    facts:[['착용 직업','모험가'],['장착 부위',items[i].label],[best?'최고 획득 등급':'등급',grade(i,quality)],['획득 레벨',items[i].level!=null?'Lv. '+items[i].level:'별도 지정 없음']],
    meta:'보유 '+count+'개 · 도감 '+(book.has(ids[i])?'등록':'미등록'),
    icon:()=>glyph(i),tier:quality-1};
@@ -108,6 +111,12 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
    const row=el('div','ll-detail-fact');
    if(tone)row.dataset.gearTone=tone;
    row.append(el('span','ll-fact-label',label),el('strong','ll-fact-value',String(value)));grid.append(row);
+  }
+  if(info.base){
+   const row=el('div','ll-detail-fact ll-innate');
+   row.style.color=info.base.color;
+   row.append(el('span','ll-fact-label','고유 옵션'),el('strong','ll-fact-value',info.base.text));
+   grid.append(row);
   }
   return grid;
  }
@@ -194,7 +203,10 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   }
   visible={cell,title:cell.title,shield};cell.title='';
   cell.setAttribute('aria-describedby',tip.id);
-  tip.dataset.tier=String(data.tier??0);tip.dataset.pinned=String(pin);
+  tip.dataset.tier=String(data.tier??0);
+  if(data.quality)tip.style.setProperty('--trim',window.LeafEquipment.gradeColors[data.quality-1]);
+  else tip.style.removeProperty('--trim');
+  tip.style.borderColor=data.quality?'var(--trim)':'';tip.dataset.pinned=String(pin);
   const line=el('div','ll-tip-top'),title=el('div','ll-tip-caption');
   cell.readBadge?.();
   if(data.icon)line.append(data.icon());

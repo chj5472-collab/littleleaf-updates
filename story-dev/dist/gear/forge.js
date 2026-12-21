@@ -6,7 +6,7 @@ window.LeafForge=(()=>{
  const limit=rates.length;
  const types={
   blade:{key:'attackFlat',base:[4,6,6]},
-  gloves:{key:'attackPct',base:[1,2,1]},
+  gloves:{key:'haste',base:[1,2,1]},
   boots:{key:'walkPct',base:[1,2,1]}
  };
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
@@ -31,7 +31,7 @@ window.LeafForge=(()=>{
  }
  // Only the enhancement increment. ① can include this once before equipment caps and collection.
  function delta(player){
-  const add={attackFlat:0,attackPct:0,walkPct:0};
+  const add={attackFlat:0,attackPct:0,walkPct:0,haste:0};
   for(const {part,worn,level} of entries(player)){
    if(worn&&types[part]&&level<=limit)add[types[part].key]+=level;
   }
@@ -64,9 +64,9 @@ window.LeafForge=(()=>{
    const balance=gear.forgeShards??0;
    const required=first&&!locked?window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).rank*(level+1):0;
    const cost=locked||material?0:first?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId))*(level+1):costs[tier][level];
-   return {uid:row.uid,itemId:row.itemId,slot,index,tier,grade:E.gradeOf(row),part,level,worn,coins,cost,
+   return {uid:row.uid,itemId:row.itemId,slot,index,tier,grade:E.gradeOf(row),baseRoll:row.baseRoll,baseColor:E.intrinsic(row)?.color,baseText:E.intrinsic(row)?.text,part,level,worn,coins,cost,
     ...(first?{material,required,...(material?{balance}:{})}:{}),
-    stat:type?.key,value:type&&level<=limit?(first?window.LeafFirstJob.power(stat,level):type.base[tier]+level):null,
+    stat:type?.key,value:type&&level<=limit?(first?window.LeafFirstJob.power(stat,level):E.intrinsic(row).value+level):null,
     chance:locked?0:rates[level],reason:locked||(material&&(!valid(balance)||balance<required)?'shards':null)||(!valid(coins)||coins<cost?'funds':null)};
   }
   function quote(uid,shards=false){
@@ -87,7 +87,7 @@ window.LeafForge=(()=>{
     equipped:{...gear.equipped,[e.part]:e.row.uid},
     inventory:gear.inventory.map(r=>r===e.row?{...r,enhance:level}:r)}},slot);
    const key=types[e.part].key,before=inspect(e.level),after=inspect(e.level+1);
-   return before&&after?{before:before[key],after:after[key]}:null;
+   return before&&after?key==='haste'?{before:ticket.value,after:ticket.value+1}:{before:before[key],after:after[key]}:null;
   }
   function attempt(ticket){
    if(!pending||pending.ticket!==ticket)return null;
@@ -121,7 +121,7 @@ window.LeafForge=(()=>{
   const copy={coins:valid(player.coins)?player.coins:0,job:player.job,
    story:story&&{id:story.id,status:story.status,count:story.count,knifeUid:story.knifeUid},
    gear:{version:1,equipped:{...gear?.equipped},inventory:gear?.version===1&&Array.isArray(gear.inventory)?
-    gear.inventory.map(r=>r&&({uid:r.uid,itemId:r.itemId,enhance:r.enhance,options:r.options?.map?.(o=>({...o})),pending:r.pending})):[]}};
+    gear.inventory.map(r=>r&&({uid:r.uid,itemId:r.itemId,baseRoll:r.baseRoll,enhance:r.enhance,options:r.options?.map?.(o=>({...o})),pending:r.pending})):[]}};
   return session({player:copy,slot,current:()=>current()});
  }
  return Object.freeze({session,practice,delta,limit,rateAt:level=>rates[level]});

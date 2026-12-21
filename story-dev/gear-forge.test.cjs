@@ -23,7 +23,7 @@ test('all 21 item definitions, 9 enhancement paths, three levels and no spending
   }
   for(let level=0;level<3;level++){
    const q=session.quote(uid);
-   assert.equal(q.stat,({0:'attackFlat',4:'attackPct',5:'walkPct'})[i%7]);
+   assert.equal(q.stat,({0:'attackFlat',4:'haste',5:'walkPct'})[i%7]);
    const base=i%7===0?(i===0?4:6):(i<7||i>=14?1:2);
    assert.equal(q.value,base+level);
    assert.equal(q.chance,[100,85,65][level]);
@@ -101,11 +101,11 @@ test('only equipped gear contributes enhancement increments, after restore and u
   for(let i=0;i<3;i++)assert.equal(s.attempt(s.quote(row.uid)).success,true);
  }
  const saved=JSON.parse(JSON.stringify(player)),restored=E.create({slot:2,player:saved});
- assert.deepEqual({...F.delta(saved)},{attackFlat:3,attackPct:3,walkPct:3});
+ assert.deepEqual({...F.delta(saved)},{attackFlat:3,attackPct:0,haste:3,walkPct:3});
  assert.equal(saved.gear.inventory[0].options[0].attackPct,2);
  assert.equal(restored.getBonuses(2).attackFlat,0);
  restored.unequip('boots');assert.equal(F.delta(saved).walkPct,0);
- saved.job='archer';assert.deepEqual({...F.delta(saved)},{attackFlat:0,attackPct:0,walkPct:0});
+ saved.job='archer';assert.deepEqual({...F.delta(saved)},{attackFlat:0,attackPct:0,haste:0,walkPct:0});
 });
 test('village practice never touches the owner and invalidates the quote after slot change',()=>{
  const {F,model,player}=setup(),row=model.receive('steel_hunting_knife');
