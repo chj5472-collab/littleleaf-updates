@@ -50,17 +50,64 @@ body.trying-job #game>*:not(#world),body.trying-job #lab-badge,body.trying-job #
 #leaf-trial img{width:1.9em;height:1.9em;border-radius:.3em}#leaf-trial em{color:#ffde98;font-style:normal}
 @media(max-width:920px){#leaf-trial header,#leaf-trial footer{flex-wrap:wrap;width:92%;justify-content:center}#leaf-trial section{top:24%}#leaf-trial button{padding:.38em}#leaf-trial footer div{flex-wrap:wrap;justify-content:center}}
 
-/* Navigation cluster, arranged like the two rows above the arrow keys. */
-#bindingRows .key-layout{display:grid;grid-template-columns:minmax(0,1fr) 23%;gap:0 6px}
-#bindingRows .key-row{grid-column:1}
-#bindingRows .key-row:nth-child(6){grid-area:1/2}
-#bindingRows .key-row:nth-child(7){grid-area:2/2}
-#bindingRows .key-row:nth-child(n+6) .key-cap{flex:1}
-#bindingRows .key-cap small{font-size:clamp(7px,.8vw,10px)}
+/* Keep the two side clusters in the same four rows as the full main bar. */
+#bindingRows .key-layout{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,3.5fr) minmax(0,4fr);gap:0 5px}
+#bindingRows .key-row{grid-column:1;min-width:0;display:flex}
+#bindingRows .key-row:nth-child(n+6){grid-column:2}
+#bindingRows .key-row:nth-child(n+11){grid-column:3}
+#bindingRows .key-row:is(:nth-child(6),:nth-child(11)){grid-row:1}
+#bindingRows .key-row:is(:nth-child(7),:nth-child(12)){grid-row:2}
+#bindingRows .key-row:is(:nth-child(8),:nth-child(13)){grid-row:3}
+#bindingRows .key-row:is(:nth-child(9),:nth-child(14)){grid-row:4}
+#bindingRows .key-row:is(:nth-child(10),:nth-child(15)){grid-row:5}
+#bindingRows .key-row .key-cap{min-width:0;max-width:100%;flex-shrink:1}
+#bindingRows .key-row:nth-child(n+6) .key-cap{flex:1;padding-inline:0}
+#bindingRows .key-cap small{font-size:clamp(7px,.78vw,10px)}
 #quickRack{position:relative}
-.leaf-navigation{position:absolute;right:calc(100% + 6px);bottom:0;display:grid;grid-template-columns:repeat(3,var(--cell));grid-auto-rows:var(--cell);gap:2px;padding:2px;background:#14292155;border:1px solid #fff9;border-radius:5px}
-#game .leaf-navigation .slot kbd{font-size:min(10px,1cqw);padding:0 1px}
-@media(max-width:900px){#quickRack .leaf-navigation{position:static;grid-column:4/7;padding:0;border:0}}
+#game #quickStack #quickRack:has(.leaf-clusters){width:max-content;max-width:none;box-shadow:none}
+#game #quickStack #quickRack.leaf-no-keys{display:none}
+#game #quickStack #quickRack #extraQuickbar.leaf-clusters{
+ --qs-cell:min(var(--cell,42px),max(21px,calc((100vw - 48px)/12)));
+ display:flex;align-items:flex-end;justify-content:flex-end;gap:5px;width:max-content;
+ max-width:none;padding:0;border:0;background:none;box-shadow:none
+}
+#game #quickRack .leaf-clusters [hidden]{display:none!important}
+#game #quickRack .leaf-left-keys{display:grid;gap:2px}
+#game #quickRack .leaf-quick-group{
+ display:grid;grid-template-columns:repeat(3,var(--qs-cell));grid-auto-rows:var(--qs-cell);
+ gap:2px;isolation:isolate;align-content:end;border-radius:5px;
+ box-shadow:0 0 0 1px #65371999,0 0 0 2px #d8a45399,0 0 0 3px #38201099
+}
+#game #quickRack [data-quick-group=main]{grid-template-columns:repeat(6,var(--qs-cell))}
+#game #quickStack #quickRack .leaf-quick-group .slot{width:var(--qs-cell);height:var(--qs-cell);margin:0;grid-area:auto}
+#game #quickStack #quickRack .leaf-quick-group .slot kbd{max-width:100%;padding:0 2px;font-size:clamp(8px,calc(var(--qs-cell)*.245),13px)}
+#game #quickStack #quickRack .leaf-quick-group .slot[data-lc-key=long] kbd{padding:0 1px;font-size:clamp(7px,calc(var(--qs-cell)*.225),11px)}
+#settings-quickbar .leaf-quick-options{
+ margin:14px 0 0;display:grid;gap:6px;padding:10px 12px;border:1px solid #aa7641;
+ border-radius:9px;min-width:0;background:#f5dfb3;color:#402b18;text-align:left
+}
+#settings-quickbar .leaf-quick-options legend{padding:4px 12px;border-radius:6px;background:#214d39;color:#ffe6a0;font-weight:bold}
+#settings-quickbar .leaf-quick-options label{display:grid;grid-template-columns:20px minmax(72px,1fr) 2.5fr;gap:8px;align-items:center;
+ padding:7px 9px;border:1px solid #cca671;background:#fff4d4;color:#4d301c;border-radius:5px;cursor:pointer;font-size:14px;font-weight:bold}
+#settings-quickbar .leaf-quick-options input{width:17px;height:17px;accent-color:#24593e;margin:0}
+#settings-quickbar .leaf-quick-options small{color:#644421;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:740px){
+ #bindingRows .key-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #bindingRows .key-layout .key-row:nth-child(-n+5){grid-column:1/-1}
+ #bindingRows .key-layout .key-row:nth-child(n+6){grid-column:1;grid-row:auto}
+ #bindingRows .key-layout .key-row:nth-child(n+11){grid-column:2}
+ #bindingRows .key-layout .key-row:nth-child(11){grid-row:6}
+ #bindingRows .key-layout .key-row:nth-child(12){grid-row:7}
+ #bindingRows .key-layout .key-row:nth-child(13){grid-row:8}
+ #bindingRows .key-layout .key-row:nth-child(14){grid-row:9}
+ #bindingRows .key-layout .key-row:nth-child(15){grid-row:10}
+ #bindingRows .key-layout{grid-auto-flow:dense}
+}
+@media(orientation:portrait) and (max-width:900px),(orientation:landscape) and (max-height:500px){
+ #game #quickStack #quickRack #extraQuickbar.leaf-clusters{flex-wrap:wrap;max-width:calc(var(--cell,32px)*6 + 14px);gap:4px}
+ #game #quickStack #quickRack #extraQuickbar.leaf-clusters{--qs-cell:min(var(--cell,32px),calc((100vw - 158px)/6))}
+ #game #quickRack .leaf-quick-group[data-quick-group=main]{order:1}
+}
 .leaf-focus{outline:3px solid #ffbf36;outline-offset:-3px;box-shadow:inset 0 0 15px #ffc33470}
 .leaf-practice{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;background:#fff2cc;color:#443921;border:1px solid #c7a456;border-radius:8px;padding:8px;font:bold 14px sans-serif}
 .leaf-action{background:#386449;color:white;border:1px solid #23472a;border-radius:6px;font:bold 14px sans-serif;padding:6px 10px;cursor:pointer}

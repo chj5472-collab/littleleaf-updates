@@ -273,7 +273,7 @@ window.LeafGearFeedback=(()=>{
   try{before=snapshot(a,slot)}catch{return}
   if(!before)return;
   return title=>{
-   try{present(changes(before,snapshot(a,slot)),title,a,slot)}catch{dismiss?.()}
+   try{present(changes(before,snapshot(a,slot)).filter(row=>row.kind!=='stat'),title,a,slot)}catch{dismiss?.()}
   };
  }
  return Object.freeze({play,trade,forge,option,watch,snapshot,changes});

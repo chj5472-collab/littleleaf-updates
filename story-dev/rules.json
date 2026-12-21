@@ -379,15 +379,16 @@
     "m.hp=Math.max(0,m.hp-amount);if(kind!==",
     "const critical=!m.trialTarget&&amount>0&&StoryLedger.criticalHit(p);\nif(critical)amount*=1+StoryLedger.critDamage(p)/100;\nif(m.trialTarget){StoryTrial.contact();m.hp=m.maxHP}else m.hp=Math.max(0,m.hp-amount);if(kind!=="
   ],
+  ["game.js", "if(!started||window.leafLoading||e.ctrlKey||e.metaKey||e.altKey)return;", "if(!started||window.leafLoading||e.metaKey)return;\n const modifier=/^(Control|Alt|Shift)(Left|Right)$/.test(e.code);\n if((e.ctrlKey||e.altKey)&&!modifier&&!e.code.startsWith('Arrow'))return;\n if(!capturing&&e.code==='Tab'&&(menuOpen||document.querySelector('dialog[open], [data-leaf-panel]:not([hidden])')))return;"],
   [
     "game.js",
     "|Space)$/.test(code)",
-    "|Space|Insert|Home|PageUp|Delete|End|PageDown)$/.test(code)"
+    "|Space|Insert|Home|PageUp|Delete|End|PageDown|(Control|Alt|Shift)(Left|Right)|CapsLock|Tab|Backquote|Numpad([0-9]|Add|Subtract|Multiply|Divide|Decimal|Enter))$/.test(code)"
   ],
   [
     "game.js",
     "function keyName(code){return code?.",
-    "function keyName(code){return ({Insert:'Ins',Home:'Home',PageUp:'PgUp',Delete:'Del',End:'End',PageDown:'PgDn'})[code]||code?."
+    "function keyName(code){return ({Insert:'Ins',Home:'Home',PageUp:'PgUp',Delete:'Del',End:'End',PageDown:'PgDn',ControlLeft:'Ctrl',AltLeft:'Alt',ShiftLeft:'Shift',ControlRight:'RCtrl',AltRight:'RAlt',ShiftRight:'RShift',CapsLock:'Caps',Tab:'Tab',Backquote:'~',NumpadAdd:'N+',NumpadSubtract:'N−',NumpadMultiply:'N×',NumpadDivide:'N/',NumpadDecimal:'N.',NumpadEnter:'N↵',Numpad0:'N0',Numpad1:'N1',Numpad2:'N2',Numpad3:'N3',Numpad4:'N4',Numpad5:'N5',Numpad6:'N6',Numpad7:'N7',Numpad8:'N8',Numpad9:'N9'})[code]||code?."
   ],
   [
     "game.js",
