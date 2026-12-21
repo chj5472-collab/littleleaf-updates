@@ -34,7 +34,7 @@ const StoryMotionArt=(()=>{
   let key;
   if(map.yard&&state?.id==='dream'&&state.prologue==='wake')key=gender(sex);
   else if(['hill','flowers'].includes(map.storyId))key='flowers';
-  else if(['village','wind','windhaven','training','camp','trial','mushroom','crystal','cave'].includes(map.storyId))key='village';
+  else if(['village','wind','windhaven','leafHarbor','training','camp','trial','mushroom','crystal','cave'].includes(map.storyId))key='village';
   const nap=map.storyId==='flowers'?gender(sex):null;
   // Preload the real Elina walk atlas on treatment visits and mid-exit reloads.
   const departure=map.storyId==='village'&&(state?.id==='heal'||state?.actorCue==='elinaExit')?'flowers':null;

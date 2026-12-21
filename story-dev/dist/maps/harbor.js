@@ -1,6 +1,7 @@
 'use strict';
 const LeafHarbor=(()=>{
  const id='leafHarbor',town='windhaven',width=1620;
+ const leon={npcId:'leon',npcName:'레온',x:248,y:574};
  const officer={npcId:'miraHarbor',npcName:'미라',role:'출항 준비',x:445,y:574};
  let art,progress=0;
  const quiet=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -73,12 +74,19 @@ const LeafHarbor=(()=>{
   const t=quiet?0:time,b=pose(t);
   waterfront(g,view,span,t,b,sea,ship,pier);
   gangway(g,b);
+  const goal=cinematic?null:target();
+  if(leon.x>=view-90&&leon.x<=view+span+90){
+   g.save();g.fillStyle='#46260d66';g.beginPath();g.ellipse(leon.x,574,24,4,0,0,Math.PI*2);g.fill();
+   StoryMotionArt.actor(g,'레온',leon.x,574,cinematic||p.x>=leon.x?1:-1,0,0);
+   g.restore();
+   if(!cinematic)Story.npcName(g,'레온',leon.x,426,undefined,goal===leon?'offer':null);
+  }
   if(officer.x>=view-90&&officer.x<=view+span+90){
    g.save();g.translate(officer.x,574);
    g.fillStyle='#46260d66';g.beginPath();g.ellipse(0,1,26,5,0,0,Math.PI*2);g.fill();
    const h=120+Math.round(Math.sin(t*2));
    g.drawImage(mira,-28,-h,56,h);g.restore();
-   if(!cinematic)Story.npcName(g,'미라 · 출항 준비',officer.x,432);
+   if(!cinematic)Story.npcName(g,'미라 · 출항 준비',officer.x,432,undefined,goal===officer?'report':null);
   }
   g.restore();return true;
  }
@@ -166,6 +174,7 @@ const LeafHarbor=(()=>{
  async function embark(){
   if(sailing||!started||MAPS[p.map]?.storyId!==id)return;
   const job=destination(),actor=p,map=p.map,slot=activeCharacterSlot,origin=p.x;
+  if(!job||journal().passageJob!==job||journal().farewellJob!==job)return;
   const panel=document.createElement('dialog'),canvas=document.createElement('canvas');
   const controller=new AbortController();
   panel.setAttribute('aria-label','바람잎호 출항');
@@ -233,17 +242,55 @@ const LeafHarbor=(()=>{
    frame=requestAnimationFrame(play);
   }catch(err){failed(err)}
  }
+ const journal=()=>p.story?.journal?.windhaven;
+ function target(){
+  const job=destination();
+  if(!job||journal().arrivedJob===job)return null;
+  return journal().farewellJob===job?officer:leon;
+ }
+ function focus(){
+  const n=target();
+  return n?[n.x,n.y,'talk',n===leon?'레온과 작별 인사하기':'미라에게 승선권 건네기']:[];
+ }
  function talk(){
-  if(MAPS[p.map]?.storyId!==id||Math.abs(p.x-officer.x)>125||Math.abs(p.y-574)>20||
-     progress||sailing||StoryDialogue.active()||Story.paused||window.leafLoading||menuOpen)return false;
-  const owner=p,slot=activeCharacterSlot,job=destination();
-  p.dir=p.x>officer.x?-1:1;
-  StoryDialogue.open({id:'harbor-preparation',npc:'미라',npcId:officer.npcId,confirmLabel:'출항하기',fieldLines:[
-   job?docks[job][0]+'까지 태워 줄게. 도착하면 왼쪽 경사판으로 내려가면 돼.':
-   '마침 바람이 바뀌었어. 저기 바람잎호의 잎돛이 한껏 부푼 게 보이지?',
-   '준비됐으면 저쪽 발판을 따라 갑판으로 올라가. 자, 출항할까?'
-  ]},'field',()=>{if(owner===p&&slot===activeCharacterSlot&&job===destination())embark()});
-  return true;
+  if(!started||MAPS[p.map]?.storyId!==id||Math.abs(p.y-574)>20||progress||sailing||
+     StoryDialogue.active()||Story.paused||window.leafLoading||menuOpen)return false;
+  const owner=p,slot=activeCharacterSlot,job=destination(),s=journal();
+  const n=Math.abs(p.x-leon.x)<Math.abs(p.x-officer.x)?leon:officer;
+  if(Math.abs(p.x-n.x)>125)return false;
+  p.dir=p.x>n.x?-1:1;
+  const valid=()=>owner===p&&slot===activeCharacterSlot&&job===destination()&&s===journal()&&MAPS[p.map]?.storyId===id;
+  function say(key,fieldLines,accept=()=>{},confirmLabel){
+   StoryDialogue.open({id:'harbor-'+key,npc:n.npcName,npcId:n.npcId,fieldLines,confirmLabel,alwaysShow:true},
+    'field',()=>{if(valid())accept()});
+   return true;
+  }
+  if(!job)return say('ticket',[n===leon?'아직 갈 곳을 정하지 못했니? 바람결 마을의 성소에서 네 길을 찾아보렴.':
+    '배에 타려면 목적지가 적힌 승선권이 필요해. 바람결 마을에서 레온을 만나 봐.']);
+  const place=docks[job][0],again=s.passageJob===job;
+  if(n===leon){
+   if(s.farewellJob===job)return say('safe-travels',[s.arrivedJob===job?'다녀왔구나. 이번엔 네가 본 세상 이야기를 좀 들려주겠니?':'미라에게 승선권을 건네렴. 배가 떠날 때까지 여기서 보고 있으마.']);
+   return say('parting',[
+    '왔구나. 배가 떠나기 전에 얼굴은 한 번 더 보고 싶어서 먼저 와 있었다.',
+    '@레온, 처음 숲에서 만났을 때 기억하세요? 그때는 검을 어떻게 쥐어야 하는지도 몰랐는데…',
+    '기억하지. 손에 힘을 어찌나 줬던지 검을 놓고도 한참을 주먹을 쥐고 있었잖니.',
+    '이제는 네가 갈 곳도 직접 골랐구나. '+place+'에 닿거든 가끔은 뒤도 돌아보렴. 네가 돌아올 곳도 있으니까.',
+    '@다녀올게요. 다음엔 제가 레온을 지켜 줄 수 있을 만큼 강해져서 올게요.',
+    '하하, 그날이 기다려지는구나. 자, 미라에게 승선권을 건네렴. 잘 가거라.'
+   ],()=>{s.farewellJob=job;save();hud()});
+  }
+  if(s.farewellJob!==job)return say('wait',['레온이 아까부터 널 기다리고 있어. 왼쪽에 계시니까 먼저 인사하고 와.']);
+  return say('preparation',again?['지난번에 등록한 항로가 있어. '+place+'까지 다시 갈까?']:[
+   '@여기, 레온에게 받은 승선권이에요.',
+   place+'행이구나. 맞아, 이 배야. 승선권은 내가 받을게.',
+   '준비됐으면 경사판을 따라 올라가. 지금 출항할까?'
+  ],()=>{
+   if(!again){
+    // Persist the paid route before the cutscene so a reload never strands the player.
+    delete s.items['pass_'+job];s.passageJob=job;save();hud();
+   }
+   embark();
+  },again?'다시 출항하기':'승선권 건네고 출항');
  }
  function waterfront(g,view,span,t,b,sea,ship,pier){
   g.save();g.imageSmoothingEnabled=false;
@@ -274,13 +321,14 @@ const LeafHarbor=(()=>{
  };
  function destination(){
   const s=p.story?.journal?.windhaven,key=s?.destinationJob;
-  return Object.hasOwn(docks,key)&&s.items?.['pass_'+key]>0?key:null;
+  return Object.hasOwn(docks,key)&&(s.items?.['pass_'+key]>0||s.passageJob===key)?key:null;
  }
  function land(job){
-  if(!job||job!==destination()||MAPS[p.map]?.storyId!==id)return false;
+  if(!job||job!==destination()||journal().passageJob!==job||journal().farewellJob!==job||MAPS[p.map]?.storyId!==id)return false;
   const index=Story.ids['landing_'+job],m=MAPS[index];
   if(!m||m.landingJob!==job)return false;
   loadMap(index);
+  journal().arrivedJob=job;
   // Keep the traveler ashore, facing left and clear of the return portal at x=540.
   Object.assign(p,{x:430,y:m.harborFloor(430,performance.now()*.001),vx:0,vy:0,dir:-1});
   cam=cameraForPlayer();save();hud();return true;
@@ -339,7 +387,7 @@ const LeafHarbor=(()=>{
   const leafField={images,draw,enter(){setDeparture();return images()},shadow(g,a){WindForest.shadow(g,a,floorAt(a.x,performance.now()*.001),[])},
    slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
   const port={storyId:id,name:'바람잎 항구',music:'windhaven',width,height:720,groundY:574,
-   harborWalk:walk,harborFloor:floorAt,platforms:[],leafField,npcs:[officer],min:10,range:'항구',skin:0,hp:1,xp:0,touch:0,goal:0};
+   harborWalk:walk,harborFloor:floorAt,platforms:[],leafField,npcs:[officer,leon],min:10,range:'항구',skin:0,hp:1,xp:0,touch:0,goal:0};
   ids[id]=maps.push(port)-1;
   for(const [from,to,x,arrival,dir] of [[town,id,4310,300,1],[id,town,140,4150,-1]]){
    const edge={id:from+'_to_'+to,from,to,x,y:574,rangeX:62,rangeY:20,arrival:{x:arrival,y:574,dir},
@@ -350,5 +398,5 @@ const LeafHarbor=(()=>{
   }
   for(const job of Object.keys(docks))installDock(maps,ids,job);
  }
- return Object.freeze({install,land,draw,images,talk,setDeparture,pose,floorAt});
+ return Object.freeze({install,land,draw,images,talk,focus,setDeparture,pose,floorAt});
 })();

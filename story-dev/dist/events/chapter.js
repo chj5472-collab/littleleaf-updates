@@ -213,10 +213,11 @@ window.LeafChapter=(()=>{
   gainXP(huntXP(place()));
   save();hud();
  }
- const marker=()=>completed()?(state().atCamp?(place()==='camp'?1160:null):(place()==='windhaven'?3050:null)):
+ const marker=()=>completed()&&!on()&&state().destinationJob?null:completed()?(state().atCamp?(place()==='camp'?1160:null):(place()==='windhaven'?3050:null)):
   on()&&number()>=2&&place()==='wind'&&!p.story.actorCue?p.story.actorX??480:null;
  const awaitingScroll=()=>number()===8&&current()?.status==='active'&&next(current())?.kind==='scroll';
  function focus(){
+  if(place()==='leafHarbor')return LeafHarbor.focus();
   if(awaitingScroll())return [];
   if(current()?.id===api.trialId&&place()==='windhaven'&&current().status==='active')
    return [Windhaven.sanctuary.x,GROUND,'dropThrough','빛이 새어 나오는 성소 입장',true];
@@ -242,12 +243,13 @@ window.LeafChapter=(()=>{
   return marker()==null?[]:[marker(),GROUND,'talk','레온과 대화'];
  }
  function instruction(){
+  if(place()==='leafHarbor')return focus()[3]||'';
   if(current()?.id===api.trialId){
    const q=current();
    if(q.status==='active')return '동쪽 성소에서 네 직업 체험 · '+q.objectives.filter(o=>o.count).length+'/4';
    return q.status==='ready'?'바람결 마을 레온에게 원하는 직업 말하기':'바람결 마을 레온과 대화';
   }
-  if(completed()&&!on()&&state().destinationJob&&place()==='windhaven')return '바람잎 항구에서 레온과 만나기';
+  if(completed()&&!on()&&state().destinationJob&&place()==='windhaven')return state().farewellJob===state().destinationJob?'바람잎 항구에서 미라와 대화':'바람잎 항구에서 레온과 만나기';
   if(completed()&&!on())return state().route?'':place()==='wind'?'오른쪽 포탈로 바람결 마을 이동':'';
   if(!on())return '';
   if(current().id===api.bossId&&current().status==='ready')
