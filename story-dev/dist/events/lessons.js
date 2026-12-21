@@ -31,11 +31,11 @@
   const side=bar.querySelector('.leaf-side-keys');
   side.children[0].hidden=!shown.nav;
   side.children[1].hidden=!shown.utility;
-  side.classList.toggle("ll-nav-only",shown.nav&&!shown.utility);
+  bar.querySelector('.leaf-main-keys').hidden=!shown.main;
   side.hidden=!shown.nav&&!shown.utility;
   bar.querySelector('.leaf-numpad').hidden=!shown.pad;
-  rack.classList.toggle('ll-no-main',!shown.main);
-  rack.classList.toggle('ll-no-pad',!shown.pad);
+  const columns=(shown.main?6:0)+(side.hidden?0:3)+(shown.pad?3:0);
+  bar.style.setProperty('--ll-columns',String(Math.max(1,columns)));
   rack.classList.toggle('ll-no-groups',!shown.main&&!shown.pad&&side.hidden);
   $('quickbarRows').disabled=!shown.main;
  }
@@ -69,10 +69,14 @@
    }
    return group;
   }
+  // Move the native slots, keeping their listeners and quickButtons order.
+  const main=document.createElement('div');
+  main.className='leaf-main-keys';
+  main.append(...quickButtons);
   const side=document.createElement('div');
   side.className='leaf-side-keys';
   side.append(cluster('편집 키',nav),cluster('왼쪽 특수 키',leftKeys));
-  bar.append(side,cluster('숫자패드',pad('7894561230'),true));
+  bar.append(side,main,cluster('숫자패드',pad('7894561230'),true));
   applyGroups();
   updateExtraSlots();
  };
