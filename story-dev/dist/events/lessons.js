@@ -26,22 +26,31 @@
  let saved;
  try{saved=JSON.parse(localStorage.getItem(prefKey))}catch{}
  const shown=Object.fromEntries(groups.map(([id])=>[id,saved?.[id]!==false]));
+ const sizeKey='little-leaf.story.hud-sizes.v1';
+ const steps=[70,80,90,100,110,120,130,140,150];
+ let sizes;
+ try{sizes=JSON.parse(localStorage.getItem(sizeKey))}catch{}
+ const percent=Object.fromEntries(groups.map(([id])=>[id,steps.includes(sizes?.[id])?sizes[id]:100]));
  const rack=$('quickRack'),bar=$('extraQuickbar');
  function applyGroups(){
   const side=bar.querySelector('.leaf-side-keys');
-  side.children[0].hidden=!shown.nav;
-  side.children[1].hidden=!shown.utility;
-  bar.querySelector('.leaf-main-keys').hidden=!shown.main;
+  const panes={nav:side.children[0],utility:side.children[1],
+   main:bar.querySelector('.leaf-main-keys'),pad:bar.querySelector('.leaf-numpad')};
+  for(const [id,pane] of Object.entries(panes)){
+   pane.hidden=!shown[id];
+   pane.style.setProperty('--ll-scale',String(percent[id]/100));
+  }
   side.hidden=!shown.nav&&!shown.utility;
-  bar.querySelector('.leaf-numpad').hidden=!shown.pad;
-  const columns=(shown.main?6:0)+(side.hidden?0:3)+(shown.pad?3:0);
+  // Only the wider of the two stacked panels counts toward the width limit.
+  const scale=id=>shown[id]?percent[id]/100:0;
+  const columns=6*scale('main')+3*Math.max(scale('nav'),scale('utility'))+3*scale('pad');
   bar.style.setProperty('--ll-columns',String(Math.max(1,columns)));
   rack.classList.toggle('ll-no-groups',!shown.main&&!shown.pad&&side.hidden);
   $('quickbarRows').disabled=!shown.main;
  }
  const options=document.createElement('fieldset');
  options.className='ll-slot-groups';
- const legend=document.createElement('legend');legend.textContent='표시할 퀵슬롯';options.append(legend);
+ const legend=document.createElement('legend');legend.textContent='퀵슬롯 표시 및 크기';options.append(legend);
  for(const [id,title,detail] of groups){
   const row=document.createElement('label'),box=document.createElement('input'),note=document.createElement('small');
   box.type='checkbox';box.checked=shown[id];box.dataset.group=id;
@@ -49,7 +58,18 @@
    shown[id]=box.checked;applyGroups();
    try{localStorage.setItem(prefKey,JSON.stringify(shown))}catch{}
   };
-  note.textContent=detail;row.append(box,title,note);options.append(row);
+  const line=document.createElement('div'),size=document.createElement('select');
+  line.className='ll-size-row';
+  size.setAttribute('aria-label',title+' 크기');
+  size.dataset.group=id;
+  for(const value of steps)size.add(new Option(value+'%',String(value)));
+  size.value=String(percent[id]);
+  size.onchange=()=>{
+   percent[id]=Number(size.value);
+   applyGroups();
+   try{localStorage.setItem(sizeKey,JSON.stringify(percent))}catch{}
+  };
+  note.textContent=detail;row.append(box,title,note);line.append(row,size);options.append(line);
  }
  const hint=document.createElement('small');
  hint.textContent='숨긴 퀵슬롯의 단축키도 계속 사용할 수 있어요.';
