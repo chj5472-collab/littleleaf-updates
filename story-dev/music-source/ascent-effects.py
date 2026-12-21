@@ -71,6 +71,52 @@ def score(j,k):
         else:
             for t,f in [(0,174),(.115,125),(.256,80),(.39,67)]:rock(t,f)
             chips(.06,27,.57,877)
+    elif j==5:  # springy jelly, a compressed squeak, three diminishing pops
+        if k==0:
+            layer(0,.123,132,418,.66,1.55,h=.33)
+            air(.013,.16,620,3400,.24,3,.015)
+            layer(.085,.18,370,117,.66,3,h=.27)
+        elif k==1:
+            layer(0,.116,591,155,.6,2,h=.45)
+            air(0,.091,310,1850,.31)
+            layer(.052,.088,245,369,.29,3)
+        else:
+            layer(0,.205,326,84,.58,2,h=.34)
+            for t,f,v in [(.115,473,.53),(.193,660,.39),(.299,942,.26)]:
+                layer(t,.112,f*.57,f,v,2.6,h=.15)
+                air(t,.067,1040,4300,.23)
+            air(.14,.27,520,2700,.23,3,.035)
+    elif j==6:  # hollow cap and dry spore puffs
+        if k==0:
+            for t,f in [(0,209),(.079,157)]:
+                layer(t,.166,f*1.42,f,.67,4,.002,h=.71)
+                air(t,.09,160,860,.44)
+            air(.06,.262,740,4120,.4,3,.053)
+        elif k==1:
+            layer(0,.134,416,246,.5,3,.002,h=.65)
+            layer(.008,.094,683,517,.27,4)
+            air(0,.124,680,3700,.47,4)
+        else:
+            layer(0,.216,184,85,.56,3,h=.77)
+            air(.045,.42,300,1810,.58,3,.046)
+            air(.093,.38,1820,6660,.31,3,.078)
+            for i,t in enumerate([.109,.143,.224,.269,.334]):
+                layer(t,.086,476+i*94,366+i*98,.25-i*.03,4,h=.56)
+    elif j==7:  # glass attack, short struck facets, cascading shards
+        if k==0:
+            air(0,.226,920,4650,.46,3,.026)
+            layer(0,.164,442,972,.34,2,h=.24)
+            for n,v in [(932,.53),(1401,.26),(2404,.12)]:
+                layer(.068,.323,n,n*.996,v,5,.001)
+        elif k==1:
+            air(0,.077,1340,6650,.47)
+            for n,v in [(741,.59),(1535,.31),(2116,.17)]:
+                layer(0,.231,n,n,v,5,.001)
+        else:
+            air(0,.143,830,5410,.57)
+            chips(.021,15,.328,1358)
+            for i,n in enumerate([1760,1319,1109,880,659]):
+                layer(.045+i*.061,.38,n,n*.998,.39-.033*i,4,.002)
     else:
         if k==0:
             rock(0,63);layer(0,.66,151,37,1.22,4,h=.64);air(.04,.57,55,610,.89);chips(.04,17,.36,480)
@@ -92,7 +138,7 @@ def score(j,k):
     clip=bus[:sr*3//2];clip[-1800:]=0;clip[-2400:-1800]*=np.linspace(1,0,600)
     clip=np.tanh(clip/np.percentile(abs(clip),99.7)*.81)*.83
     return clip
-for j,name in enumerate(['dewOtter','mapleFawn','thornBoar','blightGuard','mossback']):
+for j,name in enumerate(['dewOtter','mapleFawn','thornBoar','blightGuard','mossback','grass_slime','mushroom_slime','crystal_slime']):
     music=np.concatenate([score(j,k) for k in range(5 if j==4 else 3)])
     target=Path('dist/assets/story/ascent')/(name+'.ogg')
     sp.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(sr),'-ac','1','-i','-','-c:a','libvorbis','-q:a','5',str(target)],input=music.astype('<f').tobytes(),check=True)

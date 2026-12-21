@@ -611,5 +611,6 @@
   ["game.js","if(m.site){AscentHunt.draw(ctx,m,time);","if(m.mossback){if(m.alive&&drawStarterSlime(m)){drawFireballBurn(m);if(m.cardStacks||m.darkMarks)drawMobHealth(m,260);}return;}if(m.site){AscentHunt.draw(ctx,m,time);"],
   ["index.html", "<script src=\"maps/ascent-hunt.js\"></script>", "<script src=\"maps/ascent-sound.js\"></script><script src=\"maps/ascent-hunt.js\"></script>"],
   ["game.js", "p.map=index;leafSound.setTheme", "p.map=index;window.AscentSound?.enter(MAPS[index]);leafSound.setTheme"],
-  ["game.js", "m.hp=Math.max(0,m.hp-amount);if(kind!==", "m.hp=Math.max(0,m.hp-amount);if((m.site||m.mossback)&&amount>0&&(m.hp<=0||kind!=='burn'))window.AscentSound?.play(m,m.hp<=0?2:1);if(kind!=="]
+  ["game.js", "m.hp=Math.max(0,m.hp-amount);if(kind!==", "m.hp=Math.max(0,m.hp-amount);if((m.site||m.mossback||m.storyMob)&&amount>0&&(m.hp<=0||kind!=='burn'))window.AscentSound?.play(m,m.hp<=0?2:1);if(kind!=="],
+  ["game.js", "if((touchesPlayer||crystalHit)&&!Story.god){", "if((touchesPlayer||crystalHit)&&!Story.god){if(touchesPlayer&&m.storyMob&&!m.site&&!m.storyBoss)window.AscentSound?.play(m,0);"]
 ]
