@@ -104,3 +104,25 @@ test('boss warnings do not reveal time remaining or skill names',()=>{
   assert.deepEqual(render(.01),start);
  }
 });
+test('defeat animation survives removal, expires and clears on re-entry',()=>{
+ const {art,m}=fight();let draws=0;
+ const g=new Proxy({},{get:()=>()=>{draws++}});
+ const frame=t=>{draws=0;art.effects(g,[],574,300,1280,t);return draws};
+ art.burst(m,0,1);assert.equal(frame(.2),0);
+ m.alive=false;art.burst(m,1,1);
+ assert(frame(1.3)>0);assert(frame(1.75)>0);assert(frame(3.1)>0);
+ art.burst(m,3.2,1);assert.equal(frame(3.6),0);
+ art.burst({...m},4,1);art.enter();assert.equal(frame(4.2),0);
+});
+test('longer defeat cue keeps all mossback attack samples isolated',async()=>{
+ const starts=[],m={x:0,y:0,mossback:true};
+ const node=()=>({connect(){},gain:{},playbackRate:{},start(...args){starts.push(args)}});
+ const ac={state:'running',currentTime:1,createBufferSource:node,createGain:node,decodeAudioData:async()=>({})};
+ const c=vm.createContext({window:{},p:m,performance:{now:()=>1},document:{hidden:false},
+  leafSound:{storyBus:()=>({ac,out:{gain:{value:1}}})},fetch:async()=>({ok:true,arrayBuffer:async()=>({})})});
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/ascent-sound.js','utf8'),c);
+ const sound=c.window.AscentSound;sound.enter({storyId:'cave'});
+ await new Promise(resolve=>setImmediate(resolve));
+ for(const i of [0,1,3,4,2,2])sound.play(m,i);
+ assert.deepEqual(starts,[[0,0,1.48],[0,1.5,1.48],[0,6,1.48],[0,7.5,1.48],[0,3,2.75]]);
+});

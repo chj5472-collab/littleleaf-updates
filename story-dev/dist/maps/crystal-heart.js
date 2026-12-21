@@ -111,23 +111,99 @@ const CrystalHeart=(()=>{
   }
   g.restore();
  }
- function burst(m,at,scale){
-  if(!m.alive&&m.storyBoss)broken={x:m.x,y:m.y,dir:m.crystal?.dir||m.facing||1,at,scale};
+ const dawn=['#153036','#235341','#57994b','#a5e566','#ffe883','#fffad7'];
+ function burst(m,at,scale=1){
+  if(m.alive||!m.storyBoss||broken?.mob===m)return;
+  const dir=m.crystal?.phase&&m.crystal.phase!=='rest'?m.crystal.dir:
+   typeof p!=='undefined'&&p?p.x<m.x?-1:1:m.facing;
+  broken={mob:m,x:m.x,y:m.y,dir:dir||1,at,scale};
+ }
+ // The shell breaks apart using tiles from its own atlas, never the live monster.
+ function fragments(g,t){
+  if(!art?.[0].naturalWidth)return;
+  g.imageSmoothingEnabled=false;
+  for(let j=0;j<16;j++)for(let i=0;i<16;i++){
+   const seed=(i*73+j*37+i*j*11)%101/101;
+   const age=max(0,t-.13*seed),life=.24+seed*.58;
+   if(age>=life)continue;
+   const x=(i-8)*16,y=(j-16)*16+3;
+   const dx=x+age*(x*1.36+sin(84*seed)*68);
+   const dy=y-age*(74+145*seed-y*.28)+age*age*510;
+   if(dy>1)continue;
+   const size=max(2,round(8*min(1,(life-age)*3))*2);
+   g.globalAlpha=min(1,(life-age)*4);
+   g.drawImage(art[0],320+i*20,320+j*20,20,20,round(dx),round(dy),size,size);
+  }
+  g.globalAlpha=1;
+ }
+ function sprout(g,x,z){
+  for(let j=0;j<13;j++){
+   const w=min(5,j+1,13-j),b=x+round(j*.6);
+   bar(g,dawn[0],b-w,z+j,2*w+1);
+   bar(g,dawn[2],b-w+1,z+j,2*w-1);
+   bar(g,dawn[3],b,z+j,w);
+   bar(g,dawn[4],b,z+j);
+   if(j%3===1&&w>3)bar(g,dawn[3],b-2,z+j,2);
+  }
+ }
+ function shatter(g,t){
+  if(t<.58){
+   const u=t/.58;
+   sprite(g,t<.19?3:t<.38?1:4,round(sin(t*104)*u*4),0,1);
+   for(let k=0;k<6;k++){
+    const angle=k*PI/3+.35;
+    for(let i=0;i<round(u*16);i++){
+     const x=-1+round(i*Math.cos(angle)+sin(i*2)*1.3),z=32+round(i*sin(angle));
+     bar(g,blight[2],x-1,z,3);bar(g,blight[4],x,z);
+    }
+   }
+   flare(g,blight,-1,32,round(2+u*6));return;
+  }
+  const u=t-.58;
+  if(u<.95)fragments(g,u);
+  if(u<.46){
+   g.globalAlpha=1-u/.46;
+   for(let k=0;k<18;k++){
+    const a=k*PI/9,r=(1-(1-u/.46)**3)*(k%2?46:64);
+    for(let i=0;i<9;i++){
+     const x=round((r-i)*Math.cos(a)),z=32+round((r-i)*sin(a));
+     if(z>0)bar(g,blight[i<2?5:3],x,z,2,2);
+    }
+   }
+   flare(g,blight,0,32,round(28*(1-u/.46)));
+  }
+  for(let i=0;i<62;i++){
+   const a=i*2.4,v=(i*43%67)/67,life=.57+1.41*v;
+   if(u>=life)continue;
+   const x=round(Math.cos(a)*(6+(1-Math.exp(-u*3))*(24+v*42))+sin(i+u*5)*u*4);
+   const z=round(32+sin(a)*u*68+u*(22+v*26)-u*u*(i%3?29:12));
+   if(z<2)continue;
+   g.globalAlpha=min(1,(life-u)*2.8);
+   if(i%3===0)leaf(g,u>.49?dawn:blight,x,z,sin(a+u*7)>0?1:-1,3+i%4);
+   else if(i%5===0)flare(g,dawn,x,z,2);
+   else bar(g,i%2?'#ffdf85':'#ceff9e',x,z,1,2);
+  }
+  // A final green leaf lifts away from the broken dark one.
+  if(u>.43){
+   const v=(u-.43)/1.57;
+   g.globalAlpha=min(1,v*6,(1-v)*4);
+   const x=round(sin(v*7)*4),z=round(20+v*46);
+   sprout(g,x,z);
+   flare(g,dawn,x,z,round(2+2*sin(v*PI)));
+  }
  }
  function effects(g,enemies,ground,view,width,now){
-  if(broken){
-   const u=max(0,(now-broken.at)/.58);
-   if(u>=1)broken=null;
-   else{
-    g.save();g.translate(broken.x,broken.y);g.scale(broken.scale,broken.scale);
-    g.globalAlpha=min(1,1.6*(1-u));sprite(g,4,0,0,broken.dir);
-    if(!reduced)for(let i=0;i<34;i++){
-     g.fillStyle=['#a7cd53','#ff62ac','#fff3ab'][i%3];
-     g.fillRect(round(sin(i*23)*(40+100*u)),round(-18-(i%9)*15-u*96),5,6);
-    }
-    g.restore();
-   }
-  }
+  if(!broken)return false;
+  const t=max(0,now-broken.at);
+  if(t>=2.58){broken=null;return false}
+  if(broken.x<view-360||broken.x>view+width+360)return false;
+  g.save();g.translate(round(broken.x),round(broken.y));
+  g.scale(broken.scale*broken.dir,broken.scale);
+  if(reduced){
+   g.globalAlpha=max(0,1-t/1.18);sprite(g,4,0,0,1);
+   g.globalAlpha=min(1,t*2,2.58-t);sprout(g,0,32);
+  }else shatter(g,t);
+  g.restore();
   return false;
  }
  // Four world pixels per texel. Keep edges hard even at fractional world positions.

@@ -1,5 +1,5 @@
 'use strict';
-// 1.5 second slots, with silence separating tails. Only decode the current field.
+// Mossback death spans two 1.5 s slots. Other sounds use one slot. Only decode the current field.
 window.AscentSound=(()=>{
  const ids=['dewOtter','mapleFawn','thornBoar','blightGuard','mossback'];
  const limit=[.105,.085,.096,.1,.1],voices=new Set();
@@ -45,7 +45,8 @@ window.AscentSound=(()=>{
    if(pan){pan.pan.value=Math.max(-.68,Math.min(.68,dx/610));g.connect(pan);pan.connect(out)}
    else g.connect(out);
    src.onended=()=>{voices.delete(src);src.disconnect();g.disconnect();pan?.disconnect()};
-   voices.add(src);src.start(0,1.5*i,1.48);
+   const slot=boss&&i>2?i+1:i;
+   voices.add(src);src.start(0,1.5*slot,boss&&i===2?2.75:1.48);
   };
   if(b.buffer)sound();
   else{prepare(b);b.loading?.then(sound)}
