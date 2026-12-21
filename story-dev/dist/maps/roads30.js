@@ -1026,7 +1026,10 @@ window.LeafRoads=(()=>{
  function miniMarkers(){
   if(!current().journey&&!entry())return [];
   const markers=[],add=(x,kind,color,y=GROUND,name)=>markers.push({x,y,kind,color,name});
-  for(const gate of gates())if(!gate.hidden)add(gate.x,'portal','#9bfbff',GROUND,MAPS[gate.to]?.name);
+  for(const gate of gates())if(!gate.hidden){
+   const dest=MAPS[gate.to];
+   markers.push({x:gate.x,y:GROUND,kind:'portal',color:'#9bfbff',name:dest?.name,bossGate:dest?.journey?.i===6});
+  }
   if(!current().journey)return markers;
   if(current().journey.i===0)add(smithX,'npc','#ffc372',GROUND,'대장장이');
   if(current().spring)add(current().spring.x,'spring','#61ecac');
@@ -1036,7 +1039,7 @@ window.LeafRoads=(()=>{
   if(q?.map!==current().storyId)return markers;
   if(q.kind==='talk'){const book=books.get(current().journey.key);add(actorX(),'questNpc','#ffcd59',GROUND,book?.plan.people[q.target]||book?.plan.people[q.who]||q.target)}
   if(q.kind==='inspect')for(let n=1;n<=q.total;n++){
-   if(!status()?.seen?.includes(q.target+'_'+n))add(siteX(n,q.total),'quest','#fff3a7');
+   if(!status()?.seen?.includes(q.target+'_'+n))add(siteX(n,q.total),'quest','#fff3a7',GROUND,q.title+' · '+n+'번');
   }
   return markers;
  }

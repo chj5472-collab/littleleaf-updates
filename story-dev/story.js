@@ -678,20 +678,30 @@ const Story=(()=>{
   if(q.id==='flower')return flowerPath[closestBloom(a)]?.slice()??null;
   return q.goal==='열매'?[758,457]:[690+a.count*90,GROUND]
  }
- // Fixed collection objects, not NPCs, monsters, or random drops.
- // All uncollected flowers share their persistent IDs with the field art.
+ // Use field coordinates and save IDs directly so pickups never leave stale pins.
  function minimapCollectibles(){
-  if(chapter()){const [x,y]=LeafChapter.focus();return Number.isFinite(x)&&Number.isFinite(y)?[[x,y]]:[]}
+  const points=[];
+  for(const d of pickups)if(d.type==='quest'&&!d.flight&&d.map===p.map&&d.slot===activeCharacterSlot){
+   points.push([d.x,d.y,d.value,window.LeafQuestItems?.nameOf?.(d.value)||'퀘스트 아이템',questArt[d.value]]);
+  }
+  if(chapter()){
+   const [x,y,key,label,portal]=LeafChapter.focus();
+   if(!portal&&Number.isFinite(x)&&Number.isFinite(y))points.push([x,y,null,label]);
+   return points;
+  }
   const a=get(),q=current();
-  if(!q||!match()||a.huntTrip||a.status!=='active'||a.count>=q.total)return [];
+  if(!q||!match()||a.huntTrip||a.status!=='active'||a.count>=q.total)return points;
+  const add=(x,y)=>points.push([x,y,q.itemId||q.id,q.goal,q.image]);
   if(q.id==='flower'){
    const cut=blooms(a);
-   return flowerPath.filter((_,i)=>!cut.includes(i)).map(pt=>pt.slice());
+   flowerPath.forEach(([x,y],i)=>{if(!cut.includes(i))add(x,y)});
+  }else if(q.id==='farm'){
+   for(let i=a.count;i<q.total;i++)add(690+i*90,GROUND);
+  }else{
+   const pt=target();
+   if(pt)add(pt[0],pt[1]);
   }
-  if(q.id==='farm')return Array.from({length:q.total-a.count},(_,i)=>[690+(a.count+i)*90,GROUND]);
-  if(q.id==='fruit')return [[758,457]];
-  if(q.id==='ash')return [[690,GROUND]];
-  return [];
+  return points;
  }
  // Warm each mono sample silently on first use, then reuse it for that context.
  const harvestSound=(()=>{

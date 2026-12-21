@@ -132,9 +132,68 @@ window.LeafMinimap=(()=>{
    }
   }
  }
- function portal(g,x,y,s,red){
-  g.beginPath();g.ellipse(x,y,2.2*s,3.4*s,0,0,Math.PI*2);g.fillStyle=red?'#d21030':'#164e70';g.fill();
-  g.lineWidth=1.05*s;g.strokeStyle=red?'#ffb4a2':'#a3f8ff';g.stroke();
+ // Small opaque silhouettes stay readable when the terrain is only one pixel tall.
+ const colors={w:'#fffef2',b:'#c0c9ff',y:'#ffca2d',o:'#ff8420',r:'#ff3547',p:'#a61d42',g:'#94f64e',G:'#33994d',
+  v:'#412455',l:'#d199ff',a:'#73f6ff',t:'#119da7',c:'#c9faff',d:'#20203c',h:'#ffaba1'};
+ const patterns={
+  flower:['....www....','...bwwwb...','ww..bwb..ww','wwwwwwwwwww','bwwwyyywwwb','.bbwyoywbb.','..wwyyyww..','..wwwbwww..','.wwwb.bwww.','.bww...wwb.','..bb...bb..'],
+  farm:['.....g..g..','....Ggg.gg.','.....GggGGg','....yyog...','...ywyoor..','..oooooor..','..oyyooo...','.yoooor....','.oorrr.....','oor........','o..........'],
+  fruit:['.....p.gggg','.....pGggG.','..rrrprr...','.rwhrrrrr..','rwwhrrrrrr.','rhrrrrrrrp.','rrrrrrrrrp.','.rrrrrrpp..','.prrrrppp..','..pppppp...'],
+  ash:['.......llll','....lllvvvl','..llvvvvvvl','.lvvvdvldvl','.lvvvdldddl','lvvvlldvvvl','lvvlvddddl.','ldldddddl..','.lddllll...','l..........'],
+  mushroom_cap:['...hhhh...','..rrwwrr..','.rwrrrrwr.','rrrhrrhrrr','rwrrwwrrwr','pppppppppp','...byyb...','...wwwb...','..bwwwbb..'],
+  crystal_fragment:['.....c....','....cwa...','...cwwaa..','..cawaat..','.ccawaat..','.cawaatt..','.caaatt...','.caatt....','..att.....'],
+  inspect:['....c....','...cwa...','..cwtwa..','.cwtttwa.','cwttwttwa','.awtttwa.','..awtwa..','...awa...','....a....'],
+  scroll:['.yyyyyyyyy','ywwwwwwyoo','ywoooowy..','ywwwwwwy..','ywoooowy..','ywwwwwwy..','ywoowwwy..','ywwwwwwy..','oooooooo..'],
+  gate:['...ccc...','..caaac..','.catttac.','.catttac.','cattwttac','catwattac','cataaatac','cataaatac','cataaatac','catttttac','tccccccct','bbddbddbb']
+ };
+ const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+ const tiles=new Map(),thumbnails=new WeakMap(),sources=new Map();
+ function outlined(source){
+  const tile=document.createElement('canvas');tile.width=tile.height=28;
+  const c=tile.getContext('2d');
+  for(const [x,y] of [[0,2],[4,2],[2,0],[2,4],[1,1],[3,1],[1,3],[3,3]])c.drawImage(source,x,y);
+  c.globalCompositeOperation='source-in';c.fillStyle='#070d1a';c.fillRect(0,0,28,28);
+  c.globalCompositeOperation='source-over';c.drawImage(source,2,2);
+  return tile;
+ }
+ function tileFor(kind){
+  if(tiles.has(kind))return tiles.get(kind);
+  const red=kind==='red',rows=red?patterns.gate:patterns[kind];
+  const paint=red?{...colors,c:'#fff3ce',a:'#ff6255',t:'#c20b35',b:'#ff9580'}:colors;
+  const art=document.createElement('canvas');art.width=art.height=24;
+  const c=art.getContext('2d');
+  rows.forEach((row,j)=>[...row].forEach((k,i)=>{
+   if(k!=='.')rect(c,12-row.length+i*2,12-rows.length+j*2,2,2,paint[k]);
+  }));
+  const tile=outlined(art);tiles.set(kind,tile);return tile;
+ }
+ // New quest drops reuse their field image. Fixed targets may supply an image
+ // or use gear/quest/<itemId>.webp. Render each thumbnail only once per asset.
+ function miniature(id,image){
+  if(!image&&Object.hasOwn(patterns,id))return tileFor(id);
+  if(!image)image=window.LeafMaterials?.get(id)?.image;
+  if(!image&&typeof Image!=='undefined'&&/^[\w-]+$/.test(id)){
+   if(!sources.has(id)){
+    const img=new Image();img.src='gear/quest/'+id+'.webp';sources.set(id,img);
+   }
+   image=sources.get(id);
+  }
+  if(image?.naturalWidth&&image.naturalHeight){
+   if(!thumbnails.has(image)){
+    const art=document.createElement('canvas');art.width=art.height=24;
+    const c=art.getContext('2d'),k=24/Math.max(image.naturalWidth,image.naturalHeight);
+    const w=Math.max(1,Math.round(image.naturalWidth*k)),h=Math.max(1,Math.round(image.naturalHeight*k));
+    c.imageSmoothingQuality='high';c.drawImage(image,Math.floor((24-w)/2),Math.floor((24-h)/2),w,h);
+    thumbnails.set(image,outlined(art));
+   }
+   return thumbnails.get(image);
+  }
+  return tileFor(Object.hasOwn(patterns,id)?id:/leaf/.test(id)?'ash':/mushroom/.test(id)?'mushroom_cap':'scroll');
+ }
+ function portal(g,x,y,s,red,pulse){
+  g.save();g.shadowColor=red?'#ff2941':'#3bfff8';g.shadowBlur=3+3*pulse;
+  g.drawImage(tileFor(red?'red':'gate'),Math.round(x-7*s),Math.round(y-7*s),14*s,14*s);
+  g.restore();
  }
  function person(g,x,y,s,quest){
   circle(g,x,y,4.1*s,'#33291b','#ffcc60',1.05*s);
@@ -219,10 +278,26 @@ window.LeafMinimap=(()=>{
    else circle(g,x,y,2.05*s,'#f97879','#541f25',.8*s);
   }
   for(const plant of d.plants||[])if(finite(plant.x)&&finite(plant.y))star(g,pos.x(plant.x),pos.y(plant.y)-3,plant.state==='flower'?'#ffe16f':'#a7db64',s*.8);
-  const pins=new Map(),portals=new Map(),hits=[];
+  const pins=new Map(),portals=new Map(),hits=[],items=[...(d.collectibles||[])];
+  const pulse=reduceMotion?.matches?0:(1+Math.sin(performance.now()*.003))*.5;
+  const playerX=pos.x(d.player.x),playerY=Math.max(12*s,pos.y(d.player.y)-5*s),placed=[[playerX,playerY]];
+  function place(x,y){
+   const top=7*s,bottom=height-top;
+   y=clamp(y,top,bottom);
+   for(const dy of [0,-13,13,-26,26]){
+    const cy=y+dy*s;
+    if(cy>=top&&cy<=bottom&&!placed.some(([a,b])=>Math.abs(x-a)<11*s&&Math.abs(cy-b)<12*s)){
+     y=cy;break;
+    }
+   }
+   placed.push([x,y]);return y;
+  }
   function addPortal(entry){
    const x=typeof entry==='number'?entry:entry.x;if(!finite(x))return;
-   const names=portals.get(x)||new Set();if(entry.name)names.add(entry.name);portals.set(x,names);
+   const pin=portals.get(x)||{names:new Set(),red:false};
+   if(entry.name)pin.names.add(entry.name);
+   if(entry.bossGate||d.map.fieldLinks?.some(e=>e.bossGate&&e.x===x))pin.red=true;
+   portals.set(x,pin);
   }
   for(const entry of d.portals)addPortal(entry);
   function npc(x,y,quest,name){if(!finite(x)||!finite(y))return;const key=Math.round(x)+':'+Math.round(y),old=pins.get(key);pins.set(key,{x,y,quest:quest||old?.quest,name:name||old?.name})}
@@ -231,17 +306,25 @@ window.LeafMinimap=(()=>{
    if(!finite(m.x)||!finite(m.y))continue;
    if(m.kind==='portal')addPortal(m);
    else if(m.kind==='npc'||m.kind==='questNpc')npc(m.x,m.y,m.kind==='questNpc',m.name);
+   else if(m.kind==='quest')items.push([m.x,m.y,m.itemId||'inspect',m.name||'조사 지점',m.image]);
    else if(m.kind==='spring'){if(height<48)star(g,pos.x(m.x),pos.y(m.y)-7,'#79ebd7',s)}
    else star(g,pos.x(m.x),pos.y(m.y)-5,m.color||'#fff0a2',s);
   }
-  for(const [worldX,names] of portals){
-   const x=pos.x(worldX),y=pos.base-5*s;portal(g,x,y,s,d.map.fieldLinks?.some(e=>e.bossGate&&e.x===worldX));
-   if(names.size)hits.push({x,y,rx:5*s,ry:6*s,label:[...names].join(' / ')});
+  for(const [worldX,{names,red}] of portals){
+   const x=pos.x(worldX),y=place(x,pos.base-7*s);portal(g,x,y,s,red,pulse);
+   if(names.size)hits.push({x,y,rx:7*s,ry:8*s,label:[...names].join(' / ')});
   }
   if(d.map.spring&&!d.map.spring.dry&&height<48)star(g,pos.x(d.map.spring.x),pos.base-6,'#7cf2dd',s);
-  for(const [x,y] of d.collectibles||[])if(finite(x)&&finite(y))star(g,pos.x(x),pos.y(y)-4,'#ffe788',s);
+  for(const [wx,wy,id,name,image] of items){
+   if(!finite(wx)||!finite(wy))continue;
+   const x=pos.x(wx);
+   if(!id){star(g,x,pos.y(wy)-4,'#ffe788',s);continue}
+   const y=place(x,pos.y(wy)-7*s)-Math.min(1,pulse);
+   g.drawImage(miniature(id,image),Math.round(x-7*s),Math.max(0,Math.round(y-7*s)),14*s,14*s);
+   if(name)hits.push({x,y,rx:7*s,ry:7*s,label:name});
+  }
   for(const x of d.hallStones||[])if(finite(x))star(g,pos.x(x),pos.base-5,'#ead299',s*.7);
-  const placed=[],playerX=pos.x(d.player.x),playerY=Math.max(12*s,pos.y(d.player.y)-5*s);
+
   for(const m of pins.values()){
    const x=pos.x(m.x);let y=Math.max(5*s,pos.y(m.y)-5*s);
    // Only move pins vertically to resolve overlap; their horizontal coordinates stay exact.

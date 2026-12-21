@@ -128,9 +128,9 @@ window.LeafWindhaven=(()=>{
   const s=state(),q=s&&(s.index<3||s.route)&&atCursor(s.index);
   return q?view(q,s):null;
  }
- return Object.freeze({readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
+ return Object.freeze({itemName:id=>names[id],readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
   accept:(slot,id,npcId)=>change(slot,id,'accept',{npcId}),
   record:(slot,id,event)=>change(slot,id,'record',event),
   report:(slot,id,npcId)=>change(slot,id,'report',{npcId})});
 })();
-window.LeafQuestItems=Object.freeze({snapshot:()=>window.LeafWindhaven.snapshot()?.items??[]});
+window.LeafQuestItems=Object.freeze({nameOf:window.LeafWindhaven.itemName,snapshot:()=>window.LeafWindhaven.snapshot()?.items??[]});
