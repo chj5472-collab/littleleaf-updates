@@ -3,26 +3,22 @@ window.LeafAtlas=(()=>{
  const data=LeafAtlasData,board=$('questPanel'),location=$('localMap').closest('.location');
  const heading=location.querySelector('.map-heading'),openKey=document.createElement('button');
  openKey.type='button';openKey.className='la-open';openKey.setAttribute('aria-haspopup','dialog');
- openKey.innerHTML='<small></small><strong></strong><span>월드맵 <kbd>M</kbd></span>';
+ openKey.innerHTML='<strong></strong><span>월드맵 <kbd>M</kbd></span>';
  heading.append(openKey);
  const task=document.createElement('div');
  task.className='la-task';task.hidden=true;
  task.innerHTML='<div><strong></strong><b></b></div><progress aria-label="현재 목표 진행도"></progress>';
  board.querySelector('.quest-paper').append(task);
- const mapLevel=openKey.querySelector('small'),mapName=openKey.querySelector('strong'),letter=openKey.querySelector('kbd');
+ const mapName=openKey.querySelector('strong'),letter=openKey.querySelector('kbd');
  const goal=task.querySelector('strong'),tally=task.querySelector('b'),progress=task.querySelector('progress');
  const put=(node,text)=>{if(node.textContent!==text)node.textContent=text};
  const canUseM=()=>!controlOnKey('KeyM');
  function refresh(map){
   data.visit();
-  if(mapName.textContent!==map.name){
-   mapName.textContent=map.name;
-   put(mapLevel,map.journey||map.storyId==='windhaven'?map.range:map.storyId?'Lv.'+(Story.stages.find(q=>q.place===map.storyId)?.lv||1):map.range||'');
-  }
-  const range=mapLevel.textContent;
+  put(mapName,map.name);
   const free=canUseM();
   if(letter.hidden===free)letter.hidden=!free;
-  const label=map.name+(range?' · '+range:'')+' · 월드맵 열기'+(free?' (M)':'');
+  const label=map.name+' · 월드맵 열기'+(free?' (M)':'');
   if(openKey.title!==label)openKey.title=label;
   const q=Story.current(),a=p.story;
   // Preserve the original chapter count. Only the objective bar tracks kills.

@@ -23,14 +23,6 @@
  font:inherit;line-height:1.3;transform:none
 }
 .leaf-parchment #game .location .la-open:hover{background:#36674b}
-.leaf-parchment #game .location .la-open small{
- display:block;flex:none;padding:1px 3px;margin-right:2px;border-radius:3px;background:#112c24;
- font:bold 10px/1.3 Arial,sans-serif;color:#d7ed9c;white-space:nowrap
-}
-.leaf-parchment #game .location .la-open small:empty{display:none}
-@media(max-width:1120px),(max-height:540px){
- .leaf-parchment #game .location .la-open small{display:none}
-}
 .leaf-parchment #game .location .la-open strong{
  flex:1;min-width:0;text-align:left;color:inherit;font:inherit;white-space:nowrap;text-overflow:ellipsis;overflow:hidden
 }
