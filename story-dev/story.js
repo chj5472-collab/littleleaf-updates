@@ -1087,6 +1087,11 @@ const Story=(()=>{
   if(q.id.startsWith('windhaven:')){
    if(q.id===window.LeafWindhaven?.levelId)return '10레벨 달성 → 모닥불 야영지의 레온에게 보고';
    if(q.id===window.LeafWindhaven?.backId)return '모닥불 야영지에서 레온과 대화';
+   if(q.id!==window.LeafWindhaven?.bossId&&q.objectives?.[0]?.kind==='kill'){
+    const o=q.objectives[0],where=q.reportMapId==='camp'?'야영지':'바람결 마을';
+    const report=q.reportMapId==='wind'?'레온':where+' 레온';
+    return o.label+' × '+o.total+' → '+report+'에게 보고　·　Lv.'+q.level+' 기준 사냥 30% + 보고 25%';
+   }
    if(q.giverMapId==='camp'&&q.objectives?.[0]?.kind==='kill'){
     const o=q.objectives[0];
     const report=q.reportMapId==='windhaven'?'바람결 마을':'야영지';
@@ -1096,7 +1101,6 @@ const Story=(()=>{
    if(q.id===window.LeafWindhaven?.smithId)return '보든에게서 강철 사냥칼 +1 강화 (6코인) → 레온에게 보고';
    if(q.id===window.LeafWindhaven?.forgeId)return 'Lv.5 강철 사냥칼 × 1　·　일반 등급　·　고유 공격력 +8';
    if(q.id==='windhaven:training-04')return q.objectives[0].label+' 후 레온과 대화';
-   if(q.id==='windhaven:03')return '풀방울 처치 × 30　·　보고할 때 현재 레벨 필요 경험치의 30%';
    const r=LeafChapter.reward(LeafChapter.number()-1);
    return q.objectives.map(o=>o.label+(o.total>1?' × '+o.total:'')).join(' · ')+'　'+r.xp+' EXP · '+r.coins+' 코인';
   }

@@ -1,4 +1,5 @@
 [
+  ["game.js","Math.floor(p.xp)+' / '+needed","(Math.floor(p.xp*2)/2)+' / '+needed"],
   ["game.js","m.t=7;m.death=monsterDeathDuration(m);","m.t=14;m.death=monsterDeathDuration(m);"],
   ["index.html","<script src=\"title-screen.js?v=slot-entry\"></script>","<script src=\"slot-floor.js\"></script><script src=\"title-screen.js?v=slot-entry\"></script>"],
   ["title-screen.js","   drawCharacterFront(slotContext, 180, 340, 1.8);","   drawCharacterFront(slotContext, 180, 340, 1.8);\n   window.alignSlotFeet(slotCanvas);"],

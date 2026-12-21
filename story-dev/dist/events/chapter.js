@@ -40,10 +40,25 @@ window.LeafChapter=(()=>{
  const who=id=>id==='player'?'모험가':Windhaven.npc(id)?.npcName||'레온';
  const index=id=>id==='mentor'?Story.ids.ridge:Windhaven.indexOf(id||'crystal');
  const workshop=id=>id===api.smithId||id===api.optionId;
+ // Budget each ordinary hunt by its field level, including repeat kills outside a quest.
+ const hunts=new Map(rows.filter(q=>q.id!==api.bossId&&q.objectives[0].kind==='kill')
+  .map(q=>[q.objectives[0].mapId,q]));
+ function huntXP(mapId){
+  const q=hunts.get(mapId);
+  if(!q)return 0;
+  const total=q.objectives[0].total,budget=xpToNextLevel(q.level)*30/100;
+  const counters=p.story.xpKills??={};
+  const count=Number.isSafeInteger(counters[q.id])&&counters[q.id]>=0?counters[q.id]%total:0;
+  counters[q.id]=(count+1)%total;
+  // Distribute indivisible points across kills. Every complete cycle pays exactly 30%.
+  return Math.floor(budget*(count+1)/total)-Math.floor(budget*count/total);
+ }
  function reward(i){
   if(rows[i]?.id===api.forgeId)return {coins:0,xp:0,items:['steel_hunting_knife']};
   if(i===3||i===7||rows[i]?.id===api.levelId||rows[i]?.id===api.backId||workshop(rows[i]?.id))return {coins:0,xp:0,items:[]};
-  if(i===2||i>=4&&rows[i])return {coins:0,xp:Math.round(xpToNextLevel(p.level)*0.3),items:[]};
+  const q=rows[i];
+  if(q?.id===api.bossId)return {coins:0,xp:Math.round(xpToNextLevel(p.level)*0.3),items:[]};
+  if(q&&hunts.get(q.objectives[0].mapId)===q)return {coins:0,xp:xpToNextLevel(q.level)/4,items:[]};
   return rows[i]?{coins:10,xp:i===0?45-2*(state()?.introKills||0):20,items:[]}:null;
  }
  function sync(){
@@ -182,7 +197,7 @@ window.LeafChapter=(()=>{
   mobs=mobs.filter(x=>x!==m);
   Story.scatter(m,loot);
   pending.push(m.t>0?m.t:14);
-  gainXP(level?level+1:2);
+  gainXP(huntXP(place()));
   save();hud();
  }
  const marker=()=>completed()?(state().atCamp?(place()==='camp'?1160:null):(place()==='windhaven'?3050:null)):
@@ -588,6 +603,6 @@ window.LeafChapter=(()=>{
     reward:p.story.history[r.id]||reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
  }
- return {bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
+ return {huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

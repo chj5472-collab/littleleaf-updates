@@ -4,9 +4,9 @@ function field(){
  const w=vm.createContext({MAPS:[{width:4500,height:2160},{name:'crystal'}],StoryField:{},WindForest:{},Windhaven:{linksFrom:()=>[],data:{links:[]}},
  Image:class{naturalWidth=1600},mobs:[],p:{map:2,x:0,y:574,story:{},coins:0},activeCharacterSlot:0,
  keys:new Set(),bindings:{pickup:'Z'},immune:0,GROUND:574,W:1280,cam:0,fieldArtScale:{monster:1.1},save(){},hud(){},
- gainXP(n){w.xp+=n},xp:0,spawn:(x,y)=>({x,y,base:y,home:x,alive:true,hurt:0,stun:0,seed:0})});
+ xpToNextLevel:l=>l===10?750:50*l,gainXP(n){w.xp+=n},xp:0,spawn:(x,y)=>({x,y,base:y,home:x,alive:true,hurt:0,stun:0,seed:0})});
  w.window=w;
- for(const name of ['dist/maps/terrain-traversal','dist/maps/ascent','dist/maps/ascent-hunt','dist/gear/model','dist/gear/ledger','dist/gear/materials','story'])
+ for(const name of ['dist/events/windhaven-quests','dist/events/chapter','dist/maps/terrain-traversal','dist/maps/ascent','dist/maps/ascent-hunt','dist/gear/model','dist/gear/ledger','dist/gear/materials','story'])
   vm.runInContext(fs.readFileSync(__dirname+'/'+name+'.js','utf8'),w,{filename:name});
  vm.runInContext('this.S=Story;this.hunt=AscentHunt;this.H=720;AscentFields.install(MAPS,{wind:0,windhaven:0,mushroom:0,crystal:1,camp:0})',w);
  return w;
@@ -27,7 +27,7 @@ for(let k=0;k<4;k++)test('Lv.'+(7+k)+' patrol, strike, ground loot, pickup and r
  assert.equal(hits,1);
  p.x=m.x;vm.runInContext('Math.random=()=>0',w);
  m.alive=false;S.killed(m,'basic');S.killed(m,'basic');
- assert.equal(w.xp,5+k);assert.equal(m.t,12+k);
+ assert.equal(w.xp,[2,2,2,4][k]);assert.equal(m.t,12+k);
  S.collectField(.7);assert.equal(p.coins,0);assert(!p.story.materials);
  w.keys.add('Z');S.collectField(.25);S.collectField(.25);
  assert.equal(p.coins,[3,3,4,4][k]);assert.equal(p.gear.inventory.length,1);
