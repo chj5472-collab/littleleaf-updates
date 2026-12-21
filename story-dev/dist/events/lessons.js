@@ -1,60 +1,32 @@
 'use strict';
 (()=>{
  const nav=['Insert','Home','PageUp','Delete','End','PageDown'];
- const utility=['ControlLeft','AltLeft','ShiftLeft','CapsLock','Tab','Backquote'];
- const pad=[7,8,9,4,5,6,1,2,3,0].map(n=>'Numpad'+n);
- // The settings and skill palettes remain complete even if a HUD group is hidden.
- keyboardRows.push(nav.slice(0,3),nav.slice(3),utility.slice(0,3),utility.slice(3),
-  ['ControlRight','AltRight','ShiftRight'],pad.slice(0,3),pad.slice(3,6),pad.slice(6,9),
-  ['Numpad0','NumpadDecimal','NumpadEnter'],['NumpadDivide','NumpadMultiply','NumpadSubtract','NumpadAdd']);
- const prefKey='little-leaf.story.quick-groups.v1';
- const groups=[['main','기본','1~6 · Q~Y · A~H · Z~N'],['nav','편집 키','Ins · Home · PgUp · Del · End · PgDn'],
-  ['utility','특수 키','Ctrl · Alt · Shift · Caps · Tab · ~'],['pad','숫자패드','오른쪽 숫자 0~9']];
- let prefs={};
- try{const saved=JSON.parse(localStorage.getItem(prefKey));if(saved&&typeof saved==='object')prefs=saved}catch{}
- const bar=$('extraQuickbar'),rack=$('quickRack');
- function visibility(){
-  for(const node of bar.querySelectorAll('[data-quick-group]'))node.hidden=prefs[node.dataset.quickGroup]===false;
-  bar.querySelector('.leaf-left-keys').hidden=prefs.nav===false&&prefs.utility===false;
-  rack.classList.toggle('leaf-no-keys',groups.every(([id])=>prefs[id]===false));
- }
- const panel=document.createElement('fieldset');
- panel.className='leaf-quick-options';
- const legend=document.createElement('legend');legend.textContent='화면에 표시할 퀵슬롯';panel.append(legend);
- for(const [id,title,description] of groups){
-  const row=document.createElement('label'),input=document.createElement('input'),note=document.createElement('small');
-  input.type='checkbox';input.checked=prefs[id]!==false;input.dataset.group=id;
-  input.onchange=()=>{
-   prefs[id]=input.checked;visibility();
-   try{localStorage.setItem(prefKey,JSON.stringify(prefs))}catch{}
-  };
-  note.textContent=description;row.append(input,title,note);panel.append(row);
- }
- const help=document.createElement('small');help.textContent='숨긴 구역의 단축키도 계속 사용할 수 있어요.';
- panel.append(help);$('settings-quickbar').append(panel);
+ // Both skill and settings panels use the same native drag/drop renderer.
+ const letters=row=>[...row].map(c=>'Key'+c);
+ const pad=row=>[...row].map(n=>'Numpad'+n);
+ keyboardRows.splice(0,keyboardRows.length,
+  ['Escape'],
+  ['Backquote',...[...'1234567890'].map(n=>'Digit'+n)],
+  ['Tab',...letters('QWERTYUIOP')],
+  ['CapsLock',...letters('ASDFGHJKL')],
+  ['ShiftLeft',...letters('ZXCVBNM'),'ShiftRight'],
+  ['ControlLeft','AltLeft','Space','AltRight','ControlRight'],
+  nav.slice(0,3),nav.slice(3),['ArrowUp'],['ArrowLeft','ArrowDown','ArrowRight'],
+  pad('789'),pad('456'),pad('123'),pad('0'));
+
  const originalSlots=renderExtraSlots;
  renderExtraSlots=function(){
   originalSlots();
-  const sample=quickButtons[0];
-  if(!sample)return;
-  const left=document.createElement('div');left.className='leaf-left-keys';
-  function group(id,codes,parent){
-   const section=document.createElement('div');section.dataset.quickGroup=id;
-   section.className='leaf-quick-group';section.setAttribute('role','group');
-   section.setAttribute('aria-label',groups.find(g=>g[0]===id)[1]);
-   for(const code of codes){
-    const b=document.createElement('div');b.className='slot';b.dataset.code=code;
-    b.innerHTML='<kbd></kbd><img alt="" hidden><span class="slot-state"></span><span class="slot-rank"></span>';
-    b.querySelector('kbd').textContent=keyName(code);
-    section.append(b);quickButtons.push(b);
-   }
-   parent.append(section);return section;
+  const group=document.createElement('div');
+  group.className='leaf-navigation';
+  for(const code of nav){
+   const b=quickButtons[0].cloneNode(true);
+   b.dataset.code=code;
+   b.querySelector('kbd').textContent=keyName(code);
+   group.append(b);quickButtons.push(b);
   }
-  const main=group('main',[],bar);main.append(...quickButtons);
-  group('nav',nav,left);group('utility',utility,left);bar.prepend(left);
-  group('pad',pad,bar);
-  bar.classList.add('leaf-clusters');
-  visibility();updateExtraSlots();
+  $('extraQuickbar').append(group);
+  updateExtraSlots();
  };
  renderExtraSlots();
 

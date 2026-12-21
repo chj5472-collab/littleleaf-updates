@@ -75,7 +75,10 @@ window.LeafWindows=(()=>{
   track(node,()=>hide(type));
   // A refresh or a window left open before accepting the lesson doesn't count.
   if(type==='character'&&p.story?.id==='stat'&&Story.lesson())stack.get(node).statLesson=p.story;
-  scope(type,()=>{refreshMenus();node.querySelector('h2').textContent=
+  scope(type,()=>{
+   if(type==='settings')showSettingsCategory(null);
+   else refreshMenus();
+   node.querySelector('h2').textContent=
     type==='inventory'&&inventoryTab==='도감'?'도감':names[type]});
   node.focus({preventScroll:true});
  }
@@ -131,7 +134,13 @@ window.LeafWindows=(()=>{
    const top=[...stack].reverse().find(([node])=>visible(node));
    if(top){
     e.preventDefault();e.stopImmediatePropagation();
-    if(!e.repeat){top[1].close();stack.delete(top[0])}
+    if(e.repeat)return;
+    if(top[0]===frames.get('settings')&&settingsCategory==='quickbar'){
+     scope('settings',()=>showSettingsCategory('options'));
+     $('settingsTab-quickbar').focus({preventScroll:true});
+     return;
+    }
+    top[1].close();stack.delete(top[0]);
    }
   }else if(e.target?.closest?.('input,textarea,[contenteditable="true"]')||
     e.target?.matches?.('select')&&['ArrowUp','ArrowDown','Space','Enter'].includes(e.code)){
