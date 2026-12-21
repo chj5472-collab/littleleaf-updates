@@ -85,3 +85,45 @@ body:has(dialog.lq-show[open]) #lab-box::backdrop{background:transparent}
  .lq-toast{padding:5px 12px;gap:7px}
  .lq-toast svg{height:38px}
 }
+
+/* Two lines in the sky, clear of the fountain and field interactions. */
+#game>.lq-registration{
+ position:absolute;z-index:470;top:9%;inset-inline:0;display:flex;justify-content:center;
+ pointer-events:none;user-select:none
+}
+.lq-notice .lq-scene:has(.lq-crest){margin-top:9vh;animation:none}
+.lq-crest{
+ position:relative;text-align:center;white-space:nowrap;letter-spacing:-.03em;
+ font:900 clamp(15px,min(2.5vw,4.6vh),32px)/1.16 'Malgun Gothic',system-ui,sans-serif;
+ color:#ffec9c;paint-order:stroke fill;-webkit-text-stroke:.19em #102e30;
+ text-shadow:0 .09em #061e24,0 .14em .15em #061d25a6;
+ animation:lq-crest-life 2.4s ease-out both
+}
+.lq-wings{display:flex;align-items:center;justify-content:center;gap:.36em}
+.lq-wings strong{font:inherit}
+.lq-wings i{display:block;width:1.52em;filter:drop-shadow(0 2px 1px #301d1499)}
+.lq-wings svg{display:block;width:100%}
+.lq-wings i:last-child{transform:scaleX(-1)}
+.lq-crest span{display:block;margin-top:.32em;font-size:max(11px,.64em);color:#fffef0;-webkit-text-stroke:.22em #102e30}
+.lq-glint{
+ position:absolute;left:3%;top:61%;width:.28em;height:.28em;background:#fff4af;
+ clip-path:polygon(39% 0,61% 0,61% 37%,100% 37%,100% 63%,61% 63%,61% 100%,39% 100%,39% 63%,0 63%,0 37%,39% 37%);
+ animation:lq-lift .88s 1.43s ease-out both
+}
+.lq-glint:nth-of-type(2){left:14%;top:34%;animation-delay:1.57s}
+.lq-glint:nth-of-type(3){left:24%;top:89%;animation-delay:1.49s}
+.lq-glint:nth-of-type(4){left:74%;top:86%;animation-delay:1.52s}
+.lq-glint:nth-of-type(5){left:85%;top:31%;animation-delay:1.4s}
+.lq-glint:nth-of-type(6){left:96%;animation-delay:1.61s}
+.lq-notice .lq-crest{animation-delay:.8s}
+.lq-notice .lq-glint{animation-delay:2.25s}
+@keyframes lq-crest-life{
+ 0%{opacity:0;transform:translateY(5px)}12%,77%{opacity:1;transform:none}
+ 100%{opacity:0;transform:translateY(-7px)}
+}
+@keyframes lq-lift{
+ 0%{opacity:0;transform:scale(.35)}40%{opacity:1}100%{opacity:0;transform:translateY(-1.05em)}
+}
+@media(prefers-reduced-motion:reduce){
+ .lq-crest{animation:none}.lq-glint{display:none}
+}

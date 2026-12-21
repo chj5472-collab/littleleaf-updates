@@ -201,3 +201,19 @@
   padding:0 1px;border-width:0;box-shadow:0 0 0 1px #ba9559
  }
 }
+
+/* Quantities only. Leave kbd, skill ranks and the underlying numeric value intact. */
+#game #quickRack .slot[data-lsu-digits]{
+ --lsu-size:clamp(10px,calc(var(--cell,42px)*.33),15px)
+}
+#game #quickRack .slot[data-lsu-digits="3"]{--lsu-size:clamp(8px,calc(var(--cell,42px)*.28),13px)}
+.leaf-parchment #game #quickStack #quickRack .slot[data-lsu-digits]:not([data-supply]) .slot-rank:not(:empty),
+#game #quickRack .slot[data-supply] .lsu-badge b{
+ position:absolute;inset:2px auto auto 2px;z-index:5;pointer-events:none;
+ background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;
+ width:auto;height:auto;white-space:nowrap;color:#9affbf;letter-spacing:-.04em;
+ font:italic 900 var(--lsu-size,12px)/1 Arial,sans-serif;font-variant-numeric:tabular-nums;
+ -webkit-text-stroke:2.4px #073324;paint-order:stroke fill;text-shadow:0 1px 1px #00170e
+}
+#quickRack .slot[data-lsu-digits]:not([data-supply]) .slot-rank:not(:empty)::before,
+#quickRack .slot[data-supply] .lsu-badge b::before{content:'×';font-size:.88em;margin-right:.03em}

@@ -119,6 +119,12 @@ window.LeafSupplyUI=(()=>{
   const v=api.snapshot();
   for(const b of quickButtons){
    const i=byControl.get(controlOnKey(b.dataset.code));
+   // The original potion uses the engine rank node. Do not mark skill levels.
+   const quantity=i&&v.slot!==null?String(v.counts[i.id]??0).length:0;
+   if(quantity){
+    const digits=String(quantity);
+    if(b.dataset.lsuDigits!==digits)b.dataset.lsuDigits=digits;
+   }else if(b.dataset.lsuDigits)delete b.dataset.lsuDigits;
    if(!i||i.id===mixed||v.slot===null){
     if(b.dataset.supply){delete b.dataset.supply;b.querySelector('.lsu-badge')?.remove()}
     continue;

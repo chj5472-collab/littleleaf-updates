@@ -62,33 +62,66 @@ window.LeafChapterUI=(()=>{
   }
   draw(records.find(r=>r.id===selected.get(player))||records[0]);
  }
- // Reuse the engine's single status node and its expiry. No new msg calls or sound effects.
+ // Registration has its own timing. Other messages keep the engine toast and expiry.
  const texts={
-  activate:name=>['생명의 샘 활성화',name+'에 부활 지점을 등록했어요. HP와 MP를 모두 회복했어요.'],
+  activate:()=>['생명의 샘 활성화','부활 지점 등록 · HP/MP 회복'],
   heal:name=>['생명의 샘 · '+name,'HP와 MP를 모두 회복했어요.'],
   return:name=>[name+' 귀환','생명의 샘에 도착했어요.'],
   revive:name=>[name+'에서 부활','생명의 샘에서 HP와 MP를 모두 회복했어요.']
  };
  function decorate(node,kind,name,registered=false){
   const [title,body]=texts[kind](name);
+  if(kind==='activate'){
+   const crest=el('div','lq-crest'),line=el('div','lq-wings');
+   const wing=el('i','');
+   wing.setAttribute('aria-hidden','true');
+   wing.innerHTML='<svg viewBox="0 0 30 18" shape-rendering="crispEdges"><path fill="#482809" d="M0 0h9v1h6v2h5v2h4v3h3v4h3v4h-5v-1h-3v3H11v-2H7v-2H4v-3H2V7H0Z"/><path fill="#dc7714" d="M2 2h7v1h6v2h5v2h3v2h2v4h3v1h-4v-1h-5v2h2v1h-9v-2H8v-2H6V9H4V6H2Z"/><path fill="#ffc22b" d="M3 2h6v1h6v2h5v2h3v2h1v3h-3v-2h-4V8h-5V6H8v2h4v2h4v2h-5v-2H7V8H5V6H3Zm7 11h7v2h-5Z"/><path fill="#fff397" d="M4 2h5v1h5v2H8V4H4Zm12 3h3v2h-3ZM6 8h3v1H6Z"/></svg>';
+   line.append(wing,el('strong','',title),wing.cloneNode(true));
+   crest.append(line,el('span','',body));
+   for(let i=0;i<6;i++)crest.append(el('i','lq-glint'));
+   node.replaceChildren(crest);return;
+  }
   const toast=el('div','lq-toast'),copy=el('div','');
   toast.innerHTML='<svg width="52" height="58" viewBox="0 0 48 58" fill="none" aria-hidden="true"><path d="M24 3Q53 38 24 43Q-5 38 24 3Z" fill="#53cda7" stroke="#ffde85" stroke-width="2"/><path d="M23 17Q12 31 20 34" stroke="#fff9cc" stroke-width="3"/><path d="M12 39Q-9 47 24 52Q57 47 36 39M16 44Q24 48 32 44" stroke="#ffde85" stroke-width="2"/></svg>';
   copy.append(el('strong','',title),el('span','',registered?name+'에 부활 지점을 등록했어요. '+body:body));
   toast.append(copy);node.replaceChildren(toast);
  }
+ let clearCrest;
+ function activation(){
+  clearCrest?.();
+  const owner=p,map=MAPS[p.map],slot=activeCharacterSlot;
+  const node=el('div','lq-registration');
+  node.setAttribute('role','status');
+  const valid=()=>started&&!window.leafLoading&&owner===p&&slot===activeCharacterSlot&&map===MAPS[p.map];
+  let end;
+  const show=setTimeout(()=>{
+   if(!valid())return clear();
+   $('game').append(node);
+   decorate(node,'activate');
+   end=setTimeout(clear,2400);
+  },800);
+  const watch=setInterval(()=>{if(!valid())clear()},100);
+  function clear(){
+   clearTimeout(show);clearTimeout(end);clearInterval(watch);node.remove();
+   if(clearCrest===clear)clearCrest=null;
+  }
+  clearCrest=clear;
+ }
  const lastSpring=new WeakMap();
  window.addEventListener('leaf:spring',({detail:s})=>{
   const kind=s?.state;
+  if(kind==='revive'||kind==='heal'||kind==='return'||kind==='dry')clearCrest?.();
   if(!Object.hasOwn(texts,kind)){
    if(p?.story)lastSpring.set(p,p.story.springs?.last);
    return;
   }
   const owner=p,map=MAPS[p.map],name=map.name,box=$('toast');
   if(!box||map.spring?.id!==s.id)return;
-  const expected={activate:'생명의 샘을 활성화했어요. 체력과 마나를 회복했어요.',heal:'체력과 마나를 회복했어요.',
+  if(kind==='activate'){lastSpring.set(owner,s.id);return}
+  const expected={heal:'체력과 마나를 회복했어요.',
    return:name+' 귀환',revive:'생명의 샘에서 부활했어요.'};
   const registered=kind==='heal'&&lastSpring.has(owner)&&lastSpring.get(owner)!==s.id;
-  if(kind==='activate'||kind==='heal')lastSpring.set(owner,s.id);
+  if(kind==='heal')lastSpring.set(owner,s.id);
   queueMicrotask(()=>{
    if(owner===p&&map===MAPS[p.map]&&box.textContent===expected[kind])decorate(box,kind,name,registered);
   });
@@ -123,7 +156,7 @@ window.LeafChapterUI=(()=>{
     layer.remove();resolve(reason);
    };
    running={layer,finish,preview};
-   const timer=setTimeout(()=>finish('complete'),ms);
+   const timer=setTimeout(()=>finish('complete'),mode==='notice'&&label==='activate'?3200:ms);
    const watch=setInterval(()=>{
     if(!started||owner!==p||slot!==activeCharacterSlot||p.map!==map||preview&&!$('lab-box')?.open)finish('cancelled');
    },120);
@@ -155,5 +188,5 @@ window.LeafChapterUI=(()=>{
  }
  if($('lab-status'))lab();else if(document.readyState!=='complete')window.addEventListener('load',lab,{once:true});
  if(menuOpen==='inventory')refreshInventory();
- return Object.freeze({tab,bag,icon,region,chapter,stop});
+ return Object.freeze({tab,bag,icon,region,chapter,stop,activation});
 })();
