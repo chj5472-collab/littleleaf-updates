@@ -1,4 +1,6 @@
 [
+  ["index.html","<script src=\"title-screen.js?v=slot-entry\"></script>","<script src=\"slot-floor.js\"></script><script src=\"title-screen.js?v=slot-entry\"></script>"],
+  ["title-screen.js","   drawCharacterFront(slotContext, 180, 340, 1.8);","   drawCharacterFront(slotContext, 180, 340, 1.8);\n   window.alignSlotFeet(slotCanvas);"],
   ["index.html","<link rel=\"stylesheet\" href=\"title-screen.css?v=slot-entry\">","<link rel=\"stylesheet\" href=\"title-screen.css?v=slot-entry\"><link rel=\"stylesheet\" href=\"slot-layout.css\">"],
   ["game.js","room:'솔바람 도장'","room:'새벽 산사의 수련당'"],
   ["game.js","room: '깊은숲 사냥꾼 오두막'","room: '솔바람 관측대'"],

@@ -38,3 +38,16 @@
   visibility: hidden !important;
   pointer-events: none;
 }
+
+#characterSlot .slot-stage {
+  overflow: visible;
+}
+#characterSlot .slot-pedestal {
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+}
+#characterSlot #slotPreview {
+  z-index: 1;
+  translate: 0 var(--slot-foot-offset, 0px);
+}
