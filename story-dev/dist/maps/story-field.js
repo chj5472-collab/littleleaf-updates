@@ -88,8 +88,26 @@ const StoryField=(()=>{
  // Stable species IDs. Never derive drop keys from a map index or a translated name.
  const monsters=Object.freeze({
   grass_slime:'풀방울',mushroom_slime:'버섯방울',crystal_slime:'수정방울',
+  dewOtter:'이슬꼬리 수달',mapleFawn:'단풍뿔 사슴',
+  thornBoar:'가시등 멧돼지',blightGuard:'침식된 석상병',
   corrupted_crystal_slime:'잠식된 이끼거북'
  });
+ // Match the bar's local coordinates and keep the status icons between bar and name.
+ function drawMonsterName(g,m,height,bar){
+  if(m.road||m.mossback||m.trialTarget)return;
+  const left=StoryCamera.left();
+  if(m.x<left-100||m.x>left+W+100)return;
+  const name=monsters[m.monsterId]||m.name||MAPS[p.map]?.mob;
+  if(!name||typeof name!=='string')return;
+  const offset=m.darkMarks?37:m.cardStacks?32:bar?6:-5;
+  const x=Math.round(m.x),y=Math.round(m.y-height-offset);
+  g.save();
+  g.font='bold 14px "Malgun Gothic",system-ui,sans-serif';
+  g.textAlign='center';g.textBaseline='bottom';g.lineJoin='round';
+  g.lineWidth=3;g.strokeStyle='#16231df2';g.fillStyle='#fff5d4';
+  g.strokeText(name,x,y);g.fillText(name,x,y);
+  g.restore();
+ }
  const species=Object.freeze({
   farm:'grass_slime',hill:'grass_slime',wind:'grass_slime',training:'grass_slime',
   mushroom:'mushroom_slime',crystal:'crystal_slime'
@@ -128,5 +146,5 @@ const StoryField=(()=>{
    drawAtFieldScale(f.x,f.y,fieldArtScale.monster,()=>drawStarterSlime(f));
   }
  }
- return {starter,contactLift,fall,clearFalls,drawFalls,elina,images,drawElina,drawDuncan,shopFor,shopAt,drawShop,monsters,monsterId};
+ return {drawMonsterName,starter,contactLift,fall,clearFalls,drawFalls,elina,images,drawElina,drawDuncan,shopFor,shopAt,drawShop,monsters,monsterId};
 })();
