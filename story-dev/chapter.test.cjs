@@ -977,3 +977,63 @@ test('Boden recognizes a prior lesson save, including an already enhanced or mis
   assert.equal(p.coins,0);
  }
 });
+test('F8 lists all stages once and starts every Windhaven quest at the actual giver',()=>{
+ const {s,c,L}=world(true),p=c.p;
+ for(const file of ["terrain-traversal","ascent","ascent-hunt"])vm.runInContext(fs.readFileSync(__dirname+"/dist/maps/"+file+".js","utf8"),c);
+ vm.runInContext("AscentFields.install(MAPS,Story.ids)",c);
+ const nodes={},node=()=>({options:[],style:{},append(){},prepend(){},setAttribute(){},focus(){},
+  replaceChildren(){this.options=[]},add(option){this.options.push(option)},showModal(){this.open=true},close(){this.open=false}});
+ const get=id=>nodes[id]??=node();
+ let f8;
+ Object.assign(c,{initializeStats(){},restoreCharacterQuickbar(){},custom:{name:'test'},action:null,
+  document:{createElement:node,body:node(),head:node(),getElementById:get},$:get,
+  Option:class{constructor(text,value){Object.assign(this,{text,value})}},clearHeldInputs(){},
+  addEventListener(type,cb){if(type==='keydown')f8=()=>cb({code:'F8',preventDefault(){},stopImmediatePropagation(){}})},
+  StoryTutorial:{enabled:()=>true},damage:()=>1});
+ c.loadMap(s.ids.wind);
+ vm.runInContext(fs.readFileSync(__dirname+'/lab.js','utf8'),c);
+ delete c.addEventListener; // Use the headless field after binding the F8 key.
+ const select=get('lab-stage');
+ for(const [i,row] of L.debugStages().entries()){
+  f8();assert.equal(select.options.length,24);assert.equal(new Set(select.options.map(o=>o.value)).size,24);
+  assert(select.options.some(o=>o.value===row.id&&o.text.includes(row.title)));
+  select.value=row.id;get('lab-jump').onclick();
+  assert.equal(L.number(),i+1);assert.equal(L.current().title,row.title);
+  assert.equal(p.map,s.ids[row.place]);assert.equal(p.level,row.lv);
+  s.restore();assert.equal(L.number(),i+1);
+  f8();assert.equal(select.value,row.id);assert(get('lab-progress').textContent.startsWith((i+1)+' / '+L.total));
+  if(i<3){f8();continue}
+  assert(!get('lab-accept').disabled);get('lab-accept').onclick();
+  if(i===7){
+   assert.equal(L.current().targetNpcId,'leon');assert(L.debugNear());s.talk();
+   assert(L.awaitingScroll());assert(c.LeafConsumables.use('return_windhaven',0).ok);
+   assert.equal(p.map,s.ids.windhaven);
+  }else if(i===8)assert.equal(L.current().id,c.LeafWindhaven.smithId);
+  else if(i===9){
+   assert.equal(L.current().targetNpcId,'windhaven_smith');assert(L.debugNear());
+   assert.equal(s.shopAt().target,'windhaven_smith');
+  }else assert.equal(L.current().status,'active');
+ }
+ assert.equal(p.gear.inventory.filter(r=>r.itemId==='steel_hunting_knife').length,1);
+ assert.equal(p.coins,6);
+});
+test('F8 direct forge starts preserve receipts and do not duplicate blades or lower balances',()=>{
+ const {s,c,L}=world(true),p=c.p;Object.assign(c,{initializeStats(){},restoreCharacterQuickbar(){}});
+ p.coins=100;
+ for(let i=0;i<2;i++){
+  s.jump(c.LeafWindhaven.smithId);assert.equal(p.coins,100);assert.equal(p.gear.inventory.length,1);
+  assert(L.talk('leon'));assert.equal(L.current().targetNpcId,'windhaven_smith');
+  assert(L.debugSkip());assert(!L.on());assert(!p.story.history[c.LeafWindhaven.smithId]);
+ }
+});
+test('F8 skips across the town and camp without overwriting existing XP or reward history',()=>{
+ const {s,c,L}=world(true),p=c.p;Object.assign(c,{initializeStats(){},restoreCharacterQuickbar(){}});
+ s.jump(L.debugStages()[3].id);
+ const receipts=JSON.stringify(p.story.history);
+ for(let i=3;i<L.total;i++){
+  assert.equal(L.number(),i+1);
+  assert(s.match());s.complete(true);
+  assert.equal(JSON.stringify(p.story.history),receipts);assert.equal(p.xp,0);
+ }
+ assert(!L.on());s.restore();assert(!L.on());
+});

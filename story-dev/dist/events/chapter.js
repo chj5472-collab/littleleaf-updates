@@ -219,12 +219,52 @@ window.LeafChapter=(()=>{
   return [portal&&Math.abs(x-p.x)>62?(x<p.x?'left':'right'):key,label,x,y-(portal?252:160),'',portal];
  }
  // F8 starts paid quests again without changing their payout receipts.
+ // Early stages use the original story IDs. Later ones have their own journal IDs.
+ function debugStages(){
+  return rows.map((q,i)=>({id:keys[i]??q.id,title:q.title,place:q.giverMapId,lv:q.level}));
+ }
  function debugStart(id){
-  const index=keys.indexOf(id),a=p.story;
+  const index=debugStages().findIndex(q=>q.id===id),a=p.story;
   if(index<0||!a||p.job)return false;
   const j=a.journal??={version:1,entries:{},pins:[],muted:[]};
   j.windhaven={version:1,pace:2,index,history:rows.slice(0,index).map(q=>q.id),items:{corrupted_leaf:1},active:null,debugReplay:true};
-  a.chapter=1;sync();return true;
+  a.chapter=1;
+  if(index>=keys.length){
+   const row=rows[index];
+   Object.assign(j.windhaven,{route:1,atCamp:row.giverMapId==='camp'});
+   a.place=row.giverMapId;
+   if(!a.items.includes('검은 잎'))a.items.push('검은 잎');
+   if(row.giverMapId==='camp'){
+    // The return scroll checks the actual town visit record.
+    const supplies=a.consumables??={version:1,counts:{},until:{},visited:{}};
+    (supplies.visited??={}).windhaven=true;
+   }
+   if(row.id===api.smithId){
+    if(!p.gear?.claimed?.['story.leonForgeBlade'])StoryLedger.grantLeonBlade(p,activeCharacterSlot);
+    else StoryLedger.lessonBlade(p,activeCharacterSlot);
+    p.coins=Math.max(6,p.coins||0);
+   }
+  }
+  sync();return true;
+ }
+ function debugNear(){
+  const x=focus()[0];
+  if(!Number.isFinite(x)||current()?.targetMapId!==place()||!current()?.targetNpcId)return false;
+  Object.assign(p,{x:x-60,y:GROUND,vx:0,vy:0,dir:1});cam=cameraForPlayer();return true;
+ }
+ function debugSkip(){
+  if(!on()||number()<=keys.length)return debugFinishPatrol();
+  const s=state(),q=current();
+  if(q.id===api.smithId)delete p.story.forgeBladeUid;
+  const nextStage=debugStages()[s.index+1];
+  if(nextStage){
+   debugStart(nextStage.id);
+   loadMap(index(nextStage.place));debugNear();
+  }else{
+   p.story.journal.windhaven={...s,index:s.index+1,history:[...s.history,q.id],active:null};
+   sync();
+  }
+  return true;
  }
  // F8 skips the field report without issuing rewards or recording fake kills.
  function debugFinishPatrol(){
@@ -442,6 +482,6 @@ window.LeafChapter=(()=>{
     reward:p.story.history[r.id]||reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
  }
- return {respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStart,debugFinishPatrol,tick,log,reward,
+ return {respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

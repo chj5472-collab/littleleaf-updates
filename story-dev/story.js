@@ -574,7 +574,7 @@ const Story=(()=>{
  }
  function complete(force=false){
   if(chapter()){
-   if(force===true&&match()&&LeafChapter.debugFinishPatrol()){
+   if(force===true&&match()&&LeafChapter.debugSkip()){
     save();hud();hint('강제 완료 · 보상 없음');
    }
    return;
@@ -1532,7 +1532,9 @@ const Story=(()=>{
   ctx.restore()
  }
  function jump(id,fromYard=false){
-  const q=stages.find(a=>a.id===id);if(!q||p.job)return;
+  const stage=window.LeafChapter?.debugStages?.().find(a=>a.id===id);
+  const q=stages.find(a=>a.id===id)??stage;
+  if(!q||p.job||ids[q.place]==null)return;
   p.story={...state(q),knifeUid:get()?.knifeUid,history:get()?.history??{}};p.level=q.lv;p.xp=0;
   if(p.story.journal)delete p.story.journal.windhaven;
   window.LeafChapter?.debugStart?.(q.id);
@@ -1540,11 +1542,13 @@ const Story=(()=>{
   p.skills={punch:0,rock:q.lv>=3?1:0,highJump:0};p.stats={};initializeStats();p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();
   if(p.story.hotbar){
-   if(stages.indexOf(q)>stages.findIndex(x=>x.id==='grass'))window.LeafHotbar?.learn('basic');
+   if(stage||stages.indexOf(q)>stages.findIndex(x=>x.id==='grass'))window.LeafHotbar?.learn('basic');
    if(p.skills.rock)window.LeafHotbar?.learn('rock');
    if(q.lv>=3)window.LeafHotbar?.learn('potion');
   }
-  loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
+  loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);
+  if(stage&&LeafChapter.number()>3)LeafChapter.debugNear();
+  save();hud()
  }
  return {codexLesson,viewedCodex,npcName,npcQuestState,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,villageResidents,veronInVillage,monsters:StoryField.monsters,
