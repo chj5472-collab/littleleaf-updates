@@ -1,37 +1,24 @@
 'use strict';
-// Six walk frames at 10 fps, two contacts per cycle at 260 world units/s.
+// Ground movement is silent. Keep jump, landing and harbor cues.
 window.LeafFootsteps=(()=>{
  const floors={
   home:'wood',leafHarbor:'wood',camp:'wood',training:'wood',windhaven:'stone',ruins:'stone',
   crystal:'stone',trial:'stone',darkSanctum:'stone',cave:'stone',
   mistVale:'wet',mapleDusk:'leaves',whisperWood:'leaves'
  };
- let distance=0,side=1,cool=0;
- function reset(){distance=0;side=1;cool=0}
+ function reset(){} // Existing map loaders call this hook.
  function emit(kind,map,level){
-  leafSound.play('fieldMovement',{kind,level,side,floor:floors[map.storyId]||(map.room?'stone':'grass')});
+  leafSound.play('fieldMovement',{kind,level,side:1,floor:floors[map.storyId]||(map.room?'stone':'grass')});
  }
  function launch(kind){
-  distance=0;
-  emit(kind,MAPS[p.map],1);
+  if(kind!=='step')emit(kind,MAPS[p.map],1);
  }
  function tick(map,dt,dx,grounded,impact){
-  cool=Math.max(0,cool-dt);
-  if(!grounded){distance=0;return}
-  if(impact>0){
-   emit('land',map,Math.min(1.25,.43+impact/1160));
-   distance=0;cool=.14;return;
-  }
-  if(dx<.001){distance=0;return}
-  // First contact follows the push-off. Keep the cooldown on quick reversals.
-  if(!distance)distance=54;
-  distance+=dx;
-  if(distance<78||cool>0)return;
-  distance=Math.max(.001,distance%78);
-  emit('step',map,1);side=-side;cool=.14;
+  if(grounded&&impact>0)emit('land',map,Math.min(1.25,.43+impact/1160));
  }
  function render(cue,at,noise,thump,tone,out){
   const {kind,floor,level,side}=cue;
+  if(kind==='step')return;
   if(kind==='winch'){
    for(let i=0;i<8;i++){
     const t=at+i*.164;
@@ -44,10 +31,10 @@ window.LeafFootsteps=(()=>{
    return;
   }
   if(kind==='surf'){noise(at,1.9,710,.12,'lowpass',.47,1800,330);return}
-  const high=kind==='high',rope=kind==='rope',land=kind==='land',step=kind==='step';
+  const high=kind==='high',rope=kind==='rope',land=kind==='land';
   const pitch=(1+.046*side)*(.975+.05*Math.random());
-  const v=level*(step?.57:land?1:.74)*(1+.04*side);
-  if(!step&&!land){
+  const v=level*(land?1:.74)*(1+.04*side);
+  if(!land){
    // A short lift, with a longer air trail on high jumps.
    noise(at+.014,high?.34:.211,rope?560:380,high?.17:.138,'bandpass',.053,high?2710:1880,680);
    tone(rope?64:62,at+.019,.105,.042,'sine',out,.008);
