@@ -18,21 +18,22 @@
  const originalSlots=renderExtraSlots;
  renderExtraSlots=function(){
   originalSlots();
-  const side=document.createElement('div');
-  side.className='leaf-side-keys';
-  for(const [label,codes] of [['편집 키',nav],['왼쪽 특수 키',leftKeys]]){
+  function cluster(label,codes,isPad=false){
    const group=document.createElement('div');
-   group.className='leaf-navigation';
+   group.className=isPad?'leaf-numpad':'leaf-navigation';
    group.setAttribute('role','group');group.setAttribute('aria-label',label);
    for(const code of codes){
     const b=quickButtons[0].cloneNode(true);
     b.dataset.code=code;
-    b.querySelector('kbd').textContent=keyName(code);
+    b.querySelector('kbd').textContent=isPad?code.slice(-1):keyName(code);
     group.append(b);quickButtons.push(b);
    }
-   side.append(group);
+   return group;
   }
-  $('extraQuickbar').append(side);
+  const side=document.createElement('div');
+  side.className='leaf-side-keys';
+  side.append(cluster('편집 키',nav),cluster('왼쪽 특수 키',leftKeys));
+  $('extraQuickbar').append(side,cluster('숫자패드',pad('7894561230'),true));
   updateExtraSlots();
  };
  renderExtraSlots();

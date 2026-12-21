@@ -99,12 +99,36 @@ body.trying-job #game>*:not(#world),body.trying-job #lab-badge,body.trying-job #
  #bindingRows .key-layout .key-row:nth-child(13){grid-area:9/2}
  #bindingRows .key-layout .key-row:nth-child(14){grid-area:10/2}
 }
+/* Keep the field anchor at the outer edge of the new keypad. */
 #quickRack{position:relative}
+#game #quickStack #quickRack{right:calc(3 * var(--cell) + 16px)}
+#quickRack .leaf-numpad{
+ position:absolute;bottom:-3px;left:calc(100% + 6px);display:grid;
+ grid-template-columns:repeat(3,var(--cell));grid-auto-rows:var(--cell);
+ gap:2px;padding:2px;background:transparent;border:1px solid #c8934eaa;border-radius:6px
+}
+#game #quickStack #quickRack .leaf-numpad .slot{width:100%;height:100%;min-width:0;box-sizing:border-box}
+#game #quickStack #quickRack .leaf-numpad [data-code="Numpad0"]{grid-column:1/-1}
+#game #quickStack #quickRack .leaf-numpad [data-code="Numpad0"] img{max-width:var(--cell);object-fit:contain}
+
 .leaf-side-keys{position:absolute;right:calc(100% + 6px);bottom:0;display:flex;flex-direction:column;gap:3px}
 .leaf-navigation{display:grid;grid-template-columns:repeat(3,var(--cell));grid-auto-rows:var(--cell);gap:2px;padding:2px;background:#14292155;border:1px solid #fff9;border-radius:5px}
 #game .leaf-navigation .slot kbd{font-size:min(10px,1cqw);padding:0 1px}
 @media(max-width:900px),(orientation:landscape) and (max-width:1100px) and (any-pointer:coarse),
  (orientation:landscape) and (max-width:1100px) and (max-height:500px){
+ #game #quickStack #quickRack{right:auto}
+ #game #quickStack #quickRack #extraQuickbar{
+  --key-size:calc((6 * var(--cell) - 6px) / 9);
+  grid-template-columns:repeat(9,var(--key-size));grid-auto-rows:var(--key-size);gap:2px
+ }
+ #game #quickStack #quickRack #extraQuickbar .slot{width:var(--key-size);height:var(--key-size)}
+ #game #quickStack #quickRack .leaf-numpad{
+  position:static;grid-area:1/7/5/10;grid-template-columns:repeat(3,var(--key-size));
+  grid-auto-rows:var(--key-size);border:0;padding:0
+ }
+ #game #quickStack #quickRack #extraQuickbar .leaf-numpad [data-code="Numpad0"]{width:100%}
+ #game #quickStack #quickRack .leaf-side-keys .leaf-navigation{grid-auto-rows:var(--key-size)}
+ #game #quickStack #quickRack #extraQuickbar .leaf-side-keys .slot{width:100%}
  #quickRack .leaf-side-keys{position:static;grid-column:1/-1;grid-row:span 2;flex-direction:row;gap:2px}
  #quickRack .leaf-side-keys .leaf-navigation{flex:1;min-width:0;padding:0;border:0;grid-template-columns:repeat(3,minmax(0,1fr))}
 }
