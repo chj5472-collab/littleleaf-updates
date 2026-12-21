@@ -14,18 +14,25 @@
   nav.slice(0,3),nav.slice(3),['ArrowUp'],['ArrowLeft','ArrowDown','ArrowRight'],
   pad('789'),pad('456'),pad('123'),pad('0'));
 
+ const leftKeys=['ControlLeft','AltLeft','ShiftLeft','CapsLock','Tab','Backquote'];
  const originalSlots=renderExtraSlots;
  renderExtraSlots=function(){
   originalSlots();
-  const group=document.createElement('div');
-  group.className='leaf-navigation';
-  for(const code of nav){
-   const b=quickButtons[0].cloneNode(true);
-   b.dataset.code=code;
-   b.querySelector('kbd').textContent=keyName(code);
-   group.append(b);quickButtons.push(b);
+  const side=document.createElement('div');
+  side.className='leaf-side-keys';
+  for(const [label,codes] of [['편집 키',nav],['왼쪽 특수 키',leftKeys]]){
+   const group=document.createElement('div');
+   group.className='leaf-navigation';
+   group.setAttribute('role','group');group.setAttribute('aria-label',label);
+   for(const code of codes){
+    const b=quickButtons[0].cloneNode(true);
+    b.dataset.code=code;
+    b.querySelector('kbd').textContent=keyName(code);
+    group.append(b);quickButtons.push(b);
+   }
+   side.append(group);
   }
-  $('extraQuickbar').append(group);
+  $('extraQuickbar').append(side);
   updateExtraSlots();
  };
  renderExtraSlots();
