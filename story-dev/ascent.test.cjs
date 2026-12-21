@@ -52,3 +52,36 @@ for(const id of chain.slice(3).filter(id=>id!=='camp'))test(id+' – all ledges 
  assert.equal(reach(650,true),all.length);
  assert(reach(1000,false)<all.length);
 });
+
+test('field backgrounds keep native pixels and cover the view through camera limits',()=>{
+ const context=vm.createContext({Image:class{naturalWidth=1774;naturalHeight=887},HighlandRoutes:routes});
+ const high=vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/highlands.js','utf8')+';Highlands',context);
+ let crop;
+ const g=new Proxy({globalAlpha:1,createLinearGradient:()=>({addColorStop(){}}),
+  drawImage(img,...args){crop??=args}}, {get:(obj,key)=>obj[key]??(()=>{})});
+ function check(bg,minHeight){
+  const [sx,sy,w,h,x,y,dw,dh]=crop;
+  assert.deepEqual([w,h,x],[1280,dh,0]);
+  assert.equal(dw,w);
+  assert.ok(crop.every(Number.isInteger)&&sx>=0&&sy>=0&&sx+w<=bg.naturalWidth&&sy+h<=bg.naturalHeight&&h>=minHeight);
+ }
+ for(const map of maps.filter(m=>m.ascent!=null)){
+  const [bg,art]=map.leafField.images();
+  Object.assign(bg,{naturalWidth:1817,naturalHeight:866});art.naturalWidth=1800;
+  for(const x of [0,1610,map.width-1280])for(const lift of [0,1,100,128,146,720,-map.cameraTop]){
+   crop=null;
+   assert.ok(map.leafField.draw(g,x,1280,1,{},lift));
+   check(bg,Math.min(720,588+lift));
+  }
+ }
+ for(const storyId of ['wind','mushroom','crystal']){
+  const map={storyId,width:routes.sizes[storyId][0],platforms:[],leafField:{}};
+  high.install(map);
+  for(const x of [0,map.width-1280]){
+   context.StoryCamera={lift:()=>-map.cameraTop};
+   crop=null;
+   map.highlands.upper(g,x,1280,0);
+   check(new context.Image(),720);
+  }
+ }
+});

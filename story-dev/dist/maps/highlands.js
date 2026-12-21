@@ -231,12 +231,21 @@ const Highlands=(()=>{
    const dy=StoryCamera.lift();
    if(dy>0){
     const bg=id==='flowers'?map.groveArt.images()[3]:image(sky);
-    const w=round(1830+(width-1280)*.245),h=rise===360?780:max(900,w*.5);
-    const daylight=!wooded&&weather==='day';
-    const left=round((w-span)*view/(width-span)),sx=bg.naturalWidth/w*(daylight?.6:1);
-    const sy=bg.naturalHeight/h*(daylight?.36:1);
-    const scroll=round((rise-dy)*(h-720)/rise),visible=min(720,dy);
-    g.drawImage(bg,left*sx+(daylight?bg.naturalWidth*.2:0),scroll*sy,span*sx,visible*sy,0,-dy,span,visible);
+    const visible=Math.min(720,dy);
+    if(wooded&&bg.naturalWidth>=span&&bg.naturalHeight>=720){
+     // Keep the canopy at native resolution, just like the forest floor.
+     const u=min(1,max(0,view/max(1,width-span)));
+     const v=min(1,max(0,(rise-dy)/max(1,rise)));
+     const sx=round((bg.naturalWidth-span)*u),sy=round((bg.naturalHeight-720)*v);
+     g.drawImage(bg,sx,sy,span,visible,0,-dy,span,visible);
+    }else{
+     const w=round(1830+(width-1280)*.245),h=rise===360?780:max(900,w*.5);
+     const daylight=!wooded&&weather==='day';
+     const left=round((w-span)*view/(width-span)),sx=bg.naturalWidth/w*(daylight?.6:1);
+     const sy=bg.naturalHeight/h*(daylight?.36:1);
+     const scroll=round((rise-dy)*(h-720)/rise);
+     g.drawImage(bg,left*sx+(daylight?bg.naturalWidth*.2:0),scroll*sy,span*sx,visible*sy,0,-dy,span,visible);
+    }
    }
    if(dy>930)return;
    if(wooded){

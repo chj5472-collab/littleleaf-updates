@@ -54,7 +54,7 @@ const AscentFields=(()=>{
  }
  const tops=[96,327,567,811],depths=[135,155,156,165];
  function surface(g,k,art,x,y,w,ground=false){
-  const height=ground?159:Math.min(94,Math.round(42+w*.053));
+  const height=ground?Math.min(154,depths[k]):Math.min(94,Math.round(42+w*.053));
   // Preserve both end caps, varying the middle crop for shorter shelves.
   const srcW=Math.min(1488,Math.round(w*1.95)),end=ground?0:55;
   const cap=round(w*end/srcW),sy=tops[k],h=depths[k];
@@ -89,9 +89,16 @@ const AscentFields=(()=>{
    const [bg,art]=images(k);
    if(!bg.naturalWidth||!art.naturalWidth)return false;
    const t=quiet.matches?0:time;
-   g.save();g.imageSmoothingEnabled=true;
-   const bw=map.width-660,bh=map.height-320;
-   g.drawImage(bg,-round(view*(bw-span)/(map.width-span)),-round(((-map.cameraTop)-dy)*(bh-720)/(-map.cameraTop)),bw,bh);
+   // One source pixel per world-canvas pixel. Scroll the spare sky and
+   // valley independently of the collision layer, including at both limits.
+   const bw=bg.naturalWidth,bh=bg.naturalHeight;
+   const u=Math.max(0,Math.min(1,view/Math.max(1,map.width-span)));
+   const v=1-Math.max(0,Math.min(1,dy/Math.max(1,-map.cameraTop)));
+   const h=Math.min(720,592+dy);
+   g.save();g.imageSmoothingEnabled=false;
+   const sx=round((bw-span)*u),sy=round((bh-720)*v)+720-h;
+   g.drawImage(bg,sx,sy,span,h,0,0,span,h);
+   g.imageSmoothingEnabled=true;
    g.fillStyle=['#0c526721','#491e3c27','#020e2014','#1a0b322f'][k];g.fillRect(0,0,span,720);
    ambience(g,k,t,view,dy,span);
    g.translate(-view,dy);
