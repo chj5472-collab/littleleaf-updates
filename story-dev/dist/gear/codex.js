@@ -5,6 +5,27 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
  // Store bare names. Only actual sets receive the suffix, never equipment categories.
  const setNames=['풍요의 첫걸음','숲길 여행자','태초의 새싹'];
  const setTitle=name=>name.trim().replace(/(?:\s+세트)+$/u,'')+' 세트';
+ const jobs={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'};
+ const parts={hat:'모자',shirt:'상의',pants:'하의',gloves:'장갑',boots:'신발',cape:'망토',weapon:'무기'};
+ // These entries are display-only. Keep them outside the adventurer bonus IDs.
+ function laterGroups(job){
+  const armor=window.LeafSharedArmor,first=window.LeafFirstJob;
+  if(!armor||!first)return [];
+  const groups=new Map();
+  const pool=[...armor.items,...armor.exclusive,...window.LeafFirstWeapons.list(job)];
+  for(const item of pool){
+   if(item.job&&item.job!==job)continue;
+   const plan=first.plan(item);
+   if(!item.set&&plan.rarity!=='common')continue;
+   const key=item.set||'ordinary';
+   if(!groups.has(key))groups.set(key,{
+    title:item.set?setTitle(item.group):'일반 장비',
+    level:item.set?plan.level:0,job:item.job,rows:[]
+   });
+   groups.get(key).rows.push({item,plan});
+  }
+  return [...groups.values()].sort((a,b)=>a.level-b.level);
+ }
  const steps=[];
  for(let n=1;n<=ids.length;n++){
   if(milestone(n)>milestone(n-1))steps.push(n);
@@ -12,11 +33,11 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
  function progress(n){
   const panel=el('div','lc-progress'),summary=el('div','lc-summary');
   const count=el('div','lc-count');
-  count.append(el('span','','장비 도감'),el('strong','',n+' / '+ids.length+'종'));
+  count.append(el('span','','모험가 장비'),el('strong','',n+' / '+ids.length+'종'));
   summary.append(glyph(23),count,el('strong','lc-attack','도감 공격력 +'+milestone(n)+'%'));
   const track=el('div','lc-track'),next=steps.find(target=>target>n);
   const hint=next?(next-n)+'종 더 모으면 공격력 +'+milestone(next)+'%':
-   n===ids.length?'모든 장비 등록 완료':'최대 보너스 달성';
+   n===ids.length?'모험가 장비 등록 완료':'최대 보너스 달성';
   track.append(el('strong','lc-next',hint));
   const bar=el('div','lc-bar'),fill=el('div','lc-fill');
   bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','장비 등록 수');
@@ -40,16 +61,42 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
   const box=el('div','lc-codex'),layout=el('div','ll-catalog');
   const left=el('section','lc-shelf'),filters=el('div','lc-filters'),grid=el('div','ll-grid ll-book');
   const side=el('section','ll-item');
+  grid.tabIndex=0;grid.setAttribute('role','region');grid.setAttribute('aria-label','레벨별 장비 목록');
   const live=()=>current()&&root.contains(box);
   const active=()=>live()&&view.catalogMode==='known';
-  const registered=i=>book.has(ids[i]);
+  const groups=laterGroups(player.job);
+  const entries=groups.flatMap(group=>group.rows.map(row=>({...row,group})));
+  const collection=new Set(player.gear?.collection||[]);
+  const total=ids.length+entries.length;
+  const registered=i=>i<ids.length?book.has(ids[i]):collection.has(entries[i-ids.length].item.id);
+  const found=book.size+entries.filter(({item})=>collection.has(item.id)).length;
+  const first=window.LeafFirstJob;
+  function designData({item,plan,group}){
+   return {title:item.name,icon:()=>first.icon(item),
+    tag:'Lv.'+plan.level+' · '+plan.rarityName+' · '+(item.label||parts[item.slot]),
+    detail:plan.statText,
+    facts:[...(item.job?[['착용 직업',jobs[item.job]]]:[]),
+     ...(item.set?[['세트',group.title]]:[]),
+     ...plan.setEffects.map(e=>[e.count+'세트',e.text])]};
+  }
+  function designDetail(i){
+   const entry=entries[i-ids.length],data=designData(entry);
+   const line=el('div','ll-line'),scene=el('div','lc-design-portrait');
+   line.append(el('strong','',data.title),el('span','',data.tag));
+   scene.append(data.icon(),el('small','lc-design-label',registered(i)?'등록':'미등록'));
+   const stats=el('div','ll-compare');
+   stats.append(el('div','lc-base',data.detail),info.facts(data));
+   side.replaceChildren(line,scene,stats);
+   side.scrollTop=0;
+  }
   const categories=[
-   ['전체',ids.length,()=>true],
-   ['미등록',ids.length-book.size,i=>!registered(i)],
-   ['등록',book.size,registered]
+   ['전체',total,()=>true],
+   ['미등록',total-found,i=>!registered(i)],
+   ['등록',found,registered]
   ];
   if(!categories[view.filter][1])view.filter=0;
   function detail(i){
+   if(i>=ids.length)return designDetail(i);
    const data=info.gear(player,slot,i,undefined,false,true),owned=bag.filter(row=>row.i===i);
    const id=ids[i];
    const waiting=!registered(i)&&player.gear?.version===1&&Array.isArray(player.gear.inventory)&&
@@ -85,9 +132,24 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
    info.hide();
    const normalize=value=>value.toLocaleLowerCase('ko').replace(/\s+/g,'');
    const query=normalize(view.query||'');
-   const visible=i=>i>=0&&categories[view.filter][2](i)&&(!query||
-    normalize(items[i].name).includes(query)||normalize(setTitle(setNames[Math.floor(i/slots.length)])).includes(query));
-   if(!visible(view.index))view.index=ids.findIndex((_,i)=>visible(i));
+   const visible=i=>{
+    if(!Number.isInteger(i)||i<0||i>=total||!categories[view.filter][2](i))return false;
+    if(!query)return true;
+    if(i<ids.length)return normalize(items[i].name).includes(query)||
+     normalize(setTitle(setNames[Math.floor(i/slots.length)])).includes(query);
+    const {item,plan,group}=entries[i-ids.length];
+    return [item.name,group.title,item.label||parts[item.slot],jobs[item.job]||'','Lv.'+plan.level].some(t=>normalize(t).includes(query));
+   };
+   if(!visible(view.index)){
+    view.index=-1;
+    for(let i=0;i<total;i++)if(visible(i)){view.index=i;break}
+   }
+   function choose(i,cell){
+    info.hide();
+    pressed(grid.querySelector('[aria-pressed="true"].ll-cell'),false);
+    view.index=i;pressed(cell,true);detail(i);
+    if(window.innerWidth<=690)side.scrollIntoView?.({block:'nearest'});
+   }
    grid.replaceChildren();
    const width=slots.length;
    for(let start=0;start<ids.length;start+=width){
@@ -107,12 +169,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
     for(let j=0;j<group.length;j++){
      const i=start+j;
      if(!visible(i))continue;
-     const cell=btn('',()=>{
-      info.hide();
-      pressed(grid.querySelector('[aria-pressed="true"].ll-cell'),false);
-      view.index=i;pressed(cell,true);detail(i);
-      if(window.innerWidth<=690)side.scrollIntoView?.({block:'nearest'});
-     },'ll-cell');
+     const cell=btn('',()=>choose(i,cell),'ll-cell');
      pressed(cell,i===view.index);
      const best=window.LeafEquipment.bestGrade(player.gear,ids[i]);
      if(best){
@@ -127,6 +184,32 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
      info.attach(cell,()=>active()&&grid.contains(cell),()=>({...info.gear(player,slot,i,undefined,false,true),help:'도감 · 기본 품목 기준'}));
     }
    }
+   let offset=ids.length;
+   for(const group of groups){
+    const start=offset;
+    offset+=group.rows.length;
+    if(!group.rows.some((_,j)=>visible(start+j)))continue;
+    const count=group.rows.filter((_,j)=>registered(start+j)).length;
+    const label=el('div','ll-book-group lc-adventurer-set');
+    const title=(group.level?'Lv.'+group.level+' ':'')+group.title;
+    label.append(el('strong','',title+' ('+count+'/'+group.rows.length+')'));
+    if(group.job)label.append(el('span','',jobs[group.job]));
+    grid.append(label);
+    group.rows.forEach(({item,plan},j)=>{
+     const i=start+j;
+     if(!visible(i))return;
+     const cell=btn('',()=>choose(i,cell),'ll-cell');
+     cell.dataset.catalogId=item.id;
+     pressed(cell,i===view.index);
+     cell.setAttribute('aria-label',item.name+' · Lv.'+plan.level+' · '+(registered(i)?'등록':'미등록'));
+     if(!registered(i))cell.classList.add('ll-locked');
+     const art=first.icon(item);
+     art.classList.add('ll-icon');
+     cell.append(art,el('small','',group.level?parts[item.slot]:'Lv.'+plan.level));
+     grid.append(cell);
+     info.attach(cell,()=>active()&&grid.contains(cell),()=>designData(entries[i-ids.length]));
+    });
+   }
    if(view.index<0){
     grid.append(el('p','lc-empty','일치하는 장비가 없어요.'));
     side.replaceChildren(el('p','lc-empty','세트명이나 장비 이름을 확인해 주세요.'));
@@ -138,7 +221,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
     if(!active()||!n||view.filter===index)return;
     view.filter=index;
     for(const b of filters.children)pressed(b,b===filter);
-    list();
+    list();grid.scrollTop=0;
    },'ll-button lc-filter');
    pressed(filter,index===view.filter);filter.disabled=!n;filters.append(filter);
   });

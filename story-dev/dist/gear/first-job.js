@@ -344,8 +344,15 @@ window.LeafFirstJob=(()=>{
   }
   g.save();g.imageSmoothingEnabled=false;g.drawImage(cloth.get(it),x,y,w,h);g.restore();
  }
- const atlas=enabled&&typeof Image==='function'?new Image():null;
- if(atlas)atlas.src='gear/first-job-weapons.png';
+ // The codex may inspect weapons while combat equipment is disabled.
+ let atlas,weaponReady;
+ function weaponIcons(){
+  if(!weaponReady){
+   atlas=new Image();atlas.src='gear/first-job-weapons.png';
+   weaponReady=atlas.decode().catch(error=>{weaponReady=null;throw error});
+  }
+  return weaponReady;
+ }
  function draw(g,item,x,y,w){
   if(item.chapter)return stampTrophy(g,item,x,y,w,w);
   if(item.kit){
@@ -355,7 +362,7 @@ window.LeafFirstJob=(()=>{
  function icon(item){
   const c=document.createElement('canvas');c.width=c.height=96;c.className='ljb-armor-art';
   if(item.chapter){draw(c.getContext('2d'),item,0,0,96);return c}
-  Promise.resolve(item.kit?atlas.decode():item.job?armor.prepare(item.job):armor.ready)
+  Promise.resolve(item.kit?weaponIcons():item.job?armor.prepare(item.job):armor.ready)
    .then(()=>draw(c.getContext('2d'),item,0,0,96)).catch(()=>{c.title=item.name});
   return c;
  }

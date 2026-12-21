@@ -234,3 +234,12 @@
 
 #inventoryDetails .lc-best-grade{display:inline-block;white-space:nowrap;font-size:12px;line-height:1.5;background:#15382e;border-radius:5px;padding:1px 7px}
 #inventoryDetails .lc-set-limit{white-space:nowrap;font-size:11px;color:#664622}
+
+#inventoryDetails .lc-codex .ll-grid.ll-book{
+ grid-auto-rows:max-content;overflow-x:hidden;scrollbar-gutter:stable
+}
+#inventoryDetails .ll-book .ll-cell canvas.ll-icon{
+ background:none;image-rendering:pixelated;max-width:100%;object-fit:contain
+}
+#inventoryDetails .lc-codex .lc-count{font-size:15px;gap:7px;flex-wrap:wrap;display:flex}
+#inventoryDetails .lc-codex .ll-book:focus-visible{outline:2px solid #245941}
