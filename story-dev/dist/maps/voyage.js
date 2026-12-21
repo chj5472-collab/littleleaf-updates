@@ -22,45 +22,68 @@ window.LeafVoyage=(()=>{
    await img.decode();signal.throwIfAborted();return img;
   }
   const [map,shore]=await Promise.all([picture('world'),picture(job)]);
-  const score=typeof Audio!=='undefined'?new Audio(dir+job+'.ogg'):null;
-  if(score){
-   score.preload='auto';
+  function track(src){
+   if(typeof Audio==='undefined')return null;
+   const a=new Audio(src);
+   a.preload='auto';a.volume=0;
    signal.addEventListener('abort',()=>{
-    score.pause();score.removeAttribute('src');score.load();
+    a.pause();a.removeAttribute('src');a.load();
    },{once:true});
+   return a;
   }
-  return {route,map,shore,score};
+  return {route,map,shore,intro:track('assets/music/windhaven-spring.ogg'),score:track(dir+job+'.ogg')};
  }
- // A media element streams just this route. Let the normal field theme continue if
- // playback is unavailable. Restore the bus on all exits without touching preferences.
- function playScore(score,signal){
-  if(!score||typeof leafSound==='undefined')return;
-  const bus=leafSound.storyBus?.(),volume=leafSound.sceneVolume?.();
-  if(!bus||!volume)return;
+ // Boarding duration depends on the player's position. Start the route clock only
+ // when the chart opens. Keep the harbor cue audible until the route actually plays.
+ function soundtrack({intro,score},signal){
+  const bus=typeof leafSound!=='undefined'&&leafSound.storyBus?.();
+  if(!intro||!score||!bus||signal.aborted)return ()=>{};
   const gain=bus.music.gain,level=gain.value;
-  let ducked=false,enabled=true;
-  function fadeMusic(target){
+  let ducked=false,crossing=false,blend=0,previous=0;
+  const playing=new Set(),failed=new Set();
+  function duck(on){
+   if(ducked===on)return;
+   ducked=on;
    const now=bus.ac.currentTime;
-   gain.cancelScheduledValues(now);gain.setTargetAtTime(target,now,.085);
+   gain.cancelScheduledValues(now);gain.setTargetAtTime(on?0:level,now,.075);
   }
-  function release(){
-   enabled=false;
-   if(ducked)fadeMusic(level);
-   ducked=false;
+  function mix(){
+   const volume=Math.max(0,Math.min(1,leafSound.sceneVolume?.()||0));
+   const a=playing.has(intro),b=playing.has(score);
+   const angle=(a?(b?blend:0):1)*Math.PI/2;
+   intro.volume=a?volume*Math.cos(angle):0;
+   score.volume=b?volume*Math.sin(angle):0;
+   duck((a||b)&&volume>0);
   }
-  function resume(){
-   if(document.hidden||signal.aborted||!enabled)return;
-   score.play().catch(()=>{if(!document.hidden)release()});
+  function start(a){
+   if(signal.aborted||document.hidden||failed.has(a))return;
+   a.play().catch(()=>{if(!signal.aborted&&!document.hidden){failed.add(a);playing.delete(a);mix()}});
   }
-  score.volume=Math.min(1,volume);
-  score.addEventListener('playing',()=>{
-   if(!enabled||signal.aborted||ducked)return;
-   ducked=true;fadeMusic(0);
+  for(const a of [intro,score]){
+   a.addEventListener('playing',()=>{playing.add(a);mix()},{signal});
+   for(const name of ['waiting','pause','error','ended'])a.addEventListener(name,()=>{
+    playing.delete(a);mix();
+   },{signal});
+  }
+  signal.addEventListener('abort',()=>duck(false),{once:true});
+  document.addEventListener('visibilitychange',()=>{
+   if(document.hidden){intro.pause();score.pause();return}
+   if(blend<1)start(intro);
+   if(crossing)start(score);
   },{signal});
-  for(const type of ['error','ended'])score.addEventListener(type,release,{signal});
-  document.addEventListener('visibilitychange',()=>document.hidden?score.pause():resume(),{signal});
-  signal.addEventListener('abort',release,{once:true});
-  resume();
+  start(intro);
+  return t=>{
+   if(signal.aborted||document.hidden)return;
+   if(!crossing){crossing=true;start(score)}
+   if(playing.has(score)&&score.readyState>=2){
+    if(Math.abs(score.currentTime-t)>.25)score.currentTime=t;
+    if(blend<1){
+     blend=Math.min(1,blend+Math.min(.1,t-previous));
+     if(blend===1)intro.pause();
+    }
+   }
+   previous=t;mix();
+  };
  }
  function create(g,assets,ship,pier,drawActor,quiet,signal){
   const R=assets.route,job=R.job,N=routes.indexOf(R),W=1280,H=720,mapTime=R.len,landTime=7.5;
@@ -477,15 +500,14 @@ window.LeafVoyage=(()=>{
   const sounds=[[.42,'surf'],[mapTime*.52,'surf'],[mapTime-.32,'surf'],[mapTime+1.67,'bell'],
    [mapTime+2.39,'winch'],[mapTime+3.29,'land']];
   for(let i=0;i<9;i++)sounds.push([mapTime+3.65+i*.30,'step',i%2?1:-1]);
+  const music=soundtrack(assets,signal);
   let lastFrame=-1,nextSound=0;
   return function play(t){
-   if(lastFrame<0)playScore(assets.score,signal);
+   music(t);
    if(t>=mapTime+landTime)return true;
    const frame=floor(t*24);
    if(frame===lastFrame)return false;
    lastFrame=frame;
-   if(assets.score&&!assets.score.paused&&assets.score.readyState>=2&&Math.abs(assets.score.currentTime-t)>.24)
-    assets.score.currentTime=t;
    while(nextSound<sounds.length&&sounds[nextSound][0]<=t){
     const [,kind,side=1]=sounds[nextSound++];
     leafSound.play('fieldMovement',{kind,side,level:.88,floor:'wood'});
