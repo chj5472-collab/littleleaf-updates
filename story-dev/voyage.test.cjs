@@ -60,19 +60,56 @@ function harbor(job,sex='female'){
  };
 }
 
+// Record the two media streams and the field music gain on the cutscene clock.
+function listen(c,volume=.3){
+ const events=new EventTarget(),tracks=[],changes=[];
+ const ac={get currentTime(){return c.performance.now()/1000}};
+ const gain={value:.8,cancelAndHoldAtTime(){},
+  setTargetAtTime(value,at){changes.push({value,at})},
+  linearRampToValueAtTime(value,end){changes.push({value,at:ac.currentTime,end})}};
+ c.leafSound.storyBus=()=>({ac,music:{gain}});
+ c.leafSound.sceneVolume=()=>volume;
+ c.Audio=class extends EventTarget{
+  constructor(src){super();this.src=src;tracks.push(this)}
+  paused=true;currentTime=0;readyState=4;
+  async play(){this.paused=false;this.dispatchEvent(new Event('playing'))}
+  pause(){this.paused=true;this.dispatchEvent(new Event('pause'))}
+  removeAttribute(){this.src=''}
+  load(){}
+ };
+ c.document.addEventListener=events.addEventListener.bind(events);
+ function hide(hidden){
+  c.document.hidden=hidden;events.dispatchEvent(new Event('visibilitychange'));
+ }
+ return {changes,tracks,ac,hide};
+}
+
 for(const [job,sex,seconds] of [['warrior','male',15],['mage','female',17.5],['archer','female',20],['fighter','male',15]]){
  test(job+' boards, sails and walks ashore in the same equipped frames',async()=>{
   const h=harbor(job,sex),{c,p,selection,frames,tick}=h;
+  const {tracks,changes,ac}=listen(c);
   await h.board();
   assert.deepEqual(h.requests.filter(x=>x.includes('/voyage/')).sort(),
    [job,'world'].map(name=>'assets/story/voyage/'+name+'.webp').sort());
   tick(120);
   assert(frames.length&&frames.every(([label])=>label.includes('출항')));
-  tick(seconds*10-4);
+  assert.deepEqual(tracks.map(s=>s.src),['assets/music/windhaven-spring.ogg','assets/story/voyage/'+job+'.ogg']);
+  const [intro,score]=tracks;
+  assert(!intro.paused&&intro.volume===.3&&score.paused);
+  tick(7);assert(intro.volume>0&&score.volume>0);
+  tick(seconds*10-18);
+  assert(intro.paused&&score.volume===.3&&!score.paused);
+  assert.deepEqual(changes.map(m=>m.value),[0]);
+  tick(7);
+  const fade=changes.at(-1);
+  assert.equal(fade.value,.8);
+  assert(fade.at<ac.currentTime&&fade.end>ac.currentTime);
+  assert(fade.end-fade.at>.74&&fade.end-fade.at<=.851);
   assert(c.Story.paused);assert.equal(p.map,c.Story.ids.leafHarbor);
   const landing=new Set(frames.filter(([label])=>label.includes('하선')).map(([,frame])=>frame));
   assert.equal(landing.size,12);
   tick(12);h.closed();
+  assert(tracks.every(a=>a.paused&&!a.src));assert.equal(changes.at(-1).value,.8);
   assert.deepEqual(h.transfers,['landing_'+job]);
   const dock=c.MAPS[p.map],edge=dock.fieldLinks.find(e=>e.to==='leafHarbor');
   assert.equal(dock.landingJob,job);assert.equal(p.dir,-1);assert.equal(p.y,574);
@@ -99,4 +136,23 @@ test('changing slot or losing the registered route cancels the old crossing',asy
   const h=harbor('archer');await h.board();h.tick(146);change(h);h.tick(1);h.closed();
   assert.deepEqual(h.transfers,[]);
  }
+});
+
+test('buffering, hiding and Escape release the music bus without replaying the intro',async()=>{
+ const h=harbor('archer'),{changes,tracks,hide}=listen(h.c);
+ await h.board();h.tick(145);
+ const [intro,score]=tracks;
+ score.currentTime=2.8;h.tick(1);assert.equal(score.currentTime,2.8);
+ score.dispatchEvent(new Event('waiting'));assert.equal(changes.at(-1).value,.8);
+ score.dispatchEvent(new Event('playing'));assert.equal(changes.at(-1).value,0);
+ hide(true);assert(score.paused);assert.equal(changes.at(-1).value,.8);
+ hide(false);assert(!score.paused&&intro.paused);assert.equal(changes.at(-1).value,0);
+ h.skip();h.closed();assert.equal(changes.at(-1).value,.8);
+ hide(false);assert(score.paused&&intro.paused);
+});
+test('muted music remains muted across the crossing',async()=>{
+ const h=harbor('fighter'),{changes,tracks}=listen(h.c,0);
+ await h.board();h.tick(180);
+ assert(tracks.every(a=>a.volume===0));assert.deepEqual(changes,[]);
+ h.skip();h.closed();
 });

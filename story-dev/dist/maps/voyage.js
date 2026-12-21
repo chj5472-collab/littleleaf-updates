@@ -35,17 +35,19 @@ window.LeafVoyage=(()=>{
  }
  // Boarding duration depends on the player's position. Start the route clock only
  // when the chart opens. Keep the harbor cue audible until the route actually plays.
- function soundtrack({intro,score},signal){
+ function soundtrack({intro,score},signal,duration){
   const bus=typeof leafSound!=='undefined'&&leafSound.storyBus?.();
   if(!intro||!score||!bus||signal.aborted)return ()=>{};
   const gain=bus.music.gain,level=gain.value;
-  let ducked=false,crossing=false,blend=0,previous=0;
+  let field='normal',crossing=false,blend=0,previous=0;
   const playing=new Set(),failed=new Set();
-  function duck(on){
-   if(ducked===on)return;
-   ducked=on;
+  function fieldMix(mode,remaining){
+   if(field===mode)return;
+   field=mode;
    const now=bus.ac.currentTime;
-   gain.cancelScheduledValues(now);gain.setTargetAtTime(on?0:level,now,.075);
+   gain.cancelAndHoldAtTime(now);
+   if(mode==='landing')gain.linearRampToValueAtTime(level,now+Math.max(.02,remaining));
+   else gain.setTargetAtTime(mode==='quiet'?0:level,now,.075);
   }
   function mix(){
    const volume=Math.max(0,Math.min(1,leafSound.sceneVolume?.()||0));
@@ -53,7 +55,12 @@ window.LeafVoyage=(()=>{
    const angle=(a?(b?blend:0):1)*Math.PI/2;
    intro.volume=a?volume*Math.cos(angle):0;
    score.volume=b?volume*Math.sin(angle):0;
-   duck((a||b)&&volume>0);
+   // All four recordings fade over their final 850 ms. Bring the field back
+   // during that fade, even when the character boarded from a different spot.
+   const left=Math.min(duration-previous,(score.duration||duration)-score.currentTime);
+   if(!volume||(!a&&!b))fieldMix('normal');
+   else if(b&&left<=.85)fieldMix('landing',left);
+   else fieldMix('quiet');
   }
   function start(a){
    if(signal.aborted||document.hidden||failed.has(a))return;
@@ -65,7 +72,7 @@ window.LeafVoyage=(()=>{
     playing.delete(a);mix();
    },{signal});
   }
-  signal.addEventListener('abort',()=>duck(false),{once:true});
+  signal.addEventListener('abort',()=>fieldMix('normal'),{once:true});
   document.addEventListener('visibilitychange',()=>{
    if(document.hidden){intro.pause();score.pause();return}
    if(blend<1)start(intro);
@@ -75,12 +82,10 @@ window.LeafVoyage=(()=>{
   return t=>{
    if(signal.aborted||document.hidden)return;
    if(!crossing){crossing=true;start(score)}
-   if(playing.has(score)&&score.readyState>=2){
-    if(Math.abs(score.currentTime-t)>.25)score.currentTime=t;
-    if(blend<1){
-     blend=Math.min(1,blend+Math.min(.1,t-previous));
-     if(blend===1)intro.pause();
-    }
+   // A slow frame must not rewind the music and force the decoder to buffer again.
+   if(blend<1&&playing.has(score)&&score.readyState>=2){
+    blend=Math.min(1,blend+Math.min(.1,t-previous));
+    if(blend===1)intro.pause();
    }
    previous=t;mix();
   };
@@ -500,7 +505,7 @@ window.LeafVoyage=(()=>{
   const sounds=[[.42,'surf'],[mapTime*.52,'surf'],[mapTime-.32,'surf'],[mapTime+1.67,'bell'],
    [mapTime+2.39,'winch'],[mapTime+3.29,'land']];
   for(let i=0;i<9;i++)sounds.push([mapTime+3.65+i*.30,'step',i%2?1:-1]);
-  const music=soundtrack(assets,signal);
+  const music=soundtrack(assets,signal,mapTime+landTime);
   let lastFrame=-1,nextSound=0;
   return function play(t){
    music(t);
