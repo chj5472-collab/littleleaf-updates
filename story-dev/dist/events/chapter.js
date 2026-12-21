@@ -11,6 +11,7 @@ window.LeafChapter=(()=>{
  '별빛 수정숲에서 수정방울 35마리를 처치하고 바람결 마을로 돌아가자.',
  '물안개 계곡에서 이슬꼬리 수달 40마리를 처치하고 오른쪽 모닥불 야영지에서 레온을 만나자.',
  '야영지의 타라에게 다른 마을의 소식을 듣고 레온과 상의한 뒤, 바람결 마을 귀환 주문서를 사용하자.',
+ '바람결 마을 생명의 샘 오른쪽에서 레온을 만나 장비 강화와 등급에 대해 배우자.',
  ];
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
@@ -30,6 +31,7 @@ window.LeafChapter=(()=>{
  const who=id=>id==='player'?'모험가':Windhaven.npc(id)?.npcName||'레온';
  const index=id=>id==='mentor'?Story.ids.ridge:Windhaven.indexOf(id||'crystal');
  function reward(i){
+  if(rows[i]?.id===api.forgeId)return {coins:0,xp:0,items:['steel_hunting_knife']};
   if(i===3||i===7)return {coins:0,xp:0,items:[]};
   if(i===2||i>=4&&rows[i])return {coins:0,xp:Math.round(xpToNextLevel(p.level)*0.3),items:[]};
   return rows[i]?{coins:10,xp:i===0?45-2*(state()?.introKills||0):20,items:[]}:null;
@@ -87,7 +89,7 @@ window.LeafChapter=(()=>{
   }
   if(map==='camp'&&(s.index===6&&current()?.status==='ready'||s.index===7&&current()?.status!=='ready'))s.atCamp=true;
  }
- function changed(action,q){
+ function changed(action,q,event){
   if(!p.story.chapter)return;
   const n=rows.findIndex(r=>r.id===q.id)+1,a=p.story;
   const from=a.actorX??480,replaying=state()?.debugReplay;
@@ -100,6 +102,7 @@ window.LeafChapter=(()=>{
     const r=book[q.id]=reward(n-1);
     p.coins=(p.coins||0)+r.coins;
     if(r.xp)gainXP(r.xp);
+    if(q.id===api.forgeId)r.itemLabel=event?.pending?'강철 사냥칼 · 가방이 가득 차 수령 대기 중':'강철 사냥칼 × 1';
     if(n!==1&&n!==4&&n!==8)StoryRewards.show(q,r);
    }
   }
@@ -172,6 +175,7 @@ window.LeafChapter=(()=>{
  const awaitingScroll=()=>number()===8&&current()?.status==='active'&&next(current())?.kind==='scroll';
  function focus(){
   if(awaitingScroll())return [];
+  if(current()?.id===api.forgeId&&place()==='windhaven')return [marker(),GROUND,'talk','레온과 대화'];
   if(number()===8&&place()==='camp'&&current()?.targetNpcId==='camp')return [MAPS[p.map].campMerchant.counterX,GROUND,'talk','타라와 대화'];
   if(number()===8&&place()==='camp'&&current()?.targetNpcId==='leon')return [marker(),GROUND,'talk','레온과 대화'];
   const edge=route();
@@ -186,7 +190,7 @@ window.LeafChapter=(()=>{
   if(completed()&&!on())return state().route?'':place()==='wind'?'오른쪽 포탈로 바람결 마을 이동':'';
   if(!on())return '';
   if(awaitingScroll())return place()==='windhaven'?'마을 밖에서 바람결 마을 귀환 주문서 사용':'인벤토리 소비 탭에서 바람결 마을 귀환 주문서 사용';
-  if(number()===8)return focus()[3]||current().title;
+  if(number()===8||current()?.id===api.forgeId)return focus()[3]||current().title;
   if(number()>=5&&current().status==='active'&&place()===targetMap()){
    const o=next(current());return o.label+' · '+o.count+' / '+o.total;
   }
@@ -281,6 +285,39 @@ window.LeafChapter=(()=>{
    '그건 네가 가 본 마을 중 지금 돌아갈 수 있는 가장 가까운 곳으로 보내 주지. 떠나기 전에 목적지를 확인하렴.',
    '이번엔 내가 준 바람결 마을 귀환 주문서를 써 보렴. 난 먼저 가서 샘 옆에서 기다리마.']};
  }
+ function bladeCard(q){
+  return {...q,npc:'레온',npcId:'leon',alwaysShow:true,total:0,fieldLines:[
+   '앞길이 막힐 땐 장비를 강화해 보렴. 레벨을 올려 스탯을 높이거나 스킬 레벨을 올리는 방법도 있지.',
+   '오늘은 장비 강화부터 알려 주마. 자, 이 강철 사냥칼은 네 거다.',
+   {lesson:'base',line:'칼날을 한번 살펴보렴. 파란 글씨로 적힌 공격력 +8이 보이니? 이 칼이 처음부터 지닌 힘이란다.'},
+   {lesson:'base',line:'@그런데 칼 이름은 흰색이네요. 이건 일반 장비 아닌가요?'},
+   {lesson:'lines',line:'눈썰미가 좋구나. 지금 등급은 추가 옵션이 몇 줄이냐에 달렸지. 이 칼은 보행 속도 한 줄이라 일반이야.'},
+   {lesson:'lines',line:'두 줄이면 희귀, 세 줄이면 영웅이지. 맨 위의 고유 옵션은 세지 않는단다.'},
+   {lesson:'base',line:'고유 옵션의 색은 어디까지 자랄 수 있는지를 알려 줘. 이 칼은 파란색이니, 희귀까지 자랄 소질을 타고났지.'},
+   {lesson:'forge',line:'@그럼 한 번 강화하면 이름도 파란색으로 바뀌나요?'},
+   {lesson:'forge',line:'그건 아니란다. 한 번 강화하면 공격력은 8에서 9로 오르지만, 추가 옵션은 여전히 한 줄이거든.'},
+   {lesson:'forge',line:'이 마을 대장장이 보든은 무기와 장갑, 신발을 +3까지 강화해 준단다. 첫 강화는 꼭 성공하지.'},
+   '그다음부터는 실패할 수도 있어. 그래도 코인만 들 뿐, 장비가 사라지거나 강화 단계가 떨어지진 않아.',
+   '다음에 칼을 주우면 이름 아래도 한번 보렴. 평범해 보이는 칼에 어떤 힘이 숨어 있을지 모르니까.'
+  ]};
+ }
+ function bladeTalk(id){
+  if(id&&id!=='leon'||place()!=='windhaven'||marker()==null||Math.abs(p.x-marker())>134||Math.abs(p.y-GROUND)>20)return false;
+  const slot=activeCharacterSlot,hero=p,a=p.story,map=p.map;
+  // A single interaction at the spring hands the scroll report over to the lesson.
+  if(number()===8&&!api.report(slot,current().id,'leon'))return false;
+  const q=current();
+  if(q?.id!==api.forgeId)return false;
+  if(p.x!==marker())p.dir=Math.sign(marker()-p.x);
+  StoryDialogue.open(bladeCard(q),'field',()=>{
+   if(p!==hero||activeCharacterSlot!==slot||p.story!==a||p.map!==map||current()?.id!==q.id||
+      current().status!==q.status||marker()==null||Math.abs(p.x-marker())>134||Math.abs(p.y-GROUND)>20)return;
+   if(q.status==='available'&&!api.accept(slot,q.id,'leon'))return;
+   if(current()?.status==='active'&&!record('talk','leon'))return;
+   if(!api.report(slot,q.id,'leon'))msg('장비 기록을 확인한 뒤 레온에게 다시 말을 걸어 주세요.');
+  });
+  return true;
+ }
  function campTalk(id){
   const q=current(),slot=activeCharacterSlot,a=p.story,map=p.map;
   const tara=place()==='camp'&&Story.shopAt()?.target==='camp';
@@ -325,6 +362,7 @@ window.LeafChapter=(()=>{
   const q=current(),n=number();
   if(!on()||!q)return false;
   const card=n===1?{...q,npc:'모험가',npcId:'player',dialogueKey:'rage',fieldLines:[lines[0]]}:
+   q.id===api.forgeId?bladeCard(q):
    n===8?{...q,...campCard(q)}:
    n===2?{...q,npc:'레온',npcId:'leon',dialogueKey:'rescue',fieldLines:[lines[1]]}:
    {...q,npc:'레온',npcId:'leon',fieldLines:n>=4?trainingLines(q):patrolLines(q)};
@@ -334,6 +372,7 @@ window.LeafChapter=(()=>{
  function talk(id){
   if(!on()||StoryTrial.active()||p.story.actorCue||p.story.crystalX!=null)return false;
   const q=current(),n=number(),a=p.story,slot=activeCharacterSlot,map=p.map;
+  if(q.id===api.forgeId||(n===8&&q.status==='ready'))return bladeTalk(id);
   if(n===8)return campTalk(id);
   if(n>=4)return trainingTalk(id);
   if(n===1)return false;

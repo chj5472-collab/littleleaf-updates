@@ -12,9 +12,15 @@ const StoryDialogue=(()=>{
   <div class="ld-history"><button type="button" aria-label="이전 대사" title="이전 대사 (Backspace)">‹ 이전</button></div>
   <button type="button" class="ld-next"><kbd>Space</kbd><span>다음</span><i></i></button>
   <div class="ld-choices" hidden><button type="button">수락</button><button type="button">나중에</button></div>
- </section><aside class="ld-brief" hidden><strong></strong><span></span></aside>`;
+ </section><aside class="ld-blade" hidden>
+  <i aria-hidden="true"></i><strong>강철 사냥칼</strong><small>Lv.5 · 일반</small>
+  <div class="ld-base">고유 옵션　공격력 +8</div>
+  <div class="ld-extra">추가 옵션　보행 속도 +1%</div>
+  <div class="ld-forge">+1 강화 예시　공격력 8 → 9</div>
+ </aside><aside class="ld-brief" hidden><strong></strong><span></span></aside>`;
  document.body.append(box);
  const find=s=>box.querySelector(s),card=find('.ld-card'),portrait=find('.ld-portrait'),name=find('#ld-name'),line=find('#ld-line'),next=find('.ld-next'),choices=find('.ld-choices');
+ const blade=find('.ld-blade');
  const buttons=[...choices.children];
  const historyBar=find('.ld-history'),prev=historyBar.querySelector('button'),summary=find('.ld-brief');
  const villagers=['베론','루미','로빈','미아','던컨','레온'];
@@ -260,6 +266,8 @@ const StoryDialogue=(()=>{
   historyBar.hidden=job.lines.length<2;
   prev.disabled=!index;
   const entry=job.lines[index],phrase=typeof entry==='string'?entry:entry.line;
+  blade.hidden=!entry.lesson;
+  blade.dataset.focus=entry.lesson||'';
   if(entry.demonstration&&job.mode==='offer')job.q.onDemonstration?.();
   const speaker=entry.speaker??(phrase.startsWith('~')?'엘리나':job.q.npc);
   const hero=phrase.startsWith('@')||speaker==='모험가';

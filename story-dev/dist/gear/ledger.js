@@ -115,6 +115,19 @@ const StoryLedger=(()=>{
   sessions.set(player,value);
   return value;
  }
+ // The lesson uses the same item and rules as an ordinary Lv.5 blade.
+ function grantLeonBlade(player,slot){
+  const live=!player.job&&session(player,slot);
+  if(!live)return false;
+  const receipt='story.leonForgeBlade';
+  if(live.gear.claimed[receipt])return true;
+  const row=live.model.receive('steel_hunting_knife',true);
+  if(!row)return false;
+  Object.assign(row,{baseRoll:8,rollVersion:2,options:[{walkPct:1}]});
+  live.gear.claimed[receipt]=true;
+  E.rememberGrade(live.gear,row);
+  return row;
+ }
  function beginKnife(player,slot){
   const a=player.story;
   if(player.job)return '모험가 상태에서 착용해 주세요.';
@@ -329,5 +342,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({session,prepareSale,fieldGear,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,beginKnife,beginComparison,resume,wear});
+ return Object.freeze({session,prepareSale,fieldGear,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,grantLeonBlade,beginKnife,beginComparison,resume,wear});
 })();

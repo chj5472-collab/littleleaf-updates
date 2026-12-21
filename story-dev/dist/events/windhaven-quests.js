@@ -11,9 +11,9 @@ window.LeafWindhaven=(()=>{
   itemId:kind==='collect'||kind==='deliver'?key:null});
  const talk=(a,name)=>goal(a.mapId,'talk',a.npcId,name+' 대화');
  const rows=[];
- function add(level,title,request,groups,report=request){
+ function add(level,title,request,groups,report=request,customId){
   const number=rows.length+1;
-  const id=(number<=3?'windhaven:':'windhaven:training-')+String(number).padStart(2,'0');
+  const id=customId||(number<=3?'windhaven:':'windhaven:training-')+String(number).padStart(2,'0');
   const objectives=groups.flatMap((group,phase)=>[group].flat().map(o=>({...o,phase})));
   rows.push({id,type:'main',level,title,requires:rows.at(-1)?.id||'ash',
    npcId:request.npcId,giverMapId:request.mapId,requestRegionId:request.mapId,
@@ -28,6 +28,8 @@ window.LeafWindhaven=(()=>{
  add(7,'계곡 너머의 약속',v,[goal('mistVale','kill','dewOtter','이슬꼬리 수달 처치',40)],l);
  add(7,'불길 너머의 사람들',merchant,[talk(merchant,'타라'),talk(l,'레온'),
   goal(town,'scroll','return_windhaven','바람결 마을 귀환 주문서 사용')],v);
+ const forgeId='windhaven:blade-lesson';
+ add(7,'칼날에 담긴 가능성',v,[talk(v,'레온')],v,forgeId);
  const balanced=()=>true,contract=q=>q;
  const copy=o=>JSON.parse(JSON.stringify(o));
  const owner=()=>typeof p!=='undefined'&&p?.story&&typeof activeCharacterSlot==='number'&&
@@ -119,6 +121,11 @@ window.LeafWindhaven=(()=>{
    }
    if(id==='windhaven:03'&&(Math.abs(p.x-(p.story.actorX??480))>134||Math.abs(p.y-GROUND)>20))return false;
    if(cur.status!=='ready'||map!==q.reportMapId||e.npcId!==q.reportNpcId)return false;
+   if(id===forgeId&&!p.story.history?.[id]){
+    const blade=StoryLedger.grantLeonBlade(p,slot);
+    if(!blade)return false;
+    e.pending=!!blade.pending;
+   }
    s.history.push(id);s.index++;s.active=null;skipRetired(s);
   }else return false;
   const j=p.story.journal??={version:1,entries:{},pins:[],muted:[]};
@@ -128,7 +135,7 @@ window.LeafWindhaven=(()=>{
   const s=state(),q=s&&(s.index<3||s.route)&&atCursor(s.index);
   return q?view(q,s):null;
  }
- return Object.freeze({itemName:id=>names[id],readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
+ return Object.freeze({forgeId,itemName:id=>names[id],readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
   accept:(slot,id,npcId)=>change(slot,id,'accept',{npcId}),
   record:(slot,id,event)=>change(slot,id,'record',event),
   report:(slot,id,npcId)=>change(slot,id,'report',{npcId})});

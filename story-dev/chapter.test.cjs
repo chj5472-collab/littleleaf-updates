@@ -836,7 +836,19 @@ test('Leon stays in town until 30/35/40 and arrival at camp, including save relo
  assert(supplies.use(id,0).ok);assert.equal(count(),0);
  assert.equal(p.map,s.ids.windhaven);assert.equal(p.x,2700);
  assert.equal(L.current().status,'ready');reload();assert.equal(s.marker(),3050);
- p.x=s.marker();s.talk();finish();assert.equal(L.current(),null);reload();assert.equal(s.marker(),3050);
+ assert(!c.StoryDialogue.active());assert(!p.gear?.claimed?.['story.leonForgeBlade']);
+ p.x=s.marker();s.talk();
+ const lesson=finish();
+ for(const phrase of ['스탯','스킬 레벨','강화','강철 사냥칼','공격력 +8','고유 옵션','희귀','보든'])assert(lesson.includes(phrase),phrase);
+ assert.equal(L.current(),null);reload();assert.equal(s.marker(),3050);
+ const blade=p.gear.inventory.find(i=>i.itemId==='steel_hunting_knife');
+ assert.equal(blade.enhance,0);assert.equal(blade.baseRoll,8);assert.equal(blade.options.length,1);
+ assert.equal(c.LeafEquipment.intrinsic(blade).rank,2);assert.equal(c.LeafEquipment.gradeOf(blade),1);
+ assert.equal(c.LeafEquipment.levelOf(blade.itemId),5);
+ assert.equal(c.LeafEquipment.bestGrade(p.gear,blade.itemId),1);
+ assert.equal(p.gear.equipped.blade,null);assert.equal(L.log().at(-1).status,'completed');
+ assert.equal(L.log().at(-1).reward.items[0],blade.itemId);
+ p.x=s.marker();s.talk();finish();assert.equal(p.gear.inventory.filter(i=>i.itemId===blade.itemId).length,1);
 });
 
 test('Robin demonstrates the throw at Lv.2, reserving the first SP even across cancellation and reload',()=>{
@@ -889,4 +901,34 @@ test('forest kills refill independently after 14s and never carry timers across 
  kill();L.respawn(12);c.loadMap(s.ids.wind);
  assert.equal(c.mobs.length,cap);kill();L.respawn(2);assert.equal(c.mobs.length,cap-1);
  L.respawn(12);assert.equal(c.mobs.length,cap);
+});
+
+test('old town reunion saves offer the blade lesson; preview, escape, slot changes and a full bag are safe',()=>{
+ const {s,c,L}=world(true),p=c.p,E=c.LeafEquipment,api=c.LeafWindhaven;
+ const old=api.list().slice(0,8).map(row=>row.id);
+ Object.assign(p.story,{chapter:1,place:'windhaven',id:'patrol',status:'done',count:30,
+  journal:{version:1,entries:{},pins:[],muted:[],windhaven:{version:1,pace:2,index:8,route:1,items:{},history:old,active:null}}});
+ p.story.history[old[7]]={xp:0,coins:0,items:[]};
+ const m=E.create({slot:0,player:p});for(let i=0;i<50;i++)m.receive('straw_hat');
+ const {key,box,node}=dialogue(c);
+ const finish=()=>{for(let n=0;n<40&&box.active();n++)key();assert(!box.active())};
+ s.restore();c.loadMap(s.ids.windhaven);
+ assert.equal(L.current().id,api.forgeId);assert.equal(L.marker(),3050);
+ assert(!L.talk('leon'));p.x=L.marker();
+ assert(L.replay());finish();assert.equal(p.gear.inventory.length,50);
+ s.talk();key();assert.match(node('#ld-line').textContent,/앞길이 막힐/);
+ key();key();key();assert.equal(node('.ld-blade').dataset.focus,'base');
+ key('Escape');assert.equal(p.gear.inventory.length,50);assert.equal(L.current().status,'available');
+ s.talk();c.activeCharacterSlot=1;finish();c.activeCharacterSlot=0;
+ assert.equal(p.gear.inventory.length,50);assert(!p.gear.claimed['story.leonForgeBlade']);
+ const before=[p.xp,p.coins];s.talk();finish();
+ assert.deepEqual([p.xp,p.coins],before);assert.equal(L.current(),null);
+ const blade=p.gear.inventory.at(-1);assert.equal(blade.itemId,'steel_hunting_knife');assert(blade.pending);
+ assert(!E.bestGrade(p.gear,blade.itemId));
+ p.gear=JSON.parse(JSON.stringify(p.gear));p.gear.inventory.shift();
+ const ledger=vm.runInContext('StoryLedger',c);ledger.restore(p);ledger.resume(p,0);
+ assert.equal(p.gear.inventory.length,50);assert(!p.gear.inventory.at(-1).pending);
+ assert.equal(E.bestGrade(p.gear,blade.itemId),1);
+ assert.equal(E.intrinsic(p.gear.inventory.at(-1)).rank,2);
+ assert(ledger.grantLeonBlade(p,0));assert.equal(p.gear.inventory.length,50);
 });

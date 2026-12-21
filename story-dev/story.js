@@ -1083,6 +1083,7 @@ const Story=(()=>{
  }
  function brief(q,mode){
   if(q.id.startsWith('windhaven:')){
+   if(q.id===window.LeafWindhaven?.forgeId)return 'Lv.5 강철 사냥칼 × 1　·　일반 등급　·　고유 공격력 +8';
    if(q.id==='windhaven:training-04')return q.objectives[0].label+' 후 레온과 대화';
    if(q.id==='windhaven:03')return '풀방울 처치 × 30　·　보고할 때 현재 레벨 필요 경험치의 30%';
    const r=LeafChapter.reward(LeafChapter.number()-1);

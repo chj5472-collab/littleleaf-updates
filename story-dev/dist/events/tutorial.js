@@ -256,7 +256,7 @@ const StoryRewards=(()=>{
   note.querySelector('span').textContent=q.title;
   const next=Story.instruction();
   note.querySelector('small').textContent=next?'다음  ›  '+next:'';
-  note.querySelector('b').textContent=[r.xp&&'EXP +'+r.xp,r.coins&&'코인 +'+r.coins].filter(Boolean).join('　·　');
+  note.querySelector('b').textContent=[r.xp&&'EXP +'+r.xp,r.coins&&'코인 +'+r.coins,r.itemLabel].filter(Boolean).join('　·　');
   note.querySelectorAll('i').forEach(n=>n.remove());
   for(let i=0;i<16;i++){
    const leaf=document.createElement('i'),side=i%2?1:-1;
