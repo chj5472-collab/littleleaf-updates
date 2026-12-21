@@ -14,6 +14,10 @@ window.LeafChapter=(()=>{
  '바람결 마을 생명의 샘 오른쪽에서 레온을 만나 장비 강화와 등급에 대해 배우자.',
  '보든의 대장간에서 레온이 준 강철 사냥칼을 +1로 강화한 뒤 레온에게 보여 주자.',
  '보든의 대장간에서 강화한 강철 사냥칼의 추가 옵션을 한 번 바꾸고 레온에게 돌아가자.',
+ '물안개 계곡을 지나 모닥불 야영지에서 레온과 다시 만나자.',
+ '해질녘 단풍숲에서 단풍뿔 사슴 45마리를 처치하고 야영지의 레온에게 발자국 이야기를 전하자.',
+ '속삭이는 고목숲에서 가시등 멧돼지 50마리를 처치하고 야영지의 레온에게 돌아가자.',
+ '검게 물든 성소에서 침식된 석상병 55기를 처치하고 야영지의 레온에게 보고하자.',
  ];
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
@@ -35,7 +39,7 @@ window.LeafChapter=(()=>{
  const workshop=id=>id===api.smithId||id===api.optionId;
  function reward(i){
   if(rows[i]?.id===api.forgeId)return {coins:0,xp:0,items:['steel_hunting_knife']};
-  if(i===3||i===7||workshop(rows[i]?.id))return {coins:0,xp:0,items:[]};
+  if(i===3||i===7||rows[i]?.id===api.backId||workshop(rows[i]?.id))return {coins:0,xp:0,items:[]};
   if(i===2||i>=4&&rows[i])return {coins:0,xp:Math.round(xpToNextLevel(p.level)*0.3),items:[]};
   return rows[i]?{coins:10,xp:i===0?45-2*(state()?.introKills||0):20,items:[]}:null;
  }
@@ -109,7 +113,7 @@ window.LeafChapter=(()=>{
     if(r.xp)gainXP(r.xp);
     if(q.id===api.forgeId)r.itemLabel=event?.pending?'강철 사냥칼 · 가방이 가득 차 수령 대기 중':'강철 사냥칼 × 1';
     if(q.id===api.smithId)r.bladeUid=a.forgeBladeUid;
-    if(n!==1&&n!==4&&n!==8&&!workshop(q.id))StoryRewards.show(q,r);
+    if(n!==1&&n!==4&&n!==8&&q.id!==api.backId&&!workshop(q.id))StoryRewards.show(q,r);
    }
   }
   if(n<=3&&action!=='record'&&!(n===3&&action==='report'))Story.refreshChapter();
@@ -189,6 +193,7 @@ window.LeafChapter=(()=>{
    return [Windhaven.npc('windhaven_smith').x,GROUND,'talk',option?'보든에게서 강철 사냥칼 추가 옵션 변경':'보든에게서 강철 사냥칼 +1 강화'];
   }
   if(current()?.id===api.forgeId&&place()==='windhaven')return [marker(),GROUND,'talk','레온과 대화'];
+  if(current()?.id===api.backId&&marker()!=null)return [marker(),GROUND,'talk',place()==='camp'?'야영지의 레온과 대화':'레온과 대화'];
   if(number()===8&&place()==='camp'&&current()?.targetNpcId==='camp')return [MAPS[p.map].campMerchant.counterX,GROUND,'talk','타라와 대화'];
   if(number()===8&&place()==='camp'&&current()?.targetNpcId==='leon')return [marker(),GROUND,'talk','레온과 대화'];
   const edge=route();
@@ -204,7 +209,7 @@ window.LeafChapter=(()=>{
   if(!on())return '';
   if(awaitingScroll())return place()==='windhaven'?'마을 밖에서 바람결 마을 귀환 주문서 사용':'인벤토리 소비 탭에서 바람결 마을 귀환 주문서 사용';
   if(workshop(current()?.id))return focus()[3]||'장비 가방 한 칸을 비워 강철 사냥칼 받기';
-  if(number()===8||current()?.id===api.forgeId)return focus()[3]||current().title;
+  if(number()===8||current()?.id===api.forgeId||current()?.id===api.backId)return focus()[3]||current().title;
   if(number()>=5&&current().status==='active'&&place()===targetMap()){
    const o=next(current());return o.label+' · '+o.count+' / '+o.total;
   }
@@ -282,8 +287,48 @@ window.LeafChapter=(()=>{
   return true;
  }
  const registered=()=>p.story.springs?.active?.spring_windhaven===true;
+ const campHunts={
+  mapleDusk:{
+   offer:['왔구나. 이리 와서 흙바닥을 좀 보렴. 이 갈라진 자국이 단풍뿔 사슴의 발자국이란다.',
+    '@발자국이 전부 야영지 쪽으로 나 있어요. 숲에서 뭔가를 피해 온 걸까요?',
+    '나도 그게 마음에 걸려. 어젯밤엔 사슴들이 모닥불을 보고도 멈추질 않았어. 타라가 겨우 사람들을 피신시켰지.',
+    '오른쪽 해질녘 단풍숲에서 날뛰는 단풍뿔 사슴 45마리를 처치하고 돌아오렴. 녀석들이 어디서부터 달려오는지도 잘 봐 두고.'],
+   report:['@사슴들이 달려 나온 곳을 찾았어요. 고목숲 어귀였어요. 그런데 거기서… 제 이름이 들렸어요.',
+    '누가 널 불렀다고? 목소리를 알아듣겠더냐?',
+    '@엘리나 아주머니였어요. 저녁 먹기 전에 돌아오라고… 그날 저한테 하신 말씀 그대로요.']
+  },
+  whisperWood:{
+   offer:['잠깐, 혼자 달려갈 생각은 마라. 어제 타라도 그 숲에서 목소리를 들었단다. 오래전에 잃은 동생의 목소리를.',
+    '@그럼 제가 들은 건… 누군가 절 숲으로 끌어들이려고 한 걸까요?',
+    '먼저 길을 열자. 속삭이는 고목숲에서 가시등 멧돼지 50마리를 처치하고 이리 돌아오렴.',
+    '다시 목소리가 들리거든 대답하지 말고 발밑을 봐라. 소리가 어디서 나는지 알 수 있을 게다.'],
+   report:['@발밑을 보라는 말씀이 맞았어요. 땅 위로 드러난 뿌리가 떨릴 때마다 그 목소리가 났어요.',
+    '@뿌리 끝엔 검은 잎이 돋아 있었어요. 우리 마을에서 주운 잎이랑 똑같았어요.',
+    '이리 지도를 펼쳐 보렴. 네가 본 뿌리가 뻗어 가던 쪽이… 여기, 옛 성소로구나.']
+  },
+  darkSanctum:{
+   offer:['그 성소에는 돌로 만든 병사들이 서 있단다. 예전엔 길을 잃은 사람도 그 곁에선 안심하고 밤을 보냈지.',
+    '그런데 며칠 전부터는 사람만 보면 창을 겨눈다더구나. 검은 잎이 돌 속까지 파고든 모양이야.',
+    '고목숲 너머 검게 물든 성소에서 침식된 석상병 55기를 쓰러뜨리고 돌아오렴. 성소 안쪽 문은 아직 넘지 말거라.'],
+   report:['@석상병들이 전부 문을 등지고 있었어요. 마지막 한 기가 무너지자 문 안쪽에서 뭔가 바닥을 긁었어요.',
+    '…그 소리를 듣고도 내 말을 기억하고 돌아왔구나.',
+    '@손잡이까지 잡았어요. 그런데 이번엔 저녁 먹기 전에 돌아오라는 말이 자꾸 생각나서요.',
+    '잘 돌아왔다. 자, 불 가까이 앉거라. 네 몫은 따뜻하게 데워 뒀다.']
+  }
+ };
  function trainingLines(q){
   const n=number(),o=q.objectives[0];
+  if(q.id===api.backId)return q.status==='available'?[
+   '이제 준비가 됐구나. 다시 모닥불 야영지로 가 보자.',
+   '타라가 급히 기별을 보내왔어. 숲에서 짐승들이 떼지어 내려오고 있다더구나.',
+   '내가 먼저 가서 사람들을 살피마. 넌 물안개 계곡을 지나 야영지로 오렴. 모닥불 옆에서 기다리마.']:
+   ['모닥불 야영지에서 만나자꾸나.'];
+  const hunt=campHunts[o.mapId];
+  if(hunt&&o.kind==='kill'){
+   if(q.status==='available')return hunt.offer;
+   if(q.status==='ready')return hunt.report;
+   return ['아직 '+(o.total-o.count)+(o.key==='blightGuard'?'기':'마리')+' 남았구나. 서두르지 마라. 난 여기서 기다리마.'];
+  }
   if(q.id===api.optionId){
    if(q.status==='ready')return [
     '어디 보자. 아까와는 다른 힘이 깃들었구나. 칼날은 어떠냐?',
@@ -452,6 +497,12 @@ window.LeafChapter=(()=>{
   if(!on()||StoryTrial.active()||p.story.actorCue||p.story.crystalX!=null)return false;
   const q=current(),n=number(),a=p.story,slot=activeCharacterSlot,map=p.map;
   if(q.id===api.forgeId||(n===8&&q.status==='ready'))return bladeTalk(id);
+  if(q.id===api.backId&&q.status!=='available'){
+   if(id&&id!=='leon'||place()!=='camp'||marker()==null||Math.abs(p.x-marker())>134||Math.abs(p.y-GROUND)>20)return false;
+   if(q.status==='active'&&!record('talk','leon'))return false;
+   if(!api.report(slot,q.id,'leon'))return false;
+   return trainingTalk('leon');
+  }
   if(n===8)return campTalk(id);
   if(n>=4)return trainingTalk(id);
   if(n===1)return false;

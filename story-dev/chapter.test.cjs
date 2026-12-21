@@ -772,7 +772,7 @@ function trainingWorld(known){
  return {s,c,p,L,finish};
 }
 test('registered spring skips re-registration and asks how the hero learned',()=>trainingWorld(true));
-test('Leon stays in town until 30/35/40 and arrival at camp, including save reloads',()=>{
+test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/55, including save reloads',()=>{
  const {s,c,p,L,finish}=trainingWorld(false);
  function travel(to){
   assert(L.cross(c.MAPS[p.map].storyId,to),to);
@@ -897,10 +897,40 @@ test('Leon stays in town until 30/35/40 and arrival at camp, including save relo
  assert.equal(target.enhance,1);assert.equal(target.baseRoll,8);assert.equal(target.options.length,1);
  assert.equal(c.LeafOptions.describe(target.options).text,offer.after.text);
  assert(!L.talk('leon'));host.close();reload();assert.equal(L.current().status,'ready');
- p.x=s.marker();s.talk();assert.match(finish(),/칼날/);
- assert.equal(L.current(),null);assert.equal(p.story.forgeBladeUid,undefined);
- assert.equal(L.log().at(-1).status,'completed');assert.equal(p.coins,0);
+ p.x=s.marker();s.talk();assert.match(finish(),/준비가 됐구나/);
+ assert.equal(L.current().id,c.LeafWindhaven.backId);assert.equal(p.story.forgeBladeUid,undefined);
+ assert.equal(L.log().at(-2).status,'completed');assert.equal(p.coins,0);
  assert.equal(p.gear.inventory.find(r=>r.uid===blade.uid).enhance,1);
+ assert.equal(s.marker(),null);reload();assert.equal(L.current().targetMapId,'camp');
+ for(const to of [...fields,'camp']){assert.equal(L.route().to,to);travel(to)}
+ assert.equal(s.marker(),1160);assert.equal(count(),0);
+ p.x=922;assert(!L.talk('camp'));p.x=1160;s.talk();
+ assert.match(finish(),/단풍뿔 사슴 45마리/);assert.equal(count(),0);
+ const maps=['mapleDusk','whisperWood','darkSanctum'];
+ for(const [i,total] of [45,50,55].entries()){
+  const id=L.current().id;
+  assert.equal(L.current().status,'active');assert.equal(L.current().objectives[0].total,total);
+  assert.equal(L.current().reportMapId,'camp');
+  for(const to of maps.slice(0,i+1)){
+   assert.equal(L.route().to,to);travel(to);
+   if(to!==maps[i]){hunt();assert.equal(L.current().objectives[0].count,0)}
+  }
+  assert(!L.guide());
+  for(let j=1;j<=total;j++){
+   hunt();assert.equal(L.current().objectives[0].count,j);
+   if(j===total-1){reload();assert.equal(L.current().status,'active')}
+  }
+  assert.equal(L.current().status,'ready');assert(!L.talk('leon'));
+  assert(!p.story.history[id]);reload();
+  for(const to of ['camp',...maps.slice(0,i)].reverse()){assert.equal(L.route().to,to);travel(to)}
+  assert.equal(s.marker(),1160);p.x=1160;s.talk();
+  const report=finish();
+  assert.match(report,[/엘리나/,/검은 잎/,/잘 돌아왔다/][i]);
+  if(i<2)assert.match(report,[/가시등 멧돼지 50마리/,/침식된 석상병 55기/][i]);
+  assert(p.story.history[id].xp>0);
+ }
+ assert.equal(L.current(),null);reload();assert.equal(s.marker(),1160);assert.equal(count(),0);
+ assert.equal(L.log().at(-1).status,'completed');
 });
 
 test('Robin demonstrates the throw at Lv.2, reserving the first SP even across cancellation and reload',()=>{
@@ -1021,7 +1051,7 @@ test('F8 lists all stages once and starts every Windhaven quest at the actual gi
  delete c.addEventListener; // Use the headless field after binding the F8 key.
  const select=get('lab-stage');
  for(const [i,row] of L.debugStages().entries()){
-  f8();assert.equal(select.options.length,25);assert.equal(new Set(select.options.map(o=>o.value)).size,25);
+  f8();assert.equal(select.options.length,29);assert.equal(new Set(select.options.map(o=>o.value)).size,29);
   assert(select.options.some(o=>o.value===row.id&&o.text.includes(row.title)));
   select.value=row.id;get('lab-jump').onclick();
   assert.equal(L.number(),i+1);assert.equal(L.current().title,row.title);
@@ -1050,7 +1080,7 @@ test('F8 direct forge starts preserve receipts and do not duplicate blades or lo
  for(let i=0;i<2;i++){
   s.jump(c.LeafWindhaven.smithId);assert.equal(p.coins,100);assert.equal(p.gear.inventory.length,1);
   assert(L.talk('leon'));assert.equal(L.current().targetNpcId,i===0?'windhaven_smith':'leon');
-  assert(L.debugSkip());assert.equal(L.current().id,c.LeafWindhaven.optionId);assert(L.debugSkip());assert(!L.on());assert(!p.story.history[c.LeafWindhaven.smithId]);
+  assert(L.debugSkip());assert.equal(L.current().id,c.LeafWindhaven.optionId);assert(L.debugSkip());assert.equal(L.current().id,c.LeafWindhaven.backId);assert(!p.story.history[c.LeafWindhaven.smithId]);
  }
 });
 test('F8 skips across the town and camp without overwriting existing XP or reward history',()=>{
@@ -1083,4 +1113,25 @@ test('Option lesson recovers a completed forge save and only changes the extra l
  assert.notEqual(result.before.text,result.after.text);assert.equal(p.coins,0);
  session.close();assert.equal(blade.options[0].walkPct,1);
  assert.equal(L.current().status,'active');assert.equal(blade.enhance,1);
+});
+test('a save ending at the option lesson can decline and resume the return to camp without a second scroll',()=>{
+ const {s,c,L}=world(true),p=c.p,api=c.LeafWindhaven;
+ for(const file of ['terrain-traversal','ascent','ascent-hunt'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c);
+ vm.runInContext('AscentFields.install(MAPS,Story.ids)',c);
+ const history=api.list().slice(0,11).map(q=>q.id);
+ Object.assign(p.story,{chapter:1,place:'windhaven',id:'patrol',status:'done',count:30,
+  journal:{version:1,entries:{},pins:[],muted:[],windhaven:{version:1,pace:2,index:11,route:1,items:{},history,active:null}}});
+ p.story.history[api.optionId]={xp:0,coins:0,items:[]};
+ s.restore();c.loadMap(s.ids.windhaven);
+ assert.equal(L.current().id,api.backId);assert.equal(L.current().status,'available');
+ const {key,box}=dialogue(c);
+ const finish=()=>{for(let i=0;box.active()&&i<50;i++)key();assert(!box.active())};
+ p.x=3050;s.talk();key('Escape');assert.equal(L.current().status,'available');assert.equal(s.marker(),3050);
+ s.talk();finish();assert.equal(L.current().status,'active');assert.equal(s.marker(),null);
+ c.loadMap(s.ids.camp);assert.equal(s.marker(),1160);assert(!L.talk('leon'));
+ p.x=1160;s.talk();key('Escape');assert.equal(L.current().status,'available');
+ assert.equal(L.current().objectives[0].total,45);assert.equal(p.xp,0);
+ assert.equal(c.LeafConsumables.snapshot().counts.return_windhaven,0);
+ s.talk();finish();assert.equal(L.current().status,'active');assert.equal(L.route().to,'mapleDusk');
 });

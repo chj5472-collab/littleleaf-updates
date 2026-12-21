@@ -36,6 +36,11 @@ window.LeafWindhaven=(()=>{
  const optionId='windhaven:first-option';
  add(7,'칼날에 새긴 선택',v,[{...goal(town,'option','steel_hunting_knife','보든에게서 강화한 강철 사냥칼의 새 추가 옵션 적용'),
   targetNpcId:'windhaven_smith',itemId:'steel_hunting_knife'}],v,optionId);
+ const backId='windhaven:back-to-camp';
+ add(7,'다시 모닥불 곁으로',v,[talk(l,'레온')],l,backId);
+ add(8,'거꾸로 난 발자국',l,[goal('mapleDusk','kill','mapleFawn','단풍뿔 사슴 처치',45)]);
+ add(9,'나무가 속삭인 이름',l,[goal('whisperWood','kill','thornBoar','가시등 멧돼지 처치',50)]);
+ add(10,'문을 등진 파수꾼',l,[goal('darkSanctum','kill','blightGuard','침식된 석상병 처치',55)]);
  const balanced=()=>true,contract=q=>q;
  const copy=o=>JSON.parse(JSON.stringify(o));
  const owner=()=>typeof p!=='undefined'&&p?.story&&typeof activeCharacterSlot==='number'&&
@@ -110,6 +115,11 @@ window.LeafWindhaven=(()=>{
     // A player may already have enhanced the gift before this quest existed.
     e.alreadyForged=!row.pending&&row.enhance>=1;
    }
+   if(id===backId){
+    const x=window.LeafChapter.marker();
+    if(x==null||Math.abs(p.x-x)>110||Math.abs(p.y-GROUND)>20)return false;
+    s.atCamp=true;
+   }
    if(id==='windhaven:01')s.forestIntro=true;
    s.active={counts:q.objectives.map(o=>Number(o.kind==='enhance'&&e.alreadyForged||o.kind==='level'&&p.level>=10||
     o.kind==='spring'&&p.story.springs?.active?.[o.key]===true)),seen:[]};
@@ -124,7 +134,8 @@ window.LeafWindhaven=(()=>{
    if(e.kind==='talk'&&e.key==='camp'&&Story.shopAt()?.target!=='camp')return false;
    if(e.kind==='talk'&&e.key==='leon'&&map===camp){
     const x=window.LeafChapter.marker();
-    if(x==null||Math.abs(p.x-x)>134||Math.abs(p.y-GROUND)>20||!window.LeafConsumables.giveWindhavenScroll())return false;
+    if(x==null||Math.abs(p.x-x)>134||Math.abs(p.y-GROUND)>20)return false;
+    if(id==='windhaven:training-08'&&!window.LeafConsumables.giveWindhavenScroll())return false;
    }
    if(e.kind==='option'){
     const row=p.gear?.inventory.find(r=>r.uid===p.story.forgeBladeUid);
@@ -161,7 +172,7 @@ window.LeafWindhaven=(()=>{
   const s=state(),q=s&&(s.index<3||s.route)&&atCursor(s.index);
   return q?view(q,s):null;
  }
- return Object.freeze({forgeId,smithId,optionId,itemName:id=>names[id],readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
+ return Object.freeze({forgeId,smithId,optionId,backId,itemName:id=>names[id],readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
   accept:(slot,id,npcId)=>change(slot,id,'accept',{npcId}),
   record:(slot,id,event)=>change(slot,id,'record',event),
   report:(slot,id,npcId)=>change(slot,id,'report',{npcId})});

@@ -1083,6 +1083,11 @@ const Story=(()=>{
  }
  function brief(q,mode){
   if(q.id.startsWith('windhaven:')){
+   if(q.id===window.LeafWindhaven?.backId)return '모닥불 야영지에서 레온과 대화';
+   if(q.giverMapId==='camp'&&q.objectives?.[0]?.kind==='kill'){
+    const o=q.objectives[0];
+    return o.label+' × '+o.total+' → 야영지 레온에게 보고　·　'+LeafChapter.reward(LeafChapter.number()-1).xp+' EXP';
+   }
    if(q.id===window.LeafWindhaven?.optionId)return '보든에게서 강철 사냥칼 새 옵션 적용 (뽑기 6코인) → 레온에게 보고';
    if(q.id===window.LeafWindhaven?.smithId)return '보든에게서 강철 사냥칼 +1 강화 (6코인) → 레온에게 보고';
    if(q.id===window.LeafWindhaven?.forgeId)return 'Lv.5 강철 사냥칼 × 1　·　일반 등급　·　고유 공격력 +8';
