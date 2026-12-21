@@ -47,7 +47,10 @@
   const start=s.stages.findIndex(q=>q.id===rows[0]?.id);
   const list=start<0?s.stages:[...s.stages.slice(0,start),...rows];
   const select=el('stage');select.replaceChildren();
-  for(const [i,q] of list.entries())select.add(new Option((i<12?'서장 ':'1장 ')+String(i+1).padStart(2,'0')+'  '+q.title+' · Lv.'+q.lv,q.id));
+  for(const [i,q] of list.entries()){
+   const displayLevel=q.id==='windhaven:training-15'?9:q.lv;
+   select.add(new Option((i<12?'서장 ':'1장 ')+String(i+1).padStart(2,'0')+'  '+q.title+' · Lv.'+displayLevel,q.id));
+  }
   const finished=rows.length&&p.story?.journal?.windhaven?.index===rows.length;
   select.value=chapter?rows[chapter.number()-1].id:finished?rows.at(-1).id:s.current()?.id||'dream';
   return {finished,total:list.length};
