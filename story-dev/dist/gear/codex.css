@@ -75,6 +75,8 @@
  background:linear-gradient(90deg,#e5c689,#f5e0af);border-bottom:1px solid #b88b49;
  border-radius:5px;color:#493015;font-size:14px;min-height:30px
 }
+#inventoryDetails .ll-book-group.lc-adventurer-set{flex-wrap:wrap;row-gap:2px}
+#inventoryDetails .lc-adventurer-set span{font-size:12px;white-space:nowrap}
 .ll-book-group:not(:first-child){margin-top:5px}
 .ll-book-group .ll-icon{height:21px;width:21px}
 .ll-book-group span{margin-left:auto;color:#2a4d31;font-weight:800}

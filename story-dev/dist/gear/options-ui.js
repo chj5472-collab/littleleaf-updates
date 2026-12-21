@@ -1,7 +1,7 @@
 'use strict';
 window.LeafOptionScreen=(()=>{
  const O=window.LeafOptions,parts=window.PrologueParts;
- const items=[...parts.slots,...parts.campSlots,...parts.huntSlots],grades=['일반','고급','사냥'];
+ const items=[...parts.slots,...parts.campSlots,...parts.huntSlots],grades=['일반','희귀','사냥'];
  function el(tag,cls,text){
   const node=document.createElement(tag);node.className=cls;
   if(text!==undefined)node.textContent=text;

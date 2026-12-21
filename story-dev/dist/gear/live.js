@@ -5,14 +5,18 @@ window.LeafGearUI=(()=>{
  const field=window.LeafFieldPreview,parts=window.PrologueParts;
  const ids=window.LeafEquipment.allIds,items=[...parts.slots,...parts.campSlots,...parts.huntSlots];
  const routes=new Map(window.LeafEquipment.huntDrops().map(r=>[r.itemId,r]));
- const grades=['일반','고급','사냥'],flags=[1,129,16385];
+ const grades=['일반','희귀','사냥'],flags=[1,129,16385];
  const rate=i=>Math.round(routes.get(ids[i]).chance*100)+'%';
  const prices=[12,5,8,8,6,6,9,48,10,16,16,24,24,18];
- const shopName=i=>i<7?'던컨의 대장간':i<14?'모닥불 야영지':items[i].scene;
+ const shopName=i=>{
+  if(items[i].hunt)return items[i].scene;
+  const counter=items[i].id==='blade'?'무기 상점':'방어구 상점';
+  return (items[i].camp?'':'던컨의 대장간 / ')+'바람결 마을 '+counter;
+ };
  const grade=i=>grades[Math.floor(i/7)];
  const effect=(i,level=0)=>{
   const boost=level<=window.LeafForge.limit?level:0;
-  const percent=grade(i)==='고급'?2:1;
+  const percent=items[i].camp?2:1;
   switch(i%7){
    case 0:return '공격력 +'+((i===0?4:6)+boost);
    case 4:return '공격력 +'+(percent+boost)+'%';
@@ -508,7 +512,7 @@ window.LeafGearUI=(()=>{
  }
  // Use the equipped UID for every comparison, independent of field dress-up.
  function browse(mode,root){
-  const {bag,book,coins}=read(p),shop=mode==='duncan'||mode==='camp';
+  const {bag,book,coins}=read(p),shop=mode==='duncan';
   const host=bound(),visitor=owner(),counter=store;
   const gear=p.gear;
   if(shop)organizer.sync(p,visitor.slot);
@@ -521,7 +525,7 @@ window.LeafGearUI=(()=>{
    return quotes.get(i);
   };
   const cost=i=>price(i)==null?'판매 준비 중':price(i)+' 코인';
-  const rows=ids.map((id,i)=>({i,key:id})).filter(r=>Math.floor(r.i/7)===(mode==='camp'?1:0));
+  const rows=ids.map((id,i)=>({i,key:id})).filter(r=>window.LeafEquipment.stockedBy(mode,r.key));
   if(shop&&host){
    for(const r of bag){
     if(!r.worn&&r.uid!==p.story?.knifeUid&&!rows.some(x=>x.i===r.i))
@@ -689,7 +693,7 @@ window.LeafGearUI=(()=>{
   }
  };
  const windShop=target=>['windhaven_general','windhaven','windvale'].includes(target);
- const supplyOnly=target=>target==='mia'||windShop(target);
+ const supplyOnly=target=>target==='camp'||target==='mia'||windShop(target);
  const windGear=target=>['windhaven_weapon','windhaven_armor','windhaven_smith'].includes(target);
  const trading=()=>p.story?.id==='veronTrade'&&p.story.status==='active'&&p.story.count<2;
  function explainHat(visit){
@@ -706,7 +710,7 @@ window.LeafGearUI=(()=>{
   if(!started||menuOpen||p.job||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
-  if(!s||!(windGear(s.target)||(s.scene==='village'&&(s.target==='duncan'||s.target==='mia'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='sunleaf'))||(s.scene==='camp'&&s.target==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
+  if(!s||!(windGear(s.target)||(s.scene==='village'&&(s.target==='duncan'||s.target==='mia'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='sunleaf'))||(s.scene==='camp'&&s.target==='camp'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
   if(s.target==='duncan'&&trading())return s;
   if(s.target==='mia'&&p.story?.id==='miaMana'&&p.story.status==='active'&&!p.story.count)return s;
   // A moved speaker or a collection target keeps priority over the counter.
@@ -781,7 +785,7 @@ window.LeafGearUI=(()=>{
     },'ll-button lsu-toggle');
     bar.append(swap);
    }
-   if((at.target==='duncan'&&host?.forge)||(at.target==='camp'&&host?.options)){
+   if(at.target==='duncan'&&host?.forge){
     const originalGear=p.gear;
     const current=()=>store===visit&&same(visit)&&p.gear===originalGear&&started&&!p.job&&Story.shopAt()?.target===at.target;
     const optionTitle=host.options?'옵션 재설정':'옵션 연습';
@@ -803,7 +807,7 @@ window.LeafGearUI=(()=>{
     }
     const toggle=btn('장비 강화',e=>changeDesk('forge',e),'lf-toggle');
     const options=btn(optionTitle,e=>changeDesk('options',e),'lo-toggle ll-button');
-    if(at.target==='duncan')bar.append(toggle);
+    bar.append(toggle);
     bar.append(options);
    }
    if(smith){

@@ -295,5 +295,10 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
   hide();
   if(pinned&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation()}
  },true);
- return Object.freeze({gear,job,compare,facts,panel,attach,hide});
+ function setBase(start,width,slot){
+  const rows=Array.from({length:width},(_,j)=>({i:start+j}));
+  const {attackFlat,attackPct,walkPct}=values(rows,slot);
+  return '기본 합계  공격력 +'+attackFlat+' / +'+attackPct+'% · 보행 +'+walkPct+'%';
+ }
+ return Object.freeze({gear,job,compare,facts,panel,attach,hide,setBase});
 };

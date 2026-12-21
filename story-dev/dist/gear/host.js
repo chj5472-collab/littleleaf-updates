@@ -5,7 +5,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  const {p:player,slot}=model,gear=player.gear;
  if(!gear||gear.version!==1||!Number.isInteger(slot)||slot<0||
     ![quote,changed,manualEquip].every(fn=>typeof fn==='function'))throw TypeError('장비 연결 설정을 확인하세요.');
- const {ids,campIds,slots,allIds:all}=window.LeafEquipment;
+ const {stockedBy,slots,allIds:all}=window.LeafEquipment;
  const wind=['windhaven_weapon','windhaven_armor','windhaven_smith'];
  const onSite=target=>!wind.includes(target)||(typeof Story!=='undefined'&&Story.shopAt()?.target===target&&
   player===p&&slot===activeCharacterSlot);
@@ -26,8 +26,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    const price=LOOT_ITEMS[itemId].price??1;
    return Number.isSafeInteger(price)&&price>0?price:null;
   }
-  const stock=(shop==='camp'||wind.includes(shop))?campIds:ids;
-  if(kind==='buy'?!stock.includes(itemId):kind!=='sell'||!all.includes(itemId))return null;
+  if(kind==='buy'?!stockedBy(shop,itemId):kind!=='sell'||!all.includes(itemId))return null;
   const value=quote({kind,shop,itemId});
   return Number.isSafeInteger(value)&&value>0?value:null;
  }

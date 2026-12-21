@@ -280,7 +280,7 @@ window.LeafBag=(()=>{
   const price=id=>host.price('sell',shop,id);
   if(!quoteSale(player,slot,price,first))return null;
   const name=r=>first?window.LeafFirstJob.get(r.id).name:items[ids.indexOf(r.id)].name;
-  const grade=r=>first?window.LeafFirstJob.plan(window.LeafFirstJob.get(r.id)).rarityName:['일반','고급','사냥'][r.rank-1];
+  const grade=r=>first?window.LeafFirstJob.plan(window.LeafFirstJob.get(r.id)).rarityName:['일반','희귀','사냥'][r.rank-1];
   const selected=new Set();
   let busy=false;
   function open(){

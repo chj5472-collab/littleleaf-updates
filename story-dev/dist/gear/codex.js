@@ -2,6 +2,7 @@
 // Per-window selection only. Inventory UIDs and the permanent collection remain separate.
 window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,portrait,tryButton,undo,notice})=>{
  const {milestone,slots}=window.LeafEquipment;
+ const setNames=['초보 농부의 장비들','숲길 여행자의 장비들','숲의 수호자 장비들'];
  const jobs=[['all','전체'],['shared','공용'],['warrior','전사'],['mage','마법사'],['archer','궁수'],['fighter','격투가']];
  const jobName=id=>jobs.find(([key])=>key===id)?.[1]||'공용';
  const groupKey=row=>(row.job||'shared')+'/'+(row.set||row.group);
@@ -105,9 +106,9 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
     const group=ids.slice(start,start+width),count=group.filter(id=>book.has(id)).length;
     if(!group.some((_,j)=>visible(start+j)))continue;
     const label=el('div','ll-book-group');
-    if(items[start].hunt)label.append(glyph(21));
-    label.append(el('strong','',items[start].hunt?'사냥 전용':grade(start)+' · '+shopName(start)),
-     el('span','','등록 '+count+' / '+group.length));
+    label.classList.add('lc-adventurer-set');
+    label.append(el('strong','',setNames[start/width]+'('+count+'/'+group.length+')'),
+     el('span','',info.setBase(start,group.length,slot)));
     grid.append(label);
     for(let j=0;j<group.length;j++){
      const i=start+j;
@@ -139,7 +140,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
    },'ll-button lc-filter');
    pressed(filter,index===view.filter);filter.disabled=!n;filters.append(filter);
   });
-  left.append(filters,grid,el('div','lc-key','✓ 등록한 장비는 판매해도 도감에 남아요.'));
+  left.append(filters,grid,el('div','lc-key','7종 착용 기본 합계 · 별도 세트 효과 없음 · 판매 후에도 등록 유지'));
   layout.append(left,side);
   const tabs=el('div','lc-library-tabs');
   tabs.setAttribute('role','group');tabs.setAttribute('aria-label','장비 도감 종류');

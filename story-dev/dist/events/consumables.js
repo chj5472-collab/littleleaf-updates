@@ -49,7 +49,12 @@ window.LeafConsumables=(()=>{
   if(target==='camp'&&MAPS[p.map]?.storyId==='camp')return 'camp';
   return null;
  }
- const stocked=(id,at)=>!!at&&(!catalog[id].town||at==='road'&&catalog[id].town==='nearest'||at!=='camp'&&['nearest',at].includes(catalog[id].town));
+ function stocked(id,at){
+  if(!at)return false;
+  const {town,group}=catalog[id];
+  if(at==='camp')return group==='potion'||town==='windhaven'||town==='nearest';
+  return !town||town==='nearest'||town===at;
+ }
  function snapshot(){
   if(!owner()||!started)return {slot:null,counts:{},remainingMs:{potion:0,scroll:0},shop:null,stock:[]};
   const d=data(),at=shop(),now=Date.now(),ids=Object.keys(catalog);

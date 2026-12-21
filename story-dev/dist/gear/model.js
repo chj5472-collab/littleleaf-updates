@@ -18,6 +18,11 @@
     ]);
     // Keep the two-shop list stable for existing balance tools and price tables.
     const itemIds = Object.freeze([...ids,...campIds]);
+    function stockedBy(shop,id){
+      if(shop==='duncan'||shop==='veron')return ids.includes(id);
+      const i=itemIds.indexOf(id);
+      return i>=0&&shop===(slots[i%slots.length]==='blade'?'windhaven_weapon':'windhaven_armor');
+    }
     const huntIds = Object.freeze(pinned ? [] : [
       'amethyst_fang','sprout_slime_cap','windleaf_tunic','hill_leaf_pants',
       'jade_training_gloves','redcap_boots','starlight_cape'
@@ -285,7 +290,7 @@
       }
       // Prices are supplied by the independent shop's test inventory.
       function buy(itemId,price) {
-        if (current?.kind!=='shop' || huntIds.includes(itemId) || !Number.isSafeInteger(price) || price<1 || p.coins<price) return null;
+        if (current?.kind!=='shop' || !stockedBy(current.shop,itemId) || !Number.isSafeInteger(price) || price<1 || p.coins<price) return null;
         const item = receive(itemId);
         if (item) p.coins-=price;
         return item;
@@ -316,7 +321,7 @@
         openShop:({shop}={})=>['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop) && open({kind:'shop',shop}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
     }
-    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,trialDrops,milestone,huntIds,allIds,huntDrops});
+    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops});
   }
   return Object.freeze(contract(false));
 });
