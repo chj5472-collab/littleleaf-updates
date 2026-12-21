@@ -5,10 +5,38 @@ const CrystalHeart=(()=>{
  const ambience=WindForest.makeAmbience('assets/story/crystal-heart/echoes.ogg',.22,18);
  let art,broken,cued;
  function images(){
-  if(!art){const b=new Image();b.src='assets/story/crystal-heart/mossback.webp';art=[b]}
+  if(!art)art=['mossback','seal'].map(name=>{
+   const img=new Image();img.decoding='async';img.src='assets/story/crystal-heart/'+name+'.webp';return img;
+  });
   return art;
  }
- function enter(){broken=cued=null}
+ function enter(){broken=cued=null;images()}
+ function draw(g,view,span,t){
+  const plate=images()[1],world=MAPS[p.map].width;
+  g.save();g.imageSmoothingEnabled=true;
+  if(plate.naturalWidth){
+   // Upper wall moves more slowly than the contact plane. The grass rim stays at y=574.
+   const w=round(span+(world-span)*.36),x=round(view*.36);
+   g.drawImage(plate,0,0,1774,722,-x,0,w,574);
+   g.drawImage(plate,0,722,1774,165,-view,574,world,146);
+   if(!reduced){
+    g.globalAlpha=.26+.16*sin(t*2);
+    const cx=round(w*.503)-x;
+    const glow=g.createRadialGradient(cx,175,2,cx,175,67);
+    glow.addColorStop(0,'#ff3048');glow.addColorStop(1,'#ff142900');
+    g.fillStyle=glow;g.fillRect(cx-68,107,136,136);
+    for(let j=0;j<24;j++){
+     const u=(j*.713+t*.073)%1;
+     g.globalAlpha=.62*sin(PI*u);g.fillStyle=j%3?'#ee5553':'#ffb978';
+     g.fillRect(round(j*137%world-view+sin(t+j)*14),round(557-245*u),3,3);
+    }
+   }
+  }else{
+   g.fillStyle='#0e2735';g.fillRect(0,0,span,720);
+   g.fillStyle='#77895a';g.fillRect(0,574,span,6);
+  }
+  g.restore();return true;
+ }
  function sound(ac,fx,wanted,tone){
   ambience(ac,fx,wanted);
   if(!wanted||Story.paused)return;
@@ -124,6 +152,6 @@ const CrystalHeart=(()=>{
   }
   g.restore();
  }
- return Object.freeze({images,enter,slime,burst,effects,sound,zone,bodyScale:2.32,sign:WindForest.sign,
+ return Object.freeze({images,enter,draw,slime,burst,effects,sound,zone,bodyScale:2.32,sign:WindForest.sign,
   shadow:WindForest.shadow,portalHeight:140,place:x=>[x,574]});
 })();

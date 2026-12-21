@@ -16,7 +16,7 @@ const HighlandRoutes=(()=>{
   farm:[1810,720],hill:[1760,720],flowers:[2250,1080],
   fire:sunleaf,ruins:sunleaf,wind:[4500,2160],
   training:[3000,1440],mushroom:[6000,2880],camp:[1800,720],
-  trial:[1650,720],crystal:[4500,2160],cave:[2000,1080]
+  trial:[1650,720],crystal:[4500,2160],cave:[2000,720]
  });
  // Only open hunting fields receive combat decks. Match the original
  // world coordinates, not array indices, so quest footholds stay unchanged.
@@ -82,8 +82,7 @@ const HighlandRoutes=(()=>{
     path(1850,574,'012321012321012',104);path(3240,574,'321012321012321',104);
     add(1545,-156,281);break;
    // Keep the centre clear for the temporary trial avatars and boss telegraphs.
-   case 'cave':
-    path(1337,574,'10101',96);add(1034,188,264);add(746,94,254);break;
+   case 'cave':break;
   }
   for(const [oldX,y,x,w] of combatDecks[id]??[]){
    const b=spans.find(b=>b.x===oldX&&b.y===y);

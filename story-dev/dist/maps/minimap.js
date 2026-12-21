@@ -132,9 +132,9 @@ window.LeafMinimap=(()=>{
    }
   }
  }
- function portal(g,x,y,s){
-  g.beginPath();g.ellipse(x,y,2.2*s,3.4*s,0,0,Math.PI*2);g.fillStyle='#164e70';g.fill();
-  g.lineWidth=1.05*s;g.strokeStyle='#a3f8ff';g.stroke();
+ function portal(g,x,y,s,red){
+  g.beginPath();g.ellipse(x,y,2.2*s,3.4*s,0,0,Math.PI*2);g.fillStyle=red?'#d21030':'#164e70';g.fill();
+  g.lineWidth=1.05*s;g.strokeStyle=red?'#ffb4a2':'#a3f8ff';g.stroke();
  }
  function person(g,x,y,s,quest){
   circle(g,x,y,4.1*s,'#33291b','#ffcc60',1.05*s);
@@ -235,7 +235,7 @@ window.LeafMinimap=(()=>{
    else star(g,pos.x(m.x),pos.y(m.y)-5,m.color||'#fff0a2',s);
   }
   for(const [worldX,names] of portals){
-   const x=pos.x(worldX),y=pos.base-5*s;portal(g,x,y,s);
+   const x=pos.x(worldX),y=pos.base-5*s;portal(g,x,y,s,d.map.fieldLinks?.some(e=>e.bossGate&&e.x===worldX));
    if(names.size)hits.push({x,y,rx:5*s,ry:6*s,label:[...names].join(' / ')});
   }
   if(d.map.spring&&!d.map.spring.dry&&height<48)star(g,pos.x(d.map.spring.x),pos.base-6,'#7cf2dd',s);

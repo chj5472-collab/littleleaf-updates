@@ -147,6 +147,7 @@ const AscentFields=(()=>{
      Windhaven.data.links.push(e);
     }
     e.ascent=true;
+    if(from==='darkSanctum'&&to==='cave')e.bossGate=true;
    }
   }
   for(const id of chain)maps[ids[id]].fieldLinks=Windhaven.linksFrom(id);

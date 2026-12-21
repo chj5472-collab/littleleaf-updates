@@ -54,7 +54,7 @@ const Story=(()=>{
  ['hill','작은 언덕',0,1760],['flowers','별꽃이 피는 숲',0,1930],['fire','불타는 햇살잎 마을',1,3075],
  ['ruins','폐허가 된 마을',2,3075],['wind','바람이 머무는 숲',0,2320],['training','레온의 수련장',0,1710],
  ['mushroom','햇살 버섯숲',1,2370],['camp','모닥불 야영지',1,1380],['trial','환영의 수련장',2,1650],
- ['crystal','별빛 수정숲',2,1950],['cave','오염된 수정 동굴',2,1650]];
+ ['crystal','별빛 수정숲',2,1950],['cave','암흑잎의 봉인전',2,1650]];
  const stages=[
  ['dream','home',1,'이상한 꿈','엘리나','많이 뒤척이던데, 무서운 꿈을 꿨니? 아침은 먹고 가렴.'],
  ['meal','village',1,'아주머니의 심부름','엘리나','베론 아저씨께 도시락을 전해 주겠니?'],
@@ -1390,7 +1390,11 @@ const Story=(()=>{
    }
    if(place!=='windhaven')for(const e of Windhaven.linksFrom(place)){
     if(e.x<cam-100||e.x>cam+W+100||place==='crystal'&&e.to==='cave'&&exit()!==ids.cave)continue;
-    if(LeafChapter.open(e))drawTravelPortal(e.x,MAPS[Windhaven.indexOf(e.to)].name,'이동',140);
+    if(LeafChapter.open(e)){
+     const name=MAPS[Windhaven.indexOf(e.to)].name;
+     if(e.bossGate)drawTravelPortal(e.x,'[보스] '+name,'보스방 입장',168,true);
+     else drawTravelPortal(e.x,name,'이동',140);
+    }
     else Windhaven.lockedPortal(ctx,e);
    }
   }else if(place==='village'){

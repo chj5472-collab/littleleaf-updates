@@ -203,9 +203,9 @@ const Highlands=(()=>{
   Object.assign(map,{width,height,cameraTop:720-height});
   // Camp keeps its short horizontal pier. Other single-floor scenes
   // use their native renderer, including the yard's parallax and the raid.
-  if(height===720&&id!=='camp')return;
   if(id==='cave'&&typeof CrystalHeart!=='undefined')
    Object.assign(map,{leafField:CrystalHeart,music:'crystalHeart'});
+  if(height===720&&id!=='camp')return;
   const rise=height-720;
   const wing=wings[id],sky=skies[id]||'starflower/canopy';
   const forest=['wind','mushroom','crystal'].includes(id);

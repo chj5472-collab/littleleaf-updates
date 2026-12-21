@@ -12,7 +12,7 @@ for(const storyId of ['wind','crystal','mushroom']){
  ids[storyId]=maps.push({storyId,width,height})-1;
 }
 ids.camp=maps.push({storyId:'camp',name:'모닥불 야영지',width:1800})-1;
-ids.cave=maps.push({storyId:'cave',name:'오염된 수정 동굴',width:2000})-1;
+ids.cave=maps.push({storyId:'cave',name:'암흑잎의 봉인전',width:2000})-1;
 town.install(maps,ids,-1);
 ascent.install(maps,ids);
 world.loadMap=i=>{p.map=i};
@@ -85,4 +85,14 @@ test('field backgrounds keep native pixels and cover the view through camera lim
    check(new context.Image(),720);
   }
  }
+});
+
+test('only the sanctum entrance is red, with a clear floor for boss attacks',()=>{
+ const entrance=maps[ids.darkSanctum].fieldLinks.find(e=>e.to==='cave');
+ const back=maps[ids.cave].fieldLinks.find(e=>e.to==='darkSanctum');
+ assert.deepEqual([entrance.x,entrance.arrival.x,back.x,back.arrival.x],[4350,300,150,4200]);
+ assert(entrance.bossGate&&!back.bossGate);
+ assert.equal(town.data.links.filter(e=>e.bossGate).length,1);
+ const scene=routes.build({storyId:'cave',platforms:[]});
+ assert.deepEqual([scene.width,scene.height,scene.spans.length],[2000,720,0]);
 });
