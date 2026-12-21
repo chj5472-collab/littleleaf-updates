@@ -86,7 +86,7 @@ const LeafHarbor=(()=>{
  async function costume(signal){
   const gear=window.LeafFieldPreview,sex=custom.gender,mask=LeafStoryOutfit.maskOf(p);
   const record=gear.sync(true);
-  if(record?.mask===mask&&record.sex===sex){
+  if(record?.mask===mask&&record.sex===sex&&record.owner===p&&record.slot===activeCharacterSlot){
    if(!record.clips.walk||!record.clips.idle)await record.ready;
    if(record.clips.walk&&record.clips.idle)return record.clips;
   }
@@ -107,6 +107,12 @@ const LeafHarbor=(()=>{
  }
  const clamp=x=>Math.max(0,Math.min(1,x));
  const ease=x=>{const u=clamp(x);return u*u*(3-2*u)};
+ // One immutable set of equipped field frames for boarding, crossing and disembarking.
+ function drawTraveler(g,clips,walking,k){
+  const frame=clips[walking?'walk':'idle'][k],size=124*.85/176;
+  g.scale(size,size);g.imageSmoothingEnabled=true;
+  g.drawImage(frame.surface,-frame.x,-frame.y);
+ }
  let sailing=false;
  function scene(g,shot,t){
   const {clips,origin,epoch}=shot,walkTime=(1080-origin)/202;
@@ -138,11 +144,9 @@ const LeafHarbor=(()=>{
    g.save();g.translate(Math.round(x),Math.round(y));
    g.fillStyle='#361e2259';g.beginPath();g.ellipse(0,0,22,4,0,0,Math.PI*2);g.fill();
    const walking=step>0&&step<1;
-   const frame=walking?clips.walk[Math.floor(step*walkTime*10)%6]:clips.idle[Math.floor(t*3)%6];
-   const size=124*.85/176;
-   g.scale(after>.18&&after<2.19?-size:size,size);
-   g.imageSmoothingEnabled=true;
-   g.drawImage(frame.surface,-frame.x,-frame.y);g.restore();
+   if(after>.18&&after<2.19)g.scale(-1,1);
+   drawTraveler(g,clips,walking,Math.floor(walking?step*walkTime*10:t*3)%6);
+   g.restore();
   }
   g.restore();
   const bar=Math.round(44*ease(t/.55));
@@ -171,7 +175,7 @@ const LeafHarbor=(()=>{
   panel.append(canvas);document.body.append(panel);
   const g=canvas.getContext('2d');
   let frame,timer,done=false;
-  const same=()=>started&&actor===p&&map===p.map&&slot===activeCharacterSlot&&!window.leafLoading;
+  const same=()=>started&&actor===p&&map===p.map&&slot===activeCharacterSlot&&!window.leafLoading&&job===destination();
   function finish(arrive=false){
    if(done)return;
    done=true;controller.abort();clearTimeout(timer);cancelAnimationFrame(frame);
@@ -199,17 +203,30 @@ const LeafHarbor=(()=>{
    window.addEventListener('keydown',key,true);
    panel.showModal();
    timer=setTimeout(()=>failed(Error('승선 준비 시간 초과')),12000);
-   const [clips]=await Promise.all([costume(controller.signal),...images().map(i=>i.decode())]);
+   const harbor=images(),signal=controller.signal;
+   const [clips,route]=await Promise.all([
+    costume(signal),job?LeafVoyage.prepare(job,signal):null,...harbor.map(i=>i.decode())
+   ]);
    clearTimeout(timer);
    if(done||!same())return finish();
    const shot={origin,clips,epoch:performance.now()*.001,last:-10};
-   let previous=performance.now(),elapsed=0;
+   const voyage=route&&LeafVoyage.create(g,route,harbor[1],harbor[2],
+    (ctx,walking,k)=>drawTraveler(ctx,clips,walking,k),quiet,signal);
+   let previous=performance.now(),elapsed=0,crossing=false;
    function play(now){
     try{
-     if(!same()||!panel.open)return finish();
-     if(!document.hidden)elapsed+=Math.max(0,Math.min(.1,(now-previous)*.001));
+     if(done||!same()||!panel.open)return finish();
+     if(document.hidden){previous=now;frame=requestAnimationFrame(play);return}
+     elapsed+=Math.max(0,Math.min(.1,(now-previous)*.001));
      previous=now;
-     if(scene(g,shot,elapsed))return finish(true);
+     if(crossing){
+      if(voyage(elapsed))return finish(true);
+     }else if(scene(g,shot,elapsed)){
+      if(!voyage)return finish();
+      crossing=true;elapsed=0;
+      panel.setAttribute('aria-label',docks[job][0]+' 항해 및 하선');
+      voyage(0);
+     }
      frame=requestAnimationFrame(play);
     }catch(err){failed(err)}
    }
@@ -219,13 +236,13 @@ const LeafHarbor=(()=>{
  function talk(){
   if(MAPS[p.map]?.storyId!==id||Math.abs(p.x-officer.x)>125||Math.abs(p.y-574)>20||
      progress||sailing||StoryDialogue.active()||Story.paused||window.leafLoading||menuOpen)return false;
-  const owner=p;
+  const owner=p,slot=activeCharacterSlot,job=destination();
   p.dir=p.x>officer.x?-1:1;
   StoryDialogue.open({id:'harbor-preparation',npc:'미라',npcId:officer.npcId,confirmLabel:'출항하기',fieldLines:[
-   destination()?docks[destination()][0]+'까지 태워 줄게. 도착하면 왼쪽 경사판으로 내려가면 돼.':
+   job?docks[job][0]+'까지 태워 줄게. 도착하면 왼쪽 경사판으로 내려가면 돼.':
    '마침 바람이 바뀌었어. 저기 바람잎호의 잎돛이 한껏 부푼 게 보이지?',
    '준비됐으면 저쪽 발판을 따라 갑판으로 올라가. 자, 출항할까?'
-  ]},'field',()=>{if(owner===p)embark()});
+  ]},'field',()=>{if(owner===p&&slot===activeCharacterSlot&&job===destination())embark()});
   return true;
  }
  function waterfront(g,view,span,t,b,sea,ship,pier){
@@ -264,7 +281,8 @@ const LeafHarbor=(()=>{
   const index=Story.ids['landing_'+job],m=MAPS[index];
   if(!m||m.landingJob!==job)return false;
   loadMap(index);
-  Object.assign(p,{x:1050,y:m.harborFloor(1050,performance.now()*.001),vx:0,vy:0,dir:-1});
+  // Keep the traveler ashore, facing left and clear of the return portal at x=540.
+  Object.assign(p,{x:430,y:m.harborFloor(430,performance.now()*.001),vx:0,vy:0,dir:-1});
   cam=cameraForPlayer();save();hud();return true;
  }
  function installDock(maps,ids,job){
