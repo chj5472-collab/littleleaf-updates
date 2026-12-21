@@ -102,7 +102,7 @@
  --lc-key:clamp(9px,calc(var(--cell,48px)*.24),13px);
  --lc-digit:clamp(11px,calc(var(--cell,48px)*.31),17px);
  border-radius:6px;background:transparent;
- box-shadow:0 0 0 1px #65371999,0 0 0 2px #d8a45399,0 0 0 3px #38201099
+ box-shadow:none
 }
 .leaf-parchment #game #quickStack #quickRack :is(#extraQuickbar,.quickbar,.leaf-navigation){
  background:transparent;box-shadow:none
