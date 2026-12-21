@@ -96,6 +96,12 @@ const Story=(()=>{
  };
  const hunts=new Map(stages.filter(q=>encounters[q.id]).map(q=>[q.place,q]));
  function tuneMob(m,boss){
+  const fieldLevel=MAPS[p.map]?.huntLevel;
+  if(fieldLevel&&!boss&&m.source==='story'){
+   const hp=60+12*(fieldLevel-5);
+   Object.assign(m,{level:fieldLevel,hp,maxHP:hp,touch:fieldLevel+1,xp:0});
+   return;
+  }
   const hereOnQuest=match();
   const q=hereOnQuest&&current().id==='watch'?current():hunts.get(locations());
   // The ordinary debug slime in the boss room must not inherit boss stats.
@@ -346,7 +352,7 @@ const Story=(()=>{
   return ''
  }
  function marker(){
-  if(chapter()){return showNpc?LeafChapter.marker():null}
+  if(chapter()||travel()){return showNpc?LeafChapter.marker():null}
   if((typeof StoryTrial!=='undefined'&&StoryTrial.active())||!showNpc||!match()||get().status==='done')return null;
   if(current().id==='rage')return null;
   if(npcX==null&&current().id==='ash')return 690;
@@ -462,6 +468,7 @@ const Story=(()=>{
   window.LeafHuntLog?.sync();
   if(get()){
    get().place=MAPS[window.LeafPerfect?.home()]?.storyId||locations()||null;
+   window.LeafChapter?.arrive?.();
    window.LeafConsumables?.arrive();
    window.LeafSprings?.arrive();
    if(locations()==='ruins'&&get().raidEnd==='farewell')delete get().raidEnd;
@@ -1032,6 +1039,7 @@ const Story=(()=>{
  }
  function brief(q,mode){
   if(q.id.startsWith('windhaven:')){
+   if(q.id==='windhaven:training-04')return q.objectives[0].label+' 후 레온과 대화';
    if(q.id==='windhaven:03')return '풀방울 처치 × 30　·　보고할 때 현재 레벨 필요 경험치의 30%';
    const r=LeafChapter.reward(LeafChapter.number()-1);
    return q.objectives.map(o=>o.label+(o.total>1?' × '+o.total:'')).join(' · ')+'　'+r.xp+' EXP · '+r.coins+' 코인';
@@ -1079,7 +1087,12 @@ const Story=(()=>{
   if(!started||menuOpen||Story.paused)return;
   if(StoryPrologue.outside())return;
   if(window.LeafSprings?.interact())return;
-  if(chapter())return LeafChapter.talk();
+  if(chapter()&&LeafChapter.talk())return true;
+  if(chapter())return Windhaven.talk();
+  if(travel()&&locations()==='camp'&&marker()!=null&&Math.abs(marker()-p.x)<=134&&Math.abs(p.y-GROUND)<=20){
+   StoryDialogue.open({id:'camp-leon',npc:'레온',npcId:'leon',fieldLines:['이제 좀 쉬어 두렴. 오늘은 여기까지다.']},'field',()=>{});
+   return true;
+  }
   if(typeof Windhaven!=='undefined'&&Windhaven.talk())return;
   if(!match()||get().status==='done')return;
   const pt=target();
@@ -1200,8 +1213,8 @@ const Story=(()=>{
  function board(){
   if(forestEnd()){ $('questPanel').hidden=true;return }
   if(chapter()){const b=$('questPanel'),q=LeafChapter.current();
-   b.hidden=false;b.dataset.ready='story';$('questTitle').textContent=q.title;$('count').textContent=LeafChapter.number()+' / 3';
-   $('questText').textContent=instruction();$('questProgress').max=3;$('questProgress').value=LeafChapter.number()-1;return}
+   b.hidden=false;b.dataset.ready='story';$('questTitle').textContent=q.title;$('count').textContent=LeafChapter.number()+' / '+LeafChapter.total;
+   $('questText').textContent=instruction();$('questProgress').max=LeafChapter.total;$('questProgress').value=LeafChapter.number()-1;return}
   const b=$('questPanel'),q=current();b.hidden=!q;if(!q)return;
   if(b.dataset.ready!=='story'){b.open=true;b.dataset.ready='story'}
   $('questTitle').textContent=get().huntTrip?'장비 도감 사냥':get().status==='training'?'레온의 자유 수련':q.title;$('count').textContent=get().status==='done'?'완료':(stages.indexOf(q)+1)+' / '+stages.length;
@@ -1213,7 +1226,8 @@ const Story=(()=>{
  function npcQuestState(x){
   if(x==null||x!==marker()||soloLabel())return null;
   if(chapter()){
-   const status=LeafChapter.current()?.status;
+   const quest=LeafChapter.current(),status=quest?.status;
+   if(status==='ready'&&quest.reportMapId&&quest.reportMapId!==locations())return null;
    return status==='available'?'offer':status==='ready'?'report':status==='active'?'active':null;
   }
   const a=get(),q=current();

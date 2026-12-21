@@ -111,9 +111,9 @@ test('forest entry waits for loading, opens the original monologue automatically
   assert(!L.open({to:'training'}));assert.equal(c.mobs.length,0);
   assert.equal(c.MAPS[p.map].npcs.length,5);assert.equal(c.MAPS[p.map].shops.length,4);
   s.restore();assert.equal(p.map,s.ids.windhaven);
-  p.x=3050;s.talk();assert(box.active());key();assert.match(node('#ld-line').textContent,/바람결 마을/);
+  L.tick();assert(box.active());key();assert.match(node('#ld-line').textContent,/생명의 샘/);
   for(let i=0;i<10&&box.active();i++)key();
-  assert.equal(L.current(),null);assert.equal(p.xp,xp);
+  assert.equal(L.current().objectives[0].kind,'spring');assert.equal(p.xp,xp);
   for(const shop of c.MAPS[p.map].shops){
    p.x=shop.x;assert.equal(s.shopAt()?.target,shop.target);
   }

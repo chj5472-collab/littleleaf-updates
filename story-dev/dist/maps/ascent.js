@@ -120,9 +120,12 @@ const AscentFields=(()=>{
    TerrainTraversal.install(map,{climbs,movers:[]});
    ids[storyId]=maps.push(map)-1;chain.push(storyId);
   });
-  // Keep the original crystal cave entrance at x=4350.
+  chain.splice(4,0,'camp');
+  for(const [i,id] of ['mushroom','crystal'].entries()){
+   Object.assign(maps[ids[id]],{huntLevel:i+5,min:i+5,range:'Lv.'+(i+5)});
+  }
   for(let i=1;i<chain.length;i++){
-   const a=chain[i-1],b=chain[i],right=a==='crystal'?3880:width-150;
+   const a=chain[i-1],b=chain[i],right=maps[ids[a]].width-150;
    for(const [from,to,x,dir,arrival] of [[a,b,right,1,300],[b,a,150,-1,right-150]]){
     let e=Windhaven.linksFrom(from).find(e=>e.to===to);
     if(!e){

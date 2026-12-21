@@ -111,7 +111,7 @@ const StoryTutorial=(()=>{
   // Revisit keeps its return portal. Prompt for it only after the hunt.
   if(a.huntTrip&&mobs.some(m=>m.source==='revisit'&&m.alive))return;
   if(window.LeafChapter?.on())return LeafChapter.guide();
-  if(a.status==='done'&&a.id==='patrol'&&MAPS[p.map].storyId==='windhaven')return;
+  if(a.status==='done'&&a.id==='patrol'&&(a.journal?.windhaven?.route||MAPS[p.map].storyId==='windhaven'))return;
   const exit=Story.exit();
   if(exit!=null){
    const goal=StoryPrologue.doorX(),dest=MAPS[exit].name;

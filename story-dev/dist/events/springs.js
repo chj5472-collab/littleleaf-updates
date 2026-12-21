@@ -46,6 +46,7 @@ window.LeafSprings=(()=>{
   const record=p.story.springs??={};
   record.active??={};
   record.active[s.id]=true;record.last=s.id;
+  if(s.id==='spring_windhaven')window.LeafChapter?.record('spring',s.id);
   recover();change(first?'activate':'heal',1200);
   save();hud();msg(first?'생명의 샘을 활성화했어요. 체력과 마나를 회복했어요.':'체력과 마나를 회복했어요.');
   return true;

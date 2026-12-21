@@ -3,6 +3,9 @@
 // stay with the story controller. Never infer progression from level or F8.
 const Windhaven=(()=>{
  const data=WindhavenData,town=data.windhaven,art={},cache=new Map();
+ // Keep the original slot numbers for saves, but retire the old shortcut gates.
+ data.links=data.links.filter(e=>!(e.from===town.storyId&&['training','camp','trial','hall'].includes(e.to)||
+  ['training','camp'].includes(e.from)&&e.to===town.storyId||e.from==='crystal'&&e.to==='cave'));
  town.portals=data.links.filter(e=>e.from===town.storyId);
  const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
  const site=town.storyId,people=[...town.npcs,data.campMerchant];
@@ -167,7 +170,7 @@ const Windhaven=(()=>{
     FieldDetails.crystal(g,q,reduced.matches?0:t,state,reduced.matches?.56:status?.age??age,art);
    }
    const edge=linksFrom('crystal').find(e=>e.to==='cave');
-   if(edge.x<view+width+125&&edge.x>view-125&&indexOf('cave')!==next){
+   if(edge&&edge.x<view+width+125&&edge.x>view-125&&indexOf('cave')!==next){
     if(isOpen(edge,next))FieldDetails.portal(g,edge,reduced.matches?0:t,false);
     else lockedPortal(g,edge);
    }
@@ -178,11 +181,12 @@ const Windhaven=(()=>{
    if(!current().spring||!window.LeafSprings?.snapshot())return;
    g.save();g.translate(view,0);if(!preview(g,view,width))graphics().spring(g,view,width,reduced.matches);g.restore();return;
   }
-  for(const n of town.npcs)StoryActors.markNpc?.(n.x,n.npcName);
-  const l=town.npcs.find(n=>n.npcId==='leon');
-  if(l.x>=view-90&&l.x<=view+width+90)StoryActors.sprite('레온',l.x,p.x<l.x?-1:1);
+  const residents=window.LeafChapter?.travel()?town.npcs.filter(n=>n.npcId!=='leon'):town.npcs;
+  for(const n of residents)StoryActors.markNpc?.(n.x,n.npcName);
+  const l=residents.find(n=>n.npcId==='leon');
+  if(l&&l.x>=view-90&&l.x<=view+width+90)StoryActors.sprite('레온',l.x,p.x<l.x?-1:1);
   if(StoryDialogue.active()||StoryEvents.active())return;
-  for(const n of town.npcs){
+  for(const n of residents){
    if(n.x<view-130||n.x>view+width+130)continue;
    const label=n.npcName+(n.npcId==='leon'?'':' · '+n.role);
    Story.npcName?.(g,label,n.x,n.y-146);
@@ -213,7 +217,7 @@ const Windhaven=(()=>{
  }
  function talk(){
   if(current()?.storyId!==site)return false;
-  return say(town.npcs.find(n=>Math.abs(p.x-n.x)<=n.rangeX&&Math.abs(p.y-n.y)<=n.rangeY));
+  return say(town.npcs.find(n=>(n.npcId!=='leon'||!window.LeafChapter?.travel())&&Math.abs(p.x-n.x)<=n.rangeX&&Math.abs(p.y-n.y)<=n.rangeY));
  }
  function greet(at,finish){
   if(at?.scene!==site&&!(at?.scene==='camp'&&at.target===data.campMerchant.target))return false;

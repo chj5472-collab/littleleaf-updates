@@ -8,7 +8,7 @@ function field(){
  w.window=w;
  for(const name of ['dist/maps/terrain-traversal','dist/maps/ascent','dist/maps/ascent-hunt','dist/gear/model','dist/gear/ledger','dist/gear/materials','story'])
   vm.runInContext(fs.readFileSync(__dirname+'/'+name+'.js','utf8'),w,{filename:name});
- vm.runInContext('this.S=Story;this.H=AscentHunt;AscentFields.install(MAPS,{wind:0,windhaven:0,mushroom:0,crystal:1})',w);
+ vm.runInContext('this.S=Story;this.H=AscentHunt;AscentFields.install(MAPS,{wind:0,windhaven:0,mushroom:0,crystal:1,camp:0})',w);
  return w;
 }
 for(let k=0;k<4;k++)test('Lv.'+(7+k)+' patrol, strike, ground loot, pickup and respawn',()=>{

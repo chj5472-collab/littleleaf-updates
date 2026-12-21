@@ -6,16 +6,17 @@ const LeafAtlasData=(()=>{
   homeYard:[91,249,'tree','yard/valley'],home:[149,175,'house','home/morning','homeYard'],
   village:[267,249,'house','village'],farm:[158,366,'farm','veron-farm'],
   hill:[349,368,'peak','little-hill'],flowers:[331,82,'tree','starflower/grove'],
-  windhaven:[467,253,'house','world-atlas/views/windhaven'],
-  wind:[413,187,'tree','wind-forest/pass'],training:[491,77,'flag','leon-training/terrace'],
-  mushroom:[562,204,'cap','sun-mushroom/glade'],camp:[678,130,'camp','campfire/lake'],
-  trial:[707,251,'flag','sky-trial/terrace'],crystal:[501,318,'gem','star-crystal/lake'],cave:[658,372,'cave']
+  wind:[410,182,'tree','wind-forest/pass'],windhaven:[451,264,'house','world-atlas/views/windhaven'],
+  mushroom:[466,366,'cap','sun-mushroom/glade'],crystal:[595,366,'gem','star-crystal/lake'],
+  mistVale:[722,366,'peak','ascent/0'],camp:[722,228,'camp','campfire/lake'],
+  mapleDusk:[589,228,'tree','ascent/1'],whisperWood:[589,87,'tree','ascent/2'],
+  darkSanctum:[722,87,'cave','ascent/3']
  };
  const town={fire:'burning-village/street',ruins:'ruined-village/dawn'};
  const paths=[['homeYard','village'],['village','farm'],['farm','hill'],
-  ['hill','village'],['village','flowers'],['village','wind'],['wind','training'],
-  ['training','mushroom'],['mushroom','camp'],['camp','trial'],['trial','mushroom'],
-  ['mushroom','crystal'],['crystal','cave'],['cave','camp']];
+  ['hill','village'],['village','flowers'],['village','wind'],['wind','windhaven'],
+  ['windhaven','mushroom'],['mushroom','crystal'],['crystal','mistVale'],['mistVale','camp'],
+  ['camp','mapleDusk'],['mapleDusk','whisperWood'],['whisperWood','darkSanctum']];
  const key=s=>'little-leaf-story.atlas-ui.v1.'+s;
  const code=i=>MAPS[i]?.storyId||'field-'+i;
  const known=(values,allowed)=>new Set(Array.isArray(values)?values.filter(v=>allowed.has(v)):[]);
@@ -75,6 +76,15 @@ const LeafAtlasData=(()=>{
    if(id==='windhaven')for(const n of map.npcs||[])npcs.add(n.npcName);
    if(id==='camp'&&map.campMerchant)npcs.add(map.campMerchant.npcName);
    for(const q of local)if(events.has(q.id)&&q.npc!=='모험가')npcs.add(q.npc);
+   const chapter=p.story?.journal?.windhaven;
+   if(chapter?.index>=3){
+    npcs.delete('레온');
+    if(id===(chapter.atCamp?'camp':'windhaven'))npcs.add('레온');
+   }
+   if(map.ascent!=null){
+    monster=['이슬꼬리 수달','단풍뿔 사슴','가시등 멧돼지','침식된 석상병'][map.ascent];
+    level=map.min;
+   }
    if(id==='village'&&events.has('heal'))npcs.add('엘리나');
    if(id==='village'&&Story.veronInVillage())npcs.add('베론');
    if(id==='farm'&&Story.veronInVillage())npcs.delete('베론');
@@ -82,7 +92,7 @@ const LeafAtlasData=(()=>{
    const type=StoryField.monsterId(map,id==='cave','story');
    if(type){
     monster=Story.monsters[type];
-    level=local.find(q=>q.goal==='처치'||q.goal==='돌'||q.goal==='레벨')?.lv;
+    level=map.huntLevel??local.find(q=>q.goal==='처치'||q.goal==='돌'||q.goal==='레벨')?.lv;
     if(id==='mushroom'&&p.story?.id==='watch')level=Story.current().lv;
    }
   }else{
@@ -114,7 +124,7 @@ const LeafAtlasData=(()=>{
    ['ruins','fire','village'].find(id=>maps.has(id));
   MAPS.forEach((m,i)=>{
    const id=code(i);
-   if(!maps.has(id)||(['village','fire','ruins'].includes(id)&&townId!==id))return;
+   if(id==='training'||!maps.has(id)||(['village','fire','ruins'].includes(id)&&townId!==id))return;
    const place=town[id]?'village':id;
    const region=area(m,i);
    if(!groups.has(region))groups.set(region,[]);
@@ -129,9 +139,7 @@ const LeafAtlasData=(()=>{
    const size=local?list.length:12;
    for(let n=0;n<list.length;n+=size){
     const nodes=list.slice(n,n+size),keys=new Set(nodes.map(row=>row.place));
-    const network=keys.has('windhaven')?[
-     ...paths.slice(0,6),...['wind','training','mushroom','camp','trial'].map(k=>['windhaven',k]),
-     ['mushroom','crystal'],['crystal','cave']]:paths;
+    const network=paths;
     const road=local?network.filter(pair=>pair.every(x=>keys.has(x))):[];
     const rows=Math.ceil(nodes.length/4);
     nodes.forEach((node,k)=>{

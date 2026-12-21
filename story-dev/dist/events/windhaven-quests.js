@@ -13,7 +13,7 @@ window.LeafWindhaven=(()=>{
  const rows=[];
  function add(level,title,request,groups,report=request){
   const number=rows.length+1;
-  const id='windhaven:'+String(number).padStart(2,'0');
+  const id=(number<=3?'windhaven:':'windhaven:training-')+String(number).padStart(2,'0');
   const objectives=groups.flatMap((group,phase)=>[group].flat().map(o=>({...o,phase})));
   rows.push({id,type:'main',level,title,requires:rows.at(-1)?.id||'ash',
    npcId:request.npcId,giverMapId:request.mapId,requestRegionId:request.mapId,
@@ -22,6 +22,10 @@ window.LeafWindhaven=(()=>{
  add(5,'끝없는 분노',self('wind'),[goal('wind','scene','rage','숲에서 마음 추스르기')]);
  add(5,'검은 잎새를 아는 남자',at('wind'),[talk(at('wind'),'레온')]);
  add(5,'레온의 첫 수련',at('wind'),[goal('wind','kill','grass_slime','풀방울 처치',30)]);
+ add(5,'새로운 귀환지',v,[goal(town,'spring','spring_windhaven','바람결 마을 생명의 샘 등록')]);
+ add(5,'숲길을 지키는 법',v,[goal(forest,'kill','mushroom_slime','버섯방울 처치',30)]);
+ add(6,'또 하나의 습격',v,[goal(rock,'kill','crystal_slime','수정방울 처치',35)]);
+ add(7,'계곡 너머의 약속',v,[goal('mistVale','kill','dewOtter','이슬꼬리 수달 처치',40)],l);
  const balanced=()=>true,contract=q=>q;
  const copy=o=>JSON.parse(JSON.stringify(o));
  const owner=()=>typeof p!=='undefined'&&p?.story&&typeof activeCharacterSlot==='number'&&
@@ -34,7 +38,7 @@ window.LeafWindhaven=(()=>{
   if(m?.room&&m.job)return 'mentor';
   return m?.storyId==='windvale'?town:m?.storyId;
  }
- const cursors=new Map(rows.map(q=>[Number(q.id.split(':')[1])-1,q]));
+ const cursors=new Map(rows.map((q,i)=>[i,q]));
  const atCursor=i=>cursors.get(i);
  function skipRetired(s){
   if(s?.version!==1||!Array.isArray(s.history))return;
@@ -49,13 +53,13 @@ window.LeafWindhaven=(()=>{
    s.history=rows.slice(0,2).map(q=>q.id);
    if(counts)s.active={counts:[Math.min(30,Math.max(0,counts[0]||0))],seen:[]};
   }
-  if(s.index>=3){s.index=3;s.history=rows.map(q=>q.id);s.active=null}
+  if(s.index>=3&&!s.route){s.index=3;s.history=rows.slice(0,3).map(q=>q.id);s.active=null}
  }
  function state(){
   const a=p.story,s=a.journal?.windhaven;
   if(!s)return a.history?.ash||a.items?.includes('검은 잎')
    ?{version:1,pace:2,index:0,items:{corrupted_leaf:1},history:[],active:null}:null;
-  if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>3||
+  if(s.version!==1||!Number.isInteger(s.index)||s.index<0||s.index>rows.length||
      !Array.isArray(s.history)||!s.items)return null;
   if(s.history.length!==s.index)return null;
   const result=copy(s);skipRetired(result);
@@ -77,13 +81,13 @@ window.LeafWindhaven=(()=>{
   if(!owner())return null;
   const s=state();
   if(!s)return null;
-  const q=atCursor(s.index);
+  const q=s.index<3||s.route?atCursor(s.index):null;
   return {slot:activeCharacterSlot,current:q?view(q,s):null,history:s.history,
    items:Object.entries(names).map(([id,name])=>({id,name,count:s.items[id]||0,sellable:false,usable:false}))};
  }
  function change(slot,id,action,e={}){
   if(!owner()||slot!==activeCharacterSlot||!(p.hp>0)||!e)return false;
-  const s=state(),q=s&&atCursor(s.index),map=location();
+  const s=state(),q=s&&(s.index<3||s.route)&&atCursor(s.index),map=location();
   if(!q||id!==q.id||!map)return false;
   const a=s.active,cur=view(q,s);
   if(action==='accept'){
@@ -93,6 +97,7 @@ window.LeafWindhaven=(()=>{
     o.kind==='spring'&&p.story.springs?.active?.[o.key]===true)),seen:[]};
   }else if(action==='record'){
    if(cur.status!=='active')return false;
+   if(e.kind==='spring'&&!p.story.springs?.active?.[e.key])return false;
    if(e.kind==='kill'&&(!e.mob?.storyMob||e.mob.source!=='story'||e.mob.storyBoss||
       e.mob.alive!==false||e.mob.monsterId!==e.key||!mobs.includes(e.mob)))return false;
    const i=cur.objectives.findIndex(o=>o.phase===cur.phase&&o.count<o.total&&
@@ -100,6 +105,10 @@ window.LeafWindhaven=(()=>{
    if(i<0)return false;
    a.counts[i]++;
   }else if(action==='report'){
+   if(s.index>=3){
+    const x=window.LeafChapter.marker();
+    if(x==null||Math.abs(p.x-x)>134||Math.abs(p.y-GROUND)>20)return false;
+   }
    if(id==='windhaven:03'&&(Math.abs(p.x-(p.story.actorX??480))>134||Math.abs(p.y-GROUND)>20))return false;
    if(cur.status!=='ready'||map!==q.reportMapId||e.npcId!==q.reportNpcId)return false;
    s.history.push(id);s.index++;s.active=null;skipRetired(s);
@@ -108,7 +117,7 @@ window.LeafWindhaven=(()=>{
   j.windhaven=s;window.LeafChapter?.changed(action,q,e);save();hud();return true;
  }
  function readCurrent(){
-  const s=state(),q=s&&atCursor(s.index);
+  const s=state(),q=s&&(s.index<3||s.route)&&atCursor(s.index);
   return q?view(q,s):null;
  }
  return Object.freeze({readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,

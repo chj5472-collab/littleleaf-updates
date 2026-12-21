@@ -6,16 +6,21 @@ window.LeafChapter=(()=>{
  '…저 녀석들도 마을을 덮친 놈들과 똑같아. 이번엔 도망치지 않겠어.',
  '그 잎새를 어디서 얻었지? 검은 기운이 손끝까지 번졌구나. 우선 숨부터 골라라.',
  '바람이 머무는 숲에서 풀방울 30마리를 처치하고 레온에게 돌아가자.',
+ '마을 중앙의 생명의 샘을 등록하고 레온에게 돌아가자.',
+ '햇살 버섯숲에서 버섯방울 30마리를 처치하고 바람결 마을로 돌아가자.',
+ '별빛 수정숲에서 수정방울 35마리를 처치하고 바람결 마을로 돌아가자.',
+ '물안개 계곡에서 이슬꼬리 수달 40마리를 처치하고 오른쪽 모닥불 야영지에서 레온을 만나자.',
  ];
  const state=()=>p.story?.journal?.windhaven;
- const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length;
- const completed=()=>!p.job&&!!p.story?.chapter&&state()?.index===3;
+ const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
+ const completed=()=>!p.job&&!!p.story?.chapter&&state()?.index>=3;
  const trail=id=>MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
  const travel=()=>on()||completed()&&(['wind','windhaven'].includes(place())||trail(place()));
  const number=()=>(state()?.index||0)+1;
  const place=()=>MAPS[p.map]?.pathHall?'hall':MAPS[p.map]?.leonX?'ridge':MAPS[p.map]?.room?'mentor':MAPS[p.map]?.storyId;
  let last,cache;
  function current(){
+  if(!on())return null;
   const s=state();
   if(!cache||s!==last){last=s;cache=api.readCurrent()}
   return cache;
@@ -24,7 +29,8 @@ window.LeafChapter=(()=>{
  const who=id=>id==='player'?'모험가':Windhaven.npc(id)?.npcName||'레온';
  const index=id=>id==='mentor'?Story.ids.ridge:Windhaven.indexOf(id||'crystal');
  function reward(i){
-  if(i===2)return {coins:0,xp:Math.round(xpToNextLevel(p.level)*0.3),items:[]};
+  if(i===3)return {coins:0,xp:0,items:[]};
+  if(i===2||i>=4&&rows[i])return {coins:0,xp:Math.round(xpToNextLevel(p.level)*0.3),items:[]};
   return rows[i]?{coins:10,xp:i===0?45-2*(state()?.introKills||0):20,items:[]}:null;
  }
  function sync(){
@@ -37,7 +43,7 @@ window.LeafChapter=(()=>{
    for(const key of ['returnToTown','afterTraining','actorX','actorPlayerX','actorPlace','actorCue','crystalX','huntTrip'])if(!leaving||!key.startsWith('actor'))delete a[key];
    return;
   }
-  Object.assign(a,{id:keys[number()-1],status:q.status==='available'?'ready':'active',count:q.objectives[0].count});
+  Object.assign(a,{id:keys[number()-1]??'patrol',status:q.status==='available'?'ready':'active',count:q.objectives[0].count});
  }
  function restore(){
   const a=p.story;
@@ -57,6 +63,15 @@ window.LeafChapter=(()=>{
   if(j.windhaven.index===2)a.place='wind';
   sync();
  }
+ function arrive(){
+  if(!completed())return;
+  const s=state(),map=place();
+  if(!s.route&&(map==='windhaven'||trail(map)&&map!=='wind')){
+   p.story.journal.windhaven={...s,route:1};
+   sync();
+  }
+  if(map==='camp'&&(s.index===6&&current()?.status==='ready'||s.index===7))s.atCamp=true;
+ }
  function changed(action,q){
   if(!p.story.chapter)return;
   const n=rows.findIndex(r=>r.id===q.id)+1,a=p.story;
@@ -70,10 +85,10 @@ window.LeafChapter=(()=>{
     const r=book[q.id]=reward(n-1);
     p.coins=(p.coins||0)+r.coins;
     if(r.xp)gainXP(r.xp);
-    if(n!==1)StoryRewards.show(q,r);
+    if(n!==1&&n!==4)StoryRewards.show(q,r);
    }
   }
-  if(action!=='record'&&!(n===3&&action==='report'))Story.refreshChapter();
+  if(n<=3&&action!=='record'&&!(n===3&&action==='report'))Story.refreshChapter();
  }
  function record(kind,key,extra={}){
   if(!on())return false;
@@ -84,14 +99,14 @@ window.LeafChapter=(()=>{
   return q.targetMapId||'crystal';
  }
  function open(e){
-  if(on())return e.to==='wind'&&(e.from??place())==='ruins';
+  if(!completed()&&on())return e.to==='wind'&&(e.from??place())==='ruins';
   if(!completed()||p.story.actorCue)return false;
   const from=e.from??place();
   if(e.ascent)return true;
   return from==='wind'&&e.to==='windhaven'||from==='windhaven'&&e.to==='wind';
  }
  function route(){
-  if(completed())return Windhaven.linksFrom(place()).find(e=>!e.ascent&&open(e));
+  if(completed()&&!on()&&!state().route)return Windhaven.linksFrom(place()).find(e=>!e.ascent&&open(e));
   if(!on())return;
   const target=targetMap(),goal=target==='mentor'?'ridge':target,from=place();
   if(goal===from||!Story.here())return;
@@ -118,30 +133,42 @@ window.LeafChapter=(()=>{
  }
  // Keep the forest population alive through the last kill, report and later visits.
  function spawnInfo(){
+  const level=MAPS[p.map]?.huntLevel;
+  if(level&&completed())return {boss:false,level,cap:MAPS[p.map].highlands?.patrol?.capacity??24};
   if(place()!=='wind'||!(completed()||on()&&number()===3&&current()?.status!=='available'))return;
   return {boss:false,cap:MAPS[p.map].highlands?.patrol?.capacity??6};
  }
  function kill(m,kind){
   if(!spawnInfo()||!m.storyMob||m.source!=='story'||m.storyBoss||m.alive!==false||
-     m.monsterId!=='grass_slime'||!mobs.includes(m))return;
-  const loot=StoryLedger.defeat(p,activeCharacterSlot,m,Story.current(),kind);
+     m.monsterId!==StoryField.monsterId(MAPS[p.map],false,'story')||!mobs.includes(m))return;
+  const level=MAPS[p.map].huntLevel;
+  const loot=level?{coins:2+Math.floor(Math.random()*3),item:Math.random()<.05?
+   StoryLedger.groundGear(p,activeCharacterSlot,window.LeafEquipment.huntIds[level===5?5:6]):null}:
+   StoryLedger.defeat(p,activeCharacterSlot,m,Story.current(),kind);
   if(on()&&current()?.status==='active')record('kill',m.monsterId,{mob:m});
   mobs=mobs.filter(x=>x!==m);
   Story.scatter(m,loot);
   Story.summon(p.x<WORLD/2?WORLD-300:640,false,'story');
-  gainXP(2);
+  gainXP(level?level+1:2);
   save();hud();
  }
- const marker=()=>on()&&number()>=2&&place()==='wind'&&!p.story.actorCue?p.story.actorX??480:null;
+ const marker=()=>completed()?(state().atCamp?(place()==='camp'?1160:null):(place()==='windhaven'?3050:null)):
+  on()&&number()>=2&&place()==='wind'&&!p.story.actorCue?p.story.actorX??480:null;
  function focus(){
   const edge=route();
   if(edge)return [edge.x,edge.y,'dropThrough',MAPS[index(edge.to)].name+' 입장',true];
-  if(current()?.status==='active'&&number()===3)return [];
+  if(current()?.status==='active'){
+   if(number()===4&&place()==='windhaven')return [2700,GROUND,'talk','생명의 샘 등록'];
+   return [];
+  }
   return marker()==null?[]:[marker(),GROUND,'talk','레온과 대화'];
  }
  function instruction(){
-  if(completed())return place()==='wind'?'오른쪽 포탈로 바람결 마을 이동':'';
+  if(completed()&&!on())return state().route?'':place()==='wind'?'오른쪽 포탈로 바람결 마을 이동':'';
   if(!on())return '';
+  if(number()>=5&&current().status==='active'&&place()===targetMap()){
+   const o=next(current());return o.label+' · '+o.count+' / '+o.total;
+  }
   if(number()===3&&current().status==='active')return '풀방울 처치 · '+current().objectives[0].count+' / 30';
   return focus()[3]||current().title;
  }
@@ -174,6 +201,56 @@ window.LeafChapter=(()=>{
   if(!mobs.some(m=>m.storyMob&&m.alive))Story.refreshChapter();
   return true;
  }
+ const registered=()=>p.story.springs?.active?.spring_windhaven===true;
+ function trainingLines(q){
+  const n=number(),o=q.objectives[0];
+  if(n===4){
+   if(q.status==='available'&&registered())return [
+    '벌써 이 마을의 샘에 등록했구나. 생명의 샘을 쓰는 법은 어떻게 알았니?',
+    '@햇살잎 마을에서 미아 선생님이 가르쳐 주셨어요. 낯선 마을에 가면 꼭 샘부터 찾으라고요.',
+    '좋은 가르침을 받았구나. 그럼 수련을 시작하자.'];
+   if(q.status==='ready')return ['잘했다. 이젠 길을 잃어도 이 마을로 돌아올 수 있겠구나.'];
+   return ['먼저 마을 한가운데 있는 생명의 샘에 등록하고 오너라. 황금빛 잎사귀가 달린 샘이다.',
+    '난 샘 오른쪽에서 기다리마.'];
+  }
+  if(n===7&&q.status==='ready'&&place()!=='camp')return [
+   '수달은 다 잡았구나. 이제 물안개 계곡 오른쪽 끝으로 가거라. 모닥불 야영지에서 만나자.'];
+  if(q.status==='active')return ['아직 '+(o.total-o.count)+'마리 남았구나. '+(n===7?'다 잡으면 계곡 너머 모닥불 야영지로 오너라.':'다 잡고 이곳으로 돌아오너라.')];
+  if(q.status==='available')return ({
+   5:['마을 동쪽 햇살 버섯숲에 버섯방울이 몰려들어 약초꾼들이 길을 못 쓰고 있단다.',
+      '버섯방울 30마리를 잡고 내게 돌아오너라. 뒤에서 다가오는 녀석도 놓치지 말고.'],
+   6:['햇살 버섯숲을 지나면 별빛 수정숲이 나온다. 거기서 수정방울 35마리를 잡고 마을로 돌아오너라.',
+      '@…다녀올게요. 그동안 무슨 소식이 오면 꼭 알려 주세요.'],
+   7:['이번엔 별빛 수정숲 너머 물안개 계곡에서 이슬꼬리 수달 40마리를 잡아 보렴.',
+      '다 잡으면 마을로 돌아오지 말고 계곡 오른쪽 길로 쭉 가거라. 모닥불 야영지에서 만나자.',
+      '@거기서 그분을 만날 수 있는 거죠?','그래. 나도 그쪽으로 가마.']
+  })[n];
+  return ({
+   5:['약초꾼들이 무사히 돌아왔더구나. 그런데… 그중 한 사람이 다른 마을도 습격을 당했다는 소식을 가져왔다.',
+      '@어디요? 지금 가면 우리 마을을 불태운 놈들의 흔적이 남아 있을지도 몰라요!',
+      '잠깐, 그 검부터 내려놔라. 어디로 갔는지도 모르는 놈들을 무작정 쫓을 셈이냐?',
+      '내가 더 알아보마. 넌 그동안 다음에 놈들과 마주쳐도 버틸 힘을 길러 두렴.'],
+   6:['네가 가져온 검은 잎 말이다. 다른 마을이 불타던 날에도 그걸 본 사람이 있더구나.',
+      '@그분은 지금 어디 계세요?','계곡 너머 야영지에서 다친 사람들을 돌보고 있다더군. 네 얘길 전했더니 직접 만나고 싶다더구나.'],
+   7:['무사히 왔구나. 수련은 여기까지다. 이리 와서 불 좀 쬐렴.',
+      '@…레온, 그분도 저처럼 마을을 잃으신 거죠? 뭘 먼저 여쭤봐야 할지 모르겠어요.',
+      '처음부터 그날 일을 물을 필요는 없단다. 네 이름부터 말해 주렴. 나도 곁에 있으마.']
+  })[n];
+ }
+ function trainingTalk(id,arrival=false){
+  if(id&&id!=='leon'||!arrival&&(marker()==null||Math.abs(p.x-marker())>134||Math.abs(p.y-GROUND)>20))return false;
+  if(!arrival&&p.x!==marker())p.dir=Math.sign(marker()-p.x);
+  const slot=activeCharacterSlot,a=p.story,map=p.map,q=current();
+  const offer=q.status==='available',known=number()===4&&offer&&registered();
+  const choice=offer&&!known;
+  StoryDialogue.open({...q,alwaysShow:true,npc:'레온',fieldLines:trainingLines(q),total:choice?q.objectives[0].total:0},choice?'offer':'field',()=>{
+   if(slot!==activeCharacterSlot||a!==p.story||p.map!==map||current()?.id!==q.id||current().status!==q.status)return;
+   if(offer&&!api.accept(slot,q.id,'leon'))return;
+   if((known||q.status==='ready')&&place()===q.reportMapId&&api.report(slot,q.id,'leon')&&on())talk('leon');
+  });
+  return true;
+ }
+
  function patrolLines(q){
   return q.status==='available'?[
     '내가 싸우는 법을 알려 주마. 먼저 상대를 똑바로 봐라.',
@@ -190,13 +267,14 @@ window.LeafChapter=(()=>{
   if(!on()||!q)return false;
   const card=n===1?{...q,npc:'모험가',npcId:'player',dialogueKey:'rage',fieldLines:[lines[0]]}:
    n===2?{...q,npc:'레온',npcId:'leon',dialogueKey:'rescue',fieldLines:[lines[1]]}:
-   {...q,npc:'레온',npcId:'leon',fieldLines:patrolLines(q)};
+   {...q,npc:'레온',npcId:'leon',fieldLines:n>=4?trainingLines(q):patrolLines(q)};
   StoryDialogue.open(card,'replay',()=>{});
   return true;
  }
  function talk(id){
   if(!on()||StoryTrial.active()||p.story.actorCue||p.story.crystalX!=null)return false;
   const q=current(),n=number(),a=p.story,slot=activeCharacterSlot,map=p.map;
+  if(n>=4)return trainingTalk(id);
   if(n===1)return false;
   if(place()!=='wind'||id&&id!=='leon'||Math.abs(p.x-marker())>134||Math.abs(p.y-GROUND)>20)return false;
   if(marker()!==p.x)p.dir=Math.sign(marker()-p.x);
@@ -220,6 +298,13 @@ window.LeafChapter=(()=>{
  }
  function tick(){
   if(!started||!p.story||window.leafLoading||Story.paused||menuOpen||p.hp<=0||StoryTrial.active())return;
+  if(on()&&number()===4&&place()==='windhaven'){
+   if(registered()&&current()?.status==='active')return record('spring','spring_windhaven');
+   if(!state().greeted&&!registered()&&current()?.status==='available'&&!StoryDialogue.active()&&!StoryEvents.active()){
+    state().greeted=true;
+    return trainingTalk('leon',true);
+   }
+  }
   if(p.story.id==='rage'&&place()==='wind'&&Story.match()){
    if(!on()||current()?.status==='available')return Story.autoRage();
    if(current().status==='active')record('scene','rage');
@@ -236,6 +321,6 @@ window.LeafChapter=(()=>{
     reward:p.story.history[r.id]||reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
  }
- return {on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStart,debugFinishPatrol,tick,log,reward,
+ return {total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStart,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

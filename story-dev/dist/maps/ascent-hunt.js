@@ -61,7 +61,9 @@ const AscentHunt=(()=>{
   const item=Math.random()<gear?StoryLedger.groundGear(p,activeCharacterSlot,
     window.LeafEquipment.huntIds[pool[Math.floor(Math.random()*pool.length)]]):null;
   Story.scatter(m,{coins,item,miscChance:misc});
-  gainXP(xp);hud();
+  gainXP(xp);
+  window.LeafChapter?.record('kill',m.monsterId,{mob:m});
+  hud();
  }
  function strike(m,dt){
   const {l,h,k}=m.site;

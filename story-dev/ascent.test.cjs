@@ -11,11 +11,12 @@ for(const storyId of ['wind','crystal','mushroom']){
  const [width,height]=routes.sizes[storyId];
  ids[storyId]=maps.push({storyId,width,height})-1;
 }
+ids.camp=maps.push({storyId:'camp',name:'모닥불 야영지',width:1800})-1;
 town.install(maps,ids,-1);
 ascent.install(maps,ids);
 world.loadMap=i=>{p.map=i};
-const chain=['windhaven','mushroom','crystal','mistVale','mapleDusk','whisperWood','darkSanctum'];
-test('all six passages have reciprocal entries clear of the activation zone',()=>{
+const chain=['windhaven','mushroom','crystal','mistVale','camp','mapleDusk','whisperWood','darkSanctum'];
+test('all seven passages have reciprocal entries clear of the activation zone',()=>{
  p.map=ids.windhaven;
  for(const id of [...chain.slice(1),...chain.slice(0,-1).reverse()]){
   const from=maps[p.map],edge=from.fieldLinks.find(e=>e.to===id);
@@ -25,7 +26,7 @@ test('all six passages have reciprocal entries clear of the activation zone',()=
   assert(back&&chapter.open(back)&&Math.abs(back.x-p.x)>back.rangeX&&Math.abs(back.x-p.x)<=155);
  }
 });
-for(const id of chain.slice(3))test(id+' – all ledges reachable, upper bands require climbing',()=>{
+for(const id of chain.slice(3).filter(id=>id!=='camp'))test(id+' – all ledges reachable, upper bands require climbing',()=>{
  const map=maps[ids[id]],{width,height,platforms,traversal:{climbs}}=map;
  assert.deepEqual([width,height],Array.from(routes.sizes.wind));
  const all=[{x:0,w:width,y:574},...platforms];rope.enter(map);

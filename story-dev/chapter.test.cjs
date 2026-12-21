@@ -642,7 +642,7 @@ test('forest entry waits for loading, opens the original monologue automatically
   assert.equal(s.exit(),s.ids.windhaven);assert.equal(L.number(),4);
   assert(!L.open({to:'training'}));
   assert(L.cross('wind','windhaven'));assert.equal(p.x,220);
-  assert.equal(L.current(),null);
+  assert.equal(L.current().objectives[0].kind,'spring');
  }
 });
 test('existing forest saves retain patrol progress and skip paid reports',()=>{
@@ -743,4 +743,75 @@ test('F8 completes Leon training without rewards or replacing live monsters and 
   assert.equal(s.exit(),s.ids.windhaven);assert(L.cross('wind','windhaven'));
   assert.equal(c.p.map,s.ids.windhaven);
  }
+});
+
+function trainingWorld(known){
+ const {s,c,L}=world(true),p=c.p;
+ for(const file of ['terrain-traversal','ascent','ascent-hunt'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c,{filename:file});
+ vm.runInContext('AscentFields.install(MAPS,Story.ids)',c);
+ const {box,node,key}=dialogue(c);
+ function finish(){
+  const text=[];
+  for(let i=0;box.active()&&i<50;i++){key();text.push(node('#ld-line').textContent)}
+  assert(!box.active());return text.join(' ');
+ }
+ Object.assign(p.story,{id:'patrol',status:'done',count:30,place:'wind'});
+ if(known)p.story.springs={active:{spring_windhaven:true}};
+ s.restore();c.loadMap(s.ids.wind);
+ assert(L.cross('wind','windhaven'));L.tick();
+ if(known){
+  assert(!box.active());p.x=L.marker();s.talk();assert.match(finish(),/어떻게 알았니/);
+ }else{
+  assert(box.active());assert.match(finish(),/생명의 샘/);
+  assert.equal(L.current().status,'active');assert.equal(L.focus()[0],2700);
+  p.x=2700;s.talk();assert.equal(L.current().status,'ready');
+  p.x=L.marker();s.talk();finish();
+ }
+ assert.equal(L.current().objectives[0].total,30);assert.equal(L.current().status,'active');
+ return {s,c,p,L,finish};
+}
+test('registered spring skips re-registration and asks how the hero learned',()=>trainingWorld(true));
+test('Leon stays in town until 30/35/40 and arrival at camp, including save reloads',()=>{
+ const {s,c,p,L,finish}=trainingWorld(false);
+ function travel(to){
+  assert(L.cross(c.MAPS[p.map].storyId,to),to);
+  assert.equal(p.map,s.ids[to]);
+ }
+ function reload(){Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map)}
+ function hunt(){
+  let m=c.mobs.find(m=>m.alive);
+  if(!m){for(const d of c.mobs)d.t=0;vm.runInContext('AscentHunt.respawn()',c);m=c.mobs.find(m=>m.alive)}
+  assert(m);m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+ }
+ const fields=['mushroom','crystal','mistVale'];
+ for(const [i,total] of [30,35,40].entries()){
+  assert.equal(s.marker(),3050);assert.equal(L.current().objectives[0].total,total);
+  for(const to of fields.slice(0,i+1)){
+   assert.equal(L.route().to,to);travel(to);assert.equal(s.marker(),null);
+   if(to!==fields[i]){hunt();assert.equal(L.current().objectives[0].count,0)}
+  }
+  assert(!L.guide());
+  for(let j=1;j<=total;j++){
+   hunt();assert.equal(L.current().objectives[0].count,j);
+   if(j===10)reload();
+   if(i===2&&j===39){travel('camp');assert.equal(s.marker(),null);travel('mistVale')}
+  }
+  assert.equal(L.current().status,'ready');
+  if(i===2){
+   assert.equal(L.route().to,'camp');
+   for(const to of ['crystal','mushroom','windhaven'])travel(to);
+   p.x=s.marker();s.talk();assert.match(finish(),/야영지에서 만나자/);
+   assert.equal(L.current().status,'ready');assert.equal(L.current().targetMapId,'camp');
+   for(const to of [...fields,'camp'])travel(to);
+   reload();assert.equal(s.marker(),1160);
+  }else{
+   for(const to of ['windhaven',...fields.slice(0,i)].reverse()){assert.equal(L.route().to,to);travel(to)}
+   assert.equal(s.marker(),3050);
+  }
+  p.x=s.marker();s.talk();assert.match(finish(),[/습격/,/검은 잎/,/무사히/][i]);
+ }
+ assert.equal(L.current(),null);reload();assert.equal(s.marker(),1160);
+ for(const to of ['mistVale','crystal','mushroom','windhaven']){travel(to);assert.equal(s.marker(),null)}
+ assert.equal(L.current(),null);
 });
