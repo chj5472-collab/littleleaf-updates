@@ -97,6 +97,8 @@ const StoryTutorial=(()=>{
   return true;
  }
  function guide(){
+  // The trade hand owns this step. Don't point at the forest portal yet.
+  if(Story.codexLesson())return;
   if(customGuide){
    const hint=customGuide(p);
    if(hint)return [hint.key,hint.text,hint.x,hint.y,hint.progress,hint.portal===true||hint.key==='dropThrough'];

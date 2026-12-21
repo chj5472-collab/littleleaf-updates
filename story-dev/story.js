@@ -599,6 +599,7 @@ const Story=(()=>{
   if(next)p.story={...state(next,a.items),place:locations(),history};
   else {a.status='done';a.history=history}
   if(!force&&next){
+   if(q.id==='veronTrade'&&next.id==='flower')p.story.codexPending=true;
    if(q.id==='drill'&&ids.windhaven!=null)p.story.returnToTown=true;
    if(q.id==='farewell'||q.id==='ash')p.story.raidEnd=q.id;
    if(q.id==='flower'||q.id==='rage')p.story.actorCue=next.id;
@@ -1173,7 +1174,18 @@ const Story=(()=>{
    if(p.story?.actorCue)StoryActors.tick();
   },mode==='guide'?npcHelp(q,a):instruction())
  }
+ // Optional, per-character follow-up while still in Duncan's village.
+ function codexLesson(){
+  const a=get();
+  return !!a?.codexPending&&a.id==='flower'&&a.status==='ready'&&p.map===ids.village;
+ }
+ function viewedCodex(){
+  if(!codexLesson())return;
+  delete p.story.codexPending;
+  save();hud();
+ }
  function instruction(){
+  if(codexLesson())return control('equipment')+' 장비창 열기 → 장비 도감 확인';
   if(forestEnd())return travel()?LeafChapter.instruction():'';
   if(chapter()){return LeafChapter.instruction()}
   const town=window.LeafRoads?.firstTown?.();
@@ -1515,7 +1527,7 @@ const Story=(()=>{
   }
   loadMap(fromYard&&q.id==='dream'?StoryPrologue.begin(p.story):ids[q.place]);save();hud()
  }
- return {npcName,npcQuestState,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {codexLesson,viewedCodex,npcName,npcQuestState,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,villageResidents,veronInVillage,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

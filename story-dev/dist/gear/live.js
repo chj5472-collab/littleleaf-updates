@@ -643,7 +643,9 @@ window.LeafGearUI=(()=>{
   else switchWithBook('inventory');
   if(menuOpen!=='inventory'){inventoryTab=previousTab;return}
   if(inventoryTab!=='도감'){inventoryTab='도감';refreshInventory()}
-  document.getElementById('inventoryDetails').querySelector('.lc-filter')?.focus();
+  const root=document.getElementById('inventoryDetails');
+  root.querySelector('.lc-filter')?.focus();
+  if(root.querySelector('.lc-library-tabs')?.getClientRects().length)Story.viewedCodex();
  }
  const bookButton=btn('장비창으로',()=>{
   if(menuOpen!=='inventory'||inventoryTab!=='도감')return;
@@ -887,6 +889,12 @@ window.LeafGearUI=(()=>{
   if(prompt.textContent!==title)prompt.textContent=title;
  }
  function tradeGuide(){
+  if(Story.codexLesson()){
+   if(store)return;
+   if(window.LeafWindows?.has('character')??(menuOpen==='character'))
+    return {node:document.querySelector('#characterDetails .ll-book-open'),label:'장비 도감을 눌러 보세요'};
+   return {node:document.getElementById('openCharacter'),label:'장비창을 열어 보세요'};
+  }
   const a=p?.story;
   const knife=training()&&!!a.knifeUid;
   const mana=a?.id==='miaMana'&&a.status==='active'&&a.count<2;
