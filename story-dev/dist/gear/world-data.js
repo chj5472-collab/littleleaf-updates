@@ -3,6 +3,8 @@
 // or legacy map indices. Neither a level nor a quest destination is a visit.
 const LeafAtlasData=(()=>{
  const places={
+  landing_warrior:[400,215,'house','landings/warrior'],landing_mage:[400,80,'house','landings/mage'],
+  landing_archer:[160,205,'house','landings/archer'],landing_fighter:[640,300,'house','landings/fighter'],
   leafHarbor:[319,310,'house','world-atlas/views/leafHarbor'],
   homeYard:[91,249,'tree','yard/valley'],home:[149,175,'house','home/morning','homeYard'],
   village:[267,249,'house','village'],farm:[158,366,'farm','veron-farm'],
@@ -61,6 +63,7 @@ const LeafAtlasData=(()=>{
   return book;
  }
  function area(map,i){
+  if(map.landingJob)return '대륙의 항구';
   if(map.journey)return (map.journey.region||MAPS.find(m=>m.storyId===map.journey.key)?.name||map.name)+' 일대';
   if(map.storyId)return '햇살잎 일대';
   if(map.job)return (JOBS[map.job]?.name||'직업')+' 수련길';
@@ -70,6 +73,7 @@ const LeafAtlasData=(()=>{
  }
  function inhabitants(i,events){
   const map=MAPS[i],id=map.storyId,npcs=new Set();
+  if(map.landingJob)return {monster:'',npcs:[]};
   if(map.journey)return LeafRoads.info(map);
   let monster='',level;
   if(id){

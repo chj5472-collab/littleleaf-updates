@@ -71,27 +71,7 @@ const LeafHarbor=(()=>{
   const [sea,ship,pier,mira]=images();
   if(!art.every(i=>i.naturalWidth))return false;
   const t=quiet?0:time,b=pose(t);
-  g.save();g.imageSmoothingEnabled=false;
-  g.drawImage(sea,-Math.round(view*.47),-90,1780,890);
-  g.translate(-view,0);
-  for(let i=0;i<85;i++){
-   const x=(i*367)%width,y=470+(i*37)%247;
-   if(x<view||x>view+span)continue;
-   g.fillStyle='rgba(238,255,254,'+(.32+.31*Math.sin(i+t*2))+')';
-   g.fillRect(x+Math.round(5*Math.sin(t+i)),y,4+i%14,2);
-  }
-  if(b.x<view+span){
-   g.save();g.translate(b.x,b.y);g.scale(b.w/980,b.h/490);
-   g.fillStyle='#0055685c';g.beginPath();g.ellipse(453,477,355,13,0,0,Math.PI*2);g.fill();
-   g.drawImage(ship,0,0,980,490);
-   for(let j=0;j<3;j++)for(let i=0;i<46;i++){
-    const x=102+i*14+Math.round(4*Math.cos(i+t));
-    const y=479+j*3+Math.round(2*Math.sin(t*2+i*.53+j));
-    g.fillStyle=['#88f4e9cf','#139597cc','#eaffffbd'][j];g.fillRect(x,y,8+(i*3)%10,2);
-   }
-   g.restore();
-  }
-  for(let x=-150;x<view+span;x+=640)if(x+640>view)g.drawImage(pier,x,574,641,150);
+  waterfront(g,view,span,t,b,sea,ship,pier);
   gangway(g,b);
   if(officer.x>=view-90&&officer.x<=view+span+90){
    g.save();g.translate(officer.x,574);
@@ -181,7 +161,7 @@ const LeafHarbor=(()=>{
  }
  async function embark(){
   if(sailing||!started||MAPS[p.map]?.storyId!==id)return;
-  const actor=p,map=p.map,slot=activeCharacterSlot,origin=p.x;
+  const job=destination(),actor=p,map=p.map,slot=activeCharacterSlot,origin=p.x;
   const panel=document.createElement('dialog'),canvas=document.createElement('canvas');
   const controller=new AbortController();
   panel.setAttribute('aria-label','바람잎호 출항');
@@ -192,7 +172,7 @@ const LeafHarbor=(()=>{
   const g=canvas.getContext('2d');
   let frame,timer,done=false;
   const same=()=>started&&actor===p&&map===p.map&&slot===activeCharacterSlot&&!window.leafLoading;
-  function finish(){
+  function finish(arrive=false){
    if(done)return;
    done=true;controller.abort();clearTimeout(timer);cancelAnimationFrame(frame);
    setDeparture(0);sailing=false;
@@ -200,11 +180,12 @@ const LeafHarbor=(()=>{
    panel.close();panel.remove();clearHeldInputs();
    Story.paused=false;
    document.getElementById('world')?.focus({preventScroll:true});
+   if(arrive===true&&same())land(job);
   }
   function key(e){
    if(e.code==='F11')return;
    e.stopImmediatePropagation();e.preventDefault();
-   if(e.code==='Escape'&&!e.repeat)finish();
+   if(e.code==='Escape'&&!e.repeat)finish(true);
   }
   function failed(err){
    if(done)return;
@@ -214,7 +195,7 @@ const LeafHarbor=(()=>{
   try{
    sailing=true;Story.paused=true;clearHeldInputs();
    panel.onclose=finish;
-   panel.oncancel=e=>{e.preventDefault();finish()};
+   panel.oncancel=e=>{e.preventDefault();finish(true)};
    window.addEventListener('keydown',key,true);
    panel.showModal();
    timer=setTimeout(()=>failed(Error('승선 준비 시간 초과')),12000);
@@ -228,7 +209,7 @@ const LeafHarbor=(()=>{
      if(!same()||!panel.open)return finish();
      if(!document.hidden)elapsed+=Math.max(0,Math.min(.1,(now-previous)*.001));
      previous=now;
-     if(scene(g,shot,elapsed))return finish();
+     if(scene(g,shot,elapsed))return finish(true);
      frame=requestAnimationFrame(play);
     }catch(err){failed(err)}
    }
@@ -241,10 +222,97 @@ const LeafHarbor=(()=>{
   const owner=p;
   p.dir=p.x>officer.x?-1:1;
   StoryDialogue.open({id:'harbor-preparation',npc:'미라',npcId:officer.npcId,confirmLabel:'출항하기',fieldLines:[
+   destination()?docks[destination()][0]+'까지 태워 줄게. 도착하면 오른쪽 경사판으로 내려가면 돼.':
    '마침 바람이 바뀌었어. 저기 바람잎호의 잎돛이 한껏 부푼 게 보이지?',
    '준비됐으면 저쪽 발판을 따라 갑판으로 올라가. 자, 출항할까?'
   ]},'field',()=>{if(owner===p)embark()});
   return true;
+ }
+ function waterfront(g,view,span,t,b,sea,ship,pier){
+  g.save();g.imageSmoothingEnabled=false;
+  g.drawImage(sea,-Math.round(view*.47),-90,1780,890);
+  g.translate(-view,0);
+  for(let i=0;i<85;i++){
+   const x=(i*367)%width,y=470+(i*37)%247;
+   if(x<view||x>view+span)continue;
+   g.fillStyle='rgba(238,255,254,'+(.32+.31*Math.sin(i+t*2))+')';
+   g.fillRect(x+Math.round(5*Math.sin(t+i)),y,4+i%14,2);
+  }
+  if(b.x<view+span){
+   g.save();g.translate(b.x,b.y);g.scale(b.w/980,b.h/490);
+   g.fillStyle='#0055685c';g.beginPath();g.ellipse(453,477,355,13,0,0,Math.PI*2);g.fill();
+   g.drawImage(ship,0,0,980,490);
+   for(let j=0;j<3;j++)for(let i=0;i<46;i++){
+    const x=102+i*14+Math.round(4*Math.cos(i+t));
+    const y=479+j*3+Math.round(2*Math.sin(t*2+i*.53+j));
+    g.fillStyle=['#88f4e9cf','#139597cc','#eaffffbd'][j];g.fillRect(x,y,8+(i*3)%10,2);
+   }
+   g.restore();
+  }
+  for(let x=-150;x<view+span;x+=640)if(x+640>view)g.drawImage(pier,x,574,641,150);
+ }
+ const docks={
+  warrior:['돌바람 왕성항','#ffe6a2'],mage:['물거울 협곡 선착장','#85faff'],
+  archer:['솔바람 숲 부두','#d5ff71'],fighter:['온돌재 섬 선착장','#ffbfd6']
+ };
+ function destination(){
+  const s=p.story?.journal?.windhaven,key=s?.destinationJob;
+  return Object.hasOwn(docks,key)&&s.items?.['pass_'+key]>0?key:null;
+ }
+ function land(job){
+  if(!job||job!==destination()||MAPS[p.map]?.storyId!==id)return false;
+  const index=Story.ids['landing_'+job],m=MAPS[index];
+  if(!m||m.landingJob!==job)return false;
+  loadMap(index);
+  Object.assign(p,{x:570,y:m.harborFloor(570,performance.now()*.001),vx:0,vy:0,dir:1});
+  cam=cameraForPlayer();save();hud();return true;
+ }
+ function installDock(maps,ids,job){
+  const [name,color]=docks[job],storyId='landing_'+job;
+  let art;
+  function assets(){
+   if(!art){
+    const [,ship,pier]=images();
+    const local=suffix=>{const i=new Image();i.src='assets/story/landings/'+job+suffix+'.webp';return i};
+    art=[local(''),ship,pier,local('-gate')];
+   }
+   return art;
+  }
+  function floor(x,t){
+   const h=deck(pose(t));
+   return h+(574-h)*Math.max(0,Math.min(1,(x-680)/(hinge-start)));
+  }
+  function step(a,dt){
+   a.x=Math.max(330,a.x);
+   const y=floor(a.x,performance.now()*.001);
+   if(a.vy===0&&a.y<=574&&a.y>=y-6-Math.abs(a.vx*dt)*.35)a.y=y;
+  }
+  function render(g,view,span,time){
+   const [sea,ship,pier,gate]=assets();
+   if(!art.every(i=>i.naturalWidth))return false;
+   const t=quiet?0:time,b={...pose(t),x:8};
+   waterfront(g,view,span,t,b,sea,ship,pier);
+   const scale=Math.min(395/gate.naturalWidth,350/gate.naturalHeight);
+   const w=Math.round(gate.naturalWidth*scale),h=Math.round(gate.naturalHeight*scale);
+   g.fillStyle='#2d191e66';g.fillRect(1410-w/2,570,w,9);
+   g.drawImage(gate,1410-Math.round(w/2),574-h,w,h);
+   g.save();g.translate(hinge+680,0);g.scale(-1,1);gangway(g,b);g.restore();
+   g.fillStyle=color;
+   for(let i=0;i<35;i++){
+    const x=760+(i*173+Math.round(t*18))%900;
+    const y=(i*97+Math.round(t*(job==='mage'?-22:23))+Math.round(9*Math.sin(t+i)))%550;
+    g.globalAlpha=.52+.37*Math.sin(t*2+i);
+    g.fillRect(x,(y+550)%550,i%3+2,3);
+   }
+   g.restore();return true;
+  }
+  const leafField={images:assets,draw:render,enter:assets,shadow(g,a){WindForest.shadow(g,a,floor(a.x,performance.now()*.001),[])},
+   slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
+  Windhaven.data.links.push({id:storyId+'_to_'+id,from:storyId,to:id,x:1080,y:574,rangeX:62,rangeY:20,
+   arrival:{x:330,y:574,dir:1},kind:'harbor',ascent:true,label:maps[ids[id]].name});
+  ids[storyId]=maps.push({storyId,name,landingJob:job,music:'windhaven',width,height:720,groundY:574,
+   harborWalk:step,harborFloor:floor,platforms:[],leafField,npcs:[],fieldLinks:Windhaven.linksFrom(storyId),
+   min:10,range:'항구',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
  }
  function install(maps,ids){
   if(ids[id]!=null||ids[town]==null)return;
@@ -260,6 +328,7 @@ const LeafHarbor=(()=>{
    const m=maps[ids[from]];m.fieldLinks=Windhaven.linksFrom(from);
    if(from===town){m.portals.push(edge);if(Windhaven.data.windhaven.portals!==m.portals)Windhaven.data.windhaven.portals.push(edge)}
   }
+  for(const job of Object.keys(docks))installDock(maps,ids,job);
  }
- return Object.freeze({install,draw,images,talk,setDeparture,pose,floorAt});
+ return Object.freeze({install,land,draw,images,talk,setDeparture,pose,floorAt});
 })();
