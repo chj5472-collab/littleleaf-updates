@@ -15,6 +15,45 @@
   pad('789'),pad('456'),pad('123'),pad('0'));
 
  const leftKeys=['ControlLeft','AltLeft','ShiftLeft','CapsLock','Tab','Backquote'];
+ // The four visibility flags only affect the field. Keep every binding live.
+ const prefKey='little-leaf.story.hud-groups.v2';
+ const groups=[
+  ['main','기본 24칸','1~6 · Q~Y · A~H · Z~N'],
+  ['nav','편집 키','Ins · Home · PgUp · Del · End · PgDn'],
+  ['utility','특수 키','Ctrl · Alt · Shift · Caps · Tab · ~'],
+  ['pad','숫자패드','오른쪽 숫자 0~9']
+ ];
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(prefKey))}catch{}
+ const shown=Object.fromEntries(groups.map(([id])=>[id,saved?.[id]!==false]));
+ const rack=$('quickRack'),bar=$('extraQuickbar');
+ function applyGroups(){
+  const side=bar.querySelector('.leaf-side-keys');
+  side.children[0].hidden=!shown.nav;
+  side.children[1].hidden=!shown.utility;
+  side.classList.toggle("ll-nav-only",shown.nav&&!shown.utility);
+  side.hidden=!shown.nav&&!shown.utility;
+  bar.querySelector('.leaf-numpad').hidden=!shown.pad;
+  rack.classList.toggle('ll-no-main',!shown.main);
+  rack.classList.toggle('ll-no-pad',!shown.pad);
+  rack.classList.toggle('ll-no-groups',!shown.main&&!shown.pad&&side.hidden);
+  $('quickbarRows').disabled=!shown.main;
+ }
+ const options=document.createElement('fieldset');
+ options.className='ll-slot-groups';
+ const legend=document.createElement('legend');legend.textContent='표시할 퀵슬롯';options.append(legend);
+ for(const [id,title,detail] of groups){
+  const row=document.createElement('label'),box=document.createElement('input'),note=document.createElement('small');
+  box.type='checkbox';box.checked=shown[id];box.dataset.group=id;
+  box.onchange=()=>{
+   shown[id]=box.checked;applyGroups();
+   try{localStorage.setItem(prefKey,JSON.stringify(shown))}catch{}
+  };
+  note.textContent=detail;row.append(box,title,note);options.append(row);
+ }
+ const hint=document.createElement('small');
+ hint.textContent='숨긴 퀵슬롯의 단축키도 계속 사용할 수 있어요.';
+ options.append(hint);$('settings-quickbar').append(options);
  const originalSlots=renderExtraSlots;
  renderExtraSlots=function(){
   originalSlots();
@@ -33,7 +72,8 @@
   const side=document.createElement('div');
   side.className='leaf-side-keys';
   side.append(cluster('편집 키',nav),cluster('왼쪽 특수 키',leftKeys));
-  $('extraQuickbar').append(side,cluster('숫자패드',pad('7894561230'),true));
+  bar.append(side,cluster('숫자패드',pad('7894561230'),true));
+  applyGroups();
   updateExtraSlots();
  };
  renderExtraSlots();
