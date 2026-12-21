@@ -207,15 +207,15 @@ test('a save made between Robin and Duncan reuses a legacy pair without adding a
  assert.equal(p.gear.inventory.length,1);assert.deepEqual([...p.story.saleIds],[old.uid]);
 });
 
-test('seven repeatable adventure fields cover all 21 items with 40/30/30 gear weights',()=>{
+test('each of nine fields can drop every adventurer item at its original total rate',()=>{
  const {E,ledger}=setup();
- const player={story:{},coins:0},obtained=new Set();
- for(const [scene,total] of Object.entries({wind:700,mushroom:500,crystal:500,mistVale:500,mapleDusk:600,whisperWood:700,darkSanctum:800})){
-  const counts=[0,0,0],picked=new Set();
+ const obtained=new Set();
+ for(const [scene,total] of Object.entries({farm:500,hill:500,wind:700,mushroom:500,crystal:500,mistVale:500,mapleDusk:600,whisperWood:700,darkSanctum:800})){
+  const player={story:{},coins:0},picked=new Set();
   for(let n=0;n<10000;n++){
    const roll=(n+.5)/10000,id=E.fieldItem(scene,roll);
    if(!id)continue;
-   assert(E.allIds.includes(id));counts[Math.floor(E.allIds.indexOf(id)/7)]++;
+   assert(E.allIds.includes(id));
    if(picked.has(id))continue;
    picked.add(id);
    const drop=ledger.fieldGear(player,0,scene,roll);
@@ -223,10 +223,11 @@ test('seven repeatable adventure fields cover all 21 items with 40/30/30 gear we
    assert.equal(ledger.collectGear(player,0,drop).itemId,id);
    assert(!ledger.collectGear(player,0,drop));obtained.add(id);
   }
-  assert.deepEqual(counts,[total*.4,total*.3,total*.3]);
+  assert.deepEqual(picked,new Set(E.allIds));
+  assert.equal(player.gear.collection.length,21);
+  E.allIds.forEach((id,i)=>assert.equal(E.fieldItem(scene,total/10000*(i+.5)/21),id));
   assert.equal(E.fieldItem(scene,total/10000),null);
  }
  assert.deepEqual(obtained,new Set(E.allIds));
- assert.equal(player.gear.collection.length,21);
  assert(E.campIds.every((id,i)=>E.stockedBy(i?'windhaven_armor':'windhaven_weapon',id)));
 });

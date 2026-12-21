@@ -4,14 +4,14 @@
 window.LeafGearUI=(()=>{
  const field=window.LeafFieldPreview,parts=window.PrologueParts;
  const ids=window.LeafEquipment.allIds,items=[...parts.slots,...parts.campSlots,...parts.huntSlots];
- const grades=['일반','희귀','사냥'],flags=[1,129,16385];
+ const grades=window.LeafEquipment.gradeNames,flags=[1,129,16385];
  const prices=[12,5,8,8,6,6,9,48,10,16,16,24,24,18];
  const shopName=i=>{
-  if(items[i].hunt)return '사냥 전용';
+  if(items[i].hunt)return '몬스터 드롭';
   const counter=items[i].id==='blade'?'무기 상점':'방어구 상점';
   return (items[i].camp?'':'던컨의 대장간 / ')+'바람결 마을 '+counter;
  };
- const grade=i=>grades[Math.floor(i/7)];
+ const grade=(i,rank=1)=>grades[rank-1]||grades[0];
  const effect=(i,level=0)=>{
   const boost=level<=window.LeafForge.limit?level:0;
   const percent=items[i].camp?2:1;
@@ -38,7 +38,7 @@ window.LeafGearUI=(()=>{
    const i=ids.indexOf(row.itemId);
    if(i<0||row.pending)continue;
    seen.add(row.uid);book.add(row.itemId);
-   bag.push({i,uid:row.uid,option:window.LeafOptions.describe(row.options),level:Number.isSafeInteger(row.enhance)&&row.enhance>0?row.enhance:0,
+   bag.push({i,grade:window.LeafEquipment.gradeOf(row),uid:row.uid,option:window.LeafOptions.describe(row.options),level:Number.isSafeInteger(row.enhance)&&row.enhance>0?row.enhance:0,
     worn:gear.equipped?.[items[i].id]===row.uid});
   }
   return {bag,book,coins:Number.isSafeInteger(player.coins)?player.coins:0};
@@ -568,7 +568,7 @@ window.LeafGearUI=(()=>{
    info.facts(selectedInfo),info.compare(selectedInfo),el('small','',selected.resale?'보유 장비 판매':(host?'가격　':'시험 가격　')+cost(i)));
   if(i>=14){
    figures.append(el('strong','ll-source',selectedInfo.source),
-    el('small','',book.has(ids[i])?'사냥 전용 · 등록 완료':'미등록 · 위 사냥터에서 획득 가능'));
+    el('small','',book.has(ids[i])?'몬스터 드롭 · 등록 완료':'미등록 · 위 사냥터에서 획득 가능'));
   }
   if(state().preview)figures.append(el('small','','외형 미리보기　'+(shown>=0?items[shown].name:part===0?(field.hoe?.()?'호미':'빈손'):'기본 복장')));
   if(shown>=0&&shown!==i)figures.append(el('small','','기본값 비교　'+effect(shown)+' → '+effect(i)));

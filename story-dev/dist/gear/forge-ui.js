@@ -1,7 +1,7 @@
 'use strict';
 window.LeafForgeScreen=(()=>{
  const F=window.LeafForge,E=window.LeafEquipment,parts=window.PrologueParts;
- const items=[...parts.slots,...parts.campSlots,...parts.huntSlots],grades=['일반','희귀','사냥'];
+ const items=[...parts.slots,...parts.campSlots,...parts.huntSlots],grades=window.LeafEquipment.gradeNames;
  const labels={attackFlat:'공격력',attackPct:'공격력',walkPct:'보행 속도'};
  const errors={cosmetic:'외형과 도감용 장비예요.',lesson:'던컨의 단검 수업을 먼저 마쳐 주세요.',
   max:'최고 단계에 도달했어요.',unknown:'지원하지 않는 강화 단계예요.'};
@@ -39,7 +39,7 @@ window.LeafForgeScreen=(()=>{
   });
   bar.append(el('strong','lf-label',lab?'연습 장비':'보유 장비'),balance);
   const tabs=el('div','lf-tabs');
-  if(lab)grades.forEach((label,i)=>tabs.append(button('lf-tab',label,()=>{
+  if(lab)['1세트','2세트','3세트'].forEach((label,i)=>tabs.append(button('lf-tab',label,()=>{
    if(!active()||busy)return;
    chosenByTier[tier]=uid;tier=i;uid=chosenByTier[tier];render();
   })));
@@ -82,7 +82,7 @@ window.LeafForgeScreen=(()=>{
    const card=el('section','lf-confirm-body'),item=el('div','lf-confirm-item');
    const frame=el('div','lf-confirm-icon'),identity=el('div','lf-confirm-name');
    frame.append(icon(q.index));
-   identity.append(el('strong','',items[q.index].name),el('small','',grades[q.tier]+' · '+items[q.index].label+(q.worn?' · 착용 중':'')));
+   identity.append(el('strong','',items[q.index].name),el('small','',grades[q.grade-1]+' · '+items[q.index].label+(q.worn?' · 착용 중':'')));
    const level=el('div','lf-confirm-level');
    level.append(el('span','','+'+q.level),el('span','','→'),el('strong','','+'+(q.level+1)));
    item.append(frame,identity,level);
@@ -237,7 +237,7 @@ window.LeafForgeScreen=(()=>{
    }
    const q=ticket,{name,label}=items[q.index];
    title.textContent=name+' +'+q.level;
-   tag.textContent=grades[q.tier]+' · '+label;
+   tag.textContent=grades[q.grade-1]+' · '+label;
    center.append(icon(q.index));
    compare(q,!!result?.success);
    terms(q);

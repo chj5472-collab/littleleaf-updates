@@ -72,7 +72,7 @@ window.LeafBag=(()=>{
    (priority.has(r.uid)||view.filter==='all'||r[view.filter])&&
    (!query||priority.has(r.uid)||items?.[r.i]?.name?.toLocaleLowerCase('ko').includes(query)));
   const name=r=>items?.[r.i]?.name||'';
-  const gradeOf=r=>r.grade??Math.floor(r.i/7)+1,partOf=r=>r.part??r.i%7;
+  const gradeOf=r=>r.grade??1,partOf=r=>r.part??r.i%7;
   const compare={
    auto:(a,b)=>Number(b.worn)-Number(a.worn)||Number(b.star)-Number(a.star)||Number(b.lock)-Number(a.lock)||gradeOf(b)-gradeOf(a)||
     (b.level||0)-(a.level||0)||(b.option?.rank||0)-(a.option?.rank||0)||partOf(a)-partOf(b)||name(a).localeCompare(name(b),'ko')||a.index-b.index,
@@ -194,7 +194,7 @@ window.LeafBag=(()=>{
    };
    tiles.set(row.uid,cell);cell.dataset.selected=String(current===row);
    const badges=[],icon=cell.querySelector('.ll-icon')||cell;
-   cell.dataset.quality=String(row.grade??Math.floor(row.i/7)+1);
+   cell.dataset.quality=String(row.grade??1);
    if(row.star){icon.append(el('span','lb-fav','★'));badges.push('즐겨찾기')}
    if(row.lock){icon.append(el('i','lb-padlock'));badges.push('판매 잠금')}
    if(row.fresh){
@@ -246,10 +246,10 @@ window.LeafBag=(()=>{
    const amount=price(id);
    if(!Number.isSafeInteger(amount)||amount<=0)continue;
    const safe=group.filter(r=>!reserved.has(r.uid)&&!protectedItem(player,slot,r)&&(r.enhance??0)===0&&
-    (r.options===undefined||Array.isArray(r.options)&&(!r.options.length||window.LeafOptions?.describe(r.options).rank===1)));
-   const rank=first?api.plan(item).rank:Math.floor(ids.indexOf(id)/7)+1;
+    (r.options===undefined||Array.isArray(r.options)&&(!r.options.length||window.LeafOptions?.describe(r.options).protected===false)));
    const variants=new Set();
    for(const r of safe){
+    const rank=first?api.plan(item).rank:window.LeafEquipment.gradeOf(r);
     const variant=JSON.stringify(r.options||[]),option=r.options?.length?window.LeafOptions.describe(r.options).text:'';
     const spare=variants.has(variant)||(!option&&safe.length<group.length);
     offers.push({id,uid:r.uid,amount,rank,owned:group.length,variant,option,spare});
@@ -280,7 +280,7 @@ window.LeafBag=(()=>{
   const price=id=>host.price('sell',shop,id);
   if(!quoteSale(player,slot,price,first))return null;
   const name=r=>first?window.LeafFirstJob.get(r.id).name:items[ids.indexOf(r.id)].name;
-  const grade=r=>first?window.LeafFirstJob.plan(window.LeafFirstJob.get(r.id)).rarityName:['일반','희귀','사냥'][r.rank-1];
+  const grade=r=>first?window.LeafFirstJob.plan(window.LeafFirstJob.get(r.id)).rarityName:window.LeafEquipment.gradeNames[r.rank-1];
   const selected=new Set();
   let busy=false;
   function open(){

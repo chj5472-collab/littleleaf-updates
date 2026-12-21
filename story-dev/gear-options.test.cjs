@@ -27,12 +27,12 @@ test('all 21 samples get exactly one option, with deterministic type and grade b
  assert(lab.list().every(r=>r.option.rank===3&&r.option.text==='보행 속도 +3%'));
  assert.equal(lab.coins,200);assert.equal(model.bag().length,0);
 });
-test('existing grants, purchases, field drops and pending releases never roll by themselves',()=>{
+test('quest grant rolls once and pending releases never reroll',()=>{
  const {E,O,model,p,ledger}=setup();
  model.grantOnce({slot:1,rewardKey:'story.knife',quantity:1});
  const knife=model.bag()[0];
  for(const src of ['quest','restore','f8','pending','replay'])assert(!O.acquired(knife,src,()=>assert.fail(src)));
- assert.deepEqual(plain(knife.options),[]);
+ assert.equal(knife.options.length,1);
  model.openShop({shop:'duncan'});assert.deepEqual(plain(model.buy('straw_hat',5).options),[]);
  const bag=E.create({capacity:1});bag.receive('straw_hat');
  const drop=bag.receive('amethyst_fang',true);
@@ -120,40 +120,58 @@ test('standalone lab loads only the equipment dependencies and uses the local ic
  assert.doesNotMatch(read('options.js')+read('options-ui.js'),/\bsave\(|localStorage|StoryLedger|\.onDefeat\(/);
 });
 
-test('story ledger rolls once per new field item, including guaranteed hill misses and full bags',()=>{
- for(const [quest,roll,full] of [['stone',.99,false],['stone',0,false],['grass',0,true],['grass',.99,false],['boss',0,false]]){
-  const {c,E,ledger,p,model}=setup(),route=E.huntDrops().find(r=>r.quest===quest);
-  if(full)for(let i=0;i<50;i++)model.receive('straw_hat');
-  p.story={id:quest,status:'active',count:0,history:{}};
-  const mob={storyMob:true,source:'story',alive:false,monsterId:route.monsterId,storyBoss:route.boss};
-  const q={id:quest,place:route.scene,lv:route.dropLevel,total:3};
-  const rolls=[.5,roll,quest==='boss'?.35:.1,.98];
-  c.random=()=>{assert(rolls.length,'duplicate draw');return rolls.shift()};
-  vm.runInContext('Math.random=random',c);
-  const loot=ledger.defeat(p,1,mob,q,quest==='stone'?'rock':'basic');
-  assert.equal(ledger.defeat(p,1,mob,q,'basic'),undefined);
-  if(quest==='grass'&&roll>.5){assert(!loot.item);assert.equal(rolls.length,2);continue}
-  assert.equal(rolls.length,2);
-  const drop=loot.item;
-  assert.equal(drop.itemId,route.itemId);
-  assert.equal(ledger.collectGear(p,0,drop),undefined);
-  loot.item=ledger.collectGear(p,1,drop);
-  assert.equal(ledger.collectGear(p,1,drop),undefined);
-  assert.equal(rolls.length,0);
-  assert.deepEqual(plain(loot.item.options),[quest==='boss'?{critChancePct:10}:{attackPct:3}]);
-  assert.equal(!!loot.item.pending,full);
-  if(full)p.gear.inventory.shift();
-  const save=plain(p);ledger.restore(save);ledger.resume(save,1);
-  const item=save.gear.inventory.find(x=>x.uid===loot.item.uid);
-  assert(!item.pending);assert.deepEqual(plain(item.options),[quest==='boss'?{critChancePct:10}:{attackPct:3}]);
-  assert(save.gear.inventory.filter(x=>x!==item).every(x=>!x.options.length));
- }
+test('hill lesson pants remain guaranteed alongside independent random loot',()=>{
+ const {c,p,ledger}=setup();
+ p.story={id:'stone',status:'active',count:0,history:{}};
+ const mob={storyMob:true,source:'story',alive:false,monsterId:'grass_slime'};
+ const q={id:'stone',place:'hill',lv:2,total:3};
+ vm.runInContext('Math.random=()=>0',c);
+ const loot=ledger.defeat(p,1,mob,q,'rock');
+ assert(!ledger.defeat(p,1,mob,q,'rock'));
+ assert.deepEqual(plain(ledger.collectGear(p,1,loot.item).options),[{walkPct:1}]);
+ assert.equal(ledger.collectGear(p,1,loot.extra).itemId,'iron_dagger');
+ assert(!ledger.collectGear(p,1,loot.extra));
 });
-test('missing-item revisit rolls once and neither restored equipment nor quest knives are auto-enchanted',()=>{
+test('drop counts, rerolls, equipped crit and best grade after selling and reloading',()=>{
+ const {E,O,c,p,ledger}=setup(),counts=[0,0,0];
+ for(let i=0;i<100;i++){
+  const row={uid:'test',itemId:E.allIds[i%21],enhance:0,options:[]};
+  assert(O.acquired(row,'drop',fixed(i/100,0,0,0,0,0,0)));
+  counts[E.gradeOf(row)-1]++;
+  assert.equal(new Set(row.options.flatMap(Object.keys)).size,row.options.length);
+ }
+ assert.deepEqual(counts,[70,25,5]);
+ for(const source of ['shop','quest'])for(const itemId of E.allIds){
+  const item={uid:'sample',itemId,enhance:0,options:[]};
+  assert(O.acquired(item,source,()=>.999));assert.equal(E.gradeOf(item),1);
+ }
+ const model=ledger.session(p,1).model,id=E.allIds[14];
+ c.draw=fixed(.95,0,0,0,0,0,0);vm.runInContext('Math.random=draw',c);
+ const drop=ledger.groundGear(p,1,id);
+ assert.equal(E.bestGrade(p.gear,id),0);
+ const row=ledger.collectGear(p,1,drop);
+ assert.equal(E.bestGrade(p.gear,id),3);assert(!ledger.collectGear(p,1,drop));
+ assert(model.equip(row.uid));assert.equal(ledger.critChance(p),5);
+ const s=O.session({player:p,slot:1,current:()=>true,random:()=>.99});
+ assert(s.resolve(s.draw(s.quote(row.uid)),true));
+ assert.equal(row.options.length,3);assert.equal(ledger.critChance(p),10);
+ model.unequip('blade');assert(model.sell(row.uid,1));
+ model.receive(id);
+ assert.equal(E.bestGrade(E.restoreGear(plain(p.gear)),id),3);
+ assert.equal(E.bestGrade(E.restoreGear(plain(p.gear)),E.allIds[1]),0);
+});
+test('pending gear earns a codex grade only on collection',()=>{
+ const {E}=setup(),m=E.create({capacity:1}),id=E.allIds[0],a=m.receive('straw_hat');
+ const r=m.receive(id,true);r.options=[{walkPct:1},{attackPct:1}];
+ const g=E.restoreGear(plain(m.p.gear));assert.equal(E.bestGrade(g,id),0);
+ const next=E.create({player:{gear:g},capacity:1});
+ next.sell(a.uid,2);next.collectPending();assert.equal(E.bestGrade(next.p.gear,id),2);
+});
+test('revisit and quest grant roll once and restored equipment stays unchanged',()=>{
  const {c,p,E,ledger,model}=setup(),route=E.huntDrops()[0];
  model.receive('worn_cotton_shirt');
  p.story={id:'gate',place:route.scene,huntTrip:route.itemId,history:{knife:{xp:10,coins:15}}};
- const rolls=[0,.6,.7];c.random=()=>{assert(rolls.length);return rolls.shift()};
+ const rolls=[0,0,0,0,.6,.7,0,0];c.random=()=>{assert(rolls.length);return rolls.shift()};
  vm.runInContext('Math.random=random',c);
  ledger.resume(p,1);
  assert.equal(p.gear.inventory.length,2);
@@ -163,10 +181,10 @@ test('missing-item revisit rolls once and neither restored equipment nor quest k
  const item=ledger.collectGear(p,1,drop);
  assert.deepEqual(plain(item.options),[{walkPct:2}]);assert(!ledger.recover(p,1,mob));
  const saved=plain(p);ledger.restore(saved);ledger.resume(saved,1);
- assert.deepEqual(plain(saved.gear.inventory.map(r=>r.options)),[[],[],[{walkPct:2}]]);
+ assert.deepEqual(plain(saved.gear.inventory.map(r=>r.options)),[[],[{attackPct:1}],[{walkPct:2}]]);
  const novice={story:{id:'knife',status:'active',count:0,history:{}},coins:0};
  assert.equal(ledger.beginKnife(novice,0),undefined);
- assert.deepEqual(plain(novice.gear.inventory[0].options),[]);
+ assert.deepEqual(plain(novice.gear.inventory[0].options),[{attackPct:1}]);
 });
 
 test('option type and rank rolls cover each boundary including the paired critical option',()=>{
@@ -223,4 +241,16 @@ test('published joint odds are exactly the nine randomized outcomes and sum to 1
   assert(O.acquired(row,'shop',fixed(roll,grade)));
   assert.equal(Object.keys(row.options[0])[0],type);assert.equal(O.describe(row.options).rank,i+1);
  }
+});
+
+test('codex details show the historic best while the bag shows the selected copy',()=>{
+ const {E,c,p,model}=setup();
+ vm.runInContext(read('details.js'),c);
+ const id=E.allIds[14],held=model.receive(id);
+ p.gear.bestGrades={[id]:3};
+ c.addEventListener=()=>{};
+ const info=c.LeafItemDetails({el:()=>({setAttribute(){}}),ids:E.allIds,items:E.allIds.map((name,i)=>({id:E.slots[i%7],name,label:'무기'})),
+  read:()=>({bag:[{i:14,uid:held.uid}],book:new Set([id])}),grade:(_,rank)=>E.gradeNames[rank-1]});
+ assert.equal(info.gear(p,1,14,held.uid).tag,'일반 · 무기');
+ assert.equal(info.gear(p,1,14,undefined,false,true).tag,'최고 영웅 · 무기');
 });

@@ -38,9 +38,20 @@ test('the drop sheet has a lossless alpha channel and 21 double-resolution cells
  assert.equal((bits&0x3fff)+1,7*84);assert.equal(((bits>>>14)&0x3fff)+1,3*84);
  assert.equal((bits>>>28)&1,1);
 });
-test('actual kills draw one cutout for each of the seven hunting and three Leon drops',()=>{
+test('farm drop draws and credits its own sprite',()=>checkSprites({grass:0}));
+test('legacy hunting and Leon drop sprites',()=>checkSprites({rage:16,skill:18,hunt:19,test:20,boss:14,patrol:0,drill:4,watch:5}));
+test('Robin drops guaranteed pants and random gear without coins',()=>{
+ const {s,c,images,kill,draws,coins}=field();
+ s.jump('stone');s.accept(true);c.p.skills.rock=1;images[0].naturalWidth=588;
+ const m=kill();c.p.x=m.x;c.p.y=m.base;
+ s.collectField(.35);s.drawField();
+ assert.equal(coins.length,0);assert.deepEqual(draws.map(d=>d[1]),[252,0]);
+ s.pickup();s.collectField(.7);
+ assert.deepEqual([...c.p.gear.inventory.map(r=>r.itemId)],['farm_pants','iron_dagger']);
+});
+function checkSprites(cases){
  const {c,s,images,coins,draws,kill}=field();
- const cases={grass:15,stone:17,rage:16,skill:18,hunt:19,test:20,boss:14,patrol:3,drill:4,watch:5};
+
  for(const [quest,index] of Object.entries(cases)){
   s.jump(quest);s.accept(true);c.p.skills.rock=1;
   assert.equal(images.length,1);assert.equal(images[0].url,'gear/drops.webp');
@@ -64,7 +75,7 @@ test('actual kills draw one cutout for each of the seven hunting and three Leon 
   assert.equal(c.p.gear.inventory.at(-1).itemId,c.LeafEquipment.allIds[index]);
   coins.length=0;s.drawField();assert.equal(draws.length,0);assert.equal(coins.length,0);
  }
-});
+}
 test('pending art, failed loads and offscreen sprites never paint a box or affect receipt',()=>{
  const {s,c,images,draws,kill,coins}=field();
  s.jump('hunt');s.accept();kill();s.drawField();
@@ -81,13 +92,13 @@ test('a full bag keeps the same cutout, notice and pending item without creditin
  const model=c.LeafEquipment.create({player:c.p,slot:0,capacity:50});
  for(let i=0;i<50;i++)model.receive('straw_hat');
  images[0].naturalWidth=588;const m=kill();s.drawField();
- assert.deepEqual(draws.pop().slice(1,5),[84,168,84,84]);
+ assert.deepEqual(draws.pop().slice(1,5),[0,0,84,84]);
  assert.equal(messages.length,0);c.p.x=m.x;c.p.y=m.base;s.pickup();s.collectField(.7);
  assert.match(messages.at(-1),/수령 대기/);
  for(let i=0;i<360;i++)s.collectField(1/60);
  const waiting=c.p.gear.inventory.filter(i=>i.pending);
- assert.equal(waiting.length,1);assert.equal(waiting[0].itemId,'sprout_slime_cap');
- assert(!c.p.gear.collection.includes('sprout_slime_cap'));
+ assert.equal(waiting.length,1);assert.equal(waiting[0].itemId,'iron_dagger');
+ assert(!c.p.gear.collection.includes('iron_dagger'));
 });
 test('revisiting from camp uses the same outline and clears it on map change',()=>{
  const {s,c,images,draws,kill,coins}=field();
@@ -176,7 +187,11 @@ test('gear rarity glow is presentation-only and new collection notices are expli
  const drop={type:'gear',tile:14,x:100,y:200,age:.4,flight:0};
  assert(c.LeafLootFX.draw(g,drop,(_,name,x,y,size,color)=>labels.push({name,x,y,size,color})));
  assert.equal(c.LeafLootFX.tier(0).name,'일반');assert.equal(c.LeafLootFX.tier(7).name,'희귀');assert.equal(c.LeafLootFX.tier(14).name,'영웅');
- assert.equal(labels[0].name,'영웅');assert.ok(fills.length>=2);assert.ok(stops.length>=4);
+ assert.equal(labels[0].name,'영웅');
+ for(const [lines,name] of [[1,'일반'],[2,'희귀'],[3,'영웅']]){
+  c.LeafLootFX.draw(g,{...drop,tile:lines===1?14:0,value:{lines}},(_,label)=>assert.equal(label,name));
+ }
+ assert.ok(fills.length>=2);assert.ok(stops.length>=4);
  assert.match(c.LeafLootFX.notice('별빛 수정 망토',true),/^NEW · 장비도감 등록/);
  assert.match(c.LeafLootFX.notice('별빛 수정 망토',false),/^장비 획득/);
  const snapshot=JSON.stringify(drop);c.LeafLootFX.draw(g,{...drop,flight:.5});assert.equal(JSON.stringify(drop),snapshot);

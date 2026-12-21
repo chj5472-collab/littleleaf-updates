@@ -53,7 +53,7 @@ const StoryCrystal=(()=>{
   const first=!p.story.mossbackCleared||!p.gear?.collection?.includes(window.LeafEquipment.huntIds[0]);
   p.story.mossbackCleared=true;
   const item=first?StoryLedger.groundGear(p,activeCharacterSlot,window.LeafEquipment.huntIds[0]):null;
-  Story.scatter(m,{coins:15+Math.floor(Math.random()*11),item});
+  Story.scatter(m,{coins:15+Math.floor(Math.random()*11),item,extra:StoryLedger.fieldGear(p,activeCharacterSlot,'darkSanctum')});
   window.LeafChapter?.record('kill',m.monsterId,{mob:m});
   save();hud();
  }

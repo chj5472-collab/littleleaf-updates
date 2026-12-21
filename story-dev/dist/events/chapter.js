@@ -158,7 +158,7 @@ window.LeafChapter=(()=>{
   if(!spawnInfo()||!m.storyMob||m.source!=='story'||m.storyBoss||m.alive!==false||
      m.monsterId!==StoryField.monsterId(MAPS[p.map],false,'story')||!mobs.includes(m))return;
   const level=MAPS[p.map].huntLevel;
-  const loot=level?{coins:2+Math.floor(Math.random()*3),item:StoryLedger.fieldGear(p,activeCharacterSlot,place())}:
+  const loot=level||completed()?{coins:2+Math.floor(Math.random()*3),item:StoryLedger.fieldGear(p,activeCharacterSlot,place())}:
    StoryLedger.defeat(p,activeCharacterSlot,m,Story.current(),kind);
   if(on()&&current()?.status==='active')record('kill',m.monsterId,{mob:m});
   mobs=mobs.filter(x=>x!==m);

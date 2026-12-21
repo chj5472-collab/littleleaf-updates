@@ -28,7 +28,7 @@ const StoryLedger=(()=>{
   if(!lookup||g?.version!==1||!g.equipped||!Array.isArray(g.inventory))return 0;
   let total=0;
   for(const row of g.inventory){
-   if(!row?.options?.[0]?.critChancePct||row.pending||typeof row.uid!=='string'||!row.uid.trim())continue;
+   if(!row||row.pending||typeof row.uid!=='string'||!row.uid.trim())continue;
    const index=E.allIds.indexOf(row.itemId);
    if(index<0||g.equipped[E.slots[index%E.slots.length]]!==row.uid)continue;
    const option=lookup(row.options);
@@ -82,7 +82,8 @@ const StoryLedger=(()=>{
   return id?groundGear(player,slot,id):null;
  }
  function groundGear(player,slot,itemId,lesson=false){
-  const drop=Object.freeze(lesson?{itemId,lesson:true}:{itemId});
+  const lines=lesson?1:E.allIds.includes(itemId)?window.LeafOptions?.dropCount(Math.random())??1:null;
+  const drop=Object.freeze(lesson?{itemId,lesson:true,lines}:lines?{itemId,lines}:{itemId});
   unclaimed.set(drop,{player,slot});
   return drop;
  }
@@ -95,7 +96,8 @@ const StoryLedger=(()=>{
    if(drop.lesson){
     item.options=[{walkPct:1}];
     player.story.saleIds=[item.uid];
-   }else window.LeafOptions?.acquired(item,'hunt');
+   }else window.LeafOptions?.acquired(item,'drop',Math.random,drop.lines);
+   E.rememberGrade(player.gear,item);
   }
   return item;
  }
@@ -145,6 +147,7 @@ const StoryLedger=(()=>{
   if(pair.some(item=>!item))return '레온의 무기를 받을 수 없어요.';
   draft.gear.claimed[receipt]=true;
   player.gear=draft.gear;
+  for(const item of pair)window.LeafOptions?.acquired(item,'quest');
   a.blades=pair.map(item=>item.uid);
  }
  // Keep the actual pickup, including pending gear. Older saves may already
@@ -159,7 +162,7 @@ const StoryLedger=(()=>{
   if(a.count>0){a.saleIds=[];return}
   const live=session(player,slot);
   if(!live)return;
-  const normal=r=>!window.LeafOptions||LeafOptions.describe(r.options).rank===1;
+  const normal=r=>!window.LeafOptions||!LeafOptions.describe(r.options).protected;
   const bag=live.gear.inventory;
   let item=bag.find(r=>a.saleIds?.includes(r.uid)&&
    (r.itemId===lessonPants||r.itemId==='hill_leaf_pants')&&normal(r));
@@ -278,18 +281,19 @@ const StoryLedger=(()=>{
   if(q.id==='stone'){
    if(kind!=='rock'||a.id!=='stone'||a.status!=='active')return;
    (a.paidKills??={}).stone=a.count+1;
-   return {pantsOnly:true,item:a.count===0?groundGear(player,slot,lessonPants,true):null};
+   return {pantsOnly:true,item:a.count===0?groundGear(player,slot,lessonPants,true):null,extra:fieldGear(player,slot,'hill')};
   }
   const coins=row.low+Math.floor(Math.random()*(row.high-row.low+1));
   const roll=Math.random(),won=roll<row.chance;
-  // Preserve the forest tunic's original ten chances on the patrol, without
+  // Preserve the forest's original ten chances on the patrol, without
   // a second roll or a second coin drop. Already played intro kills still count.
   const journal=a.journal?.windhaven;
   const tunic=!won&&q.id==='patrol'&&journal?.index===2&&journal.forestIntro&&
    a.count+(journal.introKills||0)<10&&roll<row.chance+forestDrop.chance;
   if(!training)(a.paidKills??={})[q.id]=a.count+1;
+  if(q.id==='grass'&&q.place==='farm')return {coins,item:fieldGear(player,slot,'farm',roll)};
   if(q.id==='patrol'&&q.place==='wind')
-   return {coins,item:tunic?groundGear(player,slot,forestDrop.itemId):fieldGear(player,slot,'wind',roll)};
+   return {coins,item:fieldGear(player,slot,'wind',tunic?roll-row.chance:roll)};
   return {coins,item:won?groundGear(player,slot,row.itemId):null};
  }
  function inspect(player,slot){

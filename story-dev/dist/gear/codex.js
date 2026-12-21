@@ -90,7 +90,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
      controls.append(btn('다시 사냥',()=>{
       if(stillSelected()&&Story.canHunt(id))Story.revisit(id);
      },'ll-button ll-main'));
-    }else facts.append(el('small','lc-hint','해당 사냥을 완료한 뒤 야영지에서 다시 사냥할 수 있어요.'));
+    }else facts.append(el('small','lc-hint','모든 초반 사냥터에서 획득할 수 있어요.'));
    }
    for(const button of [tryButton(i),undo()]){
     const run=button.onclick;
@@ -123,10 +123,12 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
       if(window.innerWidth<=690)side.scrollIntoView?.({block:'nearest'});
      },'ll-cell');
      pressed(cell,i===view.index);
-     cell.title=items[i].name;
+     const best=window.LeafEquipment.bestGrade(player.gear,ids[i]);
+     if(best)cell.dataset.quality=String(best);
+     cell.title=items[i].name+(best?' · 최고 '+grade(i,best):'');
      cell.setAttribute('aria-label',cell.title+' · '+(registered(i)?'등록':'미등록'));
      if(!registered(i))cell.classList.add('ll-locked');
-     cell.append(glyph(i),el('small','',items[i].label));
+     cell.append(glyph(i),el('small','',best?grade(i,best):items[i].label));
      grid.append(cell);
      info.attach(cell,()=>active()&&grid.contains(cell),()=>({...info.gear(player,slot,i,undefined,false,true),help:'도감 · 기본 품목 기준'}));
     }

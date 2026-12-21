@@ -55,7 +55,7 @@ window.LeafGearSwap=({details,slot,rows,bag,items,grade,glyph,el,btn,info,valid,
   const copies=rows.some(other=>other!==row&&other.i===row.i);
   const name=(copies?(bag.indexOf(row)+1)+'번 · ':'')+items[row.i].name+(row.level?' +'+row.level:'');
   const text=el('span','lsw-copy');
-  text.append(el('strong','',name),el('span','',grade(row.i)+' · '+row.option.text));
+  text.append(el('strong','',name),el('span','',grade(row.i,row.grade)+' · '+row.option.text));
   tile.append(glyph(row.i),text);
   if(row.worn)tile.append(el('span','lsw-worn','착용 중'));
   list.append(tile);choices.set(row,tile);

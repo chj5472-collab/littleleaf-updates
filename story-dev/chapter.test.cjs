@@ -718,11 +718,11 @@ test('patrol retains the old forest drop chances and does not repeat credited ki
  vm.runInContext('Math.random=()=>.10',c);
  const ledger=vm.runInContext('StoryLedger',c);
  const drop=()=>ledger.defeat(p,0,{alive:false,storyMob:true,source:'story',monsterId:'grass_slime'},s.current(),'basic');
- assert.equal(drop().item.itemId,'windleaf_tunic');assert.equal(drop(),undefined);
- p.story.count=6;assert.equal(drop().item.itemId,'windleaf_tunic');
+ assert.equal(drop().item.itemId,'traveler_leather_hat');assert.equal(drop(),undefined);
+ p.story.count=6;assert.equal(drop().item.itemId,'traveler_leather_hat');
  p.story.count=7;assert.equal(drop().item,null);
  vm.runInContext('Math.random=()=>0',c);
- p.story.count=8;assert.equal(drop().item.itemId,'farm_pants');
+ p.story.count=8;assert.equal(drop().item.itemId,'iron_dagger');
 });
 
 test('F8 completes Leon training without rewards or replacing live monsters and persists the town portal',()=>{

@@ -220,14 +220,14 @@ window.LeafFieldPreview=(()=>{
   const apply=dialog.querySelector('[data-field]'),exit=dialog.querySelector('[data-exit]');
   const tabs=Array.from(dialog.querySelectorAll('[data-page]'));
   const hints={
-    starter:'사냥 7종 드롭은 장비 실험실에서 시험하세요. 장비실을 닫으면 시험 기록이 초기화됩니다.',
+    starter:'몬스터 전용 7종 드롭은 장비 실험실에서 시험하세요. 장비실을 닫으면 시험 기록이 초기화됩니다.',
     weapons:'1차 8개 방어구 세트의 전용 무기 26종입니다. 같은 직업·기본 무기를 착용한 뒤 필드 외형을 시험하세요. 지급과 능력치는 미정입니다.',
     jobs:'검수 속도로 원본 칸을 순서대로 봅니다. 실제 전투 속도와 장비는 유지돼요.',
     prologue:'내 착용 보기로 프롤로그 외형을 확인하세요. 이 화면의 부위 선택은 실제 장비에 영향을 주지 않습니다.',
     forge:'연습 장비로 비용과 확률을 확인하세요. 장비실을 닫으면 결과가 초기화됩니다.',
     options:'시험 장비 21종을 무작위 옵션과 함께 획득합니다. 이곳의 연습 결과는 캐릭터에 반영되지 않아요.',
     sets:'왕실 수비대와 단풍 탐험대 외형을 시험합니다. 필드에는 현재 플레이 중인 모험가의 성별로 표시됩니다.',
-    catalog:'일반·희귀 장비 14종입니다. 모험가 장비실에서 부위별로 섞어 입어 보세요.',
+    catalog:'상점 장비 14종입니다. 모험가 장비실에서 부위별로 섞어 입어 보세요.',
     ui:'브레이커 예시로 장비·스킬·스탯·퀵슬롯을 시험합니다. 실제 캐릭터에는 영향을 주지 않습니다.'
   };
   let page=null,busy=false,resetButton,show;

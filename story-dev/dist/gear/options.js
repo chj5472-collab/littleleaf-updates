@@ -1,5 +1,5 @@
 'use strict';
-// e144e21 uses one numeric option object. Its rank is derived, never persisted separately.
+// Line strength and equipment grade are independent.
 // Character rewards, save scheduling and combat invalidation stay with the story host.
 window.LeafOptions=(()=>{
  const E=window.LeafEquipment;
@@ -12,12 +12,22 @@ window.LeafOptions=(()=>{
  const criticalTiers=[null,...[[5,20],[8,25],[10,30]].map(([chance,damage],i)=>
   Object.freeze({rank:i+1,chance,damage}))];
  function critical(list){
-  if(!Array.isArray(list)||list.length!==1)return null;
+  if(!Array.isArray(list)||!list.length)return null;
+  if(list.length>1){
+   const lines=list.filter(o=>o?.critChancePct);
+   return lines.length===1?critical(lines):null;
+  }
   const o=list[0],n=o?.critChancePct;
   if(!Number.isInteger(n)||Object.keys(o).length!==1)return null;
   return criticalTiers[n===5?1:n===8?2:n===10?3:0];
  }
  function describe(list){
+  if(Array.isArray(list)&&list.length>1){
+   const parts=list.map(o=>describe([o]));
+   const known=list.length<=3&&parts.every(o=>o.rank>0)&&new Set(list.map(o=>Object.keys(o)[0])).size===list.length;
+   return {rank:known?Math.max(...parts.map(o=>o.rank)):-1,label:known?list.length+'줄':'기존',
+    protected:true,text:parts.map(o=>o.text).join(' · ')};
+  }
   const crit=critical(list);
   if(crit)return {rank:crit.rank,label:ranks[crit.rank],protected:crit.rank>1,
    text:'치명타 확률 +'+crit.chance+'%p · 치명타 데미지 +'+crit.damage+'%',critical:true};
@@ -38,21 +48,39 @@ window.LeafOptions=(()=>{
   return {rank:rank||-1,label:ranks[rank]||'기존',text:lines.join(' · ')||'기존 옵션',
    protected:rank!==1};
  }
- function roll(random){
+ function roll(random,used){
   const type=random(),chance=random();
   if(![type,chance].every(n=>Number.isFinite(n)&&n>=0&&n<1))return null;
   const amount=chance<odds[0]/100?1:chance<(odds[0]+odds[1])/100?2:3;
-  const attackEnd=typeOdds.attackPct/100,critEnd=(typeOdds.attackPct+typeOdds.critChancePct)/100;
-  if(type>=attackEnd&&type<critEnd)return Object.freeze({critChancePct:criticalTiers[amount].chance});
-  return Object.freeze({[type<attackEnd?'attackPct':'walkPct']:amount});
+  const pool=['attackPct','critChancePct','walkPct'].filter(k=>!used.has(k));
+  let point=type*pool.reduce((sum,k)=>sum+typeOdds[k],0);
+  for(const key of pool){
+   point-=typeOdds[key];
+   if(point<0)return {[key]:key==='critChancePct'?criticalTiers[amount].chance:amount};
+  }
+  return null;
+ }
+ function rollLines(random,count){
+  const used=new Set(),lines=[];
+  for(let i=0;i<count;i++){
+   const line=roll(random,used);
+   if(!line)return null;
+   used.add(Object.keys(line)[0]);lines.push(line);
+  }
+  return lines;
  }
  // Opt-in at creation only. Neither restoring a save nor collecting a pending item calls this.
- function acquired(row,source,random=Math.random){
-  if(!supported(row)||!['shop','hunt'].includes(source)||row.enhance!==0||
+ function dropCount(n){
+  return !Number.isFinite(n)||n<0||n>=1?0:n<.70?1:n<.95?2:3;
+ }
+ function acquired(row,source,random=Math.random,lines){
+  if(!supported(row)||!['shop','hunt','quest','drop'].includes(source)||row.enhance!==0||
      !Array.isArray(row.options)||row.options.length)return false;
-  const o=roll(random);
+  const count=source==='drop'&&E.allIds.includes(row.itemId)?lines??dropCount(random()):1;
+  if(![1,2,3].includes(count))return false;
+  const o=rollLines(random,count);
   if(!o||row.options.length)return false;
-  row.options=[{...o}];return true;
+  row.options=o;return true;
  }
  function entries(player,first=false){
   if(first)return window.LeafFirstJob.rows(player);
@@ -75,7 +103,7 @@ window.LeafOptions=(()=>{
     row.uid===player.story.knifeUid||player.story?.id==='veronTrade'&&player.story.saleIds?.includes(row.uid);
    const reason=lesson?'lesson':option.rank<0||!valid(level)?'unknown':
     !valid(coins)||coins<cost?'funds':null;
-   return {uid:row.uid,itemId:row.itemId,slot,index,tier,level,worn,cost,coins,reason,
+   return {uid:row.uid,itemId:row.itemId,slot,index,tier,grade:E.gradeOf(row),level,worn,cost,coins,reason,
     option:Object.freeze(option)};
   }
   function list(){return active()?entries(player,first).map(info):[]}
@@ -99,11 +127,11 @@ window.LeafOptions=(()=>{
    if(!offer||ticket!==offer.ticket)return null;
    const record=offer;offer=null;
    if(!unchanged(record))return null;
-   const next=roll(random);
+   const next=rollLines(random,Math.max(1,record.row.options?.length||0));
    if(!next||!unchanged(record))return null;
    player.coins-=ticket.cost;
    const result=Object.freeze({uid:ticket.uid,slot,cost:ticket.cost,coins:player.coins,
-    before:ticket.option,after:Object.freeze(describe([next]))});
+    before:ticket.option,after:Object.freeze(describe(next))});
    choice={row:record.row,ticket:info(record.row),next,result};
    return result;
   }
@@ -111,7 +139,7 @@ window.LeafOptions=(()=>{
    if(!choice||choice.result!==result||typeof accept!=='boolean')return false;
    const record=choice;choice=null;
    if(!unchanged(record))return false;
-   if(accept)record.row.options=[{...record.next}];
+   if(accept)record.row.options=record.next;
    return true;
   }
   return Object.freeze({list,quote,draw,resolve,get coins(){return valid(player.coins)?player.coins:0},
@@ -157,5 +185,5 @@ window.LeafOptions=(()=>{
    value:type==='critChancePct'?'+'+criticalTiers[i+1].chance+'%p / +'+criticalTiers[i+1].damage+'%':'+'+(i+1)+'%',
   })))
  })));
- return Object.freeze({ranks,odds,typeOdds,outcomes,critical,describe,acquired,session,practice,sample,maySell,confirmSale});
+ return Object.freeze({ranks,odds,typeOdds,outcomes,critical,describe,dropCount,acquired,session,practice,sample,maySell,confirmSale});
 })();

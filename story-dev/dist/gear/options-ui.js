@@ -1,7 +1,7 @@
 'use strict';
 window.LeafOptionScreen=(()=>{
  const O=window.LeafOptions,parts=window.PrologueParts;
- const items=[...parts.slots,...parts.campSlots,...parts.huntSlots],grades=['일반','희귀','사냥'];
+ const items=[...parts.slots,...parts.campSlots,...parts.huntSlots],grades=window.LeafEquipment.gradeNames;
  function el(tag,cls,text){
   const node=document.createElement(tag);node.className=cls;
   if(text!==undefined)node.textContent=text;
@@ -170,7 +170,7 @@ window.LeafOptionScreen=(()=>{
    }
    table.append(line);
   }
-  probability.append(summary,table,el('small','lo-probability-note','치명타는 확률 / 추가 피해 순서입니다. 매 추첨은 독립적이며 보장 횟수는 없어요.'));
+  probability.append(summary,table,el('small','lo-probability-note','첫 줄 기준 확률입니다. 줄 수는 유지되고 다음 줄은 중복 없이 뽑아요. 치명타는 확률 / 추가 피해 순서입니다.'));
   const actions=el('div','lo-actions'),message=el('p','lf-result'),history=el('div','lo-history');
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
   const log=el('details','lo-probability lo-log');
@@ -250,7 +250,7 @@ window.LeafOptionScreen=(()=>{
    }
    const {index,level,tier,option}=selected;
    name.textContent=items[index].name+(level?' +'+level:'');
-   tag.textContent=grades[tier]+' · '+items[index].label+(selected.worn?' · 착용 중':'');
+   tag.textContent=grades[selected.grade-1]+' · '+items[index].label+(selected.worn?' · 착용 중':'');
    banner.dataset.rank=String(result?.after.rank??option.rank);banner.dataset.phase=phase;
    banner.append(icon(index),el('span','',result?'새 옵션을 발견했어요':option.protected?'자동 판매 보호 중':'장비 추가 옵션'));
    if(phase&&phase!=='keep'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)glints(banner,phase);

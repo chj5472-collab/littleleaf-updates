@@ -43,10 +43,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   if(i===0)sources.push('Lv.3 나만의 작은 검');
   if(i===3)sources.push('작은 언덕 · 로빈의 돌 던지기 수업');
   if(i===14)sources.push('암흑잎의 봉인전 · 첫 처치');
-  if(i===15)sources.push('베론의 농장 · 풀방울');
-  for(const row of window.LeafEquipment.fieldLoot){
-   if(row.itemId===ids[i])sources.push(row.name+' · '+row.mob+(codex?'':' '+row.weight/100+'%'));
-  }
+  sources.push('Lv.1~10 모든 사냥터 몬스터');
   return sources.join(' / ');
  }
  function gear(player,slot,i,uid,showRemoval=false,codex=false){
@@ -74,15 +71,17 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   const equipped=active?'현재 착용 중':player.job?'모험가 전용 · 전직 후 착용 불가':
    '실제 착용　'+actual+(old?' · '+summary(values([old],slot)):'');
   const note=changes.length||player.job?'':removal?'해제 시 능력치 변화 없음':active?'':'교체 시 능력치 변화 없음';
-  const tag=grade(i)+' · '+items[i].label;
+  const E=window.LeafEquipment,best=codex&&E.bestGrade(player.gear,ids[i]);
+  const quality=best||E.gradeOf(target.row);
+  const tag=(best?'최고 ':'')+grade(i,quality)+' · '+items[i].label;
   const value=values([target],slot);
   const stage=level||enhancements.has(part)?'강화 +'+level:
    stats.some(([key])=>value[key])?'옵션 적용':'외형 · 도감용';
   const detail=summary(value),option=window.LeafOptions.describe(target.row?.options);
   return {title:items[i].name,tag,stage:codex?null:stage,detail,option:codex?null:option,source:source(i,codex),equipped,changes,note,removal,gearTotals:true,
-   facts:[['착용 직업','모험가'],['장착 부위',items[i].label],['분류',grade(i)],['획득 레벨',items[i].level!=null?'Lv. '+items[i].level:'별도 지정 없음']],
+   facts:[['착용 직업','모험가'],['장착 부위',items[i].label],[best?'최고 획득 등급':'등급',grade(i,quality)],['획득 레벨',items[i].level!=null?'Lv. '+items[i].level:'별도 지정 없음']],
    meta:'보유 '+count+'개 · 도감 '+(book.has(ids[i])?'등록':'미등록'),
-   icon:()=>glyph(i),tier:Math.floor(i/7)};
+   icon:()=>glyph(i),tier:quality-1};
  }
  function job(item,current,worn,armor=false,jobName='현재 직업'){
   const keys=[['atk','공격력',''],['interval','기본 간격','초'],['range','사거리',''],

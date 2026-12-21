@@ -25,7 +25,7 @@ window.LeafForge=(()=>{
    const part=E.slots[index%7],tier=Math.floor(index/7);
    const type=types[part],worn=gear.equipped?.[part]===row.uid;
    const locked=!type?'cosmetic':protectedKnife(player,row)?'lesson':level>limit?'unknown':level===limit?'max':null;
-   result.push({row,index,part,tier,level,worn,locked});
+   result.push({row,index,part,tier,grade:E.gradeOf(row),level,worn,locked});
   }
   return result;
  }
@@ -64,7 +64,7 @@ window.LeafForge=(()=>{
    const balance=gear.forgeShards??0;
    const required=first&&!locked?window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).rank*(level+1):0;
    const cost=locked||material?0:first?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId))*(level+1):costs[tier][level];
-   return {uid:row.uid,itemId:row.itemId,slot,index,tier,part,level,worn,coins,cost,
+   return {uid:row.uid,itemId:row.itemId,slot,index,tier,grade:E.gradeOf(row),part,level,worn,coins,cost,
     ...(first?{material,required,...(material?{balance}:{})}:{}),
     stat:type?.key,value:type&&level<=limit?(first?window.LeafFirstJob.power(stat,level):type.base[tier]+level):null,
     chance:locked?0:rates[level],reason:locked||(material&&(!valid(balance)||balance<required)?'shards':null)||(!valid(coins)||coins<cost?'funds':null)};

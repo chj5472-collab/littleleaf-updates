@@ -56,8 +56,8 @@ test('low HP, immunity, death and both arena edges',()=>{
 test('a defeated boss cannot pay or record twice',()=>{
  const {c,m,boss}=fight();let loot=0,perfect=0;
  Object.assign(c,{window:c,activeCharacterSlot:0,LeafEquipment:{huntIds:['blade']},LeafPerfect:{finish(){perfect++}},
-  StoryLedger:{groundGear:()=>({itemId:'blade'})},save(){},hud(){}});
- c.Story.scatter=(_,drop)=>{assert.equal(drop.item.itemId,'blade');assert(drop.coins>=15&&drop.coins<=25);loot++};
+  StoryLedger:{groundGear:()=>({itemId:'blade'}),fieldGear:()=>({itemId:'extra'})},save(){},hud(){}});
+ c.Story.scatter=(_,drop)=>{assert.equal(drop.item.itemId,'blade');assert.equal(drop.extra.itemId,'extra');assert(drop.coins>=15&&drop.coins<=25);loot++};
  m.alive=false;boss.finish(m);boss.finish(m);
  assert.equal(loot,1);assert.equal(perfect,1);assert(c.p.story.mossbackCleared);assert.equal(c.mobs.length,0);
 });
@@ -68,10 +68,10 @@ test('saved chapter cave visit spawns one Lv.10 mossback and lets Z claim its re
  w.window=w;
  for(const name of ['dist/gear/model','dist/gear/ledger','dist/gear/materials','dist/maps/story-field','dist/events/crystal','story'])
   vm.runInContext(fs.readFileSync(__dirname+'/'+name+'.js','utf8'),w,{filename:name});
- const S=vm.runInContext('Story',w);S.refreshChapter();S.refreshChapter();
+ const S=vm.runInContext('Math.random=()=>0;Story',w);S.refreshChapter();S.refreshChapter();
  assert.equal(w.mobs.length,1);const m=w.mobs[0];
  assert(m.mossback&&m.storyBoss&&m.level===10&&m.hp===396);assert.equal(S.monsters[m.monsterId],'잠식된 이끼거북');
  m.alive=false;S.killed(m,'basic');assert(w.p.story.mossbackCleared);
  S.collectField(.7);assert(!w.p.coins);w.keys.add('Z');S.collectField(.26);S.collectField(.26);
- assert(w.p.coins>=15&&w.p.coins<=25);assert.equal(w.p.gear.inventory.length,1);
+ assert(w.p.coins>=15&&w.p.coins<=25);assert.deepEqual([...w.p.gear.inventory.map(r=>r.itemId)],['amethyst_fang','iron_dagger']);
 });

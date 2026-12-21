@@ -844,6 +844,10 @@ const Story=(()=>{
    prepareDropArt();
    add('gear',loot.item,0,window.LeafEquipment.allIds.indexOf(loot.item.itemId));
   }
+  if(loot.extra){
+   prepareDropArt();
+   add('gear',loot.extra,loot.item?(loot.coins?84:42):0,window.LeafEquipment.allIds.indexOf(loot.extra.itemId));
+  }
  }
  const nearDrop=(d,floor=d.oy)=>Math.abs(p.x-d.x)<=112+(window.LeafFirstJob?.stat(p,"radius")||0)&&Math.abs(p.y-floor)<=58;
  function pickup(){pickupQueued=true}
@@ -893,7 +897,8 @@ const Story=(()=>{
   const known=p.gear?.collection?.includes(d.value.itemId)===true;
   const item=StoryLedger.collectGear(p,activeCharacterSlot,d.value);
   if(!item)return;
-  const name=lootName(item);
+  const name=(d.value.lines?'['+window.LeafEquipment.gradeNames[d.value.lines-1]+'] ':'')+lootName(item);
+  d.soundTile=d.value.lines?(d.value.lines-1)*7:d.tile;
   if(item.pending)return name+' · 가방이 가득 차 수령 대기 중입니다.';
   d.unique=!!window.LeafFirstJob?.get(item.itemId)?.chapter;
   if(d.unique)return (known?'✦ 보스 고유 장비 · ':'✦ NEW · 고유 장비 등록 · ')+name;
@@ -954,12 +959,12 @@ const Story=(()=>{
    if(!notice){d.flight=0;return true}
    if(get()?.id==='grass')get().pickupTaught=true;
    // Only settled equipment gets a tier chime. Unique drops take priority.
-   if(d.unique!==undefined&&(!bestGear||d.unique||!bestGear.unique&&d.tile>bestGear.tile))bestGear=d;
+   if(d.unique!==undefined&&(!bestGear||d.unique||!bestGear.unique&&d.soundTile>bestGear.soundTile))bestGear=d;
    dirty=true;window.LeafHuntLog?.push(notice);
    return false;
   });
   if(dirty){save();hud()}
-  if(dirty||nativePickup)window.LeafLootFX?.pickup?.(bestGear?.tile,bestGear?.unique);
+  if(dirty||nativePickup)window.LeafLootFX?.pickup?.(bestGear?.soundTile,bestGear?.unique);
  }
  function drawField(){
   for(const d of pickups){
@@ -1045,6 +1050,8 @@ const Story=(()=>{
    progress(xp);
   }
   else if(get().count<q.total){
+   if((q.id==='grass'||q.id==='stone')&&m.source==='story'&&m.storyMob&&!p.job)
+    scatter(m,{pantsOnly:true,item:StoryLedger.fieldGear(p,activeCharacterSlot,q.place)});
    if(q.id==='grass')hint('기본 공격으로 마지막 타격을 해야 해요.');
    if(q.goal==='돌')hint(p.skills.rock?'돌 던지기로 마지막 타격을 해야 해요.':'스킬창에서 돌 던지기를 먼저 배워 주세요.');
   }

@@ -28,28 +28,27 @@
       'jade_training_gloves','redcap_boots','starlight_cape'
     ]);
     const allIds = Object.freeze([...itemIds,...huntIds]);
-    // One roll per regular monster. Each row keeps its original total gear chance.
-    // Entries use basis points so even split hunting pools have exact boundaries.
-    const fieldLoot=Object.freeze(pinned?[]:[
-      ['wind','바람이 머무는 숲','풀방울',700,3,[2]],
-      ['mushroom','햇살 버섯숲','버섯방울',500,5,[5]],
-      ['crystal','별빛 수정숲','수정방울',500,6,[6]],
-      ['mistVale','물안개 계곡','이슬꼬리 수달',500,4,[5,4]],
-      ['mapleDusk','해질녘 단풍숲','단풍뿔 사슴',600,2,[2,3]],
-      ['whisperWood','속삭이는 고목숲','가시등 멧돼지',700,1,[1,6]],
-      ['darkSanctum','검게 물든 성소','침식된 석상병',800,0,[0,6]]
-    ].flatMap(([scene,name,mob,total,part,pool])=>{
-      const rows=[[ids[part],total*4/10],[campIds[part],total*3/10],
-        ...pool.map(i=>[huntIds[i],total*3/10/pool.length])];
-      return rows.map(([itemId,weight])=>Object.freeze({scene,name,mob,itemId,weight}));
-    }));
+    // Preserve total rates. Conditional on a gear drop every adventurer item is equally likely.
+    const fieldLoot=Object.freeze(pinned?{}:{farm:.05,hill:.05,wind:.07,mushroom:.05,
+      crystal:.05,mistVale:.05,mapleDusk:.06,whisperWood:.07,darkSanctum:.08});
     function fieldItem(scene,roll){
-      let end=0;
-      for(const row of fieldLoot)if(row.scene===scene){
-        end+=row.weight;
-        if(roll<end/10000)return row.itemId;
-      }
-      return null;
+      const chance=fieldLoot[scene];
+      if(!Number.isFinite(roll)||roll<0||!(roll<chance))return null;
+      return allIds[Math.min(allIds.length-1,Math.floor(roll/chance*allIds.length))];
+    }
+    const gradeNames=Object.freeze(['일반','희귀','영웅','전설','신화']);
+    function gradeOf(item){
+      return Math.min(gradeNames.length,Math.max(1,Array.isArray(item?.options)?item.options.length:0));
+    }
+    function bestGrade(gear,id){
+      if(!allIds.includes(id)||!gear?.collection?.includes(id))return 0;
+      const rank=gear.bestGrades?.[id];
+      return Number.isInteger(rank)&&rank>0&&rank<=gradeNames.length?rank:1;
+    }
+    function rememberGrade(gear,item){
+      if(item.pending||!allIds.includes(item.itemId))return;
+      const rank=gradeOf(item);
+      if(rank>1&&rank>bestGrade(gear,item.itemId))(gear.bestGrades??={})[item.itemId]=rank;
     }
     const knife = ids[0], reward = 'story.knife';
     const defaultBlade = Object.freeze({name:'낡은 단검', itemId:null, attackFlat:0,
@@ -101,7 +100,7 @@
         const result = [];
         for (const item of rows(list)) {
           if (!item || typeof item.uid !== 'string' || !item.uid.trim() || seen.has(item.uid)
-              || !slotOf(item.itemId) || (pending && item.itemId === knife)) continue;
+              || !slotOf(item.itemId) || (pinned && pending && item.itemId === knife)) continue;
           seen.add(item.uid);
           result.push({uid:item.uid,itemId:item.itemId,
             enhance:Number.isSafeInteger(item.enhance) && item.enhance>=0 ? item.enhance : 0,
@@ -125,6 +124,11 @@
       if (pinned) return {version:1,items,equipped,catalog:[...catalog],grants,pendingDrops};
       for (const item of pendingDrops) item.pending=true;
       const restored={version:1,inventory:items.concat(pendingDrops),equipped,collection:[...catalog],claimed:grants};
+      for(const id of catalog){
+        const rank=bestGrade(data,id);
+        if(rank>1)(restored.bestGrades??={})[id]=rank;
+      }
+      items.forEach(item=>rememberGrade(restored,item));
       if(Number.isSafeInteger(data?.forgeShards)&&data.forgeShards>=0)restored.forgeShards=data.forgeShards;
       if(Array.isArray(data?.firstPresets)){
         restored.firstPresets=data.firstPresets.slice(0,3).map(entry=>{
@@ -167,10 +171,11 @@
       const room = () => capacity===Infinity || bag().length < capacity;
       function register(item) {
         if (!catalog.includes(item.itemId)) catalog.push(item.itemId);
+        if(!pinned)rememberGrade(gear,item);
       }
       function receive(itemId, allowPending=false) {
         const waiting = !room();
-        if (!slotOf(itemId) || (waiting && (!allowPending || itemId===knife))) return null;
+        if (!slotOf(itemId) || (waiting && (!allowPending || pinned && itemId===knife))) return null;
         let uid;
         do { uid='g'+(++serial); } while (allocated.has(uid));
         allocated.add(uid);
@@ -228,7 +233,9 @@
         if (request.slot!==slot || request.rewardKey!==reward || request.quantity!==1 ||
             request.force || request.replay) return 'retry';
         if (grants[reward]===true) return 'alreadyGranted';
-        if (!receive(knife)) return 'retry';
+        const blade=receive(knife);
+        if (!blade) return 'retry';
+        if(!pinned&&typeof window!=='undefined')window.LeafOptions?.acquired(blade,'quest');
         grants[reward] = true;
         return 'granted';
       }
@@ -344,7 +351,7 @@
         openShop:({shop}={})=>['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop) && open({kind:'shop',shop}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
     }
-    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem});
+    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeOf,bestGrade,rememberGrade});
   }
   return Object.freeze(contract(false));
 });
