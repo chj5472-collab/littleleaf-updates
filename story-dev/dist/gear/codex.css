@@ -85,7 +85,10 @@
  background:linear-gradient(#fff8de,#f1d08a);border-color:#a06926
 }
 #inventoryDetails .ll-book .ll-cell .ll-icon{width:min(96%,clamp(40px,6.9dvh,56px));height:auto;aspect-ratio:1}
-#inventoryDetails .ll-book .ll-cell small{font-size:12px;color:inherit;white-space:nowrap}
+#inventoryDetails .ll-book .ll-cell small{
+ font-size:12px;line-height:1.25;color:inherit;background:none;white-space:normal;word-break:keep-all;
+ overflow-wrap:anywhere;text-align:center;max-width:100%;min-height:2.5em;display:block;padding:0
+}
 #inventoryDetails .ll-book button.ll-locked{
  background:#e8dfc7;border-color:#ac9167;color:#5c4932;box-shadow:inset 0 1px 3px #68401238
 }
@@ -232,8 +235,6 @@
  #inventoryDetails .lc-codex .ll-grid.ll-book{max-height:42dvh;flex:auto}
 }
 
-#inventoryDetails .lc-best-grade{display:inline-block;white-space:nowrap;font-size:12px;line-height:1.5;background:#15382e;border-radius:5px;padding:1px 7px}
-#inventoryDetails .lc-set-limit{white-space:nowrap;font-size:11px;color:#664622}
 
 #inventoryDetails .lc-codex .ll-grid.ll-book{
  grid-auto-rows:max-content;overflow-x:hidden;scrollbar-gutter:stable

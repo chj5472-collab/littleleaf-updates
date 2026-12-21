@@ -1,6 +1,6 @@
 'use strict';
 // Per-window selection only. Inventory UIDs and the permanent collection remain separate.
-window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,portrait,tryButton,undo,notice})=>{
+window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryButton,undo,notice})=>{
  const {milestone,slots}=window.LeafEquipment;
  // Store bare names. Only actual sets receive the suffix, never equipment categories.
  const setNames=['풍요의 첫걸음','숲길 여행자','태초의 새싹'];
@@ -10,7 +10,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
  // These entries are display-only. Keep them outside the adventurer bonus IDs.
  function laterGroups(job){
   const armor=window.LeafSharedArmor,first=window.LeafFirstJob;
-  if(!armor||!first)return [];
+  if(!Object.hasOwn(jobs,job)||!armor||!first)return [];
   const groups=new Map();
   const pool=[...armor.items,...armor.exclusive,...window.LeafFirstWeapons.list(job)];
   for(const item of pool){
@@ -158,12 +158,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
     const label=el('div','ll-book-group');
     label.classList.add('lc-adventurer-set');
     const E=window.LeafEquipment,lv=E.levelOf(group[0]);
-    const best=Math.max(...group.map(id=>E.bestGrade(player.gear,id)));
-    const badge=el('b','lc-best-grade',best?'최고 '+E.gradeNames[best-1]:'미획득');
-    badge.style.color=best?E.gradeColors[best-1]:'#c3cfcb';
-    badge.title='세트에서 실제로 획득한 최고 등급';
-    label.append(el('strong','','Lv.'+lv+' '+setTitle(setNames[start/width])+' ('+count+'/'+group.length+')'),badge,
-     el('small','lc-set-limit','상한 '+E.gradeNames[E.gradeCap(lv)-1]),
+    label.append(el('strong','','Lv.'+lv+' '+setTitle(setNames[start/width])+' ('+count+'/'+group.length+')'),
      el('span','',info.setBase(start,group.length,slot)));
     grid.append(label);
     for(let j=0;j<group.length;j++){
@@ -171,15 +166,10 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
      if(!visible(i))continue;
      const cell=btn('',()=>choose(i,cell),'ll-cell');
      pressed(cell,i===view.index);
-     const best=window.LeafEquipment.bestGrade(player.gear,ids[i]);
-     if(best){
-      cell.dataset.quality=String(best);
-      cell.style.setProperty('--rim',window.LeafEquipment.gradeColors[best-1]);
-     }
-     cell.title=items[i].name+(best?' · 최고 '+grade(i,best):'');
+     cell.title=items[i].name;
      cell.setAttribute('aria-label',cell.title+' · '+(registered(i)?'등록':'미등록'));
      if(!registered(i))cell.classList.add('ll-locked');
-     cell.append(glyph(i),el('small','',best?grade(i,best):items[i].label));
+     cell.append(glyph(i),el('small','',items[i].name));
      grid.append(cell);
      info.attach(cell,()=>active()&&grid.contains(cell),()=>({...info.gear(player,slot,i,undefined,false,true),help:'도감 · 기본 품목 기준'}));
     }
@@ -205,7 +195,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
      if(!registered(i))cell.classList.add('ll-locked');
      const art=first.icon(item);
      art.classList.add('ll-icon');
-     cell.append(art,el('small','',group.level?parts[item.slot]:'Lv.'+plan.level));
+     cell.append(art,el('small','',item.name));
      grid.append(cell);
      info.attach(cell,()=>active()&&grid.contains(cell),()=>designData(entries[i-ids.length]));
     });
@@ -225,7 +215,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
    },'ll-button lc-filter');
    pressed(filter,index===view.filter);filter.disabled=!n;filters.append(filter);
   });
-  left.append(filters,grid,el('div','lc-key','최고는 세트 내 획득 기록 · 상한은 가능한 태생 등급 · 판매 후에도 기록 유지'));
+  left.append(filters,grid);
   layout.append(left,side);
   const tabs=el('div','lc-library-tabs');
   tabs.setAttribute('role','group');tabs.setAttribute('aria-label','도감 종류');

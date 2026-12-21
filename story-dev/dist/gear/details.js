@@ -48,9 +48,9 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   sources.push('Lv.1~10 모든 사냥터 몬스터');
   return sources.join(' / ');
  }
- function gearFacts(player,i,quality,best=false){
+ function gearFacts(player,i,quality,codex=false){
   const E=window.LeafEquipment;
-  return [['착용 직업','모험가'],['장착 부위',items[i].label],[best?'최고 획득 등급':'등급',grade(i,quality)],['착용 레벨','Lv. '+E.levelOf(ids[i]),E.canWear(player,ids[i])?null:'locked']];
+  return [['착용 직업','모험가'],['장착 부위',items[i].label],...(codex?[]:[['등급',grade(i,quality)]]),['착용 레벨','Lv. '+E.levelOf(ids[i]),E.canWear(player,ids[i])?null:'locked']];
  }
  // Sold items no longer have a bag UID. Read the receipt without restoring the item.
  function receipt(player,row){
@@ -88,14 +88,14 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   const E=window.LeafEquipment,best=codex&&E.bestGrade(player.gear,ids[i]);
   const quality=best||E.gradeOf(target.row);
   const base=codex?null:E.intrinsic(target.row||{itemId:ids[i]});
-  const tag=(best?'최고 ':'')+grade(i,quality)+' · '+items[i].label;
+  const tag=codex?items[i].label:grade(i,quality)+' · '+items[i].label;
   const value=values([target],slot);
   const stage=level||enhancements.has(part)?'강화 +'+level:
    stats.some(([key])=>value[key])?'옵션 적용':'외형 · 도감용';
   const detail=summary(value),option=window.LeafOptions.describe(target.row?.options);
   const card=base?{level,options:target.row?.options||[],stock:uid==null}:null;
   return {card,title:items[i].name,required:E.levelOf(ids[i]),usable:E.canWear(player,ids[i]),base,quality,tag,stage:codex?null:stage,detail,option:codex?null:option,source:source(i,codex),equipped,changes,note,removal,gearTotals:true,
-   facts:gearFacts(player,i,quality,best),
+   facts:gearFacts(player,i,quality,codex),
    meta:'보유 '+count+'개 · 도감 '+(book.has(ids[i])?'등록':'미등록'),
    icon:()=>glyph(i),tier:quality-1};
  }
