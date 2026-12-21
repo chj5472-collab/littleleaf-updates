@@ -1809,7 +1809,7 @@ window.LeafRoads=(()=>{
    const q=objective(),target=q?.map===map.storyId&&q.kind==='kill'&&q.target===m.monsterId;
    const marked=m.cardStacks||m.darkMarks;
    const lift=boss?(marked?192:182):marked?130:m.hp<m.maxHP?112:99;
-   tag(g,m.x,m.y-lift,(target?'◆ ':m.rare?'★ ':'')+m.name,target||m.rare?'#ffe270':'#e6eff5');
+   tag(g,m.x,m.y-lift,(target?'◆ ':m.rare?'★ ':'')+'Lv.'+m.level+' '+m.name,target||m.rare?'#ffe270':'#e6eff5');
   }
   g.restore();return true;
  }

@@ -67,6 +67,13 @@ const AscentHunt=(()=>{
   hud();
  }
  function strike(m,dt){
+  // Advance the swing even on contact. Both hits share the engine's damage and immunity.
+  if(!m.alive)return false;
+  if(swingHit(m,dt))return true;
+  return m.monsterId==='blightGuard'&&m.hurt<=0&&m.stun<=0&&immune<=0&&!Story.god&&
+   Math.abs(m.x-p.x)<32&&Math.abs(m.y-p.y)<42;
+ }
+ function swingHit(m,dt){
   const {l,h,k}=m.site;
   m.x=clamp(m.x,l,h);m.cool-=dt;
   if(m.hurt>0||m.stun>0){m.swing=null;m.cool=Math.max(.45,m.cool);return false}

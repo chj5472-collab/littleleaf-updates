@@ -105,7 +105,8 @@ const StoryField=(()=>{
   g.font='bold 14px "Malgun Gothic",system-ui,sans-serif';
   g.textAlign='center';g.textBaseline='bottom';g.lineJoin='round';
   g.lineWidth=3;g.strokeStyle='#16231df2';g.fillStyle='#fff5d4';
-  g.strokeText(name,x,y);g.fillText(name,x,y);
+  const label=m.level>0?'Lv.'+m.level+' '+name:name;
+  g.strokeText(label,x,y);g.fillText(label,x,y);
   g.restore();
  }
  const species=Object.freeze({
