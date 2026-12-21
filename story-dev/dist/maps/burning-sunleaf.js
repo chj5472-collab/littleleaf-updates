@@ -188,7 +188,6 @@ const BurningSunleaf=(()=>{
    }
   }
   g.drawImage(plate,view,0,width,720,0,0,width,720);
-  if(typeof SunleafVillage!=="undefined")SunleafVillage.enlargeSpring(g,plate,view,width);
   g.translate(-view,0);
   for(const [x,y,r] of vents)if(x+r+210>view&&x-r<end)plume(g,t,x,y,r);
   g.globalAlpha=1;

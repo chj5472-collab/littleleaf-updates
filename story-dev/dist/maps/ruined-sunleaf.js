@@ -96,7 +96,6 @@ const RuinedSunleaf=(()=>{
    }
   }
   g.drawImage(plate,view,0,width,720,0,0,width,720);
-  if(typeof SunleafVillage!=="undefined")SunleafVillage.enlargeSpring(g,plate,view,width);
   g.translate(-view,0);
   for(const [x,y,w] of beds)if(x+2*w>view&&x-w<end)coals(g,t,x,y,w);
   if(view<1590&&end>1250)smoke(g,t,1346,134,92,225);

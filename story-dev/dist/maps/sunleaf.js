@@ -6,29 +6,7 @@ const SunleafVillage=(()=>{
  const phase=x=>x-Math.floor(x);
  const wind=t=>.72+.19*sin(1.27*t)+.12*sin(2.06*t+.4);
  let assets,street,ember,puff;
- // Keep the basin on the lane. Cache a soft-edged crop for each village state.
- const springLayers=new WeakMap();
- function enlargeSpring(g,plate,view,width){
-  const left=1921,top=238,w=470,h=342,size=1.72;
-  if(view>=left+w||view+width<=left)return;
-  let layer=springLayers.get(plate);
-  if(!layer){
-   layer=surface(w,h);
-   const c=layer.getContext('2d');
-   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-   c.drawImage(plate,2237+(left-2156)/size,552+(top-552)/size,w/size,h/size,0,0,w,h);
-   const mask=surface(w,h),m=mask.getContext('2d');m.translate(-left,-top);m.filter='blur(5px)';m.beginPath();
-   m.moveTo(1932,565);m.lineTo(1932,417);m.lineTo(2030,400);
-   m.lineTo(2050,350);m.lineTo(2125,346);m.lineTo(2130,331);
-   m.lineTo(2080,309);m.lineTo(2066,257);m.lineTo(2122,267);
-   m.lineTo(2156,295);m.lineTo(2190,267);m.lineTo(2246,257);
-   m.lineTo(2232,309);m.lineTo(2182,331);m.lineTo(2187,344);
-   m.lineTo(2263,345);m.lineTo(2305,381);m.lineTo(2317,402);
-   m.lineTo(2377,410);m.lineTo(2377,565);m.closePath();m.fill();c.globalCompositeOperation='destination-in';c.drawImage(mask,0,0);
-   springLayers.set(plate,layer);
-  }
-  g.drawImage(layer,left-view,top);
- }
+ // The full-size fountain is part of the native panorama, anchored at x=2156.
  function images(){
   if(!assets){
    const art=new Image(),legacy=new Image();
@@ -168,7 +146,6 @@ const SunleafVillage=(()=>{
   const end=view+width;
   g.save();g.imageSmoothingEnabled=false;
   g.drawImage(street,view,0,width,720,0,0,width,720);
-  enlargeSpring(g,street,view,width);
   g.translate(-view,0);
   if(view<210)plume(g,t,80,141,71,61,.44);
   if(view<1210&&end>1030)plume(g,t+.7,1077,137,79,54,.64);
@@ -217,5 +194,5 @@ const SunleafVillage=(()=>{
   ellipse(g,hero.x,ground,14,2,'#53261861');
   g.restore();
  }
- return {images,draw,shadows,sign,enlargeSpring};
+ return {images,draw,shadows,sign};
 })();

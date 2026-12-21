@@ -101,9 +101,11 @@ const LifeSpringArt=(()=>{
   c.save();c.globalCompositeOperation='screen';glow(c,0,-3,wide?64:27,tint,.75);c.restore();
  }
  function sprout(c,t){
-  for(const s of [-1,1])for(let i=0;i<25;i++){
-   const u=frac(i/25+1.26*t);
-   spot(c,s*(42+19*u*(1.72-.72*u)),-74-10*u+84*u*u,2,round(2+6*u),i%3?'#a5fcff':'#ffffff',.96);
+  // Fine moving glints follow the four streams on the native Sunleaf plate.
+  for(const side of [-1,1])for(const lane of [0,1])for(let i=0;i<12;i++){
+   const u=frac(i*.618+t*1.32+lane*.4+side*.17);
+   const x=(lane?49:36)+(lane?9:5)*(1-(1-u)**3)+sin(i*9)*1.4;
+   spot(c,side*x,-41+u*41,1,1+round(u*2),i%3?'#a5fcff':'#ffffff',.85*sin(PI*u));
   }
  }
  // The three-leaf crest grows out of the ring a leaf at a time.
@@ -398,7 +400,7 @@ const LifeSpringArt=(()=>{
   const energy=state==='activate'?.94*sat((registrationSeconds-age)/.88):near?.82:state==='idle'?0:.97*sat((2.8-age)/.8);
   if(large){
    glow(c,0,-107,104,'#078d9f',.49);falls(c,t,a,energy);
-  }else {c.save();c.scale(1,.62);sprout(c,t);c.restore()}
+  }else sprout(c,t);
   pool(c,t,a,energy,large);
   const crestY=large?-288:-56;
   c.save();c.globalCompositeOperation='screen';
