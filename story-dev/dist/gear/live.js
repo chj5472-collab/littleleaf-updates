@@ -187,13 +187,12 @@ window.LeafGearUI=(()=>{
    integrated?StoryLedger.inspect(p,activeCharacterSlot):null;
   if(!b){
    const fallback=el('div','ll-effect-title');
-   fallback.append(el('span','ll-empty','장비 효과를 확인할 수 없어요.'),btn('장비 도감',openBook,'ll-book-button ll-book-open'));
+   fallback.append(el('span','ll-empty','장비 효과를 확인할 수 없어요.'));
    parent.append(fallback);return;
   }
   const panel=el('section','ll-effects');
   const bar=el('div','ll-effect-title');
   bar.append(el('strong','',p.job?'도감 효과':'착용 장비와 도감 효과'),
-   btn('장비 도감',openBook,'ll-book-button ll-book-open'),
    el('span','ll-book-count','도감 '+b.registered+' / '+ids.length));
   // The installed character window lays out every dl as a two-column stats table.
   const list=el('div','ll-effect-list');
@@ -429,7 +428,7 @@ window.LeafGearUI=(()=>{
    if(!managed?.filtering){
     for(const [id,item] of Object.entries(currentWeapons())){
      const plan=jobPlan?.(p,id);
-     const worn=p.equipment?.weapon===id&&!p.gear?.firstEquipped?.weapon;
+     const worn=p.equipment?.weapon===id&&!(first?.eligible(p)&&p.gear?.firstEquipped?.weapon);
      add(gearIcon(id),item.name+' · '+gearStats(item),worn,()=>changeEquipment('weapon',worn?null:id),
       null,'',()=>{
        const data=info.job(item,currentWeapons()[p.equipment?.weapon],worn,false,currentJobName());
@@ -632,23 +631,32 @@ window.LeafGearUI=(()=>{
  const showBook=window.LeafCodex({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,portrait,tryButton,undo,notice});
  let previousTab='장비',bookView=null;
  function openBook(){
-  if(menuOpen!=='character'||characterTab!=='Equipment')return;
+  if(!started||!p?.story||p.hp<=0||window.leafLoading||Story.paused||capturing||store||
+     menuOpen&&menuOpen!=='inventory'||document.querySelector('dialog:modal'))return;
+  const windows=window.LeafWindows;
+  if(inventoryTab==='도감'&&(windows?.has('inventory')||menuOpen==='inventory')){
+   if(windows)windows.hide('inventory');else closeMenu();
+   return;
+  }
   previousTab=inventoryTab==='도감'?'장비':inventoryTab;
-  inventoryTab='도감';
-  if(window.LeafWindows){window.LeafWindows.open('inventory');menuOpen='inventory'}
-  else switchWithBook('inventory');
-  if(menuOpen!=='inventory'){inventoryTab=previousTab;return}
-  if(inventoryTab!=='도감'){inventoryTab='도감';refreshInventory()}
-  const root=document.getElementById('inventoryDetails');
-  root.querySelector('.lc-filter')?.focus();
-  if(root.querySelector('.lc-library-tabs')?.getClientRects().length)Story.viewedCodex();
+  bookView=null;inventoryTab='도감';
+  if(windows)windows.open('inventory');else switchWithBook('inventory');
+  if(!(windows?.has('inventory')||menuOpen==='inventory'))inventoryTab=previousTab;
  }
- const bookButton=btn('장비창으로',()=>{
-  if(menuOpen!=='inventory'||inventoryTab!=='도감')return;
-  inventoryTab=previousTab;bookView=null;if(bookButton.parentNode)bookButton.remove();
-  characterTab='Equipment';if(window.LeafWindows)window.LeafWindows.open('character');else openMenu('character');
-  document.getElementById('characterDetails').querySelector('.ll-book-open')?.focus();
- },'ll-book-button');
+ const nav=btn('도감 ',openBook,'navbutton');
+ nav.id='openCodex';nav.append(el('kbd','','P'));
+ document.getElementById('openInventory')?.after(nav);
+ window.addEventListener('keydown',e=>{
+  if(e.code!=='KeyP'||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||
+     !started||capturing||window.leafLoading||Story.paused||store||document.querySelector('dialog:modal')||
+     e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!e.repeat)openBook();
+ },true);
+ const bookButton=el('div','lc-search');
+ const query=el('input','');query.type='search';query.maxLength=60;
+ query.placeholder='세트명 또는 장비 이름';query.setAttribute('aria-label',query.placeholder);
+ bookButton.append(btn('검색',null,'ll-book-button'),query);
  const closeWithBook=closeMenu;
  closeMenu=function(...args){
   window.LeafJobBoard?.reset();
@@ -666,7 +674,7 @@ window.LeafGearUI=(()=>{
   hideTip();
   const old=root?.querySelector('.ll-bag');
   const scroll=old?.dataset.tab===inventoryTab?old.scrollTop:0;
-  const bookScroll=same(bookView)?root?.querySelector('.ll-list')?.scrollTop:0;
+  const bookScroll=same(bookView)?root?.querySelector('.ll-grid.ll-book')?.scrollTop:0;
   originalInventory(...args);
   if(menuOpen!=='inventory'||!root)return;
   const list=root.querySelector('.inventory-list'),book=inventoryTab==='도감';
@@ -675,7 +683,7 @@ window.LeafGearUI=(()=>{
   if(window.LeafChapterUI&&!book)window.LeafChapterUI.tab(root);
   if(book){
    if(bookButton.parentNode!==footer)footer.prepend(bookButton);
-   document.getElementById('windowTitle').textContent='장비 도감';
+   document.getElementById('windowTitle').textContent='도감';
   }else if(bookButton.parentNode)bookButton.remove();
   list.classList.add('ll-list');
   if(book){
@@ -683,7 +691,7 @@ window.LeafGearUI=(()=>{
    const view=bookView;
    showBook(list,view,()=>same(view)&&menuOpen==='inventory'&&inventoryTab==='도감'&&
     root.isConnected&&root.querySelector('.ll-list')===list);
-   list.scrollTop=bookScroll||0;
+   list.querySelector('.ll-grid.ll-book').scrollTop=bookScroll||0;
   }else{
    bookView=null;
    if(inventoryTab==='퀘스트'&&window.LeafChapterUI)window.LeafChapterUI.bag(list);
@@ -888,9 +896,9 @@ window.LeafGearUI=(()=>{
  function tradeGuide(){
   if(Story.codexLesson()){
    if(store)return;
-   if(window.LeafWindows?.has('character')??(menuOpen==='character'))
-    return {node:document.querySelector('#characterDetails .ll-book-open'),label:'장비 도감을 눌러 보세요'};
-   return {node:document.getElementById('openCharacter'),label:'장비창을 열어 보세요'};
+   if(inventoryTab==='도감'&&(window.LeafWindows?.has('inventory')||menuOpen==='inventory'))
+    return {node:document.querySelector('#inventoryDetails [data-mode="known"]'),label:'장비 도감 탭을 눌러 보세요'};
+   return {node:nav,label:'P키로 도감을 열어 보세요'};
   }
   const a=p?.story;
   const knife=training()&&!!a.knifeUid;

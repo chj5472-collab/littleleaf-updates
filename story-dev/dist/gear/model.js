@@ -165,9 +165,10 @@
       if(Array.isArray(p.buyback))for(const sale of p.buyback)
         if(sale?.row?.uid)allocated.add(sale.row.uid);
       let serial = 0, lessonUid = null;
-      const owns = uid => inventory.find(i=>i.uid===uid && !i.pending);
-      const bag = () => inventory.filter(i=>!i.pending);
-      const pending = () => pinned ? gear.pendingDrops.slice() : inventory.filter(i=>i.pending);
+      const archived = id => first(id) && !window.LeafFirstJob.enabled;
+      const owns = uid => inventory.find(i=>i.uid===uid && !i.pending && !archived(i.itemId));
+      const bag = () => inventory.filter(i=>!i.pending&&!archived(i.itemId));
+      const pending = () => pinned ? gear.pendingDrops.slice() : inventory.filter(i=>i.pending&&!archived(i.itemId));
       const room = () => capacity===Infinity || bag().length < capacity;
       function register(item) {
         if (!catalog.includes(item.itemId)) catalog.push(item.itemId);
@@ -175,7 +176,7 @@
       }
       function receive(itemId, allowPending=false) {
         const waiting = !room();
-        if (!slotOf(itemId) || (waiting && (!allowPending || pinned && itemId===knife))) return null;
+        if (archived(itemId) || !slotOf(itemId) || (waiting && (!allowPending || pinned && itemId===knife))) return null;
         let uid;
         do { uid='g'+(++serial); } while (allocated.has(uid));
         allocated.add(uid);
@@ -338,7 +339,7 @@
       }
       function sell(uid,price) {
         if (!Number.isSafeInteger(price) || price<0 || Object.values(gear.equipped).includes(uid)) return false;
-        if (lessonUid===uid || Object.values(gear.firstEquipped||{}).includes(uid)) return false;
+        if (!owns(uid) || lessonUid===uid || Object.values(gear.firstEquipped||{}).includes(uid)) return false;
         const index=inventory.findIndex(i=>i.uid===uid && !i.pending);
         if (index<0) return false;
         inventory.splice(index,1);

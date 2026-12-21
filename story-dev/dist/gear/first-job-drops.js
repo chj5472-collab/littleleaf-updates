@@ -36,6 +36,7 @@
   });
  }
  function get(item,roads=catalog()){
+  if(root.LeafFirstJob?.enabled===false)return null;
   const plan=root.LeafFirstJobGearData?.get(item);
   if(!plan||!Array.isArray(roads)||!roads.length)return null;
   if(item.chapter){

@@ -30,14 +30,16 @@ window.LeafFirstJob=(()=>{
  const definitions=new Map([...items,...trophies].map(item=>[item.id,item]));
  const get=id=>definitions.get(id),plan=item=>plans.get(item);
  const jobs=window.LeafFirstJobDrops.jobs;
- const eligible=a=>!!a&&!a.secondJob&&jobs.includes(a.job);
+ // Keep legacy IDs readable for save round trips. No active gear until reintroduced.
+ const enabled=false;
+ const eligible=a=>enabled&&!!a&&!a.secondJob&&jobs.includes(a.job);
  const parts=Object.keys(plans.slots);
  const price=item=>[0,4,6,9,12][plan(item).rank];
  const rows=(a,part)=>eligible(a)&&Array.isArray(a.gear?.inventory)?a.gear.inventory.filter(r=>{
   const item=get(r?.itemId);
   return item&&typeof r.uid==="string"&&r.uid.trim()&&!r.pending&&(!item.job||item.job===a.job)&&(!part||item.slot===part);
  }):[];
- const equipped=(a,row)=>!!row&&a.gear?.firstEquipped?.[get(row.itemId)?.slot]===row.uid;
+ const equipped=(a,row)=>eligible(a)&&!!row&&a.gear?.firstEquipped?.[get(row.itemId)?.slot]===row.uid;
  const usable=(a,item)=>eligible(a)&&item&&(!item.job||item.job===a.job)&&a.level>=plan(item).level;
  function restore(g){
   const result={};
@@ -65,7 +67,7 @@ window.LeafFirstJob=(()=>{
  const cache=new WeakMap(),empty={stats:{},items:{},counts:{},buffs:{}};
  const prepared=new Set();
  function prepare(job){
-  if(!jobs.includes(job)||prepared.has(job))return;
+  if(!enabled||!jobs.includes(job)||prepared.has(job))return;
   prepared.add(job);
   Promise.all([armor.ready,armor.prepare(job)]).then(()=>{if(typeof p!=='undefined'&&p?.job===job)cache.delete(p)},()=>prepared.delete(job));
  }
@@ -157,6 +159,7 @@ window.LeafFirstJob=(()=>{
    walkPct:base.walkPct+(s.walkPct||0)+(b.haste>0&&s.haste||0)};
  }
  function clear(a,part){
+  if(!enabled)return;
   if(a.gear?.firstEquipped)delete a.gear.firstEquipped[part];
   cache.delete(a);
  }
@@ -341,7 +344,7 @@ window.LeafFirstJob=(()=>{
   }
   g.save();g.imageSmoothingEnabled=false;g.drawImage(cloth.get(it),x,y,w,h);g.restore();
  }
- const atlas=typeof Image==='function'?new Image():null;
+ const atlas=enabled&&typeof Image==='function'?new Image():null;
  if(atlas)atlas.src='gear/first-job-weapons.png';
  function draw(g,item,x,y,w){
   if(item.chapter)return stampTrophy(g,item,x,y,w,w);
@@ -449,5 +452,5 @@ window.LeafFirstJob=(()=>{
    facts:[...(item.chapter?[[item.skill,item.description,'active']]:[]),...(!usable(a,item)?[['착용 조건','Lv. '+d.level+' 필요 · 현재 Lv. '+a.level,'loss']]:[]),['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text+(option.critical?' · 옵션 확률 합계 최대 40%p, 추가 피해는 최고값만 적용':'')],...comparison(a,row,remove)],
    source:source(a,item),meta:remove?'해제 예상 · 1차 장비 보너스 기준':!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중 · 1차 장비 보너스 비교 (무기 계열 고유 수치 제외)'};
  }
- return Object.freeze({stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

@@ -1,4 +1,4 @@
-/* The catalogue replaces the category tabs. Keep its back button and balance visible. */
+/* The catalogue replaces the category tabs. Search stays outside the scrolling equipment list. */
 #game #menuBackdrop .game-window:has(#inventoryPanel:not([hidden]) .ll-book){
  box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:8px;
  width:min(96vw,936px);height:min(94dvh,720px);max-height:100%;overflow:hidden;min-height:0
@@ -209,3 +209,25 @@
 .lc-trophy[data-known=false] canvas{filter:saturate(.45);opacity:.72}
 .lc-trophy[data-known=true]{border-color:#528458;box-shadow:inset 3px 0 #528458}
 @media(max-width:650px){#inventoryDetails .lc-library-tabs:has(:nth-child(4)){grid-template-columns:1fr 1fr}}
+
+#game #menuBackdrop #inventoryPanel:has(.lc-codex) .inventory-footer>:not(.lc-search),
+#game #menuBackdrop #inventoryPanel :is(.lc-search,.lc-placeholder,.lc-progress,.ll-catalog)[hidden]{display:none}
+#inventoryPanel .lc-search{display:flex;gap:8px;width:100%}
+#inventoryPanel .lc-search input{flex:1;min-width:0;border:1px solid #ab8046;border-radius:7px;background:#fff8e2;color:#482e1b;padding:4px 12px;font:600 14px 'Malgun Gothic',sans-serif}
+#inventoryPanel .lc-search input:focus{outline:2px solid #27654d;outline-offset:-2px}
+#inventoryDetails .lc-placeholder,#inventoryDetails .lc-empty{grid-column:1/-1;color:#614221;text-align:center;padding:18px 6px;font-weight:700}
+#inventoryDetails .lc-placeholder{margin:auto}
+#inventoryDetails .lc-codex .lc-library-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#inventoryDetails .lc-codex .lc-library-content{flex:1;min-height:0}
+#inventoryDetails .lc-codex .ll-grid.ll-book{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#986935 #f5dfad;padding:2px}
+@media(min-width:691px){
+ #game #menuBackdrop #inventoryDetails .ll-list:has(.lc-codex){overflow:hidden}
+ #inventoryDetails .lc-codex,#inventoryDetails .lc-codex .ll-catalog{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+ #inventoryDetails .lc-codex .ll-catalog>section{min-height:0;min-width:0;display:flex;flex-direction:column}
+ #inventoryDetails .lc-codex .lc-shelf{overflow:hidden}
+ #inventoryDetails .lc-codex .ll-item{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ #inventoryDetails .lc-codex :is(.ll-item>*,.lc-key,.lc-filters,.lc-progress,.lc-library-tabs){flex-shrink:0}
+}
+@media(max-width:690px){
+ #inventoryDetails .lc-codex .ll-grid.ll-book{max-height:42dvh;flex:auto}
+}

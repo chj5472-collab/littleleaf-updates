@@ -95,7 +95,7 @@
   const head=el('div','ljb-header'),title=el('div','ljb-ident');
   title.append(el('strong','',character.name),el('small','','Lv. '+character.level+' · '+character.jobName));
   const modes=el('div','ljb-modes');
-  for(const [id,name] of [['actual','실제 장비'],['fit','외형 시험'],...(root.LeafFirstJob?.style?[['style','외형 변경']]:[])]){
+  for(const [id,name] of !root.LeafFirstJob?.enabled?[]:[['actual','실제 장비'],['fit','외형 시험'],...(root.LeafFirstJob?.style?[['style','외형 변경']]:[])]){
    const b=btn(name,()=>{if(!alive())return;state.setMode(id);refresh()},'ljb-mode');
    b.setAttribute('aria-pressed',String(mode===id));modes.append(b);
   }
@@ -105,7 +105,7 @@
   const initial=portrait();center.append(initial);stage.append(center);
   const slotNodes=new Map();
   const currentKit=here.kit??'unarmed';
-  const live=root.LeafFirstJob,owned=live?.load(here.actor).items||{};
+  const live=root.LeafFirstJob?.eligible(here.actor)?root.LeafFirstJob:null,owned=live?.load(here.actor).items||{};
   const shown=live?.load(here.actor).visible||owned;
   const saved=here.actor.gear?.firstStyle||{};
   const actual=slot=>owned[slot]||nativeSlot(slot);
@@ -159,7 +159,7 @@
    });
    if(sets.length)foot.append(...sets);
    else foot.append(el('span','','장비 칸을 눌러 보유 장비를 선택하세요.'));
-   status.textContent=(root.LeafSharedWear?.preview?.()||root.LeafWeaponWear?.preview?.())?'F8 외형 시험 중 · 슬롯은 실제 착용 장비를 표시해요.':'강화와 옵션 재설정은 직업 마을 대장장이에게 맡기세요.';
+   status.textContent=(root.LeafSharedWear?.preview?.()||root.LeafWeaponWear?.preview?.())?'F8 외형 시험 중 · 슬롯은 실제 착용 장비를 표시해요.':live?'강화와 옵션 재설정은 직업 마을 대장장이에게 맡기세요.':'무기와 방어구를 선택할 수 있어요.';
   }
   if(mode==='actual'&&live?.preset){
    const trigger=btn('장비 프리셋',()=>{if(alive())openPresets(trigger)},'ljb-reset');

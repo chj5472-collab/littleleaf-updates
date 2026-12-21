@@ -1905,7 +1905,7 @@ window.LeafRoads=(()=>{
    if(j.i===0){
     pixels(g,citizen,smithX,574,8,['#291c26','#784338','#bd6735','#ffbf64','#ffdbb6']);
     pixels(g,['..11111..','.1333331.','111111111'],smithX,484,8,['#291c26','#784338','#bd6735','#ffbf64','#ffdbb6']);
-    Story.npcName?.(g,'대장장이 · 대장간',smithX,438);
+    Story.npcName?.(g,'대장장이 · 보급품',smithX,438);
    }
    if(map.spring){
     Windhaven.foreground(g,map.storyId,cam,W,t);

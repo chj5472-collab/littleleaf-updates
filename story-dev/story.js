@@ -1202,7 +1202,7 @@ const Story=(()=>{
   save();hud();
  }
  function instruction(){
-  if(codexLesson())return control('equipment')+' 장비창 열기 → 장비 도감 확인';
+  if(codexLesson())return 'P로 도감 열기 → 장비 도감 선택';
   if(forestEnd())return travel()?LeafChapter.instruction():'';
   if(chapter()){return LeafChapter.instruction()}
   const town=window.LeafRoads?.firstTown?.();

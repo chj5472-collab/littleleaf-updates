@@ -12,7 +12,7 @@ window.LeafFirstWorkshop=(()=>{
  }
  function visit(x,random=Math.random){
   const a=p,slot=activeCharacterSlot,map=MAPS[a.map];
-  const near=()=>started&&a===p&&slot===activeCharacterSlot&&api.eligible(a)&&a.hp>0&&
+  const near=()=>started&&a===p&&slot===activeCharacterSlot&&(api.enabled?api.eligible(a):!a.secondJob&&!!a.job)&&a.hp>0&&
    MAPS[a.map]===map&&map.journey?.i===0&&map.journey.job===a.job&&x===330&&
    Math.abs(a.x-x)<=82&&Math.abs(a.y-GROUND)<20&&!menuOpen&&!window.leafLoading;
   if(!near())return null;
@@ -114,13 +114,13 @@ window.LeafFirstWorkshop=(()=>{
    b.onclick=()=>{if(!b.isConnected||b.disabled)return;if(dialog.open&&v.current())fn();else close()};return b;
   };
   const dialog=el('dialog','lfw'),wallet=el('strong',''),list=el('div','lfw-list'),detail=el('section','');
-  dialog.setAttribute('aria-label','직업 장비 대장간');
+  dialog.setAttribute('aria-label',api.enabled?'직업 장비 대장간':'여행 보급품');
   let pending=null,selected=null,done=false;
   function close(){
    if(done)return;
    done=true;dialog.querySelector('.lo-confirm')?.close();window.LeafBuyback?.clear?.(customer);v.close();dialog.close();dialog.remove();if(!window.LeafWindows){Story.paused=false;clearHeldInputs()}
   }
-  let supplies=false,buyback=false;
+  let supplies=!api.enabled,buyback=false;
   const back=button('재구매',()=>{buyback=!buyback;draw()});
   const tab=button('보급품',()=>{supplies=!supplies;draw()});
   function supplyList(message){
@@ -209,7 +209,7 @@ window.LeafFirstWorkshop=(()=>{
    back.disabled=!!pending||bulk;back.textContent=buyback?'돌아가기':'재구매';
    multi.disabled=!!pending||supplies||buyback;multi.textContent=bulk?'개별 관리':'일괄 분해';
    tab.disabled=!!pending||bulk||buyback;tab.textContent=supplies?'장비 관리':'보급품';
-   wallet.textContent=p.coins+' 코인 · 강화석 '+(p.gear.forgeShards??0)+'개';
+   wallet.textContent=p.coins+' 코인'+(api.enabled?' · 강화석 '+(p.gear.forgeShards??0)+'개':'');
    const owned=api.rows(p),offset=list.scrollTop;
    const rows=window.LeafBag?.workshopOrder?.(p,activeCharacterSlot,owned)??owned;
    if(!rows.includes(selected))selected=rows[0];
@@ -301,7 +301,7 @@ window.LeafFirstWorkshop=(()=>{
    detail.append(actions,el('p','lfw-result',message));
   }
   const head=el('header','');
-  head.append(el('strong','','직업 장비 대장간'),wallet,multi,tab,back,button('닫기',close));
+  head.append(el('strong','',api.enabled?'직업 장비 대장간':'여행 보급품'),wallet,...(api.enabled?[multi,tab,back]:[]),button('닫기',close));
   dialog.append(head,list,detail);dialog.oncancel=e=>{e.preventDefault();close()};
   dialog.onkeydown=e=>{if(!window.LeafWindows)e.stopPropagation()};
   try{

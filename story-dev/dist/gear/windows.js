@@ -76,10 +76,13 @@ window.LeafWindows=(()=>{
   // A refresh or a window left open before accepting the lesson doesn't count.
   if(type==='character'&&p.story?.id==='stat'&&Story.lesson())stack.get(node).statLesson=p.story;
   scope(type,()=>{refreshMenus();node.querySelector('h2').textContent=
-    type==='inventory'&&inventoryTab==='도감'?'장비 도감':names[type]});
+    type==='inventory'&&inventoryTab==='도감'?'도감':names[type]});
   node.focus({preventScroll:true});
  }
  openMenu=function(type,...args){
+  if(type==='inventory'&&has(type)&&inventoryTab==='도감'){
+   inventoryTab='장비';return open(type);
+  }
   if(floating(type))return has(type)?hide(type):open(type);
   for(const t of frames.keys())if(has(t))hide(t);
   return nativeOpen.call(this,type,...args);
@@ -122,6 +125,7 @@ window.LeafWindows=(()=>{
   if(!stack.size)return;
   release();
   if(capturing||Story.paused)return;
+  if(e.code==='Enter'&&e.target?.closest?.('.lc-search input')&&!e.isComposing){e.preventDefault();e.stopImmediatePropagation();e.target.blur();return}
   if(e.code==='Escape'&&document.querySelector('dialog:modal'))return;
   if(e.code==='Escape'&&!document.querySelector('.ll-gear-tip[data-pinned="true"],.lb-edit:popover-open')){
    const top=[...stack].reverse().find(([node])=>visible(node));
@@ -134,5 +138,5 @@ window.LeafWindows=(()=>{
    e.stopImmediatePropagation();
   }
  },true);
- return Object.freeze({show,open,has,tick,refresh});
+ return Object.freeze({show,open,hide,has,tick,refresh});
 })();

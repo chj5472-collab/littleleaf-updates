@@ -8,7 +8,7 @@ window.LeafOptions=(()=>{
  const typeOdds=Object.freeze({attackPct:30,walkPct:50,critChancePct:20});
  const labels={attackPct:'공격력',walkPct:'보행 속도',attackFlat:'고정 공격력'};
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
- const supported=r=>r&&typeof r.uid==='string'&&r.uid.trim()&&(E.allIds.includes(r.itemId)||!!window.LeafFirstJob?.get(r.itemId));
+ const supported=r=>r&&typeof r.uid==='string'&&r.uid.trim()&&(E.allIds.includes(r.itemId)||window.LeafFirstJob?.enabled&&!!window.LeafFirstJob.get(r.itemId));
  const criticalTiers=[null,...[[5,20],[8,25],[10,30]].map(([chance,damage],i)=>
   Object.freeze({rank:i+1,chance,damage}))];
  function critical(list){
