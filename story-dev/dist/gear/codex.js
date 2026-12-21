@@ -2,7 +2,10 @@
 // Per-window selection only. Inventory UIDs and the permanent collection remain separate.
 window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,portrait,tryButton,undo,notice})=>{
  const {milestone,slots}=window.LeafEquipment;
- const setNames=['초보 농부의 장비들','숲길 여행자의 장비들','숲의 수호자 장비들'];
+ // Store bare names. Only actual sets receive the suffix, never equipment categories.
+ const setNames=['풍요의 첫걸음','숲길 여행자','태초의 새싹'];
+ const setTitle=name=>name.trim().replace(/(?:\s+세트)+$/u,'')+' 세트';
+ const groupTitle=row=>row.set?setTitle(row.group):row.group;
  const jobs=[['all','전체'],['shared','공용'],['warrior','전사'],['mage','마법사'],['archer','궁수'],['fighter','격투가']];
  const jobName=id=>jobs.find(([key])=>key===id)?.[1]||'공용';
  const groupKey=row=>(row.job||'shared')+'/'+(row.set||row.group);
@@ -18,7 +21,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
   const query=(filter.query||'').trim().toLocaleLowerCase('ko');
   return rows.filter(row=>(filter.job==='all'||(row.job||'shared')===filter.job)&&
    (filter.group==='all'||groupKey(row)===filter.group)&&(filter.part==='all'||row.slot===filter.part)&&
-   (!query||[row.name,row.group,row.label,jobName(row.job)].some(t=>t?.toLocaleLowerCase('ko').includes(query))));
+   (!query||[row.name,groupTitle(row),row.label,jobName(row.job)].some(t=>t?.toLocaleLowerCase('ko').includes(query))));
  }
  const steps=[];
  for(let n=1;n<=ids.length;n++){
@@ -107,7 +110,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
     if(!group.some((_,j)=>visible(start+j)))continue;
     const label=el('div','ll-book-group');
     label.classList.add('lc-adventurer-set');
-    label.append(el('strong','',setNames[start/width]+'('+count+'/'+group.length+')'),
+    label.append(el('strong','',setTitle(setNames[start/width])+' ('+count+'/'+group.length+')'),
      el('span','',info.setBase(start,group.length,slot)));
     grid.append(label);
     for(let j=0;j<group.length;j++){
@@ -245,7 +248,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
     function groups(){
      const choices=new Map();
      for(const row of rows)if(filter.job==='all'||(row.job||'shared')===filter.job)
-      choices.set(groupKey(row),row.group);
+      choices.set(groupKey(row),groupTitle(row));
      filter.group=options(group,[['all','모든 세트·분류'],...choices],filter.group);
     }
     const buttons=[];
@@ -279,7 +282,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
      const data=board.plannedDetail(row,{},allArmor,weapons);
      const members=rows.filter(x=>row.set&&x.set===row.set&&x.job===row.job);
      const total=new Set(members.map(x=>x.slot)).size;
-     const setText=row.set?row.group+' · '+total+'부위 / '+members.length+'종':'없음';
+     const setText=row.set?groupTitle(row)+' · '+total+'부위 / '+members.length+'종':'없음';
      data.tag=status(row);
      data.facts=data.facts.map(([k,v])=>[k,k==='세트'?setText:v]);
      annotate(data,row);
@@ -337,7 +340,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
        const key=groupKey(row);
        if(key!==last){
         const heading=el('div','ll-book-group');
-        heading.append(el('strong','',jobName(row.job)+' · '+row.group),
+        heading.append(el('strong','',jobName(row.job)+' · '+groupTitle(row)),
          el('span','',rows.filter(x=>groupKey(x)===key).length+'종'));
         display.append(heading);last=key;
        }
@@ -350,7 +353,7 @@ window.LeafCodex=({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,
        info.attach(cell,()=>valid()&&serial===ticket&&display.contains(cell),()=>{
         const data=board.plannedDetail(row,{},allArmor,weapons);
         data.tag=status(row);
-        data.facts=data.facts.map(([k,v])=>[k,k==='세트'&&row.set?row.group:v]);annotate(data,row);
+        data.facts=data.facts.map(([k,v])=>[k,k==='세트'&&row.set?groupTitle(row):v]);annotate(data,row);
         return {...data,icon:icon(row)};
        });
       }
