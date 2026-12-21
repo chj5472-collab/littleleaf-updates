@@ -133,7 +133,7 @@ const AscentFields=(()=>{
    const links=Windhaven.data.links;
    for(let j=links.length-1;j>=0;j--)if(links[j].from==='cave'&&links[j].to==='crystal')links.splice(j,1);
    chain.push('cave');
-   Object.assign(maps[ids.cave],{min:10,range:'Lv.10 · 보스',mob:'잠식된 이끼거북',hp:594,touch:12});
+   Object.assign(maps[ids.cave],{min:10,range:'Lv.10 · 보스',mob:'잠식된 이끼거북',hp:1000,touch:12});
   }
   for(const [i,id] of ['mushroom','crystal'].entries()){
    Object.assign(maps[ids[id]],{huntLevel:i+5,min:i+5,range:'Lv.'+(i+5)});

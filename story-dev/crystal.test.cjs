@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function fight(hz=60){
- const m={storyBoss:true,alive:true,x:960,y:574,hp:594,maxHP:594,touch:12,source:'story'},sounds=[];
+ const m={storyBoss:true,alive:true,x:960,y:574,hp:1000,maxHP:1000,touch:12,source:'story'},sounds=[];
  const c=vm.createContext({mobs:[m],p:{x:800,y:574,story:{}},GROUND:574,WORLD:2000,W:1280,cam:300,immune:0,Story:{god:false},
   WindForest:{makeAmbience:()=>()=>{}},Image:class{naturalWidth=960},text(){},ctx:new Proxy({},{get:()=>()=>{}}),leafSound:{play:k=>sounds.push(k)}});
  for(const file of ['maps/crystal-heart','events/crystal'])vm.runInContext(fs.readFileSync(__dirname+'/dist/'+file+'.js','utf8'),c);
@@ -29,8 +29,8 @@ for(const hz of [30,60,120]){
  });
  test(hz+' Hz: quarter-health attack replaces tell once and never tracks',()=>{
   for(const move of [true,false]){
-   const {m,c,step,until,boss}=fight(hz);until('warn');m.hp=149;step();assert.equal(m.crystal.kind,'slam');
-   m.hp=148;step();assert.equal(m.crystal.kind,'burst');assert.equal(m.crystal.left,2.4);
+   const {m,c,step,until,boss}=fight(hz);until('warn');m.hp=251;step();assert.equal(m.crystal.kind,'slam');
+   m.hp=250;step();assert.equal(m.crystal.kind,'burst');assert.equal(m.crystal.left,2.4);
    const x=c.p.x;let hits=0,first=0;
    for(let n=1;n<=hz*3;n++){
     if(move&&n>hz*.9)c.p.x+=260/hz;
@@ -70,22 +70,37 @@ test('saved chapter cave visit spawns one Lv.10 mossback and lets Z claim its re
   vm.runInContext(fs.readFileSync(__dirname+'/'+name+'.js','utf8'),w,{filename:name});
  const S=vm.runInContext('Math.random=()=>0;Story',w);S.refreshChapter();S.refreshChapter();
  assert.equal(w.mobs.length,1);const m=w.mobs[0];
- assert(m.mossback&&m.storyBoss&&m.level===10&&m.hp===594&&m.maxHP===594);assert.equal(S.monsters[m.monsterId],'잠식된 이끼거북');
+ assert(m.mossback&&m.storyBoss&&m.level===10&&m.hp===1000&&m.maxHP===1000);assert.equal(S.monsters[m.monsterId],'잠식된 이끼거북');
  m.alive=false;S.killed(m,'basic');assert(w.p.story.mossbackCleared);
  S.collectField(.7);assert(!w.p.coins);w.keys.add('Z');S.collectField(.26);S.collectField(.26);
  assert(w.p.coins>=15&&w.p.coins<=25);assert.deepEqual([...w.p.gear.inventory.map(r=>r.itemId)],['amethyst_fang','iron_dagger']);
 });
 test('fixed boss bar stays continuous and disappears on defeat',()=>{
  const {art,c,m}=fight(),rects=[],titles=[];
- m.mossback=true;m.maxHP=594;
+ m.mossback=true;m.maxHP=1000;
  c.text=(_,label)=>titles.push(label);
  const g={save(){},restore(){},translate(x,y){assert.equal(x,640);assert(y>0&&y<140)},
   fillRect(x,y,w,h){if(y===28&&h===16&&x===-292)rects.push([this.fillStyle,w])}};
- for(const hp of [594,149,148,1,0]){
+ for(const hp of [1000,251,250,1,0]){
   m.hp=hp;m.alive=hp>0;m.x+=400;
-  art.bossBar(g,[m],1280,594-hp);
+  art.bossBar(g,[m],1280,1000-hp);
  }
  assert.equal(titles.length,4);
  assert(titles.every(t=>t==='Lv.10  잠식된 이끼거북'));
- assert.deepEqual(rects.filter(([color])=>color==='#a51d41').map(([,w])=>w),[584,146,146,1]);
+ assert.deepEqual(rects.filter(([color])=>color==='#a51d41').map(([,w])=>w),[584,147,146,1]);
+});
+test('boss warnings do not reveal time remaining or skill names',()=>{
+ const {art,c}=fight();
+ for(const [kind,width,height] of [['slam',270,78],['vine',150,164],['burst',490,310]]){
+  function render(left){
+   const ops=[];
+   c.text=()=>assert.fail('Unexpected warning caption');
+   const ctx=new Proxy({},{get:(_,key)=>(...args)=>ops.push([key,...args]),set:(_,key,val)=>{ops.push([key,val]);return true}});
+   art.zone(ctx,{kind,phase:'warn',lo:300,hi:300+width,left,duration:1},{height,name:kind},574,0,1280);
+   return ops;
+  }
+  const start=render(1);
+  assert(start.some(([op,x,y,w,h])=>op==='rect'&&x===300&&w===width&&h===height));
+  assert.deepEqual(render(.01),start);
+ }
 });

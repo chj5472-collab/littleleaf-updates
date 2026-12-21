@@ -250,39 +250,63 @@ const CrystalHeart=(()=>{
    else bar(g,p[i%2?4:5],x,z,1,1+i%3);
   }
  }
+ // No countdown or phase-dependent decoration. The footprint alone communicates danger.
+ const glyphs={
+  W:[17,17,17,21,21,21,10],A:[14,17,17,31,17,17,17],R:[30,17,17,30,20,18,17],
+  N:[17,25,25,21,19,19,17],I:[31,4,4,4,4,4,31],G:[14,17,16,23,17,17,14]
+ };
+ const letters=[];
+ for(const [i,key] of [...'WARNING'].entries()){
+  glyphs[key].forEach((mask,row)=>{
+   for(let j=0;j<5;j++)if(mask&(16>>j))letters.push([19*i+3*j-64,3*row-10]);
+  });
+ }
+ function warning(g,cx,cy){
+  g.save();g.translate(round(cx),round(cy));
+  const box=(color,x,y,w,h)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+  for(let j=-5;j<=5;j++){
+   const r=112-4*Math.abs(j);
+   box('#230915',-r,-2+j*4,2*r,4);
+   box('#741020',-r+5,-2+j*4,2*r-10,4);
+   box('#3b0917',-r+10,-2+j*4,2*r-20,4);
+   for(const d of [-1,1]){
+    box('#ff3542',d*(r-3)-3,-2+j*4,6,4);
+    box('#fd3447',d*(r+10)-3,-2+j*4,6,4);
+   }
+  }
+  for(const d of [-1,1]){
+   box('#ff3946',-92,d*21-1,184,3);
+   box('#ffb190',-68,d*21,136,1);
+   box('#ff4851',d*81-3,-10,6,13);
+   box('#ff9173',d*81-3,6,6,5);
+  }
+  for(const [x,y] of letters)box('#a30d22',x,y+2,3,3);
+  for(const [x,y] of letters)box(y<0?'#fff4d7':'#ff9885',x,y,3,3);
+  g.restore();
+ }
+ function danger(g,lo,hi,y,height){
+  const w=hi-lo,top=y-height;
+  g.save();g.beginPath();g.rect(lo,top,w,height);g.clip();
+  g.fillStyle='#ff102b45';g.fillRect(lo,top,w,height);
+  g.fillStyle='#ff243c26';
+  for(let x=round(lo)-height;x<hi;x+=32)
+   for(let j=0;j<height;j+=4)g.fillRect(x+j,y-j-4,8,4);
+  g.fillStyle='#ff2336';
+  for(const edge of [lo,hi-4])g.fillRect(edge,top,4,height);
+  g.fillRect(lo,y-7,w,7);
+  g.fillStyle='#ffb09a';g.fillRect(lo,y-4,w,2);
+  for(const x of [lo,hi-18]){
+   g.fillRect(x,top,18,4);g.fillRect(x,y-10,18,4);
+  }
+  g.restore();
+ }
  function zone(g,a,s,y,view,width){
   if(a.phase==='rest')return;
-  const big=a.kind==='burst',c=big?'#ff486c':a.kind==='vine'?'#f888e6':'#ffbd60';
   const w=a.hi-a.lo,mid=(a.hi+a.lo)/2;
   g.save();
   if(a.phase==='warn'){
-   const u=1-a.left/a.duration;
-   g.fillStyle=c+'35';g.fillRect(a.lo,y-s.height,w,s.height);
-   g.fillStyle='#150e24';g.fillRect(a.lo,y-12,w,14);
-   g.fillStyle=c;g.fillRect(a.lo,y-8,w,7);
-   for(const edge of [a.lo,a.hi-4])g.fillRect(edge,y-s.height,4,s.height);
-   g.fillStyle='#fff4cb';g.fillRect(a.lo,y-8,w*u,4);
-   // Build fractures inside the tell without obscuring the escape arrows.
-   const reach=round((reduced ? .55 : u)*(big?10:5));
-   for(let x=round(a.lo)+20,i=0;x<a.hi-18;x+=36,i++){
-    for(let j=0;j<reach;j++){
-     const b=x+4*round(sin(i*33+j*.83)*2);
-     g.fillStyle='#210e2c';g.fillRect(b-2,y-16-j*4,10,4);
-     g.fillStyle=c;g.fillRect(b,y-16-j*4,5,4);
-    }
-   }
-   const dir=mid<view+width/2?1:-1;
-   for(const d of [dir,-dir]){
-    if(d<0?a.lo<75:a.hi>WORLD-75)continue;
-    const x=d<0?a.lo-8:a.hi+8;
-    g.fillStyle='#a2ffc7';
-    for(let i=0;i<2;i++)for(let j=-3;j<=3;j++)
-     g.fillRect(round(x+d*(i*20+4*(3-Math.abs(j))))-3,y-32+4*j,7,4);
-   }
-   const cx=max(view+150,min(view+width-150,mid)),top=y-341;
-   g.fillStyle='#170e24f5';g.fillRect(cx-147,top,294,38);
-   g.fillStyle=c;g.fillRect(cx-147,top+35,294*u,3);
-   text(g,s.name+'  ·  '+(big?'빨간 구역 밖으로!':'범위 밖으로 이동'),cx,top+24,17,'#fffae8');
+   danger(g,a.lo,a.hi,y,s.height);
+   warning(g,max(view+132,min(view+width-132,mid)),y-341);
   }else{
    if(a.hi<view||a.lo>view+width){g.restore();return}
    const u=1-a.left/s.active;
