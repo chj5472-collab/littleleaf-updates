@@ -8,7 +8,7 @@ window.LeafGearSwap=({details,slot,rows,bag,items,grade,glyph,el,btn,info,valid,
  const active=()=>!closed&&dialog.open&&dialog.isConnected&&details.querySelector('.ll-swap')===dialog;
  function close(updated=false){
   if(closed)return;
-  closed=true;dialog.close();dialog.remove();
+  closed=true;info.hide();dialog.close();dialog.remove();
   if(updated)refresh();
   else if(slot.isConnected)slot.focus({preventScroll:true});
  }
@@ -58,6 +58,10 @@ window.LeafGearSwap=({details,slot,rows,bag,items,grade,glyph,el,btn,info,valid,
   text.append(el('strong','',name),el('span','',grade(row.i,row.grade)+' · '+row.option.text));
   tile.append(glyph(row.i),text);
   if(row.worn)tile.append(el('span','lsw-worn','착용 중'));
+  info.attach(tile,active,()=>{
+   const data=valid()&&inspect(row);
+   return data?{...data,help:'클릭하여 선택'}:null;
+  });
   list.append(tile);choices.set(row,tile);
  }
  body.append(head,list,summary,foot);dialog.append(body);

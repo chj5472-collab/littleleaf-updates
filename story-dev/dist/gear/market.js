@@ -32,7 +32,11 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
  if(mode==='구매')counter.append(stock);
  else if(mode==='재구매'){
   const list=el('div','lm-history');counter.append(list);
-  window.LeafBuyback?.draw(list,()=>active()&&visit.mode==='재구매',msg=>update(msg),visit.feedback,r=>supply?r.kind==='supply':r.kind!=='supply');
+  window.LeafBuyback?.draw(list,()=>active()&&visit.mode==='재구매',msg=>update(msg),visit.feedback,r=>supply?r.kind==='supply':r.kind!=='supply',
+   (cell,r)=>{
+    if(r.kind!=='gear'||!r.row||!ids.includes(r.id))return;
+    info.attach(cell,active,()=>({...info.receipt(player,r.row),help:coins<r.cost?'코인 부족':'클릭하여 재구매'}));
+   });
  }else{
   counter.append(drop);
   let total=0;
@@ -47,7 +51,8 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
     window.LeafMaterials?.get(entry.itemId)?LeafMaterials.icon(entry.itemId):el('b','','◆'));
    if(entry.quantity>1)cell.append(el('small','',String(entry.quantity)));
    drop.append(cell);
-   info.attach(cell,active,()=>({title:entry.name,tag:'판매',meta:entry.quoted*entry.quantity+' 코인',help:'클릭하여 빼기'}));
+   if(entry.row)info.attach(cell,active,()=>({...info.gear(player,slot,entry.row.i,entry.uid),help:'클릭하여 빼기'}));
+   else info.attach(cell,active,()=>({title:entry.name,tag:'판매',meta:entry.quoted*entry.quantity+' 코인',help:'클릭하여 빼기'}));
   }
   for(let i=cart.length;i<capacity;i++)drop.append(el('i','lm-free'));
   const foot=el('div','lm-payment');

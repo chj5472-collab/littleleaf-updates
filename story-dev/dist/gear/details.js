@@ -48,6 +48,18 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   sources.push('Lv.1~10 모든 사냥터 몬스터');
   return sources.join(' / ');
  }
+ function gearFacts(player,i,quality,best=false){
+  const E=window.LeafEquipment;
+  return [['착용 직업','모험가'],['장착 부위',items[i].label],[best?'최고 획득 등급':'등급',grade(i,quality)],['착용 레벨','Lv. '+E.levelOf(ids[i]),E.canWear(player,ids[i])?null:'locked']];
+ }
+ // Sold items no longer have a bag UID. Read the receipt without restoring the item.
+ function receipt(player,row){
+  const i=ids.indexOf(row?.itemId);
+  if(i<0)return null;
+  const E=window.LeafEquipment,quality=E.gradeOf(row);
+  return {title:items[i].name,quality,tier:quality-1,base:E.intrinsic(row),icon:()=>glyph(i),
+   facts:gearFacts(player,i,quality),card:{level:rank(row.enhance),options:row.options||[]}};
+ }
  function gear(player,slot,i,uid,showRemoval=false,codex=false){
   const {bag,book}=read(player),part=items[i].id;
   const bagRow=uid==null?null:bag.find(x=>x.uid===uid&&x.i===i);
@@ -81,9 +93,9 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   const stage=level||enhancements.has(part)?'강화 +'+level:
    stats.some(([key])=>value[key])?'옵션 적용':'외형 · 도감용';
   const detail=summary(value),option=window.LeafOptions.describe(target.row?.options);
-  const owned=bagRow&&!codex&&base?{level,options:target.row?.options||[]}:null;
-  return {owned,title:items[i].name,required:E.levelOf(ids[i]),usable:E.canWear(player,ids[i]),base,quality,tag,stage:codex?null:stage,detail,option:codex?null:option,source:source(i,codex),equipped,changes,note,removal,gearTotals:true,
-   facts:[['착용 직업','모험가'],['장착 부위',items[i].label],[best?'최고 획득 등급':'등급',grade(i,quality)],['착용 레벨','Lv. '+E.levelOf(ids[i]),E.canWear(player,ids[i])?null:'locked']],
+  const card=base?{level,options:target.row?.options||[],stock:uid==null}:null;
+  return {card,title:items[i].name,required:E.levelOf(ids[i]),usable:E.canWear(player,ids[i]),base,quality,tag,stage:codex?null:stage,detail,option:codex?null:option,source:source(i,codex),equipped,changes,note,removal,gearTotals:true,
+   facts:gearFacts(player,i,quality,best),
    meta:'보유 '+count+'개 · 도감 '+(book.has(ids[i])?'등록':'미등록'),
    icon:()=>glyph(i),tier:quality-1};
  }
@@ -181,7 +193,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
  function follow({clientX:x,clientY:y}){
   position({left:x,right:x,top:y,bottom:y});
  }
- function abilityRows(base,options){
+ function abilityRows(base,{options,stock}){
   const block=el('div','ll-tip-stats');
   block.append(el('strong','ll-stat-heading','능력치'));
   function add(group,label,value,color){
@@ -191,6 +203,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
    block.append(row);
   }
   add('고유 옵션',base.label,signed(base.value)+base.unit,base.color);
+  if(stock)add('추가 옵션','구매 시 무작위','1줄');
   let group='추가 옵션';
   for(const option of options){
    const crit=window.LeafOptions.critical([option]);
@@ -241,11 +254,11 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   const line=el('div','ll-tip-top'),title=el('div','ll-tip-caption');
   cell.readBadge?.();
   if(data.icon)line.append(data.icon());
-  if(data.owned){
-   const {level,options}=data.owned;
+  if(data.card){
+   const {level}=data.card;
    title.append(el('strong','ll-tip-name',data.title+(level?' (+'+level+')':'')));
    line.append(title,el('strong','ll-tip-grade',window.LeafEquipment.gradeNames[data.quality-1]));
-   tip.replaceChildren(line,facts({facts:data.facts.filter(([label])=>label!=='등급')}),abilityRows(data.base,options));
+   tip.replaceChildren(line,facts({facts:data.facts.filter(([label])=>label!=='등급')}),abilityRows(data.base,data.card));
   }else{
    title.append(el('strong','ll-tip-name',data.title),el('small','ll-tip-type',[data.tag,data.stage].filter(Boolean).join(' · ')));
    line.append(title);tip.replaceChildren(line);
@@ -352,5 +365,5 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   const {attackFlat,walkPct}=values(rows,slot);
   return '기본 공격력 +'+attackFlat+' · 이동속도 +'+walkPct+'%';
  }
- return Object.freeze({gear,job,compare,facts,panel,attach,hide,setBase});
+ return Object.freeze({gear,receipt,job,compare,facts,panel,attach,hide,setBase});
 };

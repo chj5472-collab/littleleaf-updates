@@ -57,7 +57,7 @@ window.LeafBuyback=(()=>{
   window.LeafGearFeedback?.trade?.('buy');
   return '재구매 완료 · '+title(r);
  }
- function draw(root,current,repaint,message='',filter=()=>true){
+ function draw(root,current,repaint,message='',filter=()=>true,attach){
   const a=p,slot=activeCharacterSlot,receipts=history(a).filter(filter);
   const box=document.createElement('section');box.className='leaf-buyback';
   const head=document.createElement('strong'),status=document.createElement('p');
@@ -73,6 +73,7 @@ window.LeafBuyback=(()=>{
     if(!b.isConnected||e.detail>1||!current())return;
     repaint(redeem(a,slot,r,current));
    };
+   attach?.(b,r);
    box.append(b);
   }
   root.replaceChildren(box);
