@@ -33,15 +33,21 @@ const BurningSunleaf=(()=>{
  const panes=[[136,422,68],[279,246,76],[409,419,53],[953,246,76],
   [838,463,68],[1088,464,78],[1483,462,92],[1579,259,72],[2560,246,68],[2721,449,74]];
  const debris=[[2,1235,176,74],[182,1235,160,80],[346,1235,184,42],[534,1235,104,59]];
+ // Trigger from the actual roof position in the viewport, not time since loading.
+ // The east roof is already framed. The other two enter from the left.
  const drops=[
-  {kind:1,x:1109,y:289,size:121,angle:.52,drift:96,delay:.45},
-  {kind:0,x:1740,y:297,size:129,angle:.48,drift:-68,delay:.075}
+  {kind:1,x:2750,y:287,size:108,angle:.42,drift:-62,frame:.40,delay:.10},
+  {kind:0,x:1740,y:297,size:129,angle:.48,drift:-68,frame:.39,delay:.04},
+  {kind:1,x:1109,y:289,size:121,angle:.52,drift:96,frame:.16,delay:.26}
  ];
  function stopImpact(){
   if(crash){crash.stop();crash=null}
  }
  function enter(){
-  seconds=0;previous=undefined;
+  seconds=0;beginPan();
+ }
+ function beginPan(){
+  previous=undefined;
   for(const drop of drops)drop.time=null;
   stopImpact();
  }
@@ -117,12 +123,16 @@ const BurningSunleaf=(()=>{
   const {kind,x,y,size,angle,drift,delay}=d;
   if(d.time==null){
    if(still||quiet)d.time=3;
-   else if(loud&&x<end&&x-size*.5>view)d.time=-delay;
+   else if(loud&&x-view>=(end-view)*d.frame&&end-x>=size)d.time=-delay;
   }
-  const last=d.time??-delay;
-  if(d.time!=null)d.time=still?3:min(3,last+step);
+  const last=d.time??-delay,release=.31,hit=release+.54;
+  if(d.time!=null){
+   if(still||quiet)d.time=3;
+   else if(last>=hit||loud&&min(x,x+drift)-size/2>=view&&max(x,x+drift)+size/2+12<=end)
+    d.time=min(3,last+step);
+  }
   if(max(x,x+drift)+165<view||min(x,x+drift)-165>end)return;
-  const elapsed=d.time??-delay,release=.31,hit=release+.54;
+  const elapsed=d.time??-delay;
   const swing=clip(elapsed/release)**2,tilt=angle+swing*.46;
   const px=x+size*.5*(cos(tilt)-cos(angle)),py=y+size*.5*(sin(tilt)-sin(angle));
   const u=clip((elapsed-release)/(hit-release)),rest=elapsed-hit;
@@ -216,5 +226,5 @@ const BurningSunleaf=(()=>{
   g.roundRect(x-83,near?399:421,166,near?54:32,8);g.fill();g.restore();
  }
  enter();
- return Object.freeze({images,enter,draw,sign});
+ return Object.freeze({images,enter,beginPan,draw,sign});
 })();

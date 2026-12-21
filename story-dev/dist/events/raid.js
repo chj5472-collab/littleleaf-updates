@@ -111,7 +111,10 @@ const StoryRaid=(()=>{
   // Start at the eastern edge, keeping the portal arrival and the spring on screen.
   // Pan across the entire street before tightening on Elina.
   const width=typeof W==='number'?W:1280;
-  if(intro)cam=Math.max(0,WORLD-width);
+  if(intro){
+   cam=Math.max(0,WORLD-width);
+   MAPS[p.map].villageArt?.beginPan?.();
+  }
   const steps=intro?[
    {type:'face',dir:p.x>(Story.marker()??480)?-1:1},
    {type:'wait',ms:850},
