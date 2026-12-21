@@ -1,67 +1,77 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-function fight(dt=1/60,width=1650){
- const m={storyBoss:true,alive:true,x:720,hp:396,maxHP:396,stun:0},sounds=[];
- const c={mobs:[m],p:{x:450,y:574},GROUND:574,WORLD:width,W:1280,cam:0,immune:0,Story:{god:false},
-  bindings:{jump:'Up'},keyName:x=>x,text(){},ctx:new Proxy({},{get:()=>()=>{}}),leafSound:{play:k=>sounds.push(k)}};
- const boss=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/crystal.js','utf8')+';StoryCrystal',c);
- function step(){const hit=boss.tick(m,dt);boss.draw();return hit}
- function until(phase){
-  for(let i=0;i<400;i++){assert(!step());if(m.crystal.phase===phase)return}
-  assert.fail('missing phase '+phase);
- }
- return {m,c,step,until,sounds};
+function fight(hz=60){
+ const m={storyBoss:true,alive:true,x:960,y:574,hp:396,maxHP:396,touch:12,source:'story'},sounds=[];
+ const c=vm.createContext({mobs:[m],p:{x:800,y:574,story:{}},GROUND:574,WORLD:2000,W:1280,cam:300,immune:0,Story:{god:false},
+  WindForest:{makeAmbience:()=>()=>{}},Image:class{naturalWidth=960},text(){},ctx:new Proxy({},{get:()=>()=>{}}),leafSound:{play:k=>sounds.push(k)}});
+ for(const file of ['maps/crystal-heart','events/crystal'])vm.runInContext(fs.readFileSync(__dirname+'/dist/'+file+'.js','utf8'),c);
+ const [boss,art]=vm.runInContext('[StoryCrystal,CrystalHeart]',c);art.images();
+ function step(){const hit=boss.tick(m,1/hz);boss.draw();art.slime(c.ctx,m,0,300,1280);return hit}
+ function until(phase){for(let n=1;n<=hz*5;n++){step();if(m.crystal.phase===phase)return n/hz}assert.fail('phase '+phase)}
+ return {m,c,boss,step,until,sounds};
 }
-test('spikes lock the warning location and strike at most once',()=>{
- for(const dx of [0,84,85,-85]){
-  const {m,c,step,until,sounds}=fight();until('warn');c.p.x+=dx;
-  for(let i=0;i<66;i++)assert(!step());
-  let hits=0;for(let i=0;i<28;i++)hits+=Number(step());
-  assert.equal(hits,Math.abs(dx)<=84?1:0);assert.equal(m.crystal.phase,'rest');assert.equal(sounds.length,1);
- }
-});
-test('wave moves both ways and a normal jump clears it',()=>{
- for(const dir of [-1,1])for(const jump of [true,false]){
-  const {m,c,step,until,sounds}=fight();until('warn');c.p.x=950;
-  until('rest');until('warn');assert(m.crystal.wave);c.p.x=m.x+dir*300;until('strike');
-  let hits=0,vy=0;
-  for(let i=0;i<110;i++){
-   if(jump&&i===12)vy=-650;
-   vy+=1550/60;c.p.y=Math.min(c.GROUND,c.p.y+vy/60);
-   hits+=Number(step());
+for(const hz of [30,60,120]){
+ test(hz+' Hz: locked slam and single vine, both avoidable by walking',()=>{
+  for(const dodge of [true,false]){
+   const {m,c,step,until,boss}=fight(hz);
+   for(const [kind,time] of [['slam',1.2],['vine',1.5]]){
+    until('warn');const a=m.crystal,x=a.x;
+    assert.equal(a.kind,kind);assert.equal(a.duration,time);
+    let hits=0,elapsed=0;
+    do{
+     if(dodge&&elapsed>.45)c.p.x-=260/hz;
+     hits+=+step();elapsed+=1/hz;assert.equal(a.x,x);
+    }while(a.phase!=='rest'&&elapsed<4);
+    assert.equal(hits,dodge?0:1);assert.equal(boss.damage(m),12);
+    c.p.x=800;
+   }
   }
-  assert.equal(hits,jump?0:1);assert.equal(sounds.length,2);
- }
-});
-test('invulnerability, debug protection, death and resets',()=>{
- for(const mode of ['immune','god','dead','jump']){
-  const {m,c,step,until,sounds}=fight();until('warn');
-  if(mode==='immune')c.immune=2;
-  if(mode==='god')c.Story.god=true;
+ });
+ test(hz+' Hz: quarter-health attack replaces tell once and never tracks',()=>{
+  for(const move of [true,false]){
+   const {m,c,step,until,boss}=fight(hz);until('warn');m.hp=100;step();assert.equal(m.crystal.kind,'slam');
+   m.hp=99;step();assert.equal(m.crystal.kind,'burst');assert.equal(m.crystal.left,2.4);
+   const x=c.p.x;let hits=0,first=0;
+   for(let n=1;n<=hz*3;n++){
+    if(move&&n>hz*.9)c.p.x+=260/hz;
+    if(step()){hits++;first=n/hz;assert.equal(boss.damage(m),36)}
+    assert.equal(m.crystal.x,x)
+   }
+   assert.equal(hits,move?0:1);if(!move)assert(Math.abs(first-2.4)<=1/hz+.001);
+   m.hp=1;for(let n=0;n<hz*13;n++){step();if(m.crystal.phase==='warn')assert.notEqual(m.crystal.kind,'burst')}
+  }
+ });
+}
+test('low HP, immunity, death and both arena edges',()=>{
+ for(const x of [35,1965])for(const mode of ['escape','dead','god','immune']){
+  const {c,m,step,sounds}=fight();m.hp=54;c.p.x=x;step();assert.equal(m.crystal.kind,'burst');
   if(mode==='dead')m.alive=false;
-  if(mode==='jump')c.p.y-=113;
-  for(let i=0;i<100;i++)assert(!step());
+  if(mode==='god')c.Story.god=true;
+  if(mode==='immune')c.immune=3;
+  if(mode==='escape')c.p.x=x===35?300:1700;
+  for(let n=0;n<180;n++)assert(!step());
   assert.equal(sounds.length,mode==='dead'?0:1);
-  assert(!fight().m.crystal);
  }
 });
-test('expanded cave keeps the same warning times, half-health break and far-edge wave',()=>{
- for(const hz of [30,40,60,120])for(const hp of [199,198])for(const side of [-1,1]){
-  const dt=Math.min(.033,1/hz),{m,c,step}=fight(dt,2000);
-  m.hp=hp;
-  const advance=(phase,seconds)=>{
-   let elapsed=0,hits=0;
-   do{hits+=Number(step());elapsed+=dt;assert.ok(elapsed<5)}while(m.crystal.phase!==phase);
-   assert.ok(Math.abs(elapsed-seconds)<=dt+.00001,phase+' at '+hz);
-   return hits;
-  };
-  assert.equal(advance('warn',1.4),0);
-  c.p.x=side<0?35:c.WORLD-35;
-  assert.equal(advance('strike',1.15),0);
-  assert.equal(advance('rest',.32),0);
-  assert.equal(advance('warn',hp<=198?1.1:1.7),0);
-  assert.equal(m.crystal.wave,true);
-  assert.equal(advance('strike',.95),0);
-  assert.equal(advance('rest',Math.max(m.x,c.WORLD-m.x)/580+.1),1);
- }
+test('a defeated boss cannot pay or record twice',()=>{
+ const {c,m,boss}=fight();let loot=0,perfect=0;
+ Object.assign(c,{window:c,activeCharacterSlot:0,LeafEquipment:{huntIds:['blade']},LeafPerfect:{finish(){perfect++}},
+  StoryLedger:{groundGear:()=>({itemId:'blade'})},save(){},hud(){}});
+ c.Story.scatter=(_,drop)=>{assert.equal(drop.item.itemId,'blade');assert(drop.coins>=15&&drop.coins<=25);loot++};
+ m.alive=false;boss.finish(m);boss.finish(m);
+ assert.equal(loot,1);assert.equal(perfect,1);assert(c.p.story.mossbackCleared);assert.equal(c.mobs.length,0);
+});
+test('saved chapter cave visit spawns one Lv.10 mossback and lets Z claim its reward',()=>{
+ const w=vm.createContext({p:{map:0,x:980,y:574,hp:145,level:10,story:{chapter:1,place:'cave',id:'patrol',status:'done'}},
+  MAPS:[{storyId:'cave',platforms:[]}],activeCharacterSlot:0,mobs:[],GROUND:574,WORLD:2000,Image:class{},
+  spawn:(x,y=574)=>({x,y,base:y,alive:true}),keys:new Set(),bindings:{pickup:'Z'},save(){},hud(){}});
+ w.window=w;
+ for(const name of ['dist/gear/model','dist/gear/ledger','dist/gear/materials','dist/maps/story-field','dist/events/crystal','story'])
+  vm.runInContext(fs.readFileSync(__dirname+'/'+name+'.js','utf8'),w,{filename:name});
+ const S=vm.runInContext('Story',w);S.refreshChapter();S.refreshChapter();
+ assert.equal(w.mobs.length,1);const m=w.mobs[0];
+ assert(m.mossback&&m.storyBoss&&m.level===10&&m.hp===396);assert.equal(S.monsters[m.monsterId],'잠식된 이끼거북');
+ m.alive=false;S.killed(m,'basic');assert(w.p.story.mossbackCleared);
+ S.collectField(.7);assert(!w.p.coins);w.keys.add('Z');S.collectField(.26);S.collectField(.26);
+ assert(w.p.coins>=15&&w.p.coins<=25);assert.equal(w.p.gear.inventory.length,1);
 });

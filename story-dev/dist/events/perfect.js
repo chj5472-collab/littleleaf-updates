@@ -3,7 +3,7 @@
 window.LeafPerfect=(()=>{
  const crystal='corrupted_crystal_slime',category='퍼펙트';
  const definition=(id,name,hint)=>Object.freeze({category,id:'perfect:'+id,title:name,hint,goal:1,coins:10});
- const common=definition(crystal,'타락한 수정방울','피격 없이 처치 · 전직 후 거점 마을에서 재도전');
+ const common=definition(crystal,'잠식된 이끼거북','피격 없이 처치 · 전직 후 거점 마을에서 재도전');
  const cache=new Map(),recent=new WeakMap();
  let fight,echo;
  function list(hero){

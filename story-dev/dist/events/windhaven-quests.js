@@ -3,7 +3,7 @@
 window.LeafWindhaven=(()=>{
  const town='windhaven',train='training',camp='camp',forest='mushroom',rock='crystal';
  const names={mushroom_cap:'버섯갓',corrupted_mushroom_cap:'오염된 버섯갓',
-  crystal_fragment:'수정 파편',corrupted_leaf:'검게 물든 잎새',corrupted_leaf_core:'타락한 수정방울의 잎새'};
+  crystal_fragment:'수정 파편',corrupted_leaf:'검게 물든 잎새',corrupted_leaf_core:'잠식된 이끼거북의 잎새'};
  const at=(mapId,npcId='leon')=>({mapId,npcId});
  const self=m=>at(m,'player'),v=at(town),t=at(train),l=at(camp),merchant=at(camp,'camp'),shop=at(town,'windhaven_general');
  const goal=(mapId,kind,key,label,total=1)=>({mapId,targetMapId:mapId,kind,key,label,total,

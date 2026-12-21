@@ -88,7 +88,7 @@ const StoryField=(()=>{
  // Stable species IDs. Never derive drop keys from a map index or a translated name.
  const monsters=Object.freeze({
   grass_slime:'풀방울',mushroom_slime:'버섯방울',crystal_slime:'수정방울',
-  corrupted_crystal_slime:'타락한 수정방울'
+  corrupted_crystal_slime:'잠식된 이끼거북'
  });
  const species=Object.freeze({
   farm:'grass_slime',hill:'grass_slime',wind:'grass_slime',training:'grass_slime',

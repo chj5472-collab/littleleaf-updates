@@ -96,6 +96,10 @@ const Story=(()=>{
  };
  const hunts=new Map(stages.filter(q=>encounters[q.id]).map(q=>[q.place,q]));
  function tuneMob(m,boss){
+  if(boss&&locations()==='cave'){
+   Object.assign(m,{level:10,hp:396,maxHP:396,touch:12,xp:0,mossback:true});
+   return;
+  }
   const fieldLevel=MAPS[p.map]?.huntLevel;
   if(fieldLevel&&!boss&&m.source==='story'){
    const hp=60+12*(fieldLevel-5);
@@ -429,6 +433,10 @@ const Story=(()=>{
   return true;
  }
  function populate(){
+  if(locations()==='cave'&&get()?.chapter&&!p.job){
+   if(!mobs.some(m=>m.mossback))summon(Math.round(WORLD*.49),true,'story');
+   return;
+  }
   if(MAPS[p.map]?.ascent!=null){prepareDropArt();return AscentHunt.populate(MAPS[p.map]);}
   if(chapter()||forestEnd()&&travel()){mobs=mobs.filter(m=>!m.storyMob);
    const plan=LeafChapter.spawnInfo();
@@ -955,6 +963,7 @@ const Story=(()=>{
  function killed(m,kind){
   if(m.site&&MAPS[p.map]?.ascent!=null)return AscentHunt.defeat(m);
   if(window.LeafPerfect?.resolveEcho(m))return;
+  if(m.mossback&&m.source==='story'&&locations()==='cave'&&get()?.chapter)return StoryCrystal.finish(m);
   if(chapter()||forestEnd()&&travel()){return LeafChapter.kill(m,kind)}
   if(get()?.huntTrip){
    const row=trip();
@@ -1031,7 +1040,7 @@ const Story=(()=>{
  const goals={meal:'베론에게 도시락 전하기',farm:'호미를 들고 당근 뽑기',grass:'기본 공격으로 풀방울 처치',
   fruit:'발판 위 빨간 열매 따기',stone:'돌 던지기로 풀방울 처치',heal:'가방에서 물약 사용',knife:'무쇠 단검 착용',
   flower:'하얀 별꽃 모으기',ash:'검은 잎 살피기',rage:'풀방울 처치',
-  gear:'더 강한 무기 착용',boss:'타락한 수정방울 처치'};
+  gear:'더 강한 무기 착용',boss:'잠식된 이끼거북 처치'};
  function objective(q=current()){
   if(q.id==='test')return '10레벨 달성하기';
   if(trainingXP[q.id])return (q.place==='mushroom'?'버섯방울':q.place==='crystal'?'수정방울':'풀방울')+' 처치';

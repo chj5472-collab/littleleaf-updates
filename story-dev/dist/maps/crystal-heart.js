@@ -1,188 +1,129 @@
 'use strict';
-// Cave art only. StoryCrystal owns attack clocks, hit tests and the leaf scene.
 const CrystalHeart=(()=>{
- const {min,max,sin,cos,round,floor,PI}=Math;
- const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
- const root='assets/story/crystal-heart/';
- const ambience=WindForest.makeAmbience(root+'echoes.ogg',.22,18);
- const species='corrupted_crystal_slime';
- const bodyScale=2;
+ const {min,max,round,sin,PI}=Math;
+ const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const ambience=WindForest.makeAmbience('assets/story/crystal-heart/echoes.ogg',.22,18);
  let art,broken,cued;
  function images(){
-  return art??=['boss','spells'].map(key=>{
-   const sprite=new Image();sprite.src=root+key+'.webp';return sprite;
-  });
+  if(!art){const b=new Image();b.src='assets/story/crystal-heart/mossback.webp';art=[b]}
+  return art;
  }
  function enter(){broken=cued=null}
- // One short, different interval per tell, routed to the existing effects bus.
  function sound(ac,fx,wanted,tone){
   ambience(ac,fx,wanted);
   if(!wanted||Story.paused)return;
   const a=mobs.find(m=>m.alive&&m.storyBoss)?.crystal;
   if(a?.phase!=='warn'){cued=null;return}
-  if(cued===a.wave||a.left<.28)return;
-  cued=a.wave;
-  const notes=a.wave?[69,76,81]:[74,68,62];
-  notes.forEach((note,i)=>tone(note,ac.currentTime+.08*i,.24,.06-i*.012,'sine',fx,.009));
+  if(cued===a.kind||a.left<.28)return;
+  cued=a.kind;
+  const notes=a.kind==='burst'?[45,49,52,57,61,64]:a.kind==='vine'?[69,76,81]:[62,55,48];
+  notes.forEach((n,i)=>tone(n,ac.currentTime+.11*i,.24,.06-i*.006,'sine',fx,.009));
  }
- // Body, shadows and fragments scale around the foot. Attacks use world units.
- function atFoot(g,x,y,field=1){
-  g.save();g.translate(x,y);g.scale(bodyScale*field,bodyScale*field);g.translate(-x,-y);
-  g.imageSmoothingEnabled=false;
+ function sprite(g,k,x,y,dir){
+  if(!art?.[0].naturalWidth)return;
+  g.save();g.translate(round(x),round(y));g.scale(dir,1);g.imageSmoothingEnabled=false;
+  g.drawImage(art[0],k%3*320,Math.floor(k/3)*320,320,320,-128,-252.8,256,256);g.restore();
  }
- function body(g,k,x,y,dir){
-  g.save();g.translate(x,y);g.scale(dir,1);
-  g.drawImage(art[0],k%4*224,floor(k/4)*224,224,224,-56,-104,112,112);
-  g.restore();
- }
- function spark(g,k,x,y,size,angle){
-  g.save();g.translate(round(x),round(y));g.rotate(angle);
-  g.drawImage(art[1],k%4*144+40,328,64,64,-size/2,-size/2,size,size);
-  g.restore();
- }
- function light(g,x,y,w,h,alpha,blue){
-  if(alpha<=0)return;
-  g.save();g.globalCompositeOperation='screen';g.globalAlpha=alpha;
-  g.translate(x,y);g.scale(w,h);
-  const c=g.createRadialGradient(0,0,0,0,0,1);
-  c.addColorStop(0,blue?'#2beaff':'#ff266b');c.addColorStop(1,blue?'#086dff00':'#e90daa00');
-  g.fillStyle=c;g.fillRect(-1,-1,2,2);g.restore();
- }
- const rest=[0,0,1,2,1,0,3,0],hop=[0,4,5,6,6,7,4,0];
- const rise=[8,9,10,11,16,17],surge=[8,20,21,22];
- const release=[23,24,25,26,27];
- const crest=[4,5,6,7,7,6,5,6];
  function slime(g,m,t,view,width){
-  if(!m.storyBoss||m.monsterId!==species||!art?.[0].naturalWidth)return false;
-  if(!m.alive||m.x<view-216||m.x>view+width+216)return true;
-  const a=m.crystal,still=reduced.matches,dir=m.facing===1?1:-1;
-  const low=m.hp<=m.maxHP/2;
-  let k,lift=0,charge=0,blue=false;
-  if(a?.phase==='warn'){
-   const u=1-a.left/a.duration,poses=a.wave?surge:rise;
-   blue=a.wave;charge=.28+.65*u;k=poses[min(poses.length-1,floor(u*poses.length))];
-  }else if(a?.phase==='strike'&&a.wave&&a.r<348){
-   k=release[floor(a.r/69.6)];blue=true;
-  }else if(a?.phase==='strike'&&!a.wave){
-   k=a.left>.15?18:19;
-  }else if(m.hurt>0){
-   k=12+min(3,max(0,floor((.32-m.hurt)/.08)));
-  }else if(t<m.strikeEnd){
-   k=m.strikeEnd-t>.25?9:10;
-  }else if(m.walking){
-   const u=((t+(m.seed||0))/.8)%1,v=min(1,max(0,(u-.2)/.46));
-   k=hop[floor(u*hop.length)];if(!still)lift=round(44*v*(1-v));
-  }else k=still?0:rest[floor((t+(m.seed||0))*(low?5.5:4))%rest.length];
-  atFoot(g,m.x,m.y);
-  g.fillStyle='#180828be';g.beginPath();g.ellipse(m.x,m.y,39-lift*.6,5,0,0,2*PI);g.fill();
-  const y=m.y-lift;
-  light(g,m.x,m.y-3,79,12,.28+charge*.6,blue);
-  if(low||charge){
-   light(g,m.x,y-48,93,85,.23+charge*.48,blue);
-   if(!still)for(let j=0;j<(low?8:5);j++){
-    const v=(j*.381+t*(.65+charge*.63))%1;
-    const side=j%2?-1:1;
-    spark(g,blue?10:9,m.x+side*(55-19*v+6*cos(j+t*5)),y-6-v*89,3+sin(PI*v)*10,v*3+j);
-   }
-  }
-  body(g,k,m.x,y,dir);
-  if(m.hurt>.24&&!still)light(g,m.x,y-42,62,55,.86,false);
+  if(!m.storyBoss)return false;
+  if(!m.alive||m.x<view-180||m.x>view+width+180)return true;
+  const a=m.crystal,casting=a&&a.phase!=='rest',dir=casting?a.dir:p.x<m.x?-1:1;
+  let k=0;
+  if(casting){
+   if(a.phase==='strike')k=a.kind==='vine'?5:4;
+   else if(a.kind==='vine')k=5;
+   else if(a.kind==='burst'&&a.left>1.05)k=5;
+   else k=a.left<.13?3:a.duration-a.left<.25?1:2;
+  }else if(m.hurt>.15)k=4;
+  else if(m.walking&&!reduced&&sin(t*4)>.45)k=1;
+  g.save();g.fillStyle='#160c28ac';g.beginPath();g.ellipse(m.x,m.y,108,9,0,0,2*PI);g.fill();
+  sprite(g,k,m.x,m.y,dir);
+  const x=round(m.x),y=round(m.y)-266;
+  g.fillStyle="#160e26";g.fillRect(x-94,y-25,188,38);
+  g.fillStyle="#502340";g.fillRect(x-90,y,180,9);
+  g.fillStyle=m.hp<=m.maxHP/4?"#ff5074":"#e7ab47";g.fillRect(x-90,y,round(180*m.hp/m.maxHP),9);
+  g.fillStyle="#fff3c1";g.fillRect(x-46,y-2,2,13);
+  text(g,"Lv.10  잠식된 이끼거북",x,y-6,14,"#fff2d1");
   g.restore();return true;
  }
  function burst(m,at,scale){
-  // The quest removes its boss immediately. Keep the last pose, never the mob.
-  if(!m.alive&&m.storyBoss&&m.monsterId===species)
-   broken={x:m.x,y:m.y,dir:m.facing===1?1:-1,scale,at};
- }
- function breakApart(g,d,u){
-  atFoot(g,d.x,d.y,d.scale);
-  light(g,d.x,d.y-36,98,86,.65*sin(PI*u),false);
-  if(!reduced.matches&&u>.25){
-   const v=(u-.25)/.75;
-   for(let j=0;j<18;j++){
-    const angle=j*2.4,dx=cos(angle)*(72+j*4),vy=90+sin(angle)*60;
-    const y=d.y-39-vy*v+111*v*v;
-    if(y>d.y)continue;
-    g.globalAlpha=1-v*v;
-    spark(g,j%4===0?11:8+j%2,d.x+dx*v,y,10+(j%5)*3,angle+v*6);
-   }
-  }
-  g.globalAlpha=min(1,(1-u)*5);
-  body(g,28+min(3,floor(u*4)),d.x,d.y,d.dir);
-  g.restore();
- }
- // Read the same world-space origin as the original encounter. The camera
- // transform is already active here. Never advance time or apply damage.
- const boxes=[[21,97,102,31],[19,56,107,72],[18,13,109,115],[17,35,110,93],
-  [30,95,83,33],[29,79,86,49],[29,65,86,63],[28,59,89,69]];
- function spell(g,k,x,y,w,h,dir){
-  const [sx,sy,sw,sh]=boxes[k];
-  g.save();g.translate(round(x),y);g.scale(dir,1);
-  g.drawImage(art[1],k%4*144+sx,floor(k/4)*144+sy,sw,sh,-w/2,-h,w,h);
-  g.restore();
+  if(!m.alive&&m.storyBoss)broken={x:m.x,y:m.y,dir:m.crystal?.dir||m.facing||1,at,scale};
  }
  function effects(g,enemies,ground,view,width,now){
-  if(!art?.[1].naturalWidth)return false;
   if(broken){
-   const u=max(0,(now-broken.at)/.46);
-   if(u<1){breakApart(g,broken,u);return true}
-   broken=null;
-  }
-  const a=enemies.find(m=>m.alive&&m.storyBoss&&m.monsterId===species)?.crystal;
-  // Return control to the director between attacks and for the leaf scene.
-  if(!a||a.phase==='rest')return false;
-  const x=round(a.x),y=ground,still=reduced.matches;
-  g.save();g.imageSmoothingEnabled=false;
-  if(a.phase==='warn'){
-   // Draw above the enlarged sprite, with the label clear of the crown and HP.
-   const u=1-a.left/a.duration,r=a.wave?45:84;
-   g.fillStyle='#301434ac';g.fillRect(x-r,y-10,2*r,14);
-   g.fillStyle=a.wave?'#6ef1ff':'#ff667c';g.fillRect(x-r,y-7,2*r,5);
-   if(a.wave){
-    for(const dir of [-1,1])for(let i=0;i<3;i++){
-     const tip=x+dir*(68+i*18+(still?0:floor(u*18)));
-     for(let j=-4;j<=4;j++)g.fillRect(tip-dir*Math.abs(j)*2,y-24+j*2,5,3);
+   const u=max(0,(now-broken.at)/.58);
+   if(u>=1)broken=null;
+   else{
+    g.save();g.translate(broken.x,broken.y);g.scale(broken.scale,broken.scale);
+    g.globalAlpha=min(1,1.6*(1-u));sprite(g,4,0,0,broken.dir);
+    if(!reduced)for(let i=0;i<34;i++){
+     g.fillStyle=['#a7cd53','#ff62ac','#fff3ab'][i%3];
+     g.fillRect(round(sin(i*23)*(40+100*u)),round(-18-(i%9)*15-u*96),5,6);
     }
-   }else{
-    g.globalAlpha=.18+.17*u;g.fillRect(x-r,y-112,2*r,112);g.globalAlpha=1;
-    for(const edge of [x-r,x+r-3])g.fillRect(edge,y-112,3,112);
-   }
-   const label=a.wave?'충격파  ·  '+(keyName(bindings.jump)||'↑')+' 점프':'수정 가시  ·  붉은 영역 피하기';
-   const cx=max(view+128,min(view+width-128,x)),top=Story.crystalWarningTop?.(cx,y-300)??y-300;
-   g.fillStyle='#201732ee';g.fillRect(cx-116,top,232,36);
-   g.fillStyle=a.wave?'#71edff':'#ff8091';g.fillRect(cx-116,top+33,232*u,3);
-   text(g,label,cx,top+23,16,'#fff8e5');
-   if(!a.wave&&u>.76){
-    g.globalAlpha=.44;
-    for(let j=-1;j<=1;j++)spell(g,0,x+j*54,y,60,still?12:round(5+58*(u-.76)),1);
-   }
-   g.restore();return true;
-  }
-  if(a.wave){
-   // The leading contact band is exactly 52 x 42 and travels at the tick's r.
-   const k=still?7:crest[floor(a.r/38)%crest.length];
-   for(const dir of [-1,1]){
-    const cx=x+dir*a.r;
-    if(cx+72<view||cx-72>view+width)continue;
-    light(g,cx,y-18,51,44,.74,true);
-    spell(g,k,cx,y,52,42,dir);
-    if(!still)for(let j=0;j<5;j++){
-     const v=(a.r/88+.2*j)%1;
-     spark(g,10,cx-dir*(24+38*v),y-3-23*sin(v*PI),12-9*v,dir*(.5+v*2));
-    }
-   }
-  }else if(x+92>=view&&x-92<=view+width){
-   const k=still?2:a.left>.27?1:a.left>.075?2:3;
-   light(g,x,y-35,138,108,.68,false);
-   for(const dir of [-1,1])spell(g,k,x+51*dir,y,66,82,dir);
-   spell(g,k,x,y,92,112,1);
-   if(!still)for(let j=0;j<10;j++){
-    const u=(1-a.left/.32+j*.47)%1;
-    spark(g,j%2?9:11,x-74+j*16,y-8-u*(73+29*sin(j)),13*(1-u)+3,j+u*4);
+    g.restore();
    }
   }
-  g.restore();return true;
+  return false;
  }
- return Object.freeze({images,enter,slime,burst,effects,sound,bodyScale,sign:WindForest.sign,
+ function poly(g,c,...v){
+  g.fillStyle=c;g.beginPath();for(let j=0;j<v.length;j+=2)g.lineTo(v[j],v[j+1]);g.closePath();g.fill();
+ }
+ function vine(g,x,y,h,d){
+  g.save();g.translate(x,y);
+  for(let j=0;j<h;j+=3){
+   const v=j/h,b=round(sin(j*.063)*8+d*j*.19),w=round(14-12*v);
+   g.fillStyle='#160e26';g.fillRect(b-w,-j,2*w+1,4);
+   g.fillStyle='#782455';g.fillRect(b-w+2,-j,w,3);
+   g.fillStyle='#ff489a';g.fillRect(b-w*.44,-j,3,3);
+   if(j%27===12){const side=j%54===12?1:-1;poly(g,'#351335',b,-j,b+side*19,-j-12,b+side*6,-j+8)}
+  }
+  g.restore();
+ }
+ function zone(g,a,s,y,view,width){
+  if(a.phase==='rest')return;
+  const big=a.kind==='burst',c=big?'#ff486c':a.kind==='vine'?'#f888e6':'#ffbd60';
+  const w=a.hi-a.lo,mid=(a.hi+a.lo)/2;
+  g.save();
+  if(a.phase==='warn'){
+   const u=1-a.left/a.duration;
+   g.fillStyle=c+'35';g.fillRect(a.lo,y-s.height,w,s.height);
+   g.fillStyle='#150e24';g.fillRect(a.lo,y-12,w,14);
+   g.fillStyle=c;g.fillRect(a.lo,y-8,w,7);
+   for(const edge of [a.lo,a.hi-4])g.fillRect(edge,y-s.height,4,s.height);
+   g.fillStyle='#fff4cb';g.fillRect(a.lo,y-8,w*u,4);
+   const dir=mid<view+width/2?1:-1;
+   for(const d of [dir,-dir]){
+    if(d<0?a.lo<75:a.hi>WORLD-75)continue;
+    const x=d<0?a.lo-8:a.hi+8;
+    for(let i=0;i<2;i++){const b=x+d*i*17;poly(g,'#a2ffc7',b,y-42,b+13*d,y-30,b,y-18)}
+   }
+   const cx=max(view+150,min(view+width-150,mid)),top=y-341;
+   g.fillStyle='#170e24f5';g.fillRect(cx-147,top,294,38);
+   g.fillStyle=c;g.fillRect(cx-147,top+35,294*u,3);
+   text(g,s.name+'  ·  '+(big?'빨간 구역 밖으로!':'범위 밖으로 이동'),cx,top+24,17,'#fffae8');
+  }else{
+   const u=1-a.left/s.active;
+   g.beginPath();g.rect(a.lo,y-s.height,w,s.height+3);g.clip();
+   if(a.kind==='vine'){
+    const h=s.height*min(1,.55+u*3,3*(1-u)+.12);
+    for(const d of [-1,1,0])vine(g,mid+34*d,y,h*(d?.72:1),d);
+   }else{
+    const n=big?13:8,r=w/n;
+    g.fillStyle=big?'#ff305952':'#ffbd6033';g.fillRect(a.lo,y-s.height,w,s.height);
+    for(let i=0;i<n;i++){
+     const x=a.lo+(i+.5)*r,h=s.height*(i===n>>1?1:.6+.35*Math.abs(sin(i*37)))*(1-.45*u);
+     poly(g,big?'#310e33':'#cb6134',x-r,y,x-8,y-h*.57,x+8,y-h,x+r,y);
+     poly(g,c,x-r*.66,y,x+6,y-h*.94,x+1,y-h*.3,x+r*.66,y);
+     poly(g,'#fff4cf',x-8,y,x+4,y-h*.58,x+10,y);
+    }
+    if(big&&!reduced)for(let j=0;j<42;j++){
+     const x=mid+sin(j*41)*w*.49,z=y-(80+j*37%240)*u;
+     poly(g,'#ff9fc2',x-6,z,x+2,z-12,x+6,z,x-2,z+5);
+    }
+   }
+  }
+  g.restore();
+ }
+ return Object.freeze({images,enter,slime,burst,effects,sound,zone,bodyScale:2.32,sign:WindForest.sign,
   shadow:WindForest.shadow,portalHeight:140,place:x=>[x,574]});
 })();

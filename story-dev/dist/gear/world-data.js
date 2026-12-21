@@ -10,13 +10,13 @@ const LeafAtlasData=(()=>{
   mushroom:[466,366,'cap','sun-mushroom/glade'],crystal:[595,366,'gem','star-crystal/lake'],
   mistVale:[722,366,'peak','ascent/0'],camp:[722,228,'camp','campfire/lake'],
   mapleDusk:[589,228,'tree','ascent/1'],whisperWood:[589,87,'tree','ascent/2'],
-  darkSanctum:[722,87,'cave','ascent/3']
+  darkSanctum:[722,87,'cave','ascent/3'],cave:[451,87,'cave','highlands/heart']
  };
  const town={fire:'burning-village/street',ruins:'ruined-village/dawn'};
  const paths=[['homeYard','village'],['village','farm'],['farm','hill'],
   ['hill','village'],['village','flowers'],['village','wind'],['wind','windhaven'],
   ['windhaven','mushroom'],['mushroom','crystal'],['crystal','mistVale'],['mistVale','camp'],
-  ['camp','mapleDusk'],['mapleDusk','whisperWood'],['whisperWood','darkSanctum']];
+  ['camp','mapleDusk'],['mapleDusk','whisperWood'],['whisperWood','darkSanctum'],['darkSanctum','cave']];
  const key=s=>'little-leaf-story.atlas-ui.v1.'+s;
  const code=i=>MAPS[i]?.storyId||'field-'+i;
  const known=(values,allowed)=>new Set(Array.isArray(values)?values.filter(v=>allowed.has(v)):[]);
@@ -92,7 +92,7 @@ const LeafAtlasData=(()=>{
    const type=StoryField.monsterId(map,id==='cave','story');
    if(type){
     monster=Story.monsters[type];
-    level=map.huntLevel??local.find(q=>q.goal==='처치'||q.goal==='돌'||q.goal==='레벨')?.lv;
+    level=id==='cave'?10:map.huntLevel??local.find(q=>q.goal==='처치'||q.goal==='돌'||q.goal==='레벨')?.lv;
     if(id==='mushroom'&&p.story?.id==='watch')level=Story.current().lv;
    }
   }else{

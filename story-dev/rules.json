@@ -308,7 +308,7 @@
   [
     "game.js",
     "  draw(); Story.debug();",
-    "  window.LeafHotbar?.show(); LeafChapter.tick(); StoryPrologue.tick(); StoryRaid.tick(); StoryActors.tick(); StoryCrystal.aftermath(); StoryActors.beginFrame(); draw(); StoryRaid.draw(); Story.debug(); if(StoryTrial.active())StoryTrial.frame();else {StoryTrial.welcome();StoryTutorial.frame();}"
+    "  window.LeafHotbar?.show(); LeafChapter.tick(); StoryPrologue.tick(); StoryRaid.tick(); StoryActors.tick(); StoryActors.beginFrame(); draw(); StoryRaid.draw(); Story.debug(); if(StoryTrial.active())StoryTrial.frame();else {StoryTrial.welcome();StoryTutorial.frame();}"
   ],
   [
     "game.js",
@@ -597,5 +597,9 @@
   ["index.html","<script src=\"maps/ascent.js\"></script>","<script src=\"maps/ascent.js\"></script><script src=\"maps/ascent-hunt.js\"></script>"],
   ["game.js","if(MAPS[p.map].journey)LeafRoads.tick(dt);","if(MAPS[p.map].ascent!=null)AscentHunt.respawn();if(MAPS[p.map].journey)LeafRoads.tick(dt);"],
   ["game.js","const touchesPlayer=oni?","const touchesPlayer=m.site?AscentHunt.strike(m,dt):oni?"],
-  ["game.js","if(drawStarterSlime(m)){drawFireballBurn(m);","if(m.site){AscentHunt.draw(ctx,m,time);if(m.alive){drawFireballBurn(m);drawMobHealth(m,[85,127,104,122][m.site.k]);}return;}if(drawStarterSlime(m)){drawFireballBurn(m);"]
+  ["game.js","if(drawStarterSlime(m)){drawFireballBurn(m);","if(m.site){AscentHunt.draw(ctx,m,time);if(m.alive){drawFireballBurn(m);drawMobHealth(m,[85,127,104,122][m.site.k]);}return;}if(drawStarterSlime(m)){drawFireballBurn(m);"],
+  ["game.js","const touchesPlayer=m.site?","const touchesPlayer=m.mossback?false:m.site?"],
+  ["game.js","incomingDamage(m.touch)","incomingDamage(m.mossback?StoryCrystal.damage(m):m.touch)"],
+  ["game.js","Math.abs(m.x-p.x)<reach&&Math.abs(m.y-p.y)<65*scale","Math.abs(m.x-p.x)<reach+(m.mossback?82:0)&&Math.abs(m.y-p.y)<65*scale"],
+  ["game.js","if(m.site){AscentHunt.draw(ctx,m,time);","if(m.mossback){if(m.alive&&drawStarterSlime(m)){drawFireballBurn(m);if(m.cardStacks||m.darkMarks)drawMobHealth(m,260);}return;}if(m.site){AscentHunt.draw(ctx,m,time);"]
 ]

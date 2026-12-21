@@ -17,7 +17,7 @@ window.LeafAchievements=(()=>{
   ['knife','작은 칼날','나만의 작은 검 완료',2],
   ['flower','별꽃 한 다발','아주머니가 좋아하는 꽃 완료',2],
   ['ash','재 속의 잎새','검게 물든 잎새 완료',3],
-  ['windhaven:20','금이 간 수정','타락한 수정방울 퀘스트 완료',5],
+  ['windhaven:20','암흑잎이 내린 뿌리','잠식된 이끼거북 처치',5],
   ['windhaven:24','레온과의 약속','바람결 마을 마지막 임무 완료',5],
   ['main:leaf-veins','한 장의 기억','네 갈래의 잎맥 완료',15]
  ])add('이야기','story-'+id,title,hint,id,1,coins);
@@ -54,6 +54,7 @@ window.LeafAchievements=(()=>{
   const result={level:count(hero.level),job:+job,kills:job?count(hero.kills):0,boss:bosses.size,
    places:places.size,towns:towns.size,hunts:hunts.size,secret:secret.size,gear:items.size};
   for(const d of defs)if(d.category==='이야기')result[d.metric]=Number(!!hero.story.history?.[d.metric]);
+  if(hero.story.mossbackCleared)result['windhaven:20']=1;
   return result;
  }
  function eligible(owner,slot){
