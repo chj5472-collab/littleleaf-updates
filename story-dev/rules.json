@@ -1,4 +1,5 @@
 [
+  ["game.js","m.t=7;m.death=monsterDeathDuration(m);","m.t=14;m.death=monsterDeathDuration(m);"],
   ["index.html","<script src=\"title-screen.js?v=slot-entry\"></script>","<script src=\"slot-floor.js\"></script><script src=\"title-screen.js?v=slot-entry\"></script>"],
   ["title-screen.js","   drawCharacterFront(slotContext, 180, 340, 1.8);","   drawCharacterFront(slotContext, 180, 340, 1.8);\n   window.alignSlotFeet(slotCanvas);"],
   ["index.html","<link rel=\"stylesheet\" href=\"title-screen.css?v=slot-entry\">","<link rel=\"stylesheet\" href=\"title-screen.css?v=slot-entry\"><link rel=\"stylesheet\" href=\"slot-layout.css\">"],
@@ -598,7 +599,7 @@
   ["index.html","<script src=\"events/actors.js\"></script>","<script src=\"events/actors.js\"></script><script src=\"maps/minimap.js\"></script>"],
   ["index.html","<link rel=\"stylesheet\" href=\"maps/world-illustrations.css\">","<link rel=\"stylesheet\" href=\"maps/world-illustrations.css\"><link rel=\"stylesheet\" href=\"maps/minimap.css\">"],
   ["index.html","<script src=\"maps/ascent.js\"></script>","<script src=\"maps/ascent.js\"></script><script src=\"maps/ascent-hunt.js\"></script>"],
-  ["game.js","if(MAPS[p.map].journey)LeafRoads.tick(dt);","if(MAPS[p.map].ascent!=null)AscentHunt.respawn();if(MAPS[p.map].journey)LeafRoads.tick(dt);"],
+  ["game.js","if(MAPS[p.map].journey)LeafRoads.tick(dt);","if(MAPS[p.map].ascent!=null)AscentHunt.respawn();else LeafChapter.respawn(dt);if(MAPS[p.map].journey)LeafRoads.tick(dt);"],
   ["game.js","const touchesPlayer=oni?","const touchesPlayer=m.site?AscentHunt.strike(m,dt):oni?"],
   ["game.js","if(drawStarterSlime(m)){drawFireballBurn(m);","if(m.site){AscentHunt.draw(ctx,m,time);if(m.alive){drawFireballBurn(m);drawMobHealth(m,[85,127,104,122][m.site.k]);}return;}if(drawStarterSlime(m)){drawFireballBurn(m);"],
   ["game.js","const touchesPlayer=m.site?","const touchesPlayer=m.mossback?false:m.site?"],

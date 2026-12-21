@@ -105,11 +105,12 @@ window.LeafRoads=(()=>{
   const base=encounter(level,false,j.part),[hp,touch]=roles[roleOf(j,species)];
   return {...base,hp:Math.round(base.hp*hp*(rare?1.85:1)),touch:Math.max(1,Math.round(base.touch*touch))};
  }
+ const rematchSeconds=24,rareSeconds=80;
  function respawnDelay(m,j,questTarget){
-  if(m.roadRematch)return 12;
-  if(m.rare)return 40;
-  if(m.roadBoss)return 2.4;
-  return questTarget?1.65:roles[roleOf(j,m.species)][2];
+  if(m.roadRematch)return rematchSeconds;
+  if(m.rare)return rareSeconds;
+  if(m.roadBoss)return 4.8;
+  return 2*(questTarget?1.65:roles[roleOf(j,m.species)][2]);
  }
  function patrol(m,dt){
   const map=current(),j=map.journey;
@@ -991,8 +992,8 @@ window.LeafRoads=(()=>{
   const map=current(),j=map?.journey;
   if(j?.secret){
    const lane=j.hunt.slots.findIndex(slot=>slot.rare);
-   cooldown[lane]=respawnLeft(map.storyId,40);
-  }else if(j?.i===6)cooldown[0]=respawnLeft(map.storyId,12);
+   cooldown[lane]=respawnLeft(map.storyId,rareSeconds);
+  }else if(j?.i===6)cooldown[0]=respawnLeft(map.storyId,rematchSeconds);
   if(p.x<240){p.x=288;p.dir=1}
   if(j&&!j.i&&(p.story[j.key]?.index??0)<2){
    p.x=actorX()-110;p.dir=1;
@@ -1303,8 +1304,8 @@ window.LeafRoads=(()=>{
   if(!active)return;
   discoverNearby();
   for(let i=0;i<8;i++)cooldown[i]=Math.max(0,cooldown[i]-dt);
-  if(j.secret)cooldown[j.hunt.slots.findIndex(s=>s.rare)]=respawnLeft(map.storyId,40);
-  else if(repeat)cooldown[0]=Math.max(cooldown[0],respawnLeft(map.storyId,12));
+  if(j.secret)cooldown[j.hunt.slots.findIndex(s=>s.rare)]=respawnLeft(map.storyId,rareSeconds);
+  else if(repeat)cooldown[0]=Math.max(cooldown[0],respawnLeft(map.storyId,rematchSeconds));
   if((wait-=dt)>0)return;
   const slots=boss?[{x:map.width*.64,y:GROUND,monsterId:repeat?Object.keys(book.plan.enemies).at(-1):q.target}]:j.hunt.slots;
   let occupied=0;
@@ -1338,7 +1339,7 @@ window.LeafRoads=(()=>{
   if(m.roadBoss)victory={perfect:window.LeafPerfect?.finish(m),owner:p,map:current(),roster:mobs,x:m.x,y:m.y,name:m.name,age:0};
   m.paid=true;cooldown[m.lane]=respawnDelay(m,j,target);
   noteMonster(m,true);
-  if(m.rare||m.roadRematch)rememberRespawn(current().storyId,m.rare?40:12);
+  if(m.rare||m.roadRematch)rememberRespawn(current().storyId,cooldown[m.lane]);
   p.kills=(p.kills||0)+1;
   if(!m.roadRematch){
    m.xp=killXP(books.get(j.key),m.roadBoss,m.level,target);

@@ -5,10 +5,10 @@ const AscentHunt=(()=>{
  // Species, HP, contact damage, XP, respawn seconds, coin chance and range,
  // equipment chance, material chance and indices in LeafEquipment.huntIds.
  const rows=[
-  ['dewOtter',76,6,5,6,.80,3,5,.05,.40,[5,4]],
-  ['mapleFawn',88,7,6,6.5,.82,3,6,.06,.42,[2,3]],
-  ['thornBoar',102,8,7,7,.84,4,6,.07,.44,[1,6]],
-  ['blightGuard',120,9,8,7.5,.86,4,7,.08,.46,[0,6]]
+  ['dewOtter',76,6,5,12,.80,3,5,.05,.40,[5,4]],
+  ['mapleFawn',88,7,6,13,.82,3,6,.06,.42,[2,3]],
+  ['thornBoar',102,8,7,14,.84,4,6,.07,.44,[1,6]],
+  ['blightGuard',120,9,8,15,.86,4,7,.08,.46,[0,6]]
  ];
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  let sheet,loaded;

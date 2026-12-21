@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(__dirname+'/dist/maps/roads30.js','utf8');
 // Access closure helpers only in this isolated test; no new public game APIs.
-const instrumented=source.replace('return Object.freeze({resumeTown,','return Object.freeze({roles,roleOf,fieldStats,respawnDelay,prepareCast,advanceCast,drawCast,detail,behavior,palette,resumeTown,');
+const instrumented=source.replace('return Object.freeze({resumeTown,','return Object.freeze({roles,roleOf,fieldStats,respawnDelay,rememberRespawn,respawnLeft,prepareCast,advanceCast,drawCast,detail,behavior,palette,resumeTown,');
 function setup(){
  const MAPS=[{width:1980,platforms:[],journey:{key:'stonewind',style:0,part:0,i:6}}],p={map:0,x:990,y:574};
  const c={MAPS,p,GROUND:574,W:1280,cam:0,immune:0,Story:{paused:false},menuOpen:null};
@@ -23,10 +23,11 @@ test('96 species maintain encounter envelopes, quest respawn and rare/boss coold
   assert(Math.abs(stats.touch-base.touch)<=3);
   assert.equal(stats.armorPct,base.armorPct);
   assert(f.fieldStats(level,j,species,true).hp>stats.hp*1.8);
-  const m={species};assert.equal(f.respawnDelay(m,j,true),1.65);
-  assert(f.respawnDelay(m,j,false)>=1.8&&f.respawnDelay(m,j,false)<=2.4);
-  assert.equal(f.respawnDelay({...m,rare:true},j,true),40);
-  assert.equal(f.respawnDelay({...m,roadRematch:true},j,true),12);
+  const m={species};assert.equal(f.respawnDelay(m,j,true),3.3);
+  assert.equal(f.respawnDelay(m,j,false),2*f.roles[f.roleOf(j,species)][2]);
+  assert.equal(f.respawnDelay({...m,roadBoss:true},j,true),4.8);
+  assert.equal(f.respawnDelay({...m,rare:true},j,true),80);
+  assert.equal(f.respawnDelay({...m,roadRematch:true},j,true),24);
  }
 });
 test('all role patrols keep raised-platform feet inside their ledge at 30/60/120Hz',()=>{
@@ -76,5 +77,16 @@ test('terrain decorations stay finite across maps and scroll positions',()=>{
  for(const [id,key] of keys.entries())for(const i of [1,2,3,4,5]){
   map.journey={key,style:id>>2,part:id%4,i,hunt:{},hollow:{x:2000}};
   for(const view of [0,1280,3520])f.detail(fakeCanvas(),map,view,1280,1.5);
+ }
+});
+
+test('saved rare and rematch timers retain the full doubled wait',()=>{
+ const {f,p}=setup();p.story={};
+ for(const seconds of [80,24]){
+  f.rememberRespawn('field',seconds);
+  const end=p.story.roadRespawns.field;
+  assert.equal(f.respawnLeft('field',seconds,end-seconds*1000),seconds);
+  assert.equal(f.respawnLeft('field',seconds,end-500),.5);
+  assert.equal(f.respawnLeft('field',seconds,end),0);
  }
 });

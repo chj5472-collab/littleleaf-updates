@@ -397,7 +397,7 @@ test('Leon stays at his rescue position for the next offer',engine,()=>{
  const {s,c,L,p}=roads(2,null,5);c.loadMap(s.ids.wind);
  p.x=2000;p.story.actorX=2100;s.talk();assert.equal(L.number(),3);
  assert.equal(L.marker(),2100);assert.equal(L.current().status,'active');
- for(let i=0;i<30;i++){const m=c.mobs[0];m.alive=false;s.killed(m,'basic')}
+ for(let i=0;i<30;i++){if(!c.mobs.length)L.respawn(14);const m=c.mobs[0];m.alive=false;s.killed(m,'basic')}
  c.action=null;c.cam=1400;c.StoryEvents.play=()=>({then:finish=>finish('complete')});
  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/actors.js','utf8'),c);
  assert.equal(L.focus()[0],2100);assert.equal(s.exit(),undefined);
@@ -559,7 +559,7 @@ test('Both forest journal versions require 30 kills and a report before town',()
   s.restore();c.loadMap(s.ids.wind);
   assert.equal(L.current().objectives[0].total,30);assert.equal(L.reward(2).xp,75);
   assert(!L.record('kill','grass_slime'));
-  for(let n=0;n<15;n++){const m=c.mobs[0];m.alive=false;s.killed(m,'basic')}
+  for(let n=0;n<15;n++){if(!c.mobs.length)L.respawn(14);const m=c.mobs[0];m.alive=false;s.killed(m,'basic')}
   assert.equal(p.xp,30);assert(!L.open({to:'windhaven'}));
   c.action=null;c.StoryEvents.play=()=>({then:finish=>finish('complete')});
   vm.runInContext(fs.readFileSync(__dirname+'/dist/events/actors.js','utf8'),c);
@@ -632,10 +632,10 @@ test('forest entry waits for loading, opens the original monologue automatically
   key();assert(!box.active());assert.equal(L.current().status,'active');
   for(let i=0;i<30;i++){
    if(i===14){Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map)}
-   const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+   if(!c.mobs.length)L.respawn(14);const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
    assert.equal(L.current().objectives[0].count,i+1);assert(!L.open({to:'windhaven'}));
   }
-  assert.equal(L.current().status,'ready');assert(c.mobs.length>0);
+  assert.equal(L.current().status,'ready');L.respawn(14);assert(c.mobs.length>0);
   p.x=L.marker();p.y=574;s.talk();assert(box.active());key();key();key();
   assert.match(node('#ld-line').textContent,/바람결 마을/);assert(!L.open({to:'windhaven'}));
   key();assert(!box.active());assert.equal(p.level,5);assert.equal(p.xp,200);
@@ -781,7 +781,7 @@ test('Leon stays in town until 30/35/40 and arrival at camp, including save relo
  function reload(){Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map)}
  function hunt(){
   let m=c.mobs.find(m=>m.alive);
-  if(!m){for(const d of c.mobs)d.t=0;vm.runInContext('AscentHunt.respawn()',c);m=c.mobs.find(m=>m.alive)}
+  if(!m){L.respawn(14);for(const d of c.mobs)d.t=0;vm.runInContext('AscentHunt.respawn()',c);m=c.mobs.find(m=>m.alive)}
   assert(m);m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
  }
  const fields=['mushroom','crystal','mistVale'];
@@ -875,4 +875,18 @@ test('old Lv.2 Lumi saves keep the original XP split without a second level-up a
  s.converse();assert.equal(p.xp,50);assert.equal(p.skills.punch,1);
  p.skills.rock=1;p.story.count=5;s.complete();
  assert.equal(p.level,3);assert.equal(p.xp,0);assert.equal(p.story.id,'heal');
+});
+
+test('forest kills refill independently after 14s and never carry timers across maps',()=>{
+ const {s,c,L}=world(),p=c.p;
+ Object.assign(p.story,{id:'patrol',status:'done',count:30,place:'wind'});
+ s.restore();c.loadMap(s.ids.wind);
+ const cap=c.mobs.length;assert(cap>1);
+ function kill(){const m=c.mobs[0];m.alive=false;m.t=14;s.killed(m,'basic');s.killed(m,'basic')}
+ kill();L.respawn(4);kill();L.respawn(9.5);assert.equal(c.mobs.length,cap-2);
+ L.respawn(.5);assert.equal(c.mobs.length,cap-1);
+ L.respawn(4);assert.equal(c.mobs.length,cap);
+ kill();L.respawn(12);c.loadMap(s.ids.wind);
+ assert.equal(c.mobs.length,cap);kill();L.respawn(2);assert.equal(c.mobs.length,cap-1);
+ L.respawn(12);assert.equal(c.mobs.length,cap);
 });

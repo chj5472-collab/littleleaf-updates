@@ -64,7 +64,21 @@ window.LeafChapter=(()=>{
   if(j.windhaven.index===2)a.place='wind';
   sync();
  }
+ // Only the current forest population owns these timers. Initial entry stays instant.
+ const pending=[];
+ function respawn(dt){
+  if(!pending.length)return;
+  const plan=spawnInfo();
+  if(!plan){pending.length=0;return}
+  for(let i=pending.length-1;i>=0;i--){
+   if((pending[i]-=dt)>0)continue;
+   pending.splice(i,1);
+   if(mobs.filter(m=>m.source==='story'&&m.alive).length<plan.cap)
+    Story.summon(p.x<WORLD/2?WORLD-300:640,false,'story');
+  }
+ }
  function arrive(){
+  pending.length=0;
   if(!completed())return;
   const s=state(),map=place();
   if(!s.route&&(map==='windhaven'||trail(map)&&map!=='wind')){
@@ -150,7 +164,7 @@ window.LeafChapter=(()=>{
   if(on()&&current()?.status==='active')record('kill',m.monsterId,{mob:m});
   mobs=mobs.filter(x=>x!==m);
   Story.scatter(m,loot);
-  Story.summon(p.x<WORLD/2?WORLD-300:640,false,'story');
+  pending.push(m.t>0?m.t:14);
   gainXP(level?level+1:2);
   save();hud();
  }
@@ -369,6 +383,6 @@ window.LeafChapter=(()=>{
     reward:p.story.history[r.id]||reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
  }
- return {awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStart,debugFinishPatrol,tick,log,reward,
+ return {respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStart,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();
