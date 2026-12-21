@@ -78,6 +78,39 @@ window.LeafOptionScreen=(()=>{
     el('span','','보유 코인'),el('strong','',coins(quote.coins)+' → '+coins(quote.coins-quote.cost)+' 코인'));
    card.append(terms,el('p','lf-confirm-warning','새 옵션을 뽑을 때 비용이 차감돼요. 기존 옵션을 유지해도 코인은 돌아오지 않아요.'));
   }
+  return present(owner,modal,heading,card,offer?'새 옵션으로 교체':'새 옵션 뽑기');
+ }
+ // Keep the protection decision separate from the final transaction.
+ function askSale(owner,entries,balance,total,count,final){
+  if(!owner.isConnected||owner.querySelector('.lo-confirm'))return Promise.resolve(false);
+  const modal=el('dialog','lf-confirm lo-confirm lo-sale');
+  const title=final?'장비 판매 확인':'판매 보호 해제';
+  modal.setAttribute('aria-label',title);
+  const heading=el('div','lf-confirm-title');
+  heading.append(el('i','lo-coin'),el('strong','',title));
+  const card=el('div','lf-confirm-body'),list=el('div','lo-sale-list');
+  const money=n=>n.toLocaleString('ko-KR')+' 코인';
+  for(const e of entries){
+   const line=el('div','lf-confirm-item'),frame=el('div','lf-confirm-icon');
+   frame.append(e.art?e.art():icon(e.index));
+   const identity=el('div','lf-confirm-name'),option=O.describe(e.source.options);
+   const mark=el('strong','lo-sale-option',option.label+' 옵션 · '+option.text);
+   mark.dataset.rank=String(option.rank);
+   identity.append(el('strong','',e.name),mark);
+   line.append(frame,identity,el('strong','lo-sale-price',money(e.quoted)));
+   list.append(line);
+  }
+  const terms=el('div','lf-confirm-terms');
+  terms.append(el('span','','전체 판매액 · '+count+'개'),el('strong','lf-confirm-up','+'+money(total)),
+   el('span','','보유 코인'),el('strong','',balance.toLocaleString('ko-KR')+' → '+money(balance+total)));
+  const extra=count-entries.length;
+  const warning=final?(extra?'위 장비와 판매 목록의 다른 아이템 '+extra+'개를 함께 판매해요.':'위 장비를 판매할까요?')+
+   (entries.some(e=>e.source.enhance)?' 강화 비용은 돌려받을 수 없어요.':''):
+   '위 장비 '+entries.length+'개의 옵션 보호를 이번 판매에만 해제할까요?';
+  card.append(list,terms,el('p','lf-confirm-warning',warning));
+  return present(owner,modal,heading,card,final?'판매 확정':'이번만 해제');
+ }
+ function present(owner,modal,heading,card,action){
   return new Promise(resolve=>{
    let done=false;
    function settle(yes){
@@ -89,7 +122,7 @@ window.LeafOptionScreen=(()=>{
    }
    const actions=el('div','lf-confirm-actions');
    const cancel=button('lf-no','취소',()=>settle(false));
-   const confirm=button('lf-yes',offer?'새 옵션으로 교체':'새 옵션 뽑기',e=>{if(!(e.detail>1))settle(true)});
+   const confirm=button('lf-yes',action,e=>{if(!(e.detail>1))settle(true)});
    actions.append(cancel,confirm);card.append(actions);modal.append(heading,card);
    modal.oncancel=e=>{e.preventDefault();settle(false)};
    modal.onclose=()=>settle(false);
@@ -239,5 +272,5 @@ window.LeafOptionScreen=(()=>{
   return {close(){closed=true;box.querySelector('.lo-confirm')?.close();working.close();ticket=result=null}};
  }
  function lab(root){return mount(root,{start:()=>O.sample(),current:()=>true,lab:true})}
- return Object.freeze({mount,lab,comparison,ask});
+ return Object.freeze({mount,lab,comparison,ask,askSale});
 })();

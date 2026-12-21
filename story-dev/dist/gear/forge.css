@@ -234,7 +234,7 @@ body.lf-lab{
 .ll-shop .lf-grid .lf-piece .lf-mark{font-size:10px;line-height:13px;padding:0 2px;pointer-events:none}
 
 /* Workshop confirmation lives in the top layer, independently of shop scrolling. */
-:is(.lf-forge,.lfw) dialog.lf-confirm{
+:is(.lf-forge,.lfw,.ll-shop) dialog.lf-confirm{
  position:fixed;inset:0;margin:auto;width:min(384px,94vw);max-width:94vw;max-height:94dvh;
  overflow:auto;overscroll-behavior:contain;padding:8px;border:2px solid #3d210f;border-radius:14px;
  background:linear-gradient(#a76732,#64351c);color:#472810;
@@ -242,7 +242,7 @@ body.lf-lab{
  font:600 14px/1.45 'Malgun Gothic',system-ui,sans-serif;font-variant-numeric:tabular-nums;
  text-shadow:none;text-align:left;word-break:keep-all
 }
-:is(.lf-forge,.lfw) dialog.lf-confirm::backdrop{background:#091912a6}
+:is(.lf-forge,.lfw,.ll-shop) dialog.lf-confirm::backdrop{background:#091912a6}
 .lf-confirm-title{
  display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(100deg,#10372b,#326b48,#10372b);
  border:1px solid #efc271;border-radius:7px;color:#ffedb0;font-size:17px;padding:8px;text-shadow:0 2px #142917

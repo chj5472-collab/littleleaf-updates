@@ -1,14 +1,14 @@
 /* Item quality and option rank are independent. Names accompany the grade colours. */
-:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list,.lo-faces) [data-rank]{
+:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list,.lo-faces,.lo-sale) [data-rank]{
  --lo-ink:#554633;--lo-wash:#fff0c5;--lo-bright:#ffe2a1
 }
-:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list,.lo-faces) [data-rank="1"]{
+:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list,.lo-faces,.lo-sale) [data-rank="1"]{
  --lo-ink:#21513c;--lo-wash:#e5f3ce;--lo-bright:#b8efab
 }
-:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list,.lo-faces) [data-rank="2"]{
+:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list,.lo-faces,.lo-sale) [data-rank="2"]{
  --lo-ink:#164e85;--lo-wash:#d8edff;--lo-bright:#87d6ff
 }
-:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list,.lo-faces) [data-rank="3"]{
+:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list,.lo-faces,.lo-sale) [data-rank="3"]{
  --lo-ink:#712b88;--lo-wash:#f6ddff;--lo-bright:#edb2ff
 }
 .ll-gear-tip .lo-detail{font-size:12px;color:var(--lo-bright);margin:4px 0}
@@ -165,3 +165,23 @@
 .lo-confirm .lf-confirm-title,.lo-confirm .lf-confirm-item,.lo-confirm .lf-confirm-actions{gap:0}
 .lo-confirm .lf-confirm-title strong,.lo-confirm .lf-confirm-name,.lo-confirm .lf-confirm-actions .lf-yes{margin-left:10px}
 .lo-confirm .lf-confirm-terms{border-top:1px solid #bf955a;border-bottom:1px solid #bf955a}
+
+.lo-sale .lo-coin{
+ width:18px;height:18px;border-radius:50%;background:#ffd154;border:2px solid #ffed9e;
+ box-shadow:inset 0 0 0 3px #b56618,0 2px 0 #42250e
+}
+.lo-sale .lo-sale-list{max-height:clamp(86px,34vh,265px);overflow:auto;overscroll-behavior:contain}
+.lo-sale .lf-confirm-item+.lf-confirm-item{border-top:1px solid #cfaa69;padding-top:9px;margin-top:9px}
+.lo-sale .lo-sale-option{
+ font-size:12px;line-height:1.5;padding:2px 5px;border-radius:4px;
+ color:var(--lo-ink);background:var(--lo-wash);border:1px solid currentColor
+}
+.lo-sale .lo-sale-price{margin-left:auto;padding-left:6px;white-space:nowrap;font-size:13px;color:#713c11}
+.lo-sale .lf-confirm-icon canvas{width:44px;height:44px;image-rendering:pixelated}
+.lo-sale .lf-confirm-name{font-size:15px;gap:5px}
+.lo-sale .lf-confirm-terms{font-size:13px}
+@media(max-width:390px){
+ .lo-sale .lf-confirm-item{flex-wrap:wrap}
+ .lo-sale .lf-confirm-name{flex:1}
+ .lo-sale .lo-sale-price{width:100%;text-align:right}
+}

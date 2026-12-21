@@ -135,15 +135,19 @@ window.LeafOptions=(()=>{
  function maySell(row){
   return !describe(row?.options).protected||allowed.delete(row);
  }
- function confirmSale(row,name,current,question,perform){
-  if(!row||!current())return;
-  const option=describe(row.options),signature=JSON.stringify(row.options);
-  if(option.protected&&!window.confirm(name+' · '+option.label+' 옵션\n'+option.text+
-   '\n이 장비 한 개의 자동 판매 보호를 이번에만 해제할까요?'))return;
-  if(!current()||signature!==JSON.stringify(row.options)||!window.confirm(question))return;
-  if(!current()||signature!==JSON.stringify(row.options))return;
-  if(option.protected)allowed.add(row);
-  try{return perform()}finally{allowed.delete(row)}
+ async function confirmSale(owner,entries,player,total,count,current,perform){
+  if(!entries.length||!current())return;
+  const balance=player.coins;
+  const signatures=entries.map(({source:r})=>JSON.stringify([r.uid,r.itemId,r.enhance,r.options]));
+  const valid=()=>current()&&player.coins===balance&&entries.every(({source:r},i)=>
+   player.gear.inventory.includes(r)&&signatures[i]===JSON.stringify([r.uid,r.itemId,r.enhance,r.options]));
+  const ask=final=>window.LeafOptionScreen.askSale(owner,entries,balance,total,count,final);
+  if(entries.some(e=>describe(e.source.options).protected)&&!await ask(false))return;
+  if(!valid()||!await ask(true)||!valid())return;
+  // No permission survives a cancelled dialog or an asynchronous boundary.
+  const rows=entries.map(e=>e.source);
+  for(const row of rows)allowed.add(row);
+  try{return perform()}finally{for(const row of rows)allowed.delete(row)}
  }
  // One exact probability table for display and verification; the two rolls remain independent.
  const outcomes=Object.freeze(Object.entries(typeOdds).map(([type,chance])=>Object.freeze({

@@ -268,7 +268,12 @@ window.LeafFirstWorkshop=(()=>{
      pending=v.options.draw(option);
      if(pending){api.changed(p);window.LeafGearFeedback?.option?.('draw',pending.after.rank)}
      draw();
-    },!!option.reason),button('판매 · '+price+' 코인',()=>confirm('이 장비 판매 확정',()=>draw(v.sell(r)?'':'판매할 수 없습니다.')),api.equipped(p,r)));
+    },!!option.reason),button('판매 · '+price+' 코인',()=>{
+     const sell=()=>draw(v.sell(r)?'':'판매할 수 없습니다.');
+     if(!window.LeafOptions.describe(r.options).protected)return confirm('이 장비 판매 확정',sell);
+     const entry={source:r,name:d.title,quoted:price,art:()=>api.icon(item)};
+     window.LeafOptions.confirmSale(dialog,[entry],p,price,1,valid,sell);
+    },api.equipped(p,r)));
     if(quote.required){
      actions.append(button('강화석 '+quote.required+'개로 강화 · '+quote.chance+'%',()=>{
       const stone=v.forge.quote(r.uid,true);

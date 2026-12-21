@@ -56,13 +56,20 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
    const protectedRows=cart.filter(e=>e.source&&window.LeafOptions?.describe(e.source.options).protected);
    function finish(){
     if(!active())return;
-    const e=protectedRows.pop();
-    if(e)return LeafOptions.confirmSale(e.source,e.name,active,e.name+' 판매 · '+e.quoted+' 코인',finish);
     const ok=host.checkout(shop,cart);
     cart.length=0;
     update(ok?'':'판매 목록이 바뀌었어요. 다시 담아 주세요.');
    }
-   finish();
+   if(!protectedRows.length)return finish();
+   info.hide();
+   const snapshot=cart.map(e=>({...e}));
+   const unchanged=()=>active()&&cart.length===snapshot.length&&snapshot.every((e,i)=>{
+    const now=cart[i];
+    return ['kind','uid','itemId','quantity','quoted','signature','source'].every(k=>e[k]===now[k])&&
+     (!e.source||e.signature===JSON.stringify([e.source.options,e.source.enhance]));
+   });
+   const rows=protectedRows.map(e=>({...e,index:e.row.i}));
+   return LeafOptions.confirmSale(box,rows,player,total,cart.reduce((n,e)=>n+e.quantity,0),unchanged,finish);
   },'ll-button ll-main lm-checkout');
   sell.disabled=!cart.length;
   if(selling&&pants.length&&!pending.length)visit.tradeStep={node:sell,label:'판매를 눌러 바지를 파세요'};

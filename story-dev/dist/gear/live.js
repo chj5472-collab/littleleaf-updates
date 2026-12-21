@@ -599,9 +599,7 @@ window.LeafGearUI=(()=>{
      const text=blocked?'판매 보호 +'+owned.level:'판매 +'+owned.level+' · '+amount+' 코인';
      const sell=btn(text,()=>{
       if(!canSell())return;
-      const question=name+'을 '+amount+'코인에 판매할까요?'+
-       (owned.level?'\n강화 비용은 돌려받을 수 없어요.':'');
-      window.LeafOptions.confirmSale(row,name,canSell,question,()=>{
+      window.LeafOptions.confirmSale(box,[{source:row,name,index:i,quoted:amount}],p,amount,1,canSell,()=>{
        request(host,'sell',{shop:mode,uid:owned.uid,quoted:amount});
       });
      });
@@ -731,6 +729,7 @@ window.LeafGearUI=(()=>{
   if(!store)return;
   const session=store;store=redraw=null;
   hideTip();session.forge?.close();
+  dialog.querySelector('.lo-sale[open]')?.close();
   dialog.close();body.replaceChildren();bar.replaceChildren();
   if(!window.LeafWindows){Story.paused=session.paused;clearHeldInputs()}
   document.getElementById('world')?.focus({preventScroll:true});
