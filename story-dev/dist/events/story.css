@@ -190,7 +190,7 @@ body.leaf-reading #leaf-receipt,body.ls-playing #leaf-receipt{visibility:hidden}
  color:white;text-align:right;white-space:nowrap;
  text-shadow:-1px -1px 1px #101818,1px -1px 1px #101818,-1px 1px 1px #101818,1px 1px 1px #101818,0 2px 4px #000;
 }
-#leaf-hunt-log:empty,#quickStack:not(:has(#quickRack)) #leaf-hunt-log{display:none}
+#leaf-hunt-log:empty,#leaf-hunt-log[hidden]{display:none}
 @media (orientation:portrait) and (max-width:900px){
  #game>#leaf-hunt-log{grid-area:world;right:10px;bottom:8px}
 }

@@ -296,7 +296,33 @@ window.LeafHuntLog=(()=>{
   feed.setAttribute('aria-label','사냥 획득 내역');
   // Portrait places the XP bar directly above the keys. Use the play area there.
   const portrait=matchMedia('(orientation:portrait) and (max-width:900px)');
-  const place=()=> (portrait.matches?document.getElementById('game'):stack).prepend(feed);
+  const rack=document.getElementById('quickRack');
+  const bar=document.getElementById('extraQuickbar');
+  // Measure the visible keys only. The stack can reserve space for buffs.
+  function align(){
+   if(portrait.matches||!bar||!rack)return;
+   feed.hidden=!stack.contains(rack);
+   if(feed.hidden)return;
+   const bounds=stack.getBoundingClientRect();
+   const keys=bar.getBoundingClientRect();
+   const scale=stack.offsetWidth&&bounds.width?bounds.width/stack.offsetWidth:1;
+   const shown=keys.height>0&&!rack.classList.contains('ll-no-groups');
+   feed.style.bottom=shown?((bounds.bottom-keys.top)/scale+6)+'px':'0px';
+   feed.style.right=shown?((bounds.right-keys.right)/scale)+'px':'0px';
+  }
+  const place=()=>{
+   feed.hidden=false;
+   feed.style.removeProperty('bottom');
+   feed.style.removeProperty('right');
+   (portrait.matches?document.getElementById('game'):stack).prepend(feed);
+   align();
+  };
+  if(bar&&rack){
+   const resize=new ResizeObserver(align);
+   for(const node of [stack,rack,bar])resize.observe(node);
+   // Opening skills moves the rack out of the HUD, sometimes at the same size.
+   new MutationObserver(align).observe(stack,{childList:true});
+  }
   place();portrait.addEventListener('change',place);
  }
  function next(){
