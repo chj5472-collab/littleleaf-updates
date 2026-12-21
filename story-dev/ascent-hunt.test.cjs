@@ -8,11 +8,11 @@ function field(){
  w.window=w;
  for(const name of ['dist/maps/terrain-traversal','dist/maps/ascent','dist/maps/ascent-hunt','dist/gear/model','dist/gear/ledger','dist/gear/materials','story'])
   vm.runInContext(fs.readFileSync(__dirname+'/'+name+'.js','utf8'),w,{filename:name});
- vm.runInContext('this.S=Story;this.H=AscentHunt;AscentFields.install(MAPS,{wind:0,windhaven:0,mushroom:0,crystal:1,camp:0})',w);
+ vm.runInContext('this.S=Story;this.hunt=AscentHunt;this.H=720;AscentFields.install(MAPS,{wind:0,windhaven:0,mushroom:0,crystal:1,camp:0})',w);
  return w;
 }
 for(let k=0;k<4;k++)test('Lv.'+(7+k)+' patrol, strike, ground loot, pickup and respawn',()=>{
- const w=field(),{S,H,p}=w;p.map=k+2;const map=w.MAPS[p.map];S.refreshChapter();
+ const w=field(),{S,hunt:H,p}=w;p.map=k+2;const map=w.MAPS[p.map];S.refreshChapter();
  const count=w.mobs.length;console.log(map.name,count);
  assert(count>=20&&count<=32);S.refreshChapter();assert.equal(w.mobs.length,count);
  for(const m of w.mobs){
@@ -35,4 +35,20 @@ for(let k=0;k<4;k++)test('Lv.'+(7+k)+' patrol, strike, ground loot, pickup and r
  H.respawn();assert.equal(w.mobs[0],m);
  m.t=0;p.x=m.home;H.respawn();assert.equal(m.t,.5);
  p.x=0;m.t=0;H.respawn();assert(w.mobs[0]!==m&&w.mobs[0].alive);assert.equal(w.mobs.length,count);
+});
+test('dead ascent mobs draw the species animation without the common impact ring',()=>{
+ const hook=require('./rules.json').find(([file,,s])=>file==='game.js'&&s.includes('AscentHunt.draw('))[2].split('if(drawStarterSlime')[0];
+ const render=new Function('m','AscentHunt','ctx','time','drawMobHealth','drawFireballBurn',hook);
+ for(let k=0;k<4;k++){
+  const w=field();const hunt=w.hunt;w.p.map=2+k;w.S.refreshChapter();
+  const m=w.mobs[0];let calls=0,frame;
+  const g={save(){this.globalAlpha=1},restore(){},scale(){},translate(){},drawImage(_,x,y){frame=y/96*10+x/160}};
+  const draw=()=>render(m,hunt,g,0,()=>calls++,()=>{});
+  draw();assert.equal(calls,1);
+  m.alive=false;w.S.killed(m,'basic');assert.equal(m.death,.58);
+  for(let i=0;i<36;i++){
+   m.death=.58*(1-(i+.5)/36);draw();assert.equal(frame,108+i);
+  }
+  assert(g.globalAlpha<.06);assert.equal(calls,1);
+ }
 });

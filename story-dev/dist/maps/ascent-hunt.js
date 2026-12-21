@@ -1,5 +1,7 @@
 'use strict';
 const AscentHunt=(()=>{
+ // Match the crystal forest shatter timing, independently of the respawn clock.
+ const fadeSeconds=.58;
  // Species, HP, contact damage, XP, respawn seconds, coin chance and range,
  // equipment chance, material chance and indices in LeafEquipment.huntIds.
  const rows=[
@@ -55,7 +57,7 @@ const AscentHunt=(()=>{
  function defeat(m){
   if(m.alive||m.paid||!mobs.includes(m)||m.site.k!==MAPS[p.map].ascent)return;
   const [, , ,xp,delay,chance,min,max,gear,misc,pool]=rows[m.site.k];
-  m.paid=true;m.t=delay;m.death=1.5;m.knock=0;
+  m.paid=true;m.t=delay;m.death=fadeSeconds;m.knock=0;
   if(!p.story||m.source!=='story'||m.storyBoss)return;
   const coins=Math.random()<chance?min+Math.floor(Math.random()*(max-min+1)):0;
   const item=Math.random()<gear?StoryLedger.groundGear(p,activeCharacterSlot,
@@ -93,10 +95,13 @@ const AscentHunt=(()=>{
  function draw(g,m,time){
   const k=m.site.k,art=image(k);
   if(!art.naturalWidth||m.y+StoryCamera.lift()<-30||m.y+StoryCamera.lift()>H+150||Math.abs(m.x-StoryCamera.left()-W/2)>W/2+200)return;
-  const frame=!m.alive?108+clamp(Math.floor((1.5-m.death)*24),0,35):
+  const fade=m.alive?0:clamp(1-m.death/fadeSeconds,0,1);
+  const frame=!m.alive?108+Math.min(35,Math.floor(fade*36)):
    m.hurt>0?96+clamp(Math.floor((.32-m.hurt)*37.5),0,11):
    m.swing?48+Math.floor(m.swing.t*24):m.walking?36+Math.floor((time+m.seed)*17)%12:Math.floor((time+m.seed)*24)%36;
-  g.save();g.translate(Math.round(m.x),m.y);g.scale((m.swing?.dir||m.facing||1)*1.8/fieldArtScale.monster,1.8/fieldArtScale.monster);
+  g.save();
+  if(!m.alive)g.globalAlpha*=Math.min(1,(1-fade)*3.4);
+  g.translate(Math.round(m.x),m.y);g.scale((m.swing?.dir||m.facing||1)*1.8/fieldArtScale.monster,1.8/fieldArtScale.monster);
   g.imageSmoothingEnabled=false;g.drawImage(art,frame%10*160,Math.floor(frame/10)*96,160,96,-64,-80,160,96);g.restore();
  }
  return Object.freeze({slots,create,populate,respawn,defeat,strike,draw,image});

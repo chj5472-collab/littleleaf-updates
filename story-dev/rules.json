@@ -596,5 +596,5 @@
   ["index.html","<script src=\"maps/ascent.js\"></script>","<script src=\"maps/ascent.js\"></script><script src=\"maps/ascent-hunt.js\"></script>"],
   ["game.js","if(MAPS[p.map].journey)LeafRoads.tick(dt);","if(MAPS[p.map].ascent!=null)AscentHunt.respawn();if(MAPS[p.map].journey)LeafRoads.tick(dt);"],
   ["game.js","const touchesPlayer=oni?","const touchesPlayer=m.site?AscentHunt.strike(m,dt):oni?"],
-  ["game.js","if(drawStarterSlime(m)){drawFireballBurn(m);","if(m.site){AscentHunt.draw(ctx,m,time);drawFireballBurn(m);drawMobHealth(m,[85,127,104,122][m.site.k]);return;}if(drawStarterSlime(m)){drawFireballBurn(m);"]
+  ["game.js","if(drawStarterSlime(m)){drawFireballBurn(m);","if(m.site){AscentHunt.draw(ctx,m,time);if(m.alive){drawFireballBurn(m);drawMobHealth(m,[85,127,104,122][m.site.k]);}return;}if(drawStarterSlime(m)){drawFireballBurn(m);"]
 ]
