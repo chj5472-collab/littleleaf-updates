@@ -38,7 +38,7 @@ const StoryCrystal=(()=>{
   const inside=p.x>=a.lo&&p.x<=a.hi&&p.y>=GROUND-s.height&&p.y<=GROUND+12;
   const hit=inside&&!a.hit&&immune<=0&&!Story.god;
   if(hit)a.hit=true;
-  if(a.left<=0){a.phase='rest';a.left=s.rest}
+  if(a.left<=0){a.phase='rest';a.recovery=s.rest;a.left=s.rest}
   return hit;
  }
  function damage(m){return m.touch*(m.crystal?.kind==='burst'?3:1)}
