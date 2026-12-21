@@ -44,12 +44,13 @@ window.LeafSprings=(()=>{
   const first=!unlocked(s);
   if(!first&&p.hp>=maxHP()&&p.mp>=maxMP()){msg('이미 체력과 마나가 가득해요.');return true}
   const record=p.story.springs??={};
+  const changed=!first&&record.last!==s.id;
   record.active??={};
   record.active[s.id]=true;record.last=s.id;
   if(s.id==='spring_windhaven')window.LeafChapter?.record('spring',s.id);
   recover();change(first?'activate':'heal',1200);
   save();hud();
-  if(first&&window.LeafChapterUI?.activation)window.LeafChapterUI.activation();
+  if(window.LeafChapterUI?.springNotice)window.LeafChapterUI.springNotice(first?'activate':'heal',changed);
   else msg(first?'생명의 샘을 활성화했어요. 체력과 마나를 회복했어요.':'체력과 마나를 회복했어요.');
   return true;
  }
@@ -62,6 +63,12 @@ window.LeafSprings=(()=>{
   cam=cameraForPlayer();change(kind,1400);return true;
  }
  // Called after the engine restores HP. Keep its original entrance fallback.
+ function finishRevive(){
+  save();hud();
+  if(window.LeafChapterUI?.springNotice)window.LeafChapterUI.springNotice('revive');
+  else msg(current().name+' 생명의 샘에서 부활했어요.');
+  return true;
+ }
  function revive(){
   const a=p.story,m=current();
   if(m?.journey){
@@ -70,7 +77,7 @@ window.LeafSprings=(()=>{
       typeof StoryTrial!=='undefined'&&StoryTrial.active())return false;
    if(to!==p.map)loadMap(to);
    if(p.map!==to||!land('revive'))return false;
-   save();hud();msg(town.name+' 생명의 샘에서 부활했어요.');return true;
+   return finishRevive();
   }
   if(!a?.springs?.last||!m?.storyId||p.job||a.status==='done'||m.reviveBlocked||a.raidEnd||a.huntTrip||
     ['trial','fire','ruins'].includes(m.storyId)||typeof StoryTrial!=='undefined'&&StoryTrial.active())return false;
@@ -83,7 +90,7 @@ window.LeafSprings=(()=>{
    if(p.map!==to)return false;
   }
   if(!land('revive'))return false;
-  save();hud();msg('생명의 샘에서 부활했어요.');return true;
+  return finishRevive();
  }
  function draw(g){
   const s=current().spring;
