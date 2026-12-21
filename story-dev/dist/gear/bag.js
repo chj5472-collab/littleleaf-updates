@@ -195,7 +195,11 @@ window.LeafBag=(()=>{
    tiles.set(row.uid,cell);cell.dataset.selected=String(current===row);
    const badges=[],icon=cell.querySelector('.ll-icon')||cell;
    cell.dataset.quality=String(row.grade??1);
-   if(row.base)cell.style.setProperty('--rim',window.LeafEquipment.gradeColors[(row.grade||1)-1]);
+   // Match the intrinsic stat in the tooltip, even if a saved roll exceeds the equipment grade.
+   // First-job items carry the fixed rank from their equipment plan.
+   const rank=row.base?.rank??row.grade??1;
+   cell.dataset.rimRank=String(rank);
+   cell.style.setProperty('--rim',row.base?.color??window.LeafEquipment.gradeColors[rank-1]??'#fff');
    if(row.star){icon.append(el('span','lb-fav','★'));badges.push('즐겨찾기')}
    if(row.lock){icon.append(el('i','lb-padlock'));badges.push('판매 잠금')}
    if(row.fresh){
@@ -206,10 +210,6 @@ window.LeafBag=(()=>{
      icon.querySelector('.lb-new')?.remove();
      cell.setAttribute('aria-label',(cell.getAttribute('aria-label')||'').replace(' · 신규',''));
     };
-   }
-   if(row.option?.rank){
-    cell.dataset.rank=String(row.option.rank);
-    const mark=el('span','lo-gem','◆');mark.setAttribute('aria-hidden','true');icon.append(mark);
    }
    return badges.join(' · ');
   }

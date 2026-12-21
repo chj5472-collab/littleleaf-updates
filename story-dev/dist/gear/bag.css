@@ -245,10 +245,15 @@ body .ll-shop[open] > #ll-item-tooltip.ll-gear-tip:not([hidden]){display:block}
 #inventoryDetails :is(.lb-search,.lb-sort){box-sizing:border-box;width:100%;min-width:0;border:1px solid #aa824d;border-radius:5px;background:#fff8e4;color:#503b24;padding:6px 8px;font:inherit;font-size:12px}
 #inventoryDetails :is(.lb-search,.lb-sort):focus-visible{outline:2px solid #2f6748;outline-offset:1px}
 @media(max-width:390px){#inventoryDetails .lb-find{grid-template-columns:minmax(0,1fr) 88px}#inventoryDetails :is(.lb-search,.lb-sort){padding:5px;font-size:11px}}
-#menuBackdrop .ll-bag button.ll-cell[data-quality]{border:2px solid var(--rim,#96734f)}
-.ll-bag [data-quality="2"]{--rim:#2586be}
-.ll-bag [data-quality="3"]{--rim:#9244be}
-.ll-bag [data-quality="4"]{--rim:#de881a}
+/* Leave the outer outline for selection and keyboard focus. */
+#menuBackdrop .ll-bag button.ll-cell[data-rim-rank]{
+ border:2px solid var(--rim);
+ box-shadow:inset 0 0 5px #81541c30,0 1px 2px #70421438
+}
+#menuBackdrop .ll-bag button.ll-cell[data-rim-rank]:not([data-rim-rank="1"]){
+ box-shadow:inset 0 0 7px color-mix(in srgb,var(--rim) 60%,transparent),
+  0 0 4px color-mix(in srgb,var(--rim) 55%,transparent)
+}
 .ll-bag :is(.lb-up,.lb-level){position:absolute;z-index:2;pointer-events:none;font:900 10px/1.25 system-ui;padding:0 2px;border-radius:4px;top:0;left:50%;transform:translateX(-50%)}
 .ll-bag .lb-up{color:#85ff97;background:#11462b}
 .ll-bag .lb-level{background:#751721;color:#ffddd5}

@@ -16,12 +16,6 @@
  padding:5px 8px;background:var(--lo-wash);color:var(--lo-ink);border-left:3px solid;
  font-size:12px;text-align:left;border-radius:3px
 }
-#menuBackdrop .ll-bag button.ll-cell[data-rank] .ll-icon{position:static;overflow:visible}
-.ll-bag .lo-gem{
- position:absolute;top:-1px;left:50%;transform:translateX(-50%);pointer-events:none;
- color:var(--lo-bright);background:var(--lo-ink);border-radius:0 0 4px 4px;
- padding:0 2px;font:800 10px/1.25 system-ui;box-shadow:0 1px 2px #21120977
-}
 .ll-shop .ll-controls button[data-option]:after{
  content:attr(data-option);display:block;color:var(--lo-ink);background:var(--lo-wash);
  font-size:11px;border-radius:4px;padding:2px 6px;margin-top:3px
@@ -75,7 +69,6 @@
 @media(max-width:390px){
  .lo-workshop .lo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
  .lo-workshop .lo-actions button:is(.lf-reset,.lf-run){padding:6px;font-size:13px}
- .ll-bag .lo-gem{font-size:8px;padding-inline:1px}
 }
 
 /* The nine joint outcomes are explicit; their display uses the same model as the draw. */
