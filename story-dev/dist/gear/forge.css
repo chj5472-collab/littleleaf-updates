@@ -155,6 +155,7 @@ body.lf-lab{
 @media (max-height:520px) and (min-width:661px){.ll-shop .lf-grid{max-height:172px}}
 /* Both workshop previews use the silhouette atlas. Hunt sprites have native alpha. */
 .lf-stage .lf-center{aspect-ratio:1}
+.lq-scroll .lf-icon:not(.lf-hunt),
 .lf-stage .lf-center .lf-icon:not(.lf-hunt),
 .lo-workshop .lo-banner .lf-icon:not(.lf-hunt),
 .lo-confirm .lf-confirm-icon .lf-icon:not(.lf-hunt){

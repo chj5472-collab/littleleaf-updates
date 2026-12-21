@@ -85,6 +85,37 @@ window.LeafChapterUI=(()=>{
   copy.append(el('strong','',title),el('span','',body));
   toast.append(copy);node.replaceChildren(toast);
  }
+ // Queue only new registrations, with the same anchor as the spring crest.
+ const books=[];
+ let bookNode,bookTimer;
+ function bookTick(){
+  bookTimer=null;
+  const next=books[0];
+  if(!next)return;
+  const valid=started&&next.owner===p&&next.slot===activeCharacterSlot;
+  const blocked=!valid||clearCrest||running||window.leafLoading||document.hidden||
+   document.querySelector('dialog.ll-shop[open],dialog.lfw[open],dialog[open].lf-confirm');
+  if(blocked){
+   bookNode?.remove();bookNode=null;
+   if(!valid)books.shift();
+  }else if(!bookNode){
+   const node=el('div','lq-registration'),scroll=el('div','lq-scroll'),copy=el('div','lq-copy');
+   node.setAttribute('role','status');
+   copy.append(el('small','','장비 도감 등록'),el('strong','',next.name));
+   const seal=el('i','lq-seal');seal.setAttribute('aria-hidden','true');
+   seal.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="#ffb572"><path d="M11 20v-6C5 14 3 10 3 6c6 0 9 3 9 7C12 7 15 4 22 4c0 6-3 10-9 10v6Z"/></svg>';
+   scroll.append(next.art,copy,seal);node.append(scroll);$('game').append(node);
+   bookNode=node;next.until=performance.now()+3000;
+   if(!next.chimed){next.chimed=true;try{window.LeafGearFeedback?.play('codex')}catch{}}
+  }else if(performance.now()>=next.until){
+   bookNode.remove();bookNode=null;books.shift();
+  }
+  if(books.length)bookTimer=setTimeout(bookTick,100);
+ }
+ function registration(name,art){
+  books.push({owner:p,slot:activeCharacterSlot,name,art});
+  if(!bookTimer)bookTimer=setTimeout(bookTick,0);
+ }
  let clearCrest;
  function springNotice(kind,registered=false){
   clearCrest?.();
@@ -179,5 +210,5 @@ window.LeafChapterUI=(()=>{
  }
  if($('lab-status'))lab();else if(document.readyState!=='complete')window.addEventListener('load',lab,{once:true});
  if(menuOpen==='inventory')refreshInventory();
- return Object.freeze({tab,bag,icon,region,chapter,stop,activation,springNotice});
+ return Object.freeze({tab,bag,icon,region,chapter,stop,activation,springNotice,registration});
 })();

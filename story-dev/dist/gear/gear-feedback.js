@@ -10,7 +10,7 @@ window.LeafGearFeedback=(()=>{
  function play(kind){
   const bus=typeof leafSound!=='undefined'?leafSound.storyBus?.():null;
   const a=bus?.ac||context();if(!a)return false;
-  const spec={buy:[[1047,.09],[784,.16]],sell:[[784,.10],[1175,.13],[1568,.23]],max:[[523,.12],[659,.17],[784,.2],[1047,.33],[1319,.48]],success:[[523,.12],[659,.17],[784,.26]],miss:[[220,.12],[147,.22]],rare:[[620,.08],[930,.16]],heroic:[[520,.06],[820,.12],[1180,.2]],draw:[[330,.05],[460,.1]]}[kind];
+  const spec={codex:[[784,.13],[1175,.2],[1568,.37]],buy:[[1047,.09],[784,.16]],sell:[[784,.10],[1175,.13],[1568,.23]],max:[[523,.12],[659,.17],[784,.2],[1047,.33],[1319,.48]],success:[[523,.12],[659,.17],[784,.26]],miss:[[220,.12],[147,.22]],rare:[[620,.08],[930,.16]],heroic:[[520,.06],[820,.12],[1180,.2]],draw:[[330,.05],[460,.1]]}[kind];
   if(!spec)return false;
   const now=a.currentTime+(['success','miss','max'].includes(kind) ? .16 : 0);
   spec.forEach(([hz,duration],i)=>{

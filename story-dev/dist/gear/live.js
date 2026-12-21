@@ -865,12 +865,28 @@ window.LeafGearUI=(()=>{
  let progress=null;
  function progressNotices(){
   const gear=p.gear,api=window.LeafFirstJob;
-  if(!Array.isArray(gear?.collection)||!Array.isArray(gear.inventory)){progress=null;return}
+  if(!Array.isArray(gear?.collection)||!Array.isArray(gear.inventory)){
+   if(!gear){if(progress?.owner!==p||progress.slot!==activeCharacterSlot||progress.gear)progress={owner:p,slot:activeCharacterSlot,known:new Set()}}
+   else progress=null;
+   return;
+  }
   const n=gear.collection.length,len=gear.inventory.length;
   const prev=progress;
-  if(prev?.gear===gear&&prev.slot===activeCharacterSlot&&prev.job===p.job&&prev.n===n&&prev.len===len)return;
+  if(prev?.owner===p&&prev.gear===gear&&prev.slot===activeCharacterSlot&&prev.job===p.job&&prev.n===n&&prev.len===len)return;
   const size=api?.eligible(p)?api.rows(p).length:gear.inventory.filter(r=>!r.pending).length;
-  progress={gear,n,len,size,slot:activeCharacterSlot,job:p.job};
+  const known=new Set(gear.collection);
+  progress={owner:p,known,gear,n,len,size,slot:activeCharacterSlot,job:p.job};
+  if(prev?.owner===p&&prev.slot===activeCharacterSlot){
+   for(const id of known){
+    if(prev.known.has(id))continue;
+    const i=ids.indexOf(id);
+    if(i<0||!items[i])continue;
+    const art=glyph(i);
+    art.className=i>=14?'lf-icon lf-hunt':'lf-icon';
+    if(i<14)art.style.webkitMaskPosition=art.style.maskPosition=art.style.backgroundPosition;
+    window.LeafChapterUI?.registration?.(items[i].name,art);
+   }
+  }
   if(prev?.gear!==gear||prev.slot!==activeCharacterSlot||prev.job!==p.job)return;
   const notify=t=>window.LeafHuntLog?.push(t);
   if(size>prev.size&&(size===capacity||prev.size<capacity-5&&size>=capacity-5))
