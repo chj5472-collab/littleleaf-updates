@@ -3,7 +3,7 @@ window.LeafForgeScreen=(()=>{
  const F=window.LeafForge,E=window.LeafEquipment,parts=window.PrologueParts;
  const items=[...parts.slots,...parts.campSlots,...parts.huntSlots],grades=window.LeafEquipment.gradeNames;
  const labels={attackFlat:'공격력',haste:'공격속도',attackPct:'공격력',walkPct:'보행 속도'};
- const errors={cosmetic:'고유 옵션이 적용되는 강화 불가 부위예요.',lesson:'던컨의 단검 수업을 먼저 마쳐 주세요.',
+ const errors={leon:'레온에게 돌아가 먼저 대화해 주세요.',cosmetic:'고유 옵션이 적용되는 강화 불가 부위예요.',lesson:'던컨의 단검 수업을 먼저 마쳐 주세요.',
   max:'최고 단계에 도달했어요.',unknown:'지원하지 않는 강화 단계예요.'};
  function el(tag,cls,text){
   const node=document.createElement(tag);node.className=cls;
@@ -25,7 +25,7 @@ window.LeafForgeScreen=(()=>{
   return sprite;
  }
  // One panel is shared by the counter and the separate, reproducible F8 inventory.
- function mount(root,{start,current,lab=false,capacity=0,settled=null,counterName=''}){
+ function mount(root,{start,current,lab=false,capacity=0,settled=null,counterName='',lessonUid=null}){
   // Only the connected counter can charge the active character.
   const connected=typeof settled==='function'&&!lab;
   let session=start(),tier=0,uid=null,ticket=null,busy=false,timer=null,closed=false,targetsOnly=false;
@@ -67,7 +67,43 @@ window.LeafForgeScreen=(()=>{
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
   const projection=el('div','lf-projection'),balanceAfter=el('span','lf-after');
   quote.append(chance,cost,balanceAfter);
-  let prompt=null;
+  let prompt=null,selected=false,finished=false,guide=null,step=null,frameId=0;
+  const shop=root.closest?.('.ll-shop');
+  function position(){
+   frameId=0;
+   if(!guide||!step||!active())return;
+   const {overlay,caption,hand}=guide,r=step.getBoundingClientRect();
+   overlay.hidden=!r.width||r.bottom<0||r.top>innerHeight;
+   if(overlay.hidden)return;
+   const origin=overlay.getBoundingClientRect();
+   const x=r.left+r.width/2,above=r.bottom+100>innerHeight;
+   const y=above?r.top-54:r.bottom+2;
+   hand.classList.toggle('rg-up',above);
+   hand.style.left=(x-16-origin.left)+'px';hand.style.top=(y-origin.top)+'px';
+   caption.style.left=(Math.max(6,Math.min(innerWidth-caption.offsetWidth-6,x-caption.offsetWidth/2))-origin.left)+'px';
+   caption.style.top=((above?y-caption.offsetHeight:y+51)-origin.top)+'px';
+  }
+  function follow(){
+   if(step&&!frameId)frameId=requestAnimationFrame(position);
+  }
+  function point(node,label){
+   if(!node||!connected||!lessonUid||!window.LeafTutorialHand)return;
+   if(!guide){
+    guide=window.LeafTutorialHand('forge-guide');
+    window.addEventListener('resize',follow);
+    window.addEventListener('scroll',follow,true);
+   }
+   step=node;guide.caption.textContent=label;
+   (prompt||shop||document.body).append(guide.overlay);
+   node.scrollIntoView({block:'nearest',inline:'nearest'});
+   follow();
+  }
+  function coach(){
+   if(!lessonUid||!ticket||finished)return;
+   if(ticket.uid!==lessonUid||!selected)point(grid.querySelector('[data-gift]'),'레온이 준 강철 사냥칼을 선택하세요');
+   else if(ticket.reason==='funds')point(balance,'강화하려면 6코인이 필요해요');
+   else if(!ticket.reason)point(run,'강화하기를 누르세요');
+  }
   const run=button('lf-run','강화 연습',event=>{
    if(!active()||busy||prompt||run.disabled||!ticket||event?.detail>1)return;
    if(!connected){attempt(ticket);return}
@@ -104,7 +140,7 @@ window.LeafForgeScreen=(()=>{
    function finish(accept){
     if(prompt!==modal)return;
     prompt=null;modal.close();modal.remove();
-    if(accept)attempt(q);
+    if(accept)attempt(q);else coach();
     if(active()&&!run.disabled)run.focus({preventScroll:true});
    }
    const cancel=button('lf-no','취소',()=>finish(false));
@@ -119,6 +155,7 @@ window.LeafForgeScreen=(()=>{
     if(e.repeat&&['Enter','Space'].includes(e.code))e.preventDefault();
    };
    box.append(modal);modal.showModal();cancel.focus({preventScroll:true});
+   if(lessonUid===q.uid)point(confirm,'비용을 확인하고 +1 강화를 확정하세요');
   }
   function attempt(q){
    if(!active()||busy||ticket!==q)return;
@@ -128,6 +165,11 @@ window.LeafForgeScreen=(()=>{
    if(connected)settled(result);
    stage.dataset.hit=result.success?'success':'miss';
    render(result,q);
+   if(lessonUid===result.uid&&result.success){
+    finished=true;
+    message.textContent='강화 성공!  공격력 +8 → +9 · 레온에게 돌아가세요.';
+    point(shop?.querySelector('.ll-shop-head button:last-child')||message,'대장간을 닫고 레온에게 돌아가세요');
+   }
    window.LeafGearFeedback?.forge?.(stage,result);
    timer=window.setTimeout(()=>{
     timer=null;busy=false;stage.dataset.hit='';
@@ -145,13 +187,13 @@ window.LeafForgeScreen=(()=>{
   box.append(rack,desk,note);root.replaceChildren(box);
   function lock(){
    reset.disabled=busy;filter.disabled=busy;
-   run.disabled=busy||!!ticket?.reason||!ticket;
+   run.disabled=!!(lessonUid&&(finished||!selected||uid!==lessonUid))||busy||!!ticket?.reason||!ticket;
    for(const b of tabs.children)b.disabled=busy;
    for(const b of grid.children)if(b.className==='lf-piece')b.disabled=busy;
   }
   function revealSelected(){
    if(closed||!grid.clientHeight)return;
-   const tile=grid.querySelector('[aria-pressed="true"]');
+   const tile=lessonUid?grid.querySelector('[data-gift]'):grid.querySelector('[aria-pressed="true"]');
    if(!tile)return;
    const r=tile.getBoundingClientRect(),g=grid.getBoundingClientRect();
    if(r.top<g.top+3||r.bottom>g.bottom-3)grid.scrollTop+=r.top-g.top-(g.height-r.height)/2;
@@ -206,8 +248,9 @@ window.LeafForgeScreen=(()=>{
    const tiles=rows.map((r,index)=>{
     const b=button('lf-piece','',()=>{
      if(!active()||busy)return;
-     uid=r.uid;render();grid.children[index]?.focus({preventScroll:true});
+     selected=r.uid===lessonUid;uid=r.uid;render();grid.children[index]?.focus({preventScroll:true});
     });
+    if(lessonUid===r.uid){b.dataset.gift='1';b.style.outline='3px solid #fff075'}
     const name=items[r.index].name+' +'+r.level;
     b.setAttribute('aria-pressed',String(r.uid===uid));
     b.title=name+(r.worn?' · 착용 중':'')+(errors[r.locked]?' · '+errors[r.locked]:'');
@@ -256,10 +299,17 @@ window.LeafForgeScreen=(()=>{
     hint=outcome+' · '+result.cost+' 코인 사용'+(q.reason==='funds'?' · 다음 시도 잔액 부족':'');
    }
    message.textContent=hint;lock();
+   if(!result)coach();
   }
   render();
   return {close(){
    closed=true;
+   if(guide){
+    window.removeEventListener('resize',follow);
+    window.removeEventListener('scroll',follow,true);
+    if(frameId)cancelAnimationFrame(frameId);
+    guide.overlay.remove();
+   }
    if(prompt){prompt.close();prompt.remove();prompt=null}
    observer?.disconnect();session.close();
    if(timer!==null)window.clearTimeout(timer);

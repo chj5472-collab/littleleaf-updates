@@ -840,15 +840,41 @@ test('Leon stays in town until 30/35/40 and arrival at camp, including save relo
  p.x=s.marker();s.talk();
  const lesson=finish();
  for(const phrase of ['스탯','스킬 레벨','강화','강철 사냥칼','공격력 +8','고유 옵션','희귀','보든'])assert(lesson.includes(phrase),phrase);
- assert.equal(L.current(),null);reload();assert.equal(s.marker(),3050);
+ assert.equal(L.current().id,c.LeafWindhaven.smithId);reload();assert.equal(s.marker(),3050);
  const blade=p.gear.inventory.find(i=>i.itemId==='steel_hunting_knife');
  assert.equal(blade.enhance,0);assert.equal(blade.baseRoll,8);assert.equal(blade.options.length,1);
  assert.equal(c.LeafEquipment.intrinsic(blade).rank,2);assert.equal(c.LeafEquipment.gradeOf(blade),1);
  assert.equal(c.LeafEquipment.levelOf(blade.itemId),5);
  assert.equal(c.LeafEquipment.bestGrade(p.gear,blade.itemId),1);
- assert.equal(p.gear.equipped.blade,null);assert.equal(L.log().at(-1).status,'completed');
- assert.equal(L.log().at(-1).reward.items[0],blade.itemId);
- p.x=s.marker();s.talk();finish();assert.equal(p.gear.inventory.filter(i=>i.itemId===blade.itemId).length,1);
+ assert.equal(p.gear.equipped.blade,null);assert.equal(L.log().at(-2).status,'completed');
+ assert.equal(L.log().at(-2).reward.items[0],blade.itemId);
+ assert.equal(p.story.forgeBladeUid,blade.uid);
+ p.x=s.marker();s.talk();assert.match(finish(),/보든/);
+ assert.equal(L.current().targetNpcId,'windhaven_smith');reload();
+ p.x=s.marker();assert.equal(L.focus()[0],2000);assert.equal(L.guide()[0],'left');
+ p.x=2000;assert(greet(()=>shop=true));assert.match(finish(),/레온이 보냈나/);
+ for(const name of ['forge','host'])vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/'+name+'.js','utf8'),c);
+ const {model,link}=vm.runInContext('StoryLedger',c).session(p,0);
+ const other=model.receive(blade.itemId);
+ assert(!model.sell(blade.uid,5));assert(!model.discardBatch([other,p.gear.inventory.find(r=>r.uid===blade.uid)]));
+ let host,desk;
+ c.LeafForgeScreen={mount(root,config){desk=config;return {}}};
+ c.attachLeafGearHost({ui:{bind(x){host=x;return ()=>{}}},model,link,quote:()=>0,manualEquip:()=>{},changed:()=>{}});
+ assert(host.open(s.shopAt()));assert(host.forge({},()=>true));assert.equal(desk.lessonUid,blade.uid);
+ p.coins=5;const forge=desk.start();assert.equal(forge.quote(blade.uid).reason,'funds');
+ p.coins=20;
+ assert(!L.record('enhance',blade.itemId,{uid:blade.uid}));
+ desk.settled(forge.attempt(forge.quote(other.uid)));assert.equal(L.current().status,'active');
+ const q=forge.quote(blade.uid);assert.equal(q.chance,100);assert.equal(q.cost,6);
+ c.activeCharacterSlot=1;assert.equal(forge.attempt(q),null);c.activeCharacterSlot=0;
+ const result=forge.attempt(forge.quote(blade.uid));assert.equal(result.level,1);desk.settled(result);
+ assert.equal(p.coins,8);assert.equal(L.current().status,'ready');assert.equal(L.focus()[0],3050);
+ assert.equal(forge.quote(blade.uid).reason,'leon');
+ assert(!L.talk('leon'));host.close();reload();assert.equal(L.current().status,'ready');
+ p.x=s.marker();s.talk();assert.match(finish(),/한결 반듯/);
+ assert.equal(L.current(),null);assert.equal(p.story.forgeBladeUid,undefined);
+ assert.equal(L.log().at(-1).status,'completed');assert.equal(p.coins,8);
+ assert.equal(p.gear.inventory.find(r=>r.uid===blade.uid).enhance,1);
 });
 
 test('Robin demonstrates the throw at Lv.2, reserving the first SP even across cancellation and reload',()=>{
@@ -922,7 +948,7 @@ test('old town reunion saves offer the blade lesson; preview, escape, slot chang
  s.talk();c.activeCharacterSlot=1;finish();c.activeCharacterSlot=0;
  assert.equal(p.gear.inventory.length,50);assert(!p.gear.claimed['story.leonForgeBlade']);
  const before=[p.xp,p.coins];s.talk();finish();
- assert.deepEqual([p.xp,p.coins],before);assert.equal(L.current(),null);
+ assert.deepEqual([p.xp,p.coins],before);assert.equal(L.current().id,api.smithId);
  const blade=p.gear.inventory.at(-1);assert.equal(blade.itemId,'steel_hunting_knife');assert(blade.pending);
  assert(!E.bestGrade(p.gear,blade.itemId));
  p.gear=JSON.parse(JSON.stringify(p.gear));p.gear.inventory.shift();
@@ -931,4 +957,23 @@ test('old town reunion saves offer the blade lesson; preview, escape, slot chang
  assert.equal(E.bestGrade(p.gear,blade.itemId),1);
  assert.equal(E.intrinsic(p.gear.inventory.at(-1)).rank,2);
  assert(ledger.grantLeonBlade(p,0));assert.equal(p.gear.inventory.length,50);
+});
+test('Boden recognizes a prior lesson save, including an already enhanced or missing gift',()=>{
+ for(const state of ['owned','enhanced','missing']){
+  const {s,c,L}=world(true),p=c.p,api=c.LeafWindhaven;
+  const old=api.list().slice(0,9).map(q=>q.id);
+  Object.assign(p.story,{chapter:1,place:'windhaven',id:'patrol',status:'done',count:30,
+   journal:{version:1,entries:{},pins:[],muted:[],windhaven:{version:1,pace:2,index:9,route:1,items:{},history:old,active:null}}});
+  p.story.history[api.forgeId]={xp:0,coins:0,items:['steel_hunting_knife']};
+  const ledger=vm.runInContext('StoryLedger',c),row=ledger.grantLeonBlade(p,0);
+  delete p.story.forgeBladeUid;
+  if(state==='enhanced')row.enhance=1;
+  if(state==='missing')p.gear.inventory.length=0;
+  s.restore();c.loadMap(s.ids.windhaven);p.x=L.marker();
+  assert.equal(L.current().id,api.smithId);assert(L.talk('leon'));
+  assert.equal(p.gear.inventory.length,1);
+  assert.equal(p.story.forgeBladeUid,p.gear.inventory[0].uid);
+  assert.equal(L.current().status,state==='enhanced'?'ready':'active');
+  assert.equal(p.coins,0);
+ }
 });

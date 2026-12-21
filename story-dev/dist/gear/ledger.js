@@ -121,9 +121,26 @@ const StoryLedger=(()=>{
   if(!live)return false;
   const receipt='story.leonForgeBlade';
   if(live.gear.claimed[receipt])return true;
+  return issueLessonBlade(player,live);
+ }
+ // Older saves recorded the reward, but not its UID. Prefer the latest matching gift.
+ function lessonBlade(player,slot,recover=false){
+  const a=player.story,g=player.gear;
+  if(!g?.claimed?.['story.leonForgeBlade']||!Array.isArray(g.inventory))return null;
+  const row=g.inventory.findLast(r=>r.itemId==='steel_hunting_knife'&&(a.forgeBladeUid?
+   r.uid===a.forgeBladeUid:r.baseRoll===8&&r.options?.length===1&&r.options[0]?.walkPct===1));
+  if(row){a.forgeBladeUid=row.uid;return row}
+  if(!recover||a.forgeBladeUid||g.claimed['story.leonBladeRecovery'])return null;
+  const live=session(player,slot),replacement=live&&issueLessonBlade(player,live);
+  if(replacement)live.gear.claimed['story.leonBladeRecovery']=true;
+  return replacement;
+ }
+ function issueLessonBlade(player,live){
+  const receipt='story.leonForgeBlade';
   const row=live.model.receive('steel_hunting_knife',true);
   if(!row)return false;
   Object.assign(row,{baseRoll:8,rollVersion:2,options:[{walkPct:1}]});
+  player.story.forgeBladeUid=row.uid;
   live.gear.claimed[receipt]=true;
   E.rememberGrade(live.gear,row);
   return row;
@@ -342,5 +359,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({session,prepareSale,fieldGear,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,grantLeonBlade,beginKnife,beginComparison,resume,wear});
+ return Object.freeze({session,prepareSale,fieldGear,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,lessonBlade,grantLeonBlade,beginKnife,beginComparison,resume,wear});
 })();

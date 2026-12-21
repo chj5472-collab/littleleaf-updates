@@ -12,6 +12,7 @@ window.LeafChapter=(()=>{
  '물안개 계곡에서 이슬꼬리 수달 40마리를 처치하고 오른쪽 모닥불 야영지에서 레온을 만나자.',
  '야영지의 타라에게 다른 마을의 소식을 듣고 레온과 상의한 뒤, 바람결 마을 귀환 주문서를 사용하자.',
  '바람결 마을 생명의 샘 오른쪽에서 레온을 만나 장비 강화와 등급에 대해 배우자.',
+ '보든의 대장간에서 레온이 준 강철 사냥칼을 +1로 강화한 뒤 레온에게 보여 주자.',
  ];
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
@@ -32,7 +33,7 @@ window.LeafChapter=(()=>{
  const index=id=>id==='mentor'?Story.ids.ridge:Windhaven.indexOf(id||'crystal');
  function reward(i){
   if(rows[i]?.id===api.forgeId)return {coins:0,xp:0,items:['steel_hunting_knife']};
-  if(i===3||i===7)return {coins:0,xp:0,items:[]};
+  if(i===3||i===7||rows[i]?.id===api.smithId)return {coins:0,xp:0,items:[]};
   if(i===2||i>=4&&rows[i])return {coins:0,xp:Math.round(xpToNextLevel(p.level)*0.3),items:[]};
   return rows[i]?{coins:10,xp:i===0?45-2*(state()?.introKills||0):20,items:[]}:null;
  }
@@ -63,6 +64,7 @@ window.LeafChapter=(()=>{
   }
   a.chapter=1;
   api.skipRetired(j.windhaven);
+  if(rows[j.windhaven.index]?.id===api.smithId&&!a.forgeBladeUid)StoryLedger.lessonBlade(p,activeCharacterSlot);
   if(j.windhaven.index===2)a.place='wind';
   sync();
  }
@@ -103,7 +105,7 @@ window.LeafChapter=(()=>{
     p.coins=(p.coins||0)+r.coins;
     if(r.xp)gainXP(r.xp);
     if(q.id===api.forgeId)r.itemLabel=event?.pending?'강철 사냥칼 · 가방이 가득 차 수령 대기 중':'강철 사냥칼 × 1';
-    if(n!==1&&n!==4&&n!==8)StoryRewards.show(q,r);
+    if(n!==1&&n!==4&&n!==8&&q.id!==api.smithId)StoryRewards.show(q,r);
    }
   }
   if(n<=3&&action!=='record'&&!(n===3&&action==='report'))Story.refreshChapter();
@@ -175,6 +177,12 @@ window.LeafChapter=(()=>{
  const awaitingScroll=()=>number()===8&&current()?.status==='active'&&next(current())?.kind==='scroll';
  function focus(){
   if(awaitingScroll())return [];
+  if(current()?.id===api.smithId&&place()==='windhaven'){
+   if(current().status!=='active')return [marker(),GROUND,'talk',current().status==='ready'?'레온에게 강화한 칼 보여 주기':'레온과 대화'];
+   const row=p.gear.inventory.find(r=>r.uid===p.story.forgeBladeUid);
+   if(row?.pending)return [];
+   return [Windhaven.npc('windhaven_smith').x,GROUND,'talk','보든에게서 강철 사냥칼 +1 강화'];
+  }
   if(current()?.id===api.forgeId&&place()==='windhaven')return [marker(),GROUND,'talk','레온과 대화'];
   if(number()===8&&place()==='camp'&&current()?.targetNpcId==='camp')return [MAPS[p.map].campMerchant.counterX,GROUND,'talk','타라와 대화'];
   if(number()===8&&place()==='camp'&&current()?.targetNpcId==='leon')return [marker(),GROUND,'talk','레온과 대화'];
@@ -190,6 +198,7 @@ window.LeafChapter=(()=>{
   if(completed()&&!on())return state().route?'':place()==='wind'?'오른쪽 포탈로 바람결 마을 이동':'';
   if(!on())return '';
   if(awaitingScroll())return place()==='windhaven'?'마을 밖에서 바람결 마을 귀환 주문서 사용':'인벤토리 소비 탭에서 바람결 마을 귀환 주문서 사용';
+  if(current()?.id===api.smithId)return focus()[3]||'장비 가방 한 칸을 비워 강철 사냥칼 받기';
   if(number()===8||current()?.id===api.forgeId)return focus()[3]||current().title;
   if(number()>=5&&current().status==='active'&&place()===targetMap()){
    const o=next(current());return o.label+' · '+o.count+' / '+o.total;
@@ -229,6 +238,15 @@ window.LeafChapter=(()=>{
  const registered=()=>p.story.springs?.active?.spring_windhaven===true;
  function trainingLines(q){
   const n=number(),o=q.objectives[0];
+  if(q.id===api.smithId){
+   if(q.status==='ready')return [
+    '어디 한번 보자. 날이 한결 반듯해졌구나. 직접 해 보니 어떤 차이가 있더냐?',
+    '@공격력이 8에서 9로 올랐어요. 그런데 칼 이름은 여전히 흰색이에요.',
+    '그래, 그 차이를 기억해 두렴. 오늘은 여기까지 하자. 칼은 네가 잘 간직하거라.'];
+   if(q.status==='active')return ['샘 왼쪽에 보든의 대장간이 있단다. 내가 준 강철 사냥칼을 +1로 강화해서 보여 주렴.'];
+   return ['자, 이번엔 네 손으로 해 볼 차례다. 내가 준 강철 사냥칼을 가지고 샘 왼쪽 대장간으로 가 보렴.',
+    '보든에게 칼을 맡기면 돼. 첫 강화에는 6코인이 든단다. +1까지만 강화해서 내게 보여 주겠니?'];
+  }
   if(n===4){
    if(q.status==='available'&&registered())return [
     '벌써 이 마을의 샘에 등록했구나. 생명의 샘을 쓰는 법은 어떻게 알았니?',
@@ -341,7 +359,10 @@ window.LeafChapter=(()=>{
   const choice=offer&&!known;
   StoryDialogue.open({...q,alwaysShow:true,npc:'레온',fieldLines:trainingLines(q),total:choice?q.objectives[0].total:0},choice?'offer':'field',()=>{
    if(slot!==activeCharacterSlot||a!==p.story||p.map!==map||current()?.id!==q.id||current().status!==q.status)return;
-   if(offer&&!api.accept(slot,q.id,'leon'))return;
+   if(offer&&!api.accept(slot,q.id,'leon')){
+    if(q.id===api.smithId)msg('강철 사냥칼을 확인한 뒤 다시 말을 걸어 주세요.');
+    return;
+   }
    if((known||q.status==='ready')&&place()===q.reportMapId&&api.report(slot,q.id,'leon')&&on())talk('leon');
   });
   return true;

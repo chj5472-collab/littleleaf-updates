@@ -1083,6 +1083,7 @@ const Story=(()=>{
  }
  function brief(q,mode){
   if(q.id.startsWith('windhaven:')){
+   if(q.id===window.LeafWindhaven?.smithId)return '보든에게서 강철 사냥칼 +1 강화 (6코인) → 레온에게 보고';
    if(q.id===window.LeafWindhaven?.forgeId)return 'Lv.5 강철 사냥칼 × 1　·　일반 등급　·　고유 공격력 +8';
    if(q.id==='windhaven:training-04')return q.objectives[0].label+' 후 레온과 대화';
    if(q.id==='windhaven:03')return '풀방울 처치 × 30　·　보고할 때 현재 레벨 필요 경험치의 30%';
@@ -1290,7 +1291,7 @@ const Story=(()=>{
   if(x==null||x!==marker()||soloLabel())return null;
   if(chapter()){
    const quest=LeafChapter.current(),status=quest?.status;
-   if(quest?.targetNpcId==='camp')return null;
+   if(['camp','windhaven_smith'].includes(quest?.targetNpcId))return null;
    if(status==='ready'&&quest.reportMapId&&quest.reportMapId!==locations())return null;
    return status==='available'?'offer':status==='ready'?'report':status==='active'?'active':null;
   }

@@ -30,6 +30,9 @@ window.LeafWindhaven=(()=>{
   goal(town,'scroll','return_windhaven','바람결 마을 귀환 주문서 사용')],v);
  const forgeId='windhaven:blade-lesson';
  add(7,'칼날에 담긴 가능성',v,[talk(v,'레온')],v,forgeId);
+ const smithId='windhaven:first-forge';
+ add(7,'첫 망치질',v,[{...goal(town,'enhance','steel_hunting_knife','보든에게서 레온의 강철 사냥칼 +1 강화'),
+  targetNpcId:'windhaven_smith',itemId:'steel_hunting_knife'}],v,smithId);
  const balanced=()=>true,contract=q=>q;
  const copy=o=>JSON.parse(JSON.stringify(o));
  const owner=()=>typeof p!=='undefined'&&p?.story&&typeof activeCharacterSlot==='number'&&
@@ -96,8 +99,16 @@ window.LeafWindhaven=(()=>{
   const a=s.active,cur=view(q,s);
   if(action==='accept'){
    if(a||map!==q.giverMapId||e.npcId!==q.npcId)return false;
+   if(id===smithId){
+    const x=window.LeafChapter.marker();
+    if(x==null||Math.abs(p.x-x)>110||Math.abs(p.y-GROUND)>20)return false;
+    const row=StoryLedger.lessonBlade(p,slot,true);
+    if(!row)return false;
+    // A player may already have enhanced the gift before this quest existed.
+    e.alreadyForged=!row.pending&&row.enhance>=1;
+   }
    if(id==='windhaven:01')s.forestIntro=true;
-   s.active={counts:q.objectives.map(o=>Number(o.kind==='level'&&p.level>=10||
+   s.active={counts:q.objectives.map(o=>Number(o.kind==='enhance'&&e.alreadyForged||o.kind==='level'&&p.level>=10||
     o.kind==='spring'&&p.story.springs?.active?.[o.key]===true)),seen:[]};
   }else if(action==='record'){
    if(cur.status!=='active')return false;
@@ -111,6 +122,11 @@ window.LeafWindhaven=(()=>{
    if(e.kind==='talk'&&e.key==='leon'&&map===camp){
     const x=window.LeafChapter.marker();
     if(x==null||Math.abs(p.x-x)>134||Math.abs(p.y-GROUND)>20||!window.LeafConsumables.giveWindhavenScroll())return false;
+   }
+   if(e.kind==='enhance'){
+    const row=p.gear?.inventory.find(r=>r.uid===p.story.forgeBladeUid);
+    if(!row||row.uid!==e.uid||row.itemId!==e.key||row.pending||row.enhance!==1||
+       Story.shopAt()?.target!=='windhaven_smith')return false;
    }
    if(e.kind==='scroll')s.atCamp=false;
    a.counts[i]++;
@@ -126,6 +142,7 @@ window.LeafWindhaven=(()=>{
     if(!blade)return false;
     e.pending=!!blade.pending;
    }
+   if(id===smithId)delete p.story.forgeBladeUid;
    s.history.push(id);s.index++;s.active=null;skipRetired(s);
   }else return false;
   const j=p.story.journal??={version:1,entries:{},pins:[],muted:[]};
@@ -135,7 +152,7 @@ window.LeafWindhaven=(()=>{
   const s=state(),q=s&&(s.index<3||s.route)&&atCursor(s.index);
   return q?view(q,s):null;
  }
- return Object.freeze({forgeId,itemName:id=>names[id],readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
+ return Object.freeze({forgeId,smithId,itemName:id=>names[id],readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
   accept:(slot,id,npcId)=>change(slot,id,'accept',{npcId}),
   record:(slot,id,event)=>change(slot,id,'record',event),
   report:(slot,id,npcId)=>change(slot,id,'report',{npcId})});

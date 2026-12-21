@@ -189,7 +189,7 @@ const Windhaven=(()=>{
   for(const n of residents){
    if(n.x<view-130||n.x>view+width+130)continue;
    const label=n.npcName+(n.npcId==='leon'?'':' · '+n.role);
-   Story.npcName?.(g,label,n.x,n.y-146);
+   Story.npcName?.(g,label,n.x,n.y-146,undefined,n.npcId==='windhaven_smith'&&window.LeafChapter?.current()?.targetNpcId===n.npcId?'active':null);
   }
   for(const e of current().portals){
    if(e.x<view-110||e.x>view+width+110)continue;
@@ -210,8 +210,11 @@ const Windhaven=(()=>{
   const hero=p,map=p.map,slot=activeCharacterSlot;
   if(policy?.talk?.(person.npcId))return true;
   if(person.x!==p.x)p.dir=Math.sign(person.x-p.x);
-  StoryDialogue.open({id:'windhaven-dialogue',onceGreeting:true,npc:person.npcName,npcId:person.npcId,
-   fieldLines:person.lines,line:person.lines[0]},'field',()=>{
+  const lesson=person.npcId==='windhaven_smith'&&window.LeafChapter?.current()?.targetNpcId===person.npcId;
+  const lines=lesson?['레온이 보냈나? 자, 그 친구가 준 강철 사냥칼을 골라 보게.',
+    '공격력이 얼마나 오르는지, 비용은 얼마인지 살펴보고 직접 강화해 보게.']:person.lines;
+  StoryDialogue.open({id:'windhaven-dialogue',onceGreeting:!lesson,npc:person.npcName,npcId:person.npcId,
+   fieldLines:lines,line:lines[0]},'field',()=>{
    if(finish&&hero===p&&slot===activeCharacterSlot&&map===p.map&&Story.shopAt()?.target===person.npcId)finish();
   });
   return true;

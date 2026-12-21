@@ -38,12 +38,15 @@ window.LeafForge=(()=>{
   return add;
  }
  // The counter uses the active character. The F8 lab passes a detached copy.
- function session({player,slot,current,random=Math.random,first=false}){
+ function session({player,slot,current,random=Math.random,first=false,lessonUid=null}){
   if(!valid(slot)||typeof current!=='function'||typeof random!=='function')throw TypeError('강화 연결 설정 오류');
   const gear=player.gear;
   let closed=false,pending=null;
   function inventory(){
-   if(!first)return entries(player);
+   if(!first)return entries(player).map(e=>{
+    if(e.row.uid===player.story?.forgeBladeUid&&(lessonUid!==e.row.uid||e.level>0))e.locked='leon';
+    return e;
+   });
    const api=window.LeafFirstJob;
    return api.rows(player).map(row=>{
     const item=api.get(row.itemId),level=row.enhance;

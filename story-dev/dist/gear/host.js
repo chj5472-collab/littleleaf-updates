@@ -116,11 +116,18 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    typeof activeCharacterSlot!=='undefined'&&player===p&&slot===activeCharacterSlot&&Story.shopAt()?.target===counter;
   const current=()=>valid()&&shop===counter&&['duncan','windhaven_smith'].includes(counter)&&atNPC()&&visiting();
   if(!current())return null;
+  const lessonUid=counter==='windhaven_smith'&&window.LeafChapter?.current()?.targetNpcId===counter?
+   gear.inventory.find(r=>r.uid===player.story?.forgeBladeUid&&!r.pending)?.uid:null;
   return window.LeafForgeScreen.mount(root,{
+   lessonUid,
    current,capacity:model.capacity,counterName:counter==='duncan'?'던컨':'바람결 마을 대장장이',
-   start:()=>window.LeafForge.session({player,slot,current}),
+   start:()=>window.LeafForge.session({player,slot,current,lessonUid}),
    // The session already settled the cost and rank, even for a failed roll.
-   settled:result=>changed({player,slot,kind:'forge',uid:result.uid,shop})
+   settled:result=>{
+    if(lessonUid&&result.uid===lessonUid&&result.success&&result.before===0&&result.level===1&&current())
+     window.LeafChapter.record('enhance',result.itemId,{uid:result.uid});
+    changed({player,slot,kind:'forge',uid:result.uid,shop});
+   }
   });
  }
  function options(root,visiting){

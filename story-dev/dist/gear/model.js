@@ -411,7 +411,7 @@
       function discardBatch(selected) {
         if(!Array.isArray(selected)||!selected.length)return false;
         const ids=new Set(selected.map(row=>row.uid));
-        if(ids.size!==selected.length||ids.has(lessonUid)||
+        if(ids.size!==selected.length||ids.has(lessonUid)||ids.has(p.story?.forgeBladeUid)||
           inventory.filter(row=>ids.has(row.uid)).length!==selected.length)return false;
         const worn=new Set([...Object.values(gear.equipped),...Object.values(gear.firstEquipped||{})]);
         if(selected.some(row=>owns(row.uid)!==row||worn.has(row.uid)))return false;
@@ -420,7 +420,7 @@
       }
       function sell(uid,price) {
         if (!Number.isSafeInteger(price) || price<0 || Object.values(gear.equipped).includes(uid)) return false;
-        if (!owns(uid) || lessonUid===uid || Object.values(gear.firstEquipped||{}).includes(uid)) return false;
+        if (!owns(uid) || lessonUid===uid || p.story?.forgeBladeUid===uid || Object.values(gear.firstEquipped||{}).includes(uid)) return false;
         const index=inventory.findIndex(i=>i.uid===uid && !i.pending);
         if (index<0) return false;
         inventory.splice(index,1);
