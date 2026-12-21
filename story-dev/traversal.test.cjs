@@ -130,3 +130,47 @@ test('descending lift distinguishes riders from a deliberate two-pixel drop at 4
   }
  }
 });
+
+test('ropes have no label, and ladders still show their controls',()=>{
+ const {T,map}=setup(),labels=[];
+ const g=new Proxy({fillText(s){labels.push(s)},measureText(){return {width:100}}},{get:(o,k)=>o[k]??(()=>{})});
+ T.draw(g,map,{x:2085,y:245},1900,500,0,'↑ / ↓');
+ assert.deepEqual(labels,[]);
+ T.draw(g,map,{x:2600,y:415},2400,500,0,'↑ / ↓');
+ assert.deepEqual(labels,['사다리 · ↑ / ↓']);
+});
+for(const hz of [30,60,120])test('airborne rope grabs, diagonal carry, high jump and release at '+hz+' Hz',()=>{
+ const {T,map}=setup(),dt=1/hz;
+ for(const vy of [-1000,-450,0,365]){
+  T.enter(map);
+  const p={x:2062,y:267,vx:260,vy,dir:1};
+  assert.equal(T.stepClimb(map,p,dt,{horizontal:1}),false);
+  assert(T.stepClimb(map,p,dt,{up:true,horizontal:1}));
+  near(p.x,2085);near(p.vx,0);near(p.vy,0);near(p.y,267-145*dt);
+  p.x+=260*dt;
+  assert(T.stepClimb(map,p,dt,{up:true,horizontal:1}));
+  const y=p.y;
+  assert(T.stepClimb(map,p,dt,{}));near(p.y,y);
+  assert(!T.stepClimb(map,p,dt,{up:true,horizontal:-1}));
+  assert(!T.stepClimb(map,p,dt,{up:true,horizontal:-1}));
+  assert(!T.climbing(map));
+  assert(T.attach(map,p,-1));assert(T.climbing(map));
+  assert(!T.stepClimb(map,p,dt,{up:true,blocked:true}));
+ }
+});
+test('climb pose moves arms and boots with distance and freezes on a stationary hold',()=>{
+ const {T,map}=setup(),p={x:2085,y:300,vy:100,dir:1};
+ const frame={surface:{},unit:1.92,x:280,y:472,mask:127};
+ function draw(){
+  const calls=[];
+  const g=new Proxy({},{get:(o,k)=>o[k]??((...a)=>calls.push([k,...a]))});
+  assert(T.climber(g,map,p,frame));return calls;
+ }
+ assert(T.attach(map,p,-1));const first=draw();
+ T.stepClimb(map,p,.05,{});assert.deepEqual(draw(),first);
+ T.stepClimb(map,p,.1,{up:true});
+ const second=draw();
+ assert.notDeepEqual(first.filter(x=>x[0]==='rotate'),second.filter(x=>x[0]==='rotate'));
+ T.stepClimb(map,p,.1,{down:true});assert.deepEqual(draw(),first);
+ T.enter(map);assert(!T.climber({},map,p,frame));
+});

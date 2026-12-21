@@ -68,6 +68,7 @@ window.LeafFieldPreview=(()=>{
     g.drawImage(source,0,0,source.width*factor,source.height*factor);
     row[k]={surface,x:cx*factor,y:cy*factor,grip:grip&&{
       x:grip.x*factor,y:grip.y*factor,angle:grip.angle,length:grip.length*factor}};
+    if(grip?.climb)row[k].climb={surface:grip.climb,x:cx,y:cy,unit:height/176,mask:grip.mask};
   }
   function complete(clips){
     return Object.entries(frames).every(([id,n])=>clips[id]?.length===n&&clips[id].filter(Boolean).length===n);
@@ -182,6 +183,14 @@ window.LeafFieldPreview=(()=>{
       x+=(attack.dir??p.dir)*[-2,-4,1,10,6,1][k]*scale;
     }
     if(!visible)return unarmed(g,x,y,scale,walk,attack);
+    if(!attack&&typeof TerrainTraversal!=='undefined'&&TerrainTraversal.climbing(MAPS[p.map])?.type==='rope'){
+      const idle=visible.clips.idle?.[0]??visible.portrait;
+      if(idle?.climb){
+        g.save();g.translate(x,y);g.scale(scale/.85,scale/.85);g.translate(-x,-y);
+        const drawn=TerrainTraversal.climber(g,MAPS[p.map],p,idle.climb);
+        g.restore();if(drawn)return true;
+      }
+    }
     const airborne=p.y<GROUND-.01&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12);
     const pose=adventurerMotionFrame(walk,attack,p.vy,adventurerHitTime,time,airborne,
       adventurerLandingTime>0,visible.sex==='female');

@@ -625,7 +625,12 @@ return Object.freeze({discard(){sheets.clear();frames.clear()},ready,prepare,spr
      const c=kit.sprite(sex,m.id,k,bodyMask,{weaponVisible:!!(mask&1)});
      const [x,y,angle,length]=kit.infoFor(sex,m.id,k).guard;
      const [cx,cy]=m.id==='walk'?[160,350]:m.id==='hit'?[150,290]:[200,380];
-     copy(m.id,k,m[sex],c,280,472,{x:x-cx,y:y-cy,angle,length});
+     const grip={x:x-cx,y:y-cy,angle,length};
+     if(m.id==='idle'&&k===0&&!portraitOnly){
+      grip.climb=kit.sprite(sex,m.id,k,bodyMask,{weaponVisible:false});
+      grip.mask=mask;
+     }
+     copy(m.id,k,m[sex],c,280,472,grip);
      if(portraitOnly)return;
      await rest();
     }

@@ -58,24 +58,40 @@ const TerrainTraversal=(()=>{
   }
  }
  function valid(c,p,dir){
-  return Math.abs(p.x-c.x)<= (c.type==='rope'?22:28)&&p.y>=c.top-7&&p.y<=c.bottom+9&&
+  return Math.abs(p.x-c.x)<= (c.type==='rope'?30:28)&&p.y>=c.top-7&&p.y<=c.bottom+9&&
    (dir<0?p.y>c.top+1:p.y<c.bottom-1);
  }
  function attach(map,p,dir,horizontal=0){
   if(active?.map!==map)return false;
-  if(horizontal){active.climbing=null;return false}
-  if(active.climbing)return true;
+  if(active.climbing){
+   if(!horizontal||active.climbing.type==='rope'&&dir<0)return true;
+   detach();return false;
+  }
   const c=active.climbs.find(c=>valid(c,p,dir));
   if(!c)return false;
+  const aerial=c.type==='rope'&&dir<0&&(Math.abs(p.vy)>.01||
+   (p.y!==574&&!active.surfaces.some(b=>p.x>=b.x-12&&p.x<=b.x+b.w+12&&Math.abs(p.y-b.y)<.01)));
+  if(horizontal&&!aerial)return false;
+  active.released=false;
   active.climbing=c;
+  active.carryInput=aerial&&!!horizontal;
+  active.facing=p.dir===-1?-1:1;
+  active.startY=p.y;
   p.x=c.x;p.y=clamp(p.y,c.top,c.bottom);p.vx=p.vy=0;
   return true;
  }
  function stepClimb(map,p,dt,{up=false,down=false,horizontal=0,blocked=false}={}){
   if(active?.map!==map)return false;
-  if(blocked||horizontal){active.climbing=null;return false}
+  if(blocked){detach();return false}
+  if(!up)active.released=false;
+  if(active.released)return false;
+  if(!horizontal)active.carryInput=false;
+  if(active.climbing&&horizontal&&!active.carryInput){
+   active.released=up&&active.climbing.type==='rope';
+   detach();return false;
+  }
   const dir=Number(down)-Number(up);
-  if(!active.climbing&&(!dir||!attach(map,p,dir)))return false;
+  if(!active.climbing&&(!dir||!attach(map,p,dir,horizontal)))return false;
   const c=active.climbing;
   // A teleported or scripted character must not snap back to the rope.
   if(Math.abs(p.x-c.x)>32||p.y<c.top-8||p.y>c.bottom+10){active.climbing=null;return false}
@@ -156,8 +172,8 @@ const TerrainTraversal=(()=>{
   for(const c of active.climbs){
    if(!visible(c.x-25,50)||!shown(c.top,c.bottom))continue;
    if(c.type==='ladder')ladder(g,c);else vine(g,c);
-   if(Math.abs(p.x-c.x)<95&&p.y>=c.top-40&&p.y<=c.bottom+30&&!active.climbing)
-    label(g,(c.type==='ladder'?'사다리':'로프')+' · '+keys,xFor(c),clamp(p.y-145,c.top-30,c.bottom-30));
+   if(c.type==='ladder'&&Math.abs(p.x-c.x)<95&&p.y>=c.top-40&&p.y<=c.bottom+30&&!active.climbing)
+    label(g,'사다리 · '+keys,c.x,clamp(p.y-145,c.top-30,c.bottom-30));
   }
   for(const b of active.movers){
    const lo=Math.min(b.startX,b.toX),hi=Math.max(b.startX,b.toX)+b.w;
@@ -176,7 +192,72 @@ const TerrainTraversal=(()=>{
   }
   g.restore();
  }
- const xFor=c=>c.x;
+ // One stride spans two handholds. Drive the pose from distance so hanging
+ // freezes the grip, and descending follows the same holds in reverse.
+ function climber(g,map,p,frame){
+  const c=climbing(map);
+  if(c?.type!=='rope'||!frame)return false;
+  const {surface,x,y,unit}=frame;
+  const phase=(active.startY-p.y)/78;
+  const cycle=phase-Math.floor(phase);
+  const rock=Math.sin(cycle*2*Math.PI),pull=Math.cos(cycle*4*Math.PI);
+  const bx=-31+rock*2,by=-4+pull*1.6;
+  function piece(l,t,w,h,dx,dy,dw=w,dh=h){
+   g.drawImage(surface,x+l*unit,y+t*unit,w*unit,h*unit,dx,dy,dw,dh);
+  }
+  function limb(a,b,thickness,shade,color,light){
+   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+   g.save();g.translate(...a);g.rotate(Math.atan2(dy,dx));
+   g.lineCap='round';
+   for(const [size,offset,ink] of [[thickness+3,0,'#43251d'],[thickness,0,shade],[thickness*.70,-1,color],[thickness*.22,-thickness*.27,light]]){
+    g.strokeStyle=ink;g.lineWidth=size;g.beginPath();g.moveTo(0,offset);g.lineTo(len,offset);g.stroke();
+   }
+   g.restore();
+  }
+  function bend(a,b,len,sign){
+   const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.max(.1,Math.hypot(dx,dy));
+   const s=sign*Math.sqrt(Math.max(0,len*len-d*d/4))/d;
+   return [(a[0]+b[0])/2-s*dy,(a[1]+b[1])/2+s*dx];
+  }
+  function stride(t){
+   t-=Math.floor(t);
+   // While supporting the body the hand stays at the same world Y.
+   const u=Math.max(0,(t-.54)/.46);
+   return [t-u*u*(3-2*u)-.27,Math.sin(u*Math.PI)];
+  }
+  const mask=frame.mask||0;
+  function arm(front){
+   const [reach,lift]=stride(cycle+(front?0:.5));
+   const hand=[-lift*6,-126+reach*78],shoulder=[bx+(front?-10:9),by-104];
+   const elbow=bend(shoulder,hand,30,1);
+   const shirt=mask&4?['#886344','#cdab76','#efd49c']:['#514124','#796334','#a28d4a'];
+   limb(shoulder,elbow,15,...shirt);
+   limb(elbow,hand,11,'#b96947','#e29868','#ffcf98');
+   const mid=[elbow[0]*.72+shoulder[0]*.28,elbow[1]*.72+shoulder[1]*.28];
+   limb(mid,elbow,14,'#a67854','#ebcc98','#fff4cd');
+   piece(-22,-72,15,18,hand[0]-8,hand[1]-8,16,17);
+  }
+  function leg(front){
+   const [reach,lift]=stride(cycle+(front ? .5 : 0)+.09);
+   const hip=[bx+(front?-7:6),by-62],ankle=[-10-lift*6,-28+reach*50];
+   const knee=bend(hip,ankle,32,-1);
+   const pants=mask&8?['#653521','#935132','#b87846']:['#402422','#623934','#865444'];
+   limb(hip,knee,18,...pants);limb(knee,ankle,13,...pants);
+   g.save();g.translate(...ankle);g.rotate(-.18+lift*.32);
+   piece(-20,-29,34,29,-9,-10,28,24);g.restore();
+  }
+  g.save();g.translate(p.x,p.y);g.scale(active.facing*124/176,124/176);
+  g.imageSmoothingEnabled=true;
+  leg(false);arm(false);
+  // Keep the equipped hair, hat, torso and cape from the current idle atlas.
+  piece(-72,-220,128,159,bx-72,by-220);
+  piece(-72,-61,49,32,bx-72,by-61);
+  leg(true);
+  piece(-3,-99,16,34,bx-19,by-99,28,34);
+  arm(true);
+  g.restore();return true;
+ }
+
  function minimap(g,map,xPos,yPos){
   if(active?.map!==map)return;
   g.save();
@@ -190,5 +271,5 @@ const TerrainTraversal=(()=>{
   }
   g.restore();
  }
- return Object.freeze({install,enter,surfaces,advance,attach,stepClimb,detach,climbing,landed,draw,minimap});
+ return Object.freeze({install,enter,surfaces,advance,attach,stepClimb,detach,climbing,climber,landed,draw,minimap});
 })();
