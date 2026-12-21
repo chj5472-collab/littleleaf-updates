@@ -111,7 +111,7 @@
 .leaf-parchment #game #quickStack #quickRack .slot{
  position:relative;isolation:isolate;box-sizing:border-box;min-width:0;
  color:#fff3c7;border-radius:6px;border:1px solid #45240f;
- background:radial-gradient(at 50% 0,#30463899,#122820a8 69%,#13211da8);
+ background:radial-gradient(at 50% 0,rgba(48,70,56,var(--ll-bg-153,0.6000)),rgba(18,40,32,var(--ll-bg-168,0.6588)) 69%,rgba(19,33,29,var(--ll-bg-168,0.6588)));
  box-shadow:inset 0 0 0 1px #f8d48a,inset 0 0 0 3px #6e421e,0 1px #110a05;
  text-shadow:0 1px #1c0e09
 }
@@ -133,7 +133,7 @@
  inset:1px auto auto 1px;background:#12342bf7;color:#efffbc;border-color:#aaca76
 }
 .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="empty"]{
- background:linear-gradient(#20160f75,#32211685);border-color:#361b0d99;
+ background:linear-gradient(rgba(32,22,15,var(--ll-bg-117,0.4588)),rgba(50,33,22,var(--ll-bg-133,0.5216)));border-color:#361b0d99;
  box-shadow:inset 0 0 0 1px #e5bb7277,inset 0 3px 5px #180d0840
 }
 .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="empty"] kbd{
@@ -164,7 +164,7 @@
 .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="depleted"] .slot-rank{
  background:#771a17;border-color:#f79977;color:white
 }
-.leaf-parchment #game #quickStack #quickRack .slot.locked{background:#372e2999;box-shadow:inset 0 0 0 1px #835b3a99}
+.leaf-parchment #game #quickStack #quickRack .slot.locked{background:rgba(55,46,41,var(--ll-bg-153,0.6000));box-shadow:inset 0 0 0 1px #835b3a99}
 .leaf-parchment #game #quickStack #quickRack .slot.locked img{filter:grayscale(1) brightness(.58)}
 .leaf-parchment #game #quickStack #quickRack .slot.locked .slot-state:not(:empty){
  width:12px;height:9px;padding:0;top:48%;font-size:0;background:#dfc59b;
@@ -183,7 +183,7 @@
 @media(max-width:900px),(max-height:540px){
  .leaf-parchment #game #quickStack #quickRack{--lc-key:10px;--lc-digit:12px;background:none;box-shadow:none}
  .leaf-parchment #game #quickStack #quickRack .slot kbd{padding-inline:1px}
- .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="empty"]{background:#291a1380}
+ .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="empty"]{background:rgba(41,26,19,var(--ll-bg-128,0.5020))}
  .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="cooldown"] .slot-state,
  .leaf-parchment #game #quickStack #quickRack .slot[data-lc-state="follow"] .slot-state{top:38%}
 }
@@ -217,3 +217,13 @@
 }
 #quickRack .slot[data-lsu-digits]:not([data-supply]) .slot-rank:not(:empty)::before,
 #quickRack .slot[data-supply] .lsu-badge b::before{content:'×';font-size:.88em;margin-right:.03em}
+
+#settings-quickbar .ll-slot-shade{
+ display:grid;grid-template-columns:auto minmax(0,1fr) 4ch;align-items:center;
+ gap:12px;margin:10px 0 0;padding:6px 12px;border:1px solid #cca671;
+ border-radius:6px;background:#fff4d4;color:#4d301c;font:bold 14px system-ui
+}
+#settings-quickbar .ll-slot-shade input[type=range]{
+ width:100%;min-width:0;height:22px;margin:0;padding:0;cursor:pointer;accent-color:#24593e
+}
+#settings-quickbar .ll-slot-shade span{text-align:right;font-variant-numeric:tabular-nums}

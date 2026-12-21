@@ -74,6 +74,31 @@
  const hint=document.createElement('small');
  hint.textContent='숨긴 퀵슬롯의 단축키도 계속 사용할 수 있어요.';
  options.append(hint);$('settings-quickbar').append(options);
+ const transparencyKey='little-leaf.story.hud-transparency.v1';
+ const shade=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('span');
+ shade.className='ll-slot-shade';
+ slider.type='range';slider.min='0';slider.max='100';slider.step='1';slider.value='40';
+ slider.setAttribute('aria-label','퀵슬롯 배경 투명도');
+ try{
+  const stored=localStorage.getItem(transparencyKey);
+  if(stored!==null&&/^\d{1,3}$/.test(stored)&&Number(stored)<=100)slider.value=stored;
+ }catch{}
+ function updateShade(){
+  const t=Number(slider.value);
+  value.textContent=t+'%';
+  slider.setAttribute('aria-valuetext',value.textContent);
+  // Keep the original gradient at 40% and reach solid / clear at both ends.
+  const alpha=a=>t<=40?1-(1-a/255)*t/40:(a/255)*(100-t)/60;
+  for(const a of [153,168,117,133,128])rack.style.setProperty('--ll-bg-'+a,String(alpha(a)));
+ }
+ slider.oninput=updateShade;
+ slider.onchange=()=>{
+  updateShade();
+  try{localStorage.setItem(transparencyKey,slider.value)}catch{}
+ };
+ shade.append('배경 투명도',slider,value);
+ options.before(shade);
+ updateShade();
  const originalSlots=renderExtraSlots;
  renderExtraSlots=function(){
   originalSlots();
