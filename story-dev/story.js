@@ -60,7 +60,7 @@ const Story=(()=>{
  ['meal','village',1,'아주머니의 심부름','엘리나','베론 아저씨께 도시락을 전해 주겠니?'],
  ['farm','farm',1,'농장 일손 돕기','베론','도시락 고맙구나. 저쪽 밭에서 당근 다섯 뿌리만 뽑아 주렴.','당근',5],
  ['grass','farm',1,'말썽꾸러기 풀방울','베론','풀방울이 당근을 노리는구나. 다섯 마리만 쫓아 주렴.','처치',5],
- ['fruit','hill',2,'높은 곳의 열매','루미','저 위에 빨간 열매 보이지? 하나만 따 줘.','열매',1],
+ ['fruit','hill',1,'높은 곳의 열매','루미','저 위에 빨간 열매 보이지? 하나만 따 줘.','열매',1],
  ['stone','hill',2,'겁쟁이 사냥꾼','로빈','멀리 있는 적에게는 돌을 던져 봐. 이번 수련을 위해 돌 던지기를 알려 줄게.','돌',5],
  ['heal','village',3,'다친 상처','미아','상처가 났구나. 물약을 마셔 보렴.','물약',1],
  ['miaMana','village',3,'마나를 채우는 한 모금','미아','미아의 물약 상점에서 마나 물약 한 병을 사고 직접 마셔 보자.','마나 물약 구매와 사용',2],
@@ -506,6 +506,12 @@ const Story=(()=>{
    }
   }
  }
+ // Robin's demonstration awards the remaining Lv.1 XP once, even if the offer is declined.
+ function robinLesson(){
+  if(get()?.id!=='stone'||get().status!=='ready'||!match()||p.level!==1)return;
+  gainXP(xpToNextLevel(1)-(p.xp||0));
+  hud();
+ }
  function accept(quiet=false){
   if(chapter()){return}
   if(!match()||get().status!=='ready')return;
@@ -514,6 +520,7 @@ const Story=(()=>{
    const error=StoryLedger.beginComparison(p,activeCharacterSlot);
    if(error)return hint(error);
   }
+  if(q.id==='stone')robinLesson();
   if(q.id==='farm'||q.id==='stone')get().fiveTargets=true;
   if(q.id==='test')get().levelGoal=true;
   if(q.id==='farm')get().hoeIssued=true;
@@ -550,7 +557,17 @@ const Story=(()=>{
     q.id==='rage'?Math.floor(xpToNextLevel(5)/3):0;
    return {xp,coins:5*q.lv,item:null};
   }
-  const group=stages.filter(t=>t.lv===q.lv),i=group.indexOf(q);
+  // Preserve the original first three rewards and all coin amounts.
+  if(q.id==='grass'||q.id==='fruit'){
+   const fruit=q.id==='fruit',old=fruit&&p.level>=2;
+   const xp=old?Math.floor(xpToNextLevel(2)/2):Math.min(Math.floor(xpToNextLevel(1)/10),Math.max(0,xpToNextLevel(1)-1-(p.xp||0)));
+   return {xp,coins:fruit?10:5,item:null};
+  }
+  if(q.id==='stone'){
+   const total=xpToNextLevel(2),legacy=get()?.history?.fruit?.xp===Math.floor(total/2);
+   return {xp:legacy?Math.ceil(total/2):total,coins:10,item:null};
+  }
+  const group=stages.filter(t=>t.lv===q.lv&&t.id!=='fruit'),i=group.indexOf(q);
   const portion=n=>Math.floor(xpToNextLevel(q.lv)*n/group.length);
   return {xp:q.id==='gate'?0:portion(i+1)-portion(i),coins:5*q.lv,
    item:q.id==='knife'?'story.knife':null}
@@ -598,7 +615,7 @@ const Story=(()=>{
    if(grant.xp)gainXP(grant.xp);
   }
   // Only the opening tutorial may repair a missing pre-Leon milestone.
-  if(q.lv<5&&next&&p.level<next.lv){p.level=next.lv;p.xp=0;p.hp=maxHP();p.mp=maxMP()}
+  if(q.lv<5&&next&&next.id!=='stone'&&p.level<next.lv){p.level=next.lv;p.xp=0;p.hp=maxHP();p.mp=maxMP()}
   save();hud();
   if(grant){if(!['heal','flower','alarm','farewell','ash','rage'].includes(q.id))StoryRewards.show(q,grant)}
   else hint(force?'강제 완료 · 보상 없음':'이미 받은 보상입니다.')
@@ -1141,7 +1158,10 @@ const Story=(()=>{
   if(!match()||a.status==='done')return;
   const hero=p,slot=activeCharacterSlot;
   const mode=replay?'replay':a.status==='training'?'guide':a.status==='ready'?'offer':a.count>=q.total?'report':'guide';
-  StoryDialogue.open(q,mode,()=>{
+  const card=q.id==='stone'&&mode==='offer'?{...q,onDemonstration(){
+   if(p===hero&&activeCharacterSlot===slot&&get()===a)robinLesson();
+  }}:q;
+  StoryDialogue.open(card,mode,()=>{
    if(replay||mode==='guide'||p!==hero||activeCharacterSlot!==slot||get()!==a||!match())return;
    if(mode==='offer'){
     if(q.id==='try'&&!p.job)return StoryTrial.open();

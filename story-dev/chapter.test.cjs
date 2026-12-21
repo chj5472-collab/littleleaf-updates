@@ -838,3 +838,41 @@ test('Leon stays in town until 30/35/40 and arrival at camp, including save relo
  assert.equal(L.current().status,'ready');reload();assert.equal(s.marker(),3050);
  p.x=s.marker();s.talk();finish();assert.equal(L.current(),null);reload();assert.equal(s.marker(),3050);
 });
+
+test('Robin demonstrates the throw at Lv.2, reserving the first SP even across cancellation and reload',()=>{
+ const {s,c}=world(),p=c.p;
+ const rules=JSON.parse(fs.readFileSync(__dirname+'/rules.json','utf8'));
+ const patch=prefix=>rules.find(r=>r[1].startsWith(prefix))[2];
+ vm.runInContext(patch('const skillBudget=')+`
+ const SKILLS={punch:{min:2,max:4},rock:{min:2,max:4}};
+ const skillPoints=()=>skillBudget()-Object.values(p.skills).reduce((a,b)=>a+b,0);
+ `+patch('function learnSkill(id)')+`
+ if(!def||p.level<def.min||skillPoints()<1)return false;p.skills[id]++;return true;}`,c);
+ Object.assign(p,{level:1,xp:0,skills:{rock:0,punch:0,highJump:0},story:{id:'dream',history:{},items:[]}});
+ for(const [id,xp] of [['dream',12],['meal',25],['farm',37],['grass',42],['fruit',47]]){
+  assert.equal(s.current().id,id);p.map=s.ids[s.current().place];p.story.place=s.current().place;
+  p.story.status='active';p.story.count=s.current().total;s.complete();
+  assert.equal(p.level,1);assert.equal(p.xp,xp);assert(!c.learnSkill('punch'));
+ }
+ const {key,box}=dialogue(c);
+ const demo=()=>{for(let i=0;i<6;i++)key()};
+ s.converse(true);demo();key('Escape');assert.equal(p.level,1);
+ s.converse();assert.equal(p.level,1);demo();assert(box.active());
+ assert.equal(p.level,2);assert.equal(p.xp,0);assert.equal(p.skills.rock,0);
+ key('Backspace');key();key('Escape');assert(!c.learnSkill('punch'));
+ Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();
+ assert.equal(p.story.status,'ready');assert(!c.learnSkill('punch'));
+ s.converse();for(let i=0;box.active()&&i<20;i++)key();
+ assert.equal(p.story.status,'active');assert.equal(p.xp,0);assert(!c.learnSkill('punch'));
+ assert(c.learnSkill('rock'));assert(!c.learnSkill('punch'));
+ p.story.count=5;s.complete();assert.equal(p.level,3);assert.equal(p.xp,0);assert(c.learnSkill('punch'));
+});
+test('old Lv.2 Lumi saves keep the original XP split without a second level-up at Robin',()=>{
+ const {s,c}=world(),p=c.p;
+ Object.assign(p,{level:2,xp:0,map:s.ids.hill,skills:{rock:0,punch:1,highJump:0},
+  story:{id:'fruit',place:'hill',status:'active',count:1,history:{grass:{xp:13}},items:[]}});
+ s.restore();s.complete();assert.equal(p.xp,50);assert.equal(p.level,2);
+ s.converse();assert.equal(p.xp,50);assert.equal(p.skills.punch,1);
+ p.skills.rock=1;p.story.count=5;s.complete();
+ assert.equal(p.level,3);assert.equal(p.xp,0);assert.equal(p.story.id,'heal');
+});

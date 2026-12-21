@@ -68,7 +68,8 @@ const StoryDialogue=(()=>{
     "아, 또 빗나갔다! 저기 풀방울들 좀 봐.\n내가 가까이만 가면 폴짝 도망가.",
     "@활은 어디 두고 돌을 던져?",
     "…활 쏘는 건 내일부터 배우거든.\n그래도 돌 던지는 건 자신 있어!",
-    "손목을 이렇게 툭 꺾는 거야. 보이지?\n돌로 저 녀석 다섯을 쓰러뜨려 볼래?"
+    {demonstration:true,line:"손목을 이렇게 툭 꺾는 거야. 자, 너도 해 봐!\n…오, 한 번에 감을 잡았네!"},
+    "스킬 창에서 돌 던지기에 1 SP를 써 봐.\n그다음 단축키에 등록해서 풀방울 다섯 마리를 잡아 볼래?"
   ],
   heal:[
     "손바닥 좀 보여 줘. 어쩌다 이렇게 쓸렸어?",
@@ -259,6 +260,7 @@ const StoryDialogue=(()=>{
   historyBar.hidden=job.lines.length<2;
   prev.disabled=!index;
   const entry=job.lines[index],phrase=typeof entry==='string'?entry:entry.line;
+  if(entry.demonstration&&job.mode==='offer')job.q.onDemonstration?.();
   const speaker=entry.speaker??(phrase.startsWith('~')?'엘리나':job.q.npc);
   const hero=phrase.startsWith('@')||speaker==='모험가';
   full=phrase.replace(/^[@~]/,'');cursor=0;
