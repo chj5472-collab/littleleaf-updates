@@ -238,10 +238,11 @@ window.LeafFirstWorkshop=(()=>{
    const actions=el('div','lfw-actions');
    if(pending){
     const result=pending;
-    detail.append(el('p','lfw-result','새 옵션 · '+result.after.text));
+    detail.append(window.LeafOptionScreen.comparison(result.before,result.after,'draw'));
     for(const accept of [false,true])actions.append(button(accept?'새 옵션 적용':'기존 유지',()=>{
      const ok=v.options.resolve(result,accept);pending=null;
      if(ok&&accept)api.changed(p);
+     if(ok)window.LeafGearFeedback?.option?.(accept?'apply':'keep',accept?result.after.rank:result.before.rank);
      draw(ok?(accept?'새 옵션 적용 완료':'기존 옵션 유지'):'장비가 변경되었습니다.');
     }));
    }else{
@@ -260,7 +261,7 @@ window.LeafFirstWorkshop=(()=>{
      finishForge(result,'장비를 다시 확인하세요.');
     }),!!quote.reason),button('옵션 재설정 · '+option.cost+' 코인',()=>confirm(option.cost+' 코인 사용',()=>{
      pending=v.options.draw(option);
-     if(pending)api.changed(p);
+     if(pending){api.changed(p);window.LeafGearFeedback?.option?.('draw',pending.after.rank)}
      draw();
     }),!!option.reason),button('판매 · '+price+' 코인',()=>confirm('이 장비 판매 확정',()=>draw(v.sell(r)?'':'판매할 수 없습니다.')),api.equipped(p,r)));
     if(quote.required){

@@ -1,14 +1,14 @@
 /* Item quality and option rank are independent. Names accompany the grade colours. */
-:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list) [data-rank]{
+:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list,.lo-faces) [data-rank]{
  --lo-ink:#554633;--lo-wash:#fff0c5;--lo-bright:#ffe2a1
 }
-:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list) [data-rank="1"]{
+:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list,.lo-faces) [data-rank="1"]{
  --lo-ink:#21513c;--lo-wash:#e5f3ce;--lo-bright:#b8efab
 }
-:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list) [data-rank="2"]{
+:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list,.lo-faces) [data-rank="2"]{
  --lo-ink:#164e85;--lo-wash:#d8edff;--lo-bright:#87d6ff
 }
-:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list) [data-rank="3"]{
+:is(.lo-workshop,.ll-shop,.ll-gear-tip,.ll-list,.lo-faces) [data-rank="3"]{
  --lo-ink:#712b88;--lo-wash:#f6ddff;--lo-bright:#edb2ff
 }
 .ll-gear-tip .lo-detail{font-size:12px;color:var(--lo-bright);margin:4px 0}
@@ -47,14 +47,14 @@
  width:68px;height:68px;image-rendering:pixelated;
  filter:drop-shadow(0 2px 1px #110c0e) drop-shadow(0 0 5px var(--lo-bright))
 }
-.lo-workshop .lo-faces,.lo-workshop .lo-actions{display:flex;gap:7px}
-.lo-workshop .lo-face{
+.lo-workshop .lo-actions{display:flex;gap:7px}
+.lo-faces .lo-face{
  display:grid;justify-items:center;align-content:center;flex:1;gap:4px;min-height:88px;
  border:1px solid var(--lo-ink);border-radius:8px;background:var(--lo-wash);color:var(--lo-ink);
  padding:6px;text-align:center;font-variant-numeric:tabular-nums
 }
-.lo-workshop .lo-face strong{font-size:16px}
-.lo-workshop .lo-rank{color:var(--lo-wash);background:var(--lo-ink);font-size:12px;padding:1px 9px;border-radius:4px}
+.lo-faces .lo-face strong{font-size:16px}
+.lo-faces .lo-rank{color:var(--lo-wash);background:var(--lo-ink);font-size:12px;padding:1px 9px;border-radius:4px}
 .lo-workshop .lo-odds{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .lo-workshop .lo-odds span{
  font-size:12px;font-weight:800;text-align:center;padding:4px 6px;
@@ -66,8 +66,8 @@
  .lo-workshop .lo-grid{max-height:170px}
  .lo-workshop .lo-banner{flex-direction:row;gap:14px;min-height:64px}
  .lo-workshop .lo-banner .lf-icon{width:52px;height:52px}
- .lo-workshop .lo-face{min-height:74px}
- .lo-workshop .lo-face strong{font-size:14px}
+ .lo-faces .lo-face{min-height:74px}
+ .lo-faces .lo-face strong{font-size:14px}
  .lo-workshop .lo-odds span{font-size:11px;padding:3px}
  .ll-shop .ll-shop-head:has(.lo-toggle) strong{flex-basis:100%}
  .ll-shop .ll-shop-head:has(.lo-toggle) button:is(.lf-toggle,.ll-button){margin:0;flex:1}
@@ -88,9 +88,59 @@
 .lo-workshop .lo-outcome small,.lo-workshop .lo-probability-note{font-size:10px}
 .ll-shop .ll-shop-head button:is(.lf-toggle,.lo-toggle)[aria-pressed=true]{background:linear-gradient(#427052,#214331);color:#fff2c4;border-color:#795326}
 
-.lo-workshop .lo-banner[data-reveal=true]{animation:lo-reveal .48s ease-out}
+
 .lo-history{display:grid;gap:3px;max-height:92px;overflow:auto}.lo-history:empty{display:none}
 .lo-history-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) auto;gap:6px;align-items:center;padding:4px 6px;background:var(--lo-wash);color:var(--lo-ink);border-left:3px solid var(--lo-ink);border-radius:3px;font-size:10px}
 .lo-history-row strong,.lo-history-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@keyframes lo-reveal{0%{opacity:.25;transform:scale(.88);filter:brightness(2)}65%{transform:scale(1.04)}100%{opacity:1;transform:scale(1);filter:none}}
-@media(prefers-reduced-motion:reduce){.lo-workshop .lo-banner[data-reveal=true]{animation:none}}
+.lo-workshop .lf-desk{gap:7px}
+.lo-workshop .lo-banner{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 48%,#486556 0%,#173739 55%,#102424 100%)
+}
+.lo-banner .lo-glints{position:absolute;inset:0;pointer-events:none}
+.lo-glints i{
+ position:absolute;left:50%;top:42%;width:10px;height:12px;
+ background:var(--lo-bright);opacity:0;
+ clip-path:polygon(40% 40%,50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%);
+ animation:lo-stardust .78s ease-out both
+}
+.lo-workshop .lo-faces,.lfw .lo-faces{
+ display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:0;
+ align-items:stretch;min-height:108px
+}
+.lo-faces .lo-face{position:relative;overflow:hidden;overflow-wrap:anywhere;word-break:keep-all;min-width:0}
+.lo-faces .lo-face small{color:inherit;font-weight:700}
+.lo-faces .lo-face strong{line-height:1.32;text-wrap:balance}
+.lo-faces .lo-face:last-child[data-rank="0"]{border-style:dashed;color:#785637;background:#f5e6c3}
+.lo-faces .lo-discovered{
+ color:var(--lo-wash);background:linear-gradient(130deg,var(--lo-ink),#102930);
+ border-color:#c99a44;box-shadow:inset 0 0 0 2px #ffe29355
+}
+.lo-discovered .lo-rank{background:var(--lo-bright);color:var(--lo-ink)}
+.lo-workshop .lo-log[hidden]{display:none}
+.lo-log .lo-history{margin-top:5px}
+@media(prefers-reduced-motion:no-preference){
+ .lo-banner[data-phase=draw] .lf-icon{animation:lo-charge .65s ease-out}
+ .lo-banner[data-phase=apply] .lf-icon{animation:lo-seal .42s ease-out}
+ .lo-discovered{animation:lo-arrive .65s ease-out}
+ .lo-discovered:after,.lo-confirmed:after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(112deg,transparent 34%,#fff9cba6 49%,transparent 65%);
+  transform:translateX(-110%);animation:lf-sweep .62s .1s ease-out
+ }
+ .lo-confirmed{animation:lo-arrive .42s ease-out}
+}
+@keyframes lo-stardust{
+ 0%{transform:translate(calc(var(--x)*.9),var(--y)) scale(.15)}
+ 18%{opacity:.9}
+ 38%{transform:translate(0,0) scale(.6);opacity:1}
+ 62%{opacity:1;transform:translate(var(--x),var(--y)) scale(1.1)}
+ 100%{opacity:0;transform:translate(var(--x),calc(var(--y) - 12px)) scale(.2)}
+}
+@keyframes lo-charge{
+ 28%{transform:scale(.91);filter:brightness(1.8) drop-shadow(0 0 10px var(--lo-bright))}
+ 53%{transform:scale(1.08);filter:brightness(1.45) drop-shadow(0 0 13px var(--lo-bright))}
+}
+@keyframes lo-arrive{40%{filter:brightness(1.35);box-shadow:0 0 13px var(--lo-bright),inset 0 0 14px var(--lo-bright)}}
+@keyframes lo-seal{45%{transform:translateY(3px);filter:brightness(1.6) drop-shadow(0 0 9px #ffe492)}}
+@media(max-width:440px){.lo-faces .lo-face strong{font-size:13px}.lo-faces .lo-face{padding:4px}}

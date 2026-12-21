@@ -55,6 +55,29 @@ window.LeafGearFeedback=(()=>{
    });
   }
  }
+ // Only play after a committed draw or choice. Use the existing effects mixer.
+ function option(phase,rank){
+  try{
+   const bus=typeof leafSound!=='undefined'?leafSound.storyBus?.():null;
+   const a=bus?.ac||context();if(!a)return;
+   if(a.state==='suspended')a.resume?.().catch(()=>{});
+   const notes=phase==='keep'?[587,440]:phase==='apply'?[659,988,1319]:
+    rank===3?[523,659,784,1047,1319,1568]:rank===2?[494,740,988,1480]:[440,659,880];
+   const step=phase==='apply'?.045:.065;
+   notes.forEach((hz,i)=>{
+    const t=a.currentTime+i*step,tail=phase==='keep'?.15:i===notes.length-1?.46:.22;
+    const osc=a.createOscillator(),env=a.createGain();
+    osc.type=phase==='keep'?'triangle':'sine';
+    osc.frequency.setValueAtTime(phase==='draw'?hz*.88:hz,t);
+    osc.frequency.exponentialRampToValueAtTime(hz,t+.04);
+    env.gain.setValueAtTime(.0001,t);
+    env.gain.exponentialRampToValueAtTime(i===notes.length-1?.055:.035,t+.009);
+    env.gain.exponentialRampToValueAtTime(.0001,t+tail);
+    osc.connect(env).connect(bus?.out||a.destination);
+    osc.start(t);osc.stop(t+tail+.01);
+   });
+  }catch{}
+ }
  const active=new WeakMap();
  function forge(node,result){
   if(!result||!node)return;
@@ -252,5 +275,5 @@ window.LeafGearFeedback=(()=>{
    try{present(changes(before,snapshot(a,slot)),title,a,slot)}catch{dismiss?.()}
   };
  }
- return Object.freeze({play,trade,forge,watch,snapshot,changes});
+ return Object.freeze({play,trade,forge,option,watch,snapshot,changes});
 })();

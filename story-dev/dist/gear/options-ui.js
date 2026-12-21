@@ -15,14 +15,44 @@ window.LeafOptionScreen=(()=>{
   const node=el('i',hunt?'lf-icon lf-hunt':'lf-icon');
   node.setAttribute('aria-hidden','true');
   node.style.backgroundPosition=(hunt?(i%4)*100/3:(i%7)*100/6)+'% '+(hunt?Math.floor(i/4)*100:Math.floor(i/7)*50)+'%';
+  if(!hunt){
+   node.style.webkitMaskPosition=node.style.backgroundPosition;
+   node.style.maskPosition=node.style.backgroundPosition;
+  }
   return node;
  }
  function face(title,option){
   const line=el('div','lo-face');
   line.dataset.rank=String(option?.rank??0);
-  line.append(el('small','',title),el('strong','',option?.text??'결과 대기'));
+  line.append(el('small','',title),el('strong','',option?.text??'재설정 대기'));
   if(option?.rank)line.append(el('span','lo-rank',option.label));
   return line;
+ }
+ function compare(faces,before,after,phase){
+  faces.setAttribute('aria-live','polite');
+  const arrow=el('span','lf-arrow','→');
+  arrow.setAttribute('aria-hidden','true');
+  const left=face('기존 옵션',before),right=face('재설정 후',after);
+  if(phase==='apply'||phase==='keep'){
+   left.firstChild.textContent=phase==='apply'?'적용된 옵션':'유지한 옵션';
+   left.classList.add('lo-confirmed');
+  }
+  if(after)right.classList.add('lo-discovered');
+  faces.replaceChildren(left,arrow,right);
+ }
+ function comparison(before,after,phase){
+  const faces=el('div','lo-faces');compare(faces,before,after,phase);return faces;
+ }
+ function glints(banner,phase){
+  const layer=el('span','lo-glints');layer.setAttribute('aria-hidden','true');
+  const count=phase==='draw'?12:6;
+  for(let i=0;i<count;i++){
+   const dot=el('i',''),side=i%2?1:-1;
+   dot.style.setProperty('--x',side*(30+(i*31)%78)+'px');
+   dot.style.setProperty('--y',((i*23)%73-38)+'px');
+   dot.style.animationDelay=(i%4)*36+'ms';layer.append(dot);
+  }
+  banner.append(layer);
  }
  function mount(root,{start,current,lab=false,settled=null,counterName=''}){
   const live=!lab&&typeof settled==='function';
@@ -63,7 +93,9 @@ window.LeafOptionScreen=(()=>{
   probability.append(summary,table,el('small','lo-probability-note','치명타는 확률 / 추가 피해 순서입니다. 매 추첨은 독립적이며 보장 횟수는 없어요.'));
   const actions=el('div','lo-actions'),message=el('p','lf-result'),history=el('div','lo-history');
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
-  desk.append(top,banner,faces,odds,rule,probability,actions,message,history);
+  const log=el('details','lo-probability lo-log');
+  log.hidden=true;log.append(el('summary','lo-probability-title','최근 재설정 기록'),history);
+  desk.append(top,banner,faces,odds,rule,probability,actions,message,log);
   const note=el('p','lf-note',live?(counterName?counterName+' · ':'')+'뽑을 때 비용이 차감돼요. 창을 닫으면 기존 옵션을 유지해요.':
    lab?'시험 장비 21종과 연습 코인 200개를 사용해요. 실제 캐릭터에는 반영되지 않아요.':
    '옵션 연습 · 보유 장비의 복사본과 연습 코인 200개를 사용해요. 실제 장비와 코인은 그대로예요.');
@@ -78,7 +110,9 @@ window.LeafOptionScreen=(()=>{
    const ok=working.resolve(offer,accept);
    if(ok&&accept&&live)settled({phase:'replace',...offer});
    busy=false;
-   render(ok?(accept?'새 옵션을 적용했어요.':'기존 옵션을 유지했어요.'):'장비가 바뀌어 옵션을 교체하지 않았어요.');
+   const phase=ok?(accept?'apply':'keep'):'';
+   if(ok)window.LeafGearFeedback?.option?.(phase,accept?offer.after.rank:offer.before.rank);
+   render(ok?(accept?'새 옵션을 적용했어요.':'기존 옵션을 유지했어요.'):'장비가 바뀌어 옵션을 교체하지 않았어요.',phase);
   }
   function draw(q,event){
    if(!active()||busy||result||!q||ticket!==q||q.reason||event?.detail>1)return;
@@ -91,14 +125,15 @@ window.LeafOptionScreen=(()=>{
     const row=el('div','lo-history-row');
     row.dataset.rank=String(result.after.rank);
     row.append(el('strong','',items[q.index].name),el('span','',result.after.label+' · '+result.after.text),el('small','','−'+result.cost+' 코인'));
-    history.prepend(row);while(history.children.length>5)history.children.at(-1)?.remove();
-    window.LeafGearFeedback?.play(result.after.rank===3?'heroic':result.after.rank===2?'rare':'draw');
+    history.prepend(row);while(history.children.length>5)history.lastElementChild.remove();
+    log.hidden=false;
+    window.LeafGearFeedback?.option?.('draw',result.after.rank);
    }
    if(result&&live)settled({phase:'draw',...result});
    busy=false;
-   render(result?'새 옵션을 적용하거나 기존 옵션을 유지하세요.':'장비와 잔액을 다시 확인해 주세요.');
+   render(result?'새 옵션을 적용하거나 기존 옵션을 유지하세요.':'장비와 잔액을 다시 확인해 주세요.',result?'draw':'');
   }
-  function render(status){
+  function render(status,phase=''){
    if(!active())return;
    const rows=working.list();
    const selected=rows.find(r=>r.uid===uid)??rows.find(r=>!r.reason&&r.worn)??rows.find(r=>!r.reason)??rows[0];
@@ -135,9 +170,10 @@ window.LeafOptionScreen=(()=>{
    const {index,level,tier,option}=selected;
    name.textContent=items[index].name+(level?' +'+level:'');
    tag.textContent=grades[tier]+' · '+items[index].label+(selected.worn?' · 착용 중':'');
-   banner.dataset.rank=String(result?.after.rank??option.rank);banner.dataset.reveal=String(!!result);
+   banner.dataset.rank=String(result?.after.rank??option.rank);banner.dataset.phase=phase;
    banner.append(icon(index),el('span','',result?'새 옵션을 발견했어요':option.protected?'자동 판매 보호 중':'장비 추가 옵션'));
-   faces.append(face('현재 옵션',option),face('새 옵션',result?.after));
+   if(phase&&phase!=='keep'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)glints(banner,phase);
+   compare(faces,result?.before??option,result?.after,phase);
    if(result){
     const offer=result;
     actions.append(button('lf-reset lo-keep','기존 유지',e=>finish(offer,false,e)),
@@ -155,5 +191,5 @@ window.LeafOptionScreen=(()=>{
   return {close(){closed=true;working.close();ticket=result=null}};
  }
  function lab(root){return mount(root,{start:()=>O.sample(),current:()=>true,lab:true})}
- return Object.freeze({mount,lab});
+ return Object.freeze({mount,lab,comparison});
 })();
