@@ -36,7 +36,7 @@ const BurningSunleaf=(()=>{
  // Trigger from the actual roof position in the viewport, not time since loading.
  // The east roof is already framed. The other two enter from the left.
  const drops=[
-  {kind:1,x:2750,y:287,size:108,angle:.42,drift:-62,frame:.40,delay:.10},
+  {kind:1,x:2750,y:287,size:108,angle:.42,drift:-62,frame:.40,delay:.32},
   {kind:0,x:1740,y:297,size:129,angle:.48,drift:-68,frame:.39,delay:.04},
   {kind:1,x:1109,y:289,size:121,angle:.52,drift:96,frame:.16,delay:.26}
  ];
@@ -121,22 +121,21 @@ const BurningSunleaf=(()=>{
  // around a surviving peg, drops under gravity, then bounces on the verge.
  function collapse(g,d,view,end,step,loud,still,quiet){
   const {kind,x,y,size,angle,drift,delay}=d;
-  if(d.time==null){
-   if(still||quiet)d.time=3;
-   else if(loud&&x-view>=(end-view)*d.frame&&end-x>=size)d.time=-delay;
-  }
+  // A static flame frame must not fast-forward the one-off story event.
+  // Only the silent aftermath starts with the roof on the ground.
+  const framed=x-view>=(end-view)*d.frame&&end-x>=size;
+  const visible=min(x,x+drift)-size/2>=view&&max(x,x+drift)+size/2+12<=end;
   const last=d.time??-delay,release=.31,hit=release+.54;
-  if(d.time!=null){
-   if(still||quiet)d.time=3;
-   else if(last>=hit||loud&&min(x,x+drift)-size/2>=view&&max(x,x+drift)+size/2+12<=end)
-    d.time=min(3,last+step);
-  }
+  if(quiet)d.time=3;
+  else if(d.time==null){
+   if(loud&&framed&&visible)d.time=-delay;
+  }else if(last>=hit||loud&&visible)d.time=min(3,last+step);
   if(max(x,x+drift)+165<view||min(x,x+drift)-165>end)return;
   const elapsed=d.time??-delay;
   const swing=clip(elapsed/release)**2,tilt=angle+swing*.46;
   const px=x+size*.5*(cos(tilt)-cos(angle)),py=y+size*.5*(sin(tilt)-sin(angle));
   const u=clip((elapsed-release)/(hit-release)),rest=elapsed-hit;
-  const bounce=clip(rest/.24),bank=544-size*.18;
+  const bounce=still?0:clip(rest/.24),bank=544-size*.18;
   const cx=px+(x+drift-px)*u+12*bounce;
   const cy=py+(bank-py)*u*u-42*bounce*(1-bounce);
   const a=tilt-u*1.11+.17*sin(bounce*PI);
@@ -146,7 +145,7 @@ const BurningSunleaf=(()=>{
    g.fillStyle='#200f1caa';g.beginPath();g.ellipse(cx,544,62,6,0,0,PI*2);g.fill();
   }
   fragment(g,kind,cx,cy,size,a);
-  if(rest<0)return;
+  if(rest<0||still)return;
   for(let j=0;j<9;j++){
    const f=clip(rest/(.29+(j%4)*.064));
    const dx=sin(j*7+1)*(26+58*f);
@@ -172,7 +171,7 @@ const BurningSunleaf=(()=>{
   const state=StoryRaid.phase(),still=!!reduce.matches;
   const loud=state==='fire',quiet=state==='silence';
   if(!loud||still)stopImpact();
-  const dt=previous==null?0:min(.09,max(0,now-previous));
+  const dt=previous==null||document.hidden||window.leafLoading?0:min(.09,max(0,now-previous));
   previous=now;
   if(!still)seconds+=dt*(quiet?.25:loud?1:.64);
   const t=still?0:seconds,end=view+width;
