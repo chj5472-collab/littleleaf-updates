@@ -2,6 +2,7 @@
 // The main player still owns track selection, decoding, volume and resume.
 window.BranAudio=(()=>{
  const room='branArmoury',isRoom=id=>id===room||id==='mageStudy'||id==='rianLookout'||id==='danTemple';
+ const ascent=new Set(['mistVale','campfire','mapleDusk','whisperWood','darkSanctum','crystalHeart']);
  let current,tail,fadeIn=false,voice,clip,loading,generation=0,inside=false,dialog=false;
  function drop(item){
   if(!item)return;
@@ -37,7 +38,7 @@ window.BranAudio=(()=>{
  function change(ac,from,to){
   mute();inside=isRoom(to);dialog=false;
   if(to===room)prepare(ac);
-  fadeIn=inside||isRoom(from)&&['skyTrial','warrior','archer','fighter','training'].includes(to);
+  fadeIn=ascent.has(to)||(ascent.has(from)&&to==='starCrystal')||inside||isRoom(from)&&['skyTrial','warrior','archer','fighter','training'].includes(to);
   if(!fadeIn||!current)return;
   const old=tail=current;current=null;
   const t=ac.currentTime,g=old.bus.gain;
