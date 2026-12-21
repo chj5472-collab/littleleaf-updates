@@ -10,6 +10,7 @@ window.LeafChapter=(()=>{
  '햇살 버섯숲에서 버섯방울 30마리를 처치하고 바람결 마을로 돌아가자.',
  '별빛 수정숲에서 수정방울 35마리를 처치하고 바람결 마을로 돌아가자.',
  '물안개 계곡에서 이슬꼬리 수달 40마리를 처치하고 오른쪽 모닥불 야영지에서 레온을 만나자.',
+ '야영지의 타라에게 다른 마을의 소식을 듣고 레온과 상의한 뒤, 바람결 마을 귀환 주문서를 사용하자.',
  ];
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
@@ -29,7 +30,7 @@ window.LeafChapter=(()=>{
  const who=id=>id==='player'?'모험가':Windhaven.npc(id)?.npcName||'레온';
  const index=id=>id==='mentor'?Story.ids.ridge:Windhaven.indexOf(id||'crystal');
  function reward(i){
-  if(i===3)return {coins:0,xp:0,items:[]};
+  if(i===3||i===7)return {coins:0,xp:0,items:[]};
   if(i===2||i>=4&&rows[i])return {coins:0,xp:Math.round(xpToNextLevel(p.level)*0.3),items:[]};
   return rows[i]?{coins:10,xp:i===0?45-2*(state()?.introKills||0):20,items:[]}:null;
  }
@@ -70,7 +71,7 @@ window.LeafChapter=(()=>{
    p.story.journal.windhaven={...s,route:1};
    sync();
   }
-  if(map==='camp'&&(s.index===6&&current()?.status==='ready'||s.index===7))s.atCamp=true;
+  if(map==='camp'&&(s.index===6&&current()?.status==='ready'||s.index===7&&current()?.status!=='ready'))s.atCamp=true;
  }
  function changed(action,q){
   if(!p.story.chapter)return;
@@ -85,7 +86,7 @@ window.LeafChapter=(()=>{
     const r=book[q.id]=reward(n-1);
     p.coins=(p.coins||0)+r.coins;
     if(r.xp)gainXP(r.xp);
-    if(n!==1&&n!==4)StoryRewards.show(q,r);
+    if(n!==1&&n!==4&&n!==8)StoryRewards.show(q,r);
    }
   }
   if(n<=3&&action!=='record'&&!(n===3&&action==='report'))Story.refreshChapter();
@@ -108,6 +109,7 @@ window.LeafChapter=(()=>{
  function route(){
   if(completed()&&!on()&&!state().route)return Windhaven.linksFrom(place()).find(e=>!e.ascent&&open(e));
   if(!on())return;
+  if(awaitingScroll())return;
   const target=targetMap(),goal=target==='mentor'?'ridge':target,from=place();
   if(goal===from||!Story.here())return;
   const queue=[[from,null]],seen=new Set([from]);
@@ -154,7 +156,11 @@ window.LeafChapter=(()=>{
  }
  const marker=()=>completed()?(state().atCamp?(place()==='camp'?1160:null):(place()==='windhaven'?3050:null)):
   on()&&number()>=2&&place()==='wind'&&!p.story.actorCue?p.story.actorX??480:null;
+ const awaitingScroll=()=>number()===8&&current()?.status==='active'&&next(current())?.kind==='scroll';
  function focus(){
+  if(awaitingScroll())return [];
+  if(number()===8&&place()==='camp'&&current()?.targetNpcId==='camp')return [MAPS[p.map].campMerchant.counterX,GROUND,'talk','타라와 대화'];
+  if(number()===8&&place()==='camp'&&current()?.targetNpcId==='leon')return [marker(),GROUND,'talk','레온과 대화'];
   const edge=route();
   if(edge)return [edge.x,edge.y,'dropThrough',MAPS[index(edge.to)].name+' 입장',true];
   if(current()?.status==='active'){
@@ -166,6 +172,8 @@ window.LeafChapter=(()=>{
  function instruction(){
   if(completed()&&!on())return state().route?'':place()==='wind'?'오른쪽 포탈로 바람결 마을 이동':'';
   if(!on())return '';
+  if(awaitingScroll())return place()==='windhaven'?'마을 밖에서 바람결 마을 귀환 주문서 사용':'인벤토리 소비 탭에서 바람결 마을 귀환 주문서 사용';
+  if(number()===8)return focus()[3]||current().title;
   if(number()>=5&&current().status==='active'&&place()===targetMap()){
    const o=next(current());return o.label+' · '+o.count+' / '+o.total;
   }
@@ -234,8 +242,46 @@ window.LeafChapter=(()=>{
       '@그분은 지금 어디 계세요?','계곡 너머 야영지에서 다친 사람들을 돌보고 있다더군. 네 얘길 전했더니 직접 만나고 싶다더구나.'],
    7:['무사히 왔구나. 수련은 여기까지다. 이리 와서 불 좀 쬐렴.',
       '@…레온, 그분도 저처럼 마을을 잃으신 거죠? 뭘 먼저 여쭤봐야 할지 모르겠어요.',
-      '처음부터 그날 일을 물을 필요는 없단다. 네 이름부터 말해 주렴. 나도 곁에 있으마.']
+      '처음부터 그날 일을 물을 필요는 없단다. 네 이름부터 말해 주렴. 나도 곁에 있으마. 저기 모닥불 옆에 있는 타라란다.']
   })[n];
+ }
+ function campCard(q){
+  if(q.targetNpcId==='camp')return {npc:'타라',npcId:'camp',fieldLines:[
+   '@저는… 햇살잎 마을에서 왔어요. 그날 검은 잎을 보셨다고 들었어요.',
+   '응. 불이 꺼진 뒤에도 그 잎만은 타지 않고 남아 있었어. 네 손에 들린 것처럼.',
+   '다친 사람들을 데리러 내가 직접 여러 마을을 돌아봤어. 바다 건너에서도, 북쪽 산자락에서도 같은 일이 벌어졌더라.',
+   '@그럼… 저처럼 살아남은 사람도 있나요?',
+   '많아. 여기서 어제까지 내 옆에 앉아 있던 아이도 그중 하나야. 다음엔 꼭 누군가를 지키겠다며 새벽에 길을 떠났지.',
+   '너처럼 더 강해지려는 사람도 있고, 다 포기하고 하루하루 버티는 사람도 있어. 아직은 집이 있던 자리를 떠나지 못하는 사람도 있고.',
+   '@그 아이는 어디로 갔어요? 저도 그 사람들을 만나고 싶어요.',
+   '돌바람 마을, 물거울 마을, 솔바람 초소, 온돌재 마을. 강해지려는 사람들이 그 네 곳에 모인대.',
+   '그 아이가 어느 길을 골랐는지는 나도 몰라. 내가 아는 건 거기까지야.']};
+  const full=LeafConsumables.snapshot().counts.return_windhaven>=99;
+  return {npc:'레온',npcId:'leon',fieldLines:q.status==='ready'?['잘 왔구나. 샘 옆에서 기다리고 있었단다.']:
+   awaitingScroll()?['인벤토리의 소비 탭에서 바람결 마을 귀환 주문서를 써 보렴. 샘 옆에서 만나자.']:
+   full?['바람결 마을 귀환 주문서를 더 넣을 자리가 없구나. 한 장 비우고 다시 오렴.']:[
+   '@타라가 알려 준 네 곳 중 한 곳에 가 보고 싶어요. 거기라면 저처럼 살아남은 사람들을 만날 수 있대요.',
+   '흠… 그 마을들 중 한 곳을 찾아가 보면 좋겠구나. 어느 곳을 택하든 일단 이 계곡 너머로 더 나아가야겠군.',
+   '앞으로 만날 몬스터들은 지금보다 훨씬 강할 거다. 너도 마을에서 장비를 손보고 물약을 넉넉히 챙기는 게 좋겠어.',
+   '자, 바람결 마을 귀환 주문서 한 장을 주마. 인벤토리의 소비 탭에서 이 주문서를 쓰면 바람결 마을의 생명의 샘으로 돌아갈 수 있단다.',
+   '@그럼 가까운 마을 귀환 주문서는 어디로 가는 거예요?',
+   '그건 네가 가 본 마을 중 지금 돌아갈 수 있는 가장 가까운 곳으로 보내 주지. 떠나기 전에 목적지를 확인하렴.',
+   '이번엔 내가 준 바람결 마을 귀환 주문서를 써 보렴. 난 먼저 가서 샘 옆에서 기다리마.']};
+ }
+ function campTalk(id){
+  const q=current(),slot=activeCharacterSlot,a=p.story,map=p.map;
+  const tara=place()==='camp'&&Story.shopAt()?.target==='camp';
+  if(tara){
+   if(q.targetNpcId!=='camp'||id&&id!=='camp')return false;
+  }else if(id&&id!=='leon'||marker()==null||Math.abs(p.x-marker())>134||Math.abs(p.y-GROUND)>20)return false;
+  const card=!tara&&q.targetNpcId==='camp'?{npc:'레온',npcId:'leon',fieldLines:['저기 타라가 있구나. 네 이야기를 들려주렴.']}:campCard(q);
+  StoryDialogue.open({...q,...card,alwaysShow:true,total:0},'field',()=>{
+   if(slot!==activeCharacterSlot||a!==p.story||p.map!==map||current()?.id!==q.id||current().phase!==q.phase||current().status!==q.status)return;
+   if(tara&&q.status==='available'&&!api.accept(slot,q.id,'camp'))return;
+   if(q.status==='ready')api.report(slot,q.id,'leon');
+   else if(q.targetNpcId===card.npcId)record('talk',card.npcId);
+  });
+  return true;
  }
  function trainingTalk(id,arrival=false){
   if(id&&id!=='leon'||!arrival&&(marker()==null||Math.abs(p.x-marker())>134||Math.abs(p.y-GROUND)>20))return false;
@@ -266,6 +312,7 @@ window.LeafChapter=(()=>{
   const q=current(),n=number();
   if(!on()||!q)return false;
   const card=n===1?{...q,npc:'모험가',npcId:'player',dialogueKey:'rage',fieldLines:[lines[0]]}:
+   n===8?{...q,...campCard(q)}:
    n===2?{...q,npc:'레온',npcId:'leon',dialogueKey:'rescue',fieldLines:[lines[1]]}:
    {...q,npc:'레온',npcId:'leon',fieldLines:n>=4?trainingLines(q):patrolLines(q)};
   StoryDialogue.open(card,'replay',()=>{});
@@ -274,6 +321,7 @@ window.LeafChapter=(()=>{
  function talk(id){
   if(!on()||StoryTrial.active()||p.story.actorCue||p.story.crystalX!=null)return false;
   const q=current(),n=number(),a=p.story,slot=activeCharacterSlot,map=p.map;
+  if(n===8)return campTalk(id);
   if(n>=4)return trainingTalk(id);
   if(n===1)return false;
   if(place()!=='wind'||id&&id!=='leon'||Math.abs(p.x-marker())>134||Math.abs(p.y-GROUND)>20)return false;
@@ -321,6 +369,6 @@ window.LeafChapter=(()=>{
     reward:p.story.history[r.id]||reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
  }
- return {total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStart,debugFinishPatrol,tick,log,reward,
+ return {awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStart,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

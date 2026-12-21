@@ -69,6 +69,12 @@ window.LeafConsumables=(()=>{
  }
  function done(message){save();hud();window.LeafWindows?.refresh();return {ok:true,code:'ok',message}}
  const manaLesson=(id,step)=>id==='mp_potion'&&p.story.id==='miaMana'&&p.story.status==='active'&&p.story.count===step;
+ function giveWindhavenScroll(){
+  const d=data(),id='return_windhaven',n=count(d,id);
+  if(n>=catalog[id].maxStack)return false;
+  set(d,id,n+1);return true;
+ }
+ const reserved=id=>id==='return_windhaven'&&window.LeafChapter?.awaitingScroll?.();
  function trade(buy,id,n,slot){
   id=canonical(id);
   const invalid=check(id,slot);if(invalid)return invalid;
@@ -78,6 +84,7 @@ window.LeafConsumables=(()=>{
   const d=data(true),old=count(d,id),next=old+(buy?n:-n);
 
   if(next<0||buy&&next>item.maxStack)return fail('stack','보유 수량과 최대 수량을 확인해 주세요.');
+  if(!buy&&!next&&reserved(id))return fail('lesson','레온과 만나려면 주문서 한 장이 필요해요.');
   if(!buy&&!next&&(manaLesson(id,1)||id===mixed&&p.story.id==='heal'&&p.story.status==='active'&&!p.story.count))
    return fail('lesson','수업에 쓸 물약 한 개를 남겨 주세요.');
   const coins=p.coins+(buy?-item.buy:item.sell)*n;
@@ -107,6 +114,7 @@ window.LeafConsumables=(()=>{
    const item=catalog[e.itemId],n=count(d,e.itemId);
    if(e.count!==n||e.quoted!==item.sell||!valid(e.quantity)||!e.quantity||e.quantity>n)
     return fail('quantity','보유 수량과 가격을 다시 확인해 주세요.');
+   if(e.quantity===n&&reserved(e.itemId))return fail('lesson','레온과 만나려면 주문서 한 장이 필요해요.');
    if(e.quantity===n&&(manaLesson(e.itemId,1)||e.itemId===mixed&&p.story.id==='heal'&&p.story.status==='active'&&!p.story.count))
     return fail('lesson','수업에 쓸 물약 한 개를 남겨 주세요.');
    seen.add(e.itemId);total+=e.quantity*item.sell;
@@ -189,6 +197,7 @@ window.LeafConsumables=(()=>{
     return fail('move','귀환하지 못했어요.');
    }
    window.LeafSprings?.land('return');
+   if(reserved(id))window.LeafChapter.record('scroll',id);
    return done(MAPS[to].name+' 귀환');
   }
   const rate=1+(window.LeafFirstJob?.stat(p,'healing')||0)/100;
@@ -201,6 +210,6 @@ window.LeafConsumables=(()=>{
   window.LeafLootFX?.drink?.();
   return done('');
  }
- return Object.freeze({catalog:()=>catalog,snapshot,previewReturn,use,arrive,sellBasket,
+ return Object.freeze({catalog:()=>catalog,giveWindhavenScroll,snapshot,previewReturn,use,arrive,sellBasket,
   buy:(id,n,slot)=>trade(true,id,n,slot),sell:(id,n,slot)=>trade(false,id,n,slot)});
 })();

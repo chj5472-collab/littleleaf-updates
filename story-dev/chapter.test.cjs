@@ -811,7 +811,30 @@ test('Leon stays in town until 30/35/40 and arrival at camp, including save relo
   }
   p.x=s.marker();s.talk();assert.match(finish(),[/습격/,/검은 잎/,/무사히/][i]);
  }
- assert.equal(L.current(),null);reload();assert.equal(s.marker(),1160);
+ assert.equal(L.current().targetNpcId,'camp');reload();assert.equal(s.marker(),1160);
  for(const to of ['mistVale','crystal','mushroom','windhaven']){travel(to);assert.equal(s.marker(),null)}
- assert.equal(L.current(),null);
+ for(const to of [...fields,'camp'])travel(to);
+ p.x=922;
+ const greet=cb=>vm.runInContext('Windhaven',c).greet(s.shopAt(),cb);
+ let shop=false;
+ assert(greet(()=>shop=true));const text=finish();
+ for(const name of ['돌바람 마을','물거울 마을','솔바람 초소','온돌재 마을'])assert(text.includes(name),text);
+ assert(!text.includes('전직'));assert(!shop);assert.equal(L.current().targetNpcId,'leon');
+ assert(greet(()=>shop=true));finish();assert(shop);
+ reload();p.x=s.marker();s.talk();assert.match(finish(),/가까운 마을 귀환 주문서/);
+ const supplies=c.LeafConsumables,id='return_windhaven',count=()=>supplies.snapshot().counts[id];
+ assert.equal(count(),1);reload();p.x=s.marker();s.talk();finish();assert.equal(count(),1);
+ assert(!L.route());assert(L.awaitingScroll());
+ p.x=922;assert.equal(supplies.sell(id,1,0).code,'lesson');
+ assert.equal(supplies.sellBasket([{kind:'supply',itemId:id,count:1,quoted:3,quantity:1}],0,'camp').code,'lesson');
+ for(const to of ['mistVale','crystal','mushroom','windhaven'])travel(to);
+ assert(L.awaitingScroll());assert.equal(s.marker(),null);assert.equal(count(),1);
+ travel('mushroom');
+ assert.equal(supplies.previewReturn(id,0).mapId,'windhaven');
+ const load=c.loadMap;c.loadMap=()=>{};
+ assert(!supplies.use(id,0).ok);assert.equal(count(),1);assert(L.awaitingScroll());c.loadMap=load;
+ assert(supplies.use(id,0).ok);assert.equal(count(),0);
+ assert.equal(p.map,s.ids.windhaven);assert.equal(p.x,2700);
+ assert.equal(L.current().status,'ready');reload();assert.equal(s.marker(),3050);
+ p.x=s.marker();s.talk();finish();assert.equal(L.current(),null);reload();assert.equal(s.marker(),3050);
 });

@@ -1089,6 +1089,10 @@ const Story=(()=>{
   if(window.LeafSprings?.interact())return;
   if(chapter()&&LeafChapter.talk())return true;
   if(chapter())return Windhaven.talk();
+  if(travel()&&locations()==='windhaven'&&get().history?.['windhaven:training-08']&&marker()!=null&&Math.abs(marker()-p.x)<=134&&Math.abs(p.y-GROUND)<=20){
+   StoryDialogue.open({id:'windhaven-reunion',npc:'레온',npcId:'leon',fieldLines:['천천히 준비하렴. 난 여기서 기다리마.']},'field',()=>{});
+   return true;
+  }
   if(travel()&&locations()==='camp'&&marker()!=null&&Math.abs(marker()-p.x)<=134&&Math.abs(p.y-GROUND)<=20){
    StoryDialogue.open({id:'camp-leon',npc:'레온',npcId:'leon',fieldLines:['이제 좀 쉬어 두렴. 오늘은 여기까지다.']},'field',()=>{});
    return true;
@@ -1227,6 +1231,7 @@ const Story=(()=>{
   if(x==null||x!==marker()||soloLabel())return null;
   if(chapter()){
    const quest=LeafChapter.current(),status=quest?.status;
+   if(quest?.targetNpcId==='camp')return null;
    if(status==='ready'&&quest.reportMapId&&quest.reportMapId!==locations())return null;
    return status==='available'?'offer':status==='ready'?'report':status==='active'?'active':null;
   }

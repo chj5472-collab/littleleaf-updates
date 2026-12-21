@@ -26,6 +26,8 @@ window.LeafWindhaven=(()=>{
  add(5,'숲길을 지키는 법',v,[goal(forest,'kill','mushroom_slime','버섯방울 처치',30)]);
  add(6,'또 하나의 습격',v,[goal(rock,'kill','crystal_slime','수정방울 처치',35)]);
  add(7,'계곡 너머의 약속',v,[goal('mistVale','kill','dewOtter','이슬꼬리 수달 처치',40)],l);
+ add(7,'불길 너머의 사람들',merchant,[talk(merchant,'타라'),talk(l,'레온'),
+  goal(town,'scroll','return_windhaven','바람결 마을 귀환 주문서 사용')],v);
  const balanced=()=>true,contract=q=>q;
  const copy=o=>JSON.parse(JSON.stringify(o));
  const owner=()=>typeof p!=='undefined'&&p?.story&&typeof activeCharacterSlot==='number'&&
@@ -103,6 +105,12 @@ window.LeafWindhaven=(()=>{
    const i=cur.objectives.findIndex(o=>o.phase===cur.phase&&o.count<o.total&&
     (!o.mapId||o.mapId===map)&&o.kind===e.kind&&o.key===e.key);
    if(i<0)return false;
+   if(e.kind==='talk'&&e.key==='camp'&&Story.shopAt()?.target!=='camp')return false;
+   if(e.kind==='talk'&&e.key==='leon'&&map===camp){
+    const x=window.LeafChapter.marker();
+    if(x==null||Math.abs(p.x-x)>134||Math.abs(p.y-GROUND)>20||!window.LeafConsumables.giveWindhavenScroll())return false;
+   }
+   if(e.kind==='scroll')s.atCamp=false;
    a.counts[i]++;
   }else if(action==='report'){
    if(s.index>=3){
