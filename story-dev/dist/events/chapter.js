@@ -10,7 +10,8 @@ window.LeafChapter=(()=>{
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length;
  const completed=()=>!p.job&&!!p.story?.chapter&&state()?.index===3;
- const travel=()=>on()||completed()&&['wind','windhaven'].includes(place());
+ const trail=id=>MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
+ const travel=()=>on()||completed()&&(['wind','windhaven'].includes(place())||trail(place()));
  const number=()=>(state()?.index||0)+1;
  const place=()=>MAPS[p.map]?.pathHall?'hall':MAPS[p.map]?.leonX?'ridge':MAPS[p.map]?.room?'mentor':MAPS[p.map]?.storyId;
  let last,cache;
@@ -32,7 +33,7 @@ window.LeafChapter=(()=>{
    if(state()?.index===3)delete state().debugReplay;
    const leaving=a.actorCue==='leonExit'&&!p.job&&a.place==='wind';
    Object.assign(a,{id:'patrol',status:'done',count:30});
-   if(!p.job&&a.place!=='windhaven')a.place='wind';
+   if(!p.job&&a.place!=='windhaven'&&!trail(a.place))a.place='wind';
    for(const key of ['returnToTown','afterTraining','actorX','actorPlayerX','actorPlace','actorCue','crystalX','huntTrip'])if(!leaving||!key.startsWith('actor'))delete a[key];
    return;
   }
@@ -86,10 +87,11 @@ window.LeafChapter=(()=>{
   if(on())return e.to==='wind'&&(e.from??place())==='ruins';
   if(!completed()||p.story.actorCue)return false;
   const from=e.from??place();
+  if(e.ascent)return true;
   return from==='wind'&&e.to==='windhaven'||from==='windhaven'&&e.to==='wind';
  }
  function route(){
-  if(completed())return Windhaven.linksFrom(place()).find(open);
+  if(completed())return Windhaven.linksFrom(place()).find(e=>!e.ascent&&open(e));
   if(!on())return;
   const target=targetMap(),goal=target==='mentor'?'ridge':target,from=place();
   if(goal===from||!Story.here())return;
@@ -108,7 +110,7 @@ window.LeafChapter=(()=>{
  }
  function cross(from,to){
   if(!travel()||p.story.raidEnd||StoryTrial.active()||!MAPS[p.map].fieldLinks?.some(e=>e.from===from&&e.to===to&&open(e)))return false;
-  const first=to==='windhaven'&&!p.story.consumables?.visited?.windhaven;
+  const first=from==='wind'&&to==='windhaven'&&!p.story.consumables?.visited?.windhaven;
   const dest=Windhaven.arrival(from,to,first);
   loadMap(index(to),dest.dir===-1);
   p.x=dest.x;p.y=dest.y;p.dir=dest.dir||1;
