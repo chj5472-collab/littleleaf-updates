@@ -118,7 +118,7 @@ window.LeafFirstWorkshop=(()=>{
   let pending=null,selected=null,done=false;
   function close(){
    if(done)return;
-   done=true;window.LeafBuyback?.clear?.(customer);v.close();dialog.close();dialog.remove();if(!window.LeafWindows){Story.paused=false;clearHeldInputs()}
+   done=true;dialog.querySelector('.lo-confirm')?.close();window.LeafBuyback?.clear?.(customer);v.close();dialog.close();dialog.remove();if(!window.LeafWindows){Story.paused=false;clearHeldInputs()}
   }
   let supplies=false,buyback=false;
   const back=button('재구매',()=>{buyback=!buyback;draw()});
@@ -236,10 +236,14 @@ window.LeafFirstWorkshop=(()=>{
    detail.append(api.icon(item),el('h3','',(rows.indexOf(r)+1)+'번 · '+d.title),el('p','',d.tag),el('p','',d.detail));
    if(item.chapter)detail.append(el('p','lfw-result',item.skill+' · '+item.description+' (옵션 재설정 시 유지)'));
    const actions=el('div','lfw-actions');
+   const identity=()=>({name:d.title,tag:d.tag,icon:api.icon(item)});
+   const valid=()=>!done&&dialog.open&&v.current()&&selected===r&&actions.isConnected;
    if(pending){
     const result=pending;
     detail.append(window.LeafOptionScreen.comparison(result.before,result.after,'draw'));
-    for(const accept of [false,true])actions.append(button(accept?'새 옵션 적용':'기존 유지',()=>{
+    for(const accept of [false,true])actions.append(button(accept?'새 옵션 적용':'기존 유지',async()=>{
+     if(accept&&result.before.protected&&!await window.LeafOptionScreen.ask(dialog,identity(),null,result))return;
+     if(!valid()||pending!==result)return;
      const ok=v.options.resolve(result,accept);pending=null;
      if(ok&&accept)api.changed(p);
      if(ok)window.LeafGearFeedback?.option?.(accept?'apply':'keep',accept?result.after.rank:result.before.rank);
@@ -259,11 +263,12 @@ window.LeafFirstWorkshop=(()=>{
     actions.append(button(upgrade,()=>confirm('강화 확정',()=>{
      const result=v.forge.attempt(quote);
      finishForge(result,'장비를 다시 확인하세요.');
-    }),!!quote.reason),button('옵션 재설정 · '+option.cost+' 코인',()=>confirm(option.cost+' 코인 사용',()=>{
+    }),!!quote.reason),button('옵션 재설정 · '+option.cost+' 코인',async()=>{
+     if(!await window.LeafOptionScreen.ask(dialog,identity(),option)||!valid()||pending)return;
      pending=v.options.draw(option);
      if(pending){api.changed(p);window.LeafGearFeedback?.option?.('draw',pending.after.rank)}
      draw();
-    }),!!option.reason),button('판매 · '+price+' 코인',()=>confirm('이 장비 판매 확정',()=>draw(v.sell(r)?'':'판매할 수 없습니다.')),api.equipped(p,r)));
+    },!!option.reason),button('판매 · '+price+' 코인',()=>confirm('이 장비 판매 확정',()=>draw(v.sell(r)?'':'판매할 수 없습니다.')),api.equipped(p,r)));
     if(quote.required){
      actions.append(button('강화석 '+quote.required+'개로 강화 · '+quote.chance+'%',()=>{
       const stone=v.forge.quote(r.uid,true);

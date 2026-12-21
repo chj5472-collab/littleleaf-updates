@@ -144,3 +144,24 @@
 @keyframes lo-arrive{40%{filter:brightness(1.35);box-shadow:0 0 13px var(--lo-bright),inset 0 0 14px var(--lo-bright)}}
 @keyframes lo-seal{45%{transform:translateY(3px);filter:brightness(1.6) drop-shadow(0 0 9px #ffe492)}}
 @media(max-width:440px){.lo-faces .lo-face strong{font-size:13px}.lo-faces .lo-face{padding:4px}}
+
+/* Use the enhancement dialog frame in both workshop types. */
+.lo-confirm,.lo-confirm *{box-sizing:border-box}
+.lo-confirm .lf-confirm-icon{height:52px}
+.lo-confirm .lf-confirm-icon .lf-icon{width:44px;height:44px;image-rendering:pixelated}
+.lo-confirm .lf-confirm-name{min-width:0}
+.lo-confirm .lf-confirm-name small{color:#705028}
+.lo-confirm .lo-faces{margin:13px 0;min-height:104px}
+.lo-confirm .lo-face strong{font-size:14px;line-height:1.4}
+.lo-confirm .lo-face small{font-size:12px;color:inherit}
+.lo-confirm .lf-confirm-warning{margin:0 0 12px;line-height:1.5}
+.lo-confirm .lf-confirm-terms{grid-template-columns:auto minmax(0,1fr)}
+.lo-confirm .lf-confirm-actions button:focus-visible{outline:2px solid #146449;outline-offset:2px}
+@media(max-width:380px){
+ .lo-confirm .lf-confirm-body{padding:12px}
+ .lo-confirm .lo-faces{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr)}
+ .lo-confirm .lo-face strong{font-size:13px}
+}
+.lo-confirm .lf-confirm-title,.lo-confirm .lf-confirm-item,.lo-confirm .lf-confirm-actions{gap:0}
+.lo-confirm .lf-confirm-title strong,.lo-confirm .lf-confirm-name,.lo-confirm .lf-confirm-actions .lf-yes{margin-left:10px}
+.lo-confirm .lf-confirm-terms{border-top:1px solid #bf955a;border-bottom:1px solid #bf955a}

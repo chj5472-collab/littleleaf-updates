@@ -37,7 +37,7 @@ window.LeafOptionScreen=(()=>{
    left.firstChild.textContent=phase==='apply'?'적용된 옵션':'유지한 옵션';
    left.classList.add('lo-confirmed');
   }
-  if(after)right.classList.add('lo-discovered');
+  if(after&&phase==='draw')right.classList.add('lo-discovered');
   faces.replaceChildren(left,arrow,right);
  }
  function comparison(before,after,phase){
@@ -53,6 +53,53 @@ window.LeafOptionScreen=(()=>{
    dot.style.animationDelay=(i%4)*36+'ms';layer.append(dot);
   }
   banner.append(layer);
+ }
+ // One modal per workshop. Cancelling a replacement leaves the paid roll pending.
+ function ask(owner,item,quote,offer){
+  if(!owner.isConnected||owner.querySelector('.lo-confirm'))return Promise.resolve(false);
+  const modal=el('dialog','lf-confirm lo-confirm');
+  const title=offer?offer.before.label+' 옵션 교체':'옵션 재설정';
+  modal.setAttribute('aria-label',title);
+  const heading=el('div','lf-confirm-title');
+  heading.append(window.LeafForgeArt.hammer(),el('strong','',title));
+  const card=el('div','lf-confirm-body'),row=el('div','lf-confirm-item');
+  const frame=el('div','lf-confirm-icon'),identity=el('div','lf-confirm-name');
+  frame.append(item.icon);
+  identity.append(el('strong','',item.name),el('small','',item.tag));
+  row.append(frame,identity);card.append(row);
+  if(offer){
+   card.append(comparison(offer.before,offer.after),
+    el('p','lf-confirm-warning','교체하면 기존 '+offer.before.label+' 옵션을 되돌릴 수 없어요. 추가 비용은 없어요.'));
+  }else{
+   const terms=el('div','lf-confirm-terms');
+   const coins=n=>n.toLocaleString('ko-KR');
+   terms.append(el('span','','현재 옵션'),el('strong','lf-confirm-up',(quote.option.rank?quote.option.label+' · ':'')+quote.option.text),
+    el('span','','재설정 비용'),el('strong','lf-balance',coins(quote.cost)+' 코인'),
+    el('span','','보유 코인'),el('strong','',coins(quote.coins)+' → '+coins(quote.coins-quote.cost)+' 코인'));
+   card.append(terms,el('p','lf-confirm-warning','새 옵션을 뽑을 때 비용이 차감돼요. 기존 옵션을 유지해도 코인은 돌아오지 않아요.'));
+  }
+  return new Promise(resolve=>{
+   let done=false;
+   function settle(yes){
+    if(done)return;
+    done=true;
+    const valid=yes&&modal.open&&modal.isConnected;
+    if(modal.open)modal.close();
+    modal.remove();resolve(valid);
+   }
+   const actions=el('div','lf-confirm-actions');
+   const cancel=button('lf-no','취소',()=>settle(false));
+   const confirm=button('lf-yes',offer?'새 옵션으로 교체':'새 옵션 뽑기',e=>{if(!(e.detail>1))settle(true)});
+   actions.append(cancel,confirm);card.append(actions);modal.append(heading,card);
+   modal.oncancel=e=>{e.preventDefault();settle(false)};
+   modal.onclose=()=>settle(false);
+   modal.onclick=e=>{if(e.target===modal)settle(false)};
+   modal.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.repeat&&['Enter','Space'].includes(e.code))e.preventDefault();
+   };
+   owner.append(modal);modal.showModal();cancel.focus({preventScroll:true});
+  });
  }
  function mount(root,{start,current,lab=false,settled=null,counterName=''}){
   const live=!lab&&typeof settled==='function';
@@ -100,12 +147,14 @@ window.LeafOptionScreen=(()=>{
    lab?'시험 장비 21종과 연습 코인 200개를 사용해요. 실제 캐릭터에는 반영되지 않아요.':
    '옵션 연습 · 보유 장비의 복사본과 연습 코인 200개를 사용해요. 실제 장비와 코인은 그대로예요.');
   box.append(rack,desk,note);root.replaceChildren(box);
-  function finish(offer,accept,event){
+  function identity(){
+   return {name:name.textContent,tag:tag.textContent,icon:banner.firstElementChild.cloneNode(true)};
+  }
+  async function finish(offer,accept,event){
    if(!active()||busy||!result||offer!==result||event?.detail>1)return;
    busy=true;
-   if(accept&&offer.before.protected&&!window.confirm(offer.before.label+' 옵션 '+offer.before.text+
-    '을 새 옵션 '+offer.after.text+'으로 교체할까요?')){busy=false;return}
-   if(!active()){busy=false;return}
+   if(accept&&offer.before.protected&&!await ask(box,identity(),null,offer)){busy=false;return}
+   if(!active()||result!==offer){busy=false;return}
    result=null;
    const ok=working.resolve(offer,accept);
    if(ok&&accept&&live)settled({phase:'replace',...offer});
@@ -114,12 +163,11 @@ window.LeafOptionScreen=(()=>{
    if(ok)window.LeafGearFeedback?.option?.(phase,accept?offer.after.rank:offer.before.rank);
    render(ok?(accept?'새 옵션을 적용했어요.':'기존 옵션을 유지했어요.'):'장비가 바뀌어 옵션을 교체하지 않았어요.',phase);
   }
-  function draw(q,event){
+  async function draw(q,event){
    if(!active()||busy||result||!q||ticket!==q||q.reason||event?.detail>1)return;
    busy=true;
-   if(live&&!window.confirm(items[q.index].name+' · 옵션 재설정\n비용 '+q.cost+' 코인 · 잔액 '+q.coins+
-    ' → '+(q.coins-q.cost)+'\n기존 옵션을 유지해도 비용이 소모돼요. 새 옵션을 뽑을까요?')){busy=false;return}
-   if(!active()){busy=false;return}
+   if(live&&!await ask(box,identity(),q)){busy=false;return}
+   if(!active()||ticket!==q||result){busy=false;return}
    result=working.draw(q);
    if(result){
     const row=el('div','lo-history-row');
@@ -188,8 +236,8 @@ window.LeafOptionScreen=(()=>{
    message.textContent=status||reason||'기존 옵션을 유지해도 뽑기 비용은 소모돼요.';
   }
   render();
-  return {close(){closed=true;working.close();ticket=result=null}};
+  return {close(){closed=true;box.querySelector('.lo-confirm')?.close();working.close();ticket=result=null}};
  }
  function lab(root){return mount(root,{start:()=>O.sample(),current:()=>true,lab:true})}
- return Object.freeze({mount,lab,comparison});
+ return Object.freeze({mount,lab,comparison,ask});
 })();
