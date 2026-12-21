@@ -8,6 +8,9 @@
 .lsu-stock button[aria-pressed=true],.lsu-switch button[aria-pressed=true]{outline:2px solid #efd08a;background:#34624c}
 .lsu-icon{width:40px;height:40px;object-fit:contain;image-rendering:auto}
 .lsu-stock .lsu-icon{grid-row:span 2}
+.lsu-stock:has(.lm-name){grid-template-columns:minmax(0,1fr)}
+.lsu-stock button:has(.lm-name){grid-template-columns:40px minmax(0,1fr) auto}
+.lsu-stock button:has(.lm-name) :is(.lsu-icon,b){grid-area:auto;white-space:nowrap}
 .lsu-cart{display:flex;flex-direction:column;gap:9px;padding:14px;border:1px solid #ac884e;background:#253b32;border-radius:6px;align-items:stretch}
 .lsu-cart>.lsu-icon{align-self:center;width:72px;height:72px}
 .lsu-cart>strong{text-align:center;font-size:18px}

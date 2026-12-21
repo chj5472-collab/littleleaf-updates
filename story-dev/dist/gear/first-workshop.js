@@ -129,7 +129,10 @@ window.LeafFirstWorkshop=(()=>{
    list.append(el('strong','','여행 보급품'),el('p','','구매할 수량을 선택하세요.'),el('p','lfw-result',message));
    for(const id of s.stock){
     const it=items[id],line=el('div','lfw-line');
-    line.append(el('strong','',it.name+' · '+s.counts[id]+'개 보유'));
+    const product=el('strong','lfw-product');
+    product.append(window.LeafSupplyUI.icon(it),window.LeafMarket.itemName(it.name),
+     el('b','',it.buy+' 코인'),el('small','',s.counts[id]+'개 보유'));
+    line.append(product);
     for(const n of [1,5])line.append(button(n+'개 · '+it.buy*n+' 코인',()=>{
      const total=it.buy*n,balance=p.coins;
      list.replaceChildren(el('strong','',it.name+' '+n+'개'),el('p','',total+' 코인에 구매할까요?'),

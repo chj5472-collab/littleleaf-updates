@@ -120,11 +120,14 @@
 }
 .ll-shop .lm-stock button.lm-buy.ll-objective{outline:2px solid #24754f;outline-offset:-2px;background:#ffeb99}
 .ll-shop .lm-stock button.lm-buy{
- grid-template-columns:auto 1fr;justify-items:start;min-height:62px;padding:5px 18px 5px 10px;
+ grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;justify-items:start;min-height:62px;padding:5px 18px 5px 10px;
  background:linear-gradient(105deg,#fffdf1,#fff1ce);
  box-shadow:inset 0 0 0 2px #fff9e9,0 1px 2px #66371038
 }
 .ll-shop .lm-stock .lm-buy .ll-icon{width:48px;height:48px;border-radius:5px;box-shadow:0 0 0 1px #c8a26b}
+.lm-name{display:block;justify-self:stretch;min-width:0;overflow:hidden;white-space:nowrap;text-align:left;pointer-events:none}
+.lm-name-text{display:block;width:max-content}
+.lm-buy .lm-name{font-size:16px;color:#482d16}
 .lm-price{justify-self:end;color:#000;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lm-price[data-short=true]{color:#bb1010}
 .ll-shop .lm-market button.ll-cell:is(:hover,:focus-visible){outline:2px solid #307349;outline-offset:-2px}
@@ -160,7 +163,8 @@
  .lm-counter,.lm-inventory{padding:6px;gap:5px}
  .lm-heading{font-size:14px;flex-wrap:wrap;gap:3px}
  .lm-stock,.lm-grid{padding:3px;gap:3px}
- .ll-shop .lm-stock button.lm-buy{min-height:46px;padding:4px}
+ .ll-shop .lm-stock button.lm-buy{min-height:46px;padding:4px;column-gap:6px}
+ .lm-buy .lm-name{font-size:13px}
  .ll-shop .lm-stock .lm-buy .ll-icon{width:32px;height:32px}
  .lm-inventory .lm-grid{--lm-gaps:9px;--lm-cols:4;grid-template-columns:repeat(4,minmax(0,1fr))}
  .lm-inventory .lb-quick button{font-size:11px;padding:5px 2px}
@@ -172,6 +176,12 @@
  .lm-inventory .lm-grid{--lm-gaps:6px;--lm-cols:3;grid-template-columns:repeat(3,minmax(0,1fr))}
  .lm-inventory .lb-quick{display:grid;grid-template-columns:1fr 1.6fr 1fr}
  .lm-market{height:max(490px,calc(94dvh - 130px))}
+ .lm-market:has(.lm-stock){grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
+ .lm-counter:has(.lm-stock){padding-inline:3px}
+ .lm-stock{scrollbar-width:none}
+ .lm-stock::-webkit-scrollbar{display:none}
+ .ll-shop .lm-stock button.lm-buy{column-gap:4px}
+ .ll-shop .lm-stock .lm-buy :is(.ll-icon,.lm-supply-icon){width:26px;height:26px}
 }
 /* The inventory panel is hidden while an NPC dialog owns the tooltip. */
 body .ll-shop[open] > #ll-item-tooltip.ll-gear-tip:not([hidden]){display:block}

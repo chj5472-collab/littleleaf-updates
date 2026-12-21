@@ -1252,7 +1252,7 @@ test('Duncan requires a confirmed purchase after sale and equipping that exact h
  assert.equal(JSON.parse(c.saved).story.count,3);
 });
 
-test('all NPCs open stock and bag together, with icon then price and three trade tabs',()=>{
+test('all NPCs open stock and bag together, with icon, name, price and three trade tabs',()=>{
  for(const target of ['duncan','camp']){
   const {c,dialog,run,click}=setup(true);
   run(gear('market'));run('Math.random=()=>0');
@@ -1266,10 +1266,14 @@ test('all NPCs open stock and bag together, with icon then price and three trade
   const stock=counter.querySelector('.lm-stock'),grid=bag.querySelector('.lm-grid');
   assert.equal(stock.children.length,7);assert(grid);
   assert(counter.children.at(-1).matches('.lm-stock'));assert.deepEqual(counter.querySelectorAll('.lm-tab').map(n=>n.textContent),['구매','판매','재구매']);
-  for(const row of stock.children){
-   assert.equal(row.children.length,2);
+  const items=target==='camp'?c.PrologueParts.campSlots:c.PrologueParts.slots;
+  for(const [i,row] of stock.children.entries()){
+   assert.equal(row.children.length,3);
    assert(row.children[0].matches('.ll-icon'));
-   assert(row.children[1].matches('.lm-price'));
+   assert(row.children[1].matches('.lm-name'));
+   assert.equal(row.children[1].querySelector('.lm-name-text').textContent,items[i].name);
+   assert(row.children[2].matches('.lm-price'));
+   assert.equal(row['aria-label'],items[i].name+' · '+row.children[2].textContent);
   }
   assert.equal(stock.querySelector('.lm-price').dataset.short,'false');
   stock.scrollTop=87;
@@ -1283,6 +1287,39 @@ test('all NPCs open stock and bag together, with icon then price and three trade
   click(dialog,'장비');assert(dialog.querySelector('.lm-grid').querySelector('button'));
   click(dialog,'닫기');
  }
+});
+
+test('long stock names move only by their overflow, pause at both ends and reset on resize or reentry',()=>{
+ const {c,run,body}=setup();
+ let resize,intersect,animation,stopped=0,disconnected=0;
+ c.ResizeObserver=class{constructor(fn){resize=fn}observe(){}disconnect(){disconnected++}};
+ c.IntersectionObserver=class{constructor(fn){intersect=fn}observe(){}disconnect(){disconnected++}};
+ const create=c.document.createElement;
+ c.document.createElement=tag=>{
+  const n=create(tag);
+  n.animate=(frames,settings)=>{animation={frames,settings};return {cancel(){stopped++}}};
+  return n;
+ };
+ run(gear('market'));
+ const clip=c.LeafMarket.itemName('바람결 마을 귀환 주문서'),text=clip.children[0];
+ body.append(clip);
+ const size=(target,width)=>({target,contentRect:{width}});
+ resize([size(clip,180),size(text,180)]);
+ intersect([{isIntersecting:true}]);assert(!animation);
+ resize([size(clip,100)]);
+ const {frames,settings}=animation;
+ assert.equal(settings.iterations,Infinity);
+ assert.equal(frames[0].transform,frames[1].transform);
+ assert.equal(frames[1].transform,'translateX(0)');
+ assert.equal(frames[2].transform,'translateX(-80px)');
+ assert.equal(frames[2].transform,frames[3].transform);
+ assert.equal(Math.round(frames[1].offset*settings.duration),1500);
+ assert.equal(Math.round((1-frames[2].offset)*settings.duration),1000);
+ intersect([{isIntersecting:false}]);assert.equal(stopped,1);
+ animation=null;resize([size(text,204)]);assert(!animation);
+ intersect([{isIntersecting:true}]);assert.equal(animation.frames[2].transform,'translateX(-104px)');
+ animation=null;resize([size(clip,230)]);assert(!animation);
+ clip.remove();resize([size(clip,0)]);assert.equal(disconnected,2);
 });
 
 test('floating shop hover tracks the pointer across wide rows without inheriting dialog offsets',()=>{
@@ -1515,6 +1552,9 @@ test('Windhaven counters require host approval and keep their stock and forge se
   assert.equal(dialog.querySelectorAll('.lm-buy').length,forging?0:target==='windhaven_weapon'?2:12);
   const ids=c.LeafEquipment.allIds;
   assert(offersMatch());
+  const catalog=[...c.PrologueParts.slots,...c.PrologueParts.campSlots];
+  for(const [i,row] of dialog.querySelectorAll('.lm-buy').entries())
+   assert.equal(row.querySelector('.lm-name-text').textContent,catalog[ids.indexOf(quotes[i])].name);
   function offersMatch(){return forging?!quotes.length:quotes.every(id=>(ids.indexOf(id)%7===0)===(target==='windhaven_weapon'))}
   click(dialog,'닫기');assert(!forging);assert.equal(closed,1);
  }
@@ -1976,6 +2016,47 @@ test('shop checkout reports one total to the field log, plays distinct cues and 
  c.p.coins+=20000;
  dialog.querySelector('.leaf-buyback').querySelector('button').onclick({detail:1});
  assert.deepEqual(notes,[1047,784]);assert.equal(lines.length,1);
+});
+test('consumable counters put the catalog name between each icon and its quoted price',()=>{
+ for(const [target,scene] of [['mia','village'],['camp','camp'],['windhaven_general','windhaven']]){
+  const {c,run,dialog,click}=setup(true);
+  Object.assign(c,{DEFAULT_BINDINGS:{},validKey:()=>true,ACTION_NAMES:{},controlArt:()=>({}),setInterval:()=>{},quickButtons:[],controlOnKey:()=>null,queueMicrotask:()=>{},msg(){}});
+  c.Story.shopAt=()=>({target,scene,name:target});
+  c.MAPS=[{storyId:scene}];c.p.map=0;
+  run(gear('market'));run(gear('supplies'));c.ACTIONS.talk();
+  if(target==='camp')click(dialog,'잡화');
+  const ids=c.LeafConsumables.snapshot().stock,rows=dialog.querySelectorAll('.lm-buy');
+  assert(ids.length>0);assert.equal(rows.length,ids.length);
+  for(const [index,row] of rows.entries()){
+   const item=c.LeafConsumables.catalog()[ids[index]];
+   assert(row.children[0].matches('.lm-supply-icon'));
+   assert.equal(row.children[1].querySelector('.lm-name-text').textContent,item.name);
+   assert.equal(row.children[2].textContent,item.buy+' 코인');
+   assert.equal(row['aria-label'],item.name+' · '+item.buy+' 코인');
+  }
+ }
+});
+test('travel supplies show each icon, name and unit price and retain their 1/5 purchase choices',()=>{
+ const {c,run,body,click}=setup(true);
+ c.Image=class{decode(){return Promise.resolve()}};
+ Object.assign(c,{GROUND:574,MAPS:[{journey:{job:'warrior',i:0}}],LeafRoads:{atSmith:()=>true},
+  DEFAULT_BINDINGS:{},validKey:()=>true,ACTION_NAMES:{},controlArt:()=>({}),setInterval:()=>{},quickButtons:[],controlOnKey:()=>null,queueMicrotask:()=>{},msg(){}});
+ Object.assign(c.p,{job:'warrior',level:15,x:330,y:574,map:0});
+ for(const name of ['market','supplies','weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','first-workshop'])run(gear(name));
+ c.LeafFirstWorkshop.open(330);
+ const shop=body.querySelector('.lfw');click(shop,'보급품');
+ const rows=shop.querySelectorAll('.lfw-line'),ids=c.LeafConsumables.snapshot().stock;
+ assert(ids.length>0);assert.equal(rows.length,ids.length);
+ for(const [i,row] of rows.entries()){
+  const item=c.LeafConsumables.catalog()[ids[i]],product=row.querySelector('.lfw-product');
+  assert(product.children[0].matches('.lsu-icon'));
+  assert.equal(product.querySelector('.lm-name-text').textContent,item.name);
+  assert.equal(product.children[2].textContent,item.buy+' 코인');
+  assert.equal(row.querySelectorAll('button').length,2);
+ }
+ const balance=c.p.coins;
+ rows[0].querySelectorAll('button')[1].onclick();click(shop,'구매 확정');
+ assert.equal(c.p.coins,balance-5*c.LeafConsumables.catalog()[ids[0]].buy);
 });
 test('Mia hand follows shop purchase, inventory, and mana potion use',()=>{
  const {c,run,dialog,click}=setup(true);

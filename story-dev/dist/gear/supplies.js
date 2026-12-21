@@ -199,7 +199,8 @@ window.LeafSupplyUI=(()=>{
   const stockIds=selling?items.filter(i=>v.counts[i.id]).map(i=>i.id):v.stock;
   for(const id of stockIds){
    const i=cat[id],b=button('',()=>{feedback.textContent='';choose(i,b)});
-   b.dataset.item=id;b.append(icon(i),node('span','',i.name),node('b','',(selling?i.sell:i.buy)+' 코인'));stock.append(b);
+   const label=!selling&&window.LeafMarket?.itemName?window.LeafMarket.itemName(i.name):node('span','',i.name);
+   b.dataset.item=id;b.append(icon(i),label,node('b','',(selling?i.sell:i.buy)+' 코인'));stock.append(b);
   }
   if(stockIds.length){
    const id=stockIds.includes(visit.item)?visit.item:stockIds[0];choose(cat[id],stock.children[stockIds.indexOf(id)]);
@@ -226,5 +227,5 @@ window.LeafSupplyUI=(()=>{
   return {catalog:cat,stock:v.stock,counts:v.counts,count,host,effect:id=>effect(cat[id]),
    icon:id=>{const img=icon(cat[id]);img.classList.add('lm-supply-icon');return img}};
  }
- return Object.freeze({shop,market,renderBag,tick});
+ return Object.freeze({shop,market,icon,renderBag,tick});
 })();

@@ -124,6 +124,13 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   if(selling&&mode==='판매'&&pending.length&&bagTab!==tab&&tab==='장비')
    visit.tradeStep={node:button,label:'장비 탭을 열어 보세요'};
  }
+ function addProduct(cell,icon,name,quoted){
+  const amount=el('b','lm-price',quoted.toLocaleString('ko-KR')+' 코인');
+  amount.dataset.short=String(coins<quoted);
+  cell.setAttribute('aria-label',name+' · '+amount.textContent);
+  cell.append(icon,window.LeafMarket.itemName(name),amount);
+  stock.append(cell);
+ }
  if(mode==='구매'&&supply)for(const itemId of supply.stock){
   const item=supply.catalog[itemId],quoted=host.price('buy',shop,itemId);
   if(!item||!quoted)continue;
@@ -138,10 +145,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
     update(ok?name+' 구매 완료 · −'+quoted*n+' 코인':'보유 코인과 수량을 다시 확인해 주세요.');
    },true,owned,mana&&itemId==='mp_potion');
   },'ll-cell lm-buy');
-  const amount=el('b','lm-price',quoted.toLocaleString('ko-KR')+' 코인');
-  amount.dataset.short=String(coins<quoted);
-  cell.setAttribute('aria-label',name+' · '+amount.textContent);
-  cell.append(supply.icon(itemId),amount);stock.append(cell);
+  addProduct(cell,supply.icon(itemId),name,quoted);
   if(mana&&itemId==='mp_potion'){
    cell.classList.add('ll-objective');
    visit.tradeStep={node:cell,label:'마나 물약을 한 병 구매하세요',scroll:stock};
@@ -170,10 +174,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
    cell.classList.add('ll-objective');
    visit.tradeStep={node:cell,label:'밀짚모자를 눌러 구매하세요',scroll:stock};
   }
-  const amount=el('b','lm-price',quoted.toLocaleString('ko-KR')+' 코인');
-  amount.dataset.short=String(coins<quoted);
-  cell.setAttribute('aria-label',name+' · '+amount.textContent);
-  cell.append(glyph(i),amount);stock.append(cell);
+  addProduct(cell,glyph(i),name,quoted);
   info.attach(cell,active,()=>({...info.gear(player,slot,i),help:coins<quoted?'코인 부족':'클릭하여 구매'}));
  }
  const tip=el('div','lm-quote');tip.hidden=true;box.append(tip);
@@ -355,4 +356,41 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   for(let i=grid.children.length;i<capacity;i++)grid.append(el('i','lm-free'));
  }else if(!grid.children.length)grid.append(el('p','lm-empty','표시할 아이템이 없어요.'));
  stock.scrollTop=visit.stockScroll||0;grid.scrollTop=visit.bagScroll||0;
+};
+
+// The dialog can still be hidden when rows are built. Observe both the name's
+// available space and its natural width so resizing and font changes work too.
+window.LeafMarket.itemName=name=>{
+ const clip=document.createElement('span'),text=document.createElement('span');
+ clip.className='lm-name';text.className='lm-name-text';
+ text.textContent=name;clip.append(text);
+ if(!window.ResizeObserver||!text.animate)return clip;
+ let width=0,space=0,motion,visible=!window.IntersectionObserver;
+ function refresh(){
+  motion?.cancel();motion=null;
+  if(!clip.isConnected){observer.disconnect();visibility?.disconnect();return}
+  const distance=width-space;
+  if(!visible||space<=0||distance<=0)return;
+  const start=1500,travel=Math.max(400,distance*25),hold=1000;
+  const duration=start+travel+hold,end='translateX(-'+distance+'px)';
+  motion=text.animate([
+   {transform:'translateX(0)'},{transform:'translateX(0)',offset:start/duration},
+   {transform:end,offset:(start+travel)/duration},{transform:end}
+  ],{duration,iterations:Infinity});
+ }
+ const observer=new ResizeObserver(entries=>{
+  for(const entry of entries){
+   if(entry.target===clip)space=entry.contentRect.width;
+   else width=entry.contentRect.width;
+  }
+  refresh();
+ });
+ // A product scrolled into view starts with its first letters still visible.
+ const visibility=window.IntersectionObserver&&new IntersectionObserver(entries=>{
+  visible=entries.at(-1).isIntersecting;
+  refresh();
+ });
+ visibility?.observe(clip);
+ observer.observe(clip);observer.observe(text);
+ return clip;
 };

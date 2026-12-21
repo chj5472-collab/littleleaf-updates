@@ -17,6 +17,10 @@
 
 .lfw-line{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 15px}
 .lfw-line strong{grid-column:1/-1}
+.lfw-product{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 8px;align-items:center;min-width:0}
+.lfw-product .lsu-icon{grid-row:span 2;width:34px;height:34px}
+.lfw-product b{white-space:nowrap;color:#ffdb81}
+.lfw-product small{grid-column:2/-1;text-align:left}
 .lfw-line button{font-size:14px;padding:7px 3px}
 
 .lfw button.lfw-salvage{border-color:#ce9568;background:#54362f;color:#ffe2bf}
