@@ -21,7 +21,7 @@ test('one portal renderer loads before the maps, without the old image or square
  const events=[],c={cam:0,W:1280,GROUND:574,ctx:{},time:2,p:{x:510},keyName:k=>k,bindings:{dropThrough:'S'},
   SproutPortal:{height:168,draw:(g,...args)=>events.push(args)},Story:{npcName:(g,name,x,y)=>events.push([name,x,y])}};
  vm.runInNewContext(part(game,'function drawTravelPortal(','const tau='),c);
- c.drawTravelPortal(650,'작은 언덕','이동',140);c.drawTravelPortal(2035,'별꽃이 피는 숲');
+ c.drawTravelPortal(650,'작은 언덕','이동',140);c.drawTravelPortal(1870,'별꽃이 피는 숲');
  assert.deepEqual(events,[[650,574,168,2],['작은 언덕',650,388]]);
  c.p.x=511;c.drawTravelPortal(650,'작은 언덕');assert.deepEqual(events.at(-1),['S · 이동',650,366]);
 });
@@ -37,13 +37,13 @@ test('the minimap and Down input agree on both ends of all four Sunleaf paths',(
  for(const name of ['previousMapIndex','nextMapIndex','travelPortal','drawLocalMap'])
   vm.runInNewContext(part(game,'function '+name+'(','\n}')+'\n}',c);
  const pins={
-  village:[[650,'작은 언덕'],[2035,'별꽃이 피는 숲'],[2925,'베론의 농장']],
+  village:[[650,'작은 언덕'],[1870,'별꽃이 피는 숲'],[2925,'베론의 농장']],
   farm:[[150,'햇살잎 마을'],[1660,'작은 언덕']],
   hill:[[150,'베론의 농장'],[1610,'햇살잎 마을']],
   flowers:[[150,'햇살잎 마을']]
  };
  for(const [from,x,to,other,arrival,back] of [
-  ['village',650,'hill',1610,1540,720],['village',2035,'flowers',150,220,2105],
+  ['village',650,'hill',1610,1540,720],['village',1870,'flowers',150,220,1940],
   ['village',2925,'farm',150,220,2855],['farm',1660,'hill',150,220,1590]
  ]){
   c.loadMap(story.ids[from]);c.drawLocalMap();assert.deepEqual(c.pins,pins[from]);
@@ -67,30 +67,32 @@ test('open Windhaven and job travel gates share the sprout, while locked and sec
  vm.runInNewContext(part(src.slice(src.indexOf(' function sign(){')),'  const doors=gates();','  if(j){'),c);
  assert.deepEqual(calls[1],[126,574,168,5]);assert.equal(calls.length,2);
 });
-test('36 cells loop on one atlas, remain foot-locked, and respect reduced motion',()=>{
+test('72 cells loop every 4.8 seconds on one atlas, remain foot-locked, and respect reduced motion',()=>{
  const prefs={matches:false},images=[],calls=[];
  class Image{constructor(){images.push(this)}}
  const api=vm.runInNewContext(file('dist/maps/sprout-portal.js')+';SproutPortal',{matchMedia:()=>prefs,Image});
  assert.equal(api.height,168);assert.equal(images.length,1);
  const img=images[0],path=__dirname+'/dist/'+img.src;
+ assert.equal(img.src,'assets/story/portal-flow72.webp');
  const data=fs.readFileSync(path);
  assert.equal(data.toString('ascii',8,12),'WEBP');
- assert.equal(data.toString('ascii',12,16),'VP8L');
- const dims=data.readUInt32LE(21);
- Object.assign(img,{complete:true,naturalWidth:(dims&16383)+1,naturalHeight:((dims>>14)&16383)+1});
- assert.equal(img.naturalWidth,816);assert.equal(img.naturalHeight,1080);
+ assert.equal(data.toString('ascii',12,16),'VP8X');
+ assert.equal(data[20]&0x12,0x10,'transparent sheet, not an animated WebP');
+ Object.assign(img,{complete:true,naturalWidth:data.readUIntLE(24,3)+1,naturalHeight:data.readUIntLE(27,3)+1});
+ assert.equal(img.naturalWidth,816);assert.equal(img.naturalHeight,2160);
  let depth=0;
  const g={save(){depth++},restore(){depth--},drawImage(image,...args){assert.equal(image,img);calls.push(args)}};
  function frame(i,x=650){
   api.draw(g,x,574,168,(i+.1)/15);
   assert.equal(depth,0);return calls.at(-1);
  }
- for(let i=0;i<36;i++){
+ for(let i=0;i<72;i++){
   assert.deepEqual(frame(i),[(i%6)*136,Math.floor(i/6)*180,136,180,582,404,136,180]);
  }
- assert.deepEqual(frame(36),calls[0]);assert.deepEqual(frame(-1),calls[35]);
- assert.deepEqual(frame(9,2035).slice(4),[1967,404,136,180]);
+ assert.deepEqual(frame(72),calls[0]);assert.deepEqual(frame(-1),calls[71]);
+ assert.deepEqual(frame(9,1870).slice(4),[1802,404,136,180]);
  prefs.matches=true;assert.deepEqual(frame(13),calls[0]);assert.equal(images.length,1);
+ prefs.matches=false;assert.deepEqual(frame(55),calls[55]);
 });
 test('a missing or incomplete sheet still renders a gate at the ground anchor',()=>{
  const api=vm.runInNewContext(file('dist/maps/sprout-portal.js')+';SproutPortal',{Image:class{}});

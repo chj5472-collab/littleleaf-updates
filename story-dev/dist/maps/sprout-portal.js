@@ -1,12 +1,12 @@
 'use strict';
-// One 6×6 sheet shared by every open travel gate. Measured from the foot, not the texture edge.
+// One 6×12 sheet shared by every open travel gate. Measured from the foot, not the texture edge.
 const SproutPortal=(()=>{
- const height=168,w=136,h=180,foot=170,columns=6,frames=36,fps=15;
+ const height=168,w=136,h=180,foot=170,columns=6,frames=72,fps=15;
  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)');
  const image=typeof Image==='function'?new Image():null;
  if(image){
   image.decoding='async';
-  image.src='assets/story/portal-dew36.webp';
+  image.src='assets/story/portal-flow72.webp';
   image.decode?.().catch(()=>{}); // An unavailable texture must not hide the entrance.
  }
  function fallback(g){
