@@ -18,6 +18,8 @@ window.LeafChapter=(()=>{
  '해질녘 단풍숲에서 단풍뿔 사슴 45마리를 처치하고 야영지의 레온에게 발자국 이야기를 전하자.',
  '속삭이는 고목숲에서 가시등 멧돼지 50마리를 처치하고 야영지의 레온에게 돌아가자.',
  '검게 물든 성소에서 침식된 석상병 55기를 처치하고 야영지의 레온에게 보고하자.',
+ '사냥터에서 10레벨을 달성한 뒤 모닥불 야영지의 레온에게 돌아가자.',
+ '검게 물든 성소 오른쪽의 붉은 포탈로 암흑잎의 봉인전에 들어가 잠식된 이끼거북을 처치하고 레온에게 돌아가자.',
  ];
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
@@ -39,7 +41,7 @@ window.LeafChapter=(()=>{
  const workshop=id=>id===api.smithId||id===api.optionId;
  function reward(i){
   if(rows[i]?.id===api.forgeId)return {coins:0,xp:0,items:['steel_hunting_knife']};
-  if(i===3||i===7||rows[i]?.id===api.backId||workshop(rows[i]?.id))return {coins:0,xp:0,items:[]};
+  if(i===3||i===7||rows[i]?.id===api.levelId||rows[i]?.id===api.backId||workshop(rows[i]?.id))return {coins:0,xp:0,items:[]};
   if(i===2||i>=4&&rows[i])return {coins:0,xp:Math.round(xpToNextLevel(p.level)*0.3),items:[]};
   return rows[i]?{coins:10,xp:i===0?45-2*(state()?.introKills||0):20,items:[]}:null;
  }
@@ -113,7 +115,7 @@ window.LeafChapter=(()=>{
     if(r.xp)gainXP(r.xp);
     if(q.id===api.forgeId)r.itemLabel=event?.pending?'강철 사냥칼 · 가방이 가득 차 수령 대기 중':'강철 사냥칼 × 1';
     if(q.id===api.smithId)r.bladeUid=a.forgeBladeUid;
-    if(n!==1&&n!==4&&n!==8&&q.id!==api.backId&&!workshop(q.id))StoryRewards.show(q,r);
+    if(n!==1&&n!==4&&n!==8&&q.id!==api.levelId&&q.id!==api.backId&&!workshop(q.id))StoryRewards.show(q,r);
    }
   }
   if(n<=3&&action!=='record'&&!(n===3&&action==='report'))Story.refreshChapter();
@@ -137,6 +139,8 @@ window.LeafChapter=(()=>{
   if(completed()&&!on()&&!state().route)return Windhaven.linksFrom(place()).find(e=>!e.ascent&&open(e));
   if(!on())return;
   if(awaitingScroll())return;
+  if(current()?.id===api.levelId&&current().status==='active'&&
+    (MAPS[p.map].ascent!=null||MAPS[p.map].huntLevel||place()==='wind'))return;
   const target=targetMap(),goal=target==='mentor'?'ridge':target,from=place();
   if(goal===from||!Story.here())return;
   const queue=[[from,null]],seen=new Set([from]);
@@ -207,6 +211,8 @@ window.LeafChapter=(()=>{
  function instruction(){
   if(completed()&&!on())return state().route?'':place()==='wind'?'오른쪽 포탈로 바람결 마을 이동':'';
   if(!on())return '';
+  if(current().id===api.levelId&&current().status==='active')return '사냥터에서 10레벨 달성 · 현재 Lv.'+p.level;
+  if(current().id===api.bossId&&current().status==='active'&&place()==='darkSanctum')return '오른쪽 붉은 포탈로 암흑잎의 봉인전 입장';
   if(awaitingScroll())return place()==='windhaven'?'마을 밖에서 바람결 마을 귀환 주문서 사용':'인벤토리 소비 탭에서 바람결 마을 귀환 주문서 사용';
   if(workshop(current()?.id))return focus()[3]||'장비 가방 한 칸을 비워 강철 사냥칼 받기';
   if(number()===8||current()?.id===api.forgeId||current()?.id===api.backId)return focus()[3]||current().title;
@@ -318,6 +324,35 @@ window.LeafChapter=(()=>{
  };
  function trainingLines(q){
   const n=number(),o=q.objectives[0];
+  if(q.id===api.levelId){
+   const memory=['아까 네가 말한 그 소리 말이다. 돌바닥을 세 번 긁고, 잠시 멎었다가 또 세 번. 혹시 그랬니?',
+    '@네! 레온도 그 소리를 들으셨어요?',
+    '오래전에 들었지. 그땐 저 문이 활짝 열려 있었단다.'];
+   if(q.status==='ready')return ['약속을 지켰구나. 10레벨이 된 걸 보니 이제 그 이야기를 해 줘도 되겠어.',
+    '@문 너머에서 바닥을 긁던 게 대체 뭐였어요?'];
+   if(q.status==='active')return ['아직 서두르지 말거라. 익숙한 사냥터에서 10레벨을 달성하고 돌아오렴.'];
+   if(p.level>=10)return [...memory,
+    '문을 열기 전에 적어도 10레벨은 되어야겠다고 생각했는데… 벌써 그만큼 자랐구나.',
+    '@그럼 이제 그 문 너머에 뭐가 있는지 알려 주실 거죠?'];
+   return [...memory,'문을 열기 전에 한 가지 약속하자. 사냥터에서 10레벨을 달성하고 내게 돌아오렴. 그때 내가 아는 이야기를 다 해 주마.'];
+  }
+  if(q.id===api.bossId){
+   if(q.status==='ready')return [
+    '@레온, 이끼거북이 마지막에 발톱으로 바닥을 세 번 긁었어요. 그러곤 고개를 제 쪽으로 돌렸어요.',
+    '…내가 어릴 적엔 녀석이 그렇게 인사를 했단다. 나도 지팡이로 땅을 세 번 두드려 주곤 했지.',
+    '@저도… 검 손잡이로 세 번 두드려 줬어요. 왠지 그래야 할 것 같아서요.',
+    '그랬니. 그럼 마지막 인사는 잘 전해졌겠구나.',
+    '@등껍질에서 검은 잎이 떨어질 때, 아주머니 목소리도 멎었어요. 숲이 이렇게 조용한 건 처음이에요.',
+    '고생했다. 오늘은 내가 불을 지키마. 너는 마음 놓고 좀 자거라.'];
+   if(q.status==='active')return ['검게 물든 성소 맨 오른쪽의 붉은 포탈이 봉인전으로 이어진단다.',
+    '녀석이 크게 몸을 웅크리면 공격을 멈추고 바닥에 표시된 범위에서 벗어나거라.'];
+   return ['문 너머에는 이끼거북 한 마리가 살고 있어. 길을 잃은 아이들을 등에 태워 숲 밖까지 데려다주던 녀석이지.',
+    '@혹시… 레온도 그 등에 타 보셨어요?',
+    '그래. 내가 처음으로 저 숲에서 길을 잃었을 때였단다.',
+    '타라가 문틈으로 녀석을 봤대. 등껍질을 뒤덮은 검은 뿌리가 문밖으로 뻗어 고목숲까지 이어져 있더구나.',
+    '검게 물든 성소 맨 오른쪽에 붉은 포탈이 있어. 그 너머가 암흑잎의 봉인전이야.',
+    '부탁하마. 잠식된 이끼거북을 쓰러뜨리고 돌아오렴. 힘이 다할 무렵엔 특히 조심해라. 바닥에 위험한 범위가 보이면 바로 피하거라.'];
+  }
   if(q.id===api.backId)return q.status==='available'?[
    '이제 준비가 됐구나. 다시 모닥불 야영지로 가 보자.',
    '타라가 급히 기별을 보내왔어. 숲에서 짐승들이 떼지어 내려오고 있다더구나.',
@@ -458,7 +493,7 @@ window.LeafChapter=(()=>{
   if(id&&id!=='leon'||!arrival&&(marker()==null||Math.abs(p.x-marker())>134||Math.abs(p.y-GROUND)>20))return false;
   if(!arrival&&p.x!==marker())p.dir=Math.sign(marker()-p.x);
   const slot=activeCharacterSlot,a=p.story,map=p.map,q=current();
-  const offer=q.status==='available',known=number()===4&&offer&&registered();
+  const offer=q.status==='available',known=offer&&(number()===4&&registered()||q.id===api.levelId&&p.level>=10);
   const choice=offer&&!known;
   StoryDialogue.open({...q,alwaysShow:true,npc:'레온',fieldLines:trainingLines(q),total:choice?q.objectives[0].total:0},choice?'offer':'field',()=>{
    if(slot!==activeCharacterSlot||a!==p.story||p.map!==map||current()?.id!==q.id||current().status!==q.status)return;
@@ -528,6 +563,7 @@ window.LeafChapter=(()=>{
  }
  function tick(){
   if(!started||!p.story||window.leafLoading||Story.paused||menuOpen||p.hp<=0||StoryTrial.active())return;
+  if(on()&&current()?.id===api.levelId&&current().status==='active'&&p.level>=10)return record('level','ten');
   if(on()&&number()===4&&place()==='windhaven'){
    if(registered()&&current()?.status==='active')return record('spring','spring_windhaven');
    if(!state().greeted&&!registered()&&current()?.status==='available'&&!StoryDialogue.active()&&!StoryEvents.active()){

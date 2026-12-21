@@ -41,6 +41,9 @@ window.LeafWindhaven=(()=>{
  add(8,'거꾸로 난 발자국',l,[goal('mapleDusk','kill','mapleFawn','단풍뿔 사슴 처치',45)]);
  add(9,'나무가 속삭인 이름',l,[goal('whisperWood','kill','thornBoar','가시등 멧돼지 처치',50)]);
  add(10,'문을 등진 파수꾼',l,[goal('darkSanctum','kill','blightGuard','침식된 석상병 처치',55)]);
+ const levelId='windhaven:level-ten',bossId='windhaven:sealed-guardian';
+ add(9,'문을 열기 전에',l,[goal('darkSanctum','level','ten','10레벨 달성')],l,levelId);
+ add(10,'문 너머의 발톱 소리',l,[goal('cave','kill','corrupted_crystal_slime','잠식된 이끼거북 처치')],l,bossId);
  const balanced=()=>true,contract=q=>q;
  const copy=o=>JSON.parse(JSON.stringify(o));
  const owner=()=>typeof p!=='undefined'&&p?.story&&typeof activeCharacterSlot==='number'&&
@@ -107,6 +110,10 @@ window.LeafWindhaven=(()=>{
   const a=s.active,cur=view(q,s);
   if(action==='accept'){
    if(a||map!==q.giverMapId||e.npcId!==q.npcId)return false;
+   if(id===levelId||id===bossId){
+    const x=window.LeafChapter.marker();
+    if(x==null||Math.abs(p.x-x)>134||Math.abs(p.y-GROUND)>20||id===bossId&&p.level<10)return false;
+   }
    if(id===smithId||id===optionId){
     const x=window.LeafChapter.marker();
     if(x==null||Math.abs(p.x-x)>110||Math.abs(p.y-GROUND)>20)return false;
@@ -126,10 +133,14 @@ window.LeafWindhaven=(()=>{
   }else if(action==='record'){
    if(cur.status!=='active')return false;
    if(e.kind==='spring'&&!p.story.springs?.active?.[e.key])return false;
-   if(e.kind==='kill'&&(!e.mob?.storyMob||e.mob.source!=='story'||e.mob.storyBoss||
-      e.mob.alive!==false||e.mob.monsterId!==e.key||!mobs.includes(e.mob)))return false;
+   if(e.kind==='level'&&p.level<10)return false;
+   if(e.kind==='kill'){
+    const m=e.mob;
+    if(!m?.storyMob||m.source!=='story'||m.alive!==false||m.monsterId!==e.key||!mobs.includes(m))return false;
+    if(id===bossId?!(m.storyBoss&&m.mossback&&m.paid&&p.level>=10):m.storyBoss)return false;
+   }
    const i=cur.objectives.findIndex(o=>o.phase===cur.phase&&o.count<o.total&&
-    (!o.mapId||o.mapId===map)&&o.kind===e.kind&&o.key===e.key);
+    (o.kind==='level'||!o.mapId||o.mapId===map)&&o.kind===e.kind&&o.key===e.key);
    if(i<0)return false;
    if(e.kind==='talk'&&e.key==='camp'&&Story.shopAt()?.target!=='camp')return false;
    if(e.kind==='talk'&&e.key==='leon'&&map===camp){
@@ -151,6 +162,7 @@ window.LeafWindhaven=(()=>{
    if(e.kind==='scroll')s.atCamp=false;
    a.counts[i]++;
   }else if(action==='report'){
+   if((id===levelId||id===bossId)&&p.level<10)return false;
    if(s.index>=3){
     const x=window.LeafChapter.marker();
     if(x==null||Math.abs(p.x-x)>134||Math.abs(p.y-GROUND)>20)return false;
@@ -172,7 +184,7 @@ window.LeafWindhaven=(()=>{
   const s=state(),q=s&&(s.index<3||s.route)&&atCursor(s.index);
   return q?view(q,s):null;
  }
- return Object.freeze({forgeId,smithId,optionId,backId,itemName:id=>names[id],readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
+ return Object.freeze({forgeId,smithId,optionId,backId,levelId,bossId,itemName:id=>names[id],readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
   accept:(slot,id,npcId)=>change(slot,id,'accept',{npcId}),
   record:(slot,id,event)=>change(slot,id,'record',event),
   report:(slot,id,npcId)=>change(slot,id,'report',{npcId})});

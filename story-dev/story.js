@@ -434,6 +434,8 @@ const Story=(()=>{
  }
  function populate(){
   if(locations()==='cave'&&get()?.chapter&&!p.job){
+   const quest=window.LeafChapter?.current?.();
+   if(quest&&quest.id===window.LeafWindhaven?.bossId&&quest.status==='ready')return;
    if(!mobs.some(m=>m.mossback))summon(Math.round(WORLD*.49),true,'story');
    return;
   }
@@ -1083,6 +1085,7 @@ const Story=(()=>{
  }
  function brief(q,mode){
   if(q.id.startsWith('windhaven:')){
+   if(q.id===window.LeafWindhaven?.levelId)return '10레벨 달성 → 모닥불 야영지의 레온에게 보고';
    if(q.id===window.LeafWindhaven?.backId)return '모닥불 야영지에서 레온과 대화';
    if(q.giverMapId==='camp'&&q.objectives?.[0]?.kind==='kill'){
     const o=q.objectives[0];

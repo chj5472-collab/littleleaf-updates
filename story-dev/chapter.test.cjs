@@ -927,8 +927,29 @@ test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/5
   const report=finish();
   assert.match(report,[/엘리나/,/검은 잎/,/잘 돌아왔다/][i]);
   if(i<2)assert.match(report,[/가시등 멧돼지 50마리/,/침식된 석상병 55기/][i]);
+  else for(const phrase of ['세 번','10레벨','이끼거북','붉은 포탈'])assert(report.includes(phrase),phrase);
   assert(p.story.history[id].xp>0);
  }
+ assert(p.level>=10);assert(p.story.history[c.LeafWindhaven.levelId]);
+ assert.equal(L.current().id,c.LeafWindhaven.bossId);assert.equal(L.current().status,'active');
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/crystal.js','utf8'),c);
+ for(const to of [...maps,'cave']){
+  assert.equal(L.route().to,to);
+  if(to==='cave'){assert(L.route().bossGate);assert.match(L.instruction(),/붉은 포탈/)}
+  travel(to);
+ }
+ const boss=c.mobs.find(m=>m.mossback);assert(boss&&boss.alive);assert.equal(boss.level,10);
+ assert(!L.record('kill',boss.monsterId,{mob:boss}));
+ const fake={...boss,source:'debug',alive:false,paid:true};c.mobs.push(fake);
+ assert(!L.record('kill',fake.monsterId,{mob:fake}));c.mobs.pop();
+ boss.alive=false;s.killed(boss,'basic');s.killed(boss,'basic');
+ assert.equal(L.current().status,'ready');assert.equal(L.current().objectives[0].count,1);
+ assert(!p.story.history[c.LeafWindhaven.bossId]);assert(p.story.mossbackCleared);
+ reload();assert(!c.mobs.some(m=>m.mossback));assert.equal(L.current().status,'ready');
+ assert(!L.talk('leon'));
+ for(const to of ['camp',...maps].reverse()){assert.equal(L.route().to,to);travel(to)}
+ p.x=1160;s.talk();assert.match(finish(),/마지막 인사/);
+ assert(p.story.history[c.LeafWindhaven.bossId].xp>0);
  assert.equal(L.current(),null);reload();assert.equal(s.marker(),1160);assert.equal(count(),0);
  assert.equal(L.log().at(-1).status,'completed');
 });
@@ -1051,7 +1072,7 @@ test('F8 lists all stages once and starts every Windhaven quest at the actual gi
  delete c.addEventListener; // Use the headless field after binding the F8 key.
  const select=get('lab-stage');
  for(const [i,row] of L.debugStages().entries()){
-  f8();assert.equal(select.options.length,29);assert.equal(new Set(select.options.map(o=>o.value)).size,29);
+  f8();assert.equal(select.options.length,31);assert.equal(new Set(select.options.map(o=>o.value)).size,31);
   assert(select.options.some(o=>o.value===row.id&&o.text.includes(row.title)));
   select.value=row.id;get('lab-jump').onclick();
   assert.equal(L.number(),i+1);assert.equal(L.current().title,row.title);
@@ -1134,4 +1155,25 @@ test('a save ending at the option lesson can decline and resume the return to ca
  assert.equal(L.current().objectives[0].total,45);assert.equal(p.xp,0);
  assert.equal(c.LeafConsumables.snapshot().counts.return_windhaven,0);
  s.talk();finish();assert.equal(L.current().status,'active');assert.equal(L.route().to,'mapleDusk');
+});
+test('level ten accepts an actual level-up outside the sanctum and requires Leon before the boss',()=>{
+ const {s,c,L}=world(true),p=c.p,api=c.LeafWindhaven;
+ for(const file of ['terrain-traversal','ascent','ascent-hunt'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c);
+ vm.runInContext('AscentFields.install(MAPS,Story.ids)',c);
+ const old=api.list().slice(0,15).map(q=>q.id);
+ Object.assign(p.story,{chapter:1,place:'camp',id:'patrol',status:'done',count:30,mossbackCleared:true,
+  journal:{version:1,entries:{},pins:[],muted:[],windhaven:{version:1,pace:2,index:15,route:1,atCamp:true,items:{},history:old,active:null}}});
+ p.level=9;p.xp=449;s.restore();c.loadMap(s.ids.camp);assert.equal(L.marker(),1160);
+ p.x=1160;s.talk();assert.equal(L.current().id,api.levelId);
+ assert.equal(L.current().status,'active');assert(!L.record('level','ten'));
+ assert(!api.report(0,api.levelId,'leon'));assert(!api.accept(0,api.bossId,'leon'));
+ assert(L.cross('camp','mapleDusk'));assert(!L.guide());
+ const deer=c.mobs.find(m=>m.monsterId==='mapleFawn');deer.alive=false;s.killed(deer,'basic');
+ assert.equal(p.level,10);L.tick();assert.equal(L.current().status,'ready');
+ assert.equal(L.route().to,'camp');assert(!L.talk('leon'));
+ Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(s.ids.mapleDusk);
+ assert(L.cross('mapleDusk','camp'));p.x=1160;s.talk();
+ assert.equal(L.current().id,api.bossId);assert.equal(L.current().status,'active');
+ assert.equal(L.current().objectives[0].count,0);assert.equal(L.current().targetMapId,'cave');
 });
