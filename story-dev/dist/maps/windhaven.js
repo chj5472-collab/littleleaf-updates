@@ -211,7 +211,10 @@ const Windhaven=(()=>{
   if(policy?.talk?.(person.npcId))return true;
   if(person.x!==p.x)p.dir=Math.sign(person.x-p.x);
   const lesson=person.npcId==='windhaven_smith'&&window.LeafChapter?.current()?.targetNpcId===person.npcId;
-  const lines=lesson?['레온이 보냈나? 자, 그 친구가 준 강철 사냥칼을 골라 보게.',
+  const lines=lesson&&window.LeafChapter.current().id===window.LeafWindhaven.optionId?
+   ['아까 그 칼이구먼. 이번엔 위쪽의 옵션 재설정을 눌러 보게.',
+    '강철 사냥칼을 고르고 새 옵션을 뽑아 보게. 두 줄을 비교한 뒤 새 옵션 적용을 누르면 끝이라네.']:
+   lesson?['레온이 보냈나? 자, 그 친구가 준 강철 사냥칼을 골라 보게.',
     '공격력이 얼마나 오르는지, 비용은 얼마인지 살펴보고 직접 강화해 보게.']:person.lines;
   StoryDialogue.open({id:'windhaven-dialogue',onceGreeting:!lesson,npc:person.npcName,npcId:person.npcId,
    fieldLines:lines,line:lines[0]},'field',()=>{

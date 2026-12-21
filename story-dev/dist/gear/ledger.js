@@ -124,15 +124,21 @@ const StoryLedger=(()=>{
   return issueLessonBlade(player,live);
  }
  // Older saves recorded the reward, but not its UID. Prefer the latest matching gift.
- function lessonBlade(player,slot,recover=false){
+ function lessonBlade(player,slot,recover=false,enhanced=false){
   const a=player.story,g=player.gear;
   if(!g?.claimed?.['story.leonForgeBlade']||!Array.isArray(g.inventory))return null;
-  const row=g.inventory.findLast(r=>r.itemId==='steel_hunting_knife'&&(a.forgeBladeUid?
-   r.uid===a.forgeBladeUid:r.baseRoll===8&&r.options?.length===1&&r.options[0]?.walkPct===1));
+  const uid=a.forgeBladeUid||a.history?.['windhaven:first-forge']?.bladeUid;
+  const matches=r=>r.itemId==='steel_hunting_knife'&&r.baseRoll===8&&r.options?.length===1;
+  const row=uid?g.inventory.find(r=>r.uid===uid&&r.itemId==='steel_hunting_knife'):
+   g.inventory.findLast(r=>matches(r)&&(!enhanced||r.enhance>=1)&&r.options[0]?.walkPct===1)||
+   g.inventory.findLast(r=>matches(r)&&r.enhance>=1);
   if(row){a.forgeBladeUid=row.uid;return row}
   if(!recover||a.forgeBladeUid||g.claimed['story.leonBladeRecovery'])return null;
   const live=session(player,slot),replacement=live&&issueLessonBlade(player,live);
-  if(replacement)live.gear.claimed['story.leonBladeRecovery']=true;
+  if(replacement){
+   live.gear.claimed['story.leonBladeRecovery']=true;
+   if(enhanced)replacement.enhance=1;
+  }
   return replacement;
  }
  function issueLessonBlade(player,live){

@@ -13,6 +13,7 @@ window.LeafChapter=(()=>{
  '야영지의 타라에게 다른 마을의 소식을 듣고 레온과 상의한 뒤, 바람결 마을 귀환 주문서를 사용하자.',
  '바람결 마을 생명의 샘 오른쪽에서 레온을 만나 장비 강화와 등급에 대해 배우자.',
  '보든의 대장간에서 레온이 준 강철 사냥칼을 +1로 강화한 뒤 레온에게 보여 주자.',
+ '보든의 대장간에서 강화한 강철 사냥칼의 추가 옵션을 한 번 바꾸고 레온에게 돌아가자.',
  ];
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
@@ -31,9 +32,10 @@ window.LeafChapter=(()=>{
  const next=q=>q.objectives.find(o=>o.count<o.total);
  const who=id=>id==='player'?'모험가':Windhaven.npc(id)?.npcName||'레온';
  const index=id=>id==='mentor'?Story.ids.ridge:Windhaven.indexOf(id||'crystal');
+ const workshop=id=>id===api.smithId||id===api.optionId;
  function reward(i){
   if(rows[i]?.id===api.forgeId)return {coins:0,xp:0,items:['steel_hunting_knife']};
-  if(i===3||i===7||rows[i]?.id===api.smithId)return {coins:0,xp:0,items:[]};
+  if(i===3||i===7||workshop(rows[i]?.id))return {coins:0,xp:0,items:[]};
   if(i===2||i>=4&&rows[i])return {coins:0,xp:Math.round(xpToNextLevel(p.level)*0.3),items:[]};
   return rows[i]?{coins:10,xp:i===0?45-2*(state()?.introKills||0):20,items:[]}:null;
  }
@@ -64,7 +66,8 @@ window.LeafChapter=(()=>{
   }
   a.chapter=1;
   api.skipRetired(j.windhaven);
-  if(rows[j.windhaven.index]?.id===api.smithId&&!a.forgeBladeUid)StoryLedger.lessonBlade(p,activeCharacterSlot);
+  const lesson=rows[j.windhaven.index]?.id;
+  if(workshop(lesson)&&!a.forgeBladeUid)StoryLedger.lessonBlade(p,activeCharacterSlot,false,lesson===api.optionId);
   if(j.windhaven.index===2)a.place='wind';
   sync();
  }
@@ -105,7 +108,8 @@ window.LeafChapter=(()=>{
     p.coins=(p.coins||0)+r.coins;
     if(r.xp)gainXP(r.xp);
     if(q.id===api.forgeId)r.itemLabel=event?.pending?'강철 사냥칼 · 가방이 가득 차 수령 대기 중':'강철 사냥칼 × 1';
-    if(n!==1&&n!==4&&n!==8&&q.id!==api.smithId)StoryRewards.show(q,r);
+    if(q.id===api.smithId)r.bladeUid=a.forgeBladeUid;
+    if(n!==1&&n!==4&&n!==8&&!workshop(q.id))StoryRewards.show(q,r);
    }
   }
   if(n<=3&&action!=='record'&&!(n===3&&action==='report'))Story.refreshChapter();
@@ -177,11 +181,12 @@ window.LeafChapter=(()=>{
  const awaitingScroll=()=>number()===8&&current()?.status==='active'&&next(current())?.kind==='scroll';
  function focus(){
   if(awaitingScroll())return [];
-  if(current()?.id===api.smithId&&place()==='windhaven'){
-   if(current().status!=='active')return [marker(),GROUND,'talk',current().status==='ready'?'레온에게 강화한 칼 보여 주기':'레온과 대화'];
+  if(workshop(current()?.id)&&place()==='windhaven'){
+   const option=current().id===api.optionId;
+   if(current().status!=='active')return [marker(),GROUND,'talk',current().status==='ready'?(option?'레온에게 바꾼 옵션 보여 주기':'레온에게 강화한 칼 보여 주기'):'레온과 대화'];
    const row=p.gear.inventory.find(r=>r.uid===p.story.forgeBladeUid);
    if(row?.pending)return [];
-   return [Windhaven.npc('windhaven_smith').x,GROUND,'talk','보든에게서 강철 사냥칼 +1 강화'];
+   return [Windhaven.npc('windhaven_smith').x,GROUND,'talk',option?'보든에게서 강철 사냥칼 추가 옵션 변경':'보든에게서 강철 사냥칼 +1 강화'];
   }
   if(current()?.id===api.forgeId&&place()==='windhaven')return [marker(),GROUND,'talk','레온과 대화'];
   if(number()===8&&place()==='camp'&&current()?.targetNpcId==='camp')return [MAPS[p.map].campMerchant.counterX,GROUND,'talk','타라와 대화'];
@@ -198,7 +203,7 @@ window.LeafChapter=(()=>{
   if(completed()&&!on())return state().route?'':place()==='wind'?'오른쪽 포탈로 바람결 마을 이동':'';
   if(!on())return '';
   if(awaitingScroll())return place()==='windhaven'?'마을 밖에서 바람결 마을 귀환 주문서 사용':'인벤토리 소비 탭에서 바람결 마을 귀환 주문서 사용';
-  if(current()?.id===api.smithId)return focus()[3]||'장비 가방 한 칸을 비워 강철 사냥칼 받기';
+  if(workshop(current()?.id))return focus()[3]||'장비 가방 한 칸을 비워 강철 사냥칼 받기';
   if(number()===8||current()?.id===api.forgeId)return focus()[3]||current().title;
   if(number()>=5&&current().status==='active'&&place()===targetMap()){
    const o=next(current());return o.label+' · '+o.count+' / '+o.total;
@@ -239,10 +244,11 @@ window.LeafChapter=(()=>{
     const supplies=a.consumables??={version:1,counts:{},until:{},visited:{}};
     (supplies.visited??={}).windhaven=true;
    }
-   if(row.id===api.smithId){
+   if(workshop(row.id)){
     if(!p.gear?.claimed?.['story.leonForgeBlade'])StoryLedger.grantLeonBlade(p,activeCharacterSlot);
-    else StoryLedger.lessonBlade(p,activeCharacterSlot);
-    p.coins=Math.max(6,p.coins||0);
+    const blade=StoryLedger.lessonBlade(p,activeCharacterSlot,true);
+    if(row.id===api.optionId&&blade&&blade.enhance===0)blade.enhance=1;
+    p.coins=Math.max(row.id===api.smithId?12:6,p.coins||0);
    }
   }
   sync();return true;
@@ -255,7 +261,7 @@ window.LeafChapter=(()=>{
  function debugSkip(){
   if(!on()||number()<=keys.length)return debugFinishPatrol();
   const s=state(),q=current();
-  if(q.id===api.smithId)delete p.story.forgeBladeUid;
+  if(q.id===api.optionId)delete p.story.forgeBladeUid;
   const nextStage=debugStages()[s.index+1];
   if(nextStage){
    debugStart(nextStage.id);
@@ -278,11 +284,23 @@ window.LeafChapter=(()=>{
  const registered=()=>p.story.springs?.active?.spring_windhaven===true;
  function trainingLines(q){
   const n=number(),o=q.objectives[0];
+  if(q.id===api.optionId){
+   if(q.status==='ready')return [
+    '어디 보자. 아까와는 다른 힘이 깃들었구나. 칼날은 어떠냐?',
+    '@날은 그대로예요. 강화한 힘도 남아 있고요!',
+    '그래. 다음엔 새로 뽑은 옵션이 네 싸움에 더 도움이 될지 생각해 보고 고르렴.'];
+   if(q.status==='active')return ['보든에게 가서 옵션 재설정을 고르렴. 강화한 강철 사냥칼에 새 옵션을 적용하고 내게 돌아오너라.'];
+   return ['칼 이름 아래를 다시 보렴. 고유 공격력 밑에 있는 한 줄, 그게 추가 옵션이야.',
+    '@칼은 마음에 드는데, 저 한 줄만 바꿀 수도 있나요?',
+    '물론이지. 보든에게 옵션 재설정을 부탁해 보렴. 고유 공격력과 강화 단계는 그대로 남고, 추가 옵션의 줄 수도 같단다.',
+    '이 칼은 새 옵션을 뽑을 때마다 6코인이 들어. 마음에 안 들면 기존 옵션을 남겨도 돼. 쓴 코인은 돌아오지 않으니 잘 살펴보렴.',
+    '이번엔 방금 강화한 강철 사냥칼에 새 옵션을 한 번 적용해 보렴. 어떻게 달라졌는지 내게도 보여 주겠니?'];
+  }
   if(q.id===api.smithId){
    if(q.status==='ready')return [
     '어디 한번 보자. 날이 한결 반듯해졌구나. 직접 해 보니 어떤 차이가 있더냐?',
     '@공격력이 8에서 9로 올랐어요. 그런데 칼 이름은 여전히 흰색이에요.',
-    '그래, 그 차이를 기억해 두렴. 오늘은 여기까지 하자. 칼은 네가 잘 간직하거라.'];
+    '그래, 그 차이를 기억해 두렴. 이번엔 칼에 깃든 다른 힘을 살펴보자꾸나.'];
    if(q.status==='active')return ['샘 왼쪽에 보든의 대장간이 있단다. 내가 준 강철 사냥칼을 +1로 강화해서 보여 주렴.'];
    return ['자, 이번엔 네 손으로 해 볼 차례다. 내가 준 강철 사냥칼을 가지고 샘 왼쪽 대장간으로 가 보렴.',
     '보든에게 칼을 맡기면 돼. 첫 강화에는 6코인이 든단다. +1까지만 강화해서 내게 보여 주겠니?'];
@@ -400,7 +418,7 @@ window.LeafChapter=(()=>{
   StoryDialogue.open({...q,alwaysShow:true,npc:'레온',fieldLines:trainingLines(q),total:choice?q.objectives[0].total:0},choice?'offer':'field',()=>{
    if(slot!==activeCharacterSlot||a!==p.story||p.map!==map||current()?.id!==q.id||current().status!==q.status)return;
    if(offer&&!api.accept(slot,q.id,'leon')){
-    if(q.id===api.smithId)msg('강철 사냥칼을 확인한 뒤 다시 말을 걸어 주세요.');
+    if(workshop(q.id))msg('강철 사냥칼을 확인한 뒤 다시 말을 걸어 주세요.');
     return;
    }
    if((known||q.status==='ready')&&place()===q.reportMapId&&api.report(slot,q.id,'leon')&&on())talk('leon');

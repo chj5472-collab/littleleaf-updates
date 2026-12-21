@@ -92,7 +92,18 @@ window.LeafOptions=(()=>{
   for(const row of g.inventory)if(row)counts.set(row.uid,(counts.get(row.uid)||0)+1);
   return g.inventory.filter(row=>supported(row)&&counts.get(row.uid)===1&&!row.pending);
  }
- function session({player,slot,current,random=Math.random,first=false}){
+ // The guided draw excludes the exact current line, preserving relative weights.
+ function lessonRoll(random,old){
+  const choices=outcomes.flatMap(o=>o.grades.map(g=>({weight:g.rate,
+   line:{[o.type]:o.type==='critChancePct'?criticalTiers[g.rank].chance:g.rank}})))
+   .filter(c=>describe([c.line]).text!==old);
+  const n=random();
+  if(!Number.isFinite(n)||n<0||n>=1)return null;
+  let point=n*choices.reduce((sum,c)=>sum+c.weight,0);
+  for(const c of choices)if((point-=c.weight)<0)return [c.line];
+  return [choices.at(-1).line];
+ }
+ function session({player,slot,current,random=Math.random,first=false,lessonUid=null}){
   if(!player||!valid(slot)||typeof current!=='function'||typeof random!=='function')throw TypeError('옵션 연결 오류');
   const gear=player.gear;
   let closed=false,offer=null,choice=null;
@@ -103,7 +114,7 @@ window.LeafOptions=(()=>{
    const worn=first?window.LeafFirstJob.equipped(player,row):gear.equipped?.[E.slots[index%7]]===row.uid;
    const lesson=player.story?.id==='knife'&&player.story.status==='active'&&!player.story.count&&
     row.uid===player.story.knifeUid||player.story?.id==='veronTrade'&&player.story.saleIds?.includes(row.uid);
-   const reason=lesson?'lesson':option.rank<0||!valid(level)?'unknown':
+   const reason=row.uid===player.story?.forgeBladeUid&&row.uid!==lessonUid?'leon':lesson?'lesson':option.rank<0||!valid(level)?'unknown':
     !valid(coins)||coins<cost?'funds':null;
    return {uid:row.uid,itemId:row.itemId,slot,index,tier,grade:E.gradeOf(row),base:E.intrinsic(row),level,worn,cost,coins,reason,
     option:Object.freeze(option)};
@@ -129,7 +140,7 @@ window.LeafOptions=(()=>{
    if(!offer||ticket!==offer.ticket)return null;
    const record=offer;offer=null;
    if(!unchanged(record))return null;
-   const next=rollLines(random,Math.max(1,record.row.options?.length||0));
+   const next=lessonUid===ticket.uid&&record.row.options?.length===1?lessonRoll(random,ticket.option.text):rollLines(random,Math.max(1,record.row.options?.length||0));
    if(!next||!unchanged(record))return null;
    player.coins-=ticket.cost;
    const result=Object.freeze({uid:ticket.uid,slot,cost:ticket.cost,coins:player.coins,

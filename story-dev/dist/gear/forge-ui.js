@@ -25,7 +25,48 @@ window.LeafForgeScreen=(()=>{
   return sprite;
  }
  // One panel is shared by the counter and the separate, reproducible F8 inventory.
- function mount(root,{start,current,lab=false,capacity=0,settled=null,counterName='',lessonUid=null}){
+ function tutorial(root,active,id){
+  const shop=root.closest?.('.ll-shop');
+  let guide=null,step=null,frameId=0;
+  function position(){
+   frameId=0;
+   if(!guide||!step||!active())return;
+   const {overlay,caption,hand}=guide,r=step.getBoundingClientRect();
+   overlay.hidden=!r.width||r.bottom<0||r.top>innerHeight;
+   if(overlay.hidden)return;
+   const origin=overlay.getBoundingClientRect();
+   const x=r.left+r.width/2,above=r.bottom+100>innerHeight;
+   const y=above?r.top-54:r.bottom+2;
+   hand.classList.toggle('rg-up',above);
+   hand.style.left=(x-16-origin.left)+'px';hand.style.top=(y-origin.top)+'px';
+   caption.style.left=(Math.max(6,Math.min(innerWidth-caption.offsetWidth-6,x-caption.offsetWidth/2))-origin.left)+'px';
+   caption.style.top=((above?y-caption.offsetHeight:y+51)-origin.top)+'px';
+  }
+  function follow(){
+   if(step&&!frameId)frameId=requestAnimationFrame(position);
+  }
+  function point(node,label,prompt=null){
+   if(!node||!window.LeafTutorialHand)return;
+   if(!guide){
+    guide=window.LeafTutorialHand(id);
+    window.addEventListener('resize',follow);
+    window.addEventListener('scroll',follow,true);
+   }
+   step=node;guide.caption.textContent=label;
+   (prompt||shop||document.body).append(guide.overlay);
+   node.scrollIntoView({block:'nearest',inline:'nearest'});
+   follow();
+  }
+  return {point,close(){
+   if(guide){
+    window.removeEventListener('resize',follow);
+    window.removeEventListener('scroll',follow,true);
+    if(frameId)cancelAnimationFrame(frameId);
+    guide.overlay.remove();
+   }
+  }};
+ }
+ function mount(root,{start,current,lab=false,capacity=0,settled=null,counterName='',lessonUid=null,optionLesson=null}){
   // Only the connected counter can charge the active character.
   const connected=typeof settled==='function'&&!lab;
   let session=start(),tier=0,uid=null,ticket=null,busy=false,timer=null,closed=false,targetsOnly=false;
@@ -67,38 +108,12 @@ window.LeafForgeScreen=(()=>{
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
   const projection=el('div','lf-projection'),balanceAfter=el('span','lf-after');
   quote.append(chance,cost,balanceAfter);
-  let prompt=null,selected=false,finished=false,guide=null,step=null,frameId=0;
+  let prompt=null,selected=false,finished=false;
+  const pointer=connected&&(lessonUid||optionLesson)?tutorial(root,active,'forge-guide'):null;
+  const point=(node,label)=>pointer?.point(node,label,prompt);
   const shop=root.closest?.('.ll-shop');
-  function position(){
-   frameId=0;
-   if(!guide||!step||!active())return;
-   const {overlay,caption,hand}=guide,r=step.getBoundingClientRect();
-   overlay.hidden=!r.width||r.bottom<0||r.top>innerHeight;
-   if(overlay.hidden)return;
-   const origin=overlay.getBoundingClientRect();
-   const x=r.left+r.width/2,above=r.bottom+100>innerHeight;
-   const y=above?r.top-54:r.bottom+2;
-   hand.classList.toggle('rg-up',above);
-   hand.style.left=(x-16-origin.left)+'px';hand.style.top=(y-origin.top)+'px';
-   caption.style.left=(Math.max(6,Math.min(innerWidth-caption.offsetWidth-6,x-caption.offsetWidth/2))-origin.left)+'px';
-   caption.style.top=((above?y-caption.offsetHeight:y+51)-origin.top)+'px';
-  }
-  function follow(){
-   if(step&&!frameId)frameId=requestAnimationFrame(position);
-  }
-  function point(node,label){
-   if(!node||!connected||!lessonUid||!window.LeafTutorialHand)return;
-   if(!guide){
-    guide=window.LeafTutorialHand('forge-guide');
-    window.addEventListener('resize',follow);
-    window.addEventListener('scroll',follow,true);
-   }
-   step=node;guide.caption.textContent=label;
-   (prompt||shop||document.body).append(guide.overlay);
-   node.scrollIntoView({block:'nearest',inline:'nearest'});
-   follow();
-  }
   function coach(){
+   if(optionLesson)return point(shop?.querySelector('.lo-toggle'),'옵션 재설정을 누르세요');
    if(!lessonUid||!ticket||finished)return;
    if(ticket.uid!==lessonUid||!selected)point(grid.querySelector('[data-gift]'),'레온이 준 강철 사냥칼을 선택하세요');
    else if(ticket.reason==='funds')point(balance,'강화하려면 6코인이 필요해요');
@@ -187,7 +202,7 @@ window.LeafForgeScreen=(()=>{
   box.append(rack,desk,note);root.replaceChildren(box);
   function lock(){
    reset.disabled=busy;filter.disabled=busy;
-   run.disabled=!!(lessonUid&&(finished||!selected||uid!==lessonUid))||busy||!!ticket?.reason||!ticket;
+   run.disabled=!!optionLesson||!!(lessonUid&&(finished||!selected||uid!==lessonUid))||busy||!!ticket?.reason||!ticket;
    for(const b of tabs.children)b.disabled=busy;
    for(const b of grid.children)if(b.className==='lf-piece')b.disabled=busy;
   }
@@ -304,12 +319,7 @@ window.LeafForgeScreen=(()=>{
   render();
   return {close(){
    closed=true;
-   if(guide){
-    window.removeEventListener('resize',follow);
-    window.removeEventListener('scroll',follow,true);
-    if(frameId)cancelAnimationFrame(frameId);
-    guide.overlay.remove();
-   }
+   pointer?.close();
    if(prompt){prompt.close();prompt.remove();prompt=null}
    observer?.disconnect();session.close();
    if(timer!==null)window.clearTimeout(timer);
@@ -320,5 +330,5 @@ window.LeafForgeScreen=(()=>{
   const current=()=>true;
   return mount(root,{lab:true,current,start:()=>F.practice(player,0,current)});
  }
- return Object.freeze({mount,lab});
+ return Object.freeze({mount,lab,tutorial});
 })();

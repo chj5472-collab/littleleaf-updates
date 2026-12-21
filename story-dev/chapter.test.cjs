@@ -871,9 +871,35 @@ test('Leon stays in town until 30/35/40 and arrival at camp, including save relo
  assert.equal(p.coins,8);assert.equal(L.current().status,'ready');assert.equal(L.focus()[0],3050);
  assert.equal(forge.quote(blade.uid).reason,'leon');
  assert(!L.talk('leon'));host.close();reload();assert.equal(L.current().status,'ready');
- p.x=s.marker();s.talk();assert.match(finish(),/한결 반듯/);
+ p.x=s.marker();s.talk();const lines=finish();
+ for(const word of ['한결 반듯','추가 옵션','6코인','새 옵션'])assert(lines.includes(word),word);
+ assert.equal(L.current().id,c.LeafWindhaven.optionId);assert.equal(L.current().status,'active');
+ assert.equal(p.story.forgeBladeUid,blade.uid);assert.equal(p.coins,8);
+ reload();assert.equal(L.focus()[0],2000);p.x=2000;
+ assert(greet(()=>shop=true));assert.match(finish(),/옵션 재설정/);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/options.js','utf8'),c);
+ const now=vm.runInContext('StoryLedger',c).session(p,0);
+ c.LeafOptionScreen={mount(root,config){desk=config;return {}}};
+ c.attachLeafGearHost({ui:{bind(x){host=x;return ()=>{}}},model:now.model,link:now.link,optionPolicy:c.LeafOptions,
+  quote:()=>0,manualEquip:()=>{},changed:()=>{}});
+ assert(host.open(s.shopAt()));assert(host.forge({},()=>true));assert.equal(desk.optionLesson,blade.uid);
+ assert(!desk.lessonUid);assert(host.options({},()=>true));assert.equal(desk.lessonUid,blade.uid);
+ const options=desk.start(),target=p.gear.inventory.find(r=>r.uid===blade.uid);
+ assert(!now.model.sell(blade.uid,5));assert.equal(target.enhance,1);
+ p.coins=18;
+ const draw=uid=>{const offer=options.draw(options.quote(uid));desk.settled({phase:'draw',...offer});return offer};
+ const replace=offer=>{assert(options.resolve(offer,true));desk.settled({phase:'replace',...offer})};
+ replace(draw(other.uid));assert.equal(L.current().status,'active');
+ const kept=draw(blade.uid);assert(options.resolve(kept,false));assert.equal(L.current().status,'active');
+ const offer=draw(blade.uid);assert.notEqual(offer.before.text,offer.after.text);
+ assert.equal(L.current().status,'active');assert.equal(p.coins,0);
+ replace(offer);assert.equal(L.current().status,'ready');assert.equal(L.focus()[0],3050);
+ assert.equal(target.enhance,1);assert.equal(target.baseRoll,8);assert.equal(target.options.length,1);
+ assert.equal(c.LeafOptions.describe(target.options).text,offer.after.text);
+ assert(!L.talk('leon'));host.close();reload();assert.equal(L.current().status,'ready');
+ p.x=s.marker();s.talk();assert.match(finish(),/칼날/);
  assert.equal(L.current(),null);assert.equal(p.story.forgeBladeUid,undefined);
- assert.equal(L.log().at(-1).status,'completed');assert.equal(p.coins,8);
+ assert.equal(L.log().at(-1).status,'completed');assert.equal(p.coins,0);
  assert.equal(p.gear.inventory.find(r=>r.uid===blade.uid).enhance,1);
 });
 
@@ -995,7 +1021,7 @@ test('F8 lists all stages once and starts every Windhaven quest at the actual gi
  delete c.addEventListener; // Use the headless field after binding the F8 key.
  const select=get('lab-stage');
  for(const [i,row] of L.debugStages().entries()){
-  f8();assert.equal(select.options.length,24);assert.equal(new Set(select.options.map(o=>o.value)).size,24);
+  f8();assert.equal(select.options.length,25);assert.equal(new Set(select.options.map(o=>o.value)).size,25);
   assert(select.options.some(o=>o.value===row.id&&o.text.includes(row.title)));
   select.value=row.id;get('lab-jump').onclick();
   assert.equal(L.number(),i+1);assert.equal(L.current().title,row.title);
@@ -1009,21 +1035,22 @@ test('F8 lists all stages once and starts every Windhaven quest at the actual gi
    assert(L.awaitingScroll());assert(c.LeafConsumables.use('return_windhaven',0).ok);
    assert.equal(p.map,s.ids.windhaven);
   }else if(i===8)assert.equal(L.current().id,c.LeafWindhaven.smithId);
-  else if(i===9){
+  else if(i===9||i===10){
+   if(i===10)assert.equal(p.gear.inventory.find(r=>r.uid===p.story.forgeBladeUid).enhance,1);
    assert.equal(L.current().targetNpcId,'windhaven_smith');assert(L.debugNear());
    assert.equal(s.shopAt().target,'windhaven_smith');
   }else assert.equal(L.current().status,'active');
  }
  assert.equal(p.gear.inventory.filter(r=>r.itemId==='steel_hunting_knife').length,1);
- assert.equal(p.coins,6);
+ assert.equal(p.coins,12);
 });
 test('F8 direct forge starts preserve receipts and do not duplicate blades or lower balances',()=>{
  const {s,c,L}=world(true),p=c.p;Object.assign(c,{initializeStats(){},restoreCharacterQuickbar(){}});
  p.coins=100;
  for(let i=0;i<2;i++){
   s.jump(c.LeafWindhaven.smithId);assert.equal(p.coins,100);assert.equal(p.gear.inventory.length,1);
-  assert(L.talk('leon'));assert.equal(L.current().targetNpcId,'windhaven_smith');
-  assert(L.debugSkip());assert(!L.on());assert(!p.story.history[c.LeafWindhaven.smithId]);
+  assert(L.talk('leon'));assert.equal(L.current().targetNpcId,i===0?'windhaven_smith':'leon');
+  assert(L.debugSkip());assert.equal(L.current().id,c.LeafWindhaven.optionId);assert(L.debugSkip());assert(!L.on());assert(!p.story.history[c.LeafWindhaven.smithId]);
  }
 });
 test('F8 skips across the town and camp without overwriting existing XP or reward history',()=>{
@@ -1036,4 +1063,24 @@ test('F8 skips across the town and camp without overwriting existing XP or rewar
   assert.equal(JSON.stringify(p.story.history),receipts);assert.equal(p.xp,0);
  }
  assert(!L.on());s.restore();assert(!L.on());
+});
+test('Option lesson recovers a completed forge save and only changes the extra line on acceptance',()=>{
+ const {s,c,L}=world(true),p=c.p;
+ const old=c.LeafWindhaven.list().slice(0,10).map(q=>q.id);
+ Object.assign(p.story,{chapter:1,place:'windhaven',id:'patrol',status:'done',count:30,
+  journal:{version:1,entries:{},pins:[],muted:[],windhaven:{version:1,pace:2,index:10,route:1,items:{},history:old,active:null}}});
+ const ledger=vm.runInContext('StoryLedger',c),blade=ledger.grantLeonBlade(p,0);
+ blade.enhance=1;delete p.story.forgeBladeUid;
+ const duplicate=ledger.session(p,0).model.receive(blade.itemId);
+ Object.assign(duplicate,{baseRoll:8,options:[{walkPct:1}]});
+ s.restore();c.loadMap(s.ids.windhaven);
+ assert.equal(p.story.forgeBladeUid,blade.uid);assert.equal(L.current().id,c.LeafWindhaven.optionId);
+ assert(L.debugNear());assert(L.talk('leon'));assert(L.debugNear());
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/options.js','utf8'),c);
+ const session=c.LeafOptions.session({player:p,slot:0,current:()=>true,lessonUid:blade.uid,random:()=>.85});
+ p.coins=5;assert.equal(session.quote(blade.uid).reason,'funds');
+ p.coins=6;const result=session.draw(session.quote(blade.uid));
+ assert.notEqual(result.before.text,result.after.text);assert.equal(p.coins,0);
+ session.close();assert.equal(blade.options[0].walkPct,1);
+ assert.equal(L.current().status,'active');assert.equal(blade.enhance,1);
 });

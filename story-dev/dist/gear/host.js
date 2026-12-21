@@ -108,6 +108,11 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   notify?.(kind==='equip'?'장비 장착':'장비 해제');
   return true;
  }
+ function tutorialTarget(counter,questId){
+  const q=window.LeafChapter?.current?.();
+  if(!questId||counter!=='windhaven_smith'||q?.id!==questId||q.targetNpcId!==counter)return null;
+  return gear.inventory.find(r=>r.uid===player.story?.forgeBladeUid&&!r.pending)?.uid;
+ }
  function forge(root,visiting){
   const counter=shop;
   // A real enhancement must stay bound to the same physical NPC and character.
@@ -116,10 +121,10 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    typeof activeCharacterSlot!=='undefined'&&player===p&&slot===activeCharacterSlot&&Story.shopAt()?.target===counter;
   const current=()=>valid()&&shop===counter&&['duncan','windhaven_smith'].includes(counter)&&atNPC()&&visiting();
   if(!current())return null;
-  const lessonUid=counter==='windhaven_smith'&&window.LeafChapter?.current()?.targetNpcId===counter?
-   gear.inventory.find(r=>r.uid===player.story?.forgeBladeUid&&!r.pending)?.uid:null;
+  const lessonUid=tutorialTarget(counter,window.LeafWindhaven?.smithId);
+  const optionLesson=tutorialTarget(counter,window.LeafWindhaven?.optionId);
   return window.LeafForgeScreen.mount(root,{
-   lessonUid,
+   lessonUid,optionLesson,
    current,capacity:model.capacity,counterName:counter==='duncan'?'던컨':'바람결 마을 대장장이',
    start:()=>window.LeafForge.session({player,slot,current,lessonUid}),
    // The session already settled the cost and rank, even for a failed roll.
@@ -136,11 +141,18 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    typeof activeCharacterSlot!=='undefined'&&player===p&&slot===activeCharacterSlot&&Story.shopAt()?.target===counter;
   const current=()=>valid()&&shop===counter&&['duncan','camp','windhaven_smith'].includes(counter)&&atNPC()&&visiting();
   if(!optionPolicy||!current())return null;
+  const lessonUid=tutorialTarget(counter,window.LeafWindhaven?.optionId);
   return window.LeafOptionScreen.mount(root,{
+   lessonUid,
    current,counterName:counter==='duncan'?'던컨':counter==='camp'?'야영지 상인':'바람결 마을 대장장이',
-   start:()=>optionPolicy.session({player,slot,current}),
+   start:()=>optionPolicy.session({player,slot,current,lessonUid}),
    // Save the fee even if the new result is discarded. No second debit on replace.
-   settled:result=>changed({player,slot,kind:'options',uid:result.uid,shop,phase:result.phase})
+   settled:result=>{
+    if(lessonUid&&result.uid===lessonUid&&result.phase==='replace'&&current())
+     window.LeafChapter.record('option','steel_hunting_knife',{uid:lessonUid,phase:result.phase,
+      before:result.before.text,after:result.after.text});
+    changed({player,slot,kind:'options',uid:result.uid,shop,phase:result.phase});
+   }
   });
  }
  // Validate the complete basket again before changing any inventory.

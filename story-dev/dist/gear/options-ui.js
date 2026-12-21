@@ -55,7 +55,7 @@ window.LeafOptionScreen=(()=>{
   banner.append(layer);
  }
  // One modal per workshop. Cancelling a replacement leaves the paid roll pending.
- function ask(owner,item,quote,offer){
+ function ask(owner,item,quote,offer,point){
   if(!owner.isConnected||owner.querySelector('.lo-confirm'))return Promise.resolve(false);
   const modal=el('dialog','lf-confirm lo-confirm');
   const title=offer?offer.before.label+' 옵션 교체':'옵션 재설정';
@@ -78,7 +78,7 @@ window.LeafOptionScreen=(()=>{
     el('span','','보유 코인'),el('strong','',coins(quote.coins)+' → '+coins(quote.coins-quote.cost)+' 코인'));
    card.append(terms,el('p','lf-confirm-warning','새 옵션을 뽑을 때 비용이 차감돼요. 기존 옵션을 유지해도 코인은 돌아오지 않아요.'));
   }
-  return present(owner,modal,heading,card,offer?'새 옵션으로 교체':'새 옵션 뽑기');
+  return present(owner,modal,heading,card,offer?'새 옵션으로 교체':'새 옵션 뽑기',point);
  }
  // Keep the protection decision separate from the final transaction.
  function askSale(owner,entries,balance,total,count,final){
@@ -116,7 +116,7 @@ window.LeafOptionScreen=(()=>{
   card.append(list,terms,el('p','lf-confirm-warning',warning));
   return present(owner,modal,heading,card,final?'판매 확정':'이번만 해제');
  }
- function present(owner,modal,heading,card,action){
+ function present(owner,modal,heading,card,action,point){
   return new Promise(resolve=>{
    let done=false;
    function settle(yes){
@@ -138,12 +138,23 @@ window.LeafOptionScreen=(()=>{
     if(e.repeat&&['Enter','Space'].includes(e.code))e.preventDefault();
    };
    owner.append(modal);modal.showModal();cancel.focus({preventScroll:true});
+   point?.(confirm,action+' 버튼을 누르세요',modal);
   });
  }
- function mount(root,{start,current,lab=false,settled=null,counterName=''}){
+ function mount(root,{start,current,lab=false,settled=null,counterName='',lessonUid=null}){
   const live=!lab&&typeof settled==='function';
   let working=start(),uid=null,ticket=null,result=null,closed=false,busy=false;
   const active=()=>!closed&&current();
+  const pointer=live&&lessonUid?window.LeafForgeScreen.tutorial(root,active,'option-guide'):null;
+  let picked=false,finished=false;
+  function coach(){
+   if(!pointer)return;
+   if(finished)return pointer.point(root.closest('.ll-shop')?.querySelector('.ll-shop-head button:last-child')||message,'대장간을 닫고 레온에게 돌아가세요');
+   if(result)return pointer.point(actions.querySelector('.lo-take'),'비교한 뒤 새 옵션을 적용하세요');
+   if(!picked)return pointer.point(grid.querySelector('[data-gift]'),'강화한 강철 사냥칼을 선택하세요');
+   if(ticket?.reason==='funds')return pointer.point(balance,'옵션을 뽑으려면 6코인이 필요해요');
+   pointer.point(actions.querySelector('.lo-draw'),'옵션 재설정을 누르세요');
+  }
   const box=el('section','lf-forge lo-workshop'),rack=el('section','lf-rack'),desk=el('section','lf-desk');
   const bar=el('div','lf-bar'),balance=el('strong','lf-balance');
   bar.append(el('strong','lf-label',lab?'획득한 시험 장비':'보유 장비'),balance);
@@ -182,6 +193,10 @@ window.LeafOptionScreen=(()=>{
   const log=el('details','lo-probability lo-log');
   log.hidden=true;log.append(el('summary','lo-probability-title','최근 재설정 기록'),history);
   desk.append(top,banner,faces,odds,rule,probability,actions,message,log);
+  if(pointer){
+   odds.remove();probability.remove();
+   rule.textContent='레온의 수업 중에는 현재와 똑같은 추가 옵션은 나오지 않아요.';
+  }
   const note=el('p','lf-note',live?(counterName?counterName+' · ':'')+'뽑을 때 비용이 차감돼요. 창을 닫으면 기존 옵션을 유지해요.':
    lab?'시험 장비 21종과 연습 코인 200개를 사용해요. 실제 캐릭터에는 반영되지 않아요.':
    '옵션 연습 · 보유 장비의 복사본과 연습 코인 200개를 사용해요. 실제 장비와 코인은 그대로예요.');
@@ -192,10 +207,11 @@ window.LeafOptionScreen=(()=>{
   async function finish(offer,accept,event){
    if(!active()||busy||!result||offer!==result||event?.detail>1)return;
    busy=true;
-   if(accept&&offer.before.protected&&!await ask(box,identity(),null,offer)){busy=false;return}
+   if(accept&&offer.before.protected&&!await ask(box,identity(),null,offer,pointer?.point)){busy=false;coach();return}
    if(!active()||result!==offer){busy=false;return}
    result=null;
    const ok=working.resolve(offer,accept);
+   if(ok&&accept&&lessonUid===offer.uid)finished=true;
    if(ok&&accept&&live)settled({phase:'replace',...offer});
    busy=false;
    const phase=ok?(accept?'apply':'keep'):'';
@@ -205,7 +221,7 @@ window.LeafOptionScreen=(()=>{
   async function draw(q,event){
    if(!active()||busy||result||!q||ticket!==q||q.reason||event?.detail>1)return;
    busy=true;
-   if(live&&!await ask(box,identity(),q)){busy=false;return}
+   if(live&&!await ask(box,identity(),q,null,pointer?.point)){busy=false;coach();return}
    if(!active()||ticket!==q||result){busy=false;return}
    result=working.draw(q);
    if(result){
@@ -231,8 +247,9 @@ window.LeafOptionScreen=(()=>{
    const buttons=rows.map((row,i)=>{
     const b=button('lf-piece lo-piece','',()=>{
      if(!active()||result||busy||!b.isConnected)return;
-     uid=row.uid;render();grid.children[i]?.focus({preventScroll:true});
+     picked=row.uid===lessonUid;uid=row.uid;render();grid.children[i]?.focus({preventScroll:true});
     });
+    if(lessonUid===row.uid){b.dataset.gift='1';b.style.outline='3px solid #fff075'}
     b.dataset.rank=String(row.option.rank);b.disabled=!!result;
     b.setAttribute('aria-pressed',String(row.uid===uid));
     b.title=(i+1)+'번 · '+items[row.index].name+' +'+row.level+' · '+row.option.label+' · '+row.option.text;
@@ -273,14 +290,15 @@ window.LeafOptionScreen=(()=>{
    }else if(ticket){
     const q=ticket;
     const label=q.reason&&q.reason!=='funds'?'재설정 불가':(live?'옵션 재설정':'재설정 연습')+' · '+q.cost+' 코인';
-    const run=button('lf-run lo-draw',label,e=>draw(q,e));run.disabled=!!q.reason;actions.append(run);
+    const run=button('lf-run lo-draw',label,e=>draw(q,e));run.disabled=!!q.reason||!!pointer&&(!picked||finished);actions.append(run);
    }
-   const reason={lesson:'던컨의 장비 수업을 먼저 마쳐 주세요.',unknown:'기존 옵션 형식을 보호하기 위해 조회만 가능해요.',
+   const reason={leon:'레온의 수업에 사용 중인 장비예요.',lesson:'던컨의 장비 수업을 먼저 마쳐 주세요.',unknown:'기존 옵션 형식을 보호하기 위해 조회만 가능해요.',
     funds:'코인이 부족해요.'}[ticket?.reason];
    message.textContent=status||reason||'기존 옵션을 유지해도 뽑기 비용은 소모돼요.';
+   coach();
   }
   render();
-  return {close(){closed=true;box.querySelector('.lo-confirm')?.close();working.close();ticket=result=null}};
+  return {close(){closed=true;pointer?.close();box.querySelector('.lo-confirm')?.close();working.close();ticket=result=null}};
  }
  function lab(root){return mount(root,{start:()=>O.sample(),current:()=>true,lab:true})}
  return Object.freeze({mount,lab,comparison,ask,askSale});
