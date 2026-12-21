@@ -972,9 +972,9 @@ test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/5
  assert.equal(s.marker(),3050);assert.equal(L.focus()[0],3050);
  p.x=3050;s.talk();assert.match(finish(),/정말 수고 많았다/);
  assert(p.story.history[c.LeafWindhaven.bossId].xp>0);
- assert.equal(L.current(),null);reload();assert.equal(s.marker(),3050);assert.equal(count(),0);
- const paid=p.xp;p.x=3050;s.talk();assert.match(finish(),/정말 수고 많았다/);assert.equal(p.xp,paid);
- assert.equal(L.log().at(-1).status,'completed');
+ assert.equal(L.current().id,c.LeafWindhaven.trialId);reload();assert.equal(L.route().to,"hall");
+ const paid=p.xp;p.x=3050;s.talk();assert.match(finish(),/성소/);assert.equal(p.xp,paid);
+ assert.equal(L.log().at(-2).status,'completed');
 });
 
 test('Robin demonstrates the throw at Lv.2, reserving the first SP even across cancellation and reload',()=>{
@@ -1126,7 +1126,7 @@ test('F8 lists all stages once and starts every Windhaven quest at the actual gi
  const {s,c,L,p,get,f8}=labWorld();
  const select=get('lab-stage');
  for(const [i,row] of L.debugStages().entries()){
-  f8();assert.equal(select.options.length,31);assert.equal(new Set(select.options.map(o=>o.value)).size,31);
+  f8();assert.equal(select.options.length,32);assert.equal(new Set(select.options.map(o=>o.value)).size,32);
   assert(select.options.some(o=>o.value===row.id&&o.text.includes(row.title)));
   select.value=row.id;get('lab-jump').onclick();
   assert.equal(L.number(),i+1);assert.equal(L.current().title,row.title);
@@ -1247,8 +1247,9 @@ test('older guardian saves put Leon in Windhaven after the kill, including scrol
   assert(c.LeafConsumables.use('return_windhaven',0).ok);assert.equal(p.map,s.ids.windhaven);
   assert.equal(s.marker(),3050);assert.equal(p.x,2700);p.x=3050;
   let lines;c.StoryDialogue.open=(q,mode,finish)=>{lines=q.fieldLines;finish()};
-  s.talk();assert.deepEqual([...lines],['무사히 돌아왔구나. 정말 수고 많았다.']);
-  assert(!L.on());assert.equal(p.xp>0,!done);
+  s.talk();assert.equal(lines[0],'무사히 돌아왔구나. 정말 수고 많았다.');
+  for(const path of Object.values(api.paths))assert(lines.join('').includes(path.name));
+  assert(!lines.join('').includes('2차'));assert.equal(L.current().id,api.trialId);assert.equal(L.current().status,'active');assert.equal(p.xp>0,!done);
  }
 });
 test('Lv.5–10 hunts pay exactly 45% per cycle and 30% on report regardless of player level',()=>{
@@ -1274,7 +1275,7 @@ test('Lv.5–10 hunts pay exactly 45% per cycle and 30% on report regardless of 
    assert.equal(earned+report,c.xpToNextLevel(q.level)*75/100);
   }
  }
- c.p.level=10;assert.equal(L.reward(quests.length-1).xp,225);
+ c.p.level=10;assert.equal(L.reward(quests.findIndex(q=>q.id===c.LeafWindhaven.bossId)).xp,225);
 });
 test('F8 resets XP but an actual fresh forest report still pays exactly once',()=>{
  for(const prior of [null,'patrol','windhaven:03']){
@@ -1299,4 +1300,29 @@ test('F8 resets XP but an actual fresh forest report still pays exactly once',()
   s.restore();assert.equal(p.xp,187.5);
   if(prior)assert.equal(p.story.history[prior].xp,62.5);
  }
+});
+for(const job of ['warrior','mage','archer','fighter'])test('statue trial and single harbor ticket for '+job,()=>{
+ const {s,c,L}=world(),p=c.p,api=c.LeafWindhaven;
+ Object.assign(c,{initializeStats(){},restoreCharacterQuickbar(){}});
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/harbor.js','utf8')+';LeafHarbor.install(MAPS,Story.ids)',c);
+ let choose,lines;
+ c.StoryTrial.choosePath=(paths,confirm)=>{choose=confirm};
+ c.StoryDialogue.open=(q,mode,finish)=>{lines=q.fieldLines.join(' ');finish()};
+ s.jump(api.trialId);p.x=3050;s.talk();assert.equal(L.current().status,'active');
+ assert(!c.MAPS[p.map].portals.some(e=>e.to==='hall'));
+ function enter(){p.x=4790;assert(L.portal());assert.equal(p.map,c.JOB_GATE)}
+ function leave(){p.x=1360;assert(L.portal());assert.equal(p.map,s.ids.windhaven);assert.equal(p.x,4790)}
+ enter();assert(L.record('trial','fighter'));assert(!L.record('trial','fighter'));leave();
+ p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(s.ids.windhaven);
+ p.x=3050;s.talk();assert(!choose);enter();
+ for(const key of ['mage','warrior','archer'])assert(L.record('trial',key));
+ assert.equal(L.current().status,'ready');leave();
+ p.x=3050;s.talk();assert(choose);assert(!api.report(0,api.trialId,'leon','fake'));
+ s.talk();choose(job);assert(lines.includes(api.paths[job].town));assert.match(lines,/바람잎 항구에서 만나자/);
+ choose('fighter');s.talk();assert(!p.job);assert(!L.on());
+ p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(s.ids.windhaven);
+ const state=p.story.journal.windhaven;assert.equal(state.destinationJob,job);
+ assert.deepEqual(Object.entries(state.items).filter(([k,v])=>v&&k.startsWith('pass_')),[[api.paths[job].ticket,1]]);
+ const passes=c.LeafQuestItems.snapshot().filter(r=>r.count>0&&r.id.startsWith('pass_'));assert.equal(passes.length,1);assert.equal(passes[0].name,api.paths[job].town+'행 승선권');
+ assert.equal(L.route().to,'leafHarbor');p.x=4310;assert(L.portal());assert.equal(p.map,s.ids.leafHarbor);p.x=140;assert(L.portal());assert.equal(p.map,s.ids.windhaven);
 });

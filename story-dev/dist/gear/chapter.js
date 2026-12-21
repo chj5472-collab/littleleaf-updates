@@ -8,7 +8,13 @@ window.LeafChapterUI=(()=>{
   ['corrupted_leaf',['햇살잎 마을의 잿더미에서 발견한 잎새다. 꿈에서 본 잎과 모양이 같다.','ash']],
   ['corrupted_leaf_core',['타락한 수정방울이 남긴 검은 잎새다. 중심에서 검붉은 빛이 맥박처럼 뛰고 있다.','windhaven:20']]
  ]);
- const icon=id=>items.has(id)?'gear/quest/'+id+'.webp':null;
+ const tickets=new Set();
+ for(const path of Object.values(window.LeafWindhaven?.paths||{})){
+  tickets.add(path.ticket);
+  items.set(path.ticket,['레온이 건넨 '+path.town+'행 배표. 바람결 마을 동쪽 성소 옆 바람잎 항구에서 레온을 만나자.',LeafWindhaven.trialId]);
+ }
+ const passArt='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" shape-rendering="crispEdges"><g transform="rotate(-12 24 24)"><path fill="#ffe5a0" stroke="#714125" stroke-width="2" d="M3 11H45V21H42V27H45V37H3V27H6V21H3Z"/><path fill="#16615d" d="M8 15H31V33H8Z"/><path fill="#fff3ce" d="M18 16V26H11ZM20 17V26H28ZM10 27H29L25 31H14Z"/><path stroke="#ad6337" stroke-dasharray="3 2" stroke-width="2" d="M35 13V36"/></g></svg>');
+ const icon=id=>tickets.has(id)?passArt:items.has(id)?'gear/quest/'+id+'.webp':null;
  const el=(tag,cls,text)=>{
   const n=document.createElement(tag);n.className=cls;if(text!=null)n.textContent=text;return n;
  };

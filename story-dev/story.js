@@ -1085,6 +1085,7 @@ const Story=(()=>{
  }
  function brief(q,mode){
   if(q.id.startsWith('windhaven:')){
+   if(q.id===window.LeafWindhaven?.trialId)return q.status==='ready'?'원하는 직업을 고르면 해당 마을행 승선권을 받습니다.':'네 영웅의 전당 · 네 직업으로 한 번씩 적중한 뒤 레온에게 보고';
    if(q.id===window.LeafWindhaven?.levelId)return '10레벨 달성 → 모닥불 야영지의 레온에게 보고';
    if(q.id===window.LeafWindhaven?.backId)return '모닥불 야영지에서 레온과 대화';
    if(q.id!==window.LeafWindhaven?.bossId&&q.objectives?.[0]?.kind==='kill'){
@@ -1150,6 +1151,12 @@ const Story=(()=>{
   if(chapter()&&LeafChapter.talk())return true;
   if(chapter())return Windhaven.talk();
   if(travel()&&locations()==='windhaven'&&marker()!=null&&Math.abs(marker()-p.x)<=134&&Math.abs(p.y-GROUND)<=20){
+   const route=LeafWindhaven.paths?.[get().journal?.windhaven?.destinationJob];
+   if(route){
+    StoryDialogue.open({id:'harbor-reminder',npc:'레온',npcId:'leon',fieldLines:[
+     route.town+'행 승선권은 잘 챙겼니? 성소 바로 왼쪽 길로 가렴. 바람잎 항구에서 만나자.']},'field',()=>{});
+    return true;
+   }
    const cleared=get().journal?.windhaven?.history?.at(-1)===LeafWindhaven.bossId;
    if(!cleared&&!get().history?.['windhaven:training-08'])return false;
    const line=cleared?LeafChapter.bossGreeting:'천천히 준비하렴. 난 여기서 기다리마.';
@@ -1270,7 +1277,9 @@ const Story=(()=>{
   let title,guide,step;
   if(p.map===JOB_GATE){
    step=1;title=map.name;
-   guide=(p.job?'':('석상 앞에서 '+talk+' · 직업 체험\n'))+'오른쪽 출구에서 '+down+' · 레온 만나기';
+   const trial=window.LeafChapter?.current();
+   const count=trial?.id===window.LeafWindhaven?.trialId&&trial?trial.objectives.filter(o=>o.count).length:0;
+   guide=(p.job?'':'석상 앞에서 '+talk+' · 직업 체험 '+count+'/4\n')+'오른쪽 출구에서 '+down+' · 바람결 마을로';
   }else if(map.leonX){
    step=1;title='레온과의 약속';
    guide='레온 곁에서 '+talk+' · '+(window.LeafRoads?.firstTown?.()!=null?'직업 마을로 이동':p.job?'교관에게 이동':'직업 선택')+'\n왼쪽 출구 · 네 영웅의 전당';

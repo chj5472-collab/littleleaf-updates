@@ -21,12 +21,13 @@ window.LeafChapter=(()=>{
  '검게 물든 성소에서 침식된 석상병 55기를 처치하고 야영지의 레온에게 보고하자.',
  '사냥터에서 10레벨을 달성한 뒤 모닥불 야영지의 레온에게 돌아가자.',
  '검게 물든 성소 오른쪽의 붉은 포탈로 암흑잎의 봉인전에 들어가 잠식된 이끼거북을 처치한 뒤 바람결 마을 생명의 샘 오른쪽에서 레온을 만나자.',
+ '바람결 마을 동쪽 성소에 들어가 네 직업으로 한 번씩 적중한 뒤 레온에게 돌아가자.',
  ];
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
  const completed=()=>!p.job&&!!p.story?.chapter&&state()?.index>=3;
  const trail=id=>MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
- const travel=()=>on()||completed()&&(['wind','windhaven'].includes(place())||trail(place()));
+ const travel=()=>on()||completed()&&(['wind','windhaven','hall'].includes(place())||trail(place()));
  const number=()=>(state()?.index||0)+1;
  const place=()=>MAPS[p.map]?.pathHall?'hall':MAPS[p.map]?.leonX?'ridge':MAPS[p.map]?.room?'mentor':MAPS[p.map]?.storyId;
  let last,cache;
@@ -54,6 +55,7 @@ window.LeafChapter=(()=>{
   return (Math.floor(units*(count+1)/total)-Math.floor(units*count/total))/2;
  }
  function reward(i){
+  if(rows[i]?.id===api.trialId)return {coins:0,xp:0,items:[],itemLabel:'선택한 마을행 승선권 × 1'};
   if(rows[i]?.id===api.forgeId)return {coins:0,xp:0,items:['steel_hunting_knife']};
   if(i===3||i===7||rows[i]?.id===api.levelId||rows[i]?.id===api.backId||workshop(rows[i]?.id))return {coins:0,xp:0,items:[]};
   const q=rows[i];
@@ -139,6 +141,7 @@ window.LeafChapter=(()=>{
     if(r.xp)gainXP(r.xp);
     if(q.id===api.forgeId)r.itemLabel=event?.pending?'강철 사냥칼 · 가방이 가득 차 수령 대기 중':'강철 사냥칼 × 1';
     if(q.id===api.smithId)r.bladeUid=a.forgeBladeUid;
+    if(q.id===api.trialId)r.itemLabel=api.paths[event.path].town+'행 승선권 × 1';
     if(n!==1&&n!==4&&n!==8&&q.id!==api.levelId&&q.id!==api.backId&&!workshop(q.id))StoryRewards.show(q,r);
    }
   }
@@ -156,17 +159,19 @@ window.LeafChapter=(()=>{
   if(!completed()&&on())return e.to==='wind'&&(e.from??place())==='ruins';
   if(!completed()||p.story.actorCue)return false;
   const from=e.from??place();
+  if(e.kind==='sanctuary')return from==='hall'||p.level>=10;
   if(e.ascent)return true;
   return from==='wind'&&e.to==='windhaven'||from==='windhaven'&&e.to==='wind';
  }
  function route(){
+  if(completed()&&!on()&&state().destinationJob&&place()==='windhaven')return Windhaven.linksFrom('windhaven').find(e=>e.to==='leafHarbor');
   if(completed()&&!on()&&!state().route)return Windhaven.linksFrom(place()).find(e=>!e.ascent&&open(e));
   if(!on())return;
   if(awaitingScroll())return;
   if(current()?.id===api.levelId&&current().status==='active'&&
     (MAPS[p.map].ascent!=null||MAPS[p.map].huntLevel||place()==='wind'))return;
   const target=targetMap(),goal=target==='mentor'?'ridge':target,from=place();
-  if(goal===from||!Story.here())return;
+  if(goal===from||!Story.here()&&from!=='hall')return;
   const queue=[[from,null]],seen=new Set([from]);
   for(const [id,first] of queue)for(const e of Windhaven.linksFrom(id)){
    if(seen.has(e.to)||!open(e))continue;
@@ -213,6 +218,8 @@ window.LeafChapter=(()=>{
  const awaitingScroll=()=>number()===8&&current()?.status==='active'&&next(current())?.kind==='scroll';
  function focus(){
   if(awaitingScroll())return [];
+  if(current()?.id===api.trialId&&place()==='windhaven'&&current().status==='active')
+   return [Windhaven.sanctuary.x,GROUND,'dropThrough','빛이 새어 나오는 성소 입장',true];
   if(current()?.id===api.bossId&&current().status==='ready'&&place()==='windhaven')
    return [marker(),GROUND,'talk','생명의 샘 오른쪽에서 레온과 대화'];
   if(workshop(current()?.id)&&place()==='windhaven'){
@@ -235,6 +242,12 @@ window.LeafChapter=(()=>{
   return marker()==null?[]:[marker(),GROUND,'talk','레온과 대화'];
  }
  function instruction(){
+  if(current()?.id===api.trialId){
+   const q=current();
+   if(q.status==='active')return '동쪽 성소에서 네 직업 체험 · '+q.objectives.filter(o=>o.count).length+'/4';
+   return q.status==='ready'?'바람결 마을 레온에게 원하는 직업 말하기':'바람결 마을 레온과 대화';
+  }
+  if(completed()&&!on()&&state().destinationJob&&place()==='windhaven')return '바람잎 항구에서 레온과 만나기';
   if(completed()&&!on())return state().route?'':place()==='wind'?'오른쪽 포탈로 바람결 마을 이동':'';
   if(!on())return '';
   if(current().id===api.bossId&&current().status==='ready')
@@ -351,7 +364,57 @@ window.LeafChapter=(()=>{
     '잘 돌아왔다. 자, 불 가까이 앉거라. 네 몫은 따뜻하게 데워 뒀다.']
   }
  };
+ function statueLines(q){
+  if(q.status==='ready')return [
+   '네 가지 길을 다 걸어 봤구나. 어땠니? 어느 무기를 쥐었을 때 다시 한 번 해 보고 싶었느냐?',
+   '@마지막엔 석상 앞에서 한참을 고민했어요. 이제 알 것 같아요.',
+   '그래. 네가 고른 길을 듣고 싶구나. 어떤 직업으로 전직하고 싶니?'];
+  if(q.status==='active')return ['성소는 바람잎 항구로 가는 길 바로 오른쪽에 있단다. 빛나는 문 앞에서 아래쪽 키를 눌러 보렴.',
+   '네 직업으로 수련 상대를 한 번씩 맞혀 보고, 전당 오른쪽 출구로 돌아오너라.'];
+  return [bossGreeting,
+   '처음 숲에서 만났던 날이 떠오르는구나. 그때는 검을 쥔 네 손이 어찌나 떨리던지.',
+   '그런 네가 혼자서 봉인전까지 들어가 그 녀석을 놓아주었어. 정말 잘했다. 네가 참 자랑스럽구나.',
+   '@거북이가 사라진 자리에 작은 초록 잎이 남았어요. 그 아이도 이제 편해졌겠죠?',
+   '그래. 그 녀석이 마지막으로 길을 하나 더 열어 주었나 보다. 이번엔 네가 갈 길을 말이야.',
+   '앞으로도 지금껏 배운 걸 잊지 말거라. 적의 움직임을 읽고, 장비를 손보고, 네 힘을 어디에 쓸지 스스로 정하는 거다.',
+   '이제 더 강해지는 길을 알려 주마. 네게 맞는 싸움법을 골라 그 길의 스승에게 배우는 걸 전직이라고 한단다.',
+   '전사는 묵직한 대검 한 번으로 앞을 가로막은 적들을 쓸어 내지.',
+   '마법사는 마력을 한곳에 모았다가 터뜨려 주변의 적까지 휩쓴단다.',
+   '궁수는 멀리서 빈틈을 노려 화살 한 발로 줄지어 선 적을 꿰뚫고,',
+   '격투가는 눈 깜짝할 사이에 파고들어 주먹과 발로 연달아 몰아붙이지.',
+   '@말로만 들어서는 제가 뭘 잘할지 모르겠어요.',
+   '그럴 줄 알았다. 마을 동쪽, 항구로 가는 길을 지나면 금빛이 새어 나오는 성소가 보일 게다.',
+   '문 앞에서 아래쪽 키를 누르면 네 영웅의 전당에 들어갈 수 있어. 석상에 말을 걸어 네 직업을 직접 체험해 보렴.',
+   '각 직업으로 수련 상대를 한 번씩 맞혀 보고 돌아오너라. 네가 어떤 길을 택할지 벌써 궁금하구나.'];
+ }
+ function statueTalk(id){
+  const q=current(),hero=p,slot=activeCharacterSlot;
+  const valid=()=>p===hero&&slot===activeCharacterSlot&&place()==='windhaven'&&p.hp>0&&
+   current()?.id===q.id&&current().status===q.status&&marker()!=null&&Math.abs(p.x-marker())<=134&&Math.abs(p.y-GROUND)<=20;
+  if(id&&id!=='leon'||!valid())return false;
+  const card={...q,npc:'레온',npcId:'leon',alwaysShow:true,total:0};
+  StoryDialogue.open({...card,fieldLines:statueLines(q)},'field',()=>{
+   if(!valid())return;
+   if(q.status==='available')return api.accept(slot,q.id,'leon');
+   if(q.status!=='ready')return;
+   StoryTrial.choosePath(api.paths,key=>{
+    if(!valid()||!Object.hasOwn(api.paths,key))return;
+    const {name,town}=api.paths[key];
+    StoryDialogue.open({...card,fieldLines:[
+     '@저는 '+name+'의 길을 걷고 싶어요.',
+     '그래, '+name+'라면 '+town+'로 가거라. 그곳에 네게 전직을 가르쳐 줄 스승이 계신다.',
+     '@타라가 알려 준 곳이네요. 바다 건너라던데, 어떻게 가면 돼요?',
+     '성소 바로 왼쪽 길이 바람잎 항구로 이어진단다. 거기서 '+town+'행 배를 타면 돼.',
+     '자, 이건 '+town+'행 승선권 한 장이다. 잃어버리지 않게 잘 챙기렴.',
+     '나도 곧 뒤따라가마. 바람잎 항구에서 만나자.']},'field',()=>{
+      if(valid()&&api.report(slot,q.id,'leon',key))msg(town+'행 승선권 × 1 획득');
+     });
+   });
+  });
+  return true;
+ }
  function trainingLines(q){
+  if(q.id===api.trialId)return statueLines(q);
   const n=number(),o=q.objectives[0];
   if(q.id===api.levelId){
    const memory=['아까 네가 말한 그 소리 말이다. 돌바닥을 세 번 긁고, 잠시 멎었다가 또 세 번. 혹시 그랬니?',
@@ -366,7 +429,7 @@ window.LeafChapter=(()=>{
    return [...memory,'문을 열기 전에 한 가지 약속하자. 사냥터에서 10레벨을 달성하고 내게 돌아오렴. 그때 내가 아는 이야기를 다 해 주마.'];
   }
   if(q.id===api.bossId){
-   if(q.status==='ready')return [bossGreeting];
+   if(q.status==='ready')return statueLines({status:'available'});
    if(q.status==='active')return ['검게 물든 성소 맨 오른쪽의 붉은 포탈이 봉인전으로 이어진단다.',
     '녀석이 크게 몸을 웅크리면 공격을 멈추고 바닥에 표시된 범위에서 벗어나거라.'];
    return ['문 너머에는 이끼거북 한 마리가 살고 있어. 길을 잃은 아이들을 등에 태워 숲 밖까지 데려다주던 녀석이지.',
@@ -525,6 +588,10 @@ window.LeafChapter=(()=>{
     if(workshop(q.id))msg('강철 사냥칼을 확인한 뒤 다시 말을 걸어 주세요.');
     return;
    }
+   if(q.id===api.bossId&&q.status==='ready'){
+    if(api.report(slot,q.id,'leon'))api.accept(slot,api.trialId,'leon');
+    return;
+   }
    if((known||q.status==='ready')&&place()===q.reportMapId&&api.report(slot,q.id,'leon')&&on())talk('leon');
   });
   return true;
@@ -555,6 +622,7 @@ window.LeafChapter=(()=>{
  function talk(id){
   if(!on()||StoryTrial.active()||p.story.actorCue||p.story.crystalX!=null)return false;
   const q=current(),n=number(),a=p.story,slot=activeCharacterSlot,map=p.map;
+  if(q.id===api.trialId)return statueTalk(id);
   if(q.id===api.forgeId||(n===8&&q.status==='ready'))return bladeTalk(id);
   if(q.id===api.backId&&q.status!=='available'){
    if(id&&id!=='leon'||place()!=='camp'||marker()==null||Math.abs(p.x-marker())>134||Math.abs(p.y-GROUND)>20)return false;

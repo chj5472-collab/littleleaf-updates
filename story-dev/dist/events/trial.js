@@ -40,11 +40,23 @@ const StoryTrial=(()=>{
   sheet.close();clearHeldInputs();
   if(saved||speaking){speaking=false;Story.paused=false;$('world').focus({preventScroll:true})}
  }
+ function choosePath(paths,confirm){
+  if(saved||sheet.open||Story.paused||menuOpen||!started||p.job||window.leafLoading)return;
+  heading('바람결 마을　/　레온','어떤 직업으로 전직하고 싶니?');
+  part('p','원하는 직업을 고르면 해당 마을행 승선권을 받을 수 있습니다. 전직은 마을에서 진행됩니다.');
+  const grid=part('div','');grid.className='lp-grid';
+  for(const [id] of choices){
+   const path=paths[id],card=button(grid,'',()=>{dismiss();confirm(id)});
+   part('strong',path.name,card);part('b',path.town+'행',card);part('span',path.style,card);
+  }
+  const back=button(part('footer',''),'조금 더 생각할게요',dismiss);
+  speaking=true;Story.paused=true;sheet.showModal();back.focus();
+ }
  function retry(i){dismiss();choose(i)}
  function compare(){
   if(!saved||sheet.open)return;
   heading('환영의 수련장　/　체험 기록','어떤 전투가 잘 맞았나요?');
-  part('p',saved.hall?'카드를 누르면 다시 연습할 수 있어요. 전당 오른쪽 출구로 나가면 레온을 만날 수 있어요.':'카드를 누르면 다시 연습할 수 있어요. 실제 전직은 10레벨에 교관과 대화한 뒤 결정해요.');
+  part('p',saved.hall?'직업마다 수련 상대를 한 번씩 맞혀 보세요. 전당 오른쪽 출구는 바람결 마을로 이어집니다.':'카드를 누르면 다시 연습할 수 있어요. 실제 전직은 10레벨에 교관과 대화한 뒤 결정해요.');
   const grid=part('div','');grid.className='lp-grid';
   choices.forEach(([id,weapon],i)=>{
    const card=button(grid,'',()=>retry(i));
@@ -53,7 +65,7 @@ const StoryTrial=(()=>{
    part('b',styles[i],card);
    part('span',JOB_ITEMS[id][weapon].name,card);
    part('span',traits(id),card);
-   part('small',saved.hits[i]?'누적 적중 '+saved.hits[i]+'회':'아직 적중 없음',card);
+   part('small',saved.hits[i]?'누적 적중 '+saved.hits[i]+'회':saved.visited.has(i)?'체험 완료':'아직 적중 없음',card);
   });
   const row=part('footer','');
   button(row,'연습 계속　Esc',dismiss);
@@ -67,9 +79,11 @@ const StoryTrial=(()=>{
   if(saved)return;
   const map=MAPS[p.map],key=keyName(bindings.talk)||'대화';
   if(map.pathHall){
+   const trial=window.LeafChapter?.current?.();
+   const tried=trial?.id===window.LeafWindhaven?.trialId?trial?.objectives:null;
    SkyTrial.hallStones.forEach((x,i)=>{
     const near=!p.job&&Math.abs(p.x-x)<=122&&Math.abs(p.y-GROUND)<20;
-    const label=JOBS[choices[i][0]].name+(near?' · '+key+' 체험':'');
+    const label=(tried?.[i]?.count?'✓ ':'')+JOBS[choices[i][0]].name+(near?' · '+key+' 체험':'');
     const w=near?206:108;
     round(ctx,x-w/2,205,w,34,12,near?'#28583cfa':'#18233ee6');
     text(ctx,label,x,228,17,near?'#ffdf81':'#fff5d8');
@@ -353,7 +367,9 @@ const StoryTrial=(()=>{
    if(p.level<10||Math.abs(p.x-SkyTrial.hallStones[initial])>122||Math.abs(p.y-GROUND)>=20)return;
   }else if(!Story.match()||p.story?.id!=='try'||p.story.status!=='ready')return;
   save();clearHeldInputs();
-  saved={hall,hero:p,slot:activeCharacterSlot,mobs,platforms,projectiles,floats,action,cam,jobEvents,jobFX,jobCooldowns,cool,skillCool,rockCool,jumpCool,jumpFX,immune,attack,diagonalJumpDirection,fighterHighJump,skillTab,visited:new Set(),hits:[0,0,0,0]};
+  const quest=hall&&window.LeafChapter?.current?.();
+  const tested=quest&&quest.id===window.LeafWindhaven?.trialId?quest.objectives.flatMap((o,i)=>o.count?[i]:[]):[];
+  saved={hall,hero:p,slot:activeCharacterSlot,mobs,platforms,projectiles,floats,action,cam,jobEvents,jobFX,jobCooldowns,cool,skillCool,rockCool,jumpCool,jumpFX,immune,attack,diagonalJumpDirection,fighterHighJump,skillTab,visited:new Set(tested),hits:[0,0,0,0]};
   activeCharacterSlot=null;
   document.body.classList.add('trying-job');box.hidden=false;
   try{choose(initial)}catch(e){exit(false);throw e}
@@ -403,12 +419,16 @@ const StoryTrial=(()=>{
   clearHeldInputs();
   ({hero:p,slot:activeCharacterSlot,mobs,platforms,projectiles,floats,action,cam,jobEvents,jobFX,jobCooldowns,cool,skillCool,rockCool,jumpCool,jumpFX,immune,attack,diagonalJumpDirection,fighterHighJump,skillTab}=original);
   box.hidden=true;document.body.classList.remove('trying-job');
+  if(original.hall&&window.LeafChapter?.current?.()?.id===window.LeafWindhaven?.trialId&&window.LeafWindhaven?.trialId){
+   // Commit only after restoring the real character and its save slot.
+   for(const i of original.visited)if(original.hits[i])LeafChapter.record('trial',choices[i][0]);
+  }
   if(!original.hall&&finish&&Story.match()&&p.story.id==='try'&&p.story.status==='ready'){
    if(typeof LeafChapter!=='undefined'&&LeafChapter.on()&&original.visited.size)LeafChapter.record('trial','finish');
    else {Story.accept(true);Story.complete()}
   }
   refreshMenus();hud();$('world').focus({preventScroll:true});
-  if(original.hall)msg('오른쪽 출구로 나가면 레온을 만날 수 있어요.');else if(!finish)msg('모험가로 돌아왔어요. 레온에게 다시 말을 걸면 체험할 수 있어요.')
+  if(original.hall)msg(original.visited.size===4?'네 직업 체험 완료 · 오른쪽 출구로 나가 바람결 마을의 레온을 만나세요.':'직업 체험 '+original.visited.size+'/4 · 각 직업으로 수련 상대를 맞혀 보세요.');else if(!finish)msg('모험가로 돌아왔어요. 레온에게 다시 말을 걸면 체험할 수 있어요.')
  }
  function run(key){
   if(!saved)return;
@@ -442,6 +462,6 @@ const StoryTrial=(()=>{
  window.addEventListener('keydown',input,true);window.addEventListener('keyup',input,true);
  window.addEventListener('blur',()=>{if(saved)clearHeldInputs()});
  function mentorSpeaking(){return sheet.open}
- return {mentorSpeaking,firstLesson:job=>lessons[job]?.slice(),open,active,frame,contact,chapterTalk,firstBoard,firstTalk,drawPaths,interact,welcome}
+ return {choosePath,mentorSpeaking,firstLesson:job=>lessons[job]?.slice(),open,active,frame,contact,chapterTalk,firstBoard,firstTalk,drawPaths,interact,welcome}
 })();
 

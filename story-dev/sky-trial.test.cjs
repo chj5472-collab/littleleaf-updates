@@ -141,7 +141,10 @@ test('the hall and ridge load only their own floor and the shared guardian atlas
   assert.equal(field.images(),images);assert.equal(map.width,width);
   assert.equal(images.length,2);assert.equal(images[0].src,'assets/story/sky-trial/'+key+'.webp');
   const b=fs.readFileSync(path.join(root,'dist',images[0].src));
-  assert.deepEqual([b.readUInt16LE(26),b.readUInt16LE(28)],[width,720]);
+  const size=b.toString('ascii',12,16)==='VP8L'
+   ?[1+(b.readUInt32LE(21)&0x3fff),1+((b.readUInt32LE(21)>>>14)&0x3fff)]
+   :[b.readUInt16LE(26),b.readUInt16LE(28)];
+  assert.deepEqual(size,[width,720]);
   images[0].naturalWidth=width;images[1].naturalWidth=1200;
   for(const x of [0,width-1280]){
    draws.length=0;assert(field.draw(w.ctx,x,1280,1));

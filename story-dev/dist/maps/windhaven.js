@@ -6,7 +6,13 @@ const Windhaven=(()=>{
  // Keep the original slot numbers for saves, but retire the old shortcut gates.
  data.links=data.links.filter(e=>!(e.from===town.storyId&&['training','camp','trial','hall'].includes(e.to)||
   ['training','camp'].includes(e.from)&&e.to===town.storyId||e.from==='crystal'&&e.to==='cave'));
- town.portals=data.links.filter(e=>e.from===town.storyId);
+ // The painted doorway is a passage, never a portal sprite or sign.
+ const sanctuary={id:'windhaven_to_hall',from:town.storyId,to:'hall',x:4790,y:574,
+  rangeX:64,rangeY:22,kind:'sanctuary',label:'네 영웅의 전당',arrival:{x:160,y:574,dir:1}};
+ const home=data.links.find(e=>e.id==='hall_to_windhaven');
+ Object.assign(home,{x:1360,kind:'sanctuary',arrival:{x:4790,y:574,dir:-1}});
+ data.links.push(sanctuary);
+ town.portals=data.links.filter(e=>e.from===town.storyId&&e!==sanctuary);
  const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
  const site=town.storyId,people=[...town.npcs,data.campMerchant];
  const {FieldDetails,WindhavenField,LifeSpringArt,TownArt}=WindhavenArt;
@@ -99,7 +105,7 @@ const Windhaven=(()=>{
   if(ids[site]!=null)return;
   // Append after the original outlook. Original saves refer to its number.
   const m={...town,music:"windhaven",platforms:[],leafField:field,spring:{...data.springs[town.springId]},
-   portals:linksFrom(site),shops:town.shops.map(s=>({...s})),npcs:town.npcs.map(n=>({...n}))};
+   portals:linksFrom(site).filter(e=>e!==sanctuary),shops:town.shops.map(s=>({...s})),npcs:town.npcs.map(n=>({...n}))};
   ids[site]=maps.push(m)-1;
   for(const [id,i] of Object.entries(ids)){
    const map=maps[i];if(!map)continue;
@@ -141,11 +147,28 @@ const Windhaven=(()=>{
  function returnX(next){
   return linksFrom(site).find(e=>next!=null&&indexOf(e.to)===next)?.x??785;
  }
+ function doorway(g,view,width,t){
+  const x=sanctuary.x-view;
+  if(x< -148||x>width+148)return;
+  const time=reduced.matches?0:t;
+  g.save();g.translate(x,0);g.globalCompositeOperation='lighter';
+  const shine=g.createLinearGradient(0,330,0,562);
+  shine.addColorStop(0,'#ffdf8300');shine.addColorStop(.42,'#ffe19099');shine.addColorStop(1,'#ffd26700');
+  g.globalAlpha=.63+.09*Math.sin(time*2);
+  g.fillStyle=shine;g.beginPath();g.moveTo(-21,330);g.lineTo(21,330);g.lineTo(125,562);g.lineTo(-125,562);g.fill();
+  for(let i=0;i<19;i++){
+   const v=(time*.32+i*.618)%1;
+   g.globalAlpha=.8*Math.sin(v*Math.PI);
+   g.fillStyle='#ffe498';g.fillRect(Math.round(Math.sin(i*34+time*.6)*(83-42*v)),Math.round(544-176*v),3,4);
+  }
+  g.restore();
+ }
  function draw(g,view,width,t){
   if(images().some(i=>!i.naturalWidth))return false;
   root();
   const next=Story.exit();
   TownArt.draw(g,data,art,{view,width,still:reduced.matches,t,locked:e=>!isOpen(e,next),renderSpring:false});
+  if(isOpen(sanctuary,next))doorway(g,view,width,t);
   if(preview(g,view,width))return true;
   if(window.LeafSprings?.snapshot())graphics().spring(g,view,width,reduced.matches);
   if(!window.LeafSprings?.snapshot()){
@@ -239,7 +262,7 @@ const Windhaven=(()=>{
  function demoPortal(open){override=open}
  const field=Object.freeze({images,draw,enter(){},place:()=>null,slime:()=>false,burst(){},sign(){},
   shadow(g,actor,ground){ellipse(g,actor.x,ground,22,4,'#46281259')},portalHeight:140});
- return Object.freeze({springImage:()=>image("roots"),data,install,images,arrive,audio,foreground,merchantTag,npc,talk,greet,say,bind,lockedPortal,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
+ return Object.freeze({sanctuary,springImage:()=>image("roots"),data,install,images,arrive,audio,foreground,merchantTag,npc,talk,greet,say,bind,lockedPortal,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
 })();
 if(typeof window!=='undefined')window.LeafWindhavenField=Windhaven;
 

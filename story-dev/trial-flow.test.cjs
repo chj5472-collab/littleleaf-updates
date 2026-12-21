@@ -216,3 +216,19 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' keeps field da
  assert.equal(fields,16);
  assert.equal(run('LeafJobChapters.active()'),null);
 });
+test('Hall hits commit to the restored slot and Leon allows cancelling the ticket choice',()=>{
+ const {run,key,sheet}=fixture();
+ run(`p.level=10;p.story={chapter:1};p.map=JOB_GATE;p.x=290;
+ const hits=[],paths=Object.fromEntries(Object.keys(ROUTES).map(name=>[name,{name,town:name,style:name}]));
+ window.LeafWindhaven={trialId:'hall'};
+ window.LeafChapter={current:()=>({id:'hall',objectives:[{count:0},{count:0},{count:0},{count:0}]}),
+  record:(type,key)=>hits.push([type,key,activeCharacterSlot])};
+ let chosen='';StoryTrial.interact();StoryTrial.contact();StoryTrial.contact()`);
+ key('Digit2');key('Digit3');run('StoryTrial.contact()');
+ assert.equal(run('hits.length'),0);key('Escape');
+ assert.equal(run('JSON.stringify(hits)'),JSON.stringify([['trial','warrior',2],['trial','archer',2]]));
+ const select=()=>run('StoryTrial.choosePath(paths,k=>chosen=k)');
+ select();assert(sheet.open);key('Escape');assert.equal(run('chosen'),'');assert(!run('Story.paused'));
+ select();sheet.children.find(x=>x.className==='lp-grid').children[3].onclick();
+ assert.equal(run('chosen'),'fighter');assert(!run('Story.paused'));assert(!run('p.job'));
+});

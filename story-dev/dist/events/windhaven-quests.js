@@ -44,6 +44,18 @@ window.LeafWindhaven=(()=>{
  const levelId='windhaven:level-ten',bossId='windhaven:sealed-guardian';
  add(9,'문을 열기 전에',l,[goal('darkSanctum','level','ten','10레벨 달성')],l,levelId);
  add(10,'문 너머의 발톱 소리',l,[goal('cave','kill','corrupted_crystal_slime','잠식된 이끼거북 처치')],v,bossId);
+ const trialId='windhaven:four-statues';
+ const paths=Object.freeze({
+  warrior:{name:'전사',town:'돌바람 마을',style:'대검으로 여러 적을 한꺼번에 베어 내는 길'},
+  mage:{name:'마법사',town:'물거울 마을',style:'마력을 모아 적들 사이에 폭발을 일으키는 길'},
+  archer:{name:'궁수',town:'솔바람 초소',style:'먼 거리에서 화살로 적의 대열을 꿰뚫는 길'},
+  fighter:{name:'격투가',town:'온돌재 마을',style:'순식간에 파고들어 주먹과 발로 연타하는 길'}
+ });
+ for(const [key,path] of Object.entries(paths)){
+  path.ticket='pass_'+key;names[path.ticket]=path.town+'행 승선권';Object.freeze(path);
+ }
+ add(10,'네 석상 앞에서',v,[Object.entries(paths).map(([key,path])=>
+  goal('hall','trial',key,path.name+' 체험 · 수련 상대 맞히기'))],v,trialId);
  const balanced=()=>true,contract=q=>q;
  const copy=o=>JSON.parse(JSON.stringify(o));
  const owner=()=>typeof p!=='undefined'&&p?.story&&typeof activeCharacterSlot==='number'&&
@@ -112,9 +124,9 @@ window.LeafWindhaven=(()=>{
   const a=s.active,cur=view(q,s);
   if(action==='accept'){
    if(a||map!==q.giverMapId||e.npcId!==q.npcId)return false;
-   if(id===levelId||id===bossId){
+   if(id===levelId||id===bossId||id===trialId){
     const x=window.LeafChapter.marker();
-    if(x==null||Math.abs(p.x-x)>134||Math.abs(p.y-GROUND)>20||id===bossId&&p.level<10)return false;
+    if(x==null||Math.abs(p.x-x)>134||Math.abs(p.y-GROUND)>20||id!==levelId&&p.level<10)return false;
    }
    if(id===smithId||id===optionId){
     const x=window.LeafChapter.marker();
@@ -176,6 +188,13 @@ window.LeafWindhaven=(()=>{
     if(!blade)return false;
     e.pending=!!blade.pending;
    }
+   if(id===trialId){
+    if(!Object.hasOwn(paths,e.path)||p.level<10)return false;
+    const path=paths[e.path];
+    s.destinationJob=e.path;
+    for(const other of Object.values(paths))delete s.items[other.ticket];
+    s.items[path.ticket]=1;
+   }
    if(id===optionId)delete p.story.forgeBladeUid;
    s.history.push(id);s.index++;s.active=null;skipRetired(s);
   }else return false;
@@ -186,9 +205,9 @@ window.LeafWindhaven=(()=>{
   const s=state(),q=s&&(s.index<3||s.route)&&atCursor(s.index);
   return q?view(q,s):null;
  }
- return Object.freeze({forgeId,smithId,optionId,backId,levelId,bossId,itemName:id=>names[id],readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
+ return Object.freeze({trialId,paths,forgeId,smithId,optionId,backId,levelId,bossId,itemName:id=>names[id],readCurrent,balanced,skipRetired,list:(modern=balanced())=>copy(rows.map(q=>contract(q,modern))),snapshot,
   accept:(slot,id,npcId)=>change(slot,id,'accept',{npcId}),
   record:(slot,id,event)=>change(slot,id,'record',event),
-  report:(slot,id,npcId)=>change(slot,id,'report',{npcId})});
+  report:(slot,id,npcId,path)=>change(slot,id,'report',{npcId,path})});
 })();
 window.LeafQuestItems=Object.freeze({nameOf:window.LeafWindhaven.itemName,snapshot:()=>window.LeafWindhaven.snapshot()?.items??[]});
