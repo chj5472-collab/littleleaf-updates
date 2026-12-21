@@ -92,3 +92,23 @@ test('first use saves and heals per village; walking never registers, repeat hea
  assert.equal(p.story.springs.active.spring_a,true);assert.equal(p.story.springs.active.spring_b,true);
  assert.equal(events.filter(x=>x==='activate').length,2);
 });
+
+test('Sunleaf leaves open in both motion settings and finish after the controller returns to near',()=>{
+ for(const still of [false,true]){
+  let now=0,q={id:'spring_sunleaf',mapId:'village',state:'activate'};
+  const host={LeafSprings:{snapshot:()=>q},addEventListener(){},removeEventListener(){}};
+  const spring={...point,id:q.id,art:'sprout',baseY:538};
+  const field=WindhavenField.create({layout:{springs:{[q.id]:spring}},art:{},host,clock:()=>now});
+  const frame=t=>{
+   now=t;if(now>=1.2)q.state='near';
+   const sizes=[],c=new Proxy(canvas(),{get:(obj,k)=>k==='scale'?(w,h)=>sizes.push(w):obj[k]});
+   assert(field.spring(c,0,1280,still));assert.equal(c.depth,0);
+   return sizes.filter(x=>x>2).length;
+  };
+  assert.equal(frame(0),0);assert.equal(frame(.72),0);
+  assert(frame(1.86)>0);assert(frame(2.61)>0);
+  assert(!field.canPrompt(still));
+  assert.equal(frame(3.14),0);assert(field.canPrompt(still));
+  field.dispose();
+ }
+});

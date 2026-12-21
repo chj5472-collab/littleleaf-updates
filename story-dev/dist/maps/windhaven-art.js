@@ -374,11 +374,114 @@ const LifeSpringArt=(()=>{
    else star(c,x,z,2+i%5,i%2?b:a,sin(f*PI)*v);
   }
  }
+ // Native screen pixels, independent of the enlarged basin's transform.
+ const budRows=[
+  '             1111111',
+  '          1115666651',
+  '       111566755541',
+  '     11566775544541',
+  '    156776554455431',
+  '   1566555446544321',
+  '  1555444565443321',
+  ' 1444345654433221',
+  ' 143356544332221',
+  ' 13365433322211',
+  ' 125432222111',
+  ' 124222111',
+  ' 122111',
+  ' 111'
+ ];
+ const budColors=[
+  ['','#174522','#237528','#3ba127','#6ad422','#b0f429','#eaff62','#ffffec'],
+  ['','#724018','#9b5917','#cf7a12','#fca414','#ffd735','#fff877','#ffffee']
+ ];
+ // Cache just two tiny source sprites, with a rectangle fallback for headless renderers.
+ const buds=[];
+ function bud(c,x,y,w,h,dir,angle,gold,alpha){
+  const k=gold?1:0;
+  if(!buds[k]){
+   const runs=[];
+   budRows.forEach((row,j)=>{
+    for(let i=0;i<row.length;){
+     let end=i+1;while(row[end]===row[i])end++;
+     if(row[i]!==' ')runs.push([budColors[k][+row[i]],i,j,end-i]);
+     i=end;
+    }
+   });
+   const src=typeof OffscreenCanvas==='function'?new OffscreenCanvas(20,14):null;
+   const draw=g=>{for(const [color,u,v,n] of runs){g.fillStyle=color;g.fillRect(u,v,n,1)}};
+   if(src)draw(src.getContext('2d'));
+   buds[k]=src?g=>g.drawImage(src,0,0):draw;
+  }
+  c.save();c.globalAlpha=sat(alpha);c.translate(round(x),round(y));c.scale(dir,1);
+  c.rotate(angle);c.scale(w/20,h/14);c.translate(0,-14);buds[k](c);c.restore();
+ }
+ function leafBlessing(c,age,still){
+  if(age<0||age>=registrationSeconds)return;
+  const sec=Math.floor(age*48)/48;
+  const ramp=(a,b)=>{const u=sat((sec-a)/(b-a));return u*u*(3-2*u)};
+  const fade=1-ramp(2.54,registrationSeconds);
+  c.save();c.imageSmoothingEnabled=false;
+  function pixel(x,y,w,h,col,a){spot(c,round(x/2)*2,round(y/2)*2,w,h,col,a)}
+  function glint(x,y,q,a){
+   if(q<=0||a<=0)return;
+   const r=2*max(1,round(q/2));
+   pixel(x-r-2,y-2,2*r+4,6,'#60942b',a);
+   pixel(x-2,y-r-2,6,2*r+4,'#60942b',a);
+   pixel(x-r,y,2*r+2,2,'#fffa55',a);pixel(x,y-r,2,2*r+2,'#fffa55',a);
+   pixel(x-2,y-2,6,6,'#ffffea',a);
+  }
+  for(const side of [-1,1]){
+   for(let i=0;i<25;i++){
+    const u=(sec-.082*i-(side===1?.045:0))/1.47;
+    if(u<0||u>1)continue;
+    const v=still?.14+.72*i/24:u;
+    const wave=v*PI*3.6+side*.38;
+    const x=side*(91+95*sin(PI*v)-51*v+(still?4:23)*sin(wave));
+    const y=-12-235*v+8*cos(wave);
+    const a=fade*min(1,u*7,(1-u)*6)*(1-ramp(2.26,2.91));
+    const w=(i%3===1?16:23)+4*sin(wave+i);
+    bud(c,x,y,w,w*.74,i%4===0?side:-side,(still?.1:.6)*cos(wave+i),i%5===2,a);
+    pixel(x+side*10,y+13,4,4,'#f8ff7c',a);
+    if(i%3===0)glint(x-side*16,y+17,6,a);
+   }
+  }
+  const grow=ramp(.94,1.46),open=ramp(1.14,1.83),shine=ramp(1.45,1.85);
+  const rise=still?0:6*sin(5*sec)*open-20*ramp(2.48,3.12);
+  const y=-202-34*grow+rise;
+  if(grow>0){
+   const base=y+34*grow;
+   for(const [w,col] of [[14,'#245021'],[8,'#66c522'],[4,'#e0ff50']])
+    pixel(-w/2,y-3,w,round(base-y+6),col,fade);
+   for(const side of [-1,1]){
+    const span=grow*(36+30*open+5*sin(PI*open));
+    bud(c,-side*3,y+6,span,span*.71,side,-.76*(1-open),false,fade);
+   }
+   glint(0,base+3,5+3*sin(sec*9),fade*grow);
+  }
+  if(shine>0)for(let i=0;i<13;i++){
+   const a=PI*(.04+i*.92/12),q=shine*fade;
+   const r=69+16*shine+4*sin(sec*7+i);
+   const x=cos(a)*r,y1=y+6-sin(a)*r;
+   if(i%2===0)glint(x,y1,5+3*cos(sec*9+i),q);
+   else for(let j=0;j<4;j++)pixel(x+j*4*cos(a),y1-j*4*sin(a),6,6,j===3?'#fffbc1':'#c8fa38',q);
+  }
+  for(let i=0;i<24;i++){
+   const u=(sec-1.54-i%6*.085)/1.14;if(u<0||u>1)continue;
+   const dx=(i%2?1:-1)*(36+i*23%135);
+   const z=still?.65:u;
+   const x=dx*(.53+.58*z),py=y+14-65*z+200*z*z+sin(i*13)*37;
+   if(i%3)pixel(x,py,4,4,i%2?'#fff98b':'#baff37',sin(u*PI)*fade);
+   else bud(c,x,py,14,10,i%2?1:-1,still?0:i+4*u,i%4===0,sin(u*PI)*fade);
+  }
+  c.restore();
+ }
  function paint(c,point,state,t,age,roots,view=0,width=1280,still=false){
   if(point.x+360<view||point.x-360>view+width)return false;
   if(!Object.hasOwn(style,state))throw new RangeError('Unknown spring state');
   const [a,b]=style[state],large=point.art==='roots',dry=state==='dry',near=state==='near';
-  if(still){t=0;age=1.03}
+  const bloom=point.id==='spring_sunleaf'&&state==='activate';
+  if(still){t=0;if(!bloom)age=1.03}
   const size=point.id==='spring_sunleaf'?1.72:1;
   c.save();c.translate(point.x,point.baseY);
   if(size!==1)c.scale(size,size);
@@ -426,14 +529,16 @@ const LifeSpringArt=(()=>{
    }
    for(let i=0;i<3;i++)star(c,(i-1)*21,crestY-(large?48:37)-9*(i%2)+3*sin(4*t),5+i%2*3,b,.97);
   }
-  const count=near?35:18;
+  const count=bloom?0:near?35:18;
   for(let i=0;i<count;i++){
    const u=frac(i*.821+t*(.19+.024*(i%4)));
    const x=sin(i*17+t*.71+u*6)*(large?165:99),y=-u*(large?326:143);
    if(i%5===0)leaf(c,x,y,i+t*2.4,.92,'#d0f879',sin(u*PI));
    else star(c,x,y,i%4+2,i%3?'#ffffdb':a,sin(u*PI)**2);
   }
-  if(state==='activate'){registrationSeal(c,age,large,(point.y-point.baseY)/size+(large?64:58)-3);awaken(c,age,large);}
+  if(bloom){
+   c.save();c.scale(1/size,1/size);leafBlessing(c,age,still);c.restore();
+  }else if(state==='activate'){registrationSeal(c,age,large,(point.y-point.baseY)/size+(large?64:58)-3);awaken(c,age,large);}
   else if(!near&&state!=='idle'){
    c.save();if(!large)c.scale(.82,.99);
    rite(c,state,t,age,a,b);c.restore();
@@ -708,7 +813,7 @@ const WindhavenField=(()=>{
    const q=current();if(!q)return false;
    const base=style(q.id),point={...base,x:q.x??base.x,y:q.y??base.y},t=clock(),age=Math.max(0,t-since)*(scale[q.state]||1);
    g.save();g.translate(-view,0);
-   const tail=!still&&t-registeredAt<LifeSpringArt.registrationSeconds&&['near','idle'].includes(q.state);
+   const tail=(!still||q.id==='spring_sunleaf')&&t-registeredAt<LifeSpringArt.registrationSeconds&&['near','idle'].includes(q.state);
    const ok=LifeSpringArt.paint(g,point,tail?'activate':q.state,t,tail?t-registeredAt:age,art.spring,view,width,still);
    g.restore();return ok;
   }
@@ -733,10 +838,10 @@ const WindhavenField=(()=>{
    host.removeEventListener('leaf:spring',transition);
    silence();latest=null;audio?.dispose();disposed=true;
   }
-  // Keep the interaction prompt off the crest until the last golden ring fades.
+  // Keep the interaction prompt off the crest until registration finishes.
   function canPrompt(still){
    const state=current()?.state;
-   return (state==='idle'||state==='near')&&(still||clock()-registeredAt>=LifeSpringArt.registrationSeconds);
+   return (state==='idle'||state==='near')&&((still&&latest?.id!=='spring_sunleaf')||clock()-registeredAt>=LifeSpringArt.registrationSeconds);
   }
   return {update,spring,village,forest,canPrompt,dispose};
  }
