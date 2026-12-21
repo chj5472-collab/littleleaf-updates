@@ -25,16 +25,46 @@ window.LeafGearFeedback=(()=>{
   if(kind==='sell')window.LeafHuntLog?.push('코인 '+amount.toLocaleString('ko-KR')+'원을 획득하였습니다.');
   try{play(kind)}catch{}
  }
+ // Strike at the hammer's contact frame. Metallic partials ring on success;
+ // a short downward clank and two dull rebounds signal a failed attempt.
+ function strike(kind){
+  const bus=typeof leafSound!=='undefined'?leafSound.storyBus?.():null;
+  const a=bus?.ac||context();if(!a)return;
+  if(a.state==='suspended')a.resume?.().catch(()=>{});
+  const t=a.currentTime+.16,miss=kind==='miss';
+  function tone(delay,hz,end,len,volume,type='sine'){
+   const osc=a.createOscillator(),env=a.createGain(),start=t+delay;
+   osc.type=type;osc.frequency.setValueAtTime(hz,start);
+   osc.frequency.exponentialRampToValueAtTime(end,start+len);
+   env.gain.setValueAtTime(.0001,start);
+   env.gain.exponentialRampToValueAtTime(volume,start+.004);
+   env.gain.exponentialRampToValueAtTime(.0001,start+len);
+   osc.connect(env).connect(bus?.out||a.destination);
+   osc.start(start);osc.stop(start+len+.01);
+  }
+  tone(0,385,94,.13,.115,'triangle');
+  tone(0,2160,1840,.095,.042);tone(.002,3530,3210,.075,.025);
+  if(miss){
+   tone(.04,345,95,.34,.09,'triangle');
+   tone(.23,196,107,.17,.065,'triangle');tone(.39,133,83,.22,.04);
+  }else{
+   const chord=kind==='max'?[659,831,988,1319,1661]:[659,988,1319];
+   chord.forEach((hz,i)=>{
+    tone(.055+i*.085,hz,hz,.43,.051);
+    tone(.056+i*.085,hz*2.01,hz*2,.19,.012);
+   });
+  }
+ }
  const active=new WeakMap();
  function forge(node,result){
   if(!result||!node)return;
   active.get(node)?.();
   const ok=result.success,max=ok&&result.level===3;
-  try{play(max?'max':ok?'success':'miss')}catch{}
+  try{strike(max?'max':ok?'success':'miss')}catch{}
   const center=node.querySelector('.lf-center'),target=center||node.querySelector('canvas');
   if(!target||!target.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return;
   const color=max?'#ffcb48':ok?'#41f6bb':'#ff8053';
-  const duration=max?1030:ok?670:540;
+  const duration=max?1080:ok?950:760;
   // The existing hammer hits the centered icon at 160 ms. Keep the hearth still.
   const pulse=target.animate([
    {filter:'brightness(1)'},
@@ -79,7 +109,7 @@ window.LeafGearFeedback=(()=>{
     }
    }else{
     const f=1-(1-t)**3;
-    if(t<.56){
+    if(ok&&t<.56){
      g.globalAlpha=1-t/.56;
      for(let i=0;i<64;i++){
       const a=i*Math.PI/32,r=8+f*21;
@@ -88,7 +118,11 @@ window.LeafGearFeedback=(()=>{
     }
     g.globalAlpha=Math.min(1,(1-t)*3);
     particles.forEach(([dx,dy],i)=>{
-     const x=dx*f,y=dy*f+(ok?-6:17)*t*t;
+     const x=dx*f,y=ok?dy*f-9*t*t:dy*f*.48+30*t*t;
+     if(!ok){
+      for(let j=0;j<4;j++)dot(x-j*dx*.055,y-j*(1+t*2),j===0?'#fff3a2':j===1?'#ff9245':'#ae392c',j<2?2:1);
+      return;
+     }
      dot(x,y,i%2?color:'#fff7ce',2);
      if(ok&&i%3===0&&t<.8){
       for(const d of [-2,-1,2,3]){dot(x+d,y,color);dot(x,y+d,color)}

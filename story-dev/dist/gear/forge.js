@@ -107,7 +107,12 @@ window.LeafForge=(()=>{
    return Object.freeze({uid:row.uid,itemId:row.itemId,slot,success,cost:ticket.cost,
     before:ticket.level,level:ticket.level+Number(success),coins:player.coins});
   }
-  return Object.freeze({list,quote,projection,attempt,close(){closed=true;pending=null},
+  function optionText(uid){
+   if(!active())return '';
+   const row=inventory().find(e=>e.row.uid===uid)?.row;
+   return row?window.LeafOptions?.describe(row.options)?.text:'';
+  }
+  return Object.freeze({list,quote,optionText,projection,attempt,close(){closed=true;pending=null},
    get coins(){return valid(player.coins)?player.coins:0}});
  }
  // Copy only data relevant to the rehearsal. No live row, options, story or wallet is shared.
@@ -116,8 +121,8 @@ window.LeafForge=(()=>{
   const copy={coins:valid(player.coins)?player.coins:0,job:player.job,
    story:story&&{id:story.id,status:story.status,count:story.count,knifeUid:story.knifeUid},
    gear:{version:1,equipped:{...gear?.equipped},inventory:gear?.version===1&&Array.isArray(gear.inventory)?
-    gear.inventory.map(r=>r&&({uid:r.uid,itemId:r.itemId,enhance:r.enhance,pending:r.pending})):[]}};
+    gear.inventory.map(r=>r&&({uid:r.uid,itemId:r.itemId,enhance:r.enhance,options:r.options?.map?.(o=>({...o})),pending:r.pending})):[]}};
   return session({player:copy,slot,current:()=>current()});
  }
- return Object.freeze({session,practice,delta,limit});
+ return Object.freeze({session,practice,delta,limit,rateAt:level=>rates[level]});
 })();
