@@ -557,14 +557,14 @@ test('Both forest journal versions require 30 kills and a report before town',()
   Object.assign(p.story,{id:'patrol',chapter:1,place:'wind',journal:{windhaven:{version:1,pace,index:2,items:{},
    history:['windhaven:01','windhaven:02'],active:{counts:[15,0],seen:[]}}}});
   s.restore();c.loadMap(s.ids.wind);
-  assert.equal(L.current().objectives[0].total,30);assert.equal(L.reward(2).xp,62.5);
+  assert.equal(L.current().objectives[0].total,30);assert.equal(L.reward(2).xp,75);
   assert(!L.record('kill','grass_slime'));
   for(let n=0;n<15;n++){if(!c.mobs.length)L.respawn(14);const m=c.mobs[0];m.alive=false;s.killed(m,'basic')}
-  assert.equal(p.xp,37);assert(!L.open({to:'windhaven'}));
+  assert.equal(p.xp,56);assert(!L.open({to:'windhaven'}));
   c.action=null;c.StoryEvents.play=()=>({then:finish=>finish('complete')});
   vm.runInContext(fs.readFileSync(__dirname+'/dist/events/actors.js','utf8'),c);
   p.x=L.marker();L.talk('leon');assert(L.open({to:'windhaven'}));
-  assert(!L.record('kill','grass_slime'));assert.equal(p.xp,99.5);
+  assert(!L.record('kill','grass_slime'));assert.equal(p.xp,131);
  }
 });
 test('crystal retry returns to the same job town and has no XP, drop, or chapter payout',()=>{
@@ -638,7 +638,7 @@ test('forest entry waits for loading, opens the original monologue automatically
   assert.equal(L.current().status,'ready');L.respawn(14);assert(c.mobs.length>0);
   p.x=L.marker();p.y=574;s.talk();assert(box.active());key();key();key();
   assert.match(node('#ld-line').textContent,/바람결 마을/);assert(!L.open({to:'windhaven'}));
-  key();assert(!box.active());assert.equal(p.level,5);assert.equal(p.xp,202.5);
+  key();assert(!box.active());assert.equal(p.level,6);assert.equal(p.xp,2.5);
   assert.equal(s.exit(),s.ids.windhaven);assert.equal(L.number(),4);
   assert(!L.open({to:'training'}));
   assert(L.cross('wind','windhaven'));assert.equal(p.x,220);
@@ -798,8 +798,8 @@ test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/5
    if(j===total){
     let earned=p.xp-before;
     for(let level=startLevel;level<p.level;level++)earned+=c.xpToNextLevel(level);
-    assert.equal(earned,budget*.30);
-    assert.equal(L.reward(L.number()-1).xp,budget*.25);
+    assert.equal(earned,budget*.45);
+    assert.equal(L.reward(L.number()-1).xp,budget*.30);
    }
    if(j===10)reload();
    if(i===2&&j===39){travel('camp');assert.equal(s.marker(),null);travel('mistVale')}
@@ -929,8 +929,8 @@ test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/5
    if(j===total){
     let earned=p.xp-before;
     for(let level=startLevel;level<p.level;level++)earned+=c.xpToNextLevel(level);
-    assert.equal(earned,budget*.30);
-    assert.equal(L.reward(L.number()-1).xp,budget*.25);
+    assert.equal(earned,budget*.45);
+    assert.equal(L.reward(L.number()-1).xp,budget*.30);
    }
    if(j===total-1){reload();assert.equal(L.current().status,'active')}
   }
@@ -941,14 +941,11 @@ test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/5
   const report=finish();
   assert.match(report,[/엘리나/,/검은 잎/,/잘 돌아왔다/][i]);
   if(i<2)assert.match(report,[/가시등 멧돼지 50마리/,/침식된 석상병 55기/][i]);
-  else for(const phrase of ['세 번','10레벨'])assert(report.includes(phrase),phrase);
-  assert(p.story.history[id].xp>0);
+  else for(const phrase of ['세 번','10레벨','이끼거북','붉은 포탈'])assert(report.includes(phrase),phrase);
+  assert.equal(p.story.history[id].xp,budget*.30);
  }
- assert.equal(p.level,9);assert.equal(L.current().id,c.LeafWindhaven.levelId);
- assert.equal(L.current().status,'active');travel('mapleDusk');
- for(let n=0;n<200&&p.level<10;n++)hunt();
- L.tick();assert.equal(p.level,10);travel('camp');p.x=1160;s.talk();const offerText=finish();
- for(const phrase of ['10레벨','이끼거북','붉은 포탈'])assert(offerText.includes(phrase),phrase);
+ // The larger hunt payouts now reach Lv.10 at the camp report.
+ assert.equal(p.level,10);
  assert(p.story.history[c.LeafWindhaven.levelId]);
  assert.equal(L.current().id,c.LeafWindhaven.bossId);assert.equal(L.current().status,'active');
  assert.equal(s.marker(),1160);assert.match(s.brief(L.current()),/바람결 마을 레온/);
@@ -1223,17 +1220,17 @@ test('older guardian saves put Leon in Windhaven after the kill, including scrol
   assert(!L.on());assert.equal(p.xp>0,!done);
  }
 });
-test('Lv.5–10 hunts pay exactly 30% per cycle and 25% on report regardless of player level',()=>{
+test('Lv.5–10 hunts pay exactly 45% per cycle and 30% on report regardless of player level',()=>{
  const {c,L,s}=world(true);
  const quests=c.LeafWindhaven.list();
  const expected=[
-  ['wind',30,75,62.5],['mushroom',30,75,62.5],['crystal',35,90,75],
-  ['mistVale',40,105,87.5],['mapleDusk',45,120,100],['whisperWood',50,135,112.5],['darkSanctum',55,225,187.5]
+  ['wind',30,112.5,75],['mushroom',30,112.5,75],['crystal',35,135,90],
+  ['mistVale',40,157.5,105],['mapleDusk',45,180,120],['whisperWood',50,202.5,135],['darkSanctum',55,337.5,225]
  ];
  for(const [map,total,kills,report] of expected){
   const i=quests.findIndex(q=>q.objectives[0].kind==='kill'&&q.objectives[0].mapId===map);
   const q=quests[i];assert.equal(q.objectives[0].total,total);
-  assert.match(s.brief(q),/30%.*25%/);
+  assert.match(s.brief(q),/45%.*30%/);
   for(const level of [5,9,11]){
    c.p.level=level;
    for(let n=0;n<7;n++)L.huntXP(map);
@@ -1243,8 +1240,32 @@ test('Lv.5–10 hunts pay exactly 30% per cycle and 25% on report regardless of 
     earned+=L.huntXP(map);
    }
    assert.equal(earned,kills);assert.equal(L.reward(i).xp,report);
-   assert.equal(earned+report,c.xpToNextLevel(q.level)*55/100);
+   assert.equal(earned+report,c.xpToNextLevel(q.level)*75/100);
   }
  }
  c.p.level=10;assert.equal(L.reward(quests.length-1).xp,225);
+});
+test('F8 resets XP but an actual fresh forest report still pays exactly once',()=>{
+ for(const prior of [null,'patrol','windhaven:03']){
+  const {s,c,L}=world(true),p=c.p;
+  Object.assign(c,{initializeStats(){},restoreCharacterQuickbar(){},action:null});
+  c.StoryEvents.play=()=>({then:finish=>finish('complete')});
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/actors.js','utf8'),c);
+  if(prior)p.story.history[prior]={xp:62.5,coins:0};
+  const receipts=[];
+  c.StoryRewards.show=(q,r)=>receipts.push(r.xp);
+  s.jump('patrol');p.x=L.marker();s.talk();
+  assert.equal(L.current().status,'active');
+  for(let i=0;i<30;i++){
+   if(!c.mobs.length)L.respawn(14);
+   const m=c.mobs[0];m.alive=false;s.killed(m,'basic');
+  }
+  assert.equal(p.xp,112.5);
+  Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);
+  p.x=L.marker();s.talk();
+  assert.equal(p.xp,187.5);assert.deepEqual(receipts,[75]);
+  assert(!c.LeafWindhaven.report(0,'windhaven:03','leon'));
+  s.restore();assert.equal(p.xp,187.5);
+  if(prior)assert.equal(p.story.history[prior].xp,62.5);
+ }
 });

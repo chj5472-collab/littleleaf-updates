@@ -253,10 +253,24 @@ const StoryRewards=(()=>{
  let timer;
  function show(q,r){
   clearTimeout(timer);
+  const hunt=q.objectives?.[0]?.kind==='kill'&&q.id!==window.LeafWindhaven?.bossId&&q.id.startsWith('windhaven:');
+  if(!hunt)return present(q,r);
+  // A follow-up dialogue can open in the same tick as the payout.
+  const owner=p,slot=activeCharacterSlot;
+  function afterReport(){
+   if(owner!==p||slot!==activeCharacterSlot||!started)return;
+   if(window.leafLoading||StoryDialogue.active()||StoryEvents.active()||Story.paused){
+    timer=setTimeout(afterReport,120);return;
+   }
+   present(q,r,' (Lv.'+q.level+' 기준 30%)');
+  }
+  timer=setTimeout(afterReport,0);
+ }
+ function present(q,r,detail=''){
   note.querySelector('span').textContent=q.title;
   const next=Story.instruction();
   note.querySelector('small').textContent=next?'다음  ›  '+next:'';
-  note.querySelector('b').textContent=[r.xp&&'EXP +'+r.xp,r.coins&&'코인 +'+r.coins,r.itemLabel].filter(Boolean).join('　·　');
+  note.querySelector('b').textContent=[r.xp&&'EXP +'+r.xp+detail,r.coins&&'코인 +'+r.coins,r.itemLabel].filter(Boolean).join('　·　');
   note.querySelectorAll('i').forEach(n=>n.remove());
   for(let i=0;i<16;i++){
    const leaf=document.createElement('i'),side=i%2?1:-1;

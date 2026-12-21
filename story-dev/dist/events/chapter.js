@@ -46,19 +46,19 @@ window.LeafChapter=(()=>{
  function huntXP(mapId){
   const q=hunts.get(mapId);
   if(!q)return 0;
-  const total=q.objectives[0].total,budget=xpToNextLevel(q.level)*30/100;
+  const total=q.objectives[0].total,units=2*xpToNextLevel(q.level)*45/100;
   const counters=p.story.xpKills??={};
   const count=Number.isSafeInteger(counters[q.id])&&counters[q.id]>=0?counters[q.id]%total:0;
   counters[q.id]=(count+1)%total;
-  // Distribute indivisible points across kills. Every complete cycle pays exactly 30%.
-  return Math.floor(budget*(count+1)/total)-Math.floor(budget*count/total);
+  // Half-XP units keep every full cycle at 45%, even across a save or level-up.
+  return (Math.floor(units*(count+1)/total)-Math.floor(units*count/total))/2;
  }
  function reward(i){
   if(rows[i]?.id===api.forgeId)return {coins:0,xp:0,items:['steel_hunting_knife']};
   if(i===3||i===7||rows[i]?.id===api.levelId||rows[i]?.id===api.backId||workshop(rows[i]?.id))return {coins:0,xp:0,items:[]};
   const q=rows[i];
   if(q?.id===api.bossId)return {coins:0,xp:Math.round(xpToNextLevel(p.level)*0.3),items:[]};
-  if(q&&hunts.get(q.objectives[0].mapId)===q)return {coins:0,xp:xpToNextLevel(q.level)/4,items:[]};
+  if(q&&hunts.get(q.objectives[0].mapId)===q)return {coins:0,xp:xpToNextLevel(q.level)*30/100,items:[]};
   return rows[i]?{coins:10,xp:i===0?45-2*(state()?.introKills||0):20,items:[]}:null;
  }
  function sync(){
@@ -125,8 +125,16 @@ window.LeafChapter=(()=>{
    if(n===1)Object.assign(a,{actorCue:'rescue',actorPlace:'wind',actorPlayerX:p.x});
    if(n===3)Object.assign(a,{actorCue:'leonExit',actorFrom:from,actorPlayerX:p.x,actorPlace:'wind'});
    const book=a.history??={};
-   if(!book[q.id]&&!(replaying&&book[keys[n-1]])){
-    const r=book[q.id]=reward(n-1);
+   const hunt=hunts.get(q.objectives[0].mapId)?.id===q.id;
+   // F8 resets XP but retains the original receipts. Only an actual new
+   // hunt report in this journal earns replay XP. Skips never come here.
+   const paid=book[q.id]||(replaying&&keys[n-1]&&book[keys[n-1]]);
+   const journal=state();
+   const replayHunt=hunt&&(replaying||journal.huntReports)&&journal.history.at(-1)===q.id&&!journal.huntReports?.[q.id];
+   if(!paid||replayHunt){
+    const r=reward(n-1);
+    if(replayHunt)(journal.huntReports??={})[q.id]=r;
+    if(!paid)book[q.id]=r;
     p.coins=(p.coins||0)+r.coins;
     if(r.xp)gainXP(r.xp);
     if(q.id===api.forgeId)r.itemLabel=event?.pending?'강철 사냥칼 · 가방이 가득 차 수령 대기 중':'강철 사냥칼 × 1';
@@ -263,7 +271,7 @@ window.LeafChapter=(()=>{
   const index=debugStages().findIndex(q=>q.id===id),a=p.story;
   if(index<0||!a||p.job)return false;
   const j=a.journal??={version:1,entries:{},pins:[],muted:[]};
-  j.windhaven={version:1,pace:2,index,history:rows.slice(0,index).map(q=>q.id),items:{corrupted_leaf:1},active:null,debugReplay:true};
+  j.windhaven={version:1,pace:2,index,history:rows.slice(0,index).map(q=>q.id),items:{corrupted_leaf:1},active:null,debugReplay:true,huntReports:{}};
   a.chapter=1;
   if(index>=keys.length){
    const row=rows[index];
@@ -600,7 +608,7 @@ window.LeafChapter=(()=>{
    const done=r.id!==q?.id,w=done?r:q,map=index(done?r.reportMapId:targetMap());
    return {...w,npc:who(r.npcId),description:lines[i],status:done?'completed':q.status,
     objectives:done?rows[i].objectives.map(o=>({...o,count:o.total})):q.objectives,claimed:done,
-    reward:p.story.history[r.id]||reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
+    reward:done?(state()?.huntReports?.[r.id]||p.story.history[r.id]||reward(i)):reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
  }
  return {huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,

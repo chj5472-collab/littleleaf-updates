@@ -27,7 +27,7 @@ for(let k=0;k<4;k++)test('Lv.'+(7+k)+' patrol, strike, ground loot, pickup and r
  assert.equal(hits,1);
  p.x=m.x;vm.runInContext('Math.random=()=>0',w);
  m.alive=false;S.killed(m,'basic');S.killed(m,'basic');
- assert.equal(w.xp,[2,2,2,4][k]);assert.equal(m.t,12+k);
+ assert.equal(w.xp,[3.5,4,4,6][k]);assert.equal(m.t,12+k);
  S.collectField(.7);assert.equal(p.coins,0);assert(!p.story.materials);
  w.keys.add('Z');S.collectField(.25);S.collectField(.25);
  assert.equal(p.coins,[3,3,4,4][k]);assert.equal(p.gear.inventory.length,1);

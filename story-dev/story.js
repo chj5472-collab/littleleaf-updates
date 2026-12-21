@@ -1090,7 +1090,7 @@ const Story=(()=>{
    if(q.id!==window.LeafWindhaven?.bossId&&q.objectives?.[0]?.kind==='kill'){
     const o=q.objectives[0],where=q.reportMapId==='camp'?'야영지':'바람결 마을';
     const report=q.reportMapId==='wind'?'레온':where+' 레온';
-    return o.label+' × '+o.total+' → '+report+'에게 보고　·　Lv.'+q.level+' 기준 사냥 30% + 보고 25%';
+    return o.label+' × '+o.total+' → '+report+'에게 보고　·　Lv.'+q.level+' 기준 사냥 45% + 보고 30%';
    }
    if(q.giverMapId==='camp'&&q.objectives?.[0]?.kind==='kill'){
     const o=q.objectives[0];
