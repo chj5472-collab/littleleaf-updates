@@ -81,7 +81,8 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   const stage=level||enhancements.has(part)?'강화 +'+level:
    stats.some(([key])=>value[key])?'옵션 적용':'외형 · 도감용';
   const detail=summary(value),option=window.LeafOptions.describe(target.row?.options);
-  return {title:items[i].name,required:E.levelOf(ids[i]),usable:E.canWear(player,ids[i]),base,quality,tag,stage:codex?null:stage,detail,option:codex?null:option,source:source(i,codex),equipped,changes,note,removal,gearTotals:true,
+  const owned=bagRow&&!codex&&base?{level,options:target.row?.options||[]}:null;
+  return {owned,title:items[i].name,required:E.levelOf(ids[i]),usable:E.canWear(player,ids[i]),base,quality,tag,stage:codex?null:stage,detail,option:codex?null:option,source:source(i,codex),equipped,changes,note,removal,gearTotals:true,
    facts:[['착용 직업','모험가'],['장착 부위',items[i].label],[best?'최고 획득 등급':'등급',grade(i,quality)],['착용 레벨','Lv. '+E.levelOf(ids[i]),E.canWear(player,ids[i])?null:'locked']],
    meta:'보유 '+count+'개 · 도감 '+(book.has(ids[i])?'등록':'미등록'),
    icon:()=>glyph(i),tier:quality-1};
@@ -180,6 +181,36 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
  function follow({clientX:x,clientY:y}){
   position({left:x,right:x,top:y,bottom:y});
  }
+ function abilityRows(base,options){
+  const block=el('div','ll-tip-stats');
+  block.append(el('strong','ll-stat-heading','능력치'));
+  function add(group,label,value,color){
+   const row=el('div','ll-stat-row');
+   if(color)row.style.color=color;
+   row.append(el('span','ll-stat-group',group),el('span','ll-stat-name',label),el('strong','ll-stat-value',value));
+   block.append(row);
+  }
+  add('고유 옵션',base.label,signed(base.value)+base.unit,base.color);
+  let group='추가 옵션';
+  for(const option of options){
+   const crit=window.LeafOptions.critical([option]);
+   if(crit){
+    add(group,'치명타 확률',signed(crit.chance)+'%');
+    add('','치명타 데미지',signed(crit.damage)+'%');
+   }else{
+    let known=false;
+    for(const [key,label,unit] of stats){
+     const n=option?.[key];
+     if(!Number.isFinite(n)||n<=0)continue;
+     add(group,key==='attackFlat'?'고정 공격력':label,signed(n)+unit);
+     known=true;group='';
+    }
+    if(!known)add(group,'기존 옵션','');
+   }
+   group='';
+  }
+  return block;
+ }
  function show(cell,data,pin,event){
   if(!data)return;
   hide();
@@ -210,18 +241,25 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   const line=el('div','ll-tip-top'),title=el('div','ll-tip-caption');
   cell.readBadge?.();
   if(data.icon)line.append(data.icon());
-  title.append(el('strong','ll-tip-name',data.title),el('small','ll-tip-type',[data.tag,data.stage].filter(Boolean).join(' · ')));
-  line.append(title);tip.replaceChildren(line);
-  if(data.facts?.length)tip.append(facts(data));
-  if(data.detail)tip.append(el('div','ll-tip-effect',data.detail));
-  if(data.option?.rank){
-   const o=data.option,line=el('div','lo-detail',(o.critical?o.label+' 치명타 옵션':o.label+' 옵션 포함 · '+o.text)+(o.protected?' · 판매 보호':''));
-   line.dataset.rank=String(o.rank);tip.append(line);
-   if(o.critical)tip.append(el('small','ll-tip-meta','치명타 확률은 합산 · 추가 피해는 최고값만 적용'));
+  if(data.owned){
+   const {level,options}=data.owned;
+   title.append(el('strong','ll-tip-name',data.title+(level?' (+'+level+')':'')));
+   line.append(title,el('strong','ll-tip-grade',window.LeafEquipment.gradeNames[data.quality-1]));
+   tip.replaceChildren(line,facts({facts:data.facts.filter(([label])=>label!=='등급')}),abilityRows(data.base,options));
+  }else{
+   title.append(el('strong','ll-tip-name',data.title),el('small','ll-tip-type',[data.tag,data.stage].filter(Boolean).join(' · ')));
+   line.append(title);tip.replaceChildren(line);
+   if(data.facts?.length)tip.append(facts(data));
+   if(data.detail)tip.append(el('div','ll-tip-effect',data.detail));
+   if(data.option?.rank){
+    const o=data.option,line=el('div','lo-detail',(o.critical?o.label+' 치명타 옵션':o.label+' 옵션 포함 · '+o.text)+(o.protected?' · 판매 보호':''));
+    line.dataset.rank=String(o.rank);tip.append(line);
+    if(o.critical)tip.append(el('small','ll-tip-meta','치명타 확률은 합산 · 추가 피해는 최고값만 적용'));
+   }
+   if(data.equipped)tip.append(compare(data));
+   if(data.source)tip.append(el('div','ll-tip-source','획득　'+data.source));
+   if(data.meta)tip.append(el('small','ll-tip-meta',data.meta));
   }
-  if(data.equipped)tip.append(compare(data));
-  if(data.source)tip.append(el('div','ll-tip-source','획득　'+data.source));
-  if(data.meta)tip.append(el('small','ll-tip-meta',data.meta));
   const hint=[pin&&cell.inspectSale?'':pin?data.help?.replace('더블 클릭으로','두 번 눌러'):data.help,
    pin?'바깥을 눌러 닫기':''].filter(Boolean).join(' · ');
   if(hint)tip.append(el('div','ll-tip-help',hint));

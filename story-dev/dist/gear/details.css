@@ -101,3 +101,13 @@ body:has(dialog.ll-shop[open]) > #ll-item-tooltip[data-shop-hover=true]:not([hid
 .ll-detail-facts .ll-innate .ll-fact-label{color:#d0e1cb}
 .ll-book .ll-cell[data-quality]{border-color:var(--rim)!important}
 .ll-book .ll-cell[data-quality] small{background:#102f29;color:var(--rim);padding:1px 5px;border-radius:4px}
+
+/* Owned equipment keeps the rolled stats separate from the comparison totals. */
+.ll-tip-grade{margin-left:auto;flex:none;color:var(--trim);font-size:15px}
+.ll-tip-top:has(.ll-tip-grade)+.ll-detail-facts{margin-top:0;border-top:0;padding-block:8px}
+.ll-tip-top:has(.ll-tip-grade)+.ll-detail-facts .ll-detail-fact{font-size:13px}
+.ll-tip-stats{display:grid;gap:3px;font-size:13px}
+.ll-stat-heading{color:#fff0c3;margin-bottom:1px}
+.ll-stat-row{display:grid;grid-template-columns:5em minmax(0,1fr) 4.5em;gap:6px;align-items:baseline;color:#fff5d4}
+.ll-stat-group{color:#c4dac7;font-weight:500}
+.ll-stat-value{text-align:right}
