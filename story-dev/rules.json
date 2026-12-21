@@ -632,5 +632,7 @@
   ["index.html", "<script src=\"maps/ascent.js\"></script>", "<script src=\"maps/ascent.js\"></script><script src=\"maps/harbor.js\"></script>"],
   ["game.js", "AscentFields.install(MAPS,Story.ids);", "AscentFields.install(MAPS,Story.ids);if(typeof LeafHarbor!=='undefined')LeafHarbor.install(MAPS,Story.ids);"],
   ["game.js", "if(Story.here())return Story.talk();", "if(MAPS[p.map]?.storyId==='leafHarbor')return LeafHarbor.talk();if(Story.here())return Story.talk();"],
-  ["game.js", "npcs:StoryActors.minimapEntries(npcX,npcName)", "npcs:map.storyId==='leafHarbor'?[{x:map.npcs[0].x,y:574,name:'미라 · 출항 준비'}]:StoryActors.minimapEntries(npcX,npcName)"]
+  ["game.js", "npcs:StoryActors.minimapEntries(npcX,npcName)", "npcs:map.storyId==='leafHarbor'?[{x:map.npcs[0].x,y:574,name:'미라 · 출항 준비'}]:StoryActors.minimapEntries(npcX,npcName)"],
+  ["game.js", "const terrainClimbing=terrainTraversal?.stepClimb", "terrainMap.harborWalk?.(p,dt);const terrainClimbing=terrainTraversal?.stepClimb"],
+  ["game.js", "let floor=GROUND;for(const b of platforms)", "let floor=terrainMap.harborFloor?.(p.x,performance.now()*.001)??GROUND;for(const b of platforms)"]
 ]

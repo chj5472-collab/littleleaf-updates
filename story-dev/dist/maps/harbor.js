@@ -1,7 +1,7 @@
 'use strict';
 const LeafHarbor=(()=>{
  const id='leafHarbor',town='windhaven',width=1620;
- const officer={npcId:'miraHarbor',npcName:'미라',role:'출항 준비',x:500,y:574};
+ const officer={npcId:'miraHarbor',npcName:'미라',role:'출항 준비',x:445,y:574};
  let art,progress=0;
  const quiet=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  function images(){
@@ -11,9 +11,61 @@ const LeafHarbor=(()=>{
  }
  // The cutscene owns time. Zero restores the moored vessel, one clears the entire map.
  function setDeparture(fraction=0){progress=Number.isFinite(fraction)?Math.max(0,Math.min(1,fraction)):0}
+ const start=550,hinge=834,bow=1260;
+ const deck=b=>b.y+401;
  function pose(t){
-  const u=progress;
-  return {x:600+Math.round(1100*u*u),y:92+Math.round(quiet?0:3*Math.sin(t*1.45)),w:920,h:460};
+  const u=Math.max(0,(progress-.22)/.78);
+  return {x:510+Math.round(1150*u*u),y:85+Math.round(quiet?0:3*Math.sin(t*1.45)),w:1050,h:525};
+ }
+ function floorAt(x,t){
+  if(x<=start||progress)return 574;
+  const f=Math.min(1,(x-start)/(hinge-start));
+  return 574+(deck(pose(t))-574)*f;
+ }
+ function walk(actor,dt){
+  if(progress)return;
+  // Track the same moving surface when walking down the ramp, without cancelling jumps.
+  actor.x=Math.min(actor.x,bow);
+  const floor=floorAt(actor.x,performance.now()*.001);
+  if(actor.vy===0&&actor.y<=574&&actor.y>=floor-6-Math.abs(actor.vx*dt)*.35)actor.y=floor;
+ }
+ function gangway(g,b){
+  if(progress>=.22)return;
+  const u=progress/.22,r=u*u*(3-2*u),end=deck(b);
+  g.save();g.translate(hinge,end);
+  g.rotate(r*1.51);g.scale(1-r*.93,1);
+  const length=hinge-start;
+  g.transform(1,-(574-end)/length,0,1,-length,574-end);
+  function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+  const ink='#351d21';
+  // A rope handrail along the far edge leaves the player's feet visible.
+  for(let j=0;j<4;j++){
+   const x=4+j*69;
+   for(const [c,w,y] of [[ink,6,-44],['#c0843e',4,-44],['#ffe5a2',1.5,-45]]){
+    g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+35,y+17,x+69,y);
+    g.strokeStyle=c;g.lineWidth=w;g.stroke();
+   }
+  }
+  for(let j=0;j<=4;j++){
+   const x=4+j*69;
+   box(x-5,-54,11,56,ink);box(x-3,-52,7,52,'#965328');box(x-3,-52,2,52,'#f4aa57');
+   box(x-6,-55,13,6,ink);box(x-5,-54,11,3,'#ffcc6d');
+   for(let y=-47;y<=-41;y+=3)box(x-5,y,11,2,'#f1c57e');
+  }
+  box(-2,-7,length+4,23,ink);box(0,5,length,9,'#78401f');
+  box(0,7,length,2,'#cb7834');box(0,12,length,2,'#56261b');
+  for(let i=0;i<19;i++){
+   const x=i*15;
+   box(x,-5,14,10,['#df903d','#e8a956','#c87832'][i%3]);
+   box(x,-5,14,2,'#ffdc81');box(x+1,1,13,2,'#ffbe64');
+   box(x+2,-2,2,2,'#60311e');box(x+11,2,2,2,'#64361d');
+   box(x,5,14,2,'#8a4726');
+  }
+  for(const x of [0,69,138,207,276]){
+   box(x,5,9,10,ink);box(x+1,6,7,8,'#ac682d');
+   box(x+2,6,5,3,'#ffdb74');box(x+3,10,3,3,'#462323');
+  }
+  g.restore();
  }
  function draw(g,view,span,time){
   const [sea,ship,pier,mira]=images();
@@ -40,6 +92,7 @@ const LeafHarbor=(()=>{
    g.restore();
   }
   for(let x=-150;x<view+span;x+=640)if(x+640>view)g.drawImage(pier,x,574,641,150);
+  gangway(g,b);
   if(officer.x>=view-90&&officer.x<=view+span+90){
    g.save();g.translate(officer.x,574);
    g.fillStyle='#46260d66';g.beginPath();g.ellipse(0,1,26,5,0,0,Math.PI*2);g.fill();
@@ -61,10 +114,10 @@ const LeafHarbor=(()=>{
  }
  function install(maps,ids){
   if(ids[id]!=null||ids[town]==null)return;
-  const leafField={images,draw,enter(){setDeparture();return images()},shadow:WindForest.shadow,
+  const leafField={images,draw,enter(){setDeparture();return images()},shadow(g,a){WindForest.shadow(g,a,floorAt(a.x,performance.now()*.001),[])},
    slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
   const port={storyId:id,name:'바람잎 항구',music:'windhaven',width,height:720,groundY:574,
-   platforms:[],leafField,npcs:[officer],min:10,range:'항구',skin:0,hp:1,xp:0,touch:0,goal:0};
+   harborWalk:walk,harborFloor:floorAt,platforms:[],leafField,npcs:[officer],min:10,range:'항구',skin:0,hp:1,xp:0,touch:0,goal:0};
   ids[id]=maps.push(port)-1;
   for(const [from,to,x,arrival,dir] of [[town,id,4310,300,1],[id,town,140,4150,-1]]){
    const edge={id:from+'_to_'+to,from,to,x,y:574,rangeX:62,rangeY:20,arrival:{x:arrival,y:574,dir},
@@ -74,5 +127,5 @@ const LeafHarbor=(()=>{
    if(from===town){m.portals.push(edge);if(Windhaven.data.windhaven.portals!==m.portals)Windhaven.data.windhaven.portals.push(edge)}
   }
  }
- return Object.freeze({install,draw,images,talk,setDeparture,pose});
+ return Object.freeze({install,draw,images,talk,setDeparture,pose,floorAt});
 })();
