@@ -23,7 +23,7 @@ window.LeafMinimap=(()=>{
  };
  function theme(map){
   const id=map.storyId||'',style=String(map.journey?.style||'');
-  if(['village','windhaven','home','homeYard','camp'].includes(id)||map.journey?.i===0||map.room||map.capitalStage!=null&&!map.mob)return 'town';
+  if(['village','windhaven','leafHarbor','home','homeYard','camp'].includes(id)||map.journey?.i===0||map.room||map.capitalStage!=null&&!map.mob)return 'town';
   if(id==='fire'||id==='ruins'||/cinder|ember|ash/.test(style+id))return 'fire';
   if(/cave|crystal|hollow|frost|vault/.test(id+style)||map.journey?.i===6||map.journey?.secret)return 'cave';
   if(/water|tide|salt|coral|reef|stillwater/.test(id+style))return 'water';

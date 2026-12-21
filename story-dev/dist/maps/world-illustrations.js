@@ -7,7 +7,7 @@
  const chart=dialog?.querySelector('.la-map'),card=dialog?.querySelector('.la-art');
  if(!chart||!card)return;
  const root='assets/story/world-atlas/';
- const ids=['homeYard','home','village','farm','hill','flowers','fire','ruins','wind','training','mushroom','camp','trial','crystal','cave','windhaven'];
+ const ids=['homeYard','home','village','farm','hill','flowers','fire','ruins','wind','training','mushroom','camp','trial','crystal','cave','windhaven','leafHarbor'];
  const ascent=['mistVale','mapleDusk','whisperWood','darkSanctum'];
  const cache=new Map();
  function ready(name,show){
@@ -77,7 +77,7 @@
     });
     continue;
    }
-   if(id==='windhaven'){
+   if(id==='windhaven'||id==='leafHarbor'){
     ready(id,url=>{
      if(!chart.contains(pin))return;
      const icon=pin.querySelector('svg');
@@ -94,7 +94,7 @@
   ready('landmarks',url=>{
    for(const pin of pins){
     if(!chart.contains(pin))continue;
-    if(pin.dataset.landmark==='windhaven')continue;
+    if(['windhaven','leafHarbor'].includes(pin.dataset.landmark))continue;
     const i=ids.indexOf(pin.dataset.landmark);
     const symbol=pin.querySelector('svg');
     if(!symbol)continue;

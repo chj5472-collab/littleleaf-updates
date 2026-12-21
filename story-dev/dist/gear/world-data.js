@@ -3,6 +3,7 @@
 // or legacy map indices. Neither a level nor a quest destination is a visit.
 const LeafAtlasData=(()=>{
  const places={
+  leafHarbor:[319,310,'house','world-atlas/views/leafHarbor'],
   homeYard:[91,249,'tree','yard/valley'],home:[149,175,'house','home/morning','homeYard'],
   village:[267,249,'house','village'],farm:[158,366,'farm','veron-farm'],
   hill:[349,368,'peak','little-hill'],flowers:[331,82,'tree','starflower/grove'],
@@ -13,7 +14,7 @@ const LeafAtlasData=(()=>{
   darkSanctum:[722,87,'cave','ascent/3'],cave:[451,87,'cave','crystal-heart/seal']
  };
  const town={fire:'burning-village/street',ruins:'ruined-village/dawn'};
- const paths=[['homeYard','village'],['village','farm'],['farm','hill'],
+ const paths=[['windhaven','leafHarbor'],['homeYard','village'],['village','farm'],['farm','hill'],
   ['hill','village'],['village','flowers'],['village','wind'],['wind','windhaven'],
   ['windhaven','mushroom'],['mushroom','crystal'],['crystal','mistVale'],['mistVale','camp'],
   ['camp','mapleDusk'],['mapleDusk','whisperWood'],['whisperWood','darkSanctum'],['darkSanctum','cave']];
@@ -73,7 +74,7 @@ const LeafAtlasData=(()=>{
   let monster='',level;
   if(id){
    const local=Story.stages.filter(q=>q.place===id);
-   if(id==='windhaven')for(const n of map.npcs||[])npcs.add(n.npcName);
+   if(id==='windhaven'||id==='leafHarbor')for(const n of map.npcs||[])npcs.add(n.npcName);
    if(id==='camp'&&map.campMerchant)npcs.add(map.campMerchant.npcName);
    for(const q of local)if(events.has(q.id)&&q.npc!=='모험가')npcs.add(q.npc);
    const chapter=p.story?.journal?.windhaven;

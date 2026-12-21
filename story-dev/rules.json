@@ -628,5 +628,9 @@
   ["game.js", "   leafSound.play('adventurerHighJump');", "   window.LeafFootsteps.launch('high');"],
   ["game.js", "const walkStartX=p.x;let old=p.y;", "const walkStartX=p.x;let old=p.y;let footGround=false,footImpact=0;"],
   ["game.js", "if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;", "if(p.y>=floor){footGround=true;if(p.vy>170&&old<floor-.01){footImpact=p.vy;adventurerLandingTime=.10;}"],
-  ["game.js", "if(ranActive()){\n const walked=Math.abs(p.x-walkStartX);", "window.LeafFootsteps.tick(terrainMap,dt,movementLocked||!d?0:Math.abs(p.x-walkStartX),footGround,footImpact);\nif(ranActive()){\n const walked=Math.abs(p.x-walkStartX);"]
+  ["game.js", "if(ranActive()){\n const walked=Math.abs(p.x-walkStartX);", "window.LeafFootsteps.tick(terrainMap,dt,movementLocked||!d?0:Math.abs(p.x-walkStartX),footGround,footImpact);\nif(ranActive()){\n const walked=Math.abs(p.x-walkStartX);"],
+  ["index.html", "<script src=\"maps/ascent.js\"></script>", "<script src=\"maps/ascent.js\"></script><script src=\"maps/harbor.js\"></script>"],
+  ["game.js", "AscentFields.install(MAPS,Story.ids);", "AscentFields.install(MAPS,Story.ids);if(typeof LeafHarbor!=='undefined')LeafHarbor.install(MAPS,Story.ids);"],
+  ["game.js", "if(Story.here())return Story.talk();", "if(MAPS[p.map]?.storyId==='leafHarbor')return LeafHarbor.talk();if(Story.here())return Story.talk();"],
+  ["game.js", "npcs:StoryActors.minimapEntries(npcX,npcName)", "npcs:map.storyId==='leafHarbor'?[{x:map.npcs[0].x,y:574,name:'미라 · 출항 준비'}]:StoryActors.minimapEntries(npcX,npcName)"]
 ]
