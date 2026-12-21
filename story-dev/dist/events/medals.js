@@ -17,16 +17,15 @@ window.LeafMedals=(()=>{
  const pending=d=>d.earned&&!d.claimed;
  const available=rows=>rows.filter(pending).reduce((sum,d)=>sum+d.coins,0);
  const tally=rows=>rows.filter(d=>d.earned).length+' / '+rows.length;
- const keyFree=()=>!controlOnKey('KeyY');
  let owner,slot,category='전체',fromJournal=false,timer,noticeOwner,waiting=[];
  function announce(){
   if(!waiting.length||menuOpen||Story.paused||!toast.hidden||document.querySelector('dialog[open]'))return;
-  toast.textContent=(waiting[0].category==='퍼펙트'?'퍼펙트 클리어　':'업적 달성　')+waiting[0].title+(waiting.length>1?' 외 '+(waiting.length-1)+'개':'')+'　·　'+(keyFree()?'Y':'퀘스트 → 업적');
+  toast.textContent=(waiting[0].category==='퍼펙트'?'퍼펙트 클리어　':'업적 달성　')+waiting[0].title+(waiting.length>1?' 외 '+(waiting.length-1)+'개':'')+'　·　'+(keyName(bindings.medals)||'퀘스트 → 업적');
   waiting=[];toast.hidden=false;
   clearTimeout(timer);timer=setTimeout(()=>{toast.hidden=true},3600);
  }
  function notify(rows,fresh){
-  const count=rows.filter(pending).length,key=keyFree()?' Y':'';
+  const count=rows.filter(pending).length,key=bindings.medals?' '+keyName(bindings.medals):'';
   const caption='업적'+key+(count?' · '+count:'');
   if(entry.textContent!==caption){
    entry.textContent=caption;entry.title='모험 업적 · 수령 가능 '+count+'개';entry.dataset.ready=String(count>0);
@@ -134,18 +133,15 @@ window.LeafMedals=(()=>{
  entry.onclick=()=>open(true);get('header button').onclick=()=>close();
  book.oncancel=e=>{e.preventDefault();close()};
  book.onclick=e=>{if(e.target===book)close()};
+ const toggle=()=>book.open?close():open(menuOpen==='questLog');
  window.addEventListener('keydown',e=>{
-  if(book.open){
-   if(window.LeafWindows&&!['KeyY','F8'].includes(e.code))return;
-   e.stopImmediatePropagation();
-   if(e.code==='Escape'||e.code==='KeyY'||e.code==='F8'){e.preventDefault();if(!e.repeat)close()}
-   return;
+  if(!book.open||window.LeafWindows&&e.code!=='F8')return;
+  e.stopImmediatePropagation();
+  if(e.code==='Escape'||e.code===bindings.medals||e.code==='F8'){
+   e.preventDefault();if(!e.repeat)close();
   }
-  if(e.code!=='KeyY'||!started||e.defaultPrevented||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||
-     e.isComposing||capturing||!keyFree()||e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
-  open(menuOpen==='questLog');if(book.open){e.preventDefault();e.stopImmediatePropagation()}
  },true);
- return Object.freeze({owns,notify,attach,check(){
+ return Object.freeze({owns,notify,attach,toggle,check(){
   if(book.open&&!owns(owner,slot))close(false);
   const label=window.LeafPerfect?.status()||'';
   if(label!==badge.textContent){

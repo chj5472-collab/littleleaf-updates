@@ -3,7 +3,7 @@ window.LeafAtlas=(()=>{
  const data=LeafAtlasData,board=$('questPanel'),location=$('localMap').closest('.location');
  const heading=location.querySelector('.map-heading'),openKey=document.createElement('button');
  openKey.type='button';openKey.className='la-open';openKey.setAttribute('aria-haspopup','dialog');
- openKey.innerHTML='<strong></strong><span>월드맵 <kbd>M</kbd></span>';
+ openKey.innerHTML='<strong></strong><span>월드맵 <kbd></kbd></span>';
  heading.append(openKey);
  const task=document.createElement('div');
  task.className='la-task';task.hidden=true;
@@ -12,13 +12,13 @@ window.LeafAtlas=(()=>{
  const mapName=openKey.querySelector('strong'),letter=openKey.querySelector('kbd');
  const goal=task.querySelector('strong'),tally=task.querySelector('b'),progress=task.querySelector('progress');
  const put=(node,text)=>{if(node.textContent!==text)node.textContent=text};
- const canUseM=()=>!controlOnKey('KeyM');
  function refresh(map){
   data.visit();
   put(mapName,map.name);
-  const free=canUseM();
-  if(letter.hidden===free)letter.hidden=!free;
-  const label=map.name+' · 월드맵 열기'+(free?' (M)':'');
+  const key=keyName(bindings.worldMap);
+  put(letter,key);
+  if(letter.hidden===!!key)letter.hidden=!key;
+  const label=map.name+' · 월드맵 열기'+(key?' ('+key+')':'');
   if(openKey.title!==label)openKey.title=label;
   const q=Story.current(),a=p.story;
   // Preserve the original chapter count. Only the objective bar tracks kills.
@@ -186,20 +186,14 @@ window.LeafAtlas=(()=>{
  dialog.oncancel=e=>{e.preventDefault();close()};
  dialog.onclick=e=>{if(e.target===dialog)close()};
  openKey.onclick=$('localMap').onclick=open;
+ const toggle=()=>dialog.open?close():open();
+ // Floating panels use the game's normal menu bindings. A modal pauses the game.
  window.addEventListener('keydown',e=>{
-  if(dialog.open){
-   if(window.LeafWindows&&!['KeyM','F8'].includes(e.code))return;
-   e.stopImmediatePropagation();
-   if(e.code==='Escape'||e.code==='KeyM'||e.code==='F8'){
-    e.preventDefault();if(!e.repeat)close();
-   }
-   return;
+  if(!dialog.open||window.LeafWindows&&e.code!=='F8')return;
+  e.stopImmediatePropagation();
+  if(e.code==='Escape'||e.code===bindings.worldMap||e.code==='F8'){
+   e.preventDefault();if(!e.repeat)close();
   }
-  if(e.code!=='KeyM'||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.isComposing||
-     !started||capturing||menuOpen||Story.paused||!canUseM()||
-     e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
-  if(!e.repeat)open();
-  if(dialog.open){e.preventDefault();e.stopImmediatePropagation()}
  },true);
  // Only focus existing pins. Do not mark the quest destination as visited.
  function locate(index){
@@ -216,7 +210,7 @@ window.LeafAtlas=(()=>{
   pin?.focus({preventScroll:true});
   return !!pin;
  }
- return Object.freeze({reset:data.reset,locate});
+ return Object.freeze({reset:data.reset,locate,toggle});
 })();
 
 // Optional development overlay. Leave the native board intact during boot.

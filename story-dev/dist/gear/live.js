@@ -645,15 +645,9 @@ window.LeafGearUI=(()=>{
   if(!(windows?.has('inventory')||menuOpen==='inventory'))inventoryTab=previousTab;
  }
  const nav=btn('도감 ',openBook,'navbutton');
- nav.id='openCodex';nav.append(el('kbd','','P'));
+ const bookKey=el('kbd');bookKey.dataset.bind='codex';
+ nav.id='openCodex';nav.append(bookKey);
  document.getElementById('openInventory')?.after(nav);
- window.addEventListener('keydown',e=>{
-  if(e.code!=='KeyP'||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||
-     !started||capturing||window.leafLoading||Story.paused||store||document.querySelector('dialog:modal')||
-     e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
-  e.preventDefault();e.stopImmediatePropagation();
-  if(!e.repeat)openBook();
- },true);
  const bookButton=el('div','lc-search');
  const query=el('input','');query.type='search';query.maxLength=60;
  query.placeholder='세트명 또는 장비 이름';query.setAttribute('aria-label',query.placeholder);
@@ -915,7 +909,7 @@ window.LeafGearUI=(()=>{
    if(store)return;
    if(inventoryTab==='도감'&&(window.LeafWindows?.has('inventory')||menuOpen==='inventory'))
     return {node:document.querySelector('#inventoryDetails [data-mode="known"]'),label:'장비 도감 탭을 눌러 보세요'};
-   return {node:nav,label:'P키로 도감을 열어 보세요'};
+   return {node:nav,label:bindings.codex?keyName(bindings.codex)+' 키로 도감을 열어 보세요':'도감 버튼을 눌러 보세요'};
   }
   const a=p?.story;
   const knife=training()&&!!a.knifeUid;
@@ -941,7 +935,7 @@ window.LeafGearUI=(()=>{
   return {node:root.querySelector(knife?'.lt-knife':'.lt-hat'),
    label:(knife?'무쇠단검을':'밀짚모자를')+' 더블 클릭해 장착하세요',scroll:root.querySelector('.ll-bag')};
  }
- return Object.freeze({near,trackBag,openShop,tradeGuide,rewardItem(id){
+ return Object.freeze({near,trackBag,openBook,openShop,tradeGuide,rewardItem(id){
   const i=ids.indexOf(id);return i<0?null:{name:items[i].name,icon:glyph(i)};
  },teachTrade,bind,cancel,refresh:report});
 })();

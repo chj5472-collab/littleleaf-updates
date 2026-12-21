@@ -1213,7 +1213,7 @@ const Story=(()=>{
   save();hud();
  }
  function instruction(){
-  if(codexLesson())return 'P로 도감 열기 → 장비 도감 선택';
+  if(codexLesson())return (bindings.codex?keyName(bindings.codex)+' 키로 도감 열기':'도감 버튼 누르기')+' → 장비 도감 선택';
   if(forestEnd())return travel()?LeafChapter.instruction():'';
   if(chapter()){return LeafChapter.instruction()}
   const town=window.LeafRoads?.firstTown?.();

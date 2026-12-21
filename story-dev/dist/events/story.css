@@ -242,3 +242,26 @@ body.leaf-reading #leaf-receipt,body.ls-playing #leaf-receipt{visibility:hidden}
 @media(max-width:640px){#leaf-paths .lp-grid{grid-template-columns:1fr}#leaf-trial section{white-space:normal;width:88%;text-align:center}}
 #leaf-paths .lp-leon{float:left;width:6em;height:6em;margin:-.28em .9em .65em 0;background:#f7dfa8 url('../dialogue/villagers.webp') 100% 100%/300% 200%;border:2px solid #996e35;border-radius:50%;box-shadow:0 2px 5px #68431142}
 #leaf-paths .lp-leon~.lp-grid{clear:both}
+
+/* The two adjacent actions wrap together on small screens. */
+#settings-keys #bindingRows .key-palette{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:5px;
+ width:100%;box-sizing:border-box;max-height:none;overflow:visible;margin-top:8px
+}
+#bindingRows .leaf-key-group,#bindingRows .leaf-key-pair{display:inline-flex;align-items:center;gap:5px}
+#bindingRows .leaf-key-group{flex-wrap:wrap;flex:1 1 100%;min-width:0}
+#settings-keys #bindingRows .key-palette kbd{
+ min-width:20px;box-sizing:border-box;border:1px solid #a4ae8e;border-bottom-width:2px;border-radius:4px;
+ padding:1px 3px;background:#e0e7d3;color:#264b39;font:700 12px/1.35 system-ui,sans-serif;text-align:center
+}
+#settings-keys #bindingRows .key-palette button{
+ display:inline-flex;align-items:center;justify-content:center;gap:4px;
+ box-sizing:border-box;width:auto;min-width:0;min-height:32px;height:auto;margin:0;padding:3px 6px;
+ white-space:nowrap;font-size:14px;line-height:1.25;letter-spacing:-.03em
+}
+#bindingRows .key-palette :is(img,.ll-icon){flex:none;width:23px;height:23px;object-fit:contain;pointer-events:none}
+#bindingRows .key-palette [data-control=codex] .ll-icon{background-position:16.666667% 100%}
+#settings-keys #bindingRows .key-palette button[aria-pressed=true],
+#settings-keys #bindingRows .key-cap.leaf-key-current{
+ background:#d6edcb;color:#153f2c;outline:2px solid #42845c;outline-offset:-2px
+}

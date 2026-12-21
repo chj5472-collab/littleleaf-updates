@@ -43,7 +43,7 @@ window.LeafWindows=(()=>{
   for(const d of frame.querySelectorAll('dialog[open]'))d.dispatchEvent(new Event('cancel',{cancelable:true}));
   if(type==='character')window.LeafJobBoard?.reset();
   if(type==='skills'){selectedQuickSkill=null;$('quickStack').append($('quickRack'))}
-  if(type==='settings'){$('resetConfirmation').hidden=true;capturing=null}
+  if(type==='settings'){$('resetConfirmation').hidden=true;capturing=null;selectedQuickSkill=null}
   if(type==='inventory'&&inventoryTab==='도감')inventoryTab='장비';
   panel(type).hidden=frame.hidden=true;
   if(menuOpen===type)menuOpen=null;
@@ -110,6 +110,14 @@ window.LeafWindows=(()=>{
   },true);
   document.addEventListener(name,release);
  }
+ // The engine finishes drops on window after the panel's pointerup has bubbled.
+ // Re-enter the owner so refreshMenus redraws the keyboard immediately.
+ const place=placeKeyboardControl;
+ placeKeyboardControl=function(id,code){
+  const owner=$('bindingRows').closest('[data-leaf-panel]')?.dataset.leafPanel;
+  if(owner&&has(owner))return scope(owner,()=>place(id,code));
+  return place(id,code);
+ };
  function tick(){
   // A drop ends on window, after the panel's bubbling handler releases menuOpen.
   // Refresh the keyboard in the skill frame once the native assignment is saved.
