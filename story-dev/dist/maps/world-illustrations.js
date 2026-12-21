@@ -8,6 +8,7 @@
  if(!chart||!card)return;
  const root='assets/story/world-atlas/';
  const ids=['homeYard','home','village','farm','hill','flowers','fire','ruins','wind','training','mushroom','camp','trial','crystal','cave','windhaven'];
+ const ascent=['mistVale','mapleDusk','whisperWood','darkSanctum'];
  const cache=new Map();
  function ready(name,show){
   if(!cache.has(name)){
@@ -55,12 +56,26 @@
   if(dialog.querySelector('.la-title')?.textContent!=='햇살잎 일대')return;
   // The short town caption is shared. The accessible name carries the actual
   // village/fire/ruins state. Resolve it against the registered maps at paint.
-  const places=new Map(MAPS.filter(m=>ids.includes(m?.storyId)).map(m=>[m.name,m.storyId]));
+  const places=new Map(MAPS.filter(m=>ids.includes(m?.storyId)||ascent.includes(m?.storyId)).map(m=>[m.name,m.storyId]));
   const pins=[];
   for(const pin of chart.querySelectorAll('.la-pin')){
    const name=(pin.getAttribute('aria-label')||'').split(' · ')[0];
    const id=places.get(name);
    if(!id)continue;
+   const tile=ascent.indexOf(id);
+   if(tile!==-1){
+    // These maps already use their own landscape in world-map.js.
+    ready('ascent-pins',url=>{
+     if(!chart.contains(pin))return;
+     const icon=pin.querySelector('svg');
+     if(!icon)return;
+     icon.style.backgroundImage='url("'+url+'")';
+     icon.style.backgroundSize='200% 200%';
+     icon.style.backgroundPosition=(tile%2)*100+'% '+Math.floor(tile/2)*100+'%';
+     icon.classList.add('leaf-landmark');
+    });
+    continue;
+   }
    pin.dataset.landmark=id;
    if(id==='windhaven'){
     ready(id,url=>{
@@ -74,8 +89,8 @@
    }
    pins.push(pin);
   }
-  if(!pins.length)return;
   terrain();
+  if(!pins.length)return;
   ready('landmarks',url=>{
    for(const pin of pins){
     if(!chart.contains(pin))continue;
