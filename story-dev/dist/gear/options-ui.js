@@ -67,6 +67,7 @@ window.LeafOptionScreen=(()=>{
   frame.append(item.icon);
   identity.append(el('strong','',item.name),el('small','',item.tag));
   row.append(frame,identity);card.append(row);
+  item.inspect?.(row);
   if(offer){
    card.append(comparison(offer.before,offer.after),
     el('p','lf-confirm-warning','교체하면 기존 '+offer.before.label+' 옵션을 되돌릴 수 없어요. 추가 비용은 없어요.'));
@@ -78,7 +79,7 @@ window.LeafOptionScreen=(()=>{
     el('span','','보유 코인'),el('strong','',coins(quote.coins)+' → '+coins(quote.coins-quote.cost)+' 코인'));
    card.append(terms,el('p','lf-confirm-warning','새 옵션을 뽑을 때 비용이 차감돼요. 기존 옵션을 유지해도 코인은 돌아오지 않아요.'));
   }
-  return present(owner,modal,heading,card,offer?'새 옵션으로 교체':'새 옵션 뽑기',point);
+  return present(owner,modal,heading,card,offer?'새 옵션으로 교체':'새 옵션 뽑기',point).finally(()=>item.hide?.());
  }
  // Keep the protection decision separate from the final transaction.
  function askSale(owner,entries,balance,total,count,final){
@@ -141,9 +142,9 @@ window.LeafOptionScreen=(()=>{
    point?.(confirm,action+' 버튼을 누르세요',modal);
   });
  }
- function mount(root,{start,current,lab=false,settled=null,counterName='',lessonUid=null}){
+ function mount(root,{start,current,tips,lab=false,settled=null,counterName='',lessonUid=null}){
   const live=!lab&&typeof settled==='function';
-  let working=start(),uid=null,ticket=null,result=null,closed=false,busy=false;
+  let selection=null,working=start(),uid=null,ticket=null,result=null,closed=false,busy=false;
   const active=()=>!closed&&current();
   const pointer=live&&lessonUid?window.LeafForgeScreen.tutorial(root,active,'option-guide'):null;
   let picked=false,finished=false;
@@ -170,6 +171,8 @@ window.LeafOptionScreen=(()=>{
   const top=el('div','lf-top'),name=el('strong','lf-name'),tag=el('span','lf-tag');
   top.append(name,tag);
   const banner=el('div','lo-banner'),faces=el('div','lo-faces'),odds=el('div','lo-odds');
+  tips?.bind(top,active,()=>selection);
+  tips?.bind(banner,active,()=>selection);
   for(const [i,rate] of O.odds.entries()){
    const chip=el('span','',O.ranks[i+1]+' · '+rate+'%');
    chip.dataset.rank=String(i+1);odds.append(chip);
@@ -202,7 +205,9 @@ window.LeafOptionScreen=(()=>{
    '옵션 연습 · 보유 장비의 복사본과 연습 코인 200개를 사용해요. 실제 장비와 코인은 그대로예요.');
   box.append(rack,desk,note);root.replaceChildren(box);
   function identity(){
-   return {name:name.textContent,tag:tag.textContent,icon:banner.firstElementChild.cloneNode(true)};
+   tips?.hide();
+   const row=selection;
+   return {hide:tips?.hide,inspect:cell=>tips?.bind(cell,active,()=>row),name:name.textContent,tag:tag.textContent,icon:banner.firstElementChild.cloneNode(true)};
   }
   async function finish(offer,accept,event){
    if(!active()||busy||!result||offer!==result||event?.detail>1)return;
@@ -238,9 +243,10 @@ window.LeafOptionScreen=(()=>{
   }
   function render(status,phase=''){
    if(!active())return;
+   tips?.hide();
    const rows=working.list();
    const selected=rows.find(r=>r.uid===uid)??rows.find(r=>!r.reason&&r.worn)??rows.find(r=>!r.reason)??rows[0];
-   uid=selected?.uid;
+   selection=selected;uid=selected?.uid;
    ticket=!result&&uid?working.quote(uid):null;
    balance.textContent=(live?'잔액 ':'연습 잔액 ')+working.coins+' 코인';
    const scroll=grid.scrollTop;
@@ -254,6 +260,7 @@ window.LeafOptionScreen=(()=>{
     b.setAttribute('aria-pressed',String(row.uid===uid));
     b.title=(i+1)+'번 · '+items[row.index].name+' +'+row.level+' · '+row.option.label+' · '+row.option.text;
     b.setAttribute('aria-label',b.title+(row.worn?' · 착용 중':''));
+    tips?.bind(b,active,()=>row);
     b.append(icon(row.index));
     if(row.option.rank)b.append(el('small','lf-mark',row.option.label));
     if(row.worn)b.append(el('small','lf-worn','착용'));
@@ -298,7 +305,7 @@ window.LeafOptionScreen=(()=>{
    coach();
   }
   render();
-  return {close(){closed=true;pointer?.close();box.querySelector('.lo-confirm')?.close();working.close();ticket=result=null}};
+  return {close(){closed=true;tips?.hide();pointer?.close();box.querySelector('.lo-confirm')?.close();working.close();ticket=result=null}};
  }
  function lab(root){return mount(root,{start:()=>O.sample(),current:()=>true,lab:true})}
  return Object.freeze({mount,lab,comparison,ask,askSale});

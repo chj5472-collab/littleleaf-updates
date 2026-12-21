@@ -817,12 +817,22 @@ window.LeafGearUI=(()=>{
     const current=()=>store===visit&&same(visit)&&p.gear===ledger&&started&&!p.job&&Story.shopAt()?.target===at.target;
     const forgeButton=btn('장비 강화',()=>changeSmith('forge'),'lf-toggle');
     const optionButton=btn('옵션 재설정',()=>changeSmith('options'),'lo-toggle ll-button');
+    const tips={
+     hide:hideTip,
+     bind(cell,active,selection){
+      cell.title='';
+      info.attach(cell,active,()=>{
+       const row=selection();
+       return row?info.gear(visit.player,visit.slot,row.index,row.uid):null;
+      });
+     }
+    };
     function changeSmith(kind){
      if(!current()||visit.desk===kind)return false;
      if(kind==='options'&&!host.options)return false;
      hideTip();cancel();visit.forge?.close();visit.forge=null;
      visit.desk=kind;
-     visit.forge=kind==='forge'?host.forge(body,current):host.options(body,current);
+     visit.forge=kind==='forge'?host.forge(body,current,tips):host.options(body,current,tips);
      if(!visit.forge){closeShop();return false}
      pressed(forgeButton,kind==='forge');pressed(optionButton,kind==='options');dialog.scrollTop=0;
      return true;

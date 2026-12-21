@@ -113,7 +113,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   if(!questId||counter!=='windhaven_smith'||q?.id!==questId||q.targetNpcId!==counter)return null;
   return gear.inventory.find(r=>r.uid===player.story?.forgeBladeUid&&!r.pending)?.uid;
  }
- function forge(root,visiting){
+ function forge(root,visiting,tips){
   const counter=shop;
   // A real enhancement must stay bound to the same physical NPC and character.
   // Recheck after confirm and on settlement; preview sessions never use this host.
@@ -124,7 +124,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   const lessonUid=tutorialTarget(counter,window.LeafWindhaven?.smithId);
   const optionLesson=tutorialTarget(counter,window.LeafWindhaven?.optionId);
   return window.LeafForgeScreen.mount(root,{
-   lessonUid,optionLesson,
+   tips,lessonUid,optionLesson,
    current,capacity:model.capacity,counterName:counter==='duncan'?'던컨':'바람결 마을 대장장이',
    start:()=>window.LeafForge.session({player,slot,current,lessonUid}),
    // The session already settled the cost and rank, even for a failed roll.
@@ -135,7 +135,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    }
   });
  }
- function options(root,visiting){
+ function options(root,visiting,tips){
   const counter=shop;
   const atNPC=()=>typeof Story!=='undefined'&&typeof p!=='undefined'&&
    typeof activeCharacterSlot!=='undefined'&&player===p&&slot===activeCharacterSlot&&Story.shopAt()?.target===counter;
@@ -143,7 +143,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   if(!optionPolicy||!current())return null;
   const lessonUid=tutorialTarget(counter,window.LeafWindhaven?.optionId);
   return window.LeafOptionScreen.mount(root,{
-   lessonUid,
+   tips,lessonUid,
    current,counterName:counter==='duncan'?'던컨':counter==='camp'?'야영지 상인':'바람결 마을 대장장이',
    start:()=>optionPolicy.session({player,slot,current,lessonUid}),
    // Save the fee even if the new result is discarded. No second debit on replace.

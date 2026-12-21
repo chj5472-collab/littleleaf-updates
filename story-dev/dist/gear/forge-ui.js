@@ -66,7 +66,7 @@ window.LeafForgeScreen=(()=>{
    }
   }};
  }
- function mount(root,{start,current,lab=false,capacity=0,settled=null,counterName='',lessonUid=null,optionLesson=null}){
+ function mount(root,{start,current,tips,lab=false,capacity=0,settled=null,counterName='',lessonUid=null,optionLesson=null}){
   // Only the connected counter can charge the active character.
   const connected=typeof settled==='function'&&!lab;
   let session=start(),tier=0,uid=null,ticket=null,busy=false,timer=null,closed=false,targetsOnly=false;
@@ -101,7 +101,9 @@ window.LeafForgeScreen=(()=>{
   if(!connected)rack.append(reset);
   const title=el('strong','lf-name'),tag=el('span','lf-tag'),top=el('div','lf-top');
   top.append(title,tag);
+  tips?.bind(top,active,()=>ticket);
   const stage=el('div','lf-stage'),center=el('span','lf-center'),sparks=el('span','lf-sparks');
+  tips?.bind(center,active,()=>ticket);
   stage.append(window.LeafForgeArt.hearth(),center,window.LeafForgeArt.hammer(),sparks);
   const steps=el('div','lf-steps'),cost=el('strong','lf-cost'),chance=el('strong','lf-chance');
   const quote=el('div','lf-quote'),message=el('p','lf-result');
@@ -125,6 +127,7 @@ window.LeafForgeScreen=(()=>{
    ask(ticket);
   });
   function ask(q){
+   tips?.hide();
    const modal=el('dialog','lf-confirm');
    prompt=modal;
    modal.setAttribute('aria-label','장비 강화 확인');
@@ -137,6 +140,7 @@ window.LeafForgeScreen=(()=>{
    const level=el('div','lf-confirm-level');
    level.append(el('span','','+'+q.level),el('span','','→'),el('strong','','+'+(q.level+1)));
    item.append(frame,identity,level);
+   tips?.bind(item,active,()=>q);
    const terms=el('div','lf-confirm-terms');
    function line(name,value,cls=''){
     terms.append(el('span','',name),el('strong',cls,value));
@@ -154,7 +158,7 @@ window.LeafForgeScreen=(()=>{
    const actions=el('div','lf-confirm-actions');
    function finish(accept){
     if(prompt!==modal)return;
-    prompt=null;modal.close();modal.remove();
+    tips?.hide();prompt=null;modal.close();modal.remove();
     if(accept)attempt(q);else coach();
     if(active()&&!run.disabled)run.focus({preventScroll:true});
    }
@@ -251,6 +255,7 @@ window.LeafForgeScreen=(()=>{
    }
   }
   function render(result,previous){
+   tips?.hide();
    const all=session.list().filter(item=>!lab||item.tier===tier);
    const eligible=r=>['blade','gloves','boots'].includes(r.part);
    const rows=targetsOnly?all.filter(eligible):all;
@@ -270,6 +275,7 @@ window.LeafForgeScreen=(()=>{
     b.setAttribute('aria-pressed',String(r.uid===uid));
     b.title=name+(r.worn?' · 착용 중':'')+(errors[r.locked]?' · '+errors[r.locked]:'');
     b.setAttribute('aria-label',(index+1)+'번 · '+b.title);
+    tips?.bind(b,active,()=>r);
     b.dataset.lock=r.locked||'';
     b.append(icon(r.index));
     if(r.worn)b.append(el('small','lf-worn','착용'));
@@ -318,7 +324,7 @@ window.LeafForgeScreen=(()=>{
   }
   render();
   return {close(){
-   closed=true;
+   closed=true;tips?.hide();
    pointer?.close();
    if(prompt){prompt.close();prompt.remove();prompt=null}
    observer?.disconnect();session.close();
