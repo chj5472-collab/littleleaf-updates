@@ -99,21 +99,44 @@ body.trying-job #game>*:not(#world),body.trying-job #lab-badge,body.trying-job #
  #bindingRows .key-layout .key-row:nth-child(13){grid-area:9/2}
  #bindingRows .key-layout .key-row:nth-child(14){grid-area:10/2}
 }
+/* The base HUD can reserve a single six-key row. Size the field wrappers
+   from the visible groups instead, without changing the skill editor. */
+#game #quickStack,#game #quickStack #quickRack,#game #quickStack #quickRack #extraQuickbar,
+#game #quickStack #quickRack #extraQuickbar>div,
+#game #quickStack #quickRack #extraQuickbar .leaf-navigation{
+ width:max-content!important;height:auto!important;
+ min-width:0;min-height:0;max-width:none!important;max-height:none!important;
+ flex:none;overflow:visible;box-sizing:border-box
+}
+#game #quickStack #quickRack,
+#game #quickStack #quickRack #extraQuickbar,
+#game #quickStack #quickRack #extraQuickbar>div{
+ position:static;inset:auto;transform:none;margin:0
+}
+#game #quickStack #quickRack:not(.ll-no-groups){display:block!important}
+#game #quickStack #quickRack>.quickbar{display:none!important}
+#game #quickStack #quickRack #extraQuickbar:not([hidden]){display:flex!important}
+@media(min-width:901px) and (min-height:541px) and (pointer:fine),
+      (min-width:1101px) and (min-height:541px){
+ #game #quickStack{
+  position:absolute;top:auto;left:auto;right:1.25%;bottom:38px;
+  margin:0;padding:0;transform:none;display:flex;flex-direction:column;align-items:flex-end
+ }
+}
 /* All visible groups share the same bottom edge. Hidden groups take no space. */
 #game #quickStack #quickRack{
- position:relative;right:auto;justify-self:end;align-self:flex-end;
- margin-left:auto;width:max-content;max-width:none;min-width:0;
+ position:relative;justify-self:end;align-self:flex-end;margin-left:auto;
  background:none;box-shadow:none;border:0;padding:0
 }
 #game #quickStack #quickRack #extraQuickbar{
- --ll-base:min(var(--cell),calc((100vw - 74px) / var(--ll-columns)));display:flex;align-items:flex-end;justify-content:flex-end;
- gap:6px;width:max-content;margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none
+ --ll-base:min(var(--cell,40px),calc((100vw - 74px) / var(--ll-columns)));flex-flow:row nowrap;align-items:flex-end;justify-content:flex-end;
+ gap:6px;margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none
 }
 #game #quickStack #quickRack.ll-no-groups,
 #game #quickStack #quickRack #extraQuickbar[hidden],
 #game #quickRack #extraQuickbar>[hidden],
 #game #quickRack .leaf-navigation[hidden]{display:none!important}
-#quickRack .leaf-side-keys{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+#game #quickStack #quickRack #extraQuickbar .leaf-side-keys:not([hidden]){display:flex;flex-direction:column;align-items:flex-end;gap:0}
 #quickRack .leaf-side-keys .leaf-navigation:not([hidden]) + .leaf-navigation{margin-top:3px}
 #game #quickStack #quickRack #extraQuickbar .leaf-navigation,
 #game #quickStack #quickRack .leaf-numpad,
@@ -143,7 +166,7 @@ body.trying-job #game>*:not(#world),body.trying-job #lab-badge,body.trying-job #
 }
 @media(orientation:portrait) and (max-width:900px){
  #game #quickStack #quickRack #extraQuickbar{
-  --ll-base:min(var(--cell),calc((100vw - var(--thumb,36px) * 3 - 82px) / var(--ll-columns)))
+  --ll-base:min(var(--cell,40px),calc((100vw - var(--thumb,36px) * 3 - 82px) / var(--ll-columns)))
  }
 }
 #settings-quickbar .ll-slot-groups{
