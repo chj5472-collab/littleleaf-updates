@@ -238,7 +238,7 @@ const StoryDialogue=(()=>{
   clearTimeout(timer);cursor=full.length;line.textContent=full;
   const choice=job.choice&&index===job.lines.length-1;
   choices.hidden=!choice;next.hidden=choice;
-  if(choice)select(0);
+  if(choice){buttons[0].textContent=job.q.confirmLabel||'수락';select(0)}
   else next.querySelector('span').textContent=index<job.lines.length-1?'다음':
    job.mode==='report'&&job.brief?'완료하기':job.mode==='offer'&&job.q.id==='try'?'체험 시작':'닫기';
   if(index===job.lines.length-1&&job.brief){
@@ -283,13 +283,14 @@ const StoryDialogue=(()=>{
   const sheet=hero?'adventurers':elina?'elina':merchant?'merchants':'villagers',columns=merchant||sheet==='villagers'?3:2;
   // Elina checks on the dreamer before smiling again as she offers bread.
   const care=sheet==='elina'&&((job.q.id==='dream'&&index<job.lines.length-1)||(job.q.id==='heal'&&(job.mode==='offer'||index<4)));
-  const key=care?'elina-care':sheet+slot;
+  const mira=job.q.npcId==='miraHarbor'&&!hero;
+  const key=mira?'miraHarbor':care?'elina-care':sheet+slot;
   if(portrait.dataset.face!==key){
    portrait.dataset.face=key;
-   portrait.style.backgroundImage='url("dialogue/'+(care?'elina-care':sheet)+'.webp")';
-   portrait.style.backgroundSize=care?'100% 100%':columns*100+'% '+(columns===3?200:100)+'%';
-   portrait.style.backgroundPosition=(slot%columns)*100/(columns-1)+'% '+(slot>=columns?100:0)+'%';
-   portrait.style.transform=hero?'scaleX(-1)':'none';
+   portrait.style.backgroundImage=mira?'url("assets/story/harbor/mira.webp")':'url("dialogue/'+(care?'elina-care':sheet)+'.webp")';
+   portrait.style.backgroundSize=mira?'82% auto':care?'100% 100%':columns*100+'% '+(columns===3?200:100)+'%';
+   portrait.style.backgroundPosition=mira?'center top':(slot%columns)*100/(columns-1)+'% '+(slot>=columns?100:0)+'%';
+   portrait.style.transform=hero||mira?'scaleX(-1)':'none';
    portrait.animate([{opacity:0,translate:hero?'9% 0':'-9% 0'},{opacity:1,translate:'0 0'}],{duration:220,easing:'ease-out'});
   }
   choices.hidden=true;next.hidden=false;next.querySelector('span').textContent='바로 보기';
@@ -320,7 +321,7 @@ const StoryDialogue=(()=>{
    const accept=finish;
    finish=()=>{if(p!==hero)return;met[npc]=true;accept();if(typeof save==='function')save()};
   }
-  const choice=mode==='offer'&&(q.id==='meal'||(q.total>0&&!['rage','ash','boss'].includes(q.id)));
+  const choice=!!q.confirmLabel||mode==='offer'&&(q.id==='meal'||(q.total>0&&!['rage','ash','boss'].includes(q.id)));
   const outsideDream=q.id==='dream'&&['inside','entered'].includes(p.story?.prologue);
   const report=reports[q.id];
   const lines=mode==='report'?(Array.isArray(report)?report:[report||'잘했어.']):

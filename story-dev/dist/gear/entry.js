@@ -187,7 +187,7 @@ window.LeafFieldPreview=(()=>{
       g.restore();if(drawn)return true;
     }
     if(!visible)return unarmed(g,x,y,scale,walk,attack);
-    const airborne=p.y<GROUND-.01&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12);
+    const airborne=p.y<(MAPS[p.map]?.harborFloor ? MAPS[p.map].harborFloor(p.x,performance.now()*.001)-1 : GROUND)-.01&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12);
     const pose=adventurerMotionFrame(walk,attack,p.vy,adventurerHitTime,time,airborne,
       adventurerLandingTime>0,visible.sex==='female');
     const image=visible.clips[pose.state]?.[pose.index];

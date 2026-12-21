@@ -2,7 +2,7 @@
 // Six walk frames at 10 fps, two contacts per cycle at 260 world units/s.
 window.LeafFootsteps=(()=>{
  const floors={
-  home:'wood',camp:'wood',training:'wood',windhaven:'stone',ruins:'stone',
+  home:'wood',leafHarbor:'wood',camp:'wood',training:'wood',windhaven:'stone',ruins:'stone',
   crystal:'stone',trial:'stone',darkSanctum:'stone',cave:'stone',
   mistVale:'wet',mapleDusk:'leaves',whisperWood:'leaves'
  };
@@ -32,6 +32,18 @@ window.LeafFootsteps=(()=>{
  }
  function render(cue,at,noise,thump,tone,out){
   const {kind,floor,level,side}=cue;
+  if(kind==='winch'){
+   for(let i=0;i<8;i++){
+    const t=at+i*.164;
+    thump(t,.085,240+i*10,95,.061);noise(t,.10,860,.056,'bandpass');
+   }
+   return;
+  }
+  if(kind==='bell'){
+   for(const n of [76,88,95])tone(n,at,n===76?1.6:.74,n===76?.091:.032,'sine',out,.005);
+   return;
+  }
+  if(kind==='surf'){noise(at,1.9,710,.12,'lowpass',.47,1800,330);return}
   const high=kind==='high',rope=kind==='rope',land=kind==='land',step=kind==='step';
   const pitch=(1+.046*side)*(.975+.05*Math.random());
   const v=level*(step?.57:land?1:.74)*(1+.04*side);

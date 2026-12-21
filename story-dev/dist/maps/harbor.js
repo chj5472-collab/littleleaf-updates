@@ -67,7 +67,7 @@ const LeafHarbor=(()=>{
   }
   g.restore();
  }
- function draw(g,view,span,time){
+ function draw(g,view,span,time,cinematic=false){
   const [sea,ship,pier,mira]=images();
   if(!art.every(i=>i.naturalWidth))return false;
   const t=quiet?0:time,b=pose(t);
@@ -98,18 +98,152 @@ const LeafHarbor=(()=>{
    g.fillStyle='#46260d66';g.beginPath();g.ellipse(0,1,26,5,0,0,Math.PI*2);g.fill();
    const h=120+Math.round(Math.sin(t*2));
    g.drawImage(mira,-28,-h,56,h);g.restore();
-   Story.npcName(g,'미라 · 출항 준비',officer.x,432);
+   if(!cinematic)Story.npcName(g,'미라 · 출항 준비',officer.x,432);
   }
   g.restore();return true;
  }
+ // Use the actual field frames, never the F8 fitting or the introductory outfit.
+ async function costume(signal){
+  const gear=window.LeafFieldPreview,sex=custom.gender,mask=LeafStoryOutfit.maskOf(p);
+  const record=gear.sync(true);
+  if(record?.mask===mask&&record.sex===sex){
+   if(!record.clips.walk||!record.clips.idle)await record.ready;
+   if(record.clips.walk&&record.clips.idle)return record.clips;
+  }
+  // Custom appearances may have no live field cache. Only build the two needed actions.
+  const clips={idle:[],walk:[]},done={};
+  try{
+   await LeafFieldKit.bake(sex,mask,(state,k,height,source,cx,cy)=>{
+    if(!clips[state])return;
+    const u=176/height,surface=document.createElement('canvas');
+    surface.width=Math.ceil(source.width*u);surface.height=Math.ceil(source.height*u);
+    surface.getContext('2d').drawImage(source,0,0,source.width*u,source.height*u);
+    clips[state][k]={surface,x:cx*u,y:cy*u};
+    if(clips.idle.length===6&&clips.walk.length===6)throw done;
+   },signal);
+  }catch(e){if(e!==done)throw e}
+  if(clips.walk.length!==6||clips.idle.length!==6)throw Error('승선 장비 모션 누락');
+  return clips;
+ }
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ const ease=x=>{const u=clamp(x);return u*u*(3-2*u)};
+ let sailing=false;
+ function scene(g,shot,t){
+  const {clips,origin,epoch}=shot,walkTime=(1080-origin)/202;
+  const step=clamp((t-.42)/walkTime),after=t-.42-walkTime;
+  const lift=ease((after-.56)/1.52),sail=clamp((after-2.45)/5.6);
+  setDeparture(.22*lift+.78*sail);
+  const clock=quiet?0:epoch+t,b=pose(clock);
+  const x=origin+(1080-origin)*step+b.x-510;
+  const y=step===1?deck(b):floorAt(x,clock);
+  const view=Math.round(305*ease((t-.1)/(walkTime+.5))+35*ease(after/3));
+  const zoom=quiet?1:1+.39*ease(t/.95)*(1-ease((after-.25)/3.4));
+  const focus=Math.min(1040,Math.max(230,x-view));
+  g.save();
+  g.translate(focus,399);g.scale(zoom,zoom);g.translate(-focus,-399);
+  draw(g,view,1280,clock,true);
+  // Keep the underlying playable map stationary, even during a save or skip.
+  setDeparture(0);
+  g.translate(-view,0);
+  if(sail>0){
+   g.save();g.globalAlpha=Math.min(1,sail*5);
+   for(let i=0;i<70;i++){
+    const f=(i*.137+t*.77)%1;
+    g.fillStyle=i%3?'#e4fffc':'#6bdbef';
+    g.fillRect(Math.round(b.x+124-225*f),Math.round(565-15*Math.sin(f*Math.PI)*(1+i%4*.42)+i%11),2+Math.floor((1-f)*10),2);
+   }
+   g.restore();
+  }
+  if(x-view<1390){
+   g.save();g.translate(Math.round(x),Math.round(y));
+   g.fillStyle='#361e2259';g.beginPath();g.ellipse(0,0,22,4,0,0,Math.PI*2);g.fill();
+   const walking=step>0&&step<1;
+   const frame=walking?clips.walk[Math.floor(step*walkTime*10)%6]:clips.idle[Math.floor(t*3)%6];
+   const size=124*.85/176;
+   g.scale(after>.18&&after<2.19?-size:size,size);
+   g.imageSmoothingEnabled=true;
+   g.drawImage(frame.surface,-frame.x,-frame.y);g.restore();
+  }
+  g.restore();
+  const bar=Math.round(44*ease(t/.55));
+  g.fillStyle='#061823';g.fillRect(0,0,1280,bar);g.fillRect(0,720-bar,1280,bar);
+  g.fillStyle='rgba(5,20,31,'+Math.max(1-ease(t/.38),ease((after-7.45)/.82))+')';
+  g.fillRect(0,0,1280,720);
+  const foot=step>0&&step<1?Math.floor(step*walkTime/.30):-1;
+  function cue(kind,side=1){leafSound.play('fieldMovement',{kind,floor:'wood',level:.88,side})}
+  if(foot>=0&&foot!==shot.foot)cue('step',foot%2?1:-1);
+  shot.foot=foot;
+  for(const [at,kind] of [[.56,'winch'],[2.08,'land'],[2.45,'bell'],[3.3,'surf'],[5.2,'surf'],[6.9,'surf']]){
+   if(after>=at&&shot.last<at)cue(kind);
+  }
+  shot.last=after;
+  return after>=8.55;
+ }
+ async function embark(){
+  if(sailing||!started||MAPS[p.map]?.storyId!==id)return;
+  const actor=p,map=p.map,slot=activeCharacterSlot,origin=p.x;
+  const panel=document.createElement('dialog'),canvas=document.createElement('canvas');
+  const controller=new AbortController();
+  panel.setAttribute('aria-label','바람잎호 출항');
+  panel.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;padding:0;border:0;margin:0;background:#061823;overflow:hidden';
+  canvas.width=1280;canvas.height=720;
+  canvas.style.cssText='display:block;width:100%;height:100%;object-fit:contain';
+  panel.append(canvas);document.body.append(panel);
+  const g=canvas.getContext('2d');
+  let frame,timer,done=false;
+  const same=()=>started&&actor===p&&map===p.map&&slot===activeCharacterSlot&&!window.leafLoading;
+  function finish(){
+   if(done)return;
+   done=true;controller.abort();clearTimeout(timer);cancelAnimationFrame(frame);
+   setDeparture(0);sailing=false;
+   window.removeEventListener('keydown',key,true);
+   panel.close();panel.remove();clearHeldInputs();
+   Story.paused=false;
+   document.getElementById('world')?.focus({preventScroll:true});
+  }
+  function key(e){
+   if(e.code==='F11')return;
+   e.stopImmediatePropagation();e.preventDefault();
+   if(e.code==='Escape'&&!e.repeat)finish();
+  }
+  function failed(err){
+   if(done)return;
+   console.warn('바람잎호 출항 연출',err);finish();
+   if(same())msg('출항 준비가 늦어지고 있어요. 미라에게 다시 말을 걸어 주세요.');
+  }
+  try{
+   sailing=true;Story.paused=true;clearHeldInputs();
+   panel.onclose=finish;
+   panel.oncancel=e=>{e.preventDefault();finish()};
+   window.addEventListener('keydown',key,true);
+   panel.showModal();
+   timer=setTimeout(()=>failed(Error('승선 준비 시간 초과')),12000);
+   const [clips]=await Promise.all([costume(controller.signal),...images().map(i=>i.decode())]);
+   clearTimeout(timer);
+   if(done||!same())return finish();
+   const shot={origin,clips,epoch:performance.now()*.001,last:-10};
+   let previous=performance.now(),elapsed=0;
+   function play(now){
+    try{
+     if(!same()||!panel.open)return finish();
+     if(!document.hidden)elapsed+=Math.max(0,Math.min(.1,(now-previous)*.001));
+     previous=now;
+     if(scene(g,shot,elapsed))return finish();
+     frame=requestAnimationFrame(play);
+    }catch(err){failed(err)}
+   }
+   frame=requestAnimationFrame(play);
+  }catch(err){failed(err)}
+ }
  function talk(){
   if(MAPS[p.map]?.storyId!==id||Math.abs(p.x-officer.x)>125||Math.abs(p.y-574)>20||
-     progress||StoryDialogue.active()||Story.paused||window.leafLoading||menuOpen)return false;
+     progress||sailing||StoryDialogue.active()||Story.paused||window.leafLoading||menuOpen)return false;
+  const owner=p;
   p.dir=p.x>officer.x?-1:1;
-  StoryDialogue.open({id:'harbor-preparation',npc:'미라',npcId:officer.npcId,fieldLines:[
-   '저기 새싹이 그려진 돛이 보이지? 저 배가 바로 바람잎호야. 난 항해사 미라라고 해.',
-   '식량은 다 실었고, 이제 돛줄만 한 번 더 살펴보면 돼. 출항할 때가 되면 내가 알려 줄게.'
-  ]},'field',()=>{});
+  StoryDialogue.open({id:'harbor-preparation',npc:'미라',npcId:officer.npcId,confirmLabel:'출항하기',fieldLines:[
+   '마침 바람이 바뀌었어. 저기 바람잎호의 잎돛이 한껏 부푼 게 보이지?',
+   '준비됐으면 저쪽 발판을 따라 갑판으로 올라가. 자, 출항할까?'
+  ]},'field',()=>{if(owner===p)embark()});
   return true;
  }
  function install(maps,ids){
