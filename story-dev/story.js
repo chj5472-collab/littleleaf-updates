@@ -423,6 +423,7 @@ const Story=(()=>{
   return true;
  }
  function populate(){
+  if(MAPS[p.map]?.ascent!=null){prepareDropArt();return AscentHunt.populate(MAPS[p.map]);}
   if(chapter()||forestEnd()&&travel()){mobs=mobs.filter(m=>!m.storyMob);
    const plan=LeafChapter.spawnInfo();
    if(plan)for(let i=0;i<plan.cap;i++)summon(725+i*207,plan.boss,'story');
@@ -788,7 +789,7 @@ const Story=(()=>{
   }
   if(loot.coins)add('coin',loot.coins,-42);
   const material=window.LeafMaterials?.forMonster(m.monsterId);
-  if(!loot.pantsOnly&&material&&Math.random()<.4)add('misc',material.id,40);
+  if(!loot.pantsOnly&&material&&Math.random()<(loot.miscChance??.4))add('misc',material.id,40);
   for(const [i,item] of (loot.first||[]).entries()){
    const def=window.LeafFirstJob.get(item.itemId);
    // Keep the coin lane free when a boss drops several pieces.
@@ -945,6 +946,7 @@ const Story=(()=>{
   }
  }
  function killed(m,kind){
+  if(m.site&&MAPS[p.map]?.ascent!=null)return AscentHunt.defeat(m);
   if(window.LeafPerfect?.resolveEcho(m))return;
   if(chapter()||forestEnd()&&travel()){return LeafChapter.kill(m,kind)}
   if(get()?.huntTrip){

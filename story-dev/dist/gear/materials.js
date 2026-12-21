@@ -5,7 +5,11 @@ window.LeafMaterials=(()=>{
   ['grass_slime','dew_jelly','새잎 젤리','풀방울',1],
   ['mushroom_slime','spotted_mushroom','점박이 꼬마버섯','버섯방울',2],
   ['crystal_slime','azure_cluster','푸른 수정송이','수정방울',3],
-  ['corrupted_crystal_slime','dark_geode','검은 수정 원석','타락한 수정방울',10]
+  ['corrupted_crystal_slime','dark_geode','검은 수정 원석','타락한 수정방울',10],
+  ["dewOtter","dew_fur","이슬 맺힌 솜털","이슬꼬리 수달",4],
+  ["mapleFawn","maple_antler","단풍뿔 조각","단풍뿔 사슴",5],
+  ["thornBoar","vine_thorn","덩굴 감긴 검은 가시","가시등 멧돼지",6],
+  ["blightGuard","blighted_stone","침식된 석상 파편","침식된 석상병",7]
  ];
  rows.forEach(([monster,id,name,source,price],i)=>{
   const image=new Image();image.src='gear/material-'+i+'.webp';
@@ -40,4 +44,5 @@ window.LeafMaterials=(()=>{
  }
  return Object.freeze({get:id=>items.get(id),forMonster:id=>monsters.get(id),gatheredAt,entries,icon});
 })();
+
 

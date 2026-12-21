@@ -107,7 +107,7 @@ const AscentFields=(()=>{
    }
    g.restore();return true;
   }
-  return {images:()=>images(k),enter:()=>images(k),draw,shadow:WindForest.shadow,slime:()=>false,burst(){},sign:WindForest.sign};
+  return {images:()=>typeof AscentHunt==="undefined"?images(k):[...images(k),AscentHunt.image(k)],enter:()=>images(k),draw,shadow:WindForest.shadow,slime:()=>false,burst(){},sign:WindForest.sign};
  }
  function install(maps,ids){
   if(ids.mistVale!=null)return;
@@ -115,7 +115,7 @@ const AscentFields=(()=>{
   const chain=['windhaven','mushroom','crystal'];
   specs.forEach(([storyId,name,music,rows],k)=>{
    const {platforms,climbs}=layout(rows,width);
-   const map={storyId,name,music,width,height,cameraTop:720-height,platforms,min:7+k,range:'Lv.'+(7+k),skin:0,hp:1,xp:0,touch:0,goal:0};
+   const map={ascent:k,storyId,name,music,width,height,cameraTop:720-height,platforms,min:7+k,range:'Lv.'+(7+k),skin:0,hp:1,xp:0,touch:0,goal:0};
    map.leafField=field(k,map);
    TerrainTraversal.install(map,{climbs,movers:[]});
    ids[storyId]=maps.push(map)-1;chain.push(storyId);
