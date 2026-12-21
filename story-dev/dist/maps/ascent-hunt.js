@@ -3,12 +3,12 @@ const AscentHunt=(()=>{
  // Match the crystal forest shatter timing, independently of the respawn clock.
  const fadeSeconds=.58;
  // Species, HP, contact damage, XP, respawn seconds, coin chance and range,
- // equipment chance, material chance and indices in LeafEquipment.huntIds.
+ // material chance. Equipment weights are shared with the codex.
  const rows=[
-  ['dewOtter',76,6,5,12,.80,3,5,.05,.40,[5,4]],
-  ['mapleFawn',88,7,6,13,.82,3,6,.06,.42,[2,3]],
-  ['thornBoar',102,8,7,14,.84,4,6,.07,.44,[1,6]],
-  ['blightGuard',120,9,8,15,.86,4,7,.08,.46,[0,6]]
+  ['dewOtter',76,6,5,12,.80,3,5,.40],
+  ['mapleFawn',88,7,6,13,.82,3,6,.42],
+  ['thornBoar',102,8,7,14,.84,4,6,.44],
+  ['blightGuard',120,9,8,15,.86,4,7,.46]
  ];
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  let sheet,loaded;
@@ -56,12 +56,11 @@ const AscentHunt=(()=>{
  }
  function defeat(m){
   if(m.alive||m.paid||!mobs.includes(m)||m.site.k!==MAPS[p.map].ascent)return;
-  const [, , ,xp,delay,chance,min,max,gear,misc,pool]=rows[m.site.k];
+  const [, , ,xp,delay,chance,min,max,misc]=rows[m.site.k];
   m.paid=true;m.t=delay;m.death=fadeSeconds;m.knock=0;
   if(!p.story||m.source!=='story'||m.storyBoss)return;
   const coins=Math.random()<chance?min+Math.floor(Math.random()*(max-min+1)):0;
-  const item=Math.random()<gear?StoryLedger.groundGear(p,activeCharacterSlot,
-    window.LeafEquipment.huntIds[pool[Math.floor(Math.random()*pool.length)]]):null;
+  const item=StoryLedger.fieldGear(p,activeCharacterSlot,MAPS[p.map].storyId);
   Story.scatter(m,{coins,item,miscChance:misc});
   gainXP(xp);
   window.LeafChapter?.record('kill',m.monsterId,{mob:m});

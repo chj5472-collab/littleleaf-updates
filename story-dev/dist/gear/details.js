@@ -1,6 +1,6 @@
 'use strict';
 // Read equipment by UID. No character, shop session or quest is created to inspect an item.
-window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
+window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
  const stats=[['attackFlat','공격력',''],['attackPct','공격력','%'],['walkPct','보행 속도','%'],['critChancePct','치명타 확률','%p'],['critDamagePct','치명타 데미지','%']];
  const signed=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
  const diff=(a,b)=>Math.round((a-b)*1000)/1000;
@@ -37,14 +37,17 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,rate,glyph,el})=>{
  const change=(label,n,unit,inverse=false)=>({
   text:label+' '+signed(n)+unit,trend:(inverse?n<0:n>0)?'up':'down'
  });
- // Leon's extra quests keep the regular drops and rates from their hunting areas.
- const extraRoutes={3:[16,'레온의 첫 수련'],4:[18,'흔들리지 않는 자세'],5:[19,'야영지로 이어지는 길']};
  function source(i,codex=false){
-  const odds=index=>codex?'':' '+rate(index);
-  if(i>=14)return shopName(i)+' · '+items[i].mob+odds(i);
-  const also=extraRoutes[i];
-  return shopName(i)+' · '+prices[i]+' 코인'+(i===0?' / Lv.3 나만의 작은 검':
-   also?' / '+items[also[0]].scene+' · '+also[1]+odds(also[0]):'');
+  const sources=[];
+  if(i<14)sources.push(shopName(i)+' · '+prices[i]+' 코인');
+  if(i===0)sources.push('Lv.3 나만의 작은 검');
+  if(i===3)sources.push('작은 언덕 · 로빈의 돌 던지기 수업');
+  if(i===14)sources.push('암흑잎의 봉인전 · 첫 처치');
+  if(i===15)sources.push('베론의 농장 · 풀방울');
+  for(const row of window.LeafEquipment.fieldLoot){
+   if(row.itemId===ids[i])sources.push(row.name+' · '+row.mob+(codex?'':' '+row.weight/100+'%'));
+  }
+  return sources.join(' / ');
  }
  function gear(player,slot,i,uid,showRemoval=false,codex=false){
   const {bag,book}=read(player),part=items[i].id;

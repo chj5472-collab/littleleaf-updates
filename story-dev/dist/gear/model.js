@@ -28,6 +28,29 @@
       'jade_training_gloves','redcap_boots','starlight_cape'
     ]);
     const allIds = Object.freeze([...itemIds,...huntIds]);
+    // One roll per regular monster. Each row keeps its original total gear chance.
+    // Entries use basis points so even split hunting pools have exact boundaries.
+    const fieldLoot=Object.freeze(pinned?[]:[
+      ['wind','바람이 머무는 숲','풀방울',700,3,[2]],
+      ['mushroom','햇살 버섯숲','버섯방울',500,5,[5]],
+      ['crystal','별빛 수정숲','수정방울',500,6,[6]],
+      ['mistVale','물안개 계곡','이슬꼬리 수달',500,4,[5,4]],
+      ['mapleDusk','해질녘 단풍숲','단풍뿔 사슴',600,2,[2,3]],
+      ['whisperWood','속삭이는 고목숲','가시등 멧돼지',700,1,[1,6]],
+      ['darkSanctum','검게 물든 성소','침식된 석상병',800,0,[0,6]]
+    ].flatMap(([scene,name,mob,total,part,pool])=>{
+      const rows=[[ids[part],total*4/10],[campIds[part],total*3/10],
+        ...pool.map(i=>[huntIds[i],total*3/10/pool.length])];
+      return rows.map(([itemId,weight])=>Object.freeze({scene,name,mob,itemId,weight}));
+    }));
+    function fieldItem(scene,roll){
+      let end=0;
+      for(const row of fieldLoot)if(row.scene===scene){
+        end+=row.weight;
+        if(roll<end/10000)return row.itemId;
+      }
+      return null;
+    }
     const knife = ids[0], reward = 'story.knife';
     const defaultBlade = Object.freeze({name:'낡은 단검', itemId:null, attackFlat:0,
       sellable:false, dismantlable:false, collectible:false});
@@ -321,7 +344,7 @@
         openShop:({shop}={})=>['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop) && open({kind:'shop',shop}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
     }
-    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops});
+    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem});
   }
   return Object.freeze(contract(false));
 });

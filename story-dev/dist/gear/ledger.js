@@ -77,6 +77,10 @@ const StoryLedger=(()=>{
  // A field roll is not an inventory item. Allocate its UID, options and
  // collection credit together only when the player actually picks it up.
  const rolled=new WeakSet(),unclaimed=new WeakMap();
+ function fieldGear(player,slot,scene,roll=Math.random()){
+  const id=E.fieldItem(scene,roll);
+  return id?groundGear(player,slot,id):null;
+ }
  function groundGear(player,slot,itemId,lesson=false){
   const drop=Object.freeze(lesson?{itemId,lesson:true}:{itemId});
   unclaimed.set(drop,{player,slot});
@@ -284,7 +288,9 @@ const StoryLedger=(()=>{
   const tunic=!won&&q.id==='patrol'&&journal?.index===2&&journal.forestIntro&&
    a.count+(journal.introKills||0)<10&&roll<row.chance+forestDrop.chance;
   if(!training)(a.paidKills??={})[q.id]=a.count+1;
-  return {coins,item:won?groundGear(player,slot,row.itemId):tunic?groundGear(player,slot,forestDrop.itemId):null};
+  if(q.id==='patrol'&&q.place==='wind')
+   return {coins,item:tunic?groundGear(player,slot,forestDrop.itemId):fieldGear(player,slot,'wind',roll)};
+  return {coins,item:won?groundGear(player,slot,row.itemId):null};
  }
  function inspect(player,slot){
   const gear=normalized(player.gear);
@@ -315,5 +321,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({session,prepareSale,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,beginKnife,beginComparison,resume,wear});
+ return Object.freeze({session,prepareSale,fieldGear,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,beginKnife,beginComparison,resume,wear});
 })();

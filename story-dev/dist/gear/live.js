@@ -4,12 +4,10 @@
 window.LeafGearUI=(()=>{
  const field=window.LeafFieldPreview,parts=window.PrologueParts;
  const ids=window.LeafEquipment.allIds,items=[...parts.slots,...parts.campSlots,...parts.huntSlots];
- const routes=new Map(window.LeafEquipment.huntDrops().map(r=>[r.itemId,r]));
  const grades=['일반','희귀','사냥'],flags=[1,129,16385];
- const rate=i=>Math.round(routes.get(ids[i]).chance*100)+'%';
  const prices=[12,5,8,8,6,6,9,48,10,16,16,24,24,18];
  const shopName=i=>{
-  if(items[i].hunt)return items[i].scene;
+  if(items[i].hunt)return '사냥 전용';
   const counter=items[i].id==='blade'?'무기 상점':'방어구 상점';
   return (items[i].camp?'':'던컨의 대장간 / ')+'바람결 마을 '+counter;
  };
@@ -330,7 +328,7 @@ window.LeafGearUI=(()=>{
  }
  // Only the bag uses owned instances. A sold item can still appear in the collection.
  const capacity=typeof StoryLedger==='undefined'?50:StoryLedger.capacity;
- const info=window.LeafItemDetails({items,ids,read,grade,shopName,prices,rate,glyph,el});
+ const info=window.LeafItemDetails({items,ids,read,grade,shopName,prices,glyph,el});
  const hideTip=info.hide,organizer=window.LeafBag;
  function hoeIcon(){
   const icon=el('i','ll-hoe');
@@ -569,8 +567,8 @@ window.LeafGearUI=(()=>{
   figures.append(el('strong','',items[i].label+' · '+shopName(i)),el('span','','기본 효과　'+selectedInfo.detail),
    info.facts(selectedInfo),info.compare(selectedInfo),el('small','',selected.resale?'보유 장비 판매':(host?'가격　':'시험 가격　')+cost(i)));
   if(i>=14){
-   figures.append(el('strong','ll-source',items[i].mob+' · 드롭 '+rate(i)),
-    el('small','',book.has(ids[i])?'사냥 전용 · 등록 완료':'미등록 · 야영지 도감에서 다시 사냥 가능'));
+   figures.append(el('strong','ll-source',selectedInfo.source),
+    el('small','',book.has(ids[i])?'사냥 전용 · 등록 완료':'미등록 · 위 사냥터에서 획득 가능'));
   }
   if(state().preview)figures.append(el('small','','외형 미리보기　'+(shown>=0?items[shown].name:part===0?(field.hoe?.()?'호미':'빈손'):'기본 복장')));
   if(shown>=0&&shown!==i)figures.append(el('small','','기본값 비교　'+effect(shown)+' → '+effect(i)));
