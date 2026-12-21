@@ -222,7 +222,7 @@ const LeafHarbor=(()=>{
   const owner=p;
   p.dir=p.x>officer.x?-1:1;
   StoryDialogue.open({id:'harbor-preparation',npc:'미라',npcId:officer.npcId,confirmLabel:'출항하기',fieldLines:[
-   destination()?docks[destination()][0]+'까지 태워 줄게. 도착하면 오른쪽 경사판으로 내려가면 돼.':
+   destination()?docks[destination()][0]+'까지 태워 줄게. 도착하면 왼쪽 경사판으로 내려가면 돼.':
    '마침 바람이 바뀌었어. 저기 바람잎호의 잎돛이 한껏 부푼 게 보이지?',
    '준비됐으면 저쪽 발판을 따라 갑판으로 올라가. 자, 출항할까?'
   ]},'field',()=>{if(owner===p)embark()});
@@ -249,7 +249,7 @@ const LeafHarbor=(()=>{
    }
    g.restore();
   }
-  for(let x=-150;x<view+span;x+=640)if(x+640>view)g.drawImage(pier,x,574,641,150);
+  if(pier)for(let x=-150;x<view+span;x+=640)if(x+640>view)g.drawImage(pier,x,574,641,150);
  }
  const docks={
   warrior:['돌바람 왕성항','#ffe6a2'],mage:['물거울 협곡 선착장','#85faff'],
@@ -264,7 +264,7 @@ const LeafHarbor=(()=>{
   const index=Story.ids['landing_'+job],m=MAPS[index];
   if(!m||m.landingJob!==job)return false;
   loadMap(index);
-  Object.assign(p,{x:570,y:m.harborFloor(570,performance.now()*.001),vx:0,vy:0,dir:1});
+  Object.assign(p,{x:1050,y:m.harborFloor(1050,performance.now()*.001),vx:0,vy:0,dir:-1});
   cam=cameraForPlayer();save();hud();return true;
  }
  function installDock(maps,ids,job){
@@ -274,32 +274,34 @@ const LeafHarbor=(()=>{
    if(!art){
     const [,ship,pier]=images();
     const local=suffix=>{const i=new Image();i.src='assets/story/landings/'+job+suffix+'.webp';return i};
-    art=[local(''),ship,pier,local('-gate')];
+    art=[local(''),ship,pier,local('-shore')];
    }
    return art;
   }
   function floor(x,t){
    const h=deck(pose(t));
-   return h+(574-h)*Math.max(0,Math.min(1,(x-680)/(hinge-start)));
+   return h+(574-h)*Math.max(0,Math.min(1,(width-680-x)/(hinge-start)));
   }
   function step(a,dt){
-   a.x=Math.max(330,a.x);
+   a.x=Math.min(width-330,a.x);
    const y=floor(a.x,performance.now()*.001);
    if(a.vy===0&&a.y<=574&&a.y>=y-6-Math.abs(a.vx*dt)*.35)a.y=y;
   }
   function render(g,view,span,time){
-   const [sea,ship,pier,gate]=assets();
+   const [sea,ship,pier,shore]=assets();
    if(!art.every(i=>i.naturalWidth))return false;
    const t=quiet?0:time,b={...pose(t),x:8};
-   waterfront(g,view,span,t,b,sea,ship,pier);
-   const scale=Math.min(395/gate.naturalWidth,350/gate.naturalHeight);
-   const w=Math.round(gate.naturalWidth*scale),h=Math.round(gate.naturalHeight*scale);
-   g.fillStyle='#2d191e66';g.fillRect(1410-w/2,570,w,9);
-   g.drawImage(gate,1410-Math.round(w/2),574-h,w,h);
-   g.save();g.translate(hinge+680,0);g.scale(-1,1);gangway(g,b);g.restore();
+   // Only the arrival scenery faces left. Keep actors and labels in world space.
+   g.save();g.translate(span,0);g.scale(-1,1);
+   waterfront(g,width-span-view,span,t,b,sea,ship,null);
+   g.restore();g.restore();
+   g.save();g.translate(-view,0);g.imageSmoothingEnabled=false;
+   g.drawImage(shore,-280,job==='archer'?509:504,782,233);
+   g.drawImage(pier,390,574,641,150);
+   g.save();g.translate(width-680-hinge,0);gangway(g,b);g.restore();
    g.fillStyle=color;
    for(let i=0;i<35;i++){
-    const x=760+(i*173+Math.round(t*18))%900;
+    const x=(i*173+Math.round(t*18))%750;
     const y=(i*97+Math.round(t*(job==='mage'?-22:23))+Math.round(9*Math.sin(t+i)))%550;
     g.globalAlpha=.52+.37*Math.sin(t*2+i);
     g.fillRect(x,(y+550)%550,i%3+2,3);
@@ -308,7 +310,7 @@ const LeafHarbor=(()=>{
   }
   const leafField={images:assets,draw:render,enter:assets,shadow(g,a){WindForest.shadow(g,a,floor(a.x,performance.now()*.001),[])},
    slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
-  Windhaven.data.links.push({id:storyId+'_to_'+id,from:storyId,to:id,x:1080,y:574,rangeX:62,rangeY:20,
+  Windhaven.data.links.push({id:storyId+'_to_'+id,from:storyId,to:id,x:540,y:574,rangeX:62,rangeY:20,
    arrival:{x:330,y:574,dir:1},kind:'harbor',ascent:true,label:maps[ids[id]].name});
   ids[storyId]=maps.push({storyId,name,landingJob:job,music:'windhaven',width,height:720,groundY:574,
    harborWalk:step,harborFloor:floor,platforms:[],leafField,npcs:[],fieldLinks:Windhaven.linksFrom(storyId),
