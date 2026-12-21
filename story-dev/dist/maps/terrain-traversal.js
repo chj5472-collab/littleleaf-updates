@@ -27,6 +27,7 @@ const TerrainTraversal=(()=>{
   active=null;
   if(!map?.traversal)return map.platforms;
   const movers=map.traversal.movers.map(m=>({...m,movingTerrain:true,elapsed:0,prevX:m.x,prevY:m.y,startX:m.x,startY:m.y}));
+  if(map.traversal.climbs.some(c=>c.type==='rope'))prepareRear();
   active={map,climbs:map.traversal.climbs,movers,climbing:null,ropeGrace:0};
   active.surfaces=[...map.platforms,...movers];
   return active.surfaces;
@@ -368,107 +369,73 @@ const TerrainTraversal=(()=>{
   }
   g.restore();
  }
- // Four rear-view cels per equipped look. Distance drives the pose, so pausing
- // holds the current grip and descent traverses the same contacts in reverse.
- function rearCel(mask,female,k){
-  const canvas=document.createElement('canvas');canvas.width=76;canvas.height=104;
-  const g=canvas.getContext('2d'),ink='#311b20';
-  g.translate(38,0);g.lineJoin=g.lineCap='round';
+ // Four painted rear poses per sex. Alternate the leading side at the next
+ // handhold. Rows 1–12 are slot-specific overlays shaded with the field palettes.
+ let rearArt;
+ function prepareRear(){
+  if(!rearArt&&typeof Image!=='undefined'){
+   rearArt=new Image();
+   rearArt.src='assets/story/ascent/climb.webp';
+  }
+  return rearArt;
+ }
+ function rearCel(mask,female,phase){
+  const k=phase&3;
+  const canvas=document.createElement('canvas');canvas.width=80;canvas.height=144;
+  const g=canvas.getContext('2d'),art=prepareRear();
+  g.imageSmoothingEnabled=false;
+  if(phase>=4){g.translate(80,0);g.scale(-1,1)}
   const tier=bit=>!(mask&bit)?0:mask&(bit<<14)?3:mask&(bit<<7)?2:1;
-  const hat=tier(2),cloak=tier(64);
-  const shirt=['#877039','#efd2a0','#94502b','#39865b'][tier(4)];
-  const trouser=['#66413a','#994f2b','#583528','#8b522d'][tier(8)];
-  const boot=['#824025','#a4552c','#593022','#ad3533'][tier(32)];
-  const hand=['#efac75','#ffdda8','#8b4526','#336b4d'][tier(16)];
-  const weight=[-1,0,1,0][k],shift=weight*2,rise=weight?0:-2;
-  function shape(fill,pts,width=0){
-   g.beginPath();g.moveTo(pts[0],pts[1]);
-   for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);
-   g.closePath();g.fillStyle=fill;g.fill();
-   if(width){g.strokeStyle=ink;g.lineWidth=width;g.stroke()}
-  }
-  function oval(x,y,w,h,fill,border=0){
-   g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fillStyle=fill;g.fill();
-   if(border){g.strokeStyle=ink;g.lineWidth=border;g.stroke()}
-  }
-  function stroke(a,b,c,w){
-   g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineWidth=w;g.strokeStyle=c;g.stroke();
-  }
-  function joint(a,b,c,w){
-   stroke(a,b,ink,w+3);stroke(a,b,c,w);
-   stroke([a[0]-2,a[1]-1],[b[0]-2,b[1]-1],'#ffdd9170',2);
-  }
-  for(const side of [-1,1]){
-   const reach=weight*side,release=(!weight&&side===(k===1?1:-1));
-   const palm=[side*(release?12:4),reach===1?7:reach===-1?32:release?11:18];
-   const elbow=[side*(reach===1?21:release?27:24),reach===1?25:release?32:43];
-   joint([shift+side*10,49+rise],elbow,shirt,11);
-   joint(elbow,palm,'#db905c',8);
-   oval(...elbow,6,5,'#ffe6b9',1.5);
-   oval(...palm,6,5,hand,1.8);
-   stroke([palm[0]-3,palm[1]-2],[palm[0]+2,palm[1]-2],'#ffe4b1',1.5);
-   const lift=reach===-1?13:reach===1?0:release?4:9;
-   const hip=[shift+side*6,66+rise],knee=[side*(12+lift*.52),78-lift],heel=[side*(6+(lift>10?3:0)),91-lift];
-   joint(hip,knee,trouser,12);joint(knee,heel,trouser,9);
-   g.save();g.translate(...heel);g.rotate(side*(.18+lift*.016));
-   shape(boot,[-6,-8,6,-8,7,2,5,6,-5,6,-6,2],1.8);
-   shape('#462522',[-6,2,6,2,5,6,-5,6],1);
-   stroke([-5,-6],[5,-6],'#fac479',2);stroke([-3,4],[2,4],'#936345',1.5);g.restore();
-  }
-  g.translate(shift,rise);
-  shape(shirt,[-13,42,13,42,10,58,13,68,0,70,-13,68,-10,58],2);
-  shape('#79422b',[-11,59,11,59,11,64,-11,64],1.5);
-  stroke([-8,50],[-6,57],'#fff3c088',2);
-  if(cloak){
-   const [dark,base,lit,trim]=[null,['#814328','#c58948','#f5c57d','#ffe6a9'],['#29331d','#526132','#91a24e','#ffca59'],['#13255d','#2954ac','#608fef','#a6edff']][cloak];
-   const sway=[2,5,-2,-5][k];
-   shape(dark,[-12,42,12,42,19+sway,75,8+sway,73,sway,78,-9+sway,73,-19+sway,75],2);
-   shape(base,[-10,44,10,44,16+sway,72,7+sway,70,sway,75,-8+sway,70,-16+sway,72]);
-   for(const side of [-1,1]){
-    shape(lit,[side*6,46,side*12+sway,69,side*7+sway,67]);
-    stroke([side*14+sway,70],[side*8+sway,69],trim,1.5);
+  const hat=tier(2),cape=tier(64),hand=tier(16);
+  const frame=k+(female?4:0);
+  const layer=row=>g.drawImage(art,frame*80,row*144,80,144,0,0,80,144);
+  const hx=(female?[40,41,33,34]:[40,39,34,35])[k],hy=[24,22,26,23][k];
+  const accessory=(i,x,y,w,h,dw=w,dh=h)=>g.drawImage(art,i*80,2016,w,h,x,y,dw,dh);
+  if(k>=2){
+   // The far arm passes behind the head. A closed fist stays on the rope axis.
+   const top=k===2?1:9;
+   const grip=[
+    ['45202a','874031','cb7447','f1aa72','ffd599'],
+    ['512f24','926339','cd965f','ebce9d','fff2c5'],
+    ['291825','552623','884129','b86a32','ffc263'],
+    ['3c1b25','723524','b75524','ee9834','ffdd84']
+   ][hand].map(c=>'#'+c);
+   const length=(k===2?40:34)-top-8;
+   for(let j=0;j<length;j++){
+    const cx=40+Math.round((k===2?10:12)*j/length);
+    const w=j>length-3?3:4;
+    for(let x=-w;x<=w;x++)rect(g,cx+x,top+8+j,1,1,['#401e21','#853d2a','#d47948','#ef9d66','#ffca89'][Math.abs(x)===w?0:x<=-w+1?1:x>=w-2?2:x<0?4:3]);
    }
-   shape(trim,[0,51,3,56,0,62,-3,56]);oval(0,56,1,2,base);
+   const fist=['...000000...','..04342430..','.0344344340.','043432342430','043333333320','032332222220','023244432120','.0123432210.','..01222210..','..01111110..','...000000...'];
+   fist.forEach((line,y)=>[...line].forEach((c,x)=>{if(c!=='.')rect(g,34+x,top+y,1,1,grip[c])}));
   }
-  // Layered hair covers the nape. Long hair trails the direction of the pull.
-  if(female){
-   shape('#773527',[-15,31,15,31,16,53,20-shift,62,8,59,3,65,-5,61,-15,64,-17,53],2);
-   for(const i of [-12,-6,1,8,13])stroke([i,42],[i-shift,57-Math.abs(i)%4],'#bd6440',2);
+  layer(0);
+  for(const [i,bit] of [8,32,16,4].entries()){
+   const style=tier(bit);
+   if(style)layer(i*3+style);
   }
-  shape('#76331f',[-17,25,-11,17,-3,16,-5,12,5,15,9,12,9,17,17,23,17,35,20,39,13,40,11,46,7,43,2,48,-3,45,-9,48,-11,43,-18,44,-16,39,-20,36,-16,34],2);
-  oval(-1,29,15,12,'#a64c2c');
-  for(const i of [-13,-7,0,7,13]){
-   const y=32-(i%3);
-   shape('#8a3926',[i-4,y,i+3,y-3,i+3,y+6,i-2,y+10,i,y+4]);
-   stroke([i-2,y-4],[i+1,y-6],'#e88751',1.7);
+  if(cape){
+   accessory(cape+2,[15,16,12,11][k],[53,53,55,53][k],50,47);
+   if(female)layer(13);
   }
-  if(hat===3){
-   oval(0,26,21,12,'#72a526',2);oval(-3,23,16,8,'#acd640');
-   oval(-11,22,4,2,'#eff994');stroke([0,16],[2,10],'#456b1a',3);
-   shape('#90cf32',[1,13,-8,12,-12,6,-4,6,2,10,8,4,15,5,11,11],1.5);
-  }else if(hat){
-   const leather=hat===2;
-   oval(0,31,26,7,leather?'#64331d':'#d88b3a',2);
-   oval(0,29,24,6,leather?'#854a27':'#f0b85d');
-   oval(0,24,16,11,leather?'#6a321d':'#efb554',2);
-   for(let j=0;j<3;j++)for(let i=-11+j%2*2;i<=11;i+=4)
-    stroke([i,19+j*3],[i+2,20+j*3],leather?'#ab6134':'#ffdf86',1.6);
-   shape('#813720',[-16,25,-6,28,6,28,16,25,16,30,6,33,-6,33,-16,30],1);
-   if(leather)shape('#ec8e38',[12,25,18,13,25,10,23,17,18,21,21,21],1.5);
-   for(let i=-22;i<=22;i+=4)stroke([i,32],[i+1,34],leather?'#d08744':'#ffe3a1',1);
-  }
+  // Keep the feather on the same side when the leading arm changes.
+  if(phase>=4){g.translate(hx*2,0);g.scale(-1,1)}
+  if(hat===1)accessory(0,hx-28,hy-4,65,30,57,28);
+  if(hat===2)accessory(1,hx-29,hy-6,65,33,59,31);
+  if(hat===3)accessory(2,hx-23,hy-15,51,41,47,38);
   return canvas;
  }
  function climber(g,map,p,frame){
-  if(climbing(map)?.type!=='rope'||!frame)return false;
-  const mask=frame.mask||0,female=frame.sex==='female';
+  if(climbing(map)?.type!=='rope'||!frame||!prepareRear()?.naturalWidth)return false;
+  const mask=(frame.mask||0)&~16513,female=frame.sex==='female';
   if(active.look!==mask||active.female!==female){
    active.look=mask;active.female=female;active.cels=[];
   }
-  const k=Math.round((active.startY-p.y)/18)&3;
-  const cel=active.cels[k]??(active.cels[k]=rearCel(mask,female,k));
+  const phase=Math.round((active.startY-p.y)/10)&7;
+  const cel=active.cels[phase]??(active.cels[phase]=rearCel(mask,female,phase));
   g.save();g.imageSmoothingEnabled=false;
-  g.drawImage(cel,Math.round(p.x)-46,Math.round(p.y)-119,92,126);
+  g.translate(Math.round(p.x),Math.round(p.y));
+  g.drawImage(cel,-40,-138);
   g.restore();return true;
  }
  function minimap(g,map,xPos,yPos){
