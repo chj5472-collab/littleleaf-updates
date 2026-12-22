@@ -1514,6 +1514,10 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
   assert.equal(map.npcs.length,count);
   if(id==='caldeonCity'){
    assert.deepEqual(Array.from(map.npcs,n=>n.npcId),['blacksmith','weaponMerchant','armorMerchant','nora']);
+   const labels=['브루노 · 대장장이','셀린 · 무기 상점','루벤 · 방어구 상점','노라 · 물약 상점'];
+   assert.deepEqual(Array.from(map.shops,d=>d.name),labels);
+   assert.deepEqual(Array.from(c.mini.npcs,n=>n.name),labels);
+   assert(!s.shopAt(5710,574));
    for(const desk of map.shops){
     p.x=desk.x;p.y=574;assert.equal(s.shopAt(),desk);assert.equal(s.shopAt(p.x+85),null);
     if(desk.target==='caldeon_potion'){
@@ -1607,7 +1611,12 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   const thoughts=await playThrough(skip);
   if(!skip)assert.match(thoughts.flat().join(' '),/이제 어쩐다.*방어구/);
   assert(log().tracked.includes('caldeon:armorMerchant'));
+  if(skip)p.story.journal.pins=['caldeon:bran'];
   reload();assert(log().completedIds.includes(id));assert(!log().tracked.includes(id));
+  if(skip)assert.deepEqual(Array.from(p.story.journal.pins),['caldeon:armorMerchant']);
+  assert.equal(L.capitalTask().npc,'루벤');
+  assert.match(L.capitalTask().objectives[0].label,/루벤과 대화/);
+  assert(!log().quests.some(q=>q.id==='caldeon:bran'));
   assert.equal(log().quests.filter(q=>q.id===id).length,1);
   c.loadMap(s.ids.caldeonGate);assert(c.LeafSprings.revive());assert.equal(p.map,s.ids.caldeonCity);assert.equal(p.x,city.spring.x);
   const armorer=city.npcs.find(n=>n.npcId==='armorMerchant');
@@ -1615,6 +1624,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   let conversation,finish;
   c.StoryDialogue.open=(q,mode,cb)=>{conversation=q;finish=cb};
   assert(s.talk());assert.match(conversation.fieldLines.join(' '),/전사.*너도 그 아이들이구나.*왕궁.*마차/);
+  assert.equal(conversation.npc,'루벤');
   c.activeCharacterSlot=1;finish();c.activeCharacterSlot=0;assert.equal(L.focus()[0],armorer.x);
   const live=fs.readFileSync(__dirname+'/dist/gear/live.js','utf8');
   c.ACTIONS={talk:()=>s.talk()};c.opened=0;

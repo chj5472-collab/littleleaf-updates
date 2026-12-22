@@ -688,8 +688,9 @@ window.LeafChapter=(()=>{
  function palaceQuests(){
   const step=state()?.palaceStep||0;
   if(!step||!cityRegistered())return [];
+  const armorer=MAPS[Story.ids.caldeonCity]?.npcs?.find(n=>n.npcId==='armorMerchant')?.npcName||'방어구 상인';
   return [
-   ['armorMerchant','어디로 가야 하지?','caldeonCity','방어구 상인','생명의 샘 왼쪽 방어구 상점 주인에게 전사가 되는 길을 물어보자.'],
+   ['armorMerchant','어디로 가야 하지?','caldeonCity',armorer,'생명의 샘 왼쪽 방어구 상점의 '+armorer+'에게 전사가 되는 길을 물어보자.'],
    ['royalCommander','창끝 앞에서','caldeonPalace','수호단장','샘 옆 포탈로 왕궁 입구에 가서 수호단장에게 기사단장의 행방을 묻자.']
   ].slice(0,step).map(([npcId,title,key,npc,description],i)=>{
    const map=Story.ids[key],done=step>i+1;

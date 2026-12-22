@@ -399,9 +399,9 @@ const LeafHarbor=(()=>{
   ['finn','핀','광부','이 파란 결정 말이야? 갱도 안에서 등불을 끄면 별처럼 반짝여. 처음 봤을 땐 나도 한참을 바라봤지.',58,21,62,11],
   ['maren','마렌','기록관','지금 이 거리에도 한때는 성벽이 있었답니다. 오래된 지도에만 그 흔적이 남아 있지요.',55,22,56,24],
   ['tomas','토마스','전령','왕성에서 항구까지 편지를 나르고 있어요. 아, 이번 배는 아직 안 떠났죠?',58,20,59,39],
-  ['weaponMerchant','무기 상인','','검을 고를 때는 손잡이도 살펴보세요. 손에 꼭 맞아야 오래 휘둘러도 편하거든요.',55,22,70,30],
-  ['armorMerchant','방어구 상인','','갑옷을 입고 팔을 한번 들어 보세요. 어깨를 편하게 돌릴 수 있어야 좋은 갑옷이지요.',45,16,65,44],
-  ['blacksmith','대장장이','','쇠가 달아오르면 빛깔이 시시각각 달라지지. 저 주홍빛이 보이나? 바로 지금 망치를 내리치는 거야.',47,16,71,28],
+  ['weaponMerchant','셀린','무기 상점','검을 고를 때는 손잡이도 살펴보세요. 손에 꼭 맞아야 오래 휘둘러도 편하거든요.',55,22,70,30],
+  ['armorMerchant','루벤','방어구 상점','갑옷을 입고 팔을 한번 들어 보세요. 어깨를 편하게 돌릴 수 있어야 좋은 갑옷이지요.',45,16,65,44],
+  ['blacksmith','브루노','대장장이','쇠가 달아오르면 빛깔이 시시각각 달라지지. 저 주홍빛이 보이나? 바로 지금 망치를 내리치는 거야.',47,16,71,28],
   ['gatherer','로제','채집가','장터에 오니 바구니 속 별꽃이 활짝 피었네요. 향이 궁금하면 살짝 맡아 보세요.',63,20,32,33],
   ['explorer','에릭','탐험가','칼데온에 처음 왔나? 저쪽 돌다리를 건너면 동문이야. 난 다음 배를 기다리는 중이지.',54,22,71,39],
   ['royalCommander','수호단장','','저 문에 새겨진 잎사귀가 보이나? 왕궁을 지키는 우리도 처음엔 저 잎 하나를 가슴에 달고 서약했지.',59,9,58,25]
@@ -415,16 +415,17 @@ const LeafHarbor=(()=>{
  }
  const guard=placeResident('caldeonGuard',gate,post);
  const residents=[guard,placeResident('royalCommander',palace,900)];
+ const residentLabel=n=>n.role?n.npcName+' · '+n.role:n.npcName;
  const counters=[
-  ['blacksmith',3340,'windhaven_smith','대장간'],
-  ['weaponMerchant',3900,'windhaven_weapon','무기 상점'],
-  ['armorMerchant',4530,'windhaven_armor','방어구 상점'],
-  ['nora',6260,'caldeon_potion','물약 상점']
- ].map(([id,x,target,name])=>{
+  ['blacksmith',3340,'windhaven_smith'],
+  ['weaponMerchant',3900,'windhaven_weapon'],
+  ['armorMerchant',4530,'windhaven_armor'],
+  ['nora',6260,'caldeon_potion']
+ ].map(([id,x,target])=>{
   const npc=placeResident(id,city,x);
-  if(id==='nora')Object.assign(npc,{role:'물약 상인',line:'긴 길을 걸어오셨군요. 체력과 마나를 채울 물약을 준비해 뒀어요.'});
+  if(id==='nora')Object.assign(npc,{role:'물약 상점',line:'긴 길을 걸어오셨군요. 체력과 마나를 채울 물약을 준비해 뒀어요.'});
   residents.push(npc);
-  return {scene:city,x,y:npc.y,target,name,rangeX:83,rangeY:20,npc};
+  return {scene:city,x,y:npc.y,target,name:residentLabel(npc),rangeX:83,rangeY:20,npc};
  });
  const watch=[
   [460,'저 사자상의 날개 끝을 보세요. 해가 질 때면 황금빛으로 물든답니다.'],
@@ -503,7 +504,7 @@ const LeafHarbor=(()=>{
     }
    }
    g.restore();
-   if(!pose&&!StoryDialogue.active()&&!(typeof StoryEvents!=='undefined'&&StoryEvents.active()))Story.npcName(g,n.npcName+(n.role?' · '+n.role:''),n.x,430);
+   if(!pose&&!StoryDialogue.active()&&!(typeof StoryEvents!=='undefined'&&StoryEvents.active()))Story.npcName(g,residentLabel(n),n.x,430);
   }
  }
  // Only completed conversations persist. Poses belong to the current cutscene.

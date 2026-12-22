@@ -108,6 +108,12 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   notify?.(kind==='equip'?'장비 장착':'장비 해제');
   return true;
  }
+ function workshopName(counter){
+  if(counter==='duncan')return '던컨';
+  if(counter==='camp')return '야영지 상인';
+  const desk=Story.shopAt();
+  return desk?.scene==='caldeonCity'?desk.name:'바람결 마을 대장장이';
+ }
  function tutorialTarget(counter,questId){
   const q=window.LeafChapter?.current?.();
   if(!questId||counter!=='windhaven_smith'||q?.id!==questId||q.targetNpcId!==counter)return null;
@@ -125,7 +131,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   const optionLesson=tutorialTarget(counter,window.LeafWindhaven?.optionId);
   return window.LeafForgeScreen.mount(root,{
    tips,lessonUid,optionLesson,
-   current,capacity:model.capacity,counterName:counter==='duncan'?'던컨':'바람결 마을 대장장이',
+   current,capacity:model.capacity,counterName:workshopName(counter),
    start:()=>window.LeafForge.session({player,slot,current,lessonUid}),
    // The session already settled the cost and rank, even for a failed roll.
    settled:result=>{
@@ -144,7 +150,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   const lessonUid=tutorialTarget(counter,window.LeafWindhaven?.optionId);
   return window.LeafOptionScreen.mount(root,{
    tips,lessonUid,
-   current,counterName:counter==='duncan'?'던컨':counter==='camp'?'야영지 상인':'바람결 마을 대장장이',
+   current,counterName:workshopName(counter),
    start:()=>optionPolicy.session({player,slot,current,lessonUid}),
    // Save the fee even if the new result is discarded. No second debit on replace.
    settled:result=>{
