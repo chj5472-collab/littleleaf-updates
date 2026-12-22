@@ -409,76 +409,47 @@ const LeafHarbor=(()=>{
   if(place===gate)return approved()?[212,574,'dropThrough','칼데온 시가지로 입장',true]:[guard.x,574,'talk','성문 앞 수호병과 대화'];
   return [];
  }
- // Build the stonework once on a half-resolution pixel grid.
- function masonry(){
-  const a=document.createElement('canvas');a.width=900;a.height=360;
+ // Separate ironwork keeps the passage open as soon as the guard grants entry.
+ function portcullis(){
+  const a=document.createElement('canvas');a.width=168;a.height=274;
   const g=a.getContext('2d');
-  const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-  const stone=(x,y,w,h,seed)=>{
-   box(x,y,w,h,'#42374b');box(x+1,y+1,w-2,h-3,['#967e80','#af9183','#a28379','#857581'][seed%4]);
-   box(x+1,y+1,w-2,1,'#ffdb9f');box(x+w-2,y+2,1,h-4,'#d6a57e');
-   box(x+2,y+h-3,w-5,1,'#685766');box(x+2+seed%(w-6),y+3,3,1,'#69505d');
-  };
-  const wall=(x,y,w,h)=>{
-   for(let j=0;j<h;j+=12)for(let i=0;i<w;i+=24)stone(x+i,y+j,24,12,(i/24*7+j/12*13)%29);
-  };
-  // Bridge balustrade, illuminated roadway and recessed arches.
-  for(let x=0;x<900;x+=60){
-   wall(x,243,24,36);stone(x-2,238,28,7,x);stone(x-1,236,26,5,x+1);
-   for(let y of [251,266])box(x+24,y,36,5,'#443441'),box(x+24,y,36,1,'#ffc578');
-  }
-  wall(0,270,900,90);
-  for(let x=0;x<900;x+=36)stone(x,285,36,8,x%17);
-  for(let x=38;x<900;x+=180)for(let j=0;j<29;j++){
-   const y=304+j*2,d=Math.round(Math.sqrt(1-((56-j*2)/56)**2)*66);
-   box(x+40-d,y,d*2,2,'#3b3045');if(j>5)g.clearRect(x+50-d,y,d*2-24,2);
-  }
-  wall(0,97,216,168);
-  for(let x=0;x<216;x+=36)stone(x,81,26,18,x);
-  for(const x of [0,162]){
-   wall(x,54,48,216);
-   for(let i=0;i<23;i++){
-    box(x-10+i,51-i*2,68-i*2,3,i%4?'#363555':'#77617d');
-    box(x+54-i,51-i*2,4,2,'#eda86d');
+  g.beginPath();g.arc(84,84,84,Math.PI,2*Math.PI);
+  g.lineTo(168,274);g.lineTo(0,274);g.closePath();g.clip();
+  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  rect(0,0,168,274,'#190f2440');
+  for(let x=4;x<168;x+=18){
+   rect(x-1,0,9,257,'#160f21');rect(x,0,5,257,'#433542');
+   rect(x+4,0,2,257,'#86614f');rect(x+5,0,1,257,'#c59056');
+   for(let j=0;j<7;j++){
+    rect(x-3+j,255+2*j,13-2*j,2,'#251d2b');
+    rect(x+8-j,255+2*j,2,2,'#bd894e');
    }
-   for(let y of [54,89,171,251])stone(x-4,y,56,9,y);
-   box(x+18,116,12,34,'#432939');box(x+21,118,6,26,'#ffbb54');box(x+23,119,2,20,'#fff5ac');
   }
-  for(let j=0;j<68;j++){
-   const d=j<26?Math.round(Math.sqrt(26*26-(26-j)**2)*2):52;
-   box(106-d,135+j*2,d*2,2,'#523843');
-   box(106-d,135+j*2,6,2,'#dba172');box(100+d,135+j*2,6,2,'#ebbb85');
-   if(d>9)box(115-d,135+j*2,(d-9)*2,2,'#261e36');
-  }
-  for(let x of [60,140]){
-   box(x-2,99,24,4,'#4a3344');box(x,101,20,37,'#f3bd60');box(x+1,102,18,34,'#9c233e');
-   for(let i=0;i<7;i++)box(x+9-i,112+i,2+i*2,2,'#ffce65'),box(x+9-i,124-i,2+i*2,2,'#ffce65');
+  for(let y=53;y<250;y+=46){
+   rect(0,y,168,10,'#160e1d');rect(0,y+1,168,6,'#59404a');
+   rect(0,y+1,168,1,'#ca955c');rect(0,y+6,168,1,'#81604e');
+   for(let x=5;x<168;x+=18){
+    rect(x-1,y+2,6,5,'#21182b');rect(x,y+2,4,4,'#ad743c');rect(x+1,y+2,2,2,'#ffda86');
+   }
   }
   return a;
  }
  function installCapital(maps,ids){
-  let vista,people,bridge;
+  let people,grille;
   function texture(name){const i=new Image();i.src='assets/story/roads30/'+name+'.webp';return i}
   for(const [storyId,name] of [[gate,'칼데온 성벽 입구'],[city,'칼데온 시가지']]){
    const outside=storyId===gate;
+   let vista;
    function images(){
-    vista??=texture('0');
+    vista??=texture(outside?'caldeon-gate':'0');
     return outside?[vista,people??=texture('people-0')]:[vista];
    }
    function draw(g,view,span,time){
     if(!vista?.naturalWidth)return false;
     g.save();g.translate(-view,0);g.imageSmoothingEnabled=false;
     if(outside){
-     g.drawImage(vista,86,0,522,246,0,0,1800,720);
-     g.drawImage(bridge??=masonry(),0,0,1800,720);
-     if(!approved()){
-      for(let x=136;x<=288;x+=16){
-       const y=374-Math.round(Math.sqrt(1-((x-212)/76)**2)*80);
-       g.fillStyle='#534357';g.fillRect(x,y,9,540-y);
-       g.fillStyle='#bb8666';g.fillRect(x+1,y,2,535-y);
-      }
-      for(const y of [384,452,516]){g.fillStyle='#675060';g.fillRect(134,y,158,10)}
-     }
+     g.drawImage(vista,0,0);
+     if(!approved())g.drawImage(grille??=portcullis(),124,289);
      if(people?.naturalWidth){
       const h=120+(quiet?0:Math.round(1.5*Math.sin(time*3)));
       g.save();g.translate(guard.x,574);if(p.x>guard.x)g.scale(-1,1);
