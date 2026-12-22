@@ -44,7 +44,7 @@
  <section><strong>마을 상태</strong><button id="lab-cottage">집 외관</button><button id="lab-village">평화</button><button id="lab-fire">습격</button><button id="lab-ruins">폐허</button><small>진행 단계 유지</small></section>
  <section><strong>바람결 마을</strong><select id="lab-wind-target" aria-label="바람결 현장 선택"></select><button id="lab-wind-go">현장 이동</button><button id="lab-wind-bloom">등록 연출</button><small>등록 연출은 샘 활성화 기록을 바꾸지 않습니다.</small></section>
  <section><strong>퀘스트</strong><select aria-label="퀘스트 단계" id="lab-stage"></select><button id="lab-jump">단계 시작</button>
- <small style="width:100%">단계 시작은 모험가의 레벨과 스킬을 해당 단계 기준으로 설정합니다. 현재 슬롯만 변경됩니다. 대장간 수업은 강철 사냥칼과 남은 실습 비용을 준비합니다.</small>
+ <small style="width:100%">단계 시작은 모험가의 레벨과 스킬을 해당 단계 기준으로 설정합니다. 현재 슬롯만 변경됩니다. 항구·칼데온 단계는 승선권과 샘 등록 등 해당 구간의 진행 기록을 재설정합니다. 대장간 수업은 강철 사냥칼과 남은 실습 비용을 준비합니다.</small>
  <button id="lab-accept">수락</button><button id="lab-finish">강제 완료</button><button id="lab-reset" class="warn">처음부터</button><button id="lab-line">대사 재생</button><button id="lab-opening">오프닝 재생</button></section>
  <section><strong>진행 기록</strong><button id="lab-retry">현재 퀘스트 초기화</button><button id="lab-rewards">보상 확인</button><button id="lab-ledger">장비 저장 확인</button><small id="lab-progress"></small></section>
  <section><strong>캐릭터</strong><input aria-label="레벨" type="number" min="1" max="60" id="lab-level"><button id="lab-apply">레벨 적용</button><button id="lab-god">무적</button><button id="lab-lines">지형 표시</button><button id="lab-heal">체력·마나 회복</button></section>
@@ -57,19 +57,55 @@
   'wind','windhaven','mushroom','crystal','mistVale','camp','mapleDusk','whisperWood','darkSanctum','cave'
  ];
  function onRoute(i){
-  const id=MAPS[i]?.storyId;
-  return mapRoute.includes(id)&&s.ids[id]===i;
+  const m=MAPS[i];
+  return Number.isInteger(i)&&!!m&&!!(m.storyId||m.pathHall||i===s.ids.ridge||m.room&&m.job);
+ }
+ const jobs=()=>window.LeafWindhaven?.paths||{};
+ function addChoice(select,label,value,job){
+  const category=jobs()[job]?.name;
+  const prefix=category?'('+category+')':'';
+  const option=new Option((prefix?prefix+' ':'')+label,String(value));
+  if(!prefix)return select.add(option);
+  let group=Array.from(select.children).find(g=>g.label===prefix);
+  if(!group){
+   group=document.createElement('optgroup');group.label=prefix;select.appendChild(group);
+  }
+  group.appendChild(option);
  }
  function fillMaps(){
   const select=el('map');select.replaceChildren();
-  for(const id of mapRoute){
-   const i=s.ids[id],map=MAPS[i];
-   if(map?.storyId!==id)continue;
-   const number=String(select.options.length+1).padStart(2,'0');
-   select.add(new Option(number+' · '+map.name+(id==='cave'?' · Lv.10 보스':''),String(i)));
+  const indices=new Set([...mapRoute.map(id=>s.ids[id]),...MAPS.keys()]);
+  const jobOf=m=>m.caldeon?'warrior':m.landingJob||m.journey?.job||m.job;
+  const order=Object.keys(jobs());
+  const rank=i=>3*order.indexOf(jobOf(MAPS[i]))+(MAPS[i].journey?2:MAPS[i].room?1:0);
+  const maps=[...indices].filter(onRoute).sort((a,b)=>rank(a)-rank(b));
+  for(const [n,i] of maps.entries()){
+   const m=MAPS[i],job=jobOf(m);
+   const name=m.name||jobs()[job]?.name+' 교관실';
+   const detail=m.storyId==='cave'?' · Lv.10 보스':m.journey?' · '+m.range:'';
+   addChoice(select,String(n+1).padStart(2,'0')+' · '+name+detail,i,job);
   }
   select.value=onRoute(p.map)?String(p.map):select.options[0]?.value??'';
   el('go').disabled=!select.options.length;
+ }
+ const routes=()=>window.LeafChapter?.debugRoutes?.()||[];
+ function routeNow(list=routes()){
+  const id=window.LeafChapter?.debugRouteId?.();
+  const q=list.find(row=>row.id===id);
+  if(q?.npcId==='leon'&&p.story.journal.windhaven.farewellJob===q.job)
+   return {...q,npcId:'miraHarbor',title:'미라에게 승선권 전달'};
+  return q;
+ }
+ function visit(q){
+  if(p.map!==q.map)loadMap(q.map);
+  const npc=q.npcId&&MAPS[q.map].npcs?.find(n=>n.npcId===q.npcId);
+  const x=npc?npc.x-52:q.x??264;
+  Object.assign(p,{x,y:GROUND,vx:0,vy:0,dir:q.scene&&q.job==='warrior'&&!q.npcId?-1:1});
+  cam=cameraForPlayer();
+ }
+ function startRoute(q){
+  if(p.job||!LeafChapter.debugRouteStart(q))return;
+  loadMap(q.map);visit(q);
  }
  // Resolve on open so the chapter module can load after the lab script.
  function fillStages(chapter){
@@ -81,9 +117,11 @@
    const displayLevel=q.id==='windhaven:training-15'?9:q.lv;
    select.add(new Option((i<12?'서장 ':'1장 ')+String(i+1).padStart(2,'0')+'  '+q.title+' · Lv.'+displayLevel,q.id));
   }
+  const extra=routes(),route=routeNow(extra);
+  for(const q of extra)addChoice(select,(q.scene?'연출 · ':'')+q.title+' · Lv.10',q.id,q.job);
   const finished=rows.length&&p.story?.journal?.windhaven?.index===rows.length;
-  select.value=chapter?rows[chapter.number()-1].id:finished?rows.at(-1).id:s.current()?.id||'dream';
-  return {finished,total:list.length};
+  select.value=route?route.id:chapter?rows[chapter.number()-1].id:finished?rows.at(-1).id:s.current()?.id||'dream';
+  return {finished,route,total:list.length+extra.filter(q=>!q.scene).length};
  }
  function close(){panel.close();s.paused=false;clearHeldInputs();$('world').focus()}
  function show(){
@@ -93,8 +131,8 @@
   if(menuOpen)closeMenu();
   clearHeldInputs();s.paused=true;
   const chapter=window.LeafChapter?.on()?LeafChapter:null;
-  const {finished,total}=fillStages(chapter);
-  el('status').textContent=custom.name+'  ·  Lv.'+p.level+'  /  '+MAPS[p.map].name+'  /  '+(chapter?.current()?.title||(finished?'현재 스토리 완료':s.current()?.title)||'자유 테스트')+'  '+(p.story?.items.join(' · ')||'');
+  const {finished,total,route}=fillStages(chapter);
+  el('status').textContent=custom.name+'  ·  Lv.'+p.level+'  /  '+MAPS[p.map].name+'  /  '+(route?.title||chapter?.current()?.title||(finished?'현재 스토리 완료':s.current()?.title)||'자유 테스트')+'  '+(p.story?.items.join(' · ')||'');
   el('level').value=p.level;fillMaps();
   for(const k of ['god','lines'])el(k).setAttribute('aria-pressed',s[k]);
   for(const k of ['near','move','hide','line','accept','finish'])el(k).disabled=!s.match()||p.story.status==='done';
@@ -106,13 +144,14 @@
   el('accept').disabled ||= p.story?.status!=='ready';
   for(const k of ['add','clear'])el(k).disabled=!s.here();
   for(const k of ['reset','jump'])el(k).disabled=!!p.job;
-  el('return').disabled=!s.current()||!!finished||!onRoute(s.destination());
+  if(route)el('near').disabled=!route.npcId;
+  el('return').disabled=!route&&(!s.current()||!!finished||!onRoute(s.destination()));
   el('scene').disabled=!s.here();el('guide').textContent='조작 안내 '+(StoryTutorial.enabled()?'끄기':'켜기');
   const q=s.current(),a=p.story;
-  el('retry').textContent=chapter?'목표 지역 다시 불러오기':'현재 퀘스트 초기화';
-  el('retry').disabled=!q||!!p.job||a.status==='done'||a.status==='training';
+  el('retry').textContent=route?.scene?'연출 다시 시작':chapter?'목표 지역 다시 불러오기':'현재 퀘스트 초기화';
+  el('retry').disabled=!route&&(!q||!!p.job||a.status==='done'||a.status==='training');
   el('rewards').disabled=!q||!!finished;
-  el('progress').textContent=chapter?chapter.number()+' / '+chapter.total+' · '+chapter.instruction():finished?total+' / '+total+' · 완료':q?[(s.stages.indexOf(q)+1)+' / '+total,q.id,
+  el('progress').textContent=route?'('+jobs()[route.job].name+') '+route.title+' · '+MAPS[route.map].name:chapter?chapter.number()+' / '+chapter.total+' · '+chapter.instruction():finished?'현재 경로 완료':q?[(s.stages.indexOf(q)+1)+' / '+total,q.id,
    ({ready:'수락 전',training:a.status==='training'?s.trainingHint():'',active:a.count>=q.total?'완료 가능':'진행 중',done:'완료'})[a.status],
    q.total?a.count+' / '+q.total:'','지급 '+Object.keys(a.history??{}).length+'건'].filter(Boolean).join(' · '):'';
   const mob=mobs.find(m=>m.alive&&m.storyMob&&m.source==='story');
@@ -152,6 +191,7 @@
   }
  });
  wire('return',()=>{
+  const route=routeNow();if(route)return visit(route);
   const target=s.destination();
   if(onRoute(target))go(target);
  });
@@ -183,7 +223,7 @@
   });
  }
  for(const id of ['village','fire','ruins'])wire(id,()=>go(s.ids[id]));
- wire('retry',()=>{if(confirm(window.LeafChapter?.on()?'진행도를 유지하고 목표 지역을 다시 불러올까요?':'현재 퀘스트만 처음부터 다시 진행할까요? 받은 보상은 유지됩니다.'))s.restart()});
+ wire('retry',()=>{const route=routeNow();if(route){if(confirm('현재 단계를 다시 시작할까요?'))startRoute(route);return}if(confirm(window.LeafChapter?.on()?'진행도를 유지하고 목표 지역을 다시 불러올까요?':'현재 퀘스트만 처음부터 다시 진행할까요? 받은 보상은 유지됩니다.'))s.restart()});
  el('ledger').onclick=()=>{
   if(!Number.isInteger(activeCharacterSlot))return alert('전직 체험 종료 후 확인해 주세요.');
   const saved=readCharacterSlot(activeCharacterSlot,true);
@@ -197,7 +237,10 @@
    '강제 완료 시 지급 없음','', '이 캐릭터의 지급 기록',
    ...[...s.stages,...(p.story.chapter?LeafChapter.log():[])].filter(t=>h[t.id]).map(t=>t.title+'  '+fmt(h[t.id]))].join('\n'));
  };
- wire('jump',()=>s.jump(el('stage').value));
+ wire('jump',()=>{
+  const id=el('stage').value,route=routes().find(q=>q.id===id);
+  if(route)startRoute(route);else s.jump(id);
+ });
  wire('accept',()=>{
   // Use the real quest conversation instead of silently accepting the quest.
   if(window.LeafChapter?.on()){
@@ -222,7 +265,7 @@
  });
  for(const k of ['god','lines'])wire(k,()=>{s[k]=!s[k];if(k==='god'&&s[k])window.LeafPerfect?.hit();msg(el(k).textContent+(s[k]?' 켜짐':' 꺼짐'))});
  wire('heal',()=>{p.hp=maxHP();p.mp=maxMP()});
- wire('near',()=>{if(window.LeafChapter?.on())return LeafChapter.debugNear();if(s.marker()===null)s.toggle();p.x=s.marker()-70;p.y=GROUND;p.vy=0;cam=cameraForPlayer()});
+ wire('near',()=>{const route=routeNow();if(route)return visit(route);if(window.LeafChapter?.on())return LeafChapter.debugNear();if(s.marker()===null)s.toggle();p.x=s.marker()-70;p.y=GROUND;p.vy=0;cam=cameraForPlayer()});
  wire('move',()=>s.moveNpc(p.x+92));wire('hide',s.toggle);
  wire('add',()=>s.summon(p.x+236));
  wire('clear',()=>{mobs=[];projectiles=[];msg('목표로 복귀하면 퀘스트 몬스터가 다시 나타납니다.')})

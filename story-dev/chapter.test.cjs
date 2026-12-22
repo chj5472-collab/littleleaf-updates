@@ -1082,7 +1082,8 @@ function labWorld(){
  for(const file of ["terrain-traversal","ascent","ascent-hunt"])vm.runInContext(fs.readFileSync(__dirname+"/dist/maps/"+file+".js","utf8"),c);
  vm.runInContext("AscentFields.install(MAPS,Story.ids)",c);
  const nodes={},node=()=>({options:[],style:{},append(){},prepend(){},setAttribute(){},focus(){},
-  replaceChildren(){this.options=[]},add(option){this.options.push(option)},showModal(){this.open=true},close(){this.open=false}});
+  children:[],replaceChildren(){this.options=[];this.children=[]},add(option){this.options.push(option)},
+  appendChild(group){this.children.push(group);group.appendChild=o=>this.add(o)},showModal(){this.open=true},close(){this.open=false}});
  const get=id=>nodes[id]??=node();
  let f8;
  Object.assign(c,{KING_COURT:-1,initializeStats(){},restoreCharacterQuickbar(){},custom:{name:'test'},action:null,
@@ -1095,7 +1096,7 @@ function labWorld(){
  delete c.addEventListener; // Use the headless field after binding the F8 key.
  return {s,c,L,p,get,f8};
 }
-test('F8 map travel follows the current story only, ending in the level 10 boss room',()=>{
+test('F8 map travel keeps the original route first and includes trial and harbor',()=>{
  const {s,c,L,p,get,f8}=labWorld(),select=get('lab-map');
  const route=['homeYard','home','village','farm','hill','flowers','fire','ruins','wind','windhaven',
   'mushroom','crystal','mistVale','camp','mapleDusk','whisperWood','darkSanctum','cave'];
@@ -1105,22 +1106,72 @@ test('F8 map travel follows the current story only, ending in the level 10 boss 
  const history=JSON.stringify(p.story.history);
  for(const [i,id] of route.entries()){
   f8();
-  assert.deepEqual(select.options.map(o=>c.MAPS[Number(o.value)].storyId),route);
+  assert.deepEqual(select.options.slice(0,route.length).map(o=>c.MAPS[Number(o.value)].storyId),route);
   assert.equal(select.value,String(p.map));
   const option=select.options[i];
   assert(option.text.includes(c.MAPS[s.ids[id]].name));
   select.value=option.value;get('lab-go').onclick();
   assert.equal(p.map,s.ids[id]);assert.equal(p.story.place,id);
  }
- assert.match(select.options.at(-1).text,/암흑잎의 봉인전.*Lv\.10 보스/);
+ assert.match(select.options[route.length-1].text,/암흑잎의 봉인전.*Lv\.10 보스/);
  assert.equal(c.mobs.filter(m=>m.storyBoss&&m.mossback&&m.alive&&m.level===10).length,1);
  assert.equal(L.current().id,c.LeafWindhaven.bossId);assert.equal(L.current().status,'active');
  assert.equal(JSON.stringify(p.story.history),history);
  c.loadMap(s.ids.training);f8();
- assert.equal(select.value,String(s.ids.homeYard));
+ assert.equal(select.value,String(s.ids.training));
  assert(!get('lab-return').disabled);get('lab-return').onclick();assert.equal(p.map,s.ids.cave);
  f8();select.value='';get('lab-go').onclick();assert.equal(p.map,s.ids.cave);
- f8();select.value=String(s.ids.trial);get('lab-go').onclick();assert.equal(p.map,s.ids.cave);
+ f8();select.value=String(s.ids.trial);get('lab-go').onclick();assert.equal(p.map,s.ids.trial);
+});
+function harborLab(){
+ const lab=labWorld(),{c}=lab;
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/harbor.js','utf8')+';LeafHarbor.install(MAPS,Story.ids)',c);
+ return lab;
+}
+test('F8 visits every installed field and groups the warrior harbor, city, mentor and roads',()=>{
+ const {c,p,get,f8}=harborLab();
+ for(const file of ['events/job-chapters','events/stonewind','events/ashgate','events/frostkeep','events/dawnwall',
+  'events/stillwater','events/wordfall','events/unbound','events/vowelspring','events/pinewatch','events/reedveil',
+  'events/saltflight','events/nightpine','events/emberstep','events/tidebreak','events/cinderpit','events/openhand','maps/roads30'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/'+file+'.js','utf8'),c);
+ c.LeafRoads.install();c.LeafRoads.installSecrets();
+ const select=get('lab-map'),history=JSON.stringify(p.story.history);
+ f8();const options=select.options;f8();
+ assert.equal(new Set(options.map(o=>o.value)).size,c.MAPS.length);
+ assert.equal(options.length,c.MAPS.length);
+ assert.equal(select.children.filter(g=>g.label==='(전사)').length,1);
+ for(const o of options){
+  const m=c.MAPS[Number(o.value)];
+  assert.equal(o.text.startsWith('(전사)'),!!m.caldeon||[m.landingJob,m.job,m.journey?.job].includes('warrior'));
+  assert(!o.text.includes('undefined'));
+  f8();select.value=o.value;c.mobs=[];get('lab-go').onclick();
+  assert.equal(p.map,Number(o.value),o.text);
+ }
+ assert.equal(JSON.stringify(p.story.history),history);
+});
+test('F8 starts departure, city scenes and all five warrior journal objectives without payouts',()=>{
+ const {s,c,L,p,get,f8}=harborLab(),select=get('lab-stage'),history=JSON.stringify(p.story.history);
+ p.story.springs={active:{spring_windhaven:true}};
+ const routes=L.debugRoutes();
+ assert.deepEqual(Array.from(routes.filter(q=>!q.scene),q=>q.id),['caldeon:spring','caldeon:armorMerchant',
+  'caldeon:royalCommander','caldeon:knightCommander','caldeon:cleaning']);
+ for(const q of [...routes,routes.find(q=>q.step===0)]){
+  f8();const o=select.options.find(o=>o.value===q.id);
+  assert.equal(o.text.startsWith('(전사)'),q.job==='warrior');
+  assert.equal(select.children.filter(g=>g.label==='(전사)').length,1);
+  select.value=q.id;c.mobs=[];get('lab-jump').onclick();
+  assert.equal(p.map,q.map);assert.equal(p.level,10);
+  L.restore();assert.equal(L.debugRouteId(),q.id);
+  if(q.map===s.ids.leafHarbor)assert.equal(p.story.journal.windhaven.items['pass_'+q.job],1);
+  if(!q.scene)assert.equal(L.capitalTask().id,q.id);
+  if(q.npcId)assert.equal(p.x,c.MAPS[p.map].npcs.find(n=>n.npcId===q.npcId).x-52);
+  if(q.step===4){assert(L.hasBroom());assert(!L.broomWorn());assert.equal(c.mobs.length,10)}
+  if(q.step===0){assert(!L.hasBroom());assert(!p.story.springs.active.spring_caldeon)}
+  assert(p.story.springs.active.spring_windhaven);
+  c.loadMap(s.ids.windhaven);f8();assert.equal(select.value,q.id);assert(!get('lab-return').disabled);
+  get('lab-return').onclick();assert.equal(p.map,q.map);
+  assert.equal(JSON.stringify(p.story.history),history);assert.equal(p.coins,0);
+ }
 });
 test('F8 lists all stages once and starts every Windhaven quest at the actual giver',()=>{
  const {s,c,L,p,get,f8}=labWorld();

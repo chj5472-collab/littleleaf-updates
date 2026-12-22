@@ -715,17 +715,17 @@ window.LeafChapter=(()=>{
  // The spring record is the single source of truth for completion, including after a reload.
  const cityStart=10520;
  const cityRegistered=()=>p.story?.springs?.active?.spring_caldeon===true;
- function cityQuest(){
-  if(!state()?.cityIntro)return null;
+ function cityQuest(preview=false){
+  if(preview!==true&&!state()?.cityIntro)return null;
   const map=Story.ids.caldeonCity,done=cityRegistered();
   return {id:'caldeon:spring',type:'main',level:10,title:'레온이라면',npc:'모험가',npcId:'player',
    map,requestMap:map,region:'칼데온 시가지',status:done?'completed':'active',claimed:done,reward:null,
    description:'낯선 도시에서도 돌아올 곳부터 정해 두자. 시가지 중앙의 사자 분수 앞에서 생명의 샘을 등록하자.',
    objectives:[{kind:'spring',label:'칼데온 생명의 샘 등록',count:Number(done),total:1}]};
  }
- function palaceQuests(){
-  const step=state()?.palaceStep||0;
-  if(!step||!cityRegistered())return [];
+ function palaceQuests(preview=false){
+  const step=preview?4:state()?.palaceStep||0;
+  if(!step||!preview&&!cityRegistered())return [];
   const armorer=MAPS[Story.ids.caldeonCity]?.npcs?.find(n=>n.npcId==='armorMerchant')?.npcName||'방어구 상인';
   const quests=[
    ['armorMerchant','어디로 가야 하지?','caldeonCity',armorer,'생명의 샘 왼쪽 방어구 상점의 '+armorer+'에게 전사가 되는 길을 물어보자.'],
@@ -750,6 +750,57 @@ window.LeafChapter=(()=>{
    });
   }
   return quests;
+ }
+ // Build the F8 menu from the real journal titles, independent of the current save.
+ function debugRoutes(){
+  const ids=Story.ids;
+  if(!MAPS[ids.leafHarbor])return [];
+  const list=[];
+  for(const [job,path] of Object.entries(api.paths)){
+   if(!MAPS[ids['landing_'+job]])continue;
+   list.push({job,id:'departure:'+job,title:'레온과 작별 · '+path.town+'행',map:ids.leafHarbor,npcId:'leon',scene:true});
+  }
+  if(MAPS[ids.caldeonBarracks]){
+   list.push({job:'warrior',id:'caldeon:gate',title:'성벽 입구 검문',map:ids.caldeonGate,x:212,scene:true},
+    {job:'warrior',id:'caldeon:arrival',title:'시가지 첫 입장',map:ids.caldeonCity,x:cityStart,scene:true});
+   [cityQuest(true),...palaceQuests(true)].forEach(({id,title,map,targetNpcId},step)=>{
+    list.push({job:'warrior',id,title,map,step,npcId:targetNpcId,x:step===0?MAPS[map].spring?.x:undefined});
+   });
+  }
+  return list;
+ }
+ function debugRouteId(){
+  const j=state(),job=j?.destinationJob;
+  if(!job||on()||p.job)return;
+  if(j.arrivedJob!==job)return 'departure:'+job;
+  if(job!=='warrior')return;
+  if(!j.gatePermit)return 'caldeon:gate';
+  if(!j.cityIntro)return 'caldeon:arrival';
+  return capitalTask()?.id;
+ }
+ function debugRouteStart(q){
+  if(!debugStart(api.trialId))return false;
+  const a=p.story,j=state(),job=q.job;
+  j.history.push(api.trialId);
+  Object.assign(j,{index:rows.length,destinationJob:job});
+  if(q.map===Story.ids.leafHarbor)j.items[api.paths[job].ticket]=1;
+  else{
+   Object.assign(j,{farewellJob:job,passageJob:job,arrivedJob:job,gatePermit:q.id!=='caldeon:gate',
+    cityIntro:q.step!=null,palaceStep:q.step||0});
+   const springs=a.springs??={};
+   springs.active??={};
+   if(q.step>0){springs.active.spring_caldeon=true;springs.last='spring_caldeon'}
+   else{
+    delete springs.active.spring_caldeon;
+    if(springs.last==='spring_caldeon')delete springs.last;
+   }
+  }
+  a.place=MAPS[q.map].storyId;
+  delete a.raidEnd;
+  if(p.level<10){p.level=10;p.xp=0;initializeStats()}
+  p.hp=maxHP();p.mp=maxMP();
+  sync();
+  return true;
  }
  function capitalTask(){
   return state()?.palaceStep?palaceQuests().find(q=>q.status==='active'):cityQuest();
@@ -822,6 +873,6 @@ window.LeafChapter=(()=>{
   if(city)list.push(city,...palaceQuests());
   return list;
  }
- return {hasBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
+ return {debugRoutes,debugRouteId,debugRouteStart,hasBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();
