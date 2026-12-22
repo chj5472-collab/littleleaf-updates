@@ -75,7 +75,7 @@ window.LeafFieldPreview=(()=>{
   // The equipment panel reads the character even while the field shows a fitting.
   function sync(actual=false){
     verify();
-    if(!eligible())return null;
+    if(!eligible()&&!(actual&&started&&!p.job&&Number.isInteger(activeCharacterSlot)&&!StoryTrial.active()&&real()))return null;
     if(outfit&&!actual)return outfit;
     const mask=real();
     if(automatic&&automatic.mask!==mask){
@@ -174,7 +174,8 @@ window.LeafFieldPreview=(()=>{
     if((!p.story?.id&&(StoryEvents.active() || StoryDialogue.active())) ||
        (p.story?.id==='dream' && p.story.prologue==='wake') ||
        (attack&&!['basic','punch','rock'].includes(attack.kind)))return false;
-    const visible=sync();
+    const scene=StoryEvents.heroMotion?.();
+    const visible=sync(!!scene);
     // Keep basic damage and its impact clock. Pull in, extend at contact, then recoil.
     if(attack?.kind==='basic'&&bareHands()){
       attack={...attack,kind:'punch'};
@@ -188,9 +189,10 @@ window.LeafFieldPreview=(()=>{
     }
     if(!visible)return unarmed(g,x,y,scale,walk,attack);
     const airborne=p.y<(MAPS[p.map]?.harborFloor ? MAPS[p.map].harborFloor(p.x,performance.now()*.001)-1 : GROUND)-.01&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12);
-    const pose=adventurerMotionFrame(walk,attack,p.vy,adventurerHitTime,time,airborne,
+    const pose=scene??adventurerMotionFrame(walk,attack,p.vy,adventurerHitTime,time,airborne,
       adventurerLandingTime>0,visible.sex==='female');
-    const image=visible.clips[pose.state]?.[pose.index];
+    const image=visible.clips[pose.state]?.[pose.index]??
+      (scene&&(visible.clips.idle?.[scene.index]??visible.portrait));
     if(!image)return unarmed(g,x,y,scale,walk,attack);
     const unit=124*scale/.85/176;
     g.save();

@@ -12,6 +12,14 @@ const StoryEvents=(()=>{
  const find=s=>screen.querySelector('.ls-'+s),black=find('black'),leaf=find('leaf'),caption=find('caption'),world=document.getElementById('world');
  const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),ease=x=>x*x*(3-2*x);
  let run=null;
+ // The field clock stops while the story owns movement. One full left/right
+ // cycle spans six equipped poses, with foot contacts three poses apart.
+ function heroMotion(){
+  if(!run||run.player!==p||run.map!==p.map)return null;
+  const walking=run.steps[run.index]?.type==='walk'&&run.fromX!==run.steps[run.index].x;
+  return walking?{state:'walk',index:Math.floor(Math.abs(p.x-run.fromX)/16)%6}:
+   {state:'idle',index:Math.floor(run.elapsed*.003)%6};
+ }
  // The score and picture share a clock. Duck only the game buses, never player settings.
  function ramp(param,now,target,seconds){
   if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(now);
@@ -105,7 +113,7 @@ const StoryEvents=(()=>{
   if(s.type==='face'){p.dir=s.dir;return advance()}
   if(s.type==='walk'){
    p.dir=Math.sign(s.x-p.x)||p.dir;
-   p.vx=p.dir*playerWalkSpeed;
+   p.vx=s.x===p.x?0:p.dir*playerWalkSpeed;
   }
  }
  function frame(now){
@@ -115,6 +123,13 @@ const StoryEvents=(()=>{
   const dt=clamp(now-r.last,0,80);r.last=now;
   const s=r.steps[r.index];
   if(!document.hidden){
+   // Warm the actual outfit during the establishing shot. Never move a
+   // stationary placeholder down the road while the six walk frames decode.
+   if(s.type==='walk'&&r.costume&&!r.costume.clips.walk&&!r.costume.failed&&
+      !r.costume.controller?.signal.aborted&&r.loading<1500){
+    r.loading+=dt;r.raf=requestAnimationFrame(frame);return;
+   }
+   r.elapsed+=dt;
    if(r.art)r.art.ms+=dt;
    r.ms+=dt;
    const t=Math.min(1,r.ms/(s.ms||1)),u=ease(t);
@@ -166,6 +181,8 @@ const StoryEvents=(()=>{
    clearHeldInputs();Story.paused=true;p.vx=0;
    run={player:p,map:p.map,pose,preview,steps,index:-1,last:performance.now(),cam,
     transform:world.style.transform,origin:world.style.transformOrigin,focus:{x:cam+W/2,y:H/2-(Story.camera?.lift()??0),zoom:1},resolve};
+   run.elapsed=run.loading=0;
+   if(steps.some(s=>s.type==='walk'))run.costume=window.LeafFieldPreview?.sync?.(true);
    document.body.classList.add('ls-playing');
    if(steps.some(s=>s.type==='leaf')){
     run.film=true;
@@ -202,5 +219,5 @@ const StoryEvents=(()=>{
   if(e.code==='Escape')finish('skip');
   else if(['Space','Enter','NumpadEnter',bindings.talk].includes(e.code))next();
  },true);
- return {play,demo,art:()=>run?.art,active:()=>!!run,cancel:()=>finish('cancel'),walkClock:()=>run?performance.now()*.012:time*12};
+ return {play,demo,heroMotion,art:()=>run?.art,active:()=>!!run,cancel:()=>finish('cancel'),walkClock:()=>run?.steps[run.index]?.type==='walk'?(.001+Math.abs(p.x-run.fromX)*Math.PI/48):time*12};
 })();

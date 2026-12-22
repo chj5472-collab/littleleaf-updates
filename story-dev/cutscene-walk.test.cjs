@@ -1,0 +1,44 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+function setup(){
+ const noop=()=>{},node=()=>({querySelector:node,append:noop,classList:{add:noop,remove:noop},
+  close:noop,focus:noop,setAttribute:noop,showModal:noop,style:{}});
+ let now=0,frame;
+ const p={map:0,x:962,y:574,vx:0,vy:0,dir:1};
+ const record={clips:{},controller:new AbortController()};
+ const c={p,started:true,time:5,action:null,menuOpen:null,cam:0,W:1280,H:720,WORLD:10800,GROUND:574,
+  playerWalkSpeed:200,clearHeldInputs:noop,cameraForPlayer:()=>0,Story:{here:()=>true,paused:false},
+  document:{body:node(),createElement:node,getElementById:node,addEventListener:noop},
+  LeafFieldPreview:{sync(actual){assert.equal(actual,true);return record}},
+  performance:{now:()=>now},requestAnimationFrame(fn){frame=fn;return 1},cancelAnimationFrame:noop,addEventListener:noop};
+ c.window=c;
+ const events=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/sequence.js','utf8')+';StoryEvents',c);
+ return {p,record,c,events,tick:()=>frame(now+=40)};
+}
+test('equipped story walks use distance while field time is frozen, in both directions',async()=>{
+ for(const [from,x,ms] of [[962,240,3280],[10520,10214,2650],[10214,10034,1660],[240,962,3280]]){
+  const {p,record,c,events,tick}=setup();
+  p.x=from;
+  const done=events.play([{type:'walk',x,ms},{type:'wait',ms:750}]);
+  tick();assert.equal(p.x,from);
+  record.clips.walk=Array(6).fill({});
+  const frames=new Set(),rest=new Set();
+  for(let i=0;i<115&&events.active();i++){
+   tick();const pose=events.heroMotion();if(!pose)break;
+   if(pose.state==='walk'){
+    frames.add(pose.index);assert.equal(p.dir,Math.sign(x-from));
+    assert.equal(pose.index,Math.floor(Math.abs(p.x-from)/16)%6);
+   }else{assert.equal(p.vx,0);rest.add(pose.index)}
+   assert.equal(c.time,5);
+  }
+  assert.equal(frames.size,6);assert(rest.size>=2);assert.equal(p.x,x);
+  assert.equal(await done,'complete');assert.equal(events.heroMotion(),null);
+  assert.equal(events.walkClock(),60);
+ }
+});
+test('cancel while the outfit is loading restores the original pose',async()=>{
+ const {p,events,tick}=setup(),before={...p};
+ const done=events.play([{type:'walk',x:240,ms:3280}]);
+ tick();events.cancel();assert.equal(await done,'cancel');
+ assert.deepEqual(p,before);assert.equal(events.heroMotion(),null);
+});
