@@ -53,24 +53,39 @@ test('칼데온 입구 배경과 수호병, 보행선, 양쪽 출입구',()=>{
 test('칼데온 시가지 원본 배율, 카메라 전 구간과 동문 왕복 위치',()=>{
  const dist=path.join(__dirname,'dist'),maps=[{portals:[]}],ids={windhaven:0},links=[];
  const harbor=vm.runInNewContext(fs.readFileSync(path.join(dist,'maps/harbor.js'),'utf8')+'\nLeafHarbor',
-  {Image:class{},Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}});
+  {Image:class{},p:{x:5400},StoryDialogue:{active:()=>true},Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}});
  harbor.install(maps,ids);
  const city=maps[ids.caldeonCity],gate=maps[ids.caldeonGate],f=city.leafField;
- const [art]=f.images();
- assert.equal(art.src,'assets/story/roads30/caldeon-city.webp');
- assert.equal(f.enter()[0],art);
- const size=dimensions(path.join(dist,art.src));
- [art.naturalWidth,art.naturalHeight]=size;
- assert.deepEqual(size,[city.width,city.height]);
- assert.deepEqual(size,[1800,720]);
- assert.equal(city.groundY,574);
- for(let view=0;view<=city.width-1280;view++){
-  const calls=[];
-  assert(f.draw({save(){},restore(){},translate(x,y){calls.push([x,y])},drawImage(...args){calls.push(args)}},view,1280,0));
-  assert.deepEqual(calls,[[-view,0],[art,0,0]]);
+ const art=f.images();
+ assert.equal(f.enter(),art);
+ assert.equal(city.width,10800);assert.equal(city.height,720);
+ assert.equal(city.spring.x,city.width/2);assert.equal(city.groundY,574);
+ const [valley,road]=art;
+ for(const img of art){
+  [img.naturalWidth,img.naturalHeight]=dimensions(path.join(dist,img.src));
+ }
+ assert(valley.naturalWidth>=1280&&valley.naturalHeight>=720);
+ assert.equal(road.naturalHeight+508,720);
+ const {width}=city;
+ for(let view=0;view<=width-1280;view++){
+  let x=0,y=0,scale=1,covered=0,sky=false;
+  const stack=[];
+  assert(f.draw({save(){stack.push([x,y,scale])},restore(){[x,y,scale]=stack.pop()},
+   translate(a,b){x+=scale*a;y+=b},scale(a,b){assert.equal(Math.abs(a),1);assert.equal(b,1);scale*=a},
+   drawImage(img,...args){
+    if(img===art.at(-1)){assert.equal(args.length,8);return}
+    assert.equal(args.length,2);
+    const left=x+scale*args[0]-(scale<0?img.naturalWidth:0),right=left+img.naturalWidth;
+    if(img===valley){assert(left<=0&&right>=1280&&y===0);sky=true}
+    if(img===road){
+     assert.equal(y,508);assert.equal(Math.max(0,left),covered);
+     covered=Math.min(1280,right);
+    }
+   }},view,1280,0));
+  assert(sky);assert.equal(covered,1280);
  }
  const entry=gate.fieldLinks.find(l=>l.to===city.storyId),exit=city.fieldLinks.find(l=>l.to===gate.storyId);
- assert.deepEqual([entry.arrival.x,entry.arrival.y,exit.x,exit.y],[1510,574,1720,574]);
+ assert.deepEqual([entry.arrival.x,entry.arrival.y,exit.x,exit.y],[10460,574,10610,574]);
  assert.deepEqual([exit.arrival.x,exit.arrival.y],[322,574]);
  for(const [a,b] of [[entry,exit],[exit,entry]])assert(Math.abs(a.arrival.x-b.x)>b.rangeX);
 });

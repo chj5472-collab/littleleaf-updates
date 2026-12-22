@@ -672,7 +672,7 @@ window.LeafChapter=(()=>{
   return true;
  }
  // The spring record is the single source of truth for completion, including after a reload.
- const cityStart=1640;
+ const cityStart=10520;
  const cityRegistered=()=>p.story?.springs?.active?.spring_caldeon===true;
  function cityQuest(){
   if(!state()?.cityIntro)return null;
@@ -689,23 +689,24 @@ window.LeafChapter=(()=>{
     typeof action!=='undefined'&&action||p.y!==GROUND||Math.abs(p.vy)>.01)return;
   const hero=p,slot=activeCharacterSlot,map=p.map;
   const say=line=>({type:'say',who:'player',line});
-  // A save made during loading also starts at the east gate. Stop clear of both residents.
+  // A save made during loading also starts at the east gate. Keep the walk inside the east promenade.
   Object.assign(p,{x:cityStart,dir:-1,vx:0,vy:0});
   cam=cameraForPlayer();
   const scene=cityScene={};
   StoryEvents.play([
-   {type:'wait',ms:300},{type:'walk',x:1334,ms:2650,follow:true},
+   {type:'wait',ms:300},{type:'walk',x:10214,ms:2650,follow:true},
    say('여기가 칼데온……'),
    say('와…… 저 지붕들 너머로 보이는 게 다 왕궁이야?'),
-   {type:'walk',x:1154,ms:1660,follow:true},
+   {type:'walk',x:10034,ms:1660,follow:true},
    say('……손에 땀이 다 났네. 아까 그 수호병 앞에선 큰소리까지 쳐 놓고.'),
    say('그런데 이상하다. 저기서 내가 검을 배우게 된다고 생각하니까……'),
    say('자꾸 웃음이 나.'),
-   {type:'focus',x:965,y:415,zoom:1.08,ms:860},
+   {type:'fade',opacity:1,ms:250},{type:'focus',x:MAPS[map].spring.x,y:380,zoom:1,ms:1},
+   {type:'fade',opacity:0,ms:300},
    say('아, 저기 생명의 샘이 있네.'),
    say('“처음 온 곳에선 돌아올 자리부터 마련해 두렴.”'),
    say('……레온이라면 분명 그렇게 말했을 거야. 좋아, 일단 생명의 샘에 등록부터 하자.'),
-   {type:'focus',x:1154,y:360,zoom:1,ms:550}
+   {type:'fade',opacity:1,ms:200},{type:'focus',x:10034,y:360,zoom:1,ms:1},{type:'fade',opacity:0,ms:250}
   ]).then(result=>{
    if(scene!==cityScene||!['complete','skip'].includes(result)||hero!==p||slot!==activeCharacterSlot||
       p.map!==map||state()!==journal||!started)return;

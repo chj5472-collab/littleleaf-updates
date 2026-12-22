@@ -213,10 +213,10 @@ const Story=(()=>{
    return r?{...r,scene:'village',y:GROUND,rangeX:range(r),rangeY:20}:null;
   }
   const map=MAPS[p.map];
-  if(map?.storyId==='windhaven'&&Array.isArray(map.shops)){
+  if(['windhaven','caldeonCity'].includes(map?.storyId)&&Array.isArray(map.shops)){
    let best=null,distance=Infinity;
    for(const s of map.shops){
-    if(!s||s.scene!=='windhaven'||!StoryField.shopAt(s,x,y))continue;
+    if(!s||s.scene!==map.storyId||!StoryField.shopAt(s,x,y))continue;
     const d=(s.x-x)**2+(s.y-y)**2;
     if(d<distance){best=s;distance=d}
    }

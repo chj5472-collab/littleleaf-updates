@@ -471,7 +471,7 @@ function createStoryEquipmentLink(equipment) {
     if (replay) return false;
     if (scene==='training' && target==='leon' && quest==='gear')
       return equipment?.openCompare?.({quest}) === true;
-    if ((scene==='windhaven'&&['windhaven_weapon','windhaven_armor','windhaven_smith'].includes(target)) || (scene==='village' && ['duncan','veron'].includes(target)) || (scene==='camp' && target==='camp'))
+    if ((['windhaven','caldeonCity'].includes(scene)&&['windhaven_weapon','windhaven_armor','windhaven_smith'].includes(target)) || (scene==='village' && ['duncan','veron'].includes(target)) || (scene==='camp' && target==='camp'))
       return equipment?.openShop?.({shop:target}) === true;
     return false;
   }

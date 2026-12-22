@@ -414,6 +414,17 @@ const LeafHarbor=(()=>{
  }
  const guard=placeResident('caldeonGuard',gate,post);
  const residents=[guard,placeResident('royalCommander',palace,900)];
+ const counters=[
+  ['blacksmith',3340,'windhaven_smith','대장간'],
+  ['weaponMerchant',3900,'windhaven_weapon','무기 상점'],
+  ['armorMerchant',4530,'windhaven_armor','방어구 상점'],
+  ['nora',6260,'caldeon_potion','물약 상점']
+ ].map(([id,x,target,name])=>{
+  const npc=placeResident(id,city,x);
+  if(id==='nora')Object.assign(npc,{role:'물약 상인',line:'긴 길을 걸어오셨군요. 체력과 마나를 채울 물약을 준비해 뒀어요.'});
+  residents.push(npc);
+  return {scene:city,x,y:npc.y,target,name,rangeX:83,rangeY:20,npc};
+ });
  const watch=[
   [460,'저 사자상의 날개 끝을 보세요. 해가 질 때면 황금빛으로 물든답니다.'],
   [660,'교대 종이 울려도 다음 사람이 자리를 잡기 전엔 한 발짝도 움직이지 않습니다.'],
@@ -532,13 +543,43 @@ const LeafHarbor=(()=>{
   if(t===1)inspection=null;
   return x;
  }
- const fountain={id:'spring_caldeon',regionId:city,x:920,y:574,rangeX:80,rangeY:20,baseY:555,art:'sprout',soundRangeX:740};
+ // All layers share one continuous world; only the distant valley scrolls at a different rate.
+ const avenueWidth=10800;
+ const avenueKeys=['valley','road','park','homes','clock','arch','guild','smith','weapon','armor','potion','lion'];
+ const blocks=[
+  ['park',340],['park',1340],['park',2360],['park',3420],['park',4450],['park',5400],
+  ['park',6460],['park',7510],['park',8490],['park',9080],['park',9890],
+  ['homes',110,519],['clock',8830,526],['homes',7600,524,1],
+  ['homes',2900,516,1],['homes',6810,523],
+  ['guild',1450,537],['smith',3360,535],['weapon',3930,534],['armor',4490,535],
+  ['potion',6260,534],['arch',10610,531],['lion',5400,555]
+ ];
+ function drawAvenue(g,art,view,span){
+  const {valley,road}=art;
+  const shift=Math.round(Math.max(0,Math.min(1,view/(avenueWidth-span)))*(valley.naturalWidth-span));
+  g.drawImage(valley,view-shift,0);
+  // Adjacent strips share the exact same edge column. No independently rounded positions.
+  const w=road.naturalWidth;
+  for(let i=Math.floor(view/w);i*w<view+span;i++){
+   g.save();g.translate(i*w+(i%2?w:0),508);
+   if(i%2)g.scale(-1,1);
+   g.drawImage(road,0,0);g.restore();
+  }
+  for(const [key,center,y=516,flip] of blocks){
+   const img=art[key],x=center-Math.floor(img.naturalWidth/2);
+   if(x>=view+span||x+img.naturalWidth<=view)continue;
+   g.save();g.translate(x+(flip?img.naturalWidth:0),y-img.naturalHeight);
+   if(flip)g.scale(-1,1);
+   g.drawImage(img,0,0);g.restore();
+  }
+ }
+ const fountain={id:'spring_caldeon',regionId:city,x:avenueWidth/2,y:574,rangeX:80,rangeY:20,baseY:555,art:'sprout',soundRangeX:740};
  function installCapital(maps,ids){
   (Windhaven.data.springs??={})[fountain.id]=fountain;
   const academy='caldeonAcademy',office='caldeonCommander',barracks='caldeonBarracks',yard='caldeonYard';
   const districts=[
    [gate,'칼데온 성벽 입구','roads30/caldeon-gate',1800],
-   [city,'칼데온 시가지','roads30/caldeon-city',1800],
+   [city,'칼데온 시가지','caldeon/avenue',avenueWidth],
    [palace,'칼데온 왕궁 입구','roads30/caldeon-palace',1800],
    [academy,'기사단 훈련소','caldeon/academy',1980],
    [office,'기사단장실','caldeon/commander',1900],
@@ -547,8 +588,16 @@ const LeafHarbor=(()=>{
   ];
   for(const [storyId,name,path,width] of districts){
    const outside=storyId===gate,npcs=residents.filter(n=>n.map===storyId);
-   let art;
+   let art,layers;
    function images(){
+    if(!art&&storyId===city){
+     layers={};
+     art=avenueKeys.map(key=>{
+      const i=new Image();i.decoding='async';i.src='assets/story/'+path+'/'+key+'.webp';
+      layers[key]=i;return i;
+     });
+     art.push(actors());
+    }
     if(!art){
      const vista=new Image();vista.decoding='async';vista.src='assets/story/'+path+'.webp';
      art=npcs.length?[vista,actors()]:[vista];
@@ -559,7 +608,10 @@ const LeafHarbor=(()=>{
     const vista=art?.[0];
     if(!vista?.naturalWidth)return false;
     g.save();g.translate(-view,0);g.imageSmoothingEnabled=false;
-    g.drawImage(vista,0,0);
+    if(layers){
+     if(!avenueKeys.every(key=>layers[key].naturalWidth)){g.restore();return false}
+     drawAvenue(g,layers,view,span);
+    }else g.drawImage(vista,0,0);
     if(outside)guard.x=guardPosition();
     drawResidents(g,npcs,view,span,time);
     g.restore();return true;
@@ -567,11 +619,11 @@ const LeafHarbor=(()=>{
    const leafField={images,draw,enter(){inspection=null;guard.x=post;return images()},shadow(g,a){WindForest.shadow(g,a,574,[])},
     slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
    ids[storyId]=maps.push({storyId,name,caldeon:true,leafField,width,height:720,groundY:574,
-    ...(storyId===city?{spring:fountain}:{}),npcs,music:'windhaven',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
+    ...(storyId===city?{spring:fountain,shops:counters}:{}),npcs,music:'windhaven',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
   }
   for(const [from,to,x,arrival,dir] of [[dock,gate,126,1510,-1],[gate,dock,1670,278,1],
-    [gate,city,door,1510,-1],[city,gate,1720,322,1],
-    [city,palace,700,1530,-1],[palace,city,1670,1015,1],
+    [gate,city,door,10460,-1],[city,gate,10610,322,1],
+    [city,palace,5090,1530,-1],[palace,city,1670,5210,1],
     [palace,academy,130,265,1],[academy,palace,117,275,1],
     [academy,office,509,1630,-1],[office,academy,1798,653,1],
     [academy,barracks,1494,264,1],[barracks,academy,119,1350,-1],

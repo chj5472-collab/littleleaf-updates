@@ -1375,8 +1375,8 @@ test('Caldeon checks the traveler once, opens the city after dialogue and keeps 
  for(let i=0;i<32&&ui.box.active();i++)ui.key();
  assert(!ui.box.active());assert(L.open(edge));draw(1);assert.equal(draw(500),86);
  reload();at('caldeonGate');assert(p.story.journal.windhaven.gatePermit);
- pins(1670,212);p.x=212;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,1640);reload();at('caldeonCity');
- pins(1720,700);p.x=700;assert(c.travelPortal());at('caldeonPalace');assert.equal(p.x,1530);
+ pins(1670,212);p.x=212;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,10520);reload();at('caldeonCity');
+ pins(10610,5090);p.x=5090;assert(c.travelPortal());at('caldeonPalace');assert.equal(p.x,1530);
  reload();at('caldeonPalace');pins(1670,130);assert.equal(c.mini.npcs.length,5);
  p.x=130;assert(c.travelPortal());at('caldeonAcademy');assert(!c.travelPortal());
  for(const [x,id,back] of [[509,'caldeonCommander',1798],[1494,'caldeonBarracks',119],[1897,'caldeonYard',90]]){
@@ -1386,8 +1386,8 @@ test('Caldeon checks the traveler once, opens the city after dialogue and keeps 
   p.x=back;assert(c.travelPortal());at('caldeonAcademy');assert(!c.travelPortal());
  }
  p.x=117;assert(c.travelPortal());at('caldeonPalace');assert(!c.travelPortal());
- p.x=1670;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,1015);assert(!c.travelPortal());
- p.x=1720;assert(c.travelPortal());at('caldeonGate');assert.equal(p.x,322);
+ p.x=1670;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,5210);assert(!c.travelPortal());
+ p.x=10610;assert(c.travelPortal());at('caldeonGate');assert.equal(p.x,322);
  p.x=1670;assert(c.travelPortal());at('landing_warrior');assert.equal(p.x,278);
 });
 
@@ -1507,11 +1507,21 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
  vm.runInContext(src.match(/function drawLocalMap\(\)\{[^]*?\n\}/)[0],c);
  const {node,key,box}=dialogue(c),seen=new Set();
  s.restore();p.story.journal.windhaven.gatePermit=true;
- for(const [id,count] of [['landing_warrior',0],['caldeonGate',1],['caldeonCity',0],['caldeonPalace',5]]){
+ for(const [id,count] of [['landing_warrior',0],['caldeonGate',1],['caldeonCity',4],['caldeonPalace',5]]){
   c.loadMap(s.ids[id]);
   const map=c.MAPS[p.map];
   c.drawLocalMap();assert.equal(c.mini.npcs.length,count);
   assert.equal(map.npcs.length,count);
+  if(id==='caldeonCity'){
+   assert.deepEqual(Array.from(map.npcs,n=>n.npcId),['blacksmith','weaponMerchant','armorMerchant','nora']);
+   for(const desk of map.shops){
+    p.x=desk.x;p.y=574;assert.equal(s.shopAt(),desk);assert.equal(s.shopAt(p.x+85),null);
+    if(desk.target==='caldeon_potion'){
+     const stock=c.LeafConsumables.snapshot().stock;
+     assert.equal(stock.length,5);assert(stock.every(id=>id.includes('potion')));
+    }
+   }
+  }
   for(const x of ({landing_warrior:[342,575],caldeonGate:[716,1090,1350],caldeonCity:[74,238,407,579,801,1060,1248,1420]}[id]||[])){
    p.x=x;p.y=574;assert(!s.talk());assert(!box.active());
   }
@@ -1536,7 +1546,7 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
    assert(!box.active());
   }
  }
- assert.equal(seen.size,3);
+ assert.equal(seen.size,7);
  for(const job of ['mage','fighter','archer'])assert.equal(c.MAPS[s.ids['landing_'+job]].npcs.length,0);
 });
 
@@ -1561,7 +1571,7 @@ test('Caldeon first walk, monologue, skip and manual spring registration survive
   delete c.addEventListener;
   const key=code=>press({code,stopImmediatePropagation:noop,preventDefault:noop});
   c.leafLoading=true;L.tick();assert(!events.active());c.leafLoading=false;
-  L.tick();assert(events.active());assert.equal(p.x,1640);assert(!L.cityQuest());
+  L.tick();assert(events.active());assert.equal(p.x,10520);assert(!L.cityQuest());
   if(!skip){
    events.cancel();await new Promise(setImmediate);assert(!L.cityQuest());L.tick();
    const lines=[];
@@ -1572,7 +1582,7 @@ test('Caldeon first walk, monologue, skip and manual spring registration survive
    assert.match(lines.join(' '),/여기가 칼데온.*레온이라면.*등록/);
   }else key('Escape');
   await new Promise(setImmediate);
-  assert(!events.active());assert.equal(p.x,1154);assert.equal(L.cityQuest().status,'active');
+  assert(!events.active());assert.equal(p.x,10034);assert.equal(L.cityQuest().status,'active');
   const reload=()=>{p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(s.ids.caldeonCity);L.tick();assert(!events.active())};
   reload();s.board();assert.equal(node('questPanel').hidden,false);
   const id='caldeon:spring',log=()=>c.LeafQuestLog.snapshot();

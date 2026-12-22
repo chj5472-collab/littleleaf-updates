@@ -694,7 +694,7 @@ window.LeafGearUI=(()=>{
   }
  };
  const windShop=target=>['windhaven_general','windhaven','windvale'].includes(target);
- const supplyOnly=target=>target==='camp'||target==='mia'||windShop(target);
+ const supplyOnly=target=>target==='caldeon_potion'||target==='camp'||target==='mia'||windShop(target);
  const windGear=target=>['windhaven_weapon','windhaven_armor','windhaven_smith'].includes(target);
  const trading=()=>p.story?.id==='veronTrade'&&p.story.status==='active'&&p.story.count<2;
  function explainHat(visit){
@@ -711,7 +711,7 @@ window.LeafGearUI=(()=>{
   if(!started||menuOpen||p.job||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
-  if(!s||!(windGear(s.target)||(s.scene==='village'&&(s.target==='duncan'||s.target==='mia'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='sunleaf'))||(s.scene==='camp'&&s.target==='camp'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
+  if(!s||!(windGear(s.target)||(s.target==='caldeon_potion'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='caldeon')||(s.scene==='village'&&(s.target==='duncan'||s.target==='mia'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='sunleaf'))||(s.scene==='camp'&&s.target==='camp'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
   if(s.target==='duncan'&&trading())return s;
   if(s.target==='mia'&&p.story?.id==='miaMana'&&p.story.status==='active'&&!p.story.count)return s;
   // A moved speaker or a collection target keeps priority over the counter.
@@ -860,7 +860,15 @@ window.LeafGearUI=(()=>{
  const talk=ACTIONS.talk;
  ACTIONS.talk=function(...args){
   // The shop prompt still opens directly. Talk uses the standard story card.
-  if(typeof Windhaven!=='undefined'&&Windhaven.greet(available(),()=>openShop()))return;
+  const counter=available();
+  if(counter?.scene==='caldeonCity'){
+   const hero=p,slot=activeCharacterSlot,{npcName,npcId,frame,line}=counter.npc;
+   StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[line],alwaysShow:true},'field',()=>{
+    if(p===hero&&activeCharacterSlot===slot&&Story.shopAt()===counter)openShop();
+   });
+   return;
+  }
+  if(typeof Windhaven!=='undefined'&&Windhaven.greet(counter,()=>openShop()))return;
   if(!openShop())return talk(...args)
  };
  let progress=null;

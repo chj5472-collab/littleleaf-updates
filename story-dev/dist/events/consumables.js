@@ -45,6 +45,7 @@ window.LeafConsumables=(()=>{
  function shop(){
   if(window.LeafRoads?.atSmith?.())return 'road';
   const target=Story.shopAt()?.target,town=townAt(MAPS[p.map]);
+  if(target==='caldeon_potion'&&MAPS[p.map]?.storyId==='caldeonCity')return 'caldeon';
   if(town==='sunleaf'&&target==='mia'||town==='windhaven'&&['windhaven_general','windhaven','windvale'].includes(target))return town;
   if(target==='camp'&&MAPS[p.map]?.storyId==='camp')return 'camp';
   return null;
@@ -52,6 +53,7 @@ window.LeafConsumables=(()=>{
  function stocked(id,at){
   if(!at)return false;
   const {town,group}=catalog[id];
+  if(at==='caldeon')return group==='potion';
   if(at==='camp')return group==='potion'||town==='windhaven'||town==='nearest';
   return !town||town==='nearest'||town===at;
  }
