@@ -1,0 +1,48 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const {dimensions,check}=require('./check-map.cjs');
+
+test('작은 원본 영역 확대, 중간 캔버스 확대, 찌그러짐, 잘못된 잘라내기 검출',()=>{
+ assert.throws(()=>check([1800,720],1800,720,[86,0,522,246]),/확대/);
+ assert.throws(()=>check([900,360],1800,720),/확대/);
+ assert.throws(()=>check([1800,720],1280,720),/비율/);
+ assert.throws(()=>check([1800,720],1280,720,[521,0,1280,720]),/이탈/);
+ check([1800,720],1280,720,[520,0,1280,720]);
+ check([3600,1440],1800,720);
+});
+
+test('칼데온 입구 배경과 수호병, 보행선, 양쪽 출입구',()=>{
+ const dist=path.join(__dirname,'dist');
+ const maps=[{portals:[]}],ids={windhaven:0},links=[];
+ const world={Image:class{},p:{x:500,story:{journal:{windhaven:{gatePermit:true}}}},
+  Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)},
+  StoryDialogue:{active:()=>true}};
+ const harbor=vm.runInNewContext(fs.readFileSync(path.join(dist,'maps/harbor.js'),'utf8')+'\nLeafHarbor',world);
+ harbor.install(maps,ids);
+ const map=maps[ids.caldeonGate],field=map.leafField;
+ const [art,people]=field.images();
+ assert.equal(art.src,'assets/story/roads30/caldeon-gate.webp');
+ const size=dimensions(path.join(dist,art.src));
+ [art.naturalWidth,art.naturalHeight]=size;
+ people.naturalWidth=1;
+ const guard=map.npcs.find(n=>n.npcId==='caldeonGuard');
+ assert.deepEqual([map.width,map.height,map.groundY,guard.x,guard.y],[1800,720,574,438,574]);
+ for(const [to,x] of [['caldeonCity',212],['landing_warrior',1670]]){
+  const edge=map.fieldLinks.find(l=>l.to===to);
+  assert.deepEqual([edge.x,edge.y],[x,map.groundY]);
+  assert(maps[ids[to]].fieldLinks.some(l=>l.to===map.storyId));
+ }
+ for(const view of [0,260,520]){
+  const calls=[],stack=[];let tx=0,ty=0;
+  const g={save(){stack.push([tx,ty])},restore(){[tx,ty]=stack.pop()},
+   translate(x,y){tx+=x;ty+=y},scale(x,y){assert.equal(Math.abs(x),1);assert.equal(y,1)},
+   drawImage(image,...args){calls.push({image,args,tx,ty})}};
+  assert(field.draw(g,view,1280,0));
+  const bg=calls.find(c=>c.image===art),npc=calls.find(c=>c.image===people);
+  assert.deepEqual([bg.tx,bg.ty,...bg.args],[0-view,0,0,0]);
+  check(size,map.width,map.height);
+  assert.deepEqual(size,[map.width,map.height]);
+  assert.deepEqual([npc.tx,npc.ty+npc.args.at(-3)+npc.args.at(-1)],[guard.x-view,map.groundY]);
+ }
+});
