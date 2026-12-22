@@ -1368,7 +1368,8 @@ test('Caldeon checks the traveler once, opens the city after dialogue and keeps 
  c.activeCharacterSlot=1;end();c.activeCharacterSlot=0;assert(!p.story.journal.windhaven.gatePermit);
  const ui=dialogue(c);
  p.x=212;assert(c.travelPortal());assert(ui.box.active());
- assert.equal(ui.node('.ld-portrait').dataset.face,'caldeon-0');
+ assert.equal(ui.node('.ld-portrait').dataset.face,'gate-guard');
+ assert.match(ui.node('.ld-portrait').style.backgroundImage,/gate-guard[.]webp/);
  ui.key('Escape');assert(!L.open(edge));assert(!ui.box.active());
  p.x=212;assert(c.travelPortal());assert.equal(draw(400),212);
  for(let i=0;i<32&&ui.box.active();i++)ui.key();
@@ -1522,14 +1523,20 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
    p.x=n.x;p.y=n.y;assert(s.talk(),n.npcName);
    assert.equal(node('#ld-name').textContent,n.npcName);
    const face=node('.ld-portrait');
-   assert.equal(face.dataset.face,'caldeon-'+n.frame);
-   assert.match(face.style.backgroundImage,/caldeon\/portraits/);
-   seen.add(face.style.backgroundPosition);
+   if(n.npcId==='caldeonGuard'){
+    assert.equal(face.dataset.face,'gate-guard');
+    assert.match(face.style.backgroundImage,/gate-guard[.]webp/);
+    assert.equal(face.style.backgroundSize,'100% 100%');
+   }else{
+    assert.equal(face.dataset.face,'caldeon-'+n.frame);
+    assert.match(face.style.backgroundImage,/caldeon\/portraits/);
+   }
+   seen.add(face.style.backgroundImage+face.style.backgroundPosition);
    for(let i=0;i<6&&box.active();i++)key();
    assert(!box.active());
   }
  }
- assert.equal(seen.size,2);
+ assert.equal(seen.size,3);
  for(const job of ['mage','fighter','archer'])assert.equal(c.MAPS[s.ids['landing_'+job]].npcs.length,0);
 });
 
