@@ -1426,3 +1426,40 @@ test('the camp scroll objective also works during a hunting collection revisit',
   assert.equal(L.current().status,'ready');
  }
 });
+
+test('Windhaven arrival while loading restores Leon after nearest scroll, including reload',()=>{
+ for(const mode of ['loading','reload','legacy','portal']){
+  const {s,c,L,finish}=trainingWorld(false),p=c.p,api=c.LeafConsumables;
+  assert(L.debugStart(L.debugStages()[7].id));
+  c.loadMap(s.ids.camp);
+  const supplies=p.story.consumables;
+  supplies.counts.return_nearest=2;
+  supplies.until.scroll=1;
+  p.x=922;assert(L.talk('camp'));finish();
+  assert(L.debugNear());assert(L.talk('leon'));finish();assert(L.awaitingScroll());
+  const load=c.loadMap;
+  if(mode==='portal'){
+   load(s.ids.windhaven);
+  }else if(mode==='legacy'){
+   delete p.story.journal.windhaven.active.scrollUsed;
+   supplies.until.scroll=Date.now()-60000;
+   supplies.counts.return_nearest--;
+   load(s.ids.windhaven);
+  }else{
+   c.loadMap=i=>{c.leafLoading=true;load(i)};
+   assert(api.use('return_nearest',0).ok);
+   assert.equal(p.map,s.ids.windhaven);
+  }
+  if(mode!=='loading'){
+   Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();load(p.map);
+  }
+  c.leafLoading=false;L.tick();L.tick();
+  if(mode==='portal'){assert(L.awaitingScroll());assert.equal(s.marker(),null);continue}
+  assert.equal(s.marker(),3050,mode);
+  assert.equal(L.current().status,'ready');
+  assert.equal(api.snapshot().counts.return_nearest,1);
+  assert.equal(api.snapshot().counts.return_windhaven,1);
+  p.x=s.marker();s.talk();finish();
+  assert.equal(L.current().id,c.LeafWindhaven.smithId);
+ }
+});

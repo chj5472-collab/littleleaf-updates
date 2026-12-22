@@ -90,6 +90,13 @@ window.LeafChapter=(()=>{
   }
   a.chapter=1;
   api.skipRetired(j.windhaven);
+  // Older builds saved the landing and shared cooldown but could miss the quest event.
+  const journal=j.windhaven;
+  if(journal.index===7&&journal.active){
+   if(awaitingScroll()&&journal.active.scrollUsed==null)
+    journal.active.scrollUsed=a.place==='windhaven'&&a.consumables?.until?.scroll>0;
+   if(current()?.status==='ready')journal.atCamp=false;
+  }
   const lesson=rows[j.windhaven.index]?.id;
   if(workshop(lesson)&&!a.forgeBladeUid)StoryLedger.lessonBlade(p,activeCharacterSlot,false,lesson===api.optionId);
   if(j.windhaven.index===2)a.place='wind';
@@ -661,6 +668,9 @@ window.LeafChapter=(()=>{
  }
  function tick(){
   if(!started||!p.story||window.leafLoading||Story.paused||menuOpen||p.hp<=0||StoryTrial.active())return;
+  // Retry the journal event only, never the item debit or map transition.
+  if(state()?.active?.scrollUsed&&place()==='windhaven'&&awaitingScroll())
+   return record('scroll','return_windhaven');
   if(on()&&current()?.id===api.levelId&&current().status==='active'&&p.level>=10)return record('level','ten');
   if(on()&&number()===4&&place()==='windhaven'){
    if(registered()&&current()?.status==='active')return record('spring','spring_windhaven');

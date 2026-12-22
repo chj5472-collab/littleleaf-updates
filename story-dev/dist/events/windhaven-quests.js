@@ -160,7 +160,10 @@ window.LeafWindhaven=(()=>{
    if(e.kind==='talk'&&e.key==='leon'&&map===camp){
     const x=window.LeafChapter.marker();
     if(x==null||Math.abs(p.x-x)>134||Math.abs(p.y-GROUND)>20)return false;
-    if(id==='windhaven:training-08'&&!window.LeafConsumables.giveWindhavenScroll())return false;
+    if(id==='windhaven:training-08'){
+     if(!window.LeafConsumables.giveWindhavenScroll())return false;
+     a.scrollUsed=false;
+    }
    }
    if(e.kind==='option'){
     const row=p.gear?.inventory.find(r=>r.uid===p.story.forgeBladeUid);
@@ -173,6 +176,7 @@ window.LeafWindhaven=(()=>{
     if(!row||row.uid!==e.uid||row.itemId!==e.key||row.pending||row.enhance!==1||
        Story.shopAt()?.target!=='windhaven_smith')return false;
    }
+   if(e.kind==='scroll')delete a.scrollUsed;
    if(e.kind==='scroll'||id===bossId)s.atCamp=false;
    a.counts[i]++;
   }else if(action==='report'){

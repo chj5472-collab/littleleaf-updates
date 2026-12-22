@@ -192,18 +192,21 @@ window.LeafConsumables=(()=>{
   id=item.id;
   if(item.town){
    if(menuOpen==='inventory')closeMenu();
+   // loadMap saves on entry, even when the journal is still locked for loading.
+   const lesson=(id==='return_nearest'||id==='return_windhaven')&&townAt(MAPS[to])==='windhaven'&&
+    window.LeafChapter?.awaitingScroll?.()&&p.story.journal?.windhaven?.active;
+   if(lesson)lesson.scrollUsed=true;
    const until=d.until.scroll;
    set(d,id,n-1);d.until.scroll=now+item.cooldownMs;
    try{loadMap(to)}catch(error){console.error(error)}
    if(p.map!==to){
+    if(lesson)lesson.scrollUsed=false;
     set(d,id,n);d.until.scroll=until;save();
     return fail('move','귀환하지 못했어요.');
    }
    if(r.fromHunt)delete p.story.huntTrip;
    const landed=window.LeafSprings?.land('return');
-   // The quest tracks the destination. Only the scroll actually used is consumed.
-   if((id==='return_nearest'||id==='return_windhaven')&&townAt(MAPS[p.map])==='windhaven'&&
-      window.LeafChapter?.awaitingScroll?.())LeafChapter.record('scroll','return_windhaven');
+   if(lesson)LeafChapter.record('scroll','return_windhaven');
    if(landed&&window.LeafChapterUI?.springNotice){
     window.LeafChapterUI.springNotice('return');
     return done('');
