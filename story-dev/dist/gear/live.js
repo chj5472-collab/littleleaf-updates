@@ -330,7 +330,7 @@ window.LeafGearUI=(()=>{
  // Include ordinary higher-level pieces in trade and storage only. Keep the
  // 21 adventurer glyph indices and combat comparisons unchanged.
  function tradeView(){
-  const first=window.LeafFirstJob,extra=first?.stock||[];
+  const first=window.LeafFirstJob,extra=first?.tradeStock||first?.stock||[];
   const list=ids.concat(extra.map(x=>x.id)),catalog=items.concat(extra);
   const design=i=>extra[i-ids.length];
   function icon(i){
@@ -342,7 +342,7 @@ window.LeafGearUI=(()=>{
    const item=design(i),plan=first.plan(item),offer=first.offer(item.id);
    return {title:item.name,tag:'일반 · Lv.'+plan.level,icon:()=>icon(i),
     detail:plan.statText,meta:'판매가 '+offer.sell+' 코인',
-    facts:[['착용 조건','현재 착용 불가'],['획득처','칼데온 '+(item.kit?'무기':'방어구')+' 상점']]};
+    facts:[['착용 조건','현재 착용 불가'],['획득처',offer.shop?plan.acquisition:'기존 보유 장비 · 판매 종료']]};
   }
   function inventory(player){
    const result=read(player);

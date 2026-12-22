@@ -19,21 +19,21 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   return null;
  }
  // These entries are display-only. Keep them outside the adventurer bonus IDs.
- function laterGroups(job){
+ function laterGroups(job,known){
   const armor=window.LeafSharedArmor,first=window.LeafFirstJob;
   if(!armor||!first)return [];
   const groups=new Map();
-  const pool=[...armor.items];
-  if(job==='warrior')pool.push(...(first.stock||[]).filter(it=>it.caldeonBasic));
+  const warrior=job==='warrior';
+  const pool=warrior?[...first.stock,...armor.items.filter(it=>it.set),...first.legacy.filter(it=>known.includes(it.id))]:[...armor.items];
   if(Object.hasOwn(jobs,job))pool.push(...armor.exclusive,...window.LeafFirstWeapons.list(job));
   for(const item of pool){
    if(item.job&&item.job!==job)continue;
    const plan=first.plan(item);
    if(!item.set&&plan.rarity!=='common')continue;
-   const key=item.set||'ordinary';
+   const key=item.warriorBasic?item.group:item.set||'ordinary';
    if(!groups.has(key))groups.set(key,{
-    title:item.set?setTitle(item.group):'일반 장비',
-    level:item.set?plan.level:0,job:item.job,rows:[]
+    title:item.warriorBasic?item.group+' 기본 장비':item.set?setTitle(item.group):warrior?'기존 일반 장비':'일반 장비',
+    basic:item.warriorBasic,level:item.set||item.warriorBasic?plan.level:0,job:item.job,rows:[]
    });
    groups.get(key).rows.push({item,plan});
   }
@@ -46,7 +46,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
  }
  // Only the common, non-set armor uses the shared sheet before advancement.
  function silhouette(item){
-  if(item.caldeonBasic){
+  if(item.caldeonBasic||item.warriorBasic){
    const icon=window.LeafFirstJob.icon(item);icon.style.filter='brightness(0.25)';return icon;
   }
   const art=el('canvas','ljb-armor-art lc-silhouette'),armor=window.LeafSharedArmor;
@@ -107,7 +107,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   // Choosing a destination sizes the hidden class sets. Only landing reveals outlines.
   const arrived=arrivalJob(player.story);
   const route=arrived||player.story?.journal?.windhaven?.destinationJob;
-  const groups=laterGroups(advanced?player.job:route);
+  const groups=laterGroups(advanced?player.job:route,player.gear?.collection||[]);
   const entries=groups.flatMap(group=>group.rows.map(row=>({...row,group})));
   const collection=new Set((player.gear?.collection||[]).filter(id=>advanced||window.LeafFirstJob?.offer?.(id)));
   const total=ids.length+entries.length;
@@ -120,7 +120,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
    if(!advanced&&!collection.has(item.id)){
     return {title:'?',icon:outlined(item)?()=>silhouette(item):unknownIcon,
      tag:hiddenTag(item),detail:'1차 전직 후 정보가 공개돼요.',
-     facts:[['능력치','?'],['세트 효과','?']]};
+     facts:item.warriorBasic?[['능력치','?']]:[['능력치','?'],['세트 효과','?']]};
    }
    return {title:item.name,icon:()=>first.icon(item),
     tag:'Lv.'+plan.level+' · '+plan.rarityName+' · '+(item.label||parts[item.slot]),
@@ -233,9 +233,9 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
     const count=group.rows.filter((_,j)=>registered(start+j)).length;
     const label=el('div','ll-book-group lc-adventurer-set');
     const title=advanced?(group.level?'Lv.'+group.level+' ':'')+group.title:
-     group.level?'? 세트':'일반 장비';
+     group.basic?(arrived?'Lv.'+group.level+' ':'')+'기본 장비':group.level?'? 세트':'일반 장비';
     label.append(el('strong','',title+' ('+count+'/'+group.rows.length+')'));
-    if(!advanced&&group.level)label.append(el('span','','세트 효과 ?'));
+    if(!advanced&&group.level&&!group.basic)label.append(el('span','','세트 효과 ?'));
     else if(advanced&&group.job)label.append(el('span','',jobs[group.job]));
     grid.append(label);
     group.rows.forEach(({item,plan},j)=>{

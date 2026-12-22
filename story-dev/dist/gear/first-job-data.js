@@ -53,16 +53,20 @@
   if(level>=15)return '필드 몬스터 드롭안';
   return '스토리 퀘스트 보상안';
  }
+ const basicStats={
+  weapon:[8,10,12,15,18],hat:[1,1,2,2,3],shirt:[3,4,5,6,8],pants:[20,30,40,50,65],
+  gloves:[1,1,2,2,3],boots:[1,2,2,3,3],cape:[5,7,9,11,13]
+ };
  function get(item){
   if(!item||!slots[item.slot])return null;
-  const [rarityId,level]=item.caldeonBasic?['common',11]:item.chapter?[item.level===14?'rare':item.level===29?'relic':'heroic',item.level]:item.job?(plans[item.set]||['heroic',20]):sharedPlan(item);
-  const quality=rarity[rarityId],stat=slots[item.slot],value=stat[2][quality.rank-1];
+  const [rarityId,level]=item.warriorBasic?['common',item.level]:item.caldeonBasic?['common',11]:item.chapter?[item.level===14?'rare':item.level===29?'relic':'heroic',item.level]:item.job?(plans[item.set]||['heroic',20]):sharedPlan(item);
+  const quality=rarity[rarityId],stat=slots[item.slot],value=item.warriorBasic?basicStats[item.slot][item.tier]:stat[2][quality.rank-1];
   const unit=stat[1]==='critChancePct'?'%p':['attackPct','walkPct','critDamagePct'].includes(stat[1])?'%':'';
   return Object.freeze({
    id:item.id,level,rarity:quality.id,rarityName:quality.name,rank:quality.rank,
    stat:Object.freeze({key:stat[1],label:stat[0],value,unit}),
    statText:stat[0]+' +'+value+unit,
-   acquisition:acquisition(level,quality.rank,item),
+   acquisition:item.warriorBasic?'칼데온 '+(item.kit?'무기':'방어구')+' 상점':acquisition(level,quality.rank,item),
    enhancement:'최대 +3 · 단계마다 '+stat[0]+' +'+(stat[1]==='maxHp'?5:1)+unit,
    randomOption:'공격력 30% · 보행 속도 50% · 치명타 20%',
    setEffects:Object.freeze((effects[item.set]||[]).map(([count,text])=>Object.freeze({count,text}))),
