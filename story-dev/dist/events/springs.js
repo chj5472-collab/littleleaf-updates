@@ -40,6 +40,7 @@ window.LeafSprings=(()=>{
   const m=current(),s=m?.spring;
   if(!valid(s)||!p.story||!near(s)||!(p.hp>0)||dry(m)||window.leafLoading||
      Story.paused||menuOpen||typeof StoryTrial!=='undefined'&&StoryTrial.active())return false;
+  if(s.id==='spring_caldeon'&&!p.story.journal?.windhaven?.cityIntro)return false;
   if(lesson()){msg('미아의 수업 중에는 물약을 직접 사용하세요.');return true}
   const first=!unlocked(s);
   if(!first&&p.hp>=maxHP()&&p.mp>=maxMP()){msg('이미 체력과 마나가 가득해요.');return true}
@@ -79,6 +80,14 @@ window.LeafSprings=(()=>{
    if(p.map!==to||!land('revive'))return false;
    return finishRevive();
   }
+  // The common chapter has already ended when the warrior arrives in the capital.
+  if(m?.caldeon&&!p.job&&a?.springs?.last==='spring_caldeon'&&!m.reviveBlocked&&!a.raidEnd&&
+     !(typeof StoryTrial!=='undefined'&&StoryTrial.active())){
+   const city=Story.ids.caldeonCity,town=MAPS[city];
+   if(!town?.spring||town.closed||town.reviveBlocked||dry(town)||!unlocked(town.spring))return false;
+   if(p.map!==city)loadMap(city);
+   return p.map===city&&land('revive')&&finishRevive();
+  }
   if(!a?.springs?.last||!m?.storyId||p.job||a.status==='done'||m.reviveBlocked||a.raidEnd||a.huntTrip||
     ['trial','fire','ruins'].includes(m.storyId)||typeof StoryTrial!=='undefined'&&StoryTrial.active())return false;
   const to=MAPS.findIndex(v=>v?.storyId&&!v.closed&&!v.reviveBlocked&&valid(v.spring)&&
@@ -95,7 +104,7 @@ window.LeafSprings=(()=>{
  function draw(g){
   const s=current().spring;
   if(!valid(s)||!p.story||dry(current())||!near(s)||Story.paused)return;
-  text(g,'생명의 샘 · '+(unlocked(s)?'회복':'활성화')+'  '+Story.control('talk'),s.x,s.y-(s.id==='spring_sunleaf'?318:185),16,'#b9fff7');
+  text(g,'생명의 샘 · '+(unlocked(s)?'회복':'활성화')+'  '+Story.control('talk'),s.x,s.y-(s.id==='spring_sunleaf'?318:s.id==='spring_caldeon'?234:185),16,'#b9fff7');
  }
  return Object.freeze({arrive,tick,interact,land,revive,dry,snapshot,draw});
 })();

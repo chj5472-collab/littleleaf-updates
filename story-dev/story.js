@@ -1146,6 +1146,7 @@ const Story=(()=>{
  }
  function talk(){
   if(!started||menuOpen||Story.paused)return;
+  if(locations()==='caldeonCity'&&window.LeafSprings?.interact())return true;
   if(MAPS[p.map]?.caldeon||MAPS[p.map]?.landingJob==='warrior')return LeafHarbor.residentTalk();
   if(MAPS[p.map]?.landingJob)return false;
   if(StoryPrologue.outside())return;
@@ -1303,7 +1304,16 @@ const Story=(()=>{
   return true;
  }
  function board(){
-  if(forestEnd()){ $('questPanel').hidden=true;return }
+  if(forestEnd()){
+   const b=$('questPanel'),q=window.LeafChapter?.cityQuest?.();
+   b.hidden=q?.status!=='active';
+   if(!b.hidden){
+    if(b.dataset.ready!=='story')b.open=true;
+    b.dataset.ready='story';$('questTitle').textContent=q.title;$('count').textContent='0 / 1';
+    $('questText').textContent=q.objectives[0].label;$('questProgress').max=1;$('questProgress').value=0;
+   }
+   return;
+  }
   if(chapter()){const b=$('questPanel'),q=LeafChapter.current();
    b.hidden=false;b.dataset.ready='story';$('questTitle').textContent=q.title;$('count').textContent=LeafChapter.number()+' / '+LeafChapter.total;
    $('questText').textContent=instruction();$('questProgress').max=LeafChapter.total;$('questProgress').value=LeafChapter.number()-1;return}

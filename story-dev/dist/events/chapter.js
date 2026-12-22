@@ -202,7 +202,8 @@ window.LeafChapter=(()=>{
   const first=from==='wind'&&to==='windhaven'&&!p.story.consumables?.visited?.windhaven;
   const dest=Windhaven.arrival(from,to,first);
   loadMap(index(to),dest.dir===-1);
-  p.x=dest.x;p.y=dest.y;p.dir=dest.dir||1;
+  p.x=to==='caldeonCity'&&from==='caldeonGate'&&!state().cityIntro?cityStart:dest.x;
+  p.y=dest.y;p.dir=dest.dir||1;
   cam=cameraForPlayer();save();return true;
  }
  // Keep the forest population alive through the last kill, report and later visits.
@@ -287,7 +288,7 @@ window.LeafChapter=(()=>{
   if(key==='move'&&!portal)return;
   if(!label)return;
   if(portal&&p.y<GROUND-20)return ['dropThrough','아래로 내려가 포탈 찾기',x,GROUND-35];
-  if(key==='talk'&&Number.isFinite(x)&&Math.abs(x-p.x)>100)return [x<p.x?'left':'right',label,x,y-160];
+  if(key==='talk'&&Number.isFinite(x)&&Math.abs(x-p.x)>(MAPS[p.map]?.storyId==='caldeonCity'?MAPS[p.map].spring.rangeX:100))return [x<p.x?'left':'right',label,x,y-160];
   return [portal&&Math.abs(x-p.x)>62?(x<p.x?'left':'right'):key,label,x,y-(portal?252:160),'',portal];
  }
  // F8 starts paid quests again without changing their payout receipts.
@@ -670,8 +671,51 @@ window.LeafChapter=(()=>{
   });
   return true;
  }
+ // The spring record is the single source of truth for completion, including after a reload.
+ const cityStart=1640;
+ const cityRegistered=()=>p.story?.springs?.active?.spring_caldeon===true;
+ function cityQuest(){
+  if(!state()?.cityIntro)return null;
+  const map=Story.ids.caldeonCity,done=cityRegistered();
+  return {id:'caldeon:spring',type:'main',level:10,title:'레온이라면',npc:'모험가',npcId:'player',
+   map,requestMap:map,region:'칼데온 시가지',status:done?'completed':'active',claimed:done,reward:null,
+   description:'낯선 도시에서도 돌아올 곳부터 정해 두자. 시가지 중앙의 사자 분수 앞에서 생명의 샘을 등록하자.',
+   objectives:[{kind:'spring',label:'칼데온 생명의 샘 등록',count:Number(done),total:1}]};
+ }
+ let cityScene=null;
+ function enterCity(){
+  const journal=state();
+  if(!journal?.gatePermit||journal.cityIntro||cityScene||p.job||StoryEvents.active()||StoryDialogue.active()||
+    typeof action!=='undefined'&&action||p.y!==GROUND||Math.abs(p.vy)>.01)return;
+  const hero=p,slot=activeCharacterSlot,map=p.map;
+  const say=line=>({type:'say',who:'player',line});
+  // A save made during loading also starts at the east gate. Stop clear of both residents.
+  Object.assign(p,{x:cityStart,dir:-1,vx:0,vy:0});
+  cam=cameraForPlayer();
+  const scene=cityScene={};
+  StoryEvents.play([
+   {type:'wait',ms:300},{type:'walk',x:1334,ms:2650,follow:true},
+   say('여기가 칼데온……'),
+   say('와…… 저 지붕들 너머로 보이는 게 다 왕궁이야?'),
+   {type:'walk',x:1154,ms:1660,follow:true},
+   say('……손에 땀이 다 났네. 아까 그 수호병 앞에선 큰소리까지 쳐 놓고.'),
+   say('그런데 이상하다. 저기서 내가 검을 배우게 된다고 생각하니까……'),
+   say('자꾸 웃음이 나.'),
+   {type:'focus',x:965,y:415,zoom:1.08,ms:860},
+   say('아, 저기 생명의 샘이 있네.'),
+   say('“처음 온 곳에선 돌아올 자리부터 마련해 두렴.”'),
+   say('……레온이라면 분명 그렇게 말했을 거야. 좋아, 일단 생명의 샘에 등록부터 하자.'),
+   {type:'focus',x:1154,y:360,zoom:1,ms:550}
+  ]).then(result=>{
+   if(scene!==cityScene||!['complete','skip'].includes(result)||hero!==p||slot!==activeCharacterSlot||
+      p.map!==map||state()!==journal||!started)return;
+   journal.cityIntro=true;
+   save();hud();
+  }).finally(()=>{if(cityScene===scene)cityScene=null});
+ }
  function tick(){
   if(!started||!p.story||window.leafLoading||Story.paused||menuOpen||p.hp<=0||StoryTrial.active())return;
+  if(place()==='caldeonCity'&&completed()&&!on())return enterCity();
   // Retry the journal event only, never the item debit or map transition.
   if(state()?.active?.scrollUsed&&place()==='windhaven'&&awaitingScroll())
    return record('scroll','return_windhaven');
@@ -691,14 +735,17 @@ window.LeafChapter=(()=>{
  }
  function log(){
   const q=current();
-  return rows.slice(0,(state()?.index||0)+Number(!!q)).map((r,i)=>{
+  const list=rows.slice(0,(state()?.index||0)+Number(!!q)).map((r,i)=>{
    if(!r)return null;
    const done=r.id!==q?.id,w=done?r:q,map=index(done?r.reportMapId:targetMap());
    return {...w,npc:who(r.npcId),description:lines[i],status:done?'completed':q.status,
     objectives:done?rows[i].objectives.map(o=>({...o,count:o.total})):q.objectives,claimed:done,
     reward:done?(state()?.huntReports?.[r.id]||p.story.history[r.id]||reward(i)):reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
+  const city=cityQuest();
+  if(city)list.push(city);
+  return list;
  }
- return {huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
+ return {cityQuest,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

@@ -506,6 +506,8 @@ const LeafHarbor=(()=>{
   return true;
  }
  function capitalFocus(place){
+  if(place===city&&journal()?.cityIntro&&!p.story.springs?.active?.[fountain.id])
+   return [fountain.x,fountain.y,'talk','사자 분수 앞에서 생명의 샘 등록'];
   if(place===dock)return [126,574,'dropThrough','칼데온 성벽 입구로 이동',true];
   if(place===gate)return [door,574,'dropThrough','칼데온 시가지로 입장',true];
   return [];
@@ -523,7 +525,9 @@ const LeafHarbor=(()=>{
   if(t===1)inspection=null;
   return x;
  }
+ const fountain={id:'spring_caldeon',regionId:city,x:920,y:574,rangeX:80,rangeY:20,baseY:555,art:'sprout',soundRangeX:740};
  function installCapital(maps,ids){
+  (Windhaven.data.springs??={})[fountain.id]=fountain;
   const academy='caldeonAcademy',office='caldeonCommander',barracks='caldeonBarracks',yard='caldeonYard';
   const districts=[
    [gate,'칼데온 성벽 입구','roads30/caldeon-gate',1800],
@@ -556,11 +560,11 @@ const LeafHarbor=(()=>{
    const leafField={images,draw,enter(){inspection=null;guard.x=post;return images()},shadow(g,a){WindForest.shadow(g,a,574,[])},
     slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
    ids[storyId]=maps.push({storyId,name,caldeon:true,leafField,width,height:720,groundY:574,
-    npcs,music:'windhaven',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
+    ...(storyId===city?{spring:fountain}:{}),npcs,music:'windhaven',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
   }
   for(const [from,to,x,arrival,dir] of [[dock,gate,126,1510,-1],[gate,dock,1670,278,1],
     [gate,city,door,1510,-1],[city,gate,1720,322,1],
-    [city,palace,930,1530,-1],[palace,city,1670,1015,1],
+    [city,palace,700,1530,-1],[palace,city,1670,1015,1],
     [palace,academy,130,265,1],[academy,palace,117,275,1],
     [academy,office,509,1630,-1],[office,academy,1798,653,1],
     [academy,barracks,1494,264,1],[barracks,academy,119,1350,-1],
