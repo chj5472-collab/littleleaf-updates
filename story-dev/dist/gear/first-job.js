@@ -27,10 +27,27 @@ window.LeafFirstJob=(()=>{
   level:14+5*(index%4),index,trim:'#'+trim,base:'#'+base,pattern,
   rgb:Object.freeze(base.match(/../g).map(v=>parseInt(v,16)))
  })));
- const definitions=new Map([...items,...trophies].map(item=>[item.id,item]));
+ // Ordinary training weapons share silhouettes with their corresponding weapon kit.
+ const basics=['산마루 대검','제비날 쌍검','참나무 수호검과 방패'].map((name,i)=>{
+  const source=window.LeafFirstWeapons.list('warrior')[i];
+  return Object.freeze({...source,id:['j1_greatsword','j1_dual_blades','j1_sword_shield'][i],
+   name,set:null,group:'일반',caldeonBasic:true});
+ });
+ const stock=Object.freeze([...basics,...armor.items.filter(it=>!it.set&&planForShop(it))]);
+ function planForShop(it){
+  const d=plans.get(it);
+  return d.rarity==='common'&&d.level>10;
+ }
+ const offers=new Map(stock.map(item=>{
+  const level=plans.get(item).level;
+  const buy=item.kit?260:({hat:120,shirt:160,pants:140,boots:120,gloves:120,cape:140}[item.slot]+20*(level-11));
+  return [item.id,Object.freeze({item,buy,sell:Math.round(buy*.15),shop:item.kit?'windhaven_weapon':'windhaven_armor'})];
+ }));
+ const offer=id=>offers.get(id);
+ const definitions=new Map([...items,...basics,...trophies].map(item=>[item.id,item]));
  const get=id=>definitions.get(id),plan=item=>plans.get(item);
  const jobs=window.LeafFirstJobDrops.jobs;
- // Keep legacy IDs readable for save round trips. No active gear until reintroduced.
+ // Ordinary gear can be collected and sold. Combat and legacy sets stay disabled.
  const enabled=false;
  const eligible=a=>enabled&&!!a&&!a.secondJob&&jobs.includes(a.job);
  const parts=Object.keys(plans.slots);
@@ -356,7 +373,11 @@ window.LeafFirstJob=(()=>{
  function draw(g,item,x,y,w){
   if(item.chapter)return stampTrophy(g,item,x,y,w,w);
   if(item.kit){
-   if(atlas?.naturalWidth)g.drawImage(atlas,...item.rect,x,y,w,w);
+   if(atlas?.naturalWidth){
+    g.save();
+    if(item.caldeonBasic)g.filter='grayscale(0.85) sepia(0.22)';
+    g.drawImage(atlas,...item.rect,x,y,w,w);g.restore();
+   }
   }else{if(item.job)prepare(item.job);armor.stamp(g,item,x,y,w,w)}
  }
  function icon(item){
@@ -459,5 +480,5 @@ window.LeafFirstJob=(()=>{
    facts:[...(item.chapter?[[item.skill,item.description,'active']]:[]),...(!usable(a,item)?[['착용 조건','Lv. '+d.level+' 필요 · 현재 Lv. '+a.level,'loss']]:[]),['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text+(option.critical?' · 옵션 확률 합계 최대 40%p, 추가 피해는 최고값만 적용':'')],...comparison(a,row,remove)],
    source:source(a,item),meta:remove?'해제 예상 · 1차 장비 보너스 기준':!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중 · 1차 장비 보너스 비교 (무기 계열 고유 수치 제외)'};
  }
- return Object.freeze({enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({stock,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

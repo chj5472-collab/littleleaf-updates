@@ -18,7 +18,8 @@
     ]);
     // Keep the two-shop list stable for existing balance tools and price tables.
     const itemIds = Object.freeze([...ids,...campIds]);
-    function stockedBy(shop,id){
+    function stockedBy(shop,id,scene){
+      if(scene==='caldeonCity')return !!shop&&offer(id)?.shop===shop;
       if(shop==='duncan'||shop==='veron')return ids.includes(id);
       const i=itemIds.indexOf(id);
       return i>=0&&shop===(slots[i%slots.length]==='blade'?'windhaven_weapon':'windhaven_armor');
@@ -170,6 +171,7 @@
     const valid = x => Number.isFinite(x) && x >= 0 ? x : 0;
     const milestone = count => Math.min(4, Math.floor(valid(count)/7));
     const first = id => !pinned && typeof window!=='undefined' && window.LeafFirstJob?.get(id);
+    const offer=id=>!pinned&&typeof window!=='undefined'&&window.LeafFirstJob?.offer?.(id);
     const slotOf = id => slots[allIds.indexOf(id)%slots.length] || (first(id)?.slot);
     const rows = value => Array.isArray(value) ? value : [];
     // Copy v1 data. Unknown versions must never be silently replaced with empty gear.
@@ -246,7 +248,7 @@
       if(Array.isArray(p.buyback))for(const sale of p.buyback)
         if(sale?.row?.uid)allocated.add(sale.row.uid);
       let serial = 0, lessonUid = null;
-      const archived = id => first(id) && !window.LeafFirstJob.enabled;
+      const archived = id => first(id) && !offer(id) && !window.LeafFirstJob.enabled;
       const owns = uid => inventory.find(i=>i.uid===uid && !i.pending && !archived(i.itemId));
       const bag = () => inventory.filter(i=>!i.pending&&!archived(i.itemId));
       const pending = () => pinned ? gear.pendingDrops.slice() : inventory.filter(i=>i.pending&&!archived(i.itemId));
@@ -402,7 +404,7 @@
       }
       // Prices are supplied by the independent shop's test inventory.
       function buy(itemId,price) {
-        if (current?.kind!=='shop' || !stockedBy(current.shop,itemId) || !Number.isSafeInteger(price) || price<1 || p.coins<price) return null;
+        if (current?.kind!=='shop' || !stockedBy(current.shop,itemId,current.scene) || !Number.isSafeInteger(price) || price<1 || p.coins<price) return null;
         const item = receive(itemId);
         if (item) p.coins-=price;
         return item;
@@ -430,7 +432,7 @@
       return Object.freeze({slot,p,capacity,receive,equip,unequip,select,equippedMask,visualMask,grantOnce,buy,sell,discardBatch,
         ...(pinned?{getWeaponAtk}:{}),getBonuses,bag,pending,protectLesson,onDefeat,collectPending,onWindowClosed,closeWindow,
         openEquipment:()=>open({kind:'equipment'}),
-        openShop:({shop}={})=>['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop) && open({kind:'shop',shop}),
+        openShop:({shop,scene}={})=>['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop) && open({kind:'shop',shop,scene}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
     }
     function lessonKnifeUid(story) {
@@ -472,7 +474,7 @@ function createStoryEquipmentLink(equipment) {
     if (scene==='training' && target==='leon' && quest==='gear')
       return equipment?.openCompare?.({quest}) === true;
     if ((['windhaven','caldeonCity'].includes(scene)&&['windhaven_weapon','windhaven_armor','windhaven_smith'].includes(target)) || (scene==='village' && ['duncan','veron'].includes(target)) || (scene==='camp' && target==='camp'))
-      return equipment?.openShop?.({shop:target}) === true;
+      return equipment?.openShop?.({shop:target,scene}) === true;
     return false;
   }
   function bonus(slot, job) {

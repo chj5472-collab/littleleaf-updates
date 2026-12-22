@@ -12,9 +12,9 @@ window.LeafSupplyUI=(()=>{
  function button(title,act){
   const b=node('button','ll-button',title);b.type='button';b.onclick=act;return b
  }
- const url=id=>'gear/supplies/'+legacyKey(id)+'.webp';
+ const url=id=>'gear/supplies/'+(id==='return_caldeon'?'return_sunleaf':legacyKey(id))+'.webp';
  function icon(item){
-  const img=node('img','lsu-icon');img.alt='';img.src=url(item.id);return img;
+  const img=node('img','lsu-icon');img.alt='';img.src=url(item.id);if(item.id==='return_caldeon')img.style.filter='hue-rotate(165deg)';return img;
  }
  const amount=n=>n.toLocaleString('ko-KR');
  const effect=i=>i.town?'목적지 · '+i.name.replace(/ 귀환 주문서$/,''):

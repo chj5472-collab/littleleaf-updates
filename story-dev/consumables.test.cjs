@@ -12,7 +12,7 @@ function game(){
 }
 const mixed='mixed_potion',small='small_hp_potion',scroll='return_nearest';
 test('inventory uses the original counter, actual healing, no double credit, shared cooldown survives reload',()=>{
- const c=game(),a=c.api;assert.equal(Object.keys(a.catalog()).length,8);
+ const c=game(),a=c.api;assert.equal(Object.keys(a.catalog()).length,9);
  assert(a.buy(small,2,0).ok);assert(a.use(mixed,0).ok);assert.equal(c.p.hp,62);assert.equal(c.p.mp,100);
  assert.equal(c.hits,1);c.p=JSON.parse(c.saved);assert.equal(a.snapshot().counts[mixed],4);
  assert.equal(a.use(small,0).code,'cooldown');c.now+=2000;assert(a.use(small,0).ok);
@@ -188,4 +188,45 @@ test('nearest on an isolated island uses the last registered valid spring',()=>{
  c.p.story.springs={active:{spring_windhaven:true},last:'spring_windhaven'};
  c.loadMap(5);d.counts[scroll]=1;
  assert.equal(a.previewReturn(scroll,0).map,3);assert(a.use(scroll,0).ok);assert.equal(c.p.map,3);
+});
+
+test('Caldeon sells two return scrolls and honors their destinations',()=>{
+ const c=game(),a=c.api,id='return_caldeon';
+ c.MAPS.push({storyId:'caldeonCity',name:'칼데온 시가지'},{storyId:'caldeonPalace',returnLinks:['caldeonCity']});
+ c.Story.ids.caldeonCity=5;c.Story.shopAt=()=>({target:'caldeon_potion'});c.loadMap(5);
+ assert.equal(a.snapshot().stock.filter(x=>a.catalog()[x].town).join(','),id+',return_nearest');
+ assert(!a.buy('return_windhaven',1,0).ok);assert(a.buy(id,1,0).ok);assert(a.buy(scroll,1,0).ok);
+ assert(!a.use(id,0).ok);c.loadMap(6);assert(a.use(scroll,0).ok);assert.equal(c.p.map,5);
+ c.now+=11000;c.loadMap(3);assert.equal(a.previewReturn(id,0).map,5);assert(a.use(id,0).ok);
+ assert.equal(c.p.map,5);assert.equal(a.snapshot().counts[id],0);
+});
+test('Caldeon post-10 basic gear and resale, independent of Windhaven',()=>{
+ const c={activeCharacterSlot:0,started:true,p:{hp:10,story:{},level:10,coins:10000},Story:{shopAt:()=>c.at},Image:class{decode(){return Promise.resolve()}}};
+ c.window=c;
+ for(const file of ['model','weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','host','buyback'])
+  vm.runInNewContext(read('dist/gear/'+file+'.js'),c,{filename:file});
+ const E=c.LeafEquipment,F=c.LeafFirstJob,model=E.create({player:c.p,capacity:50});
+ let h;c.attachLeafGearHost({model,link:c.createStoryEquipmentLink(model),ui:{bind(host){h=host;return ()=>{}}},quote:()=>10,changed(){},manualEquip(){}});
+ const weapon='windhaven_weapon',armor='windhaven_armor';
+ for(const shop of [weapon,armor]){
+  c.at={scene:'caldeonCity',target:shop};assert(h.open(c.at));
+  for(const id of E.allIds)assert.equal(h.price('buy',shop,id),null);
+  const rows=F.stock.filter(x=>h.price('buy',shop,x.id));
+  assert.equal(rows.length,shop===weapon?3:17);
+  for(const item of rows){
+   const itemId=item.id,quoted=h.price('buy',shop,itemId),coins=c.p.coins;
+   assert(!item.set&&F.plan(item).level>10&&F.plan(item).rarity==='common');
+   assert.equal(item.slot==='weapon',shop===weapon);
+   assert(!h.perform('buy',{shop,itemId,quoted:1}));
+   assert(h.perform('buy',{shop,itemId,quoted}));
+   const source=model.bag()[0],sell=h.price('sell',shop,itemId);
+   assert.equal(sell,quoted*.15);assert.equal(c.p.coins,coins-quoted);
+   assert(h.checkout(shop,[{kind:'sell',source,uid:source.uid,itemId,quantity:1,quoted:sell,signature:JSON.stringify([source.options,source.enhance])}]));
+   assert.equal(c.p.coins,coins-quoted+sell);assert(c.p.gear.collection.includes(itemId));
+  }
+  c.at.scene='windhaven';assert.equal(h.price('buy',shop,rows[0].id),null);h.close();
+  assert(h.open(c.at));assert.equal(h.price('buy',shop,rows[0].id),null);
+  assert(h.price('buy',shop,shop===weapon?'iron_dagger':'straw_hat'));h.close();
+ }
+ assert.equal(E.restoreGear(JSON.parse(JSON.stringify(c.p.gear)),E.allIds,10).collection.length,20);
 });

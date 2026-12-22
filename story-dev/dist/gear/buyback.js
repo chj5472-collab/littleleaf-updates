@@ -33,7 +33,7 @@ window.LeafBuyback=(()=>{
    const live=StoryLedger.session(a,slot),row=r.row;
    if(!live||r.qty!==1||!row?.uid||row.pending||row.itemId!==r.id||
       live.gear.inventory.some(i=>i.uid===row.uid))return invalid;
-   if(a.job&&!window.LeafFirstJob?.eligible(a)||!!window.LeafFirstJob?.get(r.id)!==!!a.job)return '현재 직업에서 사용할 수 없는 장비예요.';
+   if(a.job&&!window.LeafFirstJob?.eligible(a)||(!window.LeafFirstJob?.offer?.(r.id)&&!!window.LeafFirstJob?.get(r.id)!==!!a.job))return '현재 직업에서 사용할 수 없는 장비예요.';
    if(live.model.bag().length>=live.model.capacity)return '장비 가방에 한 칸을 비워 주세요.';
    live.gear.inventory.push(row);
    undo=()=>live.gear.inventory.pop();

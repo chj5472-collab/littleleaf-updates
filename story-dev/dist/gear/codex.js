@@ -24,6 +24,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   if(!armor||!first)return [];
   const groups=new Map();
   const pool=[...armor.items];
+  if(job==='warrior')pool.push(...(first.stock||[]).filter(it=>it.caldeonBasic));
   if(Object.hasOwn(jobs,job))pool.push(...armor.exclusive,...window.LeafFirstWeapons.list(job));
   for(const item of pool){
    if(item.job&&item.job!==job)continue;
@@ -45,6 +46,9 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
  }
  // Only the common, non-set armor uses the shared sheet before advancement.
  function silhouette(item){
+  if(item.caldeonBasic){
+   const icon=window.LeafFirstJob.icon(item);icon.style.filter='brightness(0.25)';return icon;
+  }
   const art=el('canvas','ljb-armor-art lc-silhouette'),armor=window.LeafSharedArmor;
   art.width=art.height=96;
   art.setAttribute('aria-hidden','true');
@@ -105,7 +109,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   const route=arrived||player.story?.journal?.windhaven?.destinationJob;
   const groups=laterGroups(advanced?player.job:route);
   const entries=groups.flatMap(group=>group.rows.map(row=>({...row,group})));
-  const collection=new Set(advanced?player.gear?.collection||[]:[]);
+  const collection=new Set((player.gear?.collection||[]).filter(id=>advanced||window.LeafFirstJob?.offer?.(id)));
   const total=ids.length+entries.length;
   const registered=i=>i<ids.length?book.has(ids[i]):collection.has(entries[i-ids.length].item.id);
   const found=book.size+entries.filter(({item})=>collection.has(item.id)).length;
@@ -113,7 +117,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   const outlined=item=>arrived!==null&&!item.set;
   const hiddenTag=item=>outlined(item)?'일반 장비 · 실루엣':'미공개 장비';
   function designData({item,plan,group}){
-   if(!advanced){
+   if(!advanced&&!collection.has(item.id)){
     return {title:'?',icon:outlined(item)?()=>silhouette(item):unknownIcon,
      tag:hiddenTag(item),detail:'1차 전직 후 정보가 공개돼요.',
      facts:[['능력치','?'],['세트 효과','?']]};
@@ -129,7 +133,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
    const entry=entries[i-ids.length],data=designData(entry);
    const line=el('div','ll-line'),scene=el('div','lc-design-portrait');
    line.append(el('strong','',data.title),el('span','',data.tag));
-   scene.append(data.icon(),el('small','lc-design-label',!advanced?'미공개':registered(i)?'등록':'미등록'));
+   scene.append(data.icon(),el('small','lc-design-label',registered(i)?'등록':advanced?'미등록':'미공개'));
    const stats=el('div','ll-compare');
    stats.append(el('div','lc-base',data.detail),info.facts(data));
    side.replaceChildren(line,scene,stats);
@@ -184,7 +188,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
     if(i<ids.length)return normalize(items[i].name).includes(query)||
      normalize(setTitle(setNames[Math.floor(i/slots.length)])).includes(query);
     const {item,plan,group}=entries[i-ids.length];
-    if(!advanced)return query==='?'||normalize(hiddenTag(item)).includes(query);
+    if(!advanced&&!registered(i))return query==='?'||normalize(hiddenTag(item)).includes(query);
     return [item.name,group.title,item.label||parts[item.slot],jobs[item.job]||'','Lv.'+plan.level].some(t=>normalize(t).includes(query));
    };
    if(!visible(view.index)){
@@ -239,12 +243,12 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
      if(!visible(i))return;
      const cell=btn('',()=>choose(i,cell),'ll-cell');
      const data=designData(entries[i-ids.length]);
-     if(advanced)cell.dataset.catalogId=item.id;
+     if(advanced||registered(i))cell.dataset.catalogId=item.id;
      pressed(cell,i===view.index);
-     cell.setAttribute('aria-label',advanced?data.title+' · Lv.'+plan.level+' · '+(registered(i)?'등록':'미등록'):data.tag+' · ?');
+     cell.setAttribute('aria-label',advanced||registered(i)?data.title+' · Lv.'+plan.level+' · '+(registered(i)?'등록':'미등록'):data.tag+' · ?');
      if(!registered(i))cell.classList.add('ll-locked');
      const art=data.icon();
-     art.classList.add('ll-icon');
+     art.style.backgroundImage='none';art.classList.add('ll-icon');
      cell.append(art,el('small','',data.title));
      grid.append(cell);
      info.attach(cell,()=>active()&&grid.contains(cell),()=>data);

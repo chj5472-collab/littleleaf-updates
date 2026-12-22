@@ -327,6 +327,39 @@ window.LeafGearUI=(()=>{
  // Only the bag uses owned instances. A sold item can still appear in the collection.
  const capacity=typeof StoryLedger==='undefined'?50:StoryLedger.capacity;
  const info=window.LeafItemDetails({items,ids,read,grade,shopName,prices,glyph,el});
+ // Include ordinary higher-level pieces in trade and storage only. Keep the
+ // 21 adventurer glyph indices and combat comparisons unchanged.
+ function tradeView(){
+  const first=window.LeafFirstJob,extra=first?.stock||[];
+  const list=ids.concat(extra.map(x=>x.id)),catalog=items.concat(extra);
+  const design=i=>extra[i-ids.length];
+  function icon(i){
+   const item=design(i);
+   if(!item)return glyph(i);
+   const art=first.icon(item);art.style.backgroundImage='none';art.classList.add('ll-icon');return art;
+  }
+  function detail(i){
+   const item=design(i),plan=first.plan(item),offer=first.offer(item.id);
+   return {title:item.name,tag:'일반 · Lv.'+plan.level,icon:()=>icon(i),
+    detail:plan.statText,meta:'판매가 '+offer.sell+' 코인',
+    facts:[['착용 조건','현재 착용 불가'],['획득처','칼데온 '+(item.kit?'무기':'방어구')+' 상점']]};
+  }
+  function inventory(player){
+   const result=read(player);
+   for(const row of player.gear?.inventory||[]){
+    const offer=first?.offer?.(row.itemId);
+    if(!offer||row.pending)continue;
+    const item=offer.item,plan=first.plan(item);
+    result.bag.push({i:list.indexOf(item.id),itemId:item.id,part:window.LeafEquipment.slots.indexOf(item.kit?'blade':item.slot),
+     uid:row.uid,grade:1,base:{text:plan.statText},option:window.LeafOptions.describe(row.options),
+     level:row.enhance||0,worn:false,required:plan.level});
+   }
+   return result;
+  }
+  return {ids:list,items:catalog,glyph:icon,read:inventory,info:{...info,
+   gear:(a,s,i,...args)=>design(i)?detail(i):info.gear(a,s,i,...args),
+   receipt:(a,row)=>first?.offer?.(row.itemId)?detail(list.indexOf(row.itemId)):info.receipt(a,row)}};
+ }
  const hideTip=info.hide,organizer=window.LeafBag;
  function hoeIcon(){
   const icon=el('i','ll-hoe');
@@ -450,6 +483,7 @@ window.LeafGearUI=(()=>{
     },null,'베론의 농장 · 농장 일을 마치면 돌려줘요.',()=>({tag:'퀘스트 장비',meta:a.hoe?'착용 중':'착용 후 당근을 수확하세요.'}));
     if(!a.hoe)hoe.classList.add('ll-objective');
    }
+   const {read,items,ids,glyph,info}=tradeView();
    const {bag}=read(p),gear=p.gear;
    const active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&
     document.getElementById('inventoryDetails').querySelector('.ll-bag')===grid;
@@ -473,7 +507,7 @@ window.LeafGearUI=(()=>{
     const name=grades[row.grade-1]+' · '+items[i].name+(level?' +'+level:'')+
      (option.rank&&base==='추가 효과 없음'?'':' · '+base)+
      (option.rank?' · '+option.label+' 옵션 '+option.text+(option.protected?' · 자동 판매 보호':''):'');
-    const locked=!worn&&!window.LeafEquipment.canWear(p,ids[i]);
+    const locked=!!row.required||!worn&&!window.LeafEquipment.canWear(p,ids[i]);
     const use=locked?null:training()?uid===a.knifeUid?()=>{if(Story.wearKnife(uid))closeMenu()}:null:
      host?()=>request(host,worn?'unequip':'equip',{uid}):null;
     const cell=add(glyph(i),name,worn,use,null,'',()=>{
@@ -485,7 +519,7 @@ window.LeafGearUI=(()=>{
     if(training()&&uid===a.knifeUid)cell.classList.add('lt-knife');
     if(hat&&uid===hat)cell.classList.add('lt-hat');
     const badges=managed.decorate(cell,row);
-    if(locked)cell.append(el('span','lb-level','Lv.'+window.LeafEquipment.levelOf(ids[i])));
+    if(locked)cell.append(el('span','lb-level','Lv.'+(row.required||window.LeafEquipment.levelOf(ids[i]))));
     else if(!worn&&use)markUpgrade(cell,info.gear(p,record.slot,i,uid).changes.map(c=>c.trend==='up'?'gain':'loss'));
     if(badges)cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · '+badges);
     if((training()&&a.knifeUid===uid)||pair?.includes(uid))cell.classList.add('ll-objective');
@@ -776,7 +810,7 @@ window.LeafGearUI=(()=>{
      if(supply)window.LeafMarket({root:body,visit,shop:at.target,host:supply.host,supply,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,redraw,current});
     }else if(window.LeafMarket&&host){
      const ownGear=p.gear;
-     window.LeafMarket({root:body,visit,shop:at.target,host,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,redraw,
+     window.LeafMarket({root:body,visit,shop:at.target,host,el,btn,...tradeView(),grades,organizer,capacity,pressed,redraw,
       current:()=>visit===store&&same(visit)&&p.gear===ownGear&&started&&!p.job&&!visit.forge&&Story.shopAt()?.target===at.target});
     }else browse(at.target,body);
     if(dialog.open)explainHat(visit);

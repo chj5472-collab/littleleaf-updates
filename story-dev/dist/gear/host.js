@@ -9,13 +9,17 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  const wind=['windhaven_weapon','windhaven_armor','windhaven_smith'];
  const onSite=target=>!wind.includes(target)||(typeof Story!=='undefined'&&Story.shopAt()?.target===target&&
   player===p&&slot===activeCharacterSlot);
- let shop=null,closed=false;
+ let shop=null,scene=null,closed=false;
  const valid=()=>!closed&&!player.job&&gear===player.gear;
  function price(kind,counter,itemId){
   if(!valid()||shop!==counter||!shop)return null;
+  const offer=window.LeafFirstJob?.offer?.(itemId);
+  if(wind.includes(shop)&&(!onSite(shop)||Story.shopAt()?.scene!==scene||shop==='windhaven_smith'))return null;
+  if(kind==='sell'&&offer)return offer.sell;
+  if(kind==='buy'&&scene==='caldeonCity')return stockedBy(shop,itemId,scene)?offer.buy:null;
   if(wind.includes(shop)){
    const index=all.indexOf(itemId);
-   if(!onSite(shop)||shop==='windhaven_smith'||!['buy','sell'].includes(kind)||index<0||
+   if(!['buy','sell'].includes(kind)||index<0||
       (kind==='buy'&&(slots[index%slots.length]==='blade')!==(shop==='windhaven_weapon')))return null;
   }
   if(kind==='potion')return itemId==='potion'?1:null;
@@ -32,7 +36,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  }
  function open(at){
   if(!valid()||shop||!['duncan','camp','veron',...wind].includes(at.target)||!onSite(at.target)||!link.interact(at))return false;
-  shop=at.target;return true;
+  scene=at.scene;shop=at.target;return true;
  }
  function close(){
   if(!shop)return;
@@ -101,7 +105,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    }
    if(kind==='equip'&&a.count===2&&a.hatUid===uid&&gear.equipped.hat===uid)a.count=3;
   }
-  if(kind==='buy'&&optionPolicy)optionPolicy.acquired(result,'shop');
+  if(kind==='buy'&&optionPolicy&&!window.LeafFirstJob?.offer?.(result.itemId))optionPolicy.acquired(result,'shop');
   changed({player,slot,kind,uid:result.uid??uid,shop});
   if(kind==='buy')window.LeafGearFeedback?.trade?.('buy');
   else if(['sell','misc','potion'].includes(kind))window.LeafGearFeedback?.trade?.('sell',player.coins-balance);

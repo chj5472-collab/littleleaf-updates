@@ -98,7 +98,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   visit.bagScroll=reset?0:grid.scrollTop;
   visit.feedback=message;redraw();
  }
- function askTrade(name,price,icon,buy,commit,guide=false){
+ function askTrade(name,price,icon,buy,commit,guide=false,offer=null){
   if(!active()||box.querySelector('.lm-quantity'))return;
   info.hide();
   const verb=buy?'구매':'판매',balance=player.coins;
@@ -121,6 +121,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   dialog.append(el('strong','lm-heading',verb+' 확인'),item,
    el('div','lm-total',format(price)+'에 '+verb+'할까요?'),
    el('div','lm-after','보유 '+format(balance)+' → '+verb+' 후 '+format(balance+(buy?-price:price))),actions);
+  if(offer)dialog.insertBefore(el('div','lm-after','도감 등록용 · 현재 착용 불가 · 판매가 '+offer.sell+' 코인'),actions);
   dialog.oncancel=e=>{e.preventDefault();finish(false)};
   dialog.onclick=e=>{
    if(e.target!==dialog)return;
@@ -166,7 +167,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
  }
  if(mode==='구매'&&!supply)for(let i=0;i<ids.length;i++){
   // Keep the original catalog index for the icon, grade and comparison.
-  if(shop==='windhaven_weapon'||shop==='windhaven_armor'){
+  if(!window.LeafFirstJob?.offer?.(ids[i])&&(shop==='windhaven_weapon'||shop==='windhaven_armor')){
    const weapon=window.LeafEquipment.slots[i%window.LeafEquipment.slots.length]==='blade';
    if(weapon!==(shop==='windhaven_weapon'))continue;
   }
@@ -180,7 +181,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
     if(host.price('buy',shop,itemId)!==quoted)return update('가격이 바뀌었어요. 다시 확인해 주세요.');
     const ok=host.perform('buy',{shop,itemId,quoted});
     update(ok?name+' 구매 완료 · −'+quoted+' 코인':'보유 코인과 가방을 확인해 주세요.');
-   },buying&&itemId==='straw_hat');
+   },buying&&itemId==='straw_hat',window.LeafFirstJob?.offer?.(itemId));
   },'ll-cell lm-buy');
   if(buying&&itemId==='straw_hat'){
    cell.classList.add('ll-objective');

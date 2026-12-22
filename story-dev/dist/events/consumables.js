@@ -9,6 +9,7 @@ window.LeafConsumables=(()=>{
   [mixed,'혼합 물약',8,2,50,50],
   ['return_sunleaf','햇살잎 마을 귀환 주문서',15,3,0,0,'sunleaf'],
   ['return_windhaven','바람결 마을 귀환 주문서',15,3,0,0,'windhaven'],
+  ['return_caldeon','칼데온 귀환 주문서',15,3,0,0,'caldeonCity'],
   ['return_nearest','가까운 마을 귀환 주문서',10,2,0,0,'nearest']
  ];
  const catalog=Object.freeze(Object.fromEntries(rows.map(([id,name,buy,sell,hp,mp,town])=>
@@ -58,7 +59,7 @@ window.LeafConsumables=(()=>{
  function stocked(id,at){
   if(!at)return false;
   const {town,group}=catalog[id];
-  if(at==='caldeon')return group==='potion';
+  if(at==='caldeon')return group==='potion'||town==='caldeonCity'||town==='nearest';
   if(at==='camp')return group==='potion'||town==='windhaven'||town==='nearest';
   return !town||town==='nearest'||town===at;
  }
@@ -150,7 +151,7 @@ window.LeafConsumables=(()=>{
   const here=MAPS[p.map],current=townAt(here);
   if(town!=='nearest'){
    if(current===town)return;
-   const target=town==='windhaven'?Story.ids.windhaven??Story.ids.windvale:Story.ids.village;
+   const target=town==='caldeonCity'?Story.ids.caldeonCity:town==='windhaven'?Story.ids.windhaven??Story.ids.windvale:Story.ids.village;
    if(townAt(MAPS[target])===town&&eligible(target,d))return target;
    return;
   }
