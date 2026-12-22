@@ -381,7 +381,7 @@ const LeafHarbor=(()=>{
   }
   const leafField={images:assets,draw:render,enter:assets,shadow(g,a){WindForest.shadow(g,a,floor(a.x,performance.now()*.001),[])},
    slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
-  ids[storyId]=maps.push({storyId,name,landingJob:job,music:'windhaven',width,height:720,groundY:574,
+  ids[storyId]=maps.push({storyId,name,landingJob:job,music:job==='warrior'?'caldeon':'windhaven',width,height:720,groundY:574,
    harborWalk:step,harborFloor:floor,platforms:[],leafField,npcs,fieldLinks:Windhaven.linksFrom(storyId),
    min:10,range:'항구',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
  }
@@ -776,7 +776,7 @@ const LeafHarbor=(()=>{
    },shadow(g,a){WindForest.shadow(g,a,574,[])},
     slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
    ids[storyId]=maps.push({storyId,name,caldeon:true,leafField,width,height:720,groundY:574,
-    ...(storyId===city?{spring:fountain,shops:counters}:{}),npcs,music:'windhaven',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
+    ...(storyId===city?{spring:fountain,shops:counters}:{}),npcs,music:'caldeon',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
   }
   for(const [from,to,x,arrival,dir] of [[dock,gate,126,1510,-1],[gate,dock,1670,278,1],
     [gate,city,door,10460,-1],[city,gate,10610,322,1],
