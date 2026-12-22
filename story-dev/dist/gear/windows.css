@@ -1,3 +1,15 @@
+/* Keep pointer dragging available for windows, items and skill slots. */
+html, body, body * {
+ -webkit-user-select:none;
+ user-select:none;
+}
+body :is(input,textarea,[contenteditable]:not([contenteditable="false"])),
+body :is([contenteditable="true"],[contenteditable="plaintext-only"]) * {
+ -webkit-user-select:text;
+ user-select:text;
+}
+.leaf-display .leaf-fullscreen-note {margin:0;font-size:13px;color:#ffdf96}
+.leaf-display {overflow:auto}
 #game #menuBackdrop.leaf-desktop:not([hidden]){
  display:contents!important;background:none!important;backdrop-filter:none!important
 }

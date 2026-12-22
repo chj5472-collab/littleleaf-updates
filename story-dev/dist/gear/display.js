@@ -24,7 +24,34 @@ window.LeafDisplay=(()=>{
  options.append(open);dialog.className='leaf-display';dialog.setAttribute('aria-label','화면 설정');
  const size=make('select',''),label=make('label','창 크기');
  for(const n of sizes)size.add(new Option(n+'%',n));
- size.value=prefs.size;label.append(size);dialog.append(title,label);
+ const full=make('button','전체화면으로 전환'),note=make('p','');
+ full.type='button';note.className='leaf-fullscreen-note';
+ note.setAttribute('role','status');note.hidden=true;
+ // Electron handles F11 at the window level. The settings button uses
+ // the Fullscreen API so installed V4 launchers can receive this change.
+ function syncScreen(){
+  const htmlFull=!!document.fullscreenElement;
+  const nativeFull=!htmlFull&&(window.matchMedia?.('(display-mode: fullscreen)').matches||
+   (window.location?.protocol==='leaf:'&&window.screen&&innerWidth===screen.width&&innerHeight===screen.height));
+  full.hidden=!!nativeFull;
+  full.textContent=htmlFull?'창 모드로 전환':'전체화면으로 전환';
+  note.textContent=nativeFull?'전체화면 사용 중 · F11로 창 모드 전환':'';
+  note.hidden=!nativeFull;
+ }
+ full.onclick=async()=>{
+  full.disabled=true;
+  try{
+   if(document.fullscreenElement)await document.exitFullscreen();
+   else await document.documentElement.requestFullscreen();
+   syncScreen();
+  }catch{
+   note.textContent='F11 키로 전체화면과 창 모드를 전환할 수 있어요.';
+   note.hidden=false;
+  }finally{full.disabled=false}
+ };
+ document.addEventListener('fullscreenchange',syncScreen);
+ window.addEventListener('resize',()=>{if(dialog.open)syncScreen()});
+ size.value=prefs.size;label.append(size);dialog.append(title,full,note,label);
  for(const [id,name] of [['damage','피해 숫자'],['notices','사냥·획득 알림']]){
   const line=make('label',name),check=make('input','');check.type='checkbox';check.checked=prefs[id];
   check.onchange=()=>{prefs[id]=check.checked;persist();
@@ -36,6 +63,7 @@ window.LeafDisplay=(()=>{
  const hint=()=>['equipment','inventory','skills','questLog','pickup'].map((k,i)=>
   ['장비','가방','스킬','퀘스트','줍기'][i]+' '+(keyName(bindings[k])||'미지정')).join('  ·  ');
  open.onclick=()=>{
+  syncScreen();
   help.textContent=hint();
   if(dialog.open)return;
   if(window.LeafWindows)window.LeafWindows.show(dialog,()=>dialog.close());
