@@ -91,8 +91,12 @@ function stroke(g,c,color,w=1){
 // Sample the approved illustration for the crown and fastener. The brim is split so bangs stay visible.
 const crown=new Path2D('M469 271 Q474 252 502 231 C488 178 529 144 567 133 Q601 119 623 136 L632 142 L639 154 Q694 139 703 158 L704 160 Q660 163 622 183 L583 203 L545 226 L507 250 L473 272Z');
 const collar=new Path2D('M544 355 L542 340 Q547 324 576 316 Q591 312 611 317 L634 325 L645 332 L650 349 L646 352 L634 347 L593 355 Q570 363 549 387 L540 376Z');
-const leatherHat=new Path2D('M468 246 Q465 216 516 184 Q537 127 579 133 Q609 135 626 149 Q635 120 666 123 Q691 123 699 149 Q679 137 663 151 L643 158 L649 171 Q686 151 692 176 Q669 167 640 178 Q587 202 547 188 Q507 190 468 246Z');
-const rearBrim=new Path2D('M468 246 Q463 211 517 184 Q570 177 613 181 Q659 165 684 164 Q703 170 685 212 Q655 250 554 272 Q481 282 468 246Z');
+// Keep the turned-up lip on top of the hair. The illustration below it
+// contains a second face, so only sample the leather crown and feather.
+const leatherHat=new Path2D('M470 229 Q467 211 516 184 Q537 127 579 133 Q609 135 626 149 Q635 120 666 123 Q691 123 699 149 Q679 137 663 151 L643 158 L649 171 Q686 151 692 176 Q669 167 640 178 Q587 202 547 188 Q507 190 470 229Z');
+const rearBrim=new Path2D('M469 225 Q513 163 567 186 Q624 194 686 165 C696 184 675 201 626 202 Q524 201 479 236Z');
+const frontBrim=new Path2D('M467 232 Q480 192 521 181 C562 168 592 205 655 172 Q692 152 693 175 Q677 169 656 187 C606 224 547 184 511 209 Q488 222 478 236 Q465 241 467 232Z');
+const lip=new Path2D('M472 228 Q491 187 530 183 C572 178 595 209 657 175 Q679 163 687 169');
 const leafPin=new Path2D('M535 341 L534 319 Q556 301 604 311 L633 321 L644 318 Q657 328 646 345 L637 347 L631 339 Q573 331 547 377 L531 372 L525 351Z');
 function fabricPiece(g,shape,x,y,w,h,art=shop){
  g.save();g.clip(shape);g.drawImage(art,x-(art===camp?460:0),y-(art===camp?110:0),w,h,x,y,w,h);g.strokeStyle='#4c2818';g.lineWidth=3;g.stroke(shape);g.restore()
@@ -124,17 +128,18 @@ function hat(g,info,behind,leather=false,sprout=false){
   g.restore();return
  }
  if(leather){
-  // Front, lifted brim and feather follow the brow. Keep the rear behind the hair.
-  g.save();g.translate(hx+3*u,hy+(m==="hit"?4:9)*u);g.rotate(tilts[m][k]+.08);g.scale(.342*u,.366*u);
-  g.translate(-599,-246);
+  g.save();g.translate(hx+2*u,hy+(m==='hit'?-8:-4)*u);
+  g.rotate(tilts[m][k]+.12);g.scale(.339*u,.438*u);g.translate(-596,-194);
   if(behind){
    g.fillStyle='#44241b';g.fill(rearBrim);
-   g.save();g.clip(rearBrim);
-   // Only sample the underside near the ends, where it is clear of the face.
-   g.clip(new Path2D('M464 195L507 188L495 221L489 260L461 249Z M677 171L699 161L693 205L683 201Z'));
-   g.drawImage(camp,1,46,240,122,461,156,240,122);g.restore();
    g.strokeStyle='#301813';g.lineWidth=4;g.stroke(rearBrim);
-  }else fabricPiece(g,leatherHat,464,119,241,134,camp);
+  }else{
+   fabricPiece(g,leatherHat,464,119,241,134,camp);
+   const tone=g.createLinearGradient(474,0,690,0);
+   tone.addColorStop(0,"#55291a");tone.addColorStop(.29,"#aa5d2b");tone.addColorStop(.66,"#783b21");tone.addColorStop(1,"#442019");
+   g.fillStyle=tone;g.fill(frontBrim);g.lineWidth=3;g.strokeStyle='#361b14';g.stroke(frontBrim);
+   g.strokeStyle='#be7641';g.lineWidth=4;g.stroke(lip);
+  }
   g.restore();return
  }
  g.save();g.translate(hx+2*u,hy+(m==="hit"?4:9)*u);g.rotate(tilts[m][k]+.24); g.scale(.327*u,.327*u);g.translate(-605,-247);
