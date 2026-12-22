@@ -194,12 +194,11 @@ window.LeafBag=(()=>{
    };
    tiles.set(row.uid,cell);cell.dataset.selected=String(current===row);
    const badges=[],icon=cell.querySelector('.ll-icon')||cell;
-   cell.dataset.quality=String(row.grade??1);
-   // Match the intrinsic stat in the tooltip, even if a saved roll exceeds the equipment grade.
-   // First-job items carry the fixed rank from their equipment plan.
-   const rank=row.base?.rank??row.grade??1;
+   // Use the equipment grade shared by the tooltip and sort, independent of stat rolls.
+   const rank=row.grade??1;
+   cell.dataset.quality=String(rank);
    cell.dataset.rimRank=String(rank);
-   cell.style.setProperty('--rim',row.base?.color??window.LeafEquipment.gradeColors[rank-1]??'#fff');
+   cell.style.setProperty('--rim',window.LeafEquipment.gradeColors[rank-1]??'#fff');
    if(row.star){icon.append(el('span','lb-fav','★'));badges.push('즐겨찾기')}
    if(row.lock){icon.append(el('i','lb-padlock'));badges.push('판매 잠금')}
    if(row.fresh){
