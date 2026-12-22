@@ -7,6 +7,17 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
  const setTitle=name=>name.trim().replace(/(?:\s+세트)+$/u,'')+' 세트';
  const jobs={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'};
  const parts={hat:'모자',shirt:'상의',pants:'하의',gloves:'장갑',boots:'신발',cape:'망토',weapon:'무기'};
+ function arrivalJob(story){
+  const journey=story?.journal?.windhaven;
+  // The harbor saves this after disembarking. Returning to Windhaven keeps it.
+  if(Object.hasOwn(jobs,journey?.arrivedJob))return journey.arrivedJob;
+  // Older saves can still be on a landing or past the Caldeon gate.
+  const dock=Object.keys(jobs).find(job=>story?.place==='landing_'+job);
+  if(dock)return dock;
+  if(journey?.gatePermit||journey?.cityIntro||story?.springs?.active?.spring_caldeon||
+   /^caldeon/.test(story?.place))return 'warrior';
+  return null;
+ }
  // These entries are display-only. Keep them outside the adventurer bonus IDs.
  function laterGroups(job){
   const armor=window.LeafSharedArmor,first=window.LeafFirstJob;
@@ -88,12 +99,10 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   grid.tabIndex=0;grid.setAttribute('role','region');grid.setAttribute('aria-label','레벨별 장비 목록');
   const live=()=>current()&&root.contains(box);
   const active=()=>live()&&view.catalogMode==='known';
-  const story=player.story,journey=story?.journal?.windhaven;
   const advanced=Object.hasOwn(jobs,player.job);
   // Choosing a destination sizes the hidden class sets. Only landing reveals outlines.
-  const caldeon=journey?.arrivedJob==='warrior'||journey?.gatePermit||journey?.cityIntro||
-   story?.springs?.active?.spring_caldeon||story?.place==='landing_warrior'||/^caldeon/.test(story?.place);
-  const route=caldeon?'warrior':journey?.arrivedJob||journey?.destinationJob;
+  const arrived=arrivalJob(player.story);
+  const route=arrived||player.story?.journal?.windhaven?.destinationJob;
   const groups=laterGroups(advanced?player.job:route);
   const entries=groups.flatMap(group=>group.rows.map(row=>({...row,group})));
   const collection=new Set(advanced?player.gear?.collection||[]:[]);
@@ -101,7 +110,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   const registered=i=>i<ids.length?book.has(ids[i]):collection.has(entries[i-ids.length].item.id);
   const found=book.size+entries.filter(({item})=>collection.has(item.id)).length;
   const first=window.LeafFirstJob;
-  const outlined=item=>caldeon&&!item.set;
+  const outlined=item=>arrived!==null&&!item.set;
   const hiddenTag=item=>outlined(item)?'일반 장비 · 실루엣':'미공개 장비';
   function designData({item,plan,group}){
    if(!advanced){
