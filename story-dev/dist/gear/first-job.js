@@ -40,7 +40,7 @@ window.LeafFirstJob=(()=>{
  }
  const offers=new Map(stock.map(item=>{
   const level=plans.get(item).level;
-  const buy=item.kit?260:({hat:120,shirt:160,pants:140,boots:120,gloves:120,cape:140}[item.slot]+20*(level-11));
+  const buy=item.kit?1900:({hat:1000,shirt:1200,pants:1100,boots:1000,gloves:1000,cape:1100}[item.slot]+100*(level-11));
   return [item.id,Object.freeze({item,buy,sell:Math.round(buy*.15),shop:item.kit?'windhaven_weapon':'windhaven_armor'})];
  }));
  const offer=id=>offers.get(id);

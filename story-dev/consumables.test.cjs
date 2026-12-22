@@ -201,7 +201,7 @@ test('Caldeon sells two return scrolls and honors their destinations',()=>{
  assert.equal(c.p.map,5);assert.equal(a.snapshot().counts[id],0);
 });
 test('Caldeon post-10 basic gear and resale, independent of Windhaven',()=>{
- const c={activeCharacterSlot:0,started:true,p:{hp:10,story:{},level:10,coins:10000},Story:{shopAt:()=>c.at},Image:class{decode(){return Promise.resolve()}}};
+ const c={activeCharacterSlot:0,started:true,p:{hp:10,story:{},level:10,coins:40000},Story:{shopAt:()=>c.at},Image:class{decode(){return Promise.resolve()}}};
  c.window=c;
  for(const file of ['model','weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','host','buyback'])
   vm.runInNewContext(read('dist/gear/'+file+'.js'),c,{filename:file});
@@ -217,6 +217,9 @@ test('Caldeon post-10 basic gear and resale, independent of Windhaven',()=>{
    const itemId=item.id,quoted=h.price('buy',shop,itemId),coins=c.p.coins;
    assert(!item.set&&F.plan(item).level>10&&F.plan(item).rarity==='common');
    assert.equal(item.slot==='weapon',shop===weapon);
+   assert(quoted>=1000&&quoted<2000);
+   c.p.coins=quoted-1;assert(!h.perform('buy',{shop,itemId,quoted}));
+   assert.equal(c.p.coins,quoted-1);assert.equal(model.bag().length,0);c.p.coins=coins;
    assert(!h.perform('buy',{shop,itemId,quoted:1}));
    assert(h.perform('buy',{shop,itemId,quoted}));
    const source=model.bag()[0],sell=h.price('sell',shop,itemId);
