@@ -197,7 +197,9 @@ window.LeafConsumables=(()=>{
     return fail('move','귀환하지 못했어요.');
    }
    const landed=window.LeafSprings?.land('return');
-   if(reserved(id))window.LeafChapter.record('scroll',id);
+   // The quest tracks the destination. Only the scroll actually used is consumed.
+   if((id==='return_nearest'||id==='return_windhaven')&&townAt(MAPS[p.map])==='windhaven'&&
+      window.LeafChapter?.awaitingScroll?.())LeafChapter.record('scroll','return_windhaven');
    if(landed&&window.LeafChapterUI?.springNotice){
     window.LeafChapterUI.springNotice('return');
     return done('');

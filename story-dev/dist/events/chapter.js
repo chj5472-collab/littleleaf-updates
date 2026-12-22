@@ -11,7 +11,7 @@ window.LeafChapter=(()=>{
  '햇살 버섯숲에서 버섯방울 30마리를 처치하고 바람결 마을로 돌아가자.',
  '별빛 수정숲에서 수정방울 35마리를 처치하고 바람결 마을로 돌아가자.',
  '물안개 계곡에서 이슬꼬리 수달 40마리를 처치하고 오른쪽 모닥불 야영지에서 레온을 만나자.',
- '야영지의 타라에게 다른 마을의 소식을 듣고 레온과 상의한 뒤, 바람결 마을 귀환 주문서를 사용하자.',
+ '야영지의 타라에게 다른 마을의 소식을 듣고 레온과 상의한 뒤, 귀환 주문서로 바람결 마을에 돌아가자.',
  '바람결 마을 생명의 샘 오른쪽에서 레온을 만나 장비 강화와 등급에 대해 배우자.',
  '보든의 대장간에서 레온이 준 강철 사냥칼을 +1로 강화한 뒤 레온에게 보여 주자.',
  '보든의 대장간에서 강화한 강철 사냥칼의 추가 옵션을 한 번 바꾸고 레온에게 돌아가자.',
@@ -258,7 +258,7 @@ window.LeafChapter=(()=>{
    return place()==='windhaven'?focus()[3]:'바람결 마을의 레온에게 보고 · '+(focus()[3]||'바람결 마을로 이동');
   if(current().id===api.levelId&&current().status==='active')return '사냥터에서 10레벨 달성 · 현재 Lv.'+p.level;
   if(current().id===api.bossId&&current().status==='active'&&place()==='darkSanctum')return '오른쪽 붉은 포탈로 암흑잎의 봉인전 입장';
-  if(awaitingScroll())return place()==='windhaven'?'마을 밖에서 바람결 마을 귀환 주문서 사용':'인벤토리 소비 탭에서 바람결 마을 귀환 주문서 사용';
+  if(awaitingScroll())return place()==='windhaven'?'마을 밖에서 주문서로 바람결 마을 귀환':'소비 탭에서 주문서로 바람결 마을 귀환';
   if(workshop(current()?.id))return focus()[3]||'장비 가방 한 칸을 비워 강철 사냥칼 받기';
   if(number()===8||current()?.id===api.forgeId||current()?.id===api.backId)return focus()[3]||current().title;
   if(number()>=5&&current().status==='active'&&place()===targetMap()){
@@ -524,7 +524,7 @@ window.LeafChapter=(()=>{
    '그 아이가 어느 길을 골랐는지는 나도 몰라. 내가 아는 건 거기까지야.']};
   const full=LeafConsumables.snapshot().counts.return_windhaven>=99;
   return {npc:'레온',npcId:'leon',fieldLines:q.status==='ready'?['잘 왔구나. 샘 옆에서 기다리고 있었단다.']:
-   awaitingScroll()?['인벤토리의 소비 탭에서 바람결 마을 귀환 주문서를 써 보렴. 샘 옆에서 만나자.']:
+   awaitingScroll()?['소비 탭에서 목적지가 바람결 마을인 귀환 주문서를 쓰렴. 샘 옆에서 만나자.']:
    full?['바람결 마을 귀환 주문서를 더 넣을 자리가 없구나. 한 장 비우고 다시 오렴.']:[
    '@타라가 알려 준 네 곳 중 한 곳에 가 보고 싶어요. 거기라면 저처럼 살아남은 사람들을 만날 수 있대요.',
    '흠… 그 네 곳 중 한 곳을 찾아가 보면 좋겠구나. 어느 곳을 택하든 일단 이 계곡 너머로 더 나아가야겠군.',
@@ -532,7 +532,7 @@ window.LeafChapter=(()=>{
    '자, 바람결 마을 귀환 주문서 한 장을 주마. 인벤토리의 소비 탭에서 이 주문서를 쓰면 바람결 마을의 생명의 샘으로 돌아갈 수 있단다.',
    '@그럼 가까운 마을 귀환 주문서는 어디로 가는 거예요?',
    '그건 네가 가 본 마을 중 지금 돌아갈 수 있는 가장 가까운 곳으로 보내 주지. 떠나기 전에 목적지를 확인하렴.',
-   '이번엔 내가 준 바람결 마을 귀환 주문서를 써 보렴. 난 먼저 가서 샘 옆에서 기다리마.']};
+   '목적지가 바람결 마을이면 미리 사 둔 주문서를 써도 된단다. 난 먼저 가서 샘 옆에서 기다리마.']};
  }
  function bladeCard(q){
   return {...q,npc:'레온',npcId:'leon',alwaysShow:true,total:0,fieldLines:[

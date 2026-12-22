@@ -27,7 +27,7 @@ window.LeafWindhaven=(()=>{
  add(6,'또 하나의 습격',v,[goal(rock,'kill','crystal_slime','수정방울 처치',35)]);
  add(7,'계곡 너머의 약속',v,[goal('mistVale','kill','dewOtter','이슬꼬리 수달 처치',40)],l);
  add(7,'불길 너머의 사람들',merchant,[talk(merchant,'타라'),talk(l,'레온'),
-  goal(town,'scroll','return_windhaven','바람결 마을 귀환 주문서 사용')],v);
+  goal(town,'scroll','return_windhaven','주문서로 바람결 마을 귀환')],v);
  const forgeId='windhaven:blade-lesson';
  add(7,'칼날에 담긴 가능성',v,[talk(v,'레온')],v,forgeId);
  const smithId='windhaven:first-forge';

@@ -1355,3 +1355,25 @@ test('Caldeon checks the traveler once, opens the city after dialogue and keeps 
  p.x=1670;assert(c.travelPortal());at('caldeonGate');assert.equal(p.x,322);
  p.x=1670;assert(c.travelPortal());at('landing_warrior');assert.equal(p.x,278);
 });
+
+test('camp return credits either scroll on Windhaven arrival and preserves the remaining stack',()=>{
+ for(const [id,stock] of [['return_nearest',2],['return_windhaven',2],['return_windhaven',0]]){
+  const {s,c,L,finish}=trainingWorld(false),p=c.p,api=c.LeafConsumables;
+  assert(L.debugStart(L.debugStages()[7].id));
+  c.loadMap(s.ids.camp);
+  p.story.consumables.counts[id]=stock;
+  p.x=922;assert(L.talk('camp'));finish();
+  assert(L.debugNear());assert(L.talk('leon'));finish();assert(L.awaitingScroll());
+  const before=api.snapshot().counts;
+  assert.equal(before.return_windhaven,id==='return_nearest'?1:stock+1);
+  assert.equal(api.previewReturn(id,0).mapId,'windhaven');
+  assert(api.use(id,0).ok);
+  assert.equal(p.map,s.ids.windhaven);
+  assert.equal(L.current().status,'ready');
+  assert.equal(api.snapshot().counts[id],before[id]-1);
+  if(id==='return_nearest')assert.equal(api.snapshot().counts.return_windhaven,1);
+  Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);
+  assert.equal(L.current().status,'ready');
+  p.x=s.marker();s.talk();finish();assert.equal(L.current().id,c.LeafWindhaven.smithId);
+ }
+});
