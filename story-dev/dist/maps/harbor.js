@@ -775,38 +775,37 @@ const LeafHarbor=(()=>{
   [1426,73,99,33,98,16,16], // lute
   [1525,66,110,31,109,16,16], // flowers
   [1635,65,108,35,107,16,16], // scholar
-  [1743,86,109,21,108,16,16], // carpenter
+  [1743,86,109,21,108,32,16], // carpenter
  ];
- // A route is a round trip with a short pause at each end. Keep the shop counters,
- // the spring, and both approaches to the portals clear at every point of the trip.
+ // Children cross the shopping street behind the interactive cast. Adults stay clear of counters.
  // Row, start, feet, direction, seconds per action or one-way trip, offset, end, pause, stride.
  const streetLife=[
-  [10,165,543,1,4.2,.3], [6,455,540,1,3.35,1.3],
+  [10,165,543,1,4.2,.3], [6,455,540,1,1.94,1.3],
   [7,640,554,1,6.1,3.6,959,1.6,46],
   [14,1136,546,1,4.1,.8], [8,1330,555,1,4,1,1770,1.1,55],
   [15,1920,544,-1,1.75,.6], [13,2160,546,1,3,.2],
-  [4,2310,554,1,6.8,5.9,2690,1.5,48], [5,2885,541,-1,3.5,2.2],
+  [4,2310,554,1,6.8,5.9,2690,1.5,48], [5,2885,541,-1,2.05,2.2],
   [9,3020,557,1,3,1.1,3180,1.3,45],
   [14,3620,541,-1,4.7,3], [15,4110,543,1,1.6,.2],
-  // Keep a pair of children, the laundry and a passing gentleman in the spring view.
-  [0,4800,545,1,1.22,.28,4914,.46,72], [3,4872,560,1,1.22,.4,4986,.46,73],
-  [6,5645,540,-1,3.8,.7], [4,5770,554,1,4.2,2,5998,1.2,49],
+  // Three chase routes. Each partner has a different stride and a short head start.
+  [2,225,547,1,18.8,5.5,3045,.62,75], [3,225,563,1,18.8,6.24,3045,.62,73],
+  [0,3510,547,1,16.8,9.05,5940,.55,72], [3,3510,563,1,16.8,9.83,5940,.55,73],
+  [1,6500,547,1,24.6,20.5,10200,.72,72], [0,6500,563,1,24.6,21.36,10200,.72,76],
+  [6,5645,540,-1,2.12,.7], [4,5770,554,1,4.2,2,5998,1.2,49],
   [7,6425,551,1,4.65,5.6,6670,1.7,46],
-  [2,7020,545,1,3.55,1,7495,.68,75], [3,7120,560,1,3.55,.84,7595,.68,73],
-  [6,7755,540,-1,3.72,.34], [9,7890,555,1,4.8,4.3,8150,1.15,45],
+  [6,7755,540,-1,2.18,.34], [9,7890,555,1,4.8,4.3,8150,1.15,45],
   [8,8240,543,1,3.25,2.4,8540,1.5,53],
   [12,8690,545,1,2.2,.5], [10,8850,548,-1,3.5,1],
   [11,8990,555,1,8.8,4.8,9400,2.25,43],
-  [5,9610,540,1,3.08,.34],
-  [1,9750,545,1,3.42,.44,10165,.52,72], [0,9850,561,1,3.42,.6,10265,.52,76],
+  [5,9610,540,1,1.91,.34],
   [13,10375,543,-1,3.66,2]
  ].sort((a,b)=>a[2]-b[2]);
  function streetDetail(g,id,phase){
   if(id===5){
    // Only the grounded return stroke pushes leaves.
-   const u=phase*2%1;
+   const u=phase;
    for(let j=0;j<5;j++){
-    const k=clamp((u-.52-j*.035)*3.8),x=Math.round(53+j*2-26*k),y=Math.round(-2-j%3-6*Math.sin(k*Math.PI));
+    const k=clamp((u-.52-j*.035)*3.8),x=Math.round(46+j*2-26*k),y=Math.round(-2-j%3-6*Math.sin(k*Math.PI));
     g.fillStyle=j%2?'#bd6326':'#956027';g.fillRect(x,y,5,2);
     g.fillStyle=j%2?'#ffbd39':'#e0991b';g.fillRect(x+1,y-1,3,2);
    }
@@ -831,18 +830,20 @@ const LeafHarbor=(()=>{
    const t=(quiet?0:time)+offset;
    let x=start,dir=face,phase=t/period%1,rest=false;
    if(end!=null){
-    // Distance drives footfalls. Decelerate over the last 12% and turn while stopped.
+    // Distance drives footfalls. Cap the running slowdown at 0.42 seconds and turn while stopped.
     const half=period+wait,clock=t%(2*half),out=clock<half,local=clock%half;
-    const u=clamp(local/period),a=.12;
+    const u=clamp(local/period),a=id<4?.42/period:.12;
     const fraction=(u<a?u*u/(2*a):u>1-a?1-a-(1-u)**2/(2*a):u-a/2)/(1-a);
     const distance=(end-start)*fraction;
     x=Math.round(out?start+distance:end-distance);
     dir=(out?1:-1)*(local>period+wait*.5?-1:1);
     phase=distance/stride%1;
-    rest=quiet||local>=period;
+    rest=quiet||local>=period||(id<4&&(distance<2||end-start-distance<2));
    }
    if(x-72>=view+span||x+72<=view)continue;
-   const frame=rest?count:Math.floor(phase*count);
+   // An older cached sheet only has one row of hammer frames.
+   const frames=id===15&&sheet.naturalHeight<top+2*h?16:count;
+   const frame=rest?count:Math.floor(phase*frames);
    g.save();g.translate(x,y);g.scale(dir,1);
    // The player, shops and quest labels are drawn in front.
    if(g.beginPath){

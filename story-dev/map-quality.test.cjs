@@ -204,15 +204,15 @@ test('칼데온 생활 주민은 움직여도 상점, 샘, 포탈과 대화에 �
       if(img!==sheet||x<0||x>=span)return;
       assert(sx>=0&&sy>=0&&sx+w<=sheet.naturalWidth&&sy+h<=sheet.naturalHeight);
       p.x=view+x;
-      assert(reserved.every(n=>Math.abs(n.x-p.x)>100));
-      assert.equal(harbor.residentTalk(),false);
+      if(sy>=324)assert(reserved.every(n=>Math.abs(n.x-p.x)>100));
+      if(!city.npcs.some(n=>Math.abs(n.x-p.x)<=83))assert.equal(harbor.residentTalk(),false);
       all.push([p.x,y,sx,sy]);
      }};
     assert(field.draw(g,view,span,t));
    }
    assert.equal(all.length,29);
    const square=all.filter(([x])=>Math.abs(x-city.spring.x)<610);
-   assert.equal(square.filter(([x,,,sy])=>x<city.spring.x&&sy<324).length,2,'샘 왼쪽에서 뛰는 아이들');
+   if(!t)assert.equal(square.filter(([x,,,sy])=>x<city.spring.x&&sy<324).length,2,'샘 왼쪽에서 뛰는 아이들');
    assert(square.some(([x,,,sy])=>x>city.spring.x&&sy===324),'샘 오른쪽의 신사');
    assert(square.some(([x,,,sy])=>x>city.spring.x&&sy>=656&&sy<874),'샘 오른쪽에서 빨래를 터는 주민');
    return all;
@@ -221,7 +221,19 @@ test('칼데온 생활 주민은 움직여도 상점, 샘, 포탈과 대화에 �
   if(reduced)assert.deepEqual(sample(6.5),first);
   else{
    assert.notDeepEqual(sample(.5).map(n=>n[0]),first.map(n=>n[0]));
-   for(let k=1;k<=180;k++)sample(k/8);
+   const children=rows=>rows.filter(n=>n[3]<324).sort((a,b)=>a[3]-b[3]||a[1]-b[1]||a[0]-b[0]);
+   const runs=children(first).map(([x])=>({min:x,max:x,x}));
+   assert.equal(runs.length,6);
+   for(let k=1;k<=416;k++){
+    const kids=children(sample(k/8));
+    assert.equal(kids.length,6);
+    kids.forEach(([x],i)=>{
+     const r=runs[i];
+     assert(Math.abs(x-r.x)<=21,'달리는 동안 순간 이동 없음');
+     r.min=Math.min(r.min,x);r.max=Math.max(r.max,x);r.x=x;
+    });
+   }
+   assert(runs.every(r=>r.max-r.min>=2400),'아이마다 여러 건물을 지나 달린다');
   }
   assert.equal(JSON.stringify(city.npcs),before);
   sheet.naturalWidth=0;
