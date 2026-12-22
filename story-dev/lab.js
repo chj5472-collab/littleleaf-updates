@@ -24,6 +24,17 @@
  #lab-box .warn{color:#ffbc93}
  `;document.head.append(style);
  const badge=document.createElement('button');badge.id='lab-badge';badge.textContent='개발판  ·  F8';document.body.append(badge);
+ // Installed V4 launchers set the status after the renderer loads. Preserve
+ // their success, offline and fallback labels and annotate only the file ID.
+ badge.title='빌드 번호는 실행 중인 개발판 파일 목록으로 계산합니다. GitHub 커밋 번호와 다를 수 있습니다.';
+ if(typeof MutationObserver!=='undefined'){
+  const status=new MutationObserver(()=>{
+   const label=badge.textContent;
+   const annotated=label.replace(/ · ([a-f0-9]{8}) · F8$/,' · 빌드 $1 · F8');
+   if(annotated!==label)badge.textContent=annotated;
+  });
+  status.observe(badge,{childList:true});
+ }
  const item=document.createElement('button');item.textContent='스토리 개발 도구 · F8';$('settings-test').prepend(item);
  const panel=document.createElement('dialog');panel.id='lab-box';panel.setAttribute('aria-label','스토리 개발 도구');
  panel.innerHTML=`<header><h2>리틀리프　·　스토리 개발 도구</h2><button id="lab-close">닫기　F8</button></header>
