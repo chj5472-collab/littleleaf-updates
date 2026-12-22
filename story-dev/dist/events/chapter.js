@@ -81,6 +81,8 @@ window.LeafChapter=(()=>{
   const old=['stat','gear','skill','avoid','drill','hunt','paths','watch','test','boss','try','gate'];
   if(!a.chapter&&!keys.includes(a.id)&&!old.includes(a.id))return;
   const j=a.journal??={version:1,entries:{},pins:[],muted:[]};
+  for(const key of ['pins','muted'])if(Array.isArray(j[key])&&j[key].includes('caldeon:bran'))
+   j[key]=[...new Set(j[key].map(id=>id==='caldeon:bran'?'caldeon:armorMerchant':id))];
   a.history??={};
   const paid=!j.windhaven?.debugReplay&&(p.job||old.includes(a.id)||a.history['windhaven:03']||a.history.patrol||a.id==='patrol'&&['done','training'].includes(a.status));
   const index=paid?3:a.id==='rescue'&&a.status==='done'?2:Math.max(0,keys.indexOf(a.id));
@@ -687,7 +689,7 @@ window.LeafChapter=(()=>{
   const step=state()?.palaceStep||0;
   if(!step||!cityRegistered())return [];
   return [
-   ['bran','전사 교관을 찾아서','caldeonCity','브란','시가지에서 전사 교관 브란을 만나자.'],
+   ['armorMerchant','어디로 가야 하지?','caldeonCity','방어구 상인','생명의 샘 왼쪽 방어구 상점 주인에게 전사가 되는 길을 물어보자.'],
    ['royalCommander','창끝 앞에서','caldeonPalace','수호단장','샘 옆 포탈로 왕궁 입구에 가서 수호단장에게 기사단장의 행방을 묻자.']
   ].slice(0,step).map(([npcId,title,key,npc,description],i)=>{
    const map=Story.ids[key],done=step>i+1;

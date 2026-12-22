@@ -1507,13 +1507,13 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
  vm.runInContext(src.match(/function drawLocalMap\(\)\{[^]*?\n\}/)[0],c);
  const {node,key,box}=dialogue(c),seen=new Set();
  s.restore();p.story.journal.windhaven.gatePermit=true;
- for(const [id,count] of [['landing_warrior',0],['caldeonGate',1],['caldeonCity',5],['caldeonPalace',5]]){
+ for(const [id,count] of [['landing_warrior',0],['caldeonGate',1],['caldeonCity',4],['caldeonPalace',5]]){
   c.loadMap(s.ids[id]);
   const map=c.MAPS[p.map];
   c.drawLocalMap();assert.equal(c.mini.npcs.length,count);
   assert.equal(map.npcs.length,count);
   if(id==='caldeonCity'){
-   assert.deepEqual(Array.from(map.npcs,n=>n.npcId),['bran','blacksmith','weaponMerchant','armorMerchant','nora']);
+   assert.deepEqual(Array.from(map.npcs,n=>n.npcId),['blacksmith','weaponMerchant','armorMerchant','nora']);
    for(const desk of map.shops){
     p.x=desk.x;p.y=574;assert.equal(s.shopAt(),desk);assert.equal(s.shopAt(p.x+85),null);
     if(desk.target==='caldeon_potion'){
@@ -1522,7 +1522,7 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
     }
    }
   }
-  for(const x of ({landing_warrior:[342,575],caldeonGate:[716,1090,1350],caldeonCity:[74,238,407,579,801,1060,1248,1420]}[id]||[])){
+  for(const x of ({landing_warrior:[342,575],caldeonGate:[716,1090,1350],caldeonCity:[5710,74,238,407,579,801,1060,1248,1420]}[id]||[])){
    p.x=x;p.y=574;assert(!s.talk());assert(!box.active());
   }
   for(const n of map.npcs){
@@ -1546,11 +1546,11 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
    assert(!box.active());
   }
  }
- assert.equal(seen.size,8);
+ assert.equal(seen.size,7);
  for(const job of ['mage','fighter','archer'])assert.equal(c.MAPS[s.ids['landing_'+job]].npcs.length,0);
 });
 
-test('Caldeon spring, Bran, palace standoff and escort support reload, cancellation and skip',async()=>{
+test('Caldeon spring, armor merchant, palace standoff and escort support reload, cancellation and skip',async()=>{
  for(const skip of [false,true]){
   const {s,c,L}=world(),p=c.p,noop=()=>{};
   Object.assign(c,{initializeStats:noop,restoreCharacterQuickbar:noop});
@@ -1605,18 +1605,28 @@ test('Caldeon spring, Bran, palace standoff and escort support reload, cancellat
   };
   L.tick();assert(!events.active());time+=1500;c.LeafSprings.tick();L.tick();
   const thoughts=await playThrough(skip);
-  if(!skip)assert.match(thoughts.flat().join(' '),/전사 교관/);
-  assert(log().tracked.includes('caldeon:bran'));
+  if(!skip)assert.match(thoughts.flat().join(' '),/이제 어쩐다.*방어구/);
+  assert(log().tracked.includes('caldeon:armorMerchant'));
   reload();assert(log().completedIds.includes(id));assert(!log().tracked.includes(id));
   assert.equal(log().quests.filter(q=>q.id===id).length,1);
   c.loadMap(s.ids.caldeonGate);assert(c.LeafSprings.revive());assert.equal(p.map,s.ids.caldeonCity);assert.equal(p.x,city.spring.x);
-  const bran=city.npcs.find(n=>n.npcId==='bran');
-  assert.equal(L.focus()[0],bran.x);p.x=bran.x;
+  const armorer=city.npcs.find(n=>n.npcId==='armorMerchant');
+  assert.equal(L.focus()[0],armorer.x);p.x=armorer.x;
   let conversation,finish;
   c.StoryDialogue.open=(q,mode,cb)=>{conversation=q;finish=cb};
-  assert(s.talk());assert.match(conversation.fieldLines.join(' '),/왕궁 입구.*수호단장/);
-  c.activeCharacterSlot=1;finish();c.activeCharacterSlot=0;assert.equal(L.focus()[0],bran.x);
-  assert(s.talk());finish();reload();
+  assert(s.talk());assert.match(conversation.fieldLines.join(' '),/전사.*너도 그 아이들이구나.*왕궁.*마차/);
+  c.activeCharacterSlot=1;finish();c.activeCharacterSlot=0;assert.equal(L.focus()[0],armorer.x);
+  const live=fs.readFileSync(__dirname+'/dist/gear/live.js','utf8');
+  c.ACTIONS={talk:()=>s.talk()};c.opened=0;
+  vm.runInContext('(()=>{const available=()=>Story.shopAt(),openShop=()=>++opened;'+
+   live.slice(live.indexOf(' const talk=ACTIONS.talk;'),live.indexOf(' let progress=null;'))+'})()',c);
+  c.ACTIONS.talk();assert.equal(conversation.id,'caldeon-armor-road');finish();
+  const route=await playThrough(skip);
+  if(!skip)assert.match(route.flat().join(' '),/왕궁 입구로 가 봐야지/);
+  reload();assert.equal(c.opened,0);
+  assert.equal(L.focus()[0],city.fieldLinks.find(e=>e.to==='caldeonPalace').x);
+  p.x=armorer.x;p.y=574;assert.equal(s.shopAt()?.npc,armorer);
+  c.ACTIONS.talk();assert.equal(conversation.id,'caldeon-armorMerchant');finish();assert.equal(c.opened,1);
   assert(log().tracked.includes('caldeon:royalCommander'));
   p.x=L.focus()[0];assert(L.portal());assert.equal(p.map,s.ids.caldeonPalace);
   assert.equal(L.focus()[0],900);p.x=920;assert(s.talk());events.cancel();await new Promise(setImmediate);

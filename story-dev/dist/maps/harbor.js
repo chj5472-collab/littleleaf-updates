@@ -414,7 +414,7 @@ const LeafHarbor=(()=>{
   return {...entry,map,x,y:574};
  }
  const guard=placeResident('caldeonGuard',gate,post);
- const residents=[guard,placeResident('royalCommander',palace,900),placeResident('bran',city,5710)];
+ const residents=[guard,placeResident('royalCommander',palace,900)];
  const counters=[
   ['blacksmith',3340,'windhaven_smith','대장간'],
   ['weaponMerchant',3900,'windhaven_weapon','무기 상점'],
@@ -534,32 +534,43 @@ const LeafHarbor=(()=>{
   if(meeting||palaceStep()!==0||MAPS[p.map]?.storyId!==city||StoryEvents.active()||StoryDialogue.active()||
      p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action||
      window.LeafSprings?.snapshot()?.state==='activate')return;
-  const bran=MAPS[p.map].npcs.find(n=>n.npcId==='bran');
-  const nearby=bran&&Math.abs(bran.x-p.x)<W/2;
+  const merchant=MAPS[p.map].npcs.find(n=>n.npcId==='armorMerchant');
   return runMeeting([
-   heroLine('됐다. 이제 나도 이 도시에 돌아올 곳이 생겼어.'),
-   heroLine('다음은…… 그래, 전사 교관님을 찾아야지.'),
-   ...(nearby?[{type:'face',dir:p.x<bran.x?1:-1},
-    {type:'focus',x:(bran.x+p.x)/2,y:448,zoom:1.12,ms:500},
-    heroLine('저기 검을 짚고 서 있는 분…… 혹시 저분일까?'),
-    {type:'focus',x:p.x,y:360,zoom:1,ms:380}]:[heroLine('샘 근처에서 전사 교관님을 찾아보자.')])
+   heroLine('샘에 등록은 했고…… 이제 어쩐다.'),
+   heroLine('전사가 되려면 누구부터 찾아가야 하지?'),
+   {type:'face',dir:p.x<merchant.x?1:-1},
+   {type:'focus',x:merchant.x,y:440,zoom:1.08,ms:850},
+   heroLine('아, 저기 방어구 가게가 있네. 주인한테 한번 여쭤보자.'),
+   {type:'focus',x:p.x,y:360,zoom:1,ms:700}
   ],1);
  }
- function speakToBran(person){
+ function armorDirections(counter){
+  return counter?.scene===city&&counter.npc?.npcId==='armorMerchant'&&[0,1].includes(palaceStep());
+ }
+ function speakToArmorer(person){
   const book=journal(),hero=p,slot=activeCharacterSlot;
-  StoryDialogue.open({id:'caldeon-bran-road',npc:person.npcName,npcId:person.npcId,caldeonFace:person.frame,
+  StoryDialogue.open({id:'caldeon-armor-road',npc:person.npcName,npcId:person.npcId,caldeonFace:person.frame,
    fieldLines:[
-    '@실례합니다. 전사 교관 브란 님을 찾고 있는데요.',
-    '제대로 찾았구나. 내가 브란이다. 무슨 일이지?',
-    '@바람결 마을에서 레온 님께 검을 배웠습니다. 여기서 더 강해지고 싶어서 왔어요.',
-    '레온이 제자를 보냈다고? 그 녀석, 또 편지 한 장 없이 사람부터 보냈군.',
-    '기사단에 들어오려면 먼저 기사단장을 뵈어야 한다. 마침 왕궁으로 보고를 가셨으니 지금 가면 만날 수 있을 거다.',
-    '@저 커다란 문 앞까지 가면 될까요?',
-    '그래. 샘 옆 길을 따라 왕궁 입구로 가거라. 성문 앞에 계신 수호단장께 기사단장이 어디 계신지 여쭤봐.'
+    '어서 와! 잠깐만, 이 버클 하나만 채우고…… 됐다! 뭘 찾니?',
+    '@저, 전사가 되려고 칼데온에 왔는데요. 어디로 가야 하는지 좀 여쭤봐도 될까요?',
+    '아, 너도 그 아이들이구나! 여기까지 오느라 고생 많았지?',
+    '@……네. 감사합니다!',
+    '마침 기사단에 갑옷을 보내는 참이야. 나랑 같이 가면……',
+    '어머, 잠깐만요! 그 흉갑도 실어야죠! 마차 좀 세워 봐요!',
+    '얘야, 저기 저 왕궁 쪽으로 가면 돼! 샘 옆에 난 길 보이지?',
+    '@네! 그런데 거기서 누구를……',
+    '미안해, 마차가 벌써 떠나네! 꼭 멋진 전사가 되렴!'
    ]},'field',()=>{
     if(hero!==p||slot!==activeCharacterSlot||book!==journal()||MAPS[p.map]?.storyId!==city||
        palaceStep()!==1||Math.abs(p.x-person.x)>83)return;
-    book.palaceStep=2;save();hud();
+    const portal=MAPS[p.map].fieldLinks.find(e=>e.to===palace);
+    runMeeting([
+     heroLine('……많이 바쁘신가 보네.'),
+     {type:'face',dir:p.x<portal.x?1:-1},
+     {type:'focus',x:portal.x,y:430,zoom:1.07,ms:650},
+     heroLine('샘 옆에 난 길…… 저기구나. 일단 왕궁 입구로 가 봐야지.'),
+     {type:'focus',x:p.x,y:360,zoom:1,ms:500}
+    ],2);
    });
   return true;
  }
@@ -573,7 +584,7 @@ const LeafHarbor=(()=>{
   return runMeeting([
    {type:'walk',x:962,ms:Math.max(1,Math.abs(p.x-962)*5)},{type:'face',dir:-1},
    {type:'focus',x:900,y:468,zoom:1.16,ms:420},
-   heroLine('실례합니다. 기사단장님을 뵈러 왔습니다. 브란 교관님께서 이쪽으로……'),
+   heroLine('실례합니다. 전사가 되려면 이쪽으로 오면 된다고 해서요. 혹시 여기가……'),
    captain('멈춰라. 그 선을 넘지 마라!'),
    actor(420,t=>pose.aim=ease(t)),{type:'wait',ms:310},
    captain('곧 전하께서 이 문으로 나오신다. 무장한 채 어가 앞을 가로막다니, 무슨 속셈이냐?'),
@@ -591,8 +602,8 @@ const LeafHarbor=(()=>{
    actor(520,t=>{pose.aim=1-ease(t);march(534,605,t)}),
    actor(820,t=>march(605,766,t)),
    captain('전하의 행차를 앞두고 이 아이가 경계선을 넘었네. 손이 검에 닿을 듯해서 제지했지.'),
-   chief('그랬나. 브란이 사람을 보낼 줄 알았으면 내가 먼저 길목에 나와 있을 걸 그랬군.'),
-   captain('자네를 찾아온 게 맞나?'),
+   chief('기사단 훈련소로 가는 길을 찾다가 이 문 앞까지 온 모양이군.'),
+   captain('그럼 자네가 맡겠나?'),
    chief('그래. 이 아이는 내가 데려가겠네. 수호단은 전하의 호위를 부탁하네.'),
    captain('알겠네. 수호단, 제자리로.'),
    chief('너, 방금 한 말은 나도 들었다. 따라오너라. 저쪽이 우리 훈련소다.'),
@@ -618,16 +629,19 @@ const LeafHarbor=(()=>{
   if(!person)return false;
   if(person===guard)return guardTalk();
   if(meeting)return true;
-  if(person.npcId==='bran'){
+  if(person.npcId==='armorMerchant'){
    if(palaceStep()===0){afterSpring();return true}
-   if(palaceStep()===1)return speakToBran(person);
+   if(palaceStep()===1){
+    if(p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action)return false;
+    return speakToArmorer(person);
+   }
   }
   if(person.npcId==='royalCommander'&&palaceStep()===2){
    if(p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action)return false;
    return audience();
   }
   const {npcId,npcName,frame,line}=person;
-  StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[npcId==='bran'&&palaceStep()===2?'샘 옆 길로 왕궁 입구까지 가 보거라. 성문 앞에 계신 수호단장께 여쭤보면 된다.':line],alwaysShow:true},'field',()=>{});
+  StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[line],alwaysShow:true},'field',()=>{});
   return true;
  }
  const approved=()=>!!journal()?.gatePermit;
@@ -671,7 +685,7 @@ const LeafHarbor=(()=>{
    return [fountain.x,fountain.y,'talk','사자 분수 앞에서 생명의 샘 등록'];
   const step=palaceStep(),map=MAPS[p.map];
   if(step===1||step===2){
-   const target=step===1?'bran':'royalCommander',npc=map.npcs?.find(n=>n.npcId===target);
+   const target=step===1?'armorMerchant':'royalCommander',npc=map.npcs?.find(n=>n.npcId===target);
    if(npc)return [npc.x,npc.y,'talk',npc.npcName+'과 대화'];
    const to=place===city?palace:place===palace?city:place===academy?palace:map.fieldLinks?.some(e=>e.to===academy)?academy:null;
    const link=map.fieldLinks?.find(e=>e.to===to);
@@ -814,5 +828,5 @@ const LeafHarbor=(()=>{
   for(const job of Object.keys(docks))installDock(maps,ids,job);
   installCapital(maps,ids);
  }
- return Object.freeze({install,guardTalk,residentTalk,afterSpring,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
+ return Object.freeze({install,guardTalk,residentTalk,armorDirections,afterSpring,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
 })();

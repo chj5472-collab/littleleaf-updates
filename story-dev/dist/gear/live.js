@@ -712,6 +712,7 @@ window.LeafGearUI=(()=>{
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
   if(!s||!(windGear(s.target)||(s.target==='caldeon_potion'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='caldeon')||(s.scene==='village'&&(s.target==='duncan'||s.target==='mia'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='sunleaf'))||(s.scene==='camp'&&s.target==='camp'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
+  if(typeof LeafHarbor!=='undefined'&&LeafHarbor.armorDirections?.(s))return s;
   if(s.target==='duncan'&&trading())return s;
   if(s.target==='mia'&&p.story?.id==='miaMana'&&p.story.status==='active'&&!p.story.count)return s;
   // A moved speaker or a collection target keeps priority over the counter.
@@ -749,6 +750,7 @@ window.LeafGearUI=(()=>{
  function openShop(){
   const at=available();
   if(!at||store)return false;
+  if(typeof LeafHarbor!=='undefined'&&LeafHarbor.armorDirections?.(at))return LeafHarbor.residentTalk();
   const host=supplyOnly(at.target)?null:bound(true);
   if(supplyOnly(at.target)&&!(window.LeafMarket&&window.LeafSupplyUI?.market))return false;
   // Never alias Windhaven to another merchant or enable preview trading here.
@@ -861,6 +863,7 @@ window.LeafGearUI=(()=>{
  ACTIONS.talk=function(...args){
   // The shop prompt still opens directly. Talk uses the standard story card.
   const counter=available();
+  if(typeof LeafHarbor!=='undefined'&&LeafHarbor.armorDirections?.(counter))return LeafHarbor.residentTalk();
   if(counter?.scene==='caldeonCity'){
    const hero=p,slot=activeCharacterSlot,{npcName,npcId,frame,line}=counter.npc;
    StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[line],alwaysShow:true},'field',()=>{
