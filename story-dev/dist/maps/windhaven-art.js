@@ -432,10 +432,18 @@ const FieldDetails=(()=>{
   const rune=p.kind==='rune',forest=['forest','mushrooms','path'].includes(p.kind);
   const h=p.kind==='stairs'?156:forest?110:136,w=forest?72:90;
   // The standalone town art viewer does not load the game's travel renderer.
-  if(!locked&&typeof SproutPortal!=='undefined')return SproutPortal.draw(c,p.x,p.y,SproutPortal.height,t);
+  if(typeof SproutPortal!=='undefined'){
+   if(!locked)return SproutPortal.draw(c,p.x,p.y);
+   t=SproutPortal.clock();
+  }
   c.save();c.translate(p.x,p.y-29);
   if(locked){
-   aura(c,0,-h*.44,127,'#130938',.95);
+   aura(c,0,-h*.44,127,'#130938',.91+.07*sin(t*2));
+   // A moving halo behind the chains leaves the padlock clearly visible.
+   for(let k=0;k<8;k++){
+    const a=t*.85+k*tau/8;
+    glint(c,cos(a)*w*.57,-h*.43+sin(a)*h*.48,2+sin(a*3),'#ffda86');
+   }
    for(const side of [-1,1]){
     c.save();c.translate(0,-h*.43);c.rotate(.34*side);
     for(let i=-7;i<=7;i++){

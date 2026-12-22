@@ -1886,7 +1886,7 @@ window.LeafRoads=(()=>{
    if(hidden)continue;
    if(x<cam-150||x>cam+W+150)continue;
    const lit=close(x,103),c=lit?'#ffe498':'#91f6fa';
-   SproutPortal.draw(g,x,GROUND,SproutPortal.height,t);
+   SproutPortal.draw(g,x,GROUND);
    const titleY=GROUND-SproutPortal.height-28;
    const dest=MAPS[to],h=dest.journey?.hunt;
    const target=objective()?.map;

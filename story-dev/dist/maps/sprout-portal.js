@@ -9,13 +9,31 @@ const SproutPortal=(()=>{
   image.src='assets/story/portal-flow72.webp';
   image.decode?.().catch(()=>{}); // An unavailable texture must not hide the entrance.
  }
- function fallback(g,red){
+ // Field simulation may be idle, paused or drawn with a fixed time. All portals
+ // advance on the same monotonic clock, including maps that omit the time argument.
+ function clock(){
+  const ms=typeof performance==='undefined'?Date.now():performance.now();
+  return ms*(reduced.matches ? .0004 : .001);
+ }
+ function fallback(g,red,t){
+  const sway=Math.sin(t*2.6);
   g.beginPath();g.ellipse(0,-70,48,65,0,0,Math.PI*2);
   g.fillStyle=red?'#dc102578':'#00a69566';g.fill();
   g.strokeStyle=red?'#86001c':'#095849';g.lineWidth=9;g.stroke();
   g.strokeStyle=red?'#ff6254':'#b1ffe0';g.lineWidth=5;g.stroke();
+  for(let k=0;k<3;k++){
+   const a=t*1.35+k*Math.PI*2/3;
+   g.strokeStyle=red?'#ffbe81':'#c3ffef';g.lineWidth=2;
+   g.beginPath();
+   for(let i=0;i<=16;i++){
+    const r=6+2*i,b=a+i*.145;
+    const x=Math.round(Math.cos(b)*r),y=Math.round(-70+Math.sin(b)*r*1.36);
+    if(i)g.lineTo(x,y);else g.moveTo(x,y);
+   }
+   g.stroke();
+  }
   for(const side of [-1,1]){
-   g.beginPath();g.ellipse(13*side,-145,16,7,-side*.5,0,Math.PI*2);
+   g.beginPath();g.ellipse(13*side+3*sway,-145+side*2*sway,16,7,-side*.5+sway*.16,0,Math.PI*2);
    g.fillStyle=red?'#ff9e4d':'#b8e537';g.fill();g.strokeStyle=red?'#8c1017':'#235b21';g.lineWidth=2;g.stroke();
   }
  }
@@ -40,20 +58,30 @@ const SproutPortal=(()=>{
   g.putImageData(pixels,0,0);last=n;
   return tile;
  }
- function draw(g,x,ground,size=height,seconds=0,red=false){
-  const n=reduced.matches?0:((Math.floor(seconds*fps)%frames)+frames)%frames;
-  const scale=size/height;
+ // Keep the old fifth parameter for maps already passing a frame time.
+ function draw(g,x,ground,size=height,_legacyTime,red=false){
+  const t=clock(),n=Math.floor(t*fps)%frames,scale=size/height;
+  const ready=image?.complete&&image.naturalWidth===w*columns&&image.naturalHeight===h*frames/columns;
+  let source=ready?image:null;
+  if(ready&&red){
+   // Local-file canvases may disallow pixel readback. Keep a moving red gate.
+   if(!tintBlocked){
+    try{source=crimson(n)}catch(err){
+     if(err.name!=='SecurityError')throw err;
+     tintBlocked=true;source=null;
+    }
+   }else source=null;
+  }
   g.save();
-  if(image?.complete&&image.naturalWidth===w*columns&&image.naturalHeight===h*frames/columns){
+  if(source){
    g.imageSmoothingEnabled=scale<1;
-   const source=red?crimson(n):image;
-   if(!source){g.translate(x,ground);g.scale(scale,scale);fallback(g,true);g.restore();return}
    g.drawImage(source,red?0:n%columns*w,red?0:Math.floor(n/columns)*h,w,h,
     Math.round(x-w*scale/2),Math.round(ground-foot*scale),Math.round(w*scale),Math.round(h*scale));
   }else{
-   g.translate(x,ground);g.scale(scale,scale);fallback(g,red);
+   g.translate(x,ground);g.scale(scale,scale);fallback(g,red,t);
   }
   g.restore();
  }
- return Object.freeze({height,draw});
+ let tintBlocked=false;
+ return Object.freeze({height,clock,draw});
 })();
