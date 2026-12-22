@@ -696,15 +696,22 @@ const LeafHarbor=(()=>{
  }
  // All layers share one continuous world; only the distant valley scrolls at a different rate.
  const avenueWidth=10800;
- const avenueKeys=['valley','road','park','homes','clock','arch','guild','smith','weapon','armor','potion','lion'];
+ const avenueKeys=['valley','road','park','homes','clock','arch','guild','smith','weapon','armor','potion','lion','cottage0','cottage1','cottage2','cottage3'];
  const blocks=[
   ['park',340],['park',1340],['park',2360],['park',3420],['park',4450],['park',5400],
   ['park',6460],['park',7510],['park',8490],['park',9080],['park',9890],
+  ['cottage0',478,528],['cottage1',790,518],
+  ['cottage3',2140,521],['cottage2',2448,530],
+  ['cottage0',5890,524,1],['cottage3',7206,526,1],['cottage1',8010,521,1],
+  ['cottage2',9644,528,1],['cottage0',10168,520],
   ['homes',110,519],['clock',8830,526],['homes',7600,524,1],
   ['homes',2900,516,1],['homes',6810,523],
   ['guild',1450,537],['smith',3360,535],['weapon',3930,534],['armor',4490,535],
   ['potion',6260,534],['arch',10610,531],['lion',5400,555]
  ];
+ // Decorative residences share coordinates with the minimap, never interaction targets.
+ const streetBuildings=blocks.filter(([key])=>key.startsWith('cottage')||['guild','clock','homes'].includes(key))
+  .map(([kind,x])=>({kind,x}));
  function drawAvenue(g,art,view,span){
   const {valley,road}=art;
   const shift=Math.round(Math.max(0,Math.min(1,view/(avenueWidth-span)))*(valley.naturalWidth-span));
@@ -776,7 +783,7 @@ const LeafHarbor=(()=>{
    },shadow(g,a){WindForest.shadow(g,a,574,[])},
     slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
    ids[storyId]=maps.push({storyId,name,caldeon:true,leafField,width,height:720,groundY:574,
-    ...(storyId===city?{spring:fountain,shops:counters}:{}),npcs,music:'caldeon',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
+    ...(storyId===city?{spring:fountain,shops:counters,streetBuildings}:{}),npcs,music:'caldeon',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
   }
   for(const [from,to,x,arrival,dir] of [[dock,gate,126,1510,-1],[gate,dock,1670,278,1],
     [gate,city,door,10460,-1],[city,gate,10610,322,1],

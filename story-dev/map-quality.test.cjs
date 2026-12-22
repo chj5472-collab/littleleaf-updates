@@ -60,6 +60,14 @@ test('칼데온 시가지 원본 배율, 카메라 전 구간과 동문 왕복 �
  assert.equal(f.enter(),art);
  assert.equal(city.width,10800);assert.equal(city.height,720);
  assert.equal(city.spring.x,city.width/2);assert.equal(city.groundY,574);
+ const cottages=city.streetBuildings.filter(b=>b.kind.startsWith('cottage'));
+ assert.equal(cottages.length,9);
+ assert.equal(new Set(cottages.map(b=>b.kind)).size,4);
+ for(const b of cottages){
+  assert(city.fieldLinks.every(l=>Math.abs(l.x-b.x)>200));
+  assert(city.npcs.every(n=>Math.abs(n.x-b.x)>160));
+  assert(Math.abs(city.spring.x-b.x)>310);
+ }
  const [valley,road]=art;
  for(const img of art){
   [img.naturalWidth,img.naturalHeight]=dimensions(path.join(dist,img.src));

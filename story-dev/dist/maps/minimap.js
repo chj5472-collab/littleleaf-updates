@@ -23,7 +23,7 @@ window.LeafMinimap=(()=>{
  };
  function theme(map){
   const id=map.storyId||'',style=String(map.journey?.style||'');
-  if(['village','windhaven','leafHarbor','home','homeYard','camp'].includes(id)||map.journey?.i===0||map.room||map.capitalStage!=null&&!map.mob)return 'town';
+  if(['village','windhaven','caldeonCity','leafHarbor','home','homeYard','camp'].includes(id)||map.journey?.i===0||map.room||map.capitalStage!=null&&!map.mob)return 'town';
   if(id==='fire'||id==='ruins'||/cinder|ember|ash/.test(style+id))return 'fire';
   if(/cave|crystal|hollow|frost|vault/.test(id+style)||map.journey?.i===6||map.journey?.secret)return 'cave';
   if(/water|tide|salt|coral|reef|stillwater/.test(id+style))return 'water';
@@ -123,6 +123,25 @@ window.LeafMinimap=(()=>{
   ledge(g,pos.x(0),pos.x(d.world),base,pal,town);
   for(const b of d.platforms)if(!b.movingTerrain&&finite(b.x)&&finite(b.y)&&b.w>0)ledge(g,pos.x(b.x),pos.x(b.x+b.w),pos.y(b.y),pal,town);
   for(const c of d.map.traversal?.climbs||[])if(finite(c.x)&&finite(c.top)&&finite(c.bottom))ladder(g,pos.x(c.x),pos.y(c.top),pos.y(c.bottom),c.type==='rope');
+  if(d.map.streetBuildings){
+   // Draw the residential skyline behind the interactive pins, in the cached layer only.
+   const roofs={cottage0:'#658ac0',cottage1:'#89a65a',cottage2:'#df8150',cottage3:'#aa739b',homes:'#bd6350',guild:'#628ec1',clock:'#5a9c9b'};
+   const u=clamp((width-20)/225,.54,1);
+   for(const {kind,x} of d.map.streetBuildings){
+    const tall=kind==='guild'||kind==='clock',h=tall?19:kind==='homes'?13:10;
+    g.save();g.translate(Math.round(pos.x(x)),base);g.scale(u,u);
+    const facade=(cx,level)=>{
+     rect(g,cx-3,level+3,6,-level-3,'#482e2a');
+     rect(g,cx-2,level+4,4,-level-5,'#bc8b5a');
+     for(let j=0;j<4;j++)rect(g,cx-1-j,level+j,2+j*2,1,roofs[kind]);
+     rect(g,cx-1,level+5,2,2,'#ffda83');
+     rect(g,cx-1,-3,2,3,'#57372f');
+    };
+    if(tall){facade(-6,-11);facade(6,-11)}
+    facade(0,-h);
+    g.restore();
+   }
+  }
   if(height>=48){
    const list=landmarks(d.map).sort((a,b)=>a.x-b.x);
    for(let i=0;i<list.length;i++){
