@@ -4,9 +4,11 @@ window.LeafFieldPreview=(()=>{
   let outfit=null,automatic=null;
   const current=row=>row&&row.owner===p&&row.slot===activeCharacterSlot&&row.sex===custom.gender;
   const hoe=()=>p.story?.id==='farm'&&p.story.status==='active'&&!!p.story.hoe&&!p.job;
+  const broom=()=>window.LeafChapter?.broomWorn?.()===true;
+  const toolInHand=()=>hoe()||broom();
   const real=()=>{
     const mask=window.LeafStoryOutfit.maskOf(p);
-    return hoe()?mask&~16513:mask;
+    return toolInHand()?mask&~16513:mask;
   };
   // A small forged, hooked blade and an ash handle. The fist covers the grip.
   let tool;
@@ -35,12 +37,23 @@ window.LeafFieldPreview=(()=>{
   }
   function drawHoe(g,x,y,angle,unit){
     g.save();g.translate(x,y);g.rotate(angle-.13);g.scale(unit,unit);
-    g.drawImage(hoeArt(),-12,-20,112,80);g.restore();
+    if(broom()){
+      const strip=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+      strip(-15,-4,75,9,'#45251c');strip(-13,-2,71,5,'#b57436');strip(-12,-2,68,2,'#ffe2a2');
+      for(let i=-4;i<=4;i++){
+        g.save();g.translate(48,i*1.5);g.rotate(i*.095);
+        const len=33-(Math.abs(i)%3)*2;
+        strip(0,-4,len,8,'#62331d');strip(1,-2,len-3,5,i%2?'#e6a33f':'#ffd674');
+        strip(8,-1,len-13,1,'#aa6125');g.restore();
+      }
+      strip(45,-10,10,21,'#502626');strip(47,-9,6,19,'#b33b27');strip(49,-8,2,16,'#ffaf52');
+    }else g.drawImage(hoeArt(),-12,-20,112,80);
+    g.restore();
   }
   function paint(g,image){
     g.drawImage(image.surface,-image.x,-image.y);
     const r=image.grip;
-    if(r&&hoe())drawHoe(g,r.x,r.y,r.angle,r.length/64);
+    if(r&&toolInHand())drawHoe(g,r.x,r.y,r.angle,r.length/64);
   }
   const identity=()=>({owner:p,slot:activeCharacterSlot,sex:custom.gender});
   function discard(){
@@ -49,7 +62,7 @@ window.LeafFieldPreview=(()=>{
   function verify(){
     if(!started||p.job||!Number.isInteger(activeCharacterSlot)||
        (outfit&&!current(outfit))||(automatic&&!current(automatic)))discard();
-    if(outfit&&(outfit.baseline!==real()||hoe()))discard();
+    if(outfit&&(outfit.baseline!==real()||toolInHand()))discard();
   }
   function snapshot(){
     verify();
@@ -113,7 +126,7 @@ window.LeafFieldPreview=(()=>{
     status();return sync();
   }
   async function preview(mask,signal,onFirst){
-    if(hoe()||!eligible()||!Number.isInteger(mask)||mask<0||mask>0x1fffff)return false;
+    if(toolInHand()||!eligible()||!Number.isInteger(mask)||mask<0||mask>0x1fffff)return false;
     const next={...identity(),mask,baseline:real(),clips:{}};
     if(mask||p.story?.id){
       await window.LeafFieldKit.bake(next.sex,mask,(...args)=>{
@@ -151,7 +164,7 @@ window.LeafFieldPreview=(()=>{
       adventurerLayerPose=(...args)=>{frame=original(...args);frame.showSword=false;return frame};
       shown=drawLayeredAdventurer(g,x,y,scale,walk,attack);
     }finally{adventurerLayerPose=original}
-    if(shown&&frame&&hoe()){
+    if(shown&&frame&&toolInHand()){
       const u=124*scale/.85/1507;
       g.save();g.translate(x,y);g.scale((attack?.dir??p.dir)*u,u);g.translate(-295,-1507);
       g.translate(287+frame.reach,1054+frame.bob);g.rotate(frame.lean);g.translate(-287,-1054);
@@ -165,7 +178,7 @@ window.LeafFieldPreview=(()=>{
   }
   // Follow the original player's pose clock, airborne check, direction, field scale and hit flash.
   function bareHands(){
-    return !hoe()&&!(outfit&&!Number.isInteger(outfit.mask))&&!((outfit?.mask??real())&1);
+    return !toolInHand()&&!(outfit&&!Number.isInteger(outfit.mask))&&!((outfit?.mask??real())&1);
   }
   function draw(g,x,y,scale,walk,attack){
     if(g!==ctx)return false;

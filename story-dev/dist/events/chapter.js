@@ -209,6 +209,38 @@ window.LeafChapter=(()=>{
   cam=cameraForPlayer();save();return true;
  }
  // Keep the forest population alive through the last kill, report and later visits.
+ // A quest tool occupies the weapon hand without adding a sellable gear roll.
+ const hasBroom=()=>!p.job&&state()?.palaceStep>=4;
+ const broomWorn=()=>hasBroom()&&state().broomEquipped===true&&!p.gear?.equipped?.blade;
+ function toggleBroom(unequip){
+  if(!hasBroom())return false;
+  const book=state(),uid=p.gear?.equipped?.blade;
+  if(uid&&!unequip?.(uid))return false;
+  if(state()!==book||p.gear?.equipped?.blade)return false;
+  book.broomEquipped=!!uid||!book.broomEquipped;
+  save();hud();return true;
+ }
+ const dustCount=10;
+ const cleared=()=>state()?.dustCleared||0;
+ const swept=i=>!!(cleared()&(1<<i));
+ function dustTotal(){
+  let count=0;
+  for(let i=0;i<dustCount;i++)if(swept(i))count++;
+  return count;
+ }
+ function populateDust(){
+  if(place()!=='caldeonBarracks'||!hasBroom())return;
+  const width=MAPS[p.map].width;
+  for(let i=0;i<dustCount;i++){
+   if(swept(i))continue;
+   const x=Math.round(390+i*(width-560)/(dustCount-1));
+   mobs.push(Object.assign(spawn(x,GROUND),{storyMob:true,source:'cleaning',dust:true,dustIndex:i,
+    name:'먼지구름',level:0,hp:3,maxHP:3,xp:0,touch:0}));
+  }
+ }
+ function sweep(m,kind){
+  return kind==='basic'&&broomWorn()&&place()==='caldeonBarracks'&&mobs.includes(m)&&!swept(m.dustIndex);
+ }
  function spawnInfo(){
   const level=MAPS[p.map]?.huntLevel;
   if(level&&completed())return {boss:false,level,cap:MAPS[p.map].highlands?.patrol?.capacity??24};
@@ -216,6 +248,12 @@ window.LeafChapter=(()=>{
   return {boss:false,cap:MAPS[p.map].highlands?.patrol?.capacity??6};
  }
  function kill(m,kind){
+  if(m.dust){
+   if(m.alive!==false||m.hp!==0||!sweep(m,kind))return;
+   state().dustCleared=cleared()|(1<<m.dustIndex);
+   // Leave the defeated sprite for the engine's short death animation.
+   save();hud();return;
+  }
   if(!spawnInfo()||!m.storyMob||m.source!=='story'||m.storyBoss||m.alive!==false||
      m.monsterId!==StoryField.monsterId(MAPS[p.map],false,'story')||!mobs.includes(m))return;
   const level=MAPS[p.map].huntLevel;
@@ -699,13 +737,18 @@ window.LeafChapter=(()=>{
     requestMap:key==='caldeonAcademy'?map:Story.ids.caldeonCity,region:MAPS[map].name,status:done?'completed':'active',claimed:done,reward:null,
     objectives:[{kind:'talk',label:MAPS[map].name+' · '+npc+'과 대화',count:Number(done),total:1}]};
   });
-  if(step>=4)quests.push({
+  if(step>=4){
+   const count=dustTotal(),done=count===dustCount,inside=place()==='caldeonBarracks';
+   const label=done?'먼지구름 청소 완료':!inside?'기사단 생활관으로 이동':!broomWorn()?
+    '인벤토리 장비 탭에서 빗자루 장착':'빗자루 기본 공격으로 먼지구름 제거';
+   quests.push({
    id:'caldeon:cleaning',type:'main',level:10,title:'검 대신 빗자루',npc:'기사단장',npcId:'knightCommander',
    requestMap:Story.ids.caldeonAcademy,map:Story.ids.caldeonBarracks,region:'기사단 생활관',
-   status:'active',claimed:false,reward:null,
-   description:'기사단장은 아직 전사가 될 자격이 없다며 훈련소 청소를 맡겼다. 먼저 훈련소 오른쪽에 있는 기사단 생활관으로 가자.',
-   objectives:[{kind:'move',label:'기사단 생활관으로 이동',count:0,total:1}]
-  });
+   status:done?'completed':'active',claimed:done,reward:null,
+   description:'기사단 생활관을 청소하자. 장비 탭에서 빗자루를 더블 클릭해 장착하고 기본 공격으로 먼지구름을 세 번씩 쓸어 내자.',
+   objectives:[{kind:'kill',label,count,total:dustCount}]
+   });
+  }
   return quests;
  }
  function capitalTask(){
@@ -779,6 +822,6 @@ window.LeafChapter=(()=>{
   if(city)list.push(city,...palaceQuests());
   return list;
  }
- return {cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
+ return {hasBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

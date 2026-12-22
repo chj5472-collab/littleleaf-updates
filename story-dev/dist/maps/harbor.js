@@ -528,7 +528,10 @@ const LeafHarbor=(()=>{
    book.palaceStep=next;
    if(next===3){
     if(!LeafChapter.cross(palace,academy)){book.palaceStep=2;return}
-   }else save();
+   }else{
+    save();
+    if(next===4)msg('빗자루를 받았다. 인벤토리 장비 탭에서 더블 클릭해 장착하자.');
+   }
    hud();
   }).finally(()=>{if(meeting===scene)meeting=null});
   return true;
@@ -630,6 +633,41 @@ const LeafHarbor=(()=>{
    {type:'fade',opacity:1,ms:360}
   ],3,pose);
  }
+ // Pixel clusters lift independently, then scatter as the last sweep lands.
+ function drawDust(g,m,t,view,span){
+  if(!m.dust)return false;
+  if(m.x<view-90||m.x>view+span+90)return true;
+  const phase=t*3+m.dustIndex*1.73,hit=m.hurt>0;
+  const fade=m.alive?1:Math.min(1,Math.max(0,m.death/.38));
+  if(!fade)return true;
+  g.save();g.translate(Math.round(m.x),m.y);
+  g.globalAlpha*=fade;
+  g.fillStyle='#35213255';g.fillRect(-25,-4,50,5);
+  g.translate(0,-28-Math.round(Math.sin(phase)*3));
+  const pixel=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h)};
+  for(let i=0;i<9;i++){
+   const a=i*2.4+phase*.28;
+   pixel(Math.cos(a)*(37+i%4*2),Math.sin(a)*22-7,3,3,i%2?'#e8d6ae':'#837685');
+  }
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4,scatter=1-fade;
+   const x=Math.cos(a)*(21+scatter*48),y=Math.sin(a)*(13+scatter*30)+Math.sin(phase+i)*2-scatter*24;
+   for(const [r,c] of [[15,'#493f55'],[12,hit?'#fff4d1':'#918596']]){
+    pixel(x-r,y-r+6,r*2,r*2-12,c);pixel(x-r+6,y-r,r*2-12,r*2,c);
+   }
+   pixel(x-6,y-9,12,3,'#ded1c6');pixel(x-9,y-6,6,3,'#c4b5ae');
+  }
+  if(m.alive){
+   pixel(-19,-10,38,22,hit?'#ffedcd':'#817687');
+   for(const side of [-1,1]){
+    const x=side*10;
+    pixel(x-4,-6,8,hit?3:11,'#30253b');
+    if(!hit)pixel(x-2,-5,4,5,'#fff6bd');
+   }
+   pixel(-3,6,6,3,'#392f46');
+  }
+  g.restore();return true;
+ }
  function interview(){
   const chief=line=>say('기사단장',line);
   return runMeeting([
@@ -659,7 +697,8 @@ const LeafHarbor=(()=>{
    chief('검은 집어넣어라. 가서 훈련소 청소나 하고 와.'),
    heroLine('……청소요?'),
    chief('그래. 훈련을 마치고 돌아온 녀석들이 맨발로 다닐 곳이다. 바닥에 박힌 가시 하나도 남기지 마라.'),
-   chief('오른쪽에 있는 기사단 생활관부터다.'),
+   chief('자, 이 빗자루를 받아라. 오른쪽에 있는 기사단 생활관부터다.'),
+   chief('먼지구름에 칼을 휘둘러 봐야 도로 뭉칠 뿐이야. 빗자루를 손에 들고 세 번씩 쓸어 내거라.'),
    heroLine('……예, 단장님.'),
    {type:'face',dir:1},
    {type:'focus',x:p.x,y:360,zoom:1,ms:440}
@@ -736,6 +775,7 @@ const LeafHarbor=(()=>{
   if(place===city&&journal()?.cityIntro&&!p.story.springs?.active?.[fountain.id])
    return [fountain.x,fountain.y,'talk','사자 분수 앞에서 생명의 샘 등록'];
   const step=palaceStep(),map=MAPS[p.map];
+  if(step===4&&LeafChapter.dustTotal()===10)return [];
   if(step===3||step===4){
    if(place===academy&&step===3)return [knight.x,knight.y,'talk','기사단장과 대화'];
    if(place===barracks&&step===4)return [];
@@ -973,7 +1013,7 @@ const LeafHarbor=(()=>{
     if(layers?.neighbors.complete&&!layers.neighbors.naturalWidth)loadNeighbors(layers.neighbors);
     return images()
    },shadow(g,a){WindForest.shadow(g,a,574,[])},
-    slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
+    slime:storyId===barracks?drawDust:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
    ids[storyId]=maps.push({storyId,name,caldeon:true,leafField,width,height:720,groundY:574,
     ...(storyId===city?{spring:fountain,shops:counters,streetBuildings}:{}),npcs,music:'caldeon',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
   }

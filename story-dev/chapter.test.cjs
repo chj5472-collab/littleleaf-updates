@@ -1672,6 +1672,28 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   assert.equal(L.capitalTask().map,s.ids.caldeonBarracks);assert.equal(L.focus()[0],1494);
   p.x=L.focus()[0];assert(L.portal());assert.equal(p.map,s.ids.caldeonBarracks);
   assert.equal(L.focus().length,0);assert(!events.active());assert.equal(L.capitalTask().id,'caldeon:cleaning');
+  assert(L.hasBroom());assert(!L.broomWorn());
+  assert.equal(c.mobs.length,10);assert(c.mobs.every(m=>m.dust&&m.xp===0&&m.hp===3));
+  assert.match(L.capitalTask().objectives[0].label,/빗자루 장착/);
+  if(process.env.LEAF_TEST_DIST){
+   const src=installTravel(c),xp=p.xp,coins=p.coins;
+   Object.assign(c,{isPaladin:()=>false,isBreaker:()=>false,floats:[],time:1,fieldArtScale:{monster:1},
+    clearElementalStatuses:noop,offerSoul:noop,invalidateDruidLinkMonster:noop,offerDruidFertilizer:noop,
+    monsterDeathDuration:()=>.38,gainXP:()=>assert.fail('dust gave XP')});
+   const hit=vm.runInContext(src.slice(src.indexOf('function damageMob('),src.indexOf('function launchRock('))+';damageMob',c);
+   const strike=(m,kind='basic')=>hit(m,kind,1,99999,0,false);
+   const m=c.mobs[0];
+   strike(m);assert.equal(m.hp,3);
+   assert(L.toggleBroom());strike(m,'rock');strike(m,'punch');assert.equal(m.hp,3);
+   strike(m);assert.equal(m.hp,2);strike(m);assert.equal(m.hp,1);strike(m);assert(!m.alive);
+   L.respawn(100);assert.equal(L.dustTotal(),1);assert.equal(c.mobs.filter(m=>m.alive).length,9);
+   p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
+   assert.equal(c.mobs.length,9);assert(L.broomWorn());
+   assert.equal(L.capitalTask().objectives[0].count,1);
+   for(const other of c.mobs){strike(other);strike(other);strike(other)}
+   assert.equal(L.dustTotal(),10);assert.equal(p.xp,xp);assert.equal(p.coins,coins);
+   assert(log().completedIds.includes('caldeon:cleaning'));c.loadMap(p.map);assert.equal(c.mobs.length,0);
+  }
   p.x=119;assert(L.portal());assert.equal(p.map,s.ids.caldeonAcademy);
   p.x=117;assert(L.portal());p.x=900;assert(s.talk());assert(!events.active());
   assert.equal(conversation.npcId,'royalCommander');

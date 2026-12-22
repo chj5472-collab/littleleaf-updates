@@ -89,6 +89,8 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    notify=window.LeafGearFeedback?.watch?.(player,slot);
    if(kind==='equip'&&gear.equipped[part]!==uid){
     result=model.equip(uid);
+    if(result&&part==='blade'&&player.story?.journal?.windhaven?.broomEquipped)
+     player.story.journal.windhaven.broomEquipped=false;
     if(result)manualEquip({player,slot,uid,source:'manual'});
    }else if(kind==='unequip'&&gear.equipped[part]===uid)result=model.unequip(part);
   }

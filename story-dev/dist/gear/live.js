@@ -293,6 +293,12 @@ window.LeafGearUI=(()=>{
      });
     }:null,'ll-spot');
     slot.dataset.part=String(j);
+    if(j===0&&window.LeafChapter?.broomWorn?.()){
+     slot.append(broomIcon(),el('small','','빗자루'));
+     slot.setAttribute('aria-label','기사단 빗자루 · 착용 중');
+     slot.onclick=()=>{if(current()&&LeafChapter.broomWorn()&&LeafChapter.toggleBroom()){field.reset();refreshCharacter()}};
+     slot.disabled=false;vista.append(slot);continue;
+    }
     if(j===0&&hoe){
      slot.append(hoeIcon(),el('small','','호미'));
      slot.setAttribute('aria-label','베론의 호미 · 착용 중');slot.disabled=true;
@@ -361,6 +367,11 @@ window.LeafGearUI=(()=>{
    receipt:(a,row)=>first?.offer?.(row.itemId)?detail(list.indexOf(row.itemId)):info.receipt(a,row)}};
  }
  const hideTip=info.hide,organizer=window.LeafBag;
+ function broomIcon(){
+  const icon=el('i','ll-hoe');
+  icon.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#48291c" stroke-width="2" stroke-linejoin="round"><path fill="#bd7731" d="M14 24 34 3 37 6 17 27Z"/><path fill="#fac453" d="M14 17 23 25 15 38 3 36 2 25Z"/><path stroke="#ac6b28" d="M14 23 5 32M16 25 9 35M19 26 13 35"/><path fill="#b63122" d="M13 18 17 15 26 23 22 27Z"/></g></svg>';
+  return icon;
+ }
  function hoeIcon(){
   const icon=el('i','ll-hoe');
   icon.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#432819" stroke-width="2" stroke-linejoin="round"><path fill="#c18543" d="M4 33 27 7l4 4L9 37H5Z"/><path fill="#888e88" d="M19 4h9l8 8-1 8-7 8-3-12-8-7Z"/></g><path fill="#fff5bb" d="M6 33 22 15 8 34ZM19 7l8-1 7 7-8-5ZM28 24l6-8-1 4Z"/></svg>';
@@ -476,6 +487,14 @@ window.LeafGearUI=(()=>{
    }
   }else{
    const a=p.story;
+   if(window.LeafChapter?.hasBroom?.()){
+    const worn=LeafChapter.broomWorn();
+    const tool=add(broomIcon(),'기사단 빗자루 · 생활관 청소용',worn,()=>{
+     if(!LeafChapter.toggleBroom(uid=>perform(host,'unequip',{uid})))return;
+     field.reset();refreshInventory();
+    },null,'',()=>({tag:'퀘스트 장비',detail:'장착 후 기본 공격으로 먼지구름을 세 번 쓸어 내세요.'}));
+    if(!worn&&MAPS[p.map]?.storyId==='caldeonBarracks'&&LeafChapter.dustTotal()<10)tool.classList.add('ll-objective');
+   }
    if(a?.id==='farm'&&a.status==='active'&&a.hoeIssued){
     const hoe=add(hoeIcon(),'베론의 호미 · 당근 수확용 농기구',!!a.hoe,a.hoe?null:()=>{
      if(p.story!==a||!Story.match())return;

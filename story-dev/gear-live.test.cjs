@@ -5,8 +5,9 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const gear=name=>read('dist/gear/'+name+'.js');
 class Node {
+ after(node){if(this.parentNode){const siblings=this.parentNode.children;siblings.splice(siblings.indexOf(this)+1,0,node);node.parentNode=this.parentNode}}
  constructor(tag){
-  this.tag=tag;this.children=[];this.className='';this.style={};this.dataset={};
+  this.tag=tag;this.children=[];this.className='';this.style={setProperty(k,v){this[k]=v}};this.dataset={};
   this.classList={remove:name=>this.className=this.className.split(' ').filter(x=>x!==name).join(' '),add:name=>this.className+=' '+name,toggle:(name,on)=>{if(on)this.classList.add(name)}};
  }
  append(...nodes){for(const n of nodes){n.parentNode=this;this.children.push(n)}}
@@ -2071,4 +2072,22 @@ test('Mia hand follows shop purchase, inventory, and mana potion use',()=>{
  assert.equal(step().node,c.$('openInventory'));c.inventoryTab='소비';c.openMenu('inventory');
  assert.equal(step().node.dataset.supply,'mp_potion');step().node.ondblclick();
  assert.equal(c.p.story.count,2);assert(!step());
+});
+
+test('barracks broom swaps with a real blade without selling, duplicating or deleting it',()=>{
+ const {c,run,bag,details}=setup(true);
+ c.LeafWindhaven={list:()=>[]};run(read('dist/events/chapter.js'));
+ const book={palaceStep:4};c.p.story={id:'patrol',journal:{windhaven:book}};
+ c.p.map=0;c.MAPS[0]={storyId:'caldeonBarracks'};
+ const model=c.LeafEquipment.create({player:c.p,slot:0});
+ const blade=model.receive('iron_dagger');model.equip(blade.uid);
+ c.menuOpen='inventory';c.refreshInventory();
+ const cell=name=>bag.querySelectorAll('.ll-cell').find(n=>n['aria-label']?.includes(name));
+ cell('기사단 빗자루').ondblclick();
+ assert(c.LeafChapter.broomWorn());assert.equal(c.p.gear.equipped.blade,null);
+ c.menuOpen='character';c.refreshCharacter();
+ assert.match(details.querySelector('.ll-spot')['aria-label'],/빗자루/);
+ c.menuOpen='inventory';c.refreshInventory();cell('무쇠 단검').ondblclick();
+ assert(!book.broomEquipped);assert.equal(c.p.gear.equipped.blade,blade.uid);
+ assert.equal(c.p.gear.inventory.length,1);
 });

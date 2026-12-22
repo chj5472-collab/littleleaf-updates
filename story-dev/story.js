@@ -441,6 +441,7 @@ const Story=(()=>{
   }
   if(MAPS[p.map]?.ascent!=null){prepareDropArt();return AscentHunt.populate(MAPS[p.map]);}
   if(chapter()||forestEnd()&&travel()){mobs=mobs.filter(m=>!m.storyMob);
+   if(locations()==='caldeonBarracks')return LeafChapter.populateDust();
    const plan=LeafChapter.spawnInfo();
    if(plan)for(let i=0;i<plan.cap;i++)summon(725+i*207,plan.boss,'story');
    return}
@@ -1309,8 +1310,9 @@ const Story=(()=>{
    b.hidden=q?.status!=='active';
    if(!b.hidden){
     if(b.dataset.ready!=='story')b.open=true;
-    b.dataset.ready='story';$('questTitle').textContent=q.title;$('count').textContent='0 / 1';
-    $('questText').textContent=q.objectives[0].label;$('questProgress').max=1;$('questProgress').value=0;
+    b.dataset.ready='story';const goal=q.objectives[0];
+    $('questTitle').textContent=q.title;$('count').textContent=goal.count+' / '+goal.total;
+    $('questText').textContent=goal.label;$('questProgress').max=goal.total;$('questProgress').value=goal.count;
    }
    return;
   }
