@@ -27,30 +27,32 @@ window.LeafDisplay=(()=>{
  const full=make('button','전체화면으로 전환'),note=make('p','');
  full.type='button';note.className='leaf-fullscreen-note';
  note.setAttribute('role','status');note.hidden=true;
- // Electron handles F11 at the window level. The settings button uses
- // the Fullscreen API so installed V4 launchers can receive this change.
+ // V4 versions without the bridge still support the physical F11 key.
+ const native=window.leafFullscreen,legacy=!native&&window.location?.protocol==='leaf:';
+ function showMode(active){
+  full.textContent=active?'창 모드로 전환':'전체화면으로 전환';
+  full.hidden=legacy;
+  note.hidden=!legacy;
+  if(legacy)note.textContent='F11로 전체화면과 창 모드를 전환하세요. 버튼을 사용하려면 개발판 실행기 패치가 필요합니다.';
+ }
+ function failed(){
+  note.textContent='전체화면 전환이 안 되면 F11 키를 눌러 주세요.';
+  note.hidden=false;
+ }
  function syncScreen(){
-  const htmlFull=!!document.fullscreenElement;
-  const nativeFull=!htmlFull&&(window.matchMedia?.('(display-mode: fullscreen)').matches||
-   (window.location?.protocol==='leaf:'&&window.screen&&innerWidth===screen.width&&innerHeight===screen.height));
-  full.hidden=!!nativeFull;
-  full.textContent=htmlFull?'창 모드로 전환':'전체화면으로 전환';
-  note.textContent=nativeFull?'전체화면 사용 중 · F11로 창 모드 전환':'';
-  note.hidden=!nativeFull;
+  if(native)native.current().then(showMode,failed);
+  else showMode(!!document.fullscreenElement);
  }
  full.onclick=async()=>{
   full.disabled=true;
   try{
-   if(document.fullscreenElement)await document.exitFullscreen();
+   if(native)showMode(await native.toggle());
+   else if(document.fullscreenElement)await document.exitFullscreen();
    else await document.documentElement.requestFullscreen();
-   syncScreen();
-  }catch{
-   note.textContent='F11 키로 전체화면과 창 모드를 전환할 수 있어요.';
-   note.hidden=false;
-  }finally{full.disabled=false}
+  }catch{failed()}finally{full.disabled=false}
  };
- document.addEventListener('fullscreenchange',syncScreen);
- window.addEventListener('resize',()=>{if(dialog.open)syncScreen()});
+ if(native)native.onChange(showMode);
+ else document.addEventListener('fullscreenchange',syncScreen);
  size.value=prefs.size;label.append(size);dialog.append(title,full,note,label);
  for(const [id,name] of [['damage','피해 숫자'],['notices','사냥·획득 알림']]){
   const line=make('label',name),check=make('input','');check.type='checkbox';check.checked=prefs[id];

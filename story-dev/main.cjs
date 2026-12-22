@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, Menu, net, protocol } = require('electron');
+const { app, BrowserWindow, dialog, Menu, net, protocol, ipcMain } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
@@ -54,16 +54,32 @@ if (!app.requestSingleInstanceLock()) {
     win = new BrowserWindow({
       title: '리틀리프 · 스토리 개발판', width: 1280, height: 720, useContentSize: true,
       backgroundColor: '#18271d', show: false,
-      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false }
+      webPreferences: { preload: path.join(__dirname,'fullscreen.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false }
     });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (event, url) => {
       if (url !== titleUrl) event.preventDefault();
     });
+    function toggleFullscreen(){
+      win.setFullScreen(!win.isFullScreen());
+    }
+    ipcMain.handle('leaf:fullscreen',(event,action)=>{
+      const wc=win.webContents;
+      if(event.sender!==wc||event.senderFrame!==wc.mainFrame||wc.getURL()!==titleUrl)
+        throw Error('Invalid fullscreen caller');
+      if(action==='toggle')toggleFullscreen();
+      return win.isFullScreen();
+    });
+    const notifyScreen=()=>{
+      if(!win.isDestroyed()&&win.webContents.getURL()===titleUrl)
+        win.webContents.send('leaf:fullscreen-state',win.isFullScreen());
+    };
+    win.on('enter-full-screen',notifyScreen);
+    win.on('leave-full-screen',notifyScreen);
     win.webContents.on('before-input-event', (event, key) => {
       if (key.key !== 'F11') return;
       event.preventDefault();
-      if (key.type === 'keyDown' && !key.isAutoRepeat) win.setFullScreen(!win.isFullScreen());
+      if (key.type === 'keyDown' && !key.isAutoRepeat) toggleFullscreen();
     });
     win.once('ready-to-show', () => win.show());
     win.webContents.session.setPermissionRequestHandler((wc,permission,callback)=>callback(false));

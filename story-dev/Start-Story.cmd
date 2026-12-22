@@ -18,7 +18,7 @@ robocopy "%src%" "%rt%" *.dll *.pak *.bin *.dat *.json LittleLeaf.exe /r:1 /w:1 
 if errorlevel 8 goto failure
 robocopy "%src%\locales" "%rt%\locales" *.pak /r:1 /w:1 /njh /njs /ndl /nfl
 if errorlevel 8 goto failure
-robocopy "%~dp0." "%rt%\resources\app" main.cjs update.cjs asset-path.cjs patch.cjs package.json base.json snapshot.json rules.json story.js lab.js /r:1 /w:1 /njh /njs /ndl /nfl
+robocopy "%~dp0." "%rt%\resources\app" main.cjs fullscreen.cjs update.cjs asset-path.cjs patch.cjs package.json base.json snapshot.json rules.json story.js lab.js /r:1 /w:1 /njh /njs /ndl /nfl
 if errorlevel 8 goto failure
 if not exist "%~dp0snapshot.json" goto failure
 robocopy "%~dp0dist" "%rt%\resources\app\dist" /e /r:1 /w:1 /njh /njs /ndl /nfl
