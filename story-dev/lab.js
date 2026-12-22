@@ -72,6 +72,7 @@
   }
   group.appendChild(option);
  }
+ const nightRoom='caldeonBarracks:night';
  function fillMaps(){
   const select=el('map');select.replaceChildren();
   const indices=new Set([...mapRoute.map(id=>s.ids[id]),...MAPS.keys()]);
@@ -84,8 +85,10 @@
    const name=m.name||jobs()[job]?.name+' 교관실';
    const detail=m.storyId==='cave'?' · Lv.10 보스':m.journey?' · '+m.range:'';
    addChoice(select,String(n+1).padStart(2,'0')+' · '+name+detail,i,job);
+   if(m.storyId==='caldeonBarracks'&&m.leafField?.setNight)
+    addChoice(select,'기사단 생활관 · 침실 (밤)',nightRoom,job);
   }
-  select.value=onRoute(p.map)?String(p.map):select.options[0]?.value??'';
+  select.value=MAPS[p.map]?.leafField?.isNight?.()?nightRoom:onRoute(p.map)?String(p.map):select.options[0]?.value??'';
   el('go').disabled=!select.options.length;
  }
  const routes=()=>window.LeafChapter?.debugRoutes?.()||[];
@@ -182,6 +185,12 @@
  wire('close',()=>{});
  wire('go',()=>{
   const value=el('map').value;
+  if(value===nightRoom&&MAPS[s.ids.caldeonBarracks]?.leafField?.setNight){
+   const i=s.ids.caldeonBarracks;
+   if(p.map!==i)loadMap(i);
+   MAPS[i].leafField.setNight(true);
+   return msg(MAPS[i].name+' (밤) · 개발 이동');
+  }
   if(value!==''&&onRoute(Number(value)))go(Number(value));
  });
  wire('cottage',()=>{

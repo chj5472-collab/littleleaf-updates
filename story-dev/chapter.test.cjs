@@ -1136,7 +1136,7 @@ test('F8 visits every installed field and groups the warrior harbor, city, mento
   vm.runInContext(fs.readFileSync(__dirname+'/dist/'+file+'.js','utf8'),c);
  c.LeafRoads.install();c.LeafRoads.installSecrets();
  const select=get('lab-map'),history=JSON.stringify(p.story.history);
- f8();const options=select.options;f8();
+ f8();const options=select.options.filter(o=>Number.isInteger(Number(o.value)));f8();
  assert.equal(new Set(options.map(o=>o.value)).size,c.MAPS.length);
  assert.equal(options.length,c.MAPS.length);
  assert.equal(select.children.filter(g=>g.label==='(전사)').length,1);
@@ -1148,6 +1148,21 @@ test('F8 visits every installed field and groups the warrior harbor, city, mento
   assert.equal(p.map,Number(o.value),o.text);
  }
  assert.equal(JSON.stringify(p.story.history),history);
+});
+test('F8 night barracks shares the day room, cleaning state and return portal',()=>{
+ const {s,c,p,get,f8,L}=harborLab(),i=s.ids.caldeonBarracks,room=c.MAPS[i].leafField;
+ f8();const map=get('lab-map'),night=map.options.find(o=>o.text.includes('생활관 · 침실 (밤)'));
+ assert.match(night.text,/^\(전사\)/);
+ map.value=night.value;get('lab-go').onclick();
+ assert.equal(p.map,i);assert(room.isNight());
+ f8();assert.equal(map.value,night.value);
+ get('lab-stage').value='caldeon:cleaning';get('lab-jump').onclick();
+ assert(!room.isNight());assert.equal(c.mobs.length,10);
+ const before=JSON.stringify(p.story);
+ f8();map.value=night.value;get('lab-go').onclick();
+ assert(room.isNight());assert.equal(JSON.stringify(p.story),before);
+ p.x=119;assert(L.portal());assert.equal(p.map,s.ids.caldeonAcademy);
+ p.x=1494;assert(L.portal());assert.equal(p.map,i);assert(!room.isNight());
 });
 test('F8 starts departure, city scenes and all five warrior journal objectives without payouts',()=>{
  const {s,c,L,p,get,f8}=harborLab(),select=get('lab-stage'),history=JSON.stringify(p.story.history);

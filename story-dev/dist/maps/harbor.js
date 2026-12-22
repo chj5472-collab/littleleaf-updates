@@ -960,7 +960,7 @@ const LeafHarbor=(()=>{
    const outside=storyId===gate,npcs=residents.filter(n=>n.map===storyId);
    // Raised lances pass behind the commander. Keep the quest interaction order.
    const drawOrder=storyId===palace?[...npcs.filter(n=>n.phase),...npcs.filter(n=>!n.phase)]:npcs;
-   let art,layers,streetBase;
+   let art,layers,streetBase,night=false;
    function loadNeighbors(people){
     const src='assets/story/'+path+'/neighbors.webp';
     // Retry a failed local image once. A later visit can start a fresh attempt.
@@ -997,6 +997,11 @@ const LeafHarbor=(()=>{
      drawAvenue(g,layers,view,span);
      drawStreetLife(g,layers.neighbors,view,span,time||0);
     }else g.drawImage(vista,0,0);
+    // Same room and collision plane. Shade only the artwork, before actors and portals.
+    if(night){
+     g.fillStyle='rgba(4, 9, 30, 0.72)';
+     g.fillRect(0,0,width,720);
+    }
     if(outside)guard.x=guardPosition();
     drawResidents(g,meeting?.pose?.aim?drawOrder:npcs,view,span,time);
     const scene=storyId===palace?meeting?.pose:null;
@@ -1008,12 +1013,16 @@ const LeafHarbor=(()=>{
     // The main draw loop waits for every required image. Street life can load in parallel.
     return layers&&!layers.neighbors.naturalWidth?streetBase:all;
    },draw,enter(){
-    inspection=null;guard.x=post;
+    night=false;inspection=null;guard.x=post;
     if(storyId===academy){npcs.length=0;if(palaceStep()>=3)npcs.push(knight)}
     if(layers?.neighbors.complete&&!layers.neighbors.naturalWidth)loadNeighbors(layers.neighbors);
     return images()
    },shadow(g,a){WindForest.shadow(g,a,574,[])},
     slime:storyId===barracks?drawDust:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
+   if(storyId===barracks){
+    leafField.setNight=enabled=>{night=!!enabled};
+    leafField.isNight=()=>night;
+   }
    ids[storyId]=maps.push({storyId,name,caldeon:true,leafField,width,height:720,groundY:574,
     ...(storyId===city?{spring:fountain,shops:counters,streetBuildings}:{}),npcs,music:'caldeon',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
   }

@@ -154,6 +154,16 @@ test('기사단 네 맵의 원본 배율, 이동 범위와 왕복 포탈',()=>{
    assert(f.draw({save(){},restore(){},translate(x,y){calls.push([x,y])},drawImage(...args){calls.push(args)}},view,1280,0));
    assert.deepEqual(calls,[[-view,0],[art,0,0]]);
   }
+  if(id==='Barracks'){
+   f.setNight(true);
+   for(const view of [0,300,600]){
+    const calls=[];
+    assert(f.draw({save(){},restore(){},translate(x,y){calls.push([x,y])},drawImage(...a){calls.push(a)},
+     fillRect(...a){calls.push([this.fillStyle,...a])}},view,1280,0));
+    assert.deepEqual(calls,[[-view,0],[art,0,0],['rgba(4, 9, 30, 0.72)',0,0,1880,720]]);
+   }
+   assert.equal(f.enter()[0],art);assert(!f.isNight());
+  }
   assert.equal(map.fieldLinks.length,id==='Academy'?4:1);
   for(const edge of map.fieldLinks){
    const other=maps[ids[edge.to]];
