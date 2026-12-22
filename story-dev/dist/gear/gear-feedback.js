@@ -86,8 +86,8 @@ window.LeafGearFeedback=(()=>{
   try{strike(max?'max':ok?'success':'miss')}catch{}
   const center=node.querySelector('.lf-center'),target=center||node.querySelector('canvas');
   if(!target||!target.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return;
-  const color=max?'#ffcb48':ok?'#41f6bb':'#ff8053';
-  const duration=max?1080:ok?950:760;
+  const color=max?'#ffda54':ok?'#54ffd3':'#ff684f';
+  const duration=max?1120:ok?1080:810;
   // The existing hammer hits the centered icon at 160 ms. Keep the hearth still.
   const pulse=target.animate([
    {filter:'brightness(1)'},
@@ -108,9 +108,9 @@ window.LeafGearFeedback=(()=>{
   layer.style.cssText='position:absolute;pointer-events:none;z-index:2;image-rendering:pixelated;width:192px;height:144px;left:'+(x-96)+'px;top:'+(y-72)+'px';
   node.append(layer);
   let frame;
-  const start=performance.now(),count=max?24:ok?14:10;
+  const start=performance.now(),count=max?28:ok?20:16;
   const particles=Array.from({length:count},(_,i)=>{
-   const a=i*2*Math.PI/count,r=(max?37:ok?31:23)*(1-i%3*.11);
+   const a=i*2*Math.PI/count,r=(max?46:ok?42:38)*(1-i%3*.11);
    return [Math.cos(a)*r,Math.sin(a)*r*.76];
   });
   function stop(){
@@ -132,11 +132,23 @@ window.LeafGearFeedback=(()=>{
     }
    }else{
     const f=1-(1-t)**3;
-    if(ok&&t<.56){
-     g.globalAlpha=1-t/.56;
+    // Two broken arcs peel away from the item on a miss.
+    if(!ok&&t<.8){
+     g.globalAlpha=Math.min(1,(.8-t)*3);
+     for(let i=0;i<56;i++){
+      if(i%7>4)continue;
+      const a=i*Math.PI/28,r=17+f*11;
+      const x=Math.cos(a)*r+Math.sign(Math.cos(a))*f*8;
+      const y=Math.sin(a)*r*.82+t*t*(14+i%5*4);
+      dot(x,y,'#621d26',3);dot(x,y,i%3?'#ff6041':'#ffd188',2);
+     }
+    }
+    if(ok&&t<.68){
+     g.globalAlpha=1-t/.68;
      for(let i=0;i<64;i++){
-      const a=i*Math.PI/32,r=8+f*21;
-      dot(Math.cos(a)*r,Math.sin(a)*r,i%4?color:'#fffde4',2);
+      const a=i*Math.PI/32,r=10+f*23;
+      dot(Math.cos(a)*r,Math.sin(a)*r*.85,i%4?color:'#fffde4',2);
+      if(i%8===0)for(let d=3;d<10;d++)dot(Math.cos(a)*(r+d),Math.sin(a)*(r+d)*.85,'#fffbd5',1);
      }
     }
     g.globalAlpha=Math.min(1,(1-t)*3);

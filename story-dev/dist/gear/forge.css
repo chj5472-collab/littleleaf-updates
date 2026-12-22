@@ -281,3 +281,26 @@ body.lf-lab{
 }
 .lf-confirm-actions button:hover{filter:brightness(1.08)}
 .lf-confirm-actions button:active{transform:translateY(1px)}
+/* The seal remains legible after the impact and with system motion disabled. */
+.lf-stage[data-tone=success]{--lf-light:#68ffcd;--lf-ink:#073f36}
+.lf-stage[data-tone=miss]{--lf-light:#ff9a7b;--lf-ink:#611d23}
+.lf-stage[data-tone=gold]{--lf-light:#ffe576;--lf-ink:#664210}
+.lf-stage .lf-seal:empty{display:none}
+.lf-stage .lf-seal{
+ position:absolute;z-index:4;bottom:4%;left:50%;transform:translateX(-50%);pointer-events:none;
+ color:#fff9db;background:linear-gradient(90deg,transparent,var(--lf-ink) 15% 85%,transparent);
+ border-block:1px solid var(--lf-light);padding:3px 24px;white-space:pre;
+ text-shadow:0 2px 1px #170d08;font:900 clamp(13px,1.25vw,17px)/1.25 'Malgun Gothic',sans-serif
+}
+.lf-stage .lf-seal::before,.lf-stage .lf-seal::after{content:'✦';color:var(--lf-light);margin:0 6px}
+.lf-stage[data-tone=miss] .lf-seal::before,.lf-stage[data-tone=miss] .lf-seal::after{content:'✕'}
+.lf-stage:is([data-hit=success],[data-hit=miss])::before{
+ content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+ box-shadow:inset 0 0 20px var(--lf-light),inset 0 0 0 2px var(--lf-light)
+}
+@media(prefers-reduced-motion:no-preference){
+ .lf-stage:is([data-hit=success],[data-hit=miss])::before{animation:lf-impact .62s .16s both}
+ .lf-stage:is([data-hit=success],[data-hit=miss]) .lf-seal{animation:lf-stamp .26s .16s both}
+}
+@keyframes lf-impact{0%,100%{opacity:0}15%{opacity:1}60%{opacity:.55}}
+@keyframes lf-stamp{from{opacity:0;transform:translateX(-50%) scale(1.24)}65%{opacity:1;transform:translateX(-50%) scale(.95)}}

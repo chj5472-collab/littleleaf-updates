@@ -104,7 +104,9 @@ window.LeafForgeScreen=(()=>{
   tips?.bind(top,active,()=>ticket);
   const stage=el('div','lf-stage'),center=el('span','lf-center'),sparks=el('span','lf-sparks');
   tips?.bind(center,active,()=>ticket);
-  stage.append(window.LeafForgeArt.hearth(),center,window.LeafForgeArt.hammer(),sparks);
+  const seal=el('span','lf-seal');
+  seal.setAttribute('aria-hidden','true');
+  stage.append(window.LeafForgeArt.hearth(),center,window.LeafForgeArt.hammer(),sparks,seal);
   const steps=el('div','lf-steps'),cost=el('strong','lf-cost'),chance=el('strong','lf-chance');
   const quote=el('div','lf-quote'),message=el('p','lf-result');
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
@@ -182,7 +184,6 @@ window.LeafForgeScreen=(()=>{
    if(!result){render();message.textContent='장비와 잔액을 다시 확인해 주세요.';return}
    busy=true;
    if(connected)settled(result);
-   stage.dataset.hit=result.success?'success':'miss';
    render(result,q);
    if(lessonUid===result.uid&&result.success){
     finished=true;
@@ -255,6 +256,11 @@ window.LeafForgeScreen=(()=>{
    }
   }
   function render(result,previous){
+   const max=result?.success&&result.level===F.limit;
+   stage.dataset.hit=result?(result.success?'success':'miss'):'';
+   stage.dataset.tone=result?(max?'gold':stage.dataset.hit):'';
+   seal.textContent=!result?'':result.success?(max?'최대 강화 달성':'강화 성공')+'  +'+result.level:
+    '강화 실패  ·  +'+result.level+' 유지';
    tips?.hide();
    const all=session.list().filter(item=>!lab||item.tier===tier);
    const eligible=r=>['blade','gloves','boots'].includes(r.part);
