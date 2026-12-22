@@ -102,3 +102,33 @@ test('칼데온 왕궁 입구 원본 배율과 수호대 5명 접지 및 귀환'
  const back=map.fieldLinks.find(e=>e.to==='caldeonCity'),entry=maps[ids.caldeonCity].fieldLinks.find(e=>e.to===map.storyId);
  for(const [a,b] of [[entry,back],[back,entry]])assert(Math.abs(a.arrival.x-b.x)>b.rangeX);
 });
+
+test('기사단 네 맵의 원본 배율, 이동 범위와 왕복 포탈',()=>{
+ const dist=path.join(__dirname,'dist'),maps=[{portals:[]}],ids={windhaven:0},links=[];
+ const harbor=vm.runInNewContext(fs.readFileSync(path.join(dist,'maps/harbor.js'),'utf8')+'\nLeafHarbor',
+  {Image:class{},Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}});
+ harbor.install(maps,ids);
+ for(const [id,name] of [['Academy','academy'],['Commander','commander'],['Barracks','barracks'],['Yard','yard']]){
+  const map=maps[ids['caldeon'+id]],f=map.leafField,[art]=f.enter();
+  assert.equal(art.src,'assets/story/caldeon/'+name+'.webp');
+  assert.equal(f.images()[0],art);
+  const size=dimensions(path.join(dist,art.src));
+  assert.deepEqual(size,[map.width,720]);check(size,map.width,map.height);
+  art.naturalWidth=size[0];
+  for(let view=0;view<=map.width-1280;view++){
+   const calls=[];
+   assert(f.draw({save(){},restore(){},translate(x,y){calls.push([x,y])},drawImage(...args){calls.push(args)}},view,1280,0));
+   assert.deepEqual(calls,[[-view,0],[art,0,0]]);
+  }
+  assert.equal(map.fieldLinks.length,id==='Academy'?4:1);
+  for(const edge of map.fieldLinks){
+   const other=maps[ids[edge.to]];
+   assert(other.fieldLinks.some(e=>e.to===map.storyId));
+   assert(edge.x>=edge.rangeX&&edge.x+edge.rangeX<=map.width);
+   assert.equal(edge.y,map.groundY);
+   assert.equal(edge.arrival.y,other.groundY);
+   assert(edge.arrival.x>0&&edge.arrival.x<other.width);
+   assert(other.fieldLinks.every(e=>Math.abs(edge.arrival.x-e.x)>e.rangeX));
+  }
+ }
+});

@@ -1376,7 +1376,15 @@ test('Caldeon checks the traveler once, opens the city after dialogue and keeps 
  reload();at('caldeonGate');assert(p.story.journal.windhaven.gatePermit);
  pins(1670,212);p.x=212;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,1510);reload();at('caldeonCity');
  pins(1720,930);p.x=930;assert(c.travelPortal());at('caldeonPalace');assert.equal(p.x,1530);
- reload();at('caldeonPalace');pins(1670);assert.equal(c.mini.npcs.length,5);
+ reload();at('caldeonPalace');pins(1670,130);assert.equal(c.mini.npcs.length,5);
+ p.x=130;assert(c.travelPortal());at('caldeonAcademy');assert(!c.travelPortal());
+ for(const [x,id,back] of [[509,'caldeonCommander',1798],[1494,'caldeonBarracks',119],[1897,'caldeonYard',90]]){
+  pins(117,509,1494,1897);
+  p.x=x;assert(c.travelPortal());at(id);assert(!c.travelPortal());
+  reload();at(id);pins(back);
+  p.x=back;assert(c.travelPortal());at('caldeonAcademy');assert(!c.travelPortal());
+ }
+ p.x=117;assert(c.travelPortal());at('caldeonPalace');assert(!c.travelPortal());
  p.x=1670;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,1015);assert(!c.travelPortal());
  p.x=1720;assert(c.travelPortal());at('caldeonGate');assert.equal(p.x,322);
  p.x=1670;assert(c.travelPortal());at('landing_warrior');assert.equal(p.x,278);

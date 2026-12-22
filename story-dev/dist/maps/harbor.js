@@ -524,15 +524,28 @@ const LeafHarbor=(()=>{
   return x;
  }
  function installCapital(maps,ids){
-  function texture(name){const i=new Image();i.src='assets/story/roads30/'+name+'.webp';return i}
-  for(const [storyId,name] of [[gate,'칼데온 성벽 입구'],[city,'칼데온 시가지'],[palace,'칼데온 왕궁 입구']]){
+  const academy='caldeonAcademy',office='caldeonCommander',barracks='caldeonBarracks',yard='caldeonYard';
+  const districts=[
+   [gate,'칼데온 성벽 입구','roads30/caldeon-gate',1800],
+   [city,'칼데온 시가지','roads30/caldeon-city',1800],
+   [palace,'칼데온 왕궁 입구','roads30/caldeon-palace',1800],
+   [academy,'기사단 훈련소','caldeon/academy',1980],
+   [office,'기사단장실','caldeon/commander',1900],
+   [barracks,'기사단 생활관 · 침실','caldeon/barracks',1880],
+   [yard,'기사단 훈련장','caldeon/yard',1940]
+  ];
+  for(const [storyId,name,path,width] of districts){
    const outside=storyId===gate,npcs=residents.filter(n=>n.map===storyId);
-   let vista;
+   let art;
    function images(){
-    vista??=texture(storyId===palace?'caldeon-palace':outside?'caldeon-gate':'caldeon-city');
-    return [vista,actors()];
+    if(!art){
+     const vista=new Image();vista.decoding='async';vista.src='assets/story/'+path+'.webp';
+     art=npcs.length?[vista,actors()]:[vista];
+    }
+    return art;
    }
    function draw(g,view,span,time){
+    const vista=art?.[0];
     if(!vista?.naturalWidth)return false;
     g.save();g.translate(-view,0);g.imageSmoothingEnabled=false;
     g.drawImage(vista,0,0);
@@ -542,16 +555,20 @@ const LeafHarbor=(()=>{
    }
    const leafField={images,draw,enter(){inspection=null;guard.x=post;return images()},shadow(g,a){WindForest.shadow(g,a,574,[])},
     slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
-   ids[storyId]=maps.push({storyId,name,caldeon:true,leafField,width:1800,height:720,groundY:574,
+   ids[storyId]=maps.push({storyId,name,caldeon:true,leafField,width,height:720,groundY:574,
     npcs,music:'windhaven',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
   }
   for(const [from,to,x,arrival,dir] of [[dock,gate,126,1510,-1],[gate,dock,1670,278,1],
     [gate,city,door,1510,-1],[city,gate,1720,322,1],
-    [city,palace,930,1530,-1],[palace,city,1670,1015,1]]){
+    [city,palace,930,1530,-1],[palace,city,1670,1015,1],
+    [palace,academy,130,265,1],[academy,palace,117,275,1],
+    [academy,office,509,1630,-1],[office,academy,1798,653,1],
+    [academy,barracks,1494,264,1],[barracks,academy,119,1350,-1],
+    [academy,yard,1897,240,1],[yard,academy,90,1750,-1]]){
    Windhaven.data.links.push({id:from+'_to_'+to,from,to,x,y:574,rangeX:62,rangeY:20,arrival:{x:arrival,y:574,dir},
     kind:from===gate&&to===city?'cityGate':'caldeon',ascent:true,label:maps[ids[to]].name});
   }
-  for(const key of [dock,gate,city,palace])maps[ids[key]].fieldLinks=Windhaven.linksFrom(key);
+  for(const key of [dock,...districts.map(d=>d[0])])maps[ids[key]].fieldLinks=Windhaven.linksFrom(key);
  }
  function install(maps,ids){
   if(ids[id]!=null||ids[town]==null)return;
