@@ -84,7 +84,6 @@
  position:relative;gap:3px;padding:5px 1px;min-height:0;width:100%;color:#382312;
  background:linear-gradient(#fff8de,#f1d08a);border-color:#a06926
 }
-#inventoryDetails .ll-book .ll-cell .ll-icon{width:min(96%,clamp(40px,6.9dvh,56px));height:auto;aspect-ratio:1}
 #inventoryDetails .ll-book .ll-cell small{
  font-size:12px;line-height:1.25;color:inherit;background:none;white-space:normal;word-break:keep-all;
  overflow-wrap:anywhere;text-align:center;max-width:100%;min-height:2.5em;display:block;padding:0
@@ -241,6 +240,18 @@
 }
 #inventoryDetails .ll-book .ll-cell canvas.ll-icon{
  background:none;image-rendering:pixelated;max-width:100%;object-fit:contain
+}
+#inventoryDetails .ll-book .ll-cell .lc-unknown-icon,
+#inventoryDetails .lc-design-portrait .lc-unknown-icon,.ll-gear-tip .lc-unknown-icon{
+ display:grid;place-items:center;box-sizing:border-box;flex:none;width:48px;height:48px;
+ background:radial-gradient(circle,#fff6d9,#e6cf9c);border:1px solid #b89760;border-radius:50%;
+ font:700 30px/1 Georgia,serif;color:#755329;text-shadow:0 1px #fff9e2;opacity:1;filter:none
+}
+#inventoryDetails .ll-book .ll-cell .ll-icon{width:min(96%,clamp(40px,6.9dvh,56px));height:auto;aspect-ratio:1}
+#inventoryDetails .ll-book .ll-cell .lc-unknown-icon{font-size:clamp(22px,4dvh,32px)}
+#inventoryDetails .lc-design-portrait .lc-unknown-icon{width:68px;height:68px;font-size:44px}
+#inventoryDetails .ll-book .ll-cell canvas.lc-silhouette{
+ opacity:1;filter:none;box-sizing:border-box;background:#f6edd3;border-radius:6px
 }
 #inventoryDetails .lc-codex .lc-count{font-size:15px;gap:7px;flex-wrap:wrap;display:flex}
 #inventoryDetails .lc-codex .ll-book:focus-visible{outline:2px solid #245941}
