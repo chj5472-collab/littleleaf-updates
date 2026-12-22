@@ -1,5 +1,5 @@
 'use strict';
-// Line strength and equipment grade are independent.
+// The intrinsic rank caps each new line. Existing rolls survive reload and cancellation.
 // Character rewards, save scheduling and combat invalidation stay with the story host.
 window.LeafOptions=(()=>{
  const E=window.LeafEquipment;
@@ -48,6 +48,20 @@ window.LeafOptions=(()=>{
   return {rank:rank||-1,label:ranks[rank]||'기존',text:lines.join(' · ')||'기존 옵션',
    protected:rank!==1};
  }
+ function limitOf(row){
+  const rank=E.intrinsic(row)?.rank??window.LeafFirstJob?.plan?.(window.LeafFirstJob.get(row.itemId))?.rank;
+  return Math.min(odds.length,rank||1);
+ }
+ function lineAt(key,rank){
+  return {[key]:key==='critChancePct'?criticalTiers[rank].chance:rank};
+ }
+ // Only newly drawn lines pass through this function. Do not clamp on read.
+ function capped(lines,limit){
+  return lines.map(line=>{
+   const key=Object.keys(line)[0],rank=key==='critChancePct'?critical([line]).rank:line[key];
+   return rank>limit?lineAt(key,limit):line;
+  });
+ }
  function roll(random,used){
   const type=random(),chance=random();
   if(![type,chance].every(n=>Number.isFinite(n)&&n>=0&&n<1))return null;
@@ -56,7 +70,7 @@ window.LeafOptions=(()=>{
   let point=type*pool.reduce((sum,k)=>sum+typeOdds[k],0);
   for(const key of pool){
    point-=typeOdds[key];
-   if(point<0)return {[key]:key==='critChancePct'?criticalTiers[amount].chance:amount};
+   if(point<0)return lineAt(key,amount);
   }
   return null;
  }
@@ -82,6 +96,7 @@ window.LeafOptions=(()=>{
   if(!o||row.options.length)return false;
   row.options=o;
   if(E.allIds.includes(row.itemId))E.rollBase(row,source==='drop'?dropCount(random()):0,random);
+  row.options=capped(o,limitOf(row));
   return true;
  }
  function entries(player,first=false){
@@ -93,10 +108,9 @@ window.LeafOptions=(()=>{
   return g.inventory.filter(row=>supported(row)&&counts.get(row.uid)===1&&!row.pending);
  }
  // The guided draw excludes the exact current line, preserving relative weights.
- function lessonRoll(random,old){
-  const choices=outcomes.flatMap(o=>o.grades.map(g=>({weight:g.rate,
-   line:{[o.type]:o.type==='critChancePct'?criticalTiers[g.rank].chance:g.rank}})))
-   .filter(c=>describe([c.line]).text!==old);
+ function lessonRoll(random,old,limit){
+  const choices=distribution(limit,old).outcomes.flatMap(o=>o.grades.filter(g=>g.rate>0)
+   .map(g=>({weight:g.rate,line:lineAt(o.type,g.rank)})));
   const n=random();
   if(!Number.isFinite(n)||n<0||n>=1)return null;
   let point=n*choices.reduce((sum,c)=>sum+c.weight,0);
@@ -116,7 +130,7 @@ window.LeafOptions=(()=>{
     row.uid===player.story.knifeUid||player.story?.id==='veronTrade'&&player.story.saleIds?.includes(row.uid);
    const reason=row.uid===player.story?.forgeBladeUid&&row.uid!==lessonUid?'leon':lesson?'lesson':option.rank<0||!valid(level)?'unknown':
     !valid(coins)||coins<cost?'funds':null;
-   return {uid:row.uid,itemId:row.itemId,slot,index,tier,grade:E.gradeOf(row),base:E.intrinsic(row),level,worn,cost,coins,reason,
+   return {uid:row.uid,itemId:row.itemId,slot,index,tier,limit:limitOf(row),grade:E.gradeOf(row),base:E.intrinsic(row),level,worn,cost,coins,reason,
     option:Object.freeze(option)};
   }
   function list(){return active()?entries(player,first).map(info):[]}
@@ -132,7 +146,7 @@ window.LeafOptions=(()=>{
   function unchanged(record){
    if(!active()||!entries(player,first).includes(record.row))return false;
    const now=info(record.row),old=record.ticket;
-   return ['uid','itemId','level','worn','coins','reason'].every(k=>old[k]===now[k])&&
+   return ['uid','itemId','level','worn','coins','reason','limit'].every(k=>old[k]===now[k])&&
     old.option.rank===now.option.rank&&old.option.text===now.option.text;
   }
   // Spend once on drawing. Keeping the old option or closing never overwrites it.
@@ -140,8 +154,9 @@ window.LeafOptions=(()=>{
    if(!offer||ticket!==offer.ticket)return null;
    const record=offer;offer=null;
    if(!unchanged(record))return null;
-   const next=lessonUid===ticket.uid&&record.row.options?.length===1?lessonRoll(random,ticket.option.text):rollLines(random,Math.max(1,record.row.options?.length||0));
-   if(!next||!unchanged(record))return null;
+   const rolled=lessonUid===ticket.uid&&record.row.options?.length===1?lessonRoll(random,ticket.option.text,ticket.limit):rollLines(random,Math.max(1,record.row.options?.length||0));
+   if(!rolled||!unchanged(record))return null;
+   const next=capped(rolled,ticket.limit);
    player.coins-=ticket.cost;
    const result=Object.freeze({uid:ticket.uid,slot,cost:ticket.cost,coins:player.coins,
     before:ticket.option,after:Object.freeze(describe(next))});
@@ -193,13 +208,30 @@ window.LeafOptions=(()=>{
   for(const row of rows)allowed.add(row);
   try{return perform()}finally{for(const row of rows)allowed.delete(row)}
  }
- // One exact probability table for display and verification; the two rolls remain independent.
- const outcomes=Object.freeze(Object.entries(typeOdds).map(([type,chance])=>Object.freeze({
-  type,label:type==='critChancePct'?'치명타':labels[type],chance,
-  grades:Object.freeze(odds.map((rate,i)=>Object.freeze({
-   rank:i+1,rate:chance*rate/100,
-   value:type==='critChancePct'?'+'+criticalTiers[i+1].chance+'%p / +'+criticalTiers[i+1].damage+'%':'+'+(i+1)+'%',
-  })))
- })));
- return Object.freeze({ranks,odds,typeOdds,outcomes,critical,describe,dropCount,acquired,session,practice,sample,protectedGear,maySell,confirmSale});
+ // Fold probability above the ceiling into the highest allowed tier.
+ // The guided lesson additionally excludes the current value.
+ function distribution(limit,exclude){
+  const weights=odds.map((rate,i)=>i+1<limit?rate:i+1===limit?odds.slice(i).reduce((a,b)=>a+b,0):0);
+  let sum=0;
+  const outcomes=Object.entries(typeOdds).map(([type,chance])=>({
+   type,label:type==='critChancePct'?'치명타':labels[type],
+   grades:weights.map((weight,i)=>{
+    const rank=i+1,line=lineAt(type,rank);
+    const rate=exclude&&describe([line]).text===exclude?0:chance*weight;
+    sum+=rate;
+    return {rank,rate,value:type==='critChancePct'?'+'+line[type]+'%p / +'+criticalTiers[rank].damage+'%':'+'+rank+'%'};
+   })
+  }));
+  const rates=odds.map(()=>0);
+  for(const o of outcomes){
+   let chance=0;
+   for(const g of o.grades){
+    g.rate=g.rate*100/sum;chance+=g.rate;rates[g.rank-1]+=g.rate;Object.freeze(g);
+   }
+   o.chance=chance;Object.freeze(o.grades);Object.freeze(o);
+  }
+  return {odds:Object.freeze(rates),outcomes:Object.freeze(outcomes)};
+ }
+ const outcomes=distribution(odds.length).outcomes;
+ return Object.freeze({ranks,odds,typeOdds,outcomes,distribution,critical,describe,dropCount,acquired,session,practice,sample,protectedGear,maySell,confirmSale});
 })();

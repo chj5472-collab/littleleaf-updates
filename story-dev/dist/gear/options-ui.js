@@ -173,24 +173,39 @@ window.LeafOptionScreen=(()=>{
   const banner=el('div','lo-banner'),faces=el('div','lo-faces'),odds=el('div','lo-odds');
   tips?.bind(top,active,()=>selection);
   tips?.bind(banner,active,()=>selection);
-  for(const [i,rate] of O.odds.entries()){
-   const chip=el('span','',O.ranks[i+1]+' · '+rate+'%');
-   chip.dataset.rank=String(i+1);odds.append(chip);
-  }
-  const rule=el('p','lf-help',O.outcomes.map(row=>row.label+' '+row.chance+'%').join(' · '));
+  const rule=el('p','lf-help');
   const probability=el('details','lo-probability'),summary=el('summary','lo-probability-title','옵션별 실제 확률 보기');
   const table=el('table','lo-probability-table'),header=el('tr','');
   header.append(el('th','','종류'),...O.ranks.slice(1).map(rank=>el('th','',rank)));
-  table.append(header);
-  for(const row of O.outcomes){
-   const line=el('tr','');line.append(el('th','',row.label));
-   for(const grade of row.grades){
-    const cell=el('td','lo-outcome');cell.dataset.rank=String(grade.rank);
-    cell.append(el('strong','',grade.rate+'%'),el('small','',grade.value));line.append(cell);
+  const oddsNote=el('small','lo-probability-note');
+  probability.append(summary,table,oddsNote);
+  const pct=n=>Number(n.toFixed(2))+'%';
+  function showOdds(row){
+   if(pointer)return;
+   odds.replaceChildren();table.replaceChildren(header);
+   probability.hidden=!row;rule.textContent='';
+   if(!row)return;
+   const old=lessonUid===row.uid?row.option.text:null;
+   const data=O.distribution(row.limit,old);
+   for(const [i,rate] of data.odds.entries()){
+    if(!rate)continue;
+    const chip=el('span','',O.ranks[i+1]+' · '+pct(rate));
+    chip.dataset.rank=String(i+1);odds.append(chip);
    }
-   table.append(line);
+   rule.textContent=data.outcomes.map(o=>o.label+' '+pct(o.chance)).join(' · ');
+   for(const o of data.outcomes){
+    const line=el('tr','');line.append(el('th','',o.label));
+    for(const grade of o.grades){
+     const cell=el('td','lo-outcome');cell.dataset.rank=String(grade.rank);
+     if(grade.rate)cell.append(el('strong','',pct(grade.rate)),el('small','',grade.value));
+     else cell.textContent='—';
+     line.append(cell);
+    }
+    table.append(line);
+   }
+   oddsNote.textContent='고유 옵션에 따라 '+O.ranks[row.limit]+' 수치까지 나옵니다. '+
+    (old?'수업 중에는 현재 옵션을 제외합니다.':'첫 줄 기준이며 다음 줄은 중복 없이 뽑아요.')+' 치명타는 확률 / 추가 피해 순서입니다.';
   }
-  probability.append(summary,table,el('small','lo-probability-note','첫 줄 기준 확률입니다. 줄 수는 유지되고 다음 줄은 중복 없이 뽑아요. 치명타는 확률 / 추가 피해 순서입니다.'));
   const actions=el('div','lo-actions'),message=el('p','lf-result'),history=el('div','lo-history');
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
   const log=el('details','lo-probability lo-log');
@@ -246,7 +261,7 @@ window.LeafOptionScreen=(()=>{
    tips?.hide();
    const rows=working.list();
    const selected=rows.find(r=>r.uid===uid)??rows.find(r=>!r.reason&&r.worn)??rows.find(r=>!r.reason)??rows[0];
-   selection=selected;uid=selected?.uid;
+   selection=selected;uid=selected?.uid;showOdds(selected);
    ticket=!result&&uid?working.quote(uid):null;
    balance.textContent=(live?'잔액 ':'연습 잔액 ')+working.coins+' 코인';
    const scroll=grid.scrollTop;

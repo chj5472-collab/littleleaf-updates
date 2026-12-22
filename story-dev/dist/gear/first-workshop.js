@@ -296,7 +296,9 @@ window.LeafFirstWorkshop=(()=>{
      else confirm('분해 확정 · 강화석 +'+scrap.count,finish);
     },!!scrap.reason);
     breakButton.className='lfw-salvage';actions.append(breakButton);
-    detail.append(el('small','','공격력 30% · 보행 속도 50% · 치명타 20%\n일반 70% · 희귀 25% · 영웅 5%'));
+    const policy=window.LeafOptions, rates=policy.distribution(option.limit).odds;
+    detail.append(el('small','','공격력 30% · 보행 속도 50% · 치명타 20%\n'+
+     rates.flatMap((rate,i)=>rate?[policy.ranks[i+1]+' '+rate+'%']:[]).join(' · ')));
    }
    detail.append(actions,el('p','lfw-result',message));
   }

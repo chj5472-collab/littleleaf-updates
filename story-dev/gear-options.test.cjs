@@ -15,7 +15,7 @@ test('all 21 samples get exactly one option, with deterministic type and grade b
  const counts=[0,0,0,0];
  for(let i=0;i<100;i++){
   const row={uid:'test',itemId:E.allIds[i%21],enhance:0,options:[]};
-  assert(O.acquired(row,i%2?'shop':'hunt',fixed(i%2 ? .5 : .2999,i/100)));
+  assert(O.acquired(row,'drop',fixed(i%2 ? .5 : .2999,i/100,.99,0),1));
   assert.equal(row.options.length,1);
   assert.equal(Object.keys(row.options[0])[0],i%2?'walkPct':'attackPct');
   const o=O.describe(row.options);counts[o.rank]++;
@@ -24,7 +24,7 @@ test('all 21 samples get exactly one option, with deterministic type and grade b
  }
  assert.deepEqual(counts,[0,70,25,5]);
  const lab=O.sample(()=>.99);assert.equal(lab.list().length,21);
- assert(lab.list().every(r=>r.option.rank===3&&r.option.text==='보행 속도 +3%'));
+ assert(lab.list().every(r=>r.option.rank===1&&r.option.text==='보행 속도 +1%'));
  assert.equal(lab.coins,200);assert.equal(model.bag().length,0);
 });
 test('quest grant rolls once and pending releases never reroll',()=>{
@@ -40,7 +40,7 @@ test('quest grant rolls once and pending releases never reroll',()=>{
  bag.sell(bag.bag()[0].uid,2);bag.collectPending();assert(!drop.pending);
  assert(!O.acquired(drop,'hunt',()=>assert.fail('pending reroll')));
  const restored=E.restoreGear(plain(bag.p.gear),E.allIds);
- assert.deepEqual(plain(restored.inventory[0].options),[{attackPct:3}]);
+ assert.deepEqual(plain(restored.inventory[0].options),[{attackPct:1}]);
  assert.equal(ledger.inspect(p,1).attackPct,0);
 });
 test('option model excludes invalid IDs, lessons, duplicate UIDs, jobs, waiting items and foreign options',()=>{
@@ -66,12 +66,12 @@ test('the detached Duncan bench never mutates equipment, option arrays, coins or
  const bonus=ledger.bonus(p,1),original=JSON.stringify(p);
  const s=O.practice(p,1,()=>true,fixed(.2,.99));
  const q=s.quote(r.uid),result=s.draw(q);assert.equal(result.coins,196);
- assert(s.resolve(result,true));assert.equal(s.quote(r.uid).option.text,'공격력 +3%');
+ assert(s.resolve(result,true));assert.equal(s.quote(r.uid).option.text,'공격력 +1%');
  assert.equal(JSON.stringify(p),original);assert.equal(ledger.bonus(p,1),bonus);
  s.close();assert.equal(s.list().length,0);
 });
 test('only the current ticket spends once, old option stays on dismissal, and replacement is explicit',()=>{
- const {O,p,model}=setup(),r=model.receive('traveler_boots');r.options=[{attackPct:1}];
+ const {O,p,model}=setup(),r=model.receive('traveler_boots');r.baseRoll=4.6;r.options=[{attackPct:1}];
  const s=O.session({player:p,slot:1,current:()=>true,random:fixed(.7,.97,.8,.8,.2,.4)});
  const q=s.quote(r.uid),current=s.quote(r.uid);
  assert(!s.draw(q));assert(!s.draw({...current}));assert.equal(p.coins,100);
@@ -85,10 +85,10 @@ test('only the current ticket spends once, old option stays on dismissal, and re
  assert.deepEqual(plain(r.options),[{walkPct:2}]);
 });
 test('stale quotes cannot spend and a stale choice cannot overwrite an item',()=>{
- for(const alter of ['slot','coins','equipped','enhance','uid','options','gear','pending','job','lesson']){
+ for(const alter of ['base','slot','coins','equipped','enhance','uid','options','gear','pending','job','lesson']){
   const {O,p,model}=setup(),r=model.receive('iron_dagger');let current=true;
   const s=O.session({player:p,slot:1,current:()=>current}),q=s.quote(r.uid);
-  ({slot:()=>current=false,coins:()=>p.coins--,equipped:()=>model.equip(r.uid),enhance:()=>r.enhance++,
+  ({base:()=>r.baseRoll=7,slot:()=>current=false,coins:()=>p.coins--,equipped:()=>model.equip(r.uid),enhance:()=>r.enhance++,
    uid:()=>r.uid='other',options:()=>r.options=[{walkPct:3}],gear:()=>p.gear=plain(p.gear),
    pending:()=>r.pending=true,job:()=>p.job='mage',lesson:()=>p.story={id:'knife',status:'active',count:0,knifeUid:r.uid}})[alter]();
   const original=JSON.stringify(p);assert.equal(s.draw(q),null,alter);assert.equal(JSON.stringify(p),original);
@@ -108,7 +108,7 @@ test('existing equipment inspector applies percent caps before the book and keep
   const r=model.receive(id);O.acquired(r,'shop',fixed(.1,.96));model.equip(r.uid);
   r.enhance=2;
  }
- const b=ledger.inspect(p,1);assert.equal(b.attackFlat,5);assert.equal(b.attackPct,16);assert.equal(b.book,1);
+ const b=ledger.inspect(p,1);assert.equal(b.attackFlat,5);assert.equal(b.attackPct,8);assert.equal(b.book,1);
  for(const r of p.gear.inventory)r.options=[{walkPct:3}];
  const walk=ledger.inspect(p,1);assert.equal(walk.walkPct,10);assert.equal(walk.attackPct,1);
  p.job='mage';const mage=ledger.inspect(p,1);assert.equal(mage.walkPct,0);assert.equal(mage.attackPct,1);
@@ -179,9 +179,9 @@ test('revisit and quest grant roll once and restored equipment stays unchanged',
  const drop=ledger.recover(p,1,mob);
  assert.equal(p.gear.inventory.length,2);
  const item=ledger.collectGear(p,1,drop);
- assert.deepEqual(plain(item.options),[{walkPct:2}]);assert(!ledger.recover(p,1,mob));
+ assert.deepEqual(plain(item.options),[{walkPct:1}]);assert(!ledger.recover(p,1,mob));
  const saved=plain(p);ledger.restore(saved);ledger.resume(saved,1);
- assert.deepEqual(plain(saved.gear.inventory.map(r=>r.options)),[[],[{attackPct:1}],[{walkPct:2}]]);
+ assert.deepEqual(plain(saved.gear.inventory.map(r=>r.options)),[[],[{attackPct:1}],[{walkPct:1}]]);
  const novice={story:{id:'knife',status:'active',count:0,history:{}},coins:0};
  assert.equal(ledger.beginKnife(novice,0),undefined);
  assert.deepEqual(plain(novice.gear.inventory[0].options),[{attackPct:1}]);
@@ -191,7 +191,7 @@ test('option type and rank rolls cover each boundary including the paired critic
  const {O,E}=setup(),counts={};
  for(let i=0;i<100;i++)for(let j=0;j<100;j++){
   const row={uid:'gear',itemId:E.allIds[i%21],enhance:0,options:[]};
-  assert(O.acquired(row,i%2?'hunt':'shop',fixed(i/100,j/100)));
+  assert(O.acquired(row,'drop',fixed(i/100,j/100,.95,0),1));
   const key=Object.keys(row.options[0])[0],info=O.describe(row.options);
   counts[key]=(counts[key]||0)+1;
   assert.equal(info.rank,j<70?1:j<95?2:3);
@@ -210,10 +210,10 @@ test('equipped crit uses valid UIDs and the highest damage after removal, reroll
  const {O,E,p,model,ledger}=setup();
  const pair=()=>[ledger.critChance(p),ledger.critDamage(p)];
  const rows=E.itemIds.slice(0,7).map(id=>model.receive(id));
- for(const r of rows)assert(O.acquired(r,'hunt',fixed(.3,.99)));
+ for(const r of rows)assert(O.acquired(r,'drop',fixed(.3,.99,.95,0),1));
  assert.deepEqual(pair(),[0,0]);
  for(const r of rows)assert(model.equip(r.uid));
- assert.deepEqual(pair(),[70.5,30]);
+ assert.deepEqual(pair(),[71.7,30]);
  for(const r of rows.slice(2))model.unequip(E.slots[rows.indexOf(r)]);
  rows[0].options=[{critChancePct:5}];rows[1].options=[{critChancePct:8}];
  assert.deepEqual(pair(),[13,25]);
@@ -238,7 +238,7 @@ test('published joint odds are exactly the nine randomized outcomes and sum to 1
  const types=[['attackPct',.1],['walkPct',.75],['critChancePct',.4]];
  for(const [type,roll] of types)for(const [i,grade] of [.1,.8,.99].entries()){
   const row={uid:'x',itemId:E.allIds[0],enhance:0,options:[]};
-  assert(O.acquired(row,'shop',fixed(roll,grade)));
+  assert(O.acquired(row,'drop',fixed(roll,grade,.95,0),1));
   assert.equal(Object.keys(row.options[0])[0],type);assert.equal(O.describe(row.options).rank,i+1);
  }
 });
@@ -252,7 +252,8 @@ test('codex details show the historic best while the bag shows the selected copy
  const info=c.LeafItemDetails({el:()=>({setAttribute(){}}),ids:E.allIds,items:E.allIds.map((name,i)=>({id:E.slots[i%7],name,label:'무기'})),
   read:()=>({bag:[{i:14,uid:held.uid}],book:new Set([id])}),grade:(_,rank)=>E.gradeNames[rank-1]});
  assert.equal(info.gear(p,1,14,held.uid).tag,'일반 · 무기');
- assert.equal(info.gear(p,1,14,undefined,false,true).tag,'최고 영웅 · 무기');
+ const entry=info.gear(p,1,14,undefined,false,true);
+ assert.equal(entry.quality,3);assert.equal(entry.tag,'무기');
 });
 
 test('birth colors, grade thresholds and the current tier stay separate through forge, reroll and save',()=>{
@@ -289,7 +290,7 @@ test('every drop has a ceiling at least as high as its current grade and no high
  }
  for(const source of ['shop','quest'])for(const itemId of E.allIds){
   const row={uid:'x',itemId,options:[],enhance:0};
-  assert(O.acquired(row,source,()=>.99));assert.equal(E.intrinsic(row).rank,1);
+  assert(O.acquired(row,source,()=>.99));assert.equal(E.intrinsic(row).rank,1);assert.equal(O.describe(row.options).rank,1);
  }
 });
 test('all seven inherent stats use actual worn rolls and turn off after job change',()=>{
@@ -357,4 +358,58 @@ test('generated equipment data and runtime requirements match for all sets',()=>
  vm.runInContext(read('prologue-data.js'),c);
  const {slots,campSlots,huntSlots}=c.PrologueParts;
  assert.deepEqual([...slots,...campSlots,...huntSlots].map(x=>x.level),[...E.allIds].map(E.levelOf));
+});
+test('intrinsic rank caps every new line independently of display grade',()=>{
+ const {E,O,model}=setup();
+ for(const [limit,seed,rates] of [[1,0,[100,0,0]],[2,.8,[70,30,0]],[3,.96,[70,25,5]]]){
+  assert.deepEqual(plain(O.distribution(limit).odds),rates);
+  for(const id of E.allIds){
+   const r={uid:'test',itemId:id,enhance:0,options:[]};
+   O.acquired(r,'drop',fixed(.35,.99,seed,0),1);
+   assert.equal(E.intrinsic(r).rank,limit);
+   assert.equal(E.gradeOf(r),1);
+   assert(O.critical(r.options),JSON.stringify(r));
+   assert.equal(O.critical(r.options).chance,[0,5,8,10][limit]);
+   assert.equal(O.critical(r.options).damage,[0,20,25,30][limit]);
+  }
+  const counts=[0,0,0];
+  for(let i=0;i<100;i++){
+   const r={uid:'test',itemId:E.allIds[7],enhance:0,options:[]};
+   O.acquired(r,'drop',fixed(.2,i/100,seed,0),1);
+   counts[r.options[0].attackPct-1]++;
+  }
+  assert.deepEqual(counts,rates);
+ }
+ const r=model.receive(E.allIds[7]);
+ O.acquired(r,'drop',fixed(0,.99,0,.99,0,0),2);
+ assert.equal(E.intrinsic(r).rank,2);
+ assert.deepEqual(plain(r.options),[{attackPct:2},{critChancePct:8}]);
+});
+test('legacy high values survive restore and rejection, only accepted replacement is capped',()=>{
+ const {E,O,p,model,ledger}=setup();
+ const r=model.receive(E.allIds[7]);
+ O.acquired(r,'drop',fixed(.1,0,0,0),1);
+ r.enhance=3;r.options=[{attackPct:3}];
+ ledger.restore(p);
+ const row=p.gear.inventory[0];
+ assert.equal(E.intrinsic(row).rank,1);
+ const s=O.session({player:p,slot:1,current:()=>true,random:()=>.99});
+ for(const accept of [false,true]){
+  const result=s.draw(s.quote(row.uid));
+  assert.equal(result.before.rank,3);assert.equal(result.after.rank,1);
+  assert(s.resolve(result,accept));
+  assert.deepEqual(plain(row.options),accept?[{walkPct:1}]:[{attackPct:3}]);
+ }
+});
+test('Boden lesson never repeats the old line or exceeds rare on the lesson knife',()=>{
+ const {E,O,p,model}=setup(),r=model.receive(E.allIds[7]);
+ O.acquired(r,'drop',fixed(.8,0,.8,0),1);
+ p.story={forgeBladeUid:r.uid};r.enhance=1;
+ for(let i=0;i<100;i++){
+  p.coins=100;
+  const s=O.session({player:p,slot:1,current:()=>true,lessonUid:r.uid,random:()=>i/100});
+  const result=s.draw(s.quote(r.uid));
+  assert(result.after.rank<=2);assert.notEqual(result.after.text,result.before.text);
+  assert(s.resolve(result,false));
+ }
 });
