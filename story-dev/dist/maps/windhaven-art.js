@@ -441,7 +441,7 @@ const FieldDetails=(()=>{
    if(i===2||i===3)c.scale(-1,1);
    const held=greet||cycle>3.6&&cycle<4.46,blink=phase%2.58<.14;
    const pose=held?2:blink?1:0;
-   c.drawImage(a.cast,224*i,224*pose,224,224,-71,-137,142,142);
+   c.drawImage(a.cast,224*i,224*pose,224,224,-70,-135,140,140);
    if(held){
     const [x,y,h]=[[25,-74,'#ffda79'],[31,-88,'#ffe590'],[28,-105,'#ff664b'],[24,-118,'#fbdf94']][i];
     const f=.5+.5*cos(phase*9);aura(c,x,y,16,h,.55*f);glint(c,x,y,1+4*f,'#fffad6');

@@ -371,7 +371,7 @@ const VeronFarm=(()=>{
   if(!farmer.naturalWidth)return false;
   g.save();g.translate(round(x),y);g.scale(dir<0?-1:1,1);
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  g.drawImage(farmer,-23.5,-122,47,122);g.restore();return true;
+  g.drawImage(farmer,-28,-128,56,128);g.restore();return true;
  }
  return Object.freeze({images,farmerImage,draw,actor,shadow,sign,mark,picked});
 })();

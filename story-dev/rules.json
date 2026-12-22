@@ -641,5 +641,11 @@
   ["game.js", "const terrainClimbing=terrainTraversal?.stepClimb", "terrainMap.harborWalk?.(p,dt);const terrainClimbing=terrainTraversal?.stepClimb"],
   ["game.js", "let floor=GROUND;for(const b of platforms)", "let floor=terrainMap.harborFloor?.(p.x,performance.now()*.001)??GROUND;for(const b of platforms)"],
   ["game.js", " if(!m.alive||(m.hp>=m.maxHP&&!m.cardStacks&&!m.darkMarks))return;", " if(!m.alive)return;\n const showBar=m.hp<m.maxHP||m.cardStacks||m.darkMarks;\n if(!m.mossback)StoryField.drawMonsterName(ctx,m,height,showBar);\n if(!showBar)return;"],
-  ["game.js"," block(ctx,m.x-24,m.y-height,48,6,'#344c43');"," if(m.mossback)return;\n block(ctx,m.x-24,m.y-height,48,6,'#344c43');"]
+  ["game.js"," block(ctx,m.x-24,m.y-height,48,6,'#344c43');"," if(m.mossback)return;\n block(ctx,m.x-24,m.y-height,48,6,'#344c43');"],
+  ["game.js","GROUND-124*fieldArtScale.npc-13","GROUND-120-16"],
+  ["game.js","expeditionArt['welcome-floor'],MENTOR_ART[p.job]?.image","expeditionArt['welcome-floor'],globalThis.LeafRoads?.mentorImage?.(p.job)??MENTOR_ART[p.job]?.image"],
+  ["game.js","room?.ground,MENTOR_ART[map.job]?.image","room?.ground,globalThis.LeafRoads?.mentorImage?.(map.job)??MENTOR_ART[map.job]?.image"],
+  ["game.js","drawAtFieldScale(x,GROUND,fieldArtScale.npc,()=>drawJobMentor(id,x,GROUND));","if(!globalThis.LeafRoads?.drawMentor?.(ctx,id,x,time))drawAtFieldScale(x,GROUND,120/124,()=>drawJobMentor(id,x,GROUND));"],
+  ["game.js","const npcTop=GROUND-(scenery?.npcHeight??122)*fieldArtScale.npc;","const npcScale=scenery?.npcHeight?fieldArtScale.npc:120/122,npcTop=GROUND-(scenery?.npcHeight??122)*npcScale;"],
+  ["game.js","drawAtFieldScale(350,GROUND,fieldArtScale.npc,()=>drawFieldNpc(350,GROUND));","drawAtFieldScale(350,GROUND,npcScale,()=>drawFieldNpc(350,GROUND));"]
 ]

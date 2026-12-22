@@ -72,7 +72,7 @@ const StoryMotionArt=(()=>{
   if(!key)return false;
   const k=moving?Math.floor(Math.abs(travel)%part.stride*12/part.stride):frame(part.ms,performance.now(),true);
   const [sheet,row]=npcRows[key];
-  return draw(g,image(sheet),256,240,k,row,(name==='로빈'?117:122)/216.32,Math.round(x),y,dir);
+  return draw(g,image(sheet),256,240,k,row,120/216,Math.round(x),y,dir);
  }
  function pose(cue){
   const ms=cue?.ms||0;

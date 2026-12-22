@@ -45,7 +45,7 @@ window.LeafRoads=(()=>{
  function images(j){
   const list=[sheet(j,'vista')];
   if(j.hunt||j.i===6)list.push(sheet(j,'cast'));
-  if(!j.i)list.push(Windhaven.springImage());
+  if(!j.i)list.push(Windhaven.springImage(),smithImage());
   return list;
  }
  // First column is the original scene kept for narrative actions. Each group
@@ -1130,14 +1130,34 @@ window.LeafRoads=(()=>{
   node.style.cssText='float:left;width:92px;height:92px;border-radius:14px;margin:0 16px 8px 0;background:#182c38 url("'+f.url+'") -'+(f.x+22)+'px -'+(f.y+4)+'px no-repeat;box-shadow:inset 0 0 0 2px #dabe76';
   parent.append(node);
  }
+ // Keep dialogue crops on people-*. Full figures share the adult field rig.
+ let smith;
+ function smithImage(){
+  if(!smith){smith=new Image();smith.src='assets/story/caldeon/actors.webp'}
+  return smith;
+ }
+ function fieldPage(page){
+  let img=portraits[page];
+  if(!img){
+   img=portraits[page]=new Image();
+   img.src='assets/story/roads30/field-'+page+'.webp';
+  }
+  return img;
+ }
+ const instructors=Object.freeze({warrior:'브란',mage:'세라',archer:'리안',fighter:'단'});
+ function mentorImage(id){
+  if(Object.hasOwn(instructors,id))return fieldPage(1);
+ }
+ function drawMentor(g,id,x,t){
+  return Object.hasOwn(instructors,id)&&actor(g,instructors[id],x,t);
+ }
  function actor(g,name,x,t){
   const f=face(name);
   if(!f)return false;
-  let img=portraits[f.page];
-  if(!img){img=portraits[f.page]=new Image();img.src=f.url}
+  const img=fieldPage(f.page);
   if(!img.naturalWidth)return false;
-  const h=114+Math.round(Math.sin(t*2.7+f.x+f.y)*1.6);
-  g.drawImage(img,f.x,f.y,136,160,x-48,576-h,96,h);
+  const h=144+Math.round(Math.sin(t*2.7+f.x+f.y));
+  g.drawImage(img,f.x/136*120,f.y/160*144,120,144,x-60,574-h,120,h);
   return true;
  }
  // Read-only chapter definitions are constant. Never cache a hero's visit flags.
@@ -1735,7 +1755,6 @@ window.LeafRoads=(()=>{
   detail(g,map,view,w,t);
   g.restore();return true;
  }
- const citizen=['....11111....','...1222221...','..123333321..','..122222221..','..121555121..','..151515151..','..115555511..','...1244421...','..133242331..','..132242231..','..152343251..','...1222221...','...121.121...','...111.111...'];
  function pixels(g,rows,x,y,u,colors){
   const x0=Math.round(x-rows[0].length*u/2),y0=Math.round(y-rows.length*u);
   rows.forEach((row,b)=>{
@@ -1905,8 +1924,10 @@ window.LeafRoads=(()=>{
   if(j){
    const q=objective(),book=books.get(j.key),a=palette[j.style];
    if(j.i===0){
-    pixels(g,citizen,smithX,574,8,['#291c26','#784338','#bd6735','#ffbf64','#ffdbb6']);
-    pixels(g,['..11111..','.1333331.','111111111'],smithX,484,8,['#291c26','#784338','#bd6735','#ffbf64','#ffdbb6']);
+    if(Math.abs(smithX-cam-W/2)<W/2+80){
+     const sheet=smithImage(),h=144+Math.round(Math.sin(t*2));
+     if(sheet.naturalWidth)g.drawImage(sheet,384,144,96,144,smithX-48,574-h,96,h);
+    }
     Story.npcName?.(g,'대장장이 · 보급품',smithX,438);
    }
    if(map.spring){
@@ -1925,14 +1946,7 @@ window.LeafRoads=(()=>{
      const name=book.plan.people[q.target]||book.plan.people[q.who]||q.target;
      if(Math.abs(actorX()-cam-W/2)<=W/2+150){
      if(q.target==='leon'&&typeof StoryActors!=='undefined'&&StoryActors.sprite)StoryActors.sprite('레온',actorX(),p.x<actorX()?-1:1);
-     else if(!actor(g,name,actorX(),t)){
-     const color=palette[(j.style+Object.keys(book.plan.people).indexOf(q.target))%4]||a;
-     const y=574-Math.round(Math.sin(t*3)*1.6),id=Object.keys(book.plan.people).indexOf(q.target);
-     const clothes=[...color.slice(0,4),'#ffdbb6'];
-     pixels(g,citizen,actorX(),y,8,clothes);
-     const hats=[['....4....','...434...','..33333..','111111111'],['..22222..','.2333332.','233444332'],['...2.2...','..44344..','.4333334.'],['...1111..','..133331.','.13332221'],['...444...','..32223..','..33333..']];
-     pixels(g,hats[Math.abs(id)%5],actorX(),y-90,8,clothes);
-     }
+     else actor(g,face(name)?name:'기록관 마렌',actorX(),t);
      Story.npcName?.(g,name,actorX(),438,undefined,'offer');
      }
     }else if(q.kind==='inspect'){
@@ -1989,7 +2003,7 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({resumeTown,migrateLegacy,gatherNodes,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();
 
 

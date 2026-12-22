@@ -26,7 +26,7 @@ test('칼데온 입구 배경과 수호병, 보행선, 양쪽 출입구',()=>{
  const size=dimensions(path.join(dist,art.src));
  [art.naturalWidth,art.naturalHeight]=size;
  assert.equal(people.src,'assets/story/caldeon/actors.webp');
- assert.deepEqual(dimensions(path.join(dist,people.src)),[672,384]);
+ assert.deepEqual(dimensions(path.join(dist,people.src)),[672,432]);
  people.naturalWidth=672;
  const guard=map.npcs.find(n=>n.npcId==='caldeonGuard');
  assert.deepEqual([map.width,map.height,map.groundY,guard.x,guard.y],[1800,720,574,86,574]);
@@ -41,7 +41,7 @@ test('칼데온 입구 배경과 수호병, 보행선, 양쪽 출입구',()=>{
    translate(x,y){tx+=x;ty+=y},scale(x,y){assert.equal(Math.abs(x),1);assert.equal(y,1)},
    drawImage(image,...args){calls.push({image,args,tx,ty})}};
   assert(field.draw(g,view,1280,0));
-  const bg=calls.find(c=>c.image===art),npc=calls.find(c=>c.image===people&&c.args[0]===0&&c.args[1]===78);
+  const bg=calls.find(c=>c.image===art),npc=calls.find(c=>c.image===people&&c.args[0]===0&&c.args[1]===88);
   assert.deepEqual([bg.tx,bg.ty,...bg.args],[0-view,0,0,0]);
   check(size,map.width,map.height);
   assert.deepEqual(size,[map.width,map.height]);
@@ -214,7 +214,7 @@ test('칼데온 생활 주민은 움직여도 상점, 샘, 포탈과 대화에 �
    const square=all.filter(([x])=>Math.abs(x-city.spring.x)<610);
    if(!t)assert.equal(square.filter(([x,,,sy])=>x<city.spring.x&&sy<324).length,2,'샘 왼쪽에서 뛰는 아이들');
    assert(square.some(([x,,,sy])=>x>city.spring.x&&sy===324),'샘 오른쪽의 신사');
-   assert(square.some(([x,,,sy])=>x>city.spring.x&&sy>=656&&sy<874),'샘 오른쪽에서 빨래를 터는 주민');
+   assert(square.some(([x,,,sy])=>x>city.spring.x&&sy>=713&&sy<959),'샘 오른쪽에서 빨래를 터는 주민');
    return all;
   }
   const first=sample(0);

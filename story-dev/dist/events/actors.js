@@ -57,7 +57,7 @@ const StoryActors=(()=>{
   if(x<cam-100||x>cam+W+100)return;
   const running=speed>300,moving=speed>0;
   const phase=travel*Math.PI/(running?66:39),lift=moving?Math.abs(Math.sin(phase)):0;
-  const h=name==='로빈'?117:122;
+  const h=name==='엘리나'?128:120;
   ctx.save();ctx.globalAlpha*=opacity;
   if(name==='엘리나'&&MAPS[p.map].storyId==='fire'){
    const fallen=StoryField.elina(true);
@@ -89,9 +89,9 @@ const StoryActors=(()=>{
   ctx.scale(dir,1);
   if(moving)ctx.rotate(running?.105:.033);
   if(art?.naturalWidth){
-   const w=name==='엘리나'?46.5:h*art.naturalWidth/art.naturalHeight;
+   const w=h*art.naturalWidth/art.naturalHeight;
    if(name==='엘리나')ctx.scale(-1,1);
-   const left=name==='엘리나'?-20:-w/2;
+   const left=-w/2;
    if(!moving)ctx.drawImage(art,left,-h,w,h);
    else{
     // Temporary gait for the existing field portraits until the motion sheets arrive.

@@ -84,9 +84,9 @@ const LeafHarbor=(()=>{
   if(officer.x>=view-90&&officer.x<=view+span+90){
    g.save();g.translate(officer.x,574);
    g.fillStyle='#46260d66';g.beginPath();g.ellipse(0,1,26,5,0,0,Math.PI*2);g.fill();
-   const h=120+Math.round(Math.sin(t*2));
-   g.drawImage(mira,-28,-h,56,h);g.restore();
-   if(!cinematic)Story.npcName(g,'미라 · 출항 준비',officer.x,432,undefined,goal===officer?'report':null);
+   const h=148+Math.round(Math.sin(t*2));
+   g.drawImage(mira,-36,-h,72,h);g.restore();
+   if(!cinematic)Story.npcName(g,'미라 · 출항 준비',officer.x,416,undefined,goal===officer?'report':null);
   }
   g.restore();return true;
  }
@@ -387,24 +387,24 @@ const LeafHarbor=(()=>{
  }
  const gate='caldeonGate',city='caldeonCity',palace='caldeonPalace',dock='landing_warrior';
  // Atlas indices are stable across the field, dialogue and minimap.
- const belts=[78,62,68,60,68,63,63,59,62,65,75,63,65,64,63];
+ const belts=[88,82,88,82,88,83,83,79,82,85,95,83,85,84,82];
  const post=86,door=212,stop=308;
  const catalog=[
-  ['caldeonGuard','수호병','', '', 54,26,68,15],
-  ['bran','브란','전사 교관','검을 쥔 손에 힘이 잔뜩 들어갔구나. 어깨부터 편하게 내려 봐. 그래야 상대의 움직임이 보인다.',57,18,54,38],
-  ['lia','리아','정찰병','다리 아래 물살이 어제보다 빨라졌어. 상류를 한 번 더 살펴봐야겠어.',59,23,69,43],
-  ['hagen','하겐','경비대장','성문을 지키는 일은 사람을 살피는 데서 시작하지. 오늘은 항구에서 올라오는 이들이 많군.',55,17,70,76],
-  ['nora','노라','의무관','손바닥 좀 보여 주실래요? 물집이 잡히기 전에 검 손잡이에 천을 감아 두면 좋아요.',53,21,53,41],
-  ['otto','오토','기관사','배가 닿을 때마다 부두의 짐을 실어 나르느라 바퀴가 쉴 틈이 없다니까!',47,20,66,31],
-  ['finn','핀','광부','이 파란 결정 말이야? 갱도 안에서 등불을 끄면 별처럼 반짝여. 처음 봤을 땐 나도 한참을 바라봤지.',58,21,62,11],
-  ['maren','마렌','기록관','지금 이 거리에도 한때는 성벽이 있었답니다. 오래된 지도에만 그 흔적이 남아 있지요.',55,22,56,24],
-  ['tomas','토마스','전령','왕성에서 항구까지 편지를 나르고 있어요. 아, 이번 배는 아직 안 떠났죠?',58,20,59,39],
-  ['weaponMerchant','셀린','무기 상점','검을 고를 때는 손잡이도 살펴보세요. 손에 꼭 맞아야 오래 휘둘러도 편하거든요.',55,22,70,30],
-  ['armorMerchant','루벤','방어구 상점','갑옷을 입고 팔을 한번 들어 보세요. 어깨를 편하게 돌릴 수 있어야 좋은 갑옷이지요.',45,16,65,44],
-  ['blacksmith','브루노','대장장이','쇠가 달아오르면 빛깔이 시시각각 달라지지. 저 주홍빛이 보이나? 바로 지금 망치를 내리치는 거야.',47,16,71,28],
-  ['gatherer','로제','채집가','장터에 오니 바구니 속 별꽃이 활짝 피었네요. 향이 궁금하면 살짝 맡아 보세요.',63,20,32,33],
-  ['explorer','에릭','탐험가','칼데온에 처음 왔나? 저쪽 돌다리를 건너면 동문이야. 난 다음 배를 기다리는 중이지.',54,22,71,39],
-  ['royalCommander','수호단장','','저 문에 새겨진 잎사귀가 보이나? 왕궁을 지키는 우리도 처음엔 저 잎 하나를 가슴에 달고 서약했지.',59,9,58,25]
+  ['caldeonGuard','수호병','', '',59,42,73,24],
+  ['bran','브란','전사 교관','검을 쥔 손에 힘이 잔뜩 들어갔구나. 어깨부터 편하게 내려 봐. 그래야 상대의 움직임이 보인다.',58,38,54,61],
+  ['lia','리아','정찰병','다리 아래 물살이 어제보다 빨라졌어. 상류를 한 번 더 살펴봐야겠어.',60,43,67,65],
+  ['hagen','하겐','경비대장','성문을 지키는 일은 사람을 살피는 데서 시작하지. 오늘은 항구에서 올라오는 이들이 많군.',53,42,66,88],
+  ['nora','노라','의무관','손바닥 좀 보여 주실래요? 물집이 잡히기 전에 검 손잡이에 천을 감아 두면 좋아요.',54,42,53,63],
+  ['otto','오토','기관사','배가 닿을 때마다 부두의 짐을 실어 나르느라 바퀴가 쉴 틈이 없다니까!',47,39,71,53],
+  ['finn','핀','광부','이 파란 결정 말이야? 갱도 안에서 등불을 끄면 별처럼 반짝여. 처음 봤을 땐 나도 한참을 바라봤지.',59,40,65,27],
+  ['maren','마렌','기록관','지금 이 거리에도 한때는 성벽이 있었답니다. 오래된 지도에만 그 흔적이 남아 있지요.',56,43,57,45],
+  ['tomas','토마스','전령','왕성에서 항구까지 편지를 나르고 있어요. 아, 이번 배는 아직 안 떠났죠?',60,39,59,61],
+  ['weaponMerchant','셀린','무기 상점','검을 고를 때는 손잡이도 살펴보세요. 손에 꼭 맞아야 오래 휘둘러도 편하거든요.',56,42,76,52],
+  ['armorMerchant','루벤','방어구 상점','갑옷을 입고 팔을 한번 들어 보세요. 어깨를 편하게 돌릴 수 있어야 좋은 갑옷이지요.',45,34,64,64],
+  ['blacksmith','브루노','대장장이','쇠가 달아오르면 빛깔이 시시각각 달라지지. 저 주홍빛이 보이나? 바로 지금 망치를 내리치는 거야.',47,36,75,50],
+  ['gatherer','로제','채집가','장터에 오니 바구니 속 별꽃이 활짝 피었네요. 향이 궁금하면 살짝 맡아 보세요.',65,40,25,56],
+  ['explorer','에릭','탐험가','칼데온에 처음 왔나? 저쪽 돌다리를 건너면 동문이야. 난 다음 배를 기다리는 중이지.',56,42,72,61],
+  ['royalCommander','수호단장','','저 문에 새겨진 잎사귀가 보이나? 왕궁을 지키는 우리도 처음엔 저 잎 하나를 가슴에 달고 서약했지.',55,41,62,81]
  ].map(([npcId,npcName,role,line,eyeX,eyeY,shineX,shineY],frame)=>
   ({npcId,npcName,role,line,frame,eyeX,eyeY,shineX,shineY}));
  // The catalog only defines art, motion and lines. Spawning is explicit.
@@ -441,13 +441,13 @@ const LeafHarbor=(()=>{
  }
  // Split the spear at the gauntlet so the entire shaft pivots with the grip.
  function levelSpear(g,t,outer){
-  g.save();g.translate(21,-70);g.rotate(t*(outer?1.68:1.55));
-  const reach=52+t*(outer?138:58);
-  g.drawImage(atlas,65,30,7,23,-3,-reach+22,7,reach-22);
-  g.drawImage(atlas,63,6,11,24,-5,-reach,11,24);
-  g.drawImage(atlas,65,60,7,68,-3,0,7,68);
+  g.save();g.translate(25,-70);g.rotate(t*(outer?1.68:1.55));
+  const reach=55+t*(outer?138:58);
+  g.drawImage(atlas,70,42,7,22,-3,-reach+22,7,reach-22);
+  g.drawImage(atlas,67,16,13,24,-6,-reach,13,24);
+  g.drawImage(atlas,70,80,7,64,-3,0,7,69);
   g.restore();
-  g.drawImage(atlas,61,52,11,9,13,-76,11,9);
+  g.drawImage(atlas,66,68,14,12,18,-76,14,12);
  }
  function drawChief(g,x,face,stride){
   const bob=Math.round(Math.abs(stride)*3);
@@ -455,11 +455,11 @@ const LeafHarbor=(()=>{
   g.fillStyle='#29162555';g.beginPath();g.ellipse(0,0,25,4,0,0,Math.PI*2);g.fill();
   // Alternate the two boots beneath the hem while the mantle follows the torso.
   for(const side of [-1,1]){
-   const left=side<0?32:49,dx=Math.round(side*stride*9),lift=Math.max(0,side*stride)*6;
-   g.drawImage(atlas,288+left,103,17,25,left-48+dx,-25-bob,17,25+bob-lift);
+   const left=side<0?32:50,dx=Math.round(side*stride*9),lift=Math.max(0,side*stride)*6;
+   g.drawImage(atlas,288+left,118,21,26,left-48+dx,-26-bob,21,26+bob-lift);
   }
-  g.drawImage(atlas,288,0,96,105,-48,-128-bob,96,105);
-  g.drawImage(atlas,288+18,105,14,7,-30,-23-bob,14,7);
+  g.drawImage(atlas,288,0,96,120,-48,-144-bob,96,120);
+  g.drawImage(atlas,288+9,120,23,13,-39,-24-bob,23,13);
   g.restore();
  }
  function drawResidents(g,list,view,span,time){
@@ -471,10 +471,10 @@ const LeafHarbor=(()=>{
    const aim=ease(((pose?.aim||0)-(outer ? .22 : 0))/.78);
    const rankX=962+(n.x<900?-1:1)*(outer?290:170);
    const x=n.phase?Math.round(n.x+(rankX-n.x)*aim):n.x;
-   const y=n.y-(n.npcId==='royalCommander'?Math.round(aim*12):0);
+   const y=n.y;
    const margin=aim?220:100;
    if(x<view-margin||x>view+span+margin)continue;
-   const i=n.frame,sx=i%7*96,sy=Math.floor(i/7)*128;
+   const i=n.frame,sx=i%7*96,sy=Math.floor(i/7)*144;
    const clock=quiet?0:(time||0)+i*1.73+(n.phase||0)*.79;
    const pulse=Math.sin(clock*(1.68+i%5*.13));
    const rise=quiet?0:pulse>.75?2:pulse>-.24?1:0;
@@ -487,21 +487,21 @@ const LeafHarbor=(()=>{
    }
    // Keep soles and legs planted. Move the upper sprite in whole pixels at the belt.
    const belt=belts[i];
-   const width=n.phase&&aim?64:96;
-   g.drawImage(atlas,sx,sy+belt,width,128-belt,-48,belt-128,width,128-belt);
-   g.drawImage(atlas,sx,sy,width,belt+rise,-48+turn,-128-rise,width,belt+rise);
+   const width=n.phase&&aim?68:96;
+   g.drawImage(atlas,sx,sy+belt,width,144-belt,-48,belt-144,width,144-belt);
+   g.drawImage(atlas,sx,sy,width,belt+rise,-48+turn,-144-rise,width,belt+rise);
    if(n.phase&&aim)levelSpear(g,aim,outer);
    if(!quiet&&g.fillRect&&!(n.phase&&aim)){
     const t=clock%(3.5+i%4*.39);
     if(t<.13){
-     g.fillStyle=i===11?'#a86645':'#edb47f';g.fillRect(n.eyeX-50+turn,n.eyeY-130-rise,4,4);
-     g.fillStyle='#48281f';g.fillRect(n.eyeX-50+turn,n.eyeY-128-rise,4,1);
+     g.fillStyle=i===11?'#a86645':'#edb47f';g.fillRect(n.eyeX-50+turn,n.eyeY-146-rise,4,4);
+     g.fillStyle='#48281f';g.fillRect(n.eyeX-50+turn,n.eyeY-144-rise,4,1);
     }
     // A glint on each character's own tool, pin or visor.
     const glint=(clock+1.4)%(4.7+i%5*.31);
     if(glint<.46){
      const r=Math.round(Math.sin(glint*Math.PI/.46)*3);
-     const x=n.shineX-48+turn,y=n.shineY-128-rise;
+     const x=n.shineX-48+turn,y=n.shineY-144-rise;
      g.fillStyle=i===6?'#aafaff':'#fff4ad';g.fillRect(x-r,y,2*r+1,1);g.fillRect(x,y-r,1,2*r+1);
     }
    }
@@ -851,18 +851,18 @@ const LeafHarbor=(()=>{
   [82,54,81,28,80,16,17], // ribbon girl
   [163,50,80,23,79,16,17], // curly-haired boy
   [243,57,81,26,80,16,17], // braided girl
-  [324,50,118,26,117,16,17], // gentleman
-  [442,89,107,21,106,32,16], // sweeper
-  [656,105,109,46,108,32,16], // laundry
-  [874,66,107,26,106,16,17], // baker
-  [981,61,109,35,108,16,17], // courier
-  [1090,69,109,28,108,16,17], // porter
-  [1199,56,104,22,103,16,16], // elder
-  [1303,77,123,44,122,16,17], // parasol
-  [1426,73,99,33,98,16,16], // lute
-  [1525,66,110,31,109,16,16], // flowers
-  [1635,65,108,35,107,16,16], // scholar
-  [1743,86,109,21,108,32,16], // carpenter
+  [324,60,143,31,142,16,17], // gentleman
+  [467,99,123,25,122,32,16], // sweeper
+  [713,113,123,52,122,32,16], // laundry
+  [959,78,125,31,124,16,17], // baker
+  [1084,72,128,41,127,16,17], // courier
+  [1212,79,124,32,123,16,17], // porter
+  [1336,69,126,27,125,16,16], // elder
+  [1462,91,145,52,144,16,17], // parasol
+  [1607,93,127,42,126,16,16], // lute
+  [1734,75,124,35,123,16,16], // flowers
+  [1858,74,123,40,122,16,16], // scholar
+  [1981,97,123,24,122,32,16], // carpenter
  ];
  // Children cross the shopping street behind the interactive cast. Adults stay clear of counters.
  // Row, start, feet, direction, seconds per action or one-way trip, offset, end, pause, stride.
@@ -928,20 +928,18 @@ const LeafHarbor=(()=>{
     rest=quiet||local>=period||(id<4&&(distance<2||end-start-distance<2));
    }
    if(x-72>=view+span||x+72<=view)continue;
-   // An older cached sheet only has one row of hammer frames.
-   const frames=id===15&&sheet.naturalHeight<top+2*h?16:count;
-   const frame=rest?count:Math.floor(phase*frames);
+   const frame=rest?count:Math.floor(phase*count);
    g.save();g.translate(x,y);g.scale(dir,1);
    // The player, shops and quest labels are drawn in front.
    if(g.beginPath){
     const radius=id<4?12:id===12?27:18;
     g.fillStyle='#391d2752';g.beginPath();g.ellipse(0,-1,radius,3,0,0,Math.PI*2);g.fill();
     if(id===15||id===6){
-     g.fillStyle='#4d282940';g.fillRect(id===15?26:-45,-2,id===15?40:33,4);
+     g.fillStyle='#4d282940';g.fillRect(id===15?29:-50,-2,id===15?45:37,4);
     }
    }
    g.drawImage(sheet,frame%cols*w,top+Math.floor(frame/cols)*h,w,h,-ax,-ay,w,h);
-   if(g.fillRect&&!quiet&&(id===5||id===12))streetDetail(g,id,phase);
+   if(g.fillRect&&!quiet&&(id===5||id===12)){g.scale(1.16,1.16);streetDetail(g,id,phase)}
    g.restore();
   }
  }
@@ -960,6 +958,8 @@ const LeafHarbor=(()=>{
   ];
   for(const [storyId,name,path,width] of districts){
    const outside=storyId===gate,npcs=residents.filter(n=>n.map===storyId);
+   // Raised lances pass behind the commander. Keep the quest interaction order.
+   const drawOrder=storyId===palace?[...npcs.filter(n=>n.phase),...npcs.filter(n=>!n.phase)]:npcs;
    let art,layers,streetBase;
    function loadNeighbors(people){
     const src='assets/story/'+path+'/neighbors.webp';
@@ -998,7 +998,7 @@ const LeafHarbor=(()=>{
      drawStreetLife(g,layers.neighbors,view,span,time||0);
     }else g.drawImage(vista,0,0);
     if(outside)guard.x=guardPosition();
-    drawResidents(g,npcs,view,span,time);
+    drawResidents(g,meeting?.pose?.aim?drawOrder:npcs,view,span,time);
     const scene=storyId===palace?meeting?.pose:null;
     if(scene?.chiefX!=null&&atlas?.naturalWidth)drawChief(g,scene.chiefX,scene.face,scene.stride);
     g.restore();return true;

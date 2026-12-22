@@ -159,7 +159,7 @@ const LittleHill=(()=>{
   const lumi=images()[1];if(!lumi.naturalWidth)return false;
   g.save();g.translate(round(x),y);g.scale(dir<0?-1:1,1);
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  g.drawImage(lumi,-23,-118,45,118);g.restore();return true;
+  g.drawImage(lumi,-26,-128,52,128);g.restore();return true;
  }
  function shadow(g,p,ground,ledges){
   let y=ground;
