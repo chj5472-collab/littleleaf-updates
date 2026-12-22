@@ -189,7 +189,12 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   addProduct(cell,glyph(i),name,quoted);
   info.attach(cell,active,()=>({...info.gear(player,slot,i),help:coins<quoted?'코인 부족':'클릭하여 구매'}));
  }
- const tip=el('div','lm-quote');tip.hidden=true;box.append(tip);
+ // A moved shop can establish a containing block for fixed descendants.
+ // Keep the quote in the top layer so it never expands the shop's scroll area.
+ const tip=el('div','lm-quote');tip.hidden=true;
+ if(typeof tip.showPopover==='function')tip.popover='manual';
+ tip.style.cssText='inset:auto;margin:0;width:max-content;max-width:calc(100vw - 10px);box-sizing:border-box;overflow-wrap:anywhere;overflow:hidden';
+ box.append(tip);
  function confirmHand(actions){
   // The confirmation is modal. Keep its pointer in the same top layer.
   if(window.LeafTutorialHand){
@@ -287,7 +292,9 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   };
   function cancel(){
    if(!drag)return;
-   drag=null;tip.hidden=true;drop.classList.remove('lm-over');cell.classList.remove('lm-dragging');
+   drag=null;
+   if(tip.popover&&tip.matches(':popover-open'))tip.hidePopover();
+   tip.hidden=true;drop.classList.remove('lm-over');cell.classList.remove('lm-dragging');
   }
   cell.addEventListener('pointerdown',e=>{
    if(e.button!==0||!e.isPrimary||!active())return;
@@ -304,7 +311,10 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
    drag.moved=true;info.hide();cell.classList.add('lm-dragging');
    const over=inside(e),blocked=reason();
    drop.classList.toggle('lm-over',!!over&&!blocked);
-   tip.hidden=false;
+   if(tip.hidden){
+    tip.hidden=false;
+    if(tip.popover)tip.showPopover();
+   }
    tip.textContent=name+' · '+(blocked||(over?(count>1?'개당 판매가 ':'판매가 ')+quoted+' 코인'+(row?.option.protected?' · 보호 확인':''):'판매 탭의 빈칸으로 이동'));
    tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-5,e.clientX-tip.offsetWidth/2))+'px';
    tip.style.top=Math.min(innerHeight-tip.offsetHeight-5,e.clientY+18)+'px';
