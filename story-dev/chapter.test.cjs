@@ -1522,7 +1522,8 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
     p.x=desk.x;p.y=574;assert.equal(s.shopAt(),desk);assert.equal(s.shopAt(p.x+85),null);
     if(desk.target==='caldeon_potion'){
      const stock=c.LeafConsumables.snapshot().stock;
-     assert.equal(stock.length,5);assert(stock.every(id=>id.includes('potion')));
+     assert.equal(stock.filter(id=>id.includes('potion')).length,5);
+     assert.deepEqual(Array.from(stock).filter(id=>!id.includes('potion')).sort(),['return_caldeon','return_nearest']);
     }
    }
   }
@@ -1657,6 +1658,21 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
   assert.equal(p.map,s.ids.caldeonAcademy);assert.equal(c.MAPS[p.map].npcs.length,1);
   assert(log().completedIds.includes('caldeon:royalCommander'));
+  assert.equal(L.capitalTask().id,'caldeon:knightCommander');
+  p.x=L.focus()[0];assert.equal(p.x,388);assert(s.talk());
+  events.cancel();await new Promise(setImmediate);assert.equal(p.story.journal.windhaven.palaceStep,3);
+  assert(s.talk());const interview=await playThrough(skip);
+  if(!skip)assert.match(interview.flat().join(' '),/왜 전사.*복수.*아이가 죽으면.*자격이 없다.*훈련소 청소.*기사단 생활관/);
+  assert.equal(p.map,s.ids.caldeonAcademy);assert.equal(p.story.journal.windhaven.palaceStep,4);
+  assert(log().completedIds.includes('caldeon:knightCommander'));
+  assert(log().tracked.includes('caldeon:cleaning'));
+  assert(s.talk());assert(!events.active());assert.match(conversation.fieldLines[0],/생활관/);
+  p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
+  assert.equal(c.MAPS[p.map].npcs.length,1);
+  assert.equal(L.capitalTask().map,s.ids.caldeonBarracks);assert.equal(L.focus()[0],1494);
+  p.x=L.focus()[0];assert(L.portal());assert.equal(p.map,s.ids.caldeonBarracks);
+  assert.equal(L.focus().length,0);assert(!events.active());assert.equal(L.capitalTask().id,'caldeon:cleaning');
+  p.x=119;assert(L.portal());assert.equal(p.map,s.ids.caldeonAcademy);
   p.x=117;assert(L.portal());p.x=900;assert(s.talk());assert(!events.active());
   assert.equal(conversation.npcId,'royalCommander');
 

@@ -510,7 +510,7 @@ const LeafHarbor=(()=>{
   }
  }
  // Only completed conversations persist. Poses belong to the current cutscene.
- const academy='caldeonAcademy';
+ const academy='caldeonAcademy',barracks='caldeonBarracks';
  const knight={...placeResident('hagen',academy,388),npcId:'knightCommander',npcName:'기사단장',role:'',
   line:'여기가 기사단 훈련소다. 어서 와라.'};
  const palaceStep=()=>typeof p!=='undefined'&&journal()?.cityIntro&&p.story.springs?.active?.spring_caldeon
@@ -630,6 +630,41 @@ const LeafHarbor=(()=>{
    {type:'fade',opacity:1,ms:360}
   ],3,pose);
  }
+ function interview(){
+  const chief=line=>say('기사단장',line);
+  return runMeeting([
+   {type:'face',dir:p.x<knight.x?1:-1},
+   {type:'focus',x:(p.x+knight.x)/2,y:475,zoom:1.42,ms:520},
+   chief('성문 앞에선 창이 넷이나 끼어들었으니, 여기서 다시 묻자.'),
+   chief('넌 왜 전사가 되고 싶으냐?'),
+   heroLine('아까 말씀드린 대로, 제 힘으로 사람들을 지키고 싶습니다.'),
+   chief('그래. 그런데 마을 얘기를 할 때부터 그 주먹은 왜 그렇게 꽉 쥐고 있지?'),
+   {type:'wait',ms:420},
+   heroLine('……그날 밤에 제가 조금만 더 강했더라면, 달아나지 않아도 됐을 겁니다.'),
+   heroLine('눈을 감으면 아직도 그 목소리가 들려요. 제 이름을 부르면서, 어서 뛰라고……'),
+   heroLine('그래서 매일 검을 들었습니다. 언젠가 우리 마을을 그렇게 만든 놈을 찾아내서……'),
+   heroLine('제 손으로 복수할 겁니다. 그놈이 어디로 도망치든 끝까지 쫓아갈 겁니다.'),
+   chief('끝까지라…… 그럼 한 가지 더 묻지.'),
+   chief('그놈이 네 눈앞에서 달아난다. 그런데 네 등 뒤에서 아이 하나가 살려 달라고 운다. 어쩌겠느냐?'),
+   heroLine('……이번에 놓치면 다시는 못 잡을지도 모릅니다. 잠깐이면……'),
+   chief('그 잠깐 사이에 아이가 죽으면!'),
+   {type:'wait',ms:600},
+   chief('그때 돌아와서 누구한테 무슨 말을 할 테냐?'),
+   heroLine('저는……'),
+   chief('네가 복수하고 싶은 마음까지 꾸짖는 게 아니다.'),
+   chief('그 아이더러 네 복수가 끝날 때까지 기다리라니, 그게 네가 말한 전사냐!'),
+   heroLine('……아닙니다.'),
+   chief('넌 아직 전사가 될 자격이 없다.'),
+   {type:'wait',ms:480},
+   chief('검은 집어넣어라. 가서 훈련소 청소나 하고 와.'),
+   heroLine('……청소요?'),
+   chief('그래. 훈련을 마치고 돌아온 녀석들이 맨발로 다닐 곳이다. 바닥에 박힌 가시 하나도 남기지 마라.'),
+   chief('오른쪽에 있는 기사단 생활관부터다.'),
+   heroLine('……예, 단장님.'),
+   {type:'face',dir:1},
+   {type:'focus',x:p.x,y:360,zoom:1,ms:440}
+  ],4);
+ }
  function residentTalk(){
   if(!started||menuOpen||Story.paused||window.leafLoading||StoryDialogue.active()||p.hp<=0)return false;
   const map=MAPS[p.map];
@@ -652,7 +687,12 @@ const LeafHarbor=(()=>{
    if(p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action)return false;
    return audience();
   }
-  const {npcId,npcName,frame,line}=person;
+  if(person===knight&&palaceStep()===3){
+   if(p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action)return false;
+   return interview();
+  }
+  const {npcId,npcName,frame}=person;
+  const line=person===knight&&palaceStep()===4?'생활관은 오른쪽이다. 맨발로 걸어도 좋을 만큼 깨끗이 쓸어 오너라.':person.line;
   StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[line],alwaysShow:true},'field',()=>{});
   return true;
  }
@@ -696,6 +736,13 @@ const LeafHarbor=(()=>{
   if(place===city&&journal()?.cityIntro&&!p.story.springs?.active?.[fountain.id])
    return [fountain.x,fountain.y,'talk','사자 분수 앞에서 생명의 샘 등록'];
   const step=palaceStep(),map=MAPS[p.map];
+  if(step===3||step===4){
+   if(place===academy&&step===3)return [knight.x,knight.y,'talk','기사단장과 대화'];
+   if(place===barracks&&step===4)return [];
+   const to=place===city?palace:place===academy?barracks:academy;
+   const link=map.fieldLinks?.find(e=>e.to===to);
+   if(link)return [link.x,link.y,'dropThrough',to===barracks?'기사단 생활관으로 이동':link.label+' 이동',true];
+  }
   if(step===1||step===2){
    const target=step===1?'armorMerchant':'royalCommander',npc=map.npcs?.find(n=>n.npcId===target);
    if(npc)return [npc.x,npc.y,'talk',npc.npcName+'과 대화'];
@@ -861,7 +908,7 @@ const LeafHarbor=(()=>{
  const fountain={id:'spring_caldeon',regionId:city,x:avenueWidth/2,y:574,rangeX:80,rangeY:20,baseY:555,art:'sprout',soundRangeX:740};
  function installCapital(maps,ids){
   (Windhaven.data.springs??={})[fountain.id]=fountain;
-  const office='caldeonCommander',barracks='caldeonBarracks',yard='caldeonYard';
+  const office='caldeonCommander',yard='caldeonYard';
   const districts=[
    [gate,'칼데온 성벽 입구','roads30/caldeon-gate',1800],
    [city,'칼데온 시가지','caldeon/avenue',avenueWidth],
@@ -922,7 +969,7 @@ const LeafHarbor=(()=>{
     return layers&&!layers.neighbors.naturalWidth?streetBase:all;
    },draw,enter(){
     inspection=null;guard.x=post;
-    if(storyId===academy){npcs.length=0;if(palaceStep()===3)npcs.push(knight)}
+    if(storyId===academy){npcs.length=0;if(palaceStep()>=3)npcs.push(knight)}
     if(layers?.neighbors.complete&&!layers.neighbors.naturalWidth)loadNeighbors(layers.neighbors);
     return images()
    },shadow(g,a){WindForest.shadow(g,a,574,[])},

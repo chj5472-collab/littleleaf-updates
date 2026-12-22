@@ -689,15 +689,24 @@ window.LeafChapter=(()=>{
   const step=state()?.palaceStep||0;
   if(!step||!cityRegistered())return [];
   const armorer=MAPS[Story.ids.caldeonCity]?.npcs?.find(n=>n.npcId==='armorMerchant')?.npcName||'방어구 상인';
-  return [
+  const quests=[
    ['armorMerchant','어디로 가야 하지?','caldeonCity',armorer,'생명의 샘 왼쪽 방어구 상점의 '+armorer+'에게 전사가 되는 길을 물어보자.'],
-   ['royalCommander','창끝 앞에서','caldeonPalace','수호단장','샘 옆 포탈로 왕궁 입구에 가서 수호단장에게 기사단장의 행방을 묻자.']
+   ['royalCommander','창끝 앞에서','caldeonPalace','수호단장','샘 옆 포탈로 왕궁 입구에 가서 수호단장에게 기사단장의 행방을 묻자.'],
+   ['knightCommander','다시 묻는 이유','caldeonAcademy','기사단장','기사단 훈련소에서 기사단장과 이야기를 나누자.']
   ].slice(0,step).map(([npcId,title,key,npc,description],i)=>{
    const map=Story.ids[key],done=step>i+1;
    return {id:'caldeon:'+npcId,type:'main',level:10,title,npc,npcId,description,map,targetNpcId:npcId,
-    requestMap:Story.ids.caldeonCity,region:MAPS[map].name,status:done?'completed':'active',claimed:done,reward:null,
+    requestMap:key==='caldeonAcademy'?map:Story.ids.caldeonCity,region:MAPS[map].name,status:done?'completed':'active',claimed:done,reward:null,
     objectives:[{kind:'talk',label:MAPS[map].name+' · '+npc+'과 대화',count:Number(done),total:1}]};
   });
+  if(step>=4)quests.push({
+   id:'caldeon:cleaning',type:'main',level:10,title:'검 대신 빗자루',npc:'기사단장',npcId:'knightCommander',
+   requestMap:Story.ids.caldeonAcademy,map:Story.ids.caldeonBarracks,region:'기사단 생활관',
+   status:'active',claimed:false,reward:null,
+   description:'기사단장은 아직 전사가 될 자격이 없다며 훈련소 청소를 맡겼다. 먼저 훈련소 오른쪽에 있는 기사단 생활관으로 가자.',
+   objectives:[{kind:'move',label:'기사단 생활관으로 이동',count:0,total:1}]
+  });
+  return quests;
  }
  function capitalTask(){
   return state()?.palaceStep?palaceQuests().find(q=>q.status==='active'):cityQuest();
