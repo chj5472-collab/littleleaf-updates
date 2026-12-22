@@ -465,11 +465,13 @@ const LeafHarbor=(()=>{
  function drawResidents(g,list,view,span,time){
   if(!atlas?.naturalWidth)return;
   for(const n of list){
-   const pose=n.map===palace?meeting?.pose:null,aim=pose?.aim||0;
+   const pose=n.map===palace?meeting?.pose:null;
    const outer=n.phase===1||n.phase===4;
+   // The inner pair closes first. The outer pair covers the gaps a beat later.
+   const aim=ease(((pose?.aim||0)-(outer ? .22 : 0))/.78);
    const rankX=962+(n.x<900?-1:1)*(outer?290:170);
    const x=n.phase?Math.round(n.x+(rankX-n.x)*aim):n.x;
-   const y=n.y-(n.npcId==='royalCommander'?Math.round(aim*46):0);
+   const y=n.y-(n.npcId==='royalCommander'?Math.round(aim*12):0);
    const margin=aim?220:100;
    if(x<view-margin||x>view+span+margin)continue;
    const i=n.frame,sx=i%7*96,sy=Math.floor(i/7)*128;
@@ -584,38 +586,47 @@ const LeafHarbor=(()=>{
   };
   return runMeeting([
    {type:'walk',x:962,ms:Math.max(1,Math.abs(p.x-962)*5)},{type:'face',dir:-1},
-   {type:'focus',x:900,y:468,zoom:1.16,ms:420},
-   heroLine('실례합니다. 전사가 되려면 이쪽으로 오면 된다고 해서요. 혹시 여기가……'),
-   captain('멈춰라. 그 선을 넘지 마라!'),
-   actor(420,t=>pose.aim=ease(t)),{type:'wait',ms:310},
-   captain('곧 전하께서 이 문으로 나오신다. 무장한 채 어가 앞을 가로막다니, 무슨 속셈이냐?'),
-   heroLine('전하께서요? 전 기사단장님을 기다리려고……'),
-   captain('검에서 손을 떼라. 우리 임무는 전하를 지키는 일이다. 한 걸음씩 뒤로 물러서라.'),
-   heroLine('싸우러 온 게 아닙니다. 제게도 지키고 싶은 사람이 있습니다.'),
-   captain('……그래서 이 문 앞까지 왔다고?'),
-   heroLine('햇살잎 마을이 습격당한 날, 저를 키워 주신 분이 제 앞을 막아섰습니다. 도망치라고요.'),
-   heroLine('그분 덕에 제가 살았습니다. 다음엔 제가 그 자리에 설 겁니다.'),
-   heroLine('누군가를 지킬 수 있는 전사가 되겠습니다. 그걸 배우러 여기까지 왔습니다.'),
-   {type:'focus',x:770,y:435,zoom:1,ms:450},
-   actor(1610,t=>march(106,534,t)),
-   chief('이게 무슨 일인가? 아이 하나를 두고 창을 넷이나 겨누다니.'),
-   captain('기사단장인가. ……창을 거둬라.'),
-   actor(520,t=>{pose.aim=1-ease(t);march(534,605,t)}),
-   actor(820,t=>march(605,766,t)),
-   captain('전하의 행차를 앞두고 이 아이가 경계선을 넘었네. 손이 검에 닿을 듯해서 제지했지.'),
-   chief('기사단 훈련소로 가는 길을 찾다가 이 문 앞까지 온 모양이군.'),
-   captain('그럼 자네가 맡겠나?'),
-   chief('그래. 이 아이는 내가 데려가겠네. 수호단은 전하의 호위를 부탁하네.'),
-   captain('알겠네. 수호단, 제자리로.'),
-   chief('너, 방금 한 말은 나도 들었다. 따라오너라. 저쪽이 우리 훈련소다.'),
-   heroLine('네!'),
-   {type:'focus',x:962,y:410,zoom:1,ms:520},
-   actor(590,t=>march(766,626,t)),
-   {type:'walk',x:240,ms:3270,update:t=>march(626,130,t),follow:true},
-   {type:'focus',x:900,y:462,zoom:1.24,ms:680},
-   captain('(저 꼬마…… 창끝이 코앞까지 왔는데도 조금도 겁먹지 않았어.)'),
-   captain('(물러서라는데도 내 눈을 똑바로 보고 자기 할 말을 다 하더군.)'),
-   captain('(……다음에 이 문을 지날 땐 어떤 얼굴을 하고 있을지, 지켜봐야겠어.)'),
+   {type:'focus',x:900,y:455,zoom:1.12,ms:420},
+   heroLine('실례합니다. 방어구 상점에서 이쪽으로 가면 된다고……'),
+   captain('거기, 멈춰라!'),
+   actor(480,t=>pose.aim=t),{type:'wait',ms:260},
+   {type:'focus',x:945,y:490,zoom:1.63,ms:300},
+   captain('곧 전하께서 이 문을 나서신다. 누가 널 이리로 보냈지?'),
+   heroLine('……전하요? 저는 전사가 되러 왔습니다. 여기가 훈련소로 가는 길 아닌가요?'),
+   captain('훈련소는 서쪽이다. 그런데 넌 왜 내 뒤의 문을 살피고 있었지?'),
+   heroLine('저 문이 열리면 교관님이 나오시는 줄 알았습니다.'),
+   captain('우린 전하를 지키는 수호단이다. 네 말 한마디에 이 길을 내줄 순 없다. 물러서라.'),
+   {type:'wait',ms:360},
+   heroLine('그럼 여기서 여쭙겠습니다. 어떻게 해야 저도 당신처럼 그 자리에 설 수 있습니까?'),
+   captain('……내 자리?'),
+   heroLine('햇살잎 마을이 습격당한 날, 저를 키워 주신 분이 제 앞을 막아섰어요.'),
+   heroLine('제게는 도망치라고 하셨죠. 저는…… 그 말대로 뛰는 것밖에 못 했습니다.'),
+   heroLine('다음엔 제가 그 자리에 설 겁니다.'),
+   heroLine('제 뒤에 있는 사람이 무사히 도망칠 때까지 버틸 수 있는 전사가 되겠습니다.'),
+   {type:'wait',ms:480},
+   {type:'focus',x:670,y:435,zoom:1,ms:600},
+   actor(1680,t=>march(106,534,t)),
+   chief('이게 무슨 일인가? 성문 앞에서 입단 면접이라도 보는 건가?'),
+   captain('기사단장. 마침 잘 왔군. ……창을 거둬라.'),
+   actor(540,t=>{pose.aim=1-t;march(534,580,t)}),
+   actor(900,t=>march(580,766,t)),
+   {type:'focus',x:865,y:470,zoom:1.48,ms:420},
+   captain('행차를 앞두고 이 아이가 성문을 기웃거리더군. 전사 교관을 찾는다는데.'),
+   chief('아까 네가 한 말, 나도 들었다. 그 자리에 서려면 수도 없이 넘어져야 할 텐데.'),
+   heroLine('그럼 넘어질 때마다 다시 일어나는 법부터 배우겠습니다.'),
+   chief('허, 대답 한번 빠르구나.'),
+   captain('그래서, 자네가 맡겠나?'),
+   chief('그래. 이 아이는 내가 데려가겠네. 전하의 호위를 부탁하네.'),
+   chief('따라오너라. 기사단 훈련소로 가자. 이번엔 길을 잘못 들 일은 없을 게다.'),
+   heroLine('네, 기사단장님!'),
+   {type:'focus',x:900,y:410,zoom:1,ms:450},
+   actor(360,t=>march(766,690,t)),
+   {type:'walk',x:240,ms:3280,update:t=>march(690,130,t),follow:true},
+   {type:'wait',ms:260},
+   {type:'focus',x:900,y:482,zoom:1.75,ms:860},
+   captain('(저 꼬마…… 창끝이 코앞에 닿도록 눈 한 번 피하지 않았어.)'),
+   captain('(내 자리에 서고 싶다니. 저 아이 눈엔 내가 지키는 사람부터 보였던 건가.)'),
+   captain('(다음에 이 문을 지날 땐…… 이름을 물어봐야겠군.)'),
    {type:'fade',opacity:1,ms:360}
   ],3,pose);
  }

@@ -1595,11 +1595,11 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   p.x=city.spring.x;c.LeafSprings.tick();assert(!log().completedIds.includes(id));
   assert(s.talk());assert.equal(p.story.springs.last,'spring_caldeon');
   // Walking up to the spring never starts a conversation before registration.
-  const playThrough=async(skipScene=false)=>{
+  const playThrough=async(skipScene=false,onFrame=()=>{})=>{
    assert(events.active());const lines=[];
    if(skipScene)key('Escape');
    for(let i=0;i<380&&events.active();i++){
-    frame(time+=60);
+    frame(time+=60);onFrame();
     if(!node('.ls-caption').hidden&&events.active()){
      lines.push([node('b').textContent,node('span').textContent]);key('Space');
     }
@@ -1641,13 +1641,19 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   p.x=L.focus()[0];assert(L.portal());assert.equal(p.map,s.ids.caldeonPalace);
   assert.equal(L.focus()[0],900);p.x=920;assert(s.talk());events.cancel();await new Promise(setImmediate);
   assert.equal(p.map,s.ids.caldeonPalace);assert.equal(p.story.journal.windhaven.palaceStep,2);
-  assert(s.talk());const audience=await playThrough(skip);
+  const escort=[];
+  assert(s.talk());const audience=await playThrough(skip,()=>{
+   if(p.x<900)escort.push(p.x);
+  });
   if(!skip){
-   assert.match(audience.flat().join(' '),/전하.*제가 그 자리에.*기사단장 이게 무슨 일.*내가 데려가겠네/);
+   assert.match(audience.flat().join(' '),/방어구 상점.*멈춰라.*전하.*제가 그 자리에.*기사단장 이게 무슨 일.*창을 거둬라.*내가 데려가겠네.*기사단 훈련소/);
+   assert(escort.length>30&&escort.at(-1)===240);
+   assert(escort.every((x,i)=>!i||x<=escort[i-1]&&escort[i-1]-x<15));
    assert(audience.slice(-3).every(([speaker,line])=>speaker==='수호단장'&&/^\(.*\)$/.test(line)));
   }
   assert.equal(p.map,s.ids.caldeonAcademy);assert.equal(p.story.journal.windhaven.palaceStep,3);
   assert.equal(c.MAPS[p.map].npcs[0]?.npcId,'knightCommander');
+  assert.equal(p.x,265);assert(p.x<c.MAPS[p.map].npcs[0].x);assert(!events.active());
   p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
   assert.equal(p.map,s.ids.caldeonAcademy);assert.equal(c.MAPS[p.map].npcs.length,1);
   assert(log().completedIds.includes('caldeon:royalCommander'));
