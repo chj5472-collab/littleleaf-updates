@@ -757,6 +757,105 @@ const LeafHarbor=(()=>{
    g.drawImage(img,0,0);g.restore();
   }
  }
+ // These are background actors only. They never enter the NPC, minimap or save lists.
+ // Strip: top, cell width/height, foot anchor, action frames, columns. Walkers have a final rest pose.
+ const streetFrames=[
+  [0,50,82,23,81,16,17], // copper-haired boy
+  [82,54,81,28,80,16,17], // ribbon girl
+  [163,50,80,23,79,16,17], // curly-haired boy
+  [243,57,81,26,80,16,17], // braided girl
+  [324,50,118,26,117,16,17], // gentleman
+  [442,89,107,21,106,32,16], // sweeper
+  [656,105,109,46,108,32,16], // laundry
+  [874,66,107,26,106,16,17], // baker
+  [981,61,109,35,108,16,17], // courier
+  [1090,69,109,28,108,16,17], // porter
+  [1199,56,104,22,103,16,16], // elder
+  [1303,77,123,44,122,16,17], // parasol
+  [1426,73,99,33,98,16,16], // lute
+  [1525,66,110,31,109,16,16], // flowers
+  [1635,65,108,35,107,16,16], // scholar
+  [1743,86,109,21,108,16,16], // carpenter
+ ];
+ // A route is a round trip with a short pause at each end. Keep the shop counters,
+ // the spring, and both approaches to the portals clear at every point of the trip.
+ // Row, start, feet, direction, seconds per action or one-way trip, offset, end, pause, stride.
+ const streetLife=[
+  [10,165,543,1,4.2,.3], [6,455,540,1,3.35,1.3],
+  [7,640,554,1,6.1,3.6,959,1.6,46],
+  [14,1136,546,1,4.1,.8], [8,1330,555,1,4,1,1770,1.1,55],
+  [15,1920,544,-1,1.75,.6], [13,2160,546,1,3,.2],
+  [4,2310,554,1,6.8,5.9,2690,1.5,48], [5,2885,541,-1,3.5,2.2],
+  [9,3020,557,1,3,1.1,3180,1.3,45],
+  [14,3620,541,-1,4.7,3], [15,4110,543,1,1.6,.2],
+  [8,4680,552,1,3.15,2.5,4940,.85,54],
+  [13,5605,544,-1,3.8,.7], [4,5750,554,1,6.4,2,6100,1.2,49],
+  [7,6425,551,1,4.65,5.6,6670,1.7,46], [15,6840,544,-1,1.9,1.36],
+  [2,7020,545,1,3.55,1,7495,.68,75], [3,7120,560,1,3.55,.84,7595,.68,73],
+  [6,7755,540,-1,3.72,.34], [9,7890,555,1,4.8,4.3,8150,1.15,45],
+  [8,8240,543,1,3.25,2.4,8540,1.5,53],
+  [12,8690,545,1,2.2,.5], [10,8850,548,-1,3.5,1],
+  [11,8990,555,1,8.8,4.8,9400,2.25,43],
+  [5,9610,540,1,3.08,.34],
+  [1,9750,545,1,3.42,.44,10165,.52,72], [0,9850,561,1,3.42,.6,10265,.52,76],
+  [13,10375,543,-1,3.66,2]
+ ].sort((a,b)=>a[2]-b[2]);
+ function streetDetail(g,id,phase){
+  if(id===5){
+   // Only the grounded return stroke pushes leaves.
+   const u=phase*2%1;
+   for(let j=0;j<5;j++){
+    const k=clamp((u-.52-j*.035)*3.8),x=Math.round(53+j*2-26*k),y=Math.round(-2-j%3-6*Math.sin(k*Math.PI));
+    g.fillStyle=j%2?'#bd6326':'#956027';g.fillRect(x,y,5,2);
+    g.fillStyle=j%2?'#ffbd39':'#e0991b';g.fillRect(x+1,y-1,3,2);
+   }
+  }else if(id===12){
+   for(let n=0;n<2;n++){
+    const u=(phase+n*.5)%1;
+    g.save();g.translate(Math.round(34+9*Math.sin(u*6)),Math.round(-58-u*53));
+    g.globalAlpha*=Math.sin(Math.PI*u);
+    for(const [c,w] of [['#4a2830',1],['#ffdb78',0]]){
+     g.fillStyle=c;g.fillRect(-5-w,-2-w,6+2*w,4+2*w);
+     g.fillRect(-1-w,-10-w,2+2*w,10+2*w);g.fillRect(-w,-10-w,5+2*w,3+2*w);
+    }
+    g.restore();
+   }
+  }
+ }
+ function drawStreetLife(g,sheet,view,span,time){
+  if(!sheet?.naturalWidth)return;
+  for(const [id,start,y,face,period,offset,end,wait,stride] of streetLife){
+   if(start>view+span+72||(end??start)<view-72)continue;
+   const [top,w,h,ax,ay,count,cols]=streetFrames[id];
+   const t=(quiet?0:time)+offset;
+   let x=start,dir=face,phase=t/period%1,rest=false;
+   if(end!=null){
+    // Distance drives footfalls. Decelerate over the last 12% and turn while stopped.
+    const half=period+wait,clock=t%(2*half),out=clock<half,local=clock%half;
+    const u=clamp(local/period),a=.12;
+    const fraction=(u<a?u*u/(2*a):u>1-a?1-a-(1-u)**2/(2*a):u-a/2)/(1-a);
+    const distance=(end-start)*fraction;
+    x=Math.round(out?start+distance:end-distance);
+    dir=(out?1:-1)*(local>period+wait*.5?-1:1);
+    phase=distance/stride%1;
+    rest=quiet||local>=period;
+   }
+   if(x-72>=view+span||x+72<=view)continue;
+   const frame=rest?count:Math.floor(phase*count);
+   g.save();g.translate(x,y);g.scale(dir,1);
+   // The player, shops and quest labels are drawn in front.
+   if(g.beginPath){
+    const radius=id<4?12:id===12?27:18;
+    g.fillStyle='#391d2752';g.beginPath();g.ellipse(0,-1,radius,3,0,0,Math.PI*2);g.fill();
+    if(id===15||id===6){
+     g.fillStyle='#4d282940';g.fillRect(id===15?26:-45,-2,id===15?40:33,4);
+    }
+   }
+   g.drawImage(sheet,frame%cols*w,top+Math.floor(frame/cols)*h,w,h,-ax,-ay,w,h);
+   if(g.fillRect&&!quiet&&(id===5||id===12))streetDetail(g,id,phase);
+   g.restore();
+  }
+ }
  const fountain={id:'spring_caldeon',regionId:city,x:avenueWidth/2,y:574,rangeX:80,rangeY:20,baseY:555,art:'sprout',soundRangeX:740};
  function installCapital(maps,ids){
   (Windhaven.data.springs??={})[fountain.id]=fountain;
@@ -780,7 +879,9 @@ const LeafHarbor=(()=>{
       const i=new Image();i.decoding='async';i.src='assets/story/'+path+'/'+key+'.webp';
       layers[key]=i;return i;
      });
-     art.push(actors());
+     const people=layers.neighbors=new Image();
+     people.decoding='async';people.src='assets/story/'+path+'/neighbors.webp';
+     art.push(people,actors());
     }
     if(!art){
      const vista=new Image();vista.decoding='async';vista.src='assets/story/'+path+'.webp';
@@ -795,6 +896,7 @@ const LeafHarbor=(()=>{
     if(layers){
      if(!avenueKeys.every(key=>layers[key].naturalWidth)){g.restore();return false}
      drawAvenue(g,layers,view,span);
+     drawStreetLife(g,layers.neighbors,view,span,time||0);
     }else g.drawImage(vista,0,0);
     if(outside)guard.x=guardPosition();
     drawResidents(g,npcs,view,span,time);

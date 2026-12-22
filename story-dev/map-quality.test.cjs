@@ -69,6 +69,8 @@ test('칼데온 시가지 원본 배율, 카메라 전 구간과 동문 왕복 �
   assert(Math.abs(city.spring.x-b.x)>310);
  }
  const [valley,road]=art;
+ const neighbors=art.find(img=>img.src.endsWith('/avenue/neighbors.webp'));
+ assert(neighbors);
  for(const img of art){
   [img.naturalWidth,img.naturalHeight]=dimensions(path.join(dist,img.src));
  }
@@ -81,6 +83,13 @@ test('칼데온 시가지 원본 배율, 카메라 전 구간과 동문 왕복 �
   assert(f.draw({save(){stack.push([x,y,scale])},restore(){[x,y,scale]=stack.pop()},
    translate(a,b){x+=scale*a;y+=b},scale(a,b){assert.equal(Math.abs(a),1);assert.equal(b,1);scale*=a},
    drawImage(img,...args){
+    if(img===neighbors){
+     const [sx,sy,w,h,dx,dy,dw,dh]=args;
+     assert(sx>=0&&sy>=0&&sx+w<=img.naturalWidth&&sy+h<=img.naturalHeight);
+     assert(w===dw&&h===dh&&y+dy+h===y+1);
+     assert(y>=538&&y<=564&&x>=-72&&x<=1352);
+     return;
+    }
     if(img===art.at(-1)){assert.equal(args.length,8);return}
     assert.equal(args.length,2);
     const left=x+scale*args[0]-(scale<0?img.naturalWidth:0),right=left+img.naturalWidth;
@@ -153,5 +162,52 @@ test('기사단 네 맵의 원본 배율, 이동 범위와 왕복 포탈',()=>{
    assert(edge.arrival.x>0&&edge.arrival.x<other.width);
    assert(other.fieldLinks.every(e=>Math.abs(edge.arrival.x-e.x)>e.rangeX));
   }
+ }
+});
+
+test('칼데온 생활 주민은 움직여도 상점, 샘, 포탈과 대화에 간섭하지 않는다',()=>{
+ const dist=path.join(__dirname,'dist'),source=fs.readFileSync(path.join(dist,'maps/harbor.js'),'utf8');
+ for(const reduced of [false,true]){
+  const maps=[{portals:[]}],ids={windhaven:0},links=[],p={x:0,y:574,hp:1};
+  const world={Image:class{},p,MAPS:maps,started:true,menuOpen:false,matchMedia:()=>({matches:reduced}),
+   Story:{ids,npcName(){}},StoryDialogue:{active:()=>false},
+   Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}};
+  world.window=world;
+  const harbor=vm.runInNewContext(source+'\nLeafHarbor',world);
+  harbor.install(maps,ids);p.map=ids.caldeonCity;
+  const city=maps[p.map],field=city.leafField,art=field.enter();
+  const sheet=art.find(img=>img.src.endsWith('/neighbors.webp'));
+  assert.equal(field.enter(),art);
+  assert(!maps[ids.caldeonGate].leafField.enter().includes(sheet));
+  for(const img of art)[img.naturalWidth,img.naturalHeight]=dimensions(path.join(dist,img.src));
+  const reserved=[...city.npcs,...city.fieldLinks,city.spring],before=JSON.stringify(city.npcs);
+  function sample(t){
+   const all=[];
+   for(let view=0;view<city.width;view+=1280){
+    const span=Math.min(1280,city.width-view),stack=[];
+    let x=0,y=0;
+    const g={save(){stack.push([x,y])},restore(){[x,y]=stack.pop()},translate(a,b){x+=a;y+=b},scale(){},
+     drawImage(img,sx,sy,w,h){
+      if(img!==sheet||x<0||x>=span)return;
+      assert(sx>=0&&sy>=0&&sx+w<=sheet.naturalWidth&&sy+h<=sheet.naturalHeight);
+      p.x=view+x;
+      assert(reserved.every(n=>Math.abs(n.x-p.x)>100));
+      assert.equal(harbor.residentTalk(),false);
+      all.push([p.x,y,sx,sy]);
+     }};
+    assert(field.draw(g,view,span,t));
+   }
+   assert.equal(all.length,29);
+   return all;
+  }
+  const first=sample(0);
+  if(reduced)assert.deepEqual(sample(6.5),first);
+  else{
+   assert.notDeepEqual(sample(.5).map(n=>n[0]),first.map(n=>n[0]));
+   for(let k=1;k<=180;k++)sample(k/8);
+  }
+  assert.equal(JSON.stringify(city.npcs),before);
+  sheet.naturalWidth=0;
+  assert(field.draw({save(){},restore(){},translate(){},scale(){},drawImage(img){assert.notEqual(img,sheet)}},9520,1280,0));
  }
 });
