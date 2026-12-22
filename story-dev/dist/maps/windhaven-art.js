@@ -100,6 +100,22 @@ const LifeSpringArt=(()=>{
   if(wide)for(let i=0;i<15;i++)oval(c,cos(i*13)*21,-2-abs(sin(i*32+t*6))*6,5+i%5,3+i%4,i%2?'#acffff':'#fff',.7);
   c.save();c.globalCompositeOperation='screen';glow(c,0,-3,wide?64:27,tint,.75);c.restore();
  }
+ // Native 330x304 lion.webp. The three jets land at (64,211), (165,214), (266,211).
+ function lionWater(c,t,energy){
+  for(let side=-1;side<=1;side++){
+   const x=101*side,y=side?-93:-90;
+   for(let i=0;i<16;i++){
+    const u=frac(i*.618+t*1.24+side*.23);
+    const dx=side?side*(61+40*(1-(1-u)**2.6)):0;
+    spot(c,dx+sin(i*9)*(side?6:14),y-(side?73:54)*(1-u),1,2+round(2*u),
+     i%3?'#bcffff':'#ffffff',.85*sin(PI*u));
+   }
+   for(let i=0;i<3;i++){
+    const u=frac(i/3+t*.79+side*.17);
+    ring(c,x,y,7+u*(side?16:26),1+u*2.5,'#eeffff',(.75+.24*energy)*(1-u),1.5);
+   }
+  }
+ }
  function sprout(c,t){
   // Fine moving glints follow the four streams on the native Sunleaf plate.
   for(const side of [-1,1])for(const lane of [0,1])for(let i=0;i<12;i++){
@@ -325,10 +341,15 @@ const LifeSpringArt=(()=>{
    c.restore();return true;
   }
   const energy=state==='activate'?.94*sat((registrationSeconds-age)/.88):near?.82:state==='idle'?0:.97*sat((2.8-age)/.8);
-  if(large){
-   glow(c,0,-107,104,'#078d9f',.49);falls(c,t,a,energy);
-  }else sprout(c,t);
-  pool(c,t,a,energy,large);
+  const lion=point.id==='spring_caldeon';
+  if(lion){
+   c.save();c.translate(0,58);lionWater(c,t,energy);c.restore();
+  }else{
+   if(large){
+    glow(c,0,-107,104,'#078d9f',.49);falls(c,t,a,energy);
+   }else sprout(c,t);
+   pool(c,t,a,energy,large);
+  }
   const crestY=large?-288:-56;
   c.save();c.globalCompositeOperation='screen';
   glow(c,0,crestY,large?96:54,'#ffd14a',.23+energy*.31+.09*cos(3*t));
@@ -356,7 +377,7 @@ const LifeSpringArt=(()=>{
   const count=bloom?0:near?35:18;
   for(let i=0;i<count;i++){
    const u=frac(i*.821+t*(.19+.024*(i%4)));
-   const x=sin(i*17+t*.71+u*6)*(large?165:99),y=-u*(large?326:143);
+   const x=sin(i*17+t*.71+u*6)*(large?165:99),y=(lion?-32:0)-u*(large?326:143);
    if(i%5===0)leaf(c,x,y,i+t*2.4,.92,'#d0f879',sin(u*PI));
    else star(c,x,y,i%4+2,i%3?'#ffffdb':a,sin(u*PI)**2);
   }

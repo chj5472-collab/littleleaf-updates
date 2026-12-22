@@ -211,3 +211,27 @@ test('칼데온 생활 주민은 움직여도 상점, 샘, 포탈과 대화에 �
   assert(field.draw({save(){},restore(){},translate(){},scale(){},drawImage(img){assert.notEqual(img,sheet)}},9520,1280,0));
  }
 });
+
+test('칼데온 사자 분수의 물결은 세 물줄기 아래 수면에만 그린다',()=>{
+ const dist=path.join(__dirname,'dist');
+ const {LifeSpringArt}=vm.runInNewContext(fs.readFileSync(path.join(dist,'maps/windhaven-art.js'),'utf8')+'\nWindhavenArt',{});
+ const [w,h]=dimensions(path.join(dist,'assets/story/caldeon/avenue/lion.webp'));
+ const point={id:'spring_caldeon',x:w/2,baseY:h,y:h+19,art:'sprout'};
+ let x=0,y=0;
+ const stack=[],jets=new Set();
+ const g=new Proxy({
+  save(){stack.push([x,y])},restore(){[x,y]=stack.pop()},translate(dx,dy){x+=dx;y+=dy},
+  createRadialGradient(){return {addColorStop(){}}},
+  ellipse(cx,cy,rx,ry){
+   if(y+cy>=300)return; // Interaction rings at the player's feet.
+   assert.ok(y+cy-ry>=206&&y+cy+ry<=220);
+   jets.add(cx+x);
+  }
+ },{get:(obj,key)=>obj[key]??(()=>{})});
+ for(const state of ['idle','near'])for(let frame=0;frame<60;frame++){
+  jets.clear();
+  LifeSpringArt.paint(g,point,state,frame/20,0);
+  assert.deepEqual([...jets],[64,165,266]);
+  assert.equal(stack.length,0);
+ }
+});
