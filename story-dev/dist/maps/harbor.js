@@ -475,9 +475,10 @@ const LeafHarbor=(()=>{
    const margin=aim?220:100;
    if(x<view-margin||x>view+span+margin)continue;
    const i=n.frame,sx=i%7*96,sy=Math.floor(i/7)*144;
-   const clock=quiet?0:(time||0)+i*1.73+(n.phase||0)*.79;
+   const still=quiet&&n.map!==city;
+   const clock=still?0:(time||0)+i*1.73+(n.phase||0)*.79;
    const pulse=Math.sin(clock*(1.68+i%5*.13));
-   const rise=quiet?0:pulse>.75?2:pulse>-.24?1:0;
+   const rise=still?0:pulse>.75?2:pulse>-.24?1:0;
    const turn=quiet?0:Math.sin(clock*1.19)>.64?1:0;
    g.save();g.translate(x,y);
    const watchingChief=n.npcId==='royalCommander'&&pose?.chiefX!=null;
@@ -491,7 +492,7 @@ const LeafHarbor=(()=>{
    g.drawImage(atlas,sx,sy+belt,width,144-belt,-48,belt-144,width,144-belt);
    g.drawImage(atlas,sx,sy,width,belt+rise,-48+turn,-144-rise,width,belt+rise);
    if(n.phase&&aim)levelSpear(g,aim,outer);
-   if(!quiet&&g.fillRect&&!(n.phase&&aim)){
+   if(!still&&g.fillRect&&!(n.phase&&aim)){
     const t=clock%(3.5+i%4*.39);
     if(t<.13){
      g.fillStyle=i===11?'#a86645':'#edb47f';g.fillRect(n.eyeX-50+turn,n.eyeY-146-rise,4,4);
@@ -499,7 +500,7 @@ const LeafHarbor=(()=>{
     }
     // A glint on each character's own tool, pin or visor.
     const glint=(clock+1.4)%(4.7+i%5*.31);
-    if(glint<.46){
+    if(!quiet&&glint<.46){
      const r=Math.round(Math.sin(glint*Math.PI/.46)*3);
      const x=n.shineX-48+turn,y=n.shineY-144-rise;
      g.fillStyle=i===6?'#aafaff':'#fff4ad';g.fillRect(x-r,y,2*r+1,1);g.fillRect(x,y-r,1,2*r+1);
@@ -934,10 +935,12 @@ const LeafHarbor=(()=>{
  }
  function drawStreetLife(g,sheet,view,span,time){
   if(!sheet?.naturalWidth)return;
+  // Slow both stride and travel together instead of freezing every resident.
+  const streetTime=time*(quiet ? .6 : 1);
   for(const [id,start,y,face,period,offset,end,wait,stride] of streetLife){
    if(start>view+span+72||(end??start)<view-72)continue;
    const [top,w,h,ax,ay,count,cols]=streetFrames[id];
-   const t=(quiet?0:time)+offset;
+   const t=streetTime+offset;
    let x=start,dir=face,phase=t/period%1,rest=false;
    if(end!=null){
     // Distance drives footfalls. Cap the running slowdown at 0.42 seconds and turn while stopped.
@@ -948,7 +951,7 @@ const LeafHarbor=(()=>{
     x=Math.round(out?start+distance:end-distance);
     dir=(out?1:-1)*(local>period+wait*.5?-1:1);
     phase=distance/stride%1;
-    rest=quiet||local>=period||(id<4&&(distance<2||end-start-distance<2));
+    rest=local>=period||(id<4&&(distance<2||end-start-distance<2));
    }
    if(x-72>=view+span||x+72<=view)continue;
    const frame=rest?count:Math.floor(phase*count);

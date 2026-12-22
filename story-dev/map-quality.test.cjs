@@ -228,23 +228,20 @@ test('칼데온 생활 주민은 움직여도 상점, 샘, 포탈과 대화에 �
    return all;
   }
   const first=sample(0);
-  if(reduced)assert.deepEqual(sample(6.5),first);
-  else{
-   assert.notDeepEqual(sample(.5).map(n=>n[0]),first.map(n=>n[0]));
-   const children=rows=>rows.filter(n=>n[3]<324).sort((a,b)=>a[3]-b[3]||a[1]-b[1]||a[0]-b[0]);
-   const runs=children(first).map(([x])=>({min:x,max:x,x}));
-   assert.equal(runs.length,6);
-   for(let k=1;k<=416;k++){
-    const kids=children(sample(k/8));
-    assert.equal(kids.length,6);
-    kids.forEach(([x],i)=>{
-     const r=runs[i];
-     assert(Math.abs(x-r.x)<=21,'달리는 동안 순간 이동 없음');
-     r.min=Math.min(r.min,x);r.max=Math.max(r.max,x);r.x=x;
-    });
-   }
-   assert(runs.every(r=>r.max-r.min>=2400),'아이마다 여러 건물을 지나 달린다');
+  assert.notDeepEqual(sample(.5).map(n=>n[0]),first.map(n=>n[0]));
+  const children=rows=>rows.filter(n=>n[3]<324).sort((a,b)=>a[3]-b[3]||a[1]-b[1]||a[0]-b[0]);
+  const runs=children(first).map(([x])=>({min:x,max:x,x}));
+  assert.equal(runs.length,6);
+  for(let k=1;k<=(reduced?700:416);k++){
+   const kids=children(sample(k/8));
+   assert.equal(kids.length,6);
+   kids.forEach(([x],i)=>{
+    const r=runs[i];
+    assert(Math.abs(x-r.x)<=(reduced?13:21),'달리는 동안 순간 이동 없음');
+    r.min=Math.min(r.min,x);r.max=Math.max(r.max,x);r.x=x;
+   });
   }
+  assert(runs.every(r=>r.max-r.min>=2400),'아이마다 여러 건물을 지나 달린다');
   assert.equal(JSON.stringify(city.npcs),before);
   sheet.naturalWidth=0;
   assert(field.draw({save(){},restore(){},translate(){},scale(){},drawImage(img){assert.notEqual(img,sheet)}},9520,1280,0));
@@ -296,4 +293,28 @@ test('생활관 먼지구름은 전용 시트의 일곱 동작을 쓰고 소멸 
  m.alive=false;
  for(const ticks of [32,1,0]){m.death=ticks/24;field.slime(g,m,11,0,1280)}
  assert.deepEqual(frames,[0,48,72,120,96,150,166,197]);
+});
+
+test('칼데온 시가지 주민 전원과 상점 주인은 동작 줄이기에서도 움직인다',()=>{
+ const src=fs.readFileSync(path.join(__dirname,'dist/maps/harbor.js'),'utf8');
+ for(const reduced of [true,false]){
+  const maps=[{portals:[]}],ids={windhaven:0},links=[];
+  const world={Image:class{},p:{x:5400},matchMedia:()=>({matches:reduced}),StoryDialogue:{active:()=>true},
+   Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}};
+  vm.runInNewContext(src+'\nLeafHarbor',world).install(maps,ids);
+  const city=maps[ids.caldeonCity],f=city.leafField,images=f.enter();
+  for(const image of images)image.naturalWidth=1;
+  const street=images.find(i=>i.src.endsWith('/neighbors.webp')),actors=images.find(i=>i.src.endsWith('/actors.webp'));
+  const poses=Array.from({length:29+city.npcs.length},()=>new Set());
+  for(let tick=0;tick<=80;tick++){
+   let resident=0,part=0;
+   const g={save(){},restore(){},translate(){},scale(){},drawImage(image,sx,sy,w,h,dx,dy){
+    if(image===street)poses[resident++].add([sx,sy].join());
+    if(image===actors&&part++%2===1)poses[28+part/2].add([dx,dy].join());
+   }};
+   assert(f.draw(g,0,city.width,tick/8));
+   assert.equal(resident,29);assert.equal(part,8);
+  }
+  assert.deepEqual(poses.flatMap((frames,i)=>frames.size<2?[i]:[]),[], '정지한 NPC 번호 (동작 줄이기 '+reduced+')');
+ }
 });
