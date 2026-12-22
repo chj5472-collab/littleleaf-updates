@@ -258,7 +258,7 @@ window.LeafChapter=(()=>{
    return place()==='windhaven'?focus()[3]:'바람결 마을의 레온에게 보고 · '+(focus()[3]||'바람결 마을로 이동');
   if(current().id===api.levelId&&current().status==='active')return '사냥터에서 10레벨 달성 · 현재 Lv.'+p.level;
   if(current().id===api.bossId&&current().status==='active'&&place()==='darkSanctum')return '오른쪽 붉은 포탈로 암흑잎의 봉인전 입장';
-  if(awaitingScroll())return place()==='windhaven'?'마을 밖에서 주문서로 바람결 마을 귀환':'소비 탭에서 주문서로 바람결 마을 귀환';
+  if(awaitingScroll())return place()==='windhaven'?'마을 밖에서 주문서로 바람결 마을 귀환':'야영지나 사냥터에서 주문서로 바람결 마을 귀환';
   if(workshop(current()?.id))return focus()[3]||'장비 가방 한 칸을 비워 강철 사냥칼 받기';
   if(number()===8||current()?.id===api.forgeId||current()?.id===api.backId)return focus()[3]||current().title;
   if(number()>=5&&current().status==='active'&&place()===targetMap()){
@@ -532,7 +532,7 @@ window.LeafChapter=(()=>{
    '자, 바람결 마을 귀환 주문서 한 장을 주마. 인벤토리의 소비 탭에서 이 주문서를 쓰면 바람결 마을의 생명의 샘으로 돌아갈 수 있단다.',
    '@그럼 가까운 마을 귀환 주문서는 어디로 가는 거예요?',
    '그건 네가 가 본 마을 중 지금 돌아갈 수 있는 가장 가까운 곳으로 보내 주지. 떠나기 전에 목적지를 확인하렴.',
-   '목적지가 바람결 마을이면 미리 사 둔 주문서를 써도 된단다. 난 먼저 가서 샘 옆에서 기다리마.']};
+   '야영지에서 바로 써도 되고, 사냥터에서 써도 된단다. 목적지가 바람결 마을이면 미리 사 둔 주문서도 괜찮아. 난 샘 옆에서 기다리마.']};
  }
  function bladeCard(q){
   return {...q,npc:'레온',npcId:'leon',alwaysShow:true,total:0,fieldLines:[

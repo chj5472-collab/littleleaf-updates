@@ -131,13 +131,13 @@ window.LeafConsumables=(()=>{
   return {ok:true,code:'ok',message:''};
  }
  // Directed, currently unlocked portal edges. Never infer an edge from map order.
- function destination(town,d){
+ function destination(town,d,origin=p.map){
   if(town==='nearest'&&MAPS[p.map]?.journey){
    const home=window.LeafRoads?.home(),hub=MAPS[home];
    if(!hub||home===p.map)return;
    if(d.visited[hub.storyId]||p.story.springs?.active?.[hub.spring.id])return home;
   }
-  const seen=new Set([p.map]),queue=[p.map];
+  const seen=new Set([origin]),queue=[origin];
   if(townAt(MAPS[p.map])===town||town==='nearest'&&townAt(MAPS[p.map]))return;
   for(let i=0;i<queue.length;i++){
    const index=queue[i],map=MAPS[index],name=townAt(map);
@@ -166,13 +166,16 @@ window.LeafConsumables=(()=>{
   if(d.until[item.group]>now)return fail('cooldown','잠시 후 다시 사용해 주세요.');
   if(item.town){
    const map=MAPS[p.map];
+   // Collection hunts are side trips from camp, outside the chapter portal graph.
+   const fromHunt=p.story.huntTrip&&(item.town==='windhaven'||item.town==='nearest')&&
+    window.LeafChapter?.awaitingScroll?.()&&MAPS[Story.ids.camp]?.storyId==='camp';
    if(!Story.here()||map.returnBlocked||['trial','cave','fire','ruins'].includes(map.storyId)||
-      p.story.raidEnd||p.story.huntTrip||p.story.prologue==='wake'||p.story.prologue==='walk'||
+      p.story.raidEnd||(p.story.huntTrip&&!fromHunt)||p.story.prologue==='wake'||p.story.prologue==='walk'||
       typeof kingFight!=='undefined'&&kingFight||typeof mobs!=='undefined'&&mobs.some(m=>m.storyBoss&&m.alive))
     return fail('blocked','이곳에서는 귀환할 수 없어요.');
-   const to=destination(item.town,d);
-   if(to===undefined)return fail('route','귀환할 수 있는 마을이 없어요.');
-   return {ok:true,d,n,item,now,to};
+   const to=destination(item.town,d,fromHunt?Story.ids.camp:p.map);
+   if(to===undefined||(fromHunt&&townAt(MAPS[to])!=='windhaven'))return fail('route','귀환할 수 있는 마을이 없어요.');
+   return {ok:true,d,n,item,now,to,fromHunt};
   }
   return {ok:true,d,n,item,now};
  }
@@ -196,6 +199,7 @@ window.LeafConsumables=(()=>{
     set(d,id,n);d.until.scroll=until;save();
     return fail('move','귀환하지 못했어요.');
    }
+   if(r.fromHunt)delete p.story.huntTrip;
    const landed=window.LeafSprings?.land('return');
    // The quest tracks the destination. Only the scroll actually used is consumed.
    if((id==='return_nearest'||id==='return_windhaven')&&townAt(MAPS[p.map])==='windhaven'&&

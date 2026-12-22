@@ -1377,3 +1377,52 @@ test('camp return credits either scroll on Windhaven arrival and preserves the r
   p.x=s.marker();s.talk();finish();assert.equal(L.current().id,c.LeafWindhaven.smithId);
  }
 });
+
+test('Leon accepts both return scrolls from every hunting field along the camp route',()=>{
+ const route=['wind','windhaven','mushroom','crystal','mistVale','camp','mapleDusk','whisperWood','darkSanctum'];
+ for(const id of ['return_nearest','return_windhaven']){
+  for(const field of route.filter(x=>!['windhaven','camp'].includes(x))){
+   const {s,c,L,finish}=trainingWorld(false),p=c.p,api=c.LeafConsumables;
+   assert(L.debugStart(L.debugStages()[7].id));
+   c.loadMap(s.ids.camp);
+   p.story.consumables.counts[id]=1;
+   p.x=922;assert(L.talk('camp'));finish();
+   assert(L.debugNear());assert(L.talk('leon'));finish();
+   const end=route.indexOf(field),step=Math.sign(end-route.indexOf('camp'));
+   for(let i=route.indexOf('camp');i!==end;i+=step)assert(L.cross(route[i],route[i+step]),field);
+   assert(L.awaitingScroll());
+   assert.equal(api.previewReturn(id,0).mapId,'windhaven',field);
+   assert(api.use(id,0).ok,field);
+   assert.equal(p.map,s.ids.windhaven);
+   assert.equal(L.current().status,'ready',field);
+   assert.equal(api.snapshot().counts[id],id==='return_nearest'?0:1);
+   p.x=s.marker();s.talk();finish();assert.equal(L.current().id,c.LeafWindhaven.smithId);
+  }
+ }
+});
+
+test('the camp scroll objective also works during a hunting collection revisit',()=>{
+ for(const id of ['return_nearest','return_windhaven']){
+  const {s,c,L,finish}=trainingWorld(false),p=c.p,api=c.LeafConsumables;
+  assert(L.debugStart(L.debugStages()[7].id));
+  c.loadMap(s.ids.camp);
+  p.story.consumables.counts[id]=1;
+  p.x=922;assert(L.talk('camp'));finish();
+  assert(L.debugNear());assert(L.talk('leon'));finish();
+  const drop=c.LeafEquipment.huntDrops().find(r=>r.scene==='farm');
+  p.story.history[drop.quest]={};c.closeMenu=()=>{};
+  s.revisit(drop.itemId);
+  assert.equal(p.map,s.ids.farm);
+  assert.equal(api.previewReturn(id,0).mapId,'windhaven');
+  const load=c.loadMap,before=api.snapshot().counts[id];
+  c.loadMap=()=>{};
+  assert.equal(api.use(id,0).code,'move');
+  assert.equal(api.snapshot().counts[id],before);
+  assert.equal(p.story.huntTrip,drop.itemId);assert(L.awaitingScroll());
+  c.loadMap=load;
+  assert(api.use(id,0).ok);
+  assert.equal(p.story.huntTrip,undefined);
+  assert.equal(p.map,s.ids.windhaven);
+  assert.equal(L.current().status,'ready');
+ }
+});
