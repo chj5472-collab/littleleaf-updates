@@ -788,9 +788,10 @@ const LeafHarbor=(()=>{
   [4,2310,554,1,6.8,5.9,2690,1.5,48], [5,2885,541,-1,3.5,2.2],
   [9,3020,557,1,3,1.1,3180,1.3,45],
   [14,3620,541,-1,4.7,3], [15,4110,543,1,1.6,.2],
-  [8,4680,552,1,3.15,2.5,4940,.85,54],
-  [13,5605,544,-1,3.8,.7], [4,5750,554,1,6.4,2,6100,1.2,49],
-  [7,6425,551,1,4.65,5.6,6670,1.7,46], [15,6840,544,-1,1.9,1.36],
+  // Keep a pair of children, the laundry and a passing gentleman in the spring view.
+  [0,4800,545,1,1.22,.28,4914,.46,72], [3,4872,560,1,1.22,.4,4986,.46,73],
+  [6,5645,540,-1,3.8,.7], [4,5770,554,1,4.2,2,5998,1.2,49],
+  [7,6425,551,1,4.65,5.6,6670,1.7,46],
   [2,7020,545,1,3.55,1,7495,.68,75], [3,7120,560,1,3.55,.84,7595,.68,73],
   [6,7755,540,-1,3.72,.34], [9,7890,555,1,4.8,4.3,8150,1.15,45],
   [8,8240,543,1,3.25,2.4,8540,1.5,53],
@@ -871,7 +872,16 @@ const LeafHarbor=(()=>{
   ];
   for(const [storyId,name,path,width] of districts){
    const outside=storyId===gate,npcs=residents.filter(n=>n.map===storyId);
-   let art,layers;
+   let art,layers,streetBase;
+   function loadNeighbors(people){
+    const src='assets/story/'+path+'/neighbors.webp';
+    // Retry a failed local image once. A later visit can start a fresh attempt.
+    people.onerror=()=>{
+     people.onerror=null;
+     people.src=src+'?retry=1';
+    };
+    people.src=src;
+   }
    function images(){
     if(!art&&storyId===city){
      layers={};
@@ -879,8 +889,9 @@ const LeafHarbor=(()=>{
       const i=new Image();i.decoding='async';i.src='assets/story/'+path+'/'+key+'.webp';
       layers[key]=i;return i;
      });
+     streetBase=[...art,actors()];
      const people=layers.neighbors=new Image();
-     people.decoding='async';people.src='assets/story/'+path+'/neighbors.webp';
+     people.decoding='async';loadNeighbors(people);
      art.push(people,actors());
     }
     if(!art){
@@ -904,9 +915,14 @@ const LeafHarbor=(()=>{
     if(scene?.chiefX!=null&&atlas?.naturalWidth)drawChief(g,scene.chiefX,scene.face,scene.stride);
     g.restore();return true;
    }
-   const leafField={images,draw,enter(){
+   const leafField={images(){
+    const all=images();
+    // The main draw loop waits for every required image. Street life can load in parallel.
+    return layers&&!layers.neighbors.naturalWidth?streetBase:all;
+   },draw,enter(){
     inspection=null;guard.x=post;
     if(storyId===academy){npcs.length=0;if(palaceStep()===3)npcs.push(knight)}
+    if(layers?.neighbors.complete&&!layers.neighbors.naturalWidth)loadNeighbors(layers.neighbors);
     return images()
    },shadow(g,a){WindForest.shadow(g,a,574,[])},
     slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};

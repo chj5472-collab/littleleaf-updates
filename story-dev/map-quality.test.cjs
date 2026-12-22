@@ -56,7 +56,8 @@ test('칼데온 시가지 원본 배율, 카메라 전 구간과 동문 왕복 �
   {Image:class{},p:{x:5400},StoryDialogue:{active:()=>true},Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}});
  harbor.install(maps,ids);
  const city=maps[ids.caldeonCity],gate=maps[ids.caldeonGate],f=city.leafField;
- const art=f.images();
+ const required=f.images(),art=f.enter();
+ assert.equal(f.images(),required);
  assert.equal(f.enter(),art);
  assert.equal(city.width,10800);assert.equal(city.height,720);
  assert.equal(city.spring.x,city.width/2);assert.equal(city.groundY,574);
@@ -74,6 +75,7 @@ test('칼데온 시가지 원본 배율, 카메라 전 구간과 동문 왕복 �
  for(const img of art){
   [img.naturalWidth,img.naturalHeight]=dimensions(path.join(dist,img.src));
  }
+ assert.equal(f.images(),art);
  assert(valley.naturalWidth>=1280&&valley.naturalHeight>=720);
  assert.equal(road.naturalHeight+508,720);
  const {width}=city;
@@ -179,7 +181,18 @@ test('칼데온 생활 주민은 움직여도 상점, 샘, 포탈과 대화에 �
   const sheet=art.find(img=>img.src.endsWith('/neighbors.webp'));
   assert.equal(field.enter(),art);
   assert(!maps[ids.caldeonGate].leafField.enter().includes(sheet));
+  // A late or failed decorative download must not stall the starterSceneImages gate.
+  assert(!field.images().includes(sheet));
+  assert.equal(field.images().length,art.length-1);
+  const sourceURL=sheet.src;
+  sheet.onerror();
+  assert.equal(sheet.src,sourceURL+'?retry=1');
+  assert.equal(sheet.onerror,null);
+  sheet.complete=true;
+  assert.equal(field.enter(),art);
+  assert.equal(sheet.src,sourceURL);
   for(const img of art)[img.naturalWidth,img.naturalHeight]=dimensions(path.join(dist,img.src));
+  assert.equal(field.images(),art);
   const reserved=[...city.npcs,...city.fieldLinks,city.spring],before=JSON.stringify(city.npcs);
   function sample(t){
    const all=[];
@@ -198,6 +211,10 @@ test('칼데온 생활 주민은 움직여도 상점, 샘, 포탈과 대화에 �
     assert(field.draw(g,view,span,t));
    }
    assert.equal(all.length,29);
+   const square=all.filter(([x])=>Math.abs(x-city.spring.x)<610);
+   assert.equal(square.filter(([x,,,sy])=>x<city.spring.x&&sy<324).length,2,'샘 왼쪽에서 뛰는 아이들');
+   assert(square.some(([x,,,sy])=>x>city.spring.x&&sy===324),'샘 오른쪽의 신사');
+   assert(square.some(([x,,,sy])=>x>city.spring.x&&sy>=656&&sy<874),'샘 오른쪽에서 빨래를 터는 주민');
    return all;
   }
   const first=sample(0);
