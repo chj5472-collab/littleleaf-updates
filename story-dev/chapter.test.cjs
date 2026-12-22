@@ -1506,10 +1506,14 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
  vm.runInContext(src.match(/function drawLocalMap\(\)\{[^]*?\n\}/)[0],c);
  const {node,key,box}=dialogue(c),seen=new Set();
  s.restore();p.story.journal.windhaven.gatePermit=true;
- for(const [id,count] of [['landing_warrior',2],['caldeonGate',4],['caldeonCity',8],['caldeonPalace',5]]){
+ for(const [id,count] of [['landing_warrior',0],['caldeonGate',1],['caldeonCity',0],['caldeonPalace',5]]){
   c.loadMap(s.ids[id]);
   const map=c.MAPS[p.map];
   c.drawLocalMap();assert.equal(c.mini.npcs.length,count);
+  assert.equal(map.npcs.length,count);
+  for(const x of ({landing_warrior:[342,575],caldeonGate:[716,1090,1350],caldeonCity:[74,238,407,579,801,1060,1248,1420]}[id]||[])){
+   p.x=x;p.y=574;assert(!s.talk());assert(!box.active());
+  }
   for(const n of map.npcs){
    assert(c.mini.npcs.some(v=>v.x===n.x&&v.name.startsWith(n.npcName)));
    assert(!map.fieldLinks.some(e=>Math.abs(e.x-n.x)<100));
@@ -1525,7 +1529,7 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
    assert(!box.active());
   }
  }
- assert.equal(seen.size,15);
+ assert.equal(seen.size,2);
  for(const job of ['mage','fighter','archer'])assert.equal(c.MAPS[s.ids['landing_'+job]].npcs.length,0);
 });
 
