@@ -1507,13 +1507,13 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
  vm.runInContext(src.match(/function drawLocalMap\(\)\{[^]*?\n\}/)[0],c);
  const {node,key,box}=dialogue(c),seen=new Set();
  s.restore();p.story.journal.windhaven.gatePermit=true;
- for(const [id,count] of [['landing_warrior',0],['caldeonGate',1],['caldeonCity',4],['caldeonPalace',5]]){
+ for(const [id,count] of [['landing_warrior',0],['caldeonGate',1],['caldeonCity',5],['caldeonPalace',5]]){
   c.loadMap(s.ids[id]);
   const map=c.MAPS[p.map];
   c.drawLocalMap();assert.equal(c.mini.npcs.length,count);
   assert.equal(map.npcs.length,count);
   if(id==='caldeonCity'){
-   assert.deepEqual(Array.from(map.npcs,n=>n.npcId),['blacksmith','weaponMerchant','armorMerchant','nora']);
+   assert.deepEqual(Array.from(map.npcs,n=>n.npcId),['bran','blacksmith','weaponMerchant','armorMerchant','nora']);
    for(const desk of map.shops){
     p.x=desk.x;p.y=574;assert.equal(s.shopAt(),desk);assert.equal(s.shopAt(p.x+85),null);
     if(desk.target==='caldeon_potion'){
@@ -1546,11 +1546,11 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
    assert(!box.active());
   }
  }
- assert.equal(seen.size,7);
+ assert.equal(seen.size,8);
  for(const job of ['mage','fighter','archer'])assert.equal(c.MAPS[s.ids['landing_'+job]].npcs.length,0);
 });
 
-test('Caldeon first walk, monologue, skip and manual spring registration survive reload',async()=>{
+test('Caldeon spring, Bran, palace standoff and escort support reload, cancellation and skip',async()=>{
  for(const skip of [false,true]){
   const {s,c,L}=world(),p=c.p,noop=()=>{};
   Object.assign(c,{initializeStats:noop,restoreCharacterQuickbar:noop});
@@ -1590,8 +1590,49 @@ test('Caldeon first walk, monologue, skip and manual spring registration survive
   const city=c.MAPS[p.map];assert.equal(L.focus()[0],city.spring.x);
   p.x=city.spring.x;c.LeafSprings.tick();assert(!log().completedIds.includes(id));
   assert(s.talk());assert.equal(p.story.springs.last,'spring_caldeon');
+  // Walking up to the spring never starts a conversation before registration.
+  const playThrough=async(skipScene=false)=>{
+   assert(events.active());const lines=[];
+   if(skipScene)key('Escape');
+   for(let i=0;i<380&&events.active();i++){
+    frame(time+=60);
+    if(!node('.ls-caption').hidden&&events.active()){
+     lines.push([node('b').textContent,node('span').textContent]);key('Space');
+    }
+   }
+   await new Promise(setImmediate);
+   assert(!events.active());return lines;
+  };
+  L.tick();assert(!events.active());time+=1500;c.LeafSprings.tick();L.tick();
+  const thoughts=await playThrough(skip);
+  if(!skip)assert.match(thoughts.flat().join(' '),/전사 교관/);
+  assert(log().tracked.includes('caldeon:bran'));
   reload();assert(log().completedIds.includes(id));assert(!log().tracked.includes(id));
   assert.equal(log().quests.filter(q=>q.id===id).length,1);
   c.loadMap(s.ids.caldeonGate);assert(c.LeafSprings.revive());assert.equal(p.map,s.ids.caldeonCity);assert.equal(p.x,city.spring.x);
+  const bran=city.npcs.find(n=>n.npcId==='bran');
+  assert.equal(L.focus()[0],bran.x);p.x=bran.x;
+  let conversation,finish;
+  c.StoryDialogue.open=(q,mode,cb)=>{conversation=q;finish=cb};
+  assert(s.talk());assert.match(conversation.fieldLines.join(' '),/왕궁 입구.*수호단장/);
+  c.activeCharacterSlot=1;finish();c.activeCharacterSlot=0;assert.equal(L.focus()[0],bran.x);
+  assert(s.talk());finish();reload();
+  assert(log().tracked.includes('caldeon:royalCommander'));
+  p.x=L.focus()[0];assert(L.portal());assert.equal(p.map,s.ids.caldeonPalace);
+  assert.equal(L.focus()[0],900);p.x=920;assert(s.talk());events.cancel();await new Promise(setImmediate);
+  assert.equal(p.map,s.ids.caldeonPalace);assert.equal(p.story.journal.windhaven.palaceStep,2);
+  assert(s.talk());const audience=await playThrough(skip);
+  if(!skip){
+   assert.match(audience.flat().join(' '),/전하.*제가 그 자리에.*기사단장 이게 무슨 일.*내가 데려가겠네/);
+   assert(audience.slice(-3).every(([speaker,line])=>speaker==='수호단장'&&/^\(.*\)$/.test(line)));
+  }
+  assert.equal(p.map,s.ids.caldeonAcademy);assert.equal(p.story.journal.windhaven.palaceStep,3);
+  assert.equal(c.MAPS[p.map].npcs[0]?.npcId,'knightCommander');
+  p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
+  assert.equal(p.map,s.ids.caldeonAcademy);assert.equal(c.MAPS[p.map].npcs.length,1);
+  assert(log().completedIds.includes('caldeon:royalCommander'));
+  p.x=117;assert(L.portal());p.x=900;assert(s.talk());assert(!events.active());
+  assert.equal(conversation.npcId,'royalCommander');
+
  }
 });

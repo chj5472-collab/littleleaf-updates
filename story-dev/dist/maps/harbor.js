@@ -413,7 +413,7 @@ const LeafHarbor=(()=>{
   return {...entry,map,x,y:574};
  }
  const guard=placeResident('caldeonGuard',gate,post);
- const residents=[guard,placeResident('royalCommander',palace,900)];
+ const residents=[guard,placeResident('royalCommander',palace,900),placeResident('bran',city,5710)];
  const counters=[
   ['blacksmith',3340,'windhaven_smith','대장간'],
   ['weaponMerchant',3900,'windhaven_weapon','무기 상점'],
@@ -437,25 +437,57 @@ const LeafHarbor=(()=>{
   if(!atlas){atlas=new Image();atlas.src='assets/story/caldeon/actors.webp'}
   return atlas;
  }
+ // Split the spear at the gauntlet so the entire shaft pivots with the grip.
+ function levelSpear(g,t,outer){
+  g.save();g.translate(21,-70);g.rotate(t*(outer?1.68:1.55));
+  const reach=52+t*(outer?138:58);
+  g.drawImage(atlas,65,30,7,23,-3,-reach+22,7,reach-22);
+  g.drawImage(atlas,63,6,11,24,-5,-reach,11,24);
+  g.drawImage(atlas,65,60,7,68,-3,0,7,68);
+  g.restore();
+  g.drawImage(atlas,61,52,11,9,13,-76,11,9);
+ }
+ function drawChief(g,x,face,stride){
+  const bob=Math.round(Math.abs(stride)*3);
+  g.save();g.translate(x,574);g.scale(face,1);
+  g.fillStyle='#29162555';g.beginPath();g.ellipse(0,0,25,4,0,0,Math.PI*2);g.fill();
+  // Alternate the two boots beneath the hem while the mantle follows the torso.
+  for(const side of [-1,1]){
+   const left=side<0?32:49,dx=Math.round(side*stride*9),lift=Math.max(0,side*stride)*6;
+   g.drawImage(atlas,288+left,103,17,25,left-48+dx,-25-bob,17,25+bob-lift);
+  }
+  g.drawImage(atlas,288,0,96,105,-48,-128-bob,96,105);
+  g.drawImage(atlas,288+18,105,14,7,-30,-23-bob,14,7);
+  g.restore();
+ }
  function drawResidents(g,list,view,span,time){
   if(!atlas?.naturalWidth)return;
   for(const n of list){
-   if(n.x<view-100||n.x>view+span+100)continue;
+   const pose=n.map===palace?meeting?.pose:null,aim=pose?.aim||0;
+   const outer=n.phase===1||n.phase===4;
+   const rankX=962+(n.x<900?-1:1)*(outer?290:170);
+   const x=n.phase?Math.round(n.x+(rankX-n.x)*aim):n.x;
+   const y=n.y-(n.npcId==='royalCommander'?Math.round(aim*46):0);
+   const margin=aim?220:100;
+   if(x<view-margin||x>view+span+margin)continue;
    const i=n.frame,sx=i%7*96,sy=Math.floor(i/7)*128;
    const clock=quiet?0:(time||0)+i*1.73+(n.phase||0)*.79;
    const pulse=Math.sin(clock*(1.68+i%5*.13));
    const rise=quiet?0:pulse>.75?2:pulse>-.24?1:0;
    const turn=quiet?0:Math.sin(clock*1.19)>.64?1:0;
-   g.save();g.translate(n.x,n.y);
-   if(n.phase?n.x>900:p.x<n.x)g.scale(-1,1);
+   g.save();g.translate(x,y);
+   const watchingChief=n.npcId==='royalCommander'&&pose?.chiefX!=null;
+   if(n.phase?n.x>900:watchingChief||p.x<n.x)g.scale(-1,1);
    if(g.beginPath){
     g.beginPath();g.ellipse(0,-1,22,4,0,0,Math.PI*2);g.fillStyle='#24152460';g.fill();
    }
    // Keep soles and legs planted. Move the upper sprite in whole pixels at the belt.
    const belt=belts[i];
-   g.drawImage(atlas,sx,sy+belt,96,128-belt,-48,belt-128,96,128-belt);
-   g.drawImage(atlas,sx,sy,96,belt+rise,-48+turn,-128-rise,96,belt+rise);
-   if(!quiet&&g.fillRect){
+   const width=n.phase&&aim?64:96;
+   g.drawImage(atlas,sx,sy+belt,width,128-belt,-48,belt-128,width,128-belt);
+   g.drawImage(atlas,sx,sy,width,belt+rise,-48+turn,-128-rise,width,belt+rise);
+   if(n.phase&&aim)levelSpear(g,aim,outer);
+   if(!quiet&&g.fillRect&&!(n.phase&&aim)){
     const t=clock%(3.5+i%4*.39);
     if(t<.13){
      g.fillStyle=i===11?'#a86645':'#edb47f';g.fillRect(n.eyeX-50+turn,n.eyeY-130-rise,4,4);
@@ -470,8 +502,109 @@ const LeafHarbor=(()=>{
     }
    }
    g.restore();
-   if(!StoryDialogue.active())Story.npcName(g,n.npcName+(n.role?' · '+n.role:''),n.x,430);
+   if(!pose&&!StoryDialogue.active()&&!(typeof StoryEvents!=='undefined'&&StoryEvents.active()))Story.npcName(g,n.npcName+(n.role?' · '+n.role:''),n.x,430);
   }
+ }
+ // Only completed conversations persist. Poses belong to the current cutscene.
+ const academy='caldeonAcademy';
+ const knight={...placeResident('hagen',academy,388),npcId:'knightCommander',npcName:'기사단장',role:'',
+  line:'여기가 기사단 훈련소다. 어서 와라.'};
+ const palaceStep=()=>typeof p!=='undefined'&&journal()?.cityIntro&&p.story.springs?.active?.spring_caldeon
+  ?journal().palaceStep||0:-1;
+ let meeting=null;
+ const say=(who,line)=>({type:'say',who,line});
+ const heroLine=line=>say('player',line);
+ const actor=(ms,update)=>({type:'actor',ms,update});
+ function runMeeting(steps,next,pose=null){
+  const hero=p,slot=activeCharacterSlot,map=p.map,book=journal();
+  const scene=meeting={pose};
+  StoryEvents.play(steps).then(result=>{
+   if(meeting!==scene||hero!==p||slot!==activeCharacterSlot||book!==journal()||map!==p.map||!started||
+      !['complete','skip'].includes(result))return;
+   book.palaceStep=next;
+   if(next===3){
+    if(!LeafChapter.cross(palace,academy)){book.palaceStep=2;return}
+   }else save();
+   hud();
+  }).finally(()=>{if(meeting===scene)meeting=null});
+  return true;
+ }
+ function afterSpring(){
+  if(meeting||palaceStep()!==0||MAPS[p.map]?.storyId!==city||StoryEvents.active()||StoryDialogue.active()||
+     p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action||
+     window.LeafSprings?.snapshot()?.state==='activate')return;
+  const bran=MAPS[p.map].npcs.find(n=>n.npcId==='bran');
+  const nearby=bran&&Math.abs(bran.x-p.x)<W/2;
+  return runMeeting([
+   heroLine('됐다. 이제 나도 이 도시에 돌아올 곳이 생겼어.'),
+   heroLine('다음은…… 그래, 전사 교관님을 찾아야지.'),
+   ...(nearby?[{type:'face',dir:p.x<bran.x?1:-1},
+    {type:'focus',x:(bran.x+p.x)/2,y:448,zoom:1.12,ms:500},
+    heroLine('저기 검을 짚고 서 있는 분…… 혹시 저분일까?'),
+    {type:'focus',x:p.x,y:360,zoom:1,ms:380}]:[heroLine('샘 근처에서 전사 교관님을 찾아보자.')])
+  ],1);
+ }
+ function speakToBran(person){
+  const book=journal(),hero=p,slot=activeCharacterSlot;
+  StoryDialogue.open({id:'caldeon-bran-road',npc:person.npcName,npcId:person.npcId,caldeonFace:person.frame,
+   fieldLines:[
+    '@실례합니다. 전사 교관 브란 님을 찾고 있는데요.',
+    '제대로 찾았구나. 내가 브란이다. 무슨 일이지?',
+    '@바람결 마을에서 레온 님께 검을 배웠습니다. 여기서 더 강해지고 싶어서 왔어요.',
+    '레온이 제자를 보냈다고? 그 녀석, 또 편지 한 장 없이 사람부터 보냈군.',
+    '기사단에 들어오려면 먼저 기사단장을 뵈어야 한다. 마침 왕궁으로 보고를 가셨으니 지금 가면 만날 수 있을 거다.',
+    '@저 커다란 문 앞까지 가면 될까요?',
+    '그래. 샘 옆 길을 따라 왕궁 입구로 가거라. 성문 앞에 계신 수호단장께 기사단장이 어디 계신지 여쭤봐.'
+   ]},'field',()=>{
+    if(hero!==p||slot!==activeCharacterSlot||book!==journal()||MAPS[p.map]?.storyId!==city||
+       palaceStep()!==1||Math.abs(p.x-person.x)>83)return;
+    book.palaceStep=2;save();hud();
+   });
+  return true;
+ }
+ function audience(){
+  const captain=line=>say('수호단장',line),chief=line=>say('기사단장',line);
+  const pose={aim:0,chiefX:null,face:1,stride:0};
+  const march=(a,b,t)=>{
+   pose.chiefX=Math.round(a+(b-a)*t);pose.face=Math.sign(b-a);
+   pose.stride=t===1?0:Math.sin((pose.chiefX-a)*Math.PI/37);
+  };
+  return runMeeting([
+   {type:'walk',x:962,ms:Math.max(1,Math.abs(p.x-962)*5)},{type:'face',dir:-1},
+   {type:'focus',x:900,y:468,zoom:1.16,ms:420},
+   heroLine('실례합니다. 기사단장님을 뵈러 왔습니다. 브란 교관님께서 이쪽으로……'),
+   captain('멈춰라. 그 선을 넘지 마라!'),
+   actor(420,t=>pose.aim=ease(t)),{type:'wait',ms:310},
+   captain('곧 전하께서 이 문으로 나오신다. 무장한 채 어가 앞을 가로막다니, 무슨 속셈이냐?'),
+   heroLine('전하께서요? 전 기사단장님을 기다리려고……'),
+   captain('검에서 손을 떼라. 우리 임무는 전하를 지키는 일이다. 한 걸음씩 뒤로 물러서라.'),
+   heroLine('싸우러 온 게 아닙니다. 제게도 지키고 싶은 사람이 있습니다.'),
+   captain('……그래서 이 문 앞까지 왔다고?'),
+   heroLine('햇살잎 마을이 습격당한 날, 저를 키워 주신 분이 제 앞을 막아섰습니다. 도망치라고요.'),
+   heroLine('그분 덕에 제가 살았습니다. 다음엔 제가 그 자리에 설 겁니다.'),
+   heroLine('누군가를 지킬 수 있는 전사가 되겠습니다. 그걸 배우러 여기까지 왔습니다.'),
+   {type:'focus',x:770,y:435,zoom:1,ms:450},
+   actor(1610,t=>march(106,534,t)),
+   chief('이게 무슨 일인가? 아이 하나를 두고 창을 넷이나 겨누다니.'),
+   captain('기사단장인가. ……창을 거둬라.'),
+   actor(520,t=>{pose.aim=1-ease(t);march(534,605,t)}),
+   actor(820,t=>march(605,766,t)),
+   captain('전하의 행차를 앞두고 이 아이가 경계선을 넘었네. 손이 검에 닿을 듯해서 제지했지.'),
+   chief('그랬나. 브란이 사람을 보낼 줄 알았으면 내가 먼저 길목에 나와 있을 걸 그랬군.'),
+   captain('자네를 찾아온 게 맞나?'),
+   chief('그래. 이 아이는 내가 데려가겠네. 수호단은 전하의 호위를 부탁하네.'),
+   captain('알겠네. 수호단, 제자리로.'),
+   chief('너, 방금 한 말은 나도 들었다. 따라오너라. 저쪽이 우리 훈련소다.'),
+   heroLine('네!'),
+   {type:'focus',x:962,y:410,zoom:1,ms:520},
+   actor(590,t=>march(766,626,t)),
+   {type:'walk',x:240,ms:3270,update:t=>march(626,130,t),follow:true},
+   {type:'focus',x:900,y:462,zoom:1.24,ms:680},
+   captain('(저 꼬마…… 창끝이 코앞까지 왔는데도 조금도 겁먹지 않았어.)'),
+   captain('(물러서라는데도 내 눈을 똑바로 보고 자기 할 말을 다 하더군.)'),
+   captain('(……다음에 이 문을 지날 땐 어떤 얼굴을 하고 있을지, 지켜봐야겠어.)'),
+   {type:'fade',opacity:1,ms:360}
+  ],3,pose);
  }
  function residentTalk(){
   if(!started||menuOpen||Story.paused||window.leafLoading||StoryDialogue.active()||p.hp<=0)return false;
@@ -483,8 +616,17 @@ const LeafHarbor=(()=>{
   }
   if(!person)return false;
   if(person===guard)return guardTalk();
+  if(meeting)return true;
+  if(person.npcId==='bran'){
+   if(palaceStep()===0){afterSpring();return true}
+   if(palaceStep()===1)return speakToBran(person);
+  }
+  if(person.npcId==='royalCommander'&&palaceStep()===2){
+   if(p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action)return false;
+   return audience();
+  }
   const {npcId,npcName,frame,line}=person;
-  StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[line],alwaysShow:true},'field',()=>{});
+  StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[npcId==='bran'&&palaceStep()===2?'샘 옆 길로 왕궁 입구까지 가 보거라. 성문 앞에 계신 수호단장께 여쭤보면 된다.':line],alwaysShow:true},'field',()=>{});
   return true;
  }
  const approved=()=>!!journal()?.gatePermit;
@@ -526,6 +668,14 @@ const LeafHarbor=(()=>{
  function capitalFocus(place){
   if(place===city&&journal()?.cityIntro&&!p.story.springs?.active?.[fountain.id])
    return [fountain.x,fountain.y,'talk','사자 분수 앞에서 생명의 샘 등록'];
+  const step=palaceStep(),map=MAPS[p.map];
+  if(step===1||step===2){
+   const target=step===1?'bran':'royalCommander',npc=map.npcs?.find(n=>n.npcId===target);
+   if(npc)return [npc.x,npc.y,'talk',npc.npcName+'과 대화'];
+   const to=place===city?palace:place===palace?city:place===academy?palace:map.fieldLinks?.some(e=>e.to===academy)?academy:null;
+   const link=map.fieldLinks?.find(e=>e.to===to);
+   if(link)return [link.x,link.y,'dropThrough',link.label+' 이동',true];
+  }
   if(place===dock)return [126,574,'dropThrough','칼데온 성벽 입구로 이동',true];
   if(place===gate)return [door,574,'dropThrough','칼데온 시가지로 입장',true];
   return [];
@@ -576,7 +726,7 @@ const LeafHarbor=(()=>{
  const fountain={id:'spring_caldeon',regionId:city,x:avenueWidth/2,y:574,rangeX:80,rangeY:20,baseY:555,art:'sprout',soundRangeX:740};
  function installCapital(maps,ids){
   (Windhaven.data.springs??={})[fountain.id]=fountain;
-  const academy='caldeonAcademy',office='caldeonCommander',barracks='caldeonBarracks',yard='caldeonYard';
+  const office='caldeonCommander',barracks='caldeonBarracks',yard='caldeonYard';
   const districts=[
    [gate,'칼데온 성벽 입구','roads30/caldeon-gate',1800],
    [city,'칼데온 시가지','caldeon/avenue',avenueWidth],
@@ -600,7 +750,7 @@ const LeafHarbor=(()=>{
     }
     if(!art){
      const vista=new Image();vista.decoding='async';vista.src='assets/story/'+path+'.webp';
-     art=npcs.length?[vista,actors()]:[vista];
+     art=npcs.length||storyId===academy?[vista,actors()]:[vista];
     }
     return art;
    }
@@ -614,9 +764,15 @@ const LeafHarbor=(()=>{
     }else g.drawImage(vista,0,0);
     if(outside)guard.x=guardPosition();
     drawResidents(g,npcs,view,span,time);
+    const scene=storyId===palace?meeting?.pose:null;
+    if(scene?.chiefX!=null&&atlas?.naturalWidth)drawChief(g,scene.chiefX,scene.face,scene.stride);
     g.restore();return true;
    }
-   const leafField={images,draw,enter(){inspection=null;guard.x=post;return images()},shadow(g,a){WindForest.shadow(g,a,574,[])},
+   const leafField={images,draw,enter(){
+    inspection=null;guard.x=post;
+    if(storyId===academy){npcs.length=0;if(palaceStep()===3)npcs.push(knight)}
+    return images()
+   },shadow(g,a){WindForest.shadow(g,a,574,[])},
     slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
    ids[storyId]=maps.push({storyId,name,caldeon:true,leafField,width,height:720,groundY:574,
     ...(storyId===city?{spring:fountain,shops:counters}:{}),npcs,music:'windhaven',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
@@ -650,5 +806,5 @@ const LeafHarbor=(()=>{
   for(const job of Object.keys(docks))installDock(maps,ids,job);
   installCapital(maps,ids);
  }
- return Object.freeze({install,guardTalk,residentTalk,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
+ return Object.freeze({install,guardTalk,residentTalk,afterSpring,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
 })();

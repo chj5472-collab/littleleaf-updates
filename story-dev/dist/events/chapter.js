@@ -288,7 +288,8 @@ window.LeafChapter=(()=>{
   if(key==='move'&&!portal)return;
   if(!label)return;
   if(portal&&p.y<GROUND-20)return ['dropThrough','아래로 내려가 포탈 찾기',x,GROUND-35];
-  if(key==='talk'&&Number.isFinite(x)&&Math.abs(x-p.x)>(MAPS[p.map]?.storyId==='caldeonCity'?MAPS[p.map].spring.rangeX:100))return [x<p.x?'left':'right',label,x,y-160];
+  const map=MAPS[p.map],reach=map?.caldeon?(map.spring?.x===x?map.spring.rangeX:83):100;
+  if(key==='talk'&&Number.isFinite(x)&&Math.abs(x-p.x)>reach)return [x<p.x?'left':'right',label,x,y-160];
   return [portal&&Math.abs(x-p.x)>62?(x<p.x?'left':'right'):key,label,x,y-(portal?252:160),'',portal];
  }
  // F8 starts paid quests again without changing their payout receipts.
@@ -682,6 +683,22 @@ window.LeafChapter=(()=>{
    description:'낯선 도시에서도 돌아올 곳부터 정해 두자. 시가지 중앙의 사자 분수 앞에서 생명의 샘을 등록하자.',
    objectives:[{kind:'spring',label:'칼데온 생명의 샘 등록',count:Number(done),total:1}]};
  }
+ function palaceQuests(){
+  const step=state()?.palaceStep||0;
+  if(!step||!cityRegistered())return [];
+  return [
+   ['bran','전사 교관을 찾아서','caldeonCity','브란','시가지에서 전사 교관 브란을 만나자.'],
+   ['royalCommander','창끝 앞에서','caldeonPalace','수호단장','샘 옆 포탈로 왕궁 입구에 가서 수호단장에게 기사단장의 행방을 묻자.']
+  ].slice(0,step).map(([npcId,title,key,npc,description],i)=>{
+   const map=Story.ids[key],done=step>i+1;
+   return {id:'caldeon:'+npcId,type:'main',level:10,title,npc,npcId,description,map,targetNpcId:npcId,
+    requestMap:Story.ids.caldeonCity,region:MAPS[map].name,status:done?'completed':'active',claimed:done,reward:null,
+    objectives:[{kind:'talk',label:MAPS[map].name+' · '+npc+'과 대화',count:Number(done),total:1}]};
+  });
+ }
+ function capitalTask(){
+  return state()?.palaceStep?palaceQuests().find(q=>q.status==='active'):cityQuest();
+ }
  let cityScene=null;
  function enterCity(){
   const journal=state();
@@ -716,7 +733,10 @@ window.LeafChapter=(()=>{
  }
  function tick(){
   if(!started||!p.story||window.leafLoading||Story.paused||menuOpen||p.hp<=0||StoryTrial.active())return;
-  if(place()==='caldeonCity'&&completed()&&!on())return enterCity();
+  if(place()==='caldeonCity'&&completed()&&!on()){
+   if(state()?.cityIntro&&cityRegistered())return LeafHarbor.afterSpring();
+   return enterCity();
+  }
   // Retry the journal event only, never the item debit or map transition.
   if(state()?.active?.scrollUsed&&place()==='windhaven'&&awaitingScroll())
    return record('scroll','return_windhaven');
@@ -744,9 +764,9 @@ window.LeafChapter=(()=>{
     reward:done?(state()?.huntReports?.[r.id]||p.story.history[r.id]||reward(i)):reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
   const city=cityQuest();
-  if(city)list.push(city);
+  if(city)list.push(city,...palaceQuests());
   return list;
  }
- return {cityQuest,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
+ return {cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

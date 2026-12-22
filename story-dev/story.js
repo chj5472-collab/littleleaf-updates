@@ -1305,7 +1305,7 @@ const Story=(()=>{
  }
  function board(){
   if(forestEnd()){
-   const b=$('questPanel'),q=window.LeafChapter?.cityQuest?.();
+   const b=$('questPanel'),q=window.LeafChapter?.capitalTask?.();
    b.hidden=q?.status!=='active';
    if(!b.hidden){
     if(b.dataset.ready!=='story')b.open=true;

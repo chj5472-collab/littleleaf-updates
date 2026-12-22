@@ -128,6 +128,7 @@ const StoryEvents=(()=>{
     }
     case 'walk':
      p.x=r.fromX+(s.x-r.fromX)*t;
+     s.update?.(t);
      if(s.follow){r.focus.x=p.x;camera(p.x,r.focus.y,r.focus.zoom)}
      if(t===1)p.vx=0;
      break;
