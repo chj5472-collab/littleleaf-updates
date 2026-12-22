@@ -1636,3 +1636,34 @@ test('Caldeon spring, Bran, palace standoff and escort support reload, cancellat
 
  }
 });
+
+test('Caldeon and the four ship landings allow direct Windhaven returns without a reverse portal',()=>{
+ const {s,c}=world(),p=c.p,api=c.LeafConsumables;
+ Object.assign(c,{initializeStats(){},restoreCharacterQuickbar(){},closeMenu(){c.menuOpen=false}});
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/harbor.js','utf8')+';LeafHarbor.install(MAPS,Story.ids)',c);
+ s.jump(c.LeafWindhaven.trialId);
+ const j=p.story.journal.windhaven;
+ j.history.push(c.LeafWindhaven.trialId);j.index++;j.active=null;
+ Object.assign(j,{destinationJob:'warrior',passageJob:'warrior',farewellJob:'warrior',arrivedJob:'warrior',gatePermit:true,cityIntro:true,palaceStep:2});
+ s.restore();
+ c.loadMap(s.ids.windhaven);
+ const item='return_windhaven',d=p.story.consumables;
+ const towns=['caldeonCity','caldeonGate','caldeonPalace','caldeonAcademy','caldeonCommander','caldeonBarracks','caldeonYard',
+   'landing_warrior','landing_archer','landing_mage','landing_fighter'];
+ for(const id of towns){
+  c.loadMap(s.ids[id]);c.menuOpen='inventory';
+  d.counts[item]=2;d.until.scroll=0;
+  const before=JSON.stringify(p.story);
+  assert.equal(api.previewReturn(item,0).mapId,'windhaven',id);
+  assert.equal(JSON.stringify(p.story),before);
+  assert(api.use(item,0).ok,id);assert.equal(p.map,s.ids.windhaven);
+  assert.equal(p.x,c.MAPS[p.map].spring.x);assert.equal(c.menuOpen,false);
+  assert.equal(d.counts[item],1);assert.equal(api.use(item,0).code,'cooldown');
+  assert.equal(p.story.journal.windhaven.palaceStep,2);
+ }
+ c.loadMap(s.ids.caldeonAcademy);
+ d.counts.return_nearest=1;d.until.scroll=0;
+ assert.equal(api.previewReturn('return_nearest',0).mapId,'caldeonCity');
+ assert(api.use('return_nearest',0).ok);assert.equal(p.map,s.ids.caldeonCity);
+ assert.equal(p.x,c.MAPS[p.map].spring.x);
+});

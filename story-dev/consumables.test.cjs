@@ -161,3 +161,31 @@ test('potion healing plays once without a popup and a failed repurchase rolls ba
  assert.equal(a.snapshot().counts.small_mp_potion,3);assert.equal(drinks,1);
  button.onclick({detail:1});assert.match(message,/다시 확인/);
 });
+
+test('named returns ignore connectivity but recheck restrictions and never spend on failure',()=>{
+ const c=game(),a=c.api,id='return_windhaven',d=c.p.story.consumables;
+ d.counts[id]=2;d.counts.return_sunleaf=1;
+ c.MAPS.push({storyId:'island',returnLinks:[]});c.loadMap(5);
+ assert.equal(a.previewReturn(id,0).code,'route');
+ c.p.story.springs={active:{spring_windhaven:true}};
+ c.MAPS[3].spring={id:'spring_windhaven'};
+ assert.equal(a.previewReturn(id,0).map,3);
+ for(const key of ['closed','returnBlocked']){
+  c.MAPS[3][key]=true;assert(!a.use(id,0).ok);delete c.MAPS[3][key];
+ }
+ c.MAPS[5].returnBlocked=true;assert.equal(a.use(id,0).code,'blocked');delete c.MAPS[5].returnBlocked;
+ c.mobs=[{storyBoss:true,alive:true}];assert.equal(a.use(id,0).code,'blocked');c.mobs=[];
+ assert.equal(a.previewReturn('return_sunleaf',0).map,0);
+ c.p.story.history.alarm={};assert(!a.use('return_sunleaf',0).ok);
+ assert.equal(d.counts[id],2);assert.equal(a.snapshot().remainingMs.scroll,0);
+ c.Story.here=()=>false;assert(a.use(id,0).ok);assert.equal(c.p.map,3);
+ c.now+=10000;assert(!a.use(id,0).ok);assert.equal(d.counts[id],1);
+});
+
+test('nearest on an isolated island uses the last registered valid spring',()=>{
+ const c=game(),a=c.api,d=c.p.story.consumables;
+ c.MAPS[3].spring={id:'spring_windhaven'};c.MAPS.push({storyId:'landing_mage'});
+ c.p.story.springs={active:{spring_windhaven:true},last:'spring_windhaven'};
+ c.loadMap(5);d.counts[scroll]=1;
+ assert.equal(a.previewReturn(scroll,0).map,3);assert(a.use(scroll,0).ok);assert.equal(c.p.map,3);
+});

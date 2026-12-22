@@ -41,7 +41,8 @@ const sell = (id, n) => api.sell(id, n, view.slot);
 
 - 기존 햇살잎 마을 storyId는 village, 상점 target은 veron이다. 새 바람결 마을은 storyId는 windhaven이며 소비 상점 target은 windhaven_general이다. 상점 범위는 Story.shopAt()에서 확인한다.
 - Story.arrive()가 마을 방문을 등록한다. storyId가 있는 맵의 returnLinks는 현재 개방된 단방향 포탈 목적지 배열이다. storyId 문자열 또는 숫자 맵 인덱스를 쓴다. 조건이 바뀌면 배열도 갱신한다. 양방향은 양쪽에 기록한다.
-- 현재 Story.exit()도 첫 이동 후보에 포함한다. 포탈 수가 적은 경로부터 검사하며 동률이면 배열 순서가 우선이다. 방문하지 않은 마을, closed 또는 returnBlocked 맵, 습격 이후의 햇살잎 마을은 제외한다.
+- 지정 마을 주문서는 포탈 연결과 무관하게 방문한 목적지로 귀환한다. 샘 등록 기록도 방문으로 인정하며, 예전 저장의 항해 도착 기록은 바람결 마을 방문으로 인정한다. closed 또는 returnBlocked 맵과 습격 이후의 햇살잎 마을은 제외한다.
+- 가까운 마을 주문서는 칼데온 시가지를 포함해 방문한 마을을 개방된 포탈 수가 적은 순으로 찾는다. 경로가 끊긴 곳에서는 마지막으로 등록한 샘을 우선하고, 이용할 수 없으면 방문한 바람결 마을, 햇살잎 마을 순으로 확인한다.
 - 귀환을 금지하는 필드는 returnBlocked를 true로 지정한다. 보스 동굴, 직업 체험, 연출, 사망, 로딩, 현재 마을 귀환은 제한한다. 목적지를 찾지 못하면 차감하지 않는다.
 - 신규 마을과 실제 포탈 배치는 별도 맵 작업으로 연결한다. 귀환 시 [생명의 샘](SPRINGS.md) 위치로 이동한다. 기존 windvale 방문 기록과 return_windvale 잔량은 windhaven으로 합친다. 구 ID 호출과 포탈도 허용하며 UI에서는 새 ID만 사용한다.
 
@@ -52,6 +53,6 @@ const result = api.previewReturn('return_nearest', view.slot);
 label.textContent = result.ok ? result.name : result.message;
 ```
 - view는 창을 열 때 받은 snapshot()이다. 세 종류의 귀환 주문서 ID 모두 지원한다. 성공 시 ok, code, map(숫자), mapId(지역 ID), name(마을 이름)을 반환한다. 햇살잎 마을의 mapId는 village다.
-- 현재 실제로 사용할 수 있을 때만 목적지가 나온다. 실패 시 ok는 false이고 code와 message는 use와 동일하다. 주문서 외 아이템은 unknown이다. 슬롯, 재고, 공용 대기시간, 이동 제한, 방문 기록과 포탈 경로를 검사한다.
+- 현재 실제로 사용할 수 있을 때만 목적지가 나온다. 실패 시 ok는 false이고 code와 message는 use와 동일하다. 주문서 외 아이템은 unknown이다. 슬롯, 재고, 공용 대기시간, 이동 제한, 방문 기록을 검사한다. 가까운 마을 주문서만 포탈 경로를 확인한다.
 - 선택 또는 설명 표시 시 조회한다. 저장, 차감, 창 닫기, 이동을 하지 않는다. 실제 use(id, slot)는 최신 상태로 다시 판정한다. 조회 결과를 loadMap에 전달하지 않는다.
 - [바람결 상점 규격](WINDHAVEN-SHOPS.md)을 참고한다.

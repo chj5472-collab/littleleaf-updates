@@ -36,7 +36,12 @@ window.LeafConsumables=(()=>{
   if(id===mixed)p.potions=n;else d.counts[id]=n;
   p.story.consumables=d;
  }
- const townAt=m=>m?.storyId==='village'?'sunleaf':['windhaven','windvale'].includes(m?.storyId)?'windhaven':null;
+ const townAt=m=>{
+  if(m?.storyId==='village')return 'sunleaf';
+  if(m?.storyId==='windhaven'||m?.storyId==='windvale')return 'windhaven';
+  if(m?.storyId==='caldeonCity')return 'caldeonCity';
+  return null;
+ };
  function arrive(){
   if(!owner())return;
   const map=MAPS[p.map],town=map?.journey?.i===0?map.storyId:townAt(map);
@@ -132,18 +137,35 @@ window.LeafConsumables=(()=>{
   hud();window.LeafWindows?.refresh();window.LeafGearFeedback?.trade?.('sell',total);
   return {ok:true,code:'ok',message:''};
  }
- // Directed, currently unlocked portal edges. Never infer an edge from map order.
+ // A named scroll crosses sea routes and disconnected fields without opening any portals.
+ function eligible(index,d){
+  const map=MAPS[index],name=townAt(map);
+  if(!name||index===p.map||map.closed||map.returnBlocked||window.LeafSprings?.dry(map))return false;
+  if(name==='sunleaf'&&p.story.history?.alarm)return false;
+  // Older characters may have registered a spring or sailed before visits were recorded.
+  return !!(d.visited[name]||p.story.springs?.active?.[map.spring?.id]||
+    name==='windhaven'&&p.story.journal?.windhaven?.arrivedJob);
+ }
  function destination(town,d,origin=p.map){
-  if(town==='nearest'&&MAPS[p.map]?.journey){
+  const here=MAPS[p.map],current=townAt(here);
+  if(town!=='nearest'){
+   if(current===town)return;
+   const target=town==='windhaven'?Story.ids.windhaven??Story.ids.windvale:Story.ids.village;
+   if(townAt(MAPS[target])===town&&eligible(target,d))return target;
+   return;
+  }
+  if(current)return;
+  if(here.journey){
    const home=window.LeafRoads?.home(),hub=MAPS[home];
    if(!hub||home===p.map)return;
-   if(d.visited[hub.storyId]||p.story.springs?.active?.[hub.spring.id])return home;
+   if(!hub.closed&&!hub.returnBlocked&&!window.LeafSprings?.dry(hub)&&
+      (d.visited[hub.storyId]||p.story.springs?.active?.[hub.spring?.id]))return home;
   }
+  // Only nearest-town scrolls measure distance along currently open links.
   const seen=new Set([origin]),queue=[origin];
-  if(townAt(MAPS[p.map])===town||town==='nearest'&&townAt(MAPS[p.map]))return;
   for(let i=0;i<queue.length;i++){
-   const index=queue[i],map=MAPS[index],name=townAt(map);
-   if(name&&!window.LeafSprings?.dry(map)&&d.visited[name]&&(name===town||town==='nearest'))return index;
+   const index=queue[i],map=MAPS[index];
+   if(eligible(index,d))return index;
    const links=Array.isArray(map.returnLinks)?map.returnLinks.slice():[];
    if(window.LeafChapter?.travel?.()){
     for(const e of map.fieldLinks||[])if(LeafChapter.open(e))links.push(e.to);
@@ -155,6 +177,13 @@ window.LeafConsumables=(()=>{
     seen.add(to);queue.push(to);
    }
   }
+  // On isolated maps prefer the last registered spring, then a known mainland town.
+  const last=p.story.springs?.last;
+  if(last){
+   const index=MAPS.findIndex(m=>m?.spring?.id===last);
+   if(eligible(index,d))return index;
+  }
+  return destination('windhaven',d)??destination('sunleaf',d);
  }
  function prepare(id,slot,preview){
   id=canonical(id);
@@ -169,14 +198,14 @@ window.LeafConsumables=(()=>{
   if(item.town){
    const map=MAPS[p.map];
    // Collection hunts are side trips from camp, outside the chapter portal graph.
-   const fromHunt=p.story.huntTrip&&(item.town==='windhaven'||item.town==='nearest')&&
-    window.LeafChapter?.awaitingScroll?.()&&MAPS[Story.ids.camp]?.storyId==='camp';
-   if(!Story.here()||map.returnBlocked||['trial','cave','fire','ruins'].includes(map.storyId)||
-      p.story.raidEnd||(p.story.huntTrip&&!fromHunt)||p.story.prologue==='wake'||p.story.prologue==='walk'||
+   const fromHunt=!!p.story.huntTrip;
+   if(!map||map.returnBlocked||['trial','cave','fire','ruins'].includes(map.storyId)||
+      p.story.raidEnd||p.story.prologue==='wake'||p.story.prologue==='walk'||
       typeof kingFight!=='undefined'&&kingFight||typeof mobs!=='undefined'&&mobs.some(m=>m.storyBoss&&m.alive))
     return fail('blocked','이곳에서는 귀환할 수 없어요.');
-   const to=destination(item.town,d,fromHunt?Story.ids.camp:p.map);
-   if(to===undefined||(fromHunt&&townAt(MAPS[to])!=='windhaven'))return fail('route','귀환할 수 있는 마을이 없어요.');
+   const origin=fromHunt&&MAPS[Story.ids.camp]?.storyId==='camp'?Story.ids.camp:p.map;
+   const to=destination(item.town,d,origin);
+   if(to===undefined)return fail('route','귀환할 수 있는 마을이 없어요.');
    return {ok:true,d,n,item,now,to,fromHunt};
   }
   return {ok:true,d,n,item,now};
