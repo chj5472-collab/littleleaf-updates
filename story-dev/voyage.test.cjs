@@ -15,13 +15,13 @@ function harbor(job,sex='female'){
    if(source.text?.length)(source.text.length===1?chart:arrivals).add(source.text.join(''));
   }
  },{get:(target,k)=>target[k]??noop});
- const document={body:{append:noop},getElementById:noop,createElement(name){
+ const document={addEventListener:noop,body:{append:noop},getElementById:noop,createElement(name){
   if(name==='canvas'){
    const text=[],context=Object.create(ctx);
    context.fillText=value=>text.push(value);
    return {style:{},text,getContext:()=>context};
   }
-  return dialog={style:{},append:noop,remove:noop,setAttribute(_,v){this.label=v},
+  return dialog={querySelector:()=>({}),style:{},append:noop,remove:noop,setAttribute(_,v){this.label=v},
    showModal(){this.open=true},close(){this.open=false}};
  }};
  const selection={destinationJob:job,items:job?{['pass_'+job]:1}:{}};
@@ -43,6 +43,7 @@ function harbor(job,sex='female'){
   cameraForPlayer:()=>0,clearHeldInputs:noop,save:noop,hud:noop,msg:noop
  });
  c.window=c;
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/sequence.js','utf8'),c);
  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/windhaven-quests.js','utf8'),c);
  for(const name of ['voyage','harbor']){
   const path=__dirname+'/dist/maps/'+name+'.js';
@@ -101,6 +102,7 @@ for(const [job,sex,seconds] of [['warrior','male',15],['mage','female',17.5],['a
    [job,'world'].map(name=>'assets/story/voyage/'+name+'.webp').sort());
   tick(120);
   assert(frames.length&&frames.every(([label])=>label.includes('출항')));
+  assert.equal(new Set(frames.map(([,id])=>id).filter(id=>id.startsWith('walk'))).size,6);
   assert.deepEqual(tracks.map(s=>s.src),Array(2).fill('assets/story/voyage/'+job+'.ogg'));
   const [intro,score]=tracks;
   assert(!intro.paused&&intro.volume===.3&&score.paused);

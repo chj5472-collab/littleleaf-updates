@@ -42,3 +42,18 @@ test('cancel while the outfit is loading restores the original pose',async()=>{
  tick();events.cancel();assert.equal(await done,'cancel');
  assert.deepEqual(p,before);assert.equal(events.heroMotion(),null);
 });
+test('separate canvases follow the same six poses and alternating foot contacts',()=>{
+ const {events}=setup();
+ for(const sign of [-1,1])for(let frame=0;frame<42;frame++){
+  const pose=events.travelPose(sign*frame*16,true,0);
+  assert.equal(pose.state,'walk');assert.equal(pose.index,frame%6);
+  assert.equal(pose.foot,Math.floor(frame/3));
+ }
+ assert.equal(events.travelPose(900,false,500).foot,-1);
+});
+test('consecutive walk waypoints do not restart the lead foot',async()=>{
+ const {events,record,tick}=setup();record.clips.walk=Array(6).fill({});
+ const done=events.play([{type:'walk',x:914,ms:80},{type:'walk',x:866,ms:80}]);
+ tick();tick();assert.equal(events.heroMotion().index,3);
+ tick();tick();assert.equal(await done,'complete');
+});

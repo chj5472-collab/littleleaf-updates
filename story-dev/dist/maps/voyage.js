@@ -445,6 +445,7 @@ window.LeafVoyage=(()=>{
    }
    g.restore()
   }
+  let lastFoot=-1;
   function landShip(t){
    // Fixed deck and pier coordinates pin the animation to the same foot contacts as the game.
    const f=clamp((t+.56)/3.2),dx=round(459-1260*(1-f)**2.15);
@@ -485,10 +486,11 @@ window.LeafVoyage=(()=>{
    const flip=t<2.48?1:-1;
    g.save();g.translate(round(xx),round(feet));g.scale(flip,1);
    ellipse(0,2,19,4,'#381e2275');
-   const walking=walk>0&&walk<1;
-   const k=walking?floor(walk*28)%6:floor((t+2)*3)%6;
-   // Same six idle and walk frames the player wore when boarding. Never bake a second outfit.
-   drawActor(g,walking,k);
+   const motion=StoryEvents.travelPose(dx+446-xx,walk>0&&walk<1,(t+2)*1000);
+   drawActor(g,motion);
+   if(motion.foot>=0&&motion.foot!==lastFoot)
+    leafSound.play('fieldMovement',{kind:'step',side:motion.foot%2?1:-1,level:.88,floor:'wood'});
+   lastFoot=motion.foot;
    g.restore()
   }
   function motes(t){
@@ -540,7 +542,6 @@ window.LeafVoyage=(()=>{
   initLanding();
   const sounds=[[.42,'surf'],[mapTime*.52,'surf'],[mapTime-.32,'surf'],[mapTime+1.67,'bell'],
    [mapTime+2.39,'winch'],[mapTime+3.29,'land']];
-  for(let i=0;i<9;i++)sounds.push([mapTime+3.65+i*.30,'step',i%2?1:-1]);
   const music=soundtrack(assets,signal);
   let lastFrame=-1,nextSound=0;
   return function play(t){

@@ -116,8 +116,8 @@ const LeafHarbor=(()=>{
  const clamp=x=>Math.max(0,Math.min(1,x));
  const ease=x=>{const u=clamp(x);return u*u*(3-2*u)};
  // One immutable set of equipped field frames for boarding, crossing and disembarking.
- function drawTraveler(g,clips,walking,k){
-  const frame=clips[walking?'walk':'idle'][k],size=124*.85/176;
+ function drawTraveler(g,clips,motion){
+  const frame=clips[motion.state][motion.index],size=124*.85/176;
   g.scale(size,size);g.imageSmoothingEnabled=true;
   g.drawImage(frame.surface,-frame.x,-frame.y);
  }
@@ -148,12 +148,12 @@ const LeafHarbor=(()=>{
    }
    g.restore();
   }
+  const motion=StoryEvents.travelPose((1080-origin)*step,step>0&&step<1,t*1000);
   if(x-view<1390){
    g.save();g.translate(Math.round(x),Math.round(y));
    g.fillStyle='#361e2259';g.beginPath();g.ellipse(0,0,22,4,0,0,Math.PI*2);g.fill();
-   const walking=step>0&&step<1;
    if(after>.18&&after<2.19)g.scale(-1,1);
-   drawTraveler(g,clips,walking,Math.floor(walking?step*walkTime*10:t*3)%6);
+   drawTraveler(g,clips,motion);
    g.restore();
   }
   g.restore();
@@ -161,7 +161,7 @@ const LeafHarbor=(()=>{
   g.fillStyle='#061823';g.fillRect(0,0,1280,bar);g.fillRect(0,720-bar,1280,bar);
   g.fillStyle='rgba(5,20,31,'+Math.max(1-ease(t/.38),ease((after-7.45)/.82))+')';
   g.fillRect(0,0,1280,720);
-  const foot=step>0&&step<1?Math.floor(step*walkTime/.30):-1;
+  const foot=motion.foot;
   function cue(kind,side=1){leafSound.play('fieldMovement',{kind,floor:'wood',level:.88,side})}
   if(foot>=0&&foot!==shot.foot)cue('step',foot%2?1:-1);
   shot.foot=foot;
@@ -221,7 +221,7 @@ const LeafHarbor=(()=>{
    if(done||!same())return finish();
    const shot={origin,clips,epoch:performance.now()*.001,last:-10};
    const voyage=route&&LeafVoyage.create(g,route,harbor[1],harbor[2],
-    (ctx,walking,k)=>drawTraveler(ctx,clips,walking,k),quiet,signal);
+    (ctx,motion)=>drawTraveler(ctx,clips,motion),quiet,signal);
    let previous=performance.now(),elapsed=0,crossing=false;
    function play(now){
     try{

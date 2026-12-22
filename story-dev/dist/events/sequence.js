@@ -14,11 +14,17 @@ const StoryEvents=(()=>{
  let run=null;
  // The field clock stops while the story owns movement. One full left/right
  // cycle spans six equipped poses, with foot contacts three poses apart.
+ const poseWidth=16;
+ // Distance excludes camera and ship motion. Contact poses are 0 and 3.
+ function travelPose(distance,walking,elapsedMs){
+  if(!walking)return {state:'idle',index:Math.floor(Math.max(0,elapsedMs)*.003)%6,foot:-1};
+  const frame=Math.floor(Math.abs(distance)/poseWidth);
+  return {state:'walk',index:frame%6,foot:Math.floor(frame/3)};
+ }
  function heroMotion(){
   if(!run||run.player!==p||run.map!==p.map)return null;
   const walking=run.steps[run.index]?.type==='walk'&&run.fromX!==run.steps[run.index].x;
-  return walking?{state:'walk',index:Math.floor(Math.abs(p.x-run.fromX)/16)%6}:
-   {state:'idle',index:Math.floor(run.elapsed*.003)%6};
+  return travelPose(run.stride+Math.abs(p.x-run.fromX),walking,run.elapsed);
  }
  // The score and picture share a clock. Duck only the game buses, never player settings.
  function ramp(param,now,target,seconds){
@@ -96,6 +102,9 @@ const StoryEvents=(()=>{
   if(!run)return;
   const r=run,s=r.steps[++r.index];
   if(!s)return finish('complete');
+  // Preserve the lead foot through consecutive waypoints, but not across a stop.
+  if(s.type!=='walk'||r.steps[r.index-1]?.type!=='walk')r.stride=0;
+  else r.stride+=Math.abs(p.x-r.fromX);
   r.nextQueued=false;
   if(s.transfer&&black.style.opacity==='1'){
    s.transfer();r.map=p.map;r.cam=cam;
@@ -219,5 +228,5 @@ const StoryEvents=(()=>{
   if(e.code==='Escape')finish('skip');
   else if(['Space','Enter','NumpadEnter',bindings.talk].includes(e.code))next();
  },true);
- return {play,demo,heroMotion,art:()=>run?.art,active:()=>!!run,cancel:()=>finish('cancel'),walkClock:()=>run?.steps[run.index]?.type==='walk'?(.001+Math.abs(p.x-run.fromX)*Math.PI/48):time*12};
+ return {play,demo,heroMotion,travelPose,art:()=>run?.art,active:()=>!!run,cancel:()=>finish('cancel'),walkClock:()=>run?.steps[run.index]?.type==='walk'?(.001+(run.stride+Math.abs(p.x-run.fromX))*Math.PI/(poseWidth*3)):time*12};
 })();
