@@ -25,9 +25,11 @@ test('칼데온 입구 배경과 수호병, 보행선, 양쪽 출입구',()=>{
  assert.equal(art.src,'assets/story/roads30/caldeon-gate.webp');
  const size=dimensions(path.join(dist,art.src));
  [art.naturalWidth,art.naturalHeight]=size;
- people.naturalWidth=1;
+ assert.equal(people.src,'assets/story/caldeon/actors.webp');
+ assert.deepEqual(dimensions(path.join(dist,people.src)),[672,256]);
+ people.naturalWidth=672;
  const guard=map.npcs.find(n=>n.npcId==='caldeonGuard');
- assert.deepEqual([map.width,map.height,map.groundY,guard.x,guard.y],[1800,720,574,438,574]);
+ assert.deepEqual([map.width,map.height,map.groundY,guard.x,guard.y],[1800,720,574,86,574]);
  for(const [to,x] of [['caldeonCity',212],['landing_warrior',1670]]){
   const edge=map.fieldLinks.find(l=>l.to===to);
   assert.deepEqual([edge.x,edge.y],[x,map.groundY]);
@@ -39,10 +41,11 @@ test('칼데온 입구 배경과 수호병, 보행선, 양쪽 출입구',()=>{
    translate(x,y){tx+=x;ty+=y},scale(x,y){assert.equal(Math.abs(x),1);assert.equal(y,1)},
    drawImage(image,...args){calls.push({image,args,tx,ty})}};
   assert(field.draw(g,view,1280,0));
-  const bg=calls.find(c=>c.image===art),npc=calls.find(c=>c.image===people);
+  const bg=calls.find(c=>c.image===art),npc=calls.find(c=>c.image===people&&c.args[0]===0&&c.args[1]===78);
   assert.deepEqual([bg.tx,bg.ty,...bg.args],[0-view,0,0,0]);
   check(size,map.width,map.height);
   assert.deepEqual(size,[map.width,map.height]);
+  if(view>guard.x+48){assert(!npc);continue}
   assert.deepEqual([npc.tx,npc.ty+npc.args.at(-3)+npc.args.at(-1)],[guard.x-view,map.groundY]);
  }
 });

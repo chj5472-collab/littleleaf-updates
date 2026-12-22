@@ -190,7 +190,11 @@ window.LeafChapter=(()=>{
  function handlesPortal(){return travel()&&!!MAPS[p.map]?.fieldLinks?.length}
  function portal(){
   if(!handlesPortal()||StoryTrial.active()||window.leafLoading||Story.paused||menuOpen)return false;
-  const e=MAPS[p.map].fieldLinks.find(e=>open(e)&&Math.abs(p.x-e.x)<=e.rangeX&&Math.abs(p.y-e.y)<=e.rangeY);
+  const links=MAPS[p.map].fieldLinks;
+  const near=e=>Math.abs(p.x-e.x)<=e.rangeX&&Math.abs(p.y-e.y)<=e.rangeY;
+  if(!p.story.raidEnd&&!p.story.actorCue&&completed()&&!state().gatePermit&&
+     links.some(e=>e.kind==='cityGate'&&near(e)))return LeafHarbor.guardTalk(true);
+  const e=links.find(e=>open(e)&&near(e));
   return !!e&&!p.story.raidEnd&&cross(e.from,e.to);
  }
  function cross(from,to){

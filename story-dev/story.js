@@ -1469,7 +1469,8 @@ const Story=(()=>{
    }
    if(place!=='windhaven')for(const e of Windhaven.linksFrom(place)){
     if(e.x<cam-100||e.x>cam+W+100||place==='crystal'&&e.to==='cave'&&exit()!==ids.cave)continue;
-    if(LeafChapter.open(e)){
+    if(e.kind==='cityGate'&&StoryDialogue.active())continue;
+    if(e.kind==='cityGate'||LeafChapter.open(e)){
      const name=MAPS[Windhaven.indexOf(e.to)].name;
      if(e.bossGate)drawTravelPortal(e.x,'[보스] '+name,'보스방 입장',168,true);
      else drawTravelPortal(e.x,name,'이동',140);
