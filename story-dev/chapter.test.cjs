@@ -1621,6 +1621,24 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
  for(const job of ['mage','fighter','archer'])assert.equal(c.MAPS[s.ids['landing_'+job]].npcs.length,0);
 });
 
+test('academy interview switches portraits and grants the broom only on the final reply',()=>{
+ for(const gender of ['male','female']){
+  const {s,c,p,L}=harborLab(),{node,box,key}=dialogue(c);
+  c.custom.gender=gender;c.custom.name='모험가1';
+  const q=L.debugRoutes().find(row=>row.id==='caldeon:knightCommander');
+  assert(L.debugRouteStart(q));c.loadMap(q.map);p.x=350;
+  const face=()=>node('.ld-portrait').dataset.face,name=()=>node('#ld-name').textContent;
+  assert(s.talk());assert(box.active());assert.equal(name(),'기사단장');assert.equal(face(),'caldeon-3');
+  key();key();key();key();key();
+  assert.equal(name(),'모험가1');assert.equal(face(),gender==='female'?'adventurers1':'adventurers0');
+  assert.match(node('#ld-line').textContent,/아까 말씀드린 대로/);
+  key('Backspace');assert.equal(name(),'기사단장');assert.equal(face(),'caldeon-3');
+  key('Escape');assert(!box.active());assert(!L.hasBroom());assert.equal(L.capitalTask().id,q.id);
+  assert(s.talk());
+  for(let i=0;i<60&&box.active();i++){assert(!L.hasBroom());key()}
+  assert(!box.active());assert(L.hasBroom());assert.equal(L.capitalTask().id,'caldeon:cleaning');
+ }
+});
 test('Caldeon spring, armor merchant, palace standoff and escort support reload, cancellation and skip',async()=>{
  for(const skip of [false,true]){
   const {s,c,L}=world(),p=c.p,noop=()=>{};
@@ -1726,9 +1744,12 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   assert(log().completedIds.includes('caldeon:royalCommander'));
   assert.equal(L.capitalTask().id,'caldeon:knightCommander');
   p.x=L.focus()[0];assert.equal(p.x,388);assert(s.talk());
-  events.cancel();await new Promise(setImmediate);assert.equal(p.story.journal.windhaven.palaceStep,3);
-  assert(s.talk());const interview=await playThrough(skip);
-  if(!skip)assert.match(interview.flat().join(' '),/왜 전사.*복수.*아이가 죽으면.*자격이 없다.*훈련소 청소.*기사단 생활관/);
+  assert(!events.active());assert.equal(conversation.npc,'기사단장');
+  assert.equal(conversation.caldeonFace,c.MAPS[p.map].npcs[0].frame);
+  assert.match(conversation.fieldLines.join(' '),/왜 전사.*복수.*아이가 죽으면.*자격이 없다.*훈련소 청소.*기사단 생활관/);
+  c.activeCharacterSlot=1;finish();c.activeCharacterSlot=0;
+  assert.equal(p.story.journal.windhaven.palaceStep,3);
+  assert(s.talk());finish();
   assert.equal(p.map,s.ids.caldeonAcademy);assert.equal(p.story.journal.windhaven.palaceStep,4);
   assert(log().completedIds.includes('caldeon:knightCommander'));
   assert(log().tracked.includes('caldeon:cleaning'));

@@ -528,10 +528,7 @@ const LeafHarbor=(()=>{
    book.palaceStep=next;
    if(next===3){
     if(!LeafChapter.cross(palace,academy)){book.palaceStep=2;return}
-   }else{
-    save();
-    if(next===4)msg('빗자루를 받았다. 인벤토리 장비 탭에서 더블 클릭해 장착하자.');
-   }
+   }else save();
    hud();
   }).finally(()=>{if(meeting===scene)meeting=null});
   return true;
@@ -669,40 +666,42 @@ const LeafHarbor=(()=>{
   g.restore();return true;
  }
  function interview(){
-  const chief=line=>say('기사단장',line);
-  return runMeeting([
-   {type:'face',dir:p.x<knight.x?1:-1},
-   {type:'focus',x:(p.x+knight.x)/2,y:475,zoom:1.42,ms:520},
-   chief('성문 앞에선 창이 넷이나 끼어들었으니, 여기서 다시 묻자.'),
-   chief('넌 왜 전사가 되고 싶으냐?'),
-   heroLine('아까 말씀드린 대로, 제 힘으로 사람들을 지키고 싶습니다.'),
-   chief('그래. 그런데 마을 얘기를 할 때부터 그 주먹은 왜 그렇게 꽉 쥐고 있지?'),
-   {type:'wait',ms:420},
-   heroLine('……그날 밤에 제가 조금만 더 강했더라면, 달아나지 않아도 됐을 겁니다.'),
-   heroLine('눈을 감으면 아직도 그 목소리가 들려요. 제 이름을 부르면서, 어서 뛰라고……'),
-   heroLine('그래서 매일 검을 들었습니다. 언젠가 우리 마을을 그렇게 만든 놈을 찾아내서……'),
-   heroLine('제 손으로 복수할 겁니다. 그놈이 어디로 도망치든 끝까지 쫓아갈 겁니다.'),
-   chief('끝까지라…… 그럼 한 가지 더 묻지.'),
-   chief('그놈이 네 눈앞에서 달아난다. 그런데 네 등 뒤에서 아이 하나가 살려 달라고 운다. 어쩌겠느냐?'),
-   heroLine('……이번에 놓치면 다시는 못 잡을지도 모릅니다. 잠깐이면……'),
-   chief('그 잠깐 사이에 아이가 죽으면!'),
-   {type:'wait',ms:600},
-   chief('그때 돌아와서 누구한테 무슨 말을 할 테냐?'),
-   heroLine('저는……'),
-   chief('네가 복수하고 싶은 마음까지 꾸짖는 게 아니다.'),
-   chief('그 아이더러 네 복수가 끝날 때까지 기다리라니, 그게 네가 말한 전사냐!'),
-   heroLine('……아닙니다.'),
-   chief('넌 아직 전사가 될 자격이 없다.'),
-   {type:'wait',ms:480},
-   chief('검은 집어넣어라. 가서 훈련소 청소나 하고 와.'),
-   heroLine('……청소요?'),
-   chief('그래. 훈련을 마치고 돌아온 녀석들이 맨발로 다닐 곳이다. 바닥에 박힌 가시 하나도 남기지 마라.'),
-   chief('자, 이 빗자루를 받아라. 오른쪽에 있는 기사단 생활관부터다.'),
-   chief('먼지구름에 칼을 휘둘러 봐야 도로 뭉칠 뿐이야. 빗자루를 손에 들고 세 번씩 쓸어 내거라.'),
-   heroLine('……예, 단장님.'),
-   {type:'face',dir:1},
-   {type:'focus',x:p.x,y:360,zoom:1,ms:440}
-  ],4);
+  const hero=p,slot=activeCharacterSlot,book=journal();
+  p.dir=p.x<knight.x?1:-1;
+  StoryDialogue.open({id:'caldeon-knight-interview',npc:knight.npcName,npcId:knight.npcId,
+   caldeonFace:knight.frame,alwaysShow:true,fieldLines:[
+    '성문 앞에선 창이 넷이나 끼어들었으니, 여기서 다시 묻자.',
+    '넌 왜 전사가 되고 싶으냐?',
+    '@아까 말씀드린 대로, 제 힘으로 사람들을 지키고 싶습니다.',
+    '그래. 그런데 마을 얘기를 할 때부터 그 주먹은 왜 그렇게 꽉 쥐고 있지?',
+    '@……그날 밤에 제가 조금만 더 강했더라면, 달아나지 않아도 됐을 겁니다.',
+    '@눈을 감으면 아직도 그 목소리가 들려요. 제 이름을 부르면서, 어서 뛰라고……',
+    '@그래서 매일 검을 들었습니다. 언젠가 우리 마을을 그렇게 만든 놈을 찾아내서……',
+    '@제 손으로 복수할 겁니다. 그놈이 어디로 도망치든 끝까지 쫓아갈 겁니다.',
+    '끝까지라…… 그럼 한 가지 더 묻지.',
+    '그놈이 네 눈앞에서 달아난다. 그런데 네 등 뒤에서 아이 하나가 살려 달라고 운다. 어쩌겠느냐?',
+    '@……이번에 놓치면 다시는 못 잡을지도 모릅니다. 잠깐이면……',
+    '그 잠깐 사이에 아이가 죽으면!',
+    '그때 돌아와서 누구한테 무슨 말을 할 테냐?',
+    '@저는……',
+    '네가 복수하고 싶은 마음까지 꾸짖는 게 아니다.',
+    '그 아이더러 네 복수가 끝날 때까지 기다리라니, 그게 네가 말한 전사냐!',
+    '@……아닙니다.',
+    '넌 아직 전사가 될 자격이 없다.',
+    '검은 집어넣어라. 가서 훈련소 청소나 하고 와.',
+    '@……청소요?',
+    '그래. 훈련을 마치고 돌아온 녀석들이 맨발로 다닐 곳이다. 바닥에 박힌 가시 하나도 남기지 마라.',
+    '자, 이 빗자루를 받아라. 오른쪽에 있는 기사단 생활관부터다.',
+    '먼지구름에 칼을 휘둘러 봐야 도로 뭉칠 뿐이야. 빗자루를 손에 들고 세 번씩 쓸어 내거라.',
+    '@……예, 단장님.'
+   ]},'field',()=>{
+    if(!started||hero!==p||slot!==activeCharacterSlot||book!==journal()||MAPS[p.map]?.storyId!==academy||
+       palaceStep()!==3||Math.abs(p.x-knight.x)>83)return;
+    book.palaceStep=4;p.dir=1;
+    save();hud();
+    msg('빗자루를 받았다. 인벤토리 장비 탭에서 더블 클릭해 장착하자.');
+   });
+  return true;
  }
  function residentTalk(){
   if(!started||menuOpen||Story.paused||window.leafLoading||StoryDialogue.active()||p.hp<=0)return false;
