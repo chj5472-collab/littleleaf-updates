@@ -16,7 +16,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   if(wind.includes(shop)){
    const index=all.indexOf(itemId);
    if(!onSite(shop)||shop==='windhaven_smith'||!['buy','sell'].includes(kind)||index<0||
-      (slots[index%slots.length]==='blade')!==(shop==='windhaven_weapon'))return null;
+      (kind==='buy'&&(slots[index%slots.length]==='blade')!==(shop==='windhaven_weapon')))return null;
   }
   if(kind==='potion')return itemId==='potion'?1:null;
   if(kind==='misc'){
@@ -73,7 +73,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    if(!Number.isSafeInteger(player.coins)||player.coins<0)return false;
    if(kind==='sell'&&(!row||window.LeafBag?.protectedItem(player,slot,row)||
       !Number.isSafeInteger(player.coins+amount)||
-      (uid===player.story?.knifeUid&&player.story.id==='knife')||
+      uid===window.LeafEquipment.lessonKnifeUid(player.story)||
       (player.story?.chapter&&player.story.id==='gear'&&player.story.blades?.includes(uid))||
       window.LeafOptions&&!window.LeafOptions.maySell(row)))return false;
    result=kind==='sell'?model.sell(uid,amount):model.buy(itemId,amount);
@@ -171,7 +171,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
     const row=model.bag().find(r=>r.uid===uid);
     if(!row||row!==source||row.itemId!==itemId||quantity!==1||
        signature!==JSON.stringify([row.options,row.enhance])||
-       (a?.id==='knife'&&a.knifeUid===uid)||(a?.chapter&&a.id==='gear'&&a.blades?.includes(uid))||
+       uid===window.LeafEquipment.lessonKnifeUid(a)||(a?.chapter&&a.id==='gear'&&a.blades?.includes(uid))||
        window.LeafBag?.protectedItem(player,slot,row)||window.LeafOptions&&!LeafOptions.maySell(row))return false;
     rows.push(row);
    }else{

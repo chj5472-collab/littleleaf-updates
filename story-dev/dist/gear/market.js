@@ -255,7 +255,8 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   const reason=()=>{
    if(!active()||!quoted||host.price(kind,shop,itemId)!==quoted)return '판매 불가';
    if(!row)return (kind==='supply'?supply.count(itemId):kind==='potion'?player.potions:window.LeafMaterials?.get(itemId)?player.story?.materials?.[itemId]:player.loot?.[itemId])===count?'':'보유 수량이 바뀌었어요.';
-   if(!source||!player.gear.inventory.includes(source)||source.pending||uid===player.story?.forgeBladeUid||(player.story?.id==='knife'&&uid===player.story.knifeUid))return '판매 불가';
+   if(!source||!player.gear.inventory.includes(source)||source.pending||uid===player.story?.forgeBladeUid)return '판매 불가';
+   if(uid===window.LeafEquipment.lessonKnifeUid(player.story))return '던컨이 준 무쇠 단검을 먼저 착용해 주세요.';
    if(Object.values(player.gear.equipped).includes(uid))return '착용 중';
    if(organizer.protectedItem(player,slot,source))return '즐겨찾기 또는 판매 잠금';
    return '';

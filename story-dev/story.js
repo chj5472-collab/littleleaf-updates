@@ -629,7 +629,7 @@ const Story=(()=>{
   if(chapter()){loadMap(destination());save();hud();return}
   const yard=!!a.prologue&&q.id==='dream';
   p.story={...state(q,a.items),knifeUid:a.knifeUid,history:a.history??{},loss:!!a.loss};
-  if(q.id==='miaMana')p.story.count=a.count;
+  if(q.id==='miaMana'||q.id==='knife')p.story.count=a.count;
   if(q.id==='veronTrade'&&a.saleIds)Object.assign(p.story,{singleSale:a.singleSale,count:a.count,hatUid:a.hatUid,hatExplained:a.hatExplained});
   if(q.id==='test'&&a.crystalBonus)p.story.crystalBonus=true;
   loadMap(yard?StoryPrologue.begin(p.story):ids[q.place]);save();hud()

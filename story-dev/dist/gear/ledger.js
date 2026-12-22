@@ -111,7 +111,8 @@ const StoryLedger=(()=>{
   const archive=window.LeafFirstJob?.eligible(player)?player.gear?.inventory?.filter(r=>!first(r.itemId)&&!r.pending).length||0:0;
   const model=E.create({player,slot,stats,capacity:capacity+archive,trial:false,drops});
   const value={slot,jobKey:player.job,gear:player.gear,model,link:createStoryEquipmentLink(model)};
-  if(player.story?.knifeUid&&!player.story.count)model.protectLesson(player.story.knifeUid);
+  const lessonUid=E.lessonKnifeUid(player.story);
+  if(lessonUid)model.protectLesson(lessonUid);
   sessions.set(player,value);
   return value;
  }
@@ -157,6 +158,8 @@ const StoryLedger=(()=>{
   const live=session(player,slot);
   if(!live)return '장비 기록을 확인할 수 없습니다. F8에서 저장 기록을 확인하세요.';
   const {link,model}=live;
+  // A completed equip objective survives selling the dagger before reporting.
+  if(a.count>0&&player.gear.claimed?.['story.knife']===true){model.protectLesson(null);return}
   const result=link.startKnife({quest:'knife',slot},player);
   if(result.status!=='pass')return '장비 가방에 한 칸을 비운 뒤 던컨에게 다시 말을 걸어 주세요.';
   const uid=result.lesson?.uid??a.knifeUid??model.bag().find(i=>i.itemId==='iron_dagger')?.uid;

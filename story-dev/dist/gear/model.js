@@ -433,7 +433,11 @@
         openShop:({shop}={})=>['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop) && open({kind:'shop',shop}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
     }
-    return Object.freeze({create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,setLevels,levelOf,gradeCap,rangeAt,canWear,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
+    function lessonKnifeUid(story) {
+      return story?.id==='knife' && !story.count && !story.history?.knife &&
+        (story.status==='active'||story.status==='ready') ? story.knifeUid : undefined;
+    }
+    return Object.freeze({lessonKnifeUid,create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,setLevels,levelOf,gradeCap,rangeAt,canWear,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
   }
   return Object.freeze(contract(false));
 });

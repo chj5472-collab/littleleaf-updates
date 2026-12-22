@@ -228,7 +228,7 @@ window.LeafBag=(()=>{
  function quoteSale(player,slot,price,first=false){
   const g=player.gear,story=player.story,api=window.LeafFirstJob;
   if(!Array.isArray(g?.inventory)||!Number.isSafeInteger(player.coins)||player.coins<0)return null;
-  const reserved=new Set([...Object.values(g.equipped||{}),...Object.values(g.firstEquipped||{}),story?.knifeUid]);
+  const reserved=new Set([...Object.values(g.equipped||{}),...Object.values(g.firstEquipped||{}),window.LeafEquipment.lessonKnifeUid(story)]);
   if(story?.id==='gear')for(const uid of story.blades||[])reserved.add(uid);
   for(const uid of story?.saleIds||[])reserved.add(uid);
   for(const entry of g.firstPresets||[])for(const piece of entry?.pieces||[])if(piece)reserved.add(piece.uid);

@@ -526,7 +526,7 @@ window.LeafGearUI=(()=>{
   const rows=ids.map((id,i)=>({i,key:id})).filter(r=>window.LeafEquipment.stockedBy(mode,r.key));
   if(shop&&host){
    for(const r of bag){
-    if(!r.worn&&r.uid!==p.story?.knifeUid&&!rows.some(x=>x.i===r.i))
+    if(!r.worn&&r.uid!==window.LeafEquipment.lessonKnifeUid(p.story)&&!rows.some(x=>x.i===r.i))
      rows.push({i:r.i,key:ids[r.i],resale:true});
    }
   }
@@ -587,7 +587,7 @@ window.LeafGearUI=(()=>{
      const buy=btn('구매',()=>request(host,'buy',{shop:mode,itemId:ids[i],quoted}));
      buy.disabled=coins<quoted||bag.length>=capacity;controls.append(buy);
     }
-    for(const owned of bag.filter(x=>x.i===i&&!x.worn&&x.uid!==p.story?.knifeUid)){
+    for(const owned of bag.filter(x=>x.i===i&&!x.worn&&x.uid!==window.LeafEquipment.lessonKnifeUid(p.story))){
      const amount=host.price('sell',mode,ids[i]);
      if(amount==null)continue;
      const blocked=protectedItem(owned),row=gear?.inventory?.find(r=>r?.uid===owned.uid);
@@ -595,7 +595,7 @@ window.LeafGearUI=(()=>{
      const canSell=()=>!!row&&atCounter()&&!blocked&&!protectedItem(owned)&&
       gear?.inventory?.includes(row)&&row.uid===owned.uid&&row.itemId===ids[i]&&!row.pending&&
       (row.enhance??0)===owned.level&&!Object.values(gear.equipped||{}).includes(owned.uid)&&
-      owned.uid!==p.story?.knifeUid&&host.price('sell',mode,ids[i])===amount;
+      owned.uid!==window.LeafEquipment.lessonKnifeUid(p.story)&&host.price('sell',mode,ids[i])===amount;
      const text=blocked?'판매 보호 +'+owned.level:'판매 +'+owned.level+' · '+amount+' 코인';
      const sell=btn(text,()=>{
       if(!canSell())return;
