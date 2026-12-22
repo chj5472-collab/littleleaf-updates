@@ -4,14 +4,23 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 // Drive the live cutscene clock. Record actual draw sources rather than comparing pixels.
 function harbor(job,sex='female'){
  const noop=()=>{},gradient=()=>({addColorStop:noop}),links=[],requests=[],transfers=[],frames=[],errors=[];
+ const chart=new Set(),arrivals=new Set();
  let key,dialog,next,now=0,lines;
  const ctx=new Proxy({
   createLinearGradient:gradient,createRadialGradient:gradient,measureText:()=>({width:24}),
   getImageData:()=>({data:new Uint8ClampedArray(418*236*4)}),
-  drawImage(source){if(source.worn)frames.push([dialog.label,source.worn])}
+  drawImage(source){
+   if(source.worn)frames.push([dialog.label,source.worn]);
+   // A chart sign is printed in one pass, the arrival title one glyph at a time.
+   if(source.text?.length)(source.text.length===1?chart:arrivals).add(source.text.join(''));
+  }
  },{get:(target,k)=>target[k]??noop});
  const document={body:{append:noop},getElementById:noop,createElement(name){
-  if(name==='canvas')return {style:{},getContext:()=>ctx};
+  if(name==='canvas'){
+   const text=[],context=Object.create(ctx);
+   context.fillText=value=>text.push(value);
+   return {style:{},text,getContext:()=>context};
+  }
   return dialog={style:{},append:noop,remove:noop,setAttribute(_,v){this.label=v},
    showModal(){this.open=true},close(){this.open=false}};
  }};
@@ -45,7 +54,7 @@ function harbor(job,sex='female'){
   while(next&&n-->0){const fn=next;next=null;fn(now+=100)}
   assert.deepEqual(errors,[]);
  }
- return {port,c,p,selection,frames,transfers,requests,tick,
+ return {port,c,p,selection,frames,transfers,requests,tick,chart,arrivals,
   async board(){
    const place=c.LeafWindhaven.paths[job].town;
    if(!selection.farewellJob){
@@ -102,6 +111,9 @@ for(const [job,sex,seconds] of [['warrior','male',15],['mage','female',17.5],['a
   tick(7);
   assert.deepEqual(changes,[{value:0,at:0}]);
   assert(c.Story.paused);assert.equal(p.map,c.Story.ids.leafHarbor);
+  const paths=c.LeafWindhaven.paths;
+  assert.deepEqual(h.chart,new Set(Object.values(paths).map(path=>path.town)));
+  assert.deepEqual([...h.arrivals],[paths[job].town]);
   const landing=new Set(frames.filter(([label])=>label.includes('하선')).map(([,frame])=>frame));
   assert.equal(landing.size,12);
   tick(12);h.closed();
@@ -115,6 +127,13 @@ for(const [job,sex,seconds] of [['warrior','male',15],['mage','female',17.5],['a
   assert.equal(dock.name,({warrior:'칼데온 왕성항',mage:'아르카나 협곡 선착장',archer:'솔바람 숲 부두',fighter:'청운도 선착장'})[job]);
  });
 }
+test('a renamed ticket destination is used by the sailing chart and the arrival title',async()=>{
+ const h=harbor('mage'),data=h.c.LeafWindhaven,town='별빛 도서관';
+ h.c.LeafWindhaven={...data,paths:{...data.paths,mage:{...data.paths.mage,town}}};
+ await h.board();h.tick(320);h.closed();
+ assert(h.chart.has(town)&&!h.chart.has(data.paths.mage.town));
+ assert.deepEqual([...h.arrivals],[town]);
+});
 test('Escape transfers once from either scene, even on repeat voyages',async()=>{
  const h=harbor('mage');
  for(const ticks of [15,155,260]){

@@ -4,11 +4,13 @@
 window.LeafVoyage=(()=>{
  const dir='assets/story/voyage/';
  const routes=[
-{job:'warrior',name:'수도 칼데온',len:7.5,dir:-1,tint:'#ffc460',zoom:1.79,center:[686,427],end:56,beacon:[704,270],path:[[1030,1002],[1026,903],[1000,822],[961,747],[917,676],[878,627],[828,595],[775,586]]},
-{job:'mage',name:'마법도시 아르카나',len:10,dir:1,tint:'#acf8ff',zoom:1.78,center:[873,251],end:47,beacon:[719,84],path:[[1030,1002],[1031,880],[1043,727],[1034,604],[1022,521],[1016,475],[1011,440],[996,403],[1000,385],[1012,364],[1034,345],[1060,331]]},
-{job:'archer',name:'솔바람 초소',len:12.5,dir:-1,tint:'#c0ff8b',zoom:1.85,center:[343,381],end:49,beacon:[278,290],path:[[1030,1002],[1015,931],[948,887],[830,870],[676,859],[509,845],[340,806],[209,746],[114,680],[57,581],[36,495],[40,444],[47,420]]},
-{job:'fighter',name:'청운도',len:7.5,dir:1,tint:'#ffb059',zoom:2.03,center:[1328,646],end:61,beacon:[1411,571],path:[[1030,1002],[1039,893],[1075,828],[1133,780],[1207,747],[1286,717]]}
+{job:'warrior',label:[712,443,168],name:'수도 칼데온',len:7.5,dir:-1,tint:'#ffc460',zoom:1.79,center:[686,427],end:56,beacon:[704,270],path:[[1030,1002],[1026,903],[1000,822],[961,747],[917,676],[878,627],[828,595],[775,586]]},
+{job:'mage',label:[713,186,184],name:'마법도시 아르카나',len:10,dir:1,tint:'#acf8ff',zoom:1.78,center:[873,251],end:47,beacon:[719,84],path:[[1030,1002],[1031,880],[1043,727],[1034,604],[1022,521],[1016,475],[1011,440],[996,403],[1000,385],[1012,364],[1034,345],[1060,331]]},
+{job:'archer',label:[273,380,158],name:'솔바람 초소',len:12.5,dir:-1,tint:'#c0ff8b',zoom:1.85,center:[343,381],end:49,beacon:[278,290],path:[[1030,1002],[1015,931],[948,887],[830,870],[676,859],[509,845],[340,806],[209,746],[114,680],[57,581],[36,495],[40,444],[47,420]]},
+{job:'fighter',label:[1413,700,154],name:'청운도',len:7.5,dir:1,tint:'#ffb059',zoom:2.03,center:[1328,646],end:61,beacon:[1411,571],path:[[1030,1002],[1039,893],[1075,828],[1133,780],[1207,747],[1286,717]]}
 ];
+ // Resolve after both scripts have loaded, using the same destination as the ticket.
+ const townName=route=>window.LeafWindhaven?.paths?.[route.job]?.town||route.name;
  const createCanvas=(w,h)=>{
   const canvas=document.createElement('canvas');
   canvas.width=w;canvas.height=h;
@@ -147,6 +149,41 @@ window.LeafVoyage=(()=>{
   const guide=job==='mage'?spline([R.path.at(-1),[1050,251],[925,207],[836,180],[752,137]]):null;
   const {map,shore}=assets;
   const mini=sprite(ship,90),boat=sprite(ship,814);
+  // The original chart has lettering painted into it. Keep the opaque plates
+  // in world coordinates, wide enough to cover each old sign even for short names.
+  // At peak zoom one chart pixel takes up 1.56 screen pixels. Bake at 2x once.
+  const labels=routes.map(route=>{
+   const [x,y,minWidth]=route.label,name=townName(route);
+   const font='bold 21px "Malgun Gothic","Noto Sans CJK KR",sans-serif';
+   g.save();g.font=font;
+   const width=Math.max(minWidth,Math.min(236,Math.ceil(g.measureText(name).width/2)*2+48));
+   g.restore();
+   const image=plate(width*2,88,c=>{
+    c.save();c.scale(2,2);c.translate(width/2,22);
+    const rim=(inset,color)=>{
+     const a=width/2-inset,b=20-inset;
+     c.beginPath();
+     c.moveTo(-a,0);c.lineTo(-a+12,-b);c.lineTo(a-12,-b);c.lineTo(a,0);
+     c.lineTo(a-12,b);c.lineTo(-a+12,b);c.closePath();
+     c.fillStyle=color;c.fill();
+    };
+    const gold=c.createLinearGradient(0,-19,0,19);
+    gold.addColorStop(0,'#fff0a8');gold.addColorStop(.43,'#d19035');gold.addColorStop(.65,'#ffdf78');gold.addColorStop(1,'#bc782d');
+    const field=c.createLinearGradient(0,-16,0,16);
+    field.addColorStop(0,'#06302a');field.addColorStop(.45,'#084336');field.addColorStop(1,'#021f1e');
+    rim(0,'#46291b');rim(1.5,gold);rim(3,'#492c15');rim(4,field);
+    for(const side of [-1,1]){
+     const edge=side*(width/2-10);
+     c.beginPath();c.moveTo(edge,-4);c.lineTo(edge+3,0);c.lineTo(edge,4);c.lineTo(edge-3,0);c.closePath();
+     c.fillStyle=gold;c.fill();
+    }
+    c.font=font;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+    c.lineWidth=3;c.strokeStyle='#001714';c.strokeText(name,0,0,width-38);
+    c.fillStyle='#fff9e2';c.fillText(name,0,0,width-38);
+    c.restore();
+   });
+   return {image,x:x-width/2,y:y-22,width};
+  });
   const stars=[],waves=[],bgwave=[];
   let land,foam;
   const mapW=1672,mapH=941;
@@ -296,6 +333,7 @@ window.LeafVoyage=(()=>{
    g.save();g.translate(W/2,H/2);g.scale(scale,scale);g.translate(-cx,-cy);
    g.drawImage(map,0,0);mapWater(quiet?0:t,cx-W/(2*scale),cx+W/(2*scale),cy-H/(2*scale),cy+H/(2*scale));
    wharf(100,433,41,.12,-1);wharf(1035,314,22,.40,1);
+   for(const label of labels)g.drawImage(label.image,label.x,label.y,label.width,44);
    beacons(t,prog);trace(t,d,vel);shipMap(t,d,prog,vel);
    if(quiet){g.restore();return}
    for(let i=0;i<5;i++){
@@ -319,7 +357,7 @@ window.LeafVoyage=(()=>{
     g.save();g.scale(1,.215);rect(-340,-340,680,680,grad);g.restore();
     const f=41;
     g.font='bold '+f+'px "Batang","Noto Serif CJK KR","Malgun Gothic",serif';g.lineJoin='round';g.textAlign='center';g.textBaseline='middle';
-    const chars=Array.from(R.name),cw=chars.map(x=>g.measureText(x).width+4);
+    const chars=Array.from(townName(R)),cw=chars.map(x=>g.measureText(x).width+4);
     const tw=cw.reduce((a,b)=>a+b,0);
     let x=-tw/2;
     const face=g.createLinearGradient(0,-20,0,30);
