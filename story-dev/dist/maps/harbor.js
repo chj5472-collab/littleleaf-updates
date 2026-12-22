@@ -630,39 +630,63 @@ const LeafHarbor=(()=>{
    {type:'fade',opacity:1,ms:360}
   ],3,pose);
  }
- // Pixel clusters lift independently, then scatter as the last sweep lands.
+ // Caldeon-Motions, 24 fps. Transparent margins trimmed to (24,112,208,104).
+ // Sound clips are concatenated in the same order, with sample-accurate frame offsets.
+ const dustClips={spawn:[0,24],idle:[24,48],hop:[72,24],flee:[96,24],sneeze:[120,30],hit:[150,16],break:[166,32]};
+ const dustPath='assets/story/caldeon/dust';
+ let dustSheet,dustBank,dustLoading,lastRustle=-10,lastStrike=-10;
+ function loadDust(){
+  if(!dustSheet){dustSheet=new Image();dustSheet.decoding='async';dustSheet.src=dustPath+'.webp'}
+  const bus=typeof leafSound!=='undefined'&&leafSound.storyBus?.();
+  if(bus&&!dustBank&&!dustLoading){
+   dustLoading=fetch(dustPath+'.ogg').then(r=>r.arrayBuffer()).then(data=>bus.ac.decodeAudioData(data))
+    .then(buffer=>{dustBank=buffer}).catch(()=>{}).finally(()=>{dustLoading=null});
+  }
+  return dustSheet;
+ }
+ function dustCue(name,m){
+  if(!dustBank||document.hidden)return;
+  const bus=leafSound.storyBus?.();
+  if(!bus?.out||bus.ac.state!=='running')return;
+  const {ac,out}=bus,now=ac.currentTime,d=Math.abs(m.x-p.x);
+  const strike=name==='hit'||name==='break';
+  if(strike?now-lastStrike<.06:d>500||now-lastRustle<(name==='idle'?6:1.35))return;
+  if(strike)lastStrike=now;else lastRustle=now;
+  const voice=ac.createBufferSource(),gain=ac.createGain(),[first,n]=dustClips[name];
+  gain.gain.value=strike ? .45 : .15*Math.min(1,180/Math.max(1,d));
+  voice.buffer=dustBank;voice.connect(gain);gain.connect(out);voice.start(0,first/24,n/24);
+ }
+ function dustPose(m,t){
+  if(!m.alive)return ['break',32-m.death*24];
+  if(m.dustHit!=null&&t-m.dustHit<16/24)return ['hit',(t-m.dustHit)*24];
+  const age=t-(m.dustBorn??=t);
+  if(age<1&&m.dustHit==null)return ['spawn',age*24];
+  const phase=((age+10+m.dustIndex*1.37)%10)*24;
+  if(phase<48)return ['idle',phase];
+  if(phase<96)return ['hop',(phase-48)%24];
+  if(phase<126)return ['sneeze',phase-96];
+  if(phase<216)return ['idle',(phase-126)%48];
+  return ['flee',phase-216];
+ }
+ function dustMove(m,t,dt){
+  const [name]=dustPose(m,t);
+  if(name!=='hop'&&name!=='flee')return;
+  const dir=name==='flee'?Math.sign(m.x-p.x)||1:m.dustDir??(m.dustIndex%2?1:-1);
+  const limit=55;
+  m.x=Math.max(m.home-limit,Math.min(m.home+limit,m.x+dir*dt*(name==='hop'?48:96)));
+  m.dustDir=Math.abs(m.x-m.home)>=limit?-dir:dir;
+ }
  function drawDust(g,m,t,view,span){
   if(!m.dust)return false;
-  if(m.x<view-90||m.x>view+span+90)return true;
-  const phase=t*3+m.dustIndex*1.73,hit=m.hurt>0;
-  const fade=m.alive?1:Math.min(1,Math.max(0,m.death/.38));
-  if(!fade)return true;
-  g.save();g.translate(Math.round(m.x),m.y);
-  g.globalAlpha*=fade;
-  g.fillStyle='#35213255';g.fillRect(-25,-4,50,5);
-  g.translate(0,-28-Math.round(Math.sin(phase)*3));
-  const pixel=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h)};
-  for(let i=0;i<9;i++){
-   const a=i*2.4+phase*.28;
-   pixel(Math.cos(a)*(37+i%4*2),Math.sin(a)*22-7,3,3,i%2?'#e8d6ae':'#837685');
-  }
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI/4,scatter=1-fade;
-   const x=Math.cos(a)*(21+scatter*48),y=Math.sin(a)*(13+scatter*30)+Math.sin(phase+i)*2-scatter*24;
-   for(const [r,c] of [[15,'#493f55'],[12,hit?'#fff4d1':'#918596']]){
-    pixel(x-r,y-r+6,r*2,r*2-12,c);pixel(x-r+6,y-r,r*2-12,r*2,c);
-   }
-   pixel(x-6,y-9,12,3,'#ded1c6');pixel(x-9,y-6,6,3,'#c4b5ae');
-  }
-  if(m.alive){
-   pixel(-19,-10,38,22,hit?'#ffedcd':'#817687');
-   for(const side of [-1,1]){
-    const x=side*10;
-    pixel(x-4,-6,8,hit?3:11,'#30253b');
-    if(!hit)pixel(x-2,-5,4,5,'#fff6bd');
-   }
-   pixel(-3,6,6,3,'#392f46');
-  }
+  if(m.x<view-104||m.x>view+span+104||!dustSheet?.naturalWidth)return true;
+  const [name,frame]=dustPose(m,t),[first,n]=dustClips[name];
+  if(name==='break'&&frame>=n)return true;
+  if(m.dustClip!==name||frame<m.dustFrame)dustCue(name,m);
+  m.dustClip=name;m.dustFrame=frame;
+  const index=first+Math.max(0,Math.min(n-1,Math.floor(frame)));
+  g.save();g.translate(Math.round(m.x),Math.round(m.y));
+  if((name==='hit'||name==='break'?m.x<p.x:m.dustDir>0))g.scale(-1,1);
+  g.drawImage(dustSheet,index%8*208,Math.floor(index/8)*104,208,104,-104,-88,208,104);
   g.restore();return true;
  }
  function interview(){
@@ -984,6 +1008,7 @@ const LeafHarbor=(()=>{
     if(!art){
      const vista=new Image();vista.decoding='async';vista.src='assets/story/'+path+'.webp';
      art=npcs.length||storyId===academy?[vista,actors()]:[vista];
+     if(storyId===barracks)art.push(loadDust());
     }
     return art;
    }
@@ -1012,6 +1037,7 @@ const LeafHarbor=(()=>{
     // The main draw loop waits for every required image. Street life can load in parallel.
     return layers&&!layers.neighbors.naturalWidth?streetBase:all;
    },draw,enter(){
+    if(storyId===barracks)loadDust();
     night=false;inspection=null;guard.x=post;
     if(storyId===academy){npcs.length=0;if(palaceStep()>=3)npcs.push(knight)}
     if(layers?.neighbors.complete&&!layers.neighbors.naturalWidth)loadNeighbors(layers.neighbors);
@@ -1019,6 +1045,7 @@ const LeafHarbor=(()=>{
    },shadow(g,a){WindForest.shadow(g,a,574,[])},
     slime:storyId===barracks?drawDust:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
    if(storyId===barracks){
+    leafField.dustMove=dustMove;
     leafField.setNight=enabled=>{night=!!enabled};
     leafField.isNight=()=>night;
    }

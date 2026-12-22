@@ -1,6 +1,6 @@
 [
   ["game.js","Math.floor(p.xp)+' / '+needed","(Math.floor(p.xp*2)/2)+' / '+needed"],
-  ["game.js","m.t=7;m.death=monsterDeathDuration(m);","m.t=14;m.death=monsterDeathDuration(m);"],
+  ["game.js","m.t=7;m.death=monsterDeathDuration(m);","m.t=14;m.death=m.dust?32/24:monsterDeathDuration(m);"],
   ["index.html","<script src=\"title-screen.js?v=slot-entry\"></script>","<script src=\"slot-floor.js\"></script><script src=\"title-screen.js?v=slot-entry\"></script>"],
   ["title-screen.js","   drawCharacterFront(slotContext, 180, 340, 1.8);","   drawCharacterFront(slotContext, 180, 340, 1.8);\n   window.alignSlotFeet(slotCanvas);"],
   ["index.html","<link rel=\"stylesheet\" href=\"title-screen.css?v=slot-entry\">","<link rel=\"stylesheet\" href=\"title-screen.css?v=slot-entry\"><link rel=\"stylesheet\" href=\"slot-layout.css\">"],
@@ -378,7 +378,7 @@
   [
     "game.js",
     "m.hp=Math.max(0,m.hp-amount);if(kind!==",
-    "const critical=!m.trialTarget&&!m.dust&&amount>0&&StoryLedger.criticalHit(p);\nif(m.dust)amount=1;else if(critical)amount*=1+StoryLedger.critDamage(p)/100;\nif(m.trialTarget){StoryTrial.contact();m.hp=m.maxHP}else m.hp=Math.max(0,m.hp-amount);if(kind!=="
+    "const critical=!m.trialTarget&&!m.dust&&amount>0&&StoryLedger.criticalHit(p);\nif(m.dust){amount=1;m.dustHit=time;sound=false}else if(critical)amount*=1+StoryLedger.critDamage(p)/100;\nif(m.trialTarget){StoryTrial.contact();m.hp=m.maxHP}else m.hp=Math.max(0,m.hp-amount);if(kind!=="
   ],
   ["game.js", "if(!started||window.leafLoading||e.ctrlKey||e.metaKey||e.altKey)return;", "if(!started||window.leafLoading||e.metaKey)return;\n const modifier=/^(Control|Alt|Shift)(Left|Right)$/.test(e.code);\n if((e.ctrlKey||e.altKey)&&!modifier&&!e.code.startsWith('Arrow'))return;\n if(!capturing&&e.code==='Tab'&&(menuOpen||document.querySelector('dialog[open], [data-leaf-panel]:not([hidden])')))return;"],
   [
@@ -574,7 +574,7 @@
   ["game.js","twin=false){if(!m.alive)return;","twin=false){if(!m.alive||m.dust&&!LeafChapter.sweep(m,kind))return;"],
   ["game.js", "damage('rock'),0,!r.staffBolt);r.hits.add(target)", "damage('rock'),0,!r.staffBolt,0,!!r.twin);r.hits.add(target)"],
   ["game.js", "if(window.LeafFirstJob)amount=window.LeafFirstJob.hit(p,m,kind,amount);", "const roadBasic=kind==='basic'||kind==='bolt'||kind==='arrow'&&!twin;\nif(m.road)amount=LeafRoads.damage(m,amount,roadBasic,equippedWeapon()?.interval);\nif(window.LeafFirstJob)amount=window.LeafFirstJob.hit(p,m,kind,amount,roadBasic);"],
-  ["game.js", "if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*patrolDt;", "if(m.road&&!m.roadBoss)LeafRoads.patrol(m,patrolDt);else if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*patrolDt;"],
+  ["game.js", "if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*patrolDt;", "if(m.dust)MAPS[p.map].leafField.dustMove(m,time,patrolDt);else if(m.road&&!m.roadBoss)LeafRoads.patrol(m,patrolDt);else if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*patrolDt;"],
   ["game.js", "const crystalHit=m.roadBoss?LeafRoads.strike(m,dt):m.storyBoss&&StoryCrystal.tick(m,dt);", "const crystalHit=m.roadBoss?LeafRoads.strike(m,dt):m.road?LeafRoads.boltHit(m,dt):m.storyBoss&&StoryCrystal.tick(m,dt);"],
   ["game.js", "else drawMobHealth(m,m.roadBoss?144:82);", "else if(!m.roadBoss||m.cardStacks||m.darkMarks)drawMobHealth(m,m.roadBoss?144:82);"],
   ["game.js", "ctx.restore();if(!currentMap.interior&&!currentMap.yard", "ctx.restore();if(currentMap.storyId==='cave')currentMap.leafField?.bossBar?.(ctx,mobs,W,performance.now()*.001);if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);if(!currentMap.interior&&!currentMap.yard"],

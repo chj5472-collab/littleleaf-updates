@@ -274,3 +274,26 @@ test('칼데온 사자 분수의 물결은 세 물줄기 아래 수면에만 그
   assert.equal(stack.length,0);
  }
 });
+
+test('생활관 먼지구름은 전용 시트의 일곱 동작을 쓰고 소멸 마지막 프레임까지 표시한다',()=>{
+ const maps=[{portals:[]}],ids={windhaven:0},links=[];
+ const api=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'dist/maps/harbor.js'),'utf8')+';LeafHarbor',
+  {Image:class{},p:{x:100},Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}});
+ api.install(maps,ids);
+ const field=maps[ids.caldeonBarracks].leafField,[,sheet]=field.enter();
+ assert.equal(sheet.src,'assets/story/caldeon/dust.webp');
+ const file=path.join(__dirname,'dist',sheet.src);
+ assert.deepEqual(dimensions(file),[1664,2600]);
+ assert.equal(fs.readFileSync(file.replace('.webp','.ogg')).toString('ascii',0,4),'OggS');
+ sheet.naturalWidth=1664;
+ const m={x:450,y:574,dust:true,dustIndex:0,alive:true},frames=[];
+ const g={save(){},restore(){},translate(){},scale(){},drawImage(img,x,y,w,h,dx,dy){
+  assert.equal(img,sheet);assert.deepEqual([w,h,dx,dy],[208,104,-104,-88]);
+  frames.push(y/h*8+x/w);
+ }};
+ for(const t of [0,1,2,4,9])assert(field.slime(g,m,t,0,1280));
+ m.dustHit=10;field.slime(g,m,10,0,1280);
+ m.alive=false;
+ for(const ticks of [32,1,0]){m.death=ticks/24;field.slime(g,m,11,0,1280)}
+ assert.deepEqual(frames,[0,48,72,120,96,150,166,197]);
+});
