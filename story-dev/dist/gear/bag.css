@@ -295,10 +295,21 @@ dialog.lb-sale button:disabled{opacity:.52;cursor:default}
 .lm-nav strong{margin-right:auto;font-size:15px}
 .ll-shop .lm-market .lm-nav .lm-tab{min-width:0;flex:0 1 auto;padding:5px 9px;font-size:14px}
 .lm-cart,.lm-history{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}
-.lm-cart{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-content:start;
+/* Size every sale row from its square slots, even when only part of a row is filled. */
+.lm-cart{--cart-cols:5;--cart-gap:5px;container-type:inline-size;
+ display:grid;grid-template-columns:repeat(var(--cart-cols),minmax(0,1fr));gap:var(--cart-gap);
+ grid-auto-rows:max-content;align-content:start;align-items:start;
  padding:6px;border-radius:9px;background:#debd85;border:1px solid #a9783f;box-shadow:inset 0 1px 5px #6c3e182e}
 .lm-cart.lm-over{background:#a9cb86}
-.ll-shop .lm-market .lm-cart :is(button.ll-cell,.lm-free){width:100%;height:auto;aspect-ratio:1}
+.ll-shop .lm-market .lm-cart :is(button.ll-cell,.lm-free){
+ box-sizing:border-box;width:100%;height:auto;aspect-ratio:1;min-height:0;margin:0;
+ grid-template: minmax(0,1fr) / minmax(0,1fr);
+}
+@supports (height:1cqw){
+ .ll-shop .lm-market .lm-cart :is(button.ll-cell,.lm-free){
+  height:calc((100cqw + var(--cart-gap)) / var(--cart-cols) - var(--cart-gap))
+ }
+}
 .lm-cart .ll-icon{width:90%;height:auto;pointer-events:none}
 .lm-staged small{position:absolute;bottom:2px;right:3px;background:#28513e;color:white;border-radius:3px;padding:1px 3px}
 .lm-queued{opacity:.42}
@@ -317,4 +328,4 @@ dialog.lb-sale button:disabled{opacity:.52;cursor:default}
 .lm-history .leaf-buyback{max-height:none;padding:10px;font-size:14px}
 .lm-history .leaf-buyback button{flex-wrap:wrap;font-size:13px}
 .ll-shop .lm-nav .lm-tab[aria-pressed=true]{background:linear-gradient(#28654b,#163d30);color:#fff0bf;border-color:#b17c39}
-@media(max-width:700px){.lm-cart{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.lm-proceeds{padding:3px 6px;font-size:12px}}
+@media(max-width:700px){.lm-cart{--cart-cols:3;--cart-gap:3px}.lm-proceeds{padding:3px 6px;font-size:12px}}
