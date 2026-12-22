@@ -64,9 +64,8 @@ function harbor(job,sex='female'){
 function listen(c,volume=.3){
  const events=new EventTarget(),tracks=[],changes=[];
  const ac={get currentTime(){return c.performance.now()/1000}};
- const gain={value:.8,cancelAndHoldAtTime(){},
-  setTargetAtTime(value,at){changes.push({value,at})},
-  linearRampToValueAtTime(value,end){changes.push({value,at:ac.currentTime,end})}};
+ const gain={value:.8,cancelScheduledValues(){},
+  setValueAtTime(value,at){this.value=value;changes.push({value,at})}};
  c.leafSound.storyBus=()=>({ac,music:{gain}});
  c.leafSound.sceneVolume=()=>volume;
  c.Audio=class extends EventTarget{
@@ -93,7 +92,7 @@ for(const [job,sex,seconds] of [['warrior','male',15],['mage','female',17.5],['a
    [job,'world'].map(name=>'assets/story/voyage/'+name+'.webp').sort());
   tick(120);
   assert(frames.length&&frames.every(([label])=>label.includes('출항')));
-  assert.deepEqual(tracks.map(s=>s.src),['assets/music/windhaven-spring.ogg','assets/story/voyage/'+job+'.ogg']);
+  assert.deepEqual(tracks.map(s=>s.src),Array(2).fill('assets/story/voyage/'+job+'.ogg'));
   const [intro,score]=tracks;
   assert(!intro.paused&&intro.volume===.3&&score.paused);
   tick(7);assert(intro.volume>0&&score.volume>0);
@@ -101,10 +100,7 @@ for(const [job,sex,seconds] of [['warrior','male',15],['mage','female',17.5],['a
   assert(intro.paused&&score.volume===.3&&!score.paused);
   assert.deepEqual(changes.map(m=>m.value),[0]);
   tick(7);
-  const fade=changes.at(-1);
-  assert.equal(fade.value,.8);
-  assert(fade.at<ac.currentTime&&fade.end>ac.currentTime);
-  assert(fade.end-fade.at>.74&&fade.end-fade.at<=.851);
+  assert.deepEqual(changes,[{value:0,at:0}]);
   assert(c.Story.paused);assert.equal(p.map,c.Story.ids.leafHarbor);
   const landing=new Set(frames.filter(([label])=>label.includes('하선')).map(([,frame])=>frame));
   assert.equal(landing.size,12);
@@ -139,14 +135,14 @@ test('changing slot or losing the registered route cancels the old crossing',asy
  }
 });
 
-test('buffering, hiding and Escape release the music bus without replaying the intro',async()=>{
+test('buffering and hiding keep the field muted until Escape',async()=>{
  const h=harbor('archer'),{changes,tracks,hide}=listen(h.c);
  await h.board();h.tick(145);
  const [intro,score]=tracks;
  score.currentTime=2.8;h.tick(1);assert.equal(score.currentTime,2.8);
- score.dispatchEvent(new Event('waiting'));assert.equal(changes.at(-1).value,.8);
+ score.dispatchEvent(new Event('waiting'));assert.equal(changes.at(-1).value,0);
  score.dispatchEvent(new Event('playing'));assert.equal(changes.at(-1).value,0);
- hide(true);assert(score.paused);assert.equal(changes.at(-1).value,.8);
+ hide(true);assert(score.paused);assert.equal(changes.at(-1).value,0);
  hide(false);assert(!score.paused&&intro.paused);assert.equal(changes.at(-1).value,0);
  h.skip();h.closed();assert.equal(changes.at(-1).value,.8);
  hide(false);assert(score.paused&&intro.paused);
@@ -154,6 +150,22 @@ test('buffering, hiding and Escape release the music bus without replaying the i
 test('muted music remains muted across the crossing',async()=>{
  const h=harbor('fighter'),{changes,tracks}=listen(h.c,0);
  await h.board();h.tick(180);
- assert(tracks.every(a=>a.volume===0));assert.deepEqual(changes,[]);
+ assert(tracks.every(a=>a.volume===0));assert.deepEqual(changes,[{value:0,at:0}]);
  h.skip();h.closed();
+});
+
+test('Escape while preparing or boarding restores the previous field level exactly once',async()=>{
+ for(const timing of ['loading','boarding','ended']){
+  const h=harbor('warrior'),{changes,tracks}=listen(h.c);
+  if(timing==='loading'){
+   h.p.x=248;h.port.talk();h.p.x=445;h.port.talk();
+  }else{
+   await h.board();h.tick(timing==='boarding'?10:155);
+   if(timing==='ended')tracks[1].dispatchEvent(new Event('ended'));
+  }
+  assert.deepEqual(changes.map(c=>c.value),[0]);
+  h.skip();await new Promise(setImmediate);h.closed();
+  assert.deepEqual(changes.map(c=>c.value),[0,.8]);
+  assert(tracks.every(a=>a.paused));
+ }
 });

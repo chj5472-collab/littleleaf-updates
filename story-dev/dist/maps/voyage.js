@@ -31,36 +31,35 @@ window.LeafVoyage=(()=>{
    },{once:true});
    return a;
   }
-  return {route,map,shore,intro:track('assets/music/windhaven-spring.ogg'),score:track(dir+job+'.ogg')};
+  return {route,map,shore,intro:track(dir+job+'.ogg'),score:track(dir+job+'.ogg')};
  }
- // Boarding duration depends on the player's position. Start the route clock only
- // when the chart opens. Keep the harbor cue audible until the route actually plays.
- function soundtrack({intro,score},signal,duration){
+ // Keep the field silent for the entire modal, including preparation and buffering.
+ // Only the music bus is gated; footsteps, surf and the ship's bell use the FX bus.
+ function silenceField(){
   const bus=typeof leafSound!=='undefined'&&leafSound.storyBus?.();
-  if(!intro||!score||!bus||signal.aborted)return ()=>{};
+  if(!bus?.music)return;
   const gain=bus.music.gain,level=gain.value;
-  let field='normal',crossing=false,blend=0,previous=0;
-  const playing=new Set(),failed=new Set();
-  function fieldMix(mode,remaining){
-   if(field===mode)return;
-   field=mode;
+  const set=value=>{
    const now=bus.ac.currentTime;
-   gain.cancelAndHoldAtTime(now);
-   if(mode==='landing')gain.linearRampToValueAtTime(level,now+Math.max(.02,remaining));
-   else gain.setTargetAtTime(mode==='quiet'?0:level,now,.075);
-  }
+   gain.cancelScheduledValues(now);
+   gain.setValueAtTime(value,now);
+  };
+  set(0);
+  return ()=>set(level);
+ }
+ // The chart cue is timed to each route. Use a separate playhead for boarding
+ // so the variable walk to the ship never cuts the landing music short.
+ function soundtrack({intro,score},signal){
+  if(!intro||!score||signal.aborted||typeof leafSound==='undefined')return ()=>{};
+  intro.loop=true;
+  let crossing=false,blend=0,previous=0;
+  const playing=new Set(),failed=new Set();
   function mix(){
    const volume=Math.max(0,Math.min(1,leafSound.sceneVolume?.()||0));
    const a=playing.has(intro),b=playing.has(score);
    const angle=(a?(b?blend:0):1)*Math.PI/2;
    intro.volume=a?volume*Math.cos(angle):0;
    score.volume=b?volume*Math.sin(angle):0;
-   // All four recordings fade over their final 850 ms. Bring the field back
-   // during that fade, even when the character boarded from a different spot.
-   const left=Math.min(duration-previous,(score.duration||duration)-score.currentTime);
-   if(!volume||(!a&&!b))fieldMix('normal');
-   else if(b&&left<=.85)fieldMix('landing',left);
-   else fieldMix('quiet');
   }
   function start(a){
    if(signal.aborted||document.hidden||failed.has(a))return;
@@ -72,7 +71,6 @@ window.LeafVoyage=(()=>{
     playing.delete(a);mix();
    },{signal});
   }
-  signal.addEventListener('abort',()=>fieldMix('normal'),{once:true});
   document.addEventListener('visibilitychange',()=>{
    if(document.hidden){intro.pause();score.pause();return}
    if(blend<1)start(intro);
@@ -505,7 +503,7 @@ window.LeafVoyage=(()=>{
   const sounds=[[.42,'surf'],[mapTime*.52,'surf'],[mapTime-.32,'surf'],[mapTime+1.67,'bell'],
    [mapTime+2.39,'winch'],[mapTime+3.29,'land']];
   for(let i=0;i<9;i++)sounds.push([mapTime+3.65+i*.30,'step',i%2?1:-1]);
-  const music=soundtrack(assets,signal,mapTime+landTime);
+  const music=soundtrack(assets,signal);
   let lastFrame=-1,nextSound=0;
   return function play(t){
    music(t);
@@ -522,5 +520,5 @@ window.LeafVoyage=(()=>{
    return false;
   };
  }
- return Object.freeze({prepare,create});
+ return Object.freeze({silenceField,prepare,create});
 })();

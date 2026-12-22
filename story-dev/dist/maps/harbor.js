@@ -183,7 +183,7 @@ const LeafHarbor=(()=>{
   canvas.style.cssText='display:block;width:100%;height:100%;object-fit:contain';
   panel.append(canvas);document.body.append(panel);
   const g=canvas.getContext('2d');
-  let frame,timer,done=false;
+  let frame,timer,restoreMusic,done=false;
   const same=()=>started&&actor===p&&map===p.map&&slot===activeCharacterSlot&&!window.leafLoading&&job===destination();
   function finish(arrive=false){
    if(done)return;
@@ -193,7 +193,7 @@ const LeafHarbor=(()=>{
    panel.close();panel.remove();clearHeldInputs();
    Story.paused=false;
    document.getElementById('world')?.focus({preventScroll:true});
-   if(arrive===true&&same())land(job);
+   try{if(arrive===true&&same())land(job)}finally{restoreMusic?.()}
   }
   function key(e){
    if(e.code==='F11')return;
@@ -210,6 +210,7 @@ const LeafHarbor=(()=>{
    panel.onclose=finish;
    panel.oncancel=e=>{e.preventDefault();finish(true)};
    window.addEventListener('keydown',key,true);
+   restoreMusic=LeafVoyage.silenceField();
    panel.showModal();
    timer=setTimeout(()=>failed(Error('승선 준비 시간 초과')),12000);
    const harbor=images(),signal=controller.signal;
