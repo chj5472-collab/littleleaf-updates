@@ -26,7 +26,7 @@ test('칼데온 입구 배경과 수호병, 보행선, 양쪽 출입구',()=>{
  const size=dimensions(path.join(dist,art.src));
  [art.naturalWidth,art.naturalHeight]=size;
  assert.equal(people.src,'assets/story/caldeon/actors.webp');
- assert.deepEqual(dimensions(path.join(dist,people.src)),[672,256]);
+ assert.deepEqual(dimensions(path.join(dist,people.src)),[672,384]);
  people.naturalWidth=672;
  const guard=map.npcs.find(n=>n.npcId==='caldeonGuard');
  assert.deepEqual([map.width,map.height,map.groundY,guard.x,guard.y],[1800,720,574,86,574]);
@@ -73,4 +73,32 @@ test('칼데온 시가지 원본 배율, 카메라 전 구간과 동문 왕복 �
  assert.deepEqual([entry.arrival.x,entry.arrival.y,exit.x,exit.y],[1510,574,1720,574]);
  assert.deepEqual([exit.arrival.x,exit.arrival.y],[322,574]);
  for(const [a,b] of [[entry,exit],[exit,entry]])assert(Math.abs(a.arrival.x-b.x)>b.rangeX);
+});
+
+test('칼데온 왕궁 입구 원본 배율과 수호대 5명 접지 및 귀환',()=>{
+ const dist=path.join(__dirname,'dist'),maps=[{portals:[]}],ids={windhaven:0},links=[];
+ const harbor=vm.runInNewContext(fs.readFileSync(path.join(dist,'maps/harbor.js'),'utf8')+'\nLeafHarbor',
+  {Image:class{},p:{x:900},StoryDialogue:{active:()=>true},Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}});
+ harbor.install(maps,ids);
+ const map=maps[ids.caldeonPalace],f=map.leafField,[art,people]=f.enter();
+ assert.equal(art.src,'assets/story/roads30/caldeon-palace.webp');
+ assert.equal(f.enter()[0],art);
+ const size=dimensions(path.join(dist,art.src));
+ assert.deepEqual(size,[map.width,map.height]);check(size,1800,720);
+ const [w,h]=dimensions(path.join(dist,people.src));
+ art.naturalWidth=size[0];people.naturalWidth=w;
+ assert.equal(map.npcs.length,5);
+ for(const view of [0,260,520]){
+  const stack=[],feet=[];let x=0,y=0;
+  const g={save(){stack.push([x,y])},restore(){[x,y]=stack.pop()},translate(a,b){x+=a;y+=b},scale(){},
+   drawImage(img,...a){
+    if(img===art)return assert.deepEqual([x,y,...a],[0-view,0,0,0]);
+    assert(a[0]+a[2]<=w&&a[1]+a[3]<=h);
+    if(a[5]+a[7]===0)feet.push([x,y]);
+   }};
+  assert(f.draw(g,view,1280,1));
+  assert.deepEqual(feet,Array.from(map.npcs,n=>[n.x-view,map.groundY]));
+ }
+ const back=map.fieldLinks.find(e=>e.to==='caldeonCity'),entry=maps[ids.caldeonCity].fieldLinks.find(e=>e.to===map.storyId);
+ for(const [a,b] of [[entry,back],[back,entry]])assert(Math.abs(a.arrival.x-b.x)>b.rangeX);
 });

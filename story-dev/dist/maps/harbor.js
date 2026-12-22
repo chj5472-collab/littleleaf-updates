@@ -384,10 +384,10 @@ const LeafHarbor=(()=>{
    harborWalk:step,harborFloor:floor,platforms:[],leafField,npcs,fieldLinks:Windhaven.linksFrom(storyId),
    min:10,range:'항구',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
  }
- const gate='caldeonGate',city='caldeonCity',dock='landing_warrior';
+ const gate='caldeonGate',city='caldeonCity',palace='caldeonPalace',dock='landing_warrior';
  // Atlas indices are stable across the field, dialogue and minimap.
+ const belts=[78,62,68,60,68,63,63,59,62,65,75,63,65,64,63];
  const post=86,door=212,stop=308;
- const belts=[78,62,68,60,68,63,63,59,62,65,75,63,65,64];
  const residents=[
   [gate,post,'caldeonGuard','수호병','', '', 54,26,68,15],
   [city,801,'bran','브란','전사 교관','검을 쥔 손에 힘이 잔뜩 들어갔구나. 어깨부터 편하게 내려 봐. 그래야 상대의 움직임이 보인다.',57,18,54,38],
@@ -402,10 +402,18 @@ const LeafHarbor=(()=>{
   [city,579,'armorMerchant','방어구 상인','','갑옷을 입고 팔을 한번 들어 보세요. 어깨를 편하게 돌릴 수 있어야 좋은 갑옷이지요.',45,16,65,44],
   [city,238,'blacksmith','대장장이','','쇠가 달아오르면 빛깔이 시시각각 달라지지. 저 주홍빛이 보이나? 바로 지금 망치를 내리치는 거야.',47,16,71,28],
   [city,1420,'gatherer','로제','채집가','장터에 오니 바구니 속 별꽃이 활짝 피었네요. 향이 궁금하면 살짝 맡아 보세요.',63,20,32,33],
-  [dock,342,'explorer','에릭','탐험가','칼데온에 처음 왔나? 저쪽 돌다리를 건너면 동문이야. 난 다음 배를 기다리는 중이지.',54,22,71,39]
+  [dock,342,'explorer','에릭','탐험가','칼데온에 처음 왔나? 저쪽 돌다리를 건너면 동문이야. 난 다음 배를 기다리는 중이지.',54,22,71,39],
+  [palace,900,'royalCommander','수호단장','','저 문에 새겨진 잎사귀가 보이나? 왕궁을 지키는 우리도 처음엔 저 잎 하나를 가슴에 달고 서약했지.',59,9,58,25]
  ].map(([map,x,npcId,npcName,role,line,eyeX,eyeY,shineX,shineY],frame)=>
   ({map,x,y:574,npcId,npcName,role,line,frame,eyeX,eyeY,shineX,shineY}));
  const guard=residents[0];
+ const watch=[
+  [460,'저 사자상의 날개 끝을 보세요. 해가 질 때면 황금빛으로 물든답니다.'],
+  [660,'교대 종이 울려도 다음 사람이 자리를 잡기 전엔 한 발짝도 움직이지 않습니다.'],
+  [1140,'단장님께 볼일이 있으십니까? 붉은 융단 앞에 계십니다.'],
+  [1340,'시가지로 돌아가시려면 오른쪽 정원 끝으로 가시면 됩니다.']
+ ];
+ watch.forEach(([x,line],i)=>residents.push({...guard,map:palace,x,line,npcId:'royalGuard'+i,phase:i+1}));
  let atlas;
  function actors(){
   if(!atlas){atlas=new Image();atlas.src='assets/story/caldeon/actors.webp'}
@@ -416,12 +424,12 @@ const LeafHarbor=(()=>{
   for(const n of list){
    if(n.x<view-100||n.x>view+span+100)continue;
    const i=n.frame,sx=i%7*96,sy=Math.floor(i/7)*128;
-   const clock=quiet?0:(time||0)+i*1.73;
+   const clock=quiet?0:(time||0)+i*1.73+(n.phase||0)*.79;
    const pulse=Math.sin(clock*(1.68+i%5*.13));
    const rise=quiet?0:pulse>.75?2:pulse>-.24?1:0;
    const turn=quiet?0:Math.sin(clock*1.19)>.64?1:0;
    g.save();g.translate(n.x,n.y);
-   if(p.x<n.x)g.scale(-1,1);
+   if(n.phase?n.x>900:p.x<n.x)g.scale(-1,1);
    if(g.beginPath){
     g.beginPath();g.ellipse(0,-1,22,4,0,0,Math.PI*2);g.fillStyle='#24152460';g.fill();
    }
@@ -517,11 +525,11 @@ const LeafHarbor=(()=>{
  }
  function installCapital(maps,ids){
   function texture(name){const i=new Image();i.src='assets/story/roads30/'+name+'.webp';return i}
-  for(const [storyId,name] of [[gate,'칼데온 성벽 입구'],[city,'칼데온 시가지']]){
+  for(const [storyId,name] of [[gate,'칼데온 성벽 입구'],[city,'칼데온 시가지'],[palace,'칼데온 왕궁 입구']]){
    const outside=storyId===gate,npcs=residents.filter(n=>n.map===storyId);
    let vista;
    function images(){
-    vista??=texture(outside?'caldeon-gate':'caldeon-city');
+    vista??=texture(storyId===palace?'caldeon-palace':outside?'caldeon-gate':'caldeon-city');
     return [vista,actors()];
    }
    function draw(g,view,span,time){
@@ -538,11 +546,12 @@ const LeafHarbor=(()=>{
     npcs,music:'windhaven',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
   }
   for(const [from,to,x,arrival,dir] of [[dock,gate,126,1510,-1],[gate,dock,1670,278,1],
-    [gate,city,door,1510,-1],[city,gate,1720,322,1]]){
+    [gate,city,door,1510,-1],[city,gate,1720,322,1],
+    [city,palace,930,1530,-1],[palace,city,1670,1015,1]]){
    Windhaven.data.links.push({id:from+'_to_'+to,from,to,x,y:574,rangeX:62,rangeY:20,arrival:{x:arrival,y:574,dir},
-    kind:to===city?'cityGate':'caldeon',ascent:true,label:maps[ids[to]].name});
+    kind:from===gate&&to===city?'cityGate':'caldeon',ascent:true,label:maps[ids[to]].name});
   }
-  for(const key of [dock,gate,city])maps[ids[key]].fieldLinks=Windhaven.linksFrom(key);
+  for(const key of [dock,gate,city,palace])maps[ids[key]].fieldLinks=Windhaven.linksFrom(key);
  }
  function install(maps,ids){
   if(ids[id]!=null||ids[town]==null)return;

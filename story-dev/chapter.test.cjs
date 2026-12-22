@@ -1375,6 +1375,9 @@ test('Caldeon checks the traveler once, opens the city after dialogue and keeps 
  assert(!ui.box.active());assert(L.open(edge));draw(1);assert.equal(draw(500),86);
  reload();at('caldeonGate');assert(p.story.journal.windhaven.gatePermit);
  pins(1670,212);p.x=212;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,1510);reload();at('caldeonCity');
+ pins(1720,930);p.x=930;assert(c.travelPortal());at('caldeonPalace');assert.equal(p.x,1530);
+ reload();at('caldeonPalace');pins(1670);assert.equal(c.mini.npcs.length,5);
+ p.x=1670;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,1015);assert(!c.travelPortal());
  p.x=1720;assert(c.travelPortal());at('caldeonGate');assert.equal(p.x,322);
  p.x=1670;assert(c.travelPortal());at('landing_warrior');assert.equal(p.x,278);
 });
@@ -1495,7 +1498,7 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
  vm.runInContext(src.match(/function drawLocalMap\(\)\{[^]*?\n\}/)[0],c);
  const {node,key,box}=dialogue(c),seen=new Set();
  s.restore();p.story.journal.windhaven.gatePermit=true;
- for(const [id,count] of [['landing_warrior',2],['caldeonGate',4],['caldeonCity',8]]){
+ for(const [id,count] of [['landing_warrior',2],['caldeonGate',4],['caldeonCity',8],['caldeonPalace',5]]){
   c.loadMap(s.ids[id]);
   const map=c.MAPS[p.map];
   c.drawLocalMap();assert.equal(c.mini.npcs.length,count);
@@ -1514,6 +1517,6 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
    assert(!box.active());
   }
  }
- assert.equal(seen.size,14);
+ assert.equal(seen.size,15);
  for(const job of ['mage','fighter','archer'])assert.equal(c.MAPS[s.ids['landing_'+job]].npcs.length,0);
 });

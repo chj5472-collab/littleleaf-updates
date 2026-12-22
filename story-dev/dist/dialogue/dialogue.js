@@ -284,7 +284,7 @@ const StoryDialogue=(()=>{
   // Elina checks on the dreamer before smiling again as she offers bread.
   const care=sheet==='elina'&&((job.q.id==='dream'&&index<job.lines.length-1)||(job.q.id==='heal'&&(job.mode==='offer'||index<4)));
   const mira=job.q.npcId==='miraHarbor'&&!hero;
-  const face=job.q.caldeonFace,capital=!hero&&Number.isInteger(face)&&face>=0&&face<14;
+  const face=job.q.caldeonFace,capital=!hero&&Number.isInteger(face)&&face>=0&&face<15;
   const key=capital?'caldeon-'+face:mira?'miraHarbor':care?'elina-care':sheet+slot;
   if(portrait.dataset.face!==key){
    portrait.dataset.face=key;
