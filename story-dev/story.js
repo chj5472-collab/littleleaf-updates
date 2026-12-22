@@ -1146,8 +1146,8 @@ const Story=(()=>{
  }
  function talk(){
   if(!started||menuOpen||Story.paused)return;
-  if(locations()==='caldeonGate')return LeafHarbor.guardTalk();
-  if(MAPS[p.map]?.landingJob||MAPS[p.map]?.caldeon)return false;
+  if(MAPS[p.map]?.caldeon||MAPS[p.map]?.landingJob==='warrior')return LeafHarbor.residentTalk();
+  if(MAPS[p.map]?.landingJob)return false;
   if(StoryPrologue.outside())return;
   if(window.LeafSprings?.interact())return;
   if(chapter()&&LeafChapter.talk())return true;

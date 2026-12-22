@@ -1352,7 +1352,7 @@ test('Caldeon checks the traveler once, opens the city after dialogue and keeps 
  c.activeCharacterSlot=1;end();c.activeCharacterSlot=0;assert(!p.story.journal.windhaven.gatePermit);
  assert(s.talk());end();reload();at('caldeonGate');assert(p.story.journal.windhaven.gatePermit);
  pins(1670,212);p.x=212;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,1510);reload();at('caldeonCity');
- p.x=1670;assert(c.travelPortal());at('caldeonGate');assert.equal(p.x,322);
+ p.x=1720;assert(c.travelPortal());at('caldeonGate');assert.equal(p.x,322);
  p.x=1670;assert(c.travelPortal());at('landing_warrior');assert.equal(p.x,278);
 });
 
@@ -1462,4 +1462,35 @@ test('Windhaven arrival while loading restores Leon after nearest scroll, includ
   p.x=s.marker();s.talk();finish();
   assert.equal(L.current().id,c.LeafWindhaven.smithId);
  }
+});
+
+test('Caldeon residents have separate dialogue faces, interaction spots and minimap pins',engine,()=>{
+ const {s,c}=world(),p=c.p;
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/harbor.js','utf8')+';LeafHarbor.install(MAPS,Story.ids)',c);
+ const src=installTravel(c);
+ Object.assign(c,{platforms:[],StoryActors:{minimapEntries:()=>[]},LeafMinimap:{render:d=>c.mini=d},$:()=>null,druidGardenRank:()=>0});
+ vm.runInContext(src.match(/function drawLocalMap\(\)\{[^]*?\n\}/)[0],c);
+ const {node,key,box}=dialogue(c),seen=new Set();
+ s.restore();p.story.journal.windhaven.gatePermit=true;
+ for(const [id,count] of [['landing_warrior',2],['caldeonGate',4],['caldeonCity',8]]){
+  c.loadMap(s.ids[id]);
+  const map=c.MAPS[p.map];
+  c.drawLocalMap();assert.equal(c.mini.npcs.length,count);
+  for(const n of map.npcs){
+   assert(c.mini.npcs.some(v=>v.x===n.x&&v.name.startsWith(n.npcName)));
+   assert(!map.fieldLinks.some(e=>Math.abs(e.x-n.x)<100));
+   assert(!map.npcs.some(b=>b!==n&&Math.abs(b.x-n.x)<160));
+   if(map.harborFloor)assert.equal(map.harborFloor(n.x,1),n.y);
+   p.x=n.x;p.y=n.y;assert(s.talk(),n.npcName);
+   assert.equal(node('#ld-name').textContent,n.npcName);
+   const face=node('.ld-portrait');
+   assert.equal(face.dataset.face,'caldeon-'+n.frame);
+   assert.match(face.style.backgroundImage,/caldeon\/portraits/);
+   seen.add(face.style.backgroundPosition);
+   for(let i=0;i<6&&box.active();i++)key();
+   assert(!box.active());
+  }
+ }
+ assert.equal(seen.size,14);
+ for(const job of ['mage','fighter','archer'])assert.equal(c.MAPS[s.ids['landing_'+job]].npcs.length,0);
 });

@@ -335,12 +335,14 @@ const LeafHarbor=(()=>{
  }
  function installDock(maps,ids,job){
   const [name,color]=docks[job],storyId='landing_'+job;
+  const npcs=residents.filter(n=>n.map===storyId);
   let art;
   function assets(){
    if(!art){
     const [,ship,pier]=images();
     const local=suffix=>{const i=new Image();i.src='assets/story/landings/'+job+suffix+'.webp';return i};
     art=[local(''),ship,pier,local('-shore')];
+    if(npcs.length)art.push(actors());
    }
    return art;
   }
@@ -372,16 +374,92 @@ const LeafHarbor=(()=>{
     g.globalAlpha=.52+.37*Math.sin(t*2+i);
     g.fillRect(x,(y+550)%550,i%3+2,3);
    }
+   g.globalAlpha=1;
+   if(npcs.length)drawResidents(g,npcs,view,span,time);
    g.restore();return true;
   }
   const leafField={images:assets,draw:render,enter:assets,shadow(g,a){WindForest.shadow(g,a,floor(a.x,performance.now()*.001),[])},
    slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
   ids[storyId]=maps.push({storyId,name,landingJob:job,music:'windhaven',width,height:720,groundY:574,
-   harborWalk:step,harborFloor:floor,platforms:[],leafField,npcs:[],fieldLinks:Windhaven.linksFrom(storyId),
+   harborWalk:step,harborFloor:floor,platforms:[],leafField,npcs,fieldLinks:Windhaven.linksFrom(storyId),
    min:10,range:'항구',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
  }
  const gate='caldeonGate',city='caldeonCity',dock='landing_warrior';
- const guard={npcName:'수호병',npcId:'caldeonGuard',x:438,y:574};
+ // Atlas indices are stable across the field, dialogue and minimap.
+ const belts=[78,62,68,60,68,63,63,59,62,65,75,63,65,64];
+ const residents=[
+  [gate,438,'caldeonGuard','수호병','', '', 54,26,68,15],
+  [city,801,'bran','브란','전사 교관','검을 쥔 손에 힘이 잔뜩 들어갔구나. 어깨부터 편하게 내려 봐. 그래야 상대의 움직임이 보인다.',57,18,54,38],
+  [gate,1090,'lia','리아','정찰병','다리 아래 물살이 어제보다 빨라졌어. 상류를 한 번 더 살펴봐야겠어.',59,23,69,43],
+  [gate,716,'hagen','하겐','경비대장','성문을 지키는 일은 사람을 살피는 데서 시작하지. 오늘은 항구에서 올라오는 이들이 많군.',55,17,70,76],
+  [city,1248,'nora','노라','의무관','손바닥 좀 보여 주실래요? 물집이 잡히기 전에 검 손잡이에 천을 감아 두면 좋아요.',53,21,53,41],
+  [dock,575,'otto','오토','기관사','배가 닿을 때마다 부두의 짐을 실어 나르느라 바퀴가 쉴 틈이 없다니까!',47,20,66,31],
+  [city,74,'finn','핀','광부','이 파란 결정 말이야? 갱도 안에서 등불을 끄면 별처럼 반짝여. 처음 봤을 땐 나도 한참을 바라봤지.',58,21,62,11],
+  [city,1060,'maren','마렌','기록관','지금 이 거리에도 한때는 성벽이 있었답니다. 오래된 지도에만 그 흔적이 남아 있지요.',55,22,56,24],
+  [gate,1350,'tomas','토마스','전령','왕성에서 항구까지 편지를 나르고 있어요. 아, 이번 배는 아직 안 떠났죠?',58,20,59,39],
+  [city,407,'weaponMerchant','무기 상인','','검을 고를 때는 손잡이도 살펴보세요. 손에 꼭 맞아야 오래 휘둘러도 편하거든요.',55,22,70,30],
+  [city,579,'armorMerchant','방어구 상인','','갑옷을 입고 팔을 한번 들어 보세요. 어깨를 편하게 돌릴 수 있어야 좋은 갑옷이지요.',45,16,65,44],
+  [city,238,'blacksmith','대장장이','','쇠가 달아오르면 빛깔이 시시각각 달라지지. 저 주홍빛이 보이나? 바로 지금 망치를 내리치는 거야.',47,16,71,28],
+  [city,1420,'gatherer','로제','채집가','장터에 오니 바구니 속 별꽃이 활짝 피었네요. 향이 궁금하면 살짝 맡아 보세요.',63,20,32,33],
+  [dock,342,'explorer','에릭','탐험가','칼데온에 처음 왔나? 저쪽 돌다리를 건너면 동문이야. 난 다음 배를 기다리는 중이지.',54,22,71,39]
+ ].map(([map,x,npcId,npcName,role,line,eyeX,eyeY,shineX,shineY],frame)=>
+  ({map,x,y:574,npcId,npcName,role,line,frame,eyeX,eyeY,shineX,shineY}));
+ const guard=residents[0];
+ let atlas;
+ function actors(){
+  if(!atlas){atlas=new Image();atlas.src='assets/story/caldeon/actors.webp'}
+  return atlas;
+ }
+ function drawResidents(g,list,view,span,time){
+  if(!atlas?.naturalWidth)return;
+  for(const n of list){
+   if(n.x<view-100||n.x>view+span+100)continue;
+   const i=n.frame,sx=i%7*96,sy=Math.floor(i/7)*128;
+   const clock=quiet?0:(time||0)+i*1.73;
+   const pulse=Math.sin(clock*(1.68+i%5*.13));
+   const rise=quiet?0:pulse>.75?2:pulse>-.24?1:0;
+   const turn=quiet?0:Math.sin(clock*1.19)>.64?1:0;
+   g.save();g.translate(n.x,n.y);
+   if(p.x<n.x)g.scale(-1,1);
+   if(g.beginPath){
+    g.beginPath();g.ellipse(0,-1,22,4,0,0,Math.PI*2);g.fillStyle='#24152460';g.fill();
+   }
+   // Keep soles and legs planted. Move the upper sprite in whole pixels at the belt.
+   const belt=belts[i];
+   g.drawImage(atlas,sx,sy+belt,96,128-belt,-48,belt-128,96,128-belt);
+   g.drawImage(atlas,sx,sy,96,belt+rise,-48+turn,-128-rise,96,belt+rise);
+   if(!quiet&&g.fillRect){
+    const t=clock%(3.5+i%4*.39);
+    if(t<.13){
+     g.fillStyle=i===11?'#a86645':'#edb47f';g.fillRect(n.eyeX-50+turn,n.eyeY-130-rise,4,4);
+     g.fillStyle='#48281f';g.fillRect(n.eyeX-50+turn,n.eyeY-128-rise,4,1);
+    }
+    // A glint on each character's own tool, pin or visor.
+    const glint=(clock+1.4)%(4.7+i%5*.31);
+    if(glint<.46){
+     const r=Math.round(Math.sin(glint*Math.PI/.46)*3);
+     const x=n.shineX-48+turn,y=n.shineY-128-rise;
+     g.fillStyle=i===6?'#aafaff':'#fff4ad';g.fillRect(x-r,y,2*r+1,1);g.fillRect(x,y-r,1,2*r+1);
+    }
+   }
+   g.restore();
+   if(!StoryDialogue.active())Story.npcName(g,n.npcName+(n.role?' · '+n.role:''),n.x,430,undefined,n===guard&&!approved()?'offer':null);
+  }
+ }
+ function residentTalk(){
+  if(!started||menuOpen||Story.paused||window.leafLoading||StoryDialogue.active()||p.hp<=0)return false;
+  const map=MAPS[p.map];
+  let person,range=Infinity;
+  for(const n of map.npcs||[]){
+   const dx=Math.abs(n.x-p.x);
+   if(n.map===map.storyId&&dx<range&&dx<=(n===guard?132:83)&&Math.abs(n.y-p.y)<=20){person=n;range=dx}
+  }
+  if(!person)return false;
+  if(person===guard)return guardTalk();
+  const {npcId,npcName,frame,line}=person;
+  StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[line],alwaysShow:true},'field',()=>{});
+  return true;
+ }
  const approved=()=>!!journal()?.gatePermit;
  function guardTalk(){
   const hero=p,slot=activeCharacterSlot,record=journal();
@@ -398,7 +476,7 @@ const LeafHarbor=(()=>{
    '통과해도 좋다. 왼쪽 성문으로 들어가면 시가지가 나올 거야.',
    '그리고 이건 선배로서 하는 말이네. 그날 살아 돌아온 걸 부끄러워하지 말게. 그래야 오늘처럼 다시 검을 들 수도 있지.',
    '@……네. 감사합니다.'];
-  StoryDialogue.open({id:'caldeon-entry',npc:guard.npcName,npcId:guard.npcId,fieldLines,alwaysShow:true},'field',()=>{
+  StoryDialogue.open({id:'caldeon-entry',npc:guard.npcName,npcId:guard.npcId,caldeonFace:guard.frame,fieldLines,alwaysShow:true},'field',()=>{
    if(!near()||approved())return;
    record.gatePermit=true;save();hud();
   });
@@ -435,34 +513,27 @@ const LeafHarbor=(()=>{
   return a;
  }
  function installCapital(maps,ids){
-  let people,grille;
+  let grille;
   function texture(name){const i=new Image();i.src='assets/story/roads30/'+name+'.webp';return i}
   for(const [storyId,name] of [[gate,'칼데온 성벽 입구'],[city,'칼데온 시가지']]){
-   const outside=storyId===gate;
+   const outside=storyId===gate,npcs=residents.filter(n=>n.map===storyId);
    let vista;
    function images(){
     vista??=texture(outside?'caldeon-gate':'caldeon-city');
-    return outside?[vista,people??=texture('people-0')]:[vista];
+    return [vista,actors()];
    }
    function draw(g,view,span,time){
     if(!vista?.naturalWidth)return false;
     g.save();g.translate(-view,0);g.imageSmoothingEnabled=false;
     g.drawImage(vista,0,0);
-    if(outside){
-     if(!approved())g.drawImage(grille??=portcullis(),124,289);
-     if(people?.naturalWidth){
-      const h=120+(quiet?0:Math.round(1.5*Math.sin(time*3)));
-      g.save();g.translate(guard.x,574);if(p.x>guard.x)g.scale(-1,1);
-      g.drawImage(people,136,0,136,160,-51,-h,102,h);g.restore();
-     }
-     if(!StoryDialogue.active())Story.npcName(g,guard.npcName,guard.x,425,undefined,approved()?null:'offer');
-    }
+    if(outside&&!approved())g.drawImage(grille??=portcullis(),124,289);
+    drawResidents(g,npcs,view,span,time);
     g.restore();return true;
    }
    const leafField={images,draw,enter:images,shadow(g,a){WindForest.shadow(g,a,574,[])},
     slime:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
    ids[storyId]=maps.push({storyId,name,caldeon:true,leafField,width:1800,height:720,groundY:574,
-    npcs:outside?[guard]:[],music:'windhaven',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
+    npcs,music:'windhaven',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
   }
   for(const [from,to,x,arrival,dir] of [[dock,gate,126,1510,-1],[gate,dock,1670,278,1],
     [gate,city,212,1510,-1],[city,gate,1720,322,1]]){
@@ -488,5 +559,5 @@ const LeafHarbor=(()=>{
   for(const job of Object.keys(docks))installDock(maps,ids,job);
   installCapital(maps,ids);
  }
- return Object.freeze({install,guardTalk,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
+ return Object.freeze({install,guardTalk,residentTalk,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
 })();

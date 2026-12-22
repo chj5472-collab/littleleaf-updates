@@ -284,13 +284,13 @@ const StoryDialogue=(()=>{
   // Elina checks on the dreamer before smiling again as she offers bread.
   const care=sheet==='elina'&&((job.q.id==='dream'&&index<job.lines.length-1)||(job.q.id==='heal'&&(job.mode==='offer'||index<4)));
   const mira=job.q.npcId==='miraHarbor'&&!hero;
-  const guard=job.q.npcId==='caldeonGuard'&&!hero;
-  const key=guard?'caldeonGuard':mira?'miraHarbor':care?'elina-care':sheet+slot;
+  const face=job.q.caldeonFace,capital=!hero&&Number.isInteger(face)&&face>=0&&face<14;
+  const key=capital?'caldeon-'+face:mira?'miraHarbor':care?'elina-care':sheet+slot;
   if(portrait.dataset.face!==key){
    portrait.dataset.face=key;
-   portrait.style.backgroundImage=guard?'url("assets/story/roads30/people-0.webp")':mira?'url("assets/story/harbor/mira.webp")':'url("dialogue/'+(care?'elina-care':sheet)+'.webp")';
-   portrait.style.backgroundSize=guard?'500% 600%':mira?'82% auto':care?'100% 100%':columns*100+'% '+(columns===3?200:100)+'%';
-   portrait.style.backgroundPosition=guard?'25% 0%':mira?'center top':(slot%columns)*100/(columns-1)+'% '+(slot>=columns?100:0)+'%';
+   portrait.style.backgroundImage=capital?'url("assets/story/caldeon/portraits.webp")':mira?'url("assets/story/harbor/mira.webp")':'url("dialogue/'+(care?'elina-care':sheet)+'.webp")';
+   portrait.style.backgroundSize=capital?'400% 400%':mira?'82% auto':care?'100% 100%':columns*100+'% '+(columns===3?200:100)+'%';
+   portrait.style.backgroundPosition=capital?(face%4)*100/3+'% '+Math.floor(face/4)*100/3+'%':mira?'center top':(slot%columns)*100/(columns-1)+'% '+(slot>=columns?100:0)+'%';
    portrait.style.transform=hero||mira?'scaleX(-1)':'none';
    portrait.animate([{opacity:0,translate:hero?'9% 0':'-9% 0'},{opacity:1,translate:'0 0'}],{duration:220,easing:'ease-out'});
   }
