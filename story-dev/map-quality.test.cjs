@@ -46,3 +46,28 @@ test('칼데온 입구 배경과 수호병, 보행선, 양쪽 출입구',()=>{
   assert.deepEqual([npc.tx,npc.ty+npc.args.at(-3)+npc.args.at(-1)],[guard.x-view,map.groundY]);
  }
 });
+
+test('칼데온 시가지 원본 배율, 카메라 전 구간과 동문 왕복 위치',()=>{
+ const dist=path.join(__dirname,'dist'),maps=[{portals:[]}],ids={windhaven:0},links=[];
+ const harbor=vm.runInNewContext(fs.readFileSync(path.join(dist,'maps/harbor.js'),'utf8')+'\nLeafHarbor',
+  {Image:class{},Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}});
+ harbor.install(maps,ids);
+ const city=maps[ids.caldeonCity],gate=maps[ids.caldeonGate],f=city.leafField;
+ const [art]=f.images();
+ assert.equal(art.src,'assets/story/roads30/caldeon-city.webp');
+ assert.equal(f.enter()[0],art);
+ const size=dimensions(path.join(dist,art.src));
+ [art.naturalWidth,art.naturalHeight]=size;
+ assert.deepEqual(size,[city.width,city.height]);
+ assert.deepEqual(size,[1800,720]);
+ assert.equal(city.groundY,574);
+ for(let view=0;view<=city.width-1280;view++){
+  const calls=[];
+  assert(f.draw({save(){},restore(){},translate(x,y){calls.push([x,y])},drawImage(...args){calls.push(args)}},view,1280,0));
+  assert.deepEqual(calls,[[-view,0],[art,0,0]]);
+ }
+ const entry=gate.fieldLinks.find(l=>l.to===city.storyId),exit=city.fieldLinks.find(l=>l.to===gate.storyId);
+ assert.deepEqual([entry.arrival.x,entry.arrival.y,exit.x,exit.y],[1510,574,1720,574]);
+ assert.deepEqual([exit.arrival.x,exit.arrival.y],[322,574]);
+ for(const [a,b] of [[entry,exit],[exit,entry]])assert(Math.abs(a.arrival.x-b.x)>b.rangeX);
+});

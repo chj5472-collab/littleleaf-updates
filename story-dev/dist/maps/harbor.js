@@ -441,14 +441,14 @@ const LeafHarbor=(()=>{
    const outside=storyId===gate;
    let vista;
    function images(){
-    vista??=texture(outside?'caldeon-gate':'0');
+    vista??=texture(outside?'caldeon-gate':'caldeon-city');
     return outside?[vista,people??=texture('people-0')]:[vista];
    }
    function draw(g,view,span,time){
     if(!vista?.naturalWidth)return false;
     g.save();g.translate(-view,0);g.imageSmoothingEnabled=false;
+    g.drawImage(vista,0,0);
     if(outside){
-     g.drawImage(vista,0,0);
      if(!approved())g.drawImage(grille??=portcullis(),124,289);
      if(people?.naturalWidth){
       const h=120+(quiet?0:Math.round(1.5*Math.sin(time*3)));
@@ -456,9 +456,6 @@ const LeafHarbor=(()=>{
       g.drawImage(people,136,0,136,160,-51,-h,102,h);g.restore();
      }
      if(!StoryDialogue.active())Story.npcName(g,guard.npcName,guard.x,425,undefined,approved()?null:'offer');
-    }else{
-     g.drawImage(vista,0,0,724,267,0,0,1800,622);
-     for(let y=622;y<720;y+=48)g.drawImage(vista,0,247,724,20,0,y,1800,48);
     }
     g.restore();return true;
    }
@@ -468,7 +465,7 @@ const LeafHarbor=(()=>{
     npcs:outside?[guard]:[],music:'windhaven',platforms:[],min:10,range:'수도 칼데온',skin:0,hp:1,xp:0,touch:0,goal:0})-1;
   }
   for(const [from,to,x,arrival,dir] of [[dock,gate,126,1510,-1],[gate,dock,1670,278,1],
-    [gate,city,212,1510,-1],[city,gate,1670,322,1]]){
+    [gate,city,212,1510,-1],[city,gate,1720,322,1]]){
    Windhaven.data.links.push({id:from+'_to_'+to,from,to,x,y:574,rangeX:62,rangeY:20,arrival:{x:arrival,y:574,dir},
     kind:to===city?'cityGate':'caldeon',ascent:true,label:maps[ids[to]].name});
   }
