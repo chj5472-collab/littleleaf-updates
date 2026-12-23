@@ -28,7 +28,7 @@ test('칼데온 무기·방어구 거래와 기존 기록 복원',()=>{
  const old=m.receive('shared_plume');assert(old);
  for(const it of F.stock){
   const {buy,sell,shop}=F.offer(it.id);
-  assert(buy>=1000&&buy<2000);assert.equal(sell,Math.round(buy*.15));
+  assert(buy>=1000&&buy<=3100);assert.equal(sell,Math.round(buy*.15));
   assert.equal(shop,it.kit?'windhaven_weapon':'windhaven_armor');
   assert(!E.stockedBy(shop,it.id,'windhaven'));
   assert(m.openShop({shop,scene:'caldeonCity'}));
@@ -40,9 +40,9 @@ test('칼데온 무기·방어구 거래와 기존 기록 복원',()=>{
  assert(restored.sell(old.uid,F.offer(old.itemId).sell));
  assert(restored.p.gear.collection.includes(old.itemId));
 });
-test('칼데온 전사 장비는 10레벨 가격에서 5레벨마다 120코인씩 오른다',()=>{
+test('칼데온 전사 장비는 10레벨 가격에서 5레벨마다 400코인씩 오른다',()=>{
  const base={weapon:1500,hat:1050,shirt:1200,pants:1100,gloves:1000,boots:1000,cape:1100};
- const extra=new Map([[10,0],[15,120],[20,240],[25,360],[30,480]]);
+ const extra=new Map([[10,0],[15,400],[20,800],[25,1200],[30,1600]]);
  for(const it of F.stock){
   assert.equal(F.offer(it.id).buy,base[it.slot]+extra.get(F.plan(it).level),it.name);
  }

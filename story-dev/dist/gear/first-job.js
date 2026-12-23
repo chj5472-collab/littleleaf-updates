@@ -58,7 +58,7 @@ window.LeafFirstJob=(()=>{
  const tradeStock=Object.freeze([...stock,...legacy]);
  const offers=new Map(tradeStock.map(item=>{
   if(item.warriorBasic){
-   const buy=(item.kit?1500:{hat:1050,shirt:1200,pants:1100,gloves:1000,boots:1000,cape:1100}[item.slot])+120*item.tier;
+   const buy=(item.kit?1500:{hat:1050,shirt:1200,pants:1100,gloves:1000,boots:1000,cape:1100}[item.slot])+400*item.tier;
    return [item.id,Object.freeze({item,buy,sell:Math.round(buy*.15),shop:item.kit?'windhaven_weapon':'windhaven_armor'})];
   }
   const level=plans.get(item).level;
