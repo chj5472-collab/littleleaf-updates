@@ -46,11 +46,12 @@ test('legacy links, NPCs, ledges and world camera across story maps',()=>{
  }
 });
 test('16 hidden routes, per-character discovery, rare drops, return portals and cache reuse',()=>{
- const c=world(),{p,MAPS,LeafRoads:f}=c;
+ const c=world();c.Date={now:()=>100000};const {p,MAPS,LeafRoads:f}=c;
  Object.assign(c,{bindings:{},keyName:()=>'',characterCreated:true,StoryTrial:{active:()=>false},secondJobTestVisit:false,JOB_GATE:0});
  c.story.current=()=>null;
- let loot=0;
- c.story.scatter=(m,d)=>{if(m.rare){assert.equal(d.coins,5);loot++}};
+ let loot=0,ordinary=0,xp=0;
+ c.gainXP=value=>{assert(value>0);xp+=value};
+ c.story.scatter=(m,d)=>{if(m.rare){assert.equal(d.coins,5);loot++}else{assert.equal(d.coins,1);ordinary++}};
  const rares=new Set();
  for(const [i,m] of MAPS.entries()){
   const j=m.journey;if(!j?.secret)continue;
@@ -70,16 +71,23 @@ test('16 hidden routes, per-character discovery, rare drops, return portals and 
   assert.equal(c.mobs.length,7);
   const rare=c.mobs.find(v=>v.rare);assert(rare&&rare.species>=0&&rare.species<6);
   rares.add(rare.monsterId);assert(f.info(m).monster.includes(rare.name));
-  rare.alive=false;rare.death=0;f.killed(rare);f.killed(rare);
-  assert.equal(p.story[j.key].count,0);
+  const kills=p.kills||0,before=xp,normalMob=c.mobs.find(v=>!v.rare);
+  normalMob.alive=false;normalMob.death=0;rare.alive=false;rare.death=0;
+  c.activeCharacterSlot=1;f.killed(rare);c.activeCharacterSlot=0;
+  assert(!rare.paid);assert.equal(xp,before);
+  for(const mob of [normalMob,rare]){f.killed(mob);f.killed(mob)}
+  assert.equal(xp,before+normalMob.xp+rare.xp);
+  assert.equal(p.kills,kills+2);assert.equal(p.story[j.key].count,0);
   p.x=126;assert(f.portal());assert.equal(p.map,parent);
+  p.story=JSON.parse(JSON.stringify(p.story));
   p.x=entry;assert(f.portal());for(let k=0;k<10;k++)f.tick(.15);
   assert(!c.mobs.some(v=>v.rare));
-  const deadline=p.story.roadRespawns[m.storyId];assert(deadline>c.Date.now());
+  const deadline=p.story.roadRespawns[m.storyId];assert.equal(deadline,c.Date.now()+80000);
+  c.Date={now:()=>deadline-1};f.tick(81);assert(!c.mobs.some(v=>v.rare));
   c.Date={now:()=>deadline+1};f.tick(41);assert(c.mobs.some(v=>v.rare));
   p.x=m.width-154;assert(f.portal());assert.equal(MAPS[p.map].storyId,j.key);
  }
- assert.equal(rares.size,16);assert.equal(loot,16);
+ assert.equal(rares.size,16);assert.equal(loot,16);assert.equal(ordinary,16);
 });
 test('soundscape buffers are shared, old loops stop on transfer and mute',()=>{
  const c=world();let created=0,playing=0;
@@ -106,7 +114,7 @@ test('impact clocks, repeated hits, skill stun preservation and offscreen cullin
   f.react(m,-1,false,true);assert(m.knock<0);assert.equal(m.hitColor,'#ffbe4a');
   const old=draws;f.impact(g,m);assert(draws>old);
   m.hurt=.1;const now=draws;f.impact(g,m);assert.equal(draws,now);
-  m.alive=false;m.death=.15;f.impact(g,m);assert(draws>now);
+  m.alive=false;m.hurt=.32;m.death=.15;f.impact(g,m);assert.equal(draws,now);
   const after=draws;m.death=0;f.impact(g,m);m.death=.32;m.x=2500;f.impact(g,m);assert.equal(draws,after);
  }
  assert.equal(saves,0);

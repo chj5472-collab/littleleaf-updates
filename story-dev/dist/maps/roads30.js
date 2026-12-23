@@ -1298,6 +1298,10 @@ window.LeafRoads=(()=>{
    hud();
   }
  }
+ function eligibleHunter(book,map){
+  return book.job===p.job&&!p.secondJob&&p.level>=map.min&&
+   p.story?.[book.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
+ }
  function tick(dt){
   stepGather(dt);
   if(window.leafLoading||Story.paused||menuOpen||p.hp<=0)return;
@@ -1309,8 +1313,7 @@ window.LeafRoads=(()=>{
   const repeat=j.i===6&&rematch(book);
   const boss=j.i===6&&(combat&&q.total===1||repeat);
   // Quiet ground while a conversation, search or report is pending.
-  const eligible=book.job===p.job&&!p.secondJob&&p.level>=map.min&&
-   p.story?.[book.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
+  const eligible=eligibleHunter(book,map);
   const active=eligible&&(boss||j.hunt&&(!local||combat));
   for(let i=mobs.length-1;i>=0;i--){
    const m=mobs[i];
@@ -1342,7 +1345,8 @@ window.LeafRoads=(()=>{
  }
  function killed(m){
   const api=LeafJobChapters.active(),q=objective(),j=current().journey;
-  if(!j||j.job!==p.job||p.secondJob||p.hp<=0||!m.road||m.paid||m.alive!==false||!mobs.includes(m)||m.source!==j.key||m.roadMap!==current().storyId||m.roadSlot!==activeCharacterSlot||!api||menuOpen||Story.paused||window.leafLoading)return;
+  if(!j||!eligibleHunter(books.get(j.key),current())||p.hp<=0||!m.road||m.paid||m.alive!==false||!mobs.includes(m)||m.source!==j.key||m.roadMap!==current().storyId||m.roadSlot!==activeCharacterSlot||menuOpen||Story.paused||window.leafLoading)return;
+  // Free hunting still pays when there is no active chapter to record a quest kill.
   // A mixed pack can outlive its objective. Extra kills in the same hit still
   // earn ordinary drops without advancing or paying the completed objective twice.
   const target=q?.map===current().storyId&&q.kind==='kill'&&q.target===m.monsterId&&count()<q.total;
@@ -1350,7 +1354,7 @@ window.LeafRoads=(()=>{
    const book=books.get(j.key);
    if(j.i!==6||!m.roadBoss||!rematch(book)||m.monsterId!==Object.keys(book.plan.enemies).at(-1))return;
   }else if(target){
-   if(!api.record(activeCharacterSlot,q.id,{kind:'kill',mob:m}))return;
+   if(!api?.record(activeCharacterSlot,q.id,{kind:'kill',mob:m}))return;
   }else if(!j.hunt||j.hunt.slots[m.lane]?.monsterId!==m.monsterId)return;
   if(m.roadBoss)victory={perfect:window.LeafPerfect?.finish(m),owner:p,map:current(),roster:mobs,x:m.x,y:m.y,name:m.name,age:0};
   m.paid=true;cooldown[m.lane]=respawnDelay(m,j,target);

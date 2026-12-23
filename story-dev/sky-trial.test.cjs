@@ -5,7 +5,7 @@ const path=require('node:path');
 const root=__dirname;
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 function setup(extra={}){
- const p={map:0,x:285,y:574,dir:1,vy:0,vx:0,coins:100,skills:{rock:1},level:8,story:{id:'try',place:'trial',status:'ready',items:[],count:0,history:{}}};
+ const p={map:0,x:285,y:574,dir:1,vy:0,vx:0,coins:100,skills:{rock:1},level:10,story:{id:'patrol',place:'hall',status:'ready',items:[],count:0,history:{}}};
  const listeners={},noop=()=>{},urls=[],shown=[],draws=[],grad=()=>({addColorStop:noop});
  const output={};let dialog;
  function node(tag){
@@ -33,36 +33,36 @@ function setup(extra={}){
  run(read('story.js'),'story.js');
  run(read("../overlay/dist/jobs-data.js"),"jobs-data");run(read("../overlay/dist/jobs.js"),"jobs");
  w.maxHP=()=>800;w.maxMP=()=>120;
- const s=run('Story');s.register(w.MAPS);p.map=s.ids.trial;s.arrive();
+ const s=run('Story');s.register(w.MAPS);w.MAPS[w.JOB_GATE]={};s.installPaths(w.MAPS);p.map=w.JOB_GATE;
+ const records=[];
+ w.LeafWindhaven={trialId:'practice'};
+ w.LeafChapter={current:()=>({id:'practice',objectives:[]}),record(kind,job){
+  assert.equal(w.p,p);assert.equal(w.activeCharacterSlot,0);assert.equal(kind,'trial');records.push(job);
+ }};
  const map=w.MAPS[p.map],field=map.leafField;
  function key(code){listeners.keydown({code,type:'keydown',preventDefault:noop,stopImmediatePropagation:noop})}
- function ready(){field.images().forEach((a,i)=>{a.naturalWidth=i?1200:1650})}
+ function ready(){field.images().forEach((a,i)=>{a.naturalWidth=i?1200:1510})}
  function render(t=0,view=0){
   shown.length=draws.length=0;w.time=t;w.cam=view;
-  assert.equal(field.draw(ctx,view,1280,t),true);s.scenery();return draws.slice();
+  assert.equal(field.draw(ctx,view,1280,t),true);return draws.slice();
  }
  run(read('dist/events/trial.js'),'events/trial');
- function open(){p.x=400;s.talk();return run('StoryTrial')}
- return {w,p,s,field,map,open,key,urls,shown,draws,ready,render,output,dialog};
+ function open(){p.x=run('SkyTrial.hallStones[0]');const trial=run('StoryTrial');trial.open();return trial}
+ return {records,w,p,s,field,map,open,key,urls,shown,draws,ready,render,output,dialog};
 }
-test('sky terrace uses two local textures, preserves the walkable surface and draws Leon once',()=>{
- const {map,field,w,urls,ready,render,shown}=setup();
- assert.equal(map.music,'skyTrial');assert.equal(map.width,1650);assert.equal(map.platforms.length,0);
- assert.equal(urls.length,0);assert.equal(field.draw(w.ctx,0,1280,0),false);
- ready();assert.equal(field.images(),field.images());
- assert.deepEqual(urls,['terrace','spirits'].map(id=>'assets/story/sky-trial/'+id+'.webp'));
- const [bg,atlas]=urls.map(f=>fs.readFileSync(path.join(root,'dist',f)));
- assert.deepEqual([bg.readUInt16LE(26),bg.readUInt16LE(28)],[1650,720]);
- const size=atlas.readUInt32LE(21);assert.equal(atlas.toString('ascii',12,16),'VP8L');
+test('sanctuary rejects underlevel or distant players and loads only the hall textures',()=>{
+ const {map,p,w,urls,ready,render,open}=setup();
+ assert(map.pathHall);assert.equal(map.width,1510);assert.equal(urls.length,0);
+ p.level=9;const trial=open();assert(!trial.active());
+ p.level=10;p.x=40;trial.open();assert(!trial.active());
+ ready();assert.equal(render().filter(r=>r[3]===192).length,4);
+ assert.deepEqual(urls,['hall','spirits'].map(id=>'assets/story/sky-trial/'+id+'.webp'));
+ const atlas=fs.readFileSync(path.join(root,'dist',urls[1])),size=atlas.readUInt32LE(21);
  assert.deepEqual([(size&16383)+1,((size>>>14)&16383)+1],[1200,496]);
- const start=render();
- assert.deepEqual(shown,[['레온',480]]);
- assert.deepEqual(start.filter(r=>r[3]===192).map(r=>r[1]),[0,192,384,576]);
- assert.deepEqual(render(0,370).slice(0,2).map(r=>r.slice(1,5)),[[283,0,1280,484],[370,484,1280,236]]);
  assert.equal(w.mobs.length,0);
 });
 test('the actual four trial choices light only their own guardian and floor seal',()=>{
- const {p,w,s,open,key,ready,render,shown,output,dialog}=setup();ready();render();
+ const {records,p,w,s,open,key,ready,render,shown,output,dialog}=setup();ready();render();
  const trial=open();assert.ok(trial.active());
  const original=structuredClone(p);
  let count=0;
@@ -75,7 +75,7 @@ test('the actual four trial choices light only their own guardian and floor seal
   const pose=render(i*3);
   const seals=pose.filter(r=>r[2]===256);
   assert.equal(seals.length,4);assert.ok(seals.every(r=>r[1]===240*i));
-  assert.deepEqual(shown,[]);assert.equal(s.exit(),undefined);
+  assert.deepEqual(shown,[]);assert.deepEqual(records,[]);
   trial.contact();count++;assert.ok(output.textContent.endsWith(count+"/4"));
   w.p.x=638;key('KeyR');assert.equal(w.p.x,510);assert.equal(w.p.job,job);
   assert.deepEqual(p,original);
@@ -83,16 +83,10 @@ test('the actual four trial choices light only their own guardian and floor seal
  assert.equal(count,4);
  key('Escape');assert.equal(w.p,p);assert.deepEqual(p,original);
  assert.equal(w.activeCharacterSlot,0);assert.equal(w.mobs.length,0);
- assert.ok(render(17).filter(r=>r[2]===256).every(r=>r[1]===960));
- assert.deepEqual(shown,[['레온',480]]);
- s.talk();assert.ok(trial.active());key('Enter');
- assert.ok(dialog.open&&trial.active());assert.notEqual(w.p,p);
- const finish=dialog.children.at(-1).children.at(-1);
- assert.match(finish.textContent,/수련 마치기/);finish.onclick();
- assert.ok(!dialog.open&&!trial.active());
- assert.equal(w.p,p);assert.equal(p.story.id,'watch');assert.equal(w.mobs.length,0);
- assert.equal(s.exit(),s.ids.mushroom);assert.equal(s.portalX(),1500);
- render(18,370);assert.deepEqual(shown,[['햇살 버섯숲',1500]]);
+ assert.deepEqual(records,['warrior','mage','archer','fighter']);
+ assert.deepEqual(render(17).filter(r=>r[2]===256).map(r=>r[1]),[0,0]); // first statue under the restored hero
+ p.x=40;assert.equal(render(18).filter(r=>r[2]===256).length,0);
+ open();key('Escape');assert.equal(records.length,4);assert.equal(w.p,p);
 });
 test('wisp art is isolated to training targets and never changes hit or reward state',()=>{
  const {w,open,field,ready,draws}=setup();ready();open();

@@ -53,7 +53,7 @@ test('칼데온 입구 배경과 수호병, 보행선, 양쪽 출입구',()=>{
 test('칼데온 시가지 원본 배율, 카메라 전 구간과 동문 왕복 위치',()=>{
  const dist=path.join(__dirname,'dist'),maps=[{portals:[]}],ids={windhaven:0},links=[];
  const harbor=vm.runInNewContext(fs.readFileSync(path.join(dist,'maps/harbor.js'),'utf8')+'\nLeafHarbor',
-  {Image:class{},p:{x:5400},StoryDialogue:{active:()=>true},Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}});
+  {window:{},Image:class{},p:{x:5400},StoryDialogue:{active:()=>true},Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}});
  harbor.install(maps,ids);
  const city=maps[ids.caldeonCity],gate=maps[ids.caldeonGate],f=city.leafField;
  const required=f.images(),art=f.enter();
@@ -66,9 +66,13 @@ test('칼데온 시가지 원본 배율, 카메라 전 구간과 동문 왕복 �
  assert.equal(new Set(cottages.map(b=>b.kind)).size,4);
  for(const b of cottages){
   assert(city.fieldLinks.every(l=>Math.abs(l.x-b.x)>200));
-  assert(city.npcs.every(n=>Math.abs(n.x-b.x)>160));
+  // Houses are scenery. Keep counters clear and check the smaller child sprite separately.
+  assert(city.shops.every(n=>Math.abs(n.x-b.x)>160));
+  assert(city.npcs.every(n=>Math.abs(n.x-b.x)>(n.npcId==='caldeonMilly'?83:160)));
   assert(Math.abs(city.spring.x-b.x)>310);
  }
+ const milly=city.npcs.find(n=>n.npcId==='caldeonMilly');
+ assert(city.shops.every(n=>Math.abs(n.x-milly.x)>n.rangeX+83));
  const [valley,road]=art;
  const neighbors=art.find(img=>img.src.endsWith('/avenue/neighbors.webp'));
  assert(neighbors);
@@ -82,9 +86,10 @@ test('칼데온 시가지 원본 배율, 카메라 전 구간과 동문 왕복 �
  for(let view=0;view<=width-1280;view++){
   let x=0,y=0,scale=1,covered=0,sky=false;
   const stack=[];
-  assert(f.draw({save(){stack.push([x,y,scale])},restore(){[x,y,scale]=stack.pop()},
-   translate(a,b){x+=scale*a;y+=b},scale(a,b){assert.equal(Math.abs(a),1);assert.equal(b,1);scale*=a},
+  assert(f.draw({save(){stack.push([x,y,scale])},restore(){[x,y,scale]=stack.pop()},beginPath(){},ellipse(){},fill(){},fillRect(){},
+   translate(a,b){x+=scale*a;y+=b},scale(a,b){assert.equal(Math.abs(a),b);scale*=a},
    drawImage(img,...args){
+    assert.equal(Math.abs(scale),1); // Vector details can scale, image pixels stay native.
     if(img===neighbors){
      const [sx,sy,w,h,dx,dy,dw,dh]=args;
      assert(sx>=0&&sy>=0&&sx+w<=img.naturalWidth&&sy+h<=img.naturalHeight);
@@ -92,7 +97,10 @@ test('칼데온 시가지 원본 배율, 카메라 전 구간과 동문 왕복 �
      assert(y>=538&&y<=564&&x>=-72&&x<=1352);
      return;
     }
-    if(img===art.at(-1)){assert.equal(args.length,8);return}
+    if(img.src.endsWith('/milly.webp')){
+     assert.equal(x+view,milly.x);assert.equal(y+args[1]+args[3],574);assert.equal(args[2],34);return;
+    }
+    if(img.src.endsWith('/actors.webp')){assert.equal(args.length,8);return}
     assert.equal(args.length,2);
     const left=x+scale*args[0]-(scale<0?img.naturalWidth:0),right=left+img.naturalWidth;
     if(img===valley){assert(left<=0&&right>=1280&&y===0);sky=true}
@@ -182,7 +190,7 @@ test('칼데온 생활 주민은 움직여도 상점, 샘, 포탈과 대화에 �
  for(const reduced of [false,true]){
   const maps=[{portals:[]}],ids={windhaven:0},links=[],p={x:0,y:574,hp:1};
   const world={Image:class{},p,MAPS:maps,started:true,menuOpen:false,matchMedia:()=>({matches:reduced}),
-   Story:{ids,npcName(){}},StoryDialogue:{active:()=>false},
+   StoryEvents:{active:()=>false},Story:{ids,npcName(){}},StoryDialogue:{active:()=>false},
    Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}};
   world.window=world;
   const harbor=vm.runInNewContext(source+'\nLeafHarbor',world);
@@ -209,7 +217,7 @@ test('칼데온 생활 주민은 움직여도 상점, 샘, 포탈과 대화에 �
    for(let view=0;view<city.width;view+=1280){
     const span=Math.min(1280,city.width-view),stack=[];
     let x=0,y=0;
-    const g={save(){stack.push([x,y])},restore(){[x,y]=stack.pop()},translate(a,b){x+=a;y+=b},scale(){},
+    const g={beginPath(){},ellipse(){},fill(){},fillRect(){},save(){stack.push([x,y])},restore(){[x,y]=stack.pop()},translate(a,b){x+=a;y+=b},scale(){},
      drawImage(img,sx,sy,w,h){
       if(img!==sheet||x<0||x>=span)return;
       assert(sx>=0&&sy>=0&&sx+w<=sheet.naturalWidth&&sy+h<=sheet.naturalHeight);
@@ -299,22 +307,25 @@ test('칼데온 시가지 주민 전원과 상점 주인은 동작 줄이기에�
  const src=fs.readFileSync(path.join(__dirname,'dist/maps/harbor.js'),'utf8');
  for(const reduced of [true,false]){
   const maps=[{portals:[]}],ids={windhaven:0},links=[];
-  const world={Image:class{},p:{x:5400},matchMedia:()=>({matches:reduced}),StoryDialogue:{active:()=>true},
+  const world={window:{},Image:class{},p:{x:5400},matchMedia:()=>({matches:reduced}),StoryDialogue:{active:()=>true},
    Windhaven:{data:{links,windhaven:maps[0]},linksFrom:id=>links.filter(l=>l.from===id)}};
   vm.runInNewContext(src+'\nLeafHarbor',world).install(maps,ids);
   const city=maps[ids.caldeonCity],f=city.leafField,images=f.enter();
   for(const image of images)image.naturalWidth=1;
   const street=images.find(i=>i.src.endsWith('/neighbors.webp')),actors=images.find(i=>i.src.endsWith('/actors.webp'));
-  const poses=Array.from({length:29+city.npcs.length},()=>new Set());
+  const child=images.find(i=>i.src.endsWith('/milly.webp')),heights=new Set();
+  const poses=Array.from({length:29+city.shops.length},()=>new Set());
   for(let tick=0;tick<=80;tick++){
    let resident=0,part=0;
-   const g={save(){},restore(){},translate(){},scale(){},drawImage(image,sx,sy,w,h,dx,dy){
+   const g={beginPath(){},ellipse(){},fill(){},fillRect(){},save(){},restore(){},translate(){},scale(){},drawImage(image,sx,sy,w,h,dx,dy){
+    if(image===child){assert.equal(sy+h,0);heights.add(h)}
     if(image===street)poses[resident++].add([sx,sy].join());
     if(image===actors&&part++%2===1)poses[28+part/2].add([dx,dy].join());
    }};
    assert(f.draw(g,0,city.width,tick/8));
    assert.equal(resident,29);assert.equal(part,8);
   }
+  assert.deepEqual([...heights].sort(),reduced?[82]:[82,83]);
   assert.deepEqual(poses.flatMap((frames,i)=>frames.size<2?[i]:[]),[], '정지한 NPC 번호 (동작 줄이기 '+reduced+')');
  }
 });

@@ -39,7 +39,7 @@ test('the drop sheet has a lossless alpha channel and 21 double-resolution cells
  assert.equal((bits>>>28)&1,1);
 });
 test('farm drop draws and credits its own sprite',()=>checkSprites({grass:0}));
-test('legacy hunting and Leon drop sprites',()=>checkSprites({rage:16,skill:18,hunt:19,test:20,boss:14,patrol:0,drill:4,watch:5}));
+test('Wind forest patrol uses the common equipment sheet',()=>checkSprites({patrol:0}));
 test('Robin drops guaranteed pants and random gear without coins',()=>{
  const {s,c,images,kill,draws,coins}=field();
  s.jump('stone');s.accept(true);c.p.skills.rock=1;images[0].naturalWidth=588;
@@ -78,7 +78,7 @@ function checkSprites(cases){
 }
 test('pending art, failed loads and offscreen sprites never paint a box or affect receipt',()=>{
  const {s,c,images,draws,kill,coins}=field();
- s.jump('hunt');s.accept();kill();s.drawField();
+ s.jump('grass');s.accept();kill();s.drawField();
  assert.equal(draws.length,0);assert.equal(coins.length,1);
  images[0].onerror();kill();assert.equal(images.length,2);images[1].naturalWidth=588;
  const save=JSON.stringify(c.p),camera=c.cam;
@@ -102,7 +102,8 @@ test('a full bag keeps the same cutout, notice and pending item without creditin
 });
 test('revisiting from camp uses the same outline and clears it on map change',()=>{
  const {s,c,images,draws,kill,coins}=field();
- s.jump('gate');s.accept();s.complete();
+ s.jump('patrol');c.p.story.history.hunt=true;
+ c.loadMap(s.ids.camp);
  const before=c.p.coins;
  s.revisit('redcap_boots');images[0].naturalWidth=588;const m=kill();s.drawField();
  assert.equal(coins.length,0);assert.equal(c.p.coins,before);assert.equal(draws.length,1);
@@ -165,10 +166,10 @@ test('first post-carrot drop points at the coin, follows rebinding and retires o
  const saved=JSON.parse(JSON.stringify(c.p));c.p=saved;
  s.jump('stone');assert.equal(c.p.story.materials.dew_jelly,1);assert(c.p.story.pickupTaught);
 });
-test('four monster materials have distinct stacks, no double pickup, independent quest items',()=>{
- for(const [id,material] of Object.entries({grass:'dew_jelly',hunt:'spotted_mushroom',test:'azure_cluster',boss:'dark_geode'})){
+test('early monster materials have distinct stacks, no double pickup, independent quest items',()=>{
+ for(const [monsterId,material] of Object.entries({grass_slime:'dew_jelly',mushroom_slime:'spotted_mushroom',crystal_slime:'azure_cluster',corrupted_crystal_slime:'dark_geode',dewOtter:'dew_fur',mapleFawn:'maple_antler',thornBoar:'vine_thorn',blightGuard:'blighted_stone'})){
   const {c,s,kill}=field();vm.runInContext(read('dist/gear/materials.js'),c);
-  s.jump(id);s.accept(true);const m=kill();c.p.x=m.x;c.p.y=m.base;
+  s.jump('grass');s.accept(true);s.scatter({monsterId,x:c.p.x,y:c.p.y},{});
   assert.equal(c.p.story.materials,undefined);
   s.pickup();s.collectField(.7);s.pickup();s.collectField(.26);
   assert.equal(c.p.story.materials[material],1);
