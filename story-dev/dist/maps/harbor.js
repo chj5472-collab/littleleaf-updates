@@ -478,7 +478,7 @@ const LeafHarbor=(()=>{
    if(n.npcId==='kyle'){
     g.fillStyle='#24152460';g.beginPath();g.ellipse(x,y-1,22,4,0,0,Math.PI*2);g.fill();
     drawKyle(g,kyleSheet,0,x,y,p.x<x);
-    if(!StoryDialogue.active()&&!StoryEvents.active())Story.npcName(g,n.npcName,x,430);
+    if(!StoryDialogue.active()&&!StoryEvents.active())Story.npcName(g,n.npcName,x,430,undefined,residentBadge(n));
     continue;
    }
    const i=n.frame,sx=i%7*96,sy=Math.floor(i/7)*144;
@@ -514,7 +514,7 @@ const LeafHarbor=(()=>{
     }
    }
    g.restore();
-   if(!pose&&!StoryDialogue.active()&&!(typeof StoryEvents!=='undefined'&&StoryEvents.active()))Story.npcName(g,residentLabel(n),n.x,430);
+   if(!pose&&!StoryDialogue.active()&&!(typeof StoryEvents!=='undefined'&&StoryEvents.active()))Story.npcName(g,residentLabel(n),n.x,430,undefined,residentBadge(n));
   }
  }
  // Only completed conversations persist. Poses belong to the current cutscene.
@@ -783,7 +783,7 @@ const LeafHarbor=(()=>{
    thought('……네. 다녀오겠습니다.'),
    thought('(검 잡는 법보다 빗자루 잡는 법을 먼저 익히겠네. 그래도 어제보단 빨리 끝낼 수 있겠지.)')
   )],7);
-  if(LeafChapter.dustTotal()!==10)return false;
+  if(!roomClean())return false;
   return runMeeting([exchange(
    thought('생활관 청소 끝났습니다! 이번엔 침대 밑에 낀 흙까지 다 긁어냈습니다.'),
    command('잘했다. 그럼 빗자루는 그대로 들고 있거라.'),
@@ -957,6 +957,17 @@ const LeafHarbor=(()=>{
   line:'보리여울로 보낼 짐이 아직도 이렇게 쌓여 있네요.'};
  const theo={...driver,x:1370,npcId:'caravanTheo',npcName:'테오',art:'theo',role:'상인',line:'다리가 이래서야… 마차에 짐 하나 못 싣겠네.'};
  const escort={...rival,map:caravan,x:1210,line:'테오는 내가 볼게. 넌 길을 부탁해.'};
+ // The two barracks reports use different saved masks. Use the same count as
+ // the conversation and route hint. The outdoor drill advances on its own.
+ const roomClean=()=>LeafChapter.dustTotal()===10;
+ function residentBadge(n){
+  const step=palaceStep();
+  if(n===knight&&(step===4||step===7))return roomClean()?'report':'active';
+  if((step===1&&n.npcId==='armorMerchant')||(step===2&&n.npcId==='royalCommander'))return 'offer';
+  if((step===3||step===6)&&n===knight)return 'offer';
+  if((step===9&&n===waiting)||(step===10&&(n===driver||n===trader)))return 'offer';
+  return null;
+ }
  function eastCast(map){
   const step=palaceStep(),list=map.npcs;
   list.length=0;
@@ -983,7 +994,7 @@ const LeafHarbor=(()=>{
   }else if(map.storyId===caravan){
    for(const n of map.npcs)if(n.art){
     RabbitStory.person(g,n.art,n.x);
-    if(!StoryDialogue.active()&&!StoryEvents.active())Story.npcName(g,n.npcName,n.x,430);
+    if(!StoryDialogue.active()&&!StoryEvents.active())Story.npcName(g,n.npcName,n.x,430,undefined,residentBadge(n));
    }
    drawResidents(g,map.npcs.filter(n=>!n.art),view,span,time,sheet);
   }else drawResidents(g,map.npcs,view,span,time,sheet);
@@ -1111,8 +1122,8 @@ const LeafHarbor=(()=>{
    if(p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action)return false;
    return interview();
   }
-  if(person===knight&&(palaceStep()===6||palaceStep()===7&&LeafChapter.dustTotal()===10))return morningOrders(palaceStep());
-  if(person===knight&&palaceStep()===4&&LeafChapter.dustTotal()===10)return reportCleaning();
+  if(person===knight&&(palaceStep()===6||palaceStep()===7&&roomClean()))return morningOrders(palaceStep());
+  if(person===knight&&palaceStep()===4&&roomClean())return reportCleaning();
   const {npcId,npcName,frame}=person;
   const line=person===knight&&palaceStep()===7?'생활관부터 쓸고 오너라. 흙이 마르기 전에.':
    person===knight&&palaceStep()===5?'가서 푹 쉬어라. 생활관 문에서 가장 가까운 침대다.':
@@ -1163,7 +1174,7 @@ const LeafHarbor=(()=>{
   if(step>=9&&Story.ids.caldeonEastGate!=null)return eastFocus(place,step,map);
   if(step===8&&place===academy)return [];
   if(step>=6&&step<=8){
-   const room=step===7&&LeafChapter.dustTotal()<10;
+   const room=step===7&&!roomClean();
    if(place===academy&&step!==8&&!room)return [knight.x,knight.y,'talk','기사단장과 대화'];
    if(place===barracks&&room)return [];
    const to=place===palace?city:place===academy?barracks:academy;
@@ -1171,7 +1182,7 @@ const LeafHarbor=(()=>{
    if(link)return [link.x,link.y,'dropThrough',link.label+' 이동',true];
   }
   if(step>=3&&step<=5){
-   const report=step===4&&LeafChapter.dustTotal()===10;
+   const report=step===4&&roomClean();
    if(place===academy&&(step===3||report))return [knight.x,knight.y,'talk',report?'기사단장에게 보고하기':'기사단장과 대화'];
    if(place===barracks&&step===5)return [bedX,574,'talk','침대에서 잠들기'];
    if(place===barracks&&step===4&&!report)return [];
@@ -1269,7 +1280,7 @@ const LeafHarbor=(()=>{
   [15,1920,544,-1,1.75,.6], [13,2160,546,1,3,.2],
   [4,2310,554,1,6.8,5.9,2690,1.5,48], [5,2885,541,-1,2.05,2.2],
   [9,3020,557,1,3,1.1,3180,1.3,45],
-  [14,3620,541,-1,4.7,3], [15,4110,543,1,1.6,.2],
+  [14,3770,541,-1,4.7,3], [15,4110,543,1,1.6,.2],
   // Three chase routes. Each partner has a different stride and a short head start.
   [2,225,547,1,18.8,5.5,3045,.62,75], [3,225,563,1,18.8,6.24,3045,.62,73],
   [0,3510,547,1,16.8,9.05,5940,.55,72], [3,3510,563,1,16.8,9.83,5940,.55,73],

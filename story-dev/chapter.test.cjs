@@ -2154,3 +2154,60 @@ test('east road sound banks play separate attack, hurt and death slots without u
  }
  assert.equal(events.length,6);
 });
+test('Caldeon badges follow the current NPC and both cleaning reports across reloads',()=>{
+ const {s,c,p,L}=harborLab();
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+';EastRoad.install(MAPS,Story.ids)',c);
+ const marks=[],noop=()=>{};
+ const ctx=new Proxy({},{get:()=>noop});
+ s.npcName=(g,name,x,y,color,badge)=>{if(badge)marks.push([name.split(' · ')[0],badge])};
+ function visit(id){
+  const route=L.debugRoutes().find(q=>q.id==='caldeon:'+id);
+  assert(route&&L.debugRouteStart(route),id);
+  c.loadMap(route.map);
+ }
+ function draw(map){
+  const field=c.MAPS[p.map=s.ids[map]].leafField;
+  for(const img of field.enter())img.naturalWidth=2000;
+  marks.length=0;
+  assert(field.draw(ctx,0,c.MAPS[p.map].width,1));
+  return marks.slice();
+ }
+ for(const [id,field] of [['cleanReport','dustCleared'],['morningReport','roomDust']]){
+  visit(id);
+  const report=()=>draw('caldeonAcademy');
+  const book=p.story.journal.windhaven;
+  assert.deepEqual(report(),[['기사단장','report']]);
+  book[field]=1023^(1<<5);
+  assert.equal(L.dustTotal(),9);
+  assert.deepEqual(report(),[['기사단장','active']]);
+  assert.deepEqual(draw('caldeonPalace'),[]);
+  book[field]|=1<<5;
+  assert.equal(L.capitalTask().id,'caldeon:'+id);
+  assert.deepEqual(report(),[['기사단장','report']]);
+  p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(s.ids.caldeonAcademy);
+  assert.deepEqual(report(),[['기사단장','report']]);
+  c.StoryDialogue.active=()=>true;
+  assert.deepEqual(report(),[]);
+  c.StoryDialogue.active=()=>false;c.StoryEvents.active=()=>true;
+  assert.deepEqual(report(),[]);
+  c.StoryEvents.active=()=>false;
+  p.story.journal.windhaven.palaceStep++;
+  assert.deepEqual(report(),[]);
+ }
+ visit('armorMerchant');
+ assert.deepEqual(draw('caldeonCity'),[['루벤','offer']]);
+ visit('royalCommander');
+ assert.deepEqual(draw('caldeonPalace'),[['수호단장','offer']]);
+ for(const id of ['knightCommander','morning']){
+  visit(id);
+  assert.deepEqual(draw('caldeonAcademy'),[['기사단장','offer']]);
+ }
+ visit('meetKyle');
+ assert.deepEqual(draw('caldeonAcademy'),[]);
+ assert.deepEqual(draw('caldeonEastGate'),[['카일','offer']]);
+ visit('caravan');
+ assert.deepEqual(draw('caldeonEastGate'),[]);
+ assert.deepEqual(draw('eastCaravan'),[['로웬','offer'],['마리엔','offer']]);
+ visit('rabbits');
+ assert.deepEqual(draw('eastCaravan'),[]);
+});
