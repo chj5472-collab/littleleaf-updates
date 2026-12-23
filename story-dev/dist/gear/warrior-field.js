@@ -191,7 +191,13 @@ window.LeafFieldOutfit=(()=>{
   const {hat,cape,shirt,pants,gloves,boots,weapon}=gear;
   const {l,t,W,H,mask}=cell;
   // Leave air outside the original cell for feathers, ears and cape hems.
-  const scale=Math.min(1,246/R),pad=Math.ceil(R*.36*scale);
+  const lifting=s.job==='warrior'&&s.kit==='greatsword'&&s.sex==='female'&&s.move==='down'&&k===2&&!r.guard;
+  const stowed=s.job==='warrior'&&['swordShield','dualBlades'].includes(s.kit)&&
+   (s.move==='punch'||s.move==='rock');
+  const overlap=s.job==='warrior'&&s.kit==='dualBlades'&&s.move==='twinMoon'&&k===0&&!r.offhand?.guard;
+  const extra=stowed||cape||hat?.set==='rabbit'||hat?.set==='fairy';
+  const margin=lifting ? .78 : extra ? .49 : .36;
+  const scale=Math.min(1,246/R),pad=Math.ceil(R*margin*scale);
   const w=Math.ceil(W*scale),h=Math.ceil(H*scale),out=surface(w+2*pad,h+2*pad);
   const g=out.getContext('2d',{willReadFrequently:true}),sx=w/W,sy=h/H;
   g.drawImage(image,f.sx+l,f.sy+t,W,H,pad,pad,w,h);
@@ -239,6 +245,7 @@ window.LeafFieldOutfit=(()=>{
   const texture=g.getImageData(pad,pad,w,h).data;
   g.clearRect(0,0,out.width,out.height);
   const front=hat?g.createImageData(w,h):null;
+  const paired=overlap?g.createImageData(w,h):null;
   const off=r.offhand,steel=weapon?.tier;
   const axis=a=>a?.guard&&a.bladeLength>0?{guard:a.guard,co:Math.cos(a.bladeRad)/a.bladeLength,si:Math.sin(a.bladeRad)/a.bladeLength}:null;
   const main=axis(r),other=axis(off)??main;
@@ -275,6 +282,7 @@ window.LeafFieldOutfit=(()=>{
       }
      }
     }
+    if(paired&&id===6)for(let n=0;n<4;n++)paired.data[i+n]=d[i+n];
     if(front&&(id===6||id===7&&s.job==='warrior'||id>=10||id===8)){
      for(let n=0;n<4;n++)front.data[i+n]=d[i+n];
     }
@@ -282,11 +290,41 @@ window.LeafFieldOutfit=(()=>{
   }
   g.putImageData(px,pad,pad);
   g.save();g.translate(pad-l*sx,pad-t*sy);g.scale(sx,sy);
+  // The short-weapon throw/punch sheets leave a hand empty. Keep the
+  // other blade behind the belt and in front of the trailing cape.
+  if(stowed||overlap){
+   g.save();g.globalCompositeOperation='destination-over';
+   const tier=weapon?.warriorBasic?weapon.tier:0;
+   const [x,y]=overlap?r.guard:r.hip;
+   g.translate(x-R*(overlap ? .012 : .105),y-R*(overlap ? .012 : .015));
+   if(overlap){
+    // Both hands overlap as the spin starts. Separate the far blade just
+    // enough to keep the two tips readable at field scale.
+    const blade=surface(w,h);
+    blade.getContext('2d').putImageData(paired,0,0);
+    g.rotate(.36);
+    g.drawImage(blade,l-x,t-y,W,H);blade.width=0;
+   }else{
+    const trim=['#b8a7a2','#f0bf69','#9fccff','#94bda3','#d6d8ef'][tier];
+    const scabbard=['#654335','#7a3430','#344c76','#344536','#6e283c'][tier];
+    const length=s.kit==='swordShield'?42:33;
+    g.rotate(-.4);g.scale(R/100,R/100);
+    const bar=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+    // destination-over paints highlights first, then the backing.
+    bar(-length+1,-2,3,4,trim);bar(-length+3,-2,length-6,1,trim);
+    bar(-7,-2,2,4,trim);bar(1,-6,1,12,trim);bar(10,-2,2,4,trim);
+    bar(-length+1,-2,length-1,4,scabbard);bar(3,-1,7,2,scabbard);
+    bar(0,-7,3,14,'#2b1e22');bar(-length,-3,length+12,6,'#2b1e22');
+   }
+   g.restore();
+  }
   if(cape){
    g.save();g.globalCompositeOperation='destination-over';
    g.translate(...r.cape);
    const tilt=Math.atan2(r.cape[0]-r.hip[0],r.hip[1]-r.cape[1]);
-   g.rotate(Math.max(-.65,Math.min(.65,tilt))+(s.move.includes('walk')?.32:s.move.includes('jump')?.48:.13));
+   const drift=s.move.includes('walk') ? .32 : s.move.includes('jump') ? .48 : .13;
+   // A forward lean should trail the cape behind the shoulder, not tuck it into the torso.
+   g.rotate(s.job==='warrior'?Math.max(.13,Math.min(1.04,drift+.05+tilt*.54)):Math.max(-.65,Math.min(.65,tilt))+drift);
    stamp(cape,-R*.27,-R*.04,R*.39,R*.48);g.restore();
   }
   if(head){
@@ -297,6 +335,17 @@ window.LeafFieldOutfit=(()=>{
    g.save();g.translate(head.x,head.y);g.rotate(head.angle);
    if(tier===4||tier===1)g.scale(-1,1);
    stamp(hat,-width*.5,-height-width*(tier===4?.065:.045),width,height,cut);g.restore();
+  }
+  // The female overhead wind-up sheet contains only the hilt. The
+  // knuckles define the grip; leave the original fingers in front.
+  if(lifting){
+   const tier=weapon?.warriorBasic?weapon.tier:0;
+   const [x,y]=r.freeHandZone;
+   g.save();g.translate(x-12,y-23);g.rotate(1.92);
+   g.scale(R*.00625,R*.00625);
+   g.beginPath();g.rect(-78,-8,94,87);g.clip();
+   g.drawImage(atlas,0,tier*96,96,96,-70,-24,96,96);
+   g.restore();
   }
   g.restore();
   if(front){

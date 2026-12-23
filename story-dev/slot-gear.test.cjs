@@ -192,3 +192,47 @@ test('rear rope frames follow equipment, sex, and the eight climbing phases',()=
  assert.notEqual(last,paint({...kit,sex:'male',items:{}}));
  t.detach();assert.equal(t.climber(g,map,p,kit),false);
 });
+
+test('warrior wind-up, spinning pair and empty-hand skills retain their weapons',async()=>{
+ const {api,c}=profession(),calls=[];
+ let sheet,k,image,atlas;
+ const rec=name=>(...args)=>calls.push([name,...args]);
+ const g=new Proxy({drawImage:rec('image'),fillRect:rec('bar'),
+  createImageData:()=>({data:[]}),getImageData:()=>({data:[]})},{get:(o,name)=>o[name]??(()=>{})});
+ c.document={createElement:()=>({getContext:()=>g})};
+ c.AbortController=AbortController;c.portraitLayer=()=>image;
+ c.LeafJobLayers=require('./dist/gear/job-layers.js');
+ const parts=require('./dist/gear/warrior.js');
+ c.LeafWarriorParts={load:async(sex,kit)=>{
+  const id=sex+'-'+kit;
+  return parts.unpack(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/dist/gear/warrior/'+id+'.bin')),id);
+ }};
+ c.hero=context=>{
+  const f=c.LeafJobLayers.frame(sheet,k);
+  context.drawImage(image,f.sx,f.sy,f.w,f.h,0,0,f.w,f.h);
+ };
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/warrior-field.js','utf8'),c);
+ atlas=await api.basicIcons();
+ for(const gender of ['female','male'])for(const kit of ['greatsword','dualBlades','swordShield']){
+  c.custom={gender};c.p.equipment={weapon:kit};
+  const item=api.stock.find(it=>it.kit===kit&&it.tier===4);
+  c.p.gear={version:1,inventory:[{uid:'weapon',itemId:item.id}],firstEquipped:{weapon:'weapon'}};
+  await c.LeafFieldOutfit.prepare(c.p,gender,api.load(c.p).items);
+  for(sheet of (await c.LeafWarriorParts.load(gender,kit)).values()){
+   if(!['down','punch','rock','twinMoon'].includes(sheet.move))continue;
+   image={src:sheet.path,naturalWidth:sheet.width,naturalHeight:sheet.height};
+   for(k=0;k<sheet.count;k++){
+    calls.length=0;
+    c.hero(g,0,0,1);
+    const msg=[gender,kit,sheet.move,k].join('/');
+    assert.notEqual(calls.at(-1)[1],image,msg);
+    if(kit==='greatsword'&&sheet.move==='down'&&gender==='female'&&k===2)
+     assert.ok(calls.some(a=>a[1]===atlas&&a[2]===0&&a[3]===384),msg);
+    if(kit!=='greatsword'&&['punch','rock'].includes(sheet.move))
+     assert.ok(calls.some(a=>a[0]==='bar'),msg);
+    if(kit==='dualBlades'&&sheet.move==='twinMoon'&&k===0)
+     assert.ok(calls.filter(a=>a[0]==='image').length>=3,msg);
+   }
+  }
+ }
+});

@@ -387,8 +387,10 @@ const TerrainTraversal=(()=>{
   ['805233','dfbf9b','8f7566','79625a','9b9cb2'],
   ['894727','c48438','6c789f','375644','b8b9ca']
  ].map(row=>row.map(h=>h.match(/../g).map(n=>parseInt(n,16))));
- let warriorArt,loading;
+ let warriorArt,loading,sharedReady=false,loadingShared;
  function warmWardrobe(){
+  if(!loadingShared&&window.LeafSharedArmor?.ready)
+   loadingShared=window.LeafSharedArmor.ready.then(()=>{sharedReady=true},()=>{loadingShared=null});
   if(!loading&&window.LeafFirstJob?.basicIcons)
    loading=window.LeafFirstJob.basicIcons().then(img=>{warriorArt=img},()=>{loading=null});
  }
@@ -527,9 +529,9 @@ const TerrainTraversal=(()=>{
  function climber(g,map,p,frame){
   if(climbing(map)?.type!=='rope'||!frame||!prepareRear()?.naturalWidth)return false;
   const mask=frame.mask||0,female=frame.sex==='female',items=frame.items||null,kit=frame.kit;
-  if(items&&!warriorArt)warmWardrobe();
-  if(active.look!==mask||active.female!==female||active.items!==items||active.kit!==kit||active.atlas!==warriorArt){
-   Object.assign(active,{look:mask,female,items,kit,atlas:warriorArt,cels:[]});
+  if(items&&(!warriorArt||!sharedReady))warmWardrobe();
+  if(active.look!==mask||active.female!==female||active.items!==items||active.kit!==kit||active.atlas!==warriorArt||active.sharedReady!==sharedReady){
+   Object.assign(active,{look:mask,female,items,kit,atlas:warriorArt,sharedReady,cels:[]});
   }
   const phase=Math.round((active.startY-p.y)/10)&7;
   const cel=active.cels[phase]??(active.cels[phase]=rearCel(mask,female,phase,items,kit));
