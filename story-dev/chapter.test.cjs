@@ -634,6 +634,8 @@ test('dialogue portraits switch between sheets and full images in both direction
   {speaker:'모험가',line:'저는…'},
   {speaker:'모험가',expression:'apologetic',line:'죄송해요.'},
   {speaker:'로웬',expression:'angry',line:'이보시오!'},
+  {speaker:'카일',npcId:'kyle',expression:'serious',line:'돌아가시죠.'},
+  {speaker:'카일',npcId:'kyle',line:'잘했어.'},
   {speaker:'테오',line:'여기요!'}
  ]},'field',()=>{});
  check('rowen','contain','center bottom');
@@ -642,7 +644,13 @@ test('dialogue portraits switch between sheets and full images in both direction
  key();key();check('adventurers-apologetic1','200% 100%','100% 0%');
  key();key();check('rowen-angry','contain','center bottom');
  assert.equal(face.style.transform,'none');
+ key();key();check('kyle-serious','contain','center bottom');
+ key();key();check('kyle','contain','center bottom');
+ assert.match(face.style.backgroundImage,/kyle-face[.]webp/);
  key();key();check('theo','contain','center bottom');
+ key('Backspace');check('kyle','contain','center bottom');
+ key('Backspace');check('kyle-serious','contain','center bottom');
+ assert.match(face.style.backgroundImage,/kyle-serious-face[.]webp/);
  key('Backspace');check('rowen-angry','contain','center bottom');
  key('Backspace');check('adventurers-apologetic1','200% 100%','100% 0%');
  key('Backspace');check('adventurers1','200% 100%','100% 0%');
@@ -1874,20 +1882,25 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    assert(room.isNight());p.x=790;assert(!s.talk());
    p.x=L.focus()[0];assert.equal(p.x,440);assert(s.talk());
    const transcript=[];
-   const read=(heroSheet='adventurers')=>{
+   const read=(heroSheet='adventurers',kyleFace='kyle')=>{
     assert(node('.ls-caption').hidden);
     if(!portraits.box.active())return;
     portraits.key();
     const who=portraits.node('#ld-name').textContent;
     assert.equal(portraits.node('.ld-portrait').dataset.face,
-     ({여행자:heroSheet+(skip?1:0),기사단장:'caldeon-3',카일:'kyle',로웬:'rowen-angry'})[who]);
+     ({여행자:heroSheet+(skip?1:0),기사단장:'caldeon-3',카일:kyleFace,로웬:'rowen-angry'})[who]);
     if(who==='여행자'){
      const style=portraits.node('.ld-portrait').style;
      assert.equal(style.backgroundImage,'url("dialogue/'+heroSheet+'.webp")');
      assert.equal(style.backgroundPosition,skip?'100% 0%':'0% 0%');
      assert.equal(style.transform,'scaleX(-1)');
     }
-    if(who==='카일')assert.match(portraits.node('.ld-portrait').style.backgroundImage,/kyle-face.webp/);
+    if(who==='카일'){
+     const style=portraits.node('.ld-portrait').style;
+     assert.equal(style.backgroundImage,'url("assets/story/caldeon/'+kyleFace+'-face.webp")');
+     assert.equal(style.backgroundSize,'contain');
+     assert.equal(style.transform,'none');
+    }
     transcript.push(portraits.node('#ld-line').textContent);portraits.key();
    };
    if(!skip){
@@ -2098,7 +2111,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
       assert.equal(face.style.backgroundSize,'contain');
       if(++heldFrames<65)return;
      }
-     speakers.push(speaker);read('adventurers-apologetic');
+     speakers.push(speaker);read('adventurers-apologetic','kyle-serious');
     }
     if(video.hidden)return;
     const prelude=clips.find(a=>a.src.endsWith('regret.ogg'));

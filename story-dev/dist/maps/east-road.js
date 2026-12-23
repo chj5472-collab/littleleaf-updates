@@ -303,6 +303,7 @@ const RabbitStory=(()=>{
    line('','…!',650),{type:'walk',x:end,ms:Math.max(160,(end-p.x)*2.2),follow:true},fade(1,360)];
  }
  function camp(){
+  const seriousKyle=line=>({...kyle(line),expression:'serious'});
   pose={map:'eastCaravan',x:1170,y:574,left:true,pace:(W/2/1.38+36)/7.95};
   const film=path+'LittleLeaf-Tears-'+(custom.gender==='female'?'Female':'Male')+'.mp4';
   let level=0;
@@ -323,13 +324,13 @@ const RabbitStory=(()=>{
    talk(
     {speaker:'로웬',npcId:'caravanDriver',expression:'angry',line:'도대체 어디 있다 지금 오는 거요!'},
     heroLine('저, 저는……','apologetic'),
-    kyle('무리에서 떨어져 나온 놈들이 야영지를 덮쳤어.'),
-    kyle('어떻게든 쫓아내긴 했는데… 마리엔 씨 상처가 깊어.'),
+    seriousKyle('무리에서 떨어져 나온 놈들이 야영지를 덮쳤어.'),
+    seriousKyle('어떻게든 쫓아내긴 했는데… 마리엔 씨 상처가 깊어.'),
     heroLine('카일, 너도 팔에 피가…','apologetic'),
-    kyle('난 살짝 긁혔을 뿐이야.'),
-    kyle('어르신, 이번 교역은 여기까지예요.'),
-    kyle('이 상태로는 반나절도 못 갈 거예요.'),
-    kyle('제가 부축할 테니 일단 칼데온으로 돌아가시죠.')
+    seriousKyle('난 살짝 긁혔을 뿐이야.'),
+    seriousKyle('어르신, 이번 교역은 여기까지예요.'),
+    seriousKyle('이 상태로는 반나절도 못 갈 거예요.'),
+    seriousKyle('제가 부축할 테니 일단 칼데온으로 돌아가시죠.')
    ),
    fade(1,460),actor(250,()=>{pose.exit=0}),fade(0,500),
    actor(7950,t=>{pose.exit=t*7.95}),

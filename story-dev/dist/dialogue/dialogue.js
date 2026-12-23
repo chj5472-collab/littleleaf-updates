@@ -307,13 +307,14 @@ const StoryDialogue=(()=>{
   const face=entry.caldeonFace??job.q.caldeonFace,capital=!hero&&Number.isInteger(face)&&face>=0&&face<15;
   const sentry=capital&&job.q.npcId==='caldeonGuard';
   const kyle=!hero&&(entry.npcId||job.q.npcId)==='kyle';
+  const kyleFace=kyle&&(entry.expression==='serious'?'kyle-serious':'kyle');
   const caravan=!hero&&({'로웬':'rowen','마리엔':'marien','테오':'theo'})[speaker];
   const angryRowen=caravan==='rowen'&&entry.expression==='angry';
-  const key=angryRowen?'rowen-angry':caravan|| (kyle?'kyle':sentry?'gate-guard':capital?'caldeon-'+face:mira?'miraHarbor':care?'elina-care':sheet+slot);
+  const key=angryRowen?'rowen-angry':caravan||kyleFace||(sentry?'gate-guard':capital?'caldeon-'+face:mira?'miraHarbor':care?'elina-care':sheet+slot);
   if(portrait.dataset.face!==key){
    portrait.dataset.face=key;
    if(caravan)setPortrait('assets/story/remorse/'+(caravan==='marien'?'marien-warm':key)+'-face.webp');
-   else if(kyle)setPortrait('assets/story/caldeon/kyle-face.webp');
+   else if(kyleFace)setPortrait('assets/story/caldeon/'+kyleFace+'-face.webp');
    else if(sentry)setPortrait('assets/story/caldeon/gate-guard.webp');
    else if(capital)setPortrait('assets/story/caldeon/portraits.webp',4,4,face);
    else if(mira)setPortrait('assets/story/harbor/mira.webp');
