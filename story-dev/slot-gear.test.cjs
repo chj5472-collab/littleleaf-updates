@@ -139,3 +139,45 @@ test('field uses the current frame, caches by outfit and never repaints effects 
  c.hero(g,0,0,1,0,null,true);assert.equal(draws[8],image);
  c.p.gear={version:1,inventory:[]};c.hero(g,0);assert.equal(draws[10],image);
 });
+
+test('field reaction keeps the equipped actor through impact and recovers once after falling',()=>{
+ const {c}=boot(),r=c.LeafFieldReaction;
+ const equipment={weapon:'greatsword'};
+ Object.assign(c,{p:{map:0,hp:-1,x:12,y:20,dir:1,job:'warrior',equipment},activeCharacterSlot:0,started:true,
+  action:{},clearHeldInputs(){},fieldArtScale:{player:.85},GROUND:22,adventurerLandingTime:0,playerHitFlashUntil:0,adventurerHitTime:0});
+ let count=0,angle=0,frames=0;
+ const g={save(){},restore(){},translate(){},rotate(a){angle=a},globalAlpha:1};
+ const body=()=>{assert.equal(c.p.equipment,equipment);frames++};
+ r.paint(g,1,.34,body);assert.ok(angle<0);
+ r.begin(()=>count++);r.begin(()=>assert.fail('duplicate'));
+ assert.equal(c.action,null);assert.equal(c.p.hp,0);
+ assert.equal(r.tick(.38),true);r.paint(g,1,0,body);
+ assert.ok(angle>1);assert.equal(frames,2);assert.equal(count,0);
+ assert.equal(r.tick(.38),false);r.finish();assert.equal(count,1);
+ r.begin(()=>assert.fail('switched character'));c.activeCharacterSlot=1;
+ assert.equal(r.tick(1),false);
+ c.p.secondJob='advanced';r.begin(()=>count++);assert.equal(count,2);
+});
+
+test('rear rope frames follow equipment, sex, and the eight climbing phases',()=>{
+ const {c}=boot();
+ let last;
+ const g=new Proxy({drawImage(img){last=img},getImageData(){return {data:[]}}},{get:(o,k)=>o[k]??(()=>{})});
+ c.document.createElement=()=>({getContext:()=>g});
+ c.Image=class{constructor(){this.naturalWidth=640}};
+ c.clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/terrain-traversal.js','utf8')+'\nthis.traversal=TerrainTraversal;',c);
+ const t=c.traversal,map={platforms:[]},p={x:0,y:150,vy:0};
+ t.install(map,{climbs:[{type:'rope',x:0,top:0,bottom:200}],movers:[]});
+ t.enter(map);assert.ok(t.attach(map,p,-1));
+ const paint=f=>{assert.ok(t.climber(g,map,p,f));return last};
+ const empty=paint({mask:0}),blade=paint({mask:1});
+ assert.notEqual(empty,blade);assert.equal(blade,paint({mask:1}));
+ assert.notEqual(blade,paint({mask:16385}));
+ const kit={kit:'dualBlades',items:{},sex:'female'};
+ const phases=Array.from({length:9},(_,i)=>{p.y=150-10*i;return paint(kit)});
+ assert.equal(new Set(phases).size,8);assert.equal(phases[0],phases[8]);
+ assert.notEqual(phases[0],paint({...kit,sex:'male'}));
+ assert.notEqual(last,paint({...kit,sex:'male',items:{}}));
+ t.detach();assert.equal(t.climber(g,map,p,kit),false);
+});

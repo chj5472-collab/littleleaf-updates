@@ -222,15 +222,17 @@ window.LeafFieldPreview=(()=>{
     }
     if(!attack&&typeof TerrainTraversal!=='undefined'&&TerrainTraversal.climbing(MAPS[p.map])?.type==='rope'){
       g.save();g.translate(x,y);g.scale(scale/.85,scale/.85);g.translate(-x,-y);
-      const drawn=TerrainTraversal.climber(g,MAPS[p.map],p,{mask:visible?.mask??real(),sex:custom.gender});
+      const drawn=TerrainTraversal.climber(g,MAPS[p.map],p,{mask:visible?.mask??real(),sex:custom.gender,kit:hoe()?"hoe":broom()?"broom":null});
       g.restore();if(drawn)return true;
     }
     if(!visible)return unarmed(g,x,y,scale,walk,attack);
     const airborne=p.y<(MAPS[p.map]?.harborFloor ? MAPS[p.map].harborFloor(p.x,performance.now()*.001)-1 : GROUND)-.01&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12);
-    const pose=scene??adventurerMotionFrame(walk,attack,p.vy,adventurerHitTime,time,airborne,
+    const reaction=window.LeafFieldReaction;
+    const pose=reaction?.active()?{state:'hit',index:Math.min(3,Math.floor(reaction.elapsed/.067))}:scene??adventurerMotionFrame(walk,attack,p.vy,adventurerHitTime,time,airborne,
       adventurerLandingTime>0,visible.sex==='female');
     const image=visible.clips[pose.state]?.[pose.index]??
-      (scene&&(visible.clips.idle?.[scene.index]??visible.portrait));
+      (scene&&(visible.clips.idle?.[scene.index]??visible.portrait))??
+      (pose.state==='hit'?visible.clips.idle?.[0]??visible.portrait:null);
     if(!image)return unarmed(g,x,y,scale,walk,attack);
     const unit=124*scale/.85/176;
     g.save();
@@ -378,4 +380,78 @@ window.LeafFieldPreview=(()=>{
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attach,{once:true});
   else attach();
   return Object.freeze({draw,paint,slotPortrait,hoe,bareHands,prologue,eligible,snapshot,preview,reset,sync,discard});
+})();
+
+// Preserve the same equipped body renderer for recoil and knockdown. The
+// original map-specific recovery runs exactly once, after the fall.
+window.LeafFieldReaction=(()=>{
+ let fall=null;
+ function active(){
+  if(fall&&(fall.actor!==p||fall.slot!==activeCharacterSlot||fall.map!==p.map||!started))fall=null;
+  return !!fall;
+ }
+ function begin(recover){
+  if(active())return;
+  if(p.secondJob){recover();return}
+  clearHeldInputs();
+  action=null;playerHitFlashUntil=0;adventurerLandingTime=0;
+  p.hp=0;p.vx=p.vy=0;
+  if(typeof TerrainTraversal!=='undefined')TerrainTraversal.detach();
+  const ground=typeof GROUND==='number'?GROUND:p.y;
+  let floor=Math.max(p.y,ground);
+  if(typeof platforms!=='undefined')for(const b of platforms){
+   if(b.y>=p.y&&p.x>b.x-12&&p.x<b.x+b.w+12)floor=Math.min(floor,b.y);
+  }
+  fall={actor:p,slot:activeCharacterSlot,map:p.map,elapsed:0,drop:floor-p.y,recover};
+ }
+ function finish(){
+  if(!active())return;
+  const done=fall.recover;fall=null;
+  adventurerHitTime=0;playerHitFlashUntil=0;clearHeldInputs();done();
+ }
+ function tick(dt){
+  if(!active())return false;
+  fall.elapsed+=dt;
+  if(fall.elapsed>=.76){finish();return false}
+  return true;
+ }
+ function paint(g,scale,flash,draw){
+  const down=active(),dir=p.dir===-1?-1:1;
+  const t=down?fall.elapsed:0,hit=Math.max(0,Math.min(1,(.48-flash)/.3));
+  const recoil=down?Math.sin(Math.PI*Math.min(1,t/.22)):flash>0?Math.sin(hit*Math.PI):0;
+  g.save();
+  try{
+   g.translate(p.x,p.y);
+   if(down){
+    const u=Math.max(0,Math.min(1,(t-.09)/.39)),angle=u*u*(3-2*u);
+    const lean=p.equipment?.weapon==='greatsword'?1:-1;
+    const lift=Math.sin(angle*Math.PI/2);
+    const bounce=Math.sin(Math.PI*Math.min(1,Math.max(0,(t-.48)/.12)));
+    g.translate(dir*(-recoil*9-lean*angle*25),fall.drop*Math.min(1,t*t/.22)/fieldArtScale.player-(lift*24+bounce*4)*scale);
+    g.rotate(dir*(lean*angle*1.49-recoil*.15));
+    g.globalAlpha*=1-Math.max(0,(t-.61)/.15);
+   }else if(recoil){
+    g.translate(-dir*recoil*6,-recoil*2);g.rotate(-dir*recoil*.105);
+   }
+   g.translate(-p.x,-p.y);
+   if(!down&&!action&&p.job&&!p.secondJob&&typeof TerrainTraversal!=='undefined'){
+    const map=MAPS[p.map];
+    if(TerrainTraversal.climbing(map)?.type==='rope'){
+     const items=window.LeafFirstJob.load(p).items;
+     g.save();g.translate(p.x,p.y);g.scale(scale,scale);g.translate(-p.x,-p.y);
+     const drawn=TerrainTraversal.climber(g,map,p,{sex:custom.gender,items,kit:p.equipment?.weapon});
+     g.restore();if(drawn)return;
+    }
+   }
+   draw();
+  }finally{g.restore()}
+ }
+ function block(e){
+  if(active()){
+   e.preventDefault();e.stopImmediatePropagation();
+  }
+ }
+ for(const type of ['keydown','pointerdown','click'])window.addEventListener(type,block,true);
+ window.addEventListener('pagehide',finish,true);
+ return Object.freeze({begin,active,finish,tick,paint,get elapsed(){return fall?.elapsed??0}});
 })();

@@ -27,7 +27,7 @@ const TerrainTraversal=(()=>{
   active=null;
   if(!map?.traversal)return map.platforms;
   const movers=map.traversal.movers.map(m=>({...m,movingTerrain:true,elapsed:0,prevX:m.x,prevY:m.y,startX:m.x,startY:m.y}));
-  if(map.traversal.climbs.some(c=>c.type==='rope'))prepareRear();
+  if(map.traversal.climbs.some(c=>c.type==='rope')){prepareRear();if(typeof window!=='undefined')warmWardrobe()}
   active={map,climbs:map.traversal.climbs,movers,climbing:null,ropeGrace:0};
   active.surfaces=[...map.platforms,...movers];
   return active.surfaces;
@@ -379,15 +379,94 @@ const TerrainTraversal=(()=>{
   }
   return rearArt;
  }
- function rearCel(mask,female,phase){
+ // The climb sheet has separate alpha masks for the four moving garments.
+ // Tint the original folds rather than painting over the hands or hair.
+ const colors=[
+  ['d1af82','613e58','534954','483934','a1a2b4'],
+  ['955730','62361e','a18c78','756960','afb2c5'],
+  ['805233','dfbf9b','8f7566','79625a','9b9cb2'],
+  ['894727','c48438','6c789f','375644','b8b9ca']
+ ].map(row=>row.map(h=>h.match(/../g).map(n=>parseInt(n,16))));
+ let warriorArt,loading;
+ function warmWardrobe(){
+  if(!loading&&window.LeafFirstJob?.basicIcons)
+   loading=window.LeafFirstJob.basicIcons().then(img=>{warriorArt=img},()=>{loading=null});
+ }
+ function garment(g,art,frame,i,item){
+  const cell=document.createElement('canvas');cell.width=80;cell.height=144;
+  const c=cell.getContext('2d');
+  c.drawImage(art,frame*80,(i*3+1)*144,80,144,0,0,80,144);
+  const px=c.getImageData(0,0,80,144),d=px.data,rgb=item.rgb||colors[i][item.tier];
+  for(let j=0;j<d.length;j+=4){
+   if(!d[j+3])continue;
+   const lum=(d[j]*3+d[j+1]*5+d[j+2]*2)/10;
+   const light=Math.min(1,lum/(i===3||i===2?185:114));
+   for(let n=0;n<3;n++)d[j+n]=rgb[n]*light+Math.max(0,lum-176)*.65;
+  }
+  c.putImageData(px,0,0);g.drawImage(cell,0,0);
+ }
+ function stamp(g,item,x,y,w,h,cut=96){
+  if(item.warriorBasic){
+   if(warriorArt)g.drawImage(warriorArt,item.rect[0],item.rect[1],96,cut,x,y,w,h);
+  }else window.LeafSharedArmor.stamp(g,item,x,y,w,h,cut);
+ }
+ function backWeapon(g,item,dagger,kit,x,y){
+  if(!item&&!dagger&&!kit)return;
+  g.save();g.translate(x,y);
+  if(item&&warriorArt){
+   const size=item.kit==='greatsword'?76:64;
+   stamp(g,item,-size/2,-size/2,size,size);
+  }else if(['hoe','broom','staff','distanceStaff'].includes(kit)){
+   g.rotate(.72);
+   rect(g,-3,-38,6,78,'#41221c');rect(g,-2,-37,3,76,'#c58c49');
+   if(kit==='hoe'){
+    rect(g,-10,-35,21,6,'#332934');rect(g,5,-34,7,15,'#bcbacc');
+   }else if(kit==='broom'){
+    for(let i=0;i<18;i++)rect(g,-5-i/3,22+i,10+2*i/3,1,i<4?'#84292a':i%4?'#de9c49':'#97552c');
+   }else{
+    rect(g,-8,-40,16,16,'#c18a47');rect(g,-6,-38,12,12,kit==='staff'?'#7062c4':'#459ec3');rect(g,-4,-36,5,4,'#dbfaff');
+   }
+  }else if(['shortbow','longbow','crossbow'].includes(kit)){
+   g.rotate(.76);
+   const h=kit==='longbow'?43:30;
+   g.beginPath();g.moveTo(12,-h);g.lineTo(12,h);g.strokeStyle='#f8ead0';g.lineWidth=1;g.stroke();
+   g.beginPath();g.moveTo(12,-h);g.quadraticCurveTo(-26,0,12,h);
+   g.strokeStyle='#36202b';g.lineWidth=7;g.stroke();g.strokeStyle='#c38540';g.lineWidth=4;g.stroke();
+   rect(g,-10,-8,6,16,'#743921');
+   if(kit==='crossbow'){rect(g,-20,-4,45,8,'#54291c');rect(g,-20,-3,42,3,'#bd946e')}
+  }else if(kit==='orb'||kit==='spellbook'){
+   if(kit==='orb'){g.beginPath();g.arc(0,0,12,0,Math.PI*2);g.fillStyle='#744bb4';g.fill();g.strokeStyle='#f7be55';g.lineWidth=3;g.stroke();rect(g,-6,-6,5,5,'#fff')}
+   else{g.rotate(.3);rect(g,-12,-15,24,30,'#512838');rect(g,-10,-13,20,26,'#993947');rect(g,-7,-10,2,20,'#f8c361');rect(g,-1,-3,6,6,'#ffda80')}
+  }else if(dagger||['greatsword','dualBlades','swordShield'].includes(kit)){
+   const edge=dagger===3?'#de9aff':'#eee7dc',metal=dagger===3?'#7921ab':'#978688';
+   function sword(){
+    g.save();g.rotate(.76);
+    const w=dagger?4:5,h=dagger?19:34;
+    rect(g,-3,-h-1,6,15,'#321a16');rect(g,-2,-h,4,12,dagger===3?'#5a135a':'#925339');
+    g.beginPath();g.moveTo(-w,10-h);g.lineTo(w,10-h);g.lineTo(w,h-4);g.lineTo(0,h+3);g.lineTo(-w,h-4);g.closePath();
+    g.fillStyle=metal;g.fill();g.lineWidth=2;g.strokeStyle='#30202b';g.stroke();
+    rect(g,0,11-h,w-1,2*h-15,edge);
+    rect(g,-10,8-h,20,6,'#422121');rect(g,-9,9-h,18,4,dagger===2?'#e9e5ef':'#d99232');rect(g,-8,9-h,16,1,'#ffeaa8');g.restore();
+   }
+   sword();
+   if(kit==='dualBlades'){g.scale(-1,1);sword()}
+   if(kit==='swordShield'){
+    g.beginPath();g.arc(5,1,16,0,Math.PI*2);g.fillStyle='#824732';g.fill();g.strokeStyle='#d3b772';g.lineWidth=3;g.stroke();
+   }
+  }
+  g.restore();
+ }
+ function rearCel(mask,female,phase,items,kit){
   const k=phase&3;
-  const canvas=document.createElement('canvas');canvas.width=80;canvas.height=144;
+  const canvas=document.createElement('canvas');canvas.width=112;canvas.height=168;
   const g=canvas.getContext('2d'),art=prepareRear();
   g.imageSmoothingEnabled=false;
+  g.translate(16,24);
   if(phase>=4){g.translate(80,0);g.scale(-1,1)}
   const tier=bit=>!(mask&bit)?0:mask&(bit<<14)?3:mask&(bit<<7)?2:1;
   const hat=tier(2),cape=tier(64),hand=tier(16);
   const frame=k+(female?4:0);
+  const gear=items||{},backX=[40,41,37,36][k],backY=[72,71,74,72][k];
   const layer=row=>g.drawImage(art,frame*80,row*144,80,144,0,0,80,144);
   const hx=(female?[40,41,33,34]:[40,39,34,35])[k],hy=[24,22,26,23][k];
   const accessory=(i,x,y,w,h,dw=w,dh=h)=>g.drawImage(art,i*80,2016,w,h,x,y,dw,dh);
@@ -400,6 +479,10 @@ const TerrainTraversal=(()=>{
     ['291825','552623','884129','b86a32','ffc263'],
     ['3c1b25','723524','b75524','ee9834','ffdd84']
    ][hand].map(c=>'#'+c);
+   if(gear.gloves){
+    const tone=gear.gloves.rgb||colors[2][gear.gloves.tier];
+    for(let i=1;i<=4;i++)grip[i]='rgb('+tone.map(n=>Math.min(255,Math.round(n*(i+1)*.32))).join(',')+')';
+   }
    const length=(k===2?40:34)-top-8;
    for(let j=0;j<length;j++){
     const cx=40+Math.round((k===2?10:12)*j/length);
@@ -412,14 +495,30 @@ const TerrainTraversal=(()=>{
   layer(0);
   for(const [i,bit] of [8,32,16,4].entries()){
    const style=tier(bit);
-   if(style)layer(i*3+style);
+   const item=gear[['pants','boots','gloves','shirt'][i]];
+   if(item)garment(g,art,frame,i,item);
+   else if(style)layer(i*3+style);
   }
-  if(cape){
+  if(gear.cape){
+   stamp(g,gear.cape,backX-26,backY-23,52,58);
+   if(female)layer(13);
+  }else if(cape){
    accessory(cape+2,[15,16,12,11][k],[53,53,55,53][k],50,47);
    if(female)layer(13);
   }
+  g.save();
+  if(phase>=4){g.translate(backX*2,0);g.scale(-1,1)}
+  backWeapon(g,gear.weapon,tier(1),kit,backX,backY+4);
+  g.restore();
   // Keep the feather on the same side when the leading arm changes.
   if(phase>=4){g.translate(hx*2,0);g.scale(-1,1)}
+  if(gear.hat){
+   const h=gear.hat,basic=h.warriorBasic;
+   const w=basic?[53,55,63,63,53][h.tier]:53;
+   const height=basic?[30,31,35,31,40][h.tier]:h.set==='rabbit'||h.set==='fairy'?47:32;
+   const cut=basic?[54,57,65,49,60][h.tier]:86;
+   stamp(g,h,hx-w/2,hy+20-height,w,height,cut);
+  }
   if(hat===1)accessory(0,hx-28,hy-4,65,30,57,28);
   if(hat===2)accessory(1,hx-29,hy-6,65,33,59,31);
   if(hat===3)accessory(2,hx-23,hy-15,51,41,47,38);
@@ -427,15 +526,16 @@ const TerrainTraversal=(()=>{
  }
  function climber(g,map,p,frame){
   if(climbing(map)?.type!=='rope'||!frame||!prepareRear()?.naturalWidth)return false;
-  const mask=(frame.mask||0)&~16513,female=frame.sex==='female';
-  if(active.look!==mask||active.female!==female){
-   active.look=mask;active.female=female;active.cels=[];
+  const mask=frame.mask||0,female=frame.sex==='female',items=frame.items||null,kit=frame.kit;
+  if(items&&!warriorArt)warmWardrobe();
+  if(active.look!==mask||active.female!==female||active.items!==items||active.kit!==kit||active.atlas!==warriorArt){
+   Object.assign(active,{look:mask,female,items,kit,atlas:warriorArt,cels:[]});
   }
   const phase=Math.round((active.startY-p.y)/10)&7;
-  const cel=active.cels[phase]??(active.cels[phase]=rearCel(mask,female,phase));
+  const cel=active.cels[phase]??(active.cels[phase]=rearCel(mask,female,phase,items,kit));
   g.save();g.imageSmoothingEnabled=false;
   g.translate(Math.round(p.x),Math.round(p.y));
-  g.drawImage(cel,-40,-138);
+  g.drawImage(cel,-56,-162);
   g.restore();return true;
  }
  function minimap(g,map,xPos,yPos){
