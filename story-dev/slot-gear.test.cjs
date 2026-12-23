@@ -73,13 +73,15 @@ function profession(){
  c.window=c;
  for(const file of ['model','weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','options'])
   vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/'+file+'.js','utf8'),c,{filename:file});
- const api=c.LeafFirstJob,shared=c.LeafSharedArmor.items.filter(it=>it.set),all=[...shared,...api.stock];
+ const api=c.LeafFirstJob,shared=c.LeafSharedArmor.items.filter(it=>['rabbit','vampire','rage'].includes(it.set));
+ const lion=[...c.LeafSharedArmor.exclusive,...c.LeafFirstWeapons.list()].filter(it=>it.set==='lion');
+ const all=[...shared,...lion,...api.stock];
  c.p={level:30,job:'warrior',hp:10,mp:20,equipment:{},gear:{version:1,collection:[],inventory:[]}};
  return {api,c,all,shared};
 }
 test('63 current first-job pieces equip, restore and unequip by UID',()=>{
  const {api,c,all,shared}=profession();
- assert.equal(shared.length,18);assert.equal(api.stock.length,45);
+ assert.equal(shared.length,9);assert.equal(api.stock.length,45);assert.equal(all.length,63);
  for(const item of all){
   const uid='own-'+item.id;
   const a=c.p;
@@ -102,7 +104,10 @@ test('shared sets work across jobs, legacy, pending and mismatched gear cannot b
   c.p.job=job;
   for(const item of shared)assert.ok(api.usable(c.p,item));
   for(const item of api.stock)assert.equal(api.usable(c.p,item),job==='warrior');
-  for(const item of [...api.legacy,...api.trophies,...c.LeafSharedArmor.exclusive,...c.LeafFirstWeapons.list()])assert.ok(!api.usable(c.p,item));
+  for(const item of [...api.legacy,...api.trophies,...c.LeafSharedArmor.exclusive,...c.LeafFirstWeapons.list()])
+   assert.equal(api.usable(c.p,item),job==='warrior'&&item.set==='lion');
+  for(const item of c.LeafSharedArmor.items.filter(it=>it.set&&!shared.includes(it)))
+   assert.equal(api.usable(c.p,item),false);
  }
  c.p.gear.inventory=[{uid:'pending',itemId:shared[0].id,pending:true}];
  assert.equal(api.equip(c.p,0,shared[0].slot,'pending'),false);

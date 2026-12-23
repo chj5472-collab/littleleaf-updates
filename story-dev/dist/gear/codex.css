@@ -80,6 +80,31 @@
 .ll-book-group:not(:first-child){margin-top:5px}
 .ll-book-group .ll-icon{height:21px;width:21px}
 .ll-book-group span{margin-left:auto;color:#2a4d31;font-weight:800}
+#inventoryDetails .lc-set-effects{
+ display:flex;flex-wrap:wrap;gap:3px 15px;flex:1 0 100%;min-width:0;
+ line-height:1.5;padding:2px 0 1px
+}
+#inventoryDetails .lc-set-effects .lc-effect{margin:0;white-space:normal;word-break:keep-all}
+#inventoryDetails .lc-adventurer-set .lc-worn{color:#604325}
+/* A set bonus is lit only while its equipment threshold is met. */
+.lc-codex .lc-effect[data-gear-tone=set-off],
+.ll-detail-facts .ll-detail-fact[data-gear-tone=set-off]{color:#111}
+.lc-codex .lc-effect[data-gear-tone=set-on],
+.ll-detail-facts .ll-detail-fact[data-gear-tone=set-on]{color:#096132}
+.ll-detail-facts .ll-detail-fact:is([data-gear-tone=set-off],[data-gear-tone=set-on]){
+ border:0;padding:0;grid-template-columns:auto minmax(0,1fr);align-items:baseline
+}
+.ll-detail-facts .ll-detail-fact:is([data-gear-tone=set-off],[data-gear-tone=set-on]) :is(.ll-fact-label,.ll-fact-value){
+ color:inherit;opacity:1;word-break:keep-all
+}
+.ll-gear-tip .ll-detail-fact:is([data-gear-tone=set-off],[data-gear-tone=set-on]){
+ background:#fff3cf;border-radius:4px;padding:2px 6px
+}
+.lc-effect[data-gear-tone=set-on]::before,
+.ll-detail-fact[data-gear-tone=set-on] .ll-fact-value::before{
+ content:"";display:inline-block;vertical-align:.13em;width:6px;height:6px;margin-right:5px;
+ border-radius:50%;background:#13ac4c;box-shadow:0 0 0 1px #087137,0 0 5px #36cf66aa
+}
 #inventoryDetails .ll-book button.ll-cell{
  position:relative;gap:3px;padding:5px 1px;min-height:0;width:100%;color:#382312;
  background:linear-gradient(#fff8de,#f1d08a);border-color:#a06926

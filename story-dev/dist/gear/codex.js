@@ -27,7 +27,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   const pool=warrior?[...first.stock,...armor.items.filter(it=>it.set),...first.legacy.filter(it=>known.includes(it.id))]:[...armor.items];
   if(Object.hasOwn(jobs,job))pool.push(...armor.exclusive,...window.LeafFirstWeapons.list(job));
   for(const item of pool){
-   if(item.job&&item.job!==job)continue;
+   if(item.job&&item.job!==job||item.set&&!first.wearable(item))continue;
    const plan=first.plan(item);
    if(!item.set&&plan.rarity!=='common')continue;
    const key=item.warriorBasic?item.group:item.set||'ordinary';
@@ -114,6 +114,13 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   const registered=i=>i<ids.length?book.has(ids[i]):collection.has(entries[i-ids.length].item.id);
   const found=book.size+entries.filter(({item})=>collection.has(item.id)).length;
   const first=window.LeafFirstJob;
+  // Use the same eligible slots as combat, never the collection or preview outfit.
+  const worn=advanced&&first?first.load(player,true).counts:{};
+  function setRows(item,plan){
+   const n=worn[item.set]||0;
+   return plan.setEffects.flatMap(({count,lines})=>lines.map(text=>
+    [count+'세트',text,n>=count?'set-on':'set-off']));
+  }
   const outlined=item=>arrived!==null&&(!item.set||item.warriorBasic);
   const hiddenTag=item=>outlined(item)?'일반 장비 · 실루엣':'미공개 장비';
   function designData({item,plan,group}){
@@ -128,7 +135,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
     detail:plan.statText,source:plan.level===10?first.source(player,item,true):plan.questTitle,
     facts:[...(item.job?[['착용 직업',jobs[item.job]]]:[]),
      ...(item.set?[['세트',group.title]]:[]),
-     ...plan.setEffects.map(e=>[e.count+'세트',e.text])]};
+     ...setRows(item,plan)]};
   }
   function sourceRow(title){
    const row=el('div','lc-route');
@@ -236,15 +243,27 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
     const start=offset;
     offset+=group.rows.length;
     if(!group.rows.some((_,j)=>visible(start+j)))continue;
-    const count=group.rows.filter((_,j)=>registered(start+j)).length;
+    // Different weapon types fill one slot. All variants remain searchable.
+    const {item,plan}=group.rows[0];
+    const set=!!item.set;
+    const size=rows=>set?new Set(rows.map(r=>r.item.slot)).size:rows.length;
+    const count=size(group.rows.filter((_,j)=>registered(start+j))),totalSlots=size(group.rows);
     const label=el('div','ll-book-group lc-adventurer-set');
     const title=advanced?(group.level?'Lv.'+group.level+' ':'')+group.title:
      group.basic?(arrived?'Lv.'+group.level+' ':'')+'기본 장비':group.level?'? 세트':'일반 장비';
-    label.append(el('strong','',title+' ('+count+'/'+group.rows.length+')'));
+    label.append(el('strong','',title+' ('+count+'/'+totalSlots+')'));
     if(!advanced&&group.level&&!group.basic)label.append(el('span','','세트 효과 ?'));
-    else if(advanced&&group.basic){
-     const item=group.rows[0].item,n=first.load(player).counts[item.set]||0;
-     label.append(el('span','',n+'/7 착용 · 공격력 +1%'+(n===7?' 발동':'')));
+    else if(advanced&&set){
+     const prefix=group.job&&!group.basic?jobs[group.job]+' · ':'';
+     label.append(el('span','lc-worn',prefix+(worn[item.set]||0)+'/'+totalSlots+' 착용'));
+     const effects=el('div','lc-set-effects');
+     for(const [step,text,tone] of setRows(item,plan)){
+      const effect=el('span','lc-effect',step+' '+text);
+      effect.dataset.gearTone=tone;
+      effect.setAttribute('aria-label',effect.textContent+(tone==='set-on'?' 적용 중':' 미적용'));
+      effects.append(effect);
+     }
+     label.append(effects);
     }else if(advanced&&group.job)label.append(el('span','',jobs[group.job]));
     grid.append(label);
     group.rows.forEach(({item,plan},j)=>{

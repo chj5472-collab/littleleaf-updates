@@ -1706,7 +1706,10 @@ test('expanded codex browses the four job catalogs, preserves real milestones an
   openCollection(c,click);
   const entries=bagCells(bag).filter(cell=>cell.dataset.catalogId);
   const ids=entries.map(cell=>cell.dataset.catalogId);
-  assert.equal(ids.length,{warrior:81,mage:58,archer:56,fighter:56}[job]);
+  assert.equal(ids.length,job==='warrior'?63:29);
+  const special=ids.map(id=>c.LeafFirstJob.get(id)).filter(it=>it.set&&!it.warriorBasic);
+  assert.deepEqual([...new Set(special.map(it=>it.set))],
+   job==='warrior'?['rabbit','vampire','rage','lion']:['rabbit','vampire','rage']);
   assert.equal(new Set(ids).size,ids.length);
   assert.equal(bagCells(bag).length,21+ids.length);
   assert.ok(ids.includes('shared_rabbit_hat'));
@@ -1720,6 +1723,53 @@ test('expanded codex browses the four job catalogs, preserves real milestones an
   search.value='존재하지 않는 이름';search.oninput();assert.equal(bagCells(bag).length,0);
   search.value='';search.oninput();assert.equal(bagCells(bag).length,21+ids.length);
   assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,undefined);
+ }
+});
+test('catalog and hover use actual set thresholds even with every design registered',()=>{
+ const {c,m,bag,click,body}=catalogLab('warrior'),F=c.LeafFirstJob;
+ const lion=[...c.LeafSharedArmor.exclusive,...c.LeafFirstWeapons.list()].filter(i=>i.set==='lion');
+ const pieces=lion.filter(i=>!i.kit||i.kit==='dualBlades');
+ const rows=new Map(lion.map(it=>[it.id,m.receive(it.id)]));
+ c.p.gear.collection.push('shared_fairy_hat','warrior_citadel_shirt');
+ c.p.equipment={weapon:'dualBlades',armor:false};
+ c.p.gear.firstEquipped={};
+ openCollection(c,click);
+ const search=c.$('inventoryPanel').querySelector('.lc-search input');
+ for(const name of ['행운의 요정','빙벽의 수호자','폭풍의 사냥꾼','달빛의 축복']){
+  search.value=name;search.oninput();assert.equal(bagCells(bag).length,0);
+ }
+ search.value='붉은 사자의 맹세';search.oninput();
+ const tones=root=>root.all().map(n=>n.dataset.gearTone).filter(t=>t?.startsWith('set-'));
+ function check(n){
+  const expected=[2,4,6,7,7,7].map(k=>n>=k?'set-on':'set-off');
+  assert.equal(bagCells(bag).length,9);
+  assert.match(bag.querySelector('.ll-book-group strong').textContent,/Lv\.25 붉은 사자의 맹세 세트 \(7\/7\)/);
+  assert.equal(bag.querySelector('.lc-worn').textContent,'전사 · '+n+'/7 착용');
+  const cell=bagCells(bag)[0];cell.onclick();
+  assert.deepEqual(tones(bag.querySelector('.ll-book-group')),expected);
+  assert.deepEqual(tones(bag.querySelector('.ll-item')),expected);
+  cell.onmouseenter({});assert.deepEqual(tones(body.querySelector('.ll-gear-tip')),expected);cell.onmouseleave();
+ }
+ check(0);
+ for(const [i,it] of pieces.entries()){
+  c.p.gear.firstEquipped[it.slot]=rows.get(it.id).uid;
+  c.refreshInventory();check(i+1);
+ }
+ F.clear(c.p,'boots');c.refreshInventory();check(6);
+});
+test('basic set bonus remains listed on both sides and lights only with seven worn slots',()=>{
+ const {c,m,bag,click}=catalogLab('warrior'),F=c.LeafFirstJob;
+ c.p.equipment={weapon:'greatsword',armor:false};
+ const basic=F.stock.filter(it=>it.level===10&&(!it.kit||it.kit==='greatsword'));
+ c.p.gear.firstEquipped=Object.fromEntries(basic.map(it=>[it.slot,m.receive(it.id).uid]));
+ openCollection(c,click);
+ const input=c.$('inventoryPanel').querySelector('.lc-search input');
+ input.value='민병대';input.oninput();
+ for(const tone of ['set-on','set-off']){
+  const effect=bag.querySelector('.lc-effect');
+  assert.equal(effect.textContent,'7세트 공격력 +1%');assert.equal(effect.dataset.gearTone,tone);
+  assert(bag.querySelector('.ll-item').all().some(n=>n.dataset.gearTone===tone));
+  F.clear(c.p,'shirt');c.refreshInventory();
  }
 });
 test('destination hides designs, arrival reveals only outlines and closing cannot revive a stale catalog',async()=>{

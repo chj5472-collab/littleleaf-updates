@@ -122,7 +122,7 @@ window.LeafFirstJob=(()=>{
  const jobs=window.LeafFirstJobDrops.jobs;
  // Keep the archived catalog, old drops, rewards and fitting room disabled.
  const enabled=false;
- const supported=new Set([...stock,...armor.items.filter(it=>['rabbit','fairy','vampire','storm','rage','moon'].includes(it.set))]);
+ const supported=new Set([...stock,...items.filter(it=>plans.currentSet(it.set))]);
  const wearable=item=>supported.has(item)||!!item?.starter&&starters.get(item.id)===item;
  const eligible=a=>!!a&&!a.secondJob&&jobs.includes(a.job);
  const parts=Object.keys(plans.slots);
@@ -144,24 +144,10 @@ window.LeafFirstJob=(()=>{
   if(g.firstStyle)g.firstStyle=Object.fromEntries(Object.entries(g.firstStyle).filter(([part,id])=>
    parts.includes(part)&&get(id)?.slot===part&&g.collection.includes(id)));
  }
- const effects={
-  ...Object.fromEntries(stock.map(item=>[item.set,{7:{attackPct:1}}])),
-  rabbit:{2:{walkPct:2},3:{radius:40}},fairy:{2:{attackPct:2},3:{rest:2}},
-  vampire:{2:{critChancePct:3},3:{drain:2}},storm:{2:{walkPct:3},3:{speed:4}},
-  rage:{2:{attackPct:3},3:{rage:5}},moon:{2:{critChancePct:4},3:{critDamagePct:12}},
-  lion:{2:{attackPct:3},4:{critDamagePct:10},6:{skill:5},7:{boss:5}},
-  citadel:{2:{guard:5},4:{hpPct:8},6:{reduce:4},7:{brace:8}},
-  stars:{2:{mpPct:6},4:{critChancePct:4},6:{skill:6},7:{cooldown:5}},
-  sun:{2:{mpPct:6},4:{healing:8},6:{regen:8},7:{shield:10}},
-  grove:{2:{range:4},4:{walkPct:3},6:{skill:5},7:{haste:5}},
-  falcon:{2:{speed:4},4:{critChancePct:4},6:{pierce:6},7:{air:8}},
-  tiger:{2:{basic:4},4:{walkPct:3},6:{chain:5},7:{combo:6}},
-  dragon:{2:{critDamagePct:12},4:{skill:5},6:{boss:6},7:{ultimate:8}}
- };
  const cache=new WeakMap(),empty={stats:{},items:{},counts:{},buffs:{}};
  const prepared=new Set();
  function prepare(job){
-  if(!enabled||!jobs.includes(job)||prepared.has(job))return;
+  if(!jobs.includes(job)||prepared.has(job))return;
   prepared.add(job);
   Promise.all([armor.ready,armor.prepare(job)]).then(()=>{if(typeof p!=='undefined'&&p?.job===job)cache.delete(p)},()=>prepared.delete(job));
  }
@@ -239,9 +225,7 @@ window.LeafFirstJob=(()=>{
   }
   plus('critChancePct',Math.min(40,optionChance));
   plus('critDamagePct',crit);
-  for(const [set,count] of Object.entries(counts))
-   for(const [n,bonus] of Object.entries(effects[set]||{}))
-    if(count>=+n)for(const [key,v] of Object.entries(bonus))plus(key,v);
+  for(const [set,count] of Object.entries(counts))plans.applySet(set,count,plus);
   if(preview)return {stats,counts,items:selected};
   const visible={...selected};
   for(const part of parts){
@@ -249,7 +233,7 @@ window.LeafFirstJob=(()=>{
    if(compatible(a,part,skin,selected))visible[part]=skin;
   }
   const ids=Object.values(visible).filter(r=>!r.starter&&!r.kit&&!r.warriorBasic).map(r=>r.id);
-  if(ids.length)prepare(a.job);
+  if(ids.some(id=>get(id)?.job))prepare(a.job);
   l={visible,weaponLevel,style:a.gear.firstStyle,policy:window.LeafOptions,gear:a.gear,job:a.job,level:a.level,kit:a.equipment?.weapon,uniform:a.equipment?.armor,items:selected,stats,counts,buffs,
    look:ids.length?armor.outfit(ids,a.job):null};
   cache.set(a,l);
