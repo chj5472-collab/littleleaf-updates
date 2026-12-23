@@ -1,4 +1,9 @@
 [
+  ["title-screen.js","  const art = drawSlotPreview(save);\n  Promise.allSettled(art.map(image => image.decode())).then(() => {\n   if (!slot.hidden && previewButton === button) drawSlotPreview(save);\n  });","  window.LeafSlotPreview.show(slotCanvas, save, drawSlotPreview,\n   () => !slot.hidden && previewButton === button);"],
+  ["title-screen.js","  previewButton = null;","  window.LeafSlotPreview.cancel();\n  previewButton = null;"],
+  ["title-screen.js","  activateCharacterSlot(index);","  window.LeafSlotPreview.cancel();\n  activateCharacterSlot(index);"],
+  ["title-screen.js","     newSlot = index;","     window.LeafSlotPreview.cancel();\n     newSlot = index;"],
+  ["title-screen.js","  titleScreen.hidden = false;\n  titleStart.focus();","  window.LeafSlotPreview.cancel();\n  titleScreen.hidden = false;\n  titleStart.focus();"],
   ["game.js","Math.floor(p.xp)+' / '+needed","(Math.floor(p.xp*2)/2)+' / '+needed"],
   ["game.js","m.t=7;m.death=monsterDeathDuration(m);","m.t=14;m.death=m.dust?32/24:monsterDeathDuration(m);"],
   ["index.html","<script src=\"title-screen.js?v=slot-entry\"></script>","<script src=\"slot-floor.js\"></script><script src=\"title-screen.js?v=slot-entry\"></script>"],

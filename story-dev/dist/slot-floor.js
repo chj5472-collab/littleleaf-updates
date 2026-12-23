@@ -55,3 +55,45 @@ window.alignSlotFeet = (() => {
   place();
  };
 })();
+
+// Slot buttons are rebuilt on return to the title. Never publish a late frame.
+window.LeafSlotPreview=(()=>{
+ let active;
+ function cancel(){
+  active?.abort();
+  active=null;
+ }
+ async function show(canvas,save,native,visible){
+  cancel();
+  const owner=active=new AbortController(),signal=owner.signal;
+  const current=()=>!signal.aborted&&visible();
+  const g=canvas.getContext('2d');
+  g.clearRect(0,0,canvas.width,canvas.height);
+  if(!save.p.job&&(save.p.gear||save.p.story?.id)&&window.LeafFieldPreview?.slotPortrait){
+   try{
+    const frame=await window.LeafFieldPreview.slotPortrait(save,signal);
+    if(!current())return;
+    if(frame){
+     const {surface,x,y,height}=frame,unit=124*1.8/.85/height;
+     g.save();
+     try{
+      g.imageSmoothingEnabled=true;
+      g.imageSmoothingQuality='high';
+      g.drawImage(surface,180-x*unit,340-y*unit,surface.width*unit,surface.height*unit);
+     }finally{g.restore()}
+     window.alignSlotFeet(canvas);
+     return;
+    }
+   }catch(error){
+    if(!current())return;
+    console.warn('저장된 장비 그림을 불러오지 못했어요.',error);
+   }
+  }
+  // Existing class-specific fronts and pre-story slots retain their native renderer.
+  if(!current())return;
+  const art=native(save);
+  await Promise.allSettled(art.map(image=>image.decode()));
+  if(current())native(save);
+ }
+ return {show,cancel};
+})();

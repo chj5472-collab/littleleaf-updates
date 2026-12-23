@@ -35,9 +35,9 @@ window.LeafFieldPreview=(()=>{
     shape('#ffdb80',[57,-5,62,-5,62,-2,57,-1]);
     return tool;
   }
-  function drawHoe(g,x,y,angle,unit){
+  function drawHoe(g,x,y,angle,unit,isBroom=broom()){
     g.save();g.translate(x,y);g.rotate(angle-.13);g.scale(unit,unit);
-    if(broom()){
+    if(isBroom){
       const strip=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
       strip(-15,-4,75,9,'#45251c');strip(-13,-2,71,5,'#b57436');strip(-12,-2,68,2,'#ffe2a2');
       for(let i=-4;i<=4;i++){
@@ -49,6 +49,26 @@ window.LeafFieldPreview=(()=>{
       strip(45,-10,10,21,'#502626');strip(47,-9,6,19,'#b33b27');strip(49,-8,2,16,'#ffaf52');
     }else g.drawImage(hoeArt(),-12,-20,112,80);
     g.restore();
+  }
+  // Build a single saved idle frame without borrowing the live actor or a fitting.
+  async function slotPortrait(save,signal){
+    const actor=save.p,story=actor.story,book=story?.journal?.windhaven;
+    const hasHoe=story?.id==='farm'&&story.status==='active'&&!!story.hoe;
+    const hasBroom=book?.palaceStep>=4&&book.broomEquipped===true&&!actor.gear?.equipped?.blade;
+    const mask=window.LeafStoryOutfit.maskOf(actor)&(hasHoe||hasBroom?~16513:-1);
+    const sex=save.custom.gender==='female'?'female':'male';
+    let frame;
+    await window.LeafFieldKit.bake(sex,mask,(id,k,height,surface,x,y,grip)=>{
+      if(id!=='idle'||k!==0||signal.aborted)return;
+      if(grip&&(hasHoe||hasBroom)){
+        const g=surface.getContext('2d');
+        g.save();g.resetTransform();
+        drawHoe(g,x+grip.x,y+grip.y,grip.angle,grip.length/64,hasBroom);
+        g.restore();
+      }
+      frame={surface,x,y,height};
+    },signal,true);
+    return frame;
   }
   function paint(g,image){
     g.drawImage(image.surface,-image.x,-image.y);
@@ -352,5 +372,5 @@ window.LeafFieldPreview=(()=>{
   },true);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attach,{once:true});
   else attach();
-  return Object.freeze({draw,paint,hoe,bareHands,prologue,eligible,snapshot,preview,reset,sync,discard});
+  return Object.freeze({draw,paint,slotPortrait,hoe,bareHands,prologue,eligible,snapshot,preview,reset,sync,discard});
 })();
