@@ -175,7 +175,7 @@ const RabbitStory=(()=>{
   if(!sounds.has(key))sounds.set(key,new Audio(path+key+'.ogg'));
   return sounds.get(key);
  }
- function cue(key){
+ function cue(key,rate=1){
   const a=audio(key);if(!a)return;
   if(key==='regret'){
    const bus=typeof leafSound!=='undefined'&&leafSound.storyBus?.();
@@ -192,6 +192,7 @@ const RabbitStory=(()=>{
    }
    a.volume=a.routed?1:.55;
   }
+  a.preservesPitch=true;a.playbackRate=rate;
   a.currentTime=0;a.play().catch(()=>{});
  }
  function restore(){
@@ -234,6 +235,7 @@ const RabbitStory=(()=>{
   return true;
  }
  const words=['카일을 쫓아가야 할까?','아니야.','카일이라면 충분히 해결할 수 있을 거야.','난 이 몬스터들을 잡아야만 해…','꼭…','몬스터들을 잡아서…','옐레나 아주머니를…','옐레나…','아줌마…','아…'];
+ const meetingX=2730;
  function thoughts(j){
   const now=performance.now();
   if(live?.j!==j||!mobs.some(m=>m.site?.last)){
@@ -246,7 +248,7 @@ const RabbitStory=(()=>{
    });
    TerrainTraversal.detach();
    Story.camera.enter(MAPS[p.map]);
-   Object.assign(p,{x:2730,y:574,vx:0,vy:0,dir:-1});cam=cameraForPlayer();
+   Object.assign(p,{x:meetingX,y:GROUND,vx:0,vy:0,dir:-1});cam=cameraForPlayer();
    if(typeof projectiles!=='undefined')projectiles.length=0;
    voice??=label();
    voice.style.bottom='69%';
@@ -259,16 +261,41 @@ const RabbitStory=(()=>{
   voice.style.opacity=now<live.warn?1:Math.min(1,t/180,(1650-t)/320);
  }
  function encounter(){
-  const side=p.x>4080?-1:1;
-  pose={map:MAPS[p.map].storyId,x:p.x+side*380,y:p.y,left:side>0};
-  const start=p.x+side*119;
-  return [{type:'face',dir:side},actor(1400,t=>{
-   pose.x=start+side*261*(1-t);pose.move=t===1?0:261*t;
-  }),line('카일','대단한데?'),line('카일','이러다간 내가 나설 필요도 없겠어.',2400),
-  line(custom.name,'거봐, 내가 뭐랬어!',1650),
-  actor(420,once(()=>{cue('cry');pose.left=false;p.dir=1})),
-  line('카일','야영지 쪽이야!',1200,t=>{pose.move=t*1490;pose.x=start+pose.move}),
-  wait(360),{type:'face',dir:-1},fade(1,400)];
+  const stop=meetingX+132,world=document.getElementById('world');
+  const kyle=line=>({speaker:'카일',npcId:'kyle',line});
+  const talk=(...lines)=>({type:'dialogue',lines});
+  // Reframe under black so a kill on a high shelf never leaves Kyle in midair.
+  const assemble=once(()=>{
+   mobs=[];
+   if(typeof floats!=='undefined')floats.length=0;
+   Story.camera.enter(MAPS[p.map]);
+   move(MAPS[p.map].storyId,meetingX);
+   pose={map:MAPS[p.map].storyId,x:stop+300,y:GROUND,left:true};
+  });
+  let framing;
+  const scream=once(()=>{
+   framing=world.style.transform;
+   pose.left=false;
+   cue('cry',.6);
+  });
+  return [fade(1,280),actor(1,assemble),
+   {type:'focus',x:meetingX+66,y:GROUND-90,zoom:1.18,ms:1},fade(0,320),
+   actor(1450,t=>{
+    pose.x=stop+300*(1-t);pose.move=t===1?0:300*t;
+   }),
+   talk(kyle('대단한데? 이러다간 내가 나설 필요도 없겠어.'),
+    {speaker:'모험가',line:'거봐, 내가 뭐랬어! 이제 다섯 마리만 더 잡으면…'}),
+   actor(820,t=>{
+    scream();
+    const d=10*(1-t)*(1-t);
+    world.style.transform=t===1?framing:
+     'translate('+d*Math.sin(48*t)+'px,'+d*Math.cos(64*t)+'px) '+framing;
+   }),wait(300),
+   talk(kyle('무슨 일이지?'),kyle('야영지 쪽이야! 먼저 가 볼게!')),
+   wait(240),actor(1550,t=>{
+    const distance=(W/2+80)*t*(.76+.24*t);
+    pose.move=distance;pose.x=stop+distance;
+   }),wait(520),{type:'face',dir:-1},fade(1,320)];
  }
  function runBack(){
   const end=Math.min(p.x+760,WORLD-55);

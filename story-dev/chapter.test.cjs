@@ -1961,7 +1961,41 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    p.x=150;assert(s.useLocalPortal());assert.equal(p.map,s.ids.dandelionWay);
    for(const m of c.mobs.slice(0,17))killRabbit(m);
    assert.deepEqual(Array.from(L.capitalTask().objectives,v=>v.count),skip?[12,13]:[15,10]);
-   L.tick();await playThrough(skip);assert.equal(c.mobs.length,5);
+   p.y=-526;p.x=1070;
+   const first=transcript.length,cries=[];
+   const clips=[];
+   c.Audio=class{
+    constructor(src){this.src=src;clips.push(this)}
+    play(){cries.push(this.src);this.played=true;this.paused=false;return Promise.resolve()}
+    pause(){this.paused=true}
+   };
+   const encounter=vm.runInContext('RabbitStory',c);
+   let shook=false,held=0,departed=false;
+   const walkTrace=[];
+   const trace=new Proxy({translate(x,y){walkTrace.push([x,y])}},{get:(obj,k)=>obj[k]??noop});
+   L.tick();await playThrough(skip,()=>{
+    const shake=node('world').style.transform?.includes('translate(');
+    if(shake){assert.equal(cries.length,1);shook=true}
+    encounter.draw(trace,c.MAPS[p.map],c.cam);
+    if(portraits.box.active())assert.deepEqual(walkTrace.at(-1),[p.x+132,574]);
+    if(portraits.box.active()){
+     assert.equal(p.y,574);assert.equal(p.dir,1);assert(!shake);
+     if(shook&&held++<25)return;
+     read();
+    }else if(shook&&transcript.length===first+4)departed=true;
+   });
+   assert.equal(c.mobs.length,5);assert.equal(p.y,574);
+   if(!skip){
+    assert.deepEqual(cries,['assets/story/remorse/cry.ogg']);
+    assert(held>=25&&departed);
+    assert(walkTrace.at(-1)[0]>p.x+c.W/2+120);
+    assert(walkTrace.every(([,y])=>y===574));
+    assert.equal(clips.find(a=>a.src.endsWith('cry.ogg')).playbackRate,.6);
+    assert.match(transcript.slice(first).join(' '),/대단한데.*거봐.*무슨 일이지[?].*야영지/);
+   }
+   assert(!portraits.box.active());assert(!s.paused);
+   assert(!node('world').style.transform?.includes('translate('));
+   assert.equal(node('div').textContent,'카일을 쫓아가야 할까?');
    assert.equal(c.mobs.filter(m=>m.monsterId==='cloverRabbit').length,skip?3:0);
    for(const id of ['return_windhaven','return_sunleaf','return_nearest','return_caldeon']){
     p.story.consumables.counts[id]=2;
@@ -1979,12 +2013,6 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    const video=node('.ls-leaf'),played=[];
    Object.assign(video,{currentTime:0,hidden:true,play(){played.push(this.src);return Promise.resolve()},
     pause:noop,removeAttribute(k){delete this[k]},load:noop});
-   const clips=[];
-   c.Audio=class{
-    constructor(src){this.src=src;clips.push(this)}
-    play(){this.played=true;this.paused=false;return Promise.resolve()}
-    pause(){this.paused=true}
-   };
    const gain=value=>({value,cancelScheduledValues:noop,setValueAtTime:noop,linearRampToValueAtTime(n){this.value=n}});
    const mix={music:{gain:gain(1)},fx:{gain:gain(.8)},ac:{currentTime:0}};
    c.leafSound.storyBus=()=>mix;c.leafSound.sceneVolume=()=>.27;
