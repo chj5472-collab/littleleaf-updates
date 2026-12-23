@@ -117,13 +117,14 @@ window.LeafBag=(()=>{
   sort.onchange=()=>{if(active()){view.sort=sort.value;view.selected=null;persist(view);refresh(true)}};
   find.append(search,sort);
   const summary=el('div','lb-count');
-  const left=capacity-bag.length;
+  const stored=bag.filter(r=>r.stored).length,used=bag.length-stored;
+  const left=capacity-used;
   if(left<=5){
    summary.classList.add('lb-low');
    quick.querySelector('button').textContent='전체 · '+(left<=0?'가득 참':left+'칸 남음');
   }
   summary.append(searchable?el('span','',filtered?'표시 '+rows.length+'개':'우클릭 · 장비 관리'):sort,
-   el('strong','','가방 '+bag.length+' / '+capacity));
+   el('strong','',(stored?'모험가 '+stored+'개 · ':'')+'가방 '+used+' / '+capacity));
   const edit=el('div','lb-edit'),name=el('strong','lb-selected'),option=el('div','lo-selected');
   name.setAttribute('aria-live','polite');
   edit.setAttribute('popover','manual');edit.hidden=true;

@@ -2125,6 +2125,8 @@ test('Caldeon spring through warrior promotion, including a fresh character with
     selectedJob:null,skillTab:'',advancementStarted:0,prepareChangedPlayerArt:noop,refreshMenus:noop});
    L.tick();assert(events.active());events.cancel();await new Promise(setImmediate);
    assert(!p.job&&L.broomWorn());p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
+   const beforeJob=JSON.stringify(p.gear.inventory);
+   assert(p.gear.inventory.length>0);
    const stages=new Set(),faces=new Set();
    L.tick();await playThrough(skip,()=>{
     const hand=events.heroMotion()?.hand;if(hand)stages.add(hand);
@@ -2136,6 +2138,7 @@ test('Caldeon spring through warrior promotion, including a fresh character with
     assert.deepEqual([...faces].sort(),['happy','neutral','serious']);
    }
    assert.equal(p.job,'warrior');assert.equal(p.equipment.weapon,'greatsword');
+   assert.equal(JSON.stringify(p.gear.inventory),beforeJob);
    assert.equal(p.jobSkills[JOBS.warrior.skills[0]],0);assert(!L.hasBroom());assert(!L.capitalTask());
    assert.equal(p.story.journal.windhaven.palaceStep,17);
    p.jobSkills[JOBS.warrior.skills[0]]=1;s.restore();c.loadMap(p.map);L.tick();assert.equal(p.jobSkills[JOBS.warrior.skills[0]],1);

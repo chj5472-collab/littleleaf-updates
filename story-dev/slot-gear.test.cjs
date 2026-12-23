@@ -245,3 +245,43 @@ test('warrior wind-up, spinning pair and empty-hand skills retain their weapons'
   }
  }
 });
+
+test('promoted inventory shows stored UID copies alongside job gear without spending new slots',()=>{
+ const {c,api}=profession(),noop=()=>{};
+ function node(){
+  return {children:[],dataset:{},style:{setProperty:noop},classList:{add:noop},isConnected:true,
+   append(...xs){this.children.push(...xs)},replaceChildren(){this.children=[]},
+   setAttribute(k,v){this[k]=v},getAttribute(k){return this[k]},querySelector(){return null}};
+ }
+ const src=f=>fs.readFileSync(__dirname+'/dist/gear/'+f+'.js','utf8');
+ Object.assign(c,{Path2D:class{},addEventListener:noop,document:{addEventListener:noop,createElement:node},menuOpen:'inventory',inventoryTab:'장비',custom:{gender:'male'},
+  currentWeapons:()=>({}),currentArmor:()=>null,StoryLedger:undefined,hideTip:noop,
+  LeafFirstJob:{...api,icon:node},LeafForge:{limit:3}});
+ for(const f of ['prologue-data','bag','details'])vm.runInContext(src(f),c);
+ const live=src('live');
+ vm.runInContext(live.slice(live.indexOf(' const field='),live.indexOf(' function head('))+
+  live.slice(live.indexOf(' const owner='),live.indexOf(' const same='))+
+  live.slice(live.indexOf(' const same='),live.indexOf('\n',live.indexOf(' const same=')))+
+  'const capacity=50,organizer=LeafBag,info={...LeafItemDetails({items,ids,read,grade,shopName,prices,glyph,el}),attach(cell,ok,get){cell.inspect=get}};'+
+  live.slice(live.indexOf(' function inventorySlots('),live.indexOf(' // Use the equipped UID')),c);
+ const blade={itemId:'iron_dagger',uid:'old',options:[{attackPct:2}],enhance:2};
+ const item=api.stock[0],job={itemId:item.id,uid:'job'};
+ c.p.gear={version:1,inventory:[blade,{...blade,uid:'copy',enhance:1},{...blade,uid:'waiting',pending:true}],
+  equipped:{blade:'old'},collection:[blade.itemId]};
+ for(const mixed of [false,true]){
+  if(mixed){c.p.gear.inventory.push(job);c.p.gear.firstEquipped={[item.slot]:job.uid}}
+  c.p.gear=c.LeafEquipment.restoreGear(JSON.parse(JSON.stringify(c.p.gear)),c.LeafEquipment.allIds,c.p.level);
+  const saved=JSON.stringify(c.p.gear);
+  const list=node(),view=c.LeafBag.sync(c.p,0);
+  const render=()=>{c.inventorySlots(list,0);return list.children.find(e=>e.className==='ll-bag').children.filter(e=>e.className==='ll-cell')};
+  view.query='';assert.equal(render().length,mixed?3:2);
+  const header=list.children[0].children.find(e=>e.className==='lb-count');
+  assert.equal(header.children[1].textContent,'모험가 2개 · 가방 '+Number(mixed)+' / 50');
+  view.query='무쇠 단검';const cells=render();
+  assert.equal(cells.length,2);assert.equal(cells[0]['aria-pressed'],'false');
+  assert.equal(cells[0].ondblclick,undefined);
+  assert.deepEqual(cells.map(e=>e.inspect().card.level),[2,1]);
+  assert.equal(cells[0].inspect().card.options[0].attackPct,2);
+  assert.equal(JSON.stringify(c.p.gear),saved);
+ }
+});

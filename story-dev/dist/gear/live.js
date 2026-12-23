@@ -449,7 +449,7 @@ window.LeafGearUI=(()=>{
    const arrow=el('span','lb-up','▲');arrow.setAttribute('aria-hidden','true');cell.append(arrow);
    cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · 능력치 상승');
   }
-  let managed;
+  let managed,storedCount=0;
   if(tab==='소비'&&window.LeafSupplyUI){
    window.LeafSupplyUI.renderBag({add,grid,list,record,hide:hideTip});
   }else if(tab!=='장비'){
@@ -473,27 +473,7 @@ window.LeafGearUI=(()=>{
   }else if(p.job){
    const jobPlan=window.LeafJobLayers?.firstJob;
    const armorPlan=jobPlan?.(p,null),first=window.LeafFirstJob;
-   if(first?.eligible(p)){
-    const owned=first.rows(p),catalog=owned.map(r=>first.get(r.itemId));
-    const bag=owned.map((r,i)=>({i,itemId:r.itemId,uid:r.uid,level:r.enhance,worn:first.equipped(p,r),
-     grade:first.plan(catalog[i]).rank,part:Object.keys(window.LeafFirstJobGearData.slots).indexOf(catalog[i].slot),
-     option:window.LeafOptions.describe(r.options)}));
-    const gear=p.gear,active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&grid.isConnected;
-    if(bag.length)managed=organizer.controls({view:organizer.sync(p,record.slot),bag,capacity,items:catalog,el,btn,pressed,list,active,
-     searchable:true,refresh(reset){if(reset)grid.scrollTop=0;refreshInventory()}});
-    for(const entry of managed?.rows||[]){
-     const row=owned[entry.i];
-     const item=first.get(row.itemId),worn=first.equipped(p,row);
-     const toggle=()=>first.equip(record.player,record.slot,item.slot,worn?null:row.uid);
-     const cell=add(first.icon(item),item.name,worn,first.usable(p,item)?toggle:null,null,'',()=>first.detail(p,row),()=>{if(active())managed.choose(entry)});
-     const badges=managed.decorate(cell,entry);
-     if(badges)cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · '+badges);
-     if(!first.usable(p,item))cell.append(el('span','lb-level','Lv.'+first.plan(item).level));
-     else if(!worn)markUpgrade(cell,first.comparison(p,row).map(f=>f[2]));
-     if(row.enhance)cell.append(el('span','ll-quantity','+'+row.enhance));
-    }
-   }
-   if(!managed?.filtering){
+   function addDefaults(){
     for(const [id,item] of Object.entries(currentWeapons())){
      const plan=jobPlan?.(p,id);
      const worn=p.equipment?.weapon===id&&!(first?.eligible(p)&&p.gear?.firstEquipped?.weapon);
@@ -510,6 +490,44 @@ window.LeafGearUI=(()=>{
       return armorPlan?{...data,tag:armorPlan.armorTag}:data;
      });
    }
+   // Keep old rows in the same grid, without making them wearable or copying the save.
+   const owned=first?.eligible(p)?first.rows(p):[];
+   const catalog=[...items,...owned.map(r=>first.get(r.itemId))];
+   const old=read(p).bag.map(r=>({...r,itemId:ids[r.i],worn:false,stored:true}));
+   storedCount=old.length;
+   const bag=owned.map((r,n)=>{
+    const i=items.length+n,item=catalog[i];
+    return {i,itemId:r.itemId,uid:r.uid,level:r.enhance,worn:first.equipped(p,r),
+     grade:first.plan(item).rank,part:Object.keys(window.LeafFirstJobGearData.slots).indexOf(item.slot),
+     option:window.LeafOptions.describe(r.options)};
+   }).concat(old);
+   if(bag.length){
+    const gear=p.gear,active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&grid.isConnected;
+    managed=organizer.controls({view:organizer.sync(p,record.slot),bag,capacity,items:catalog,el,btn,pressed,list,active,
+     searchable:true,refresh(reset){if(reset)grid.scrollTop=0;refreshInventory()}});
+    if(!managed.filtering)addDefaults();
+    for(const entry of managed?.rows||[]){
+     if(entry.stored){
+      const {i,uid,level}=entry;
+      const cell=add(glyph(i),items[i].name+' · 모험가 전용',false,null,null,'',()=>{
+       const data=info.gear(p,record.slot,i,uid);
+       return data&&{...data,help:'모험가 전용 · 전직 후 착용 불가'};
+      },()=>{if(active())managed.choose(entry)});
+      managed.decorate(cell,entry);
+      if(level)cell.append(el('span','ll-quantity','+'+level));
+      continue;
+     }
+     const row=owned[entry.i-items.length];
+     const item=first.get(row.itemId),worn=first.equipped(p,row);
+     const toggle=()=>first.equip(record.player,record.slot,item.slot,worn?null:row.uid);
+     const cell=add(first.icon(item),item.name,worn,first.usable(p,item)?toggle:null,null,'',()=>first.detail(p,row),()=>{if(active())managed.choose(entry)});
+     const badges=managed.decorate(cell,entry);
+     if(badges)cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · '+badges);
+     if(!first.usable(p,item))cell.append(el('span','lb-level','Lv.'+first.plan(item).level));
+     else if(!worn)markUpgrade(cell,first.comparison(p,row).map(f=>f[2]));
+     if(row.enhance)cell.append(el('span','ll-quantity','+'+row.enhance));
+    }
+   }else addDefaults();
   }else{
    const a=p.story;
    if(window.LeafChapter?.hasBroom?.()){
@@ -575,7 +593,7 @@ window.LeafGearUI=(()=>{
   }
   if(tab==='장비'&&window.LeafFirstJob?.eligible(p)){
    const waiting=p.gear?.inventory?.filter(r=>r.pending&&window.LeafFirstJob.get(r.itemId)).length||0;
-   grid.append(el('span','ll-count',window.LeafFirstJob.rows(p).length+' / '+capacity+(waiting?' · 대기 '+waiting:'')));
+   grid.append(el('span','ll-count',(storedCount?'모험가 '+storedCount+'개 · 가방 ':'')+window.LeafFirstJob.rows(p).length+' / '+capacity+(waiting?' · 대기 '+waiting:'')));
   }else if(!managed&&count<=capacity)grid.append(el('span','ll-count',count+' / '+capacity));
   list.append(grid);grid.scrollTop=scroll;
   if(count)list.append(el('small','ll-bag-guide',tab==='장비'?'길게 눌러 정보 보기 · 두 번 눌러 착용 또는 해제':
