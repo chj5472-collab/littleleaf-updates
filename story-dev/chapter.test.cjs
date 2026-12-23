@@ -1869,14 +1869,21 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    const art=field.images();art.forEach((img,i)=>img.naturalWidth=[1980,672,1664,1104][i]);
    const helpers=fs.readFileSync(__dirname+'/dist/maps/highland-routes.js','utf8');
    vm.runInContext(helpers.slice(0,helpers.indexOf('// Logical pixels')),c);
-   let cuts=0,wood=0,chief=0;
-   const ctx=new Proxy({arc(){cuts++},drawImage(img,sx,...args){
+   let breaks=0,wood=0,chief=0;
+   const cues=[];
+   c.leafSound.play=id=>{if(['adventurerSwordSwing','hit'].includes(id))cues.push(id)};
+   const ctx=new Proxy({clip(){breaks++},drawImage(img,sx,...args){
     if(img===art[3])wood++;
     if(img===art[1]&&sx===288)chief++;
     assert(args.every(Number.isFinite));
    }},{get:(g,k)=>g[k]??noop});
    await playThrough(skip,()=>{field.draw(ctx,380,1280,time/1000);read()});
-   if(!skip)assert(cuts>0&&wood>0&&chief>0);
+   assert.deepEqual(cues,skip?[]:['adventurerSwordSwing','hit']);
+   if(!skip){
+    assert(breaks>0&&wood>0&&chief>0);
+    assert.match(transcript.join(' '),/단 한 번에/);
+    assert.doesNotMatch(transcript.join(' '),/두 번[.] 첫 번째|첫 번째 검/);
+   }
    if(!skip)assert.match(transcript.join(' '),/내일은.*아침.*생활관 청소.*훈련소 바닥.*침대 밑 찌르기.*카일.*보리여울.*제가 가겠습니다.*안 된다.*허락하마/s);
    assert(log().completedIds.includes('caldeon:drill'));assert(log().completedIds.includes('caldeon:cleaning'));
    c.loadMap(p.map);L.tick();assert(!events.active());assert.equal(c.mobs.length,0);
