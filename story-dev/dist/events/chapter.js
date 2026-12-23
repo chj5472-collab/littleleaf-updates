@@ -242,23 +242,24 @@ window.LeafChapter=(()=>{
   save();hud();return true;
  }
  const dustCount=10;
- const dustKey=()=>state()?.palaceStep===7?'roomDust':state()?.palaceStep>=8?'academyDust':'dustCleared';
+ const dustKey=()=>state()?.palaceStep===14?'atonementDust':state()?.palaceStep===7?'roomDust':state()?.palaceStep>=8?'academyDust':'dustCleared';
  const cleared=()=>state()?.[dustKey()]||0;
  const dustMap=()=>state()?.palaceStep===8?'caldeonAcademy':'caldeonBarracks';
- const cleaning=()=>hasBroom()&&[4,7,8].includes(state().palaceStep)&&place()===dustMap();
+ const cleaning=()=>hasBroom()&&[4,7,8,14].includes(state().palaceStep)&&place()===dustMap();
  const swept=i=>!!(cleared()&(1<<i));
  function dustTotal(mask=cleared()){
   let count=0;
   for(let i=0;i<dustCount;i++)if(mask&(1<<i))count++;
   return count;
  }
- const needsBroom=()=>cleaning()&&dustTotal()<(state().palaceStep===8?5:dustCount);
+ const quota=()=>[8,14].includes(state().palaceStep)?5:dustCount;
+ const needsBroom=()=>cleaning()&&dustTotal()<quota();
  function populateDust(){
   if(!cleaning())return;
   const outside=state().palaceStep===8,width=MAPS[p.map].width;
-  for(let i=0;i<(outside?5:dustCount);i++){
+  for(let i=0;i<quota();i++){
    if(swept(i))continue;
-   const x=outside?460+i*110:Math.round(390+i*(width-560)/(dustCount-1));
+   const x=outside?460+i*110:Math.round(390+i*(width-560)/(quota()-1));
    mobs.push(Object.assign(spawn(x,GROUND),{storyMob:true,source:'cleaning',dust:true,dustIndex:i,
     name:'먼지구름',level:0,hp:3,maxHP:3,xp:0,touch:0}));
   }
@@ -749,7 +750,7 @@ window.LeafChapter=(()=>{
    objectives:[{kind:'spring',label:'칼데온 생명의 샘 등록',count:Number(done),total:1}]};
  }
  function palaceQuests(preview=false){
-  const step=preview?11:state()?.palaceStep||0;
+  const step=preview?15:state()?.palaceStep||0;
   if(!step||!preview&&!cityRegistered())return [];
   const armorer=MAPS[Story.ids.caldeonCity]?.npcs?.find(n=>n.npcId==='armorMerchant')?.npcName||'방어구 상인';
   const quests=[
@@ -823,6 +824,20 @@ window.LeafChapter=(()=>{
      ],step>11);
     if(step>=12)task('returnAcademy','돌아가는 길',ids.caldeonAcademy,ids.caldeonCity,'기사단장','knightCommander',
      '시가지 대장간과 무기 상점 사이의 포탈로 기사단 훈련소에 돌아가자.',[{kind:'visit',label:'기사단 훈련소로 돌아가기',count:Number(step>12),total:1}],step>12);
+    if(step>=13)task('reckoning','다섯 마리',ids.caldeonAcademy,ids.caldeonAcademy,'기사단장','knightCommander',
+     '야영지에서 무슨 일이 있었는지 기사단장에게 직접 보고하자.',
+     [{kind:'talk',label:'기사단장에게 보고하기',count:Number(step>13),total:1}],step>13);
+    if(step>=14){
+     const count=dustTotal(state()?.atonementDust||0);
+     const label=place()!=='caldeonBarracks'?'기사단 생활관으로 이동':count===5?'생활관 청소 완료':
+      broomWorn()?'먼지구름 쓸어 내기':'인벤토리에서 빗자루 장착';
+     task('atonement','다시 손에 쥔 빗자루',ids.caldeonBarracks,ids.caldeonAcademy,'기사단장','knightCommander',
+      '생활관의 먼지구름 다섯 마리를 빗자루로 쓸어 내자.',
+      [{kind:'kill',label,count,total:5}],step>14);
+    }
+    if(step>=15)task('seasons','첫눈이 녹을 때까지',ids.caldeonAcademy,ids.caldeonBarracks,'기사단장','knightCommander',
+     '이른 아침, 훈련소 마당을 쓸며 어제의 대답을 떠올린다.',
+     [{kind:'visit',label:'훈련소 마당에서 기사단장과 대화',count:Number(step>15),total:1}],step>15);
    }
   }
   return quests;
@@ -840,7 +855,7 @@ window.LeafChapter=(()=>{
    list.push({job:'warrior',id:'caldeon:gate',title:'성벽 입구 검문',map:ids.caldeonGate,x:212,scene:true},
     {job:'warrior',id:'caldeon:arrival',title:'시가지 첫 입장',map:ids.caldeonCity,x:cityStart,scene:true});
    [cityQuest(true),...palaceQuests(true)].forEach(({id,title,map,targetNpcId},step)=>{
-    list.push({job:'warrior',id,title,map,step,npcId:targetNpcId,x:step===0?MAPS[map].spring?.x:undefined});
+    list.push({job:'warrior',id,title,map:id==='caldeon:returnAcademy'?ids.caldeonCity:map,step,npcId:targetNpcId,x:step===0?MAPS[map].spring?.x:undefined});
    });
   }
   return list;
@@ -865,9 +880,12 @@ window.LeafChapter=(()=>{
     cityIntro:q.step!=null,palaceStep:({
      'caldeon:cleanReport':4,'caldeon:rest':5,'caldeon:morning':6,
      'caldeon:roomAgain':7,'caldeon:morningReport':7,'caldeon:drill':8,
-     'caldeon:meetKyle':9,'caldeon:caravan':10,'caldeon:rabbits':11
+     'caldeon:meetKyle':9,'caldeon:caravan':10,'caldeon:rabbits':11,
+     'caldeon:returnAcademy':12,'caldeon:reckoning':13,'caldeon:atonement':14,'caldeon:seasons':15
     })[q.id]??q.step??0});
    if(j.palaceStep>=9)j.academyDust=31;
+   if(j.palaceStep>=12)j.rabbitKills={clover:15,fluff:15};
+   if(j.palaceStep>=14)j.atonementDust=j.palaceStep===14?0:31;
    if(j.palaceStep===11)j.rabbitKills={clover:0,fluff:0};
    if(q.step>=9)j.roomDust=(1<<dustCount)-1;
    if(q.step>=5)Object.assign(j,{dustCleared:(1<<dustCount)-1,dustThought:dustCount});
@@ -924,6 +942,8 @@ window.LeafChapter=(()=>{
  function tick(){
   if(!started||!p.story||window.leafLoading||Story.paused||menuOpen||p.hp<=0||StoryTrial.active())return;
   if(typeof RabbitStory!=='undefined'&&RabbitStory.tick(state()))return;
+  if(state()?.palaceStep===15||(state()?.palaceStep===14&&place()==='caldeonBarracks'&&dustTotal()===5))
+   return LeafHarbor.reflection();
   if(place()==='caldeonAcademy'&&state()?.palaceStep===8&&dustTotal()===5)
    return LeafHarbor.rivalScene();
   if(place()==='caldeonBarracks'&&state()?.palaceStep===4){

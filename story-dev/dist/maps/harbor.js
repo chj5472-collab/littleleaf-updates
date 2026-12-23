@@ -533,7 +533,16 @@ const LeafHarbor=(()=>{
   StoryEvents.play(steps).then(result=>{
    if(meeting!==scene||hero!==p||slot!==activeCharacterSlot||book!==journal()||map!==p.map||!started||
       !['complete','skip'].includes(result))return;
+   if(next===14){
+    if(!takeBroom(book))return;
+    book.atonementDust=0;
+   }
    book.palaceStep=next;
+   if(next===15){
+    loadMap(Story.ids[academy]);
+    Object.assign(p,{x:948,y:GROUND,vx:0,vy:0,dir:-1});cam=cameraForPlayer();
+   }
+   if(next===16)academyCast(MAPS[map].npcs);
    if(next===10)eastCast(MAPS[map]);
    if(next===8||next===9){
     academyCast(MAPS[map].npcs);
@@ -546,6 +555,7 @@ const LeafHarbor=(()=>{
   }).finally(()=>{
    if(meeting!==scene)return;
    meeting=null;
+   if(next===15&&p===hero&&p.map===map)MAPS[map].leafField.setNight(false);
    if(next===6&&p===hero&&slot===activeCharacterSlot&&p.map===map&&journal()===book)
     MAPS[map].leafField.setNight(book.palaceStep===5);
   });
@@ -770,7 +780,112 @@ const LeafHarbor=(()=>{
   npcs.length=0;
   const step=palaceStep();
   if(step===9)npcs.push({...knight,x:696,line:'허락은 했다. 둘이서 가는 이유를 잊지 마라.'},rival);
-  else if(step>=3&&step!==8)npcs.push(knight);
+  else if(step===16)npcs.push({...knight,x:788,line:'오늘도 일찍 나왔구나.'});
+  else if(step>=3&&step!==8&&step!==15)npcs.push(knight);
+ }
+ const regret=line=>({...thought(line),expression:'apologetic'});
+ function takeBroom(book){
+  if(p.gear?.equipped?.blade){
+   const live=StoryLedger.session(p,activeCharacterSlot);
+   if(!live?.model.unequip('blade'))return false;
+   live.bonus=null;
+   p.hp=Math.min(p.hp,maxHP());p.mp=Math.min(p.mp,maxMP());
+  }
+  book.broomEquipped=true;
+  return true;
+ }
+ function reckoning(){
+  if(p.y!==GROUND||action||StoryEvents.active())return false;
+  const x=knight.x+140;
+  return runMeeting([{type:'walk',x,ms:Math.abs(p.x-x)*5,follow:true},{type:'face',dir:-1},exchange(
+   command('보고해라.'),
+   regret('……클로버 토끼 열다섯 마리, 솜털토끼 열다섯 마리를 토벌했습니다.'),
+   command('마리엔은?'),
+   regret('……예?'),
+   command('그 사람이 지금 어떤지 묻고 있다!'),
+   regret('의무실로 옮겨졌다고만…… 들었습니다.'),
+   command('토끼는 한 마리까지 세고 왔으면서, 네가 지켜야 했던 사람이 살았는지 죽었는지는 모르겠다는 게냐!'),
+   command('카일이 비명을 듣고 돌아설 때, 너도 들었느냐?'),
+   regret('……네. 들었습니다.'),
+   command('그런데 왜 가지 않았지?'),
+   regret('다섯 마리가 남아 있었습니다. 카일 혼자서도 충분할 거라고……'),
+   command('그럼 그 다섯 마리를 놓치면 무슨 일이 벌어지느냐?'),
+   regret('……다시 잡으면 됩니다.'),
+   command('그래. 그럼 네가 놓친 사람은 어디 가서 다시 구해 올 테냐!'),
+   regret('……'),
+   command('네가 무슨 일을 겪었는지는 안다. 허나 그날 네가 잃은 사람들 핑계로 오늘 들은 비명을 외면하지 마라.'),
+   command('검은 내려놔라. 자, 다시 이 빗자루를 받아라.'),
+   command('생활관을 쓸면서 생각해 봐라. 그때 네가 정말로 놓치기 싫었던 게 뭐였는지.'),
+   regret('……네, 단장님.')
+  )],14);
+ }
+ function evening(){
+  const pose={visit:true,x:160,walking:false,idle:new Image(),walk:new Image()};
+  pose.idle.src='assets/story/caldeon/kyle.webp';pose.walk.src='assets/story/caldeon/kyle-walk.webp';
+  const field=MAPS[p.map].leafField;
+  return runMeeting([
+   {type:'walk',x:960,ms:Math.max(1,Math.abs(p.x-960)*4.8),follow:true},
+   {type:'face',dir:-1},{type:'focus',x:875,y:482,zoom:1.25,ms:510},
+   actor(2650,t=>{pose.x=160+t*644;pose.walking=t<1}),
+   exchange(
+    kyle('……또 검 대신 빗자루냐? 그 솜씨면 내일쯤 생활관 바닥에 구멍 나겠는데.'),
+    regret('카일. 팔은 좀 어때?'),
+    kyle('이 정도야 뭐. 마리엔 씨도 방금 눈을 뜨셨어.'),
+    regret('……다행이다.'),
+    kyle('넌 저녁도 안 먹었다며. 단장님한테 얼마나 깨졌길래 그래?'),
+    regret('나, 비명을 듣고도 몇 마리 남았는지부터 셌어.'),
+    regret('다 잡고 돌아가서 네가 놀라는 얼굴을 보고 싶었나 봐.'),
+    regret('카일한테 맡기면 된다고 생각하니까, 그냥 계속 벨 수 있더라.'),
+    regret('……오늘 같은 내가 검을 들 자격은 없어.'),
+    kyle('……오늘은 그렇다 치고. 내일도 그럴 셈이야?'),
+    regret('……'),
+    kyle('다음에 내가 먼저 뛰면, 그때는 좀 따라와. 나도 뒤를 맡길 놈 하나쯤은 있어야지.'),
+    kyle('네 몫은 식당에 남겨 뒀어. 식기 전에 가라.'),
+    regret('카일. ……고마워.'),
+    kyle('됐어. 내일 아침에 네가 쓰러지면 네 구역까지 내가 쓸어야 하잖아.')
+   ),
+   {type:'fade',opacity:1,ms:1050},actor(450,()=>{field.setNight(true);pose.gone=true}),
+   {type:'wait',ms:760}
+  ],15,pose);
+ }
+ function morning(){
+  const pose={morning:true,chiefX:210,face:1,stride:0};
+  const file='assets/story/caldeon/LittleLeaf-Four-Seasons-'+(custom.gender==='female'?'Female':'Male')+'.mp4';
+  if(!takeBroom(journal()))return false;
+  Object.assign(p,{x:948,y:GROUND,dir:-1,vx:0,vy:0});cam=cameraForPlayer();
+  return runMeeting([
+   {type:'fade',opacity:1,ms:1},{type:'focus',x:857,y:478,zoom:1.24,ms:1},
+   {type:'fade',opacity:0,ms:1180,sweeping:true},
+   {...actor(2940,t=>{
+    pose.chiefX=210+578*t;pose.stride=t===1?0:Math.sin(16*Math.PI*t);
+   }),sweeping:true},
+   exchange(
+    command('아직 기상 나팔도 안 울렸는데 벌써 마당까지 나왔구나.'),
+    command('……생각해 봤느냐?'),
+    regret('네. 제가 놓치기 싫었던 건…… 제가 강해졌다는 걸 보여 줄 기회였습니다.'),
+    regret('그날 마을에서 아무것도 못 했던 제가 아니라는 걸, 누군가 알아줬으면 했습니다.'),
+    regret('그런데 어제 마리엔 씨도 제가 오기를 기다리셨을 텐데…… 전 또 그 자리에 없었습니다.'),
+    command('그럼 오늘, 저 문 너머에서 다시 비명이 들린다면?'),
+    thought('뛰어가겠습니다.'),
+    command('아직 검을 돌려주지 않았는데도?'),
+    thought('네. 다친 분을 업을 수도 있고, 도움을 부를 수도 있습니다.'),
+    thought('……제가 할 수 있는 일이 없다고 지레 정하고 싶지 않습니다.'),
+    command('그래. 그 말을 내가 믿을 수 있게 해 다오.'),
+    command('그리고 저쪽 계단도 좀 봐라. 밤새 서리가 내려서 첫 순찰조가 미끄러지겠더구나.'),
+    thought('모래는 벌써 뿌려 뒀습니다. 돌아오실 때쯤 한 번 더 살펴보겠습니다.'),
+    command('……그래. 그럼 됐다.')
+   ),
+   {type:'fade',opacity:1,ms:850},{type:'leaf',x:948,ms:30000,src:file},
+   {type:'wait',ms:900},{type:'fade',opacity:0,ms:1100}
+  ],16,pose);
+ }
+ function reflection(){
+  if(meeting||StoryEvents.active()||StoryDialogue.active()||p.y!==GROUND||Math.abs(p.vy)>.01||action)return;
+  if(palaceStep()===14&&MAPS[p.map].storyId===barracks&&LeafChapter.dustTotal()===5){
+   if(mobs.some(m=>m.dust&&(m.alive||m.death>0))||typeof floats!=='undefined'&&floats.some(f=>f.damage&&f.t>0))return;
+   return evening();
+  }
+  if(palaceStep()===15&&MAPS[p.map].storyId===academy)return morning();
  }
  function morningOrders(step){
   if(meeting||StoryEvents.active()||p.y!==GROUND)return false;
@@ -962,6 +1077,7 @@ const LeafHarbor=(()=>{
  const roomClean=()=>LeafChapter.dustTotal()===10;
  function residentBadge(n){
   const step=palaceStep();
+  if(n===knight&&step===13)return 'report';
   if(n===knight&&(step===4||step===7))return roomClean()?'report':'active';
   if((step===1&&n.npcId==='armorMerchant')||(step===2&&n.npcId==='royalCommander'))return 'offer';
   if((step===3||step===6)&&n===knight)return 'offer';
@@ -1048,10 +1164,13 @@ const LeafHarbor=(()=>{
   const route={caldeonCommander:academy,caldeonBarracks:academy,caldeonYard:academy,
    caldeonAcademy:city,caldeonPalace:city,landing_warrior:gate,caldeonGate:city,caldeonCity:east,
    caldeonEastGate:caravan,eastCaravan:meet?east:'cloverMeadow',cloverMeadow:caravan,dandelionWay:'cloverMeadow'};
-  if(step>12)return [];
-  if(step===12){
+  if(step>=16)return [];
+  if(step>=12){
+   if(step===13&&place===academy)return [knight.x,574,'talk','기사단장에게 보고하기'];
+   if(step===14&&place===barracks)return [];
    Object.assign(route,{caldeonCity:academy,caldeonPalace:city,caldeonEastGate:city,eastCaravan:east});
-   if(place===academy)return [];
+   if(step===14)route[academy]=barracks;
+   else if(place===academy)return [];
   }
   if(hunt&&journal().rabbitScene==='last'&&map.rabbit)return [];
   if(hunt&&(place==='cloverMeadow'||place==='dandelionWay')){
@@ -1118,6 +1237,7 @@ const LeafHarbor=(()=>{
    if(p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action)return false;
    return audience();
   }
+  if(person===knight&&palaceStep()===13)return reckoning();
   if(person===knight&&palaceStep()===3){
    if(p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action)return false;
    return interview();
@@ -1125,7 +1245,8 @@ const LeafHarbor=(()=>{
   if(person===knight&&(palaceStep()===6||palaceStep()===7&&roomClean()))return morningOrders(palaceStep());
   if(person===knight&&palaceStep()===4&&roomClean())return reportCleaning();
   const {npcId,npcName,frame}=person;
-  const line=person===knight&&palaceStep()===7?'생활관부터 쓸고 오너라. 흙이 마르기 전에.':
+  const line=person===knight&&palaceStep()===14?'생활관으로 가거라. 오늘은 네가 들은 비명을 잊지 말아라.':
+   person===knight&&palaceStep()===7?'생활관부터 쓸고 오너라. 흙이 마르기 전에.':
    person===knight&&palaceStep()===5?'가서 푹 쉬어라. 생활관 문에서 가장 가까운 침대다.':
    person===knight&&palaceStep()===4?'생활관은 오른쪽이다. 맨발로 걸어도 좋을 만큼 깨끗이 쓸어 오너라.':person.line;
   StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[line],alwaysShow:true},'field',()=>{});
@@ -1420,7 +1541,15 @@ const LeafHarbor=(()=>{
     if(outside)guard.x=guardPosition();
     drawResidents(g,meeting?.pose?.aim?drawOrder:npcs,view,span,time,art[4]);
     if(storyId===academy&&palaceStep()===8)drawDrill(g,art[3],art[4],meeting?.pose);
-    const scene=storyId===palace?meeting?.pose:null;
+    const visit=storyId===barracks&&meeting?.pose?.visit?meeting.pose:null;
+    if(visit&&!visit.gone){
+     const sheet=visit.walking?visit.walk:visit.idle;
+     if(visit.walking&&sheet.naturalWidth){
+      const i=Math.floor(visit.x/12)%8;
+      g.drawImage(sheet,i%4*280,Math.floor(i/4)*280,280,280,visit.x-79,426,158,158);
+     }else drawKyle(g,visit.idle,0,visit.x,574,false);
+    }
+    const scene=storyId===palace||storyId===academy&&meeting?.pose?.morning?meeting?.pose:null;
     if(scene?.chiefX!=null&&atlas?.naturalWidth)drawChief(g,scene.chiefX,scene.face,scene.stride);
     g.restore();return true;
    }
@@ -1473,5 +1602,5 @@ const LeafHarbor=(()=>{
   for(const job of Object.keys(docks))installDock(maps,ids,job);
   installCapital(maps,ids);
  }
- return Object.freeze({install,actors,eastCast,eastDraw,rivalScene,guardTalk,residentTalk,armorDirections,afterSpring,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
+ return Object.freeze({install,actors,eastCast,eastDraw,rivalScene,reflection,guardTalk,residentTalk,armorDirections,afterSpring,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
 })();

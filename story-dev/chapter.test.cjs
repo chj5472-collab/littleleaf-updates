@@ -1696,6 +1696,7 @@ test('academy interview switches portraits and grants the broom only on the fina
 test('Caldeon spring, armor merchant, palace standoff and escort support reload, cancellation and skip',async()=>{
  for(const skip of [false,true]){
   const {s,c,L}=world(),p=c.p,noop=()=>{};
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8'),c);
   Object.assign(c,{initializeStats:noop,restoreCharacterQuickbar:noop});
   vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/harbor.js','utf8')+';LeafHarbor.install(MAPS,Story.ids)',c);
   s.jump(c.LeafWindhaven.trialId);
@@ -1976,7 +1977,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    poses.clear();p.x=rival.x;assert(s.talk());assert.equal(conversation.npcId,'kyle');
    field.draw(ctx,380,1280,time/1000);assert.deepEqual([...poses],[0]);finish();
    for(const name of ['terrain-traversal','ascent-hunt'])vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+name+'.js','utf8'),c);
-   vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+';EastRoad.install(MAPS,Story.ids)',c);
+   vm.runInContext('EastRoad.install(MAPS,Story.ids)',c);
    assert.equal(L.capitalTask().id,'caldeon:meetKyle');
    const crossTo=to=>{p.x=L.focus()[0];assert(L.portal());assert.equal(p.map,s.ids[to])};
    crossTo('caldeonCity');crossTo('caldeonEastGate');
@@ -2128,8 +2129,47 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    assert.equal(mix.music.gain.value,1);assert.equal(mix.fx.gain.value,.8);
    assert.deepEqual(played,[expected]);assert(video.hidden);assert(!video.src);
    assert(video.currentTime>=(skip?2:9));assert.equal(p.map,s.ids.caldeonCity);
-   L.tick();await playThrough(skip);assert.equal(L.capitalTask().id,"caldeon:returnAcademy");
+   L.tick();await playThrough(skip,()=>read('adventurers-apologetic'));assert.equal(L.capitalTask().id,"caldeon:returnAcademy");
    assert.equal(L.focus()[0],3640);crossTo('caldeonAcademy');
+   assert.equal(L.capitalTask().id,'caldeon:reckoning');
+   c.fetch=async()=>({arrayBuffer:async()=>new ArrayBuffer(0)});
+   const ledger=vm.runInContext('StoryLedger',c);
+   const knife=ledger.session(p,0).model.receive('steel_hunting_knife');
+   assert(ledger.session(p,0).model.equip(knife.uid));
+   assert(!L.broomWorn());
+   const readReturn=()=>read(portraits.node('.ld-portrait').dataset.face?.includes('apologetic')?'adventurers-apologetic':'adventurers');
+   const before=transcript.length;
+   p.x=L.focus()[0];assert(s.talk());await playThrough(false,readReturn);
+   assert(L.broomWorn());assert(p.gear.inventory.includes(knife));assert.equal(L.capitalTask().id,'caldeon:atonement');
+   crossTo('caldeonBarracks');assert.equal(c.mobs.length,5);
+   for(const m of c.mobs.slice(0,3))clear(m);
+   p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
+   assert.equal(c.mobs.length,2);assert.equal(L.dustTotal(),3);
+   for(const m of c.mobs)clear(m);
+   L.tick();assert(!events.active());
+   c.floats=[];for(const m of c.mobs)m.death=0;
+   L.tick();await playThrough(skip,readReturn);
+   assert.equal(p.map,s.ids.caldeonAcademy);assert.equal(L.capitalTask().id,'caldeon:seasons');
+   assert(!c.MAPS[p.map].npcs.some(n=>n.npcId==='knightCommander'));
+   const year='assets/story/caldeon/LittleLeaf-Four-Seasons-'+(skip?'Female':'Male')+'.mp4';
+   const posesYear=new Set();video.ended=false;video.currentTime=0;
+   L.tick();assert.equal(video.src,year);
+   await playThrough(false,()=>{
+    const motion=events.heroMotion();
+    if(motion?.state==='attack')posesYear.add(motion.index);
+    readReturn();
+    if(!video.hidden){
+     assert.equal(node('.ls-black').style.opacity,0);
+     video.currentTime+=.06;
+     if(skip&&video.currentTime>1)key('Escape');
+     else if(video.currentTime>=30)video.ended=true;
+    }
+   });
+   assert.equal(posesYear.size,7);assert.equal(played.at(-1),year);
+   if(!skip)assert.match(transcript.slice(before).join(' '),/다섯 마리.*빗자루.*팔은 좀 어때.*검을 들 자격.*다음에 내가 먼저.*생각해 봤느냐.*뛰어가겠습니다/s);
+   assert.equal(p.story.journal.windhaven.palaceStep,16);assert(!L.capitalTask());
+   L.tick();assert(!events.active());assert.equal(c.MAPS[p.map].npcs.filter(n=>n.npcId==='knightCommander').length,1);
+
 
   }
   p.x=117;assert(L.portal());assert.equal(p.map,s.ids.caldeonCity);p.x=5090;assert(L.portal());p.x=900;assert(s.talk());assert(!events.active());
@@ -2216,7 +2256,7 @@ test('F8 east road previews and round trip between the two grasslands',()=>{
 test('F8 east road story starts each new quest with the right cast',()=>{
  const {s,c,p,L,get,f8}=harborLab();
  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+';EastRoad.install(MAPS,Story.ids)',c);
- for(const id of ['meetKyle','caravan','rabbits']){
+ for(const id of ['meetKyle','caravan','rabbits','returnAcademy','reckoning','atonement','seasons']){
   f8();const q=L.debugRoutes().find(r=>r.id==='caldeon:'+id);
   assert(q);get('lab-stage').value=q.id;get('lab-jump').onclick();
   assert.equal(p.map,q.map);assert.equal(L.debugRouteId(),q.id);
