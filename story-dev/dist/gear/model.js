@@ -18,6 +18,9 @@
     ]);
     // Keep the two-shop list stable for existing balance tools and price tables.
     const itemIds = Object.freeze([...ids,...campIds]);
+    // Caldeon reuses Windhaven counter IDs, so check the scene as well.
+    const capitalGear=at=>at?.scene==='caldeonCity'&&
+      (at.target==='windhaven_weapon'||at.target==='windhaven_armor');
     function stockedBy(shop,id,scene){
       if(scene==='caldeonCity')return !!shop&&offer(id)?.shop===shop;
       if(shop==='duncan'||shop==='veron')return ids.includes(id);
@@ -441,7 +444,7 @@
       return story?.id==='knife' && !story.count && !story.history?.knife &&
         (story.status==='active'||story.status==='ready') ? story.knifeUid : undefined;
     }
-    return Object.freeze({lessonKnifeUid,create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,setLevels,levelOf,gradeCap,rangeAt,canWear,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
+    return Object.freeze({lessonKnifeUid,create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,capitalGear,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,setLevels,levelOf,gradeCap,rangeAt,canWear,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
   }
   return Object.freeze(contract(false));
 });

@@ -121,7 +121,11 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   dialog.append(el('strong','lm-heading',verb+' 확인'),item,
    el('div','lm-total',format(price)+'에 '+verb+'할까요?'),
    el('div','lm-after','보유 '+format(balance)+' → '+verb+' 후 '+format(balance+(buy?-price:price))),actions);
-  if(offer)dialog.insertBefore(el('div','lm-after','도감 등록용 · 현재 착용 불가 · 판매가 '+offer.sell+' 코인'),actions);
+  if(offer){
+   const api=window.LeafFirstJob,item=offer.item;
+   const requirement=api.usable(player,item)?'착용 가능':api.wearable(item)?'전사 Lv.'+api.plan(item).level+' 이상':'현재 착용 불가';
+   dialog.insertBefore(el('div','lm-after',requirement+' · 판매가 '+offer.sell+' 코인'),actions);
+  }
   dialog.oncancel=e=>{e.preventDefault();finish(false)};
   dialog.onclick=e=>{
    if(e.target!==dialog)return;
@@ -176,7 +180,9 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   const name=items[i].name,cell=btn('',e=>{
    if(!active()||e?.detail>1)return;
    if(player.coins<quoted)return update('코인이 부족해요.');
-   if(bag.length>=capacity)return update('장비 가방을 한 칸 비워 주세요.');
+   const first=window.LeafFirstJob;
+   const used=first?.eligible(player)?player.gear.inventory.filter(r=>!r.pending&&first.get(r.itemId)).length:bag.length;
+   if(used>=capacity)return update('장비 가방을 한 칸 비워 주세요.');
    askTrade(name,quoted,glyph(i),true,()=>{
     if(host.price('buy',shop,itemId)!==quoted)return update('가격이 바뀌었어요. 다시 확인해 주세요.');
     const ok=host.perform('buy',{shop,itemId,quoted});
@@ -258,7 +264,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
    if(!row)return (kind==='supply'?supply.count(itemId):kind==='potion'?player.potions:window.LeafMaterials?.get(itemId)?player.story?.materials?.[itemId]:player.loot?.[itemId])===count?'':'보유 수량이 바뀌었어요.';
    if(!source||!player.gear.inventory.includes(source)||source.pending||uid===player.story?.forgeBladeUid)return '판매 불가';
    if(uid===window.LeafEquipment.lessonKnifeUid(player.story))return '던컨이 준 무쇠 단검을 먼저 착용해 주세요.';
-   if(Object.values(player.gear.equipped).includes(uid))return '착용 중';
+   if(row.worn||Object.values(player.gear.equipped).includes(uid))return '착용 중';
    if(organizer.protectedItem(player,slot,source))return '즐겨찾기 또는 판매 잠금';
    return '';
   };

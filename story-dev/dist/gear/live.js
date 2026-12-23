@@ -808,9 +808,10 @@ window.LeafGearUI=(()=>{
   });
  }
  function available(){
-  if(!started||menuOpen||p.job||window.leafLoading||Story.paused||StoryEvents.active()||
+  if(!started||menuOpen||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
+  if(p.job&&!window.LeafEquipment.capitalGear(s))return null;
   if(!s||!(windGear(s.target)||(s.target==='caldeon_potion'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='caldeon')||(s.scene==='village'&&(s.target==='duncan'||s.target==='mia'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='sunleaf'))||(s.scene==='camp'&&s.target==='camp'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
   if(typeof LeafHarbor!=='undefined'&&LeafHarbor.armorDirections?.(s))return s;
   if(s.target==='duncan'&&trading())return s;
@@ -863,7 +864,9 @@ window.LeafGearUI=(()=>{
   try{
    prompt.hidden=true;if(!window.LeafWindows){Story.paused=true;clearHeldInputs()}
    label.textContent=at.name+(host||supplyOnly(at.target)?'':' · 외형 시험');
-   const visit=store;
+   const visit=store,job=p.job;
+   const atCounter=()=>store===visit&&same(visit)&&started&&job===p.job&&
+    (job?Story.shopAt()===at:Story.shopAt()?.target===at.target);
    const supplies=window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop;
    const only=supplyOnly(at.target);
    let supplyMode=only;
@@ -877,7 +880,7 @@ window.LeafGearUI=(()=>{
     }else if(window.LeafMarket&&host){
      const ownGear=p.gear;
      window.LeafMarket({root:body,visit,shop:at.target,host,el,btn,...tradeView(),grades,organizer,capacity,pressed,redraw,
-      current:()=>visit===store&&same(visit)&&p.gear===ownGear&&started&&!p.job&&!visit.forge&&Story.shopAt()?.target===at.target});
+      current:()=>atCounter()&&p.gear===ownGear&&!visit.forge});
     }else browse(at.target,body);
     if(dialog.open)explainHat(visit);
    };
@@ -943,8 +946,7 @@ window.LeafGearUI=(()=>{
     bar.append(exit);
     if(!changeSmith('forge'))return false;
    }else{bar.append(exit);redraw()}
-   if(window.LeafWindows)window.LeafWindows.show(dialog,closeShop,()=>store===visit&&same(visit)&&
-    !p.job&&Story.shopAt()?.target===at.target);
+   if(window.LeafWindows)window.LeafWindows.show(dialog,closeShop,atCounter);
    else dialog.showModal();
    explainHat(visit);
    return true;

@@ -2927,3 +2927,42 @@ test('Caldeon errands unlock at 13, persist unique letters, roll 10% drops and r
  assert(!q.items().length);assert(q.quests().every(r=>r.claimed));
  assert(p.story.consumables.counts.hp_potion>=5);
 });
+
+test('promoted warrior trades at both Caldeon counters after dialogue and loses access on departure',()=>{
+ const {c,p,s,get,f8}=eastGearLab();
+ f8();get('lab-map').value=String(s.ids.caldeonCity);get('lab-go').onclick();
+ p.job='warrior';p.level=13;p.coins=100000;
+ Object.assign(p.story.journal.windhaven,{palaceStep:17,cityIntro:true,arrivedJob:'warrior'});
+ const {box,key}=dialogue(c);
+ c.StoryDialogue=box;
+ const source=name=>fs.readFileSync(__dirname+'/dist/gear/'+name+'.js','utf8');
+ vm.runInContext(source('host'),c);
+ const live=source('live'),part=(a,b)=>live.slice(live.indexOf(a),live.indexOf(b,live.indexOf(a)));
+ Object.assign(c,{ACTIONS:{talk:()=>s.talk()},addEventListener(){},LeafMarket:view=>c.market=view,
+  LeafWindows:{show(node,close,valid){c.shopWindow={close,valid}},refresh(){}}});
+ // Exercise the live action, window lifetime, ledger and transactions with a headless market renderer.
+ vm.runInContext('(()=>{'+part(' const owner=',' function cancel()')+
+  `const el=()=>({setAttribute(){},append(){},replaceChildren(){},querySelector:()=>null,close(){}}),
+    btn=el,tradeView=()=>({}),grades=[],organizer={},capacity=50,pressed=()=>{},hideTip=()=>{};`+
+  part(' const windShop=',' let progress=null;')+'})()',c);
+ for(const at of c.MAPS[p.map].shops.filter(a=>['windhaven_weapon','windhaven_armor'].includes(a.target))){
+  p.x=at.x;p.y=574;c.market=null;
+  c.ACTIONS.talk();assert(box.active());assert(!c.market);
+  for(let i=0;i<10&&box.active();i++)key();
+  assert(c.market,at.target);assert(c.shopWindow.valid());
+  const {host,shop,current}=c.market;assert(current());assert.equal(shop,at.target);
+  const stock=c.LeafFirstJob.stock.filter(it=>host.price('buy',shop,it.id));
+  assert(stock.length&&stock.every(it=>c.LeafFirstJob.offer(it.id).shop===shop));
+  const itemId=stock[0].id,quoted=host.price('buy',shop,itemId),coins=p.coins;
+  assert(host.perform('buy',{shop,itemId,quoted}));
+  assert.equal(p.coins,coins-quoted);
+  const row=p.gear.inventory.at(-1);assert.equal(row.itemId,itemId);
+  p.x=0;assert(!current());assert(!c.shopWindow.valid());
+  assert(!host.perform('buy',{shop,itemId,quoted}));assert.equal(p.coins,coins-quoted);
+  p.x=at.x;
+  const sell=host.price('sell',shop,itemId);
+  assert(host.perform('sell',{shop,uid:row.uid,quoted:sell}));assert.equal(p.coins,coins-quoted+sell);
+  c.shopWindow.close();assert(!current());
+ }
+ assert.equal(c.MAPS[p.map].shops.filter(a=>a.target==='windhaven_weapon'||a.target==='windhaven_armor').length,2);
+});

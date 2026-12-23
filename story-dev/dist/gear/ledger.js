@@ -308,9 +308,9 @@ const StoryLedger=(()=>{
  }
  let mounted;
  function connect(ui,player,slot,sex){
-  if(mounted&&mounted.player===player&&mounted.slot===slot&&mounted.gear===player.gear&&mounted.sex===sex&&!player.job)return;
+  if(mounted&&mounted.player===player&&mounted.slot===slot&&mounted.gear===player.gear&&mounted.sex===sex&&mounted.job===player.job)return;
   mounted?.detach();mounted=null;
-  if(player.job||!player.story)return;
+  if(!player.story)return;
   const live=session(player,slot);
   if(!live)return;
   const {model,link,gear}=live;
@@ -334,7 +334,7 @@ const StoryLedger=(()=>{
     save();hud();window.LeafWindows?.refresh();
    }
   });
-  mounted={player,slot,sex,gear,detach};
+  mounted={player,slot,sex,gear,detach,job:player.job};
  }
  function defeat(player,slot,mob,q,kind){
   const a=player.story;

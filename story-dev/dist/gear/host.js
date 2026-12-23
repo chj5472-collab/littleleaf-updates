@@ -10,7 +10,8 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  const onSite=target=>!wind.includes(target)||(typeof Story!=='undefined'&&Story.shopAt()?.target===target&&
   player===p&&slot===activeCharacterSlot);
  let shop=null,scene=null,closed=false;
- const valid=()=>!closed&&!player.job&&gear===player.gear;
+ const job=player.job;
+ const valid=()=>!closed&&player.job===job&&gear===player.gear;
  function price(kind,counter,itemId){
   if(!valid()||shop!==counter||!shop)return null;
   const offer=window.LeafFirstJob?.offer?.(itemId);
@@ -38,7 +39,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   return Number.isSafeInteger(value)&&value>0?value:null;
  }
  function open(at){
-  if(!valid()||shop||!['duncan','camp','veron',...wind].includes(at.target)||!onSite(at.target)||!link.interact(at))return false;
+  if(!valid()||shop||(job&&(!window.LeafEquipment.capitalGear(at)||Story.shopAt()?.scene!==at.scene))||!['duncan','camp','veron',...wind].includes(at.target)||!onSite(at.target)||!link.interact(at))return false;
   scene=at.scene;shop=at.target;return true;
  }
  function close(){
@@ -85,7 +86,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
       window.LeafOptions&&!window.LeafOptions.maySell(row)))return false;
    result=kind==='sell'?model.sell(uid,amount):model.buy(itemId,amount);
   }else{
-   if(shop||!row||!all.includes(row.itemId))return false;
+   if(job||shop||!row||!all.includes(row.itemId))return false;
    // The active knife quest already owns its UID-specific manual action.
    if(player.story?.id==='knife'&&player.story.status==='active'&&!player.story.count)return false;
    const part=slots[all.indexOf(row.itemId)%slots.length];
