@@ -250,7 +250,7 @@ window.LeafBag=(()=>{
     (r.options===undefined||Array.isArray(r.options)&&(!r.options.length||window.LeafOptions?.describe(r.options).protected===false)));
    const variants=new Set();
    for(const r of safe){
-    const rank=first?api.plan(item).rank:window.LeafEquipment.gradeOf(r);
+    const rank=window.LeafEquipment.gradeOf(r);
     const variant=JSON.stringify(r.options||[]),option=r.options?.length?window.LeafOptions.describe(r.options).text:'';
     const spare=variants.has(variant)||(!option&&safe.length<group.length);
     offers.push({id,uid:r.uid,amount,rank,owned:group.length,variant,option,spare});
@@ -281,7 +281,7 @@ window.LeafBag=(()=>{
   const price=id=>host.price('sell',shop,id);
   if(!quoteSale(player,slot,price,first))return null;
   const name=r=>first?window.LeafFirstJob.get(r.id).name:items[ids.indexOf(r.id)].name;
-  const grade=r=>first?window.LeafFirstJob.plan(window.LeafFirstJob.get(r.id)).rarityName:window.LeafEquipment.gradeNames[r.rank-1];
+  const grade=r=>window.LeafEquipment.gradeNames[r.rank-1];
   const selected=new Set();
   let busy=false;
   function open(){

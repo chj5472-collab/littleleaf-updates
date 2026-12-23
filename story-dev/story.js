@@ -850,7 +850,7 @@ const Story=(()=>{
   for(const [i,item] of (loot.first||[]).entries()){
    const def=window.LeafFirstJob.get(item.itemId);
    const offset=!i?0:left<=right?-42*left++:42*right++;
-   add('gear',item,offset,7*(window.LeafFirstJob.plan(def).rank-1));
+   add('gear',item,offset,7*((item.lines||window.LeafFirstJob.plan(def).rank)-1));
   }
   if(loot.item){
    prepareDropArt();

@@ -111,7 +111,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    }
    if(kind==='equip'&&a.count===2&&a.hatUid===uid&&gear.equipped.hat===uid)a.count=3;
   }
-  if(kind==='buy'&&optionPolicy&&!window.LeafFirstJob?.offer?.(result.itemId))optionPolicy.acquired(result,'shop');
+  if(kind==='buy'&&optionPolicy)optionPolicy.acquired(result,'shop');
   changed({player,slot,kind,uid:result.uid??uid,shop});
   if(kind==='buy')window.LeafGearFeedback?.trade?.('buy');
   else if(['sell','misc','potion'].includes(kind))window.LeafGearFeedback?.trade?.('sell',player.coins-balance);

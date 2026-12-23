@@ -3041,3 +3041,53 @@ test('promoted HUD shows the clover count above both Milly objectives and only o
  j.entries[other].receipt={};j.entries[milly].counts=[5,5];
  assert.match(render(log.snapshot()),/밀리에게 보고하기/);
 });
+
+test('first job gear rolls once at drop, preserves unique lines on reload and reroll, and remembers the highest grade',()=>{
+ const {c,p,ledger}=eastGearLab(),E=c.LeafEquipment,F=c.LeafFirstJob,O=c.LeafOptions;
+ p.job='warrior';p.level=30;p.coins=1000;
+ const low='warrior_basic_10_greatsword',high='warrior_basic_15_greatsword';
+ for(const id of [low,'shared_rabbit_hat',high,'warrior_basic_30_cape']){
+  const n=[0,0,0,0,0,0];
+  for(let i=0;i<10000;i++)n[O.dropCount(i/10000,id)-1]++;
+  assert.deepEqual(n,id===low||id==='shared_rabbit_hat'?[7000,2500,500,0,0,0]:[7000,2500,450,50,0,0]);
+ }
+ for(const [id,roll,rank] of [[low,.70,2],[low,.999,3],[high,.95,3],[high,.995,4],[high,.01,1]]){
+  vm.runInContext('Math.random=()=>'+roll,c);
+  const drop=ledger.groundGear(p,0,id);
+  assert.equal(drop.lines,rank);
+  vm.runInContext('Math.random=()=>.1',c);
+  const row=ledger.collectGear(p,0,drop);
+  assert.equal(row.options.length,rank);
+  assert.equal(new Set(row.options.map(o=>Object.keys(o)[0])).size,rank);
+  assert.equal(F.detail(p,row).rarity,E.gradeNames[rank-1]);
+  assert.equal(E.gradeOf(row),rank);assert(O.describe(row.options).rank>0);
+  assert(!ledger.collectGear(p,0,drop));
+ }
+ const before=JSON.stringify(p.gear.inventory.map(r=>r.options));
+ ledger.restore(p);
+ assert.equal(JSON.stringify(p.gear.inventory.map(r=>r.options)),before);
+ assert.equal(E.bestGrade(p.gear,high),4);
+ const row=p.gear.inventory.find(r=>r.options.length===4);
+ const session=O.session({player:p,slot:0,current:()=>true,first:true,random:()=>.9});
+ const draw=session.draw(session.quote(row.uid));assert(draw&&session.resolve(draw,true));
+ assert.equal(row.options.length,4);assert.equal(E.gradeOf(row),4);assert.equal(row.options[3].attackFlat,2);
+ p.equipment={weapon:'greatsword'};p.gear.firstEquipped={weapon:row.uid};
+ assert.equal(F.stat(p,'attackFlat'),F.plan(F.get(high)).stat.value+2);
+});
+
+test('each basic set needs one matching weapon and six armor slots for exactly one percent attack',()=>{
+ const {c}=eastGearLab(),F=c.LeafFirstJob;
+ for(const level of [10,15,20,25,30])for(const weapon of ['greatsword','dualBlades','swordShield']){
+  const items=F.stock.filter(it=>it.level===level&&(!it.kit||it.kit===weapon));
+  const player={level,job:'warrior',equipment:{weapon},gear:{version:1,firstEquipped:{},inventory:[]}};
+  for(const item of items){
+   player.gear.inventory.push({uid:item.id,itemId:item.id,enhance:0,options:[]});
+   player.gear.firstEquipped[item.slot]=item.id;
+  }
+  assert.equal(items.length,7);
+  const full=F.stat(player,'attackPct');
+  assert.equal(F.setFacts(player,items[0])[1][2],'active');
+  F.clear(player,'hat');assert.equal(F.stat(player,'attackPct'),full-1);
+  assert.equal(F.setFacts(player,items[0])[1][2],'locked');
+ }
+});

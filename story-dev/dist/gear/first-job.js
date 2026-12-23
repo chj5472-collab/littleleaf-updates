@@ -51,7 +51,7 @@ window.LeafFirstJob=(()=>{
  const stock=Object.freeze(names.flatMap((line,tier)=>line.split('|').map((suffix,col)=>{
   const level=10+5*tier,part=types[col],kit=col<3?part:null;
   return Object.freeze({id:'warrior_basic_'+level+'_'+part,job:'warrior',level,tier,index:tier*9+col,
-   slot:kit?'weapon':part,kit,label:['대검','쌍검','방패검'][col],group:series[tier],set:null,
+   slot:kit?'weapon':part,kit,label:['대검','쌍검','방패검'][col],group:series[tier],set:'basic_'+level,
    warriorBasic:true,name:series[tier]+'의 '+suffix,rect:Object.freeze([96*col,96*tier,96,96])});
  })));
  // Retired offers are sellable and can be bought back, but never offered as new stock.
@@ -145,6 +145,7 @@ window.LeafFirstJob=(()=>{
    parts.includes(part)&&get(id)?.slot===part&&g.collection.includes(id)));
  }
  const effects={
+  ...Object.fromEntries(stock.map(item=>[item.set,{7:{attackPct:1}}])),
   rabbit:{2:{walkPct:2},3:{radius:40}},fairy:{2:{attackPct:2},3:{rest:2}},
   vampire:{2:{critChancePct:3},3:{drain:2}},storm:{2:{walkPct:3},3:{speed:4}},
   rage:{2:{attackPct:3},3:{rage:5}},moon:{2:{critChancePct:4},3:{critDamagePct:12}},
@@ -587,8 +588,8 @@ window.LeafFirstJob=(()=>{
   const item=piece(row.itemId),d=plan(item),E=window.LeafEquipment;
   const level=row.enhance||0,options=row.options||[];
   const stat=item.starter?starterStat(row):{...d.stat,value:power(d.stat,level)};
-  const quality=item.starter?E.gradeOf(row):d.rank;
-  const rarity=item.starter?E.gradeNames[quality-1]:d.rarityName;
+  const quality=E.gradeOf(row);
+  const rarity=E.gradeNames[quality-1];
   const job=item.starter?'모험가 · 모든 1차 직업':jobNames[item.job]||'공용';
   const facts=[['착용 직업',job],['장착 부위',slotNames[item.slot]],
    ['착용 레벨','Lv. '+d.level,a.level<d.level?'locked':null]];

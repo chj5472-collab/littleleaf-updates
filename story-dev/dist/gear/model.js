@@ -123,16 +123,24 @@
       if(!row||row.pending||!canWear(player,row.itemId)||slots[allIds.indexOf(row.itemId)%7]!==part)return 0;
       return intrinsic(row).value+(part==='gloves'&&Number.isInteger(row.enhance)&&row.enhance>0&&row.enhance<=3?row.enhance:0);
     }
+    function itemPlan(id){
+      const it=first(id);
+      return it?window.LeafFirstJob.plan(it):null;
+    }
     function gradeOf(item){
-      return Math.min(allIds.includes(item?.itemId)?gradeCap(levelOf(item.itemId)):gradeNames.length,Math.max(1,Array.isArray(item?.options)?item.options.length:0));
+      const id=item?.itemId,plan=itemPlan(id);
+      const lines=Array.isArray(item?.options)?item.options.length:0;
+      return Math.min(gradeCap(plan?.level??levelOf(id)),lines||plan?.rank||1);
     }
     function bestGrade(gear,id){
-      if(!allIds.includes(id)||!gear?.collection?.includes(id))return 0;
+      if(!gear?.collection?.includes(id))return 0;
+      const plan=itemPlan(id);
+      if(!allIds.includes(id)&&!plan)return 0;
       const rank=gear.bestGrades?.[id];
-      return Number.isInteger(rank)&&rank>0&&rank<=gradeNames.length?Math.min(rank,gradeCap(levelOf(id))):1;
+      return Number.isInteger(rank)&&rank>0&&rank<=gradeNames.length?Math.min(rank,gradeCap(plan?.level??levelOf(id))):1;
     }
     function rememberGrade(gear,item){
-      if(item.pending||!allIds.includes(item.itemId))return;
+      if(item.pending||!allIds.includes(item.itemId)&&!first(item.itemId))return;
       const rank=gradeOf(item);
       if(rank>1&&rank>bestGrade(gear,item.itemId))(gear.bestGrades??={})[item.itemId]=rank;
     }

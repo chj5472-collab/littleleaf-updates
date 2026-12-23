@@ -118,11 +118,11 @@ const StoryLedger=(()=>{
   return result;
  }
  function groundGear(player,slot,itemId,lesson=false){
-  if(first(itemId)&&!window.LeafFirstJob.enabled)return null;
+  if(first(itemId)&&!window.LeafFirstJob.enabled&&!window.LeafFirstJob.wearable(first(itemId)))return null;
   return makeDrop(player,slot,itemId,lesson);
  }
  function makeDrop(player,slot,itemId,lesson){
-  const lines=lesson?1:E.allIds.includes(itemId)?window.LeafOptions?.dropCount(Math.random())??1:null;
+  const lines=lesson?1:window.LeafOptions?.dropCount(Math.random(),itemId)??1;
   const drop=Object.freeze(lesson?{itemId,lesson:true,lines}:lines?{itemId,lines}:{itemId});
   unclaimed.set(drop,{player,slot});
   return drop;

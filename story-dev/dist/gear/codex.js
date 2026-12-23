@@ -114,7 +114,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   const registered=i=>i<ids.length?book.has(ids[i]):collection.has(entries[i-ids.length].item.id);
   const found=book.size+entries.filter(({item})=>collection.has(item.id)).length;
   const first=window.LeafFirstJob;
-  const outlined=item=>arrived!==null&&!item.set;
+  const outlined=item=>arrived!==null&&(!item.set||item.warriorBasic);
   const hiddenTag=item=>outlined(item)?'일반 장비 · 실루엣':'미공개 장비';
   function designData({item,plan,group}){
    if(!advanced&&!collection.has(item.id)){
@@ -122,8 +122,9 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
      tag:hiddenTag(item),detail:'1차 전직 후 정보가 공개돼요.',
      facts:item.warriorBasic?[['능력치','?']]:[['능력치','?'],['세트 효과','?']]};
    }
+   const best=window.LeafEquipment.bestGrade(player.gear,item.id);
    return {title:item.name,icon:()=>first.icon(item),
-    tag:'Lv.'+plan.level+' · '+plan.rarityName+' · '+(item.label||parts[item.slot]),
+    tag:'Lv.'+plan.level+' · '+(best?window.LeafEquipment.gradeNames[best-1]:plan.rarityName)+' · '+(item.label||parts[item.slot]),
     detail:plan.statText,source:plan.level===10?first.source(player,item,true):plan.questTitle,
     facts:[...(item.job?[['착용 직업',jobs[item.job]]]:[]),
      ...(item.set?[['세트',group.title]]:[]),
@@ -241,7 +242,10 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
      group.basic?(arrived?'Lv.'+group.level+' ':'')+'기본 장비':group.level?'? 세트':'일반 장비';
     label.append(el('strong','',title+' ('+count+'/'+group.rows.length+')'));
     if(!advanced&&group.level&&!group.basic)label.append(el('span','','세트 효과 ?'));
-    else if(advanced&&group.job)label.append(el('span','',jobs[group.job]));
+    else if(advanced&&group.basic){
+     const item=group.rows[0].item,n=first.load(player).counts[item.set]||0;
+     label.append(el('span','',n+'/7 착용 · 공격력 +1%'+(n===7?' 발동':'')));
+    }else if(advanced&&group.job)label.append(el('span','',jobs[group.job]));
     grid.append(label);
     group.rows.forEach(({item,plan},j)=>{
      const i=start+j;

@@ -8,7 +8,7 @@
   common:Object.freeze({id:'common',name:'일반',rank:1}),
   rare:Object.freeze({id:'rare',name:'희귀',rank:2}),
   heroic:Object.freeze({id:'heroic',name:'영웅',rank:3}),
-  relic:Object.freeze({id:'relic',name:'유물',rank:4})
+  relic:Object.freeze({id:'relic',name:'유니크',rank:4})
  });
  const slots=Object.freeze({
   weapon:['공격력','attackFlat',[8,12,16,22]],
@@ -25,6 +25,7 @@
   grove:['heroic',20],falcon:['relic',28],tiger:['heroic',20],dragon:['relic',28]
  });
  const effects=Object.freeze({
+  ...Object.fromEntries([10,15,20,25,30].map(level=>['basic_'+level,[[7,'공격력 +1%']]])),
   rabbit:[[2,'보행 속도 +2%'],[3,'아이템 획득 반경 +40']],
   fairy:[[2,'공격력 +2%'],[3,'전투 종료 시 HP 2% 회복']],
   vampire:[[2,'치명타 확률 +3%p'],[3,'피해 흡혈 2%']],

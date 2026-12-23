@@ -379,7 +379,7 @@ window.LeafGearUI=(()=>{
     if(!offer||row.pending)continue;
     const item=offer.item,plan=first.plan(item);
     result.bag.push({i:list.indexOf(item.id),itemId:item.id,part:window.LeafEquipment.slots.indexOf(item.kit?'blade':item.slot),
-     uid:row.uid,grade:1,base:{text:plan.statText},option:window.LeafOptions.describe(row.options),
+     uid:row.uid,grade:window.LeafEquipment.gradeOf(row),base:{text:plan.statText},option:window.LeafOptions.describe(row.options),
      level:row.enhance||0,worn:first.equipped(player,row),required:plan.level});
    }
    return result;
@@ -505,7 +505,7 @@ window.LeafGearUI=(()=>{
    const bag=owned.map((r,n)=>{
     const i=items.length+n,item=catalog[i];
     return {i,itemId:r.itemId,uid:r.uid,level:r.enhance,worn:first.equipped(p,r),
-     grade:first.plan(item).rank,part:Object.keys(window.LeafFirstJobGearData.slots).indexOf(item.slot),
+     grade:window.LeafEquipment.gradeOf(r),part:Object.keys(window.LeafFirstJobGearData.slots).indexOf(item.slot),
      option:window.LeafOptions.describe(r.options)};
    }).concat(old);
    if(storedCount&&owned.length)acquisitionOrder(bag);
