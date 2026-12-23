@@ -100,21 +100,11 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
    icon:()=>glyph(i),tier:quality-1};
  }
  function job(item,current,worn,armor=false,jobName='현재 직업'){
-  const keys=[['atk','공격력',''],['interval','기본 간격','초'],['range','사거리',''],
-   ['def','방어력',''],['mp','최대 MP',''],['pierce','관통','마리']];
-  const changes=[];
-  if(!worn&&(current||armor)){
-   for(const [key,label,unit] of keys){
-    const n=diff(item[key]||0,current?.[key]||0);
-    if(n)changes.push({...change(label,n,unit,key==='interval'),
-     range:(current?.[key]||0)+unit+' → '+(item[key]||0)+unit});
-   }
-  }
-  return {title:item.name,tag:armor?'직업 상의':'직업 무기',
-   facts:[['착용 직업',jobName],['장착 부위',armor?'상의':'무기'],['분류','기존 직업 장비']],
-   equipped:worn?'현재 착용 중':
-   '현재 착용　'+(current?.name||'없음'),changes,
-   note:!worn&&current&&!changes.length?'교체 시 능력치 변화 없음':''};
+  const stats=[['atk','공격력',''],['def','방어력',''],['mp','최대 MP',''],['pierce','관통','마리'],
+   ['interval','기본 간격','초'],['range','사거리','']];
+  const values=stats.filter(([key])=>Number.isFinite(item[key])).map(([key,label,unit])=>({label,value:item[key],unit}));
+  return {title:item.name,quality:1,base:values[0],card:{level:0,options:[],extra:values.slice(1)},
+   facts:[['착용 직업',jobName],['장착 부위',armor?'상의':'무기'],['착용 레벨','Lv. 10']]};
  }
  // Display facts in a shared structure without modifying inventory or stat data.
  function facts(info){
@@ -135,6 +125,12 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
  }
  function panel(data){
   const box=el('section','ll-detail-panel');
+  if(data.card){
+   box.classList.add('ll-equipment-panel');
+   box.style.setProperty('--trim',window.LeafEquipment.gradeColors[data.quality-1]);
+   renderCard(box,data);
+   return box;
+  }
   box.append(el('strong','ll-detail-title',data.title||'장비 상세'));
   if(data.tag)box.append(el('small','ll-detail-tag',data.tag));
   if(data.facts?.length)box.append(facts(data));
@@ -193,7 +189,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
  function follow({clientX:x,clientY:y}){
   position({left:x,right:x,top:y,bottom:y});
  }
- function abilityRows(base,{options,stock}){
+ function abilityRows(base,{options,extra=[]}){
   const block=el('div','ll-tip-stats');
   block.append(el('strong','ll-stat-heading','능력치'));
   function add(group,label,value,color){
@@ -202,8 +198,8 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
    row.append(el('span','ll-stat-group',group),el('span','ll-stat-name',label),el('strong','ll-stat-value',value));
    block.append(row);
   }
-  add('고유 옵션',base.label,signed(base.value)+base.unit,base.color);
-  if(stock)add('추가 옵션','구매 시 무작위','1줄');
+  for(const [i,stat] of [base,...extra].filter(Boolean).entries())
+   add(i?'':'고유 옵션',stat.label,signed(stat.value)+stat.unit,stat.color);
   let group='추가 옵션';
   for(const option of options){
    const crit=window.LeafOptions.critical([option]);
@@ -218,11 +214,18 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
      add(group,key==='attackFlat'?'고정 공격력':label,signed(n)+unit);
      known=true;group='';
     }
-    if(!known)add(group,'기존 옵션','');
+    if(!known)continue;
    }
    group='';
   }
   return block;
+ }
+ function renderCard(target,data){
+  const line=el('div','ll-tip-top'),title=el('div','ll-tip-caption'),level=data.card.level;
+  if(data.icon)line.append(data.icon());
+  title.append(el('strong','ll-tip-name',data.title+(level?' (+'+level+')':'')));
+  line.append(title,el('strong','ll-tip-grade',data.rarity||window.LeafEquipment.gradeNames[data.quality-1]));
+  target.replaceChildren(line,facts({facts:data.facts.filter(([label])=>label!=='등급')}),abilityRows(data.base,data.card));
  }
  function show(cell,data,pin,event){
   if(!data)return;
@@ -251,15 +254,11 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   if(data.quality)tip.style.setProperty('--trim',window.LeafEquipment.gradeColors[data.quality-1]);
   else tip.style.removeProperty('--trim');
   tip.style.borderColor=data.quality?'var(--trim)':'';tip.dataset.pinned=String(pin);
-  const line=el('div','ll-tip-top'),title=el('div','ll-tip-caption');
   cell.readBadge?.();
-  if(data.icon)line.append(data.icon());
-  if(data.card){
-   const {level}=data.card;
-   title.append(el('strong','ll-tip-name',data.title+(level?' (+'+level+')':'')));
-   line.append(title,el('strong','ll-tip-grade',window.LeafEquipment.gradeNames[data.quality-1]));
-   tip.replaceChildren(line,facts({facts:data.facts.filter(([label])=>label!=='등급')}),abilityRows(data.base,data.card));
-  }else{
+  if(data.card)renderCard(tip,data);
+  else{
+   const line=el('div','ll-tip-top'),title=el('div','ll-tip-caption');
+   if(data.icon)line.append(data.icon());
    title.append(el('strong','ll-tip-name',data.title),el('small','ll-tip-type',[data.tag,data.stage].filter(Boolean).join(' · ')));
    line.append(title);tip.replaceChildren(line);
    if(data.facts?.length)tip.append(facts(data));

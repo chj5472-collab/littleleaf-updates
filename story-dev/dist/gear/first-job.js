@@ -564,7 +564,7 @@ window.LeafFirstJob=(()=>{
   if(part==='weapon')equipment.weapon=remove?null:item.kit;
   const gear={...a.gear,firstEquipped:{...a.gear.firstEquipped,[part]:remove?null:row.uid}};
   const next=load({...a,gear,equipment},true);
-  const facts=[[remove?'해제 후':'교체 대상',remove?'빈 슬롯':old?.name||(part==='shirt'&&a.equipment.armor?'수련복':part==='weapon'&&a.equipment.weapon?'기본 무기':'빈 슬롯')]];
+  const facts=[];
   for(const [label,key] of [...Object.values(plans.slots),['최대 MP','maxMp'],['받는 피해 감소','reduce'],['공격속도','haste']]){
    const from=(before.stats[key]||0)+(key==='defense'&&a.equipment.armor?2:0);
    const to=(next.stats[key]||0)+(key==='defense'&&equipment.armor?2:0);
@@ -574,23 +574,25 @@ window.LeafFirstJob=(()=>{
   }
   if(old?.chapter&&next.items[part]!==old)facts.push(['고유 효과 해제',old.skill+' · '+old.description,'loss']);
   if(item.chapter&&next.items[part]===item&&old!==item)facts.push(['고유 효과 적용',item.skill,'gain']);
-  if(facts.length===1)facts.push(['기본 수치','변화 없음']);
   if(old?.set&&old.set!==item.set)facts.push(...setFacts(a,old,next));
   return facts.concat(setFacts(a,item,next));
  }
- function detail(a,row,remove=false){
-  const item=piece(row.itemId),d=plan(item),option=window.LeafOptions.describe(row.options);
-  if(item.starter){
-   const v=starterStat(row);
-   return {title:item.name+(row.enhance?' +'+row.enhance:''),tag:window.LeafEquipment.gradeNames[v.rank-1]+' · Lv. '+item.level,
-    icon:()=>icon(item),detail:v.label+' +'+v.value+v.unit+' · '+option.text,
-    facts:[['추가 옵션',option.text],...comparison(a,row,remove)],source:'모험가 장비',
-    meta:item.slot==='weapon'?'전직 전용 스킬은 직업 무기 착용 시 사용 가능':equipped(a,row)?'착용 중':'보유 중'};
-  }
-  return {title:item.name+(row.enhance?' +'+row.enhance:''),tag:d.rarityName+' · Lv. '+d.level,
-   icon:()=>icon(item),detail:d.stat.label+' +'+power(d.stat,row.enhance)+d.stat.unit+' · '+option.text,
-   facts:[...(item.chapter?[[item.skill,item.description,'active']]:[]),...(!usable(a,item)?[['착용 조건','Lv. '+d.level+' 필요 · 현재 Lv. '+a.level,'loss']]:[]),['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text+(option.critical?' · 옵션 확률 합계 최대 40%p, 추가 피해는 최고값만 적용':'')],...comparison(a,row,remove)],
-   source:source(a,item),meta:remove?'해제 예상 · 1차 장비 보너스 기준':!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중 · 1차 장비 보너스 비교 (무기 계열 고유 수치 제외)'};
+ const jobNames={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'};
+ const slotNames={weapon:'무기',hat:'투구',shirt:'상의',pants:'하의',gloves:'장갑',boots:'신발',cape:'망토'};
+ function detail(a,row){
+  const item=piece(row.itemId),d=plan(item),E=window.LeafEquipment;
+  const level=row.enhance||0,options=row.options||[];
+  const stat=item.starter?starterStat(row):{...d.stat,value:power(d.stat,level)};
+  const quality=item.starter?E.gradeOf(row):d.rank;
+  const rarity=item.starter?E.gradeNames[quality-1]:d.rarityName;
+  const job=item.starter?'모험가 · 모든 1차 직업':jobNames[item.job]||'공용';
+  const facts=[['착용 직업',job],['장착 부위',slotNames[item.slot]],
+   ['착용 레벨','Lv. '+d.level,a.level<d.level?'locked':null]];
+  if(item.chapter)facts.push([item.skill,item.description,'active']);
+  const base={...stat,color:stat.color||E.gradeColors[quality-1],text:stat.label+' +'+stat.value+stat.unit};
+  const option=window.LeafOptions.describe(options);
+  return {title:item.name,tag:rarity+' · Lv. '+d.level,icon:()=>icon(item),quality,rarity,
+   facts,base,source:item.starter?null:source(a,item),card:{level,options},detail:base.text+(option.rank?' · '+option.text:'')};
  }
  return Object.freeze({piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,stock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

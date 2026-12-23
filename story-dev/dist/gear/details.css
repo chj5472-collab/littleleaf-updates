@@ -24,7 +24,7 @@
 .ll-gear-tip[hidden],body:has(#menuBackdrop[hidden])>:is(.ll-gear-tip,.ll-tip-shield){display:none}
 body:has(dialog.ll-shop[open]) > #ll-item-tooltip[data-shop-hover=true]:not([hidden]){display:block}
 .ll-tip-top{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid #dfc68d66}
-.ll-tip-top>:is(.ll-icon,img,.ll-hoe,.loot-icon){
+.ll-tip-top>:is(.ll-icon,img,canvas,.ll-hoe,.loot-icon){
  box-sizing:border-box;display:grid;place-items:center;width:46px;height:46px;flex:none;
  object-fit:contain;border-radius:8px;box-shadow:0 0 0 1px var(--trim),inset 0 0 9px #8a49284d;
  background-color:#f9e9c2;color:#226554;font-size:25px;image-rendering:pixelated
@@ -111,3 +111,9 @@ body:has(dialog.ll-shop[open]) > #ll-item-tooltip[data-shop-hover=true]:not([hid
 .ll-stat-row{display:grid;grid-template-columns:5em minmax(0,1fr) 4.5em;gap:6px;align-items:baseline;color:#fff5d4}
 .ll-stat-group{color:#c4dac7;font-weight:500}
 .ll-stat-value{text-align:right}
+
+.ll-detail-panel.ll-equipment-panel{background:#102f29;border-color:var(--trim);color:#fff5d4;gap:6px}
+.ll-equipment-panel .ll-fact-label{color:#c4dac7}
+.ll-equipment-panel .ll-fact-value{color:#fff5d4}
+.ll-equipment-panel .ll-detail-fact[data-gear-tone=locked] .ll-fact-value{color:#ffad99}
+.ll-equipment-panel .ll-tip-top>:is(canvas,img,.ll-icon){width:40px;height:40px;flex:none}

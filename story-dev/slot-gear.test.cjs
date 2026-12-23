@@ -359,6 +359,34 @@ test('promotion preserves all starter tiers, existing job slots and rolled stats
  assert.equal(api.load(a).items.hat.id,E.allIds[15]);
 });
 
+test('equipment cards use one compact layout and shop copies keep their actual options',()=>{
+ const {c,api,all}=profession();
+ const a=c.p,E=c.LeafEquipment;
+ for(const it of [...all,...E.allIds.map(id=>api.piece(id))]){
+  const row={itemId:it.id,uid:'held',enhance:0,options:[]};
+  const data=api.detail(a,row);
+  assert.deepEqual(Array.from(data.facts,f=>f[0]),['착용 직업','장착 부위','착용 레벨']);
+  assert.equal(data.card.options.length,0);
+  assert.ok(data.base.label&&Number.isFinite(data.base.value));
+  assert.doesNotMatch(data.detail,/없음|보유|비교|획득|교체/);
+  assert(!data.meta&&!data.changes);
+ }
+ const live=fs.readFileSync(__dirname+'/dist/gear/live.js','utf8');
+ const shop=vm.runInContext('(()=>{const ids=[],items=[],info={};'+live.slice(live.indexOf(' function tradeView('),live.indexOf(' const hideTip=info.hide'))+';return tradeView()})()',c);
+ const item=api.stock.find(it=>it.slot==='hat'),i=shop.ids.indexOf(item.id);
+ const row={itemId:item.id,uid:'hat',enhance:2,options:[{attackPct:2},{walkPct:1}]};
+ a.gear.inventory=[row,{...row,uid:'other',enhance:0,options:[]}];
+ const before=JSON.stringify(a.gear);
+ assert.equal(shop.info.gear(a,0,i).card.options.length,0);
+ assert.equal(shop.info.gear(a,0,i,'other').card.level,0);
+ assert.equal(shop.info.gear(a,0,i,'hat').card.level,2);
+ assert.equal(shop.info.gear(a,0,i,'hat').card.options.length,2);
+ assert.equal(JSON.stringify(a.gear),before);
+ a.gear.inventory=[];
+ assert.equal(shop.info.gear(a,0,i,'hat'),null);
+ assert.equal(shop.info.receipt(a,row).card.options[1].walkPct,1);
+});
+
 function registrationLab(){
  const {c,api,all}=profession(),pending=[],shown=[],sounds=[];
  let clock=0,shop=false;
@@ -439,4 +467,33 @@ test('all current first-job registrations survive UI loading and preserve starte
  c.p.job=null;
  assert(model.receive('iron_dagger'));c.LeafGearUI.trackBag();flush();
  assert.deepEqual(shown.at(-1),['무쇠 단검','i']);
+});
+
+test('hover and equipped panels omit comparisons, sources and empty option labels',()=>{
+ const {c,api}=profession(),noop=()=>{};
+ function el(tag,cls,text=''){
+  return {tag,cls,text,children:[],style:{setProperty:noop},dataset:{},classList:{add:noop},
+   isConnected:true,closest:()=>null,setAttribute:noop,removeAttribute:noop,remove:noop,
+   append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},
+   getBoundingClientRect:()=>({left:0,right:10,top:0,bottom:10})};
+ }
+ const body=el('body'),cell=el('button'),content=n=>[n.text,...n.children.map(content)].join(' ');
+ Object.assign(c,{document:{body,createElement:el,addEventListener:noop},addEventListener:noop});
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/details.js','utf8'),c);
+ const ui=c.LeafItemDetails({el});
+ for(const item of [api.stock[3],api.stock[4],api.get('shared_rabbit_hat'),api.piece('iron_dagger'),null]){
+  for(const count of [0,2]){
+   const data=item?api.detail(c.p,{itemId:item.id,enhance:count,options:count?[{attackPct:2},{walkPct:1}]:[]}):
+    ui.job({name:'검과 방패',atk:8,def:5},null,false,false,'전사');
+   ui.attach(cell,()=>true,()=>data);
+   cell.onmouseenter({});
+   const shown=content(body.children.at(-1));
+   assert.equal(shown,content(ui.panel(data)));
+   assert.match(shown,/착용 직업.*장착 부위.*착용 레벨.*능력치.*고유 옵션/);
+   assert.doesNotMatch(shown,/교체|비교|획득|보유|없음|→|해제 후/);
+   if(count&&item)assert.match(shown,/\(\+2\).*추가 옵션.*공격력.*\+2%.*보행 속도.*\+1%/);
+   else assert.doesNotMatch(shown,/추가 옵션|\(\+0\)/);
+   cell.onmouseleave();
+  }
+ }
 });

@@ -32,7 +32,7 @@ window.LeafOptions=(()=>{
   if(crit)return {rank:crit.rank,label:ranks[crit.rank],protected:crit.rank>1,
    text:'치명타 확률 +'+crit.chance+'%p · 치명타 데미지 +'+crit.damage+'%',critical:true};
   if(list===undefined||Array.isArray(list)&&!list.length)
-   return {rank:0,label:ranks[0],text:'추가 옵션 없음',protected:false};
+   return {rank:0,label:ranks[0],text:'',protected:false};
   const lines=[];
   let rank=0;
   if(Array.isArray(list))for(const o of list){

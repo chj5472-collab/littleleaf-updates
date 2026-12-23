@@ -231,14 +231,15 @@ window.LeafForgeScreen=(()=>{
   function compare(q,won=false){
    const canTry=!q.reason||q.reason==='funds';
    const unit=q.stat==='attackFlat'?'':'%';
-   const option=session.optionText?.(q.uid)||'추가 옵션 없음';
+   const option=session.optionText?.(q.uid);
    const value=(n)=>q.value===null?'기본 효과 없음':labels[q.stat]+' +'+n+unit;
    const pair=el('div','lf-pair');
    function column(label,level,n){
     const col=el('div','lf-side');
     const stat=el('strong','lf-stat',q.value===null&&q.baseText?q.baseText:value(n));
     if(q.baseColor){stat.style.color=q.baseColor;stat.style.background='#102f29'}
-    col.append(el('span','lf-caption',label+'  +'+level),stat,el('small','lf-extra',option));
+    col.append(el('span','lf-caption',label+'  +'+level),stat);
+    if(option)col.append(el('small','lf-extra',option));
     return col;
    }
    const left=column(won?'강화 전':'현재 장비',q.level-Number(won),q.value-Number(won));

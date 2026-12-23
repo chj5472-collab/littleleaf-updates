@@ -369,11 +369,8 @@ window.LeafGearUI=(()=>{
    if(!item)return glyph(i);
    const art=first.icon(item);art.style.backgroundImage='none';art.classList.add('ll-icon');return art;
   }
-  function detail(i){
-   const item=design(i),plan=first.plan(item),offer=first.offer(item.id);
-   return {title:item.name,tag:'일반 · Lv.'+plan.level,icon:()=>icon(i),
-    detail:plan.statText,meta:'판매가 '+offer.sell+' 코인',
-    facts:[['착용 조건',first.wearable(item)?'전사 · Lv. '+plan.level+' 이상':'현재 착용 불가'],['획득처',offer.shop?plan.acquisition:'기존 보유 장비 · 판매 종료']]};
+  function detail(player,i,row){
+   return {...first.detail(player,row||{itemId:list[i]}),icon:()=>icon(i)};
   }
   function inventory(player){
    const result=read(player);
@@ -388,8 +385,12 @@ window.LeafGearUI=(()=>{
    return result;
   }
   return {ids:list,items:catalog,glyph:icon,read:inventory,info:{...info,
-   gear:(a,s,i,...args)=>design(i)?detail(i):info.gear(a,s,i,...args),
-   receipt:(a,row)=>first?.offer?.(row.itemId)?detail(list.indexOf(row.itemId)):info.receipt(a,row)}};
+   gear:(a,s,i,uid,...args)=>{
+    if(!design(i))return info.gear(a,s,i,uid,...args);
+    const row=uid==null?null:a.gear?.inventory?.find(r=>r.uid===uid&&r.itemId===list[i]);
+    return uid!=null&&!row?null:detail(a,i,row);
+   },
+   receipt:(a,row)=>first?.offer?.(row.itemId)?detail(a,list.indexOf(row.itemId),row):info.receipt(a,row)}};
  }
  const hideTip=info.hide,organizer=window.LeafBag;
  function broomIcon(){
@@ -509,12 +510,12 @@ window.LeafGearUI=(()=>{
     for(const entry of managed?.rows||[]){
      if(entry.stored){
       const {i,uid,level}=entry;
-      const row=gear.inventory.find(r=>r.uid===uid),it=first?.piece(ids[i]);
+      const it=first?.piece(ids[i]);
       const toggle=first?.usable(p,it)?()=>first.equip(record.player,record.slot,it.slot,entry.worn?null:uid):null;
       const cell=add(glyph(i),items[i].name+' · 모험가',entry.worn,toggle,null,'',()=>{
        const data=info.gear(p,record.slot,i,uid);
        if(!toggle||!data)return data;
-       return {...data,facts:data.facts.concat(first.comparison(p,row,entry.worn)),
+       return {...data,
         help:'더블 클릭으로 '+(entry.worn?'해제':'착용')+(it.slot==='weapon'?' · 전직 스킬은 직업 무기 착용 시 사용 가능':'')};
       },()=>{if(active())managed.choose(entry)});
       managed.decorate(cell,entry);
@@ -664,14 +665,8 @@ window.LeafGearUI=(()=>{
   side.append(head(i,items[i].name,grade(i)));
   const figures=el('div','ll-compare');
   const selectedInfo=info.gear(p,visitor.slot,i);
-  figures.append(el('strong','',items[i].label+' · '+shopName(i)),el('span','','기본 효과　'+selectedInfo.detail),
-   info.facts(selectedInfo),info.compare(selectedInfo),el('small','',selected.resale?'보유 장비 판매':(host?'가격　':'시험 가격　')+cost(i)));
-  if(i>=14){
-   figures.append(el('strong','ll-source',selectedInfo.source),
-    el('small','',book.has(ids[i])?'몬스터 드롭 · 등록 완료':'미등록 · 위 사냥터에서 획득 가능'));
-  }
+  figures.append(info.panel(selectedInfo),el('small','',selected.resale?'보유 장비 판매':(host?'가격　':'시험 가격　')+cost(i)));
   if(state().preview)figures.append(el('small','','외형 미리보기　'+(shown>=0?items[shown].name:part===0?(field.hoe?.()?'호미':'빈손'):'기본 복장')));
-  if(shown>=0&&shown!==i)figures.append(el('small','','기본값 비교　'+effect(shown)+' → '+effect(i)));
   if(i===0){
    if(shop&&!p.gear?.claimed?.['story.knife'])
     figures.append(el('small','','던컨의 단검 수업을 수락하면 무쇠 단검을 받아요.'));

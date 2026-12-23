@@ -38,12 +38,7 @@ window.LeafGearSwap=({details,slot,rows,bag,items,grade,glyph,el,btn,info,valid,
   if(!data)return expired();
   selected=row;
   for(const [candidate,tile] of choices)tile.setAttribute('aria-pressed',String(row===candidate));
-  const title=el('div','lsw-title');
-  title.append(el('strong','',data.title),el('span','',data.stage));
-  const option=data.option;
-  summary.replaceChildren(title,el('div','lsw-total',data.detail),
-   el('div','lsw-option',option.rank?option.label+' 옵션 포함 · '+option.text:'추가 옵션 없음'),
-   info.facts(data),info.compare(data));
+  summary.replaceChildren(info.panel(data));
   action.textContent=row.worn?'해제':data.usable===false?'Lv.'+data.required+'부터 착용':'착용';
   action.dataset.remove=String(row.worn);
   action.disabled=!row.worn&&data.usable===false;
@@ -55,7 +50,7 @@ window.LeafGearSwap=({details,slot,rows,bag,items,grade,glyph,el,btn,info,valid,
   const copies=rows.some(other=>other!==row&&other.i===row.i);
   const name=(copies?(bag.indexOf(row)+1)+'번 · ':'')+items[row.i].name+(row.level?' +'+row.level:'');
   const text=el('span','lsw-copy');
-  text.append(el('strong','',name),el('span','',grade(row.i,row.grade)+' · '+row.option.text));
+  text.append(el('strong','',name),el('span','',grade(row.i,row.grade)+(row.option.rank?' · '+row.option.text:'')));
   tile.append(glyph(row.i),text);
   if(row.worn)tile.append(el('span','lsw-worn','착용 중'));
   info.attach(tile,active,()=>{
