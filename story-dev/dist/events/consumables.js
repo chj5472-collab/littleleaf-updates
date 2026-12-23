@@ -197,6 +197,7 @@ window.LeafConsumables=(()=>{
   if(!n)return fail('empty',item.name+'이(가) 없어요.');
   if(d.until[item.group]>now)return fail('cooldown','잠시 후 다시 사용해 주세요.');
   if(item.town){
+   if(typeof RabbitStory!=='undefined'&&RabbitStory.block())return fail('blocked',RabbitStory.refusal);
    const map=MAPS[p.map];
    // Collection hunts are side trips from camp, outside the chapter portal graph.
    const fromHunt=!!p.story.huntTrip;

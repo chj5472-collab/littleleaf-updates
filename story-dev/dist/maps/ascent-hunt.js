@@ -13,13 +13,13 @@ const AscentHunt=(()=>{
   ['puffRabbit',142,10,16,.86,4,7,0]
  ];
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
- let sheet,loaded;
+ const sheets=[];
  function image(k){
-  if(loaded!==k){
-   sheet=new Image();sheet.decoding='async';
-   sheet.src='assets/story/ascent/'+rows[k][0]+'.webp';loaded=k;
+  if(!sheets[k]){
+   const sheet=sheets[k]=new Image();sheet.decoding='async';
+   sheet.src='assets/story/ascent/'+rows[k][0]+'.webp';
   }
-  return sheet;
+  return sheets[k];
  }
  function slots(map){
   const out=[],ropes=map.traversal.climbs;
@@ -45,19 +45,20 @@ const AscentHunt=(()=>{
    source:'story',cool:1+Math.random(),facing:Math.random()<.5?-1:1});
  }
  function populate(map){
+  if(mobs.some(m=>m.site?.last))return;
   if(mobs.some(m=>m.site&&m.site.k===map.ascent))return;
   image(map.ascent);mobs=slots(map).map(create);
  }
  function respawn(){
   for(let i=0;i<mobs.length;i++){
    const m=mobs[i];
-   if(!m.site||m.alive||m.t>0)continue;
+   if(!m.site||m.site.last||m.alive||m.t>0)continue;
    if(Math.abs(p.x-m.home)<112&&Math.abs(p.y-m.base)<90){m.t=.5;continue}
    mobs[i]=create(m.site);
   }
  }
  function defeat(m){
-  if(m.alive||m.paid||!mobs.includes(m)||m.site.k!==MAPS[p.map].ascent)return;
+  if(m.alive||m.paid||!mobs.includes(m)||(!m.site.last&&m.site.k!==MAPS[p.map].ascent))return;
   const [, , ,delay,chance,min,max,misc]=rows[m.site.k];
   m.paid=true;m.t=delay;m.death=m.site.k>=4?.8:fadeSeconds;m.knock=0;
   if(!p.story||m.source!=='story'||m.storyBoss)return;
@@ -147,6 +148,10 @@ const AscentHunt=(()=>{
   g.imageSmoothingEnabled=false;
   if(dead)g.translate(0,Math.round((m.base-m.y)*Math.min(1,fade*3)));
   const sprite=x=>g.drawImage(art,112*(frame%4),104*Math.floor(frame/4),112,104,x-56,-100-hop,112,104);
+  if(m.site.last&&!dead&&!hurt){
+   const drift=4+3*Math.sin(time*3.6);
+   g.save();g.globalAlpha*=.18;sprite(-drift);sprite(drift);g.restore();
+  }
   if(dash&&!dead&&!hurt){
    g.save();g.globalAlpha*=.21;sprite(26);g.globalAlpha*=.5;sprite(48);g.restore();
    for(let i=0;i<7;i++)mote(g,true,i,36+(i*17+t*246)%74,-9-i*7);

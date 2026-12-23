@@ -26,7 +26,7 @@ window.LeafChapter=(()=>{
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
  const completed=()=>!p.job&&!!p.story?.chapter&&state()?.index>=3;
- const trail=id=>!!MAPS[Story.ids[id]]?.landingJob||MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
+ const trail=id=>!!MAPS[Story.ids[id]]?.rabbit||!!MAPS[Story.ids[id]]?.landingJob||MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
  const travel=()=>on()||completed()&&(['wind','windhaven','hall'].includes(place())||trail(place()));
  const number=()=>(state()?.index||0)+1;
  const place=()=>MAPS[p.map]?.pathHall?'hall':MAPS[p.map]?.leonX?'ridge':MAPS[p.map]?.room?'mentor':MAPS[p.map]?.storyId;
@@ -121,6 +121,7 @@ window.LeafChapter=(()=>{
   pending.length=0;
   if(!completed())return;
   const s=state(),map=place();
+  if(s.palaceStep===12&&map==='caldeonAcademy')s.palaceStep=13;
   if(!s.route&&(map==='windhaven'||trail(map)&&map!=='wind')){
    p.story.journal.windhaven={...s,route:1};
    sync();
@@ -158,11 +159,15 @@ window.LeafChapter=(()=>{
  }
  function record(kind,key,extra={}){
   // AscentHunt only emits this event after validating the spawn and paying it once.
-  if(kind==='kill'&&state()?.palaceStep===11&&MAPS[p.map]?.rabbit===key){
+  if(kind==='kill'&&state()?.palaceStep===11&&MAPS[p.map]?.rabbit&&(MAPS[p.map].rabbit===key||extra.mob?.site?.last)){
    const mob=extra.mob,kills=state().rabbitKills;
    const species=key==='cloverRabbit'?'clover':key==='puffRabbit'?'fluff':null;
    if(!species||!kills||kills[species]>=15||!mob?.paid||mob.alive||mob.monsterId!==key||!mobs.includes(mob))return false;
-   kills[species]++;save();return true;
+   if(kills.clover+kills.fluff>=25&&!mob.site?.last)return false;
+   kills[species]++;
+   if(kills.clover+kills.fluff===25)state().rabbitScene='cry';
+   if(kills.clover+kills.fluff===30)state().rabbitScene='run';
+   save();return true;
   }
   if(!on())return false;
   return api.record(activeCharacterSlot,current().id,{kind,key,...extra});
@@ -797,16 +802,18 @@ window.LeafChapter=(()=>{
    task('meetKyle','빗자루는 두고 와',ids.caldeonEastGate,ids.caldeonAcademy,'카일','kyle',
     '무기를 챙겨 시가지 왼쪽의 동쪽 성벽 입구에서 카일을 만나자. 항구와 이어진 성문은 반대편에 있다.',
     [{kind:'talk',label:'동쪽 성벽 입구에서 카일 만나기',count:Number(step>9),total:1}],step>9);
-   if(step>=10)task('caravan','멈춰 선 교역마차',ids.eastCaravan,ids.caldeonEastGate,'마렌','caravanMaster',
-    '동쪽 성벽 왼쪽 끝 포탈을 지나 야영지에서 상단장 마렌이나 마부 오토에게 사정을 듣자.',
+   if(step>=10)task('caravan','멈춰 선 교역마차',ids.eastCaravan,ids.caldeonEastGate,'마리엔','caravanMaster',
+    '동쪽 성벽 왼쪽 끝 포탈을 지나 야영지에서 상단장 마리엔이나 마부 로웬에게 사정을 듣자.',
     [{kind:'talk',label:'교역마차 야영지에서 의뢰 받기',count:Number(step>10),total:1}],step>10);
    if(step>=11){
     const kills=state()?.rabbitKills||{};
-    task('rabbits','평원에 길을 열어라',kills.clover>=15?ids.dandelionWay:ids.cloverMeadow,ids.eastCaravan,'마렌','caravanMaster',
+    task('rabbits','평원에 길을 열어라',state()?.rabbitScene==="last"&&MAPS[p.map]?.rabbit?p.map:kills.clover>=15?ids.dandelionWay:ids.cloverMeadow,ids.eastCaravan,'마리엔','caravanMaster',
      '보리여울로 가는 교역마차가 지나갈 수 있도록 두 평원의 토끼 몬스터를 토벌하자.',[
       {kind:'kill',label:'클로버 토끼',monsterId:'cloverRabbit',map:ids.cloverMeadow,count:kills.clover||0,total:15},
       {kind:'kill',label:'솜털토끼',monsterId:'puffRabbit',map:ids.dandelionWay,count:kills.fluff||0,total:15}
-     ],false);
+     ],step>11);
+    if(step>=12)task('returnAcademy','돌아가는 길',ids.caldeonAcademy,ids.caldeonCity,'기사단장','knightCommander',
+     '왕궁 입구를 지나 기사단 훈련소로 돌아가자.',[{kind:'visit',label:'기사단 훈련소로 돌아가기',count:Number(step>12),total:1}],step>12);
    }
   }
   return quests;
@@ -907,6 +914,7 @@ window.LeafChapter=(()=>{
  }
  function tick(){
   if(!started||!p.story||window.leafLoading||Story.paused||menuOpen||p.hp<=0||StoryTrial.active())return;
+  if(typeof RabbitStory!=='undefined'&&RabbitStory.tick(state()))return;
   if(place()==='caldeonAcademy'&&state()?.palaceStep===8&&dustTotal()===5)
    return LeafHarbor.rivalScene();
   if(place()==='caldeonBarracks'&&state()?.palaceStep===4){

@@ -1684,7 +1684,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   const playThrough=async(skipScene=false,onFrame=()=>{})=>{
    assert(events.active());const lines=[];
    if(skipScene)key('Escape');
-   for(let i=0;i<380&&events.active();i++){
+   for(let i=0;i<1100&&events.active();i++){
     frame(time+=60);onFrame();
     if(!node('.ls-caption').hidden&&events.active()){
      lines.push([node('b').textContent,node('span').textContent]);key('Space');
@@ -1934,7 +1934,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
      if(!portraits.node('.ld-choices').hidden&&!accept)portraits.key('ArrowDown');
      portraits.key();
     }
-    assert(!portraits.box.active());assert(faces.has('kyle')&&faces.has('caldeon-5')&&faces.has('caldeon-7'));
+    assert(!portraits.box.active());assert(faces.has('kyle')&&faces.has('marien')&&faces.has('rowen'));
     assert.match(lines.join(' '),/클로버 토끼 15마리.*솜털토끼 15마리/);
    };
    offer(806,false);assert.equal(L.capitalTask().id,'caldeon:caravan');
@@ -1947,11 +1947,27 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    const killRabbit=m=>{m.alive=false;s.killed(m,'basic');s.killed(m,'basic')};
    killRabbit(c.mobs[0]);
    assert.deepEqual(Array.from(L.capitalTask().objectives,v=>v.count),[1,0]);
-   for(const m of c.mobs.slice(1,17))killRabbit(m);
+   for(const m of c.mobs.slice(1,skip?12:17))killRabbit(m);
    p.x=150;assert(s.useLocalPortal());assert.equal(p.map,s.ids.dandelionWay);
    for(const m of c.mobs.slice(0,17))killRabbit(m);
+   assert.deepEqual(Array.from(L.capitalTask().objectives,v=>v.count),skip?[12,13]:[15,10]);
+   L.tick();await playThrough(skip);assert.equal(c.mobs.length,5);
+   assert.equal(c.mobs.filter(m=>m.monsterId==='cloverRabbit').length,skip?3:0);
+   for(const id of ['return_windhaven','return_sunleaf','return_nearest','return_caldeon']){
+    p.story.consumables.counts[id]=2;
+    assert.equal(c.LeafConsumables.use(id,0).code,'blocked');
+    assert.equal(p.story.consumables.counts[id],2);
+   }
+   p.x=4350;assert(s.useLocalPortal());assert.equal(p.map,s.ids.dandelionWay);
+   killRabbit(c.mobs[0]);
+   p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);L.tick();
+   assert.equal(c.mobs.length,4);
+   for(const m of c.mobs)killRabbit(m);
    p.story=JSON.parse(JSON.stringify(p.story));s.restore();
    assert.deepEqual(Array.from(L.capitalTask().objectives,v=>v.count),[15,15]);
+   L.tick();await playThrough(skip);assert.equal(p.map,s.ids.eastCaravan);
+   L.tick();await playThrough(skip);assert.equal(p.map,s.ids.caldeonCity);
+   L.tick();await playThrough(skip);assert.equal(L.capitalTask().id,"caldeon:returnAcademy");
    c.loadMap(s.ids.caldeonAcademy);
 
   }

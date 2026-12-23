@@ -78,3 +78,17 @@ test('시가지 주민과 아이의 모든 프레임이 시트 내부에 있다'
  }
  assert.equal(top,height);
 });
+test('동부 야영지의 턱과 발 위치, 부축 보행 시트 32칸',()=>{
+ const cast=vm.runInNewContext(script('east-road')+';RabbitStory',{Image:class{
+  set src(key){this.naturalWidth=size(key.slice(13,-5))[0]}
+ }});
+ for(const [name,w,h,body] of [['marien',173,365,89],['rowen',258,383,89],['theo',311,320,65],['hurt',345,856,86]]){
+  assert.deepEqual(size('remorse/'+name),[w,h]);
+  const calls=[];
+  cast.person({drawImage:(...args)=>calls.push(args)},name,450);
+  const [head,coat]=calls;
+  near(head[6]+head[8],574-body);near(coat[6]+coat[8],574);
+  near(head[8]*(1-({marien:11,rowen:43,theo:20,hurt:28})[name]/head[4]),31);
+ }
+ for(const pair of ['Kyle-Theo','Rowen-Marien'])assert.deepEqual(size('remorse/'+pair),[320*8,288*4]);
+});

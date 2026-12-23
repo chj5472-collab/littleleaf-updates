@@ -948,11 +948,12 @@ const LeafHarbor=(()=>{
  }
  const east='caldeonEastGate',caravan='eastCaravan';
  const waiting={...rival,map:east,x:1340,line:'무기 챙겼지? 저쪽 나무 너머에 마차들이 서 있어.'};
- const driver={...placeResident('otto',caravan,806),npcId:'caravanDriver',npcName:'오토',role:'마부',
+ const driver={...placeResident('otto',caravan,806),npcId:'caravanDriver',npcName:'로웬',role:'마부',art:'rowen',
   line:'말들이 풀숲만 스쳐도 기겁을 해. 오늘은 바퀴에 고임목까지 받쳐 놨어.'};
- const trader={...placeResident('maren',caravan,1030),npcId:'caravanMaster',npcName:'마렌',role:'상단장',
+ const trader={...placeResident('maren',caravan,1030),npcId:'caravanMaster',npcName:'마리엔',role:'상단장',art:'marien',
   line:'보리여울로 보낼 짐이 아직도 이렇게 쌓여 있네요.'};
- const escort={...rival,map:caravan,x:1210,line:'네잎풀 초원부터 살피자. 민들레 바람길은 그다음이야.'};
+ const theo={...driver,x:1370,npcId:'caravanTheo',npcName:'테오',art:'theo',role:'상인',line:'다리가 이래서야… 마차에 짐 하나 못 싣겠네.'};
+ const escort={...rival,map:caravan,x:1210,line:'테오는 내가 볼게. 넌 길을 부탁해.'};
  function eastCast(map){
   const step=palaceStep(),list=map.npcs;
   list.length=0;
@@ -960,7 +961,8 @@ const LeafHarbor=(()=>{
    if(step===9)list.push(waiting);
    if(step===10)list.push({...waiting,x:265,line:'바로 앞이 교역마차 야영지야. 왼쪽으로 나가자.'});
   }else{
-   list.push(driver,trader);
+   if(step>=12||journal()?.rabbitScene==="camp")return;
+   list.push(driver,trader,theo);
    if(step>=10)list.push(escort);
   }
  }
@@ -975,6 +977,12 @@ const LeafHarbor=(()=>{
     g.drawImage(walk,i%4*280,Math.floor(i/4)*280,280,280,-79,-148,158,158);
    }else drawKyle(g,sheet,0,0,0,false);
    g.restore();
+  }else if(map.storyId===caravan){
+   for(const n of map.npcs)if(n.art){
+    RabbitStory.person(g,n.art,n.x);
+    if(!StoryDialogue.active()&&!StoryEvents.active())Story.npcName(g,n.npcName,n.x,430);
+   }
+   drawResidents(g,map.npcs.filter(n=>!n.art),view,span,time,sheet);
   }else drawResidents(g,map.npcs,view,span,time,sheet);
   g.restore();
  }
@@ -998,29 +1006,40 @@ const LeafHarbor=(()=>{
  function offerCaravan(person){
   const hero=p,slot=activeCharacterSlot,book=journal();
   const speak=(n,line)=>({speaker:n.npcName,caldeonFace:n.frame,line});
-  const greeting=speak(trader,'칼데온에서 오셨군요! 저는 상단장 마렌입니다. 이제야 한숨 돌리겠네요.');
+  const greeting=speak(trader,'칼데온에서 오셨군요! 저는 상단장 마리엔입니다. 이제야 한숨 돌리겠네요.');
   const wheel=speak(driver,'어제는 말이 놀라서 마차가 뒤집힐 뻔했어. 고삐를 놓쳤으면 큰일 날 뻔했지.');
   StoryDialogue.open({id:'caldeon-caravan-offer',npc:trader.npcName,npcId:trader.npcId,
    confirmLabel:'의뢰 수락',fieldLines:[
     ...(person===driver?[wheel,greeting]:[greeting,wheel]),
-    thought('다치신 분은 없나요?'),speak(driver,'다행히 다들 무사해. 그런데 보리여울에 가져갈 식량이 벌써 사흘째 여기 묶여 있어.'),
+    thought('다치신 분은 없나요?'),speak(driver,'테오가 말들을 진정시키다 다리를 다쳤어. 저기 앉아 있는 친구 말이야.'),
     kyle('어느 구간이 제일 심합니까?'),
     speak(trader,'네잎풀 초원에는 클로버 토끼가, 그 너머 민들레 바람길에는 솜털토끼가 몰려 있어요.'),
     speak(trader,'마차가 지나갈 수 있도록 클로버 토끼 15마리와 솜털토끼 15마리를 토벌해 주시겠어요?')
    ]},'field',()=>{
     if(!started||p!==hero||slot!==activeCharacterSlot||journal()!==book||MAPS[p.map]?.storyId!==caravan||
        palaceStep()!==10||Math.abs(p.x-person.x)>83)return;
-    book.palaceStep=11;book.rabbitKills={clover:0,fluff:0};save();hud();
+    book.palaceStep=11;book.rabbitKills={clover:0,fluff:0};delete book.rabbitScene;save();hud();
+    StoryDialogue.open({id:'kyle-wager',npc:'카일',npcId:'kyle',fieldLines:[
+     kyle('난 여기서 다친 사람을 좀 봐줄게.'),
+     kyle('그렇게 검술에 자신 있다며? 토끼 서른 마리쯤은 혼자서도 거뜬하겠지?'),
+     thought('당연하지! 눈 깜짝할 새에 다 잡고 올 테니까, 두고 봐!')
+    ]},'field',()=>{});
    });
   return true;
  }
  function eastFocus(place,step,map){
   const hunt=step===11,meet=step===9;
   if(meet&&place===east)return [waiting.x,574,'talk','카일과 대화'];
-  if(step===10&&place===caravan)return [trader.x,574,'talk','상단장 마렌과 대화'];
+  if(step===10&&place===caravan)return [trader.x,574,'talk','상단장 마리엔과 대화'];
   const route={caldeonCommander:academy,caldeonBarracks:academy,caldeonYard:academy,
    caldeonAcademy:palace,caldeonPalace:city,landing_warrior:gate,caldeonGate:city,caldeonCity:east,
    caldeonEastGate:caravan,eastCaravan:meet?east:'cloverMeadow',cloverMeadow:caravan,dandelionWay:'cloverMeadow'};
+  if(step>12)return [];
+  if(step===12){
+   Object.assign(route,{caldeonCity:palace,caldeonPalace:academy,caldeonEastGate:city,eastCaravan:east});
+   if(place===academy)return [];
+  }
+  if(hunt&&journal().rabbitScene==='last'&&map.rabbit)return [];
   if(hunt&&(place==='cloverMeadow'||place==='dandelionWay')){
    const kills=journal().rabbitKills;
    if(place==='cloverMeadow'&&kills?.clover>=15&&kills?.fluff<15)route[place]='dandelionWay';

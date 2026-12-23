@@ -88,6 +88,7 @@ const StoryEvents=(()=>{
    r.still.style.opacity=0;
    r.still.style.backgroundImage='none';
   }
+  if(r.subtitle)r.subtitle.hidden=true;
   if(r.reading)StoryDialogue.cancelScene();
   cancelAnimationFrame(r.raf);releaseLeaf(r);Story.camera?.focus(null);
   world.style.transform=r.transform;world.style.transformOrigin=r.origin;
@@ -113,6 +114,11 @@ const StoryEvents=(()=>{
   r.nextQueued=false;
   if(s.transfer&&black.style.opacity==='1'){
    s.transfer();r.map=p.map;r.cam=cam;
+  }
+  if(s.still)r.still.style.backgroundImage='url("'+s.still+'")';
+  if(r.subtitle)r.subtitle.hidden=true;
+  if(s.subtitle){
+   r.subtitle=s.subtitle;screen.append(r.subtitle);r.subtitle.hidden=false;
   }
   if(s.art)r.art={id:s.art,ms:0};
   r.ms=0;r.fromX=p.x;r.fromFocus={...r.focus};r.fade=Number(black.style.opacity);

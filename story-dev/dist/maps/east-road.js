@@ -73,6 +73,7 @@ const EastRoad=(()=>{
      g.drawImage(rock,23,96,1488,135,x,y,w,h);
     }
    }
+   RabbitStory.draw(g,map,view);
    g.restore();return true;
   }
   return {images,enter(){if(!hunt)LeafHarbor.eastCast(map);return images()},draw,shadow:(...args)=>WindForest.shadow(...args),slime:()=>false,burst(){},sign(){}};
@@ -111,4 +112,257 @@ const EastRoad=(()=>{
   for(const m of [clover,wind])m.returnLinks=m.localLinks.map(e=>e.to);
  }
  return Object.freeze({install});
+})();
+
+// Checkpoints live in the character journal. Never carry a cutscene lock over
+// a map load: wait for the destination and its sprites to be ready first.
+const RabbitStory=(()=>{
+ const path='assets/story/remorse/',art=new Map(),sounds=new Map();
+ const refusal='안 돼. 토끼를 다 잡기 전까진 갈 수 없어.';
+ const book=()=>p.story?.journal?.windhaven;
+ const total=j=>(j?.rabbitKills?.clover||0)+(j?.rabbitKills?.fluff||0);
+ const face=()=>custom.gender==='female'?'female':'male';
+ let pose,live,scene,voice,bed,tear,busy=false;
+ function sprite(key){
+  if(!art.has(key)){
+   const im=new Image();
+   im.src=key.startsWith('kyle')?'assets/story/caldeon/'+key+'.webp':path+key+'.webp';
+   art.set(key,im);
+  }
+  return art.get(key);
+ }
+ // Source crown, jaw and sole. Retain the bent knee and the seated pose.
+ const marks={rowen:[43,104,377,89],marien:[11,98,360,89],theo:[20,109,316,65],hurt:[28,194,840,86]};
+ function person(g,key,x){
+  const a=sprite(key);
+  if(!a.naturalWidth)return;
+  const [crown,chin,sole,body]=marks[key],unit=31/(chin-crown);
+  const w=a.naturalWidth*120/(sole-crown),top=chin*unit,ground=574;
+  g.drawImage(a,0,0,a.naturalWidth,chin,x-w/2,ground-body-top,w,top);
+  g.drawImage(a,0,chin,a.naturalWidth,sole-chin,x-w/2,ground-body,w,body);
+ }
+ function draw(g,map,view){
+  if(!pose||pose.map!==map.storyId)return;
+  const {x,y,move,left,exit}=pose;
+  g.save();
+  if(!map.rabbit)g.translate(-view,0);
+  if(exit!=null){
+   for(const [key,start,offset] of [['Rowen-Marien',1050,0],['Kyle-Theo',1260,11]]){
+    const a=sprite(key),i=(Math.floor(exit*20)+offset)%32;
+    if(a.naturalWidth)g.drawImage(a,i%8*320,Math.floor(i/8)*288,320,288,start+exit*pose.pace-80,439,160,144);
+   }
+  }else{
+   if(!map.rabbit){
+    person(g,'rowen',878);person(g,'hurt',1028);person(g,'theo',1315);
+   }
+   const a=sprite(move?'kyle-walk':'kyle');
+   g.translate(x,y);if(left)g.scale(-1,1);
+   if(a.naturalWidth){
+    if(move){
+     const i=Math.floor(move/12)%8;
+     g.drawImage(a,i%4*280,Math.floor(i/4)*280,280,280,-79,-148,158,158);
+    }else g.drawImage(a,0,0,304,304,-76,-150,152,152);
+   }
+  }
+  if(!map.rabbit&&exit==null&&sprite('kyle').naturalWidth){
+   // Scraped sleeve on the original left-facing idle frame.
+   g.fillStyle='#772631';g.fillRect(-17,-71,9,2);g.fillRect(-14,-69,3,4);
+   g.fillStyle='#d75242';g.fillRect(-13,-70,6,1);
+  }
+  g.restore();
+ }
+ function audio(key){
+  if(typeof Audio==='undefined')return;
+  if(!sounds.has(key))sounds.set(key,new Audio(path+key+'.ogg'));
+  return sounds.get(key);
+ }
+ function cue(key){
+  const a=audio(key);if(!a)return;
+  if(key==='regret'){
+   const bus=typeof leafSound!=='undefined'&&leafSound.storyBus?.();
+   if(bus){
+    const gain=bus.music.gain,now=bus.ac.currentTime;
+    bed={gain,level:gain.value,ac:bus.ac};
+    gain.cancelScheduledValues(now);gain.setValueAtTime(gain.value,now);gain.linearRampToValueAtTime(0,now+.45);
+   }
+   a.volume=Math.min(1,(typeof leafSound!=='undefined'?leafSound.sceneVolume?.():0)??.35);
+  }else{
+   const bus=typeof leafSound!=='undefined'&&leafSound.storyBus?.();
+   if(bus?.out&&!a.routed){
+    try{bus.ac.createMediaElementSource(a).connect(bus.out);a.routed=true}catch{}
+   }
+   a.volume=a.routed?1:.55;
+  }
+  a.currentTime=0;a.play().catch(()=>{});
+ }
+ function restore(){
+  for(const a of sounds.values())a.pause();
+  if(bed){
+   const {gain,level,ac}=bed;bed=null;
+   gain.cancelScheduledValues(ac.currentTime);gain.setValueAtTime(gain.value,ac.currentTime);
+   gain.linearRampToValueAtTime(level,ac.currentTime+.8);
+  }
+ }
+ function label(){
+  const el=document.createElement('div');
+  el.style.cssText='position:absolute;left:4%;width:92%;bottom:8.5%;pointer-events:none;text-align:center;z-index:9999;white-space:pre-line;word-break:keep-all;font:bold clamp(18px,2.1vw,36px)/1.6 sans-serif;color:#fff9e9;text-shadow:0 2px 3px #000,0 0 12px #100900,0 0 24px #000';
+  el.hidden=true;return el;
+ }
+ const fade=(opacity,ms)=>({type:'fade',opacity,ms});
+ const wait=ms=>({type:'wait',ms});
+ const actor=(ms,update)=>({type:'actor',ms,update});
+ function once(fn){
+  let done=false;
+  return ()=>{if(!done){done=true;fn()}};
+ }
+ function line(who,text,ms=2300,update){
+  scene??=label();
+  return {...actor(ms,t=>{
+   scene.textContent=(who?who+'\n':'')+text;
+   scene.style.opacity=Math.min(1,t*9,(1-t)*7);
+   update?.(t);
+  }),subtitle:scene};
+ }
+ function block(){
+  const j=book();
+  if(j?.palaceStep!==11||total(j)<25||!MAPS[p.map]?.rabbit)return false;
+  if(live){
+   const now=performance.now();
+   live.start+=Math.min(1900,Math.max(0,now+1900-live.warn));
+   live.warn=now+1900;
+   voice.hidden=false;voice.textContent=refusal;voice.style.opacity=1;
+  }
+  return true;
+ }
+ const words=['카일을 쫓아가야 할까?','아니야.','카일이라면 충분히 해결할 수 있을 거야.','난 이 몬스터들을 잡아야만 해…','꼭…','몬스터들을 잡아서…','옐레나 아주머니를…','옐레나…','아줌마…','아…'];
+ function thoughts(j){
+  const now=performance.now();
+  if(live?.j!==j||!mobs.some(m=>m.site?.last)){
+   // The two patrols converge on one stretch of road, even for a 12/13 split.
+   const kinds=[...Array(15-j.rabbitKills.clover).fill(4),...Array(15-j.rabbitKills.fluff).fill(5)];
+   mobs=kinds.map((k,i)=>{
+    const x=2500-i*300;
+    AscentHunt.image(k);
+    return AscentHunt.create({k,x,y:574,l:x-115,h:x+115,last:true});
+   });
+   TerrainTraversal.detach();
+   Story.camera.enter(MAPS[p.map]);
+   Object.assign(p,{x:2730,y:574,vx:0,vy:0,dir:-1});cam=cameraForPlayer();
+   if(typeof projectiles!=='undefined')projectiles.length=0;
+   voice??=label();
+   voice.style.bottom='69%';
+   document.getElementById('game').append(voice);
+   live={j,start:now,warn:0};
+  }
+  const ms=now-live.start,i=Math.floor(ms/1650),t=ms%1650;
+  voice.hidden=now>=live.warn&&!words[i];
+  voice.textContent=now<live.warn?refusal:words[i]||'';
+  voice.style.opacity=now<live.warn?1:Math.min(1,t/180,(1650-t)/320);
+ }
+ function encounter(){
+  const side=p.x>4080?-1:1;
+  pose={map:MAPS[p.map].storyId,x:p.x+side*380,y:p.y,left:side>0};
+  const start=p.x+side*119;
+  return [{type:'face',dir:side},actor(1400,t=>{
+   pose.x=start+side*261*(1-t);pose.move=t===1?0:261*t;
+  }),line('카일','대단한데?'),line('카일','이러다간 내가 나설 필요도 없겠어.',2400),
+  line(custom.name,'거봐, 내가 뭐랬어!',1650),
+  actor(420,once(()=>{cue('cry');pose.left=false;p.dir=1})),
+  line('카일','야영지 쪽이야!',1200,t=>{pose.move=t*1490;pose.x=start+pose.move}),
+  wait(360),{type:'face',dir:-1},fade(1,400)];
+ }
+ function runBack(){
+  const end=Math.min(p.x+760,WORLD-55);
+  return [{type:'face',dir:1},actor(470,once(()=>cue('cry'))),
+   line('','…!',650),{type:'walk',x:end,ms:Math.max(160,(end-p.x)*2.2),follow:true},fade(1,360)];
+ }
+ function camp(){
+  pose={map:'eastCaravan',x:1170,y:574,left:true,pace:(W/2/1.38+36)/7.95};
+  const startMusic=once(()=>cue('regret')),drop=once(()=>cue('drop'));
+  const still=document.getElementById('leaf-scene').querySelector('.ls-still');
+  tear??=document.createElement('div');
+  tear.style.cssText='position:absolute;left:calc(50% - min(20.6vw,36.6vh));width:min(1.2vw,2.14vh);height:min(1.65vw,2.93vh);border-radius:70% 35% 65% 50%;transform:translate(-50%,-50%) rotate(-35deg);background:radial-gradient(circle at 35% 42%,white 0 8%,#ffe9c285 15%,#784b344d 55%,#fff7d8 80%);box-shadow:0 2px 5px #42281988;pointer-events:none';
+  tear.hidden=true;still.append(tear);
+  return [fade(0,430),{type:'walk',x:682,ms:980,follow:true},
+   {type:'focus',x:986,y:487,zoom:1.38,ms:820},
+   line('로웬','도대체 어디 있다 지금 오는 거요!',2700),
+   line(custom.name,'저, 저는……',2000),
+   line('카일','무리에서 떨어져 나온 놈들이 야영지를 덮쳤어.',3150),
+   line('카일','어떻게든 쫓아내긴 했는데… 마리엔 씨 상처가 깊어.',3500),
+   line(custom.name,'카일, 너도 팔에 피가…',2100),
+   line('카일','난 살짝 긁혔을 뿐이야.',2000),
+   line('카일','어르신, 이번 교역은 여기까지예요.',2500),
+   line('카일','이 상태로는 반나절도 못 갈 거예요.',2400),
+   line('카일','제가 부축할 테니 일단 칼데온으로 돌아가시죠.',3250),
+   fade(1,460),actor(250,()=>{pose.exit=0}),fade(0,500),
+   actor(7950,t=>{pose.exit=t*7.95}),
+   actor(280,startMusic),{type:'focus',x:682,y:481,zoom:1.85,ms:1900},wait(700),fade(1,950),
+   {...actor(6200,t=>{
+    const u=(t-.385)/.075;
+    tear.hidden=u<0||u>=1;
+    if(!tear.hidden)tear.style.top=(3+45*u*u)+'%';
+    // The recording has 300 ms of air ahead of the impact.
+    if(t>=.412)drop();
+    if(t>=.46)still.style.backgroundImage='url("'+path+'wet.webp")';
+   }),still:path+'dry.webp'},
+   {...wait(5350),still:path+face()+'.webp'},wait(1350)];
+ }
+ function move(id,x){
+  if(MAPS[p.map].storyId!==id)loadMap(Story.ids[id]);
+  Object.assign(p,{x,y:574,vx:0,vy:0,dir:1});cam=cameraForPlayer();
+ }
+ function tick(j){
+  if(!j||j.palaceStep!==11||total(j)<25){
+   if(live&&voice)voice.hidden=true;
+   live=null;return false;
+  }
+  if(busy)return true;
+  const here=MAPS[p.map].storyId;
+  const stage=j.rabbitScene??(total(j)===30?'run':'cry');
+  if(stage==='camp'||stage==='city'){
+   const dest=stage==='camp'?'eastCaravan':'caldeonCity';
+   if(here!==dest){move(dest,stage==='camp'?266:5210);return true}
+  }else if(!MAPS[p.map].rabbit){
+   if(total(j)===30){j.rabbitScene='camp';save();return true}
+   return false;
+  }
+  if(stage==='last'){thoughts(j);return true}
+  if(voice)voice.hidden=true;
+  live=null;
+  if(Math.abs(p.vy)>.01||StoryEvents.active()||StoryDialogue.active())return true;
+  if(stage==='cry'||stage==='run'){
+   TerrainTraversal.detach();
+   action=null;
+   if(typeof projectiles!=='undefined')projectiles.length=0;
+   if(stage==='run'&&(p.y!==574||p.x>WORLD-220))move(here,2360);
+  }
+  if(stage==='cry'){
+   sprite('kyle');sprite('kyle-walk');audio('cry');
+   AscentHunt.image(4);AscentHunt.image(5);
+  }
+  if(stage==='run'||stage==='camp'){
+   for(const key of ['kyle','hurt','theo','rowen','Rowen-Marien','Kyle-Theo','dry','wet',face()])sprite(key);
+   for(const name of ['regret','drop','cry'])audio(name);
+  }
+  if(stage==='camp'){move(here,266);MAPS[p.map].npcs.length=0}
+  if(stage==='city')move(here,5210);
+  const hero=p,slot=activeCharacterSlot;
+  const script=stage==='cry'?encounter():stage==='run'?runBack():stage==='camp'?camp():
+   [fade(0,1350),wait(580),line(custom.name,'…기사단 훈련소로 가야 해.',3200)];
+  if(stage==='camp'||stage==='city')script.unshift(fade(1,1));
+  busy=true;
+  StoryEvents.play(script).then(result=>{
+   pose=null;busy=false;if(tear)tear.hidden=true;restore();
+   if(!started||hero!==p||slot!==activeCharacterSlot||j!==book()||!['skip','complete'].includes(result))return;
+   if(stage==='cry'){j.rabbitScene='last';thoughts(j)}
+   else if(stage==='run'){j.rabbitScene='camp';move('eastCaravan',266)}
+   else if(stage==='camp'){
+    j.rabbitScene='city';art.clear();move('caldeonCity',5210);
+   }
+   else{j.palaceStep=12;delete j.rabbitScene}
+   save();hud();
+  });
+  return true;
+ }
+ return {draw,person,block,refusal,tick};
 })();

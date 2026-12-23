@@ -320,6 +320,7 @@ const Story=(()=>{
   if(Math.abs(p.y-GROUND)>20)return false;
   const edge=localPortals().filter(e=>Math.abs(p.x-e.x)<140).sort((a,b)=>Math.abs(p.x-a.x)-Math.abs(p.x-b.x))[0];
   if(!edge||ids[edge.to]==null)return false;
+  if(typeof RabbitStory!=='undefined'&&RabbitStory.block())return true;
   loadMap(ids[edge.to],edge.dir<0);
   if(p.map!==ids[edge.to])return false;
   Object.assign(p,{x:edge.arrival,y:GROUND,dir:edge.dir,vx:0,vy:0});
