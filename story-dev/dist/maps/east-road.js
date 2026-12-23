@@ -82,7 +82,7 @@ const EastRoad=(()=>{
   if(ids.caldeonEastGate!=null)return;
   for(const [storyId,name,key,crop] of fields){
    const hunt=crop==null;
-   const map={storyId,name,caldeon:true,music:hunt?'sunleafMorning':'caldeon',width:hunt?4500:1962,
+   const map={storyId,name,caldeon:true,music:key==='gate'?'caldeon':'cloverCaravan',width:hunt?4500:1962,
     height:hunt?2160:720,cameraTop:hunt?-1440:0,groundY:574,platforms:[],localLinks:[],npcs:[],
     labSpawn:hunt?4180:key==='gate'?1640:1710,range:'칼데온 동쪽',min:10,skin:0,hp:1,xp:0,touch:0,goal:0};
    map.leafField=field(map,key,crop);

@@ -445,7 +445,7 @@ test('field music follows map metadata, ignores stale decodes and reuses the las
  const host={ac,window:{addEventListener:noop},document:{hidden:false},p:c.p,MAPS:full,started:true,
   fetch:url=>new Promise(resolve=>{pending=()=>resolve({ok:true,arrayBuffer:()=>url})})};
  for(const key of ['ElinaHome','ElinaYard','StarflowerGrove','WindForest','LeonTraining','SunMushroom','Campfire','SkyTrial','StarCrystal','CrystalHeart','Windhaven'])host[key]=fx;
- const api=vm.runInNewContext(src.slice(0,src.indexOf(' return {storyBus,enableCutinAudio'))+
+ const api=vm.runInNewContext(src.slice(0,src.indexOf(' return {storyBus,'))+
   ' ctx=ac;synthBus=ac.createGain();tone=()=>{};return {setTheme,leaveTitle,switchTheme,fieldTracks,tunes,tick,prefs,get:()=>theme};})();leafSound',host);
  for(const map of full){
   const key=map.music??(map.room?map.job:null);
@@ -488,6 +488,19 @@ test('field music follows map metadata, ignores stale decodes and reuses the las
  assert.equal(stops,before);assert.equal(starts,7);
  api.setTheme(c.ROUTES.mage,full[c.ROUTES.mage].music);assert.equal(api.get(),'mageStudy');
  assert.equal(starts,7);
+ for(const file of ['terrain-traversal','harbor','east-road'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c);
+ vm.runInContext('LeafHarbor.install(MAPS,Story.ids);EastRoad.install(MAPS,Story.ids)',c);
+ assert.equal(full[ids.caldeonEastGate].music,'caldeon');
+ go('eastCaravan');pending();await flush();
+ assert.equal(api.fieldTracks.cloverCaravan.buffer,'assets/music/clover-caravan.ogg');
+ assert.equal(api.fieldTracks.cloverCaravan.loopEnd,36);
+ const playing=starts,stopped=stops;
+ for(const id of ['cloverMeadow','dandelionWay','cloverMeadow','eastCaravan']){
+  go(id);assert.equal(api.get(),'cloverCaravan');
+  assert.equal(starts,playing);assert.equal(stops,stopped);
+ }
+ go('caldeonEastGate');assert.equal(stops,stopped+1);
 });
 test('entry waits once per image even when equipment reuses the same object',engine,()=>{
   let src=fs.readFileSync(require('node:path').join(process.env.LEAF_TEST_DIST,'game.js'),'utf8');
