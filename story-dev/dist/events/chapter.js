@@ -56,6 +56,13 @@ window.LeafChapter=(()=>{
   // Half-XP units keep every full cycle at 45%, even across a save or level-up.
   return (Math.floor(units*(count+1)/total)-Math.floor(units*count/total))/2;
  }
+ // Carry integer remainders so 150 ordinary kills award one full bar, even after reloading.
+ function fieldXP(level){
+  if(!p.job||!p.story||p.level<10||p.level>=15||level<10||level>15)return;
+  const units=xpToNextLevel(p.level)+(p.story.fieldXPRemainder||0);
+  p.story.fieldXPRemainder=units%150;
+  return Math.floor(units/150);
+ }
  function reward(i){
   if(rows[i]?.id===api.trialId)return {coins:0,xp:0,items:[],itemLabel:'선택한 마을행 승선권 × 1'};
   if(rows[i]?.id===api.forgeId)return {coins:0,xp:0,items:['steel_hunting_knife']};
@@ -194,7 +201,62 @@ window.LeafChapter=(()=>{
   }
   if(n<=3&&action!=='record'&&!(n===3&&action==='report'))Story.refreshChapter();
  }
+ // The academy patrol has its own journal. The caravan event owns rabbitKills and rabbitScene.
+ const patrols=[
+  ['cloverPatrol','첫 임무 · 네잎풀 초원','cloverMeadow','cloverRabbit','클로버 토끼'],
+  ['puffPatrol','두 번째 임무 · 민들레 바람길','dandelionWay','puffRabbit','솜털토끼']
+ ];
+ function patrol(){
+  if(!promoted())return null;
+  const book=state().patrol,stage=book?.stage??0;
+  if(stage===4)return null;
+  const row=patrols[stage-1],count=row?book.count:0;
+  const ready=row?count>=60:stage===3&&p.level>=13;
+  const xp=row?Math.round(xpToNextLevel(Math.min(p.level,14))*.3):0;
+  const qualified=p.level>=13||p.level===12&&p.xp+xp>=xpToNextLevel(12);
+  return {stage,count,ready,xp,qualified,field:row?.[2],monster:row?.[3],name:row?.[4]};
+ }
+ function finishPatrol(task){
+  const now=patrol();
+  if(!now||now.stage!==task.stage||now.stage&&!now.ready)return;
+  const book=state().patrol??={stage:0,count:0,paid:{}};
+  if(now.xp)book.paid[now.stage]=now.xp;
+  book.stage++;book.count=0;
+  // gainXP saves immediately, so commit the report and its follow-up first.
+  if(book.stage===3){if(now.qualified)book.stage=4;else book.levelOrder=true}
+  if(now.xp)gainXP(now.xp);
+  save();hud();
+ }
+ function patrolLog(quests){
+  const j=state().patrol,stage=j?.stage??0,home=Story.ids.caldeonAcademy;
+  function push(id,title,description,map,objective,done,xp=0){
+   quests.push({id:'caldeon:'+id,title,description,map,requestMap:home,region:MAPS[map].name,
+    npc:'기사단장',npcId:'knightCommander',targetNpcId:map===home?'knightCommander':undefined,
+    level:10,type:'main',status:done?'completed':'active',claimed:done,
+    reward:xp?{xp,coins:0,items:[]}:null,objectives:[objective]});
+  }
+  push('patrolOrders','전사의 첫 임무','훈련소의 기사단장에게 첫 임무를 받자.',home,
+   {kind:'talk',label:'기사단장과 대화',count:Number(stage>0),total:1},stage>0);
+  if(!stage)return;
+  for(let i=1;i<=Math.min(stage,2);i++){
+   const [id,title,field,monsterId,name]=patrols[i-1],done=stage>i,count=done?60:j.count;
+   const map=Story.ids[field],report=count===60;
+   push(id,title,MAPS[map].name+'에서 '+name+' 60마리를 처치하고 기사단장에게 보고하자.',
+    report?home:map,{kind:'kill',label:report&&!done?'기사단장에게 보고하기':name+' 토벌',monsterId,map,count,total:60},
+    done,done?j.paid[i]:patrol().xp);
+  }
+  if(j.levelOrder)push('patrolLevel','다음 임무를 위한 수련','13레벨을 달성하고 기사단장에게 돌아가자.',
+   p.level>=13?home:Story.ids.dandelionWay,{kind:'level',label:p.level>=13?'기사단장에게 보고하기':'13레벨 달성',
+    count:Math.min(13,p.level),total:13},stage===4);
+ }
  function record(kind,key,extra={}){
+  if(kind==='kill'&&promoted()){
+   const task=patrol(),m=extra.mob;
+   if(!task?.monster||task.ready||task.monster!==key||task.field!==place()||
+      !m?.paid||m.alive!==false||m.monsterId!==key||!mobs.includes(m)||m.site?.last||m.patrolCounted)return false;
+   m.patrolCounted=true;state().patrol.count++;
+   return true;
+  }
   // AscentHunt only emits this event after validating the spawn and paying it once.
   if(kind==='kill'&&state()?.palaceStep===11&&MAPS[p.map]?.rabbit&&(MAPS[p.map].rabbit===key||extra.mob?.site?.last)){
    const mob=extra.mob,kills=state().rabbitKills;
@@ -880,6 +942,7 @@ window.LeafChapter=(()=>{
      [{kind:'visit',label:'기사단 훈련소에서 전사로 전직',count:Number(step>=17),total:1}],step>=17);
    }
   }
+  if(!preview&&promoted())patrolLog(quests);
   return quests;
  }
  // Build the F8 menu from the real journal titles, independent of the current save.
@@ -1033,6 +1096,6 @@ window.LeafChapter=(()=>{
   if(city)list.push(city,...palaceQuests());
   return list;
  }
- return {debugRoutes,debugRouteId,debugRouteStart,hasBroom,needsBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,escortToAcademy,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
+ return {fieldXP,patrol,finishPatrol,debugRoutes,debugRouteId,debugRouteStart,hasBroom,needsBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,escortToAcademy,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

@@ -1,4 +1,5 @@
 [
+  ["game.js","if(p.level<MAPS[p.map].min&&!MAPS[p.map].job)p.map=0;","if(p.level<MAPS[p.map].min&&!MAPS[p.map].job&&!MAPS[p.map].rabbit)p.map=0;"],
   ["title-screen.js","  const art = drawSlotPreview(save);\n  Promise.allSettled(art.map(image => image.decode())).then(() => {\n   if (!slot.hidden && previewButton === button) drawSlotPreview(save);\n  });","  window.LeafSlotPreview.show(slotCanvas, save, drawSlotPreview,\n   () => !slot.hidden && previewButton === button);"],
   ["title-screen.js","  previewButton = null;","  window.LeafSlotPreview.cancel();\n  previewButton = null;"],
   ["title-screen.js","  activateCharacterSlot(index);","  window.LeafSlotPreview.cancel();\n  activateCharacterSlot(index);"],

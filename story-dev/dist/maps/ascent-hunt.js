@@ -66,7 +66,7 @@ const AscentHunt=(()=>{
   const item=StoryLedger.fieldGear(p,activeCharacterSlot,MAPS[p.map].storyId);
   Story.scatter(m,{coins,item,miscChance:misc});
   window.LeafChapter.record('kill',m.monsterId,{mob:m});
-  gainXP(m.site.k>=4?Math.max(1,Math.round(xpToNextLevel(m.level)*.45/(5*m.level+5))):window.LeafChapter.huntXP(MAPS[p.map].storyId));
+  gainXP(window.LeafChapter.fieldXP?.(m.level)??(m.site.k>=4?Math.max(1,Math.round(xpToNextLevel(m.level)*.45/(5*m.level+5))):window.LeafChapter.huntXP(MAPS[p.map].storyId)));
   hud();
  }
  function strike(m,dt){

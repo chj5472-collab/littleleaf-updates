@@ -2139,7 +2139,7 @@ test('Caldeon spring through warrior promotion, including a fresh character with
    }
    assert.equal(p.job,'warrior');assert.equal(p.equipment.weapon,'greatsword');
    assert.equal(JSON.stringify(p.gear.inventory),beforeJob);
-   assert.equal(p.jobSkills[JOBS.warrior.skills[0]],0);assert(!L.hasBroom());assert(!L.capitalTask());
+   assert.equal(p.jobSkills[JOBS.warrior.skills[0]],0);assert(!L.hasBroom());assert.equal(L.capitalTask().id,'caldeon:patrolOrders');
    assert.equal(p.story.journal.windhaven.palaceStep,17);
    p.jobSkills[JOBS.warrior.skills[0]]=1;s.restore();c.loadMap(p.map);L.tick();assert.equal(p.jobSkills[JOBS.warrior.skills[0]],1);
    const academy=p.map,deathSource=installTravel(c);
@@ -2159,6 +2159,53 @@ test('Caldeon spring through warrior promotion, including a fresh character with
    }
    c.loadMap(academy);
    L.tick();assert(!events.active());assert.equal(c.MAPS[p.map].npcs.filter(n=>n.npcId==='knightCommander').length,1);
+   const oldHunt=JSON.stringify(p.story.journal.windhaven.rabbitKills);
+   const visit=()=>{
+    c.loadMap(academy);p.x=788;p.y=574;
+    assert(s.talk());assert.match(conversation.id,/^academy-patrol/);
+    const lines=conversation.fieldLines.map(said).join(' ');
+    const done=finish;done();done();return lines;
+   };
+   const engineXP=deathSource.slice(deathSource.indexOf('const jobLevelXp ='),deathSource.indexOf('const advancementArt='));
+   c.xpToNextLevel=vm.runInContext(engineXP+';xpToNextLevel',c);
+   c.gainXP=worldGain;
+   function worldGain(n){
+    p.xp+=n;while(p.xp>=c.xpToNextLevel(p.level)){p.xp-=c.xpToNextLevel(p.level);p.level++}
+   }
+   p.level=10;p.xp=0;
+   assert.match(visit(),/클로버 토끼 60마리/);
+   assert(log().tracked.includes('caldeon:cloverPatrol'));
+   const huntField=(field,n)=>{
+    c.loadMap(s.ids[field]);
+    for(let i=0;i<n;i++){
+     if(!c.mobs.some(m=>m.alive)){c.mobs=[];c.loadMap(s.ids[field])}
+     killRabbit(c.mobs.find(m=>m.alive));
+     L.tick();assert(!events.active());assert.equal(p.map,s.ids[field]);
+    }
+   };
+   huntField('dandelionWay',1);assert.equal(L.patrol().count,0);
+   huntField('cloverMeadow',59);assert.equal(L.patrol().count,59);
+   assert.match(visit(),/1마리 남/);assert.equal(L.patrol().stage,1);
+   p.story=JSON.parse(JSON.stringify(p.story));s.restore();huntField('cloverMeadow',2);
+   assert.equal(L.patrol().count,60);assert.equal(L.capitalTask().map,academy);
+   assert.equal(p.xp,62*5);assert.match(visit(),/솜털토끼 60마리/);
+   assert.equal(p.xp,62*5+225);assert.equal(L.patrol().stage,2);
+   huntField('cloverMeadow',1);assert.equal(L.patrol().count,0);
+   huntField('dandelionWay',60);assert.equal(L.patrol().count,60);
+   assert.equal(JSON.stringify(p.story.journal.windhaven.rabbitKills),oldHunt);
+   assert(!p.story.journal.windhaven.rabbitScene);
+   if(skip){p.level=12;p.xp=665}
+   const report=visit();
+   if(skip){
+    assert.doesNotMatch(report,/다시 내게/);assert.equal(p.level,13);
+   }else{
+    assert.match(report,/13레벨이 되면/);assert.equal(L.capitalTask().id,'caldeon:patrolLevel');
+    assert.match(visit(),/아직 수련/);
+    while(p.level<13)huntField('dandelionWay',10);
+    assert.equal(L.focus()[0],4350);assert.match(visit(),/13레벨이 됐/);
+   }
+   assert(!L.capitalTask());assert(!L.patrol());
+
 
 
   }
@@ -2473,4 +2520,20 @@ test('이별과 폐허에서 양쪽 주인공의 표정은 대사와 감정 순�
    assert.deepEqual(actual,expected);assert(!box.active());
   }
  }
+});
+
+test('150 equal-level kills fill one bar for each Lv.10–14 even across reloads',engine,()=>{
+ const {c,L}=world(),p=c.p;
+ const src=installTravel(c);
+ c.xpToNextLevel=vm.runInContext(src.slice(src.indexOf('const jobLevelXp ='),src.indexOf('const advancementArt='))+';xpToNextLevel',c);
+ p.job='warrior';p.level=10;p.xp=0;
+ for(let level=10;level<15;level++){
+  for(let i=1;i<=150;i++){
+   if(i===73)p.story=JSON.parse(JSON.stringify(p.story));
+   c.gainXP(L.fieldXP(level));
+   assert.equal(p.level,i===150?level+1:level);
+  }
+  assert.equal(p.xp,0);
+ }
+ assert.equal(L.fieldXP(15),undefined);
 });

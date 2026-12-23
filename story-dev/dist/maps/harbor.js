@@ -1136,6 +1136,10 @@ const LeafHarbor=(()=>{
  const roomClean=()=>LeafChapter.dustTotal()===10;
  function residentBadge(n){
   const step=palaceStep();
+  if(step===17&&n.npcId==='knightCommander'){
+   const task=LeafChapter.patrol();
+   return !task?null:task.ready?'report':task.stage?'active':'offer';
+  }
   if(n===knight&&step===13)return 'report';
   if(n===knight&&(step===4||step===7))return roomClean()?'report':'active';
   if((step===1&&n.npcId==='armorMerchant')||(step===2&&n.npcId==='royalCommander'))return 'offer';
@@ -1223,8 +1227,18 @@ const LeafHarbor=(()=>{
   const route={caldeonCommander:academy,caldeonBarracks:academy,caldeonYard:academy,
    caldeonAcademy:city,caldeonPalace:city,landing_warrior:gate,caldeonGate:city,caldeonCity:east,
    caldeonEastGate:caravan,eastCaravan:meet?east:'cloverMeadow',cloverMeadow:caravan,dandelionWay:'cloverMeadow'};
-  if(step>=17||step===16&&place===academy)return [];
-  if(step>=12){
+  if(step>=17){
+   const task=LeafChapter.patrol();
+   if(!task)return [];
+   if(!task.stage||task.ready){
+    if(place===academy)return [788,574,'talk',task.ready?'기사단장에게 보고하기':'기사단장과 대화'];
+    Object.assign(route,{caldeonCity:academy,caldeonEastGate:city,eastCaravan:east});
+   }else{
+    if(task.field===place||task.stage===3&&map.rabbit)return [];
+    if(task.stage!==1)route.cloverMeadow='dandelionWay';
+   }
+  }else if(step===16&&place===academy)return [];
+  else if(step>=12){
    if(step===13&&place===academy)return [knight.x,574,'talk','기사단장에게 보고하기'];
    if(step===14&&place===barracks)return [];
    Object.assign(route,{caldeonCity:academy,caldeonPalace:city,caldeonEastGate:city,eastCaravan:east});
@@ -1255,6 +1269,33 @@ const LeafHarbor=(()=>{
     if(!started||p!==hero||slot!==activeCharacterSlot||journal()!==book||MAPS[p.map]?.storyId!==academy||
        palaceStep()!==4||Math.abs(p.x-knight.x)>83)return;
     book.palaceStep=5;p.dir=1;save();hud();
+   });
+  return true;
+ }
+ function patrolTalk(person,task){
+  const hero=p,slot=activeCharacterSlot,book=journal(),here=p.map;
+  const lines=[];
+  if(!task.stage){
+   lines.push(command('오늘부터 네게 동쪽 길의 순찰을 맡기겠다.','neutral'),
+    command('먼저 네잎풀 초원에서 클로버 토끼 60마리를 토벌하고 돌아와라.','neutral'),
+    thought('네, 단장님. 길을 지나는 사람들도 잘 살피겠습니다.','serious'));
+  }else if(task.stage===3){
+   lines.push(command(task.ready?'13레벨이 됐구나. 수련을 게을리하지 않았군.':'아직 수련이 더 필요하다. 13레벨이 되면 다시 와라.',task.ready?'happy':'neutral'));
+  }else if(!task.ready){
+   lines.push(command(task.name+'는 '+(60-task.count)+'마리 남았구나. 다 마치고 돌아오너라.','neutral'));
+  }else if(task.stage===1){
+   lines.push(thought('네잎풀 초원의 클로버 토끼 60마리를 토벌했습니다.','neutral'),
+    command('수고했다. 이번에는 초원 너머 민들레 바람길이다.','neutral'),
+    command('솜털토끼 60마리를 토벌한 뒤 내게 보고해라.','neutral'));
+  }else{
+   lines.push(thought('민들레 바람길의 솜털토끼 60마리를 토벌했습니다.','neutral'),
+    command('두 평원 모두 잘 살피고 왔구나. 수고했다.','happy'),
+    command(task.qualified?'벌써 13레벨을 달성했군. 다음 임무를 맡길 수 있겠어.':'다음 임무를 맡기기 전에 조금 더 수련해라. 13레벨이 되면 다시 내게 오너라.','neutral'));
+  }
+  StoryDialogue.open({id:'academy-patrol-'+task.stage,npc:knight.npcName,npcId:knight.npcId,
+   caldeonFace:knight.frame,fieldLines:lines,alwaysShow:true},'field',()=>{
+    if(started&&p===hero&&slot===activeCharacterSlot&&journal()===book&&p.map===here&&p.hp>0&&
+       Math.abs(p.x-person.x)<=83&&(!task.stage||task.ready))LeafChapter.finishPatrol(task);
    });
   return true;
  }
@@ -1295,6 +1336,10 @@ const LeafHarbor=(()=>{
   if(person.npcId==='royalCommander'&&palaceStep()===2){
    if(p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action)return false;
    return audience();
+  }
+  if(person.npcId==='knightCommander'&&palaceStep()===17){
+   const task=LeafChapter.patrol();
+   if(task)return patrolTalk(person,task);
   }
   if(person===knight&&palaceStep()===13)return reckoning();
   if(person===knight&&palaceStep()===3){

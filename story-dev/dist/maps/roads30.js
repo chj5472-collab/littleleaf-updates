@@ -1358,7 +1358,7 @@ window.LeafRoads=(()=>{
   if(m.rare||m.roadRematch)rememberRespawn(current().storyId,cooldown[m.lane]);
   p.kills=(p.kills||0)+1;
   if(!m.roadRematch){
-   m.xp=killXP(books.get(j.key),m.roadBoss,m.level,target);
+   m.xp=(!m.roadBoss&&m.level===p.level?window.LeafChapter?.fieldXP?.(m.level):undefined)??killXP(books.get(j.key),m.roadBoss,m.level,target);
    gainXP(m.xp);
   }
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,current(),m);
