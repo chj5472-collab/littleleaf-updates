@@ -1835,7 +1835,8 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
     portraits.key();
     const who=portraits.node('#ld-name').textContent;
     assert.equal(portraits.node('.ld-portrait').dataset.face,
-     ({여행자:skip?'adventurers1':'adventurers0',기사단장:'caldeon-3',카일:'caldeon-8'})[who]);
+     ({여행자:skip?'adventurers1':'adventurers0',기사단장:'caldeon-3',카일:'kyle'})[who]);
+    if(who==='카일')assert.match(portraits.node('.ld-portrait').style.backgroundImage,/kyle-face.webp/);
     transcript.push(portraits.node('#ld-line').textContent);portraits.key();
    };
    if(!skip){
@@ -1866,13 +1867,21 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    assert.equal(c.mobs.length,1);clear(c.mobs[0]);L.tick();assert(events.active());
    events.cancel();await new Promise(setImmediate);L.tick();
    const field=c.MAPS[p.map].leafField;
-   const art=field.images();art.forEach((img,i)=>img.naturalWidth=[1980,672,1664,1104][i]);
+   const art=field.images();art.forEach((img,i)=>img.naturalWidth=[1980,672,1664,1104,1216,480][i]);
    const helpers=fs.readFileSync(__dirname+'/dist/maps/highland-routes.js','utf8');
    vm.runInContext(helpers.slice(0,helpers.indexOf('// Logical pixels')),c);
    let breaks=0,wood=0,chief=0;
+   assert.match(art[4].src,/caldeon\/kyle.webp$/);
+   const poses=new Set();
    const cues=[];
    c.leafSound.play=id=>{if(['adventurerSwordSwing','hit'].includes(id))cues.push(id)};
    const ctx=new Proxy({clip(){breaks++},drawImage(img,sx,...args){
+    if(img===art[4]){
+     const [sy,w,h]=args;
+     assert.equal(w,304);assert.equal(h,304);
+     assert(sx%304===0&&sy%304===0&&sx+w<=1216&&sy+h<=1216);
+     poses.add((4*sy+sx)/304);
+    }
     if(img===art[3])wood++;
     if(img===art[1]&&sx===288)chief++;
     assert(args.every(Number.isFinite));
@@ -1881,13 +1890,18 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    assert.deepEqual(cues,skip?[]:['adventurerSwordSwing','hit']);
    if(!skip){
     assert(breaks>0&&wood>0&&chief>0);
+    assert(poses.size>=14&&poses.has(10)&&poses.has(11));
+    assert(!poses.has(16));
     assert.match(transcript.join(' '),/단 한 번에/);
     assert.doesNotMatch(transcript.join(' '),/두 번[.] 첫 번째|첫 번째 검/);
    }
    if(!skip)assert.match(transcript.join(' '),/내일은.*아침.*생활관 청소.*훈련소 바닥.*침대 밑 찌르기.*카일.*보리여울.*제가 가겠습니다.*안 된다.*허락하마/s);
    assert(log().completedIds.includes('caldeon:drill'));assert(log().completedIds.includes('caldeon:cleaning'));
    c.loadMap(p.map);L.tick();assert(!events.active());assert.equal(c.mobs.length,0);
-   assert.equal(c.MAPS[p.map].npcs.find(n=>n.npcId==='kyle').npcName,'카일');
+   const rival=c.MAPS[p.map].npcs.find(n=>n.npcId==='kyle');
+   assert.equal(rival.npcName,'카일');assert.equal(rival.frame,undefined);
+   poses.clear();p.x=rival.x;assert(s.talk());assert.equal(conversation.npcId,'kyle');
+   field.draw(ctx,380,1280,time/1000);assert.deepEqual([...poses],[0]);finish();
   }
   p.x=117;assert(L.portal());p.x=900;assert(s.talk());assert(!events.active());
   assert.equal(conversation.npcId,'royalCommander');

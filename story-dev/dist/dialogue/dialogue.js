@@ -292,12 +292,13 @@ const StoryDialogue=(()=>{
   const mira=job.q.npcId==='miraHarbor'&&!hero;
   const face=entry.caldeonFace??job.q.caldeonFace,capital=!hero&&Number.isInteger(face)&&face>=0&&face<15;
   const sentry=capital&&job.q.npcId==='caldeonGuard';
-  const key=sentry?'gate-guard':capital?'caldeon-'+face:mira?'miraHarbor':care?'elina-care':sheet+slot;
+  const kyle=!hero&&(entry.npcId||job.q.npcId)==='kyle';
+  const key=kyle?'kyle':sentry?'gate-guard':capital?'caldeon-'+face:mira?'miraHarbor':care?'elina-care':sheet+slot;
   if(portrait.dataset.face!==key){
    portrait.dataset.face=key;
-   portrait.style.backgroundImage=sentry?'url("assets/story/caldeon/gate-guard.webp")':capital?'url("assets/story/caldeon/portraits.webp")':mira?'url("assets/story/harbor/mira.webp")':'url("dialogue/'+(care?'elina-care':sheet)+'.webp")';
-   portrait.style.backgroundSize=sentry?'100% 100%':capital?'400% 400%':mira?'82% auto':care?'100% 100%':columns*100+'% '+(columns===3?200:100)+'%';
-   portrait.style.backgroundPosition=capital?(face%4)*100/3+'% '+Math.floor(face/4)*100/3+'%':mira?'center top':(slot%columns)*100/(columns-1)+'% '+(slot>=columns?100:0)+'%';
+   portrait.style.backgroundImage=kyle?'url("assets/story/caldeon/kyle-face.webp")':sentry?'url("assets/story/caldeon/gate-guard.webp")':capital?'url("assets/story/caldeon/portraits.webp")':mira?'url("assets/story/harbor/mira.webp")':'url("dialogue/'+(care?'elina-care':sheet)+'.webp")';
+   portrait.style.backgroundSize=kyle||sentry?'100% 100%':capital?'400% 400%':mira?'82% auto':care?'100% 100%':columns*100+'% '+(columns===3?200:100)+'%';
+   portrait.style.backgroundPosition=kyle?'center':capital?(face%4)*100/3+'% '+Math.floor(face/4)*100/3+'%':mira?'center top':(slot%columns)*100/(columns-1)+'% '+(slot>=columns?100:0)+'%';
    portrait.style.transform=hero||mira?'scaleX(-1)':'none';
    portrait.animate([{opacity:0,translate:hero?'9% 0':'-9% 0'},{opacity:1,translate:'0 0'}],{duration:220,easing:'ease-out'});
   }

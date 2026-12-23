@@ -463,7 +463,7 @@ const LeafHarbor=(()=>{
   g.drawImage(atlas,288+9,120,23,13,-39,-24-bob,23,13);
   g.restore();
  }
- function drawResidents(g,list,view,span,time){
+ function drawResidents(g,list,view,span,time,kyleSheet){
   if(!atlas?.naturalWidth)return;
   for(const n of list){
    const pose=n.map===palace?meeting?.pose:null;
@@ -475,6 +475,12 @@ const LeafHarbor=(()=>{
    const y=n.y;
    const margin=aim?220:100;
    if(x<view-margin||x>view+span+margin)continue;
+   if(n===rival){
+    g.fillStyle='#24152460';g.beginPath();g.ellipse(x,y-1,22,4,0,0,Math.PI*2);g.fill();
+    drawKyle(g,kyleSheet,0,x,y,p.x<x);
+    if(!StoryDialogue.active()&&!StoryEvents.active())Story.npcName(g,n.npcName,x,430);
+    continue;
+   }
    const i=n.frame,sx=i%7*96,sy=Math.floor(i/7)*144;
    const still=quiet&&n.map!==city;
    const clock=still?0:(time||0)+i*1.73+(n.phase||0)*.79;
@@ -753,11 +759,11 @@ const LeafHarbor=(()=>{
    });
   return true;
  }
- const rival={...placeResident('tomas',academy,1060),npcId:'kyle',npcName:'카일',role:'',
+ const rival={map:academy,x:1060,y:574,npcId:'kyle',npcName:'카일',role:'',
   line:'뭘 그렇게 봐? 네가 같이 가겠다고 했잖아.'};
  const thought=line=>({speaker:'모험가',line});
  const command=line=>({speaker:knight.npcName,caldeonFace:knight.frame,line});
- const kyle=line=>({speaker:rival.npcName,caldeonFace:rival.frame,line});
+ const kyle=line=>({speaker:rival.npcName,npcId:rival.npcId,line});
  const exchange=(...lines)=>({type:'dialogue',lines});
  function academyCast(npcs){
   npcs.length=0;
@@ -786,130 +792,26 @@ const LeafHarbor=(()=>{
    thought('(내가 저기서 검을 휘두르면 누가 내 발밑도 쓸어 주려나. 에휴, 얼른 끝내자.)')
   )],8);
  }
- // Kyle's feet, hip and grip are keyed in floor space. The elbows and knees
- // follow the planted feet and sword instead of rotating the standing sprite.
+ // One painted 304px cell per pose. Anchors use the soles, not the sword bounds.
  const impactAt=1190,drillEnd=2710;
- // ms, hip x/y, forward lean, rear/front toe, grip x/y, blade angle, cape lift
- const drillKeys=[
-  [0,1018,-51,3,1006,1034,1046,-65,-43,0],
-  [300,1016,-53,0,1006,1034,1047,-77,-69,.08],
-  [580,1005,-43,9,980,1034,1000,-117,-113,.42],
-  [820,1001,-38,16,980,1034,982,-100,-150,.28],
-  [1020,999,-36,18,980,1034,979,-96,-154,.23],
-  [1100,1022,-39,19,980,1060,1019,-120,-131,.65],
-  [1150,1059,-40,24,1014,1101,1106,-121,-77,.94],
-  [1190,1081,-35,29,1028,1113,1144,-83,-12,1],
-  [1270,1081,-35,29,1028,1113,1144,-83,-12,1],
-  [1350,1090,-32,35,1037,1113,1152,-48,21,1],
-  [1480,1093,-32,32,1040,1113,1146,-39,19,.91],
-  [1730,1093,-34,28,1040,1113,1145,-42,17,.58],
-  [2010,1081,-45,13,1050,1113,1122,-52,14,.22],
-  [2290,1064,-51,4,1050,1080,1094,-64,20,.06],
-  [2500,1060,-51,0,1046,1075,1090,-63,22,0],
-  [2710,1060,-51,0,1046,1075,1090,-63,22,0]
+ // Start (ms), world position, local pivot (px on the half-size frame).
+ const kyleFrames=[
+  [0,1018,76],[175,1018,61],[330,1018,84],[452,1015,85],
+  [563,1014,84],[694,1008,86],[845,1006,88],[1010,1024,76],
+  [1085,1057,74],[1140,1090,62],[impactAt,1119,54],[1310,1122,59],
+  [1420,1126,63],[1740,1105,68],[1980,1076,67],[2210,1060,75]
  ];
- function drillFrame(ms){
-  let i=1;
-  while(i<drillKeys.length-1&&ms>drillKeys[i][0])i++;
-  const a=drillKeys[i-1],b=drillKeys[i],u=(ms-a[0])/(b[0]-a[0]);
-  const t=ms>=1020&&ms<=1350?u:u*u*(3-2*u);
-  return a.map((v,n)=>v+(b[n]-v)*t);
+ function kylePose(ms){
+  let i=kyleFrames.length-1;
+  while(i&&ms<kyleFrames[i][0])i--;
+  return i;
  }
- function drillFighter(g,ms,frame){
-  const [,x,y,bend,back,front,hx,hy,degrees,wind]=frame;
-  const rad=Math.PI/180,angle=degrees*rad,lean=bend*rad;
-  const sx=x+Math.sin(lean)*38,sy=y-Math.cos(lean)*38;
-  const ink='#301c28',gold='#ffc465',shine='#fff0ad',red='#bb3036';
-  function poly(color,...v){
-   g.beginPath();g.moveTo(v[0],v[1]);
-   for(let i=2;i<v.length;i+=2)g.lineTo(v[i],v[i+1]);
-   g.closePath();g.fillStyle=color;g.fill();
-  }
-  function limb(ax,ay,bx,by,w,base,light){
-   g.save();g.translate(ax,ay);g.rotate(Math.atan2(by-ay,bx-ax));
-   const l=Math.hypot(bx-ax,by-ay);
-   poly(ink,-3,-w,l+4,-w+1,l+4,w-1,-3,w);
-   poly(base,-1,-w+2,l+2,-w+3,l+2,w-3,-1,w-2);
-   poly(light,0,-w+2,l,-w+3,l,-w+5,2,-w+6);
-   g.restore();
-  }
-  function joint(a,b,c,d,length,side){
-   const dx=c-a,dy=d-b,l=Math.max(1,Math.hypot(dx,dy));
-   const h=side*Math.sqrt(Math.max(0,length*length-l*l/4))/l;
-   return [(a+c)/2-dy*h,(b+d)/2+dx*h];
-  }
-  function leg(foot,near,lift){
-   const ankle=-6-lift,[kx,ky]=joint(x,y,foot,ankle,28,-1);
-   limb(x,y,kx,ky,9,near?'#714137':'#482735','#995543');
-   limb(kx,ky,foot,ankle,8,near?'#743820':'#482535','#bf7140');
-   limb(kx,ky,kx+(foot-kx)*.23,ky+(ankle-ky)*.23,9,'#98552c',gold);
-   poly(ink,foot-7,ankle-4,foot+5,ankle-6,foot+14,ankle+1,foot+14,ankle+6,foot-7,ankle+6);
-   poly('#884324',foot-5,ankle-4,foot+3,ankle-4,foot+12,ankle+2,foot-5,ankle+3);
-   g.fillStyle='#392439';g.fillRect(foot-5,ankle-7,10,2);
-   g.fillStyle='#ffb94e';g.fillRect(foot+1,ankle-8,4,4);
-   g.fillStyle='#df9652';g.fillRect(foot-4,ankle-3,9,2);
-  }
-  function arm(near){
-   const ax=sx+(near?-7:8),ay=sy+2;
-   const grip=near?-10:2,bx=hx+grip*Math.cos(angle),by=hy+grip*Math.sin(angle);
-   const [ex,ey]=joint(ax,ay,bx,by,23,bx<ax?-1:1);
-   limb(ax,ay,ex,ey,8,near?'#d8aa76':'#895e45','#fff0c3');
-   limb(ex,ey,bx,by,7,near?'#62332a':'#482132','#b96734');
-   limb(ax,ay,ax*.72+ex*.28,ay*.72+ey*.28,10,'#a52f36','#ffb653');
-   limb(ex,ey,ex*.73+bx*.27,ey*.73+by*.27,8,'#935227',gold);
-   poly(ink,bx-7,by-5,bx+3,by-7,bx+7,by-1,bx+5,by+6,bx-6,by+6);
-   g.fillStyle='#ad623b';g.fillRect(bx-5,by-4,9,7);g.fillStyle=gold;g.fillRect(bx-4,by-4,6,2);
-  }
-  g.save();
-  if(ms>2530){g.translate(2*x,0);g.scale(-1,1)}
-  const lift=(start,end)=>ms>start&&ms<end?Math.sin((ms-start)*Math.PI/(end-start))*10:0;
-  leg(back,false,lift(300,580)+lift(1100,1350)+lift(1730,2010));
-  leg(front,true,lift(1020,1190)+lift(2010,2290));
-  arm(false);
-  const tail=sx-40-74*wind,hem=sy+64-74*wind;
-  poly(ink,sx-12,sy-9,tail+14,hem-24,tail-5,hem-4,tail+7,hem+1,tail-1,hem+7,x-7,y+14,sx+6,sy);
-  poly('#772135',sx-12,sy-6,tail+15,hem-22,tail,hem-5,tail+13,hem,tail+6,hem+4,x-9,y+11);
-  poly('#cf3735',sx-12,sy-6,tail+15,hem-22,tail+1,hem-6,tail+29,hem-16);
-  poly('#ed683a',sx-15,sy-4,tail+15,hem-22,tail+7,hem-13);
-  poly('#ab2432',sx-9,sy-6,tail+20,hem-9,tail+7,hem+3,x-9,y+8);
-  poly('#551831',sx-13,sy+6,tail+13,hem+1,tail+20,hem-7);
-  poly('#ec8a49',tail+7,hem+4,tail+12,hem+1,x-9,y+7);
-  g.save();g.translate(sx,sy);g.rotate(lean);
-  poly(ink,-16,-4,14,-3,17,27,22,44,-19,47,-14,29);
-  poly('#83513a',-12,1,12,0,14,28,18,41,-16,44,-11,29);
-  poly('#bd8354',7,3,12,5,12,26,3,29);
-  poly('#4e2929',-10,4,-4,6,12,27,6,29);
-  g.fillStyle='#39232a';g.fillRect(-15,28,32,7);g.fillStyle=gold;g.fillRect(6,28,8,6);
-  g.fillStyle='#784027';g.fillRect(8,29,4,4);
-  poly('#542327',-16,28,-2,30,-4,44,-19,42);
-  poly('#ac5e2e',-14,30,-4,31,-6,41,-17,40);
-  g.fillStyle=gold;g.fillRect(-12,34,4,3);
-  g.save();g.rotate(-lean*.73);
-  g.drawImage(atlas,124,161,44,39,-20,-38,44,39);
+ function drawKyle(g,sheet,i,x,y,left){
+  if(!sheet?.naturalWidth)return;
+  g.save();g.translate(x,y);
+  if(left)g.scale(-1,1);
+  g.drawImage(sheet,i%4*304,Math.floor(i/4)*304,304,304,-kyleFrames[i][2],-150,152,152);
   g.restore();
-  poly(ink,-20,-7,-8,-12,17,-5,12,9,-11,14,-23,6);
-  poly(red,-19,-5,-7,-10,15,-3,11,6,-12,11,-20,5);
-  poly('#ff7850',-15,-6,-6,-9,12,-3,0,-4);
-  poly('#7d2330',-19,3,12,0,-10,9);
-  poly(gold,11,-3,16,1,12,6,8,2);
-  g.restore();
-  g.save();g.translate(hx,hy);g.rotate(angle);
-  poly(ink,-25,-5,12,-5,20,-10,96,-6,116,0,96,7,20,10,12,5,-25,5);
-  poly('#5482aa',15,0,111,0,94,5,21,8);
-  poly('#dbfaff',15,0,21,-8,96,-4,111,0);
-  poly('#ffffff',20,7,94,3,111,0,96,6,21,8);
-  poly('#7ab7cd',21,-2,92,0,21,1);
-  poly('#552529',4,-18,15,-13,19,0,15,13,4,18,8,0);
-  poly(gold,6,-15,13,-11,17,0,13,11,6,15,10,0);
-  poly(shine,7,-14,14,-9,15,-4,12,-6);
-  poly('#d83828',9,0,12,-5,16,0,12,5);
-  g.fillStyle=gold;g.fillRect(-26,-5,6,10);
-  const glint=Math.max(0,1-Math.abs(ms-910)/105);
-  if(glint){
-   const pos=58+(ms-910)*.42;
-   poly('#fffed1',pos-22*glint,0,pos-2,-2,pos,-16*glint,pos+2,-2,pos+22*glint,0,pos+2,2,pos,16*glint,pos-2,2);
-  }
-  g.restore();arm(true);g.restore();
  }
  function drillTarget(g,target,elapsed){
   const t=Math.min(1,Math.max(0,(elapsed-80)/710));
@@ -921,27 +823,27 @@ const LeafHarbor=(()=>{
    for(const top of [false,true]){
     g.save();
     if(top){
-     g.translate(106*t,-88+52*t*t-43*Math.sin(Math.PI*t));g.rotate(t*1.84);g.translate(0,88);
+     g.translate(106*t,-68+42*t*t-43*Math.sin(Math.PI*t));g.rotate(t*1.84);g.translate(0,68);
      g.globalAlpha=Math.min(1,(1-t)*6);
     }
-    g.beginPath();g.moveTo(-60,-129);g.lineTo(60,-47);
+    g.beginPath();g.moveTo(-60,-109);g.lineTo(60,-27);
     g.lineTo(60,top?-165:1);g.lineTo(-60,top?-165:1);g.closePath();g.clip();
     draw();
     g.strokeStyle=t<.32?'#fff9ae':'#dc9e4c';g.lineWidth=5;
-    g.beginPath();g.moveTo(-60,-129);g.lineTo(60,-47);g.stroke();g.restore();
+    g.beginPath();g.moveTo(-60,-109);g.lineTo(60,-27);g.stroke();g.restore();
    }
   }
   g.restore();
  }
  function drillSlash(g,dt){
-  if(dt< -70||dt>820)return;
+  if(dt< -50||dt>820)return;
   const fade=Math.max(0,1-Math.max(0,dt-95)/240);
   if(fade){
-   g.save();g.translate(1097,-80);
-   const progress=Math.min(1,(dt+70)/70),end=-2.29+2.12*progress+Math.max(0,Math.min(1,(dt-80)/80))*.87;
-   const span=2.34*progress*fade;
+   g.save();g.translate(1100,-68);
+   const progress=Math.min(1,(dt+50)/50),end=-1.21+1.19*progress+Math.max(0,Math.min(1,(dt-80)/80))*.87;
+   const span=1.85*progress*fade;
    g.globalAlpha=fade*(quiet ? .52 : 1);
-   for(const [r,width,color] of [[165,49,'#ff601939'],[157,33,'#ff9332bb'],[153,22,'#ffe57b'],[148,13,'#fffef0'],[122,3,'#fff9c0'],[172,2,'#ffda66']]){
+   for(const [r,width,color] of [[132,39,'#ff601939'],[124,29,'#ff9332bb'],[120,18,'#ffe57b'],[116,10,'#fffef0'],[94,3,'#fff9c0'],[137,2,'#ffda66']]){
     g.fillStyle=color;g.beginPath();
     for(let i=0;i<=36;i++){
      const u=i/36,a=end-span*(1-u),radius=r-48*(1-u);
@@ -956,7 +858,7 @@ const LeafHarbor=(()=>{
    g.restore();
   }
   if(dt<0)return;
-  g.save();g.translate(1190,-88);
+  g.save();g.translate(1190,-68);
   if(fade){
    g.save();g.rotate(.6);g.globalAlpha=fade;
    for(const [size,w,c] of [[172,14,'#ff912058'],[159,5,'#ffdd6d'],[140,2,'#fffef4']]){
@@ -977,14 +879,14 @@ const LeafHarbor=(()=>{
   }
   g.restore();
  }
- function drawDrill(g,target,pose){
+ function drawDrill(g,target,sheet,pose){
   if(!atlas?.naturalWidth||!target?.naturalWidth)return;
   const ms=pose?.cut||0,dt=ms-impactAt;
-  const frame=drillFrame(ms);
+  const i=kylePose(ms),x=kyleFrames[i][1];
   g.save();g.translate(0,574);
-  g.fillStyle='#35152760';g.beginPath();g.ellipse(frame[1],0,44,5,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#35152760';g.beginPath();g.ellipse(x,0,i>=7&&i<=13?44:22,4,0,0,Math.PI*2);g.fill();
   drillTarget(g,target,dt);
-  drillFighter(g,ms,frame);
+  drawKyle(g,sheet,ms>=2500?0:i,x,0,ms>=2500);
   drillSlash(g,dt);
   g.restore();
   if(pose?.chiefX!=null)drawChief(g,pose.chiefX,pose.face,pose.stride);
@@ -1372,6 +1274,8 @@ const LeafHarbor=(()=>{
      if(storyId===barracks||storyId===academy)art.push(loadDust());
      if(storyId===academy){
       const target=new Image();target.src='assets/story/leon-training/equipment.webp';art.push(target);
+      const sheet=new Image();sheet.src='assets/story/caldeon/kyle.webp';art.push(sheet);
+      const portrait=new Image();portrait.src='assets/story/caldeon/kyle-face.webp';art.push(portrait);
      }
     }
     return art;
@@ -1391,8 +1295,8 @@ const LeafHarbor=(()=>{
      g.fillRect(0,0,width,720);
     }
     if(outside)guard.x=guardPosition();
-    drawResidents(g,meeting?.pose?.aim?drawOrder:npcs,view,span,time);
-    if(storyId===academy&&palaceStep()===8)drawDrill(g,art[3],meeting?.pose);
+    drawResidents(g,meeting?.pose?.aim?drawOrder:npcs,view,span,time,art[4]);
+    if(storyId===academy&&palaceStep()===8)drawDrill(g,art[3],art[4],meeting?.pose);
     const scene=storyId===palace?meeting?.pose:null;
     if(scene?.chiefX!=null&&atlas?.naturalWidth)drawChief(g,scene.chiefX,scene.face,scene.stride);
     g.restore();return true;
