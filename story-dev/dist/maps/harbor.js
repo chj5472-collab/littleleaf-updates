@@ -435,6 +435,10 @@ const LeafHarbor=(()=>{
   residents.push(npc);
   return {scene:city,x,y:npc.y,target,name:residentLabel(npc),rangeX:83,rangeY:20,npc};
  });
+ const milly={npcId:'caldeonMilly',npcName:'밀리',role:'',map:city,x:2040,y:574,
+  line:'저기, 기사님들 훈련하는 거 봤어요? 나도 매일 여기서 발맞춰 걷는 연습을 해요. 하나, 둘! 하나, 둘!'};
+ residents.push(milly);
+ let millyArt;
  const watch=[
   [460,'저 사자상의 날개 끝을 보세요. 해가 질 때면 황금빛으로 물든답니다.'],
   [660,'교대 종이 울려도 다음 사람이 자리를 잡기 전엔 한 발짝도 움직이지 않습니다.'],
@@ -482,6 +486,15 @@ const LeafHarbor=(()=>{
    const y=n.y;
    const margin=aim?220:100;
    if(x<view-margin||x>view+span+margin)continue;
+   if(n===milly){
+    if(!millyArt?.naturalWidth)continue;
+    g.save();g.translate(x,y);if(p.x<x)g.scale(-1,1);
+    g.fillStyle='#29162555';g.beginPath();g.ellipse(0,-1,15,3,0,0,Math.PI*2);g.fill();
+    const rise=!quiet&&Math.sin((time||0)*2.6)>.15?1:0;
+    g.drawImage(millyArt,-19,-82-rise,34,82+rise);g.restore();
+    if(!StoryDialogue.active()&&!StoryEvents.active())Story.npcName(g,n.npcName,x,y-99,undefined,residentBadge(n));
+    continue;
+   }
    if(n.npcId==='kyle'){
     g.fillStyle='#24152460';g.beginPath();g.ellipse(x,y-1,22,4,0,0,Math.PI*2);g.fill();
     drawKyle(g,kyleSheet,0,x,y,p.x<x);
@@ -1638,6 +1651,8 @@ const LeafHarbor=(()=>{
       const i=new Image();i.decoding='async';i.src='assets/story/'+path+'/'+key+'.webp';
       layers[key]=i;return i;
      });
+     millyArt=new Image();millyArt.src='assets/story/caldeon/milly.webp';
+     art.push(millyArt);
      streetBase=[...art,actors()];
      const people=layers.neighbors=new Image();
      people.decoding='async';loadNeighbors(people);

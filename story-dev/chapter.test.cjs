@@ -1530,16 +1530,18 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
  vm.runInContext(src.match(/function drawLocalMap\(\)\{[^]*?\n\}/)[0],c);
  const {node,key,box}=dialogue(c),seen=new Set();
  s.restore();p.story.journal.windhaven.gatePermit=true;
- for(const [id,count] of [['landing_warrior',0],['caldeonGate',1],['caldeonCity',4],['caldeonPalace',5]]){
+ for(const [id,count] of [['landing_warrior',0],['caldeonGate',1],['caldeonCity',5],['caldeonPalace',5]]){
   c.loadMap(s.ids[id]);
   const map=c.MAPS[p.map];
   c.drawLocalMap();assert.equal(c.mini.npcs.length,count);
   assert.equal(map.npcs.length,count);
   if(id==='caldeonCity'){
-   assert.deepEqual(Array.from(map.npcs,n=>n.npcId),['blacksmith','weaponMerchant','armorMerchant','nora']);
+   assert.deepEqual(Array.from(map.npcs,n=>n.npcId),['blacksmith','weaponMerchant','armorMerchant','nora','caldeonMilly']);
    const labels=['브루노 · 대장장이','셀린 · 무기 상점','루벤 · 방어구 상점','노라 · 물약 상점'];
    assert.deepEqual(Array.from(map.shops,d=>d.name),labels);
-   assert.deepEqual(Array.from(c.mini.npcs,n=>n.name),labels);
+   assert.deepEqual(Array.from(c.mini.npcs,n=>n.name),[...labels,'밀리']);
+   const child=map.npcs.find(n=>n.npcId==='caldeonMilly');
+   assert.equal(s.shopAt(child.x,child.y),null);
    assert(!s.shopAt(5710,574));
    for(const desk of map.shops){
     p.x=desk.x;p.y=574;assert.equal(s.shopAt(),desk);assert.equal(s.shopAt(p.x+85),null);
@@ -1561,7 +1563,10 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
    p.x=n.x;p.y=n.y;assert(s.talk(),n.npcName);
    assert.equal(node('#ld-name').textContent,n.npcName);
    const face=node('.ld-portrait');
-   if(n.npcId==='caldeonGuard'){
+   if(n.npcId==='caldeonMilly'){
+    assert.equal(face.dataset.face,'caldeon-milly');
+    assert.match(face.style.backgroundImage,/milly-face[.]webp/);
+   }else if(n.npcId==='caldeonGuard'){
     assert.equal(face.dataset.face,'gate-guard');
     assert.match(face.style.backgroundImage,/gate-guard[.]webp/);
     assert.equal(face.style.backgroundSize,'contain');
@@ -1580,7 +1585,7 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
    assert(!box.active());
   }
  }
- assert.equal(seen.size,7);
+ assert.equal(seen.size,8);
  for(const job of ['mage','fighter','archer'])assert.equal(c.MAPS[s.ids['landing_'+job]].npcs.length,0);
 });
 
@@ -2291,6 +2296,9 @@ test('F8 east road previews and round trip through all five grasslands',()=>{
  const {s,c,p,get,f8}=harborLab(),ui=get('lab-map');
  const t=vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+
   ';EastRoad.install(MAPS,Story.ids);TerrainTraversal',c);
+ const city=c.MAPS[s.ids.caldeonCity],milly=city.npcs.find(n=>n.npcId==='caldeonMilly');
+ const gateX=id=>city.fieldLinks.find(e=>e.to===id).x;
+ assert(gateX('caldeonEastGate')+145<milly.x&&milly.x+145<gateX('caldeonAcademy'));
  const history=JSON.stringify(p.story.history);
  for(const id of ['caldeonEastGate','eastCaravan','dandelionWay','dewbrookMeadow','poppyHill','barleyFields','cloverMeadow']){
   f8();const option=ui.options.find(o=>o.value===String(s.ids[id]));
