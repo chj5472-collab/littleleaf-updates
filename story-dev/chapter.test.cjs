@@ -799,7 +799,7 @@ function toSanctuary(fromStart){
  const lesson=finish();
  for(const phrase of ['스탯','스킬 레벨','강화','강철 사냥칼','공격력 +8','고유 옵션','희귀','보든'])assert(lesson.includes(phrase),phrase);
  assert.equal(L.current().id,c.LeafWindhaven.smithId);reload();assert.equal(s.marker(),3050);
- const blade=p.gear.inventory.find(i=>i.itemId==='steel_hunting_knife');
+ const blade=p.gear.inventory.find(i=>i.uid===p.story.forgeBladeUid&&i.itemId==='steel_hunting_knife');
  assert.equal(blade.enhance,0);assert.equal(blade.baseRoll,8);assert.equal(blade.options.length,1);
  assert.equal(c.LeafEquipment.intrinsic(blade).rank,2);assert.equal(c.LeafEquipment.gradeOf(blade),1);
  assert.equal(c.LeafEquipment.levelOf(blade.itemId),5);
@@ -2228,24 +2228,39 @@ test('Caldeon spring through warrior promotion, including a fresh character with
     assert(!log().completedIds.includes('caldeon:'+id));assert.equal(L.focus()[0],4350);
     assert.equal(L.capitalTask().map,academy);assert.equal(L.patrol().count,n);
     const reward=L.patrol().xp;
-    if(skip&&id==='barleyFields')assert.deepEqual([p.level,p.xp],[14,805]);
+    assert.equal(reward,id==='dewbrookMeadow'?210:230);
+    if(skip&&id==='barleyFields')assert.deepEqual([p.level,p.xp],[14,585]);
     if(!skip){
      huntField(id,1);assert.equal(L.patrol().count,n);
      huntField(id==='dewbrookMeadow'?'poppyHill':'barleyFields',1);
      assert.equal(L.capitalTask().id,'caldeon:'+id);
+     if(id==='dewbrookMeadow'){p.level=14;p.xp=0}
+     if(id==='barleyFields'){p.level=14;p.xp=920}
     }
     p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(academy);
     assert.equal(L.focus()[0],788);assert(L.patrol().ready);
+    assert.equal(L.capitalTask().reward.xp,reward);
+    if(skip&&id==='poppyHill')assert.equal(p.level,13);
+    if(!skip&&id==='dewbrookMeadow')assert.equal(p.level,14);
     const prev=p.xp,lv=p.level;
     p.x=788;assert(s.talk());assert.equal(p.xp,prev);assert(L.patrol().ready);
     const lines=visit();
-    assert.match(lines,({dewbrookMeadow:/꽃꼬리여우 55마리/,poppyHill:/보리깃꿩 60마리/,barleyFields:/보리여울 마을로 가거라/})[id]);
+    assert.match(lines,({dewbrookMeadow:/꽃꼬리여우 55마리/,poppyHill:/보리깃꿩 60마리/,barleyFields:skip?/15레벨이 되면 내게 다시/:/보리여울 마을로 가거라/})[id]);
     assert.equal(p.xp+(p.level>lv?c.xpToNextLevel(lv):0),prev+reward);
     assert(log().completedIds.includes('caldeon:'+id));assert.equal(L.focus()[0],117);
     assert.equal(JSON.stringify(p.story.journal.windhaven.rabbitKills),oldHunt);
     assert(!p.story.journal.windhaven.rabbitScene);
    }
-   assert.equal(p.level,15);if(skip)assert.equal(p.xp,0);
+   if(skip){
+    assert.deepEqual([p.level,p.xp],[14,815]);
+    assert.equal(L.capitalTask().id,'caldeon:training15');
+    assert.match(visit(),/아직 수련/);
+    p.story=JSON.parse(JSON.stringify(p.story));s.restore();
+    c.gainXP(335);c.loadMap(s.ids.boriyeoul);
+    assert.equal(L.capitalTask().id,'caldeon:training15');assert.equal(L.capitalTask().map,academy);
+    assert.match(visit(),/보리여울 마을로 가거라/);
+   }
+   assert.equal(p.level,15);assert.equal(p.xp,0);
    assert.equal(L.capitalTask().id,'caldeon:boriyeoul');
    c.loadMap(s.ids.barleyFields);assert.equal(L.focus()[0],150);
    p.x=150;assert(s.useLocalPortal());assert.equal(p.map,s.ids.boriyeoul);

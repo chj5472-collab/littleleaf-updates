@@ -138,6 +138,7 @@ window.LeafChapter=(()=>{
   api.skipRetired(j.windhaven);
   // Older builds saved the landing and shared cooldown but could miss the quest event.
   const journal=j.windhaven;
+  if(journal.patrol?.stage===8&&p.level<15)journal.patrol.training15=true;
   if(journal.index===7&&journal.active){
    if(awaitingScroll()&&journal.active.scrollUsed==null)
     journal.active.scrollUsed=a.place==='windhaven'&&a.consumables?.until?.scroll>0;
@@ -165,7 +166,7 @@ window.LeafChapter=(()=>{
   pending.length=0;
   if(!completed())return;
   const s=state(),map=place();
-  if(promoted()&&map==='boriyeoul'&&s.patrol?.stage===8&&p.level>=15){
+  if(promoted()&&map==='boriyeoul'&&s.patrol?.stage===8&&!s.patrol.training15&&p.level>=15){
    s.patrol.stage=9;
    save();hud();
   }
@@ -211,8 +212,7 @@ window.LeafChapter=(()=>{
   ['puffPatrol','두 번째 임무 · 민들레 바람길','dandelionWay','puffRabbit','솜털토끼']
  ];
  // Stage 4 belongs to saves that already reported the old Lv.13 order.
- // 50 + 55 kills and the first 30% award fill Lv.13. The final 60 kills
- // and the two Lv.14 awards fill the next bar.
+ // A fixed fifth of the order's level cost, independent of the level at report time.
  const barleyOrders=[
   ['dewbrookMeadow','이슬내 징검다리','이슬내 초원의 징검다리를 건너는 짐꾼들을 위해',50,13],
   ['poppyHill','꽃바람 언덕의 수레길','꽃바람 언덕에서 수레를 뒤쫓는',55,14],
@@ -221,17 +221,19 @@ window.LeafChapter=(()=>{
  function barleyOrder(i){
   const [field,title,lead,total,level]=barleyOrders[i];
   const map=Story.ids[field],m=MAPS[map];
-  return {field,title,lead,total,level,map,name:m.mob,monster:m.prairie,xp:Math.round(xpToNextLevel(level)*.3)};
+  return {field,title,lead,total,level,map,name:m.mob,monster:m.prairie,xp:Math.round(xpToNextLevel(level)/5)};
  }
  function patrol(){
   if(!promoted())return null;
   const book=state().patrol,stage=book?.stage??0;
   if(stage>=9)return null;
   if(stage===4)return {stage,ready:p.level>=13,xp:0};
-  if(stage===8)return {stage,field:p.level>=15?'boriyeoul':'barleyFields'};
+  if(stage===8)return book.training15?
+   {stage,training15:true,ready:p.level>=15,xp:0,field:'barleyFields'}:{stage,field:'boriyeoul'};
   if(stage>=5){
    const order=barleyOrder(stage-5);
-   return {stage,count:book.count,ready:book.count>=order.total,...order};
+   const qualified=p.level>=15||p.level===14&&p.xp+order.xp>=xpToNextLevel(14);
+   return {stage,count:book.count,ready:book.count>=order.total,qualified,...order};
   }
   const row=patrols[stage-1],count=row?book.count:0;
   const ready=row?count>=60:stage===3&&p.level>=13;
@@ -241,10 +243,15 @@ window.LeafChapter=(()=>{
  }
  function finishPatrol(task){
   const now=patrol();
-  if(place()!=='caldeonAcademy'||!now||now.stage>=8||now.stage!==task.stage||now.stage&&!now.ready)return;
+  if(place()!=='caldeonAcademy'||!now||now.stage!==task.stage||now.stage&&!now.ready)return;
   const book=state().patrol??={stage:0,count:0,paid:{}};
   if(now.xp)book.paid[now.stage]=now.xp;
-  book.stage++;book.count=0;
+  if(now.training15){
+   delete book.training15;
+   book.reported15=true;
+  }else book.stage++;
+  book.count=0;
+  if(now.stage===7&&!now.qualified)book.training15=true;
   // gainXP saves immediately, so commit the report and its follow-up first.
   if(book.stage===3&&!now.qualified)book.levelOrder=true;
   else if(now.stage>=2&&now.stage<=4)book.stage=5;
@@ -278,15 +285,20 @@ window.LeafChapter=(()=>{
    const q=barleyOrder(i),done=stage>5+i,report=!done&&j.count>=q.total;
    push(q.field,q.title,q.lead+' '+q.name+' '+q.total+'마리를 토벌하고 칼데온 기사단 훈련소로 돌아가 기사단장에게 보고하자.',
     report?home:q.map,{kind:'kill',label:report?'기사단장에게 보고하기':q.name+' 토벌',monsterId:q.monster,map:q.map,count:done?q.total:j.count,total:q.total},
-    done,q.xp);
+    done,done?(j.paid?.[i+5]??q.xp):q.xp);
    quests.at(-1).level=q.level;
   }
-  if(stage>=8){
-   const done=stage===9,ready=p.level>=15;
-   push('boriyeoul','보리여울로','15레벨을 달성하고 황금보리 들녘 왼쪽 포탈로 보리여울 마을에 들어가자.',
-    ready?Story.ids.boriyeoul:Story.ids.barleyFields,ready?
-     {kind:'visit',label:'보리여울 마을 도착',count:Number(done),total:1}:
-     {kind:'level',label:'15레벨 달성',count:p.level,total:15},done);
+  if(j.training15||j.reported15){
+   const ready=p.level>=15;
+   push('training15','파견 전 마지막 수련','15레벨을 달성한 뒤 칼데온 기사단 훈련소에서 기사단장에게 보고하자.',
+    ready?home:Story.ids.barleyFields,ready?{kind:'talk',label:'기사단장에게 보고하기',count:Number(!!j.reported15),total:1}:
+     {kind:'level',label:'15레벨 달성 후 기사단장에게 보고',count:p.level,total:15},!!j.reported15);
+   quests.at(-1).level=14;
+  }
+  if(stage>=8&&!j.training15){
+   const done=stage===9;
+   push('boriyeoul','보리여울로','황금보리 들녘 왼쪽 포탈로 보리여울 마을에 들어가자.',Story.ids.boriyeoul,
+    {kind:'visit',label:'보리여울 마을 도착',count:Number(done),total:1},done);
    quests.at(-1).level=15;
   }
  }

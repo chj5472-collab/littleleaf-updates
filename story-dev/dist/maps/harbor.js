@@ -1151,7 +1151,7 @@ const LeafHarbor=(()=>{
   const step=palaceStep();
   if(step===17&&n.npcId==='knightCommander'){
    const task=LeafChapter.patrol();
-   return !task||task.stage>=8?null:task.ready?'report':task.stage?'active':'offer';
+   return !task||task.stage===8&&!task.training15?null:task.ready?'report':task.stage?'active':'offer';
   }
   if(n===knight&&step===13)return 'report';
   if(n===knight&&(step===4||step===7))return roomClean()?'report':'active';
@@ -1300,6 +1300,8 @@ const LeafHarbor=(()=>{
     thought('네, 단장님. 길을 지나는 사람들도 잘 살피겠습니다.','serious'));
   }else if(task.stage===3||task.stage===4){
    lines.push(command(task.ready?'13레벨이 됐구나. 수련을 게을리하지 않았군.':'아직 수련이 더 필요하다. 13레벨이 되면 다시 와라.',task.ready?'happy':'neutral'));
+  }else if(task.training15){
+   lines.push(command(task.ready?'15레벨을 달성했구나. 이제 네게 맡겨도 되겠어.':'아직 수련이 더 필요하구나. 15레벨이 되면 다시 찾아오너라.','neutral'));
   }else if(!task.ready){
    lines.push(command(task.name+'는 '+((task.total??60)-task.count)+'마리 남았구나. 다 마치고 돌아오너라.','neutral'));
   }else if(task.stage===5){
@@ -1312,9 +1314,9 @@ const LeafHarbor=(()=>{
     command('황금보리 들녘에서 보리깃꿩 60마리를 토벌해라. 마을에 들어가기 전에 여기로 돌아와 보고하도록.','serious'));
   }else if(task.stage===7){
    lines.push(thought('보리깃꿩 60마리를 토벌했습니다. 일꾼들이 다시 들녘으로 나왔습니다.','neutral'),
-    command('수고했다. 네 덕분에 올해 첫 수확을 제때 마치겠구나.','happy'),
-    command('이제 보리여울 마을로 가거라. 황금보리 들녘을 지나면 마을 입구가 보일 게다.','neutral'),
-    thought('네, 단장님. 다녀오겠습니다.','neutral'));
+    command('수고했다. 네 덕분에 올해 첫 수확을 제때 마치겠구나.','happy'));
+   if(!task.qualified)lines.push(command('마을로 보내기 전에 조금 더 수련해야겠다. 15레벨이 되면 내게 다시 오너라.','serious'),
+    thought('네, 단장님. 더 단련하고 돌아오겠습니다.','neutral'));
   }else if(task.stage===1){
    lines.push(thought('네잎풀 초원의 클로버 토끼 60마리를 토벌했습니다.','neutral'),
     command('수고했다. 이번에는 초원 너머 민들레 바람길이다.','neutral'),
@@ -1329,6 +1331,10 @@ const LeafHarbor=(()=>{
     command('민들레 바람길 너머 이슬내 초원으로 가서 이슬방울개구리 50마리를 토벌해라.','neutral'),
     command('짐꾼들이 무사히 건너는지 확인하고 내게 돌아와 보고해라.','serious'),
     thought('네, 단장님.','neutral'));
+  }
+  if((task.stage===7&&task.ready&&task.qualified)||(task.training15&&task.ready)){
+   lines.push(command('이제 보리여울 마을로 가거라. 황금보리 들녘을 지나면 마을 입구가 보일 게다.','neutral'),
+    thought('네, 단장님. 다녀오겠습니다.','neutral'));
   }
   StoryDialogue.open({id:'academy-patrol-'+task.stage,npc:knight.npcName,npcId:knight.npcId,
    caldeonFace:knight.frame,fieldLines:lines,alwaysShow:true},'field',()=>{
@@ -1377,7 +1383,7 @@ const LeafHarbor=(()=>{
   }
   if(person.npcId==='knightCommander'&&palaceStep()===17){
    const task=LeafChapter.patrol();
-   if(task&&task.stage<8)return patrolTalk(person,task);
+   if(task&&(task.stage<8||task.training15))return patrolTalk(person,task);
   }
   if(person===knight&&palaceStep()===13)return reckoning();
   if(person===knight&&palaceStep()===3){
