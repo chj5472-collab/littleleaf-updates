@@ -1864,7 +1864,16 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    for(const m of c.mobs.slice(0,4))clear(m);
    L.tick();assert(!events.active());
    p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
-   assert.equal(c.mobs.length,1);clear(c.mobs[0]);L.tick();assert(events.active());
+   assert.equal(c.mobs.length,1);
+   c.floats=[];
+   const lastDust=c.mobs[0];clear(lastDust);
+   assert.equal(lastDust.death,32/24);assert.equal(c.floats.length,3);
+   L.tick();assert(!events.active());assert(!s.paused);
+   const hits=c.floats;c.floats=[];lastDust.death=1/24;
+   L.tick();assert(!events.active()); // Last visible frame still belongs to the field.
+   lastDust.death=0;c.floats=hits;
+   L.tick();assert(!events.active()); // Even if a damage number outlasts the sprite.
+   c.floats=[];L.tick();assert(events.active());
    events.cancel();await new Promise(setImmediate);L.tick();
    const field=c.MAPS[p.map].leafField;
    const art=field.images();art.forEach((img,i)=>img.naturalWidth=[1980,672,1664,1104,1216,480][i]);

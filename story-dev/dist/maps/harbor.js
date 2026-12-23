@@ -896,6 +896,9 @@ const LeafHarbor=(()=>{
   if(meeting||palaceStep()!==8||MAPS[p.map]?.storyId!==academy||LeafChapter.dustTotal()!==5||
      StoryEvents.active()||StoryDialogue.active()||p.y!==GROUND||Math.abs(p.vy)>.01||
      typeof action!=='undefined'&&action)return false;
+  // The cutscene pauses combat, including the dust's 32-frame exit and hit numbers.
+  if(mobs.some(m=>m.dust&&!m.alive&&m.death>0)||
+     typeof floats!=='undefined'&&floats.some(f=>f.damage==='monster'&&f.t>0))return false;
   const pose={cut:0,chiefX:null};
   const advance=t=>{
    const ms=t*drillEnd;
