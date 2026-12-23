@@ -25,7 +25,9 @@ window.LeafChapter=(()=>{
  ];
  const state=()=>p.story?.journal?.windhaven;
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
- const completed=()=>!p.job&&!!p.story?.chapter&&state()?.index>=3;
+ // Keep Caldeon's field links usable after the academy ceremony.
+ const promoted=()=>p.job==='warrior'&&state()?.palaceStep>=17&&state().arrivedJob==='warrior';
+ const completed=()=>(!p.job||promoted())&&!!p.story?.chapter&&state()?.index>=3;
  const trail=id=>!!MAPS[Story.ids[id]]?.rabbit||!!MAPS[Story.ids[id]]?.landingJob||MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
  const travel=()=>on()||completed()&&(['wind','windhaven','hall'].includes(place())||trail(place()));
  const number=()=>(state()?.index||0)+1;
@@ -750,7 +752,7 @@ window.LeafChapter=(()=>{
    objectives:[{kind:'spring',label:'칼데온 생명의 샘 등록',count:Number(done),total:1}]};
  }
  function palaceQuests(preview=false){
-  const step=preview?15:state()?.palaceStep||0;
+  const step=preview?16:state()?.palaceStep||0;
   if(!step||!preview&&!cityRegistered())return [];
   const armorer=MAPS[Story.ids.caldeonCity]?.npcs?.find(n=>n.npcId==='armorMerchant')?.npcName||'방어구 상인';
   const quests=[
@@ -838,6 +840,9 @@ window.LeafChapter=(()=>{
     if(step>=15)task('seasons','첫눈이 녹을 때까지',ids.caldeonAcademy,ids.caldeonBarracks,'기사단장','knightCommander',
      '이른 아침, 훈련소 마당을 쓸며 어제의 대답을 떠올린다.',
      [{kind:'visit',label:'훈련소 마당에서 기사단장과 대화',count:Number(step>15),total:1}],step>15);
+    if(step>=16)task('firstSword','이제 검을 잡아라',ids.caldeonAcademy,ids.caldeonAcademy,'기사단장','knightCommander',
+     '일 년이 흘렀다. 훈련소 마당에서 기사단장이 건네는 검을 받아 전사가 되자.',
+     [{kind:'visit',label:'기사단 훈련소에서 전사로 전직',count:Number(step>=17),total:1}],step>=17);
    }
   }
   return quests;
@@ -881,7 +886,7 @@ window.LeafChapter=(()=>{
      'caldeon:cleanReport':4,'caldeon:rest':5,'caldeon:morning':6,
      'caldeon:roomAgain':7,'caldeon:morningReport':7,'caldeon:drill':8,
      'caldeon:meetKyle':9,'caldeon:caravan':10,'caldeon:rabbits':11,
-     'caldeon:returnAcademy':12,'caldeon:reckoning':13,'caldeon:atonement':14,'caldeon:seasons':15
+     'caldeon:returnAcademy':12,'caldeon:reckoning':13,'caldeon:atonement':14,'caldeon:seasons':15,'caldeon:firstSword':16
     })[q.id]??q.step??0});
    if(j.palaceStep>=9)j.academyDust=31;
    if(j.palaceStep>=12)j.rabbitKills={clover:15,fluff:15};
@@ -942,7 +947,7 @@ window.LeafChapter=(()=>{
  function tick(){
   if(!started||!p.story||window.leafLoading||Story.paused||menuOpen||p.hp<=0||StoryTrial.active())return;
   if(typeof RabbitStory!=='undefined'&&RabbitStory.tick(state()))return;
-  if(state()?.palaceStep===15||(state()?.palaceStep===14&&place()==='caldeonBarracks'&&dustTotal()===5))
+  if((!p.job&&state()?.palaceStep===16&&place()==='caldeonAcademy')||state()?.palaceStep===15||(state()?.palaceStep===14&&place()==='caldeonBarracks'&&dustTotal()===5))
    return LeafHarbor.reflection();
   if(place()==='caldeonAcademy'&&state()?.palaceStep===8&&dustTotal()===5)
    return LeafHarbor.rivalScene();

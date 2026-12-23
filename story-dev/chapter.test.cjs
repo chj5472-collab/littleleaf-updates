@@ -2183,7 +2183,28 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    });
    assert.equal(posesYear.size,7);assert.equal(played.at(-1),year);
    if(!skip)assert.match(transcript.slice(before).join(' '),/다섯 마리.*빗자루.*팔은 좀 어때.*검을 들 자격.*다음에 내가 먼저.*생각해 봤느냐.*뛰어가겠습니다/s);
-   assert.equal(p.story.journal.windhaven.palaceStep,16);assert(!L.capitalTask());
+   assert.equal(p.story.journal.windhaven.palaceStep,16);assert.equal(L.capitalTask().id,'caldeon:firstSword');
+   const jobs=fs.readFileSync(require('node:path').join(process.env.LEAF_TEST_DIST,'jobs.js'),'utf8');
+   vm.runInContext(jobs.slice(jobs.indexOf('function setFirstJob('),jobs.indexOf('function advanceJob(')),c);
+   const {JOBS}=vm.runInNewContext(fs.readFileSync(require('node:path').join(process.env.LEAF_TEST_DIST,'jobs-data.js'),'utf8')+';({JOBS})');
+   Object.assign(c,{JOBS,jobCooldowns:{},jobEvents:[],jobFX:[],guardTime:0,
+    selectedJob:null,skillTab:'',advancementStarted:0,prepareChangedPlayerArt:noop,refreshMenus:noop});
+   L.tick();assert(events.active());events.cancel();await new Promise(setImmediate);
+   assert(!p.job&&L.broomWorn());p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
+   const stages=new Set(),faces=new Set();
+   L.tick();await playThrough(skip,()=>{
+    const hand=events.heroMotion()?.hand;if(hand)stages.add(hand);
+    if(!portraits.box.active())return;
+    portraits.key();faces.add(portraits.node('.ld-portrait').dataset.expression);portraits.key();
+   });
+   if(!skip){
+    assert.deepEqual([...stages],['broom','lower','empty','raise','sword']);
+    assert(faces.has('proud')&&faces.has('determined'));
+   }
+   assert.equal(p.job,'warrior');assert.equal(p.equipment.weapon,'greatsword');
+   assert.equal(p.jobSkills[JOBS.warrior.skills[0]],0);assert(!L.hasBroom());assert(!L.capitalTask());
+   assert.equal(p.story.journal.windhaven.palaceStep,17);
+   p.jobSkills[JOBS.warrior.skills[0]]=1;s.restore();c.loadMap(p.map);L.tick();assert.equal(p.jobSkills[JOBS.warrior.skills[0]],1);
    L.tick();assert(!events.active());assert.equal(c.MAPS[p.map].npcs.filter(n=>n.npcId==='knightCommander').length,1);
 
 
@@ -2272,7 +2293,7 @@ test('F8 east road previews and round trip between the two grasslands',()=>{
 test('F8 east road story starts each new quest with the right cast',()=>{
  const {s,c,p,L,get,f8}=harborLab();
  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+';EastRoad.install(MAPS,Story.ids)',c);
- for(const id of ['meetKyle','caravan','rabbits','returnAcademy','reckoning','atonement','seasons']){
+ for(const id of ['meetKyle','caravan','rabbits','returnAcademy','reckoning','atonement','seasons','firstSword']){
   f8();const q=L.debugRoutes().find(r=>r.id==='caldeon:'+id);
   assert(q);get('lab-stage').value=q.id;get('lab-jump').onclick();
   assert.equal(p.map,q.map);assert.equal(L.debugRouteId(),q.id);

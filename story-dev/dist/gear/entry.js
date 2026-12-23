@@ -36,7 +36,21 @@ window.LeafFieldPreview=(()=>{
     return tool;
   }
   function drawHoe(g,x,y,angle,unit,isBroom=broom()){
-    g.save();g.translate(x,y);g.rotate(angle-.13);g.scale(unit,unit);
+    const pose=isBroom&&typeof StoryEvents!=='undefined'&&StoryEvents.heroMotion?.();
+    if(pose?.hand==='empty')return;
+    g.save();g.translate(x,y);g.rotate(pose?.hand?1.02-1.86*pose.lift:angle-.13);g.scale(unit,unit);
+    if(pose?.hand==='raise'||pose?.hand==='sword'){
+      const bar=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+      bar(-16,-3,32,6,'#482525');bar(-17,-4,6,8,'#efb44c');
+      bar(11,-13,7,26,'#63361e');bar(12,-11,5,22,'#ffce61');
+      bar(18,-6,58,12,'#324765');bar(18,-5,58,5,'#f7ffff');bar(18,0,58,5,'#86aed3');
+      for(let i=0;i<6;i++){
+       bar(76+2*i,-6+i,2,12-2*i,'#324765');
+       bar(76+2*i,-5+i,2,5-i,'#f7ffff');
+      }
+      bar(12,-3,6,6,'#3389be');bar(13,-2,3,3,'#aeffff');
+      g.restore();return;
+    }
     if(isBroom){
       const strip=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
       strip(-15,-4,75,9,'#45251c');strip(-13,-2,71,5,'#b57436');strip(-12,-2,68,2,'#ffe2a2');

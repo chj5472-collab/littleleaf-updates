@@ -24,6 +24,11 @@ const StoryEvents=(()=>{
  function heroMotion(){
   if(!run||run.player!==p||run.map!==p.map)return null;
   const step=run.steps[run.index];
+  if(step.trainingHand){
+   const hand=step.trainingHand,t=ease(clamp(run.ms/(step.ms||1),0,1));
+   const lift=hand==='lower'?1-t:hand==='raise'?t:hand==='empty'?0:1;
+   return {state:'attack',index:1,foot:-1,hand,lift};
+  }
   if(step.sweeping)return {state:'attack',index:Math.min(6,Math.floor((run.ms%980)/120)),foot:-1};
   const walking=run.steps[run.index]?.type==='walk'&&run.ms<run.steps[run.index].ms&&run.fromX!==run.steps[run.index].x;
   return travelPose(run.stride+Math.abs(p.x-run.fromX),walking,run.elapsed);

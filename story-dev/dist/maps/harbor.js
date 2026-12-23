@@ -537,12 +537,24 @@ const LeafHarbor=(()=>{
     if(!takeBroom(book))return;
     book.atonementDust=0;
    }
+   if(next===17&&(book.palaceStep!==16||p.job||p.level<10||book.arrivedJob!=='warrior'))return;
    book.palaceStep=next;
    if(next===15){
     loadMap(Story.ids[academy]);
     Object.assign(p,{x:948,y:GROUND,vx:0,vy:0,dir:-1});cam=cameraForPlayer();
    }
-   if(next===16)academyCast(MAPS[map].npcs);
+   if(next===17){
+    book.broomEquipped=false;
+    setFirstJob('warrior');
+    p.equipment.weapon='greatsword';
+    jobCooldowns={};jobEvents=[];jobFX=[];guardTime=0;selectedJob=null;skillTab='job';
+    p.hp=maxHP();p.mp=maxMP();
+    advancementStarted=performance.now();
+    prepareChangedPlayerArt();
+    academyCast(MAPS[map].npcs);
+    refreshMenus();
+    msg('1차 전직 완료 · 전사  /  대검 장착');
+   }
    if(next===10)eastCast(MAPS[map]);
    if(next===8||next===9){
     academyCast(MAPS[map].npcs);
@@ -780,7 +792,8 @@ const LeafHarbor=(()=>{
   npcs.length=0;
   const step=palaceStep();
   if(step===9)npcs.push({...knight,x:696,line:'허락은 했다. 둘이서 가는 이유를 잊지 마라.'},rival);
-  else if(step===16)npcs.push({...knight,x:788,line:'오늘도 일찍 나왔구나.'});
+  else if(step>=17)npcs.push({...knight,x:788,line:'어깨에 힘이 들어가거든, 오늘 아침을 떠올리거라.'});
+  else if(step===16)return;
   else if(step>=3&&step!==8&&step!==15)npcs.push(knight);
  }
 
@@ -876,8 +889,43 @@ const LeafHarbor=(()=>{
     command('……그래. 그럼 됐다.','proud')
    ),
    {type:'fade',opacity:1,ms:850},{type:'leaf',x:948,ms:30000,src:file},
-   {type:'wait',ms:900},{type:'fade',opacity:0,ms:1100}
+   {type:'wait',ms:260}
   ],16,pose);
+ }
+ function firstSword(){
+  if(p.job||p.level<10||journal().arrivedJob!=='warrior'||!takeBroom(journal()))return false;
+  Object.assign(p,{x:948,y:GROUND,dir:-1,vx:0,vy:0});cam=cameraForPlayer();
+  const chief=(expression,line)=>command(line,expression);
+  const hero=(expression,line)=>thought(line,expression);
+  const hold=(hand,...steps)=>steps.map(step=>({...step,trainingHand:hand}));
+  return runMeeting([
+   ...hold('broom',
+    {type:'fade',opacity:1,ms:1},{type:'focus',x:866,y:493,zoom:1.48,ms:1},
+    {type:'fade',opacity:0,ms:1050},{type:'wait',ms:720},
+    exchange(
+     chief('serious','왼쪽 어깨. 조금만 내려 봐라.'),
+     hero('startled','단장님?! 언제부터 거기 계셨어요?'),
+     chief('happy','첫 번째로 휘두를 때부터. 방금 건 제법 날카롭더구나.'),
+     hero('awkward','아…… 마당은 다 쓸었습니다. 정말입니다.'),
+     chief('proud','알고 있다. 일 년을 지켜봤는데, 그걸 모르겠느냐.'),
+     chief('serious','이제 그 빗자루는 내려놓고, 이 검을 잡아 보거라.')
+    )),
+   ...hold('lower',{type:'wait',ms:520}),
+   ...hold('empty',{type:'wait',ms:360}),
+   ...hold('raise',{type:'wait',ms:720}),
+   ...hold('sword',
+    {type:'wait',ms:650},
+    exchange(
+     hero('serious','……이렇게요?'),
+     chief('proud','그래. 이젠 어깨에 힘이 안 들어가는구나.'),
+     chief('serious','하나만 묻자. 저 문 너머에서 비명이 들린다. 카일이 먼저 달려 나가면, 넌 어쩌겠느냐?'),
+     hero('determined','같이 뛰겠습니다.'),
+     hero('relieved','제가 그 녀석 뒤를 맡기로 했거든요.'),
+     chief('happy','허허. 카일 녀석, 이제야 안심하고 등을 보이겠군.'),
+     chief('proud','그 검은 네 것이다. 오늘부터 너는 칼데온의 전사다.'),
+     hero('determined','네, 단장님!')
+    ),{type:'wait',ms:380})
+  ],17,{morning:true,chiefX:788,face:1,stride:0});
  }
  function reflection(){
   if(meeting||StoryEvents.active()||StoryDialogue.active()||p.y!==GROUND||Math.abs(p.vy)>.01||action)return;
@@ -885,7 +933,10 @@ const LeafHarbor=(()=>{
    if(mobs.some(m=>m.dust&&(m.alive||m.death>0))||typeof floats!=='undefined'&&floats.some(f=>f.damage&&f.t>0))return;
    return evening();
   }
-  if(palaceStep()===15&&MAPS[p.map].storyId===academy)return morning();
+  if(MAPS[p.map].storyId===academy){
+   if(palaceStep()===15)return morning();
+   if(palaceStep()===16)return firstSword();
+  }
  }
  function morningOrders(step){
   if(meeting||StoryEvents.active()||p.y!==GROUND)return false;
@@ -1164,7 +1215,7 @@ const LeafHarbor=(()=>{
   const route={caldeonCommander:academy,caldeonBarracks:academy,caldeonYard:academy,
    caldeonAcademy:city,caldeonPalace:city,landing_warrior:gate,caldeonGate:city,caldeonCity:east,
    caldeonEastGate:caravan,eastCaravan:meet?east:'cloverMeadow',cloverMeadow:caravan,dandelionWay:'cloverMeadow'};
-  if(step>=16)return [];
+  if(step>=17||step===16&&place===academy)return [];
   if(step>=12){
    if(step===13&&place===academy)return [knight.x,574,'talk','기사단장에게 보고하기'];
    if(step===14&&place===barracks)return [];
