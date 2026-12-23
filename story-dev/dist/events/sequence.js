@@ -17,13 +17,14 @@ const StoryEvents=(()=>{
  const poseWidth=16;
  // Distance excludes camera and ship motion. Contact poses are 0 and 3.
  function travelPose(distance,walking,elapsedMs){
-  if(!walking)return {state:'idle',index:Math.floor(Math.max(0,elapsedMs)*.003)%6,foot:-1};
+  if(!walking)return {state:'idle',cycle:(Math.max(0,elapsedMs)%2000)/2000,index:Math.floor(Math.max(0,elapsedMs)*.003)%6,foot:-1};
   const frame=Math.floor(Math.abs(distance)/poseWidth);
-  return {state:'walk',index:frame%6,foot:Math.floor(frame/3)};
+  return {state:'walk',cycle:(Math.abs(distance)%(poseWidth*6))/(poseWidth*6),index:frame%6,foot:Math.floor(frame/3)};
  }
  function heroMotion(){
   if(!run||run.player!==p||run.map!==p.map)return null;
   const step=run.steps[run.index];
+  if(!step)return null;
   if(step.trainingHand){
    const hand=step.trainingHand,t=ease(clamp(run.ms/(step.ms||1),0,1));
    const lift=hand==='lower'?1-t:hand==='raise'?t:hand==='empty'?0:1;
@@ -235,7 +236,8 @@ const StoryEvents=(()=>{
     run.still=find('still');
     run.still.style.backgroundImage='url("'+still.still+'")';
    }
-   if(steps.some(s=>s.type==='walk'))run.costume=window.LeafFieldPreview?.sync?.(true);
+   if(p.job)run.costume=window.LeafFieldOutfit?.scene?.();
+   else if(steps.some(s=>s.type==='walk'))run.costume=window.LeafFieldPreview?.sync?.(true);
    document.body.classList.add('ls-playing');
    const film=steps.find(s=>s.type==='leaf');
    if(film){
@@ -273,5 +275,8 @@ const StoryEvents=(()=>{
   if(e.code==='Escape')finish('skip');
   else if(['Space','Enter','NumpadEnter',bindings.talk].includes(e.code))next();
  },true);
- return {play,demo,heroMotion,travelPose,art:()=>run?.art,active:()=>!!run,cancel:()=>finish('cancel'),walkClock:()=>run?.steps[run.index]?.type==='walk'?(.001+(run.stride+Math.abs(p.x-run.fromX))*Math.PI/(poseWidth*3)):time*12};
+ function drawOutfit(g,x,y,scale){
+  return !!run?.costume?.draw?.(g,heroMotion(),x,y,scale,p.dir);
+ }
+ return {play,demo,heroMotion,travelPose,drawOutfit,art:()=>run?.art,active:()=>!!run,cancel:()=>finish('cancel'),walkClock:()=>run?.steps[run.index]?.type==='walk'?(.001+(run.stride+Math.abs(p.x-run.fromX))*Math.PI/(poseWidth*3)):time*12};
 })();

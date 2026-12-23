@@ -114,7 +114,7 @@ test('field uses the current frame, caches by outfit and never repaints effects 
  const src='assets/warrior/male-greatsword-walk.webp',image={src,naturalWidth:2,naturalHeight:1};
  const effect={src:'assets/warrior/double-trail.webp'};
  const cells=[0,1].map(()=>({l:0,t:0,W:1,H:1,mask:[6],rig:{}}));
- const sheet={path:src,root:[0,1],job:'warrior',ref:1,width:2,height:1,cols:2,rows:1,first:0,count:2,frames:cells};
+ const sheet={move:'walk',path:src,root:[0,1],job:'warrior',ref:1,width:2,height:1,cols:2,rows:1,first:0,count:2,frames:cells};
  const draws=[],idle=[],g={drawImage:im=>draws.push(im)};
  const ctx=new Proxy({getImageData:()=>({data:new Uint8ClampedArray([100,120,140,255])})},{get:(o,k)=>o[k]??(()=>{})});
  c.document={createElement:()=>({getContext:()=>ctx})};
@@ -137,7 +137,18 @@ test('field uses the current frame, caches by outfit and never repaints effects 
  assert.notEqual(draws[0],draws[4]);assert.notEqual(draws[4],image);
  c.hero(g,1);assert.notEqual(draws[6],draws[4]);
  c.hero(g,0,0,1,0,null,true);assert.equal(draws[8],image);
- c.p.gear={version:1,inventory:[]};c.hero(g,0);assert.equal(draws[10],image);
+ // A cutscene uses the same two cells even with a frozen combat clock.
+ const abort=new AbortController(),scene=c.LeafFieldOutfit.scene(abort.signal);
+ await scene.ready;
+ const dir=[],canvas={...g,save(){},restore(){},translate(){},scale(x){dir.push(x)}};
+ assert.ok(scene.draw(canvas,{state:'walk',cycle:.25},0,0,1,-1));
+ assert.ok(scene.draw(canvas,{state:'walk',cycle:.75}));
+ assert.deepEqual(dir,[-1,1]);assert.equal(draws[10],draws[4]);assert.equal(draws[11],draws[6]);
+ c.activeCharacterSlot=1;assert.equal(scene.draw(canvas,{state:'idle',index:0}),false);
+ c.activeCharacterSlot=0;abort.abort();assert.equal(scene.draw(canvas,{state:'walk',index:1}),false);
+ const other=c.LeafFieldOutfit.scene();await other.ready;
+ c.p.gear={version:1,inventory:[]};assert.equal(other.draw(canvas,{state:'idle',index:0}),false);
+ c.hero(g,0);assert.equal(draws[12],image);
 });
 
 test('field reaction keeps the equipped actor through impact and recovers once after falling',()=>{

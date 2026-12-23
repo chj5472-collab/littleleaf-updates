@@ -92,6 +92,12 @@ const LeafHarbor=(()=>{
  }
  // Use the actual field frames, never the F8 fitting or the introductory outfit.
  async function costume(signal){
+  const dressed=window.LeafFieldOutfit?.scene?.(signal);
+  if(dressed){
+   await dressed.ready;
+   if(!dressed.draw)throw Error('승선 장비 준비 실패');
+   return dressed;
+  }
   const gear=window.LeafFieldPreview,sex=custom.gender,mask=LeafStoryOutfit.maskOf(p);
   const record=gear.sync(true);
   if(record?.mask===mask&&record.sex===sex&&record.owner===p&&record.slot===activeCharacterSlot){
@@ -117,6 +123,7 @@ const LeafHarbor=(()=>{
  const ease=x=>{const u=clamp(x);return u*u*(3-2*u)};
  // One immutable set of equipped field frames for boarding, crossing and disembarking.
  function drawTraveler(g,clips,motion){
+  if(clips.draw)return clips.draw(g,motion);
   const frame=clips[motion.state][motion.index],size=124*.85/176;
   g.scale(size,size);g.imageSmoothingEnabled=true;
   g.drawImage(frame.surface,-frame.x,-frame.y);

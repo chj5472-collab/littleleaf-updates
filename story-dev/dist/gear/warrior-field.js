@@ -377,11 +377,63 @@ window.LeafFieldOutfit=(()=>{
   }
   return views.get(g);
  }
+ // Story time continues while combat is paused. Reuse each field cell's
+ // equipment, padded bounds and foot anchor without touching the combat clock.
+ function scene(signal){
+  const actor=p;
+  if(!actor?.job||actor.secondJob||!parts[actor.job])return null;
+  const items=window.LeafFirstJob.load(actor).items;
+  if(!Object.keys(items).length)return null;
+  const sex=custom.gender==='female'?'female':'male',slot=activeCharacterSlot;
+  const ready=prepare(actor,sex,items),owner=frames;
+  const valid=()=>!signal?.aborted&&owner===frames&&actor===p&&slot===activeCharacterSlot&&
+   !p.secondJob&&sex===(custom.gender==='female'?'female':'male')&&window.LeafFirstJob.load(actor).items===items;
+  const record={clips:{},failed:false};
+  async function clip(s){
+   const image=portraitLayer(s.path.split('/').pop().slice(0,-5),s.job);
+   if(image.decode)await image.decode();
+   if(image.naturalWidth!==s.width||image.naturalHeight!==s.height)throw Error(s.path);
+   return {s,image};
+  }
+  record.ready=ready.then(async()=>{
+   if(!valid()||!owner.pack.index)return;
+   const list=[...owner.pack.index.values()];
+   const walk=list.find(s=>s.move==='walk'||s.move==='field-walk');
+   const idle=list.find(s=>s.move==='idle')||list.find(s=>s.move==='side');
+   if(!walk)return;
+   let requests;
+   painting=true;
+   try{requests=[clip(walk),idle?clip(idle):null]}finally{painting=false}
+   const [moving,standing]=await Promise.all(requests);
+   if(!valid())return;
+   record.clips={walk:moving,idle:standing||moving};
+   record.draw=(g,motion,x=0,y=0,scale=.85*.85,dir=1)=>{
+    if(!valid()||!motion||!record.clips[motion.state])return false;
+    const {s,image}=record.clips[motion.state];
+    const phase=motion.cycle??motion.index/6;
+    const k=motion.state==='idle'&&!standing?0:Math.floor(phase*s.count)%s.count;
+    const piece=obtain(s,k,image);
+    if(!piece)return false;
+    const [rx,ry]=s.frames[k].rig.root||s.root,u=124*scale/(.85*s.ref);
+    g.save();
+    try{
+     g.translate(x,y);g.scale(dir,1);g.imageSmoothingEnabled=false;
+     g.drawImage(piece.image,(piece.x-rx)*u,(piece.y-ry)*u,piece.w*u,piece.h*u);
+    }finally{g.restore()}
+    return true;
+   };
+  }).catch(err=>{
+   if(valid())console.warn('컷신 장비 불러오기 실패',err);
+  }).finally(()=>{record.failed=!record.draw});
+  return record;
+ }
  const native=window.hero;
  if(typeof native==='function')window.hero=function(g,x,y,scale,walk,pose,npc,front){
   if(!npc&&!front&&pack&&(frames?.actor!==p||!p?.job||p.secondJob)){
    pack.controller.abort();pack=frames=null;
   }
+  if(!npc&&!front&&!pose&&!painting&&p?.job&&!p.secondJob&&typeof StoryEvents!=='undefined'&&
+     StoryEvents.drawOutfit?.(g,x,y,scale))return;
   if(npc||front||painting||!p?.job||p.secondJob||!parts[p.job]||window.LeafSharedWear.preview()||window.LeafWeaponWear?.preview())
    return native.apply(this,arguments);
   const items=window.LeafFirstJob.load(p).items;
@@ -391,5 +443,5 @@ window.LeafFieldOutfit=(()=>{
   try{return native.call(this,view(g),x,y,scale,walk,pose,npc,front)}
   finally{painting=false}
  };
- return Object.freeze({prepare,get painting(){return painting}});
+ return Object.freeze({prepare,scene,get painting(){return painting}});
 })();
