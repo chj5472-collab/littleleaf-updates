@@ -10,6 +10,7 @@ window.LeafChapterUI=(()=>{
   ['corrupted_leaf',['햇살잎 마을의 잿더미에서 발견한 잎새다. 꿈에서 본 잎과 모양이 같다.','ash']],
   ['corrupted_leaf_core',['타락한 수정방울이 남긴 검은 잎새다. 중심에서 검붉은 빛이 맥박처럼 뛰고 있다.','windhaven:20']]
  ]);
+ for(const d of window.LeafErrands?.defs||[])items.set(d.itemId,[d.detail,d.id]);
  const tickets=new Set();
  for(const path of Object.values(window.LeafWindhaven?.paths||{})){
   tickets.add(path.ticket);
@@ -48,6 +49,7 @@ window.LeafChapterUI=(()=>{
    box.classList.add('lq-empty');return;
   }
   const titles=new Map(LeafWindhaven.list().map(q=>[q.id,q.title]));
+  for(const d of window.LeafErrands?.defs||[])titles.set(d.id,d.title);
   if(window.LeafMilly)titles.set(LeafMilly.id,LeafMilly.title);
   titles.set('ash',Story.stages.find(q=>q.id==='ash')?.title||'검게 물든 잎새');
   function draw(row){

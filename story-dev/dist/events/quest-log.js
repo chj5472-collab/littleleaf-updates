@@ -74,6 +74,7 @@ window.LeafQuestLog=(()=>{
    }else quests.push(main(q,q===current));
   }
   const bracelet=window.LeafMilly.quest();if(bracelet)quests.push(bracelet);
+  quests.push(...window.LeafErrands.quests());
   for(const d of definitions.values()){const row=extra(d,j,today);if(row)quests.push(row)}
   const live=quests.filter(q=>q.status!=='completed');
   const focus=live.find(q=>q.type==='main');
@@ -210,4 +211,114 @@ window.LeafMilly=(()=>{
   return true;
  }
  return Object.freeze({id,title,badge,nameOf,items,quest,roll,needed,collect,talk});
+})();
+window.LeafErrands=(()=>{
+ const city='caldeonCity',positions=[785,2350,4850,7550,9850];
+ const defs=[
+  {id:'side:rowen-lunch',title:'개구리가 훔친 점심',npcId:'caravanDriver',npc:'로웬',home:'eastCaravan',
+   target:'dewbrookMeadow',monsterId:'dewFrog',mob:'이슬방울개구리',itemId:'rowen_lunch',name:'도시락',
+   detail:'마차 일꾼들의 점심. 파란 보자기 매듭에 물방울이 맺혀 있다.',
+   offer:['잠깐 물을 뜨러 간 사이에 개구리들이 도시락을 하나씩 물고 달아났어. 파란 보자기가 팔짝팔짝 뛰길래 내 눈을 의심했다니까.',
+    '일꾼들이 아침부터 짐을 날랐는데 곧 점심때야. 이슬내 초원의 이슬방울개구리한테서 도시락 다섯 개만 찾아다 주겠어?'],
+   thanks:'다행이다! 보자기 안은 멀쩡하네. 자, 얘들아! 이제 밥 먹자!',reward:{xp:70,hpPotions:5}},
+  {id:'side:tomas-letters',title:'바람에 날린 편지',npcId:'tomas',npc:'토마스',home:city,target:city,
+   itemId:'tomas_letter',name:'바람에 날린 편지',detail:'빨간 밀랍으로 봉한 편지. 토마스가 배달해야 한다.',
+   offer:['가방을 열자마자 돌풍이 불어서 편지가 다 날아가 버렸어요! 지붕 위로 넘어가더니 시가지 여기저기에 떨어지던데……',
+    '칼데온 시가지에 흩어진 편지 다섯 통을 찾아 주시겠어요? 빨간 밀랍으로 봉해 둔 편지예요. 가까이 가서 대화 키로 주우시면 돼요.'],
+   thanks:'하나, 둘…… 다섯! 봉인도 전부 그대로네요. 아직 첫 배가 떠나기 전이니 얼른 다녀올게요!',reward:{xp:100,coins:50}},
+  {id:'side:rose-barley',title:'남편을 위한 보리죽',npcId:'gatherer',npc:'로제',home:city,
+   target:'barleyFields',monsterId:'barleyPheasant',mob:'보리깃꿩',itemId:'rose_barley',name:'보리 1단',
+   detail:'잘 익은 보리 이삭을 한데 묶은 한 단. 낟알이 통통하게 여물었다.',
+   offer:['요 며칠 남편이 입맛이 없다더니, 오늘은 문득 고향에서 먹던 보리죽 이야기를 하더라고요.',
+    '저녁에 푹 끓여 주고 싶은데 장에 나온 보리가 다 팔렸지 뭐예요. 황금보리 들녘의 보리깃꿩이 물고 다니는 보리를 다섯 단만 구해 주실래요?'],
+   thanks:'어머, 알이 참 실하네요. 남편은 마지막에 들기름을 한 방울 떨궈야 꼭 한 그릇을 다 비우더라고요. 고마워요!',reward:{xp:65,coins:80}}
+ ];
+ const entry=d=>p.story?.journal?.entries?.[d.id];
+ const count=d=>entry(d)?.counts[0]||0;
+ const phase=d=>!d||!(p.level>=13)||entry(d)?.receipt?null:!entry(d)?'sideOffer':count(d)>=5?'report':'active';
+ const giver=n=>defs.find(d=>d.npcId===n.npcId&&d.home===n.map);
+ const badge=n=>phase(giver(n));
+ const item=k=>defs.find(d=>d.itemId===k);
+ const needed=k=>phase(item(k))==='active';
+ const nameOf=k=>item(k)?.name;
+ function quests(){
+  return defs.filter(d=>p.level>=13&&Story.ids[d.home]!=null&&Story.ids[d.target]!=null).map(d=>{
+   const status=({sideOffer:'available',active:'active',report:'ready'})[phase(d)]||'completed';
+   const map=Story.ids[status==='active'?d.target:d.home],claimed=status==='completed';
+   return {id:d.id,title:d.title,type:'side',level:13,status,npc:d.npc,npcId:d.npcId,reportNpcId:d.npcId,
+    description:d.offer.join(' '),map,requestMap:Story.ids[d.home],targetMap:map,region:MAPS[map]?.name,
+    objectives:[{itemId:d.itemId,kind:'collect',label:(d.mob||'칼데온 시가지')+' · '+d.name,
+     monsterId:d.monsterId,map:Story.ids[d.target],count:claimed?5:count(d),total:5}],claimed,reward:d.reward};
+  });
+ }
+ function items(){
+  if(typeof p==='undefined'||!p?.story)return [];
+  return defs.filter(d=>phase(d)&&count(d)).map(d=>({id:d.itemId,name:d.name,count:count(d),sellable:false,usable:false}));
+ }
+ function roll(m,random=Math.random){
+  const d=defs.find(d=>d.monsterId&&d.monsterId===m.monsterId&&d.target===MAPS[p.map]?.storyId);
+  if(phase(d)==='active'&&random()<.1)return d.itemId;
+ }
+ function collect(k){
+  const d=item(k);
+  if(!d?.monsterId||!needed(k)||MAPS[p.map]?.storyId!==d.target)return false;
+  entry(d).counts[0]++;return true;
+ }
+ const letter=defs[1];
+ let art;
+ function letters(){
+  if(MAPS[p.map]?.storyId!==city||phase(letter)!=='active')return [];
+  if(!art&&typeof Image!=='undefined'){art=new Image();art.src='gear/quest/tomas_letter.webp'}
+  return positions.filter((x,i)=>!(entry(letter).mask&(1<<i))).map(x=>[x,545,letter.itemId,letter.name,art]);
+ }
+ const near=x=>Math.abs(p.x-x)<=70&&Math.abs(p.y-574)<=20;
+ function takeLetter(){
+  const hit=letters().find(([x])=>near(x));
+  if(!hit)return false;
+  const e=entry(letter);e.mask|=1<<positions.indexOf(hit[0]);e.counts[0]++;
+  save();hud();msg('편지를 주웠습니다. ('+count(letter)+'/5)');return true;
+ }
+ function draw(g,view,span,t){
+  for(const [x] of letters()){
+   if(x<view-60||x>view+span+60)continue;
+   g.save();g.shadowColor='#ffda72';g.shadowBlur=10;
+   if(art?.naturalWidth)g.drawImage(art,x-22,526+Math.round(3*Math.sin(t*.003+x)),44,44);
+   if(near(x)&&!StoryDialogue.active()){
+    g.font='bold 16px sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#3b2518';g.fillStyle='#fff6c8';
+    const hint=Story.control('talk')+' · 편지 줍기';g.strokeText(hint,x,510);g.fillText(hint,x,510);
+   }
+   g.restore();
+  }
+ }
+ function talk(n){
+  const d=giver(n),state=phase(d);
+  if(!state)return false;
+  const actor=p,story=p.story,slot=activeCharacterSlot;
+  const lines=state==='sideOffer'?d.offer:state==='report'?[d.thanks]:[d.offer[1],d.name+' ('+count(d)+'/5)'];
+  StoryDialogue.open({id:d.id,npc:n.npcName,npcId:n.npcId,caldeonFace:n.art?undefined:n.frame,
+   alwaysShow:true,fieldLines:lines.map(line=>({line,expression:'normal'})),confirmLabel:state==='sideOffer'?'맡을게요':state==='report'?'건네기':undefined},'field',()=>{
+   if(p!==actor||p.story!==story||slot!==activeCharacterSlot||phase(d)!==state||p.hp<=0||
+      MAPS[p.map]?.storyId!==d.home||Math.abs(p.x-n.x)>83||Math.abs(p.y-n.y)>20||state==='active')return;
+   const j=story.journal??={version:1,entries:{},pins:[],muted:[]};
+   if(state==='sideOffer'){
+    (j.entries??={})[d.id]={counts:[0],mask:0};
+    if(LeafQuestLog.snapshot().tracked.length<3&&!j.pins.includes(d.id))j.pins.push(d.id);
+   }else{
+    const r=d.reward;
+    if(r.hpPotions){
+     const bag=story.consumables??={version:1,counts:{},until:{},visited:{}};
+     const total=(bag.counts.hp_potion||0)+r.hpPotions;
+     if(total>999)return msg('체력 물약 5개를 받을 공간을 비운 뒤 다시 말을 걸어 주세요.');
+     bag.counts.hp_potion=total;
+    }
+    j.entries[d.id]={counts:[0],receipt:{...r}};
+    j.pins=j.pins.filter(id=>id!==d.id);
+    p.coins+=r.coins||0;gainXP(r.xp);
+    msg(d.title+' 완료 · 경험치 '+r.xp+(r.coins?' · '+r.coins+'코인':' · 체력 물약 5개'));
+   }
+   save();hud();
+  });
+  return true;
+ }
+ return Object.freeze({defs,badge,quests,items,roll,nameOf,needed,collect,letters,draw,takeLetter,talk});
 })();

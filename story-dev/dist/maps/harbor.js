@@ -438,6 +438,13 @@ const LeafHarbor=(()=>{
  const milly={npcId:'caldeonMilly',npcName:'밀리',role:'',map:city,x:2040,y:574,
   line:'저기, 기사님들 훈련하는 거 봤어요? 나도 매일 여기서 발맞춰 걷는 연습을 해요. 하나, 둘! 하나, 둘!'};
  residents.push(milly);
+ const errandCast=[placeResident('tomas',city,2730),placeResident('gatherer',city,7110)];
+ function syncErrands(npcs){
+  const visible=p.level>=13;
+  if(visible===npcs.includes(errandCast[0]))return;
+  if(visible)npcs.push(...errandCast);
+  else for(const n of errandCast)npcs.splice(npcs.indexOf(n),1);
+ }
  let millyArt;
  const watch=[
   [460,'저 사자상의 날개 끝을 보세요. 해가 질 때면 황금빛으로 물든답니다.'],
@@ -1148,7 +1155,7 @@ const LeafHarbor=(()=>{
  // the conversation and route hint. The outdoor drill advances on its own.
  const roomClean=()=>LeafChapter.dustTotal()===10;
  function residentBadge(n){
-  if(n===milly)return window.LeafMilly?.badge()??null;
+  if(n===milly){const state=window.LeafMilly?.badge();return state==='offer'?'sideOffer':state??null}
   const step=palaceStep();
   if(step===17&&n.npcId==='knightCommander'){
    const task=LeafChapter.patrol();
@@ -1159,7 +1166,7 @@ const LeafHarbor=(()=>{
   if((step===1&&n.npcId==='armorMerchant')||(step===2&&n.npcId==='royalCommander'))return 'offer';
   if((step===3||step===6)&&n===knight)return 'offer';
   if((step===9&&n===waiting)||(step===10&&(n===driver||n===trader)))return 'offer';
-  return null;
+  return window.LeafErrands?.badge(n)??null;
  }
  function eastCast(map){
   const step=palaceStep(),list=map.npcs;
@@ -1168,6 +1175,7 @@ const LeafHarbor=(()=>{
    if(step===9)list.push(waiting);
    if(step===10)list.push({...waiting,x:265,line:'바로 앞이 교역마차 야영지야. 왼쪽으로 나가자.'});
   }else{
+   if(step>=12&&p.level>=13){list.push(driver);return}
    if(step>=12||journal()?.rabbitScene==="camp")return;
    list.push(driver,trader,theo);
    if(step>=10)list.push(escort);
@@ -1361,6 +1369,7 @@ const LeafHarbor=(()=>{
      thought('얼른 밖으로 나가서 기사단장님을 찾아뵙자!','determined'))
    ],6);
   }
+  if(map.storyId===city&&!meeting&&!StoryEvents.active()&&window.LeafErrands?.takeLetter())return true;
   let person,range=Infinity;
   for(const n of map.npcs||[]){
    const dx=Math.abs(n.x-p.x);
@@ -1371,6 +1380,7 @@ const LeafHarbor=(()=>{
   if(!meeting&&person===waiting&&palaceStep()===9)return eastWalk();
   if(!meeting&&(person===trader||person===driver)&&palaceStep()===10)return offerCaravan(person);
   if(meeting)return true;
+  if(window.LeafErrands?.talk(person))return true;
   if(person===milly&&window.LeafMilly)return LeafMilly.talk(person);
   if(person.npcId==='armorMerchant'){
    if(palaceStep()===0){afterSpring();return true}
@@ -1686,6 +1696,8 @@ const LeafHarbor=(()=>{
      if(!avenueKeys.every(key=>layers[key].naturalWidth)){g.restore();return false}
      drawAvenue(g,layers,view,span);
      drawStreetLife(g,layers.neighbors,view,span,time||0);
+     syncErrands(npcs);
+     window.LeafErrands?.draw(g,view,span,time||0);
     }else g.drawImage(vista,0,0);
     // Same room and collision plane. Shade only the artwork, before actors and portals.
     if(night){
@@ -1714,6 +1726,7 @@ const LeafHarbor=(()=>{
    },draw,enter(){
     if(storyId===barracks)loadDust();
     night=storyId===barracks&&palaceStep()===5;inspection=null;guard.x=post;
+    if(storyId===city)syncErrands(npcs);
     if(storyId===academy)academyCast(npcs);
     if(layers?.neighbors.complete&&!layers.neighbors.naturalWidth)loadNeighbors(layers.neighbors);
     return images()

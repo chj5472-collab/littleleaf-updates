@@ -688,7 +688,7 @@ const Story=(()=>{
  }
  // Use field coordinates and save IDs directly so pickups never leave stale pins.
  function minimapCollectibles(){
-  const points=[];
+  const points=window.LeafErrands?.letters()||[];
   for(const d of pickups)if(d.type==='quest'&&!d.flight&&d.map===p.map&&d.slot===activeCharacterSlot){
    points.push([d.x,d.y,d.value,window.LeafQuestItems?.nameOf?.(d.value)||'퀘스트 아이템',questArt[d.value]]);
   }
@@ -832,9 +832,9 @@ const Story=(()=>{
    const x=m.x,y=m.base??m.y??GROUND;
    pickups.push({type,value,offset,tile,x,y:y-15,ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map});
   };
-  const bracelet=window.LeafMilly?.roll(m);
-  if(bracelet)loot={...loot,quest:bracelet};
-  const questDrop=loot.quest&&pickups.filter(d=>d.type==='quest'&&d.value===loot.quest).length<(bracelet?5:10);
+  const sideItem=window.LeafMilly?.roll(m)||window.LeafErrands?.roll(m);
+  if(sideItem)loot={...loot,quest:sideItem};
+  const questDrop=loot.quest&&pickups.filter(d=>d.type==='quest'&&d.value===loot.quest).length<(sideItem?5:10);
   if(questDrop){
    add('quest',loot.quest,80);
    if(!questArt[loot.quest]&&typeof Image!=='undefined'){
@@ -846,7 +846,7 @@ const Story=(()=>{
   const hasMaterial=!loot.pantsOnly&&material&&Math.random()<(loot.miscChance??.4);
   if(hasMaterial)add('misc',material.id,40);
   // Reserve space for coins and materials when multiple pieces drop together.
-  let left=loot.coins?2:1,right=bracelet&&questDrop?3:hasMaterial?2:1;
+  let left=loot.coins?2:1,right=sideItem&&questDrop?3:hasMaterial?2:1;
   for(const [i,item] of (loot.first||[]).entries()){
    const def=window.LeafFirstJob.get(item.itemId);
    const offset=!i?0:left<=right?-42*left++:42*right++;
@@ -889,6 +889,7 @@ const Story=(()=>{
  }
  function credit(d){
   if(d.type==='quest'){
+   if(window.LeafErrands?.nameOf(d.value))return LeafErrands.collect(d.value)?itemNotice(LeafErrands.nameOf(d.value)):'';
    if(window.LeafMilly?.nameOf(d.value))return LeafMilly.collect(d.value)?itemNotice(LeafMilly.nameOf(d.value)):'';
    if(chapter()&&LeafChapter.record('collect',d.value)){
     if(!LeafChapter.spawnInfo())mobs=mobs.filter(m=>m.source!=='story');
@@ -960,6 +961,7 @@ const Story=(()=>{
   let dirty=false,bestGear;
   pickups=pickups.filter(d=>{
    if(d.map!==p.map||d.slot!==activeCharacterSlot)return false;
+   if(d.type==='quest'&&window.LeafErrands?.nameOf(d.value)&&!LeafErrands.needed(d.value))return false;
    if(d.type==='quest'&&window.LeafMilly?.nameOf(d.value)&&!LeafMilly.needed(d.value))return false;
    d.age+=dt;
    if(!d.flight){
@@ -1352,7 +1354,7 @@ const Story=(()=>{
   if(a.status==='active')return a.count>=q.total?'report':'active';
   return null;
  }
- // Build the three outlined glyphs once. Their position follows the nameplate, not the player.
+ // Build the outlined glyphs once. Their position follows the nameplate, not the player.
  const questBadges=new Map();
  const stillBadges=window.matchMedia?.('(prefers-reduced-motion: reduce)');
  function questBadge(state){
@@ -1360,12 +1362,12 @@ const Story=(()=>{
   const tile=document.createElement('canvas');tile.width=tile.height=112;
   const g=tile.getContext('2d');
   g.scale(2,2);g.translate(28,28);g.lineJoin='round';
-  const active=state==='active',done=state==='report';
+  const active=state==='active',done=state==='report',side=state==='sideOffer';
   const paint=g.createLinearGradient(0,active?-5:-17,0,active?6:18);
   paint.addColorStop(0,'#ffffee');
-  paint.addColorStop(.24,done?'#c7ff8a':active?'#edfbff':'#fff570');
-  paint.addColorStop(.64,done?'#49ed86':active?'#a9d9ff':'#ffce16');
-  paint.addColorStop(1,done?'#0a9c59':active?'#6493cd':'#ff8908');
+  paint.addColorStop(.24,done?'#c7ff8a':active?'#edfbff':side?'#97edff':'#fff570');
+  paint.addColorStop(.64,done?'#49ed86':active?'#a9d9ff':side?'#299bff':'#ffce16');
+  paint.addColorStop(1,done?'#0a9c59':active?'#6493cd':side?'#1053cf':'#ff8908');
   g.beginPath();
   if(active){
    for(const x of [-13,0,13]){g.moveTo(x+4.5,0);g.arc(x,0,4.5,0,2*Math.PI)}
@@ -1376,9 +1378,9 @@ const Story=(()=>{
    g.moveTo(-6,-17);g.lineTo(6,-17);g.lineTo(4,5);g.lineTo(-4,5);g.closePath();
    g.moveTo(4,14);g.arc(0,14,4,0,2*Math.PI);
   }
-  g.shadowColor=done?'#5cff90':active?'#84dfff':'#ffbe16';g.shadowBlur=12;
+  g.shadowColor=done?'#5cff90':active?'#84dfff':side?'#39caff':'#ffbe16';g.shadowBlur=12;
   g.strokeStyle='#351608';g.lineWidth=6;g.stroke();g.shadowBlur=0;
-  g.strokeStyle='#ffb632';g.lineWidth=2;g.stroke();
+  g.strokeStyle=side?'#65dfff':'#ffb632';g.lineWidth=2;g.stroke();
   g.fillStyle=paint;g.fill();
   g.fillStyle='#fffde2';
   if(active){for(const x of [-13,0,13])g.fillRect(x-2,-3,3,2)}
@@ -1395,7 +1397,7 @@ const Story=(()=>{
   for(const side of [-1,1]){
    const size=(state==='active'?3:5)+side*Math.sin(1.7*t);
    g.save();g.translate(side*(state==='offer'?17:20),side*10);
-   g.fillStyle='#ffea83';g.beginPath();
+   g.fillStyle=state==='sideOffer'?'#92edff':'#ffea83';g.beginPath();
    g.moveTo(0,-size*1.45);g.lineTo(size*.31,-1);g.lineTo(size,0);g.lineTo(1,1);
    g.lineTo(0,size*1.45);g.lineTo(-1,1);g.lineTo(-size,0);g.lineTo(-1,-1);g.closePath();g.fill();
    g.fillStyle='#fff';g.fillRect(-1,-2,2,4);g.restore();

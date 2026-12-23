@@ -2564,7 +2564,7 @@ test('Caldeon badges follow the current NPC and both cleaning reports across rel
  visit('armorMerchant');
  assert.deepEqual(draw('caldeonCity'),[['루벤','offer']]);
  p.job='warrior';
- assert.deepEqual(draw('caldeonCity'),[['루벤','offer'],['밀리','offer']]);
+ assert.deepEqual(draw('caldeonCity'),[['루벤','offer'],['밀리','sideOffer']]);
  p.job=null;
  visit('royalCommander');
  assert.deepEqual(draw('caldeonPalace'),[['수호단장','offer']]);
@@ -2871,4 +2871,59 @@ test('Milly accepts only her ribbon drops, saves counts, and trades exactly once
  assert.equal(p.gear.inventory.filter(i=>i.itemId==='shared_rabbit_gloves').length,1);
  assert(p.gear.collection.includes('shared_rabbit_gloves'));
  assert.equal(gear.detail(p,p.gear.inventory.find(i=>i.itemId===gloves.id)).source,view().title);
+});
+test('Caldeon errands unlock at 13, persist unique letters, roll 10% drops and require individual reports',()=>{
+ const {c,p,s,get,f8}=eastGearLab(),q=c.LeafErrands;
+ f8();get('lab-map').value=String(s.ids.caldeonCity);get('lab-go').onclick();
+ p.job='warrior';p.level=12;
+ Object.assign(p.story.journal.windhaven,{cityIntro:true,palaceStep:17,arrivedJob:'warrior'});
+ const go=id=>{c.loadMap(s.ids[id]);c.MAPS[p.map].leafField.enter()};
+ const npc=d=>c.MAPS[p.map].npcs.find(n=>n.npcId===d.npcId);
+ const {key,box}=dialogue(c);
+ const talk=(d,cancel=false)=>{
+  const n=npc(d);assert(n,d.npc);p.x=n.x;p.y=n.y;
+  assert(s.talk());assert(box.active());if(cancel)key('Escape');
+  for(let i=0;i<20&&box.active();i++)key();assert(!box.active());
+ };
+ go('caldeonCity');assert(!npc(q.defs[1]));assert(!q.quests().length);
+ p.level=13;assert.equal(q.quests().length,3);
+ for(const d of q.defs){
+  go(d.target);assert.equal(q.roll({monsterId:d.monsterId},()=>0),undefined);
+  go(d.home);talk(d,true);assert.equal(q.badge(npc(d)),'sideOffer');
+  talk(d);assert.equal(q.badge(npc(d)),'active');
+ }
+ const [,letter]=q.defs;
+ go(letter.home);
+ const spots=Array.from(q.letters(),r=>r[0]);assert.equal(spots.length,5);
+ for(const x of spots){
+  p.x=x;p.y=574;assert(s.talk());assert(!q.takeLetter());
+  p.story=JSON.parse(JSON.stringify(p.story));go(letter.home);
+  assert(!q.letters().some(r=>r[0]===x));
+ }
+ for(const d of q.defs.filter(d=>d.monsterId)){
+  go(d.target);
+  const m={monsterId:d.monsterId};
+  assert.equal(q.roll(m,()=>.1),undefined);
+  assert.equal(q.roll(m,()=>.099999),d.itemId);
+  assert.equal(q.roll({monsterId:'puffRabbit'},()=>0),undefined);
+  vm.runInContext('Math.random=()=>.08',c);
+  for(let i=0;i<5;i++){
+   const mob=c.mobs[i];p.x=mob.x;p.y=mob.base;mob.alive=false;
+   s.killed(mob,'basic');s.killed(mob,'basic');assert(s.questDrop(d.itemId));
+   assert.equal(q.items().find(r=>r.id===d.itemId)?.count||0,i);
+   s.pickup();s.collectField(.8);
+   assert.equal(c.LeafQuestItems.snapshot().find(r=>r.id===d.itemId).count,i+1);
+  }
+  assert.equal(q.roll(m,()=>0),undefined);
+  p.story=JSON.parse(JSON.stringify(p.story));
+ }
+ assert(q.quests().every(r=>r.status==='ready'));
+ for(const d of q.defs){
+  go(d.home);talk(d,true);assert.equal(q.badge(npc(d)),'report');
+  const coins=p.coins,xp=p.xp;
+  talk(d);assert.equal(q.badge(npc(d)),null);assert(!q.talk(npc(d)));
+  assert.equal(p.coins,coins+(d.reward.coins||0));assert.equal(p.xp,xp+d.reward.xp);
+ }
+ assert(!q.items().length);assert(q.quests().every(r=>r.claimed));
+ assert(p.story.consumables.counts.hp_potion>=5);
 });
