@@ -1148,6 +1148,7 @@ const LeafHarbor=(()=>{
  // the conversation and route hint. The outdoor drill advances on its own.
  const roomClean=()=>LeafChapter.dustTotal()===10;
  function residentBadge(n){
+  if(n===milly)return window.LeafMilly?.badge()??null;
   const step=palaceStep();
   if(step===17&&n.npcId==='knightCommander'){
    const task=LeafChapter.patrol();
@@ -1370,6 +1371,7 @@ const LeafHarbor=(()=>{
   if(!meeting&&person===waiting&&palaceStep()===9)return eastWalk();
   if(!meeting&&(person===trader||person===driver)&&palaceStep()===10)return offerCaravan(person);
   if(meeting)return true;
+  if(person===milly&&window.LeafMilly)return LeafMilly.talk(person);
   if(person.npcId==='armorMerchant'){
    if(palaceStep()===0){afterSpring();return true}
    if(palaceStep()===1){

@@ -1581,7 +1581,7 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
     assert.equal(face.style.backgroundSize,'400% 400%');
    }
    seen.add(face.style.backgroundImage+face.style.backgroundPosition);
-   for(let i=0;i<6&&box.active();i++)key();
+   for(let i=0;i<(n.npcId==='caldeonMilly'?12:6)&&box.active();i++)key();
    assert(!box.active());
   }
  }
@@ -2560,7 +2560,7 @@ test('Caldeon badges follow the current NPC and both cleaning reports across rel
   assert.deepEqual(report(),[]);
  }
  visit('armorMerchant');
- assert.deepEqual(draw('caldeonCity'),[['루벤','offer']]);
+ assert.deepEqual(draw('caldeonCity'),[['루벤','offer'],['밀리','offer']]);
  visit('royalCommander');
  assert.deepEqual(draw('caldeonPalace'),[['수호단장','offer']]);
  for(const id of ['knightCommander','morning']){
@@ -2793,4 +2793,60 @@ test('rabbit loot lands separately, collects once and retains both wearable piec
   assert.equal(api.stat(p,'walkPct'),api.plan(api.get(ids[2])).stat.value+2);
   assert.equal(api.stat(p,'radius'),0);
  }
+});
+
+test('Milly accepts only her ribbon drops, saves counts, and trades exactly once for gloves',()=>{
+ const {c,p,s,get,f8,ledger}=eastGearLab(),q=c.LeafMilly;
+ const labDoc=c.document;
+ const enter=id=>{const doc=c.document;c.document=labDoc;f8();get('lab-map').value=String(s.ids[id]);get('lab-go').onclick();c.document=doc};
+ enter('caldeonCity');p.level=11;
+ const child=c.MAPS[p.map].npcs.find(n=>n.npcId==='caldeonMilly');
+ p.x=child.x;p.y=child.y;
+ const {key,box}=dialogue(c);
+ const finish=()=>{for(let i=0;i<20&&box.active();i++)key();assert(!box.active())};
+ const view=()=>c.LeafQuestLog.snapshot().quests.find(r=>r.id===q.id);
+ assert.equal(view().status,'available');
+ assert.equal(q.roll({monsterId:'cloverRabbit'},()=>0),undefined);
+ assert(s.talk());key('Escape');assert.equal(q.badge(),'offer');
+ assert(s.talk());finish();
+ assert.equal(q.badge(),'active');assert(!JSON.stringify(view()).includes('장갑'));
+ p.story.materials={rabbit_clover:7,dandelion_fluff:8};
+ assert.deepEqual(Array.from(view().objectives,r=>r.count),[0,0]);
+ const rolls=vm.runInContext('Math.random',c);
+ for(const [map,item] of [['cloverMeadow','milly_clover'],['dandelionWay','milly_fluff']]){
+  enter(map);
+  const m=c.mobs[0];
+  assert.equal(q.roll(m,()=>.10),undefined);
+  assert.equal(q.roll(m,()=>.099999),item);
+  assert.equal(q.roll({monsterId:'dewFrog'},()=>0),undefined);
+  vm.runInContext('Math.random=()=>.08',c);
+  for(let i=0;i<5;i++){
+   const mob=c.mobs[i];p.x=mob.x;p.y=mob.base;mob.alive=false;
+   s.killed(mob,'basic');s.killed(mob,'basic');
+   assert(s.questDrop(item));assert.equal(q.items().find(r=>r.id===item)?.count||0,i);
+   s.pickup();s.collectField(.8);
+   assert.equal(c.LeafQuestItems.snapshot().find(r=>r.id===item).count,i+1);
+  }
+  assert.equal(q.roll(m,()=>0),undefined);
+  p.story=JSON.parse(JSON.stringify(p.story));
+ }
+ c.restoreRandom=rolls;vm.runInContext('Math.random=restoreRandom',c);
+ assert.equal(view().status,'ready');
+ enter('caldeonCity');p.x=child.x;p.y=child.y;
+ const materials=JSON.stringify(p.story.materials);
+ const bag=ledger.session(p,0).model;
+ const filler=[];
+ for(let i=0;i<51;i++){
+  const row=bag.receive('shared_rabbit_boots');if(!row)break;filler.push(row.uid);
+ }
+ assert(filler.length>0);
+ assert(s.talk());finish();
+ assert.equal(q.badge(),'report');assert.equal(q.items().length,2);
+ p.gear.inventory.splice(p.gear.inventory.findIndex(r=>r.uid===filler[0]),1);
+ assert(s.talk());finish();
+ assert.equal(view().status,'completed');assert.equal(q.items().length,0);
+ assert.equal(JSON.stringify(p.story.materials),materials);
+ ledger.restore(p);assert(s.talk());finish();
+ assert.equal(p.gear.inventory.filter(i=>i.itemId==='shared_rabbit_gloves').length,1);
+ assert(p.gear.collection.includes('shared_rabbit_gloves'));
 });

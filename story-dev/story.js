@@ -832,7 +832,10 @@ const Story=(()=>{
    const x=m.x,y=m.base??m.y??GROUND;
    pickups.push({type,value,offset,tile,x,y:y-15,ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map});
   };
-  if(loot.quest&&pickups.filter(d=>d.type==='quest'&&d.value===loot.quest).length<10){
+  const bracelet=window.LeafMilly?.roll(m);
+  if(bracelet)loot={...loot,quest:bracelet};
+  const questDrop=loot.quest&&pickups.filter(d=>d.type==='quest'&&d.value===loot.quest).length<(bracelet?5:10);
+  if(questDrop){
    add('quest',loot.quest,80);
    if(!questArt[loot.quest]&&typeof Image!=='undefined'){
     const img=questArt[loot.quest]=new Image();img.src='gear/quest/'+loot.quest+'.webp';
@@ -843,7 +846,7 @@ const Story=(()=>{
   const hasMaterial=!loot.pantsOnly&&material&&Math.random()<(loot.miscChance??.4);
   if(hasMaterial)add('misc',material.id,40);
   // Reserve space for coins and materials when multiple pieces drop together.
-  let left=loot.coins?2:1,right=hasMaterial?2:1;
+  let left=loot.coins?2:1,right=bracelet&&questDrop?3:hasMaterial?2:1;
   for(const [i,item] of (loot.first||[]).entries()){
    const def=window.LeafFirstJob.get(item.itemId);
    const offset=!i?0:left<=right?-42*left++:42*right++;
@@ -886,6 +889,7 @@ const Story=(()=>{
  }
  function credit(d){
   if(d.type==='quest'){
+   if(window.LeafMilly?.nameOf(d.value))return LeafMilly.collect(d.value)?itemNotice(LeafMilly.nameOf(d.value)):'';
    if(chapter()&&LeafChapter.record('collect',d.value)){
     if(!LeafChapter.spawnInfo())mobs=mobs.filter(m=>m.source!=='story');
     return itemNotice(d.value==='mushroom_cap'?'버섯갓':'수정 파편');
@@ -956,6 +960,7 @@ const Story=(()=>{
   let dirty=false,bestGear;
   pickups=pickups.filter(d=>{
    if(d.map!==p.map||d.slot!==activeCharacterSlot)return false;
+   if(d.type==='quest'&&window.LeafMilly?.nameOf(d.value)&&!LeafMilly.needed(d.value))return false;
    d.age+=dt;
    if(!d.flight){
     const gear=d.type==='gear',u=Math.min(1,d.age/tossTime);

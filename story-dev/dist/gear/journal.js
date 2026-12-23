@@ -68,7 +68,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  // The journal owns the transition to the new route. Never append a second main quest here.
  const reports=new Map([['leon','레온'],['windhaven_general','잡화 상인'],['camp','야영지 상인']]);
  function reportLine(q){
-  const who=window.LeafWindhavenField?.npc(q.reportNpcId)?.npcName||reports.get(q.reportNpcId);
+  const who=q.reportNpcId==='caldeonMilly'?'밀리':window.LeafWindhavenField?.npc(q.reportNpcId)?.npcName||reports.get(q.reportNpcId);
   if(!who||q.objectives.some(o=>o.kind==='deliver'&&o.targetNpcId===q.reportNpcId))return '';
   return '<div class="jr-report">'+(q.status==='completed'?ico('check',16):ico('flag',16))+who+'에게 보고'+
    (q.status==='ready'?' · 지금 가능':q.status==='completed'?' 완료':'')+'</div>';
@@ -96,6 +96,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(r.coins)add('코인',r.coins,'assets/leaf-coin.png');
   if(r.potions)add('혼합 물약',r.potions,supplyIcon('mixed_potion'));
   for(const id of r.items||[]){
+   if(id==='shared_rabbit_gloves'){const it=window.LeafFirstJob?.get(id);add('달토끼 장갑',1,null,it?LeafFirstJob.icon(it):null);continue}
+   if(id==='토끼 분장 소품'){add(id,1);continue}
    const item=window.LeafGearUI?.rewardItem(id);
    add(item?.name||id,null,supplyIcon(id),item?.icon);
   }
@@ -123,6 +125,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    (complete?'':'<button class="jrpin" '+(full?'disabled':'')+'>'+ico('flag',17)+(pinned?'추적 해제':'퀘스트 추적')+'</button>')+'</footer>';
   if(area&&views.has(area.id))find('.jrhero').style.setProperty('--scenery','url("../assets/story/world-atlas/views/'+area.id+'.webp")');
   find('.leon').style.background='#e0bb7f url(dialogue/'+portrait(q);
+  if(q.npcId==='caldeonMilly')find('.leon').style.background='#e0bb7f url(assets/story/caldeon/milly-face.webp) center bottom / contain no-repeat';
   fillReward(q);
   find('.jrwhere').onclick=()=>{
    if(!valid(v.slot))return;
@@ -236,7 +239,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(v.slot===null){clear();nav.hidden=true;return}
   nav.hidden=false;slot=v.slot;owner=p;
   window.LeafAchievements?.observe(v);
-  const customHud=!special&&(mode==='story'||v.quests.some(q=>q.id.startsWith('first:')&&q.status!=='completed')||
+  const customHud=!special&&(v.tracked.includes(window.LeafMilly?.id)||mode==='story'||v.quests.some(q=>q.id.startsWith('first:')&&q.status!=='completed')||
    v.tracked.length>0&&!$('questTitle').textContent);
   board.classList.toggle('jr-live',customHud);
   const signature=JSON.stringify([v,customHud,key,board.classList.contains('la-hunt')]);

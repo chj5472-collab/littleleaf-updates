@@ -73,6 +73,7 @@ window.LeafQuestLog=(()=>{
     quests.push(main(q,false),main(q,true,true));
    }else quests.push(main(q,q===current));
   }
+  const bracelet=window.LeafMilly.quest();if(bracelet)quests.push(bracelet);
   for(const d of definitions.values()){const row=extra(d,j,today);if(row)quests.push(row)}
   const live=quests.filter(q=>q.status!=='completed');
   const focus=live.find(q=>q.type==='main');
@@ -125,4 +126,85 @@ window.LeafQuestLog=(()=>{
  }
  return Object.freeze({snapshot,track,register,accept:(id,slot)=>change('accept',id,slot),
   progress:(id,index,count,slot)=>change('progress',id,slot,index,count),report:(id,slot)=>change('report',id,slot)});
+})();
+// Counts are also the quest bag. No saleable materials or separate inventory copies.
+window.LeafMilly=(()=>{
+ const id='side:milly-bracelet',title='아빠를 위한 클로버솜털 팔찌',gloves='shared_rabbit_gloves';
+ const needs=[
+  ['milly_clover','팔찌용 클로버','cloverRabbit','클로버 토끼','cloverMeadow'],
+  ['milly_fluff','팔찌용 솜털','puffRabbit','솜털 토끼','dandelionWay']
+ ];
+ const entry=()=>p.story?.journal?.entries?.[id];
+ const paid=()=>!!entry()?.receipt||!!p.gear?.claimed?.[id];
+ const count=i=>Math.min(5,Math.max(0,entry()?.counts?.[i]||0));
+ const badge=()=>paid()?null:!entry()?'offer':count(0)===5&&count(1)===5?'report':'active';
+ const nameOf=key=>needs.find(r=>r[0]===key)?.[1];
+ function items(){
+  if(typeof p==='undefined'||!p?.story||!entry()||paid())return [];
+  return needs.map(([id,name],i)=>({id,name,count:count(i),sellable:false,usable:false})).filter(r=>r.count);
+ }
+ function quest(){
+  const city=Story.ids?.caldeonCity;
+  if(city==null||!entry()&&!p.story.journal?.windhaven?.cityIntro&&p.map!==city)return;
+  const status=({offer:'available',active:'active',report:'ready'})[badge()]||'completed';
+  const objectives=needs.map(([itemId,label,monsterId,mob,place],i)=>({
+   itemId,kind:'collect',label:label+' · '+mob,monsterId,map:Story.ids[place],count:paid()?5:count(i),total:5
+  }));
+  const pending=objectives.filter(o=>o.count<5);
+  const map=status==='active'?((pending.find(o=>o.map===p.map)||pending[0])?.map??city):city;
+  return {id,title,type:'side',level:10,status,npc:'밀리',npcId:'caldeonMilly',reportNpcId:'caldeonMilly',
+   description:'곧 아빠 생신이에요. 어릴 때 엄마가 제 손목에 매 주던 팔찌를 이번엔 제가 아빠한테 만들어 드리고 싶어요!',
+   map,requestMap:city,targetMap:map,region:MAPS[map]?.name,objectives,claimed:paid(),
+   reward:{items:[paid()?gloves:'토끼 분장 소품']}};
+ }
+ function roll(m,random=Math.random){
+  const i=needs.findIndex(r=>r[2]===m.monsterId&&r[4]===MAPS[p.map]?.storyId);
+  if(i>=0&&entry()&&!paid()&&count(i)<5&&random()<.10)return needs[i][0];
+ }
+ function needed(key){const i=needs.findIndex(r=>r[0]===key);return i>=0&&!!entry()&&!paid()&&count(i)<5}
+ function collect(key){
+  const i=needs.findIndex(r=>r[0]===key&&r[4]===MAPS[p.map]?.storyId);
+  if(i<0||!entry()||paid()||count(i)>=5)return false;
+  entry().counts[i]=count(i)+1;return true;
+ }
+ function talk(n){
+  const actor=p,slot=activeCharacterSlot,story=p.story,phase=badge();
+  const show=(lines,label,finish=()=>{})=>StoryDialogue.open({id,npc:n.npcName,npcId:n.npcId,
+   alwaysShow:true,fieldLines:lines,confirmLabel:label},'field',()=>{
+    if(p===actor&&p.story===story&&activeCharacterSlot===slot&&phase===badge()&&MAPS[p.map]?.storyId===n.map&&
+       Math.abs(p.x-n.x)<=83&&Math.abs(p.y-n.y)<=20&&p.hp>0)finish();
+   });
+  if(phase==='offer')show([
+   '있잖아요, 곧 우리 아빠 생신이에요. 이번엔 제가 직접 선물을 만들 거예요!',
+   '제가 더 어릴 때 엄마가 클로버 줄기에 보드라운 솜털을 감아서 팔찌를 만들어 주셨거든요.',
+   '엄마가 매듭을 묶어 줄 때마다 손목이 간질간질해서 웃음이 막 났어요. 아빠도 그럴까요?',
+   '네잎풀 초원의 클로버 토끼한테서 팔찌용 클로버 다섯 개랑, 민들레 바람길의 솜털 토끼한테서 팔찌용 솜털 다섯 개를 구해 주실래요?',
+   '도와주시면 어릴 때 아빠 방에서 찾은 걸 드릴게요. 토끼 분장할 때 쓰는 건가 봐요. 저도 어디에 쓰는지는 잘 몰라요!'
+  ],'도와줄게',()=>{
+   const j=story.journal??={version:1,entries:{},pins:[],muted:[]};
+   (j.entries??={})[id]={counts:[0,0]};
+   const log=LeafQuestLog.snapshot();
+   if(log.tracked.length<3&&!j.pins.includes(id))j.pins.push(id);
+   save();hud();
+  });
+  else if(phase==='active')show(['아빠 손목은 제 손목보다 이만큼이나 커요! 그래서 조금 넉넉하게 만들려고요.',
+   '팔찌용 클로버 '+count(0)+'/5개, 팔찌용 솜털 '+count(1)+'/5개를 모았네요. 노란 리본이 달린 걸로 부탁해요!']);
+  else if(phase==='report')show(['와, 줄기도 길고 솜털도 폭신해요! 엄마가 가르쳐 준 대로 하나씩 감으면 돼요.',
+   '여기, 약속한 토끼 분장 소품이에요. 끼면 진짜 토끼처럼 높이 뛸 수 있을까요?'], '재료 건네기',()=>{
+   const live=StoryLedger.session(p,slot);
+   if(!live||!window.LeafFirstJob?.get(gloves))return msg('장비 정보를 확인한 뒤 다시 말을 걸어 주세요.');
+   const known=live.gear.collection.includes(gloves),row=live.model.receive(gloves);
+   if(!row)return msg('장비 가방에 한 칸을 비우고 밀리에게 다시 말을 걸어 주세요.');
+   window.LeafOptions?.acquired(row,'quest');
+   live.gear.claimed[id]=true;
+   entry().receipt={items:[gloves]};entry().counts=[0,0];
+   const j=story.journal;j.pins=j.pins.filter(k=>k!==id);
+   save();hud();
+   const notice=window.LeafLootFX?.notice('달토끼 장갑',!known)||'달토끼 장갑을 획득하였습니다.';
+   if(window.LeafHuntLog)LeafHuntLog.push(notice);else msg(notice);
+  });
+  else show(['매듭이 풀리지 않게 두 번이나 묶었어요. 아빠가 좋아하시겠죠?']);
+  return true;
+ }
+ return Object.freeze({id,title,badge,nameOf,items,quest,roll,needed,collect,talk});
 })();

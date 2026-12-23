@@ -2,6 +2,8 @@
 // Display only. The story controller owns the journal, spring, visits and timing of story calls.
 window.LeafChapterUI=(()=>{
  const items=new Map([
+  ['milly_clover',['길고 유연한 줄기에 노란 리본을 묶은 클로버. 팔찌의 끈으로 쓴다.','side:milly-bracelet']],
+  ['milly_fluff',['노란 리본으로 묶은 부드러운 솜털. 클로버 줄기에 감으면 손목이 간지럽다.','side:milly-bracelet']],
   ['mushroom_cap',['버섯방울의 빨간 갓이다. 안쪽에는 가느다란 주름이 촘촘하게 나 있다.','windhaven:13']],
   ['corrupted_mushroom_cap',['검은 기운에 잠식된 버섯갓이다. 갈라진 틈 사이로 보랏빛 연기가 피어오른다.','windhaven:14']],
   ['crystal_fragment',['수정방울이 남긴 푸른 조각이다. 빛을 받으면 작은 별처럼 반짝인다.','windhaven:17']],
@@ -46,6 +48,7 @@ window.LeafChapterUI=(()=>{
    box.classList.add('lq-empty');return;
   }
   const titles=new Map(LeafWindhaven.list().map(q=>[q.id,q.title]));
+  if(window.LeafMilly)titles.set(LeafMilly.id,LeafMilly.title);
   titles.set('ash',Story.stages.find(q=>q.id==='ash')?.title||'검게 물든 잎새');
   function draw(row){
    selected.set(player,row.id);
