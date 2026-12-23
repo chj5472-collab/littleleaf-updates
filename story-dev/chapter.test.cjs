@@ -2204,7 +2204,7 @@ test('Caldeon spring through warrior promotion, including a fresh character with
     while(p.level<13)huntField('dandelionWay',10);
     assert.equal(L.focus()[0],4350);assert.match(visit(),/13레벨이 됐/);
    }
-   assert.match(conversation.fieldLines.map(said).join(' '),/보리여울.*이슬방울개구리 50마리.*꽃꼬리여우 55마리.*보리깃꿩 60마리/);
+   assert.match(conversation.fieldLines.map(said).join(' '),/보리여울.*이슬방울개구리 50마리.*돌아와 보고/);
    if(!skip){
     // A character who turned in the Lv.13 report before these orders were added.
     p.story.journal.windhaven.patrol.stage=4;
@@ -2220,12 +2220,29 @@ test('Caldeon spring through warrior promotion, including a fresh character with
     assert.equal(p.map,s.ids[id]);assert.equal(L.patrol().count,n-1);
     if(skip&&id==='barleyFields')assert.equal(p.level,14);
     huntField(id,1);
-    assert(log().completedIds.includes('caldeon:'+id));assert.equal(L.focus()[0],150);
+    assert(!log().completedIds.includes('caldeon:'+id));assert.equal(L.focus()[0],4350);
+    assert.equal(L.capitalTask().map,academy);assert.equal(L.patrol().count,n);
+    const reward=L.patrol().xp;
+    if(skip&&id==='barleyFields')assert.deepEqual([p.level,p.xp],[14,805]);
+    if(!skip){
+     huntField(id,1);assert.equal(L.patrol().count,n);
+     huntField(id==='dewbrookMeadow'?'poppyHill':'barleyFields',1);
+     assert.equal(L.capitalTask().id,'caldeon:'+id);
+    }
+    p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(academy);
+    assert.equal(L.focus()[0],788);assert(L.patrol().ready);
+    const prev=p.xp,lv=p.level;
+    p.x=788;assert(s.talk());assert.equal(p.xp,prev);assert(L.patrol().ready);
+    const lines=visit();
+    assert.match(lines,({dewbrookMeadow:/꽃꼬리여우 55마리/,poppyHill:/보리깃꿩 60마리/,barleyFields:/보리여울 마을로 가거라/})[id]);
+    assert.equal(p.xp+(p.level>lv?c.xpToNextLevel(lv):0),prev+reward);
+    assert(log().completedIds.includes('caldeon:'+id));assert.equal(L.focus()[0],117);
     assert.equal(JSON.stringify(p.story.journal.windhaven.rabbitKills),oldHunt);
     assert(!p.story.journal.windhaven.rabbitScene);
    }
    assert.equal(p.level,15);if(skip)assert.equal(p.xp,0);
    assert.equal(L.capitalTask().id,'caldeon:boriyeoul');
+   c.loadMap(s.ids.barleyFields);assert.equal(L.focus()[0],150);
    p.x=150;assert(s.useLocalPortal());assert.equal(p.map,s.ids.boriyeoul);
    assert(!L.patrol());assert(!L.capitalTask());assert(log().completedIds.includes('caldeon:boriyeoul'));
    const town=c.MAPS[p.map];p.x=town.spring.x;assert(s.talk());assert.equal(p.story.springs.last,'spring_boriyeoul');

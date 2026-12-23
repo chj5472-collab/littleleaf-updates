@@ -229,7 +229,10 @@ window.LeafChapter=(()=>{
   if(stage>=9)return null;
   if(stage===4)return {stage,ready:p.level>=13,xp:0};
   if(stage===8)return {stage,field:p.level>=15?'boriyeoul':'barleyFields'};
-  if(stage>=5)return {stage,count:book.count,...barleyOrder(stage-5)};
+  if(stage>=5){
+   const order=barleyOrder(stage-5);
+   return {stage,count:book.count,ready:book.count>=order.total,...order};
+  }
   const row=patrols[stage-1],count=row?book.count:0;
   const ready=row?count>=60:stage===3&&p.level>=13;
   const xp=row?Math.round(xpToNextLevel(Math.min(p.level,14))*.3):0;
@@ -238,13 +241,13 @@ window.LeafChapter=(()=>{
  }
  function finishPatrol(task){
   const now=patrol();
-  if(!now||now.stage>4||now.stage!==task.stage||now.stage&&!now.ready)return;
+  if(place()!=='caldeonAcademy'||!now||now.stage>=8||now.stage!==task.stage||now.stage&&!now.ready)return;
   const book=state().patrol??={stage:0,count:0,paid:{}};
   if(now.xp)book.paid[now.stage]=now.xp;
   book.stage++;book.count=0;
   // gainXP saves immediately, so commit the report and its follow-up first.
   if(book.stage===3&&!now.qualified)book.levelOrder=true;
-  else if(book.stage>=3)book.stage=5;
+  else if(now.stage>=2&&now.stage<=4)book.stage=5;
   if(now.xp)gainXP(now.xp);
   save();hud();
  }
@@ -272,9 +275,9 @@ window.LeafChapter=(()=>{
   if(stage===4)push('barleyOrders','보리여울의 전갈','기사단장에게 다음 임무를 받자.',home,
    {kind:'talk',label:'기사단장과 대화',count:0,total:1},false);
   for(let i=0;i<3&&stage>=5+i;i++){
-   const q=barleyOrder(i),done=stage>5+i;
-   push(q.field,q.title,q.lead+' '+q.name+' '+q.total+'마리를 토벌하자. 현장에서 다음 임무로 이어진다.',
-    q.map,{kind:'kill',label:q.name+' 토벌',monsterId:q.monster,map:q.map,count:done?q.total:j.count,total:q.total},
+   const q=barleyOrder(i),done=stage>5+i,report=!done&&j.count>=q.total;
+   push(q.field,q.title,q.lead+' '+q.name+' '+q.total+'마리를 토벌하고 칼데온 기사단 훈련소로 돌아가 기사단장에게 보고하자.',
+    report?home:q.map,{kind:'kill',label:report?'기사단장에게 보고하기':q.name+' 토벌',monsterId:q.monster,map:q.map,count:done?q.total:j.count,total:q.total},
     done,q.xp);
    quests.at(-1).level=q.level;
   }
@@ -295,13 +298,8 @@ window.LeafChapter=(()=>{
    m.patrolCounted=true;
    const book=state().patrol;
    book.count++;
-   if(task.stage>=5&&book.count===task.total){
-    book.paid[task.stage]=task.xp;
-    book.count=0;book.stage++;
-    // The defeat handler saves the kill and the one-time reward together.
-    m.orderXP=task.xp;
-    msg(task.title+' 완료 · 경험치 +'+task.xp+'  /  '+(book.stage===8?'보리여울 마을':MAPS[barleyOrder(book.stage-5).map].name)+'으로 이동');
-   }
+   if(task.stage>=5&&book.count===task.total)
+    msg(task.title+' · 토벌 목표 달성! 기사단장에게 보고하세요.');
    return true;
   }
   // AscentHunt only emits this event after validating the spawn and paying it once.
