@@ -540,7 +540,7 @@ const LeafHarbor=(()=>{
     if(next===8)LeafChapter.populateDust();
    }
    if(next===3){
-    if(!LeafChapter.cross(palace,academy)){book.palaceStep=2;return}
+    if(!LeafChapter.escortToAcademy()){book.palaceStep=2;return}
    }else save();
    hud();
   }).finally(()=>{
@@ -652,7 +652,7 @@ const LeafHarbor=(()=>{
    ),
    {type:'focus',x:900,y:410,zoom:1,ms:450},
    actor(360,t=>march(766,690,t)),
-   {type:'walk',x:240,ms:3280,update:t=>march(690,130,t),follow:true},
+   {type:'walk',x:-112,exitLeft:true,ms:4880,update:t=>march(690,-238,t),follow:true},
    {type:'wait',ms:260},
    {type:'focus',x:900,y:482,zoom:1.75,ms:860},
    dialogue(
@@ -1035,11 +1035,11 @@ const LeafHarbor=(()=>{
   if(meet&&place===east)return [waiting.x,574,'talk','카일과 대화'];
   if(step===10&&place===caravan)return [trader.x,574,'talk','상단장 마리엔과 대화'];
   const route={caldeonCommander:academy,caldeonBarracks:academy,caldeonYard:academy,
-   caldeonAcademy:palace,caldeonPalace:city,landing_warrior:gate,caldeonGate:city,caldeonCity:east,
+   caldeonAcademy:city,caldeonPalace:city,landing_warrior:gate,caldeonGate:city,caldeonCity:east,
    caldeonEastGate:caravan,eastCaravan:meet?east:'cloverMeadow',cloverMeadow:caravan,dandelionWay:'cloverMeadow'};
   if(step>12)return [];
   if(step===12){
-   Object.assign(route,{caldeonCity:palace,caldeonPalace:academy,caldeonEastGate:city,eastCaravan:east});
+   Object.assign(route,{caldeonCity:academy,caldeonPalace:city,caldeonEastGate:city,eastCaravan:east});
    if(place===academy)return [];
   }
   if(hunt&&journal().rabbitScene==='last'&&map.rabbit)return [];
@@ -1166,7 +1166,7 @@ const LeafHarbor=(()=>{
    const room=step===7&&LeafChapter.dustTotal()<10;
    if(place===academy&&step!==8&&!room)return [knight.x,knight.y,'talk','기사단장과 대화'];
    if(place===barracks&&room)return [];
-   const to=place===city?palace:place===academy?barracks:academy;
+   const to=place===palace?city:place===academy?barracks:academy;
    const link=map.fieldLinks?.find(e=>e.to===to);
    if(link)return [link.x,link.y,'dropThrough',link.label+' 이동',true];
   }
@@ -1175,14 +1175,14 @@ const LeafHarbor=(()=>{
    if(place===academy&&(step===3||report))return [knight.x,knight.y,'talk',report?'기사단장에게 보고하기':'기사단장과 대화'];
    if(place===barracks&&step===5)return [bedX,574,'talk','침대에서 잠들기'];
    if(place===barracks&&step===4&&!report)return [];
-   const to=place===city?palace:place===academy?barracks:academy;
+   const to=place===palace?city:place===academy?barracks:academy;
    const link=map.fieldLinks?.find(e=>e.to===to);
    if(link)return [link.x,link.y,'dropThrough',to===barracks?'기사단 생활관으로 이동':link.label+' 이동',true];
   }
   if(step===1||step===2){
    const target=step===1?'armorMerchant':'royalCommander',npc=map.npcs?.find(n=>n.npcId===target);
    if(npc)return [npc.x,npc.y,'talk',npc.npcName+'과 대화'];
-   const to=place===city?palace:place===palace?city:place===academy?palace:map.fieldLinks?.some(e=>e.to===academy)?academy:null;
+   const to=place===city?palace:(place===palace||place===academy)?city:map.fieldLinks?.some(e=>e.to===academy)?academy:null;
    const link=map.fieldLinks?.find(e=>e.to===to);
    if(link)return [link.x,link.y,'dropThrough',link.label+' 이동',true];
   }
@@ -1436,7 +1436,7 @@ const LeafHarbor=(()=>{
   for(const [from,to,x,arrival,dir] of [[dock,gate,126,1510,-1],[gate,dock,1670,278,1],
     [gate,city,door,10460,-1],[city,gate,10610,322,1],
     [city,palace,5090,1530,-1],[palace,city,1670,5210,1],
-    [palace,academy,130,265,1],[academy,palace,117,275,1],
+    [city,academy,3640,265,1],[academy,city,117,3520,1],
     [academy,office,509,1630,-1],[office,academy,1798,653,1],
     [academy,barracks,1494,264,1],[barracks,academy,119,1350,-1],
     [academy,yard,1897,240,1],[yard,academy,90,1750,-1]]){

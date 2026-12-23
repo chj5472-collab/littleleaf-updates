@@ -99,6 +99,8 @@ const StoryEvents=(()=>{
     if(s.type==='walk')p.x=s.x;
     if(s.type==='face')p.dir=s.dir;
    }}
+   // Never persist an offstage position after an exit or a skip.
+   if(p.x<0&&r.steps.some(s=>s.type==='walk'&&s.exitLeft))p.x=r.pose.x;
    cam=r.preview||reason==='cancel'?r.cam:cameraForPlayer();
   }
   find('skip').hidden=false;screen.close();document.body.classList.remove('ls-playing');
@@ -205,8 +207,8 @@ const StoryEvents=(()=>{
    if(!['walk','focus','say','dialogue','face','fade','wait','leaf','actor'].includes(s.type)||
       ((s.type==='dialogue'||s.type==='walk'&&s.lines)&&(!Array.isArray(s.lines)||!s.lines.length))||
       (!['say','dialogue','face'].includes(s.type)&&!(Number.isFinite(s.ms)&&s.ms>0))||
-      (['walk','focus','leaf'].includes(s.type)&&!(Number.isFinite(s.x)&&s.x>=0&&s.x<=WORLD))||
-      (s.type==='walk'&&(p.y!==GROUND||s.x<32||s.x>WORLD-32))||
+      (['focus','leaf'].includes(s.type)&&!(Number.isFinite(s.x)&&s.x>=0&&s.x<=WORLD))||
+      (s.type==='walk'&&(p.y!==GROUND||!Number.isFinite(s.x)||(s.exitLeft===true?s.x< -192||s.x>=0:s.x<32||s.x>WORLD-32)))||
       (s.type==='actor'&&typeof s.update!=='function')||
       (s.type==='face'&&![1,-1].includes(s.dir))||
       (s.type==='fade'&&![0,1].includes(s.opacity))||

@@ -1443,17 +1443,18 @@ test('Caldeon checks the traveler once, opens the city after dialogue and keeps 
  assert(!ui.box.active());assert(L.open(edge));draw(1);assert.equal(draw(500),86);
  reload();at('caldeonGate');assert(p.story.journal.windhaven.gatePermit);
  pins(1670,212);p.x=212;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,10520);reload();at('caldeonCity');
- pins(10610,5090);p.x=5090;assert(c.travelPortal());at('caldeonPalace');assert.equal(p.x,1530);
- reload();at('caldeonPalace');pins(1670,130);assert.equal(c.mini.npcs.length,5);
- p.x=130;assert(c.travelPortal());at('caldeonAcademy');assert(!c.travelPortal());
+ pins(10610,5090,3640);p.x=5090;assert(c.travelPortal());at('caldeonPalace');assert.equal(p.x,1530);
+ reload();at('caldeonPalace');pins(1670);assert.equal(c.mini.npcs.length,5);
+ p.x=130;assert(!c.travelPortal());assert(!L.cross('caldeonPalace','caldeonAcademy'));
+ p.x=1670;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,5210);assert(!c.travelPortal());
+ p.x=3640;assert(c.travelPortal());at('caldeonAcademy');assert.equal(p.x,265);assert(!c.travelPortal());
  for(const [x,id,back] of [[509,'caldeonCommander',1798],[1494,'caldeonBarracks',119],[1897,'caldeonYard',90]]){
   pins(117,509,1494,1897);
   p.x=x;assert(c.travelPortal());at(id);assert(!c.travelPortal());
   reload();at(id);pins(back);
   p.x=back;assert(c.travelPortal());at('caldeonAcademy');assert(!c.travelPortal());
  }
- p.x=117;assert(c.travelPortal());at('caldeonPalace');assert(!c.travelPortal());
- p.x=1670;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,5210);assert(!c.travelPortal());
+ p.x=117;assert(c.travelPortal());at('caldeonCity');assert.equal(p.x,3520);assert(!c.travelPortal());
  p.x=10610;assert(c.travelPortal());at('caldeonGate');assert.equal(p.x,322);
  p.x=1670;assert(c.travelPortal());at('landing_warrior');assert.equal(p.x,278);
 });
@@ -1760,7 +1761,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    assert.match(memory,/햇살잎 마을이 불탔습니다.*무참히 쓰러져.*옐레나 아주머니.*아무것도 할 수 없었습니다/);
    assert.doesNotMatch(memory,/도망치라고|그 말대로 뛰|제 앞을 막아섰/);
    assert.match(audience.flat().join(' '),/방어구 상점.*멈춰라.*전하.*제가 그 자리에.*기사단장 이게 무슨 일.*창을 거둬라.*내가 데려가겠네.*기사단 훈련소/);
-   assert(escort.length>30&&escort.at(-1)===240);
+   assert(escort.length>30&&escort.at(-1)===-112);
    assert(escort.every((x,i)=>!i||x<=escort[i-1]&&escort[i-1]-x<15));
    assert(audience.slice(-3).every(([speaker,line])=>speaker==='수호단장'&&/^\(.*\)$/.test(line)));
   }
@@ -1915,7 +1916,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+';EastRoad.install(MAPS,Story.ids)',c);
    assert.equal(L.capitalTask().id,'caldeon:meetKyle');
    const crossTo=to=>{p.x=L.focus()[0];assert(L.portal());assert.equal(p.map,s.ids[to])};
-   crossTo('caldeonPalace');crossTo('caldeonCity');crossTo('caldeonEastGate');
+   crossTo('caldeonCity');crossTo('caldeonEastGate');
    assert.equal(c.MAPS[p.map].npcs[0].npcId,'kyle');
    const eastField=c.MAPS[p.map].leafField,images=eastField.images();
    for(const img of images)img.naturalWidth=1800;
@@ -2004,10 +2005,10 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    assert.deepEqual(played,[expected]);assert(video.hidden);assert(!video.src);
    assert(video.currentTime>=(skip?2:9));assert.equal(p.map,s.ids.caldeonCity);
    L.tick();await playThrough(skip);assert.equal(L.capitalTask().id,"caldeon:returnAcademy");
-   c.loadMap(s.ids.caldeonAcademy);
+   assert.equal(L.focus()[0],3640);crossTo('caldeonAcademy');
 
   }
-  p.x=117;assert(L.portal());p.x=900;assert(s.talk());assert(!events.active());
+  p.x=117;assert(L.portal());assert.equal(p.map,s.ids.caldeonCity);p.x=5090;assert(L.portal());p.x=900;assert(s.talk());assert(!events.active());
   assert.equal(conversation.npcId,'royalCommander');
 
  }

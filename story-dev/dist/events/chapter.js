@@ -213,8 +213,17 @@ window.LeafChapter=(()=>{
  }
  function cross(from,to){
   if(!travel()||p.story.raidEnd||StoryTrial.active()||!MAPS[p.map].fieldLinks?.some(e=>e.from===from&&e.to===to&&open(e)))return false;
+  return enterFrom(from,to);
+ }
+ // The palace escort is a one-time scene, never a traversable palace link.
+ function escortToAcademy(){
+  if(place()!=='caldeonPalace'||state()?.palaceStep!==3||!travel()||p.story.raidEnd||StoryTrial.active())return false;
+  return enterFrom('caldeonCity','caldeonAcademy');
+ }
+ function enterFrom(from,to){
   const first=from==='wind'&&to==='windhaven'&&!p.story.consumables?.visited?.windhaven;
   const dest=Windhaven.arrival(from,to,first);
+  if(!dest)return false;
   loadMap(index(to),dest.dir===-1);
   p.x=to==='caldeonCity'&&from==='caldeonGate'&&!state().cityIntro?cityStart:dest.x;
   p.y=dest.y;p.dir=dest.dir||1;
@@ -813,7 +822,7 @@ window.LeafChapter=(()=>{
       {kind:'kill',label:'솜털토끼',monsterId:'puffRabbit',map:ids.dandelionWay,count:kills.fluff||0,total:15}
      ],step>11);
     if(step>=12)task('returnAcademy','돌아가는 길',ids.caldeonAcademy,ids.caldeonCity,'기사단장','knightCommander',
-     '왕궁 입구를 지나 기사단 훈련소로 돌아가자.',[{kind:'visit',label:'기사단 훈련소로 돌아가기',count:Number(step>12),total:1}],step>12);
+     '시가지 대장간과 무기 상점 사이의 포탈로 기사단 훈련소에 돌아가자.',[{kind:'visit',label:'기사단 훈련소로 돌아가기',count:Number(step>12),total:1}],step>12);
    }
   }
   return quests;
@@ -964,6 +973,6 @@ window.LeafChapter=(()=>{
   if(city)list.push(city,...palaceQuests());
   return list;
  }
- return {debugRoutes,debugRouteId,debugRouteStart,hasBroom,needsBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
+ return {debugRoutes,debugRouteId,debugRouteStart,hasBroom,needsBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,escortToAcademy,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();
