@@ -2928,7 +2928,7 @@ test('Caldeon errands unlock at 13, persist unique letters, roll 10% drops and r
  assert(p.story.consumables.counts.hp_potion>=5);
 });
 
-test('promoted warrior trades at both Caldeon counters after dialogue and loses access on departure',()=>{
+test('promoted warrior uses all four Caldeon counters after dialogue and loses access on departure',()=>{
  const {c,p,s,get,f8}=eastGearLab();
  f8();get('lab-map').value=String(s.ids.caldeonCity);get('lab-go').onclick();
  p.job='warrior';p.level=13;p.coins=100000;
@@ -2938,12 +2938,12 @@ test('promoted warrior trades at both Caldeon counters after dialogue and loses 
  const source=name=>fs.readFileSync(__dirname+'/dist/gear/'+name+'.js','utf8');
  vm.runInContext(source('host'),c);
  const live=source('live'),part=(a,b)=>live.slice(live.indexOf(a),live.indexOf(b,live.indexOf(a)));
- Object.assign(c,{ACTIONS:{talk:()=>s.talk()},addEventListener(){},LeafMarket:view=>c.market=view,
+ Object.assign(c,{buttons:{},ACTIONS:{talk:()=>s.talk()},addEventListener(){},LeafMarket:view=>c.market=view,
   LeafWindows:{show(node,close,valid){c.shopWindow={close,valid}},refresh(){}}});
  // Exercise the live action, window lifetime, ledger and transactions with a headless market renderer.
  vm.runInContext('(()=>{'+part(' const owner=',' function cancel()')+
   `const el=()=>({setAttribute(){},append(){},replaceChildren(){},querySelector:()=>null,close(){}}),
-    btn=el,tradeView=()=>({}),grades=[],organizer={},capacity=50,pressed=()=>{},hideTip=()=>{};`+
+    btn=(title,fn)=>{buttons[title]=fn;return el()},ids=[],items=[],info={},glyph=el,read=el,tradeView=()=>({}),grades=[],organizer={},capacity=50,cancel=()=>{},pressed=()=>{},hideTip=()=>{};`+
   part(' const windShop=',' let progress=null;')+'})()',c);
  for(const at of c.MAPS[p.map].shops.filter(a=>['windhaven_weapon','windhaven_armor'].includes(a.target))){
   p.x=at.x;p.y=574;c.market=null;
@@ -2964,5 +2964,62 @@ test('promoted warrior trades at both Caldeon counters after dialogue and loses 
   assert(host.perform('sell',{shop,uid:row.uid,quoted:sell}));assert.equal(p.coins,coins-quoted+sell);
   c.shopWindow.close();assert(!current());
  }
+ Object.assign(c,{$:()=>({addEventListener(){}}),DEFAULT_BINDINGS:{},ACTION_NAMES:{},setInterval(){},controlArt(){},validKey(){return true}});
+ for(const file of ['supplies','forge'])vm.runInContext(source(file),c);
+ const visit=target=>{
+  const at=c.MAPS[p.map].shops.find(r=>r.target===target);
+  p.x=at.x;p.y=574;c.market=null;c.shopWindow=null;
+  c.ACTIONS.talk();assert(box.active());
+  for(let i=0;i<10&&box.active();i++)key();
+  assert(c.shopWindow?.valid(),target);
+ };
+ visit('caldeon_potion');
+ const {supply,host,shop}=c.market;
+ const id='hp_potion',quoted=host.price('buy',shop,id),count=supply.count(id),before=p.coins;
+ assert(quoted>0&&host.perform('buy',{shop,itemId:id,quoted,count,quantity:1}));
+ assert.equal(supply.count(id),count+1);assert.equal(p.coins,before-quoted);
+ c.shopWindow.close();
+ const model=vm.runInContext('StoryLedger.session(p,activeCharacterSlot).model',c);
+ const sword=model.receive('warrior_basic_10_greatsword'),blade=model.receive('iron_dagger');
+ const mount=(_,config)=>{
+  const session=config.start();c.desk={...config,session};
+  return {close:()=>session.close()};
+ };
+ c.LeafForgeScreen={mount};c.LeafOptionScreen={mount};
+ visit('windhaven_smith');
+ const forge=c.desk.session;
+ assert(forge.list().some(r=>r.uid===blade.uid));
+ const q=forge.quote(sword.uid),coins=p.coins;
+ assert.equal(c.desk.jobItem(q).name,c.LeafFirstJob.get(sword.itemId).name);
+ const result=forge.attempt(q);assert(result.success);c.desk.settled(result);
+ assert.equal(sword.enhance,1);assert.equal(p.coins,coins-q.cost);
+ c.buttons['옵션 재설정']();
+ const options=c.desk.session,fee=options.quote(sword.uid),balance=p.coins;
+ const draw=options.draw(fee);assert(draw);assert(options.resolve(draw,true));
+ c.desk.settled(draw);assert.equal(p.coins,balance-fee.cost);assert(sword.options.length);
+ const stale=options.quote(sword.uid);p.x=0;assert(!options.draw(stale));assert(!c.shopWindow.valid());
+ c.shopWindow.close();
  assert.equal(c.MAPS[p.map].shops.filter(a=>a.target==='windhaven_weapon'||a.target==='windhaven_armor').length,2);
+});
+
+test('promoted HUD shows the clover count above both Milly objectives and only one selected side quest',()=>{
+ const {c,p,s,get,f8}=eastGearLab();
+ f8();get('lab-map').value=String(s.ids.caldeonCity);get('lab-go').onclick();
+ p.job='warrior';p.level=13;
+ const j=p.story.journal;
+ p.story.springs={active:{spring_caldeon:true}};
+ Object.assign(j.windhaven,{palaceStep:17,cityIntro:true,arrivedJob:'warrior',patrol:{stage:1,count:5,paid:{}}});
+ const milly=c.LeafMilly.id,main='caldeon:cloverPatrol',other=c.LeafErrands.defs[0].id;
+ j.entries[milly]={counts:[3,1]};j.pins=[milly];
+ const log=c.LeafQuestLog;
+ const js=fs.readFileSync(__dirname+'/dist/gear/journal.js','utf8');
+ const render=vm.runInContext('(()=>{const hud={},summary={},ico=()=>"",symbol=()=>"",escape=String,number=String;'+
+  js.slice(js.indexOf(' function splitHud('),js.indexOf(' function renderHud('))+
+  'return v=>{splitHud(v.tracked.map(k=>v.quests.find(q=>q.id===k)));return hud.innerHTML}})()',c);
+ const v=log.snapshot();assert.deepEqual(Array.from(v.tracked),[main,milly]);
+ assert.match(render(v),/메인 퀘스트.*클로버 토끼 토벌.*5 \/ 60마리.*일반 퀘스트.*팔찌용 클로버.*3 \/ 5.*팔찌용 솜털.*1 \/ 5/);
+ j.entries[other]={counts:[2]};assert(log.track(other,true,0));
+ assert.deepEqual(Array.from(log.snapshot().tracked),[main,other]);
+ j.entries[other].receipt={};j.entries[milly].counts=[5,5];
+ assert.match(render(log.snapshot()),/밀리에게 보고하기/);
 });

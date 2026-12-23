@@ -806,7 +806,7 @@ window.LeafGearUI=(()=>{
   if(!started||menuOpen||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
-  if(p.job&&!window.LeafEquipment.capitalGear(s))return null;
+  if(p.job&&!window.LeafEquipment.capitalGear(s)&&!(s?.scene==='caldeonCity'&&s.target==='caldeon_potion'))return null;
   if(!s||!(windGear(s.target)||(s.target==='caldeon_potion'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='caldeon')||(s.scene==='village'&&(s.target==='duncan'||s.target==='mia'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='sunleaf'))||(s.scene==='camp'&&s.target==='camp'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
   if(typeof LeafHarbor!=='undefined'&&LeafHarbor.armorDirections?.(s))return s;
   if(s.target==='duncan'&&trading())return s;
@@ -914,7 +914,7 @@ window.LeafGearUI=(()=>{
    }
    if(smith){
     const ledger=p.gear;
-    const current=()=>store===visit&&same(visit)&&p.gear===ledger&&started&&!p.job&&Story.shopAt()?.target===at.target;
+    const current=()=>atCounter()&&p.gear===ledger;
     const forgeButton=btn('장비 강화',()=>changeSmith('forge'),'lf-toggle');
     const optionButton=btn('옵션 재설정',()=>changeSmith('options'),'lo-toggle ll-button');
     const tips={
@@ -923,6 +923,10 @@ window.LeafGearUI=(()=>{
       cell.title='';
       info.attach(cell,active,()=>{
        const row=selection();
+       if(row?.index===-1&&job){
+        const owned=ledger.inventory.find(r=>r.uid===row.uid&&r.itemId===row.itemId);
+        return owned?window.LeafFirstJob.detail(visit.player,owned):null;
+       }
        return row?info.gear(visit.player,visit.slot,row.index,row.uid):null;
       });
      }
@@ -1025,7 +1029,7 @@ window.LeafGearUI=(()=>{
  }
  function near(){
   // An open workshop cannot survive the NPC leaving, a scene change or a slot switch.
-  if(['forge','options'].includes(store?.desk)&&(!same(store)||p.job||Story.shopAt()?.target!==store.target))closeShop();
+  if(['forge','options'].includes(store?.desk)&&(!same(store)||Story.shopAt()?.target!==store.target||p.job&&!window.LeafEquipment.capitalGear(Story.shopAt())))closeShop();
   // The first field frame baselines existing items before the next pickup.
   trackBag();
   const s=store?null:available();

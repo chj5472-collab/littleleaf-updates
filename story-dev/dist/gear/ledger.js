@@ -326,6 +326,7 @@ const StoryLedger=(()=>{
    },
    changed({kind}){
     live.bonus=null;
+    if(player.job&&(kind==='forge'||kind==='options'))return window.LeafFirstJob.changed(player);
     if(kind==='equip'||kind==='unequip'){
      if(typeof maxHP==='function')player.hp=Math.min(player.hp,maxHP());
      if(typeof maxMP==='function')player.mp=Math.min(player.mp,maxMP());

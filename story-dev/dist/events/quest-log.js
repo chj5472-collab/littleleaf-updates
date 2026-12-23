@@ -80,19 +80,32 @@ window.LeafQuestLog=(()=>{
   const focus=live.find(q=>q.type==='main');
   const tracked=[...new Set(j.pins.filter(id=>live.some(q=>q.id===id)))].slice(0,3);
   if(focus&&tracked.length<3&&!tracked.includes(focus.id)&&!j.muted.includes(focus.id))tracked.unshift(focus.id);
+  const split=!!p.job&&a.journal?.windhaven?.palaceStep>=17;
+  if(split){
+   const running=live.filter(q=>q.status==='active'||q.status==='ready');
+   const picked=['main','side'].map(type=>{
+    const rows=running.filter(q=>q.type===type&&!j.muted.includes(q.id));
+    if(type==='main')return rows.at(-1);
+    return j.pins.map(id=>rows.find(q=>q.id===id)).find(Boolean)??rows[0];
+   });
+   tracked.splice(0,tracked.length,...picked.filter(Boolean).map(q=>q.id));
+  }
   const dailyHistory=j.dailyHistory||{};
   const completedIds=[...new Set([...quests.filter(q=>q.status==='completed').map(q=>q.id),...Object.keys(dailyHistory)])];
-  return copy({slot:activeCharacterSlot,quests:quests.map(describe),completedIds,dailyHistory,tracked,guidance:current&&a.status!=='done'&&(window.LeafChapter?.on()||!Story.finished())?Story.instruction():null});
+  return copy({slot:activeCharacterSlot,split,quests:quests.map(describe),completedIds,dailyHistory,tracked,guidance:current&&a.status!=='done'&&(window.LeafChapter?.on()||!Story.finished())?Story.instruction():null});
  }
  function track(id,on,slot){
   const view=snapshot();
   if(view.slot===null||slot!==view.slot||typeof on!=='boolean'||!view.quests.some(q=>q.id===id&&q.status!=='completed'))return false;
+  const target=view.quests.find(q=>q.id===id);
+  if(view.split&&on&&(!['active','ready'].includes(target.status)||!['main','side'].includes(target.type)))return false;
   if(view.tracked.includes(id)===on)return true;
   if(on&&view.tracked.length>=3)return false;
   const j=journal();
   j.pins=j.pins.filter(k=>k!==id&&view.tracked.includes(k));
   j.muted=j.muted.filter(k=>k!==id);
-  (on?j.pins:j.muted).push(id);
+  if(on&&view.split)j.pins.unshift(id);
+  else (on?j.pins:j.muted).push(id);
   return commit(j);
  }
  // Only content scripts register quests. A UI cannot claim a built-in quest here.

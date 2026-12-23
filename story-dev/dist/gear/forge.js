@@ -12,9 +12,9 @@ window.LeafForge=(()=>{
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
  const protectedKnife=(player,row)=>player.story?.id==='knife'&&player.story.status==='active'&&
   !player.story.count&&player.story.knifeUid===row.uid;
- function entries(player){
+ function entries(player,carried=false){
   const gear=player?.gear;
-  if(player?.job||gear?.version!==1||!Array.isArray(gear.inventory))return [];
+  if(player?.job&&!carried||gear?.version!==1||!Array.isArray(gear.inventory))return [];
   const counts=new Map();
   for(const row of gear.inventory)if(row)counts.set(row.uid,(counts.get(row.uid)||0)+1);
   const result=[];
@@ -23,7 +23,7 @@ window.LeafForge=(()=>{
    const index=E.allIds.indexOf(row.itemId),level=row.enhance===undefined?0:row.enhance;
    if(index<0||!valid(level))continue;
    const part=E.slots[index%7],tier=Math.floor(index/7);
-   const type=types[part],worn=gear.equipped?.[part]===row.uid;
+   const type=types[part],worn=carried?window.LeafFirstJob.equipped(player,row):gear.equipped?.[part]===row.uid;
    const locked=!type?'cosmetic':protectedKnife(player,row)?'lesson':level>limit?'unknown':level===limit?'max':null;
    result.push({row,index,part,tier,grade:E.gradeOf(row),level,worn,locked});
   }
@@ -48,11 +48,12 @@ window.LeafForge=(()=>{
     return e;
    });
    const api=window.LeafFirstJob;
-   return api.rows(player).map(row=>{
+   const jobRows=api.rows(player).map(row=>{
     const item=api.get(row.itemId),level=row.enhance;
     return {row,index:-1,tier:2,part:item.slot,level,worn:api.equipped(player,row),
      locked:!valid(level)||level>limit?'unknown':level===limit?'max':null};
    });
+   return jobRows.concat(entries(player,true));
   }
   const active=()=>!closed&&(first?window.LeafFirstJob.eligible(player):!player.job)&&player.gear===gear&&gear?.version===1&&current(player,slot);
   function list(){
@@ -61,15 +62,16 @@ window.LeafForge=(()=>{
   }
   function terms(entry,shards=false){
    const {row,index,part,tier,level,worn,locked}=entry;
-   const stat=first&&window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).stat;
-   const type=first?{key:stat.key}:types[part],coins=player.coins;
-   const material=first&&shards===true;
+   const jobGear=first&&index<0;
+   const stat=jobGear&&window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).stat;
+   const type=jobGear?{key:stat.key}:types[part],coins=player.coins;
+   const material=jobGear&&shards===true;
    const balance=gear.forgeShards??0;
-   const required=first&&!locked?window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).rank*(level+1):0;
-   const cost=locked||material?0:first?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId))*(level+1):costs[tier][level];
+   const required=jobGear&&!locked?window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).rank*(level+1):0;
+   const cost=locked||material?0:jobGear?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId))*(level+1):costs[tier][level];
    return {uid:row.uid,itemId:row.itemId,slot,index,tier,grade:E.gradeOf(row),baseRoll:row.baseRoll,baseColor:E.intrinsic(row)?.color,baseText:E.intrinsic(row)?.text,part,level,worn,coins,cost,
-    ...(first?{material,required,...(material?{balance}:{})}:{}),
-    stat:type?.key,value:type&&level<=limit?(first?window.LeafFirstJob.power(stat,level):E.intrinsic(row).value+level):null,
+    ...(jobGear?{material,required,...(material?{balance}:{})}:{}),
+    stat:type?.key,value:type&&level<=limit?(jobGear?window.LeafFirstJob.power(stat,level):E.intrinsic(row).value+level):null,
     chance:locked?0:rates[level],reason:locked||(material&&(!valid(balance)||balance<required)?'shards':null)||(!valid(coins)||coins<cost?'funds':null)};
   }
   function quote(uid,shards=false){

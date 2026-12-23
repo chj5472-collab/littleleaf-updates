@@ -129,6 +129,15 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   if(!questId||counter!=='windhaven_smith'||q?.id!==questId||q.targetNpcId!==counter)return null;
   return gear.inventory.find(r=>r.uid===player.story?.forgeBladeUid&&!r.pending)?.uid;
  }
+ function jobItem(row){
+  const api=window.LeafFirstJob,item=api.get(row.itemId),plan=api.plan(item);
+  return {name:item.name,label:'Lv. '+plan.level,stat:plan.stat,
+   icon(){
+    const canvas=api.icon(item);
+    canvas.classList.add('lf-icon');canvas.style.setProperty('background','none','important');
+    return canvas;
+   }};
+ }
  function forge(root,visiting,tips){
   const counter=shop;
   // A real enhancement must stay bound to the same physical NPC and character.
@@ -140,9 +149,9 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   const lessonUid=tutorialTarget(counter,window.LeafWindhaven?.smithId);
   const optionLesson=tutorialTarget(counter,window.LeafWindhaven?.optionId);
   return window.LeafForgeScreen.mount(root,{
-   tips,lessonUid,optionLesson,
+   tips,lessonUid,jobItem:job?jobItem:null,optionLesson,
    current,capacity:model.capacity,counterName:workshopName(counter),
-   start:()=>window.LeafForge.session({player,slot,current,lessonUid}),
+   start:()=>window.LeafForge.session({player,slot,current,lessonUid,first:!!job}),
    // The session already settled the cost and rank, even for a failed roll.
    settled:result=>{
     if(lessonUid&&result.uid===lessonUid&&result.success&&result.before===0&&result.level===1&&current())
@@ -159,9 +168,9 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   if(!optionPolicy||!current())return null;
   const lessonUid=tutorialTarget(counter,window.LeafWindhaven?.optionId);
   return window.LeafOptionScreen.mount(root,{
-   tips,lessonUid,
+   tips,lessonUid,jobItem:job?jobItem:null,
    current,counterName:workshopName(counter),
-   start:()=>optionPolicy.session({player,slot,current,lessonUid}),
+   start:()=>optionPolicy.session({player,slot,current,lessonUid,first:!!job}),
    // Save the fee even if the new result is discarded. No second debit on replace.
    settled:result=>{
     if(lessonUid&&result.uid===lessonUid&&result.phase==='replace'&&current())

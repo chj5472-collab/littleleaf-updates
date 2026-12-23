@@ -2,7 +2,7 @@
 // Presentation only. All receipts, tracking and active-slot checks belong to LeafQuestLog.
 window.LeafQuestUI=(()=>{
  const log=window.LeafQuestLog,board=$('questPanel'),paper=board.querySelector('.quest-paper');
- const types={main:'메인',side:'서브',job:'직업',daily:'일일'};
+ const types={main:'메인',side:'일반',job:'직업',daily:'일일'};
  const states={active:'진행 중',ready:'완료 가능',available:'수락 가능',completed:'완료한 퀘스트'};
  const icons={
 main:'<path d="M12 1 22 11 12 23 2 11Z" fill="currentColor" stroke="#84521a"/><path d="M7 15Q6 7 17 6Q18 14 10 16L15 9Z" fill="#705019"/>',
@@ -123,7 +123,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    (mode?'<small>장비는 수락할 때 지급돼요.</small>':'')+'</section>'+
    '<footer><small role="status">'+escape(notice||(full&&!complete?'최대 3개까지 추적할 수 있어요.':''))+'</small>'+
    '<button class="jrwhere">'+ico('pin',19)+'위치 확인</button>'+
-   (complete?'':'<button class="jrpin" '+(full?'disabled':'')+'>'+ico('flag',17)+(pinned?'추적 해제':'퀘스트 추적')+'</button>')+'</footer>';
+   (complete||v.split&&(q.status==='available'||!['main','side'].includes(q.type))?'':'<button class="jrpin" '+(full?'disabled':'')+'>'+ico('flag',17)+(pinned?'추적 해제':'퀘스트 추적')+'</button>')+'</footer>';
   if(area&&views.has(area.id))find('.jrhero').style.setProperty('--scenery','url("../assets/story/world-atlas/views/'+area.id+'.webp")');
   find('.leon').style.background='#e0bb7f url(dialogue/'+portrait(q);
   if(q.npcId==='caravanDriver')find('.leon').style.background='#e0bb7f url(assets/story/remorse/rowen-face.webp) center bottom / contain no-repeat';
@@ -149,7 +149,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const sorted=Object.keys(states).flatMap(s=>filter.filter(q=>q.status===s));
   const q=sorted.find(q=>q.id===selected)||sorted[0];
   selected=q?.id;
-  find('.jr-count').innerHTML='추적 중 <b>'+v.tracked.length+' / 3</b>';
+  find('.jr-count').innerHTML='추적 중 <b>'+v.tracked.length+' / '+(v.split?2:3)+'</b>';
   find('nav').innerHTML=Object.entries({all:'전체',...types}).filter(([t])=>t!=='daily'||v.quests.some(r=>r.type===t)).map(([t,title])=>
    '<button data-type="'+t+'" aria-pressed="'+(category===t)+'">'+(t==='all'?'':symbol(t))+title+'</button>').join('');
   list.replaceChildren();
@@ -178,8 +178,25 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    next?.focus({preventScroll:true});
   }
  }
+ function splitHud(tracked,key){
+  summary.innerHTML=ico('book',19)+'진행 중인 퀘스트'+(key?'<kbd>'+escape(key)+'</kbd>':'');
+  hud.innerHTML=tracked.map(q=>{
+   const side=q.type==='side',ready=q.status==='ready';
+   const goals=q.objectives.map(o=>{
+    const tally=number(o.count)+' / '+number(o.total)+(o.kind==='kill'?'마리':'');
+    const width=Math.min(100,Math.max(0,100*o.count/(o.total||1)));
+    return '<span class="jrline"><span>'+escape(o.label)+'</span><b>'+tally+'</b></span>'+
+     '<span class="jrtrack"><i style="width:'+width+'%"></i></span>';
+   }).join('');
+   return '<button class="jrsection '+(side?'jrside':'jrmain')+'" data-id="'+escape(q.id)+'">'+
+    '<span class="jrkind">'+symbol(q.type)+(side?'일반 퀘스트':'메인 퀘스트')+'</span>'+
+    '<strong>'+escape(q.title)+'</strong>'+goals+
+    (ready?'<span class="jrturn">'+escape(q.npc)+'에게 보고하기</span>':'')+'</button>';
+  }).join('');
+ }
  function renderHud(v,key){
   const tracked=v.tracked.map(id=>v.quests.find(q=>q.id===id)).filter(Boolean);
+  if(v.split)return splitHud(tracked,key);
   const achieved=new Set();
   summary.innerHTML=ico('book',19)+'퀘스트 <small>'+tracked.length+' / 3</small>'+(key?'<kbd>'+escape(key)+'</kbd>':'');
   const markup=tracked.map(q=>{
@@ -233,16 +250,21 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(lastKey!==key){lastKey=key;nav.firstElementChild.hidden=!key;nav.firstElementChild.textContent=key}
   const mode=board.dataset.ready||'';
   const special=mode.startsWith('route-')||p.story.huntTrip||Story.finished()&&mode==='story';
-  const hint=$('questText').textContent+'|'+mode+'|'+p.map+'|'+key+'|'+board.classList.contains('la-hunt');
+  const split=!!p.job&&p.story.journal?.windhaven?.palaceStep>=17&&!mode.startsWith('route-')&&!p.story.huntTrip;
+  const hint=split+'|'+$('count').textContent+'|'+$('questText').textContent+'|'+mode+'|'+p.map+'|'+key+'|'+board.classList.contains('la-hunt');
   const now=performance.now();
   // Native HUD updates can run every frame. Poll only as a backstop for side-quest changes.
-  if(!force&&slot!==null&&lastHint===hint&&now-lastRead<450)return;
+  if(!force&&slot!==null&&lastHint===hint&&now-lastRead<450){
+   if(split)board.hidden=!hud.childElementCount;
+   return;
+  }
   lastRead=now;lastHint=hint;
   const v=log.snapshot();
   if(v.slot===null){clear();nav.hidden=true;return}
   nav.hidden=false;slot=v.slot;owner=p;
   window.LeafAchievements?.observe(v);
-  const customHud=!special&&(v.tracked.some(id=>id.startsWith('side:'))||mode==='story'||v.quests.some(q=>q.id.startsWith('first:')&&q.status!=='completed')||
+  if(split)board.hidden=!v.tracked.length;
+  const customHud=split||!special&&(v.tracked.some(id=>id.startsWith('side:'))||mode==='story'||v.quests.some(q=>q.id.startsWith('first:')&&q.status!=='completed')||
    v.tracked.length>0&&!$('questTitle').textContent);
   board.classList.toggle('jr-live',customHud);
   const signature=JSON.stringify([v,customHud,key,board.classList.contains('la-hunt')]);

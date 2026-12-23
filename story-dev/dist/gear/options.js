@@ -100,12 +100,12 @@ window.LeafOptions=(()=>{
   return true;
  }
  function entries(player,first=false){
-  if(first)return window.LeafFirstJob.rows(player);
+  const jobRows=first?window.LeafFirstJob.rows(player):[];
   const g=player?.gear;
-  if(player?.job||g?.version!==1||!Array.isArray(g.inventory))return [];
+  if(player?.job&&!first||g?.version!==1||!Array.isArray(g.inventory))return [];
   const counts=new Map();
   for(const row of g.inventory)if(row)counts.set(row.uid,(counts.get(row.uid)||0)+1);
-  return g.inventory.filter(row=>supported(row)&&counts.get(row.uid)===1&&!row.pending);
+  return jobRows.concat(g.inventory.filter(row=>supported(row)&&(!first||E.allIds.includes(row.itemId))&&counts.get(row.uid)===1&&!row.pending));
  }
  // The guided draw excludes the exact current line, preserving relative weights.
  function lessonRoll(random,old,limit){
@@ -124,7 +124,7 @@ window.LeafOptions=(()=>{
   const active=()=>!closed&&(first?window.LeafFirstJob.eligible(player):!player.job)&&gear===player.gear&&current(player,slot);
   function info(row){
    const index=E.allIds.indexOf(row.itemId),level=row.enhance??0,tier=Math.floor(index/7);
-   const cost=first?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId)):costs[tier],coins=player.coins,option=describe(row.options);
+   const cost=first&&index<0?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId)):costs[tier],coins=player.coins,option=describe(row.options);
    const worn=first?window.LeafFirstJob.equipped(player,row):gear.equipped?.[E.slots[index%7]]===row.uid;
    const lesson=player.story?.id==='knife'&&player.story.status==='active'&&!player.story.count&&
     row.uid===player.story.knifeUid||player.story?.id==='veronTrade'&&player.story.saleIds?.includes(row.uid);

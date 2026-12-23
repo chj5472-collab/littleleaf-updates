@@ -20,7 +20,7 @@
     const itemIds = Object.freeze([...ids,...campIds]);
     // Caldeon reuses Windhaven counter IDs, so check the scene as well.
     const capitalGear=at=>at?.scene==='caldeonCity'&&
-      (at.target==='windhaven_weapon'||at.target==='windhaven_armor');
+      (at.target==='windhaven_weapon'||at.target==='windhaven_armor'||at.target==='windhaven_smith');
     function stockedBy(shop,id,scene){
       if(scene==='caldeonCity')return !!shop&&offer(id)?.shop===shop;
       if(shop==='duncan'||shop==='veron')return ids.includes(id);

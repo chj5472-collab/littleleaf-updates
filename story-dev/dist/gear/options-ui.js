@@ -142,7 +142,9 @@ window.LeafOptionScreen=(()=>{
    point?.(confirm,action+' 버튼을 누르세요',modal);
   });
  }
- function mount(root,{start,current,tips,lab=false,settled=null,counterName='',lessonUid=null}){
+ function mount(root,{start,current,tips,jobItem=null,lab=false,settled=null,counterName='',lessonUid=null}){
+  const product=r=>jobItem&&r.index<0?jobItem(r):items[r.index];
+  const art=r=>jobItem&&r.index<0?jobItem(r).icon():icon(r.index);
   const live=!lab&&typeof settled==='function';
   let selection=null,working=start(),uid=null,ticket=null,result=null,closed=false,busy=false;
   const active=()=>!closed&&current();
@@ -222,7 +224,7 @@ window.LeafOptionScreen=(()=>{
   function identity(){
    tips?.hide();
    const row=selection;
-   return {hide:tips?.hide,inspect:cell=>tips?.bind(cell,active,()=>row),name:name.textContent,tag:tag.textContent,icon:banner.firstElementChild.cloneNode(true)};
+   return {hide:tips?.hide,inspect:cell=>tips?.bind(cell,active,()=>row),name:name.textContent,tag:tag.textContent,icon:jobItem?art(row):banner.firstElementChild.cloneNode(true)};
   }
   async function finish(offer,accept,event){
    if(!active()||busy||!result||offer!==result||event?.detail>1)return;
@@ -247,7 +249,7 @@ window.LeafOptionScreen=(()=>{
    if(result){
     const row=el('div','lo-history-row');
     row.dataset.rank=String(result.after.rank);
-    row.append(el('strong','',items[q.index].name),el('span','',result.after.label+' · '+result.after.text),el('small','','−'+result.cost+' 코인'));
+    row.append(el('strong','',product(q).name),el('span','',result.after.label+' · '+result.after.text),el('small','','−'+result.cost+' 코인'));
     history.prepend(row);while(history.children.length>5)history.lastElementChild.remove();
     log.hidden=false;
     window.LeafGearFeedback?.option?.('draw',result.after.rank);
@@ -273,10 +275,10 @@ window.LeafOptionScreen=(()=>{
     if(lessonUid===row.uid){b.dataset.gift='1';b.style.outline='3px solid #fff075'}
     b.dataset.rank=String(row.option.rank);b.disabled=!!result;
     b.setAttribute('aria-pressed',String(row.uid===uid));
-    b.title=(i+1)+'번 · '+items[row.index].name+' +'+row.level+' · '+row.option.label+' · '+row.option.text;
+    b.title=(i+1)+'번 · '+product(row).name+' +'+row.level+' · '+row.option.label+' · '+row.option.text;
     b.setAttribute('aria-label',b.title+(row.worn?' · 착용 중':''));
     tips?.bind(b,active,()=>row);
-    b.append(icon(row.index));
+    b.append(art(row));
     if(row.option.rank)b.append(el('small','lf-mark',row.option.label));
     if(row.worn)b.append(el('small','lf-worn','착용'));
     return b;
@@ -294,11 +296,11 @@ window.LeafOptionScreen=(()=>{
     message.textContent=live?'장비를 구매하거나 사냥으로 획득한 뒤 다시 오세요.':'F8 장비실에서 21종을 획득해 연습할 수 있어요.';return;
    }
    const {index,level,tier,option}=selected;
-   name.textContent=items[index].name+(level?' +'+level:'');
+   name.textContent=product(selected).name+(level?' +'+level:'');
    tag.style.color=grades[selected.grade-1]?window.LeafEquipment.gradeColors[selected.grade-1]:'';
-   tag.textContent=grades[selected.grade-1]+' · '+items[index].label+(selected.worn?' · 착용 중':'');
+   tag.textContent=grades[selected.grade-1]+' · '+product(selected).label+(selected.worn?' · 착용 중':'');
    banner.dataset.rank=String(result?.after.rank??option.rank);banner.dataset.phase=phase;
-   banner.append(icon(index),el('span','',result?'새 옵션을 발견했어요':option.protected||selected.base?.rank>1?'자동 판매 보호 중':'장비 추가 옵션'));
+   banner.append(art(selected),el('span','',result?'새 옵션을 발견했어요':option.protected||selected.base?.rank>1?'자동 판매 보호 중':'장비 추가 옵션'));
    if(selected.base){
     const fixed=el('small','',selected.base.text);
     fixed.style.color=selected.base.color;fixed.style.background='#102f29';banner.append(fixed);
