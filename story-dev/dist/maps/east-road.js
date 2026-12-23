@@ -385,7 +385,7 @@ const RabbitStory=(()=>{
   if(stage==='city')move(here,5210);
   const hero=p,slot=activeCharacterSlot;
   const script=stage==='cry'?encounter():stage==='run'?runBack():stage==='camp'?camp():
-   [fade(0,1350),wait(580),talk(heroLine('…기사단 훈련소로 가야 해.','apologetic'))];
+   [fade(0,1350),wait(580),talk(heroLine('…기사단 훈련소로 가야 해.','neutral'))];
   if(stage==='camp'||stage==='city')script.unshift(fade(1,1));
   busy=true;
   StoryEvents.play(script).then(result=>{

@@ -818,25 +818,25 @@ const LeafHarbor=(()=>{
   if(p.y!==GROUND||action||StoryEvents.active())return false;
   const x=knight.x+140;
   return runMeeting([{type:'walk',x,ms:Math.abs(p.x-x)*5,follow:true},{type:'face',dir:-1},exchange(
-   command('보고해라.','serious'),
-   thought('……클로버 토끼 열다섯 마리, 솜털토끼 열다섯 마리를 토벌했습니다.','awkward'),
-   command('마리엔은?','worried'),
-   thought('……예?','startled'),
+   command('보고해라.','neutral'),
+   thought('……클로버 토끼 열다섯 마리, 솜털토끼 열다섯 마리를 토벌했습니다.','neutral'),
+   command('마리엔은?','neutral'),
+   thought('……예?','neutral'),
    command('그 사람이 지금 어떤지 묻고 있다!','angry'),
-   thought('의무실로 옮겨졌다고만…… 들었습니다.','guilty'),
+   thought('의무실로 옮겨졌다고만…… 들었습니다.','neutral'),
    command('토끼는 한 마리까지 세고 왔으면서, 네가 지켜야 했던 사람이 살았는지 죽었는지는 모르겠다는 게냐!','angry'),
    command('카일이 비명을 듣고 돌아설 때, 너도 들었느냐?','serious'),
-   thought('……네. 들었습니다.','guilty'),
+   thought('……네. 들었습니다.','neutral'),
    command('그런데 왜 가지 않았지?','serious'),
-   thought('다섯 마리가 남아 있었습니다. 카일 혼자서도 충분할 거라고……','guilty'),
-   command('그럼 그 다섯 마리를 놓치면 무슨 일이 벌어지느냐?','serious'),
-   thought('……다시 잡으면 됩니다.','guilty'),
+   thought('다섯 마리가 남아 있었습니다. 카일 혼자서도 충분할 거라고……','neutral'),
+   command('그럼 그 다섯 마리를 놓치면 무슨 일이 벌어지느냐?','neutral'),
+   thought('……다시 잡으면 됩니다.','neutral'),
    command('그래. 그럼 네가 놓친 사람은 어디 가서 다시 구해 올 테냐!','angry'),
-   thought('……','holding-back-tears'),
-   command('네가 무슨 일을 겪었는지는 안다. 허나 그날 네가 잃은 사람들 핑계로 오늘 들은 비명을 외면하지 마라.','sad'),
-   command('검은 내려놔라. 자, 다시 이 빗자루를 받아라.','disappointed'),
-   command('생활관을 쓸면서 생각해 봐라. 그때 네가 정말로 놓치기 싫었던 게 뭐였는지.','serious'),
-   thought('……네, 단장님.','guilty')
+   thought('……','neutral'),
+   command('네가 무슨 일을 겪었는지는 안다. 허나 그날 네가 잃은 사람들 핑계로 오늘 들은 비명을 외면하지 마라.','serious'),
+   command('검은 내려놔라. 자, 다시 이 빗자루를 받아라.','serious'),
+   command('생활관을 쓸면서 생각해 봐라. 그때 네가 정말로 놓치기 싫었던 게 뭐였는지.','neutral'),
+   thought('……네, 단장님.','neutral')
   )],14);
  }
  function evening(){
@@ -848,21 +848,21 @@ const LeafHarbor=(()=>{
    {type:'face',dir:-1},{type:'focus',x:875,y:482,zoom:1.25,ms:510},
    actor(2650,t=>{pose.x=160+t*644;pose.walking=t<1}),
    exchange(
-    kyle('……또 검 대신 빗자루냐? 그 솜씨면 내일쯤 생활관 바닥에 구멍 나겠는데.','sarcastic'),
-    thought('카일. 팔은 좀 어때?','worried'),
-    kyle('이 정도야 뭐. 마리엔 씨도 방금 눈을 뜨셨어.','relieved'),
-    thought('……다행이다.','relieved'),
-    kyle('넌 저녁도 안 먹었다며. 단장님한테 얼마나 깨졌길래 그래?','worried'),
-    thought('나, 비명을 듣고도 몇 마리 남았는지부터 셌어.','guilty'),
-    thought('다 잡고 돌아가서 네가 놀라는 얼굴을 보고 싶었나 봐.','guilty'),
-    thought('카일한테 맡기면 된다고 생각하니까, 그냥 계속 벨 수 있더라.','guilty'),
-    thought('……오늘 같은 내가 검을 들 자격은 없어.','sad'),
-    kyle('……오늘은 그렇다 치고. 내일도 그럴 셈이야?','serious'),
-    thought('……','serious'),
-    kyle('다음에 내가 먼저 뛰면, 그때는 좀 따라와. 나도 뒤를 맡길 놈 하나쯤은 있어야지.','bashful'),
-    kyle('네 몫은 식당에 남겨 뒀어. 식기 전에 가라.','bashful'),
-    thought('카일. ……고마워.','relieved'),
-    kyle('됐어. 내일 아침에 네가 쓰러지면 네 구역까지 내가 쓸어야 하잖아.','bashful')
+    kyle('……또 검 대신 빗자루냐? 그 솜씨면 내일쯤 생활관 바닥에 구멍 나겠는데.','neutral'),
+    thought('카일. 팔은 좀 어때?','neutral'),
+    kyle('이 정도야 뭐. 마리엔 씨도 방금 눈을 뜨셨어.','neutral'),
+    thought('……다행이다.','neutral'),
+    kyle('넌 저녁도 안 먹었다며. 단장님한테 얼마나 깨졌길래 그래?','neutral'),
+    thought('나, 비명을 듣고도 몇 마리 남았는지부터 셌어.','neutral'),
+    thought('다 잡고 돌아가서 네가 놀라는 얼굴을 보고 싶었나 봐.','neutral'),
+    thought('카일한테 맡기면 된다고 생각하니까, 그냥 계속 벨 수 있더라.','neutral'),
+    thought('……오늘 같은 내가 검을 들 자격은 없어.','serious'),
+    kyle('……오늘은 그렇다 치고. 내일도 그럴 셈이야?','neutral'),
+    thought('……','neutral'),
+    kyle('다음에 내가 먼저 뛰면, 그때는 좀 따라와. 나도 뒤를 맡길 놈 하나쯤은 있어야지.','serious'),
+    kyle('네 몫은 식당에 남겨 뒀어. 식기 전에 가라.','neutral'),
+    thought('카일. ……고마워.','neutral'),
+    kyle('됐어. 내일 아침에 네가 쓰러지면 네 구역까지 내가 쓸어야 하잖아.','neutral')
    ),
    {type:'fade',opacity:1,ms:1050},actor(450,()=>{field.setNight(true);pose.gone=true}),
    {type:'wait',ms:760}
@@ -881,19 +881,19 @@ const LeafHarbor=(()=>{
    }),sweeping:true},
    exchange(
     command('아직 기상 나팔도 안 울렸는데 벌써 마당까지 나왔구나.','neutral'),
-    command('……생각해 봤느냐?','serious'),
-    thought('네. 제가 놓치기 싫었던 건…… 제가 강해졌다는 걸 보여 줄 기회였습니다.','serious'),
-    thought('그날 마을에서 아무것도 못 했던 제가 아니라는 걸, 누군가 알아줬으면 했습니다.','sad'),
-    thought('그런데 어제 마리엔 씨도 제가 오기를 기다리셨을 텐데…… 전 또 그 자리에 없었습니다.','guilty'),
+    command('……생각해 봤느냐?','neutral'),
+    thought('네. 제가 놓치기 싫었던 건…… 제가 강해졌다는 걸 보여 줄 기회였습니다.','neutral'),
+    thought('그날 마을에서 아무것도 못 했던 제가 아니라는 걸, 누군가 알아줬으면 했습니다.','neutral'),
+    thought('그런데 어제 마리엔 씨도 제가 오기를 기다리셨을 텐데…… 전 또 그 자리에 없었습니다.','neutral'),
     command('그럼 오늘, 저 문 너머에서 다시 비명이 들린다면?','serious'),
-    thought('뛰어가겠습니다.','determined'),
-    command('아직 검을 돌려주지 않았는데도?','startled'),
-    thought('네. 다친 분을 업을 수도 있고, 도움을 부를 수도 있습니다.','serious'),
-    thought('……제가 할 수 있는 일이 없다고 지레 정하고 싶지 않습니다.','determined'),
-    command('그래. 그 말을 내가 믿을 수 있게 해 다오.','relieved'),
-    command('그리고 저쪽 계단도 좀 봐라. 밤새 서리가 내려서 첫 순찰조가 미끄러지겠더구나.','worried'),
-    thought('모래는 벌써 뿌려 뒀습니다. 돌아오실 때쯤 한 번 더 살펴보겠습니다.','serious'),
-    command('……그래. 그럼 됐다.','proud')
+    thought('뛰어가겠습니다.','serious'),
+    command('아직 검을 돌려주지 않았는데도?','neutral'),
+    thought('네. 다친 분을 업을 수도 있고, 도움을 부를 수도 있습니다.','neutral'),
+    thought('……제가 할 수 있는 일이 없다고 지레 정하고 싶지 않습니다.','neutral'),
+    command('그래. 그 말을 내가 믿을 수 있게 해 다오.','neutral'),
+    command('그리고 저쪽 계단도 좀 봐라. 밤새 서리가 내려서 첫 순찰조가 미끄러지겠더구나.','neutral'),
+    thought('모래는 벌써 뿌려 뒀습니다. 돌아오실 때쯤 한 번 더 살펴보겠습니다.','neutral'),
+    command('……그래. 그럼 됐다.','neutral')
    ),
    {type:'fade',opacity:1,ms:850},{type:'leaf',x:948,ms:30000,src:file},
    {type:'wait',ms:260}
@@ -912,10 +912,10 @@ const LeafHarbor=(()=>{
     {type:'fade',opacity:0,ms:1050},{type:'wait',ms:720},
     exchange(
      chief('serious','왼쪽 어깨. 조금만 내려 봐라.'),
-     hero('startled','단장님?! 언제부터 거기 계셨어요?'),
-     chief('happy','첫 번째로 휘두를 때부터. 방금 건 제법 날카롭더구나.'),
-     hero('awkward','아…… 마당은 다 쓸었습니다. 정말입니다.'),
-     chief('proud','알고 있다. 일 년을 지켜봤는데, 그걸 모르겠느냐.'),
+     hero('neutral','단장님?! 언제부터 거기 계셨어요?'),
+     chief('neutral','첫 번째로 휘두를 때부터. 방금 건 제법 날카롭더구나.'),
+     hero('neutral','아…… 마당은 다 쓸었습니다. 정말입니다.'),
+     chief('neutral','알고 있다. 일 년을 지켜봤는데, 그걸 모르겠느냐.'),
      chief('serious','이제 그 빗자루는 내려놓고, 이 검을 잡아 보거라.')
     )),
    ...hold('lower',{type:'wait',ms:520}),
@@ -924,14 +924,14 @@ const LeafHarbor=(()=>{
    ...hold('sword',
     {type:'wait',ms:650},
     exchange(
-     hero('serious','……이렇게요?'),
-     chief('proud','그래. 이젠 어깨에 힘이 안 들어가는구나.'),
+     hero('neutral','……이렇게요?'),
+     chief('neutral','그래. 이젠 어깨에 힘이 안 들어가는구나.'),
      chief('serious','하나만 묻자. 저 문 너머에서 비명이 들린다. 카일이 먼저 달려 나가면, 넌 어쩌겠느냐?'),
-     hero('determined','같이 뛰겠습니다.'),
-     hero('relieved','제가 그 녀석 뒤를 맡기로 했거든요.'),
+     hero('serious','같이 뛰겠습니다.'),
+     hero('neutral','제가 그 녀석 뒤를 맡기로 했거든요.'),
      chief('happy','허허. 카일 녀석, 이제야 안심하고 등을 보이겠군.'),
-     chief('proud','그 검은 네 것이다. 오늘부터 너는 칼데온의 전사다.'),
-     hero('determined','네, 단장님!')
+     chief('happy','그 검은 네 것이다. 오늘부터 너는 칼데온의 전사다.'),
+     hero('happy','네, 단장님!')
     ),{type:'wait',ms:380})
   ],17,{morning:true,chiefX:788,face:1,stride:0});
  }
@@ -1308,7 +1308,7 @@ const LeafHarbor=(()=>{
    person===knight&&palaceStep()===7?'생활관부터 쓸고 오너라. 흙이 마르기 전에.':
    person===knight&&palaceStep()===5?'가서 푹 쉬어라. 생활관 문에서 가장 가까운 침대다.':
    person===knight&&palaceStep()===4?'생활관은 오른쪽이다. 맨발로 걸어도 좋을 만큼 깨끗이 쓸어 오너라.':person.line;
-  const expression=npcId==='knightCommander'?({4:'serious',5:'neutral',7:'serious',9:'serious',14:'disappointed',16:'proud'})[palaceStep()]
+  const expression=npcId==='knightCommander'?({4:'serious',5:'neutral',7:'serious',9:'serious',14:'neutral',16:'neutral'})[palaceStep()]
    :npcId==='royalCommander'?'neutral':npcId==='kyle'?'serious':undefined;
   StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[{line,expression}],alwaysShow:true},'field',()=>{});
   return true;

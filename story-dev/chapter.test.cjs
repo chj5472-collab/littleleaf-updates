@@ -2076,7 +2076,7 @@ test('Caldeon spring through warrior promotion, including a fresh character with
    assert.equal(mix.music.gain.value,1);assert.equal(mix.fx.gain.value,.8);
    assert.deepEqual(played,[expected]);assert(video.hidden);assert(!video.src);
    assert(video.currentTime>=(skip?2:9));assert.equal(p.map,s.ids.caldeonCity);
-   L.tick();await playThrough(skip,()=>read('adventurers-apologetic'));assert.equal(L.capitalTask().id,"caldeon:returnAcademy");
+   L.tick();await playThrough(skip,()=>read());assert.equal(L.capitalTask().id,"caldeon:returnAcademy");
    assert.equal(L.focus()[0],3640);crossTo('caldeonAcademy');
    assert.equal(L.capitalTask().id,'caldeon:reckoning');
    c.fetch=async()=>({arrayBuffer:async()=>new ArrayBuffer(0)});
@@ -2084,7 +2084,10 @@ test('Caldeon spring through warrior promotion, including a fresh character with
    const knife=ledger.session(p,0).model.receive('steel_hunting_knife');
    assert(ledger.session(p,0).model.equip(knife.uid));
    assert(!L.broomWorn());
-   const readReturn=()=>read(portraits.node('.ld-portrait').dataset.face?.includes('apologetic')?'adventurers-apologetic':'adventurers');
+   const readReturn=()=>{
+    if(portraits.box.active())assert(['neutral','serious','happy','angry'].includes(portraits.node('.ld-portrait').dataset.expression));
+    read();
+   };
    const before=transcript.length;
    p.x=L.focus()[0];assert(s.talk());await playThrough(false,readReturn);
    assert(L.broomWorn());assert(p.gear.inventory.includes(knife));assert.equal(L.capitalTask().id,'caldeon:atonement');
@@ -2130,7 +2133,7 @@ test('Caldeon spring through warrior promotion, including a fresh character with
    });
    if(!skip){
     assert.deepEqual([...stages],['broom','lower','empty','raise','sword']);
-    assert(faces.has('proud')&&faces.has('determined'));
+    assert.deepEqual([...faces].sort(),['happy','neutral','serious']);
    }
    assert.equal(p.job,'warrior');assert.equal(p.equipment.weapon,'greatsword');
    assert.equal(p.jobSkills[JOBS.warrior.skills[0]],0);assert(!L.hasBroom());assert(!L.capitalTask());
@@ -2379,6 +2382,25 @@ test('rabbit scenes suppress frozen hit alpha and both drop layers only while pl
  assert.deepEqual([...draw(false)],[.48,2]);
  assert.deepEqual([...draw(true)],[1,0]);
  assert.deepEqual([...draw(false)],[.48,2]);
+});
+test('눈물 영상 직후부터 기본 표정과 명시한 기쁨·화남·진지만 사용한다',()=>{
+ const {c}=world(),{box,node}=dialogue(c),face=node('.ld-portrait');
+ const j={palaceStep:11,rabbitScene:'camp'};
+ c.p.story.journal={windhaven:j};
+ const show=(who,emotion,want)=>{
+  assert(box.paintSpeaker(face,who,'착각하지 마.',emotion));
+  assert.equal(face.dataset.expression,want);
+ };
+ show('카일','camp-serious','camp-serious');show('모험가','apologetic','apologetic');
+ j.rabbitScene='city';
+ show('모험가','apologetic','neutral');show('카일','camp-serious','neutral');
+ delete j.rabbitScene;
+ for(const step of [12,14,17]){
+  j.palaceStep=step;
+  show('카일','bashful','neutral');show('카일',undefined,'neutral');
+  show('기사단장','proud','neutral');show('수호단장','cold-smile','neutral');
+  for(const mood of ['neutral','happy','angry','serious'])show('모험가',mood,mood);
+ }
 });
 test('대화창 표정 60칸을 각 인물의 시트에서 읽고 다른 인물의 고유 표정은 무시한다',()=>{
  const {c}=world(),{box,node}=dialogue(c),face=node('.ld-portrait');

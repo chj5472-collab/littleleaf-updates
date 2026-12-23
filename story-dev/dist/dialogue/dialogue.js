@@ -314,20 +314,27 @@ const StoryDialogue=(()=>{
   if(/임무|명령|보고해|낯선|전투|경계|전하|진지|잊지 마|^…+$/.test(s))return 'serious';
   return 'neutral';
  }
+ // The city scene starts immediately after the Tears film, before step 12 is saved.
+ function afterTears(){
+  const j=typeof p!=='undefined'&&p?.story?.journal?.windhaven;
+  return j?.rabbitScene==='city'||j?.palaceStep>=12;
+ }
  function paintExpression(target,actor,line,requested){
   if(!Object.hasOwn(expressions,actor))return false;
   const player=actor==='player',female=player&&custom.gender==='female';
   const sheet=player?(female?'hero-female':'hero-male'):actor==='kyle'?'kyle':
    actor==='knightCommander'?'knight-commander':'royal-commander';
   const cells=expressions[actor];
-  const mood=cells.includes(requested)?requested:infer(actor,line);
+  const limited=afterTears();
+  const mood=limited?(['happy','angry','serious'].includes(requested)?requested:'neutral'):
+   cells.includes(requested)?requested:infer(actor,line);
   const tag=player?'adventurers'+Number(female):actor==='kyle'?'kyle':actor==='knightCommander'?'caldeon-3':'caldeon-14';
   // The return to the caravan has two dedicated close-ups.
-  if(player&&requested==='apologetic'){
+  if(!limited&&player&&requested==='apologetic'){
    setPortrait('dialogue/adventurers-apologetic.webp',2,1,Number(female),target);
    target.dataset.face='adventurers-apologetic'+Number(female);
    target.dataset.expression=requested;
-  }else if(actor==='kyle'&&requested==='camp-serious'){
+  }else if(!limited&&actor==='kyle'&&requested==='camp-serious'){
    setPortrait('assets/story/caldeon/kyle-serious-face.webp',1,1,0,target);
    target.dataset.face='kyle-serious';
    target.dataset.expression=requested;
