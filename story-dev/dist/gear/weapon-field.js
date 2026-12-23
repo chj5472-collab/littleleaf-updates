@@ -10,6 +10,7 @@
  function current(){
   const trial=state.current();if(trial)return trial;
   const look=window.LeafFirstJob?.load(p);
+  if(look?.visible?.weapon?.warriorBasic)return null;
   return art.enhanced(look?.visible?.weapon??null,look?.weaponLevel);
  }
  let cached=null,revision=0;

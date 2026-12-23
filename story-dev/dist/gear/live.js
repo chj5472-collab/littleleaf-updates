@@ -93,6 +93,31 @@ window.LeafGearUI=(()=>{
  function portrait(actual=false){
   const cv=el('canvas',actual?'ll-hero':'ll-hero ll-fitting');cv.width=260;cv.height=240;
   cv.setAttribute('aria-label',custom.name+' 착용 모습');
+  if(actual){
+   const actor=p,slot=activeCharacterSlot,gender=custom.gender,control=new AbortController();
+   const current=()=>cv.isConnected&&p===actor&&slot===activeCharacterSlot&&custom.gender===gender;
+   const g=cv.getContext('2d');
+   cv.dataset.front='true';
+   const native=()=>{
+    if(!current())return;
+    g.clearRect(0,0,260,240);
+    drawCharacterFront(g,130,224,1.23);
+   };
+   field.slotPortrait({p:actor,custom:{gender}},control.signal).catch(error=>{
+    console.warn('정면 장비 그림을 불러오지 못했어요.',error);
+   }).then(frame=>{
+    if(!current())return;
+    if(!frame){
+     native();
+     Promise.allSettled(characterFrontImages().map(im=>im.decode())).then(native);
+     return;
+    }
+    const {surface,x,y,height}=frame,scale=Math.min(183/height,221/y,258/surface.width);
+    g.imageSmoothingQuality='high';
+    g.drawImage(surface,130-x*scale,224-y*scale,surface.width*scale,surface.height*scale);
+   });
+   return cv;
+  }
   const look=field.sync(actual);
   const draw=()=>{
    const image=(!actual&&fitting?.first)||look?.clips.idle?.[0]||look?.portrait;
@@ -348,7 +373,7 @@ window.LeafGearUI=(()=>{
    const item=design(i),plan=first.plan(item),offer=first.offer(item.id);
    return {title:item.name,tag:'일반 · Lv.'+plan.level,icon:()=>icon(i),
     detail:plan.statText,meta:'판매가 '+offer.sell+' 코인',
-    facts:[['착용 조건','현재 착용 불가'],['획득처',offer.shop?plan.acquisition:'기존 보유 장비 · 판매 종료']]};
+    facts:[['착용 조건',first.wearable(item)?'전사 · Lv. '+plan.level+' 이상':'현재 착용 불가'],['획득처',offer.shop?plan.acquisition:'기존 보유 장비 · 판매 종료']]};
   }
   function inventory(player){
    const result=read(player);
@@ -358,7 +383,7 @@ window.LeafGearUI=(()=>{
     const item=offer.item,plan=first.plan(item);
     result.bag.push({i:list.indexOf(item.id),itemId:item.id,part:window.LeafEquipment.slots.indexOf(item.kit?'blade':item.slot),
      uid:row.uid,grade:1,base:{text:plan.statText},option:window.LeafOptions.describe(row.options),
-     level:row.enhance||0,worn:false,required:plan.level});
+     level:row.enhance||0,worn:first.equipped(player,row),required:plan.level});
    }
    return result;
   }

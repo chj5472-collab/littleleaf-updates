@@ -248,7 +248,7 @@
       if(Array.isArray(p.buyback))for(const sale of p.buyback)
         if(sale?.row?.uid)allocated.add(sale.row.uid);
       let serial = 0, lessonUid = null;
-      const archived = id => first(id) && !offer(id) && !window.LeafFirstJob.enabled;
+      const archived = id => first(id) && !offer(id) && !window.LeafFirstJob.wearable?.(first(id)) && !window.LeafFirstJob.enabled;
       const owns = uid => inventory.find(i=>i.uid===uid && !i.pending && !archived(i.itemId));
       const bag = () => inventory.filter(i=>!i.pending&&!archived(i.itemId));
       const pending = () => pinned ? gear.pendingDrops.slice() : inventory.filter(i=>i.pending&&!archived(i.itemId));

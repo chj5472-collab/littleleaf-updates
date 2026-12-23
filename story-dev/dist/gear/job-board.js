@@ -159,9 +159,9 @@
    });
    if(sets.length)foot.append(...sets);
    else foot.append(el('span','','장비 칸을 눌러 보유 장비를 선택하세요.'));
-   status.textContent=(root.LeafSharedWear?.preview?.()||root.LeafWeaponWear?.preview?.())?'F8 외형 시험 중 · 슬롯은 실제 착용 장비를 표시해요.':live?'강화와 옵션 재설정은 직업 마을 대장장이에게 맡기세요.':'무기와 방어구를 선택할 수 있어요.';
+   status.textContent=(root.LeafSharedWear?.preview?.()||root.LeafWeaponWear?.preview?.())?'F8 외형 시험 중 · 슬롯은 실제 착용 장비를 표시해요.':live?'장비 칸을 눌러 착용하거나 해제하세요.':'무기와 방어구를 선택할 수 있어요.';
   }
-  if(mode==='actual'&&live?.preset){
+  if(mode==='actual'&&live?.enabled&&live.preset){
    const trigger=btn('장비 프리셋',()=>{if(alive())openPresets(trigger)},'ljb-reset');
    const hint=status.textContent;
    status.textContent='';status.append(trigger,el('span','',hint));
@@ -259,7 +259,7 @@
    }catch(e){if(!signal.aborted&&request===ticket&&alive()){status.textContent='외형 미리보기를 불러오지 못했어요. 실제 장비는 유지됩니다.';if(candidate)target.textContent='미리보기 불가'}}
   }
   if(fitting||styling)drawFit();
-  else{
+  else if(!initial.dataset?.front){
    // Native front images can finish decoding just after opening the character window.
    for(const delay of [250,800,1600])setTimeout(()=>{if(alive()&&state.mode()==='actual')center.replaceChildren(portrait())},delay);
   }

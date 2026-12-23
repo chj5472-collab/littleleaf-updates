@@ -69,7 +69,7 @@ window.LeafSlotPreview=(()=>{
   const current=()=>!signal.aborted&&visible();
   const g=canvas.getContext('2d');
   g.clearRect(0,0,canvas.width,canvas.height);
-  if(!save.p.job&&(save.p.gear||save.p.story?.id)&&window.LeafFieldPreview?.slotPortrait){
+  if((!save.p.job&&(save.p.gear||save.p.story?.id)||save.p.job&&!save.p.secondJob&&save.p.gear?.firstEquipped)&&window.LeafFieldPreview?.slotPortrait){
    try{
     const frame=await window.LeafFieldPreview.slotPortrait(save,signal);
     if(!current())return;
@@ -223,4 +223,186 @@ window.LeafSlotFront=async function(sex,mask,signal,tool){
  }
  if(tool||blade)g.restore();
  return {surface,x:400,y:948,height:800};
+};
+
+// Actual first-job gear only. A fitting, a retired ID or another slot's
+// active actor must never supply a layer to either portrait.
+window.LeafJobFront=async function(actor,sex,signal){
+ const api=window.LeafFirstJob;
+ if(!api?.eligible(actor)||actor.gear?.version!==1)return;
+ const gear=api.load(actor,true).items;
+ if(!Object.keys(gear).length)return;
+ const shared=window.LeafSharedArmor;
+ if(actor.job!=='warrior'){
+  const profile={fighter:window.LeafFighterParts,mage:window.LeafMageParts,archer:window.LeafArcherParts}[actor.job];
+  // The unarmed archer pack contains movement only. Strip bow pixels
+  // from its matching front view using the existing part mask.
+  const bareArcher=actor.job==='archer'&&!actor.equipment?.weapon;
+  const kit=bareArcher?'shortbow':actor.equipment?.weapon??'unarmed';
+  const pack=await (profile.loadPack??profile.load)(sex,kit,signal);
+  const sheet=[...pack.values()].find(s=>s.move==='front'&&s.kit===kit);
+  if(!sheet||signal.aborted)return;
+  const image=new Image();image.src=sheet.path;
+  await Promise.all([image.decode(),shared.ready]);
+  if(signal.aborted)return;
+  const look=shared.outfit(Object.values(gear).map(it=>it.id),actor.job);
+  const layer=shared.render(image,sheet,0,look),f=window.LeafJobLayers.frame(sheet,0);
+  if(bareArcher){
+   const {l,t,W,H,mask}=sheet.frames[0],ctx=layer.image.getContext('2d');
+   const pixels=ctx.getImageData(l,t,W,H);
+   for(let i=0;i<mask.length;i++)if([6,11,12,13].includes(mask[i]))pixels.data[4*i+3]=0;
+   ctx.putImageData(pixels,l,t);
+  }
+  return {surface:layer.image,x:f.root[0],y:f.root[1],height:Math.max(f.ref,f.h*.86,f.w*.75)};
+ }
+ const body=portraitLayer(sex+'-unarmed','warrior');
+ const [atlas]=await Promise.all([api.basicIcons(),body.decode(),shared.ready]);
+ if(signal.aborted)return;
+ const {hat,shirt,pants,boots,gloves,cape,weapon}=gear;
+ const surface=document.createElement('canvas');surface.width=960;surface.height=900;
+ const g=surface.getContext('2d'),female=sex==='female';
+ g.scale(2,2);g.translate(240,82);
+ const ink='#311e21',gold='#dda85d',steel='#c3c4ce';
+ function paint(d,color,edge=ink,w=1.6){
+  const path=new Path2D(d);
+  if(color){g.fillStyle=color;g.fill(path)}
+  if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke(path)}
+ }
+ function mirror(fn){g.save();fn();g.scale(-1,1);fn();g.restore()}
+ function stamp(it,x,y,w,h,clip){
+  g.save();if(clip)g.clip(new Path2D(clip));
+  if(it.warriorBasic)g.drawImage(atlas,...it.rect,x,y,w,h);
+  else shared.stamp(g,it,x,y,w,h);
+  g.restore();
+ }
+ // Work in the 360-high unarmed frame. Keep its face, fingers, sleeves,
+ // belt, folds and seams, then add fitted pieces at the joint anchors.
+ const width=360*body.naturalWidth/body.naturalHeight;
+ g.drawImage(body,-width/2,0,width,360);
+ const pixels=g.getImageData(240,82,480,720),data=pixels.data;
+ const metal=[156,158,173],hide=[136,80,46],fur=[185,166,156];
+ const tone=(it,palette)=>it?.rgb??palette[it?.tier];
+ const colors=[
+  tone(shirt,[hide,[195,126,56],[105,119,152],[61,87,65],metal])||(!actor.equipment?.armor?[104,98,52]:null),
+  tone(pants,[[207,174,129],[88,60,90],[84,76,86],[65,57,55],metal]),
+  tone(gloves,[hide,fur,[94,67,56],[119,92,79],metal]),
+  tone(boots,[hide,[87,60,44],fur,[96,71,60],metal])
+ ];
+ for(let i=0;i<data.length;i+=4){
+  if(!data[i+3])continue;
+  const x=Math.abs((i/4%480)/2-120),y=Math.floor(i/1920)/2-41;
+  let part=-1;
+  if(x<53&&y>=286)part=3;
+  else if(y>=218&&x<48&&y>=231-x*.28)part=1;
+  else if(x>42&&x<72&&y>=185&&y<246)part=2;
+  else if(y>=(female?106:120)&&y<=(female?220:233)&&
+    (x<28&&y<176||x<39&&y>195||x>=27&&x<55&&y>=(female?109:122)&&y<=(female?132:153)))part=0;
+  const rgb=colors[part];if(!rgb)continue;
+  const v=(data[i]*3+data[i+1]*6+data[i+2])/10;
+  if(v<27)continue;
+  const t=Math.min(1,v/(part===0?161:113)),light=Math.max(0,(v-164)/104);
+  for(let j=0;j<3;j++)data[i+j]=rgb[j]*t+(255-rgb[j])*light;
+ }
+ g.save();g.resetTransform();g.putImageData(pixels,240,82);g.restore();
+ if(cape){
+  g.save();g.globalCompositeOperation='destination-over';
+  stamp(cape,-112,105,224,208);g.restore();
+ }
+ if(shirt){
+  const y=female?104:118;
+  g.save();g.translate(0,y);
+  // Fit the breast panel between the arms, leaving the waist unobstructed.
+  stamp(shirt,-42,-2,84,82,'M-27 1L0 10L27 1L23 34L27 54L0 60L-27 54L-23 34Z');
+  if(shirt.tier===2||shirt.tier===4||shirt.set){
+   mirror(()=>stamp(shirt,-57,-3,99,90,'M-56 26Q-47 -2 -28 1L-20 17L-36 33Z'));
+  }
+  g.restore();
+ }
+ if(pants?.tier===4||pants?.tier===2||pants?.set==='moon'){
+  const accent=pants.tier===4?steel:pants.tier===2?'#63535b':'#8f54ba';
+  mirror(()=>{
+   paint('M16 264L31 256L45 265L41 280L25 285L17 277Z',accent);
+   paint('M19 265L31 260L41 266L30 267L25 281Z','#fff7',null);
+  });
+ }
+ if(boots){
+  mirror(()=>{
+   if(boots.warriorBasic){
+    const trim=[hide,gold,'#f0e4dc',steel,steel][boots.tier];
+    paint('M-52 289L-19 288L-19 299L-50 301Z',trim);
+    if(boots.tier>=3){
+     paint('M-49 301L-21 300L-23 328L-34 335L-47 328Z','#81787b');
+     paint('M-46 304L-32 303L-36 330Z',steel,null);
+    }else paint('M-45 308L-23 319M-23 308L-46 321',null,trim,2);
+   }else stamp(boots,-64,280,99,83,'M-70 278H-14V360H-70Z');
+  });
+ }
+ if(gloves){
+  mirror(()=>{
+   g.save();g.translate(-57,female?196:205);g.rotate(.21);
+   stamp(gloves,-18,-21,69,55,'M-22 -24H15V32H-22Z');g.restore();
+  });
+ }
+ if(hat){
+  if(!hat.warriorBasic){
+   const high=hat.set==='rabbit'||hat.set==='fairy';
+   stamp(hat,-68,high?-76:-41,136,hat.set==='rabbit'?133:high?147:116);
+  }else{
+   switch(hat.tier){
+    case 0:stamp(hat,-73,-19,146,126,'M-72 -25H72V92H49L40 47Q0 28 -40 47L-49 92H-72Z');break;
+    case 1:stamp(hat,-76,-25,152,142,'M-80 -30H80V57L33 47L-26 47L-43 117H-80Z');break;
+    case 2:stamp(hat,-83,-44,166,141,'M-90 -49H90V100H39L32 52L8 49L0 70L-8 49L-32 52L-39 100H-90Z');break;
+    case 3:stamp(hat,-78,-24,156,148,'M-80 -30H80V64L41 47H-41L-80 64Z');break;
+    case 4:
+     stamp(hat,-65,-70,132,165,'M-5 -73H72V-4L48 13L-10 4Z');
+     const chrome=g.createLinearGradient(-56,0,56,0);
+     ['#494350','#c3b9ae','#fff5e9','#a098a2','#4e4555'].forEach((v,i)=>chrome.addColorStop(i/4,v));
+     paint('M-55 46Q-52 -10 0 -10Q52 -10 55 46L0 35Z',chrome);
+     paint('M-5 -9L5 -9L7 35L0 58L-7 35Z',steel);
+     paint('M-54 39L0 29L54 39L53 51L0 40L-53 51Z',chrome);
+     paint('M0 25L8 35L0 46L-8 35Z','#aa2c3b',gold,2);
+     mirror(()=>paint('M-53 47L-41 46L-34 77L-45 89L-52 74Z',steel));
+   }
+  }
+ }
+ const kit=weapon?.kit??actor.equipment?.weapon;
+ const tier=weapon?.tier??-1;
+ const inlay=[steel, gold,'#91d7ff','#b1c29f','#ffc07a'][tier]??gold;
+ function sword(left){
+  g.save();if(!left)g.scale(-1,1);
+  g.translate(-57,female?219:229);g.rotate(.55);
+  if(kit==='greatsword'&&weapon){
+   g.rotate(-Math.PI/4);g.scale(1.43,1.43);
+   stamp(weapon,-76,-18,96,96);
+  }else{
+   const big=kit==='greatsword',curve=tier===1||tier===3&&kit==='dualBlades';
+   if(big)g.scale(1.55,1.22);
+   const grad=g.createLinearGradient(-11,0,11,0);
+   [steel,'#fffef3','#a09ca5','#544f66'].forEach((c,i)=>grad.addColorStop([0,.47,.5,1][i],c));
+   paint(curve?'M-9 12Q-5 83 -36 110Q5 98 10 12Z':tier===2?'M-11 13L-7 30L-13 40L-6 94L0 111L6 94L13 40L7 30L11 13Z':'M-9 12L-6 91L0 111L6 91L9 12Z',grad);
+   paint('M-4 -22H4V14H-4Z',['#74452b','#9e542a','#374570','#394529','#8e2630'][tier]||hide);
+   paint('M-21 18L-17 9L0 6L17 9L21 18L0 14Z',inlay);
+   if(tier===2||tier===4)paint('M-4 12L0 6L4 12L0 20Z',tier===2?'#3981af':'#a32728');
+  }
+  // The grip passes under the original clenched fingers.
+  g.restore();
+ }
+ if(['greatsword','dualBlades','swordShield'].includes(kit)){
+  g.save();g.beginPath();g.rect(-240,-82,480,450);
+  for(const x of [-57,57]){g.moveTo(x+9,female?219:229);g.ellipse(x,female?219:229,9,8,0,0,Math.PI*2)}
+  g.clip('evenodd');sword(true);if(kit==='dualBlades')sword(false);g.restore();
+  if(kit==='swordShield'){
+   g.save();g.translate(62,female?223:231);
+   if(weapon){
+    const masks=['M29 59A32 34 0 1 0 93 59A32 34 0 1 0 29 59','M61 13L94 48L67 91L33 54Z','M34 16Q60 5 88 16V92H34Z','M15 27L42 20L74 28Q74 67 43 94Q13 76 15 27Z','M17 27L47 18L75 27Q75 69 47 94Q18 71 17 27Z'];
+    g.scale(1.54,1.54);g.translate(tier<3?-61:-46,-54);
+    stamp(weapon,0,0,96,96,masks[tier]);
+   }else{
+    paint('M-41 -37L0 -48L41 -37Q42 19 0 55Q-42 19 -41 -37Z','#6a3828',gold,5);
+    paint('M-5 -32H5V-13H23V-4H5V27H-5V-4H-23V-13H-5Z',gold);
+   }
+   g.restore();
+  }
+ }
+ return {surface,x:480,y:884,height:720};
 };

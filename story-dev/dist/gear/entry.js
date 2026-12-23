@@ -53,6 +53,7 @@ window.LeafFieldPreview=(()=>{
   // Compose the original front portrait without borrowing the live actor or a fitting.
   async function slotPortrait(save,signal){
     const actor=save.p,story=actor.story,book=story?.journal?.windhaven;
+    if(actor.job)return window.LeafJobFront?.(actor,save.custom?.gender==='female'?'female':'male',signal);
     const hasHoe=story?.id==='farm'&&story.status==='active'&&!!story.hoe;
     const hasBroom=book?.palaceStep>=4&&book.broomEquipped===true&&!actor.gear?.equipped?.blade;
     const mask=window.LeafStoryOutfit.maskOf(actor)&(hasHoe||hasBroom?~16513:-1);

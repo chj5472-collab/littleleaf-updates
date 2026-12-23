@@ -69,17 +69,19 @@ window.LeafFirstJob=(()=>{
  const definitions=new Map([...items,...basics,...stock,...trophies].map(item=>[item.id,item]));
  const get=id=>definitions.get(id),plan=item=>plans.get(item);
  const jobs=window.LeafFirstJobDrops.jobs;
- // Ordinary gear can be collected and sold. Combat and legacy sets stay disabled.
+ // Keep the archived catalog, old drops, rewards and fitting room disabled.
  const enabled=false;
- const eligible=a=>enabled&&!!a&&!a.secondJob&&jobs.includes(a.job);
+ const supported=new Set([...stock,...armor.items.filter(it=>['rabbit','fairy','vampire','storm','rage','moon'].includes(it.set))]);
+ const wearable=item=>supported.has(item);
+ const eligible=a=>!!a&&!a.secondJob&&jobs.includes(a.job);
  const parts=Object.keys(plans.slots);
  const price=item=>[0,4,6,9,12][plan(item).rank];
  const rows=(a,part)=>eligible(a)&&Array.isArray(a.gear?.inventory)?a.gear.inventory.filter(r=>{
   const item=get(r?.itemId);
-  return item&&typeof r.uid==="string"&&r.uid.trim()&&!r.pending&&(!item.job||item.job===a.job)&&(!part||item.slot===part);
+  return wearable(item)&&typeof r.uid==="string"&&r.uid.trim()&&!r.pending&&(!item.job||item.job===a.job)&&(!part||item.slot===part);
  }):[];
  const equipped=(a,row)=>eligible(a)&&!!row&&a.gear?.firstEquipped?.[get(row.itemId)?.slot]===row.uid;
- const usable=(a,item)=>eligible(a)&&item&&(!item.job||item.job===a.job)&&a.level>=plan(item).level;
+ const usable=(a,item)=>eligible(a)&&wearable(item)&&(!item.job||item.job===a.job)&&a.level>=plan(item).level;
  function restore(g){
   const result={};
   for(const part of parts){
@@ -111,7 +113,7 @@ window.LeafFirstJob=(()=>{
   Promise.all([armor.ready,armor.prepare(job)]).then(()=>{if(typeof p!=='undefined'&&p?.job===job)cache.delete(p)},()=>prepared.delete(job));
  }
  function compatible(a,part,item,worn){
-  if(!eligible(a)||!item||item.slot!==part||item.job&&item.job!==a.job||
+  if(!enabled||!eligible(a)||!item||item.slot!==part||item.job&&item.job!==a.job||
      !a.gear?.collection?.includes(item.id))return false;
   if(part==='weapon')return !!item.kit&&item.kit===a.equipment?.weapon;
   return !!worn[part]||part==='shirt'&&!!a.equipment?.armor;
@@ -183,7 +185,7 @@ window.LeafFirstJob=(()=>{
    const skin=get(a.gear.firstStyle?.[part]);
    if(compatible(a,part,skin,selected))visible[part]=skin;
   }
-  const ids=Object.values(visible).filter(r=>!r.kit).map(r=>r.id);
+  const ids=Object.values(visible).filter(r=>!r.kit&&!r.warriorBasic).map(r=>r.id);
   if(ids.length)prepare(a.job);
   l={visible,weaponLevel,style:a.gear.firstStyle,policy:window.LeafOptions,gear:a.gear,job:a.job,level:a.level,kit:a.equipment?.weapon,uniform:a.equipment?.armor,items:selected,stats,counts,buffs,
    look:ids.length?armor.outfit(ids,a.job):null};
@@ -198,7 +200,7 @@ window.LeafFirstJob=(()=>{
    walkPct:base.walkPct+(s.walkPct||0)+(b.haste>0&&s.haste||0)};
  }
  function clear(a,part){
-  if(!enabled)return;
+  if(!eligible(a))return;
   if(a.gear?.firstEquipped)delete a.gear.firstEquipped[part];
   cache.delete(a);
  }
@@ -226,7 +228,7 @@ window.LeafFirstJob=(()=>{
  }
  function inspectPreset(a,entry){
   if(!entry)return {error:'저장된 조합이 없어요.'};
-  if(!eligible(a)||entry.job!==a.job||!Array.isArray(entry.pieces)||entry.pieces.length!==7||
+  if(!enabled||!eligible(a)||entry.job!==a.job||!Array.isArray(entry.pieces)||entry.pieces.length!==7||
      typeof entry.armor!=='boolean'||entry.weapon!==null&&typeof entry.weapon!=='string')
    return {error:'현재 직업에 맞지 않는 조합이에요.'};
   const worn={},labels=[];
@@ -278,7 +280,7 @@ window.LeafFirstJob=(()=>{
  }
  const table=new Map(),seen=new WeakSet();
  function roll(a,slot,map,m,random=Math.random){
-  if(!eligible(a)||a!==p||slot!==activeCharacterSlot||map!==MAPS[a.map]||map.journey?.job!==a.job||
+  if(!enabled||!eligible(a)||a!==p||slot!==activeCharacterSlot||map!==MAPS[a.map]||map.journey?.job!==a.job||
      !m.road||!m.paid||m.alive!==false||m.source!==map.journey.key||seen.has(m))return [];
   seen.add(m);
   if(!table.size){
@@ -390,7 +392,7 @@ window.LeafFirstJob=(()=>{
    warriorSheet=new Image();warriorSheet.src='gear/warrior-basics.webp';
    warriorReady=warriorSheet.decode().catch(e=>{warriorReady=null;throw e});
   }
-  return warriorReady;
+  return warriorReady.then(()=>warriorSheet);
  }
  function weaponIcons(){
   if(!weaponReady){
@@ -422,7 +424,7 @@ window.LeafFirstJob=(()=>{
  }
  // Rewards use permanent registrations, never the number of copies in the bag.
  function rewards(a){
-  if(!eligible(a))return [];
+  if(!enabled||!eligible(a))return [];
   const pool=items.filter(it=>!it.job||it.job===a.job);
   const known=new Set(a.gear?.collection||[]),has=it=>known.has(it.id);
   const count=pool.filter(has).length,result=[];
@@ -465,6 +467,7 @@ window.LeafFirstJob=(()=>{
   save();hud();return reward.amount;
  }
  function source(a,item,codex=false){
+  if(item.warriorBasic)return plan(item).acquisition;
   const drop=window.LeafFirstJobDrops.get(item);
   if(!drop)return '';
   const local=drop.sources.filter(r=>r.job===a?.job);
@@ -513,5 +516,5 @@ window.LeafFirstJob=(()=>{
    facts:[...(item.chapter?[[item.skill,item.description,'active']]:[]),...(!usable(a,item)?[['착용 조건','Lv. '+d.level+' 필요 · 현재 Lv. '+a.level,'loss']]:[]),['강화','+'+row.enhance+' / 3'],['추가 옵션',option.text+(option.critical?' · 옵션 확률 합계 최대 40%p, 추가 피해는 최고값만 적용':'')],...comparison(a,row,remove)],
    source:source(a,item),meta:remove?'해제 예상 · 1차 장비 보너스 기준':!usable(a,item)?'Lv. '+d.level+'부터 착용 가능':equipped(a,row)?'착용 중':'보유 중 · 1차 장비 보너스 비교 (무기 계열 고유 수치 제외)'};
  }
- return Object.freeze({stock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({wearable,basicIcons,stock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

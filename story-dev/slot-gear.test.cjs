@@ -63,3 +63,48 @@ test('uses the original front for both genders with or without equipment',async(
   assert.equal(frame.height,800);
  }
 });
+
+function profession(){
+ class Image{async decode(){}}
+ const noop=()=>{};
+ const c=vm.createContext({Image,console,activeCharacterSlot:0,menuOpen:'character',started:true,
+  StoryLedger:{session:()=>true},currentWeapons:()=>({greatsword:{},dualBlades:{},swordShield:{}}),
+  save:noop,hud:noop,refreshMenus:noop,maxHP:()=>100,maxMP:()=>100});
+ c.window=c;
+ for(const file of ['model','weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','options'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/'+file+'.js','utf8'),c,{filename:file});
+ const api=c.LeafFirstJob,shared=c.LeafSharedArmor.items.filter(it=>it.set),all=[...shared,...api.stock];
+ c.p={level:30,job:'warrior',hp:10,mp:20,equipment:{},gear:{version:1,collection:[],inventory:[]}};
+ return {api,c,all,shared};
+}
+test('63 current first-job pieces equip, restore and unequip by UID',()=>{
+ const {api,c,all,shared}=profession();
+ assert.equal(shared.length,18);assert.equal(api.stock.length,45);
+ for(const item of all){
+  const uid='own-'+item.id;
+  const a=c.p;
+  a.gear.inventory=[{uid,itemId:item.id,options:[],enhance:0}];
+  a.level=api.plan(item).level-1;
+  assert.equal(api.equip(a,0,item.slot,uid),false);
+  a.level++;
+  assert.equal(api.equip(a,0,item.slot,uid),true);
+  assert.equal(api.load(a).items[item.slot],item);
+  assert.ok(api.detail(a,a.gear.inventory[0]).title);
+  const gear=c.LeafEquipment.restoreGear(JSON.parse(JSON.stringify(a.gear)),c.LeafEquipment.allIds,a.level);
+  assert.equal(api.load({...a,gear},true).items[item.slot],item);
+  assert.equal(api.equip(a,0,item.slot,null),true);
+  assert.deepEqual(Object.keys(api.load(a).items),[]);
+ }
+});
+test('shared sets work across jobs, legacy, pending and mismatched gear cannot be worn',()=>{
+ const {api,c,shared}=profession();
+ for(const job of c.LeafFirstJobDrops.jobs){
+  c.p.job=job;
+  for(const item of shared)assert.ok(api.usable(c.p,item));
+  for(const item of api.stock)assert.equal(api.usable(c.p,item),job==='warrior');
+  for(const item of [...api.legacy,...api.trophies,...c.LeafSharedArmor.exclusive,...c.LeafFirstWeapons.list()])assert.ok(!api.usable(c.p,item));
+ }
+ c.p.gear.inventory=[{uid:'pending',itemId:shared[0].id,pending:true}];
+ assert.equal(api.equip(c.p,0,shared[0].slot,'pending'),false);
+ assert.equal(api.rows(c.p).length,0);
+});
