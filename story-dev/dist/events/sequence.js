@@ -4,7 +4,7 @@ const StoryEvents=(()=>{
  const screen=document.createElement('dialog');
  screen.id='leaf-scene';
  screen.setAttribute('aria-label','이야기 연출');
- screen.innerHTML=`<div class="ls-shade"></div><div class="ls-black"></div>
+ screen.innerHTML=`<div class="ls-shade"></div><div class="ls-black"><div class="ls-still" aria-hidden="true" style="position:absolute;inset:0;background:center/contain no-repeat;opacity:0"></div></div>
  <video class="ls-leaf" hidden playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
  <button class="ls-skip">건너뛰기　Esc</button>
  <button class="ls-caption" hidden><b></b><span></span><small>다음　Space ▾</small></button>`;
@@ -84,6 +84,10 @@ const StoryEvents=(()=>{
  function finish(reason){
   if(!run)return;
   const r=run;run=null;
+  if(r.still){
+   r.still.style.opacity=0;
+   r.still.style.backgroundImage='none';
+  }
   if(r.reading)StoryDialogue.cancelScene();
   cancelAnimationFrame(r.raf);releaseLeaf(r);Story.camera?.focus(null);
   world.style.transform=r.transform;world.style.transformOrigin=r.origin;
@@ -154,6 +158,7 @@ const StoryEvents=(()=>{
    if(r.art)r.art.ms+=dt;
    r.ms+=dt;
    const t=Math.min(1,r.ms/(s.ms||1)),u=ease(t);
+   if(s.still)r.still.style.opacity=ease(Math.min(1,t*5,(1-t)*5));
    switch(s.type){
     case 'actor':s.update(t);break;
     case 'fade':black.style.opacity=r.fade+(s.opacity-r.fade)*u;break;
@@ -204,6 +209,12 @@ const StoryEvents=(()=>{
    run={player:p,map:p.map,pose,preview,steps,index:-1,last:performance.now(),cam,
     transform:world.style.transform,origin:world.style.transformOrigin,focus:{x:cam+W/2,y:H/2-(Story.camera?.lift()??0),zoom:1},resolve};
    run.elapsed=run.loading=0;
+   // Load only this character's illustration while the preceding dialogue runs.
+   const still=steps.find(s=>s.still);
+   if(still){
+    run.still=find('still');
+    run.still.style.backgroundImage='url("'+still.still+'")';
+   }
    if(steps.some(s=>s.type==='walk'))run.costume=window.LeafFieldPreview?.sync?.(true);
    document.body.classList.add('ls-playing');
    if(steps.some(s=>s.type==='leaf')){
