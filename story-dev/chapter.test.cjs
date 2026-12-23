@@ -1755,6 +1755,9 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   portraits.box.open=originalOpen;
   if(!skip){
    assert.equal(audience.length,26);
+   const memory=audience.flat().join(' ');
+   assert.match(memory,/햇살잎 마을이 불탔습니다.*무참히 쓰러져.*옐레나 아주머니.*아무것도 할 수 없었습니다/);
+   assert.doesNotMatch(memory,/도망치라고|그 말대로 뛰|제 앞을 막아섰/);
    assert.match(audience.flat().join(' '),/방어구 상점.*멈춰라.*전하.*제가 그 자리에.*기사단장 이게 무슨 일.*창을 거둬라.*내가 데려가겠네.*기사단 훈련소/);
    assert(escort.length>30&&escort.at(-1)===240);
    assert(escort.every((x,i)=>!i||x<=escort[i-1]&&escort[i-1]-x<15));
@@ -1770,6 +1773,8 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   p.x=L.focus()[0];assert.equal(p.x,388);assert(s.talk());
   assert(!events.active());assert.equal(conversation.npc,'기사단장');
   assert.equal(conversation.caldeonFace,c.MAPS[p.map].npcs[0].frame);
+  assert.match(conversation.fieldLines.join(' '),/옐레나 아주머니.*두 손.*제 손을 떠났습니다/);
+  assert.doesNotMatch(conversation.fieldLines.join(' '),/어서 뛰라고|달아나지 않아도/);
   assert.match(conversation.fieldLines.join(' '),/왜 전사.*복수.*아이가 죽으면.*자격이 없다.*훈련소 청소.*기사단 생활관/);
   c.activeCharacterSlot=1;finish();c.activeCharacterSlot=0;
   assert.equal(p.story.journal.windhaven.palaceStep,3);
