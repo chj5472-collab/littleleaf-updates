@@ -34,7 +34,7 @@ window.LeafGearUI=(()=>{
    if(i<0||row.pending)continue;
    seen.add(row.uid);book.add(row.itemId);
    bag.push({i,base:window.LeafEquipment.intrinsic(row),grade:window.LeafEquipment.gradeOf(row),uid:row.uid,option:{...window.LeafOptions.describe(row.options),protected:window.LeafOptions.protectedGear(row)},level:Number.isSafeInteger(row.enhance)&&row.enhance>0?row.enhance:0,
-    worn:gear.equipped?.[items[i].id]===row.uid});
+    worn:player.job?!!window.LeafFirstJob?.equipped(player,row):gear.equipped?.[items[i].id]===row.uid});
   }
   return {bag,book,coins:Number.isSafeInteger(player.coins)?player.coins:0};
  }
@@ -490,10 +490,10 @@ window.LeafGearUI=(()=>{
       return armorPlan?{...data,tag:armorPlan.armorTag}:data;
      });
    }
-   // Keep old rows in the same grid, without making them wearable or copying the save.
+   // Keep old rows in the same grid, using their original inventory UIDs.
    const owned=first?.eligible(p)?first.rows(p):[];
    const catalog=[...items,...owned.map(r=>first.get(r.itemId))];
-   const old=read(p).bag.map(r=>({...r,itemId:ids[r.i],worn:false,stored:true}));
+   const old=read(p).bag.map(r=>({...r,itemId:ids[r.i],stored:true}));
    storedCount=old.length;
    const bag=owned.map((r,n)=>{
     const i=items.length+n,item=catalog[i];
@@ -509,9 +509,13 @@ window.LeafGearUI=(()=>{
     for(const entry of managed?.rows||[]){
      if(entry.stored){
       const {i,uid,level}=entry;
-      const cell=add(glyph(i),items[i].name+' · 모험가 전용',false,null,null,'',()=>{
+      const row=gear.inventory.find(r=>r.uid===uid),it=first?.piece(ids[i]);
+      const toggle=first?.usable(p,it)?()=>first.equip(record.player,record.slot,it.slot,entry.worn?null:uid):null;
+      const cell=add(glyph(i),items[i].name+' · 모험가',entry.worn,toggle,null,'',()=>{
        const data=info.gear(p,record.slot,i,uid);
-       return data&&{...data,help:'모험가 전용 · 전직 후 착용 불가'};
+       if(!toggle||!data)return data;
+       return {...data,facts:data.facts.concat(first.comparison(p,row,entry.worn)),
+        help:'더블 클릭으로 '+(entry.worn?'해제':'착용')+(it.slot==='weapon'?' · 전직 스킬은 직업 무기 착용 시 사용 가능':'')};
       },()=>{if(active())managed.choose(entry)});
       managed.decorate(cell,entry);
       if(level)cell.append(el('span','ll-quantity','+'+level));

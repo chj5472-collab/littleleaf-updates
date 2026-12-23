@@ -461,6 +461,13 @@ const TerrainTraversal=(()=>{
   g.restore();
  }
  function rearCel(mask,female,phase,items,kit){
+  if(items){
+   items={...items};
+   for(const [slot,it] of Object.entries(items))if(it?.starter){
+    mask|=(1<<(it.index%7))|(1<<it.index);
+    delete items[slot];
+   }
+  }
   const k=phase&3;
   const canvas=document.createElement('canvas');canvas.width=112;canvas.height=168;
   const g=canvas.getContext('2d'),art=prepareRear();

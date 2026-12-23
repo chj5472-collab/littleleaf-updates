@@ -255,7 +255,7 @@ test('promoted inventory shows stored UID copies alongside job gear without spen
  }
  const src=f=>fs.readFileSync(__dirname+'/dist/gear/'+f+'.js','utf8');
  Object.assign(c,{Path2D:class{},addEventListener:noop,document:{addEventListener:noop,createElement:node},menuOpen:'inventory',inventoryTab:'장비',custom:{gender:'male'},
-  currentWeapons:()=>({}),currentArmor:()=>null,StoryLedger:undefined,hideTip:noop,
+  currentWeapons:()=>({}),currentArmor:()=>null,StoryLedger:{...c.StoryLedger,inspect:noop},hideTip:noop,
   LeafFirstJob:{...api,icon:node},LeafForge:{limit:3}});
  for(const f of ['prologue-data','bag','details'])vm.runInContext(src(f),c);
  const live=src('live');
@@ -264,6 +264,7 @@ test('promoted inventory shows stored UID copies alongside job gear without spen
   live.slice(live.indexOf(' const same='),live.indexOf('\n',live.indexOf(' const same=')))+
   'const capacity=50,organizer=LeafBag,info={...LeafItemDetails({items,ids,read,grade,shopName,prices,glyph,el}),attach(cell,ok,get){cell.inspect=get}};'+
   live.slice(live.indexOf(' function inventorySlots('),live.indexOf(' // Use the equipped UID')),c);
+ c.document.getElementById=()=>({querySelectorAll:()=>[]});
  const blade={itemId:'iron_dagger',uid:'old',options:[{attackPct:2}],enhance:2};
  const item=api.stock[0],job={itemId:item.id,uid:'job'};
  c.p.gear={version:1,inventory:[blade,{...blade,uid:'copy',enhance:1},{...blade,uid:'waiting',pending:true}],
@@ -271,6 +272,7 @@ test('promoted inventory shows stored UID copies alongside job gear without spen
  for(const mixed of [false,true]){
   if(mixed){c.p.gear.inventory.push(job);c.p.gear.firstEquipped={[item.slot]:job.uid}}
   c.p.gear=c.LeafEquipment.restoreGear(JSON.parse(JSON.stringify(c.p.gear)),c.LeafEquipment.allIds,c.p.level);
+  api.inherit(c.p);
   const saved=JSON.stringify(c.p.gear);
   const list=node(),view=c.LeafBag.sync(c.p,0);
   const render=()=>{c.inventorySlots(list,0);return list.children.find(e=>e.className==='ll-bag').children.filter(e=>e.className==='ll-cell')};
@@ -278,10 +280,58 @@ test('promoted inventory shows stored UID copies alongside job gear without spen
   const header=list.children[0].children.find(e=>e.className==='lb-count');
   assert.equal(header.children[1].textContent,'모험가 2개 · 가방 '+Number(mixed)+' / 50');
   view.query='무쇠 단검';const cells=render();
-  assert.equal(cells.length,2);assert.equal(cells[0]['aria-pressed'],'false');
-  assert.equal(cells[0].ondblclick,undefined);
+  assert.equal(cells.length,2);assert.equal(cells[0]["aria-pressed"],String(!mixed));
+  assert.equal(typeof cells[0].ondblclick,'function');
   assert.deepEqual(cells.map(e=>e.inspect().card.level),[2,1]);
   assert.equal(cells[0].inspect().card.options[0].attackPct,2);
+  assert.ok(!cells[0].inspect().help.includes('착용 불가'));
   assert.equal(JSON.stringify(c.p.gear),saved);
+  cells[1].ondblclick();assert.equal(api.equipped(c.p,c.p.gear.inventory[1]),true);
+  const worn=render().find(cell=>cell['aria-pressed']==='true');
+  worn.ondblclick();assert.equal(c.p.gear.firstEquipped.weapon,undefined);
  }
+});
+
+test('promotion preserves all starter tiers, existing job slots and rolled stats through reload',()=>{
+ const {api,c}=profession(),E=c.LeafEquipment;
+ for(const job of c.LeafFirstJobDrops.jobs)for(let stage=0;stage<3;stage++){
+  const a=c.p;a.job=job;a.equipment={weapon:null,armor:false};
+  const inventory=E.allIds.slice(stage*7,stage*7+7).map((itemId,i)=>({itemId,uid:'carry'+i,enhance:[0,4,5].includes(i)?2:0,
+   options:i?[]:[{attackPct:2},{walkPct:1},{critChancePct:5}]}));
+  const equipped=Object.fromEntries(E.slots.map((slot,i)=>[slot,inventory[i].uid]));
+  a.gear=E.restoreGear({version:1,inventory,equipped,collection:[]},E.allIds,a.level);
+  const original=JSON.stringify(a.gear);
+  assert.equal(Object.keys(api.load(a,true).items).length,7);
+  assert.equal(JSON.stringify(a.gear),original);
+  api.inherit(a);api.inherit(a);
+  assert.equal(api.choices(a).length,7);assert.equal(api.rows(a).length,0);
+  assert.ok(Object.values(a.gear.equipped).every(uid=>!uid));
+  a.gear=E.restoreGear(JSON.parse(JSON.stringify(a.gear)),E.allIds,a.level);
+  for(const row of a.gear.inventory){
+   const item=api.piece(row.itemId),base=E.intrinsic(row);
+   assert.equal(api.load(a).items[item.slot],item);
+   const extra=base.key==='walkPct'?1:base.key==='critChancePct'?5:0;
+   assert.equal(api.stat(a,base.key),base.value+row.enhance+extra);
+   assert.ok(api.detail(a,row).title);
+   assert.ok(api.equip(a,0,item.slot,null));
+   assert.ok(!api.load(a).items[item.slot]);
+   assert.ok(api.equip(a,0,item.slot,row.uid));
+  }
+  assert.equal(api.stat(a,'attackPct'),2);
+  assert.equal(api.stat(a,'critDamagePct'),20);
+  assert.equal(E.equippedBase(a,'hat'),api.stat(a,'maxMp'));
+  assert.equal(E.equippedBase(a,'gloves'),api.stat(a,'haste'));
+  assert.equal(E.equippedBase(a,'shirt'),0);
+  assert.equal(a.gear.inventory.length,7);
+ }
+ const a=c.p;a.job='warrior';a.equipment={weapon:'greatsword',armor:false};
+ const hat=api.stock.find(it=>it.slot==='hat');
+ a.gear={version:1,inventory:[...a.gear.inventory,{itemId:hat.id,uid:'new',enhance:0,options:[]}],
+  equipped:{blade:'carry0',hat:'carry1',shirt:'carry2'},firstEquipped:{hat:'new'}};
+ api.inherit(a);
+ assert.equal(api.load(a).items.hat,hat);assert.equal(api.load(a).items.shirt.starter,true);
+ assert.equal(api.load(a).items.weapon,undefined);assert.equal(a.equipment.weapon,'greatsword');
+ assert.ok(api.equip(a,0,'weapon','carry0'));assert.equal(a.equipment.weapon,null);
+ assert.ok(api.equip(a,0,'hat','carry1'));
+ assert.equal(api.load(a).items.hat.id,E.allIds[15]);
 });

@@ -112,6 +112,8 @@
       row.rollVersion=2;
     }
     function equippedBase(player,part){
+      if(player?.job&&(part==='hat'||part==='gloves')&&typeof window!=='undefined')
+        return window.LeafFirstJob?.stat(player,part==='hat'?'maxMp':'haste')||0;
       const gear=player?.gear,uid=gear?.equipped?.[part];
       if(!uid||player.job||!Array.isArray(gear.inventory))return 0;
       const row=gear.inventory.find(r=>r?.uid===uid);

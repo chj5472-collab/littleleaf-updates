@@ -197,7 +197,7 @@ window.LeafGearFeedback=(()=>{
   if(typeof maxMP==='function')add('최대 MP',maxMP());
   add('치명타 확률',StoryLedger.critChance(a),'%',2);
   add('치명타 데미지',StoryLedger.critDamage(a),'%',2);
-  if(!a.job)add('받는 피해 감소',window.LeafEquipment.equippedBase(a,'pants'),'%',2);
+  add('받는 피해 감소',a.job?window.LeafFirstJob.stat(a,'reduce'):window.LeafEquipment.equippedBase(a,'pants'),'%',2);
   add('보행 속도 보너스',StoryLedger.bonus(a,slot).walkPct,'%',2);
   if(typeof attackInterval==='function')add('공격 간격',attackInterval()/(1+window.LeafEquipment.equippedBase(a,'gloves')/100),'초',2);
   if(typeof equippedWeapon==='function'){

@@ -240,7 +240,7 @@ if(typeof incomingDamage==='function'){
  // Carry fractional mitigation so a 1% roll also works against small hits.
  const remainder=new WeakMap();
  incomingDamage=function(raw){
-  const amount=originalDamage(raw),reduce=window.LeafEquipment.equippedBase(p,'pants');
+  const amount=originalDamage(raw),reduce=p.job?window.LeafFirstJob?.stat(p,'reduce'):window.LeafEquipment.equippedBase(p,'pants');
   if(!reduce||amount<=1)return amount;
   const credit=amount*reduce+(remainder.get(p)||0);
   remainder.set(p,credit%100);
@@ -258,7 +258,7 @@ if(window.LeafFirstJob&&typeof JOB_ITEMS!=='undefined'){
   if(!first.eligible(p))return hurt(raw);
   const amount=hurt(raw-first.defenseBonus(p,defense()));
   if(amount>0&&stat('brace')&&!Story.god)first.load(p).buffs.brace=3;
-  return amount>0?Math.max(1,Math.round(amount*(1-stat('reduce')/100))):amount;
+  return amount;
  };
  castJobSkill=function(id){
   const before=jobCooldowns[id]||0,result=cast(id);

@@ -323,11 +323,11 @@
    }else{
     if(live){
      if(owned[slot]){
-      const worn=live.rows(here.actor,slot).find(r=>live.equipped(here.actor,r));
+      const worn=live.choices(here.actor,slot).find(r=>live.equipped(here.actor,r));
       if(worn)add({name:label+' 해제',first:true,uid:null,remove:true,detail:()=>live.detail(here.actor,worn,true)},null,'착용한 장비를 벗습니다.');
      }
-     for(const row of live.rows(here.actor,slot)){
-      const item=live.get(row.itemId),d=live.detail(here.actor,row);
+     for(const row of live.choices(here.actor,slot)){
+      const item=live.piece(row.itemId),d=live.detail(here.actor,row);
       add({first:true,uid:row.uid,name:d.title,detail:()=>d,blocked:!live.usable(here.actor,item)},live.icon(item),d.detail,live.equipped(here.actor,row));
      }
      if(slot!=='weapon'&&slot!=='shirt'&&!list.children.length)msg.textContent='보유한 '+label+' 장비가 없어요. 장비 도감에서 획득처를 확인하세요.';

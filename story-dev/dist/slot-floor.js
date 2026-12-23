@@ -69,7 +69,7 @@ window.LeafSlotPreview=(()=>{
   const current=()=>!signal.aborted&&visible();
   const g=canvas.getContext('2d');
   g.clearRect(0,0,canvas.width,canvas.height);
-  if((!save.p.job&&(save.p.gear||save.p.story?.id)||save.p.job&&!save.p.secondJob&&save.p.gear?.firstEquipped)&&window.LeafFieldPreview?.slotPortrait){
+  if((!save.p.job&&(save.p.gear||save.p.story?.id)||save.p.job&&!save.p.secondJob&&(save.p.gear?.firstEquipped||save.p.gear?.equipped))&&window.LeafFieldPreview?.slotPortrait){
    try{
     const frame=await window.LeafFieldPreview.slotPortrait(save,signal);
     if(!current())return;
@@ -232,6 +232,7 @@ window.LeafJobFront=async function(actor,sex,signal){
  if(!api?.eligible(actor)||actor.gear?.version!==1)return;
  const gear=api.load(actor,true).items;
  if(!Object.keys(gear).length)return;
+ await api.starterReady?.(gear);
  const shared=window.LeafSharedArmor;
  if(actor.job!=='warrior'){
   const profile={fighter:window.LeafFighterParts,mage:window.LeafMageParts,archer:window.LeafArcherParts}[actor.job];
@@ -245,7 +246,7 @@ window.LeafJobFront=async function(actor,sex,signal){
   const image=new Image();image.src=sheet.path;
   await Promise.all([image.decode(),shared.ready]);
   if(signal.aborted)return;
-  const look=shared.outfit(Object.values(gear).map(it=>it.id),actor.job);
+  const look=gear;
   const layer=shared.render(image,sheet,0,look),f=window.LeafJobLayers.frame(sheet,0);
   if(bareArcher){
    const {l,t,W,H,mask}=sheet.frames[0],ctx=layer.image.getContext('2d');
@@ -344,7 +345,10 @@ window.LeafJobFront=async function(actor,sex,signal){
   });
  }
  if(hat){
-  if(!hat.warriorBasic){
+  if(hat.starter){
+   const w=[166,154,165][hat.stage],h=[136,115,143][hat.stage];
+   stamp(hat,-w/2,hat.stage===1?-35:-54,w,h,'M-90 -64H90V67L40 52Q0 40 -40 52L-90 72Z');
+  }else if(!hat.warriorBasic){
    const high=hat.set==='rabbit'||hat.set==='fairy';
    stamp(hat,-68,high?-76:-41,136,hat.set==='rabbit'?133:high?147:116);
   }else{
@@ -386,6 +390,10 @@ window.LeafJobFront=async function(actor,sex,signal){
   }
   // The grip passes under the original clenched fingers.
   g.restore();
+ }
+ if(weapon?.starter){
+  g.save();g.translate(-57,female?219:229);g.beginPath();g.rect(-100,-30,140,130);g.moveTo(9,0);g.arc(0,0,9,0,2*Math.PI);g.clip('evenodd');
+  stamp(weapon,-76,-20,98,98);g.restore();
  }
  if(['greatsword','dualBlades','swordShield'].includes(kit)){
   g.save();g.beginPath();g.rect(-240,-82,480,450);

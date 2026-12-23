@@ -287,7 +287,7 @@ window.LeafFieldOutfit=(()=>{
   }
   if(boots)for(const [x,y] of r.bootTops)cuff(boots,x-R*.07,y-R*.02,R*.28,R*.19);
   if(gloves)for(const pt of [r.gripZone,r.freeHandZone])if(pt)cuff(gloves,pt[0]-R*.054,pt[1]-R*.07,R*.22,R*.13);
-  if(weapon){
+  if(weapon&&!weapon.starter){
    const off=r.offhand;
    if(off?.center){
     const [x,y]=off.center,[a,b]=off.radii;
@@ -321,7 +321,7 @@ window.LeafFieldOutfit=(()=>{
     if(rgb){
      const v=(3*d[i]+5*d[i+1]+2*d[i+2])*.1;
      if(v>24){
-      const blade=weapon&&(id===6||id===7),shield=blade&&id===7&&off?.center;
+      const blade=weapon&&!weapon.starter&&(id===6||id===7),shield=blade&&id===7&&off?.center;
       const weight=id===3||!blade&&id===7?0:texture[i+3]/255*(shield?.93:blade?.8:.68);
       const light=Math.min(1,v/(blade?172:139)),shine=Math.max(0,(v-144)/120);
       let line=false;
@@ -397,7 +397,22 @@ window.LeafFieldOutfit=(()=>{
    }
    g.restore();
   }
-  if(head&&profile>=0&&direction!=='front'){
+  if(weapon?.starter){
+   const grip=r.gripZone||r.hip;
+   if(grip){
+    const size=R*.27;
+    g.save();g.translate(...grip);
+    g.beginPath();g.rect(-size,-size,size*2,size*2);g.moveTo(.09*size,0);g.arc(0,0,.09*size,0,Math.PI*2);g.clip('evenodd');
+    if(s.move==='basic')g.rotate(-2.2);
+    stamp(weapon,-.78*size,-.21*size,size,size);g.restore();
+   }
+  }
+  if(head&&hat.starter&&direction!=='front'&&s.move!=='front'){
+   g.save();
+   if(direction==='left'){g.translate(head.x*2,0);g.scale(-1,1)}
+   g.globalCompositeOperation='destination-over';window.LeafHatFit.draw(g,head,hat.id,true);
+   g.globalCompositeOperation='source-over';window.LeafHatFit.draw(g,head,hat.id,false);g.restore();
+  }else if(head&&profile>=0&&direction!=='front'){
    g.save();g.translate(head.x,head.y);g.rotate(head.angle);
    g.scale(head.width/88,head.width/88);
    if(direction==='left')g.scale(-1,1);
@@ -408,10 +423,10 @@ window.LeafFieldOutfit=(()=>{
    const tier=hat.tier,wide=tier===2||tier===3||hat.set==='rage';
    const width=head.width*(wide?1.53:1.24);
    const cut=hat.warriorBasic?[52,57,65,50,61][tier]:hat.set==='rabbit'?78:83;
-   const height=width*(hat.set==='rabbit'?1.03:hat.set==='fairy'?.94:tier===4?.93:.58);
+   const height=width*(hat.starter?(hat.stage===2?.97:.80):hat.set==='rabbit'?1.03:hat.set==='fairy'?.94:tier===4?.93:.58);
    g.save();g.translate(head.x,head.y);g.rotate(head.angle);
    if(tier===4||tier===1)g.scale(-1,1);
-   stamp(hat,-width*.5,-height-width*(tier===4?.065:.045),width,height,cut);g.restore();
+   stamp(hat,-width*.5,-height+width*(hat.starter?.067:tier===4?-.065:-.045),width,height,cut);g.restore();
   }
   // The female overhead wind-up sheet contains only the hilt. The
   // knuckles define the grip; leave the original fingers in front.
@@ -433,13 +448,14 @@ window.LeafFieldOutfit=(()=>{
  }
  function prepare(actor,sex,items){
   const job=actor.job,kit=job==='fighter'?'unarmed':actor.equipment?.weapon||'unarmed';
-  const key=job+'/'+sex+'/'+kit;
+  const stages=Object.values(items).filter(it=>it.starter).map(it=>it.stage);
+  const key=job+'/'+sex+'/'+kit+'/'+[...new Set(stages)].sort().join('')+'/'+(items.hat?.starter?items.hat.id:'');
   if(pack?.key!==key){
    pack?.controller.abort();
    const profile=parts[job],controller=new AbortController();
    const next=pack={key,controller};
    next.ready=Promise.all([(profile.loadPack??profile.load)(sex,kit,controller.signal),
-    job==='warrior'?window.LeafFirstJob.basicIcons():null,window.LeafSharedArmor.ready,loadProfiles()])
+    job==='warrior'?window.LeafFirstJob.basicIcons():null,window.LeafSharedArmor.ready,loadProfiles(),window.LeafFirstJob.starterReady?.(items)])
     .then(([index,atlas])=>{if(pack===next)Object.assign(next,{index,atlas})})
     .catch(e=>{if(!controller.signal.aborted)console.warn('필드 장비 원본 로드 실패',key,e)});
   }

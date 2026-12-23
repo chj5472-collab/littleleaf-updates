@@ -50,7 +50,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
  }
  function gearFacts(player,i,quality,codex=false){
   const E=window.LeafEquipment;
-  return [['착용 직업','모험가'],['장착 부위',items[i].label],...(codex?[]:[['등급',grade(i,quality)]]),['착용 레벨','Lv. '+E.levelOf(ids[i]),E.canWear(player,ids[i])?null:'locked']];
+  return [['착용 직업','모험가 · 모든 1차 직업'],['장착 부위',items[i].label],...(codex?[]:[['등급',grade(i,quality)]]),['착용 레벨','Lv. '+E.levelOf(ids[i]),E.canWear(player,ids[i])?null:'locked']];
  }
  // Sold items no longer have a bag UID. Read the receipt without restoring the item.
  function receipt(player,row){
@@ -67,7 +67,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
   const asPiece=r=>({i:r.i,row:player.gear.inventory.find(x=>x?.uid===r.uid&&x.itemId===ids[r.i]&&!x.pending)});
   const target=bagRow?asPiece(bagRow):{i},level=rank(target.row?.enhance);
   const worn=bag.filter(x=>x.worn).map(asPiece),old=worn.find(x=>items[x.i].id===part);
-  const active=!!bagRow?.worn&&!player.job;
+  const active=!!bagRow?.worn;
   const actual=old?items[old.i].name+(enhancements.has(part)?' +'+rank(old.row?.enhance):''):
    part==='blade'?(player.story?.id==='farm'&&player.story.hoe?'베론의 호미':'빈손'):'기본 복장';
   const changes=[];
@@ -82,7 +82,7 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
    }
   }
   const count=bag.filter(x=>x.i===i).length;
-  const equipped=active?'현재 착용 중':player.job?'모험가 전용 · 전직 후 착용 불가':
+  const equipped=active?'현재 착용 중':player.job?(window.LeafFirstJob?.eligible(player)?'모험가 장비 · 1차 직업 착용 가능':'현재 직업 착용 불가'):
    '실제 착용　'+actual+(old?' · '+summary(values([old],slot)):'');
   const note=changes.length||player.job?'':removal?'해제 시 능력치 변화 없음':active?'':'교체 시 능력치 변화 없음';
   const E=window.LeafEquipment,best=codex&&E.bestGrade(player.gear,ids[i]);

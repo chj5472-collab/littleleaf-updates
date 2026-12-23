@@ -49,7 +49,7 @@ const StoryLedger=(()=>{
   player.critChancePct=Math.min(100,percent(player.critChancePct));
   player.critDamagePct=percent(player.critDamagePct);
   const clean=normalized(player.gear,player.level);
-  if(clean)player.gear=clean;
+  if(clean){player.gear=clean;window.LeafFirstJob?.inherit?.(player)}
  }
  const capacity=50;
  const prices=[12,5,8,8,6,6,9,48,10,16,16,24,24,18];
@@ -107,9 +107,10 @@ const StoryLedger=(()=>{
   const last=sessions.get(player);
   if(last?.gear===player.gear&&last?.slot===slot&&last.jobKey===player.job)return last;
   if(player.gear!=null&&!normalized(player.gear,player.level))return null;
-  // Archived adventurer gear stays in the same save but does not consume the new 50 slots.
+  // Retain the existing separate capacity allowance for carried gear.
   const archive=window.LeafFirstJob?.eligible(player)?player.gear?.inventory?.filter(r=>!first(r.itemId)&&!r.pending).length||0:0;
   const model=E.create({player,slot,stats,capacity:capacity+archive,trial:false,drops});
+  window.LeafFirstJob?.inherit?.(player);
   const value={slot,jobKey:player.job,gear:player.gear,model,link:createStoryEquipmentLink(model)};
   const lessonUid=E.lessonKnifeUid(player.story);
   if(lessonUid)model.protectLesson(lessonUid);
