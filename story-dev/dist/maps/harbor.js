@@ -553,7 +553,7 @@ const LeafHarbor=(()=>{
     prepareChangedPlayerArt();
     academyCast(MAPS[map].npcs);
     refreshMenus();
-    msg('1차 전직 완료 · 전사  /  대검 장착');
+    if(!window.LionOath)msg('1차 전직 완료 · 전사  /  대검 장착');
    }
    if(next===10)eastCast(MAPS[map]);
    if(next===8||next===9){
@@ -895,6 +895,7 @@ const LeafHarbor=(()=>{
  function firstSword(){
   if(p.job||p.level<10||journal().arrivedJob!=='warrior'||!takeBroom(journal()))return false;
   Object.assign(p,{x:948,y:GROUND,dir:-1,vx:0,vy:0});cam=cameraForPlayer();
+  window.LionOath?.prepare();
   const chief=(expression,line)=>command(line,expression);
   const hero=(expression,line)=>thought(line,expression);
   const hold=(hand,...steps)=>steps.map(step=>({...step,trainingHand:hand}));
