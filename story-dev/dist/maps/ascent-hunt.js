@@ -63,8 +63,13 @@ const AscentHunt=(()=>{
   m.paid=true;m.t=delay;m.death=m.site.k>=4?.8:fadeSeconds;m.knock=0;
   if(!p.story||m.source!=='story'||m.storyBoss)return;
   const coins=Math.random()<chance?min+Math.floor(Math.random()*(max-min+1)):0;
-  const item=StoryLedger.fieldGear(p,activeCharacterSlot,MAPS[p.map].storyId);
-  Story.scatter(m,{coins,item,miscChance:misc});
+  if(m.level>10){
+   const drop=StoryLedger.militiaGear(p,activeCharacterSlot,m.monsterId);
+   Story.scatter(m,{coins,first:drop?[drop]:[],miscChance:misc});
+  }else{
+   const item=StoryLedger.fieldGear(p,activeCharacterSlot,MAPS[p.map].storyId);
+   Story.scatter(m,{coins,item,miscChance:misc});
+  }
   window.LeafChapter.record('kill',m.monsterId,{mob:m});
   gainXP(window.LeafChapter.fieldXP?.(m.level)??(m.site.k>=4?Math.max(1,Math.round(xpToNextLevel(m.level)*.45/(5*m.level+5))):window.LeafChapter.huntXP(MAPS[p.map].storyId)));
   hud();

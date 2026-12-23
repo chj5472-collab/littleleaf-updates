@@ -80,8 +80,22 @@ const StoryLedger=(()=>{
   const id=E.fieldItem(scene,roll);
   return id?groundGear(player,slot,id):null;
  }
+ // One shared roll per rabbit. Each of the nine militia pieces owns 5%,
+ // leaving 55% empty. Keep the retired job drop tables disabled.
+ function militiaGear(player,slot,species,roll=Math.random()){
+  if(species!=='cloverRabbit'&&species!=='puffRabbit')return null;
+  if(!Number.isFinite(roll)||roll<0||roll>=.45)return null;
+  const api=window.LeafFirstJob;
+  const item=api?.stock?.filter(it=>it.warriorBasic&&it.job==='warrior'&&it.level===10)[Math.floor(roll*20)];
+  if(!item)return null;
+  api.basicIcons().catch(()=>{});
+  return makeDrop(player,slot,item.id,false);
+ }
  function groundGear(player,slot,itemId,lesson=false){
   if(first(itemId)&&!window.LeafFirstJob.enabled)return null;
+  return makeDrop(player,slot,itemId,lesson);
+ }
+ function makeDrop(player,slot,itemId,lesson){
   const lines=lesson?1:E.allIds.includes(itemId)?window.LeafOptions?.dropCount(Math.random())??1:null;
   const drop=Object.freeze(lesson?{itemId,lesson:true,lines}:lines?{itemId,lines}:{itemId});
   unclaimed.set(drop,{player,slot});
@@ -369,5 +383,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({session,prepareSale,fieldGear,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,lessonBlade,grantLeonBlade,beginKnife,beginComparison,resume,wear});
+ return Object.freeze({session,prepareSale,fieldGear,militiaGear,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,lessonBlade,grantLeonBlade,beginKnife,beginComparison,resume,wear});
 })();

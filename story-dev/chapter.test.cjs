@@ -2537,3 +2537,38 @@ test('150 equal-level kills fill one bar for each Lv.10–14 even across reloads
  }
  assert.equal(L.fieldXP(15),undefined);
 });
+
+test('both east-road rabbits roll nine Lv.10 militia pieces at 5% each, before and after promotion',()=>{
+ const {s,c,p,get,f8}=harborLab();
+ c.Image=class{async decode(){}};
+ for(const file of ['weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','options'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/'+file+'.js','utf8'),c,{filename:file});
+ const ledger=vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+
+  ';EastRoad.install(MAPS,Story.ids);StoryLedger',c);
+ const api=c.LeafFirstJob,ids=Array.from(api.stock.filter(it=>it.level===10),it=>it.id);
+ assert.equal(ids.length,9);assert.equal(api.enabled,false);
+ assert.equal(ledger.militiaGear(p,0,'blightGuard',0),null);
+ assert.equal(ledger.fieldGear(p,0,'darkSanctum',0).itemId,'iron_dagger');
+ for(const [map,species] of [['cloverMeadow','cloverRabbit'],['dandelionWay','puffRabbit']]){
+  const counts=new Map();
+  for(let n=0;n<10000;n++){
+   const id=ledger.militiaGear(p,0,species,n/10000)?.itemId;
+   counts.set(id,(counts.get(id)||0)+1);
+  }
+  assert.deepEqual(ids.map(id=>counts.get(id)),Array(9).fill(500));assert.equal(counts.get(undefined),5500);
+  f8();get('lab-map').value=String(s.ids[map]);get('lab-go').onclick();
+  p.job=map==='cloverMeadow'?null:'warrior';p.level=11;
+  const m=c.mobs[0];assert.equal(m.monsterId,species);
+  p.x=m.x;p.y=m.base;m.alive=false;
+  const old=vm.runInContext('Math.random',c);
+  vm.runInContext('Math.random=()=>.21',c);
+  const count=p.gear?.inventory?.length||0;
+  try{s.killed(m,'basic');s.killed(m,'basic');s.pickup();s.collectField(.8)}
+  finally{c.randomRestore=old;vm.runInContext('Math.random=randomRestore',c)}
+  assert.equal(p.gear.inventory.length,count+1);
+  assert.equal(p.gear.inventory.at(-1).itemId,ids[4]);
+  assert(p.gear.collection.includes(ids[4]));
+  const saved=JSON.stringify(p.gear.inventory.map(r=>r.uid));
+  ledger.restore(p);assert.equal(JSON.stringify(p.gear.inventory.map(r=>r.uid)),saved);
+ }
+});
