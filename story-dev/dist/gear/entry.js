@@ -50,25 +50,15 @@ window.LeafFieldPreview=(()=>{
     }else g.drawImage(hoeArt(),-12,-20,112,80);
     g.restore();
   }
-  // Build a single saved idle frame without borrowing the live actor or a fitting.
+  // Compose the original front portrait without borrowing the live actor or a fitting.
   async function slotPortrait(save,signal){
     const actor=save.p,story=actor.story,book=story?.journal?.windhaven;
     const hasHoe=story?.id==='farm'&&story.status==='active'&&!!story.hoe;
     const hasBroom=book?.palaceStep>=4&&book.broomEquipped===true&&!actor.gear?.equipped?.blade;
     const mask=window.LeafStoryOutfit.maskOf(actor)&(hasHoe||hasBroom?~16513:-1);
     const sex=save.custom.gender==='female'?'female':'male';
-    let frame;
-    await window.LeafFieldKit.bake(sex,mask,(id,k,height,surface,x,y,grip)=>{
-      if(id!=='idle'||k!==0||signal.aborted)return;
-      if(grip&&(hasHoe||hasBroom)){
-        const g=surface.getContext('2d');
-        g.save();g.resetTransform();
-        drawHoe(g,x+grip.x,y+grip.y,grip.angle,grip.length/64,hasBroom);
-        g.restore();
-      }
-      frame={surface,x,y,height};
-    },signal,true);
-    return frame;
+    const tool=hasHoe||hasBroom?(...args)=>drawHoe(...args,hasBroom):null;
+    return window.LeafSlotFront(sex,mask,signal,tool);
   }
   function paint(g,image){
     g.drawImage(image.surface,-image.x,-image.y);
