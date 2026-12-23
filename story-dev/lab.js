@@ -178,6 +178,9 @@
  function go(i){
   if(i===KING_COURT&&kingFight)return;
   loadMap(i);
+  if(p.map===i&&Number.isFinite(MAPS[i].labSpawn)){
+   Object.assign(p,{x:MAPS[i].labSpawn,y:GROUND,dir:-1,vx:0,vy:0});cam=cameraForPlayer();
+  }
   msg(MAPS[p.map].name+' · 개발 이동')
  }
  el('scene').onclick=()=>{close();StoryEvents.demo()};

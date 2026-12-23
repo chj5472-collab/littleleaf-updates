@@ -1939,3 +1939,48 @@ test('Caldeon and the four ship landings allow direct Windhaven returns without 
  assert(api.use('return_nearest',0).ok);assert.equal(p.map,s.ids.caldeonCity);
  assert.equal(p.x,c.MAPS[p.map].spring.x);
 });
+test('F8 east road previews and round trip between the two grasslands',()=>{
+ const {s,c,p,get,f8}=harborLab(),ui=get('lab-map');
+ const t=vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+
+  ';EastRoad.install(MAPS,Story.ids);TerrainTraversal',c);
+ const history=JSON.stringify(p.story.history);
+ for(const id of ['caldeonEastGate','eastCaravan','dandelionWay','cloverMeadow']){
+  f8();const option=ui.options.find(o=>o.value===String(s.ids[id]));
+  assert.match(option.text,/^\(전사\)/);
+  ui.value=option.value;get('lab-go').onclick();assert.equal(p.map,s.ids[id]);
+  const m=c.MAPS[p.map],art=m.leafField.enter();
+  for(const img of art)[img.naturalWidth,img.naturalHeight]=require('./check-map.cjs').dimensions(__dirname+'/dist/'+img.src);
+  for(const view of [0,(m.width-1280)/2,m.width-1280])for(const lift of [0,-m.cameraTop/2,-m.cameraTop]){
+   const g={save(){},restore(){},translate(){},scale(){},drawImage(img,x,y,w,h,dx,dy,dw,dh){
+    if(!w)return;
+    assert(x>=0&&y>=0&&x+w<=img.naturalWidth&&y+h<=img.naturalHeight);
+    assert(w>=dw&&h>=dh);
+   }};
+   assert(m.leafField.draw(g,view,1280,0,{},lift));
+  }
+  if(id==='caldeonEastGate'||id==='eastCaravan'){
+   assert.equal(s.localPortals().length,0);assert.equal(s.exit(),undefined);
+   assert(!m.traversal);assert.equal(m.platforms.length,0);continue;
+  }
+  assert.equal(s.localPortals().length,1);assert.equal(m.platforms.length,24);
+  t.enter(m);
+  for(const r of m.traversal.climbs){
+   const on=y=>m.platforms.some(b=>b.y===y&&r.x>b.x+30&&r.x<b.x+b.w-30);
+   assert(on(r.top)&&(r.bottom===574||on(r.bottom)));
+   const a={x:r.x,y:r.bottom,vx:0,vy:0};
+   for(let i=0;i<60&&a.y>r.top;i++)assert(t.stepClimb(m,a,.1,{up:true}));
+   assert.equal(a.y,r.top);
+   for(let i=0;i<60&&a.y<r.bottom;i++)assert(t.stepClimb(m,a,.1,{down:true}));
+   assert.equal(a.y,r.bottom);
+  }
+ }
+ const src=installTravel(c);
+ Object.assign(c,{platforms:c.MAPS[p.map].platforms,StoryActors:{minimapEntries:()=>[]},LeafMinimap:{render:d=>c.mini=d},$:()=>null,druidGardenRank:()=>0});
+ vm.runInContext(src.match(/function drawLocalMap\(\)\{[^]*?\n\}/)[0],c);
+ for(const [x,to,arrival] of [[150,'dandelionWay',4180],[4350,'cloverMeadow',320]]){
+  c.drawLocalMap();assert.deepEqual(Array.from(c.mini.portals,e=>e.x),[x]);
+  p.x=x;p.y=474;assert(!c.travelPortal());p.y=574;
+  assert(c.travelPortal());assert.equal(p.map,s.ids[to]);assert.equal(p.x,arrival);assert(!c.travelPortal());
+ }
+ assert.equal(JSON.stringify(p.story.history),history);
+});

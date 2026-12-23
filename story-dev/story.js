@@ -303,7 +303,7 @@ const Story=(()=>{
   get().huntTrip=id;loadMap(ids[row.scene]);save();hud();
  }
  function localPortals(){
-  const scene=MAPS[p.map]?.storyId,links=sunleafLinks[scene]||[];
+  const scene=MAPS[p.map]?.storyId,links=MAPS[p.map]?.localLinks??sunleafLinks[scene]??[];
   // The established alarm event changes the destination to the burning version
   // of the same village. The physical portal remains in the same place.
   if(scene==='flowers'&&current()?.id==='farewell')
@@ -335,7 +335,7 @@ const Story=(()=>{
  }
  function forestEnd(){return get()?.id==='patrol'&&get().status==='done'}
  function exit(){
-  if(MAPS[p.map]?.journey)return;
+  if(MAPS[p.map]?.journey||MAPS[p.map]?.localLinks)return;
   if(localPortals().length){const e=localGuide();return e?ids[e.to]:undefined}
   if(travel()){const e=LeafChapter.route();return e?Windhaven.indexOf(e.to):undefined}
   if(forestEnd()||get()?.raidEnd==='farewell')return;
@@ -1232,6 +1232,10 @@ const Story=(()=>{
   save();hud();
  }
  function instruction(){
+  if(MAPS[p.map]?.localLinks){
+   const edge=localPortals()[0];
+   return edge?MAPS[ids[edge.to]].name+' · '+(edge.dir<0?'왼쪽':'오른쪽')+' 포탈에서 '+control('dropThrough'):'';
+  }
   if(codexLesson())return (bindings.codex?keyName(bindings.codex)+' 키로 도감 열기':'도감 버튼 누르기')+' → 장비 도감 선택';
   if(forestEnd())return travel()?LeafChapter.instruction():'';
   if(chapter()){return LeafChapter.instruction()}
