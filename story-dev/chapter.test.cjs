@@ -1164,12 +1164,13 @@ test('F8 night barracks shares the day room, cleaning state and return portal',(
  p.x=119;assert(L.portal());assert.equal(p.map,s.ids.caldeonAcademy);
  p.x=1494;assert(L.portal());assert.equal(p.map,i);assert(!room.isNight());
 });
-test('F8 starts departure, city scenes and all seven warrior journal objectives without payouts',()=>{
+test('F8 starts departure, city scenes and all warrior journal objectives without payouts',()=>{
  const {s,c,L,p,get,f8}=harborLab(),select=get('lab-stage'),history=JSON.stringify(p.story.history);
  p.story.springs={active:{spring_windhaven:true}};
  const routes=L.debugRoutes();
  assert.deepEqual(Array.from(routes.filter(q=>!q.scene),q=>q.id),['caldeon:spring','caldeon:armorMerchant',
-  'caldeon:royalCommander','caldeon:knightCommander','caldeon:cleaning','caldeon:cleanReport','caldeon:rest']);
+  'caldeon:royalCommander','caldeon:knightCommander','caldeon:cleaning','caldeon:cleanReport','caldeon:rest',
+  'caldeon:morning','caldeon:roomAgain','caldeon:morningReport','caldeon:drill']);
  for(const q of [...routes,routes.find(q=>q.step===0)]){
   f8();const o=select.options.find(o=>o.value===q.id);
   assert.equal(o.text.startsWith('(전사)'),q.job==='warrior');
@@ -1797,7 +1798,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
     clearElementalStatuses:noop,offerSoul:noop,invalidateDruidLinkMonster:noop,offerDruidFertilizer:noop,
     monsterDeathDuration:()=>.38,gainXP:()=>assert.fail('dust gave XP')});
    const hit=vm.runInContext(src.slice(src.indexOf('function damageMob('),src.indexOf('function launchRock('))+';damageMob',c);
-   const strike=(m,kind='basic')=>hit(m,kind,1,99999,0,false);
+   const strike=c.strikeDust=(m,kind='basic')=>hit(m,kind,1,99999,0,false);
    const m=c.mobs[0];
    strike(m);assert.equal(m.hp,3);
    assert(L.toggleBroom());strike(m,'rock');strike(m,'punch');assert.equal(m.hp,3);
@@ -1827,21 +1828,59 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    assert(room.isNight());p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
    assert(room.isNight());p.x=790;assert(!s.talk());
    p.x=L.focus()[0];assert.equal(p.x,440);assert(s.talk());
+   const transcript=[];
+   const read=()=>{
+    assert(node('.ls-caption').hidden);
+    if(!portraits.box.active())return;
+    portraits.key();
+    const who=portraits.node('#ld-name').textContent;
+    assert.equal(portraits.node('.ld-portrait').dataset.face,
+     ({여행자:skip?'adventurers1':'adventurers0',기사단장:'caldeon-3',카일:'caldeon-8'})[who]);
+    transcript.push(portraits.node('#ld-line').textContent);portraits.key();
+   };
    if(!skip){
-    for(let i=0;i<100&&room.isNight();i++)frame(time+=60);
+    for(let i=0;i<100&&room.isNight();i++){frame(time+=60);read()}
     assert(!room.isNight());assert.equal(Number(node('.ls-black').style.opacity),1);
     events.cancel();await new Promise(setImmediate);
     assert(room.isNight());assert.equal(L.capitalTask().id,'caldeon:rest');assert(s.talk());
    }
    const shades=[];
-   await playThrough(skip,()=>shades.push(Number(node('.ls-black').style.opacity)));
+   await playThrough(skip,()=>{read();shades.push(Number(node('.ls-black').style.opacity))});
    if(!skip){
     const black=shades.indexOf(1),partial=v=>v>0&&v<1;
     assert(black>0&&shades.slice(0,black).some(partial)&&shades.slice(black).some(partial));
    }
    assert(!room.isNight());assert(log().completedIds.includes('caldeon:rest'));
    c.loadMap(p.map);assert(!room.isNight());assert(!s.talk());assert.equal(c.mobs.length,0);
-   p.x=119;assert(L.portal());
+   p.x=119;assert(L.portal());assert.equal(L.capitalTask().id,'caldeon:morning');
+   const talkChief=async()=>{p.x=L.focus()[0];assert(s.talk());await playThrough(skip,read)};
+   await talkChief();assert.equal(L.capitalTask().id,'caldeon:roomAgain');
+   p.x=L.focus()[0];assert(L.portal());assert.equal(c.mobs.length,10);
+   const clear=m=>{for(let n=0;n<3;n++)c.strikeDust(m);assert(!m.alive)};
+   for(const m of c.mobs)clear(m);
+   assert.equal(L.capitalTask().id,'caldeon:morningReport');p.x=L.focus()[0];assert(L.portal());
+   await talkChief();assert.equal(L.capitalTask().id,'caldeon:drill');assert.equal(c.mobs.length,5);
+   for(const m of c.mobs.slice(0,4))clear(m);
+   L.tick();assert(!events.active());
+   p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
+   assert.equal(c.mobs.length,1);clear(c.mobs[0]);L.tick();assert(events.active());
+   events.cancel();await new Promise(setImmediate);L.tick();
+   const field=c.MAPS[p.map].leafField;
+   const art=field.images();art.forEach((img,i)=>img.naturalWidth=[1980,672,1664,1104][i]);
+   const helpers=fs.readFileSync(__dirname+'/dist/maps/highland-routes.js','utf8');
+   vm.runInContext(helpers.slice(0,helpers.indexOf('// Logical pixels')),c);
+   let cuts=0,wood=0,chief=0;
+   const ctx=new Proxy({arc(){cuts++},drawImage(img,sx,...args){
+    if(img===art[3])wood++;
+    if(img===art[1]&&sx===288)chief++;
+    assert(args.every(Number.isFinite));
+   }},{get:(g,k)=>g[k]??noop});
+   await playThrough(skip,()=>{field.draw(ctx,380,1280,time/1000);read()});
+   if(!skip)assert(cuts>0&&wood>0&&chief>0);
+   if(!skip)assert.match(transcript.join(' '),/내일은.*아침.*생활관 청소.*훈련소 바닥.*침대 밑 찌르기.*카일.*보리여울.*제가 가겠습니다.*안 된다.*허락하마/s);
+   assert(log().completedIds.includes('caldeon:drill'));assert(log().completedIds.includes('caldeon:cleaning'));
+   c.loadMap(p.map);L.tick();assert(!events.active());assert.equal(c.mobs.length,0);
+   assert.equal(c.MAPS[p.map].npcs.find(n=>n.npcId==='kyle').npcName,'카일');
   }
   p.x=117;assert(L.portal());p.x=900;assert(s.talk());assert(!events.active());
   assert.equal(conversation.npcId,'royalCommander');

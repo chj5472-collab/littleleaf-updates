@@ -528,6 +528,10 @@ const LeafHarbor=(()=>{
    if(meeting!==scene||hero!==p||slot!==activeCharacterSlot||book!==journal()||map!==p.map||!started||
       !['complete','skip'].includes(result))return;
    book.palaceStep=next;
+   if(next===8||next===9){
+    academyCast(MAPS[map].npcs);
+    if(next===8)LeafChapter.populateDust();
+   }
    if(next===3){
     if(!LeafChapter.cross(palace,academy)){book.palaceStep=2;return}
    }else save();
@@ -749,6 +753,138 @@ const LeafHarbor=(()=>{
    });
   return true;
  }
+ const rival={...placeResident('tomas',academy,1060),npcId:'kyle',npcName:'카일',role:'',
+  line:'뭘 그렇게 봐? 네가 같이 가겠다고 했잖아.'};
+ const thought=line=>({speaker:'모험가',line});
+ const command=line=>({speaker:knight.npcName,caldeonFace:knight.frame,line});
+ const kyle=line=>({speaker:rival.npcName,caldeonFace:rival.frame,line});
+ const exchange=(...lines)=>({type:'dialogue',lines});
+ function academyCast(npcs){
+  npcs.length=0;
+  const step=palaceStep();
+  if(step===9)npcs.push({...knight,x:696,line:'허락은 했다. 둘이서 가는 이유를 잊지 마라.'},rival);
+  else if(step>=3&&step!==8)npcs.push(knight);
+ }
+ function morningOrders(step){
+  if(meeting||StoryEvents.active()||p.y!==GROUND)return false;
+  p.dir=p.x<knight.x?1:-1;
+  if(step===6)return runMeeting([exchange(
+   thought('기사단장님, 좋은 아침입니다! 오늘은 어떤 훈련부터 하면 됩니까?'),
+   command('일찍 일어났구나. 그럼 어제 하던 것부터 마저 하자꾸나.'),
+   thought('어제 하던 거라면…… 설마요.'),
+   command('생활관 청소다. 새벽에 순찰조가 돌아와서 바닥이 온통 흙투성이더구나.'),
+   thought('……네. 다녀오겠습니다.'),
+   thought('(검 잡는 법보다 빗자루 잡는 법을 먼저 익히겠네. 그래도 어제보단 빨리 끝낼 수 있겠지.)')
+  )],7);
+  if(LeafChapter.dustTotal()!==10)return false;
+  return runMeeting([exchange(
+   thought('생활관 청소 끝났습니다! 이번엔 침대 밑에 낀 흙까지 다 긁어냈습니다.'),
+   command('잘했다. 그럼 빗자루는 그대로 들고 있거라.'),
+   thought('……또 어디를 쓸면 됩니까?'),
+   command('바로 여기다. 훈련소 바닥에 모래가 굴러다니면 발을 디딜 때 미끄러진다.'),
+   thought('네에…… 알겠습니다.'),
+   thought('(내가 저기서 검을 휘두르면 누가 내 발밑도 쓸어 주려나. 에휴, 얼른 끝내자.)')
+  )],8);
+ }
+ // Two cuts. The first rocks the post, the second shears off the upper bundle.
+ function drawDrill(g,target,pose){
+  if(!atlas?.naturalWidth||!target?.naturalWidth)return;
+  const t=pose?.cut||0,clamp01=v=>Math.max(0,Math.min(1,v));
+  const up=clamp01((t-.21)/.16),down=clamp01((t-.57)/.17);
+  const fall=clamp01((t-.67)/.33),kick=clamp01((t-.31)/.23);
+  const rush=Math.sin(Math.PI*clamp01((t-.16)/.38)),lunge=Math.sin(Math.PI*down);
+  const x=1060+Math.round(19*rush+29*lunge),y=574;
+  g.save();g.translate(1160,y);
+  g.fillStyle='#30182566';g.beginPath();g.ellipse(0,0,40,5,0,0,Math.PI*2);g.fill();
+  drawFieldAtlas(g,target,552,2,190,152,84,-57,-63,114,63);
+  g.save();g.translate(Math.round(104*fall),-63+Math.round(50*fall*fall-68*Math.sin(Math.PI*fall)));
+  g.rotate(.23*Math.sin(kick*Math.PI)+fall*1.63);g.globalAlpha=clamp01((1-fall)*4);
+  if(t>.31&&t<.35||t>.67&&t<.72)g.filter='brightness(1.65)';
+  drawFieldAtlas(g,target,552,2,62,152,128,-57,-96,114,96);
+  g.restore();g.restore();
+  g.save();g.translate(x,y);
+  if(t>=.92)g.scale(-1,1);
+  g.fillStyle='#35152766';g.beginPath();g.ellipse(0,0,26,4,0,0,Math.PI*2);g.fill();
+  const lean=rush*.18+lunge*.28-.1*Math.sin(Math.PI*clamp01(t/.2));
+  g.drawImage(atlas,96,238,96,50,-48,-50,96,50);
+  g.translate(0,-49);g.rotate(lean);g.drawImage(atlas,96,144,96,95,-48,-95,96,95);
+  g.translate(21,-10);g.rotate(.83-2.28*up+2.42*down-lean);
+  g.fillStyle='#301d2c';g.fillRect(-20,-4,29,8);g.fillRect(2,-15,7,30);
+  g.fillStyle='#ffd276';g.fillRect(3,-13,5,26);g.fillRect(-21,-5,5,10);
+  g.beginPath();g.moveTo(9,-6);g.lineTo(83,-4);g.lineTo(99,0);g.lineTo(83,5);g.lineTo(9,6);g.closePath();
+  g.fillStyle='#ccf8ff';g.fill();g.lineWidth=2;g.strokeStyle='#263954';g.stroke();
+  g.fillStyle='#6c9bc5';g.fillRect(10,0,72,3);g.restore();
+  for(const [start,dir] of [[.21,-1],[.57,1]]){
+   const u=(t-start)/.24;
+   if(u>0&&u<1){
+    g.save();g.translate(x+20,509);g.scale(1,dir);g.globalAlpha=Math.min(1,4*(1-u));
+    for(const [r,color,w] of [[117,'#2785f5',14],[113,'#5feaff',10],[111,'#fffdec',4]]){
+     g.strokeStyle=color;g.lineWidth=w;g.beginPath();
+     g.arc(0,0,r,-1.24+Math.max(0,u-.62)*3,Math.min(1.13,-1.24+u*3.8));g.stroke();
+    }
+    g.restore();
+   }
+   const v=(t-start-.1)/.33;
+   if(v<=0||v>=1)continue;
+   g.save();g.globalAlpha=Math.min(1,4*(1-v));
+   for(let i=0;i<(dir===1?42:16);i++){
+    const a=i*2.4,r=(52+i%9*12)*v;
+    g.save();g.translate(1160+r*Math.cos(a)+v*37,502+r*Math.sin(a)-99*v+149*v*v);
+    g.rotate(a+v*6);g.fillStyle=['#fff6a2','#e99335','#fcfdff','#a85220'][i%4];
+    g.fillRect(0,0,4+i%11,2+i%2);g.restore();
+   }
+   g.restore();
+  }
+  if(pose?.chiefX!=null)drawChief(g,pose.chiefX,pose.face,pose.stride);
+ }
+ function rivalScene(){
+  if(meeting||palaceStep()!==8||MAPS[p.map]?.storyId!==academy||LeafChapter.dustTotal()!==5||
+     StoryEvents.active()||StoryDialogue.active()||p.y!==GROUND||Math.abs(p.vy)>.01||
+     typeof action!=='undefined'&&action)return false;
+  const pose={duel:true,cut:0,chiefX:null};
+  const cue=id=>{if(typeof leafSound!=='undefined')leafSound.play?.(id)};
+  const advance=t=>{
+   for(const [at,id] of [[.2,'adventurerSwordSwing'],[.31,'knifeContact'],[.56,'adventurerSwordSwing'],[.67,'hit']])
+    if(pose.cut<at&&t>=at)cue(id);
+   pose.cut=t;
+  };
+  return runMeeting([
+   {type:'face',dir:1},{type:'focus',x:1110,y:491,zoom:1.65,ms:440},
+   actor(1920,advance),{type:'wait',ms:220},
+   {type:'focus',x:950,y:481,zoom:1.24,ms:460},
+   {type:'walk',x:860,ms:Math.max(1,Math.abs(p.x-860)*4),follow:true},{type:'face',dir:1},
+   exchange(
+    kyle('입 벌리고 있으면 먼지 다 들어간다.'),
+    thought('……방금, 한 번에 벤 거야?'),
+    kyle('두 번. 첫 번째는 못 봤나 보네.'),
+    kyle('넌 그 빗자루로 무슨 검술을 배우는 중이야? 침대 밑 찌르기?'),
+    thought('웃기지 마! 나도 검만 있으면……!'),
+    thought('(아, 진짜 얄미워. 그런데…… 첫 번째 검은 뽑는 것조차 못 봤어.)'),
+    thought('(나도 저렇게 휘둘러 보고 싶다. 딱 한 번만이라도.)')
+   ),
+   {type:'focus',x:852,y:478,zoom:1.26,ms:280},
+   actor(1360,t=>{pose.chiefX=374+322*t;pose.face=1;pose.stride=t===1?0:Math.sin(10*Math.PI*t)}),
+   {type:'face',dir:-1},
+   exchange(
+    command('카일! 여기 있었구나. 보리여울에서 급히 사람을 보내 달라는 전갈이 왔다.'),
+    kyle('옆 마을에서요? 바로 다녀오겠습니다.'),
+    command('혼자 가지 마라. 둘이 한 조다. 같이 갈 사람을 한 명 데려가거라.'),
+    kyle('지금 남은 건 저뿐인데요. 아침에 마지막 조까지 전부 임무를 나갔습니다.'),
+    thought('제가 가겠습니다!'),
+    command('안 된다.'),
+    thought('아직 검을 가르쳐 주시지도 않았잖아요. 제가 뭘 할 수 있는지 한 번만 봐 주세요!'),
+    command('그래서 안 된다는 거다. 마을 사람들 목숨이 걸린 일이다. 널 시험할 자리가 아니야.'),
+    kyle('그럼 제가 얘랑 가겠습니다.'),
+    thought('……뭐?'),
+    kyle('아무도 없는 것보단 낫잖습니까.'),
+    kyle('아까 제가 발을 디딜 자리부터 쓸더군요. 투덜거리면서도요. 덕분에 마음 놓고 파고들었습니다.'),
+    thought('(그걸 보고 있었어……?)'),
+    command('……카일. 네가 앞장서거라. 무슨 일이 있어도 혼자 뛰어들지 마라. 너도 마찬가지다.'),
+    thought('그럼…… 저도 같이 가도 되는 겁니까?'),
+    command('그래. 허락하마. 둘이 가서, 반드시 둘이 돌아오너라.')
+   )
+  ],9,pose);
+ }
  const bedX=440;
  function reportCleaning(){
   const hero=p,slot=activeCharacterSlot,book=journal();
@@ -773,9 +909,14 @@ const LeafHarbor=(()=>{
   if(map.storyId===barracks&&palaceStep()===5&&Math.abs(p.x-bedX)<=83&&p.y===GROUND){
    if(meeting||StoryEvents.active()||typeof action!=='undefined'&&action)return false;
    return runMeeting([
+    exchange(thought('하루라도 빨리 검을 잡고 강해지고 싶은데……'),
+     thought('내일은…… 검을 잡을 수 있을까……')),
     {type:'fade',opacity:1,ms:1250},
     actor(1100,t=>{if(t>=.5)map.leafField.setNight(false)}),
-    {type:'fade',opacity:0,ms:1900}
+    {type:'fade',opacity:0,ms:1900},
+    exchange(thought('……벌써 아침이네.'),
+     thought('어제는 빗자루만 쥐었는데도 손바닥이 얼얼하네. 오늘은 진짜 검을 잡아 보는 거야!'),
+     thought('얼른 밖으로 나가서 기사단장님을 찾아뵙자!'))
    ],6);
   }
   let person,range=Infinity;
@@ -801,9 +942,11 @@ const LeafHarbor=(()=>{
    if(p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action)return false;
    return interview();
   }
+  if(person===knight&&(palaceStep()===6||palaceStep()===7&&LeafChapter.dustTotal()===10))return morningOrders(palaceStep());
   if(person===knight&&palaceStep()===4&&LeafChapter.dustTotal()===10)return reportCleaning();
   const {npcId,npcName,frame}=person;
-  const line=person===knight&&palaceStep()===5?'가서 푹 쉬어라. 생활관 문에서 가장 가까운 침대다.':
+  const line=person===knight&&palaceStep()===7?'생활관부터 쓸고 오너라. 흙이 마르기 전에.':
+   person===knight&&palaceStep()===5?'가서 푹 쉬어라. 생활관 문에서 가장 가까운 침대다.':
    person===knight&&palaceStep()===4?'생활관은 오른쪽이다. 맨발로 걸어도 좋을 만큼 깨끗이 쓸어 오너라.':person.line;
   StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[line],alwaysShow:true},'field',()=>{});
   return true;
@@ -848,6 +991,15 @@ const LeafHarbor=(()=>{
   if(place===city&&journal()?.cityIntro&&!p.story.springs?.active?.[fountain.id])
    return [fountain.x,fountain.y,'talk','사자 분수 앞에서 생명의 샘 등록'];
   const step=palaceStep(),map=MAPS[p.map];
+  if(step===8&&place===academy)return [];
+  if(step>=6&&step<=8){
+   const room=step===7&&LeafChapter.dustTotal()<10;
+   if(place===academy&&step!==8&&!room)return [knight.x,knight.y,'talk','기사단장과 대화'];
+   if(place===barracks&&room)return [];
+   const to=place===city?palace:place===academy?barracks:academy;
+   const link=map.fieldLinks?.find(e=>e.to===to);
+   if(link)return [link.x,link.y,'dropThrough',link.label+' 이동',true];
+  }
   if(step>=3&&step<=5){
    const report=step===4&&LeafChapter.dustTotal()===10;
    if(place===academy&&(step===3||report))return [knight.x,knight.y,'talk',report?'기사단장에게 보고하기':'기사단장과 대화'];
@@ -1061,7 +1213,10 @@ const LeafHarbor=(()=>{
     if(!art){
      const vista=new Image();vista.decoding='async';vista.src='assets/story/'+path+'.webp';
      art=npcs.length||storyId===academy?[vista,actors()]:[vista];
-     if(storyId===barracks)art.push(loadDust());
+     if(storyId===barracks||storyId===academy)art.push(loadDust());
+     if(storyId===academy){
+      const target=new Image();target.src='assets/story/leon-training/equipment.webp';art.push(target);
+     }
     }
     return art;
    }
@@ -1081,6 +1236,7 @@ const LeafHarbor=(()=>{
     }
     if(outside)guard.x=guardPosition();
     drawResidents(g,meeting?.pose?.aim?drawOrder:npcs,view,span,time);
+    if(storyId===academy&&palaceStep()===8)drawDrill(g,art[3],meeting?.pose);
     const scene=storyId===palace?meeting?.pose:null;
     if(scene?.chiefX!=null&&atlas?.naturalWidth)drawChief(g,scene.chiefX,scene.face,scene.stride);
     g.restore();return true;
@@ -1092,13 +1248,13 @@ const LeafHarbor=(()=>{
    },draw,enter(){
     if(storyId===barracks)loadDust();
     night=storyId===barracks&&palaceStep()===5;inspection=null;guard.x=post;
-    if(storyId===academy){npcs.length=0;if(palaceStep()>=3)npcs.push(knight)}
+    if(storyId===academy)academyCast(npcs);
     if(layers?.neighbors.complete&&!layers.neighbors.naturalWidth)loadNeighbors(layers.neighbors);
     return images()
    },shadow(g,a){WindForest.shadow(g,a,574,[])},
-    slime:storyId===barracks?drawDust:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
+    slime:storyId===barracks||storyId===academy?drawDust:()=>false,burst(){},sign(){},place:()=>null,portalHeight:140};
+   if(storyId===academy||storyId===barracks)leafField.dustMove=dustMove;
    if(storyId===barracks){
-    leafField.dustMove=dustMove;
     leafField.setNight=enabled=>{night=!!enabled};
     leafField.isNight=()=>night;
    }
@@ -1134,5 +1290,5 @@ const LeafHarbor=(()=>{
   for(const job of Object.keys(docks))installDock(maps,ids,job);
   installCapital(maps,ids);
  }
- return Object.freeze({install,guardTalk,residentTalk,armorDirections,afterSpring,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
+ return Object.freeze({install,rivalScene,guardTalk,residentTalk,armorDirections,afterSpring,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
 })();

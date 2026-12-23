@@ -441,7 +441,7 @@ const Story=(()=>{
   }
   if(MAPS[p.map]?.ascent!=null){prepareDropArt();return AscentHunt.populate(MAPS[p.map]);}
   if(chapter()||forestEnd()&&travel()){mobs=mobs.filter(m=>!m.storyMob);
-   if(locations()==='caldeonBarracks')return LeafChapter.populateDust();
+   if(['caldeonBarracks','caldeonAcademy'].includes(locations()))return LeafChapter.populateDust();
    const plan=LeafChapter.spawnInfo();
    if(plan)for(let i=0;i<plan.cap;i++)summon(725+i*207,plan.boss,'story');
    return}

@@ -221,25 +221,29 @@ window.LeafChapter=(()=>{
   save();hud();return true;
  }
  const dustCount=10;
- const cleared=()=>state()?.dustCleared||0;
+ const dustKey=()=>state()?.palaceStep===7?'roomDust':state()?.palaceStep>=8?'academyDust':'dustCleared';
+ const cleared=()=>state()?.[dustKey()]||0;
+ const dustMap=()=>state()?.palaceStep===8?'caldeonAcademy':'caldeonBarracks';
+ const cleaning=()=>hasBroom()&&[4,7,8].includes(state().palaceStep)&&place()===dustMap();
  const swept=i=>!!(cleared()&(1<<i));
- function dustTotal(){
+ function dustTotal(mask=cleared()){
   let count=0;
-  for(let i=0;i<dustCount;i++)if(swept(i))count++;
+  for(let i=0;i<dustCount;i++)if(mask&(1<<i))count++;
   return count;
  }
+ const needsBroom=()=>cleaning()&&dustTotal()<(state().palaceStep===8?5:dustCount);
  function populateDust(){
-  if(place()!=='caldeonBarracks'||!hasBroom())return;
-  const width=MAPS[p.map].width;
-  for(let i=0;i<dustCount;i++){
+  if(!cleaning())return;
+  const outside=state().palaceStep===8,width=MAPS[p.map].width;
+  for(let i=0;i<(outside?5:dustCount);i++){
    if(swept(i))continue;
-   const x=Math.round(390+i*(width-560)/(dustCount-1));
+   const x=outside?460+i*110:Math.round(390+i*(width-560)/(dustCount-1));
    mobs.push(Object.assign(spawn(x,GROUND),{storyMob:true,source:'cleaning',dust:true,dustIndex:i,
     name:'먼지구름',level:0,hp:3,maxHP:3,xp:0,touch:0}));
   }
  }
  function sweep(m,kind){
-  return kind==='basic'&&broomWorn()&&place()==='caldeonBarracks'&&mobs.includes(m)&&!swept(m.dustIndex);
+  return kind==='basic'&&broomWorn()&&cleaning()&&mobs.includes(m)&&!swept(m.dustIndex);
  }
  function spawnInfo(){
   const level=MAPS[p.map]?.huntLevel;
@@ -250,7 +254,7 @@ window.LeafChapter=(()=>{
  function kill(m,kind){
   if(m.dust){
    if(m.alive!==false||m.hp!==0||!sweep(m,kind))return;
-   state().dustCleared=cleared()|(1<<m.dustIndex);
+   state()[dustKey()]=cleared()|(1<<m.dustIndex);
    // Leave the defeated sprite for the engine's short death animation.
    save();hud();return;
   }
@@ -724,7 +728,7 @@ window.LeafChapter=(()=>{
    objectives:[{kind:'spring',label:'칼데온 생명의 샘 등록',count:Number(done),total:1}]};
  }
  function palaceQuests(preview=false){
-  const step=preview?5:state()?.palaceStep||0;
+  const step=preview?8:state()?.palaceStep||0;
   if(!step||!preview&&!cityRegistered())return [];
   const armorer=MAPS[Story.ids.caldeonCity]?.npcs?.find(n=>n.npcId==='armorMerchant')?.npcName||'방어구 상인';
   const quests=[
@@ -738,7 +742,7 @@ window.LeafChapter=(()=>{
     objectives:[{kind:'talk',label:MAPS[map].name+' · '+npc+'과 대화',count:Number(done),total:1}]};
   });
   if(step>=4){
-   const count=dustTotal(),done=count===dustCount,inside=place()==='caldeonBarracks';
+   const count=dustTotal(state()?.dustCleared||0),done=count===dustCount,inside=place()==='caldeonBarracks';
    const label=done?'먼지구름 청소 완료':!inside?'기사단 생활관으로 이동':!broomWorn()?
     '인벤토리 장비 탭에서 빗자루 장착':'빗자루 기본 공격으로 먼지구름 제거';
    quests.push({
@@ -759,6 +763,21 @@ window.LeafChapter=(()=>{
     if(step>=5)add('rest','칼데온에서의 첫날밤',Story.ids.caldeonBarracks,
      inside?'입구 쪽 첫 번째 침대에서 잠들기':'기사단 생활관으로 돌아가기',
      '기사단 생활관으로 돌아가 문에서 가장 가까운 침대에서 하룻밤 쉬자.',step>=6);
+    const training=Story.ids.caldeonAcademy;
+    if(step>=6)add('morning','오늘은 검을 잡을 수 있을까?',training,'기사단장 찾아가기',
+     '아침이 밝았다. 훈련소로 나가 기사단장을 만나자.',step>=7,'knightCommander');
+    const sweepQuest=(id,title,map,key,total,finished)=>{
+     const count=dustTotal(state()?.[key]||0);
+     const label=p.map!==map?MAPS[map].name+' 이동':count===total?'먼지구름 제거 완료':
+      broomWorn()?'빗자루로 먼지구름 제거':'인벤토리 장비 탭에서 빗자루 장착';
+     add(id,title,map,label,'빗자루를 장착하고 '+MAPS[map].name+'의 먼지구름을 쓸어 내자.',finished);
+     quests.at(-1).objectives=[{kind:'kill',label,count,total}];
+    };
+    const clean=step>=8||dustTotal(state()?.roomDust||0)===dustCount;
+    if(step>=7)sweepQuest('roomAgain','어제 분명 다 쓸었는데',Story.ids.caldeonBarracks,'roomDust',dustCount,clean);
+    if(step>=7&&(clean||preview))add('morningReport','이번에야말로',training,'기사단장에게 보고하기',
+     '생활관 청소를 마쳤다. 기사단장에게 돌아가자.',step>=8,'knightCommander');
+    if(step>=8)sweepQuest('drill','검 끝과 빗자루 끝',training,'academyDust',5,step>=9);
    }
   }
   return quests;
@@ -798,7 +817,11 @@ window.LeafChapter=(()=>{
   if(q.map===Story.ids.leafHarbor)j.items[api.paths[job].ticket]=1;
   else{
    Object.assign(j,{farewellJob:job,passageJob:job,arrivedJob:job,gatePermit:q.id!=='caldeon:gate',
-    cityIntro:q.step!=null,palaceStep:q.step>=5?q.step-1:q.step||0});
+    cityIntro:q.step!=null,palaceStep:({
+     'caldeon:cleanReport':4,'caldeon:rest':5,'caldeon:morning':6,
+     'caldeon:roomAgain':7,'caldeon:morningReport':7,'caldeon:drill':8
+    })[q.id]??q.step??0});
+   if(q.step>=9)j.roomDust=(1<<dustCount)-1;
    if(q.step>=5)Object.assign(j,{dustCleared:(1<<dustCount)-1,dustThought:dustCount});
    const springs=a.springs??={};
    springs.active??={};
@@ -852,6 +875,8 @@ window.LeafChapter=(()=>{
  }
  function tick(){
   if(!started||!p.story||window.leafLoading||Story.paused||menuOpen||p.hp<=0||StoryTrial.active())return;
+  if(place()==='caldeonAcademy'&&state()?.palaceStep===8&&dustTotal()===5)
+   return LeafHarbor.rivalScene();
   if(place()==='caldeonBarracks'&&state()?.palaceStep===4){
    const book=state(),count=dustTotal(),at=count===dustCount?dustCount:count>=5?5:0;
    if(at>(book.dustThought||0)&&!StoryDialogue.active()&&!StoryEvents.active()&&
@@ -899,6 +924,6 @@ window.LeafChapter=(()=>{
   if(city)list.push(city,...palaceQuests());
   return list;
  }
- return {debugRoutes,debugRouteId,debugRouteStart,hasBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
+ return {debugRoutes,debugRouteId,debugRouteStart,hasBroom,needsBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

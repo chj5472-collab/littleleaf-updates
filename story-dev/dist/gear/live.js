@@ -489,11 +489,11 @@ window.LeafGearUI=(()=>{
    const a=p.story;
    if(window.LeafChapter?.hasBroom?.()){
     const worn=LeafChapter.broomWorn();
-    const tool=add(broomIcon(),'기사단 빗자루 · 생활관 청소용',worn,()=>{
+    const tool=add(broomIcon(),'기사단 빗자루 · 청소용',worn,()=>{
      if(!LeafChapter.toggleBroom(uid=>perform(host,'unequip',{uid})))return;
      field.reset();refreshInventory();
     },null,'',()=>({tag:'퀘스트 장비',detail:'장착 후 기본 공격으로 먼지구름을 세 번 쓸어 내세요.'}));
-    if(!worn&&MAPS[p.map]?.storyId==='caldeonBarracks'&&LeafChapter.dustTotal()<10)tool.classList.add('ll-objective');
+    if(!worn&&LeafChapter.needsBroom?.())tool.classList.add('ll-objective');
    }
    if(a?.id==='farm'&&a.status==='active'&&a.hoeIssued){
     const hoe=add(hoeIcon(),'베론의 호미 · 당근 수확용 농기구',!!a.hoe,a.hoe?null:()=>{
