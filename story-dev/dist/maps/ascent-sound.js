@@ -18,7 +18,7 @@ window.AscentSound=(()=>{
  function enter(map){
   for(const s of voices){s.stop();s.disconnect()}
   voices.clear();
-  const id=map.storyId==='cave'?'mossback':map.rabbit??ids[map.ascent]??
+  const id=map.storyId==='cave'?'mossback':map.prairie??map.rabbit??ids[map.ascent]??
    (map.storyId?StoryField.monsterId(map,false,'story'):null);
   if(!id){bank=null;return}
   if(id!==bank?.id)bank={id,retry:0};

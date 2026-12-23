@@ -28,7 +28,7 @@ window.LeafChapter=(()=>{
  // Keep Caldeon's field links usable after the academy ceremony.
  const promoted=()=>p.job==='warrior'&&state()?.palaceStep>=17&&state().arrivedJob==='warrior';
  const completed=()=>(!p.job||promoted())&&!!p.story?.chapter&&state()?.index>=3;
- const trail=id=>!!MAPS[Story.ids[id]]?.rabbit||!!MAPS[Story.ids[id]]?.landingJob||MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
+ const trail=id=>!!MAPS[Story.ids[id]]?.prairie||!!MAPS[Story.ids[id]]?.rabbit||!!MAPS[Story.ids[id]]?.landingJob||MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
  const travel=()=>on()||completed()&&(['wind','windhaven','hall'].includes(place())||trail(place()));
  const number=()=>(state()?.index||0)+1;
  const place=()=>MAPS[p.map]?.pathHall?'hall':MAPS[p.map]?.storyId;

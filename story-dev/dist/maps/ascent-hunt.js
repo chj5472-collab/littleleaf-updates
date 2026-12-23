@@ -10,7 +10,10 @@ const AscentHunt=(()=>{
   ['thornBoar',102,8,14,.84,4,6,.44],
   ['blightGuard',120,9,15,.86,4,7,.46],
   ['cloverRabbit',128,9,15,.86,4,7,.48],
-  ['puffRabbit',142,10,16,.86,4,7,.50]
+  ['puffRabbit',142,10,16,.86,4,7,.50],
+  ['dewFrog',158,11,16,.86,5,8,.50],
+  ['poppyFox',176,12,17,.87,5,9,.50],
+  ['barleyPheasant',196,13,18,.88,6,10,.50]
  ];
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const sheets=[];
@@ -30,7 +33,7 @@ const AscentHunt=(()=>{
     spans=spans.flatMap(([l,h])=>[[l,Math.min(h,r.x-92)],[Math.max(l,r.x+92),h]]);
    for(const [a,z] of spans){
     if(z-a<86)continue;
-    const n=b.y===574?(map.rabbit?Math.max(1,Math.floor((z-a)/450)):5):z-a>=580?2:1;
+    const n=b.y===574?(map.rabbit||map.prairie?Math.max(1,Math.floor((z-a)/450)):5):z-a>=580?2:1;
     for(let i=0;i<n;i++){
      const l=a+(z-a)*i/n+(i?56:0),h=a+(z-a)*(i+1)/n-(i<n-1?56:0);
      out.push({l,h,x:(l+h)/2,y:b.y,k:map.ascent});
@@ -77,6 +80,7 @@ const AscentHunt=(()=>{
  function strike(m,dt){
   // Advance the swing even on contact. Both hits share the engine's damage and immunity.
   if(!m.alive)return false;
+  if(m.site.k>=6)return BarleyHunt.strike(m,dt);
   if(m.site.k>=4)return rabbitStrike(m,dt);
   if(swingHit(m,dt))return true;
   return m.hurt<=0&&m.stun<=0&&immune<=0&&!Story.god&&
@@ -204,6 +208,7 @@ const AscentHunt=(()=>{
  }
  function draw(g,m,time){
   const k=m.site.k,art=image(k);
+  if(k>=6)return BarleyHunt.draw(g,m,time,art);
   if(!art.naturalWidth||m.y+StoryCamera.lift()<-30||m.y+StoryCamera.lift()>H+150||Math.abs(m.x-StoryCamera.left()-W/2)>W/2+200)return;
   if(k>=4)return drawRabbit(g,m,time,art);
   const fade=m.alive?0:clamp(1-m.death/fadeSeconds,0,1);

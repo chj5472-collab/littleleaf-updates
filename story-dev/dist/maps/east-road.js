@@ -5,7 +5,10 @@ const EastRoad=(()=>{
   ['caldeonEastGate','칼데온 성벽 입구 (동쪽)','gate',25],
   ['eastCaravan','교역마차 야영지','camp',21],
   ['cloverMeadow','네잎풀 초원','clover'],
-  ['dandelionWay','민들레 바람길','dandelion']
+  ['dandelionWay','민들레 바람길','dandelion'],
+  ['dewbrookMeadow','이슬내 초원','dewbrook',null,6,'이슬방울개구리','dewFrog'],
+  ['poppyHill','꽃바람 언덕','poppy',null,7,'꽃꼬리여우','poppyFox'],
+  ['barleyFields','황금보리 들녘','barley',null,8,'보리깃꿩','barleyPheasant']
  ];
  const cache=new Map();
  function image(key){
@@ -15,25 +18,44 @@ const EastRoad=(()=>{
   return cache.get(key);
  }
  // Each band is a walkable chain of broad shelves, with ascent at alternating ends.
- function terrain(map,wind){
-  const widths=wind?[520,790,590,740,490,760]:[760,560,680,520,810,570];
-  const offsets=wind?[[2,1,0,1,2,1],[0,1,2,1,0,1],[2,1,0,1,2,1],[0,0,1,1,0,0]]:
-   [[0,1,2,1,1,0],[1,2,1,0,1,2],[0,1,2,2,1,0],[0,0,1,0,0,1]];
+ // Each crossing has its own slope, jump rhythm and rope positions.
+ const grasslands={
+  dewbrook:{
+   widths:[610,750,520,620,735,645],
+   rows:[[1,0,0,1,2,1],[2,1,0,0,1,2],[0,1,2,1,0,1],[0,0,1,1,0,0]],
+   ropes:[[1,4],[0,3,5],[1,4],[0,2,5]]
+  },
+  poppy:{
+   widths:[560,490,580,460,580,490,640],
+   rows:[[0,1,2,1,0,1,0],[1,2,1,0,1,2,1],[0,1,0,1,2,1,0],[1,0,1,0,1,0,1]],
+   ropes:[[0,3,6],[1,4],[0,2,5],[1,3,6]]
+  },
+  barley:{
+   widths:[820,750,880,690,820],
+   rows:[[0,0,1,2,2],[2,1,1,0,0],[0,1,1,2,1],[1,1,0,0,1]],
+   ropes:[[1,3],[0,2,4],[1,3],[0,2,4]]
+  }
+ };
+ function terrain(map,wind,layout){
+  const widths=layout?.widths||(wind?[520,790,590,740,490,760]:[760,560,680,520,810,570]);
+  const offsets=layout?.rows||(wind?[[2,1,0,1,2,1],[0,1,2,1,0,1],[2,1,0,1,2,1],[0,0,1,1,0,0]]:
+   [[0,1,2,1,1,0],[1,2,1,0,1,2],[0,1,2,2,1,0],[0,0,1,0,0,1]]);
   const climbs=[],bands=[];
   for(const [r,row] of offsets.entries()){
    const sizes=r%2?[...widths].reverse():widths;
-   const gap=Math.floor((map.width-220-sizes.reduce((a,b)=>a+b,0))/5);
+   const gap=Math.floor((map.width-220-sizes.reduce((a,b)=>a+b,0))/(sizes.length-1));
    let x=110;
    const band=row.map((rise,i)=>{
-    const b={x,w:sizes[i],y:[474,-26,-526,-926][r]-rise*100};
+    const y=layout?[410,-34,-490,-942][r]-rise*90:[474,-26,-526,-926][r]-rise*100;
+    const b={x,w:sizes[i],y};
     x+=b.w+gap;
     // Clear the portal, its label and the arrival point at both ends of the road.
     if(!r&&i===0){b.x+=240;b.w-=240}
-    if(!r&&i===5)b.w-=240;
+    if(!r&&i===sizes.length-1)b.w-=240;
     map.platforms.push(b);return b;
    });
    bands.push(band);
-   const columns=wind?[[0,4],[1,4,5],[0,2,4],[1,3,5]]:[[2,4],[0,3,5],[1,2,4],[0,3,5]];
+   const columns=layout?.ropes||(wind?[[0,4],[1,4,5],[0,2,4],[1,3,5]]:[[2,4],[0,3,5],[1,2,4],[0,3,5]]);
    for(const i of columns[r]){
     const up=band[i],low=bands[r-1]?.[i]||{x:0,w:map.width,y:574};
     const x=Math.round((Math.max(up.x,low.x)+Math.min(up.x+up.w,low.x+low.w))/2);
@@ -46,7 +68,7 @@ const EastRoad=(()=>{
   const hunt=crop==null;
   let art;
   function images(){
-   return art??=[image('east/'+key),...(hunt?[image('ascent/decks'),image('east/turf')]:[image('caldeon/kyle'),image('caldeon/kyle-walk'),LeafHarbor.actors()])];
+   return art??=[image('east/'+key),...(hunt?[image('ascent/decks'),image('east/turf'),...(map.prairie?[AscentHunt.image(map.ascent)]:[])]:[image('caldeon/kyle'),image('caldeon/kyle-walk'),LeafHarbor.actors()])];
   }
   function draw(g,view,span,time,state,lift=0){
    const [bg,rock,grass]=images();
@@ -58,7 +80,13 @@ const EastRoad=(()=>{
    }else{
     const u=Math.max(0,Math.min(1,view/(map.width-span)));
     const v=Math.max(0,Math.min(1,lift/-map.cameraTop));
-    g.drawImage(bg,Math.round((bg.naturalWidth-span)*u),Math.round((bg.naturalHeight-720)*(1-v)),span,720,0,0,span,720);
+    if(map.prairie){
+     // Preserve the bridge, hilltop and mill above the player on the lowest tier.
+     const sw=Math.min(bg.naturalWidth,Math.max(span,1504)),sh=Math.round(sw*720/span);
+     g.imageSmoothingEnabled=true;
+     g.drawImage(bg,Math.round((bg.naturalWidth-sw)*u),Math.round((bg.naturalHeight-sh)*(1-v)),sw,sh,0,0,span,720);
+     g.imageSmoothingEnabled=false;
+    }else g.drawImage(bg,Math.round((bg.naturalWidth-span)*u),Math.round((bg.naturalHeight-720)*(1-v)),span,720,0,0,span,720);
     g.translate(-view,lift);
     if(lift<146){
      const size=grass.naturalWidth;
@@ -80,13 +108,16 @@ const EastRoad=(()=>{
  }
  function install(maps,ids){
   if(ids.caldeonEastGate!=null)return;
-  for(const [storyId,name,key,crop] of fields){
+  for(const [storyId,name,key,crop,ascent,mob,prairie] of fields){
    const hunt=crop==null;
    const map={storyId,name,caldeon:true,music:key==='gate'?'caldeon':'cloverCaravan',width:hunt?4500:1962,
     height:hunt?2160:720,cameraTop:hunt?-1440:0,groundY:574,platforms:[],localLinks:[],npcs:[],
     labSpawn:hunt?4180:key==='gate'?1640:1710,range:'칼데온 동쪽',min:10,skin:0,hp:1,xp:0,touch:0,goal:0};
    map.leafField=field(map,key,crop);
-   if(hunt){
+   if(prairie){
+    Object.assign(map,{ascent,mob,prairie,min:7+ascent,range:'Lv.'+(7+ascent)});
+    terrain(map,false,grasslands[key]);
+   }else if(hunt){
     const wind=key==='dandelion';
     Object.assign(map,{ascent:wind?5:4,rabbit:wind?'puffRabbit':'cloverRabbit',
      mob:wind?'솜털토끼':'클로버토끼',min:wind?12:11,range:wind?'Lv.12':'Lv.11'});
@@ -94,9 +125,12 @@ const EastRoad=(()=>{
    }
    ids[storyId]=maps.push(map)-1;
   }
-  const clover=maps[ids.cloverMeadow],wind=maps[ids.dandelionWay];
-  clover.localLinks.push({to:wind.storyId,x:150,arrival:wind.width-320,dir:-1});
-  wind.localLinks.push({to:clover.storyId,x:wind.width-150,arrival:320,dir:1});
+  const road=fields.slice(2).map(([id])=>maps[ids[id]]),clover=road[0];
+  for(let i=1;i<road.length;i++){
+   const prev=road[i-1],next=road[i];
+   prev.localLinks.push({to:next.storyId,x:150,arrival:next.width-320,dir:-1});
+   next.localLinks.push({to:prev.storyId,x:prev.width-150,arrival:320,dir:1});
+  }
   const city=maps[ids.caldeonCity],gate=maps[ids.caldeonEastGate],camp=maps[ids.eastCaravan];
   const connect=(a,b,x,arrival,dir)=>{
    const from=a.storyId,to=b.storyId;
@@ -109,7 +143,7 @@ const EastRoad=(()=>{
   connect(gate,camp,125,1650,-1);connect(camp,gate,1840,325,1);
   connect(camp,clover,125,4180,-1);
   clover.localLinks.push({to:camp.storyId,x:4350,arrival:320,dir:1});
-  for(const m of [clover,wind])m.returnLinks=m.localLinks.map(e=>e.to);
+  for(const m of road)m.returnLinks=m.localLinks.map(e=>e.to);
  }
  return Object.freeze({install});
 })();

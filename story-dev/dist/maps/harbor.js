@@ -1227,6 +1227,7 @@ const LeafHarbor=(()=>{
   const route={caldeonCommander:academy,caldeonBarracks:academy,caldeonYard:academy,
    caldeonAcademy:city,caldeonPalace:city,landing_warrior:gate,caldeonGate:city,caldeonCity:east,
    caldeonEastGate:caravan,eastCaravan:meet?east:'cloverMeadow',cloverMeadow:caravan,dandelionWay:'cloverMeadow'};
+  if(map.prairie)route[place]=map.localLinks.find(edge=>edge.dir>0)?.to;
   if(step>=17){
    const task=LeafChapter.patrol();
    if(!task)return [];
@@ -1234,7 +1235,7 @@ const LeafHarbor=(()=>{
     if(place===academy)return [788,574,'talk',task.ready?'기사단장에게 보고하기':'기사단장과 대화'];
     Object.assign(route,{caldeonCity:academy,caldeonEastGate:city,eastCaravan:east});
    }else{
-    if(task.field===place||task.stage===3&&map.rabbit)return [];
+    if(task.field===place||task.stage===3&&(map.rabbit||map.prairie))return [];
     if(task.stage!==1)route.cloverMeadow='dandelionWay';
    }
   }else if(step===16&&place===academy)return [];

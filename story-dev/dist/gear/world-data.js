@@ -130,10 +130,13 @@ const LeafAtlasData=(()=>{
   // Moving left from the city follows the actual field exits. The gate is
   // shared by both detail maps but belongs to one overview marker.
   const roadFields=[
-   ['caldeonEastGate','동쪽 성벽 입구',704,267,'wall','gate','70%'],
-   ['eastCaravan','교역마차 야영지',548,137,'camp','camp','32%'],
-   ['cloverMeadow','네잎풀 초원',394,267,'tree','clover','80%'],
-   ['dandelionWay','민들레 바람길',240,137,'tree','dandelion','20%']
+   ['caldeonEastGate','동쪽 성벽 입구',710,265,'wall','gate','70%'],
+   ['eastCaravan','교역마차 야영지',623,133,'camp','camp','32%'],
+   ['cloverMeadow','네잎풀 초원',531,264,'tree','clover','80%'],
+   ['dandelionWay','민들레 바람길',441,133,'tree','dandelion','20%'],
+   ['dewbrookMeadow','이슬내 초원',351,265,'tree','dewbrook','37%'],
+   ['poppyHill','꽃바람 언덕',260,133,'tree','poppy','19%'],
+   ['barleyFields','황금보리 들녘',170,265,'farm','barley','27%']
   ];
   const district=id=>id==='landing_warrior'?'port':
    id==='boriyeoul'||roadFields.some(([key])=>key===id)?'barley':'castle';
@@ -159,7 +162,7 @@ const LeafAtlasData=(()=>{
     const map=MAPS.find(m=>m.storyId===id);
     const n=pin(id,name,x,y,kind,'world-atlas/views/east-'+key);
     n.landscapePosition=position;
-    if(map?.rabbit){
+    if(map?.rabbit||map?.prairie){
      n.monster=map.mob;
      n.level=n.level??map.min;
     }
@@ -167,7 +170,7 @@ const LeafAtlasData=(()=>{
    });
    const road=nodes.slice(1).map((n,i)=>[nodes[i].id,n.id]);
    // Keep the village marker separate until the final portal exists.
-   nodes.push(pin('boriyeoul','보리여울 마을',92,267,'farm'));
+   nodes.push(pin('boriyeoul','보리여울 마을',84,133,'farm'));
    return {title:'보리여울 일대',nodes,road};
   }
   return {title:'칼데온 일대',nodes:[

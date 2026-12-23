@@ -2205,9 +2205,15 @@ test('Caldeon spring through warrior promotion, including a fresh character with
     assert.equal(L.focus()[0],4350);assert.match(visit(),/13레벨이 됐/);
    }
    assert(!L.capitalTask());assert(!L.patrol());
-
-
-
+   for(const id of ['dewbrookMeadow','poppyHill','barleyFields']){
+    const before=p.xp;
+    huntField(id,1);assert(p.xp>before);assert(L.travel());
+    p.story=JSON.parse(JSON.stringify(p.story));s.restore();
+    assert.equal(p.map,s.ids[id]);assert(!L.patrol());
+    assert.equal(JSON.stringify(p.story.journal.windhaven.rabbitKills),oldHunt);
+    assert(!p.story.journal.windhaven.rabbitScene);
+   }
+   c.loadMap(academy);
   }
   p.x=117;assert(L.portal());assert.equal(p.map,s.ids.caldeonCity);p.x=5090;assert(L.portal());p.x=900;assert(s.talk());assert(!events.active());
   assert.equal(conversation.npcId,'royalCommander');
@@ -2245,12 +2251,12 @@ test('Caldeon and the four ship landings allow direct Windhaven returns without 
  assert(api.use('return_nearest',0).ok);assert.equal(p.map,s.ids.caldeonCity);
  assert.equal(p.x,c.MAPS[p.map].spring.x);
 });
-test('F8 east road previews and round trip between the two grasslands',()=>{
+test('F8 east road previews and round trip through all five grasslands',()=>{
  const {s,c,p,get,f8}=harborLab(),ui=get('lab-map');
  const t=vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+
   ';EastRoad.install(MAPS,Story.ids);TerrainTraversal',c);
  const history=JSON.stringify(p.story.history);
- for(const id of ['caldeonEastGate','eastCaravan','dandelionWay','cloverMeadow']){
+ for(const id of ['caldeonEastGate','eastCaravan','dandelionWay','dewbrookMeadow','poppyHill','barleyFields','cloverMeadow']){
   f8();const option=ui.options.find(o=>o.value===String(s.ids[id]));
   assert.match(option.text,/^\(전사\)/);
   ui.value=option.value;get('lab-go').onclick();assert.equal(p.map,s.ids[id]);
@@ -2268,8 +2274,38 @@ test('F8 east road previews and round trip between the two grasslands',()=>{
    assert.equal(s.localPortals().length,0);assert.equal(m.fieldLinks.length,2);
    assert(!m.traversal);assert.equal(m.platforms.length,0);continue;
   }
-  assert.equal(s.localPortals().length,id==='cloverMeadow'?2:1);assert.equal(m.platforms.length,24);
+  assert.equal(s.localPortals().length,id==='barleyFields'?1:2);
+  assert.equal(m.platforms.length,({poppyHill:28,barleyFields:20})[id]??24);
+  for(const edge of s.localPortals()){
+   const dest=c.MAPS[s.ids[edge.to]];
+   assert((dest.localLinks||dest.fieldLinks).some(back=>back.to===id&&Math.abs(back.x-edge.arrival)>140));
+  }
   t.enter(m);
+  if(m.prairie){
+   // The bottom row clears both portals. Test every shelf in both directions at base speed.
+   const land=(x,y,vx,vy,dt)=>{
+    for(let frame=0;frame<3/dt;frame++){
+     const last=y;
+     x+=vx*dt;vy+=1550*dt;y+=vy*dt;
+     const b=m.platforms.find(o=>t.landed(o,x,last,y,vy));
+     if(b)return b.y;
+     if(y>=574)return 574;
+    }
+    assert.fail('unreachable floor');
+   };
+   const cols=m.platforms.length/4;
+   for(const [index,b] of m.platforms.entries()){
+    const x=b.x+b.w/2;
+    const lower=Math.min(574,...m.platforms.filter(q=>q.y>b.y&&q.x-12<x&&q.x+q.w+12>x).map(q=>q.y));
+    for(const dt of [.033,1/60,1/120]){
+     assert.equal(land(x,b.y+2,0,110,dt),lower);
+     if(index%cols===0)continue;
+     const left=m.platforms[index-1];
+     assert.equal(land(left.x+left.w-14,left.y,260,-650,dt),b.y);
+     assert.equal(land(b.x+14,b.y,-260,-650,dt),left.y);
+    }
+   }
+  }
   for(const r of m.traversal.climbs){
    const on=y=>m.platforms.some(b=>b.y===y&&r.x>b.x+30&&r.x<b.x+b.w-30);
    assert(on(r.top)&&(r.bottom===574||on(r.bottom)));
@@ -2283,8 +2319,14 @@ test('F8 east road previews and round trip between the two grasslands',()=>{
  const src=installTravel(c);
  Object.assign(c,{platforms:c.MAPS[p.map].platforms,StoryActors:{minimapEntries:()=>[]},LeafMinimap:{render:d=>c.mini=d},$:()=>null,druidGardenRank:()=>0});
  vm.runInContext(src.match(/function drawLocalMap\(\)\{[^]*?\n\}/)[0],c);
- for(const [x,to,arrival] of [[150,'dandelionWay',4180],[4350,'cloverMeadow',320]]){
-  c.drawLocalMap();assert.deepEqual(Array.from(c.mini.portals,e=>e.x),x===150?[150,4350]:[x]);
+ for(const [x,to,arrival] of [
+  [150,'dandelionWay',4180],[150,'dewbrookMeadow',4180],[150,'poppyHill',4180],[150,'barleyFields',4180],
+  [4350,'poppyHill',320],[4350,'dewbrookMeadow',320],[4350,'dandelionWay',320],[4350,'cloverMeadow',320]
+ ]){
+  c.platforms=c.MAPS[p.map].platforms;
+  c.drawLocalMap();
+  assert.deepEqual(Array.from(c.mini.portals,e=>e.x).sort((a,b)=>a-b),p.map===s.ids.barleyFields?[4350]:[150,4350]);
+  assert(c.mini.portals.some(e=>e.x===x&&e.name===c.MAPS[s.ids[to]].name));
   p.x=x;p.y=474;assert(!c.travelPortal());p.y=574;
   assert(c.travelPortal());assert.equal(p.map,s.ids[to]);assert.equal(p.x,arrival);assert(!c.travelPortal());
  }
@@ -2336,6 +2378,69 @@ test('F8 east road rabbits patrol safe spans, strike, stagger, die and respawn',
   m.t=0;p.x=150;hunt.respawn();assert(c.mobs[idx].alive);assert.equal(c.mobs[idx].monsterId,species);
  }
 });
+test('Barley road has three independent attacks with dodge windows, stagger, materials and field respawns',()=>{
+ const {s,c,p,get,f8}=harborLab();
+ c.immune=0;
+ const sounds=[];
+ c.AscentSound={play:(m,i)=>sounds.push([m.monsterId,i])};
+ for(const file of ['gear/materials','maps/barley-hunt','gear/world-data','maps/east-road'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/'+file+'.js','utf8'),c);
+ const hunt=vm.runInContext('EastRoad.install(MAPS,Story.ids);AscentHunt',c);
+ const route=vm.runInContext("LeafAtlasData.warriorView({warrior:true,nodes:[]},'barley')",c);
+ assert.deepEqual(Array.from(route.nodes,n=>n.id),['caldeonEastGate','eastCaravan','cloverMeadow','dandelionWay','dewbrookMeadow','poppyHill','barleyFields','boriyeoul']);
+ assert.equal(route.road.length,6);
+ for(const [i,[key,species,material]] of [
+  ['dewbrookMeadow','dewFrog','dew_cup'],['poppyHill','poppyFox','fox_poppy'],['barleyFields','barleyPheasant','barley_plume']
+ ].entries()){
+  const map=c.MAPS[s.ids[key]],lv=13+i;
+  assert(!map.rabbit);assert.equal(map.min,lv);
+  const marker=route.nodes.find(n=>n.id===key);
+  assert.equal(marker.monster,map.mob);assert.equal(marker.level,lv);
+  const def=c.LeafMaterials.forMonster(species);
+  assert.equal(def.id,material);assert.equal(def.source,map.mob);
+  const dim=name=>require('./check-map.cjs').dimensions(__dirname+'/dist/'+name);
+  assert.deepEqual(dim(def.image.src),[96,96]);assert.deepEqual(dim('assets/story/'+marker.art+'.webp'),[480,270]);
+  assert.deepEqual(dim(hunt.image(map.ascent).src),[448,416]);
+  f8();get('lab-map').value=String(s.ids[key]);get('lab-go').onclick();
+  assert.equal(p.map,s.ids[key]);assert(c.mobs.length>=20);
+  for(const mob of c.mobs){
+   assert.equal(mob.monsterId,species);assert.equal(mob.level,lv);
+   const {l,h,y}=mob.site;
+   assert(l<=mob.x&&mob.x<=h);
+   if(y===574)assert(l>430&&h<map.width-430);
+   else assert(map.platforms.some(b=>b.y===y&&b.x<l&&l<h&&h<b.x+b.w));
+   for(const r of map.traversal.climbs)if(y===r.bottom||y===r.top)assert(l>=r.x+92||h<=r.x-92);
+  }
+  const index=c.mobs.findIndex(m=>m.base===574&&m.site.h-m.x>130);
+  const m=c.mobs[index];assert(m);
+  for(const dir of [-1,1])for(const dodge of [false,true]){
+   p.x=m.x+(i===2?170:115)*dir;p.y=m.base;m.cool=0;
+   let hit=0,peak=0;sounds.length=0;
+   for(let j=0;j<100&&(!j||m.swing);j++){
+    if(dodge&&j===10)p.x=m.x-dir*350;
+    if(hunt.strike(m,1/60))hit++;
+    peak=Math.max(peak,m.base-m.y);
+    assert(m.x>=m.site.l&&m.x<=m.site.h);
+   }
+   assert.equal(hit,dodge?0:1,species);assert(!m.swing);assert.equal(m.y,m.base);
+   assert.equal(peak>60,i===2);assert.deepEqual(sounds,[[species,0]]);
+  }
+  m.cool=0;p.x=m.x+115;hunt.strike(m,.25);assert(m.swing);
+  m.hurt=.32;assert(!hunt.strike(m,.04));assert(!m.swing);m.hurt=0;
+  for(let n=0;n<16;n++)hunt.strike(m,.02);
+  const xp=p.xp,book=JSON.stringify(p.story.journal?.windhaven?.rabbitKills);
+  vm.runInContext('Math.random=()=>.49',c);
+  m.alive=false;s.killed(m,'basic');assert(m.paid&&m.death>0&&p.xp>xp);
+  const paid=p.xp;s.killed(m,'basic');assert.equal(p.xp,paid);
+  p.x=m.x;p.y=m.base;
+  for(let n=0;n<50;n++){s.pickup();s.collectField(.02)}
+  assert.equal(p.story.materials[material],1);
+  assert(c.LeafMaterials.entries(JSON.parse(JSON.stringify(p))).some(([id,count])=>id===material&&count===1));
+  assert.equal(JSON.stringify(p.story.journal?.windhaven?.rabbitKills),book);
+  m.t=0;hunt.respawn();assert(!c.mobs[index].alive);
+  m.t=0;p.x=150;hunt.respawn();assert.equal(c.mobs[index].monsterId,species);assert(c.mobs[index].alive);
+ }
+});
 test('east road sound banks play separate attack, hurt and death slots without using the boss bank',async()=>{
  const events=[],sources=[],ac={state:'running',currentTime:1,decodeAudioData:async b=>b,
   createBufferSource:()=>({playbackRate:{},connect(){},disconnect(){},stop(){},start(...args){events.push(args)}}),
@@ -2344,8 +2449,8 @@ test('east road sound banks play separate attack, hurt and death slots without u
   leafSound:{storyBus:()=>({ac,out:{gain:{value:1}}})},
   fetch:async src=>{sources.push(src);return {ok:true,arrayBuffer:async()=>fs.readFileSync(__dirname+'/dist/'+src)}}};
  c.window=c;vm.runInNewContext(fs.readFileSync(__dirname+'/dist/maps/ascent-sound.js','utf8'),c);
- for(const [ascent,rabbit] of [[4,'cloverRabbit'],[5,'puffRabbit']]){
-  c.AscentSound.enter({ascent,rabbit});
+ for(const [ascent,rabbit] of [[4,'cloverRabbit'],[5,'puffRabbit'],[6,'dewFrog'],[7,'poppyFox'],[8,'barleyPheasant']]){
+  c.AscentSound.enter(ascent<6?{ascent,rabbit}:{ascent,prairie:rabbit});
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(sources.at(-1),'assets/story/ascent/'+rabbit+'.ogg');
   for(let i=0;i<3;i++){
@@ -2353,7 +2458,7 @@ test('east road sound banks play separate attack, hurt and death slots without u
    assert.deepEqual(events.at(-1),[0,1.5*i,1.48]);
   }
  }
- assert.equal(events.length,6);
+ assert.equal(events.length,15);
 });
 test('Caldeon badges follow the current NPC and both cleaning reports across reloads',()=>{
  const {s,c,p,L}=harborLab();
