@@ -84,6 +84,7 @@ const StoryEvents=(()=>{
  function finish(reason){
   if(!run)return;
   const r=run;run=null;
+  if(r.reading)StoryDialogue.cancelScene();
   cancelAnimationFrame(r.raf);releaseLeaf(r);Story.camera?.focus(null);
   world.style.transform=r.transform;world.style.transformOrigin=r.origin;
   if(r.player===p&&p.map===r.map){
@@ -94,7 +95,7 @@ const StoryEvents=(()=>{
    }}
    cam=r.preview||reason==='cancel'?r.cam:cameraForPlayer();
   }
-  screen.close();document.body.classList.remove('ls-playing');
+  find('skip').hidden=false;screen.close();document.body.classList.remove('ls-playing');
   Story.paused=false;clearHeldInputs();world.focus({preventScroll:true});
   r.resolve(reason);
  }
@@ -112,6 +113,17 @@ const StoryEvents=(()=>{
   if(s.art)r.art={id:s.art,ms:0};
   r.ms=0;r.fromX=p.x;r.fromFocus={...r.focus};r.fade=Number(black.style.opacity);
   caption.hidden=s.type!=='say';
+  if(s.type==='dialogue'){
+   r.reading=true;find('skip').hidden=true;
+   const opened=StoryDialogue.scene(s.lines,completed=>{
+    if(run!==r)return;
+    r.reading=false;find('skip').hidden=false;
+    if(!completed)return finish('skip');
+    r.last=performance.now();advance();
+   });
+   if(!opened)finish('cancel');
+   return;
+  }
   if(s.type==='leaf')startLeaf(r);
   else if(r.cue)releaseLeaf(r);
   if(s.type==='say'){
@@ -131,7 +143,7 @@ const StoryEvents=(()=>{
   if(!started||r.player!==p||r.map!==p.map||window.leafLoading)return finish('cancel');
   const dt=clamp(now-r.last,0,80);r.last=now;
   const s=r.steps[r.index];
-  if(!document.hidden){
+  if(!document.hidden&&!r.reading){
    // Warm the actual outfit during the establishing shot. Never move a
    // stationary placeholder down the road while the six walk frames decode.
    if(s.type==='walk'&&r.costume&&!r.costume.clips.walk&&!r.costume.failed&&
@@ -176,8 +188,9 @@ const StoryEvents=(()=>{
   if(run||Story.paused||!started||!Story.here()||menuOpen||window.leafLoading||action||Math.abs(p.vy)>.01)return Promise.resolve('busy');
   if(!Array.isArray(steps)||!steps.length||steps.length>120)throw Error('연출 단계 수를 확인하세요.');
   for(const s of steps){
-   if(!['walk','focus','say','face','fade','wait','leaf','actor'].includes(s.type)||
-      (!['say','face'].includes(s.type)&&!(Number.isFinite(s.ms)&&s.ms>0))||
+   if(!['walk','focus','say','dialogue','face','fade','wait','leaf','actor'].includes(s.type)||
+      (s.type==='dialogue'&&(!Array.isArray(s.lines)||!s.lines.length))||
+      (!['say','dialogue','face'].includes(s.type)&&!(Number.isFinite(s.ms)&&s.ms>0))||
       (['walk','focus','leaf'].includes(s.type)&&!(Number.isFinite(s.x)&&s.x>=0&&s.x<=WORLD))||
       (s.type==='walk'&&(p.y!==GROUND||s.x<32||s.x>WORLD-32))||
       (s.type==='actor'&&typeof s.update!=='function')||
@@ -222,7 +235,7 @@ const StoryEvents=(()=>{
  caption.onclick=next;find('skip').onclick=()=>finish('skip');
  screen.oncancel=e=>{e.preventDefault();finish('skip')};
  window.addEventListener('keydown',e=>{
-  if(!run||e.code==='F11'||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(!run||run.reading||e.code==='F11'||e.ctrlKey||e.altKey||e.metaKey)return;
   e.preventDefault();e.stopImmediatePropagation();
   if(e.repeat)return;
   if(e.code==='Escape')finish('skip');

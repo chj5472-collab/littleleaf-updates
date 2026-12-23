@@ -1726,11 +1726,35 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   p.x=L.focus()[0];assert(L.portal());assert.equal(p.map,s.ids.caldeonPalace);
   assert.equal(L.focus()[0],900);p.x=920;assert(s.talk());events.cancel();await new Promise(setImmediate);
   assert.equal(p.map,s.ids.caldeonPalace);assert.equal(p.story.journal.windhaven.palaceStep,2);
-  const escort=[];
-  assert(s.talk());const audience=await playThrough(skip,()=>{
+  const originalOpen=c.StoryDialogue.open,doc=c.document;
+  const portraits=dialogue(c);
+  c.document=doc;c.custom={name:'여행자',gender:skip?'female':'male'};
+  const firstLine=()=>{
+   assert(s.talk());
+   for(let k=0;k<30&&!portraits.box.active();k++)frame(time+=60);
+   assert(portraits.box.active());assert(s.paused);
+   assert.equal(portraits.node('.ld-portrait').dataset.face,skip?'adventurers1':'adventurers0');
+  };
+  firstLine();events.cancel();await new Promise(setImmediate);
+  assert(!portraits.box.active());assert(!s.paused);assert.equal(p.story.journal.windhaven.palaceStep,2);
+  firstLine();
+  const escort=[],audience=[];
+  await playThrough(false,()=>{
    if(p.x<900)escort.push(p.x);
+   assert(node('.ls-caption').hidden,'palace dialogue must not use captions');
+   if(!portraits.box.active())return;
+   if(skip)return portraits.key('Escape');
+   assert(s.paused);portraits.key();
+   const speaker=portraits.node('#ld-name').textContent;
+   const face=portraits.node('.ld-portrait').dataset.face;
+   assert.equal(face,({'여행자':'adventurers0','수호단장':'caldeon-14','기사단장':'caldeon-3'})[speaker]);
+   audience.push([speaker,portraits.node('#ld-line').textContent]);
+   portraits.key();
   });
+  assert(!portraits.box.active());assert(!s.paused);
+  portraits.box.open=originalOpen;
   if(!skip){
+   assert.equal(audience.length,26);
    assert.match(audience.flat().join(' '),/방어구 상점.*멈춰라.*전하.*제가 그 자리에.*기사단장 이게 무슨 일.*창을 거둬라.*내가 데려가겠네.*기사단 훈련소/);
    assert(escort.length>30&&escort.at(-1)===240);
    assert(escort.every((x,i)=>!i||x<=escort[i-1]&&escort[i-1]-x<15));

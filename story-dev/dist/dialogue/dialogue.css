@@ -67,3 +67,4 @@ body.leaf-reading #game>*:not(#world),body.leaf-reading #lab-badge{visibility:hi
 .ld-blade .ld-base{color:#70c6ff}.ld-blade .ld-forge{display:none;color:#ffe18e}
 .ld-blade[data-focus=base] .ld-base,.ld-blade[data-focus=lines] .ld-extra,.ld-blade[data-focus=forge] .ld-forge{display:block;background:#ffffff16;box-shadow:inset 3px 0 currentColor}
 @media(max-height:430px){.ld-blade{top:2%;font-size:11px;padding:.45em .9em}}
+#leaf-dialogue .ld-skip{position:absolute;right:3%;top:1.4%;z-index:5;padding:.55em;font:inherit;font-size:.75em;color:#ffe599;border:0;background:none;cursor:pointer}

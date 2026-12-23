@@ -4,7 +4,7 @@ const StoryDialogue=(()=>{
  box.id='leaf-dialogue';
  box.setAttribute('aria-labelledby','ld-name');
  box.setAttribute('aria-describedby','ld-line');
- box.innerHTML=`<section class="ld-card">
+ box.innerHTML=`<button type="button" class="ld-skip" hidden>건너뛰기　Esc</button><section class="ld-card">
   <div class="ld-paper"></div><div class="ld-motif"></div>
   <div class="ld-portrait"></div>
   <div class="ld-nameplate"><b id="ld-name"></b></div>
@@ -20,7 +20,7 @@ const StoryDialogue=(()=>{
  </aside><aside class="ld-brief" hidden><strong></strong><span></span></aside>`;
  document.body.append(box);
  const find=s=>box.querySelector(s),card=find('.ld-card'),portrait=find('.ld-portrait'),name=find('#ld-name'),line=find('#ld-line'),next=find('.ld-next'),choices=find('.ld-choices');
- const blade=find('.ld-blade');
+ const blade=find('.ld-blade'),skip=find('.ld-skip');
  const buttons=[...choices.children];
  const historyBar=find('.ld-history'),prev=historyBar.querySelector('button'),summary=find('.ld-brief');
  const villagers=['베론','루미','로빈','미아','던컨','레온'];
@@ -222,9 +222,15 @@ const StoryDialogue=(()=>{
  function close(yes){
   if(!job)return;
   clearTimeout(timer);
+  const scene=job.mode==='scene';
   const autoStart=job.mode==='auto'&&job.q.id==='rage';
   const callback=job.finish,parting=job.q.id==='farewell'&&job.mode==='offer';job=null;
   box.close();document.body.classList.remove('leaf-reading');
+  if(scene){
+   skip.hidden=true;
+   callback(yes);
+   return;
+  }
   Story.paused=false;clearHeldInputs();document.getElementById('world').focus({preventScroll:true});
   if(yes||autoStart)callback();
   if(parting)StoryRaid.line(-1);
@@ -239,7 +245,7 @@ const StoryDialogue=(()=>{
   const choice=job.choice&&index===job.lines.length-1;
   choices.hidden=!choice;next.hidden=choice;
   if(choice){buttons[0].textContent=job.q.confirmLabel||'수락';select(0)}
-  else next.querySelector('span').textContent=index<job.lines.length-1?'다음':
+  else next.querySelector('span').textContent=index<job.lines.length-1||job.mode==='scene'?'다음':
    job.mode==='report'&&job.brief?'완료하기':job.mode==='offer'&&job.q.id==='try'?'체험 시작':'닫기';
   if(index===job.lines.length-1&&job.brief){
    summary.querySelector('strong').textContent=job.q.title;
@@ -284,7 +290,7 @@ const StoryDialogue=(()=>{
   // Elina checks on the dreamer before smiling again as she offers bread.
   const care=sheet==='elina'&&((job.q.id==='dream'&&index<job.lines.length-1)||(job.q.id==='heal'&&(job.mode==='offer'||index<4)));
   const mira=job.q.npcId==='miraHarbor'&&!hero;
-  const face=job.q.caldeonFace,capital=!hero&&Number.isInteger(face)&&face>=0&&face<15;
+  const face=entry.caldeonFace??job.q.caldeonFace,capital=!hero&&Number.isInteger(face)&&face>=0&&face<15;
   const sentry=capital&&job.q.npcId==='caldeonGuard';
   const key=sentry?'gate-guard':capital?'caldeon-'+face:mira?'miraHarbor':care?'elina-care':sheet+slot;
   if(portrait.dataset.face!==key){
@@ -338,6 +344,16 @@ const StoryDialogue=(()=>{
   clearHeldInputs();Story.paused=true;document.body.classList.add('leaf-reading');
   box.showModal();show()
  }
+ // The parent sequence owns the pause, camera and final settlement.
+ function scene(lines,finish){
+  if(job||!started)return false;
+  job={q:{id:'scene'},mode:'scene',lines,finish,choice:false};
+  index=0;skip.hidden=false;
+  document.body.classList.add('leaf-reading');
+  box.showModal();show();return true;
+ }
+ function cancelScene(){if(job?.mode==='scene')close(false)}
+ skip.onclick=cancelScene;
  prev.onclick=previous;
  card.onclick=e=>{if(!e.target.closest('.ld-choices,.ld-history'))advance()};
  buttons.forEach((b,i)=>{b.onclick=()=>close(i===0);b.onpointerenter=()=>select(i)});
@@ -353,5 +369,5 @@ const StoryDialogue=(()=>{
    if(!choices.hidden)close(selected===0);else advance();
   }
  },true);
- return {open,active:()=>!!job};
+ return {open,scene,cancelScene,active:()=>!!job};
 })();
