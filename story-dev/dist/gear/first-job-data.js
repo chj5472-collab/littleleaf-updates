@@ -61,12 +61,14 @@
   if(!item||!slots[item.slot])return null;
   const [rarityId,level]=item.warriorBasic?['common',item.level]:item.caldeonBasic?['common',11]:item.chapter?[item.level===14?'rare':item.level===29?'relic':'heroic',item.level]:item.job?(plans[item.set]||['heroic',20]):sharedPlan(item);
   const quality=rarity[rarityId],stat=slots[item.slot],value=item.warriorBasic?basicStats[item.slot][item.tier]:stat[2][quality.rank-1];
+  // The quest title is independent of the active journal entry and its hidden reward.
+  const questTitle=item.id==='shared_rabbit_gloves'?globalThis.LeafMilly?.title:undefined;
   const unit=stat[1]==='critChancePct'?'%p':['attackPct','walkPct','critDamagePct'].includes(stat[1])?'%':'';
   return Object.freeze({
    id:item.id,level,rarity:quality.id,rarityName:quality.name,rank:quality.rank,
    stat:Object.freeze({key:stat[1],label:stat[0],value,unit}),
    statText:stat[0]+' +'+value+unit,
-   acquisition:item.warriorBasic?'칼데온 '+(item.kit?'무기':'방어구')+' 상점':acquisition(level,quality.rank,item),
+   questTitle,acquisition:questTitle??(item.warriorBasic?'칼데온 '+(item.kit?'무기':'방어구')+' 상점':acquisition(level,quality.rank,item)),
    enhancement:'최대 +3 · 단계마다 '+stat[0]+' +'+(stat[1]==='maxHp'?5:1)+unit,
    randomOption:'공격력 30% · 보행 속도 50% · 치명타 20%',
    setEffects:Object.freeze((effects[item.set]||[]).map(([count,text])=>Object.freeze({count,text}))),

@@ -2810,12 +2810,17 @@ test('Milly accepts only her ribbon drops, saves counts, and trades exactly once
  const {key,box}=dialogue(c);
  const finish=()=>{for(let i=0;i<20&&box.active();i++)key();assert(!box.active())};
  const view=()=>c.LeafQuestLog.snapshot().quests.find(r=>r.id===q.id);
+ const gear=c.LeafFirstJob,gloves=gear.get('shared_rabbit_gloves');
  p.job=null;
+ assert.equal(gear.source(p,gloves,true),'');
  assert.equal(view(),undefined);assert.equal(q.badge(),null);
  assert(s.talk());finish();assert.equal(view(),undefined);
  assert(!p.story.journal?.entries?.[q.id]);
- p.job='warrior';
+ p.job='warrior';p.equipment={weapon:'greatsword',armor:false};
  assert.equal(view().status,'available');
+ assert.equal(gear.source(p,gloves,true),view().title);
+ assert.equal(gear.plan(gloves).acquisition,view().title);
+ for(const part of ['hat','boots'])assert.notEqual(gear.source(p,gear.get('shared_rabbit_'+part),true),q.title);
  assert.equal(q.roll({monsterId:'cloverRabbit'},()=>0),undefined);
  assert(s.talk());key('Escape');assert.equal(q.badge(),'offer');
  assert(s.talk());finish();
@@ -2865,4 +2870,5 @@ test('Milly accepts only her ribbon drops, saves counts, and trades exactly once
  ledger.restore(p);assert(s.talk());finish();
  assert.equal(p.gear.inventory.filter(i=>i.itemId==='shared_rabbit_gloves').length,1);
  assert(p.gear.collection.includes('shared_rabbit_gloves'));
+ assert.equal(gear.detail(p,p.gear.inventory.find(i=>i.itemId===gloves.id)).source,view().title);
 });

@@ -529,7 +529,9 @@ window.LeafFirstJob=(()=>{
   save();hud();return reward.amount;
  }
  function source(a,item,codex=false){
-  if(item.warriorBasic)return plan(item).acquisition;
+  const data=plan(item);
+  if(data?.questTitle)return a?.job?data.questTitle:'';
+  if(item.warriorBasic)return data.acquisition;
   const drop=window.LeafFirstJobDrops.get(item);
   if(!drop)return '';
   const local=drop.sources.filter(r=>r.job===a?.job);

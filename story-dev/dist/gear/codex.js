@@ -124,10 +124,15 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
    }
    return {title:item.name,icon:()=>first.icon(item),
     tag:'Lv.'+plan.level+' · '+plan.rarityName+' · '+(item.label||parts[item.slot]),
-    detail:plan.statText,
+    detail:plan.statText,source:plan.questTitle,
     facts:[...(item.job?[['착용 직업',jobs[item.job]]]:[]),
      ...(item.set?[['세트',group.title]]:[]),
      ...plan.setEffects.map(e=>[e.count+'세트',e.text])]};
+  }
+  function sourceRow(title){
+   const row=el('div','lc-route');
+   row.append(el('b','','획득처'),el('span','ll-source',title));
+   return row;
   }
   function designDetail(i){
    const entry=entries[i-ids.length],data=designData(entry);
@@ -135,6 +140,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
    line.append(el('strong','',data.title),el('span','',data.tag));
    scene.append(data.icon(),el('small','lc-design-label',registered(i)?'등록':advanced?'미등록':'미공개'));
    const stats=el('div','ll-compare');
+   if(data.source)stats.append(sourceRow(data.source));
    stats.append(el('div','lc-base',data.detail),info.facts(data));
    side.replaceChildren(line,scene,stats);
    side.scrollTop=0;
@@ -157,9 +163,8 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
    scene.append(portrait());
    const badge=el('strong',registered(i)?'lc-status lc-found':'lc-status',status);
    scene.append(badge);
-   const facts=el('div','ll-compare'),source=el('div','lc-route');
-   source.append(el('b','','획득처'),el('span','ll-source',data.source));
-   facts.append(source,el('div','lc-base','기본형 기준　'+data.detail),info.facts(data),info.compare(data));
+   const facts=el('div','ll-compare');
+   facts.append(sourceRow(data.source),el('div','lc-base','기본형 기준　'+data.detail),info.facts(data),info.compare(data));
    const controls=el('div','ll-controls');
    const stillSelected=()=>active()&&side.contains(controls);
    if(waiting){
