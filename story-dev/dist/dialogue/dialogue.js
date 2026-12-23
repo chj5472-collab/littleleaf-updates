@@ -299,7 +299,8 @@ const StoryDialogue=(()=>{
   const merchant=person&&person.npcId!=='leon'&&(person.npcName===speaker||job.q.npc===speaker);
   if(merchant)name.textContent=person.npcName;
   const elina=speaker==='엘리나',slot=hero?Number(custom.gender==='female'):elina?Number(job.q.id==='farewell'):merchant?person.portrait.index:villagers.indexOf(speaker);
-  const sheet=hero?'adventurers':elina?'elina':merchant?'merchants':'villagers',columns=merchant||sheet==='villagers'?3:2;
+  const heroSheet=entry.expression==='apologetic'?'adventurers-apologetic':'adventurers';
+  const sheet=hero?heroSheet:elina?'elina':merchant?'merchants':'villagers',columns=merchant||sheet==='villagers'?3:2;
   // Elina checks on the dreamer before smiling again as she offers bread.
   const care=sheet==='elina'&&((job.q.id==='dream'&&index<job.lines.length-1)||(job.q.id==='heal'&&(job.mode==='offer'||index<4)));
   const mira=job.q.npcId==='miraHarbor'&&!hero;

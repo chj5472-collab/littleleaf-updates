@@ -262,7 +262,7 @@ const RabbitStory=(()=>{
   voice.style.opacity=now<live.warn?1:Math.min(1,t/180,(1650-t)/320);
  }
  const kyle=line=>({speaker:'카일',npcId:'kyle',line});
- const heroLine=line=>({speaker:'모험가',line});
+ const heroLine=(line,expression)=>({speaker:'모험가',line,expression});
  const talk=(...lines)=>({type:'dialogue',lines});
  function encounter(){
   const stop=meetingX+132,world=document.getElementById('world');
@@ -322,10 +322,10 @@ const RabbitStory=(()=>{
    {type:'focus',x:986,y:487,zoom:1.38,ms:820},
    talk(
     {speaker:'로웬',npcId:'caravanDriver',expression:'angry',line:'도대체 어디 있다 지금 오는 거요!'},
-    heroLine('저, 저는……'),
+    heroLine('저, 저는……','apologetic'),
     kyle('무리에서 떨어져 나온 놈들이 야영지를 덮쳤어.'),
     kyle('어떻게든 쫓아내긴 했는데… 마리엔 씨 상처가 깊어.'),
-    heroLine('카일, 너도 팔에 피가…'),
+    heroLine('카일, 너도 팔에 피가…','apologetic'),
     kyle('난 살짝 긁혔을 뿐이야.'),
     kyle('어르신, 이번 교역은 여기까지예요.'),
     kyle('이 상태로는 반나절도 못 갈 거예요.'),
