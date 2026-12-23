@@ -176,6 +176,27 @@ window.LeafFieldOutfit=(()=>{
  const views=new WeakMap(),paths=new WeakMap();
  const limit=24*1024*1024;
  let pack,frames,painting=false;
+ // Atlas anchors are in a right-facing, unmirrored cell. The actor
+ // transform handles left-facing poses. Rear views have their own row.
+ const hats=['rabbit','fairy','rage','moon'];
+ const hatIndex=item=>item?.warriorBasic?item.tier:item?.set&&hats.includes(item.set)?5+hats.indexOf(item.set):-1;
+ let profiles,loading;
+ function loadProfiles(){
+  if(!loading){
+   const img=new Image();img.src='gear/field-profiles.webp';
+   loading=img.decode().then(()=>{profiles=img;return img},error=>{loading=null;throw error});
+  }
+  return loading;
+ }
+ function tile(g,i,x,y,w,h){
+  g.drawImage(profiles,i%5*192,Math.floor(i/5)*192,192,192,x,y,w,h);
+ }
+ function rearHat(g,item,x,y){
+  const i=hatIndex(item);
+  if(i<0)return false;
+  if(profiles)tile(g,9+i,x-48,y-59.5,96,96);
+  return true;
+ }
  const cloth=[
   ['894727','d1af82','805233','955730'],
   ['c48438','613e58','dfbf9b','62361e'],
@@ -186,6 +207,26 @@ window.LeafFieldOutfit=(()=>{
  const metals=['a69993','d6a249','7eaeed','97a995','c3c7da'].map(hex=>hex.match(/../g).map(n=>parseInt(n,16)));
  const tint=(item,col)=>item?.warriorBasic?cloth[item.tier][col]:item?.rgb;
  const surface=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+ // Local angles before the whole actor is mirrored by the field renderer.
+ // A spin has several back, front and opposite-facing drawings in one sheet.
+ function facing(s,k){
+  if(s.job!=='warrior')return 'side';
+  if(s.move==='twinMoon'){
+   if(s.kit==='greatsword'){
+    if([3,4,5,10,11].includes(k))return 'back';
+    if(k===6||k===12)return 'left';
+    if(k===7||k===13||k===14)return 'front';
+   }else{
+    if(k===4||k===9)return 'back';
+    if(k===2||k===8)return 'front';
+   }
+  }
+  if(s.kit==='dualBlades'&&(
+     s.move==='ironGuard'&&k>=1&&k<=3||
+     s.move==='mega'&&k>=2&&k<=5||
+     s.move==='thrust'&&(k===0||k===6)))return 'front';
+  return 'side';
+ }
  function template(s,k,gear,atlas,image){
   const f=window.LeafJobLayers.frame(s,k),cell=s.frames[k],r=cell.rig,R=s.ref;
   const {hat,cape,shirt,pants,gloves,boots,weapon}=gear;
@@ -195,7 +236,7 @@ window.LeafFieldOutfit=(()=>{
   const stowed=s.job==='warrior'&&['swordShield','dualBlades'].includes(s.kit)&&
    (s.move==='punch'||s.move==='rock');
   const overlap=s.job==='warrior'&&s.kit==='dualBlades'&&s.move==='twinMoon'&&k===0&&!r.offhand?.guard;
-  const extra=stowed||cape||hat?.set==='rabbit'||hat?.set==='fairy';
+  const extra=stowed||cape||hatIndex(hat)>=0;
   const margin=lifting ? .78 : extra ? .49 : .36;
   const scale=Math.min(1,246/R),pad=Math.ceil(R*margin*scale);
   const w=Math.ceil(W*scale),h=Math.ceil(H*scale),out=surface(w+2*pad,h+2*pad);
@@ -211,7 +252,17 @@ window.LeafFieldOutfit=(()=>{
   }
   const palettes=[null,null,tint(shirt,0),tint(pants,1),tint(boots,3),tint(gloves,2),
    weapon&&metals[weapon.tier],s.job==='warrior'?weapon&&metals[weapon.tier]:cape?.rgb];
-  const head=hat&&window.LeafHatFit.job(s,k);
+  let head=hat&&window.LeafHatFit.job(s,k);
+  const profile=hatIndex(hat),direction=facing(s,k);
+  // The brow joint sits toward the leading temple on a turn. Centre
+  // the skull before mirroring and keep a rear band level with the nape.
+  if(head&&profile>=0&&direction!=='side'){
+   const left=direction==='left',back=direction==='back';
+   const shift=left ? (s.sex==='male' ? .29 : .22) :
+    back&&s.kit==='greatsword'&&k===5 ? .24 : back ? .075 : .025;
+   head={...head,x:head.x+head.width*shift,y:head.y-head.width*(back ? .085 : 0),
+    angle:head.angle*(left ? .78 : back ? .25 : .33)};
+  }
   const cs=head&&Math.cos(head.angle),sn=head&&Math.sin(head.angle);
   function stamp(it,x,y,width,height,cut=96){
    if(it.warriorBasic){
@@ -224,10 +275,18 @@ window.LeafFieldOutfit=(()=>{
   g.translate(pad-l*sx,pad-t*sy);g.scale(sx,sy);
   if(shirt){
    g.save();g.translate(...r.shirtCenter);g.rotate(r.shoulderRad);
-   stamp(shirt,-R*.142,-R*.128,R*.284,R*.275);g.restore();
+   // The flank follows the shoulder, with the central fastening toward the chest.
+   g.beginPath();g.rect(-R*.16,-R*.129,R*.30,R*.275);g.clip();
+   stamp(shirt,-R*.17,-R*.128,R*.47,R*.275);g.restore();
   }
-  if(boots)for(const [x,y] of r.bootTops)stamp(boots,x-R*.095,y-R*.02,R*.185,R*.22);
-  if(gloves)for(const pt of [r.gripZone,r.freeHandZone])if(pt)stamp(gloves,pt[0]-R*.083,pt[1]-R*.086,R*.16,R*.16);
+  // Sample one boot or cuff per limb. Never compress a pair onto one foot.
+  function cuff(it,x,y,w,h){
+   const u=w/2;
+   g.save();g.beginPath();g.rect(x,y,u,h);g.clip();
+   stamp(it,x,y,w,h);g.restore();
+  }
+  if(boots)for(const [x,y] of r.bootTops)cuff(boots,x-R*.07,y-R*.02,R*.28,R*.19);
+  if(gloves)for(const pt of [r.gripZone,r.freeHandZone])if(pt)cuff(gloves,pt[0]-R*.054,pt[1]-R*.07,R*.22,R*.13);
   if(weapon){
    const off=r.offhand;
    if(off?.center){
@@ -255,7 +314,7 @@ window.LeafFieldOutfit=(()=>{
     const i=4*(y*w+x);if(!d[i+3])continue;
     const id=mask[row+Math.floor((x+.5)/sx)],rgb=palettes[id];
     const ax=l+x/sx,ay=t+y/sy;
-    if(head&&id===1){
+    if(head&&id===1&&profile!==8){
      const dx=ax-head.x,dy=ay-head.y;
      if(dy*cs-dx*sn<-.18*head.width&&Math.abs(dx*cs+dy*sn)<.56*head.width)d[i+3]=0;
     }
@@ -324,10 +383,28 @@ window.LeafFieldOutfit=(()=>{
    const tilt=Math.atan2(r.cape[0]-r.hip[0],r.hip[1]-r.cape[1]);
    const drift=s.move.includes('walk') ? .32 : s.move.includes('jump') ? .48 : .13;
    // A forward lean should trail the cape behind the shoulder, not tuck it into the torso.
-   g.rotate(s.job==='warrior'?Math.max(.13,Math.min(1.04,drift+.05+tilt*.54)):Math.max(-.65,Math.min(.65,tilt))+drift);
-   stamp(cape,-R*.27,-R*.04,R*.39,R*.48);g.restore();
+   const mantle=cape.warriorBasic?cape.tier:cape.set==='vampire'?5:cape.set==='storm'?6:-1;
+   if(mantle>=0&&direction==='back'){
+    g.translate(r.shirtCenter[0]-r.cape[0],0);
+    stamp(cape,-R*.215,-R*.025,R*.43,R*.48);
+   }else if(mantle>=0){
+    if(direction==='left')g.scale(-1,1);
+    const angle=Math.max(-.53,Math.min(.42,drift-.60+tilt*.41));
+    g.rotate(angle);tile(g,18+mantle,-R*.435,-R*.083,R*.51,R*.61);
+   }else{
+    g.rotate(Math.max(-.65,Math.min(.65,tilt))+drift);
+    stamp(cape,-R*.27,-R*.04,R*.39,R*.48);
+   }
+   g.restore();
   }
-  if(head){
+  if(head&&profile>=0&&direction!=='front'){
+   g.save();g.translate(head.x,head.y);g.rotate(head.angle);
+   g.scale(head.width/88,head.width/88);
+   if(direction==='left')g.scale(-1,1);
+   if(direction==='back')tile(g,profile+9,-96,-119,192,192);
+   else tile(g,profile,-96,-126,192,192);
+   g.restore();
+  }else if(head){
    const tier=hat.tier,wide=tier===2||tier===3||hat.set==='rage';
    const width=head.width*(wide?1.53:1.24);
    const cut=hat.warriorBasic?[52,57,65,50,61][tier]:hat.set==='rabbit'?78:83;
@@ -362,7 +439,7 @@ window.LeafFieldOutfit=(()=>{
    const profile=parts[job],controller=new AbortController();
    const next=pack={key,controller};
    next.ready=Promise.all([(profile.loadPack??profile.load)(sex,kit,controller.signal),
-    job==='warrior'?window.LeafFirstJob.basicIcons():null,window.LeafSharedArmor.ready])
+    job==='warrior'?window.LeafFirstJob.basicIcons():null,window.LeafSharedArmor.ready,loadProfiles()])
     .then(([index,atlas])=>{if(pack===next)Object.assign(next,{index,atlas})})
     .catch(e=>{if(!controller.signal.aborted)console.warn('필드 장비 원본 로드 실패',key,e)});
   }
@@ -492,5 +569,5 @@ window.LeafFieldOutfit=(()=>{
   try{return native.call(this,view(g),x,y,scale,walk,pose,npc,front)}
   finally{painting=false}
  };
- return Object.freeze({prepare,scene,get painting(){return painting}});
+ return Object.freeze({prepare,scene,loadProfiles,rearHat,get painting(){return painting}});
 })();

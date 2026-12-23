@@ -387,8 +387,10 @@ const TerrainTraversal=(()=>{
   ['805233','dfbf9b','8f7566','79625a','9b9cb2'],
   ['894727','c48438','6c789f','375644','b8b9ca']
  ].map(row=>row.map(h=>h.match(/../g).map(n=>parseInt(n,16))));
- let warriorArt,loading,sharedReady=false,loadingShared;
+ let warriorArt,loading,sharedReady=false,loadingShared,profiles,loadingProfiles;
  function warmWardrobe(){
+  if(!loadingProfiles&&window.LeafFieldOutfit?.loadProfiles)
+   loadingProfiles=window.LeafFieldOutfit.loadProfiles().then(img=>{profiles=img},()=>{loadingProfiles=null});
   if(!loadingShared&&window.LeafSharedArmor?.ready)
    loadingShared=window.LeafSharedArmor.ready.then(()=>{sharedReady=true},()=>{loadingShared=null});
   if(!loading&&window.LeafFirstJob?.basicIcons)
@@ -514,7 +516,7 @@ const TerrainTraversal=(()=>{
   g.restore();
   // Keep the feather on the same side when the leading arm changes.
   if(phase>=4){g.translate(hx*2,0);g.scale(-1,1)}
-  if(gear.hat){
+  if(gear.hat&&!window.LeafFieldOutfit?.rearHat?.(g,gear.hat,hx,hy+9)){
    const h=gear.hat,basic=h.warriorBasic;
    const w=basic?[53,55,63,63,53][h.tier]:53;
    const height=basic?[30,31,35,31,40][h.tier]:h.set==='rabbit'||h.set==='fairy'?47:32;
@@ -529,9 +531,9 @@ const TerrainTraversal=(()=>{
  function climber(g,map,p,frame){
   if(climbing(map)?.type!=='rope'||!frame||!prepareRear()?.naturalWidth)return false;
   const mask=frame.mask||0,female=frame.sex==='female',items=frame.items||null,kit=frame.kit;
-  if(items&&(!warriorArt||!sharedReady))warmWardrobe();
-  if(active.look!==mask||active.female!==female||active.items!==items||active.kit!==kit||active.atlas!==warriorArt||active.sharedReady!==sharedReady){
-   Object.assign(active,{look:mask,female,items,kit,atlas:warriorArt,sharedReady,cels:[]});
+  if(items&&(!warriorArt||!sharedReady||!profiles))warmWardrobe();
+  if(active.look!==mask||active.female!==female||active.items!==items||active.kit!==kit||active.atlas!==warriorArt||active.sharedReady!==sharedReady||active.profiles!==profiles){
+   Object.assign(active,{look:mask,female,items,kit,atlas:warriorArt,sharedReady,profiles,cels:[]});
   }
   const phase=Math.round((active.startY-p.y)/10)&7;
   const cel=active.cels[phase]??(active.cels[phase]=rearCel(mask,female,phase,items,kit));

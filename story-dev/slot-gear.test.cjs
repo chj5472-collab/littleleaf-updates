@@ -213,10 +213,15 @@ test('warrior wind-up, spinning pair and empty-hand skills retain their weapons'
  };
  vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/warrior-field.js','utf8'),c);
  atlas=await api.basicIcons();
+ const profiles=await c.LeafFieldOutfit.loadProfiles();
+ assert.equal(profiles.src,'gear/field-profiles.webp');
+ assert.ok(fs.existsSync(__dirname+'/dist/'+profiles.src));
+ c.LeafHatFit=require('./dist/gear/hat-fit.js');
+ const helmet=api.stock.find(it=>it.slot==='hat'&&it.tier===2);
  for(const gender of ['female','male'])for(const kit of ['greatsword','dualBlades','swordShield']){
   c.custom={gender};c.p.equipment={weapon:kit};
   const item=api.stock.find(it=>it.kit===kit&&it.tier===4);
-  c.p.gear={version:1,inventory:[{uid:'weapon',itemId:item.id}],firstEquipped:{weapon:'weapon'}};
+  c.p.gear={version:1,inventory:[{uid:'weapon',itemId:item.id},{uid:'h',itemId:helmet.id}],firstEquipped:{weapon:'weapon',hat:'h'}};
   await c.LeafFieldOutfit.prepare(c.p,gender,api.load(c.p).items);
   for(sheet of (await c.LeafWarriorParts.load(gender,kit)).values()){
    if(!['down','punch','rock','twinMoon'].includes(sheet.move))continue;
@@ -226,6 +231,10 @@ test('warrior wind-up, spinning pair and empty-hand skills retain their weapons'
     c.hero(g,0,0,1);
     const msg=[gender,kit,sheet.move,k].join('/');
     assert.notEqual(calls.at(-1)[1],image,msg);
+    if(sheet.move==='punch'||sheet.move==='rock')
+     assert.ok(calls.some(a=>a[1]===profiles&&a[2]===384&&a[3]===0),msg);
+    if(sheet.move==='twinMoon'&&k===4)
+     assert.ok(calls.some(a=>a[1]===profiles&&a[2]===192&&a[3]===384),msg);
     if(kit==='greatsword'&&sheet.move==='down'&&gender==='female'&&k===2)
      assert.ok(calls.some(a=>a[1]===atlas&&a[2]===0&&a[3]===384),msg);
     if(kit!=='greatsword'&&['punch','rock'].includes(sheet.move))
