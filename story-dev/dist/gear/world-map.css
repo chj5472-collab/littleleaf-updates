@@ -267,3 +267,11 @@
  #leaf-atlas .la-warrior:not(.la-overview) .la-pin.la-east span{
   left:auto;right:calc(100% + 5px)}
 }
+#leaf-atlas .la-barley .la-pin{--la-size:clamp(34px,4.7vw,56px)}
+#leaf-atlas .la-barley .la-pin:not(:last-child) svg{width:88%;height:88%;border-radius:50%}
+@media(max-width:735px),(max-height:490px){
+ #leaf-atlas .la-warrior.la-barley .la-pin{--la-size:27px}
+ #leaf-atlas .la-warrior.la-barley:not(.la-overview) .la-pin span{
+  left:50%;right:auto;top:calc(100% + 4px);transform:translateX(-50%);font-size:clamp(8px,1.5vw,10px)
+ }
+}

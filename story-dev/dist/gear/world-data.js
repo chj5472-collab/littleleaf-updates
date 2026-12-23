@@ -127,27 +127,49 @@ const LeafAtlasData=(()=>{
  function warriorView(page,detail){
   if(!page.warrior)return page;
   const rooms=['caldeonCommander','caldeonBarracks','caldeonYard'];
-  const district=id=>id==='landing_warrior'?'port':id==='boriyeoul'?'barley':'castle';
+  // Moving left from the city follows the actual field exits. The gate is
+  // shared by both detail maps but belongs to one overview marker.
+  const roadFields=[
+   ['caldeonEastGate','동쪽 성벽 입구',704,267,'wall','gate','70%'],
+   ['eastCaravan','교역마차 야영지',548,137,'camp','camp','32%'],
+   ['cloverMeadow','네잎풀 초원',394,267,'tree','clover','80%'],
+   ['dandelionWay','민들레 바람길',240,137,'tree','dandelion','20%']
+  ];
+  const district=id=>id==='landing_warrior'?'port':
+   id==='boriyeoul'||roadFields.some(([key])=>key===id)?'barley':'castle';
   const pin=(id,name,x,y,kind,art,zoom)=>{
    const members=page.nodes.filter(n=>zoom?district(n.id)===zoom:
     n.id===id||(id==='caldeonAcademy'&&rooms.includes(n.id)));
    const source=members.find(n=>n.current)||members.find(n=>n.id===id)||members[0];
    return {npcs:[],...source,id,place:id,name,x,y,kind,art,zoom,preview:!source,
-    ids:members.map(n=>n.id),caption:source?.current&&source.id!==id?source.name:''};
+    ids:members.map(n=>n.id),currentId:source?.current?source.id:null,caption:source?.current&&source.id!==id?source.name:''};
   };
   if(detail==='castle')return {title:'칼데온',nodes:[
    pin('caldeonCity','시가지',400,267,'house','caldeon/avenue/valley'),
    pin('caldeonGate','서쪽 성벽',130,267,'wall','roads30/caldeon-gate'),
-   pin('caldeonEastGate','동쪽 성벽',670,267,'wall','east/gate'),
+   pin('caldeonEastGate','동쪽 성벽',670,267,'wall','world-atlas/views/east-gate'),
    pin('caldeonGateSouth','남쪽 성벽',400,392,'wall'),
    pin('caldeonPalace','왕궁 입구',400,155,'wall','roads30/caldeon-palace'),
    pin('caldeonRoyalHall','왕궁',400,49,'castle'),
    pin('caldeonAcademy','기사단 훈련소',610,142,'flag','caldeon/academy')
   ],road:['caldeonGate','caldeonEastGate','caldeonGateSouth','caldeonPalace','caldeonAcademy']
    .map(id=>['caldeonCity',id]).concat([['caldeonPalace','caldeonRoyalHall']])};
-  if(detail==='barley')return {title:'보리여울 일대',nodes:[
-   pin('boriyeoul','보리여울 마을',400,220,'farm')
-  ],road:[]};
+  if(detail==='barley'){
+   const nodes=roadFields.map(([id,name,x,y,kind,key,position])=>{
+    const map=MAPS.find(m=>m.storyId===id);
+    const n=pin(id,name,x,y,kind,'world-atlas/views/east-'+key);
+    n.landscapePosition=position;
+    if(map?.rabbit){
+     n.monster=map.mob;
+     n.level=n.level??map.min;
+    }
+    return n;
+   });
+   const road=nodes.slice(1).map((n,i)=>[nodes[i].id,n.id]);
+   // Keep the village marker separate until the final portal exists.
+   nodes.push(pin('boriyeoul','보리여울 마을',92,267,'farm'));
+   return {title:'보리여울 일대',nodes,road};
+  }
   return {title:'칼데온 일대',nodes:[
    pin('barley','보리여울',130,222,'farm',null,'barley'),
    pin('castle','칼데온',400,222,'castle','roads30/caldeon-palace','castle'),

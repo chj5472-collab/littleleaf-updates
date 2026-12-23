@@ -119,13 +119,15 @@ window.LeafAtlas=(()=>{
    (node.place==='village'&&node.id!=='village'?' · 햇살잎 마을':''));
   put(find('h3'),node.name);
   const empty=node.preview||node.zoom?'—':'없음';
-  put(enemy,node.zoom?empty:node.monster?node.monster+' (Lv.'+node.level+')':empty);
+  put(enemy,node.zoom?empty:node.monster?node.monster+' (Lv.'+node.level+')':node.landscapePosition?'없음':empty);
   put(people,node.zoom?empty:node.npcs.join(' · ')||empty);
   clearTimeout(timer);
   art.style.backgroundSize='';art.style.backgroundPosition='';
   if(node.journey){art.replaceChildren();vista(art,node.journey,false);return}
   art.style.backgroundImage='';art.innerHTML=symbol(node.kind);
-  if(node.art)timer=setTimeout(()=>{
+  if(node.landscapePosition){
+   art.style.backgroundImage='url("assets/story/'+node.art+'.webp")';art.replaceChildren();
+  }else if(node.art)timer=setTimeout(()=>{
    art.style.backgroundImage='url("assets/story/'+node.art+'.webp")';art.replaceChildren();
   },85);
  }
@@ -138,6 +140,7 @@ window.LeafAtlas=(()=>{
   back.onclick=()=>paint(index,'',detail);
   chart.classList.toggle('la-warrior',!!root.warrior);
   chart.classList.toggle('la-overview',!!root.warrior&&!detail);
+  chart.classList.toggle('la-barley',detail==='barley');
   put(find('footer small'),root.warrior?(detail?'지점을 선택하면 정보를 볼 수 있어요':'보리여울이나 칼데온을 눌러 확대하세요'):'마우스를 올리거나 지점을 선택하세요');
   put(find('.la-title'),page.title);
   put(find('footer span'),detail?page.title:'탐험한 지역 '+root.nodes.length+'곳');
@@ -149,11 +152,16 @@ window.LeafAtlas=(()=>{
    if(n.current)b.setAttribute('aria-current','location');
    if(n.indoor)b.classList.add('la-indoor');
    if(root.warrior&&detail&&n.x===400)b.classList.add("la-spine");
-   if(root.warrior&&n.x>400)b.classList.add("la-east");
+   if(detail==='castle'&&n.x>400)b.classList.add("la-east");
    if(n.y<110)b.classList.add('la-north');
    if(n.y>=350)b.classList.add('la-south');
    b.style.left=n.x/8+'%';b.style.top=n.y/4.6+'%';
    b.innerHTML=symbol(n.kind)+'<span></span>';
+   if(n.landscapePosition){
+    const icon=b.querySelector('svg');
+    icon.replaceChildren();
+    icon.style.background='url("assets/story/'+n.art+'.webp") '+n.landscapePosition+' center / cover no-repeat';
+   }
    if(n.journey){
     const icon=b.querySelector('svg');icon.classList.add('leaf-landmark');vista(icon,n.journey,true);
    }
@@ -163,7 +171,7 @@ window.LeafAtlas=(()=>{
    b.onmouseenter=b.onfocus=b.onclick=()=>show(n,b);
    if(n.zoom){
     b.classList.add('la-zoom');
-    b.onclick=()=>paint(index,n.zoom,n.zoom==='castle'?'caldeonCity':'boriyeoul');
+    b.onclick=()=>paint(index,n.zoom,n.zoom==='castle'?'caldeonCity':n.currentId||'caldeonEastGate');
    }
    chart.append(b);
    if(initial===n)show(n,b);
