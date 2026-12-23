@@ -55,7 +55,8 @@ const StoryEvents=(()=>{
   }
   leaf.volume=clamp(sound?.sceneVolume?.()??0,0,1);
   leaf.muted=leaf.volume===0;
-  leaf.hidden=false;
+  // The camp sequence fades to black before the first frame.
+  black.style.opacity=0;leaf.hidden=false;
   playLeaf(cue);
  }
  function releaseLeaf(r){
@@ -169,7 +170,7 @@ const StoryEvents=(()=>{
    if(s.still)r.still.style.opacity=ease(Math.min(1,t*5,(1-t)*5));
    switch(s.type){
     case 'actor':s.update(t);break;
-    case 'fade':black.style.opacity=r.fade+(s.opacity-r.fade)*u;break;
+    case 'fade':black.style.opacity=r.fade+(s.opacity-r.fade)*u;s.update?.(u);break;
     case 'focus':{
      const from=r.fromFocus;
      r.focus={x:from.x+(s.x-from.x)*u,y:from.y+((s.y??GROUND-95)-from.y)*u,zoom:from.zoom+((s.zoom??1)-from.zoom)*u};
@@ -225,9 +226,10 @@ const StoryEvents=(()=>{
    }
    if(steps.some(s=>s.type==='walk'))run.costume=window.LeafFieldPreview?.sync?.(true);
    document.body.classList.add('ls-playing');
-   if(steps.some(s=>s.type==='leaf')){
+   const film=steps.find(s=>s.type==='leaf');
+   if(film){
     run.film=true;
-    leaf.preload='auto';leaf.src='assets/story/yard/under-the-oak.mp4';
+    leaf.preload='auto';leaf.src=film.src||'assets/story/yard/under-the-oak.mp4';
    }
    black.style.opacity=0;screen.showModal();advance();
    if(run)run.raf=requestAnimationFrame(frame);

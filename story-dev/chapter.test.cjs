@@ -1966,7 +1966,34 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    p.story=JSON.parse(JSON.stringify(p.story));s.restore();
    assert.deepEqual(Array.from(L.capitalTask().objectives,v=>v.count),[15,15]);
    L.tick();await playThrough(skip);assert.equal(p.map,s.ids.eastCaravan);
-   L.tick();await playThrough(skip);assert.equal(p.map,s.ids.caldeonCity);
+   const video=node('.ls-leaf'),played=[];
+   Object.assign(video,{currentTime:0,hidden:true,play(){played.push(this.src);return Promise.resolve()},
+    pause:noop,removeAttribute(k){delete this[k]},load:noop});
+   const clips=[];
+   c.Audio=class{
+    constructor(src){this.src=src;clips.push(this)}
+    play(){this.played=true;this.paused=false;return Promise.resolve()}
+    pause(){this.paused=true}
+   };
+   const gain=value=>({value,cancelScheduledValues:noop,setValueAtTime:noop,linearRampToValueAtTime(n){this.value=n}});
+   const mix={music:{gain:gain(1)},fx:{gain:gain(.8)},ac:{currentTime:0}};
+   c.leafSound.storyBus=()=>mix;c.leafSound.sceneVolume=()=>.27;
+   const expected='assets/story/remorse/LittleLeaf-Tears-'+(skip?'Female':'Male')+'.mp4';
+   L.tick();assert.equal(video.src,expected);
+   await playThrough(false,()=>{
+    if(video.hidden)return;
+    const prelude=clips.find(a=>a.src.endsWith('regret.ogg'));
+    assert(prelude.played&&prelude.paused&&prelude.volume===0);
+    assert(!clips.some(a=>a.src.endsWith('drop.ogg')));
+    assert.equal(mix.music.gain.value,0);
+    assert.equal(node('.ls-black').style.opacity,0);assert.equal(video.volume,.27);assert(!video.muted);
+    video.currentTime+=.06;
+    if(skip&&video.currentTime>2)key('Escape');
+    else if(video.currentTime>=9)video.ended=true;
+   });
+   assert.equal(mix.music.gain.value,1);assert.equal(mix.fx.gain.value,.8);
+   assert.deepEqual(played,[expected]);assert(video.hidden);assert(!video.src);
+   assert(video.currentTime>=(skip?2:9));assert.equal(p.map,s.ids.caldeonCity);
    L.tick();await playThrough(skip);assert.equal(L.capitalTask().id,"caldeon:returnAcademy");
    c.loadMap(s.ids.caldeonAcademy);
 

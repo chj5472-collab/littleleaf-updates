@@ -121,8 +121,7 @@ const RabbitStory=(()=>{
  const refusal='안 돼. 토끼를 다 잡기 전까진 갈 수 없어.';
  const book=()=>p.story?.journal?.windhaven;
  const total=j=>(j?.rabbitKills?.clover||0)+(j?.rabbitKills?.fluff||0);
- const face=()=>custom.gender==='female'?'female':'male';
- let pose,live,scene,voice,bed,tear,busy=false;
+ let pose,live,scene,voice,bed,busy=false;
  function sprite(key){
   if(!art.has(key)){
    const im=new Image();
@@ -278,11 +277,20 @@ const RabbitStory=(()=>{
  }
  function camp(){
   pose={map:'eastCaravan',x:1170,y:574,left:true,pace:(W/2/1.38+36)/7.95};
-  const startMusic=once(()=>cue('regret')),drop=once(()=>cue('drop'));
-  const still=document.getElementById('leaf-scene').querySelector('.ls-still');
-  tear??=document.createElement('div');
-  tear.style.cssText='position:absolute;left:calc(50% - min(20.6vw,36.6vh));width:min(1.2vw,2.14vh);height:min(1.65vw,2.93vh);border-radius:70% 35% 65% 50%;transform:translate(-50%,-50%) rotate(-35deg);background:radial-gradient(circle at 35% 42%,white 0 8%,#ffe9c285 15%,#784b344d 55%,#fff7d8 80%);box-shadow:0 2px 5px #42281988;pointer-events:none';
-  tear.hidden=true;still.append(tear);
+  const film=path+'LittleLeaf-Tears-'+(custom.gender==='female'?'Female':'Male')+'.mp4';
+  let level=0;
+  const startMusic=once(()=>{
+   cue('regret');
+   level=sounds.get('regret')?.volume??0;
+  });
+  // The original film contains both the score and the impact at 1.6 seconds.
+  // Fade the field prelude before handing the clock and audio to the MP4.
+  const handoff={...fade(1,950),update(t){
+   const a=sounds.get('regret');
+   if(!a)return;
+   a.volume=level*(1-t);
+   if(t===1)a.pause();
+  }};
   return [fade(0,430),{type:'walk',x:682,ms:980,follow:true},
    {type:'focus',x:986,y:487,zoom:1.38,ms:820},
    line('로웬','도대체 어디 있다 지금 오는 거요!',2700),
@@ -296,16 +304,8 @@ const RabbitStory=(()=>{
    line('카일','제가 부축할 테니 일단 칼데온으로 돌아가시죠.',3250),
    fade(1,460),actor(250,()=>{pose.exit=0}),fade(0,500),
    actor(7950,t=>{pose.exit=t*7.95}),
-   actor(280,startMusic),{type:'focus',x:682,y:481,zoom:1.85,ms:1900},wait(700),fade(1,950),
-   {...actor(6200,t=>{
-    const u=(t-.385)/.075;
-    tear.hidden=u<0||u>=1;
-    if(!tear.hidden)tear.style.top=(3+45*u*u)+'%';
-    // The recording has 300 ms of air ahead of the impact.
-    if(t>=.412)drop();
-    if(t>=.46)still.style.backgroundImage='url("'+path+'wet.webp")';
-   }),still:path+'dry.webp'},
-   {...wait(5350),still:path+face()+'.webp'},wait(1350)];
+   actor(280,startMusic),{type:'focus',x:682,y:481,zoom:1.85,ms:1900},wait(700),handoff,
+   {type:'leaf',src:film,ms:9000,x:682},wait(1350)];
  }
  function move(id,x){
   if(MAPS[p.map].storyId!==id)loadMap(Story.ids[id]);
@@ -341,8 +341,8 @@ const RabbitStory=(()=>{
    AscentHunt.image(4);AscentHunt.image(5);
   }
   if(stage==='run'||stage==='camp'){
-   for(const key of ['kyle','hurt','theo','rowen','Rowen-Marien','Kyle-Theo','dry','wet',face()])sprite(key);
-   for(const name of ['regret','drop','cry'])audio(name);
+   for(const key of ['kyle','hurt','theo','rowen','Rowen-Marien','Kyle-Theo'])sprite(key);
+   for(const name of ['regret','cry'])audio(name);
   }
   if(stage==='camp'){move(here,266);MAPS[p.map].npcs.length=0}
   if(stage==='city')move(here,5210);
@@ -352,7 +352,7 @@ const RabbitStory=(()=>{
   if(stage==='camp'||stage==='city')script.unshift(fade(1,1));
   busy=true;
   StoryEvents.play(script).then(result=>{
-   pose=null;busy=false;if(tear)tear.hidden=true;restore();
+   pose=null;busy=false;restore();
    if(!started||hero!==p||slot!==activeCharacterSlot||j!==book()||!['skip','complete'].includes(result))return;
    if(stage==='cry'){j.rabbitScene='last';thoughts(j)}
    else if(stage==='run'){j.rabbitScene='camp';move('eastCaravan',266)}
