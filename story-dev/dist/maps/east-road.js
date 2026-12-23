@@ -121,7 +121,7 @@ const RabbitStory=(()=>{
  const refusal='안 돼. 토끼를 다 잡기 전까진 갈 수 없어.';
  const book=()=>p.story?.journal?.windhaven;
  const total=j=>(j?.rabbitKills?.clover||0)+(j?.rabbitKills?.fluff||0);
- let pose,live,scene,shout,voice,bed,busy=false;
+ let pose,live,scene,voice,bed,busy=false;
  function sprite(key){
   if(!art.has(key)){
    const im=new Image();
@@ -203,8 +203,8 @@ const RabbitStory=(()=>{
    gain.linearRampToValueAtTime(level,ac.currentTime+.8);
   }
  }
- function label(tag='div'){
-  const el=document.createElement(tag);
+ function label(){
+  const el=document.createElement('div');
   el.style.cssText='position:absolute;left:4%;width:92%;bottom:8.5%;pointer-events:none;text-align:center;z-index:9999;white-space:pre-line;word-break:keep-all;font:bold clamp(18px,2.1vw,36px)/1.6 sans-serif;color:#fff9e9;text-shadow:0 2px 3px #000,0 0 12px #100900,0 0 24px #000';
   el.hidden=true;return el;
  }
@@ -223,17 +223,6 @@ const RabbitStory=(()=>{
    scene.style.opacity=lineOpacity(t);
    update?.(t);
   }),subtitle:scene};
- }
- function rowenShout(){
-  // The sequence hides this entire caption on advance, skip or cancellation.
-  shout??=label('aside');
-  shout.className='ls-rowen-shout';
-  shout.style.opacity=0;
-  shout.textContent='로웬\n도대체 어디 있다 지금 오는 거요!';
-  const face=sprite('rowen-angry-face');
-  face.alt='';
-  shout.append(face);
-  return {...actor(2700,t=>{shout.style.opacity=lineOpacity(t)}),subtitle:shout};
  }
  function block(){
   const j=book();
@@ -272,10 +261,11 @@ const RabbitStory=(()=>{
   voice.textContent=now<live.warn?refusal:words[i]||'';
   voice.style.opacity=now<live.warn?1:Math.min(1,t/180,(1650-t)/320);
  }
+ const kyle=line=>({speaker:'카일',npcId:'kyle',line});
+ const heroLine=line=>({speaker:'모험가',line});
+ const talk=(...lines)=>({type:'dialogue',lines});
  function encounter(){
   const stop=meetingX+132,world=document.getElementById('world');
-  const kyle=line=>({speaker:'카일',npcId:'kyle',line});
-  const talk=(...lines)=>({type:'dialogue',lines});
   // Reframe under black so a kill on a high shelf never leaves Kyle in midair.
   const assemble=once(()=>{
    mobs=[];
@@ -296,7 +286,7 @@ const RabbitStory=(()=>{
     pose.x=stop+300*(1-t);pose.move=t===1?0:300*t;
    }),
    talk(kyle('대단한데? 이러다간 내가 나설 필요도 없겠어.'),
-    {speaker:'모험가',line:'거봐, 내가 뭐랬어! 이제 다섯 마리만 더 잡으면…'}),
+    heroLine('거봐, 내가 뭐랬어! 이제 다섯 마리만 더 잡으면…')),
    actor(820,t=>{
     scream();
     const d=10*(1-t)*(1-t);
@@ -332,15 +322,17 @@ const RabbitStory=(()=>{
   }};
   return [fade(0,430),{type:'walk',x:682,ms:980,follow:true},
    {type:'focus',x:986,y:487,zoom:1.38,ms:820},
-   rowenShout(),
-   line(custom.name,'저, 저는……',2000),
-   line('카일','무리에서 떨어져 나온 놈들이 야영지를 덮쳤어.',3150),
-   line('카일','어떻게든 쫓아내긴 했는데… 마리엔 씨 상처가 깊어.',3500),
-   line(custom.name,'카일, 너도 팔에 피가…',2100),
-   line('카일','난 살짝 긁혔을 뿐이야.',2000),
-   line('카일','어르신, 이번 교역은 여기까지예요.',2500),
-   line('카일','이 상태로는 반나절도 못 갈 거예요.',2400),
-   line('카일','제가 부축할 테니 일단 칼데온으로 돌아가시죠.',3250),
+   talk(
+    {speaker:'로웬',npcId:'caravanDriver',expression:'angry',line:'도대체 어디 있다 지금 오는 거요!'},
+    heroLine('저, 저는……'),
+    kyle('무리에서 떨어져 나온 놈들이 야영지를 덮쳤어.'),
+    kyle('어떻게든 쫓아내긴 했는데… 마리엔 씨 상처가 깊어.'),
+    heroLine('카일, 너도 팔에 피가…'),
+    kyle('난 살짝 긁혔을 뿐이야.'),
+    kyle('어르신, 이번 교역은 여기까지예요.'),
+    kyle('이 상태로는 반나절도 못 갈 거예요.'),
+    kyle('제가 부축할 테니 일단 칼데온으로 돌아가시죠.')
+   ),
    fade(1,460),actor(250,()=>{pose.exit=0}),fade(0,500),
    actor(7950,t=>{pose.exit=t*7.95}),
    actor(280,startMusic),{type:'focus',x:682,y:481,zoom:1.85,ms:1900},wait(700),handoff,
@@ -392,7 +384,6 @@ const RabbitStory=(()=>{
   busy=true;
   StoryEvents.play(script).then(result=>{
    pose=null;busy=false;restore();
-   if(stage==='camp'){shout?.remove?.();shout=null}
    if(!started||hero!==p||slot!==activeCharacterSlot||j!==book()||!['skip','complete'].includes(result))return;
    if(stage==='cry'){j.rabbitScene='last';thoughts(j)}
    else if(stage==='run'){j.rabbitScene='camp';move('eastCaravan',266)}

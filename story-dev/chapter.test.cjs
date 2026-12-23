@@ -1849,7 +1849,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
     portraits.key();
     const who=portraits.node('#ld-name').textContent;
     assert.equal(portraits.node('.ld-portrait').dataset.face,
-     ({여행자:skip?'adventurers1':'adventurers0',기사단장:'caldeon-3',카일:'kyle'})[who]);
+     ({여행자:skip?'adventurers1':'adventurers0',기사단장:'caldeon-3',카일:'kyle',로웬:'rowen-angry'})[who]);
     if(who==='카일')assert.match(portraits.node('.ld-portrait').style.backgroundImage,/kyle-face.webp/);
     transcript.push(portraits.node('#ld-line').textContent);portraits.key();
    };
@@ -2034,21 +2034,21 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    const mix={music:{gain:gain(1)},fx:{gain:gain(.8)},ac:{currentTime:0}};
    c.leafSound.storyBus=()=>mix;c.leafSound.sceneVolume=()=>.27;
    const expected='assets/story/remorse/LittleLeaf-Tears-'+(skip?'Female':'Male')+'.mp4';
-   const shout=node('aside');
-   let angryFace,shouted=false,replied=false;
-   shout.append=img=>{angryFace=img};
+   const campStart=transcript.length,speakers=[];
+   let heldFrames=0;
    L.tick();assert.equal(video.src,expected);
-   assert(shout.hidden);
-   assert.equal(angryFace.src,'assets/story/remorse/rowen-angry-face.webp');
    await playThrough(false,()=>{
-    if(!shout.hidden){
-     assert(!replied);
-     assert.equal(shout.textContent,'로웬\n도대체 어디 있다 지금 오는 거요!');
-     if(shout.style.opacity===1)shouted=true;
-    }
-    if(node('div').textContent?.includes('저, 저는……')){
-     assert(shouted&&shout.hidden);
-     replied=true;
+    if(portraits.box.active()){
+     assert(video.hidden);assert(s.paused);
+     const speaker=portraits.node('#ld-name').textContent;
+     if(!speakers.length){
+      assert.equal(speaker,'로웬');
+      const face=portraits.node('.ld-portrait');
+      assert.match(face.style.backgroundImage,/rowen-angry-face[.]webp/);
+      assert.equal(face.style.backgroundSize,'contain');
+      if(++heldFrames<65)return;
+     }
+     speakers.push(speaker);read();
     }
     if(video.hidden)return;
     const prelude=clips.find(a=>a.src.endsWith('regret.ogg'));
@@ -2060,7 +2060,8 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
     if(skip&&video.currentTime>2)key('Escape');
     else if(video.currentTime>=9)video.ended=true;
    });
-   assert(replied&&shout.hidden);
+   assert.deepEqual(speakers,['로웬','여행자','카일','카일','여행자','카일','카일','카일','카일']);
+   assert.match(transcript.slice(campStart).join(' '),/도대체 어디 있다 지금 오는 거요! 저, 저는…….*마리엔 씨 상처.*부축.*칼데온으로 돌아가시죠/);
    assert.equal(mix.music.gain.value,1);assert.equal(mix.fx.gain.value,.8);
    assert.deepEqual(played,[expected]);assert(video.hidden);assert(!video.src);
    assert(video.currentTime>=(skip?2:9));assert.equal(p.map,s.ids.caldeonCity);
