@@ -23,6 +23,11 @@ window.LeafGearUI=(()=>{
   return at(mask,i)===index?rest:rest|(flags[Math.floor(index/7)]<<i);
  }
  const training=()=>p.story?.id==='knife'&&p.story.status==='active'&&!p.story.count;
+ // Display both catalogs in pickup order without moving the saved rows.
+ function acquisitionOrder(player,bag){
+  const order=new Map(player.gear.inventory.map((row,i)=>[row?.uid,i]));
+  bag.sort((a,b)=>order.get(a.uid)-order.get(b.uid));
+ }
  function read(player){
   const gear=player?.gear;
   const valid=gear?.version===1&&Array.isArray(gear.inventory);
@@ -373,7 +378,7 @@ window.LeafGearUI=(()=>{
    return {...first.detail(player,row||{itemId:list[i]}),icon:()=>icon(i)};
   }
   function inventory(player){
-   const result=read(player);
+   const result=read(player),original=result.bag.length;
    for(const row of player.gear?.inventory||[]){
     const offer=first?.offer?.(row.itemId);
     if(!offer||row.pending)continue;
@@ -382,6 +387,7 @@ window.LeafGearUI=(()=>{
      uid:row.uid,grade:window.LeafEquipment.gradeOf(row),base:{text:plan.statText},option:window.LeafOptions.describe(row.options),
      level:row.enhance||0,worn:first.equipped(player,row),required:plan.level});
    }
+   if(original&&result.bag.length>original)acquisitionOrder(player,result.bag);
    return result;
   }
   return {ids:list,items:catalog,glyph:icon,read:inventory,info:{...info,
@@ -450,11 +456,6 @@ window.LeafGearUI=(()=>{
    const arrow=el('span','lb-up','▲');arrow.setAttribute('aria-hidden','true');cell.append(arrow);
    cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · 능력치 상승');
   }
-  // The two catalogs share one acquisition sequence. Only reorder the display rows.
-  function acquisitionOrder(bag){
-   const order=new Map(p.gear.inventory.map((row,i)=>[row?.uid,i]));
-   bag.sort((a,b)=>order.get(a.uid)-order.get(b.uid));
-  }
   let managed,storedCount=0,jobCount=null;
   if(tab==='소비'&&window.LeafSupplyUI){
    window.LeafSupplyUI.renderBag({add,grid,list,record,hide:hideTip});
@@ -498,7 +499,8 @@ window.LeafGearUI=(()=>{
    }
    // Keep old rows in the same grid, using their original inventory UIDs.
    const promoted=first?.eligible(p),owned=promoted?first.rows(p):[];
-   if(promoted)jobCount=owned.length;
+   const usage=promoted?window.LeafEquipment.bagUsage(p):null;
+   if(promoted)jobCount=usage.used;
    const catalog=[...items,...owned.map(r=>first.get(r.itemId))];
    const old=read(p).bag.map(r=>({...r,itemId:ids[r.i],stored:true}));
    storedCount=old.length;
@@ -508,10 +510,10 @@ window.LeafGearUI=(()=>{
      grade:window.LeafEquipment.gradeOf(r),part:Object.keys(window.LeafFirstJobGearData.slots).indexOf(item.slot),
      option:window.LeafOptions.describe(r.options)};
    }).concat(old);
-   if(storedCount&&owned.length)acquisitionOrder(bag);
+   if(storedCount&&owned.length)acquisitionOrder(p,bag);
    if(bag.length){
     const gear=p.gear,active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&grid.isConnected;
-    managed=organizer.controls({view:organizer.sync(p,record.slot),bag,capacity,items:catalog,el,btn,pressed,list,active,
+    managed=organizer.controls({view:organizer.sync(p,record.slot),bag,capacity,usage,items:catalog,el,btn,pressed,list,active,
      searchable:true,refresh(reset){if(reset)grid.scrollTop=0;refreshInventory()}});
     if(!managed.filtering)addDefaults();
     for(const entry of managed?.rows||[]){
@@ -559,7 +561,6 @@ window.LeafGearUI=(()=>{
    }
    const {read,items,ids,glyph,info}=tradeView();
    const {bag}=read(p),gear=p.gear;
-   if(bag.some(r=>r.required))acquisitionOrder(bag);
    const active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&
     document.getElementById('inventoryDetails').querySelector('.ll-bag')===grid;
    const hat=a?.id==='veronTrade'&&a.status==='active'&&a.count===2?a.hatUid:null;
@@ -1009,7 +1010,7 @@ window.LeafGearUI=(()=>{
   const n=gear.collection.length,len=gear.inventory.length;
   const prev=progress;
   if(prev?.owner===p&&prev.gear===gear&&prev.slot===activeCharacterSlot&&prev.job===p.job&&prev.n===n&&prev.len===len)return;
-  const size=api?.eligible(p)?api.rows(p).length:gear.inventory.filter(r=>!r.pending).length;
+  const size=window.LeafEquipment.bagUsage(p).used;
   const known=new Set(gear.collection);
   progress={owner:p,known,gear,n,len,size,slot:activeCharacterSlot,job:p.job};
   if(prev?.owner===p&&prev.slot===activeCharacterSlot){

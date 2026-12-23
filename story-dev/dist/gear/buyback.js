@@ -10,7 +10,7 @@ window.LeafBuyback=(()=>{
   const price=cost+Math.ceil(cost/10);
   if(!positive(price))return;
   const receipt={kind,id,qty,cost:price};
-  if(row)receipt.row=JSON.parse(JSON.stringify(row));
+  if(row){receipt.row=JSON.parse(JSON.stringify(row));receipt.job=a.job}
   visits.set(a,[receipt,...history(a)]);
  }
  function title(r){
@@ -33,8 +33,12 @@ window.LeafBuyback=(()=>{
    const live=StoryLedger.session(a,slot),row=r.row;
    if(!live||r.qty!==1||!row?.uid||row.pending||row.itemId!==r.id||
       live.gear.inventory.some(i=>i.uid===row.uid))return invalid;
-   if(a.job&&!window.LeafFirstJob?.eligible(a)||(!window.LeafFirstJob?.offer?.(r.id)&&!!window.LeafFirstJob?.get(r.id)!==!!a.job))return '현재 직업에서 사용할 수 없는 장비예요.';
-   if(live.model.bag().length>=live.model.capacity)return '장비 가방에 한 칸을 비워 주세요.';
+   const first=window.LeafFirstJob,eligible=first?.eligible(a);
+   const adventurer=window.LeafEquipment.allIds.includes(r.id);
+   const allowed=adventurer||first?.offer?.(r.id)||(eligible&&first?.get(r.id));
+   if(r.job!==a.job||(a.job&&!eligible)||!allowed)return '현재 직업에서 사용할 수 없는 장비예요.';
+   const carried=eligible&&adventurer;
+   if(!carried&&window.LeafEquipment.bagUsage(a).used>=live.model.capacity)return '장비 가방에 한 칸을 비워 주세요.';
    live.gear.inventory.push(row);
    undo=()=>live.gear.inventory.pop();
   }else{

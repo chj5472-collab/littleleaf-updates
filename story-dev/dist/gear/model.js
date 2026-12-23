@@ -187,6 +187,18 @@
     const offer=id=>!pinned&&typeof window!=='undefined'&&window.LeafFirstJob?.offer?.(id);
     const slotOf = id => slots[allIds.indexOf(id)%slots.length] || (first(id)?.slot);
     const rows = value => Array.isArray(value) ? value : [];
+    const archived = id => first(id) && !offer(id) && !window.LeafFirstJob.wearable?.(first(id)) && !window.LeafFirstJob.enabled;
+    // Recount after each trade. Carried adventurer copies never unlock extra job slots.
+    function bagUsage(player,inventory=pinned?player?.[field]?.items:player?.[field]?.inventory){
+      const promoted=!pinned&&typeof window!=='undefined'&&window.LeafFirstJob?.eligible?.(player);
+      let used=0,stored=0;
+      for(const row of rows(inventory)){
+        if(!row||row.pending||archived(row.itemId))continue;
+        if(promoted&&allIds.includes(row.itemId))stored++;
+        else used++;
+      }
+      return {used,stored};
+    }
     // Copy v1 data. Unknown versions must never be silently replaced with empty gear.
     function restoreGear(data, catalogIds=ids, level) {
       if (data != null && data.version !== 1) throw new RangeError('Unsupported '+field+' version');
@@ -242,7 +254,7 @@
     }
 
     function create({slot=0, coins=0, job=null, player=job?{coins,job}:{coins}, capacity=Infinity, stats={}, sets=[],
-                     catalogIds=ids, collections=[], trial=pinned, drops=trial?routes:[],
+                     catalogIds=ids, collections=[], separateCarried=false, trial=pinned, drops=trial?routes:[],
                      random=Math.random, weaponAtk=trial?4:0}={}) {
       if (!Number.isInteger(slot) || slot < 0) throw new TypeError('slot');
       if (capacity!==Infinity && (!Number.isSafeInteger(capacity) || capacity<0)) throw new TypeError('capacity');
@@ -261,11 +273,11 @@
       if(Array.isArray(p.buyback))for(const sale of p.buyback)
         if(sale?.row?.uid)allocated.add(sale.row.uid);
       let serial = 0, lessonUid = null;
-      const archived = id => first(id) && !offer(id) && !window.LeafFirstJob.wearable?.(first(id)) && !window.LeafFirstJob.enabled;
       const owns = uid => inventory.find(i=>i.uid===uid && !i.pending && !archived(i.itemId));
       const bag = () => inventory.filter(i=>!i.pending&&!archived(i.itemId));
       const pending = () => pinned ? gear.pendingDrops.slice() : inventory.filter(i=>i.pending&&!archived(i.itemId));
-      const room = () => capacity===Infinity || bag().length < capacity;
+      const used = () => separateCarried&&!pinned?bagUsage(p,inventory).used:bag().length;
+      const room = () => capacity===Infinity || used()<capacity;
       function register(item) {
         if (!catalog.includes(item.itemId)) catalog.push(item.itemId);
         if(!pinned)rememberGrade(gear,item);
@@ -286,7 +298,7 @@
         return item;
       }
       function collectPending() {
-        const count=Math.max(0,capacity-bag().length);
+        const count=Math.max(0,capacity-used());
         const collected=pinned ? gear.pendingDrops.splice(0,count) : pending().slice(0,count);
         for (const item of collected) {
           if (pinned) inventory.push(item);
@@ -452,7 +464,7 @@
       return story?.id==='knife' && !story.count && !story.history?.knife &&
         (story.status==='active'||story.status==='ready') ? story.knifeUid : undefined;
     }
-    return Object.freeze({lessonKnifeUid,create,restoreGear,appearance,defaultBlade,slots,ids,campIds,itemIds,capitalGear,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,setLevels,levelOf,gradeCap,rangeAt,canWear,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
+    return Object.freeze({lessonKnifeUid,create,restoreGear,bagUsage,appearance,defaultBlade,slots,ids,campIds,itemIds,capitalGear,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,setLevels,levelOf,gradeCap,rangeAt,canWear,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
   }
   return Object.freeze(contract(false));
 });

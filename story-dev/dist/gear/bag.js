@@ -87,7 +87,7 @@ window.LeafBag=(()=>{
   if(view.sort==='acquired')return rows;
   return rows.sort((a,b)=>Number(priority.has(b.uid))-Number(priority.has(a.uid))||order(a,b));
  }
- function controls({view,bag,objective,items,capacity,el,btn,pressed,list,active,refresh,searchable=false}){
+ function controls({view,bag,objective,items,capacity,usage,el,btn,pressed,list,active,refresh,searchable=false}){
   const rows=arrange(searchable?view:{...view,query:''},bag,objective,items),tiles=new Map();
   const filtered=view.filter!=='all';
   const header=el('div','lb-tools');
@@ -117,7 +117,8 @@ window.LeafBag=(()=>{
   sort.onchange=()=>{if(active()){view.sort=sort.value;view.selected=null;persist(view);refresh(true)}};
   find.append(search,sort);
   const summary=el('div','lb-count');
-  const stored=bag.filter(r=>r.stored).length,used=bag.length-stored;
+  const stored=usage?.stored??bag.filter(r=>r.stored).length;
+  const used=usage?.used??(bag.length-stored);
   const left=capacity-used;
   if(left<=5){
    summary.classList.add('lb-low');

@@ -147,9 +147,7 @@ const StoryLedger=(()=>{
   const last=sessions.get(player);
   if(last?.gear===player.gear&&last?.slot===slot&&last.jobKey===player.job)return last;
   if(player.gear!=null&&!normalized(player.gear,player.level))return null;
-  // Retain the existing separate capacity allowance for carried gear.
-  const archive=window.LeafFirstJob?.eligible(player)?player.gear?.inventory?.filter(r=>!first(r.itemId)&&!r.pending).length||0:0;
-  const model=E.create({player,slot,stats,capacity:capacity+archive,trial:false,drops});
+  const model=E.create({player,slot,stats,capacity,separateCarried:true,trial:false,drops});
   window.LeafFirstJob?.inherit?.(player);
   const value={slot,jobKey:player.job,gear:player.gear,model,link:createStoryEquipmentLink(model)};
   const lessonUid=E.lessonKnifeUid(player.story);

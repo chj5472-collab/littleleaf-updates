@@ -2,6 +2,7 @@
 // Render only inside the currently bound NPC counter. No independent wallet.
 window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,current,redraw})=>{
  const {player,slot}=visit,{bag,coins}=read(player);
+ const usage=!supply&&window.LeafFirstJob?.eligible(player)?window.LeafEquipment.bagUsage(player):null;
  const box=el('section','lm-market'),counter=el('section','lm-counter'),inventory=el('section','lm-inventory');
  const stock=el('div','lm-stock'),drop=el('section','lm-cart'),grid=el('div','lm-grid ll-bag');
  const heading=el('div','lm-heading'),tabs=el('div','ll-controls');
@@ -180,8 +181,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   const name=items[i].name,cell=btn('',e=>{
    if(!active()||e?.detail>1)return;
    if(player.coins<quoted)return update('코인이 부족해요.');
-   const first=window.LeafFirstJob;
-   const used=first?.eligible(player)?player.gear.inventory.filter(r=>!r.pending&&first.get(r.itemId)).length:bag.length;
+   const used=window.LeafEquipment.bagUsage(player).used;
    if(used>=capacity)return update('장비 가방을 한 칸 비워 주세요.');
    askTrade(name,quoted,glyph(i),true,()=>{
     if(host.price('buy',shop,itemId)!==quoted)return update('가격이 바뀌었어요. 다시 확인해 주세요.');
@@ -348,7 +348,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   }
  }else if(bagTab==='장비'){
   const view=organizer.sync(player,slot);
-  const controls=organizer.controls({view,bag,objective:pants,items,grades,capacity,el,btn,pressed,list:inventory,active,refresh:reset=>update('',reset)});
+  const controls=organizer.controls({view,bag,objective:pants,items,grades,capacity,usage,el,btn,pressed,list:inventory,active,refresh:reset=>update('',reset)});
   for(const row of controls.rows){
    const {i,uid}=row,name=items[i].name+(row.level?' +'+row.level:'');
    const cell=btn('',()=>controls.choose(row),'ll-cell');
@@ -383,7 +383,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
  }
  inventory.append(grid);
  if(supply||bagTab==='장비'){
-  for(let i=grid.children.length;i<capacity;i++)grid.append(el('i','lm-free'));
+  for(let i=usage?.used??grid.children.length;i<capacity;i++)grid.append(el('i','lm-free'));
  }else if(!grid.children.length)grid.append(el('p','lm-empty','표시할 아이템이 없어요.'));
  stock.scrollTop=visit.stockScroll||0;grid.scrollTop=visit.bagScroll||0;
 };
