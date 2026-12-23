@@ -35,8 +35,6 @@ const StoryTrial=(()=>{
  }
  function dismiss(){
   if(!sheet.open)return;
-  if(typeof MentorRooms!=='undefined'){MentorRooms.setCandle(-1);MentorRooms.drill?.(null,[]);MentorRooms.tracks?.(null,0)}
-  window.BranAudio?.talk(false);
   sheet.close();clearHeldInputs();
   if(saved||speaking){speaking=false;Story.paused=false;$('world').focus({preventScroll:true})}
  }
@@ -66,7 +64,7 @@ const StoryTrial=(()=>{
  function compare(){
   if(!saved||sheet.open)return;
   heading('환영의 수련장　/　체험 기록','어떤 전투가 잘 맞았나요?');
-  part('p',saved.hall?'직업마다 수련 상대를 한 번씩 맞혀 보세요. 전당 오른쪽 출구는 바람결 마을로 이어집니다.':'카드를 누르면 다시 연습할 수 있어요. 실제 전직은 10레벨에 교관과 대화한 뒤 결정해요.');
+  part('p',saved.hall?'직업마다 수련 상대를 한 번씩 맞혀 보세요. 전당 오른쪽 출구는 바람결 마을로 이어집니다.':'카드를 누르면 다시 연습할 수 있어요. 체험을 마치고 바람결 마을의 레온에게 돌아가세요.');
   const grid=part('div','');grid.className='lp-grid';
   choices.forEach(([id,weapon],i)=>{
    const card=button(grid,'',()=>retry(i));
@@ -98,58 +96,18 @@ const StoryTrial=(()=>{
     round(ctx,x-w/2,205,w,34,12,near?'#28583cfa':'#18233ee6');
     text(ctx,label,x,228,17,near?'#ffdf81':'#fff5d8');
    });
-  }else if(map.leonX){
-   const x=map.leonX;
-   StoryActors.sprite('레온',x,p.x<x?-1:1);
-   Story.npcName?.(ctx,'레온',x,GROUND-154);
   }
  }
- function welcome(){
-  if(!started||!p)return;
-  const map=MAPS[p.map];
-  if(map?.leonX&&map.greet&&!window.leafLoading&&!menuOpen&&!Story.paused&&!sheet.open){
-   map.greet=false;
-   if(Math.abs(p.x-map.leonX)<=155)interact();
-  }
- }
+ function welcome(){}
  function interact(clickX=p.x,travelOnly=false){
   if(!started||saved||sheet.open||Story.paused||menuOpen||window.leafLoading||Math.abs(p.y-GROUND)>=20)return;
   const map=MAPS[p.map];
   if(map.pathHall){
-   if(p.job)return msg('오른쪽 출구 너머에서 레온이 기다리고 있어요.');
+   if(p.job)return msg('오른쪽 출구는 바람결 마을로 이어져요.');
    const i=SkyTrial.hallStones.findIndex(x=>Math.abs(x-p.x)<=122&&Math.abs(x-clickX)<=122);
    if(i<0)return msg('체험하고 싶은 직업의 석상 가까이 가세요.');
    return open(i);
   }
-  if(!map.leonX||Math.abs(map.leonX-p.x)>155||Math.abs(map.leonX-clickX)>155||p.level<10)return;
-  map.greet=false;
-  if(typeof LeafChapter!=='undefined'&&LeafChapter.on()&&LeafChapter.current().status==='ready')return LeafChapter.talk('leon');
-  if(!travelOnly&&chapterTalk(true))return true;
-  const hero=p,slot=activeCharacterSlot;
-  const valid=()=>hero===p&&slot===activeCharacterSlot&&map===MAPS[p.map]&&p.level>=10&&Math.abs(map.leonX-p.x)<=155;
-  const town=window.LeafRoads?.resumeTown?.();
-  heading('약속의 전망대　/　레온',town!=null?MAPS[town].name+'에 다시 가겠느냐?':p.job?'다시 스승을 만나러 왔느냐?':'기다리고 있었다. 어느 길을 골랐느냐?');
-  part('div','').className='lp-leon';
-  part('p',town!=null?'네가 머물던 마을로 안내해 주마.':p.job?'네 스승에게 데려다주마.':'내가 그 길의 스승에게 데려다주마. 이야기를 듣고 나서 마음을 정해도 늦지 않아.');
-  const grid=part('div','');grid.className='lp-grid';
-  function guide(id){
-   dismiss();
-   if(!valid()||menuOpen||p.job&&p.job!==id)return;
-   if(town!=null){loadMap(town);hud();return}
-   menuOpen='leon';
-   try{enterJobRoute(id)}finally{if(menuOpen==='leon')menuOpen=null}
-  }
-  for(const [i,[id]] of choices.entries()){
-   if(p.job&&p.job!==id)continue;
-   const b=button(grid,'',()=>guide(id));
-   part('strong',JOBS[id].name,b);part('b',styles[i],b);
-   part('span',MENTORS[id].name+' · '+MAPS[town??ROUTES[id]].name,b);
-  }
-  const row=part('footer','');
-  if(ROUTES.water!=null&&(!p.job||p.job==='water'))button(row,'벚꽃길 안내',()=>guide('water'));
-  button(row,'전당으로 돌아가기',()=>{dismiss();if(valid()&&!window.LeafChapter?.cross('ridge','hall'))loadMap(JOB_GATE,true)});
-  const stay=button(row,'잠시만요',dismiss);
-  speaking=true;Story.paused=true;sheet.showModal();stay.focus();
  }
  // The first field keeps its original acceptance, kill count and payment records.
  const lessons={
@@ -199,7 +157,7 @@ const StoryTrial=(()=>{
   const repeatable=field&&!sequence&&!q.decision&&!q.question&&q.level<30;
   const speaker=repeatable&&q.lines[0]?.[0];
   const seen=speaker&&speaker!=='모험가'?((hero.helpSeen??={}).npcs??={}):null;
-  let choice,knocked=false;
+  let choice;
   const valid=()=>hero===p&&slot===activeCharacterSlot&&nearby()&&chapter.current()?.id===q.id;
   function page(i,feedback=''){
    const [who,line]=q.lines[i],last=i===q.lines.length-1;
@@ -210,7 +168,6 @@ const StoryTrial=(()=>{
     face.className='lp-expression';face.setAttribute('aria-hidden','true');sheet.append(face);
    }else window.LeafRoads?.portrait?.(sheet,who,chapter.key);
    part('strong',who);part('p',line);
-   if(q.id==='stillwater:01'&&typeof MentorRooms!=='undefined')MentorRooms.lesson(sheet,i);
    if(sequence?.page===i){
     if(!choice||choice.length===sequence.order.length)choice=[];
     const box=part('div','');box.className='lp-details';
@@ -220,13 +177,6 @@ const StoryTrial=(()=>{
      if(history)part('span',history,box);
      part('strong',sequence.cues[choice.length],box);
     }else part('span',history||'가장 오래된 흔적을 골라 보세요.',box);
-   }
-   if(q.id==='pinewatch:01'&&typeof MentorRooms!=='undefined'){
-    MentorRooms.tracks(i<=sequence.page?sheet:null,choice?.length||0);
-   }
-   if(q.id==='emberstep:01'&&typeof MentorRooms!=='undefined')MentorRooms.drill(i===sequence.page?sheet:null,choice||[]);
-   if(q.id==='stonewind:01'&&i===3&&!knocked){
-    knocked=true;window.BranAudio?.strike();
    }
    if(feedback)part('p',feedback);
    const row=part('footer','');
@@ -277,7 +227,6 @@ const StoryTrial=(()=>{
   if(seen&&Object.hasOwn(seen,speaker)&&valid()){
    chapter.finish(slot,q.id);return true;
   }
-  if(!leon&&!field)window.BranAudio?.talk(true);
   page(0);return true;
  }
  function firstBoard(){
@@ -337,40 +286,6 @@ const StoryTrial=(()=>{
   save();hud();speaking=true;Story.paused=true;sheet.showModal();cancel.focus();
   return true;
  }
- const commitJob=advanceJob;
- function eligible(id){
-  return started&&!p.job&&p.level>=10&&menuOpen==='mentor'&&selectedJob===id&&
-   nearbyMentor()===id&&Story.finished()&&MAPS[p.map]?.room&&ROUTES[id]===p.map;
- }
- advanceJob=function(id){
-  if(!choices.some(([name])=>id===name)||!p?.story||!Story.finished())return commitJob(id);
-  if(sheet.open||!eligible(id))return false;
-  const hero=p,slot=activeCharacterSlot,job=JOBS[id],first=JOB_SKILLS[job.skills[0]];
-  const valid=()=>p===hero&&slot===activeCharacterSlot&&eligible(id);
-  heading('1차 전직　/　'+MENTORS[id].name,job.name+' 전직을 확정할까요?');
-  part('p',job.description);
-  const details=part('div','');details.className='lp-details';
-  part('strong',traits(id),details);
-  part('span','지급 장비　'+[...Object.values(JOB_ITEMS[id]).map(item=>item.name),job.armor].join(' · '),details);
-  part('span','직업 SP '+(1+Math.max(0,Math.min(30,p.level)-10))+'　·　첫 스킬 '+first.name+' 습득 가능',details);
-  part('p','확정 후에는 다른 직업을 선택할 수 없어요. 모험가 장비 효과는 사라지고 도감 효과는 유지돼요.');
-  const row=part('footer','');
-  const cancel=button(row,'더 생각하기',dismiss);
-  button(row,'레온에게 돌아가기',()=>{
-   dismiss();if(!valid())return;
-   closeMenu();if(!window.LeafChapter?.cross('mentor_'+id,'ridge'))loadMap(Story.ids.ridge);hud();
-  });
-  button(row,job.name+' 전직 확정',()=>{
-   dismiss();if(!valid()||!commitJob(id))return;
-   if(window.LeafRoads?.beginJob?.()){
-    advancementStarted=performance.now();
-    return msg(job.name+' 전직 완료 · '+MAPS[p.map].name);
-   }
-   if(typeof LeafChapter!=='undefined'&&LeafChapter.on())LeafChapter.record('job','first');
-   msg(job.name+' 전직 완료 · '+(typeof LeafChapter!=='undefined'&&LeafChapter.on()?'레온에게 보고하기':firstTask()?.prompt||first.name+' 배우기'));
-  });
-  sheet.showModal();cancel.focus();return false;
- };
  sheet.oncancel=e=>{e.preventDefault();dismiss()};
  function active(){return !!saved}
  function open(initial=0){

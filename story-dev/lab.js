@@ -58,7 +58,7 @@
  ];
  function onRoute(i){
   const m=MAPS[i];
-  return Number.isInteger(i)&&!!m&&!!(m.storyId||m.pathHall||i===s.ids.ridge||m.room&&m.job);
+  return Number.isInteger(i)&&!!m&&!!(m.storyId||m.pathHall);
  }
  const jobs=()=>window.LeafWindhaven?.paths||{};
  function addChoice(select,label,value,job){
@@ -82,7 +82,7 @@
   const maps=[...indices].filter(onRoute).sort((a,b)=>rank(a)-rank(b));
   for(const [n,i] of maps.entries()){
    const m=MAPS[i],job=jobOf(m);
-   const name=m.name||jobs()[job]?.name+' 교관실';
+   const name=m.name;
    const detail=m.storyId==='cave'?' · Lv.10 보스':m.journey?' · '+m.range:'';
    addChoice(select,String(n+1).padStart(2,'0')+' · '+name+detail,i,job);
    if(m.storyId==='caldeonBarracks'&&m.leafField?.setNight)

@@ -123,7 +123,7 @@
   [
     "game.js",
     "function nextMapIndex(){",
-    "function nextMapIndex(){\n if(MAPS[p.map]?.yard)return Story.ids[MAPS[p.map].yard.door.to];\n if(MAPS[p.map]?.pathHall)return p.story?.chapter&&(!p.job||StoryTrial.active())?Story.ids.windhaven:Story.ids.ridge;if(Story.here())return Story.exit();\n if(MAPS[p.map]?.room&&typeof LeafChapter!=='undefined'&&LeafChapter.on()&&LeafChapter.number()===24)return;"
+    "function nextMapIndex(){\n if(MAPS[p.map]?.yard)return Story.ids[MAPS[p.map].yard.door.to];\n if(MAPS[p.map]?.pathHall)return Story.ids.windhaven;if(Story.here())return Story.exit();\n if(MAPS[p.map]?.room&&typeof LeafChapter!=='undefined'&&LeafChapter.on()&&LeafChapter.number()===24)return;"
   ],
   [
     "game.js",
@@ -496,7 +496,6 @@
     "p.vx=d*playerWalkSpeed*",
     "p.vx=d*playerWalkSpeed*(d&&!action&&Math.abs(p.vy)<.01?1+StoryLedger.bonus(p,activeCharacterSlot).walkPct/100:1)*"
   ],
-  ["game.js", "if(map.room)return JOB_GATE;", "if(map.room)return Story.ids.ridge??JOB_GATE;"],
   ["game.js", "p.map!==JOB_GATE||menuOpen!=='portal'", "(!MAPS[p.map]?.leonX||menuOpen!=='leon')"],
   ["game.js", "if(started&&!menuOpen&&p.map===JOB_GATE&&Math.abs(p.x-PORTAL_X)<240){", "if(started&&!menuOpen&&p.map===JOB_GATE&&!MAPS[p.map].pathHall&&Math.abs(p.x-PORTAL_X)<240){"],
   ["game.js", "if(p.map===JOB_GATE&&Math.abs(x-1060)", "if(MAPS[p.map].pathHall||MAPS[p.map].leonX){if(y>=GROUND-340&&y<=GROUND&&Math.abs(p.x-x)<122)StoryTrial.interact(x);return;}if(p.map===JOB_GATE&&Math.abs(x-1060)"],
@@ -514,11 +513,8 @@
   ["game.js", "Story.collectField(dt);cam=cameraForPlayer();", "Story.collectField(dt);cam=StoryCamera.pan(cameraForPlayer(),dt);"],
   ["game.js", "ctx.translate(-Math.floor(cam/2)*2,StoryCamera.lift()", "ctx.translate(-StoryCamera.left(),StoryCamera.lift()"],
   ["game.js", "/scale+Math.floor(cam/2)*2;", "/scale+StoryCamera.left();"],
-  ["index.html","<script src=\"maps/sky-trial.js\"></script>","<script src=\"maps/sky-trial.js\"></script><script src=\"maps/mentor-rooms.js\"></script><script src=\"maps/windhaven-data.js\"></script><script src=\"maps/windhaven-art.js\"></script><script src=\"maps/windhaven.js\"></script>"],
-  ["game.js","const JOB_ROOM_ART=Object.fromEntries(['warrior','archer','mage','fighter','water'].map(job=>{","const JOB_ROOM_ART=Object.fromEntries(['warrior','archer','mage','fighter','water'].map(job=>{\n const scene=MentorRooms.get(job);if(scene)return [job,scene];"],
-  ["game.js","function starterSceneImages(index){","function starterSceneImages(index){\n if(MAPS[index]?.room){const scene=MentorRooms.get(MAPS[index].job);if(scene)return scene.images()}"],
-  ["game.js","const roomBackdrop=drawMentorRoomBackdrop(","const roomBackdrop=roomArt?.draw?roomArt.draw(ctx,cameraX,W,time,MENTORS[currentMap.job].x,p.job===currentMap.job):drawMentorRoomBackdrop("],
-  ["game.js","const roomGround=archeryRange?","const roomGround=roomArt?.draw?true:archeryRange?"],
+  ["index.html","<script src=\"maps/sky-trial.js\"></script>","<script src=\"maps/sky-trial.js\"></script><script src=\"maps/windhaven-data.js\"></script><script src=\"maps/windhaven-art.js\"></script><script src=\"maps/windhaven.js\"></script>"],
+  ["game.js", "const JOB_ROOM_ART=Object.fromEntries(['warrior','archer','mage','fighter','water'].map(job=>{", "const JOB_ROOM_ART=Object.fromEntries(['water'].map(job=>{"],
   ["game.js"," drawKnightHallFloor(roomGround);"," if(!roomArt?.draw)drawKnightHallFloor(roomGround);"],
   ["game.js", " g.translate(xPos(p.x),yPos(p.y)-4);", " // Gold star with dark outline: fixed quest collection targets.\n for(const [x,y] of Story.minimapCollectibles()){\n  const px=xPos(x),py=yPos(y)-4;\n  g.beginPath();\n  g.moveTo(px,py-3.5);g.lineTo(px+1.5,py-1.3);g.lineTo(px+3.5,py);\n  g.lineTo(px+1.5,py+1.3);g.lineTo(px,py+3.5);\n  g.lineTo(px-1.5,py+1.3);g.lineTo(px-3.5,py);g.lineTo(px-1.5,py-1.3);g.closePath();\n  g.lineWidth=1;g.strokeStyle='#392a19';g.stroke();g.fillStyle='#ffec83';g.fill();\n }\n g.translate(xPos(p.x),yPos(p.y)-4);"],
   ["index.html", "<script src=\"maps/highlands.js\"></script>", "<script src=\"maps/highlands.js\"></script><script src=\"maps/terrain-traversal.js\"></script><script src=\"maps/ascent.js\"></script>"],
@@ -550,13 +546,7 @@
   ["game.js", "if(p.map===JOB_GATE&&Story.finished())return Story.ids.camp;", "if(p.map===JOB_GATE&&Story.finished())return p.story?.chapter?Story.ids.windhaven:Story.ids.camp;"],
   ["game.js", " const portals=[];", " const portals=Story.here()?Story.localPortals().map(e=>e.x):[];\n if(typeof LeafChapter!=='undefined'&&LeafChapter.travel()&&Story.here())for(const e of Windhaven.linksFrom(map.storyId))if(LeafChapter.open(e)&&e.x!==Story.portalX())portals.push(e.x);"],
   ["game.js", "room: '철벽성 기사단 접견실'", "room: '비 갠 산성의 무기고'"],
-  ["index.html", "<script src=\"maps/mentor-rooms.js\"></script>", "<script src=\"maps/mentor-rooms.js\"></script><script src=\"maps/bran-audio.js\"></script>"],
   ["audio.js", " const fieldTracks={", " const fieldTracks={\n  title:{file:'first-light.ogg'},\n  sunleafMorning:{file:'sunleaf-breeze.ogg'},\n  branArmoury:{file:'bran-armoury.ogg'},\n  mageStudy:{file:'sera-afterglow.ogg'},\n  rianLookout:{file:'rian-pinewatch.ogg'},\n  danTemple:{file:'dan-first-light.ogg'},"],
-  ["audio.js", "  fieldSource.stop();\n  fieldSource.disconnect();", "  if(window.BranAudio)window.BranAudio.stop(fieldSource);\n  else{fieldSource.stop();fieldSource.disconnect()}"],
-  ["audio.js", "  fieldSource.connect(music);", "  if(window.BranAudio)window.BranAudio.connect(ctx,fieldSource,music,theme);\n  else fieldSource.connect(music);"],
-  ["audio.js", "  theme=chosen;step=0;", "  if(ctx)window.BranAudio?.change(ctx,theme,chosen);\n  theme=chosen;step=0;"],
-  ["audio.js", "  if(theme==='opening')return;", "  if((theme==='branArmoury'||theme==='mageStudy'||theme==='rianLookout'||theme==='danTemple')&&typeof StoryTrial!=='undefined')window.BranAudio?.talk(StoryTrial.mentorSpeaking()||menuOpen==='mentor');\n  if(theme==='opening')return;"],
-  ["audio.js", "if(ctx.state!=='running'||document.hidden||!prefs.music){stopFieldMusic();return;}", "if(ctx.state!=='running'||document.hidden||!prefs.music){window.BranAudio?.mute(ctx.state!=='running'||document.hidden);stopFieldMusic();return;}"],
   ["index.html", "<script src=\"events/openhand.js\"></script>", "<script src=\"events/openhand.js\"></script><script src=\"maps/roads30.js\"></script>"],
   ["game.js", "Story.installPaths(MAPS);", "Story.installPaths(MAPS);if(typeof LeafRoads!=='undefined')LeafRoads.install();"],
   ["game.js", "const map=MAPS[p.map],previous=previousMapIndex();", "if(typeof LeafRoads!=='undefined'&&LeafRoads.portal())return true;const map=MAPS[p.map],previous=previousMapIndex();"],
@@ -592,7 +582,7 @@
   ["game.js", "m.recoil=strong?17:9;", "m.recoil=strong?17:9;if((m.road||m.storyMob)&&typeof LeafRoads!=='undefined')LeafRoads.react(m,dir,strong,critical);"],
   ["game.js", "function drawMobHealth(m,height=82){", "function drawMobHealth(m,height=82){\n if(m.storyMob&&!m.road&&typeof LeafRoads!=='undefined')LeafRoads.impact(ctx,m);"],
   ["audio.js", "  const morning=theme==='elinaHome'", "  if(typeof LeafRoads!=='undefined')LeafRoads.ambience(ctx,effects,theme,ctx.state==='running'&&!document.hidden&&prefs.effects>0&&started);\n  const morning=theme==='elinaHome'"],
-  ["game.js", "  if(map.room)return fields[0];", "  const town=window.LeafRoads?.resumeTown?.();\n  if(map.room)return town??window.LeafRoads?.firstTown?.()??(p.story&&!p.secondJob?undefined:fields[0]);\n  if(p.story&&!p.secondJob&&map.stage!=null&&['warrior','mage','archer','fighter'].includes(p.job))return town??Story.ids.ridge;\n  if(town!=null&&window.LeafRoads.legacyField(map))return town;"],
+  ["game.js", "  if(map.room)return fields[0];", "  const town=window.LeafRoads?.resumeTown?.();\n  if(map.room)return town??window.LeafRoads?.firstTown?.()??(p.story&&!p.secondJob?undefined:fields[0]);\n  if(p.story&&!p.secondJob&&map.stage!=null&&['warrior','mage','archer','fighter'].includes(p.job))return town??Story.ids.windhaven;\n  if(town!=null&&window.LeafRoads.legacyField(map))return town;"],
   ["game.js", " if(p.map===KING_LOBBY)return routeEnd(p.job);", " if(p.map===KING_LOBBY)return window.LeafRoads?.resumeTown?.()??routeEnd(p.job);"],
   ["game.js", "custom,p:{story:p.story,gear:p.gear,", "custom,p:{story:p.story,achievements:p.achievements,helpSeen:p.helpSeen,buyback:p.buyback,gear:p.gear,"],
   ["game.js", "stats:p.stats}}));}catch{}}", "stats:p.stats}}));return true;}catch{return false}}"],
@@ -668,5 +658,6 @@
   ["game.js", "function loadMap(index,fromRight=false,testVisit=null){", "function loadMap(index,fromRight=false,testVisit=null){\n if(window.LeafFieldReaction?.active()){window.LeafFieldReaction.finish();return;}"],
   ["index.html","<script src=\"maps/harbor.js?v=caldeon-neighbors-2\"></script>","<script src=\"maps/lion-oath.js\"></script><script src=\"maps/harbor.js?v=caldeon-neighbors-2\"></script>"],
   ["game.js","levelUpPending=false;levelUpStarted=null;advancementStarted=null;","levelUpPending=false;levelUpStarted=null;advancementStarted=null;window.LionOath?.stop();"],
-  ["game.js"," if(elapsed>=1.65){advancementStarted=null;return;}"," if(p.job==='warrior'&&!p.secondJob&&window.LionOath){\n  window.LionOath.draw(ctx,advancementStarted,elapsed);\n  if(elapsed>=3.8)advancementStarted=null;\n  return;\n }\n if(elapsed>=1.65){advancementStarted=null;return;}"]
+  ["game.js"," if(elapsed>=1.65){advancementStarted=null;return;}"," if(p.job==='warrior'&&!p.secondJob&&window.LionOath){\n  window.LionOath.draw(ctx,advancementStarted,elapsed);\n  if(elapsed>=3.8)advancementStarted=null;\n  return;\n }\n if(elapsed>=1.65){advancementStarted=null;return;}"],
+  ["game.js", "return fields[fields.indexOf(p.map)-1]??ROUTES[map.job];", "return fields[fields.indexOf(p.map)-1]??ROUTES[map.job]??Story.ids.windhaven;"]
 ]

@@ -64,8 +64,6 @@ window.LeafWindhaven=(()=>{
  function location(){
   const m=MAPS[p.map];
   if(m?.pathHall)return 'hall';
-  if(m?.leonX&&p.map===Story.ids.ridge)return 'ridge';
-  if(m?.room&&m.job)return 'mentor';
   return m?.storyId==='windvale'?town:m?.storyId;
  }
  const cursors=new Map(rows.map((q,i)=>[i,q]));

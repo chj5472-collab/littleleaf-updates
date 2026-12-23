@@ -553,12 +553,13 @@ window.LeafRoads=(()=>{
  }
  function redirect(to){
   const map=MAPS[to];
-  if(!legacyField(map)&&!(map?.room&&map.job===p.job))return to;
+  if(map?.retiredFirstJob)return Story.retiredDestination();
+  if(!legacyField(map))return to;
   migrateLegacy();
   const town=resumeTown();
   if(town!=null)return town;
   // Development story characters cannot fall through to the retired job fields.
-  if(legacyField(map)&&routes[p.job]&&!p.secondJob&&p.story)return Story.ids.ridge??to;
+  if(legacyField(map)&&routes[p.job]&&!p.secondJob&&p.story)return Story.ids.windhaven??to;
   return to;
  }
  function beginJob(){
@@ -568,13 +569,11 @@ window.LeafRoads=(()=>{
   if(town==null||!started||!Number.isInteger(activeCharacterSlot)||activeCharacterSlot<0||
      window.leafLoading||menuOpen||Story.paused||!(p.hp>0)||StoryTrial.active())return false;
   const key=routes[p.job][0],field=ROUTE_FIELDS[p.job][0],s=p.story[key];
-  const mentor=p.map===ROUTES[p.job]&&current()?.room&&current().job===p.job;
   const legacy=legacyField(current());
-  if(!mentor&&!legacy&&p.map!==Story.ids.ridge&&p.map!==town&&!migrated)return false;
+  if(!legacy&&p.map!==town&&!migrated)return false;
   const id='windhaven:24';
   if(!p.story.history?.[id]){
    if(!window.LeafChapter?.on()||LeafChapter.current()?.id!==id)return false;
-   if(mentor&&LeafChapter.current().status==='active')LeafChapter.record('job','first');
    if(!LeafWindhaven.report(activeCharacterSlot,id,'leon'))return false;
   }
   if(p.story.status!=='done'||!p.story.history?.[id])return false;
@@ -596,7 +595,7 @@ window.LeafRoads=(()=>{
   loadMap(to);save();hud();return true;
  }
  function entry(){
-  return p.job&&[Story.ids.ridge,ROUTES[p.job],ROUTE_FIELDS[p.job]?.[0]].includes(p.map);
+  return p.job&&[ROUTE_FIELDS[p.job]?.[0]].includes(p.map);
  }
  const smithX=330,rematchX=2225;
  function rematch(book){
@@ -624,7 +623,7 @@ window.LeafRoads=(()=>{
     gate(current().width-154,index(routes[j.job][j.part+1]));
   }
   if(!j&&book&&p.story?.history?.['windhaven:24']){
-   gate(current().leonX?854:current().room?550:792,index(book.key));
+   gate(792,index(book.key));
    return out;
   }
   if(!j||!q||!book||book.key!==j.key)return out;
@@ -640,17 +639,9 @@ window.LeafRoads=(()=>{
  function portal(){
   if(Story.paused||window.leafLoading||menuOpen||p.hp<=0)return false;
   const map=current();
-  // The actual right portal, not just the confirmation dialogue, owns the transfer.
-  if(routes[p.job]&&!p.secondJob&&map?.room&&map.job===p.job&&p.map===ROUTES[p.job]&&
-     close(map.width-154,156)){
-   if(beginJob())return true;
-   if(p.story?.chapter||p.story?.id==='gate'&&p.story.status==='done'){
-    msg('레온의 전직 보고를 마치고 직업 마을로 이동하세요.');return true;
-   }
-  }
   if(legacyField(map)&&routes[p.job]&&!p.secondJob&&p.story&&ground()){
    if(beginJob())return true;
-   if(Story.ids.ridge!=null){loadMap(Story.ids.ridge);save();hud();return true}
+   if(Story.ids.windhaven!=null){loadMap(Story.ids.windhaven);save();hud();return true}
   }
   if(!map?.journey&&!entry())return false;
   const door=gates().filter(d=>close(d.x,103)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
@@ -1010,13 +1001,12 @@ window.LeafRoads=(()=>{
   if(migrated&&!current()?.journey){p.map=resumeTown()??p.map;return}
   const saved=ids.get(p.story?.place);
   if(saved!=null&&MAPS[saved].journey.job===p.job&&!p.secondJob)p.map=saved;
-  if(p.map===Story.ids.ridge)p.map=resumeTown()??p.map;
-  else p.map=redirect(p.map);
-  if(!MAPS[p.map])p.map=resumeTown()??Story.ids.ridge;
+  p.map=redirect(p.map);
+  if(!MAPS[p.map])p.map=resumeTown()??Story.ids.windhaven;
   const map=MAPS[p.map],j=map?.journey;
   if(j){
-   if(home()==null)p.map=resumeTown()??Story.ids.ridge;
-   else if(p.level<map.min)p.map=p.level>=books.get(j.key).level?index(j.key):Story.ids.ridge;
+   if(home()==null)p.map=resumeTown()??Story.ids.windhaven;
+   else if(p.level<map.min)p.map=p.level>=books.get(j.key).level?index(j.key):Story.ids.windhaven;
   }
  }
  // Shared semantic markers feed the HUD, rather than drawing anonymous rectangles.

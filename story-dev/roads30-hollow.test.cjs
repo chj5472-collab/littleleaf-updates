@@ -11,7 +11,7 @@ function world(){
   loadMap(i){c.p.map=i;c.mobs=[];c.p.x=288;c.LeafRoads.enter()}};
  c.window=c;vm.createContext(c);
  function run(path){vm.runInContext(fs.readFileSync(__dirname+'/'+path,'utf8'),c,{filename:path})}
- const maps='story-motion-art story-field elina-yard sunleaf burning-sunleaf ruined-sunleaf veron-farm little-hill highland-routes starflower-grove wind-forest leon-training sun-mushroom campfire sky-trial mentor-rooms windhaven-data windhaven-art windhaven star-crystal crystal-heart highlands terrain-traversal elina-home';
+ const maps='story-motion-art story-field elina-yard sunleaf burning-sunleaf ruined-sunleaf veron-farm little-hill highland-routes starflower-grove wind-forest leon-training sun-mushroom campfire sky-trial windhaven-data windhaven-art windhaven star-crystal crystal-heart highlands terrain-traversal elina-home';
  for(const f of maps.split(' '))run('dist/maps/'+f+'.js');
  run('story.js');
  for(const f of events)run('dist/'+f);
@@ -21,7 +21,7 @@ function world(){
 }
 test('legacy links, NPCs, ledges and world camera across story maps',()=>{
  const c=world(),maps=c.MAPS;
- const lookup=id=>id==='hall'?maps[0]:id.startsWith('mentor_')?maps[jobs.indexOf(id.slice(7))+1]:maps.find(m=>m.storyId===id)||maps[c.story.ids[id]];
+ const lookup=id=>id==='hall'?maps[0]:maps.find(m=>m.storyId===id)||maps[c.story.ids[id]];
  for(const edge of c.data.links){
   assert(lookup(edge.from)?.width>=edge.x&&edge.x>=0,edge.from);
   assert(lookup(edge.to)?.width>=edge.arrival.x&&edge.arrival.x>=0,edge.to);
@@ -29,6 +29,7 @@ test('legacy links, NPCs, ledges and world camera across story maps',()=>{
  for(const n of [...c.data.leonPlaces,...c.data.windhaven.npcs])assert(n.x>=0&&n.x<=lookup(n.mapId||'windhaven').width,n.name);
  assert.equal(maps.filter(m=>m.journey?.secret).length,16);
  for(const m of maps){
+  if(m.retiredFirstJob){assert(!m.room&&!m.storyId);continue;}
   assert(m.width>=1280,m.name);
   for(const b of m.platforms){
    assert(b.x>=0&&b.w>0&&b.x+b.w<=m.width&&b.y<=574,m.name+JSON.stringify(b));

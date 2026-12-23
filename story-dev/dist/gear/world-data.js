@@ -185,7 +185,7 @@ const LeafAtlasData=(()=>{
    ['ruins','fire','village'].find(id=>maps.has(id));
   MAPS.forEach((m,i)=>{
    const id=code(i);
-   if(id==='training'||!maps.has(id)||(['village','fire','ruins'].includes(id)&&townId!==id))return;
+   if(m.retiredFirstJob||id==='training'||!maps.has(id)||(['village','fire','ruins'].includes(id)&&townId!==id))return;
    const place=town[id]?'village':id;
    const region=area(m,i);
    if(!groups.has(region))groups.set(region,[]);

@@ -115,18 +115,10 @@ const Windhaven=(()=>{
    if(id==='camp')map.campMerchant=data.campMerchant;
   }
   if(maps[gate])maps[gate].fieldLinks=linksFrom('hall');
-  for(const m of maps)if(m?.room&&m.job&&linksFrom('mentor_'+m.job).length){
-   m.fieldLinks=linksFrom('mentor_'+m.job);
-   if(m.job==='warrior')m.music='branArmoury';
-   if(m.job==='archer')m.music='rianLookout';
-   if(m.job==='fighter')m.music='danTemple';
-   if(m.job==='mage')m.music??='mageStudy';
-  }
  }
  function linksFrom(place){return data.links.filter(e=>e.from===place)}
  function indexOf(place){
   if(place==='hall')return JOB_GATE;
-  if(place.startsWith('mentor_'))return ROUTES[place.slice(7)];
   return Story.ids[place];
  }
  function arrival(from,to,first=false){

@@ -99,11 +99,17 @@ test('Leon uses journal status for his quest badge',()=>{
 });
 function playOpening(s,c){
  const p=c.p;
- Object.assign(p,{level:1,xp:0,story:null,coins:0,potions:0,skills:{rock:0}});
+ const src=fs.readFileSync(require('node:path').join(process.env.LEAF_TEST_DIST,'game.js'),'utf8');
+ const blank=vm.runInNewContext(src.slice(src.indexOf('const CHARACTER_SLOT_COUNT'),src.indexOf('const MAPS='))+';p',{GROUND:574,localStorage:{getItem:()=>null},SAVE:'qa'});
+ for(const k of Object.keys(p))delete p[k];
+ Object.assign(p,blank,{skills:{rock:0},hp:100,mp:100,coins:0});
+ assert.equal(p.level,1);assert(!p.story);
+ let clock=10000;c.Date={now:()=>clock};
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/host.js','utf8'),c);
  c.StoryActors=c.StoryRaid={tick(){}};
  s.start();
- for(const q of s.stages.slice(0,12)){
-  assert.equal(s.current().id,q.id);
+ for(const q of s.stages.slice(0,14)){
+  clock+=10000;assert.equal(s.current().id,q.id);
   if(p.map!==s.ids[q.place])c.loadMap(s.ids[q.place]);
   s.accept(true);
   if(q.id==='farm')s.practice('farm');
@@ -113,6 +119,22 @@ function playOpening(s,c){
     const m=c.mobs.find(m=>m.alive);m.alive=false;p.x=m.x;p.y=m.y;
     s.killed(m,q.id==='stone'?'rock':'basic');s.pickup();s.collectField(.7);
    }else if(q.id==='heal')assert.ok(c.LeafConsumables.use('mixed_potion',0).ok);
+   else if(q.id==='miaMana'){
+    p.x=2573;p.y=574;
+    const result=i?c.LeafConsumables.use('mp_potion',0):c.LeafConsumables.buy('mp_potion',1,0);
+    assert(result.ok,result.message);
+   }else if(q.id==='veronTrade'){
+    p.x=1682;p.y=574;
+    if(!i){
+     vm.runInContext('StoryLedger',c).connect({bind(h){c.desk=h;return ()=>{}}},p,0,'male');
+     assert(c.desk.open(s.shopAt()));
+     const uid=p.story.saleIds[0],itemId=p.gear.inventory.find(r=>r.uid===uid).itemId;
+     assert(c.desk.perform('sell',{uid,shop:'duncan',quoted:c.desk.price('sell','duncan',itemId)}));
+    }else if(i===1){
+     assert(c.desk.perform('buy',{itemId:'straw_hat',shop:'duncan',quoted:c.desk.price('buy','duncan','straw_hat')}));
+     c.desk.close();
+    }else assert(c.desk.perform('equip',{uid:p.story.hatUid}));
+   }
    else if(q.id==='knife')assert.ok(s.wearKnife(p.story.knifeUid));
    else {[p.x,p.y]=s.target();s.talk()}
    assert.equal(p.story.count,i+1,q.id);
@@ -122,114 +144,11 @@ function playOpening(s,c){
  }
  assert.equal(p.level,5);
 }
-for(const job of [null,...(process.env.LEAF_TEST_DIST?['warrior','archer','mage','fighter']:['mage'])])test((job?'highlands '+job+': ':'')+'field controller through all 22 reports, including pickups, return and a save round trip',()=>{
- const expanded=!!job,{s,c,L}=world(expanded),p=c.p;
- const live=expanded&&!!process.env.LEAF_TEST_DIST;
- if(live){
-  installTravel(c);
-  const read=file=>fs.readFileSync(require('node:path').join(process.env.LEAF_TEST_DIST,file+'.js'),'utf8');
-  Object.assign(c,{prepareChangedPlayerArt(){},refreshMenus(){},jobCooldowns:{},jobEvents:[],jobFX:[],guardTime:0,skillTab:'',advancementStarted:0});
-  Object.assign(c,vm.runInNewContext(read('jobs-data')+';({JOBS,MENTORS})'));
-  vm.runInContext(read('jobs').split('function learnJobSkill(')[0],c);
- }
- if(expanded)playOpening(s,c);
- s.restore();c.loadMap(p.map);
- assert.ok(L.on());
- const talk=()=>{const [x,y]=L.focus();if(Number.isFinite(x)){p.x=x;p.y=y}s.talk()};
- for(let i=0;i<175&&L.on();i++){
-  L.tick();const q=L.current(),n=L.number(),loc=c.MAPS[p.map].storyId;
-  const edge=L.route(),o=q.objectives.find(v=>v.count<v.total);
-  const desc=[n,loc,q.status,o?.kind,L.instruction()].join('/');
-  if(process.env.TRACE)console.log(desc);
-  assert.ok(c.LeafQuestLog.snapshot().quests.some(r=>r.id===q.id),desc);
-  if(edge){
-   if(n===6)assert.equal(p.level,5);
-   p.x=edge.x;p.y=edge.y;live?assert.ok(c.travelPortal(),desc):L.portal();assert.equal(p.map,edge.to==='hall'?0:s.ids[edge.to],desc);continue;
-  }
-  if(q.status!=='active'){
-   if(n===2)delete p.story.actorCue;
-   if(n===20)delete p.story.crystalX;
-   if(n===24&&p.job){
-    if(live){
-     const back=c.MAPS[p.map].fieldLinks.find(e=>e.to==='ridge');
-     p.x=back.x;p.y=back.y;assert.ok(c.travelPortal());assert.equal(p.map,s.ids.ridge);
-     p.x=c.MAPS[p.map].leonX;
-    }else c.loadMap(s.ids.ridge);
-    L.talk('leon');continue
-   }
-   talk();assert.notEqual(L.current()?.id+L.current()?.status,q.id+q.status,desc);continue
-  }
-  switch(o.kind){
-   case 'kill':case 'level':case 'collect':
-    const cap=({wind:25,training:14,mushroom:40,crystal:25,cave:1})[loc];
-    if(expanded){
-     Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);
-     assert.equal(c.mobs.length,cap,desc);
-    }
-    let kills=0;
-    if(n===19)assert.match(L.instruction(),/EXP 350 \/ 450/);
-    for(let j=0;j<100&&L.spawnInfo();j++){
-     kills++;
-     if(expanded){
-      assert.equal(c.mobs.length,cap,desc);
-      assert.equal(new Set(c.mobs.map(m=>m.x+'/'+m.y)).size,cap,desc);
-      for(const m of c.mobs){
-       assert.ok(m.alive&&m.source==='story',desc);
-       assert.equal(m.level,q.level,desc);
-       const expected={wind:[54,5],training:[60,5],mushroom:n===16?[80,7]:[68,6],crystal:[98,8],cave:[1000,12]};
-       assert.deepEqual([m.maxHP,m.touch],expected[loc],desc);
-       assert.equal(m.monsterId,({wind:'grass_slime',training:'grass_slime',mushroom:'mushroom_slime',crystal:'crystal_slime',cave:'corrupted_crystal_slime'})[loc]);
-       assert.ok(m.y===574||c.MAPS[p.map].platforms.some(b=>m.y===b.y&&m.x>b.x&&m.x<b.x+b.w),desc);
-      }
-      const [x,y,mode]=L.focus();
-      if(mode==='move'){
-       assert.equal(x,null,desc);assert.equal(y,null,desc);
-       assert.equal(L.guide(),undefined,desc);
-      }
-     }
-     const m=c.mobs[0];assert.ok(m,desc);m.alive=false;p.x=m.x;p.y=m.y;
-     s.killed(m,'basic');s.killed(m,'basic');
-     if(n===20)assert.equal(c.p.achievements.records['perfect:corrupted_crystal_slime'],1);
-     if(expanded&&n===13&&j<40){
-      if(j===39)assert.equal(L.current().objectives.find(v=>v.count<v.total).kind,'collect');
-      continue;
-     }
-     s.pickup();s.collectField(.7);
-    }
-    if(n===10)assert.equal(kills,20);
-    if(n===19)assert.equal(kills,25);
-    assert.ok(!c.mobs.some(m=>m.source==='story'),desc);p.y=574;break;
-   case 'stats':L.record('stats',o.key);break;
-   case 'gear':{
-    L.record('gear','compare');const uid=p.story.blades[1];p.gear.equipped.blade=uid;s.practice('gear',uid);break;
-   }
-   case 'trial':L.record('trial','finish');break;
-   case 'job':
-    if(live){
-     if(p.map===c.JOB_GATE){[p.x,p.y]=L.focus();assert.ok(c.travelPortal())}
-     assert.equal(p.map,s.ids.ridge);
-     p.x=c.MAPS[p.map].leonX;c.menuOpen='leon';
-     assert.ok(c.enterJobRoute(job));assert.equal(p.map,c.ROUTES[job]);
-     c.menuOpen='mentor';c.selectedJob=job;
-     assert.equal(c.advanceJob(job),false);
-     [p.x,p.y]=L.focus();assert.equal(c.nearbyMentor(),job);
-     assert.ok(c.advanceJob(job));assert.equal(p.job,job);
-    }else{c.loadMap(1);p.job='mage'}
-    L.tick();break;
-   case 'inspect':
-    talk();Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);break;
-   default:talk();
-  }
- }
- assert.equal(p.story.journal.windhaven.index,24);
- assert.equal(p.level,10);assert.equal(p.story.journal.windhaven.items.corrupted_leaf_core,1);
- assert.equal(Object.keys(p.story.history).length,expanded?34:23);
- if(expanded){
-  assert.deepEqual(Object.values(p.story.history).reduce((r,h)=>[r[0]+h.xp,r[1]+h.coins],[0,0]),[1530,421]);
-  assert.equal(p.xp,0);
- }
- const coins=p.coins;s.restore();assert.equal(p.coins,coins);assert.equal(s.finished(),true);
-});
+function fresh(){
+ const {s,c,L}=world(true);playOpening(s,c);
+ return JSON.parse(JSON.stringify(c.p));
+}
+test('new character inventory and village',{skip:!process.env.LEAF_TEST_DIST},()=>assert.equal(fresh().story.id,'rage'));
 test('blade lesson stat point stays through job change without adding normal points',()=>{
  const c=vm.createContext({started:true,p:{level:5,story:{trainingPoint:true},hp:5,mp:5},maxHP:()=>100,maxMP:()=>100,menuOpen:'character',save(){},refreshCharacter(){},hud(){}});
  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/chapter-stats.js','utf8'),c);
@@ -263,8 +182,13 @@ function installTravel(c){
 function roads(n,counts,level=10){
  const {s,c,L}=world(true),p=c.p,w=vm.runInContext('Windhaven',c);
  const src=installTravel(c);
+ if(n===5){
+  for(const file of ['terrain-traversal','ascent','ascent-hunt'])
+   vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c);
+  vm.runInContext('AscentFields.install(MAPS,Story.ids)',c);
+ }
  p.level=level;p.story.chapter=1;
- p.story.journal={windhaven:{version:1,index:n-1,items:{},history:Array(n-1).fill({}),active:counts?{counts,seen:[]}:null}};
+ p.story.journal={windhaven:{version:1,route:n>=5?1:undefined,index:n-1,items:{},history:c.LeafWindhaven.list().slice(0,n-1).map(q=>q.id),active:counts?{counts,seen:[]}:null}};
  s.restore();
  function move(from,to,x){
   assert.equal(p.map,w.indexOf(from),from);
@@ -272,8 +196,15 @@ function roads(n,counts,level=10){
   p.x=e.x;p.y=e.y;assert.ok(c.travelPortal(),e.id);
   assert.deepEqual([p.map,p.x,p.y],[w.indexOf(to),x??e.arrival.x,e.arrival.y],e.id);
  }
- const death=src.match(/if\(p.hp<=0\)\{p.hp=maxHP\(\);p.mp=maxMP\(\);if\(kingFight\).*?break;\}/);
- function die(){p.hp=0;vm.runInContext('do{'+death[0]+'}while(false)',c)}
+ function die(){
+  const reaction=fs.readFileSync(__dirname+'/dist/gear/entry.js','utf8');
+  Object.assign(c,{addEventListener(){},clearHeldInputs(){},action:null,playerHitFlashUntil:0,adventurerLandingTime:0,adventurerHitTime:0});
+  vm.runInContext(reaction.slice(reaction.indexOf('window.LeafFieldReaction=')),c);
+  delete c.addEventListener;
+  const death=src.match(/if\(p.hp<=0\)\{window.LeafFieldReaction.begin\(.*?\}\);return;\}/);
+  p.hp=0;vm.runInContext('(()=>{'+death[0]+'})()',c);
+  assert(c.LeafFieldReaction.tick(.4));assert(!c.LeafFieldReaction.tick(.4));
+ }
  return {s,c,L,w,p,move,die};
 }
 const engine={skip:!process.env.LEAF_TEST_DIST};
@@ -290,65 +221,46 @@ test('chapter gates respect both axes, locks, first arrival and repeat visits',e
  p.x=150+62;p.y=554;assert.ok(c.travelPortal());assert.equal(p.map,s.ids.wind);
  p.x=150;c.travelPortal();assert.equal(p.map,s.ids.wind);
 });
-test('every chapter road checks its quest and level before travel',engine,()=>{
- for(const [n,from,to,lv] of [[6,'windhaven','training',5],[13,'windhaven','mushroom',7],
-  [15,'windhaven','camp',8],[17,'mushroom','crystal',9],[20,'crystal','cave',10],
-  [23,'windhaven','trial',10],[24,'windhaven','hall',10]]){
-  const {s,c,L,p,w,move}=roads(n,null,lv);
-  c.loadMap(w.indexOf(from));const edge=w.linksFrom(from).find(e=>e.to===to);
-  assert.equal(L.open(edge),false,to);p.x=edge.x;c.travelPortal();assert.equal(p.map,w.indexOf(from));
-  p.story.journal.windhaven={...p.story.journal.windhaven,active:{counts:L.current().objectives.map(()=>0),seen:[]}};s.restore();
-  if(n!==6){p.level--;assert.equal(L.open(edge),false,to);p.level++}
-  move(from,to);move(to,from);
+test('retired first-job maps leave no portal or route and restore to a live map',()=>{
+ const {s,c,L}=world(true),p=c.p,w=vm.runInContext('Windhaven',c);
+ assert.deepEqual(Object.keys(c.ROUTES),[]);assert.equal(s.ids.ridge,undefined);
+ assert.deepEqual(Array.from(w.linksFrom('hall'),e=>e.to),['windhaven']);
+ assert(!w.data.links.some(e=>[e.from,e.to].some(id=>/^(ridge|mentor_)/.test(id))));
+ const old=c.MAPS.flatMap((m,i)=>m.retiredFirstJob?[i]:[]);assert.equal(old.length,5);
+ for(const i of old){
+  Object.assign(p,{map:i,level:10,story:{id:'patrol',chapter:1,status:'done',items:[],place:'ridge',history:{patrol:{xp:30}}}});
+  s.restore();assert.equal(p.map,s.ids.windhaven);assert.equal(p.story.history.patrol.xp,30);
+  assert(!L.hasBroom());
  }
 });
-test('hall, overlook, Leon selection and all four mentor returns, then travel after report',engine,()=>{
- const {s,c,L,w,p,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
- move('windhaven','hall');L.tick();move('hall','ridge');
- for(const job of Object.keys(c.ROUTES)){
-  p.x=350;assert.equal(c.travelPortal(),false);
-  c.menuOpen='leon';assert.ok(c.enterJobRoute(job));assert.equal(p.map,c.ROUTES[job]);assert.equal(p.x,220);
-  move('mentor_'+job,'ridge',540);
- }
- p.x=350;c.menuOpen='leon';c.enterJobRoute('mage');p.job='mage';L.tick();
- assert.equal(c.nextMapIndex(),undefined);p.x=1770;c.travelPortal();assert.equal(p.map,1);
- move('mentor_mage','ridge');p.x=350;L.talk('leon');assert.equal(L.on(),false);assert.ok(s.finished());
- move('ridge','hall');move('hall','windhaven',4635);
- for(const e of w.linksFrom('windhaven')){move('windhaven',e.to);move(e.to,'windhaven')}
- move('windhaven','mushroom');move('mushroom','crystal');
- p.x=4350;c.travelPortal();assert.equal(p.map,s.ids.crystal);
- move('crystal','mushroom');move('mushroom','windhaven');
- move('windhaven','hall');move('hall','ridge');p.x=350;c.menuOpen='leon';c.enterJobRoute('mage');
- assert.equal(c.nextMapIndex(),undefined,'no legacy route if job maps are not mounted');
- c.LeafRoads={firstTown:()=>303};
- assert.equal(c.nextMapIndex(),303,'use the job town after the report');
+test('hall returns to town at Lv.10 and leaves the unfinished statue task available',engine,()=>{
+ const {s,c,p,L,move}=roads(4,null,10);
+ Object.assign(c,{initializeStats(){},restoreCharacterQuickbar(){}});
+ s.jump(c.LeafWindhaven.trialId);p.x=3050;s.talk();
+ const door=c.MAPS[p.map].fieldLinks.find(e=>e.to==='hall');
+ p.level=9;assert(!L.open(door));p.level=10;assert(L.open(door));
+ move('windhaven','hall');L.tick();move('hall','windhaven');
+ assert.equal(L.route()?.to,'hall');assert.equal(p.x,4790);
 });
 test('registered springs restore the correct town and keep blocked and dry maps out',engine,()=>{
- const {s,c,p,move}=roads(13,[0,0],7);
+ const {s,c,p,move}=roads(5,[0],6);
  c.loadMap(s.ids.windhaven);p.x=2700;assert.ok(c.LeafSprings.interact());
  move('windhaven','mushroom');p.hp=p.mp=1;
  assert.ok(c.LeafSprings.revive());assert.deepEqual([p.map,p.x,p.y,p.hp,p.mp],[s.ids.windhaven,2700,574,100,100]);
  assert.equal(c.LeafSprings.snapshot().state,'revive');
  for(const map of ['trial','fire','ruins']){c.loadMap(s.ids[map]);assert.equal(c.LeafSprings.revive(),false)}
- const old=world();old.c.p.story={id:'grass',status:'active',history:{},count:0,items:[]};old.c.loadMap(old.s.ids.village);old.c.p.x=1306;
+ const old=world();old.c.p.story={id:'grass',status:'active',history:{},count:0,items:[]};old.c.loadMap(old.s.ids.village);old.c.p.x=2156;
  assert.ok(old.c.LeafSprings.interact());old.c.loadMap(old.s.ids.farm);assert.ok(old.c.LeafSprings.revive());
- assert.deepEqual([old.c.p.map,old.c.p.x,old.c.p.y],[old.s.ids.village,1306,574]);
+ assert.deepEqual([old.c.p.map,old.c.p.x,old.c.p.y],[old.s.ids.village,2156,574]);
  old.c.p.story.history={alarm:{}};old.c.loadMap(old.s.ids.farm);assert.equal(old.c.LeafSprings.revive(),false);
 });
-test('hall detour retains the route to the mentors',engine,()=>{
- const {s,c,L,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
- move('windhaven','hall');L.tick();move('hall','windhaven');
- assert.equal(L.route()?.to,'hall');
-});
-test('the portal and an optional return scroll both finish the trip to town',engine,()=>{
+test('ordinary hunt portals and the optional return scroll both lead back to town',engine,()=>{
  for(const scroll of [false,true]){
-  const {s,c,L,move,p}=roads(12,null,7);c.loadMap(s.ids.windhaven);
-  move('windhaven','training');assert.equal(L.current().status,'active');
-  if(scroll){
-   p.story.consumables.counts.return_windhaven=1;
-   assert.ok(c.LeafConsumables.use('return_windhaven',0).ok);
-  }else move('training','windhaven');
-  L.tick();assert.equal(L.current().status,'ready');
+  const {s,c,L,move,p}=roads(5,[0],6);c.loadMap(s.ids.windhaven);
+  move('windhaven','mushroom');
+  if(scroll){assert(c.LeafConsumables.giveWindhavenScroll());assert(c.LeafConsumables.use('return_windhaven',0).ok)}
+  else move('mushroom','windhaven');
+  assert.equal(p.map,s.ids.windhaven);assert.equal(L.current().status,'active');
  }
 });
 test('Leon skips the retired rock lesson on offer, during combat and before report',()=>{
@@ -383,11 +295,11 @@ test('legacy Leon saves move to drill without resetting the opening',()=>{
  s.restore();assert.equal(c.p.story.id,'drill');assert.equal(c.p.story.count,0);
  assert.ok(s.stages.some(q=>q.id==='stone'&&q.lv===2));
 });
-test('spring revival, reload and lab retry preserve chapter kill and collection counts',engine,()=>{
- const {s,c,L,move,p,die}=roads(13,[0,0],7);c.loadMap(s.ids.windhaven);
+test('spring revival, reload and lab retry preserve current mushroom hunt progress',engine,()=>{
+ const {s,c,L,move,p,die}=roads(5,[0],6);c.loadMap(s.ids.windhaven);
  p.x=2700;assert.ok(c.LeafSprings.interact());move('windhaven','mushroom');
  const m=c.mobs[0];m.alive=false;p.x=m.x;p.y=m.y;s.killed(m,'basic');s.pickup();s.collectField(.7);
- const check=()=>assert.deepEqual([L.number(),...L.current().objectives.map(o=>o.count)],[13,1,1]);
+ const check=()=>assert.deepEqual([L.number(),...L.current().objectives.map(o=>o.count)],[5,1]);
  check();const loads=[],load=c.loadMap;c.loadMap=i=>{loads.push(i);load(i)};
  die();check();assert.deepEqual(loads,[s.ids.windhaven]);assert.equal(p.hp,100);
  Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);check();
@@ -404,24 +316,9 @@ test('Leon stays at his rescue position for the next offer',engine,()=>{
  s.talk();assert.equal(s.exit(),s.ids.windhaven);
 });
 test('without a spring death still returns to the map entrance',engine,()=>{
- const {s,c,p,die}=roads(13,[0,0],7);c.loadMap(s.ids.mushroom);
+ const {s,c,p,die}=roads(5,[0],6);c.loadMap(s.ids.mushroom);
  p.x=1250;die();assert.deepEqual([p.map,p.x,p.hp,p.mp],[s.ids.mushroom,220,100,100]);
 });
-test('warrior chapter opens only after the real final Leon report and survives restore',engine,()=>{
- const {s,c,L,p,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/job-chapters.js','utf8'),c);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stonewind.js','utf8'),c);
- move('windhaven','hall');L.tick();move('hall','ridge');
- p.x=350;c.menuOpen='leon';c.enterJobRoute('warrior');p.job='warrior';L.tick();
- assert(!c.LeafStonewind.current());
- move('mentor_warrior','ridge');p.x=350;L.talk('leon');assert.ok(s.finished());
- Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();
- assert.equal(c.LeafStonewind.current()?.id,'stonewind:01');
- p.x=350;c.menuOpen='leon';c.enterJobRoute('warrior');assert.ok(c.LeafStonewind.atBran());
- Object.assign(p.story.journal,{entries:{},pins:[],muted:[]});
- assert.ok(c.LeafQuestLog.snapshot().tracked.includes('stonewind:01'));
-});
-
 test('town loading shares one list until departure and refreshes on return',()=>{
  const {s,c}=world(true),town=c.MAPS[s.ids.windhaven];
  c.loadMap(s.ids.windhaven);
@@ -448,6 +345,7 @@ test('field music follows map metadata, ignores stale decodes and reuses the las
  const api=vm.runInNewContext(src.slice(0,src.indexOf(' return {storyBus,'))+
   ' ctx=ac;synthBus=ac.createGain();tone=()=>{};return {setTheme,leaveTitle,switchTheme,fieldTracks,tunes,tick,prefs,get:()=>theme};})();leafSound',host);
  for(const map of full){
+  if(map.retiredFirstJob)continue;
   const key=map.music??(map.room?map.job:null);
   assert.ok(api.fieldTracks[key]||api.tunes[key],map.storyId||map.name||key);
  }
@@ -458,11 +356,6 @@ test('field music follows map metadata, ignores stale decodes and reuses the las
  assert.equal(full[ids.fire].music,'burningVillage');
  assert.equal(full[ids.ruins].music,'villageAftermath');
  assert.equal(full[ids.windhaven].music,'windhaven');
- assert.equal(full[c.ROUTES.warrior].music,'branArmoury');
- assert.equal(full[c.ROUTES.archer].music,'rianLookout');
- assert.equal(api.fieldTracks.rianLookout.file,'rian-pinewatch.ogg');
- assert.notEqual(api.fieldTracks.archer.file,api.fieldTracks.rianLookout.file);
- assert.notEqual(api.fieldTracks.warrior.file,api.fieldTracks.branArmoury.file);
  const go=id=>{c.p.map=ids[id];api.setTheme(c.p.map,full[c.p.map].music);assert.equal(api.get(),full[c.p.map].music)};
  const flush=()=>new Promise(resolve=>setImmediate(resolve));
  go('wind');const late=pending;go('training');pending();await flush();late();await flush();
@@ -486,7 +379,7 @@ test('field music follows map metadata, ignores stale decodes and reuses the las
  api.setTheme(ids.farm,'forest');assert.equal(api.get(),'sunleafMorning');
  api.setTheme(0);assert.equal(api.get(),'sunleafMorning');
  assert.equal(stops,before);assert.equal(starts,7);
- api.setTheme(c.ROUTES.mage,full[c.ROUTES.mage].music);assert.equal(api.get(),'mageStudy');
+ assert.equal(c.ROUTES.mage,undefined);
  assert.equal(starts,7);
  for(const file of ['terrain-traversal','harbor','east-road'])
   vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c);
@@ -510,58 +403,6 @@ test('entry waits once per image even when equipment reuses the same object',eng
   const images=vm.runInNewContext(src.slice(i,src.indexOf('\n}',i)+2)+';mapEntryImages(0)',{
    GIYU_TRAINING:1,KING_WELCOME:2,KING_LOBBY:3,KING_COURT:4,MAPS:[{}],travelPortalArt:b,levelUpArt:a,starterSceneImages:()=>[a,null,b],jobEquipmentImages:()=>[b,d,d]});
   assert.deepEqual([...images],[a,b,d]);
-});
-
-test('mage chapter opens only after the real final Leon report and survives restore',engine,()=>{
- const {s,c,L,p,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/job-chapters.js','utf8'),c);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stonewind.js','utf8'),c);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stillwater.js','utf8'),c);
- move('windhaven','hall');L.tick();move('hall','ridge');
- p.x=350;c.menuOpen='leon';c.enterJobRoute('mage');p.job='mage';L.tick();
- assert(!c.LeafStillwater.current());
- move('mentor_mage','ridge');p.x=350;L.talk('leon');assert.ok(s.finished());
- Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();
- assert.equal(c.LeafStillwater.current()?.id,'stillwater:01');
- p.x=350;c.menuOpen='leon';c.enterJobRoute('mage');assert.ok(c.LeafStillwater.atMentor());
- Object.assign(p.story.journal,{entries:{},pins:[],muted:[]});
- assert.ok(c.LeafQuestLog.snapshot().tracked.includes('stillwater:01'));
-});
-
-
-test('archer chapter opens only after the real final Leon report and survives restore',engine,()=>{
- const {s,c,L,p,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/job-chapters.js','utf8'),c);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stonewind.js','utf8'),c);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stillwater.js','utf8'),c);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/pinewatch.js','utf8'),c);
- move('windhaven','hall');L.tick();move('hall','ridge');
- p.x=350;c.menuOpen='leon';c.enterJobRoute('archer');p.job='archer';L.tick();
- assert(!c.LeafPinewatch.current());
- move('mentor_archer','ridge');p.x=350;L.talk('leon');assert.ok(s.finished());
- Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();
- assert.equal(c.LeafPinewatch.current()?.id,'pinewatch:01');
- p.x=350;c.menuOpen='leon';c.enterJobRoute('archer');assert.ok(c.LeafPinewatch.atMentor());
- Object.assign(p.story.journal,{entries:{},pins:[],muted:[]});
- assert.ok(c.LeafQuestLog.snapshot().tracked.includes('pinewatch:01'));
-});
-
-test('fighter chapter opens only after the real final Leon report and survives restore',engine,()=>{
- const {s,c,L,p,move}=roads(24,[0,0]);c.loadMap(s.ids.windhaven);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/job-chapters.js','utf8'),c);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stonewind.js','utf8'),c);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/stillwater.js','utf8'),c);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/pinewatch.js','utf8'),c);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/events/emberstep.js','utf8'),c);
- move('windhaven','hall');L.tick();move('hall','ridge');
- p.x=350;c.menuOpen='leon';c.enterJobRoute('fighter');p.job='fighter';L.tick();
- assert(!c.LeafEmberstep.current());
- move('mentor_fighter','ridge');p.x=350;L.talk('leon');assert.ok(s.finished());
- Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();
- assert.equal(c.LeafEmberstep.current()?.id,'emberstep:01');
- p.x=350;c.menuOpen='leon';c.enterJobRoute('fighter');assert.ok(c.LeafEmberstep.atMentor());
- Object.assign(p.story.journal,{entries:{},pins:[],muted:[]});
- assert.ok(c.LeafQuestLog.snapshot().tracked.includes('emberstep:01'));
 });
 
 test('Both forest journal versions require 30 kills and a report before town',()=>{
@@ -796,7 +637,7 @@ test('F8 completes Leon training without rewards or replacing live monsters and 
  }
 });
 
-function trainingWorld(known){
+function trainingWorld(known,fromStart=false){
  const {s,c,L}=world(true),p=c.p;
  for(const file of ['terrain-traversal','ascent','ascent-hunt'])
   vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c,{filename:file});
@@ -807,7 +648,18 @@ function trainingWorld(known){
   for(let i=0;box.active()&&i<50;i++){key();text.push(node('#ld-line').textContent)}
   assert(!box.active());return text.join(' ');
  }
- Object.assign(p.story,{id:'patrol',status:'done',count:30,place:'wind'});
+ if(fromStart){
+  Object.assign(p,fresh());s.restore();c.loadMap(s.ids.wind);L.tick();finish();
+  c.action=null;c.StoryEvents.play=steps=>({then:finish=>finish('complete')});
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/actors.js','utf8')+';StoryActors.tick()',c);finish();
+  assert.equal(L.current().objectives[0].total,30);
+  for(let i=0;i<30;i++){
+   if(!c.mobs.length)L.respawn(14);
+   const m=c.mobs[0];m.alive=false;s.killed(m,'basic');
+  }
+  p.x=L.marker();p.y=574;s.talk();finish();
+  assert.equal(L.number(),4);
+ }else Object.assign(p.story,{id:'patrol',status:'done',count:30,place:'wind'});
  if(known)p.story.springs={active:{spring_windhaven:true}};
  s.restore();c.loadMap(s.ids.wind);
  assert(L.cross('wind','windhaven'));L.tick();
@@ -823,8 +675,8 @@ function trainingWorld(known){
  return {s,c,p,L,finish};
 }
 test('registered spring skips re-registration and asks how the hero learned',()=>trainingWorld(true));
-test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/55, including save reloads',()=>{
- const {s,c,p,L,finish}=trainingWorld(false);
+function toSanctuary(fromStart){
+ const {s,c,p,L,finish}=trainingWorld(false,fromStart);
  function travel(to){
   assert(L.cross(c.MAPS[p.map].storyId,to),to);
   assert.equal(p.map,s.ids[to]);
@@ -904,7 +756,7 @@ test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/5
  assert.equal(c.LeafEquipment.intrinsic(blade).rank,2);assert.equal(c.LeafEquipment.gradeOf(blade),1);
  assert.equal(c.LeafEquipment.levelOf(blade.itemId),5);
  assert.equal(c.LeafEquipment.bestGrade(p.gear,blade.itemId),1);
- assert.equal(p.gear.equipped.blade,null);assert.equal(L.log().at(-2).status,'completed');
+ if(fromStart)assert(p.gear.equipped.blade);else assert.equal(p.gear.equipped.blade,null);assert.equal(L.log().at(-2).status,'completed');
  assert.equal(L.log().at(-2).reward.items[0],blade.itemId);
  assert.equal(p.story.forgeBladeUid,blade.uid);
  p.x=s.marker();s.talk();assert.match(finish(),/보든/);
@@ -1026,7 +878,10 @@ test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/5
  assert.equal(L.current().id,c.LeafWindhaven.trialId);reload();assert.equal(L.route().to,"hall");
  const paid=p.xp;p.x=3050;s.talk();assert.match(finish(),/성소/);assert.equal(p.xp,paid);
  assert.equal(L.log().at(-2).status,'completed');
-});
+ return JSON.parse(JSON.stringify(p));
+}
+test('Leon stays in town until 30/35/40 and leads the return to camp for 45/50/55, including save reloads',()=>toSanctuary(false));
+test('fresh reaches sanctuary',engine,()=>assert.equal(toSanctuary(true).level,10));
 
 test('Robin demonstrates the throw at Lv.2, reserving the first SP even across cancellation and reload',()=>{
  const {s,c}=world(),p=c.p;
@@ -1179,7 +1034,7 @@ function harborLab(){
  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/harbor.js','utf8')+';LeafHarbor.install(MAPS,Story.ids)',c);
  return lab;
 }
-test('F8 visits every installed field and groups the warrior harbor, city, mentor and roads',()=>{
+test('F8 lists active fields and excludes retired rooms and overlook',()=>{
  const {c,p,get,f8}=harborLab();
  for(const file of ['events/job-chapters','events/stonewind','events/ashgate','events/frostkeep','events/dawnwall',
   'events/stillwater','events/wordfall','events/unbound','events/vowelspring','events/pinewatch','events/reedveil',
@@ -1188,8 +1043,9 @@ test('F8 visits every installed field and groups the warrior harbor, city, mento
  c.LeafRoads.install();c.LeafRoads.installSecrets();
  const select=get('lab-map'),history=JSON.stringify(p.story.history);
  f8();const options=select.options.filter(o=>Number.isInteger(Number(o.value)));f8();
- assert.equal(new Set(options.map(o=>o.value)).size,c.MAPS.length);
- assert.equal(options.length,c.MAPS.length);
+ const current=c.MAPS.filter(m=>!m.retiredFirstJob);
+ assert.equal(new Set(options.map(o=>o.value)).size,current.length);
+ assert.equal(options.length,current.length);assert(options.every(o=>!c.MAPS[Number(o.value)].retiredFirstJob));
  assert.equal(select.children.filter(g=>g.label==='(전사)').length,1);
  for(const o of options){
   const m=c.MAPS[Number(o.value)];
@@ -1699,17 +1555,44 @@ test('academy interview switches portraits and grants the broom only on the fina
   assert(!box.active());assert(L.hasBroom());assert.equal(L.capitalTask().id,'caldeon:cleaning');
  }
 });
-test('Caldeon spring, armor merchant, palace standoff and escort support reload, cancellation and skip',async()=>{
+test('Caldeon spring through warrior promotion, including a fresh character with LEAF_TEST_DIST',async()=>{
  for(const skip of [false,true]){
   const {s,c,L}=world(),p=c.p,noop=()=>{};
   vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8'),c);
   Object.assign(c,{initializeStats:noop,restoreCharacterQuickbar:noop});
   vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/harbor.js','utf8')+';LeafHarbor.install(MAPS,Story.ids)',c);
-  s.jump(c.LeafWindhaven.trialId);
-  const j=p.story.journal.windhaven;
-  j.history.push(c.LeafWindhaven.trialId);j.index++;j.active=null;
-  Object.assign(j,{destinationJob:'warrior',arrivedJob:'warrior',gatePermit:true});
-  s.restore();c.loadMap(s.ids.caldeonCity);
+  if(process.env.LEAF_TEST_DIST){
+   Object.assign(p,toSanctuary(true));c.Date=class extends Date{static now(){return Date.now()+600000}};s.restore();c.loadMap(s.ids.windhaven);
+   let choose;
+   c.StoryTrial.choosePath=(_,confirm)=>{choose=confirm};
+   p.x=4790;assert(L.portal());assert.equal(p.map,c.JOB_GATE);
+   for(const job of ['warrior','archer','mage','fighter'])assert(L.record('trial',job));
+   p.x=1360;assert(L.portal());assert.equal(p.map,s.ids.windhaven);
+   p.x=3050;s.talk();choose('warrior');assert(!p.job);
+   p.x=4310;assert(L.portal());assert.equal(p.map,s.ids.leafHarbor);
+   const harbor=vm.runInContext('LeafHarbor',c);
+   p.x=harbor.focus()[0];assert(harbor.talk());
+   let skipVoyage;
+   const panel={getContext:noop,remove:noop,append:noop,showModal:noop,style:{},close:noop,setAttribute:noop};
+   Object.assign(c,{AbortController,custom:{gender:skip?'female':'male'},document:{body:panel,createElement:()=>panel,getElementById:noop},
+    LeafVoyage:{silenceField:noop,prepare:()=>new Promise(noop)},LeafStoryOutfit:{maskOf:()=>0},
+    LeafFieldPreview:{sync:()=>({owner:p,sex:c.custom.gender,slot:0,mask:0,clips:{walk:[],idle:[]}})},
+    addEventListener:(k,f)=>skipVoyage=f,removeEventListener:noop,clearHeldInputs:noop,
+    clearTimeout:noop,setTimeout:noop,cancelAnimationFrame:noop});
+   c.Image.prototype.decode=noop;
+   p.x=harbor.focus()[0];assert(harbor.talk());skipVoyage({code:'Escape',stopImmediatePropagation:noop,preventDefault:noop});
+   assert.equal(p.map,s.ids.landing_warrior);
+   delete c.document;delete c.addEventListener;
+   p.x=126;assert(L.portal());assert.equal(p.map,s.ids.caldeonGate);
+   p.x=212;assert(L.portal());assert(p.story.journal.windhaven.gatePermit);
+   p.x=212;assert(L.portal());assert.equal(p.map,s.ids.caldeonCity);
+  }else{
+   s.jump(c.LeafWindhaven.trialId);
+   const j=p.story.journal.windhaven;
+   j.history.push(c.LeafWindhaven.trialId);j.index++;j.active=null;
+   Object.assign(j,{destinationJob:'warrior',arrivedJob:'warrior',gatePermit:true});
+   s.restore();c.loadMap(s.ids.caldeonCity);
+  }
   let time=0,frame,press;
   const nodes={},node=k=>nodes[k]??={style:{},dataset:{},querySelector:node,focus:noop,showModal:noop,
    close:noop,setAttribute:noop,append:noop,classList:{add:noop,remove:noop}};
@@ -1865,7 +1748,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    const strike=c.strikeDust=(m,kind='basic')=>hit(m,kind,1,99999,0,false);
    const m=c.mobs[0];
    strike(m);assert.equal(m.hp,3);
-   assert(L.toggleBroom());strike(m,'rock');strike(m,'punch');assert.equal(m.hp,3);
+   assert(L.toggleBroom(uid=>vm.runInContext('StoryLedger',c).session(p,0).model.unequip('blade')));strike(m,'rock');strike(m,'punch');assert.equal(m.hp,3);
    strike(m);assert.equal(m.hp,2);strike(m);assert.equal(m.hp,1);strike(m);assert(!m.alive);
    L.respawn(100);assert.equal(L.dustTotal(),1);assert.equal(c.mobs.filter(m=>m.alive).length,9);
    p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
@@ -2417,9 +2300,9 @@ test('rabbit scenes suppress frozen hit alpha and both drop layers only while pl
  const {c}=world(),src=installTravel(c);
  const render=src.slice(src.indexOf('const flashRemaining='),src.indexOf(" if(action?.kind==='bladeStep')drawBladeStepMarks",src.indexOf('const flashRemaining=')));
  const loot=src.slice(src.indexOf('drawLevelUp();if(!currentMap.rabbit'),src.indexOf('drawConstellation();drawDruidGarden();'));
- assert(render.includes('ctx.globalAlpha=.32')&&loot.includes('Story.drawField()'));
+ assert(render.includes('ctx.globalAlpha=p.secondJob')&&loot.includes('Story.drawField()'));
  const draw=vm.runInContext(`(paused=>{
-  const Story={paused,drawField(){shown++}},StoryEvents={active:()=>paused};
+  const p={},window={LeafFieldReaction:{active:()=>false}},Story={paused,drawField(){shown++}},StoryEvents={active:()=>paused};
   const ctx={globalAlpha:1,save(){}},currentMap={rabbit:true},action=null,adventurerLandingTime=0,adventurerHitTime=0,
    playerHitFlashUntil=.48,time=0,immune=.9,drawLevelUp=()=>{},drawDrops=()=>shown++;
   let shown=0,alpha=0;
@@ -2429,9 +2312,9 @@ test('rabbit scenes suppress frozen hit alpha and both drop layers only while pl
   ${loot}
   return [alpha,shown];
  })`,c);
- assert.deepEqual([...draw(false)],[.32,2]);
+ assert.deepEqual([...draw(false)],[.48,2]);
  assert.deepEqual([...draw(true)],[1,0]);
- assert.deepEqual([...draw(false)],[.32,2]);
+ assert.deepEqual([...draw(false)],[.48,2]);
 });
 test('대화창 표정 60칸을 각 인물의 시트에서 읽고 다른 인물의 고유 표정은 무시한다',()=>{
  const {c}=world(),{box,node}=dialogue(c),face=node('.ld-portrait');

@@ -227,6 +227,10 @@ const Story=(()=>{
  const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},materials:p.story?.materials,pickupTaught:p.story?.pickupTaught,journal:p.story?.journal,consumables:p.story?.consumables,springs:p.story?.springs,hotbar:p.story?.hotbar,
   saleIds:['stone','heal','miaMana','knife','veronTrade'].includes(q.id)?p.story?.saleIds:undefined,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
  function restore(){
+  if(MAPS[p.map]?.retiredFirstJob){
+   p.map=retiredDestination();
+   if(p.story)p.story.place=MAPS[p.map].storyId;
+  }
   if(!get())return;
   const migrated=window.LeafRoads?.migrateLegacy?.();
   window.LeafChapter?.restore();
@@ -1240,8 +1244,6 @@ const Story=(()=>{
   if(codexLesson())return (bindings.codex?keyName(bindings.codex)+' 키로 도감 열기':'도감 버튼 누르기')+' → 장비 도감 선택';
   if(forestEnd())return travel()?LeafChapter.instruction():'';
   if(chapter()){return LeafChapter.instruction()}
-  const town=window.LeafRoads?.firstTown?.();
-  if(town!=null&&p.map===ROUTES[p.job])return MAPS[town].name+'에서 스승과 대화하기';
   const a=get(),q=current();
   if(StoryPrologue.outside())return '엘리나의 집에 들어가기';
   if(MAPS[p.map]?.yard)return '목적지 · '+MAPS[ids[ElinaYard.door.to]].name;
@@ -1271,42 +1273,37 @@ const Story=(()=>{
   return (q.id==='farm'?'당근 뽑기':objective(q))+' · '+control(key)+'  '+a.count+' / '+q.total;
  }
  function finished(){return !!p.job&&forestEnd()}
- // Reuse the old gate index. The overlook is appended after every saved field.
+ // Never reuse a retired map number. Later maps and character saves depend on it.
+ function retiredDestination(){
+  return window.LeafRoads?.resumeTown?.()??(p.job==='warrior'&&p.story?.journal?.windhaven?.palaceStep>=17?
+   ids.caldeonCity:undefined)??ids.windhaven??JOB_GATE;
+ }
  function installPaths(maps){
   const base={min:10,range:'Lv.10',skin:2,platforms:[],hp:100,xp:0,touch:0,music:'skyTrial'};
   Object.assign(maps[JOB_GATE],base,{name:'네 영웅의 전당',width:1510,pathHall:true,leafField:SkyTrial.hall});
-  ids.ridge=maps.push({...base,name:'약속의 전망대',width:1280,leonX:350,leafField:SkyTrial.ridge})-1;
+  const reserved=()=>({retiredFirstJob:true,name:'',min:0,platforms:[]});
+  for(let i=0;i<maps.length;i++){
+   const m=maps[i];
+   if(m?.room&&['warrior','mage','archer','fighter'].includes(m.job)){
+    if(typeof ROUTES!=='undefined'&&ROUTES[m.job]===i)delete ROUTES[m.job];
+    maps[i]=reserved();
+   }
+  }
+  maps.push(reserved());
   if(typeof Windhaven!=='undefined'){Windhaven.install(maps,ids,JOB_GATE);window.LeafChapter?.bind()}
  }
  function routeBoard(map){
-  if(!finished()&&!map.pathHall&&!map.leonX)return false;
-  const gate=p.map===JOB_GATE||map.leonX;
-  if(!gate&&(!map.room||!map.job||ROUTES[map.job]!==p.map))return false;
+  if(!map.pathHall)return false;
   const down=keyName(bindings.dropThrough)||'↓',talk=keyName(bindings.talk)||'대화';
-  let title,guide,step;
-  if(p.map===JOB_GATE){
-   step=1;title=map.name;
-   const trial=window.LeafChapter?.current();
-   const count=trial?.id===window.LeafWindhaven?.trialId&&trial?trial.objectives.filter(o=>o.count).length:0;
-   guide=(p.job?'':'석상 앞에서 '+talk+' · 직업 체험 '+count+'/4\n')+'오른쪽 출구에서 '+down+' · 바람결 마을로';
-  }else if(map.leonX){
-   step=1;title='레온과의 약속';
-   guide='레온 곁에서 '+talk+' · '+(window.LeafRoads?.firstTown?.()!=null?'직업 마을로 이동':p.job?'교관에게 이동':'직업 선택')+'\n왼쪽 출구 · 네 영웅의 전당';
-  }else if(!p.job){
-   title='1차 전직 상담';step=2;
-   guide=MENTORS[map.job].name+' 가까이에서 '+talk+' · 전직 상담\n다른 직업은 왼쪽 포탈로 돌아가서 선택';
-  }else if(p.job===map.job){
-   const town=window.LeafRoads?.firstTown?.();
-   const field=MAPS[town??ROUTE_FIELDS[map.job]?.[0]];
-   if(!field)return false;
-   title=town!=null?'직업 마을로':'첫 수련장으로';step=3;guide='오른쪽 포탈에서 '+down+' · '+field.name;
-  }else return false;
+  const title=map.name,step=1,trial=window.LeafChapter?.current();
+  const count=trial?.id===window.LeafWindhaven?.trialId&&trial?trial.objectives.filter(o=>o.count).length:0;
+  const guide=(p.job?'':'석상 앞에서 '+talk+' · 직업 체험 '+count+'/4\n')+'오른쪽 출구에서 '+down+' · 바람결 마을로';
   const b=$('questPanel'),mode='route-'+step;
   b.hidden=false;
   if(b.dataset.ready!==mode){b.dataset.ready=mode;b.open=true}
-  $('questTitle').textContent=title;$('count').textContent=step+' / 3';
+  $('questTitle').textContent=title;$('count').textContent=count+' / 4';
   $('questText').textContent=guide;
-  $('questProgress').max=3;$('questProgress').value=step;
+  $('questProgress').max=4;$('questProgress').value=count;
   return true;
  }
  function board(){
@@ -1599,7 +1596,7 @@ const Story=(()=>{
   if(stage&&LeafChapter.number()>3)LeafChapter.debugNear();
   save();hud()
  }
- return {codexLesson,viewedCodex,npcName,npcQuestState,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {codexLesson,viewedCodex,npcName,npcQuestState,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,retiredDestination,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,villageResidents,veronInVillage,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

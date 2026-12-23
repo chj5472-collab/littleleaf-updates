@@ -15,7 +15,6 @@ const SkyTrial=(()=>{
   const image=new Image();image.src=root+name+'.webp';return image;
  }
  function scene(name){
-  if(name==='ridge'&&!scenes.ridge&&typeof StoryMotionArt!=='undefined')StoryMotionArt.prepareActor('레온');
   return scenes[name]??=[texture(name),spirits??=texture('spirits')];
  }
  function images(){return scene('terrace')}
@@ -186,55 +185,6 @@ const SkyTrial=(()=>{
   }
   g.restore();
  }
- // Brass rings carry two narrow silk streamers. Integrate the tangent
- // along each ribbon so the attachment stays fixed as the gust moves down.
- function ribbon(g,x,y,t,phase){
-  const n=34;
-  for(let j=0;j<n;j++){
-   const u=j/n,bend=.33+.39*sin(1.96*t-u*4.8+phase)+.14*sin(3.5*t-u*8+phase);
-   const dx=3.5*sin(bend),dy=3.5*cos(bend);
-   const w=round((6+3*sin(PI*u))*(1-.29*sin(u*8-t*2+phase)));
-   const left=round(x)-floor(w/2),top=round(y);
-   g.fillStyle='#372044';g.fillRect(left-1,top,w+2,5);
-   g.fillStyle=dx>1?'#3654aa':'#21347c';g.fillRect(left,top,w,4);
-   g.fillStyle=dx>1?'#fff5a5':'#e69b48';
-   g.fillRect(left+w-2,top,2,4);
-   if(j===28||j===30||j===33)g.fillRect(left,top,w,3);
-   x+=dx;y+=dy;
-  }
- }
- const falls=[[407,293,394],[443,278,422],[1039,274,385]];
- function overlook(g,t,view){
-  g.save();g.translate(-view,0);
-  glow(g,3,862,230,170,127,.17+.04*sin(1.15*t));
-  for(const [x,top,bottom] of falls){
-   for(let j=0;j<19;j++){
-    const u=frac(j*.371+t*(.48+.045*(j%5)));
-    const k=round(x+j*7%11-5),y=round(top+(bottom-top)*u*u);
-    g.globalAlpha=.63*sin(PI*u);g.fillStyle=j%3?'#fff5d8':'#a8eaff';
-    g.fillRect(k,y,j%2+1,round(2+7*u));
-   }
-  }
-  g.globalAlpha=1;
-  for(const x of [167,1155]){
-   glow(g,3,x,151,58,68,.31+.06*sin(t*3+x));
-   glow(g,3,x,531,17,33,.13+.04*cos(t*3+x));
-  }
-  ribbon(g,125,150,t,.2);ribbon(g,1205,150,t,1.1);
-  for(let i=0;i<4;i++){
-   const x=669+118*i,y=round(353+9*sin(i+t)-36*sin(i*PI/3));
-   g.fillStyle='#24235489';g.beginPath();g.arc(x,y,23,0,2*PI);g.fill();
-   glow(g,i,x,y,51,61,.6);
-   wheel(g,i,x,y,47,47,t*.26+i,.96);glint(g,x,y,5,.95);
-  }
-  for(let i=0;i<24;i++){
-   const a=frac(.13*t+i*.367),x=round(864+55*cos(i*17)+sin(t*1.7+i)*7);
-   const y=round(507+58*a);
-   g.fillStyle='#fff2b0';g.globalAlpha=sin(a*PI)*(.25+.21*sin(t*3+i));
-   g.fillRect(x,y,4+i%13,1+i%2);
-  }
-  g.restore();
- }
  function draw(g,view,width,clock,state,dy=0,area,layout='terrace'){
   const plates=scene(layout);
   if(plates.some(image=>!image.naturalWidth))return false;
@@ -256,8 +206,6 @@ const SkyTrial=(()=>{
     sanctuary(g,t,view,width,choice<0?near:choice);
     statues(g,t,view,width,age,hallStones,near);
     if(choice>=0)seal(g,t,view,width,age,hallStones);
-   }else{
-    overlook(g,t,view);petals(g,t,view,width,true);
    }
    shadeExit(g,90-view,width);
    if(layout==='hall')shadeExit(g,1360-view,width);
@@ -286,5 +234,5 @@ const SkyTrial=(()=>{
   return Object.freeze({images:()=>scene(layout),enter,slime,ambience,shadow:WindForest.shadow,burst(){},
    draw:(g,v,w,t,s)=>draw(g,v,w,t,s,0,null,layout)});
  }
- return Object.freeze({hallStones,hall:path('hall'),ridge:path('ridge'),images,draw,enter,slime,ambience,shadow:WindForest.shadow,sign:WindForest.sign,portalHeight:140,burst(){},place:()=>null});
+ return Object.freeze({hallStones,hall:path('hall'),images,draw,enter,slime,ambience,shadow:WindForest.shadow,sign:WindForest.sign,portalHeight:140,burst(){},place:()=>null});
 })();

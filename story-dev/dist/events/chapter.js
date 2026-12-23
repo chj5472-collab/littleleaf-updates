@@ -31,7 +31,7 @@ window.LeafChapter=(()=>{
  const trail=id=>!!MAPS[Story.ids[id]]?.rabbit||!!MAPS[Story.ids[id]]?.landingJob||MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
  const travel=()=>on()||completed()&&(['wind','windhaven','hall'].includes(place())||trail(place()));
  const number=()=>(state()?.index||0)+1;
- const place=()=>MAPS[p.map]?.pathHall?'hall':MAPS[p.map]?.leonX?'ridge':MAPS[p.map]?.room?'mentor':MAPS[p.map]?.storyId;
+ const place=()=>MAPS[p.map]?.pathHall?'hall':MAPS[p.map]?.storyId;
  let last,cache;
  function current(){
   if(!on())return null;
@@ -41,7 +41,7 @@ window.LeafChapter=(()=>{
  }
  const next=q=>q.objectives.find(o=>o.count<o.total);
  const who=id=>id==='player'?'모험가':Windhaven.npc(id)?.npcName||'레온';
- const index=id=>id==='mentor'?Story.ids.ridge:Windhaven.indexOf(id||'crystal');
+ const index=id=>id==='mentor'?Story.ids.windhaven:Windhaven.indexOf(id||'crystal');
  const workshop=id=>id===api.smithId||id===api.optionId;
  // Budget each ordinary hunt by its field level, including repeat kills outside a quest.
  const hunts=new Map(rows.filter(q=>q.id!==api.bossId&&q.objectives[0].kind==='kill')
@@ -194,7 +194,7 @@ window.LeafChapter=(()=>{
   if(awaitingScroll())return;
   if(current()?.id===api.levelId&&current().status==='active'&&
     (MAPS[p.map].ascent!=null||MAPS[p.map].huntLevel||place()==='wind'))return;
-  const target=targetMap(),goal=target==='mentor'?'ridge':target,from=place();
+  const target=targetMap(),goal=target==='mentor'?'windhaven':target,from=place();
   if(goal===from||!Story.here()&&from!=='hall')return;
   const queue=[[from,null]],seen=new Set([from]);
   for(const [id,first] of queue)for(const e of Windhaven.linksFrom(id)){

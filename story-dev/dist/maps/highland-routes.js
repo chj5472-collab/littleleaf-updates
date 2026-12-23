@@ -31,10 +31,6 @@ const HighlandRoutes=(()=>{
  // a neighbouring platform's horizontal passage.
  function widenLegacy(maps,defaultWidth){
   for(const map of maps){
-   if(map.room&&typeof MentorRooms!=='undefined'&&MentorRooms.get(map.job)){
-    map.width=MentorRooms.width;
-    continue;
-   }
    if(!map.mob||map.room||map.storyId||!map.platforms?.length)continue;
    const width=map.width??defaultWidth,spans=map.platforms;
    for(let i=0;i<spans.length;i+=3){

@@ -130,13 +130,13 @@ test('sky trial uses independent 64-second music and 24-second wind loops',()=>{
  assert.match(rules,/SkyTrial\.ambience\(ctx,effects,theme==='skyTrial'.+!document.hidden&&prefs.effects>0/);
  assert.match(rules,/four-petals\.ogg',loopEnd:64/);
 });
-test('the hall and ridge load only their own floor and the shared guardian atlas',()=>{
+test('the hall loads only its own floor and the shared guardian atlas',()=>{
  const {w,s,urls,draws}=setup();
  w.MAPS[w.JOB_GATE]={};s.installPaths(w.MAPS);
- const hall=w.MAPS[w.JOB_GATE],ridge=w.MAPS[s.ids.ridge];
+ const hall=w.MAPS[w.JOB_GATE];
  assert.deepEqual(urls,[]);
  assert.equal(hall.leafField.draw(w.ctx,0,1280,1),false);
- for(const [map,key,width] of [[hall,'hall',1510],[ridge,'ridge',1280]]){
+ for(const [map,key,width] of [[hall,'hall',1510]]){
   const field=map.leafField,images=field.images();
   assert.equal(field.images(),images);assert.equal(map.width,width);
   assert.equal(images.length,2);assert.equal(images[0].src,'assets/story/sky-trial/'+key+'.webp');
@@ -153,9 +153,8 @@ test('the hall and ridge load only their own floor and the shared guardian atlas
    assert.deepEqual(draws.filter(r=>r[3]===192).map(r=>r[5]+96+x),map===hall?[290,580,870,1160]:[]);
   }
  }
- assert.equal(hall.leafField.images()[1],ridge.leafField.images()[1]);
- assert.deepEqual(urls,['sky-trial/hall','sky-trial/spirits','motions/village','sky-trial/ridge'].map(k=>'assets/story/'+k+'.webp'));
- assert.equal(ridge.leonX,350);
+ assert.deepEqual(urls,['sky-trial/hall','sky-trial/spirits'].map(k=>'assets/story/'+k+'.webp'));
+ assert.equal(s.ids.ridge,undefined);
 });
 test('hall light matches the interaction boundaries and follows the job during practice',()=>{
  const {w,p,s,draws,key}=setup();
