@@ -28,7 +28,7 @@ window.LeafChapter=(()=>{
  // Keep Caldeon's field links usable after the academy ceremony.
  const promoted=()=>p.job==='warrior'&&state()?.palaceStep>=17&&state().arrivedJob==='warrior';
  const completed=()=>(!p.job||promoted())&&!!p.story?.chapter&&state()?.index>=3;
- const trail=id=>!!MAPS[Story.ids[id]]?.prairie||!!MAPS[Story.ids[id]]?.rabbit||!!MAPS[Story.ids[id]]?.landingJob||MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
+ const trail=id=>id==='boriyeoul'||!!MAPS[Story.ids[id]]?.prairie||!!MAPS[Story.ids[id]]?.rabbit||!!MAPS[Story.ids[id]]?.landingJob||MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
  const travel=()=>on()||completed()&&(['wind','windhaven','hall'].includes(place())||trail(place()));
  const number=()=>(state()?.index||0)+1;
  const place=()=>MAPS[p.map]?.pathHall?'hall':MAPS[p.map]?.storyId;
@@ -165,6 +165,10 @@ window.LeafChapter=(()=>{
   pending.length=0;
   if(!completed())return;
   const s=state(),map=place();
+  if(promoted()&&map==='boriyeoul'&&s.patrol?.stage===8&&p.level>=15){
+   s.patrol.stage=9;
+   save();hud();
+  }
   if(s.palaceStep===12&&map==='caldeonAcademy')s.palaceStep=13;
   if(!s.route&&(map==='windhaven'||trail(map)&&map!=='wind')){
    p.story.journal.windhaven={...s,route:1};
@@ -206,10 +210,26 @@ window.LeafChapter=(()=>{
   ['cloverPatrol','첫 임무 · 네잎풀 초원','cloverMeadow','cloverRabbit','클로버 토끼'],
   ['puffPatrol','두 번째 임무 · 민들레 바람길','dandelionWay','puffRabbit','솜털토끼']
  ];
+ // Stage 4 belongs to saves that already reported the old Lv.13 order.
+ // 50 + 55 kills and the first 30% award fill Lv.13. The final 60 kills
+ // and the two Lv.14 awards fill the next bar.
+ const barleyOrders=[
+  ['dewbrookMeadow','이슬내 징검다리','이슬내 초원의 징검다리를 건너는 짐꾼들을 위해',50,13],
+  ['poppyHill','꽃바람 언덕의 수레길','꽃바람 언덕에서 수레를 뒤쫓는',55,14],
+  ['barleyFields','수확을 앞둔 들녘','보리여울의 첫 수확을 지키기 위해 황금보리 들녘에서',60,14]
+ ];
+ function barleyOrder(i){
+  const [field,title,lead,total,level]=barleyOrders[i];
+  const map=Story.ids[field],m=MAPS[map];
+  return {field,title,lead,total,level,map,name:m.mob,monster:m.prairie,xp:Math.round(xpToNextLevel(level)*.3)};
+ }
  function patrol(){
   if(!promoted())return null;
   const book=state().patrol,stage=book?.stage??0;
-  if(stage===4)return null;
+  if(stage>=9)return null;
+  if(stage===4)return {stage,ready:p.level>=13,xp:0};
+  if(stage===8)return {stage,field:p.level>=15?'boriyeoul':'barleyFields'};
+  if(stage>=5)return {stage,count:book.count,...barleyOrder(stage-5)};
   const row=patrols[stage-1],count=row?book.count:0;
   const ready=row?count>=60:stage===3&&p.level>=13;
   const xp=row?Math.round(xpToNextLevel(Math.min(p.level,14))*.3):0;
@@ -218,12 +238,13 @@ window.LeafChapter=(()=>{
  }
  function finishPatrol(task){
   const now=patrol();
-  if(!now||now.stage!==task.stage||now.stage&&!now.ready)return;
+  if(!now||now.stage>4||now.stage!==task.stage||now.stage&&!now.ready)return;
   const book=state().patrol??={stage:0,count:0,paid:{}};
   if(now.xp)book.paid[now.stage]=now.xp;
   book.stage++;book.count=0;
   // gainXP saves immediately, so commit the report and its follow-up first.
-  if(book.stage===3){if(now.qualified)book.stage=4;else book.levelOrder=true}
+  if(book.stage===3&&!now.qualified)book.levelOrder=true;
+  else if(book.stage>=3)book.stage=5;
   if(now.xp)gainXP(now.xp);
   save();hud();
  }
@@ -247,14 +268,40 @@ window.LeafChapter=(()=>{
   }
   if(j.levelOrder)push('patrolLevel','다음 임무를 위한 수련','13레벨을 달성하고 기사단장에게 돌아가자.',
    p.level>=13?home:Story.ids.dandelionWay,{kind:'level',label:p.level>=13?'기사단장에게 보고하기':'13레벨 달성',
-    count:Math.min(13,p.level),total:13},stage===4);
+    count:Math.min(13,p.level),total:13},stage>=4);
+  if(stage===4)push('barleyOrders','보리여울의 전갈','기사단장에게 다음 임무를 받자.',home,
+   {kind:'talk',label:'기사단장과 대화',count:0,total:1},false);
+  for(let i=0;i<3&&stage>=5+i;i++){
+   const q=barleyOrder(i),done=stage>5+i;
+   push(q.field,q.title,q.lead+' '+q.name+' '+q.total+'마리를 토벌하자. 현장에서 다음 임무로 이어진다.',
+    q.map,{kind:'kill',label:q.name+' 토벌',monsterId:q.monster,map:q.map,count:done?q.total:j.count,total:q.total},
+    done,q.xp);
+   quests.at(-1).level=q.level;
+  }
+  if(stage>=8){
+   const done=stage===9,ready=p.level>=15;
+   push('boriyeoul','보리여울로','15레벨을 달성하고 황금보리 들녘 왼쪽 포탈로 보리여울 마을에 들어가자.',
+    ready?Story.ids.boriyeoul:Story.ids.barleyFields,ready?
+     {kind:'visit',label:'보리여울 마을 도착',count:Number(done),total:1}:
+     {kind:'level',label:'15레벨 달성',count:p.level,total:15},done);
+   quests.at(-1).level=15;
+  }
  }
  function record(kind,key,extra={}){
   if(kind==='kill'&&promoted()){
    const task=patrol(),m=extra.mob;
    if(!task?.monster||task.ready||task.monster!==key||task.field!==place()||
       !m?.paid||m.alive!==false||m.monsterId!==key||!mobs.includes(m)||m.site?.last||m.patrolCounted)return false;
-   m.patrolCounted=true;state().patrol.count++;
+   m.patrolCounted=true;
+   const book=state().patrol;
+   book.count++;
+   if(task.stage>=5&&book.count===task.total){
+    book.paid[task.stage]=task.xp;
+    book.count=0;book.stage++;
+    // The defeat handler saves the kill and the one-time reward together.
+    m.orderXP=task.xp;
+    msg(task.title+' 완료 · 경험치 +'+task.xp+'  /  '+(book.stage===8?'보리여울 마을':MAPS[barleyOrder(book.stage-5).map].name)+'으로 이동');
+   }
    return true;
   }
   // AscentHunt only emits this event after validating the spawn and paying it once.

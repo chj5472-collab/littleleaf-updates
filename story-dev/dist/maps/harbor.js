@@ -1138,7 +1138,7 @@ const LeafHarbor=(()=>{
   const step=palaceStep();
   if(step===17&&n.npcId==='knightCommander'){
    const task=LeafChapter.patrol();
-   return !task?null:task.ready?'report':task.stage?'active':'offer';
+   return !task||task.stage>=5?null:task.ready?'report':task.stage?'active':'offer';
   }
   if(n===knight&&step===13)return 'report';
   if(n===knight&&(step===4||step===7))return roomClean()?'report':'active';
@@ -1227,11 +1227,16 @@ const LeafHarbor=(()=>{
   const route={caldeonCommander:academy,caldeonBarracks:academy,caldeonYard:academy,
    caldeonAcademy:city,caldeonPalace:city,landing_warrior:gate,caldeonGate:city,caldeonCity:east,
    caldeonEastGate:caravan,eastCaravan:meet?east:'cloverMeadow',cloverMeadow:caravan,dandelionWay:'cloverMeadow'};
-  if(map.prairie)route[place]=map.localLinks.find(edge=>edge.dir>0)?.to;
+  if(map.prairie||place==='boriyeoul')route[place]=map.localLinks.find(edge=>edge.dir>0)?.to;
   if(step>=17){
    const task=LeafChapter.patrol();
    if(!task)return [];
-   if(!task.stage||task.ready){
+   if(task.stage>=5){
+    const road=['cloverMeadow','dandelionWay','dewbrookMeadow','poppyHill','barleyFields','boriyeoul'];
+    const here=road.indexOf(place),goal=road.indexOf(task.field);
+    if(here===goal)return [];
+    if(here>=0)route[place]=road[here+Math.sign(goal-here)];
+   }else if(!task.stage||task.ready){
     if(place===academy)return [788,574,'talk',task.ready?'기사단장에게 보고하기':'기사단장과 대화'];
     Object.assign(route,{caldeonCity:academy,caldeonEastGate:city,eastCaravan:east});
    }else{
@@ -1280,7 +1285,7 @@ const LeafHarbor=(()=>{
    lines.push(command('오늘부터 네게 동쪽 길의 순찰을 맡기겠다.','neutral'),
     command('먼저 네잎풀 초원에서 클로버 토끼 60마리를 토벌하고 돌아와라.','neutral'),
     thought('네, 단장님. 길을 지나는 사람들도 잘 살피겠습니다.','serious'));
-  }else if(task.stage===3){
+  }else if(task.stage===3||task.stage===4){
    lines.push(command(task.ready?'13레벨이 됐구나. 수련을 게을리하지 않았군.':'아직 수련이 더 필요하다. 13레벨이 되면 다시 와라.',task.ready?'happy':'neutral'));
   }else if(!task.ready){
    lines.push(command(task.name+'는 '+(60-task.count)+'마리 남았구나. 다 마치고 돌아오너라.','neutral'));
@@ -1292,6 +1297,15 @@ const LeafHarbor=(()=>{
    lines.push(thought('민들레 바람길의 솜털토끼 60마리를 토벌했습니다.','neutral'),
     command('두 평원 모두 잘 살피고 왔구나. 수고했다.','happy'),
     command(task.qualified?'벌써 13레벨을 달성했군. 다음 임무를 맡길 수 있겠어.':'다음 임무를 맡기기 전에 조금 더 수련해라. 13레벨이 되면 다시 내게 오너라.','neutral'));
+  }
+  if((task.stage===2&&task.ready&&task.qualified)||(task.stage>=3&&task.ready)){
+   lines.push(command('보리여울 마을에서 전갈이 왔다. 첫 수확을 앞두고 길이 막혀 일꾼들이 못 들어가고 있다더군.','neutral'),
+    command('이번에는 네가 직접 보리여울로 가라. 민들레 바람길을 지나면 이슬내 초원이 나온다.','neutral'),
+    command('먼저 징검다리 근처의 이슬방울개구리 50마리를 토벌해라. 그다음은 꽃바람 언덕의 꽃꼬리여우 55마리다.','neutral'),
+    command('마지막으로 황금보리 들녘의 보리깃꿩 60마리를 쫓아내면 마을이 보일 거다.','neutral'),
+    thought('한 곳씩 마칠 때마다 돌아와서 보고하면 됩니까?','neutral'),
+    command('아니. 길을 따라 그대로 마을까지 가거라. 가는 길에 도움이 필요한 사람이 있으면……','serious'),
+    thought('먼저 손을 내밀겠습니다.','serious'));
   }
   StoryDialogue.open({id:'academy-patrol-'+task.stage,npc:knight.npcName,npcId:knight.npcId,
    caldeonFace:knight.frame,fieldLines:lines,alwaysShow:true},'field',()=>{
@@ -1340,7 +1354,7 @@ const LeafHarbor=(()=>{
   }
   if(person.npcId==='knightCommander'&&palaceStep()===17){
    const task=LeafChapter.patrol();
-   if(task)return patrolTalk(person,task);
+   if(task&&task.stage<=4)return patrolTalk(person,task);
   }
   if(person===knight&&palaceStep()===13)return reckoning();
   if(person===knight&&palaceStep()===3){

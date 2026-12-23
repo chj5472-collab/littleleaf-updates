@@ -106,6 +106,32 @@ const EastRoad=(()=>{
   }
   return {images,enter(){if(!hunt)LeafHarbor.eastCast(map);return images()},draw,shadow:(...args)=>WindForest.shadow(...args),slime:()=>false,burst(){},sign(){}};
  }
+ // The mill remains visible between the two clusters of houses as the camera pans.
+ function village(){
+  let art;
+  const images=()=>art??=[image('east/barley'),image('east/turf'),image('caldeon/avenue/park'),
+   ...[1,0,2,3].map(i=>image('caldeon/avenue/cottage'+i)),Windhaven.springImage()];
+  function draw(g,view,span,t){
+   const [sky,turf,park,...houses]=images();
+   if(art.some(a=>!a.naturalWidth))return false;
+   g.save();g.imageSmoothingEnabled=false;
+   g.drawImage(sky,Math.round(view*.22),0,span,720,0,0,span,720);
+   g.translate(-view,0);
+   for(const x of [8,1350])g.drawImage(park,x,350,774,224);
+   for(const [i,x] of [90,455,1315,1650].entries()){
+    const h=houses[i],height=Math.round(336*h.naturalHeight/h.naturalWidth);
+    g.drawImage(h,x,577-height,336,height);
+   }
+   g.drawImage(turf,0,574);
+   // Drifting chaff over the harvest road.
+   for(let i=0;i<26;i++){
+    const x=(i*317+t*18)%2320,y=416+Math.sin(i*7+t*.83)*58+(i*47)%121;
+    g.fillStyle=i%2?'#ffe99aa6':'#fffcd694';g.fillRect(Math.round(x),Math.round(y),4,2);
+   }
+   g.restore();return true;
+  }
+  return {images,enter:images,draw,shadow:(...args)=>WindForest.shadow(...args),slime:()=>false,burst(){},sign(){}};
+ }
  function install(maps,ids){
   if(ids.caldeonEastGate!=null)return;
   for(const [storyId,name,key,crop,ascent,mob,prairie] of fields){
@@ -143,7 +169,16 @@ const EastRoad=(()=>{
   connect(gate,camp,125,1650,-1);connect(camp,gate,1840,325,1);
   connect(camp,clover,125,4180,-1);
   clover.localLinks.push({to:camp.storyId,x:4350,arrival:320,dir:1});
-  for(const m of road)m.returnLinks=m.localLinks.map(e=>e.to);
+  const spring={id:'spring_boriyeoul',regionId:'boriyeoul',x:1050,y:574,rangeX:100,rangeY:20,
+   baseY:552,art:'roots',soundRangeX:740};
+  Windhaven.data.springs[spring.id]=spring;
+  const town={storyId:'boriyeoul',name:'보리여울 마을',caldeon:true,music:'cloverCaravan',width:2320,
+   height:720,cameraTop:0,groundY:574,platforms:[],npcs:[],spring,labSpawn:2000,min:15,range:'Lv.15',
+   skin:0,hp:1,xp:0,touch:0,goal:0,leafField:village(),
+   localLinks:[{to:'barleyFields',x:2170,arrival:320,dir:1}]};
+  ids.boriyeoul=maps.push(town)-1;
+  maps[ids.barleyFields].localLinks.push({to:'boriyeoul',x:150,arrival:2000,dir:-1});
+  for(const m of [...road,town])m.returnLinks=m.localLinks.map(e=>e.to);
  }
  return Object.freeze({install});
 })();

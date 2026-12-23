@@ -40,7 +40,7 @@ window.LeafConsumables=(()=>{
  const townAt=m=>{
   if(m?.storyId==='village')return 'sunleaf';
   if(m?.storyId==='windhaven'||m?.storyId==='windvale')return 'windhaven';
-  if(m?.storyId==='caldeonCity')return 'caldeonCity';
+  if(m?.storyId==='caldeonCity'||m?.storyId==='boriyeoul')return m.storyId;
   return null;
  };
  function arrive(){

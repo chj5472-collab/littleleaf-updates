@@ -1152,7 +1152,7 @@ const Story=(()=>{
  }
  function talk(){
   if(!started||menuOpen||Story.paused)return;
-  if(locations()==='caldeonCity'&&window.LeafSprings?.interact())return true;
+  if((locations()==='caldeonCity'||locations()==='boriyeoul')&&window.LeafSprings?.interact())return true;
   if(MAPS[p.map]?.caldeon||MAPS[p.map]?.landingJob==='warrior')return LeafHarbor.residentTalk();
   if(MAPS[p.map]?.landingJob)return false;
   if(StoryPrologue.outside())return;

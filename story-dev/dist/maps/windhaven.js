@@ -192,7 +192,7 @@ const Windhaven=(()=>{
    return;
   }
   if(place!==site){
-   if(current().journey&&current().spring){if(!image("roots").naturalWidth)return;root()}
+   if((current().journey||place==='boriyeoul')&&current().spring){if(!image("roots").naturalWidth)return;root()}
    if(!current().spring||!window.LeafSprings?.snapshot())return;
    g.save();g.translate(view,0);if(!preview(g,view,width))graphics().spring(g,view,width,reduced.matches);g.restore();return;
   }

@@ -2204,15 +2204,34 @@ test('Caldeon spring through warrior promotion, including a fresh character with
     while(p.level<13)huntField('dandelionWay',10);
     assert.equal(L.focus()[0],4350);assert.match(visit(),/13레벨이 됐/);
    }
-   assert(!L.capitalTask());assert(!L.patrol());
-   for(const id of ['dewbrookMeadow','poppyHill','barleyFields']){
-    const before=p.xp;
-    huntField(id,1);assert(p.xp>before);assert(L.travel());
+   assert.match(conversation.fieldLines.map(said).join(' '),/보리여울.*이슬방울개구리 50마리.*꽃꼬리여우 55마리.*보리깃꿩 60마리/);
+   if(!skip){
+    // A character who turned in the Lv.13 report before these orders were added.
+    p.story.journal.windhaven.patrol.stage=4;
+    s.restore();assert.equal(L.capitalTask().id,'caldeon:barleyOrders');
+    assert.match(visit(),/보리여울/);
+    huntField('barleyFields',1);assert.equal(L.patrol().count,0);
+   }else assert.deepEqual([p.level,p.xp],[13,0]);
+   for(const [id,n] of [['dewbrookMeadow',50],['poppyHill',55],['barleyFields',60]]){
+    assert.equal(L.capitalTask().id,'caldeon:'+id);
+    assert(log().tracked.includes('caldeon:'+id));
+    huntField(id,n-1);assert.equal(L.patrol().count,n-1);
     p.story=JSON.parse(JSON.stringify(p.story));s.restore();
-    assert.equal(p.map,s.ids[id]);assert(!L.patrol());
+    assert.equal(p.map,s.ids[id]);assert.equal(L.patrol().count,n-1);
+    if(skip&&id==='barleyFields')assert.equal(p.level,14);
+    huntField(id,1);
+    assert(log().completedIds.includes('caldeon:'+id));assert.equal(L.focus()[0],150);
     assert.equal(JSON.stringify(p.story.journal.windhaven.rabbitKills),oldHunt);
     assert(!p.story.journal.windhaven.rabbitScene);
    }
+   assert.equal(p.level,15);if(skip)assert.equal(p.xp,0);
+   assert.equal(L.capitalTask().id,'caldeon:boriyeoul');
+   p.x=150;assert(s.useLocalPortal());assert.equal(p.map,s.ids.boriyeoul);
+   assert(!L.patrol());assert(!L.capitalTask());assert(log().completedIds.includes('caldeon:boriyeoul'));
+   const town=c.MAPS[p.map];p.x=town.spring.x;assert(s.talk());assert.equal(p.story.springs.last,'spring_boriyeoul');
+   p.x=2170;assert(s.useLocalPortal());assert.equal(p.map,s.ids.barleyFields);
+   simulateDeath(c,deathSource);assert.equal(p.map,s.ids.boriyeoul);assert.equal(p.x,town.spring.x);
+   assert(!L.capitalTask());
    c.loadMap(academy);
   }
   p.x=117;assert(L.portal());assert.equal(p.map,s.ids.caldeonCity);p.x=5090;assert(L.portal());p.x=900;assert(s.talk());assert(!events.active());
@@ -2274,7 +2293,7 @@ test('F8 east road previews and round trip through all five grasslands',()=>{
    assert.equal(s.localPortals().length,0);assert.equal(m.fieldLinks.length,2);
    assert(!m.traversal);assert.equal(m.platforms.length,0);continue;
   }
-  assert.equal(s.localPortals().length,id==='barleyFields'?1:2);
+  assert.equal(s.localPortals().length,2);
   assert.equal(m.platforms.length,({poppyHill:28,barleyFields:20})[id]??24);
   for(const edge of s.localPortals()){
    const dest=c.MAPS[s.ids[edge.to]];
@@ -2320,12 +2339,12 @@ test('F8 east road previews and round trip through all five grasslands',()=>{
  Object.assign(c,{platforms:c.MAPS[p.map].platforms,StoryActors:{minimapEntries:()=>[]},LeafMinimap:{render:d=>c.mini=d},$:()=>null,druidGardenRank:()=>0});
  vm.runInContext(src.match(/function drawLocalMap\(\)\{[^]*?\n\}/)[0],c);
  for(const [x,to,arrival] of [
-  [150,'dandelionWay',4180],[150,'dewbrookMeadow',4180],[150,'poppyHill',4180],[150,'barleyFields',4180],
+  [150,'dandelionWay',4180],[150,'dewbrookMeadow',4180],[150,'poppyHill',4180],[150,'barleyFields',4180],[150,'boriyeoul',2000],[2170,'barleyFields',320],
   [4350,'poppyHill',320],[4350,'dewbrookMeadow',320],[4350,'dandelionWay',320],[4350,'cloverMeadow',320]
  ]){
   c.platforms=c.MAPS[p.map].platforms;
   c.drawLocalMap();
-  assert.deepEqual(Array.from(c.mini.portals,e=>e.x).sort((a,b)=>a-b),p.map===s.ids.barleyFields?[4350]:[150,4350]);
+  assert.deepEqual(Array.from(c.mini.portals,e=>e.x).sort((a,b)=>a-b),p.map===s.ids.boriyeoul?[2170]:[150,4350]);
   assert(c.mini.portals.some(e=>e.x===x&&e.name===c.MAPS[s.ids[to]].name));
   p.x=x;p.y=474;assert(!c.travelPortal());p.y=574;
   assert(c.travelPortal());assert.equal(p.map,s.ids[to]);assert.equal(p.x,arrival);assert(!c.travelPortal());
@@ -2388,7 +2407,7 @@ test('Barley road has three independent attacks with dodge windows, stagger, mat
  const hunt=vm.runInContext('EastRoad.install(MAPS,Story.ids);AscentHunt',c);
  const route=vm.runInContext("LeafAtlasData.warriorView({warrior:true,nodes:[]},'barley')",c);
  assert.deepEqual(Array.from(route.nodes,n=>n.id),['caldeonEastGate','eastCaravan','cloverMeadow','dandelionWay','dewbrookMeadow','poppyHill','barleyFields','boriyeoul']);
- assert.equal(route.road.length,6);
+ assert.equal(route.road.length,7);
  for(const [i,[key,species,material]] of [
   ['dewbrookMeadow','dewFrog','dew_cup'],['poppyHill','poppyFox','fox_poppy'],['barleyFields','barleyPheasant','barley_plume']
  ].entries()){

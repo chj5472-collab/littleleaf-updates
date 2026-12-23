@@ -168,9 +168,8 @@ const LeafAtlasData=(()=>{
     }
     return n;
    });
+   nodes.push(pin('boriyeoul','보리여울 마을',84,133,'farm','east/barley'));
    const road=nodes.slice(1).map((n,i)=>[nodes[i].id,n.id]);
-   // Keep the village marker separate until the final portal exists.
-   nodes.push(pin('boriyeoul','보리여울 마을',84,133,'farm'));
    return {title:'보리여울 일대',nodes,road};
   }
   return {title:'칼데온 일대',nodes:[
