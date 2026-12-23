@@ -2662,24 +2662,33 @@ test('150 equal-level kills fill one bar for each Lv.10–14 even across reloads
  assert.equal(L.fieldXP(15),undefined);
 });
 
-test('both east-road rabbits roll nine Lv.10 militia pieces at 5% each, before and after promotion',()=>{
- const {s,c,p,get,f8}=harborLab();
- c.Image=class{async decode(){}};
- for(const file of ['weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','options'])
+function eastGearLab(){
+ const lab=harborLab(),{c}=lab;
+ c.Image=class{naturalWidth=96;async decode(){}};
+ for(const file of ['weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','options','materials'])
   vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/'+file+'.js','utf8'),c,{filename:file});
  const ledger=vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+
   ';EastRoad.install(MAPS,Story.ids);StoryLedger',c);
+ return {...lab,ledger};
+}
+test('five east-road species roll one of nine Lv.10 militia pieces at 5/5/6/7/8% each',()=>{
+ const {s,c,p,get,f8,ledger}=eastGearLab();
  const api=c.LeafFirstJob,ids=Array.from(api.stock.filter(it=>it.level===10),it=>it.id);
  assert.equal(ids.length,9);assert.equal(api.enabled,false);
  assert.equal(ledger.militiaGear(p,0,'blightGuard',0),null);
  assert.equal(ledger.fieldGear(p,0,'darkSanctum',0).itemId,'iron_dagger');
- for(const [map,species] of [['cloverMeadow','cloverRabbit'],['dandelionWay','puffRabbit']]){
+ for(const [map,species,pct] of [
+  ['cloverMeadow','cloverRabbit',5],['dandelionWay','puffRabbit',5],
+  ['dewbrookMeadow','dewFrog',6],['poppyHill','poppyFox',7],['barleyFields','barleyPheasant',8]
+ ]){
   const counts=new Map();
   for(let n=0;n<10000;n++){
    const id=ledger.militiaGear(p,0,species,n/10000)?.itemId;
    counts.set(id,(counts.get(id)||0)+1);
   }
-  assert.deepEqual(ids.map(id=>counts.get(id)),Array(9).fill(500));assert.equal(counts.get(undefined),5500);
+  assert.deepEqual(ids.map(id=>counts.get(id)),Array(9).fill(pct*100));
+  assert.equal(counts.get(undefined),10000-900*pct);
+  if(pct>5)assert.deepEqual(Array.from(ledger.eastRoadGear(p,0,species,()=>0),d=>d.itemId),[ids[0]]);
   f8();get('lab-map').value=String(s.ids[map]);get('lab-go').onclick();
   p.job=map==='cloverMeadow'?null:'warrior';p.level=11;
   const m=c.mobs[0];assert.equal(m.monsterId,species);
@@ -2690,9 +2699,58 @@ test('both east-road rabbits roll nine Lv.10 militia pieces at 5% each, before a
   try{s.killed(m,'basic');s.killed(m,'basic');s.pickup();s.collectField(.8)}
   finally{c.randomRestore=old;vm.runInContext('Math.random=randomRestore',c)}
   assert.equal(p.gear.inventory.length,count+1);
-  assert.equal(p.gear.inventory.at(-1).itemId,ids[4]);
-  assert(p.gear.collection.includes(ids[4]));
+  const expected=ids[Math.floor(21/pct)];
+  assert.equal(p.gear.inventory.at(-1).itemId,expected);
+  assert(p.gear.collection.includes(expected));
   const saved=JSON.stringify(p.gear.inventory.map(r=>r.uid));
   ledger.restore(p);assert.equal(JSON.stringify(p.gear.inventory.map(r=>r.uid)),saved);
+ }
+});
+
+test('each rabbit rolls two independent 3% bonuses, with no glove or militia requirement',()=>{
+ const {p,ledger}=eastGearLab();
+ const hat='shared_rabbit_hat',boots='shared_rabbit_boots';
+ for(const species of ['cloverRabbit','puffRabbit']){
+  const outcome=(...rolls)=>Array.from(ledger.eastRoadGear(p,0,species,()=>rolls.shift()),d=>d.itemId);
+  assert.deepEqual(outcome(.45,.03,.03),[]);
+  assert.deepEqual(outcome(.45,.029999,.03),[hat]);
+  assert.deepEqual(outcome(.45,.03,.029999),[boots]);
+  assert.deepEqual(outcome(.45,.029999,.029999),[hat,boots]);
+  assert.deepEqual(outcome(0,0,0),['warrior_basic_10_greatsword',hat,boots]);
+ }
+});
+
+test('rabbit loot lands separately, collects once and retains both wearable pieces on reload',()=>{
+ for(const [map,material] of [['cloverMeadow','rabbit_clover'],['dandelionWay','dandelion_fluff']]){
+  const {p,c,s,f8,get,ledger}=eastGearLab();
+  f8();get('lab-map').value=String(s.ids[map]);get('lab-go').onclick();
+  p.job=map==='cloverMeadow'?null:'warrior';p.level=12;
+  const m=c.mobs[0],xs=[],initial=p.gear?.inventory?.length||0;
+  Object.assign(c,{cam:m.x-300,drawDroppedCoin:x=>xs.push(x),
+   ctx:{drawImage(_img,...args){const [x,,w]=args.slice(-4);xs.push(x+w/2)}}});
+  p.x=m.x;p.y=m.base;m.alive=false;
+  c.restoreRoll=vm.runInContext('Math.random',c);
+  try{
+   vm.runInContext('Math.random=()=>0',c);
+   s.killed(m,'basic');s.killed(m,'basic');
+   s.collectField(.5);s.drawField();
+   assert.equal(xs.length,5);
+   xs.sort((a,b)=>a-b);
+   for(let i=1;i<xs.length;i++)assert(xs[i]-xs[i-1]>=39);
+   s.pickup();s.collectField(.4);
+  }finally{vm.runInContext('Math.random=restoreRoll',c)}
+  assert.equal(p.story.materials[material],1);
+  const ids=['warrior_basic_10_greatsword','shared_rabbit_hat','shared_rabbit_boots'];
+  assert.deepEqual(Array.from(p.gear.inventory.slice(initial),r=>r.itemId),ids);
+  p.gear=JSON.parse(JSON.stringify(p.gear));p.job='warrior';ledger.restore(p);
+  p.equipment??={};c.menuOpen='inventory';c.refreshMenus=()=>{};
+  const api=c.LeafFirstJob;
+  for(const id of ids.slice(1)){
+   const row=api.rows(p).find(r=>r.itemId===id);
+   assert(row&&p.gear.collection.includes(id));
+   assert(api.equip(p,0,api.get(id).slot,row.uid));
+  }
+  assert.equal(api.stat(p,'walkPct'),api.plan(api.get(ids[2])).stat.value+2);
+  assert.equal(api.stat(p,'radius'),0);
  }
 });

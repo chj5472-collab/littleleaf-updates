@@ -67,8 +67,8 @@ const AscentHunt=(()=>{
   if(!p.story||m.source!=='story'||m.storyBoss)return;
   const coins=Math.random()<chance?min+Math.floor(Math.random()*(max-min+1)):0;
   if(m.level>10){
-   const drop=StoryLedger.militiaGear(p,activeCharacterSlot,m.monsterId);
-   Story.scatter(m,{coins,first:drop?[drop]:[],miscChance:misc});
+   const first=StoryLedger.eastRoadGear(p,activeCharacterSlot,m.monsterId);
+   Story.scatter(m,{coins,first,miscChance:misc});
   }else{
    const item=StoryLedger.fieldGear(p,activeCharacterSlot,MAPS[p.map].storyId);
    Story.scatter(m,{coins,item,miscChance:misc});

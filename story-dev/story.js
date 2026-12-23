@@ -840,12 +840,13 @@ const Story=(()=>{
   }
   if(loot.coins)add('coin',loot.coins,-42);
   const material=window.LeafMaterials?.forMonster(m.monsterId);
-  if(!loot.pantsOnly&&material&&Math.random()<(loot.miscChance??.4))add('misc',material.id,40);
+  const hasMaterial=!loot.pantsOnly&&material&&Math.random()<(loot.miscChance??.4);
+  if(hasMaterial)add('misc',material.id,40);
+  // Reserve space for coins and materials when multiple pieces drop together.
+  let left=loot.coins?2:1,right=hasMaterial?2:1;
   for(const [i,item] of (loot.first||[]).entries()){
    const def=window.LeafFirstJob.get(item.itemId);
-   // Keep the coin lane free when a boss drops several pieces.
-   const lane=loot.coins?i+1:i;
-   const offset=!i?0:(lane%2?-1:1)*Math.ceil(lane/2)*42;
+   const offset=!i?0:left<=right?-42*left++:42*right++;
    add('gear',item,offset,7*(window.LeafFirstJob.plan(def).rank-1));
   }
   if(loot.item){

@@ -80,16 +80,30 @@ const StoryLedger=(()=>{
   const id=E.fieldItem(scene,roll);
   return id?groundGear(player,slot,id):null;
  }
- // One shared roll per rabbit. Each of the nine militia pieces owns 5%,
- // leaving 55% empty. Keep the retired job drop tables disabled.
+ // One shared roll, with a separate interval per Lv.10 militia piece.
+ const militiaPercent=new Map([
+  ['cloverRabbit',5],['puffRabbit',5],['dewFrog',6],['poppyFox',7],['barleyPheasant',8]
+ ]);
+ const rabbitPieces=['shared_rabbit_hat','shared_rabbit_boots'];
  function militiaGear(player,slot,species,roll=Math.random()){
-  if(species!=='cloverRabbit'&&species!=='puffRabbit')return null;
-  if(!Number.isFinite(roll)||roll<0||roll>=.45)return null;
+  const rate=militiaPercent.get(species);
+  if(!rate||!Number.isFinite(roll)||roll<0||roll>=1)return null;
   const api=window.LeafFirstJob;
-  const item=api?.stock?.filter(it=>it.warriorBasic&&it.job==='warrior'&&it.level===10)[Math.floor(roll*20)];
+  const item=api?.stock?.filter(it=>it.warriorBasic&&it.job==='warrior'&&it.level===10)
+   .find((_,i)=>roll<(i+1)*rate/100);
   if(!item)return null;
   api.basicIcons().catch(()=>{});
   return makeDrop(player,slot,item.id,false);
+ }
+ function eastRoadGear(player,slot,species,random=Math.random){
+  const militia=militiaGear(player,slot,species,random());
+  const result=militia?[militia]:[];
+  // Each rabbit can also drop either or both pieces, even on a militia hit.
+  if(species==='cloverRabbit'||species==='puffRabbit'){
+   for(const id of rabbitPieces)
+    if(random()<.03&&first(id))result.push(makeDrop(player,slot,id,false));
+  }
+  return result;
  }
  function groundGear(player,slot,itemId,lesson=false){
   if(first(itemId)&&!window.LeafFirstJob.enabled)return null;
@@ -383,5 +397,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({session,prepareSale,fieldGear,militiaGear,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,lessonBlade,grantLeonBlade,beginKnife,beginComparison,resume,wear});
+ return Object.freeze({session,prepareSale,fieldGear,militiaGear,eastRoadGear,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,lessonBlade,grantLeonBlade,beginKnife,beginComparison,resume,wear});
 })();
