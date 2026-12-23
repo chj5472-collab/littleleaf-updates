@@ -604,6 +604,7 @@ test('crystal retry returns to the same job town and has no XP, drop, or chapter
  }
  assert(!challenge.canRetry());
 });
+const said=entry=>typeof entry==='string'?entry:entry.line;
 function dialogue(c){
  const noop=()=>{},nodes=new Map();
  function node(key){
@@ -634,26 +635,26 @@ test('dialogue portraits switch between sheets and full images in both direction
   {speaker:'모험가',line:'저는…'},
   {speaker:'모험가',expression:'apologetic',line:'죄송해요.'},
   {speaker:'로웬',expression:'angry',line:'이보시오!'},
-  {speaker:'카일',npcId:'kyle',expression:'serious',line:'돌아가시죠.'},
+  {speaker:'카일',npcId:'kyle',expression:'camp-serious',line:'돌아가시죠.'},
   {speaker:'카일',npcId:'kyle',line:'잘했어.'},
   {speaker:'테오',line:'여기요!'}
  ]},'field',()=>{});
  check('rowen','contain','center bottom');
- key();key();check('adventurers1','200% 100%','100% 0%');
+ key();key();check('adventurers1','400% 300%','100% 0%');
  assert.equal(face.style.transform,'scaleX(-1)');
  key();key();check('adventurers-apologetic1','200% 100%','100% 0%');
  key();key();check('rowen-angry','contain','center bottom');
  assert.equal(face.style.transform,'none');
  key();key();check('kyle-serious','contain','center bottom');
- key();key();check('kyle','contain','center bottom');
- assert.match(face.style.backgroundImage,/kyle-face[.]webp/);
+ key();key();check('kyle','400% 300%',100/3+'% 0%');
+ assert.match(face.style.backgroundImage,/expressions\/kyle[.]webp/);
  key();key();check('theo','contain','center bottom');
- key('Backspace');check('kyle','contain','center bottom');
+ key('Backspace');check('kyle','400% 300%',100/3+'% 0%');
  key('Backspace');check('kyle-serious','contain','center bottom');
  assert.match(face.style.backgroundImage,/kyle-serious-face[.]webp/);
  key('Backspace');check('rowen-angry','contain','center bottom');
  key('Backspace');check('adventurers-apologetic1','200% 100%','100% 0%');
- key('Backspace');check('adventurers1','200% 100%','100% 0%');
+ key('Backspace');check('adventurers1','400% 300%','100% 0%');
  key('Backspace');check('rowen','contain','center bottom');
  key('Escape');
 });
@@ -1424,7 +1425,7 @@ for(const job of ['warrior','mage','archer','fighter'])test('statue trial and si
  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/harbor.js','utf8')+';LeafHarbor.install(MAPS,Story.ids)',c);
  let choose,lines;
  c.StoryTrial.choosePath=(paths,confirm)=>{choose=confirm};
- c.StoryDialogue.open=(q,mode,finish)=>{lines=q.fieldLines.join(' ');finish()};
+ c.StoryDialogue.open=(q,mode,finish)=>{lines=q.fieldLines.map(said).join(' ');finish()};
  s.jump(api.trialId);p.x=3050;s.talk();assert.equal(L.current().status,'active');
  assert(!c.MAPS[p.map].portals.some(e=>e.to==='hall'));
  function enter(){p.x=4790;assert(L.portal());assert.equal(p.map,c.JOB_GATE)}
@@ -1472,7 +1473,7 @@ test('Caldeon checks the traveler once, opens the city after dialogue and keeps 
  p.x=86;assert(s.talk());active=false;end();assert(!L.open(edge));
  p.x=275;assert(!c.travelPortal());assert(!L.cross('caldeonGate','caldeonCity'));
  p.x=212;assert(c.travelPortal());at('caldeonGate');assert(!L.open(edge));
- assert.equal(dialog.id,'caldeon-entry');assert.equal(dialog.caldeonFace,0);assert.match(dialog.fieldLines.join(' '),/햇살잎.*너도 그 사람들이구나.*얼마나 버틸지/);
+ assert.equal(dialog.id,'caldeon-entry');assert.equal(dialog.caldeonFace,0);assert.match(dialog.fieldLines.map(said).join(' '),/햇살잎.*너도 그 사람들이구나.*얼마나 버틸지/);
  assert(!c.travelPortal());assert(p.x>edge.x+edge.rangeX);
  const field=gate.leafField;
  for(const img of field.images())img.naturalWidth=1;
@@ -1661,6 +1662,10 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
     assert.match(face.style.backgroundImage,/gate-guard[.]webp/);
     assert.equal(face.style.backgroundSize,'contain');
     assert.equal(face.style.backgroundPosition,'center bottom');
+   }else if(n.npcId==='royalCommander'||n.npcId==='knightCommander'){
+    assert.equal(face.dataset.face,'caldeon-'+n.frame);
+    assert.equal(face.style.backgroundSize,'400% 300%');
+    assert.match(face.style.backgroundImage,/expressions\/(royal|knight)-commander[.]webp/);
    }else{
     assert.equal(face.dataset.face,'caldeon-'+n.frame);
     assert.match(face.style.backgroundImage,/caldeon\/portraits/);
@@ -1685,6 +1690,7 @@ test('academy interview switches portraits and grants the broom only on the fina
   assert(s.talk());assert(box.active());assert.equal(name(),'기사단장');assert.equal(face(),'caldeon-3');
   key();key();key();key();key();
   assert.equal(name(),'모험가1');assert.equal(face(),gender==='female'?'adventurers1':'adventurers0');
+  assert.equal(node('.ld-portrait').dataset.expression,'determined');
   assert.match(node('#ld-line').textContent,/아까 말씀드린 대로/);
   key('Backspace');assert.equal(name(),'기사단장');assert.equal(face(),'caldeon-3');
   key('Escape');assert(!box.active());assert(!L.hasBroom());assert.equal(L.capitalTask().id,q.id);
@@ -1763,7 +1769,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   assert.equal(L.focus()[0],armorer.x);p.x=armorer.x;
   let conversation,finish;
   c.StoryDialogue.open=(q,mode,cb)=>{conversation=q;finish=cb};
-  assert(s.talk());assert.match(conversation.fieldLines.join(' '),/전사.*너도 그 아이들이구나.*왕궁.*마차/);
+  assert(s.talk());assert.match(conversation.fieldLines.map(said).join(' '),/전사.*너도 그 아이들이구나.*왕궁.*마차/);
   assert.equal(conversation.npc,'루벤');
   c.activeCharacterSlot=1;finish();c.activeCharacterSlot=0;assert.equal(L.focus()[0],armorer.x);
   const live=fs.readFileSync(__dirname+'/dist/gear/live.js','utf8');
@@ -1783,6 +1789,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   assert.equal(p.map,s.ids.caldeonPalace);assert.equal(p.story.journal.windhaven.palaceStep,2);
   const originalOpen=c.StoryDialogue.open,doc=c.document;
   const portraits=dialogue(c);
+  c.StoryDialogue=portraits.box;
   c.document=doc;c.custom={name:'여행자',gender:skip?'female':'male'};
   const firstLine=()=>{
    assert(s.talk());
@@ -1803,6 +1810,9 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    const speaker=portraits.node('#ld-name').textContent;
    const face=portraits.node('.ld-portrait').dataset.face;
    assert.equal(face,({'여행자':'adventurers0','수호단장':'caldeon-14','기사단장':'caldeon-3'})[speaker]);
+   const mood=portraits.node('.ld-portrait').dataset.expression;
+   if(speaker==='수호단장')assert.notEqual(mood,'cold-smile');
+   if(portraits.node('#ld-line').textContent.includes('이름을 물어봐야'))assert.equal(mood,'assessing');
    audience.push([speaker,portraits.node('#ld-line').textContent]);
    portraits.key();
   });
@@ -1828,16 +1838,16 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
   p.x=L.focus()[0];assert.equal(p.x,388);assert(s.talk());
   assert(!events.active());assert.equal(conversation.npc,'기사단장');
   assert.equal(conversation.caldeonFace,c.MAPS[p.map].npcs[0].frame);
-  assert.match(conversation.fieldLines.join(' '),/옐레나 아주머니.*두 손.*제 손을 떠났습니다/);
-  assert.doesNotMatch(conversation.fieldLines.join(' '),/어서 뛰라고|달아나지 않아도/);
-  assert.match(conversation.fieldLines.join(' '),/왜 전사.*복수.*아이가 죽으면.*자격이 없다.*훈련소 청소.*기사단 생활관/);
+  assert.match(conversation.fieldLines.map(said).join(' '),/옐레나 아주머니.*두 손.*제 손을 떠났습니다/);
+  assert.doesNotMatch(conversation.fieldLines.map(said).join(' '),/어서 뛰라고|달아나지 않아도/);
+  assert.match(conversation.fieldLines.map(said).join(' '),/왜 전사.*복수.*아이가 죽으면.*자격이 없다.*훈련소 청소.*기사단 생활관/);
   c.activeCharacterSlot=1;finish();c.activeCharacterSlot=0;
   assert.equal(p.story.journal.windhaven.palaceStep,3);
   assert(s.talk());finish();
   assert.equal(p.map,s.ids.caldeonAcademy);assert.equal(p.story.journal.windhaven.palaceStep,4);
   assert(log().completedIds.includes('caldeon:knightCommander'));
   assert(log().tracked.includes('caldeon:cleaning'));
-  assert(s.talk());assert(!events.active());assert.match(conversation.fieldLines[0],/생활관/);
+  assert(s.talk());assert(!events.active());assert.match(said(conversation.fieldLines[0]),/생활관/);
   p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
   assert.equal(c.MAPS[p.map].npcs.length,1);
   assert.equal(L.capitalTask().map,s.ids.caldeonBarracks);assert.equal(L.focus()[0],1494);
@@ -1864,18 +1874,18 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    for(const other of c.mobs){
     strike(other);strike(other);strike(other);
     if(L.dustTotal()===5){
-     L.tick();assert.equal(conversation.fieldLines.length,2);assert.match(conversation.fieldLines[0],/청소 따위/);
+     L.tick();assert.equal(conversation.fieldLines.length,2);assert.match(said(conversation.fieldLines[0]),/청소 따위/);
      finish();L.tick();assert(!c.StoryDialogue.active());
     }
    }
    assert.equal(L.dustTotal(),10);assert.equal(p.xp,xp);assert.equal(p.coins,coins);
    assert(log().completedIds.includes('caldeon:cleaning'));c.loadMap(p.map);assert.equal(c.mobs.length,0);
-   L.tick();assert.match(conversation.fieldLines[0],/다 해치웠다.*보고/);finish();
+   L.tick();assert.match(said(conversation.fieldLines[0]),/다 해치웠다.*보고/);finish();
    assert.equal(L.focus()[0],119);assert.equal(L.capitalTask().id,'caldeon:cleanReport');
   }
   p.x=119;assert(L.portal());assert.equal(p.map,s.ids.caldeonAcademy);
   if(process.env.LEAF_TEST_DIST){
-   p.x=L.focus()[0];assert(s.talk());assert.match(conversation.fieldLines.join(' '),/수고했다.*늦었으니.*생활관/);finish();
+   p.x=L.focus()[0];assert(s.talk());assert.match(conversation.fieldLines.map(said).join(' '),/수고했다.*늦었으니.*생활관/);finish();
    assert.equal(L.capitalTask().id,'caldeon:rest');
    p.x=L.focus()[0];assert(L.portal());assert.equal(p.map,s.ids.caldeonBarracks);
    const room=c.MAPS[p.map].leafField;
@@ -1892,14 +1902,19 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
      ({여행자:heroSheet+(skip?1:0),기사단장:'caldeon-3',카일:kyleFace,로웬:'rowen-angry'})[who]);
     if(who==='여행자'){
      const style=portraits.node('.ld-portrait').style;
-     assert.equal(style.backgroundImage,'url("dialogue/'+heroSheet+'.webp")');
-     assert.equal(style.backgroundPosition,skip?'100% 0%':'0% 0%');
+     if(heroSheet==='adventurers'){
+      assert.equal(style.backgroundImage,'url("dialogue/expressions/hero-'+(skip?'female':'male')+'.webp")');
+      assert.equal(style.backgroundSize,'400% 300%');
+     }else{
+      assert.equal(style.backgroundImage,'url("dialogue/'+heroSheet+'.webp")');
+      assert.equal(style.backgroundPosition,skip?'100% 0%':'0% 0%');
+     }
      assert.equal(style.transform,'scaleX(-1)');
     }
     if(who==='카일'){
      const style=portraits.node('.ld-portrait').style;
-     assert.equal(style.backgroundImage,'url("assets/story/caldeon/'+kyleFace+'-face.webp")');
-     assert.equal(style.backgroundSize,'contain');
+     assert.equal(style.backgroundImage,kyleFace==='kyle'?'url("dialogue/expressions/kyle.webp")':'url("assets/story/caldeon/kyle-serious-face.webp")');
+     assert.equal(style.backgroundSize,kyleFace==='kyle'?'400% 300%':'contain');
      assert.equal(style.transform,'none');
     }
     transcript.push(portraits.node('#ld-line').textContent);portraits.key();
@@ -2008,7 +2023,8 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
      faces.add(face);
      if(face==='marien')assert.match(portrait.style.backgroundImage,/marien-warm-face\.webp/);
      if(face==='rowen')assert.match(portrait.style.backgroundImage,/rowen-face\.webp/);
-     if(['rowen','marien','kyle'].includes(face)){
+     if(face==='kyle')assert.equal(portrait.style.backgroundSize,'400% 300%');
+     if(['rowen','marien'].includes(face)){
       assert.equal(portrait.style.backgroundSize,'contain');
       assert.equal(portrait.style.backgroundPosition,'center bottom');
      }
@@ -2395,4 +2411,73 @@ test('rabbit scenes suppress frozen hit alpha and both drop layers only while pl
  assert.deepEqual([...draw(false)],[.32,2]);
  assert.deepEqual([...draw(true)],[1,0]);
  assert.deepEqual([...draw(false)],[.32,2]);
+});
+test('대화창 표정 60칸을 각 인물의 시트에서 읽고 다른 인물의 고유 표정은 무시한다',()=>{
+ const {c}=world(),{box,node}=dialogue(c),face=node('.ld-portrait');
+ const common=['neutral','happy','angry','awkward','serious','sad','startled','worried','relieved','determined'];
+ for(const [who,sheet,a,b] of [
+  ['모험가','hero-male','guilty','holding-back-tears'],['모험가','hero-female','guilty','holding-back-tears'],
+  ['카일','kyle','sarcastic','bashful'],['기사단장','knight-commander','disappointed','proud'],
+  ['수호단장','royal-commander','assessing','cold-smile']
+ ]){
+  c.custom.gender=sheet==='hero-female'?'female':'male';
+  [...common,a,b].forEach((mood,i)=>{
+   assert(box.paintSpeaker(face,who,'멈춰라!',mood));
+   assert.equal(face.dataset.expression,mood);
+   assert.equal(face.style.backgroundImage,'url("dialogue/expressions/'+sheet+'.webp")');
+   assert.equal(face.style.backgroundSize,'400% 300%');
+   assert.equal(face.style.backgroundPosition,(i%4*100/3)+'% '+Math.floor(i/4)*50+'%');
+   assert.equal(face.style.transform,who==='모험가'?'scaleX(-1)':'none');
+  });
+ }
+ assert(box.paintSpeaker(face,'기사단장','잘했다.','sarcastic'));
+ assert.equal(face.dataset.expression,'proud');
+ assert(!box.paintSpeaker(face,'하겐','멈춰라!'));
+ assert(!box.paintSpeaker(face,'수호병','멈춰라!'));
+});
+test('미지정 대사는 화자와 문맥으로 선택하고, 수호단장 고유 표정은 따로 지정해야 보인다',()=>{
+ const {c}=world(),{box,node,key}=dialogue(c),face=node('.ld-portrait');
+ const check=(who,text,expected)=>{
+  assert(box.paintSpeaker(face,who,text));assert.equal(face.dataset.expression,expected);
+ };
+ check('모험가','정말 죄송합니다.','guilty');
+ check('모험가','무사히 돌아왔구나.','relieved');
+ check('모험가','제가 꼭 지키겠습니다.','determined');
+ check('카일','다친 데는 없어? 괜찮아?','worried');
+ check('카일','착각하지 마.','bashful');
+ check('기사단장','네가 정말 자랑스럽다.','proud');
+ check('수호단장','여기서 멈춰라!','angry');
+ check('수호단장','(이름을 물어봐야겠군.)','neutral');
+ check('수호단장','(이제 전부 계획대로야.)','neutral');
+ let slides=0;face.animate=()=>slides++;
+ box.open({id:'expression-mixed',npc:'기사단장',npcId:'knightCommander',fieldLines:[
+  '실망스럽구나.',{line:'다행이다.',expression:'serious'},'@다행이다.',
+  {speaker:'카일',line:'설마 빗자루로?'},{speaker:'수호단장',line:'지켜보겠다.'}
+ ]},'field',()=>{});
+ assert.equal(face.dataset.expression,'disappointed');
+ key();key();assert.equal(face.dataset.expression,'serious');assert.equal(slides,1);
+ key();key();assert.equal(face.dataset.expression,'relieved');assert.equal(slides,2);
+ key();key();assert.equal(face.dataset.expression,'sarcastic');
+ key();key();assert.equal(face.dataset.expression,'neutral');
+ key('Backspace');assert.equal(face.dataset.expression,'sarcastic');key('Escape');
+});
+test('이별과 폐허에서 양쪽 주인공의 표정은 대사와 감정 순서를 따른다',()=>{
+ for(const gender of ['male','female']){
+  const {c}=world(),{box,node,key}=dialogue(c);
+  c.custom.gender=gender;c.StoryRaid={line(){}};
+  for(const [id,npc,mode,expected] of [
+   ['farewell','엘리나','offer',['worried','awkward','sad','holding-back-tears','startled','holding-back-tears']],
+   ['ash','모험가','offer',['startled','serious','worried','determined']],
+   ['ash','모험가','report',['serious','sad','determined']],
+   ['rage','모험가','offer',['angry','sad','determined']]
+  ]){
+   const actual=[];box.open({id,npc},mode,()=>{});
+   for(let k=0;k<20&&box.active();k++){
+    const face=node('.ld-portrait');
+    if(face.dataset.face==='adventurers'+Number(gender==='female'))actual.push(face.dataset.expression);
+    key();if(box.active())key();
+   }
+   assert.deepEqual(actual,expected);assert(!box.active());
+  }
+ }
 });

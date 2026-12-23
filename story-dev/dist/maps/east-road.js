@@ -261,7 +261,7 @@ const RabbitStory=(()=>{
   voice.textContent=now<live.warn?refusal:words[i]||'';
   voice.style.opacity=now<live.warn?1:Math.min(1,t/180,(1650-t)/320);
  }
- const kyle=line=>({speaker:'카일',npcId:'kyle',line});
+ const kyle=(line,expression)=>({speaker:'카일',npcId:'kyle',line,expression});
  const heroLine=(line,expression)=>({speaker:'모험가',line,expression});
  const talk=(...lines)=>({type:'dialogue',lines});
  function encounter(){
@@ -283,15 +283,15 @@ const RabbitStory=(()=>{
    actor(1450,t=>{
     pose.x=stop+300*(1-t);pose.move=t===1?0:300*t;
    }),
-   talk(kyle('대단한데? 이러다간 내가 나설 필요도 없겠어.'),
-    heroLine('거봐, 내가 뭐랬어! 이제 다섯 마리만 더 잡으면…')),
+   talk(kyle('대단한데? 이러다간 내가 나설 필요도 없겠어.','sarcastic'),
+    heroLine('거봐, 내가 뭐랬어! 이제 다섯 마리만 더 잡으면…','happy')),
    actor(820,t=>{
     scream();
     const d=10*(1-t)*(1-t);
     world.style.transform=t===1?framing:
      'translate('+d*Math.sin(48*t)+'px,'+d*Math.cos(64*t)+'px) '+framing;
    }),wait(300),
-   talk(kyle('무슨 일이지?'),kyle('야영지 쪽이야! 먼저 가 볼게!')),
+   talk(kyle('무슨 일이지?','startled'),kyle('야영지 쪽이야! 먼저 가 볼게!','worried')),
    wait(240),actor(1550,t=>{
     const distance=(W/2+80)*t*(.76+.24*t);
     pose.move=distance;pose.x=stop+distance;
@@ -303,7 +303,7 @@ const RabbitStory=(()=>{
    line('','…!',650),{type:'walk',x:end,ms:Math.max(160,(end-p.x)*2.2),follow:true},fade(1,360)];
  }
  function camp(){
-  const seriousKyle=line=>({...kyle(line),expression:'serious'});
+  const seriousKyle=line=>kyle(line,'camp-serious');
   pose={map:'eastCaravan',x:1170,y:574,left:true,pace:(W/2/1.38+36)/7.95};
   const film=path+'LittleLeaf-Tears-'+(custom.gender==='female'?'Female':'Male')+'.mp4';
   let level=0;

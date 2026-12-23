@@ -124,7 +124,7 @@ const StoryRaid=(()=>{
    {type:'wait',ms:350},
    {type:'focus',x:Story.marker()??480,y:510,zoom:1.24,ms:750},
    {type:'wait',ms:350},
-   {type:'say',who:'player',line:'저기, 저 앞치마… 아주머니!',minMs:700},
+   {type:'say',who:'player',expression:'worried',line:'저기, 저 앞치마… 아주머니!',minMs:700},
    {type:'focus',x:cameraForPlayer()+width/2,zoom:1,ms:1450}
   ]:end?[
    {type:'wait',ms:680},{type:'fade',opacity:1,ms:1450},{type:'wait',ms:1950,transfer:aftermath},

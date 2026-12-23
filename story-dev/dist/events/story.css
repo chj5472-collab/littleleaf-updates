@@ -15,6 +15,13 @@ body.ls-playing #game>*:not(#world),body.ls-playing #lab-badge{visibility:hidden
 #leaf-scene button{position:absolute;cursor:pointer;color:inherit;outline:none;font-family:inherit;background:none}
 #leaf-scene .ls-skip{top:1.4%;right:3%;font-size:.67em;border:0;color:#ffe599;z-index:3;padding:.55em}
 #leaf-scene .ls-caption{display:grid;place-items:center;gap:.28em;bottom:1%;left:0;width:100%;border:0;background:linear-gradient(90deg,transparent,#102218f5 20%,#102218f5 80%,transparent);padding:.62em 8%;font-size:1em;text-shadow:0 2px 3px #001605;word-break:keep-all}
+.ls-caption .ls-expression{position:absolute;right:2.5%;bottom:0;width:min(19vw,33vh);aspect-ratio:1;background-repeat:no-repeat;pointer-events:none}
+#leaf-scene .ls-caption:has(.ls-expression:not([hidden])){padding-inline:22%}
+@media(max-aspect-ratio:6/5){
+ #leaf-scene .ls-caption:has(.ls-expression:not([hidden])){padding-inline:6%}
+ .ls-caption .ls-expression{width:min(37vw,30vh);bottom:100%}
+}
+#leaf-paths .lp-expression{float:left;width:min(9em,30vw);aspect-ratio:1;margin:0 1em .7em 0;background-repeat:no-repeat}
 .ls-caption b{color:#ffdd8c;font-size:.85em}
 .ls-caption small{color:#cfe59c;font-size:.63em}
 @media(max-width:850px){#leaf-guide{font-size:13px;top:20%;max-width:94vw;white-space:normal;word-break:keep-all}#leaf-guide b{white-space:nowrap}}

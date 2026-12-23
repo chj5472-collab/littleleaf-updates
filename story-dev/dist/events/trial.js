@@ -205,7 +205,10 @@ const StoryTrial=(()=>{
    const [who,line]=q.lines[i],last=i===q.lines.length-1;
    heading('제2장　·　'+chapter.title+'　 '+(i+1)+' / '+q.lines.length,q.title);
    if(q.decision&&i===q.decision.page+1&&choice!=null)part('p',q.decision.options[choice].reply);
-   window.LeafRoads?.portrait?.(sheet,who,chapter.key);
+   const face=document.createElement('div');
+   if(typeof StoryDialogue!=='undefined'&&StoryDialogue.paintSpeaker?.(face,who,line,q.lines[i][2])){
+    face.className='lp-expression';face.setAttribute('aria-hidden','true');sheet.append(face);
+   }else window.LeafRoads?.portrait?.(sheet,who,chapter.key);
    part('strong',who);part('p',line);
    if(q.id==='stillwater:01'&&typeof MentorRooms!=='undefined')MentorRooms.lesson(sheet,i);
    if(sequence?.page===i){

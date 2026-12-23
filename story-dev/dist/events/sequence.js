@@ -7,7 +7,7 @@ const StoryEvents=(()=>{
  screen.innerHTML=`<div class="ls-shade"></div><div class="ls-black"><div class="ls-still" aria-hidden="true" style="position:absolute;inset:0;background:center/contain no-repeat;opacity:0"></div></div>
  <video class="ls-leaf" hidden playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
  <button class="ls-skip">건너뛰기　Esc</button>
- <button class="ls-caption" hidden><b></b><span></span><small>다음　Space ▾</small></button>`;
+ <button class="ls-caption" hidden><i class="ls-expression" aria-hidden="true" hidden></i><b></b><span></span><small>다음　Space ▾</small></button>`;
  document.body.append(screen);
  const find=s=>screen.querySelector('.ls-'+s),black=find('black'),leaf=find('leaf'),caption=find('caption'),world=document.getElementById('world');
  const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),ease=x=>x*x*(3-2*x);
@@ -144,6 +144,8 @@ const StoryEvents=(()=>{
   if(s.type==='leaf')startLeaf(r);
   else if(r.cue)releaseLeaf(r);
   if(s.type==='say'){
+   const face=caption.querySelector('.ls-expression');
+   face.hidden=typeof StoryDialogue==='undefined'||!StoryDialogue.paintSpeaker?.(face,s.who,s.line,s.expression,s.npcId);
    caption.querySelector('b').textContent=s.who==='player'?custom.name:s.who;
    caption.querySelector('span').textContent=s.line;
    caption.focus({preventScroll:true});
@@ -243,7 +245,7 @@ const StoryEvents=(()=>{
   if(!Story.here()||p.y!==GROUND||p.vy||action)return msg('스토리 지역의 평지에 멈춘 뒤 실행해 주세요.');
   const x=p.x,dir=x<WORLD/2?1:-1,end=x+dir*236;
   play([{type:'fade',opacity:1,ms:360},{type:'focus',x,zoom:1.42,ms:60},
-   {type:'fade',opacity:0,ms:650},{type:'say',who:'player',line:'…방금, 내 손에 분명히 잎사귀가 있었는데.'},
+   {type:'fade',opacity:0,ms:650},{type:'say',who:'player',expression:'awkward',line:'…방금, 내 손에 분명히 잎사귀가 있었는데.'},
    {type:'face',dir},{type:'say',who:'???',line:'얘야, 어디 있니? 아침밥 다 식겠다!'},
    {type:'focus',x:end,zoom:1.1,ms:600},{type:'walk',x:end,ms:940},
    {type:'focus',x,zoom:1.48,ms:870},{type:'leaf',x,ms:10750},

@@ -23,6 +23,23 @@ node --test story-dev/portrait.test.cjs
 
 검사는 투명 여백을 측정한다. 잘린 원본에 여백만 덧붙인 경우도 있으므로 최종 그림에서 양쪽 어깨와 소매의 윤곽을 직접 확인한다. 1280×720, 1920×1080과 좁은 화면에서 왼쪽 NPC, 오른쪽 주인공, 등장 직후와 이전 대사로 돌아갈 때까지 확인한다. 이름표 장식, 본문, 버튼이 얼굴이나 어깨를 가리면 공통 대화창 안에서 조정한다.
 
+## 대사별 표정
+
+대화창은 `{speaker:'카일', npcId:'kyle', line:'식기 전에 가라.', expression:'bashful'}`처럼 한 줄에 화자와 표정을 함께 기록한다. 주인공은 `{line:'@제가 가겠습니다!', expression:'determined'}` 또는 `speaker:'모험가'`를 쓴다. 이동 중 대화와 일반 장면에는 동일한 형식을 쓰고, 자막형 연출은 `{type:'say', who:'player', line:'…꿈이었나?', expression:'startled'}`처럼 설정한다.
+
+공통 표정은 시트 순서대로 기본 `neutral`, 기쁨 `happy`, 화남 `angry`, 난처 `awkward`, 진지 `serious`, 슬픔 `sad`, 당황 `startled`, 걱정 `worried`, 안도 `relieved`, 결의 `determined`다. 마지막 두 칸은 다음과 같다.
+
+| 화자 | 11번 | 12번 |
+| --- | --- | --- |
+| 남녀 주인공 | 죄책감 `guilty` | 울음 참기 `holding-back-tears` |
+| 카일 | 비아냥 `sarcastic` | 쑥스러움 `bashful` |
+| 기사단장 | 실망 `disappointed` | 대견함 `proud` |
+| 수호단장 | 상대를 살피는 눈빛 `assessing` | 서늘한 미소 `cold-smile` |
+
+수호단장의 두 고유 표정은 직접 지정할 때만 쓴다. 왕궁 초반에는 혼자 남은 마지막 독백에서만 `assessing`을 쓴다. 서늘한 미소는 속내를 드러내기로 한 장면까지 남겨 둔다. 야영지 귀환 전용 그림은 주인공의 `apologetic`과 카일의 `camp-serious`다.
+
+표정이 생략되면 `StoryDialogue`가 현재 화자와 문구에 따라 고른다. 맥락이 중요한 반어, 침묵, 숨긴 감정은 직접 지정한다. 표현을 추가할 때는 `dist/dialogue/dialogue.js`의 표정 목록, `dist/dialogue/expressions/`의 4열 3행 그림과 `chapter.test.cjs`의 표정 검사를 함께 확인한다. 이미지는 각 칸 512×512이며 왼쪽 위가 0번이다.
+
 ## 새 전신을 그릴 때
 
 1. 기본 자세의 발바닥을 바닥선에 붙이고 발을 기준으로 위로 89px에 턱, 120px에 정수리를 표시한다. 예를 들어 지면이 y=574인 곳에서 턱은 485, 정수리는 454다. 남녀, 체격, 나이, 직업에 따른 개성은 어깨너비, 허리, 표정, 자세와 복장으로 표현한다.
