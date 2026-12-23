@@ -2143,6 +2143,8 @@ test('Caldeon spring through warrior promotion, including a fresh character with
     assert.deepEqual([...faces].sort(),['happy','neutral','serious']);
    }
    assert.equal(p.job,'warrior');assert.equal(p.equipment.weapon,'greatsword');
+   assert.equal(c.LeafMilly.badge(),'offer');
+   assert.equal(c.LeafMilly.quest()?.status,'available');
    assert.equal(JSON.stringify(p.gear.inventory),beforeJob);
    assert.equal(p.jobSkills[JOBS.warrior.skills[0]],0);assert(!L.hasBroom());assert.equal(L.capitalTask().id,'caldeon:patrolOrders');
    assert.equal(p.story.journal.windhaven.palaceStep,17);
@@ -2560,7 +2562,10 @@ test('Caldeon badges follow the current NPC and both cleaning reports across rel
   assert.deepEqual(report(),[]);
  }
  visit('armorMerchant');
+ assert.deepEqual(draw('caldeonCity'),[['루벤','offer']]);
+ p.job='warrior';
  assert.deepEqual(draw('caldeonCity'),[['루벤','offer'],['밀리','offer']]);
+ p.job=null;
  visit('royalCommander');
  assert.deepEqual(draw('caldeonPalace'),[['수호단장','offer']]);
  for(const id of ['knightCommander','morning']){
@@ -2805,6 +2810,11 @@ test('Milly accepts only her ribbon drops, saves counts, and trades exactly once
  const {key,box}=dialogue(c);
  const finish=()=>{for(let i=0;i<20&&box.active();i++)key();assert(!box.active())};
  const view=()=>c.LeafQuestLog.snapshot().quests.find(r=>r.id===q.id);
+ p.job=null;
+ assert.equal(view(),undefined);assert.equal(q.badge(),null);
+ assert(s.talk());finish();assert.equal(view(),undefined);
+ assert(!p.story.journal?.entries?.[q.id]);
+ p.job='warrior';
  assert.equal(view().status,'available');
  assert.equal(q.roll({monsterId:'cloverRabbit'},()=>0),undefined);
  assert(s.talk());key('Escape');assert.equal(q.badge(),'offer');
@@ -2816,6 +2826,12 @@ test('Milly accepts only her ribbon drops, saves counts, and trades exactly once
  for(const [map,item] of [['cloverMeadow','milly_clover'],['dandelionWay','milly_fluff']]){
   enter(map);
   const m=c.mobs[0];
+  // Older saves could accept the quest before promotion. Preserve the counts, but hide and freeze it.
+  p.job=null;
+  assert.equal(view(),undefined);assert.equal(q.badge(),null);
+  assert.equal(q.items().length,0);assert.equal(q.roll(m,()=>0),undefined);
+  assert.equal(q.collect(item),false);
+  p.job='warrior';
   assert.equal(q.roll(m,()=>.10),undefined);
   assert.equal(q.roll(m,()=>.099999),item);
   assert.equal(q.roll({monsterId:'dewFrog'},()=>0),undefined);

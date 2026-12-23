@@ -137,15 +137,17 @@ window.LeafMilly=(()=>{
  const entry=()=>p.story?.journal?.entries?.[id];
  const paid=()=>!!entry()?.receipt||!!p.gear?.claimed?.[id];
  const count=i=>Math.min(5,Math.max(0,entry()?.counts?.[i]||0));
- const badge=()=>paid()?null:!entry()?'offer':count(0)===5&&count(1)===5?'report':'active';
+ // The chosen destination precedes actual promotion. Keep old progress dormant until a job is assigned.
+ const unlocked=()=>typeof p!=='undefined'&&!!p?.job;
+ const badge=()=>!unlocked()||paid()?null:!entry()?'offer':count(0)===5&&count(1)===5?'report':'active';
  const nameOf=key=>needs.find(r=>r[0]===key)?.[1];
  function items(){
-  if(typeof p==='undefined'||!p?.story||!entry()||paid())return [];
+  if(!unlocked()||!entry()||paid())return [];
   return needs.map(([id,name],i)=>({id,name,count:count(i),sellable:false,usable:false})).filter(r=>r.count);
  }
  function quest(){
   const city=Story.ids?.caldeonCity;
-  if(city==null||!entry()&&!p.story.journal?.windhaven?.cityIntro&&p.map!==city)return;
+  if(!unlocked()||city==null||!entry()&&!p.story.journal?.windhaven?.cityIntro&&p.map!==city)return;
   const status=({offer:'available',active:'active',report:'ready'})[badge()]||'completed';
   const objectives=needs.map(([itemId,label,monsterId,mob,place],i)=>({
    itemId,kind:'collect',label:label+' · '+mob,monsterId,map:Story.ids[place],count:paid()?5:count(i),total:5
@@ -159,12 +161,12 @@ window.LeafMilly=(()=>{
  }
  function roll(m,random=Math.random){
   const i=needs.findIndex(r=>r[2]===m.monsterId&&r[4]===MAPS[p.map]?.storyId);
-  if(i>=0&&entry()&&!paid()&&count(i)<5&&random()<.10)return needs[i][0];
+  if(i>=0&&needed(needs[i][0])&&random()<.10)return needs[i][0];
  }
- function needed(key){const i=needs.findIndex(r=>r[0]===key);return i>=0&&!!entry()&&!paid()&&count(i)<5}
+ function needed(key){const i=needs.findIndex(r=>r[0]===key);return unlocked()&&i>=0&&!!entry()&&!paid()&&count(i)<5}
  function collect(key){
   const i=needs.findIndex(r=>r[0]===key&&r[4]===MAPS[p.map]?.storyId);
-  if(i<0||!entry()||paid()||count(i)>=5)return false;
+  if(i<0||!needed(key))return false;
   entry().counts[i]=count(i)+1;return true;
  }
  function talk(n){
@@ -174,7 +176,8 @@ window.LeafMilly=(()=>{
     if(p===actor&&p.story===story&&activeCharacterSlot===slot&&phase===badge()&&MAPS[p.map]?.storyId===n.map&&
        Math.abs(p.x-n.x)<=83&&Math.abs(p.y-n.y)<=20&&p.hp>0)finish();
    });
-  if(phase==='offer')show([
+  if(!unlocked())show([n.line]);
+  else if(phase==='offer')show([
    '있잖아요, 곧 우리 아빠 생신이에요. 이번엔 제가 직접 선물을 만들 거예요!',
    '제가 더 어릴 때 엄마가 클로버 줄기에 보드라운 솜털을 감아서 팔찌를 만들어 주셨거든요.',
    '엄마가 매듭을 묶어 줄 때마다 손목이 간질간질해서 웃음이 막 났어요. 아빠도 그럴까요?',
