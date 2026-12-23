@@ -405,25 +405,21 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- // Flash, directional shards and a collapsing ring share the game's hit/death clocks.
+ // Death belongs to the species animation. The health pass only adds a short hit accent.
  function impact(g,m){
-  if(m.x<cam-145||m.x>cam+W+145||m.trialTarget)return;
-  const dead=!m.alive,heavy=m.roadBoss||m.storyBoss;
-  if(dead?!(m.death>0):!(m.hurt>.115))return;
-  const u=Math.max(0,Math.min(1,dead?1-m.death/.38:(.32-m.hurt)/.205));
-  const color=m.rare?'#ffe88b':m.hitColor||'#fff4cc',dir=m.hitDir||Math.sign(m.knock)||1;
+  if(!m.alive||m.dust||m.trialTarget||!(m.hurt>.115)||m.x<cam-145||m.x>cam+W+145)return;
+  const heavy=m.roadBoss||m.storyBoss;
+  const u=Math.max(0,Math.min(1,(.32-m.hurt)/.205));
+  const dir=m.hitDir||Math.sign(m.knock)||1;
   g.save();g.translate(m.x,m.y-(heavy?73:39));g.scale(dir,1);
-  g.globalAlpha=1-u*u;g.fillStyle=color;
-  const n=dead?12:m.heavyHit?10:6;
+  g.globalAlpha*=1-u*u;g.fillStyle=m.rare?'#ffe88b':m.hitColor||'#fff4cc';
+  const n=m.heavyHit?10:6;
   for(let i=0;i<n;i++){
-   const a=dead?i*2*Math.PI/n:(i/(n-1)-.5)*3.8;
+   const a=(i/(n-1)-.5)*3.8;
    const r=9+u*(heavy?84:m.heavyHit?64:42)*(1-i%3*.1);
-   const x=Math.cos(a)*r,y=Math.sin(a)*r+(dead?-30*u:20*u*u);
-   g.fillRect(x,y,dead?5:9-i%4,3+i%2);
+   g.fillRect(Math.cos(a)*r,Math.sin(a)*r+20*u*u,9-i%4,3+i%2);
   }
-  g.strokeStyle=color;g.lineWidth=dead?3:2;
-  g.beginPath();g.arc(0,0,dead?44*(1-u)+3:8+u*28,0,Math.PI*2);g.stroke();
-  if(!dead&&u<.46){
+  if(u<.46){
    g.rotate(-.66);g.fillStyle='#fffef1';g.fillRect(-23,-2,46,4);g.fillRect(-2,-11,4,22);
   }
   g.restore();
@@ -1236,11 +1232,21 @@ window.LeafRoads=(()=>{
   const v=j.style*4+j.part,n=m.species,base=palette[j.style],big=m.roadBoss;
   const dead=!m.alive,progress=dead?1-Math.min(1,m.death/.38):big&&m.age<1.2?m.age/1.2:0;
   g.save();g.translate(m.x,m.y);g.fillStyle=base[3];g.strokeStyle=base[4];
-  if(progress){
+  if(dead){
+   // Uneven fragments fall with gravity and taper off with the body.
+   const count=big?28:11,size=big?2:1;
+   for(let k=0;k<count;k++){
+    const u=Math.min(1,progress*(1+.06*(k%5)));
+    const dx=((k*37%61)-30)*(.4+u),dy=-31-(k*19%22)-(k*11%54)*u+77*u*u;
+    g.globalAlpha=(1-u*u)*.83;
+    g.fillStyle=base[2+k%3];
+    g.fillRect(Math.round(dx*size),Math.min(-6,Math.round(dy*size)),4+k%4,4+k%4);
+   }
+  }else if(progress){
    const count=big?28:11;
    for(let k=0;k<count;k++){
-    const a=k*6.283/count+progress*(1+v%4),r=(big?160:69)*(dead?progress:1-progress);
-    g.fillStyle=base[2+k%3];g.fillRect(Math.sin(a)*r,-(big?80:38)+Math.cos(a)*r*.65+progress*(dead?26:-10),4+k%4,4+k%4);
+    const a=k*6.283/count+progress*(1+v%4),r=(big?160:69)*(1-progress);
+    g.fillStyle=base[2+k%3];g.fillRect(Math.sin(a)*r,-(big?80:38)+Math.cos(a)*r*.65-progress*10,4+k%4,4+k%4);
    }
   }
   if(flying&&!dead&&/새|까마귀|매|박쥐|나방|벌|솔개|날개/.test(m.name)){
@@ -1783,7 +1789,7 @@ window.LeafRoads=(()=>{
   const phase=t*(m.walking?9:3)*stride+(m.seed||0);
   const ai=m.brain,role=m.roadBoss?'G':roleOf(map.journey,m.species),wind=m.alive&&(ai?.wind||0)>0,run=m.alive&&(ai?.run||0)>0;
   const dy=flying?10+Math.round(5*Math.sin(phase)):m.walking&&!run?Math.round((role==='G'?1:3)*Math.abs(Math.sin(phase))):0;
-  const hurt=m.hurt>.17,lunging=m.strikeEnd>t;
+  const hurt=m.alive&&m.hurt>.17,lunging=m.alive&&m.strikeEnd>t;
   const dir=wind||run?ai.dir:m.facing===1?1:-1;
   flourish(g,m,map.journey,t,phase,lunging,dir,flying);
   if(m.rare&&m.alive)rareCrest(g,m,t);
@@ -1793,8 +1799,8 @@ window.LeafRoads=(()=>{
   g.save();
   if(!m.alive)g.globalAlpha=Math.max(0,Math.min(1,m.death/.36));
   g.fillStyle='#10091c77';g.beginPath();g.ellipse(m.x,m.y,boss?59:29,6,0,Math.PI*2);g.fill();
-  if(boss){
-   if(m.duel&&m.alive)drawSeal(g,m);
+  if(boss&&m.alive){
+   if(m.duel)drawSeal(g,m);
    g.save();g.strokeStyle=palette[map.journey.style][3];g.lineWidth=3;g.translate(m.x,m.y-70);g.rotate(t*.48);
    for(let k=0;k<8;k++){g.rotate(Math.PI/4);g.strokeRect(-5,-96,10,15)}g.restore();
   }

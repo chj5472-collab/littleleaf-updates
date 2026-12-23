@@ -702,7 +702,7 @@ const LeafHarbor=(()=>{
   m.dustClip=name;m.dustFrame=frame;
   const index=first+Math.max(0,Math.min(n-1,Math.floor(frame)));
   g.save();g.translate(Math.round(m.x),Math.round(m.y));
-  if((name==='hit'||name==='break'?m.x<p.x:m.dustDir>0))g.scale(-1,1);
+  if((name==='hit'||name==='break'?(m.hitDir??Math.sign(m.x-p.x))<0:m.dustDir>0))g.scale(-1,1);
   g.drawImage(dustSheet,index%8*208,Math.floor(index/8)*104,208,104,-104,-88,208,104);
   g.restore();return true;
  }

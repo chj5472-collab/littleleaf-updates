@@ -58,7 +58,10 @@ const LeonTraining=(()=>{
     const x=post+direction*(sin(i*5)*13+dt*(66+145*cos(i*3)));
     const y=476-dt*(70+i%6*37)+dt*dt*328+cos(i*7)*19;
     g.fillStyle=['#ffef96','#fbb344','#fffbd2','#ba6429'][i%4];
-    g.fillRect(round(x),round(y),i%2?5:2,i%2?2:5);
+    g.save();g.translate(round(x),round(y));g.rotate(i*2.4+dt*direction*(5+i%7));
+    const length=4+i%6;g.fillRect(-length/2,0,length,1+i%2);
+    if(i%3===0){g.fillStyle="#94602e";g.fillRect(-length/2,1,3,1)}
+    g.restore();
    }
    g.restore();
   }
