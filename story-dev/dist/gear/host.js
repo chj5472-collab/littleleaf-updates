@@ -15,6 +15,11 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   if(!valid()||shop!==counter||!shop)return null;
   const offer=window.LeafFirstJob?.offer?.(itemId);
   if(wind.includes(shop)&&(!onSite(shop)||Story.shopAt()?.scene!==scene||shop==='windhaven_smith'))return null;
+  // Registered materials use the same sell tab, but are never equipment stock.
+  if(kind==='misc'){
+   const material=window.LeafMaterials?.get(itemId);
+   if(material)return material.price;
+  }
   if(kind==='sell'&&offer)return offer.sell;
   if(kind==='buy'&&scene==='caldeonCity')return stockedBy(shop,itemId,scene)?offer.buy:null;
   if(wind.includes(shop)){
@@ -24,8 +29,6 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   }
   if(kind==='potion')return itemId==='potion'?1:null;
   if(kind==='misc'){
-   const material=window.LeafMaterials?.get(itemId);
-   if(material)return material.price;
    if(typeof LOOT_ITEMS==='undefined'||!Object.hasOwn(LOOT_ITEMS,itemId)||!LOOT_ITEMS[itemId]?.name)return null;
    const price=LOOT_ITEMS[itemId].price??1;
    return Number.isSafeInteger(price)&&price>0?price:null;

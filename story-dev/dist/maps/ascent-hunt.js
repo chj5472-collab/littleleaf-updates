@@ -9,8 +9,8 @@ const AscentHunt=(()=>{
   ['mapleFawn',88,7,13,.82,3,6,.42],
   ['thornBoar',102,8,14,.84,4,6,.44],
   ['blightGuard',120,9,15,.86,4,7,.46],
-  ['cloverRabbit',128,9,15,.86,4,7,0],
-  ['puffRabbit',142,10,16,.86,4,7,0]
+  ['cloverRabbit',128,9,15,.86,4,7,.48],
+  ['puffRabbit',142,10,16,.86,4,7,.50]
  ];
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const sheets=[];

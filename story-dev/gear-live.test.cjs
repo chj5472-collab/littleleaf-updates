@@ -2091,3 +2091,72 @@ test('barracks broom swaps with a real blade without selling, duplicating or del
  assert(!book.broomEquipped);assert.equal(c.p.gear.equipped.blade,blade.uid);
  assert.equal(c.p.gear.inventory.length,1);
 });
+test('each east-road rabbit rolls its own ordinary material once and requires a field pickup',()=>{
+ const {c,run}=setup(true);
+ c.Image=class extends Node{constructor(){super('img');this.naturalWidth=48}};
+ const notices=[],kills=[],icons=[];
+ Object.assign(c,{GROUND:574,W:1280,cam:0,drawDroppedCoin(){},mobs:[],
+  spawn:(x,y)=>({x,y,base:y,alive:true}),gainXP(){},xpToNextLevel:()=>1100,
+  LeafChapter:{record:(kind,id)=>kills.push([kind,id])},LeafHuntLog:{push:t=>notices.push(t)},
+  ctx:{drawImage:(img,x,y,w,h)=>icons.push([img.src,w,h])}});
+ run(gear('materials'));
+ const {Story,AscentHunt}=run('(()=>{'+read('story.js')+'\n'+read('dist/maps/ascent-hunt.js')+'\nreturn {Story,AscentHunt}})()');
+ const p=c.p;p.map=0;p.story.items=['검은 잎'];
+ for(const [k,field,species,id,rate,index] of [
+  [4,'cloverMeadow','cloverRabbit','rabbit_clover',.48,8],
+  [5,'dandelionWay','puffRabbit','dandelion_fluff',.50,9]
+ ]){
+  c.MAPS[0]={storyId:field,ascent:k};
+  const material=c.LeafMaterials.forMonster(species);
+  assert.equal(material?.id,id);
+  const url='gear/material-'+index+'.webp';
+  assert.equal(material.image.src,url);
+  assert.deepEqual(require('./check-map.cjs').dimensions(path.join(__dirname,'dist',url)),[48,48]);
+  for(const roll of [rate,rate-.0001,0]){
+   run('Math.random=()=>'+roll);
+   const mob=AscentHunt.create({x:550,y:574,k});
+   c.mobs=[mob];mob.alive=false;
+   const before=kills.length;
+   Story.killed(mob,'basic');Story.killed(mob,'basic');
+   assert.equal(kills.length,before+1);assert.deepEqual(kills.at(-1),['kill',species]);
+   p.x=100;Story.pickup();Story.collectField(1);
+   icons.length=0;Story.drawField();
+   assert.deepEqual(icons,roll<rate?[[url,30,30]]:[]);
+   p.x=550;Story.collectField(.3);
+   const count=p.story.materials?.[id]||0;
+   Story.pickup();Story.collectField(.25);
+   assert.equal(p.story.materials?.[id]||0,count+Number(roll<rate));
+  }
+  assert.equal(JSON.parse(c.saved).story.materials[id],2);
+  assert.equal(notices.filter(s=>s.includes(material.name)).length,2);
+ }
+ assert.deepEqual(p.story.items,['검은 잎']);
+});
+test('Caldeon weapon and armor shops can sell and buy back both rabbit stacks',()=>{
+ for(const target of ['windhaven_weapon','windhaven_armor']){
+  const {c,run,dialog,click,bag}=setup(true);
+  c.Image=class extends Node{constructor(){super('img')}};
+  for(const module of ['market','materials','buyback'])run(gear(module));
+  c.p.story.materials={rabbit_clover:2,dandelion_fluff:1};
+  c.p.story.items=['검은 잎'];
+  c.menuOpen='inventory';c.inventoryTab='기타';c.refreshInventory();
+  const cells=bag.querySelectorAll('.ll-cell');
+  assert.match(cells[0].title,/토끼의 네잎클로버 · 2개/);
+  assert.match(cells[1].title,/민들레꽃이 붙은 솜털 · 1개/);
+  c.closeMenu();c.Story.shopAt=()=>({scene:'caldeonCity',target,name:target});
+  const before=c.p.coins;
+  assert(c.LeafGearUI.openShop());click(dialog,'판매');click(dialog,'기타');
+  assert.equal(dialog.querySelectorAll('.lm-misc').length,2);
+  dialog.querySelector('.lm-misc').ondblclick();
+  click(dialog.querySelector('.lm-quantity'),'담기');
+  dialog.querySelectorAll('.lm-misc')[1].ondblclick();
+  dialog.querySelector('.lm-checkout').onclick();
+  assert.equal(c.p.coins,before+8+9);
+  assert.deepEqual(JSON.parse(c.saved).story.materials,{rabbit_clover:1});
+  click(dialog,'재구매');
+  for(let i=0;i<2;i++)dialog.querySelector('.leaf-buyback').querySelector('button').onclick({detail:1});
+  assert.equal(c.p.coins,before-2);
+  assert.deepEqual(JSON.parse(c.saved).story.materials,{rabbit_clover:2,dandelion_fluff:1});
+  assert.deepEqual(c.p.story.items,['검은 잎']);
+ }
+});

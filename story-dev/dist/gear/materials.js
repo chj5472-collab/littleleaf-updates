@@ -9,7 +9,9 @@ window.LeafMaterials=(()=>{
   ["dewOtter","dew_fur","이슬 맺힌 솜털","이슬꼬리 수달",4],
   ["mapleFawn","maple_antler","단풍뿔 조각","단풍뿔 사슴",5],
   ["thornBoar","vine_thorn","덩굴 감긴 검은 가시","가시등 멧돼지",6],
-  ["blightGuard","blighted_stone","침식된 석상 파편","침식된 석상병",7]
+  ["blightGuard","blighted_stone","침식된 석상 파편","침식된 석상병",7],
+  ["cloverRabbit","rabbit_clover","토끼의 네잎클로버","클로버토끼",8],
+  ["puffRabbit","dandelion_fluff","민들레꽃이 붙은 솜털","솜털토끼",9]
  ];
  rows.forEach(([monster,id,name,source,price],i)=>{
   const image=new Image();image.src='gear/material-'+i+'.webp';
