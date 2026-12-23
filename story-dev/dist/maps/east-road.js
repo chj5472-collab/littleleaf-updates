@@ -268,8 +268,6 @@ const RabbitStory=(()=>{
   const stop=meetingX+132,world=document.getElementById('world');
   // Reframe under black so a kill on a high shelf never leaves Kyle in midair.
   const assemble=once(()=>{
-   mobs=[];
-   if(typeof floats!=='undefined')floats.length=0;
    Story.camera.enter(MAPS[p.map]);
    move(MAPS[p.map].storyId,meetingX);
    pose={map:MAPS[p.map].storyId,x:stop+300,y:GROUND,left:true};
@@ -280,8 +278,8 @@ const RabbitStory=(()=>{
    pose.left=false;
    cue('cry',.6);
   });
-  return [fade(1,280),actor(1,assemble),
-   {type:'focus',x:meetingX+66,y:GROUND-90,zoom:1.18,ms:1},fade(0,320),
+  return [fade(1,360),actor(1,assemble),wait(350),
+   {type:'focus',x:meetingX+66,y:GROUND-90,zoom:1.18,ms:1},fade(0,450),
    actor(1450,t=>{
     pose.x=stop+300*(1-t);pose.move=t===1?0:300*t;
    }),
@@ -362,8 +360,15 @@ const RabbitStory=(()=>{
   live=null;
   if(Math.abs(p.vy)>.01||StoryEvents.active()||StoryDialogue.active())return true;
   if(stage==='cry'||stage==='run'){
+   // Hit timers stop while the scene owns the field. Clear transient poses
+   // before the first fade frame, keeping HP, loot and quest progress intact.
    TerrainTraversal.detach();
    action=null;
+   mobs=[];
+   if(typeof playerHitFlashUntil!=='undefined')playerHitFlashUntil=0;
+   if(typeof adventurerHitTime!=='undefined')adventurerHitTime=0;
+   if(typeof adventurerLandingTime!=='undefined')adventurerLandingTime=0;
+   if(typeof floats!=='undefined')floats.length=0;
    if(typeof projectiles!=='undefined')projectiles.length=0;
    if(stage==='run'&&(p.y!==574||p.x>WORLD-220))move(here,2360);
   }

@@ -2022,7 +2022,16 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    let shook=false,held=0,departed=false;
    const walkTrace=[];
    const trace=new Proxy({translate(x,y){walkTrace.push([x,y])}},{get:(obj,k)=>obj[k]??noop});
-   L.tick();await playThrough(skip,()=>{
+   const hitDuringKill=()=>{
+    const hp=p.hp;
+    Object.assign(c,{playerHitFlashUntil:c.time+.48,adventurerHitTime:.3,adventurerLandingTime:.1,
+     immune:.9,action:{kind:'basic'},projectiles:[{}],floats:[{damage:'player',t:1}]});
+    L.tick();assert(events.active());assert.equal(p.hp,hp);
+    assert.equal(c.playerHitFlashUntil,0);assert.equal(c.adventurerHitTime,0);
+    assert.equal(c.adventurerLandingTime,0);assert.equal(c.action,null);
+    assert.equal(c.mobs.length+c.floats.length+c.projectiles.length,0);
+   };
+   hitDuringKill();await playThrough(skip,()=>{
     const shake=node('world').style.transform?.includes('translate(');
     if(shake){assert.equal(cries.length,1);shook=true}
     encounter.draw(trace,c.MAPS[p.map],c.cam);
@@ -2058,7 +2067,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    for(const m of c.mobs)killRabbit(m);
    p.story=JSON.parse(JSON.stringify(p.story));s.restore();
    assert.deepEqual(Array.from(L.capitalTask().objectives,v=>v.count),[15,15]);
-   L.tick();await playThrough(skip);assert.equal(p.map,s.ids.eastCaravan);
+   hitDuringKill();await playThrough(skip);assert.equal(p.map,s.ids.eastCaravan);
    const video=node('.ls-leaf'),played=[];
    Object.assign(video,{currentTime:0,hidden:true,play(){played.push(this.src);return Promise.resolve()},
     pause:noop,removeAttribute(k){delete this[k]},load:noop});
@@ -2303,4 +2312,25 @@ test('Caldeon badges follow the current NPC and both cleaning reports across rel
  assert.deepEqual(draw('eastCaravan'),[['로웬','offer'],['마리엔','offer']]);
  visit('rabbits');
  assert.deepEqual(draw('eastCaravan'),[]);
+});
+
+test('rabbit scenes suppress frozen hit alpha and both drop layers only while playing', {skip:!process.env.LEAF_TEST_DIST},()=>{
+ const {c}=world(),src=installTravel(c);
+ const render=src.slice(src.indexOf('const flashRemaining='),src.indexOf(" if(action?.kind==='bladeStep')drawBladeStepMarks",src.indexOf('const flashRemaining=')));
+ const loot=src.slice(src.indexOf('drawLevelUp();if(!currentMap.rabbit'),src.indexOf('drawConstellation();drawDruidGarden();'));
+ assert(render.includes('ctx.globalAlpha=.32')&&loot.includes('Story.drawField()'));
+ const draw=vm.runInContext(`(paused=>{
+  const Story={paused,drawField(){shown++}},StoryEvents={active:()=>paused};
+  const ctx={globalAlpha:1,save(){}},currentMap={rabbit:true},action=null,adventurerLandingTime=0,adventurerHitTime=0,
+   playerHitFlashUntil=.48,time=0,immune=.9,drawLevelUp=()=>{},drawDrops=()=>shown++;
+  let shown=0,alpha=0;
+  ${render}
+   alpha=ctx.globalAlpha;
+  }
+  ${loot}
+  return [alpha,shown];
+ })`,c);
+ assert.deepEqual([...draw(false)],[.32,2]);
+ assert.deepEqual([...draw(true)],[1,0]);
+ assert.deepEqual([...draw(false)],[.32,2]);
 });

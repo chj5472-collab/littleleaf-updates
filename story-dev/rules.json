@@ -43,7 +43,7 @@
   ["game.js","collectDrops(dt);cam=","Story.collectField(dt);cam="],
   ["game.js","...quickDefaults};","...quickDefaults,pickup:'KeyZ'};"],
   ["game.js","const ACTIONS={jump,","const ACTIONS={pickup:()=>Story.pickup(),jump,"],
-  ["game.js","drawLevelUp();drawDrops();","drawLevelUp();drawDrops();Story.drawField();"],
+  ["game.js","drawLevelUp();drawDrops();","drawLevelUp();if(!currentMap.rabbit||!StoryEvents.active()){drawDrops();Story.drawField();}"],
   ["game.js"," loadMap(nextIndex);"," const returning=Story.here()&&Story.portalX()<WORLD/2;loadMap(nextIndex,returning);if(returning)p.dir=-1;"],
   ["game.js","if(started&&p.map!==index)window.startLeafLoading","const overnight=p.story?.raidEnd==='farewell'&&index===Story.ids.ruins;if(started&&p.map!==index&&!overnight)window.startLeafLoading"],
   ["game.js","if(started)leafSound.play('portal');platforms=","if(started&&!overnight)leafSound.play('portal');platforms="],
@@ -309,6 +309,11 @@
     "audio.js",
     " function tick(){",
     " function tick(){\n  const morning=theme==='elinaHome'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  ElinaHome.ambience(ctx,effects,morning&&!!MAPS[p.map].interior);\n  ElinaYard.birds(ctx,effects,morning&&!!MAPS[p.map].yard);\n  const inGrove=theme==='starflower'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  StarflowerGrove.ambience(ctx,effects,inGrove&&p.story?.id==='flower'&&!!MAPS[p.map].groveArt,inGrove?p.x:0);\n  WindForest.ambience(ctx,effects,theme==='windForest'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  LeonTraining.ambience(ctx,effects,theme==='leonTraining'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  SunMushroom.ambience(ctx,effects,theme==='sunMushroom'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  Campfire.ambience(ctx,effects,theme==='campfire'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  SkyTrial.ambience(ctx,effects,theme==='skyTrial'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  StarCrystal.ambience(ctx,effects,theme==='starCrystal'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  CrystalHeart.sound(ctx,effects,theme==='crystalHeart'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0,tone);\n  if(typeof Windhaven!=='undefined')Windhaven.audio(ctx,effects,ctx.state==='running'&&!document.hidden&&prefs.effects>0&&started);"
+  ],
+  [
+    "game.js",
+    "const flashRemaining=playerHitFlashUntil-time;",
+    "const flashRemaining=Story.paused?0:playerHitFlashUntil-time;"
   ],
   [
     "game.js",
