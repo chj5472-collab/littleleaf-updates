@@ -244,6 +244,29 @@ test('warrior wind-up, spinning pair and empty-hand skills retain their weapons'
    }
   }
  }
+ // A map change drops the prologue cache before the next walk cell is drawn.
+ c.Path2D=class{};
+ c.Image=class{complete=true;naturalWidth=128;async decode(){}};
+ g.createLinearGradient=()=>({addColorStop(){}});
+ for(const file of ['hat-fit','prologue-data'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/'+file+'.js','utf8'),c);
+ for(const gender of ['male','female'])for(let stage=0;stage<3;stage++){
+  c.custom={gender};c.p.equipment={weapon:null};
+  const ids=c.LeafEquipment.allIds.slice(stage*7,stage*7+2);
+  c.p.gear={version:1,inventory:ids.map((itemId,i)=>({itemId,uid:'item'+i})),
+   firstEquipped:{weapon:'item0',hat:'item1'}};
+  await c.LeafFieldOutfit.prepare(c.p,gender,api.load(c.p).items);
+  c.PrologueParts.release();
+  sheet=[...(await c.LeafWarriorParts.load(gender,'unarmed')).values()].find(s=>s.move==='walk');
+  image={src:sheet.path,naturalWidth:sheet.width,naturalHeight:sheet.height};
+  const src=['gear/village.webp','gear/camp-atlas.webp','gear/hunt.webp'][stage];
+  for(k=0;k<sheet.count;k++){
+   calls.length=0;
+   c.hero(g,0,0,1);
+   assert.ok(calls.filter(a=>a[0]==='image'&&a[1]?.src===src).length>=2,[gender,stage,k].join('/'));
+  }
+ }
+
 });
 
 test('promoted inventory shows stored UID copies alongside job gear without spending new slots',()=>{

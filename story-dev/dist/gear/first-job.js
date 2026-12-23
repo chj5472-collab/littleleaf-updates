@@ -88,9 +88,14 @@ window.LeafFirstJob=(()=>{
   const pieces=Object.values(items).filter(it=>it?.starter);
   if(!pieces.length)return;
   if(!sheet){sheet=new Image();sheet.src='gear/drops.webp'}
-  const P=window.PrologueParts,hat=pieces.find(it=>it.slot==='hat');
-  const image=hat&&P&&[P.hatImage,P.campImage,P.huntImage][hat.stage](['gear/village.webp','gear/camp-atlas.webp','gear/hunt.webp'][hat.stage]);
-  return Promise.all([sheet.decode(),image?.decode()]);
+  const P=window.PrologueParts;
+  // Keep decoded sources with the active field pack across map cleanup.
+  function source(slot){
+   const it=pieces.find(it=>it.slot===slot);
+   if(it&&P)return [P.hatImage,P.campImage,P.huntImage][it.stage](['gear/village.webp','gear/camp-atlas.webp','gear/hunt.webp'][it.stage]);
+  }
+  const hatArt=source('hat'),bladeArt=source('weapon');
+  return Promise.all([sheet.decode(),...Array.from(new Set([hatArt,bladeArt]),img=>img?.decode())]).then(()=>({hatArt,bladeArt}));
  }
  function stampStarter(g,it,x,y,w,h){
   if(sheet?.naturalWidth)g.drawImage(sheet,it.index%7*84,it.stage*84,84,84,x,y,w,h);

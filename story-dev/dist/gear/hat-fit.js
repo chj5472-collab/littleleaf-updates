@@ -74,18 +74,18 @@
   });
  }
  const presets=['straw_hat','traveler_leather_hat','sprout_slime_cap'];
- for(const [i,id] of presets.entries())catalog.set(id,(g,p,behind)=>{
+ for(const [i,id] of presets.entries())catalog.set(id,(g,p,behind,source)=>{
   const parts=globalThis.PrologueParts;
   if(!parts)return false;
-  const img=[parts.hatImage,parts.campImage,parts.huntImage][i]();
+  const img=source||[parts.hatImage,parts.campImage,parts.huntImage][i]();
   if(!img.complete||!img.naturalWidth)return false;
-  parts.hat(g,{local:true,hx:0,hy:0,u:1,m:'idle',k:0},behind,i===1,i===2);return true;
+  parts.hat(g,{local:true,hx:0,hy:0,u:1,m:'idle',k:0},behind,i===1,i===2,img);return true;
  });
- function draw(g,p,id,behind=false){
+ function draw(g,p,id,behind=false,source){
   const paint=catalog.get(id);
   if(!paint)return false;
   g.save();
-  try{apply(g,p);return paint(g,p,behind)}finally{g.restore()}
+  try{apply(g,p);return paint(g,p,behind,source)}finally{g.restore()}
  }
  // Cache the front silhouette once per asset/view. Clip only labelled hair,
  // never a rectangular portion of the face or a weapon crossing the head.

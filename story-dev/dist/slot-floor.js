@@ -227,6 +227,34 @@ window.LeafSlotFront=async function(sex,mask,signal,tool){
 
 // Actual first-job gear only. A fitting, a retired ID or another slot's
 // active actor must never supply a layer to either portrait.
+window.LeafFrontHat=function(g,hat,stamp,paint,mirror){
+ const steel='#c3c4ce',gold='#dda85d';
+ if(hat){
+  if(hat.starter){
+   const w=[166,154,165][hat.stage],h=[136,115,143][hat.stage];
+   stamp(hat,-w/2,hat.stage===1?-35:-54,w,h,'M-90 -64H90V67L40 52Q0 40 -40 52L-90 72Z');
+  }else if(!hat.warriorBasic){
+   const high=hat.set==='rabbit'||hat.set==='fairy';
+   stamp(hat,-68,high?-76:-41,136,hat.set==='rabbit'?133:high?147:116);
+  }else{
+   switch(hat.tier){
+    case 0:stamp(hat,-73,-19,146,126,'M-72 -25H72V92H49L40 47Q0 28 -40 47L-49 92H-72Z');break;
+    case 1:stamp(hat,-76,-25,152,142,'M-80 -30H80V57L33 47L-26 47L-43 117H-80Z');break;
+    case 2:stamp(hat,-83,-44,166,141,'M-90 -49H90V100H39L32 52L8 49L0 70L-8 49L-32 52L-39 100H-90Z');break;
+    case 3:stamp(hat,-78,-24,156,148,'M-80 -30H80V64L41 47H-41L-80 64Z');break;
+    case 4:
+     stamp(hat,-65,-70,132,165,'M-5 -73H72V-4L48 13L-10 4Z');
+     const chrome=g.createLinearGradient(-56,0,56,0);
+     ['#494350','#c3b9ae','#fff5e9','#a098a2','#4e4555'].forEach((v,i)=>chrome.addColorStop(i/4,v));
+     paint('M-55 46Q-52 -10 0 -10Q52 -10 55 46L0 35Z',chrome);
+     paint('M-5 -9L5 -9L7 35L0 58L-7 35Z',steel);
+     paint('M-54 39L0 29L54 39L53 51L0 40L-53 51Z',chrome);
+     paint('M0 25L8 35L0 46L-8 35Z','#aa2c3b',gold,2);
+     mirror(()=>paint('M-53 47L-41 46L-34 77L-45 89L-52 74Z',steel));
+   }
+  }
+ }
+};
 window.LeafJobFront=async function(actor,sex,signal){
  const api=window.LeafFirstJob;
  if(!api?.eligible(actor)||actor.gear?.version!==1)return;
@@ -344,31 +372,7 @@ window.LeafJobFront=async function(actor,sex,signal){
    stamp(gloves,-18,-21,69,55,'M-22 -24H15V32H-22Z');g.restore();
   });
  }
- if(hat){
-  if(hat.starter){
-   const w=[166,154,165][hat.stage],h=[136,115,143][hat.stage];
-   stamp(hat,-w/2,hat.stage===1?-35:-54,w,h,'M-90 -64H90V67L40 52Q0 40 -40 52L-90 72Z');
-  }else if(!hat.warriorBasic){
-   const high=hat.set==='rabbit'||hat.set==='fairy';
-   stamp(hat,-68,high?-76:-41,136,hat.set==='rabbit'?133:high?147:116);
-  }else{
-   switch(hat.tier){
-    case 0:stamp(hat,-73,-19,146,126,'M-72 -25H72V92H49L40 47Q0 28 -40 47L-49 92H-72Z');break;
-    case 1:stamp(hat,-76,-25,152,142,'M-80 -30H80V57L33 47L-26 47L-43 117H-80Z');break;
-    case 2:stamp(hat,-83,-44,166,141,'M-90 -49H90V100H39L32 52L8 49L0 70L-8 49L-32 52L-39 100H-90Z');break;
-    case 3:stamp(hat,-78,-24,156,148,'M-80 -30H80V64L41 47H-41L-80 64Z');break;
-    case 4:
-     stamp(hat,-65,-70,132,165,'M-5 -73H72V-4L48 13L-10 4Z');
-     const chrome=g.createLinearGradient(-56,0,56,0);
-     ['#494350','#c3b9ae','#fff5e9','#a098a2','#4e4555'].forEach((v,i)=>chrome.addColorStop(i/4,v));
-     paint('M-55 46Q-52 -10 0 -10Q52 -10 55 46L0 35Z',chrome);
-     paint('M-5 -9L5 -9L7 35L0 58L-7 35Z',steel);
-     paint('M-54 39L0 29L54 39L53 51L0 40L-53 51Z',chrome);
-     paint('M0 25L8 35L0 46L-8 35Z','#aa2c3b',gold,2);
-     mirror(()=>paint('M-53 47L-41 46L-34 77L-45 89L-52 74Z',steel));
-   }
-  }
- }
+ if(hat)window.LeafFrontHat(g,hat,stamp,paint,mirror);
  const kit=weapon?.kit??actor.equipment?.weapon;
  const tier=weapon?.tier??-1;
  const inlay=[steel, gold,'#91d7ff','#b1c29f','#ffc07a'][tier]??gold;

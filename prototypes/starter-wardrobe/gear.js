@@ -88,17 +88,17 @@ const collar=new Path2D('M544 355 L542 340 Q547 324 576 316 Q591 312 611 317 L63
 const leatherHat=new Path2D('M468 246 Q465 216 516 184 Q537 127 579 133 Q609 135 626 149 Q635 120 666 123 Q691 123 699 149 Q679 137 663 151 L643 158 L649 171 Q686 151 692 176 Q669 167 640 178 Q587 202 547 188 Q507 190 468 246Z');
 const rearBrim=new Path2D('M468 246 Q463 211 517 184 Q570 177 613 181 Q659 165 684 164 Q703 170 685 212 Q655 250 554 272 Q481 282 468 246Z');
 const leafPin=new Path2D('M535 341 L534 319 Q556 301 604 311 L633 321 L644 318 Q657 328 646 345 L637 347 L631 339 Q573 331 547 377 L531 372 L525 351Z');
-function fabricPiece(g,shape,x,y,w,h,art=shop){
- g.save();g.clip(shape);g.drawImage(art,x-(art===camp?460:0),y-(art===camp?110:0),w,h,x,y,w,h);g.strokeStyle='#4c2818';g.lineWidth=3;g.stroke(shape);g.restore()
+function fabricPiece(g,shape,x,y,w,h,art=shop,isCamp=art===camp){
+ g.save();g.clip(shape);g.drawImage(art,x-(isCamp?460:0),y-(isCamp?110:0),w,h,x,y,w,h);g.strokeStyle='#4c2818';g.lineWidth=3;g.stroke(shape);g.restore()
 }
 const tilts={idle:[0,0,0,0,0,0],walk:[.10,.09,.06,.10,.09,.06],attack:[.06,.14,.05,.11,.19,.1,.05],punch:[0,.12,.12,.18,.13,.06],rock:[0,.06,-.12,.24,.23,.05],jump:[.07,.13,.1,.1,.15,.08,.1],hit:[-.02,-.34,.24,.02]};
-function hat(g,info,behind,leather=false,sprout=false){
+function hat(g,info,behind,leather=false,sprout=false,source){
  const fit=globalThis.LeafHatFit;
  if(fit&&!info.local){
   g.save();
   try{
    fit.starter(g,info,tilts[info.m][info.k]);
-   return hat(g,{local:true,hx:0,hy:0,u:1,m:'idle',k:0},behind,leather,sprout);
+   return hat(g,{local:true,hx:0,hy:0,u:1,m:'idle',k:0},behind,leather,sprout,source);
   }finally{g.restore()}
  }
  const {hx,hy,u,m,k}=info;
@@ -114,7 +114,7 @@ function hat(g,info,behind,leather=false,sprout=false){
   g.bezierCurveTo(19,91+inset,32,85+inset,51,94+inset);
   g.bezierCurveTo(72,104+inset,83,114+inset,104,106+inset);
   g.lineTo(128,103+inset);g.lineTo(128,behind?128:0);g.closePath();g.clip();
-  g.drawImage(hunt,128,0,128,128,0,0,128,128);
+  g.drawImage(source||hunt,128,0,128,128,0,0,128,128);
   g.restore();return
  }
  if(leather){
@@ -128,7 +128,7 @@ function hat(g,info,behind,leather=false,sprout=false){
    g.clip(new Path2D('M464 195L507 188L495 221L489 260L461 249Z M677 171L699 161L693 205L683 201Z'));
    g.drawImage(camp,1,46,240,122,461,156,240,122);g.restore();
    g.strokeStyle='#301813';g.lineWidth=4;g.stroke(rearBrim);
-  }else fabricPiece(g,leatherHat,464,119,241,134,camp);
+  }else fabricPiece(g,leatherHat,464,119,241,134,source||camp,true);
   g.restore();return
  }
  g.save();g.translate(hx+2*u,hy+(m==="hit"?4:9)*u);g.rotate(tilts[m][k]+.24); g.scale(.327*u,.327*u);g.translate(-605,-247);
@@ -138,7 +138,7 @@ function hat(g,info,behind,leather=false,sprout=false){
   for(let i=-140;i<140;i+=11)stroke(g,[i,-45,i*1.45,50],'#854816',1.5);
   for(let i=-35;i<45;i+=12)stroke(g,[-140,i,0,i+6,140,i],'#96541f',2);
   g.restore()
- }else fabricPiece(g,crown,464,120,247,164);
+ }else fabricPiece(g,crown,464,120,247,164,source||shop);
  g.restore()
 }
 // Mantle in local shoulder space. Layers of cloth follow a trailing arc with a scalloped lower edge.
