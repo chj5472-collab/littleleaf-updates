@@ -142,6 +142,11 @@ window.LeafWindhaven=(()=>{
    if(id==='windhaven:01')s.forestIntro=true;
    s.active={counts:q.objectives.map(o=>Number(o.kind==='enhance'&&e.alreadyForged||o.kind==='level'&&p.level>=10||
     o.kind==='spring'&&p.story.springs?.active?.[o.key]===true)),seen:[]};
+   const goal=q.objectives[0];
+   if(goal.kind==='kill'&&s.pendingKills?.[goal.key]){
+    s.active.counts[0]=Math.min(goal.total,s.pendingKills[goal.key]);
+    delete s.pendingKills[goal.key];
+   }
   }else if(action==='record'){
    if(cur.status!=='active')return false;
    if(e.kind==='spring'&&!p.story.springs?.active?.[e.key])return false;
@@ -199,6 +204,10 @@ window.LeafWindhaven=(()=>{
    }
    if(id===optionId)delete p.story.forgeBladeUid;
    s.history.push(id);s.index++;s.active=null;skipRetired(s);
+   // Advance past previously rewarded hunts only after the spring report.
+   while(s.legacyTraining&&[4,5].includes(s.index)&&p.story.history?.[rows[s.index].id]){
+    s.history.push(rows[s.index++].id);
+   }
   }else return false;
   const j=p.story.journal??={version:1,entries:{},pins:[],muted:[]};
   j.windhaven=s;window.LeafChapter?.changed(action,q,e);save();hud();return true;

@@ -77,15 +77,50 @@ window.LeafChapter=(()=>{
   }
   Object.assign(a,{id:keys[number()-1]??'patrol',status:q.status==='available'?'ready':'active',count:q.objectives[0].count});
  }
+ // The discontinued training ground came AFTER the forest report. Its slime
+ // kills are not mushroom kills. Retain the old ledger separately before
+ // skipRetired normalizes it, and resume at a live giver in town.
+ function restoreTraining(a,j,old){
+  const s=j.windhaven;
+  if(p.job||s?.debugReplay||s?.legacyTraining||s?.destinationJob||s?.palaceStep)return;
+  const numeric=Array.isArray(s?.history)&&s.history.some(id=>/^windhaven:(0[4-9]|1\d|2[0-4])$/.test(id));
+  if(s?.route)return;
+  const retired=old.includes(a.id)&&!(a.id==='stat'&&a.place==='wind');
+  if(!retired&&!numeric&&!(s?.index>3&&!s.route)&&!(s?.index===3&&a.place==='training'))return;
+  const saved={id:a.id,place:a.place,status:a.status,count:a.count,journal:s};
+  const legacyHunts={hunt:'mushroom_slime',watch:'mushroom_slime',test:'crystal_slime'};
+  // Old journal slot 13 stored mushroom kills before the pickup counter.
+  const key=s?.index===12&&a.place==='mushroom'?'mushroom_slime':legacyHunts[a.id];
+  const count=s?.active?.counts?.[0]??a.count;
+  const pending={};
+  if(key&&!a.levelGoal&&(s?.active||a.status==='active')&&Number.isInteger(count)&&count>0)
+   pending[key]=count;
+  // Paid hunts must not pay a second time under their new IDs.
+  for(const [id,monster] of Object.entries(legacyHunts)){
+   const receipt=a.history[id]??(id==='hunt'?a.history['windhaven:13']:null);
+   if(!receipt)continue;
+   const row=rows.find(q=>q.objectives[0].monsterId===monster);
+   if(row)a.history[row.id]??=receipt;
+  }
+  const history=rows.slice(0,3).map(q=>q.id);
+  j.windhaven={version:1,pace:2,route:1,index:3,history,items:{corrupted_leaf:1,...s?.items},
+   active:null,legacyTraining:saved,pendingKills:pending};
+  a.place='windhaven';
+  Object.assign(p,{x:2930,y:GROUND,vx:0,vy:0});
+  for(const name of ['actorCue','actorX','actorPlace','actorPlayerX','crystalX','afterTraining','returnToTown','huntTrip'])delete a[name];
+ }
  function restore(){
   const a=p.story;
   if(!a)return;
   const old=['stat','gear','skill','avoid','drill','hunt','paths','watch','test','boss','try','gate'];
   if(!a.chapter&&!keys.includes(a.id)&&!old.includes(a.id))return;
   const j=a.journal??={version:1,entries:{},pins:[],muted:[]};
+  j.entries??={};
+  for(const key of ['pins','muted'])if(!Array.isArray(j[key]))j[key]=[];
   for(const key of ['pins','muted'])if(Array.isArray(j[key])&&j[key].includes('caldeon:bran'))
    j[key]=[...new Set(j[key].map(id=>id==='caldeon:bran'?'caldeon:armorMerchant':id))];
   a.history??={};
+  restoreTraining(a,j,old);
   const paid=!j.windhaven?.debugReplay&&(p.job||old.includes(a.id)||a.history['windhaven:03']||a.history.patrol||a.id==='patrol'&&['done','training'].includes(a.status));
   const index=paid?3:a.id==='rescue'&&a.status==='done'?2:Math.max(0,keys.indexOf(a.id));
   if(!j.windhaven||paid&&j.windhaven.index<3||index===2&&j.windhaven.index<2){

@@ -23,11 +23,42 @@ function world(expanded=false,withAudio=false){
  c.loadMap=(i,right=false)=>{c.p.map=i;c.WORLD=c.MAPS[i].width;c.p.x=right?c.WORLD-210:220;c.p.y=574;s.arrive()};
  return {s,c,L:c.LeafChapter};
 }
-test('preserve an older active route and completed payouts',()=>{
- const {s,c,L}=world();
- Object.assign(c.p.story,{id:'hunt',status:'active',count:12,place:'mushroom'});
- c.p.story.history.rage={coins:10};s.restore();
- assert.equal(L.on(),false);assert.equal(c.p.story.count,12);assert.equal(c.p.coins,0);
+function migrationWorld(){
+ const w=world(true),{c}=w;
+ for(const file of ['terrain-traversal','ascent','ascent-hunt'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c,{filename:file});
+ vm.runInContext('AscentFields.install(MAPS,Story.ids)',c);
+ return w;
+}
+function resumeTraining({s,c,L},known=false){
+ const p=c.p;
+ if(known)p.story.springs={active:{spring_windhaven:true},last:'spring_windhaven'};
+ s.restore();assert.equal(p.map,s.ids.windhaven);c.loadMap(p.map);
+ assert.equal(L.current().id,'windhaven:training-04');assert.equal(L.marker(),3050);
+ if(!known){
+  L.tick();assert.equal(L.current().status,'active');
+  p.x=2700;s.talk();assert.equal(L.current().status,'ready');
+ }
+ p.x=L.marker();assert(s.talk());
+ assert.equal(L.current().status,'active');
+ const goal=L.current().objectives[0];
+ const expected=[L.number(),goal.count,p.xp,p.coins];
+ p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
+ assert.deepEqual([L.number(),L.current().objectives[0].count,p.xp,p.coins],expected);
+ return goal;
+}
+test('old mushroom hunt resumes at 12/30 after the spring with no duplicate payout',()=>{
+ for(const known of [false,true]){
+  const w=migrationWorld(),{c,s,L}=w,p=c.p;
+  Object.assign(p.story,{id:'hunt',status:'active',count:12,place:'mushroom'});
+  p.story.history.rage={coins:10};p.coins=10;p.xp=33;
+  const q=resumeTraining(w,known);
+  assert.deepEqual([q.key,q.count,q.total],['mushroom_slime',12,30]);
+  assert.deepEqual([p.coins,p.xp,p.story.history.rage.coins],[10,33,10]);
+  assert(L.cross('windhaven','mushroom'));
+  const m=c.mobs[0];m.alive=false;s.killed(m,'basic');
+  s.restore();assert.equal(L.current().objectives[0].count,13);
+ }
 });
 test('Veron stays on the farm through the grass report, then returns to the village and its atlas',()=>{
  const {s,c}=world(),{p}=c;
@@ -281,37 +312,34 @@ test('ordinary hunt portals and the optional return scroll both lead back to tow
   assert.equal(p.map,s.ids.windhaven);assert.equal(L.current().status,'active');
  }
 });
-test('Leon skips the retired rock lesson on offer, during combat and before report',()=>{
+test('retired rock lesson resumes with Leon at the spring at every dialogue stage',()=>{
  for(const active of [null,{counts:[0],seen:[]},{counts:[1],seen:[]}]){
-  const {s,c,L}=world(),p=c.p;
-  const history=c.LeafWindhaven.list().slice(0,8).map(q=>q.id);
+  const w=world(),{c,L}=w,p=c.p;
+  const history=Array.from({length:8},(_,i)=>'windhaven:0'+(i+1));
   const windhaven={version:1,pace:2,index:8,history,items:{},active};
   Object.assign(p.story,{chapter:1,id:'skill',place:'training',journal:{windhaven}});
   p.level=6;p.skills.rock=1;p.mp=13;
-  s.restore();c.loadMap(s.ids.training);
-  assert.equal(L.number(),10);assert.equal(L.current().id,'windhaven:10');
-  assert.equal(L.current().requires,'windhaven:08');assert.equal(L.current().status,'available');
-  assert.equal(L.current().objectives[0].count,0);assert.equal(L.reward(9).xp,180);
-  assert.ok(!L.log().some(q=>q.id==='windhaven:09'));assert.equal(p.story.id,'drill');
-  assert.equal(p.xp,0);assert.equal(p.coins,0);assert.equal(p.mp,13);
+  assert.equal(resumeTraining(w).count,0);
+  assert(!L.log().some(q=>q.id==='windhaven:09'));
   assert.equal(c.LeafWindhaven.accept(0,'windhaven:09','leon'),false);
-  assert.ok(c.LeafWindhaven.accept(0,'windhaven:10','leon'));
-  L.record('kill','grass_slime');s.restore();assert.equal(L.current().objectives[0].count,1);
-  assert.equal(p.skills.rock,1);
+  assert.deepEqual([p.xp,p.coins,p.mp,p.skills.rock],[0,0,100,1]);
  }
 });
-test('old completed lesson keeps paid XP and a partially completed hunt',()=>{
- const {s,c,L}=world(),p=c.p;
- const history=c.LeafWindhaven.list().slice(0,8).map(q=>q.id).concat('windhaven:09');
+test('old drill keeps its receipts and counts separate from the mushroom hunt',()=>{
+ const w=world(),p=w.c.p;
+ const history=Array.from({length:9},(_,i)=>'windhaven:0'+(i+1));
  Object.assign(p.story,{chapter:1,id:'drill',place:'training',journal:{windhaven:{
   version:1,pace:2,index:9,history,items:{},active:{counts:[12],seen:[]}}}});
- s.restore();assert.equal(L.current().objectives[0].count,12);assert.equal(L.reward(9).xp,120);
- assert.ok(!L.log().some(q=>q.id==='windhaven:09'));
+ p.story.history['windhaven:09']={xp:120};p.xp=120;
+ assert.equal(resumeTraining(w,true).count,0);
+ assert.equal(p.story.journal.windhaven.legacyTraining.journal.active.counts[0],12);
+ assert.equal(p.story.history['windhaven:09'].xp,120);assert.equal(p.xp,120);
 });
-test('legacy Leon saves move to drill without resetting the opening',()=>{
- const {s,c}=world();Object.assign(c.p.story,{id:'skill',place:'training',status:'active',count:1});
- s.restore();assert.equal(c.p.story.id,'drill');assert.equal(c.p.story.count,0);
- assert.ok(s.stages.some(q=>q.id==='stone'&&q.lv===2));
+test('legacy Leon saves skip old training and do not reset the opening',()=>{
+ const w=world(),p=w.c.p;
+ Object.assign(p.story,{id:'skill',place:'training',status:'active',count:1,actorCue:'rescue'});
+ assert.equal(resumeTraining(w).key,'mushroom_slime');
+ assert(p.story.history.ash);assert(!p.story.actorCue);
 });
 test('spring revival, reload and lab retry preserve current mushroom hunt progress',engine,()=>{
  const {s,c,L,move,p,die}=roads(5,[0],6);c.loadMap(s.ids.windhaven);
@@ -576,50 +604,52 @@ test('a partially paid old intro moves to Leon with no more kills and no duplica
  s.restore();c.loadMap(s.ids.wind);L.tick();L.tick();
  assert.equal(L.number(),2);assert.equal(p.xp,45);assert.equal(p.story.actorCue,'rescue');
 });
-test('twenty kills lead straight to the town even after meeting Leon and reloading',()=>{
+test('retired 20-kill drill leads to current town quests, with or without a journal',()=>{
  for(const chapter of [false,true]){
-  const {s,c,L}=world(),p=c.p,{box,node,key}=dialogue(c);
-  p.level=6;p.xp=chapter?60:0;p.helpSeen={npcs:{'레온':true}};
-  Object.assign(p.story,{id:'drill',status:'active',place:'training'});
-  if(chapter)Object.assign(p.story,{chapter:1,journal:{pins:[],muted:[],entries:{},windhaven:{version:1,pace:2,index:9,
-   history:c.LeafWindhaven.list().slice(0,8).map(q=>q.id),items:{},active:{counts:[0],seen:[]}}}});
-  s.restore();c.loadMap(s.ids.training);
-  for(let i=0;i<20;i++){
-   const m=c.mobs[0];m.alive=false;s.killed(m,i%2?'basic':'rock');
-   if(i===18)assert.equal(p.story.count,19);
-  }
-  if(chapter)assert.equal(L.current().status,'ready');else assert.equal(p.story.count,20);
-  p.x=480;p.y=574;s.talk();assert(box.active());key();
-  assert.match(node('#ld-line').textContent,/바람결 마을로 돌아오렴/);key();
-  assert(!box.active());assert.equal(p.level,7);assert.equal(s.exit(),s.ids.windhaven);
-  if(chapter)assert.equal(L.current().status,'active');
-  Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(s.ids.training);
-  assert.equal(s.exit(),s.ids.windhaven);
+  const w=migrationWorld(),{c,L}=w,p=c.p;
+  p.level=6;p.xp=60;
+  Object.assign(p.story,{id:'drill',count:20,status:'active',place:'training'});
+  if(chapter)Object.assign(p.story,{chapter:1,journal:{windhaven:{version:1,pace:2,index:9,
+   history:c.LeafWindhaven.list().slice(0,8).map(q=>q.id),items:{},active:{counts:[20],seen:[]}}}});
+  assert.equal(resumeTraining(w).total,30);assert.equal(p.xp,60);
+  assert.equal(p.level,6);assert.equal(L.route().to,'mushroom');
   assert(!c.LeafQuestLog.snapshot().quests.some(q=>q.id==='windhaven:11'||q.id==='avoid'));
  }
 });
-test('old drill and flag saves keep paid progress, skip retired targets and reach town',()=>{
+test('old drill and flag saves reach Leon even with obsolete journal slots',()=>{
  for(const n of [10,11,12])for(const count of n===10?[20,28,35]:[null,0,1]){
-  const {s,c,L}=world(),p=c.p;
+  const w=world(),p=w.c.p;
   const history=Array.from({length:n-1},(_,i)=>'windhaven:'+String(i+1).padStart(2,'0'));
   Object.assign(p.story,{chapter:1,place:'training',journal:{windhaven:{version:1,pace:2,index:n-1,
    history,items:{},active:count===null?null:{counts:[count],seen:[]}}}});
-  s.restore();c.loadMap(s.ids.training);
-  if(n===10){
-   assert.equal(L.current().status,'ready');assert.equal(L.current().objectives[0].count,20);
-   assert.equal(L.reward(9).xp,120-(count-20)*3);
-  }else{
-   assert.equal(L.number(),12);assert.equal(s.exit(),s.ids.windhaven);
-   assert.equal(L.reward(11).xp,n===12?40:80);
-  }
+  assert.equal(resumeTraining(w).count,0);
   assert.equal(p.coins,0);assert.equal(p.xp,0);
  }
  for(const id of ['avoid','drill']){
-  const {s,c}=world();Object.assign(c.p.story,{id,status:id==='avoid'?'active':'training',place:'training'});
-  s.restore();c.loadMap(s.ids.training);assert.equal(s.exit(),s.ids.windhaven);
+  const w=world();Object.assign(w.c.p.story,{id,status:id==='avoid'?'active':'training',place:'training'});
+  assert.equal(resumeTraining(w).key,'mushroom_slime');
  }
 });
-
+test('old two-counter mushroom journal transfers kills only and caps them at the current goal',()=>{
+ for(const count of [16,35]){
+  const w=world(),p=w.c.p;
+  Object.assign(p.story,{chapter:1,id:'patrol',place:'mushroom',journal:{windhaven:{
+   version:1,index:12,items:{},history:Array(12).fill({}),active:{counts:[count,7],seen:[]}}}});
+  p.story.springs={active:{spring_windhaven:true},last:'spring_windhaven'};
+  w.s.restore();w.c.loadMap(p.map);p.x=w.L.marker();w.s.talk();
+  assert.equal(w.L.current().objectives[0].count,Math.min(count,30));
+  assert.equal(w.L.current().status,count>=30?'ready':'active');
+  assert.equal(p.xp,0);
+ }
+});
+test('paid legacy mushroom hunt leads to the crystal hunt with no second reward',()=>{
+ const w=world(),p=w.c.p;
+ Object.assign(p.story,{id:'test',status:'active',place:'crystal',count:11});
+ p.story.history.hunt={coins:25,xp:100};p.xp=100;p.coins=25;
+ const goal=resumeTraining(w,true);
+ assert.deepEqual([goal.key,goal.count,goal.total],['crystal_slime',11,35]);
+ assert.deepEqual([p.coins,p.xp],[25,100]);
+});
 test('patrol retains the old forest drop chances and does not repeat credited kills',()=>{
  const {s,c}=world(),p=c.p;
  Object.assign(p.story,{id:'patrol',status:'active',count:0,place:'wind',chapter:1,
