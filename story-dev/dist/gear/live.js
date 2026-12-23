@@ -977,6 +977,20 @@ window.LeafGearUI=(()=>{
   if(!openShop())return talk(...args)
  };
  let progress=null;
+ function showRegistration(id,ui){
+  if(!ui?.registration)return;
+  const i=ids.indexOf(id);
+  if(i<0){
+   const api=window.LeafFirstJob,item=api?.get(id);
+   if(item&&api.wearable(item))ui.registration(item.name,api.icon(item));
+   return;
+  }
+  if(!items[i])return;
+  const art=glyph(i);
+  art.className=i>=14?'lf-icon lf-hunt':'lf-icon';
+  if(i<14)art.style.webkitMaskPosition=art.style.maskPosition=art.style.backgroundPosition;
+  ui.registration(items[i].name,art);
+ }
  function progressNotices(){
   const gear=p.gear,api=window.LeafFirstJob;
   if(!Array.isArray(gear?.collection)||!Array.isArray(gear.inventory)){
@@ -993,12 +1007,11 @@ window.LeafGearUI=(()=>{
   if(prev?.owner===p&&prev.slot===activeCharacterSlot){
    for(const id of known){
     if(prev.known.has(id))continue;
-    const i=ids.indexOf(id);
-    if(i<0||!items[i])continue;
-    const art=glyph(i);
-    art.className=i>=14?'lf-icon lf-hunt':'lf-icon';
-    if(i<14)art.style.webkitMaskPosition=art.style.maskPosition=art.style.backgroundPosition;
-    window.LeafChapterUI?.registration?.(items[i].name,art);
+    if(window.LeafChapterUI)showRegistration(id,window.LeafChapterUI);
+    else window.LeafChapterReady?.then(ui=>{
+     if(started&&prev.owner===p&&prev.slot===activeCharacterSlot&&p.gear?.collection?.includes(id))
+      showRegistration(id,ui);
+    });
    }
   }
   if(prev?.gear!==gear||prev.slot!==activeCharacterSlot||prev.job!==p.job)return;

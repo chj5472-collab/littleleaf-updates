@@ -358,3 +358,85 @@ test('promotion preserves all starter tiers, existing job slots and rolled stats
  assert.ok(api.equip(a,0,'hat','carry1'));
  assert.equal(api.load(a).items.hat.id,E.allIds[15]);
 });
+
+function registrationLab(){
+ const {c,api,all}=profession(),pending=[],shown=[],sounds=[];
+ let clock=0,shop=false;
+ const node=tag=>({tag,children:[],style:{},classList:{add(){}},setAttribute(){},remove(){},
+  append(...nodes){this.children.push(...nodes)},getContext(){return {drawImage(){}}}});
+ Object.assign(c,{Path2D:class{},addEventListener(){},document:{createElement:node,readyState:'complete',querySelector:()=>shop?{}:null},
+  performance:{now:()=>clock},setTimeout:fn=>pending.push(fn),LeafGearFeedback:{play:k=>sounds.push(k)},
+  $:key=>key==='game'?{append:panel=>{
+   const [icon,copy]=panel.children[0].children;
+   assert.equal(copy.children[0].textContent,'장비 도감 등록');
+   shown.push([copy.children[1].textContent,icon.tag]);
+  }}:null});
+ const src=f=>fs.readFileSync(__dirname+'/dist/gear/'+f+'.js','utf8');
+ for(const file of ['bag','prologue-data','chapter','ledger'])vm.runInContext(src(file),c);
+ const live=src('live');
+ vm.runInContext('window.LeafGearUI=(()=>{'+
+  live.slice(live.indexOf(' const field='),live.indexOf(' function head('))+
+  'const organizer=LeafBag,capacity=50;'+
+  live.slice(live.indexOf(' let progress=null;'),live.indexOf(' function near()'))+
+  'return {trackBag}})()',c);
+ const ledger=vm.runInContext('StoryLedger',c);
+ const tick=()=>api.tick(c.p,1/60);
+ const flush=()=>{
+  for(let i=0;pending.length&&i<250;i++){clock+=3100;pending.shift()()}
+  assert.equal(pending.length,0);
+ };
+ return {c,api,all,ledger,shown,sounds,tick,flush,block(flag){shop=flag;if(flag&&pending.length)pending.shift()()}};
+}
+
+test('promoted gear notifications use the scroll, real item icons and one chime per new ID',()=>{
+ const {c,api,ledger,shown,sounds,tick,flush,block}=registrationLab();
+ const hero=c.p,model=ledger.session(hero,0).model;
+ hero.coins=100000;
+ assert(model.receive('iron_dagger'));tick();flush();assert.equal(shown.length,0);
+ const drops=ledger.eastRoadGear(hero,0,'puffRabbit',()=>0);
+ for(const drop of drops)assert(ledger.collectGear(hero,0,drop));
+ tick();tick();flush();
+ assert.deepEqual(shown,Array.from(drops,d=>[api.get(d.itemId).name,'canvas']));
+ assert(model.receive('shared_rabbit_gloves'));tick();flush();
+ assert.deepEqual(shown.at(-1),['달토끼 장갑','canvas']);
+ const hat=api.stock.find(it=>it.slot==='hat'&&it.level===15);
+ assert(model.openShop({shop:'windhaven_armor',scene:'caldeonCity'}));
+ assert(model.buy(hat.id,api.offer(hat.id).buy));
+ tick();block(true);assert.equal(shown.length,4);
+ model.closeWindow();block(false);flush();
+ assert.deepEqual(shown.at(-1),[hat.name,'canvas']);
+ assert(model.receive(hat.id));tick();flush();
+ ledger.restore(hero);tick();flush();
+ assert.equal(shown.length,5);assert.deepEqual(sounds,Array(5).fill('codex'));
+});
+
+test('pending gear registers on collection, slot changes discard queued registrations',()=>{
+ const {c,api,shown,tick,flush}=registrationLab();
+ const model=c.LeafEquipment.create({player:c.p,capacity:1});
+ const old=model.receive('iron_dagger');tick();
+ const row=model.receive('shared_rabbit_boots',true);assert(row.pending);
+ tick();flush();assert.equal(shown.length,0);
+ assert(model.sell(old.uid,1));assert.equal(model.collectPending().length,1);
+ tick();flush();assert.deepEqual(shown,[['달토끼 신발','canvas']]);
+ assert(model.sell(row.uid,1));assert(model.receive(api.stock[0].id));tick();
+ c.activeCharacterSlot=1;c.p={...c.p,gear:JSON.parse(JSON.stringify(c.p.gear))};
+ tick();flush();assert.equal(shown.length,1);
+});
+
+test('all current first-job registrations survive UI loading and preserve starter notices',async()=>{
+ const {c,all,shown,tick,flush,sounds}=registrationLab();
+ const model=c.LeafEquipment.create({player:c.p});
+ const ui=c.LeafChapterUI;
+ c.LeafChapterReady=Promise.resolve(ui);c.LeafChapterUI=undefined;
+ tick();
+ for(const item of all)assert(model.receive(item.id));
+ tick();flush();assert.equal(shown.length,0);
+ await c.LeafChapterReady;c.LeafChapterUI=ui;
+ flush();
+ assert.equal(all.length,63);
+ assert.deepEqual(shown,Array.from(all,it=>[it.name,'canvas']));
+ assert.equal(sounds.length,63);
+ c.p.job=null;
+ assert(model.receive('iron_dagger'));c.LeafGearUI.trackBag();flush();
+ assert.deepEqual(shown.at(-1),['무쇠 단검','i']);
+});
