@@ -1314,7 +1314,10 @@ const Story=(()=>{
    b.hidden=q?.status!=='active';
    if(!b.hidden){
     if(b.dataset.ready!=='story')b.open=true;
-    b.dataset.ready='story';const goal=q.objectives[0];
+    b.dataset.ready='story';const goal=q.objectives.length===1?q.objectives[0]:{
+     label:q.objectives.map(o=>o.label+' '+o.count+'/'+o.total).join(' · '),
+     count:q.objectives.reduce((v,o)=>v+o.count,0),total:q.objectives.reduce((v,o)=>v+o.total,0)
+    };
     $('questTitle').textContent=q.title;$('count').textContent=goal.count+' / '+goal.total;
     $('questText').textContent=goal.label;$('questProgress').max=goal.total;$('questProgress').value=goal.count;
    }

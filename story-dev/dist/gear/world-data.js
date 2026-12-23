@@ -89,7 +89,7 @@ const LeafAtlasData=(()=>{
     if(id===(chapter.atCamp?'camp':'windhaven'))npcs.add('레온');
    }
    if(map.ascent!=null){
-    monster=['이슬꼬리 수달','단풍뿔 사슴','가시등 멧돼지','침식된 석상병'][map.ascent];
+    monster=map.mob||['이슬꼬리 수달','단풍뿔 사슴','가시등 멧돼지','침식된 석상병'][map.ascent];
     level=map.min;
    }
    if(id==='village'&&events.has('heal'))npcs.add('엘리나');
@@ -137,13 +137,13 @@ const LeafAtlasData=(()=>{
   };
   if(detail==='castle')return {title:'칼데온',nodes:[
    pin('caldeonCity','시가지',400,267,'house','caldeon/avenue/valley'),
-   pin('caldeonGateWest','서쪽 성벽',130,267,'wall'),
-   pin('caldeonGate','동쪽 성벽',670,267,'wall','roads30/caldeon-gate'),
+   pin('caldeonGate','서쪽 성벽',130,267,'wall','roads30/caldeon-gate'),
+   pin('caldeonEastGate','동쪽 성벽',670,267,'wall','east/gate'),
    pin('caldeonGateSouth','남쪽 성벽',400,392,'wall'),
    pin('caldeonPalace','왕궁 입구',400,155,'wall','roads30/caldeon-palace'),
    pin('caldeonRoyalHall','왕궁',400,49,'castle'),
    pin('caldeonAcademy','기사단 훈련소',610,142,'flag','caldeon/academy')
-  ],road:['caldeonGateWest','caldeonGate','caldeonGateSouth','caldeonPalace','caldeonAcademy']
+  ],road:['caldeonGate','caldeonEastGate','caldeonGateSouth','caldeonPalace','caldeonAcademy']
    .map(id=>['caldeonCity',id]).concat([['caldeonPalace','caldeonRoyalHall']])};
   if(detail==='barley')return {title:'보리여울 일대',nodes:[
    pin('boriyeoul','보리여울 마을',400,220,'farm')

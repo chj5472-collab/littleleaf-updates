@@ -475,7 +475,7 @@ const LeafHarbor=(()=>{
    const y=n.y;
    const margin=aim?220:100;
    if(x<view-margin||x>view+span+margin)continue;
-   if(n===rival){
+   if(n.npcId==='kyle'){
     g.fillStyle='#24152460';g.beginPath();g.ellipse(x,y-1,22,4,0,0,Math.PI*2);g.fill();
     drawKyle(g,kyleSheet,0,x,y,p.x<x);
     if(!StoryDialogue.active()&&!StoryEvents.active())Story.npcName(g,n.npcName,x,430);
@@ -534,6 +534,7 @@ const LeafHarbor=(()=>{
    if(meeting!==scene||hero!==p||slot!==activeCharacterSlot||book!==journal()||map!==p.map||!started||
       !['complete','skip'].includes(result))return;
    book.palaceStep=next;
+   if(next===10)eastCast(MAPS[map]);
    if(next===8||next===9){
     academyCast(MAPS[map].npcs);
     if(next===8)LeafChapter.populateDust();
@@ -760,7 +761,7 @@ const LeafHarbor=(()=>{
   return true;
  }
  const rival={map:academy,x:1060,y:574,npcId:'kyle',npcName:'카일',role:'',
-  line:'뭘 그렇게 봐? 네가 같이 가겠다고 했잖아.'};
+  line:'무기 챙겨서 동쪽 성벽 입구로 와. 항구 쪽 말고, 평원으로 나가는 문이야.'};
  const thought=line=>({speaker:'모험가',line});
  const command=line=>({speaker:knight.npcName,caldeonFace:knight.frame,line});
  const kyle=line=>({speaker:rival.npcName,npcId:rival.npcId,line});
@@ -938,9 +939,95 @@ const LeafHarbor=(()=>{
     thought('(그걸 보고 있었어……?)'),
     command('……카일. 네가 앞장서거라. 무슨 일이 있어도 혼자 뛰어들지 마라. 너도 마찬가지다.'),
     thought('그럼…… 저도 같이 가도 되는 겁니까?'),
-    command('그래. 허락하마. 둘이 가서, 반드시 둘이 돌아오너라.')
+    command('그래. 허락하마. 둘이 가서, 반드시 둘이 돌아오너라.'),
+    kyle('……설마 그 빗자루 들고 갈 생각은 아니지?'),
+    thought('나도 무기 있어!'),
+    kyle('그럼 얼른 챙겨. 동쪽 성벽 입구에서 만나자. 항구 쪽으로 가면 안 기다려 준다?')
    )
   ],9,pose);
+ }
+ const east='caldeonEastGate',caravan='eastCaravan';
+ const waiting={...rival,map:east,x:1340,line:'무기 챙겼지? 저쪽 나무 너머에 마차들이 서 있어.'};
+ const driver={...placeResident('otto',caravan,806),npcId:'caravanDriver',npcName:'오토',role:'마부',
+  line:'말들이 풀숲만 스쳐도 기겁을 해. 오늘은 바퀴에 고임목까지 받쳐 놨어.'};
+ const trader={...placeResident('maren',caravan,1030),npcId:'caravanMaster',npcName:'마렌',role:'상단장',
+  line:'보리여울로 보낼 짐이 아직도 이렇게 쌓여 있네요.'};
+ const escort={...rival,map:caravan,x:1210,line:'네잎풀 초원부터 살피자. 민들레 바람길은 그다음이야.'};
+ function eastCast(map){
+  const step=palaceStep(),list=map.npcs;
+  list.length=0;
+  if(map.storyId===east){
+   if(step===9)list.push(waiting);
+   if(step===10)list.push({...waiting,x:265,line:'바로 앞이 교역마차 야영지야. 왼쪽으로 나가자.'});
+  }else{
+   list.push(driver,trader);
+   if(step>=10)list.push(escort);
+  }
+ }
+ function eastDraw(g,map,view,span,time,sheet,walk){
+  const pose=meeting?.pose;
+  g.save();g.translate(-view,0);
+  if(map.storyId===east&&pose?.road){
+   g.save();g.translate(pose.x,574);g.scale(-1,1);
+   g.fillStyle='#24152460';g.beginPath();g.ellipse(0,-1,23,4,0,0,Math.PI*2);g.fill();
+   if(pose.moving){
+    const i=Math.floor(Math.abs(waiting.x-pose.x)/12)%8;
+    g.drawImage(walk,i%4*280,Math.floor(i/4)*280,280,280,-79,-148,158,158);
+   }else drawKyle(g,sheet,0,0,0,false);
+   g.restore();
+  }else drawResidents(g,map.npcs,view,span,time,sheet);
+  g.restore();
+ }
+ function eastWalk(){
+  if(p.y!==GROUND||Math.abs(p.vy)>.01||StoryEvents.active())return false;
+  const pose={road:true,x:waiting.x,moving:false};
+  const walk=(x,ms,...lines)=>({type:'walk',x,ms,lines,follow:true,update(t){
+   pose.x=p.x-108;pose.moving=t<1;
+  }});
+  return runMeeting([
+   {type:'walk',x:waiting.x+108,ms:Math.max(1,Math.abs(waiting.x+108-p.x)*5),follow:true},
+   {type:'face',dir:-1},
+   walk(1100,2600,kyle('자, 걸으면서 얘기하자. 저기 평원 끝에 마차들 보이지?')),
+   walk(740,2700,thought('저렇게 많이? 보리여울에 장이라도 서는 거야?'),
+    kyle('반대야. 저 마차들, 사흘째 한 발짝도 못 움직이고 있어.')),
+   walk(373,2800,kyle('평원에 토끼 몬스터가 갑자기 불어났대. 길을 온통 뒤덮어서 교역마차가 지나갈 수가 없대.'),
+    thought('그래서 우리한테 토끼를 토벌해 달라고 한 거구나.')),
+   exchange(kyle('그래. 마차가 다시 다닐 수 있게 길을 뚫어 주는 거야. 먼저 야영지에서 상단장 얘기를 들어 보자.'))
+  ],10,pose);
+ }
+ function offerCaravan(person){
+  const hero=p,slot=activeCharacterSlot,book=journal();
+  const speak=(n,line)=>({speaker:n.npcName,caldeonFace:n.frame,line});
+  const greeting=speak(trader,'칼데온에서 오셨군요! 저는 상단장 마렌입니다. 이제야 한숨 돌리겠네요.');
+  const wheel=speak(driver,'어제는 말이 놀라서 마차가 뒤집힐 뻔했어. 고삐를 놓쳤으면 큰일 날 뻔했지.');
+  StoryDialogue.open({id:'caldeon-caravan-offer',npc:trader.npcName,npcId:trader.npcId,
+   confirmLabel:'의뢰 수락',fieldLines:[
+    ...(person===driver?[wheel,greeting]:[greeting,wheel]),
+    thought('다치신 분은 없나요?'),speak(driver,'다행히 다들 무사해. 그런데 보리여울에 가져갈 식량이 벌써 사흘째 여기 묶여 있어.'),
+    kyle('어느 구간이 제일 심합니까?'),
+    speak(trader,'네잎풀 초원에는 클로버 토끼가, 그 너머 민들레 바람길에는 솜털토끼가 몰려 있어요.'),
+    speak(trader,'마차가 지나갈 수 있도록 클로버 토끼 15마리와 솜털토끼 15마리를 토벌해 주시겠어요?')
+   ]},'field',()=>{
+    if(!started||p!==hero||slot!==activeCharacterSlot||journal()!==book||MAPS[p.map]?.storyId!==caravan||
+       palaceStep()!==10||Math.abs(p.x-person.x)>83)return;
+    book.palaceStep=11;book.rabbitKills={clover:0,fluff:0};save();hud();
+   });
+  return true;
+ }
+ function eastFocus(place,step,map){
+  const hunt=step===11,meet=step===9;
+  if(meet&&place===east)return [waiting.x,574,'talk','카일과 대화'];
+  if(step===10&&place===caravan)return [trader.x,574,'talk','상단장 마렌과 대화'];
+  const route={caldeonCommander:academy,caldeonBarracks:academy,caldeonYard:academy,
+   caldeonAcademy:palace,caldeonPalace:city,landing_warrior:gate,caldeonGate:city,caldeonCity:east,
+   caldeonEastGate:caravan,eastCaravan:meet?east:'cloverMeadow',cloverMeadow:caravan,dandelionWay:'cloverMeadow'};
+  if(hunt&&(place==='cloverMeadow'||place==='dandelionWay')){
+   const kills=journal().rabbitKills;
+   if(place==='cloverMeadow'&&kills?.clover>=15&&kills?.fluff<15)route[place]='dandelionWay';
+   else if(place!=='dandelionWay'||kills?.fluff<15||kills?.clover>=15)return [];
+  }
+  const link=(map.fieldLinks||map.localLinks||[]).find(e=>e.to===route[place]);
+  return link?[link.x,574,'dropThrough',MAPS[Story.ids[link.to]].name+' 이동',true]:[];
  }
  const bedX=440;
  function reportCleaning(){
@@ -984,6 +1071,8 @@ const LeafHarbor=(()=>{
   }
   if(!person)return false;
   if(person===guard)return guardTalk();
+  if(!meeting&&person===waiting&&palaceStep()===9)return eastWalk();
+  if(!meeting&&(person===trader||person===driver)&&palaceStep()===10)return offerCaravan(person);
   if(meeting)return true;
   if(person.npcId==='armorMerchant'){
    if(palaceStep()===0){afterSpring();return true}
@@ -1049,6 +1138,7 @@ const LeafHarbor=(()=>{
   if(place===city&&journal()?.cityIntro&&!p.story.springs?.active?.[fountain.id])
    return [fountain.x,fountain.y,'talk','사자 분수 앞에서 생명의 샘 등록'];
   const step=palaceStep(),map=MAPS[p.map];
+  if(step>=9&&Story.ids.caldeonEastGate!=null)return eastFocus(place,step,map);
   if(step===8&&place===academy)return [];
   if(step>=6&&step<=8){
    const room=step===7&&LeafChapter.dustTotal()<10;
@@ -1350,5 +1440,5 @@ const LeafHarbor=(()=>{
   for(const job of Object.keys(docks))installDock(maps,ids,job);
   installCapital(maps,ids);
  }
- return Object.freeze({install,rivalScene,guardTalk,residentTalk,armorDirections,afterSpring,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
+ return Object.freeze({install,actors,eastCast,eastDraw,rivalScene,guardTalk,residentTalk,armorDirections,afterSpring,capitalFocus,land,draw,images,talk,focus,setDeparture,pose,floorAt});
 })();

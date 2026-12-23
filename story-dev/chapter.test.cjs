@@ -1753,7 +1753,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    portraits.key();
   });
   assert(!portraits.box.active());assert(!s.paused);
-  portraits.box.open=originalOpen;
+  const fieldDialogue=portraits.box.open;portraits.box.open=originalOpen;
   if(!skip){
    assert.equal(audience.length,26);
    const memory=audience.flat().join(' ');
@@ -1902,6 +1902,58 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    assert.equal(rival.npcName,'카일');assert.equal(rival.frame,undefined);
    poses.clear();p.x=rival.x;assert(s.talk());assert.equal(conversation.npcId,'kyle');
    field.draw(ctx,380,1280,time/1000);assert.deepEqual([...poses],[0]);finish();
+   for(const name of ['terrain-traversal','ascent-hunt'])vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+name+'.js','utf8'),c);
+   vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+';EastRoad.install(MAPS,Story.ids)',c);
+   assert.equal(L.capitalTask().id,'caldeon:meetKyle');
+   const crossTo=to=>{p.x=L.focus()[0];assert(L.portal());assert.equal(p.map,s.ids[to])};
+   crossTo('caldeonPalace');crossTo('caldeonCity');crossTo('caldeonEastGate');
+   assert.equal(c.MAPS[p.map].npcs[0].npcId,'kyle');
+   const eastField=c.MAPS[p.map].leafField,images=eastField.images();
+   for(const img of images)img.naturalWidth=1800;
+   const steps=new Set();
+   const roadCtx=new Proxy({drawImage(img,x,y){if(img===images[2])steps.add(x+4*y)}},{get:(g,k)=>g[k]??noop});
+   p.x=L.focus()[0]+40;assert(s.talk());events.cancel();await new Promise(setImmediate);
+   assert.equal(L.capitalTask().id,'caldeon:meetKyle');assert(s.talk());
+   let walked=0;
+   await playThrough(skip,()=>{
+    eastField.draw(roadCtx,0,1280,time/1000);
+    if(portraits.box.active()&&p.vx<0&&++walked<50)return;
+    read();
+   });
+   if(!skip){
+    assert.equal(steps.size,8);assert(walked>=50);assert.match(transcript.join(' '),/토끼 몬스터.*교역마차.*토벌/);
+   }
+   assert.equal(p.x,373);assert.equal(L.capitalTask().id,'caldeon:caravan');crossTo('eastCaravan');
+   portraits.box.open=fieldDialogue;
+   const offer=(x,accept)=>{
+    p.x=x;assert(s.talk());
+    const faces=new Set(),lines=[];
+    for(let i=0;i<20&&portraits.box.active();i++){
+     portraits.key();faces.add(portraits.node('.ld-portrait').dataset.face);
+     lines.push(portraits.node('#ld-line').textContent);
+     if(!portraits.node('.ld-choices').hidden&&!accept)portraits.key('ArrowDown');
+     portraits.key();
+    }
+    assert(!portraits.box.active());assert(faces.has('kyle')&&faces.has('caldeon-5')&&faces.has('caldeon-7'));
+    assert.match(lines.join(' '),/클로버 토끼 15마리.*솜털토끼 15마리/);
+   };
+   offer(806,false);assert.equal(L.capitalTask().id,'caldeon:caravan');
+   offer(1030,true);portraits.box.open=originalOpen;
+   p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
+   const hunt=L.capitalTask();assert.equal(hunt.id,'caldeon:rabbits');
+   assert.deepEqual(Array.from(hunt.objectives,v=>v.total),[15,15]);
+   assert(log().tracked.includes(hunt.id));crossTo('cloverMeadow');
+   c.gainXP=n=>{p.xp+=n};
+   const killRabbit=m=>{m.alive=false;s.killed(m,'basic');s.killed(m,'basic')};
+   killRabbit(c.mobs[0]);
+   assert.deepEqual(Array.from(L.capitalTask().objectives,v=>v.count),[1,0]);
+   for(const m of c.mobs.slice(1,17))killRabbit(m);
+   p.x=150;assert(s.useLocalPortal());assert.equal(p.map,s.ids.dandelionWay);
+   for(const m of c.mobs.slice(0,17))killRabbit(m);
+   p.story=JSON.parse(JSON.stringify(p.story));s.restore();
+   assert.deepEqual(Array.from(L.capitalTask().objectives,v=>v.count),[15,15]);
+   c.loadMap(s.ids.caldeonAcademy);
+
   }
   p.x=117;assert(L.portal());p.x=900;assert(s.talk());assert(!events.active());
   assert.equal(conversation.npcId,'royalCommander');
@@ -1951,7 +2003,7 @@ test('F8 east road previews and round trip between the two grasslands',()=>{
   const m=c.MAPS[p.map],art=m.leafField.enter();
   for(const img of art)[img.naturalWidth,img.naturalHeight]=require('./check-map.cjs').dimensions(__dirname+'/dist/'+img.src);
   for(const view of [0,(m.width-1280)/2,m.width-1280])for(const lift of [0,-m.cameraTop/2,-m.cameraTop]){
-   const g={save(){},restore(){},translate(){},scale(){},drawImage(img,x,y,w,h,dx,dy,dw,dh){
+   const g={save(){},restore(){},translate(){},scale(){},beginPath(){},ellipse(){},fill(){},fillText(){},fillRect(){},drawImage(img,x,y,w,h,dx,dy,dw,dh){
     if(!w)return;
     assert(x>=0&&y>=0&&x+w<=img.naturalWidth&&y+h<=img.naturalHeight);
     assert(w>=dw&&h>=dh);
@@ -1959,10 +2011,10 @@ test('F8 east road previews and round trip between the two grasslands',()=>{
    assert(m.leafField.draw(g,view,1280,0,{},lift));
   }
   if(id==='caldeonEastGate'||id==='eastCaravan'){
-   assert.equal(s.localPortals().length,0);assert.equal(s.exit(),undefined);
+   assert.equal(s.localPortals().length,0);assert.equal(m.fieldLinks.length,2);
    assert(!m.traversal);assert.equal(m.platforms.length,0);continue;
   }
-  assert.equal(s.localPortals().length,1);assert.equal(m.platforms.length,24);
+  assert.equal(s.localPortals().length,id==='cloverMeadow'?2:1);assert.equal(m.platforms.length,24);
   t.enter(m);
   for(const r of m.traversal.climbs){
    const on=y=>m.platforms.some(b=>b.y===y&&r.x>b.x+30&&r.x<b.x+b.w-30);
@@ -1978,11 +2030,21 @@ test('F8 east road previews and round trip between the two grasslands',()=>{
  Object.assign(c,{platforms:c.MAPS[p.map].platforms,StoryActors:{minimapEntries:()=>[]},LeafMinimap:{render:d=>c.mini=d},$:()=>null,druidGardenRank:()=>0});
  vm.runInContext(src.match(/function drawLocalMap\(\)\{[^]*?\n\}/)[0],c);
  for(const [x,to,arrival] of [[150,'dandelionWay',4180],[4350,'cloverMeadow',320]]){
-  c.drawLocalMap();assert.deepEqual(Array.from(c.mini.portals,e=>e.x),[x]);
+  c.drawLocalMap();assert.deepEqual(Array.from(c.mini.portals,e=>e.x),x===150?[150,4350]:[x]);
   p.x=x;p.y=474;assert(!c.travelPortal());p.y=574;
   assert(c.travelPortal());assert.equal(p.map,s.ids[to]);assert.equal(p.x,arrival);assert(!c.travelPortal());
  }
  assert.equal(JSON.stringify(p.story.history),history);
+});
+test('F8 east road story starts each new quest with the right cast',()=>{
+ const {s,c,p,L,get,f8}=harborLab();
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+';EastRoad.install(MAPS,Story.ids)',c);
+ for(const id of ['meetKyle','caravan','rabbits']){
+  f8();const q=L.debugRoutes().find(r=>r.id==='caldeon:'+id);
+  assert(q);get('lab-stage').value=q.id;get('lab-jump').onclick();
+  assert.equal(p.map,q.map);assert.equal(L.debugRouteId(),q.id);
+  if(q.npcId)assert(c.MAPS[p.map].npcs.some(n=>n.npcId===q.npcId));
+ }
 });
 test('F8 east road rabbits patrol safe spans, strike, stagger, die and respawn',()=>{
  const {s,c,p,get,f8}=harborLab(),ui=get('lab-map'),sounds=[];

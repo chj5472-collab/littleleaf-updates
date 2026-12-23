@@ -1,9 +1,9 @@
 'use strict';
-// The gate and camp are standalone F8 locations until the town route is authored.
+// The east road runs left from the city gate toward the caravan.
 const EastRoad=(()=>{
  const fields=[
   ['caldeonEastGate','칼데온 성벽 입구 (동쪽)','gate',25],
-  ['eastCaravan','길목 야영지 (낮)','camp',21],
+  ['eastCaravan','교역마차 야영지','camp',21],
   ['cloverMeadow','네잎풀 초원','clover'],
   ['dandelionWay','민들레 바람길','dandelion']
  ];
@@ -46,7 +46,7 @@ const EastRoad=(()=>{
   const hunt=crop==null;
   let art;
   function images(){
-   return art??=[image('east/'+key),...(hunt?[image('ascent/decks'),image('east/turf')]:[])];
+   return art??=[image('east/'+key),...(hunt?[image('ascent/decks'),image('east/turf')]:[image('caldeon/kyle'),image('caldeon/kyle-walk'),LeafHarbor.actors()])];
   }
   function draw(g,view,span,time,state,lift=0){
    const [bg,rock,grass]=images();
@@ -54,6 +54,7 @@ const EastRoad=(()=>{
    g.save();g.imageSmoothingEnabled=false;
    if(!hunt){
     g.drawImage(bg,view,crop,span,720,0,0,span,720);
+    LeafHarbor.eastDraw(g,map,view,span,time,rock,grass);
    }else{
     const u=Math.max(0,Math.min(1,view/(map.width-span)));
     const v=Math.max(0,Math.min(1,lift/-map.cameraTop));
@@ -74,7 +75,7 @@ const EastRoad=(()=>{
    }
    g.restore();return true;
   }
-  return {images,enter:images,draw,shadow:(...args)=>WindForest.shadow(...args),slime:()=>false,burst(){},sign(){}};
+  return {images,enter(){if(!hunt)LeafHarbor.eastCast(map);return images()},draw,shadow:(...args)=>WindForest.shadow(...args),slime:()=>false,burst(){},sign(){}};
  }
  function install(maps,ids){
   if(ids.caldeonEastGate!=null)return;
@@ -95,6 +96,18 @@ const EastRoad=(()=>{
   const clover=maps[ids.cloverMeadow],wind=maps[ids.dandelionWay];
   clover.localLinks.push({to:wind.storyId,x:150,arrival:wind.width-320,dir:-1});
   wind.localLinks.push({to:clover.storyId,x:wind.width-150,arrival:320,dir:1});
+  const city=maps[ids.caldeonCity],gate=maps[ids.caldeonEastGate],camp=maps[ids.eastCaravan];
+  const connect=(a,b,x,arrival,dir)=>{
+   const from=a.storyId,to=b.storyId;
+   Windhaven.data.links.push({id:from+'_to_'+to,from,to,x,y:574,rangeX:62,rangeY:20,
+    arrival:{x:arrival,y:574,dir},kind:'caldeon',ascent:true,label:b.name});
+   a.fieldLinks=Windhaven.linksFrom(from);
+  };
+  delete gate.localLinks;delete camp.localLinks;
+  connect(city,gate,155,1490,-1);connect(gate,city,1640,320,1);
+  connect(gate,camp,125,1650,-1);connect(camp,gate,1840,325,1);
+  connect(camp,clover,125,4180,-1);
+  clover.localLinks.push({to:camp.storyId,x:4350,arrival:320,dir:1});
   for(const m of [clover,wind])m.returnLinks=m.localLinks.map(e=>e.to);
  }
  return Object.freeze({install});

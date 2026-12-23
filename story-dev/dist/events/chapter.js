@@ -157,6 +157,13 @@ window.LeafChapter=(()=>{
   if(n<=3&&action!=='record'&&!(n===3&&action==='report'))Story.refreshChapter();
  }
  function record(kind,key,extra={}){
+  // AscentHunt only emits this event after validating the spawn and paying it once.
+  if(kind==='kill'&&state()?.palaceStep===11&&MAPS[p.map]?.rabbit===key){
+   const mob=extra.mob,kills=state().rabbitKills;
+   const species=key==='cloverRabbit'?'clover':key==='puffRabbit'?'fluff':null;
+   if(!species||!kills||kills[species]>=15||!mob?.paid||mob.alive||mob.monsterId!==key||!mobs.includes(mob))return false;
+   kills[species]++;save();return true;
+  }
   if(!on())return false;
   return api.record(activeCharacterSlot,current().id,{kind,key,...extra});
  }
@@ -728,7 +735,7 @@ window.LeafChapter=(()=>{
    objectives:[{kind:'spring',label:'칼데온 생명의 샘 등록',count:Number(done),total:1}]};
  }
  function palaceQuests(preview=false){
-  const step=preview?8:state()?.palaceStep||0;
+  const step=preview?11:state()?.palaceStep||0;
   if(!step||!preview&&!cityRegistered())return [];
   const armorer=MAPS[Story.ids.caldeonCity]?.npcs?.find(n=>n.npcId==='armorMerchant')?.npcName||'방어구 상인';
   const quests=[
@@ -780,6 +787,28 @@ window.LeafChapter=(()=>{
     if(step>=8)sweepQuest('drill','검 끝과 빗자루 끝',training,'academyDust',5,step>=9);
    }
   }
+  const ids=Story.ids;
+  if(step>=9&&ids.caldeonEastGate!=null){
+   const task=(key,title,map,requestMap,npc,npcId,description,objectives,done)=>{
+    quests.push({id:'caldeon:'+key,type:'main',level:10,title,map,region:MAPS[map].name,requestMap,npc,npcId,
+     targetNpcId:objectives[0].kind==='talk'?npcId:undefined,description,objectives,
+     status:done?'completed':'active',claimed:done,reward:null});
+   };
+   task('meetKyle','빗자루는 두고 와',ids.caldeonEastGate,ids.caldeonAcademy,'카일','kyle',
+    '무기를 챙겨 시가지 왼쪽의 동쪽 성벽 입구에서 카일을 만나자. 항구와 이어진 성문은 반대편에 있다.',
+    [{kind:'talk',label:'동쪽 성벽 입구에서 카일 만나기',count:Number(step>9),total:1}],step>9);
+   if(step>=10)task('caravan','멈춰 선 교역마차',ids.eastCaravan,ids.caldeonEastGate,'마렌','caravanMaster',
+    '동쪽 성벽 왼쪽 끝 포탈을 지나 야영지에서 상단장 마렌이나 마부 오토에게 사정을 듣자.',
+    [{kind:'talk',label:'교역마차 야영지에서 의뢰 받기',count:Number(step>10),total:1}],step>10);
+   if(step>=11){
+    const kills=state()?.rabbitKills||{};
+    task('rabbits','평원에 길을 열어라',kills.clover>=15?ids.dandelionWay:ids.cloverMeadow,ids.eastCaravan,'마렌','caravanMaster',
+     '보리여울로 가는 교역마차가 지나갈 수 있도록 두 평원의 토끼 몬스터를 토벌하자.',[
+      {kind:'kill',label:'클로버 토끼',monsterId:'cloverRabbit',map:ids.cloverMeadow,count:kills.clover||0,total:15},
+      {kind:'kill',label:'솜털토끼',monsterId:'puffRabbit',map:ids.dandelionWay,count:kills.fluff||0,total:15}
+     ],false);
+   }
+  }
   return quests;
  }
  // Build the F8 menu from the real journal titles, independent of the current save.
@@ -819,8 +848,11 @@ window.LeafChapter=(()=>{
    Object.assign(j,{farewellJob:job,passageJob:job,arrivedJob:job,gatePermit:q.id!=='caldeon:gate',
     cityIntro:q.step!=null,palaceStep:({
      'caldeon:cleanReport':4,'caldeon:rest':5,'caldeon:morning':6,
-     'caldeon:roomAgain':7,'caldeon:morningReport':7,'caldeon:drill':8
+     'caldeon:roomAgain':7,'caldeon:morningReport':7,'caldeon:drill':8,
+     'caldeon:meetKyle':9,'caldeon:caravan':10,'caldeon:rabbits':11
     })[q.id]??q.step??0});
+   if(j.palaceStep>=9)j.academyDust=31;
+   if(j.palaceStep===11)j.rabbitKills={clover:0,fluff:0};
    if(q.step>=9)j.roomDust=(1<<dustCount)-1;
    if(q.step>=5)Object.assign(j,{dustCleared:(1<<dustCount)-1,dustThought:dustCount});
    const springs=a.springs??={};
