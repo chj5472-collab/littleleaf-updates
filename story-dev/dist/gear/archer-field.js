@@ -11,7 +11,7 @@
  }
  const shared=()=>window.LeafSharedWear?.current()??null;
  const weaponLook=()=>window.LeafWeaponWear?.current()??null;
- const active=()=>p?.job==='archer'&&!p.secondJob&&(shared()||weaponLook()||p.equipment?.armor===false);
+ const active=()=>!window.LeafFieldOutfit?.painting&&p?.job==='archer'&&!p.secondJob&&(shared()||weaponLook()||p.equipment?.armor===false);
  const current=s=>batch===s&&active()&&s.look===shared()&&s.weaponLook===weaponLook()&&p===s.actor&&p.equipment.weapon===s.weapon&&custom.gender===s.sex;
  const contexts=new WeakMap();
  let batch=null;

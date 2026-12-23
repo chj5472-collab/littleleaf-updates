@@ -11,7 +11,7 @@
  }
  const shared=()=>window.LeafSharedWear?.current()??null;
  const weaponLook=()=>window.LeafWeaponWear?.current()??null;
- const active=()=>p?.job==='fighter'&&!p.secondJob&&(shared()||weaponLook()||p.equipment?.armor===false);
+ const active=()=>!window.LeafFieldOutfit?.painting&&p?.job==='fighter'&&!p.secondJob&&(shared()||weaponLook()||p.equipment?.armor===false);
  const sex=()=>custom.gender==='female'?'female':'male';
  let state=null;
  const current=s=>state===s&&active()&&s.look===shared()&&s.weaponLook===weaponLook()&&s.actor===p&&s.sex===sex();

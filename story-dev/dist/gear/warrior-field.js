@@ -136,6 +136,7 @@
  }
  portraitLayer=function(id,folder){
   const image=art.apply(this,arguments);
+  if(window.LeafFieldOutfit?.painting)return image;
   if(batch&&!relevant(batch))release();
   if(!Object.hasOwn(profiles,folder)||p?.job!==folder||p.secondJob||(!activeLook()&&!weaponLook()&&p.equipment?.armor!==false)||
      !image?.complete||!image.naturalWidth)return image;
@@ -163,4 +164,232 @@
   }
   return image;
  };
+})();
+
+// Equipped first-job outfits use the exact cell selected by hero(). Draw only
+// that cell (not an entire action sheet), so even a one-shot skill is dressed
+// on its first use. Preview outfits continue to use their own renderer above.
+window.LeafFieldOutfit=(()=>{
+ const Math=window.Math;
+ const parts={warrior:window.LeafWarriorParts,mage:window.LeafMageParts,
+  fighter:window.LeafFighterParts,archer:window.LeafArcherParts};
+ const views=new WeakMap(),paths=new WeakMap();
+ const limit=24*1024*1024;
+ let pack,frames,painting=false;
+ const cloth=[
+  ['894727','d1af82','805233','955730'],
+  ['c48438','613e58','dfbf9b','62361e'],
+  ['6c789f','534954','8f7566','a18c78'],
+  ['375644','483934','79625a','756960'],
+  ['b8b9ca','a1a2b4','9b9cb2','afb2c5']
+ ].map(row=>row.map(hex=>hex.match(/../g).map(n=>parseInt(n,16))));
+ const metals=['a69993','d6a249','7eaeed','97a995','c3c7da'].map(hex=>hex.match(/../g).map(n=>parseInt(n,16)));
+ const tint=(item,col)=>item?.warriorBasic?cloth[item.tier][col]:item?.rgb;
+ const surface=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+ function template(s,k,gear,atlas,image){
+  const f=window.LeafJobLayers.frame(s,k),cell=s.frames[k],r=cell.rig,R=s.ref;
+  const {hat,cape,shirt,pants,gloves,boots,weapon}=gear;
+  const {l,t,W,H,mask}=cell;
+  // Leave air outside the original cell for feathers, ears and cape hems.
+  const scale=Math.min(1,246/R),pad=Math.ceil(R*.36*scale);
+  const w=Math.ceil(W*scale),h=Math.ceil(H*scale),out=surface(w+2*pad,h+2*pad);
+  const g=out.getContext('2d',{willReadFrequently:true}),sx=w/W,sy=h/H;
+  g.drawImage(image,f.sx+l,f.sy+t,W,H,pad,pad,w,h);
+  const px=g.getImageData(pad,pad,w,h),d=px.data;
+  const bare=!shirt&&frames.actor.equipment?.armor===false;
+  if(bare){
+   const reduced=new Uint8Array(w*h);
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++)
+    reduced[y*w+x]=mask[Math.floor((y+.5)/sy)*W+Math.floor((x+.5)/sx)];
+   d.set(parts[s.job].paint({mask:reduced},d,'cloth'));
+  }
+  const palettes=[null,null,tint(shirt,0),tint(pants,1),tint(boots,3),tint(gloves,2),
+   weapon&&metals[weapon.tier],s.job==='warrior'?weapon&&metals[weapon.tier]:cape?.rgb];
+  const head=hat&&window.LeafHatFit.job(s,k);
+  const cs=head&&Math.cos(head.angle),sn=head&&Math.sin(head.angle);
+  function stamp(it,x,y,width,height,cut=96){
+   if(it.warriorBasic){
+    const [a,b]=it.rect;g.drawImage(atlas,a,b,96,cut,x,y,width,height);
+   }else window.LeafSharedArmor.stamp(g,it,x,y,width,height,cut);
+  }
+  // Sample the real chest, glove cuffs and boot panels in local coordinates.
+  // The source labels clip them to the moving garment, never the face or hands.
+  g.save();g.clearRect(0,0,out.width,out.height);
+  g.translate(pad-l*sx,pad-t*sy);g.scale(sx,sy);
+  if(shirt){
+   g.save();g.translate(...r.shirtCenter);g.rotate(r.shoulderRad);
+   stamp(shirt,-R*.142,-R*.128,R*.284,R*.275);g.restore();
+  }
+  if(boots)for(const [x,y] of r.bootTops)stamp(boots,x-R*.095,y-R*.02,R*.185,R*.22);
+  if(gloves)for(const pt of [r.gripZone,r.freeHandZone])if(pt)stamp(gloves,pt[0]-R*.083,pt[1]-R*.086,R*.16,R*.16);
+  if(weapon){
+   const off=r.offhand;
+   if(off?.center){
+    const [x,y]=off.center,[a,b]=off.radii;
+    const u=weapon.tier<3?61:46;
+    stamp(weapon,x-u*a/30,y-54*b/36,96*a/30,96*b/36);
+   }
+   if(weapon.kit==='greatsword'&&r.guard&&r.bladeLength>0){
+    g.save();g.translate(...r.guard);g.rotate(r.bladeRad-2.35619);
+    const unit=r.bladeLength/94;
+    stamp(weapon,-72*unit,-24*unit,96*unit,96*unit);g.restore();
+   }
+  }
+  g.restore();
+  const texture=g.getImageData(pad,pad,w,h).data;
+  g.clearRect(0,0,out.width,out.height);
+  const front=hat?g.createImageData(w,h):null;
+  const off=r.offhand,steel=weapon?.tier;
+  const axis=a=>a?.guard&&a.bladeLength>0?{guard:a.guard,co:Math.cos(a.bladeRad)/a.bladeLength,si:Math.sin(a.bladeRad)/a.bladeLength}:null;
+  const main=axis(r),other=axis(off)??main;
+  for(let y=0;y<h;y++){
+   const row=Math.floor((y+.5)/sy)*W;
+   for(let x=0;x<w;x++){
+    const i=4*(y*w+x);if(!d[i+3])continue;
+    const id=mask[row+Math.floor((x+.5)/sx)],rgb=palettes[id];
+    const ax=l+x/sx,ay=t+y/sy;
+    if(head&&id===1){
+     const dx=ax-head.x,dy=ay-head.y;
+     if(dy*cs-dx*sn<-.18*head.width&&Math.abs(dx*cs+dy*sn)<.56*head.width)d[i+3]=0;
+    }
+    if(rgb){
+     const v=(3*d[i]+5*d[i+1]+2*d[i+2])*.1;
+     if(v>24){
+      const blade=weapon&&(id===6||id===7),shield=blade&&id===7&&off?.center;
+      const weight=id===3||!blade&&id===7?0:texture[i+3]/255*(shield?.93:blade?.8:.68);
+      const light=Math.min(1,v/(blade?172:139)),shine=Math.max(0,(v-144)/120);
+      let line=false;
+      if(blade&&!shield){
+       const a=id===7?other:main;
+       if(a){
+        const dx=ax-a.guard[0],dy=ay-a.guard[1],co=a.co,si=a.si;
+        const u=dx*co+dy*si,b=Math.abs(dy*co-dx*si);
+        line=u>.09&&u<.83&&(steel===2?Math.abs(Math.abs(u*5%1-.5)*.16+b-.065)<.016:
+         steel===4?b<.015||Math.abs(u-.21)<.018:b<.014);
+       }
+      }
+      for(let j=0;j<3;j++){
+       const color=rgb[j]*light+(255-rgb[j])*shine;
+       const sample=texture[i+j]*(.55+.45*light);
+       d[i+j]=line?(.4*color+.6*255):color*(1-weight)+sample*weight;
+      }
+     }
+    }
+    if(front&&(id===6||id===7&&s.job==='warrior'||id>=10||id===8)){
+     for(let n=0;n<4;n++)front.data[i+n]=d[i+n];
+    }
+   }
+  }
+  g.putImageData(px,pad,pad);
+  g.save();g.translate(pad-l*sx,pad-t*sy);g.scale(sx,sy);
+  if(cape){
+   g.save();g.globalCompositeOperation='destination-over';
+   g.translate(...r.cape);
+   const tilt=Math.atan2(r.cape[0]-r.hip[0],r.hip[1]-r.cape[1]);
+   g.rotate(Math.max(-.65,Math.min(.65,tilt))+(s.move.includes('walk')?.32:s.move.includes('jump')?.48:.13));
+   stamp(cape,-R*.27,-R*.04,R*.39,R*.48);g.restore();
+  }
+  if(head){
+   const tier=hat.tier,wide=tier===2||tier===3||hat.set==='rage';
+   const width=head.width*(wide?1.53:1.24);
+   const cut=hat.warriorBasic?[52,57,65,50,61][tier]:hat.set==='rabbit'?78:83;
+   const height=width*(hat.set==='rabbit'?1.03:hat.set==='fairy'?.94:tier===4?.93:.58);
+   g.save();g.translate(head.x,head.y);g.rotate(head.angle);
+   if(tier===4||tier===1)g.scale(-1,1);
+   stamp(hat,-width*.5,-height-width*(tier===4?.065:.045),width,height,cut);g.restore();
+  }
+  g.restore();
+  if(front){
+   const overlay=surface(w,h);overlay.getContext('2d').putImageData(front,0,0);
+   g.drawImage(overlay,pad,pad);overlay.width=0;
+  }
+  return {image:out,x:l-pad/sx,y:t-pad/sy,w:out.width/sx,h:out.height/sy};
+ }
+ function prepare(actor,sex,items){
+  const job=actor.job,kit=job==='fighter'?'unarmed':actor.equipment?.weapon||'unarmed';
+  const key=job+'/'+sex+'/'+kit;
+  if(pack?.key!==key){
+   pack?.controller.abort();
+   const profile=parts[job],controller=new AbortController();
+   const next=pack={key,controller};
+   next.ready=Promise.all([(profile.loadPack??profile.load)(sex,kit,controller.signal),
+    job==='warrior'?window.LeafFirstJob.basicIcons():null,window.LeafSharedArmor.ready])
+    .then(([index,atlas])=>{if(pack===next)Object.assign(next,{index,atlas})})
+    .catch(e=>{if(!controller.signal.aborted)console.warn('필드 장비 원본 로드 실패',key,e)});
+  }
+  if(frames?.items!==items||frames.pack!==pack||frames.actor!==actor||frames.uniform!==actor.equipment?.armor)
+   frames={actor,pack,items,uniform:actor.equipment?.armor,cache:new Map(),bytes:0};
+  return pack.ready;
+ }
+ function obtain(s,k,image){
+  const key=s.frames[k],cache=frames.cache;
+  let piece=cache.get(key);
+  if(piece===undefined){
+   try{piece=template(s,k,frames.items,pack.atlas,image)}
+   catch(e){console.warn('필드 장비 합성 실패',s.path,k,e);piece=null}
+   if(piece){
+    frames.bytes+=piece.image.width*piece.image.height*4;
+    while(cache.size&&frames.bytes>limit){
+     const oldest=cache.keys().next().value,old=cache.get(oldest);
+     if(old){frames.bytes-=old.image.width*old.image.height*4;old.image.width=0}
+     cache.delete(oldest);
+    }
+   }
+  }
+  cache.delete(key);cache.set(key,piece);
+  return piece;
+ }
+ function draw(g,image,args){
+  if(!pack?.index||!image||args.length!==8&&args.length!==4)return g.drawImage(image,...args);
+  let path=paths.get(image);
+  if(path===undefined){
+   path=(image.src||'').match(/assets\/(?:warrior|mage|fighter|archer)\/[\w/-]+\.webp/)?.[0]||'';
+   paths.set(image,path);
+  }
+  const s=pack.index.get(path);
+  if(!s||image.naturalWidth!==s.width||image.naturalHeight!==s.height)return g.drawImage(image,...args);
+  const [sx,sy,w,h,x,y,dw,dh]=args.length===8?args:[0,0,s.width,s.height,...args];
+  const k=Math.round(sy/h)*s.cols+Math.round(sx/w)-s.first;
+  if(!s.frames[k]||Math.abs(w-s.width/s.cols)>.01||Math.abs(h-s.height/s.rows)>.01||
+   Math.abs(sx-Math.round(sx/w)*w)>.01||Math.abs(sy-Math.round(sy/h)*h)>.01)return g.drawImage(image,...args);
+  const piece=obtain(s,k,image);
+  // Prepare a single upcoming pose only when the renderer has spare time.
+  const owner=frames,next=k+1;
+  if(window.requestIdleCallback&&s.frames[next]&&!owner.pending&&!owner.cache.has(s.frames[next])){
+   owner.pending=true;
+   window.requestIdleCallback(deadline=>{
+    owner.pending=false;
+    if(owner===frames&&owner.pack===pack&&owner.actor===p&&deadline.timeRemaining()>6&&!owner.cache.has(s.frames[next]))
+     obtain(s,next,image);
+   });
+  }
+  if(!piece)return g.drawImage(image,...args);
+  return g.drawImage(piece.image,x+piece.x*dw/w,y+piece.y*dh/h,piece.w*dw/w,piece.h*dh/h);
+ }
+ function view(g){
+  if(!views.has(g)){
+   const methods=new Map([['drawImage',(image,...args)=>draw(g,image,args)]]);
+   views.set(g,new Proxy(g,{get(target,key){
+    if(methods.has(key))return methods.get(key);
+    const value=target[key];if(typeof value!=='function')return value;
+    const fn=value.bind(target);methods.set(key,fn);return fn;
+   },set(target,key,value){target[key]=value;return true}}));
+  }
+  return views.get(g);
+ }
+ const native=window.hero;
+ if(typeof native==='function')window.hero=function(g,x,y,scale,walk,pose,npc,front){
+  if(!npc&&!front&&pack&&(frames?.actor!==p||!p?.job||p.secondJob)){
+   pack.controller.abort();pack=frames=null;
+  }
+  if(npc||front||painting||!p?.job||p.secondJob||!parts[p.job]||window.LeafSharedWear.preview()||window.LeafWeaponWear?.preview())
+   return native.apply(this,arguments);
+  const items=window.LeafFirstJob.load(p).items;
+  if(!Object.keys(items).length){pack?.controller.abort();pack=frames=null;return native.apply(this,arguments)}
+  prepare(p,custom.gender==='female'?'female':'male',items);
+  painting=true;
+  try{return native.call(this,view(g),x,y,scale,walk,pose,npc,front)}
+  finally{painting=false}
+ };
+ return Object.freeze({prepare,get painting(){return painting}});
 })();

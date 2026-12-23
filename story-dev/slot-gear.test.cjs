@@ -108,3 +108,34 @@ test('shared sets work across jobs, legacy, pending and mismatched gear cannot b
  assert.equal(api.equip(c.p,0,shared[0].slot,'pending'),false);
  assert.equal(api.rows(c.p).length,0);
 });
+
+test('field uses the current frame, caches by outfit and never repaints effects or NPCs',async()=>{
+ const {api,c}=profession();
+ const src='assets/warrior/male-greatsword-walk.webp',image={src,naturalWidth:2,naturalHeight:1};
+ const effect={src:'assets/warrior/double-trail.webp'};
+ const cells=[0,1].map(()=>({l:0,t:0,W:1,H:1,mask:[6],rig:{}}));
+ const sheet={path:src,root:[0,1],job:'warrior',ref:1,width:2,height:1,cols:2,rows:1,first:0,count:2,frames:cells};
+ const draws=[],idle=[],g={drawImage:im=>draws.push(im)};
+ const ctx=new Proxy({getImageData:()=>({data:new Uint8ClampedArray([100,120,140,255])})},{get:(o,k)=>o[k]??(()=>{})});
+ c.document={createElement:()=>({getContext:()=>ctx})};
+ c.AbortController=AbortController;c.requestIdleCallback=fn=>idle.push(fn);
+ c.custom={gender:'male'};c.p.equipment={weapon:'greatsword'};
+ c.portraitLayer=()=>image;
+ c.hero=(context,x)=>{context.drawImage(image,x,0,1,1,0,0,1,1);context.drawImage(effect,0,0,1,1)};
+ c.LeafJobLayers=require('./dist/gear/job-layers.js');
+ c.LeafWarriorParts={load:async()=>new Map([[src,sheet]])};
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/warrior-field.js','utf8'),c);
+ const set=async tier=>{
+  const item=api.stock.find(it=>it.kit==='greatsword'&&it.tier===tier);
+  c.p.gear={version:1,inventory:[{uid:'a',itemId:item.id}],firstEquipped:{weapon:'a'}};
+  await c.LeafFieldOutfit.prepare(c.p,'male',api.load(c.p).items);
+ };
+ await set(1);
+ c.hero(g,0);c.hero(g,0);
+ assert.notEqual(draws[0],image);assert.equal(draws[1],effect);assert.equal(draws[0],draws[2]);
+ await set(2);idle.shift()({timeRemaining:()=>50});c.hero(g,0);
+ assert.notEqual(draws[0],draws[4]);assert.notEqual(draws[4],image);
+ c.hero(g,1);assert.notEqual(draws[6],draws[4]);
+ c.hero(g,0,0,1,0,null,true);assert.equal(draws[8],image);
+ c.p.gear={version:1,inventory:[]};c.hero(g,0);assert.equal(draws[10],image);
+});

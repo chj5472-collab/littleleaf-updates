@@ -189,7 +189,11 @@ window.LeafFirstJob=(()=>{
   if(ids.length)prepare(a.job);
   l={visible,weaponLevel,style:a.gear.firstStyle,policy:window.LeafOptions,gear:a.gear,job:a.job,level:a.level,kit:a.equipment?.weapon,uniform:a.equipment?.armor,items:selected,stats,counts,buffs,
    look:ids.length?armor.outfit(ids,a.job):null};
-  cache.set(a,l);return l;
+  cache.set(a,l);
+  // Begin decoding at equip/load time, before the next visible action.
+  if(typeof p!=='undefined'&&a===p&&typeof custom!=='undefined'&&Object.keys(selected).length)
+   window.LeafFieldOutfit?.prepare(a,custom.gender==='female'?'female':'male',selected);
+  return l;
  }
  function stat(a,k){return load(a).stats[k]||0}
  function bonus(a,base){
