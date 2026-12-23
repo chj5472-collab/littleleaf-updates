@@ -620,6 +620,32 @@ function dialogue(c){
  delete c.addEventListener;
  return {box,node,key:(code='Space')=>press({code,stopImmediatePropagation:noop,preventDefault:noop})};
 }
+test('dialogue portraits switch between sheets and full images in both directions',()=>{
+ const {c}=world(),{box,key,node}=dialogue(c);
+ c.custom.gender='female';
+ const face=node('.ld-portrait');
+ const check=(id,size,position)=>{
+  assert.equal(face.dataset.face,id);
+  assert.equal(face.style.backgroundSize,size);
+  assert.equal(face.style.backgroundPosition,position);
+ };
+ box.open({id:'caravan-portraits',fieldLines:[
+  {speaker:'로웬',line:'어디 갔었소?'},
+  {speaker:'모험가',line:'저는…'},
+  {speaker:'로웬',expression:'angry',line:'이보시오!'},
+  {speaker:'테오',line:'여기요!'}
+ ]},'field',()=>{});
+ check('rowen','contain','center bottom');
+ key();key();check('adventurers1','200% 100%','100% 0%');
+ assert.equal(face.style.transform,'scaleX(-1)');
+ key();key();check('rowen-angry','contain','center bottom');
+ assert.equal(face.style.transform,'none');
+ key();key();check('theo','contain','center bottom');
+ key('Backspace');check('rowen-angry','contain','center bottom');
+ key('Backspace');check('adventurers1','200% 100%','100% 0%');
+ key('Backspace');check('rowen','contain','center bottom');
+ key('Escape');
+});
 test('forest entry waits for loading, opens the original monologue automatically and never needs a self-report',()=>{
  for(const chapter of [false,true]){
   const {s,c,L}=world(),p=c.p,{box,node,key}=dialogue(c);
@@ -1622,10 +1648,12 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
    if(n.npcId==='caldeonGuard'){
     assert.equal(face.dataset.face,'gate-guard');
     assert.match(face.style.backgroundImage,/gate-guard[.]webp/);
-    assert.equal(face.style.backgroundSize,'100% 100%');
+    assert.equal(face.style.backgroundSize,'contain');
+    assert.equal(face.style.backgroundPosition,'center bottom');
    }else{
     assert.equal(face.dataset.face,'caldeon-'+n.frame);
     assert.match(face.style.backgroundImage,/caldeon\/portraits/);
+    assert.equal(face.style.backgroundSize,'400% 400%');
    }
    seen.add(face.style.backgroundImage+face.style.backgroundPosition);
    for(let i=0;i<6&&box.active();i++)key();
@@ -1957,6 +1985,10 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
      faces.add(face);
      if(face==='marien')assert.match(portrait.style.backgroundImage,/marien-warm-face\.webp/);
      if(face==='rowen')assert.match(portrait.style.backgroundImage,/rowen-face\.webp/);
+     if(['rowen','marien','kyle'].includes(face)){
+      assert.equal(portrait.style.backgroundSize,'contain');
+      assert.equal(portrait.style.backgroundPosition,'center bottom');
+     }
      lines.push(portraits.node('#ld-line').textContent);
      if(!portraits.node('.ld-choices').hidden&&!accept)portraits.key('ArrowDown');
      portraits.key();

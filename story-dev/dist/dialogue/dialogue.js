@@ -267,6 +267,19 @@ const StoryDialogue=(()=>{
   if(!job||index===0)return;
   clearTimeout(timer);index--;show();reveal();
  }
+ // One portrait always fits in full. Sheets use square cells, one per speaker or expression.
+ function setPortrait(src,cols=1,rows=1,cell=0){
+  const style=portrait.style;
+  style.backgroundImage='url("'+src+'")';
+  if(cols===1&&rows===1){
+   style.backgroundSize='contain';
+   style.backgroundPosition='center bottom';
+   return;
+  }
+  const offset=(i,count)=>count>1?i*100/(count-1)+'%':'0%';
+  style.backgroundSize=cols*100+'% '+rows*100+'%';
+  style.backgroundPosition=offset(cell%cols,cols)+' '+offset(Math.floor(cell/cols),rows);
+ }
  function show(){
   summary.hidden=true;
   historyBar.hidden=job.lines.length<2;
@@ -298,10 +311,13 @@ const StoryDialogue=(()=>{
   const key=angryRowen?'rowen-angry':caravan|| (kyle?'kyle':sentry?'gate-guard':capital?'caldeon-'+face:mira?'miraHarbor':care?'elina-care':sheet+slot);
   if(portrait.dataset.face!==key){
    portrait.dataset.face=key;
-   const caravanFace=caravan==='marien'?'marien-warm':key;
-   portrait.style.backgroundImage=caravan?'url("assets/story/remorse/'+caravanFace+'-face.webp")':kyle?'url("assets/story/caldeon/kyle-face.webp")':sentry?'url("assets/story/caldeon/gate-guard.webp")':capital?'url("assets/story/caldeon/portraits.webp")':mira?'url("assets/story/harbor/mira.webp")':'url("dialogue/'+(care?'elina-care':sheet)+'.webp")';
-   portrait.style.backgroundSize=angryRowen||caravan==='marien'?'contain':caravan||kyle||sentry?'100% 100%':capital?'400% 400%':mira?'82% auto':care?'100% 100%':columns*100+'% '+(columns===3?200:100)+'%';
-   portrait.style.backgroundPosition=caravan||kyle?'center':capital?(face%4)*100/3+'% '+Math.floor(face/4)*100/3+'%':mira?'center top':(slot%columns)*100/(columns-1)+'% '+(slot>=columns?100:0)+'%';
+   if(caravan)setPortrait('assets/story/remorse/'+(caravan==='marien'?'marien-warm':key)+'-face.webp');
+   else if(kyle)setPortrait('assets/story/caldeon/kyle-face.webp');
+   else if(sentry)setPortrait('assets/story/caldeon/gate-guard.webp');
+   else if(capital)setPortrait('assets/story/caldeon/portraits.webp',4,4,face);
+   else if(mira)setPortrait('assets/story/harbor/mira.webp');
+   else if(care)setPortrait('dialogue/elina-care.webp');
+   else setPortrait('dialogue/'+sheet+'.webp',columns,columns===3?2:1,slot);
    portrait.style.transform=hero||mira?'scaleX(-1)':'none';
    portrait.animate([{opacity:0,translate:hero?'9% 0':'-9% 0'},{opacity:1,translate:'0 0'}],{duration:220,easing:'ease-out'});
   }
