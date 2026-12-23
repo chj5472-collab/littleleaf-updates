@@ -1939,7 +1939,11 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
     p.x=x;assert(s.talk());
     const faces=new Set(),lines=[];
     for(let i=0;i<20&&portraits.box.active();i++){
-     portraits.key();faces.add(portraits.node('.ld-portrait').dataset.face);
+     portraits.key();
+     const portrait=portraits.node('.ld-portrait'),face=portrait.dataset.face;
+     faces.add(face);
+     if(face==='marien')assert.match(portrait.style.backgroundImage,/marien-warm-face\.webp/);
+     if(face==='rowen')assert.match(portrait.style.backgroundImage,/rowen-face\.webp/);
      lines.push(portraits.node('#ld-line').textContent);
      if(!portraits.node('.ld-choices').hidden&&!accept)portraits.key('ArrowDown');
      portraits.key();
@@ -2017,8 +2021,22 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    const mix={music:{gain:gain(1)},fx:{gain:gain(.8)},ac:{currentTime:0}};
    c.leafSound.storyBus=()=>mix;c.leafSound.sceneVolume=()=>.27;
    const expected='assets/story/remorse/LittleLeaf-Tears-'+(skip?'Female':'Male')+'.mp4';
+   const shout=node('aside');
+   let angryFace,shouted=false,replied=false;
+   shout.append=img=>{angryFace=img};
    L.tick();assert.equal(video.src,expected);
+   assert(shout.hidden);
+   assert.equal(angryFace.src,'assets/story/remorse/rowen-angry-face.webp');
    await playThrough(false,()=>{
+    if(!shout.hidden){
+     assert(!replied);
+     assert.equal(shout.textContent,'로웬\n도대체 어디 있다 지금 오는 거요!');
+     if(shout.style.opacity===1)shouted=true;
+    }
+    if(node('div').textContent?.includes('저, 저는……')){
+     assert(shouted&&shout.hidden);
+     replied=true;
+    }
     if(video.hidden)return;
     const prelude=clips.find(a=>a.src.endsWith('regret.ogg'));
     assert(prelude.played&&prelude.paused&&prelude.volume===0);
@@ -2029,6 +2047,7 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
     if(skip&&video.currentTime>2)key('Escape');
     else if(video.currentTime>=9)video.ended=true;
    });
+   assert(replied&&shout.hidden);
    assert.equal(mix.music.gain.value,1);assert.equal(mix.fx.gain.value,.8);
    assert.deepEqual(played,[expected]);assert(video.hidden);assert(!video.src);
    assert(video.currentTime>=(skip?2:9));assert.equal(p.map,s.ids.caldeonCity);

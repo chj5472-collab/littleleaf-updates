@@ -121,7 +121,7 @@ const RabbitStory=(()=>{
  const refusal='안 돼. 토끼를 다 잡기 전까진 갈 수 없어.';
  const book=()=>p.story?.journal?.windhaven;
  const total=j=>(j?.rabbitKills?.clover||0)+(j?.rabbitKills?.fluff||0);
- let pose,live,scene,voice,bed,busy=false;
+ let pose,live,scene,shout,voice,bed,busy=false;
  function sprite(key){
   if(!art.has(key)){
    const im=new Image();
@@ -203,8 +203,8 @@ const RabbitStory=(()=>{
    gain.linearRampToValueAtTime(level,ac.currentTime+.8);
   }
  }
- function label(){
-  const el=document.createElement('div');
+ function label(tag='div'){
+  const el=document.createElement(tag);
   el.style.cssText='position:absolute;left:4%;width:92%;bottom:8.5%;pointer-events:none;text-align:center;z-index:9999;white-space:pre-line;word-break:keep-all;font:bold clamp(18px,2.1vw,36px)/1.6 sans-serif;color:#fff9e9;text-shadow:0 2px 3px #000,0 0 12px #100900,0 0 24px #000';
   el.hidden=true;return el;
  }
@@ -215,13 +215,25 @@ const RabbitStory=(()=>{
   let done=false;
   return ()=>{if(!done){done=true;fn()}};
  }
+ const lineOpacity=t=>Math.min(1,t*9,(1-t)*7);
  function line(who,text,ms=2300,update){
   scene??=label();
   return {...actor(ms,t=>{
    scene.textContent=(who?who+'\n':'')+text;
-   scene.style.opacity=Math.min(1,t*9,(1-t)*7);
+   scene.style.opacity=lineOpacity(t);
    update?.(t);
   }),subtitle:scene};
+ }
+ function rowenShout(){
+  // The sequence hides this entire caption on advance, skip or cancellation.
+  shout??=label('aside');
+  shout.className='ls-rowen-shout';
+  shout.style.opacity=0;
+  shout.textContent='로웬\n도대체 어디 있다 지금 오는 거요!';
+  const face=sprite('rowen-angry-face');
+  face.alt='';
+  shout.append(face);
+  return {...actor(2700,t=>{shout.style.opacity=lineOpacity(t)}),subtitle:shout};
  }
  function block(){
   const j=book();
@@ -320,7 +332,7 @@ const RabbitStory=(()=>{
   }};
   return [fade(0,430),{type:'walk',x:682,ms:980,follow:true},
    {type:'focus',x:986,y:487,zoom:1.38,ms:820},
-   line('로웬','도대체 어디 있다 지금 오는 거요!',2700),
+   rowenShout(),
    line(custom.name,'저, 저는……',2000),
    line('카일','무리에서 떨어져 나온 놈들이 야영지를 덮쳤어.',3150),
    line('카일','어떻게든 쫓아내긴 했는데… 마리엔 씨 상처가 깊어.',3500),
@@ -368,7 +380,7 @@ const RabbitStory=(()=>{
    AscentHunt.image(4);AscentHunt.image(5);
   }
   if(stage==='run'||stage==='camp'){
-   for(const key of ['kyle','hurt','theo','rowen','Rowen-Marien','Kyle-Theo'])sprite(key);
+   for(const key of ['kyle','hurt','theo','rowen','rowen-angry-face','Rowen-Marien','Kyle-Theo'])sprite(key);
    for(const name of ['regret','cry'])audio(name);
   }
   if(stage==='camp'){move(here,266);MAPS[p.map].npcs.length=0}
@@ -380,6 +392,7 @@ const RabbitStory=(()=>{
   busy=true;
   StoryEvents.play(script).then(result=>{
    pose=null;busy=false;restore();
+   if(stage==='camp'){shout?.remove?.();shout=null}
    if(!started||hero!==p||slot!==activeCharacterSlot||j!==book()||!['skip','complete'].includes(result))return;
    if(stage==='cry'){j.rabbitScene='last';thoughts(j)}
    else if(stage==='run'){j.rabbitScene='camp';move('eastCaravan',266)}
