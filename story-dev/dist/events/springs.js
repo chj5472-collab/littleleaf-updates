@@ -43,7 +43,7 @@ window.LeafSprings=(()=>{
   if(s.id==='spring_caldeon'&&!p.story.journal?.windhaven?.cityIntro)return false;
   if(lesson()){msg('미아의 수업 중에는 물약을 직접 사용하세요.');return true}
   const first=!unlocked(s);
-  if(!first&&p.hp>=maxHP()&&p.mp>=maxMP()){msg('이미 체력과 마나가 가득해요.');return true}
+  if(!first&&(!p.job||p.story.springs.last===s.id)&&p.hp>=maxHP()&&p.mp>=maxMP()){msg('이미 체력과 마나가 가득해요.');return true}
   const record=p.story.springs??={};
   const changed=!first&&record.last!==s.id;
   record.active??={};
@@ -72,29 +72,17 @@ window.LeafSprings=(()=>{
  }
  function revive(){
   const a=p.story,m=current();
-  if(m?.journey){
-   const to=window.LeafRoads?.home(),town=MAPS[to];
-   if(!town||town.reviveBlocked||m.reviveBlocked||dry(town)||!unlocked(town.spring)||
-      typeof StoryTrial!=='undefined'&&StoryTrial.active())return false;
-   if(to!==p.map)loadMap(to);
-   if(p.map!==to||!land('revive'))return false;
-   return finishRevive();
-  }
-  // The common chapter has already ended when the warrior arrives in the capital.
-  if(m?.caldeon&&!p.job&&a?.springs?.last==='spring_caldeon'&&!m.reviveBlocked&&!a.raidEnd&&
-     !(typeof StoryTrial!=='undefined'&&StoryTrial.active())){
-   const city=Story.ids.caldeonCity,town=MAPS[city];
-   if(!town?.spring||town.closed||town.reviveBlocked||dry(town)||!unlocked(town.spring))return false;
-   if(p.map!==city)loadMap(city);
-   return p.map===city&&land('revive')&&finishRevive();
-  }
-  if(!a?.springs?.last||!m?.storyId||p.job||a.status==='done'||m.reviveBlocked||a.raidEnd||a.huntTrip||
-    ['trial','fire','ruins'].includes(m.storyId)||typeof StoryTrial!=='undefined'&&StoryTrial.active())return false;
+  if(!a?.springs?.last||!m||m.reviveBlocked||a.raidEnd||
+     ['trial','fire','ruins'].includes(m.storyId)||
+     typeof StoryTrial!=='undefined'&&StoryTrial.active())return false;
+  // Promoted characters keep their personal checkpoint across chapter and region changes.
+  const capital=m.caldeon&&a.springs.last==='spring_caldeon';
+  if(!p.job&&!capital&&(!m.storyId||a.status==='done'||a.huntTrip))return false;
   const to=MAPS.findIndex(v=>v?.storyId&&!v.closed&&!v.reviveBlocked&&valid(v.spring)&&
    v.spring.id===a.springs.last&&unlocked(v.spring)&&!dry(v));
   if(to<0)return false;
   if(to!==p.map){
-   if(!MAPS[Story.destination()])return false;
+   if(!p.job&&!capital&&!MAPS[Story.destination()])return false;
    loadMap(to);
    if(p.map!==to)return false;
   }

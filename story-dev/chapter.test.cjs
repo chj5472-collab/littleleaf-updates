@@ -179,6 +179,16 @@ function installTravel(c){
  }
  return src;
 }
+function simulateDeath(c,src){
+  const p=c.p;
+  const reaction=fs.readFileSync(__dirname+'/dist/gear/entry.js','utf8');
+  Object.assign(c,{addEventListener(){},clearHeldInputs(){},action:null,playerHitFlashUntil:0,adventurerLandingTime:0,adventurerHitTime:0});
+  vm.runInContext(reaction.slice(reaction.indexOf('window.LeafFieldReaction=')),c);
+  delete c.addEventListener;
+  const death=src.match(/if\(p.hp<=0\)\{window.LeafFieldReaction.begin\(.*?\}\);return;\}/);
+  p.hp=0;vm.runInContext('(()=>{'+death[0]+'})()',c);
+  assert(c.LeafFieldReaction.tick(.4));assert(!c.LeafFieldReaction.tick(.4));
+ }
 function roads(n,counts,level=10){
  const {s,c,L}=world(true),p=c.p,w=vm.runInContext('Windhaven',c);
  const src=installTravel(c);
@@ -196,15 +206,7 @@ function roads(n,counts,level=10){
   p.x=e.x;p.y=e.y;assert.ok(c.travelPortal(),e.id);
   assert.deepEqual([p.map,p.x,p.y],[w.indexOf(to),x??e.arrival.x,e.arrival.y],e.id);
  }
- function die(){
-  const reaction=fs.readFileSync(__dirname+'/dist/gear/entry.js','utf8');
-  Object.assign(c,{addEventListener(){},clearHeldInputs(){},action:null,playerHitFlashUntil:0,adventurerLandingTime:0,adventurerHitTime:0});
-  vm.runInContext(reaction.slice(reaction.indexOf('window.LeafFieldReaction=')),c);
-  delete c.addEventListener;
-  const death=src.match(/if\(p.hp<=0\)\{window.LeafFieldReaction.begin\(.*?\}\);return;\}/);
-  p.hp=0;vm.runInContext('(()=>{'+death[0]+'})()',c);
-  assert(c.LeafFieldReaction.tick(.4));assert(!c.LeafFieldReaction.tick(.4));
- }
+ const die=()=>simulateDeath(c,src);
  return {s,c,L,w,p,move,die};
 }
 const engine={skip:!process.env.LEAF_TEST_DIST};
@@ -241,6 +243,22 @@ test('hall returns to town at Lv.10 and leaves the unfinished statue task availa
  p.level=9;assert(!L.open(door));p.level=10;assert(L.open(door));
  move('windhaven','hall');L.tick();move('hall','windhaven');
  assert.equal(L.route()?.to,'hall');assert.equal(p.x,4790);
+});
+test('promoted characters revive at their saved spring across regions, including at full health',engine,()=>{
+ const {s,c,p,die}=roads(5,[0],10);
+ c.loadMap(s.ids.windhaven);p.x=2700;assert(c.LeafSprings.interact());
+ p.story.status='done';
+ for(const job of ['warrior','mage','archer','fighter']){
+  p.job=job;
+  c.loadMap(s.ids.mushroom);
+  const field=c.MAPS[p.map];field.journey={job,i:1};
+  die();delete field.journey;
+  assert.deepEqual([p.map,p.x,p.y,p.hp,p.mp],[s.ids.windhaven,2700,574,100,100]);
+ }
+ c.loadMap(s.ids.mushroom);p.story.springs.last='spring_missing';
+ assert.equal(c.LeafSprings.revive(),false);
+ p.story.springs.last='spring_windhaven';c.MAPS[p.map].reviveBlocked=true;
+ assert.equal(c.LeafSprings.revive(),false);
 });
 test('registered springs restore the correct town and keep blocked and dry maps out',engine,()=>{
  const {s,c,p,move}=roads(5,[0],6);
@@ -2088,6 +2106,22 @@ test('Caldeon spring through warrior promotion, including a fresh character with
    assert.equal(p.jobSkills[JOBS.warrior.skills[0]],0);assert(!L.hasBroom());assert(!L.capitalTask());
    assert.equal(p.story.journal.windhaven.palaceStep,17);
    p.jobSkills[JOBS.warrior.skills[0]]=1;s.restore();c.loadMap(p.map);L.tick();assert.equal(p.jobSkills[JOBS.warrior.skills[0]],1);
+   const academy=p.map,deathSource=installTravel(c);
+   for(const town of [s.ids.caldeonCity,s.ids.windhaven,s.ids.caldeonCity]){
+    const spring=c.MAPS[town].spring;
+    if(p.story.springs.last!==spring.id){
+     c.loadMap(town);p.x=spring.x;p.y=spring.y;
+     assert(s.here());s.talk();assert.equal(p.story.springs.last,spring.id);
+    }
+    c.loadMap(s.ids.cloverMeadow);
+    Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);
+    assert.equal(p.map,s.ids.cloverMeadow);
+    p.mp=0;simulateDeath(c,deathSource);
+    assert.equal(p.hp,c.maxHP());assert.equal(p.mp,c.maxMP());
+    assert.deepEqual([p.map,p.x,p.y,p.job],[town,spring.x,spring.y,'warrior']);
+    assert.equal(p.story.journal.windhaven.palaceStep,17);
+   }
+   c.loadMap(academy);
    L.tick();assert(!events.active());assert.equal(c.MAPS[p.map].npcs.filter(n=>n.npcId==='knightCommander').length,1);
 
 
