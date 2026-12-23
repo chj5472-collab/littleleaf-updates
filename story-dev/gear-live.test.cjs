@@ -2160,3 +2160,63 @@ test('Caldeon weapon and armor shops can sell and buy back both rabbit stacks',(
   assert.deepEqual(c.p.story.items,['검은 잎']);
  }
 });
+test('promoted acquisition order appends militia pickups after all visible gear without shifting older cells',()=>{
+ const {c,run,bag}=setup(true);bagStorage(c);
+ c.Image=class{async decode(){}};
+ for(const name of ['weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job'])run(gear(name));
+ const ledger=run('StoryLedger'),starter=ledger.session(c.p,0).model;
+ for(let i=0;i<30;i++)starter.receive(c.LeafEquipment.allIds[i%7]);
+ c.p.job='warrior';c.p.level=12;
+ c.currentWeapons=()=>Object.fromEntries(['greatsword','dualBlades','swordShield'].map(name=>[name,{name,atk:1,interval:1,range:80}]));
+ c.currentArmor=()=>'전사 갑옷';c.gearIcon=()=>new Node('i');
+ const model=ledger.session(c.p,0).model;
+ for(const i of [4,3,4,3,1])model.receive(c.LeafFirstJob.stock[i].id);
+ c.LeafBag.sync(c.p,0);
+ const labels=()=>bagCells(bag).map(cell=>cell['aria-label'].split(' · ')[0]);
+ const fresh=()=>bagCells(bag).flatMap((cell,i)=>cell.querySelector('.lb-new')?[i+1]:[]);
+ c.openMenu('inventory');
+ const previous=labels();assert.equal(previous.length,39);
+ for(const roll of [.06,.01]){
+  const drop=ledger.militiaGear(c.p,0,'cloverRabbit',roll);
+  assert.ok(ledger.collectGear(c.p,0,drop));
+ }
+ const saved=JSON.stringify(c.p);
+ c.refreshInventory();
+ assert.deepEqual(fresh(),[40,41]);
+ assert.deepEqual(labels(),[...previous,'민병대의 쌍검','민병대의 철 대검']);
+ assert.equal(bag.querySelector('.lb-count strong').textContent,'모험가 30개 · 가방 7 / 50');
+ assert.equal(bag.querySelectorAll('.ll-free').length,43);
+ const select=value=>{const sort=bag.querySelector('.lb-sort');sort.value=value;sort.onchange()};
+ const acquired=labels();
+ select('name');assert.notDeepEqual(labels(),acquired);
+ select('acquired');assert.deepEqual(labels(),acquired);
+ assert.equal(JSON.stringify(c.p),saved);
+ c.p=JSON.parse(saved);ledger.restore(c.p);c.refreshInventory();
+ assert.deepEqual(labels(),acquired);
+ assert.deepEqual(fresh(),[40,41]);
+ const full=ledger.session(c.p,0).model;
+ for(let i=0;i<43;i++)assert.ok(full.receive(c.LeafFirstJob.stock[3].id));
+ const waiting=full.receive(c.LeafFirstJob.stock[2].id,true);
+ assert.ok(waiting.pending);c.refreshInventory();
+ assert.equal(bag.querySelectorAll('.ll-free').length,0);
+ const packed=labels();assert.equal(packed.length,84);
+ assert.ok(full.sell(c.p.gear.inventory[30].uid,1));
+ assert.equal(full.collectPending()[0].uid,waiting.uid);
+ packed.splice(34,1);c.refreshInventory();
+ assert.deepEqual(labels(),[...packed,'민병대의 원형 방패검']);
+});
+test('acquisition order respects interleaved catalog entries before and after promotion',()=>{
+ const {c,run,bag}=setup(true);
+ c.Image=class{async decode(){}};
+ for(const name of ['weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job'])run(gear(name));
+ const m=run('StoryLedger.session(p,0).model');
+ m.receive('iron_dagger');m.receive(c.LeafFirstJob.stock[3].id);m.receive('straw_hat');
+ c.currentArmor=()=>null;c.currentWeapons=()=>({});
+ for(const job of [null,'warrior']){
+  c.p.job=job;c.openMenu('inventory');
+  const cells=bagCells(bag);assert.equal(cells.length,3);
+  assert.match(cells[0]['aria-label'],/무쇠 단검/);
+  assert.match(cells[1]['aria-label'],/민병대의 가죽모/);
+  assert.match(cells[2]['aria-label'],/밀짚모자/);
+ }
+});

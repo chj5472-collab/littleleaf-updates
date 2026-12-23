@@ -450,7 +450,12 @@ window.LeafGearUI=(()=>{
    const arrow=el('span','lb-up','▲');arrow.setAttribute('aria-hidden','true');cell.append(arrow);
    cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · 능력치 상승');
   }
-  let managed,storedCount=0;
+  // The two catalogs share one acquisition sequence. Only reorder the display rows.
+  function acquisitionOrder(bag){
+   const order=new Map(p.gear.inventory.map((row,i)=>[row?.uid,i]));
+   bag.sort((a,b)=>order.get(a.uid)-order.get(b.uid));
+  }
+  let managed,storedCount=0,jobCount=null;
   if(tab==='소비'&&window.LeafSupplyUI){
    window.LeafSupplyUI.renderBag({add,grid,list,record,hide:hideTip});
   }else if(tab!=='장비'){
@@ -492,7 +497,8 @@ window.LeafGearUI=(()=>{
      });
    }
    // Keep old rows in the same grid, using their original inventory UIDs.
-   const owned=first?.eligible(p)?first.rows(p):[];
+   const promoted=first?.eligible(p),owned=promoted?first.rows(p):[];
+   if(promoted)jobCount=owned.length;
    const catalog=[...items,...owned.map(r=>first.get(r.itemId))];
    const old=read(p).bag.map(r=>({...r,itemId:ids[r.i],stored:true}));
    storedCount=old.length;
@@ -502,6 +508,7 @@ window.LeafGearUI=(()=>{
      grade:first.plan(item).rank,part:Object.keys(window.LeafFirstJobGearData.slots).indexOf(item.slot),
      option:window.LeafOptions.describe(r.options)};
    }).concat(old);
+   if(storedCount&&owned.length)acquisitionOrder(bag);
    if(bag.length){
     const gear=p.gear,active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&grid.isConnected;
     managed=organizer.controls({view:organizer.sync(p,record.slot),bag,capacity,items:catalog,el,btn,pressed,list,active,
@@ -552,6 +559,7 @@ window.LeafGearUI=(()=>{
    }
    const {read,items,ids,glyph,info}=tradeView();
    const {bag}=read(p),gear=p.gear;
+   if(bag.some(r=>r.required))acquisitionOrder(bag);
    const active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&
     document.getElementById('inventoryDetails').querySelector('.ll-bag')===grid;
    const hat=a?.id==='veronTrade'&&a.status==='active'&&a.count===2?a.hatUid:null;
@@ -592,13 +600,14 @@ window.LeafGearUI=(()=>{
     if((training()&&a.knifeUid===uid)||pair?.includes(uid))cell.classList.add('ll-objective');
    }
   }
-  const count=grid.children.length;
-  for(let i=count;!managed?.filtered&&i<capacity;i++){
+  // Default and carried equipment are visible but don't spend promoted bag slots.
+  const count=grid.children.length,used=jobCount??count;
+  for(let i=used;!managed?.filtered&&i<capacity;i++){
    const empty=el('span','ll-free');empty.setAttribute('aria-hidden','true');grid.append(empty);
   }
-  if(tab==='장비'&&window.LeafFirstJob?.eligible(p)){
+  if(jobCount!==null){
    const waiting=p.gear?.inventory?.filter(r=>r.pending&&window.LeafFirstJob.get(r.itemId)).length||0;
-   grid.append(el('span','ll-count',(storedCount?'모험가 '+storedCount+'개 · 가방 ':'')+window.LeafFirstJob.rows(p).length+' / '+capacity+(waiting?' · 대기 '+waiting:'')));
+   grid.append(el('span','ll-count',(storedCount?'모험가 '+storedCount+'개 · 가방 ':'')+jobCount+' / '+capacity+(waiting?' · 대기 '+waiting:'')));
   }else if(!managed&&count<=capacity)grid.append(el('span','ll-count',count+' / '+capacity));
   list.append(grid);grid.scrollTop=scroll;
   if(count)list.append(el('small','ll-bag-guide',tab==='장비'?'길게 눌러 정보 보기 · 두 번 눌러 착용 또는 해제':
