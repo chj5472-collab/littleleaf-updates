@@ -81,15 +81,27 @@ const StoryLedger=(()=>{
   return id?groundGear(player,slot,id):null;
  }
  // One shared roll, with a separate interval per Lv.10 militia piece.
- const militiaPercent=new Map([
-  ['cloverRabbit',5],['puffRabbit',5],['dewFrog',6],['poppyFox',7],['barleyPheasant',8]
+ // Keep codex names in route order with the actual drop rules.
+ const eastRoadDrops=new Map([
+  ['cloverRabbit',{name:'클로버 토끼',militia:5,rabbit:true}],
+  ['puffRabbit',{name:'솜털 토끼',militia:5,rabbit:true}],
+  ['dewFrog',{name:'이슬방울개구리',militia:6}],
+  ['poppyFox',{name:'꽃꼬리여우',militia:7}],
+  ['barleyPheasant',{name:'보리깃꿩',militia:8}]
  ]);
  const rabbitPieces=['shared_rabbit_hat','shared_rabbit_boots'];
+ const isMilitia=it=>it.warriorBasic&&it.job==='warrior'&&it.level===10;
+ function eastRoadSource(item){
+  const militia=isMilitia(item),rabbit=rabbitPieces.includes(item.id);
+  if(!militia&&!rabbit)return '';
+  return Array.from(eastRoadDrops.values()).filter(row=>militia?row.militia:row.rabbit)
+   .map(row=>row.name).join(', ');
+ }
  function militiaGear(player,slot,species,roll=Math.random()){
-  const rate=militiaPercent.get(species);
+  const rate=eastRoadDrops.get(species)?.militia;
   if(!rate||!Number.isFinite(roll)||roll<0||roll>=1)return null;
   const api=window.LeafFirstJob;
-  const item=api?.stock?.filter(it=>it.warriorBasic&&it.job==='warrior'&&it.level===10)
+  const item=api?.stock?.filter(isMilitia)
    .find((_,i)=>roll<(i+1)*rate/100);
   if(!item)return null;
   api.basicIcons().catch(()=>{});
@@ -99,7 +111,7 @@ const StoryLedger=(()=>{
   const militia=militiaGear(player,slot,species,random());
   const result=militia?[militia]:[];
   // Each rabbit can also drop either or both pieces, even on a militia hit.
-  if(species==='cloverRabbit'||species==='puffRabbit'){
+  if(eastRoadDrops.get(species)?.rabbit){
    for(const id of rabbitPieces)
     if(random()<.03&&first(id))result.push(makeDrop(player,slot,id,false));
   }
@@ -398,5 +410,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({session,prepareSale,fieldGear,militiaGear,eastRoadGear,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,lessonBlade,grantLeonBlade,beginKnife,beginComparison,resume,wear});
+ return Object.freeze({session,prepareSale,fieldGear,militiaGear,eastRoadGear,eastRoadSource,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,lessonBlade,grantLeonBlade,beginKnife,beginComparison,resume,wear});
 })();

@@ -2716,6 +2716,24 @@ function eastGearLab(){
   ';EastRoad.install(MAPS,Story.ids);StoryLedger',c);
  return {...lab,ledger};
 }
+test('codex lists only the actual east-road monsters and preserves the glove quest',()=>{
+ const {c,p,ledger}=eastGearLab(),gear=c.LeafFirstJob;
+ const rabbits='클로버 토끼, 솜털 토끼',all=rabbits+', 이슬방울개구리, 꽃꼬리여우, 보리깃꿩';
+ const pieces=gear.stock.filter(it=>it.level===10);
+ const hat=gear.get('shared_rabbit_hat'),boots=gear.get('shared_rabbit_boots');
+ for(const item of [...pieces,hat,boots]){
+  const expected=item.warriorBasic?all:rabbits;
+  assert.equal(gear.source({job:null},item,true),'');
+  assert.equal(gear.source({job:'warrior'},item,true),expected);
+  assert.equal(ledger.eastRoadSource(item),expected);
+  assert.equal(gear.source(p,item),item.warriorBasic?gear.plan(item).acquisition:'');
+ }
+ for(const it of gear.stock.filter(it=>it.level>10))assert.equal(ledger.eastRoadSource(it),'');
+ const gloves=gear.get('shared_rabbit_gloves');
+ assert.equal(ledger.eastRoadSource(gloves),'');
+ assert.equal(gear.source({job:'warrior'},gloves,true),c.LeafMilly.title);
+ assert.equal(gear.source({job:'mage'},hat,true),rabbits);
+});
 test('five east-road species roll one of nine Lv.10 militia pieces at 5/5/6/7/8% each',()=>{
  const {s,c,p,get,f8,ledger}=eastGearLab();
  const api=c.LeafFirstJob,ids=Array.from(api.stock.filter(it=>it.level===10),it=>it.id);

@@ -536,6 +536,10 @@ window.LeafFirstJob=(()=>{
  function source(a,item,codex=false){
   const data=plan(item);
   if(data?.questTitle)return a?.job?data.questTitle:'';
+  if(codex&&typeof StoryLedger!=='undefined'){
+   const monsters=StoryLedger.eastRoadSource?.(item);
+   if(monsters)return a?.job?monsters:'';
+  }
   if(item.warriorBasic)return data.acquisition;
   const drop=window.LeafFirstJobDrops.get(item);
   if(!drop)return '';

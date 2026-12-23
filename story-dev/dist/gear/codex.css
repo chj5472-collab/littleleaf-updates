@@ -114,6 +114,7 @@
 .lc-route{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px}
 .lc-route b{color:#5c3715}
 #inventoryDetails .lc-route .ll-source{color:#15472f;font-weight:750;border:0;padding:0}
+#inventoryDetails .lc-codex .lc-route .ll-source{min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 #inventoryDetails .lc-codex .ll-diff{padding:5px 8px;background:#fff6d9}
 #inventoryDetails .lc-codex .lc-hint{color:#63401c;font-size:12px}
 #inventoryDetails .lc-codex .ll-notice{margin:0;padding:4px 7px;background:#fff5cf;color:#4f3518;font-size:13px}
