@@ -532,7 +532,12 @@ const LeafHarbor=(()=>{
     if(!LeafChapter.cross(palace,academy)){book.palaceStep=2;return}
    }else save();
    hud();
-  }).finally(()=>{if(meeting===scene)meeting=null});
+  }).finally(()=>{
+   if(meeting!==scene)return;
+   meeting=null;
+   if(next===6&&p===hero&&slot===activeCharacterSlot&&p.map===map&&journal()===book)
+    MAPS[map].leafField.setNight(book.palaceStep===5);
+  });
   return true;
  }
  function afterSpring(){
@@ -744,9 +749,35 @@ const LeafHarbor=(()=>{
    });
   return true;
  }
+ const bedX=440;
+ function reportCleaning(){
+  const hero=p,slot=activeCharacterSlot,book=journal();
+  p.dir=p.x<knight.x?1:-1;
+  StoryDialogue.open({id:'caldeon-clean-report',npc:knight.npcName,npcId:knight.npcId,
+   caldeonFace:knight.frame,alwaysShow:true,fieldLines:[
+    '@기사단장님! 생활관 청소를 마쳤습니다. 침대 밑까지 전부 쓸었습니다!',
+    '그래, 수고했다.',
+    '@그럼 이제 검을 잡아도 됩니까?',
+    '벌써 창밖이 캄캄하구나. 오늘은 늦었으니 생활관에 가서 자거라.',
+    '문에서 제일 가까운 침대가 네 자리다.'
+   ]},'field',()=>{
+    if(!started||p!==hero||slot!==activeCharacterSlot||journal()!==book||MAPS[p.map]?.storyId!==academy||
+       palaceStep()!==4||Math.abs(p.x-knight.x)>83)return;
+    book.palaceStep=5;p.dir=1;save();hud();
+   });
+  return true;
+ }
  function residentTalk(){
   if(!started||menuOpen||Story.paused||window.leafLoading||StoryDialogue.active()||p.hp<=0)return false;
   const map=MAPS[p.map];
+  if(map.storyId===barracks&&palaceStep()===5&&Math.abs(p.x-bedX)<=83&&p.y===GROUND){
+   if(meeting||StoryEvents.active()||typeof action!=='undefined'&&action)return false;
+   return runMeeting([
+    {type:'fade',opacity:1,ms:1250},
+    actor(1100,t=>{if(t>=.5)map.leafField.setNight(false)}),
+    {type:'fade',opacity:0,ms:1900}
+   ],6);
+  }
   let person,range=Infinity;
   for(const n of map.npcs||[]){
    const dx=Math.abs(n.x-p.x);
@@ -770,8 +801,10 @@ const LeafHarbor=(()=>{
    if(p.y!==GROUND||Math.abs(p.vy)>.01||typeof action!=='undefined'&&action)return false;
    return interview();
   }
+  if(person===knight&&palaceStep()===4&&LeafChapter.dustTotal()===10)return reportCleaning();
   const {npcId,npcName,frame}=person;
-  const line=person===knight&&palaceStep()===4?'생활관은 오른쪽이다. 맨발로 걸어도 좋을 만큼 깨끗이 쓸어 오너라.':person.line;
+  const line=person===knight&&palaceStep()===5?'가서 푹 쉬어라. 생활관 문에서 가장 가까운 침대다.':
+   person===knight&&palaceStep()===4?'생활관은 오른쪽이다. 맨발로 걸어도 좋을 만큼 깨끗이 쓸어 오너라.':person.line;
   StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[line],alwaysShow:true},'field',()=>{});
   return true;
  }
@@ -815,10 +848,11 @@ const LeafHarbor=(()=>{
   if(place===city&&journal()?.cityIntro&&!p.story.springs?.active?.[fountain.id])
    return [fountain.x,fountain.y,'talk','사자 분수 앞에서 생명의 샘 등록'];
   const step=palaceStep(),map=MAPS[p.map];
-  if(step===4&&LeafChapter.dustTotal()===10)return [];
-  if(step===3||step===4){
-   if(place===academy&&step===3)return [knight.x,knight.y,'talk','기사단장과 대화'];
-   if(place===barracks&&step===4)return [];
+  if(step>=3&&step<=5){
+   const report=step===4&&LeafChapter.dustTotal()===10;
+   if(place===academy&&(step===3||report))return [knight.x,knight.y,'talk',report?'기사단장에게 보고하기':'기사단장과 대화'];
+   if(place===barracks&&step===5)return [bedX,574,'talk','침대에서 잠들기'];
+   if(place===barracks&&step===4&&!report)return [];
    const to=place===city?palace:place===academy?barracks:academy;
    const link=map.fieldLinks?.find(e=>e.to===to);
    if(link)return [link.x,link.y,'dropThrough',to===barracks?'기사단 생활관으로 이동':link.label+' 이동',true];
@@ -1057,7 +1091,7 @@ const LeafHarbor=(()=>{
     return layers&&!layers.neighbors.naturalWidth?streetBase:all;
    },draw,enter(){
     if(storyId===barracks)loadDust();
-    night=false;inspection=null;guard.x=post;
+    night=storyId===barracks&&palaceStep()===5;inspection=null;guard.x=post;
     if(storyId===academy){npcs.length=0;if(palaceStep()>=3)npcs.push(knight)}
     if(layers?.neighbors.complete&&!layers.neighbors.naturalWidth)loadNeighbors(layers.neighbors);
     return images()

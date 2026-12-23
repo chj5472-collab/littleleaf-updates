@@ -724,7 +724,7 @@ window.LeafChapter=(()=>{
    objectives:[{kind:'spring',label:'칼데온 생명의 샘 등록',count:Number(done),total:1}]};
  }
  function palaceQuests(preview=false){
-  const step=preview?4:state()?.palaceStep||0;
+  const step=preview?5:state()?.palaceStep||0;
   if(!step||!preview&&!cityRegistered())return [];
   const armorer=MAPS[Story.ids.caldeonCity]?.npcs?.find(n=>n.npcId==='armorMerchant')?.npcName||'방어구 상인';
   const quests=[
@@ -748,6 +748,18 @@ window.LeafChapter=(()=>{
    description:'기사단 생활관을 청소하자. 장비 탭에서 빗자루를 더블 클릭해 장착하고 기본 공격으로 먼지구름을 세 번씩 쓸어 내자.',
    objectives:[{kind:'kill',label,count,total:dustCount}]
    });
+   if(done||preview){
+    const add=(id,title,map,label,description,finished,targetNpcId)=>quests.push({
+     id:'caldeon:'+id,type:'main',level:10,title,map,region:MAPS[map].name,npc:'기사단장',npcId:'knightCommander',
+     requestMap:Story.ids.caldeonAcademy,targetNpcId,description,status:finished?'completed':'active',
+     claimed:finished,reward:null,objectives:[{kind:targetNpcId?'talk':'interact',label,count:finished?1:0,total:1}]
+    });
+    add('cleanReport','먼지 한 톨 없이',Story.ids.caldeonAcademy,'기사단장에게 보고하기',
+     '훈련소로 돌아가 기사단장에게 생활관 청소를 마쳤다고 보고하자.',step>=5,'knightCommander');
+    if(step>=5)add('rest','칼데온에서의 첫날밤',Story.ids.caldeonBarracks,
+     inside?'입구 쪽 첫 번째 침대에서 잠들기':'기사단 생활관으로 돌아가기',
+     '기사단 생활관으로 돌아가 문에서 가장 가까운 침대에서 하룻밤 쉬자.',step>=6);
+   }
   }
   return quests;
  }
@@ -786,7 +798,8 @@ window.LeafChapter=(()=>{
   if(q.map===Story.ids.leafHarbor)j.items[api.paths[job].ticket]=1;
   else{
    Object.assign(j,{farewellJob:job,passageJob:job,arrivedJob:job,gatePermit:q.id!=='caldeon:gate',
-    cityIntro:q.step!=null,palaceStep:q.step||0});
+    cityIntro:q.step!=null,palaceStep:q.step>=5?q.step-1:q.step||0});
+   if(q.step>=5)Object.assign(j,{dustCleared:(1<<dustCount)-1,dustThought:dustCount});
    const springs=a.springs??={};
    springs.active??={};
    if(q.step>0){springs.active.spring_caldeon=true;springs.last='spring_caldeon'}
@@ -839,6 +852,19 @@ window.LeafChapter=(()=>{
  }
  function tick(){
   if(!started||!p.story||window.leafLoading||Story.paused||menuOpen||p.hp<=0||StoryTrial.active())return;
+  if(place()==='caldeonBarracks'&&state()?.palaceStep===4){
+   const book=state(),count=dustTotal(),at=count===dustCount?dustCount:count>=5?5:0;
+   if(at>(book.dustThought||0)&&!StoryDialogue.active()&&!StoryEvents.active()&&
+      !(typeof action!=='undefined'&&action)&&p.y===GROUND){
+    book.dustThought=at;
+    save();
+    StoryDialogue.open({id:'caldeon-sweeping-'+at,npc:'모험가',npcId:'player',alwaysShow:true,
+     fieldLines:at===5?['@전사가 되겠다고 여기까지 왔는데…… 내가 청소 따위나 해야 하다니.',
+      '@……잠깐, 저 침대 밑은 방금 쓸었잖아! 대체 어디서 또 나오는 거야?']:
+      ['@후…… 다 해치웠다! 얼른 기사단장님께 가서 보고하자.']},'field',()=>{});
+   }
+   return;
+  }
   if(place()==='caldeonCity'&&completed()&&!on()){
    if(state()?.cityIntro&&cityRegistered())return LeafHarbor.afterSpring();
    return enterCity();

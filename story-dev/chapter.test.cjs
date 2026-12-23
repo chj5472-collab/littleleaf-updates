@@ -1164,12 +1164,12 @@ test('F8 night barracks shares the day room, cleaning state and return portal',(
  p.x=119;assert(L.portal());assert.equal(p.map,s.ids.caldeonAcademy);
  p.x=1494;assert(L.portal());assert.equal(p.map,i);assert(!room.isNight());
 });
-test('F8 starts departure, city scenes and all five warrior journal objectives without payouts',()=>{
+test('F8 starts departure, city scenes and all seven warrior journal objectives without payouts',()=>{
  const {s,c,L,p,get,f8}=harborLab(),select=get('lab-stage'),history=JSON.stringify(p.story.history);
  p.story.springs={active:{spring_windhaven:true}};
  const routes=L.debugRoutes();
  assert.deepEqual(Array.from(routes.filter(q=>!q.scene),q=>q.id),['caldeon:spring','caldeon:armorMerchant',
-  'caldeon:royalCommander','caldeon:knightCommander','caldeon:cleaning']);
+  'caldeon:royalCommander','caldeon:knightCommander','caldeon:cleaning','caldeon:cleanReport','caldeon:rest']);
  for(const q of [...routes,routes.find(q=>q.step===0)]){
   f8();const o=select.options.find(o=>o.value===q.id);
   assert.equal(o.text.startsWith('(전사)'),q.job==='warrior');
@@ -1806,11 +1806,43 @@ test('Caldeon spring, armor merchant, palace standoff and escort support reload,
    p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
    assert.equal(c.mobs.length,9);assert(L.broomWorn());
    assert.equal(L.capitalTask().objectives[0].count,1);
-   for(const other of c.mobs){strike(other);strike(other);strike(other)}
+   for(const other of c.mobs){
+    strike(other);strike(other);strike(other);
+    if(L.dustTotal()===5){
+     L.tick();assert.equal(conversation.fieldLines.length,2);assert.match(conversation.fieldLines[0],/청소 따위/);
+     finish();L.tick();assert(!c.StoryDialogue.active());
+    }
+   }
    assert.equal(L.dustTotal(),10);assert.equal(p.xp,xp);assert.equal(p.coins,coins);
    assert(log().completedIds.includes('caldeon:cleaning'));c.loadMap(p.map);assert.equal(c.mobs.length,0);
+   L.tick();assert.match(conversation.fieldLines[0],/다 해치웠다.*보고/);finish();
+   assert.equal(L.focus()[0],119);assert.equal(L.capitalTask().id,'caldeon:cleanReport');
   }
   p.x=119;assert(L.portal());assert.equal(p.map,s.ids.caldeonAcademy);
+  if(process.env.LEAF_TEST_DIST){
+   p.x=L.focus()[0];assert(s.talk());assert.match(conversation.fieldLines.join(' '),/수고했다.*늦었으니.*생활관/);finish();
+   assert.equal(L.capitalTask().id,'caldeon:rest');
+   p.x=L.focus()[0];assert(L.portal());assert.equal(p.map,s.ids.caldeonBarracks);
+   const room=c.MAPS[p.map].leafField;
+   assert(room.isNight());p.story=JSON.parse(JSON.stringify(p.story));s.restore();c.loadMap(p.map);
+   assert(room.isNight());p.x=790;assert(!s.talk());
+   p.x=L.focus()[0];assert.equal(p.x,440);assert(s.talk());
+   if(!skip){
+    for(let i=0;i<100&&room.isNight();i++)frame(time+=60);
+    assert(!room.isNight());assert.equal(Number(node('.ls-black').style.opacity),1);
+    events.cancel();await new Promise(setImmediate);
+    assert(room.isNight());assert.equal(L.capitalTask().id,'caldeon:rest');assert(s.talk());
+   }
+   const shades=[];
+   await playThrough(skip,()=>shades.push(Number(node('.ls-black').style.opacity)));
+   if(!skip){
+    const black=shades.indexOf(1),partial=v=>v>0&&v<1;
+    assert(black>0&&shades.slice(0,black).some(partial)&&shades.slice(black).some(partial));
+   }
+   assert(!room.isNight());assert(log().completedIds.includes('caldeon:rest'));
+   c.loadMap(p.map);assert(!room.isNight());assert(!s.talk());assert.equal(c.mobs.length,0);
+   p.x=119;assert(L.portal());
+  }
   p.x=117;assert(L.portal());p.x=900;assert(s.talk());assert(!events.active());
   assert.equal(conversation.npcId,'royalCommander');
 
