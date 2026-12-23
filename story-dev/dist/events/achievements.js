@@ -27,13 +27,12 @@ window.LeafAchievements=(()=>{
  tiers('탐험','places',n=>'스토리 지역 '+n+'곳 방문',[5,10],['집 밖의 세상','발자국을 따라서'],[2,3]);
  add('탐험','towns','네 곳의 안식처','내 직업의 거점 마을 4곳 방문','towns',4,8);
  add('탐험','hunts','길 위의 모험가','내 직업의 일반 사냥터 10곳 방문','hunts',10,5);
- tiers('탐험','secret',n=>'숨은 사냥터 '+n+'곳 발견',[1,4],['지도 너머로','비밀의 길잡이'],[5,15]);
  tiers('수집','gear',n=>'장비 도감에 서로 다른 장비 '+n+'종 등록',[1,5,10,20,35,50],
   ['첫 장을 펴다','여행자의 옷장','작은 진열장','손때 묻은 도감','감정사의 눈','걸어 다니는 박물관'],[1,2,3,5,8,12]);
  Object.freeze(defs);
  const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
  function metrics(hero,quests,maps,visits){
-  const items=new Set(),bosses=new Set(),places=new Set(),towns=new Set(),hunts=new Set(),secret=new Set();
+  const items=new Set(),bosses=new Set(),places=new Set(),towns=new Set(),hunts=new Set();
   const job=jobs.includes(hero.job);
   for(const id of Array.isArray(hero.gear?.collection)?hero.gear.collection:[]){
    const item=window.LeafFirstJob?.get(id);
@@ -47,12 +46,11 @@ window.LeafAchievements=(()=>{
    const id=m.storyId,j=m.journey;
    if(!id||!visits?.has(id)||j&&(!job||j.job!==hero.job))continue;
    places.add(id);
-   if(j?.secret)secret.add(id);
-   else if(j?.i===0)towns.add(id);
+   if(j?.i===0)towns.add(id);
    else if(j?.hunt)hunts.add(id);
   }
   const result={level:count(hero.level),job:+job,kills:job?count(hero.kills):0,boss:bosses.size,
-   places:places.size,towns:towns.size,hunts:hunts.size,secret:secret.size,gear:items.size};
+   places:places.size,towns:towns.size,hunts:hunts.size,gear:items.size};
   for(const d of defs)if(d.category==='이야기')result[d.metric]=Number(!!hero.story.history?.[d.metric]);
   if(hero.story.mossbackCleared)result['windhaven:20']=1;
   return result;

@@ -1088,7 +1088,7 @@ test('F8 lists active fields and excludes retired rooms and overlook',()=>{
   'events/stillwater','events/wordfall','events/unbound','events/vowelspring','events/pinewatch','events/reedveil',
   'events/saltflight','events/nightpine','events/emberstep','events/tidebreak','events/cinderpit','events/openhand','maps/roads30'])
   vm.runInContext(fs.readFileSync(__dirname+'/dist/'+file+'.js','utf8'),c);
- c.LeafRoads.install();c.LeafRoads.installSecrets();
+ c.LeafRoads.install();
  const select=get('lab-map'),history=JSON.stringify(p.story.history);
  f8();const options=select.options.filter(o=>Number.isInteger(Number(o.value)));f8();
  const current=c.MAPS.filter(m=>!m.retiredFirstJob);

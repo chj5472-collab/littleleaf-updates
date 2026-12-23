@@ -579,7 +579,7 @@
   ["game.js", "const crystalHit=m.roadBoss?LeafRoads.strike(m,dt):m.storyBoss&&StoryCrystal.tick(m,dt);", "const crystalHit=m.roadBoss?LeafRoads.strike(m,dt):m.road?LeafRoads.boltHit(m,dt):m.storyBoss&&StoryCrystal.tick(m,dt);"],
   ["game.js", "else drawMobHealth(m,m.roadBoss?144:82);", "else if(!m.roadBoss||m.cardStacks||m.darkMarks)drawMobHealth(m,m.roadBoss?144:82);"],
   ["game.js", "ctx.restore();if(!currentMap.interior&&!currentMap.yard", "ctx.restore();if(currentMap.storyId==='cave')currentMap.leafField?.bossBar?.(ctx,mobs,W,performance.now()*.001);if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);if(!currentMap.interior&&!currentMap.yard"],
-  ["game.js", "if(typeof LeafRoads!=='undefined')LeafRoads.install();", "if(typeof LeafRoads!=='undefined'){LeafRoads.install();LeafRoads.installSecrets();}if(typeof AscentFields!=='undefined')AscentFields.install(MAPS,Story.ids);"],
+  ["game.js", "if(typeof LeafRoads!=='undefined')LeafRoads.install();", "if(typeof LeafRoads!=='undefined')LeafRoads.install();if(typeof AscentFields!=='undefined')AscentFields.install(MAPS,Story.ids);"],
   ["game.js", "m.recoil=strong?17:9;", "m.recoil=strong?17:9;if((m.road||m.storyMob)&&typeof LeafRoads!=='undefined')LeafRoads.react(m,dir,strong,critical);"],
   ["game.js", "function drawMobHealth(m,height=82){", "function drawMobHealth(m,height=82){\n if(m.storyMob&&!m.road&&typeof LeafRoads!=='undefined')LeafRoads.impact(ctx,m);"],
   ["audio.js", "  const morning=theme==='elinaHome'", "  if(typeof LeafRoads!=='undefined')LeafRoads.ambience(ctx,effects,theme,ctx.state==='running'&&!document.hidden&&prefs.effects>0&&started);\n  const morning=theme==='elinaHome'"],

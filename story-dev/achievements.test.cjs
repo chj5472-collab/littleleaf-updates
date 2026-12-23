@@ -30,14 +30,14 @@ function fixture(late=false){
   LeafQuestUI:{isOpen:()=>c.menuOpen==='questLog',close(){c.menuOpen=null},open(){c.menuOpen='questLog'}},
   document:{body,createElement:()=>new Element(),querySelector:noop},$:k=>late&&k==='jrwin'?null:(nodes[k]??=new Element()),
   clearHeldInputs:noop,capturing:false,menuOpen:null,controlOnKey:noop,clearTimeout:noop,setTimeout:noop,
-  addEventListener:(key,f)=>{c[key]=f},hud:noop,leafSound:{play:noop},kingFight:null,bindings:{},custom:{},MAP_LAYOUT_VERSION:1,
+  addEventListener:(key,f)=>{c[key]=f},hud:noop,leafSound:{play:noop},kingFight:null,keyName:k=>k,bindings:{medals:'KeyY'},custom:{},MAP_LAYOUT_VERSION:1,
   characterSlotKey:n=>'slot'+n,localStorage:{getItem:k=>store.get(k),setItem(k,v){if(c.full)throw Error('quota');store.set(k,v)}},
   save(){if(c.full)return false;store.set('slot'+c.activeCharacterSlot,JSON.stringify({p:c.p}));return true}};
  c.window=c;vm.createContext(c);
  for(const file of ['gear/world-data','events/achievements','events/medals'])
   vm.runInContext(read(__dirname+'/dist/'+file+'.js'),c,{filename:file});
  const model=c.LeafAchievements;
- const key=(code='KeyY')=>c.keydown({code,stopImmediatePropagation:noop,preventDefault:noop});
+ const key=(code='KeyY')=>code===c.bindings.medals&&!c.controlOnKey(code)?c.LeafMedals.toggle():c.keydown({code,stopImmediatePropagation:noop,preventDefault:noop});
  if(late){late=false;c.LeafMedals.attach()}
  const entry=c.$('jrwin').querySelector('.closejr').inserted;
  const observe=()=>model.observe(c.LeafQuestLog.snapshot()),rows=()=>model.read(c.p,c.activeCharacterSlot);
@@ -47,8 +47,8 @@ function fixture(late=false){
 }
 test('five groups, no free rewards, old receipts and distinct real registrations only',()=>{
  const {c,model,observe,rows,saved}=fixture();
- assert.equal(new Set(model.defs.map(d=>d.id)).size,30);
- for(const category of ['성장','이야기','전투','탐험','수집'])assert.equal(rows().filter(d=>d.category===category).length,6);
+ assert.equal(new Set(model.defs.map(d=>d.id)).size,28);
+ for(const category of ['성장','이야기','전투','탐험','수집'])assert.equal(rows().filter(d=>d.category===category).length,category==='탐험'?4:6);
  assert(!rows().some(d=>d.earned));observe();assert(!c.p.achievements);
  Object.assign(c.p,{level:20,job:'archer',kills:256});
  c.p.gear.collection=['a','a','unknown','staff','b'];
@@ -93,11 +93,11 @@ test('shortcut respects custom assignments and quest journal remains accessible'
 test('visits are per slot, discovered once and scoped to own job',()=>{
  const {c,rows}=fixture();c.p.job='archer';
  for(const job of ['archer','mage']){
-  c.p.map=c.MAPS.push({storyId:job+'-hidden',journey:{job,secret:true,hunt:{}}})-1;
-  for(let i=0;i<2;i++)assert.equal(rows().find(d=>d.id==='secret-4').n,1);
+  c.p.map=c.MAPS.push({storyId:job+'-field',journey:{job,i:1,hunt:{}}})-1;
+  for(let i=0;i<2;i++)assert.equal(rows().find(d=>d.id==='hunts').n,1);
  }
  c.activeCharacterSlot=1;c.p=hero();c.p.job='archer';
- assert.equal(rows().find(d=>d.id==='secret-4').n,0);
+ assert.equal(rows().find(d=>d.id==='hunts').n,0);
 });
 test('actual patched save writes a single receipt and rolls back on quota failure',{skip:!fs.existsSync(root+'/game.js')},()=>{
  const {c,key,observe,get,saved}=fixture();
@@ -115,14 +115,14 @@ test('build injects the book once, after the atlas with asynchronous journal sup
   assert.equal(html.split(path).length,2,path);assert(html.indexOf(path)>previous);previous=html.indexOf(path);
  }
 });
-test('a single character can complete all 30 and cash out once even with a filter',()=>{
+test('a single character can complete all 28 and cash out once even with a filter',()=>{
  const {c,key,observe,rows,saved,get}=fixture();
  Object.assign(c.p,{level:30,job:'mage',kills:1000});
  for(const id of ['knife','flower','ash','windhaven:20','windhaven:24','main:leaf-veins'])c.p.story.history[id]={};
  c.LeafEquipment.allIds=c.p.gear.collection=Array.from({length:50},(_,i)=>'item-'+i);
  for(let part=0;part<4;part++){
   for(const i of [0,1,2,3,5,6]){
-   const journey={i,key:'district'+part,job:'mage',secret:i===5,hunt:i>0&&i<6};
+   const journey={i,key:'district'+part,job:'mage',hunt:i>0&&i<6};
    c.p.map=c.MAPS.push({storyId:journey.key+'_'+i,journey})-1;
    if(i===6)c.quests.push({type:'job',map:c.p.map,monsterId:'boss',claimed:true});
    observe();
@@ -167,12 +167,12 @@ test('perfect medal can be redeemed once, including after a repeated clear and r
  assert(!model.claim(c.p,0,id));assert.equal(c.p.coins,21);
 });
 test('contact, skill and shield hits fail even after healing, dodging succeeds',{skip:!fs.existsSync(root+'/game.js')},()=>{
- const js=patched('game.js'),startAt=js.indexOf('const touchesPlayer=oni?');
+ const js=patched('game.js'),startAt=js.indexOf('const attackHit=oni');
  assert(startAt>=0);
  const code=js.slice(startAt,js.indexOf('if(p.hp<=0)',startAt))+'}';
  for(const [x,skill,absorb,immune,success] of [[30,false,false,0,false],[200,true,false,0,false],[200,true,true,0,false],[30,false,false,1,true],[200,false,false,0,true]]){
   const {c,start,kill}=fightFixture();
-  Object.assign(c,{m:start(),oni:false,StoryCrystal:{tick:()=>skill},immune,dt:.02,mobArt:true,time:1,
+  Object.assign(c,{m:start(),oni:false,action:null,StoryCrystal:{tick:()=>skill},immune,dt:.02,mobArt:true,time:1,
    incomingDamage:n=>n,absorbIceDamage:n=>absorb?0:n,recordAdventurerHit(){},showPlayerDamage(){}});
   Object.assign(c.p,{x,y:574});
   vm.runInContext(code,c);
@@ -184,12 +184,12 @@ test('only my four bosses and the crystal are visible, shortcut starts the cryst
  c.LeafRoads={catalog:()=>['archer','mage'].flatMap(job=>[0,1,2,3].map(i=>({
   kind:'boss',key:job+i,job,mapName:'cave '+i,monsters:[{id:'boss'+i,name:job+i}]
  })))};
- assert.equal(rows().length,31);
+ assert.equal(rows().length,29);
  c.p.job='archer';c.p.level=10;c.p.story.status='done';c.p.story.history['windhaven:24']={};
  c.p.map=c.MAPS.push({storyId:'pinewatch',journey:{job:c.p.job,i:0}})-1;
  c.loadMap=i=>{c.p.map=i;api.arrive()};
- assert.equal(rows().length,35);
- assert.equal(rows().reduce((n,d)=>n+d.coins,0),240);
+ assert.equal(rows().length,33);
+ assert.equal(rows().reduce((n,d)=>n+d.coins,0),220);
  assert(!rows().some(d=>d.id.startsWith('perfect:mage')));
  key();get('nav').children.at(-1).onclick();
  const list=get('section');assert.equal(list.children.length,5);

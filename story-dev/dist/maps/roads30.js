@@ -101,14 +101,13 @@ window.LeafRoads=(()=>{
  // These are modest multipliers around the existing chapter encounter budget.
  const roles=Object.freeze({D:[1.04,1.06,2.15],J:[.96,1.03,2.05],R:[.91,.94,2.18],H:[1,1,2.12],F:[.88,.90,1.85],G:[1.13,1.03,2.35]});
  function roleOf(j,species){return behavior[j.key][species]?.toUpperCase()||'H'}
- function fieldStats(level,j,species,rare=false){
+ function fieldStats(level,j,species){
   const base=encounter(level,false,j.part),[hp,touch]=roles[roleOf(j,species)];
-  return {...base,hp:Math.round(base.hp*hp*(rare?1.85:1)),touch:Math.max(1,Math.round(base.touch*touch))};
+  return {...base,hp:Math.round(base.hp*hp),touch:Math.max(1,Math.round(base.touch*touch))};
  }
- const rematchSeconds=24,rareSeconds=80;
+ const rematchSeconds=24;
  function respawnDelay(m,j,questTarget){
   if(m.roadRematch)return rematchSeconds;
-  if(m.rare)return rareSeconds;
   if(m.roadBoss)return 4.8;
   return 2*(questTarget?1.65:roles[roleOf(j,m.species)][2]);
  }
@@ -116,12 +115,12 @@ window.LeafRoads=(()=>{
   const map=current(),j=map.journey;
   if(!m.brain){
    const code=behavior[j.key][m.species],kind=code.toUpperCase();
-   m.brain={kind,passive:!m.rare&&code!==kind,cool:.58+.12*(m.lane%4),alert:0};
+   m.brain={kind,passive:code!==kind,cool:.58+.12*(m.lane%4),alert:0};
   }
   const ai=m.brain,kind=ai.kind;
   const dx=p.x-m.x,d=Math.abs(dx),dir=Math.sign(dx)||1;
   const near=Math.abs(p.y-m.base)<72&&d<((kind==='R'?380:250)+j.part*15);
-  const pace=1+.04*j.part+.025*m.species+(m.rare ? .1 : 0);
+  const pace=1+.04*j.part+.025*m.species;
   if(near&&(!ai.passive||m.hp<m.maxHP))ai.alert=2.2;
   else ai.alert=Math.max(0,ai.alert-dt);
   ai.cool=Math.max(0,ai.cool-dt);
@@ -337,82 +336,13 @@ window.LeafRoads=(()=>{
    book.plan=api.plan();
   }));
  }
- // Appended after all main chapters. Keep the gear catalog's 80 sources stable.
- const alcoves=[
-  ['청동 맥박굴','황금 굴착왕'],['잿빛 수레 무덤','그을린 기병대장'],
-  ['눈꽃 지하문','백야의 창병'],['새벽 성벽 틈','금빛 철갑수'],
-  ['달을 비추는 샘','달유리 나방'],['별잉크 인쇄실','금박 피리꾼'],
-  ['책갈피 미로','은장 활자거북'],['고요한 발아지','새벽씨앗 인형'],
-  ['솔방울 둥지','비취 갈기삵'],['물비늘 나루','청옥 수달'],
-  ['소금꽃 테라스','백금 전갈'],['달그늘 돛대','밤바다 매'],
-  ['불씨 가마','적동 집게왕'],['산호 수련터','진주 문어'],
-  ['주홍빛 관중석','금강 원숭이'],['태산의 숨터','구름 갈기사자']
- ];
- const secretKinds=[3,5,2,3,0,1,2,5,5,3,0,5,1,2,3,5];
- function installSecrets(){
-  fieldBookRows=null;
-  for(const book of books.values()){
-   const {key,part,style,job}=book,id=key+'_hollow';
-   if(ids.has(id))continue;
-   const v=style*4+part,[name,rareName]=alcoves[v],parent=book.hunts[2];
-   const source=MAPS[index(parent.id)],min=parent.min,width=3300+60*(v%4);
-   const entryX=Math.round((parent.slots[2+v%3].x+parent.slots[3+v%3].x)/2);
-   source.journey.hollow={id,x:entryX};
-   const profile=['0123210','1210121','2101012','1230321'][style];
-   const platforms=[],names=Object.keys(book.plan.enemies);
-   const rareLane=[3,2,6,4][style],rareId=id+'_rare';
-   const slots=Array.from(profile,(height,lane)=>{
-    const x=Math.round(430+lane*(width-860)/6),y=574-Number(height)*(88+4*part);
-    if(y<574){
-     const w=302+(lane+v)%3*24;
-     platforms.push({x:x-w/2,y,w});
-    }
-    const rare=lane===rareLane;
-    return {x,y,monsterId:rare?rareId:names[(lane*5+v)%6],rare};
-   });
-   const hunt={id,width,profile,platforms,slots,min,max:min+3};
-   const journey={key,part,style,job,region:source.journey.region,i:source.journey.i,hunt,secret:true,parent:parent.id,
-    rareName,rareId,rareSpecies:secretKinds[v]};
-   const map={storyId:id,journey,name,width,min,platforms,range:'Lv.'+min+'~'+(min+3)+' · 숨은 사냥터',
-    music:source.music,skin:0,...encounter(min,false,part),xp:0,goal:0,returnLinks:[Story.ids.windhaven],
-    leafField:{draw,slime,images:()=>images(journey),enter(){},burst(){},jumpRoom:230}};
-   // Each raised island has its own ladder even where a wider gap separates it.
-   ladders(map);
-   ids.set(id,MAPS.push(map)-1);
-  }
- }
- function hollowGate(g,x,t,lit,dest){
-  g.save();g.translate(x,552);
-  const color=bossColors[dest.journey.style*4+dest.journey.part];
-  g.fillStyle='#14162edd';g.fillRect(-21,8,42,14);g.fillRect(-15,2,30,7);
-  g.strokeStyle=color;g.lineWidth=2;
-  for(let k=0;k<3;k++){
-   g.save();g.translate((k-1)*13,-4-11*Math.sin(t*1.65+k));g.rotate(Math.PI/4);
-   g.strokeRect(-4,-4,8,8);g.restore();
-  }
-  if(lit)tag(g,0,-94,'◆ '+dest.name+'  '+Story.control('dropThrough'),color);
-  g.restore();
- }
- function grotto(g,j,view,w,t){
-  const ink=bossColors[j.style*4+j.part];
-  g.fillStyle='#110d30a1';g.fillRect(0,0,w,574);
-  g.save();g.translate(-view*.5,0);
-  for(let k=Math.floor(view/370)-1;k<(view*.5+w)/185+1;k++){
-   const x=k*185,h=90+(k+10)*73%152;
-   g.fillStyle='#110f24bf';g.fillRect(x,0,66,h);g.fillRect(x+10,h,46,26);g.fillRect(x+22,h+26,20,26);
-   g.fillStyle=ink+'66';g.fillRect(x+24,h+38,14,11);
-   g.fillStyle=ink+'aa';g.fillRect(x+28,h+68+Math.sin(t+k)*12,5,5);
-  }
-  g.restore();
- }
- // Death belongs to the species animation. The health pass only adds a short hit accent.
  function impact(g,m){
   if(!m.alive||m.dust||m.trialTarget||!(m.hurt>.115)||m.x<cam-145||m.x>cam+W+145)return;
   const heavy=m.roadBoss||m.storyBoss;
   const u=Math.max(0,Math.min(1,(.32-m.hurt)/.205));
   const dir=m.hitDir||Math.sign(m.knock)||1;
   g.save();g.translate(m.x,m.y-(heavy?73:39));g.scale(dir,1);
-  g.globalAlpha*=1-u*u;g.fillStyle=m.rare?'#ffe88b':m.hitColor||'#fff4cc';
+  g.globalAlpha*=1-u*u;g.fillStyle=m.hitColor||'#fff4cc';
   const n=m.heavyHit?10:6;
   for(let i=0;i<n;i++){
    const a=(i/(n-1)-.5)*3.8;
@@ -434,18 +364,6 @@ window.LeafRoads=(()=>{
    m.knock=m.hitDir*Math.max(320,Math.abs(m.knock)*1.08);
   }
  }
- function rareCrest(g,m,t){
-  g.save();g.translate(m.x,m.y-49);g.strokeStyle='#ffdb72';g.lineWidth=2;
-  g.beginPath();g.ellipse(0,43,46,8,0,0,Math.PI*2);g.stroke();
-  g.fillStyle='#ffdf7a';
-  for(let k=0;k<7;k++){
-   const a=t*1.4+k*2*Math.PI/7;
-   g.fillRect(Math.cos(a)*50,Math.sin(a)*43,4,4);
-  }
-  g.translate(0,-45+2*Math.sin(t*3));
-  g.fillRect(-12,3,24,4);for(let k=-1;k<=1;k++)g.fillRect(k*9-2,-4-Math.abs(k)*2,5,9);
-  g.restore();
- }
  // Audio clock runs every 150 ms, including during map switches. One soft bed per context.
  const soundscapes=[
   'cave','wind','wind','bird','falls','chime','cave','bird',
@@ -460,7 +378,7 @@ window.LeafRoads=(()=>{
  function ambience(ac,bus,theme,on){
   const j=on&&theme?.startsWith('road_')&&typeof p!=='undefined'&&p&&MAPS[p.map]?.journey;
   const id=j?j.style*4+j.part:0;
-  const type=j&&(j.secret?'cave':soundscapes[id]);
+  const type=j&&soundscapes[id];
   if(bed&&(bed.ac!==ac||bed.j!==j||bed.bus!==bus)){
    const old=bed,now=old.ac.currentTime;
    old.vol.gain.setTargetAtTime(0,now,.055);old.src.stop(now+.32);
@@ -606,14 +524,9 @@ window.LeafRoads=(()=>{
   if(!j&&!entry())return [];
   const api=LeafJobChapters.active(),book=books.get(api?.key),q=objective(),out=[];
   const gate=(x,to)=>{if(to!=null&&to!==p.map)out.push({x,to})};
-  if(j?.secret){
-   gate(126,index(j.parent));gate(current().width-154,index(j.key));return out;
-  }
   if(j?.i)gate(126,index(j.key));
   if(j&&!j.i&&j.part>0)gate(126,index(routes[j.job][j.part-1]));
   const unlocked=b=>b&&b.job===p.job&&!p.secondJob&&p.story?.[b.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
-  if(j?.hollow&&close(j.hollow.x,96)&&home()!=null&&p.level>=current().min)
-   out.unshift({x:j.hollow.x,to:index(j.hollow.id),hidden:true});
   if(j&&!j.i&&unlocked(books.get(j.key))){
    for(const [n,h] of books.get(j.key).hunts.entries()){
     if(p.level>=h.min&&h.id!==q?.map)gate([812,1090,1780,2080][n],index(h.id));
@@ -629,7 +542,6 @@ window.LeafRoads=(()=>{
   if(!j||!q||!book||book.key!==j.key)return out;
   const to=index(q.map);
   if(to!=null){
-   // A nearby secret entrance can precede the normal exit in the list.
    const existing=out.findIndex(d=>d.to===to);
    if(existing>=0)out.push(...out.splice(existing,1));
    else gate(current().width-154,to);
@@ -674,8 +586,8 @@ window.LeafRoads=(()=>{
   const j=map.journey,order=(j.style+j.part+j.i)%3;
   nodes=Object.freeze(Array.from({length:3},(_,i)=>{
    const kind=(order+i)%3,ideal=Math.round(map.width*(.22+i*.28));
-   // Avoid ladders, secret gates and portal interaction zones without altering collision geometry.
-   const blocked=x=>x<330||x>map.width-330||Math.abs(x-(j.hollow?.x??-1000))<125||
+   // Avoid ladders and portal interaction zones without altering collision geometry.
+   const blocked=x=>x<330||x>map.width-330||
     map.traversal?.climbs?.some(v=>Math.abs(x-v.x)<85);
    const choices=[0,105,-105,210,-210,315,-315,420,-420];
    const x=choices.map(n=>ideal+n).find(v=>!blocked(v))??ideal;
@@ -784,17 +696,13 @@ window.LeafRoads=(()=>{
   const out=[];
   for(const book of books.values()){
    const names=Object.entries(book.plan.enemies),maps=book.hunts.map(h=>MAPS[index(h.id)]),
-    bossMap=MAPS[index(book.areas[6])],secret=MAPS[index(book.key+'_hollow')];
-   if(secret)maps.push(secret);
+    bossMap=MAPS[index(book.areas[6])];
    for(const [species,[monsterId,name]] of names.entries()){
     const sources=species===names.length-1?[{id:bossMap.storyId,name:bossMap.name,level:bossMap.min,boss:true}]:
-     maps.filter(m=>m.journey.hunt.slots.some(s=>s.monsterId===monsterId&&!s.rare)).map(m=>({id:m.storyId,name:m.name,level:m.min+species%3}));
+     maps.filter(m=>m.journey.hunt.slots.some(s=>s.monsterId===monsterId)).map(m=>({id:m.storyId,name:m.name,level:m.min+species%3}));
     if(sources.length)out.push(Object.freeze({id:book.key+'/'+monsterId,monsterId,name,job:book.job,key:book.key,style:book.style,part:book.part,species,
      kind:species===names.length-1?'boss':'field',sources:Object.freeze(sources)}));
    }
-   if(secret)out.push(Object.freeze({id:book.key+'/'+secret.journey.rareId,monsterId:secret.journey.rareId,name:secret.journey.rareName,
-    job:book.job,key:book.key,style:book.style,part:book.part,species:secret.journey.rareSpecies,kind:'rare',
-    sources:Object.freeze([{id:secret.storyId,name:secret.name,level:secret.journey.hunt.max}])}));
   }
   fieldBookRows=Object.freeze(out);fieldBookIndex=new Map(out.map(row=>[row.id,row]));return fieldBookRows;
  }
@@ -839,7 +747,7 @@ window.LeafRoads=(()=>{
  }
  let bookButton=null,bookDialog=null,bookOwner=null,bookSerial=0;
  const jobLabels={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'};
- const kindLabels={field:'일반',rare:'희귀',boss:'보스'};
+ const kindLabels={field:'일반',boss:'보스'};
  function syncFieldBook(){
   if(typeof document==='undefined'||!document.querySelector||!document.createElement)return;
   if(bookOwner&&(bookOwner.hero!==p||bookOwner.slot!==activeCharacterSlot))closeFieldBook();
@@ -909,7 +817,7 @@ window.LeafRoads=(()=>{
    drops.append(element('strong','획득 가능 아이템','color:#dce6bd'));
    const items=getFieldDrops(row);if(!items.length)drops.append(element('p','등록된 장비·재료 드롭 없음','color:#aac1ba;margin:6px 0'));
    for(const item of items)drops.append(element('div',item.name,'color:#d8e9e1;margin:5px 0'));
-   const coins=row.kind==='rare'?5:row.kind==='boss'?10+row.part*5:1;
+   const coins=row.kind==='boss'?10+row.part*5:1;
    drops.append(element('p','코인 '+coins+(row.kind==='boss'?' · 재도전 제외':''),'color:#e9cf8b;margin:8px 0 0'));
    detail.replaceChildren(portrait,name,facts,tally,where,drops);
   }
@@ -957,8 +865,7 @@ window.LeafRoads=(()=>{
   const j=current().journey;
   if(!j&&!entry())return false;
   const q=objective(),doors=gates();
-  // In a hidden field the left portal returns to the parent, the right one to town.
-  const door=!q?(j?.i===0?null:doors.find(d=>!d.hidden)):j?.secret&&q.map===j.parent?doors[0]:doors.at(-1);
+  const door=!q?(j?.i===0?null:doors[0]):doors.at(-1);
   if(!j&&(!door||!q))return false;
   const panel=$('questPanel'),here=q?.map===current().storyId&&!!j;
   panel.hidden=false;
@@ -977,10 +884,7 @@ window.LeafRoads=(()=>{
   victory=null;
   cached=null;wait=0;cooldown.fill(0);
   const map=current(),j=map?.journey;
-  if(j?.secret){
-   const lane=j.hunt.slots.findIndex(slot=>slot.rare);
-   cooldown[lane]=respawnLeft(map.storyId,rareSeconds);
-  }else if(j?.i===6)cooldown[0]=respawnLeft(map.storyId,rematchSeconds);
+  if(j?.i===6)cooldown[0]=respawnLeft(map.storyId,rematchSeconds);
   if(p.x<240){p.x=288;p.dir=1}
   if(j&&!j.i&&(p.story[j.key]?.index??0)<2){
    p.x=actorX()-110;p.dir=1;
@@ -998,6 +902,23 @@ window.LeafRoads=(()=>{
   if(town?.spring&&!town.closed&&!town.returnBlocked)return to;
  }
  function restore(migrated=false){
+  // Removed side areas used to precede ascent and harbor maps in the numeric map array.
+  const a=p.story;
+  if(a){
+   for(const key of books.keys()){
+    const id=key+'_hollow';
+    if(a.roadRespawns)delete a.roadRespawns[id];
+    if(a.monsterBook?.entries)delete a.monsterBook.entries[key+'/'+id+'_rare'];
+    if(a.gathering?.cooldowns)for(let i=0;i<3;i++)delete a.gathering.cooldowns[id+':g'+i];
+    if(a.place===id){
+     p.map=resumeTown()??Story.ids.windhaven;
+     a.place=MAPS[p.map].storyId;
+     p.x=288;p.y=GROUND;p.vx=p.vy=0;
+    }
+   }
+   const region=Story.ids[a.place];
+   if(Number.isInteger(region)&&MAPS[region]?.storyId===a.place&&p.map===region+16)p.map=region;
+  }
   if(migrated&&!current()?.journey){p.map=resumeTown()??p.map;return}
   const saved=ids.get(p.story?.place);
   if(saved!=null&&MAPS[saved].journey.job===p.job&&!p.secondJob)p.map=saved;
@@ -1013,7 +934,7 @@ window.LeafRoads=(()=>{
  function miniMarkers(){
   if(!current().journey&&!entry())return [];
   const markers=[],add=(x,kind,color,y=GROUND,name)=>markers.push({x,y,kind,color,name});
-  for(const gate of gates())if(!gate.hidden){
+  for(const gate of gates()){
    const dest=MAPS[gate.to];
    markers.push({x:gate.x,y:GROUND,kind:'portal',color:'#9bfbff',name:dest?.name,bossGate:dest?.journey?.i===6});
   }
@@ -1055,7 +976,7 @@ window.LeafRoads=(()=>{
   sourceCatalog=Object.freeze(rows);return sourceCatalog;
  }
  const cooldown=new Float32Array(8);
- // Rare and completed-boss cooldowns belong to the saved character, not to the map session.
+ // Completed-boss cooldowns belong to the saved character, not to the map session.
  function respawnLeft(id,seconds,now=Date.now()){
   const deadline=p.story?.roadRespawns?.[id];
   return Number.isFinite(deadline)&&deadline>now&&deadline<=now+(seconds+5)*1000?
@@ -1157,10 +1078,6 @@ window.LeafRoads=(()=>{
   const row=catalog().find(v=>v.mapId===map.storyId),book=books.get(map.journey.key);
   const npcs=book.plan.rows.filter(q=>q.kind==='talk'&&q.map===map.storyId)
    .map(q=>book.plan.people[q.target]||book.plan.people[q.who]).filter(Boolean);
-  if(map.journey.secret){
-   const j=map.journey;
-   return {monster:[...new Set(j.hunt.slots.map(s=>s.rare?j.rareName:book.plan.enemies[s.monsterId]))].join(' · '),level:map.min+'~'+j.hunt.max,npcs:[]};
-  }
   if(map.journey.i===0)npcs.push('대장장이 · 보급품');
   return {monster:row?.monsters.map(v=>v.name).join(' · ')||'',level:row?row.min+'~'+row.max:null,npcs:[...new Set(npcs)]};
  }
@@ -1323,8 +1240,7 @@ window.LeafRoads=(()=>{
   if(!active)return;
   discoverNearby();
   for(let i=0;i<8;i++)cooldown[i]=Math.max(0,cooldown[i]-dt);
-  if(j.secret)cooldown[j.hunt.slots.findIndex(s=>s.rare)]=respawnLeft(map.storyId,rareSeconds);
-  else if(repeat)cooldown[0]=Math.max(cooldown[0],respawnLeft(map.storyId,rematchSeconds));
+  if(repeat)cooldown[0]=Math.max(cooldown[0],respawnLeft(map.storyId,rematchSeconds));
   if((wait-=dt)>0)return;
   const slots=boss?[{x:map.width*.64,y:GROUND,monsterId:repeat?Object.keys(book.plan.enemies).at(-1):q.target}]:j.hunt.slots;
   let occupied=0;
@@ -1333,13 +1249,13 @@ window.LeafRoads=(()=>{
   let lane=combat?slots.findIndex((s,i)=>s.monsterId===q.target&&free(i)):-1;
   if(lane<0)lane=slots.findIndex((s,i)=>free(i));
   if(lane<0)return;
-  const {x,y,monsterId,rare=false}=slots[lane];
-  const species=rare?j.rareSpecies:Object.keys(book.plan.enemies).indexOf(monsterId);
-  const level=rare?j.hunt.max:repeat?map.min:boss?q.level:map.min+species%3;
-  const stats=boss?encounter(level,true,book.part):fieldStats(level,j,species,rare);
+  const {x,y,monsterId}=slots[lane];
+  const species=Object.keys(book.plan.enemies).indexOf(monsterId);
+  const level=repeat?map.min:boss?q.level:map.min+species%3;
+  const stats=boss?encounter(level,true,book.part):fieldStats(level,j,species);
   const xp=repeat?0:killXP(book,boss,level,combat&&monsterId===q.target);
   mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,roadMap:map.storyId,roadSlot:activeCharacterSlot,monsterId,roadBoss:boss,roadRematch:repeat,
-   species,rare,name:rare?j.rareName:book.plan.enemies[monsterId],level,...stats,maxHP:stats.hp,xp,pulse:2.5}));
+   species,name:book.plan.enemies[monsterId],level,...stats,maxHP:stats.hp,xp,pulse:2.5}));
   if(boss)window.LeafPerfect?.start(mobs.at(-1));
   wait=.13;
  }
@@ -1359,14 +1275,14 @@ window.LeafRoads=(()=>{
   if(m.roadBoss)victory={perfect:window.LeafPerfect?.finish(m),owner:p,map:current(),roster:mobs,x:m.x,y:m.y,name:m.name,age:0};
   m.paid=true;cooldown[m.lane]=respawnDelay(m,j,target);
   noteMonster(m,true);
-  if(m.rare||m.roadRematch)rememberRespawn(current().storyId,cooldown[m.lane]);
+  if(m.roadRematch)rememberRespawn(current().storyId,cooldown[m.lane]);
   p.kills=(p.kills||0)+1;
   if(!m.roadRematch){
    m.xp=(!m.roadBoss&&m.level===p.level?window.LeafChapter?.fieldXP?.(m.level):undefined)??killXP(books.get(j.key),m.roadBoss,m.level,target);
    gainXP(m.xp);
   }
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,current(),m);
-  Story.scatter(m,{coins:m.roadRematch?0:m.rare?5:m.roadBoss?10+5*j.part:1,first});
+  Story.scatter(m,{coins:m.roadRematch?0:m.roadBoss?10+5*j.part:1,first});
   save();hud();
   if(target&&count()===q.total)msg('목표 달성 · '+Story.control('talk')+' 키로 대화하세요.');
  }
@@ -1670,13 +1586,13 @@ window.LeafRoads=(()=>{
   ['#182938','#22514c','#59824a','#c6dc62','#fff4b9'],['#351b31','#792f40','#bd4838','#ff8c50','#ffdf8b']
  ];
  function detail(g,map,view,w,t){
-  const j=map.journey;if(!j.hunt&&!j.secret)return;
-  const a=palette[j.style],seed=j.style*89+j.part*41+j.i*17+(j.secret?77:0);
+  const j=map.journey;if(!j.hunt)return;
+  const a=palette[j.style],seed=j.style*89+j.part*41+j.i*17;
   g.save();g.globalAlpha=.32;
   const start=Math.floor((view-60)/156),last=Math.ceil((view+w+60)/156);
   for(let k=Math.max(0,start);k<=last;k++){
    const h=((k*73+seed*53)%127+127)%127,x=k*156+24+h%66;
-   if(x<310||x>map.width-290||Math.abs(x-(j.hollow?.x??-1000))<78)continue;
+   if(x<310||x>map.width-290)continue;
    const y=574;
    g.fillStyle=a[1];g.fillRect(x-10,y-6,29,6);
    g.fillStyle=a[2];
@@ -1730,7 +1646,6 @@ window.LeafRoads=(()=>{
   fog.addColorStop(1,i===6?'#210e3180':'#1017315e');
   g.fillStyle=fog;g.fillRect(0,0,w,574);
   if(lift>0){g.fillStyle=a[0];g.fillRect(0,574,w,lift)}
-  if(map.journey.secret)grotto(g,map.journey,view,w,t);
   air(g,map.journey,w,view,t);
   g.translate(-view,lift);
   const rect=(x,y,b,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),b,h)};
@@ -1786,7 +1701,6 @@ window.LeafRoads=(()=>{
   const hurt=m.alive&&m.hurt>.17,lunging=m.alive&&m.strikeEnd>t;
   const dir=wind||run?ai.dir:m.facing===1?1:-1;
   flourish(g,m,map.journey,t,phase,lunging,dir,flying);
-  if(m.rare&&m.alive)rareCrest(g,m,t);
   const kick=(m.hitDir||0)*Math.min(11,m.recoil||0)*(boss ? .32 : 1);
   const x=Math.round(m.x)+(hurt?Math.sign(Math.sin(t*70))*2+kick:lunging?dir*10*Math.sin((m.strikeEnd-t)*7.85):0);
   const width=boss?166:88,height=boss?146:78;
@@ -1828,7 +1742,7 @@ window.LeafRoads=(()=>{
    const q=objective(),target=q?.map===map.storyId&&q.kind==='kill'&&q.target===m.monsterId;
    const marked=m.cardStacks||m.darkMarks;
    const lift=boss?(marked?192:182):marked?130:m.hp<m.maxHP?112:99;
-   tag(g,m.x,m.y-lift,(target?'◆ ':m.rare?'★ ':'')+'Lv.'+m.level+' '+m.name,target||m.rare?'#ffe270':'#e6eff5');
+   tag(g,m.x,m.y-lift,(target?'◆ ':'')+'Lv.'+m.level+' '+m.name,target?'#ffe270':'#e6eff5');
   }
   g.restore();return true;
  }
@@ -1896,13 +1810,8 @@ window.LeafRoads=(()=>{
   const t=performance.now()/1000,g=ctx;
   g.save();
   if(j?.hunt)drawGather(g,map,t);
-  if(j?.hollow&&p.job===j.job&&!p.secondJob&&p.level>=map.min&&Math.abs(p.x-j.hollow.x)<300){
-   const lit=close(j.hollow.x,96)&&home()!=null;
-   hollowGate(g,j.hollow.x,t,lit,MAPS[index(j.hollow.id)]);
-  }
   const doors=gates();
-  for(const {x,to,hidden} of doors){
-   if(hidden)continue;
+  for(const {x,to} of doors){
    if(x<cam-150||x>cam+W+150)continue;
    const lit=close(x,103),c=lit?'#ffe498':'#91f6fa';
    SproutPortal.draw(g,x,GROUND);
@@ -2003,7 +1912,7 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,installSecrets,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();
 
 

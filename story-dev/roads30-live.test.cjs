@@ -63,7 +63,7 @@ function world(job){
   const start=game.indexOf(a),end=game.indexOf(b,start);assert(start>=0&&end>start,a);run(game.slice(start,end),'game.js');
  }
  for(const fn of ['gainXP','spawn'])run(game.split('\n').find(l=>l.startsWith('function '+fn+'(')),'game.js');
- const f=c.LeafRoads;f.install();f.installSecrets();
+ const f=c.LeafRoads;f.install();
  c.loadMap=i=>{
   discovered.add(c.MAPS[i].storyId);
   if(native)run('drops=[]');
@@ -95,7 +95,7 @@ for(const job of ['warrior','mage','archer','fighter'])for(const [branch,legacy]
    assert.equal(c.p.map,f.firstTown());assert.equal(c.p.coins,15);
   }
   const map=()=>c.MAPS[c.p.map],api=()=>c.LeafJobChapters.active(),bag=()=>c.p.gear?.inventory||[];
-  const visited=new Set(),hidden=new Set(),leon=[];
+  const visited=new Set(),leon=[];
   const towns=c.MAPS.flatMap((m,i)=>m.journey?.job===job&&m.journey.i===0?[i]:[]);
   assert.equal(towns.length,4);
   const old=[2,...[15,20,25].map((min,k)=>c.MAPS.push({job,min,stage:[2,5,9][k]})-1)];
@@ -198,14 +198,6 @@ for(const job of ['warrior','mage','archer','fighter'])for(const [branch,legacy]
     assert.equal(f.home(),c.p.map);reload();assert.equal(api().current().id,q.id);
    }
    if(map().journey)visited.add(map().storyId);
-   if(map().journey?.hollow&&!hidden.has(map().storyId)){
-    const parent=c.p.map,portal=map().journey.hollow;
-    hidden.add(map().storyId);
-    walk(portal.x);door(c.MAPS.findIndex(a=>a.storyId===portal.id));
-    assert(map().journey.secret);assert.equal(c.LeafAchievements.read(c.p,1).find(d=>d.id==='secret-4').n,hidden.size);assert.equal(api().current().id,q.id);
-    f.board();assert(c.$('questText').textContent.includes(c.MAPS[parent].name),q.id+' return to '+c.MAPS[parent].name);
-    door(parent);
-   }
    let beforeKillReport;const walletBeforeReport=c.p.coins;
    if(q.kind==='talk'){walk(map().journey?map().width/2:350);c.talk()}
    if(q.kind==='inspect')for(let i=0;i<q.total;i++){
@@ -300,7 +292,6 @@ for(const job of ['warrior','mage','archer','fighter'])for(const [branch,legacy]
   const medals=()=>c.LeafAchievements.read(c.p,1);
   for(const id of ['level-30','calling','boss-4','kills-500','towns','hunts','story-main:leaf-veins'])
    assert(medals().find(d=>d.id===id).earned,job+' '+id);
-  assert.equal(medals().find(d=>d.id==='secret-4').n,hidden.size);
   assert.equal(medals().find(d=>d.id==='gear-50').n,Math.min(50,new Set(c.p.gear.collection).size));
   // Once the story is complete, retrace all four towns without quest shortcuts.
   const perfect=()=>medals().filter(d=>d.category==='퍼펙트');
@@ -309,23 +300,12 @@ for(const job of ['warrior','mage','archer','fighter'])for(const [branch,legacy]
   const questState=()=>JSON.stringify(c.p.story,(key,value)=>key==="monsterBook"||key==="roadRespawns"?undefined:value);
   const story=questState(),routeCoins=c.p.coins,bookKills=Object.values(c.p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0);
   for(let part=3;part>=0;part--){
-   const hub=c.p.map;assert.equal(map().journey.part,part);
-   const parent=f.gates().find(d=>c.MAPS[d.to].journey?.hollow).to;
-   door(parent);const portal=map().journey.hollow;
-   walk(portal.x);const side=f.gates().find(d=>d.hidden).to;door(side);
-   for(let i=0;i<12;i++)f.tick(.16);
-   const rare=c.mobs.find(m=>m.rare);assert(rare);
-   walk(rare.x,rare.base);strike(rare);f.killed(rare);take();
-   assert.equal(c.p.coins,routeCoins+5*(4-part));
-   door(parent);walk(portal.x);door(side);
-   for(let i=0;i<12;i++)f.tick(.16);
-   assert(!c.mobs.some(m=>m.rare));door(hub);
+   assert.equal(map().journey.part,part);assert.equal(c.p.coins,routeCoins);
    if(part)door(towns[part-1]);
   }
   for(const town of towns.slice(1))door(town);
   assert.equal(questState(),story);
-  assert.equal(Object.values(c.p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0),bookKills+4);
-  assert(medals().find(d=>d.id==='secret-4').earned);
+  assert.equal(Object.values(c.p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0),bookKills);
   for(let part=3;part>=0;part--){
    const hub=c.p.map;
    const arena=f.gates().find(d=>c.MAPS[d.to].journey?.i===6);
@@ -339,7 +319,7 @@ for(const job of ['warrior','mage','archer','fighter'])for(const [branch,legacy]
    door(hub);if(part)door(towns[part-1]);
   }
   assert.equal(perfect().filter(d=>d.earned).length,4);
-  t.diagnostic(JSON.stringify({job,branch,legacy,doors,kills,bosses,coins,equipment,native,detours:hidden.size}));
+  t.diagnostic(JSON.stringify({job,branch,legacy,doors,kills,bosses,coins,equipment,native}));
  });
 }
 for(const [job,id] of Object.entries({warrior:'stonewind',mage:'stillwater',archer:'pinewatch',fighter:'emberstep'})){

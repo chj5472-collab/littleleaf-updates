@@ -25,7 +25,7 @@ window.LeafMinimap=(()=>{
   const id=map.storyId||'',style=String(map.journey?.style||'');
   if(['village','windhaven','caldeonCity','leafHarbor','home','homeYard','camp'].includes(id)||map.journey?.i===0||map.room||map.capitalStage!=null&&!map.mob)return 'town';
   if(id==='fire'||id==='ruins'||/cinder|ember|ash/.test(style+id))return 'fire';
-  if(/cave|crystal|hollow|frost|vault/.test(id+style)||map.journey?.i===6||map.journey?.secret)return 'cave';
+  if(/cave|crystal|frost|vault/.test(id+style)||map.journey?.i===6)return 'cave';
   if(/water|tide|salt|coral|reef|stillwater/.test(id+style))return 'water';
   if(/stone|ridge|trial|wall|peak/.test(id+style))return 'stone';
   return 'forest';

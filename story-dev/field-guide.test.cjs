@@ -15,13 +15,13 @@ function fixture(){
  c.window=c;vm.createContext(c);
  for(const f of [...events,'gear/materials.js','gear/weapon-catalog.js','gear/shared-armor.js','gear/first-job-data.js','gear/first-job-drops.js','maps/roads30.js'])
   vm.runInContext(fs.readFileSync(__dirname+'/dist/'+f,'utf8'),c);
- const f=c.LeafRoads;f.install();f.installSecrets();
+ const f=c.LeafRoads;f.install();
  c.LeafJobChapters={active:()=>({current:()=>null,key:c.MAPS[c.p.map].journey.key})};
  const pick=(map)=>{c.p.map=c.MAPS.indexOf(map);c.p.story[map.journey.key]??={index:1};c.p.job=map.journey.job;c.mobs=[];f.enter()};
  const map=c.MAPS.find(m=>m.journey.hunt&&m.journey.job==='warrior');pick(map);
  return {c,f,p,map,pick,advance(ms){now+=ms},step(n=120){for(let i=0;i<n;i++)f.tick(1/60)}};
 }
-test('240 gather points across 64 hunting maps and 16 hidden maps; all twelve icons and stacks',()=>{
+test('192 gather points across 64 hunting maps; all twelve icons and stacks',()=>{
  const {c,f}=fixture(),ids=new Set(),materials=new Set();
  for(const map of c.MAPS){
   const nodes=f.gatherNodes(map);
@@ -31,13 +31,12 @@ test('240 gather points across 64 hunting maps and 16 hidden maps; all twelve ic
    assert(!ids.has(node.id));ids.add(node.id);materials.add(node.itemId);
    assert(node.x>300&&node.x<map.width-300);
    assert(node.y===574);
-   assert(Math.abs(node.x-(map.journey.hollow?.x??-1000))>=125);
    assert(!map.traversal?.climbs?.some(a=>Math.abs(a.x-node.x)<85));
    assert(c.LeafMaterials.get(node.itemId).image.src.startsWith('data:image/png;base64,'));
   }
   assert.equal(new Set(nodes.map(n=>n.x)).size,3);
  }
- assert.equal(ids.size,240);assert.equal(materials.size,12);
+ assert.equal(ids.size,192);assert.equal(materials.size,12);
 });
 test('collect, stack, persist, cooldown across travel/reload, and separate character slots',()=>{
  const {c,f,p,map,pick,advance,step}=fixture(),node=f.gatherNodes(map)[0];
@@ -63,13 +62,13 @@ test('movement, damage, attack, menu, map transition and slot switch cancel gath
  start();pick(c.MAPS.find(v=>v!==map&&v.journey.hunt&&v.journey.job==='warrior'));step();empty();
  pick(map);start();c.activeCharacterSlot=2;step();empty();
 });
-test('monster catalog includes all 96 normal, 16 bosses, 16 rares with valid sources and actual gear/drop names',()=>{
+test('monster catalog includes all 96 normal, 16 bosses with valid sources and actual gear/drop names',()=>{
  const {c,f}=fixture(),rows=f.monsterBook();
- assert.equal(rows.length,128);
- assert.equal(new Set(rows.map(r=>r.id)).size,128);
+ assert.equal(rows.length,112);
+ assert.equal(new Set(rows.map(r=>r.id)).size,112);
  assert.equal(rows.filter(r=>r.kind==='field').length,96);
  assert.equal(rows.filter(r=>r.kind==='boss').length,16);
- assert.equal(rows.filter(r=>r.kind==='rare').length,16);
+ assert.equal(rows.filter(r=>r.kind==='rare').length,0);
  assert.equal(f.catalog().length,80);
  const gathered=new Set();
  for(const row of rows){
@@ -112,9 +111,9 @@ test('book screen filters, searches, draws selected portrait and releases paused
  const dialog=body.children[0];assert(dialog.open);
  const text=n=>[n.textContent,...n.children.map(text)].join(' ');
  const find=(n,fn)=>fn(n)?n:n.children.map(x=>find(x,fn)).find(Boolean);
- assert(text(dialog).includes('발견 1 / 32종'));assert(text(dialog).includes('누적 처치 12마리'));assert(c.portraits>0);
+ assert(text(dialog).includes('발견 1 / 28종'));assert(text(dialog).includes('누적 처치 12마리'));assert(c.portraits>0);
  const job=find(dialog,n=>n.attrs['aria-label']==='직업');job.value='all';job.onchange();
- assert(text(dialog).includes('발견 1 / 128종'));
+ assert(text(dialog).includes('발견 1 / 112종'));
  const kind=find(dialog,n=>n.attrs['aria-label']==='몬스터 종류');kind.value='boss';kind.onchange();
  assert(text(dialog).includes('발견 0 / 16종'));
  const search=find(dialog,n=>n.tag==='input');search.value='없는몬스터123';search.oninput();assert(text(dialog).includes('검색 결과가 없어요.'));
@@ -122,17 +121,6 @@ test('book screen filters, searches, draws selected portrait and releases paused
  assert(f.openFieldBook());dialog.listeners.cancel({preventDefault(){}});assert(!dialog.open&&!c.Story.paused);
 });
 
-test('rare respawn deadline survives reload, travel and expires independently of character slot',()=>{
- const {c,f,p,pick,advance,step}=fixture(),secret=c.MAPS.find(m=>m.journey.secret&&m.journey.job==='warrior');
- pick(secret);step(180);const rare=c.mobs.find(m=>m.rare);assert(rare);
- rare.alive=false;rare.death=0;f.killed(rare);assert(p.story.roadRespawns[secret.storyId]>0);
- const saved=JSON.parse(JSON.stringify(p.story));p.story=saved;
- pick(secret);step(180);assert(!c.mobs.some(m=>m.rare));
- advance(40001);step(180);assert(c.mobs.some(m=>m.rare));
- advance(1000);p.story=saved;const prior=c.p;
- c.p={...p,story:{chapter:1,[secret.journey.key]:{index:1}}};c.activeCharacterSlot=2;
- pick(secret);step(180);assert(c.mobs.some(m=>m.rare));assert.notEqual(c.p.story,prior.story);
-});
 test('stale map and slot entities cannot pay or record kills',()=>{
  const {c,f,p,map,pick,step}=fixture();step(180);
  const m=c.mobs[0];assert(m);

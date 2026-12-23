@@ -215,10 +215,6 @@ const LeafAtlasData=(()=>{
      const [x,y,kind,art,parent]=places[node.place]||fallback;
      if(node.journey){
       const j=node.journey;
-      if(j.secret){
-       if(keys.has(j.parent))road.push([j.parent,node.place]);
-       Object.assign(node,{x:592,y:206,kind:'cave'});return;
-      }
       if(j.i&&keys.has(j.key))road.push([j.key,node.place]);
       const [cx,cy]=[[400,208],[132,115],[400,65],[668,115],[132,310],[400,345],[668,310]][j.i];
       Object.assign(node,{x:cx,y:cy,kind});return;

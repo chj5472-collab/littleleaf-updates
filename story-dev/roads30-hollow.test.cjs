@@ -16,7 +16,7 @@ function world(){
  run('story.js');
  for(const f of events)run('dist/'+f);
  run('dist/maps/roads30.js');run('dist/gear/world-data.js');
- vm.runInContext('HighlandRoutes.widenLegacy(MAPS,3500);Story.register(MAPS);Story.installPaths(MAPS);LeafRoads.install();LeafRoads.installSecrets();LeafRoads.installSecrets();Object.assign(window,{story:Story,data:WindhavenData,camera:StoryCamera,atlas:LeafAtlasData})',c);
+ vm.runInContext('HighlandRoutes.widenLegacy(MAPS,3500);Story.register(MAPS);Story.installPaths(MAPS);LeafRoads.install();Object.assign(window,{story:Story,data:WindhavenData,camera:StoryCamera,atlas:LeafAtlasData})',c);
  return c;
 }
 test('legacy links, NPCs, ledges and world camera across story maps',()=>{
@@ -27,7 +27,7 @@ test('legacy links, NPCs, ledges and world camera across story maps',()=>{
   assert(lookup(edge.to)?.width>=edge.arrival.x&&edge.arrival.x>=0,edge.to);
  }
  for(const n of [...c.data.leonPlaces,...c.data.windhaven.npcs])assert(n.x>=0&&n.x<=lookup(n.mapId||'windhaven').width,n.name);
- assert.equal(maps.filter(m=>m.journey?.secret).length,16);
+ assert.equal(maps.filter(m=>m.journey?.secret||m.journey?.hollow).length,0);
  for(const m of maps){
   if(m.retiredFirstJob){assert(!m.room&&!m.storyId);continue;}
   assert(m.width>=1280,m.name);
@@ -45,49 +45,58 @@ test('legacy links, NPCs, ledges and world camera across story maps',()=>{
   }
  }
 });
-test('16 hidden routes, per-character discovery, rare drops, return portals and cache reuse',()=>{
- const c=world();c.Date={now:()=>100000};const {p,MAPS,LeafRoads:f}=c;
- Object.assign(c,{bindings:{},keyName:()=>'',characterCreated:true,StoryTrial:{active:()=>false},secondJobTestVisit:false,JOB_GATE:0});
- c.story.current=()=>null;
- let loot=0,ordinary=0,xp=0;
- c.gainXP=value=>{assert(value>0);xp+=value};
- c.story.scatter=(m,d)=>{if(m.rare){assert.equal(d.coins,5);loot++}else{assert.equal(d.coins,1);ordinary++}};
- const rares=new Set();
- for(const [i,m] of MAPS.entries()){
-  const j=m.journey;if(!j?.secret)continue;
-  const parent=MAPS.findIndex(a=>a.storyId===j.parent),src=MAPS[parent],entry=src.journey.hollow.x;
-  Object.assign(p,{job:j.job,level:m.min,rewards:{42:true},story:{chapter:1,status:'done',history:{'windhaven:24':true},[j.key]:{index:1,count:0}}});
-  c.ROUTE_FIELDS[p.job]=[42];c.loadMap(parent);
-  assert(!f.gates().some(d=>d.hidden));
-  p.x=entry;p.level--;assert(!f.portal());p.level++;
-  assert(!c.atlas.pages().some(page=>page.nodes.some(n=>n.id===m.storyId)));
-  const normal=src.leafField.images();
-  assert(f.portal());assert.equal(p.map,i);
-  const art=m.leafField.images();assert.equal(normal[0],art[0]);assert.equal(normal[1],art[1]);
-  const page=c.atlas.pages().find(page=>page.nodes.some(n=>n.id===m.storyId));
-  assert(page.road.some(([a,b])=>a===j.parent&&b===m.storyId));
-  p.story.place=m.storyId;p.map=parent;f.restore();assert.equal(p.map,i);
-  for(let k=0;k<10;k++)f.tick(.15);
-  assert.equal(c.mobs.length,7);
-  const rare=c.mobs.find(v=>v.rare);assert(rare&&rare.species>=0&&rare.species<6);
-  rares.add(rare.monsterId);assert(f.info(m).monster.includes(rare.name));
-  const kills=p.kills||0,before=xp,normalMob=c.mobs.find(v=>!v.rare);
-  normalMob.alive=false;normalMob.death=0;rare.alive=false;rare.death=0;
-  c.activeCharacterSlot=1;f.killed(rare);c.activeCharacterSlot=0;
-  assert(!rare.paid);assert.equal(xp,before);
-  for(const mob of [normalMob,rare]){f.killed(mob);f.killed(mob)}
-  assert.equal(xp,before+normalMob.xp+rare.xp);
-  assert.equal(p.kills,kills+2);assert.equal(p.story[j.key].count,0);
-  p.x=126;assert(f.portal());assert.equal(p.map,parent);
-  p.story=JSON.parse(JSON.stringify(p.story));
-  p.x=entry;assert(f.portal());for(let k=0;k<10;k++)f.tick(.15);
-  assert(!c.mobs.some(v=>v.rare));
-  const deadline=p.story.roadRespawns[m.storyId];assert.equal(deadline,c.Date.now()+80000);
-  c.Date={now:()=>deadline-1};f.tick(81);assert(!c.mobs.some(v=>v.rare));
-  c.Date={now:()=>deadline+1};f.tick(41);assert(c.mobs.some(v=>v.rare));
-  p.x=m.width-154;assert(f.portal());assert.equal(MAPS[p.map].storyId,j.key);
+test('all 16 removed side areas restore to a valid town without losing normal progress',()=>{
+ const c=world(),{p,MAPS,LeafRoads:f}=c;
+ const towns=MAPS.filter(m=>m.journey?.i===0);
+ assert.equal(towns.length,16);
+ for(const town of towns){
+  const {key,job}=town.journey,id=key+'_hollow';
+  assert(!MAPS.some(m=>m.storyId===id));
+  c.ROUTE_FIELDS[job]=[42];
+  Object.assign(p,{map:MAPS.length+1,job,level:30,coins:123,rewards:{42:true},story:{
+   chapter:1,status:'done',history:{'windhaven:24':true},place:id,[key]:{index:1,count:3},
+   roadRespawns:{[id]:5000,boss:6000},monsterBook:{entries:{[key+'/'+id+'_rare']:{kills:1},normal:{kills:4}}},
+   gathering:{cooldowns:{[id+':g0']:1234,other:5678}}
+  }});
+  f.restore();f.restore();
+  assert.equal(MAPS[p.map],town);assert.equal(p.story.place,town.storyId);
+  assert.equal(p.coins,123);assert.equal(p.story[key].count,3);
+  assert.deepEqual(p.story.roadRespawns,{boss:6000});
+  assert.deepEqual(p.story.monsterBook.entries,{normal:{kills:4}});
+  assert.deepEqual(p.story.gathering.cooldowns,{other:5678});
  }
- assert.equal(rares.size,16);assert.equal(loot,16);assert.equal(ordinary,16);
+});
+test('64 ordinary fields still allow round trips and exactly one payout per kill',()=>{
+ const c=world(),{p,MAPS,LeafRoads:f}=c;
+ let coins=0,xp=0,fields=0;
+ c.story.scatter=(m,d)=>{coins+=d.coins};
+ c.gainXP=n=>{assert(n>0);xp+=n};
+ for(const [home,town] of MAPS.entries()){
+  if(town.journey?.i!==0)continue;
+  const {job,key}=town.journey;
+  c.ROUTE_FIELDS[job]=[42];
+  Object.assign(p,{job,level:30,rewards:{42:true},story:{chapter:1,history:{'windhaven:24':true},[key]:{index:1,count:0}}});
+  c.loadMap(home);
+  const doors=f.gates().filter(d=>MAPS[d.to].journey?.hunt);
+  assert.equal(doors.length,4);
+  for(const d of doors){
+   p.x=d.x;assert(f.portal());assert.equal(p.map,d.to);
+   for(let n=0;n<10;n++)f.tick(.15);
+   const m=c.mobs[0];assert(m?.alive);m.alive=false;
+   const before=xp;f.killed(m);f.killed(m);
+   assert.equal(coins,++fields);assert.equal(xp,before+m.xp);
+   assert.equal(p.story[key].count,0);
+   p.x=126;assert(f.portal());assert.equal(p.map,home);
+  }
+ }
+ assert.equal(fields,64);
+});
+test('shifted map numbers use the saved region and keep player position',()=>{
+ const c=world(),{p,MAPS,LeafRoads:f}=c;
+ const id='caldeonCity',i=MAPS.push({storyId:id})-1;
+ c.story.ids[id]=i;
+ Object.assign(p,{map:i+16,job:'warrior',x:4100,story:{place:id,chapter:1}});
+ f.restore();assert.equal(p.map,i);assert.equal(p.x,4100);
 });
 test('soundscape buffers are shared, old loops stop on transfer and mute',()=>{
  const c=world();let created=0,playing=0;
