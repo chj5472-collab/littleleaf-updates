@@ -48,11 +48,14 @@ window.LeafAtlas=(()=>{
   '<div class="la-body"><section aria-label="방문한 지역"><div class="la-map"></div></section>'+
   '<aside aria-live="polite"><div class="la-art"></div><div class="la-meta"><small></small><h3></h3></div>'+
   '<dl><dt>몬스터</dt><dd></dd><dt>NPC</dt><dd></dd></dl></aside></div>'+
-  '<footer><button type="button" class="la-home">내 위치</button><span></span><small>마우스를 올리거나 지점을 선택하세요</small></footer>';
+  '<footer><button type="button" class="la-home">내 위치</button><button type="button" class="la-back" hidden>← 전체 지도</button><span></span><small>마우스를 올리거나 지점을 선택하세요</small></footer>';
  document.body.append(dialog);
  const find=s=>dialog.querySelector(s),chart=find('.la-map'),select=find('select'),art=find('.la-art');
  const [enemy,people]=dialog.querySelectorAll('dd');
  const pictures={
+  castle:'M1 22V7h2V4h2v3h2v4h2V6L12 1l3 5v5h2V7h2V4h2v3h2v15h-9v-5a2 2 0 0 0-4 0v5Z',
+  wall:'M1 4h4v4h3V4h8v4h3V4h4v17h-8v-6a3 3 0 0 0-6 0v6H1Z',
+  anchor:'M10.5 9a4 4 0 1 1 3 0v2H18v2h-4.5v6q4-1 6-5l-2-1 5-2v6l-1.5-1Q19 21 12 23 5 21 3 16l-1.5 1v-6l5 2-2 1q2 4 6 5v-6H6v-2h4.5ZM12 4a1.5 1.5 0 1 0 .01 3A1.5 1.5 0 0 0 12 4Z',
   tree:'M12 1 4 11h4l-6 8h8v4h4v-4h8l-6-8h4Z',
   house:'M2 11 12 2l10 9h-3v10h-5v-7h-4v7H5V11Z',
   farm:'M11 9 2 5l2-4 7 8 5-8 4 2-7 7 9 4-2 4-8-7-7 8-3-3ZM9 14l3-2 3 3 2 7H7Z',
@@ -112,11 +115,12 @@ window.LeafAtlas=(()=>{
   if(selected===button)return;
   selected?.setAttribute('aria-pressed','false');
   selected=button;button.setAttribute('aria-pressed','true');
-  put(find('.la-meta small'),(node.current?'현재 위치':'방문한 지역')+
+  put(find('.la-meta small'),(node.current?'현재 위치'+(node.caption?' · '+node.caption:''):node.zoom?'클릭하여 확대':node.preview?'위치 안내':'방문한 지역')+
    (node.place==='village'&&node.id!=='village'?' · 햇살잎 마을':''));
   put(find('h3'),node.name);
-  put(enemy,node.monster?node.monster+' (Lv.'+node.level+')':'없음');
-  put(people,node.npcs.join(' · ')||'없음');
+  const empty=node.preview||node.zoom?'—':'없음';
+  put(enemy,node.zoom?empty:node.monster?node.monster+' (Lv.'+node.level+')':empty);
+  put(people,node.zoom?empty:node.npcs.join(' · ')||empty);
   clearTimeout(timer);
   art.style.backgroundSize='';art.style.backgroundPosition='';
   if(node.journey){art.replaceChildren();vista(art,node.journey,false);return}
@@ -125,17 +129,27 @@ window.LeafAtlas=(()=>{
    art.style.backgroundImage='url("assets/story/'+node.art+'.webp")';art.replaceChildren();
   },85);
  }
- function paint(index){
-  const page=pages[index];select.value=String(index);
+ const back=find('.la-back');
+ let transition;
+ function paint(index,detail='',focusId=''){
+  transition?.cancel();
+  const root=pages[index],page=data.warriorView(root,detail);select.value=String(index);
+  back.hidden=!detail;
+  back.onclick=()=>paint(index,'',detail);
+  chart.classList.toggle('la-warrior',!!root.warrior);
+  chart.classList.toggle('la-overview',!!root.warrior&&!detail);
+  put(find('footer small'),root.warrior?(detail?'지점을 선택하면 정보를 볼 수 있어요':'보리여울이나 칼데온을 눌러 확대하세요'):'마우스를 올리거나 지점을 선택하세요');
   put(find('.la-title'),page.title);
-  put(find('footer span'),'탐험한 지역 '+page.nodes.length+'곳');
+  put(find('footer span'),detail?page.title:'탐험한 지역 '+root.nodes.length+'곳');
   chart.innerHTML=terrain(page);
-  const initial=page.nodes.find(n=>n.current)||page.nodes[0];
+  const initial=page.nodes.find(n=>n.id===focusId||n.ids?.includes(focusId))||page.nodes.find(n=>n.current)||page.nodes[0];
   for(const n of page.nodes){
    const b=document.createElement('button');
    b.type='button';b.className='la-pin'+(n.current?' la-here':'');
    if(n.current)b.setAttribute('aria-current','location');
    if(n.indoor)b.classList.add('la-indoor');
+   if(root.warrior&&detail&&n.x===400)b.classList.add("la-spine");
+   if(root.warrior&&n.x>400)b.classList.add("la-east");
    if(n.y<110)b.classList.add('la-north');
    if(n.y>=350)b.classList.add('la-south');
    b.style.left=n.x/8+'%';b.style.top=n.y/4.6+'%';
@@ -144,12 +158,19 @@ window.LeafAtlas=(()=>{
     const icon=b.querySelector('svg');icon.classList.add('leaf-landmark');vista(icon,n.journey,true);
    }
    b.querySelector('span').textContent=n.place==='village'?'햇살잎 마을':n.name;
-   b.setAttribute('aria-label',n.name+(n.current?' · 현재 위치':''));
+   b.setAttribute('aria-label',n.name+(n.current?' · 현재 위치':'')+(n.zoom?' · 확대':''));
    b.setAttribute('aria-pressed','false');
    b.onmouseenter=b.onfocus=b.onclick=()=>show(n,b);
+   if(n.zoom){
+    b.classList.add('la-zoom');
+    b.onclick=()=>paint(index,n.zoom,n.zoom==='castle'?'caldeonCity':'boriyeoul');
+   }
    chart.append(b);
    if(initial===n)show(n,b);
   }
+  if(detail&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+   transition=chart.animate?.([{transform:'translateX('+(detail==='barley'?'-32%':'0')+') scale(.4)',opacity:.25},{transform:'none',opacity:1}],{duration:285,easing:'ease-out'});
+  if(focusId)selected?.focus({preventScroll:true});
  }
  const currentPage=()=>Math.max(0,pages.findIndex(page=>page.nodes.some(n=>n.current)));
  function open(){
@@ -181,7 +202,17 @@ window.LeafAtlas=(()=>{
   $('world').focus({preventScroll:true});
  }
  select.onchange=()=>paint(Number(select.value));
- find('.la-home').onclick=()=>paint(currentPage());
+ find('.la-home').onclick=()=>{
+  const index=currentPage(),id=pages[index].nodes.find(n=>n.current)?.id;
+  if(pages[index].warrior&&id)return focusWarrior(index,id);
+  paint(index);
+ };
+ function focusWarrior(index,id){
+  const pin=data.warriorView(pages[index]).nodes.find(n=>n.ids.includes(id));
+  if(!pin)return false;
+  paint(index,pin.zoom,id);
+  return true;
+ }
  find('.la-close').onclick=close;
  dialog.oncancel=e=>{e.preventDefault();close()};
  dialog.onclick=e=>{if(e.target===dialog)close()};
@@ -205,6 +236,7 @@ window.LeafAtlas=(()=>{
   if(!dialog.open)return false;
   const i=pages.findIndex(page=>page.nodes.some(matches));
   if(i<0)return false;
+  if(pages[i].warrior)return focusWarrior(i,id);
   if(Number(select.value)!==i)paint(i);
   const pin=chart.querySelectorAll('.la-pin')[pages[i].nodes.findIndex(matches)];
   pin?.focus({preventScroll:true});

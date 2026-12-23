@@ -246,3 +246,24 @@
  top:50%;bottom:auto;left:calc(100% + 10px);transform:translateY(-50%)
 }
 #leaf-atlas .la-pin.la-here.la-south span{left:auto;right:calc(100% + 10px)}
+
+#leaf-atlas .la-back[hidden]{display:none}
+#leaf-atlas .la-back{margin-left:8px}
+#leaf-atlas .la-body>section:has(.la-warrior){overflow:hidden}
+#leaf-atlas .la-overview .la-pin{--la-size:clamp(40px,5vw,64px)}
+#leaf-atlas .la-zoom span::after{content:' ＋';font-weight:900;color:#fbd367}
+#leaf-atlas .la-zoom[aria-pressed=true] span::after{color:#85421e}
+#leaf-atlas .la-warrior .la-pin span{display:block;pointer-events:auto}
+#leaf-atlas .la-warrior:not(.la-overview) .la-pin.la-spine span{
+ top:50%;bottom:auto;left:calc(100% + 9px);transform:translateY(-50%)
+}
+@media(max-width:735px),(max-height:490px){
+ #leaf-atlas .la-warrior .la-pin{--la-size:24px}
+ #leaf-atlas .la-overview .la-pin{--la-size:34px}
+ #leaf-atlas .la-warrior .la-pin.la-here[aria-current]::before{display:none}
+ #leaf-atlas .la-warrior:not(.la-overview) .la-pin span{
+  top:50%;bottom:auto;left:calc(100% + 5px);transform:translateY(-50%)
+ }
+ #leaf-atlas .la-warrior:not(.la-overview) .la-pin.la-east span{
+  left:auto;right:calc(100% + 5px)}
+}

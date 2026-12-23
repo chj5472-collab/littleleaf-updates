@@ -3,8 +3,8 @@
 // or legacy map indices. Neither a level nor a quest destination is a visit.
 const LeafAtlasData=(()=>{
  const places={
-  caldeonCity:[175,215,'house'],caldeonGate:[400,215,'house'],
-  landing_warrior:[625,215,'house','landings/warrior'],landing_mage:[400,80,'house','landings/mage'],
+
+  landing_mage:[400,80,'house','landings/mage'],
   landing_archer:[160,205,'house','landings/archer'],landing_fighter:[640,300,'house','landings/fighter'],
   leafHarbor:[319,310,'house','world-atlas/views/leafHarbor'],
   homeYard:[91,249,'tree','yard/valley'],home:[149,175,'house','home/morning','homeYard'],
@@ -64,7 +64,7 @@ const LeafAtlasData=(()=>{
   return book;
  }
  function area(map,i){
-  if(map.caldeon||map.landingJob==='warrior')return '수도 칼데온';
+  if(map.storyId==='boriyeoul'||map.caldeon||map.landingJob==='warrior')return '수도 칼데온';
   if(map.landingJob)return '대륙의 항구';
   if(map.journey)return (map.journey.region||MAPS.find(m=>m.storyId===map.journey.key)?.name||map.name)+' 일대';
   if(map.storyId)return '햇살잎 일대';
@@ -122,6 +122,38 @@ const LeafAtlasData=(()=>{
   }
   return {monster,level,npcs:[...npcs].filter(Boolean)};
  }
+ // Only real visits enter pages(). Build the schematic separately so preview
+ // landmarks never unlock a destination or count toward exploration.
+ function warriorView(page,detail){
+  if(!page.warrior)return page;
+  const rooms=['caldeonCommander','caldeonBarracks','caldeonYard'];
+  const district=id=>id==='landing_warrior'?'port':id==='boriyeoul'?'barley':'castle';
+  const pin=(id,name,x,y,kind,art,zoom)=>{
+   const members=page.nodes.filter(n=>zoom?district(n.id)===zoom:
+    n.id===id||(id==='caldeonAcademy'&&rooms.includes(n.id)));
+   const source=members.find(n=>n.current)||members.find(n=>n.id===id)||members[0];
+   return {npcs:[],...source,id,place:id,name,x,y,kind,art,zoom,preview:!source,
+    ids:members.map(n=>n.id),caption:source?.current&&source.id!==id?source.name:''};
+  };
+  if(detail==='castle')return {title:'칼데온',nodes:[
+   pin('caldeonCity','시가지',400,267,'house','caldeon/avenue/valley'),
+   pin('caldeonGateWest','서쪽 성벽',130,267,'wall'),
+   pin('caldeonGate','동쪽 성벽',670,267,'wall','roads30/caldeon-gate'),
+   pin('caldeonGateSouth','남쪽 성벽',400,392,'wall'),
+   pin('caldeonPalace','왕궁 입구',400,155,'wall','roads30/caldeon-palace'),
+   pin('caldeonRoyalHall','왕궁',400,49,'castle'),
+   pin('caldeonAcademy','기사단 훈련소',610,142,'flag','caldeon/academy')
+  ],road:['caldeonGateWest','caldeonGate','caldeonGateSouth','caldeonPalace','caldeonAcademy']
+   .map(id=>['caldeonCity',id]).concat([['caldeonPalace','caldeonRoyalHall']])};
+  if(detail==='barley')return {title:'보리여울 일대',nodes:[
+   pin('boriyeoul','보리여울 마을',400,220,'farm')
+  ],road:[]};
+  return {title:'칼데온 일대',nodes:[
+   pin('barley','보리여울',130,222,'farm',null,'barley'),
+   pin('castle','칼데온',400,222,'castle','roads30/caldeon-palace','castle'),
+   pin('landing_warrior','항구',670,222,'anchor','landings/warrior')
+  ],road:[['barley','castle'],['castle','landing_warrior']]};
+ }
  function pages(){
   const journal=visit();
   if(!journal)return [];
@@ -139,6 +171,10 @@ const LeafAtlasData=(()=>{
   });
   const result=[];
   for(const [title,list] of groups){
+   if(title==='수도 칼데온'){
+    result.push({title:'칼데온 일대',warrior:true,nodes:list,road:[]});
+    continue;
+   }
    const local=title==='햇살잎 일대';
    if(local)list.sort((a,b)=>Object.keys(places).indexOf(a.place)-Object.keys(places).indexOf(b.place));
    // Keep all hand-placed landmarks on one continuous chart, including
@@ -148,8 +184,6 @@ const LeafAtlasData=(()=>{
     const nodes=list.slice(n,n+size),keys=new Set(nodes.map(row=>row.place));
     const network=paths;
     const road=local?network.filter(pair=>pair.every(x=>keys.has(x))):[];
-    if(title==='수도 칼데온')for(const pair of [['landing_warrior','caldeonGate'],['caldeonGate','caldeonCity']])
-     if(pair.every(x=>keys.has(x)))road.push(pair);
     const rows=Math.ceil(nodes.length/4);
     nodes.forEach((node,k)=>{
      const row=Math.floor(k/4),cols=Math.min(4,nodes.length-row*4);
@@ -177,5 +211,5 @@ const LeafAtlasData=(()=>{
   }
   return result.sort((a,b)=>Number(b.title==='햇살잎 일대')-Number(a.title==='햇살잎 일대'));
  }
- return Object.freeze({visit,pages,reset});
+ return Object.freeze({visit,pages,reset,warriorView});
 })();
