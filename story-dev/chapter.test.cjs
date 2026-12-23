@@ -1984,3 +1984,58 @@ test('F8 east road previews and round trip between the two grasslands',()=>{
  }
  assert.equal(JSON.stringify(p.story.history),history);
 });
+test('F8 east road rabbits patrol safe spans, strike, stagger, die and respawn',()=>{
+ const {s,c,p,get,f8}=harborLab(),ui=get('lab-map'),sounds=[];
+ c.immune=0;c.AscentSound={play:(m,i)=>sounds.push([m.monsterId,i])};
+ const hunt=vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+
+  ';EastRoad.install(MAPS,Story.ids);AscentHunt',c);
+ for(const [id,species] of [['caldeonEastGate'],['eastCaravan'],['cloverMeadow','cloverRabbit'],['dandelionWay','puffRabbit']]){
+  f8();ui.value=String(s.ids[id]);get('lab-go').onclick();
+  const map=c.MAPS[p.map];
+  if(!species){assert(!c.mobs.some(m=>m.site));continue}
+  assert(c.mobs.length>=24);
+  for(const m of c.mobs){
+   assert.equal(m.monsterId,species);assert.equal(m.level,map.min);
+   const {l,h,y}=m.site;
+   assert(l<h&&l<=m.x&&m.x<=h);
+   if(y===574)assert(l>430&&h<map.width-430);
+   else assert(map.platforms.some(b=>b.y===y&&b.x<l&&b.x+b.w>h));
+   for(const r of map.traversal.climbs)if(r.top===y||r.bottom===y)assert(l>r.x+90||h<r.x-90);
+  }
+  const m=c.mobs.find(m=>m.site.h-m.x>=150),idx=c.mobs.indexOf(m);
+  m.cool=0;p.x=m.x+100;p.y=m.y;sounds.length=0;
+  let hits=0,peak=0;
+  for(let i=0;i<91&&(!i||m.swing);i++){
+   if(hunt.strike(m,1/60))hits++;
+   peak=Math.max(peak,m.base-m.y);
+   assert(m.x>=m.site.l&&m.x<=m.site.h);
+  }
+  assert.equal(hits,map.min===11?1:2);
+  assert.equal(sounds.length,hits);assert(sounds.every(([id,i])=>id===species&&i===0));
+  assert.equal(m.y,m.base);assert.equal(peak>100,map.min===11);
+  m.cool=0;hunt.strike(m,.4);m.hurt=.32;assert(!hunt.strike(m,.02));assert(!m.swing);
+  const xp=p.xp;m.alive=false;s.killed(m,'basic');assert(m.paid&&m.death>0&&p.xp>xp);
+  const paid=p.xp;s.killed(m,'basic');assert.equal(p.xp,paid);
+  m.t=0;p.x=m.home;hunt.respawn();assert(!c.mobs[idx].alive);
+  m.t=0;p.x=150;hunt.respawn();assert(c.mobs[idx].alive);assert.equal(c.mobs[idx].monsterId,species);
+ }
+});
+test('east road sound banks play separate attack, hurt and death slots without using the boss bank',async()=>{
+ const events=[],sources=[],ac={state:'running',currentTime:1,decodeAudioData:async b=>b,
+  createBufferSource:()=>({playbackRate:{},connect(){},disconnect(){},stop(){},start(...args){events.push(args)}}),
+  createGain:()=>({gain:{},connect(){}})};
+ const c={document:{hidden:false},performance,p:{x:500,y:574},
+  leafSound:{storyBus:()=>({ac,out:{gain:{value:1}}})},
+  fetch:async src=>{sources.push(src);return {ok:true,arrayBuffer:async()=>fs.readFileSync(__dirname+'/dist/'+src)}}};
+ c.window=c;vm.runInNewContext(fs.readFileSync(__dirname+'/dist/maps/ascent-sound.js','utf8'),c);
+ for(const [ascent,rabbit] of [[4,'cloverRabbit'],[5,'puffRabbit']]){
+  c.AscentSound.enter({ascent,rabbit});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(sources.at(-1),'assets/story/ascent/'+rabbit+'.ogg');
+  for(let i=0;i<3;i++){
+   c.AscentSound.play({...c.p,monsterId:rabbit},i);
+   assert.deepEqual(events.at(-1),[0,1.5*i,1.48]);
+  }
+ }
+ assert.equal(events.length,6);
+});

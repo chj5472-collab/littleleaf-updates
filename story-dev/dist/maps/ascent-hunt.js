@@ -8,7 +8,9 @@ const AscentHunt=(()=>{
   ['dewOtter',76,6,12,.80,3,5,.40],
   ['mapleFawn',88,7,13,.82,3,6,.42],
   ['thornBoar',102,8,14,.84,4,6,.44],
-  ['blightGuard',120,9,15,.86,4,7,.46]
+  ['blightGuard',120,9,15,.86,4,7,.46],
+  ['cloverRabbit',128,9,15,.86,4,7,0],
+  ['puffRabbit',142,10,16,.86,4,7,0]
  ];
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  let sheet,loaded;
@@ -28,7 +30,7 @@ const AscentHunt=(()=>{
     spans=spans.flatMap(([l,h])=>[[l,Math.min(h,r.x-92)],[Math.max(l,r.x+92),h]]);
    for(const [a,z] of spans){
     if(z-a<86)continue;
-    const n=b.y===574?5:z-a>=580?2:1;
+    const n=b.y===574?(map.rabbit?Math.max(1,Math.floor((z-a)/450)):5):z-a>=580?2:1;
     for(let i=0;i<n;i++){
      const l=a+(z-a)*i/n+(i?56:0),h=a+(z-a)*(i+1)/n-(i<n-1?56:0);
      out.push({l,h,x:(l+h)/2,y:b.y,k:map.ascent});
@@ -57,21 +59,112 @@ const AscentHunt=(()=>{
  function defeat(m){
   if(m.alive||m.paid||!mobs.includes(m)||m.site.k!==MAPS[p.map].ascent)return;
   const [, , ,delay,chance,min,max,misc]=rows[m.site.k];
-  m.paid=true;m.t=delay;m.death=fadeSeconds;m.knock=0;
+  m.paid=true;m.t=delay;m.death=m.site.k>=4?.8:fadeSeconds;m.knock=0;
   if(!p.story||m.source!=='story'||m.storyBoss)return;
   const coins=Math.random()<chance?min+Math.floor(Math.random()*(max-min+1)):0;
   const item=StoryLedger.fieldGear(p,activeCharacterSlot,MAPS[p.map].storyId);
   Story.scatter(m,{coins,item,miscChance:misc});
   window.LeafChapter.record('kill',m.monsterId,{mob:m});
-  gainXP(window.LeafChapter.huntXP(MAPS[p.map].storyId));
+  gainXP(m.site.k>=4?Math.max(1,Math.round(xpToNextLevel(m.level)*.45/(5*m.level+5))):window.LeafChapter.huntXP(MAPS[p.map].storyId));
   hud();
  }
  function strike(m,dt){
   // Advance the swing even on contact. Both hits share the engine's damage and immunity.
   if(!m.alive)return false;
+  if(m.site.k>=4)return rabbitStrike(m,dt);
   if(swingHit(m,dt))return true;
   return m.hurt<=0&&m.stun<=0&&immune<=0&&!Story.god&&
    Math.abs(m.x-p.x)<32&&Math.abs(m.y-p.y)<42;
+ }
+ // Rabbit motion
+ // Keep the collision origin on the actual arc. Stagger breaks either attack.
+ function rabbitStrike(m,dt){
+  const {l,h,k}=m.site,puff=k===5;
+  m.x=clamp(m.x,l,h);m.cool-=dt;
+  if(m.hurt>0||m.stun>0||(!m.swing&&m.y<m.base)){
+   m.swing=null;m.y=Math.min(m.base,m.y+dt*500);m.cool=Math.max(.45,m.cool);return false;
+  }
+  const dx=p.x-m.x,dy=Math.abs(p.y-m.base);
+  if(!m.swing&&m.cool<=0&&Math.abs(dx)<(puff?225:190)&&dy<48){
+   m.swing={x:m.x,to:clamp(p.x,l,h),dir:Math.sign(dx)||m.facing||1,t:0,leg:0};
+  }
+  const a=m.swing,canHit=immune<=0&&!Story.god;
+  if(!a)return canHit&&Math.abs(dx)<32&&dy<42;
+  a.t+=dt;m.facing=a.dir;m.x=a.x;
+  if(a.t>=(puff?1.44:1.18)){
+   m.x=a.to;m.y=m.base;m.swing=null;m.cool=2+Math.random()*.6;return false;
+  }
+  if(!puff){
+   const u=clamp((a.t-.33)/.48,0,1);
+   m.x=a.x+(a.to-a.x)*u;m.y=m.base-440*u*(1-u);
+   if(u===1&&!a.leg){
+    a.leg=1;window.AscentSound?.play(m,0);
+    return canHit&&Math.abs(p.x-m.x)<=76&&dy<40;
+   }
+   return false;
+  }
+  // Re-aim once between bursts, never track a dodging player mid-dash.
+  const leg=a.t>=.92?2:a.t>=.36?1:0;
+  if(!leg)return false;
+  if(a.leg!==leg){
+   a.x=leg===2?a.to:a.x;
+   a.dir=Math.sign(p.x-a.x)||-a.dir;
+   a.to=clamp(a.x+a.dir*192,l,h);a.leg=leg;a.hit=false;
+   window.AscentSound?.play(m,0);
+  }
+  const u=clamp((a.t-(leg===1?.36:.92))/.25,0,1);
+  m.facing=a.dir;m.x=a.x+(a.to-a.x)*u;
+  if(u<1&&!a.hit&&canHit&&dy<43&&Math.abs(p.x-m.x)<44){a.hit=true;return true}
+  return false;
+ }
+ // Small pixel stamps for clover leaves and windborne seeds.
+ const stamps=[
+  ['011011','1221221','1232321','012221','00121','0001'],
+  ['00303','030303','00333','0002','002','01'],
+  ['002','003','23332','003','002']
+ ];
+ function mote(g,puff,i,x,y){
+  const mask=stamps[i%3===0?2:puff?1:0];
+  g.save();g.translate(Math.round(x),Math.round(y));if(i%2)g.scale(-1,1);
+  for(let j=0;j<mask.length;j++)for(let n=0;n<mask[j].length;n++){
+   const c=+mask[j][n];if(!c)continue;
+   g.fillStyle=c===3?'#fffdeb':c===2?(puff?'#ffda78':'#b9ee46'):(puff?'#b26a36':'#32732f');
+   g.fillRect(2*n-6,2*j-6,2,2);
+  }
+  g.restore();
+ }
+ function drawRabbit(g,m,time,art){
+  const puff=m.site.k===5,a=m.swing,t=a?.t||0,dead=!m.alive;
+  const fade=dead?clamp(1-m.death/.8,0,1):0,hurt=!dead&&m.hurt>0;
+  const phase=(time+m.seed),dash=puff&&((t>=.36&&t<.61)||(t>=.92&&t<1.17));
+  const step=Math.floor(phase*10)%4;
+  const frame=dead?(fade<.16?13:fade<.4?14:15):hurt?(m.hurt>.18?12:13):
+   a?(puff?(dash?10:t<.17?8:t<.36||t>=.76&&t<.92?9:11):t<.33?8:t<.57?9:t<.81?10:11):
+   m.walking?4+step:[0,1,3,1,0,1,2,3][Math.floor(phase*5)%8];
+  const hop=frame>=4&&frame<=7?[0,6,10,3][step]:0;
+  g.save();g.translate(Math.round(m.x),Math.round(m.y));
+  g.scale(-(a?.dir||m.facing||1)/fieldArtScale.monster,1/fieldArtScale.monster);
+  g.imageSmoothingEnabled=false;
+  if(dead)g.translate(0,Math.round((m.base-m.y)*Math.min(1,fade*3)));
+  const sprite=x=>g.drawImage(art,112*(frame%4),104*Math.floor(frame/4),112,104,x-56,-100-hop,112,104);
+  if(dash&&!dead&&!hurt){
+   g.save();g.globalAlpha*=.21;sprite(26);g.globalAlpha*=.5;sprite(48);g.restore();
+   for(let i=0;i<7;i++)mote(g,true,i,36+(i*17+t*246)%74,-9-i*7);
+  }
+  g.save();if(dead)g.globalAlpha*=Math.min(1,(1-fade)*2.3);sprite(0);g.restore();
+  if(dead||hurt||(!puff&&a)){
+   const slam=!dead&&!hurt&&t>=.81;
+   const u=dead?fade:hurt?clamp(1-m.hurt/.32,0,1):slam?(t-.81)/.37:t/.81;
+   g.globalAlpha*=Math.min(1,3*(1-u));
+   for(let i=0;i<(dead?18:hurt?7:12);i++){
+    const side=i%2?1:-1,s=i*7%11;
+    const x=side*(slam?24+u*58+s:10+(s+4)*u*6);
+    const y=slam?-5-(12+s*3)*4*u*(1-u):dead?-24-(60+s*8)*u+50*u*u:
+     hurt?-39+(s-5)*9*u:-8-(s*7+16*u);
+    mote(g,puff,i,x,y);
+   }
+  }
+  g.restore();
  }
  function swingHit(m,dt){
   const {l,h,k}=m.site;
@@ -102,6 +195,7 @@ const AscentHunt=(()=>{
  function draw(g,m,time){
   const k=m.site.k,art=image(k);
   if(!art.naturalWidth||m.y+StoryCamera.lift()<-30||m.y+StoryCamera.lift()>H+150||Math.abs(m.x-StoryCamera.left()-W/2)>W/2+200)return;
+  if(k>=4)return drawRabbit(g,m,time,art);
   const fade=m.alive?0:clamp(1-m.death/fadeSeconds,0,1);
   const frame=!m.alive?108+Math.min(35,Math.floor(fade*36)):
    m.hurt>0?96+clamp(Math.floor((.32-m.hurt)*37.5),0,11):

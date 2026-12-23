@@ -84,7 +84,12 @@ const EastRoad=(()=>{
     height:hunt?2160:720,cameraTop:hunt?-1440:0,groundY:574,platforms:[],localLinks:[],npcs:[],
     labSpawn:hunt?4180:key==='gate'?1640:1710,range:'칼데온 동쪽',min:10,skin:0,hp:1,xp:0,touch:0,goal:0};
    map.leafField=field(map,key,crop);
-   if(hunt)terrain(map,key==='dandelion');
+   if(hunt){
+    const wind=key==='dandelion';
+    Object.assign(map,{ascent:wind?5:4,rabbit:wind?'puffRabbit':'cloverRabbit',
+     mob:wind?'솜털토끼':'클로버토끼',min:wind?12:11,range:wind?'Lv.12':'Lv.11'});
+    terrain(map,wind);
+   }
    ids[storyId]=maps.push(map)-1;
   }
   const clover=maps[ids.cloverMeadow],wind=maps[ids.dandelionWay];
