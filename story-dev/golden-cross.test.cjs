@@ -1,0 +1,62 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),zlib=require('node:zlib');
+const read=n=>fs.readFileSync(__dirname+'/dist/gear/'+n);
+const kits=['greatsword','swordShield','dualBlades'];
+function boot(kit,dir=1,gender='male'){
+ const p={job:'warrior',equipment:{weapon:kit},map:2,hp:100,x:400,y:410,jobSkills:{doubleAttack:5}};
+ const a={kind:'doubleAttack',hit:false,elapsed:0,dir,impactAt:kit==='greatsword'?.30:.12,duration:kit==='greatsword'?.64:.45};
+ const draws=[],sounds=[],g={save(){},restore(){},translate(x,y){this.loc=[x,y]},scale(x,y){this.scaleXY=[x,y]},drawImage(...args){draws.push(args)}};
+ const c=vm.createContext({p,action:a,custom:{gender},mobs:[],leafSound:{play(s){sounds.push(s)}},
+  Image:class{complete=true;naturalWidth=2048;naturalHeight=1024},
+  monsterHitHeight:m=>m.h,monsterHitHalfWidth:m=>m.w,basicPower:()=>100,
+  damageMob(m,kind,d,v){assert.equal(kind,a.kind);assert.equal(d,dir);assert.ok(Math.abs(v-140)<.001);m.times.push(a.elapsed)},
+  portraitLayer(id){const sheet=c.LeafJobSheets.sheets.find(s=>s.path==='assets/warrior/'+id+'.webp');return {naturalWidth:sheet.width,naturalHeight:sheet.height}}});
+ c.window=c;for(const path of ['job-sheets.js','golden-cross.js'])vm.runInContext(String(read(path)),c);
+ function mob(x,y,h=48,w=12){
+  const m={x:p.x+x*dir,y:p.y+y,h,w,times:[],alive:true};c.mobs.push(m);return m;
+ }
+ return {a,p,c,mob,fx:c.LeafGoldenCross,g,draws,sounds};
+}
+for(const kit of kits)for(const gender of ['male','female'])test(gender+' '+kit+' eight geared poses, both facings and two contacts',()=>{
+ const pack=zlib.gunzipSync(read('warrior/'+gender+'-'+kit+'.bin'));
+ const sheet=JSON.parse(pack.subarray(0,pack.indexOf(10))).sheets.find(s=>s.move.startsWith('double'));
+ for(const dir of [-1,1]){
+  const {fx,a,mob,g,draws,sounds}=boot(kit,dir,gender),frames=new Set();
+  const center=mob(116,-40),behind=mob(-50,0),corner=mob(205,-136,6,3),front=mob(45,-12),upper=mob(181,-131,13,7);
+  for(let i=0;i<a.duration*100;i++){
+   a.elapsed=i/100;fx.tick(.01);fx.step(a);assert.ok(a.hit);
+   assert.ok(fx.pose(g,0,0,.85,a));assert.equal(g.scaleXY[0],dir);
+   const [,x,y,w,h,l,t,W,H]=draws.pop(),k=x/w+y/h*4;
+   assert.equal(w,sheet.width/sheet.cols);assert.equal(h,sheet.height/sheet.rows);
+   assert.deepEqual([-l*w/W,-t*h/H].map(Math.round),sheet.frames[k].rig.root);
+   assert.ok(sheet.frames[k].rig.weaponVisible);frames.add(k);
+   fx.draw(g);if(draws.length){assert.deepEqual(g.scaleXY,[1.3*dir,1.3]);assert.deepEqual(g.loc,[400+116*dir,344]);draws.pop()}
+  }
+  assert.equal(frames.size,8);assert.equal(center.times.length,2);assert.equal(front.times.length,1);
+  assert.equal(behind.times.length+corner.times.length,0);assert.equal(upper.times.length,1);
+  assert.deepEqual(sounds,['greatswordSwing','heavySlash']);
+ }
+});
+test('dropped frames, cancellation, map switch, repeated casts and fallback',()=>{
+ const {a,c,p,fx,g,draws,mob}=boot('greatsword'),m=mob(116,-40);
+ p.secondJob='darkKnight';fx.step(a);assert.equal(a.hit,false);p.secondJob=null;
+ fx.image().complete=false;fx.step(a);assert.equal(a.hit,false);fx.image().complete=true;
+ a.elapsed=.59;fx.step(a);fx.step(a);assert.equal(m.times.length,2);
+ c.action=null;fx.tick(.01);fx.draw(g);assert.equal(draws.length,0);
+ c.action={...a,elapsed:.32,cross:null,hit:false};fx.step(c.action);assert.equal(m.times.length,3);
+ p.map++;fx.tick(.01);c.action.elapsed=.6;fx.step(c.action);fx.draw(g);assert.equal(draws.length,0);assert.equal(m.times.length,3);
+});
+test('normal field hitboxes and single-frame skips give the same two hits at 15–144 Hz',()=>{
+ for(const hz of [15,30,60,144]){
+  const {fx,a,c,mob,g,draws}=boot('dualBlades');
+  for(let cast=0;cast<12;cast++){
+   const target=mob(116,0,68,26);
+   c.action={...a};
+   for(let i=1;i<=Math.ceil(a.duration*hz);i++){
+    c.action.elapsed=i/hz;fx.tick(1/hz);fx.step(c.action);
+   }
+   assert.equal(target.times.length,2);c.mobs.length=0;
+   c.action=null;fx.tick(.7);fx.draw(g);assert.equal(draws.length,0);
+  }
+ }
+});
