@@ -98,25 +98,31 @@ window.LeafSlotPreview=(()=>{
  return {show,cancel};
 })();
 
-// Fronts are the original 212x333 and 210x330 portraits. Work in a shared
-// 254x400 space, with room outside the silhouette for hats, tools and capes.
+// The starter atlases contain opaque parchment. Trace the outside edge of the
+// wearable art, keeping the complete straw brim below its band. All positions
+// are relative to the same 254-wide front view, including the headroom above it.
 function drawStarterCrown(g,hat,art){
-  if(hat===3){
-   g.translate(43,-54);g.scale(1.32,1.04);
-   g.clip(new Path2D('M0 0H128V107Q100 114 57 96Q34 83 0 112Z'));
-   g.drawImage(art,128,0,128,128,0,0,128,128);
-  }else{
-   g.translate(127,0);g.rotate(hat===1?.14:.18);g.translate(-127,0);
-   if(hat===1){
-    g.translate(32,-34);g.scale(1.03,.88);
-    g.clip(new Path2D('M0 77Q2 56 39 45Q46 5 93 3Q142 3 149 47Q183 54 187 78Q174 97 150 99Q87 75 30 100Q4 94 0 77Z'));
-    g.drawImage(art,254,775,188,125,0,0,188,125);
-   }else{
-    g.translate(36,-72);g.scale(.96,.96);
-    g.clip(new Path2D('M5 105Q8 81 43 78Q56 32 83 32L118 38Q133 17 157 16Q181 15 188 36Q177 26 168 35L145 58L151 71Q180 54 185 80Q189 122 113 122C58 153 1 139 5 105Z'));
-    g.drawImage(art,441,14,224,145,0,0,224,145);
-   }
-  }
+ const rim=(crop,path,ink)=>{
+  const outline=new Path2D(path);
+  g.save();g.clip(outline);
+  g.drawImage(art,...crop,0,0,crop[2],crop[3]);
+  g.restore();
+  g.strokeStyle=ink;g.lineWidth=2.4;g.lineJoin='round';g.stroke(outline);
+ };
+ if(hat===1){
+  g.translate(127,0);g.rotate(.035);g.scale(1.02,.74);g.translate(-94,-47);
+  rim([254,775,188,125],
+   'M1 76Q1 56 43 44C49 10 72 4 97 4Q137 3 147 44Q187 55 187 76C187 103 139 120 95 120C46 120 1 103 1 76Z','#673511');
+ }else if(hat===2){
+  g.translate(127,0);g.rotate(.12);g.scale(.96,.96);g.translate(-95,-79);
+  rim([441,14,224,145],
+   'M5 106Q9 83 43 78Q55 28 88 33L118 38Q137 15 159 16Q181 15 188 36Q178 27 169 35L143 58L151 71Q179 53 185 80Q190 122 113 122C58 153 2 139 5 106Z','#432316');
+ }else{
+  g.translate(43,-54);g.scale(1.32,1.04);
+  // Cover the hair with the visor, leaving only its short lower lip.
+  g.clip(new Path2D('M0 0H128V114Q115 119 101 111Q77 107 58 98Q32 84 6 113L0 112Z'));
+  g.drawImage(art,128,0,128,128,0,0,128,128);
+ }
 }
 window.LeafSlotFront=async function(sex,mask,signal,tool){
  const tier=i=>!(mask&(1<<i))?0:mask&(1<<(14+i))?3:mask&(1<<(7+i))?2:1;
@@ -236,7 +242,7 @@ window.LeafFrontHat=function(g,hat,stamp,paint,mirror){
  if(hat){
   if(hat.starter){
    const w=[166,154,165][hat.stage],h=[136,115,143][hat.stage];
-   stamp(hat,-w/2,hat.stage===1?-35:-54,w,h,'M-90 -64H90V67L40 52Q0 40 -40 52L-90 72Z');
+   stamp(hat,-w/2,hat.stage===1?-35:-54,w,h,hat.stage===2?'M-90 -64H90V67L40 52Q0 40 -40 52L-90 72Z':null);
   }else if(!hat.warriorBasic){
    const high=hat.set==='rabbit'||hat.set==='fairy';
    stamp(hat,-68,high?-76:-41,136,hat.set==='rabbit'?133:high?147:116);
@@ -278,7 +284,10 @@ window.LeafJobFront=async function(actor,sex,signal){
   const image=new Image();image.src=sheet.path;
   await Promise.all([image.decode(),shared.ready]);
   if(signal.aborted)return;
-  const look=gear;
+  // The shared field renderer has no space above the hair on a front sheet.
+  // Fit inherited crowns separately, without shrinking them to the top row.
+  const crown=gear.hat?.starter&&starter?.hatArt;
+  const look=crown?{...gear,hat:null}:gear;
   const layer=shared.render(image,sheet,0,look),f=window.LeafJobLayers.frame(sheet,0);
   if(bareArcher){
    const {l,t,W,H,mask}=sheet.frames[0],ctx=layer.image.getContext('2d');
@@ -286,10 +295,25 @@ window.LeafJobFront=async function(actor,sex,signal){
    for(let i=0;i<mask.length;i++)if([6,11,12,13].includes(mask[i]))pixels.data[4*i+3]=0;
    ctx.putImageData(pixels,l,t);
   }
-  return {surface:layer.image,x:f.root[0],y:f.root[1],height:Math.max(f.ref,f.h*.86,f.w*.75)};
+  const height=Math.max(f.ref,f.h*.86,f.w*.75);
+  if(crown){
+   const head=window.LeafHatFit.job(sheet,0);
+   const unit=head.width/142,anchor=head.y-head.width*.16;
+   const top=Math.max(0,Math.ceil(110*unit-anchor));
+   const left=Math.max(0,Math.ceil(128*unit-head.x));
+   const surface=document.createElement('canvas');
+   surface.width=Math.max(f.w,Math.ceil(head.x+128*unit))+left;
+   surface.height=f.h+top;
+   const g=surface.getContext('2d');
+   g.drawImage(layer.image,left,top);
+   g.translate(head.x+left,anchor+top);g.scale(unit,unit);g.translate(-127,-54);
+   drawStarterCrown(g,gear.hat.stage+1,crown);
+   return {surface,x:f.root[0]+left,y:f.root[1]+top,height};
+  }
+  return {surface:layer.image,x:f.root[0],y:f.root[1],height};
  }
  const body=portraitLayer(sex+'-unarmed','warrior');
- const [atlas]=await Promise.all([api.basicIcons(),body.decode(),shared.ready]);
+ const [atlas]=await Promise.all([api.basicIcons(),body.decode?.(),shared.ready]);
  if(signal.aborted)return;
  const {hat,shirt,pants,boots,gloves,cape,weapon}=gear;
  const surface=document.createElement('canvas');surface.width=960;surface.height=900;
@@ -410,7 +434,7 @@ window.LeafJobFront=async function(actor,sex,signal){
   g.restore();
  }
  if(hat?.starter&&starter?.hatArt){
-  g.save();g.translate(female?3:0,female?1:13);g.scale(.88,.87);g.translate(-127,0);
+  g.save();g.translate(female?3:0,female?1:17);g.scale(.88,.87);g.translate(-127,0);
   drawStarterCrown(g,hat.stage+1,starter.hatArt);g.restore();
  }else if(hat)window.LeafFrontHat(g,hat,stamp,paint,mirror);
  const kit=weapon?.kit??actor.equipment?.weapon;
