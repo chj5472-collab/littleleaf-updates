@@ -78,19 +78,65 @@ for(const weapon of ['greatsword','dualBlades','swordShield'])for(const dir of [
    assert.deepEqual(c.sounds.slice().sort(),['twinMoonFinishSweep','twinMoonFinishWind','twinMoonSweep','twinMoonWind']);
   }
  });
-test('warm-up, repeated crowds, cancellation, offscreen culling and balanced drawing',()=>{
- const c=setup(),fx=c.LeafTwinMoon,points=[],tiles=[];
- function graphics(canvas){
-  let depth=0;
-  return new Proxy({canvas,globalAlpha:1,get depth(){return depth},save(){depth++},restore(){assert.ok(depth>0);depth--},
-   translate(x,y){if(!canvas&&depth===1)points.push([x,y])},createRadialGradient:()=>({addColorStop(){}})},
-   {get:(o,k)=>k in o?o[k]:(...args)=>assert.ok(args.every(v=>typeof v!=='number'||Number.isFinite(v)))});
+test('24 distinct indexed 400x400 cels, with empty margins and a transparent background',()=>{
+ const png=fs.readFileSync(path.join(__dirname,'dist/gear/twin-moon-vortex.png'));
+ const w=png.readUInt32BE(16),h=png.readUInt32BE(20);
+ assert.deepEqual([w,h,png[24],png[25]],[2400,1600,8,3]);
+ assert.equal(png[png.indexOf('tRNS')+4],0);
+ const off=png.indexOf('IDAT'),data=require('node:zlib').inflateSync(png.subarray(off+4,off+4+png.readUInt32BE(off-4)));
+ assert.equal(data.length,(w+1)*h);
+ const seen=new Set();
+ for(let k=0;k<24;k++){
+  const cel=Buffer.alloc(400*400);let count=0;
+  for(let y=0;y<400;y++){
+   const row=(Math.floor(k/6)*400+y)*(w+1);assert.equal(data[row],0);
+   const start=row+1+k%6*400;
+   data.copy(cel,y*400,start,start+400);
+   for(let x=0;x<400;x++)if(cel[y*400+x]){
+    count++;
+    if(x<8||x>=392||y<8||y>=392)assert.fail('clipped frame '+k);
+   }
+  }
+  assert.ok(count>100,'empty frame '+k);
+  seen.add(cel.toString('base64'));
  }
- c.document={createElement(){const tile={},g=graphics(tile);tiles.push(g);tile.getContext=()=>g;return tile}};
+ assert.equal(seen.size,24);
+});
+test('two split passes use one preloaded sheet and all 24 cels, including precisely timed impacts',()=>{
+ const c=setup(),fx=c.LeafTwinMoon,points=[],draws=[],stack=[];
+ let loads=0;
+ c.Image=class{constructor(){loads++}naturalWidth=2400;naturalHeight=1600};
  c.group={effects:'twin-moon-gale-blue iron-guard-pulse'};c.images=[];c.portraitLayer=id=>id;
- vm.runInContext(slice(game,'if(group.effects){',"}else if(!p.job){"),c);
- assert.deepEqual(c.images,['iron-guard-pulse']);assert.equal(tiles.length,4);
- const g=graphics(),draw=(a,back=false,left=0)=>fx.draw(g,c.p,a,back,c.frames,c.reach,left,0,960,640);
+ const warm=slice(game,'if(group.effects){',"}else if(!p.job){");
+ vm.runInContext(warm,c);
+ assert.equal(c.images[0],fx.prepare());assert.equal(c.images[0].src,'gear/twin-moon-vortex.png');
+ assert.equal(c.images[1],'iron-guard-pulse');assert.equal(c.images.length,2);
+ c.p.secondJob='paladin';c.images=[];vm.runInContext(warm,c);
+ assert.deepEqual(c.images,['twin-moon-gale-blue','iron-guard-pulse']);c.p.secondJob=null;
+ const g={imageSmoothingEnabled:true,save(){stack.push(this.imageSmoothingEnabled)},
+  restore(){assert.ok(stack.length);this.imageSmoothingEnabled=stack.pop()},
+  translate(x,y){points.push([x,y])},scale(x,y){assert.deepEqual([x,y],[c.action.dir,1])},
+  drawImage(img,...args){assert.equal(img,fx.prepare());assert.equal(this.imageSmoothingEnabled,false);draws.push(args)},
+  fillRect(...args){assert.ok(args.every(Number.isInteger))}};
+ const draw=(a,back=false,left=0)=>fx.draw(g,c.p,a,back,c.frames,c.reach,left,0,960,640);
+ assert.deepEqual([.10,.66,1.06,1.55].map(t=>fx.frameAt(t,c.frames)),[-1,9,16,-1]);
+ for(const dir of [-1,1]){
+  c.action.dir=dir;
+  for(const hz of [30,60,144]){
+   const seen=new Set(),a={...c.action};
+   for(let i=0;i<1.6*hz;i++){
+    a.elapsed=i/hz;
+    const k=fx.frameAt(a.elapsed,c.frames);
+    draws.length=0;draw(a,true);draw(a);
+    if(k<0){assert.equal(draws.length,0);continue}
+    seen.add(k);
+    const x=(k%6)*400,y=Math.floor(k/6)*400;
+    assert.deepEqual(draws,[[x,y,400,282,-200,-300,400,282],[x,y+282,400,118,-200,-18,400,118]]);
+    assert.equal(g.imageSmoothingEnabled,true);assert.equal(stack.length,0);
+   }
+   assert.equal(seen.size,24);
+  }
+ }
  for(let i=0;i<3;i++){
   const a={...c.action,elapsed:.67};
   points.length=0;draw(a,false,1600);assert.equal(points.length,0);
@@ -99,8 +145,7 @@ test('warm-up, repeated crowds, cancellation, offscreen culling and balanced dra
   points.length=0;draw(a);assert.equal(points.length,12);
   assert.deepEqual(points[1],[384,468]);
   a.elapsed=1.07;assert.ok(fx.contact(a,true,501,468));points.length=0;draw(a);
-  assert.deepEqual(points,[[500,420],[501,468]]);
-  for(let k=0;k<97;k++){a.elapsed=k/60;draw(a,true);draw(a)}
-  assert.equal(g.depth,0);assert.ok(tiles.every(t=>t.depth===0));assert.equal(tiles.length,4);
+  assert.deepEqual(points,[[500,500],[501,468]]);
  }
+ assert.equal(loads,1);assert.equal(stack.length,0);
 });
