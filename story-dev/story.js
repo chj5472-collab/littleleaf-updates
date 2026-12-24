@@ -1261,6 +1261,8 @@ const Story=(()=>{
   save();hud();
  }
  function instruction(){
+  const harvest=window.LeafHarvest?.instruction?.();
+  if(harvest!=null)return harvest;
   if(MAPS[p.map]?.localLinks){
    const edge=localPortals()[0];
    return edge?MAPS[ids[edge.to]].name+' · '+(edge.dir<0?'왼쪽':'오른쪽')+' 포탈에서 '+control('dropThrough'):'';
@@ -1331,6 +1333,7 @@ const Story=(()=>{
   return true;
  }
  function board(){
+  if(window.LeafHarvest?.board?.())return;
   if(forestEnd()){
    const b=$('questPanel'),q=window.LeafChapter?.capitalTask?.();
    b.hidden=q?.status!=='active'&&q?.status!=='ready';

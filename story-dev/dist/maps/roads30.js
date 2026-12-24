@@ -893,6 +893,7 @@ window.LeafRoads=(()=>{
   msg(q.label);
  }
  function board(){
+  if(current().harvest&&window.LeafHarvest?.board?.())return true;
   const j=current().journey;
   if(!j&&!entry())return false;
   const q=objective(),doors=gates();

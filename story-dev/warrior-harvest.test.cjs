@@ -307,3 +307,25 @@ test('the tutorial draws the next harvest arrow even without a legacy quest',()=
  c.Story.paused=true;ui.frame();assert.equal(arrows,1);
  c.Story.paused=false;ui.toggle();ui.frame();assert.equal(arrows,1);
 });
+
+test('harvest HUD follows the next door, then the hunt counter and the report instead of a legacy exit',()=>{
+ const c=require('./harvest-maps.test.cjs').setup(),ui={},h=c.LeafHarvest;
+ c.$=id=>ui[id]??={dataset:{}};
+ const s=c.p.story.journal.harvest={i:4,accepted:true,sites:[],kills:0,items:0,paid:[]};
+ c.go('boriyeoul');
+ assert.equal(h.board(),true);
+ assert.equal(ui.questText.textContent,'황금물결 보리밭 이동');
+ c.go('barleyWaves');
+ assert(c.LeafRoads.board());
+ assert.equal(ui.questText.textContent,'참새 둥지 들판 이동');
+ c.go('sparrowField');s.kills=45;c.LeafRoads.board();
+ assert.equal(ui.questText.textContent,'통통참새 토벌 45 / 60');
+ s.kills=60;
+ assert.equal(h.nextStop(c.MAPS[c.Story.ids.boriyeoul]),'황금물결 보리밭');
+ c.go('boriyeoul');assert.match(h.instruction(),/브루노에게 보고/);
+ Object.assign(s,{i:15,kills:0});c.go('ashgate');c.LeafRoads.board();
+ assert.equal(ui.questText.textContent,'옛 권양소 이동');
+ c.go('ag_lock');s.items=3;assert.match(h.instruction(),/3 \/ 5/);
+ Object.assign(s,{i:19,accepted:false,items:0});c.p.level=19;c.go('ag_span');
+ assert.equal(h.instruction(),'20레벨 달성');
+});

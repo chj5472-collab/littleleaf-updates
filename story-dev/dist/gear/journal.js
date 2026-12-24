@@ -183,6 +183,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   summary.innerHTML=ico('book',19)+'진행 중인 퀘스트'+(key?'<kbd>'+escape(key)+'</kbd>':'');
   hud.innerHTML=tracked.map(q=>{
    const side=q.type==='side',ready=q.status==='ready';
+   const harvest=q.id.startsWith('harvest:')||['side:lost-sheep','side:mill-repair','side:shadow-cloak'].includes(q.id);
+   const via=harvest&&window.LeafHarvest?.nextStop?.(MAPS[q.map]);
    const goals=q.objectives.map(o=>{
     const tally=number(o.count)+' / '+number(o.total)+(o.kind==='kill'?'마리':'');
     const width=Math.min(100,Math.max(0,100*o.count/(o.total||1)));
@@ -192,7 +194,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    return '<button class="jrsection '+(side?'jrside':'jrmain')+'" data-id="'+escape(q.id)+'">'+
     '<span class="jrkind">'+symbol(q.type)+(side?'일반 퀘스트':'메인 퀘스트')+'</span>'+
     '<strong>'+escape(q.title)+'</strong>'+
-    ((q.id.startsWith('harvest:')||['side:lost-sheep','side:mill-repair','side:shadow-cloak'].includes(q.id))&&q.region?'<span class="jrturn">'+escape(q.region)+'</span>':'')+goals+
+    (harvest&&q.region?'<span class="jrturn">'+escape(q.region)+'</span>'+
+     (via&&via!==q.region?'<span class="jrturn">다음 포탈 · '+escape(via)+'</span>':''):'')+goals+
     (ready?'<span class="jrturn">'+escape(q.npc)+'에게 보고하기</span>':'')+'</button>';
   }).join('');
  }

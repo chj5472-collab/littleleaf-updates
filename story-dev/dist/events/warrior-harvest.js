@@ -146,6 +146,42 @@ window.LeafHarvest=(()=>{
   if(blocked(q))return 'ag_span';
   return issued(s,q)&&!ready(s,q)?q.field||q.base:q.base;
  }
+ function nextStop(goal){
+  const from=MAPS[p.map];
+  if(!from||!goal||from===goal)return;
+  const edge=firstDoor(from,goal);
+  return edge&&MAPS[Story.ids[edge.to]]?.name;
+ }
+ function instruction(){
+  const s=state(),q=current(s);
+  if(!q)return;
+  const hint=guidance();
+  if(hint?.length)return hint[1];
+  if(blocked(q))return q.minimum+'레벨 달성';
+  if(q.auto)return '보리여울 마을 도착';
+  if(issued(s,q)&&!ready(s,q)){
+   const goals=[];
+   if(q.total)goals.push(q.target+' 토벌 '+s.kills+' / '+q.total);
+   if(q.item)goals.push(q.itemName+' '+s.items+' / 5');
+   if(q.sites)goals.push(q.label+' '+s.sites.length+' / '+q.sites.length);
+   return goals.join(' · ');
+  }
+  return q.title;
+ }
+ function board(){
+  const s=state(),q=current(s);
+  if(!q)return false;
+  const panel=$('questPanel'),key='harvest:'+(s.i+1);
+  if(panel.dataset.ready!==key){panel.dataset.ready=key;panel.open=true}
+  panel.hidden=false;
+  const issuedNow=issued(s,q),level=blocked(q);
+  const max=level?q.minimum:issuedNow?(q.total||0)+(q.item?5:0)+(q.sites?.length||0)||1:1;
+  const count=level?p.level:issuedNow?s.kills+s.items+s.sites.length:0;
+  $('questTitle').textContent=q.title;$('questText').textContent=instruction();
+  $('count').textContent=count+' / '+max;
+  $('questProgress').max=max;$('questProgress').value=count;
+  return true;
+ }
  function guidance(){
   const s=state(),q=current(s),map=MAPS[p.map];
   if(!q||!map)return;
@@ -401,5 +437,5 @@ window.LeafHarvest=(()=>{
   const s=state();
   return s?.i===19&&connected()&&s.accepted&&!s.kills&&p.level>=20&&location()==='ag_keep';
  }
- return Object.freeze({guidance,debugStages,festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,nameOf:id=>items[id]});
+ return Object.freeze({nextStop,instruction,board,guidance,debugStages,festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,nameOf:id=>items[id]});
 })();
