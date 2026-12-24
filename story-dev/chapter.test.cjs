@@ -1033,6 +1033,7 @@ test('Boden recognizes a prior lesson save, including an already enhanced or mis
 });
 function labWorld(){
  const {s,c,L}=world(true),p=c.p;
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/warrior-lab.js','utf8'),c);
  for(const file of ["terrain-traversal","ascent","ascent-hunt"])vm.runInContext(fs.readFileSync(__dirname+"/dist/maps/"+file+".js","utf8"),c);
  vm.runInContext("AscentFields.install(MAPS,Story.ids)",c);
  const nodes={},node=()=>({options:[],style:{},append(){},prepend(){},setAttribute(){},focus(){},
@@ -3124,4 +3125,127 @@ test('one cog centipede can drop both quests, with separate physical pickups and
  s.pickup();s.collectField(.8);
  p.story=JSON.parse(JSON.stringify(p.story));
  for(const id of ['ash_shadow','hoist_cog'])assert.equal(c.LeafQuestItems.snapshot().find(it=>it.id===id).count,1);
+});
+
+function warriorLabWorld(){
+ const lab=harborLab(),{c,s,p}=lab;
+ const run=id=>vm.runInContext(fs.readFileSync(__dirname+'/dist/'+id+'.js','utf8'),c,{filename:id});
+ Object.assign(c,{queueMicrotask,JOBS:{warrior:{skills:['megaSlash','shieldSpin']}},setFirstJob(job){
+  Object.assign(p,{job,secondJob:null,jobSkills:{megaSlash:0,shieldSpin:0},equipment:{}});
+ },prepareChangedPlayerArt(){},refreshMenus(){},jobCooldowns:{},jobEvents:[],jobFX:[],guardTime:0,selectedJob:null,skillTab:'',alert(){},confirm:()=>true});
+ for(const id of 'job-chapters stonewind ashgate frostkeep dawnwall stillwater wordfall unbound vowelspring pinewatch reedveil saltflight nightpine emberstep tidebreak cinderpit openhand expeditions warrior-harvest harvest-errands'.split(' '))run('events/'+id);
+ for(const id of ['roads30','east-road','gate-cast','harvest-attacks','arden-fx','harvest-combat','harvest'])run('maps/'+id);
+ vm.runInContext('LeafRoads.install();EastRoad.install(MAPS,Story.ids);LeafHarvestMaps.install(MAPS,Story.ids);LeafHarvest.link()',c);
+ const load=c.loadMap;
+ c.loadMap=i=>{c.mobs=[];load(i);if(c.MAPS[i].journey)c.LeafRoads.enter()};
+ c.StoryEvents.play=async()=> 'complete';
+ function select(id,button='jump'){
+  lab.f8();
+  const list=lab.get('lab-stage');
+  assert(list.options.some(o=>o.value===id),id);
+  list.value=id;list.onchange();
+  const action=lab.get('lab-'+button);
+  assert(!action.disabled&&!action.hidden,id+' '+button);
+  action.onclick();
+ }
+ return {...lab,select,fx:c.LeafWarriorLab};
+}
+test('F8 • all warrior stages, seven errands and ordered fields through Lv.20',()=>{
+ const {get,f8,c,p,s,fx,select}=warriorLabWorld(),all=fx.rows();
+ assert.equal(all.length,39);
+ assert.equal(new Set(all.map(q=>q.id)).size,39);
+ f8();const maps=get('lab-map').options;
+ const road=maps.map(o=>fx.order(c.MAPS[+o.value]?.storyId)).filter(n=>n>=0);
+ assert.deepEqual(road,Array.from({length:18},(_,i)=>i));
+ const filter=get('lab-filter');
+ for(let n=1;n<=20;n++){
+  filter.value=String(n);filter.onchange();
+  const options=get('lab-stage').options;
+  assert(options.every(o=>o.text.includes('Lv.'+n)));
+  for(const q of all.filter(q=>q.level===n))assert(options.some(o=>o.value===q.id),q.id);
+ }
+ f8();
+ for(const q of all){
+  select(q.id);
+  assert.equal(p.job,'warrior');assert.equal(p.equipment.weapon,'greatsword');
+  assert.equal(fx.current().id,q.id);
+  if(q.kind!=='side')assert.equal(p.level,q.level);
+  assert.equal(c.MAPS[p.map].storyId,q.kind==='patrol'&&q.field?q.field:q.home,q.id);
+  assert.equal(p.coins,0);assert.equal(p.xp,0);
+  if(q.kind==='side')assert(fx.info(q),q.id);
+ }
+});
+test('F8 • Arden offer vs combat, map-only inspection, return, level controls and final report',async()=>{
+ const {get,f8,c,p,s,select}=warriorLabWorld();
+ select('harvest:20');
+ assert.equal(p.level,20);assert.equal(p.map,s.ids.ashgate);assert(!c.LeafHarvest.boss());
+ assert(Math.abs(p.x-1350)<90);
+ f8();get('lab-accept').onclick();await new Promise(done=>setImmediate(done));
+ assert(p.story.journal.harvest.accepted);
+ f8();get('lab-return').onclick();assert.equal(p.map,s.ids.ag_keep);assert(c.LeafHarvest.boss());
+ c.LeafRoads.tick(.1);assert.equal(c.mobs[0].monsterId,'arden');
+ const saved=JSON.stringify(p.story.journal.harvest);
+ f8();get('lab-map').value=String(s.ids.windmillHill);get('lab-go').onclick();
+ assert.equal(p.map,s.ids.windmillHill);assert.equal(JSON.stringify(p.story.journal.harvest),saved);
+ select('harvest:20','objective');assert(c.LeafHarvest.boss());
+ c.LeafRoads.tick(.1);
+ const m=c.mobs[0];m.hp=0;m.alive=false;c.LeafHarvest.roll(m);
+ f8();get('lab-return').onclick();assert.equal(p.map,s.ids.ashgate);
+ assert.equal(get('lab-stage').value,'harvest:20');
+ f8();get('lab-finish').onclick();assert.equal(p.story.journal.harvest.i,20);
+ f8();get('lab-finish').onclick();assert.equal(p.map,s.ids.caldeonAcademy);
+ f8();get('lab-finish').onclick();assert.equal(p.story.journal.harvest.i,22);
+ assert.equal(p.xp,0);assert.equal(p.coins,0);
+ f8();const level=get('lab-preset');level.value='15';level.onchange();get('lab-apply').onclick();assert.equal(p.level,15);
+});
+test('F8 • exact sites, active side targets, no duplicate awards on replay',async()=>{
+ const {get,f8,c,p,s,fx,select}=warriorLabWorld();
+ select('harvest:9','objective');assert(c.LeafHarvest.talk());assert.deepEqual([...p.story.journal.harvest.sites],[0]);
+ f8();get('lab-return').onclick();assert(c.LeafHarvest.talk());assert.deepEqual([...p.story.journal.harvest.sites],[0,1]);
+ select('harvest:13');assert(c.LeafHarvest.talk());assert.equal(p.map,s.ids.ag_road);
+ select('harvest:17','objective');assert(c.LeafHarvest.talk());assert.equal(p.map,s.ids.ag_under);
+ select('harvest:11');assert(c.LeafHarvest.talk());await new Promise(done=>setImmediate(done));
+ assert(p.xp>0);const paid=p.story.journal.harvest.paid[10];
+ select('harvest:11');assert(c.LeafHarvest.talk());await new Promise(done=>setImmediate(done));
+ assert.equal(p.xp,0);assert.equal(p.story.journal.harvest.paid[10],paid);
+ for(const q of fx.rows().filter(q=>q.kind==='side')){
+  select(q.id,'objective');assert.equal(fx.info(q).status,'active',q.id);
+  assert.equal(p.map,fx.info(q).map,q.id);
+  if(q.id==='side:lost-sheep'||q.id==='side:mill-repair')assert(Math.abs(p.x-q.sites[0][1])<80);
+ }
+ const e=p.story.journal.entries['side:shadow-cloak'];e.receipt={xp:80};
+ f8();const list=get('lab-stage');list.value='side:shadow-cloak';list.onchange();
+ assert(get('lab-jump').disabled&&get('lab-objective').disabled);
+});
+
+test('F8 • the seven real side givers accept and can prepare reports without paying',()=>{
+ const {get,f8,c,p,fx,select}=warriorLabWorld();
+ for(const q of fx.rows().filter(q=>q.kind==='side')){
+  select(q.id);
+  const npc=c.MAPS[p.map].npcs.find(n=>n.npcId===q.npcId);
+  assert(npc,q.id);assert(Math.abs(npc.x-p.x)<=60,q.id);
+  f8();get('lab-accept').onclick();
+  assert.equal(fx.info(q).status,'active',q.id);
+  f8();get('lab-finish').onclick();
+  assert.equal(fx.info(q).status,'ready',q.id);
+  assert.equal(p.xp,0);assert.equal(p.coins,0);assert(!fx.paid(q));
+ }
+});
+test('F8 • patrol thresholds, training order, saving a warrior then returning to the prologue',()=>{
+ const {get,f8,c,p,s,L,fx,select}=warriorLabWorld();
+ select('caldeon:patrolOrders');assert.equal(p.map,s.ids.caldeonAcademy);
+ f8();get('lab-accept').onclick();assert.equal(L.patrol().stage,1);
+ select('caldeon:patrolLevel');
+ assert.equal(p.level,12);assert.equal(L.patrol().stage,3);
+ f8();get('lab-finish').onclick();assert.equal(p.level,13);assert.equal(L.patrol().stage,5);
+ select('caldeon:training15');f8();get('lab-finish').onclick();
+ assert.equal(p.level,15);assert.equal(p.map,s.ids.barleyFields);
+ f8();get('lab-return').onclick();assert.equal(p.map,s.ids.boriyeoul);assert.equal(fx.current().id,'harvest:1');
+ select('harvest:20','objective');
+ p.story=JSON.parse(JSON.stringify(p.story));L.restore();
+ assert(c.LeafHarvest.boss());assert.equal(fx.current().id,'harvest:20');
+ const journal=JSON.stringify(p.story.journal);
+ c.confirm=()=>false;select('dream');assert.equal(p.job,'warrior');assert.equal(JSON.stringify(p.story.journal),journal);
+ c.confirm=()=>true;select('dream');assert.equal(p.level,1);assert(!p.job);
+ select('harvest:22');assert.equal(p.level,20);assert.equal(p.job,'warrior');assert.equal(p.map,s.ids.caldeonAcademy);
 });

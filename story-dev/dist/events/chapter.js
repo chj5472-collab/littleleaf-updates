@@ -223,6 +223,19 @@ window.LeafChapter=(()=>{
   const map=Story.ids[field],m=MAPS[map];
   return {field,title,lead,total,level,map,name:m.mob,monster:m.prairie,xp:Math.round(xpToNextLevel(level)/5)};
  }
+ function debugPatrols(){
+  const home='caldeonAcademy',npcId='knightCommander';
+  const row=(key,title,stage,level,field,extra)=>({id:'caldeon:'+key,title,stage,level,field,home,npcId,...extra});
+  return [
+   row('patrolOrders','전사의 첫 임무',0,10),
+   ...patrols.map(([id,title,field],i)=>row(id,title,i+1,MAPS[Story.ids[field]].min,field)),
+   row('patrolLevel','다음 임무를 위한 수련',3,12,'dandelionWay',{need:13}),
+   row('barleyOrders','보리여울의 전갈',4,13),
+   ...barleyOrders.map(([field,title,,,lv],i)=>row(field,title,i+5,lv,field)),
+   row('training15','파견 전 마지막 수련',8,14,'barleyFields',{need:15}),
+   row('boriyeoul','보리여울로',8,15,'barleyFields',{visit:true})
+  ];
+ }
  function patrol(){
   if(!promoted())return null;
   const book=state().patrol,stage=book?.stage??0;
@@ -245,7 +258,8 @@ window.LeafChapter=(()=>{
   const now=patrol();
   if(place()!=='caldeonAcademy'||!now||now.stage!==task.stage||now.stage&&!now.ready)return;
   const book=state().patrol??={stage:0,count:0,paid:{}};
-  if(now.xp)book.paid[now.stage]=now.xp;
+  const unpaid=now.xp&&!book.paid[now.stage];
+  if(unpaid)book.paid[now.stage]=now.xp;
   if(now.training15){
    delete book.training15;
    book.reported15=true;
@@ -255,7 +269,7 @@ window.LeafChapter=(()=>{
   // gainXP saves immediately, so commit the report and its follow-up first.
   if(book.stage===3&&!now.qualified)book.levelOrder=true;
   else if(now.stage>=2&&now.stage<=4)book.stage=5;
-  if(now.xp)gainXP(now.xp);
+  if(unpaid)gainXP(now.xp);
   save();hud();
  }
  function patrolLog(quests){
@@ -1156,6 +1170,6 @@ window.LeafChapter=(()=>{
   if(window.LeafHarvest)list.push(...LeafHarvest.log());
   return list;
  }
- return {fieldXP,patrol,finishPatrol,debugRoutes,debugRouteId,debugRouteStart,hasBroom,needsBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,escortToAcademy,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
+ return {fieldXP,patrol,debugPatrols,finishPatrol,debugRoutes,debugRouteId,debugRouteStart,hasBroom,needsBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,escortToAcademy,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
   destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

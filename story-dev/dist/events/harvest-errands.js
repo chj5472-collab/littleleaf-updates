@@ -261,5 +261,9 @@ window.LeafHarvestErrands=(()=>{
   g.fillStyle='#e4baff';g.fillRect(24,1,2,5);g.fillRect(23,2,5,2);g.fillRect(4,5,2,2);
   return orb;
  }
- return Object.freeze({hasNpc,speakAt,quests,items,roll,collect,needed,nameOf,talk,draw,art});
+ function debugStages(){
+  return defs.map(d=>({id:d.id,title:d.title,npcId:d.npcId,level:d.level,home:d.home,x:d.x,
+   sites:d.sites?.map(([id,f])=>[id,Math.round(MAPS[index(id)].width*f)]),field:d===cloak?'ag_road':undefined}));
+ }
+ return Object.freeze({debugStages,hasNpc,speakAt,quests,items,roll,collect,needed,nameOf,talk,draw,art});
 })();

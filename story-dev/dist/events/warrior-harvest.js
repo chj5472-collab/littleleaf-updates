@@ -186,8 +186,10 @@ window.LeafHarvest=(()=>{
    if(mode==='offer')s.accepted=true;
    else{
     const award=xp(q);
-    s.paid.push(award);s.i++;s.accepted=false;s.sites=[];s.kills=s.items=0;
-    gainXP(award);
+    const unpaid=s.paid[i]==null;
+    if(unpaid)s.paid[i]=award;
+    s.i++;s.accepted=false;s.sites=[];s.kills=s.items=0;
+    if(unpaid)gainXP(award);
    }
    save();hud();
   }finally{if(scene===r)scene=null}
@@ -200,8 +202,14 @@ window.LeafHarvest=(()=>{
    void play(s,rows[0],'finish');
   }
  }
- const person=q=>MAPS[p.map]?.npcs?.find(n=>n.npcId===q.npc||n.id===q.npc);
- const at=q=>person(q)?.x??(MAPS[p.map]?.harvest&&q===rows[10]?2490:MAPS[p.map]?.harvest?.hosts?.[q.npc])??q.x;
+ const person=(q,map=MAPS[p.map])=>map?.npcs?.find(n=>n.npcId===q.npc||n.id===q.npc);
+ function at(q,map=MAPS[p.map]){
+  return person(q,map)?.x??(map?.harvest&&q===rows[10]?2490:map?.harvest?.hosts?.[q.npc])??q.x;
+ }
+ function debugStages(){
+  return rows.map((q,i)=>({id:'harvest:'+(i+1),i,title:q.title,level:q.level,home:q.base,npcId:q.npc,
+   x:at(q,MAPS[index(q.base)]),field:q.field,sites:q.sites?.slice(),order:!!q.order,start:q.start,auto:q.auto}));
+ }
  function owns(id){
   const s=state(),q=current(s);
   return !!q&&q.npc===id&&q.base===location()&&(!issued(s,q)||ready(s,q));
@@ -339,5 +347,5 @@ window.LeafHarvest=(()=>{
   const s=state();
   return s?.i===19&&connected()&&s.accepted&&!s.kills&&p.level>=20&&location()==='ag_keep';
  }
- return Object.freeze({festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,nameOf:id=>items[id]});
+ return Object.freeze({debugStages,festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,nameOf:id=>items[id]});
 })();

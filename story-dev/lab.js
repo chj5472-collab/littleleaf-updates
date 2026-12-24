@@ -21,6 +21,12 @@
  #lab-box p{margin:10px 0;color:#c6e3ce}
  #lab-box footer{padding-top:8px}
  #lab-badge{position:fixed;z-index:9000;left:50%;transform:translateX(-50%);top:10px;font-size:12px;background:#11362bf2;color:#ffedab;border:1px solid #d5bb72}
+ #lab-box #lab-filter{flex:0 0 115px;min-width:105px}
+ #lab-box #lab-preset{flex:0 0 103px;min-width:92px}
+ #lab-box #lab-stage{min-width:min(100%,244px)}
+ #lab-box #lab-objective{color:#ffe4a5;border-color:#ba9964}
+ #lab-box #lab-objective:hover{color:#11272b}
+ #lab-box #lab-objective[hidden]{display:none}
  #lab-box .warn{color:#ffbc93}
  `;document.head.append(style);
  const badge=document.createElement('button');badge.id='lab-badge';badge.textContent='개발판  ·  F8';document.body.append(badge);
@@ -43,11 +49,11 @@
  <section><strong>맵 이동</strong><select id="lab-map" aria-label="도착지"></select><button id="lab-go">이동</button><button id="lab-return">목표로 복귀</button></section>
  <section><strong>마을 상태</strong><button id="lab-cottage">집 외관</button><button id="lab-village">평화</button><button id="lab-fire">습격</button><button id="lab-ruins">폐허</button><small>진행 단계 유지</small></section>
  <section><strong>바람결 마을</strong><select id="lab-wind-target" aria-label="바람결 현장 선택"></select><button id="lab-wind-go">현장 이동</button><button id="lab-wind-bloom">등록 연출</button><small>등록 연출은 샘 활성화 기록을 바꾸지 않습니다.</small></section>
- <section><strong>퀘스트</strong><select aria-label="퀘스트 단계" id="lab-stage"></select><button id="lab-jump">단계 시작</button>
- <small style="width:100%">단계 시작은 모험가의 레벨과 스킬을 해당 단계 기준으로 설정합니다. 현재 슬롯만 변경됩니다. 항구·칼데온 단계는 승선권과 샘 등록 등 해당 구간의 진행 기록을 재설정합니다. 대장간 수업은 강철 사냥칼과 남은 실습 비용을 준비합니다.</small>
+ <section><strong>퀘스트</strong><select aria-label="퀘스트 레벨 필터" id="lab-filter"></select><select aria-label="퀘스트 단계" id="lab-stage"></select><button id="lab-jump">단계 시작</button><button id="lab-objective" hidden>목표부터</button>
+ <small style="width:100%">현재 슬롯에 저장됩니다. 전직 후 메인 단계를 선택하면 전사로 설정하고 해당 레벨과 진행도에 맞춥니다. ‘목표부터’는 수락 대화를 건너뜁니다. 레벨을 낮추면 한도를 넘는 스킬과 스탯 배분이 초기화됩니다.</small>
  <button id="lab-accept">수락</button><button id="lab-finish">강제 완료</button><button id="lab-reset" class="warn">처음부터</button><button id="lab-line">대사 재생</button><button id="lab-opening">오프닝 재생</button></section>
  <section><strong>진행 기록</strong><button id="lab-retry">현재 퀘스트 초기화</button><button id="lab-rewards">보상 확인</button><button id="lab-ledger">장비 저장 확인</button><small id="lab-progress"></small></section>
- <section><strong>캐릭터</strong><input aria-label="레벨" type="number" min="1" max="60" id="lab-level"><button id="lab-apply">레벨 적용</button><button id="lab-god">무적</button><button id="lab-lines">지형 표시</button><button id="lab-heal">체력·마나 회복</button></section>
+ <section><strong>캐릭터</strong><select id="lab-preset" aria-label="레벨 빠른 선택"></select><input aria-label="레벨" type="number" min="1" max="60" id="lab-level"><button id="lab-apply">레벨 적용</button><button id="lab-god">무적</button><button id="lab-lines">지형 표시</button><button id="lab-heal">체력·마나 회복</button></section>
  <section><strong>현장 점검</strong><button id="lab-near">NPC 앞으로</button><button id="lab-move">NPC 불러오기</button><button id="lab-hide">NPC 표시 전환</button><button id="lab-add">몬스터 소환</button><button id="lab-clear">몬스터 제거</button><small id="lab-combat" style="width:100%"></small></section>
  <footer><small>레온의 첫 수련을 마치면 숲 오른쪽 포탈로 바람결 마을에 갈 수 있습니다.</small></footer>`;
  document.body.append(panel);
@@ -72,18 +78,43 @@
   }
   group.appendChild(option);
  }
+ const warrior=window.LeafWarriorLab;
+ const labRows=()=>warrior?.rows()||[];
+ const selected=()=>labRows().find(q=>q.id===el('stage').value);
+ const playing=()=>warrior?.current();
+ const filter=el('filter'),preset=el('preset');
+ filter.add(new Option('전체 레벨',''));
+ preset.add(new Option('직접 입력',''));
+ for(let n=1;n<=20;n++){
+  filter.add(new Option('Lv.'+n,String(n)));
+  preset.add(new Option('Lv.'+n,String(n)));
+ }
+ preset.onchange=()=>{if(preset.value)el('level').value=preset.value};
+ el('level').oninput=()=>{const n=Number(el('level').value);preset.value=n>=1&&n<=20?String(n):''};
+ function buttons(){
+  const q=selected(),enabled=(!q&&!p.job)||warrior?.supported();
+  el('jump').disabled=!enabled||!el('stage').value;
+  el('objective').hidden=!(q?.order||q?.kind==='side');
+  el('objective').disabled=!enabled||!!(q?.kind==='side'&&warrior.paid(q));
+  if(q?.kind==='side'&&warrior.paid(q))el('jump').disabled=true;
+ }
+ el('stage').onchange=buttons;
+ filter.onchange=()=>{fillStages(window.LeafChapter?.on()?LeafChapter:null);buttons()};
  const nightRoom='caldeonBarracks:night';
  function fillMaps(){
   const select=el('map');select.replaceChildren();
   const indices=new Set([...mapRoute.map(id=>s.ids[id]),...MAPS.keys()]);
   const jobOf=m=>m.caldeon?'warrior':m.landingJob||m.journey?.job||m.job;
   const order=Object.keys(jobs());
-  const rank=i=>3*order.indexOf(jobOf(MAPS[i]))+(MAPS[i].journey?2:MAPS[i].room?1:0);
+  const rank=i=>{
+   const m=MAPS[i],r=warrior?.order(m.storyId)??-1;
+   return 3*order.indexOf(jobOf(m))+(r>=0?1.2+r/100:m.journey?2:m.room?1:0);
+  };
   const maps=[...indices].filter(onRoute).sort((a,b)=>rank(a)-rank(b));
   for(const [n,i] of maps.entries()){
    const m=MAPS[i],job=jobOf(m);
    const name=m.name;
-   const detail=m.storyId==='cave'?' · Lv.10 보스':m.journey?' · '+m.range:'';
+   const detail=m.storyId==='cave'?' · Lv.10 보스':m.storyId==='ag_keep'?' · Lv.20 보스 · 아르덴':m.journey||m.caldeon&&m.range?.startsWith('Lv.')?' · '+m.range:m.caldeon?' · Lv.10':'';
    addChoice(select,String(n+1).padStart(2,'0')+' · '+name+detail,i,job);
    if(m.storyId==='caldeonBarracks'&&m.leafField?.setNight)
     addChoice(select,'기사단 생활관 · 침실 (밤)',nightRoom,job);
@@ -116,14 +147,29 @@
   const start=s.stages.findIndex(q=>q.id===rows[0]?.id);
   const list=start<0?s.stages:[...s.stages.slice(0,start),...rows];
   const select=el('stage');select.replaceChildren();
+  const include=n=>!filter.value||n===Number(filter.value);
   for(const [i,q] of list.entries()){
    const displayLevel=q.id==='windhaven:training-15'?9:q.lv;
-   select.add(new Option((i<12?'서장 ':'1장 ')+String(i+1).padStart(2,'0')+'  '+q.title+' · Lv.'+displayLevel,q.id));
+   if(include(displayLevel))select.add(new Option((i<12?'서장 ':'1장 ')+String(i+1).padStart(2,'0')+'  '+q.title+' · Lv.'+displayLevel,q.id));
   }
   const extra=routes(),route=routeNow(extra);
-  for(const q of extra)addChoice(select,(q.scene?'연출 · ':'')+q.title+' · Lv.10',q.id,q.job);
+  if(include(10))for(const q of extra)addChoice(select,(q.scene?'연출 · ':'')+q.title+' · Lv.10',q.id,q.job);
+  const entries=labRows(),current=warrior?.current(entries);
+  for(const kind of ['patrol','harvest','side']){
+   const group=document.createElement('optgroup');
+   group.label={patrol:'전사 · 전직 후 순찰',harvest:'전사 · 보리여울과 잿빛 관문',side:'전사 · 일반 퀘스트'}[kind];
+   const quests=entries.filter(q=>q.kind===kind&&include(q.level));
+   if(!quests.length)continue;
+   select.appendChild(group);
+   for(const q of quests){
+    const done=kind==='side'&&warrior.paid(q);
+    const name=(kind==='side'?'일반 · ':'')+q.title+' · Lv.'+q.level+(done?' (보상 수령)':'');
+    group.appendChild(new Option(name,q.id));
+   }
+  }
   const finished=rows.length&&p.story?.journal?.windhaven?.index===rows.length;
-  select.value=route?route.id:chapter?rows[chapter.number()-1].id:finished?rows.at(-1).id:s.current()?.id||'dream';
+  const chosen=current?.id||route?.id||(chapter?rows[chapter.number()-1].id:finished?rows.at(-1).id:s.current()?.id||'dream');
+  select.value=Array.from(select.options).some(o=>o.value===chosen)?chosen:select.options[0]?.value||'';
   return {finished,route,total:list.length+extra.filter(q=>!q.scene).length};
  }
  function close(){panel.close();s.paused=false;clearHeldInputs();$('world').focus()}
@@ -134,9 +180,11 @@
   if(menuOpen)closeMenu();
   clearHeldInputs();s.paused=true;
   const chapter=window.LeafChapter?.on()?LeafChapter:null;
+  filter.value='';
   const {finished,total,route}=fillStages(chapter);
-  el('status').textContent=custom.name+'  ·  Lv.'+p.level+'  /  '+MAPS[p.map].name+'  /  '+(route?.title||chapter?.current()?.title||(finished?'현재 스토리 완료':s.current()?.title)||'자유 테스트')+'  '+(p.story?.items.join(' · ')||'');
-  el('level').value=p.level;fillMaps();
+  const live=playing();
+  el('status').textContent=custom.name+'  ·  Lv.'+p.level+'  /  '+MAPS[p.map].name+'  /  '+(live?.title||route?.title||chapter?.current()?.title||(finished?'현재 스토리 완료':s.current()?.title)||'자유 테스트')+'  '+(p.story?.items?.join(' · ')||'');
+  el('level').value=p.level;preset.value=p.level<=20?String(p.level):'';fillMaps();
   for(const k of ['god','lines'])el(k).setAttribute('aria-pressed',s[k]);
   for(const k of ['near','move','hide','line','accept','finish'])el(k).disabled=!s.match()||p.story.status==='done';
   if(chapter){
@@ -157,6 +205,20 @@
   el('progress').textContent=route?'('+jobs()[route.job].name+') '+route.title+' · '+MAPS[route.map].name:chapter?chapter.number()+' / '+chapter.total+' · '+chapter.instruction():finished?'현재 경로 완료':q?[(s.stages.indexOf(q)+1)+' / '+total,q.id,
    ({ready:'수락 전',training:a.status==='training'?s.trainingHint():'',active:a.count>=q.total?'완료 가능':'진행 중',done:'완료'})[a.status],
    q.total?a.count+' / '+q.total:'','지급 '+Object.keys(a.history??{}).length+'건'].filter(Boolean).join(' · '):'';
+  buttons();
+  el('accept').textContent='수락';el('finish').textContent='강제 완료';
+  if(live){
+   const side=live.kind==='side',log=warrior.info(live);
+   el('progress').textContent=warrior.status(live);
+   el('retry').textContent=side?'의뢰인에게 이동':'현재 단계 다시 시작';
+   el('return').disabled=el('near').disabled=el('retry').disabled=false;
+   el('rewards').disabled=!log;
+   el('accept').disabled=false;
+   el('accept').textContent=log?.status==='ready'?'완료 보고':'의뢰인 대화';
+   el('finish').disabled=side&&log?.status!=='active';
+   if(side)el('finish').textContent='보고 준비';
+   for(const k of ['line','move','hide'])el(k).disabled=true;
+  }
   const mob=mobs.find(m=>m.alive&&m.storyMob&&m.source==='story');
   const combat=el('combat');
   combat.hidden=!mob||!!p.job;
@@ -203,6 +265,7 @@
   }
  });
  wire('return',()=>{
+  const q=playing();if(q)return warrior.target(q);
   const route=routeNow();if(route)return visit(route);
   const target=s.destination();
   if(onRoute(target))go(target);
@@ -235,13 +298,25 @@
   });
  }
  for(const id of ['village','fire','ruins'])wire(id,()=>go(s.ids[id]));
- wire('retry',()=>{const route=routeNow();if(route){if(confirm('현재 단계를 다시 시작할까요?'))startRoute(route);return}if(confirm(window.LeafChapter?.on()?'진행도를 유지하고 목표 지역을 다시 불러올까요?':'현재 퀘스트만 처음부터 다시 진행할까요? 받은 보상은 유지됩니다.'))s.restart()});
+ wire('retry',()=>{
+  const live=playing();
+  if(live){
+   if(live.kind==='side')return warrior.near(live);
+   if(confirm('현재 단계를 다시 시작할까요? 받은 보상은 유지됩니다.'))warrior.start(live);
+   return;
+  }
+  const route=routeNow();if(route){if(confirm('현재 단계를 다시 시작할까요?'))startRoute(route);return}if(confirm(window.LeafChapter?.on()?'진행도를 유지하고 목표 지역을 다시 불러올까요?':'현재 퀘스트만 처음부터 다시 진행할까요? 받은 보상은 유지됩니다.'))s.restart()});
  el('ledger').onclick=()=>{
   if(!Number.isInteger(activeCharacterSlot))return alert('전직 체험 종료 후 확인해 주세요.');
   const saved=readCharacterSlot(activeCharacterSlot,true);
   alert(StoryLedger.report(p,activeCharacterSlot,saved?.p));
  };
  el('rewards').onclick=()=>{
+  const live=playing();
+  if(live){
+   const q=warrior.info(live),r=q?.reward;
+   return alert(live.title+'\n'+(r?['EXP '+(r.xp||0),'코인 '+(r.coins||0),r.hpPotions?'체력 물약 × '+r.hpPotions:'',...(r.items||[])].filter(Boolean).join(' · '):'별도 보상 없음')+'\n단계 이동과 강제 완료는 보상을 지급하지 않습니다.');
+  }
   const chapter=window.LeafChapter?.on()?LeafChapter:null;
   const q=chapter?.current()||s.current(),r=chapter?chapter.reward(chapter.number()-1):s.reward(),h=p.story.history??{};
   const fmt=b=>'EXP '+b.xp+' · 코인 '+b.coins+(b.items?.includes('steel_hunting_knife')?' · 강철 사냥칼 × 1':'');
@@ -250,10 +325,19 @@
    ...[...s.stages,...(p.story.chapter?LeafChapter.log():[])].filter(t=>h[t.id]).map(t=>t.title+'  '+fmt(h[t.id]))].join('\n'));
  };
  wire('jump',()=>{
+  const live=selected();if(live)return warrior.start(live);
   const id=el('stage').value,route=routes().find(q=>q.id===id);
+  if(p.job&&!warrior?.adventurer())return;
   if(route)startRoute(route);else s.jump(id);
  });
+ wire('objective',()=>{const q=selected();if(q)warrior.start(q,true)});
  wire('accept',()=>{
+  const live=playing();
+  if(live){
+   warrior.near(live);
+   if(window.leafLoading)return msg('로딩이 끝나면 의뢰인과 대화하세요.');
+   return warrior.talk(live);
+  }
   // Use the real quest conversation instead of silently accepting the quest.
   if(window.LeafChapter?.on()){
    if(p.story.id==='rage')return s.autoRage();
@@ -262,13 +346,16 @@
    if(Number.isFinite(x)){p.x=x-70;p.y=GROUND;p.vx=p.vy=0;cam=cameraForPlayer()}
   }
   s.converse();
- });wire('finish',()=>s.complete(true));
+ });wire('finish',()=>{const q=playing();if(q)return warrior.advance(q);s.complete(true)});
  wire('reset',()=>{if(confirm('앞뜰 수면 장면부터 다시 시작할까요? 레벨·스킬·스탯이 초기화되고 보상 기록은 유지됩니다.'))s.jump('dream',true)});
  wire('line',s.replay);wire('opening',window.replayOpening);
  wire('apply',()=>{
   const n=Number(el('level').value);
   if(!Number.isInteger(n)||n<1||n>60)return msg('1~60 사이의 정수를 입력하세요.');
-  if(p.job&&n<10)return msg('먼저 기존 테스트 메뉴에서 직업 재선택을 해 주세요.');
+  if(p.job&&n<10)return msg('퀘스트에서 전직 전 단계를 먼저 선택하세요.');
+  if(p.job==='warrior'&&!p.secondJob&&warrior){
+   warrior.level(n);refreshMenus();return msg('개발 레벨 '+n);
+  }
   if(!p.job&&n>10&&!s.here())go(s.ids.training);
   p.level=n;p.xp=0;initializeStats();
   if(!p.job&&Object.values(p.skills).reduce((a,b)=>a+b,0)>skillBudget())p.skills={punch:0,rock:0,highJump:0};
@@ -277,7 +364,7 @@
  });
  for(const k of ['god','lines'])wire(k,()=>{s[k]=!s[k];if(k==='god'&&s[k])window.LeafPerfect?.hit();msg(el(k).textContent+(s[k]?' 켜짐':' 꺼짐'))});
  wire('heal',()=>{p.hp=maxHP();p.mp=maxMP()});
- wire('near',()=>{const route=routeNow();if(route)return visit(route);if(window.LeafChapter?.on())return LeafChapter.debugNear();if(s.marker()===null)s.toggle();p.x=s.marker()-70;p.y=GROUND;p.vy=0;cam=cameraForPlayer()});
+ wire('near',()=>{const q=playing();if(q)return warrior.near(q);const route=routeNow();if(route)return visit(route);if(window.LeafChapter?.on())return LeafChapter.debugNear();if(s.marker()===null)s.toggle();p.x=s.marker()-70;p.y=GROUND;p.vy=0;cam=cameraForPlayer()});
  wire('move',()=>s.moveNpc(p.x+92));wire('hide',s.toggle);
  wire('add',()=>s.summon(p.x+236));
  wire('clear',()=>{mobs=[];projectiles=[];msg('목표로 복귀하면 퀘스트 몬스터가 다시 나타납니다.')})

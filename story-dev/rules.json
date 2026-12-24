@@ -703,5 +703,6 @@
   ["index.html","<script src=\"maps/harvest-combat.js\"></script>","<script src=\"maps/harvest-attacks.js\"></script><script src=\"maps/harvest-combat.js\"></script>"],
   ["game.js","window.AscentSound?.enter(MAPS[index]);","window.AscentSound?.enter(MAPS[index]);window.LeafHarvestAttacks?.enter(MAPS[index]);"],
   ["index.html","<script src=\"maps/harvest-combat.js\"></script>","<script src=\"maps/arden-fx.js\"></script><script src=\"maps/harvest-combat.js\"></script>"],
-  ["game.js","window.LeafHarvestAttacks?.enter(MAPS[index]);","window.LeafHarvestAttacks?.enter(MAPS[index]);window.LeafArdenFX?.enter(MAPS[index]);"]
+  ["game.js","window.LeafHarvestAttacks?.enter(MAPS[index]);","window.LeafHarvestAttacks?.enter(MAPS[index]);window.LeafArdenFX?.enter(MAPS[index]);"],
+  ["index.html","<script src=\"lab.js\"></script>","<script src=\"events/warrior-lab.js\"></script><script src=\"lab.js\"></script>"]
 ]
