@@ -112,6 +112,7 @@ window.LeafRoads=(()=>{
   return 2*(questTarget?1.65:roles[roleOf(j,m.species)][2]);
  }
  function patrol(m,dt){
+  if(m.harvest)return LeafHarvestCombat.patrol(m,dt);
   const map=current(),j=map.journey;
   if(!m.brain){
    const code=behavior[j.key][m.species],kind=code.toUpperCase();
@@ -173,6 +174,7 @@ window.LeafRoads=(()=>{
   walk(limit(target),(kind==='H'?114:kind==='G'?62:76)*pace);
  }
  function boltHit(m,dt){
+  if(m.harvest)return LeafHarvestCombat.strike(m,dt);
   const ai=m.brain,b=ai?.bolt;
   if(!b||!m.alive)return false;
   const old=b.x;
@@ -341,7 +343,7 @@ window.LeafRoads=(()=>{
   const heavy=m.roadBoss||m.storyBoss;
   const u=Math.max(0,Math.min(1,(.32-m.hurt)/.205));
   const dir=m.hitDir||Math.sign(m.knock)||1;
-  g.save();g.translate(m.x,m.y-(heavy?73:39));g.scale(dir,1);
+  g.save();g.translate(m.x,m.y-(m.harvest?m.harvest.def.height/2:heavy?73:39));g.scale(dir,1);
   g.globalAlpha*=1-u*u;g.fillStyle=m.hitColor||'#fff4cc';
   const n=m.heavyHit?10:6;
   for(let i=0;i<n;i++){
@@ -520,6 +522,7 @@ window.LeafRoads=(()=>{
   return book?.job===p.job&&!p.secondJob&&book.api.completed()&&p.level>=book.level+4;
  }
  function gates(){
+  if(current().journey&&current().harvest)return current().harvest.links.map(d=>({...d,to:Story.ids[d.to]}));
   const j=current().journey;
   if(!j&&!entry())return [];
   const api=LeafJobChapters.active(),book=books.get(api?.key),q=objective(),out=[];
@@ -564,7 +567,12 @@ window.LeafRoads=(()=>{
   if(!map?.journey&&!entry())return false;
   const door=gates().filter(d=>close(d.x,103)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
   if(!door)return false;
-  loadMap(door.to);save();hud();msg(MAPS[door.to].name);return true;
+  loadMap(door.to,door.dir<0);
+  if(door.arrival!=null&&p.map===door.to){
+   Object.assign(p,{x:door.arrival,y:GROUND,dir:door.dir,vx:0,vy:0});
+   cam=cameraForPlayer();
+  }
+  save();hud();msg(MAPS[door.to].name);return true;
  }
  const status=()=>p.story[current().journey.key];
  const count=()=>status()?.count||0;
@@ -705,9 +713,18 @@ window.LeafRoads=(()=>{
     bossMap=MAPS[index(book.areas[6])];
    for(const [species,[monsterId,name]] of names.entries()){
     const sources=species===names.length-1?[{id:bossMap.storyId,name:bossMap.name,level:bossMap.min,boss:true}]:
-     maps.filter(m=>m.journey.hunt.slots.some(s=>s.monsterId===monsterId)).map(m=>({id:m.storyId,name:m.name,level:m.min+species%3}));
+     maps.filter(m=>m.journey.hunt.slots.some(s=>s.monsterId===monsterId)).map(m=>({id:m.storyId,name:m.name,level:m.journey.hunt.slots.find(s=>s.monsterId===monsterId)?.level??m.min+species%3}));
     if(sources.length)out.push(Object.freeze({id:book.key+'/'+monsterId,monsterId,name,job:book.job,key:book.key,style:book.style,part:book.part,species,
      kind:species===names.length-1?'boss':'field',sources:Object.freeze(sources)}));
+   }
+  }
+  // Append field discoveries separately. The 80-row equipment distribution stays independent.
+  for(const m of MAPS){
+   if(!m.harvest||!m.journey?.hunt||!['barleyWaves','windmillHill','brookwoodTrail'].includes(m.storyId))continue;
+   for(const slot of m.journey.hunt.slots.slice(0,2)){
+    const {monsterId,name,level,species}=slot;
+    out.push(Object.freeze({id:'ashgate/'+monsterId,monsterId,name,job:'warrior',key:'ashgate',style:0,part:1,species,
+     kind:'field',sources:Object.freeze([{id:m.storyId,name:m.name,level}])}));
    }
   }
   fieldBookRows=Object.freeze(out);fieldBookIndex=new Map(out.map(row=>[row.id,row]));return fieldBookRows;
@@ -807,12 +824,16 @@ window.LeafRoads=(()=>{
    selected=row.id;for(const [id,b] of buttons){b.style.borderColor=id===selected?'#d7d99b':'#45645f';b.setAttribute('aria-pressed',String(id===selected))}
    const serial=++bookSerial,k=knowledge(hero,row.id),portrait=element('canvas',null,'width:142px;height:126px;display:block;margin:0 auto 10px;background:#11222a;border-radius:7px;image-rendering:pixelated');
    portrait.width=142;portrait.height=126;portrait.setAttribute('aria-label',row.name+' 외형');
+   const harvest=row.key==='ashgate'&&window.LeafHarvestCombat?.spec[row.monsterId];
    const image=new Image();image.onload=()=>{
     if(serial!==bookSerial||!bookOwner||bookOwner.hero!==hero)return;
     const g=portrait.getContext('2d'),boss=row.kind==='boss',w=boss?192:112,h=boss?172:100,sx=boss?672:112*row.species,sy=boss?0:72;
     if(!g)return;g.imageSmoothingEnabled=false;const scale=Math.min(130/w,112/h);
-    g.drawImage(image,sx,sy,w,h,(142-w*scale)/2,120-h*scale,w*scale,h*scale);
-   };image.src='assets/story/roads30/cast-'+row.style+row.part+'.webp';
+    if(harvest){
+     const cell=boss?320:144;
+     g.drawImage(image,0,0,cell,cell,9,0,124,124);
+    }else g.drawImage(image,sx,sy,w,h,(142-w*scale)/2,120-h*scale,w*scale,h*scale);
+   };image.src=harvest?'assets/story/harvest/'+row.monsterId+'.webp':'assets/story/roads30/cast-'+row.style+row.part+'.webp';
    const levels=row.sources.map(v=>v.level),lo=Math.min(...levels),hi=Math.max(...levels);
    const name=element('h3',row.name,'margin:0 0 6px;text-align:center;color:#f1e6bc;font-size:19px');
    const facts=element('p',jobLabels[row.job]+' · '+kindLabels[row.kind]+' · Lv.'+lo+(hi===lo?'':'~'+hi)+' · '+(k.seen?'발견 완료':'미발견'),'text-align:center;color:#adc7be;margin:0 0 12px');
@@ -849,6 +870,7 @@ window.LeafRoads=(()=>{
  }
  function talk(){
   if(!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return;
+  if(current().harvest&&LeafHarvestMaps.inspect())return true;
   if(atSmith()&&window.LeafFirstWorkshop)return window.LeafFirstWorkshop.open(smithX);
   if(current().spring&&LeafSprings.interact())return;
   const q=objective();
@@ -884,13 +906,19 @@ window.LeafRoads=(()=>{
     (door?(door.x<200?'← ':'→ ')+MAPS[door.to].name+' · '+Story.control('dropThrough'):'직업 이야기 완료');
   $('questProgress').max=q?.total||1;$('questProgress').value=here?count():0;return true;
  }
- let wait=0;
+ let wait=0,ardenCleared=false;
  function enter(){
+  ardenCleared=false;
   cancelGather();
   victory=null;
   cached=null;wait=0;cooldown.fill(0);
   const map=current(),j=map?.journey;
   if(j?.i===6)cooldown[0]=respawnLeft(map.storyId,rematchSeconds);
+  if(map.harvest){
+   const owner=p;
+   queueMicrotask(()=>{if(current()===map&&p===owner)LeafHarvestMaps.entered(map)});
+   return;
+  }
   if(p.x<240){p.x=288;p.dir=1}
   if(j&&!j.i&&(p.story[j.key]?.index??0)<2){
    p.x=actorX()-110;p.dir=1;
@@ -901,6 +929,7 @@ window.LeafRoads=(()=>{
  function home(){
   const j=current()?.journey,book=books.get(j?.key);
   if(j?.key==='ashgate'&&window.LeafHarvest?.unlocked())return index(j.key);
+  if(current()?.harvest&&j&&p.job===j.job&&!p.secondJob)return index(j.key);
   if(!book||p.secondJob||j.job!==p.job||p.level<book.level||!p.story?.history?.['windhaven:24'])return;
   if(!j.i&&!p.story[j.key]?.index){
    if(!book.api.canEnter()||book.part&&!p.rewards?.[ROUTE_FIELDS[p.job]?.[0]])return;
@@ -924,6 +953,7 @@ window.LeafRoads=(()=>{
     }
    }
    const region=Story.ids[a.place];
+   if(MAPS[region]?.harvest&&p.job==='warrior'&&!p.secondJob){p.map=region;return}
    if(Number.isInteger(region)&&MAPS[region]?.storyId===a.place&&p.map===region+16)p.map=region;
   }
   if(migrated&&!current()?.journey){p.map=resumeTown()??p.map;return}
@@ -947,6 +977,8 @@ window.LeafRoads=(()=>{
   }
   if(!current().journey)return markers;
   if(current().journey.i===0)add(smithX,'npc','#ffc372',GROUND,'대장장이');
+  for(const n of current().harvest?.people||[])add(n.x,'npc','#ffe7bf',n.y,n.npcName);
+  for(const obj of current().harvest?.objects||[])add(obj.x,'quest','#ffcf86',obj.y,obj.label);
   if(current().spring)add(current().spring.x,'spring','#61ecac');
   if(fieldEligible(current()))for(const node of gatherNodes(current()))if(!remaining(node))add(node.x,'gather',['#8fe19d','#c4d2df','#acb7ff'][node.kind],node.y);
   const q=objective();
@@ -1079,6 +1111,10 @@ window.LeafRoads=(()=>{
  // Read-only chapter definitions are constant. Never cache a hero's visit flags.
  const guide=new WeakMap();
  function info(map){
+  if(map.harvest){
+   const mobs=map.journey.hunt?.slots.map(s=>s.name)||(map.storyId==='ag_keep'?['문지기 아르덴']:[]);
+   return {monster:[...new Set(mobs)].join(' · '),level:map.range.replace('Lv.',''),npcs:(map.npcs||[]).map(n=>n.npcName||n.name).filter(Boolean)};
+  }
   if(!guide.has(map))guide.set(map,describe(map));
   const row=guide.get(map);
   return {...row,npcs:row.npcs.slice()};
@@ -1225,6 +1261,7 @@ window.LeafRoads=(()=>{
   }
  }
  function eligibleHunter(book,map){
+  if(map.harvest&&map.journey.hunt)return p.job===book.job&&!p.secondJob;
   if(book.key==='ashgate'&&window.LeafHarvest?.unlocked())return p.level>=map.min;
   return book.job===p.job&&!p.secondJob&&p.level>=map.min&&
    p.story?.[book.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
@@ -1239,7 +1276,7 @@ window.LeafRoads=(()=>{
   if(victory&&(victory.map!==map||victory.owner!==p||victory.roster!==mobs||(victory.age+=dt)>=2))victory=null;
   const repeat=j.i===6&&rematch(book);
   const arden=j.key==='ashgate'&&j.i===6&&window.LeafHarvest?.boss();
-  const boss=j.i===6&&(arden||combat&&q.total===1||repeat);
+  const boss=j.i===6&&(!map.harvest||!ardenCleared)&&(arden||combat&&q.total===1||repeat);
   // Quiet ground while a conversation, search or report is pending.
   const eligible=eligibleHunter(book,map);
   const active=eligible&&(boss||j.hunt&&(!local||combat));
@@ -1261,12 +1298,13 @@ window.LeafRoads=(()=>{
   if(lane<0)lane=slots.findIndex((s,i)=>free(i));
   if(lane<0)return;
   const {x,y,monsterId}=slots[lane];
-  const species=Object.keys(book.plan.enemies).indexOf(monsterId);
-  const level=arden?20:repeat?map.min:boss?q.level:map.min+species%3;
+  const species=slots[lane].species??Object.keys(book.plan.enemies).indexOf(monsterId);
+  const level=slots[lane].level??(arden?20:repeat?map.min:boss?q.level:map.min+species%3);
   const stats=boss?encounter(level,true,book.part):fieldStats(level,j,species);
   const xp=repeat?0:killXP(book,boss,level,combat&&monsterId===q.target);
   mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,roadMap:map.storyId,roadSlot:activeCharacterSlot,monsterId,roadBoss:boss,roadRematch:repeat,
-   species,name:book.plan.enemies[monsterId],level,...stats,maxHP:stats.hp,xp,pulse:2.5}));
+   species,name:slots[lane].name||book.plan.enemies[monsterId],level,...stats,maxHP:stats.hp,xp,pulse:2.5}));
+  if(map.harvest)LeafHarvestCombat.setup(mobs.at(-1));
   if(boss)window.LeafPerfect?.start(mobs.at(-1));
   wait=.13;
  }
@@ -1285,6 +1323,10 @@ window.LeafRoads=(()=>{
   }else if(m.roadBoss&&m.monsterId==='arden'&&j.key==='ashgate'&&j.i===6){
    if(!window.LeafHarvest?.boss())return;
   }else if(!j.hunt||j.hunt.slots[m.lane]?.monsterId!==m.monsterId)return;
+  if(m.harvest){
+   m.fallTime=m.death=m.roadBoss?1.35:.64;m.knock=0;
+   if(m.roadBoss)ardenCleared=true;
+  }
   if(m.roadBoss)victory={perfect:window.LeafPerfect?.finish(m),owner:p,map:current(),roster:mobs,x:m.x,y:m.y,name:m.name,age:0};
   m.paid=true;cooldown[m.lane]=respawnDelay(m,j,target);
   noteMonster(m,true);
@@ -1297,6 +1339,7 @@ window.LeafRoads=(()=>{
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,current(),m);
   Story.scatter(m,{coins:m.roadRematch?0:m.roadBoss?10+5*j.part:1,first});
   save();hud();
+  if(m.harvest)LeafHarvestMaps.defeated(m);
   if(target&&count()===q.total)msg('목표 달성 · '+Story.control('talk')+' 키로 대화하세요.');
  }
  // Times are in simulation seconds. All positions are world coordinates.
@@ -1432,6 +1475,11 @@ window.LeafRoads=(()=>{
   const line=(t,steps,step,delay,r)=>steps.forEach((n,k)=>shock(t+k*delay,n*step,r));
   const wave=(at,d,a,b,r=42)=>add(at,x+dir*a,r,'wave',dir*(b-a),d);
   write({shock,pillar,gate,comb,line,wave,sky:t=>add(t,width/2,width,'sky'),mark:(t,r)=>add(t,x,r,'column',0,0,true)});
+  if(current().storyId==='ag_keep'&&late){
+   if(slot===1)wave(3.51,.81,-330,350,52);
+   else if(slot===2)gate(4.18,90,117);
+   else shock(2.67,0,430);
+  }
   cast.events.sort((a,b)=>a.at-b.at);
   cast.end+=(late ? .82 : 1.32)-j.part*.07;
   return cast;
@@ -1521,6 +1569,7 @@ window.LeafRoads=(()=>{
     for(let k=l+14;k<r-6;k+=40){
      g.fillRect(k-5,y-21,12,3);g.fillRect(k-2,y-18,6,3);
     }
+    if(c.id===1&&current().harvest)LeafHarvestCombat.warning(g,c,e,x,l,r,progress,active);
     if(!active)return;
     g.fillStyle=hue;
     for(let k=l+8;k<r;k+=26){
@@ -1702,6 +1751,12 @@ window.LeafRoads=(()=>{
   g.fillStyle=color;g.fillText(label,x,y);g.restore();
  }
  function slime(g,m,t){
+  if(m.harvest){
+   LeafHarvestCombat.draw(g,m,t);
+   impact(g,m);
+   if(m.alive&&!m.roadBoss)tag(g,m.x,m.y-m.harvest.def.height-43,'Lv.'+m.level+' '+m.name,'#fff7da');
+   return true;
+  }
   if(!m.road)return false;
   if(m.x<cam-160||m.x>cam+W+160)return true;
   const map=current(),art=sheet(map.journey,'cast'),boss=m.roadBoss;
@@ -1782,7 +1837,7 @@ window.LeafRoads=(()=>{
    g.restore();return;
   }
   const age=m.age||0,late=m.duel?.late,hp=Math.max(0,Math.min(1,m.hp/m.maxHP));
-  const half=222,bar=half*2,top=90,opening=Math.min(1,age*2.4);
+  const half=m.harvest?308:222,bar=half*2,top=90,opening=Math.min(1,age*2.4);
   g.translate(cx,top-16*(1-opening));
   g.globalAlpha=.35+.65*opening;
   g.fillStyle='#120f21ec';g.fillRect(-half-9,-5,bar+18,51);
@@ -1823,6 +1878,9 @@ window.LeafRoads=(()=>{
   const t=performance.now()/1000,g=ctx;
   g.save();
   if(j?.hunt)drawGather(g,map,t);
+  for(const o of map.harvest?.objects||[]){
+   if(!['ag_road','ag_under'].includes(map.storyId)&&Math.abs(o.x-p.x)<420)tag(g,o.x,455,o.label+(close(o.x,92)?'  '+Story.control('talk'):''),'#ffe5a1');
+  }
   const doors=gates();
   for(const {x,to} of doors){
    if(x<cam-150||x>cam+W+150)continue;
@@ -1838,7 +1896,7 @@ window.LeafRoads=(()=>{
     tag(g,x,titleY-34,dest.range,'#ffefb6');
     if(lit){
      const names=books.get(dest.journey.key).plan.enemies;
-     const list=[...new Set(h.slots.map(s=>names[s.monsterId]))];
+     const list=[...new Set(h.slots.map(s=>s.name||names[s.monsterId]))];
      for(let n=0;n<list.length;n+=2)tag(g,x,titleY-68-n*17,list.slice(n,n+2).join(' · '),'#bcf7df');
     }
    }
@@ -1881,7 +1939,7 @@ window.LeafRoads=(()=>{
     }
     if(q.kind!=='talk'&&count()===q.total)tag(g,p.x,Math.max(120,p.y-205),ground()?'대화로 마무리  '+Story.control('talk'):'바닥으로 내려오세요');
    }
-   if(j.hunt)for(const m of mobs)if(m.road)intent(g,m,a[3]);
+   if(j.hunt)for(const m of mobs)if(m.road&&!m.harvest)intent(g,m,a[3]);
    for(const m of mobs)if(m.roadBoss&&m.alive){
     const v=j.style*4+j.part;
     if(m.age<1.25)tag(g,cam+W/2,174,'◆  '+m.name+'  ◆',a[4]);

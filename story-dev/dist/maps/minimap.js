@@ -23,8 +23,10 @@ window.LeafMinimap=(()=>{
  };
  function theme(map){
   const id=map.storyId||'',style=String(map.journey?.style||'');
-  if(['village','windhaven','caldeonCity','leafHarbor','home','homeYard','camp'].includes(id)||map.journey?.i===0||map.room||map.capitalStage!=null&&!map.mob)return 'town';
+  if(['village','windhaven','boriyeoul','caldeonCity','leafHarbor','home','homeYard','camp'].includes(id)||map.journey?.i===0||map.room||map.capitalStage!=null&&!map.mob)return 'town';
   if(id==='fire'||id==='ruins'||/cinder|ember|ash/.test(style+id))return 'fire';
+  if(id==='ag_under')return 'town';
+  if(id==='ag_span'||id==='ag_lock'||id==='ag_road')return 'stone';
   if(/cave|crystal|frost|vault/.test(id+style)||map.journey?.i===6)return 'cave';
   if(/water|tide|salt|coral|reef|stillwater/.test(id+style))return 'water';
   if(/stone|ridge|trial|wall|peak/.test(id+style))return 'stone';
@@ -40,7 +42,8 @@ window.LeafMinimap=(()=>{
   const id=map.storyId,items=[];
   const add=(kind,x)=>{if(finite(x))items.push({kind,x})};
   // Building locations remain visible even when an NPC temporarily leaves.
-  if(id==='village'){add('house',320);add('bakery',1208);add('forge',1682);add('potion',2573)}
+  if(id==='boriyeoul'&&map.harvest){add('bakery',380);add('house',1840);add('potion',2910)}
+  else if(id==='village'){add('house',320);add('bakery',1208);add('forge',1682);add('potion',2573)}
   else if(id==='fire'||id==='ruins'){/* destroyed buildings, not functioning shops */}
   else if(id==='homeYard')add('house',map.yard?.door?.x);
   else if(id==='camp')add('tent',map.campMerchant?.counterX??map.shop?.x);

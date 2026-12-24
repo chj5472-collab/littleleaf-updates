@@ -1,0 +1,248 @@
+'use strict';
+// The numeric save slots of earlier fields are fixed. Append fields after EastRoad.
+window.LeafHarvestMaps=(()=>{
+ const route=['barleyFields','boriyeoul','barleyWaves','windmillHill','brookwoodTrail','ashgate','ag_road','ag_wall','ag_lock','ag_under','ag_span','ag_keep'];
+ const fields={
+  barleyWaves:['황금물결 보리밭',0,'waves-path',4500,'barleyMouse','plumpSparrow'],
+  windmillHill:['풍차 언덕',1,'hill-path',4720,'strawRaccoon','stoneGoat'],
+  brookwoodTrail:['여울목 숲길',2,'brook-path',4380,'chestnutHedgehog','maneBoar'],
+  ag_road:['수레바퀴 고개',3,null,4560,'ram','beak'],
+  ag_wall:['비탈 성벽',3,null,4820,'rust','beak'],
+  ag_lock:['옛 권양소',4,null,4480,'coil','hound'],
+  ag_span:['마지막 구름다리',5,null,4640,'hound','pike']
+ };
+ // World coordinates, not screen pixels. Story owns progress and cinematic actors.
+ const anchors={
+  boriyeoul:[ [380,620,805,1000,1140,1590,1840,2490,2700,2870], [2330,2780] ],
+  barleyWaves:[[395,4090],[1970,2490]],windmillHill:[[410,4320],[2000,2650]],
+  brookwoodTrail:[[408,3980],[1740,2390]],ashgate:[[450,990,1350,1660],[1060,1720]],
+  ag_road:[[415,1240],[476,1290]],ag_wall:[[460,4330],[1940,2630]],
+  ag_lock:[[395,1450],[660,1330]],ag_under:[[414,810,1020,1284],[660,1320]],
+  ag_span:[[412,4200],[1940,2700]],ag_keep:[[365,1350],[420,1220]]
+ };
+ const points={
+  boriyeoul:[['bori_treasure_1',225,'보물'],['bori_treasure_2',1180,'보물'],['bori_treasure_3',1870,'보물']],
+  ag_road:[['ag_wreck',600,'부서진 마차'],['ag_cargo',910,'흩어진 짐더미'],['ag_tracks',1190,'수레바퀴 자국']],
+  ag_wall:[['ag_post',2670,'무너진 경비 초소']],
+  ag_lock:[['ag_winch',580,'멈춘 권양기']],
+  ag_under:[['ag_rescue_1',410,'무너진 집'],['ag_rescue_2',905,'잔해'],['ag_rescue_3',1450,'구호 천막']],
+  ag_span:[['ag_chain',550,'끊어진 사슬']]
+ };
+ const floor={ashgate:720,ag_road:750,ag_wall:740,ag_lock:716,ag_under:717,ag_span:738,ag_keep:707};
+ const cache=new Map(),night=new WeakMap(),requests=new WeakMap();
+ function image(id){
+  if(!cache.has(id)){
+   // Retain only a small working set when crossing the entire road.
+   if(cache.size>=10)cache.delete(cache.keys().next().value);
+   const im=new Image();im.src='assets/story/harvest/'+id+'.webp';cache.set(id,im);
+  }
+  const im=cache.get(id);
+  cache.delete(id);cache.set(id,im);return im;
+ }
+ const evening=()=>typeof p!=='undefined'&&(!!night.get(p)||!!window.LeafHarvest?.festival?.());
+ const plates=on=>[image(on?'evening':'farm'),image(on?'festival':'boriyeoul'),image('oak')];
+ async function setFestival(on,hero=p){
+  const key={};requests.set(hero,key);
+  await Promise.all(plates(on).map(im=>im.decode?.()));
+  if(requests.get(hero)!==key)return false;
+  night.set(hero,!!on);return true;
+ }
+ function village(map){
+  const images=()=>[...(map.harvest?.people||[]).map(n=>LeafGateCast.image(n.npcId)),...plates(false),image('evening'),image('festival'),Windhaven.springImage()];
+  function draw(g,view,w,t){
+   const [farm,square,oak]=plates(evening());
+   if(!farm.naturalWidth||!square.naturalWidth||!oak.naturalWidth)return false;
+   g.save();g.imageSmoothingEnabled=false;g.translate(-Math.round(view),0);
+   g.drawImage(farm,0,-169);g.drawImage(square,1480,-169);
+   const h=Math.min(902,oak.naturalHeight),width=Math.round(h*oak.naturalWidth/oak.naturalHeight);
+   if(evening())g.filter='brightness(52%)';
+   g.drawImage(oak,1480-Math.round(width/2),596-h,width,h);
+   g.filter='none';
+   for(let n=0;n<34;n++){
+    const x=(n*337+t*15)%map.width,y=365+n*73%194+Math.sin(n+t)*16;
+    g.fillStyle=evening()?'#fff583b4':'#fff5bfa1';g.fillRect(Math.round(x),Math.round(y),3,2);
+   }
+   actors(g,map,view,w,t);
+   g.restore();return true;
+  }
+  return {...map.leafField,draw,images,enter(){
+   if(typeof p!=='undefined'&&MAPS[p.map]===map)entered(map);
+   return images();
+  }};
+ }
+ // Every ledge has a route from a lower one. Horizontal offsets vary between tiers.
+ function terrain(map,seed){
+  const climbs=[],bands=[],ledges=[],width=map.width;
+  for(let r=0;r<4;r++){
+   const band=[],n=5+(seed+r)%2,step=width/n;
+   for(let i=0;i<n;i++){
+    const k=seed*11+r*7+i*3,center=(i+.5)*step+58*Math.sin(k*2.1);
+    const w=Math.round(step*(.57+.29*((k*13)%17)/16));
+    const x=Math.max(55,Math.min(width-w-55,Math.round(center-w/2)));
+    const y=574-(r+1)*310+Math.round(52*Math.sin((i+r+seed)*1.7));
+    const b={x,y,w};band.push(b);ledges.push(b);
+    const below=bands.at(-1)||[{x:0,y:574,w:width}];
+    const span=a=>Math.min(a.x+a.w,x+w)-Math.max(a.x,x);
+    const a=below.reduce((u,v)=>span(u)>span(v)?u:v);
+    let rope=Math.round(Math.max(x,a.x)+span(a)*(i%2?.36:.64));
+    if(!r)rope=Math.min(width-355,Math.max(355,rope));
+    climbs.push({type:'rope',id:map.storyId+'-'+r+'-'+i,x:rope,top:y,bottom:a.y});
+   }
+   bands.push(band);
+  }
+  map.platforms=ledges;
+  TerrainTraversal.install(map,{climbs,movers:[]});
+  return bands;
+ }
+ function renderer(map,base){
+  const id=map.storyId,config=fields[id],boss=id==='ag_keep';
+  const images=()=>[image(id),...(map.harvest?.people||[]).map(n=>LeafGateCast.image(n.npcId)),...(config?[image('platforms'),...config.slice(4).map(image),...(config[2]?[image(config[2])]:[])]:[]),
+   ...(map.spring?[Windhaven.springImage()]:[]),...(boss?[image('arden')]:[])];
+  function draw(g,view,w,t,state,lift=0){
+   const bg=image(id);if(!bg.naturalWidth)return false;
+   const fy=floor[id],u=Math.max(0,Math.min(1,view/Math.max(1,map.width-w)));
+   const v=Math.max(0,Math.min(1,lift/1440));
+   const sx=Math.round((bg.naturalWidth-w)*u),sy=fy?Math.round((fy-574)*(1-v)):Math.round(221*(1-v));
+   g.save();g.imageSmoothingEnabled=false;
+   if(!config){
+    g.drawImage(bg,sx,sy,w,720,0,0,w,720);
+    g.translate(-Math.round(view),0);actors(g,map,view,w,t);
+   }
+   else{
+    const path=config[2]?image(config[2]):bg,pl=image('platforms');
+    if(!path.naturalWidth||!pl.naturalWidth){g.restore();return false}
+    // In cliff areas the road is painted into the base plate. Keep its edge at ground height.
+    if(fy){
+     const h=Math.min(720,574+Math.round(lift)),top=Math.max(0,fy-h);
+     g.drawImage(bg,sx,top,w,h,0,0,w,h);
+    }else g.drawImage(bg,sx,sy,w,720,0,0,w,720);
+    g.translate(-Math.round(view),Math.round(lift));
+    if(lift<146){
+     const size=path.naturalWidth;
+     for(let k=Math.floor(view/size);k*size<view+w;k++){
+      g.save();g.translate((k+k%2)*size,574);if(k%2)g.scale(-1,1);
+      g.drawImage(path,0,fy||0,size,146,0,0,size,146);g.restore();
+     }
+    }
+    const row=config[1];
+    for(const b of map.platforms){
+     if(b.x+b.w<view||b.x>view+w||b.y+lift>840||b.y+lift<-140)continue;
+     const scale=b.w/944,dy=Math.round([16,4,22,22,4,5][row]*scale);
+     g.drawImage(pl,0,row*128,944,128,b.x,b.y-dy,b.w,Math.round(128*scale));
+    }
+   }
+   g.restore();return true;
+  }
+  return {...base,images,enter:images,draw,jumpRoom:config?230:0};
+ }
+ // Draw only the slots installed here. Dialogue markers, injured Ren and scene actors
+ // remain under the quest director. The sheets belong to GateCast, never to the plate.
+ function place(map,slots){
+  map.harvest.people=[];
+  if(!window.LeafGateCast)return;
+  for(const [npcId,npcName,home] of slots){
+   if(map.npcs.some(n=>(n.npcId||n.id)===npcId))continue;
+   const n={npcId,npcName,y:574,get x(){
+    return npcId==='barley_howard'&&typeof p!=='undefined'&&p?.story?.journal?.harvest?.i===10?2490:home;
+   }};
+   map.npcs.push(n);map.harvest.people.push(n);
+  }
+ }
+ function actors(g,map,view,w,t){
+  for(const n of map.harvest.people||[]){
+   if(n.x<view-100||n.x>view+w+100)continue;
+   if(LeafGateCast.draw(g,n.npcId,n.x,n.y,t,p.x<n.x?-1:1,Math.abs(p.x-n.x)>320?'front':'idle'))
+    Story.npcName?.(g,n.npcName,n.x,n.y-122);
+  }
+ }
+ function install(maps,ids){
+  if(ids.barleyWaves!=null||ids.boriyeoul==null)return;
+  for(const id of route.slice(5)){
+   const i=maps.findIndex(m=>m.storyId===id);
+   if(i<0)return;
+   ids[id]=i;
+  }
+  const get=id=>maps[ids[id]],base=get('ag_road').leafField;
+  for(const [k,id] of route.slice(2,5).entries()){
+   const journey={key:'ashgate',i:k+1,style:0,part:1,job:'warrior',region:'보리여울',story:false};
+   ids[id]=maps.push({storyId:id,name:fields[id][0],journey,skin:0,xp:0,goal:0,music:'cloverCaravan'})-1;
+  }
+  const town=get('boriyeoul');
+  Object.assign(town,{width:3152,labSpawn:2832,platforms:[{x:1254,y:245,w:171}]});
+  town.spring.x=2180;
+  TerrainTraversal.install(town,{movers:[],climbs:[{type:'rope',id:'bori-hill',x:1300,top:245,bottom:574}]});
+  town.leafField=village(town);
+  for(const [n,id] of route.slice(1).entries()){
+   const m=get(id),cfg=fields[id],j=m.journey;
+   const [npc,stage]=anchors[id];
+   m.harvest={links:[],npc,stage,objects:(points[id]||[]).map(([key,x,label])=>({key,x,y:574,label}))};
+   if(!j){
+    m.harvest.hosts={barley_howard:1840,barley_bruno:620,barley_emil:380,barley_betty:805,
+     barley_lucy:1000,barley_theo:1140,barley_marta:2700,kyle:1590};
+    continue;
+   }
+   Object.assign(m,{width:cfg?cfg[3]:id==='ashgate'?2880:1672,height:cfg?2160:720,cameraTop:cfg?-1440:0,groundY:574,labSpawn:(cfg?cfg[3]:1672)-320});
+   m.npcs??=[];m.leafField=renderer(m,base);
+   if(cfg){
+    const species=cfg.slice(4),defs=species.map(k=>LeafHarvestCombat.spec[k]);
+    const bands=terrain(m,n),slots=[];
+    for(let i=0;i<8;i++){
+     const row=i<2?null:bands[(i-2)%4],b=row?.[(i*3+n+Math.floor((i-2)/4))%row.length];
+     const x=b?Math.round(b.x+b.w/2):Math.round(m.width*(i?.74:.26)),y=b?b.y:574;
+     const monsterId=species[i%2],{name,level}=defs[i%2];
+     slots.push({monsterId,name,level,x,y,species:defs[i%2].index});
+    }
+    const min=Math.min(...defs.map(v=>v.level)),max=Math.max(...defs.map(v=>v.level));
+    m.min=min;m.range='Lv.'+min+(max===min?'':'~'+max);
+    j.hunt=Object.assign(j.hunt||{},{id,min,max,width:m.width,platforms:m.platforms,slots});
+   }else{
+    m.platforms=[];delete m.traversal;
+    if(m.spring){m.spring.x=542;m.min=17;m.range='Lv.17~20'}
+    if(id==='ag_under'){m.min=19;m.range='스토리 전용'}
+    if(id==='ag_keep'){m.min=20;m.range='Lv.20 · 보스'}
+   }
+  }
+  place(town,[
+   ['barley_emil','풍차지기 에밀',380],['barley_bruno','농장주 브루노',620],['barley_betty','목동 베티',805],
+   ['barley_lucy','루시',1000],['barley_theo','테오',1140],['barley_howard','촌장 하워드',1840],
+   ['barley_marta','요리사 마르타',2700],['barley_rosie','로지',2870]
+  ]);
+  place(get('ashgate'),[['otto','기관사 오토',990],['edda','성문대장 에다',1350],['lin','신호수 린',1660]]);
+  for(let i=1;i<route.length;i++){
+   const here=get(route[i]),back=get(route[i-1]),next=get(route[i+1]);
+   const links=here.harvest.links;
+   links.push({to:back.storyId,x:here.width-150,arrival:320,dir:1});
+   if(next)links.push({to:next.storyId,x:150,arrival:next.storyId==='ashgate'?510:next.width-320,dir:-1});
+   if(here.storyId==='ashgate'){
+    // Preserve the destinations and gate spacing of the main story hub.
+    links[0].x=126;
+    links.splice(1,1,...route.slice(6).map((to,i)=>({to,x:800+i*355,arrival:get(to).width-320,dir:-1})));
+   }
+   if(here.storyId==='ag_road')links[0].arrival=570;
+   here.returnLinks=links.map(e=>e.to);
+   if(i<=4)here.localLinks=links;
+  }
+  get('barleyFields').localLinks.find(e=>e.to==='boriyeoul').arrival=town.width-320;
+ }
+ function emit(type,data={}){
+  if(typeof CustomEvent==='function')window.dispatchEvent(new CustomEvent('leaf:'+type,
+   {detail:{mapId:MAPS[p.map].storyId,slot:activeCharacterSlot,...data}}));
+ }
+ function inspect(){
+  const obj=MAPS[p.map]?.harvest?.objects.find(o=>Math.abs(p.x-o.x)<=92&&Math.abs(p.y-o.y)<20);
+  if(!obj||['boriyeoul','ag_under','ag_road'].includes(MAPS[p.map].storyId))return false;
+  emit('harvest-inspect',obj);return true;
+ }
+ function entered(map){
+  emit('harvest-enter');if(map.storyId==='ag_keep')emit('arden-enter');
+ }
+ function defeated(m){
+  emit('harvest-kill',{monsterId:m.monsterId,level:m.level});
+  if(m.roadBoss)emit('arden-clear',{monsterId:m.monsterId,rematch:!!m.roadRematch});
+ }
+ function site(mapId,x){
+  const obj=MAPS[p.map]?.harvest?.objects.find(o=>o.x===x);
+  if(obj&&MAPS[p.map].storyId===mapId)emit('harvest-inspect',obj);
+ }
+ return {install,route,image,site,setFestival,evening,entered,inspect,defeated};
+})();

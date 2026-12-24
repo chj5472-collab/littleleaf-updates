@@ -187,13 +187,13 @@ window.LeafHarvest=(()=>{
   if(s?.i===0&&p.hp>0)void play(s,rows[0],'finish');
  }
  const person=q=>MAPS[p.map]?.npcs?.find(n=>n.npcId===q.npc||n.id===q.npc);
- const at=q=>person(q)?.x??q.x;
+ const at=q=>person(q)?.x??(MAPS[p.map]?.harvest&&q===rows[10]?2490:MAPS[p.map]?.harvest?.hosts?.[q.npc])??q.x;
  function talk(){
   const s=state(),q=current(s);if(!q||q.auto||busy()||Math.abs(p.y-GROUND)>22)return false;
   const near=x=>Math.abs(p.x-x)<=100;
   if(q.sites&&issued(s,q)&&location()===(q.field||q.base)){
    const n=q.sites.findIndex((x,j)=>near(x)&&!s.sites.includes(j));
-   if(n>=0){s.sites.push(n);save();hud();msg(q.label+' '+s.sites.length+' / '+q.sites.length);return true}
+   if(n>=0){s.sites.push(n);window.LeafHarvestMaps?.site(location(),q.sites[n]);save();hud();msg(q.label+' '+s.sites.length+' / '+q.sites.length);return true}
   }
   if(location()!==q.base||!near(at(q)))return false;
   if(blocked(q)){msg(q.minimum+'레벨을 달성한 뒤 다시 찾아오세요.');return true}
@@ -249,7 +249,7 @@ window.LeafHarvest=(()=>{
    g.save();g.font='bold 24px serif';g.textAlign='center';g.shadowColor='#312810';g.shadowBlur=5;
    g.fillStyle='#fff2c4';g.fillText('보리여울 마을',1820,GROUND-365);g.restore();
   }
-  if(r?.night){
+  if(r?.night&&!window.LeafHarvestMaps){
    g.fillStyle='rgba(22,20,70,.53)';g.fillRect(0,0,WORLD,GROUND+240);
    for(let x=35;x<WORLD;x+=88){
     const y=226+Math.round(22*Math.cos(x/145)),halo=g.createRadialGradient(x,y,2,x,y,65);
@@ -258,6 +258,7 @@ window.LeafHarvest=(()=>{
    }
    if(r.glow){g.fillStyle='rgba(255,222,147,'+r.glow*.6+')';g.fillRect(0,0,WORLD,GROUND+240)}
   }
+  if(r?.night&&window.LeafHarvestMaps&&r.glow){g.fillStyle='rgba(255,222,147,'+r.glow*.6+')';g.fillRect(0,0,WORLD,GROUND+240)}
   if(r?.leaf!=null){
    g.save();g.translate(p.x+86+32*Math.sin(r.leaf*9),GROUND-335+302*r.leaf);g.rotate(5*r.leaf);
    g.fillStyle='#160e23';g.beginPath();g.moveTo(-20,-10);g.quadraticCurveTo(16,-23,19,11);g.quadraticCurveTo(-12,18,-20,-10);g.fill();
@@ -299,5 +300,5 @@ window.LeafHarvest=(()=>{
   const s=state();
   return s?.i===19&&connected()&&s.accepted&&!s.kills&&p.level>=20&&location()==='ag_keep';
  }
- return Object.freeze({tick,log,talk,draw,roll,collect,boss,art,unlocked,link,bag,needed,nameOf:id=>items[id]});
+ return Object.freeze({festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,roll,collect,boss,art,unlocked,link,bag,needed,nameOf:id=>items[id]});
 })();

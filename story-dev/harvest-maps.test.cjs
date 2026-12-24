@@ -1,0 +1,164 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const {dimensions}=require('./check-map.cjs');
+function setup(overrides={}){
+ const ids={windhaven:0,caldeonCity:1},links=[],events=[];
+ const c={window:null,MAPS:[{storyId:'windhaven'},{storyId:'caldeonCity'}],GROUND:574,W:1280,WORLD:4500,
+  started:true,characterCreated:true,menuOpen:false,secondJobTestVisit:false,StoryField:{monsterId(){}},StoryTrial:{active:()=>false},
+  activeCharacterSlot:0,cam:0,immune:0,time:0,mobs:[],Image:class{},queueMicrotask,performance,
+  CustomEvent:class{constructor(type,{detail}){Object.assign(this,{type,detail})}},dispatchEvent:e=>events.push(e),events,
+  Windhaven:{data:{springs:{},links},linksFrom:id=>links.filter(l=>l.from===id),springImage:()=>({})},
+  Story:{ids,paused:false,current(){},stages:[],control:()=>'',scatter:m=>c.LeafHarvest.roll(m)},
+  ROUTE_FIELDS:{warrior:[-1]},hud(){},save(){},msg(){},gainXP(){},xpToNextLevel:n=>n*100,
+  maxHP:()=>100,maxMP:()=>40,cameraForPlayer:()=>0,StoryDialogue:{active:()=>false},StoryEvents:{active:()=>false},
+  p:{job:'warrior',hp:100,level:20,x:3100,y:574,story:{journal:{windhaven:{arrivedJob:'warrior',palaceStep:17,patrol:{stage:9}}}}},
+  spawn:(x,y)=>({alive:true,x,y,home:x,base:y,stun:0,hurt:0,seed:2,knock:0}),...overrides};
+ c.window=c;vm.createContext(c);
+ const run=f=>vm.runInContext(fs.readFileSync(__dirname+'/dist/'+f+'.js','utf8'),c,{filename:f});
+ run('events/job-chapters');
+ for(const id of 'stonewind ashgate frostkeep dawnwall stillwater wordfall unbound vowelspring pinewatch reedveil saltflight nightpine emberstep tidebreak cinderpit openhand expeditions springs warrior-harvest'.split(' '))run('events/'+id);
+ for(const id of ['terrain-traversal','gate-cast','roads30','east-road','harvest-combat','harvest'])run('maps/'+id);
+ run('gear/world-data');
+ vm.runInContext('LeafRoads.install();EastRoad.install(MAPS,Story.ids);LeafHarvestMaps.install(MAPS,Story.ids);LeafHarvest.link();window.atlas=LeafAtlasData;window.terrain=TerrainTraversal;',c);
+ c.go=id=>{
+  const map=c.MAPS[ids[id]];assert(map,id);
+  c.p.map=ids[id];c.mobs=[];c.p.x=map.width-320;c.p.y=574;c.WORLD=map.width;
+  if(map.journey)c.LeafRoads.enter();
+  return map;
+ };
+ c.loadMap=i=>c.go(c.MAPS[i].storyId);
+ return c;
+}
+module.exports={setup};
+if(require.main===module){
+test('Stable round trips, sanctuary registration points, no hidden fields and non-overlapping destinations',async()=>{
+ const c=setup(),r=c.LeafHarvestMaps.route,ids=c.Story.ids;
+ assert(!c.MAPS.some(m=>m.storyId?.endsWith('_hollow')));
+ for(const [i,id] of r.entries()){
+  const m=c.go(id);
+  const links=m.harvest?.links||m.localLinks;
+  for(const to of [r[i-1],r[i+1]].filter(Boolean)){
+   const e=links.find(d=>d.to===to);
+   assert(e,id+' to '+to);
+   assert(e.arrival>0&&e.arrival<c.MAPS[ids[to]].width);
+   if(m.journey){
+    c.go(id);c.p.x=e.x;
+    assert(c.LeafRoads.miniMarkers().some(d=>d.kind==='portal'&&d.x===e.x&&d.bossGate===(to==='ag_keep')));
+    assert(c.LeafRoads.portal());assert.equal(c.p.map,ids[to]);assert.equal(c.p.x,e.arrival);
+   }
+  }
+  if(m.spring)assert.equal(c.Windhaven.data.springs[m.spring.id],m.spring);
+  c.go(id);c.atlas.visit();
+ }
+ const page=c.atlas.pages().find(p=>p.title==='보리여울 너머');
+ assert.equal(page.nodes.length,10);assert.equal(page.road.length,9);
+ const m=c.go('boriyeoul'),x=m.spring.x,hero=c.p;
+ await c.LeafHarvestMaps.setFestival(true);assert(c.LeafHarvestMaps.evening());
+ c.p={};assert(!c.LeafHarvestMaps.evening());c.p=hero;
+ await c.LeafHarvestMaps.setFestival(false);assert.equal(m.spring.x,x);
+});
+test('22 landings per hunt, 4 levels, supported rope ends, full-size art, distinct spawn sites',()=>{
+ const c=setup(),roster=new Set();
+ for(const id of c.LeafHarvestMaps.route.slice(1)){
+  const m=c.go(id);
+  for(const im of m.leafField.images()){
+   if(!im.src)continue;
+   const [w,h]=dimensions(__dirname+'/dist/'+im.src);
+   if(im.src.endsWith('/'+id+'.webp'))assert(w>=1280&&h>=720);
+  }
+  const floor=(x,y)=>y===574||m.platforms.some(b=>b.y===y&&b.x<=x&&b.x+b.w>=x);
+  for(const rope of m.traversal?.climbs||[]){
+   assert(floor(rope.x,rope.top)&&floor(rope.x,rope.bottom),id+' '+JSON.stringify(rope));
+  }
+  if(!m.journey?.hunt)continue;
+  assert.equal(m.platforms.length,22);assert.equal(m.traversal.climbs.length,22);
+  for(let i=0;i<9;i++)c.LeafRoads.tick(.16);
+  assert.equal(c.mobs.length,8,id);
+  assert.equal(new Set(c.mobs.map(m=>m.x+','+m.y)).size,8,id);
+  for(const mob of c.mobs){
+   assert(floor(mob.x,mob.y));assert.equal(mob.harvest.def.level,mob.level);
+   roster.add(mob.monsterId);
+  }
+ }
+ assert.equal(roster.size,12);
+ assert.equal(c.LeafRoads.catalog().length,80);
+ for(const id of roster)assert(c.LeafRoads.monsterBook().some(row=>row.id==='ashgate/'+id));
+});
+test('Twelve species, six motion states, telegraph, attack, contact, invulnerability, death',()=>{
+ const c=setup(),a=c.LeafHarvestCombat;
+ for(const id of c.LeafHarvestMaps.route.slice(2)){
+  const map=c.go(id);if(!map.journey.hunt)continue;
+  c.LeafRoads.tick(.16);c.LeafRoads.tick(.16);
+  for(const m of c.mobs){
+   const {def}=m.harvest;
+   c.p.x=m.x;c.immune=0;assert(a.contact(m));c.immune=1;assert(!a.contact(m));c.immune=0;
+   assert(a.pose(m,0)<4);m.walking=true;assert(a.pose(m,0)>=4);m.walking=false;
+   for(const special of [false,true]){
+    c.p.x=m.x+30;m.harvest.cool=0;m.harvest.turn=+special;
+    a.patrol(m,.01);assert.equal(a.pose(m,0),special?10:8);
+    assert(!a.strike(m,.1));let hit=false;
+    for(let i=0;i<90;i++){
+     if(special&&def.distance)c.p.x=m.x+21;
+     if(a.strike(m,.016))hit=true;
+    }
+    assert(hit,id+' '+m.name+' '+special);
+   }
+   m.hurt=.3;assert.equal(a.pose(m,0),12);
+   m.alive=false;c.LeafRoads.killed(m);assert(m.paid);
+   assert.equal(a.pose(m,0),13);m.death=.02;assert.equal(a.pose(m,0),15);
+  }
+ }
+});
+test('All 155 ropes can be attached, climbed and descended through the shared controller',()=>{
+ const c=setup(),ctrl=c.terrain;
+ let count=0;
+ for(const id of c.LeafHarvestMaps.route.slice(1)){
+  const map=c.go(id);ctrl.enter(map);
+  for(const rope of map.traversal?.climbs||[]){
+   count++;
+   for(const up of [true,false]){
+    Object.assign(c.p,{x:rope.x,y:up?rope.bottom:rope.top,vy:0});
+    ctrl.detach();assert(ctrl.attach(map,c.p,up?-1:1));
+    for(let i=0;i<60&&ctrl.climbing(map);i++)ctrl.stepClimb(map,c.p,.08,{up,down:!up});
+    assert.equal(c.p.y,up?rope.top:rope.bottom,rope.id);
+   }
+  }
+ }
+ assert.equal(count,155);
+});
+test('Harvest quest sites emit their stable ids exactly once per collection',()=>{
+ const c=setup();
+ c.go('ag_road');c.p.story.journal.harvest={i:12,accepted:false,kills:0,sites:[],paid:[]};
+ for(const x of [600,910,1190]){
+  c.p.x=x;assert(c.LeafHarvest.talk());
+ }
+ assert.deepEqual(c.events.filter(e=>e.type==='leaf:harvest-inspect').map(e=>e.detail.key),['ag_wreck','ag_cargo','ag_tracks']);
+});
+test('Native spring registration and cross-region revival',()=>{
+ const c=setup();
+ for(const id of ['boriyeoul','ashgate']){
+  const m=c.go(id);c.p.x=m.spring.x;
+  c.LeafSprings.arrive();assert(c.LeafSprings.interact());
+  c.go('ag_wall');c.p.hp=1;assert(c.LeafSprings.revive());
+  assert.equal(c.MAPS[c.p.map],m);assert.equal(c.p.x,m.spring.x);assert.equal(c.p.hp,100);
+ }
+});
+test('Arden is story-controlled. Phase 2 is stronger. Clear does not auto-advance, respawn or double pay',async()=>{
+ const c=setup(),roads=c.LeafRoads;
+ c.go('ag_keep');await Promise.resolve();
+ roads.tick(.2);assert.equal(c.mobs.length,0);
+ c.p.story.journal.harvest={i:19,accepted:true,kills:0,sites:[],paid:[]};
+ roads.tick(.2);const b=c.mobs[0];assert(b.roadBoss&&b.level===20);
+ b.hp=b.maxHP/2;
+ const moves=new Set();
+ for(let i=0;i<3100;i++){
+  roads.strike(b,.016);
+  if(b.duel){assert(b.duel.late);moves.add(b.duel.title)}
+ }
+ assert.equal(moves.size,3);
+ b.alive=false;roads.killed(b);roads.killed(b);
+ assert.equal(c.p.story.journal.harvest.i,19);assert.equal(c.p.story.journal.harvest.kills,1);
+ assert.equal(c.events.filter(e=>e.type==='leaf:arden-clear').length,1);
+ b.death=0;roads.tick(6);assert.equal(c.mobs.length,0);
+});
+}
