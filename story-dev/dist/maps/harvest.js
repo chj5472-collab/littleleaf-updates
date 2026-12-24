@@ -255,13 +255,7 @@ window.LeafHarvestMaps=(()=>{
    const here=get(route[i]),back=get(route[i-1]),next=get(route[i+1]);
    const links=here.harvest.links;
    links.push({to:back.storyId,x:here.width-150,arrival:320,dir:1});
-   if(next)links.push({to:next.storyId,x:150,arrival:next.storyId==='ashgate'?510:next.width-320,dir:-1});
-   if(here.storyId==='ashgate'){
-    // Preserve the destinations and gate spacing of the main story hub.
-    links[0].x=126;
-    links.splice(1,1,...route.slice(hub+1).map((to,i)=>({to,x:755+i*275,arrival:get(to).width-320,dir:-1})));
-   }
-   if(here.storyId==='ag_road')links[0].arrival=570;
+   if(next)links.push({to:next.storyId,x:150,arrival:next.width-320,dir:-1});
    here.returnLinks=links.map(e=>e.to);
    if(i<hub)here.localLinks=links;
   }

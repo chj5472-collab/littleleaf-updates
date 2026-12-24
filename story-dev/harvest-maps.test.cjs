@@ -37,9 +37,21 @@ test('Stable round trips, sanctuary registration points, no hidden fields and no
  for(const [i,id] of r.entries()){
   const m=c.go(id);
   const links=m.harvest?.links||m.localLinks;
+  if(i>0){
+   const adjacent=[r[i-1],r[i+1]].filter(Boolean);
+   assert.deepEqual(Array.from(links,e=>e.to),adjacent,id);
+   assert.deepEqual(Array.from(m.returnLinks),adjacent,id);
+   if(m.journey){
+    assert.deepEqual(Array.from(c.LeafRoads.gates(),e=>c.MAPS[e.to].storyId),adjacent,id);
+    assert.equal(c.LeafRoads.miniMarkers().filter(e=>e.kind==='portal').length,adjacent.length);
+   }
+  }
   for(const to of [r[i-1],r[i+1]].filter(Boolean)){
    const e=links.find(d=>d.to===to);
    assert(e,id+' to '+to);
+   const forward=to===r[i+1];
+   assert.equal(e.x,forward?150:m.width-150);
+   assert.equal(e.arrival,forward?c.MAPS[ids[to]].width-320:320);
    assert(e.arrival>0&&e.arrival<c.MAPS[ids[to]].width);
    if(m.journey){
     c.go(id);c.p.x=e.x;

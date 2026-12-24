@@ -88,7 +88,7 @@ window.LeafHarvest=(()=>{
   const trail=MAPS[Story.ids.brookwoodTrail],dest=index(gate);
   if(!trail?.localLinks||dest<0)return;
   Story.ids[gate]=dest;
-  if(!trail.localLinks.some(e=>e.to===gate))trail.localLinks.push({to:gate,x:150,arrival:290,dir:1});
+  if(!trail.localLinks.some(e=>e.to===gate))trail.localLinks.push({to:gate,x:150,arrival:MAPS[dest].width-320,dir:-1});
   if(trail.returnLinks&&!trail.returnLinks.includes(gate))trail.returnLinks.push(gate);
  }
  const empty=()=>({i:0,kills:0,items:0,sites:[],accepted:false,paid:[]});
@@ -126,8 +126,7 @@ window.LeafHarvest=(()=>{
  function needed(id){
   const s=state();return !!s&&s.accepted&&rows[s.i]?.item===id&&s.items<5;
  }
- // The patrol ends on entry to Boriyeoul. Follow the live links from here,
- // including the one-way shortcuts out of the Ash Gate hub.
+ // Resolve the next stop from the same links as the field portals.
  let lastRoute;
  function firstDoor(from,to){
   if(lastRoute?.from===from&&lastRoute.to===to)return lastRoute.door;

@@ -96,7 +96,7 @@ test('a partial development update never issues an unreachable hunt, then resume
  c.MAPS[0].localLinks=links;assert.equal(h.log().at(-1).id,'harvest:3');
  h.link();assert.equal(c.MAPS[3].localLinks.filter(e=>e.to==='ashgate').length,1);
  go('ashgate');const ids=c.LeafRoads.gates().map(d=>c.MAPS[d.to].storyId);
- for(const id of ['brookwoodTrail','ag_road','ag_lock','ag_span','ag_keep','ag_under'])assert(ids.includes(id));
+ assert.deepEqual(Array.from(ids),['brookwoodTrail','ag_road']);
  assert.equal(c.awards.length,2);
 });
 function errands(){
@@ -324,7 +324,7 @@ test('harvest HUD follows the next door, then the hunt counter and the report in
  assert.equal(h.nextStop(c.MAPS[c.Story.ids.boriyeoul]),'황금물결 보리밭');
  c.go('boriyeoul');assert.match(h.instruction(),/브루노에게 보고/);
  Object.assign(s,{i:15,kills:0});c.go('ashgate');c.LeafRoads.board();
- assert.equal(ui.questText.textContent,'옛 권양소 이동');
+ assert.equal(ui.questText.textContent,'수레바퀴 고개 이동');
  c.go('ag_lock');s.items=3;assert.match(h.instruction(),/3 \/ 5/);
  Object.assign(s,{i:19,accepted:false,items:0});c.p.level=19;c.go('ag_span');
  assert.equal(h.instruction(),'20레벨 달성');

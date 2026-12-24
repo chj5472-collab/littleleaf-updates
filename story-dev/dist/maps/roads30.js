@@ -528,13 +528,20 @@ window.LeafRoads=(()=>{
   if(!j&&!entry())return [];
   const api=LeafJobChapters.active(),book=books.get(api?.key),q=objective(),out=[];
   const gate=(x,to)=>{if(to!=null&&to!==p.map)out.push({x,to})};
-  if(j?.i)gate(126,index(j.key));
-  if(j?.key==='ashgate'&&!j.i&&window.LeafHarvest&&Story.ids.brookwoodTrail!=null){
-   // Permanent destinations, independent of the active story objective.
-   gate(126,Story.ids.brookwoodTrail);
-   books.get(j.key).areas.slice(1).forEach((id,i)=>gate(800+355*i,index(id)));
-   return out;
+  // Older map packs also use adjacent stops only, including the return trip.
+  if(j?.key==='ashgate'&&window.LeafHarvest&&Story.ids.brookwoodTrail!=null){
+   const route=books.get(j.key).areas,i=route.indexOf(current().storyId);
+   if(i>=0){
+    const prev=i?index(route[i-1]):Story.ids.brookwoodTrail;
+    out.push({x:current().width-150,to:prev,arrival:320,dir:1});
+    if(i+1<route.length){
+     const next=index(route[i+1]);
+     out.push({x:150,to:next,arrival:MAPS[next].width-320,dir:-1});
+    }
+    return out;
+   }
   }
+  if(j?.i)gate(126,index(j.key));
   if(j&&!j.i&&j.part>0)gate(126,index(routes[j.job][j.part-1]));
   const unlocked=b=>b&&b.job===p.job&&!p.secondJob&&p.story?.[b.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
   if(j&&!j.i&&unlocked(books.get(j.key))){
