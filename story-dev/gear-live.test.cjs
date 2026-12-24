@@ -2474,3 +2474,24 @@ test('all 17 promotion pieces open cards with the real character lookup, kit art
  assert.equal(sprites.size,17);
  assert.deepEqual(require('./check-map.cjs').dimensions(__dirname+'/dist/gear/promotion-kit.webp'),[576,288]);
 });
+test('Caldeon shop inventory keeps per-copy grade rims in purchase and sale views',()=>{
+ const {c,model,id,dialog,click}=promotedCounter();
+ for(const n of [1,2,3]){
+  const row=model.receive(id);
+  row.options=Array.from({length:n},()=>({critChancePct:1}));
+ }
+ assert.ok(c.LeafGearUI.openShop());
+ for(const tab of ['구매','판매','구매']){
+  click(dialog,tab);
+  const cells=dialog.querySelectorAll('.lm-grid .ll-cell').filter(b=>b['aria-label'].includes('민병대'));
+  assert.deepEqual(cells.map(b=>b.dataset.rimRank),['1','2','3']);
+  assert.deepEqual(cells.map(b=>b.style['--rim']),Array.from(c.LeafEquipment.gradeColors.slice(0,3)));
+  assert.ok(dialog.querySelectorAll('.lm-grid .lm-free').every(b=>!b.dataset.rimRank));
+ }
+});
+test('standalone shop grid shares the bag rim and glow selectors',()=>{
+ const css=read('dist/gear/bag.css');
+ const scope=':is(#menuBackdrop .ll-bag,.ll-shop .lm-inventory .lm-grid) button.ll-cell[data-rim-rank]';
+ assert.ok(css.includes(scope+'{\n border:2px solid var(--rim)'));
+ assert.ok(css.includes(scope+':not([data-rim-rank="1"]){'));
+});
