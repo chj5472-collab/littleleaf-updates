@@ -168,6 +168,7 @@ window.LeafHarvest=(()=>{
  async function play(s,q,mode){
   const i=s.i,owner=p,slot=activeCharacterSlot,map=p.map;
   const r=scene={i,owner,mode,map};
+  if([0,1,7,20].includes(i))window.LeafKyleAct?.image();
   if(i===17)window.LeafBlackCloak?.image();
   try{
    const steps=mode==='offer'?[dialogue(line(q.npc,q.order))]:script(i,q,r);
@@ -272,10 +273,12 @@ window.LeafHarvest=(()=>{
   }
   if(r&&[0,1,7,10,20].includes(s.i)&&r.mode==='finish'&&(s.i!==0||r.kx!=null)){
    const x=r.kx??(s.i===1||s.i===7?at(q):p.x+118);
-   const frame=r.spar==null?0:Math.min(15,Math.floor(r.spar*16));
-   kyle(g,x,t,frame,r.walk);
-   if(r.sack!=null){const bag=art('barley_flour');g.drawImage(bag,x+14,GROUND-60-62*r.sack,64,64)}
-   if(r.lift!=null){g.fillStyle='#663924';g.fillRect(p.x-65,GROUND-58-32*r.lift,220,22);g.fillStyle='#b98249';g.fillRect(p.x-65,GROUND-58-32*r.lift,220,5)}
+   if(!window.LeafKyleAct?.scene(g,x,GROUND,s.i,r,t,x>p.x?-1:1)){
+    const frame=r.spar==null?0:Math.min(15,Math.floor(r.spar*16));
+    kyle(g,x,t,frame,r.walk);
+    if(r.sack!=null){const bag=art('barley_flour');g.drawImage(bag,x+14,GROUND-60-62*r.sack,64,64)}
+    if(r.lift!=null){g.fillStyle='#663924';g.fillRect(p.x-65,GROUND-58-32*r.lift,220,22);g.fillStyle='#b98249';g.fillRect(p.x-65,GROUND-58-32*r.lift,220,5)}
+   }
   }
   if(r?.escape!=null&&r.escape<1&&!window.LeafBlackCloak?.escape(g,p.x+176,GROUND,r.escape)){
    g.save();g.globalAlpha=1-r.escape;g.translate(p.x+176+300*r.escape,GROUND);
