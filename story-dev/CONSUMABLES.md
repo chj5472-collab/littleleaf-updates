@@ -20,7 +20,7 @@ const sell = (id, n) => api.sell(id, n, view.slot);
 - snapshot()은 slot, counts, remainingMs, shop, stock 및 활성 캐릭터의 coins를 제공한다. slot이 null이면 화면의 이전 캐릭터 정보를 지운다. stock은 현재 구매 가능한 ID 배열이다.
 - use, buy, sell은 동기 호출이며 {ok, code, message}를 반환한다. 실패한 거래를 재시도하거나 UI가 직접 차감하지 않는다. 수량은 양의 안전한 정수다. 상점 UI는 닫힌 창이나 이전 캐릭터의 콜백을 폐기한다.
 - 실패 코드는 unavailable, unknown, quantity, shop, stack, lesson, coins, busy, empty, cooldown, blocked, route, move, full이다. message를 안내 문구로 쓸 수 있다.
-- 물약은 potion 그룹 2초, 최대 999개다. 주문서는 scroll 그룹 10초, 최대 99개다. remainingMs는 그룹별 남은 밀리초다. 재사용 시간은 캐릭터별 기기 시각을 기준으로 저장한다.
+- 물약은 대기 시간 없이 연속 사용하며 최대 999개다. 이전 저장의 until.potion 값은 무시한다. 주문서는 scroll 그룹 10초, 최대 99개다. remainingMs는 그룹별 남은 밀리초다. 재사용 시간은 캐릭터별 기기 시각을 기준으로 저장한다.
 - 기존 potion 동작과 기존 물약 보상은 mixed_potion이다. 수량 원본은 p.potions 하나다. 기존 지급 수량은 임의로 잘라내지 않는다. 다른 수량, 만료 시각, 마을 방문은 p.story.consumables의 counts, until, visited에 저장한다. 별도 저장과 효과 처리는 필요 없다.
 - 기존 퀘스트 reward.potions도 혼합 물약이다. 소비 탭에서 사용 시 menuOpen은 inventory다. 이동 성공 시 인벤토리를 닫는다.
 

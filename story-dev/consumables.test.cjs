@@ -11,13 +11,31 @@ function game(){
  c.window=c;vm.runInNewContext(read('dist/events/consumables.js'),c);c.api=c.LeafConsumables;c.api.arrive();return c;
 }
 const mixed='mixed_potion',small='small_hp_potion',scroll='return_nearest';
-test('inventory uses the original counter, actual healing, no double credit, shared cooldown survives reload',()=>{
+test('inventory uses the original counter, actual healing, no double credit, ignore legacy potion timer after reload',()=>{
  const c=game(),a=c.api;assert.equal(Object.keys(a.catalog()).length,9);
  assert(a.buy(small,2,0).ok);assert(a.use(mixed,0).ok);assert.equal(c.p.hp,62);assert.equal(c.p.mp,100);
  assert.equal(c.hits,1);c.p=JSON.parse(c.saved);assert.equal(a.snapshot().counts[mixed],4);
- assert.equal(a.use(small,0).code,'cooldown');c.now+=2000;assert(a.use(small,0).ok);
+ c.p.story.consumables.until.potion=c.now+2000;
+ assert.equal(a.snapshot().remainingMs.potion,0);
+ assert(a.use(small,0).ok);assert(a.use(small,0).ok);
+ assert.equal(c.p.hp,162);assert.equal(a.snapshot().counts[small],0);
  c.p.potions+=5;assert.equal(a.snapshot().counts[mixed],9);assert(!Object.hasOwn(c.p.story.consumables.counts,mixed));
  c.now+=2000;c.p.hp=200;assert.equal(a.use(mixed,0).code,'full');assert.equal(c.p.potions,9);
+});
+test('all potion types work twice at the same timestamp, even during scroll cooldown',()=>{
+ const c=game(),a=c.api,d=c.p.story.consumables;
+ d.until.scroll=c.now+10000;
+ for(const i of Object.values(a.catalog())){
+  if(i.town){assert.equal(i.cooldownMs,10000);continue}
+  assert.equal(i.cooldownMs,0);
+  if(i.id!==mixed)d.counts[i.id]=2;
+  for(let k=0;k<2;k++){
+   c.p.hp=c.p.mp=1;
+   assert(a.use(i.id,0).ok);
+   assert.equal(a.snapshot().remainingMs.potion,0);
+   assert.equal(a.snapshot().remainingMs.scroll,10000);
+  }
+ }
 });
 test('shop checks stock, counts, price, character, distance, cap and malformed requests',()=>{
  const c=game(),a=c.api;
@@ -140,7 +158,7 @@ test('potion healing plays once without a popup and a failed repurchase rolls ba
  vm.runInNewContext(read('dist/gear/buyback.js'),c);
  c.p.mp=87.7465;assert(a.buy('small_mp_potion',4,0).ok);
  assert.equal(a.use('small_mp_potion',0).message,'');assert.equal(c.p.mp,100);
- assert.equal(a.use('small_mp_potion',0).code,'cooldown');assert.equal(drinks,1);
+ assert.equal(a.use('small_mp_potion',0).code,'full');assert.equal(drinks,1);
  const balance=c.p.coins;assert(a.sell('small_mp_potion',3,0).ok);
  // Buyback receipts belong to the open shop and are never saved with the character.
  assert.equal(JSON.parse(c.saved).buyback,undefined);

@@ -95,7 +95,7 @@ window.LeafSupplyUI=(()=>{
    const cell=add(icon(i),i.name,false,()=>{if(current())use(id,v.slot)},v.counts[id],'',()=>{
     const state=api.snapshot(),left=delay(state,i);
     const route=i.town?api.previewReturn(id,v.slot):null;
-    return {detail:route?(route.ok?'귀환 예정 · '+route.name:route.message):effect(i),meta:'보유 '+state.counts[id]+' / '+i.maxStack+' · '+(i.town?'주문서':'물약')+' 공용 '+i.cooldownMs/1000+'초'+
+    return {detail:route?(route.ok?'귀환 예정 · '+route.name:route.message):effect(i),meta:'보유 '+state.counts[id]+' / '+i.maxStack+(i.cooldownMs?' · 주문서 공용 '+i.cooldownMs/1000+'초':'')+
      (left?' · 남은 시간 '+left+'초':'')+' · 판매 '+i.sell+' 코인',help:'더블 클릭으로 사용 · 드래그 또는 우클릭으로 퀵슬롯 등록'};
    });
    cell.draggable=true;
@@ -200,7 +200,7 @@ window.LeafSupplyUI=(()=>{
    }
    qty.oninput=update;update();
    cart.replaceChildren(icon(i),node('strong','',i.name),node('div','',effect(i)),
-    node('small','','보유 '+count+' / '+i.maxStack+' · 공용 대기 '+i.cooldownMs/1000+'초'),line,sum,done);
+    node('small','','보유 '+count+' / '+i.maxStack+(i.cooldownMs?' · 공용 대기 '+i.cooldownMs/1000+'초':'')),line,sum,done);
   }
   const stockIds=selling?items.filter(i=>v.counts[i.id]).map(i=>i.id):v.stock;
   for(const id of stockIds){

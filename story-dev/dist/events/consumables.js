@@ -14,7 +14,7 @@ window.LeafConsumables=(()=>{
  ];
  const catalog=Object.freeze(Object.fromEntries(rows.map(([id,name,buy,sell,hp,mp,town])=>
   [id,Object.freeze({id,name,buy,sell,hp,mp,town:town||null,group:town?'scroll':'potion',
-   maxStack:town?99:999,cooldownMs:town?10000:2000})])));
+   maxStack:town?99:999,cooldownMs:town?10000:0})])));
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
  const fail=(code,message)=>({ok:false,code,message});
  const trial=()=>typeof StoryTrial!=='undefined'&&StoryTrial.active();
@@ -68,7 +68,7 @@ window.LeafConsumables=(()=>{
   const d=data(),at=shop(),now=Date.now(),ids=Object.keys(catalog);
   return {slot:activeCharacterSlot,coins:p.coins,shop:at,stock:ids.filter(id=>stocked(id,at)),
    counts:Object.fromEntries(ids.map(id=>[id,count(d,id)])),
-   remainingMs:{potion:Math.max(0,(d.until.potion||0)-now),scroll:Math.max(0,(d.until.scroll||0)-now)}};
+   remainingMs:{potion:0,scroll:Math.max(0,(d.until.scroll||0)-now)}};
  }
  function check(id,slot){
   if(!owner()||slot!==activeCharacterSlot||!started||window.leafLoading||!(p.hp>0))
@@ -195,7 +195,7 @@ window.LeafConsumables=(()=>{
   if(preview&&!item.town)return fail('unknown','귀환 주문서를 선택하세요.');
   const d=data(preview),n=count(d,id),now=Date.now();
   if(!n)return fail('empty',item.name+'이(가) 없어요.');
-  if(d.until[item.group]>now)return fail('cooldown','잠시 후 다시 사용해 주세요.');
+  if(item.cooldownMs>0&&d.until[item.group]>now)return fail('cooldown','잠시 후 다시 사용해 주세요.');
   if(item.town){
    if(typeof RabbitStory!=='undefined'&&RabbitStory.block())return fail('blocked',RabbitStory.refusal);
    const map=MAPS[p.map];
@@ -250,7 +250,7 @@ window.LeafConsumables=(()=>{
   const hp=Math.max(0,Math.min(Math.round(item.hp*rate),maxHP()-p.hp)),mp=Math.max(0,Math.min(Math.round(item.mp*rate),maxMP()-p.mp));
   const lesson=manaLesson(id,1);
   if(!hp&&!mp&&!lesson)return fail('full','회복할 수 있는 체력이나 마나가 없어요.');
-  set(d,id,n-1);d.until.potion=now+item.cooldownMs;
+  set(d,id,n-1);
   p.hp+=hp;p.mp+=mp;
   if(lesson)p.story.count=2;else Story.healed();
   window.LeafLootFX?.drink?.();
