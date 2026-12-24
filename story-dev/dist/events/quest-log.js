@@ -74,7 +74,7 @@ window.LeafQuestLog=(()=>{
    }else quests.push(main(q,q===current));
   }
   const bracelet=window.LeafMilly.quest();if(bracelet)quests.push(bracelet);
-  quests.push(...window.LeafErrands.quests());
+  quests.push(...window.LeafErrands.quests(),...(window.LeafHarvestErrands?.quests()||[]));
   for(const d of definitions.values()){const row=extra(d,j,today);if(row)quests.push(row)}
   const live=quests.filter(q=>q.status!=='completed');
   const focus=live.find(q=>q.type==='main');

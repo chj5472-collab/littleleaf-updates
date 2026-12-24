@@ -97,6 +97,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(r.hpPotions)add('체력 물약',r.hpPotions,supplyIcon('hp_potion'));
   if(r.potions)add('혼합 물약',r.potions,supplyIcon('mixed_potion'));
   for(const id of r.items||[]){
+   if(id==='shared_vampire_cape'){const it=window.LeafFirstJob?.get(id);add('밤의 흡혈귀 망토',1,null,it?LeafFirstJob.icon(it):null);continue}
    if(id==='shared_rabbit_gloves'){const it=window.LeafFirstJob?.get(id);add('달토끼 장갑',1,null,it?LeafFirstJob.icon(it):null);continue}
    if(id==='토끼 분장 소품'){add(id,1);continue}
    const item=window.LeafGearUI?.rewardItem(id);

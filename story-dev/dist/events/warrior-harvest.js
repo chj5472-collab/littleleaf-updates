@@ -189,6 +189,10 @@ window.LeafHarvest=(()=>{
  }
  const person=q=>MAPS[p.map]?.npcs?.find(n=>n.npcId===q.npc||n.id===q.npc);
  const at=q=>person(q)?.x??(MAPS[p.map]?.harvest&&q===rows[10]?2490:MAPS[p.map]?.harvest?.hosts?.[q.npc])??q.x;
+ function owns(id){
+  const s=state(),q=current(s);
+  return !!q&&q.npc===id&&q.base===location()&&(!issued(s,q)||ready(s,q));
+ }
  function talk(){
   const s=state(),q=current(s);if(!q||q.auto||busy()||Math.abs(p.y-GROUND)>22)return false;
   const near=x=>Math.abs(p.x-x)<=100;
@@ -197,6 +201,7 @@ window.LeafHarvest=(()=>{
    if(n>=0){s.sites.push(n);window.LeafHarvestMaps?.site(location(),q.sites[n]);save();hud();msg(q.label+' '+s.sites.length+' / '+q.sites.length);return true}
   }
   if(location()!==q.base||!near(at(q)))return false;
+  if(!owns(q.npc)&&window.LeafHarvestErrands?.speakAt(q.npc))return true;
   if(blocked(q)){msg(q.minimum+'레벨을 달성한 뒤 다시 찾아오세요.');return true}
   if(q.order&&!s.accepted)void play(s,q,'offer');
   else if(ready(s,q))void play(s,q,'finish');
@@ -277,11 +282,12 @@ window.LeafHarvest=(()=>{
    g.fillStyle='#181122';g.beginPath();g.moveTo(-44,0);g.lineTo(-15,-120);g.lineTo(12,-145);g.lineTo(27,-107);g.lineTo(39,0);g.fill();g.restore();
   }
   // Only render the existing quest slot. Map-owned people keep their own renderer.
-  if(map===q.base&&!q.auto&&!person(q)){
+  const sideTurn=!r&&map===q.base&&!owns(q.npc)&&window.LeafHarvestErrands?.hasNpc(q.npc);
+  if(!sideTurn&&map===q.base&&!q.auto&&!person(q)){
    const x=at(q),id=q.npc==='ren'&&map==='ag_road'?'ren_injured':q.npc;
    if(Math.abs(x-cam-W/2)<=W/2+70)window.LeafGateCast?.draw(g,id,x,GROUND,t,p.x<x?-1:1);
   }
-  if(!r&&map===q.base&&!q.auto){
+  if(!r&&!sideTurn&&map===q.base&&!q.auto){
    const x=at(q),badge=issued(s,q)?ready(s,q)?'report':'active':'offer';
    if(q.npc==='kyle'&&!person(q))kyle(g,x,t);
    if(person(q))Story.npcQuestMark(g,x,GROUND-144,badge);
@@ -301,5 +307,5 @@ window.LeafHarvest=(()=>{
   const s=state();
   return s?.i===19&&connected()&&s.accepted&&!s.kills&&p.level>=20&&location()==='ag_keep';
  }
- return Object.freeze({festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,roll,collect,boss,art,unlocked,link,bag,needed,nameOf:id=>items[id]});
+ return Object.freeze({festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,nameOf:id=>items[id]});
 })();

@@ -832,6 +832,12 @@ const Story=(()=>{
    const x=m.x,y=m.base??m.y??GROUND;
    pickups.push({type,value,offset,tile,x,y:y-15,ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map});
   };
+  // The gate material has its own roll, including on a main quest cog drop.
+  const shadow=window.LeafHarvestErrands?.roll(m);
+  if(shadow){
+   questArt[shadow]??=LeafHarvestErrands.art(shadow);
+   add('quest',shadow,-84);
+  }
   const sideItem=window.LeafHarvest?.roll(m)||window.LeafMilly?.roll(m)||window.LeafErrands?.roll(m);
   if(sideItem)loot={...loot,quest:sideItem};
   const questDrop=loot.quest&&pickups.filter(d=>d.type==='quest'&&d.value===loot.quest).length<(sideItem?5:10);
@@ -847,7 +853,7 @@ const Story=(()=>{
   const hasMaterial=!loot.pantsOnly&&material&&Math.random()<(loot.miscChance??.4);
   if(hasMaterial)add('misc',material.id,40);
   // Reserve space for coins and materials when multiple pieces drop together.
-  let left=loot.coins?2:1,right=sideItem&&questDrop?3:hasMaterial?2:1;
+  let left=shadow?3:loot.coins?2:1,right=sideItem&&questDrop?3:hasMaterial?2:1;
   for(const [i,item] of (loot.first||[]).entries()){
    const def=window.LeafFirstJob.get(item.itemId);
    const offset=!i?0:left<=right?-42*left++:42*right++;
@@ -890,6 +896,7 @@ const Story=(()=>{
  }
  function credit(d){
   if(d.type==='quest'){
+   if(window.LeafHarvestErrands?.nameOf(d.value))return LeafHarvestErrands.collect(d.value)?itemNotice(LeafHarvestErrands.nameOf(d.value)):'';
    if(window.LeafHarvest?.nameOf(d.value))return LeafHarvest.collect(d.value)?itemNotice(LeafHarvest.nameOf(d.value)):'';
    if(window.LeafErrands?.nameOf(d.value))return LeafErrands.collect(d.value)?itemNotice(LeafErrands.nameOf(d.value)):'';
    if(window.LeafMilly?.nameOf(d.value))return LeafMilly.collect(d.value)?itemNotice(LeafMilly.nameOf(d.value)):'';
@@ -963,6 +970,7 @@ const Story=(()=>{
   let dirty=false,bestGear;
   pickups=pickups.filter(d=>{
    if(d.map!==p.map||d.slot!==activeCharacterSlot)return false;
+   if(d.type==='quest'&&window.LeafHarvestErrands?.nameOf(d.value)&&!LeafHarvestErrands.needed(d.value))return false;
    if(d.type==='quest'&&window.LeafHarvest?.nameOf(d.value)&&!LeafHarvest.needed(d.value))return false;
    if(d.type==='quest'&&window.LeafErrands?.nameOf(d.value)&&!LeafErrands.needed(d.value))return false;
    if(d.type==='quest'&&window.LeafMilly?.nameOf(d.value)&&!LeafMilly.needed(d.value))return false;

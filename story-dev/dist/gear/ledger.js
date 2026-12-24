@@ -119,6 +119,7 @@ const StoryLedger=(()=>{
   return result;
  }
  function groundGear(player,slot,itemId,lesson=false){
+  if(itemId==='shared_vampire_cape')return null;
   if(first(itemId)&&!window.LeafFirstJob.enabled&&!window.LeafFirstJob.wearable(first(itemId)))return null;
   return makeDrop(player,slot,itemId,lesson);
  }

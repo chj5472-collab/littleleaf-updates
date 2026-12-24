@@ -35,7 +35,16 @@
    min:area.min,max:area.max,chance,chanceText:percent(chance)
   });
  }
+ const gateArmor=Object.freeze(['shared_vampire_shirt','shared_vampire_pants']);
+ const gateChance=.005;
  function get(item,roads=catalog()){
+  if(item?.id==='shared_vampire_cape')return null;
+  if(gateArmor.includes(item?.id)){
+   const sources=roads.filter(r=>r.key==='ashgate'&&r.kind==='field').flatMap(r=>r.monsters.map(m=>
+    Object.freeze({job:'warrior',jobName:labels.warrior,kind:r.kind,part:r.part,mapId:r.mapId,mapName:r.mapName,
+     monsterId:m.id,monsterName:m.name,min:r.min,max:r.max,chance:gateChance,chanceText:percent(gateChance)})));
+   return sources.length?Object.freeze({itemId:item.id,level:18,rarity:'heroic',rank:3,sources:Object.freeze(sources),summary:'잿빛 관문 일반 몬스터'}):null;
+  }
   if(root.LeafFirstJob?.enabled===false)return null;
   const plan=root.LeafFirstJobGearData?.get(item);
   if(!plan||!Array.isArray(roads)||!roads.length)return null;
@@ -76,5 +85,5 @@
   });
   return Object.freeze({count:rows.length,planned:plans.filter(Boolean).length,complete});
  }
- return Object.freeze({jobs,rates,get,byMap,validate});
+ return Object.freeze({jobs,rates,get,byMap,validate,gateArmor,gateChance});
 });

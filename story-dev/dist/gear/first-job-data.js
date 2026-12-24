@@ -74,7 +74,7 @@
   const [rarityId,level]=item.warriorBasic?['common',item.level]:item.caldeonBasic?['common',11]:item.chapter?[item.level===14?'rare':item.level===29?'relic':'heroic',item.level]:item.job?(plans[item.set]||['heroic',20]):sharedPlan(item);
   const quality=rarity[rarityId],stat=slots[item.slot],value=item.warriorBasic?basicStats[item.slot][item.tier]:stat[2][quality.rank-1];
   // The quest title is independent of the active journal entry and its hidden reward.
-  const questTitle=item.id==='shared_rabbit_gloves'?globalThis.LeafMilly?.title:undefined;
+  const questTitle=item.id==='shared_vampire_cape'?'어둠을 머금은 망토':item.id==='shared_rabbit_gloves'?globalThis.LeafMilly?.title:undefined;
   const unit=stat[1]==='critChancePct'?'%p':['attackPct','walkPct','critDamagePct'].includes(stat[1])?'%':'';
   return Object.freeze({
    id:item.id,level,rarity:quality.id,rarityName:quality.name,rank:quality.rank,

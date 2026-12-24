@@ -3102,3 +3102,26 @@ test('each basic set needs one matching weapon and six armor slots for exactly o
   assert.equal(F.setFacts(player,items[0])[1][2],'locked');
  }
 });
+
+test('one cog centipede can drop both quests, with separate physical pickups and saved bag counts',()=>{
+ const {s,c,p}=eastGearLab();
+ for(const file of ['warrior-harvest','harvest-errands'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/'+file+'.js','utf8'),c);
+ const path=['boriyeoul','barleyWaves','windmillHill','brookwoodTrail'];
+ for(const [i,id] of path.entries()){
+  const k=s.ids[id]??=c.MAPS.push({storyId:id})-1;
+  c.MAPS[k].localLinks=[path[i-1],path[i+1]].filter(Boolean).map(to=>({to}));
+ }
+ p.map=s.ids.ag_lock=c.MAPS.push({storyId:'ag_lock',journey:{key:'ashgate',hunt:{}}})-1;
+ const shadow='side:shadow-cloak';
+ Object.assign(p,{job:'warrior',level:18,x:720,y:574,hp:20,story:{journal:{windhaven:{arrivedJob:'warrior',palaceStep:17,patrol:{stage:9}},
+  harvest:{i:15,accepted:true,kills:0,items:0,sites:[],paid:[]},entries:{[shadow]:{counts:[0],found:[]}}}}});
+ c.document={createElement:()=>({getContext:()=>({fillRect(){},translate(){},rotate(){},arc(){},fill(){},beginPath(){},clearRect(){}})})};
+ vm.runInContext('Math.random=()=>.05',c);
+ s.scatter({x:p.x,y:574,base:574,road:true,source:'ashgate',monsterId:'coil',roadMap:'ag_lock',roadSlot:c.activeCharacterSlot,paid:true,alive:false},{coins:1});
+ assert(s.questDrop('ash_shadow'));assert(s.questDrop('hoist_cog'));
+ assert.equal(p.story.journal.entries[shadow].counts[0],0);assert.equal(p.story.journal.harvest.items,0);
+ s.pickup();s.collectField(.8);
+ p.story=JSON.parse(JSON.stringify(p.story));
+ for(const id of ['ash_shadow','hoist_cog'])assert.equal(c.LeafQuestItems.snapshot().find(it=>it.id===id).count,1);
+});

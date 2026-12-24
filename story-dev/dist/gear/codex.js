@@ -132,7 +132,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
    const best=window.LeafEquipment.bestGrade(player.gear,item.id);
    return {title:item.name,icon:()=>first.icon(item),
     tag:'Lv.'+plan.level+' · '+(best?window.LeafEquipment.gradeNames[best-1]:plan.rarityName)+' · '+(item.label||parts[item.slot]),
-    detail:plan.statText,source:plan.level===10?first.source(player,item,true):plan.questTitle,
+    detail:plan.statText,source:plan.level===10||item.set==='vampire'?first.source(player,item,true):plan.questTitle,
     facts:[...(item.job?[['착용 직업',jobs[item.job]]]:[]),
      ...(item.set?[['세트',group.title]]:[]),
      ...setRows(item,plan)]};

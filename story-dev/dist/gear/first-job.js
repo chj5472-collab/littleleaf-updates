@@ -331,8 +331,17 @@ window.LeafFirstJob=(()=>{
  }
  const table=new Map(),seen=new WeakSet();
  function roll(a,slot,map,m,random=Math.random){
-  if(!enabled||!eligible(a)||a!==p||slot!==activeCharacterSlot||map!==MAPS[a.map]||map.journey?.job!==a.job||
+  if(!eligible(a)||a!==p||slot!==activeCharacterSlot||map!==MAPS[a.map]||map.journey?.job!==a.job||
      !m.road||!m.paid||m.alive!==false||m.source!==map.journey.key||seen.has(m))return [];
+  // The retired first-job drop table stays off. Only the two field pieces roll here.
+  if(map.journey.key==='ashgate'){
+   if(!['ag_road','ag_wall','ag_lock','ag_span'].includes(map.storyId)||m.roadBoss||!map.journey.hunt||m.roadMap!==map.storyId||m.roadSlot!==slot||
+      !map.journey.hunt.slots.some(s=>s.monsterId===m.monsterId))return [];
+   seen.add(m);
+   const {gateArmor,gateChance}=window.LeafFirstJobDrops;
+   return gateArmor.filter(()=>random()<gateChance).map(id=>StoryLedger.groundGear(a,slot,id)).filter(Boolean);
+  }
+  if(!enabled)return [];
   seen.add(m);
   if(!table.size){
    const roads=window.LeafRoads.catalog();

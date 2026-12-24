@@ -1,0 +1,265 @@
+'use strict';
+window.LeafHarvestErrands=(()=>{
+ const town='boriyeoul',hill='windmillHill',dark='ash_shadow',cape='shared_vampire_cape';
+ const sheep=[['barleyWaves',.24],['barleyWaves',.72],[hill,.215],[hill,.755],['brookwoodTrail',.55]];
+ const mills=[.12,.33,.50,.65,.89].map(f=>[hill,f]);
+ const defs=[
+  {id:'side:lost-sheep',title:'도망친 양들을 찾아서',npcId:'barley_betty',npc:'목동 베티',home:town,x:805,level:15,
+   sites:sheep,label:'양 돌려보내기',total:5,
+   offer:['분명 빗장을 걸었는데…… 양이 다섯 마리나 없어졌어요. 풀밭에 양털만 한 움큼 남겨 놓고요.',
+    '보리밭이랑 풍차 언덕에 두 마리씩, 여울목 숲길에 한 마리가 보였대요. 가까이 가서 불러 주면 집으로 돌아올 거예요.'],
+   thanks:'하나, 둘, 셋, 넷…… 다섯! 아휴, 저 막내 좀 봐요. 집에 오자마자 또 빗장부터 건드리잖아요!'},
+  {id:'side:mill-repair',title:'풍차지기의 자존심',npcId:'barley_emil',npc:'풍차지기 에밀',home:town,x:380,level:16,
+   sites:mills,label:'소형 풍차 수리',total:5,
+   offer:['제가 만든 풍차는 십 년은 끄떡없다고 큰소리쳤거든요. 그런데 어젯밤에 다섯 대가 한꺼번에 멈췄지 뭐예요.',
+    '풍차 언덕에서 멈춘 날개를 살펴봐 주세요. 바늘이 초록색에 들어올 때 스페이스를 누르면 축이 맞물려요.'],
+   thanks:'저기 좀 보세요. 다섯 대가 같은 박자로 도는 건 처음이에요. 혹시 제 밑에서 일해 보실 생각은…… 없으시죠?'},
+  {id:'side:shadow-cloak',title:'어둠을 머금은 망토',npcId:'gara',npc:'퇴역병 가람',home:'ashgate',x:2030,level:18,
+   label:'어둠의 기운',total:30,
+   offer:['이 낡은 망토 말인가? 내가 관문을 지킬 적에 입던 거지. 밤이 깊어질수록 옷감이 오히려 단단해지곤 했어.',
+    '잿빛 관문의 일반 몬스터가 떨어뜨리는 어둠의 기운을 서른 개 모아 오게. 그 기운으로 올을 다시 엮어 자네에게 주겠네.'],
+   thanks:'한 올 한 올 검붉은 빛이 도는군. 됐다. 이제 이 망토는 자네 거야. 어두운 길을 지날 때 등 뒤를 지켜 줄 걸세.'}
+ ];
+ const [flock,repair,cloak]=defs;
+ const area=()=>MAPS[p.map]?.storyId;
+ const gateField=()=>['ag_road','ag_wall','ag_lock','ag_span'].includes(area());
+ const index=id=>Story.ids[id]??MAPS.findIndex(m=>m?.storyId===id);
+ const entry=d=>p.story?.journal?.entries?.[d.id];
+ const paid=d=>!!entry(d)?.receipt||d===cloak&&!!p.gear?.claimed?.[d.id];
+ const count=d=>paid(d)?d.total:entry(d)?.counts[0]||0;
+ function phase(d){
+  if(!p?.story||!p.job||p.level<d.level)return null;
+  if(paid(d))return 'completed';
+  if(entry(d))return count(d)>=d.total?'ready':'active';
+  if(!LeafHarvest.unlocked()||index(d.home)<0)return null;
+  if(d===cloak?area()!==d.home:!LeafHarvest.connected())return null;
+  return 'available';
+ }
+ function reward(d){
+  const xp=Math.round(xpToNextLevel(d.level)*(d===cloak ? .1 : .15));
+  return d===cloak?{xp,items:[cape]}:{xp,coins:d===flock?500:700};
+ }
+ function quests(){
+  const list=[];
+  for(const d of defs){
+   const status=phase(d);if(!status)continue;
+   const pending=d.sites?.filter((_,i)=>!entry(d)?.found?.includes(i));
+   const field=d===cloak?(gateField() ? area():'ag_road'):
+    (pending.find(([id])=>id===area())||pending[0])?.[0];
+   const map=index(status==='active'?field:d.home);
+   const hint=d===flock&&status==='active'?' 남은 위치 · '+[...new Set(pending.map(([id])=>id))].map(id=>
+    MAPS[index(id)]?.name+' '+pending.filter(([key])=>key===id).length+'마리').join(', '):'';
+   list.push({id:d.id,type:'side',level:d.level,title:d.title,npc:d.npc,npcId:d.npcId,reportNpcId:d.npcId,
+    description:d.offer.join(' ')+hint,map,requestMap:index(d.home),targetMap:map,region:MAPS[map]?.name,
+    targetNpcId:status==='active'?null:d.npcId,objectives:[{kind:d===cloak?'collect':'inspect',label:d.label,
+     itemId:d===cloak?dark:undefined,count:count(d),total:d.total}],status,claimed:paid(d),reward:entry(d)?.receipt||reward(d)});
+  }
+  return list;
+ }
+ const nameOf=id=>id===dark?cloak.label:undefined;
+ const needed=id=>id===dark&&phase(cloak)==='active';
+ const items=()=>needed(dark)||phase(cloak)==='ready'?[{id:dark,name:cloak.label,count:count(cloak),sellable:false,usable:false}]:[];
+ const seen=new WeakSet();
+ function roll(m,random=Math.random){
+  const j=MAPS[p.map]?.journey;
+  if(!gateField()||j?.key!=='ashgate'||!j.hunt||!m.road||m.source!=='ashgate'||m.roadBoss||!m.paid||m.alive!==false||
+   m.roadSlot!==activeCharacterSlot||m.roadMap!==area()||!['ram','beak','rust','coil','hound','pike'].includes(m.monsterId)||
+   !needed(dark)||seen.has(m))return;
+  seen.add(m);if(random()<.10)return dark;
+ }
+ function collect(id){
+  if(!needed(id)||!gateField())return false;
+  entry(cloak).counts[0]++;return true;
+ }
+ const person=d=>MAPS[p.map]?.npcs?.find(n=>(n.npcId||n.id)===d.npcId);
+ const at=d=>person(d)?.x??d.x;
+ function report(d){
+  if(phase(d)!=='ready')return;
+  const e=entry(d),r=reward(d);
+  if(d===cloak){
+   const live=StoryLedger.session(p,activeCharacterSlot);
+   if(!live||!window.LeafFirstJob?.get(cape))return msg('장비 정보를 확인한 뒤 다시 말을 걸어 주세요.');
+   const row=live.model.receive(cape);
+   if(!row)return msg('장비 가방에 한 칸을 비우고 다시 말을 걸어 주세요.');
+   window.LeafOptions?.acquired(row,'quest');
+   live.gear.claimed[d.id]=true;
+  }
+  e.receipt=r;e.counts=[0];
+  const j=p.story.journal;j.pins=j.pins.filter(k=>k!==d.id);
+  p.coins=(p.coins||0)+(r.coins||0);
+  gainXP(r.xp);save();hud();
+  msg(d.title+' 완료 · '+r.xp+' EXP · '+(r.coins?r.coins+'코인':'밤의 흡혈귀 망토 획득'));
+ }
+ function speak(d,status){
+  const owner=p,slot=activeCharacterSlot,story=p.story,map=p.map;
+  const offer=status==='available',done=status==='ready';
+  const lines=offer?d.offer:done?[d.thanks]:[d.label+' '+count(d)+' / '+d.total+'. '+d.offer[1]];
+  StoryDialogue.open({id:d.id,npc:d.npc,npcId:d.npcId,alwaysShow:true,fieldLines:lines.map(line=>({line,expression:'neutral'})),
+   confirmLabel:offer?'의뢰 수락':done?'완료 보고':undefined},'field',()=>{
+   if(p!==owner||slot!==activeCharacterSlot||story!==p.story||p.map!==map||p.hp<=0||Math.abs(p.x-at(d))>88||
+      Math.abs(p.y-GROUND)>22||phase(d)!==status)return;
+   if(offer){
+    const j=p.story.journal;
+    (j.entries??={})[d.id]={counts:[0],found:[]};
+    j.pins=[d.id,...(j.pins||[]).filter(k=>k!==d.id)].slice(0,3);
+    save();hud();
+   }else if(done)report(d);
+  });
+  return true;
+ }
+ const point=(d,i)=>Math.round(MAPS[p.map].width*d.sites[i][1]);
+ let jump=null,chase=null,game=null;
+ function found(d,i){
+  const e=entry(d);
+  if(phase(d)!=='active'||d.sites[i][0]!==area()||e.found.includes(i))return;
+  e.found.push(i);e.counts[0]=e.found.length;
+  save();hud();msg(d.label+' '+count(d)+' / 5'+(count(d)===5?' · '+d.npc+'에게 보고하세요.':''));
+ }
+ const progress=(now,start)=>Math.max(0,Math.min(1,(now-start)/620));
+ function sheepX(i){
+  const x=point(flock,i);
+  if(i!==4||chase?.owner!==p||chase.map!==p.map)return x;
+  return x+chase.dx*progress(performance.now(),chase.start);
+ }
+ function hasNpc(id){
+  const d=defs.find(q=>q.npcId===id&&q.home===area());
+  return !!d&&!!phase(d)&&phase(d)!=='completed';
+ }
+ function speakAt(id){
+  if(!hasNpc(id))return false;
+  const d=defs.find(q=>q.npcId===id);
+  return Math.abs(p.x-at(d))<=88&&speak(d,phase(d));
+ }
+ function talk(){
+  if(!started||!p?.story||p.hp<=0||menuOpen||Story.paused||window.leafLoading||game||Math.abs(p.y-GROUND)>22)return false;
+  for(const d of [flock,repair]){
+   if(phase(d)!=='active')continue;
+   const i=d.sites.findIndex(([map],n)=>map===area()&&!entry(d).found.includes(n)&&Math.abs(p.x-(d===flock?sheepX(n):point(d,n)))<86);
+   if(i<0)continue;
+   if(d===repair)begin(i);
+   else{
+    if(i===4&&chase?.owner===p&&progress(performance.now(),chase.start)<1)return true;
+    jump={owner:p,map:p.map,x:sheepX(i),start:performance.now()};found(d,i);
+   }
+   return true;
+  }
+  for(const d of defs){
+   if(d.home!==area()||Math.abs(p.x-at(d))>88)continue;
+   const status=phase(d);if(status&&status!=='completed')return speak(d,status);
+  }
+  return false;
+ }
+ function needle(ms){return 1-Math.abs(ms%1800-900)/900}
+ function end(win){
+  const r=game;if(!r)return;
+  game=null;cancelAnimationFrame(r.frame);
+  window.removeEventListener('keydown',r.key,true);
+  r.box.remove();Story.paused=false;clearHeldInputs();
+  if(win&&r.owner===p&&r.slot===activeCharacterSlot&&r.map===p.map&&p.hp>0&&Math.abs(p.x-point(repair,r.i))<86)found(repair,r.i);
+ }
+ function begin(i){
+  const box=document.createElement('dialog');
+  box.style.cssText='width:min(405px,84vw);padding:22px;color:#ffeec1;background:#124533;border:3px solid #d4a35b;border-radius:12px;text-align:center;box-shadow:0 6px 25px #0008';
+  box.innerHTML='<strong>풍차지기의 자존심</strong><div style="margin:20px 0;height:22px;position:relative;border:2px solid #d6ae70;border-radius:6px;background:linear-gradient(90deg,#572e20 40%,#49bd62 40% 60%,#572e20 60%)"><b style="position:absolute;top:-6px;height:34px;width:5px;background:#fff9c8;box-shadow:0 0 5px #fff"></b></div><span>초록색 구간에서 SPACE · 취소 ESC</span>';
+  document.body.append(box);box.showModal();clearHeldInputs();Story.paused=true;
+  const bar=box.querySelector('b'),hint=box.querySelector('span');
+  const r=game={owner:p,slot:activeCharacterSlot,map:p.map,i,box,start:performance.now()};
+  const valid=()=>started&&p===r.owner&&activeCharacterSlot===r.slot&&p.map===r.map&&p.hp>0&&!window.leafLoading&&phase(repair)==='active';
+  r.key=e=>{
+   e.preventDefault();e.stopImmediatePropagation();
+   if(!valid()||e.code==='Escape')return end(false);
+   if(e.repeat||e.code!=='Space')return;
+   if(r.pos>=.4&&r.pos<=.6)return end(true);
+   hint.textContent='조금 아쉬워요! 초록색에 맞춰 다시 SPACE';
+  };
+  box.oncancel=e=>{e.preventDefault();end(false)};
+  window.addEventListener('keydown',r.key,true);
+  function animate(now){
+   if(r!==game)return;
+   if(!valid())return end(false);
+   r.pos=needle(Math.max(0,now-r.start));bar.style.left='calc('+r.pos*100+'% - 2px)';
+   r.frame=requestAnimationFrame(animate);
+  }
+  animate(r.start);
+ }
+ // Small world-space sprites. The same site coordinates drive interaction and rendering.
+ const wool=['   ww   ww      ','  wWWwwwWWw     ',' wWWWWWWWWw dd  ','wWWWWWWWWWWdbbd ','wWWWWWWWWWWdbbbb',' wwWWWWWWWWdbkbd',' wwwwWWWWWwdbbbb','  swwwwwws  dd  ','  db    db      ','  dk    dk      '];
+ const palette={w:'#e2d7bb',W:'#fffde5',b:'#725044',s:'#bc9876',k:'#221920',d:'#493337'};
+ function lamb(g,x,y,dir){
+  g.save();g.translate(x,y);g.scale(dir*4,4);
+  wool.forEach((line,j)=>{for(let a=0;a<line.length;a++){
+   const color=palette[line[a]];if(color){g.fillStyle=color;g.fillRect(a-8,j-10,1,1)}
+  }});g.restore();
+ }
+ function mill(g,x,t,fixed){
+  g.save();g.translate(x,GROUND);
+  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  rect(-23,-78,46,78,'#59331d');rect(-19,-76,38,73,'#cb8953');rect(-16,-75,9,72,'#e8af68');
+  for(let y=0;y<4;y++)rect(-28+y*6,-81-y*6,56-y*12,7,y%2?'#973d25':'#bb5232');
+  rect(-24,-14,48,6,'#764126');rect(-24,-47,48,5,'#764126');
+  g.translate(0,-72);g.rotate(fixed?t*1.8:.35);
+  for(let n=0;n<4;n++){
+   g.rotate(Math.PI/2);rect(-3,-59,6,60,'#623714');
+   if(fixed||n!==2){
+    rect(2,-57,15,41,'#864a23');rect(2,-55,13,36,fixed?'#fff0ba':'#d4ba89');
+    for(let k=0;k<4;k++)rect(1,-54+k*10,16,2,'#ac6c37');
+   }
+  }
+  rect(-8,-8,16,16,'#532918');rect(-5,-5,10,10,'#ffce56');g.restore();
+ }
+ function draw(g){
+  if(!p?.story||!p.job)return;
+  const map=area(),now=performance.now(),t=now/1000;
+  const visible=x=>x>=cam-76&&x<=cam+W+76;
+  for(const d of defs){
+   if(map!==d.home)continue;
+   const status=phase(d),x=at(d);
+   if(!status||status==='completed'||!visible(x)||LeafHarvest.owns(d.npcId))continue;
+   const badge=status==='available'?'sideOffer':status==='ready'?'report':'active';
+   if(person(d))Story.npcQuestMark(g,x,GROUND-144,badge);
+   else{
+    window.LeafGateCast?.draw(g,d.npcId,x,GROUND,t,p.x<x?-1:1);
+    Story.npcName(g,d.npc,x,GROUND-144,undefined,badge);
+   }
+  }
+  if(![hill,'barleyWaves','brookwoodTrail'].includes(map))return;
+  if(phase(flock)==='active')sheep.forEach(([field],i)=>{
+   if(map!==field||entry(flock).found.includes(i))return;
+   const x=sheepX(i);if(!visible(x))return;
+   if(i===4&&chase?.owner!==p&&Math.abs(p.x-x)<145&&Math.abs(p.y-GROUND)<90&&!Story.paused)
+    chase={owner:p,map:p.map,start:now,dx:p.x<x?175:-175};
+   lamb(g,x,GROUND-Math.round(2+2*Math.sin(t*4)),p.x<x?-1:1);
+   Story.npcName(g,'길 잃은 양 · '+Story.control('talk'),x,GROUND-59,undefined,'sideOffer');
+  });
+  if(jump?.owner===p&&jump.map===p.map){
+   const u=progress(now,jump.start);
+   if(u===1)jump=null;
+   else{
+    g.save();g.globalAlpha=1-u*u;lamb(g,jump.x+48*u,GROUND-58*Math.sin(Math.PI*u),1);
+    g.fillStyle='#ff7695';g.font='bold 25px sans-serif';g.fillText('♥',jump.x,GROUND-95-36*u);g.restore();
+   }
+  }
+  if(map===hill&&entry(repair))mills.forEach((_,i)=>{
+   const x=point(repair,i);if(!visible(x))return;
+   const fixed=paid(repair)||entry(repair).found.includes(i);
+   mill(g,x,t,fixed);
+   if(!fixed)Story.npcName(g,'풍차 수리 · '+Story.control('talk'),x,GROUND-147,undefined,'sideOffer');
+  });
+ }
+ let orb;
+ function art(id){
+  if(id!==dark)return;
+  if(orb)return orb;
+  orb=document.createElement('canvas');orb.width=orb.height=32;
+  const g=orb.getContext('2d');
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+   const r=Math.hypot(x-15.5,y-17),a=Math.atan2(y-17,x-15.5);
+   if(r>12+2*Math.sin(3*a+r*.24))continue;
+   g.fillStyle=r<3?'#f6caff':r<6?'#ac5dff':r>11?'#ce90ff':Math.sin(3*a+r*.75)>.35?'#6823a4':'#24123e';
+   g.fillRect(x,y,1,1);
+  }
+  g.fillStyle='#e4baff';g.fillRect(24,1,2,5);g.fillRect(23,2,5,2);g.fillRect(4,5,2,2);
+  return orb;
+ }
+ return Object.freeze({hasNpc,speakAt,quests,items,roll,collect,needed,nameOf,talk,draw,art});
+})();

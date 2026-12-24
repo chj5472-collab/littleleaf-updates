@@ -207,7 +207,7 @@ window.LeafHarvestMaps=(()=>{
    ['barley_lucy','루시',1000],['barley_theo','테오',1140],['barley_howard','촌장 하워드',1840],
    ['barley_marta','요리사 마르타',2700],['barley_rosie','로지',2870]
   ]);
-  place(get('ashgate'),[['otto','기관사 오토',990],['edda','성문대장 에다',1350],['lin','신호수 린',1660]]);
+  place(get('ashgate'),[['otto','기관사 오토',990],['edda','성문대장 에다',1350],['lin','신호수 린',1660],['gara','퇴역병 가람',2030]]);
   for(let i=1;i<route.length;i++){
    const here=get(route[i]),back=get(route[i-1]),next=get(route[i+1]);
    const links=here.harvest.links;

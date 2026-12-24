@@ -95,3 +95,93 @@ test('a partial development update never issues an unreachable hunt, then resume
  for(const id of ['brookwoodTrail','ag_road','ag_lock','ag_span','ag_keep','ag_under'])assert(ids.includes(id));
  assert.equal(c.awards.length,2);
 });
+function errands(){
+ const c=require('./harvest-maps.test.cjs').setup();
+ const v={c,go:(id,x)=>{c.go(id);c.p.x=x}};
+ c.awards=[];c.gainXP=n=>c.awards.push(n);c.p.level=15;
+ c.p.story.journal.entries={};c.p.story.journal.pins=[];c.p.story.journal.muted=[];
+ c.p.equipment={weapon:'greatsword'};c.Image=class{async decode(){}};
+ for(const f of ['gear/model','gear/ledger','gear/weapon-catalog','gear/first-job-data','gear/first-job-drops',
+  'gear/shared-armor','gear/first-job','gear/options','events/harvest-errands'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/'+f+'.js','utf8'),c,{filename:f});
+ c.StoryDialogue.open=(q,mode,callback)=>{c.finish=callback;callback()};
+ const api=c.LeafHarvestErrands;
+ const speak=(map,x)=>{v.go(map,x);assert(api.talk(),map+' '+x)};
+ return {...v,api,speak,ledger:vm.runInContext('StoryLedger',c)};
+}
+test('Garam trades thirty picked up shadows once, no free cape on a full bag, torso and pants only from kills',()=>{
+ const {c,go,api,speak,ledger}=errands(),p=c.p,gear=c.LeafFirstJob;
+ p.level=17;go('ashgate',2030);assert(!api.talk());p.level=18;
+ const cape='shared_vampire_cape',key='side:shadow-cloak';
+ const live=ledger.session(p,0);
+ assert.equal(ledger.groundGear(p,0,cape),null);assert.equal(c.LeafFirstJobDrops.get(gear.get(cape)),null);
+ assert.equal(gear.source(p,gear.get(cape),true),'어둠을 머금은 망토');
+ assert(!gear.offer(cape));
+ speak('ashgate',2030);go('ag_lock');
+ const map=c.MAPS[p.map],mob=()=>({road:true,roadSlot:0,source:'ashgate',roadMap:'ag_lock',monsterId:'coil',paid:true,alive:false});
+ const pieces=gear.roll(p,0,map,mob(),()=>.004999);
+ assert.deepEqual(Array.from(pieces,m=>m.itemId),['shared_vampire_shirt','shared_vampire_pants']);
+ assert(!gear.roll(p,0,map,mob(),()=>.005).length);
+ for(const drop of pieces){
+  assert(ledger.collectGear(p,0,drop));assert(gear.source(p,gear.get(drop.itemId),true).includes('톱니지네'));
+ }
+ assert(!api.roll({...mob(),roadBoss:true},()=>0));
+ assert(!api.roll(mob(),()=>.10));
+ for(let i=0;i<30;i++){
+  const m=mob(),item=api.roll(m,()=>.099);
+  assert.equal(item,'ash_shadow');assert(!api.roll(m,()=>0));
+  assert.equal(api.items()[0].count,i);assert(api.collect(item));
+  if(i===14)p.story.journal=JSON.parse(JSON.stringify(p.story.journal));
+ }
+ assert(!api.roll(mob(),()=>0));assert(!api.collect('ash_shadow'));
+ assert.equal(api.quests().find(q=>q.id===key).status,'ready');
+ while(live.model.receive('shared_rabbit_hat')){}
+ speak('ashgate',2030);assert.equal(api.items()[0].count,30);assert.equal(c.awards.length,0);
+ p.gear.inventory.pop();speak('ashgate',2030);c.finish();
+ assert.equal(p.gear.inventory.filter(r=>r.itemId===cape).length,1);assert.deepEqual(c.awards,[180]);
+ assert.equal(api.items().length,0);assert.equal(api.quests().find(q=>q.id===key).status,'completed');
+});
+test('sheep and windmill sites are unique, saved, require reports and respect Space timing',()=>{
+ const {c,go,api,speak}=errands(),p=c.p;
+ assert.equal(api.quests().length,1);
+ speak('boriyeoul',805);
+ for(const [map,f] of [['barleyWaves',.24],['barleyWaves',.72],['windmillHill',.215],['windmillHill',.755],['brookwoodTrail',.55]]){
+  speak(map,Math.round(f*c.MAPS[c.Story.ids[map]].width));assert(!api.talk());p.story.journal=JSON.parse(JSON.stringify(p.story.journal));
+ }
+ assert.equal(p.coins||0,0);p.level=20;speak('boriyeoul',805);assert.equal(p.coins,500);
+ let key,raf,now=0;
+ Object.assign(c,{performance:{now:()=>now},document:{body:{append(){}},createElement:()=>({style:{},showModal(){},remove(){},querySelector:()=>({style:{}})})},
+  addEventListener:(type,fn)=>key=fn,removeEventListener:()=>key=null,clearHeldInputs(){},requestAnimationFrame:fn=>raf=fn,cancelAnimationFrame(){}});
+ const press=code=>key({code,preventDefault(){},stopImmediatePropagation(){}});
+ speak('boriyeoul',380);
+ speak('windmillHill',566);press('Escape');assert(!c.Story.paused);
+ for(const x of [.12,.33,.50,.65,.89]){
+  speak('windmillHill',Math.round(x*4720));press('Space');assert(c.Story.paused);
+  raf(now+450);press('Space');assert(!c.Story.paused);assert(!api.talk());
+ }
+ speak('boriyeoul',380);assert.equal(p.coins,1200);assert.deepEqual(c.awards,[225,240]);
+ p.story.journal=JSON.parse(JSON.stringify(p.story.journal));go('windmillHill',566);assert(!api.talk());
+ assert.equal(api.quests().filter(q=>q.claimed).length,2);
+});
+test('only six Ashgate field species offer shadows and the two armor drops in the live roster and monster book',()=>{
+ const {c,speak,api}=errands(),p=c.p;
+ p.level=20;speak('ashgate',2030);
+ const found=new Set();
+ for(const id of ['barleyWaves','windmillHill','brookwoodTrail','ag_road','ag_wall','ag_lock','ag_span']){
+  const map=c.go(id),gate=id.startsWith('ag_');
+  for(let n=0;n<9;n++)c.LeafRoads.tick(.16);
+  assert.equal(c.mobs.length,8);
+  for(const mob of c.mobs){
+   const m={...mob,alive:false,paid:true};
+   const drops=c.LeafFirstJob.roll(p,0,map,m,()=>0);
+   assert.equal(drops.length,gate?2:0,id);
+   assert.equal(api.roll(m,()=>0),gate?'ash_shadow':undefined,id);
+   const row=c.LeafRoads.monsterBook().find(r=>r.id==='ashgate/'+m.monsterId);
+   const listed=c.LeafRoads.getFieldDrops(row).map(d=>d.id);
+   assert(!listed.includes('shared_vampire_cape'));
+   for(const slot of ['shirt','pants'])assert.equal(listed.includes('shared_vampire_'+slot),gate,id+' '+m.monsterId);
+   if(gate)found.add(m.monsterId);
+  }
+ }
+ assert.equal(found.size,6);
+});
