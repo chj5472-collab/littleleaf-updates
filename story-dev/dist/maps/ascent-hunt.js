@@ -68,6 +68,7 @@ const AscentHunt=(()=>{
   const coins=Math.random()<chance?min+Math.floor(Math.random()*(max-min+1)):0;
   if(m.level>10){
    const first=StoryLedger.eastRoadGear(p,activeCharacterSlot,m.monsterId);
+   if(m.level===15)first.push(...(window.LeafFirstJob?.roll?.(p,activeCharacterSlot,MAPS[p.map],m)||[]));
    Story.scatter(m,{coins,first,miscChance:misc});
   }else{
    const item=StoryLedger.fieldGear(p,activeCharacterSlot,MAPS[p.map].storyId);

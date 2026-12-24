@@ -330,18 +330,29 @@ window.LeafFirstJob=(()=>{
   save();hud();window.LeafWindows?.refresh();
  }
  const table=new Map(),seen=new WeakSet();
- function roll(a,slot,map,m,random=Math.random){
-  if(!eligible(a)||a!==p||slot!==activeCharacterSlot||map!==MAPS[a.map]||map.journey?.job!==a.job||
-     !m.road||!m.paid||m.alive!==false||m.source!==map.journey.key||seen.has(m))return [];
-  // The retired first-job drop table stays off. Only the two field pieces roll here.
-  if(map.journey.key==='ashgate'){
-   if(!window.LeafHarvestMaps?.gateFields.includes(map.storyId)||m.roadBoss||!map.journey.hunt||m.roadMap!==map.storyId||m.roadSlot!==slot||
-      !map.journey.hunt.slots.some(s=>s.monsterId===m.monsterId))return [];
-   seen.add(m);
-   const {gateArmor,gateChance}=window.LeafFirstJobDrops;
-   return gateArmor.filter(()=>random()<gateChance).map(id=>StoryLedger.groundGear(a,slot,id)).filter(Boolean);
+ const desertStock=Object.freeze(stock.filter(window.LeafFirstJobDrops.isDesert));
+ function harvestRoll(a,slot,map,m,random){
+  const {gateArmor,gateChance,basicChance,harvestMob}=window.LeafFirstJobDrops;
+  const mob=harvestMob(map);
+  if(a.job!=='warrior'||!mob||m.monsterId!==mob.monsterId||m.level!==mob.level||m.roadBoss||m.storyBoss)return [];
+  if(map.storyId==='barleyFields'){
+   if(m.source!=='story'||!m.site||m.site.k!==map.ascent||m.site.last||!mobs.includes(m))return [];
+  }else if(!m.road||map.journey.job!==a.job||m.source!==map.journey.key||m.roadMap!==map.storyId||m.roadSlot!==slot)return [];
+  seen.add(m);
+  const ids=[],roll=random();
+  if(roll>=0&&roll<basicChance){
+   ids.push(desertStock[Math.floor(roll/basicChance*desertStock.length)].id);
+   basicIcons().catch(()=>{});
   }
-  if(!enabled)return [];
+  // Independent of the weapon/armor pool and of the quest material roll.
+  for(const id of gateArmor)if(random()<gateChance)ids.push(id);
+  return ids.map(id=>StoryLedger.groundGear(a,slot,id)).filter(Boolean);
+ }
+ function roll(a,slot,map,m,random=Math.random){
+  if(!eligible(a)||a!==p||slot!==activeCharacterSlot||map!==MAPS[a.map]||
+     !m.paid||m.alive!==false||seen.has(m))return [];
+  if(map.storyId==='barleyFields'||map.journey?.key==='ashgate')return harvestRoll(a,slot,map,m,random);
+  if(!enabled||map.journey?.job!==a.job||!m.road||m.source!==map.journey.key)return [];
   seen.add(m);
   if(!table.size){
    const roads=window.LeafRoads.catalog();
@@ -530,6 +541,12 @@ window.LeafFirstJob=(()=>{
  function source(a,item,codex=false){
   const data=plan(item);
   if(data?.questTitle)return a?.job?data.questTitle:'';
+  const drops=window.LeafFirstJobDrops;
+  if(codex&&(drops.isDesert(item)||drops.gateArmor.includes(item.id))){
+   if(!a?.job)return '';
+   const names=drops.get(item)?.sources.map(s=>s.monsterName).join(', ');
+   return [item.warriorBasic&&data.acquisition,names].filter(Boolean).join(' · ');
+  }
   if(codex&&typeof StoryLedger!=='undefined'){
    const monsters=StoryLedger.eastRoadSource?.(item);
    if(monsters)return a?.job?monsters:'';
@@ -592,5 +609,5 @@ window.LeafFirstJob=(()=>{
   return {title:item.name,tag:rarity+' · Lv. '+d.level,icon:()=>icon(item),quality,rarity,
    facts,base,source:item.starter?null:source(a,item),card:{level,options},detail:base.text+(option.rank?' · '+option.text:'')};
  }
- return Object.freeze({piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,stock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,stock,desertStock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

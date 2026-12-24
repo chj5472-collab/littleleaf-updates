@@ -2730,11 +2730,14 @@ test('150 equal-level kills fill one bar for each Lv.10–14 even across reloads
  assert.equal(L.fieldXP(15),undefined);
 });
 
-function eastGearLab(){
- const lab=harborLab(),{c}=lab;
+function loadFirstJobGear(c){
  c.Image=class{naturalWidth=96;async decode(){}};
  for(const file of ['weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','options','materials'])
   vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/'+file+'.js','utf8'),c,{filename:file});
+}
+function eastGearLab(){
+ const lab=harborLab(),{c}=lab;
+ loadFirstJobGear(c);
  const ledger=vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+
   ';EastRoad.install(MAPS,Story.ids);StoryLedger',c);
  return {...lab,ledger};
@@ -2786,15 +2789,33 @@ test('five east-road species roll one of nine Lv.10 militia pieces at 3/3/4/4.5/
   const count=p.gear?.inventory?.length||0;
   try{s.killed(m,'basic');s.killed(m,'basic');s.pickup();s.collectField(.8)}
   finally{c.randomRestore=old;vm.runInContext('Math.random=randomRestore',c)}
-  assert.equal(p.gear.inventory.length,count+1);
-  const expected=ids[Math.floor(2.1*ids.length/pct)];
-  assert.equal(p.gear.inventory.at(-1).itemId,expected);
-  assert(p.gear.collection.includes(expected));
+  const expected=[ids[Math.floor(2.1*ids.length/pct)]];
+  if(species==='barleyPheasant')expected.push('warrior_basic_15_hat');
+  assert.deepEqual(Array.from(p.gear.inventory.slice(count),row=>row.itemId).sort(),expected.sort());
+  for(const id of expected)assert(p.gear.collection.includes(id));
   const saved=JSON.stringify(p.gear.inventory.map(r=>r.uid));
   ledger.restore(p);assert.equal(JSON.stringify(p.gear.inventory.map(r=>r.uid)),saved);
  }
 });
 
+test('Lv.15 pheasant can drop both tiers and both vampire pieces once, never the quest cape',()=>{
+ const {s,c,p,get,f8,ledger}=eastGearLab();
+ f8();get('lab-map').value=String(s.ids.barleyFields);get('lab-go').onclick();
+ p.job='warrior';p.level=15;
+ const m=c.mobs[0],count=p.gear?.inventory?.length||0;
+ assert.equal(m.level,15);p.x=m.x;p.y=m.base;m.alive=false;
+ c.restoreRoll=vm.runInContext('Math.random',c);
+ try{
+  vm.runInContext('Math.random=()=>0',c);
+  s.killed(m,'basic');s.killed(m,'basic');s.pickup();s.collectField(.8);
+  // A fourth piece lands outside the central pickup radius when both coin and material drop.
+  p.x=m.x-84;s.pickup();s.collectField(.4);
+ }finally{vm.runInContext('Math.random=restoreRoll',c)}
+ const ids=['warrior_basic_10_greatsword','warrior_basic_15_greatsword','shared_vampire_shirt','shared_vampire_pants'];
+ ledger.restore(p);
+ assert.deepEqual(Array.from(p.gear.inventory.slice(count),row=>row.itemId).sort(),ids.sort());
+ assert(ids.every(id=>p.gear.collection.includes(id)));
+});
 test('each rabbit rolls two independent 0.5% bonuses, with no glove or militia requirement',()=>{
  const {p,ledger}=eastGearLab();
  const hat='shared_rabbit_hat',boots='shared_rabbit_boots';
@@ -3124,24 +3145,25 @@ test('each basic set needs one matching weapon and six armor slots for exactly o
 });
 
 test('one cog centipede can drop both quests, with separate physical pickups and saved bag counts',()=>{
- const {s,c,p}=eastGearLab();
- for(const file of ['warrior-harvest','harvest-errands'])
-  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/'+file+'.js','utf8'),c);
- const path=['boriyeoul','barleyWaves','windmillHill','brookwoodTrail'];
- for(const [i,id] of path.entries()){
-  const k=s.ids[id]??=c.MAPS.push({storyId:id})-1;
-  c.MAPS[k].localLinks=[path[i-1],path[i+1]].filter(Boolean).map(to=>({to}));
- }
- p.map=s.ids.ag_lock=c.MAPS.push({storyId:'ag_lock',journey:{key:'ashgate',hunt:{}}})-1;
+ const {s,c,p}=warriorLabWorld();
+ loadFirstJobGear(c);
+ p.map=s.ids.ag_lock;
  const shadow='side:shadow-cloak';
  Object.assign(p,{job:'warrior',level:18,x:720,y:574,hp:20,story:{journal:{windhaven:{arrivedJob:'warrior',palaceStep:17,patrol:{stage:9}},
   harvest:{i:15,accepted:true,kills:0,items:0,sites:[],paid:[]},entries:{[shadow]:{counts:[0],found:[]}}}}});
  c.document={createElement:()=>({getContext:()=>({fillRect(){},translate(){},rotate(){},arc(){},fill(){},beginPath(){},clearRect(){}})})};
- vm.runInContext('Math.random=()=>.05',c);
- s.scatter({x:p.x,y:574,base:574,road:true,source:'ashgate',monsterId:'coil',roadMap:'ag_lock',roadSlot:c.activeCharacterSlot,paid:true,alive:false},{coins:1});
+ c.LeafRoads.enter();c.LeafRoads.tick(.16);
+ const m=c.mobs.find(m=>m.monsterId==='coil');
+ assert(m);p.x=m.x;p.y=m.y;m.hp=0;m.alive=false;
+ vm.runInContext('Math.random=()=>0',c);
+ c.LeafRoads.killed(m);c.LeafRoads.killed(m);
  assert(s.questDrop('ash_shadow'));assert(s.questDrop('hoist_cog'));
  assert.equal(p.story.journal.entries[shadow].counts[0],0);assert.equal(p.story.journal.harvest.items,0);
  s.pickup();s.collectField(.8);
+ for(const dx of [-84,84]){p.x=m.x+dx;s.pickup();s.collectField(.4)}
+ for(const id of ['warrior_basic_15_greatsword','shared_vampire_shirt','shared_vampire_pants'])
+  assert.equal(p.gear.inventory.filter(row=>row.itemId===id).length,1,id);
+ assert(!p.gear.collection.includes('shared_vampire_cape'));
  p.story=JSON.parse(JSON.stringify(p.story));
  for(const id of ['ash_shadow','hoist_cog'])assert.equal(c.LeafQuestItems.snapshot().find(it=>it.id===id).count,1);
 });
@@ -3173,7 +3195,7 @@ test('F8 • all warrior stages, seven errands and ordered fields through Lv.20'
  assert.equal(new Set(all.map(q=>q.id)).size,39);
  f8();const maps=get('lab-map').options;
  const road=maps.map(o=>fx.order(c.MAPS[+o.value]?.storyId)).filter(n=>n>=0);
- assert.deepEqual(road,Array.from({length:18},(_,i)=>i));
+ assert.deepEqual(road,Array.from({length:23},(_,i)=>i));
  labChoice(get,'job','warrior');
  for(const q of all){
   pickStage(get,'warrior',q.id);

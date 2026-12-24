@@ -122,10 +122,12 @@ test('Garam trades thirty picked up shadows once, no free cape on a full bag, to
  assert.equal(gear.source(p,gear.get(cape),true),'어둠을 머금은 망토');
  assert(!gear.offer(cape));
  speak('ashgate',2030);go('ag_lock');
- const map=c.MAPS[p.map],mob=()=>({road:true,roadSlot:0,source:'ashgate',roadMap:'ag_lock',monsterId:'coil',paid:true,alive:false});
- const pieces=gear.roll(p,0,map,mob(),()=>.004999);
+ const map=c.MAPS[p.map],mob=()=>({road:true,roadSlot:0,source:'ashgate',roadMap:'ag_lock',monsterId:'coil',level:18,paid:true,alive:false});
+ const rolls=[.06,.004999,.004999];
+ const pieces=gear.roll(p,0,map,mob(),()=>rolls.shift());
  assert.deepEqual(Array.from(pieces,m=>m.itemId),['shared_vampire_shirt','shared_vampire_pants']);
- assert(!gear.roll(p,0,map,mob(),()=>.005).length);
+ const miss=[.06,.005,.005];
+ assert(!gear.roll(p,0,map,mob(),()=>miss.shift()).length);
  for(const drop of pieces){
   assert(ledger.collectGear(p,0,drop));assert(gear.source(p,gear.get(drop.itemId),true).includes('톱니지네'));
  }
@@ -167,27 +169,69 @@ test('sheep and windmill sites are unique, saved, require reports and respect Sp
  p.story.journal=JSON.parse(JSON.stringify(p.story.journal));go('windmillHill',566);assert(!api.talk());
  assert.equal(api.quests().filter(q=>q.claimed).length,2);
 });
-test('only six Ashgate field species offer shadows and the two armor drops in the live roster and monster book',()=>{
+test('Lv.15–19 equipment follows live monster levels and both books. Shadows stay on the six gate species',()=>{
  const {c,speak,api}=errands(),p=c.p;
  p.level=20;speak('ashgate',2030);
- const found=new Set();
+ const gear=c.LeafFirstJob,stock=Array.from(gear.stock.filter(it=>it.level===15),it=>it.id);
+ const set=['shared_vampire_shirt','shared_vampire_pants'],eligible=new Set(['barleyPheasant']),found=new Set();
+ assert.equal(stock.length,9);
  for(const id of c.LeafHarvestMaps.hunts){
   const map=c.go(id),gate=id.startsWith('ag_');
   for(let n=0;n<9;n++)c.LeafRoads.tick(.16);
   assert.equal(c.mobs.length,44);
   for(const mob of c.mobs){
    const m={...mob,alive:false,paid:true};
-   const drops=c.LeafFirstJob.roll(p,0,map,m,()=>0);
-   assert.equal(drops.length,gate?2:0,id);
+   const allowed=m.level>=15&&m.level<=19;
+   if(allowed)eligible.add(m.monsterId);
+   assert.deepEqual(Array.from(gear.roll(p,0,map,m,()=>0),d=>d.itemId),allowed?[stock[0],...set]:[],id);
+   assert.equal(gear.roll(p,0,map,m,()=>0).length,0);
    assert.equal(api.roll(m,()=>0),gate?'ash_shadow':undefined,id);
    const row=c.LeafRoads.monsterBook().find(r=>r.id==='ashgate/'+m.monsterId);
    const listed=c.LeafRoads.getFieldDrops(row).map(d=>d.id);
    assert(!listed.includes('shared_vampire_cape'));
-   for(const slot of ['shirt','pants'])assert.equal(listed.includes('shared_vampire_'+slot),gate,id+' '+m.monsterId);
+   for(const item of [...stock,...set])assert.equal(listed.includes(item),allowed,id+' '+item);
    if(gate)found.add(m.monsterId);
   }
  }
- assert.equal(found.size,6);
+ assert.equal(found.size,6);assert.equal(eligible.size,12);
+ for(const id of [...stock,...set]){
+  const item=gear.get(id),sources=c.LeafFirstJobDrops.get(item).sources,text=gear.source(p,item,true);
+  assert.equal(sources.length,12);
+  assert.deepEqual(new Set(sources.map(s=>s.monsterId)),eligible);
+  assert(!text.includes('사슬기병')&&!text.includes('아르덴'));
+  for(const s of sources){
+   assert(text.includes(s.monsterName),id+' '+s.monsterName);
+   assert.equal(s.chance,stock.includes(id) ? .06/9 : .005);
+  }
+ }
+});
+test('Desert stock shares one 6% roll equally. Vampire shirt and pants each roll separately at 0.5%',()=>{
+ const {c,ledger}=errands(),p=c.p,gear=c.LeafFirstJob,map=c.go('barleyWaves');
+ c.LeafRoads.tick(.16);
+ const dead={...c.mobs[0],alive:false,paid:true};
+ const outcome=(...rolls)=>Array.from(gear.roll(p,0,map,{...dead},()=>rolls.shift()),d=>d.itemId);
+ const [shirt,pants]=['shared_vampire_shirt','shared_vampire_pants'];
+ assert.deepEqual(outcome(.06,.005,.005),[]);
+ assert.deepEqual(outcome(.06,.004999,.005),[shirt]);
+ assert.deepEqual(outcome(.06,.005,.004999),[pants]);
+ assert.deepEqual(outcome(.059999,.004999,.004999),['warrior_basic_15_cape',shirt,pants]);
+ const ids=Array.from(gear.stock.filter(it=>it.level===15),it=>it.id);
+ const counts=new Map();
+ for(let i=0;i<9000;i++){
+  const [id]=outcome((i+.5)/9000,1,1);
+  counts.set(id,(counts.get(id)||0)+1);
+ }
+ assert.deepEqual(ids.map(id=>counts.get(id)),Array(9).fill(60));
+ assert.equal(counts.get(undefined),8460);
+ for(const change of [{paid:false},{alive:true},{roadBoss:true},{roadMap:'ag_lock'},{roadSlot:1},{level:14},{level:20},{monsterId:'pike'}])
+  assert.equal(gear.roll(p,0,map,{...dead,...change},()=>0).length,0);
+ const drops=gear.roll(p,0,map,dead,()=>0);
+ assert.equal(drops.length,3);
+ for(const drop of drops){
+  assert(!ledger.collectGear(p,1,drop));assert(ledger.collectGear(p,0,drop));assert(!ledger.collectGear(p,0,drop));
+ }
+ ledger.restore(p);
+ for(const d of drops)assert(p.gear.collection.includes(d.itemId));
 });
 
 test('village entrance tracks the actual arrival and Kyle has room for his sword',async()=>{

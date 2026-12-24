@@ -37,20 +37,38 @@
  }
  const gateArmor=Object.freeze(['shared_vampire_shirt','shared_vampire_pants']);
  const gateChance=.005;
+ // The common field rate belongs to the whole Lv.15 stock, not to each item.
+ const basicChance=rates.field[1];
+ const isDesert=item=>item?.warriorBasic&&item.job==='warrior'&&item.level===15;
+ // Live fields use one species per map. The last east-road field predates the journey system.
+ function harvestMob(map){
+  if(!map)return null;
+  const mob=map.storyId==='barleyFields'&&map.prairie==='barleyPheasant'?
+   {monsterId:map.prairie,name:map.mob,level:map.min}:
+   root.LeafHarvestMaps?.hunts?.includes(map.storyId)&&map.journey?.hunt?.slots?.[0];
+  return mob&&mob.level>=15&&mob.level<=19?mob:null;
+ }
+ function harvestPlan(item,basic){
+  if(typeof Story==='undefined'||!Story.ids||typeof MAPS==='undefined')return null;
+  const size=basic?root.LeafFirstJob?.desertStock?.length:1;
+  if(!size)return null;
+  const chance=basic?basicChance/size:gateChance,sources=[];
+  for(const mapId of ['barleyFields',...(root.LeafHarvestMaps?.hunts||[])]){
+   const map=MAPS[Story.ids[mapId]],mob=harvestMob(map);
+   if(!mob)continue;
+   sources.push(Object.freeze({job:'warrior',jobName:labels.warrior,kind:'field',part:map.journey?.part??0,
+    mapId,mapName:map.name,monsterId:mob.monsterId,monsterName:mob.name,min:mob.level,max:mob.level,
+    chance,chanceText:basic?'약 '+(chance*100).toFixed(2)+'%':percent(chance)}));
+  }
+  if(!sources.length)return null;
+  const {level,rarity,rank}=root.LeafFirstJobGearData.get(item);
+  return Object.freeze({itemId:item.id,level,rarity,rank,sources:Object.freeze(sources),
+   summary:'전사 Lv.15~19 일반 몬스터 · '+(basic?size+'종 중 1개 총 '+percent(basicChance):percent(gateChance))});
+ }
  function get(item,roads=catalog()){
   if(item?.id==='shared_vampire_cape')return null;
-  if(gateArmor.includes(item?.id)){
-   // The original 80 entries seed unrelated job gear. Resolve this set from the live gate fields only.
-   const gate=root.LeafHarvestMaps;
-   const fields=gate&&typeof Story!=='undefined'&&Story.ids.ag_roost!=null?gate.gateFields.map(mapId=>{
-    const map=MAPS[Story.ids[mapId]],{min,max,slots}=map.journey.hunt;
-    return {mapId,mapName:map.name,min,max,part:1,kind:'field',monsters:[{id:slots[0].monsterId,name:slots[0].name}]};
-   }):roads.filter(r=>r.key==='ashgate'&&r.kind==='field');
-   const sources=fields.flatMap(r=>r.monsters.map(m=>
-    Object.freeze({job:'warrior',jobName:labels.warrior,kind:r.kind,part:r.part,mapId:r.mapId,mapName:r.mapName,
-     monsterId:m.id,monsterName:m.name,min:r.min,max:r.max,chance:gateChance,chanceText:percent(gateChance)})));
-   return sources.length?Object.freeze({itemId:item.id,level:18,rarity:'heroic',rank:3,sources:Object.freeze(sources),summary:'잿빛 관문 일반 몬스터'}):null;
-  }
+  if(isDesert(item))return harvestPlan(item,true);
+  if(gateArmor.includes(item?.id))return harvestPlan(item,false);
   if(root.LeafFirstJob?.enabled===false)return null;
   const plan=root.LeafFirstJobGearData?.get(item);
   if(!plan||!Array.isArray(roads)||!roads.length)return null;
@@ -91,5 +109,5 @@
   });
   return Object.freeze({count:rows.length,planned:plans.filter(Boolean).length,complete});
  }
- return Object.freeze({jobs,rates,get,byMap,validate,gateArmor,gateChance});
+ return Object.freeze({jobs,rates,get,byMap,validate,gateArmor,gateChance,basicChance,isDesert,harvestMob});
 });
