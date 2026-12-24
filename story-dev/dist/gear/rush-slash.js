@@ -36,55 +36,39 @@ window.LeafRushSlash=(()=>{
    if(action!==a||p.map!==r.map)break;
   }
  }
+ let atlas;
+ function image(){
+  if(!atlas){atlas=new Image();atlas.src='gear/rush-slash.png'}
+  return atlas;
+ }
+ const fire=['#cf4214','#ff8313','#ffcb22','#fff17a','#fffedf'];
  function paint(g,a,front){
   const r=a?.rush;
   if(!r||r.map!==p.map)return;
-  const t=a.elapsed,travel=progress(t),fade=unit((finish-t)/.18);
+  const t=a.elapsed,frame=Math.min(23,Math.floor(t*24/finish));
   g.save();
   try{
-   g.translate(p.x,p.y-54);g.scale(a.dir,1);
-   g.globalCompositeOperation='lighter';
-   if(t<start){
-    if(front){
-     const k=t/start;
-     g.globalAlpha*=k;
-     g.fillStyle='#ffda76';
-     g.fillRect(-39,-4,64*k,2);g.fillRect(20,-20*k,2,40*k);
-    }
+   g.translate(Math.round(p.x),Math.round(p.y)-54);g.scale(a.dir,1);
+   g.imageSmoothingEnabled=false;
+   if(front){
+    const sheet=image();
+    if(sheet.naturalWidth)g.drawImage(sheet,frame%6*256,Math.floor(frame/6)*208,256,208,-118,-138,256,208);
     return;
    }
-   const span=Math.min(reach,Math.abs(p.x-r.origin)),alpha=g.globalAlpha*fade;
-   if(!front){
-    // Narrow wake with a dark teal rim and staggered, tapering streaks.
-    const tail=-span-26;
-    g.globalCompositeOperation='source-over';g.globalAlpha=alpha*.66;
-    g.fillStyle='#0b536c';g.beginPath();g.moveTo(tail,28);g.lineTo(12,-28);
-    g.lineTo(32,41);g.lineTo(tail+33,46);g.closePath();g.fill();
-    g.globalCompositeOperation='lighter';
-    for(let i=0;i<12;i++){
-     const y=(i*31%92)-43,x=tail*(.45+(i*13%19)/35);
-     g.fillStyle=i%3?'#60d9f2':'#ffe092';g.globalAlpha=alpha*(.4+i%4*.15);
-     g.beginPath();g.moveTo(x,y+12);g.lineTo(4,y);g.lineTo(9,y+2+i%4);g.fill();
-    }
-   }else{
-    // The leading edge spans the same distance as the forward hit test.
-    const lift=28*(1-travel);
-    g.translate(0,lift);
-    for(let i=0;i<3;i++){
-     g.globalAlpha=alpha*[.36,.86,1][i];
-     g.fillStyle=['#ff7c21','#ffc44b','#fffee1'][i];
-     const width=[38,20,7][i];
-     g.beginPath();g.moveTo(-80,56);
-     g.bezierCurveTo(25,48,blade+54,-25,81,-112);
-     g.bezierCurveTo(blade+42-width,-32,24-width,37,-80,56);g.fill();
-    }
-    g.globalAlpha=alpha;g.fillStyle='#fff2b4';
-    for(let i=0;i<14;i++){
-     const x=87-(i*47%130)*(t-start)*3,y=24-(i*31%103)*travel;
-     g.fillRect(Math.round(x),Math.round(y),i%3+2,2);
+   // Loose flame fragments stay behind the boots, clipped to actual travel.
+   const span=Math.min(reach,Math.abs(p.x-r.origin)),heat=unit((finish-t)/.19);
+   if(span<2)return;
+   for(let i=0;i<39;i++){
+    const age=((i*37+frame*4)%101)/101;
+    const length=Math.round((1-age)*heat*(i%4===0?65:29));
+    const x=-Math.round(span*age),y=Math.round(46-(i*23%61)*(1-age*.35)-age*age*34);
+    for(let k=0;k<length&&k<span+x;k+=3){
+     const h=Math.ceil((1-k/length)*(i%4===0?6:3));
+     g.fillStyle=fire[Math.min(4,Math.floor(5*(1-k/length)))];
+     g.fillRect(x-k,y+Math.floor(k*(i%2?.1:-.08)),3,h);
     }
    }
   }finally{g.restore()}
  }
- return {advance,paint};
+ return {advance,paint,image};
 })();

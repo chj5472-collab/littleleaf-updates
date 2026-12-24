@@ -671,5 +671,6 @@
   ["game.js","updateJobCombat(dt);if(typeof updateGlaive","updateJobCombat(dt);window.LeafGoldenCross?.tick(dt);if(typeof updateGlaive"],
   ["game.js","moveFighterAttack(action);if(!action.hit","moveFighterAttack(action);if(action.kind==='doubleAttack')window.LeafGoldenCross?.step(action);if(!action.hit"],
   ["game.js","else drawFieldWarrior(g,x,y,scale,walk,pose);","else if(!window.LeafGoldenCross?.pose(g,x,y,scale,pose))drawFieldWarrior(g,x,y,scale,walk,pose);"],
-  ["game.js","function drawAdventureObjects(){drawJobCombat();","function drawAdventureObjects(){drawJobCombat();window.LeafGoldenCross?.draw(ctx);"]
+  ["game.js","function drawAdventureObjects(){drawJobCombat();","function drawAdventureObjects(){drawJobCombat();window.LeafGoldenCross?.draw(ctx);"],
+  ["game.js", "if(group.effects)images.push", "if(p.job==='warrior'&&window.LeafRushSlash)images.push(window.LeafRushSlash.image());\n  if(group.effects)images.push"]
 ]

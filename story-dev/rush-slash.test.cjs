@@ -64,13 +64,22 @@ test('edges, restraint, interruption and insufficient MP',()=>{
 test('both effect passes restore canvas state throughout the dash',()=>{
  const c=setup('dualBlades');c.cast();
  let depth=0,paths=0;
- const g=new Proxy({globalAlpha:1,save(){depth++},restore(){depth--},fill(){paths++}},{get:(o,k)=>o[k]??(()=>{})});
+ const frames=new Set();
+ c.Image=class{naturalWidth=1536};
+ const sheet=c.LeafRushSlash.image();
+ assert.equal(sheet.src,'gear/rush-slash.png');
+ assert.equal(c.LeafRushSlash.image(),sheet);
+ const png=fs.readFileSync(path.join(__dirname,'dist',sheet.src));
+ assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1536,832]);
+ const g=new Proxy({globalAlpha:1,save(){depth++},restore(){depth--},fillRect(){paths++},drawImage(img,x,y){
+  assert.equal(img,sheet);frames.add(x+','+y);
+ }},{get:(o,k)=>o[k]??(()=>{})});
  for(let i=0;i<28;i++){
   c.step(1/60);
   for(const front of [false,true])c.LeafRushSlash.paint(g,c.action,front);
   assert.equal(depth,0);
  }
- assert.ok(paths>100);assert.ok(Math.abs(c.p.x-760)<1e-6);
+ assert.equal(frames.size,24);assert.ok(paths>100);assert.ok(Math.abs(c.p.x-760)<1e-6);
 });
 test('a kill starting a cutscene cancels the remaining sweep',()=>{
  const c=setup('greatsword');
