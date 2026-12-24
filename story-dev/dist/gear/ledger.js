@@ -80,14 +80,14 @@ const StoryLedger=(()=>{
   const id=E.fieldItem(scene,roll);
   return id?groundGear(player,slot,id):null;
  }
- // One shared roll, with a separate interval per Lv.10 militia piece.
+ // Total chance per kill. Divide the winning interval evenly across all eligible pieces.
  // Keep codex names in route order with the actual drop rules.
  const eastRoadDrops=new Map([
-  ['cloverRabbit',{name:'클로버 토끼',militia:5,rabbit:true}],
-  ['puffRabbit',{name:'솜털 토끼',militia:5,rabbit:true}],
-  ['dewFrog',{name:'이슬방울개구리',militia:6}],
-  ['poppyFox',{name:'꽃꼬리여우',militia:7}],
-  ['barleyPheasant',{name:'보리깃꿩',militia:8}]
+  ['cloverRabbit',{name:'클로버 토끼',militia:3,rabbit:true}],
+  ['puffRabbit',{name:'솜털 토끼',militia:3,rabbit:true}],
+  ['dewFrog',{name:'이슬방울개구리',militia:4}],
+  ['poppyFox',{name:'꽃꼬리여우',militia:4.5}],
+  ['barleyPheasant',{name:'보리깃꿩',militia:5}]
  ]);
  const rabbitPieces=['shared_rabbit_hat','shared_rabbit_boots'];
  const isMilitia=it=>it.warriorBasic&&it.job==='warrior'&&it.level===10;
@@ -99,10 +99,11 @@ const StoryLedger=(()=>{
  }
  function militiaGear(player,slot,species,roll=Math.random()){
   const rate=eastRoadDrops.get(species)?.militia;
-  if(!rate||!Number.isFinite(roll)||roll<0||roll>=1)return null;
+  if(!rate||!Number.isFinite(roll)||roll<0||roll>=rate/100)return null;
   const api=window.LeafFirstJob;
-  const item=api?.stock?.filter(isMilitia)
-   .find((_,i)=>roll<(i+1)*rate/100);
+  const pool=api?.stock?.filter(isMilitia);
+  if(!pool?.length)return null;
+  const item=pool[Math.floor(roll/(rate/100)*pool.length)];
   if(!item)return null;
   api.basicIcons().catch(()=>{});
   return makeDrop(player,slot,item.id,false);
@@ -113,7 +114,7 @@ const StoryLedger=(()=>{
   // Each rabbit can also drop either or both pieces, even on a militia hit.
   if(eastRoadDrops.get(species)?.rabbit){
    for(const id of rabbitPieces)
-    if(random()<.03&&first(id))result.push(makeDrop(player,slot,id,false));
+    if(random()<.005&&first(id))result.push(makeDrop(player,slot,id,false));
   }
   return result;
  }

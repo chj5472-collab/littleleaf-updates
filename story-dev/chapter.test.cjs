@@ -2734,35 +2734,37 @@ test('codex lists only the actual east-road monsters and preserves the glove que
  assert.equal(gear.source({job:'warrior'},gloves,true),c.LeafMilly.title);
  assert.equal(gear.source({job:'mage'},hat,true),rabbits);
 });
-test('five east-road species roll one of nine Lv.10 militia pieces at 5/5/6/7/8% each',()=>{
+test('five east-road species roll one of nine Lv.10 militia pieces at 3/3/4/4.5/5% total',()=>{
  const {s,c,p,get,f8,ledger}=eastGearLab();
  const api=c.LeafFirstJob,ids=Array.from(api.stock.filter(it=>it.level===10),it=>it.id);
  assert.equal(ids.length,9);assert.equal(api.enabled,false);
  assert.equal(ledger.militiaGear(p,0,'blightGuard',0),null);
  assert.equal(ledger.fieldGear(p,0,'darkSanctum',0).itemId,'iron_dagger');
  for(const [map,species,pct] of [
-  ['cloverMeadow','cloverRabbit',5],['dandelionWay','puffRabbit',5],
-  ['dewbrookMeadow','dewFrog',6],['poppyHill','poppyFox',7],['barleyFields','barleyPheasant',8]
+  ['cloverMeadow','cloverRabbit',3],['dandelionWay','puffRabbit',3],
+  ['dewbrookMeadow','dewFrog',4],['poppyHill','poppyFox',4.5],['barleyFields','barleyPheasant',5]
  ]){
   const counts=new Map();
-  for(let n=0;n<10000;n++){
-   const id=ledger.militiaGear(p,0,species,n/10000)?.itemId;
+  for(let n=0;n<90000;n++){
+   const id=ledger.militiaGear(p,0,species,(n+.5)/90000)?.itemId;
    counts.set(id,(counts.get(id)||0)+1);
   }
   assert.deepEqual(ids.map(id=>counts.get(id)),Array(9).fill(pct*100));
-  assert.equal(counts.get(undefined),10000-900*pct);
-  if(pct>5)assert.deepEqual(Array.from(ledger.eastRoadGear(p,0,species,()=>0),d=>d.itemId),[ids[0]]);
+  assert.equal(counts.get(undefined),90000-900*pct);
+  assert.equal(ledger.militiaGear(p,0,species,pct/100),null);
+  assert.equal(ledger.militiaGear(p,0,species,pct/100-1e-10).itemId,ids.at(-1));
+  if(pct>3)assert.deepEqual(Array.from(ledger.eastRoadGear(p,0,species,()=>0),d=>d.itemId),[ids[0]]);
   f8();get('lab-map').value=String(s.ids[map]);get('lab-go').onclick();
   p.job=map==='cloverMeadow'?null:'warrior';p.level=11;
   const m=c.mobs[0];assert.equal(m.monsterId,species);
   p.x=m.x;p.y=m.base;m.alive=false;
   const old=vm.runInContext('Math.random',c);
-  vm.runInContext('Math.random=()=>.21',c);
+  vm.runInContext('Math.random=()=>.021',c);
   const count=p.gear?.inventory?.length||0;
   try{s.killed(m,'basic');s.killed(m,'basic');s.pickup();s.collectField(.8)}
   finally{c.randomRestore=old;vm.runInContext('Math.random=randomRestore',c)}
   assert.equal(p.gear.inventory.length,count+1);
-  const expected=ids[Math.floor(21/pct)];
+  const expected=ids[Math.floor(2.1*ids.length/pct)];
   assert.equal(p.gear.inventory.at(-1).itemId,expected);
   assert(p.gear.collection.includes(expected));
   const saved=JSON.stringify(p.gear.inventory.map(r=>r.uid));
@@ -2770,15 +2772,15 @@ test('five east-road species roll one of nine Lv.10 militia pieces at 5/5/6/7/8%
  }
 });
 
-test('each rabbit rolls two independent 3% bonuses, with no glove or militia requirement',()=>{
+test('each rabbit rolls two independent 0.5% bonuses, with no glove or militia requirement',()=>{
  const {p,ledger}=eastGearLab();
  const hat='shared_rabbit_hat',boots='shared_rabbit_boots';
  for(const species of ['cloverRabbit','puffRabbit']){
   const outcome=(...rolls)=>Array.from(ledger.eastRoadGear(p,0,species,()=>rolls.shift()),d=>d.itemId);
-  assert.deepEqual(outcome(.45,.03,.03),[]);
-  assert.deepEqual(outcome(.45,.029999,.03),[hat]);
-  assert.deepEqual(outcome(.45,.03,.029999),[boots]);
-  assert.deepEqual(outcome(.45,.029999,.029999),[hat,boots]);
+  assert.deepEqual(outcome(.03,.005,.005),[]);
+  assert.deepEqual(outcome(.03,.004999,.005),[hat]);
+  assert.deepEqual(outcome(.03,.005,.004999),[boots]);
+  assert.deepEqual(outcome(.03,.004999,.004999),[hat,boots]);
   assert.deepEqual(outcome(0,0,0),['warrior_basic_10_greatsword',hat,boots]);
  }
 });

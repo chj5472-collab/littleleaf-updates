@@ -2385,7 +2385,7 @@ test('promoted acquisition order appends militia pickups after all visible gear 
  const fresh=()=>bagCells(bag).flatMap((cell,i)=>cell.querySelector('.lb-new')?[i+1]:[]);
  c.openMenu('inventory');
  const previous=labels();assert.equal(previous.length,39);
- for(const roll of [.06,.01]){
+ for(const roll of [.005,.001]){
   const drop=ledger.militiaGear(c.p,0,'cloverRabbit',roll);
   assert.ok(ledger.collectGear(c.p,0,drop));
  }
