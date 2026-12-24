@@ -502,3 +502,26 @@ test('hover and equipped panels omit comparisons, sources and empty option label
   }
  }
 });
+
+test('warrior fronts fit inherited accessories without pasting inventory tiles over limbs',async()=>{
+ const {c}=boot();
+ const noop=()=>{},art={},body={decode:noop,naturalWidth:377,naturalHeight:966};
+ const calls=[],stack=[];
+ const ctx=new Proxy({
+  save(){stack.push(this.globalCompositeOperation)},restore(){this.globalCompositeOperation=stack.pop()},
+  drawImage(image){calls.push(image)},getImageData(){return {data:[]}},
+  createLinearGradient(){return {addColorStop:noop}}
+ },{get:(o,k)=>k in o?o[k]:noop});
+ c.document.createElement=()=>({getContext:()=>ctx});
+ c.portraitLayer=()=>body;
+ c.LeafSharedArmor={stamp:()=>assert.fail('unexpected inventory tile')};
+ for(const sex of ['male','female'])for(const stage of [0,1,2]){
+  const items=Object.fromEntries(['boots','hat','gloves','cape'].map(slot=>[slot,{slot,starter:true,stage}]));
+  c.LeafFirstJob={eligible:()=>true,load:()=>({items}),starterReady:()=>({hatArt:art}),basicIcons:noop};
+  calls.length=0;
+  const result=await c.LeafJobFront({job:'warrior',gear:{version:1}},sex,{aborted:false});
+  assert.deepEqual(calls,[body,art]);
+  assert.equal(stack.length,0);
+  assert.equal(result.y,884);
+ }
+});

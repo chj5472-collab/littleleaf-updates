@@ -100,6 +100,24 @@ window.LeafSlotPreview=(()=>{
 
 // Fronts are the original 212x333 and 210x330 portraits. Work in a shared
 // 254x400 space, with room outside the silhouette for hats, tools and capes.
+function drawStarterCrown(g,hat,art){
+  if(hat===3){
+   g.translate(43,-54);g.scale(1.32,1.04);
+   g.clip(new Path2D('M0 0H128V107Q100 114 57 96Q34 83 0 112Z'));
+   g.drawImage(art,128,0,128,128,0,0,128,128);
+  }else{
+   g.translate(127,0);g.rotate(hat===1?.14:.18);g.translate(-127,0);
+   if(hat===1){
+    g.translate(32,-34);g.scale(1.03,.88);
+    g.clip(new Path2D('M0 77Q2 56 39 45Q46 5 93 3Q142 3 149 47Q183 54 187 78Q174 97 150 99Q87 75 30 100Q4 94 0 77Z'));
+    g.drawImage(art,254,775,188,125,0,0,188,125);
+   }else{
+    g.translate(36,-72);g.scale(.96,.96);
+    g.clip(new Path2D('M5 105Q8 81 43 78Q56 32 83 32L118 38Q133 17 157 16Q181 15 188 36Q177 26 168 35L145 58L151 71Q180 54 185 80Q189 122 113 122C58 153 1 139 5 105Z'));
+    g.drawImage(art,441,14,224,145,0,0,224,145);
+   }
+  }
+}
 window.LeafSlotFront=async function(sex,mask,signal,tool){
  const tier=i=>!(mask&(1<<i))?0:mask&(1<<(14+i))?3:mask&(1<<(7+i))?2:1;
  const [blade,hat,shirt,pants,gloves,boots,cape]=[0,1,2,3,4,5,6].map(tier);
@@ -189,22 +207,8 @@ window.LeafSlotFront=async function(sex,mask,signal,tool){
  }
  if(hat){
   g.save();
-  if(hat===3){
-   g.translate(43,-54);g.scale(1.32,1.04);
-   g.clip(new Path2D('M0 0H128V107Q100 114 57 96Q34 83 0 112Z'));
-   g.drawImage(atlas[3],128,0,128,128,0,0,128,128);
-  }else{
-   g.translate(127,0);g.rotate(hat===1?.14:.18);g.translate(-127,0);
-   if(hat===1){
-    g.translate(32,-34);g.scale(1.03,.88);
-    g.clip(new Path2D('M0 77Q2 56 39 45Q46 5 93 3Q142 3 149 47Q183 54 187 78Q174 97 150 99Q87 75 30 100Q4 94 0 77Z'));
-    g.drawImage(atlas[1],254,775,188,125,0,0,188,125);
-   }else{
-    g.translate(36,-72);g.scale(.96,.96);
-    g.clip(new Path2D('M5 105Q8 81 43 78Q56 32 83 32L118 38Q133 17 157 16Q181 15 188 36Q177 26 168 35L145 58L151 71Q180 54 185 80Q189 122 113 122C58 153 1 139 5 105Z'));
-    g.drawImage(atlas[2],441,14,224,145,0,0,224,145);
-   }
-  }g.restore();
+  drawStarterCrown(g,hat,atlas[hat]);
+  g.restore();
  }
  if(tool||blade){
   // Route the handle behind the fingers.
@@ -260,7 +264,7 @@ window.LeafJobFront=async function(actor,sex,signal){
  if(!api?.eligible(actor)||actor.gear?.version!==1)return;
  const gear=api.load(actor,true).items;
  if(!Object.keys(gear).length)return;
- await api.starterReady?.(gear);
+ const starter=await api.starterReady?.(gear);
  const shared=window.LeafSharedArmor;
  if(actor.job!=='warrior'){
   const profile={fighter:window.LeafFighterParts,mage:window.LeafMageParts,archer:window.LeafArcherParts}[actor.job];
@@ -307,7 +311,10 @@ window.LeafJobFront=async function(actor,sex,signal){
  // Work in the 360-high unarmed frame. Keep its face, fingers, sleeves,
  // belt, folds and seams, then add fitted pieces at the joint anchors.
  const width=360*body.naturalWidth/body.naturalHeight;
- g.drawImage(body,-width/2,0,width,360);
+ // Female hair extends to the left of the torso. Center the clothes on the spine.
+ const spine=female?7:0;
+ g.translate(spine,0);
+ g.drawImage(body,-width/2-spine,0,width,360);
  const pixels=g.getImageData(240,82,480,720),data=pixels.data;
  const metal=[156,158,173],hide=[136,80,46],fur=[185,166,156];
  const tone=(it,palette)=>it?.rgb??palette[it?.tier];
@@ -315,15 +322,15 @@ window.LeafJobFront=async function(actor,sex,signal){
   tone(shirt,[hide,[195,126,56],[105,119,152],[61,87,65],metal])||(!actor.equipment?.armor?[104,98,52]:null),
   tone(pants,[[207,174,129],[88,60,90],[84,76,86],[65,57,55],metal]),
   tone(gloves,[hide,fur,[94,67,56],[119,92,79],metal]),
-  tone(boots,[hide,[87,60,44],fur,[96,71,60],metal])
+  boots?.starter&&boots.stage===2?[119,58,36]:tone(boots,[hide,[87,60,44],fur,[96,71,60],metal])
  ];
  for(let i=0;i<data.length;i+=4){
   if(!data[i+3])continue;
-  const x=Math.abs((i/4%480)/2-120),y=Math.floor(i/1920)/2-41;
+  const x=Math.abs((i/4%480)/2-120-spine),y=Math.floor(i/1920)/2-41;
   let part=-1;
-  if(x<53&&y>=286)part=3;
-  else if(y>=218&&x<48&&y>=231-x*.28)part=1;
-  else if(x>42&&x<72&&y>=185&&y<246)part=2;
+  if(y>=284)part=3;
+  else if(y>=218&&x<(y>=246?58:45)&&y>=231-x*.28)part=1;
+  else if(x>44&&x<72&&y>=(female?184:191)&&y<(female?240:246))part=2;
   else if(y>=(female?106:120)&&y<=(female?220:233)&&
     (x<28&&y<176||x<39&&y>195||x>=27&&x<55&&y>=(female?109:122)&&y<=(female?132:153)))part=0;
   const rgb=colors[part];if(!rgb)continue;
@@ -333,16 +340,14 @@ window.LeafJobFront=async function(actor,sex,signal){
   for(let j=0;j<3;j++)data[i+j]=rgb[j]*t+(255-rgb[j])*light;
  }
  g.save();g.resetTransform();g.putImageData(pixels,240,82);g.restore();
- if(cape){
-  g.save();g.globalCompositeOperation='destination-over';
-  stamp(cape,-112,105,224,208);g.restore();
- }
+ // Keep trim inside the original silhouette, before painting anything behind it.
+ g.save();g.globalCompositeOperation='source-atop';
  if(shirt){
   const y=female?104:118;
   g.save();g.translate(0,y);
   // Fit the breast panel between the arms, leaving the waist unobstructed.
   stamp(shirt,-42,-2,84,82,'M-27 1L0 10L27 1L23 34L27 54L0 60L-27 54L-23 34Z');
-  if(shirt.tier===2||shirt.tier===4||shirt.set){
+  if(shirt.tier===2||shirt.tier===4||shirt.set&&!shirt.warriorBasic){
    mirror(()=>stamp(shirt,-57,-3,99,90,'M-56 26Q-47 -2 -28 1L-20 17L-36 33Z'));
   }
   g.restore();
@@ -363,22 +368,57 @@ window.LeafJobFront=async function(actor,sex,signal){
      paint('M-49 301L-21 300L-23 328L-34 335L-47 328Z','#81787b');
      paint('M-46 304L-32 303L-36 330Z',steel,null);
     }else paint('M-45 308L-23 319M-23 308L-46 321',null,trim,2);
-   }else stamp(boots,-64,280,99,83,'M-70 278H-14V360H-70Z');
+   }else{
+    const red=boots.starter&&boots.stage===2;
+    const trim=red?'#ffdda0':gold;
+    if(red){
+     const fold=g.createLinearGradient(-52,0,-15,0);
+     ['#79212a','#e65244','#a32628','#671520'].forEach((v,i)=>fold.addColorStop(i/3,v));
+     paint('M-53 285Q-34 290 -15 285L-16 301Q-24 307 -34 301Q-44 307 -52 301Z',fold,trim,1.8);
+     paint('M-34 290L-30 295L-34 300L-38 295Z',trim);
+    }
+    paint('M-51 316L-17 314L-17 322L-51 324Z','#5f3224');
+    paint('M-40 315L-31 314L-31 322L-40 323Z',null,trim,2);
+   }
   });
  }
  if(gloves){
   mirror(()=>{
-   g.save();g.translate(-57,female?196:205);g.rotate(.21);
-   stamp(gloves,-18,-21,69,55,'M-22 -24H15V32H-22Z');g.restore();
+   g.save();g.translate(female?-56:-53,female?198:205);g.rotate(.24);
+   const leaf=gloves.starter&&gloves.stage===2;
+   const cuff=g.createLinearGradient(-12,0,12,0);
+   const shades=leaf?['#592420','#c44a32','#752719']:gloves.warriorBasic&&gloves.tier>=3?['#43404b','#ebe6db','#625961']:['#502c21','#ab7350','#5a3126'];
+   shades.forEach((v,i)=>cuff.addColorStop(i/2,v));
+   paint('M-12 -8Q0 -5 12 -8L11 5Q0 10 -12 5Z',cuff);
+   paint('M-11 -6Q0 -3 11 -6M-10 4Q0 8 10 4',null,gold,1.5);
+   paint('M0 -4L4 0L0 5L-4 0Z',leaf?'#90c664':gold);
+   g.restore();
   });
  }
- if(hat)window.LeafFrontHat(g,hat,stamp,paint,mirror);
+ g.restore();
+ if(cape){
+  g.save();g.globalCompositeOperation='destination-over';
+  if(cape.starter){
+   const [light,mid,dark]=[['#ffdfac','#c79d73','#77533f'],['#94a061','#485427','#22281c'],['#88ceff','#3449ae','#181c59']][cape.stage];
+   mirror(()=>{
+    const fabric=g.createLinearGradient(-88,0,0,0);
+    [light,mid,dark,mid,dark].forEach((color,i)=>fabric.addColorStop(i/4,color));
+    paint('M1 136Q-38 90 -47 135L-92 284Q-59 302 1 310Z',fabric);
+    paint('M-90 280Q-59 298 0 306',null,light,3);
+   });
+  }else stamp(cape,-112,105,224,208);
+  g.restore();
+ }
+ if(hat?.starter&&starter?.hatArt){
+  g.save();g.translate(female?3:0,female?1:13);g.scale(.88,.87);g.translate(-127,0);
+  drawStarterCrown(g,hat.stage+1,starter.hatArt);g.restore();
+ }else if(hat)window.LeafFrontHat(g,hat,stamp,paint,mirror);
  const kit=weapon?.kit??actor.equipment?.weapon;
  const tier=weapon?.tier??-1;
  const inlay=[steel, gold,'#91d7ff','#b1c29f','#ffc07a'][tier]??gold;
  function sword(left){
   g.save();if(!left)g.scale(-1,1);
-  g.translate(-57,female?219:229);g.rotate(.55);
+  g.translate(female?-60:-58,female?223:230);g.rotate(.55);
   if(kit==='greatsword'&&weapon){
    g.rotate(-Math.PI/4);g.scale(1.43,1.43);
    stamp(weapon,-76,-18,96,96);
@@ -396,19 +436,26 @@ window.LeafJobFront=async function(actor,sex,signal){
   g.restore();
  }
  if(weapon?.starter){
-  g.save();g.translate(-57,female?219:229);g.beginPath();g.rect(-100,-30,140,130);g.moveTo(9,0);g.arc(0,0,9,0,2*Math.PI);g.clip('evenodd');
+  g.save();g.translate(female?-60:-58,female?223:230);g.beginPath();g.rect(-100,-30,140,130);g.moveTo(9,0);g.arc(0,0,9,0,2*Math.PI);g.clip('evenodd');
   stamp(weapon,-76,-20,98,98);g.restore();
  }
  if(['greatsword','dualBlades','swordShield'].includes(kit)){
   g.save();g.beginPath();g.rect(-240,-82,480,450);
-  for(const x of [-57,57]){g.moveTo(x+9,female?219:229);g.ellipse(x,female?219:229,9,8,0,0,Math.PI*2)}
+  for(const x of (female?[-60,60]:[-58,58])){g.moveTo(x+9,female?223:230);g.ellipse(x,female?223:230,9,8,0,0,Math.PI*2)}
   g.clip('evenodd');sword(true);if(kit==='dualBlades')sword(false);g.restore();
   if(kit==='swordShield'){
-   g.save();g.translate(62,female?223:231);
+   g.save();g.translate(63,female?238:245);
    if(weapon){
-    const masks=['M29 59A32 34 0 1 0 93 59A32 34 0 1 0 29 59','M61 13L94 48L67 91L33 54Z','M34 16Q60 5 88 16V92H34Z','M15 27L42 20L74 28Q74 67 43 94Q13 76 15 27Z','M17 27L47 18L75 27Q75 69 47 94Q18 71 17 27Z'];
+    const masks=['M31 60A30 32 0 1 0 91 60A30 32 0 1 0 31 60','M61 13L94 48L67 91L33 54Z','M34 16Q60 5 88 16V92H34Z','M15 27L42 20L74 28Q74 67 43 94Q13 76 15 27Z','M17 27L47 18L75 27Q75 69 47 94Q18 71 17 27Z'];
     g.scale(1.54,1.54);g.translate(tier<3?-61:-46,-54);
-    stamp(weapon,0,0,96,96,masks[tier]);
+    if(tier===0&&weapon.warriorBasic){
+     // The catalog blade crosses the upper left rim. Reflect the clean half.
+     g.save();g.clip(new Path2D(masks[0]));
+     g.drawImage(atlas,weapon.rect[0]+61,weapon.rect[1],31,96,61,0,31,96);
+     g.translate(122,0);g.scale(-1,1);
+     g.drawImage(atlas,weapon.rect[0]+61,weapon.rect[1],31,96,61,0,31,96);
+     g.restore();
+    }else stamp(weapon,0,0,96,96,masks[tier]);
    }else{
     paint('M-41 -37L0 -48L41 -37Q42 19 0 55Q-42 19 -41 -37Z','#6a3828',gold,5);
     paint('M-5 -32H5V-13H23V-4H5V27H-5V-4H-23V-13H-5Z',gold);
