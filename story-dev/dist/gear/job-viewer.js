@@ -11,7 +11,7 @@
  const names={
   idle:'대기',belt:'대기 · 허리띠',walk:'걷기',basic:'기본 공격',down:'기본 공격 · 내려베기',up:'기본 공격 · 올려베기',
   slash:'기본 공격 · 베기',thrust:'기본 공격 · 찌르기',jump:'점프',punch:'정권지르기',rock:'돌 던지기',
-  motion:'피격',skills:'하이점프',doubleAttack:'더블 어택',double:'더블 어택',mega:'메가 슬래쉬',megaSlash:'메가 슬래쉬',
+  motion:'피격',skills:'하이점프',doubleAttack:'더블 어택',double:'더블 어택',mega:'돌진 베기',megaSlash:'돌진 베기',
   ironGuard:'아이언 가드',twinMoon:'쌍월참',magicBolt:'매직 볼트 · 파이어볼',forwardCast:'매직 볼트 · 파이어볼',
   frostNova:'얼음 방패',meteor:'메테오',twinShot:'더블 샷',keenEye:'샤프 아이즈',piercingShot:'피어싱 샷',
   backstep:'백스텝','arrow-rain':'애로우 레인',chain:'연환권',gale:'질풍각',flashStep:'순보',skybreaker:'천붕권',

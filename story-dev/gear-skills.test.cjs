@@ -375,7 +375,7 @@ test('trade hand follows moving windows, yields to confirmations and stops after
  const pants=new N('button'),drop=new N('section'),sell=new N('button','lm-checkout');
  body.append(pants,drop,sell);
  let modal=false,step={node:pants,label:'바지를 끌어다 놓으세요',destination:drop};
- Object.assign(c,{Story:{paused:false},innerWidth:1280,innerHeight:720,LeafGearUI:{tradeGuide:()=>step}});
+ Object.assign(c,{Story:{paused:false,codexLesson:()=>false},innerWidth:1280,innerHeight:720,LeafGearUI:{tradeGuide:()=>step}});
  Object.assign(c.document,{body,querySelector:()=>modal?{}:null});
  const tick=c.LeafTradeGuide.tick;
  drop.getBoundingClientRect=()=>({left:20,top:120,width:200,height:400});
@@ -399,7 +399,7 @@ test("Duncan's hand moves from inventory to the knife and disappears on equip",(
  body.append(button,knife);
  p.story={id:'knife',status:'active',count:0,knifeUid:'gift'};
  let step={node:button,label:'인벤토리를 열어 보세요'};
- Object.assign(c,{Story:{paused:false},innerWidth:1280,innerHeight:720,LeafGearUI:{tradeGuide:()=>step}});
+ Object.assign(c,{Story:{paused:false,codexLesson:()=>false},innerWidth:1280,innerHeight:720,LeafGearUI:{tradeGuide:()=>step}});
  Object.assign(c.document,{body,querySelector:()=>null});
  const tick=c.LeafTradeGuide.tick;
  tick();const pointer=$('trade-guide');
