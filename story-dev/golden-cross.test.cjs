@@ -84,7 +84,7 @@ test('all three weapons permit a second double attack at 500 ms, not before',()=
   assert.equal(p.mp,76);
  }
 });
-for(const kit of kits)test(kit+' second strike follows first targets only, even after knockback',()=>{
+for(const kit of kits)test(kit+' both slashes start a pair and follow through knockback',()=>{
  const {a,c,fx,mob}=boot(kit);
  const moved=mob(116,0),dead=mob(116,0),removed=mob(116,0);
  fx.step(a);
@@ -94,6 +94,18 @@ for(const kit of kits)test(kit+' second strike follows first targets only, even 
  moved.x+=400;dead.alive=false;c.mobs.pop();
  const late=mob(116,0);
  step(11);assert.equal(moved.times.length,1);
- step(12);step(14);step(14);
- assert.deepEqual([moved,dead,removed,late].map(m=>m.times.length),[2,1,1,0]);
+ step(12);step(17);step(17);
+ assert.deepEqual([moved,dead,removed,late].map(m=>m.times.length),[2,1,1,2]);
+});
+for(const kit of kits)for(const dir of [-1,1])test(kit+' '+dir+' either blade gives two hits total, including second-only tip',()=>{
+ for(const hz of [15,30,60,144]){
+  const {a,fx,mob}=boot(kit,dir);
+  const lower=mob(151,0,7,3),upper=mob(181,-131,13,7),both=mob(116,0,68,26),outside=mob(280,0);
+  for(let i=1;i<=Math.ceil(a.duration*hz);i++){
+   a.elapsed=i/hz;fx.step(a);
+   if(lower.times.length===1)lower.x+=dir*400;
+  }
+  assert.deepEqual([lower,upper,both,outside].map(m=>m.times.length),[2,2,2,0]);
+  assert.ok(lower.times[0]>=a.cross.start+10/50-1e-7);
+ }
 });
