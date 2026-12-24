@@ -18,7 +18,7 @@ window.LeafHarvest=(()=>{
    me('아니? 기사가 된다는 게 이런 거구나 싶어서.'),k('그래? 잘됐네.'),k('너도 이제 기사잖아.','happy'),
    me('……어?'),k('저기 스무 포대 남았다. 반씩 하자.'),me('………….')],{auto:true}),
   row(15,'뜻밖의 재회','kyle',1590,[k('열 포대씩이라며. 왜 내가 열한 개냐?'),me('마지막 하나는 네가 먼저 들었잖아.'),
-   k('……다음엔 네가 먼저 들어라. 촌장님이 우리 기다리셔. 저기 샘 건너편이야.')]),
+   k('……다음엔 네가 먼저 들어라. 촌장님이 우리 기다리셔. 저기 큰 나무 오른쪽에 계셔.')]),
   row(15,'기사의 첫 번째 임무','barley_howard',810,[elder('자네들이 칼데온에서 온 기사들이군. 포대 나르는 솜씨가 제법이던데!'),
    me('혹시 내일도 포대를 나릅니까?'),elder('하하, 내일 나를 보리가 남아 있어야 말이지. 브루노가 밭에서 밤을 새웠다네. 가 보게.')]),
   row(15,'황금빛 들판의 불청객','barley_bruno',455,[line('barley_bruno','저기 좀 봐. 고개 숙인 이삭이 저녁까지 그대로 있잖아. 오늘은 나도 두 발 뻗고 자겠네.')],
@@ -33,7 +33,7 @@ window.LeafHarvest=(()=>{
    k('시작!','serious'),me('……동시에 닿았는데?'),k('비긴 걸로 치자. 꼬맹이들이 벌써 세 번째로 우릴 부르고 있거든.')]),
   row(17,'아이들의 비밀','barley_lucy',620,[line('barley_theo','다 찾았다! 이건 누나 거, 이건 내 거…… 이건 기사님 거!'),
    me('보리 이삭으로 만든 검이네?'),line('barley_lucy','축제에선 진짜 칼 들면 안 돼요. 이걸 차고 와요!','happy')],
-   {order:'테오가 마을에 숨긴 보물 세 개를 같이 찾아 주세요. 샘 양쪽이랑 창고 뒤도 살펴봐요!',sites:[225,1180,1870],label:'숨겨 둔 보물'}),
+   {order:'테오가 마을에 숨긴 보물 세 개를 같이 찾아 주세요. 마을 왼쪽 끝이랑 테오 옆, 촌장님 뒤를 살펴봐요!',sites:[225,1180,1870],label:'숨겨 둔 보물'}),
   row(17,'마지막 수확제 준비','barley_marta',1400,[line('barley_marta','덕분에 사과 수레가 들어왔어. 자, 맛 좀 볼래? 뜨거우니까 살살 불어서 먹어.')],
    hunt('brookwoodTrail','밤송이고슴도치',60,'여울목 숲길에 밤송이고슴도치가 가득해. 수레가 지날 수 있게 60마리만 부탁해.')),
   row(17,'오랜만의 평화','barley_howard',810,[elder('자, 올해의 첫 빵은 우리 작은 기사들이 잘라 주겠나?'),line('barley_theo','보리 검으로요?!'),
@@ -97,7 +97,7 @@ window.LeafHarvest=(()=>{
  const xp=q=>Math.round(xpToNextLevel(q.level)*.2);
  const blocked=q=>p.level<(q.minimum||0);
  const ids={'보리쥐':['barleyMouse','barleyRat'],'통통참새':['plumpSparrow','chubbySparrow'],'밀짚너구리':['strawRaccoon'],
-  '돌뿔염소':['stoneHornGoat','stoneGoat'],'밤송이고슴도치':['chestnutHedgehog'],'톱니지네':['coil'],'사슬기병':['pike'],'아르덴':['arden']};
+  '돌뿔염소':['stoneGoat','stoneHornGoat'],'밤송이고슴도치':['chestnutHedgehog'],'톱니지네':['coil'],'사슬기병':['pike'],'아르덴':['arden']};
  const items={barley_flour:'밀가루 자루',hoist_cog:'맞물림 톱니'};
  const seen=new WeakSet();
  function roll(m,random=Math.random){
@@ -129,7 +129,7 @@ window.LeafHarvest=(()=>{
    const map=index(target),objectives=[];
    function add(kind,label,n,total){objectives.push({kind,label,count:done?total:n,total})}
    if(!done&&blocked(q))add('level',q.minimum+'레벨 달성',p.level,q.minimum);
-   else if(!report){
+   else if(!report||q.order||q.sites){
     if(!started||!q.order&&!q.sites)add('talk',q.auto?'보리여울 마을 도착':names[q.npc]+' 만나기',0,1);
     else{
      if(q.total){add('kill',q.target+' 토벌',s.kills,q.total);objectives.at(-1).monsterId=ids[q.target][0]}
@@ -139,22 +139,30 @@ window.LeafHarvest=(()=>{
    }else add('talk',names[q.npc]+'에게 '+(q.start?'말 걸기':'보고'),0,1);
    return {id:'harvest:'+(i+1),level:q.level,title:q.title,type:'main',npcId:q.npc,npc:names[q.npc],
     requestMap:index(q.base),map,region:MAPS[map]?.name||'',targetNpcId:target===q.base?q.npc:undefined,
-    description:report?objectives[0].label:q.order||objectives[0].label,objectives,
+    description:report?names[q.npc]+'에게 보고':q.order||objectives[0].label,objectives,
     status:done?'completed':report?'ready':'active',claimed:done,reward:{xp:done?s.paid[i]:xp(q),coins:0,items:[]}};
   });
  }
  const dialogue=(...lines)=>({type:'dialogue',lines});
  const fade=(opacity,ms=380)=>({type:'fade',opacity,ms});
  const focus=(x,zoom=1.18,ms=650)=>({type:'focus',x,zoom,ms});
+ const walkTime=distance=>Math.max(80,Math.round(Math.abs(distance)*1000/(typeof playerWalkSpeed==='number'?playerWalkSpeed:260)));
  const actor=(ms,update)=>({type:'actor',ms,update});
  let scene=null;
  function script(i,q,r){
   const a=q.lines,steps=[focus(Math.max(0,Math.min(WORLD,p.x)),1.1,280)];
-  if(i===0)return [fade(1),focus(1820,1,60),fade(0,650),{type:'face',dir:-1},
-   {type:'walk',x:1730,ms:1400,follow:true},dialogue(...a.slice(0,5)),focus(1620,1.22),
+  if(i===0)return [fade(1),focus(p.x,1,60),fade(0,650),
+   {type:'walk',x:1730,ms:walkTime(p.x-1730),follow:true},{type:'face',dir:-1},dialogue(...a.slice(0,5)),focus(1620,1.22),
    actor(900,t=>{r.kx=1380+210*t;r.sack=1;r.walk=t<1}),dialogue(...a.slice(5,11)),
-   actor(350,t=>{r.sack=1-t}),dialogue(...a.slice(11)),fade(1),{type:'wait',ms:650},fade(0)];
-  if(i===7)return [...steps,dialogue(...a.slice(0,3)),actor(640,t=>{r.spar=t}),dialogue(...a.slice(3))];
+   actor(800,t=>{r.sack=1-t}),dialogue(...a.slice(11)),fade(1),{type:'wait',ms:650},fade(0)];
+  // Leave room for the two sprites even when talk was pressed on top of Kyle.
+  if(i===1||i===7){
+   const x=at(q),side=p.x<x?-1:1;
+   if(p.y===GROUND&&Math.abs(p.x-x)<94)
+    steps.push({type:'walk',x:x+side*96,ms:walkTime(96-Math.abs(p.x-x))});
+   steps.push({type:'face',dir:-side});
+  }
+  if(i===7)return [...steps,dialogue(...a.slice(0,3)),actor(1120,t=>{r.spar=t}),dialogue(...a.slice(3))];
   if(i===10)return [fade(1),actor(20,()=>{r.night=true}),fade(0),dialogue(...a.slice(0,2)),focus(p.x,1.28),
    actor(900,t=>{r.glow=Math.sin(Math.PI*t)}),dialogue(...a.slice(2)),focus(p.x,1,530),
    actor(1800,t=>{r.leaf=t}),fade(1),actor(30,()=>{r.night=false;r.leaf=null}),fade(0)];
@@ -186,7 +194,10 @@ window.LeafHarvest=(()=>{
  function tick(){
   if(!unlocked()||location()!==town||busy()||p.y!==GROUND)return;
   const s=state();
-  if(s?.i===0&&p.hp>0)void play(s,rows[0],'finish');
+  if(s?.i===0&&p.hp>0){
+   prepareKyle();
+   void play(s,rows[0],'finish');
+  }
  }
  const person=q=>MAPS[p.map]?.npcs?.find(n=>n.npcId===q.npc||n.id===q.npc);
  const at=q=>person(q)?.x??(MAPS[p.map]?.harvest&&q===rows[10]?2490:MAPS[p.map]?.harvest?.hosts?.[q.npc])??q.x;
@@ -211,11 +222,15 @@ window.LeafHarvest=(()=>{
  }
  // Kyle is a scene sprite. No combat entity, party state, collision or damage hook.
  let sheet,walkSheet;
- function kyle(g,x,t,frame=0,walking=false){
+ function prepareKyle(){
   if(typeof Image==='undefined')return;
   if(!sheet){sheet=new Image();sheet.src='assets/story/caldeon/kyle.webp'}
+  if(!walkSheet){walkSheet=new Image();walkSheet.src='assets/story/caldeon/kyle-walk.webp'}
+ }
+ function kyle(g,x,t,frame=0,walking=false){
+  prepareKyle();
+  if(!sheet)return;
   if(walking){
-   if(!walkSheet){walkSheet=new Image();walkSheet.src='assets/story/caldeon/kyle-walk.webp'}
    if(walkSheet.naturalWidth){
     const n=Math.floor(x/12)%8;
     g.drawImage(walkSheet,n%4*280,Math.floor(n/4)*280,280,280,x-79,GROUND-148,158,158);
@@ -254,7 +269,7 @@ window.LeafHarvest=(()=>{
   g.save();
   if(r?.i===0&&r.kx==null){
    g.save();g.font='bold 24px serif';g.textAlign='center';g.shadowColor='#312810';g.shadowBlur=5;
-   g.fillStyle='#fff2c4';g.fillText('보리여울 마을',1820,GROUND-365);g.restore();
+   g.fillStyle='#fff2c4';g.fillText('보리여울 마을',cam+W/2,GROUND-365);g.restore();
   }
   if(r?.night&&!window.LeafHarvestMaps){
    g.fillStyle='rgba(22,20,70,.53)';g.fillRect(0,0,WORLD,GROUND+240);
@@ -272,7 +287,7 @@ window.LeafHarvest=(()=>{
    g.strokeStyle='#924884';g.lineWidth=2;g.beginPath();g.moveTo(-16,-8);g.lineTo(23,13);g.stroke();g.restore();
   }
   if(r&&[0,1,7,10,20].includes(s.i)&&r.mode==='finish'&&(s.i!==0||r.kx!=null)){
-   const x=r.kx??(s.i===1||s.i===7?at(q):p.x+118);
+   const x=r.kx??(s.i===1||s.i===7?at(q):s.i===10?at(q)-205:p.x+118);
    if(!window.LeafKyleAct?.scene(g,x,GROUND,s.i,r,t,x>p.x?-1:1)){
     const frame=r.spar==null?0:Math.min(15,Math.floor(r.spar*16));
     kyle(g,x,t,frame,r.walk);
@@ -299,8 +314,14 @@ window.LeafHarvest=(()=>{
   if(!r&&q.sites&&issued(s,q)&&map===(q.field||q.base))q.sites.forEach((x,j)=>{
    if(s.sites.includes(j))return;
    const y=GROUND-36+Math.round(4*Math.sin(t*3+j));
-   g.fillStyle='#88522a';g.fillRect(x-15,y,30,24);g.fillStyle='#ffdc7c';g.fillRect(x-16,y+5,32,4);g.fillRect(x-3,y,6,17);
-   Story.npcName(g,q.label+' · '+Story.control('talk'),x,y-22,undefined,'active');
+   if(map===town){
+    g.fillStyle='#88522a';g.fillRect(x-15,y,30,24);g.fillStyle='#ffdc7c';g.fillRect(x-16,y+5,32,4);g.fillRect(x-3,y,6,17);
+   }else{
+    g.fillStyle='#ffe594';g.beginPath();g.moveTo(x-9,y);g.lineTo(x+9,y);g.lineTo(x,y+11);g.fill();
+   }
+   const site=MAPS[p.map].harvest?.objects?.find(o=>o.x===x);
+   const label=map===town||!site?q.label:map==='ag_under'?site.label+' · 주민 구조':site.label;
+   Story.npcName(g,label+' · '+Story.control('talk'),x,y-22,undefined,'active');
   });
   g.restore();
  }

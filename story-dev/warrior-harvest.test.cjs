@@ -62,6 +62,10 @@ test('22 quests, manual reports, fixed XP, ground pickup, reload and solo Arden 
    if(j===3)c.p=JSON.parse(JSON.stringify(c.p));
   }
   check(i);assert.equal(s().kills,n);assert.equal(h.log().at(-1).status,'ready');assert.equal(c.mobs.length,0);
+  const ready=h.log().at(-1);
+  assert(ready.objectives.length&&ready.objectives.every(o=>o.count===o.total&&o.kind!=='talk'));
+  assert.equal(ready.map,c.Story.ids[i>=15?'ashgate':'boriyeoul']??c.MAPS.findIndex(m=>m.storyId==='ashgate'));
+  if(i===6)assert.equal(ready.objectives[0].monsterId,'stoneGoat');
   await report(x);check(i+1);assert.equal(c.awards[i],20*h.log()[i].level);
   if(i===6){
    await town(1590);await town(620);await town(225);assert(!h.talk());await town(1180);await town(1870);await town(620);
@@ -184,4 +188,23 @@ test('only six Ashgate field species offer shadows and the two armor drops in th
   }
  }
  assert.equal(found.size,6);
+});
+
+test('village entrance tracks the actual arrival and Kyle has room for his sword',async()=>{
+ for(const x of [2832,320]){
+  const {c,h,go}=setup();
+  c.WORLD=3152;go('boriyeoul',x);h.tick();await flush();
+  const intro=c.scenes.at(-1),walk=intro.find(e=>e.type==='walk');
+  assert.equal(intro.find(e=>e.type==='focus').x,x);
+  assert.equal(walk.ms,Math.round(Math.abs(x-walk.x)*1000/260));
+  assert.equal(intro.find(e=>e.type==='face').dir,-1);
+  assert.equal(intro.find(e=>e.type==='actor'&&e.ms===800)?.ms,800);
+  c.p.story.journal.harvest.i=7;
+  go('boriyeoul',1590);assert(h.talk());await flush();
+  const spar=c.scenes.at(-1);
+  assert.equal(spar.find(e=>e.type==='walk').x,1686);
+  assert.equal(spar.find(e=>e.type==='face').dir,-1);
+  assert.equal(spar.find(e=>e.type==='actor').ms,1120);
+  assert.equal(c.mobs.length,0);
+ }
 });
