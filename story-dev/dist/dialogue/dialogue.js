@@ -346,8 +346,49 @@ const StoryDialogue=(()=>{
   target.style.transform=player?'scaleX(-1)':'none';
   return true;
  }
+ // Captions may only have a display name. Use full titles for names shared with other towns.
+ const harvestFaces=new Map(),harvestNames=new Map();
+ function registerFaces(sheet,people){
+  people.forEach(([id,...labels],cell)=>{
+   harvestFaces.set(id,{sheet,cell,span:people.length===1?1:2});
+   for(const label of labels)harvestNames.set(label,id);
+  });
+ }
+ registerFaces('village',[
+  ['barley_howard','촌장 하워드'],['barley_bruno','농장주 브루노'],
+  ['barley_emil','풍차지기 에밀'],['barley_marta','요리사 마르타']
+ ]);
+ registerFaces('festival',[
+  ['barley_lucy','루시'],['barley_theo'],['barley_betty','목동 베티'],['barley_rosie','로지']
+ ]);
+ registerFaces('gate',[
+  ['edda','성문대장 에다','에다와 교대조'],['ren','마부 렌'],['ren_injured'],['lin','신호수 린']
+ ]);
+ registerFaces('workshop',[
+  ['mol','수리공 몰'],['otto','기관사 오토','칼데온의 오토'],
+  ['pio','종이장이 피오'],['gara','퇴역병 가람']
+ ]);
+ registerFaces('black-cloak',[['black_cloak','검은 망토의 남자']]);
+ function portraitMap(){
+  return typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map]?.storyId;
+ }
+ function paintHarvest(target,who,npcId){
+  let id=npcId||harvestNames.get(who)||who;
+  if(!npcId&&portraitMap()==='boriyeoul'){
+   if(who==='테오')id='barley_theo';
+   if(who==='브루노')id='barley_bruno';
+  }
+  if(id==='ren'&&portraitMap()==='ag_road')id='ren_injured';
+  const face=harvestFaces.get(id);
+  if(!face)return false;
+  setPortrait('dialogue/harvest/'+face.sheet+'.webp',face.span,face.span,face.cell,target);
+  target.dataset.face=id;
+  target.dataset.expression='neutral';
+  target.style.transform='none';
+  return true;
+ }
  function paintSpeaker(target,who,line,expression,npcId){
-  return paintExpression(target,castOf(who,npcId),line,expression);
+  return paintExpression(target,castOf(who,npcId),line,expression)||paintHarvest(target,who,npcId);
  }
  function show(){
   summary.hidden=true;
@@ -359,7 +400,8 @@ const StoryDialogue=(()=>{
   if(entry.demonstration&&job.mode==='offer')job.q.onDemonstration?.();
   const npcId=entry.npcId||job.q.npcId;
   const speaker=entry.speaker??(phrase.startsWith('~')?'엘리나':job.q.npc);
-  const actor=phrase.startsWith('@')?'player':castOf(speaker,entry.speaker||phrase.startsWith('~')?entry.npcId:npcId);
+  const speakerId=entry.speaker||phrase.startsWith('~')?entry.npcId:npcId;
+  const actor=phrase.startsWith('@')?'player':castOf(speaker,speakerId);
   const hero=actor==='player';
   full=phrase.replace(/^[@~]/,'');cursor=0;
   name.textContent=hero?custom.name:speaker;
@@ -367,7 +409,8 @@ const StoryDialogue=(()=>{
   card.classList.toggle('ld-quiet',hero&&['alarm','farewell','ash','rage'].includes(job.q.id));
   const last=portrait.dataset.face;
   const guide=hero&&job.mode==='guide'?({ash:'serious',rage:'angry',flower:'neutral'})[job.q.id]:null;
-  if(!paintExpression(portrait,actor,full,entry.expression??guide)){
+  const face=entry.caldeonFace??job.q.caldeonFace,capital=Number.isInteger(face)&&face>=0&&face<15;
+  if(!paintExpression(portrait,actor,full,entry.expression??guide)&&(capital||!paintHarvest(portrait,speaker,speakerId))){
    const person=typeof Windhaven!=='undefined'&&
     (Windhaven.npc(npcId)||Windhaven.data.windhaven.npcs.find(n=>n.npcName===speaker));
    const merchant=person&&person.npcId!=='leon'&&(person.npcName===speaker||(!entry.speaker&&job.q.npc===speaker));
@@ -376,7 +419,6 @@ const StoryDialogue=(()=>{
    const sheet=elina?'elina':merchant?'merchants':'villagers',columns=elina?2:3;
    const care=elina&&((job.q.id==='dream'&&index<job.lines.length-1)||(job.q.id==='heal'&&(job.mode==='offer'||index<4)));
    const mira=npcId==='miraHarbor';
-   const face=entry.caldeonFace??job.q.caldeonFace,capital=Number.isInteger(face)&&face>=0&&face<15;
    const sentry=capital&&npcId==='caldeonGuard';
    const caravan=({'로웬':'rowen','마리엔':'marien','테오':'theo'})[speaker];
    const angryRowen=caravan==='rowen'&&(entry.expression==='angry'||(!entry.expression&&infer(null,full)==='angry'));
@@ -389,7 +431,14 @@ const StoryDialogue=(()=>{
    else if(capital)setPortrait('assets/story/caldeon/portraits.webp',4,4,face);
    else if(mira)setPortrait('assets/story/harbor/mira.webp');
    else if(care)setPortrait('dialogue/elina-care.webp');
-   else setPortrait('dialogue/'+sheet+'.webp',columns,columns===3?2:1,slot);
+   else if(slot>=0)setPortrait('dialogue/'+sheet+'.webp',columns,columns===3?2:1,slot);
+   else{
+    // An offscreen voice (???) has no visible identity. Never sample a negative cell.
+    portrait.dataset.face='unknown';
+    portrait.style.backgroundImage='none';
+    portrait.style.backgroundSize='contain';
+    portrait.style.backgroundPosition='center bottom';
+   }
    portrait.style.transform=mira?'scaleX(-1)':'none';
   }
   // A change of expression alone must not make the person slide in again.
