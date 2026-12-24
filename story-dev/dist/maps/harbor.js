@@ -431,7 +431,7 @@ const LeafHarbor=(()=>{
   ['nora',6260,'caldeon_potion']
  ].map(([id,x,target])=>{
   const npc=placeResident(id,city,x);
-  if(id==='nora')Object.assign(npc,{role:'물약 상점',line:'긴 길을 걸어오셨군요. 체력과 마나를 채울 물약을 준비해 뒀어요.'});
+  if(id==='nora')Object.assign(npc,{role:'잡화상점',line:'긴 길을 걸어오셨군요. 체력과 마나를 채울 물약을 준비해 뒀어요.'});
   residents.push(npc);
   return {scene:city,x,y:npc.y,target,name:residentLabel(npc),rangeX:83,rangeY:20,npc};
  });

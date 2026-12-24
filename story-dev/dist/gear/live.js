@@ -823,7 +823,15 @@ window.LeafGearUI=(()=>{
   }
  };
  const windShop=target=>['windhaven_general','windhaven','windvale'].includes(target);
- const supplyOnly=target=>target==='caldeon_potion'||target==='camp'||target==='mia'||windShop(target);
+ // New 잡화상점 use a stable generalStore counter in map.shops. Keep the legacy save keys.
+ function supplyShop({scene,target,generalStore}){
+  if(generalStore)return scene;
+  if(scene==='caldeonCity'&&target==='caldeon_potion')return 'caldeon';
+  if(scene==='village'&&target==='mia')return 'sunleaf';
+  if(scene==='camp'&&target==='camp')return 'camp';
+  if(windShop(target))return 'windhaven';
+  return null;
+ }
  const windGear=target=>['windhaven_weapon','windhaven_armor','windhaven_smith'].includes(target);
  const trading=()=>p.story?.id==='veronTrade'&&p.story.status==='active'&&p.story.count<2;
  function explainHat(visit){
@@ -840,8 +848,12 @@ window.LeafGearUI=(()=>{
   if(!started||menuOpen||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
-  if(p.job&&!window.LeafEquipment.capitalGear(s)&&!(s?.scene==='caldeonCity'&&s.target==='caldeon_potion'))return null;
-  if(!s||!(windGear(s.target)||(s.target==='caldeon_potion'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='caldeon')||(s.scene==='village'&&(s.target==='duncan'||s.target==='mia'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='sunleaf'))||(s.scene==='camp'&&s.target==='camp'&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='camp')||(windShop(s.target)&&window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop==='windhaven')))return null;
+  if(!s)return null;
+  const supply=supplyShop(s);
+  if(p.job&&!s.generalStore&&supply!=='caldeon'&&!window.LeafEquipment.capitalGear(s))return null;
+  if(supply){
+   if(!window.LeafSupplyUI||window.LeafConsumables?.snapshot().shop!==supply)return null;
+  }else if(!windGear(s.target)&&!(s.scene==='village'&&s.target==='duncan'))return null;
   if(typeof LeafHarbor!=='undefined'&&LeafHarbor.armorDirections?.(s))return s;
   if(s.target==='duncan'&&trading())return s;
   if(s.target==='mia'&&p.story?.id==='miaMana'&&p.story.status==='active'&&!p.story.count)return s;
@@ -852,7 +864,6 @@ window.LeafGearUI=(()=>{
   return s;
  }
  const dialog=el('dialog','ll-shop'),body=el('div','ll-shop-body'),prompt=btn('',openShop,'ll-shop-prompt');
- dialog.setAttribute('aria-label','장비 상점');
  prompt.hidden=true;
  const bar=el('header','ll-shop-head');
  const label=el('strong');
@@ -881,8 +892,8 @@ window.LeafGearUI=(()=>{
   const at=available();
   if(!at||store)return false;
   if(typeof LeafHarbor!=='undefined'&&LeafHarbor.armorDirections?.(at))return LeafHarbor.residentTalk();
-  const host=supplyOnly(at.target)?null:bound(true);
-  if(supplyOnly(at.target)&&!(window.LeafMarket&&window.LeafSupplyUI?.market))return false;
+  const only=!!supplyShop(at),host=only?null:bound(true);
+  if(only&&!(window.LeafMarket&&window.LeafSupplyUI?.market))return false;
   // Never alias Windhaven to another merchant or enable preview trading here.
   const smith=at.target==='windhaven_smith';
   if(windGear(at.target)&&(!host?.open||!(smith?host.forge:window.LeafMarket&&host.price&&host.perform)))return false;
@@ -892,18 +903,18 @@ window.LeafGearUI=(()=>{
    bagTab:'장비'};
   try{
    prompt.hidden=true;if(!window.LeafWindows){Story.paused=true;clearHeldInputs()}
-   label.textContent=at.name+(host||supplyOnly(at.target)?'':' · 외형 시험');
+   label.textContent=(at.name||(only?'잡화상점':'장비 상점'))+(host||only?'':' · 외형 시험');
+   dialog.setAttribute('aria-label',label.textContent);
    const visit=store,job=p.job;
    const atCounter=()=>store===visit&&same(visit)&&started&&job===p.job&&
     (job?Story.shopAt()===at:Story.shopAt()?.target===at.target);
    const supplies=window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop;
-   const only=supplyOnly(at.target);
    let supplyMode=only;
    redraw=(message='')=>{
     if(visit!==store||visit.forge)return;
     hideTip();body.replaceChildren();
     if(supplyMode){
-     const current=()=>store===visit&&same(visit)&&!visit.forge&&supplyMode&&started&&Story.shopAt()?.target===at.target;
+     const current=()=>atCounter()&&!visit.forge&&supplyMode;
      const supply=window.LeafSupplyUI.market(visit,at.target,current);
      if(supply)window.LeafMarket({root:body,visit,shop:at.target,host:supply.host,supply,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,redraw,current});
     }else if(window.LeafMarket&&host){
@@ -999,9 +1010,11 @@ window.LeafGearUI=(()=>{
   // The shop prompt still opens directly. Talk uses the standard story card.
   const counter=available();
   if(typeof LeafHarbor!=='undefined'&&LeafHarbor.armorDirections?.(counter))return LeafHarbor.residentTalk();
-  if(counter?.scene==='caldeonCity'){
+  if(counter?.scene==='caldeonCity'||counter?.generalStore&&counter.npc?.line){
    const hero=p,slot=activeCharacterSlot,{npcName,npcId,frame,line}=counter.npc;
-   StoryDialogue.open({id:'caldeon-'+npcId,npc:npcName,npcId,caldeonFace:frame,fieldLines:[line],alwaysShow:true},'field',()=>{
+   const city=counter.scene==='caldeonCity';
+   StoryDialogue.open({id:(city?'caldeon':counter.scene)+'-'+npcId,npc:npcName,npcId,
+    caldeonFace:city?frame:undefined,fieldLines:[line],alwaysShow:true},'field',()=>{
     if(p===hero&&activeCharacterSlot===slot&&Story.shopAt()===counter)openShop();
    });
    return;
@@ -1067,7 +1080,7 @@ window.LeafGearUI=(()=>{
   // The first field frame baselines existing items before the next pickup.
   trackBag();
   const s=store?null:available();
-  if(MAPS[p.map]?.storyId==='village'){prompt.hidden=true;return}
+  if(MAPS[p.map]?.storyId==='village'||s?.generalStore){prompt.hidden=true;return}
   if(prompt.hidden===!!s)prompt.hidden=!s;
   if(!s)return;
   const title=(keyName(bindings.talk)||'대화')+'　'+s.name+(s.target==='windhaven_smith'?' · 장비 강화 / 옵션':'');

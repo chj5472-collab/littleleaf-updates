@@ -193,7 +193,7 @@ window.LeafHarvestMaps=(()=>{
   for(const n of map.harvest.people||[]){
    if(n.x<view-100||n.x>view+w+100)continue;
    if(LeafGateCast.draw(g,n.npcId,n.x,n.y,t,p.x<n.x?-1:1,Math.abs(p.x-n.x)>320?'front':'idle'))
-    Story.npcName?.(g,n.npcName,n.x,n.y-122);
+    Story.npcName?.(g,n.role?n.npcName+' · '+n.role:n.npcName,n.x,n.y-(n.role?146:122));
   }
  }
  function install(maps,ids){
@@ -243,6 +243,13 @@ window.LeafHarvestMaps=(()=>{
    ['barley_lucy','루시',1000],['barley_theo','테오',1140],['barley_howard','촌장 하워드',1840],
    ['barley_marta','요리사 마르타',2700],['barley_rosie','로지',2870]
   ]);
+  const rosie=town.npcs.find(n=>n.npcId==='barley_rosie');
+  if(rosie){
+   rosie.role='잡화상점';
+   rosie.line={line:'어서 오세요! 들녘에 나가시나요?\n물약이랑 귀환 주문서를 챙겨 가세요.',expression:'happy'};
+   (town.shops??=[]).push({scene:town.storyId,target:'boriyeoul_general',generalStore:true,
+    npc:rosie,name:rosie.npcName+' · '+rosie.role,x:rosie.x,y:rosie.y,rangeX:80,rangeY:20});
+  }
   place(get('ashgate'),[['otto','기관사 오토',990],['edda','성문대장 에다',1350],['lin','신호수 린',1660],['gara','퇴역병 가람',2030]]);
   for(let i=1;i<route.length;i++){
    const here=get(route[i]),back=get(route[i-1]),next=get(route[i+1]);

@@ -1557,7 +1557,7 @@ test('Caldeon residents have separate dialogue faces, interaction spots and mini
   assert.equal(map.npcs.length,count);
   if(id==='caldeonCity'){
    assert.deepEqual(Array.from(map.npcs,n=>n.npcId),['blacksmith','weaponMerchant','armorMerchant','nora','caldeonMilly']);
-   const labels=['브루노 · 대장장이','셀린 · 무기 상점','루벤 · 방어구 상점','노라 · 물약 상점'];
+   const labels=['브루노 · 대장장이','셀린 · 무기 상점','루벤 · 방어구 상점','노라 · 잡화상점'];
    assert.deepEqual(Array.from(map.shops,d=>d.name),labels);
    assert.deepEqual(Array.from(c.mini.npcs,n=>n.name),[...labels,'밀리']);
    const child=map.npcs.find(n=>n.npcId==='caldeonMilly');
@@ -2992,12 +2992,8 @@ test('Caldeon errands unlock at 13, persist unique letters, roll 10% drops and r
  assert(p.story.consumables.counts.hp_potion>=5);
 });
 
-test('promoted warrior uses all four Caldeon counters after dialogue and loses access on departure',()=>{
- const {c,p,s,get,f8}=eastGearLab();
- f8();get('lab-map').value=String(s.ids.caldeonCity);get('lab-go').onclick();
- p.job='warrior';p.level=13;p.coins=100000;
- Object.assign(p.story.journal.windhaven,{palaceStep:17,cityIntro:true,arrivedJob:'warrior'});
- const {box,key}=dialogue(c);
+function installMarketLab(c,s){
+ const {box,key,node}=dialogue(c);
  c.StoryDialogue=box;
  const source=name=>fs.readFileSync(__dirname+'/dist/gear/'+name+'.js','utf8');
  vm.runInContext(source('host'),c);
@@ -3009,6 +3005,77 @@ test('promoted warrior uses all four Caldeon counters after dialogue and loses a
   `const el=()=>({setAttribute(){},append(){},replaceChildren(){},querySelector:()=>null,close(){}}),
     btn=(title,fn)=>{buttons[title]=fn;return el()},ids=[],items=[],info={},glyph=el,read=el,tradeView=()=>({}),grades=[],organizer={},capacity=50,cancel=()=>{},pressed=()=>{},hideTip=()=>{};`+
   part(' const windShop=',' let progress=null;')+'})()',c);
+ function load(...files){
+  Object.assign(c,{$:()=>({addEventListener(){}}),DEFAULT_BINDINGS:{},ACTION_NAMES:{},setInterval(){},controlArt(){},validKey(){return true}});
+  for(const file of files)vm.runInContext(source(file),c);
+ }
+ return {box,key,node,load};
+}
+test('잡화상점 keeps the existing merchants, counter IDs and local scroll stock',()=>{
+ const {c,p,s}=warriorLabWorld();
+ for(const [scene,target,shop,scroll] of [
+  ['village','mia','sunleaf','return_sunleaf'],['camp','camp','camp','return_windhaven'],
+  ['windhaven','windhaven_general','windhaven','return_windhaven'],['caldeonCity','caldeon_potion','caldeon','return_caldeon']
+ ]){
+  p.map=s.ids[scene];
+  const map=c.MAPS[p.map],point=map.shops?.find(n=>n.target===target)??map.shop;
+  p.x=scene==='village'?2573:point.x;p.y=574;
+  const desk=s.shopAt(),view=c.LeafConsumables.snapshot();
+  assert.equal(desk.target,target);assert.match(desk.name,/잡화상점/);
+  const npc=desk.npc??map.campMerchant??map.npcs?.find(n=>n.npcId===target)??desk;
+  assert.equal(npc.role,'잡화상점',target);
+  assert.equal(view.shop,shop);assert(view.stock.includes(scroll)&&view.stock.includes('hp_potion'));
+ }
+});
+test('Boriyeoul • Rosie opens the general store after greeting, by day and at the festival',async()=>{
+ const {c,p,s,select}=warriorLabWorld();
+ select('harvest:1');
+ loadFirstJobGear(c);
+ const {box,key,node,load}=installMarketLab(c,s);
+ load('supplies','buyback');
+ const map=c.MAPS[p.map],rosie=map.npcs.find(n=>n.npcId==='barley_rosie');
+ assert.equal(map.storyId,'boriyeoul');assert.equal(rosie.role,'잡화상점');
+ assert.equal(map.npcs.filter(n=>n.npcId===rosie.npcId).length,1);
+ Object.assign(p,{coins:100,x:rosie.x,y:rosie.y});
+ const desk=s.shopAt(),api=c.LeafConsumables,stock=['small_hp_potion','small_mp_potion','hp_potion','mp_potion','mixed_potion','return_nearest'];
+ assert.equal(desk.name,'로지 · 잡화상점');assert.equal(desk.npc,rosie);
+ assert.equal(s.shopAt(rosie.x,rosie.y-21),null);
+ assert.equal(s.shopAt(map.npcs.find(n=>n.npcId==='barley_marta').x,rosie.y),null);
+ for(const link of map.localLinks)assert.equal(s.shopAt(link.x,rosie.y),null);
+ const greet=()=>{
+  c.market=null;c.ACTIONS.talk();assert(box.active());assert(!c.market);
+  assert.equal(node('.ld-portrait').dataset.face,'barley_rosie');
+ };
+ const finish=()=>{for(let i=0;i<10&&box.active();i++)key()};
+ greet();p.x=rosie.x+101;finish();assert(!c.market);
+ for(const night of [false,true]){
+  await c.LeafHarvestMaps.setFestival(night);
+  assert.equal(c.LeafHarvestMaps.evening(),night);
+  p.x=night?rosie.x:map.labSpawn;assert.equal(s.shopAt(),desk);greet();finish();
+  assert(c.shopWindow.valid());assert.equal(api.snapshot().shop,'boriyeoul');
+  const {supply,host,shop,current}=c.market;
+  assert.equal(shop,'boriyeoul_general');assert.deepEqual([...supply.stock],stock);
+  const itemId='hp_potion',count=supply.count(itemId),coins=p.coins;
+  assert(host.perform('buy',{shop,itemId,count,quantity:2,quoted:10}));
+  assert.equal(supply.count(itemId),count+2);assert.equal(p.coins,coins-20);
+  assert(host.checkout(shop,[{kind:'supply',itemId,count:count+2,quantity:1,quoted:3}]));
+  assert.equal(supply.count(itemId),count+1);assert.equal(p.coins,coins-17);
+  let receipt;
+  c.LeafBuyback.draw({replaceChildren(){}},current,()=>{},'',undefined,(_,r)=>{receipt=r});
+  assert.equal(receipt.id,itemId);assert.equal(receipt.cost,4);
+  assert.match(c.LeafBuyback.redeem(p,c.activeCharacterSlot,receipt,current),/재구매 완료/);
+  assert.equal(supply.count(itemId),count+2);assert.equal(p.coins,coins-21);
+  p.x=rosie.x+81;assert(!current());assert(!c.shopWindow.valid());assert.equal(api.snapshot().shop,null);
+  assert(!host.perform('buy',{shop,itemId,count:count+2,quantity:1,quoted:10}));
+  c.shopWindow.close();p.x=rosie.x;assert(!current());
+ }
+});
+test('promoted warrior uses all four Caldeon counters after dialogue and loses access on departure',()=>{
+ const {c,p,s,get,f8}=eastGearLab();
+ f8();get('lab-map').value=String(s.ids.caldeonCity);get('lab-go').onclick();
+ p.job='warrior';p.level=13;p.coins=100000;
+ Object.assign(p.story.journal.windhaven,{palaceStep:17,cityIntro:true,arrivedJob:'warrior'});
+ const {box,key,load}=installMarketLab(c,s);
  for(const at of c.MAPS[p.map].shops.filter(a=>['windhaven_weapon','windhaven_armor'].includes(a.target))){
   p.x=at.x;p.y=574;c.market=null;
   c.ACTIONS.talk();assert(box.active());assert(!c.market);
@@ -3028,8 +3095,7 @@ test('promoted warrior uses all four Caldeon counters after dialogue and loses a
   assert(host.perform('sell',{shop,uid:row.uid,quoted:sell}));assert.equal(p.coins,coins-quoted+sell);
   c.shopWindow.close();assert(!current());
  }
- Object.assign(c,{$:()=>({addEventListener(){}}),DEFAULT_BINDINGS:{},ACTION_NAMES:{},setInterval(){},controlArt(){},validKey(){return true}});
- for(const file of ['supplies','forge'])vm.runInContext(source(file),c);
+ load('supplies','forge');
  const visit=target=>{
   const at=c.MAPS[p.map].shops.find(r=>r.target===target);
   p.x=at.x;p.y=574;c.market=null;c.shopWindow=null;

@@ -50,10 +50,11 @@ window.LeafConsumables=(()=>{
  }
  function shop(){
   if(window.LeafRoads?.atSmith?.())return 'road';
-  const target=Story.shopAt()?.target,town=townAt(MAPS[p.map]);
-  if(target==='caldeon_potion'&&MAPS[p.map]?.storyId==='caldeonCity')return 'caldeon';
+  const desk=Story.shopAt(),target=desk?.target,map=MAPS[p.map],town=townAt(map);
+  if(desk?.generalStore&&desk.scene===map?.storyId&&map.shops?.includes(desk))return map.storyId;
+  if(target==='caldeon_potion'&&map?.storyId==='caldeonCity')return 'caldeon';
   if(town==='sunleaf'&&target==='mia'||town==='windhaven'&&['windhaven_general','windhaven','windvale'].includes(target))return town;
-  if(target==='camp'&&MAPS[p.map]?.storyId==='camp')return 'camp';
+  if(target==='camp'&&map?.storyId==='camp')return 'camp';
   return null;
  }
  function stocked(id,at){

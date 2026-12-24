@@ -63,7 +63,7 @@ const Story=(()=>{
  ['fruit','hill',1,'높은 곳의 열매','루미','저 위에 빨간 열매 보이지? 하나만 따 줘.','열매',1],
  ['stone','hill',2,'겁쟁이 사냥꾼','로빈','멀리 있는 적에게는 돌을 던져 봐. 이번 수련을 위해 돌 던지기를 알려 줄게.','돌',5],
  ['heal','village',3,'다친 상처','미아','상처가 났구나. 물약을 마셔 보렴.','물약',1],
- ['miaMana','village',3,'마나를 채우는 한 모금','미아','미아의 물약 상점에서 마나 물약 한 병을 사고 직접 마셔 보자.','마나 물약 구매와 사용',2],
+ ['miaMana','village',3,'마나를 채우는 한 모금','미아','미아의 잡화상점에서 마나 물약 한 병을 사고 직접 마셔 보자.','마나 물약 구매와 사용',2],
  ['knife','village',3,'나만의 작은 검','던컨','네 손에 맞는 단검을 준비했단다.','단검 착용',1],
  ['veronTrade','village',3,'장비 구매 및 판매','던컨','던컨에게 언덕에서 얻은 바지 한 벌을 팔고 밀짚모자를 사서 써 보자.','바지 판매와 밀짚모자 구매·장착',3],
  ['flower','flowers',4,'아주머니가 좋아하는 꽃','엘리나','저녁 먹기 전에 하얀 별꽃을 조금만 꺾어다 줄래?','별꽃',5],
@@ -183,7 +183,7 @@ const Story=(()=>{
  const sunleafResidents=Object.freeze([
   Object.freeze({npcName:'베론',x:1060}),
   Object.freeze({npcName:'던컨',x:1682,target:'duncan',role:'장비 상점',name:'던컨의 장비 상점'}),
-  Object.freeze({npcName:'미아',x:2573,target:'mia',role:'물약 상점',name:'미아의 물약 상점'}),
+  Object.freeze({npcName:'미아',x:2573,target:'mia',role:'잡화상점',name:'미아의 잡화상점'}),
   Object.freeze({npcName:'엘리나',x:320})
  ]);
  const sunleafDuringFarm=Object.freeze(sunleafResidents.filter(r=>r.npcName!=='베론'));
@@ -213,7 +213,7 @@ const Story=(()=>{
    return r?{...r,scene:'village',y:GROUND,rangeX:range(r),rangeY:20}:null;
   }
   const map=MAPS[p.map];
-  if(['windhaven','caldeonCity'].includes(map?.storyId)&&Array.isArray(map.shops)){
+  if(Array.isArray(map?.shops)&&map.shops.length){
    let best=null,distance=Infinity;
    for(const s of map.shops){
     if(!s||s.scene!==map.storyId||!StoryField.shopAt(s,x,y))continue;
@@ -1292,7 +1292,7 @@ const Story=(()=>{
    return action+' · '+control('talk');
   }
   if(q.id==='test')return objective(q);
-  if(q.id==='miaMana')return '미아 상점 · '+control('talk')+' → 마나 물약 1병 구매';
+  if(q.id==='miaMana')return '미아의 잡화상점 · '+control('talk')+' → 마나 물약 1병 구매';
   if(q.id==='veronTrade')return '던컨 상점 · '+control('talk')+(a.count===1?' → 구매 탭 → 밀짚모자 구매':' → 판매 탭 → 바지 판매');
   if(q.id==='flower')return '숲과 나무 위에서 별꽃 따기 · '+control('talk')+'  '+a.count+' / '+q.total;
   const key=q.goal==='돌'?'rock':q.goal==='처치'?'basic':'talk';

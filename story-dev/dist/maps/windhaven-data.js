@@ -138,7 +138,7 @@ const WindhavenData={
    {
     "npcId": "windhaven_general",
     "npcName": "네리",
-    "role": "잡화 상점",
+    "role": "잡화상점",
     "x": 3390,
     "y": 574,
     "rangeX": 80,
@@ -232,7 +232,7 @@ const WindhavenData={
    {
     "scene": "windhaven",
     "target": "windhaven_general",
-    "name": "잡화 상점",
+    "name": "잡화상점",
     "x": 3390,
     "y": 574,
     "rangeX": 80,
@@ -303,7 +303,7 @@ const WindhavenData={
   "npcId": "camp",
   "target": "camp",
   "npcName": "타라",
-  "role": "야영지 상인",
+  "role": "잡화상점",
   "x": 856,
   "y": 574,
   "counterX": 922,

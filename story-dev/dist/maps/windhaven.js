@@ -215,7 +215,7 @@ const Windhaven=(()=>{
  function merchantTag(g,n,view,width){
   if(StoryDialogue.active()||StoryEvents.active())return;
   if(n.x<view-130||n.x>view+width+130)return;
-  const role=n.target==='veron'?'농장 상점':n.target==='camp'?'야영지 상점':n.role;
+  const role=n.target==='veron'?'농장 상점':n.role;
   const offer=n.target==='camp'&&window.LeafChapter?.current()?.targetNpcId==='camp';
   Story.npcName?.(g,n.npcName+' · '+role,n.x,n.y-146,undefined,offer?'offer':null);
  }

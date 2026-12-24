@@ -57,7 +57,7 @@ const StoryField=(()=>{
   const target=scene==='village'?'duncan':scene==='camp'?'camp':null;
   if(!target)return null;
   return Object.freeze({scene,target,x:scene==='village'?1682:922,y:ground,rangeX:80,rangeY:20,
-   name:target==='duncan'?'던컨의 대장간':'야영지 상점'});
+   name:target==='duncan'?'던컨의 대장간':'야영지 잡화상점'});
  }
  function shopAt(shop,x,y){
   return shop&&Math.abs(x-shop.x)<=shop.rangeX&&Math.abs(y-shop.y)<=shop.rangeY?shop:null;
