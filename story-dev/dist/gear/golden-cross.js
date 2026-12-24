@@ -2,6 +2,8 @@
 // Golden Cross: the two bright blades of the 8x4 sheet, in source texels.
 // Dust, glints and the expanding ring are cosmetic. Keep this in world space.
 window.LeafGoldenCross=(()=>{
+ const cooldown=.5;
+ JOB_SKILLS.doubleAttack.cd=cooldown;
  const scale=1.3,fps=50,offset=116,rise=66;
  const kits={
   greatsword:{move:'doubleAttack',first:4,ref:[295,340]},
@@ -49,6 +51,8 @@ window.LeafGoldenCross=(()=>{
    if(!kits[kit]||a.hit)return;
    const art=image();
    if(!art.complete||!art.naturalWidth)return;
+   // Fit all eight poses and both contacts inside the next cast window.
+   a.duration=Math.min(a.duration,cooldown);
    const first=Math.max(.08,Math.min(a.impactAt,a.duration-.29));
    a.cross={kit,first,start:first-3/fps,last:-1,hits:[new Set(),new Set()]};
    a.hit=true; // Replace the old circular attack and its delayed second job event.
