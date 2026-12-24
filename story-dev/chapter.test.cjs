@@ -1031,6 +1031,19 @@ test('Boden recognizes a prior lesson save, including an already enhanced or mis
   assert.equal(p.coins,0);
  }
 });
+function labChoice(get,key,value){
+ const picker=get('lab-'+key);
+ assert(picker.options.some(o=>o.value===value),key+' / '+value);
+ picker.value=value;picker.onchange();
+}
+function pickStage(get,job,id){
+ labChoice(get,'job',job);
+ for(const option of get('lab-section').options){
+  labChoice(get,'section',option.value);
+  if(get('lab-stage').options.some(o=>o.value===id))return labChoice(get,'stage',id);
+ }
+ assert.fail(job+' / '+id);
+}
 function labWorld(){
  const {s,c,L}=world(true),p=c.p;
  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/warrior-lab.js','utf8'),c);
@@ -1112,7 +1125,7 @@ test('F8 night barracks shares the day room, cleaning state and return portal',(
  map.value=night.value;get('lab-go').onclick();
  assert.equal(p.map,i);assert(room.isNight());
  f8();assert.equal(map.value,night.value);
- get('lab-stage').value='caldeon:cleaning';get('lab-jump').onclick();
+ pickStage(get,'warrior','caldeon:cleaning');get('lab-jump').onclick();
  assert(!room.isNight());assert.equal(c.mobs.length,10);
  const before=JSON.stringify(p.story);
  f8();map.value=night.value;get('lab-go').onclick();
@@ -1128,10 +1141,10 @@ test('F8 starts departure, city scenes and all warrior journal objectives withou
   'caldeon:royalCommander','caldeon:knightCommander','caldeon:cleaning','caldeon:cleanReport','caldeon:rest',
   'caldeon:morning','caldeon:roomAgain','caldeon:morningReport','caldeon:drill']);
  for(const q of [...routes,routes.find(q=>q.step===0)]){
-  f8();const o=select.options.find(o=>o.value===q.id);
-  assert.equal(o.text.startsWith('(전사)'),q.job==='warrior');
-  assert.equal(select.children.filter(g=>g.label==='(전사)').length,1);
-  select.value=q.id;c.mobs=[];get('lab-jump').onclick();
+  f8();pickStage(get,q.job,q.id);
+  assert.equal(get('lab-job').value,q.job);
+  assert(select.options.every(o=>routes.some(r=>r.id===o.value&&r.job===q.job)));
+  c.mobs=[];get('lab-jump').onclick();
   assert.equal(p.map,q.map);assert.equal(p.level,10);
   L.restore();assert.equal(L.debugRouteId(),q.id);
   if(q.map===s.ids.leafHarbor)assert.equal(p.story.journal.windhaven.items['pass_'+q.job],1);
@@ -1149,9 +1162,15 @@ test('F8 lists all stages once and starts every Windhaven quest at the actual gi
  const {s,c,L,p,get,f8}=labWorld();
  const select=get('lab-stage');
  for(const [i,row] of L.debugStages().entries()){
-  f8();assert.equal(select.options.length,32);assert.equal(new Set(select.options.map(o=>o.value)).size,32);
+  f8();
+  const ids=[];
+  for(const group of get('lab-section').options){
+   labChoice(get,'section',group.value);ids.push(...select.options.map(o=>o.value));
+  }
+  assert.equal(ids.length,32);assert.equal(new Set(ids).size,32);
+  pickStage(get,'common',row.id);
   assert(select.options.some(o=>o.value===row.id&&o.text.includes(row.title)));
-  select.value=row.id;get('lab-jump').onclick();
+  get('lab-jump').onclick();
   assert.equal(L.number(),i+1);assert.equal(L.current().title,row.title);
   assert.equal(p.map,s.ids[row.place]);assert.equal(p.level,row.lv);
   s.restore();assert.equal(L.number(),i+1);
@@ -2402,7 +2421,7 @@ test('F8 east road story starts each new quest with the right cast',()=>{
  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/east-road.js','utf8')+';EastRoad.install(MAPS,Story.ids)',c);
  for(const id of ['meetKyle','caravan','rabbits','returnAcademy','reckoning','atonement','seasons','firstSword']){
   f8();const q=L.debugRoutes().find(r=>r.id==='caldeon:'+id);
-  assert(q);get('lab-stage').value=q.id;get('lab-jump').onclick();
+  assert(q);pickStage(get,'warrior',q.id);get('lab-jump').onclick();
   assert.equal(p.map,q.map);assert.equal(L.debugRouteId(),q.id);
   if(q.npcId)assert(c.MAPS[p.map].npcs.some(n=>n.npcId===q.npcId));
  }
@@ -3141,9 +3160,7 @@ function warriorLabWorld(){
  c.StoryEvents.play=async()=> 'complete';
  function select(id,button='jump'){
   lab.f8();
-  const list=lab.get('lab-stage');
-  assert(list.options.some(o=>o.value===id),id);
-  list.value=id;list.onchange();
+  pickStage(lab.get,s.stages.some(q=>q.id===id)?'common':'warrior',id);
   const action=lab.get('lab-'+button);
   assert(!action.disabled&&!action.hidden,id+' '+button);
   action.onclick();
@@ -3157,12 +3174,13 @@ test('F8 • all warrior stages, seven errands and ordered fields through Lv.20'
  f8();const maps=get('lab-map').options;
  const road=maps.map(o=>fx.order(c.MAPS[+o.value]?.storyId)).filter(n=>n>=0);
  assert.deepEqual(road,Array.from({length:18},(_,i)=>i));
- const filter=get('lab-filter');
- for(let n=1;n<=20;n++){
-  filter.value=String(n);filter.onchange();
+ labChoice(get,'job','warrior');
+ for(const q of all){
+  pickStage(get,'warrior',q.id);
+  labChoice(get,'filter',String(q.level));
   const options=get('lab-stage').options;
-  assert(options.every(o=>o.text.includes('Lv.'+n)));
-  for(const q of all.filter(q=>q.level===n))assert(options.some(o=>o.value===q.id),q.id);
+  assert(options.every(o=>o.text.includes('Lv.'+q.level)));
+  assert(options.some(o=>o.value===q.id),q.id);
  }
  f8();
  for(const q of all){
@@ -3214,7 +3232,7 @@ test('F8 • exact sites, active side targets, no duplicate awards on replay',as
   if(q.id==='side:lost-sheep'||q.id==='side:mill-repair')assert(Math.abs(p.x-q.sites[0][1])<80);
  }
  const e=p.story.journal.entries['side:shadow-cloak'];e.receipt={xp:80};
- f8();const list=get('lab-stage');list.value='side:shadow-cloak';list.onchange();
+ f8();pickStage(get,'warrior','side:shadow-cloak');
  assert(get('lab-jump').disabled&&get('lab-objective').disabled);
 });
 
@@ -3248,4 +3266,45 @@ test('F8 • patrol thresholds, training order, saving a warrior then returning 
  c.confirm=()=>false;select('dream');assert.equal(p.job,'warrior');assert.equal(JSON.stringify(p.story.journal),journal);
  c.confirm=()=>true;select('dream');assert.equal(p.level,1);assert(!p.job);
  select('harvest:22');assert.equal(p.level,20);assert.equal(p.job,'warrior');assert.equal(p.map,s.ids.caldeonAcademy);
+});
+
+test('F8 • switching job or section never mixes quest lines or changes the save',()=>{
+ const {get,f8,p,c,L,fx,select}=warriorLabWorld();
+ const prior=JSON.stringify(p);
+ f8();
+ const job=get('lab-job'),section=get('lab-section'),stage=get('lab-stage'),level=get('lab-filter');
+ assert.equal(job.value,'common');
+ assert.deepEqual(job.options.map(o=>o.value),['common','warrior','mage','archer','fighter']);
+ const ids=[];
+ for(const {value} of job.options){
+  labChoice(get,'job',value);
+  for(const g of section.options){
+   labChoice(get,'section',g.value);
+   assert(stage.options.length>0&&stage.options.length<=20);
+   for(const o of stage.options){
+    const path=L.debugRoutes().find(q=>q.id===o.value);
+    const row=fx.rows().find(q=>q.id===o.value);
+    assert.equal(value,path?.job||(row?'warrior':'common'),o.value);
+    if(row?.kind==='side')assert.equal(section.value,'side');
+    if(row?.kind==='harvest')assert.equal(section.value,row.home==='boriyeoul'?'barley':'ashgate');
+    ids.push(o.value);
+   }
+  }
+ }
+ assert.equal(ids.length,new Set(ids).size);
+ assert.equal(ids.length,32+L.debugRoutes().length+fx.rows().length);
+ labChoice(get,'job','warrior');labChoice(get,'filter','20');
+ assert.equal(section.value,'ashgate');
+ assert.deepEqual(stage.options.map(o=>o.value),['harvest:20','harvest:21','harvest:22']);
+ labChoice(get,'section','side');assert.equal(level.value,'');
+ assert.equal(stage.options.length,7);
+ labChoice(get,'job','mage');
+ assert.deepEqual(stage.options.map(o=>o.value),['departure:mage']);
+ assert.equal(JSON.stringify(p),prior);f8();
+ select('harvest:20','objective');f8();
+ assert.equal(job.value,'warrior');assert.equal(section.value,'ashgate');
+ assert.equal(stage.value,'harvest:20');
+ labChoice(get,'job','archer');f8();f8();
+ assert.equal(job.value,'warrior');assert.equal(section.value,'ashgate');
+ assert(c.LeafHarvest.boss());
 });

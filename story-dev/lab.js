@@ -21,6 +21,9 @@
  #lab-box p{margin:10px 0;color:#c6e3ce}
  #lab-box footer{padding-top:8px}
  #lab-badge{position:fixed;z-index:9000;left:50%;transform:translateX(-50%);top:10px;font-size:12px;background:#11362bf2;color:#ffedab;border:1px solid #d5bb72}
+ #lab-box .quest-pickers{display:flex;align-items:center;gap:8px;flex:1 1 410px;min-width:0;flex-wrap:wrap}
+ #lab-box #lab-job{min-width:108px;flex:1 1 108px;color:#ffdf89}
+ #lab-box #lab-section{min-width:154px;flex:2 1 180px}
  #lab-box #lab-filter{flex:0 0 115px;min-width:105px}
  #lab-box #lab-preset{flex:0 0 103px;min-width:92px}
  #lab-box #lab-stage{min-width:min(100%,244px)}
@@ -49,7 +52,15 @@
  <section><strong>맵 이동</strong><select id="lab-map" aria-label="도착지"></select><button id="lab-go">이동</button><button id="lab-return">목표로 복귀</button></section>
  <section><strong>마을 상태</strong><button id="lab-cottage">집 외관</button><button id="lab-village">평화</button><button id="lab-fire">습격</button><button id="lab-ruins">폐허</button><small>진행 단계 유지</small></section>
  <section><strong>바람결 마을</strong><select id="lab-wind-target" aria-label="바람결 현장 선택"></select><button id="lab-wind-go">현장 이동</button><button id="lab-wind-bloom">등록 연출</button><small>등록 연출은 샘 활성화 기록을 바꾸지 않습니다.</small></section>
- <section><strong>퀘스트</strong><select aria-label="퀘스트 레벨 필터" id="lab-filter"></select><select aria-label="퀘스트 단계" id="lab-stage"></select><button id="lab-jump">단계 시작</button><button id="lab-objective" hidden>목표부터</button>
+ <section><strong>퀘스트</strong>
+ <div class="quest-pickers">
+  <select id="lab-job" aria-label="퀘스트 직업"></select>
+  <select id="lab-section" aria-label="퀘스트 구간"></select>
+  <select id="lab-filter" aria-label="퀘스트 레벨 필터"></select>
+ </div>
+ <div class="quest-pickers" style="flex-basis:100%">
+  <select aria-label="퀘스트 단계" id="lab-stage"></select><button id="lab-jump">단계 시작</button><button id="lab-objective" hidden>목표부터</button>
+ </div>
  <small style="width:100%">현재 슬롯에 저장됩니다. 전직 후 메인 단계를 선택하면 전사로 설정하고 해당 레벨과 진행도에 맞춥니다. ‘목표부터’는 수락 대화를 건너뜁니다. 레벨을 낮추면 한도를 넘는 스킬과 스탯 배분이 초기화됩니다.</small>
  <button id="lab-accept">수락</button><button id="lab-finish">강제 완료</button><button id="lab-reset" class="warn">처음부터</button><button id="lab-line">대사 재생</button><button id="lab-opening">오프닝 재생</button></section>
  <section><strong>진행 기록</strong><button id="lab-retry">현재 퀘스트 초기화</button><button id="lab-rewards">보상 확인</button><button id="lab-ledger">장비 저장 확인</button><small id="lab-progress"></small></section>
@@ -82,11 +93,9 @@
  const labRows=()=>warrior?.rows()||[];
  const selected=()=>labRows().find(q=>q.id===el('stage').value);
  const playing=()=>warrior?.current();
- const filter=el('filter'),preset=el('preset');
- filter.add(new Option('전체 레벨',''));
+ const jobPicker=el('job'),sectionPicker=el('section'),filter=el('filter'),preset=el('preset');
  preset.add(new Option('직접 입력',''));
  for(let n=1;n<=20;n++){
-  filter.add(new Option('Lv.'+n,String(n)));
   preset.add(new Option('Lv.'+n,String(n)));
  }
  preset.onchange=()=>{if(preset.value)el('level').value=preset.value};
@@ -99,7 +108,9 @@
   if(q?.kind==='side'&&warrior.paid(q))el('jump').disabled=true;
  }
  el('stage').onchange=buttons;
- filter.onchange=()=>{fillStages(window.LeafChapter?.on()?LeafChapter:null);buttons()};
+ jobPicker.onchange=()=>renderStages('job');
+ sectionPicker.onchange=()=>renderStages('section');
+ filter.onchange=()=>renderStages('level');
  const nightRoom='caldeonBarracks:night';
  function fillMaps(){
   const select=el('map');select.replaceChildren();
@@ -141,35 +152,64 @@
   if(p.job||!LeafChapter.debugRouteStart(q))return;
   loadMap(q.map);visit(q);
  }
- // Resolve on open so the chapter module can load after the lab script.
+ // Populate only the selected branch. Browsing does not start a quest or
+ // update the character. Each F8 open follows the actual journal again.
+ const sections={prologue:'서장',windhaven:'바람결 마을',departure:'항구 출발',city:'항구와 칼데온',academy:'기사단과 전직',
+  patrol:'전직 후 순찰',barley:'보리여울',ashgate:'잿빛 관문',side:'일반 퀘스트'};
+ let catalog=[],activeStage;
+ function options(picker,values,chosen){
+  picker.replaceChildren();
+  for(const [id,label] of values)picker.add(new Option(label,id));
+  picker.value=values.some(([id])=>id===chosen)?chosen:values[0]?.[0]??'';
+  picker.disabled=values.length<2;
+ }
+ function renderStages(change){
+  const group=catalog.filter(q=>q.job===jobPicker.value);
+  const active=group.find(q=>q.id===activeStage);
+  const levels=[...new Set(group.map(q=>q.level))].sort((a,b)=>a-b);
+  // The level shortcut spans all sections of the selected job. Selecting
+  // a section clears a conflicting level so no category looks empty.
+  if(change==='job'){
+   options(filter,[['','전체 레벨'],...levels.map(n=>[String(n),'Lv.'+n])],'');
+   const keys=[...new Set(group.map(q=>q.section))];
+   options(sectionPicker,keys.map(k=>[k,sections[k]]),active?.section);
+  }
+  const matches=q=>!filter.value||q.level===Number(filter.value);
+  if(change==='section'&&!group.some(q=>q.section===sectionPicker.value&&matches(q)))filter.value='';
+  const byLevel=group.filter(matches);
+  if(!byLevel.some(q=>q.section===sectionPicker.value))sectionPicker.value=byLevel[0]?.section??'';
+  const stages=byLevel.filter(q=>q.section===sectionPicker.value);
+  const picker=el('stage');
+  const keep=change!=='job'&&stages.some(q=>q.id===picker.value);
+  options(picker,stages.map(q=>[q.id,q.title+' · Lv.'+q.level]),keep?picker.value:activeStage);
+  picker.disabled=!stages.length;
+  buttons();
+ }
  function fillStages(chapter){
   const rows=window.LeafChapter?.debugStages?.()||[];
   const start=s.stages.findIndex(q=>q.id===rows[0]?.id);
   const list=start<0?s.stages:[...s.stages.slice(0,start),...rows];
-  const select=el('stage');select.replaceChildren();
-  const include=n=>!filter.value||n===Number(filter.value);
-  for(const [i,q] of list.entries()){
-   const displayLevel=q.id==='windhaven:training-15'?9:q.lv;
-   if(include(displayLevel))select.add(new Option((i<12?'서장 ':'1장 ')+String(i+1).padStart(2,'0')+'  '+q.title+' · Lv.'+displayLevel,q.id));
-  }
-  const extra=routes(),route=routeNow(extra);
-  if(include(10))for(const q of extra)addChoice(select,(q.scene?'연출 · ':'')+q.title+' · Lv.10',q.id,q.job);
-  const entries=labRows(),current=warrior?.current(entries);
-  for(const kind of ['patrol','harvest','side']){
-   const group=document.createElement('optgroup');
-   group.label={patrol:'전사 · 전직 후 순찰',harvest:'전사 · 보리여울과 잿빛 관문',side:'전사 · 일반 퀘스트'}[kind];
-   const quests=entries.filter(q=>q.kind===kind&&include(q.level));
-   if(!quests.length)continue;
-   select.appendChild(group);
-   for(const q of quests){
-    const done=kind==='side'&&warrior.paid(q);
-    const name=(kind==='side'?'일반 · ':'')+q.title+' · Lv.'+q.level+(done?' (보상 수령)':'');
-    group.appendChild(new Option(name,q.id));
-   }
-  }
+  const extra=routes(),route=routeNow(extra),entries=labRows(),current=warrior?.current(entries);
   const finished=rows.length&&p.story?.journal?.windhaven?.index===rows.length;
-  const chosen=current?.id||route?.id||(chapter?rows[chapter.number()-1].id:finished?rows.at(-1).id:s.current()?.id||'dream');
-  select.value=Array.from(select.options).some(o=>o.value===chosen)?chosen:select.options[0]?.value||'';
+  const job=route?.job||p.job;
+  activeStage=current?.id||route?.id||(chapter?rows[chapter.number()-1].id:
+   finished&&job==='warrior'&&entries.length?entries.filter(q=>q.kind==='harvest').at(-1)?.id:
+   finished?rows.at(-1).id:s.current()?.id||'dream');
+  catalog=list.map((q,i)=>({id:q.id,job:'common',section:i<12?'prologue':'windhaven',title:q.title,
+   level:q.id==='windhaven:training-15'?9:q.lv}));
+  for(const q of extra){
+   const section=q.job!=='warrior'?'departure':q.step>=4?'academy':'city';
+   catalog.push({id:q.id,job:q.job,section,title:(q.scene?'연출 · ':'')+q.title,level:10});
+  }
+  for(const q of entries){
+   const section=q.kind==='harvest'?(q.home==='boriyeoul'?'barley':'ashgate'):q.kind;
+   const title=q.title+(q.kind==='side'&&warrior.paid(q)?' (보상 수령)':'');
+   catalog.push({id:q.id,job:'warrior',section,title,level:q.level});
+  }
+  const choices=[['common','모험가 · 공통']];
+  for(const [id,path] of Object.entries(jobs()))if(catalog.some(q=>q.job===id))choices.push([id,path.name]);
+  options(jobPicker,choices,job||'common');
+  renderStages('job');
   return {finished,route,total:list.length+extra.filter(q=>!q.scene).length};
  }
  function close(){panel.close();s.paused=false;clearHeldInputs();$('world').focus()}
@@ -180,7 +220,6 @@
   if(menuOpen)closeMenu();
   clearHeldInputs();s.paused=true;
   const chapter=window.LeafChapter?.on()?LeafChapter:null;
-  filter.value='';
   const {finished,total,route}=fillStages(chapter);
   const live=playing();
   el('status').textContent=custom.name+'  ·  Lv.'+p.level+'  /  '+MAPS[p.map].name+'  /  '+(live?.title||route?.title||chapter?.current()?.title||(finished?'현재 스토리 완료':s.current()?.title)||'자유 테스트')+'  '+(p.story?.items?.join(' · ')||'');
@@ -194,7 +233,7 @@
   }
   el('accept').disabled ||= p.story?.status!=='ready';
   for(const k of ['add','clear'])el(k).disabled=!s.here();
-  for(const k of ['reset','jump'])el(k).disabled=!!p.job;
+  el('reset').disabled=!!p.job;
   if(route)el('near').disabled=!route.npcId;
   el('return').disabled=!route&&(!s.current()||!!finished||!onRoute(s.destination()));
   el('scene').disabled=!s.here();el('guide').textContent='조작 안내 '+(StoryTutorial.enabled()?'끄기':'켜기');
@@ -205,7 +244,6 @@
   el('progress').textContent=route?'('+jobs()[route.job].name+') '+route.title+' · '+MAPS[route.map].name:chapter?chapter.number()+' / '+chapter.total+' · '+chapter.instruction():finished?'현재 경로 완료':q?[(s.stages.indexOf(q)+1)+' / '+total,q.id,
    ({ready:'수락 전',training:a.status==='training'?s.trainingHint():'',active:a.count>=q.total?'완료 가능':'진행 중',done:'완료'})[a.status],
    q.total?a.count+' / '+q.total:'','지급 '+Object.keys(a.history??{}).length+'건'].filter(Boolean).join(' · '):'';
-  buttons();
   el('accept').textContent='수락';el('finish').textContent='강제 완료';
   if(live){
    const side=live.kind==='side',log=warrior.info(live);
