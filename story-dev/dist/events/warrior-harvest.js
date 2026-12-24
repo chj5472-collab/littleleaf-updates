@@ -168,6 +168,7 @@ window.LeafHarvest=(()=>{
  async function play(s,q,mode){
   const i=s.i,owner=p,slot=activeCharacterSlot,map=p.map;
   const r=scene={i,owner,mode,map};
+  if(i===17)window.LeafBlackCloak?.image();
   try{
    const steps=mode==='offer'?[dialogue(line(q.npc,q.order))]:script(i,q,r);
    const result=await StoryEvents.play(steps);
@@ -271,7 +272,7 @@ window.LeafHarvest=(()=>{
    if(r.sack!=null){const bag=art('barley_flour');g.drawImage(bag,x+14,GROUND-60-62*r.sack,64,64)}
    if(r.lift!=null){g.fillStyle='#663924';g.fillRect(p.x-65,GROUND-58-32*r.lift,220,22);g.fillStyle='#b98249';g.fillRect(p.x-65,GROUND-58-32*r.lift,220,5)}
   }
-  if(r?.escape!=null&&r.escape<1){
+  if(r?.escape!=null&&r.escape<1&&!window.LeafBlackCloak?.escape(g,p.x+176,GROUND,r.escape)){
    g.save();g.globalAlpha=1-r.escape;g.translate(p.x+176+300*r.escape,GROUND);
    g.fillStyle='#181122';g.beginPath();g.moveTo(-44,0);g.lineTo(-15,-120);g.lineTo(12,-145);g.lineTo(27,-107);g.lineTo(39,0);g.fill();g.restore();
   }
