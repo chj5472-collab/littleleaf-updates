@@ -66,7 +66,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  }
  const doneGoal=o=>o.total>0&&o.count>=o.total;
  // The journal owns the transition to the new route. Never append a second main quest here.
- const reports=new Map([['leon','레온'],['windhaven_general','잡화 상인'],['camp','야영지 상인']]);
+ const reports=new Map([['knightCommander','기사단장'],['leon','레온'],['windhaven_general','잡화 상인'],['camp','야영지 상인']]);
  function reportLine(q){
   const who=q.type==='side'?q.npc:window.LeafWindhavenField?.npc(q.reportNpcId)?.npcName||reports.get(q.reportNpcId);
   if(!who||q.objectives.some(o=>o.kind==='deliver'&&o.targetNpcId===q.reportNpcId))return '';

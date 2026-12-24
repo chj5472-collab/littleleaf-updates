@@ -54,18 +54,54 @@ test('three pins, manual untrack, detached view, stale slot, trial',()=>{
  c.activeCharacterSlot=1;assert(!log.track('farm',true,0));assert(!log.accept('side:a',0));
  c.StoryTrial={active:()=>true};assert.equal(log.snapshot().slot,null);assert(!log.accept('side:a',1));
 });
-test('training is separate from a settled quest',()=>{
- const c=setup('patrol');c.s.accept();c.p.story.count=30;c.s.complete();
- assert.equal(c.row('patrol').status,'completed');assert.equal(c.row('training:patrol').reward,null);
- assert.equal(c.log.snapshot().tracked[0],'training:patrol');
+// Keep the original village tests on the legacy adapter. Later quests live in
+// the chapter journal and must be read through the same modules as the HUD.
+function chapterLog(id,counts){
+ const c=setup('ash'),{p,s}=c;
+ for(const file of ['windhaven-quests','chapter'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/'+file+'.js','utf8'),c);
+ const rows=c.LeafWindhaven.list(),index=rows.findIndex(r=>r.id===id);
+ assert(index>=0,id);
+ const maps=new Set(['caldeonCity','caldeonAcademy','caldeonPalace','caldeonBarracks','cloverMeadow','dandelionWay']);
+ for(const q of rows)for(const m of [q.giverMapId,q.reportMapId,...q.objectives.map(o=>o.mapId)])maps.add(m);
+ for(const storyId of maps)if(s.ids[storyId]==null)s.ids[storyId]=c.MAPS.push({storyId,name:storyId})-1;
+ c.Windhaven={indexOf:key=>s.ids[key],npc:()=>null,linksFrom:()=>[]};
+ const windhaven={version:1,pace:2,route:true,index,items:{},history:rows.slice(0,index).map(r=>r.id),
+  active:{counts,seen:[]}};
+ Object.assign(p,{level:rows[index].level,hp:100,x:480,y:574,map:s.ids[rows[index].objectives[0].mapId]});
+ Object.assign(p.story,{id:'patrol',chapter:1,history:{ash:{}},status:'active',place:c.MAPS[p.map].storyId,
+  journal:{version:1,windhaven,entries:{},pins:[],muted:[]}});
+ return c;
+}
+test('forest report settles once and tracks the spring instead of obsolete free training',()=>{
+ const id='windhaven:03',c=chapterLog(id,[30]);
+ assert.equal(c.row(id).status,'ready');
+ assert(c.LeafWindhaven.report(0,id,'leon'));
+ const paid=c.xp;
+ assert(paid>0);assert.equal(c.row(id).reward.xp,paid);assert.equal(c.row(id).status,'completed');
+ assert(!c.LeafWindhaven.report(0,id,'leon'));assert.equal(c.xp,paid);
+ const next='windhaven:training-04';
+ assert.equal(c.log.snapshot().tracked[0],next);assert.equal(c.row(next).objectives[0].kind,'spring');
+ assert.equal(c.row(next).reward.xp,0);assert.equal(c.row('training:patrol'),undefined);
 });
-test('job lesson follows live field state and only the field pays',()=>{
- const c=setup('gate');c.p.story.status='done';c.p.job='mage';
- c.StoryTrial={active:()=>false,firstLesson:()=>['title','offer','tip']};
- c.ROUTE_FIELDS={mage:[0]};c.MAPS[0]={goal:6,reward:220,name:'test'};
- const id='first:mage';assert.equal(c.row(id).status,'available');
- c.p.questAccepted=[true];c.p.mapKills=[6];assert.equal(c.row(id).status,'ready');
- assert(!c.log.report(id,0));c.p.rewards=[true];assert.equal(c.row(id).status,'completed');
+test('promoted warrior tracks the live order and only a commander report pays',()=>{
+ const c=chapterLog('windhaven:03',[30]),{p,s,log,LeafChapter:L}=c;
+ const w=p.story.journal.windhaven;
+ Object.assign(w,{index:3,history:['windhaven:01','windhaven:02','windhaven:03'],active:null,route:false,
+  arrivedJob:'warrior',cityIntro:true,palaceStep:17,dustCleared:1023,roomDust:1023,academyDust:31,patrol:{stage:1,count:59,paid:{}}});
+ Object.assign(p,{job:'warrior',level:10,map:s.ids.cloverMeadow});p.story.status='done';p.story.springs={active:{spring_caldeon:true}};
+ const id='caldeon:cloverPatrol',first=c.row(id);
+ assert.equal(first.status,'active');assert.equal(first.objectives[0].count,59);assert.equal(first.objectives[0].monsterId,'cloverRabbit');
+ assert.equal(first.targetMap,s.ids.cloverMeadow);assert.deepEqual([...log.snapshot().tracked],[id]);
+ w.patrol.count=60;
+ const ready=c.row(id),task=L.patrol();
+ assert.equal(ready.status,'ready');assert.equal(ready.targetNpcId,'knightCommander');
+ assert.equal(ready.targetMap,s.ids.caldeonAcademy);assert.equal(ready.claimed,false);
+ assert.equal(L.capitalTask().id,id);assert(!log.report(id,0));L.finishPatrol(task);assert.equal(c.xp,0);
+ p.map=s.ids.caldeonAcademy;L.finishPatrol(task);L.finishPatrol(task);
+ assert.equal(c.xp,ready.reward.xp);assert(c.xp>0);assert.equal(c.row(id).status,'completed');
+ assert.deepEqual([...log.snapshot().tracked],['caldeon:puffPatrol']);
+ assert.equal(c.row('caldeon:puffPatrol').objectives[0].count,0);
 });
 test('every real offer has a destination and a usable objective',()=>{
  const c=setup();
@@ -126,10 +162,18 @@ test('Mia lesson uses one existing mixed potion and retains inventory on the nex
 test('target IDs match story and individual registered objectives',()=>{
  const c=setup('meal');
  assert.equal(c.row('meal').targetNpcId,'veron');
- for(const [id,monster] of Object.entries({grass:'grass',stone:'grass',rage:'grass',patrol:'grass',
-  skill:'grass',drill:'grass',hunt:'mushroom',watch:'mushroom',test:'crystal',boss:'corrupted_crystal'})){
-  c.s.jump(id);assert.equal(c.row(id).monsterId,monster+'_slime');
+ for(const id of ['grass','stone']){
+  c.s.jump(id);assert.equal(c.row(id).monsterId,'grass_slime');
  }
+ for(const [id,monster] of Object.entries({'windhaven:03':'grass_slime','windhaven:training-05':'mushroom_slime',
+  'windhaven:training-06':'crystal_slime','windhaven:training-07':'dewOtter','windhaven:training-13':'mapleFawn',
+  'windhaven:training-14':'thornBoar','windhaven:training-15':'blightGuard','windhaven:sealed-guardian':'corrupted_crystal_slime'})){
+  const active=chapterLog(id,[0]),row=active.row(id);
+  assert.equal(row.status,'active');assert.equal(row.monsterId,monster);assert.equal(row.objectives[0].monsterId,monster);
+  assert.equal(row.targetMap,active.p.map);
+ }
+ const scene=chapterLog('windhaven:01',[0]).row('windhaven:01');
+ assert.equal(scene.objectives[0].kind,'scene');assert.equal(scene.monsterId,null);
  assert(c.add('side:two',{targetNpcId:'leon',objectives:[
   {label:'풀',total:2,monsterId:'grass_slime'},{label:'버섯',total:1,monsterId:'mushroom_slime',targetNpcId:'mia'}]}));
  const q=c.row('side:two');

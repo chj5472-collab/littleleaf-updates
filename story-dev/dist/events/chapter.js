@@ -261,9 +261,11 @@ window.LeafChapter=(()=>{
  function patrolLog(quests){
   const j=state().patrol,stage=j?.stage??0,home=Story.ids.caldeonAcademy;
   function push(id,title,description,map,objective,done,xp=0){
+   const hunt=objective.kind==='kill',report=hunt&&map===home&&!done;
    quests.push({id:'caldeon:'+id,title,description,map,requestMap:home,region:MAPS[map].name,
     npc:'기사단장',npcId:'knightCommander',targetNpcId:map===home?'knightCommander':undefined,
-    level:10,type:'main',status:done?'completed':'active',claimed:done,
+    reportNpcId:hunt?'knightCommander':undefined,monsterId:hunt&&!done&&!report?objective.monsterId:null,
+    level:10,type:'main',status:done?'completed':report?'ready':'active',claimed:done,
     reward:xp?{xp,coins:0,items:[]}:null,objectives:[objective]});
   }
   push('patrolOrders','전사의 첫 임무','훈련소의 기사단장에게 첫 임무를 받자.',home,
@@ -273,7 +275,7 @@ window.LeafChapter=(()=>{
    const [id,title,field,monsterId,name]=patrols[i-1],done=stage>i,count=done?60:j.count;
    const map=Story.ids[field],report=count===60;
    push(id,title,MAPS[map].name+'에서 '+name+' 60마리를 처치하고 기사단장에게 보고하자.',
-    report?home:map,{kind:'kill',label:report&&!done?'기사단장에게 보고하기':name+' 토벌',monsterId,map,count,total:60},
+    report?home:map,{kind:'kill',label:name+' 토벌',monsterId,map,count,total:60},
     done,done?j.paid[i]:patrol().xp);
   }
   if(j.levelOrder)push('patrolLevel','다음 임무를 위한 수련','13레벨을 달성하고 기사단장에게 돌아가자.',
@@ -284,7 +286,7 @@ window.LeafChapter=(()=>{
   for(let i=0;i<3&&stage>=5+i;i++){
    const q=barleyOrder(i),done=stage>5+i,report=!done&&j.count>=q.total;
    push(q.field,q.title,q.lead+' '+q.name+' '+q.total+'마리를 토벌하고 칼데온 기사단 훈련소로 돌아가 기사단장에게 보고하자.',
-    report?home:q.map,{kind:'kill',label:report?'기사단장에게 보고하기':q.name+' 토벌',monsterId:q.monster,map:q.map,count:done?q.total:j.count,total:q.total},
+    report?home:q.map,{kind:'kill',label:q.name+' 토벌',monsterId:q.monster,map:q.map,count:done?q.total:j.count,total:q.total},
     done,done?(j.paid?.[i+5]??q.xp):q.xp);
    quests.at(-1).level=q.level;
   }
@@ -1065,7 +1067,7 @@ window.LeafChapter=(()=>{
   return true;
  }
  function capitalTask(){
-  return state()?.palaceStep?palaceQuests().find(q=>q.status==='active'):cityQuest();
+  return state()?.palaceStep?palaceQuests().find(q=>q.status==='active'||q.status==='ready'):cityQuest();
  }
  let cityScene=null;
  function enterCity(){

@@ -1320,7 +1320,7 @@ const Story=(()=>{
  function board(){
   if(forestEnd()){
    const b=$('questPanel'),q=window.LeafChapter?.capitalTask?.();
-   b.hidden=q?.status!=='active';
+   b.hidden=q?.status!=='active'&&q?.status!=='ready';
    if(!b.hidden){
     if(b.dataset.ready!=='story')b.open=true;
     b.dataset.ready='story';const goal=q.objectives.length===1?q.objectives[0]:{
@@ -1328,7 +1328,7 @@ const Story=(()=>{
      count:q.objectives.reduce((v,o)=>v+o.count,0),total:q.objectives.reduce((v,o)=>v+o.total,0)
     };
     $('questTitle').textContent=q.title;$('count').textContent=goal.count+' / '+goal.total;
-    $('questText').textContent=goal.label;$('questProgress').max=goal.total;$('questProgress').value=goal.count;
+    $('questText').textContent=q.status==='ready'?q.npc+'에게 보고하기':goal.label;$('questProgress').max=goal.total;$('questProgress').value=goal.count;
    }
    return;
   }

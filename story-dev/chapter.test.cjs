@@ -2229,6 +2229,9 @@ test('Caldeon spring through warrior promotion, including a fresh character with
     huntField(id,1);
     assert(!log().completedIds.includes('caldeon:'+id));assert.equal(L.focus()[0],4350);
     assert.equal(L.capitalTask().map,academy);assert.equal(L.patrol().count,n);
+    const readyOrder=log().quests.find(q=>q.id==='caldeon:'+id);
+    assert.equal(readyOrder.status,'ready');assert.equal(readyOrder.claimed,false);
+    assert.equal(readyOrder.targetNpcId,'knightCommander');assert.equal(readyOrder.objectives[0].count,n);
     const reward=L.patrol().xp;
     assert.equal(reward,id==='dewbrookMeadow'?210:230);
     if(skip&&id==='barleyFields')assert.deepEqual([p.level,p.xp],[14,585]);
@@ -3042,6 +3045,12 @@ test('promoted HUD shows the clover count above both Milly objectives and only o
  assert.deepEqual(Array.from(log.snapshot().tracked),[main,other]);
  j.entries[other].receipt={};j.entries[milly].counts=[5,5];
  assert.match(render(log.snapshot()),/밀리에게 보고하기/);
+ j.windhaven.patrol.count=60;
+ const report=log.snapshot(),card=render(report);
+ assert.equal(report.quests.find(q=>q.id===main).status,'ready');
+ assert.deepEqual(Array.from(report.tracked),[main,milly]);
+ assert.match(card,/클로버 토끼 토벌.*60 \/ 60마리.*기사단장에게 보고하기.*일반 퀘스트.*밀리에게 보고하기/);
+ assert.equal(card.split('기사단장에게 보고하기').length,2);
 });
 
 test('first job gear rolls once at drop, preserves unique lines on reload and reroll, and remembers the highest grade',()=>{
