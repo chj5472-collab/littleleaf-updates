@@ -32,15 +32,15 @@ for(const kit of kits)for(const gender of ['male','female'])test(gender+' '+kit+
    assert.ok(sheet.frames[k].rig.weaponVisible);frames.add(k);
    fx.draw(g);if(draws.length){assert.deepEqual(g.scaleXY,[1.3*dir,1.3]);assert.deepEqual(g.loc,[400+116*dir,344]);draws.pop()}
   }
-  assert.equal(frames.size,8);assert.equal(center.times.length,2);assert.equal(front.times.length,1);
-  assert.equal(behind.times.length+corner.times.length,0);assert.equal(upper.times.length,1);
+  assert.equal(frames.size,8);assert.equal(center.times.length,2);assert.equal(front.times.length,2);
+  assert.equal(behind.times.length+corner.times.length,0);assert.equal(upper.times.length,2);
   assert.deepEqual(sounds,['greatswordSwing','heavySlash']);
  }
 });
 test('dropped frames, cancellation, map switch, repeated casts and fallback',()=>{
  const {a,c,p,fx,g,draws,mob}=boot('greatsword'),m=mob(116,-40);
  p.secondJob='darkKnight';fx.step(a);assert.equal(a.hit,false);p.secondJob=null;
- fx.image().complete=false;fx.step(a);assert.equal(a.hit,false);fx.image().complete=true;
+ fx.image().complete=false;fx.step(a);assert.equal(a.hit,true);fx.image().complete=true;
  a.elapsed=.48;fx.step(a);fx.step(a);assert.equal(m.times.length,2);
  c.action=null;fx.tick(.01);fx.draw(g);assert.equal(draws.length,0);
  c.action={...a,elapsed:.26,cross:null,hit:false};fx.step(c.action);assert.equal(m.times.length,3);
@@ -83,4 +83,17 @@ test('all three weapons permit a second double attack at 500 ms, not before',()=
   c.cds.doubleAttack=0;assert.ok(c.castJobSkill('doubleAttack'));
   assert.equal(p.mp,76);
  }
+});
+for(const kit of kits)test(kit+' second strike follows first targets only, even after knockback',()=>{
+ const {a,c,fx,mob}=boot(kit);
+ const moved=mob(116,0),dead=mob(116,0),removed=mob(116,0);
+ fx.step(a);
+ const step=f=>{a.elapsed=a.cross.start+f/50;fx.step(a)};
+ step(5);
+ assert.equal(moved.times.length,1);
+ moved.x+=400;dead.alive=false;c.mobs.pop();
+ const late=mob(116,0);
+ step(11);assert.equal(moved.times.length,1);
+ step(12);step(14);step(14);
+ assert.deepEqual([moved,dead,removed,late].map(m=>m.times.length),[2,1,1,0]);
 });

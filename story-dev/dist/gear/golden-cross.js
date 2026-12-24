@@ -17,11 +17,11 @@ window.LeafGoldenCross=(()=>{
  }
  // Build scanline spans once from the same swept ribbon as the sprite generator.
  // A hit during a skipped frame must still register, never twice per swing.
- function ribbon(second,frame){
-  const sign=second?1:-1,size=second?109:101,head=frame/5;
+ function ribbon(frame){
+  const sign=-1,size=101,head=frame/5;
   const rows=new Map();
   for(let u=0;u<head;u+=.002){
-   const z=(2*u-1)*size,width=Math.pow(Math.sin(Math.PI*u/head),.8)*Math.min(1,head*3)*(second?11:8);
+   const z=(2*u-1)*size,width=Math.pow(Math.sin(Math.PI*u/head),.8)*Math.min(1,head*3)*8;
    for(let k=-width;k<=width;k+=.72){
     const v=-.0027*z*z+k,x=Math.round(.76*z+.65*v),y=Math.round(sign*(.65*z-.76*v));
     const span=rows.get(y);
@@ -30,7 +30,7 @@ window.LeafGoldenCross=(()=>{
   }
   return Array.from(rows,([y,[l,r]])=>[y*scale,l*scale,(r+1)*scale]);
  }
- const swings=[false,true].map(second=>Array.from({length:5},(_,i)=>ribbon(second,i+1)));
+ const firstCut=Array.from({length:5},(_,i)=>ribbon(i+1));
  function touches(m,v,rows){
   const dx=(m.x-v.x)*v.dir,base=m.y-v.y,h=monsterHitHeight(m),w=monsterHitHalfWidth(m,h);
   if(Math.abs(dx)>128*scale+w||base< -128*scale||base-h>128*scale)return false;
@@ -49,12 +49,11 @@ window.LeafGoldenCross=(()=>{
   if(!a.cross){
    const kit=p.equipment?.weapon;
    if(!kits[kit]||a.hit)return;
-   const art=image();
-   if(!art.complete||!art.naturalWidth)return;
+   image(); // Loading artwork must not switch combat back to two independent checks.
    // Fit all eight poses and both contacts inside the next cast window.
    a.duration=Math.min(a.duration,cooldown);
    const first=Math.max(.08,Math.min(a.impactAt,a.duration-.29));
-   a.cross={kit,first,start:first-3/fps,last:-1,hits:[new Set(),new Set()]};
+   a.cross={kit,first,start:first-3/fps,last:-1,targets:new Set()};
    a.hit=true; // Replace the old circular attack and its delayed second job event.
   }
   const c=a.cross,age=a.elapsed-c.start;
@@ -64,18 +63,25 @@ window.LeafGoldenCross=(()=>{
    trail={action:a,owner:p,map:p.map,x:p.x+offset*a.dir,y:p.y-rise,dir:a.dir,age};
   }
   const v=trail;
-  if(v?.action!==a||p.map!==v.map||v.owner!==p)return;
+  if(v?.action!==a||p.map!==v.map||v.owner!==p||action!==a||p.hp<=0)return;
   v.age=age;
-  const end=Math.min(14,Math.floor(age*fps+1e-7));
+  // Frame 12 is the second contact, nine frames after the first swing's center.
+  const end=Math.min(12,Math.floor(age*fps+1e-7));
   while(c.last<end){
-   const f=++c.last,second=f>=9?1:0,i=f-9*second;
-   if(i===0)leafSound.play(second?'heavySlash':'greatswordSwing');
-   if(i<1||i>5)continue;
-   const seen=c.hits[second],rows=swings[second][i-1];
+   const f=++c.last;
+   if(f===0||f===9)leafSound.play(f?'heavySlash':'greatswordSwing');
+   const follow=f===12;
+   if(!follow&&(f<1||f>5))continue;
    for(const m of mobs){
-    if(!m.alive||seen.has(m)||!touches(m,v,rows))continue;
-    seen.add(m);
+    if(!m.alive)continue;
+    if(follow){
+     if(!c.targets.has(m))continue;
+    }else{
+     if(c.targets.has(m)||!touches(m,v,firstCut[f-1]))continue;
+     c.targets.add(m);
+    }
     damageMob(m,'doubleAttack',v.dir,c.amount);
+    if(action!==a||p!==v.owner||p.map!==v.map||p.hp<=0)return;
    }
   }
  }
@@ -97,7 +103,7 @@ window.LeafGoldenCross=(()=>{
   return true;
  }
  function draw(g){
-  if(!trail||trail.owner!==p||trail.map!==p.map||p.hp<=0)return;
+  if(!sheet?.complete||!sheet.naturalWidth||!trail||trail.owner!==p||trail.map!==p.map||p.hp<=0)return;
   const f=Math.floor(trail.age*fps+1e-7);
   if(f<0||f>=32)return;
   g.save();
