@@ -230,11 +230,15 @@ window.LeafMinimap=(()=>{
  function star(g,x,y,color,s){
   poly(g,[[x,y-3*s],[x+s,y-s],[x+3*s,y],[x+s,y+s],[x,y+3*s],[x-s,y+s],[x-3*s,y],[x-s,y-s]],color,'#352b1c',.9);
  }
- function player(g,x,y,s,dir){
-  const radius=5*s;
-  poly(g,[[x,y-radius],[x+radius,y],[x,y+radius],[x-radius,y]],'#ffe128','#1b251d',1.5*s);
+ function player(g,x,y,s,dir,overlap){
+  const radius=(overlap?7:5)*s;
+  const diamond=[[x,y-radius],[x+radius,y],[x,y+radius],[x-radius,y]];
+  if(overlap){
+   poly(g,diamond,'transparent','#1b251d',3*s);
+   poly(g,diamond,'transparent','#ffe128',1.6*s);
+  }else poly(g,diamond,'#ffe128','#1b251d',1.5*s);
   // Side-facing arrow, safely above the diamond and distinctive in monochrome.
-  const side=dir<0?-1:1,cy=y-radius-3*s;
+  const side=dir<0?-1:1,cy=y-8*s;
   poly(g,[[x+side*3.6*s,cy],[x-side*1.8*s,cy-2.6*s],[x-side*1.8*s,cy+2.6*s]],'#8fe96b','#1b321d',.9*s);
  }
  const hoverStates=new WeakMap();
@@ -302,7 +306,9 @@ window.LeafMinimap=(()=>{
   for(const plant of d.plants||[])if(finite(plant.x)&&finite(plant.y))star(g,pos.x(plant.x),pos.y(plant.y)-3,plant.state==='flower'?'#ffe16f':'#a7db64',s*.8);
   const pins=new Map(),portals=new Map(),hits=[],items=[...(d.collectibles||[])];
   const pulse=reduceMotion?.matches?0:(1+Math.sin(performance.now()*.003))*.5;
-  const playerX=pos.x(d.player.x),playerY=Math.max(12*s,pos.y(d.player.y)-5*s),placed=[[playerX,playerY]];
+  const playerX=pos.x(d.player.x),playerY=Math.max(12*s,pos.y(d.player.y)-5*s);
+  // A moving player must never displace the icons or their hover targets.
+  const placed=[];
   function place(x,y){
    const top=7*s,bottom=height-top;
    y=clamp(y,top,bottom);
@@ -350,11 +356,14 @@ window.LeafMinimap=(()=>{
   for(const m of pins.values()){
    const x=pos.x(m.x);let y=Math.max(5*s,pos.y(m.y)-5*s);
    // Only move pins vertically to resolve overlap; their horizontal coordinates stay exact.
-   while(y>12*s&&(placed.some(([a,b])=>Math.abs(x-a)<9*s&&Math.abs(y-b)<9*s)||Math.abs(x-playerX)<10*s&&Math.abs(y-playerY)<10*s))y-=10*s;
+   while(y>12*s&&placed.some(([a,b])=>Math.abs(x-a)<9*s&&Math.abs(y-b)<9*s))y-=10*s;
    person(g,x,y,s,m.quest);placed.push([x,y]);
    if(m.name)hits.push({x,y,rx:6*s,ry:6*s,label:m.name});
   }
-  if(finite(d.player.x)&&finite(d.player.y))player(g,playerX,playerY,s,d.player.dir);
+  if(finite(d.player.x)&&finite(d.player.y)){
+   const overlap=placed.some(([x,y])=>Math.abs(x-playerX)<9*s&&Math.abs(y-playerY)<9*s);
+   player(g,playerX,playerY,s,d.player.dir,overlap);
+  }
   g.restore();
   updateHover(canvas,{width,height,map:d.map,hits});
  }
