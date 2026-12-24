@@ -198,11 +198,11 @@ test('rear rope frames follow equipment, sex, and the eight climbing phases',()=
  t.detach();assert.equal(t.climber(g,map,p,kit),false);
 });
 
-test('warrior wind-up, spinning pair and empty-hand skills retain their weapons',async()=>{
+async function warriorRenderer(){
  const {api,c}=profession(),calls=[];
  let sheet,k,image,atlas;
  const rec=name=>(...args)=>calls.push([name,...args]);
- const g=new Proxy({drawImage:rec('image'),fillRect:rec('bar'),
+ const g=new Proxy({drawImage:rec('image'),fillRect:rec('bar'),scale:rec('scale'),
   createImageData:()=>({data:[]}),getImageData:()=>({data:[]})},{get:(o,name)=>o[name]??(()=>{})});
  c.document={createElement:()=>({getContext:()=>g})};
  c.AbortController=AbortController;c.portraitLayer=()=>image;
@@ -222,6 +222,43 @@ test('warrior wind-up, spinning pair and empty-hand skills retain their weapons'
  assert.equal(profiles.src,'gear/field-profiles.webp');
  assert.ok(fs.existsSync(__dirname+'/dist/'+profiles.src));
  c.LeafHatFit=require('./dist/gear/hat-fit.js');
+ return {api,c,g,calls,profiles,atlas,draw(s,i){
+  sheet=s;k=i;image={src:s.path,naturalWidth:s.width,naturalHeight:s.height};
+  calls.length=0;c.hero(g,0,0,1);return image;
+ }};
+}
+test('desert turban stays fitted across warrior stances and other hats keep their original band',async()=>{
+ const {api,c,calls,profiles,draw}=await warriorRenderer();
+ for(const gender of ['male','female'])for(const kit of ['swordShield','dualBlades','greatsword','unarmed']){
+  c.custom={gender};c.p.equipment={weapon:kit==='unarmed'?null:kit};
+  const sheets=await c.LeafWarriorParts.load(gender,kit);
+  for(const tier of [1,0]){
+   const hat=api.stock.find(it=>it.slot==='hat'&&it.tier===tier);
+   c.p.gear={version:1,inventory:[{uid:'hat',itemId:hat.id}],firstEquipped:{hat:'hat'}};
+   await c.LeafFieldOutfit.prepare(c.p,gender,api.load(c.p).items);
+   const bands=[];
+   for(const s of sheets.values()){
+    if(!['idle','walk','jump'].includes(s.move))continue;
+    for(let i=0;i<s.count;i++){
+     draw(s,i);
+     const at=calls.findIndex(op=>op[0]==='image'&&op[1]===profiles&&op[2]===192*tier&&op[3]===0);
+     const msg=[gender,kit,s.move,i].join('/');
+     assert.ok(at>0&&calls[at-1][0]==='scale',msg);
+     const band=calls[at-1][1]*88,head=c.LeafHatFit.job(s,i);
+     if(tier===0)assert.ok(Math.abs(band-head.width)<1e-6,msg);
+     else{
+      assert.ok(band>=head.width*.799&&band<=head.width*.931,msg);
+      if(s.move!=='jump')bands.push(band/s.ref);
+     }
+    }
+   }
+   if(tier===1)assert.ok(bands.length&&Math.max(...bands)-Math.min(...bands)<.025,gender+'/'+kit);
+  }
+ }
+});
+test('warrior wind-up, spinning pair and empty-hand skills retain their weapons',async()=>{
+ const {api,c,g,calls,profiles,atlas,draw}=await warriorRenderer();
+ let sheet,k,image;
  const helmet=api.stock.find(it=>it.slot==='hat'&&it.tier===2);
  for(const gender of ['female','male'])for(const kit of ['greatsword','dualBlades','swordShield']){
   c.custom={gender};c.p.equipment={weapon:kit};
@@ -230,10 +267,8 @@ test('warrior wind-up, spinning pair and empty-hand skills retain their weapons'
   await c.LeafFieldOutfit.prepare(c.p,gender,api.load(c.p).items);
   for(sheet of (await c.LeafWarriorParts.load(gender,kit)).values()){
    if(!['down','punch','rock','twinMoon'].includes(sheet.move))continue;
-   image={src:sheet.path,naturalWidth:sheet.width,naturalHeight:sheet.height};
    for(k=0;k<sheet.count;k++){
-    calls.length=0;
-    c.hero(g,0,0,1);
+    image=draw(sheet,k);
     const msg=[gender,kit,sheet.move,k].join('/');
     assert.notEqual(calls.at(-1)[1],image,msg);
     if(sheet.move==='punch'||sheet.move==='rock')
@@ -263,11 +298,9 @@ test('warrior wind-up, spinning pair and empty-hand skills retain their weapons'
   await c.LeafFieldOutfit.prepare(c.p,gender,api.load(c.p).items);
   c.PrologueParts.release();
   sheet=[...(await c.LeafWarriorParts.load(gender,'unarmed')).values()].find(s=>s.move==='walk');
-  image={src:sheet.path,naturalWidth:sheet.width,naturalHeight:sheet.height};
   const src=['gear/village.webp','gear/camp-atlas.webp','gear/hunt.webp'][stage];
   for(k=0;k<sheet.count;k++){
-   calls.length=0;
-   c.hero(g,0,0,1);
+   draw(sheet,k);
    assert.ok(calls.filter(a=>a[0]==='image'&&a[1]?.src===src).length>=2,[gender,stage,k].join('/'));
   }
  }

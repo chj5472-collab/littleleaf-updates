@@ -264,6 +264,10 @@ window.LeafFieldOutfit=(()=>{
    head={...head,x:head.x+head.width*shift,y:head.y-head.width*(back ? .085 : 0),
     angle:head.angle*(left ? .78 : back ? .25 : .33)};
   }
+  // The desert turban has a wide wrapped crown. Keep its band steady across
+  // poses, but follow the brow pivot and the angle of each individual frame.
+  const wrap=head&&profile===1&&(direction==='side'||direction==='left');
+  if(wrap&&direction==='side'&&head.angle<-.1)head={...head,angle:-.1+(head.angle+.1)*.35};
   const cs=head&&Math.cos(head.angle),sn=head&&Math.sin(head.angle);
   function stamp(it,x,y,width,height,cut=96){
    if(it.warriorBasic){
@@ -315,9 +319,17 @@ window.LeafFieldOutfit=(()=>{
     const i=4*(y*w+x);if(!d[i+3])continue;
     const id=mask[row+Math.floor((x+.5)/sx)],rgb=palettes[id];
     const ax=l+x/sx,ay=t+y/sy;
-    if(head&&id===1&&profile!==8){
+    if(head&&profile!==8&&(id===1||wrap&&id===0&&d[i+3]<170)){
      const dx=ax-head.x,dy=ay-head.y;
-     if(dy*cs-dx*sn<-.18*head.width&&Math.abs(dx*cs+dy*sn)<.56*head.width)d[i+3]=0;
+     const across=dx*cs+dy*sn,down=dy*cs-dx*sn;
+     if(wrap){
+      // Include the translucent edge of the hair, leaving the nape and bangs intact.
+      const forward=direction==='left'?-across:across;
+      const curl=head.width<.39*R&&(
+       (forward>.415*head.width&&down<-.065*head.width)||
+       (forward>.485*head.width&&down<.17*head.width));
+      if(Math.abs(across)<.68*head.width&&(down<-.215*head.width||curl))d[i+3]=0;
+     }else if(down<-.18*head.width&&Math.abs(across)<.56*head.width)d[i+3]=0;
     }
     if(rgb){
      const v=(3*d[i]+5*d[i+1]+2*d[i+2])*.1;
@@ -442,8 +454,14 @@ window.LeafFieldOutfit=(()=>{
    g.restore();
   }else if(head&&profile>=0&&direction!=='front'){
    g.save();g.translate(head.x,head.y);g.rotate(head.angle);
-   g.scale(head.width/88,head.width/88);
    if(direction==='left')g.scale(-1,1);
+   if(wrap){
+    // The band spans 88 atlas pixels. Allow a wider fit in close-up jumps.
+    const band=Math.max(head.width*.80,Math.min(R*.28,head.width*.93));
+    const unit=band/88,forward=Math.max(0,head.width-.365*R)*.4;
+    g.translate(forward-.03*head.width,.008*head.width);
+    g.scale(unit,unit*1.04);
+   }else g.scale(head.width/88,head.width/88);
    if(direction==='back')tile(g,profile+9,-96,-119,192,192);
    else tile(g,profile,-96,-126,192,192);
    g.restore();
