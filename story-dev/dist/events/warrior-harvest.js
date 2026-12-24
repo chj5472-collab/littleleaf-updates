@@ -177,6 +177,7 @@ window.LeafHarvest=(()=>{
   const i=s.i,owner=p,slot=activeCharacterSlot,map=p.map;
   const r=scene={i,owner,mode,map};
   if([0,1,7,20].includes(i))window.LeafKyleAct?.image();
+  if(q.sites||[10,13,20].includes(i))window.LeafHarvestProps?.image();
   if(i===17)window.LeafBlackCloak?.image();
   try{
    const steps=mode==='offer'?[dialogue(line(q.npc,q.order))]:script(i,q,r);
@@ -281,10 +282,15 @@ window.LeafHarvest=(()=>{
    if(r.glow){g.fillStyle='rgba(255,222,147,'+r.glow*.6+')';g.fillRect(0,0,WORLD,GROUND+240)}
   }
   if(r?.night&&window.LeafHarvestMaps&&r.glow){g.fillStyle='rgba(255,222,147,'+r.glow*.6+')';g.fillRect(0,0,WORLD,GROUND+240)}
+  const props=window.LeafHarvestProps;
+  if(r?.night)props?.festival(g,GROUND,t,cam,W);
+  if(r?.i===20&&r.mode==='finish')props?.draw(g,'guardBlue',p.x+58,GROUND,t);
   if(r?.leaf!=null){
    g.save();g.translate(p.x+86+32*Math.sin(r.leaf*9),GROUND-335+302*r.leaf);g.rotate(5*r.leaf);
+   if(!props?.draw(g,'blackLeaf',0,14)){
    g.fillStyle='#160e23';g.beginPath();g.moveTo(-20,-10);g.quadraticCurveTo(16,-23,19,11);g.quadraticCurveTo(-12,18,-20,-10);g.fill();
-   g.strokeStyle='#924884';g.lineWidth=2;g.beginPath();g.moveTo(-16,-8);g.lineTo(23,13);g.stroke();g.restore();
+   g.strokeStyle='#924884';g.lineWidth=2;g.beginPath();g.moveTo(-16,-8);g.lineTo(23,13);g.stroke();}
+   g.restore();
   }
   if(r&&[0,1,7,10,20].includes(s.i)&&r.mode==='finish'&&(s.i!==0||r.kx!=null)){
    const x=r.kx??(s.i===1||s.i===7?at(q):s.i===10?at(q)-205:p.x+118);
@@ -313,10 +319,12 @@ window.LeafHarvest=(()=>{
   }
   if(!r&&q.sites&&issued(s,q)&&map===(q.field||q.base))q.sites.forEach((x,j)=>{
    if(s.sites.includes(j))return;
-   const y=GROUND-36+Math.round(4*Math.sin(t*3+j));
-   if(map===town){
+   if(x<cam-128||x>cam+W+128)return;
+   const height=props?.site(g,map,j,x,GROUND,t);
+   const y=GROUND-(height||36)+Math.round(4*Math.sin(t*3+j));
+   if(!height&&map===town){
     g.fillStyle='#88522a';g.fillRect(x-15,y,30,24);g.fillStyle='#ffdc7c';g.fillRect(x-16,y+5,32,4);g.fillRect(x-3,y,6,17);
-   }else{
+   }else if(!height){
     g.fillStyle='#ffe594';g.beginPath();g.moveTo(x-9,y);g.lineTo(x+9,y);g.lineTo(x,y+11);g.fill();
    }
    const site=MAPS[p.map].harvest?.objects?.find(o=>o.x===x);
