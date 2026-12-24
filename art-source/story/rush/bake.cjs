@@ -4,9 +4,12 @@ const sheet=createCanvas(256*6,208*4),g=sheet.getContext('2d');
 const pal=['#9a2615','#d93a0b','#fa5911','#ff8d0f','#ffbc19','#ffe141','#fff695','#ffffe5'];
 const unit=x=>Math.max(0,Math.min(1,x)),sin=Math.sin;
 let seed=614;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const masks=[];
+let ink;
 function dot(x,y,c,size=1){
  x=Math.round(x);y=Math.round(y);
  if(x< -117||x+size>136||y< -137||y+size>68)return;
+ if(ink)ink[(y+138)*256+x+118]=1;
  g.fillStyle=pal[c];g.fillRect(x,y,size,size);
 }
 function star(x,y,r){
@@ -26,6 +29,8 @@ for(let f=0;f<24;f++){
  g.save();g.translate(f%6*256+118,Math.floor(f/6)*208+138);
  const tip=unit((f-2)/5),tail=unit((f-10)/10)**1.5,burn=unit((21-f)/10);
  if(f<5)star(15,12,Math.round([5,12,21,14,6][f]));
+ const pixels=new Uint8Array(256*208);
+ ink=pixels;
  if(tip>tail){
   // Draw staggered tongues outside the hot edge. Noise follows the cut.
   for(let layer=0;layer<4;layer++){
@@ -50,8 +55,19 @@ for(let f=0;f<24;f++){
     }
    }
   }
+  ink=null;
   if(f<=7)star(...point(tip*.93,0),f===7?12:8);
  }
+ ink=null;
+ // Preserve every gap between flame tongues. Exclude sparks and glints.
+ const runs=[];
+ for(let y=0;y<208;y++)for(let x=0;x<256;){
+  if(!pixels[y*256+x]){x++;continue}
+  const left=x;
+  while(x<256&&pixels[y*256+x])x++;
+  runs.push(y-138,left-118,x-118);
+ }
+ masks.push(runs);
  for(const [u,a,b,h] of chips){
   const age=(f-2-u*5-h*3)/14;
   if(age<=0||age>=1)continue;
@@ -66,3 +82,8 @@ for(let f=0;f<24;f++){
  g.restore();
 }
 fs.writeFileSync('dist/gear/rush-slash.png',sheet.toBuffer('image/png'));
+
+const file='dist/gear/rush-slash.js',src=fs.readFileSync(file,'utf8');
+const block='// BEGIN BAKED RUNS\n const masks=[\n'+masks.map(row=>'  '+JSON.stringify(row)).join(',\n')+'\n ];\n // END BAKED RUNS';
+if(!src.includes('// BEGIN BAKED RUNS'))throw Error('Missing rush mask markers');
+fs.writeFileSync(file,src.replace(/\/\/ BEGIN BAKED RUNS[\s\S]*?\/\/ END BAKED RUNS/,block));

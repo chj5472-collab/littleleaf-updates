@@ -15,7 +15,7 @@ const tick=game.slice(game.indexOf('const previousElapsed=action.elapsed;'),game
 function setup(weapon,dir=1){
  const noop=()=>{},p={job:'warrior',level:16,jobSkills:{megaSlash:4},hp:100,mp:100,map:1,x:500,y:500,dir,equipment:{weapon}};
  const hits=[],sounds=[],c=vm.createContext({p,hits,sounds,started:true,action:null,menuOpen:false,cool:0,jobCooldowns:{},
-  mobs:[],WORLD:1200,leafSound:{play:k=>sounds.push(k)},basicPower:()=>100,damageMob:(...args)=>hits.push(args),
+  monsterHitHeight:m=>m.h??68,monsterHitHalfWidth:m=>m.w??26,mobs:[],WORLD:1200,leafSound:{play:k=>sounds.push(k)},basicPower:()=>100,damageMob:(...args)=>hits.push(args),
   FIGHTER_TIMINGS:{},equippedWeapon:()=>p.equipment.weapon,save:noop,msg:noop,refreshRan:noop,gainSlayerPride:noop,
   gainBladeRhythm:noop,buildPistonStack:noop,gainInnerQi:noop,empowerWithSouls:noop});
  c.window=c;
@@ -42,7 +42,7 @@ test('story loads dash after definitions, with both paint layers and unchanged s
 for(const weapon of ['greatsword','dualBlades','swordShield'])for(const dir of [-1,1]){
  test(weapon+' '+dir+' sweeps each enemy once even on a long frame',()=>{
   const c=setup(weapon,dir);
-  c.mobs=[-50,0,130,259,365,366,45].map((d,i)=>({alive:true,x:500+d*dir,y:i===6?650:500}));
+  c.mobs=[-180,0,130,259,350,380,45].map((d,i)=>({alive:true,x:500+d*dir,y:i===6?650:500}));
   assert.ok(c.cast());assert.equal(c.p.mp,76);assert.equal(c.jobCooldowns.megaSlash,3);
   c.step(.05);assert.equal(c.hits.length,0);
   c.step(.24);c.step(.17);
@@ -87,4 +87,28 @@ test('a kill starting a cutscene cancels the remaining sweep',()=>{
  c.damageMob=m=>{c.hits.push(m);c.action=null};
  c.cast();c.step(.24);
  assert.equal(c.action,null);assert.equal(c.hits.length,1);
+});
+test('visible tip reaches high targets and leaves the empty space below untouched at all frame rates',()=>{
+ for(const fps of [15,30,60,144])for(const dir of [-1,1]){
+  const c=setup('greatsword',dir);
+  c.mobs=[{x:350,h:68},{x:380,h:68},{x:380,h:175},{x:440,h:230},{x:120,h:68}]
+   .map(({x,h})=>({x:500+x*dir,y:500,h,alive:true}));
+  c.cast();
+  while(c.action.elapsed<.46)c.step(1/fps);
+  assert.deepEqual(c.hits.map(h=>c.mobs.indexOf(h[0])).sort(),[0,2,4]);
+ }
+});
+test('drawn blade uses 130% scale, no hit from sparks or empty inner curve',()=>{
+ const c=setup('swordShield');c.cast();
+ const scales=[];
+ c.Image=class{naturalWidth=1536};
+ const g={save(){},restore(){},translate(){},scale(x,y){scales.push([x,y])},drawImage(){}};
+ c.step(.15,500);
+ c.LeafRushSlash.paint(g,c.action,true);
+ assert.deepEqual(scales,[[1,1],[1.3,1.3]]);
+ c.mobs=[{x:500,y:395,h:1,w:1,alive:true}];
+ c.step(.01,500);assert.equal(c.hits.length,0);
+ c.step(.24,500);
+ c.mobs=[{x:520,y:500,h:200,w:120,alive:true}];
+ c.step(.04,500);assert.equal(c.hits.length,0);
 });
