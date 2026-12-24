@@ -126,6 +126,40 @@ test('All 155 ropes can be attached, climbed and descended through the shared co
  }
  assert.equal(count,155);
 });
+test('Camera follows every harvest rope both ways and returns to ground level on exit',()=>{
+ const c=setup(),ctrl=c.terrain;
+ const camera=vm.runInNewContext(fs.readFileSync(__dirname+'/story.js','utf8')+';StoryCamera',
+  {p:c.p,cam:0,window:{},StoryField:{}});
+ let count=0;
+ for(const id of c.LeafHarvestMaps.route.slice(1)){
+  const map=c.go(id);
+  if(!map.journey?.hunt)continue;
+  ctrl.enter(map);
+  for(const rope of map.traversal.climbs){
+   count++;
+   Object.assign(c.p,{x:rope.x,y:rope.bottom,vy:0});
+   let t=0;
+   camera.enter(map);camera.tick(map,t);
+   for(const up of [true,false]){
+    assert(ctrl.attach(map,c.p,up?-1:1),rope.id);
+    for(let n=0;n<240&&ctrl.climbing(map);n++){
+     ctrl.stepClimb(map,c.p,1/60,{up,down:!up});
+     camera.tick(map,t+=1/60);
+     const point=camera.screen(c.p.x,c.p.y);
+     assert(point.y>=180&&point.y<=600,rope.id+' screen y='+point.y);
+     assert(camera.lift()>=0&&camera.lift()<=-map.cameraTop,rope.id);
+    }
+    assert.equal(c.p.y,up?rope.top:rope.bottom,rope.id);
+    for(let n=0;n<45;n++)camera.tick(map,t+=1/60);
+    assert.equal(camera.screen(rope.x,c.p.y).y,Math.max(390,c.p.y),rope.id);
+   }
+  }
+  const exit=c.go('boriyeoul');
+  camera.tick(exit,0);
+  assert.equal(camera.lift(),0);
+ }
+ assert.equal(count,154);
+});
 test('Harvest quest sites emit their stable ids exactly once per collection',()=>{
  const c=setup();
  c.go('ag_road');c.p.story.journal.harvest={i:12,accepted:false,kills:0,sites:[],paid:[]};

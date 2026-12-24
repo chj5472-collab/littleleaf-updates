@@ -133,7 +133,8 @@ window.LeafHarvestMaps=(()=>{
    }
    g.restore();return true;
   }
-  return {...base,images,enter:images,draw,jumpRoom:config?230:0};
+  // Clear the short-road jump cap inherited from base. StoryCamera follows map.cameraTop.
+  return {...base,images,enter:images,draw,jumpRoom:0};
  }
  // Draw only the slots installed here. Dialogue markers, injured Ren and scene actors
  // remain under the quest director. The sheets belong to GateCast, never to the plate.
