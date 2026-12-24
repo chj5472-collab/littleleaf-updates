@@ -221,5 +221,5 @@ window.LeafWindhaven=(()=>{
   record:(slot,id,event)=>change(slot,id,'record',event),
   report:(slot,id,npcId,path)=>change(slot,id,'report',{npcId,path})});
 })();
-window.LeafQuestItems=Object.freeze({nameOf:key=>window.LeafErrands?.nameOf(key)||window.LeafMilly?.nameOf(key)||window.LeafWindhaven.itemName(key),
- snapshot:()=>[...(window.LeafWindhaven.snapshot()?.items??[]),...(window.LeafErrands?.items()??[]),...(window.LeafMilly?.items()??[])]});
+window.LeafQuestItems=Object.freeze({nameOf:key=>window.LeafHarvest?.nameOf(key)||window.LeafErrands?.nameOf(key)||window.LeafMilly?.nameOf(key)||window.LeafWindhaven.itemName(key),
+ snapshot:()=>[...(window.LeafWindhaven.snapshot()?.items??[]),...(window.LeafErrands?.items()??[]),...(window.LeafMilly?.items()??[]),...(window.LeafHarvest?.bag()??[])]});

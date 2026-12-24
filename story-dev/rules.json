@@ -686,5 +686,10 @@
   ["game.js","window.LeafGoldenCross?.step(action);","window.LeafGoldenCross?.step(action);if(action.kind==='crescentSlash')window.LeafCrescent?.step(action);"],
   ["game.js","else if(!window.LeafGoldenCross?.pose(g,x,y,scale,pose))","else if(!window.LeafCrescent?.pose(g,x,y,scale,pose)&&!window.LeafGoldenCross?.pose(g,x,y,scale,pose))"],
   ["game.js","window.LeafGoldenCross?.draw(ctx);","window.LeafGoldenCross?.draw(ctx);window.LeafCrescent?.draw(ctx);"],
-  ["game.js","shadowEnchantTime=0;shadowStepReady=false;shadowPad=null;","shadowEnchantTime=0;shadowStepReady=false;shadowPad=null;window.LeafCrescent?.reset();"]
+  ["game.js","shadowEnchantTime=0;shadowStepReady=false;shadowPad=null;","shadowEnchantTime=0;shadowStepReady=false;shadowPad=null;window.LeafCrescent?.reset();"],
+  ["index.html", "<script src=\"events/chapter.js\"></script>", "<script src=\"events/chapter.js\"></script><script src=\"events/warrior-harvest.js\"></script>"],
+  ["game.js", "LeafChapter.tick(); StoryPrologue.tick();", "LeafChapter.tick(); window.LeafHarvest?.tick(); StoryPrologue.tick();"],
+  ["game.js", "if(MAPS[p.map]?.journey)return LeafRoads.talk();", "if(window.LeafHarvest?.talk())return true;if(MAPS[p.map]?.journey)return LeafRoads.talk();"],
+  ["game.js", "LeafRoads.sign();drawMapDecorations();", "LeafRoads.sign();window.LeafHarvest?.draw(ctx);drawMapDecorations();"],
+  ["game.js","EastRoad.install(MAPS,Story.ids);","EastRoad.install(MAPS,Story.ids);window.LeafHarvest?.link();"]
 ]

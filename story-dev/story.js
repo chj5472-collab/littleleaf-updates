@@ -690,7 +690,7 @@ const Story=(()=>{
  function minimapCollectibles(){
   const points=window.LeafErrands?.letters()||[];
   for(const d of pickups)if(d.type==='quest'&&!d.flight&&d.map===p.map&&d.slot===activeCharacterSlot){
-   points.push([d.x,d.y,d.value,window.LeafQuestItems?.nameOf?.(d.value)||'퀘스트 아이템',questArt[d.value]]);
+   points.push([d.x,d.y,d.value,window.LeafHarvest?.nameOf(d.value)||window.LeafQuestItems?.nameOf?.(d.value)||'퀘스트 아이템',questArt[d.value]]);
   }
   if(chapter()){
    const [x,y,key,label,portal]=LeafChapter.focus();
@@ -832,12 +832,13 @@ const Story=(()=>{
    const x=m.x,y=m.base??m.y??GROUND;
    pickups.push({type,value,offset,tile,x,y:y-15,ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map});
   };
-  const sideItem=window.LeafMilly?.roll(m)||window.LeafErrands?.roll(m);
+  const sideItem=window.LeafHarvest?.roll(m)||window.LeafMilly?.roll(m)||window.LeafErrands?.roll(m);
   if(sideItem)loot={...loot,quest:sideItem};
   const questDrop=loot.quest&&pickups.filter(d=>d.type==='quest'&&d.value===loot.quest).length<(sideItem?5:10);
   if(questDrop){
    add('quest',loot.quest,80);
-   if(!questArt[loot.quest]&&typeof Image!=='undefined'){
+   if(window.LeafHarvest?.nameOf(loot.quest))questArt[loot.quest]=LeafHarvest.art(loot.quest);
+   else if(!questArt[loot.quest]&&typeof Image!=='undefined'){
     const img=questArt[loot.quest]=new Image();img.src='gear/quest/'+loot.quest+'.webp';
    }
   }
@@ -889,6 +890,7 @@ const Story=(()=>{
  }
  function credit(d){
   if(d.type==='quest'){
+   if(window.LeafHarvest?.nameOf(d.value))return LeafHarvest.collect(d.value)?itemNotice(LeafHarvest.nameOf(d.value)):'';
    if(window.LeafErrands?.nameOf(d.value))return LeafErrands.collect(d.value)?itemNotice(LeafErrands.nameOf(d.value)):'';
    if(window.LeafMilly?.nameOf(d.value))return LeafMilly.collect(d.value)?itemNotice(LeafMilly.nameOf(d.value)):'';
    if(chapter()&&LeafChapter.record('collect',d.value)){
@@ -961,6 +963,7 @@ const Story=(()=>{
   let dirty=false,bestGear;
   pickups=pickups.filter(d=>{
    if(d.map!==p.map||d.slot!==activeCharacterSlot)return false;
+   if(d.type==='quest'&&window.LeafHarvest?.nameOf(d.value)&&!LeafHarvest.needed(d.value))return false;
    if(d.type==='quest'&&window.LeafErrands?.nameOf(d.value)&&!LeafErrands.needed(d.value))return false;
    if(d.type==='quest'&&window.LeafMilly?.nameOf(d.value)&&!LeafMilly.needed(d.value))return false;
    d.age+=dt;
@@ -993,7 +996,7 @@ const Story=(()=>{
    if(type==='coin')drawDroppedCoin(x,y,age,!!flight);
    else if(type==='quest'){
     const img=questArt[d.value];
-    if(img?.naturalWidth)ctx.drawImage(img,x-17,y-17,34,34);
+    if(img?.naturalWidth||img?.getContext)ctx.drawImage(img,x-17,y-17,34,34);
     else text(ctx,'◆',x,y,21,'#afeaff');
    }else if(type==='misc'){
     const img=window.LeafMaterials?.get(d.value)?.image;
@@ -1604,7 +1607,7 @@ const Story=(()=>{
   if(stage&&LeafChapter.number()>3)LeafChapter.debugNear();
   save();hud()
  }
- return {codexLesson,viewedCodex,npcName,npcQuestState,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,retiredDestination,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {codexLesson,viewedCodex,npcName,npcQuestMark,npcQuestState,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,retiredDestination,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,villageResidents,veronInVillage,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

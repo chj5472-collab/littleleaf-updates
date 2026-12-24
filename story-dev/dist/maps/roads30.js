@@ -525,6 +525,12 @@ window.LeafRoads=(()=>{
   const api=LeafJobChapters.active(),book=books.get(api?.key),q=objective(),out=[];
   const gate=(x,to)=>{if(to!=null&&to!==p.map)out.push({x,to})};
   if(j?.i)gate(126,index(j.key));
+  if(j?.key==='ashgate'&&!j.i&&window.LeafHarvest&&Story.ids.brookwoodTrail!=null){
+   // Permanent destinations, independent of the active story objective.
+   gate(126,Story.ids.brookwoodTrail);
+   books.get(j.key).areas.slice(1).forEach((id,i)=>gate(800+355*i,index(id)));
+   return out;
+  }
   if(j&&!j.i&&j.part>0)gate(126,index(routes[j.job][j.part-1]));
   const unlocked=b=>b&&b.job===p.job&&!p.secondJob&&p.story?.[b.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
   if(j&&!j.i&&unlocked(books.get(j.key))){
@@ -894,6 +900,7 @@ window.LeafRoads=(()=>{
  // Resolve the local town by chapter key, never by map offset or a different character's last visit.
  function home(){
   const j=current()?.journey,book=books.get(j?.key);
+  if(j?.key==='ashgate'&&window.LeafHarvest?.unlocked())return index(j.key);
   if(!book||p.secondJob||j.job!==p.job||p.level<book.level||!p.story?.history?.['windhaven:24'])return;
   if(!j.i&&!p.story[j.key]?.index){
    if(!book.api.canEnter()||book.part&&!p.rewards?.[ROUTE_FIELDS[p.job]?.[0]])return;
@@ -1216,6 +1223,7 @@ window.LeafRoads=(()=>{
   }
  }
  function eligibleHunter(book,map){
+  if(book.key==='ashgate'&&window.LeafHarvest?.unlocked())return p.level>=map.min;
   return book.job===p.job&&!p.secondJob&&p.level>=map.min&&
    p.story?.[book.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
  }
@@ -1228,7 +1236,8 @@ window.LeafRoads=(()=>{
   const local=q?.map===map.storyId,combat=local&&q.kind==='kill'&&count()<q.total;
   if(victory&&(victory.map!==map||victory.owner!==p||victory.roster!==mobs||(victory.age+=dt)>=2))victory=null;
   const repeat=j.i===6&&rematch(book);
-  const boss=j.i===6&&(combat&&q.total===1||repeat);
+  const arden=j.key==='ashgate'&&j.i===6&&window.LeafHarvest?.boss();
+  const boss=j.i===6&&(arden||combat&&q.total===1||repeat);
   // Quiet ground while a conversation, search or report is pending.
   const eligible=eligibleHunter(book,map);
   const active=eligible&&(boss||j.hunt&&(!local||combat));
@@ -1242,7 +1251,7 @@ window.LeafRoads=(()=>{
   for(let i=0;i<8;i++)cooldown[i]=Math.max(0,cooldown[i]-dt);
   if(repeat)cooldown[0]=Math.max(cooldown[0],respawnLeft(map.storyId,rematchSeconds));
   if((wait-=dt)>0)return;
-  const slots=boss?[{x:map.width*.64,y:GROUND,monsterId:repeat?Object.keys(book.plan.enemies).at(-1):q.target}]:j.hunt.slots;
+  const slots=boss?[{x:map.width*.64,y:GROUND,monsterId:arden?'arden':repeat?Object.keys(book.plan.enemies).at(-1):q.target}]:j.hunt.slots;
   let occupied=0;
   for(const m of mobs)if(m.road)occupied|=1<<m.lane;
   const free=i=>cooldown[i]<=0&&!(occupied&(1<<i));
@@ -1251,7 +1260,7 @@ window.LeafRoads=(()=>{
   if(lane<0)return;
   const {x,y,monsterId}=slots[lane];
   const species=Object.keys(book.plan.enemies).indexOf(monsterId);
-  const level=repeat?map.min:boss?q.level:map.min+species%3;
+  const level=arden?20:repeat?map.min:boss?q.level:map.min+species%3;
   const stats=boss?encounter(level,true,book.part):fieldStats(level,j,species);
   const xp=repeat?0:killXP(book,boss,level,combat&&monsterId===q.target);
   mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,roadMap:map.storyId,roadSlot:activeCharacterSlot,monsterId,roadBoss:boss,roadRematch:repeat,
@@ -1271,6 +1280,8 @@ window.LeafRoads=(()=>{
    if(j.i!==6||!m.roadBoss||!rematch(book)||m.monsterId!==Object.keys(book.plan.enemies).at(-1))return;
   }else if(target){
    if(!api?.record(activeCharacterSlot,q.id,{kind:'kill',mob:m}))return;
+  }else if(m.roadBoss&&m.monsterId==='arden'&&j.key==='ashgate'&&j.i===6){
+   if(!window.LeafHarvest?.boss())return;
   }else if(!j.hunt||j.hunt.slots[m.lane]?.monsterId!==m.monsterId)return;
   if(m.roadBoss)victory={perfect:window.LeafPerfect?.finish(m),owner:p,map:current(),roster:mobs,x:m.x,y:m.y,name:m.name,age:0};
   m.paid=true;cooldown[m.lane]=respawnDelay(m,j,target);
@@ -1814,7 +1825,7 @@ window.LeafRoads=(()=>{
   for(const {x,to} of doors){
    if(x<cam-150||x>cam+W+150)continue;
    const lit=close(x,103),c=lit?'#ffe498':'#91f6fa';
-   SproutPortal.draw(g,x,GROUND);
+   SproutPortal.draw(g,x,GROUND,undefined,undefined,MAPS[to]?.journey?.i===6);
    const titleY=GROUND-SproutPortal.height-28;
    const dest=MAPS[to],h=dest.journey?.hunt;
    const target=objective()?.map;

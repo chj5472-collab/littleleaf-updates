@@ -1151,6 +1151,7 @@ window.LeafChapter=(()=>{
   }).filter(Boolean);
   const city=cityQuest();
   if(city)list.push(city,...palaceQuests());
+  if(window.LeafHarvest)list.push(...LeafHarvest.log());
   return list;
  }
  return {fieldXP,patrol,finishPatrol,debugRoutes,debugRouteId,debugRouteStart,hasBroom,needsBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,escortToAcademy,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,

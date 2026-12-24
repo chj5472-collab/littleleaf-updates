@@ -2,6 +2,8 @@
 // Display only. The story controller owns the journal, spring, visits and timing of story calls.
 window.LeafChapterUI=(()=>{
  const items=new Map([
+  ['barley_flour',['풍차 언덕에서 되찾은 밀가루. 자루 한쪽에 작은 이빨 자국이 남았다.','harvest:6']],
+  ['hoist_cog',['옛 권양기의 맞물림 톱니. 기름때 사이로 황동빛이 보인다.','harvest:16']],
   ['milly_clover',['길고 유연한 줄기에 노란 리본을 묶은 클로버. 팔찌의 끈으로 쓴다.','side:milly-bracelet']],
   ['milly_fluff',['노란 리본으로 묶은 부드러운 솜털. 클로버 줄기에 감으면 손목이 간지럽다.','side:milly-bracelet']],
   ['mushroom_cap',['버섯방울의 빨간 갓이다. 안쪽에는 가느다란 주름이 촘촘하게 나 있다.','windhaven:13']],
@@ -17,7 +19,7 @@ window.LeafChapterUI=(()=>{
   items.set(path.ticket,['레온이 건넨 '+path.town+'행 배표. 바람결 마을 동쪽 성소 옆 바람잎 항구에서 레온을 만나자.',LeafWindhaven.trialId]);
  }
  const passArt='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" shape-rendering="crispEdges"><g transform="rotate(-12 24 24)"><path fill="#ffe5a0" stroke="#714125" stroke-width="2" d="M3 11H45V21H42V27H45V37H3V27H6V21H3Z"/><path fill="#16615d" d="M8 15H31V33H8Z"/><path fill="#fff3ce" d="M18 16V26H11ZM20 17V26H28ZM10 27H29L25 31H14Z"/><path stroke="#ad6337" stroke-dasharray="3 2" stroke-width="2" d="M35 13V36"/></g></svg>');
- const icon=id=>tickets.has(id)?passArt:items.has(id)?'gear/quest/'+id+'.webp':null;
+ const icon=id=>window.LeafHarvest?.art(id)?.toDataURL()??(tickets.has(id)?passArt:items.has(id)?'gear/quest/'+id+'.webp':null);
  const el=(tag,cls,text)=>{
   const n=document.createElement(tag);n.className=cls;if(text!=null)n.textContent=text;return n;
  };
@@ -50,6 +52,7 @@ window.LeafChapterUI=(()=>{
   }
   const titles=new Map(LeafWindhaven.list().map(q=>[q.id,q.title]));
   for(const d of window.LeafErrands?.defs||[])titles.set(d.id,d.title);
+  for(const q of window.LeafHarvest?.log()||[])titles.set(q.id,q.title);
   if(window.LeafMilly)titles.set(LeafMilly.id,LeafMilly.title);
   titles.set('ash',Story.stages.find(q=>q.id==='ash')?.title||'검게 물든 잎새');
   function draw(row){
