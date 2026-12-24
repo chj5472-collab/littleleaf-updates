@@ -22,7 +22,7 @@ window.LeafHarvestErrands=(()=>{
  ];
  const [flock,repair,cloak]=defs;
  const area=()=>MAPS[p.map]?.storyId;
- const gateField=()=>['ag_road','ag_wall','ag_lock','ag_span'].includes(area());
+ const gateField=()=>window.LeafHarvestMaps?.gateFields.includes(area());
  const index=id=>Story.ids[id]??MAPS.findIndex(m=>m?.storyId===id);
  const entry=d=>p.story?.journal?.entries?.[d.id];
  const paid=d=>!!entry(d)?.receipt||d===cloak&&!!p.gear?.claimed?.[d.id];

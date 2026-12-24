@@ -35,8 +35,9 @@ window.LeafHarvestCombat=(()=>{
    return;
   }
   const ledge=m.base===574?null:MAPS[p.map].platforms.find(b=>b.y===m.base&&m.home>=b.x&&m.home<=b.x+b.w);
-  const limit=ledge?ledge.w/2-d.half-2:260;
-  const aim=clamp(near?p.x:m.home+Math.sin(m.age*1.55+m.seed)*96,m.home-limit,m.home+limit);
+  const left=ledge?ledge.x+d.half+2:Math.max(360,m.home-250);
+  const right=ledge?ledge.x+ledge.w-d.half-2:Math.min(MAPS[p.map].width-360,m.home+250);
+  const aim=clamp(near?p.x:m.home+Math.sin(m.age*1.55+m.seed)*96,left,right);
   const speed=near?88:57;
   if(Math.abs(aim-m.x)>(near?d.half:6))m.x+=clamp(aim-m.x,-speed*dt,speed*dt);
  }

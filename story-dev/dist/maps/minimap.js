@@ -26,7 +26,7 @@ window.LeafMinimap=(()=>{
   if(['village','windhaven','boriyeoul','caldeonCity','leafHarbor','home','homeYard','camp'].includes(id)||map.journey?.i===0||map.room||map.capitalStage!=null&&!map.mob)return 'town';
   if(id==='fire'||id==='ruins'||/cinder|ember|ash/.test(style+id))return 'fire';
   if(id==='ag_under')return 'town';
-  if(id==='ag_span'||id==='ag_lock'||id==='ag_road')return 'stone';
+  if(id.startsWith('ag_'))return 'stone';
   if(/cave|crystal|frost|vault/.test(id+style)||map.journey?.i===6)return 'cave';
   if(/water|tide|salt|coral|reef|stillwater/.test(id+style))return 'water';
   if(/stone|ridge|trial|wall|peak/.test(id+style))return 'stone';

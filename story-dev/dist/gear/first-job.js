@@ -335,7 +335,7 @@ window.LeafFirstJob=(()=>{
      !m.road||!m.paid||m.alive!==false||m.source!==map.journey.key||seen.has(m))return [];
   // The retired first-job drop table stays off. Only the two field pieces roll here.
   if(map.journey.key==='ashgate'){
-   if(!['ag_road','ag_wall','ag_lock','ag_span'].includes(map.storyId)||m.roadBoss||!map.journey.hunt||m.roadMap!==map.storyId||m.roadSlot!==slot||
+   if(!window.LeafHarvestMaps?.gateFields.includes(map.storyId)||m.roadBoss||!map.journey.hunt||m.roadMap!==map.storyId||m.roadSlot!==slot||
       !map.journey.hunt.slots.some(s=>s.monsterId===m.monsterId))return [];
    seen.add(m);
    const {gateArmor,gateChance}=window.LeafFirstJobDrops;

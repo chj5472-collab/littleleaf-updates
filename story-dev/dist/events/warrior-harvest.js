@@ -24,11 +24,11 @@ window.LeafHarvest=(()=>{
   row(15,'황금빛 들판의 불청객','barley_bruno',455,[line('barley_bruno','저기 좀 봐. 고개 숙인 이삭이 저녁까지 그대로 있잖아. 오늘은 나도 두 발 뻗고 자겠네.')],
    hunt('barleyWaves','보리쥐',60,'이삭 아래를 들춰 봐. 밤새 저 녀석들이 갉아 놓은 거야. 황금물결 보리밭에서 보리쥐 60마리를 쫓고 돌아와 줘.')),
   row(15,'참새와의 전쟁','barley_bruno',455,[line('barley_bruno','허수아비 모자 안에 둥지까지 틀었다니까. 이젠 모자 좀 돌려받겠군. 풍차의 에밀도 자넬 찾더라고.')],
-   hunt('barleyWaves','통통참새',60,'이번엔 위를 봐. 저 통통참새들, 배가 불러서 날지도 못하잖아! 60마리만 부탁할게.')),
+   hunt('sparrowField','통통참새',60,'이번엔 보리밭 너머 참새 둥지 들판으로 가 봐. 통통참새들이 배가 불러서 날지도 못하잖아! 60마리만 부탁할게.')),
   row(16,'사라진 밀가루','barley_emil',1260,[line('barley_emil','다섯 자루가 딱 맞네요. 발자국을 따라가면 오븐이 있을 줄 알았더니…… 너구리 굴이라니!')],
    hunt('windmillHill','밀짚너구리',40,'풍차 언덕의 밀짚너구리 40마리를 몰아내고, 녀석들이 흘린 밀가루 5자루를 주워 오세요.',{item:'barley_flour',itemName:'밀가루 자루'})),
   row(16,'말썽꾸러기','barley_betty',310,[line('barley_betty','울타리를 고치는 동안 한 번도 안 들이받았어요! 아까 기사님 친구가 대련할 자리를 찾던데요?')],
-   hunt('windmillHill','돌뿔염소',70,'돌뿔염소가 울타리를 죄다 쓰러뜨렸어요. 풍차 언덕에서 70마리만 막아 주실래요?')),
+   hunt('goatRidge','돌뿔염소',70,'돌뿔염소가 울타리를 죄다 쓰러뜨렸어요. 풍차 언덕 너머 돌뿔 능선에서 70마리만 막아 주실래요?')),
   row(16,'누가 더 강할까?','kyle',1590,[k('목검 챙겨 왔다. 먼저 어깨에 닿으면 이기는 거다.'),me('포대 하나 더 든 쪽이 지는 거 아니었어?'),
    k('시작!','serious'),me('……동시에 닿았는데?'),k('비긴 걸로 치자. 꼬맹이들이 벌써 세 번째로 우릴 부르고 있거든.')]),
   row(17,'아이들의 비밀','barley_lucy',620,[line('barley_theo','다 찾았다! 이건 누나 거, 이건 내 거…… 이건 기사님 거!'),
@@ -40,7 +40,7 @@ window.LeafHarvest=(()=>{
    me('……햇살잎에서도 첫 빵은 늘 내 차지였는데.'),k('여기서 뭐 하냐?'),me('그냥…… 보고 있었어.'),k('뭘?'),
    me('이런 풍경. 오랜만이라서.'),k('…….'),k('야, 내려가자. 고기 다 없어진다.'),me('내 몫은 남겨 놓으라고 해!','happy')]),
   row(17,'돌아오지 않는 마차','barley_howard',810,[elder('어제 축제에 오기로 한 마차가 아직도 안 왔네. 렌은 아무리 늦어도 아이들 아침 빵 시간은 꼭 지키는데……'),
-   me('제가 여울목 숲길 너머 수레바퀴 고개를 살펴볼게요.')]),
+   me('제가 늙은 참나무 골짜기를 지나 수레바퀴 고개를 살펴볼게요.')]),
   row(18,'부서진 마차','ren',1240,[line('ren','말이 갑자기 앞발을 들더니 바퀴가 빠졌어요. 승객들은 성벽 쪽으로 뛰었고요.'),
    me('바퀴살이 안쪽에서부터 부서졌어. 저 틈에 낀 건……?','serious')],{base:'ag_road',sites:[600,910,1190],label:'마차의 흔적',start:true}),
   row(18,'잊을 수 없는 흔적','ren',1240,[line('ren','손 조심해요! 그 잎이 닿은 자리마다 나무가 시커멓게 변했어요.'),me('이 검은 잎…….' ,'serious'),
@@ -73,13 +73,18 @@ window.LeafHarvest=(()=>{
  // The two opening scenes only need the existing town and Kyle sheet.
  // Do not issue a field order until the map pack provides a walkable round trip.
  function connected(){
-  const route=[town,'barleyWaves','windmillHill','brookwoodTrail'];
+  const route=window.LeafHarvestMaps?.route||[town,'barleyWaves','windmillHill','brookwoodTrail'];
+  if(window.LeafHarvestMaps)return route.slice(1).every((id,i)=>{
+   const from=MAPS[index(route[i])],to=MAPS[index(id)];
+   return (from?.harvest?.links||from?.localLinks)?.some(e=>e.to===id)&&to?.harvest?.links.some(e=>e.to===route[i]);
+  });
   return route.slice(1).every((id,i)=>{
    const from=MAPS[Story.ids[route[i]]],to=MAPS[Story.ids[id]];
    return from?.localLinks?.some(e=>e.to===id)&&to?.localLinks?.some(e=>e.to===route[i]);
   });
  }
  function link(){
+  if(window.LeafHarvestMaps)return;
   const trail=MAPS[Story.ids.brookwoodTrail],dest=index(gate);
   if(!trail?.localLinks||dest<0)return;
   Story.ids[gate]=dest;

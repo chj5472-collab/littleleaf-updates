@@ -40,7 +40,13 @@
  function get(item,roads=catalog()){
   if(item?.id==='shared_vampire_cape')return null;
   if(gateArmor.includes(item?.id)){
-   const sources=roads.filter(r=>r.key==='ashgate'&&r.kind==='field').flatMap(r=>r.monsters.map(m=>
+   // The original 80 entries seed unrelated job gear. Resolve this set from the live gate fields only.
+   const gate=root.LeafHarvestMaps;
+   const fields=gate&&typeof Story!=='undefined'&&Story.ids.ag_roost!=null?gate.gateFields.map(mapId=>{
+    const map=MAPS[Story.ids[mapId]],{min,max,slots}=map.journey.hunt;
+    return {mapId,mapName:map.name,min,max,part:1,kind:'field',monsters:[{id:slots[0].monsterId,name:slots[0].name}]};
+   }):roads.filter(r=>r.key==='ashgate'&&r.kind==='field');
+   const sources=fields.flatMap(r=>r.monsters.map(m=>
     Object.freeze({job:'warrior',jobName:labels.warrior,kind:r.kind,part:r.part,mapId:r.mapId,mapName:r.mapName,
      monsterId:m.id,monsterName:m.name,min:r.min,max:r.max,chance:gateChance,chanceText:percent(gateChance)})));
    return sources.length?Object.freeze({itemId:item.id,level:18,rarity:'heroic',rank:3,sources:Object.freeze(sources),summary:'잿빛 관문 일반 몬스터'}):null;

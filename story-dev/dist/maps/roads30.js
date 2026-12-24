@@ -109,6 +109,7 @@ window.LeafRoads=(()=>{
  function respawnDelay(m,j,questTarget){
   if(m.roadRematch)return rematchSeconds;
   if(m.roadBoss)return 4.8;
+  if(m.harvest)return 18;
   return 2*(questTarget?1.65:roles[roleOf(j,m.species)][2]);
  }
  function patrol(m,dt){
@@ -709,7 +710,8 @@ window.LeafRoads=(()=>{
   if(!books.size)return [];
   const out=[];
   for(const book of books.values()){
-   const names=Object.entries(book.plan.enemies),maps=book.hunts.map(h=>MAPS[index(h.id)]),
+   const names=Object.entries(book.plan.enemies),maps=book.key==='ashgate'&&window.LeafHarvestMaps&&Story.ids.ag_roost!=null?
+    LeafHarvestMaps.gateFields.map(id=>MAPS[Story.ids[id]]):book.hunts.map(h=>MAPS[index(h.id)]),
     bossMap=MAPS[index(book.areas[6])];
    for(const [species,[monsterId,name]] of names.entries()){
     const sources=species===names.length-1?[{id:bossMap.storyId,name:bossMap.name,level:bossMap.min,boss:true}]:
@@ -720,8 +722,8 @@ window.LeafRoads=(()=>{
   }
   // Append field discoveries separately. The 80-row equipment distribution stays independent.
   for(const m of MAPS){
-   if(!m.harvest||!m.journey?.hunt||!['barleyWaves','windmillHill','brookwoodTrail'].includes(m.storyId))continue;
-   for(const slot of m.journey.hunt.slots.slice(0,2)){
+   if(!m.harvest||!m.journey?.hunt||LeafHarvestMaps.gateFields.includes(m.storyId))continue;
+   for(const slot of m.journey.hunt.slots.slice(0,1)){
     const {monsterId,name,level,species}=slot;
     out.push(Object.freeze({id:'ashgate/'+monsterId,monsterId,name,job:'warrior',key:'ashgate',style:0,part:1,species,
      kind:'field',sources:Object.freeze([{id:m.storyId,name:m.name,level}])}));
@@ -913,6 +915,10 @@ window.LeafRoads=(()=>{
   victory=null;
   cached=null;wait=0;cooldown.fill(0);
   const map=current(),j=map?.journey;
+  const capacity=j?.hunt?.slots.length||1;
+  if(capacity>cooldown.length){
+   cooldown=new Float64Array(capacity);occupied=new Uint8Array(capacity);
+  }
   if(j?.i===6)cooldown[0]=respawnLeft(map.storyId,rematchSeconds);
   if(map.harvest){
    const owner=p;
@@ -1014,7 +1020,7 @@ window.LeafRoads=(()=>{
   }
   sourceCatalog=Object.freeze(rows);return sourceCatalog;
  }
- const cooldown=new Float32Array(8);
+ let cooldown=new Float64Array(8),occupied=new Uint8Array(8);
  // Completed-boss cooldowns belong to the saved character, not to the map session.
  function respawnLeft(id,seconds,now=Date.now()){
   const deadline=p.story?.roadRespawns?.[id];
@@ -1287,27 +1293,38 @@ window.LeafRoads=(()=>{
   }
   if(!active)return;
   discoverNearby();
-  for(let i=0;i<8;i++)cooldown[i]=Math.max(0,cooldown[i]-dt);
+  const slots=boss?[{x:map.width*.64,y:GROUND,monsterId:arden?'arden':repeat?Object.keys(book.plan.enemies).at(-1):q.target}]:j.hunt.slots;
+  for(let i=0;i<slots.length;i++)cooldown[i]=Math.max(0,cooldown[i]-dt);
   if(repeat)cooldown[0]=Math.max(cooldown[0],respawnLeft(map.storyId,rematchSeconds));
   if((wait-=dt)>0)return;
-  const slots=boss?[{x:map.width*.64,y:GROUND,monsterId:arden?'arden':repeat?Object.keys(book.plan.enemies).at(-1):q.target}]:j.hunt.slots;
-  let occupied=0;
-  for(const m of mobs)if(m.road)occupied|=1<<m.lane;
-  const free=i=>cooldown[i]<=0&&!(occupied&(1<<i));
+  // More than 32 positions cannot be tracked in a JS bit mask.
+  occupied.fill(0);
+  for(const m of mobs)if(m.road)occupied[m.lane]=1;
+  const free=i=>cooldown[i]<=1e-7&&!occupied[i];
+  if(map.harvest&&!boss){
+   for(let lane=0;lane<slots.length;lane++)if(free(lane)){
+    const site=slots[lane];
+    if(Math.abs(site.x-p.x)<112&&Math.abs(site.y-p.y)<90){cooldown[lane]=.5;continue}
+    spawnLane(lane);
+   }
+   return;
+  }
   let lane=combat?slots.findIndex((s,i)=>s.monsterId===q.target&&free(i)):-1;
   if(lane<0)lane=slots.findIndex((s,i)=>free(i));
   if(lane<0)return;
-  const {x,y,monsterId}=slots[lane];
-  const species=slots[lane].species??Object.keys(book.plan.enemies).indexOf(monsterId);
-  const level=slots[lane].level??(arden?20:repeat?map.min:boss?q.level:map.min+species%3);
-  const stats=boss?encounter(level,true,book.part):fieldStats(level,j,species);
-  const xp=repeat?0:killXP(book,boss,level,combat&&monsterId===q.target);
-  mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,roadMap:map.storyId,roadSlot:activeCharacterSlot,monsterId,roadBoss:boss,roadRematch:repeat,
-   species,name:slots[lane].name||book.plan.enemies[monsterId],level,...stats,maxHP:stats.hp,xp,pulse:2.5}));
-  if(map.harvest)LeafHarvestCombat.setup(mobs.at(-1));
-  if(map.storyId==='ag_keep'&&boss)window.LeafArdenFX?.start(mobs.at(-1));
-  if(boss)window.LeafPerfect?.start(mobs.at(-1));
-  wait=.13;
+  spawnLane(lane);wait=.13;
+  function spawnLane(lane){
+   const {x,y,monsterId}=slots[lane];
+   const species=slots[lane].species??Object.keys(book.plan.enemies).indexOf(monsterId);
+   const level=slots[lane].level??(arden?20:repeat?map.min:boss?q.level:map.min+species%3);
+   const stats=boss?encounter(level,true,book.part):fieldStats(level,j,species);
+   const xp=repeat?0:killXP(book,boss,level,combat&&monsterId===q.target);
+   mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,roadMap:map.storyId,roadSlot:activeCharacterSlot,monsterId,roadBoss:boss,roadRematch:repeat,
+    species,name:slots[lane].name||book.plan.enemies[monsterId],level,...stats,maxHP:stats.hp,xp,pulse:2.5}));
+   if(map.harvest)LeafHarvestCombat.setup(mobs.at(-1));
+   if(map.storyId==='ag_keep'&&boss)window.LeafArdenFX?.start(mobs.at(-1));
+   if(boss)window.LeafPerfect?.start(mobs.at(-1));
+  }
  }
  function killed(m){
   const api=LeafJobChapters.active(),q=objective(),j=current().journey;
@@ -1756,6 +1773,10 @@ window.LeafRoads=(()=>{
  }
  function slime(g,m,t){
   if(m.harvest){
+   if(!m.roadBoss&&!m.harvest.shots.length&&!m.harvest.bursts?.length){
+    const lift=Story.camera?.lift?.()||0;
+    if(m.x<cam-470||m.x>cam+W+470||m.y+lift< -210||m.y+lift>960)return true;
+   }
    LeafHarvestCombat.draw(g,m,t);
    impact(g,m);
    if(m.alive&&!m.roadBoss)tag(g,m.x,m.y-m.harvest.def.height-43,'Lv.'+m.level+' '+m.name,'#fff7da');

@@ -18,7 +18,7 @@ function setup(){
  for(const [f] of tag.slice(tag.indexOf('events/job-chapters.js')).matchAll(/events\/[\w-]+\.js/g))load(f);
  load('maps/roads30.js');load('events/warrior-harvest.js');
  const h=c.LeafHarvest;
- for(const id of ['boriyeoul','barleyWaves','windmillHill','brookwoodTrail','caldeonAcademy'])
+ for(const id of ['boriyeoul','barleyWaves','windmillHill','brookwoodTrail','caldeonAcademy','sparrowField','goatRidge'])
   c.Story.ids[id]=c.MAPS.push({storyId:id,name:id,npcs:[],localLinks:[],width:2320})-1;
  c.LeafRoads.install();
  for(let i=0;i<3;i++){
@@ -46,8 +46,8 @@ test('22 quests, manual reports, fixed XP, ground pickup, reload and solo Arden 
  const speak=async(id,x)=>{go(id,x);assert.equal(h.talk(),true,'step '+s().i);await flush()};
  const town=x=>speak('boriyeoul',x),gate=x=>speak('ashgate',x);
  h.tick();await flush();check(1);await town(1590);await town(810);check(3);
- for(const [i,x,map,id,n,item] of [[3,455,'barleyWaves','barleyMouse',60],[4,455,'barleyWaves','plumpSparrow',60],
-  [5,1260,'windmillHill','strawRaccoon',40,'barley_flour'],[6,310,'windmillHill','stoneHornGoat',70],
+ for(const [i,x,map,id,n,item] of [[3,455,'barleyWaves','barleyMouse',60],[4,455,'sparrowField','plumpSparrow',60],
+  [5,1260,'windmillHill','strawRaccoon',40,'barley_flour'],[6,310,'goatRidge','stoneGoat',70],
   [9,1400,'brookwoodTrail','chestnutHedgehog',60],[15,990,'ag_lock','coil',0,'hoist_cog'],[18,1660,'ag_span','pike',50]]){
   const report=i>=15?gate:town;
   c.p.level=20;
@@ -171,10 +171,10 @@ test('only six Ashgate field species offer shadows and the two armor drops in th
  const {c,speak,api}=errands(),p=c.p;
  p.level=20;speak('ashgate',2030);
  const found=new Set();
- for(const id of ['barleyWaves','windmillHill','brookwoodTrail','ag_road','ag_wall','ag_lock','ag_span']){
+ for(const id of c.LeafHarvestMaps.hunts){
   const map=c.go(id),gate=id.startsWith('ag_');
   for(let n=0;n<9;n++)c.LeafRoads.tick(.16);
-  assert.equal(c.mobs.length,8);
+  assert.equal(c.mobs.length,44);
   for(const mob of c.mobs){
    const m={...mob,alive:false,paid:true};
    const drops=c.LeafFirstJob.roll(p,0,map,m,()=>0);

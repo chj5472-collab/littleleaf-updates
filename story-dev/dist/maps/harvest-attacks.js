@@ -1,5 +1,5 @@
 'use strict';
-// Only the two species on the current field are decoded. Each sound is a pair of
+// Only the resident species is decoded. Each sound is a pair of
 // independent one-shots in a single Ogg, with silence up to the next 1.2s boundary.
 window.LeafHarvestAttacks=(()=>{
  const order=['barleyMouse','plumpSparrow','strawRaccoon','stoneGoat',

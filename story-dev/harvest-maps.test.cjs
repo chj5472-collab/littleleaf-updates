@@ -51,7 +51,7 @@ test('Stable round trips, sanctuary registration points, no hidden fields and no
   c.go(id);c.atlas.visit();
  }
  const page=c.atlas.pages().find(p=>p.title==='보리여울 너머');
- assert.equal(page.nodes.length,10);assert.equal(page.road.length,9);
+ assert.equal(page.nodes.length,15);assert.equal(page.road.length,14);
  const m=c.go('boriyeoul'),x=m.spring.x,hero=c.p;
  await c.LeafHarvestMaps.setFestival(true);assert(c.LeafHarvestMaps.evening());
  c.p={};assert(!c.LeafHarvestMaps.evening());c.p=hero;
@@ -73,8 +73,8 @@ test('22 landings per hunt, 4 levels, supported rope ends, full-size art, distin
   if(!m.journey?.hunt)continue;
   assert.equal(m.platforms.length,22);assert.equal(m.traversal.climbs.length,22);
   for(let i=0;i<9;i++)c.LeafRoads.tick(.16);
-  assert.equal(c.mobs.length,8,id);
-  assert.equal(new Set(c.mobs.map(m=>m.x+','+m.y)).size,8,id);
+  assert.equal(c.mobs.length,44,id);
+  assert.equal(new Set(c.mobs.map(m=>m.x+','+m.y)).size,44,id);
   for(const mob of c.mobs){
    assert(floor(mob.x,mob.y));assert.equal(mob.harvest.def.level,mob.level);
    roster.add(mob.monsterId);
@@ -91,7 +91,7 @@ test('Twelve species, six motion states, telegraph, attack, contact, invulnerabi
   c.LeafRoads.tick(.16);c.LeafRoads.tick(.16);
   for(const m of c.mobs){
    const {def}=m.harvest;
-   c.p.x=m.x;c.immune=0;assert(a.contact(m));c.immune=1;assert(!a.contact(m));c.immune=0;
+   c.p.y=m.base;c.p.x=m.x;c.immune=0;assert(a.contact(m));c.immune=1;assert(!a.contact(m));c.immune=0;
    assert(a.pose(m,0)<4);m.walking=true;assert(a.pose(m,0)>=4);m.walking=false;
    for(const special of [false,true]){
     c.p.x=m.x+30;m.harvest.cool=0;m.harvest.turn=+special;
@@ -109,7 +109,7 @@ test('Twelve species, six motion states, telegraph, attack, contact, invulnerabi
   }
  }
 });
-test('All 155 ropes can be attached, climbed and descended through the shared controller',()=>{
+test('All 265 ropes can be attached, climbed and descended through the shared controller',()=>{
  const c=setup(),ctrl=c.terrain;
  let count=0;
  for(const id of c.LeafHarvestMaps.route.slice(1)){
@@ -124,7 +124,7 @@ test('All 155 ropes can be attached, climbed and descended through the shared co
    }
   }
  }
- assert.equal(count,155);
+ assert.equal(count,265);
 });
 test('Camera follows every harvest rope both ways and returns to ground level on exit',()=>{
  const c=setup(),ctrl=c.terrain;
@@ -158,7 +158,7 @@ test('Camera follows every harvest rope both ways and returns to ground level on
   camera.tick(exit,0);
   assert.equal(camera.lift(),0);
  }
- assert.equal(count,154);
+ assert.equal(count,264);
 });
 test('Harvest quest sites emit their stable ids exactly once per collection',()=>{
  const c=setup();
@@ -194,5 +194,35 @@ test('Arden is story-controlled. Phase 2 is stronger. Clear does not auto-advanc
  assert.equal(c.p.story.journal.harvest.i,19);assert.equal(c.p.story.journal.harvest.kills,1);
  assert.equal(c.events.filter(e=>e.type==='leaf:arden-clear').length,1);
  b.death=0;roads.tick(6);assert.equal(c.mobs.length,0);
+});
+test('12 single-species fields each replenish all 44 distinct positions in 18 seconds without lane aliases',()=>{
+ const c=setup(),roads=c.LeafRoads,seen=new Set();
+ for(const id of c.LeafHarvestMaps.hunts){
+  const map=c.go(id);
+  c.p.x=180;roads.tick(1/60);
+  const wave=()=>c.mobs.map(m=>[m.lane,m.monsterId,m.home,m.base]);
+  const original=wave();
+  assert.equal(original.length,44,id);
+  assert.equal(new Set(c.mobs.map(m=>m.monsterId)).size,1);
+  assert.equal(c.mobs.filter(m=>m.base===574).length,6);
+  seen.add(c.mobs[0].monsterId);
+  for(const b of map.platforms){
+   const n=c.mobs.filter(m=>m.base===b.y&&m.home>b.x&&m.home<b.x+b.w).length;
+   assert(n===1||n===2,id);
+  }
+  const kill=m=>{m.alive=false;m.hp=0;roads.killed(m);assert(m.paid);m.death=0};
+  for(const m of c.mobs)kill(m);
+  for(let i=0;i<179;i++)roads.tick(.1);
+  assert.equal(c.mobs.length,0,id);
+  roads.tick(.1);assert.deepEqual(wave(),original);
+  // Positions 0 and 32 used to share a bit. Keep 0 alive while 32 respawns.
+  const target=c.mobs[32];
+  kill(target);c.p.x=target.home;c.p.y=target.base;
+  roads.tick(18);assert.equal(c.mobs.length,43);
+  c.p.x=180;c.p.y=574;roads.tick(.5);
+  assert.equal(c.mobs.length,44);assert.equal(c.mobs.at(-1).lane,32);
+  assert.equal(c.mobs.filter(m=>m.lane===0).length,1);
+ }
+ assert.equal(seen.size,12);
 });
 }

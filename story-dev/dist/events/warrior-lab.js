@@ -3,7 +3,7 @@
 // objective separate. Resolve map numbers after all field packs install.
 window.LeafWarriorLab=(()=>{
  const road=['caldeonEastGate','eastCaravan','cloverMeadow','dandelionWay','dewbrookMeadow','poppyHill','barleyFields',
-  'boriyeoul','barleyWaves','windmillHill','brookwoodTrail','ashgate','ag_road','ag_wall','ag_lock','ag_under','ag_span','ag_keep'];
+  'boriyeoul','barleyWaves','sparrowField','windmillHill','goatRidge','brookwoodTrail','boarGlen','ashgate','ag_road','ag_roost','ag_wall','ag_lock','ag_under','ag_kennel','ag_span','ag_keep'];
  const index=id=>Story.ids[id],map=id=>MAPS[index(id)];
  const order=id=>road.indexOf(id);
  const journal=()=>p.story?.journal;

@@ -1,16 +1,24 @@
 'use strict';
 // The numeric save slots of earlier fields are fixed. Append fields after EastRoad.
 window.LeafHarvestMaps=(()=>{
- const route=['barleyFields','boriyeoul','barleyWaves','windmillHill','brookwoodTrail','ashgate','ag_road','ag_wall','ag_lock','ag_under','ag_span','ag_keep'];
+ const route=['barleyFields','boriyeoul','barleyWaves','sparrowField','windmillHill','goatRidge','brookwoodTrail','boarGlen','ashgate','ag_road','ag_roost','ag_wall','ag_lock','ag_under','ag_kennel','ag_span','ag_keep'];
+ const hub=route.indexOf('ashgate');
  const fields={
-  barleyWaves:['황금물결 보리밭',0,'waves-path',4500,'barleyMouse','plumpSparrow'],
-  windmillHill:['풍차 언덕',1,'hill-path',4720,'strawRaccoon','stoneGoat'],
-  brookwoodTrail:['여울목 숲길',2,'brook-path',4380,'chestnutHedgehog','maneBoar'],
-  ag_road:['수레바퀴 고개',3,null,4560,'ram','beak'],
-  ag_wall:['비탈 성벽',3,null,4820,'rust','beak'],
-  ag_lock:['옛 권양소',4,null,4480,'coil','hound'],
-  ag_span:['마지막 구름다리',5,null,4640,'hound','pike']
+  barleyWaves:['황금물결 보리밭',0,'waves-path',4500,'barleyMouse'],
+  sparrowField:['참새 둥지 들판',0,'waves-path',4640,'plumpSparrow'],
+  windmillHill:['풍차 언덕',1,'hill-path',4720,'strawRaccoon'],
+  goatRidge:['돌뿔 능선',1,'hill-path',4820,'stoneGoat'],
+  brookwoodTrail:['여울목 숲길',2,'brook-path',4380,'chestnutHedgehog'],
+  boarGlen:['늙은 참나무 골짜기',2,'brook-path',4680,'maneBoar'],
+  ag_road:['수레바퀴 고개',3,null,4560,'ram'],
+  ag_roost:['까마귀 망루',3,'ag_wall',4760,'beak'],
+  ag_wall:['비탈 성벽',3,null,4820,'rust'],
+  ag_lock:['옛 권양소',4,null,4480,'coil'],
+  ag_kennel:['잿불 마구간',4,'ag_lock',4560,'hound'],
+  ag_span:['마지막 구름다리',5,null,4640,'pike']
  };
+ const hunts=Object.keys(fields);
+ const gateFields=hunts.filter(id=>id.startsWith('ag_'));
  // World coordinates, not screen pixels. Story owns progress and cinematic actors.
  const anchors={
   boriyeoul:[ [380,620,805,1000,1140,1590,1840,2490,2700,2870], [2330,2780] ],
@@ -94,6 +102,38 @@ window.LeafHarvestMaps=(()=>{
   TerrainTraversal.install(map,{climbs,movers:[]});
   return bands;
  }
+ // Keep a clear strip at each portal and at every rope landing. Put a
+ // second patrol on the sixteen widest ledges, never on the short ones.
+ function spawnSites(map,id){
+  const slots=[],monsterId=fields[id][4],{name,level,index:species}=LeafHarvestCombat.spec[monsterId];
+  const ropes=map.traversal.climbs;
+  function add(y,left,right){
+   const mid=(left+right)/2;
+   const avoid=ropes.filter(r=>r.top===y||r.bottom===y).map(r=>r.x);
+   if(y===574){
+    for(const o of map.harvest.objects)avoid.push(o.x);
+    if(id==='ag_road')avoid.push(1240);
+    if(id==='windmillHill')for(const f of [.12,.33,.5,.65,.89])avoid.push(map.width*f);
+   }
+   let x=mid,best=-Infinity;
+   for(let u=Math.ceil(left+60);u<=right-60;u+=4){
+    const score=Math.min(130,...avoid.map(a=>Math.abs(u-a)))-Math.abs(u-mid)*.22;
+    if(score>best){best=score;x=u}
+   }
+   slots.push({monsterId,name,level,species,x:Math.round(x),y});
+  }
+  const stride=(map.width-800)/6;
+  for(let n=0;n<6;n++)add(574,400+n*stride,400+(n+1)*stride);
+  const wide=new Set([...map.platforms].sort((a,b)=>b.w-a.w).slice(0,16));
+  for(const b of map.platforms){
+   if(!wide.has(b))add(b.y,b.x,b.x+b.w);
+   else{
+    add(b.y,b.x,b.x+b.w/2);
+    add(b.y,b.x+b.w/2,b.x+b.w);
+   }
+  }
+  return slots;
+ }
  function renderer(map,base){
   const id=map.storyId,config=fields[id],boss=id==='ag_keep';
   const images=()=>[image(id),...(map.harvest?.people||[]).map(n=>LeafGateCast.image(n.npcId)),...(config?[image('platforms'),...config.slice(4).map(image),...LeafHarvestAttacks.images(config.slice(4)),...(config[2]?[image(config[2])]:[])]:[]),
@@ -118,10 +158,10 @@ window.LeafHarvestMaps=(()=>{
     }else g.drawImage(bg,sx,sy,w,720,0,0,w,720);
     g.translate(-Math.round(view),Math.round(lift));
     if(lift<146){
-     const size=path.naturalWidth;
+     const size=path.naturalWidth,srcY=floor[config[2]]??fy??0;
      for(let k=Math.floor(view/size);k*size<view+w;k++){
       g.save();g.translate((k+k%2)*size,574);if(k%2)g.scale(-1,1);
-      g.drawImage(path,0,fy||0,size,146,0,0,size,146);g.restore();
+      g.drawImage(path,0,srcY,size,146,0,0,size,146);g.restore();
      }
     }
     const row=config[1];
@@ -158,24 +198,26 @@ window.LeafHarvestMaps=(()=>{
  }
  function install(maps,ids){
   if(ids.barleyWaves!=null||ids.boriyeoul==null)return;
-  for(const id of route.slice(5)){
+  for(const id of ['ashgate','ag_road','ag_wall','ag_lock','ag_under','ag_span','ag_keep']){
    const i=maps.findIndex(m=>m.storyId===id);
    if(i<0)return;
    ids[id]=i;
   }
   const get=id=>maps[ids[id]],base=get('ag_road').leafField;
-  for(const [k,id] of route.slice(2,5).entries()){
-   const journey={key:'ashgate',i:k+1,style:0,part:1,job:'warrior',region:'보리여울',story:false};
-   ids[id]=maps.push({storyId:id,name:fields[id][0],journey,skin:0,xp:0,goal:0,music:'cloverCaravan'})-1;
+  for(const [k,id] of ['barleyWaves','windmillHill','brookwoodTrail','sparrowField','goatRidge','boarGlen','ag_roost','ag_kennel'].entries()){
+   const journey={key:'ashgate',i:[1,2,3,1,2,3,1,5][k],style:0,part:1,job:'warrior',region:gateFields.includes(id)?'잿빛 관문':'보리여울',story:false};
+   ids[id]=maps.push({storyId:id,name:fields[id][0],journey,skin:0,xp:0,goal:0,music:gateFields.includes(id)?get('ag_road').music:'cloverCaravan'})-1;
   }
   const town=get('boriyeoul');
   Object.assign(town,{width:3152,labSpawn:2832,platforms:[{x:1254,y:245,w:171}]});
   town.spring.x=2180;
   TerrainTraversal.install(town,{movers:[],climbs:[{type:'rope',id:'bori-hill',x:1300,top:245,bottom:574}]});
   town.leafField=village(town);
-  for(const [n,id] of route.slice(1).entries()){
+  // Keep saved platform positions stable when inserting stops along the route.
+  const terrainSeed={barleyWaves:1,windmillHill:2,brookwoodTrail:3,ag_road:5,ag_wall:6,ag_lock:7,ag_span:9,sparrowField:11,goatRidge:12,boarGlen:13,ag_roost:14,ag_kennel:15};
+  for(const id of route.slice(1)){
    const m=get(id),cfg=fields[id],j=m.journey;
-   const [npc,stage]=anchors[id];
+   const [npc,stage]=anchors[id]||[[],[]];
    m.harvest={links:[],npc,stage,objects:(points[id]||[]).map(([key,x,label])=>({key,x,y:574,label}))};
    if(!j){
     m.harvest.hosts={barley_howard:1840,barley_bruno:620,barley_emil:380,barley_betty:805,
@@ -185,15 +227,8 @@ window.LeafHarvestMaps=(()=>{
    Object.assign(m,{width:cfg?cfg[3]:id==='ashgate'?2880:1672,height:cfg?2160:720,cameraTop:cfg?-1440:0,groundY:574,labSpawn:(cfg?cfg[3]:1672)-320});
    m.npcs??=[];m.leafField=renderer(m,base);
    if(cfg){
-    const species=cfg.slice(4),defs=species.map(k=>LeafHarvestCombat.spec[k]);
-    const bands=terrain(m,n),slots=[];
-    for(let i=0;i<8;i++){
-     const row=i<2?null:bands[(i-2)%4],b=row?.[(i*3+n+Math.floor((i-2)/4))%row.length];
-     const x=b?Math.round(b.x+b.w/2):Math.round(m.width*(i?.74:.26)),y=b?b.y:574;
-     const monsterId=species[i%2],{name,level}=defs[i%2];
-     slots.push({monsterId,name,level,x,y,species:defs[i%2].index});
-    }
-    const min=Math.min(...defs.map(v=>v.level)),max=Math.max(...defs.map(v=>v.level));
+    terrain(m,terrainSeed[id]);
+    const slots=spawnSites(m,id),min=slots[0].level,max=min;
     m.min=min;m.range='Lv.'+min+(max===min?'':'~'+max);
     j.hunt=Object.assign(j.hunt||{},{id,min,max,width:m.width,platforms:m.platforms,slots});
    }else{
@@ -217,11 +252,11 @@ window.LeafHarvestMaps=(()=>{
    if(here.storyId==='ashgate'){
     // Preserve the destinations and gate spacing of the main story hub.
     links[0].x=126;
-    links.splice(1,1,...route.slice(6).map((to,i)=>({to,x:800+i*355,arrival:get(to).width-320,dir:-1})));
+    links.splice(1,1,...route.slice(hub+1).map((to,i)=>({to,x:755+i*275,arrival:get(to).width-320,dir:-1})));
    }
    if(here.storyId==='ag_road')links[0].arrival=570;
    here.returnLinks=links.map(e=>e.to);
-   if(i<=4)here.localLinks=links;
+   if(i<hub)here.localLinks=links;
   }
   get('barleyFields').localLinks.find(e=>e.to==='boriyeoul').arrival=town.width-320;
  }
@@ -245,5 +280,5 @@ window.LeafHarvestMaps=(()=>{
   const obj=MAPS[p.map]?.harvest?.objects.find(o=>o.x===x);
   if(obj&&MAPS[p.map].storyId===mapId)emit('harvest-inspect',obj);
  }
- return {install,route,image,site,setFestival,evening,entered,inspect,defeated};
+ return {install,route,hunts,gateFields,image,site,setFestival,evening,entered,inspect,defeated};
 })();

@@ -200,10 +200,10 @@ const LeafAtlasData=(()=>{
    if(title==='보리여울 너머'){
     const route=LeafHarvestMaps.route.slice(2),keys=new Set(list.map(n=>n.id)),road=[];
     for(const node of list){
-     const i=route.indexOf(node.id),row=Math.floor(i/4),col=row%2?3-i%4:i%4;
+     const i=route.indexOf(node.id),row=Math.floor(i/5),col=row%2?4-i%5:i%5;
      if(keys.has(route[i-1]))road.push([route[i-1],node.id]);
      delete node.journey;
-     Object.assign(node,{x:127+182*col,y:78+129*row,kind:node.monster?'peak':'house',
+     Object.assign(node,{x:88+156*col,y:78+129*row,kind:node.monster?'peak':'house',
       art:'harvest/'+node.id,landscapePosition:'50%'});
     }
     result.push({title,nodes:list,road});continue;

@@ -2,14 +2,14 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const {setup}=require('./harvest-maps.test.cjs'),{dimensions}=require('./check-map.cjs');
-const hunts=['barleyWaves','windmillHill','brookwoodTrail','ag_road','ag_wall','ag_lock','ag_span'];
+const hunts=setup().LeafHarvestMaps.hunts;
 const dist=__dirname+'/dist/';
 const load=(c,f)=>vm.runInContext(fs.readFileSync(dist+f+'.js','utf8'),c);
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 function field(c,id){
  const map=c.go(id);
  for(let n=0;n<9;n++)c.LeafRoads.tick(.16);
- assert.equal(c.mobs.length,8);
+ assert.equal(c.mobs.length,44);
  return map;
 }
 function loot(){
@@ -29,7 +29,7 @@ test('12 distinct materials follow the native 40% roll, inventory, source, price
  const c=loot(),api=c.LeafMaterials,ids=new Set();
  for(const f of hunts){
   field(c,f);
-  for(const m of c.mobs.slice(0,2)){
+  for(const m of c.mobs.slice(0,1)){
    const item=api.forMonster(m.monsterId);
    assert.equal(item.source,m.name);assert.equal(item.price,m.level-2);
    assert.deepEqual(dimensions(dist+item.image.src),[96,96]);
@@ -68,7 +68,7 @@ function audioWorld(){
   fetch:async name=>{loads.push(name);return {ok:true,arrayBuffer:async()=>name}}});
  return {c,ac,calls,loads,stops};
 }
-test('Two species per field, one cue per action, both directions, matching texture cells and landing timing',async()=>{
+test('One species per field, one cue per action, both directions, matching texture cells and landing timing',async()=>{
  const {c,ac,calls,loads}=audioWorld(),fx=c.LeafHarvestAttacks,ai=c.LeafHarvestCombat;
  const ctx=new Proxy({globalAlpha:1,drawImage(im,sx,sy,w,h){
   assert.equal(w,208);assert.equal(h,208);assert(sx>=0&&sy>=0&&sx+w<=832&&sy+h<=832);
@@ -76,9 +76,9 @@ test('Two species per field, one cue per action, both directions, matching textu
  },count:0},{get:(o,k)=>o[k]??(()=>{})});
  for(const id of hunts){
   const map=field(c,id);
-  loads.length=0;fx.enter(map);await flush();assert.equal(loads.length,2);
+  loads.length=0;fx.enter(map);await flush();assert.equal(loads.length,1);
   for(const file of loads)assert.equal(fs.readFileSync(dist+file).toString('ascii',0,4),'OggS');
-  for(const m of c.mobs.slice(0,2)){
+  for(const m of c.mobs.slice(0,1)){
    const [im]=fx.images([m.monsterId]);im.naturalWidth=832;
    assert.deepEqual(dimensions(dist+im.src),[832,832]);
    for(const special of [false,true])for(const dir of [-1,1]){
