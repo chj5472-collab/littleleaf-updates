@@ -96,7 +96,7 @@ window.LeafHarvestMaps=(()=>{
  }
  function renderer(map,base){
   const id=map.storyId,config=fields[id],boss=id==='ag_keep';
-  const images=()=>[image(id),...(map.harvest?.people||[]).map(n=>LeafGateCast.image(n.npcId)),...(config?[image('platforms'),...config.slice(4).map(image),...(config[2]?[image(config[2])]:[])]:[]),
+  const images=()=>[image(id),...(map.harvest?.people||[]).map(n=>LeafGateCast.image(n.npcId)),...(config?[image('platforms'),...config.slice(4).map(image),...LeafHarvestAttacks.images(config.slice(4)),...(config[2]?[image(config[2])]:[])]:[]),
    ...(map.spring?[Windhaven.springImage()]:[]),...(boss?[image('arden')]:[])];
   function draw(g,view,w,t,state,lift=0){
    const bg=image(id);if(!bg.naturalWidth)return false;

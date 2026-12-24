@@ -699,5 +699,7 @@
   ["game.js","EastRoad.install(MAPS,Story.ids);","EastRoad.install(MAPS,Story.ids);if(typeof LeafHarvestMaps!=='undefined')LeafHarvestMaps.install(MAPS,Story.ids);"],
   ["game.js","function monsterHitHeight(m){","function monsterHitHeight(m){\n if(m.harvest)return m.harvest.def.height;"],
   ["game.js","function monsterHitHalfWidth(m,height){","function monsterHitHalfWidth(m,height){\n if(m.harvest)return m.harvest.def.half;"],
-  ["game.js","const touchesPlayer=!m.dust&&","const touchesPlayer=m.harvest?LeafHarvestCombat.contact(m):!m.dust&&"]
+  ["game.js","const touchesPlayer=!m.dust&&","const touchesPlayer=m.harvest?LeafHarvestCombat.contact(m):!m.dust&&"],
+  ["index.html","<script src=\"maps/harvest-combat.js\"></script>","<script src=\"maps/harvest-attacks.js\"></script><script src=\"maps/harvest-combat.js\"></script>"],
+  ["game.js","window.AscentSound?.enter(MAPS[index]);","window.AscentSound?.enter(MAPS[index]);window.LeafHarvestAttacks?.enter(MAPS[index]);"]
 ]

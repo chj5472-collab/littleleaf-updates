@@ -48,10 +48,14 @@ window.LeafHarvestCombat=(()=>{
  }
  function strike(m,dt){
   const a=m.harvest,d=a.def,c=a.cast;
+  LeafHarvestAttacks.tick(m,dt);
   let hit=false;
   for(const shot of a.shots){
    shot.life-=dt;shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;
-   if(Math.abs(p.x-shot.x)<22&&p.y>shot.y-9&&p.y<shot.y+90){hit=true;shot.life=0}
+   if(Math.abs(p.x-shot.x)<22&&p.y>shot.y-9&&p.y<shot.y+90){
+    hit=true;shot.life=0;
+    LeafHarvestAttacks.burst(m,shot.x,shot.y,Math.sign(shot.vx),62);
+   }
   }
   if(a.shots.length)a.shots=a.shots.filter(s=>s.life>0);
   if(!c)return hit&&immune<=0;
@@ -65,6 +69,7 @@ window.LeafHarvestCombat=(()=>{
     c.started=true;m.strikeFacing=c.dir;m.strikeEnd=time+c.span;
     if(c.special&&!d.distance)launch(m,a,c);
    }
+   LeafHarvestAttacks.trigger(m,c,u);
    const leap=c.special?d.apex:0,travel=c.special?d.distance:Math.min(29,d.reach*.3);
    if(travel){
     const map=MAPS[p.map],b=map.platforms.find(b=>b.y===m.base&&m.home>=b.x&&m.home<=b.x+b.w);
@@ -75,9 +80,14 @@ window.LeafHarvestCombat=(()=>{
     const reach=c.special&&d.move==='lance'?145:c.special&&d.move==='flail'?151:d.reach;
     if(!c.hit&&(slam?u>.8&&Math.abs(dx)<133:dx>=-10&&dx<reach)&&p.y>=m.y-d.height&&p.y<m.y+62){
      hit=true;c.hit=true;
+     LeafHarvestAttacks.burst(m,p.x,p.y-39,c.dir,c.special?89:58);
     }
    }
-   if(u>=1){a.cast=null;m.y=m.base;a.cool=c.special?1.62:1.02}
+   if(u>=1){
+    if(c.special&&d.move==='slam')for(const side of [-1,1])
+     LeafHarvestAttacks.burst(m,m.x+side*64,m.base-39,side,129);
+    a.cast=null;m.y=m.base;a.cool=c.special?1.62:1.02;
+   }
   }
   return hit&&immune<=0;
  }
@@ -131,12 +141,6 @@ window.LeafHarvestCombat=(()=>{
   const x=Math.round(m.x),y=Math.round(m.y),dir=c?.dir??(b?Math.sign(p.x-x)||-1:m.facing||-1);
   const f=pose(m,t),sx=(f%4)*cell,sy=Math.floor(f/4)*cell;
   if(!m.alive)g.globalAlpha=clamp(m.death/(m.fallTime*.29),0,1);
-  if(m.alive)for(const q of a.shots){
-   g.save();g.translate(Math.round(q.x),Math.round(q.y));g.rotate(Math.atan2(q.vy,q.vx));
-   g.fillStyle='#573845';g.fillRect(-13,-3,23,7);
-   g.fillStyle=d.move==='seed'?'#ffcf57':d.move==='feather'?'#c288ff':'#fff5c7';
-   g.fillRect(-9,-2,18,4);g.fillRect(8,-1,5,2);g.restore();
-  }
   g.fillStyle='#21152972';g.beginPath();g.ellipse(x,m.base,d.half+6,6,0,0,Math.PI*2);g.fill();
   if(c&&!c.started){
    const range=c.special?d.distance||390:d.reach;
@@ -156,15 +160,15 @@ window.LeafHarvestCombat=(()=>{
     if(e)chain(g,x,y-111,e.center+e.travel*(m.duel.t-e.at)/e.duration,544);
    }
   }
-  if(c?.started&&d.move==='flail')chain(g,x,y-63,x+dir*146,y-35);
-  if(c?.started&&c.special&&d.move==='slam'&&c.t-c.wind>.42){
-   g.fillStyle='#ffd282';for(let k=-8;k<=8;k++)g.fillRect(x+k*16,m.base-6-Math.abs(k),8,9);
-  }
+  if(c?.started&&c.special&&d.move==='flail')chain(g,x,y-63,x+dir*146,y-35);
   g.translate(x,y);g.scale(-dir,1);
   const paint=()=>g.drawImage(im,sx,sy,cell,cell,-Math.round(s/2),-s+Math.round(3*s/cell),s,s);
   paint();
   if(f===12){g.globalCompositeOperation='lighter';g.globalAlpha=.49;paint()}
   g.restore();
+  if(!b&&m.alive&&(c||a.shots.length||a.bursts?.length)){
+   g.save();g.imageSmoothingEnabled=false;LeafHarvestAttacks.draw(g,m);g.restore();
+  }
  }
  return {spec,setup,patrol,strike,contact,pose,draw,warning};
 })();

@@ -1171,7 +1171,7 @@ window.LeafRoads=(()=>{
   }
   m.age=(m.age||0)+dt;
   if(m.hurt>(m.oldHurt||0))cue(m,1);
-  if(m.strikeEnd>(m.oldStrike||0))cue(m,0);
+  if((!m.harvest||m.roadBoss)&&m.strikeEnd>(m.oldStrike||0))cue(m,0);
   m.oldStrike=m.strikeEnd;m.oldHurt=m.hurt;
  }
  const powers=[

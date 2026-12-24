@@ -17,7 +17,7 @@ function setup(overrides={}){
  const run=f=>vm.runInContext(fs.readFileSync(__dirname+'/dist/'+f+'.js','utf8'),c,{filename:f});
  run('events/job-chapters');
  for(const id of 'stonewind ashgate frostkeep dawnwall stillwater wordfall unbound vowelspring pinewatch reedveil saltflight nightpine emberstep tidebreak cinderpit openhand expeditions springs warrior-harvest'.split(' '))run('events/'+id);
- for(const id of ['terrain-traversal','gate-cast','roads30','east-road','harvest-combat','harvest'])run('maps/'+id);
+ for(const id of ['terrain-traversal','gate-cast','roads30','east-road','harvest-attacks','harvest-combat','harvest'])run('maps/'+id);
  run('gear/world-data');
  vm.runInContext('LeafRoads.install();EastRoad.install(MAPS,Story.ids);LeafHarvestMaps.install(MAPS,Story.ids);LeafHarvest.link();window.atlas=LeafAtlasData;window.terrain=TerrainTraversal;',c);
  c.go=id=>{

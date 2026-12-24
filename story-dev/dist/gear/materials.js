@@ -21,6 +21,26 @@ window.LeafMaterials=(()=>{
   const item=Object.freeze({id,name,source,price,image});
   items.set(id,item);monsters.set(monster,item);
  });
+ // Keep legacy numeric icon paths stable. Harvest art uses permanent species IDs.
+ const harvest=[
+  ['barleyMouse','field_barley_grain','통통한 보리알','보리쥐',13],
+  ['plumpSparrow','round_sparrow_down','줄무늬 솜깃','통통참새',14],
+  ['strawRaccoon','raccoon_straw_bundle','단단히 묶은 볏짚','밀짚너구리',14],
+  ['stoneGoat','moss_horn_tip','이끼 낀 돌뿔 조각','돌뿔염소',15],
+  ['chestnutHedgehog','hedgehog_burr','가시 달린 알밤','밤송이고슴도치',15],
+  ['maneBoar','boar_bristles','뻣뻣한 숲갈기','숲갈기멧돼지',16],
+  ['ram','iron_ram_horn','쇠테 두른 산양뿔','쇠머리산양',15],
+  ['beak','helmet_raven_quill','보랏빛 까마귀깃','투구까마귀',16],
+  ['rust','rusty_spear_tip','부러진 녹슨 창날','녹슨 창병',16],
+  ['coil','brass_centipede_shell','황동 등껍질 조각','톱니지네',16],
+  ['hound','ember_hound_fang','불씨가 남은 송곳니','잿더미 사냥개',17],
+  ['pike','knight_chain_link','찢긴 천이 감긴 사슬','사슬기병',18]
+ ];
+ for(const [monster,id,name,source,price] of harvest){
+  const image=new Image();image.src='assets/story/harvest/attacks/'+monster+'.webp';
+  const item=Object.freeze({id,name,source,price,image});
+  items.set(id,item);monsters.set(monster,item);
+ }
  // Small original pixel icons are embedded to avoid twelve separate network requests.
  const gathered=[
   ["gather_0_herb","새잎 약초","Lv.10~15 지역 채집",1,0,0,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAA40lEQVR42tWUsQ3DIBBFPxZLeAEXUeTGI+A2I2QB6oyR2gtkBFoyAk0UuWCBjOFUF2G4YJCb5CQkJOBx/PsH8Osh9gK6YVxo7p0Vci/kNB0AAEbPAABZCuhVCwB43F8rUBxNeIjG1gUEux7PyZrkNhqNpSTzy/OWB35undYbSZ+qKnfDuMRPCTMgKKed0TO8syKxTQjlwBw0hG1WmdPIOytyGksu/bhInI6h/8gZ3lkhSg3MwTgdmxyQtOlVCzL2VlGamg751h1sp+QiB4u1LerlXrUwek4+glCWKmCcTQz5r3gDPutyTjo76RcAAAAASUVORK5CYII="],
