@@ -1152,14 +1152,14 @@ window.LeafRoads=(()=>{
   }
  }
  function animate(m,dt){
-  if(!m.alive){if(!m.faded)cue(m,2);m.faded=true;return}
+  if(!m.alive){if(!m.faded&&!m.ardenFX)cue(m,2);m.faded=true;return}
   if(m.brain?.flash)m.brain.flash=Math.max(0,m.brain.flash-dt);
   if(m.roadBoss){
-   if(!m.age)cue(m,3);
+   if(!m.age&&!m.ardenFX)cue(m,3);
    const ratio=m.maxHP?m.hp/m.maxHP:1;
    m.trailHP=Math.max(ratio,(m.trailHP??1)-dt*.52);
    if(m.duel?.late&&!m.phaseShown){
-    m.phaseShown=true;m.phaseGlow=1;cue(m,3);
+    m.phaseShown=true;m.phaseGlow=1;if(!m.ardenFX)cue(m,3);
    }
    if(m.phaseGlow)m.phaseGlow=Math.max(0,m.phaseGlow-dt*.74);
   }else if(m.brain&&(m.stun>0||m.hurt>0)){
@@ -1305,6 +1305,7 @@ window.LeafRoads=(()=>{
   mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,roadMap:map.storyId,roadSlot:activeCharacterSlot,monsterId,roadBoss:boss,roadRematch:repeat,
    species,name:slots[lane].name||book.plan.enemies[monsterId],level,...stats,maxHP:stats.hp,xp,pulse:2.5}));
   if(map.harvest)LeafHarvestCombat.setup(mobs.at(-1));
+  if(map.storyId==='ag_keep'&&boss)window.LeafArdenFX?.start(mobs.at(-1));
   if(boss)window.LeafPerfect?.start(mobs.at(-1));
   wait=.13;
  }
@@ -1324,7 +1325,9 @@ window.LeafRoads=(()=>{
    if(!window.LeafHarvest?.boss())return;
   }else if(!j.hunt||j.hunt.slots[m.lane]?.monsterId!==m.monsterId)return;
   if(m.harvest){
-   m.fallTime=m.death=m.roadBoss?1.35:.64;m.knock=0;
+   if(m.ardenFX)LeafArdenFX.fall(m);
+   else m.fallTime=m.death=m.roadBoss?1.35:.64;
+   m.knock=0;
    if(m.roadBoss)ardenCleared=true;
   }
   if(m.roadBoss)victory={perfect:window.LeafPerfect?.finish(m),owner:p,map:current(),roster:mobs,x:m.x,y:m.y,name:m.name,age:0};
@@ -1452,6 +1455,7 @@ window.LeafRoads=(()=>{
  function prepareCast(m,j,last){
   const id=j.style*4+j.part,late=!!last?.late||m.hp<=m.maxHP*.5;
   // Enter phase two only between casts. Never retarget a visible warning.
+  if(m.ardenFX&&late&&!last?.late)LeafArdenFX.phase(m);
   const turn=last&&last.late===late?last.turn+1:last?.slot===2?1:0;
   const order=late?enrageOrders[id]:"012";
   const slot=Number(order[turn%order.length]);

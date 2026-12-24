@@ -701,5 +701,7 @@
   ["game.js","function monsterHitHalfWidth(m,height){","function monsterHitHalfWidth(m,height){\n if(m.harvest)return m.harvest.def.half;"],
   ["game.js","const touchesPlayer=!m.dust&&","const touchesPlayer=m.harvest?LeafHarvestCombat.contact(m):!m.dust&&"],
   ["index.html","<script src=\"maps/harvest-combat.js\"></script>","<script src=\"maps/harvest-attacks.js\"></script><script src=\"maps/harvest-combat.js\"></script>"],
-  ["game.js","window.AscentSound?.enter(MAPS[index]);","window.AscentSound?.enter(MAPS[index]);window.LeafHarvestAttacks?.enter(MAPS[index]);"]
+  ["game.js","window.AscentSound?.enter(MAPS[index]);","window.AscentSound?.enter(MAPS[index]);window.LeafHarvestAttacks?.enter(MAPS[index]);"],
+  ["index.html","<script src=\"maps/harvest-combat.js\"></script>","<script src=\"maps/arden-fx.js\"></script><script src=\"maps/harvest-combat.js\"></script>"],
+  ["game.js","window.LeafHarvestAttacks?.enter(MAPS[index]);","window.LeafHarvestAttacks?.enter(MAPS[index]);window.LeafArdenFX?.enter(MAPS[index]);"]
 ]

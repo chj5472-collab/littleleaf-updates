@@ -96,6 +96,7 @@ window.LeafHarvestCombat=(()=>{
   return m.hurt<=0&&m.stun<=0&&immune<=0&&Math.abs(m.x-p.x)<d.half+10&&p.y>m.y-d.height+6&&p.y<m.y+62;
  }
  function pose(m,t){
+  if(m.ardenFX){const frame=LeafArdenFX.pose(m);if(frame!=null)return frame}
   const a=m.harvest,c=a.cast;
   if(!m.alive)return 13+clamp(Math.floor((1-m.death/m.fallTime)*3.8),0,2);
   if(m.hurt>.14)return 12;
@@ -138,9 +139,10 @@ window.LeafHarvestCombat=(()=>{
   const a=m.harvest,d=a.def,c=a.cast,b=m.roadBoss,cell=b?320:144,s=d.size,im=LeafHarvestMaps.image(m.monsterId);
   if(!im.naturalWidth)return;
   g.save();g.imageSmoothingEnabled=false;
-  const x=Math.round(m.x),y=Math.round(m.y),dir=c?.dir??(b?Math.sign(p.x-x)||-1:m.facing||-1);
+  const x=Math.round(m.x),y=Math.round(m.y),dir=m.ardenFX?.face||(c?.dir??(b?Math.sign(p.x-x)||-1:m.facing||-1));
   const f=pose(m,t),sx=(f%4)*cell,sy=Math.floor(f/4)*cell;
-  if(!m.alive)g.globalAlpha=clamp(m.death/(m.fallTime*.29),0,1);
+  if(m.ardenFX)LeafArdenFX.behind(g,m);
+  if(!m.alive)g.globalAlpha=clamp(m.death/(m.fallTime*(m.ardenFX ? .16 : .29)),0,1);
   g.fillStyle='#21152972';g.beginPath();g.ellipse(x,m.base,d.half+6,6,0,0,Math.PI*2);g.fill();
   if(c&&!c.started){
    const range=c.special?d.distance||390:d.reach;
@@ -150,7 +152,7 @@ window.LeafHarvestCombat=(()=>{
   }
   if(b&&m.alive){
    const enraged=m.hp*2<=m.maxHP;
-   for(let k=0;k<(enraged?47:21);k++){
+   if(!m.ardenFX)for(let k=0;k<(enraged?47:21);k++){
     const v=(t*.85+k*.117)%1;
     g.fillStyle=k%2?'#231029df':'#ac57ffbb';
     g.fillRect(x+Math.round(Math.sin(k*19+v*2)*(100+v*44)),y-12-Math.round(v*270),7,11);
@@ -166,6 +168,7 @@ window.LeafHarvestCombat=(()=>{
   paint();
   if(f===12){g.globalCompositeOperation='lighter';g.globalAlpha=.49;paint()}
   g.restore();
+  if(m.ardenFX)LeafArdenFX.front(g,m,dir);
   if(!b&&m.alive&&(c||a.shots.length||a.bursts?.length)){
    g.save();g.imageSmoothingEnabled=false;LeafHarvestAttacks.draw(g,m);g.restore();
   }
