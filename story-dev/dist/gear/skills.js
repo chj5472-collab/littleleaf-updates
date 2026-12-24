@@ -254,6 +254,12 @@
    jobSkillIds().filter(id=>!JOBS[p.job].skills.includes(id)):JOBS[p.job].skills;
   const state=page;
   state.rows=populate(state,base,ids);
+  // Sort the display copy only. Active skill indices belong to saved bindings.
+  if(skillTab==='job'&&p.job==='warrior'){
+   state.rows.sort((a,b)=>a.def.min-b.def.min);
+   if(state.rows.some((row,i)=>grid.children[i]!==row.card))
+    grid.append(...state.rows.map(row=>row.card));
+  }
   if(lesson()&&!state.training)state.selected='rock';
   state.training=lesson();
   if(state.only&&!state.rows.some(r=>r.id===state.selected&&!reason(r)))state.only=false;

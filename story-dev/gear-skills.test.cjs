@@ -409,3 +409,18 @@ test("Duncan's hand moves from inventory to the knife and disappears on equip",(
  assert(knife.scrolled);assert.equal(pointer.firstChild.textContent,step.label);
  p.story.count=1;tick();assert(pointer.hidden);assert(!knife.classList.contains('lt-point'));
 });
+
+test('warrior cards show Crescent between Guard and Twin Moon without reassigning skill slots',()=>{
+ const {p,c,$,tab,run}=setup();
+ run(read('dist/gear/crescent.js'));
+ p.job='warrior';p.level=11;
+ const slots=Array.from(run('activeJobSkills()'));
+ assert.deepEqual(slots.slice(-2),['earthQuake','crescentSlash']);
+ const expected=['doubleAttack','vitality','megaSlash','ironGuard','crescentSlash','earthQuake'];
+ for(const level of [11,22,25]){
+  p.level=level;tab('job');c.refreshMenus();
+  assert.deepEqual(Array.from($('jobCards').children,n=>n.id),expected.map(id=>'jobcard-'+id));
+  assert.deepEqual(Array.from(run('activeJobSkills()')),slots);
+  tab('adventurer');
+ }
+});
