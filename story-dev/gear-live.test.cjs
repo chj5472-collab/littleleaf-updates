@@ -2429,3 +2429,48 @@ test('acquisition order respects interleaved catalog entries before and after pr
   assert.match(cells[2]['aria-label'],/밀짚모자/);
  }
 });
+
+test('all 17 promotion pieces open cards with the real character lookup, kit artwork and live stats',()=>{
+ const {c,run,bag,body}=setup(true);
+ const data=read('../overlay/dist/jobs-data.js');
+ const defs=vm.runInNewContext(data.slice(0,data.indexOf('function applyQiMasterEquipment'))+
+  ';({JOBS,JOB_ITEMS,currentWeapons,currentArmor,currentJobName})',
+  {p:c.p,isQiMaster:()=>false,isWildcard:()=>false,isBreaker:()=>false});
+ Object.assign(c,defs,{LeafJobLayers:{firstJob:()=>({})}});
+ run(gear('job-board'));
+ const sprites=new Set();
+ for(const job of ['warrior','archer','mage','fighter']){
+  Object.assign(c.p,{job,level:10,equipment:{weapon:Object.keys(c.JOB_ITEMS[job])[0],armor:true}});
+  c.menuOpen='inventory';c.refreshInventory();
+  const cells=bagCells(bag),items=[...Object.values(c.JOB_ITEMS[job]),{name:c.JOBS[job].armor,def:2}];
+  assert.equal(cells.length,items.length);
+  const initial=JSON.stringify(c.p);
+  cells.forEach((cell,i)=>{
+   const item=items[i];
+   cell.onmouseenter();
+   const tip=popup(body);
+   assert.equal(tip.querySelector('.ll-tip-name').textContent,item.name);
+   assert.deepEqual(tip.querySelectorAll('.ll-fact-value').map(v=>v.textContent),[c.JOBS[job].name,item.atk==null?'상의':'무기','Lv. 10']);
+   const stats=statsOn(tip);
+   for(const [key,label] of Object.entries({atk:'공격력',def:'방어력',mp:'최대 MP',pierce:'관통',interval:'기본 간격',range:'사거리'}))
+    if(item[key]!=null)assert(stats.some(v=>v.startsWith(label+' +'+item[key])),item.name+' '+key);
+   const icon=cell.querySelector('.ll-kit-icon');
+   assert.match(icon.style.backgroundImage,/promotion-kit.webp/);
+   assert.equal(tip.querySelector('.ll-kit-icon').style.backgroundPosition,icon.style.backgroundPosition);
+   sprites.add(icon.style.backgroundPosition);
+   cell.onmouseleave();
+   hold(c,cell);assert.equal(popup(body).querySelector('.ll-tip-name').textContent,item.name);release(body);
+  });
+  c.p.equipment.armor=true;c.menuOpen='character';c.refreshCharacter();
+  for(const [slot,expected] of [['weapon',items[0]],['shirt',items.at(-1)]]){
+   const tile=body.querySelectorAll('.ljb-slot').find(x=>x.dataset.slot===slot);
+   tile.onmouseenter();
+   assert.equal(popup(body).querySelector('.ll-tip-name').textContent,expected.name);
+   assert.equal(tile.querySelector('.ll-kit-icon').style.backgroundPosition,popup(body).querySelector('.ll-kit-icon').style.backgroundPosition);
+   tile.onmouseleave();
+  }
+  assert.equal(JSON.stringify(c.p),initial);
+ }
+ assert.equal(sprites.size,17);
+ assert.deepEqual(require('./check-map.cjs').dimensions(__dirname+'/dist/gear/promotion-kit.webp'),[576,288]);
+});

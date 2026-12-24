@@ -60,6 +60,30 @@ window.LeafGearUI=(()=>{
   }
   return art
  }
+ // Starter equipment lives in JOB_ITEMS, outside the inventory UID catalog.
+ const kitIds=[
+  'greatsword','dualBlades','swordShield','armor-warrior',
+  'shortbow','longbow','crossbow','armor-archer',
+  'staff','spellbook','distanceStaff','orb','armor-mage',
+  'handWrap','leatherFist','ironFist','armor-fighter'
+ ];
+ const originalIcon=typeof gearIcon==='function'?gearIcon:null;
+ function kitIcon(id){
+  const index=kitIds.indexOf(id);
+  if(index<0)return originalIcon(id);
+  const art=el('i','gear-icon ll-icon ll-kit-icon');
+  art.setAttribute('aria-hidden','true');
+  Object.assign(art.style,{display:'inline-block',backgroundImage:'url("gear/promotion-kit.webp")',
+   backgroundRepeat:'no-repeat',backgroundSize:'600% 300%',imageRendering:'pixelated',
+   backgroundPosition:(index%6)*20+'% '+Math.floor(index/6)*50+'%'});
+  return art;
+ }
+ // The native equipment menu also builds icons before the story grid replaces it.
+ if(originalIcon)gearIcon=kitIcon;
+ function kitInfo(id,item,worn,armor=false){
+  const current=armor?(p.equipment?.armor?{name:item.name,def:2}:null):currentWeapons()[p.equipment?.weapon];
+  return {...info.job(item,current,worn,armor,currentJobName(p)),icon:()=>kitIcon(id)};
+ }
  function pressed(button,state){button.setAttribute('aria-pressed',String(state))}
  function head(icon,title,note){
   const line=el('div','ll-line');line.append(glyph(icon),el('strong','',title),el('span','',note));return line
@@ -288,12 +312,12 @@ window.LeafGearUI=(()=>{
    window.LeafJobBoard.render({hero,details,
     context:()=>({actor:p,slot:activeCharacterSlot,sex:custom.gender,job:p.job,kit:p.equipment?.weapon??null,armor:!!p.equipment?.armor,secondJob:p.secondJob}),
     character:{name:custom.name||'모험가',level:p.level,jobName:currentJobName(p)},
-    weaponItems:currentWeapons(),uniform:currentArmor(),icon:gearIcon,
+    weaponItems:currentWeapons(),uniform:currentArmor(),icon:kitIcon,
     changeNative:(kind,value)=>changeEquipment(kind,value),
     portrait:()=>portrait(true),
     refresh:()=>{if(menuOpen==='character'&&characterTab==='Equipment')refreshCharacter()},
-    compare:info.compare,detailPanel:info.panel,nativeDetail:gearStats,weaponInfo:(item,worn)=>info.job(item,currentWeapons()[p.equipment?.weapon],worn,false,currentJobName()),
-    armorInfo:worn=>info.job({name:currentArmor(),def:2},p.equipment?.armor?{name:currentArmor(),def:2}:null,worn,true,currentJobName()),
+    tips:info,compare:info.compare,detailPanel:info.panel,nativeDetail:gearStats,weaponInfo:(item,worn,id)=>kitInfo(id,item,worn),
+    armorInfo:worn=>kitInfo('armor-'+p.job,{name:currentArmor(),def:2},worn,true),
     el,btn});
   }else if(p.job)hero.append(grid);
   else{
@@ -486,14 +510,14 @@ window.LeafGearUI=(()=>{
      const worn=p.equipment?.weapon===id&&!(first?.eligible(p)&&p.gear?.firstEquipped?.weapon);
      add(gearIcon(id),item.name+' · '+gearStats(item),worn,()=>changeEquipment('weapon',worn?null:id),
       null,'',()=>{
-       const data=info.job(item,currentWeapons()[p.equipment?.weapon],worn,false,currentJobName());
+       const data=kitInfo(id,item,worn);
        return plan?{...data,tag:plan.weaponTag}:data;
       });
     }
     const armor=currentArmor();
     if(armor)add(gearIcon('armor-'+p.job),armor+' · 방어력 +2',!!p.equipment?.armor,()=>changeEquipment('armor',!p.equipment?.armor),
      null,'',()=>{
-      const data=info.job({name:armor,def:2},p.equipment?.armor?{name:armor,def:2}:null,!!p.equipment?.armor,true,currentJobName());
+      const data=kitInfo('armor-'+p.job,{name:armor,def:2},!!p.equipment?.armor,true);
       return armorPlan?{...data,tag:armorPlan.armorTag}:data;
      });
    }

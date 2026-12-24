@@ -85,7 +85,7 @@
  const makeState=()=>session(()=>contextNow());
  function cleanup(){ticket++;controller?.abort();controller=null}
  function reset(){cleanup();packCache=null;state=null;contextNow=()=>null}
- function render({hero,details,context,character,weaponItems,uniform,icon,changeNative,portrait,refresh,weaponInfo,armorInfo,compare,nativeDetail,detailPanel,el,btn}){
+ function render({hero,details,context,character,weaponItems,uniform,icon,changeNative,portrait,refresh,tips,weaponInfo,armorInfo,compare,nativeDetail,detailPanel,el,btn}){
   contextNow=context;state??=makeState();
   const here=context(),mode=state.mode(),styling=mode==='style',fitting=mode==='fit',selection=state.selection(),owner={...here};
   // Rendering is tied to this fresh DOM and active actor. Never let an old dialog write a different save slot.
@@ -126,10 +126,19 @@
   }
   for(const [slot,label] of slots){
    const active=!!live||fitting||slot==='weapon'||slot==='shirt'&&!!uniform;
-   const b=btn('',()=>{if(alive())open(slot,b)},'ljb-slot');
+   const b=btn('',()=>{if(alive()){tips?.hide();open(slot,b)}},'ljb-slot');
    b.dataset.slot=slot;b.disabled=!active;
    if(active)b.setAttribute('aria-haspopup','dialog');
    paintSlot(slot,b);slotNodes.set(slot,b);stage.append(b);
+   if(mode==='actual'&&tips&&actual(slot)){
+    tips.attach(b,()=>alive()&&context().kit===here.kit&&context().armor===here.armor&&!details.querySelector('.ljb-dialog'),()=>{
+     if(owned[slot]){
+      const row=live.choices(here.actor,slot).find(r=>live.equipped(here.actor,r));
+      return row?live.detail(here.actor,row):null;
+     }
+     return slot==='weapon'?weaponInfo(weaponItems[here.kit],true,here.kit):armorInfo(true);
+    });
+   }
   }
   const foot=el('div','ljb-foot');
   if(styling){
@@ -334,7 +343,7 @@
     }
     if(slot==='weapon'){
     if(!owned.weapon)add({name:'무기 해제',value:null,remove:true},null,'맨손',!here.kit);
-    for(const [id,item] of Object.entries(weaponItems))add({name:item.name,value:id,info:weaponInfo?()=>weaponInfo(item,here.kit===id):null},icon(id),nativeDetail?nativeDetail(item):'기존 직업 무기',!owned.weapon&&here.kit===id);
+    for(const [id,item] of Object.entries(weaponItems))add({name:item.name,value:id,info:weaponInfo?()=>weaponInfo(item,here.kit===id,id):null},icon(id),nativeDetail?nativeDetail(item):'기존 직업 무기',!owned.weapon&&here.kit===id);
    }else if(slot==='shirt'){
     if(!owned.shirt)add({name:'수련복 해제',value:false,remove:true},null,'기본 복장',!here.armor);
     if(uniform)add({name:uniform,value:true,info:armorInfo?()=>armorInfo(!!here.armor):null},icon('armor-'+here.job),'기존 수련복 · 방어력 +2',!!here.armor);
