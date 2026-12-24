@@ -92,7 +92,7 @@ window.LeafSlotPreview=(()=>{
   // Existing class-specific fronts and pre-story slots retain their native renderer.
   if(!current())return;
   const art=native(save);
-  await Promise.allSettled(art.map(image=>image.decode()));
+  await Promise.allSettled(art.map(image=>image.decode?.()));
   if(current())native(save);
  }
  return {show,cancel};

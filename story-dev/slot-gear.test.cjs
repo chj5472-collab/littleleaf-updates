@@ -42,7 +42,7 @@ test('late slot frames cannot repaint a new character or a closed panel',async()
 });
 test('job and legacy previews keep native portraits',async()=>{
  const {requests,show}=boot();let calls=0;
- for(const p of [{job:'warrior',gear:{}},{}])await show({p,custom:{}},()=>{calls++;return []});
+ for(const p of [{job:'warrior',gear:{}},{}])await show({p,custom:{}},()=>{calls++;return [{complete:true,naturalWidth:32}]});
  assert.equal(calls,4);assert.equal(requests.length,0);
 });
 test('uses the original front for both genders with or without equipment',async()=>{

@@ -138,7 +138,7 @@ window.LeafGearUI=(()=>{
     if(!current())return;
     if(!frame){
      native();
-     Promise.allSettled(characterFrontImages().map(im=>im.decode())).then(native);
+     Promise.allSettled(characterFrontImages().map(im=>im.decode?.())).then(native);
      return;
     }
     const {surface,x,y,height}=frame,scale=Math.min(183/height,221/y,258/surface.width);
