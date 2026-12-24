@@ -121,11 +121,60 @@ window.LeafHarvest=(()=>{
  function needed(id){
   const s=state();return !!s&&s.accepted&&rows[s.i]?.item===id&&s.items<5;
  }
+ // The patrol ends on entry to Boriyeoul. Follow the live links from here,
+ // including the one-way shortcuts out of the Ash Gate hub.
+ let lastRoute;
+ function firstDoor(from,to){
+  if(lastRoute?.from===from&&lastRoute.to===to)return lastRoute.door;
+  const seen=new Set([from]),queue=[[from,null]];
+  for(const [map,first] of queue){
+   for(const edge of map.harvest?.links||map.localLinks||map.fieldLinks||[]){
+    const next=MAPS[Story.ids[edge.to]];
+    if(!next||seen.has(next))continue;
+    const door=first||edge;
+    if(next===to){lastRoute={from,to,door};return door}
+    seen.add(next);queue.push([next,door]);
+   }
+  }
+ }
+ function destination(s,q){
+  if(blocked(q))return 'ag_span';
+  return issued(s,q)&&!ready(s,q)?q.field||q.base:q.base;
+ }
+ function guidance(){
+  const s=state(),q=current(s),map=MAPS[p.map];
+  if(!q||!map)return;
+  // An empty result suppresses obsolete chapter prompts during hunts and scenes.
+  if(scene||p.hp<=0)return [];
+  const goal=MAPS[index(destination(s,q))];
+  if(!goal)return [];
+  if(map!==goal){
+   const door=firstDoor(map,goal);
+   if(!door)return [];
+   const next=MAPS[Story.ids[door.to]],x=door.x;
+   const near=Math.abs(x-p.x)<=(door.rangeX||100);
+   if(p.y<GROUND-20)return ['dropThrough','아래로 내려가 포탈 찾기',x,GROUND-35,'',true];
+   return [near?'dropThrough':x<p.x?'left':'right',next.name+' 이동',x,GROUND-252,'',true];
+  }
+  if(q.auto||blocked(q))return [];
+  let x=at(q),label=names[q.npc]+(issued(s,q)?'에게 보고':' 만나기');
+  if(issued(s,q)&&!ready(s,q)){
+   if(!q.sites){
+    const drop=q.item&&s.items<5&&Story.questDrop?.(q.item);
+    if(drop)return ['pickup',items[q.item]+' 줍기',drop.x,drop.y-18,'',true,'hand'];
+    return [];
+   }
+   const i=q.sites.findIndex((_,n)=>!s.sites.includes(n));
+   x=q.sites[i];
+   label=(map.harvest?.objects?.find(o=>o.x===x)?.label||q.label)+(q.field==='ag_under'?' · 주민 구조':' 조사');
+  }
+  return [Math.abs(p.x-x)<=100?'talk':x<p.x?'left':'right',label,x,GROUND-160];
+ }
  function log(){
   const s=state();if(!s)return [];
   return rows.slice(0,s.i+Number(!!current(s))).map((q,i)=>{
    const done=s.i>i,started=done||issued(s,q),report=!done&&started&&ready(s,q);
-   const target=started&&!done&&!report?q.field||q.base:q.base;
+   const target=done?q.base:destination(s,q);
    const map=index(target),objectives=[];
    function add(kind,label,n,total){objectives.push({kind,label,count:done?total:n,total})}
    if(!done&&blocked(q))add('level',q.minimum+'레벨 달성',p.level,q.minimum);
@@ -347,5 +396,5 @@ window.LeafHarvest=(()=>{
   const s=state();
   return s?.i===19&&connected()&&s.accepted&&!s.kills&&p.level>=20&&location()==='ag_keep';
  }
- return Object.freeze({debugStages,festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,nameOf:id=>items[id]});
+ return Object.freeze({guidance,debugStages,festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,nameOf:id=>items[id]});
 })();

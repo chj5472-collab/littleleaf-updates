@@ -10,7 +10,7 @@ test('leaving play removes the movement guide before loading without another gam
  let loading,opened=false;
  const c={fieldArtScale:{player:1},document:{body:{append(n){els[n.id]=n}},createElement:node,getElementById:()=>({})},
   p:{story:{prologue:'walk'},x:50,y:574,map:0},MAPS:[{storyId:'homeYard'}],started:true,menuOpen:false,
-  Story:{here:()=>true,current:()=>({id:'dream'})},StoryPrologue:{outside:()=>true,doorX:()=>900},
+  Story:{codexLesson:()=>false,here:()=>true,current:()=>({id:'dream'})},StoryPrologue:{outside:()=>true,doorX:()=>900},
   ctx:new Proxy({},{get:()=>noop}),time:0,cam:0,W:1280,GROUND:574,bindings:{},save:noop,closeMenu:noop,
   clearTimeout,leafSound:{startTitle:noop},showSlot(){opened=true},startLeafLoading(_,cb){loading=cb}};
  c.window=c;vm.createContext(c);

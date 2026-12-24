@@ -191,7 +191,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    }).join('');
    return '<button class="jrsection '+(side?'jrside':'jrmain')+'" data-id="'+escape(q.id)+'">'+
     '<span class="jrkind">'+symbol(q.type)+(side?'일반 퀘스트':'메인 퀘스트')+'</span>'+
-    '<strong>'+escape(q.title)+'</strong>'+goals+
+    '<strong>'+escape(q.title)+'</strong>'+
+    ((q.id.startsWith('harvest:')||['side:lost-sheep','side:mill-repair','side:shadow-cloak'].includes(q.id))&&q.region?'<span class="jrturn">'+escape(q.region)+'</span>':'')+goals+
     (ready?'<span class="jrturn">'+escape(q.npc)+'에게 보고하기</span>':'')+'</button>';
   }).join('');
  }

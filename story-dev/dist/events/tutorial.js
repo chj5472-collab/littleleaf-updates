@@ -103,6 +103,8 @@ const StoryTutorial=(()=>{
    const hint=customGuide(p);
    if(hint)return [hint.key,hint.text,hint.x,hint.y,hint.progress,hint.portal===true||hint.key==='dropThrough'];
   }
+  const harvest=window.LeafHarvest?.guidance?.();
+  if(harvest)return harvest.length?harvest:undefined;
   const q=Story.current(),a=p.story;
   if(window.LeafChapter?.on()&&LeafChapter.number()===24)return LeafChapter.guide();
   if(!q||!Story.here())return;

@@ -690,7 +690,12 @@ const Story=(()=>{
  function minimapCollectibles(){
   const points=window.LeafErrands?.letters()||[];
   for(const d of pickups)if(d.type==='quest'&&!d.flight&&d.map===p.map&&d.slot===activeCharacterSlot){
-   points.push([d.x,d.y,d.value,window.LeafHarvest?.nameOf(d.value)||window.LeafQuestItems?.nameOf?.(d.value)||'퀘스트 아이템',questArt[d.value]]);
+   points.push([d.x,d.y,d.value,window.LeafHarvest?.nameOf(d.value)||window.LeafHarvestErrands?.nameOf(d.value)||window.LeafQuestItems?.nameOf?.(d.value)||'퀘스트 아이템',questArt[d.value]]);
+  }
+  const hint=window.LeafHarvest?.guidance?.();
+  if(hint){
+   if(hint.length&&hint[0]!=='pickup')points.push([hint[2],GROUND,null,hint[1]]);
+   return points;
   }
   if(chapter()){
    const [x,y,key,label,portal]=LeafChapter.focus();

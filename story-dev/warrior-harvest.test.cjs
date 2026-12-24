@@ -208,3 +208,58 @@ test('village entrance tracks the actual arrival and Kyle has room for his sword
   assert.equal(c.mobs.length,0);
  }
 });
+
+test('harvest navigation follows live doors, sites, pickups and manual reports after reloading',()=>{
+ const c=require('./harvest-maps.test.cjs').setup(),{p,LeafHarvest:h,MAPS,Story}=c;
+ const town='boriyeoul',ids=Story.ids;
+ ids.caldeonAcademy=MAPS.push({storyId:'caldeonAcademy',width:2200,fieldLinks:[{to:'caldeonCity',x:145}]})-1;
+ MAPS[ids.caldeonCity].fieldLinks.push({to:'caldeonAcademy',x:3640,rangeX:62});
+ c.go(town);
+ const start=(i,extra={})=>p.story.journal.harvest={i,sites:[],paid:[],accepted:false,kills:0,items:0,...extra};
+ const follow=goal=>{
+  const seen=new Set();
+  while(MAPS[p.map].storyId!==goal){
+   assert(!seen.has(p.map),'portal loop');seen.add(p.map);
+   const m=MAPS[p.map],hint=h.guidance();
+   assert.equal(hint[5],true,m.storyId+' → '+goal);
+   const e=(m.harvest?.links||m.localLinks||m.fieldLinks).find(d=>d.x===hint[2]);
+   assert(e);p.x=e.x;assert.equal(h.guidance()[0],'dropThrough');c.go(e.to);
+  }
+ };
+ start(0);assert.equal(h.guidance().length,0);
+ for(const q of h.debugStages().slice(1)){
+  const s=start(q.i);follow(q.home);
+  if(!q.start)assert.equal(h.guidance()[2],q.i===10?2490:q.x,q.title);
+  if(q.order||q.start){
+   s.accepted=true;follow(q.field||q.home);
+   if(q.sites){
+    for(const [i,x] of q.sites.entries()){
+     assert.equal(h.guidance()[2],x);s.sites.push(i);
+    }
+   }else assert.equal(h.guidance().length,0);
+   if(q.i===5){
+    Story.questDrop=key=>key==='barley_flour'?{x:717,y:414}:undefined;
+    assert.equal(h.guidance()[6],'hand');delete Story.questDrop;
+   }
+   s.items=5;s.kills=h.log().at(-1).objectives.find(o=>o.kind==='kill')?.total||0;
+   p.story.journal.harvest=JSON.parse(JSON.stringify(s));
+   follow(q.home);assert.equal(h.guidance()[2],q.x);assert.match(h.guidance()[1],/보고/);
+  }
+ }
+ start(22);assert.equal(h.guidance(),undefined);
+ start(19);p.level=19;follow('ag_span');assert.equal(h.guidance().length,0);
+ p.level=20;follow('ashgate');assert.equal(h.guidance()[2],1350);
+});
+
+test('the tutorial draws the next harvest arrow even without a legacy quest',()=>{
+ const c=require('./harvest-maps.test.cjs').setup(),noop=()=>{};
+ let panel,arrows=0;
+ c.go('boriyeoul');c.p.story.journal.harvest={i:1,sites:[],paid:[250]};
+ Object.assign(c.Story,{here:()=>true,codexLesson:()=>false});
+ Object.assign(c,{fieldArtScale:{player:1},ctx:{save:noop,restore:noop,translate:noop,rotate(){arrows++},fillRect:noop,globalAlpha:1},
+  document:{body:{append(n){if(n.id==='leaf-guide')panel=n}},createElement:()=>({children:[{},{},{},{}],style:{},setAttribute:noop})}});
+ const ui=vm.runInContext(fs.readFileSync(__dirname+'/dist/events/tutorial.js','utf8').split('const StoryRewards=')[0]+';StoryTutorial',c);
+ ui.frame();assert.equal(arrows,1);assert.match(panel.children[2].textContent,/카일/);
+ c.Story.paused=true;ui.frame();assert.equal(arrows,1);
+ c.Story.paused=false;ui.toggle();ui.frame();assert.equal(arrows,1);
+});
