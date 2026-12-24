@@ -274,6 +274,11 @@ window.LeafHarvest=(()=>{
    g.save();g.globalAlpha=1-r.escape;g.translate(p.x+176+300*r.escape,GROUND);
    g.fillStyle='#181122';g.beginPath();g.moveTo(-44,0);g.lineTo(-15,-120);g.lineTo(12,-145);g.lineTo(27,-107);g.lineTo(39,0);g.fill();g.restore();
   }
+  // Only render the existing quest slot. Map-owned people keep their own renderer.
+  if(map===q.base&&!q.auto&&!person(q)){
+   const x=at(q),id=q.npc==='ren'&&map==='ag_road'?'ren_injured':q.npc;
+   if(Math.abs(x-cam-W/2)<=W/2+70)window.LeafGateCast?.draw(g,id,x,GROUND,t,p.x<x?-1:1);
+  }
   if(!r&&map===q.base&&!q.auto){
    const x=at(q),badge=issued(s,q)?ready(s,q)?'report':'active':'offer';
    if(q.npc==='kyle'&&!person(q))kyle(g,x,t);

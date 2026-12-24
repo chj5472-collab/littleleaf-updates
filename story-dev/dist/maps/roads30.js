@@ -1066,6 +1066,8 @@ window.LeafRoads=(()=>{
   return Object.hasOwn(instructors,id)&&actor(g,instructors[id],x,t);
  }
  function actor(g,name,x,t){
+  const cast=window.LeafGateCast,id=cast?.byName(name);
+  if(id&&cast.draw(g,id,x,574,t,p.x<x?-1:1))return true;
   const f=face(name);
   if(!f)return false;
   const img=fieldPage(f.page);
