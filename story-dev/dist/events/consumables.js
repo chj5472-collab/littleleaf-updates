@@ -10,6 +10,7 @@ window.LeafConsumables=(()=>{
   ['return_sunleaf','햇살잎 마을 귀환 주문서',15,3,0,0,'sunleaf'],
   ['return_windhaven','바람결 마을 귀환 주문서',15,3,0,0,'windhaven'],
   ['return_caldeon','칼데온 귀환 주문서',15,3,0,0,'caldeonCity'],
+  ['return_boriyeoul','보리여울 마을 귀환 주문서',15,3,0,0,'boriyeoul'],
   ['return_nearest','가까운 마을 귀환 주문서',10,2,0,0,'nearest']
  ];
  const catalog=Object.freeze(Object.fromEntries(rows.map(([id,name,buy,sell,hp,mp,town])=>
@@ -46,7 +47,16 @@ window.LeafConsumables=(()=>{
  function arrive(){
   if(!owner())return;
   const map=MAPS[p.map],town=map?.journey?.i===0?map.storyId:townAt(map);
-  if(town){const d=data();d.visited[town]=true;p.story.consumables=d}
+  if(!town)return;
+  const d=data();
+  d.visited[town]=true;p.story.consumables=d;
+  // Older saves may already have visited the village before this gift existed.
+  if(town==='boriyeoul'&&!d.boriyeoulGift){
+   const id='return_boriyeoul',n=count(d,id);
+   if(n>=catalog[id].maxStack)return;
+   set(d,id,n+1);d.boriyeoulGift=true;
+   if(typeof msg==='function')msg(catalog[id].name+' 1장 획득');
+  }
  }
  function shop(){
   if(window.LeafRoads?.atSmith?.())return 'road';
@@ -152,7 +162,7 @@ window.LeafConsumables=(()=>{
   const here=MAPS[p.map],current=townAt(here);
   if(town!=='nearest'){
    if(current===town)return;
-   const target=town==='caldeonCity'?Story.ids.caldeonCity:town==='windhaven'?Story.ids.windhaven??Story.ids.windvale:Story.ids.village;
+   const target=town==='sunleaf'?Story.ids.village:town==='windhaven'?Story.ids.windhaven??Story.ids.windvale:Story.ids[town];
    if(townAt(MAPS[target])===town&&eligible(target,d))return target;
    return;
   }

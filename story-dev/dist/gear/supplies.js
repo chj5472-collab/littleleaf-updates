@@ -12,9 +12,10 @@ window.LeafSupplyUI=(()=>{
  function button(title,act){
   const b=node('button','ll-button',title);b.type='button';b.onclick=act;return b
  }
- const url=id=>'gear/supplies/'+(id==='return_caldeon'?'return_sunleaf':legacyKey(id))+'.webp';
+ const url=id=>'gear/supplies/'+(['return_caldeon','return_boriyeoul'].includes(id)?'return_sunleaf':legacyKey(id))+'.webp';
+ const tint=id=>id==='return_caldeon'?'hue-rotate(165deg)':id==='return_boriyeoul'?'sepia(85%) saturate(170%)':'';
  function icon(item){
-  const img=node('img','lsu-icon');img.alt='';img.src=url(item.id);if(item.id==='return_caldeon')img.style.filter='hue-rotate(165deg)';return img;
+  const img=node('img','lsu-icon');img.alt='';img.src=url(item.id);img.style.filter=tint(item.id);return img;
  }
  const amount=n=>n.toLocaleString('ko-KR');
  const effect=i=>i.town?'목적지 · '+i.name.replace(/ 귀환 주문서$/,''):
@@ -133,7 +134,7 @@ window.LeafSupplyUI=(()=>{
    if(!badge){
     badge=node('span','lsu-badge');badge.append(icon(i),node('b',''),node('small',''));b.append(badge);
    }
-   if(b.dataset.supply!==i.id){badge.firstChild.src=url(i.id);b.dataset.supply=i.id}
+   if(b.dataset.supply!==i.id){badge.firstChild.src=url(i.id);badge.firstChild.style.filter=tint(i.id);b.dataset.supply=i.id}
    const left=delay(v,i),n=String(v.counts[i.id]),cd=left?left.toFixed(1):'';
    if(badge.children[1].textContent!==n)badge.children[1].textContent=n;
    if(badge.lastChild.textContent!==cd)badge.lastChild.textContent=cd;

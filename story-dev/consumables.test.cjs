@@ -12,7 +12,7 @@ function game(){
 }
 const mixed='mixed_potion',small='small_hp_potion',scroll='return_nearest';
 test('inventory uses the original counter, actual healing, no double credit, ignore legacy potion timer after reload',()=>{
- const c=game(),a=c.api;assert.equal(Object.keys(a.catalog()).length,9);
+ const c=game(),a=c.api;assert.equal(Object.keys(a.catalog()).length,10);
  assert(a.buy(small,2,0).ok);assert(a.use(mixed,0).ok);assert.equal(c.p.hp,62);assert.equal(c.p.mp,100);
  assert.equal(c.hits,1);c.p=JSON.parse(c.saved);assert.equal(a.snapshot().counts[mixed],4);
  c.p.story.consumables.until.potion=c.now+2000;
@@ -250,4 +250,17 @@ test('Caldeon post-10 basic gear and resale, independent of Windhaven',()=>{
   assert(h.price('buy',shop,shop===weapon?'iron_dagger':'straw_hat'));h.close();
  }
  assert.equal(E.restoreGear(JSON.parse(JSON.stringify(c.p.gear)),E.allIds,10).collection.length,20);
+});
+
+test('Boriyeoul gift survives reload, Rosie sells refills, named scroll returns once',()=>{
+ const c=game(),a=c.api,id='return_boriyeoul',desk={scene:'boriyeoul',generalStore:true};
+ assert(!a.snapshot().stock.includes(id));
+ c.MAPS.push({storyId:'boriyeoul',shops:[desk],name:'보리여울 마을'});
+ c.Story.ids.boriyeoul=5;c.Story.shopAt=()=>desk;
+ c.p.story.consumables.visited.boriyeoul=true;
+ c.loadMap(5);assert.equal(a.snapshot().counts[id],1);
+ assert(!a.use(id,0).ok);assert(a.buy(id,1,0).ok);assert.equal(c.p.coins,4985);
+ c.p=JSON.parse(c.saved);c.loadMap(1);assert.equal(a.previewReturn(id,0).map,5);
+ assert(a.use(id,0).ok);assert.equal(c.p.map,5);assert.equal(a.snapshot().counts[id],1);
+ c.loadMap(1);c.now+=10000;assert(a.use(id,0).ok);assert.equal(a.snapshot().counts[id],0);
 });

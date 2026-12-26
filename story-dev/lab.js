@@ -64,7 +64,7 @@
  <small style="width:100%">현재 슬롯에 저장됩니다. 전직 후 메인 단계를 선택하면 전사로 설정하고 해당 레벨과 진행도에 맞춥니다. ‘목표부터’는 수락 대화를 건너뜁니다. 레벨을 낮추면 한도를 넘는 스킬과 스탯 배분이 초기화됩니다.</small>
  <button id="lab-accept">수락</button><button id="lab-finish">강제 완료</button><button id="lab-reset" class="warn">처음부터</button><button id="lab-line">대사 재생</button><button id="lab-opening">오프닝 재생</button></section>
  <section><strong>진행 기록</strong><button id="lab-retry">현재 퀘스트 초기화</button><button id="lab-rewards">보상 확인</button><button id="lab-ledger">장비 저장 확인</button><small id="lab-progress"></small></section>
- <section><strong>캐릭터</strong><select id="lab-preset" aria-label="레벨 빠른 선택"></select><input aria-label="레벨" type="number" min="1" max="60" id="lab-level"><button id="lab-apply">레벨 적용</button><button id="lab-god">무적</button><button id="lab-lines">지형 표시</button><button id="lab-heal">체력·마나 회복</button></section>
+ <section><strong>캐릭터</strong><select id="lab-preset" aria-label="레벨 빠른 선택"></select><input aria-label="레벨" type="number" min="1" max="60" id="lab-level"><button id="lab-apply">레벨 적용</button><button id="lab-god">무적</button><button id="lab-lines">지형 표시</button><button id="lab-heal">체력·마나 회복</button><button id="lab-coins">+10,000 코인</button><small id="lab-wallet" aria-live="polite"></small></section>
  <section><strong>현장 점검</strong><button id="lab-near">NPC 앞으로</button><button id="lab-move">NPC 불러오기</button><button id="lab-hide">NPC 표시 전환</button><button id="lab-add">몬스터 소환</button><button id="lab-clear">몬스터 제거</button><small id="lab-combat" style="width:100%"></small></section>
  <footer><small>레온의 첫 수련을 마치면 숲 오른쪽 포탈로 바람결 마을에 갈 수 있습니다.</small></footer>`;
  document.body.append(panel);
@@ -266,8 +266,22 @@
    '최대 체력 기준 기본 공격 '+Math.ceil(mob.maxHP/damage('basic'))+'회',
    p.skills.rock?'돌 던지기 '+Math.ceil(mob.maxHP/damage('rock'))+'회':''
   ].filter(Boolean).join(' · ');
+  walletSlot=activeCharacterSlot;
+  refreshWallet();
   panel.showModal()
  }
+ let walletSlot;
+ function refreshWallet(){
+  el('wallet').textContent='보유 '+p.coins.toLocaleString('ko-KR')+' 코인';
+  el('coins').disabled=!Number.isSafeInteger(p.coins+10000)||typeof StoryTrial!=='undefined'&&StoryTrial.active();
+ }
+ el('coins').onclick=()=>{
+  if(!panel.open||!started||window.leafLoading||walletSlot!==activeCharacterSlot||walletSlot<0)return;
+  refreshWallet();
+  if(el('coins').disabled)return;
+  p.coins+=10000;
+  save();hud();refreshWallet();
+ };
  badge.onclick=item.onclick=show;
  window.addEventListener('keydown',e=>{
   if(e.code!=='F8'||e.repeat)return;

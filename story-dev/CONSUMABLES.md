@@ -34,6 +34,7 @@ const sell = (id, n) => api.sell(id, n, view.slot);
 | return_sunleaf | 햇살잎 마을 귀환 주문서 | 0 | 0 | 15 | 3 |
 | return_windhaven | 바람결 마을 귀환 주문서 | 0 | 0 | 15 | 3 |
 | return_caldeon | 칼데온 귀환 주문서 | 0 | 0 | 15 | 3 |
+| return_boriyeoul | 보리여울 마을 귀환 주문서 | 0 | 0 | 15 | 3 |
 | return_nearest | 가까운 마을 귀환 주문서 | 0 | 0 | 10 | 2 |
 
 ## 잡화상점
@@ -46,7 +47,9 @@ const sell = (id, n) => api.sell(id, n, view.slot);
 | 야영지 | 타라 | `camp` | 바람결 마을 |
 | 바람결 마을 | 네리 | `windhaven_general` | 바람결 마을 |
 | 칼데온 시가지 | 노라 | `caldeon_potion` | 칼데온 |
-| 보리여울 마을 | 로지 | `boriyeoul_general` | 없음 |
+| 보리여울 마을 | 로지 | `boriyeoul_general` | 보리여울 마을 |
+
+보리여울 마을에 도착하면 캐릭터당 한 번 귀환 주문서 1장을 지급한다. 기존 방문자도 다음 입장 시 받는다.
 
 새 잡화상점은 맵을 설치할 때 `map.shops`에 한 번 등록한다. `scene`은 맵의 `storyId`, `target`은 상점 고유 ID로 정하고 `generalStore: true`를 지정한다. `npc`는 맵에 배치한 상인과 같은 객체를 사용한다. `npc.role`은 잡화상점, `npc.line`은 거래 전에 표시할 인사말이다. 위치와 범위는 보리여울의 로지처럼 지정한다. 거래는 `LeafSupplyUI.market`과 `LeafMarket`을 사용한다.
 
@@ -65,7 +68,7 @@ const api = window.LeafConsumables;
 const result = api.previewReturn('return_nearest', view.slot);
 label.textContent = result.ok ? result.name : result.message;
 ```
-- view는 창을 열 때 받은 snapshot()이다. 세 종류의 귀환 주문서 ID 모두 지원한다. 성공 시 ok, code, map(숫자), mapId(지역 ID), name(마을 이름)을 반환한다. 햇살잎 마을의 mapId는 village다.
+- view는 창을 열 때 받은 snapshot()이다. 모든 귀환 주문서 ID 모두 지원한다. 성공 시 ok, code, map(숫자), mapId(지역 ID), name(마을 이름)을 반환한다. 햇살잎 마을의 mapId는 village다.
 - 현재 실제로 사용할 수 있을 때만 목적지가 나온다. 실패 시 ok는 false이고 code와 message는 use와 동일하다. 주문서 외 아이템은 unknown이다. 슬롯, 재고, 공용 대기시간, 이동 제한, 방문 기록을 검사한다. 가까운 마을 주문서만 포탈 경로를 확인한다.
 - 선택 또는 설명 표시 시 조회한다. 저장, 차감, 창 닫기, 이동을 하지 않는다. 실제 use(id, slot)는 최신 상태로 다시 판정한다. 조회 결과를 loadMap에 전달하지 않는다.
 - [바람결 상점 규격](WINDHAVEN-SHOPS.md)을 참고한다.

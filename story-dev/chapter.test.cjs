@@ -3037,7 +3037,7 @@ test('Boriyeoul • Rosie opens the general store after greeting, by day and at 
  assert.equal(map.storyId,'boriyeoul');assert.equal(rosie.role,'잡화상점');
  assert.equal(map.npcs.filter(n=>n.npcId===rosie.npcId).length,1);
  Object.assign(p,{coins:100,x:rosie.x,y:rosie.y});
- const desk=s.shopAt(),api=c.LeafConsumables,stock=['small_hp_potion','small_mp_potion','hp_potion','mp_potion','mixed_potion','return_nearest'];
+ const desk=s.shopAt(),api=c.LeafConsumables,stock=['small_hp_potion','small_mp_potion','hp_potion','mp_potion','mixed_potion','return_boriyeoul','return_nearest'];
  assert.equal(desk.name,'로지 · 잡화상점');assert.equal(desk.npc,rosie);
  assert.equal(s.shopAt(rosie.x,rosie.y-21),null);
  assert.equal(s.shopAt(map.npcs.find(n=>n.npcId==='barley_marta').x,rosie.y),null);
@@ -3395,4 +3395,24 @@ test('F8 • switching job or section never mixes quest lines or changes the sav
  labChoice(get,'job','archer');f8();f8();
  assert.equal(job.value,'warrior');assert.equal(section.value,'ashgate');
  assert(c.LeafHarvest.boss());
+});
+
+test('F8 • repeated coin grants save the open character only',()=>{
+ const {c,p,f8,get}=labWorld();
+ p.coins=345;const saved=[];c.save=()=>saved.push(p.coins);
+ f8();const click=get('lab-coins').onclick;click();click();
+ assert.deepEqual(saved,[10345,20345]);assert.match(get('lab-wallet').textContent,/20,345/);
+ c.activeCharacterSlot=1;click();assert.equal(p.coins,20345);
+});
+
+test('Boriyeoul • return from the boar field lands in the village without another gift',()=>{
+ const {c,p,s,select}=warriorLabWorld();
+ select('harvest:1');
+ const api=c.LeafConsumables,id='return_boriyeoul';
+ assert.equal(api.snapshot().counts[id],1);
+ c.loadMap(s.ids.boarGlen);
+ assert.equal(api.previewReturn(id,c.activeCharacterSlot).mapId,'boriyeoul');
+ const result=api.use(id,c.activeCharacterSlot);
+ assert(result.ok,result.message);
+ assert.equal(p.map,s.ids.boriyeoul);assert.equal(api.snapshot().counts[id],0);
 });
