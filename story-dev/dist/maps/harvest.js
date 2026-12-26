@@ -145,7 +145,16 @@ window.LeafHarvestMaps=(()=>{
    const sx=Math.round((bg.naturalWidth-w)*u),sy=fy?Math.round((fy-574)*(1-v)):Math.round(221*(1-v));
    g.save();g.imageSmoothingEnabled=false;
    if(!config){
-    g.drawImage(bg,sx,sy,w,720,0,0,w,720);
+    if(id==='ashgate'){
+     // The distant keep scrolls slowly. The pavement starts six pixels
+     // above foot level and must follow the same camera as the actors.
+     const top=map.groundY-6,h=720-top,left=Math.round(view);
+     g.drawImage(bg,sx,sy,w,top,0,0,w,top);
+     // Match two stone joints in the original strip at native scale.
+     const seam=1661,restart=88,first=Math.max(0,Math.min(w,seam-left));
+     if(first)g.drawImage(bg,left,fy-6,first,h,0,top,first,h);
+     if(first<w)g.drawImage(bg,restart+left+first-seam,fy-6,w-first,h,first,top,w-first,h);
+    }else g.drawImage(bg,sx,sy,w,720,0,0,w,720);
     g.translate(-Math.round(view),0);actors(g,map,view,w,t);
    }
    else{

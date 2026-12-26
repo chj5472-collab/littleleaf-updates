@@ -69,6 +69,28 @@ test('Stable round trips, sanctuary registration points, no hidden fields and no
  c.p={};assert(!c.LeafHarvestMaps.evening());c.p=hero;
  await c.LeafHarvestMaps.setFestival(false);assert.equal(m.spring.x,x);
 });
+test('Ashgate stone road tracks the camera at full speed with no seam gaps',()=>{
+ const c=setup(),m=c.go('ashgate'),bg=c.LeafHarvestMaps.image('ashgate');
+ [bg.naturalWidth,bg.naturalHeight]=dimensions(__dirname+'/dist/'+bg.src);
+ const w=1280,top=m.groundY-6,world=new Map(),noop=()=>{};
+ for(let view=0;view<=m.width-w;view++){
+  let covered=0;
+  const g={save:noop,restore:noop,translate:noop,drawImage(im,sx,sy,sw,sh,x,y,dw,dh){
+   assert.equal(sw,dw);assert.equal(sh,dh);
+   assert(sx>=0&&sx+sw<=im.naturalWidth&&sy>=0&&sy+sh<=im.naturalHeight);
+   if(!y){assert.equal(dh,top);assert.equal(sx,Math.round(view*392/1600));return}
+   assert.equal(y,top);assert.equal(y+dh,720);assert.equal(x,covered);
+   for(const u of [0,sw-1]){
+    const pos=view+x+u;
+    if(world.has(pos))assert.equal(sx+u,world.get(pos));
+    world.set(pos,sx+u);
+   }
+   covered+=dw;
+  }};
+  assert(m.leafField.draw(g,view,w,0));assert.equal(covered,w);
+ }
+ assert.equal(world.size,m.width);
+});
 test('22 landings per hunt, 4 levels, supported rope ends, full-size art, distinct spawn sites',()=>{
  const c=setup(),roster=new Set();
  for(const id of c.LeafHarvestMaps.route.slice(1)){
