@@ -33,18 +33,19 @@ window.LeafFootsteps=(()=>{
   if(kind==='surf'){noise(at,1.9,710,.12,'lowpass',.47,1800,330);return}
   const high=kind==='high',rope=kind==='rope',land=kind==='land';
   const pitch=(1+.046*side)*(.975+.05*Math.random());
-  const v=level*(land?1:.74)*(1+.04*side);
+  const v=level*(1+.04*side);
   if(!land){
-   // A short lift, with a longer air trail on high jumps.
-   noise(at+.014,high?.34:.211,rope?560:380,high?.17:.138,'bandpass',.053,high?2710:1880,680);
-   tone(rope?64:62,at+.019,.105,.042,'sine',out,.008);
-   tone(high?74:rope?71:69,at+.059,.155,.031,'sine',out,.012);
-   if(high)tone(81,at+.116,.218,.026,'sine',out,.022);
-   if(rope){noise(at,.09,2450,.129,'highpass');thump(at,.09,410,180,.099);return}
+   // A single springy rise. Keep the floor impact for landing only.
+   const start=rope?365:315,end=high?690:rope?600:545;
+   thump(at,high?.138:.105,start*pitch,end*pitch,.085*v);
+   tone(high?77:rope?75:74,at+(high?.066:.049),high?.114:.087,.032*v,'sine',out,.006);
+   noise(at+.006,high?.168:.098,900,.052*v,'bandpass',.018,high?2700:2050,1250);
+   if(rope)noise(at,.058,2450,.064*v,'highpass');
+   return;
   }
-  thump(at,land?.18:.094,(land?152:187)*pitch,(land?56:83)*pitch,.165*v);
-  if(land)noise(at+.023,.19,530,.175*v,'lowpass',.014,1020,265);
-  const t=at+(land?.033:.014);
+  thump(at,.118,178*pitch,97*pitch,.108*v);
+  noise(at+.015,.116,640,.106*v,'lowpass',.01,1070,420);
+  const t=at+.023;
   switch(floor){
    case 'wood':
     thump(t,.107,325*pitch,181*pitch,.132*v);
