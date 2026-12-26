@@ -48,7 +48,7 @@ window.LeafHarvest=(()=>{
   row(18,'잿빛 관문','edda',1350,[captain('승객 셋이 아직 안 왔다. 성벽 아래에서 구조 신호가 보였는데 권양기가 멎었어.'),
    me('검은 잎을 가지고 있던 사람은 못 보셨습니까?'),captain('지금은 사람부터 꺼내야 한다. 오토에게 가 봐라.')],{base:gate}),
   row(18,'멈춰 버린 권양기','otto',990,[line('otto','마지막 톱니까지 맞았어. 손 떼고, 밧줄 꽉 잡아! 성벽 아래로 내려갈 수 있을 거야.')],
-   {...hunt('ag_lock','톱니지네',0,'옛 권양소의 톱니지네 몸통에 기어가 끼어 있어. 맞물림 톱니 5개를 주워 오면 내가 고쳐 볼게.',{item:'hoist_cog',itemName:'맞물림 톱니'}),base:gate}),
+   {...hunt('ag_lock','톱니지네',0,'옛 권양소에서 톱니지네를 잡고, 녀석들이 떨어뜨린 맞물림 톱니 5개를 주워 와 줘. 그거면 권양기를 고칠 수 있어.',{item:'hoist_cog',itemName:'맞물림 톱니',collectLabel:'톱니지네를 잡고 맞물림 톱니 줍기'}),base:gate}),
   row(19,'살아남은 사람들','edda',1350,[captain('세 사람 모두 올라왔다. 그런데 누가 밧줄을 베려 했다는군. 린이 마지막으로 그자를 봤다.')],
    {base:gate,order:'성벽 아래 마을에 고립된 세 명에게 구조 밧줄을 걸어 줘. 전원이 무사한지 내게 보고하고.',field:'ag_under',sites:[410,905,1450],label:'고립된 주민'}),
   row(19,'그날의 그림자','lin',1660,[line('lin','망토를 두른 사람이 다리로 갔어요. 잠깐, 거기 서요!'),me('그 잎…… 어디서 났어!','angry'),
@@ -161,7 +161,7 @@ window.LeafHarvest=(()=>{
   if(issued(s,q)&&!ready(s,q)){
    const goals=[];
    if(q.total)goals.push(q.target+' 토벌 '+s.kills+' / '+q.total);
-   if(q.item)goals.push(q.itemName+' '+s.items+' / 5');
+   if(q.item)goals.push((q.collectLabel||q.itemName)+' '+s.items+' / 5');
    if(q.sites)goals.push(q.label+' '+s.sites.length+' / '+q.sites.length);
    return goals.join(' · ');
   }
@@ -222,7 +222,7 @@ window.LeafHarvest=(()=>{
     if(!started||!q.order&&!q.sites)add('talk',q.auto?'보리여울 마을 도착':names[q.npc]+' 만나기',0,1);
     else{
      if(q.total){add('kill',q.target+' 토벌',s.kills,q.total);objectives.at(-1).monsterId=ids[q.target][0]}
-     if(q.item)add('collect',q.itemName+' 줍기',s.items,5);
+     if(q.item)add('collect',q.collectLabel||q.itemName+' 줍기',s.items,5);
      if(q.sites)add('inspect',q.label,s.sites.length,q.sites.length);
     }
    }else add('talk',names[q.npc]+'에게 '+(q.start?'말 걸기':'보고'),0,1);

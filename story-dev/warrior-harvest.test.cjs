@@ -52,6 +52,13 @@ test('22 quests, manual reports, fixed XP, ground pickup, reload and solo Arden 
   const report=i>=15?gate:town;
   c.p.level=20;
   check(i);await report(x);check(i);go(map);
+  if(item==='hoist_cog'){
+   const q=h.log().at(-1);
+   assert.match(q.description,/옛 권양소에서 톱니지네를 잡고.*맞물림 톱니 5개/);
+   assert.match(q.objectives[0].label,/톱니지네를 잡고 맞물림 톱니 줍기/);
+   assert.match(h.instruction(),/톱니지네.*맞물림 톱니.*0 \/ 5/);
+   assert.equal(h.roll({alive:false,monsterId:'rust'},()=>0),undefined);
+  }
   h.roll({alive:false,monsterId:'wrong'});assert.equal(s().kills,0);
   for(let j=0;j<Math.max(n,6);j++){
    const m={alive:false,monsterId:id};
