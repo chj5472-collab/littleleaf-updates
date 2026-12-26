@@ -374,3 +374,30 @@ test('Ashgate patrols count 50 local kills each, coexist with shadows and pay on
  }
  assert.deepEqual(c.awards,[255,270,270,285]);assert.equal(p.coins,2800);
 });
+
+test('Bruno counts only accepted grove boars, keeps progress on reload and pays once after report',()=>{
+ const {c,go,api,speak}=errands(),p=c.p;
+ const q=()=>api.quests().find(r=>r.id==='side:boar-glen');
+ p.level=16;go('boriyeoul',620);assert(!q());
+ p.level=17;assert.equal(q().status,'available');
+ const mob=()=>({monsterId:'maneBoar',road:true,roadMap:'boarGlen',source:'ashgate',alive:false,paid:true,roadSlot:0});
+ c.go('boarGlen');api.roll(mob());
+ speak('boriyeoul',620);assert.equal(q().region,'늙은 참나무 골짜기');
+ assert.match(q().description,/숲갈기멧돼지 50마리/);
+ p.level=18;speak('ashgate',2030);
+ c.go('brookwoodTrail');api.roll({...mob(),roadMap:'brookwoodTrail'});
+ c.go('boarGlen');api.roll({...mob(),monsterId:'ram'});
+ assert.equal(q().objectives[0].count,0);
+ c.Story.scatter=m=>assert.equal(api.roll(m,()=>0),undefined);
+ for(const n of [44,5,1]){
+  c.go('boarGlen');c.LeafRoads.tick(.1);
+  for(const m of c.mobs.slice(0,n)){
+   assert.equal(m.monsterId,'maneBoar');m.alive=false;m.hp=0;c.LeafRoads.killed(m);api.roll(m);
+  }
+  p.story.journal=JSON.parse(JSON.stringify(p.story.journal));
+  if(n===5){assert.equal(q().status,'active');assert.equal(q().objectives[0].count,49)}
+ }
+ assert.equal(q().status,'ready');assert.equal(q().region,'보리여울 마을');assert(!q().claimed);
+ c.awards.length=0;speak('boriyeoul',620);c.finish();
+ assert.equal(q().status,'completed');assert.deepEqual(c.awards,[255]);assert.equal(p.coins,700);
+});

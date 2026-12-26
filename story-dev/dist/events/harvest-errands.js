@@ -21,6 +21,12 @@ window.LeafHarvestErrands=(()=>{
    thanks:'한 올 한 올 검붉은 빛이 도는군. 됐다. 이제 이 망토는 자네 거야. 어두운 길을 지날 때 등 뒤를 지켜 줄 걸세.'}
  ];
  const [flock,repair,cloak]=defs;
+ defs.push({id:'side:boar-glen',home:town,field:'boarGlen',monster:'maneBoar',level:17,
+  title:'보리 자루를 지켜라',npcId:'barley_bruno',npc:'농장주 브루노',x:620,
+  label:'숲갈기멧돼지 토벌',total:50,
+  offer:['골짜기에서 수레가 한 번 흔들리더니 보리가 줄줄 새더군. 멧돼지 녀석들이 엄니로 자루를 다 찢어 놨어.',
+   '늙은 참나무 골짜기에서 숲갈기멧돼지 50마리를 잡고 내게 돌아와 줘.'],
+  thanks:'자네가 다녀간 뒤로는 보리 한 톨 안 흘리고 돌아왔어. 이제야 수확한 보리를 안심하고 실어 나르겠군!'});
  const hunts=[
   {monster:'ram',field:'ag_road',level:17,title:'구겨진 배달 쪽지',npcId:'pio',npc:'종이장이 피오',x:2360,
    label:'쇠머리산양 토벌',offer:['배달 수레에 뿔 자국이 선명하죠? 덕분에 편지가 죄다 구겨졌어요.',
@@ -81,16 +87,15 @@ window.LeafHarvestErrands=(()=>{
  const seen=new WeakSet();
  function roll(m,random=Math.random){
   const j=MAPS[p.map]?.journey;
-  if(!gateField()||j?.key!=='ashgate'||!j.hunt||!m.road||m.source!=='ashgate'||m.roadBoss||!m.paid||m.alive!==false||
-   m.roadSlot!==activeCharacterSlot||m.roadMap!==area()||!['ram','beak','rust','coil','hound','pike'].includes(m.monsterId)||
-   seen.has(m))return;
+  if(j?.key!=='ashgate'||!j.hunt||!m.road||m.source!=='ashgate'||m.roadBoss||!m.paid||m.alive!==false||
+   m.roadSlot!==activeCharacterSlot||m.roadMap!==area()||seen.has(m))return;
   seen.add(m);
   const hunt=defs.find(d=>d.monster===m.monsterId&&d.field===area());
   if(hunt&&phase(hunt)==='active'){
    const progress=++entry(hunt).counts[0];
    if(progress===hunt.total)msg(hunt.label+' 완료 · '+hunt.npc+'에게 보고하세요.');
   }
-  if(needed(dark)&&random()<.10)return dark;
+  if(gateField()&&['ram','beak','rust','coil','hound','pike'].includes(m.monsterId)&&needed(dark)&&random()<.10)return dark;
  }
  function collect(id){
   if(!needed(id)||!gateField())return false;

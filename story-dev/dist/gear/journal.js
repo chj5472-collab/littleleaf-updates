@@ -183,7 +183,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   summary.innerHTML=ico('book',19)+'진행 중인 퀘스트'+(key?'<kbd>'+escape(key)+'</kbd>':'');
   hud.innerHTML=tracked.map(q=>{
    const side=q.type==='side',ready=q.status==='ready';
-   const harvest=q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:shadow-cloak'].includes(q.id);
+   const harvest=q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
    const via=harvest&&window.LeafHarvest?.nextStop?.(MAPS[q.map]);
    const goals=q.objectives.map(o=>{
     const tally=number(o.count)+' / '+number(o.total)+(o.kind==='kill'?'마리':'');
