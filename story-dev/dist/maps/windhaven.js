@@ -168,7 +168,18 @@ const Windhaven=(()=>{
   }
   return true;
  }
- // scenery() already uses world coordinates, including any vertical camera lift.
+ // Field and scenery passes both supply world coordinates. The spring painter expects camera space.
+ function fieldSpring(g,view,width){
+  const map=current();
+  if(!map.spring||!window.LeafSprings?.snapshot())return;
+  if(map.spring.art==='roots'){
+   if(!image('roots').naturalWidth)return;
+   root();
+  }
+  g.save();g.translate(view,0);
+  if(!preview(g,view,width))graphics().spring(g,view,width,reduced.matches);
+  g.restore();
+ }
  function foreground(g,place,view,width,t,next){
   if(place==='crystal'){
    const loaded=image('corruption').naturalWidth;
@@ -192,9 +203,8 @@ const Windhaven=(()=>{
    return;
   }
   if(place!==site){
-   if((current().journey||place==='boriyeoul')&&current().spring){if(!image("roots").naturalWidth)return;root()}
-   if(!current().spring||!window.LeafSprings?.snapshot())return;
-   g.save();g.translate(view,0);if(!preview(g,view,width))graphics().spring(g,view,width,reduced.matches);g.restore();return;
+   if(!current().leafField?.drawsSpring)fieldSpring(g,view,width);
+   return;
   }
   const residents=window.LeafChapter?.travel()?town.npcs.filter(n=>n.npcId!=='leon'):town.npcs;
   for(const n of residents)StoryActors.markNpc?.(n.x,n.npcName);
@@ -254,7 +264,7 @@ const Windhaven=(()=>{
  function demoPortal(open){override=open}
  const field=Object.freeze({images,draw,enter(){},place:()=>null,slime:()=>false,burst(){},sign(){},
   shadow(g,actor,ground){ellipse(g,actor.x,ground,22,4,'#46281259')},portalHeight:140});
- return Object.freeze({sanctuary,springImage:()=>image("roots"),data,install,images,arrive,audio,foreground,merchantTag,npc,talk,greet,say,bind,lockedPortal,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
+ return Object.freeze({sanctuary,springImage:()=>image("roots"),data,install,images,arrive,audio,fieldSpring,foreground,merchantTag,npc,talk,greet,say,bind,lockedPortal,linksFrom,indexOf,arrival,returnX,previewSpring,canPrompt,inspectSample,demoPortal});
 })();
 if(typeof window!=='undefined')window.LeafWindhavenField=Windhaven;
 

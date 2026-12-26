@@ -73,7 +73,7 @@ window.LeafHarvestMaps=(()=>{
    actors(g,map,view,w,t);
    g.restore();return true;
   }
-  return {...map.leafField,draw,images,enter(){
+  return {...map.leafField,draw,images,drawsSpring:true,enter(){
    if(typeof p!=='undefined'&&MAPS[p.map]===map)entered(map);
    return images();
   }};
@@ -183,7 +183,7 @@ window.LeafHarvestMaps=(()=>{
    g.restore();return true;
   }
   // Clear the short-road jump cap inherited from base. StoryCamera follows map.cameraTop.
-  return {...base,images,enter:images,draw,jumpRoom:0};
+  return {...base,images,enter:images,draw,drawsSpring:!!map.spring,jumpRoom:0};
  }
  // Draw only the slots installed here. Dialogue markers, injured Ren and scene actors
  // remain under the quest director. The sheets belong to GateCast, never to the plate.
@@ -199,6 +199,8 @@ window.LeafHarvestMaps=(()=>{
   }
  }
  function actors(g,map,view,w,t){
+  // Paint the basin and all water effects before residents, nameplates and festival guests.
+  if(map.spring&&MAPS[p.map]===map)Windhaven.fieldSpring?.(g,view,w);
   for(const n of map.harvest.people||[]){
    if(n.x<view-100||n.x>view+w+100)continue;
    if(LeafGateCast.draw(g,n.npcId,n.x,n.y,t,p.x<n.x?-1:1,Math.abs(p.x-n.x)>320?'front':'idle'))

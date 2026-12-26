@@ -31,6 +31,50 @@ function setup(overrides={}){
 }
 module.exports={setup};
 if(require.main===module){
+test('보리여울 낮과 수확제에 샘을 한 번만 그리고 주민과 카일을 앞에 표시한다',async()=>{
+ const calls=[],noop=()=>{};
+ const g=new Proxy({drawImage(img){calls.push(img.src)},createRadialGradient:()=>({addColorStop:noop}),
+  createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
+ const c=setup({Image:class{naturalWidth=1800;naturalHeight=900;complete=true},addEventListener:noop,
+  document:{createElement:()=>({src:'spring',getContext:()=>({drawImage:noop})})}});
+ const map=c.go('boriyeoul'),view=c.cam=1760;
+ for(const file of ['windhaven-data','windhaven-art','windhaven','harvest-props','kyle-act'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c);
+ const town=c.LeafWindhavenField;
+ Object.assign(town.data.springs,c.Windhaven.data.springs);
+ c.Story.npcName=(_,name)=>calls.push(name);
+ c.p.story.journal.harvest={i:10,kills:0,items:0,sites:[],accepted:false,paid:[]};
+ c.p.x=map.spring.x;c.LeafSprings.arrive();
+ function frame(night){
+  calls.length=0;
+  assert(map.leafField.draw(g,view,c.W,1));
+  if(night)c.LeafHarvest.draw(g);
+  town.foreground(g,map.storyId,view,c.W,1);
+  const index=calls.indexOf('spring');
+  assert.equal(calls.filter(v=>v==='spring').length,1);
+  const backdrop=calls.indexOf('assets/story/harvest/'+(night?'festival':'boriyeoul')+'.webp');
+  assert(backdrop>=0&&backdrop<index);
+  const front=['assets/story/gate-cast/barley_howard.webp','촌장 하워드'];
+  if(night)front.push('assets/story/harvest-props/scene.webp','assets/story/caldeon/kyle.webp');
+  for(const id of front)assert(calls.indexOf(id)>index,id+' must be in front of the spring');
+ }
+ frame(false);
+ assert(c.LeafSprings.interact());assert.equal(c.p.story.springs.last,map.spring.id);
+ frame(false);
+ c.p.x=2416;
+ c.StoryEvents.play=steps=>{steps.find(step=>step.type==='actor').update(1);return 'complete'};
+ assert(c.LeafHarvest.talk());assert(c.LeafHarvest.festival());
+ frame(true);
+ await Promise.resolve();assert(!c.LeafHarvest.festival());
+ frame(false);
+ const gate=c.go('ashgate');
+ c.LeafSprings.arrive();calls.length=0;
+ assert(gate.leafField.draw(g,0,c.W,1));
+ town.foreground(g,gate.storyId,0,c.W,1);
+ assert.equal(calls.filter(v=>v==='spring').length,1);
+ assert(calls.indexOf('spring')<calls.indexOf('assets/story/gate-cast/otto.webp'));
+ c.go('boriyeoul');c.LeafSprings.arrive();frame(false);
+});
 test('Stable round trips, sanctuary registration points, no hidden fields and non-overlapping destinations',async()=>{
  const c=setup(),r=c.LeafHarvestMaps.route,ids=c.Story.ids;
  assert(!c.MAPS.some(m=>m.storyId?.endsWith('_hollow')));
