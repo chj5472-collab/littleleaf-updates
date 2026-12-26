@@ -336,3 +336,41 @@ test('harvest HUD follows the next door, then the hunt counter and the report in
  Object.assign(s,{i:19,accepted:false,items:0});c.p.level=19;c.go('ag_span');
  assert.equal(h.instruction(),'20레벨 달성');
 });
+
+test('Ashgate patrols count 50 local kills each, coexist with shadows and pay once on report',()=>{
+ const {c,go,api,speak}=errands(),p=c.p;
+ const fields=[['ag_road','ram',2360,17],['ag_roost','beak',1660,18],['ag_wall','rust',1350,18],['ag_kennel','hound',990,19]];
+ const quest=id=>api.quests().find(q=>q.id==='side:ashgate-'+id);
+ go('ashgate',2360);
+ assert(!quest('ram'));
+ for(const [field,id,x,level] of fields){
+  p.level=level;assert.equal(quest(id).status,'available');
+  speak('ashgate',x);const q=quest(id);
+  assert.equal(q.status,'active');assert.equal(q.map,c.Story.ids[field]);
+  assert(q.description.includes(c.MAPS[q.map].name)&&q.description.includes('50마리'));
+  assert.equal(q.objectives[0].monsterId,id);assert.equal(q.objectives[0].total,50);
+ }
+ speak('ashgate',2030);
+ c.Story.scatter=m=>{if(api.roll(m,()=>0))api.collect('ash_shadow')};
+ for(const [field,id] of fields){
+  c.go(field);c.LeafRoads.tick(.1);
+  const kill=m=>{assert.equal(m.monsterId,id);m.alive=false;m.hp=0;c.LeafRoads.killed(m);api.roll(m,()=>0)};
+  const first=c.mobs[0];
+  for(const change of [{roadSlot:1},{roadMap:'ag_keep'},{roadBoss:true},{source:'debug'},{paid:false}])
+   api.roll({...first,alive:false,paid:true,...change},()=>0);
+  assert.equal(quest(id).objectives[0].count,0);
+  c.mobs.forEach(kill);assert.equal(quest(id).objectives[0].count,44);
+  p.story.journal=JSON.parse(JSON.stringify(p.story.journal));
+  c.go(field);c.LeafRoads.tick(.1);
+  c.mobs.slice(0,5).forEach(kill);assert.equal(quest(id).status,'active');
+  c.mobs.slice(5,7).forEach(kill);
+  const q=quest(id);assert.equal(q.status,'ready');assert.equal(q.map,c.Story.ids.ashgate);
+  assert.equal(q.objectives[0].count,50);assert(!q.claimed);
+ }
+ assert.equal(api.items()[0].count,30);
+ c.awards.length=0;
+ for(const [,id,x] of fields){
+  speak('ashgate',x);c.finish();assert.equal(quest(id).status,'completed');assert(!api.talk());
+ }
+ assert.deepEqual(c.awards,[255,270,270,285]);assert.equal(p.coins,2800);
+});

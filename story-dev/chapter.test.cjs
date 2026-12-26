@@ -3255,10 +3255,10 @@ function warriorLabWorld(){
  }
  return {...lab,select,fx:c.LeafWarriorLab};
 }
-test('F8 • all warrior stages, seven errands and ordered fields through Lv.20',()=>{
+test('F8 • all warrior stages, eleven errands and ordered fields through Lv.20',()=>{
  const {get,f8,c,p,s,fx,select}=warriorLabWorld(),all=fx.rows();
- assert.equal(all.length,39);
- assert.equal(new Set(all.map(q=>q.id)).size,39);
+ assert.equal(all.length,43);
+ assert.equal(new Set(all.map(q=>q.id)).size,43);
  f8();const maps=get('lab-map').options;
  const road=maps.map(o=>fx.order(c.MAPS[+o.value]?.storyId)).filter(n=>n>=0);
  assert.deepEqual(road,Array.from({length:23},(_,i)=>i));
@@ -3324,7 +3324,7 @@ test('F8 • exact sites, active side targets, no duplicate awards on replay',as
  assert(get('lab-jump').disabled&&get('lab-objective').disabled);
 });
 
-test('F8 • the seven real side givers accept and can prepare reports without paying',()=>{
+test('F8 • the eleven side quests accept and can prepare reports without paying',()=>{
  const {get,f8,c,p,fx,select}=warriorLabWorld();
  for(const q of fx.rows().filter(q=>q.kind==='side')){
   select(q.id);
@@ -3385,7 +3385,7 @@ test('F8 • switching job or section never mixes quest lines or changes the sav
  assert.equal(section.value,'ashgate');
  assert.deepEqual(stage.options.map(o=>o.value),['harvest:20','harvest:21','harvest:22']);
  labChoice(get,'section','side');assert.equal(level.value,'');
- assert.equal(stage.options.length,7);
+ assert.equal(stage.options.length,11);
  labChoice(get,'job','mage');
  assert.deepEqual(stage.options.map(o=>o.value),['departure:mage']);
  assert.equal(JSON.stringify(p),prior);f8();

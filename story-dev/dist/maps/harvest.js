@@ -261,7 +261,7 @@ window.LeafHarvestMaps=(()=>{
    (town.shops??=[]).push({scene:town.storyId,target:'boriyeoul_general',generalStore:true,
     npc:rosie,name:rosie.npcName+' · '+rosie.role,x:rosie.x,y:rosie.y,rangeX:80,rangeY:20});
   }
-  place(get('ashgate'),[['otto','기관사 오토',990],['edda','성문대장 에다',1350],['lin','신호수 린',1660],['gara','퇴역병 가람',2030]]);
+  place(get('ashgate'),[['otto','기관사 오토',990],['edda','성문대장 에다',1350],['lin','신호수 린',1660],['gara','퇴역병 가람',2030],['pio','종이장이 피오',2360]]);
   for(let i=1;i<route.length;i++){
    const here=get(route[i]),back=get(route[i-1]),next=get(route[i+1]);
    const links=here.harvest.links;

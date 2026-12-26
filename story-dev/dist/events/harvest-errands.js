@@ -21,6 +21,25 @@ window.LeafHarvestErrands=(()=>{
    thanks:'한 올 한 올 검붉은 빛이 도는군. 됐다. 이제 이 망토는 자네 거야. 어두운 길을 지날 때 등 뒤를 지켜 줄 걸세.'}
  ];
  const [flock,repair,cloak]=defs;
+ const hunts=[
+  {monster:'ram',field:'ag_road',level:17,title:'구겨진 배달 쪽지',npcId:'pio',npc:'종이장이 피오',x:2360,
+   label:'쇠머리산양 토벌',offer:['배달 수레에 뿔 자국이 선명하죠? 덕분에 편지가 죄다 구겨졌어요.',
+    '수레바퀴 고개에서 쇠머리산양 50마리를 잡고 제게 돌아와 주세요.'],
+   thanks:'수레가 무사히 들어왔네요! 이번엔 모서리 하나 접힌 편지가 없어요.'},
+  {monster:'beak',field:'ag_roost',level:18,title:'까마귀가 물어 간 신호기',npcId:'lin',npc:'신호수 린',x:1660,
+   label:'투구까마귀 토벌',offer:['깃발을 올리기만 하면 녀석들이 천을 뜯어 가요. 이대로는 구조 신호를 보낼 수 없어요.',
+    '까마귀 망루에서 투구까마귀 50마리를 잡고 제게 보고해 주세요.'],
+   thanks:'저기 보이세요? 건너편 망루에서 답신이 왔어요. 드디어 신호가 닿았어요!'},
+  {monster:'rust',field:'ag_wall',level:18,title:'주인 잃은 창',npcId:'edda',npc:'성문대장 에다',x:1350,
+   label:'녹슨 창병 토벌',offer:['순찰대가 성벽을 따라 올라가다 창병들에게 포위됐어. 퇴로부터 열어야 해.',
+    '비탈 성벽에서 녹슨 창병 50마리를 처치하고 내게 보고해 줘.'],
+   thanks:'마지막 순찰병까지 성문을 통과했다. 자네가 길을 열어 준 덕분이야.'},
+  {monster:'hound',field:'ag_kennel',level:19,title:'잿더미 속의 발자국',npcId:'otto',npc:'기관사 오토',x:990,
+   label:'잿더미 사냥개 토벌',offer:['마구간에 예비 밧줄이 남아 있어. 그런데 사냥개들이 입구를 지키고 있어서 다들 빈손으로 돌아왔지.',
+    '잿불 마구간에서 잿더미 사냥개 50마리를 잡고 나한테 알려 줘.'],
+   thanks:'이제 밧줄을 가져올 수 있겠어. 다음엔 권양기가 멈추기 전에 갈아 두지.'}
+ ];
+ for(const d of hunts)defs.push({...d,id:'side:ashgate-'+d.monster,home:'ashgate',total:50});
  const area=()=>MAPS[p.map]?.storyId;
  const gateField=()=>window.LeafHarvestMaps?.gateFields.includes(area());
  const index=id=>Story.ids[id]??MAPS.findIndex(m=>m?.storyId===id);
@@ -32,7 +51,7 @@ window.LeafHarvestErrands=(()=>{
   if(paid(d))return 'completed';
   if(entry(d))return count(d)>=d.total?'ready':'active';
   if(!LeafHarvest.unlocked()||index(d.home)<0)return null;
-  if(d===cloak?area()!==d.home:!LeafHarvest.connected())return null;
+  if((d===cloak||d.monster)?area()!==d.home:!LeafHarvest.connected())return null;
   return 'available';
  }
  function reward(d){
@@ -44,14 +63,14 @@ window.LeafHarvestErrands=(()=>{
   for(const d of defs){
    const status=phase(d);if(!status)continue;
    const pending=d.sites?.filter((_,i)=>!entry(d)?.found?.includes(i));
-   const field=d===cloak?(gateField() ? area():'ag_road'):
-    (pending.find(([id])=>id===area())||pending[0])?.[0];
+   const field=d.field||(d===cloak?(gateField() ? area():'ag_road'):
+    (pending.find(([id])=>id===area())||pending[0])?.[0]);
    const map=index(status==='active'?field:d.home);
    const hint=d===flock&&status==='active'?' 남은 위치 · '+[...new Set(pending.map(([id])=>id))].map(id=>
     MAPS[index(id)]?.name+' '+pending.filter(([key])=>key===id).length+'마리').join(', '):'';
    list.push({id:d.id,type:'side',level:d.level,title:d.title,npc:d.npc,npcId:d.npcId,reportNpcId:d.npcId,
     description:d.offer.join(' ')+hint,map,requestMap:index(d.home),targetMap:map,region:MAPS[map]?.name,
-    targetNpcId:status==='active'?null:d.npcId,objectives:[{kind:d===cloak?'collect':'inspect',label:d.label,
+    targetNpcId:status==='active'?null:d.npcId,objectives:[{kind:d.monster?'kill':d===cloak?'collect':'inspect',monsterId:d.monster,label:d.label,
      itemId:d===cloak?dark:undefined,count:count(d),total:d.total}],status,claimed:paid(d),reward:entry(d)?.receipt||reward(d)});
   }
   return list;
@@ -64,8 +83,14 @@ window.LeafHarvestErrands=(()=>{
   const j=MAPS[p.map]?.journey;
   if(!gateField()||j?.key!=='ashgate'||!j.hunt||!m.road||m.source!=='ashgate'||m.roadBoss||!m.paid||m.alive!==false||
    m.roadSlot!==activeCharacterSlot||m.roadMap!==area()||!['ram','beak','rust','coil','hound','pike'].includes(m.monsterId)||
-   !needed(dark)||seen.has(m))return;
-  seen.add(m);if(random()<.10)return dark;
+   seen.has(m))return;
+  seen.add(m);
+  const hunt=defs.find(d=>d.monster===m.monsterId&&d.field===area());
+  if(hunt&&phase(hunt)==='active'){
+   const progress=++entry(hunt).counts[0];
+   if(progress===hunt.total)msg(hunt.label+' 완료 · '+hunt.npc+'에게 보고하세요.');
+  }
+  if(needed(dark)&&random()<.10)return dark;
  }
  function collect(id){
   if(!needed(id)||!gateField())return false;
@@ -263,7 +288,7 @@ window.LeafHarvestErrands=(()=>{
  }
  function debugStages(){
   return defs.map(d=>({id:d.id,title:d.title,npcId:d.npcId,level:d.level,home:d.home,x:d.x,
-   sites:d.sites?.map(([id,f])=>[id,Math.round(MAPS[index(id)].width*f)]),field:d===cloak?'ag_road':undefined}));
+   sites:d.sites?.map(([id,f])=>[id,Math.round(MAPS[index(id)].width*f)]),field:d===cloak?'ag_road':d.field}));
  }
  return Object.freeze({debugStages,hasNpc,speakAt,quests,items,roll,collect,needed,nameOf,talk,draw,art});
 })();
