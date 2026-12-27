@@ -387,8 +387,10 @@ const TerrainTraversal=(()=>{
   ['805233','dfbf9b','8f7566','79625a','9b9cb2'],
   ['894727','c48438','6c789f','375644','b8b9ca']
  ].map(row=>row.map(h=>h.match(/../g).map(n=>parseInt(n,16))));
- let warriorArt,loading,sharedReady=false,loadingShared,profiles,loadingProfiles;
+ let weaponReady=false,loadingWeapons,warriorArt,loading,sharedReady=false,loadingShared,profiles,loadingProfiles;
  function warmWardrobe(){
+  if(!loadingWeapons&&window.LeafFirstJob?.weaponIcons)
+   loadingWeapons=window.LeafFirstJob.weaponIcons().then(()=>{weaponReady=true},()=>{loadingWeapons=null});
   if(!loadingProfiles&&window.LeafFieldOutfit?.loadProfiles)
    loadingProfiles=window.LeafFieldOutfit.loadProfiles().then(img=>{profiles=img},()=>{loadingProfiles=null});
   if(!loadingShared&&window.LeafSharedArmor?.ready)
@@ -417,9 +419,9 @@ const TerrainTraversal=(()=>{
  function backWeapon(g,item,dagger,kit,x,y){
   if(!item&&!dagger&&!kit)return;
   g.save();g.translate(x,y);
-  if(item&&warriorArt){
-   const size=item.kit==='greatsword'?76:64;
-   stamp(g,item,-size/2,-size/2,size,size);
+  if(item&&warriorArt&&(item.warriorBasic||weaponReady)){
+   const size=item.kit==="greatsword"?63:50;
+   window.LeafFirstJob.draw(g,item,-size/2,-size/2,size);
   }else if(['hoe','broom','staff','distanceStaff'].includes(kit)){
    g.rotate(.72);
    rect(g,-3,-38,6,78,'#41221c');rect(g,-2,-37,3,76,'#c58c49');
@@ -460,6 +462,57 @@ const TerrainTraversal=(()=>{
   }
   g.restore();
  }
+ // Back panels are built once per climbing cel. The yoke stays on the
+ // shoulders while the hem lags behind the hand change.
+ const mantleTones=[
+  '241b19 392b20 59482d 796542 9a8357 c0a371 9a7740',
+  '281527 511c30 782637 a5383f d35045 f57956 eeb453',
+  '16162d 19284e 284273 43649a 658cc0 99bbe0 dbe5ed',
+  '181b1b 242b24 364335 475d42 647958 91a176 b88b4c',
+  '281522 491628 702134 98303a c84343 eb6452 f3d496',
+  '1d1126 341530 571c40 81284c a7395c d96272 e5a950',
+  '2d1425 551324 821928 b72832 df4141 ff6854 ffc452'
+ ].map(line=>line.split(' ').map(c=>'#'+c));
+ function rearMantle(g,item,x,y,k){
+  const n=item.warriorBasic?item.tier:item.set==='vampire'?5:6;
+  const p=mantleTones[n],length=[54,55,57,54,58,60,59][n];
+  const drift=[-1,2,4,2][k],lift=[0,1,3,1][k];
+  g.save();g.translate(x,y-20);
+  for(let j=0;j<=length;j++){
+   const t=j/length,mid=Math.round(drift*t*t);
+   const w=Math.round(15+14*t+Math.min(0,j-4)+Math.sin(t*6)*1.2);
+   for(let i=-w;i<=w;i++){
+    const u=i/w,a=Math.abs(u),fold=Math.cos(u*12+.45*Math.sin(4*t)+.15*k);
+    const scallop=n===0?(i*13+301)%7+Math.round(3*Math.sin(i*.8)):
+     n===5?Math.round(9*Math.abs(Math.sin(u*6.28))):Math.round(2+fold*1.8+2*a);
+    const h=length-j-scallop-lift-Math.round(u*drift*.65);
+    if(h<0)continue;
+    let v=3+Math.round(1.28*fold-.6*a-.32*u+.3*Math.sin(t*8));
+    if(j<10-6*a)v=1;
+    if(n!==0&&(w-Math.abs(i)===2||h===3||n===6&&h===5))v=6;
+    if(n===1&&h<5)v=i%3?6:1;
+    if(n===2&&h===6+Math.round(1.6*Math.cos(i*.75)))v=6;
+    if(n===4&&Math.abs(i)===1)v=6;
+    if(n===6&&h===9&&i%6===0)v=6;
+    if(n===0&&h<5&&i%5===0)continue;
+    if(j===0||Math.abs(i)===w||h===0)v=0;
+    rect(g,mid+i,j,1,1,p[v]);
+   }
+  }
+  for(let i=-16;i<=16;i++){
+   const a=Math.abs(i),v=Math.round(6-a*.34);
+   if(n===2){
+    const h=6+(a*7%5);
+    rect(g,i,v-2,1,h+2,'#493749');rect(g,i,v-1,1,h,'#bba9ac');
+    rect(g,i,v-1,1,h-2,'#eee2ce');rect(g,i,v,1,2,'#fffbed');
+   }else{
+    rect(g,i,v,1,7,p[0]);rect(g,i,v+1,1,4,p[3]);rect(g,i,v+2,1,1,p[5]);
+    rect(g,i,v+5,1,1,n?p[6]:p[2]);
+   }
+  }
+  g.restore();
+ }
+ const climbingGloves={handWrap:[229,207,167],leatherFist:[151,81,44],ironFist:[149,162,187]};
  function rearCel(mask,female,phase,items,kit){
   if(items){
    items={...items};
@@ -478,6 +531,7 @@ const TerrainTraversal=(()=>{
   const hat=tier(2),cape=tier(64),hand=tier(16);
   const frame=k+(female?4:0);
   const gear=items||{},backX=[40,41,37,36][k],backY=[72,71,74,72][k];
+  const gauntlet=Object.hasOwn(climbingGloves,kit)?{rgb:climbingGloves[kit]}:gear.gloves;
   const layer=row=>g.drawImage(art,frame*80,row*144,80,144,0,0,80,144);
   const hx=(female?[40,41,33,34]:[40,39,34,35])[k],hy=[24,22,26,23][k];
   const accessory=(i,x,y,w,h,dw=w,dh=h)=>g.drawImage(art,i*80,2016,w,h,x,y,dw,dh);
@@ -490,8 +544,8 @@ const TerrainTraversal=(()=>{
     ['291825','552623','884129','b86a32','ffc263'],
     ['3c1b25','723524','b75524','ee9834','ffdd84']
    ][hand].map(c=>'#'+c);
-   if(gear.gloves){
-    const tone=gear.gloves.rgb||colors[2][gear.gloves.tier];
+   if(gauntlet){
+    const tone=gauntlet.rgb||colors[2][gauntlet.tier];
     for(let i=1;i<=4;i++)grip[i]='rgb('+tone.map(n=>Math.min(255,Math.round(n*(i+1)*.32))).join(',')+')';
    }
    const length=(k===2?40:34)-top-8;
@@ -506,12 +560,12 @@ const TerrainTraversal=(()=>{
   layer(0);
   for(const [i,bit] of [8,32,16,4].entries()){
    const style=tier(bit);
-   const item=gear[['pants','boots','gloves','shirt'][i]];
+   const item=i===2?gauntlet:gear[['pants','boots','gloves','shirt'][i]];
    if(item)garment(g,art,frame,i,item);
    else if(style)layer(i*3+style);
   }
   if(gear.cape){
-   stamp(g,gear.cape,backX-26,backY-23,52,58);
+   rearMantle(g,gear.cape,backX,backY,k);
    if(female)layer(13);
   }else if(cape){
    accessory(cape+2,[15,16,12,11][k],[53,53,55,53][k],50,47);
@@ -538,9 +592,9 @@ const TerrainTraversal=(()=>{
  function climber(g,map,p,frame){
   if(climbing(map)?.type!=='rope'||!frame||!prepareRear()?.naturalWidth)return false;
   const mask=frame.mask||0,female=frame.sex==='female',items=frame.items||null,kit=frame.kit;
-  if(items&&(!warriorArt||!sharedReady||!profiles))warmWardrobe();
-  if(active.look!==mask||active.female!==female||active.items!==items||active.kit!==kit||active.atlas!==warriorArt||active.sharedReady!==sharedReady||active.profiles!==profiles){
-   Object.assign(active,{look:mask,female,items,kit,atlas:warriorArt,sharedReady,profiles,cels:[]});
+  if(items&&(!weaponReady||!warriorArt||!sharedReady||!profiles))warmWardrobe();
+  if(active.look!==mask||active.female!==female||active.items!==items||active.kit!==kit||active.weaponReady!==weaponReady||active.atlas!==warriorArt||active.sharedReady!==sharedReady||active.profiles!==profiles){
+   Object.assign(active,{look:mask,female,items,kit,atlas:warriorArt,weaponReady,sharedReady,profiles,cels:[]});
   }
   const phase=Math.round((active.startY-p.y)/10)&7;
   const cel=active.cels[phase]??(active.cels[phase]=rearCel(mask,female,phase,items,kit));

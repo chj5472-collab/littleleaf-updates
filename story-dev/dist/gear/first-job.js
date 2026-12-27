@@ -609,5 +609,5 @@ window.LeafFirstJob=(()=>{
   return {title:item.name,tag:rarity+' · Lv. '+d.level,icon:()=>icon(item),quality,rarity,
    facts,base,source:item.starter?null:source(a,item),card:{level,options},detail:base.text+(option.rank?' · '+option.text:'')};
  }
- return Object.freeze({piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,stock,desertStock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();
