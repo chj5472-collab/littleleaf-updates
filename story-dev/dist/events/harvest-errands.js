@@ -2,7 +2,7 @@
 window.LeafHarvestErrands=(()=>{
  const town='boriyeoul',hill='windmillHill',dark='ash_shadow',cape='shared_vampire_cape';
  const sheep=[['barleyWaves',.24],['barleyWaves',.72],[hill,.215],[hill,.755],['brookwoodTrail',.55]];
- const mills=[.12,.33,.50,.65,.89].map(f=>[hill,f]);
+ const crumbs=[.12,.33,.50,.65,.89].map(f=>[hill,f]);
  const defs=[
   {id:'side:lost-sheep',title:'도망친 양들을 찾아서',npcId:'barley_betty',npc:'목동 베티',home:town,x:805,level:15,
    sites:sheep,label:'양 돌려보내기',total:5,
@@ -17,27 +17,34 @@ window.LeafHarvestErrands=(()=>{
    offer:['분명 빗장을 걸었는데…… 양이 다섯 마리나 없어졌어요. 풀밭에 양털만 한 움큼 남겨 놓고요.',
     '보리밭이랑 풍차 언덕에 두 마리씩, 여울목 숲길에 한 마리가 보였대요. 가까이 가서 불러 주면 집으로 돌아올 거예요.'],
    thanks:'하나, 둘, 셋, 넷…… 다섯! 아휴, 저 막내 좀 봐요. 집에 오자마자 또 빗장부터 건드리잖아요!'},
-  {id:'side:mill-repair',title:'풍차지기의 자존심',npcId:'barley_emil',npc:'풍차지기 에밀',home:town,x:380,level:16,
-   sites:mills,label:'소형 풍차 수리',total:5,
-   intro:['기사님, 잠깐만요. 지금 바람이 어느 쪽에서 부는 것 같으세요?','@저기 깃발 보이시죠? 바람이 왼쪽에서 꽤 세게 부는데요.',
-    '그렇죠? 바람 탓이라도 해 보려 했는데……','@왜요? 풍차가 안 돌아가나요?',
-    '제가 만든 소형 풍차는 십 년은 끄떡없다고 마을 사람들 앞에서 큰소리쳤거든요. 그런데 어젯밤에 다섯 대가 한꺼번에 멈췄어요.',
-    '밤새 돌풍에 축이 빠진 모양이에요. 저는 여기서 큰 풍차를 붙들고 있어야 해서요.','@축을 다시 끼우는 법을 알려 주시면 제가 해 볼게요.',
-    '고맙습니다! 풍차 언덕에 있는 소형 풍차 다섯 대를 부탁드릴게요.',
-    '멈춘 날개를 살펴보고 바늘이 초록색에 들어올 때 스페이스를 누르세요. 딸깍 소리가 나면 축이 맞물린 거예요.'],
-   reportLines:['저기 좀 보세요. 다섯 대가 같은 박자로 도는 건 처음이에요!','@마지막 한 대는 딸깍 소리가 얼마나 반갑던지요.',
-    '혹시 제 밑에서 일해 보실 생각은……','@십 년은 끄떡없다면서요. 그동안 전 뭘 하죠?',
-    '아, 그 얘긴 우리 둘만 아는 걸로 해 주세요. 덕분에 체면은 지켰네요!'],
-   offer:['제가 만든 풍차는 십 년은 끄떡없다고 큰소리쳤거든요. 그런데 어젯밤에 다섯 대가 한꺼번에 멈췄지 뭐예요.',
-    '풍차 언덕에서 멈춘 날개를 살펴봐 주세요. 바늘이 초록색에 들어올 때 스페이스를 누르면 축이 맞물려요.'],
-   thanks:'저기 좀 보세요. 다섯 대가 같은 박자로 도는 건 처음이에요. 혹시 제 밑에서 일해 보실 생각은…… 없으시죠?'},
+  // Retain the original save key, including completed reward receipts.
+  {id:'side:mill-repair',title:'밀가루 도둑의 정체',npcId:'barley_emil',npc:'풍차지기 에밀',home:town,x:380,level:16,
+   sites:crumbs,label:'빵 부스러기 조사',total:5,
+   intro:['기사님, 혹시 제 앞치마 뒤에 뭐가 붙어 있나요?',
+    '@잠깐만요. 여기 하얀 발자국 두 개가 찍혀 있네요. 아주 작은데요?',
+    '역시……! 요 며칠 제가 풍차를 돌리는 사이에 자꾸 간식이 사라져요.',
+    '@그래서 오늘은 앞치마 뒤에 숨기셨어요?',
+    '네. 안쪽 주머니에 빵을 넣고 끈까지 꽉 묶었거든요. 그런데 점심때 풀어 보니까……',
+    '@……비어 있었어요?',
+    '딱딱한 끄트머리만 남겨 놨어요. 저도 거긴 안 먹는데.',
+    '풍차 언덕 입구에 빵 부스러기가 떨어져 있던데, 누가 가져갔는지 좀 알아봐 주실래요?',
+    '@제가 흔적을 따라가 볼게요. 발이 이만하면 멀리 가진 못했을 거예요.'],
+   offer:['에밀의 간식이 자꾸 사라진다.','풍차 언덕 왼쪽부터 빵 부스러기 다섯 곳을 차례로 조사하고 에밀에게 돌아가기.'],
+   reportLines:['기사님, 뒤에 저 꼬리…… 혹시 저 애가 제 빵을 가져갔어요?',
+    '@네. 풍차 언덕에서 만났는데 제 뒤만 졸졸 따라오네요. 코끝에 밀가루 묻은 것 좀 보세요.',
+    '아니, 너! 내가 오늘 아침부터 얼마나 배가……',
+    '@……에밀 씨? 왜 갑자기 빵을 꺼내세요?',
+    '저렇게 두 손을 모으고 쳐다보는데 어떻게 혼을 내요. 자, 반씩 먹자.',
+    '@그런데 에밀 씨 몫엔 딱딱한 끄트머리만 남았는데요?',
+    '……이상하네요. 분명 제가 직접 나눴는데.',
+    '내일부턴 빵을 두 개씩 싸 와야겠어요. 너도 이젠 주머니 뒤지지 말고 정문으로 와. 알았지?']},
   {id:'side:shadow-cloak',title:'어둠을 머금은 망토',npcId:'gara',npc:'퇴역병 가람',home:'ashgate',x:2030,level:18,
    label:'어둠의 기운',total:30,
    offer:['이 낡은 망토 말인가? 내가 관문을 지킬 적에 입던 거지. 밤이 깊어질수록 옷감이 오히려 단단해지곤 했어.',
     '잿빛 관문의 일반 몬스터가 떨어뜨리는 어둠의 기운을 서른 개 모아 오게. 그 기운으로 올을 다시 엮어 자네에게 주겠네.'],
    thanks:'한 올 한 올 검붉은 빛이 도는군. 됐다. 이제 이 망토는 자네 거야. 어두운 길을 지날 때 등 뒤를 지켜 줄 걸세.'}
  ];
- const [flock,repair,cloak]=defs;
+ const [flock,trail,cloak]=defs;
  defs.push({id:'side:boar-glen',home:town,field:'boarGlen',monster:'maneBoar',level:17,
   title:'보리 자루를 지켜라',npcId:'barley_bruno',npc:'농장주 브루노',x:620,
   label:'숲갈기멧돼지 토벌',total:50,
@@ -94,11 +101,11 @@ window.LeafHarvestErrands=(()=>{
   const list=[];
   for(const d of defs){
    const status=phase(d);if(!status)continue;
-   const pending=d.sites?.filter((_,i)=>!entry(d)?.found?.includes(i));
+   const pending=d===trail?crumbs.slice(count(d)):d.sites?.filter((_,i)=>!entry(d)?.found?.includes(i));
    const field=d.field||(d===cloak?(gateField() ? area():'ag_road'):
     (pending.find(([id])=>id===area())||pending[0])?.[0]);
    const map=index(status==='active'?field:d.home);
-   const hint=d===flock&&status==='active'?' 남은 위치 · '+[...new Set(pending.map(([id])=>id))].map(id=>
+   const hint=d===trail&&status==='active'?' 다음 흔적은 풍차 언덕 '+['왼쪽 입구 쪽','왼쪽 언덕','한가운데','중앙에서 오른쪽','오른쪽 끝 부근'][count(d)]+'에 있다.':d===flock&&status==='active'?' 남은 위치 · '+[...new Set(pending.map(([id])=>id))].map(id=>
     MAPS[index(id)]?.name+' '+pending.filter(([key])=>key===id).length+'마리').join(', '):'';
    list.push({id:d.id,type:'side',level:d.level,title:d.title,npc:d.npc,npcId:d.npcId,reportNpcId:d.npcId,
     description:d.offer.join(' ')+hint,map,requestMap:index(d.home),targetMap:map,region:MAPS[map]?.name,
@@ -164,7 +171,7 @@ window.LeafHarvestErrands=(()=>{
   return true;
  }
  const point=(d,i)=>Math.round(MAPS[p.map].width*d.sites[i][1]);
- let jump=null,chase=null,game=null;
+ let jump=null,chase=null,companion=null;
  function found(d,i){
   const e=entry(d);
   if(phase(d)!=='active'||d.sites[i][0]!==area()||e.found.includes(i))return;
@@ -187,12 +194,14 @@ window.LeafHarvestErrands=(()=>{
   return Math.abs(p.x-at(d))<=88&&speak(d,phase(d));
  }
  function talk(){
-  if(!started||!p?.story||p.hp<=0||menuOpen||Story.paused||window.leafLoading||game||Math.abs(p.y-GROUND)>22)return false;
-  for(const d of [flock,repair]){
+  if(!started||!p?.story||p.hp<=0||menuOpen||Story.paused||window.leafLoading||StoryDialogue.active()||Math.abs(p.y-GROUND)>22)return false;
+  for(const d of [flock,trail]){
    if(phase(d)!=='active')continue;
-   const i=d.sites.findIndex(([map],n)=>map===area()&&!entry(d).found.includes(n)&&Math.abs(p.x-(d===flock?sheepX(n):point(d,n)))<86);
+   const i=d.sites.findIndex(([map],n)=>map===area()&&(d===trail?n===count(d):!entry(d).found.includes(n))&&Math.abs(p.x-(d===flock?sheepX(n):point(d,n)))<86);
    if(i<0)continue;
-   if(d===repair)begin(i);
+   if(d===trail){
+    investigate(i);
+   }
    else{
     if(i===4&&chase?.owner===p&&progress(performance.now(),chase.start)<1)return true;
     jump={owner:p,map:p.map,x:sheepX(i),start:performance.now()};found(d,i);
@@ -205,38 +214,25 @@ window.LeafHarvestErrands=(()=>{
   }
   return false;
  }
- function needle(ms){return 1-Math.abs(ms%1800-900)/900}
- function end(win){
-  const r=game;if(!r)return;
-  game=null;cancelAnimationFrame(r.frame);
-  window.removeEventListener('keydown',r.key,true);
-  r.box.remove();Story.paused=false;clearHeldInputs();
-  if(win&&r.owner===p&&r.slot===activeCharacterSlot&&r.map===p.map&&p.hp>0&&Math.abs(p.x-point(repair,r.i))<86)found(repair,r.i);
- }
- function begin(i){
-  const box=document.createElement('dialog');
-  box.style.cssText='width:min(405px,84vw);padding:22px;color:#ffeec1;background:#124533;border:3px solid #d4a35b;border-radius:12px;text-align:center;box-shadow:0 6px 25px #0008';
-  box.innerHTML='<strong>풍차지기의 자존심</strong><div style="margin:20px 0;height:22px;position:relative;border:2px solid #d6ae70;border-radius:6px;background:linear-gradient(90deg,#572e20 40%,#49bd62 40% 60%,#572e20 60%)"><b style="position:absolute;top:-6px;height:34px;width:5px;background:#fff9c8;box-shadow:0 0 5px #fff"></b></div><span>초록색 구간에서 SPACE · 취소 ESC</span>';
-  document.body.append(box);box.showModal();clearHeldInputs();Story.paused=true;
-  const bar=box.querySelector('b'),hint=box.querySelector('span');
-  const r=game={owner:p,slot:activeCharacterSlot,map:p.map,i,box,start:performance.now()};
-  const valid=()=>started&&p===r.owner&&activeCharacterSlot===r.slot&&p.map===r.map&&p.hp>0&&!window.leafLoading&&phase(repair)==='active';
-  r.key=e=>{
-   e.preventDefault();e.stopImmediatePropagation();
-   if(!valid()||e.code==='Escape')return end(false);
-   if(e.repeat||e.code!=='Space')return;
-   if(r.pos>=.4&&r.pos<=.6)return end(true);
-   hint.textContent='조금 아쉬워요! 초록색에 맞춰 다시 SPACE';
-  };
-  box.oncancel=e=>{e.preventDefault();end(false)};
-  window.addEventListener('keydown',r.key,true);
-  function animate(now){
-   if(r!==game)return;
-   if(!valid())return end(false);
-   r.pos=needle(Math.max(0,now-r.start));bar.style.left='calc('+r.pos*100+'% - 2px)';
-   r.frame=requestAnimationFrame(animate);
-  }
-  animate(r.start);
+ const clues=[
+  ['빵 부스러기에 밀가루가 묻어 있네. 작은 발자국이 오른쪽으로 이어져 있어.'],
+  ['여기에도 딱딱한 끄트머리만 남았네. 에밀 씨랑 입맛이 똑같잖아.'],
+  ['에밀 씨 앞치마 끈이랑 같은 파란 실이네…… 가시덤불 밑으로 쏙 빠져나갔구나.'],
+  ['발자국이 점점 가까워지네. ……오른쪽 풀숲에서 뭔가 바스락거리는 소리가 들려.'],
+  ['……찾았다! 너였구나. 이렇게 작은 밀짚너구리는 처음 보네.',
+   '코에 밀가루를 잔뜩 묻히고…… 괜찮아. 빵 안 뺏을게.',
+   '어? 나랑 같이 가려고? 그럼 에밀 씨한테 인사하러 가자.']
+ ];
+ function investigate(i){
+  const owner=p,slot=activeCharacterSlot,map=p.map,e=entry(trail);
+  StoryDialogue.open({id:'crumb-'+i,npc:'모험가',npcId:'player',alwaysShow:true,
+   fieldLines:clues[i].map(line=>({line:'@'+line,expression:i===4?'happy':'neutral'}))},'field',()=>{
+   if(owner!==p||slot!==activeCharacterSlot||p.map!==map||p.hp<=0||entry(trail)!==e||
+      phase(trail)!=='active'||count(trail)!==i||Math.abs(p.x-point(trail,i))>=86||Math.abs(p.y-GROUND)>22)return;
+   // Older repairs could be done out of order. Keep the earned count as a trail prefix.
+   e.found=crumbs.slice(0,i).map((_,n)=>n);
+   found(trail,i);
+  });
  }
  // Small world-space sprites. The same site coordinates drive interaction and rendering.
  const wool=['   ww   ww      ','  wWWwwwWWw     ',' wWWWWWWWWw dd  ','wWWWWWWWWWWdbbd ','wWWWWWWWWWWdbbbb',' wwWWWWWWWWdbkbd',' wwwwWWWWWwdbbbb','  swwwwwws  dd  ','  db    db      ','  dk    dk      '];
@@ -247,21 +243,51 @@ window.LeafHarvestErrands=(()=>{
    const color=palette[line[a]];if(color){g.fillStyle=color;g.fillRect(a-8,j-10,1,1)}
   }});g.restore();
  }
- function mill(g,x,t,fixed){
-  g.save();g.translate(x,GROUND);
-  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-  rect(-23,-78,46,78,'#59331d');rect(-19,-76,38,73,'#cb8953');rect(-16,-75,9,72,'#e8af68');
-  for(let y=0;y<4;y++)rect(-28+y*6,-81-y*6,56-y*12,7,y%2?'#973d25':'#bb5232');
-  rect(-24,-14,48,6,'#764126');rect(-24,-47,48,5,'#764126');
-  g.translate(0,-72);g.rotate(fixed?t*1.8:.35);
-  for(let n=0;n<4;n++){
-   g.rotate(Math.PI/2);rect(-3,-59,6,60,'#623714');
-   if(fixed||n!==2){
-    rect(2,-57,15,41,'#864a23');rect(2,-55,13,36,fixed?'#fff0ba':'#d4ba89');
-    for(let k=0;k<4;k++)rect(1,-54+k*10,16,2,'#ac6c37');
-   }
+ const kit=[
+  '  ddd       ddd  ',
+  ' dbbbd     dbbbd ',
+  ' dbppbdddddbppbd ',
+  '  dbbyyyyyyybbd  ',
+  '  dbyyywwwyyybd  ',
+  ' dbyybwwwwwbyybd ',
+  ' dbddddwwwddddbd ',
+  ' dbdwkddwddkwdbd ',
+  ' dbdkkdwwwdkkdbd ',
+  '  dbbwwkkkwwbbd  ',
+  '   dwwwwwwwwwd   ',
+  '  dbbdwwwwwdbbd  ',
+  '  dbwwdyyydwwbd  ',
+  '  dbbddooiddbbd  ',
+  '  ddbbwddd wbbdd ',
+  '   ddd     ddd   '];
+ const fur={d:'#392538',b:'#a36440',p:'#f3a580',y:'#edb857',w:'#fff3cf',k:'#170f20',o:'#c46728',i:'#ffdb81'};
+ function cub(g,x,t){
+  g.save();g.translate(Math.round(x),GROUND);g.scale(3,3);
+  for(let n=0;n<9;n++){
+   const y=-4-Math.round(n*n*.09+Math.sin(t*4)*n*.2);
+   g.fillStyle=fur.d;g.fillRect(4+n,y-1,4,6);
+   g.fillStyle=n%4<2?fur.b:fur.y;g.fillRect(5+n,y,2,4);
   }
-  rect(-8,-8,16,16,'#532918');rect(-5,-5,10,10,'#ffce56');g.restore();
+  const blink=t%3.5<.15;
+  kit.forEach((row,y)=>{
+   for(let j=0;j<row.length;j++){
+    const c=fur[row[j]];if(!c)continue;
+    g.fillStyle=blink&&y===7?fur.d:c;
+    g.fillRect(j-8,y-16-(y<11&&Math.sin(t*3)>.5?1:0),1,1);
+   }
+  });
+  g.restore();
+ }
+ function bread(g,x,t){
+  g.save();g.translate(x,GROUND);
+  for(const [a,b] of [[-24,-6],[-11,-11],[3,-8],[19,-5]]){
+   g.fillStyle='#63351b';g.fillRect(a-2,b-2,11,8);
+   g.fillStyle='#fcb849';g.fillRect(a,b,7,4);
+   g.fillStyle='#fff3bf';g.fillRect(a,b,4,2);
+  }
+  g.fillStyle='#fff49a';
+  const y=-27+Math.round(3*Math.sin(t*4));
+  g.fillRect(-6,y,13,3);g.fillRect(-1,y-5,3,13);g.restore();
  }
  function draw(g){
   if(!p?.story||!p.job)return;
@@ -278,6 +304,11 @@ window.LeafHarvestErrands=(()=>{
     Story.npcName(g,d.npc,x,GROUND-144,undefined,badge);
    }
   }
+  if(map===town&&phase(trail)==='ready'){
+   const x=at(trail)+(p.x<at(trail)?1:-1)*62;
+   if(visible(x))cub(g,x,t);
+  }
+  if(map!==hill)companion=null;
   if(![hill,'barleyWaves','brookwoodTrail'].includes(map))return;
   if(phase(flock)==='active')sheep.forEach(([field],i)=>{
    if(map!==field||entry(flock).found.includes(i))return;
@@ -295,12 +326,21 @@ window.LeafHarvestErrands=(()=>{
     g.fillStyle='#ff7695';g.font='bold 25px sans-serif';g.fillText('♥',jump.x,GROUND-95-36*u);g.restore();
    }
   }
-  if(map===hill&&entry(repair))mills.forEach((_,i)=>{
-   const x=point(repair,i);if(!visible(x))return;
-   const fixed=paid(repair)||entry(repair).found.includes(i);
-   mill(g,x,t,fixed);
-   if(!fixed)Story.npcName(g,'풍차 수리 · '+Story.control('talk'),x,GROUND-147,undefined,'sideOffer');
-  });
+  if(map===hill&&phase(trail)==='active'){
+   const i=count(trail),x=point(trail,i);
+   if(visible(x)){
+    bread(g,x,t);
+    if(i===4)cub(g,x+46,t);
+    Story.npcName(g,'빵 부스러기 '+(i+1)+'/5 · '+Story.control('talk'),x,GROUND-66,undefined,'sideOffer');
+   }
+  }
+  if(map===hill&&phase(trail)==='ready'){
+   if(companion?.owner!==p||Math.abs(companion.x-p.x)>420)companion={owner:p,x:p.x+54,last:now};
+   const dx=p.x-companion.x,step=Math.min(60,now-companion.last)*.45;
+   companion.last=now;
+   companion.x+=Math.sign(dx)*Math.min(step,Math.max(0,Math.abs(dx)-52));
+   cub(g,companion.x,t);
+  }else companion=null;
  }
  let orb;
  function art(id){
