@@ -707,5 +707,6 @@
   ["index.html","<script src=\"lab.js\"></script>","<script src=\"events/warrior-lab.js\"></script><script src=\"lab.js\"></script>"],
   ["index.html", "<script src=\"lab.js\"></script>", "<script src=\"events/low-health.js\"></script><script src=\"lab.js\"></script>"],
   ["game.js", "draw(); StoryRaid.draw();", "draw(); window.LeafLowHealth?.draw(ctx,now); StoryRaid.draw();"],
-  ["audio.js", "  if(name==='leafText'){", "  if(name==='leafHeart'||name==='leafHeartEcho'){\n   const echo=name==='leafHeartEcho',v=echo?.105:.155;\n   lowImpact(at,echo?.123:.175,echo?126:104,echo?63:46,v*motion);\n   lowImpact(at+.008,.082,echo?186:158,92,v*motion*.24);\n   return;\n  }\n  if(name==='leafText'){"]
+  ["audio.js", "  if(name==='leafText'){", "  if(name==='leafHeart'||name==='leafHeartEcho'){\n   const echo=name==='leafHeartEcho',v=echo?.105:.155;\n   lowImpact(at,echo?.123:.175,echo?126:104,echo?63:46,v*motion);\n   lowImpact(at+.008,.082,echo?186:158,92,v*motion*.24);\n   return;\n  }\n  if(name==='leafText'){"],
+  ["game.js", "ctx.save();ctx.translate(-StoryCamera.left(),StoryCamera.lift()+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action));", "const questViewX=StoryCamera.left(),questViewY=StoryCamera.lift()+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action);\nwindow.LeafQuestOverlap?.(p.x-questViewX,p.y+questViewY,fieldArtScale.player);\nctx.save();ctx.translate(-questViewX,questViewY);"]
 ]

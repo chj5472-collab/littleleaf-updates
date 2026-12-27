@@ -15,14 +15,53 @@ test('the development overlay loads both HUD assets once after story and gear UI
  const css=read('dist/gear/hud-overlap.css');
  assert.match(css,/opacity:1!important/);
  assert.doesNotMatch(css,/pointer-events|display:|visibility:|#quickStack|#leaf-hunt-log/);
- assert.doesNotMatch(src,/preventDefault|stopPropagation|requestAnimationFrame|getBoundingClientRect/);
+ assert.doesNotMatch(src,/preventDefault|stopPropagation|requestAnimationFrame/);
 });
-test('legacy fades clear and no moving actor can reapply them',()=>{
- const nodes=['questPanel','quickRack','extraQuickbar'].map(id=>({id,mode:'player',removeAttribute(k){
-  assert.equal(k,'data-leaf-overlap');this.mode=null;
- }}));
- const hud=()=>{};
- const env={hud,document:{querySelectorAll:()=>nodes}};
- vm.runInNewContext(src,env);
- assert.equal(env.hud,hud);assert(nodes.every(n=>n.mode===null));
+function scene(){
+ let time=0,reads=0,resize;
+ const board={left:960,top:45,width:300,height:340},world={left:0,top:0,width:1280,height:720};
+ function node(r){
+  return {addEventListener(){},getBoundingClientRect(){reads++;return {...r,right:r.left+r.width,bottom:r.top+r.height}},
+   setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}};
+ }
+ const nodes={questPanel:node(board),world:node(world),quickRack:node({})};
+ nodes.quickRack['data-leaf-overlap']='player';
+ const c={W:1280,H:720,menuOpen:false,performance:{now:()=>time},addEventListener(){},
+  ResizeObserver:class{constructor(cb){resize=cb}observe(){}},
+  document:{getElementById:k=>nodes[k],querySelectorAll:()=>[nodes.quickRack]}};
+ c.window=c;vm.runInNewContext(src,c);
+ return {nodes,c,board,world,resize,reads:()=>reads,tick:(x,y,dt=16)=>{
+  time+=dt;c.LeafQuestOverlap(x,y,.85);assert(!nodes.quickRack['data-leaf-overlap']);
+  return nodes.questPanel['data-leaf-overlap']==='player';
+ }};
+}
+test('tracker fades for head and side overlaps only and restores with a small exit margin',()=>{
+ const {tick,reads}=scene();
+ assert(!tick(640,360));assert(!tick(1080,574));assert(tick(1080,485));
+ assert(tick(917,380));assert(!tick(900,380));assert.equal(reads(),2);
+ assert.match(read('dist/gear/hud-overlap.css'),/#questPanel\[data-leaf-overlap="player"\]\{opacity:\.15!important/);
+});
+test('scaled and letterboxed views, collapsed tracker, hide and reopen, menus',()=>{
+ const {world,board,nodes,c,resize,tick}=scene();
+ Object.assign(world,{left:10,top:40,width:800,height:360});
+ Object.assign(board,{left:570,top:60,width:150,height:170});
+ assert(tick(1010,390));assert(!tick(870,390));
+ board.height=20;resize();assert(!tick(1010,390));assert(tick(1010,120));
+ nodes.questPanel.hidden=true;assert(!tick(1010,120));nodes.questPanel.hidden=false;
+ assert(tick(1010,120));c.menuOpen='quest';assert(!tick(1010,120));c.menuOpen=false;
+ Object.assign(world,{width:640,height:500});resize();assert(!tick(1160,120));
+ board.top=150;assert(tick(1160,120,251));
+});
+test('patched renderer uses exactly the translation applied to the field',()=>{
+ let body=game;
+ for(const [target,a,b] of require('./rules.json'))if(target==='game.js'){
+  assert.equal(body.split(a).length,2,a.slice(0,90));body=body.replace(a,()=>b);
+ }
+ new vm.Script(body);
+ const hook=body.match(/const questViewX=[^;]+;[^;]+;\s*ctx.save\(\);ctx.translate\([^;]+;/)[0];
+ const {c,nodes}=scene();
+ Object.assign(c,{p:{x:3210,y:-140},fieldArtScale:{player:.85},action:null,StoryCamera:{left:()=>2110,lift:()=>480},
+  spiritCameraShift:()=>10,elementalVortexCameraShift:()=>0,upperCameraShift:()=>0,
+  ctx:{save(){},translate(x,y){assert.equal(x,-2110);assert.equal(y,490)}}});
+ vm.runInNewContext(hook,c);assert.equal(nodes.questPanel['data-leaf-overlap'],'player');
 });

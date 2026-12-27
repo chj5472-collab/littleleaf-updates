@@ -1,2 +1,6 @@
-/* Quest tracker and key rack retain their normal opacity in combat. */
 #game #questPanel,#game #quickRack,#game #extraQuickbar{opacity:1!important}
+#game #questPanel{transition:opacity 180ms ease-out}
+#game #questPanel[data-leaf-overlap="player"]{opacity:.15!important;transition-duration:90ms}
+@media(prefers-reduced-motion:reduce){
+ #game #questPanel,#game #questPanel[data-leaf-overlap="player"]{transition:none}
+}
