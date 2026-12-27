@@ -49,7 +49,11 @@ window.LeafFrontView=(()=>{
  async function draw(job,sex,gear,equip,signal,tool){
   const woman=sex==='female',j=jobs.indexOf(job);
   const [cx,chin,head,shoulders,wrists,ankles]=forms[job][+woman];
-  const [suffix,dir]=sources[job],body=portraitLayer(sex+'-'+suffix,dir);
+  // Field hooks may return a dressed canvas. Always compose from the raw portrait cache.
+  const [suffix,dir]=sources[job],id=sex+"-"+suffix,path="assets/"+dir+"/"+id+".webp";
+  const raw=typeof frontArt==="undefined"?null:frontArt;
+  const layer=raw?.get(path)??portraitLayer(id,dir);
+  const body=raw?.get(path)??layer;
   const kit=gear.weapon?.kit||equip?.weapon;
   const weapon=armament(gear.weapon,kit);
   const [hat,shirt,pants,glove,boot,cape]=slots.map(k=>part(gear[k]));

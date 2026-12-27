@@ -9,7 +9,8 @@
 #game #menuBackdrop .ljb-stage{display:grid;grid-template-columns:minmax(57px,1fr) minmax(100px,2.15fr) minmax(57px,1fr);grid-template-rows:repeat(3,minmax(68px,1fr)) minmax(51px,.7fr);gap:5px;padding:7px;min-width:0;min-height:275px;background:radial-gradient(ellipse at 50% 45%,#fff9dd,#ecd39b 72%,#cda971);border:2px solid #875c2e;border-radius:9px}
 #game #menuBackdrop .ljb-center{grid-column:2;grid-row:1/4;display:flex;align-items:flex-end;justify-content:center;min-width:0;isolation:isolate;position:relative}
 #game #menuBackdrop .ljb-center:before{content:"";z-index:-1;position:absolute;left:8%;right:8%;bottom:5%;height:8%;border-radius:50%;background:#8b5b2c35}
-#game #menuBackdrop .ljb-center canvas{width:100%;max-width:260px;object-fit:contain;height:100%;min-height:0;image-rendering:auto;pointer-events:none}
+/* Sole at y=224 of 240. Align to the shadow centre even in a tall grid cell. */
+#game #menuBackdrop .ljb-center canvas{position:absolute;bottom:9%;width:min(100%,260px);height:auto;max-height:100%;object-fit:contain;transform:translateY(6.666667%);image-rendering:auto;pointer-events:none}
 #game #menuBackdrop .ljb-slot{font:inherit;min-width:0;min-height:0;padding:4px 3px;display:grid;grid-template-rows:auto minmax(22px,1fr) auto;align-items:center;justify-items:center;gap:2px;background:linear-gradient(#fff9e7,#f2e0b4);color:#59391f;border:1px solid #ae8350;border-radius:7px;box-shadow:inset 0 0 0 1px #fff7d7;cursor:pointer;overflow:hidden}
 #game #menuBackdrop .ljb-slot[data-filled=true]{background:linear-gradient(#eef4d6,#d5dfb0);border-color:#688558}
 #game #menuBackdrop .ljb-slot:disabled{opacity:1;background:#e8d5ad;color:#856e4d;border-style:dashed;cursor:default}
@@ -89,3 +90,10 @@
 #game #menuBackdrop .ljb-presets .ljb-actions button{padding:7px 3px;white-space:normal}
 #game #menuBackdrop .ljb-preview{display:grid;place-items:center;background:radial-gradient(ellipse,#486353,#132e2c);border-radius:8px;color:#fff4d9;margin-bottom:4px}
 #game #menuBackdrop .ljb-preview canvas.ljb-portrait{position:static;transform:none;width:auto;height:min(18vh,130px);image-rendering:pixelated}
+/* The fourth row is shorter than the other six slots. Give the cape its own icon column. */
+#game #menuBackdrop .ljb-slot[data-slot=cape]{
+ grid-template-columns:min(32%,40px) minmax(0,1fr);grid-template-rows:1fr 1fr;column-gap:3px;
+}
+#game #menuBackdrop .ljb-slot[data-slot=cape] .ljb-label{grid-area:1/2}
+#game #menuBackdrop .ljb-slot[data-slot=cape] .ljb-item-name{grid-area:2/2}
+#game #menuBackdrop .ljb-slot[data-slot=cape]>:not(.ljb-label,.ljb-item-name){grid-area:1/1/3/2}

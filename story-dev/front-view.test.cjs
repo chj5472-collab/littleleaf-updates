@@ -64,3 +64,21 @@ test('promotion-only saves, both genders, no cross-slot reuse after cancellation
  const tag=JSON.parse(read('rules.json')).find(row=>row[2].includes('slot-floor.js'))[2];
  assert.match(tag,/gear\/front-view.js.*slot-floor.js/);
 });
+test('field canvases cannot replace raw front art during repeated equipment changes',async()=>{
+ const {c}=boot();
+ c.frontArt=new Map();
+ let calls=0,decoded=0;
+ c.portraitLayer=(id,dir)=>{
+  calls++;
+  c.frontArt.set('assets/'+dir+'/'+id+'.webp',{naturalWidth:200,naturalHeight:360,async decode(){decoded++}});
+  return {width:200,height:360}; // field composite, no Image.decode()
+ };
+ for(const job of ['warrior','mage','archer','fighter'])for(const sex of ['male','female']){
+  for(const mask of [127,127<<7|127,127<<14|127]){
+   const frame=await c.LeafFrontView.draw(job,sex,c.LeafFrontView.starter(mask),{});
+   assert.equal(frame.y,944);
+  }
+ }
+ assert.equal(calls,8);
+ assert.equal(decoded,24);
+});
