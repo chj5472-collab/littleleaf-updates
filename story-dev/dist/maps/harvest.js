@@ -78,61 +78,115 @@ window.LeafHarvestMaps=(()=>{
    return images();
   }};
  }
- // Every ledge has a route from a lower one. Horizontal offsets vary between tiers.
- function terrain(map,seed){
-  const climbs=[],bands=[],ledges=[],width=map.width;
-  for(let r=0;r<4;r++){
-   const band=[],n=5+(seed+r)%2,step=width/n;
-   for(let i=0;i<n;i++){
-    const k=seed*11+r*7+i*3,center=(i+.5)*step+58*Math.sin(k*2.1);
-    const w=Math.round(step*(.57+.29*((k*13)%17)/16));
-    const x=Math.max(55,Math.min(width-w-55,Math.round(center-w/2)));
-    const y=574-(r+1)*310+Math.round(52*Math.sin((i+r+seed)*1.7));
-    const b={x,y,w};band.push(b);ledges.push(b);
-    const below=bands.at(-1)||[{x:0,y:574,w:width}];
-    const span=a=>Math.min(a.x+a.w,x+w)-Math.max(a.x,x);
-    const a=below.reduce((u,v)=>span(u)>span(v)?u:v);
-    let rope=Math.round(Math.max(x,a.x)+span(a)*(i%2?.36:.64));
-    if(!r)rope=Math.min(width-355,Math.max(355,rope));
-    climbs.push({type:'rope',id:map.storyId+'-'+r+'-'+i,x:rope,top:y,bottom:a.y});
+ // Each row runs left to right, starting at the bottom. Values are pack sizes.
+ // A single entry spans the entire field. Keep the same seed on return and reload.
+ const formations={
+  barleyWaves:    [36543, [3,1,5,2],[2,4,1,2],[1,3,3,1,2],[5,2,1]],
+  sparrowField:   [77286, [1,3,1,2,1],[5,2],[1,2,2,3],[2,1,4],[3,1,1,2,1]],
+  windmillHill:   [38832, [2,5,1,2],[12],[1,3,4,1],[5,2]],
+  goatRidge:      [84788, [5,2,3,1],[1,1,3,5],[3,5,1],[2,1,2,2,1]],
+  brookwoodTrail: [69585, [1,2,4,2],[2,1,1,3],[2,5],[1,3,1,2,1],[4,1,2]],
+  boarGlen:       [94778, [11],[5,1,3],[1,2,4,2,1],[3,5]],
+  ag_road:        [64487, [3,4,2],[1,2,5,1],[5,3,1,2],[2,1,4,2]],
+  ag_roost:       [28310, [2,2,1,3],[1,5,2],[2,3,1,1],[2,1,2,2],[3,5]],
+  ag_wall:        [69232, [1,3,1,4],[2,5,1],[12],[4,2,3]],
+  ag_lock:        [76856, [2,3,1,4],[3,1,5],[2,1,2,1,2],[5,1,2,3]],
+  ag_kennel:      [ 7919, [4,1,3,2],[5,4],[1,2,1,3,2],[3,1,5,1]],
+  ag_span:        [29669, [3,2,5],[2,1,1,2,3],[5,3],[11]]
+ };
+ function terrain(map,id){
+  const [seed,...rows]=formations[id],width=map.width,climbs=[],ledges=[];
+  let state=seed;
+  const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+  const sum=a=>a.reduce((s,v)=>s+v,0);
+  const groundClear=map.harvest.objects.map(o=>o.x);
+  if(id==='ag_road')groundClear.push(1240);
+  const errands={barleyWaves:[.24,.72],windmillHill:[.12,.215,.33,.5,.65,.755,.89],brookwoodTrail:[.55]};
+  for(const f of errands[id]||[])groundClear.push(Math.round(f*width));
+  let below=[{x:0,y:574,w:width}];
+  // Keep the ends on solid ground, away from portals, objectives and the next rope.
+  function connect(b,level,ropes){
+   const count=Math.max(1,Math.round(b.w/870));
+   for(let i=0;i<count;i++){
+    const target=b.x+b.w*(i+.25+.5*random())/count;
+    let best=null,score=Infinity;
+    for(const a of below){
+     const left=Math.max(b.x,a.x)+65,right=Math.min(b.x+b.w,a.x+a.w)-65;
+     for(let x=left;x<=right;x+=8){
+      if(!level&&(x<360||x>width-360||groundClear.some(v=>Math.abs(v-x)<105)))continue;
+      if(ropes.some(c=>Math.abs(c.x-x)<180)||
+         climbs.some(c=>c.top===a.y&&Math.abs(c.x-x)<100))continue;
+      const distance=Math.abs(target-x);
+      if(distance<score){score=distance;best={type:'rope',x,top:b.y,bottom:a.y}}
+     }
+    }
+    if(best)ropes.push(best);
    }
-   bands.push(band);
+  }
+  for(const [r,packs] of rows.entries()){
+   const step=1300/rows.length;
+   const weights=packs.map(n=>(n+.28)*(.84+random()*.32)),total=sum(weights);
+   const gaps=packs.map(()=>.08+random()**2);
+   gaps.push(.08+random()**2);
+   const room=width-packs.length*140,span=Math.min(room,sum(packs)*(285+random()*80)+packs.length*55);
+   const extra=(room-span)/sum(gaps),row=[],ropes=[];
+   let cursor=0;
+   for(const [i,n] of packs.entries()){
+    const x=packs.length===1?0:Math.round(cursor+(i?140:70)+gaps[i]*extra);
+    const w=packs.length===1?width:Math.round(span*weights[i]/total);
+    const y=Math.round(574-(r+1)*step+(random()-.5)*step*.66);
+    const ceiling=Math.min(...below.filter(a=>a.x<x+w&&a.x+a.w>x).map(a=>a.y-215));
+    row.push({x,w,y:Math.min(y,ceiling),population:n});
+    cursor=x+w;
+   }
+   for(const b of row)connect(b,r,ropes);
+   for(const rope of ropes){
+    rope.id=id+'-rope-'+climbs.length;
+    climbs.push(rope);
+   }
+   ledges.push(...row);below=row;
   }
   map.platforms=ledges;
   TerrainTraversal.install(map,{climbs,movers:[]});
-  return bands;
- }
- // Keep a clear strip at each portal and at every rope landing. Put a
- // second patrol on the sixteen widest ledges, never on the short ones.
- function spawnSites(map,id){
-  const slots=[],monsterId=fields[id][4],{name,level,index:species}=LeafHarvestCombat.spec[monsterId];
-  const ropes=map.traversal.climbs;
-  function add(y,left,right){
-   const mid=(left+right)/2;
-   const avoid=ropes.filter(r=>r.top===y||r.bottom===y).map(r=>r.x);
-   if(y===574){
-    for(const o of map.harvest.objects)avoid.push(o.x);
-    if(id==='ag_road')avoid.push(1240);
-    if(id==='windmillHill')for(const f of [.12,.33,.5,.65,.89])avoid.push(map.width*f);
-   }
-   let x=mid,best=-Infinity;
-   for(let u=Math.ceil(left+60);u<=right-60;u+=4){
-    const score=Math.min(130,...avoid.map(a=>Math.abs(u-a)))-Math.abs(u-mid)*.22;
-    if(score>best){best=score;x=u}
-   }
-   slots.push({monsterId,name,level,species,x:Math.round(x),y});
-  }
-  const stride=(map.width-800)/6;
-  for(let n=0;n<6;n++)add(574,400+n*stride,400+(n+1)*stride);
-  const wide=new Set([...map.platforms].sort((a,b)=>b.w-a.w).slice(0,16));
-  for(const b of map.platforms){
-   if(!wide.has(b))add(b.y,b.x,b.x+b.w);
-   else{
-    add(b.y,b.x,b.x+b.w/2);
-    add(b.y,b.x+b.w/2,b.x+b.w);
+  const monsterId=fields[id][4],{name,level,index:species}=LeafHarvestCombat.spec[monsterId],slots=[];
+  function populate({x,y,w,population}){
+   const avoid=climbs.filter(r=>r.top===y||r.bottom===y).map(r=>r.x);
+   if(y===574)avoid.push(...groundClear);
+   const stride=w/population;
+   for(let i=0;i<population;i++){
+    const left=x+i*stride,right=left+stride,target=left+stride*(.30+.40*random());
+    let best=-Infinity,home=0;
+    for(let u=Math.ceil(left+68);u<=right-68;u+=4){
+     const score=Math.min(125,...avoid.map(a=>Math.abs(u-a)))-Math.abs(u-target)*.30;
+     if(score>best){best=score;home=u}
+    }
+    slots.push({monsterId,name,level,species,x:home,y});
    }
   }
+  populate({x:400,y:574,w:width-800,population:6});
+  for(const b of ledges)populate(b);
   return slots;
+ }
+ // Join the atlas at matching beams/roots, keeping the original end caps only once.
+ const joins=[[236,706],[236,706],[205,739],[205,737],[194,756],[195,750]];
+ function paintLedge(g,sheet,row,b,view,width){
+  const [left,right]=joins[row],span=right-left;
+  const extra=Math.max(0,2*Math.ceil((b.w-944)/(span*2)));
+  const scale=b.w/(944+extra*span),height=Math.round(128*scale);
+  const top=b.y-Math.round([16,4,22,22,4,5][row]*scale);
+  let x=b.x;
+  for(let i=0;i<=extra;i++){
+   const from=i?left:0,to=i===extra?944:right;
+   const end=i===extra?b.x+b.w:b.x+Math.round((right+i*span)*scale);
+   if(x<view+width&&end>view){
+    if(i%2){
+     g.save();g.translate(end,0);g.scale(-1,1);
+     g.drawImage(sheet,from,row*128,to-from,128,0,top,end-x,height);
+     g.restore();
+    }else g.drawImage(sheet,from,row*128,to-from,128,x,top,end-x,height);
+   }
+   x=end;
+  }
  }
  function renderer(map,base){
   const id=map.storyId,config=fields[id],boss=id==='ag_keep';
@@ -176,8 +230,7 @@ window.LeafHarvestMaps=(()=>{
     const row=config[1];
     for(const b of map.platforms){
      if(b.x+b.w<view||b.x>view+w||b.y+lift>840||b.y+lift<-140)continue;
-     const scale=b.w/944,dy=Math.round([16,4,22,22,4,5][row]*scale);
-     g.drawImage(pl,0,row*128,944,128,b.x,b.y-dy,b.w,Math.round(128*scale));
+     paintLedge(g,pl,row,b,view,w);
     }
    }
    g.restore();return true;
@@ -224,8 +277,6 @@ window.LeafHarvestMaps=(()=>{
   town.spring.x=2180;
   TerrainTraversal.install(town,{movers:[],climbs:[{type:'rope',id:'bori-hill',x:1300,top:245,bottom:574}]});
   town.leafField=village(town);
-  // Keep saved platform positions stable when inserting stops along the route.
-  const terrainSeed={barleyWaves:1,windmillHill:2,brookwoodTrail:3,ag_road:5,ag_wall:6,ag_lock:7,ag_span:9,sparrowField:11,goatRidge:12,boarGlen:13,ag_roost:14,ag_kennel:15};
   for(const id of route.slice(1)){
    const m=get(id),cfg=fields[id],j=m.journey;
    const [npc,stage]=anchors[id]||[[],[]];
@@ -238,8 +289,7 @@ window.LeafHarvestMaps=(()=>{
    Object.assign(m,{width:cfg?cfg[3]:id==='ashgate'?2880:1672,height:cfg?2160:720,cameraTop:cfg?-1440:0,groundY:574,labSpawn:(cfg?cfg[3]:1672)-320});
    m.npcs??=[];m.leafField=renderer(m,base);
    if(cfg){
-    terrain(m,terrainSeed[id]);
-    const slots=spawnSites(m,id),min=slots[0].level,max=min;
+    const slots=terrain(m,id),min=slots[0].level,max=min;
     m.min=min;m.range='Lv.'+min+(max===min?'':'~'+max);
     j.hunt=Object.assign(j.hunt||{},{id,min,max,width:m.width,platforms:m.platforms,slots});
    }else{

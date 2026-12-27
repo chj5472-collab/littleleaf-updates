@@ -135,8 +135,8 @@ test('Ashgate stone road tracks the camera at full speed with no seam gaps',()=>
  }
  assert.equal(world.size,m.width);
 });
-test('22 landings per hunt, 4 levels, supported rope ends, full-size art, distinct spawn sites',()=>{
- const c=setup(),roster=new Set();
+test('Every hunting ledge is reachable from the ground and layouts survive a reload',()=>{
+ const c=setup(),reload=setup(),roster=new Set(),full=[],sizes=new Set();
  for(const id of c.LeafHarvestMaps.route.slice(1)){
   const m=c.go(id);
   for(const im of m.leafField.images()){
@@ -149,18 +149,67 @@ test('22 landings per hunt, 4 levels, supported rope ends, full-size art, distin
    assert(floor(rope.x,rope.top)&&floor(rope.x,rope.bottom),id+' '+JSON.stringify(rope));
   }
   if(!m.journey?.hunt)continue;
-  assert.equal(m.platforms.length,22);assert.equal(m.traversal.climbs.length,22);
+  const other=reload.go(id),ropes=m.traversal.climbs;
+  assert.equal(JSON.stringify([m.platforms,ropes,m.journey.hunt.slots]),
+   JSON.stringify([other.platforms,other.traversal.climbs,other.journey.hunt.slots]));
+  sizes.add(m.platforms.length);
+  const reached=[];
+  for(const b of [...m.platforms].sort((a,b)=>b.y-a.y)){
+   assert(b.x>=0&&b.x+b.w<=m.width&&b.w>=280,id);
+   for(const a of reached)if(a.x<b.x+b.w&&b.x<a.x+a.w)assert(a.y-b.y>=210,id);
+   const access=ropes.filter(r=>r.top===b.y&&r.x>=b.x+60&&r.x<=b.x+b.w-60&&
+    (r.bottom===574||reached.some(a=>a.y===r.bottom&&r.x>=a.x+60&&r.x<=a.x+a.w-60)));
+   assert(access.length>0,id+' '+JSON.stringify(b));
+   if(b.w===m.width){assert(access.length>=4);full.push(id)}
+   reached.push(b);
+  }
   for(let i=0;i<9;i++)c.LeafRoads.tick(.16);
   assert.equal(c.mobs.length,44,id);
   assert.equal(new Set(c.mobs.map(m=>m.x+','+m.y)).size,44,id);
   for(const mob of c.mobs){
    assert(floor(mob.x,mob.y));assert.equal(mob.harvest.def.level,mob.level);
+   assert(ropes.every(r=>r.top!==mob.base&&r.bottom!==mob.base||Math.abs(mob.home-r.x)>=80),id);
+   assert(!c.mobs.some(a=>a!==mob&&a.base===mob.base&&Math.abs(a.home-mob.home)<200),id);
    roster.add(mob.monsterId);
   }
  }
+ assert(sizes.size>=5);
+ assert.deepEqual(full,['windmillHill','boarGlen','ag_wall','ag_span']);
  assert.equal(roster.size,12);
  assert.equal(c.LeafRoads.catalog().length,80);
  for(const id of roster)assert(c.LeafRoads.monsterBook().some(row=>row.id==='ashgate/'+id));
+});
+test('Long ledges tile without stretching, holes or overlaps as the camera pans',()=>{
+ const c=setup();
+ for(const id of c.LeafHarvestMaps.hunts){
+  const m=c.go(id);
+  for(const im of m.leafField.images())if(im.src)
+   [im.naturalWidth,im.naturalHeight]=dimensions(__dirname+'/dist/'+im.src);
+  for(const b of m.platforms.filter(b=>b.w>944)){
+   const lift=480-b.y;
+   for(const at of [b.x,b.x+b.w/2,b.x+b.w]){
+    const view=Math.round(Math.max(0,Math.min(m.width-1280,at-640)));
+    const start=Math.max(0,b.x-view),end=Math.min(1280,b.x+b.w-view);
+    const stack=[];
+    let tx=0,ty=0,scale=1,cursor=start;
+    const g={
+     save(){stack.push([tx,ty,scale])},restore(){[tx,ty,scale]=stack.pop()},
+     translate(x,y){tx+=x*scale;ty+=y},scale(x){scale*=x},
+     drawImage(im,sx,sy,sw,sh,x,y,w,h){
+      if(!im.src.endsWith('/platforms.webp')||Math.abs(ty+y-480)>24)return;
+      const left=tx+scale*x+(scale<0?-w:0),right=left+w;
+      if(right<=start||left>=end)return;
+      assert(w<=sw+1&&h<=sh,id);
+      assert.equal(Math.max(0,left),cursor,id);
+      cursor=Math.min(1280,right);
+     }
+    };
+    assert(m.leafField.draw(g,view,1280,0,{},lift));
+    assert.equal(cursor,end,id);
+    assert.equal(stack.length,0);
+   }
+  }
+ }
 });
 test('Twelve species, six motion states, telegraph, attack, contact, invulnerability, death',()=>{
  const c=setup(),a=c.LeafHarvestCombat;
@@ -187,7 +236,7 @@ test('Twelve species, six motion states, telegraph, attack, contact, invulnerabi
   }
  }
 });
-test('All 265 ropes can be attached, climbed and descended through the shared controller',()=>{
+test('Every rope can be attached, climbed and descended through the shared controller',()=>{
  const c=setup(),ctrl=c.terrain;
  let count=0;
  for(const id of c.LeafHarvestMaps.route.slice(1)){
@@ -202,7 +251,7 @@ test('All 265 ropes can be attached, climbed and descended through the shared co
    }
   }
  }
- assert.equal(count,265);
+ assert.equal(count,228);
 });
 test('Camera follows every harvest rope both ways and returns to ground level on exit',()=>{
  const c=setup(),ctrl=c.terrain;
@@ -236,7 +285,7 @@ test('Camera follows every harvest rope both ways and returns to ground level on
   camera.tick(exit,0);
   assert.equal(camera.lift(),0);
  }
- assert.equal(count,264);
+ assert.equal(count,227);
 });
 test('Harvest quest sites emit their stable ids exactly once per collection',()=>{
  const c=setup();
@@ -284,10 +333,12 @@ test('12 single-species fields each replenish all 44 distinct positions in 18 se
   assert.equal(new Set(c.mobs.map(m=>m.monsterId)).size,1);
   assert.equal(c.mobs.filter(m=>m.base===574).length,6);
   seen.add(c.mobs[0].monsterId);
+  const packs=new Set();
   for(const b of map.platforms){
    const n=c.mobs.filter(m=>m.base===b.y&&m.home>b.x&&m.home<b.x+b.w).length;
-   assert(n===1||n===2,id);
+   assert(n>=1&&n<=(b.w===map.width?12:5),id);packs.add(n);
   }
+  for(const n of [1,2,3,5])assert(packs.has(n),id+' missing pack of '+n);
   const kill=m=>{m.alive=false;m.hp=0;roads.killed(m);assert(m.paid);m.death=0};
   for(const m of c.mobs)kill(m);
   for(let i=0;i<179;i++)roads.tick(.1);
