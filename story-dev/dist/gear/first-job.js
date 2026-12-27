@@ -331,21 +331,24 @@ window.LeafFirstJob=(()=>{
  }
  const table=new Map(),seen=new WeakSet();
  const desertStock=Object.freeze(stock.filter(window.LeafFirstJobDrops.isDesert));
+ const harvestStock=Object.freeze(stock.filter(window.LeafFirstJobDrops.isHarvestBasic));
+ const pools=new Map([15,20,25].map(level=>[level,harvestStock.filter(it=>it.level===level)]));
  function harvestRoll(a,slot,map,m,random){
-  const {gateArmor,gateChance,basicChance,harvestMob}=window.LeafFirstJobDrops;
+  const {gateArmor,gateChance,tier,chanceFor,harvestMob}=window.LeafFirstJobDrops;
   const mob=harvestMob(map);
-  if(a.job!=='warrior'||!mob||m.monsterId!==mob.monsterId||m.level!==mob.level||m.roadBoss||m.storyBoss)return [];
+  if(a.job!=='warrior'||!mob||m.monsterId!==mob.monsterId||m.level!==mob.level||!!m.roadBoss!==(map.storyId==='ag_keep')||m.roadRematch||m.storyBoss)return [];
   if(map.storyId==='barleyFields'){
    if(m.source!=='story'||!m.site||m.site.k!==map.ascent||m.site.last||!mobs.includes(m))return [];
   }else if(!m.road||map.journey.job!==a.job||m.source!==map.journey.key||m.roadMap!==map.storyId||m.roadSlot!==slot)return [];
   seen.add(m);
+  const level=tier(mob),pool=pools.get(level),basicChance=chanceFor(level);
   const ids=[],roll=random();
   if(roll>=0&&roll<basicChance){
-   ids.push(desertStock[Math.floor(roll/basicChance*desertStock.length)].id);
+   ids.push(pool[Math.floor(roll/basicChance*pool.length)].id);
    basicIcons().catch(()=>{});
   }
   // Independent of the weapon/armor pool and of the quest material roll.
-  for(const id of gateArmor)if(random()<gateChance)ids.push(id);
+  if(!m.roadBoss)for(const id of gateArmor)if(random()<gateChance)ids.push(id);
   return ids.map(id=>StoryLedger.groundGear(a,slot,id)).filter(Boolean);
  }
  function roll(a,slot,map,m,random=Math.random){
@@ -542,7 +545,7 @@ window.LeafFirstJob=(()=>{
   const data=plan(item);
   if(data?.questTitle)return a?.job?data.questTitle:'';
   const drops=window.LeafFirstJobDrops;
-  if(codex&&(drops.isDesert(item)||drops.gateArmor.includes(item.id))){
+  if(codex&&(drops.isHarvestBasic(item)||drops.gateArmor.includes(item.id))){
    if(!a?.job)return '';
    const names=drops.get(item)?.sources.map(s=>s.monsterName).join(', ');
    return [item.warriorBasic&&data.acquisition,names].filter(Boolean).join(' · ');
@@ -609,5 +612,5 @@ window.LeafFirstJob=(()=>{
   return {title:item.name,tag:rarity+' · Lv. '+d.level,icon:()=>icon(item),quality,rarity,
    facts,base,source:item.starter?null:source(a,item),card:{level,options},detail:base.text+(option.rank?' · '+option.text:'')};
  }
- return Object.freeze({piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,harvestStock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

@@ -41,33 +41,37 @@
  const basicChance=rates.field[1];
  const isDesert=item=>item?.warriorBasic&&item.job==='warrior'&&item.level===15;
  // Live fields use one species per map. The last east-road field predates the journey system.
+ const isHarvestBasic=item=>item?.warriorBasic&&item.job==='warrior'&&[15,20,25].includes(item.level);
+ const tier=mob=>mob.level>=25?25:mob.level>=20?20:15;
+ const chanceFor=level=>level===25?rates.boss[3]:level===20?rates.field[2]:basicChance;
  function harvestMob(map){
+  if(map?.storyId==='ag_keep'&&map.harvest)return {monsterId:'arden',name:'문지기 아르덴',level:map.min};
   if(!map)return null;
   const mob=map.storyId==='barleyFields'&&map.prairie==='barleyPheasant'?
    {monsterId:map.prairie,name:map.mob,level:map.min}:
    root.LeafHarvestMaps?.hunts?.includes(map.storyId)&&map.journey?.hunt?.slots?.[0];
-  return mob&&mob.level>=15&&mob.level<=19?mob:null;
+  return mob&&mob.level>=15&&mob.level<=24?mob:null;
  }
  function harvestPlan(item,basic){
   if(typeof Story==='undefined'||!Story.ids||typeof MAPS==='undefined')return null;
-  const size=basic?root.LeafFirstJob?.desertStock?.length:1;
+  const size=basic?root.LeafFirstJob?.harvestStock?.filter(it=>it.level===item.level).length:1;
   if(!size)return null;
-  const chance=basic?basicChance/size:gateChance,sources=[];
-  for(const mapId of ['barleyFields',...(root.LeafHarvestMaps?.hunts||[])]){
+  const chance=basic?chanceFor(item.level)/size:gateChance,sources=[];
+  for(const mapId of ['barleyFields',...(root.LeafHarvestMaps?.hunts||[]),'ag_keep']){
    const map=MAPS[Story.ids[mapId]],mob=harvestMob(map);
-   if(!mob)continue;
-   sources.push(Object.freeze({job:'warrior',jobName:labels.warrior,kind:'field',part:map.journey?.part??0,
+   if(!mob||(basic?tier(mob)!==item.level:mob.level>=25))continue;
+   sources.push(Object.freeze({job:'warrior',jobName:labels.warrior,kind:mapId==='ag_keep'?'boss':'field',part:map.journey?.part??0,
     mapId,mapName:map.name,monsterId:mob.monsterId,monsterName:mob.name,min:mob.level,max:mob.level,
     chance,chanceText:basic?'약 '+(chance*100).toFixed(2)+'%':percent(chance)}));
   }
   if(!sources.length)return null;
   const {level,rarity,rank}=root.LeafFirstJobGearData.get(item);
   return Object.freeze({itemId:item.id,level,rarity,rank,sources:Object.freeze(sources),
-   summary:'전사 Lv.15~19 일반 몬스터 · '+(basic?size+'종 중 1개 총 '+percent(basicChance):percent(gateChance))});
+   summary:(basic?(level===25?'문지기 아르덴':'전사 Lv.'+level+'~'+(level+4)+' 일반 몬스터'):'전사 Lv.15~24 일반 몬스터')+' · '+(basic?size+'종 중 1개 총 '+percent(chanceFor(level)):percent(gateChance))});
  }
  function get(item,roads=catalog()){
   if(item?.id==='shared_vampire_cape')return null;
-  if(isDesert(item))return harvestPlan(item,true);
+  if(isHarvestBasic(item))return harvestPlan(item,true);
   if(gateArmor.includes(item?.id))return harvestPlan(item,false);
   if(root.LeafFirstJob?.enabled===false)return null;
   const plan=root.LeafFirstJobGearData?.get(item);
@@ -109,5 +113,5 @@
   });
   return Object.freeze({count:rows.length,planned:plans.filter(Boolean).length,complete});
  }
- return Object.freeze({jobs,rates,get,byMap,validate,gateArmor,gateChance,basicChance,isDesert,harvestMob});
+ return Object.freeze({jobs,rates,get,byMap,validate,gateArmor,gateChance,basicChance,isDesert,isHarvestBasic,tier,chanceFor,harvestMob});
 });

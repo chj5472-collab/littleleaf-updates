@@ -15,7 +15,7 @@ function arena(decode=async bytes=>bytes){
  const fx=c.LeafArdenFX,r=c.LeafRoads;
  const enter=id=>{const map=c.go(id);fx.enter(map);return map};
  function spawn(){
-  c.p.story.journal.harvest={i:19,kills:0,accepted:true,sites:[],paid:[]};
+  c.p.level=25;c.p.story.journal.harvest={i:19,kills:0,accepted:true,sites:[],paid:[]};
   r.tick(.02);assert.equal(c.mobs.length,1);
   return c.mobs[0];
  }

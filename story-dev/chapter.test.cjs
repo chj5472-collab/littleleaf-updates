@@ -3215,7 +3215,7 @@ test('one cog centipede can drop both quests, with separate physical pickups and
  loadFirstJobGear(c);
  p.map=s.ids.ag_lock;
  const shadow='side:shadow-cloak';
- Object.assign(p,{job:'warrior',level:18,x:720,y:574,hp:20,story:{journal:{windhaven:{arrivedJob:'warrior',palaceStep:17,patrol:{stage:9}},
+ Object.assign(p,{job:'warrior',level:22,x:720,y:574,hp:20,story:{journal:{windhaven:{arrivedJob:'warrior',palaceStep:17,patrol:{stage:9}},
   harvest:{i:15,accepted:true,kills:0,items:0,sites:[],paid:[]},entries:{[shadow]:{counts:[0],found:[]}}}}});
  c.document={createElement:()=>({getContext:()=>({fillRect(){},translate(){},rotate(){},arc(){},fill(){},beginPath(){},clearRect(){}})})};
  c.LeafRoads.enter();c.LeafRoads.tick(.16);
@@ -3227,7 +3227,7 @@ test('one cog centipede can drop both quests, with separate physical pickups and
  assert.equal(p.story.journal.entries[shadow].counts[0],0);assert.equal(p.story.journal.harvest.items,0);
  s.pickup();s.collectField(.8);
  for(const dx of [-84,84]){p.x=m.x+dx;s.pickup();s.collectField(.4)}
- for(const id of ['warrior_basic_15_greatsword','shared_vampire_shirt','shared_vampire_pants'])
+ for(const id of ['warrior_basic_20_greatsword','shared_vampire_shirt','shared_vampire_pants'])
   assert.equal(p.gear.inventory.filter(row=>row.itemId===id).length,1,id);
  assert(!p.gear.collection.includes('shared_vampire_cape'));
  p.story=JSON.parse(JSON.stringify(p.story));
@@ -3255,10 +3255,10 @@ function warriorLabWorld(){
  }
  return {...lab,select,fx:c.LeafWarriorLab};
 }
-test('F8 • all warrior stages, twelve errands and ordered fields through Lv.20',()=>{
+test('F8 • all warrior stages, eight errands and ordered fields through Lv.25',()=>{
  const {get,f8,c,p,s,fx,select}=warriorLabWorld(),all=fx.rows();
- assert.equal(all.length,44);
- assert.equal(new Set(all.map(q=>q.id)).size,44);
+ assert.equal(all.length,45);
+ assert.equal(new Set(all.map(q=>q.id)).size,45);
  f8();const maps=get('lab-map').options;
  const road=maps.map(o=>fx.order(c.MAPS[+o.value]?.storyId)).filter(n=>n>=0);
  assert.deepEqual(road,Array.from({length:23},(_,i)=>i));
@@ -3284,7 +3284,7 @@ test('F8 • all warrior stages, twelve errands and ordered fields through Lv.20
 test('F8 • Arden offer vs combat, map-only inspection, return, level controls and final report',async()=>{
  const {get,f8,c,p,s,select}=warriorLabWorld();
  select('harvest:20');
- assert.equal(p.level,20);assert.equal(p.map,s.ids.ashgate);assert(!c.LeafHarvest.boss());
+ assert.equal(p.level,25);assert.equal(p.map,s.ids.ashgate);assert(!c.LeafHarvest.boss());
  assert(Math.abs(p.x-1350)<90);
  f8();get('lab-accept').onclick();await new Promise(done=>setImmediate(done));
  assert(p.story.journal.harvest.accepted);
@@ -3353,7 +3353,7 @@ test('F8 • patrol thresholds, training order, saving a warrior then returning 
  const journal=JSON.stringify(p.story.journal);
  c.confirm=()=>false;select('dream');assert.equal(p.job,'warrior');assert.equal(JSON.stringify(p.story.journal),journal);
  c.confirm=()=>true;select('dream');assert.equal(p.level,1);assert(!p.job);
- select('harvest:22');assert.equal(p.level,20);assert.equal(p.job,'warrior');assert.equal(p.map,s.ids.caldeonAcademy);
+ select('harvest:22');assert.equal(p.level,25);assert.equal(p.job,'warrior');assert.equal(p.map,s.ids.caldeonAcademy);
 });
 
 test('F8 • switching job or section never mixes quest lines or changes the save',()=>{
@@ -3381,11 +3381,11 @@ test('F8 • switching job or section never mixes quest lines or changes the sav
  }
  assert.equal(ids.length,new Set(ids).size);
  assert.equal(ids.length,32+L.debugRoutes().length+fx.rows().length);
- labChoice(get,'job','warrior');labChoice(get,'filter','20');
+ labChoice(get,'job','warrior');labChoice(get,'filter','25');
  assert.equal(section.value,'ashgate');
  assert.deepEqual(stage.options.map(o=>o.value),['harvest:20','harvest:21','harvest:22']);
  labChoice(get,'section','side');assert.equal(level.value,'');
- assert.equal(stage.options.length,12);
+ assert.equal(stage.options.length,8);
  labChoice(get,'job','mage');
  assert.deepEqual(stage.options.map(o=>o.value),['departure:mage']);
  assert.equal(JSON.stringify(p),prior);f8();

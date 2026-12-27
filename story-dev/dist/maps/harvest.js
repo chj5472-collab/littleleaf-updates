@@ -273,7 +273,7 @@ window.LeafHarvestMaps=(()=>{
    ids[id]=maps.push({storyId:id,name:fields[id][0],journey,skin:0,xp:0,goal:0,music:gateFields.includes(id)?get('ag_road').music:'cloverCaravan'})-1;
   }
   const town=get('boriyeoul');
-  Object.assign(town,{width:3152,labSpawn:2832,platforms:[{x:1254,y:245,w:171}]});
+  Object.assign(town,{range:'Lv.15~20',width:3152,labSpawn:2832,platforms:[{x:1254,y:245,w:171}]});
   town.spring.x=2180;
   TerrainTraversal.install(town,{movers:[],climbs:[{type:'rope',id:'bori-hill',x:1300,top:245,bottom:574}]});
   town.leafField=village(town);
@@ -294,9 +294,9 @@ window.LeafHarvestMaps=(()=>{
     j.hunt=Object.assign(j.hunt||{},{id,min,max,width:m.width,platforms:m.platforms,slots});
    }else{
     m.platforms=[];delete m.traversal;
-    if(m.spring){m.spring.x=542;m.min=17;m.range='Lv.17~20'}
-    if(id==='ag_under'){m.min=19;m.range='스토리 전용'}
-    if(id==='ag_keep'){m.min=20;m.range='Lv.20 · 보스'}
+    if(m.spring){m.spring.x=542;m.min=20;m.range='Lv.20~25'}
+    if(id==='ag_under'){m.min=23;m.range='스토리 전용'}
+    if(id==='ag_keep'){m.min=25;m.range='Lv.25 · 보스'}
    }
   }
   place(town,[

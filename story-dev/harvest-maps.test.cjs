@@ -308,8 +308,8 @@ test('Arden is story-controlled. Phase 2 is stronger. Clear does not auto-advanc
  const c=setup(),roads=c.LeafRoads;
  c.go('ag_keep');await Promise.resolve();
  roads.tick(.2);assert.equal(c.mobs.length,0);
- c.p.story.journal.harvest={i:19,accepted:true,kills:0,sites:[],paid:[]};
- roads.tick(.2);const b=c.mobs[0];assert(b.roadBoss&&b.level===20);
+ c.p.level=25;c.p.story.journal.harvest={i:19,accepted:true,kills:0,sites:[],paid:[]};
+ roads.tick(.2);const b=c.mobs[0];assert(b.roadBoss&&b.level===25);
  b.hp=b.maxHP/2;
  const moves=new Set();
  for(let i=0;i<3100;i++){

@@ -95,11 +95,11 @@
  const playing=()=>warrior?.current();
  const jobPicker=el('job'),sectionPicker=el('section'),filter=el('filter'),preset=el('preset');
  preset.add(new Option('직접 입력',''));
- for(let n=1;n<=20;n++){
+ for(let n=1;n<=25;n++){
   preset.add(new Option('Lv.'+n,String(n)));
  }
  preset.onchange=()=>{if(preset.value)el('level').value=preset.value};
- el('level').oninput=()=>{const n=Number(el('level').value);preset.value=n>=1&&n<=20?String(n):''};
+ el('level').oninput=()=>{const n=Number(el('level').value);preset.value=n>=1&&n<=25?String(n):''};
  function buttons(){
   const q=selected(),enabled=(!q&&!p.job)||warrior?.supported();
   el('jump').disabled=!enabled||!el('stage').value;
@@ -125,7 +125,7 @@
   for(const [n,i] of maps.entries()){
    const m=MAPS[i],job=jobOf(m);
    const name=m.name;
-   const detail=m.storyId==='cave'?' · Lv.10 보스':m.storyId==='ag_keep'?' · Lv.20 보스 · 아르덴':m.journey||m.caldeon&&m.range?.startsWith('Lv.')?' · '+m.range:m.caldeon?' · Lv.10':'';
+   const detail=m.storyId==='cave'?' · Lv.10 보스':m.storyId==='ag_keep'?' · Lv.25 보스 · 아르덴':m.journey||m.caldeon&&m.range?.startsWith('Lv.')?' · '+m.range:m.caldeon?' · Lv.10':'';
    addChoice(select,String(n+1).padStart(2,'0')+' · '+name+detail,i,job);
    if(m.storyId==='caldeonBarracks'&&m.leafField?.setNight)
     addChoice(select,'기사단 생활관 · 침실 (밤)',nightRoom,job);
@@ -223,7 +223,7 @@
   const {finished,total,route}=fillStages(chapter);
   const live=playing();
   el('status').textContent=custom.name+'  ·  Lv.'+p.level+'  /  '+MAPS[p.map].name+'  /  '+(live?.title||route?.title||chapter?.current()?.title||(finished?'현재 스토리 완료':s.current()?.title)||'자유 테스트')+'  '+(p.story?.items?.join(' · ')||'');
-  el('level').value=p.level;preset.value=p.level<=20?String(p.level):'';fillMaps();
+  el('level').value=p.level;preset.value=p.level<=25?String(p.level):'';fillMaps();
   for(const k of ['god','lines'])el(k).setAttribute('aria-pressed',s[k]);
   for(const k of ['near','move','hide','line','accept','finish'])el(k).disabled=!s.match()||p.story.status==='done';
   if(chapter){

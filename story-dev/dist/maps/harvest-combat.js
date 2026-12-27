@@ -7,17 +7,17 @@ window.LeafHarvestCombat=(()=>{
  }
  define('barleyMouse','보리쥐',15,0,89,55,27,'seed',59,0);
  define('plumpSparrow','통통참새',16,1,86,60,26,'fan',60,0);
- define('strawRaccoon','밀짚너구리',16,2,109,69,33,'roll',71,245);
- define('stoneGoat','돌뿔염소',17,3,124,76,40,'slam',83,154,122);
- define('chestnutHedgehog','밤송이고슴도치',17,4,99,57,32,'quills',63,0);
- define('maneBoar','숲갈기멧돼지',18,5,134,83,44,'rush',95,304);
- define('ram','쇠머리산양',17,0,128,81,40,'butt',82,233,32);
- define('beak','투구까마귀',18,1,94,70,30,'feather',66,0);
- define('rust','녹슨 창병',18,2,144,84,35,'lance',98,74);
- define('coil','톱니지네',18,3,119,58,36,'saw',73,182);
- define('hound','잿더미 사냥개',19,4,123,79,39,'pounce',76,208,90);
- define('pike','사슬기병',20,5,144,95,45,'flail',109,275);
- define('arden','문지기 아르덴',20,6,320,225,101,'gate',136,0);
+ define('strawRaccoon','밀짚너구리',17,2,109,69,33,'roll',71,245);
+ define('stoneGoat','돌뿔염소',18,3,124,76,40,'slam',83,154,122);
+ define('chestnutHedgehog','밤송이고슴도치',19,4,99,57,32,'quills',63,0);
+ define('maneBoar','숲갈기멧돼지',20,5,134,83,44,'rush',95,304);
+ define('ram','쇠머리산양',20,0,128,81,40,'butt',82,233,32);
+ define('beak','투구까마귀',21,1,94,70,30,'feather',66,0);
+ define('rust','녹슨 창병',22,2,144,84,35,'lance',98,74);
+ define('coil','톱니지네',22,3,119,58,36,'saw',73,182);
+ define('hound','잿더미 사냥개',23,4,123,79,39,'pounce',76,208,90);
+ define('pike','사슬기병',24,5,144,95,45,'flail',109,275);
+ define('arden','문지기 아르덴',25,6,320,225,101,'gate',136,0);
  const clamp=(v,l,r)=>Math.max(l,Math.min(r,v));
  function setup(m){
   const def=spec[m.monsterId];

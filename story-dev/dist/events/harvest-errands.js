@@ -18,7 +18,7 @@ window.LeafHarvestErrands=(()=>{
     '보리밭이랑 풍차 언덕에 두 마리씩, 여울목 숲길에 한 마리가 보였대요. 가까이 가서 불러 주면 집으로 돌아올 거예요.'],
    thanks:'하나, 둘, 셋, 넷…… 다섯! 아휴, 저 막내 좀 봐요. 집에 오자마자 또 빗장부터 건드리잖아요!'},
   // Retain the original save key, including completed reward receipts.
-  {id:'side:mill-repair',title:'밀가루 도둑의 정체',npcId:'barley_emil',npc:'풍차지기 에밀',home:town,x:380,level:16,
+  {id:'side:mill-repair',title:'밀가루 도둑의 정체',npcId:'barley_emil',npc:'풍차지기 에밀',home:town,x:380,level:17,
    sites:crumbs,label:'빵 부스러기 조사',total:5,
    intro:['기사님, 혹시 제 앞치마 뒤에 뭐가 붙어 있나요?',
     '@잠깐만요. 여기 하얀 발자국 두 개가 찍혀 있네요. 아주 작은데요?',
@@ -38,14 +38,14 @@ window.LeafHarvestErrands=(()=>{
     '@그런데 에밀 씨 몫엔 딱딱한 끄트머리만 남았는데요?',
     '……이상하네요. 분명 제가 직접 나눴는데.',
     '내일부턴 빵을 두 개씩 싸 와야겠어요. 너도 이젠 주머니 뒤지지 말고 정문으로 와. 알았지?']},
-  {id:'side:shadow-cloak',title:'어둠을 머금은 망토',npcId:'gara',npc:'퇴역병 가람',home:'ashgate',x:2030,level:18,
+  {id:'side:shadow-cloak',title:'어둠을 머금은 망토',npcId:'gara',npc:'퇴역병 가람',home:'ashgate',x:2030,level:20,
    label:'어둠의 기운',total:30,
    offer:['이 낡은 망토 말인가? 내가 관문을 지킬 적에 입던 거지. 밤이 깊어질수록 옷감이 오히려 단단해지곤 했어.',
     '잿빛 관문의 일반 몬스터가 떨어뜨리는 어둠의 기운을 서른 개 모아 오게. 그 기운으로 올을 다시 엮어 자네에게 주겠네.'],
    thanks:'한 올 한 올 검붉은 빛이 도는군. 됐다. 이제 이 망토는 자네 거야. 어두운 길을 지날 때 등 뒤를 지켜 줄 걸세.'}
  ];
  const [flock,trail,cloak]=defs;
- defs.push({id:'side:boar-glen',home:town,field:'boarGlen',monster:'maneBoar',level:17,
+ defs.push({id:'side:boar-glen',home:town,field:'boarGlen',monster:'maneBoar',level:19,
   title:'보리 자루를 지켜라',npcId:'barley_bruno',npc:'농장주 브루노',x:620,
   label:'숲갈기멧돼지 토벌',total:50,
   intro:['이상하군. 포대에 구멍이 나긴 했는데, 어째 죄다 같은 높이에 두 개씩이야.','@구멍 사이가 제 손 한 뼘은 되겠는데요. 쥐가 낸 자국치곤 너무 커요.',
@@ -60,7 +60,9 @@ window.LeafHarvestErrands=(()=>{
    offer:['골짜기에서 수레가 한 번 흔들리더니 보리가 줄줄 새더군. 멧돼지 녀석들이 엄니로 자루를 다 찢어 놨어.',
    '늙은 참나무 골짜기에서 숲갈기멧돼지 50마리를 잡고 내게 돌아와 줘.'],
   thanks:'자네가 다녀간 뒤로는 보리 한 톨 안 흘리고 돌아왔어. 이제야 수확한 보리를 안심하고 실어 나르겠군!'});
- const hunts=[
+ // Only grandfather already accepted hunts if the save is past the new story step.
+ // Earlier saves transfer the counter at main quest acceptance instead.
+ const retired=[
   {monster:'ram',field:'ag_road',level:17,title:'구겨진 배달 쪽지',npcId:'pio',npc:'종이장이 피오',x:2360,
    label:'쇠머리산양 토벌',offer:['배달 수레에 뿔 자국이 선명하죠? 덕분에 편지가 죄다 구겨졌어요.',
     '수레바퀴 고개에서 쇠머리산양 50마리를 잡고 제게 돌아와 주세요.'],
@@ -78,7 +80,7 @@ window.LeafHarvestErrands=(()=>{
     '잿불 마구간에서 잿더미 사냥개 50마리를 잡고 나한테 알려 줘.'],
    thanks:'이제 밧줄을 가져올 수 있겠어. 다음엔 권양기가 멈추기 전에 갈아 두지.'}
  ];
- for(const d of hunts)defs.push({...d,id:'side:ashgate-'+d.monster,home:'ashgate',total:50});
+ for(const [i,d] of retired.entries())defs.push({...d,id:'side:ashgate-'+d.monster,home:'ashgate',total:50,legacy:24+i});
  const area=()=>MAPS[p.map]?.storyId;
  const gateField=()=>window.LeafHarvestMaps?.gateFields.includes(area());
  const index=id=>Story.ids[id]??MAPS.findIndex(m=>m?.storyId===id);
@@ -86,10 +88,11 @@ window.LeafHarvestErrands=(()=>{
  const paid=d=>!!entry(d)?.receipt||d===cloak&&!!p.gear?.claimed?.[d.id];
  const count=d=>paid(d)?d.total:entry(d)?.counts[0]||0;
  function phase(d){
-  if(!p?.story||!p.job||p.level<d.level)return null;
+  if(!p?.story||!p.job)return null;
   if(paid(d))return 'completed';
+  if(d.legacy&&(!entry(d)||!LeafHarvest.passed(d.legacy)||p.story.journal.harvest?.transferred?.[d.legacy]))return null;
   if(entry(d))return count(d)>=d.total?'ready':'active';
-  if(!LeafHarvest.unlocked()||index(d.home)<0)return null;
+  if(p.level<d.level||!LeafHarvest.unlocked()||index(d.home)<0)return null;
   if((d===cloak||d.monster)?area()!==d.home:!LeafHarvest.connected())return null;
   return 'available';
  }
@@ -358,7 +361,7 @@ window.LeafHarvestErrands=(()=>{
   return orb;
  }
  function debugStages(){
-  return defs.map(d=>({id:d.id,title:d.title,npcId:d.npcId,level:d.level,home:d.home,x:d.x,ordered:d===trail,
+  return defs.filter(d=>!d.legacy).map(d=>({id:d.id,title:d.title,npcId:d.npcId,level:d.level,home:d.home,x:d.x,ordered:d===trail,
    sites:d.sites?.map(([id,f])=>[id,Math.round(MAPS[index(id)].width*f)]),field:d===cloak?'ag_road':d.field}));
  }
  return Object.freeze({debugStages,hasNpc,speakAt,quests,items,roll,collect,needed,nameOf,talk,draw,art});

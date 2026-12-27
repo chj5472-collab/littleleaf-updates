@@ -4,7 +4,7 @@ window.LeafHarvest=(()=>{
  const town='boriyeoul',gate='ashgate',home='caldeonAcademy';
  const names={player:'모험가',kyle:'카일',barley_howard:'촌장 하워드',barley_bruno:'농장주 브루노',barley_emil:'풍차지기 에밀',
   barley_betty:'목동 베티',barley_lucy:'루시',barley_theo:'테오',barley_marta:'요리사 마르타',edda:'성문대장 에다',
-  ren:'마부 렌',otto:'기관사 오토',lin:'신호수 린',black_cloak:'검은 망토의 남자',knightCommander:'기사단장',unknown:'???'};
+  pio:'종이장이 피오',ren:'마부 렌',otto:'기관사 오토',lin:'신호수 린',black_cloak:'검은 망토의 남자',knightCommander:'기사단장',unknown:'???'};
  const line=(npcId,line,expression='neutral')=>({npcId,speaker:names[npcId],line,expression});
  const me=(s,e)=>line('player',s,e),k=(s,e)=>line('kyle',s,e),elder=s=>line('barley_howard',s),captain=s=>line('edda',s,'serious');
  const villager=id=>(s,e)=>line('barley_'+id,s,e);
@@ -55,7 +55,7 @@ window.LeafHarvest=(()=>{
      me('네, 맡겨 주세요. ……그런데 이쪽은 이제 놔도 될까요?'),
      line('barley_bruno','아차, 자네가 아직 잡고 있었지! 자, 마지막 한 땀…… 됐다. 이제 놔도 돼!','happy')
     ]})),
-  row(15,'참새와의 전쟁','barley_bruno',455,[
+  row(16,'참새와의 전쟁','barley_bruno',455,[
    me('브루노 씨, 통통참새 60마리를 잡고 왔습니다. 남은 보리는 다 거두셨어요?'),
    line('barley_bruno','그럼! 자네 덕에 마지막 한 단까지 무사히 거뒀네.','happy'),
    me('다행이네요. 그런데…… 허수아비가 왜 맨머리죠?'),
@@ -75,7 +75,7 @@ window.LeafHarvest=(()=>{
      line('barley_bruno','그래 주겠나? 그럼 보리밭 너머 참새 둥지 들판에서 통통참새 60마리만 잡아 주게.'),
      line('barley_bruno','나도 얼른 사람들을 불러오겠네. 해 지기 전에 다 거두려면 서둘러야지!','determined')
     ]})),
-  row(16,'사라진 밀가루','barley_emil',1260,[
+  row(17,'사라진 밀가루','barley_emil',1260,[
    me('에밀 씨, 밀짚너구리 40마리를 몰아내고 밀가루도 다섯 자루 찾아왔어요.'),
    emil('하나, 둘…… 다섯! 여기 파란 실로 묶인 것까지, 전부 제가 빻은 게 맞아요!','relieved'),
    me('굴 입구에 자루를 차곡차곡 쌓아 놨더라고요. 맨 위에는 솔방울도 하나 올려놓고요.'),
@@ -97,7 +97,7 @@ window.LeafHarvest=(()=>{
      emil('기사님, 풍차 언덕에서 밀짚너구리 40마리를 몰아내고 사라진 밀가루 다섯 자루를 찾아 주실래요?'),
      me('제가 발자국을 따라가 볼게요. 남은 열다섯 자루는 먼저 마르타 씨한테 보내 주세요.')
     ]})),
-  row(16,'말썽꾸러기','barley_betty',310,[
+  row(18,'말썽꾸러기','barley_betty',310,[
    me('베티 씨, 돌뿔염소 70마리를 막고 왔어요. 울타리는 좀 어때요?'),
    betty('마지막 못까지 다 박았어요. 보세요, 제가 이렇게 매달려도 끄떡없죠?','happy'),
    me('이제 내려오셔도 될 것 같은데요. 뒤에서 양들이 따라 하고 있어요.'),
@@ -116,7 +116,7 @@ window.LeafHarvest=(()=>{
      me('제가 능선으로 가 볼게요. 그동안 울타리를 마저 고치세요.'),
      betty('정말요? 그럼 풍차 언덕 너머 돌뿔 능선에서 돌뿔염소 70마리만 막아 주세요!')
     ]})),
-  row(16,'누가 더 강할까?','kyle',1590,[
+  row(18,'누가 더 강할까?','kyle',1590,[
    k('드디어 왔네. 자, 목검 받아. 아까부터 꼬맹이들이 우리 둘 중 누가 더 세냐고 묻잖아.'),
    me('열한 포대나 나른 네가 더 세다고 해 주지 그랬어.','happy'),
    k('그랬더니 나보고 짐 나르기 말고 검으로도 이길 수 있냐더라. 먼저 어깨에 닿으면 이기는 거다.'),
@@ -127,7 +127,7 @@ window.LeafHarvest=(()=>{
    k('……비긴 걸로 하자.'),me('그래. 다음에도 포대는 반씩 나르는 거다.'),
    lucy('저기, 기사님! 이번엔 저희랑도 놀아 주시면 안 돼요?'),
    k('너부터 가 봐. 난 이거 돌려주고 올게.')]),
-  row(17,'아이들의 비밀','barley_lucy',620,[
+  row(18,'아이들의 비밀','barley_lucy',620,[
    theo('다 찾았다! 이건 누나 거, 이건 내 거…… 이건 기사님 거!'),
    me('보리 이삭으로 만든 검이네? 이 손잡이도 너희가 직접 엮은 거야?'),
    lucy('네! 기사님 건 손이 크니까 두 번 감았어요. 축제에선 진짜 칼 들면 안 돼요. 이걸 차고 와요!','happy'),
@@ -147,13 +147,13 @@ window.LeafHarvest=(()=>{
      lucy('사람들이 오가다 밟으면 다 부서질 텐데…… 기사님, 보물 세 개를 같이 찾아 주실래요?','worried'),
      me('물론이지. 발밑을 잘 보고 다녀야겠네.')
     ]}),
-  row(17,'마지막 수확제 준비','barley_marta',1400,[
+  row(19,'마지막 수확제 준비','barley_marta',1400,[
    me('밤송이고슴도치 60마리를 몰아냈어요. 사과 수레는 무사히 도착했나요?'),
    marta('저기 빈 바구니들 보이지? 사과는 벌써 다 썰어서 빵 속에 넣었단다. 자, 하나 먹어 봐. 뜨거우니까 살살 불어서.'),
    me('앗, 뜨거……! 그런데 이 맛, 어릴 때 먹던 빵이랑 똑같아요.','startled'),
    marta('그럼 하나 더 싸 줄게. 이건 자네 몫이야.'),
    me('두 개만 더 부탁드려도 될까요? 제가 작은 대장님한테 받은 임무가 있어서요.'),
-   marta('루시랑 테오 말이지? 벌써 챙겨 놨단다. 어서 촌장님께 가 봐. 다들 첫 빵을 자르려고 기다리고 있어.','happy')],
+   marta('루시랑 테오 말이지? 벌써 챙겨 놨단다. 그런데 촌장님이 골짜기 쪽을 몇 번이나 살피시더라. 무슨 일인지 한번 여쭤봐 줄래?','happy')],
    hunt('brookwoodTrail','밤송이고슴도치',60,'여울목 숲길에서 밤송이고슴도치 60마리를 몰아내고 마르타에게 돌아가기',{
     offer:()=>[
      me('마르타 씨, 루시한테 들었어요. 아직도 사과 수레가 안 왔나요?'),
@@ -166,7 +166,7 @@ window.LeafHarvest=(()=>{
      marta('아이들이 일 년 내내 기다린 사과빵인데…… 수레가 지나가게 여울목 숲길에서 밤송이고슴도치 60마리만 몰아내 주겠어?'),
      me('바로 다녀올게요. 저도 그 사과빵 맛이 궁금해졌거든요.','happy')
     ]})),
-  row(17,'오랜만의 평화','barley_howard',810,[
+  row(19,'오랜만의 평화','barley_howard',810,[
    elder('올해는 보리를 지켜 준 기사님도, 검을 손수 엮은 작은 기사님들도 있지. 자, 다 같이 첫 빵을 잘라 주겠나?'),
    theo('잠깐만요! 이거…… 보리 검으로요?!','startled'),
    lucy('그걸로 어떻게 잘라! 기사님, 저희가 빵을 잡을게요.'),
@@ -178,7 +178,7 @@ window.LeafHarvest=(()=>{
    me('이런 풍경, 오랜만이라서.'),k('…….'),
    k('야, 이거 받아. 아까 네 몫까지 챙겨 왔다.'),me('고기네? 넌 벌써 먹었어?'),
    k('아니. 너랑 먹으려고 기다렸지.'),me('……그럼 가자. 이번엔 내가 딱 반으로 나눠 줄게.','happy')]),
-  row(17,'돌아오지 않는 마차','barley_howard',810,[
+  row(20,'돌아오지 않는 마차','barley_howard',810,[
    me('촌장님, 아침부터 길 쪽에 나와 계시네요. 누구 기다리세요?'),
    elder('어젯밤 수확제에 맞춰 오기로 한 마차가 아직도 안 왔네. 마부 렌이 손님들을 태우고 오기로 했거든.'),
    me('밤이 깊어져서 길에서 하루 묵은 건 아닐까요?'),
@@ -186,29 +186,69 @@ window.LeafHarvest=(()=>{
    elder('렌은 아무리 늦어도 아이들 아침 빵 시간은 꼭 지키는 사람이야. 저 애가 저기서 얼마나 기다렸는지……'),
    me('마차가 평소에 다니는 길을 알려 주세요. 제가 마중 나가 보겠습니다.','serious'),
    elder('늙은 참나무 골짜기를 지나면 수레바퀴 고개가 나와. 거기서 마을로 내려오는 길이 하나뿐이라 엇갈리진 않을 걸세.'),
-   me('그럼 수레바퀴 고개부터 살펴볼게요. 테오한테는 빵이 식지 않게 잘 싸 두라고 전해 주세요.')]),
-  row(18,'부서진 마차','ren',1240,[line('ren','말이 갑자기 앞발을 들더니 바퀴가 빠졌어요. 승객들은 성벽 쪽으로 뛰었고요.'),
+   me('그럼 수레바퀴 고개부터 살펴볼게요. 테오한테는 빵이 식지 않게 잘 싸 두라고 전해 주세요.')],{minimum:20}),
+  row(20,'부서진 마차','ren',1240,[line('ren','말이 갑자기 앞발을 들더니 바퀴가 빠졌어요. 승객들은 성벽 쪽으로 뛰었고요.'),
    me('바퀴살이 안쪽에서부터 부서졌어. 저 틈에 낀 건……?','serious')],{base:'ag_road',sites:[600,910,1190],label:'마차의 흔적',start:true}),
-  row(18,'잊을 수 없는 흔적','ren',1240,[line('ren','손 조심해요! 그 잎이 닿은 자리마다 나무가 시커멓게 변했어요.'),me('이 검은 잎…….' ,'serious'),
+  row(20,'잊을 수 없는 흔적','ren',1240,[line('ren','손 조심해요! 그 잎이 닿은 자리마다 나무가 시커멓게 변했어요.'),me('이 검은 잎…….' ,'serious'),
    me('우리 마을이 습격당했을 때도 있었어.','serious'),me('렌 씨, 관문으로 가세요. 에다 대장님께 제가 직접 말씀드릴게요.')],{base:'ag_road'}),
-  row(18,'잿빛 관문','edda',1350,[captain('승객 셋이 아직 안 왔다. 성벽 아래에서 구조 신호가 보였는데 권양기가 멎었어.'),
-   me('검은 잎을 가지고 있던 사람은 못 보셨습니까?'),captain('지금은 사람부터 꺼내야 한다. 오토에게 가 봐라.')],{base:gate}),
-  row(18,'멈춰 버린 권양기','otto',990,[line('otto','마지막 톱니까지 맞았어. 손 떼고, 밧줄 꽉 잡아! 성벽 아래로 내려갈 수 있을 거야.')],
+  row(20,'잿빛 관문','edda',1350,[captain('승객 셋이 아직 안 왔다. 성벽 아래에서 구조 신호가 보였는데 권양기가 멎었어.'),
+   me('검은 잎을 가지고 있던 사람은 못 보셨습니까?'),captain('지금은 사람부터 꺼내야 한다. 피오가 밧줄을 실어 오다 고개에서 발이 묶였어. 피오부터 만나 봐라.')],{base:gate}),
+  row(22,'멈춰 버린 권양기','otto',990,[line('otto','마지막 톱니까지 맞았어. 손 떼고, 밧줄 꽉 잡아! 성벽 아래로 내려갈 수 있을 거야.')],
    {...hunt('ag_lock','톱니지네',0,'옛 권양소에서 톱니지네를 잡고, 녀석들이 떨어뜨린 맞물림 톱니 5개를 주워 와 줘. 그거면 권양기를 고칠 수 있어.',{item:'hoist_cog',itemName:'맞물림 톱니',collectLabel:'톱니지네를 잡고 맞물림 톱니 줍기'}),base:gate}),
-  row(19,'살아남은 사람들','edda',1350,[captain('세 사람 모두 올라왔다. 그런데 누가 밧줄을 베려 했다는군. 린이 마지막으로 그자를 봤다.')],
+  row(23,'살아남은 사람들','edda',1350,[captain('세 사람 모두 올라왔다. 그런데 누가 밧줄을 베려 했다는군. 오토가 끊어진 밧줄을 가져갔으니 살펴보고 와라.')],
    {base:gate,order:'성벽 아래 마을에 고립된 세 명에게 구조 밧줄을 걸어 줘. 전원이 무사한지 내게 보고하고.',field:'ag_under',sites:[410,905,1450],label:'고립된 주민'}),
-  row(19,'그날의 그림자','lin',1660,[line('lin','망토를 두른 사람이 다리로 갔어요. 잠깐, 거기 서요!'),me('그 잎…… 어디서 났어!','angry'),
+  row(24,'그날의 그림자','lin',1660,[line('lin','망토를 두른 사람이 다리로 갔어요. 잠깐, 거기 서요!'),me('그 잎…… 어디서 났어!','angry'),
    line('black_cloak','……살아 있었나?','serious'),me('멈춰!','angry'),line('lin','칼이 허공을 갈랐어요. 벌써 다리 반대편이에요!')],{base:gate}),
-  row(19,'추격','lin',1660,[line('lin','다리 끝에서 그자가 검은 잎을 떨어뜨렸어요. 아르덴 경의 갑옷 틈으로…….'),me('관문을 지키던 사람이 왜 우리 쪽으로 검을……!','serious')],
+  row(24,'추격','lin',1660,[line('lin','다리 끝에서 그자가 검은 잎을 떨어뜨렸어요. 아르덴 경의 갑옷 틈으로…….'),me('관문을 지키던 사람이 왜 우리 쪽으로 검을……!','serious')],
    {...hunt('ag_span','사슬기병',50,'마지막 구름다리의 사슬기병 50마리를 돌파해 주세요. 돌아오시면 제가 본 걸 전부 알려 드릴게요.'),base:gate}),
-  row(20,'타락한 수호자 아르덴','edda',1350,[captain('검을 놓으셨군…… 아직 숨이 붙어 있다! 그런데 아래쪽 받침대가 무너진다!')],
-   {...hunt('ag_keep','아르덴',1,'문지기의 심장으로 가라. 아르덴 경을 쓰러뜨리고 내게 돌아와라. 검은 잎은 맨손으로 만지지 마.',{minimum:20}),base:gate}),
-  row(20,'검을 드는 이유','edda',1350,[me('저기 있다. 지금 놓치면…….' ,'serious'),k('야!!!','angry'),k('여기 사람이 깔렸어! 이쪽 좀 들어 줘!','serious'),
+  row(25,'타락한 수호자 아르덴','edda',1350,[captain('검을 놓으셨군…… 아직 숨이 붙어 있다! 그런데 아래쪽 받침대가 무너진다!')],
+   {...hunt('ag_keep','아르덴',1,'문지기의 심장으로 가라. 아르덴 경을 쓰러뜨리고 내게 돌아와라. 검은 잎은 맨손으로 만지지 마.',{minimum:25}),base:gate}),
+  row(25,'검을 드는 이유','edda',1350,[me('저기 있다. 지금 놓치면…….' ,'serious'),k('야!!!','angry'),k('여기 사람이 깔렸어! 이쪽 좀 들어 줘!','serious'),
    me('……하나, 둘, 셋!'),k('됐어. 다리 빼세요. 천천히.'),me('……사라졌네.'),k('미안하다. 나 혼자서는 안 들려서.'),
    me('아냐. 네가 안 불렀으면…… 저 사람 못 봤을 거야.'),captain('이 잎을 싸 두었다. 칼데온 기사단장께 직접 전해라.')],{base:gate}),
-  row(20,'기사단장의 침묵','knightCommander',788,[line('knightCommander','……그걸 어디서 구했지?','serious'),me('잿빛 관문입니다. 저희 마을에 떨어졌던 것과 같습니다.'),
+  row(25,'기사단장의 침묵','knightCommander',788,[line('knightCommander','……그걸 어디서 구했지?','serious'),me('잿빛 관문입니다. 저희 마을에 떨어졌던 것과 같습니다.'),
    me('단장님도 이 잎을 알고 계십니까?'),line('knightCommander','…….' ,'serious'),line('knightCommander','문을 닫아라. 그리고…… 네가 본 걸 처음부터 말해 다오.','serious')],{base:home})
  ];
+ // Original save indices 0..21 and the completed sentinel 22 are permanent.
+ // Insert new quests in the itinerary without renumbering receipts or cutscenes.
+ const order=[0,1,2,3,4,5,6,7,8,9,23,10,11,12,13,14,24,25,26,15,16,27,17,18,19,20,21];
+ const nextIndex=i=>order[order.indexOf(i)+1]??22;
+ const patrol=(id,level,title,npc,x,field,target,offer,report)=>{
+  const say=text=>line(npc,text);
+  rows[id]=row(level,title,npc,x,[me(target+(id===26?' 50명을 저지했습니다.':' 50마리를 몰아냈습니다.')),say(report)],
+   hunt(field,target,50,{boarGlen:'늙은 참나무 골짜기',ag_road:'수레바퀴 고개',ag_roost:'까마귀 망루',ag_wall:'비탈 성벽',ag_kennel:'잿불 마구간'}[field]+'에서 '+target+(id===26?' 50명을 저지하고 ':' 50마리를 잡고 ')+names[npc]+'에게 보고하기',
+    {base:id===23?town:gate,offer:()=>[say(offer[0]),me(offer[1]),say(offer[2]),me(offer[3],'serious')]}));
+ };
+ patrol(23,19,'수확제의 마지막 손님','barley_howard',1840,'boarGlen','숲갈기멧돼지',[
+  '빵은 다 구워졌는데 골짜기 너머에 사는 가족들이 아직 못 왔네. 멧돼지 떼가 길 한복판에 자리를 잡았다지 뭔가.',
+  '아이들이 빈자리마다 접시를 놓고 있던데, 그분들 자리였군요.',
+  '그래. 늙은 참나무 골짜기에서 숲갈기멧돼지 50마리를 몰아내 주겠나? 그동안 마중 나갈 사람을 모아 두겠네.',
+  '제가 먼저 길을 열겠습니다. 첫 빵은 다 같이 나눠야죠.'],
+  '저기 보게. 아이들이 할머니 손을 잡고 오고 있잖나! 자, 큰 나무 아래로 오게. 이제 첫 빵을 자르세.');
+ patrol(24,20,'끊어진 보급로','pio',2360,'ag_road','쇠머리산양',[
+  '저 종이 뭉치 좀 보세요. 수레 옆판을 뿔로 뚫어 버렸다니까요. 밧줄까지 찢어질까 봐 수레를 두고 왔어요.',
+  '혹시 그 수레에 구조대가 쓸 밧줄이 실려 있나요?',
+  '맞아요. 수레바퀴 고개에서 쇠머리산양 50마리만 몰아내 주세요. 제가 바로 수레를 끌고 올게요.',
+  '밧줄이 늦으면 아래에 있는 사람들이 위험합니다. 서두르죠.'],
+  '덕분에 밧줄은 무사히 도착했어요. 그런데 린이 어디로 내려보내야 할지 모르겠다네요. 신호가 끊겼대요.');
+ patrol(25,21,'꺼져 버린 구조 신호','lin',1660,'ag_roost','투구까마귀',[
+  '아래에서 불빛이 세 번 깜빡였어요. 우리가 깃발로 답해야 하는데…… 벌써 세 번째예요.',
+  '그 깃대 끝에 남은 천 조각이 신호기예요?',
+  '네. 까마귀 망루에 몰려든 투구까마귀 50마리를 쫓아 주시면 새 깃발을 걸 수 있어요.',
+  '아래에서 우릴 기다리고 있을 겁니다. 바로 다녀오죠.'],
+  '저기 답신이 왔어요! 셋 다 옛 권양소 바로 아래에 있대요. 에다 대장님께 성벽 길을 열어 달라고 전해 주세요.');
+ patrol(26,22,'주인 잃은 창','edda',1350,'ag_wall','녹슨 창병',[
+  '권양소로 보낸 순찰대가 되돌아왔어. 길을 막은 창병들 방패에 우리 문장이 새겨져 있다더군.',
+  '아군이라면 왜 길을 막는 거죠?',
+  '그 문장은 십 년 전에 묻어 준 전우들의 것이다. 비탈 성벽의 녹슨 창병 50명을 저지해 줘. 뒤는 내가 맡겠다.',
+  '마차에 있던 검은 잎이 여기까지…… 먼저 길부터 열겠습니다.'],
+  '수고했다. 빈 갑옷을 일으킨 자는 반드시 찾아내겠다. 우선 오토에게 가서 권양기를 고치는 걸 도와줘.');
+ patrol(27,23,'잿더미 속의 발자국','otto',990,'ag_kennel','잿더미 사냥개',[
+  '이 밧줄 좀 봐. 닳아서 끊어졌다면 끝이 이렇게 반듯할 리가 없잖아.',
+  '누군가 사람들이 매달린 밧줄을 잘랐다는 겁니까?',
+  '그래. 재 위에 찍힌 장화 자국이 잿불 마구간으로 이어져. 잿더미 사냥개 50마리를 몰아내 주면 내가 그 뒤를 살펴볼게.',
+  '발자국이 지워지기 전에 가죠.'],
+  '구름다리 쪽 울타리에 검은 망토 자락이 걸려 있었어. 린이 그쪽을 지켜보고 있었으니 어서 가 봐!');
  const location=()=>MAPS[p.map]?.storyId;
  const index=id=>Story.ids[id]??MAPS.findIndex(m=>m?.storyId===id);
  const journal=()=>p?.story?.journal;
@@ -242,13 +282,17 @@ window.LeafHarvest=(()=>{
   if(!unlocked())return;
   return journal().harvest??=empty();
  }
+ function passed(i){
+  const at=journal()?.harvest?.i;
+  return at===22||order.indexOf(at)>order.indexOf(i);
+ }
  const current=s=>s&&(s.i<2||connected())?rows[s.i]:undefined;
  const ready=(s,q)=>(!q.total||s.kills>=q.total)&&(!q.item||s.items>=5)&&(!q.sites||s.sites.length===q.sites.length);
  const issued=(s,q)=>!!(s.accepted||q.start);
  const xp=q=>Math.round(xpToNextLevel(q.level)*.2);
- const blocked=q=>p.level<(q.minimum||0);
+ const blocked=q=>p.level<(q.minimum||0)&&!(q.field==='ag_keep'&&journal().harvest?.kills);
  const ids={'보리쥐':['barleyMouse','barleyRat'],'통통참새':['plumpSparrow','chubbySparrow'],'밀짚너구리':['strawRaccoon'],
-  '돌뿔염소':['stoneGoat','stoneHornGoat'],'밤송이고슴도치':['chestnutHedgehog'],'톱니지네':['coil'],'사슬기병':['pike'],'아르덴':['arden']};
+  '돌뿔염소':['stoneGoat','stoneHornGoat'],'밤송이고슴도치':['chestnutHedgehog'],'숲갈기멧돼지':['maneBoar'],'쇠머리산양':['ram'],'투구까마귀':['beak'],'녹슨 창병':['rust'],'잿더미 사냥개':['hound'],'톱니지네':['coil'],'사슬기병':['pike'],'아르덴':['arden']};
  const items={barley_flour:'밀가루 자루',hoist_cog:'맞물림 톱니'};
  const seen=new WeakSet();
  function roll(m,random=Math.random){
@@ -288,7 +332,7 @@ window.LeafHarvest=(()=>{
   }
  }
  function destination(s,q){
-  if(blocked(q))return 'ag_span';
+  if(blocked(q))return q.minimum===20?'boarGlen':'ag_span';
   return issued(s,q)&&!ready(s,q)?q.field||q.base:q.base;
  }
  function nextStop(goal){
@@ -300,9 +344,9 @@ window.LeafHarvest=(()=>{
  function instruction(){
   const s=state(),q=current(s);
   if(!q)return;
+  if(blocked(q))return q.minimum+'레벨 달성 후 '+names[q.npc]+'에게 돌아가기';
   const hint=guidance();
   if(hint?.length)return hint[1];
-  if(blocked(q))return q.minimum+'레벨 달성';
   if(q.auto)return '보리여울 마을 도착';
   if(issued(s,q)&&!ready(s,q)){
    const goals=[];
@@ -358,8 +402,9 @@ window.LeafHarvest=(()=>{
  }
  function log(){
   const s=state();if(!s)return [];
-  return rows.slice(0,s.i+Number(!!current(s))).map((q,i)=>{
-   const done=s.i>i,started=done||issued(s,q),report=!done&&started&&ready(s,q);
+  const stop=s.i===22?order.length:order.indexOf(s.i);
+  return order.slice(0,stop+Number(!!current(s))).filter(i=>i<23||s.paid[i]!=null||s.i===i).map(i=>{
+   const q=rows[i],done=s.i!==i,started=done||issued(s,q),report=!done&&!blocked(q)&&started&&ready(s,q);
    const target=done?q.base:destination(s,q);
    const map=index(target),objectives=[];
    function add(kind,label,n,total){objectives.push({kind,label,count:done?total:n,total})}
@@ -374,7 +419,7 @@ window.LeafHarvest=(()=>{
    }else add('talk',names[q.npc]+'에게 '+(q.start?'말 걸기':'보고'),0,1);
    return {id:'harvest:'+(i+1),level:q.level,title:q.title,type:'main',npcId:q.npc,npc:names[q.npc],
     requestMap:index(q.base),map,region:MAPS[map]?.name||'',targetNpcId:target===q.base?q.npc:undefined,
-    description:report?names[q.npc]+'에게 보고':q.order||objectives[0].label,objectives,
+    description:!done&&blocked(q)?instruction():report?names[q.npc]+'에게 보고':q.order||objectives[0].label,objectives,
     status:done?'completed':report?'ready':'active',claimed:done,reward:{xp:done?s.paid[i]:xp(q),coins:0,items:[]}};
   });
  }
@@ -418,12 +463,22 @@ window.LeafHarvest=(()=>{
    const steps=mode==='offer'?[dialogue(...(q.offer?.()??[line(q.npc,q.order)]))]:script(i,q,r);
    const result=await StoryEvents.play(steps);
    if(!['complete','skip'].includes(result)||owner!==p||slot!==activeCharacterSlot||p.map!==map||state()!==s||s.i!==i)return;
-   if(mode==='offer')s.accepted=true;
+   if(mode==='offer'){
+    s.accepted=true;
+    if(i>=24){
+     const legacy='side:ashgate-'+ids[q.target][0],j=journal(),old=j.entries?.[legacy];
+     if(old&&!s.transferred?.[i]){
+      s.kills=old.receipt?q.total:Math.min(q.total,old.counts?.[0]||0);
+      (s.transferred??={})[i]=true;
+      if(j.pins)j.pins=j.pins.filter(id=>id!==legacy);
+     }
+    }
+   }
    else{
     const award=xp(q);
     const unpaid=s.paid[i]==null;
     if(unpaid)s.paid[i]=award;
-    s.i++;s.accepted=false;s.sites=[];s.kills=s.items=0;
+    s.i=nextIndex(i);s.accepted=false;s.sites=[];s.kills=s.items=0;
     if(unpaid)gainXP(award);
    }
    save();hud();
@@ -442,8 +497,8 @@ window.LeafHarvest=(()=>{
   return person(q,map)?.x??(map?.harvest&&q===rows[10]?2490:map?.harvest?.hosts?.[q.npc])??q.x;
  }
  function debugStages(){
-  return rows.map((q,i)=>({id:'harvest:'+(i+1),i,title:q.title,level:q.level,home:q.base,npcId:q.npc,
-   x:at(q,MAPS[index(q.base)]),field:q.field,sites:q.sites?.slice(),order:!!q.order,start:q.start,auto:q.auto}));
+  return order.map(i=>{const q=rows[i];return {next:nextIndex(i),id:'harvest:'+(i+1),i,title:q.title,level:q.level,home:q.base,npcId:q.npc,
+   x:at(q,MAPS[index(q.base)]),field:q.field,sites:q.sites?.slice(),order:!!q.order,start:q.start,auto:q.auto}});
  }
  function owns(id){
   const s=state(),q=current(s);
@@ -458,7 +513,10 @@ window.LeafHarvest=(()=>{
   }
   if(location()!==q.base||!near(at(q)))return false;
   if(!owns(q.npc)&&window.LeafHarvestErrands?.speakAt(q.npc))return true;
-  if(blocked(q)){msg(q.minimum+'레벨을 달성한 뒤 다시 찾아오세요.');return true}
+  if(blocked(q)){
+   const text=q.minimum===20?'오늘은 좀 쉬어 가게. 마을에 일손이 더 필요하다는군. 20레벨이 되면 다시 찾아와 주겠나?':'아르덴 경의 검을 막으려면 훈련이 더 필요해. 25레벨을 달성하고 돌아와라.';
+   void StoryEvents.play([dialogue(line(q.npc,text,q.minimum===20?'neutral':'serious'))]);return true;
+  }
   if(q.order&&!s.accepted)void play(s,q,'offer');
   else if(ready(s,q))void play(s,q,'finish');
   else msg(q.order||q.label+'을 모두 확인하세요.');
@@ -580,7 +638,7 @@ window.LeafHarvest=(()=>{
  function art(id){return items[id]?(icons[id]??=icon(id)):null}
  function boss(){
   const s=state();
-  return s?.i===19&&connected()&&s.accepted&&!s.kills&&p.level>=20&&location()==='ag_keep';
+  return s?.i===19&&connected()&&s.accepted&&!s.kills&&p.level>=25&&location()==='ag_keep';
  }
- return Object.freeze({nextStop,instruction,board,guidance,debugStages,festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,nameOf:id=>items[id]});
+ return Object.freeze({passed,nextStop,instruction,board,guidance,debugStages,festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,nameOf:id=>items[id]});
 })();

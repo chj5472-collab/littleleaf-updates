@@ -51,7 +51,7 @@ function setup(){
  for(const [f] of tag.slice(tag.indexOf('events/job-chapters.js')).matchAll(/events\/[\w-]+\.js/g))load(f);
  load('maps/roads30.js');load('events/warrior-harvest.js');
  const h=c.LeafHarvest;
- for(const id of ['boriyeoul','barleyWaves','windmillHill','brookwoodTrail','caldeonAcademy','sparrowField','goatRidge'])
+ for(const id of ['boriyeoul','barleyWaves','windmillHill','brookwoodTrail','caldeonAcademy','sparrowField','goatRidge','boarGlen','ag_roost','ag_kennel'])
   c.Story.ids[id]=c.MAPS.push({storyId:id,name:id,npcs:[],localLinks:[],width:2320})-1;
  c.LeafRoads.install();
  for(let i=0;i<3;i++){
@@ -73,16 +73,19 @@ test('only a promoted warrior arriving after the Lv15 report can start. No slot 
  c.result='skip';h.tick();h.tick();await flush();h.tick();await flush();
  assert.deepEqual(c.awards,[300]);assert.equal(h.log().at(-1).id,'harvest:2');
 });
-test('22 quests, manual reports, fixed XP, ground pickup, reload and solo Arden encounter',async()=>{
+test('27 quests, manual reports, fixed XP, ground pickup, reload and solo Arden encounter',async()=>{
  const {c,h,go}=setup(),s=()=>c.p.story.journal.harvest;
- const check=i=>{assert.equal(s().i,i);assert.equal(h.log().filter(q=>q.status!=='completed').length,Number(i<22));assert.equal(c.awards.length,i)};
+ const seq=[...h.debugStages().map(q=>q.i),22];
+ const check=i=>{assert.equal(s().i,i);assert.equal(h.log().filter(q=>q.status!=='completed').length,Number(i!==22));assert.equal(c.awards.length,seq.indexOf(i))};
  const speak=async(id,x)=>{go(id,x);assert.equal(h.talk(),true,'step '+s().i);await flush()};
  const town=x=>speak('boriyeoul',x),gate=x=>speak('ashgate',x);
  h.tick();await flush();check(1);await town(1590);await town(810);check(3);
  for(const [i,x,map,id,n,item] of [[3,455,'barleyWaves','barleyMouse',60],[4,455,'sparrowField','plumpSparrow',60],
   [5,1260,'windmillHill','strawRaccoon',40,'barley_flour'],[6,310,'goatRidge','stoneGoat',70],
-  [9,1400,'brookwoodTrail','chestnutHedgehog',60],[15,990,'ag_lock','coil',0,'hoist_cog'],[18,1660,'ag_span','pike',50]]){
-  const report=i>=15?gate:town;
+  [9,1400,'brookwoodTrail','chestnutHedgehog',60],[23,1840,'boarGlen','maneBoar',50],
+  [24,2360,'ag_road','ram',50],[25,1660,'ag_roost','beak',50],[26,1350,'ag_wall','rust',50],
+  [15,990,'ag_lock','coil',0,'hoist_cog'],[27,990,'ag_kennel','hound',50],[18,1660,'ag_span','pike',50]]){
+  const report=i>=15&&i!==23?gate:town;
   c.p.level=20;
   check(i);await report(x);check(i);go(map);
   if(item==='hoist_cog'){
@@ -104,30 +107,32 @@ test('22 quests, manual reports, fixed XP, ground pickup, reload and solo Arden 
   check(i);assert.equal(s().kills,n);assert.equal(h.log().at(-1).status,'ready');assert.equal(c.mobs.length,0);
   const ready=h.log().at(-1);
   assert(ready.objectives.length&&ready.objectives.every(o=>o.count===o.total&&o.kind!=='talk'));
-  assert.equal(ready.map,c.Story.ids[i>=15?'ashgate':'boriyeoul']??c.MAPS.findIndex(m=>m.storyId==='ashgate'));
+  assert.equal(ready.map,c.Story.ids[i>=15&&i!==23?'ashgate':'boriyeoul']??c.MAPS.findIndex(m=>m.storyId==='ashgate'));
   if(i===6)assert.equal(ready.objectives[0].monsterId,'stoneGoat');
-  await report(x);check(i+1);assert.equal(c.awards[i],20*h.log()[i].level);
+  await report(x);check(seq[seq.indexOf(i)+1]);assert.equal(c.awards.at(-1),20*h.log()[seq.indexOf(i)].level);
   if(i===6){
    await town(1590);await town(620);await town(225);assert(!h.talk());await town(1180);await town(1870);await town(620);
   }
-  if(i===9){
-   await town(810);await town(810);
+  if(i===23){
+   await town(810);c.p.level=19;await town(810);check(11);c.p.level=20;await town(810);
    for(const x of [600,910,1190,1240,1240])await speak('ag_road',x);
    await gate(1350);
   }
   if(i===15){
    await gate(1350);for(const x of [410,905,1450])await speak('ag_under',x);
-   await gate(1350);await gate(1660);
+   await gate(1350);
+  }
+  if(i===27){await gate(1660);
   }
  }
  check(19);c.p.level=19;await gate(1350);assert(!s().accepted);
- c.p.level=20;await gate(1350);go('ag_keep');assert(h.boss());
+ c.p.level=25;await gate(1350);go('ag_keep');assert(h.boss());
  c.LeafRoads.enter();c.LeafRoads.tick(.2);
  assert.deepEqual(c.mobs.map(m=>m.monsterId),['arden']);
  const boss=c.mobs[0];boss.alive=false;boss.hp=0;c.LeafRoads.killed(boss);
  assert(!h.boss());assert.equal(s().kills,1);assert.equal(s().i,19);
  c.awards.pop();await gate(1350);await gate(1350);await speak('caldeonAcademy',788);check(22);
- assert(!h.talk());assert.equal(s().paid.length,22);
+ assert(!h.talk());assert.equal(s().paid.filter(Number.isFinite).length,27);
 });
 test('a partial development update never issues an unreachable hunt, then resumes without replay',async()=>{
  const {c,h,go}=setup(),links=c.MAPS[0].localLinks;
@@ -155,14 +160,14 @@ function errands(){
 }
 test('Garam trades thirty picked up shadows once, no free cape on a full bag, torso and pants only from kills',()=>{
  const {c,go,api,speak,ledger}=errands(),p=c.p,gear=c.LeafFirstJob;
- p.level=17;go('ashgate',2030);assert(!api.talk());p.level=18;
+ p.level=17;go('ashgate',2030);assert(!api.talk());p.level=20;
  const cape='shared_vampire_cape',key='side:shadow-cloak';
  const live=ledger.session(p,0);
  assert.equal(ledger.groundGear(p,0,cape),null);assert.equal(c.LeafFirstJobDrops.get(gear.get(cape)),null);
  assert.equal(gear.source(p,gear.get(cape),true),'어둠을 머금은 망토');
  assert(!gear.offer(cape));
  speak('ashgate',2030);go('ag_lock');
- const map=c.MAPS[p.map],mob=()=>({road:true,roadSlot:0,source:'ashgate',roadMap:'ag_lock',monsterId:'coil',level:18,paid:true,alive:false});
+ const map=c.MAPS[p.map],mob=()=>({road:true,roadSlot:0,source:'ashgate',roadMap:'ag_lock',monsterId:'coil',level:22,paid:true,alive:false});
  const rolls=[.06,.004999,.004999];
  const pieces=gear.roll(p,0,map,mob(),()=>rolls.shift());
  assert.deepEqual(Array.from(pieces,m=>m.itemId),['shared_vampire_shirt','shared_vampire_pants']);
@@ -184,7 +189,7 @@ test('Garam trades thirty picked up shadows once, no free cape on a full bag, to
  while(live.model.receive('shared_rabbit_hat')){}
  speak('ashgate',2030);assert.equal(api.items()[0].count,30);assert.equal(c.awards.length,0);
  p.gear.inventory.pop();speak('ashgate',2030);c.finish();
- assert.equal(p.gear.inventory.filter(r=>r.itemId===cape).length,1);assert.deepEqual(c.awards,[180]);
+ assert.equal(p.gear.inventory.filter(r=>r.itemId===cape).length,1);assert.deepEqual(c.awards,[200]);
  assert.equal(api.items().length,0);assert.equal(api.quests().find(q=>q.id===key).status,'completed');
 });
 test('sheep can be found in any order, survive reload and pay once on report',()=>{
@@ -203,7 +208,7 @@ test('The five clues for Emil require completed dialogues in order and one manua
  const hill='windmillHill',emil=()=>speak('boriyeoul',380);
  const sites=[.12,.33,.50,.65,.89].map(f=>Math.round(f*c.MAPS[c.Story.ids[hill]].width));
  const reload=()=>{p.story.journal=JSON.parse(JSON.stringify(p.story.journal))};
- assert(!quest());p.level=16;
+ assert(!quest());p.level=17;
  assert.equal(quest().title,'밀가루 도둑의 정체');
  emil();press('Escape');assert.equal(quest().status,'available');
  emil();finish();assert.equal(quest().objectives[0].total,5);
@@ -221,7 +226,7 @@ test('The five clues for Emil require completed dialogues in order and one manua
  emil();press('Escape');assert(!quest().claimed);assert.equal(p.coins||0,0);assert.deepEqual(c.awards,[]);
  emil();finish();reload();assert(quest().claimed);assert(!api.talk());
  go(hill,sites[0]);assert(!api.talk());
- assert.equal(p.coins,700);assert.deepEqual(c.awards,[240]);
+ assert.equal(p.coins,700);assert.deepEqual(c.awards,[255]);
 });
 test('out-of-order repairs in older saves count towards the new clue trail',()=>{
  const {c,go,api}=errands(),p=c.p,id='side:mill-repair';
@@ -246,39 +251,34 @@ test('out-of-order repairs in older saves count towards the new clue trail',()=>
  c.LeafWarriorLab.target(side(sheep));assert(api.talk());
  assert.deepEqual([...p.story.journal.entries[sheep].found],[1,0]);
 });
-test('Lv.15–19 equipment follows live monster levels and both books. Shadows stay on the six gate species',()=>{
- const {c,speak,api}=errands(),p=c.p;
- p.level=20;speak('ashgate',2030);
- const gear=c.LeafFirstJob,stock=Array.from(gear.stock.filter(it=>it.level===15),it=>it.id);
- const set=['shared_vampire_shirt','shared_vampire_pants'],eligible=new Set(['barleyPheasant']),found=new Set();
- assert.equal(stock.length,9);
- for(const id of c.LeafHarvestMaps.hunts){
-  const map=c.go(id),gate=id.startsWith('ag_');
-  for(let n=0;n<9;n++)c.LeafRoads.tick(.16);
-  assert.equal(c.mobs.length,44);
+test('Lv.15, 20 and 25 stock follows each field and both books. Only gate hunts drop shadows',()=>{
+ const {c,speak,api}=errands(),p=c.p,gear=c.LeafFirstJob;
+ p.level=25;speak('ashgate',2030);
+ const set=['shared_vampire_shirt','shared_vampire_pants'];
+ const levels=[15,16,17,18,19,20,20,21,22,22,23,24,25];
+ for(const id of [...c.LeafHarvestMaps.hunts,'ag_keep']){
+  const boss=id==='ag_keep',gate=id.startsWith('ag_')&&!boss;
+  if(boss)p.story.journal.harvest={i:19,accepted:true,kills:0,sites:[],paid:[]};
+  const map=c.go(id),level=levels.shift(),tier=level<20?15:level<25?20:25;
+  c.LeafRoads.tick(.16);assert.equal(c.mobs.length,boss?1:44);
+  const row=c.LeafRoads.monsterBook().find(r=>r.id==='ashgate/'+c.mobs[0].monsterId);
+  assert.equal(row.sources[0].level,level);assert.equal(map.min,level);
+  const listed=c.LeafRoads.getFieldDrops(row).map(d=>d.id);
+  const rate=boss ? .12 : tier===20 ? .025 : .06;
+  for(const it of gear.harvestStock){
+   assert.equal(listed.includes(it.id),it.level===tier,id+' '+it.id);
+   if(it.level!==tier)continue;
+   const src=c.LeafFirstJobDrops.get(it).sources.find(s=>s.mapId===id);
+   assert.equal(src.chance,rate/9);assert(gear.source(p,it,true).includes(row.name));
+  }
+  for(const it of set)assert.equal(listed.includes(it),!boss);
+  assert(!listed.includes('shared_vampire_cape'));
   for(const mob of c.mobs){
+   assert.equal(mob.level,level);
    const m={...mob,alive:false,paid:true};
-   const allowed=m.level>=15&&m.level<=19;
-   if(allowed)eligible.add(m.monsterId);
-   assert.deepEqual(Array.from(gear.roll(p,0,map,m,()=>0),d=>d.itemId),allowed?[stock[0],...set]:[],id);
+   assert.deepEqual(Array.from(gear.roll(p,0,map,m,()=>0),d=>d.itemId),['warrior_basic_'+tier+'_greatsword',...(boss?[]:set)],id);
    assert.equal(gear.roll(p,0,map,m,()=>0).length,0);
    assert.equal(api.roll(m,()=>0),gate?'ash_shadow':undefined,id);
-   const row=c.LeafRoads.monsterBook().find(r=>r.id==='ashgate/'+m.monsterId);
-   const listed=c.LeafRoads.getFieldDrops(row).map(d=>d.id);
-   assert(!listed.includes('shared_vampire_cape'));
-   for(const item of [...stock,...set])assert.equal(listed.includes(item),allowed,id+' '+item);
-   if(gate)found.add(m.monsterId);
-  }
- }
- assert.equal(found.size,6);assert.equal(eligible.size,12);
- for(const id of [...stock,...set]){
-  const item=gear.get(id),sources=c.LeafFirstJobDrops.get(item).sources,text=gear.source(p,item,true);
-  assert.equal(sources.length,12);
-  assert.deepEqual(new Set(sources.map(s=>s.monsterId)),eligible);
-  assert(!text.includes('사슬기병')&&!text.includes('아르덴'));
-  for(const s of sources){
-   assert(text.includes(s.monsterName),id+' '+s.monsterName);
-   assert.equal(s.chance,stock.includes(id) ? .06/9 : .005);
   }
  }
 });
@@ -347,7 +347,7 @@ test('harvest navigation follows live doors, sites, pickups and manual reports a
    assert(e);p.x=e.x;assert.equal(h.guidance()[0],'dropThrough');c.go(e.to);
   }
  };
- start(0);assert.equal(h.guidance().length,0);
+ p.level=25;start(0);assert.equal(h.guidance().length,0);
  for(const q of h.debugStages().slice(1)){
   const s=start(q.i);follow(q.home);
   if(!q.start)assert.equal(h.guidance()[2],q.i===10?2490:q.x,q.title);
@@ -369,7 +369,7 @@ test('harvest navigation follows live doors, sites, pickups and manual reports a
  }
  start(22);assert.equal(h.guidance(),undefined);
  start(19);p.level=19;follow('ag_span');assert.equal(h.guidance().length,0);
- p.level=20;follow('ashgate');assert.equal(h.guidance()[2],1350);
+ p.level=25;follow('ashgate');assert.equal(h.guidance()[2],1350);
 });
 
 test('the tutorial draws the next harvest arrow even without a legacy quest',()=>{
@@ -404,57 +404,30 @@ test('harvest HUD follows the next door, then the hunt counter and the report in
  assert.equal(ui.questText.textContent,'수레바퀴 고개 이동');
  c.go('ag_lock');s.items=3;assert.match(h.instruction(),/3 \/ 5/);
  Object.assign(s,{i:19,accepted:false,items:0});c.p.level=19;c.go('ag_span');
- assert.equal(h.instruction(),'20레벨 달성');
+ assert.equal(h.instruction(),'25레벨 달성 후 성문대장 에다에게 돌아가기');
 });
 
-test('Ashgate patrols count 50 local kills each, coexist with shadows and pay once on report',()=>{
- const {c,go,api,speak}=errands(),p=c.p;
- const fields=[['ag_road','ram',2360,17],['ag_roost','beak',1660,18],['ag_wall','rust',1350,18],['ag_kennel','hound',990,19]];
- const quest=id=>api.quests().find(q=>q.id==='side:ashgate-'+id);
- go('ashgate',2360);
- assert(!quest('ram'));
- for(const [field,id,x,level] of fields){
-  p.level=level;assert.equal(quest(id).status,'available');
-  speak('ashgate',x);const q=quest(id);
-  assert.equal(q.status,'active');assert.equal(q.map,c.Story.ids[field]);
-  assert(q.description.includes(c.MAPS[q.map].name)&&q.description.includes('50마리'));
-  assert.equal(q.objectives[0].monsterId,id);assert.equal(q.objectives[0].total,50);
+test('gate hunts move to main with legacy counts and no duplicate side offers',async()=>{
+ const {c,api,go}=errands(),p=c.p;c.StoryEvents.play=async()=>'complete';
+ p.level=25;go('ashgate',2360);
+ assert(!api.quests().some(q=>q.id.startsWith('side:ashgate-')));
+ for(const [i,id,x] of [[24,'ram',2360],[25,'beak',1660],[26,'rust',1350],[27,'hound',990]]){
+  const s=p.story.journal.harvest={i,accepted:false,kills:0,sites:[],paid:[],items:0};
+  p.story.journal.entries['side:ashgate-'+id]={counts:[33]};
+  go('ashgate',x);assert(c.LeafHarvest.talk());await flush();
+  assert(s.accepted);assert.equal(s.kills,33);
  }
- speak('ashgate',2030);
- c.Story.scatter=m=>{if(api.roll(m,()=>0))api.collect('ash_shadow')};
- for(const [field,id] of fields){
-  c.go(field);c.LeafRoads.tick(.1);
-  const kill=m=>{assert.equal(m.monsterId,id);m.alive=false;m.hp=0;c.LeafRoads.killed(m);api.roll(m,()=>0)};
-  const first=c.mobs[0];
-  for(const change of [{roadSlot:1},{roadMap:'ag_keep'},{roadBoss:true},{source:'debug'},{paid:false}])
-   api.roll({...first,alive:false,paid:true,...change},()=>0);
-  assert.equal(quest(id).objectives[0].count,0);
-  c.mobs.forEach(kill);assert.equal(quest(id).objectives[0].count,44);
-  p.story.journal=JSON.parse(JSON.stringify(p.story.journal));
-  c.go(field);c.LeafRoads.tick(.1);
-  c.mobs.slice(0,5).forEach(kill);assert.equal(quest(id).status,'active');
-  c.mobs.slice(5,7).forEach(kill);
-  const q=quest(id);assert.equal(q.status,'ready');assert.equal(q.map,c.Story.ids.ashgate);
-  assert.equal(q.objectives[0].count,50);assert(!q.claimed);
- }
- assert.equal(api.items()[0].count,30);
- c.awards.length=0;
- for(const [,id,x] of fields){
-  speak('ashgate',x);c.finish();assert.equal(quest(id).status,'completed');assert(!api.talk());
- }
- assert.deepEqual(c.awards,[255,270,270,285]);assert.equal(p.coins,2800);
 });
-
 test('Bruno counts only accepted grove boars, keeps progress on reload and pays once after report',()=>{
  const {c,go,api,speak}=errands(),p=c.p;
  const q=()=>api.quests().find(r=>r.id==='side:boar-glen');
  p.level=16;go('boriyeoul',620);assert(!q());
- p.level=17;assert.equal(q().status,'available');
+ p.level=19;assert.equal(q().status,'available');
  const mob=()=>({monsterId:'maneBoar',road:true,roadMap:'boarGlen',source:'ashgate',alive:false,paid:true,roadSlot:0});
  c.go('boarGlen');api.roll(mob());
  speak('boriyeoul',620);assert.equal(q().region,'늙은 참나무 골짜기');
  assert.match(q().description,/숲갈기멧돼지 50마리/);
- p.level=18;speak('ashgate',2030);
+ p.level=20;speak('ashgate',2030);
  c.go('brookwoodTrail');api.roll({...mob(),roadMap:'brookwoodTrail'});
  c.go('boarGlen');api.roll({...mob(),monsterId:'ram'});
  assert.equal(q().objectives[0].count,0);
@@ -469,5 +442,74 @@ test('Bruno counts only accepted grove boars, keeps progress on reload and pays 
  }
  assert.equal(q().status,'ready');assert.equal(q().region,'보리여울 마을');assert(!q().claimed);
  c.awards.length=0;speak('boriyeoul',620);c.finish();
- assert.equal(q().status,'completed');assert.deepEqual(c.awards,[255]);assert.equal(p.coins,700);
+ assert.equal(q().status,'completed');assert.deepEqual(c.awards,[285]);assert.equal(p.coins,700);
+});
+
+test('15 to 25 rehearsal uses level XP, actual field spawns, simultaneous boar objectives and both gates',async()=>{
+ const {c,api,speak}=errands(),p=c.p,h=c.LeafHarvest;
+ c.Story.ids.caldeonAcademy=c.MAPS.push({storyId:'caldeonAcademy',width:2200,fieldLinks:[]})-1;
+ const game=fs.readFileSync(__dirname+'/../overlay/dist/game.js','utf8');
+ c.xpToNextLevel=vm.runInContext(game.slice(game.indexOf('const jobLevelXp ='),game.indexOf('const advancementArt='))+';xpToNextLevel',c);
+ p.xp=0;
+ const need=()=>c.xpToNextLevel(p.level);
+ c.gainXP=n=>{p.xp+=n;while(p.xp>=need()){p.xp-=need();p.level++}};
+ c.StoryEvents.play=async()=>'complete';
+ c.Story.scatter=m=>{
+  const count=p.story.journal.harvest.items;
+  const loot=h.roll(m,()=>kills%10===0?0:1);
+  if(loot){assert(h.collect(loot));assert.equal(p.story.journal.harvest.items,count+1)}
+  api.roll(m,()=>1);
+ };
+ let kills=0;
+ const visit=(id,x)=>{c.go(id);p.x=x};
+ const talk=async(id,x)=>{visit(id,x);assert(h.talk(),id+' '+x);await flush()};
+ const fight=id=>{
+  c.go(id);c.LeafRoads.tick(.16);
+  const m=c.mobs[0];assert(m&&m.hp>0&&m.touch>0,id);
+  const xp=m.xp;assert(xp>0);kills++;m.alive=false;m.hp=0;c.LeafRoads.killed(m);
+  assert.equal(m.xp,xp);assert(m.paid);
+ };
+ const stages=h.debugStages();assert.equal(stages.length,27);
+ let total=0;
+ for(const stage of stages){
+  const q=h.debugStages().find(row=>row.id===stage.id);
+  assert.equal(h.log().at(-1).id,q.id);
+  if(q.i===23){
+   assert(p.level>=19);speak('boriyeoul',620);
+  }
+  if(q.i===11||q.i===19){
+   const gate=q.i===11?20:25;let extra=0;
+   while(p.level<gate&&extra<50){fight(gate===20?'boarGlen':'ag_span');extra++}
+   assert.equal(p.level,gate);assert.equal(extra,0);
+  }
+  if(q.auto){visit(q.home,q.x);h.tick();await flush();continue}
+  if(q.order)await talk(q.home,q.x);
+  if(q.sites)for(const x of q.sites)await talk(q.field||q.home,x);
+  if(q.field&&!q.sites){
+   kills=0;
+   while(h.log().at(-1).status!=='ready'&&kills<75)fight(q.field);
+   assert.equal(h.log().at(-1).status,'ready',q.title);total+=kills;
+   if(q.i===23){
+    const side=api.quests().find(o=>o.id==='side:boar-glen');
+    assert.equal(side.status,'ready');assert.equal(side.objectives[0].count,50);
+   }
+  }
+  await talk(q.home,q.x);
+  assert.equal(p.story.journal.harvest.i,q.next,q.title);
+ }
+ assert.equal(total,651);assert.equal(h.log().length,27);
+});
+
+test('older saves past the inserted hunts keep only outstanding reports, without fresh offers',()=>{
+ const {c,go,api,speak}=errands(),j=c.p.story.journal;
+ c.p.level=20;j.harvest={i:15,paid:[],accepted:true,items:3,sites:[],kills:0};
+ j.entries['side:ashgate-ram']={counts:[50],found:[]};
+ go('ashgate',2360);
+ const retired=()=>api.quests().filter(q=>q.id.startsWith('side:ashgate-'));
+ assert.deepEqual(Array.from(retired(),q=>q.status),['ready']);
+ speak('ashgate',2360);assert.equal(retired()[0].status,'completed');
+ assert.equal(j.harvest.items,3);assert.equal(j.harvest.i,15);
+ assert(!api.debugStages().some(q=>q.id.startsWith('side:ashgate-')));
+ j.harvest={i:22,paid:[],accepted:false,items:0,sites:[],kills:0};
+ assert(c.LeafHarvest.log().every(q=>q.status==='completed'));
 });

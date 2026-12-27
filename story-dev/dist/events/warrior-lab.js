@@ -121,7 +121,7 @@ window.LeafWarriorLab=(()=>{
   return true;
  }
  function resetHarvest(j,i,accepted){
-  j.harvest={i,kills:0,items:0,sites:[],accepted,paid:j.harvest?.paid||[]};
+  j.harvest={i,transferred:j.harvest?.transferred,kills:0,items:0,sites:[],accepted,paid:j.harvest?.paid||[]};
  }
  function start(q,objective=false){
   if(!supported())return msg('모험가 또는 1차 전사 슬롯에서 사용할 수 있습니다.');
@@ -180,7 +180,7 @@ window.LeafWarriorLab=(()=>{
   if(q.kind==='harvest'){
    const s=j.harvest;
    if(s.i!==q.i)return;
-   resetHarvest(j,q.i+1,false);
+   resetHarvest(j,q.next,false);
    const next=current();
    if(next){
     if(p.level<next.level)level(next.level);

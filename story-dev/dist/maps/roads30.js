@@ -105,6 +105,13 @@ window.LeafRoads=(()=>{
   const base=encounter(level,false,j.part),[hp,touch]=roles[roleOf(j,species)];
   return {...base,hp:Math.round(base.hp*hp),touch:Math.max(1,Math.round(base.touch*touch))};
  }
+ // Harvest chapters award 20% of each recommended level on report.
+ // Size the remaining combat budget by the monster's level, including free hunts.
+ function harvestXP(level,boss){
+  if(boss)return Math.round(xpToNextLevel(level)*.1);
+  const base=Math.round(xpToNextLevel(level)/(level<20?130:110));
+  return Math.max(1,Math.round(base*(p.level>level+4 ? .1 : 1)));
+ }
  const rematchSeconds=24;
  function respawnDelay(m,j,questTarget){
   if(m.roadRematch)return rematchSeconds;
@@ -764,7 +771,7 @@ window.LeafRoads=(()=>{
    const armor=window.LeafSharedArmor,weapon=window.LeafFirstWeapons,api=window.LeafFirstJobDrops;
    if(!armor||!weapon||!api)return [];
    fieldDrops=new Map();
-   const desert=window.LeafFirstJob?.desertStock||[];
+   const desert=window.LeafFirstJob?.harvestStock||[];
    for(const item of [...armor.items,...armor.exclusive,...weapon.list(),...(window.LeafFirstJob?.trophies||[]),...desert])
     for(const s of api.get(item,catalog())?.sources||[]){
      const key=s.mapId+'/'+s.monsterId;
@@ -979,7 +986,7 @@ window.LeafRoads=(()=>{
   const map=MAPS[p.map],j=map?.journey;
   if(j){
    if(home()==null)p.map=resumeTown()??Story.ids.windhaven;
-   else if(p.level<map.min)p.map=p.level>=books.get(j.key).level?index(j.key):Story.ids.windhaven;
+   else if(!map.harvest&&p.level<map.min)p.map=p.level>=books.get(j.key).level?index(j.key):Story.ids.windhaven;
   }
  }
  // Shared semantic markers feed the HUD, rather than drawing anonymous rectangles.
@@ -1325,9 +1332,9 @@ window.LeafRoads=(()=>{
   function spawnLane(lane){
    const {x,y,monsterId}=slots[lane];
    const species=slots[lane].species??Object.keys(book.plan.enemies).indexOf(monsterId);
-   const level=slots[lane].level??(arden?20:repeat?map.min:boss?q.level:map.min+species%3);
+   const level=slots[lane].level??(arden||repeat?map.min:boss?q.level:map.min+species%3);
    const stats=boss?encounter(level,true,book.part):fieldStats(level,j,species);
-   const xp=repeat?0:killXP(book,boss,level,combat&&monsterId===q.target);
+   const xp=repeat?0:map.harvest?harvestXP(level,boss):killXP(book,boss,level,combat&&monsterId===q.target);
    mobs.push(Object.assign(spawn(x,y),{road:true,lane,storyMob:true,source:j.key,roadMap:map.storyId,roadSlot:activeCharacterSlot,monsterId,roadBoss:boss,roadRematch:repeat,
     species,name:slots[lane].name||book.plan.enemies[monsterId],level,...stats,maxHP:stats.hp,xp,pulse:2.5}));
    if(map.harvest)LeafHarvestCombat.setup(mobs.at(-1));
@@ -1362,7 +1369,7 @@ window.LeafRoads=(()=>{
   if(m.roadRematch)rememberRespawn(current().storyId,cooldown[m.lane]);
   p.kills=(p.kills||0)+1;
   if(!m.roadRematch){
-   m.xp=(!m.roadBoss&&m.level===p.level?window.LeafChapter?.fieldXP?.(m.level):undefined)??killXP(books.get(j.key),m.roadBoss,m.level,target);
+   m.xp=m.harvest?harvestXP(m.level,m.roadBoss):(!m.roadBoss&&m.level===p.level?window.LeafChapter?.fieldXP?.(m.level):undefined)??killXP(books.get(j.key),m.roadBoss,m.level,target);
    gainXP(m.xp);
   }
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,current(),m);
