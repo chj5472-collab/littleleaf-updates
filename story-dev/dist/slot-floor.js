@@ -69,7 +69,7 @@ window.LeafSlotPreview=(()=>{
   const current=()=>!signal.aborted&&visible();
   const g=canvas.getContext('2d');
   g.clearRect(0,0,canvas.width,canvas.height);
-  if((!save.p.job&&(save.p.gear||save.p.story?.id)||save.p.job&&!save.p.secondJob&&(save.p.gear?.firstEquipped||save.p.gear?.equipped))&&window.LeafFieldPreview?.slotPortrait){
+  if((!save.p.job&&(save.p.gear||save.p.story?.id)||save.p.job&&!save.p.secondJob&&(save.p.gear?.firstEquipped||save.p.gear?.equipped||save.p.equipment?.weapon||save.p.equipment?.armor))&&window.LeafFieldPreview?.slotPortrait){
    try{
     const frame=await window.LeafFieldPreview.slotPortrait(save,signal);
     if(!current())return;
@@ -125,6 +125,10 @@ function drawStarterCrown(g,hat,art){
  }
 }
 window.LeafSlotFront=async function(sex,mask,signal,tool){
+ if(window.LeafFrontView&&mask){
+  try{return await window.LeafFrontView.draw('adventurer',sex,window.LeafFrontView.starter(mask),null,signal,tool)}
+  catch(error){console.warn('정면 리소스를 불러올 수 없어 기존 그림을 사용합니다.',error)}
+ }
  const tier=i=>!(mask&(1<<i))?0:mask&(1<<(14+i))?3:mask&(1<<(7+i))?2:1;
  const [blade,hat,shirt,pants,gloves,boots,cape]=[0,1,2,3,4,5,6].map(tier);
  const female=sex==='female',body=portraitLayer(sex+'-front');
@@ -267,8 +271,12 @@ window.LeafFrontHat=function(g,hat,stamp,paint,mirror){
 };
 window.LeafJobFront=async function(actor,sex,signal){
  const api=window.LeafFirstJob;
- if(!api?.eligible(actor)||actor.gear?.version!==1)return;
- const gear=api.load(actor,true).items;
+ if(!api?.eligible(actor))return;
+ const gear=actor.gear?.version===1?api.load(actor,true).items:{};
+ if(window.LeafFrontView&&(Object.keys(gear).length||actor.equipment?.weapon||actor.equipment?.armor)){
+  try{return await window.LeafFrontView.draw(actor.job,sex,gear,actor.equipment,signal)}
+  catch(error){console.warn('직업 정면 리소스를 불러올 수 없어 기존 그림을 사용합니다.',error)}
+ }
  if(!Object.keys(gear).length)return;
  const starter=await api.starterReady?.(gear);
  const shared=window.LeafSharedArmor;
