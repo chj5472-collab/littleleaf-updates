@@ -21,8 +21,24 @@ window.LeafHarvest=(()=>{
    k('……다음엔 네가 먼저 들어라. 촌장님이 우리 기다리셔. 저기 큰 나무 오른쪽에 계셔.')]),
   row(15,'기사의 첫 번째 임무','barley_howard',810,[elder('자네들이 칼데온에서 온 기사들이군. 포대 나르는 솜씨가 제법이던데!'),
    me('혹시 내일도 포대를 나릅니까?'),elder('하하, 내일 나를 보리가 남아 있어야 말이지. 브루노가 밭에서 밤을 새웠다네. 가 보게.')]),
-  row(15,'황금빛 들판의 불청객','barley_bruno',455,[line('barley_bruno','저기 좀 봐. 고개 숙인 이삭이 저녁까지 그대로 있잖아. 오늘은 나도 두 발 뻗고 자겠네.')],
-   hunt('barleyWaves','보리쥐',60,'이삭 아래를 들춰 봐. 밤새 저 녀석들이 갉아 놓은 거야. 황금물결 보리밭에서 보리쥐 60마리를 쫓고 돌아와 줘.')),
+  row(15,'황금빛 들판의 불청객','barley_bruno',455,[
+   me('브루노 씨, 보리쥐 60마리를 잡고 돌아왔습니다. 포대는 좀 어떻습니까?'),
+   line('barley_bruno','이것 좀 봐. 아까 자네랑 얘기하면서 꿰맨 포대야. 실밥 하나 안 뜯겼어!','happy'),
+   line('barley_bruno','이제야 한시름 놓이는군. 고맙네, 기사님. 오늘 밤은 나도 두 발 뻗고 자겠어.','relieved')],
+   hunt('barleyWaves','보리쥐',60,'황금물결 보리밭에서 보리쥐 60마리를 잡고 브루노에게 돌아가기',{
+    offer:()=>[
+     line('barley_bruno','아이고, 또 구멍이 났네…… 이쪽을 다 꿰매고 나면 저쪽이 터지니, 이걸 어쩐다……','worried'),
+     me('저기요, 포대 밑으로 보리가 새는데요! 제가 이쪽을 잡고 있을게요.'),
+     line('barley_bruno','어이쿠, 고맙네! 거기 좀 꼭 쥐고 있어 보게. 바늘이 어디 갔더라……'),
+     line('barley_bruno','저기 밭으로 쏙 들어가는 놈들 보이나? 저 보리쥐들이 기껏 수확해 놓은 보리를 다 먹어 치운다네.','worried'),
+     line('barley_bruno','밤새 한숨도 안 자고 지켰는데도 이 모양이야. 이러다간 겨우내 마을 사람들이 뭘 먹고 사나……','sad'),
+     me('아, 인사가 늦었습니다. 칼데온 기사단에서 온 '+(typeof custom!=='undefined'&&custom?.name||'기사')+'입니다.'),
+     me('촌장님께서 브루노 씨가 밤을 새우셨다고 하셔서 도우러 왔습니다.'),
+     line('barley_bruno','자네가 촌장님이 말씀하신 기사님이었구먼! 그럼 내 부탁 하나만 들어주겠나?','relieved'),
+     line('barley_bruno','내가 남은 포대를 창고로 옮기는 동안 황금물결 보리밭에서 보리쥐 60마리만 잡아 주게.'),
+     me('네, 맡겨 주세요. ……그런데 이쪽은 이제 놔도 될까요?'),
+     line('barley_bruno','아차, 자네가 아직 잡고 있었지! 자, 마지막 한 땀…… 됐다. 이제 놔도 돼!','happy')
+    ]})),
   row(15,'참새와의 전쟁','barley_bruno',455,[line('barley_bruno','허수아비 모자 안에 둥지까지 틀었다니까. 이젠 모자 좀 돌려받겠군. 풍차의 에밀도 자넬 찾더라고.')],
    hunt('sparrowField','통통참새',60,'이번엔 보리밭 너머 참새 둥지 들판으로 가 봐. 통통참새들이 배가 불러서 날지도 못하잖아! 60마리만 부탁할게.')),
   row(16,'사라진 밀가루','barley_emil',1260,[line('barley_emil','다섯 자루가 딱 맞네요. 발자국을 따라가면 오븐이 있을 줄 알았더니…… 너구리 굴이라니!')],
@@ -269,7 +285,7 @@ window.LeafHarvest=(()=>{
   if(q.sites||[10,13,20].includes(i))window.LeafHarvestProps?.image();
   if(i===17)window.LeafBlackCloak?.image();
   try{
-   const steps=mode==='offer'?[dialogue(line(q.npc,q.order))]:script(i,q,r);
+   const steps=mode==='offer'?[dialogue(...(q.offer?.()??[line(q.npc,q.order)]))]:script(i,q,r);
    const result=await StoryEvents.play(steps);
    if(!['complete','skip'].includes(result)||owner!==p||slot!==activeCharacterSlot||p.map!==map||state()!==s||s.i!==i)return;
    if(mode==='offer')s.accepted=true;
