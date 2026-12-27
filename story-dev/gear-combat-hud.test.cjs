@@ -20,12 +20,12 @@ function scene(){
  let writes=0;
  function element(tag){
   const classes=new Set();
-  return {tag,style:{},children:[],isConnected:true,hidden:false,title:'',
+  return {tag,style:{setProperty(k,v){this[k]=v}},children:[],isConnected:true,hidden:false,title:'',
    set textContent(v){this.content=v==null?'':String(v)},get textContent(){return this.content??''},
    classList:{contains:k=>classes.has(k),toggle(k,v){if(v)classes.add(k);else classes.delete(k)}},
    dataset:new Proxy({},{set(o,k,v){if(k.startsWith('lc'))writes++;o[k]=v;return true}}),
    getContext(){return {clearRect(){}}},setAttribute(k,v){this[k]=v},getAttribute(k){return this[k]},
-   append(n){this.children.push(n)},replaceChildren(){this.children=[]},
+   before(){},add(n){this.children.push(n)},append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]},
    querySelector(sel){return this.parts?.[sel]||this.children.find(n=>'.'+n.className===sel)},
    set innerHTML(html){
     assert.match(html,/slot-state/);
@@ -47,7 +47,7 @@ function scene(){
  $('quickStack').contains=n=>n===$('quickRack');
  $('quickRack').querySelectorAll=sel=>{assert.equal(sel,'.quickbar .slot');return fixed};
  const painted=[],wide={matches:true};
- const c=vm.createContext({$,document:{documentElement:root,createElement:element,querySelector:sel=>sel==='#game .status.panel'?panel:null,
+ const c=vm.createContext({$,Option:class{constructor(text,value){Object.assign(this,{text,value})}},document:{documentElement:root,createElement:element,querySelector:sel=>sel==='#game .status.panel'?panel:null,
    querySelectorAll:sel=>sel==='[data-bind]'?fixed.map(b=>b.parts.kbd):[]},
   matchMedia:()=>wide,started:true,activeCharacterSlot:0,custom:{gender:'male',name:'새잎'},
   p:{level:8,hp:100,mp:50,xp:65,directKeys:true,skills:{},jobSkills:{},potions:2},
@@ -107,7 +107,7 @@ test('starting empty, learning, remapping, one to four rows, navigation and zero
  c.bindings.rock='PageDown';c.bindings.potion='KeyH';c.p.potions=0;c.rockCool=0;
  for(const count of [1,4,3,2,1]){
   c.quickConfig.displayRows=count;c.renderExtraSlots();c.refresh();
-  assert.equal(buttons.length,6*count+6);assert.equal(state('KeyZ'),'empty');
+  assert.equal(buttons.length,6*count+6+6+10);assert.equal(state('KeyZ'),'empty');
   assert.equal(state('PageDown'),'normal');assert.equal(slot('PageDown').parts.kbd.textContent,'PgDn');
   if(count>1)assert.equal(state('KeyH'),'depleted');
   assert.equal(fixed[4].dataset.lcState,'depleted');
@@ -153,6 +153,6 @@ test('field rack and its wrappers allow scenery through without fading key label
  assert.doesNotMatch(css,/var\(--ll-timber\)|\bopacity\s*:/);
  assert.match(css,/#quickRack\s*\{[^}]*background:transparent/);
  assert.match(css,/\.leaf-navigation\)\s*\{[^}]*background:transparent/);
- assert.match(css,/data-lc-state="empty"\]\{\s*background:linear-gradient\(#[a-f0-9]{8},#[a-f0-9]{8}\)/);
+ assert.match(css,/data-lc-state="empty"\]\{\s*background:linear-gradient\(rgba\(32,22,15,var\(--ll-bg-117,0\.4588\)\),rgba\(50,33,22,var\(--ll-bg-133,0\.5216\)\)\)/);
  assert.match(read('dist/events/story.css'),/#leaf-guide\{[^}]*left:50%;top:20%/);
 });
