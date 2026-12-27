@@ -1,6 +1,29 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
+// Exercise the real portrait selection and keyboard handling with a minimal DOM.
+function dialogue(c){
+ const noop=()=>{},nodes=new Map();
+ function node(id){
+  if(!nodes.has(id))nodes.set(id,{style:{},dataset:{},children:[],querySelector:node,focus:noop,
+   setAttribute:noop,append:noop,animate:noop,showModal:noop,close:noop,classList:{add:noop,remove:noop,toggle:noop}});
+  return nodes.get(id);
+ }
+ node('.ld-choices').children=[node('accept'),node('later')];
+ let key;
+ Object.assign(c,{custom:{name:'모험가'},leafSound:{play:noop},clearHeldInputs:noop,setTimeout:noop,clearTimeout:noop,
+  bindings:{talk:'Space'},keyName:code=>code,addEventListener:(type,fn)=>{if(type==='keydown')key=fn},
+  document:{body:node('body'),createElement:node,getElementById:node}});
+ c.Story.brief=noop;
+ c.StoryDialogue=vm.runInContext(fs.readFileSync(__dirname+'/dist/dialogue/dialogue.js','utf8')+';StoryDialogue',c);
+ const press=(code='Space')=>key({code,preventDefault:noop,stopImmediatePropagation:noop});
+ return {node,press,finish(){
+  assert(c.StoryDialogue.active());
+  for(let i=0;i<40&&c.StoryDialogue.active();i++)press();
+  assert(!c.StoryDialogue.active()&&!c.Story.paused);
+ }};
+}
+const moods=new Set(['neutral','happy','angry','awkward','serious','sad','startled','worried','relieved','determined']);
 function setup(){
  const c={started:true,menuOpen:false,activeCharacterSlot:0,GROUND:574,WORLD:2320,MAPS:[],Story:{ids:{},paused:false},
   Windhaven:{data:{springs:{}}},mobs:[],Image:class{},W:1280,cam:0,save(){},hud(){},msg(){},spawn:(x,y)=>({alive:true,x,y}),
@@ -8,11 +31,21 @@ function setup(){
   StoryDialogue:{active:()=>false},StoryEvents:{active:()=>false,play:async steps=>{
    for(const step of steps){
     if(step.type==='actor')step.update(1);
-    if(step.type==='dialogue')for(const line of step.lines)assert(['neutral','happy','serious','angry'].includes(line.expression));
+    if(step.type==='dialogue')for(const {speaker,npcId,line,expression} of step.lines){
+     assert(moods.has(expression),speaker+' · '+expression);
+     if(npcId==='unknown')continue;
+     const face={style:{},dataset:{}};
+     assert(c.StoryDialogue.paintSpeaker(face,speaker,line,expression,npcId),speaker);
+     // After Tears only these three explicit moods override the neutral portrait.
+     const actor=['player','kyle','knightCommander'].includes(npcId);
+     const shown=actor&&['happy','angry','serious'].includes(expression)?expression:'neutral';
+     assert.equal(face.dataset.expression,shown,speaker+' · '+line);
+    }
    }
    c.scenes.push(steps);return c.result||'complete';
   }},scenes:[],xpToNextLevel:l=>l*100,gainXP:x=>c.awards.push(x),awards:[],performance};
  c.window=c;vm.createContext(c);
+ dialogue(c);
  const load=f=>vm.runInContext(fs.readFileSync(__dirname+'/dist/'+f,'utf8'),c,{filename:f});
  const tag=require('./rules.json').find(r=>r[2].includes('events/job-chapters.js'))[2];
  for(const [f] of tag.slice(tag.indexOf('events/job-chapters.js')).matchAll(/events\/[\w-]+\.js/g))load(f);
@@ -154,27 +187,64 @@ test('Garam trades thirty picked up shadows once, no free cape on a full bag, to
  assert.equal(p.gear.inventory.filter(r=>r.itemId===cape).length,1);assert.deepEqual(c.awards,[180]);
  assert.equal(api.items().length,0);assert.equal(api.quests().find(q=>q.id===key).status,'completed');
 });
-test('sheep and windmill sites are unique, saved, require reports and respect Space timing',()=>{
- const {c,go,api,speak}=errands(),p=c.p;
+test('sheep can be found in any order, survive reload and pay once on report',()=>{
+ const {c,api,speak}=errands(),p=c.p;
  assert.equal(api.quests().length,1);
  speak('boriyeoul',805);
- for(const [map,f] of [['barleyWaves',.24],['barleyWaves',.72],['windmillHill',.215],['windmillHill',.755],['brookwoodTrail',.55]]){
+ for(const [map,f] of [['barleyWaves',.72],['barleyWaves',.24],['windmillHill',.215],['windmillHill',.755],['brookwoodTrail',.55]]){
   speak(map,Math.round(f*c.MAPS[c.Story.ids[map]].width));assert(!api.talk());p.story.journal=JSON.parse(JSON.stringify(p.story.journal));
  }
- assert.equal(p.coins||0,0);p.level=20;speak('boriyeoul',805);assert.equal(p.coins,500);
- let key,raf,now=0;
- Object.assign(c,{performance:{now:()=>now},document:{body:{append(){}},createElement:()=>({style:{},showModal(){},remove(){},querySelector:()=>({style:{}})})},
-  addEventListener:(type,fn)=>key=fn,removeEventListener:()=>key=null,clearHeldInputs(){},requestAnimationFrame:fn=>raf=fn,cancelAnimationFrame(){}});
- const press=code=>key({code,preventDefault(){},stopImmediatePropagation(){}});
- speak('boriyeoul',380);
- speak('windmillHill',566);press('Escape');assert(!c.Story.paused);
- for(const x of [.12,.33,.50,.65,.89]){
-  speak('windmillHill',Math.round(x*4720));press('Space');assert(c.Story.paused);
-  raf(now+450);press('Space');assert(!c.Story.paused);assert(!api.talk());
+ assert.equal(p.coins||0,0);p.level=20;speak('boriyeoul',805);c.finish();
+ assert(!api.talk());assert.equal(p.coins,500);assert.deepEqual(c.awards,[225]);
+});
+test('The five clues for Emil require completed dialogues in order and one manual report',()=>{
+ const {c,go,api,speak}=errands(),p=c.p,{press,finish,node}=dialogue(c);
+ const id='side:mill-repair',quest=()=>api.quests().find(q=>q.id===id);
+ const hill='windmillHill',emil=()=>speak('boriyeoul',380);
+ const sites=[.12,.33,.50,.65,.89].map(f=>Math.round(f*c.MAPS[c.Story.ids[hill]].width));
+ const reload=()=>{p.story.journal=JSON.parse(JSON.stringify(p.story.journal))};
+ assert(!quest());p.level=16;
+ assert.equal(quest().title,'밀가루 도둑의 정체');
+ emil();press('Escape');assert.equal(quest().status,'available');
+ emil();finish();assert.equal(quest().objectives[0].total,5);
+ for(const [i,x] of sites.entries()){
+  assert.equal(quest().status,'active');assert.equal(quest().map,c.Story.ids[hill]);
+  if(i+1<sites.length){go(hill,sites[i+1]);assert(!api.talk())}
+  speak(hill,x);press();assert(c.Story.paused);
+  assert.equal(node('#ld-name').textContent,'모험가');
+  if(i===4)assert.match(node('#ld-line').textContent,/밀짚너구리/);
+  press('Escape');assert(!c.Story.paused);assert.equal(quest().objectives[0].count,i);
+  assert(api.talk());finish();assert(!api.talk());reload();
+  assert.equal(quest().objectives[0].count,i+1);
  }
- speak('boriyeoul',380);assert.equal(p.coins,1200);assert.deepEqual(c.awards,[225,240]);
- p.story.journal=JSON.parse(JSON.stringify(p.story.journal));go('windmillHill',566);assert(!api.talk());
- assert.equal(api.quests().filter(q=>q.claimed).length,2);
+ assert.equal(quest().status,'ready');assert.equal(quest().map,c.Story.ids.boriyeoul);
+ emil();press('Escape');assert(!quest().claimed);assert.equal(p.coins||0,0);assert.deepEqual(c.awards,[]);
+ emil();finish();reload();assert(quest().claimed);assert(!api.talk());
+ go(hill,sites[0]);assert(!api.talk());
+ assert.equal(p.coins,700);assert.deepEqual(c.awards,[240]);
+});
+test('out-of-order repairs in older saves count towards the new clue trail',()=>{
+ const {c,go,api}=errands(),p=c.p,id='side:mill-repair';
+ p.level=16;p.story.journal.entries[id]={counts:[2],found:[4,2]};
+ const hill='windmillHill',width=c.MAPS[c.Story.ids[hill]].width;
+ go(hill,Math.round(.12*width));assert(!api.talk());
+ c.LeafMilly={quest:()=>null};c.LeafErrands={quests:()=>[]};
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/warrior-lab.js','utf8'),c);
+ const side=id=>({...api.debugStages().find(d=>d.id===id),kind:'side'});
+ const q=side(id);
+ c.LeafWarriorLab.target(q);
+ assert(Math.abs(p.x-.50*width)<86,'F8 should select the third clue, got x='+p.x);
+ assert(api.talk());c.finish();
+ const e=p.story.journal.entries[id];
+ assert.deepEqual([...e.found],[0,1,2]);assert.equal(e.counts[0],3);
+ assert(!api.talk());assert.deepEqual(c.awards,[]);
+ c.LeafWarriorLab.target(q);assert(api.talk());assert.equal(e.counts[0],4);
+ // The sheep are still independent sites, so rescuing the second one leaves the first.
+ const sheep='side:lost-sheep';
+ p.story.journal.entries[sheep]={counts:[1],found:[1]};
+ go('barleyWaves',500);
+ c.LeafWarriorLab.target(side(sheep));assert(api.talk());
+ assert.deepEqual([...p.story.journal.entries[sheep].found],[1,0]);
 });
 test('Lv.15–19 equipment follows live monster levels and both books. Shadows stay on the six gate species',()=>{
  const {c,speak,api}=errands(),p=c.p;

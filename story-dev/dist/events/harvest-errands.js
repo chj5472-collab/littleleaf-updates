@@ -358,7 +358,7 @@ window.LeafHarvestErrands=(()=>{
   return orb;
  }
  function debugStages(){
-  return defs.map(d=>({id:d.id,title:d.title,npcId:d.npcId,level:d.level,home:d.home,x:d.x,
+  return defs.map(d=>({id:d.id,title:d.title,npcId:d.npcId,level:d.level,home:d.home,x:d.x,ordered:d===trail,
    sites:d.sites?.map(([id,f])=>[id,Math.round(MAPS[index(id)].width*f)]),field:d===cloak?'ag_road':d.field}));
  }
  return Object.freeze({debugStages,hasNpc,speakAt,quests,items,roll,collect,needed,nameOf,talk,draw,art});

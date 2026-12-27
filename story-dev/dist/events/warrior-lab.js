@@ -82,7 +82,9 @@ window.LeafWarriorLab=(()=>{
   const log=info(q);
   if(!log||log.status!=='active')return near(q,reload);
   const id=MAPS[log.map].storyId,entry=journal().entries[q.id];
-  const site=q.sites?.find(([place],i)=>place===id&&!entry.found.includes(i));
+  // Old windmill repairs may be out of order. The trail uses the number completed.
+  const site=q.ordered?q.sites[log.objectives[0].count]:
+   q.sites?.find(([place],i)=>place===id&&!entry.found.includes(i));
   travel(id,site?site[1]-32:undefined,site?1:-1,reload);
   if(q.id==='side:tomas-letters'){
    const point=LeafErrands.letters()[0];
