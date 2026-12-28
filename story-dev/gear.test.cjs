@@ -122,7 +122,7 @@ function host(){
  const ctx={save(){},restore(){},translate(){},scale(){},drawImage(){this.drew=true}};
  const w=vm.createContext({document,ctx,window:{addEventListener(){}},MutationObserver:class{observe(){}},
   started:true,p:{x:410,y:574,dir:1,vy:0,coins:33,job:null,story:{count:0}},custom:{gender:'male',style:0},
-  activeCharacterSlot:1,menuOpen:null,GROUND:574,platforms:[],adventurerHitTime:0,adventurerLandingTime:0,time:0,
+  MAPS:[{}],activeCharacterSlot:1,menuOpen:null,GROUND:574,platforms:[],adventurerHitTime:0,adventurerLandingTime:0,time:0,
   clearHeldInputs(){},Story:{paused:true},StoryEvents:{active:()=>false},StoryDialogue:{active:()=>false},
   StoryTrial:{active:()=>false},setTimeout:fn=>fn(),save(){assert.fail('no save during appearance preview')}});
  w.atob=atob;w.Path2D=class{};

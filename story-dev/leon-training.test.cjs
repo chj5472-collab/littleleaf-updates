@@ -1,3 +1,4 @@
+const {webp,expedition}=require('./field-fixtures.cjs');
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
@@ -17,7 +18,7 @@ function yard(id='avoid',still=false){
   spawn:(x,y=574)=>({home:x,x,y,base:y,seed:0,alive:true})
  });
  w.window=w;
- for(const name of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard','dist/maps/wind-forest','dist/maps/leon-training','story'])
+ for(const name of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard','dist/maps/highland-routes','dist/maps/wind-forest','dist/maps/leon-training','story'])
   vm.runInContext(read(name+'.js').toString(),w,{filename:name});
  const s=vm.runInContext('Story',w);s.register(w.MAPS);
  const map=w.MAPS[p.map=s.ids.training],art=map.leafField;s.arrive();
@@ -40,9 +41,9 @@ test('training loads only its own two textures and shares just the windleaf shee
  assert.equal(art.draw(g,0,1280,0),false);ready();
  const imgs=art.images();assert.equal(art.images(),imgs);
  assert.deepEqual(urls,['assets/story/leon-training/terrace.webp','assets/story/leon-training/equipment.webp','assets/story/wind-forest/windleaf.webp']);
- const bg=read('dist/'+urls[0]),props=read('dist/'+urls[1]),bits=props.readUInt32LE(21);
- assert.deepEqual([bg.readUInt16LE(26),bg.readUInt16LE(28)],[1710,720]);
- assert.deepEqual([1+(bits&16383),1+((bits>>>14)&16383),(bits>>>28)&1],[552,572,1]);
+ const bg=read('dist/'+urls[0]),props=read('dist/'+urls[1]);
+ assert.deepEqual(webp(bg).slice(0,2),[1710,720]);
+ assert.deepEqual(webp(props),[1104,1144,1]);
  const far=render(1,430);
  assert.deepEqual(far.slice(0,2),[[0,360,0,1280,550,0,0,1280,550],[0,430,550,1280,170,0,550,1280,170]]);
  assert.ok(!far.some(d=>d[3]===152));

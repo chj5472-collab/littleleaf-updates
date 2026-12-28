@@ -10,6 +10,7 @@ function game(){
  c.reload=()=>{c.p=JSON.parse(JSON.stringify(c.p));s.restore();vm.runInContext('StoryLedger.restore(p)',c);s.arrive()};
  return Object.assign(c,{s,pro});
 }
+const {world,expedition}=require('./field-fixtures.cjs');
 test('reset and return respect the yard until entry',()=>{
  const c=game(),s=c.s;s.jump('dream',true);c.reload();assert(c.pro.outside());assert.equal(c.p.story.prologue,'wake');
  c.p.story.prologue='walk';c.loadMap(s.ids.village);assert.equal(s.destination(),s.ids.homeYard);
@@ -22,8 +23,10 @@ test('debug mobs cannot consume the final story spawn',()=>{
  assert.equal(c.mobs.filter(m=>m.source==='story'&&m.alive).length,5);
  assert.equal(c.p.story.count,0);
 });
-test('25 quests with reloads, one reward per quest, no replay or forced grants',()=>{
+test('17 opening quests with reloads, one reward per quest, no replay or forced grants',()=>{
  const c=game(),s=c.s;s.jump('dream');let coins=0;
+ for(const script of ['gear/host','events/consumables'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/'+script+'.js','utf8'),c);
  c.xpToNextLevel=l=>50*l;
  c.gainXP=n=>{c.xp+=n;c.p.xp+=n;if(c.p.xp>=50*c.p.level)c.p.xp-=50*c.p.level++};
  for(const q of s.stages){
@@ -31,21 +34,24 @@ test('25 quests with reloads, one reward per quest, no replay or forced grants',
   if(q.id==='farm')s.practice('farm');
   if(q.id==='stone'){assert.equal(s.lesson()[0],'skills');c.p.skills.rock=1}
   for(let i=0;i<q.total;i++){
-   if(q.id==='test'){
-    let n=0;
-    while(c.p.level<10){
-     assert(++n<120);const m=c.mobs[0];m.alive=false;s.killed(m,'basic');
-     if(n===70)c.reload();
-    }
-    assert.equal(n,79);
-   }else if(['처치','돌'].includes(q.goal)){
+   if(['처치','돌'].includes(q.goal)){
     const m=c.mobs.find(x=>x.alive);assert(m);m.alive=false;s.killed(m,q.goal==='돌'?'rock':'basic');
    }else if(q.goal==='물약')s.healed();
    else if(q.id==='knife')assert(s.wearKnife(c.p.story.knifeUid));
-   else if(q.id==='stat')s.practice(q.id);
-   else if(q.id==='gear'){
-    const uid=c.p.story.blades[1];
-    c.p.gear.equipped.blade=uid;s.practice('gear',uid);
+   else if(q.id==='miaMana'){
+    c.p.x=2573;c.p.y=574;
+    if(!i){assert(c.LeafConsumables.buy('mp_potion',1,0).ok);coins-=10}
+    else {c.p.mp=10;assert(c.LeafConsumables.use('mp_potion',0).ok)}
+   }else if(q.id==='veronTrade'){
+    c.p.x=1682;c.p.y=574;
+    vm.runInContext('StoryLedger',c).connect({bind(host){c.desk=host;return ()=>{}}},c.p,0,'male');
+    if(i===2)assert(c.desk.perform('equip',{uid:c.p.story.hatUid}));
+    else{
+     assert(c.desk.open(s.shopAt()));
+     const uid=c.p.story.saleIds[0],kind=i?'buy':'sell',itemId=i?'straw_hat':c.p.gear.inventory.find(r=>r.uid===uid).itemId;
+     const quoted=c.desk.price(kind,'duncan',itemId);
+     assert(c.desk.perform(kind,{uid,itemId,quoted,shop:'duncan'}));coins+=i?-quoted:quoted;c.desk.close();
+    }
    }
    else {[c.p.x,c.p.y]=s.target();s.talk()}
    assert.equal(c.p.story.count,i+1,q.id);
@@ -56,10 +62,11 @@ test('25 quests with reloads, one reward per quest, no replay or forced grants',
    assert(i<200);const m=c.mobs[0];m.alive=false;s.killed(m,'basic');
    if(i===0)c.reload();
   }
-  coins+=5*q.lv;assert.equal(c.p.coins,coins);assert(c.p.story.history[q.id]);
+  coins+=5*(q.id==='fruit'?2:q.id==='stone'?2:q.lv);assert.equal(c.p.coins,coins);assert(c.p.story.history[q.id]);
  }
- assert.equal(s.stages.length,25);assert.equal(c.p.level,10);assert.equal(s.exit(),c.JOB_GATE);assert.equal(c.xp,2252);assert.equal(c.p.gear.inventory.length,3);assert(c.p.gear.claimed['story.knife']);assert(c.p.gear.claimed['story.leonBlades']);
- s.jump('dream');s.accept();s.complete();assert.equal(c.p.coins,coins);assert.equal(c.xp,2252);
+ assert.equal(s.stages.length,17);assert.equal(c.p.level,5);assert.equal(s.exit(),undefined);assert.equal(c.xp,718);
+ assert.equal(c.p.gear.inventory.length,2);assert(c.p.gear.claimed['story.knife']);assert(c.p.gear.equipped.hat);
+ s.jump('dream');s.accept();s.complete();assert.equal(c.p.coins,coins);assert.equal(c.xp,718);
  const fresh=game();fresh.s.jump('knife');fresh.s.complete(true);assert.equal(fresh.p.coins,0);assert(!fresh.p.story.history.knife);assert.equal(fresh.p.gear,undefined);
 });
 
@@ -68,7 +75,7 @@ function tutorial(c){
  const guide=make();
  Object.assign(c,{Story:c.s,StoryPrologue:c.pro,window:{},document:{createElement:()=>make(),body:{append(el){if(el.id==='leaf-guide')guide.panel=el}}},
   bindings:{talk:'Space',dropThrough:'Down',basic:'X',rock:'Z'},controlOnKey:k=>Object.keys(c.bindings).find(id=>c.bindings[id]===k),
-  W:1280,fieldArtScale:{player:.85},time:0,ctx:new Proxy({translate:(x,y)=>{guide.anchor=[x,y]},rotate:r=>{guide.angle=r}},{get:(o,k)=>o[k]??(()=>{})})});
+  W:1280,fieldArtScale:{player:.85},time:0,ctx:new Proxy({translate:(x,y)=>{if(x)guide.anchor=[x,y]},rotate:r=>{guide.angle=r}},{get:(o,k)=>o[k]??(()=>{})})});
  c.guide=guide;
  const t=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/tutorial.js','utf8')+';StoryTutorial',c);
  return ()=>{t.frame();return guide.panel.hidden?null:guide.panel.children.slice(1,3).map(x=>x.textContent)};
@@ -118,65 +125,46 @@ test('farewell camera, dialogue cancellation and report survive reload',async()=
  assert.equal(c.s.current().id,'ash');assert.equal(c.p.map,c.s.ids.ruins);assert.equal(c.s.exit(),undefined);
  assert(steps.some(s=>s.type==='fade'&&s.opacity===1));assert.equal(c.p.story.raidEnd,undefined);
 });
-test('crystal reveal survives reload, skips safely and cannot pay twice',async()=>{
- for(const ending of ['complete','skip','cancel','switched']){
-  const c=game(),s=c.s;let result,report,plays=0,sounds=0;
-  Object.assign(c,{Story:s,action:null,window:{},leafSound:{play(){sounds++}},
-   ctx:new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(obj,k)=>obj[k]??(()=>{})}),
-   StoryEvents:{play(steps){
-    plays++;const cue=steps.find(step=>step.type==='actor');
-    assert.equal(steps[1].x,725);
-    for(const u of [0,.1,.21,.29,.8,1]){cue.update(u);fx.draw()}
-    return new Promise(resolve=>result=resolve);
-   }},StoryDialogue:{open(q,mode,done){assert.equal(mode,'report');report=done}}});
-  const fx=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/crystal.js','utf8')+';StoryCrystal',c);
-  s.jump('boss');c.p.level=10;s.accept();s.killed(c.mobs[0],'basic');c.reload();
-  assert.equal(c.p.story.crystalX,725);
-  c.action={};fx.aftermath();assert.equal(plays,0);c.action=null;
-  fx.aftermath();fx.aftermath();assert.equal(plays,1);assert.equal(sounds,1);
-  if(ending==='switched')c.reload();
-  result(ending==='switched'?'complete':ending);await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(c.p.coins,0);assert.equal(c.xp,0);
-  if(['cancel','switched'].includes(ending)){
-   assert.equal(report,undefined);assert.equal(c.p.story.crystalX,725);continue;
+test('guardian defeat survives reload and Leon reports are cancellable, character-safe and paid once',()=>{
+ for(const ending of ['complete','cancel','switched','reload']){
+  const {s,c,p,L,api,reload}=expedition();
+  s.jump(api.bossId);p.x=s.marker();s.talk();c.loadMap(s.ids.cave);
+  const boss=c.mobs[0];boss.alive=false;s.killed(boss,'basic');s.killed(boss,'basic');
+  assert(p.story.mossbackCleared);assert.equal(L.current().status,'ready');reload();
+  assert.equal(L.current().status,'ready');c.loadMap(s.ids.windhaven);p.x=s.marker();
+  let finish;
+  c.StoryDialogue.open=(q,mode,done)=>{assert.equal(mode,'field');assert(q.fieldLines.length>0);finish=done};
+  const before=p.xp;s.talk();assert.equal(typeof finish,'function');
+  if(ending==='switched')c.activeCharacterSlot++;
+  if(ending==='reload')reload();
+  if(ending!=='cancel')finish();
+  c.activeCharacterSlot=0;
+  if(ending!=='complete'){
+   assert.equal(p.xp,before);assert.equal(L.current().status,'ready');
+   p.x=s.marker();s.talk();finish();
   }
-  assert.equal(c.p.story.crystalX,undefined);assert.equal(typeof report,'function');
-  c.reload();fx.aftermath();assert.equal(plays,1);report();assert.equal(c.p.coins,0);
-  s.converse();report();report();assert.equal(c.p.coins,45);assert.equal(c.xp,0);
-  assert.equal(s.current().id,'gate');assert.equal(s.exit(),s.ids.camp);
+  finish();assert.equal(p.xp,before+225);assert.equal(L.current().id,api.trialId);
+  reload();assert.equal(p.xp,before+225);assert(p.story.history[api.bossId]);
  }
 });
-test('completed camp links to the crossroads and the original mentor rooms across reloads',()=>{
- const c=game(),s=c.s,ui={};
- Object.assign(c,{Story:s,ROUTES:{},ROUTE_FIELDS:{},MENTORS:{},bindings:{talk:'E',dropThrough:'S'},
-  $:id=>ui[id]??={dataset:{}},inAdvancementRoom:()=>false,KING_COURT:201,KING_LOBBY:202,
-  kingFight:null,PORTAL_X:430,closeMenu(){c.menuOpen=false},openMenu(name){c.menuOpen=name},fighterImage(){}});
- c.MAPS[c.JOB_GATE]={name:'갈림길',width:1400,min:10};
- for(const job of ['warrior','mage','archer','fighter']){
-  c.MENTORS[job]={name:job+'교관'};
-  c.ROUTES[job]=c.MAPS.push({room:true,job,name:job,width:2450,min:10})-1;
-  c.ROUTE_FIELDS[job]=[c.MAPS.push({job,name:job+'수련장',min:10,width:4000})-1];
- }
- s.jump('gate');assert(!s.finished());assert(!s.routeBoard(c.MAPS[c.JOB_GATE]));
- s.accept();s.complete();const receipt=JSON.stringify(c.p.story.history);
- assert(s.finished());s.board();assert.equal(ui.questProgress.value,s.stages.length);assert.equal(s.exit(),c.JOB_GATE);
- c.loadMap(c.JOB_GATE);c.reload();assert.equal(c.p.map,c.JOB_GATE);
- assert(s.routeBoard(c.MAPS[c.p.map]));assert.match(ui.questText.textContent,/S/);
- for(const job of Object.keys(c.ROUTES)){
-  c.p.job=null;c.loadMap(c.ROUTES[job]);c.reload();
-  assert.equal(c.p.map,c.ROUTES[job]);assert(s.routeBoard(c.MAPS[c.p.map]));
-  assert.equal(ui.questTitle.textContent,'1차 전직 상담');
-  assert.match(ui.questText.textContent,/교관 가까이에서 E/);
-  c.p.job=job;c.reload();assert(s.routeBoard(c.MAPS[c.p.map]));
-  assert(ui.questText.textContent.includes(job+'수련장'));
-  c.loadMap(c.ROUTE_FIELDS[job][0]);c.reload();
-  assert(!s.routeBoard(c.MAPS[c.p.map]));assert.equal(c.p.map,c.ROUTE_FIELDS[job][0]);
-  assert.equal(JSON.stringify(c.p.story.history),receipt);assert.equal(c.p.coins,50);
+test('retired rooms redirect to Windhaven and hall board persists across reloads',()=>{
+ const {s,c,p,api,reload}=expedition(),ui={};
+ c.$=id=>ui[id]??={dataset:{}};c.bindings={talk:'E',dropThrough:'S'};
+ s.jump(api.trialId);p.x=s.marker();s.talk();
+ const before=JSON.stringify(p.story.history),coins=p.coins;
+ assert.deepEqual(Object.keys(c.ROUTES),[]);
+ for(const [i,job] of ['mage','warrior','archer','fighter'].entries()){
+  assert(c.MAPS[i+1].retiredFirstJob);
+  assert.equal(s.retiredDestination(),s.ids.windhaven);
+  c.loadMap(c.JOB_GATE);reload();assert.equal(p.map,c.JOB_GATE);
+  assert(s.routeBoard(c.MAPS[p.map]));assert.match(ui.questText.textContent,/E.*0\/4[\s\S]+S.*바람결/);
+  p.job=job;assert(s.routeBoard(c.MAPS[p.map]));assert.doesNotMatch(ui.questText.textContent,/체험/);p.job=null;
+  assert.equal(JSON.stringify(p.story.history),before);assert.equal(p.coins,coins);
  }
 });
 const gameRoot=process.env.LEAF_TEST_DIST;
-test('patched portal functions support the round trip and keep the old route for other saves',{skip:!gameRoot},()=>{
- const c=game(),s=c.s;
+test('patched portals support sanctuary round trips without reviving old mentor rooms',{skip:!gameRoot},()=>{
+ const {c,s,p,L,api,reload}=expedition();
  const path=require('node:path');
  let src=fs.readFileSync(path.join(gameRoot,'game.js'),'utf8');
  for(const [file,from,to] of require('./rules.json'))if(file==='game.js'){
@@ -192,19 +180,15 @@ test('patched portal functions support the round trip and keep the old route for
  c.MAPS[c.JOB_GATE]={name:'갈림길',width:1400,min:10};
  c.SkyTrial={hall:{},ridge:{}};s.installPaths(c.MAPS);
  c.p.map=c.JOB_GATE;assert.equal(c.previousMapIndex(),2);
- s.jump('gate');s.accept();s.complete();
+ s.jump(api.trialId);p.x=s.marker();s.talk();
+ const before=p.coins;
  for(const job of ['warrior','mage','archer','fighter']){
-  c.ROUTES[job]=c.MAPS.push({room:true,job,name:job,width:2450,min:10})-1;
-  c.p.x=c.WORLD-150;assert(c.travelPortal());assert.equal(c.p.map,c.JOB_GATE);
-  c.p.x=430;assert.equal(c.travelPortal(),false);assert(!c.menuOpen);
-  c.p.x=1060;assert.equal(c.travelPortal(),false);
-  c.p.x=c.WORLD-150;assert(c.travelPortal());assert.equal(c.p.map,s.ids.ridge);
-  c.reload();assert.equal(c.p.map,s.ids.ridge);assert(!c.enterJobRoute(job));c.menuOpen='leon';
-  assert(c.enterJobRoute(job));assert.equal(c.p.map,c.ROUTES[job]);assert(!c.p.job);
-  c.p.x=90;assert(c.travelPortal());assert.equal(c.p.map,s.ids.ridge);
-  c.p.x=90;assert(c.travelPortal());assert.equal(c.p.map,c.JOB_GATE);
-  c.p.x=90;assert(c.travelPortal());assert.equal(c.p.map,s.ids.camp);
-  c.reload();assert.equal(c.p.map,s.ids.camp);assert.equal(c.p.coins,50);
+  p.x=4790;p.y=457;assert(!c.travelPortal());p.y=574;
+  assert(c.travelPortal());assert.equal(p.map,c.JOB_GATE);L.tick();
+  for(const x of [430,1060]){p.x=x;assert(!c.travelPortal());assert(!c.menuOpen)}
+  assert(!c.enterJobRoute(job));assert(!p.job);
+  p.x=1360;assert(c.travelPortal());assert.equal(p.map,s.ids.windhaven);
+  reload();assert.equal(p.map,s.ids.windhaven);assert.equal(p.coins,before);
  }
 });
 
@@ -240,12 +224,14 @@ test('full bag retries and unsupported gear is preserved',()=>{
 });
 test('equipment button rejects stale slots, closes on manual wear and shows saved blade',()=>{
  const c=game();c.s.jump('knife');c.s.accept(true);
- const noop=()=>{},node=()=>({children:[],append(...xs){this.children.push(...xs)},classList:{add:noop},querySelector:()=>({remove:noop})});
+ const noop=()=>{},node=()=>({children:[],style:{setProperty:noop},dataset:{},before:noop,add:noop,setAttribute:noop,
+  append(...xs){this.children.push(...xs)},classList:{add:noop,toggle:noop},querySelector(sel){return this.children.find(v=>v.className===sel.slice(1))??{remove:noop}}});
+ c.Option=class{};const bar=node(),rack=node();
  let panel,closed=false,row;
  const tileName={},tile={querySelector:()=>tileName,classList:{add:noop}};
  const details={querySelector:sel=>sel==='.equip-tile.weapon'?tile:node(),prepend(x){panel=x;x.isConnected=true}};
  Object.assign(c,{keyboardRows:[],renderExtraSlots:noop,quickButtons:[{cloneNode:()=>({...node(),dataset:{}})}],
-  document:{createElement:node},$:id=>id==='extraQuickbar'?node():details,updateExtraSlots:noop,
+  document:{createElement:node},$:id=>id==='extraQuickbar'?bar:id==='quickRack'?rack:id==='settings-quickbar'?node():details,updateExtraSlots:noop,
   characterTab:'Equipment',inventoryTab:'장비',refreshCharacter:noop,refreshInventory:noop,
   renderInventoryItem(...args){row=args},openMenu:noop,refreshMenus:noop,closeMenu(){closed=true;panel.isConnected=false}});
  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/lessons.js','utf8'),c);
@@ -269,7 +255,7 @@ test('only eligible field kills pay once per objective across reset, reload and 
  s.jump('grass');s.accept();
  const kill=kind=>{const m=c.mobs.find(m=>m.alive);m.alive=false;s.killed(m,kind);take(c,m);return m};
  kill('rock');assert.equal(c.p.coins,0);
- const dead=kill('basic');assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory[0].itemId,'sprout_slime_cap');
+ const dead=kill('basic');assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory[0].itemId,'iron_dagger');
  s.killed(dead,'basic');assert.equal(c.p.coins,1);
  s.restart();s.accept();c.reload();kill('basic');assert.equal(c.p.coins,1);
  for(let i=0;i<4;i++)kill('basic');
@@ -277,8 +263,8 @@ test('only eligible field kills pay once per objective across reset, reload and 
  s.jump('grass');s.accept();kill('basic');assert.equal(c.p.coins,10);
 });
 test('real boss guarantees amethyst fang, debug boss pays nothing',()=>{
- const c=game(),s=c.s;c.StoryField.monsterId=()=> 'corrupted_crystal_slime';
- s.jump('boss');s.accept();s.summon(900,true);
+ const {c,s,p,api}=expedition();
+ s.jump(api.bossId);p.x=s.marker();s.talk();c.loadMap(s.ids.cave);s.summon(900,true);
  const debug=c.mobs.at(-1);debug.alive=false;s.killed(debug,'basic');assert.equal(c.p.coins,0);
  const boss=c.mobs[0];boss.alive=false;s.killed(boss,'basic');take(c,boss);
  assert(c.p.coins>=15&&c.p.coins<=25);assert.equal(c.p.gear.inventory[0].itemId,'amethyst_fang');
@@ -288,14 +274,15 @@ test('all seven live species and quest routes pay the configured drops on a winn
  const field=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/maps/story-field.js','utf8')+';StoryField',{});
  c.StoryField.monsterId=field.monsterId;
  vm.runInContext('Math.random=()=>0',c);
- const expected=['sprout_slime_cap','farm_pants','windleaf_tunic','jade_training_gloves','redcap_boots','starlight_cape','amethyst_fang'];
- const ids=['grass','stone','rage','skill','hunt','test','boss'];
- for(const [i,id] of ids.entries()){
-  s.jump(id);s.accept();c.p.skills.rock=1;
-  const m=c.mobs[0];m.alive=false;s.killed(m,s.current().goal==='돌'?'rock':'basic');
-  take(c,m);c.reload();assert.equal(c.p.gear.inventory[i].itemId,expected[i]);
+ const drops=c.LeafEquipment.huntDrops();assert.equal(drops.length,7);
+ for(const [i,row] of drops.entries()){
+  const {scene,monsterId,boss,quest,itemId}=row;
+  c.p.story={id:'patrol',status:'active',place:scene,huntTrip:itemId,history:{[quest]:{}},count:0,items:[]};
+  c.loadMap(s.ids[scene]);const m=c.mobs[0];assert.equal(m.monsterId,monsterId);assert.equal(!!m.storyBoss,boss);
+  m.alive=false;s.killed(m,'basic');s.killed(m,'basic');take(c,m);c.reload();
+  assert.equal(c.p.gear.inventory[i].itemId,itemId);
  }
- assert.equal(c.p.coins,28);assert.equal(c.p.gear.collection.length,7);
+ assert.equal(c.p.coins,0);assert.equal(c.p.gear.collection.length,7);
 });
 
 test('Leon hunts retain XP across restarts and honor already completed legacy objectives',()=>{
@@ -303,17 +290,21 @@ test('Leon hunts retain XP across restarts and honor already completed legacy ob
  const kill=()=>{const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic')};
  kill();assert.equal(c.xp,2);c.reload();s.restart();s.accept(true);kill();assert.equal(c.xp,2);
  kill();assert.equal(c.xp,4);
- for(const [id,count,total] of [['hunt',15,50],['test',3,0],['hunt',12,12]]){
-  s.jump(id);Object.assign(c.p.story,{status:'active',count});delete c.p.story.leonVersion;
-  c.reload();assert.equal(c.p.story.count,total);
+ for(const [id,count,key] of [['hunt',15,'mushroom_slime'],['test',3,'crystal_slime'],['hunt',12,'mushroom_slime'],['gate',0,null]]){
+  const {p,L,reload}=expedition();
+  Object.assign(p.story,{status:'active',count,id,place:'camp'});p.level=9;
+  reload();reload();assert.equal(L.current().id,'windhaven:training-04');
+  const state=p.story.journal.windhaven;
+  assert.equal(state.legacyTraining.count,count);if(key)assert.equal(state.pendingKills[key],count);
+  assert.equal(p.coins,0);
  }
- s.jump('gate');c.p.level=9;c.reload();assert.equal(c.p.story.status,'training');assert.equal(c.p.story.afterTraining,'gate');
 });
 
 test('camp re-hunts survive reload, award only missing gear, and return to camp',()=>{
  const c=game(),s=c.s;c.closeMenu=()=>{};
  c.StoryField.monsterId=vm.runInNewContext(fs.readFileSync(__dirname+'/dist/maps/story-field.js','utf8')+';StoryField',{}).monsterId;
- s.jump('gate');s.accept();s.complete();
+ s.jump('patrol');c.p.story.count=30;s.accept();s.complete();c.loadMap(s.ids.camp);
+ for(const row of c.LeafEquipment.huntDrops())c.p.story.history[row.quest]={};
  const before=c.p.coins;
  for(const row of c.LeafEquipment.huntDrops()){
   assert(s.canHunt(row.itemId));s.revisit(row.itemId);c.reload();
@@ -322,7 +313,7 @@ test('camp re-hunts survive reload, award only missing gear, and return to camp'
   if(!row.boss){vm.runInContext('Math.random=()=>.99',c);kill();assert(c.mobs.length)}
   vm.runInContext('Math.random=()=>0',c);kill();c.reload();assert.equal(c.mobs.length,0);
   assert(c.p.gear.collection.includes(row.itemId));c.loadMap(s.exit());assert(!s.canHunt(row.itemId));
-  assert.equal(c.p.coins,before);assert(s.finished());assert.equal(s.exit(),c.JOB_GATE);
+  assert.equal(c.p.coins,before);assert(!s.finished());assert.equal(s.exit(),undefined);
  }
  assert.equal(c.p.gear.inventory.length,7);
 });
@@ -356,7 +347,7 @@ test('NPC guidance gives contextual advice without advancing quests or paying tw
  assert.match(s.brief(s.current(),'offer'),/30.*75 EXP.*25 코인/);
  c.p.story.count=24;s.converse();assert.match(tip,/6마리/);
  c.p.story.count=30;s.complete();c.p.xp=218;c.reload();const before=JSON.stringify(c.p);
- s.converse();assert.doesNotMatch(tip,/마리|레벨/);assert.equal(s.instruction(),'6레벨 달성하기');
+ tip=null;s.converse();assert.equal(tip,null);assert.equal(s.instruction(),'');
  assert.equal(JSON.stringify(c.p),before);
 });
 
@@ -386,7 +377,7 @@ test('field pickups show all three rewards and never double-credit on collection
  c.StoryField.monsterId=()=> 'grass_slime';
  let coins=0,labels=0;
  const log=[];c.LeafHuntLog={push:t=>log.push(t),sync(){}};
- c.PrologueParts={huntSlots:[{}, {name:'풀방울 새싹모자'}]};
+ c.PrologueParts={slots:[{name:'무쇠 단검'}]};
  c.Image=class{naturalWidth=30};
  vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/materials.js','utf8'),c);
  Object.assign(c,{W:1280,floats:[],ctx:new Proxy({},{get:()=>()=>{}}),
@@ -403,31 +394,40 @@ test('field pickups show all three rewards and never double-credit on collection
  assert.equal(c.p.story.materials.dew_jelly,1);assert(!c.p.loot);assert.equal(c.p.coins,1);assert.equal(c.p.gear.inventory.length,1);
  const before=JSON.stringify(c.p);take(c,m);
  assert.equal(c.floats.length,0);
- assert.deepEqual(log,['코인 1원을 획득하였습니다.','새잎 젤리를 획득하였습니다.','풀방울 새싹모자를 획득하였습니다.']);
+ assert.deepEqual(log,['코인 1원을 획득하였습니다.','새잎 젤리를 획득하였습니다.','[일반] 무쇠 단검을 획득하였습니다.']);
  assert.equal(JSON.stringify(c.p),before);
  s.drawField();assert.equal(coins,1);
 });
-test('Leon hunts distribute each replacement over separate reachable homes',()=>{
- const c=game(),s=c.s;
- c.spawn=(x,y=c.GROUND)=>({x,y,base:y,home:x,alive:true});
- for(const [id,n] of Object.entries({patrol:8,drill:9,hunt:10,watch:11,test:12})){
-  s.jump(id);s.accept();
+test('Leon hunts distribute replacements across reachable homes in six fields',()=>{
+ for(const [stage,n] of [[5,40],[6,25],[7,25],[13,28],[14,27],[15,29]]){
+  const {s,c,p,L}=expedition();
+  s.jump('windhaven:training-'+String(stage).padStart(2,'0'));p.x=s.marker();s.talk();
+  c.loadMap(s.ids[L.current().objectives[0].mapId]);
   for(let i=0;i<20;i++){
-   const left=id==='drill'?20-i:n;
-   assert.equal(c.mobs.length,Math.min(n,left));
-   if(left>=n)assert(new Set(c.mobs.map(m=>m.base)).size>=4);
-   for(const m of c.mobs)for(const b of c.mobs)if(m!==b&&m.base===b.base)assert(Math.abs(m.home-b.home)>=145);
-   const m=c.mobs[0];c.p.x=m.x;c.p.y=m.y;m.alive=false;s.killed(m,'basic');
+   const live=c.mobs.filter(m=>m.alive);
+   assert.equal(live.length,n);assert(new Set(live.map(m=>m.base)).size>=4);
+   for(const m of live)for(const b of live)if(m!==b&&m.base===b.base)assert(Math.abs(m.home-b.home)>=145);
+   const m=live[0];p.x=m.x;p.y=m.y;m.alive=false;m.t=14;s.killed(m,'basic');
+   assert.equal(L.current().objectives[0].count,i+1);m.t=0;
+   L.respawn(14);vm.runInContext('AscentHunt.respawn()',c);
+   if(m.site){
+    assert.equal(m.t,.5);assert.equal(m.alive,false);
+    p.x=220;m.t=0;vm.runInContext('AscentHunt.respawn()',c);
+   }
   }
  }
 });
 test('after reporting a hunt, further training still drops loot once per actual kill',()=>{
- const c=game(),s=c.s;c.StoryField.monsterId=()=> 'grass_slime';
- vm.runInContext('Math.random=()=>0',c);s.jump('patrol');s.accept();c.p.story.count=30;s.complete();
- const m=c.mobs[0],before=c.p.coins;m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
- take(c,m);assert.equal(c.p.coins,before+2);assert.equal(c.p.gear.inventory.length,1);
+ const {c,p,s,L}=expedition();
+ vm.runInContext('Math.random=()=>0',c);s.jump('windhaven:training-05');
+ p.x=s.marker();s.talk();c.loadMap(s.ids.mushroom);
+ for(let i=0;i<30;i++){const m=c.mobs[0];m.alive=false;s.killed(m,'basic')}
+ assert.equal(L.current().status,'ready');c.loadMap(s.ids.windhaven);p.x=s.marker();s.talk();
+ assert.equal(L.current().id,'windhaven:training-06');c.loadMap(s.ids.mushroom);
+ const m=c.mobs[0],before=p.coins;m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+ take(c,m);assert.equal(p.coins,before+2);assert.equal(p.gear.inventory.length,1);
+ assert.equal(L.current().objectives[0].count,0);
 });
-
 test('grove accepts any flower without prescribing a route, even after reloading',()=>{
  const c=game(),s=c.s,frame=tutorial(c),p=c.p;
  Object.assign(c.bindings,{jump:'W',left:'A',right:'D',dropThrough:'S',talk:'E'});
@@ -443,26 +443,26 @@ test('grove accepts any flower without prescribing a route, even after reloading
 });
 test('route stops on arrival, even for the last monster overhead, then resumes for the report',()=>{
  const c=game(),s=c.s,frame=tutorial(c);
- s.jump('drill');c.loadMap(s.ids.wind);
- assert.match(frame()[1],/레온의 수련장 입구/);
- c.loadMap(s.ids.training);assert.match(frame()[1],/레온과 대화/);s.accept(true);
+ s.jump('patrol');c.loadMap(s.ids.ruins);
+ assert.match(frame()[1],/바람이 머무는 숲 입구/);
+ c.loadMap(s.ids.wind);assert.match(frame()[1],/레온과 대화/);s.accept(true);
  c.mobs=[{source:'story',storyMob:true,alive:true,x:1080,y:164,base:164}];
- c.p.story.count=19;c.guide.anchor=null;
+ c.p.story.count=29;c.guide.anchor=null;
  for(const x of [220,790,1080]){c.p.x=x;assert.equal(frame(),null)}
  c.p.y=164;assert.equal(frame(),null);assert.equal(c.guide.anchor,null);
  c.reload();assert.equal(frame(),null);
- c.p.y=574;c.p.story.count=20;assert.match(frame()[1],/레온에게 보고/);
+ c.p.y=574;c.p.story.count=30;assert.match(frame()[1],/레온에게 보고/);
 });
 
 test('hunt receipts follow the actual kill and omit the old central reward toast',()=>{
  const c=game(),s=c.s,lines=[],toasts=[];
  c.msg=t=>toasts.push(t);c.LeafHuntLog={sync(){},push:t=>lines.push(t)};
  c.StoryField.monsterId=()=> 'grass_slime';
- c.PrologueParts={slots:[{},{},{},{name:'농부의 바지'}]};
+ c.PrologueParts={slots:[{name:'무쇠 단검'}]};
  vm.runInContext('Math.random=()=>0',c);s.jump('patrol');s.accept(true);
  const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
  assert.deepEqual(lines,['경험치 2를 획득하였습니다.']);take(c,m);
- assert.deepEqual(lines,['경험치 2를 획득하였습니다.','코인 2원을 획득하였습니다.','농부의 바지를 획득하였습니다.']);
+ assert.deepEqual(lines,['경험치 2를 획득하였습니다.','코인 2원을 획득하였습니다.','[일반] 무쇠 단검을 획득하였습니다.']);
  assert(!toasts.some(t=>/코인|EXP|획득/.test(t)));
 });
 test('quickbar log keeps three newest lines, independent timers and character isolation',()=>{
@@ -472,9 +472,9 @@ test('quickbar log keeps three newest lines, independent timers and character is
  c.setTimeout=(fn,ms)=>{assert.equal(ms,200);timers.push(fn);return 1};
  c.clearTimeout=()=>{timers.length=0};
  c.matchMedia=()=>({matches:false,addEventListener(){}});
- c.document.getElementById=()=>({prepend(node){feed=node}});
+ c.document.getElementById=id=>id==='quickStack'?{prepend(node){feed=node}}:null;
  c.document.createElement=()=>({
-  list:[],setAttribute(){},append(row){this.list.push(row)},replaceChildren(){this.list=[]},
+  list:[],style:{removeProperty(){}},setAttribute(){},append(row){this.list.push(row)},replaceChildren(){this.list=[]},
   get childElementCount(){return this.list.length},get firstElementChild(){return this.list[0]},
   remove(){feed.list=feed.list.filter(row=>row!==this)},
   animate(_,opts){assert.equal(opts.delay,3000);assert.equal(opts.duration,850);return this.fade={}}
@@ -504,13 +504,13 @@ test('Robin gives only one farm pair across five kills, reload, restart and the 
    const m=c.mobs.find(m=>m.alive);
    m.alive=false;s.killed(m,kind);s.killed(m,kind);take(c,m);
   };
-  kill('basic');assert.equal(c.p.story.count,0);assert(!c.p.gear?.inventory?.length);
+  kill('basic');assert.equal(c.p.story.count,0);assert(!c.p.gear?.inventory?.some(r=>r.itemId==='farm_pants'));
   kill('rock');
-  const uid=c.p.gear.inventory[0].uid;
+  const uid=c.p.gear.inventory.find(r=>r.itemId==='farm_pants').uid;
   c.reload();s.restart();s.accept(true);
   for(let i=0;i<5;i++){
    kill('rock');assert.equal(c.p.story.count,i+1);
-   assert.equal(c.p.gear.inventory.length,1);assert.equal(c.p.gear.inventory[0].itemId,'farm_pants');
+   assert.equal(c.p.gear.inventory.filter(r=>r.itemId==='farm_pants').length,1);assert.equal(c.p.gear.inventory.find(r=>r.uid===uid).itemId,'farm_pants');
    if(i===1)c.reload();
   }
   s.complete();assert.equal(s.current().id,'heal');
@@ -566,7 +566,7 @@ test('new adventurer begins empty, discovers attacks on learning, and keeps cust
 });
 
 test('hunt, training and codex visits never track an individual enemy or a jump',()=>{
- for(const id of ['grass','rage','patrol','skill','drill','hunt','watch','test','boss']){
+ for(const id of ['grass','patrol','stone']){
   const c=game(),s=c.s,frame=tutorial(c);
   s.jump(id);s.accept(true);c.p.skills.rock=1;
   for(const y of [574,164,260,319,320,574]){
@@ -574,7 +574,7 @@ test('hunt, training and codex visits never track an individual enemy or a jump'
    assert.equal(frame(),null,id);assert.equal(c.guide.anchor,undefined);
   }
   c.p.story.status='training';c.p.story.count=s.current().total;assert.equal(frame(),null);
-  c.p.story.huntTrip='trip';c.mobs[0].source='revisit';assert.equal(frame(),null);
+  c.p.story.huntTrip=c.LeafEquipment.huntDrops().find(r=>r.scene===c.p.story.place).itemId;c.mobs[0].source='revisit';assert.equal(frame(),null);
   c.mobs=[];assert.match(frame()[1],/야영지/);
  }
 });
@@ -583,12 +583,13 @@ test('crystal and training guide use screen height, with no hunting markers',()=
  const c=game(),frame=tutorial(c),s=c.s;
  for(const stage of ['test','drill','hunt']){
   delete c.p.helpSeen; // independently check the first prompt at each camera height
-  s.jump(stage);c.p.y=164;frame();assert.equal(c.guide.panel.style.top,'64%');
+  s.jump('patrol');const field={test:'crystal',drill:'training',hunt:'mushroom'}[stage];
+  c.loadMap(s.ids[field]);c.p.y=164;frame();assert.equal(c.guide.panel.style.top,'64%');
   c.p.y=295;frame();assert.equal(c.guide.panel.style.top,'64%');
   c.p.y=370;frame();assert.equal(c.guide.panel.style.top,'');
   const map=c.MAPS[c.p.map];map.cameraTop=-800;s.camera.enter(map);
   c.p.y=-230;s.camera.tick(map,0);frame();assert.equal(c.guide.panel.style.top,'');
-  s.accept();assert.equal(frame(),null);
+  c.p.story.huntTrip=c.LeafEquipment.huntDrops().find(r=>r.scene===field).itemId;c.mobs=[{alive:true,source:'revisit'}];assert.equal(frame(),null);
  }
 });
 
@@ -656,94 +657,78 @@ test('fire fade waits for automatic arrival without advertising a phantom crossr
  c.loadMap(s.ids.ruins);assert.match(s.instruction(),/검은 잎/);
 });
 
-test('Leon checks level, not kills, including immediate turn-in, reload and the old paid training state',()=>{
- const c=game(),s=c.s;
- let message;
- c.StoryDialogue={open(q,mode,done,guide){if(mode==='guide')message=guide;else done()}};
- s.jump('test');c.p.level=9;c.p.xp=449;
- c.gainXP=n=>{c.p.xp+=n;if(c.p.xp>=450){c.p.level++;c.p.xp-=450}};
- assert.equal(s.brief(s.current(),'offer'),'10레벨 달성하기');
- s.accept(true);c.reload();s.converse();
- assert.doesNotMatch(message,/마리|레벨|EXP/);
- assert.equal(s.instruction(),'10레벨 달성하기');assert.equal(c.mobs.length,12);
- s.complete();assert.equal(s.current().id,'test');
- const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
- assert.equal(c.p.xp,3);assert.equal(c.p.level,10);assert.equal(c.mobs.length,0);
- c.reload();assert.match(s.instruction(),/레온에게 보고/);s.converse();
- assert.equal(s.current().id,'boss');assert.equal(c.p.coins,45);
- s.jump('test');c.p.level=10;s.accept();assert.equal(c.mobs.length,0);
- assert.match(s.instruction(),/레온에게 보고/);
- s.jump('test');Object.assign(c.p.story,{status:'training',count:70,afterTraining:'boss'});
- c.p.xp=449;c.reload();assert.equal(s.instruction(),'10레벨 달성하기');
- const last=c.mobs[0];last.alive=false;s.killed(last,'basic');
- assert.equal(s.current().id,'boss');assert.equal(c.p.coins,45);
+test('Leon checks level at camp and requires a report even after a level-up and reload',()=>{
+ for(const immediate of [false,true]){
+  const {s,c,p,L,api,reload}=expedition();
+  s.jump(api.levelId);p.x=s.marker();s.talk();assert.equal(L.current().status,'active');
+  if(immediate)p.level=10;
+  else {
+   p.xp=449;assert(!L.record('level','ten'));assert(L.cross('camp','mapleDusk'));
+   const m=c.mobs[0];m.alive=false;s.killed(m,'basic');assert.equal(p.level,10);
+  }
+  L.tick();reload();assert.equal(L.current().status,'ready');assert.equal(L.current().id,api.levelId);
+  if(!immediate){assert.equal(L.route().to,'camp');assert(L.cross('mapleDusk','camp'))}
+  p.x=s.marker();s.talk();assert.equal(L.current().id,api.bossId);assert.equal(p.coins,0);
+ }
 });
-test('crystal training grants its former report XP once across reloads and restarts',()=>{
- const c=game(),s=c.s;s.jump('test');c.xpToNextLevel=l=>50*l;
- Object.assign(c.p.story,{status:'active',count:69,xpKills:{test:69}});
- const kill=()=>{const m=c.mobs[0];m.alive=false;s.killed(m,'rock')};
- c.reload();kill();assert.equal(c.xp,139);assert.equal(c.mobs.length,12);
- s.restart();s.accept();c.reload();kill();assert.equal(c.xp,143);
- assert.equal(s.instruction(),'10레벨 달성하기');
+test('crystal training pays 45% across 35 kills and 30% once on report across reloads',()=>{
+ const {s,c,p,L,reload}=expedition();
+ s.jump('windhaven:training-06');p.x=s.marker();s.talk();c.loadMap(s.ids.crystal);
+ for(let i=0;i<35;i++){
+  const m=c.mobs[0];m.alive=false;s.killed(m,'rock');s.killed(m,'rock');
+  if(i%10===0)reload();
+  assert.equal(L.current().objectives[0].count,i+1);
+ }
+ assert.equal(p.xp,135);assert.equal(L.current().status,'ready');
+ c.loadMap(s.ids.windhaven);p.x=s.marker();s.talk();assert.equal(p.xp,225);reload();
+ assert.equal(L.current().id,'windhaven:training-07');assert.equal(p.xp,225);
 });
-
 test('the hero faces the speaker and inventory controls stay outside the spoken advice',()=>{
  const c=game(),s=c.s;let line;
  c.StoryDialogue={open(q,mode,done,tip){line=tip}};
- s.jump('gear');s.accept(true);
+ s.jump('knife');s.accept(true);
  for(const sign of [-1,1]){
   c.p.x=s.marker()+90*sign;c.p.dir=sign;s.talk();
   assert.equal(c.p.dir,-sign);assert.doesNotMatch(line,/마우스|클릭|공격력/);
-  assert.match(s.brief(s.current(),'guide'),/마우스.*공격력.*더블 클릭/);
+  assert.match(s.brief(s.current(),'guide'),/장비.*무쇠 단검.*더블 클릭/);
  }
  assert.match(s.brief({id:'veronTrade'},'offer'),/바지 한 벌 판매.*밀짚모자 구매.*장착/);
 });
-test('1280x720 crystal warnings lift 60px only over the visible Leon prompt',()=>{
- const c=game(),s=c.s,rects=[],lines=[],noop=()=>{};
- let hidden=false;
- Object.assign(c,{W:1280,bindings:{talk:'SPACE',jump:'↑'},StoryActors:{draw:()=>false,sprite:noop},
-  StoryDialogue:{active:()=>hidden},StoryEvents:{active:()=>false},round:noop,ellipse:noop,
-  text:(g,label,x,y)=>lines.push([x,y]),ctx:{save:noop,restore:noop,translate:noop,fillRect:(...r)=>rects.push(r)}});
- s.jump('boss');s.accept();
- const boss=vm.runInContext(fs.readFileSync(__dirname+'/dist/events/crystal.js','utf8')+';StoryCrystal',c);
- const m=c.mobs[0];
- for(const wave of [false,true]){
-  function check(x,top){
-   m.crystal={phase:'warn',wave,x,left:.5,duration:1};
-   const before=JSON.stringify(m);
-   s.scenery();rects.length=0;boss.draw();
-   const cx=Math.max(c.cam+128,Math.min(c.cam+1152,x));
-   assert.deepEqual(rects.slice(-2),[[cx-116,top,232,36],[cx-116,top+33,116,3]]);
-   assert.deepEqual(lines.at(-1),[cx,top+23]);
-   assert.equal(JSON.stringify(m),before);
+test('1280x720 guardian warnings stay visible at both camera edges and match every hitbox',()=>{
+ const {c,p,s,api}=expedition(),rects=[],labels=[];
+ Object.assign(c,{WindForest:{makeAmbience(){}},ctx:new Proxy({
+  rect:(...r)=>rects.push(r),translate:(...xy)=>labels.push(xy)
+ },{get:(o,k)=>o[k]??(()=>{})})});
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/crystal-heart.js','utf8'),c);
+ s.jump(api.bossId);p.x=s.marker();s.talk();c.loadMap(s.ids.cave);
+ const boss=vm.runInContext('StoryCrystal',c),m=c.mobs[0];
+ for(const kind of ['slam','vine','burst'])for(const cam of [0,350,720])for(const dx of [-140,1,600,1279,1450]){
+  const lo=cam+dx-64,hi=lo+128;c.cam=cam;rects.length=labels.length=0;
+  m.crystal={phase:'warn',kind,lo,hi,left:.5};const before=JSON.stringify(m);
+  boss.draw();assert.equal(JSON.stringify(m),before);
+  if(hi<=cam||lo>=cam+1280){assert.equal(rects.length,0);assert.equal(labels.length,0);continue}
+  assert.deepEqual(rects,[[lo,518,128,62]]);
+  assert.deepEqual(labels,[[Math.max(cam+112,Math.min(cam+1168,cam+dx)),488]]);
+ }
+});
+
+test('F8 pays one fresh hunt report on real kills, retaining original receipt and rejecting duplicate reports',()=>{
+ const {s,c,p,L,reload}=expedition(),id='windhaven:training-06';
+ for(let pass=0;pass<2;pass++){
+  s.jump(id);p.x=s.marker();s.talk();c.loadMap(s.ids.crystal);
+  if(pass)p.xp=293;
+  for(let i=0;i<35;i++){
+   const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+   if(i%10===0)reload();
   }
-  c.cam=0;hidden=false;c.p.x=480;check(480,322);
-  const half=(32+'레온 · 도움말  SPACE'.length*14)/2,left=480-half,right=480+half;
-  assert.equal(s.crystalWarningTop(480,274),274);
-  assert.equal(s.crystalWarningTop(480,376),376);
-  assert.equal(s.crystalWarningTop(480,377),317);
-  check(right+115,322);check(right+116,382);check(left-115,322);check(left-116,382);
-  c.p.x=850;check(right+115,382);
-  c.cam=350;check(180,322);
-  hidden=true;check(480,382);assert.equal(s.crystalWarningTop(480,382),382);
+  assert.equal(p.level,pass?7:6);assert.equal(L.current().status,'ready');
+  c.loadMap(s.ids.windhaven);p.x=s.marker();s.talk();
+  assert.equal(L.current().id,'windhaven:training-07');assert.equal(p.xp,pass?218:225);
+  const before=p.xp;assert.equal(c.LeafWindhaven.report(0,id,'leon'),false);
+  reload();assert.equal(p.xp,before);assert.equal(p.story.journal.windhaven.huntReports[id].xp,90);
+  assert.equal(p.story.history[id].xp,90);assert.equal(p.coins,0);
  }
 });
-
-test('F8 replay of a paid crystal quest still levels through real kills without another report or bonus',()=>{
- const c=game(),s=c.s;
- s.jump('test');c.p.level=10;s.accept();s.complete();
- const receipt=JSON.stringify(c.p.story.history.test),coins=c.p.coins;
- s.jump('test');s.accept();c.p.story.xpKills.test=69;c.p.xp=442;
- c.xpToNextLevel=l=>50*l;
- c.gainXP=n=>{c.p.xp+=n;if(c.p.xp>=450){c.p.level++;c.p.xp-=450}};
- for(let i=0;i<2;i++){
-  c.reload();const m=c.mobs[0];m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
-  assert.equal(c.p.xp,i?0:446);
- }
- c.reload();assert.equal(c.p.level,10);s.complete();assert.equal(s.current().id,'boss');
- assert.equal(c.p.coins,coins);assert.equal(JSON.stringify(c.p.story.history.test),receipt);
-});
-
 test('full bars on return do not block the manual potion lesson',()=>{
  const c=game(),s=c.s;s.jump('heal');s.accept();
  c.p.hp=c.p.mp=100;c.reload();
@@ -806,4 +791,22 @@ test('a hint expires while its arrow remains, stays learned on reload and resets
  let now=1000;c.Date={now:()=>now};s.jump('farm');c.p.x=200;
  assert(frame());now+=3501;c.guide.anchor=null;assert.equal(frame(),null);assert(c.guide.anchor);
  c.reload();assert.equal(frame(),null);c.p={...c.p,helpSeen:undefined};assert(frame());
+});
+test('camp codex return survives chapter restoration without replacing existing travel links',()=>{
+ const {s,c,p,api,reload}=expedition();
+ c.closeMenu=()=>{};s.jump(api.levelId);
+ for(const row of c.LeafEquipment.huntDrops()){
+  p.story.history[row.quest]={};
+  assert(s.canHunt(row.itemId));s.revisit(row.itemId);reload();
+  assert.equal(p.map,s.ids[row.scene]);assert.equal(c.mobs[0].source,'revisit');
+  const routes=s.localPortals(),gate=routes.find(e=>e.codex);
+  assert.equal(gate.to,'camp');assert.equal(gate.x,s.portalX());
+  for(const edge of [...routes.filter(e=>e!==gate),...(c.MAPS[p.map].fieldLinks||[])])assert(Math.abs(edge.x-gate.x)>=280);
+  if(['farm','hill'].includes(row.scene))assert.equal(routes.length,3);
+  p.x=gate.x;p.y=457;assert.equal(s.useLocalPortal(),false);
+  p.y=574;assert(s.useLocalPortal());assert.equal(p.map,s.ids.camp);assert(!p.story.huntTrip);
+ }
+ s.revisit(c.LeafEquipment.huntDrops().find(q=>q.scene==='farm').itemId);
+ p.x=150;p.y=574;assert(s.useLocalPortal());
+ assert.equal(p.map,s.ids.village);assert(!p.story.huntTrip);
 });

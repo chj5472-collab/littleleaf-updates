@@ -55,7 +55,7 @@ test('lab assigns one new part per route without changing existing drops, stock 
   assert.ok(lab.model.equip(row.uid));
  }
  assert.equal(lab.model.visualMask(),127*16385);
- assert.deepEqual({...lab.model.getBonuses(0)},{attackFlat:6,attackPct:2,walkPct:1});
+ assert.deepEqual({...lab.model.getBonuses(0)},{attackFlat:8,attackPct:2,walkPct:2});
  assert.equal(lab.hunt(6,1).pending,1);
  assert.equal(lab.gear.collection.length,7);
  assert.equal(lab.model.equip(lab.model.pending()[0].uid),false);
@@ -75,6 +75,6 @@ test('hunt IDs cannot be purchased even with free bag space and a valid shop quo
  for(const id of E.huntIds)assert.equal(model.buy(id,1),null);
  assert.equal(model.p.coins,100);
  assert.equal(model.bag().length,0);
- assert.ok(model.buy(E.campIds[0],48));
+ assert.equal(model.buy(E.campIds[0],48),null);model.closeWindow();assert.ok(model.openShop({shop:'windhaven_weapon'}));assert.ok(model.buy(E.campIds[0],48));
  assert.equal(model.p.coins,52);
 });

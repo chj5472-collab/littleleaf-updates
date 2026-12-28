@@ -1681,7 +1681,7 @@ function catalogLab(job){
  Object.assign(c.p,{job,level:30});
  return {...lab,m:run('StoryLedger.session(p,0).model')};
 }
-test('collection shows registered designs and the quest source without odds or retired rewards',()=>{
+test('collection shows the quest source without odds and pays the ten-design reward once',()=>{
  const {c,m,bag,click}=catalogLab('warrior'),api=c.LeafFirstJob;
  const hat=m.receive('shared_rabbit_hat');
  for(const item of api.stock.slice(0,10))m.receive(item.id);
@@ -1694,9 +1694,11 @@ test('collection shows registered designs and the quest source without odds or r
  assert.ok(gloves.classList.contains('ll-locked'));gloves.onclick();
  assert.equal(bag.querySelector('.ll-source').textContent,c.LeafMilly.title);
  assert.ok(!bag.querySelectorAll('.ll-source').some(n=>/%|Lv\./.test(n.textContent)));
- assert.ok(!tile('mantle_stonewind'));assert.equal(api.rewards(c.p).length,0);
- for(let i=0;i<2;i++)assert.equal(api.claimReward(c.p,0,'codex.first.total.10'),0);
+ assert.ok(!tile('mantle_stonewind'));assert.equal(api.rewards(c.p).length,10);
  assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,undefined);
+ assert.equal(api.claimReward(c.p,0,'codex.first.total.10'),2);
+ assert.equal(api.claimReward(c.p,0,'codex.first.total.10'),0);
+ assert.equal(c.p.gear.forgeShards,2);
 });
 test('expanded codex browses the four job catalogs, preserves real milestones and never writes collection',()=>{
  for(const job of ['warrior','mage','archer','fighter']){
@@ -1706,8 +1708,8 @@ test('expanded codex browses the four job catalogs, preserves real milestones an
   openCollection(c,click);
   const entries=bagCells(bag).filter(cell=>cell.dataset.catalogId);
   const ids=entries.map(cell=>cell.dataset.catalogId);
-  assert.equal(ids.length,job==='warrior'?63:29);
-  const special=ids.map(id=>c.LeafFirstJob.get(id)).filter(it=>it.set&&!it.warriorBasic);
+  assert.equal(ids.length,job==='warrior'?63:job==='mage'?59:54);
+  const special=ids.map(id=>c.LeafFirstJob.get(id)).filter(it=>it.set&&!it.warriorBasic&&!it.roadBasic);
   assert.deepEqual([...new Set(special.map(it=>it.set))],
    job==='warrior'?['rabbit','vampire','rage','lion']:['rabbit','vampire','rage']);
   assert.equal(new Set(ids).size,ids.length);
@@ -1898,7 +1900,7 @@ test('first job inventory carries over badges, locks, sorting, level gates and m
  for(const item of items.slice(0,10))m.receive(item.id);
  c.LeafFirstJob.tick(c.p,.016);c.LeafFirstJob.tick(c.p,.016);
  assert.equal(m.bag().length,10);
- assert.ok(!lines.some(s=>/수령 가능|세트 수집 완료/.test(s)));
+ assert.equal(lines.filter(s=>/수령 가능/.test(s)).length,1);assert.equal(lines.filter(s=>/세트 수집 완료/.test(s)).length,1);
  c.menuOpen='inventory';c.inventoryTab='장비';c.refreshInventory();
  assert.equal(bag.querySelectorAll('.lb-new').length,10);
  assert.ok(bag.querySelector('.lb-level'));assert.ok(bag.querySelector('.lb-up'));
@@ -1936,16 +1938,16 @@ function workshopLab(){
  c.GROUND=574;c.MAPS=[{journey:{job:'warrior',i:0}}];c.menuOpen=null;
  return {...lab,m:run('StoryLedger.session(p,0).model')};
 }
-test('the road counter shows only supplies and releases input on cancel',()=>{
+test('the road counter offers equipment and supplies and releases input on cancel',()=>{
  const {c,run,body}=workshopLab();
  Object.assign(c,{LeafRoads:{atSmith:()=>true},DEFAULT_BINDINGS:{},validKey:()=>true,ACTION_NAMES:{},controlArt:()=>({}),
   setInterval:()=>{},quickButtons:[],controlOnKey:()=>null,queueMicrotask:()=>{},msg(){}});
  run(gear('market'));run(gear('supplies'));
  c.LeafFirstWorkshop.open(330);
  const dialog=body.querySelector('.lfw');
- assert(dialog?.open);assert.equal(dialog['aria-label'],'여행 보급품');
+ assert(dialog?.open);assert.equal(dialog['aria-label'],'직업 장비 대장간');dialog.all().find(n=>n.textContent==='보급품').onclick();
  assert.ok(dialog.querySelector('.lfw-product'));
- assert.ok(!dialog.all().some(n=>n.textContent==='일괄 분해'));
+ assert.ok(dialog.all().some(n=>n.textContent==='일괄 분해'));
  dialog.oncancel({preventDefault(){}});assert.equal(c.Story.paused,false);assert.equal(dialog.open,false);
 });
 test('workshop quotes reject enhanced copies and cannot be committed after cancel or reused',()=>{
@@ -2181,7 +2183,7 @@ test('travel supplies show each icon, name and unit price and retain their 1/5 p
  Object.assign(c.p,{job:'warrior',level:15,x:330,y:574,map:0});
  for(const name of ['market','supplies','weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','first-workshop'])run(gear(name));
  c.LeafFirstWorkshop.open(330);
- const shop=body.querySelector('.lfw');assert.ok(shop.open);assert.equal(shop['aria-label'],'여행 보급품');
+ const shop=body.querySelector('.lfw');assert.ok(shop.open);assert.equal(shop['aria-label'],'직업 장비 대장간');click(shop,'보급품');
  const rows=shop.querySelectorAll('.lfw-line'),ids=c.LeafConsumables.snapshot().stock;
  assert(ids.length>0);assert.equal(rows.length,ids.length);
  for(const [i,row] of rows.entries()){

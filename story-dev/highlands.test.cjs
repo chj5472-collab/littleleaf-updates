@@ -172,7 +172,7 @@ test('17 opening stages on expanded maps use playable portals, supported targets
  vm.runInContext(['characterLevelCap','gainXP'].map(name=>src.split('\n').find(l=>l.startsWith('function '+name+'('))).join('\n'),w);
  Object.assign(w,{skillBudget:()=>0,jobBudget:()=>0,advancementPoints:()=>0,levelUpPending:false,JOB_GATE:100,KING_COURT:201,KING_LOBBY:202,kingFight:null,action:null,
   StoryRewards:{show(){}},cameraForPlayer:()=>0,StoryEvents:{active:()=>false,play:async()=>'skip'},
-  StoryDialogue:{active:()=>false,open(q,mode,done){assert.ok(['offer','report'].includes(mode),q.id);done()}},
+  StoryDialogue:{active:()=>false,open(q,mode,done){assert.ok(['offer','report','auto'].includes(mode),q.id);done()}},
   StoryActors:{tick(){}},StoryRaid:{tick(){}},
   StoryTrial:{active:()=>false,open(){s.accept(true);s.complete()}},
   loadMap(index,right=false){
@@ -225,7 +225,7 @@ test('17 opening stages on expanded maps use playable portals, supported targets
   if(s.codexLesson())s.viewedCodex();
   if(!s.match())travel(s.ids[q.place],['heal','farewell','gate'].includes(q.id));
   assert.equal(p.map,s.ids[q.place]);assert.equal(p.story.status,'ready');
-  interact();
+  if(q.id==='rage')s.autoRage();else interact();
   if(q.total){
    assert.equal(p.story.status,'active',q.id);reload();
    if(q.id==='farm')s.practice('farm');

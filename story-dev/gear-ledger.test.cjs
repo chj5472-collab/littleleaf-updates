@@ -32,7 +32,7 @@ test('empty and unsupported saves retain their data and pending equipment stays 
 });
 test('patched save and restore keep character slots, story, coins and job gear separate',()=>{
  const {c,m,ledger}=setup(),data=new Map();
- Object.assign(c,{SAVE:'test',GROUND:574,bindings:{},kingFight:null,DEFAULT_PLAYER:{},DEFAULT_CUSTOM:{},
+ Object.assign(c,{SAVE:'test',MAPS:[{}],GROUND:574,bindings:{},kingFight:null,DEFAULT_PLAYER:{},DEFAULT_CUSTOM:{},
   activeCharacterSlot:0,characterCreated:true,custom:{gender:'female'},p:m.p,
   localStorage:{setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)}});
  let src=read('../overlay/dist/game.js');
@@ -43,7 +43,7 @@ test('patched save and restore keep character slots, story, coins and job gear s
  vm.runInContext(cut('function characterSlotKey','function deleteCharacterSlot')+
   cut('function restoreCharacterSlot','restoreCharacterSlot(0,true)')+
   cut('function save(){','function round('),c);
- assert.match(src,/Story\.restore\(\); StoryLedger\.restore\(p\)/);
+ assert.match(src,/Story\.restore\(\);(?:window\.LeafFinale\?\.restore\(\);)? StoryLedger\.restore\(p\)/);
  c.p.critChancePct=17.5;c.p.critDamagePct=65;c.p.story={history:{knife:{xp:5,coins:15}}};c.p.equipment={weapon:'bow'};c.p.gear.claimed['story.knife']=true;
  c.save();c.restoreCharacterSlot(1);ledger.restore(c.p);assert.equal(c.p.gear,undefined);
  c.characterCreated=true;c.p.coins=9;c.save();

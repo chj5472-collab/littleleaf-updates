@@ -9,9 +9,9 @@ function scene(still=false){
  };
  const p={level:4,x:629,y:574,story:{id:'ash',place:'ruins',status:'ready',count:0,items:[],loss:true}};
  const w=vm.createContext({
-  MAPS:[],WORLD:2050,W:1280,GROUND:574,ElinaHome:{},SunleafVillage:{},BurningSunleaf:{},p,
+  MAPS:[],WORLD:3075,W:1280,GROUND:574,ElinaHome:{},SunleafVillage:{},BurningSunleaf:{},p,
   mobs:[],started:true,menuOpen:false,activeCharacterSlot:0,matchMedia:()=>({matches:still}),
-  Image:class{set src(url){urls.push(url)}},document:{hidden:false},leafSound:{storyBus:()=>({ac,out:{}})},
+  Image:class{set src(url){urls.push(url)}},document:{hidden:false,createElement:()=>({getContext:()=>({drawImage(){}})})},leafSound:{storyBus:()=>({ac,out:{}})},
   save(){},hud(){},msg(){},xpToNextLevel:()=>200,maxHP:()=>120,maxMP:()=>70,gainXP(){}
  });
  w.window=w;
@@ -20,7 +20,7 @@ function scene(still=false){
  const s=vm.runInContext('Story',w);s.register(w.MAPS);
  const map=w.MAPS[p.map=s.ids.ruins],art=map.villageArt;s.arrive();
  const g=new Proxy({drawImage(img,...args){frames.push(args)}},{get:(obj,key)=>obj[key]??(()=>{})});
- function ready(){art.images().forEach((img,i)=>{img.naturalWidth=i?512:2050})}
+ function ready(){art.images().forEach((img,i)=>{img.naturalWidth=i?512:3075;img.naturalHeight=i?288:720})}
  function frame(t,view=0){
   frames.length=0;assert.equal(art.draw(g,view,t,'ruins'),true);
   art.clues(g,view,1280,t,p.story,p,574);return frames.slice();
@@ -34,13 +34,13 @@ test('only ruins loads the new street, once, and preserves both adjacent village
  assert.equal(w.MAPS[s.ids.fire].villageArt,w.BurningSunleaf);
  assert.equal(w.MAPS[s.ids.village].villageArt,w.SunleafVillage);
  assert.equal(art,vm.runInContext('RuinedSunleaf',w));
- assert.equal(map.width,2050);assert.equal(map.platforms.length,0);assert.equal(s.shopAt(922,574),null);
+ assert.equal(map.width,3075);assert.equal(map.platforms.length,0);assert.equal(s.shopAt(922,574),null);
  assert.equal(art.draw(null,0,0,'fire'),false);assert.equal(urls.length,0);
  assert.equal(art.draw(null,0,0,'ruins'),false);assert.equal(art.images(),art.images());
- assert.deepEqual(urls,['assets/story/ruined-village/dawn.webp','assets/story/ruined-village/ashes.webp']);
+ assert.deepEqual(urls,['assets/story/ruined-panorama.webp','assets/story/ruined-village/ashes.webp']);
  const [street,sheet]=urls.map(f=>fs.readFileSync(path.join(__dirname,'dist',f)));
- assert.equal(street.toString('ascii',12,16),'VP8 ');
- assert.deepEqual([26,28].map(offset=>street.readUInt16LE(offset)&16383),[2050,720]);
+ assert.equal(street.toString('ascii',12,16),'VP8L');
+ assert.deepEqual([0,14].map(k=>((street.readUInt32LE(21)>>>k)&16383)+1),[3075,720]);
  assert.equal(sheet.toString('ascii',12,16),'VP8L');
  const v=sheet.readUInt32LE(21);assert.ok(v&(1<<28));
  assert.deepEqual([(v&16383)+1,((v>>>14)&16383)+1],[512,288]);
@@ -61,15 +61,15 @@ test('one live ash pickup sounds once and stays gone through reload and the chap
  assert.equal(notes.length,2);
 });
 
-test('the hanging sign is culled beyond the left edge and weather never edits the save',()=>{
+test('distant sill leaves are culled beyond the left edge and weather never edits the save',()=>{
  const {frame,p,ready}=scene();ready();
  const before=JSON.stringify(p);
- const sign=row=>row[0]===0&&row[1]===196;
+ const sign=row=>row[0]===70&&row[1]===196&&row[6]===32;
  const a=frame(1),b=frame(2);
- assert.ok(a.some(sign));assert.notDeepEqual(a.find(sign),b.find(sign));
+ assert.equal(a.filter(sign).length,4);assert.deepEqual(a.filter(sign),b.filter(sign));
  assert.notDeepEqual(a.filter(row=>row[1]===0),b.filter(row=>row[1]===0));
- const right=frame(2,770);assert.equal(right.some(sign),false);
- assert.deepEqual(right[0],[770,0,1280,720,0,0,1280,720]);
+ const right=frame(2,1795);assert.equal(right.filter(sign).length,3);
+ assert.deepEqual(right[0],[1795,0,1280,720,0,0,1280,720]);
  assert.equal(JSON.stringify(p),before);
 });
 

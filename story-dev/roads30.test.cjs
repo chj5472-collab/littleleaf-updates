@@ -7,16 +7,16 @@ const html=require('./rules.json').find(r=>r[2].includes('events/job-chapters.js
 const files=Array.from(html.slice(html.indexOf('events/job-chapters.js')).matchAll(/events\/([\w-]+)\.js/g),m=>m[0]);
 const scripts=files.concat('maps/roads30.js').map(name=>new vm.Script(fs.readFileSync(__dirname+'/dist/'+name,'utf8'),{filename:name}));
 for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]){
- test('walking '+job+' Lv.10–30 · '+branch,{skip:!game},()=>{
+ test('walking '+job+' Lv.10–30 · '+branch,{skip:!game},async()=>{
  const p={job,level:10,xp:0,hp:500,map:0,x:350,y:574,coins:0,potions:0,story:{chapter:1,status:'done',history:{'windhaven:24':{}}},rewards:{}};
  const captions=[];
  const bar=new Proxy({fillText(label){captions.push(label)},fillRect(...args){assert(args.every(Number.isFinite))}},
   {get:(target,key)=>target[key]??(()=>{})});
- const visited=new Set(),ui={},ctx=new Proxy({measureText:()=>({width:50}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
- let reports=0,bosses=0,loot=0;
+ const ui={},ctx=new Proxy({measureText:()=>({width:50}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
+ let bosses=0,loot=0;
  const c={started:true,activeCharacterSlot:1,GROUND:574,ROUTES:{[job]:0},ROUTE_FIELDS:{[job]:[2]},performance,ctx,W:1280,cam:0,immune:0,
   xpToNextLevel:lv=>xp[lv-10],MAPS:[{room:true,job},{leonX:350},{goal:5,reward:370}],mobs:[],menuOpen:null,Story:{paused:false,ids:{ridge:1},control:id=>id,scatter(){loot++}},
-  Windhaven:{data:{springs:{}},springImage(){},foreground(){}},LeafSprings:{interact(){return false},draw(){}},
+  Windhaven:{canPrompt:()=>false,data:{springs:{}},springImage(){},foreground(){}},LeafSprings:{interact(){return false},draw(){}},
   $:id=>ui[id]??={dataset:{}},save(){},hud(){},msg(){},nearbyMentor:()=>job,p,leafSound:{play(){}},
   Image:class{naturalWidth=1448},spawn(x,y=574){return {x,y,alive:true,seed:1}},
   loadMap(i){c.mobs=[];p.map=i;p.x=220;c.LeafRoads.enter()},
@@ -77,125 +77,60 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   }
  }
  const map=()=>c.MAPS[p.map];
- let fields=0,extra=0,extraXP=0;
- for(let step=0;step<104;step++){
-  const api=c.LeafJobChapters.active(),q=api.current();assert(q,'missing '+step);
-  if(step===1)assert.equal(p.map,f.firstTown());
-  if(q.map!==map().storyId&&!(q.map==='ridge'&&p.map===1)&&!(q.map.startsWith('mentor_')&&p.map===0)){
-   const door=f.gates().at(-1);assert(door,q.id);
-   p.x=door.x;f.sign();assert(f.portal(),q.id);
-  }
-  if(map().journey){
-   if(map().journey.story){assert.notEqual(q.kind,'kill');f.tick(.5);assert(!c.mobs.some(m=>m.alive))}
-   if(q.kind==='kill'&&q.total>1){
-    const h=map().journey.hunt;
-    assert(h&&h.min<=q.level&&q.level<=h.max,q.id);
-    assert(h.slots.some(s=>s.monsterId===q.target),q.id);
-    for(let i=0;i<24;i++)f.tick(.2);
-    const lanes=c.mobs.filter(m=>m.alive);
-    assert.equal(lanes.length,8);
-    for(const m of lanes)assert.equal(m.monsterId,h.slots[m.lane].monsterId);
-    const other=lanes.find(m=>m.monsterId!==q.target);
-    if(other&&branch){
-     const before=p.story[api.key].count,old=loot;
-     other.alive=false;other.death=0;f.killed(other);f.killed(other);
-     assert.equal(p.story[api.key].count,before);
-     assert.equal(loot,old+1);extra++;extraXP+=other.xp;
-    }
-   }
-   assert.equal(map().storyId,q.map,q.id);visited.add(q.map);fields++;
-   p.story.place=q.map;const saved=p.map;p.map=0;f.restore();assert.equal(p.map,saved,[q.id,p.level,c.MAPS[saved].min].join(' '));
+ const {journey,nativeXP}=require('./second-sim.cjs');
+ const warrior=job==='warrior',start=warrior?'caldeonAcademy':'landing_'+job;
+ Object.assign(c,{maxHP:()=>500,maxMP:()=>200,cameraForPlayer:()=>0,StoryEvents:{play:async()=>'complete'},SproutPortal:{height:120,draw(){}}});
+ c.Story.here=()=>false;c.Story.npcName=()=>{};
+ p.story.journal={windhaven:{arrivedJob:job},harvest:{i:warrior?22:0}};
+ p.level=warrior?25:10;
+ p.map=c.Story.ids[start]=c.MAPS.push({storyId:start,width:1700})-1;
+ nativeXP(c);
+ const {kills,walk}=await journey(c,branch,{train:true,survey:!!branch,
+  start(q){
+   p.story.place=q.map;const saved=p.map;p.map=0;f.restore();assert.equal(p.map,saved);
    f.mini(ctx,x=>x,y=>y);
    f.board();f.sign();map().leafField.draw(ctx,0,1280,1);
-   if(q.kind==='talk'){p.x=map().width/2;f.talk()}
-   if(q.kind==='inspect'){
-    for(let i=0;i<q.total;i++){
-     const n=q.order?Number(q.order[i].split('_').pop()):i+1;
-     p.x=520+(map().width-1040)*n/(q.total+1);f.talk();
-     assert.equal(p.story[api.key].count,i+1,q.id);
-    }
+   if(map().journey.story){assert.equal(q.kind,'inspect');f.tick(.5);assert(!c.mobs.some(m=>m.alive))}
+   const h=map().journey.hunt;
+   if(h&&q.kind==='kill')assert(h.min<=q.level&&q.level<=h.max,q.id);
+  },
+  hit(m,n,q){
+   if(m.roadBoss){
+    bosses++;captions.length=0;f.bossBar(bar);assert(captions.includes('100%'));assert(captions.includes('1단계'));
+    assert(!f.strike(m,1.7));f.sign();p.y=440;
+    if(branch)m.hp=m.maxHP/2;
+    assert(!f.strike(m,1));p.y=574;f.tick(.016);
+    if(branch){f.bossBar(bar);assert(captions.includes('50%'));assert(captions.includes('2단계'))}
+   }else assert.equal(m.monsterId,map().journey.hunt.slots[m.lane].monsterId);
+   if(!n)map().leafField.slime(ctx,m,1);
+   m.alive=false;m.death=0;f.killed(m);
+  },
+  victory(){
+   if(map().journey.i===6){
+    captions.length=0;f.bossBar(bar);assert(captions.some(v=>v.includes('토벌 완료')));
+    f.tick(2.1);captions.length=0;f.bossBar(bar);assert.equal(captions.length,0);
    }
-   if(q.kind==='kill'){
-    for(let i=0;i<q.total;i++){
-     let m;
-     for(let wait=0;wait<20&&!m;wait++){f.tick(.25);m=c.mobs.find(m=>m.alive&&m.monsterId===q.target)}
-     assert(m,q.id);
-     if(m.roadBoss){
-      bosses++;captions.length=0;f.bossBar(bar);assert(captions.includes('100%'));assert(captions.includes('1단계'));
-      assert(!f.strike(m,1.7));f.sign();p.y=440;
-      if(branch)m.hp=m.maxHP/2;
-      assert(!f.strike(m,1));p.y=574;f.tick(.016);
-      if(branch){f.bossBar(bar);assert(captions.includes('50%'));assert(captions.includes('2단계'))}
-     }
-     if(!i)map().leafField.slime(ctx,m,1);
-     m.alive=false;m.death=0;f.killed(m);const before=loot;f.killed(m);assert.equal(loot,before);
-     assert.equal(p.story[api.key].count,i+1,q.id);
-     if(i===0){
-      p.story.place=map().storyId;
-      const restored=JSON.parse(JSON.stringify(p));
-      const prior=p.map;
-      Object.assign(p,restored,{map:1});f.restore();
-      assert.equal(p.map,prior);assert.equal(api.current().id,q.id);
-      assert.equal(p.story[api.key].count,1);
-     }
-    }
-    f.tick(.1);assert(!c.mobs.some(m=>m.alive));
-    if(map().journey.i===6){
-     captions.length=0;f.bossBar(bar);assert(captions.some(v=>v.includes('토벌 완료')));
-     f.tick(2.1);captions.length=0;f.bossBar(bar);assert.equal(captions.length,0);
-    }
-    f.talk();
-   }
-   assert(sheet.open,q.id);
-   if(step===1){
-    sheet.children.at(-1).children[0].onclick();
-    assert.equal(api.current().id,q.id);assert(!sheet.open);f.talk();
-   }
-   for(let i=0;i<q.lines.length&&sheet.open;i++){
-    const seq=q.trail||q.drill;
-    const click=label=>sheet.children.at(-1).children.find(b=>b.textContent===label).onclick();
-    if(seq?.page===i)for(const n of seq.order)click(seq.labels[n]);
-    else if(q.question?.page===i)click(q.question.options.find(o=>o[1]==='')[0]);
-    else if(q.decision?.page===i)click(q.decision.options[branch].label);
-    else sheet.children.at(-1).children.at(-1).onclick();
-   }
-   assert(!sheet.open,q.id);reports++;
-   assert.equal(fields,reports,q.id);
-  }else p.x=350;
-  const choice=step?branch:({mage:1,archer:[1,2,0],fighter:[0,1,0,2]})[job];
-  if(!map().journey)assert(api.finish(1,q.id,choice),q.id);
-  assert(p.story[api.key].receipts[q.id],q.id);
-  assert(!api.finish(1,q.id,choice),q.id);
-  p.story=JSON.parse(JSON.stringify(p.story));
-  if(!step){
-   assert.equal(p.map,f.firstTown());assert(p.rewards[2]);
-   assert.equal(p.level,11);assert.equal(p.xp,0);assert.equal(p.potions,5);
   }
- }
- assert.equal(p.level,30);assert.equal(p.xp,extraXP);assert.equal(p.map,f.resumeTown());assert.equal(map().journey.part,3);
- assert.equal(visited.size,28);assert.equal(bosses,4);assert.equal(loot,824+extra);
- assert.equal(c.LeafJobChapters.active().log().length,104);
- const questState=()=>JSON.stringify(p.story,(key,value)=>key==='monsterBook'?undefined:value);
- const journal=questState(),priorKills=Object.values(p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0);
- function use(d){assert(d);p.x=d.x;assert(f.portal());assert.equal(p.map,d.to)}
- for(let part=3;part>=0;part--){
-  const hub=map();assert.equal(hub.journey.part,part);assert(hub.spring);
-  const exits=f.gates().filter(d=>c.MAPS[d.to].journey?.hunt);
-  assert.equal(exits.length,4);
-  for(const d of exits){
-   use(d);
+ });
+ assert.equal(p.level,30);assert.equal(p.map,f.resumeTown());assert.equal(map().journey.part,3);
+ assert.equal(bosses,warrior?1:4);assert.equal(loot,kills);
+ const prior=JSON.stringify(p.story.journal.pilgrimage);
+ const records=()=>Object.values(p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0),count=records();
+ for(const key of [...c.LeafJobChapters.paths[job]].reverse()){
+  if(map().storyId!==key)walk(key);
+  assert(map().spring);const locations=Object.keys(c['Leaf'+key[0].toUpperCase()+key.slice(1)].plan().places).slice(2);
+  for(const to of locations){
+   walk(to);if(!map().journey.hunt)continue;
    for(let i=0;i<9;i++)f.tick(.2);
    assert.equal(c.mobs.length,8);
    const m=c.mobs[0];m.alive=false;m.death=0;const old=loot;f.killed(m);f.killed(m);
    assert.equal(loot,old+1);
-   for(let i=0;i<16;i++)f.tick(.2);
+   for(let i=0;i<24;i++)f.tick(.25);
    assert.equal(c.mobs.length,8);
-   use(f.gates()[0]);assert.equal(map(),hub);
   }
-  if(part)use(f.gates().find(d=>c.MAPS[d.to]?.spring&&c.MAPS[d.to].journey.part===part-1));
+  walk(key);
  }
- assert.equal(questState(),journal);
- assert.equal(Object.values(p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0),priorKills+16);
+ assert.equal(records(),count+4*bosses);
+ assert.equal(JSON.stringify(p.story.journal.pilgrimage),prior);
  });
 }
-

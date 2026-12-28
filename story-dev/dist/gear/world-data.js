@@ -7,7 +7,7 @@ const LeafAtlasData=(()=>{
   landing_mage:[400,80,'house','landings/mage'],
   landing_archer:[160,205,'house','landings/archer'],landing_fighter:[640,300,'house','landings/fighter'],
   leafHarbor:[319,310,'house','world-atlas/views/leafHarbor'],
-  homeYard:[91,249,'tree','yard/valley'],home:[149,175,'house','home/morning','homeYard'],
+  trial:[163,75,'peak'],homeYard:[91,249,'tree','yard/valley'],home:[149,175,'house','home/morning','homeYard'],
   village:[267,249,'house','village'],farm:[158,366,'farm','veron-farm'],
   hill:[349,368,'peak','little-hill'],flowers:[331,82,'tree','starflower/grove'],
   wind:[410,182,'tree','wind-forest/pass'],windhaven:[451,264,'house','world-atlas/views/windhaven'],
@@ -104,7 +104,7 @@ const LeafAtlasData=(()=>{
    if(type){
     monster=Story.monsters[type];
     level=id==='cave'?10:map.huntLevel??local.find(q=>q.goal==='처치'||q.goal==='돌'||q.goal==='레벨')?.lv;
-    if(id==='mushroom'&&p.story?.id==='watch')level=Story.current().lv;
+    if(id==='mushroom'&&p.story?.id==='watch')level=Story.current()?.lv??level??map.min;
    }
   }else{
    if(map.leonX)npcs.add('레온');

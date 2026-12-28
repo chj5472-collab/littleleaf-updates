@@ -19,6 +19,12 @@ function scene(storage=new Map()){
   vm.runInContext(read(file),g);
  const [s,data]=vm.runInContext('[Story,LeafAtlasData]',g);
  s.register(g.MAPS);
+ // Load actual route metadata, including the post-crystal fields and re-used cave slot.
+ const links=[];
+ g.Windhaven={data:{springs:{},links},linksFrom:from=>links.filter(v=>v.from===from)};
+ g.WindForest={};g.TerrainTraversal={install(){}};
+ s.ids.windhaven=g.MAPS.push({storyId:'windhaven',name:'바람결 마을',width:1500,min:5})-1;
+ vm.runInContext(read('dist/maps/ascent.js')+'\nAscentFields.install(MAPS,Story.ids)',g);
  function enter(id,event){
   g.p.map=s.ids[id];g.p.story={id:event,status:'active',count:0,history:g.p.story?.history||{}};
   return data.visit();
@@ -44,11 +50,12 @@ test('a new character reveals only the yard. Meeting Leon, leveling and getting 
  assert.equal(all().find(r=>r.current).npcs.length,0);
  enter('wind','rescue');g.p.level=10;
  assert.deepEqual(all().find(r=>r.current).npcs,['레온']);
- enter('wind','stat');assert.equal(s.destination(),s.ids.training);
+ enter('wind','stat');assert.equal(s.destination(),undefined);
  assert.deepEqual(ids(),['homeYard','home','village','wind']);
  assert(!JSON.stringify(data.pages()).includes('레온의 수련장'));
  for(const [a,b] of data.pages()[0].road)assert(ids().includes(a)&&ids().includes(b));
- enter('training','stat');assert(ids().includes('training'));
+ enter('training','stat');assert(!ids().includes('training'));
+ enter('windhaven','stat');assert(ids().includes('windhaven'));
  const before=JSON.stringify(g.p),count=writes();
  for(let i=0;i<500;i++)data.visit();
  assert.equal(count,writes());assert.equal(JSON.stringify(g.p),before);
@@ -86,7 +93,7 @@ test('reload, independent slots, deletion, prior quest grants, town changes and 
  b.data.reset(0);b.enter('homeYard','dream');assert.deepEqual(b.ids(),['homeYard']);
  b.g.activeCharacterSlot=1;b.enter('village','meal');assert.deepEqual(b.ids(),['home','village']);
  const old=scene();old.g.p.story={history:{meal:{},stone:{},patrol:{}}};old.enter('training','stat');
- assert.deepEqual(old.ids(),['village','hill','wind','training']);
+ assert.deepEqual(old.ids(),['village','hill','wind']);
 });
 test('only real species and known NPCs appear. Active monster levels override field defaults, debug spawns never do',()=>{
  const {g,enter,all}=scene(),here=()=>all().find(n=>n.current);
@@ -95,12 +102,12 @@ test('only real species and known NPCs appear. Active monster levels override fi
  enter('flowers','alarm');assert.deepEqual(here().npcs,['엘리나','로빈']);
  enter('farm','grass');assert.equal(here().monster,'풀방울');assert.equal(here().level,1);
  enter('wind','patrol');assert.equal(here().level,5);
- enter('mushroom','hunt');assert.equal(here().monster,'버섯방울');assert.equal(here().level,7);
- enter('mushroom','watch');assert.equal(here().level,8);
+ enter('mushroom','hunt');assert.equal(here().monster,'버섯방울');assert.equal(here().level,5);
+ enter('mushroom','watch');assert.equal(here().level,5);
  g.mobs=[{storyMob:true,level:99,alive:true,source:'debug'},{storyMob:true,level:7,alive:true,source:'revisit'}];
  assert.equal(here().level,7);g.mobs=[];
- enter('crystal','test');assert.equal(here().monster,'수정방울');assert.equal(here().level,9);
- enter('cave','boss');assert.equal(here().monster,'타락한 수정방울');assert.equal(here().level,9);
+ enter('crystal','test');assert.equal(here().monster,'수정방울');assert.equal(here().level,6);
+ enter('cave','boss');assert.equal(here().monster,'잠식된 이끼거북');assert.equal(here().level,10);
 });
 test('trial hero, draft slots and blocked storage are safe. Known legacy fields get their own region',()=>{
  const {g,enter,data,ids,all}=scene();
@@ -120,7 +127,8 @@ test('all story map states have distinct slots, a single current marker and vali
   enter(id,s.stages.find(q=>q.place===id)?.id||'dream');
   const pages=data.pages();
   assert.equal(pages.length,1);const {nodes,road}=pages[0];
-  assert.equal(nodes.filter(n=>n.current).length,1);
+  if(id==='training'){assert.ok(!nodes.some(n=>n.current||n.id==='training'));continue}
+  assert.equal(nodes.filter(n=>n.current).length,1,id);
   assert.equal(new Set(nodes.map(n=>n.place)).size,nodes.length);
   for(const n of nodes){
    assert(n.name&&n.x>30&&n.x<770&&n.y>35&&n.y<425);
@@ -131,7 +139,51 @@ test('all story map states have distinct slots, a single current marker and vali
   for(const k of road.flat())assert(nodes.some(n=>n.place===k));
  }
  const page=data.pages()[0];
- assert.equal(page.nodes.length,13);
+ assert.equal(page.nodes.length,17);
  assert(page.nodes.some(n=>n.place==='homeYard')&&page.nodes.some(n=>n.place==='cave'));
- assert(page.road.some(([a,b])=>a==='crystal'&&b==='cave'));
+ assert(!page.road.some(([a,b])=>a==='crystal'&&b==='cave'));
+ const chain=['crystal','mistVale','camp','mapleDusk','whisperWood','darkSanctum','cave'];
+ chain.slice(1).forEach((target,i)=>assert(page.road.some(([a,b])=>a===chain[i]&&b===target)));
+});
+
+test('six expedition regions track thirty distinct sites, adjacent roads, NPCs, levels, and per-slot discovery',()=>{
+ const storage=new Map();
+ function atlas(){
+  const a=scene(storage);
+  for(const file of ['last-leaf','finale'])vm.runInContext(read('dist/events/'+file+'.js'),a.g);
+  a.g.LeafFinale.install(a.g.MAPS,a.s.ids);
+  Object.assign(a.g.p,{job:'warrior',secondJob:'darkKnight',level:60});
+  return a;
+ }
+ const {g,s,enter,data,ids,all}=atlas();
+ enter('finale_0_0','pilgrimage');
+ enter('finale_0_2','pilgrimage');
+ assert.equal(data.pages()[0].road.length,0);
+ assert(!ids().includes('finale_0_1'));
+ for(let c=0;c<6;c++)for(let stage=0;stage<5;stage++){
+  const id='finale_'+c+'_'+stage;
+  enter(id,'pilgrimage');
+  const live=all().filter(n=>n.current),map=g.MAPS[s.ids[id]];
+  assert.equal(live.length,1);assert.equal(live[0].id,id);
+  assert.equal(live[0].name,map.name);assert.equal(live[0].level,30+c*5+[0,0,2,3,5][stage]);
+  assert.equal(live[0].monster,stage?map.mob:'');
+  assert.deepEqual(live[0].npcs,Array.from(map.npcs,n=>n.npcName));
+  assert(live[0].x>30&&live[0].x<770&&live[0].y>35&&live[0].y<425);
+ }
+ const pages=data.pages();
+ assert.equal(pages.length,6);assert.equal(new Set(ids()).size,30);
+ for(const [c,page] of pages.entries()){
+  assert.equal(page.title,g.LastLeaf.rows[c].places[0]);
+  assert.equal(page.nodes.length,5);assert.equal(page.road.length,4);
+  assert.equal(new Set(page.nodes.map(n=>n.x)).size,5);
+  page.road.forEach(([a,b],i)=>{
+   assert.equal(a,'finale_'+c+'_'+i);assert.equal(b,'finale_'+c+'_'+(i+1));
+   assert(g.MAPS[s.ids[a]].localLinks.some(d=>d.to===b));
+   assert(g.MAPS[s.ids[b]].localLinks.some(d=>d.to===a));
+  });
+ }
+ const reload=atlas();reload.enter('finale_2_0','pilgrimage');
+ assert.deepEqual(reload.ids(),ids());
+ reload.g.activeCharacterSlot=1;reload.enter('finale_0_0','pilgrimage');
+ assert.deepEqual(reload.ids(),['finale_0_0']);
 });

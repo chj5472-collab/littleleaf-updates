@@ -59,7 +59,9 @@ test('both inventory and quick use play a short gulp for each potion only when c
   assert.ok(voices.every(v=>v.next.next===out&&v.stopAt<.5));
   assert.ok(voices[1].frequency.end<voices[1].frequency.value);
   assert.ok(voices[2].frequency.end>voices[2].frequency.value);
-  assert.equal(use().code,'cooldown');assert.equal(voices.length,5);
+  assert.equal(c.LeafConsumables.catalog()[id].cooldownMs,0);
+  p.hp=p.mp=10;assert.ok(use().ok);assert.equal(voices.length,10);
+  p.hp=p.mp=10;assert.equal(use().code,'empty');assert.equal(voices.length,10);
  }
 });
 test('empty stacks and return scrolls are quiet; the full-MP lesson still consumes its potion',()=>{

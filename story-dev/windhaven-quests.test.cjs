@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
 function game(){
- const c={started:true,activeCharacterSlot:0,MAPS:[{}],Story:{ids:{ridge:0}},save(){},hud(){},
+ const c={GROUND:574,started:true,activeCharacterSlot:0,MAPS:[{}],Story:{ids:{ridge:0}},save(){},hud(){},
   p:{hp:10,level:5,map:0,story:{id:'rage',count:7,items:['검은 잎'],history:{ash:{coins:12}}}}};
  c.window=c;
  vm.runInNewContext(read('dist/events/windhaven-quests.js'),c);
@@ -12,7 +12,7 @@ test('load rule installs once, legacy save remains unchanged until acceptance',(
  const rules=JSON.parse(read('rules.json'));
  assert.equal(rules.filter(r=>r[2].includes('events/windhaven-quests.js')).length,1);
  const c=game(),a=c.api,before=JSON.stringify(c.p);
- const list=a.list();assert.equal(new Set(list.map(x=>x.id)).size,22);
+ const list=a.list();assert.equal(new Set(list.map(x=>x.id)).size,18);
  list[0].objectives[0].total=99;
  assert.equal(a.snapshot().current.objectives[0].total,1);
  assert.equal(a.snapshot().current.objectives[0].kind,'scene');
@@ -57,7 +57,7 @@ test('chapter through job and ridge, reverse parallel order, distinct objects, s
   if(id==='windhaven:13'){assert.equal(count('mushroom_cap'),0);assert.equal(count('corrupted_mushroom_cap'),1)}
   if(id==='windhaven:14')assert.equal(count('corrupted_mushroom_cap'),0);
  }
- assert.equal(a.snapshot().current,null);assert.equal(a.snapshot().history.length,22);
+ assert.equal(a.snapshot().current,null);assert.equal(a.snapshot().history.length,18);
  assert.equal(count('corrupted_leaf_core'),1);assert.equal(count('crystal_fragment'),0);
  assert.equal(c.p.story.count,7);assert.equal(c.p.story.history.ash.coins,12);
 });

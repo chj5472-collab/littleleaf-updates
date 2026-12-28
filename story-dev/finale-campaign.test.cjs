@@ -1,0 +1,48 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+function setup(job='warrior'){
+ const c={mobs:[],MAPS:[],GROUND:574,Story:{ids:{},scatter(){},useLocalPortal(){return false}},Windhaven:{data:{springs:{}}},
+  StoryEvents:{active:()=>false,play:async list=>{for(const step of list)if(step.lines)for(const l of step.lines)assert(l.speaker&&l.line);return 'complete'}},
+  started:true,activeCharacterSlot:0,menuOpen:false,p:{level:30,coins:0,xp:0,job,secondJob:'chosen',story:{journal:{}}},save(){},hud(){},msg(){},
+  spawn:(x,y)=>({x,y,base:y,home:x,alive:true}),xpToNextLevel:l=>3200+175*(l-29),
+  gainXP(n){const a=c.p;a.xp+=n;while(a.level<60&&a.xp>=c.xpToNextLevel(a.level))a.xp-=c.xpToNextLevel(a.level++);if(a.level===60)a.xp=0},
+  loadMap(i){c.p.map=i;c.p.story.place=c.MAPS[i].storyId;c.LeafFinale.enter()}};
+ c.window=c;vm.createContext(c);
+ for(const file of ['last-leaf','finale'])vm.runInContext(fs.readFileSync(__dirname+'/dist/events/'+file+'.js','utf8'),c);
+ c.LeafFinale.install(c.MAPS,c.Story.ids);assert(c.LeafFinale.begin());
+ return c;
+}
+const settle=()=>new Promise(r=>setImmediate(r));
+test('thirty unique maps, stable ids, reversible edges, no gated walking',()=>{
+ const c=setup();c.LeafFinale.install(c.MAPS,c.Story.ids);assert.equal(c.MAPS.length,30);
+ assert.equal(new Set(c.MAPS.map(m=>m.name)).size,30);
+ for(const m of c.MAPS){
+  for(const edge of m.localLinks){const b=c.MAPS[c.Story.ids[edge.to]];assert(b.localLinks.some(x=>x.to===m.storyId));assert(edge.arrival>=0&&edge.arrival<b.width)}
+  if(!m.finale.stage)assert.equal(c.Windhaven.data.springs[m.spring.id],m.spring);
+  c.loadMap(c.Story.ids[m.storyId]);if(m.finale.stage===4)assert.equal(c.mobs.length,0);
+ }
+});
+test('changing slots during the acceptance scene never pays or advances another character',async()=>{
+ const c=setup();Object.assign(c.p,{x:650,y:574});assert(c.LeafFinale.talk());c.activeCharacterSlot++;await settle();assert.equal(c.p.story.journal.finale.books[0].step,0)
+});
+for(const job of ['warrior','mage','archer','fighter'])test(job+' progress, reconnect, ending, one-time payment and replay',async()=>{
+ const c=setup(job),api=c.LeafFinale,go=(i,k)=>c.loadMap(c.Story.ids['finale_'+i+'_'+k]),talk=async x=>{Object.assign(c.p,{x,y:574});assert(api.talk());await settle()};
+ function kill(){
+  const m=c.mobs.find(x=>x.alive);assert(m);m.alive=false;api.killed(m);const before=c.p.kills;api.killed(m);assert.equal(c.p.kills,before);m.t=0;api.tick(.02)
+ }
+ for(let i=0;i<6;i++){
+  go(i,0);await talk(650);
+  go(i,1);for(let n=0;n<api.goal(i,1);n++)kill();
+  go(i,2);await talk(740);assert(!api.talk());await talk(2430);await talk(1590);
+  c.p=JSON.parse(JSON.stringify(c.p));c.p.map=0;api.restore();assert.equal(c.MAPS[c.p.map].finale.stage,2);
+  go(i,3);for(let n=0;n<api.goal(i,3);n++)kill();
+  go(i,4);assert.equal(c.mobs.length,0);
+  go(i,3);for(let n=0;n<500&&c.p.level<35+i*5;n++)kill();
+  go(i,4);assert(c.mobs[0].finaleBoss);kill();await talk(760);
+  await talk(650);const paid=c.p.coins;await talk(650);assert.equal(c.p.coins,paid);
+  assert.equal(api.log().filter(q=>q.type==='main'&&q.claimed).length,i+1);
+  go(i,4);await talk(1010);kill();assert.equal(c.p.coins,paid);assert.equal(c.p.story.journal.finale.books[i].boss,2)
+ }
+ assert.equal(c.p.level,60);assert(c.p.story.journal.finale.ended);assert.equal(c.p.coins,6600);
+ go(5,0);await talk(840);assert.equal(c.p.coins,6600);assert(!api.begin());
+});

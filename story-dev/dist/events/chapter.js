@@ -260,7 +260,7 @@ window.LeafChapter=(()=>{
   }
   const row=patrols[stage-1],count=row?book.count:0;
   const ready=row?count>=60:stage===3&&p.level>=13;
-  const xp=row?Math.round(xpToNextLevel(Math.min(p.level,14))*.3):0;
+  const xp=row?Math.round(xpToNextLevel(10+stage)*.2):0;
   const qualified=p.level>=13||p.level===12&&p.xp+xp>=xpToNextLevel(12);
   return {stage,count,ready,xp,qualified,field:row?.[2],monster:row?.[3],name:row?.[4]};
  }
@@ -301,6 +301,7 @@ window.LeafChapter=(()=>{
    push(id,title,MAPS[map].name+'에서 '+name+' 60마리를 처치하고 기사단장에게 보고하자.',
     report?home:map,{kind:'kill',label:name+' 토벌',monsterId,map,count,total:60},
     done,done?j.paid[i]:patrol().xp);
+   quests.at(-1).level=10+i;
   }
   if(j.levelOrder)push('patrolLevel','다음 임무를 위한 수련','13레벨을 달성하고 기사단장에게 돌아가자.',
    p.level>=13?home:Story.ids.dandelionWay,{kind:'level',label:p.level>=13?'기사단장에게 보고하기':'13레벨 달성',

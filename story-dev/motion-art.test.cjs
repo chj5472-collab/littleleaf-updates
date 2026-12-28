@@ -7,6 +7,10 @@ function fixture(){
   set src(path){
    requests.push(path);this.path=path;
    const file=fs.readFileSync(__dirname+'/dist/'+path);
+   if(file.toString('ascii',8,16)==='WEBPVP8X'){
+    assert.ok(file[20]&16,'alpha channel');this.naturalWidth=1+file.readUIntLE(24,3);
+    this.naturalHeight=1+file.readUIntLE(27,3);this.complete=true;return;
+   }
    assert.equal(file.toString('ascii',8,16),'WEBPVP8L');
    const bits=file.readUInt32LE(21);
    this.naturalWidth=(bits&16383)+1;this.naturalHeight=((bits>>>14)&16383)+1;

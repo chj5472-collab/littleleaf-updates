@@ -100,15 +100,16 @@ const Story=(()=>{
    Object.assign(m,{level:10,...encounters.boss,maxHP:encounters.boss.hp,xp:0,mossback:true});
    return;
   }
-  const fieldLevel=MAPS[p.map]?.huntLevel;
-  if(fieldLevel&&!boss&&m.source==='story'){
+  // F8 summons a practice crystal slime here, independent of the boss map's base stats.
+  const practice=!boss&&m.source==='debug'&&locations()==='cave';
+  const fieldLevel=practice?(MAPS[ids.crystal]?.huntLevel??6):MAPS[p.map]?.huntLevel;
+  if(fieldLevel&&!boss&&(practice||m.source==='story')){
    const hp=60+12*(fieldLevel-5);
    Object.assign(m,{level:fieldLevel,hp,maxHP:hp,touch:fieldLevel+1,xp:0});
    return;
   }
   const hereOnQuest=match();
   const q=hereOnQuest&&current().id==='watch'?current():hunts.get(locations());
-  // The ordinary debug slime in the boss room must not inherit boss stats.
   if(!q||boss!==(q.id==='boss'))return;
   const {hp,touch}=q.id==='watch'?{hp:80,touch:7}:encounters[q.id];
   // The chapter journal supplies the encounter level. Legacy reward keys stay unchanged.
@@ -232,8 +233,12 @@ const Story=(()=>{
    if(p.story)p.story.place=MAPS[p.map].storyId;
   }
   if(!get())return;
+  const hunt=get().huntTrip,field=get().place;
   const migrated=window.LeafRoads?.migrateLegacy?.();
   window.LeafChapter?.restore();
+  if(hunt&&window.LeafEquipment?.huntDrops().some(r=>r.itemId===hunt&&r.scene===field)){
+   Object.assign(get(),{huntTrip:hunt,place:field});
+  }
   if(get().chapter){
    if(typeof LeafRoads!=='undefined')LeafRoads.restore(migrated);
    if(ids[get().place]!=null&&!p.job)p.map=ids[get().place];
@@ -308,6 +313,9 @@ const Story=(()=>{
  }
  function localPortals(){
   const scene=MAPS[p.map]?.storyId,links=MAPS[p.map]?.localLinks??sunleafLinks[scene]??[];
+  // The original farm/hill exits and the chapter portals stay usable. Keep
+  // the codex return separate from the left gate's interaction radius.
+  if(get()?.huntTrip&&scene!=='camp')return [...links,{to:'camp',x:450,arrival:650,dir:1,codex:true}];
   // The established alarm event changes the destination to the burning version
   // of the same village. The physical portal remains in the same place.
   if(scene==='flowers'&&current()?.id==='farewell')
@@ -316,6 +324,7 @@ const Story=(()=>{
  }
  function localGuide(){
   const edges=localPortals(),goal=current()?.place;
+  if(get()?.huntTrip)return edges.find(e=>e.codex);
   if(!edges.length||!goal||match())return;
   return edges.find(e=>e.to===goal)||edges.find(e=>e.to==='village'&&sunleafLinks.village.some(v=>v.to===goal));
  }
@@ -323,6 +332,7 @@ const Story=(()=>{
   if(!started||Story.paused||menuOpen||window.leafLoading||StoryTrial.active()||StoryEvents.active()||StoryDialogue.active())return false;
   if(Math.abs(p.y-GROUND)>20)return false;
   const edge=localPortals().filter(e=>Math.abs(p.x-e.x)<140).sort((a,b)=>Math.abs(p.x-a.x)-Math.abs(p.x-b.x))[0];
+  if(!edge&&get()?.huntTrip&&window.LeafChapter?.handlesPortal())return LeafChapter.portal();
   if(!edge||ids[edge.to]==null)return false;
   if(typeof RabbitStory!=='undefined'&&RabbitStory.block())return true;
   loadMap(ids[edge.to],edge.dir<0);
@@ -340,11 +350,11 @@ const Story=(()=>{
  }
  function forestEnd(){return get()?.id==='patrol'&&get().status==='done'}
  function exit(){
+  if(get()?.huntTrip)return ids.camp;
   if(MAPS[p.map]?.journey||MAPS[p.map]?.localLinks)return;
   if(localPortals().length){const e=localGuide();return e?ids[e.to]:undefined}
   if(travel()){const e=LeafChapter.route();return e?Windhaven.indexOf(e.to):undefined}
   if(forestEnd()||get()?.raidEnd==='farewell')return;
-  if(get()?.huntTrip)return ids.camp;
   // The yard has a physical house door, not a right-edge quest portal.
   if(MAPS[p.map]?.yard)return StoryPrologue.outside()?ids[ElinaYard.door.to]:undefined;
   if(!current())return;
@@ -438,6 +448,13 @@ const Story=(()=>{
   return true;
  }
  function populate(){
+  if(get()?.huntTrip){
+   mobs=mobs.filter(m=>!m.storyMob);
+   const row=trip();
+   const count=row?.boss?1:(MAPS[p.map].highlands?.patrol?.capacity??4);
+   if(row&&row.scene===locations())for(let i=0;i<count;i++)summon(750+190*i,row.boss,'revisit');
+   return;
+  }
   if(locations()==='cave'&&get()?.chapter&&!p.job){
    const quest=window.LeafChapter?.current?.();
    if(quest&&quest.id===window.LeafWindhaven?.bossId&&quest.status==='ready')return;
@@ -451,12 +468,6 @@ const Story=(()=>{
    if(plan)for(let i=0;i<plan.cap;i++)summon(725+i*207,plan.boss,'story');
    return}
   const q=current(),a=get();mobs=mobs.filter(m=>!m.storyMob);
-  if(a?.huntTrip){
-   const row=trip();
-   const count=row?.boss?1:(MAPS[p.map].highlands?.patrol?.capacity??4);
-   if(row&&row.scene===locations())for(let i=0;i<count;i++)summon(750+190*i,row.boss,'revisit');
-   return;
-  }
   if(!match())return;
   if(a.status==='training'){
    if(!finishTraining())for(let i=0;i<population(q.id);i++)summon(725+i*207,false,'story');
@@ -489,7 +500,7 @@ const Story=(()=>{
    window.LeafConsumables?.arrive();
    window.LeafSprings?.arrive();
    if(locations()==='ruins'&&get().raidEnd==='farewell')delete get().raidEnd;
-   if(locations()==='camp')delete get().huntTrip;
+   if(get().huntTrip&&!window.LeafEquipment?.huntDrops().some(r=>r.scene===locations()&&r.itemId===get().huntTrip))delete get().huntTrip;
    if(locations()==='windhaven')delete get().returnToTown;
    if(get().id==='farm'&&get().status==='active')get().hoeIssued=true;
    const error=StoryLedger.resume(p,activeCharacterSlot);
@@ -1031,7 +1042,7 @@ const Story=(()=>{
   if(m.site&&MAPS[p.map]?.ascent!=null)return AscentHunt.defeat(m);
   if(window.LeafPerfect?.resolveEcho(m))return;
   if(m.mossback&&m.source==='story'&&locations()==='cave'&&get()?.chapter)return StoryCrystal.finish(m);
-  if(chapter()||forestEnd()&&travel()){return LeafChapter.kill(m,kind)}
+  if(!get()?.huntTrip&&(chapter()||forestEnd()&&travel()))return LeafChapter.kill(m,kind);
   if(get()?.huntTrip){
    const row=trip();
    if(!row||locations()!==row.scene||!m.storyMob||m.source!=='revisit'||m.alive!==false||!mobs.includes(m))return;

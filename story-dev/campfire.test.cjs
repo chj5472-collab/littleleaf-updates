@@ -38,20 +38,23 @@ function camp(id='paths',still=false){
  }
  return {p,w,s,map,art,render,ready,urls,ctx,draws,actors,translations};
 }
-test('camp lazily loads three textures and draws the existing shop and Leon once',()=>{
+test('camp lazily loads three textures and draws the shop without a duplicate legacy Leon',()=>{
  const {w,map,art,ready,render,urls,ctx,draws,actors,translations}=camp();
  assert.equal(map.music,'campfire');assert.equal(map.width,1380);assert.equal(urls.length,0);
  assert.equal(art.draw(ctx,0,1280,0),false);ready();render(1,1150);
  assert.deepEqual(urls,['campfire/lake','campfire/provisions','campfire/flame','shops/camp'].map(k=>'assets/story/'+k+'.webp'));
  const [lake,...sheets]=urls.slice(0,3).map(f=>read('dist/'+f));
- assert.deepEqual([lake.readUInt16LE(26),lake.readUInt16LE(28)],[1380,720]);
+ assert.deepEqual([(lake.readUInt32LE(21)&16383)+1,((lake.readUInt32LE(21)>>>14)&16383)+1],[1380,720]);
  assert.deepEqual(sheets.map(b=>{
+  if(b.toString('ascii',12,16)==='VP8X'){
+   assert.ok(b[20]&16);return [b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1];
+  }
   assert.equal(b.toString('ascii',12,16),'VP8L');const size=b.readUInt32LE(21);
   return [(size&16383)+1,((size>>>14)&16383)+1];
  }),[[508,412],[640,480]]);
  assert.deepEqual(draws.slice(0,2).map(row=>row.slice(1,5)),[[68,0,1280,550],[100,550,1280,170]]);
  assert.equal(draws.filter(([f])=>f.endsWith('shops/camp.webp')).length,1);
- assert.deepEqual(actors,[['레온',480]]);
+ assert.deepEqual(actors,[]);
  assert.equal(w.merchantPin,856);
  assert.ok(translations.some(([x,y])=>x===856&&y===574));
 });
@@ -71,7 +74,7 @@ test('all 48 flame frames play and a six-pose merchant greets once per approach'
  const first=still.draws.slice();still.render(2.5,920);assert.deepEqual(still.draws,first);
 });
 for(const id of ['paths','gate']){
- test(id+' keeps the shop separate from dialogue and opens the correct right portal',()=>{
+ test(id+' keeps the shop separate from dialogue and never opens a retired right portal',()=>{
   const {s,p,w,map,render,ready,actors}=camp(id);ready();
   for(const x of [842,856,922,1002])for(const y of [554,574,594])assert.equal(s.shopAt(x,y),map.shop);
   for(const x of [480,841,1003,1230])assert.equal(s.shopAt(x,574),null);
@@ -79,22 +82,22 @@ for(const id of ['paths','gate']){
   assert.equal(s.exit(),undefined);assert.equal(w.mobs.length,0);
   p.x=404;s.talk();render(1,1175);assert.deepEqual(actors,[]);
   assert.equal(s.portalX(),1230);
-  assert.deepEqual(w.portal,[1230,id==="paths"?"환영의 수련장":"갈림길"]);
-  assert.equal(s.exit(),id==='paths'?s.ids.trial:w.JOB_GATE);
-  assert.equal(p.story.id,id==='paths'?'try':'gate');
+  assert.equal(w.portal,undefined);
+  assert.equal(s.exit(),undefined);
+  assert.equal(p.story.id,id);
   assert.equal(s.shopAt(922,574).target,'camp');
  });
 }
 test('camp music and the fire loop use separate channels and stop the fire when inactive',async()=>{
  const {w}=camp();
- for(const [file,seconds] of [['music/lantern-lake',60],['story/campfire/hearth',20]]){
+ for(const [file,seconds] of [['music/lantern-lake',60],['music/coals-and-stars',3413333/32000],['story/campfire/hearth',20]]){
   const data=read('dist/assets/'+file+'.ogg'),end=data.lastIndexOf('OggS');
   assert.ok(end>0);assert.equal(data[end+5]&4,4);assert.equal(data.readBigUInt64LE(end+6),BigInt(seconds*32000));
  }
  const rules=JSON.parse(read('rules.json')).map(r=>r[2]).join('\n');
  assert.match(rules,/maps\/wind-forest.js.+maps\/campfire.js/);
  assert.match(rules,/Campfire\.ambience\(ctx,effects,theme==='campfire'.+!document.hidden&&prefs.effects>0/);
- assert.match(rules,/lantern-lake\.ogg',loopEnd:60/);
+ assert.match(rules,/campfire:\{file:'coals-and-stars\.ogg'\}/);
  const calls=[],source={connect(){},start(){calls.push('start')},stop(){calls.push('stop')}};
  const ac={currentTime:0,decodeAudioData:async d=>d,createBufferSource:()=>source,
   createGain:()=>({gain:{setTargetAtTime(){}},connect(){}})};

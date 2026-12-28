@@ -1,6 +1,28 @@
 'use strict';
 window.LeafFinale=(()=>{
  const {rows,lines,ending,origins}=LastLeaf;
+ const atlas=new Map();
+ function artFor(c,type){
+  if(typeof Image==='undefined')return;
+  const key=type+'-'+c;
+  if(!atlas.has(key)){
+   const image=new Image();image.src='assets/story/finale/'+key+'.webp';
+   atlas.set(key,image);
+   if(atlas.size>5)atlas.delete(atlas.keys().next().value);
+  }
+  return atlas.get(key);
+ }
+ function drawKeeper(m,c){
+  const sprite=artFor(c,'boss');if(!sprite?.naturalWidth)return;
+  const action=m.warn||m.strikeEnd>time;
+  const row=!m.alive?3:action?0:m.walking?1:2;
+  const frame=row===3?Math.max(0,Math.min(3,Math.floor((.9-m.death)*5))):row===0?m.warn?Math.min(2,Math.floor(3*(1-m.warn.t/m.warn.delay))):3:Math.floor((time+m.seed)*(row===1?7:3))%4;
+  const size=[248,235,248,246,233,226][c];
+  ctx.save();ctx.translate(m.x,Math.floor(m.y));ctx.scale(m.facing===1?-1:1,1);
+  if(m.hurt>.17)ctx.filter='brightness(1.55)';
+  ctx.drawImage(sprite,frame*288+2,row*288+2,284,284,-size/2,-size+Math.round(size*.09),size,size);
+  ctx.restore();
+ }
  const art=['archer/trail','archer/moss','archer/ravine','archer/heart','mage/alley','mage/canal','mage/plaza','mage/vault','fighter/bamboo','fighter/court','fighter/pass','fighter/peak','warrior/yard','warrior/armory','warrior/gate','warrior/citadel'];
  const palette=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[3,5,14,7],[2,4,10,15]];
  const relics=['명부 조각','봉인된 편지','밤나무 바퀴살','신호화로','낡은 문고리','검은 잎맥'];
@@ -27,12 +49,14 @@ window.LeafFinale=(()=>{
    const width=stage===0?1780:stage===4?1710:3200+((c+stage)%3)*260;
    const platforms=[];
    if(stage&&stage<4)for(let k=0;k<4;k++){
-    const x=390+k*(width-740)/4,w=[390,575,340,465][(k+c+stage)%4];
-    platforms.push({x,y:GROUND-104-(k%2)*12,w});
-    if((k+c)%3!==0)platforms.push({x:x+72,y:GROUND-209,w:w-110});
+    const lane=(width-740)/4;
+    const x=375+Math.round(k*lane)+(k%2?35:-10),w=Math.min(Math.floor(lane-65),[330,570,300,500,635,410,380][(k*2+c+stage)%7]);
+    platforms.push({x,y:GROUND-89-((c+k*3+stage)%4)*9,w});
+    if((k+c+stage)%3!==0)platforms.push({x:x+42,y:platforms.at(-1).y-104,w:w-68});
+    if(k===1&&(stage+c)%2===0)platforms.push({x:x+80,y:GROUND-295,w:Math.round(lane*1.55)});
    }
    const m={storyId:key,name:r.places[stage],mob:r.monsters[n],range:'Lv.'+min(c,stage),min:min(c,stage),width,platforms,
-    music:stage===4?'kingCourt':r.music,finale:{chapter:c,stage,field,region:r.places[0]},skin:0,groundY:GROUND,npcs:[],localLinks:[]};
+    music:stage===4&&c===5?'memory6':stage===4?'kingCourt':'memory'+c,finale:{chapter:c,stage,field,region:r.places[0]},skin:0,groundY:GROUND,npcs:[],localLinks:[]};
    if(!stage){
     m.npcs=[{x:400,y:GROUND,npcId:'otto',npcName:'원정 대장간'},{x:650,y:GROUND,npcId:r.speaker[0],npcName:r.speaker[1]}];
     m.spring={id:'spring_'+key,x:1040,y:GROUND,rangeX:90,rangeY:25,art:'roots',name:r.places[0]+' 생명의 샘',regionId:key,baseY:552,soundRangeX:740};
@@ -46,13 +70,13 @@ window.LeafFinale=(()=>{
  function renderer(m){
   const {field,stage,chapter:c}=m.finale;
   function images(){
-   const parts=new Set(['background','floor']);
-   if(stage)parts.add('monster');
+   const parts=new Set(['floor']);
+   if(stage&&stage!==4)parts.add('monster');
    for(const b of m.platforms)parts.add(fieldLedgePart(field,b.w));
-   return [...Array.from(parts,k=>trainingFieldImage(field,k)),...m.npcs.map(n=>LeafGateCast.image(n.npcId)),...(!stage?[Windhaven.springImage()]:[])].filter(Boolean);
+   return [artFor(c,'horizon'),stage===4&&artFor(c,'boss'),...Array.from(parts,k=>trainingFieldImage(field,k)),...m.npcs.map(n=>LeafGateCast.image(n.npcId)),...(!stage?[Windhaven.springImage()]:[])].filter(Boolean);
   }
   function draw(g,view,w,t){
-   const bg=trainingFieldImage(field,'background');
+   const bg=artFor(c,'horizon');
    g.fillStyle='#172339';g.fillRect(0,0,w,H);
    if(bg?.naturalWidth){
     const sw=Math.min(bg.naturalWidth,bg.naturalHeight*w/600),x=Math.max(0,Math.min(1,view/(m.width-w)))*(bg.naturalWidth-sw);
@@ -76,7 +100,7 @@ window.LeafFinale=(()=>{
  }
  function begin(){
   if(!started||!permitted()||menuOpen||typeof secondJobTestVisit!=='undefined'&&secondJobTestVisit||current()||StoryEvents.active())return false;
-  const journal=p.story.journal??={};
+  const journal=p.story.journal??={version:1,entries:{},pins:[],muted:[]};
   journal.finale={version:1,chapter:0,books:[],ended:false};record(journal.finale,0);
   loadMap(idx(0,0));msg('물길에 쓴 이름 · 신호수 린에게 말을 걸어 보세요.');return true;
  }
@@ -202,13 +226,16 @@ window.LeafFinale=(()=>{
   const boss=m.finaleBoss,phase=m.hp>m.maxHP*.66?0:m.hp>m.maxHP*.33?1:2;
   if(!m.warn){
    if((m.cd-=dt)>0||Math.abs(p.x-m.x)>(boss?1120:380)||!boss&&Math.abs(p.y-m.y)>90)return false;
-   const k=boss?(m.cycle++ +m.mode+phase)%4:m.mode%3;
+   const patterns=[[2,0,2,3],[4,0,3,4],[1,5,1,2],[2,1,6,0],[4,6,5,3],[3,5,6,4,1,2]];
+   const order=patterns[m.mode];
+   const k=boss?order[(m.cycle++ +phase)%order.length]:m.mode%3;
    const delay=boss?1.38-phase*.12:.95;
-   const zones=k===0?[[p.x,boss?116:60]]:k===1?[[m.x+(p.x<m.x?-1:1)*120,140]]:k===2?[[m.x,boss?440:110]]:[[p.x,78],[p.x-220,78],[p.x+220,78]];
-   m.warn={zones,delay,t:delay,k,y:m.y};return false;
+   const gap=Math.max(210,Math.min(WORLD-210,p.x+(p.x>WORLD/2?-170:170)));
+   const zones=k===4?[[gap/2-70,gap/2-20],[(WORLD+gap)/2+70,(WORLD-gap)/2-20]]:k===5?[[m.x-280,160],[m.x+280,160]]:k===6?[[m.x,125],[p.x,100],[WORLD-p.x,90]]:k===0?[[p.x,boss?116:60]]:k===1?[[m.x+(p.x<m.x?-1:1)*120,140]]:k===2?[[m.x,boss?440:110]]:[[p.x,78],[p.x-220,78],[p.x+220,78]];
+   m.warn={zones,delay,t:delay,k,y:m.y};if(boss){m.facing=Math.sign(p.x-m.x)||1;m.strikeFacing=m.facing}return false;
   }
   const w=m.warn;w.t-=dt;if(w.t>0)return false;
-  m.warn=null;m.cd=boss?2.8-phase*.55:4.4;
+  m.warn=null;m.strikeEnd=time+.4;m.strikeFacing=m.facing=Math.sign(p.x-m.x)||1;m.cd=boss?2.8-phase*.55:4.4;
   if(w.k===1){
    const ledge=m.base===GROUND?null:platforms.find(b=>b.y===m.base&&m.home>=b.x&&m.home<=b.x+b.w);
    const x=Math.min(ledge?ledge.x+ledge.w-22:WORLD-415,Math.max(ledge?ledge.x+22:415,w.zones[0][0]));
@@ -229,13 +256,13 @@ window.LeafFinale=(()=>{
    }
    ctx.restore();
   }
-  drawFieldMonster(f.field,m);drawFireballBurn(m);drawMobHealth(m,m.boss?192:98);
+  if(m.boss)drawKeeper(m,f.chapter);else drawFieldMonster(f.field,m);drawFireballBurn(m);drawMobHealth(m,m.boss?192:98);
   if(!m.boss||!m.alive)return;
   ctx.save();ctx.translate(StoryCamera.left(),0);
   ctx.fillStyle='#180f24ed';ctx.fillRect(W/2-258,38,516,38);
   ctx.fillStyle='#a73150';ctx.fillRect(W/2-254,62,508*m.hp/m.maxHP,9);
   ctx.textAlign='center';ctx.font='bold 15px "Malgun Gothic",sans-serif';ctx.fillStyle='#ffefcb';
-  ctx.fillText(m.name+'  '+Math.ceil(m.hp/m.maxHP*100)+'%'+(m.warn?'  ·  '+['낙인','돌파','충격파 · 점프','세 갈래 메아리'][m.warn.k]:''),W/2,56);ctx.restore();
+  ctx.fillText(m.name+'  '+Math.ceil(m.hp/m.maxHP*100)+'%'+(m.warn?'  ·  '+['낙인','돌파','충격파 · 점프','세 갈래 메아리','여백으로 이동','양날 · 안쪽으로','거울 낙인'][m.warn.k]:''),W/2,56);ctx.restore();
  }
  function mark(x,y,label){
   ctx.save();ctx.fillStyle='#ffdf8e';ctx.translate(x,y+Math.sin(time*3)*4);ctx.rotate(Math.PI/4);ctx.fillRect(-7,-7,14,14);

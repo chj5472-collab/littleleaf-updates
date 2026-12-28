@@ -87,7 +87,7 @@ for(const job of jobs)for(const branch of [0,3,4]){
   const map=()=>c.MAPS[c.p.map],bag=()=>c.p.gear?.inventory||[];
   let coins=0,items=0,bosses=0;
   c.decision=branch===4?'skip':'complete';
-  const {kills,levels}=await journey(c,branch,{
+  const {kills,levels}=await journey(c,branch,{train:true,survey:!!branch,
    say:()=>c.talk(),travel:()=>c.travelPortal(),
    start(q){
     assert.equal(q.map,map().storyId);
@@ -126,3 +126,49 @@ for(const job of jobs)for(const branch of [0,3,4]){
   c.p.x=map().width/2;assert(j.promotionReady());c.talk();await flush();assert.equal(c.menuOpen,'secondJob');
  });
 }
+for(const job of jobs){
+ for(const history of [false,true])test(job+' · a retired field save keeps inventory and receipts · '+history,{skip:!available},()=>{
+  const {c,s,f,dist}=world(job),p=c.p;
+  dist('events/windhaven-quests.js');dist('events/chapter.js');
+  s.ids.caldeonCity=c.MAPS.push({storyId:'caldeonCity'})-1;
+  const reward={coins:15,xp:0};
+  Object.assign(p,{job,level:11,xp:628,map:2,coins:54,potions:7,equipment:{weapon:'saved'},story:{id:'gate',status:'done',history:history?{'windhaven:24':reward}:{gate:{xp:0}}}});
+  p.rewards[2]=true;c.started=false;c.leafLoading=true;s.restore();s.restore();
+  assert.equal(p.map,f.firstTown());
+  assert.equal(c.MAPS[p.map].storyId,job==='warrior'?'caldeonCity':c.LeafJobChapters.paths[job][0]);
+  assert.equal(p.story.journal.windhaven.arrivedJob,job);
+  assert.equal(p.level,11);assert.equal(p.xp,628);assert.equal(p.coins,54);assert.equal(p.potions,7);
+  assert.equal(p.equipment.weapon,'saved');assert(p.rewards[2]);assert(!f.migrateLegacy());
+  if(history)assert.equal(p.story.history['windhaven:24'],reward);
+  if(job==='warrior')assert.equal(c.LeafChapter.patrol().stage,0);
+  else assert.equal(c.LeafJobChapters.active().current().map,c.MAPS[p.map].storyId);
+ });
+ test(job+' · cancelled transfer and stale slot never settle another player',{skip:!available},async()=>{
+  const {c,s}=world(job),j=c.LeafJobChapters,p=c.p;
+  const start=j.paths[job][0];
+  if(job==='warrior'){c.loadMap(s.ids[start]);p.x=c.MAPS[p.map].width/2}
+  const say=()=>job==='warrior'?c.LeafRoads.talk():j.speak();
+  const before=JSON.stringify(p.story);
+  c.decision='cancel';say();await flush();assert.equal(JSON.stringify(p.story),before);
+  c.decision='complete';say();c.activeCharacterSlot=2;await flush();assert.equal(JSON.stringify(p.story),before);
+  assert.equal(p.xp,0);assert.equal(p.coins,0);assert.equal(p.job,job==='warrior'?job:null);
+  c.activeCharacterSlot=1;say();await flush();assert.equal(p.job,job);
+  assert.equal(p.xp,job==='warrior'?510:0);assert(!j.promotionReady());
+ });
+}
+test('a partial old hunt receives its remaining balance only once',{skip:!available},()=>{
+ for(const n of [0,2,5,6]){
+  const {c,f,dist}=world('archer'),p=c.p;dist('events/windhaven-quests.js');
+  p.job='archer';p.story.status='done';p.story.history['windhaven:24']={xp:0};p.map=2;
+  p.story.pinewatch={index:1,count:0,receipts:{'pinewatch:01':{xp:0}}};p.questAccepted[2]=true;p.mapKills[2]=Math.min(5,n);
+  if(n===6){p.rewards[2]=true;p.level=11;p.potions=2}else p.xp=n*76;
+  assert(f.beginJob());assert.equal(p.map,f.firstTown());assert.equal(p.level,11);assert.equal(p.xp,0);
+  assert.equal(p.potions,n===6?2:5);c.p=JSON.parse(c.saved);assert(!f.beginJob());assert.equal(c.p.potions,n===6?2:5);
+ }
+});
+test('partial prologue and second job cannot use retired advancement triggers',{skip:!available},()=>{
+ const {c,f,dist}=world('archer');dist('events/windhaven-quests.js');
+ c.p.job='archer';c.p.story={id:'rage',chapter:1,status:'active',history:{},journal:{windhaven:{index:0}}};
+ c.p.map=2;assert(!f.migrateLegacy());assert(!f.beginJob());assert(!c.LeafJobChapters.active());
+ c.p.secondJob='shadowArcher';assert(!f.beginJob());assert.equal(c.p.xp,0);assert.equal(c.p.coins,0);
+});

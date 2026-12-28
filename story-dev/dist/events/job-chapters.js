@@ -92,7 +92,7 @@ window.LeafJobChapters=(()=>{
    add(key,base,'talk',who+' 만나기',opening,speaker);
    for(let i=1;i<=5;i++){
     const id=book.areas[i],lv=base+i-1,area=plan.places[id],inspect=i===scene;
-    const n=inspect?3:[90,135,180,230][book.part];
+    const n=inspect?3:[60,70,80,90][book.part];
     add(id,lv,inspect?'inspect':'kill',area+(inspect?' 단서 조사':' 몬스터 토벌'),lines[i-1],inspect?key+'_clue':'*',n);
     add(id,lv,'inspect',area+'의 기록 확인',i<5?plan.places[book.areas[i+1]]+' 쪽으로 흔적이 이어진다.':plan.places[book.areas[6]]+'에서 누군가 기다리고 있다.',key+'_seal',1);
    }
@@ -192,6 +192,70 @@ window.LeafJobChapters=(()=>{
    });
   return true;
  }
+ // Optional field notes use the existing bestiary and gathering records. A
+ // player who has already explored the district never needs to repeat a boss.
+ const archivist='기록관 마렌',archiveX=1070;
+ function survey(key){
+  if(!key||!eligible(key))return;
+  const plan=all.get(key).plan(),fields=Object.keys(plan.places).slice(2,7);
+  const s=journal().surveys?.[key],level=plan.rows[0].level;
+  const kills=id=>p.story.monsterBook?.entries?.[key+'/'+id]?.kills||0;
+  const enemies=Object.keys(plan.enemies),species=enemies.slice(0,-1).filter(kills).length;
+  const samples=new Set();
+  for(const id of fields)for(let i=0;i<3;i++){
+   if(p.story.gathering?.cooldowns?.[id+':g'+i])samples.add(id);
+  }
+  const visited=fields.filter(id=>samples.has(id)),clue=plan.rows.find(q=>q.kind==='inspect'&&q.total===3);
+  const missed=fields.find(id=>id!==clue.map&&!samples.has(id));
+  const targets=[
+   ['야생동물 관찰','서로 다른 일반 몬스터 4종 처치',Math.min(4,species),4,fields[0]],
+   ['약초와 광맥','서로 다른 사냥터 두 곳에서 채집',Math.min(2,visited.length),2,missed],
+   ['종이 위의 흔적',plan.places[clue.map]+'의 푸른 탁본 조사',Number(!!s?.copy),1,clue.map],
+   ['돌아오는 길',plan.enemies[enemies.at(-1)]+' 처치 기록',Number(kills(enemies.at(-1))>0),1,plan.rows.at(-2).map]
+  ];
+  return targets.map(([title,label,count,total,dest],i)=>{
+   const id='survey:'+key+':'+i,claimed=!!s?.paid?.[i];
+   const status=claimed?'completed':!s?'available':count===total?'ready':'active';
+   const map=Story.ids[status==='active'?dest:key],lv=level+[0,1,2,4][i];
+   return {id,type:'side',title:plan.places[key]+' · '+title,npc:archivist,level:lv,map,requestMap:Story.ids[key],region:MAPS[map]?.name,
+    claimed,status,description:label+' 후 '+archivist+'에게 보고한다.',reward:{xp:levelXP(lv),coins:0,items:[]},
+    objectives:[{kind:status==='ready'?'talk':'inspect',label:status==='ready'?archivist+'에게 보고':label,count,total}]};
+  });
+ }
+ function archive(){
+  const j=map()?.journey;
+  if(!j||!eligible(j.key))return;
+  if(!j.i){
+   const rows=survey(j.key);
+   if(rows.every(q=>q.claimed))return;
+   return {x:archiveX,name:archivist,rows,key:j.key,mark:rows.some(q=>q.status==='ready')?'report':'sideOffer'};
+  }
+  const s=journal().surveys?.[j.key];
+  if(j.story&&s&&!s.copy)return {x:310,name:'푸른 탁본',key:j.key,mark:'sideOffer'};
+ }
+ function archiveTalk(){
+  const a=archive();if(!a||!near(a.x))return false;
+  const {key,rows}=a;
+  if(!rows){
+   journal().surveys[key].copy=true;save();hud();msg('탁본을 떠 두었습니다. '+archivist+'에게 보고하세요.');return true;
+  }
+  const ready=rows.filter(q=>q.status==='ready'),first=rows[0].status==='available';
+  if(!first&&!ready.length){msg(rows.find(q=>!q.claimed).description);return true}
+  const town=all.get(key).plan().places[key];
+  void play(first?[[archivist,town+'를 지나는 사람들에게 나눠 줄 지도를 만들고 있어요. 사냥터 두 곳에서 채집하고, 네 종류의 몬스터를 살펴봐 주세요.'],
+   [archivist,'길 위의 푸른 탁본과 가장 깊은 곳에 사는 녀석의 기록도 필요해요. 하나씩 가져오셔도 돼요.']]:
+   [[archivist,ready.length+'건을 기록했어요. 다음 여행자는 덕분에 길을 잃지 않겠네요.']],()=>{
+   if(archive()?.key!==key)return;
+   const book=journal().surveys??={};
+   if(first){book[key]??={paid:{}};save();hud();msg(town+' 현장 조사 수락');return}
+   let xp=0;
+   for(const [i,q] of survey(key).entries())if(q.status==='ready'){
+    book[key].paid[i]=q.reward.xp;xp+=q.reward.xp;
+   }
+   if(xp){gainXP(xp);save();hud();msg('현장 조사 보고 · '+xp+' EXP')}
+  });
+  return true;
+ }
  function log(){
   if(!valid())return masteryLog();
   const rows=paths[job()].flatMap(k=>all.get(k)?.log()||[]);
@@ -202,6 +266,7 @@ window.LeafJobChapters=(()=>{
    rows.push({id:'oath:'+job(),level:10,type:'main',title:'첫 번째 맹세',npc:who,map:id,region:MAPS[id]?.name,
     description:who+' 교관과 대화',status:'active',objectives:[{kind:'talk',label:who+' 교관과 대화',count:0,total:1}],claimed:false,reward:null});
   }
+  for(const key of paths[job()])if(journal().surveys?.[key]||at(key))rows.push(...(survey(key)||[]));
   return rows.concat(masteryLog());
  }
  const near=x=>Math.abs(p.x-x)<=150&&Math.abs(p.y-GROUND)<20;
@@ -222,7 +287,7 @@ window.LeafJobChapters=(()=>{
  }
  function speak(){
   if(!started||playing||menuOpen||Story.paused||window.leafLoading||p.hp<=0)return false;
-  if(training())return true;
+  if(training()||archiveTalk())return true;
   if(!landing()||!near(350))return false;
   const id=job(),teacher=teachers[id],lines=oaths[id];
   void play([[teacher,lines[0]],['모험가',lines[1]],[teacher,lines[2]],['모험가','네. 저도 제가 지킬 수 있는 것부터 지켜 보겠습니다.','serious']],()=>{
@@ -252,6 +317,6 @@ window.LeafJobChapters=(()=>{
   });
   return true;
  }
- return Object.freeze({field,active,log,intro,landing,eligible,speak,conclude,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
+ return Object.freeze({field,active,log,intro,landing,eligible,speak,archive,conclude,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
   seen:key=>data()?.[key]?.seen||[]});
 })();

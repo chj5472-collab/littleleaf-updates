@@ -184,7 +184,7 @@ test('real prologue sequencing returns to field once after completion or Escape 
   const node=()=>({style:{},classList:{add(){},remove(){}},setAttribute(){},toggleAttribute(){},focus(){},
    querySelector:node,append(){},showModal(){},close(){}});
   const map={storyId:'homeYard',width:2000,yard:true};
-  Object.assign(w,{document:{body:node(),createElement:node,getElementById:node},p,MAPS:[map],
+  Object.assign(w,{document:{body:node(),createElement:node,getElementById:node,addEventListener(){}},p,MAPS:[map],
    Story:{ids:{homeYard:0},here:()=>true},custom:{name:'모험가'},bindings:{},cam:0,W:1280,H:720,WORLD:2000,GROUND:574,
    menuOpen:false,started:true,action:null,performance:{now:()=>now},clearHeldInputs(){},cameraForPlayer:()=>0,
    save(){saves++},hud(){},requestAnimationFrame(fn){raf=fn;return 1},cancelAnimationFrame(){raf=null},

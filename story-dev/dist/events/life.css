@@ -21,3 +21,5 @@
  .lc-life .life-list{max-height:47dvh}
  .lc-life .life-head{padding:8px;gap:6px}
 }
+.lc-life .life-dish{width:44px;height:44px;image-rendering:pixelated;flex:none}
+.lc-life .life-actions{display:grid;gap:6px}

@@ -23,7 +23,7 @@ function fixture(){
   addEventListener:(name,fn,capture)=>{listeners[name+!!capture]=fn}};
  const c=vm.createContext({$,document:doc,p:{hp:1},activeCharacterSlot:0,started:true,
   Story:{paused:false},capturing:null,menuOpen:null,inventoryTab:'장비',selectedQuickSkill:null,
-  openMenu(type){c.menuOpen=type},closeMenu(){c.menuOpen=null},
+  placeKeyboardControl(){},openMenu(type){c.menuOpen=type},closeMenu(){c.menuOpen=null},
   refreshMenus(){renders.push(c.menuOpen)},addEventListener:(name,fn)=>{listeners[name]=fn}});
  c.window=c;vm.runInContext(read('dist/gear/windows.js'),c);
  const escape=()=>listeners.keydown({code:'Escape',preventDefault(){},stopImmediatePropagation(){}});
@@ -47,7 +47,7 @@ test('I, O, K and shop share the field, original handlers see their own panel, E
 });
 function dialogueFixture(){
  const code=read('dist/dialogue/dialogue.js');
- const open=code.slice(code.indexOf(' function open(q,mode,finish,guide){'),code.indexOf(' prev.onclick=previous;'));
+ const open=code.slice(code.indexOf(' function open(q,mode,finish,guide){'),code.indexOf(' skip.onclick=cancelScene;'));
  const c={Story:{paused:false,brief(){}},started:true,p:{story:{}},job:null,story:{},reports:{},show(){},
   clearHeldInputs(){},box:{showModal(){}},document:{body:{classList:{add(){}}}}};
  vm.runInNewContext(open,c);
@@ -92,9 +92,9 @@ test('UI loads before lessons and live extensions, and save includes per-charact
 });
 test('closing the stat window on a migrated save keeps the earned stat and never reopens the old lesson',()=>{
  const {c,escape}=fixture();
- Object.assign(c,{MAPS:[{storyId:'wind'}],Windhaven:{indexOf:()=>0},StoryField:{monsters:{}},save(){},hud(){}});
+ Object.assign(c,{GROUND:574,MAPS:[{storyId:'wind'}],Windhaven:{indexOf:()=>0},StoryField:{monsters:{}},save(){},hud(){}});
  c.p.map=0;
- const a=c.p.story={id:'stat',status:'active',count:0,chapter:1,trainingPoint:true};
+ const a=c.p.story={id:'stat',place:'wind',status:'active',count:0,chapter:1,trainingPoint:true};
  for(const file of ['story.js','dist/events/windhaven-quests.js','dist/events/chapter.js'])vm.runInContext(read(file),c);
  c.LeafChapter.restore();c.openMenu('character');escape();
  assert.equal(c.LeafChapter.current(),null);assert.equal(a.status,'done');assert.equal(a.trainingPoint,true);

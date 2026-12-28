@@ -672,10 +672,11 @@ window.LeafRoads=(()=>{
   if(map.finale)return !!(p.secondJob&&extraField(map)&&p.level>=map.min);
   if(map.rabbit||map.prairie)return p.job==='warrior'&&p.level>=10;
   const j=map.journey;
-  if(!j?.hunt||j.job!==p.job||p.level<map.min)return false;
+  if(!j?.hunt||j.job!==p.job)return false;
+  if(!map.harvest&&LeafJobChapters.eligible?.(j.key))return true;
+  if(p.level<map.min)return false;
   // The new warrior path records village progress in the harvest journal, not ashgate.index.
   if(map.harvest)return !!window.LeafHarvest?.unlocked();
-  if(LeafJobChapters.eligible?.(j.key))return true;
   return !p.secondJob&&p.story[j.key]?.index>=1&&p.rewards?.[ROUTE_FIELDS[p.job]?.[0]];
  }
  function gatherNodes(map){
@@ -971,6 +972,7 @@ window.LeafRoads=(()=>{
  }
  function talk(){
   if(!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return;
+  if(LeafJobChapters.speak?.())return true;
   if(current().harvest&&LeafHarvestMaps.inspect())return true;
   if(atSmith()&&window.LeafFirstWorkshop)return window.LeafFirstWorkshop.open(smithX);
   if(current().spring&&LeafSprings.interact())return;
@@ -1085,6 +1087,8 @@ window.LeafRoads=(()=>{
   }
   if(LeafJobChapters.landing?.())add(350,'questNpc','#ffcd59',GROUND,LeafJobChapters.teachers[current().landingJob]);
   if(!current().journey)return markers;
+  const archive=LeafJobChapters.archive?.();
+  if(archive)add(archive.x,archive.rows?'questNpc':'quest','#6fcaff',GROUND,archive.name);
   if(current().journey.i===0)add(smithX,'npc','#ffc372',GROUND,'대장장이');
   for(const n of current().harvest?.people||[])add(n.x,'npc','#ffe7bf',n.y,n.npcName);
   for(const obj of current().harvest?.objects||[])add(obj.x,'quest','#ffcf86',obj.y,obj.label);
@@ -2050,6 +2054,17 @@ window.LeafRoads=(()=>{
   }
   if(j){
    const q=objective(),book=books.get(j.key),a=palette[j.style];
+   const archive=LeafJobChapters.archive?.();
+   if(archive){
+    if(archive.rows){
+     actor(g,archive.name,archive.x,t);
+     Story.npcName?.(g,archive.name,archive.x,428,undefined,archive.mark);
+    }else{
+     g.save();g.fillStyle='#59bfff';g.fillRect(archive.x-12,527,24,32);g.fillStyle='#fff7d8';
+     for(let y=534;y<=550;y+=6)g.fillRect(archive.x-7,y,14,2);g.restore();
+     tag(g,archive.x,470,archive.name+' · '+Story.control('talk'),'#87d5ff');
+    }
+   }
    if(j.i===0){
     if(Math.abs(smithX-cam-W/2)<W/2+80){
      const sheet=smithImage(),h=144+Math.round(Math.sin(t*2));

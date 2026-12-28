@@ -2227,12 +2227,12 @@ test('Caldeon spring through warrior promotion, including a fresh character with
    p.story=JSON.parse(JSON.stringify(p.story));s.restore();huntField('cloverMeadow',2);
    assert.equal(L.patrol().count,60);assert.equal(L.capitalTask().map,academy);
    assert.equal(p.xp,62*5);assert.match(visit(),/솜털토끼 60마리/);
-   assert.equal(p.xp,62*5+225);assert.equal(L.patrol().stage,2);
+   assert.equal(p.xp,62*5+Math.round(c.xpToNextLevel(11)*.2));assert.equal(L.patrol().stage,2);
    huntField('cloverMeadow',1);assert.equal(L.patrol().count,0);
    huntField('dandelionWay',60);assert.equal(L.patrol().count,60);
    assert.equal(JSON.stringify(p.story.journal.windhaven.rabbitKills),oldHunt);
    assert(!p.story.journal.windhaven.rabbitScene);
-   if(skip){p.level=12;p.xp=665}
+   if(skip){p.level=12;p.xp=c.xpToNextLevel(12)-Math.round(c.xpToNextLevel(12)*.2)}
    const report=visit();
    if(skip){
     assert.doesNotMatch(report,/다시 내게/);assert.equal(p.level,13);

@@ -96,7 +96,7 @@ test('native change and isolated seven-slot fitting dialogs use separate action 
  hero.querySelectorAll('.ljb-mode')[0].click();assert.equal(slot('hat').disabled,true);assert.equal(slot('hat').dataset.filled,'false');assert.equal(slot('weapon').dataset.filled,'true');
  const skin=weapons.list('warrior').find(w=>w.kit==='dualBlades');
  actor.gear.collection=[skin.id];
- sandbox.LeafFirstJob={load:()=>({items:{},visible:{},counts:{}}),get:id=>weapons.get(id),
+ sandbox.LeafFirstJob={eligible:()=>true,load:()=>({items:{},visible:{},counts:{}}),get:id=>weapons.get(id),
   compatible:(a,k,i)=>k==='weapon'&&i.kit===a.equipment.weapon,icon:()=>el('canvas'),
   style(a,n,k,id){assert.equal(a,actor);assert.equal(n,0);assert.equal(k,'weapon');a.gear.firstStyle=id?{weapon:id}:{};return true}};
  refresh();hero.querySelectorAll('.ljb-mode')[2].click();
@@ -127,10 +127,12 @@ test('all 125 designs expose one balance proposal without mutating catalog rows'
  assert.deepEqual(data.validate(allArmor,allWeapons),{count:125,unique:125,complete:true});
  for(const row of rows){
   const plan=data.get(row),detail=board.plannedDetail(row,{},allArmor,allWeapons),facts=Object.fromEntries(detail.facts);
-  assert.ok(plan&&plan.level>=10&&plan.level<=30);assert.ok(plan.stat.value>0);
+  assert.ok(plan&&plan.level>=10&&plan.level<=31);assert.ok(plan.stat.value>0);
   assert.equal(detail.title,row.name);assert.match(detail.tag,/밸런스 개발안/);
   assert.match(facts['등급 / 요구 레벨'],/Lv\. /);assert.equal(facts['기본 능력치'],plan.statText);
-  assert.match(facts['랜덤 옵션'],/공격력 30%/);assert.match(detail.source,/%/);assert.match(facts['드롭 구간'],/사냥터|보스/);assert.match(facts['드롭 확률'],/%/);
+  assert.match(facts['랜덤 옵션'],/공격력 30%/);if(row.set==='vampire'){
+   assert.equal(drops.get(row),null);assert.ok(detail.source);
+  }else{assert.match(detail.source,/%/);assert.match(facts['드롭 구간'],/사냥터|보스/);assert.match(facts['드롭 확률'],/%/)}
   assert.match(detail.meta,/메인 개발실 연동 전/);
   if(row.set){
    assert.match(facts['세트 효과'],/세트/);
@@ -146,9 +148,10 @@ test('all 125 designs expose one balance proposal without mutating catalog rows'
 
 test('all 125 drop plans use exact job routes, level bands and immutable rates',()=>{
  const rows=[...allArmor,...weapons.list()],snapshot=JSON.stringify(rows);
- assert.deepEqual(drops.validate(allArmor,weapons.list()),{count:125,planned:125,complete:true});
+ assert.deepEqual(drops.validate(allArmor,weapons.list()),{count:125,planned:122,complete:false});
  for(const item of rows){
   const plan=data.get(item),drop=drops.get(item);
+  if(item.set==='vampire'){assert.equal(drop,null);continue}
   assert.equal(drop.level,plan.level);assert.equal(new Set(drop.sources.map(source=>source.job)).size,item.job?1:4);
   assert.ok(drop.sources.every(source=>source.job===item.job||!item.job));
   assert.ok(drop.sources.every(source=>source.part===Math.min(3,Math.floor((plan.level-10)/5))));
@@ -158,7 +161,7 @@ test('all 125 drop plans use exact job routes, level bands and immutable rates',
  }
  for(const map of roadSources){
   const rowsOnMap=drops.byMap(map.mapId,rows);
-  assert.ok(rowsOnMap.length>0,map.mapId);
+  assert.equal(rowsOnMap.length===0,/[a-z]+_part_(0_6|1_[34])$/.test(map.mapId),map.mapId);
   assert.ok(rowsOnMap.every(row=>row.sources.every(source=>source.mapId===map.mapId)));
  }
  assert.equal(JSON.stringify(rows),snapshot);

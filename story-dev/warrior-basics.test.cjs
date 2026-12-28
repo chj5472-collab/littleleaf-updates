@@ -15,7 +15,7 @@ test('전사 일반 장비 다섯 단계와 공용 세트 보존',()=>{
   assert.deepEqual(rows.map(it=>it.kit||it.slot),['greatsword','dualBlades','swordShield','hat','shirt','pants','gloves','boots','cape']);
   rows.forEach((it,i)=>{
    assert.equal(it.job,'warrior');assert.equal(F.get(it.id),it);
-   assert.equal(F.plan(it).rarity,'common');assert.equal(F.plan(it).setEffects.length,0);
+   assert.equal(F.plan(it).rarity,'common');assert.deepEqual(Array.from(F.plan(it).setEffects,x=>[x.count,x.text]),[[7,'공격력 +1%']]);
    assert.deepEqual(Array.from(it.rect),[96*i,96*(level-10)/5,96,96]);
   });
  }

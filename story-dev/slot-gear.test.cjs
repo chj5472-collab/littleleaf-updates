@@ -105,7 +105,7 @@ test('shared sets work across jobs, legacy, pending and mismatched gear cannot b
   for(const item of shared)assert.ok(api.usable(c.p,item));
   for(const item of api.stock)assert.equal(api.usable(c.p,item),job==='warrior');
   for(const item of [...api.legacy,...api.trophies,...c.LeafSharedArmor.exclusive,...c.LeafFirstWeapons.list()])
-   assert.equal(api.usable(c.p,item),job==='warrior'&&item.set==='lion');
+   assert.equal(api.usable(c.p,item),item.chapter?item.job===job:job==='warrior'&&item.set==='lion');
   for(const item of c.LeafSharedArmor.items.filter(it=>it.set&&!shared.includes(it)))
    assert.equal(api.usable(c.p,item),false);
  }

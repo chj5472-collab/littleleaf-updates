@@ -278,7 +278,7 @@ test('Lv.15, 20 and 25 stock follows each field and both books. Only gate hunts 
   for(const mob of c.mobs){
    assert.equal(mob.level,level);
    const m={...mob,alive:false,paid:true};
-   assert.deepEqual(Array.from(gear.roll(p,0,map,m,()=>0),d=>d.itemId),['warrior_basic_'+tier+'_greatsword',...(boss?[]:set)],id);
+   assert.deepEqual(Array.from(gear.roll(p,0,map,m,()=>0),d=>d.itemId),['warrior_basic_'+tier+'_greatsword',...(boss?['mantle_ashgate']:set)],id);
    assert.equal(gear.roll(p,0,map,m,()=>0).length,0);
    assert.equal(api.roll(m,()=>0),gate?'ash_shadow':undefined,id);
   }

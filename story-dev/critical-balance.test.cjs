@@ -20,14 +20,14 @@ function stats(job,equipped=[]){
  return [ledger.critChance(player),ledger.critDamage(player)];
 }
 const uplift=([c,d])=>c*d/100;
-test('starter crit rules: one option works by itself and does not survive first advancement',()=>{
+test('starter crit rules: one option works independently and the starter ledger alone defers to class base rates',()=>{
  assert.equal(slots.length,7);assert.deepEqual([...odds],[70,25,5]);
  assert.deepEqual(stats(null),[0,0]);
  assert.deepEqual(tiers.map(uplift),[0,1,2,3]);
  assert.deepEqual(stats(null,[1,2,3]),[23,30]);
  assert.deepEqual(stats(null,[3,2,1]),[23,30]);
  const full=slots.map(()=>3);
- assert.deepEqual(stats(null,full),[70,30]);
+ assert.deepEqual(stats(null,full),[70.5,30]);
  for(const [job,pair] of Object.entries(base)){
   assert(read('events/trial').includes("['"+job+"'"));
   assert.deepEqual(stats(job,full),pair);

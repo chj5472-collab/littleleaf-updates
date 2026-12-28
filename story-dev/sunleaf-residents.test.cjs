@@ -41,7 +41,7 @@ test('Mia alone has village consumables; purchases save in existing character le
 test('actual shop availability preserves quest dialogue priority and redirects trade lesson',()=>{
  const c=game(),code=read('dist/gear/live.js');
  const begin=code.indexOf(' const windShop='),end=code.indexOf(' const dialog=',begin);
- c.LeafSupplyUI={};vm.runInNewContext(code.slice(begin,end)+'\nwindow.available=available;window.supplyOnly=supplyOnly;',c);
+ c.LeafSupplyUI={};vm.runInNewContext(code.slice(begin,end)+'\nwindow.available=available;window.supplyShop=supplyShop;',c);
  c.p.story={id:'heal',status:'ready'};c.p.x=2573;assert.equal(c.available(),null);
  c.p.story={id:'miaMana',status:'ready',count:0};assert.equal(c.available(),null);
  c.p.story.status='active';assert.equal(c.available().target,'mia');
@@ -51,7 +51,7 @@ test('actual shop availability preserves quest dialogue priority and redirects t
  c.p.story.count=1;assert.equal(c.available().target,'duncan');
  c.p.story.count=2;assert.equal(c.available(),null); // Equip the purchased hat.
  c.p.story.count=3;assert.equal(c.available(),null);
- c.p.x=2573;assert.equal(c.available().target,'mia');assert.equal(c.supplyOnly('mia'),true);
+ c.p.x=2573;assert.equal(c.available().target,'mia');assert.equal(c.supplyShop(c.available()),'sunleaf');
  c.p.x=1060;assert.equal(c.available(),null);
 });
 test('consumable UI is registered after consumable API and gear live host',()=>{
@@ -100,7 +100,7 @@ test('Elina remains until the heal report finishes, then waits in the flower gro
  assert.ok(Number.isFinite(s.marker()));assert.equal(s.current().npc,'엘리나');
  c.p.map=s.ids.village;assert.equal(hasElina(),false);
  c.p.story.id='heal';assert.equal(hasElina(),true);
- assert.match(read('dist/dialogue/dialogue.js'),/던컨 아저씨가 대장간에서 널 기다리고 계신단다\."[,\s]+"~나는 별꽃을 좀 따러 숲에 먼저 가 볼까 한다/);
+ assert.match(read('dist/dialogue/dialogue.js'),/미아한테 물약 쓰는 법을 마저 배우고 대장간에 들르렴\."[,\s]+"~나는 별꽃을 좀 따러 숲에 먼저 가 볼까 한다/);
 });
 
 test('a saved treatment exit resumes at Mia, walks left and fades at the grove portal',async()=>{

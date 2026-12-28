@@ -1,3 +1,4 @@
+const {webp,expedition}=require('./field-fixtures.cjs');
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
@@ -12,7 +13,7 @@ function scene(still=false){
   save(){},hud(){},msg(){},gainXP(){},xpToNextLevel:()=>200
  });
  w.window=w;
- for(const file of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard','dist/maps/wind-forest','story'])
+ for(const file of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard','dist/maps/highland-routes','dist/maps/wind-forest','story'])
   vm.runInContext(fs.readFileSync(path.join(__dirname,file+'.js'),'utf8'),w,{filename:file});
  const s=vm.runInContext('Story',w);s.register(w.MAPS);
  const map=w.MAPS[p.map=s.ids.wind],art=map.windArt;s.arrive();
@@ -34,14 +35,8 @@ test('wind alone loads the full route, two platform tiles and four rows of poses
  assert.equal(map.music,'windForest');assert.equal(map.width,2320);
  assert.equal(urls.length,0);assert.equal(art.draw(g,0,1280,0),false);
  ready();assert.equal(urls.length,3);
- const sizes=urls.map(url=>{
-  const buf=fs.readFileSync(path.join(__dirname,'dist',url));
-  assert.equal(buf.toString('ascii',8,12),'WEBP');
-  if(buf.toString('ascii',12,16)==='VP8 ')return [buf.readUInt16LE(26),buf.readUInt16LE(28)];
-  const bits=buf.readUInt32LE(21);
-  return [1+(bits&16383),1+((bits>>>14)&16383)];
- });
- assert.deepEqual(sizes,[[2320,720],[628,332],[512,512]]);
+ const sizes=urls.map(url=>webp(fs.readFileSync(path.join(__dirname,'dist',url))));
+ assert.deepEqual(sizes,[[2320,720,0],[1256,664,1],[512,512,1]]);
  render(1,1040);
  assert.deepEqual(frames.slice(0,2),[[0,672,0,1280,550,0,0,1280,550],[0,1040,550,1280,170,0,550,1280,170]]);
  render(2,510);

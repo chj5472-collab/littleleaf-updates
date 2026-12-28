@@ -15,7 +15,7 @@ for(const job of routeJobs)for(let branch=0;branch<8;branch++){
    }
    scenes++;return branch&4?'skip':'complete';
   };
-  const {levels,kills}=await journey(c,branch,{reload(q){
+  const {levels,kills,extra}=await journey(c,branch,{train:true,survey:!!(branch&2),reload(q){
    const prev=p.map,history=j.log().map(q=>q.id+' '+q.status).join();
    p.story.place=q.map;p.story=JSON.parse(JSON.stringify(p.story));p.map=0;
    c.LeafRoads.restore();assert.equal(p.map,prev);
@@ -23,11 +23,12 @@ for(const job of routeJobs)for(let branch=0;branch<8;branch++){
   }});
   const warrior=job==='warrior';
   assert.deepEqual(levels.map(row=>row[0]),warrior?[30]:[15,20,25,30]);
-  assert.equal(kills,warrior?921:2544);
-  assert.equal(scenes,warrior?13:53);assert.equal(p.coins||0,0);
+  assert.equal(kills-extra.reduce((a,b)=>a+b,0),warrior?361:1204);
+  assert(extra.every(n=>n>=0&&n<(branch&2?260:550)));
+  assert.equal(scenes,(warrior?13:53)+(branch&2?(warrior?2:8):0));assert.equal(p.coins||0,0);
   assert.deepEqual(Object.keys(p.story.journal.pilgrimage),Array.from(j.paths[job]));
-  assert(j.promotionReady());assert.equal(p.level,30);
-  assert.equal(j.log().filter(q=>q.claimed).length,warrior?13:52);
+  p.x=c.MAPS[p.map].width/2;assert(j.promotionReady());assert.equal(p.level,30);
+  assert.equal(j.log().filter(q=>q.claimed&&q.type==="main").length,warrior?13:52);
   assert(p.xp>=0&&p.xp<c.xpToNextLevel(30)*.2);
  });
 }

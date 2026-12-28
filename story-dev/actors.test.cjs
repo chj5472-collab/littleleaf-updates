@@ -85,8 +85,10 @@ test('bread, flowers and farewell keep the right speakers and leave controls in 
  assert.equal(farewell.length,13);assert.match(farewell[5][1],/바삭/);
  assert.equal(farewell[10][0],'엘리나');assert.equal(farewell[11][0],'여울');
  assert.equal(phases.at(-1),-1);
- for(const [id,name] of [['veronTrade','베론'],['grass','베론'],['gear','레온'],['test','레온'],['gate','레온']]){
-  for(const [,line] of play(id,name))assert.doesNotMatch(line,/우클릭|퀵슬롯|누르|마우스|경험치|레벨|EXP|더블 클릭/);
+ for(const [id,name] of [['veronTrade','베론'],['grass','베론'],['rescue','레온'],['farewell','엘리나'],['ash','모험가']]){
+  const lines=play(id,name);
+  if(id==='veronTrade')assert.match(lines.map(pair=>pair[1]).join(' '),/판매 탭을 누르고/);
+  for(const [,line] of lines)assert.doesNotMatch(line,id==='veronTrade'?/우클릭|퀵슬롯|마우스|경험치|레벨|EXP|더블 클릭/:/우클릭|퀵슬롯|누르|마우스|경험치|레벨|EXP|더블 클릭/);
  }
  assert.equal(done(),7);
 });

@@ -115,3 +115,21 @@ test('craft with actual ledger · materials, grade, rollback, save and equipment
  assert.equal(saved.story.materials.gather_9_ore,0);assert(saved.gear.collection.includes(row.gear.id));
  c.menuOpen='inventory';assert(c.LeafFirstJob.equip(p,0,'weapon',weapon.uid));assert.equal(p.equipment.weapon,'swordShield');
 });
+test('camp cooking uses actual materials, keeps meals after reload and shares a save-safe cooldown',()=>{
+ const {c,p,life,advance}=world();p.mp=5;c.maxHP=()=>400;c.maxMP=()=>100;
+ p.story.materials={dew_jelly:4,field_barley_grain:2,hedgehog_burr:1,gather_1_herb:1};
+ assert(!life.craft(p,0,0,'food/stew'));
+ for(const key of ['tea','porridge','cake'])assert(life.craft(p,0,0,'food/'+key));
+ assert.equal(p.story.materials.field_barley_grain,0);
+ assert(life.reward(p,0,'cook'));assert.equal(p.coins,140);assert(!life.reward(p,0,'cook'));
+ p.story=JSON.parse(c.saved).story;
+ assert(!life.eat(p,1,'food/tea'));assert(life.eat(p,0,'food/tea'));assert.equal(p.mp,40);
+ assert(!life.eat(p,0,'food/porridge'));advance(30001);
+ assert(life.eat(p,0,'food/porridge'));assert.equal(p.hp,290);assert.equal(p.mp,65);
+ advance(30001);c.save=()=>false;
+ assert(!life.eat(p,0,'food/cake'));assert.equal(p.hp,290);assert.equal(p.mp,65);
+ assert.equal(p.story.life.pantry['food/cake'],1);
+ c.save=()=>true;assert(life.eat(p,0,'food/cake'));assert.equal(p.hp,400);assert.equal(p.mp,100);
+ assert(life.craft(p,0,0,'food/tea'));advance(30001);
+ assert(!life.eat(p,0,'food/tea'));assert.equal(p.story.life.pantry['food/tea'],1);
+});

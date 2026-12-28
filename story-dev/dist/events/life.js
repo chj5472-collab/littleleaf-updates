@@ -20,7 +20,7 @@ window.LeafLife=(()=>{
  function acquired(hero,id){return Math.max(stock(hero,id),num(hero.story.life?.counts?.[id]))}
  function saveChange(hero,operation){
   const old={life:hero.story.life,materials:hero.story.materials,gathering:hero.story.gathering,consumables:hero.story.consumables};
-  const {coins,potions,gear}=hero;
+  const {coins,potions,gear,hp,mp}=hero;
   const life=book(hero),bag={...obj(old.materials)};
   let undoGear;
   try{
@@ -43,7 +43,7 @@ window.LeafLife=(()=>{
    hero.story.life=life;hero.story.materials=bag;
    if(save()!==true)throw Error('save');
   }catch{
-   Object.assign(hero.story,old);hero.coins=coins;hero.potions=potions;undoGear?.();
+   Object.assign(hero.story,old);hero.coins=coins;hero.potions=potions;hero.hp=hp;hero.mp=mp;undoGear?.();
    return false;
   }
   hud();window.LeafWindows?.refresh();return true;
@@ -79,6 +79,68 @@ window.LeafLife=(()=>{
   sound('portal');msg(detail);window.LeafHuntLog?.push(detail);return true;
  }
  const requirements=(hero,recipe)=>recipe.cost.map(([id,n])=>({name:resource(id).name,n,have:stock(hero,id)}));
+ // Ingredients are the actual monster drops (not quest-only copies of grain).
+ const kitchen=[
+  ['tea','새잎차',0,35,[['dew_jelly',2]]],
+  ['stew','꼬마버섯 수프',35,0,[['spotted_mushroom',2]]],
+  ['porridge','보리여울 약초죽',50,25,[['field_barley_grain',1],['gather_1_herb',1]]],
+  ['cake','알밤 보리떡',45,45,[['hedgehog_burr',1],['field_barley_grain',1]]]
+ ].map(([key,name,hp,mp,cost])=>({key:'food/'+key,name,hp,mp,cost,kind:'food',amount:1}));
+ function serving(hero,r){
+  return num(hero.story.life?.pantry?.[r.key]);
+ }
+ function eat(hero,slot,key){
+  const r=kitchen.find(r=>r.key===key);
+  if(!r||!usable(hero,slot)||!hero.job||!serving(hero,r))return false;
+  const now=Date.now(),wait=num(hero.story.life?.mealUntil)-now;
+  if(wait>0&&wait<=30000)return false;
+  const gain=(max,current,pct)=>Math.min(Math.max(0,max-current),Math.ceil(max*pct/100));
+  const hp=gain(maxHP(),hero.hp,r.hp),mp=gain(maxMP(),hero.mp,r.mp);
+  if(!Number.isFinite(hp+mp)||!(hp+mp))return false;
+  const ok=saveChange(hero,life=>{
+   life.pantry={...life.pantry,[key]:serving(hero,r)-1};
+   life.mealUntil=now+30000;
+   hero.hp+=hp;hero.mp+=mp;
+   return true;
+  });
+  if(ok){
+   const details=[r.name,hp?'HP +'+hp:'',mp?'MP +'+mp:''].filter(Boolean).join(' · ');
+   sound('questDone');msg(details);window.LeafHuntLog?.push(details);
+  }
+  return ok;
+ }
+ function dishArt(r){
+  // Small pixel plates keep the food readable at the same scale as gear.
+  const palettes={tea:['#427543','#84b83e','#dce279'],stew:['#ad4924','#ed9637','#ffda7b'],
+   porridge:['#b5884a','#e7bf78','#fff0c6'],cake:['#833f24','#af6537','#f8c578']};
+  const art=document.createElement('canvas');art.width=art.height=20;art.className='life-dish';
+  const g=art.getContext('2d'),[shade,mid,light]=palettes[r.key.slice(5)];
+  const box=(color,x,y,w,h)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+  const ink='#4a281b',rim='#fffad8',base='#8f4631',tea=r.key==='food/tea',cake=r.key==='food/cake';
+  for(let y=0;y<5;y++)for(const x of [6,10,13])if(!cake)box('#aa7a4866',x+(y<2?0:y<4?1:0),y,1,1);
+  box('#59331c44',3,17,14,1);box(ink,6,15,8,2);
+  if(tea){box(ink,14,8,6,6);box('#e1b268',14,9,5,4);box(rim,14,10,4,2)}
+  for(let i=0;i<6;i++){
+   const x=(tea?4:1)+(i>>1),w=(tea?12:18)-(i>>1)*2;
+   box(ink,x,10+i,w,1);box(i===0?rim:i===1?'#db944b':base,x+1,10+i,w-2,1);
+   if(i>=2&&i<5)box('#ffd481',x+2,10+i,2,1);
+  }
+  for(const [y,offset] of [[6,3],[7,1],[8,0],[9,0],[10,1],[11,3]]){
+   const x=(tea?3:1)+offset,w=20-2*x;
+   box(ink,x,y,w,1);box(rim,x+1,y,w-2,1);
+   if(y>6&&y<11)box(y===7?shade:mid,x+2,y,w-4,1);
+  }
+  if(cake){
+   for(const [x,y] of [[7,4],[3,7],[11,7]]){
+    box(ink,x+1,y,5,6);box(ink,x,y+1,7,4);box(mid,x+1,y+1,5,4);
+    box(light,x+2,y+1,3,2);box(shade,x+2,y+4,3,1);
+   }
+  }else{
+   box(light,6,8,3,1);box(light,10,10,3,1);box('#44763a',10,7,4,2);box('#92ca43',12,6,2,2);
+   if(!tea){box('#c9561f',5,9,2,1);box('#783b1e',11,9,3,1);box(light,11,8,2,1)}
+  }
+  return art;
+ }
  function recipes(hero,part){
   if(!Number.isInteger(part)||part<0||part>9)return [];
   const herb=item(part,0),ore=item(part,1),crystal=item(part,2),wood=item(part,3),resin=item(part,4);
@@ -104,11 +166,14 @@ window.LeafLife=(()=>{
  }
  function craft(hero,slot,part,key){
   if(!usable(hero,slot)||!hero.job||band(hero.level)<part||hero.level<10)return false;
-  const recipe=recipes(hero,part).find(r=>r.key===key);
+  const recipe=(part===0?kitchen.find(r=>r.key===key):null)||recipes(hero,part).find(r=>r.key===key);
   if(!recipe||requirements(hero,recipe).some(i=>i.have<i.n))return false;
   const {amount,kind}=recipe;
   const ok=saveChange(hero,(life,bag,protect)=>{
-   if(kind==='gear'){
+   if(kind==='food'){
+    if(serving(hero,recipe)>=99)return false;
+    life.pantry={...life.pantry,[key]:serving(hero,recipe)+1};
+   }else if(kind==='gear'){
     protect();
     if(!LeafFirstJob.craft(hero,slot,recipe.gear.id))return false;
    }else if(kind==='shard'){
@@ -156,6 +221,7 @@ window.LeafLife=(()=>{
    ['field','로제의 채집 수업','서로 다른 채집물 발견',count,3,40,'gather'],
    ['amber','숲에 갇힌 햇빛','호박빛 수지 발견',acquired(hero,'gather_amber'),1,80,'gather'],
    ['alchemist','여행자의 작은 공방','서로 다른 물품 제작',crafted,4,120,'craft'],
+   ['cook','마르타의 야영 식단','서로 다른 요리 만들기',kitchen.filter(r=>num(v.made[r.key])).length,3,140,'kitchen'],
    ['road','낯선 길에 남긴 발자국','지역 방문',places,12,60,'explore'],
    ['seeker','대륙의 길잡이','지역 방문',places,35,180,'explore'],
    ['library','대지의 기억','서로 다른 채집물 발견',count,20,400,'gather']
@@ -199,8 +265,8 @@ window.LeafLife=(()=>{
    view.lifeNotice=note;view.lifeScroll=top;
    select(mode);
   }
-  function claimables(){
-   for(const r of tasks(hero,slot).filter(r=>r.mode===mode)){
+  function claimables(section=mode){
+   for(const r of tasks(hero,slot).filter(r=>r.mode===section)){
     const b=r.paid?'수령 완료':r.n>=r.target?button(r.coins+' 코인 받기',()=>{
      const ok=reward(hero,slot,r.id);
      repaint(ok?r.name+' · '+r.coins+' 코인을 받았어요.':'보상 내역과 저장 공간을 확인해 주세요.');
@@ -214,7 +280,26 @@ window.LeafLife=(()=>{
     if(usable(hero,slot))open();
    }));
   }
-  if(mode==='gather'||mode==='craft'){
+  if(mode==='craft')controls.append(button(view.kitchen?'제작으로':'요리와 식사',()=>{
+   view.kitchen=!view.kitchen;select('craft');
+  }));
+  if(mode==='craft'&&view.kitchen){
+   title.textContent='마르타의 야영 식단';
+   notice.textContent='재료를 모아 요리한 뒤 이곳에서 먹을 수 있어요. 음식은 종류별로 99개까지 보관할 수 있고 식사 후 30초 동안 배가 불러요.';
+   for(const r of kitchen){
+    const n=serving(hero,r),needs=requirements(hero,r),effects=[r.hp?'HP '+r.hp+'%':'',r.mp?'MP '+r.mp+'%':''].filter(Boolean).join(' · ');
+    const cost=r.cost.map(([id],i)=>needs[i].name+' '+needs[i].have+'/'+needs[i].n+' ('+resource(id).source+')').join('\n');
+    const actions=el('aside','life-actions');
+    actions.append(button('요리',()=>repaint(craft(hero,slot,0,r.key)?r.name+' · 요리 완료':'재료와 저장 상태를 확인해 주세요.'),
+      !!hero.job&&hero.level>=10&&n<99&&needs.every(v=>v.have>=v.n)),
+     button('먹기',()=>{
+      const wait=Math.ceil((num(hero.story.life?.mealUntil)-Date.now())/1000);
+      repaint(eat(hero,slot,r.key)?r.name+' · 식사를 마쳤어요.':wait>0&&wait<=30?'아직 배가 불러요. '+wait+'초 후에 먹을 수 있어요.':'회복할 수치나 저장 상태를 확인해 주세요.');
+     },n>0));
+    card(r.name+' · '+n+'개',effects+' 회복\n'+cost,actions,dishArt(r));
+   }
+   claimables('kitchen');
+  }else if(mode==='gather'||mode==='craft'){
    const currentBand=band(hero.level),selected=view.lifeBand??currentBand;
    const top=el('select');
    top.setAttribute('aria-label','채집 지역 레벨');
@@ -298,5 +383,5 @@ window.LeafLife=(()=>{
   if(view.lifeNotice){notice.textContent=view.lifeNotice;delete view.lifeNotice}
   list.scrollTop=view.lifeScroll||0;delete view.lifeScroll;
  }
- return Object.freeze({recordKill,collect,recipes,craft,tasks,reward,mount});
+ return Object.freeze({recordKill,collect,recipes,craft,eat,tasks,reward,mount});
 })();

@@ -742,5 +742,7 @@
   ["game.js","if(m.albert)return 171;","if(m.finale)return m.finaleBoss?180:90;if(m.albert)return 171;"],
   ["game.js","const crystalHit=m.albert?","const crystalHit=m.finale?LeafFinale.strike(m,dt):m.albert?"],
   ["game.js","if(m.albert){LeafFather.combat.drawBoss(ctx,m);","if(m.finale){LeafFinale.drawEnemy(m);continue}if(m.albert){LeafFather.combat.drawBoss(ctx,m);"],
-  ["game.js","function update(dt){if(window.leafLoading||Story.paused)return;","function update(dt){if(window.leafLoading||Story.paused)return;if(window.LeafFinale?.begin())return;"]
+  ["game.js","function update(dt){if(window.leafLoading||Story.paused)return;","function update(dt){if(window.leafLoading||Story.paused)return;if(window.LeafFinale?.begin())return;"],
+  ["game.js","if(m.albert)return 47;","if(m.finaleBoss)return 66;if(m.albert)return 47;"],
+  ["audio.js","kingCourt:{file:'crown-in-motion.mp3'},","memory0:{file:'memory-0.ogg'},memory1:{file:'memory-1.ogg'},memory2:{file:'memory-2.ogg'},memory3:{file:'memory-3.ogg'},memory4:{file:'memory-4.ogg'},memory5:{file:'memory-5.ogg'},memory6:{file:'memory-6.ogg'},kingCourt:{file:'crown-in-motion.mp3'},"]
 ]

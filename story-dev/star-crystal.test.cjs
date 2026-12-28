@@ -1,3 +1,4 @@
+const {webp,expedition}=require('./field-fixtures.cjs');
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
@@ -14,7 +15,7 @@ function forest(id='test',still=false){
  });
  w.window=w;
  for(const name of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard',
-  'dist/maps/wind-forest','dist/maps/star-crystal','story'])vm.runInContext(read(name+'.js').toString(),w,{filename:name});
+  'dist/maps/highland-routes','dist/maps/wind-forest','dist/maps/star-crystal','story'])vm.runInContext(read(name+'.js').toString(),w,{filename:name});
  const s=vm.runInContext('Story',w);s.register(w.MAPS);
  const map=w.MAPS[p.map=s.ids.crystal],art=map.leafField;s.arrive();
  const gradient=()=>({addColorStop(){}});
@@ -37,10 +38,9 @@ test('the star lake loads only its three images and all nine shelf tops follow c
  assert.equal(art.images(),art.images());
  assert.deepEqual(urls,['lake','quartz','stardrop'].map(k=>'assets/story/star-crystal/'+k+'.webp'));
  const [bg,quartz,cels]=urls.map(f=>read('dist/'+f));
- assert.deepEqual([bg.readUInt16LE(26),bg.readUInt16LE(28)],[1950,720]);
- for(const [file,width,height] of [[quartz,320,240],[cels,512,512]]){
-  const bits=file.readUInt32LE(21);
-  assert.deepEqual([1+(bits&16383),1+((bits>>>14)&16383),(bits>>>28)&1],[width,height,1]);
+ assert.deepEqual(webp(bg).slice(0,2),[1950,720]);
+ for(const [file,width,height] of [[quartz,640,480],[cels,512,512]]){
+  assert.deepEqual(webp(file),[width,height,1]);
  }
  assert.equal(map.platforms.length,9);
  for(const [view,far] of [[0,0],[335,260],[670,520]]){

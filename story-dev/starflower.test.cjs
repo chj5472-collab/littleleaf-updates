@@ -1,3 +1,4 @@
+const {webp,expedition}=require('./field-fixtures.cjs');
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
@@ -10,7 +11,7 @@ function forest(){
  });
  world.window=world;
  for(const file of ['dist/gear/model','dist/gear/ledger','dist/maps/story-field','dist/maps/elina-yard',
-    'dist/maps/starflower-grove','story'])
+    'dist/maps/highland-routes','dist/maps/starflower-grove','story'])
   vm.runInContext(fs.readFileSync(path.join(__dirname,file+'.js'),'utf8'),world,{filename:file});
  const story=vm.runInContext('Story',world);
  story.register(world.MAPS);
@@ -22,7 +23,7 @@ function forest(){
 test('only the forest requests the grove plate, sprites and theme, once per page',()=>{
  const {world,art,map,urls}=forest();
  assert.deepEqual(world.MAPS.filter(m=>m.groveArt||m.music==='starflower').map(m=>m.storyId),['flowers']);
- assert.equal(map.width,1930);assert.equal(map.platforms.length,20);
+ assert.equal(map.width,1930);assert.equal(map.platforms.length,18);
  assert.equal(map.music,'starflower');assert.equal(urls.length,0);
  assert.equal(art.draw(null,0,1280,0,world.p.story),false);
  assert.equal(art.images(),art.images());

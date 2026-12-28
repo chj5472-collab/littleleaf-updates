@@ -85,6 +85,7 @@ const AscentHunt=(()=>{
   if(m.site.k>=6)return BarleyHunt.strike(m,dt);
   if(m.site.k>=4)return rabbitStrike(m,dt);
   if(swingHit(m,dt))return true;
+  if(m.swing)return false; // One damage event per windup and swing, even in contact.
   return m.hurt<=0&&m.stun<=0&&immune<=0&&!Story.god&&
    Math.abs(m.x-p.x)<32&&Math.abs(m.y-p.y)<42;
  }
