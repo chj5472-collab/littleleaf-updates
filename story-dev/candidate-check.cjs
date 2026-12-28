@@ -25,7 +25,10 @@ async function main(){
  }
  await page.click('#titleStart');await page.click('text=새로 만들기');
  await page.locator('#newCharacterName').fill('온새미');await page.click('text=여성 모험가');await page.click('#createCharacter');
- await page.waitForTimeout(2000);await page.keyboard.press('Enter');await page.waitForTimeout(3000);
+ await page.waitForFunction(()=>Array.from(document.querySelectorAll('dialog[open] video')).some(v=>v.currentTime>=10&&v.videoWidth>0),null,{timeout:45000});
+ console.log('opening decoded, Enter unlocked');
+ await page.keyboard.press('Enter');
+ await page.waitForFunction(()=>started&&!window.leafLoading,null,{timeout:45000});
  console.log('Candidate',await page.title(),await page.evaluate(()=>[started,custom.name,p.level,MAPS[p.map].storyId]));
  assert(await page.evaluate(()=>started&&custom.name==='온새미'&&p.level===1));
  assert.deepEqual(errors,[]);
