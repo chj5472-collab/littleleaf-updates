@@ -126,11 +126,11 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
  }
  async function step(s){
   if(!s.started||s.loading)return wait(230);
-  if(s.reading){await key('Space');return wait(275)}
+  if(s.reading||s.scene){await key('Space');return wait(275)}
   if(s.menu==='secondJob'){await click('#chooseDarkKnight');return wait(900)}
   if(s.shop&&shopping)return purchase(s);
   if(s.workshop&&shopping)return resupply(s);
-  if(s.scene||s.paused&&!s.menu)return wait(220);
+  if(s.paused&&!s.menu)return wait(220);
   if(s.menu){await key('Escape');return wait(320)}
   if(!s.hp)return wait(600);
   if(s.hp<s.max-48&&s.potions>0&&Date.now()-drank>800){await key('Digit1');drank=Date.now()}
