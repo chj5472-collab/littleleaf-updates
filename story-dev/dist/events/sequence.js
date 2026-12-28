@@ -98,6 +98,7 @@ const StoryEvents=(()=>{
    r.still.style.backgroundImage='none';
   }
   if(r.subtitle)r.subtitle.hidden=true;
+  if(r.choice)r.choice.panel.remove();
   if(r.reading)StoryDialogue.cancelScene();
   cancelAnimationFrame(r.raf);releaseLeaf(r);Story.camera?.focus(null);
   world.style.transform=r.transform;world.style.transformOrigin=r.origin;
@@ -114,6 +115,35 @@ const StoryEvents=(()=>{
   find('skip').hidden=false;screen.close();document.body.classList.remove('ls-playing');
   Story.paused=false;clearHeldInputs();world.focus({preventScroll:true});
   r.resolve(reason);
+ }
+ function decision(r,s){
+  const panel=document.createElement('section'),art=document.createElement('img'),body=document.createElement('div');
+  panel.className='ls-crossroads';panel.setAttribute('aria-label',s.title);
+  const make=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;body.append(n);return n};
+  art.alt=s.title;art.src=s.image;art.onerror=()=>{art.hidden=true};
+  make('small',s.title);make('p',s.prompt);
+  let index=0;
+  const buttons=s.options.map((option,i)=>{
+   const b=make('button',option);b.type='button';
+   b.onclick=()=>select(i);
+   b.onfocus=()=>index=i;
+   return b;
+  });
+  make('small','↑ ↓ 선택　 Space 결정　 Esc 지나가기');
+  panel.append(art,body);screen.append(panel);
+  const opened=performance.now();
+  function select(i){
+   if(run!==r||r.choice?.panel!==panel||performance.now()-opened<350)return;
+   panel.remove();r.choice=null;
+   s.select(i);r.last=performance.now();advance();
+  }
+  r.choice={panel,key(code){
+   if(['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Tab'].includes(code)){
+    index=(index+(['ArrowUp','ArrowLeft'].includes(code)?-1:1)+buttons.length)%buttons.length;
+    buttons[index].focus({preventScroll:true})
+   }else if(['Space','Enter','NumpadEnter',bindings.talk].includes(code))select(index);
+  }};
+  buttons[0].focus({preventScroll:true});
  }
  function advance(){
   if(!run)return;
@@ -134,6 +164,7 @@ const StoryEvents=(()=>{
   if(s.art)r.art={id:s.art,ms:0};
   r.ms=0;r.fromX=p.x;r.fromFocus={...r.focus};r.fade=Number(black.style.opacity);
   caption.hidden=s.type!=='say';
+  if(s.type==='choice')return decision(r,s);
   // A walking conversation ends once both movement and reading finish.
   if(s.type==='dialogue'||s.type==='walk'&&s.lines){
    r.reading=true;find('skip').hidden=true;
@@ -168,7 +199,7 @@ const StoryEvents=(()=>{
   if(!started||r.player!==p||r.map!==p.map||window.leafLoading)return finish('cancel');
   const dt=clamp(now-r.last,0,80);r.last=now;
   const s=r.steps[r.index];
-  if(!document.hidden&&(!r.reading||s.type==='walk'&&r.ms<s.ms)){
+  if(!r.choice&&!document.hidden&&(!r.reading||s.type==='walk'&&r.ms<s.ms)){
    // Warm the actual outfit during the establishing shot. Never move a
    // stationary placeholder down the road while the six walk frames decode.
    if(s.type==='walk'&&r.costume&&!r.costume.clips.walk&&!r.costume.failed&&
@@ -214,9 +245,10 @@ const StoryEvents=(()=>{
   if(run||Story.paused||!started||!Story.here()||menuOpen||window.leafLoading||action||Math.abs(p.vy)>.01)return Promise.resolve('busy');
   if(!Array.isArray(steps)||!steps.length||steps.length>120)throw Error('연출 단계 수를 확인하세요.');
   for(const s of steps){
-   if(!['walk','focus','say','dialogue','face','fade','wait','leaf','actor'].includes(s.type)||
+   if(!['walk','focus','say','dialogue','face','fade','wait','leaf','actor','choice'].includes(s.type)||
       ((s.type==='dialogue'||s.type==='walk'&&s.lines)&&(!Array.isArray(s.lines)||!s.lines.length))||
-      (!['say','dialogue','face'].includes(s.type)&&!(Number.isFinite(s.ms)&&s.ms>0))||
+      (s.type==='choice'&&(!Array.isArray(s.options)||s.options.length!==2||typeof s.select!=='function'))||
+      (!['say','dialogue','face','choice'].includes(s.type)&&!(Number.isFinite(s.ms)&&s.ms>0))||
       (['focus','leaf'].includes(s.type)&&!(Number.isFinite(s.x)&&s.x>=0&&s.x<=WORLD))||
       (s.type==='walk'&&(p.y!==GROUND||!Number.isFinite(s.x)||(s.exitLeft===true?s.x< -192||s.x>=0:s.x<32||s.x>WORLD-32)))||
       (s.type==='actor'&&typeof s.update!=='function')||
@@ -273,6 +305,7 @@ const StoryEvents=(()=>{
   e.preventDefault();e.stopImmediatePropagation();
   if(e.repeat)return;
   if(e.code==='Escape')finish('skip');
+  else if(run.choice)run.choice.key(e.code);
   else if(['Space','Enter','NumpadEnter',bindings.talk].includes(e.code))next();
  },true);
  function drawOutfit(g,x,y,scale){

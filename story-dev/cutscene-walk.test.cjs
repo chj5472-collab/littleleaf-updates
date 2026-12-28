@@ -57,3 +57,18 @@ test('consecutive walk waypoints do not restart the lead foot',async()=>{
  tick();tick();assert.equal(events.heroMotion().index,3);
  tick();tick();assert.equal(await done,'complete');
 });
+test('story decisions wait for input and cannot be confirmed twice or by the dialogue key release',async()=>{
+ const {events,c,tick}=setup();c.bindings={talk:'Space'};
+ const buttons=[];let removed=0,picked=[];
+ c.document.createElement=tag=>{
+  const n={setAttribute(){},append(){},focus(){n.onfocus?.()},remove(){removed++}};
+  if(tag==='button')buttons.push(n);return n;
+ };
+ const choice={type:'choice',title:'기록',prompt:'두 길',image:'x',options:['첫째','둘째'],select:i=>picked.push(i)};
+ const end=events.play([choice]);buttons[0].onclick();assert.deepEqual(picked,[]);
+ for(let i=0;i<25;i++)tick();
+ assert(events.active());buttons[1].onclick();buttons[0].onclick();assert.equal(await end,'complete');
+ assert.deepEqual(picked,[1]);assert.equal(removed,1);
+ const replay=events.play([choice]);events.cancel();assert.equal(await replay,'cancel');
+ assert.deepEqual(picked,[1]);assert.equal(removed,2);assert(!c.Story.paused);
+});

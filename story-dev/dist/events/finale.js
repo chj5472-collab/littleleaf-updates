@@ -387,12 +387,14 @@ window.LeafFinale=(()=>{
   }finally{card?.remove();if(pending===token)pending=null}
  }
  function epilogue(){
+  const written=current().books[5]?.response;
   const allLetters=current().books.filter(b=>b?.posted).length===6;
   const walk=p.y===GROUND?[{type:'walk',x:545,ms:Math.max(480,Math.abs(p.x-545)*5)}]:[];
   return [...walk,{type:'focus',x:600,zoom:1.15,ms:640},dialogue(ending[0]),
    {type:'fade',opacity:1,ms:650},{type:'wait',ms:4800,still:'assets/story/finale/homecoming.webp'},
    {type:'fade',opacity:0,ms:850},dialogue(ending[1]),
    ...(allLetters?[dialogue('엘 편지가 여섯 통이나 왔더라. 다들 잘 도착했냐고 묻던데.|나+그럼 오늘은 답장부터 써야겠네요.')]:[]),
+   ...(written===0?[dialogue('나 내일은 제가 먼저 기다릴게요. 그동안 많이 기다리셨잖아요.')]:written===1?[dialogue('나 네가 늦은 게 아니야. 그러니까, 밥은 꼭 챙겨 먹어.')]:[]),
    ...credits(),dialogue(ending[2])];
  }
  function memory(c,text){
@@ -427,7 +429,8 @@ window.LeafFinale=(()=>{
     void play([dialogue(intro+r.begin)],()=>next(s,c,a));
    }else if(a.step===5){
     const final=c===5;
-    void play([dialogue(r.report),...(final?epilogue():[])],()=>{
+    const reply=LastLeaf.choices[c].replies[a.response];
+    void play([dialogue(r.report),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
      if(a.step!==5)return;
      a.step=6;p.coins+=600+c*200;gainXP(reward(c));
      if(final){s.ended=true;msg('엔딩 · 내일을 고르는 사람  |  모험을 계속할 수 있습니다.')}
@@ -451,7 +454,14 @@ window.LeafFinale=(()=>{
     a.clues.push(i);gainXP(Math.round(xpToNextLevel(r.level+2)*.12));
     if(a.clues.length===3)next(s,c,a);else{msg(relics[c]+' '+a.clues.length+' / 3');save();hud()}
    };
-   if(a.clues.length===2)void play([dialogue(memory(c,r.clue))],claim);else claim();
+   if(a.clues.length===2){
+    let response;
+    const choice={...LastLeaf.choices[c],type:'choice',select:i=>{response=i}};
+    void play([dialogue(memory(c,r.clue)),choice],()=>{
+     if(response===0||response===1)a.response=response;
+     claim();
+    });
+   }else claim();
    return true;
   }
   if(stage===4&&!mobs.some(m=>m.alive)&&a.boss){
