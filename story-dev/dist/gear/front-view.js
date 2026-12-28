@@ -162,9 +162,19 @@ window.LeafFrontView=(()=>{
     tile(shield,4,-44,92,shield[1]===3?94:111);
    }
   });
+  const brow=chin-57;
   const top=hat?Math.max(13,chin-91):0;
+  // Keep the fringe below the opening, tapering only the tucked hair.
+  g.save();
+  if(hat){
+   const r=head*.32;
+   g.translate(0,brow);
+   g.clip(new Path2D('M-'+r+' -42H'+r+'V-10Q43 0 67 12L79 32V150H-79V32L-67 12Q-43 0 -'+r+' -10Z'));
+   g.translate(0,-brow);
+  }
   const left=archer||fighter?-43:-80;
   original('M-79 '+top+'H79V'+(chin-38)+'L51 '+(chin-24)+'L28 '+(chin-9)+'L8 '+(chin+5)+'H-9L-34 '+(chin-10)+'L'+left+' '+(chin-31)+'L-69 '+(chin-51)+'Z');
+  g.restore();
   if(hat){
    // Each opening has its own brow line. Exclude ears, horns and plumes from band width.
    const n=hat[0]===0?gear.hat.tier:hat[0]===2?10:5+Math.floor(hat[1]/6);
@@ -172,17 +182,22 @@ window.LeafFrontView=(()=>{
     [1.15,109,.51,0],[1.19,130,.46,0],[1.49,132,.62,0],[1.52,152,.45,0],[1.46,154,.50,11],
     [1.65,100,.63,0],[1.52,93,.87,0],[1.25,106,.71,0],[1.27,133,.68,0],[1.25,154,.65,0],[1.55,145,.59,0]
    ][n];
-   const brow=chin-57;
+   // Size the fitted part of each crown, keeping the opening and its
+   // clipping path together at the brow. Hair outside the temples is loose.
+   const fit=[.84,.81,.84,.84,.84,.82,.83,.82,.83,.87,.81][n];
+   const scale=fit*(woman ? .96 : 1);
    const w=head*width;
-   g.save();g.translate(dx,brow);
+   g.save();g.translate(0,brow);g.scale(scale,scale);
    if(n===1){
     g.clip(new Path2D('M-105 -116H105V8L40 2L0 8L-33 1L-42 57L-70 55L-80 0H-105Z'));
    }
-   if(n===2||n===4||n===10||n===3){
-    const side=n===3?100:head*.34;
+   if(n===3)g.clip(new Path2D('M-110 -100H110V16Q0 -14 -110 16Z'));
+   if(n===4)g.clip(new Path2D('M-110 -135H110V28L43 36L37 3Q0 -2 -37 3L-43 36L-110 28Z'));
+   if(n===2||n===10){
+    const side=head*.34;
     g.clip(new Path2D('M-130 -170H130V45H'+side+'V1L12 -2L0 9L-12 -2H-'+side+'V45H-130Z'));
    }
-   tile(hat,0,-height*band,w,height);g.restore();
+   tile(hat,dx,-height*band,w,height);g.restore();
   }
   return {surface,x:400,y:944,height:720};
  }

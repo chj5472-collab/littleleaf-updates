@@ -558,3 +558,28 @@ test('warrior fronts fit inherited accessories without pasting inventory tiles o
   assert.equal(result.y,884);
  }
 });
+
+test('slot and equipment front portraits fit all warrior crowns at the brow',async()=>{
+ const {c,show}=boot(),{api,all}=profession();
+ const hats=[...['straw_hat','traveler_leather_hat','sprout_slime_cap'].map(api.piece),
+  ...all.filter(it=>it.slot==='hat'&&(it.warriorBasic||['rabbit','rage','lion'].includes(it.set)))];
+ assert.equal(hats.length,11);
+ const fits=[];
+ const ctx=new Proxy({scale(x,y){if(x===y&&x>0&&x<1)fits.push(x)},
+  createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})});
+ c.document.createElement=()=>({getContext:()=>ctx});
+ c.Image=class {async decode(){}};
+ c.portraitLayer=()=>({naturalWidth:377,naturalHeight:966,async decode(){}});
+ c.LeafFirstJob={eligible:()=>true,load:p=>({items:{hat:p.hat}})};
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/front-view.js','utf8'),c);
+ for(const hat of hats)for(const gender of ['male','female']){
+  const actor=save(gender);Object.assign(actor.p,{job:'warrior',hat,equipment:{}});
+  fits.length=0;
+  await show(actor);
+  const frame=await c.LeafFieldPreview.slotPortrait(actor,new AbortController().signal);
+  assert.equal(frame.height,720);
+  assert.equal(fits.length,2,hat.id);
+  assert.equal(fits[0],fits[1]);
+  assert.ok(fits[0]>=.76&&fits[0]<=.88,hat.id);
+ }
+});
