@@ -746,5 +746,6 @@
   ["game.js","if(m.albert)return 47;","if(m.finaleBoss)return 66;if(m.albert)return 47;"],
   ["audio.js","kingCourt:{file:'crown-in-motion.mp3'},","memory0:{file:'memory-0.ogg'},memory1:{file:'memory-1.ogg'},memory2:{file:'memory-2.ogg'},memory3:{file:'memory-3.ogg'},memory4:{file:'memory-4.ogg'},memory5:{file:'memory-5.ogg'},memory6:{file:'memory-6.ogg'},kingCourt:{file:'crown-in-motion.mp3'},"],
   ["game.js","window.LeafFirstJob?.drain(p,m,amount);","if(m.finale&&amount>0)amount=LeafFinale.absorb(m,amount);window.LeafFirstJob?.drain(p,m,amount);"],
-  ["game.js","function travelPortal(){","function travelPortal(){if(started&&!menuOpen&&MAPS[p.map]?.finale?.trail&&window.LeafFinale?.portal())return true;"]
+  ["game.js","function travelPortal(){","function travelPortal(){if(started&&!menuOpen&&MAPS[p.map]?.finale?.trail&&window.LeafFinale?.portal())return true;"],
+  ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');","{window.LeafAchievements?.display?.(ctx,p,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14));text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');}"]
 ]

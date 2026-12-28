@@ -19,7 +19,7 @@ window.LeafAchievements=(()=>{
   ['ash','재 속의 잎새','검게 물든 잎새 완료',3],
   ['windhaven:20','암흑잎이 내린 뿌리','잠식된 이끼거북 처치',5],
   ['windhaven:24','레온과의 약속','바람결 마을 마지막 임무 완료',5],
-  ['main:leaf-veins','한 장의 기억','네 갈래의 잎맥 완료',15]
+  ['main:leaf-veins','한 장의 기억','마지막 샘에서 엔딩 감상',15]
  ])add('이야기','story-'+id,title,hint,id,1,coins);
  tiers('전투','kills',n=>'전직 후 몬스터 '+n.toLocaleString('ko-KR')+'마리 처치',[50,250,500,1000],
   ['사냥의 시작','백전연마','거침없는 발걸음','천 번의 승리'],[3,5,8,15]);
@@ -52,6 +52,7 @@ window.LeafAchievements=(()=>{
   const result={level:count(hero.level),job:+job,kills:job?count(hero.kills):0,boss:bosses.size,
    places:places.size,towns:towns.size,hunts:hunts.size,gear:items.size};
   for(const d of defs)if(d.category==='이야기')result[d.metric]=Number(!!hero.story.history?.[d.metric]);
+  if(hero.story.journal?.finale?.ended)result['main:leaf-veins']=1;
   if(hero.story.mossbackCleared)result['windhaven:20']=1;
   return result;
  }
@@ -86,7 +87,7 @@ window.LeafAchievements=(()=>{
   if(!Number.isSafeInteger((coins??0)+credits))return false;
   const records={...old?.records};
   for(const d of rows)records[d.id]=credits?2:1;
-  hero.achievements={version:1,records};
+  hero.achievements={...old,version:1,records};
   if(credits)hero.coins=(coins??0)+credits;
   if(save()===true)return true;
   hero.achievements=old;hero.coins=coins;
@@ -114,5 +115,22 @@ window.LeafAchievements=(()=>{
   if(!store(hero,ready,sum))return false;
   hud();leafSound.play('questDone');return sum;
  }
- return Object.freeze({defs,read,observe,claim,eligible});
+ function choose(hero,slot,id){
+  if(!eligible(hero,slot)||!window.LeafMedals?.owns(hero,slot))return false;
+  const old=hero.achievements;
+  if(old?.records?.[id]!==2)return false;
+  const row=read(hero,slot)?.find(d=>d.id===id&&d.claimed);
+  if(!row)return false;
+  hero.achievements={...old,title:old.title?.id===id?null:{id,text:row.title}};
+  if(save()===true)return true;
+  hero.achievements=old;return false;
+ }
+ function display(ctx,hero,x,y){
+  const a=hero.achievements,t=a?.title;
+  if(!t||a.records?.[t.id]!==2||typeof t.text!=='string'||t.text.length>34)return;
+  ctx.save();ctx.font='bold 14px "Malgun Gothic",sans-serif';ctx.textAlign='center';
+  ctx.strokeStyle='#10231e';ctx.fillStyle='#ffe59e';ctx.lineWidth=4;ctx.lineJoin='round';
+  const label='〈'+t.text+'〉';ctx.strokeText(label,x,y-21);ctx.fillText(label,x,y-21);ctx.restore();
+ }
+ return Object.freeze({defs,read,observe,claim,eligible,choose,display});
 })();

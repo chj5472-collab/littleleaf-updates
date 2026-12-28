@@ -197,3 +197,16 @@ test('only my four bosses and the crystal are visible, shortcut starts the cryst
  retry.onclick();assert(!book.open);assert.equal(c.p.map,0);assert.equal(api.home(),1);
  assert(api.retreat());assert.equal(c.p.map,1);
 });
+test('claimed title survives new rewards, rejects foreign ownership and rolls back on full storage',()=>{
+ const {c,model,key,observe,saved}=fixture();
+ c.p.level=10;observe();key();
+ assert(!model.choose(c.p,0,'level-5'));
+ assert(model.claim(c.p,0,'level-5'));
+ assert(model.choose(c.p,0,'level-5'));
+ assert(model.claim(c.p,0,'level-10'));
+ assert.equal(saved().achievements.title.id,'level-5');
+ assert(!model.choose(c.p,1,'level-10'));
+ c.full=true;assert(!model.choose(c.p,0,'level-10'));
+ assert.equal(c.p.achievements.title.id,'level-5');
+ c.full=false;assert(model.choose(c.p,0,'level-5'));assert.equal(saved().achievements.title,null);
+});
