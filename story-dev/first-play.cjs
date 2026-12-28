@@ -2,12 +2,14 @@
 // Real-time browser run, using a fresh profile. Supply GAME and CHROME to override paths.
 // All page.evaluate calls observe state. Inputs use actual keyboard and pointer events.
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright');
-const output=process.env.OUTPUT||path.resolve('first-mage');
+const role=process.env.LEAF_ROUTE||'mage',label={mage:'마법사',warrior:'전사',fighter:'격투가',archer:'궁수'}[role];
+if(!label)throw Error('Unsupported class');
+const output=process.env.OUTPUT||path.resolve('first-'+role);
 fs.mkdirSync(output,{recursive:true});
 async function start(){
- const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files']});
+ const browser=await chromium.launchPersistentContext(process.env.LEAF_PROFILE||'',{viewport:{width:1280,height:720},executablePath:process.env.CHROME||undefined,args:['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files']});
  try{
- const page=await browser.newPage({viewport:{width:1280,height:720}});
+ const page=await browser.newPage();
  page.setDefaultTimeout(5000);
  const save=(name,info)=>fs.appendFileSync(path.join(output,name),JSON.stringify(info)+'\n');
  const now=()=>Date.now(),wait=n=>page.waitForTimeout(n),key=k=>page.keyboard.press(k),click=s=>page.click(s),read=fn=>page.evaluate(fn);
@@ -16,9 +18,16 @@ async function start(){
  const shot=(name='current')=>page.screenshot({path:path.join(output,name+'.png')});
  page.on('pageerror',err=>{console.log(err.stack.slice(0,420));save('errors.jsonl',{at:now(),error:err.stack})});
  await page.goto(pathToFileURL(path.resolve(process.env.GAME||'.','index.html')).href);
- await wait(1000);await click('#titleStart');await click('text=새로 만들기');
- await click('#newCharacterName');await key('Control+a');await page.keyboard.insertText('나래');await click('text=여성 모험가');const begin=now();await click('#createCharacter');
+ await wait(1000);await click('#titleStart');const begin=now();
+ await page.waitForSelector('.save-slot');
+ if(await page.locator('.save-slot:not(.empty-slot)').count()){
+   await click('.save-slot:not(.empty-slot)');await click('#enterSlot');await wait(2500);
+   console.log('Loaded test character through slot screen',role);
+ }else{
+ await click('text=새로 만들기');
+ await click('#newCharacterName');await key('Control+a');await page.keyboard.insertText({mage:'나래',archer:'이슬궁',fighter:'해강',warrior:'여울'}[role]);await click('text=여성 모험가');await click('#createCharacter');
  await wait(1400);await key('Enter');await wait(1200);
+ }
  const state=()=>read(()=>{
   const map=MAPS[p.map],a=p.story||{},q=typeof LeafChapter!=='undefined'&&LeafChapter.current(),w=a.journal?.windhaven;
   const get=fn=>{try{return fn()}catch{return null}};
@@ -62,12 +71,18 @@ async function start(){
   const move=async(x,k)=>{await walk(x);await key(k);await wait(210)};
   const say=x=>move(x,'Space'),go=x=>move(x,'ArrowDown');
   if(!s.loaded)return;
-  if(s.map==='landing_mage'&&!s.paused&&!s.job){
-   await shot('mage-arrival');
-   await require('./second-play.cjs').continueJob(page,'mage');
-   const end=await poll();
-   if(end.job!=='mage')throw Error('Expected mage promotion');
+  if(s.job||s.map==='landing_'+role&&!s.paused&&!s.job){
+   await shot(role+'-arrival');
+   const full=process.env.LEAF_FULL==='1';
+   if(!s.job&&role!=='warrior')await require('./second-play.cjs').continueJob(page,role);
+   if(!await read(()=>p.secondJob)){
+     if(role==='warrior')await require('./warrior-play.cjs').continueWarrior(page,{until:full?30:10});
+     else if(full)await require('./road-play.cjs').continueRoad(page,role);
+   }
+   const end=await state();
+   if(end.job!==role)throw Error('Expected '+role+' promotion');
    save('timing.jsonl',{elapsed:now()-begin,job:end.job,level:end.level,map:end.map});
+   if(full)await require('./finale-play.cjs').continueFinale(page,role,{output});
    return 'done';
   }
   if(s.map==='hall'&&!s.paused){
@@ -80,7 +95,7 @@ async function start(){
    return say(290)
   }
   if(s.ui.some(d=>d[0]==='leaf-paths')&&await page.locator('.lp-destinations:visible').count()){
-   await click('.lp-destinations button:has-text("마법사")');await wait(330);return
+   await click('.lp-destinations button:has-text("'+label+'")');await wait(330);return
   }
   if(s.dialogue){await key('Space');return}
   if(s.scene){await key('Escape');return}
