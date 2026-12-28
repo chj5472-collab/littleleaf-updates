@@ -4,6 +4,8 @@ window.LeafRoads=(()=>{
  const routes={warrior:['stonewind','ashgate','frostkeep','dawnwall'],mage:['stillwater','wordfall','unbound','vowelspring'],
   archer:['pinewatch','reedveil','saltflight','nightpine'],fighter:['emberstep','tidebreak','cinderpit','openhand']};
  const books=new Map(),ids=new Map(),sheets=new Map();
+ // Keep the five-potion shop bundle within reach after a difficult crossing.
+ const roadCoins=(part,boss,rematch=false)=>rematch?0:boss?10+5*part:3+part;
  const current=()=>MAPS[p.map],ground=()=>Math.abs(p.y-GROUND)<20,close=(x,r=110)=>ground()&&Math.abs(p.x-x)<=r;
  const actorX=()=>current().width/2;
  const siteX=(n,total)=>Math.round(520+(current().width-1040)*n/(total+1));
@@ -967,7 +969,7 @@ window.LeafRoads=(()=>{
    drops.append(element('strong','획득 가능 아이템','color:#dce6bd'));
    const items=getFieldDrops(row);if(!items.length)drops.append(element('p',row.key==='finale'?'2차 전직 후 직업별 장비 목록이 표시돼요.':'등록된 장비·재료 드롭 없음','color:#aac1ba;margin:6px 0'));
    for(const item of items)drops.append(element('div',item.name,'color:#d8e9e1;margin:5px 0'));
-   const coins=row.coins??(row.kind==='boss'?10+row.part*5:1);
+   const coins=row.coins??roadCoins(row.part,row.kind==='boss');
    const rule=row.kind!=='boss'?'':row.key==='finale'?' · 첫 승리 장비 1개 확정, 재도전 35%':' · 재도전 제외';
    drops.append(element('p','코인 '+coins+rule,'color:#e9cf8b;margin:8px 0 0'));
    detail.replaceChildren(portrait,name,facts,tally,where,drops);
@@ -1498,7 +1500,7 @@ window.LeafRoads=(()=>{
    gainXP(m.xp);
   }
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,current(),m);
-  Story.scatter(m,{coins:m.roadRematch?0:m.roadBoss?10+5*j.part:1,first});
+  Story.scatter(m,{coins:roadCoins(j.part,m.roadBoss,m.roadRematch),first});
   save();hud();
   if(m.harvest)LeafHarvestMaps.defeated(m);
   if(target&&count()===q.total)msg('목표 달성 · '+Story.control('talk')+' 키로 대화하세요.');
