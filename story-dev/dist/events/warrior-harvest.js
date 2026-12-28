@@ -167,17 +167,7 @@ window.LeafHarvest=(()=>{
      me('바로 다녀올게요. 저도 그 사과빵 맛이 궁금해졌거든요.','happy')
     ]})),
   row(19,'오랜만의 평화','barley_howard',810,[
-   elder('올해는 보리를 지켜 준 기사님도, 검을 손수 엮은 작은 기사님들도 있지. 자, 다 같이 첫 빵을 잘라 주겠나?'),
-   theo('잠깐만요! 이거…… 보리 검으로요?!','startled'),
-   lucy('그걸로 어떻게 잘라! 기사님, 저희가 빵을 잡을게요.'),
-   me('그래. 손 조심하고…… 자, 가운데 제일 큰 조각은 둘이 나눠 먹어.'),
-   theo('반으로 잘라 주세요! 누나가 나누면 맨날 누나 게 더 커요!'),
-   me('……햇살잎에서도 첫 빵은 늘 내 차지였는데.','sad'),
-   k('여기서 뭐 하냐? 다들 저쪽에 있는데.'),me('그냥…… 보고 있었어.'),
-   k('뭘?'),me('빵 하나 놓고 저렇게 한참을 실랑이하다가…… 결국엔 둘이 같이 웃잖아.'),
-   me('이런 풍경, 오랜만이라서.'),k('…….'),
-   k('야, 이거 받아. 아까 네 몫까지 챙겨 왔다.'),me('고기네? 넌 벌써 먹었어?'),
-   k('아니. 너랑 먹으려고 기다렸지.'),me('……그럼 가자. 이번엔 내가 딱 반으로 나눠 줄게.','happy')]),
+   elder('자네 덕분에 올해도 다 함께 수확제를 열 수 있게 되었군. 큰 나무 아래로 오게나.')]),
   row(20,'돌아오지 않는 마차','barley_howard',810,[
    me('촌장님, 아침부터 길 쪽에 나와 계시네요. 누구 기다리세요?'),
    elder('어젯밤 수확제에 맞춰 오기로 한 마차가 아직도 안 왔네. 마부 렌이 손님들을 태우고 오기로 했거든.'),
@@ -420,7 +410,7 @@ window.LeafHarvest=(()=>{
    return {id:'harvest:'+(i+1),level:q.level,title:q.title,type:'main',npcId:q.npc,npc:names[q.npc],
     requestMap:index(q.base),map,region:MAPS[map]?.name||'',targetNpcId:target===q.base?q.npc:undefined,
     description:!done&&blocked(q)?instruction():report?names[q.npc]+'에게 보고':q.order||objectives[0].label,objectives,
-    status:done?'completed':report?'ready':'active',claimed:done,reward:{xp:done?s.paid[i]:xp(q),coins:0,items:[]}};
+    status:done?'completed':report?'ready':'active',claimed:done,reward:{xp:done?s.paid[i]:xp(q),coins:0,items:i===10?['보리 기사단의 훈장']:[]}};
   });
  }
  const dialogue=(...lines)=>({type:'dialogue',lines});
@@ -443,9 +433,11 @@ window.LeafHarvest=(()=>{
    steps.push({type:'face',dir:-side});
   }
   if(i===7)return [...steps,dialogue(...a.slice(0,5)),actor(1120,t=>{r.spar=t}),dialogue(...a.slice(5))];
-  if(i===10)return [fade(1),actor(20,()=>{r.night=true}),fade(0),dialogue(...a.slice(0,2)),focus(p.x,1.28),
-   actor(900,t=>{r.glow=Math.sin(Math.PI*t)}),dialogue(...a.slice(2)),focus(p.x,1,530),
-   actor(1800,t=>{r.leaf=t}),fade(1),actor(30,()=>{r.night=false;r.leaf=null}),fade(0)];
+  if(i===10&&window.LeafFeastStage&&window.LeafFeast){
+   r.stage=LeafFeastStage.open();
+   return LeafFeast.steps(r.stage);
+  }
+  if(i===10)return [actor(20,()=>{r.night=true}),dialogue(...a),actor(20,()=>{r.night=false})];
   if(i===13)return [...steps,dialogue(a[0]),actor(950,t=>{r.leaf=t}),dialogue(...a.slice(1))];
   if(i===17)return [...steps,dialogue(...a.slice(0,3)),actor(600,t=>{r.escape=t}),dialogue(...a.slice(3))];
   if(i===20)return [...steps,dialogue(...a.slice(0,3)),actor(880,t=>{r.lift=t}),dialogue(...a.slice(3))];
@@ -480,9 +472,10 @@ window.LeafHarvest=(()=>{
     if(unpaid)s.paid[i]=award;
     s.i=nextIndex(i);s.accepted=false;s.sites=[];s.kills=s.items=0;
     if(unpaid)gainXP(award);
+    if(i===10&&unpaid)msg('오랜만의 평화 완료 · '+award+' EXP · 보리 기사단의 훈장 × 1');
    }
    save();hud();
-  }finally{if(scene===r)scene=null}
+  }finally{if(scene===r)scene=null;r.stage?.close()}
  }
  function tick(){
   if(!unlocked()||location()!==town||busy()||p.y!==GROUND)return;
@@ -515,7 +508,11 @@ window.LeafHarvest=(()=>{
   if(!owns(q.npc)&&window.LeafHarvestErrands?.speakAt(q.npc))return true;
   if(blocked(q)){
    const text=q.minimum===20?'오늘은 좀 쉬어 가게. 마을에 일손이 더 필요하다는군. 20레벨이 되면 다시 찾아와 주겠나?':'아르덴 경의 검을 막으려면 훈련이 더 필요해. 25레벨을 달성하고 돌아와라.';
-   void StoryEvents.play([dialogue(line(q.npc,text,q.minimum===20?'neutral':'serious'))]);return true;
+   void StoryEvents.play([q.minimum===20?dialogue(
+    elder('어젯밤은 잘 잤나? 그렇게 신나게 뛰어다니는 자네 모습은 처음 봤네그려.'),
+    me('저도 그렇게 즐거웠던 건 정말 오랜만이었습니다.','happy'),
+    elder('다행이구먼. 이왕 여기까지 왔으니 며칠 더 머물다 가게나. 아직 자네의 도움이 필요한 사람들도 있을 테고 말이야.'),
+    elder(text)):dialogue(line(q.npc,text,'serious'))]);return true;
   }
   if(q.order&&!s.accepted)void play(s,q,'offer');
   else if(ready(s,q))void play(s,q,'finish');

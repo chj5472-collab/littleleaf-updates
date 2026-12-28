@@ -723,5 +723,6 @@
   ["game.js", "immune=1.2;showPlayerDamage(dmg);", "if(m.albert&&m.action==='drain')m.hp=Math.min(m.maxHP,m.hp+2*dmg);\nimmune=m.albert ? .28 : 1.2;showPlayerDamage(dmg);"],
   ["game.js", "p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패", "p.hp=maxHP();p.mp=maxMP();if(m.albert&&MAPS[p.map]?.albertArena){loadMap(p.map);return}if(kingFight)leaveKingCourt('토벌 실패"],
   ["game.js", "if(m.king){drawKingSlime(m);", "if(m.albert){LeafFather.combat.drawBoss(ctx,m);continue}if(m.king){drawKingSlime(m);"],
-  ["game.js", "if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);", "if(currentMap.albertArena)LeafFather.combat.bar(ctx);if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);"]
+  ["game.js", "if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);", "if(currentMap.albertArena)LeafFather.combat.bar(ctx);if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);"],
+  ["index.html", "<script src=\"dialogue/dialogue.js\"></script>", "<script src=\"events/feast-art.js\"></script><script src=\"events/feast-stage.js\"></script><script src=\"events/feast.js\"></script><script src=\"dialogue/dialogue.js\"></script>"]
 ]

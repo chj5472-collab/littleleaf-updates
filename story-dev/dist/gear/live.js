@@ -494,6 +494,12 @@ window.LeafGearUI=(()=>{
       {detail:['hp','mp'].map(k=>{const n=window.LeafConsumables?.catalog().mixed_potion[k];return n&&k.toUpperCase()+' +'+n}).filter(Boolean).join(' · '),source:'미아 · 다친 상처',help:use?.disabled?'HP와 MP가 가득해요.':'눌러서 사용'}:
       {detail:row.querySelector('small')?.textContent?.split(' · ').slice(1).join(' · ')||'기타 아이템'});
    });
+   // The harvest receipt is the unique, non-tradable keepsake, including legacy saves.
+   if(tab==='기타'&&p.story?.journal?.harvest?.paid?.[10]!=null){
+    const badge=el('img','gear-icon');badge.src='assets/story/feast/badge.webp';badge.alt='';
+    add(badge,'보리 기사단의 훈장',false,null,1,'오랜만의 평화',
+     ()=>({detail:'루시와 테오가 서툰 손으로 직접 엮은 작은 훈장.',help:'세상에서 가장 작은 기사단이 가장 용감한 기사에게 수여했다. · 판매 불가'}));
+   }
    if(tab==='기타'&&window.LeafMaterials){
     for(const [id,n] of window.LeafMaterials.entries(p)){
      const item=window.LeafMaterials.get(id);

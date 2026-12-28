@@ -99,6 +99,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   for(const id of r.items||[]){
    if(id==='shared_vampire_cape'){const it=window.LeafFirstJob?.get(id);add('밤의 흡혈귀 망토',1,null,it?LeafFirstJob.icon(it):null);continue}
    if(id==='shared_rabbit_gloves'){const it=window.LeafFirstJob?.get(id);add('달토끼 장갑',1,null,it?LeafFirstJob.icon(it):null);continue}
+   if(id==='보리 기사단의 훈장'){add(id,1,'assets/story/feast/badge.webp');continue}
    if(id==='토끼 분장 소품'){add(id,1);continue}
    const item=window.LeafGearUI?.rewardItem(id);
    add(item?.name||id,null,supplyIcon(id),item?.icon);
