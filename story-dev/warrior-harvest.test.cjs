@@ -115,6 +115,8 @@ test('27 quests, manual reports, fixed XP, ground pickup, reload and solo Arden 
   }
   if(i===23){
    await town(810);c.p.level=19;await town(810);check(11);c.p.level=20;await town(810);
+   const directions=c.scenes.at(-1).flatMap(step=>step.lines||[]).filter(l=>l.npcId==='barley_howard');
+   assert(directions.some(l=>/늙은 참나무 골짜기.*잿빛 관문.*왼쪽 포탈.*수레바퀴 고개/.test(l.line)));
    for(const x of [600,910,1190,1240,1240])await speak('ag_road',x);
    await gate(1350);
   }
