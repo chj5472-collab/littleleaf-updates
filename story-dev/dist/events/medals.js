@@ -56,6 +56,17 @@ window.LeafMedals=(()=>{
   b.disabled=!pending(d);b.setAttribute('aria-label',d.title+' '+b.textContent);
   const hero=owner,index=slot;
   b.onclick=()=>collect(hero,index,d.id);
+  if(d.claimed){
+   const equipped=hero.achievements?.title?.id===d.id;
+   b.disabled=false;b.textContent=equipped?'칭호 해제':'칭호 장착';
+   b.setAttribute('aria-label',d.title+' '+b.textContent);
+   b.setAttribute('aria-pressed',String(equipped));
+   b.onclick=()=>{
+    if(!owns(hero,index))return;
+    const ok=model.choose(hero,index,d.id);
+    refresh(ok?(equipped?'칭호를 해제했어요.':d.title+' · 칭호를 장착했어요.'):'저장 공간을 확인해 주세요.');
+   };
+  }
   if(!d.earned&&d.id===window.LeafPerfect?.common.id&&LeafPerfect.canRetry()){
    b.disabled=false;b.textContent='재도전';b.setAttribute('aria-label','타락한 수정방울 재도전');
    b.onclick=()=>{

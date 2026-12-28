@@ -28,7 +28,7 @@ if(media)tree(media,dist,special);
 const rows=[];
 function add(name){const b=fs.readFileSync(path.join(rows.length<3?app:dist,name));if(!b.length)throw Error('Empty asset '+name);rows.push({name,sha:hash(b)})}
 for(const name of ['story.js','lab.js','rules.json'])add(name);
-for(const name of fs.readdirSync(dist,{recursive:true}).sort())if(fs.statSync(path.join(dist,name)).isFile())add(name.split(path.sep).join('/'));
+for(const name of fs.readdirSync(dist,{recursive:true}).sort((a,b)=>Buffer.compare(Buffer.from(a.split(path.sep).join('/')),Buffer.from(b.split(path.sep).join('/')))))if(fs.statSync(path.join(dist,name)).isFile())add(name.split(path.sep).join('/'));
 fs.writeFileSync(path.join(app,'snapshot.json'),JSON.stringify(rows));
 const cache=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'leaf-check-'));
 try{
