@@ -486,6 +486,7 @@ const Story=(()=>{
   }
  }
  function arrive(){
+  window.LeafLife?.stopFishing?.();
   window.LeafPerfect?.arrive();
   StoryCamera.enter(MAPS[p.map]);
   if(typeof Windhaven!=='undefined')Windhaven.arrive(MAPS[p.map]);
@@ -657,7 +658,7 @@ const Story=(()=>{
   const a=get(),q=current();
   if(!q||!match()||a.status!=='active'||a.count>=q.total)return;
   if(q.goal==='돌'&&!p.skills.rock)return ['skills','스킬창 → 돌 던지기 → 1 SP 투자'];
-  if(q.goal==='돌'&&window.LeafHotbar?.needsSlot('rock'))return ['skills','스킬 아이콘을 끌어다 단축키에 등록하세요'];
+  if(q.goal==='돌'&&window.LeafHotbar?.needsSlot('rock'))return ['skills','퀵슬롯 배치 → 빈 키를 선택하세요'];
   if(q.id==='farm'&&!a.hoe)return ['inventory','인벤토리 → 장비 → 호미 더블 클릭'];
   if(q.id==='veronTrade'&&a.count===2)return ['inventory','장비 탭 → 방금 산 밀짚모자 더블 클릭'];
   if(q.id==='knife')return ['inventory','장비 탭 → 무쇠 단검 더블 클릭'];
@@ -1168,7 +1169,7 @@ const Story=(()=>{
   if(q.id==='farm')return !a.hoe?'가방 안을 잘 보렴. 짧은 나무 손잡이가 달린 게 호미란다.':
    '당근이 '+left+'뿌리 더 필요하단다.\n잎이 나온 곳 옆에 호미를 넣고 살살 들어 올리렴.';
   if(q.goal==='돌'){
-   if(window.LeafHotbar?.needsSlot('rock'))return '스킬 아이콘을 끌어다 단축키에 등록하세요';
+   if(window.LeafHotbar?.needsSlot('rock'))return '퀵슬롯 배치 → 빈 키를 선택하세요';
    if(!p.skills.rock)return '먼저 돌 던지는 법부터 익혀야지.\n팔에 힘을 빼고 손목으로 던져 봐.';
    return (q.id==='stone'?'돌로 마지막 한 방을 맞혀야 해!':'마지막 한 방은 돌로 맞혀라.')+'\n이제 '+left+'마리 남았어.';
   }
@@ -1194,6 +1195,7 @@ const Story=(()=>{
   if(MAPS[p.map]?.landingJob)return false;
   if(StoryPrologue.outside())return;
   if(window.LeafSprings?.interact())return;
+  if(locations()==='camp'&&window.LeafLife?.fish?.())return true;
   if(chapter()&&LeafChapter.talk())return true;
   if(chapter())return Windhaven.talk();
   if(travel()&&locations()==='windhaven'&&marker()!=null&&Math.abs(marker()-p.x)<=134&&Math.abs(p.y-GROUND)<=20){
@@ -1513,6 +1515,7 @@ const Story=(()=>{
   if(typeof Windhaven!=='undefined'&&(place==='windhaven'||place==='crystal'||MAPS[p.map].spring))
    Windhaven.foreground(ctx,place,StoryCamera.left(),W,performance.now()*.001,exit());
   if(MAPS[p.map].spring&&(typeof Windhaven==='undefined'||Windhaven.canPrompt()))window.LeafSprings?.draw(ctx);
+  if(place==='camp')window.LeafLife?.drawFishing?.(ctx);
   if(place==='village'){
    const view=StoryCamera.left();
    for(const resident of villageResidents()){

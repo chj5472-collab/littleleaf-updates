@@ -17,7 +17,7 @@ test('the development overlay loads both HUD assets once after story and gear UI
  assert.doesNotMatch(css,/pointer-events|display:|visibility:|#quickStack|#leaf-hunt-log/);
  assert.doesNotMatch(src,/preventDefault|stopPropagation|requestAnimationFrame/);
 });
-function scene(){
+function scene(slots=false){
  let time=0,reads=0,resize;
  const board={left:960,top:45,width:300,height:340},world={left:0,top:0,width:1280,height:720};
  function node(r){
@@ -25,13 +25,17 @@ function scene(){
    setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}};
  }
  const nodes={questPanel:node(board),world:node(world),quickRack:node({})};
+ if(slots){
+  nodes.quickRack=node({left:736,top:503,width:528,height:179});
+  nodes.quickStack={contains:r=>r===nodes.quickRack};
+ }
  nodes.quickRack['data-leaf-overlap']='player';
  const c={W:1280,H:720,menuOpen:false,performance:{now:()=>time},addEventListener(){},
   ResizeObserver:class{constructor(cb){resize=cb}observe(){}},
   document:{getElementById:k=>nodes[k],querySelectorAll:()=>[nodes.quickRack]}};
  c.window=c;vm.runInNewContext(src,c);
  return {nodes,c,board,world,resize,reads:()=>reads,tick:(x,y,dt=16)=>{
-  time+=dt;c.LeafQuestOverlap(x,y,.85);assert(!nodes.quickRack['data-leaf-overlap']);
+  time+=dt;c.LeafQuestOverlap(x,y,.85);if(!slots)assert(!nodes.quickRack['data-leaf-overlap']);
   return nodes.questPanel['data-leaf-overlap']==='player';
  }};
 }
@@ -64,4 +68,26 @@ test('patched renderer uses exactly the translation applied to the field',()=>{
   spiritCameraShift:()=>10,elementalVortexCameraShift:()=>0,upperCameraShift:()=>0,
   ctx:{save(){},translate(x,y){assert.equal(x,-2110);assert.equal(y,490)}}});
  vm.runInNewContext(hook,c);assert.equal(nodes.questPanel['data-leaf-overlap'],'player');
+});
+
+test('combat slots fade independently of the quest tracker and restore immediately on menu or reparenting',()=>{
+ const {nodes,c,tick,reads}=scene(true),rack=nodes.quickRack;
+ const dim=()=>rack['data-leaf-overlap']==='player';
+ assert(!tick(590,574));assert(!dim());assert(!tick(1130,574));assert(dim());
+ assert(!tick(689,574));assert(dim());assert(!tick(670,574));assert(!dim());
+ assert.equal(reads(),3);
+ nodes.questPanel.hidden=true;tick(800,574);assert(dim());
+ tick(800,485);assert(!dim());tick(810,574);assert(dim());
+ c.menuOpen='skills';tick(810,574);assert(!dim());
+ c.menuOpen=false;nodes.quickStack.contains=()=>false;tick(810,574);assert(!dim());
+ nodes.quickStack.contains=()=>true;tick(810,574);assert(dim());
+ for(const kind of ['settings','skills','inventory','character']){
+  c.LeafWindows={has:k=>k===kind};tick(810,574);assert(!dim());
+  c.LeafWindows=null;tick(810,574);assert(dim());
+ }
+ c.leafLoading=true;tick(810,574);assert(!dim());
+ const css=read('dist/gear/hud-overlap.css');
+ assert.match(css,/#quickRack\[data-leaf-overlap="player"\]\{opacity:\.28!important/);
+ for(const state of ['hover','active','focus-visible'])assert(css.includes(':'+state));
+ assert(!src.includes('localStorage')&&!src.includes('prefs')&&!src.includes('.style.'));
 });

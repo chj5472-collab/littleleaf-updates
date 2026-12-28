@@ -317,7 +317,7 @@ test('stone guide follows the training button, resumes on reopen and ends after 
  assert(button.classList.contains('rg-point'));assert(!nav.classList.contains('rg-point'));
  button.click();guide.tick();
  assert.equal(p.skills.rock,1);assert.equal(c.bindings.rock,null);
- assert.equal(overlay.firstChild.textContent,'스킬 아이콘을 끌어다 단축키에 등록하세요');
+ assert.equal(overlay.firstChild.textContent,'퀵슬롯 배치 → 빈 키를 선택하세요');
  assert(icon.classList.contains('rg-point'));assert(!panel.classList.contains('rg-drag'));assert(overlay.lastChild.classList.contains('rg-up'));
  opened=false;c.menuOpen=null;guide.tick();assert.equal(overlay.dataset.step,'open');
  opened=true;c.openMenu('skills');guide.tick();

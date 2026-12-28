@@ -48,9 +48,9 @@ test('wind alone loads the full route, two platform tiles and four rows of poses
 test('grass slimes keep their IDs and one kill per reward through respawns and reentry',()=>{
  const {w,s,p,map}=scene();
  s.accept(true);
- assert.equal(w.mobs.length,8);assert.deepEqual(new Set(w.mobs.map(m=>m.base)),new Set([574,457,363]));
+ assert.equal(w.mobs.length,8);assert.deepEqual(new Set(w.mobs.map(m=>m.base)),new Set([363,457,260,165,263,361,162]));
  for(let i=0;i<30;i++){
-  assert.equal(new Set(w.mobs.map(m=>m.home)).size,w.mobs.length);
+  assert.equal(new Set(w.mobs.map(m=>m.home+'/'+m.base)).size,w.mobs.length);
   const m=w.mobs[0];
   assert.deepEqual([m.monsterId,m.level,m.hp,m.touch],['grass_slime',5,54,5]);
   if(m.base!==574)assert.ok(map.platforms.some(b=>b.y===m.base&&b.x+50<=m.home&&m.home+50<=b.x+b.w));

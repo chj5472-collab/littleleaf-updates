@@ -12,20 +12,41 @@ window.LeafFinale=(()=>{
   }
   return atlas.get(key);
  }
+ const foeFeet=[[165,166,166,165,164,162,148,166,162,162,162,162,161,156,159,162],[163,159,159,163,157,154,151,139,155,153,149,153,156,147,152,162],[161,164,166,166,158,159,141,161,155,155,155,155,156,148,156,158],[166,164,166,166,160,160,152,160,157,155,149,158,159,150,159,165],[164,159,161,163,164,154,151,160,161,166,167,166,157,150,155,158],[173,166,156,153,167,157,162,156,171,170,170,169,161,147,161,166],[170,170,170,168,169,169,169,169,172,172,173,172,165,155,164,165],[167,167,165,167,165,161,148,167,165,165,164,165,162,157,164,166],[169,168,166,167,159,156,161,163,163,163,163,163,161,157,161,161],[169,169,169,169,169,167,169,169,167,168,168,167,165,165,164,165],[167,165,166,161,162,157,149,162,160,161,159,161,157,156,155,156],[164,164,164,164,159,159,159,159,158,158,158,158,161,155,159,156],[165,165,165,165,164,162,141,162,164,163,163,164,161,150,161,161],[168,165,166,160,161,154,149,154,158,149,148,155,162,147,156,157],[162,162,163,163,159,159,158,158,158,158,158,158,157,153,158,160],[161,161,160,160,158,157,156,159,155,155,155,155,156,146,164,167],[165,158,155,167,162,156,142,162,160,157,157,160,159,134,165,165],[166,166,166,165,159,159,155,134,159,159,159,159,160,161,154,154]];
+ const roles=['rush','guard','ambush','ink','fly','light','archer','guard','fly','close','rush','archer','ambush','light','guard','close','ink','fly'];
+ const feet=[[249,249,249,250,243,243,243,243,247,247,248,248,245,246,246,246],[246,246,246,246,245,245,245,245,245,245,246,245,239,245,244,244],[248,248,246,245,226,228,227,228,212,211,212,211,208,208,211,211],[254,254,254,254,246,244,244,246,239,239,239,239,235,232,233,234],[261,261,262,264,248,248,249,247,249,249,249,249,243,243,243,252],[267,270,266,266,270,266,267,253,265,260,251,266,261,258,260,273]];
  function drawKeeper(m,c){
-  const sprite=artFor(c,'boss');if(!sprite?.naturalWidth)return;
+  const boss=m.finaleBoss,n=boss?c:m.foe;
+  const sprite=artFor(n,boss?'boss':'foe');if(!sprite?.naturalWidth)return;
   const action=m.warn||m.strikeEnd>time;
   const row=!m.alive?3:action?0:m.walking?1:2;
   const frame=row===3?Math.max(0,Math.min(3,Math.floor((.9-m.death)*5))):row===0?m.warn?Math.min(2,Math.floor(3*(1-m.warn.t/m.warn.delay))):3:Math.floor((time+m.seed)*(row===1?7:3))%4;
-  const size=[248,235,248,246,233,226][c];
-  ctx.save();ctx.translate(m.x,Math.floor(m.y));ctx.scale(m.facing===1?-1:1,1);
+  const size=boss?[248,235,248,246,233,226][c]:m.elite?137:107;
+  const side=boss?288:192,foot=(boss?feet:foeFeet)[n][row*4+frame];
+  const lift=m.role==='fly'&&m.alive?Math.round(13+Math.sin(time*3+m.seed)*8):0;
+  ctx.save();ctx.translate(m.x,Math.floor(m.y)-lift);ctx.scale(m.facing===1?-1:1,1);
   if(m.hurt>.17)ctx.filter='brightness(1.55)';
-  ctx.drawImage(sprite,frame*288+2,row*288+2,284,284,-size/2,-size+Math.round(size*.09),size,size);
+  ctx.drawImage(sprite,frame*side+2,row*side+2,side-4,side-4,-size/2,-Math.round(size*(foot-2)/(side-4)),size,size);
+  if(m.alive&&m.ward>time){
+   ctx.strokeStyle='#91ecff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-41,49,0,Math.PI*2);ctx.stroke()
+  }
+  if(m.alive&&m.mend>time){
+   ctx.fillStyle='#7dff83';ctx.fillRect(-3,-93,6,20);ctx.fillRect(-10,-86,20,6)
+  }
   ctx.restore();
  }
  const art=['archer/trail','archer/moss','archer/ravine','archer/heart','mage/alley','mage/canal','mage/plaza','mage/vault','fighter/bamboo','fighter/court','fighter/pass','fighter/peak','warrior/yard','warrior/armory','warrior/gate','warrior/citadel'];
  const palette=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[3,5,14,7],[2,4,10,15]];
  const relics=['명부 조각','봉인된 편지','밤나무 바퀴살','신호화로','낡은 문고리','검은 잎맥'];
+ const letters=[
+  ['barley_betty','베티','물에 젖은 주소','빨래줄의 쪽지','동생은 글을 몰라서 집으로 오는 길을 그림으로 그렸어요. 강가에서 날아간 그림 세 장만 찾아 주실래요?','아, 봐요! 대문 옆에 그려 놓은 작은 사람. 이게 바로 저예요.'],
+  ['mol','수리공 몰','종이등에 불을','꺼진 유리등','등불이 꺼지면 이 골목은 끝없이 길어져. 내가 심지를 갈 동안 높은 곳의 등불을 켜 주겠나?','돌아오는 길이 보이는군. 이 골목 끝에서 자그마치 사흘을 헤맸어.'],
+  ['barley_theo','테오','뒤처진 짐마차','바퀴의 흔적','아버지 마차만 아직 안 왔어요. 산길 높은 바위에 바퀴 자국이 있는지 살펴 주세요.','가운데가 한번 끊겼다고요? 그게 아버지 바퀴예요! 저 고갯길로 가면 되겠네요!'],
+  ['lin','신호수 린','마지막 당번','초병의 인식표','마지막까지 성을 지킨 분들 이름을 알고 싶어요. 무너진 감시탑에 남은 인식표를 찾아 줄래요?','이제 실종자 대신 한 사람씩 이름을 적을 수 있어요. 그분들 가족에게 제가 갈게요.'],
+  ['barley_marta','요리사 마르타','겨울에 여는 찻집','설화나무 열매','언 손을 녹여 줄 차를 끓이려는데, 설화나무는 꼭 높은 데서만 자라네. 서리 맺힌 열매를 세 알 따 줄래?','한 잔은 자네 거야. 차가 식을 때까지는 여기 앉아 쉬어도 좋단다.'],
+  ['gara','퇴역병 가람','내일로 보낸 편지','빈 편지함','나무가 우리 편지를 오늘 아침으로만 되돌려 보내. 가지 끝의 편지함 셋을 내일 쪽으로 돌려 놓겠나?','첫 편지는 내 몫일세. 자네가 살아서 돌아왔다고 온 마을에 알려야지.']
+ ];
+ const sites=map=>map.platforms.filter(b=>b.y>GROUND-140).slice(0,3).map(b=>[b.x+b.w/2,b.y]);
  const homes={warrior:'dawnwall',mage:'vowelspring',archer:'nightpine',fighter:'openhand'};
  const home=()=>MAPS.findIndex(m=>m.journey?.key===homes[p.job]&&m.journey.i===0);
  const id=(c,s)=>'finale_'+c+'_'+s,idx=(c,s)=>Story.ids[id(c,s)];
@@ -46,7 +67,7 @@ window.LeafFinale=(()=>{
     const [townJob,townArt]=art[[1,6,9,14,0,7][c]].split('/');
     Object.assign(field,{job:townJob,art:townArt});
    }
-   const width=stage===0?1780:stage===4?1710:3200+((c+stage)%3)*260;
+   const width=stage===0?2220:stage===4?1710:3200+((c+stage)%3)*260;
    const platforms=[];
    if(stage&&stage<4)for(let k=0;k<4;k++){
     const lane=(width-740)/4;
@@ -58,22 +79,24 @@ window.LeafFinale=(()=>{
    const m={storyId:key,name:r.places[stage],mob:r.monsters[n],range:'Lv.'+min(c,stage),min:min(c,stage),width,platforms,
     music:stage===4&&c===5?'memory6':stage===4?'kingCourt':'memory'+c,finale:{chapter:c,stage,field,region:r.places[0]},skin:0,groundY:GROUND,npcs:[],localLinks:[]};
    if(!stage){
-    m.npcs=[{x:400,y:GROUND,npcId:'otto',npcName:'원정 대장간'},{x:650,y:GROUND,npcId:r.speaker[0],npcName:r.speaker[1]}];
+    m.npcs=[{x:400,y:GROUND,npcId:'otto',npcName:'원정 대장간'},{x:650,y:GROUND,npcId:r.speaker[0],npcName:r.speaker[1]},{x:850,y:GROUND,npcId:letters[c][0],npcName:letters[c][1]}];
+    window.LeafExpeditionShop?.install(m);
     m.spring={id:'spring_'+key,x:1040,y:GROUND,rangeX:90,rangeY:25,art:'roots',name:r.places[0]+' 생명의 샘',regionId:key,baseY:552,soundRangeX:740};
     Windhaven.data.springs[m.spring.id]=m.spring;
    }
-   if(stage||c)m.localLinks.push({x:150,to:stage?id(c,stage-1):id(c-1,4),dir:-1,arrival:stage===1?1470:stage?maps[ids[id(c,stage-1)]].width-310:1400});
+   if(stage||c)m.localLinks.push({x:150,to:stage?id(c,stage-1):id(c-1,4),dir:-1,arrival:stage===1?1890:stage?maps[ids[id(c,stage-1)]].width-310:1400});
    if(stage<4||c<5)m.localLinks.push({x:width-150,to:stage===4?id(c+1,0):id(c,stage+1),dir:1,arrival:310});
    m.leafField=renderer(m);ids[key]=maps.push(m)-1;
   }
+  window.LeafGroves?.install(maps,ids,renderer);
  }
  function renderer(m){
   const {field,stage,chapter:c}=m.finale;
   function images(){
    const parts=new Set(['floor']);
-   if(stage&&stage!==4)parts.add('monster');
+   
    for(const b of m.platforms)parts.add(fieldLedgePart(field,b.w));
-   return [artFor(c,'horizon'),stage===4&&artFor(c,'boss'),...Array.from(parts,k=>trainingFieldImage(field,k)),...m.npcs.map(n=>LeafGateCast.image(n.npcId)),...(!stage?[Windhaven.springImage()]:[])].filter(Boolean);
+   return [artFor(c,'horizon'),stage===4?artFor(c,'boss'):stage>=1&&stage<=3&&artFor(c*3+stage-1,'foe'),...Array.from(parts,k=>trainingFieldImage(field,k)),...m.npcs.map(n=>LeafGateCast.image(n.npcId)),...(!stage?[Windhaven.springImage()]:[])].filter(Boolean);
   }
   function draw(g,view,w,t){
    const bg=artFor(c,'horizon');
@@ -106,14 +129,15 @@ window.LeafFinale=(()=>{
  }
  function monster(map,x,y,k,boss=false){
   const {chapter:c,stage}=map.finale,level=map.min,l=level-30;
-  const hp=Math.round((235+l*19+l*l*.68)*(boss?46+c*4:k%11===10?1.65:1));
-  return {...spawn(x,y),name:map.mob,level,monsterId:map.storyId+'_mob',finale:true,finaleBoss:boss,boss,
-   hp,maxHP:hp,touch:Math.round((18+l*.94)*(boss?1.5:1)),xp:Math.ceil(xpToNextLevel(level)/(58+5*c)),paid:false,
+  const hp=boss?[21000,33000,50000,71000,98000,152000][c]:Math.round((390+l*25+l*l*.95)*(k%11===10?1.65:1));
+  const foe=c*3+stage-1,elite=!boss&&k%11===10;
+  return {...spawn(x,y),foe,role:boss?'keeper':roles[foe],elite,name:(elite?'정예 ':'')+map.mob,level,monsterId:map.storyId+'_mob',finale:true,finaleBoss:boss,boss,
+   hp,maxHP:hp,touch:boss?[41,50,61,71,83,96][c]:Math.round(23+l*1.18),xp:Math.ceil(xpToNextLevel(level)/(58+5*c)),paid:false,
    finaleRematch:!!current()?.books[c]?.boss,cd:boss?2.5:2+k%4,cycle:k,mode:stage===4?c:(stage+c)%6};
  }
  function enter(){
   const map=now(),{stage,chapter:c}=map.finale,s=current();mobs=[];
-  if(!s||!stage)return;
+  if(!s||!stage||map.finale.grove)return;
   const a=record(s,c);
   if(stage===4){
    if(a.step===4&&p.level>=min(c,4))mobs.push(monster(map,1120,GROUND,0,true));
@@ -134,6 +158,7 @@ window.LeafFinale=(()=>{
  }
  function nextStop(map){
   if(!map?.finale||!current())return;
+  if(now().finale?.grove)return MAPS[Story.ids[now().finale.host]].name;
   if(!now().finale)return rows[current().chapter].places[0];
   if(map===now())return;
   const f=now().finale,goal=map.finale;
@@ -147,6 +172,7 @@ window.LeafFinale=(()=>{
    const x=returnGate();if(x==null||!near(x))return false;
    loadMap(idx(current().chapter,0));return true;
   }
+  if(window.LeafGroves?.portal())return true;
   const {chapter:c,stage}=now().finale;
   if(!c&&!stage&&near(150)){
    const back=home();if(back>=0){loadMap(back);p.x=850;cam=cameraForPlayer();save()}else msg('귀환 지점을 찾을 수 없어요.');return true;
@@ -177,6 +203,18 @@ window.LeafFinale=(()=>{
     reward:{xp:reward(c),coins:600+200*c,items:[]}};
   });
  }
+ function extras(){
+  const s=current();if(!s||!permitted())return [];
+  return rows.slice(0,s.chapter+1).flatMap((r,c)=>{
+   const a=record(s,c);if(!a.step)return [];
+   const [npcId,npc,title,item]=letters[c],done=!!a.posted,ready=a.seals?.length===3;
+   const k=ready||!a.seals?0:2,map=idx(c,k);
+   return [{id:'lastleaf:post:'+c,type:'side',title,level:r.level+2,npc,npcId,map,requestMap:idx(c,0),region:MAPS[map].name,
+    status:done?'completed':ready?'ready':a.seals?'active':'available',claimed:done,description:letters[c][4],
+    objectives:[{kind:'inspect',label:item+' · 발판 위에서 SPACE',count:a.seals?.length||0,total:3}],
+    reward:{xp:Math.round(xpToNextLevel(r.level+2)*.2),coins:400+c*100,items:[]}}]
+  });
+ }
  const reward=c=>Math.round(xpToNextLevel(min(c,4))*.2);
  function board(){
   if(!now().finale||!current())return false;
@@ -196,7 +234,7 @@ window.LeafFinale=(()=>{
  function killed(m){
   if(!m.finale||m.alive||m.paid||!mobs.includes(m)||!now().finale)return;
   const {chapter:c,stage}=now().finale,s=current(),a=record(s,c);
-  m.paid=true;window.LeafLife?.recordKill?.(m);window.LeafJobChapters?.masteryKill?.(m);m.t=8;m.warn=null;p.kills=(p.kills||0)+1;
+  m.paid=true;m.death=.9;window.LeafLife?.recordKill?.(m);window.LeafJobChapters?.masteryKill?.(m);m.t=8;m.warn=null;p.kills=(p.kills||0)+1;
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,now(),m);
   Story.scatter(m,{coins:m.finaleBoss?220+45*c:7+c,first});
   if(m.finaleBoss){
@@ -204,8 +242,15 @@ window.LeafFinale=(()=>{
    if(a.step===4&&c===s.chapter){gainXP(reward(c));next(s,c,a)}
    else{msg('재도전 승리 · 전리품을 확인하세요.');save()}
   }else{
+   if(!a.trail)a.trail=[0,0,0,0];
+   if(a.step>=1&&a.step<5&&stage>=1&&stage<=3){
+    const progress=++a.trail[stage];
+    if(progress===20||progress===40){
+     gainXP(Math.round(xpToNextLevel(now().min)*.2));msg(now().name+' · 생태 조사 '+progress+'/40 · 경험치 획득');save();
+    }
+   }
    const gap=Math.max(0,p.level-m.level-3);
-   gainXP(Math.max(1,Math.round(m.xp*Math.max(.1,1-gap*.15))));
+   gainXP(Math.max(1,Math.round(m.xp*(m.elite?1.65:1)*Math.max(.1,1-gap*.15))));
    if(a.step===stage&&(stage===1||stage===3)){
     const key=stage===1?'first':'last';
     if(++a[key]===goal(c,stage)){gainXP(Math.round(xpToNextLevel(now().min)*.2));next(s,c,a)}
@@ -220,15 +265,31 @@ window.LeafFinale=(()=>{
   }
   if(stage===4&&!mobs.length&&current().books[c]?.step===4&&p.level>=min(c,4))enter();
  }
+ function absorb(m,amount){
+  if(!m.finaleBoss)return m.ward>time?amount*.6:amount;
+  const cap=m.maxHP*.1,tank=Math.min(cap,(m.budget??cap)+Math.max(0,time-(m.lastDamageTime??time))*m.maxHP*.04);
+  const full=Math.min(tank,amount);m.lastDamageTime=time;m.budget=tank-full;
+  if(full<amount)m.barrier=time+1.1;
+  return full+.2*(amount-full);
+ }
  function strike(m,dt){
   if(!m.alive||m.stun>0&&!m.boss)return false;
   if(!m.finaleBoss&&(p.x<365||p.x>WORLD-365)){m.warn=null;return false}
   const boss=m.finaleBoss,phase=m.hp>m.maxHP*.66?0:m.hp>m.maxHP*.33?1:2;
+  if(boss&&phase>(m.phase||0)&&!m.warn){m.phase=phase;m.cd=0;msg(m.name+' · '+(phase===1?'두 번째 기억':'마지막 기억'))}
   if(!m.warn){
    if((m.cd-=dt)>0||Math.abs(p.x-m.x)>(boss?1120:380)||!boss&&Math.abs(p.y-m.y)>90)return false;
    const patterns=[[2,0,2,3],[4,0,3,4],[1,5,1,2],[2,1,6,0],[4,6,5,3],[3,5,6,4,1,2]];
    const order=patterns[m.mode];
-   const k=boss?order[(m.cycle++ +phase)%order.length]:m.mode%3;
+   if(!boss){
+    if(m.role==='guard'&&m.cycle++%2===0){m.ward=time+1.8;m.cd=2.2;return false}
+    if(m.role==='light'){
+     const ally=mobs.find(a=>a!==m&&a.alive&&a.hp<a.maxHP*.77&&Math.abs(a.x-m.x)<290&&a.base===m.base&&!(a.mend>time));
+     if(ally){ally.hp+=Math.round(.09*ally.maxHP);ally.mend=time+1.35;m.cd=6;return false}
+    }
+    if(['close','ambush'].includes(m.role)&&Math.abs(p.x-m.x)>155)return false;
+   }
+   const k=boss?order[(m.cycle++ +phase)%order.length]:m.role==='rush'||m.role==='fly'?1:m.role==='guard'||m.role==='close'?2:0;
    const delay=boss?1.38-phase*.12:.95;
    const gap=Math.max(210,Math.min(WORLD-210,p.x+(p.x>WORLD/2?-170:170)));
    const zones=k===4?[[gap/2-70,gap/2-20],[(WORLD+gap)/2+70,(WORLD-gap)/2-20]]:k===5?[[m.x-280,160],[m.x+280,160]]:k===6?[[m.x,125],[p.x,100],[WORLD-p.x,90]]:k===0?[[p.x,boss?116:60]]:k===1?[[m.x+(p.x<m.x?-1:1)*120,140]]:k===2?[[m.x,boss?440:110]]:[[p.x,78],[p.x-220,78],[p.x+220,78]];
@@ -242,11 +303,12 @@ window.LeafFinale=(()=>{
    m.x=x;if(m.boss)m.home=x;
   }
   if(immune<=0&&Math.abs(p.y-w.y)<(w.k===2?28:74)&&w.zones.some(([x,r])=>Math.abs(x-p.x)<r)){
-   leafSound.play('hit');return true
+   if(m.role==='ink'){p.mp=Math.max(0,p.mp-6);msg('먹물에 물들어 MP가 6 줄었어요.')}leafSound.play('hit');return true
   }
   return false;
  }
  function drawEnemy(m){
+  const left=StoryCamera.left();if(!m.warn&&!m.boss&&(m.x<left-180||m.x>left+W+180))return;
   const f=now().finale;
   if(m.warn){
    ctx.save();const w=m.warn;
@@ -256,13 +318,13 @@ window.LeafFinale=(()=>{
    }
    ctx.restore();
   }
-  if(m.boss)drawKeeper(m,f.chapter);else drawFieldMonster(f.field,m);drawFireballBurn(m);drawMobHealth(m,m.boss?192:98);
+  drawKeeper(m,f.chapter);drawFireballBurn(m);drawMobHealth(m,m.boss?192:98);
   if(!m.boss||!m.alive)return;
-  ctx.save();ctx.translate(StoryCamera.left(),0);
+  ctx.save();ctx.translate(StoryCamera.left(),46);
   ctx.fillStyle='#180f24ed';ctx.fillRect(W/2-258,38,516,38);
   ctx.fillStyle='#a73150';ctx.fillRect(W/2-254,62,508*m.hp/m.maxHP,9);
   ctx.textAlign='center';ctx.font='bold 15px "Malgun Gothic",sans-serif';ctx.fillStyle='#ffefcb';
-  ctx.fillText(m.name+'  '+Math.ceil(m.hp/m.maxHP*100)+'%'+(m.warn?'  ·  '+['낙인','돌파','충격파 · 점프','세 갈래 메아리','여백으로 이동','양날 · 안쪽으로','거울 낙인'][m.warn.k]:''),W/2,56);ctx.restore();
+  ctx.fillText((m.barrier>time?'[기억의 갑옷]  ':'')+m.name+'  '+Math.ceil(m.hp/m.maxHP*100)+'%'+(m.warn?'  ·  '+['낙인','돌파','충격파 · 점프','세 갈래 메아리','여백으로 이동','양날 · 안쪽으로','거울 낙인'][m.warn.k]:''),W/2,56);ctx.restore();
  }
  function mark(x,y,label){
   ctx.save();ctx.fillStyle='#ffdf8e';ctx.translate(x,y+Math.sin(time*3)*4);ctx.rotate(Math.PI/4);ctx.fillRect(-7,-7,14,14);
@@ -272,21 +334,24 @@ window.LeafFinale=(()=>{
   if(!permitted()||!current())return;
   const map=now(),f=map.finale,s=current();
   if(!f){const x=returnGate();if(x!=null)drawTravelPortal(x,rows[s.chapter].places[0]);return}
+  if(window.LeafGroves?.draw(ctx,time))return;
   const {chapter:c,stage}=f,r=rows[c],a=s.books[c];
   for(const e of map.localLinks)drawTravelPortal(e.x,MAPS[Story.ids[e.to]].name,'이동',140,stage===3&&e.dir===1);
   if(c===0&&!stage&&home()>=0)drawTravelPortal(150,MAPS[home()].name,'귀환');
   if(stage===4&&c===5)drawTravelPortal(map.width-150,r.places[0],'귀환');
   if(!stage){
+   Windhaven.fieldSpring(ctx,StoryCamera.left(),W);LeafSprings.draw(ctx);
    window.LeafJobChapters?.masteryDraw?.(ctx);
    for(const n of map.npcs){
-    LeafGateCast.draw(ctx,n.npcId,n.x,GROUND,time,p.x>n.x?1:-1);
-    Story.npcName(ctx,n.npcName,n.x,GROUND-148,undefined,n.x===650&&a&&(a.step===0||a.step===5)?a.step?'report':'offer':null);
+    if(n.npcId==='leon')StoryActors.sprite('레온',n.x,p.x<n.x?-1:1);else LeafGateCast.draw(ctx,n.npcId,n.x,GROUND,time,p.x>n.x?1:-1);
+    Story.npcName(ctx,n.npcName,n.x,GROUND-148,undefined,n.x===850&&a?.step&&!a.posted?(a.seals?.length===3?'report':a.seals?null:'sideOffer'):n.x===650&&a&&(a.step===0||a.step===5)?a.step?'report':'offer':null);
    }
-   Windhaven.fieldSpring(ctx,StoryCamera.left(),W);LeafSprings.draw(ctx);
+   
    if(s.chapter>0)mark(1340,GROUND-78,'기억의 길 · '+rows[c===s.chapter?0:s.chapter].places[0]);
-   if(s.ended&&c===5)mark(840,GROUND-75,'에필로그 다시 보기');
-  }else if(stage===2&&a?.step===2){
-   pos.forEach((x,i)=>{if(!a.clues.includes(i))mark(x,GROUND-65,relics[c]+' 조사')});
+   if(s.ended&&c===5)mark(265,GROUND-75,'에필로그 다시 보기');
+  }else if(stage===2){
+   if(a?.seals&&!a.posted)sites(map).forEach(([x,y],i)=>{if(!a.seals.includes(i))mark(x,y-45,letters[c][3])});
+   if(a?.step===2)pos.forEach((x,i)=>{if(!a.clues.includes(i))mark(x,GROUND-65,relics[c]+' 조사')});
   }else if(stage===4&&!mobs.some(m=>m.alive)){
    mark(760,GROUND-92,a?.step>=5?'귀환 · '+r.places[0]:a?.step===4?min(c,4)+'레벨 필요':'앞선 의뢰를 마쳐 주세요');
    if(a?.boss)mark(1010,GROUND-92,'수호자 재도전');
@@ -317,12 +382,24 @@ window.LeafFinale=(()=>{
  function epilogue(){return [dialogue(ending[0]),{type:'wait',ms:850},dialogue(ending[1]),...credits(),dialogue(ending[2])]}
  function talk(){
   if(!now().finale||!permitted()||!current()||Story.paused||window.leafLoading||menuOpen||pending)return false;
+  if(window.LeafGroves?.talk())return true;
   const {chapter:c,stage}=now().finale,s=current(),a=record(s,c),r=rows[c];
   if(stage===0){
+   if(window.LeafExpeditionShop?.talk())return true;
    if(near(400)){window.LeafFirstWorkshop?.open(400);return true}
    if(near(1040))return LeafSprings.interact();
    if(near(1340)&&!near(1190)&&s.chapter>0){loadMap(idx(c===s.chapter?0:s.chapter,0));return true}
-   if(near(840)&&s.ended&&c===5){void play(epilogue(),()=>{},true);return true}
+   if(near(850)&&a.step){
+    const [npcId,speaker,title,item,request,thanks]=letters[c],report=a.seals?.length===3;
+    if(a.posted){msg(thanks);return true}
+    if(a.seals&&!report){msg(r.places[2]+' · 발판 위 '+item+' 조사 ('+a.seals.length+'/3)');return true}
+    void play([{type:'dialogue',lines:[{npcId,speaker,expression:'neutral',line:report?thanks:request}]}],()=>{
+     if(!report){a.seals=[];msg(title+' · '+r.places[2]);return}
+     if(a.posted)return;
+     a.posted=true;p.coins+=400+c*100;gainXP(Math.round(xpToNextLevel(r.level+2)*.2));msg(title+' · 의뢰 완료');
+    });return true;
+   }
+   if(near(265)&&s.ended&&c===5){void play(epilogue(),()=>{},true);return true}
    if(!near(650))return false;
    if(c>s.chapter){msg('먼저 '+rows[s.chapter].places[0]+'의 기록을 복원하세요.');return true}
    if(a.step===0){
@@ -338,6 +415,13 @@ window.LeafFinale=(()=>{
     },final);
    }else msg(a.step===6?'오늘의 이야기는 기록에 남았습니다.':stepHint(c,a));
    return true;
+  }
+  if(stage===2&&a.seals&&!a.posted){
+   const k=sites(now()).findIndex(([x,y],j)=>Math.abs(p.x-x)<82&&Math.abs(p.y-y)<18&&!a.seals.includes(j));
+   if(k>=0){
+    a.seals.push(k);gainXP(Math.round(xpToNextLevel(r.level+2)*.15));save();hud();
+    msg(a.seals.length===3?letters[c][1]+'에게 보고하세요.':letters[c][3]+' '+a.seals.length+' / 3');return true;
+   }
   }
   if(stage===2&&a.step===2&&s.chapter===c){
    const i=pos.findIndex((x,j)=>near(x)&&!a.clues.includes(j));
@@ -356,5 +440,5 @@ window.LeafFinale=(()=>{
   }
   return false;
  }
- return {install,begin,nextStop,returnGate,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal};
+ return {absorb,extras,install,begin,nextStop,returnGate,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal};
 })();

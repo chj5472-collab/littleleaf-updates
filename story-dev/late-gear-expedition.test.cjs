@@ -1,0 +1,89 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+function create(){
+ let now=500000;
+ const math=Object.create(Math);math.random=()=>.55;
+ const p={x:1530,y:574,level:60,job:'warrior',secondJob:'paladin',hp:1,mp:1,potions:0,coins:3000,
+  story:{id:'patrol',status:'done',history:{},journal:{finale:{chapter:5,books:Array.from({length:6},()=>({step:4}))}}},
+  equipment:{weapon:'swordShield',armor:false}};
+ const c=vm.createContext({p,started:true,activeCharacterSlot:0,menuOpen:null,GROUND:574,MAPS:[],mobs:[],
+  Windhaven:{data:{springs:{}}},ElinaHome:{},Date:class extends Date{static now(){return now}},Math:math,
+  spawn:(x,y)=>({x,y,alive:true}),maxHP:()=>500,maxMP:()=>500,save:()=>true,hud(){},msg(){},refreshMenus(){},
+  currentWeapons:()=>({swordShield:{}}),xpToNextLevel:()=>5000,Image:class{async decode(){}cloneNode(){return new this.constructor()}},
+  keys:new Set(),action:null,bindings:{left:'ArrowLeft',right:'ArrowRight'}});
+ c.window=c;
+ for(const file of ['dist/maps/story-field','dist/maps/elina-yard','story',...['model','ledger','weapon-catalog','first-job-data','first-job-drops',
+  'shared-armor','first-job','options','forge','first-workshop','materials','expedition-shop'].map(s=>'dist/gear/'+s),
+  'dist/maps/roads30','dist/events/life','dist/events/consumables','dist/events/last-leaf','dist/events/memory-groves','dist/events/finale'])
+  vm.runInContext(fs.readFileSync(__dirname+'/'+file+'.js','utf8'),c,{filename:file});
+ const [s,l]=vm.runInContext('[Story,StoryLedger]',c);
+ l.session(p,0);c.LeafFinale.install(c.MAPS,s.ids);
+ c.loadMap=i=>{p.map=i;c.LeafConsumables.arrive();c.LeafFinale.enter()};
+ const enter=(chapter,stage)=>{c.loadMap(s.ids['finale_'+chapter+'_'+stage]);return c.MAPS[p.map]};
+ return {c,p,s,enter,advance:n=>now+=n};
+}
+test('all six expedition counters support standard purchases and safe local return, including migrated characters',()=>{
+ const {c,p,s,enter,advance}=create(),a=c.LeafConsumables;
+ for(let chapter=0;chapter<6;chapter++){
+  p.x=1530;p.hp=1;p.mp=1;
+  const hub=enter(chapter,0),home=p.map;
+  assert.equal(hub.shops.length,1);c.LeafExpeditionShop.install(hub);assert.equal(hub.shops.length,1);
+  const desk=s.shopAt();assert.equal(desk,hub.shops[0]);assert.equal(a.snapshot().shop,hub.storyId);
+  assert(hub.localLinks.every(e=>Math.abs(e.x-desk.x)>=140+desk.rangeX));
+  assert(desk.x-desk.rangeX>1340+98);
+  assert(hub.width-desk.x>1280-740+desk.rangeX);
+  let opens=0;c.LeafGearUI={openShop:()=>++opens};assert(c.LeafFinale.talk());assert.equal(opens,1);
+  const balance=p.coins;
+  assert(a.buy('hp_potion',1,0).ok);assert(a.buy('mp_potion',1,0).ok);assert(a.buy('return_nearest',5,0).ok);
+  assert.equal(p.coins,balance-70);assert(a.use('hp_potion',0).ok);assert(a.use('mp_potion',0).ok);
+  assert.deepEqual([p.hp,p.mp],[151,151]);assert.equal(a.use('return_nearest',0).code,'route');
+  p.x=1340;assert.equal(s.shopAt(),null);assert.equal(a.buy('hp_potion',1,0).code,'shop');
+  p.x=400;assert.equal(a.snapshot().shop,'road');assert(c.LeafFirstWorkshop.visit(400));
+  for(let i=1;i<=5;i++){
+   if(i===5)c.loadMap(s.ids['memory_grove_'+chapter]);else enter(chapter,i);
+   if(i===2)delete p.story.consumables.visited[hub.storyId];
+   if(i===4){assert.equal(a.use('return_nearest',0).code,'blocked');c.mobs[0].alive=false}
+   assert.equal(a.previewReturn('return_nearest',0).map,home);assert(a.use('return_nearest',0).ok);
+   assert.equal(p.map,home);assert.equal(a.snapshot().counts.return_nearest,5-i);
+   assert.equal(a.snapshot().remainingMs.scroll,10000);advance(10000);
+  }
+ }
+});
+test('actual field routes supply equipment at each tier and ore for workshop upgrades',()=>{
+ const {c,p,enter,advance}=create(),life=c.LeafLife,road=c.LeafRoads;
+ for(let chapter=0;chapter<6;chapter++){
+  const part=chapter+4;
+  for(let i=1;i<=3;i++){
+   const map=enter(chapter,i);
+   assert(c.mobs.length>=10);assert(c.mobs.every(m=>m.monsterId===map.storyId+'_mob'&&m.level===map.min));
+   const first=c.mobs[0];Object.assign(first,{paid:true,alive:false});
+   const loot=c.LeafFirstJob.roll(p,0,map,first,()=>0);
+   assert.equal(loot.length,1);assert.equal(c.LeafFirstJob.get(loot[0].itemId).level,Math.max(31,10+5*part));
+   const where=c.LeafFirstJob.source(p,c.LeafFirstJob.get(loot[0].itemId),true);
+   assert(where.includes(map.name));assert(!c.MAPS.some(m=>m.finale.grove&&where.includes(m.name)));
+   const nodes=road.gatherNodes(map);
+   assert.deepEqual(Array.from(nodes,n=>n.kind).sort(),[0,1,2,3]);
+   for(const node of nodes){
+    assert.equal(node.part,part);assert(map.localLinks.every(e=>Math.abs(e.x-node.x)>140));
+    p.x=node.x;
+    assert(road.beginGather());for(let n=0;n<23;n++)road.tick(.1);
+   }
+  }
+  if(chapter===5){
+   advance(60000);const map=enter(chapter,1);
+   for(const n of road.gatherNodes(map)){
+    p.x=n.x;assert(road.beginGather());for(let i=0;i<23;i++)road.tick(.1);
+   }
+   advance(60000);enter(chapter,2);p.x=road.gatherNodes(c.MAPS[p.map]).find(n=>n.kind===1).x;
+   assert(road.beginGather());for(let i=0;i<23;i++)road.tick(.1);
+  }
+  enter(chapter,0);p.x=400;
+  const level=chapter===5?60:Math.max(31,10+5*part);
+  const recipe=life.recipes(p,part).find(v=>v.gear?.level===level&&v.gear.slot==='weapon');
+  assert(life.craft(p,0,part,recipe.key));assert(life.craft(p,0,part,'forge'));
+  const live=c.LeafFirstWorkshop.visit(400),row=p.gear.inventory.find(r=>r.itemId===recipe.gear.id);
+  const before=p.gear.forgeShards,ticket=live.forge.quote(row.uid,true);
+  assert.equal(ticket.required,2);assert(live.forge.attempt(ticket).success);
+  assert.equal(row.enhance,1);assert.equal(p.gear.forgeShards,before-2);live.close();
+ }
+});

@@ -133,3 +133,25 @@ test('camp cooking uses actual materials, keeps meals after reload and shares a 
  assert(life.craft(p,0,0,'food/tea'));advance(30001);
  assert(!life.eat(p,0,'food/tea'));assert.equal(p.story.life.pantry['food/tea'],1);
 });
+test('camp fishing uses a timed bite, cancels at the pier edge and pays only after save',()=>{
+ const {c,life,p,advance}=world();
+ p.job=null;p.level=7;p.x=1410;p.mp=10;
+ assert(!life.fish());
+ p.map=c.MAPS.push({storyId:'camp',width:1800})-1;
+ assert(life.fish());advance(600);assert(life.fish());assert.equal(p.story.materials,undefined);
+ p.x=1160;life.drawFishing(c.ctx);p.x=1410;advance(2200);
+ assert(life.fish());assert.equal(p.story.materials,undefined);
+ advance(5000);life.drawFishing(c.ctx);assert.match(c.last,/달아났/);
+ const save=c.save;c.save=()=>false;
+ assert(life.fish());advance(2600);life.drawFishing(c.ctx);assert(life.fish());
+ assert.equal(p.story.materials,undefined);assert.equal(p.story.life,undefined);
+ c.save=save;
+ for(let i=1;i<=5;i++){
+  assert(life.fish());advance(2800);assert(life.fish());
+  assert.equal(p.story.materials.gather_trout,i);assert.equal(p.story.life.xp,i);
+ }
+ assert(life.reward(p,0,'trout'));assert(!life.reward(p,0,'trout'));assert.equal(p.coins,50);
+ assert(life.craft(p,0,0,'food/trout'));assert.equal(p.story.materials.gather_trout,4);
+ c.maxHP=()=>100;c.maxMP=()=>100;assert(life.eat(p,0,'food/trout'));
+ assert.deepEqual([p.hp,p.mp],[100,25]);assert.equal(p.story.life.counts.gather_trout,5);
+});

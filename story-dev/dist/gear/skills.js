@@ -325,7 +325,7 @@ window.LeafRockGuide=(()=>{
    source.classList.add('rg-point');
    overlay.dataset.step=stage;
    caption.textContent=stage==='open'?'스킬창을 열어 주세요':stage==='tab'?'모험가 탭을 열어 주세요':
-    stage==='learn'?'1 SP로 돌 던지기를 배워 보세요':'스킬 아이콘을 끌어다 단축키에 등록하세요';
+    stage==='learn'?'1 SP로 돌 던지기를 배워 보세요':'퀵슬롯 배치 → 빈 키를 선택하세요';
    if(stage==='learn')panel.classList.add('rg-learn');
 
    if(open&&entering&&stage!=='drag'){panel.scrollTop=0;source.scrollIntoView({block:'nearest',inline:'nearest'})}

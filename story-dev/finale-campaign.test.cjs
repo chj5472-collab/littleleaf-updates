@@ -44,5 +44,5 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' progress, reco
   go(i,4);await talk(1010);kill();assert.equal(c.p.coins,paid);assert.equal(c.p.story.journal.finale.books[i].boss,2)
  }
  assert.equal(c.p.level,60);assert(c.p.story.journal.finale.ended);assert.equal(c.p.coins,6600);
- go(5,0);await talk(840);assert.equal(c.p.coins,6600);assert(!api.begin());
+ go(5,0);await talk(265);assert.equal(c.p.coins,6600);assert(!api.begin());
 });

@@ -1,6 +1,14 @@
 #game #questPanel,#game #quickRack,#game #extraQuickbar{opacity:1!important}
-#game #questPanel{transition:opacity 180ms ease-out}
+#game #questPanel,#game #quickRack{transition:opacity 180ms ease-out}
 #game #questPanel[data-leaf-overlap="player"]{opacity:.15!important;transition-duration:90ms}
+/* Leave the configured background alpha, buff strip and all hit areas intact. */
+#game #quickRack[data-leaf-overlap="player"]{opacity:.28!important;transition-duration:90ms}
+#game #quickRack[data-leaf-overlap]:active,
+#game #quickRack[data-leaf-overlap]:has(:focus-visible){opacity:1!important;transition-duration:0s}
+@media(hover:hover){
+ #game #quickRack[data-leaf-overlap]:hover{opacity:1!important;transition-duration:0s}
+}
 @media(prefers-reduced-motion:reduce){
- #game #questPanel,#game #questPanel[data-leaf-overlap="player"]{transition:none}
+ #game #questPanel,#game #questPanel[data-leaf-overlap="player"],
+ #game #quickRack,#game #quickRack[data-leaf-overlap="player"]{transition:none}
 }

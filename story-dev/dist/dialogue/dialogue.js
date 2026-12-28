@@ -388,6 +388,7 @@ const StoryDialogue=(()=>{
   return true;
  }
  function paintSpeaker(target,who,line,expression,npcId){
+  target.style.aspectRatio="";
   return paintExpression(target,castOf(who,npcId),line,expression)||paintHarvest(target,who,npcId);
  }
  function show(){

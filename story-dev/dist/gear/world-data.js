@@ -199,10 +199,18 @@ const LeafAtlasData=(()=>{
   });
   const result=[];
   for(const [title,list] of groups){
-   if(list[0]?.id.startsWith('finale_')){
+   if(MAPS[Story.ids?.[list[0].id]]?.finale){
     const road=[];
     for(const node of list){
-     const i=Number(node.id.split('_')[2]),prev=node.id.slice(0,-1)+(i-1);
+     const f=MAPS[Story.ids[node.id]].finale;
+     if(f.grove){
+      // The secret waypoint has one trail to its actual host, even on a partially visited page.
+      const parent=MAPS[Story.ids[f.host]].finale;
+      if(list.some(n=>n.id===f.host))road.push([f.host,node.id]);
+      Object.assign(node,{x:90+154*parent.stage,y:84,kind:'tree'});
+      continue;
+     }
+     const i=f.stage,prev='finale_'+f.chapter+'_'+(i-1);
      if(list.some(n=>n.id===prev))road.push([prev,node.id]);
      Object.assign(node,{x:90+154*i,y:208+(i%2)*65,kind:i?'peak':'house'});
     }

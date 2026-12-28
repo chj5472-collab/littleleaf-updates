@@ -84,7 +84,7 @@ test('forest entry waits for loading, opens the original monologue automatically
   assert.equal(L.current().objectives[0].count,30);
   const survivors=c.mobs.slice();
   if(chapter){p.level=7;p.xp=340}
-  const before=p.xp,level=p.level,expected=Math.round(c.xpToNextLevel(level)*0.3);
+  const before=p.xp,level=p.level,expected=Math.round(c.xpToNextLevel(5)*0.3);
   let finishExit,actor;
   c.StoryEvents.play=steps=>({then:finish=>{finishExit=finish;actor=steps.find(x=>x.type==='actor')}});
   p.x=L.marker();p.y=574;s.talk();assert(box.active());key();key();key();

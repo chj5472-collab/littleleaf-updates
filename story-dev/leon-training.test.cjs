@@ -77,29 +77,27 @@ test('legacy low beam remains visual only, with one pair of chimes and no repeat
  assert.deepEqual(still.render(1),still.render(2));assert.notDeepEqual(render(3),render(4));
 });
 
-test('the throwing lesson stays on flat ground and the drill counts 40 distinct defeats',()=>{
- const {s,p,w,map}=yard('skill');
- // Retain coverage for the archived encounter rules without putting them on today's route.
- s.stages.push({id:'skill',place:'training',lv:5,goal:'돌',total:1},{id:'drill',place:'training',lv:6,goal:'처치',total:40});s.accept(true);
- function fall(m,kind){m.alive=false;s.killed(m,kind);s.killed(m,kind)}
- assert.equal(w.mobs[0].base,574);p.x=750;fall(w.mobs[0],'basic');assert.equal(p.story.count,0);
- assert.equal(w.mobs[0].base,574);assert.ok(Math.abs(w.mobs[0].home-p.x)>153);fall(w.mobs[0],'rock');assert.equal(p.story.count,1);
- Object.assign(p.story,{id:'drill',status:'active',count:0});s.arrive();
- assert.equal(map.platforms.length,7);assert.equal(w.mobs.length,9);
- assert.ok(new Set(w.mobs.map(m=>m.base)).size>=4);
+test('throwing respawns avoid the player, and codex drills never count toward story quests',()=>{
+ const {s,p,w,map,art}=yard('patrol');
+ assert.deepEqual([...art.place(450,[],780)],[1055,574]);
+ assert.deepEqual([...art.place(450,[{alive:true,home:1055,base:574}],780)],[1352,574]);
+ const row=w.LeafEquipment.huntDrops().find(r=>r.scene==='training');
+ Object.assign(p.story,{id:'patrol',status:'active',count:0,huntTrip:row.itemId});
+ vm.runInContext('Math.random=()=>.99',w);s.arrive();
+ assert.equal(map.platforms.length,7);assert.equal(w.mobs.length,4);
  for(let i=0;i<40;i++){
   const m=w.mobs[0];
-  assert.deepEqual([m.monsterId,m.hp,m.touch,m.level],['grass_slime',60,5,6]);
+  assert.deepEqual([m.monsterId,m.source],['grass_slime','revisit']);
   if(m.base!==574)assert.ok(map.platforms.some(b=>b.y===m.base&&b.x<m.home&&m.home<b.x+b.w));
   assert.equal(new Set(w.mobs.map(r=>r.home+'/'+r.base)).size,w.mobs.length);
-  p.x=i%2?1350:480;
-  fall(m,'basic');assert.equal(p.story.count,i+1);assert.equal(p.story.paidKills.drill,i+1);
+  p.x=i%2?1350:480;m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
+  assert.equal(p.story.count,0);assert.equal(w.mobs.length,4);assert(!w.mobs.includes(m));
   if(i===11)s.arrive();
  }
+ vm.runInContext('Math.random=()=>0',w);const last=w.mobs[0];last.alive=false;s.killed(last,'rock');
  assert.equal(w.mobs.length,0);
  s.summon(562);assert.equal(w.mobs[0].home,562);
 });
-
 test('both audio loops have a complete final granule and the map hooks ship in the overlay',()=>{
  for(const [name,seconds] of [['music/two-steps',40],['story/leon-training/stream',12]]){
   const data=read('dist/assets/'+name+'.ogg'),end=data.lastIndexOf('OggS');

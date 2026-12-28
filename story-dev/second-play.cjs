@@ -4,10 +4,10 @@
 // Levels 15, 20, 25 and promote are independent saves. KILLS sets a combat sample.
 const path=require('node:path'),{pathToFileURL}=require('node:url'),os=require('node:os');
 const {chromium}=require('playwright');
-const job=process.argv[2]||'mage',segment=process.argv[3]||'dock';
+async function checkpoint(job,segment){
 if(!['mage','archer','fighter','warrior'].includes(job)||!['dock','10','15','20','25','promote'].includes(segment))throw Error('Invalid checkpoint');
-const stage=(job==='warrior'&&['10','15','20'].includes(segment));
-(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files']});
+
+const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files']});
 try{
  const t=await b.newPage({viewport:{width:1280,height:720}}),wait=x=>t.waitForTimeout(x),key=x=>t.keyboard.press(x),click=x=>t.click(x,{timeout:4000});
  const errors=[];t.on('pageerror',err=>{if(!errors.length)console.log(err.stack.slice(0,350));errors.push(err.message)});
@@ -46,10 +46,18 @@ try{
   }
   delete p.story.journal.windhaven.debugReplay; p.map=Story.ids[id];p.story.place=id;initializeStats();p.hp=maxHP();p.mp=maxMP();loadMap(p.map);save();
  },{job,segment});await wait(650);await t.reload();await wait(900);
- const state=()=>t.evaluate(()=>({started,x:Math.round(p.x),y:Math.round(p.y),job:p.job,lv:p.level,map:MAPS[p.map].storyId,loading:window.leafLoading,paused:Story.paused,menuOpen,skill:p.jobSkills?.[JOBS[p.job]?.skills[0]],task:LeafJobChapters.active()?.current()?.id,survey:!!p.story?.journal?.surveys,second:p.secondJob,hp:p.hp}));
- const show=async()=>console.log(await state());
  await click('#titleStart');await wait(400);
  await t.waitForFunction(()=>!window.leafLoading);await click('.save-slot:not(.empty-slot)');await click('#enterSlot');await wait(1300);
+ await continueJob(t,job,segment);
+ if(errors.length)throw Error(errors[0]);
+}finally{await b.close()}
+}
+// Reuse the current page after first-play reaches the dock, without reloading or writing a save.
+async function continueJob(t,job,segment='dock'){
+ const wait=x=>t.waitForTimeout(x),key=x=>t.keyboard.press(x),click=x=>t.click(x,{timeout:4000});
+ const stage=job==='warrior'&&['10','15','20'].includes(segment);
+ const state=()=>t.evaluate(()=>({started,x:Math.round(p.x),y:Math.round(p.y),job:p.job,lv:p.level,map:MAPS[p.map].storyId,loading:window.leafLoading,paused:Story.paused,menuOpen,skill:p.jobSkills?.[JOBS[p.job]?.skills[0]],task:LeafJobChapters.active()?.current()?.id,survey:!!p.story?.journal?.surveys,second:p.secondJob,hp:p.hp}));
+ const show=async()=>console.log(await state());
  const ready=async()=>{await t.waitForFunction(()=>started&&!window.leafLoading&&!Story.paused,null,{timeout:15000});await wait(130)};
  const walk=async(x,tol=26)=>{
   for(let n=0;n<180;n++){
@@ -111,5 +119,6 @@ try{
   if(result.count===result.goal)await speak(Math.round(result.x));
  }
  await t.screenshot({path:path.join(process.env.OUTPUT||os.tmpdir(),'second-'+job+'-'+segment+'.png')});
- if(errors.length)throw Error(errors[0]);
-}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1})
+}
+module.exports={continueJob};
+if(require.main===module)checkpoint(process.argv[2]||'mage',process.argv[3]||'dock').catch(e=>{console.error(e);process.exitCode=1});

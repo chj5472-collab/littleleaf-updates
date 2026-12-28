@@ -74,14 +74,16 @@ window.LeafMaterials=(()=>{
   'M2 17V12H4V9H7V5H12V7H15V11H17V15H18V17Z',
   'M3 17V10H6V12H8V6H10V2H12V4H14V11H17V15H15V17Z',
   'M2 14V10H5V8H9V6H15V8H18V12H16V14H12V16H4V14Z',
-  'M6 17V12H8V9H9V6H11V3H13V10H15V12H16V16H14V18H8V17Z'
+  'M6 17V12H8V9H9V6H11V3H13V10H15V12H16V16H14V18H8V17Z',
+  'M1 5H3V7H5V9H7V6H10V4H14V6H17V8H19V12H17V14H13V16H10V14H7V12H5V14H3V16H1Z'
  ];
  const shine=[
   'M10 6H12V8H10ZM4 8H7V10H4ZM14 11H17V12H14Z',
   'M5 10H9V7H12V9H10V12H7V14H5Z',
   'M10 6H12V12H10ZM5 13H7V15H5Z',
   'M5 10H9V8H13V10H10V12H5ZM3 12H5V14H3Z',
-  'M9 11H11V14H8V12H9Z'
+  'M9 11H11V14H8V12H9Z',
+  'M14 7H16V9H14ZM7 11H16V13H7ZM10 7H12V9H10Z'
  ];
  function register(id,name,source,price,kind,part,tint){
   let image;
@@ -102,6 +104,7 @@ window.LeafMaterials=(()=>{
  }
  register('gather_wood','마른 가지','채집지의 나뭇가지',2,3,null,'#b87742');
  register('gather_amber','호박빛 수지','나뭇가지에서 가끔 발견',14,4,null,'#eca631');
+ register('gather_trout','달빛송어','모닥불 야영지 동쪽 낚시터',4,5,null,'#37a9bb');
  function gatheredAt(part,kind){
   if(kind===3)return 'gather_wood';
   if(kind===4)return 'gather_amber';

@@ -1,0 +1,91 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+function setup(){
+ const c={MAPS:[],W:1280,H:720,GROUND:574,cam:0,time:1,mobs:[],Story:{ids:{},control:k=>k,camera:{left:()=>0},useLocalPortal:()=>false},
+  Windhaven:{data:{springs:{}}},started:true,activeCharacterSlot:0,menuOpen:false,StoryEvents:{active:()=>false},
+  p:{level:60,hp:200,x:0,y:574,job:'warrior',secondJob:'darkKnight',coins:0,story:{journal:{}}},
+  save(){c.last=JSON.stringify(c.p);return true},msg(t){c.text=t},hud(){},cameraForPlayer:()=>0,
+  loadMap(i){c.p.map=i;c.p.story.place=c.MAPS[i].storyId;c.LeafFinale.enter()},
+  xpToNextLevel:()=>3400,spawn:(x,y)=>({x,y,home:x,base:y,alive:true}),Image:class{naturalWidth=600;naturalHeight=450},
+  fieldLedgePart:()=>'ledge0',trainingFieldImage:()=>null,SproutPortal:{draw(){}},drawTravelPortal(){},
+  ctx:new Proxy({measureText:t=>({width:t.length*10}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})})};
+ c.window=c;vm.createContext(c);
+ for(const file of ['gear/materials','events/last-leaf','events/memory-groves','events/finale'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/'+file+'.js','utf8'),c,{filename:file});
+ c.LeafFinale.install(c.MAPS,c.Story.ids);assert(c.LeafFinale.begin());
+ return c;
+}
+const visit=(c,m)=>{c.loadMap(c.Story.ids[m.finale.host]);const gate=c.MAPS[c.p.map].finale.trail;
+ Object.assign(c.p,{x:gate.x,y:gate.y});assert(c.LeafFinale.portal());assert.equal(c.MAPS[c.p.map],m);
+};
+const tap=(c,k)=>{const b=c.MAPS[c.p.map].platforms[k];
+ Object.assign(c.p,b?{x:b.x+b.w/2,y:b.y}:{x:1450,y:574});assert(c.LeafFinale.talk());
+};
+test('six optional groves preserve the thirty-map route and have traversable steps, distinct clues and a reversible gate',()=>{
+ const c=setup(),api=c.LeafFinale,rooms=c.MAPS.filter(m=>m.finale.grove);
+ assert.equal(rooms.length,6);assert.equal(c.MAPS.length,36);assert.equal(new Set(rooms.map(m=>m.name)).size,6);
+ for(const [i,m] of rooms.entries()){
+  const host=c.MAPS[c.Story.ids[m.finale.host]],g=host.finale.trail;
+  assert.equal(host.finale.chapter,i);assert([1,3].includes(host.finale.stage));assert.equal(host.localLinks.length,2);
+  assert(host.platforms.some(b=>b.x<g.x&&b.x+b.w>g.x&&b.y===g.y));
+  c.loadMap(c.Story.ids[m.finale.host]);Object.assign(c.p,{x:g.x,y:574});assert(!api.portal());
+  c.p.y=g.y;api.draw();assert(api.portal());assert.equal(c.MAPS[c.p.map],m);api.draw();api.tick(10);
+  assert.equal(c.mobs.length,0);assert.equal(api.nextStop(host),host.name);
+  const imgs=m.leafField.images();assert(imgs.some(a=>a.src.endsWith('horizon-'+i+'.webp')));
+  for(const a of imgs)assert(fs.existsSync(__dirname+'/dist/'+a.src));
+  // Simulate ordinary jump speed at the edge of each step, with no second-job buffs.
+  for(const [j,b] of m.platforms.entries()){
+   const prev=m.platforms[j-1];
+   for(const fps of [30,60,120]){
+    let x=prev?prev.x+prev.w-80:b.x,y=prev?.y??574,v=-650;
+    for(let n=0;n<fps;n++){v+=1550/fps;y+=v/fps;x+=260/fps;if(v>0&&y>=b.y)break}
+    assert(x>b.x&&x<b.x+b.w&&y>=b.y);
+   }
+  }
+  c.p.x=150;assert(api.portal());assert.equal(c.MAPS[c.p.map],host);assert.deepEqual([c.p.x,c.p.y],[g.x,g.y]);
+ }
+});
+test('wrong order resets only this riddle, reconnect restores it, and the sixth page pays the bonus only once',()=>{
+ const c=setup(),rooms=c.MAPS.filter(m=>m.finale.grove);
+ for(const [i,order] of ['201','102','120','021','210','012'].entries()){
+  const m=rooms[i];visit(c,m);
+  const story=JSON.stringify(c.p.story.journal.finale.books);
+  tap(c,'tree');assert(!c.p.story.journal.finale.groves?.[i]?.claimed);
+  tap(c,order[0]);tap(c,order[2]);assert.equal(c.p.story.journal.finale.groves[i].step,0);
+  tap(c,order[0]);c.p=JSON.parse(c.last);c.p.map=0;c.LeafFinale.restore();assert.equal(c.MAPS[c.p.map],m);
+  tap(c,order[1]);tap(c,order[2]);assert.equal(c.p.story.journal.finale.groves[i].step,3);
+  const save=c.save;c.save=()=>false;tap(c,'tree');assert(!c.p.story.journal.finale.groves[i].claimed);c.save=save;
+  tap(c,'tree');tap(c,'tree');assert(c.p.story.journal.finale.groves[i].claimed);
+  assert.equal(c.p.story.materials.gather_amber,i===5?8:i+1);assert.equal(c.p.story.life.xp,3*(i+1));
+  assert.equal(c.p.story.materials[c.LeafMaterials.gatheredAt(4+i,i%3)],2);
+  assert.equal(JSON.stringify(c.p.story.journal.finale.books),story);
+  assert(c.LeafGroves.summary(c.p,m).includes((i+1)+' / 6'));
+ }
+});
+test('Down on a raised flower is checked before the generic ground-only gate check',()=>{
+ const c=setup(),m=c.MAPS.find(m=>m.finale.grove),host=c.Story.ids[m.finale.host];
+ c.loadMap(host);const gate=c.MAPS[host].finale.trail;
+ let game=fs.readFileSync(__dirname+'/../overlay/dist/game.js','utf8');
+ for(const [file,from,to] of require('./rules.json'))if(file==='game.js')game=game.replace(from,()=>to);
+ const start=game.indexOf('function travelPortal(');
+ vm.runInContext(game.slice(start,game.indexOf('\n}',start)+2),c);
+ Object.assign(c.p,{x:gate.x+130,y:gate.y});assert.equal(c.travelPortal(),false);
+ c.p.x=gate.x;c.menuOpen=true;assert.equal(c.travelPortal(),false);c.menuOpen=false;
+ assert(c.travelPortal());assert.equal(c.MAPS[c.p.map],m);assert.equal(m.localLinks[0].to,m.finale.host);
+});
+test('exploration atlas records each grove as a branch only after discovery, without overlapping a normal location',()=>{
+ const c=setup();Object.assign(c,{characterCreated:true,StoryTrial:{active:()=>false},secondJobTestVisit:null});
+ c.Story.stages=[];c.Story.current=()=>null;
+ const atlas=vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/world-data.js','utf8')+';LeafAtlasData',c);
+ for(const room of c.MAPS.filter(m=>m.finale.grove)){
+  const f=room.finale;
+  const current=()=>atlas.pages().find(page=>page.title===f.region);
+  for(let stage=0;stage<5;stage++){c.loadMap(c.Story.ids['finale_'+f.chapter+'_'+stage]);atlas.visit()}
+  assert.equal(current().nodes.length,5);assert.equal(current().road.length,4);
+  visit(c,room);
+  const {nodes,road}=current();
+  assert.equal(nodes.length,6);assert.equal(new Set(nodes.map(n=>n.x+'-'+n.y)).size,6);
+  const mark=nodes.find(n=>n.current);assert.equal(mark.id,room.storyId);assert.equal(mark.kind,'tree');
+  assert.equal(road.length,5);assert(road.some(([a,b])=>a===f.host&&b===room.storyId));
+ }
+});

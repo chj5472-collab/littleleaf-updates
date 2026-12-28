@@ -46,7 +46,7 @@ window.LeafConsumables=(()=>{
  };
  function arrive(){
   if(!owner())return;
-  const map=MAPS[p.map],town=map?.journey?.i===0?map.storyId:townAt(map);
+  const map=MAPS[p.map],town=map?.journey?.i===0||map?.finale?.stage===0?map.storyId:townAt(map);
   if(!town)return;
   const d=data();
   d.visited[town]=true;p.story.consumables=d;
@@ -168,6 +168,7 @@ window.LeafConsumables=(()=>{
    return;
   }
   if(current)return;
+  if(here.finale)return window.LeafExpeditionShop?.home(here,d);
   if(here.journey){
    const home=window.LeafRoads?.home(),hub=MAPS[home];
    if(!hub||home===p.map)return;
@@ -215,7 +216,7 @@ window.LeafConsumables=(()=>{
    const fromHunt=!!p.story.huntTrip;
    if(!map||map.returnBlocked||['trial','cave','fire','ruins'].includes(map.storyId)||
       p.story.raidEnd||p.story.prologue==='wake'||p.story.prologue==='walk'||
-      typeof kingFight!=='undefined'&&kingFight||typeof mobs!=='undefined'&&mobs.some(m=>m.storyBoss&&m.alive))
+      typeof kingFight!=='undefined'&&kingFight||typeof mobs!=='undefined'&&mobs.some(m=>(m.storyBoss||m.finaleBoss)&&m.alive))
     return fail('blocked','이곳에서는 귀환할 수 없어요.');
    const origin=fromHunt&&MAPS[Story.ids.camp]?.storyId==='camp'?Story.ids.camp:p.map;
    const to=destination(item.town,d,origin);

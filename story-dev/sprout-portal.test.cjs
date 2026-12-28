@@ -60,7 +60,7 @@ test('open Windhaven and job travel gates share the sprout, while locked and cri
  const g=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(obj,key)=>obj[key]||(()=>{})});
  const edge={x:785,y:574,kind:'forest'};
  art.FieldDetails.portal(g,edge,3,true);assert.equal(calls.length,0);
- art.FieldDetails.portal(g,edge,3,false);assert.deepEqual(calls,[[785,574,168,3]]);
+ art.FieldDetails.portal(g,edge,3,false);assert.deepEqual(calls,[[785,574]]);
  const src=file('dist/maps/roads30.js');
  Object.assign(c,{g,GROUND:574,W:1280,cam:0,MAPS:[{name:'마을'},{name:'관문',journey:{i:6}}],t:5,rematchX:1600,
   gates:()=>[{x:126,to:0},{x:230,to:1},{x:1800,to:0}],close:()=>true,objective(){},tag(){},Story:{control(){}}});

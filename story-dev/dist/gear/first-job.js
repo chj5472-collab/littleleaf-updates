@@ -627,7 +627,7 @@ window.LeafFirstJob=(()=>{
   if(item.late){
    const chapter=Math.max(0,Math.floor((item.level-30)/5));
    const maps=typeof MAPS==='undefined'?[]:MAPS.filter(m=>m?.finale&&
-    (m.finale.stage===4?m.finale.chapter===chapter-1:m.finale.stage>0&&m.finale.chapter===chapter));
+    (m.finale.stage===4?m.finale.chapter===chapter-1:m.finale.stage>=1&&m.finale.stage<=3&&m.finale.chapter===chapter));
    return (maps.map(m=>m.name).join(' · ')||'Lv.'+item.level+' 원정')+' · 제작';
   }
   if(data?.questTitle)return a?.job?data.questTitle:'';

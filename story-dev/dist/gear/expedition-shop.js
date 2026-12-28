@@ -1,0 +1,29 @@
+'use strict';
+// The same general-store counter and consumable stacks used in Boriyeoul.
+// ACTIONS.talk opens Rosie's greeting. Direct story interactions can also open the counter.
+window.LeafExpeditionShop=(()=>{
+ const x=1530,rangeX=80;
+ function install(map){
+  if(map?.finale?.stage!==0)return;
+  const shops=map.shops??=[],target=map.storyId+'_general';
+  if(shops.some(s=>s.target===target))return;
+  const npc={x,y:GROUND,npcId:'barley_rosie',npcName:'로지 · 잡화상점',role:'잡화상점',
+   line:{line:'멀리 나갈 땐 물약을 넉넉히 챙겨요.\n가까운 마을 귀환 주문서를 쓰면 이곳으로 돌아올 수 있어요.',expression:'happy'}};
+  map.npcs.push(npc);
+  shops.push({scene:map.storyId,target,generalStore:true,npc,name:npc.npcName,x,y:GROUND,rangeX,rangeY:20});
+ }
+ function talk(){
+  const map=MAPS[p.map];
+  if(map?.finale?.stage!==0||!map.shops?.includes(Story.shopAt()))return false;
+  return !!window.LeafGearUI?.openShop();
+ }
+ function home(map,d){
+  const f=map.finale;
+  if(!f?.stage||!p.secondJob)return;
+  const i=MAPS.findIndex(m=>m?.finale?.chapter===f.chapter&&m.finale.stage===0),hub=MAPS[i];
+  if(!hub||hub.closed||hub.returnBlocked||window.LeafSprings?.dry(hub))return;
+  // Existing expedition saves predate visit stamps. A chapter ledger also proves access.
+  if(d.visited[hub.storyId]||p.story.springs?.active?.[hub.spring?.id]||p.story.journal?.finale?.books?.[f.chapter])return i;
+ }
+ return Object.freeze({install,talk,home});
+})();
