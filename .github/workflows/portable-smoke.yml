@@ -1,0 +1,25 @@
+name: Prepare portable Chromium for offline Playwright regression
+on:
+  push:
+    branches: [review/portable-smoke]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: |
+          npm install --ignore-scripts --no-save @sparticuz/chromium@141.0.0
+          node -e "require('fs').writeFileSync('chromium',require('zlib').brotliDecompressSync(require('fs').readFileSync('node_modules/@sparticuz/chromium/bin/chromium.br')))"
+          chmod +x chromium
+          ./chromium --version
+          sha256sum chromium > checksum.txt
+          cp node_modules/@sparticuz/chromium/bin/chromium.br .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-browser
+          path: |
+            chromium.br
+            checksum.txt
+          retention-days: 1
