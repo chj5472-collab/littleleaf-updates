@@ -513,6 +513,14 @@ const TerrainTraversal=(()=>{
   g.restore();
  }
  const climbingGloves={handWrap:[229,207,167],leatherFist:[151,81,44],ironFist:[149,162,187]};
+ // Row 13 includes a few shirt and raised-knee pixels below the hair.
+ // Trace the tips in the four source poses, before the stride is mirrored.
+ const hairHem=[
+  [22,77,27,78,30,76,32,81,39,83,42,85,45,85,48,80,53,79,59,77],
+  [24,74,29,77,34,78,40,80,42,82,46,82,49,77,54,76,60,75],
+  [19,75,26,77,30,80,35,82,42,82,46,79,50,79,48,75,54,75],
+  [21,73,26,74,30,76,35,78,40,77,45,76,49,74,54,72]
+ ];
  function rearCel(mask,female,phase,items,kit){
   if(items){
    items={...items};
@@ -566,10 +574,15 @@ const TerrainTraversal=(()=>{
   }
   if(gear.cape){
    rearMantle(g,gear.cape,backX,backY,k);
-   if(female)layer(13);
   }else if(cape){
    accessory(cape+2,[15,16,12,11][k],[53,53,55,53][k],50,47);
-   if(female)layer(13);
+  }
+  if(female&&(gear.cape||cape)){
+   const hem=hairHem[k];
+   g.save();g.beginPath();g.moveTo(0,0);g.lineTo(0,hem[1]);
+   for(let i=0;i<hem.length;i+=2)g.lineTo(hem[i],hem[i+1]);
+   g.lineTo(80,hem[hem.length-1]);g.lineTo(80,0);g.closePath();g.clip();
+   layer(13);g.restore();
   }
   g.save();
   if(phase>=4){g.translate(backX*2,0);g.scale(-1,1)}
