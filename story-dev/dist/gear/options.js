@@ -6,7 +6,7 @@ window.LeafOptions=(()=>{
  const ranks=Object.freeze(['없음','일반','희귀','영웅']);
  const odds=Object.freeze([70,25,5]),costs=[4,6,6];
  const typeOdds=Object.freeze({attackPct:30,walkPct:50,critChancePct:20});
- const labels={attackPct:'공격력',walkPct:'보행 속도',attackFlat:'고정 공격력'};
+ const labels={attackPct:'공격력',walkPct:'보행 속도',attackFlat:'고정 공격력',defense:'방어력'};
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
  const eligibleJob=id=>{const api=window.LeafFirstJob,it=api?.get(id);return !!it&&(api.enabled||api.wearable(it))};
  const supported=r=>r&&typeof r.uid==='string'&&r.uid.trim()&&(E.allIds.includes(r.itemId)||eligibleJob(r.itemId));
@@ -25,8 +25,9 @@ window.LeafOptions=(()=>{
  function describe(list){
   if(Array.isArray(list)&&list.length>1){
    const parts=list.map(o=>describe([o]));
-   const known=list.length<=4&&parts.every((o,i)=>o.rank>0||
-    list.length===4&&Object.keys(list[i]||{}).length===1&&[1,2,3].includes(list[i].attackFlat))&&
+   const known=list.length<=5&&parts.every((o,i)=>o.rank>0||
+    list.length>=4&&Object.keys(list[i]||{}).length===1&&[1,2,3].includes(list[i].attackFlat)||
+    list.length===5&&Object.keys(list[i]||{}).length===1&&[1,2,3].includes(list[i].defense))&&
     new Set(list.map(o=>Object.keys(o)[0])).size===list.length;
    return {rank:known?Math.max(...parts.map(o=>o.rank)):-1,label:known?list.length+'줄':'기존',
     protected:true,text:parts.map(o=>o.text).join(' · ')};
@@ -43,8 +44,8 @@ window.LeafOptions=(()=>{
    for(const [stat,label] of Object.entries(labels)){
     const n=o[stat];
     if(!Number.isFinite(n)||n<=0)continue;
-    lines.push(label+' +'+n+(stat==='attackFlat'?'':'%'));
-    if(list.length===1&&Object.keys(o).length===1&&stat!=='attackFlat'&&valid(n)&&n<=3)rank=n;
+    lines.push(label+' +'+n+(['attackFlat','defense'].includes(stat)?'':'%'));
+    if(list.length===1&&Object.keys(o).length===1&&!['attackFlat','defense'].includes(stat)&&valid(n)&&n<=3)rank=n;
    }
   }
   // Keep unrecognised, compound or legacy options intact.
@@ -81,9 +82,9 @@ window.LeafOptions=(()=>{
   const used=new Set(),lines=[];
   for(let i=0;i<count;i++){
    // The first three lines already exhaust the distinct weighted types.
-   const chance=i===3?random():null;
-   if(i===3&&(!Number.isFinite(chance)||chance<0||chance>=1))return null;
-   const line=i===3?lineAt('attackFlat',chance<.70?1:chance<.95?2:3):roll(random,used);
+   const chance=i>=3?random():null;
+   if(i>=3&&(!Number.isFinite(chance)||chance<0||chance>=1))return null;
+   const line=i>=3?lineAt(i===3?'attackFlat':'defense',chance<.70?1:chance<.95?2:3):roll(random,used);
    if(!line)return null;
    used.add(Object.keys(line)[0]);lines.push(line);
   }
@@ -93,12 +94,13 @@ window.LeafOptions=(()=>{
  // Conditional on a piece dropping. Basis points in gradeNames order.
  const gradeRates=Object.freeze({
   early:Object.freeze([7000,2500,500,0,0,0]),
-  advanced:Object.freeze([7000,2500,450,50,0,0])
+  advanced:Object.freeze([7000,2500,450,50,0,0]),
+  expedition:Object.freeze([6000,2800,900,250,50,0])
  });
  function dropRates(id){
   const item=window.LeafFirstJob?.get(id);
   const level=item?window.LeafFirstJob.plan(item).level:E.levelOf(id);
-  return level<=10?gradeRates.early:gradeRates.advanced;
+  return level<=10?gradeRates.early:level<=30?gradeRates.advanced:gradeRates.expedition;
  }
  function dropCount(n,id){
   if(!Number.isFinite(n)||n<0||n>=1)return 0;
@@ -144,7 +146,7 @@ window.LeafOptions=(()=>{
   const active=()=>!closed&&(first?window.LeafFirstJob.eligible(player):!player.job)&&gear===player.gear&&current(player,slot);
   function info(row){
    const index=E.allIds.indexOf(row.itemId),level=row.enhance??0,tier=Math.floor(index/7);
-   const cost=first&&index<0?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId)):costs[tier],coins=player.coins,option=describe(row.options);
+   const cost=first&&index<0?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId),row):costs[tier],coins=player.coins,option=describe(row.options);
    const worn=first?window.LeafFirstJob.equipped(player,row):gear.equipped?.[E.slots[index%7]]===row.uid;
    const lesson=player.story?.id==='knife'&&player.story.status==='active'&&!player.story.count&&
     row.uid===player.story.knifeUid||player.story?.id==='veronTrade'&&player.story.saleIds?.includes(row.uid);

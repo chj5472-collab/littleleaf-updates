@@ -201,6 +201,8 @@ const Highlands=(()=>{
   if(id==='wind')map.platforms=spans;
   else map.platforms.push(...spans.slice(original));
   Object.assign(map,{width,height,cameraTop:720-height});
+  // Let a high jump clear the compact grove's top ledge without resizing the map.
+  if(id==='flowers')map.cameraOverscan=120;
   // Camp keeps its short horizontal pier. Other single-floor scenes
   // use their native renderer, including the yard's parallax and the raid.
   if(id==='cave'&&typeof CrystalHeart!=='undefined')

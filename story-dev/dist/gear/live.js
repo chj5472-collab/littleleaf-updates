@@ -126,6 +126,19 @@ window.LeafGearUI=(()=>{
    const actor=p,slot=activeCharacterSlot,gender=custom.gender,control=new AbortController();
    const current=()=>cv.isConnected&&p===actor&&slot===activeCharacterSlot&&custom.gender===gender;
    const g=cv.getContext('2d');
+   // The static front atlas has no road sets or advanced job layers.
+   const jobs=window.LeafFirstJob;
+   if(typeof window.hero==='function'&&jobs?.eligible?.(actor)&&
+     (jobs.advanced(actor)||Object.values(jobs.load(actor).visible).some(it=>it.roadBasic||it.chapter)||Object.keys(actor.gear?.firstStyle||{}).length)){
+    const job=actor.secondJob;
+    const redraw=()=>{
+     if(!current()||job!==actor.secondJob)return;
+     g.clearRect(0,0,260,240);
+     window.hero(g,130,218,1.16,0,null);
+    };
+    requestAnimationFrame(redraw);
+    return cv;
+   }
    cv.dataset.front='true';
    const native=()=>{
     if(!current())return;
@@ -308,7 +321,7 @@ window.LeafGearUI=(()=>{
   side.querySelector('.stat-board-header h3')?.remove();
   if(!p.job)side.querySelector('.stat-board-header')?.remove();
   grid.replaceWith(board);
-  if(p.job&&window.LeafJobLayers?.firstJob(p)&&window.LeafJobBoard){
+  if(p.job&&(window.LeafJobLayers?.firstJob(p)||window.LeafFirstJob?.advanced?.(p))&&window.LeafJobBoard){
    window.LeafJobBoard.render({hero,details,
     context:()=>({actor:p,slot:activeCharacterSlot,sex:custom.gender,job:p.job,kit:p.equipment?.weapon??null,armor:!!p.equipment?.armor,secondJob:p.secondJob}),
     character:{name:custom.name||'모험가',level:p.level,jobName:currentJobName(p)},
@@ -567,7 +580,7 @@ window.LeafGearUI=(()=>{
      const cell=add(first.icon(item),item.name,worn,first.usable(p,item)?toggle:null,null,'',()=>first.detail(p,row),()=>{if(active())managed.choose(entry)});
      const badges=managed.decorate(cell,entry);
      if(badges)cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · '+badges);
-     if(!first.usable(p,item))cell.append(el('span','lb-level','Lv.'+first.plan(item).level));
+     if(!first.usable(p,item))cell.append(el('span','lb-level',first.plan(item).level>p.level?'Lv.'+first.plan(item).level:'직업 제한'));
      else if(!worn)markUpgrade(cell,first.comparison(p,row).map(f=>f[2]));
      if(row.enhance)cell.append(el('span','ll-quantity','+'+row.enhance));
     }

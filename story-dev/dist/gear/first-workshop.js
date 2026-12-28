@@ -12,8 +12,9 @@ window.LeafFirstWorkshop=(()=>{
  }
  function visit(x,random=Math.random){
   const a=p,slot=activeCharacterSlot,map=MAPS[a.map];
-  const near=()=>started&&a===p&&slot===activeCharacterSlot&&(api.enabled?api.eligible(a):!a.secondJob&&!!a.job)&&a.hp>0&&
-   MAPS[a.map]===map&&map.journey?.i===0&&map.journey.job===a.job&&x===330&&
+  const late=map?.finale?.stage===0&&api.advanced(a);
+  const near=()=>started&&a===p&&slot===activeCharacterSlot&&api.eligible(a)&&a.hp>0&&
+   MAPS[a.map]===map&&(late?x===400:!a.secondJob&&map.journey?.i===0&&map.journey.job===a.job&&x===330)&&
    Math.abs(a.x-x)<=82&&Math.abs(a.y-GROUND)<20&&!menuOpen&&!window.leafLoading;
   if(!near())return null;
   const live=StoryLedger.session(a,slot);
@@ -30,8 +31,8 @@ window.LeafFirstWorkshop=(()=>{
    if(a.gear.firstPresets?.some(entry=>entry?.pieces.some(r=>r?.uid===row.uid)))
     return {reason:'프리셋에 등록된 장비예요.'};
    if(window.LeafBag?.protectedItem(a,slot,row))return {reason:'즐겨찾기 또는 잠금 장비예요.'};
-   const option=window.LeafOptions.describe(row.options),rank=api.plan(api.get(row.itemId)).rank;
-   const balance=a.gear.forgeShards??0,count=[0,1,2,4,8][rank];
+   const option=window.LeafOptions.describe(row.options),rank=window.LeafEquipment.gradeOf(row);
+   const balance=a.gear.forgeShards??0,count=[0,1,2,4,8,16][rank];
    if(!Number.isSafeInteger(balance)||balance<0||!Number.isSafeInteger(balance+count)||
       !Number.isInteger(row.enhance)||row.enhance<0||row.enhance>3||option.rank<0)
     return {reason:'장비 또는 강화석 정보를 확인하세요.'};
@@ -103,7 +104,7 @@ window.LeafFirstWorkshop=(()=>{
  function open(x){
   if(Story.paused||window.LeafWindows&&document.querySelector('dialog.lfw[open]'))return;
   const v=visit(x);if(!v)return;
-  const customer=p;
+  const customer=p,services=api.eligible(p);
   window.LeafBuyback?.clear?.(customer);
   const el=(tag,cls,label)=>{
    const node=document.createElement(tag);node.className=cls;
@@ -114,13 +115,13 @@ window.LeafFirstWorkshop=(()=>{
    b.onclick=()=>{if(!b.isConnected||b.disabled)return;if(dialog.open&&v.current())fn();else close()};return b;
   };
   const dialog=el('dialog','lfw'),wallet=el('strong',''),list=el('div','lfw-list'),detail=el('section','');
-  dialog.setAttribute('aria-label',api.enabled?'직업 장비 대장간':'여행 보급품');
+  dialog.setAttribute('aria-label',services?'직업 장비 대장간':'여행 보급품');
   let pending=null,selected=null,done=false;
   function close(){
    if(done)return;
    done=true;dialog.querySelector('.lo-confirm')?.close();window.LeafBuyback?.clear?.(customer);v.close();dialog.close();dialog.remove();if(!window.LeafWindows){Story.paused=false;clearHeldInputs()}
   }
-  let supplies=!api.enabled,buyback=false;
+  let supplies=!services,buyback=false;
   const back=button('재구매',()=>{buyback=!buyback;draw()});
   const tab=button('보급품',()=>{supplies=!supplies;draw()});
   function supplyList(message){
@@ -152,10 +153,10 @@ window.LeafFirstWorkshop=(()=>{
    const safe=rows.filter(v.candidate),groups=new Map();
    for(const r of chosen)if(!safe.includes(r))chosen.delete(r);
    for(const row of safe){
-    const item=api.get(row.itemId),plan=api.plan(item);
-    if(!groups.has(plan.rank))groups.set(plan.rank,[]);
-    groups.get(plan.rank).push(row);
-    const b=button((chosen.has(row)?'✓ ':'')+item.name+' · '+plan.rarityName+' · '+window.LeafOptions.describe(row.options).text,()=>{
+    const item=api.get(row.itemId),rank=window.LeafEquipment.gradeOf(row);
+    if(!groups.has(rank))groups.set(rank,[]);
+    groups.get(rank).push(row);
+    const b=button((chosen.has(row)?'✓ ':'')+item.name+' · '+window.LeafEquipment.gradeNames[rank-1]+' · '+window.LeafOptions.describe(row.options).text,()=>{
      duplicatesOnly=false;if(!chosen.delete(row))chosen.add(row);draw();
     });
     b.prepend(api.icon(item));b.setAttribute('aria-pressed',String(chosen.has(row)));list.append(b);
@@ -174,7 +175,7 @@ window.LeafFirstWorkshop=(()=>{
    detail.append(el('small','','중복만 선택하면 분해 가능한 장비 중 이름과 옵션이 같은 장비를 한 개씩 남겨요.'));
    for(const [rank,group] of [...groups].sort(([a],[b])=>a-b)){
     const all=group.every(r=>chosen.has(r));
-    actions.append(button(api.plan(api.get(group[0].itemId)).rarityName+' '+group.length+'개 '+(all?'해제':'선택'),()=>{
+    actions.append(button(window.LeafEquipment.gradeNames[rank-1]+' '+group.length+'개 '+(all?'해제':'선택'),()=>{
      duplicatesOnly=false;for(const r of group)if(all)chosen.delete(r);else chosen.add(r);
      draw();
     }));
@@ -209,7 +210,7 @@ window.LeafFirstWorkshop=(()=>{
    back.disabled=!!pending||bulk;back.textContent=buyback?'돌아가기':'재구매';
    multi.disabled=!!pending||supplies||buyback;multi.textContent=bulk?'개별 관리':'일괄 분해';
    tab.disabled=!!pending||bulk||buyback;tab.textContent=supplies?'장비 관리':'보급품';
-   wallet.textContent=p.coins+' 코인'+(api.enabled?' · 강화석 '+(p.gear.forgeShards??0)+'개':'');
+   wallet.textContent=p.coins+' 코인'+(services?' · 강화석 '+(p.gear.forgeShards??0)+'개':'');
    const owned=api.rows(p),offset=list.scrollTop;
    const rows=window.LeafBag?.workshopOrder?.(p,activeCharacterSlot,owned)??owned;
    if(!rows.includes(selected))selected=rows[0];
@@ -303,7 +304,7 @@ window.LeafFirstWorkshop=(()=>{
    detail.append(actions,el('p','lfw-result',message));
   }
   const head=el('header','');
-  head.append(el('strong','',api.enabled?'직업 장비 대장간':'여행 보급품'),wallet,...(api.enabled?[multi,tab,back]:[]),button('닫기',close));
+  head.append(el('strong','',services?'직업 장비 대장간':'여행 보급품'),wallet,...(services?[multi,tab,back]:[]),button('닫기',close));
   dialog.append(head,list,detail);dialog.oncancel=e=>{e.preventDefault();close()};
   dialog.onkeydown=e=>{if(!window.LeafWindows)e.stopPropagation()};
   try{

@@ -64,6 +64,7 @@ const LeafAtlasData=(()=>{
   return book;
  }
  function area(map,i){
+  if(map.finale)return map.finale.region;
   if(map.harvest&&map.journey)return '보리여울 너머';
   if(map.storyId==='boriyeoul'||map.caldeon||map.landingJob==='warrior')return '수도 칼데온';
   if(map.landingJob)return '대륙의 항구';
@@ -76,6 +77,7 @@ const LeafAtlasData=(()=>{
  }
  function inhabitants(i,events){
   const map=MAPS[i],id=map.storyId,npcs=new Set();
+  if(map.finale)return {monster:map.finale.stage?map.mob:'',level:map.min,npcs:map.npcs.map(n=>n.npcName)};
   if(map.landingJob)return {monster:'',npcs:[]};
   if(map.journey)return LeafRoads.info(map);
   for(const n of map.harvest?.people||[])npcs.add(n.npcName);
@@ -197,6 +199,15 @@ const LeafAtlasData=(()=>{
   });
   const result=[];
   for(const [title,list] of groups){
+   if(list[0]?.id.startsWith('finale_')){
+    const road=[];
+    for(const node of list){
+     const i=Number(node.id.split('_')[2]),prev=node.id.slice(0,-1)+(i-1);
+     if(list.some(n=>n.id===prev))road.push([prev,node.id]);
+     Object.assign(node,{x:90+154*i,y:208+(i%2)*65,kind:i?'peak':'house'});
+    }
+    result.push({title,nodes:list,road});continue;
+   }
    if(title==='보리여울 너머'){
     const route=LeafHarvestMaps.route.slice(2),keys=new Set(list.map(n=>n.id)),road=[];
     for(const node of list){

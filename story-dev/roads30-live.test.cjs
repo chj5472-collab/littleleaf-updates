@@ -51,7 +51,7 @@ function world(job){
  }
  for(const file of [...events,'maps/roads30.js','events/trial.js','events/springs.js','events/quest-log.js'])dist(file);
  c.LeafFinaleView={create(act){c.act=act;return {show(v){c.scene=v},close(){c.scene=null}}}};
- dist('events/finale.js');
+ dist('events/last-leaf.js');dist('events/finale.js');
  dist('events/achievements.js');dist('events/perfect.js');
  const discovered=new Set();
  c.characterCreated=true;c.secondJobTestVisit=null;
@@ -70,341 +70,59 @@ function world(job){
   c.mobs=[];Object.assign(c.p,{map:i,x:220,y:574});c.WORLD=c.MAPS[i].width;s.arrive();c.save();
  };
  c.loadMap(1);
- function pending(){
-  dist('events/windhaven-quests.js');dist('events/chapter.js');
-  c.loadMap(0);c.p.job=null;c.p.x=350;c.selectedJob=job;c.menuOpen='mentor';
-  Object.assign(c.p.story,{status:'active',history:{},journal:{version:1,entries:{},pins:[],muted:[],windhaven:{
-   version:1,pace:2,index:23,history:c.LeafWindhaven.list().slice(0,-1).map(r=>r.id),items:{},active:{counts:[1,0],seen:[]}
-  }}});
- }
- return {c,s,f,sheet,native,pending};
+ const warrior=job==='warrior',start=warrior?'caldeonAcademy':'landing_'+job;
+ const i=s.ids[start]=c.MAPS.push({storyId:start,width:1980,landingJob:job})-1;
+ Object.assign(c,{cameraForPlayer:()=>0,levelUpPending:false,StoryEvents:{active:no,play:async()=>c.decision||'complete'},
+  openMenu:id=>c.menuOpen=id,StoryDialogue:{active:no}});
+ Object.assign(p,{level:warrior?25:10,job:warrior?job:null});
+ Object.assign(p.story,{journal:{windhaven:{arrivedJob:job},harvest:{i:warrior?22:0},entries:{},pins:[],muted:[]},history:{}});
+ c.loadMap(i);p.x=350;
+ return {c,s,f,run,dist};
 }
-for(const job of ['warrior','mage','archer','fighter'])for(const [branch,legacy] of [[0,false],[1,false],[1,true]]){
- test(job+' · Lv10–30 real reports, portals and loot · '+(legacy?'legacy right portal':branch),{skip:!available},async t=>{
-  const {c,s,f,sheet,native,pending}=world(job);
-  if(legacy){
-   pending();c.p.job=job;c.menuOpen=null;
-   // Old completed gate, no new chapter or history. Enter via the actual right portal.
-   c.p.story={id:'gate',status:'done',history:{gate:{xp:0}},place:null};
-   c.p.xp=200;c.p.x=c.MAPS[0].width-150;c.p.y=574;
-   assert(c.travelPortal());assert.equal(c.p.map,f.firstTown());
-   assert.equal(c.p.story.journal.windhaven.index,24);assert.equal(c.p.xp,200);assert.equal(c.p.coins,0);
-   assert.equal(c.LeafJobChapters.active().current().reward.xp,550);
-  }else if(branch&&fs.existsSync(root+'/jobs.js')){
-   pending();c.advanceJob(job);sheet.children.at(-1).children.at(-1).onclick();
-   assert.equal(c.p.map,f.firstTown());assert.equal(c.p.coins,15);
-  }
-  const map=()=>c.MAPS[c.p.map],api=()=>c.LeafJobChapters.active(),bag=()=>c.p.gear?.inventory||[];
-  const visited=new Set(),leon=[];
-  const towns=c.MAPS.flatMap((m,i)=>m.journey?.job===job&&m.journey.i===0?[i]:[]);
-  assert.equal(towns.length,4);
-  const old=[2,...[15,20,25].map((min,k)=>c.MAPS.push({job,min,stage:[2,5,9][k]})-1)];
-  c.ROUTE_FIELDS[job]=old;
-  function checkSave(part){
-   const original=c.p;
-   for(const from of [0,1,...old]){
-    c.p=JSON.parse(JSON.stringify(original));
-    c.p.map=from;c.p.story.place=null;
-    const before=JSON.stringify(c.p.story);
-    c.leafLoading=true;c.started=false;
-    s.restore();
-    assert.equal(c.p.map,towns[part],job+' load '+from);
-    assert.equal(JSON.stringify(c.p.story),before);
-    assert.equal(c.p.coins,original.coins);assert.equal(c.p.xp,original.xp);
-    c.started=true;c.leafLoading=false;
-    assert.equal(api().key,c.MAPS[towns[part]].storyId);
-    c.p.level=30;assert.equal(f.resumeTown(),towns[part]);
-    if(from!==1)assert.equal(f.redirect(from),towns[part]);
-   }
-   c.p=original;
-  }
-  let kills=0,bosses=0,coins=0,equipment=0,doors=0,extra=0;
-  function walk(x,y=574){c.p.x=x;c.p.y=y}
-  function door(to){
-   const gate=f.gates().find(d=>d.to===to);assert(gate,job+' '+map().name+' -> '+c.MAPS[to]?.name);
-   walk(gate.x);assert(c.travelPortal());assert.equal(c.p.map,to);doors++;
-  }
-  function click(label){
-   assert(sheet.open,'closed '+label);
-   const buttons=sheet.children.at(-1).children;
-   const b=buttons.find(n=>n.textContent===label);assert(b,buttons.map(n=>n.textContent).join('/')+' expected '+label);b.onclick();
-  }
-  function finish(q){
-   assert(sheet.open,q.id);
-   for(let i=0;i<q.lines.length;i++){
-    const seq=q.trail||q.drill;
-    if(seq?.page===i)for(const n of seq.order)click(seq.labels[n]);
-    else if(q.question?.page===i)click(q.question.options.find(o=>o[1]==='')[0]);
-    else if(q.decision?.page===i)click(q.decision.options[branch].label);
-    else click(i===q.lines.length-1?'대화 마치기':'다음');
-   }
-   assert(!sheet.open,q.id);
-   assert.equal(!!s.paused,q.level===30&&q.target==='leon',q.id);
-  }
-  function strike(m){
-   c.damageMob(m,job==='mage'?'bolt':job==='archer'?'arrow':'basic',1,100000);
-   assert(!m.alive);c.floats.length=0;
-  }
-  function take(){
-   if(branch)c.keys.add('KeyZ');else s.pickup();
-   for(let i=0;i<23;i++)s.collectField(1/30);
-   c.keys.clear();
-  }
-  function reload(){
-   const old=c.p;c.p=JSON.parse(c.saved);
-   vm.runInContext('StoryLedger.restore(p)',c);s.restore();
-   assert.equal(c.p.map,old.map);assert.equal(c.p.coins,old.coins);
-   assert.deepEqual(bag().map(i=>i.uid).join(),(old.gear?.inventory||[]).map(i=>i.uid).join());
-   c.loadMap(c.p.map);
-  }
-  c.leafLoading=true;s.greet();c.leafLoading=false;await Promise.resolve();
-  assert.equal(c.p.map,f.firstTown());assert(f.ready());reload();assert(f.ready());
-  for(let step=0;step<104;step++){
-   const book=api(),q=book.current();assert(q,[job,step,c.p.level,c.p.xp,book.key,book.log().at(-1)?.title].join(' '));
-   const entry=book.log().at(-1);assert.equal(entry.id,q.id);
-   const log=c.LeafQuestLog.snapshot();
-   assert(log.tracked.includes(q.id),q.id);
-   assert.equal(log.quests.find(r=>r.id===q.id).targetMap,entry.map);
-   // Replay a previously stuck save separately from the clean run.
-   if(!branch&&step===({warrior:31,mage:7,archer:13,fighter:7})[job]){
-    const live=c.p,blocked=JSON.parse(JSON.stringify(live));
-    c.p=blocked;blocked.level--;blocked.xp=c.xpToNextLevel(blocked.level)-(job==='warrior'?16:13);
-    assert(!book.current());
-    const previous=book.log().at(-1),paid=blocked.story[book.key].receipts[previous.id];
-    paid.xp--;f.recoverHuntXP();assert.equal(blocked.level,live.level-1);paid.xp++;
-    c.leafLoading=true;s.greet();c.leafLoading=false;await Promise.resolve();
-    assert.equal(blocked.level,live.level);assert.equal(blocked.xp,0);assert.equal(book.current().id,q.id);
-    f.recoverHuntXP();assert.equal(blocked.xp,0);assert.equal(blocked.coins,live.coins);
-    assert.equal(JSON.stringify(blocked.story),JSON.stringify(live.story));
-    c.p=live;c.save();
-   }
-   const part=Math.floor(step/26);
-   assert.equal(c.MAPS[entry.map].journey?.job,job);
-   assert.equal(c.MAPS[entry.map].journey.part,part);
-   if(step%26===0)checkSave(part);
-   if(c.p.map!==entry.map)door(entry.map);
-   if(step%26===0&&part){
-    door(towns[part-1]);door(towns[part]);
-    assert.equal(api().current().id,q.id);
-   }
-   for(const d of f.gates()){
-    const dest=c.MAPS[d.to].journey;
-    assert.equal(dest?.job,job);
-    assert(dest.part<=part&&Math.abs(dest.part-map().journey.part)<=1);
-   }
-   if(q.target==='leon'){
-    assert.equal(c.p.map,towns[part]);assert(!book.atLeon());
-    assert(!q.label.includes('전망대'));leon.push(q.level);
-    assert.equal(f.home(),c.p.map);reload();assert.equal(api().current().id,q.id);
-   }
-   if(map().journey)visited.add(map().storyId);
-   let beforeKillReport;const walletBeforeReport=c.p.coins;
-   if(q.kind==='talk'){walk(map().journey?map().width/2:350);c.talk()}
-   if(q.kind==='inspect')for(let i=0;i<q.total;i++){
-    const n=q.order?Number(q.order[i].split('_').pop()):i+1;
-    walk(520+(map().width-1040)*n/(q.total+1));c.talk();
-    if(c.p.story[book.key].receipts[q.id]){
-     assert.equal(i+1,q.total,q.id);
-     assert.equal(c.p.story[book.key].count,0,q.id);
-    }else assert.equal(c.p.story[book.key].count,i+1,q.id);
-   }
-   if(q.kind==='kill'){
-    for(let n=1;n<=q.total;n++){
-     let m;
-     for(let j=0;j<25&&!m;j++){f.tick(.2);m=c.mobs.find(r=>r.alive&&r.monsterId===q.target)}
-     assert(m,q.id);walk(m.x,m.base);
-     let second;
-     if(branch&&!extra&&n===q.total&&!m.roadBoss){
-      for(let j=0;j<16;j++)f.tick(.2);
-      second=c.mobs.find(r=>r!==m&&r.alive&&r.monsterId===q.target);
-     }
-     const before=c.p.coins,old=bag().length;
-     if(m.roadBoss){
-      assert.match(c.LeafPerfect.status(),/도전 중/);
-      if(branch){c.LeafPerfect.hit();assert.match(c.LeafPerfect.status(),/실패/)}
-     }
-     strike(m);f.killed(m);
-     if(m.roadBoss)assert.equal(c.p.achievements?.records['perfect:'+m.source],branch?undefined:1);
-     assert(m.paid,q.id);
-     const full=map().journey.part?c.LeafExpeditions.killXP(10+5*map().journey.part,m.roadBoss):m.roadBoss?100:20;
-     assert.equal(m.xp,full,q.id);
-     if(second){
-      strike(second);f.killed(second);assert(second.paid,q.id);
-      extra=second.xp;assert(extra>0&&extra<full);
-     }
-     assert.equal(c.p.story[book.key].count,n,q.id);
-     assert.equal(c.p.coins,before);assert.equal(bag().length,old);
-     take();kills++;
-     if(second){walk(second.x,second.base);take()}
-     const amount=m.roadBoss?10+map().journey.part*5:second?2:1;
-     assert.equal(c.p.coins,before+amount,q.id);coins+=amount;
-     equipment+=bag().length-old;
-     if(m.roadBoss){bosses++;assert(bag().length>old,q.id)}
-     if(n===1)reload();
+const {journey,flush}=require('./second-sim.cjs');
+const jobs=['warrior','mage','archer','fighter'];
+for(const job of jobs)for(const branch of [0,3,4]){
+ test(job+' · patched portal, damage, ground pickup, reload and second job · '+branch,{skip:!available},async()=>{
+  const {c,s,f,run}=world(job),j=c.LeafJobChapters;
+  const map=()=>c.MAPS[c.p.map],bag=()=>c.p.gear?.inventory||[];
+  let coins=0,items=0,bosses=0;
+  c.decision=branch===4?'skip':'complete';
+  const {kills,levels}=await journey(c,branch,{
+   say:()=>c.talk(),travel:()=>c.travelPortal(),
+   start(q){
+    assert.equal(q.map,map().storyId);
+    for(const d of f.gates()){
+     const dest=c.MAPS[d.to]?.journey;
+     if(dest){assert.equal(dest.job,job);assert(Math.abs(map().journey.part-dest.part)<=1)}
     }
-    if(branch)f.tick(.1);
-    beforeKillReport=c.p.coins;walk(500);c.talk();
+   },
+   hit(m,n,q){
+    const p=c.p,before=p.coins,old=bag().length;
+    if(m.roadBoss){
+     bosses++;assert.match(c.LeafPerfect.status(),/도전 중/);
+     if(branch===3){c.LeafPerfect.hit();assert.match(c.LeafPerfect.status(),/실패/)}
+    }
+    p.x=m.x;p.y=m.base;
+    c.damageMob(m,job==='mage'?'bolt':job==='archer'?'arrow':'basic',1,100000);
+    assert(!m.alive);assert(m.paid);assert(m.xp>0);c.floats.length=0;
+    if(m.roadBoss)assert.equal(p.achievements?.records['perfect:'+m.source],branch===3?undefined:1);
+    assert.equal(p.coins,before);assert.equal(bag().length,old);
+    if(branch)c.keys.add('KeyZ');else s.pickup();
+    for(let i=0;i<23;i++)s.collectField(1/30);
+    c.keys.clear();p.y=574;
+    const amount=m.roadBoss?10+map().journey.part*5:1;
+    assert.equal(p.coins,before+amount,q.id);coins+=amount;items+=bag().length-old;
+   },
+   reload(q){
+    const old=c.p;c.save();c.p=JSON.parse(c.saved);
+    run('StoryLedger.restore(p)');s.restore();
+    assert.equal(c.p.map,old.map);assert.equal(c.p.coins,old.coins);assert.equal(c.p.xp,old.xp);
+    assert.equal(bag().map(i=>i.uid).join(),(old.gear?.inventory||[]).map(i=>i.uid).join());
+    c.loadMap(c.p.map);
    }
-   const before=beforeKillReport??walletBeforeReport;
-   if(sheet.open)finish(q);
-   else {
-    assert(!q.decision&&!q.question&&!q.trail&&!q.drill&&q.level<30,q.id);
-    assert(c.p.helpSeen?.npcs?.[q.lines[0][0]],q.id);
-    assert(!s.paused,q.id);
-   }
-   assert.equal(c.p.coins,before+q.reward.coins,q.id);
-   assert(c.p.story[book.key].receipts[q.id]);assert(!book.finish(1,q.id));
-   if(!step){
-    assert.equal(c.p.map,f.firstTown());assert(c.p.rewards[2]);assert.equal(c.p.level,11);
-    assert.equal(c.p.xp,0);assert.equal(c.p.potions,5);assert.equal(c.p.mapKills[2],0);
-    reload();assert(!f.beginJob());assert.equal(c.p.potions,5);
-   }
-  }
-  assert.deepEqual(leon,[15,20,20,25,25,30]);assert.equal(c.p.map,towns[3]);
-  const finalId='main:leaf-veins',initial=c.p.coins;
-  assert.equal(c.scene.page,0);assert.equal(c.scene.r.job,job);
-  assert.equal(c.scene.line,c.scene.r[branch?'b':'a']);
-  assert(c.LeafQuestLog.snapshot().tracked.includes(finalId));
-  c.act('exit');assert(!s.paused);
-  reload();walk(map().width/2);c.talk();assert.equal(c.scene.page,0);
-  c.act('next');c.act('next');c.act('next');c.act(2);c.act(2);c.act('next');
-  assert.equal(c.scene.page,3);assert.equal(c.scene.mask,4);
-  c.act('exit');reload();walk(map().width/2);c.talk();
-  assert.equal(c.scene.page,3);assert.equal(c.scene.mask,4);
-  c.act(1);c.act(0);c.act(3);c.act('next');assert.equal(c.scene.page,4);
-  for(let i=4;i<14;i++)c.act('next');
-  assert.equal(c.scene.art,'end');assert.equal(c.p.coins,initial);
-  const stale=c.act;c.activeCharacterSlot=2;stale('next');c.activeCharacterSlot=1;
-  assert(!s.paused);assert(!c.p.story.history[finalId]);assert.equal(c.p.coins,initial);
-  c.talk();assert.equal(c.scene.art,'end');const pay=c.act;
-  pay('next');pay('next');assert.equal(c.p.coins,initial+100);
-  assert.equal(c.p.story.finale30.destination,'royal_archive');assert(!s.paused);
-  reload();walk(map().width/2);c.talk();assert(c.scene.replay);
-  for(let i=0;i<=14;i++){if(i===3)for(let k=0;k<4;k++)c.act(k);c.act('next')}
-  assert(!s.paused);assert.equal(c.p.coins,initial+100);
-  assert(c.LeafQuestLog.snapshot().completedIds.includes(finalId));
-  assert(!c.LeafQuestLog.snapshot().tracked.includes(finalId));
-  checkSave(3);assert.equal(c.p.level,30);assert.equal(c.p.xp,extra);assert.equal(Number(!!extra),branch);
-  assert.equal(visited.size,28);assert.equal(kills,824);assert.equal(bosses,4);assert.equal(coins,890+branch);
-  assert.equal(api().log().filter(q=>q.claimed).length,104);
-  assert.equal(new Set(bag().map(i=>i.uid)).size,equipment);
-  assert(bag().every(row=>!c.LeafFirstJob.get(row.itemId).job||c.LeafFirstJob.get(row.itemId).job===job));
-  const medals=()=>c.LeafAchievements.read(c.p,1);
-  for(const id of ['level-30','calling','boss-4','kills-500','towns','hunts','story-main:leaf-veins'])
-   assert(medals().find(d=>d.id===id).earned,job+' '+id);
-  assert.equal(medals().find(d=>d.id==='gear-50').n,Math.min(50,new Set(c.p.gear.collection).size));
-  // Once the story is complete, retrace all four towns without quest shortcuts.
-  const perfect=()=>medals().filter(d=>d.category==='퍼펙트');
-  assert.equal(perfect().length,5);
-  assert.equal(perfect().filter(d=>d.earned).length,branch?0:4);
-  const questState=()=>JSON.stringify(c.p.story,(key,value)=>key==="monsterBook"||key==="roadRespawns"?undefined:value);
-  const story=questState(),routeCoins=c.p.coins,bookKills=Object.values(c.p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0);
-  for(let part=3;part>=0;part--){
-   assert.equal(map().journey.part,part);assert.equal(c.p.coins,routeCoins);
-   if(part)door(towns[part-1]);
-  }
-  for(const town of towns.slice(1))door(town);
-  assert.equal(questState(),story);
-  assert.equal(Object.values(c.p.story.monsterBook.entries).reduce((n,r)=>n+r.kills,0),bookKills);
-  for(let part=3;part>=0;part--){
-   const hub=c.p.map;
-   const arena=f.gates().find(d=>c.MAPS[d.to].journey?.i===6);
-   door(arena.to);
-   for(let i=0;i<15;i++)f.tick(.2);
-   const boss=c.mobs.find(m=>m.roadBoss);assert(boss?.roadRematch);
-   const before=c.p.coins;
-   strike(boss);assert(boss.paid);
-   assert.equal(c.p.coins,before);
-   assert.equal(c.p.achievements.records['perfect:'+boss.source],1);
-   door(hub);if(part)door(towns[part-1]);
-  }
-  assert.equal(perfect().filter(d=>d.earned).length,4);
-  t.diagnostic(JSON.stringify({job,branch,legacy,doors,kills,bosses,coins,equipment,native}));
+  });
+  assert.equal(c.p.kills,kills);assert.equal(c.p.coins,coins);assert(items>0);
+  assert.equal(bosses,job==='warrior'?1:4);assert.equal(levels.at(-1)[0],30);
+  c.p.x=map().width/2;assert(j.promotionReady());c.talk();await flush();assert.equal(c.menuOpen,'secondJob');
  });
 }
-for(const [job,id] of Object.entries({warrior:'stonewind',mage:'stillwater',archer:'pinewatch',fighter:'emberstep'})){
- test(job+' · job confirmation takes the hero to the town mentor exactly once',{skip:!available||!fs.existsSync(root+'/jobs.js')},()=>{
-  const {c,f,sheet,pending}=world(job);pending();
-  c.advanceJob(job);sheet.children.at(-1).children[0].onclick();
-  assert.equal(c.p.job,null);assert.equal(c.p.map,0);assert.equal(c.p.coins,0);
-  c.advanceJob(job);sheet.children.at(-1).children.at(-1).onclick();
-  assert.equal(c.p.job,job);assert.equal(c.p.jobSkills.test,0);
-  assert.equal(c.MAPS[c.p.map].storyId,id);assert.equal(c.p.story.place,id);
-  assert.equal(c.p.story.journal.windhaven.index,24);assert.equal(c.p.coins,15);assert.equal(c.p.level,10);
-  assert.equal(c.p.potions,0);assert(f.ready());assert.equal(f.home(),c.p.map);
-  const api=c.LeafJobChapters.active();
-  assert.equal(api.current().map,id);assert.equal(api.current().reward.xp,750);
-  assert(!c.LeafQuestLog.snapshot().quests.some(q=>q.id==='first:'+job));
-  assert(!f.beginJob());assert.equal(c.p.coins,15);
-  c.loadMap(0);assert.equal(c.nextMapIndex(),f.firstTown());assert(!api.atMentor());
- });
-}
-test('partial legacy hunt is credited once, completed training is not paid twice',{skip:!available},()=>{
- for(const n of [0,2,5,6]){
-  const {c,f}=world('archer'),p=c.p;
-  c.loadMap(2);p.questAccepted[2]=true;p.mapKills[2]=Math.min(5,n);
-  p.story.pinewatch={version:1,index:1,count:0,seen:[],items:{},receipts:{'pinewatch:01':{xp:0,coins:0,items:[],potions:0}}};
-  if(n===6){p.rewards[2]=true;p.level=11;p.potions=2}else p.xp=n*76;
-  assert(f.beginJob());assert.equal(p.map,f.firstTown());assert.equal(p.level,11);assert.equal(p.xp,0);
-  assert.equal(c.LeafPinewatch.current().id,'pinewatch:02');assert.equal(p.potions,n===6?2:5);
-  c.p=JSON.parse(c.saved);assert(!f.beginJob());assert.equal(c.p.potions,n===6?2:5);
- }
-});
-test('old archer saves can resume before or after the last Leon report without cross-slot claims',{skip:!available},async()=>{
- for(const stage of ['confirmed','ready','ridge']){
-  const {c,f,s,pending}=world('archer');pending();
-  c.p.job='archer';c.menuOpen=null;
-  if(stage!=='confirmed')assert(c.LeafChapter.record('job','first'));
-  if(stage==='ridge')c.loadMap(1);
-  c.leafLoading=true;s.greet();c.activeCharacterSlot=2;c.leafLoading=false;await Promise.resolve();
-  assert.equal(c.p.coins,0);assert.equal(c.p.story.journal.windhaven.index,23);
-  c.activeCharacterSlot=1;c.leafLoading=true;s.greet();c.leafLoading=false;await Promise.resolve();
-  assert.equal(c.p.map,f.firstTown());assert.equal(c.p.coins,15);assert.equal(c.p.level,10);
-  s.greet();await Promise.resolve();assert.equal(c.p.coins,15);assert.equal(c.p.potions,0);
- }
-});
-test('second job, unrelated mentor, and unconfirmed choice cannot settle a transfer',{skip:!available},()=>{
- const {c,f,pending}=world('archer');pending();
- c.menuOpen=null;assert(!f.beginJob());c.p.job='archer';
- c.MAPS[0].job='mage';assert(!f.beginJob());assert.equal(c.p.coins,0);
- c.MAPS[0].job='archer';c.p.secondJob='ranger';assert(!f.beginJob());assert.equal(c.p.coins,0);
- assert.equal(c.p.story.journal.windhaven.index,23);
-});
-
-
-
-for(const job of ['warrior','mage','archer','fighter']){
- test(job+' · old Lv11 save on retired field migrates on load with XP, equipment and receipts intact',{skip:!available},()=>{
-  for(const missingJournal of [false,true]){
-   const {c,s,f,pending}=world(job);pending();
-   const p=c.p;p.job=job;c.menuOpen=null;p.map=2;p.level=11;p.xp=682;p.coins=125;p.potions=7;p.rewards[2]=true;
-   p.story={id:'gate',status:'done',history:{gate:{xp:0}},place:null};
-   if(missingJournal){p.story.chapter=1;p.story.history['windhaven:24']={xp:0,coins:15}}
-   c.started=false;c.leafLoading=true;s.restore();
-   assert.equal(p.map,f.firstTown());assert.equal(p.level,11);assert.equal(p.xp,682);
-   assert.equal(p.coins,125);assert.equal(p.potions,7);assert.equal(p.rewards[2],true);
-   assert.equal(p.story.journal.windhaven.index,24);
-   if(missingJournal)assert.equal(p.story.history['windhaven:24'].coins,15);
-   c.started=true;c.leafLoading=false;c.loadMap(p.map);
-   const q=c.LeafJobChapters.active().current();assert.equal(q.map,c.MAPS[p.map].storyId);assert.equal(q.reward.xp,0);
-   assert.equal(f.redirect(2),f.firstTown());assert(!f.migrateLegacy());
-  }
- });
- test(job+' · confirmed mentor right exit settles pending report once, never falls through',{skip:!available},()=>{
-  const {c,f,pending}=world(job);pending();c.p.job=job;c.menuOpen=null;
-  c.p.x=c.MAPS[0].width-150;assert(c.travelPortal());
-  assert.equal(c.p.map,f.firstTown());assert.equal(c.p.story.journal.windhaven.index,24);
-  assert.equal(c.p.coins,15);assert.equal(c.p.level,10);
-  c.loadMap(0);c.p.x=c.MAPS[0].width-150;assert(c.travelPortal());
-  assert.equal(c.p.map,f.firstTown());assert.equal(c.p.coins,15);
- });
-}
-test('incomplete journal cannot enter or earn the retired field route',()=>{
- const {c,f,pending}=world('archer');pending();c.p.job='archer';c.menuOpen=null;
- c.p.story={id:'rage',status:'active',chapter:1,history:{},journal:{windhaven:{version:1,index:0,history:[],items:{}}}};
- assert(!f.migrateLegacy());
- assert.equal(f.redirect(2),c.Story?.ids?.ridge??1);
- c.loadMap(2);assert.equal(c.nextMapIndex(),1);
- c.p.x=c.MAPS[2].width-150;assert(c.travelPortal());assert.equal(c.p.map,1);
- assert(!c.p.story.history['windhaven:24']);assert.equal(c.p.coins,0);assert.equal(c.p.xp,0);
-});

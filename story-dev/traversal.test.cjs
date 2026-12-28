@@ -4,7 +4,12 @@ const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const source=read('dist/maps/terrain-traversal.js');
 const rules=JSON.parse(read('rules.json'));
 function setup(){
- const T=vm.runInNewContext(source+'\nTerrainTraversal');
+ const document={createElement(){
+  const calls=[];
+  const g=new Proxy({getImageData:()=>({data:new Uint8ClampedArray(80*144*4)})},{get:(o,k)=>o[k]??((...a)=>calls.push([k,...a]))});
+  return {calls,getContext:()=>g};
+ }};
+ const T=vm.runInNewContext(source+'\nTerrainTraversal',{document,Image:class { naturalWidth=640 }});
  const staticDecks=[{x:1335,y:457,w:260},{x:2486,y:470,w:272},{x:1887,y:366,w:820},{x:1826,y:262,w:292},{x:2047,y:158,w:520},{x:2485,y:54,w:273}];
  const map={storyId:'training',width:3000,platforms:staticDecks};
  const before=JSON.stringify(staticDecks);
@@ -98,7 +103,7 @@ test('runtime patches share collision data, existing remapped controls, draw and
  const output=rules.map(r=>r[2]).join('\n');
  for(const part of ['maps/terrain-traversal.js','TerrainTraversal.install(MAPS[Story.ids.training])','TerrainTraversal.enter(MAPS[index])','TerrainTraversal.attach(MAPS[p.map],p,-1','TerrainTraversal.attach(MAPS[p.map],p,1','terrainTraversal?.advance','terrainTraversal?.stepClimb','terrainTraversal?.landed','TerrainTraversal.draw','TerrainTraversal.minimap'])
   assert.ok(output.includes(part),part);
- assert.ok(read('lab.js').includes('lab-terrain'));
+ assert.match(read('lab.js'),/id="lab-map"[^]*function go\(i\)[^]*loadMap\(i\)/);
 });
 for(const hz of [30,60,120])test(`training decks clear the portal and adjacent landing margins at ${hz} Hz`,()=>{
  const {T,map,movers,decks}=setup();
@@ -170,7 +175,8 @@ test('climb pose moves arms and boots with distance and freezes on a stationary 
  T.stepClimb(map,p,.05,{});assert.deepEqual(draw(),first);
  T.stepClimb(map,p,.1,{up:true});
  const second=draw();
- assert.notDeepEqual(first.filter(x=>x[0]==='rotate'),second.filter(x=>x[0]==='rotate'));
+ const poses=calls=>calls.find(x=>x[0]==='drawImage')[1].calls.filter(x=>x[0]==='drawImage');
+ assert(poses(first).length>1);assert.notDeepEqual(poses(first),poses(second));
  T.stepClimb(map,p,.1,{down:true});assert.deepEqual(draw(),first);
  T.enter(map);assert(!T.climber({},map,p,frame));
 });
@@ -198,9 +204,9 @@ function hanging(){
   keys:new Set(),bindings:{left:'KeyA',right:'KeyD',jump:'KeyJ',dropThrough:'KeyS'},touchActions:new Map(),
   started:true,menuOpen:false,action:null,scholarFlight:false,kingFight:null,movementLocked:false,stuckX:null,
   skillLocksMovement:()=>false,isShadowArcher:()=>false,isDarkKnight:()=>false,ranActive:()=>false,
-  StoryLedger:{bonus:()=>({walkPct:0})},activeCharacterSlot:0,leafSound:{play:id=>sounds.push(id)},
+  StoryLedger:{bonus:()=>({walkPct:0})},activeCharacterSlot:0,leafSound:{play:(id,cue)=>sounds.push([id,cue.kind])},
   fighterHighJump:false,diagonalJumpDirection:0,shadowPad:null,shadowStepReady:false,jumpFX:0,adventurerLandingTime:0};
- movement.runInNewContext(c);
+ c.window=c;vm.runInNewContext(read('dist/maps/footsteps.js'),c);movement.runInNewContext(c);
  assert(T.attach(map,p,-1));c.tick(1/60);
  return c;
 }
@@ -216,7 +222,7 @@ for(const hz of [30,60,120])test('rope jumps work in either input order and do n
   c.tick(dt);
   assert.equal(T.climbing(map),null);near(p.vy,-650+1550*dt);assert.equal(p.dir,side);
   for(let i=1;i<Math.round(.3*hz);i++)c.tick(dt);
-  assert.ok((p.x-x)*side>70&&p.y<y-100);assert.deepEqual(c.sounds,['jump']);
+  assert.ok((p.x-x)*side>70&&p.y<y-100);assert.deepEqual(c.sounds,[['fieldMovement','rope']]);
   assert(!T.jumpOff(map,p,side));
  }
 });
@@ -235,7 +241,7 @@ test('touch, one-tap diagonal jump, grounded jumps and expired side release',()=
   const c=hanging();c.touchActions.set(side<0?'left':'right',1);c.touchActions.set('jump',2);
   assert(c.jump());c.tick(1/60);assert.equal(c.p.dir,side);assert.ok(c.p.vy<0);
   const tap=hanging();tap.diagonalJump(side);tap.tick(1/60);
-  assert.ok((tap.p.x-2085)*side>0&&tap.p.vy<0);assert.deepEqual(tap.sounds,['jump']);
+  assert.ok((tap.p.x-2085)*side>0&&tap.p.vy<0);assert.deepEqual(tap.sounds,[['fieldMovement','rope']]);
  }
  const c=hanging();c.keys.add('KeyA');
  for(let i=0;i<14;i++)c.tick(1/60);

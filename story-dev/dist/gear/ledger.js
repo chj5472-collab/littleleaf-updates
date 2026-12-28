@@ -118,13 +118,13 @@ const StoryLedger=(()=>{
   }
   return result;
  }
- function groundGear(player,slot,itemId,lesson=false){
+ function groundGear(player,slot,itemId,lesson=false,minLines=1){
   if(itemId==='shared_vampire_cape')return null;
   if(first(itemId)&&!window.LeafFirstJob.enabled&&!window.LeafFirstJob.wearable(first(itemId)))return null;
-  return makeDrop(player,slot,itemId,lesson);
+  return makeDrop(player,slot,itemId,lesson,minLines);
  }
- function makeDrop(player,slot,itemId,lesson){
-  const lines=lesson?1:window.LeafOptions?.dropCount(Math.random(),itemId)??1;
+ function makeDrop(player,slot,itemId,lesson,minLines=1){
+  const lines=lesson?1:Math.max(first(itemId)?.late&&minLines===3?3:1,window.LeafOptions?.dropCount(Math.random(),itemId)??1);
   const drop=Object.freeze(lesson?{itemId,lesson:true,lines}:lines?{itemId,lines}:{itemId});
   unclaimed.set(drop,{player,slot});
   return drop;

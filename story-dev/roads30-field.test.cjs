@@ -40,9 +40,9 @@ test('96 chapter variants use actual patched patrol, ledge limits, attack warnin
  }
  new vm.Script(game);assert(game.includes('LeafRoads.bossBar(ctx)'));
  const c=fixture(),{p,MAPS}=c,counts=new Set(),modes=new Set();
- const from=game.indexOf('const patrolDt='),to=game.indexOf('if((touchesPlayer||crystalHit)',from);
+ const from=game.indexOf('const patrolDt='),to=game.indexOf(';',game.indexOf('const crystalHit=',from))+1;
  assert(from>0&&to>from);
- const move=vm.runInContext('(m,dt,time)=>{const mobArt=null,oni=null,WORLD=MAPS[p.map].width,platforms=MAPS[p.map].platforms;'+game.slice(from,to)+'return crystalHit}',c);
+ const move=vm.runInContext('(m,dt,time)=>{const mobArt=null,oni=null,WORLD=MAPS[p.map].width,platforms=MAPS[p.map].platforms;{'+game.slice(from,to)+'return crystalHit}',c);
  for(const [i,map] of MAPS.entries()){
   const j=map.journey;if(!j.hunt)continue;p.map=i;
   const names=Object.keys(c['Leaf'+j.key[0].toUpperCase()+j.key.slice(1)].plan().enemies);

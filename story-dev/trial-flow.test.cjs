@@ -9,7 +9,7 @@ if(!process.env.LEAF_TEST_DIST&&!fs.existsSync(path.join(root,'jobs.js'))){
 }
 const jobs=base('jobs.js'),game=base('game.js'),ui=base('ui.js');
 const setup=`
-const $=id=>document.getElementById(id),JOB_GATE=101,PORTAL_X=430,GROUND=574,keys=new Set();
+const custom={gender:"male"},$=id=>document.getElementById(id),JOB_GATE=101,PORTAL_X=430,GROUND=574,keys=new Set();
 let p={level:8,x:411,y:574,coins:50,story:{id:'try',status:'ready'},gear:{version:1,inventory:[]}},
  activeCharacterSlot=2,mobs=[],platforms=[],projectiles=[],floats=[],action=null,cam=0,
  cool=0,skillCool=0,rockCool=0,jumpCool=0,jumpFX=0,immune=0,attack=0,diagonalJumpDirection=0,
@@ -66,7 +66,7 @@ function fixture(){
   listeners.keydown({type:'keydown',code,repeat,stopImmediatePropagation(){},preventDefault(){blocked=true}});
   if(!blocked&&code==='Enter'&&sheet.open)focus.onclick();
  }
- function ask(id){run('consult("'+id+'")');document.getElementById('confirmJob').onclick();assert.ok(sheet.open)}
+ function ask(id){run('consult("'+id+'")');return document.getElementById('confirmJob')}
  return {run,key,ask,sheet,buttons:()=>sheet.children.at(-1).children};
 }
 test('Trial records hits across switches and reset, restores the original hero, and completes once',()=>{
@@ -87,18 +87,31 @@ test('Trial records hits across switches and reset, restores the original hero, 
  run('StoryTrial.open()');key('Enter');key('Enter');key('Enter');
  assert.equal(run('completed'),1);assert.equal(run('activeCharacterSlot'),2);
 });
-test('Mentor supports cancellation and returning to Leon, and rejects slot changes',()=>{
- const {run,key,ask,buttons}=fixture();
- ask('mage');key('Enter',true);key('Enter');assert.equal(run('!!p.job'),false);
- ask('mage');key('Escape');assert.equal(run('menuOpen'),'mentor');
- ask('mage');buttons()[1].onclick();assert.equal(run('p.map'),102);
- ask('fighter');run('activeCharacterSlot=3');buttons()[2].onclick();
- assert.equal(run('!!p.job'),false);assert.equal(run('saves'),0);
+// The old mentor dialog has been replaced with Leon's ticket selection.
+function tickets(){
+ const f=fixture(),chapter=read('dist/events/chapter.js');
+ f.run(`
+  Object.assign(p,{hp:120,level:10,x:350});
+  const reports=[],current=()=>({id:'hall',status:'ready'}),place=()=>'windhaven',marker=()=>350,
+   StoryDialogue={open(q,mode,done){done()}},
+   api={paths:Object.fromEntries(Object.keys(ROUTES).map(name=>[name,{name,town:name,style:name}])),
+    report(...args){reports.push(args);return true}};
+ `);
+ f.run(chapter.slice(chapter.indexOf('function statueLines('),chapter.indexOf('function trainingLines(')));
+ f.select=()=>{assert(f.run("statueTalk('leon')"));assert(f.sheet.open);return f.sheet.children.find(x=>x.className?.includes('lp-destinations')).children};
+ return f;
+}
+test('Ticket selection supports cancellation and returning to Leon, and rejects slot changes',()=>{
+ const {run,key,select,buttons}=tickets();
+ select();key('Escape');assert(!run('Story.paused'));assert.equal(run('reports.length'),0);
+ select();buttons()[0].onclick();assert(!run('Story.paused'));
+ const choices=select();run('activeCharacterSlot=3');choices[3].onclick();
+ assert.equal(run('reports.length'),0);assert.equal(run('!!p.job'),false);assert.equal(run('saves'),0);
 });
 test('Each first job requires explicit confirmation and saves once',()=>{
  const {run,ask,buttons}=fixture();
  for(const id of ['warrior','mage','archer','fighter']){
-  ask(id);const before=run('saves'),confirm=buttons()[2];
+  const confirm=ask(id),before=run('saves');assert(!run('p.job'));
   confirm.onclick();confirm.onclick();
   assert.equal(run('p.job'),id);assert.equal(run('saves'),before+1);assert.equal(run('menuOpen'),null);
  }
@@ -120,26 +133,22 @@ test('Statues select the correct skill pair and restore the hero without issuing
   assert.equal(run('activeCharacterSlot'),2);
  }
 });
-test('Leon greets once, accepts a different choice each visit and never assigns a job',()=>{
- const {run,key,sheet,buttons}=fixture();
- run('p.level=10;p.map=102;p.x=220;MAPS[102].greet=true;StoryTrial.welcome()');
- assert(sheet.open);key('Escape');run('StoryTrial.welcome()');assert(!sheet.open);
- assert.equal(run('Story.paused'),false);
+test('Leon issues exactly the selected ticket, once, without assigning a job',()=>{
  for(const [i,id] of ['warrior','mage','archer','fighter'].entries()){
-  run('p.map=102;StoryTrial.interact()');
-  sheet.children.find(x=>x.className==='lp-grid').children[i].onclick();
-  assert.equal(run('p.map'),run('ROUTES.'+id));assert(!run('p.job'));assert(!run('menuOpen'));
+  const {run,select}=tickets(),cards=select();
+  assert.equal(cards.length,4);assert.equal(cards[i].children[0].src,'assets/job-cards/'+id+'-male.webp');
+  cards[i].onclick();cards[i].onclick();
+  assert.deepEqual(JSON.parse(run('JSON.stringify(reports)')),[[2,'hall','leon',id]]);
+  assert(!run('p.job'));assert(!run('Story.paused'));
  }
- run('p.map=102;StoryTrial.interact()');buttons()[0].onclick();assert.equal(run('p.map'),101);
 });
 test('A returning adventurer cannot use a trial to overwrite their chosen job',()=>{
  const {run,sheet}=fixture();
  run("p.level=10;p.job='mage';p.map=JOB_GATE;p.x=290;StoryTrial.interact()");
  assert(!run('StoryTrial.active()'));
  run('p.map=102;p.x=220;StoryTrial.interact()');
- const cards=sheet.children.find(x=>x.className==='lp-grid').children;
- assert.equal(cards.length,1);cards[0].onclick();
- assert.equal(run('p.map'),run('ROUTES.mage'));assert.equal(run('p.job'),'mage');
+ run("StoryTrial.choosePath({},()=>{throw Error('cannot change class')})");
+ assert(!sheet.open);assert.equal(run('p.map'),102);assert.equal(run('p.job'),'mage');
 });
 function fieldFixture(id){
  const f=fixture(),{run,ask,buttons}=f;
@@ -151,8 +160,8 @@ function fieldFixture(id){
  for(const [job,[index]] of Object.entries(ROUTE_FIELDS))
   MAPS[index]={job,name:'수련장',scenery:{name:'훈련관'},goal:5,reward:370,mob:'표적'};
  `);
- ask(id);run('Object.assign(p,{mapKills:[],questAccepted:[],rewards:[],directKeys:true,potions:0,xp:0})');
- buttons()[2].onclick();
+ const confirm=ask(id);run('Object.assign(p,{mapKills:[],questAccepted:[],rewards:[],directKeys:true,potions:0,xp:0})');
+ confirm.onclick();
  f.board=()=>run("StoryTrial.firstBoard()&&$('questText').textContent");
  f.enter=()=>run('p.map=ROUTE_FIELDS[p.job][0];p.x=350');
  return f;
@@ -208,7 +217,7 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' keeps field da
   run(read('dist/events/'+name+'.js'));
   if(name==='expeditions')continue;
   const api='Leaf'+name[0].toUpperCase()+name.slice(1);
-  assert.equal(run(api+'.current()'),null);
+  assert.equal(run(api+'.current()'),undefined);
   assert.equal(run(api+'.plan().rows.length'),0);
   assert(run('Object.keys('+api+'.plan().enemies).length')>0);
   fields++;
@@ -229,6 +238,6 @@ test('Hall hits commit to the restored slot and Leon allows cancelling the ticke
  assert.equal(run('JSON.stringify(hits)'),JSON.stringify([['trial','warrior',2],['trial','archer',2]]));
  const select=()=>run('StoryTrial.choosePath(paths,k=>chosen=k)');
  select();assert(sheet.open);key('Escape');assert.equal(run('chosen'),'');assert(!run('Story.paused'));
- select();sheet.children.find(x=>x.className==='lp-grid').children[3].onclick();
+ select();sheet.children.find(x=>x.className?.includes('lp-destinations')).children[3].onclick();
  assert.equal(run('chosen'),'fighter');assert(!run('Story.paused'));assert(!run('p.job'));
 });

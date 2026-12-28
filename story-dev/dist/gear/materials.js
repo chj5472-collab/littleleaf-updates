@@ -60,7 +60,54 @@ window.LeafMaterials=(()=>{
   const image=new Image();image.src=src;
   items.set(id,Object.freeze({id,name,source,price,kind,part,image,gathered:true}));
  }
- function gatheredAt(part,kind){return gathered.find(r=>r[5]===part&&r[4]===kind)?.[0]}
+ // One sprite per resource. Cache decoded art lazily just as the other field materials do.
+ const late=[
+  ['솔바람풀','녹휘석','바람 수정','#7ec89b'],
+  ['서리쑥','빙철 광석','서릿빛 수정','#77c7ec'],
+  ['불꽃고사리','적철 광석','화염 수정','#e88159'],
+  ['밤이슬풀','자철 광석','보랏빛 수정','#b68de1'],
+  ['햇살꽃','백금 광석','해오름 수정','#f4bc5d'],
+  ['첫잎 약초','성철 광석','생명 수정','#69dbc9']
+ ];
+ const shapes=[
+  'M9 18V13H5V11H3V7H7V9H9V5H11V3H14V8H12V12H14V10H18V13H16V15H11V18Z',
+  'M2 17V12H4V9H7V5H12V7H15V11H17V15H18V17Z',
+  'M3 17V10H6V12H8V6H10V2H12V4H14V11H17V15H15V17Z',
+  'M2 14V10H5V8H9V6H15V8H18V12H16V14H12V16H4V14Z',
+  'M6 17V12H8V9H9V6H11V3H13V10H15V12H16V16H14V18H8V17Z'
+ ];
+ const shine=[
+  'M10 6H12V8H10ZM4 8H7V10H4ZM14 11H17V12H14Z',
+  'M5 10H9V7H12V9H10V12H7V14H5Z',
+  'M10 6H12V12H10ZM5 13H7V15H5Z',
+  'M5 10H9V8H13V10H10V12H5ZM3 12H5V14H3Z',
+  'M9 11H11V14H8V12H9Z'
+ ];
+ function register(id,name,source,price,kind,part,tint){
+  let image;
+  items.set(id,Object.freeze({id,name,source,price,kind,part,gathered:true,get image(){
+   if(image)return image;
+   image=new Image();
+   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 20 20" shape-rendering="crispEdges"><path fill="'+tint+'" stroke="#402d30" stroke-width="2" paint-order="stroke fill" d="'+shapes[kind]+'"/><path fill="#fff6bf" d="'+shine[kind]+'"/></svg>';
+   image.src='data:image/svg+xml,'+encodeURIComponent(svg);
+   return image;
+  }}));
+ }
+ for(const [i,row] of late.entries()){
+  const part=4+i;
+  for(const [kind,key] of ['herb','ore','crystal'].entries()){
+   const id='gather_'+part+'_'+key;
+   register(id,row[kind],'Lv.'+(10+part*5)+'~'+(15+part*5)+' 지역 채집',3+i,kind,part,row[3]);
+  }
+ }
+ register('gather_wood','마른 가지','채집지의 나뭇가지',2,3,null,'#b87742');
+ register('gather_amber','호박빛 수지','나뭇가지에서 가끔 발견',14,4,null,'#eca631');
+ function gatheredAt(part,kind){
+  if(kind===3)return 'gather_wood';
+  if(kind===4)return 'gather_amber';
+  const id='gather_'+part+'_'+['herb','ore','crystal'][kind];
+  return items.has(id)?id:undefined;
+ }
  function entries(player){
   return Object.entries(player.story?.materials||{}).filter(([id,n])=>items.has(id)&&Number.isSafeInteger(n)&&n>0);
  }

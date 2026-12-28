@@ -12,6 +12,10 @@ test('112 place crops and 112 enemy sprites use in-bounds rectangles and load on
    const kind=file.toString('ascii',12,16);
    if(kind==='VP8 '){
     this.naturalWidth=file.readUInt16LE(26);this.naturalHeight=file.readUInt16LE(28);
+   }else if(kind==='VP8L'){
+    assert.equal(file[20],0x2f);
+    const dims=file.readUInt32LE(21);
+    this.naturalWidth=(dims&16383)+1;this.naturalHeight=((dims>>>14)&16383)+1;
    }else{
     assert.equal(kind,'VP8X');assert(file[20]&16);
     this.naturalWidth=file.readUIntLE(24,3)+1;this.naturalHeight=file.readUIntLE(27,3)+1;
@@ -48,6 +52,6 @@ test('112 place crops and 112 enemy sprites use in-bounds rectangles and load on
    const before=calls;art.slime(g,{...m,x:3000},2);assert.equal(calls,before);
   }
  }
- assert.equal(crops.size,112);assert.equal(sprites.size,112);assert.equal(loaded,32);
- c.MAPS[0].leafField.images();assert.equal(loaded,33);
+ assert.equal(crops.size,112);assert.equal(sprites.size,112);assert.equal(loaded,33); // 32 sheets and one shared smith sprite
+ c.MAPS[0].leafField.images();assert.equal(loaded,34);
 });

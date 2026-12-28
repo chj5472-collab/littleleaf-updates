@@ -58,11 +58,15 @@ test('13 first-job weapon families · steady single-target attacks, fixed stats,
  assert.equal(count,273);assert.ok(maxSpread<1.5);
  t.diagnostic('max DPS ratio, same level '+oldSpread.toFixed(2)+' -> '+maxSpread.toFixed(2));
 });
-test('all 26 drop weapons equip on native kits and improve damage with no options or upgrades',optional,()=>{
+test('all 65 current road weapons equip on native kits and improve damage with no options or upgrades',optional,()=>{
  const c=engine();
- const list=c.LeafFirstWeapons.list();assert.equal(list.length,26);
+ const list=[...c.F.stock,...c.F.roadStock].filter(w=>w.kit);
+ assert.equal(list.length,65);
+ assert.equal(new Set(list.map(w=>w.job+' '+w.kit)).size,13);
+ assert.equal(new Set(list.map(w=>w.id)).size,65);
+ for(const lv of [10,15,20,25,30])assert.equal(list.filter(w=>w.level===lv).length,13);
  for(const item of list){
-  const a=c.p={level:30,job:item.job,hp:80,mp:80,jobSkills:{},equipment:{weapon:item.kit,armor:true},stats:{}};
+  const a=c.p={level:item.level,job:item.job,hp:80,mp:80,jobSkills:{},equipment:{weapon:item.kit,armor:true},stats:{}};
   const native=c.run('basicPower()'),row=c.L.session(a,0).model.receive(item.id);
   assert.ok(c.F.equip(a,0,'weapon',row.uid),item.id);
   assert.ok(c.run('basicPower()')>native,item.id);

@@ -20,34 +20,46 @@ function setup(job='warrior'){
  c.items=[...c.LeafSharedArmor.items,...c.LeafSharedArmor.exclusive,...c.LeafFirstWeapons.list()];
  for(const it of c.items)if(it.kit)c.JOB_ITEMS[it.job][it.kit]={range:500,interval:1};
  run('gear/host');c.L=vm.runInContext('StoryLedger',c);c.F=c.LeafFirstJob;
+ c.basic=[...c.F.stock,...c.F.roadStock].filter(it=>it.job===job);
  c.p.map=c.MAPS.findIndex(m=>m.journey?.job===job&&m.journey.i===0);
  return c;
 }
 for(const job of ['warrior','mage','archer','fighter']){
  test(job+' · all actual sources, option, UID, level gate, wear, save, restore, unequip',()=>{
   const c=setup(job),{F,L}=c;
-  const all=c.items.filter(i=>!i.job||i.job===job);
-  assert.equal(all.length,job==='mage'?71:69);
+  const all=c.basic;
+  assert.equal(all.length,job==='mage'?50:45);
   for(const item of all){
    const a=c.p={...c.p,gear:undefined,equipment:{weapon:null,armor:true}};
-   const plan=c.LeafFirstJobDrops.get(item);
-   const sources=plan.sources.filter(s=>s.job===job);assert.ok(sources.length,item.id);
-   for(const s of sources){
-    a.map=c.MAPS.findIndex(m=>m.storyId===s.mapId);
-    const map=c.MAPS[a.map],mob={paid:true,road:true,alive:false,source:map.journey.key,monsterId:s.monsterId,roadBoss:s.kind==='boss'};
-    assert.equal(F.roll(a,0,map,{...mob},()=>s.chance).some(d=>d.itemId===item.id),false);
-    const d=F.roll(a,0,map,mob,()=>0).find(d=>d.itemId===item.id);
-    assert.ok(d,item.id);assert.equal(F.roll(a,0,map,mob,()=>0).length,0);
+   const plan=F.plan(item);
+   for(const source of ['shop','field','boss'].filter(kind=>job==='warrior'?kind==='shop'||kind==='field'&&item.level===25||kind==='boss'&&item.level===30:
+     kind==='field'&&item.level<30||kind==='boss'&&item.level>10)){
+    a.gear=undefined;
+    let d;
+    if(source==='shop'){
+     assert.equal(F.offer(item.id).shop,item.kit?'windhaven_weapon':'windhaven_armor');
+     d=L.groundGear(a,0,item.id);
+    }else{
+     const boss=source==='boss',part=item.tier-Number(boss),pool=all.filter(it=>it.level===item.level);
+     a.map=c.MAPS.findIndex(m=>m.journey?.job===job&&m.journey.part===part&&m.journey.i===(boss?6:1));
+     const map=c.MAPS[a.map],mob={paid:true,road:true,alive:false,source:map.journey.key,roadMap:map.storyId,roadSlot:0,roadBoss:boss};
+     const chance=boss?1:[.03,.025,.02,.018][part];
+     assert.equal(F.roll(a,0,map,{...mob},()=>chance).length,0);
+     assert.equal(F.roll(a,0,map,{...mob,roadSlot:1},()=>0).length,0);
+     let call=0;
+     d=F.roll(a,0,map,mob,()=>call++?(pool.indexOf(item)+.5)/pool.length:0)[0];
+     assert.equal(d.itemId,item.id);assert.equal(F.roll(a,0,map,mob,()=>0).length,0);
+    }
     assert.equal(L.collectGear(a,1,d),undefined);
     const r=L.collectGear(a,0,d);
-    assert.equal(L.collectGear(a,0,d),undefined);assert.ok(r);assert.equal(r.options.length,1);
+    assert.equal(L.collectGear(a,0,d),undefined);assert.ok(r);assert.equal(r.options.length,d.lines);assert.ok(d.lines>=1&&d.lines<=(item.level===10?3:4));
     assert.ok(a.gear.collection.includes(item.id));assert.equal(L.inspect(a,0).book,0);
     a.level=plan.level-1;assert.ok(!F.equip(a,0,item.slot,r.uid));
     a.level=30;assert.ok(!F.equip(a,1,item.slot,r.uid));assert.ok(F.equip(a,0,item.slot,r.uid));
     assert.equal(F.load(a).items[item.slot],item);
-    if(item.kit)assert.equal(a.equipment.weapon,item.kit);else assert.equal(F.load(a).look[item.slot].id,item.id);
+    if(item.kit)assert.equal(a.equipment.weapon,item.kit);else if(item.roadBasic)assert.equal(F.load(a).look[item.slot].id,item.artId);
     const b=c.p=JSON.parse(c.saved);L.restore(b);
-    assert.equal(F.load(b).items[item.slot],item);assert.deepEqual(JSON.stringify(b.gear),JSON.stringify(a.gear));
+    assert.equal(F.load(b).items[item.slot],item);assert.deepEqual(JSON.parse(JSON.stringify(b.gear)),JSON.parse(JSON.stringify(a.gear)));
     assert.ok(F.stat(b,F.plan(item).stat.key)>=F.plan(item).stat.value);
     assert.ok(F.equip(b,0,item.slot,null));assert.equal(F.load(b).items[item.slot],undefined);
     c.p=a;
@@ -56,20 +68,24 @@ for(const job of ['warrior','mage','archer','fighter']){
  });
  test(job+' · full sets, field stats and class restrictions',()=>{
   const c=setup(job),{p,L,F}=c,model=L.session(p,0).model;
-  const wrong=c.items.find(i=>i.job&&i.job!==job);
+  const wrong=[...F.stock,...F.roadStock].find(i=>i.job!==job);
   assert.ok(!F.equip(p,0,wrong.slot,model.receive(wrong.id).uid));
-  const sets=new Set(c.items.filter(i=>i.job===job).map(i=>i.set));
+  const sets=new Set(c.basic.map(i=>i.set));
+  assert.equal(sets.size,5);
   for(const set of sets){
-   for(const it of c.items.filter(i=>i.set===set))assert.ok(F.equip(p,0,it.slot,model.receive(it.id).uid));
+   for(const it of c.basic.filter(i=>i.set===set&&(!i.kit||i===c.basic.find(r=>r.set===set&&r.kit))))assert.ok(F.equip(p,0,it.slot,model.receive(it.id).uid));
    assert.equal(F.load(p).counts[set],7);assert.equal(Object.keys(F.load(p).items).length,7);
-   assert.ok(c.basicPower()>20);assert.ok(L.critChance(p)>0);
-   if(set==='stars'){c.castJobSkill('fireball');assert.equal(c.jobCooldowns.fireball,9.5)}
-   if(set==='sun'){c.summonIceShield(1);assert.equal(Math.round(c.iceShield.capacity),110)}
-   if(set==='grove')assert.equal(c.currentWeapons()[p.equipment.weapon].range,520);
-   if(set==='falcon')assert.ok(c.currentWeapons()[p.equipment.weapon].interval<1);
-   if(set==='citadel'){assert.ok(c.incomingDamage(40)<35);assert.equal(F.load(p).buffs.brace,3)}
-   if(set==='dragon')assert.ok(F.hit(p,{},'skybreaker',100)>110);
+   assert.ok(c.basicPower()>=18);assert.ok(L.critChance(p)>0);
+   assert.equal(F.stat(p,'attackPct'),1+F.plan(F.load(p).items.gloves).stat.value);
   }
+  const advanced={mage:'druid',warrior:'darkKnight',archer:'shadowArcher',fighter:'qigong'}[job];
+  p.secondJob=advanced;p.level=60;p.equipment.weapon=F.kitFor(p);
+  const gear=F.craftPool(p,60);assert.equal(gear.length,7);
+  for(const it of gear)assert.ok(F.equip(p,0,it.slot,model.receive(it.id).uid));
+  if(job==='mage'){c.castJobSkill('fireball');assert.equal(c.jobCooldowns.fireball,9.5);assert.equal(F.stat(p,'mpPct'),10)}
+  if(job==='archer'){p.vy=1;assert.ok(F.hit(p,{},'arrow',100)>109);assert.equal(F.stat(p,'critChancePct'),11)}
+  if(job==='warrior'){assert.ok(c.incomingDamage(40)<35);assert.equal(F.stat(p,'guard'),8)}
+  if(job==='fighter'){F.hit(p,{},'basic',100);assert.ok(F.hit(p,{},'basic',100)>110)}
   p.secondJob='advanced';assert.equal(F.stat(p,'attackFlat'),0);assert.equal(F.rows(p).length,0);
  });
 }
@@ -95,8 +111,10 @@ test('50 first-job items plus archived equipment, paid NPC actions, waiting, sal
 });
 test('a cleared chapter allows boss gear rematches without new story receipts, XP or coins',()=>{
  const c=setup(),{p,LeafRoads:f}=c;c.menuOpen=null;
+ p.map=c.MAPS.findIndex(m=>m.storyId==='dawnwall');
+ p.story.journal={harvest:{i:22},pilgrimage:{}};
  const api=c.LeafJobChapters.active(),plan=api.plan();
- p.story[api.key]={version:1,index:26,count:0,seen:[],items:{},receipts:Object.fromEntries(plan.rows.map(q=>[q.id,true]))};
+ p.story.journal.pilgrimage[api.key]={step:plan.rows.length,count:0,receipts:Object.fromEntries(plan.rows.map(q=>[q.id,true]))};
  const before=JSON.stringify(p.story);
  const door=f.gates().find(d=>c.MAPS[d.to].journey?.i===6);
  assert.ok(door);p.map=door.to;f.enter();f.tick(.2);
@@ -109,37 +127,44 @@ test('a cleared chapter allows boss gear rematches without new story receipts, X
  assert.equal(JSON.stringify(unchanged),before);
  f.tick(1);assert.equal(c.mobs.length,0);
  c.Date={now:()=>roadRespawns[c.MAPS[p.map].storyId]+1};
- f.tick(12);assert.ok(c.mobs[0].roadRematch);
+ f.tick(12);assert.equal(c.mobs.length,0);f.tick(12);assert.ok(c.mobs[0].roadRematch);
 });
 
 test('all drop rates and class-specific source labels match the real roads',()=>{
- const c=setup(),seen=new Set();
- for(const item of c.items)for(const src of c.LeafFirstJobDrops.get(item).sources){
-  const label=c.F.source({job:src.job},item);
-  assert.ok(label.includes(src.monsterName)&&label.includes(src.mapName)&&label.includes(src.jobName));
-  assert.equal(parseFloat(src.chanceText),Math.round(src.chance*1000)/10);
-  seen.add(src.chanceText);
+ const all=new Set();
+ for(const job of ['warrior','mage','archer','fighter']){
+  const c=setup(job);
+  for(const item of c.F.trophies.filter(it=>it.job===job)){
+   const src=c.LeafFirstJobDrops.get(item).sources[0],label=c.F.source(c.p,item,true);
+   assert.ok(label.includes(src.monsterName)&&label.includes(src.mapName)&&label.includes(src.jobName));
+   assert.equal(src.chance,.15);all.add(src.mapId);
+  }
+  for(const item of c.basic){
+   const label=c.F.source(c.p,item,true);
+   if(job==='warrior')assert.match(label,/상점|토끼/);
+   else assert.ok(c.MAPS.some(m=>m.journey?.job===job&&label.includes(m.name)),item.id);
+  }
  }
- for(const n of ['2.5%','2%','1.2%','8%','12%'])assert.ok(seen.has(n));
+ assert.equal(all.size,16);
 });
 test('comparison calculates both set thresholds and exact UID without mutating the save',()=>{
  const {p,L,F}=setup(),model=L.session(p,0).model;
  const add=id=>model.receive(id);
- for(const id of ['shared_rabbit_hat','shared_rabbit_gloves','shared_fairy_cape']){
+ for(const id of ['shared_rabbit_hat','shared_rabbit_gloves','shared_rage_shirt']){
   const row=add(id);assert.ok(F.equip(p,0,F.get(id).slot,row.uid));
  }
- const row=add('shared_fairy_hat'),other=add('shared_fairy_hat');
+ const row=add('shared_rage_hat'),other=add('shared_rage_hat');
  row.enhance=3;
- const before=JSON.stringify(p),facts=F.detail(p,row).facts;
+ const before=JSON.stringify(p),facts=F.comparison(p,row);
  assert.ok(facts.some(([k,v,t])=>t==='loss'&&v.includes('보행')));
  assert.ok(facts.some(([k,v,t])=>t==='gain'&&v.includes('공격력')));
- assert.ok(facts.some(([k,v])=>k==='치명타 확률'&&v.includes('+3%p')));
- assert.ok(!F.detail(p,other).facts.some(([k])=>k==='치명타 확률'));
+ assert.ok(facts.some(([k,v])=>k==='치명타 확률'&&v.includes('+4%p')));
+ assert.ok(F.comparison(p,other).some(([k,v])=>k==='치명타 확률'&&v.includes('+1%p')));
  assert.equal(JSON.stringify(p),before);
 });
 test('hero and relic use distinct beams and game effects bus with a pickup cooldown',()=>{
  let notes=0,rects=0;
- const mute=()=>{},ac={state:'running',currentTime:1,createOscillator:()=>({frequency:{},connect:mute,start(){notes++},stop:mute}),
+ const mute=()=>{},ac={state:'running',currentTime:1,createOscillator:()=>({frequency:{setValueAtTime:mute,exponentialRampToValueAtTime:mute},connect:mute,start(){notes++},stop:mute}),
  createGain:()=>({connect:mute,gain:{setValueAtTime:mute,exponentialRampToValueAtTime:mute}})};
  const c={window:{},leafSound:{storyBus:()=>({ac,out:{}})}};
  vm.runInNewContext(fs.readFileSync(__dirname+'/dist/gear/loot-fx.js','utf8'),c);
@@ -147,7 +172,7 @@ test('hero and relic use distinct beams and game effects bus with a pickup coold
  const g={createLinearGradient:gradient,createRadialGradient:gradient,fillRect(){rects++}};
  const draw=tile=>{rects=0;fx.draw(g,{type:'gear',tile,x:1,y:2,age:.4});return rects};
  assert.ok(draw(21)>draw(14)&&draw(14)>draw(7));assert.equal(notes,0);
- fx.pickup(7);assert.equal(notes,0);fx.pickup(14);fx.pickup(14);assert.equal(notes,3);
+ fx.pickup(7);assert.equal(notes,3);notes=0;fx.pickup(14);fx.pickup(14);assert.equal(notes,3);
  fx.pickup(21);assert.equal(notes,8);
  fx.pickup(7,true);assert.equal(notes,14);fx.pickup(7,true);assert.equal(notes,14);
  ac.state='suspended';ac.currentTime=3;fx.pickup(21);assert.equal(notes,14);
@@ -190,8 +215,13 @@ for(const job of ['warrior','mage','archer','fighter']){
   const c=setup(job),{p,F,L}=c;
   for(const source of c.LeafRoads.catalog().filter(r=>r.job===job&&r.kind==='boss')){
    p.map=c.MAPS.findIndex(m=>m.storyId===source.mapId);
-   const map=c.MAPS[p.map],mob={road:true,alive:false,paid:true,source:source.key,monsterId:source.monsters[0].id,roadBoss:true,roadRematch:false};
-   const eligible=c.items.filter(i=>c.LeafFirstJobDrops.get(i).sources.some(s=>s.mapId===map.storyId));
+   const map=c.MAPS[p.map],mob={road:true,alive:false,paid:true,source:source.key,roadSlot:0,roadMap:map.storyId,monsterId:source.monsters[0].id,roadBoss:true,roadRematch:false};
+   if(job==='warrior'&&source.key!=='dawnwall'){
+    assert.equal(F.roll(p,0,map,{...mob},()=>.15).some(d=>F.get(d.itemId).chapter),false);
+    assert.equal(F.roll(p,0,map,{...mob},()=>.149).find(d=>F.get(d.itemId).chapter).itemId,'mantle_'+source.key);
+    continue;
+   }
+   const eligible=c.basic.filter(it=>it.tier===map.journey.part+1);
    const result=F.roll(p,0,map,mob,()=>.999);assert.equal(result.length,1);
    const row=L.collectGear(p,0,result[0]);assert.ok(eligible.some(i=>i.id===row.itemId));
    assert.equal(F.roll(p,0,map,mob,()=>0).length,0);
@@ -207,8 +237,8 @@ test('all ranks use the displayed fee and cannot spend twice',()=>{
  const model=L.session(p,0).model;c.menuOpen=null;p.coins=1000;
  const v=c.LeafFirstWorkshop.visit(330,()=>0);
  for(const rank of [1,2,3,4]){
-  const cost=[0,4,6,9,12][rank],it=c.items.find(i=>F.usable(p,i)&&F.plan(i).rank===rank);
-  const r=model.receive(it.id),before=p.coins;
+  const cost=[0,4,6,9,12][rank],it=c.basic.find(i=>i.level===30);
+  const r=model.receive(it.id),before=p.coins;assert.ok(c.LeafOptions.acquired(r,'drop',()=>.1,rank));
   for(let i=1;i<=3;i++){
    const q=v.forge.quote(r.uid);assert.equal(q.cost,i*cost);assert.ok(v.forge.attempt(q).success);
    assert.equal(v.forge.attempt(q),null);
@@ -234,6 +264,8 @@ test('smith supply tab confirms price, rejects stale clicks, buys one stack and 
   get isConnected(){return this===body||this.parent?.isConnected&&this.parent.children.includes(this)}
   all(){return [this,...this.children.flatMap(n=>n.all())]}
  }
+ Node.prototype.querySelector=()=>null;
+ c.LeafSupplyUI={icon:()=>new Node()};c.LeafMarket={itemName:()=>new Node()};Node.prototype.getContext=()=>({drawImage(){}});
  const body=new Node();c.document={body,createElement:()=>new Node()};
  const find=t=>body.all().find(n=>n.textContent===t);
  c.LeafRoads.talk();assert.equal(c.Story.paused,true);find('보급품').onclick();
@@ -242,7 +274,7 @@ test('smith supply tab confirms price, rejects stale clicks, buys one stack and 
  buy();const stale=find('구매 확정');stale.onclick();stale.onclick();
  assert.equal(p.coins,50);assert.equal(c.LeafConsumables.snapshot().counts.hp_potion,5);
  const m=c.L.session(p,0).model;
- m.receive('shared_iron_helm');const keep=m.receive('shared_iron_helm');
+ m.receive('warrior_basic_10_hat');const keep=m.receive('warrior_basic_10_hat');
  find('장비 관리').onclick();find('분해 · 강화석 +1').onclick();find('취소').onclick();
  assert.equal(c.F.rows(p).length,2);
  find('분해 · 강화석 +1').onclick();const scrap=find('분해 확정 · 강화석 +1');scrap.onclick();scrap.onclick();
@@ -255,23 +287,23 @@ test('smith supply tab confirms price, rejects stale clicks, buys one stack and 
 
 for(const job of ['warrior','mage','archer','fighter'])test(job+' · wardrobe respects collection, kit, slot and stats after reload',()=>{
  const c=setup(job),{p,F,L}=c,model=L.session(p,0).model;
- const pair=c.items.filter(it=>it.job===job&&it.kit);
+ const pair=c.basic.filter(it=>it.kit);
  const weapon=pair[0],skin=pair.find(it=>it.kit===weapon.kit&&it!==weapon),wrong=pair.find(it=>it.kit!==weapon.kit);
- for(const item of [weapon,...c.items.filter(it=>it.set===weapon.set&&!it.kit)]){
+ for(const item of [weapon,...c.basic.filter(it=>it.set===weapon.set&&!it.kit)]){
   assert.ok(F.equip(p,0,item.slot,model.receive(item.id).uid));
  }
  const before=JSON.stringify([F.load(p).stats,F.load(p).counts,p.gear.firstEquipped,p.equipment,p.coins]);
  c.menuOpen='character';
  assert.ok(!F.style(p,0,'weapon',skin.id));
- model.receive(wrong.id);model.receive(skin.id);model.receive('shared_fairy_hat');
+ model.receive(wrong.id);model.receive(skin.id);model.receive('shared_rage_hat');
  assert.ok(!F.style(p,0,'weapon',wrong.id));assert.ok(!F.style(p,1,'weapon',skin.id));
- assert.ok(F.style(p,0,'weapon',skin.id));assert.ok(F.style(p,0,'hat','shared_fairy_hat'));
+ assert.ok(F.style(p,0,'weapon',skin.id));assert.ok(F.style(p,0,'hat','shared_rage_hat'));
  const b=c.p=JSON.parse(c.saved);L.restore(b);
- assert.equal(F.load(b).visible.weapon.id,skin.id);assert.equal(F.load(b).look.hat.id,'shared_fairy_hat');
+ assert.equal(F.load(b).visible.weapon.id,skin.id);assert.equal(F.load(b).look.hat.id,'shared_rage_hat');
  assert.equal(JSON.stringify([F.load(b).stats,F.load(b).counts,b.gear.firstEquipped,b.equipment,b.coins]),before);
  assert.ok(F.equip(b,0,'weapon',F.rows(b,'weapon').find(r=>r.itemId===wrong.id).uid));
  assert.equal(F.load(b).visible.weapon.id,wrong.id);
- assert.ok(F.style(b,0,'hat',null));assert.equal(F.load(b).look.hat.id,F.load(b).items.hat.id);
+ assert.ok(F.style(b,0,'hat',null));assert.equal(F.load(b).visible.hat.id,F.load(b).items.hat.id);
  assert.ok(F.style(b,0,null,null));assert.equal(Object.keys(b.gear.firstStyle).length,0);
 });
 
@@ -281,11 +313,11 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' · three prese
  c.currentArmor=()=>true;c.menuOpen='character';
  const key=i=>JSON.stringify(a.gear.firstPresets?.[i]??null);
  const run=(i,op)=>F.preset(a,0,i,op,key(i));
- const weapon=c.items.find(it=>it.job===job&&it.kit);
+ const weapon=c.basic.find(it=>it.level===25&&it.kit);
  a.equipment.weapon=weapon.kit;
  assert.equal(run(2,'store'),'');
  const first=m.receive('shared_rabbit_hat'),second=m.receive(first.itemId);
- for(const it of c.items.filter(it=>it.set===weapon.set&&!it.kit||it===weapon))
+ for(const it of c.basic.filter(it=>it.set===weapon.set&&!it.kit||it===weapon))
   assert.ok(F.equip(a,0,it.slot,m.receive(it.id).uid));
  const full=JSON.stringify(F.load(a).stats);
  assert.equal(run(1,'store'),'');
@@ -319,10 +351,10 @@ test('salvage all ranks once, preserve collection and appearance, restore and sp
  const v=c.LeafFirstWorkshop.visit(330,()=>.99);
  let sum=0;
  for(const rank of [1,2,3,4]){
-  const item=c.items.find(it=>F.usable(p,it)&&F.plan(it).rank===rank);
-  const r=m.receive(item.id),copy=m.receive(item.id);
+  const item=c.basic.find(it=>it.level===30);
+  const r=m.receive(item.id),copy=m.receive(item.id);assert.ok(c.LeafOptions.acquired(r,'drop',()=>.1,rank));
   const t=v.salvageQuote(r);sum+=[0,1,2,4,8][rank];
-  if(rank>=3){assert.ok(!v.salvage(t));assert.ok(v.salvage(v.salvageQuote(r),true))}
+  if(rank>=2){assert.ok(!v.salvage(t));assert.ok(v.salvage(v.salvageQuote(r),true))}
   else assert.ok(v.salvage(t));
   assert.ok(!v.salvage(t,true));assert.equal(p.gear.forgeShards,sum);
   assert.equal(p.coins,0);assert.ok(p.gear.collection.includes(item.id));
@@ -343,7 +375,7 @@ test('salvage all ranks once, preserve collection and appearance, restore and sp
 });
 test('salvage respects protected rows, stale tickets, pending rewards and NPC distance',()=>{
  const c=setup(),{p,L,F}=c,m=L.session(p,0).model;
- const r=m.receive('shared_iron_helm');
+ const r=m.receive('warrior_basic_10_hat');
  assert.ok(F.equip(p,0,'hat',r.uid));c.menuOpen=null;
  const v=c.LeafFirstWorkshop.visit(330);
  assert.ok(v.salvageQuote(r).reason);
@@ -367,10 +399,10 @@ test('salvage respects protected rows, stale tickets, pending rewards and NPC di
 for(const job of ['warrior','mage','archer','fighter'])test(job+' · permanent codex, grade and slot rewards, once per character',()=>{
  const c=setup(job),{p,F,L}=c;
  L.session(p,0);c.inventoryTab='도감';
- const pool=c.items.filter(i=>!i.job||i.job===job);
+ const pool=c.basic;
  const entry=id=>F.rewards(p).find(r=>r.id==='codex.first.'+id);
- assert.equal(entry('total.all').total,job==='mage'?71:69);
- assert.equal(F.rewards(p).length,16);
+ assert.equal(entry('total.all').total,job==='mage'?50:45);
+ assert.equal(F.rewards(p).length,10);
  p.gear.collection=Array(12).fill(pool[0].id);
  assert.equal(entry('total.10').n,1);
  assert.equal(F.claimReward(p,0,entry('total.10').id),0);
@@ -396,7 +428,7 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' · permanent c
  for(const it of pool){
   const source=F.source(b,it,true);
   assert.ok(source&&!source.includes('%')&&!source.includes('Lv.'));
-  assert.ok(source.includes(c.LeafFirstJobDrops.get(it).sources.find(r=>r.job===job).monsterName));
+  assert.ok(job==='warrior'?/상점|토끼/.test(source):c.MAPS.some(m=>m.journey?.job===job&&source.includes(m.name)));
  }
 });
 for(const job of ['warrior','mage','archer','fighter']){
@@ -424,7 +456,7 @@ for(const job of ['warrior','mage','archer','fighter']){
 for(const job of ['warrior','mage','archer','fighter']){
  test(job+' · levels 10–30, growth, stacked critical rolls and retained enhancement under skins',()=>{
   const c=setup(job),{p,L,F}=c,m=L.session(p,0).model;
-  const pool=c.items.filter(it=>!it.job||it.job===job);
+  const pool=c.basic;
   let previous=0;
   for(p.level=10;p.level<=30;p.level++){
    const available=pool.filter(it=>F.usable(p,it));
@@ -433,16 +465,16 @@ for(const job of ['warrior','mage','archer','fighter']){
   }
   assert.equal(previous,pool.length);
   p.level=30;
-  const set=pool.find(it=>it.kit&&F.plan(it).rank===4).set;
-  for(const it of pool.filter(it=>it.set===set)){
+  const set=pool.find(it=>it.kit&&it.level===30).set;
+  for(const it of pool.filter(it=>it.set===set&&(!it.kit||it===pool.find(i=>i.kit&&i.set===set)))){
    const r=m.receive(it.id);r.enhance=3;r.options=[{critChancePct:10}];
    assert.ok(F.equip(p,0,it.slot,r.uid));
   }
   const look=F.load(p);
   assert.equal(look.weaponLevel,3);
-  assert.equal(look.stats.attackFlat,25);
-  assert.equal(look.stats.maxHp,95);
-  assert.equal(look.stats.critChancePct,47+(set==='falcon'?4:0));
+  assert.equal(look.stats.attackFlat,21);
+  assert.equal(look.stats.maxHp,80);
+  assert.equal(look.stats.critChancePct,46);
   const replacement=pool.find(it=>it.kit===p.equipment.weapon&&it.set!==set);
   m.receive(replacement.id);c.menuOpen='character';
   assert.ok(F.style(p,0,'weapon',replacement.id));
@@ -456,9 +488,9 @@ test('first job forge uses the same growth as the equipped stats, prices and odd
  c.menuOpen=null;p.coins=100000;
  const v=c.LeafFirstWorkshop.visit(330,()=>0);
  for(let rank=1;rank<=4;rank++){
-  const item=c.items.find(it=>F.usable(p,it)&&it.slot==='pants'&&F.plan(it).rank===rank);
+  const item=c.basic.find(it=>it.level===30&&it.slot==='pants');
   assert.ok(item);
-  const r=m.receive(item.id),plan=F.plan(item);
+  const r=m.receive(item.id),plan=F.plan(item);assert.ok(c.LeafOptions.acquired(r,'drop',()=>.1,rank));
   for(let i=0;i<3;i++){
    const q=v.forge.quote(r.uid);
    assert.equal(q.value,plan.stat.value+5*i);
@@ -480,7 +512,7 @@ for(const job of ['warrior','mage','archer','fighter']){
    const p=c.p={...c.p,gear:undefined,equipment:{armor:false},level:30};c.menuOpen='inventory';
    p.map=c.MAPS.findIndex(m=>m.storyId===source.mapId);
    const it=F.trophies.find(it=>it.chapter===source.key);
-   const map=c.MAPS[p.map],mob={road:true,alive:false,paid:true,source:source.key,monsterId:source.monsters[0].id,roadBoss:true,roadRematch:true};
+   const map=c.MAPS[p.map],mob={road:true,alive:false,paid:true,source:source.key,roadSlot:0,roadMap:map.storyId,monsterId:source.monsters[0].id,roadBoss:true,roadRematch:true};
    const roll=(n,patch={})=>F.roll(p,0,map,{...mob,...patch},()=>n).filter(d=>F.get(d.itemId).chapter);
    assert.equal(roll(.15).length,0);assert.equal(roll(0,{roadBoss:false}).length,0);
    assert.equal(roll(0,{monsterId:'other'}).length,0);
@@ -587,12 +619,15 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' · set feedbac
  c.maxHP=()=>Math.round((500+F.stat(p,'maxHp'))*(1+F.stat(p,'hpPct')/100));
  c.maxMP=()=>Math.round(200*(1+F.stat(p,'mpPct')/100));
  const preset=(i,action)=>F.preset(p,0,i,action,JSON.stringify(p.gear.firstPresets?.[i]??null));
+ p.level=60;p.secondJob={warrior:'darkKnight',mage:'druid',archer:'shadowArcher',fighter:'qigong'}[job];
+ p.equipment.weapon=F.kitFor(p);
  assert.equal(preset(2,'store'),'');
- const sets=new Set(c.items.filter(it=>it.job===job&&it.set).map(it=>it.set));
+ const catalog=[...F.craftPool(p,35),...F.craftPool(p,60)];
+ const sets=new Set(catalog.map(it=>it.set));
  assert.equal(sets.size,2);
  let i=0;
  for(const set of sets){
-  const pieces=c.items.filter(it=>it.set===set),steps=F.plan(pieces[0]).setEffects;
+  const pieces=catalog.filter(it=>it.set===set),steps=F.plan(pieces[0]).setEffects;
   const start=fx.snapshot(p,0);
   for(const [index,item] of pieces.entries()){
    const row=m.receive(item.id);
@@ -605,8 +640,8 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' · set feedbac
   assert.equal(delta.filter(r=>r.kind==='set').length,4);
   assert.ok(delta.some(r=>r.label===(job==='mage'?'주문력':'공격력')&&r.gain));
   assert.equal(end.stats.get('방어력').value,c.defense()+F.defenseBonus(p,c.defense()));
-  if(set==='falcon')assert.ok(delta.some(r=>r.label==='공격 간격'&&r.gain));
-  if(job==='mage')assert.equal(end.stats.get('최대 MP').value,212);
+  if(job==='archer')assert.ok(delta.some(r=>r.label==='치명타 확률'&&r.gain));
+  if(job==='mage')assert.equal(end.stats.get('최대 MP').value,220);
   assert.equal(preset(i++,'store'),'');assert.equal(text(),'');
   assert.equal(preset(2,'apply'),'');
   const off=read();for(const step of steps)assert.ok(off.includes(step.count+'세트 해제'),off);
@@ -618,8 +653,8 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' · set feedbac
 });
 test('shared thresholds, same item copies, capped crit, rejected slots and quick swaps',()=>{
  const c=setup(),{p,F,L}=c,m=L.session(p,0).model,{text,read,timers,cards}=wearFeedback(c);
- const sets=new Set(c.items.filter(it=>!it.job&&it.set).map(it=>it.set));
- assert.equal(sets.size,6);
+ const sets=new Set(c.items.filter(it=>!it.job&&it.set&&F.wearable(it)).map(it=>it.set));
+ assert.deepEqual([...sets].sort(),['rabbit','rage','vampire']);
  for(const set of sets){
   const pieces=c.items.filter(it=>it.set===set),steps=F.plan(pieces[0]).setEffects;
   for(const [i,item] of pieces.entries()){
@@ -638,25 +673,30 @@ test('shared thresholds, same item copies, capped crit, rejected slots and quick
   read();
  }
  p.critChancePct=100;
+ const before=c.LeafGearFeedback.snapshot(p,0);
  const hat=m.receive('shared_rabbit_hat');hat.options=[{critChancePct:10}];
  assert.equal(F.equip(p,1,'hat',hat.uid),false);assert.equal(text(),'');
  assert.ok(F.equip(p,0,'hat',hat.uid));assert.doesNotMatch(text(),/치명타 확률/);
- assert.match(text(),/치명타 데미지.*60% → 90%/);
- assert.equal(timers.size,1);assert.equal(cards.size,1);read();
+ const diff=c.LeafGearFeedback.changes(before,c.LeafGearFeedback.snapshot(p,0));
+ assert.ok(diff.some(row=>row.label==='치명타 데미지'&&/60% → 90%/.test(row.text)));
+ assert.ok(!diff.some(row=>row.label==='치명타 확률'));
+ assert.equal(timers.size,0);assert.equal(cards.size,0);read();
 });
 test('adventurer knife and bag actions report final bonuses only on successful changes',()=>{
  const c=setup(),{p,L}=c;p.job=null;
  const m=L.session(p,0).model,knife=m.receive('iron_dagger'),boots=m.receive('traveler_boots');
- const {read,text}=wearFeedback(c);
+ const {read,text,fx}=wearFeedback(c);
+ let before=fx.snapshot(p,0);
+ const changes=()=>{const next=fx.snapshot(p,0),diff=fx.changes(before,next);before=next;assert.equal(read(),'');return diff.map(r=>r.label+' '+r.text).join(' ')};
  let host;L.connect({bind(h){host=h;return ()=>{}}},p,0,'male');
- assert.ok(L.wear(p,0,knife.uid,false));assert.match(read(),/공격력.*10 → 14/);
- assert.ok(L.wear(p,0,knife.uid,false));assert.match(read(),/공격력.*14 → 10/);
- assert.ok(host.perform('equip',{uid:boots.uid}));assert.match(read(),/보행 속도 보너스.*0% → 2%/);
+ assert.ok(L.wear(p,0,knife.uid,false));assert.match(changes(),/공격력.*10 → 13/);
+ assert.ok(L.wear(p,0,knife.uid,false));assert.match(changes(),/공격력.*13 → 10/);
+ assert.ok(host.perform('equip',{uid:boots.uid}));assert.match(changes(),/보행 속도 보너스.*0% → 2%/);
  assert.equal(host.perform('equip',{uid:boots.uid}),false);assert.equal(text(),'');
- assert.ok(host.perform('unequip',{uid:boots.uid}));assert.match(read(),/2% → 0%/);
+ assert.ok(host.perform('unequip',{uid:boots.uid}));assert.match(changes(),/2% → 0%/);
 });
 
-test('workshop buyback preserves options and rank across reload, refuses a full bag or a stale NPC',()=>{
+test('workshop buyback restores exact gear for this visit, rejects reload, full bags and stale NPCs',()=>{
  const c=setup(),{p,L}=c;
  vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/buyback.js','utf8'),c);
  c.menuOpen=null;
@@ -664,14 +704,18 @@ test('workshop buyback preserves options and rank across reload, refuses a full 
  row.enhance=2;row.options=[{type:'walkPct',value:1}];
  const original=JSON.stringify(row);
  const v=c.LeafFirstWorkshop.visit(330,()=>0);
- assert(v.sell(row));const old=p.buyback[0];
- c.p=JSON.parse(c.saved);const a=c.p,m=L.session(a,0).model,receipt=a.buyback[0];
- const shop=c.LeafFirstWorkshop.visit(330,()=>0),redeem=()=>c.LeafBuyback.redeem(a,0,receipt,shop.current);
- assert.match(c.LeafBuyback.redeem(p,0,old,v.current),/다시/);
+ assert(v.sell(row));assert.equal(p.buyback,undefined);
+ const m=L.session(p,0).model;
+ c.document={createElement:()=>({setAttribute(){},append(){}})};
+ let receipt;c.LeafBuyback.draw({replaceChildren(){}},v.current,()=>{},'',()=>true,(_,r)=>receipt=r);
+ assert.ok(receipt);const redeem=()=>c.LeafBuyback.redeem(p,0,receipt,v.current);
+ const saved=JSON.parse(c.saved);
+ assert.equal(saved.buyback,undefined);
  for(let i=0;i<50;i++)assert.notEqual(m.receive(c.items[1].id).uid,row.uid);
- assert.match(redeem(),/가방/);assert.equal(a.buyback.length,1);
- assert(m.sell(m.bag()[0].uid,0));a.x=500;assert.match(redeem(),/다시/);a.x=330;
- assert.match(redeem(),/완료/);assert.equal(a.coins,100);
+ assert.match(redeem(),/가방/);
+ assert(m.sell(m.bag()[0].uid,0));p.x=500;assert.match(redeem(),/다시/);p.x=330;
+ assert.match(redeem(),/완료/);assert.equal(p.coins,100-Math.ceil(c.F.plan(c.items[0]).rank*5/10));
  assert.equal(JSON.stringify(m.bag().find(r=>r.uid===row.uid)),original);
  assert.match(redeem(),/다시/);assert.equal(m.bag().length,50);
+ c.p=saved;assert.match(c.LeafBuyback.redeem(saved,0,receipt,()=>true),/다시/);
 });

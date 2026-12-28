@@ -279,6 +279,7 @@ if(window.LeafFirstJob&&typeof JOB_ITEMS!=='undefined'){
   shield(rank);if(iceShield)iceShield.capacity*=1+stat('shield')/100;
  };
  changeEquipment=function(part,value){
+  if(part==='weapon'&&first.advanced?.(p)&&value!==first.kitFor(p))return false;
   let notify;
   if(first.eligible(p)&&started&&!window.leafLoading&&['inventory','character'].includes(menuOpen)&&
      (part==='weapon'&&(value===null||Object.hasOwn(currentWeapons(),value))||

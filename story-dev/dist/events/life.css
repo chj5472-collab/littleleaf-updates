@@ -1,0 +1,23 @@
+#inventoryDetails .lc-codex .lc-library-tabs:has(:nth-child(6)){grid-template-columns:repeat(6,minmax(0,1fr))}
+#inventoryDetails .lc-life[hidden]{display:none}
+#inventoryDetails .lc-life{display:flex;flex-direction:column;min-height:0;gap:8px;color:#422a18}
+.lc-life .life-head,.lc-life .life-controls,.lc-life .life-card{display:flex;align-items:center;gap:10px;min-width:0}
+.lc-life .life-head{justify-content:space-between;background:linear-gradient(105deg,#205840,#143e31);border:1px solid #814816;box-shadow:inset 0 0 0 2px #e7bc73;padding:10px 14px;border-radius:8px;color:#fff5d9;flex-wrap:wrap;font-size:15px}
+.lc-life .life-controls{flex-wrap:wrap;gap:6px}
+.lc-life .life-controls select{font:inherit;color:#3c2b1c;background:#fff2ce;border-radius:5px;border:1px solid #83542a;padding:6px;max-width:100%}
+.lc-life .life-notice,.lc-life .life-hint{font-size:13px;line-height:1.5;padding:0 6px;color:#674322;text-align:left}
+.lc-life .life-list{min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 5px 4px 2px}
+.lc-life .life-card{line-height:1.4;overflow-wrap:anywhere;padding:10px;background:linear-gradient(#fff9e9,#fff0cf);border:1px solid #bc9460;border-radius:8px;text-align:left;box-shadow:0 2px 0 #81592e31}
+.lc-life .life-card>div{display:grid;gap:3px;flex:1;min-width:0;font-size:15px}
+.lc-life .life-card small{font-size:12px;white-space:pre-line;color:#674322}
+#inventoryDetails .lc-life .life-card img{width:40px;height:40px;flex:none;image-rendering:pixelated}
+.lc-life .life-card[data-known=false] img{filter:grayscale(95%);opacity:.63}
+.lc-life .life-value{white-space:pre-line;color:#175036;font-size:13px;text-align:right;font-weight:700}
+.lc-life .life-task{background:#e7efcc;border-color:#87a65f}
+#inventoryDetails .lc-life .ll-button{font-size:13px;flex:none;padding:6px 9px;width:auto}
+#inventoryDetails .lc-life .ll-button:focus-visible{outline:2px solid #ec951e}
+@media(max-width:720px){
+ #inventoryDetails .lc-codex .lc-library-tabs:has(:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lc-life .life-list{max-height:47dvh}
+ .lc-life .life-head{padding:8px;gap:6px}
+}

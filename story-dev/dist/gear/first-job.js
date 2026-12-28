@@ -55,7 +55,9 @@ window.LeafFirstJob=(()=>{
    warriorBasic:true,name:series[tier]+'의 '+suffix,rect:Object.freeze([96*col,96*tier,96,96])});
  })));
  // Retired offers are sellable and can be bought back, but never offered as new stock.
- const tradeStock=Object.freeze([...stock,...legacy]);
+ const roadStock=plans.roadSeries(armor,window.LeafFirstWeapons.list());
+ const late=plans.expedition(armor,window.LeafFirstWeapons.list());
+ const tradeStock=Object.freeze([...stock,...legacy,...roadStock,...late]);
  const offers=new Map(tradeStock.map(item=>{
   if(item.warriorBasic){
    const buy=(item.kit?1500:{hat:1050,shirt:1200,pants:1100,gloves:1000,boots:1000,cape:1100}[item.slot])+400*item.tier;
@@ -66,7 +68,7 @@ window.LeafFirstJob=(()=>{
   return [item.id,Object.freeze({item,buy,sell:Math.round(buy*.15),shop:null})];
  }));
  const offer=id=>offers.get(id);
- const definitions=new Map([...items,...basics,...stock,...trophies].map(item=>[item.id,item]));
+ const definitions=new Map([...items,...basics,...stock,...trophies,...roadStock,...late].map(item=>[item.id,item]));
  const get=id=>definitions.get(id),plan=item=>item?.starter?{level:item.level,rank:1,rarityName:'일반',setEffects:[]}:plans.get(item);
  const starters=new Map();
  const starterNames=['무쇠 단검','밀짚모자','낡은 면 셔츠','농부의 작업 바지','면장갑','낡은 가죽 신발','빛바랜 천 망토','강철 사냥칼','여행자의 가죽모자','단단한 가죽 조끼','사냥꾼의 가죽 바지','사냥용 가죽 장갑','여행자의 부츠','숲길 망토','자수정 송곳니','풀방울 새싹모자','바람잎 튜닉','잎새 덧댄 바지','비취 수련 장갑','빨간갓 장화','별빛 수정 망토'];
@@ -122,18 +124,41 @@ window.LeafFirstJob=(()=>{
  const jobs=window.LeafFirstJobDrops.jobs;
  // Keep the archived catalog, old drops, rewards and fitting room disabled.
  const enabled=false;
- const supported=new Set([...stock,...items.filter(it=>plans.currentSet(it.set))]);
+ const supported=new Set([...stock,...roadStock,...late,...trophies,...items.filter(it=>plans.currentSet(it.set))]);
  const wearable=item=>supported.has(item)||!!item?.starter&&starters.get(item.id)===item;
- const eligible=a=>!!a&&!a.secondJob&&jobs.includes(a.job);
+ const kits={
+  warrior:{darkKnight:'greatsword',bladeDancer:'dualBlades',paladin:'swordShield'},
+  mage:{druid:'staff',elementalMaster:'distanceStaff',scholar:'broom',yokai:'orb'},
+  archer:{shadowArcher:'shortbow',heavyArcher:'longbow',mechanic:'crossbow'},
+  fighter:{qigong:'handWrap',wildcard:'leatherFist',breaker:'ironFist'}
+ };
+ const advanced=a=>!!a?.secondJob&&!!kits[a.job]&&Object.hasOwn(kits[a.job],a.secondJob);
+ const eligible=a=>!!a&&jobs.includes(a.job)&&(!a.secondJob||advanced(a));
+ const kitFor=a=>advanced(a)?kits[a.job][a.secondJob]:null;
+ function craftPool(a,level){
+  if(!advanced(a)||!Number.isFinite(level)||level<31||level>60)return [];
+  const target=Math.max(31,Math.floor(level/5)*5);
+  return late.filter(it=>it.level===target&&it.job===a.job&&(!it.kit||it.kit===kitFor(a)));
+ }
+ function craft(a,slot,id){
+  const item=get(id);
+  if(!item?.late||!usable(a,item)||a!==p||slot!==activeCharacterSlot||!started||window.leafLoading||a.hp<=0)return null;
+  const row=StoryLedger.session(a,slot)?.model.receive(id,false);
+  if(!row)return null;
+  window.LeafOptions.acquired(row,'drop',Math.random,2);
+  window.LeafEquipment.rememberGrade(a.gear,row);
+  return row;
+ }
  const parts=Object.keys(plans.slots);
- const price=item=>[0,4,6,9,12][plan(item).rank];
+ const price=(item,row)=>[0,4,6,9,12,16][row?window.LeafEquipment.gradeOf(row):plan(item).rank];
  const choices=(a,part)=>eligible(a)&&Array.isArray(a.gear?.inventory)?a.gear.inventory.filter(r=>{
   const item=piece(r?.itemId);
   return wearable(item)&&typeof r.uid==="string"&&r.uid.trim()&&!r.pending&&(!item.job||item.job===a.job)&&(!part||item.slot===part);
  }):[];
  const rows=(a,part)=>choices(a,part).filter(r=>get(r.itemId));
  const equipped=(a,row)=>eligible(a)&&!!row&&a.gear?.firstEquipped?.[piece(row.itemId)?.slot]===row.uid;
- const usable=(a,item)=>eligible(a)&&wearable(item)&&(!item.job||item.job===a.job)&&a.level>=plan(item).level;
+ const usable=(a,item)=>eligible(a)&&wearable(item)&&(!item.job||item.job===a.job)&&a.level>=plan(item).level&&
+  (!item.late||advanced(a))&&(!advanced(a)||item.slot!=='weapon'||item.kit===kitFor(a));
  function restore(g){
   const result={};
   for(const part of parts){
@@ -144,7 +169,7 @@ window.LeafFirstJob=(()=>{
   if(g.firstStyle)g.firstStyle=Object.fromEntries(Object.entries(g.firstStyle).filter(([part,id])=>
    parts.includes(part)&&get(id)?.slot===part&&g.collection.includes(id)));
  }
- const cache=new WeakMap(),empty={stats:{},items:{},counts:{},buffs:{}};
+ const cache=new WeakMap(),empty={stats:{},items:{},visible:{},counts:{},buffs:{}};
  const prepared=new Set();
  function prepare(job){
   if(!jobs.includes(job)||prepared.has(job))return;
@@ -152,7 +177,7 @@ window.LeafFirstJob=(()=>{
   Promise.all([armor.ready,armor.prepare(job)]).then(()=>{if(typeof p!=='undefined'&&p?.job===job)cache.delete(p)},()=>prepared.delete(job));
  }
  function compatible(a,part,item,worn){
-  if(!enabled||!eligible(a)||!item||item.slot!==part||item.job&&item.job!==a.job||
+  if(!eligible(a)||advanced(a)||!wearable(item)||item.slot!==part||item.job&&item.job!==a.job||
      !a.gear?.collection?.includes(item.id))return false;
   if(part==='weapon')return !!item.kit&&item.kit===a.equipment?.weapon;
   return !!worn[part]||part==='shirt'&&!!a.equipment?.armor;
@@ -189,7 +214,7 @@ window.LeafFirstJob=(()=>{
   }
   if(!eligible(a)||!a.gear?.firstEquipped&&!a.gear?.firstStyle)return empty;
   let l=cache.get(a);
-  if(l&&l.gear===a.gear&&l.style===a.gear.firstStyle&&l.job===a.job&&l.level===a.level&&l.policy===window.LeafOptions&&l.kit===a.equipment?.weapon&&l.uniform===a.equipment?.armor)return l;
+  if(l&&l.gear===a.gear&&l.style===a.gear.firstStyle&&l.job===a.job&&l.secondJob===a.secondJob&&l.level===a.level&&l.policy===window.LeafOptions&&l.kit===a.equipment?.weapon&&l.uniform===a.equipment?.armor)return l;
   const stats={},counts={},selected={},buffs=l?.gear===a.gear&&l.job===a.job?l.buffs:{};
   const plus=(k,n)=>stats[k]=(stats[k]||0)+n;
   let crit=0,optionChance=0,weaponLevel=0;
@@ -232,14 +257,14 @@ window.LeafFirstJob=(()=>{
    const skin=get(a.gear.firstStyle?.[part]);
    if(compatible(a,part,skin,selected))visible[part]=skin;
   }
-  const ids=Object.values(visible).filter(r=>!r.starter&&!r.kit&&!r.warriorBasic).map(r=>r.id);
+  const ids=Object.values(visible).filter(r=>!r.starter&&!r.kit&&!r.warriorBasic).map(r=>r.artId||r.id);
   if(ids.some(id=>get(id)?.job))prepare(a.job);
-  l={visible,weaponLevel,style:a.gear.firstStyle,policy:window.LeafOptions,gear:a.gear,job:a.job,level:a.level,kit:a.equipment?.weapon,uniform:a.equipment?.armor,items:selected,stats,counts,buffs,
+  l={visible,weaponLevel,style:a.gear.firstStyle,policy:window.LeafOptions,gear:a.gear,job:a.job,secondJob:a.secondJob,level:a.level,kit:a.equipment?.weapon,uniform:a.equipment?.armor,items:selected,stats,counts,buffs,
    look:ids.length?armor.outfit(ids,a.job):null};
   cache.set(a,l);
   // Begin decoding at equip/load time, before the next visible action.
-  if(typeof p!=='undefined'&&a===p&&typeof custom!=='undefined'&&Object.keys(selected).length)
-   window.LeafFieldOutfit?.prepare(a,custom.gender==='female'?'female':'male',selected);
+  if(!a.secondJob&&typeof p!=='undefined'&&a===p&&typeof custom!=='undefined'&&Object.keys(selected).length)
+   window.LeafFieldOutfit?.prepare(a,custom.gender==='female'?'female':'male',visible);
   return l;
  }
  function stat(a,k){return load(a).stats[k]||0}
@@ -264,7 +289,7 @@ window.LeafFirstJob=(()=>{
   const worn=a.gear.firstEquipped??={};
   if(uid===null&&!worn[part])return false;
   const notify=window.LeafGearFeedback?.watch?.(a,slot);
-  if(part==='weapon')a.equipment.weapon=item?.kit??null;
+  if(part==='weapon')a.equipment.weapon=item?.kit??kitFor(a);
   if(part==='shirt')a.equipment.armor=false;
   if(uid===null)delete worn[part];else worn[part]=uid;
   changed(a);refreshMenus();notify?.(uid===null?'장비 해제':'장비 장착');return true;
@@ -279,24 +304,24 @@ window.LeafFirstJob=(()=>{
  }
  function inspectPreset(a,entry){
   if(!entry)return {error:'저장된 조합이 없어요.'};
-  if(!enabled||!eligible(a)||entry.job!==a.job||!Array.isArray(entry.pieces)||entry.pieces.length!==7||
+  if(!eligible(a)||entry.job!==a.job||advanced(a)&&entry.weapon!==kitFor(a)||!Array.isArray(entry.pieces)||entry.pieces.length!==7||
      typeof entry.armor!=='boolean'||entry.weapon!==null&&typeof entry.weapon!=='string')
    return {error:'현재 직업에 맞지 않는 조합이에요.'};
   const worn={},labels=[];
   for(const [i,part] of presetSlots.entries()){
-   const piece=entry.pieces[i];
-   if(piece===null){
+   const savedPiece=entry.pieces[i];
+   if(savedPiece===null){
     labels.push(part==='weapon'&&entry.weapon?currentWeapons()[entry.weapon]?.name||entry.weapon:
      part==='shirt'&&entry.armor?'수련복':'비어 있음');
     continue;
    }
-   const item=get(piece?.itemId),matches=a.gear.inventory.filter(r=>r.uid===piece?.uid);
-   if(!item||item.slot!==part||!piece?.uid||matches.length!==1||matches[0].pending||matches[0].itemId!==item.id)
+   const item=piece(savedPiece?.itemId),matches=a.gear.inventory.filter(r=>r.uid===savedPiece?.uid);
+   if(!item||item.slot!==part||!savedPiece?.uid||matches.length!==1||matches[0].pending||matches[0].itemId!==item.id)
     return {error:(item?.name||'저장 장비')+' · 가방에서 해당 장비를 찾을 수 없어요.'};
    if(!usable(a,item))return {error:item.name+' · 직업 또는 레벨 조건을 확인하세요.'};
    if(item.kit&&entry.weapon!==item.kit||part==='shirt'&&entry.armor)
     return {error:'무기 또는 수련복 정보가 일치하지 않아요.'};
-   worn[part]=piece.uid;
+   worn[part]=savedPiece.uid;
    labels.push(item.name+(matches[0].enhance?' +'+matches[0].enhance:''));
   }
   if(entry.weapon!==null&&!Object.hasOwn(currentWeapons(),entry.weapon)||entry.armor&&!currentArmor())
@@ -354,7 +379,56 @@ window.LeafFirstJob=(()=>{
  function roll(a,slot,map,m,random=Math.random){
   if(!eligible(a)||a!==p||slot!==activeCharacterSlot||map!==MAPS[a.map]||
      !m.paid||m.alive!==false||seen.has(m))return [];
-  if(map.storyId==='barleyFields'||map.journey?.key==='ashgate')return harvestRoll(a,slot,map,m,random);
+  if(map.finale){
+   const {chapter,stage}=map.finale;
+   if(!advanced(a)||!m.finale||!Number.isInteger(chapter)||chapter<0||chapter>5||
+      ![1,2,3,4].includes(stage)||!!m.finaleBoss!==(stage===4))return [];
+   seen.add(m);
+   const firstClear=m.finaleBoss&&!m.finaleRematch&&!m.roadRematch;
+   const rate=firstClear?1:m.finaleBoss?.35:.018;
+   const chance=random();
+   if(!(chance>=0&&chance<rate))return [];
+   const level=Math.max(31,30+5*chapter+(m.finaleBoss?5:0));
+   const pool=craftPool(a,level);
+   const fresh=pool.filter(item=>!a.gear?.collection?.includes(item.id));
+   const entries=m.finaleBoss&&fresh.length?fresh:pool;
+   if(!entries.length)return [];
+   const chosen=entries[Math.floor(random()*entries.length)];
+   if(!chosen)return [];
+   if(chosen.kit)weaponIcons().catch(()=>{});else prepare(a.job);
+   return [StoryLedger.groundGear(a,slot,chosen.id,false,m.finaleBoss?3:1)].filter(Boolean);
+  }
+  const road=map.journey?.job===a.job&&m.road&&m.source===map.journey.key&&m.roadMap===map.storyId&&m.roadSlot===slot;
+  const trophy=road&&map.journey.i===6&&m.roadBoss&&trophies.find(it=>it.job===a.job&&it.chapter===m.source&&it.monster===m.monsterId);
+  function bossLoot(loot){
+   if(trophy&&random()<.15){
+    const drop=StoryLedger.groundGear(a,slot,trophy.id);
+    if(drop)loot.push(drop);
+   }
+   if(trophy)seen.add(m);
+   return loot;
+  }
+  if(map.storyId==='barleyFields'||map.journey?.key==='ashgate')return bossLoot(harvestRoll(a,slot,map,m,random));
+  if(road&&
+      (a.job!=='warrior'||map.journey.key==='dawnwall')){
+   const {part}=map.journey;
+   if(!Number.isInteger(part)||part<0||part>3||!!m.roadBoss!==(map.journey.i===6))return [];
+   seen.add(m);
+   const chance=m.roadBoss?(m.roadRematch?.25:1):[.03,.025,.02,.018][part];
+   const roll=random();
+   if(!(roll>=0&&roll<chance))return bossLoot([]);
+   const level=10+5*(part+Number(!!m.roadBoss));
+   const pool=(a.job==='warrior'?stock:roadStock).filter(it=>it.job===a.job&&it.level===level);
+   const missing=pool.filter(it=>!a.gear?.collection?.includes(it.id));
+   const choices=m.roadBoss&&missing.length?missing:pool;
+   const item=choices[Math.floor(random()*choices.length)];
+   if(!item)return [];
+   if(item.warriorBasic)basicIcons().catch(()=>{});
+   else if(item.kit)weaponIcons().catch(()=>{});
+   else prepare(a.job);
+   return bossLoot([StoryLedger.groundGear(a,slot,item.id)].filter(Boolean));
+  }
+  if(trophy)return bossLoot([]);
   if(!enabled||map.journey?.job!==a.job||!m.road||m.source!==map.journey.key)return [];
   seen.add(m);
   if(!table.size){
@@ -404,7 +478,7 @@ window.LeafFirstJob=(()=>{
   if(s.haste&&Math.random()<.1)b.haste=3;
   let pct=basic?s.basic:s.skill;
   pct=pct||0;
-  if(s.boss&&(m.boss||m.roadBoss||m.king||m.storyBoss))pct+=s.boss;
+  if(s.boss&&(m.boss||m.finaleBoss||m.roadBoss||m.king||m.storyBoss))pct+=s.boss;
   if(s.rage&&a.hp<=maxHP()*.3)pct+=s.rage;
   if(s.pierce&&['piercing','piercingShot'].includes(kind))pct+=s.pierce;
   if(s.air&&a.vy!==0)pct+=s.air;
@@ -499,15 +573,15 @@ window.LeafFirstJob=(()=>{
  }
  // Rewards use permanent registrations, never the number of copies in the bag.
  function rewards(a){
-  if(!enabled||!eligible(a))return [];
-  const pool=items.filter(it=>!it.job||it.job===a.job);
+  if(!eligible(a))return [];
+  const pool=(a.job==='warrior'?stock:roadStock).filter(it=>it.job===a.job);
   const known=new Set(a.gear?.collection||[]),has=it=>known.has(it.id);
   const count=pool.filter(has).length,result=[];
   function add(key,name,n,total,amount){
    const id='codex.first.'+key,claimed=a.gear?.claimed?.[id]===true;
    result.push({id,name,n,total,amount,claimed,ready:!claimed&&n>=total});
   }
-  for(const [target,amount] of [[10,2],[25,4],[50,6],[pool.length,10]])
+  for(const [target,amount] of [[10,2],[20,4],[30,6],[pool.length,10]])
    add('total.'+(target===pool.length?'all':target),target===pool.length?'내 직업 전체 수집':target+'종 등록',count,target,amount);
   const groups=new Map(),grades=new Map();
   for(const it of pool){
@@ -539,10 +613,23 @@ window.LeafFirstJob=(()=>{
   if(!reward||!Number.isSafeInteger(balance)||balance<0||!Number.isSafeInteger(balance+reward.amount))return 0;
   a.gear.claimed[id]=true;
   a.gear.forgeShards=balance+reward.amount;
-  save();hud();return reward.amount;
+  if(save()===false){delete a.gear.claimed[id];a.gear.forgeShards=balance;return 0}
+  hud();return reward.amount;
  }
  function source(a,item,codex=false){
   const data=plan(item);
+  if(item.roadBasic){
+   const part=item.tier;
+   const maps=typeof MAPS==='undefined'?[]:MAPS.filter(m=>m?.journey?.job===item.job&&
+    (m.journey.i===6?m.journey.part===part-1:m.journey.hunt&&m.journey.part===part));
+   return maps.map(m=>m.name).join(' · ')||data.acquisition;
+  }
+  if(item.late){
+   const chapter=Math.max(0,Math.floor((item.level-30)/5));
+   const maps=typeof MAPS==='undefined'?[]:MAPS.filter(m=>m?.finale&&
+    (m.finale.stage===4?m.finale.chapter===chapter-1:m.finale.stage>0&&m.finale.chapter===chapter));
+   return (maps.map(m=>m.name).join(' · ')||'Lv.'+item.level+' 원정')+' · 제작';
+  }
   if(data?.questTitle)return a?.job?data.questTitle:'';
   const drops=window.LeafFirstJobDrops;
   if(codex&&(drops.isHarvestBasic(item)||drops.gateArmor.includes(item.id))){
@@ -612,5 +699,5 @@ window.LeafFirstJob=(()=>{
   return {title:item.name,tag:rarity+' · Lv. '+d.level,icon:()=>icon(item),quality,rarity,
    facts,base,source:item.starter?null:source(a,item),card:{level,options},detail:base.text+(option.rank?' · '+option.text:'')};
  }
- return Object.freeze({piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,harvestStock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({roadStock,advanced,craftPool,craft,late,kitFor,piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,harvestStock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

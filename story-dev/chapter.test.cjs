@@ -217,7 +217,7 @@ function simulateDeath(c,src){
   vm.runInContext(reaction.slice(reaction.indexOf('window.LeafFieldReaction=')),c);
   delete c.addEventListener;
   const death=src.match(/if\(p.hp<=0\)\{window.LeafFieldReaction.begin\(.*?\}\);return;\}/);
-  p.hp=0;vm.runInContext('(()=>{'+death[0]+'})()',c);
+  p.hp=0;vm.runInContext('((m)=>{'+death[0]+'})({albert:false})',c);
   assert(c.LeafFieldReaction.tick(.4));assert(!c.LeafFieldReaction.tick(.4));
  }
 function roads(n,counts,level=10){

@@ -7,10 +7,10 @@ let html=read('../overlay/dist/index.html');
 for(const [key,from,to] of rules)if(key==='index.html')html=html.replace(from,()=>to);
 const files=Array.from(html.matchAll(/src="(maps\/[-a-z]+\.js)"/g),x=>x[1]);
 const expected={
- home:[1280,720],village:[2050,720],farm:[1810,720],hill:[1760,720],
- flowers:[4500,2160],fire:[2050,720],ruins:[2050,720],wind:[4500,2160],
+ home:[1280,720],village:[3075,720],farm:[1810,720],hill:[1760,720],
+ flowers:[2250,1080],fire:[3075,720],ruins:[3075,720],wind:[4500,2160],
  training:[3000,1440],mushroom:[6000,2880],camp:[1800,720],trial:[1650,720],
- crystal:[4500,2160],cave:[2000,1080],homeYard:[2172,720]
+ crystal:[4500,2160],cave:[2000,720],homeYard:[2172,720]
 };
 function setup(){
  const p={level:4,x:400,y:574,vy:0,skills:{rock:1},story:{id:'flower',place:'flowers',status:'ready',count:0,items:[]}};
@@ -32,7 +32,7 @@ function setup(){
 }
 test('development script order installs all fifteen map sizes, leaving the original shops and prologue intact',()=>{
  const {w,s,urls}=setup();
- assert.equal(urls.length,0);
+ assert.deepEqual(urls,['assets/story/portal-flow72.webp']);
  for(const [id,size] of Object.entries(expected)){
   const m=w.MAPS[s.ids[id]];
   assert.deepEqual([m.width,m.height],size,id);
@@ -41,7 +41,7 @@ test('development script order installs all fifteen map sizes, leaving the origi
   assert.equal(m.highlands.images(),m.highlands.images());
   for(const a of m.highlands.images())assert.ok(fs.existsSync(path.join(__dirname,'dist',a.url)),a.url);
  }
- for(const id of ['village','camp'])assert.equal(w.MAPS[s.ids[id]].shop.x,922);
+ for(const [id,x] of [['village',1682],['camp',922]])assert.equal(w.MAPS[s.ids[id]].shop.x,x);
  const yard=w.MAPS[s.ids.homeYard].yard;
  assert.deepEqual([yard.spawn.x,yard.spawn.y,yard.door.x],[456,574,1756]);
  assert.equal(w.MAPS[s.ids.fire].platforms.length,w.MAPS[s.ids.ruins].platforms.length);
@@ -82,7 +82,7 @@ test('all platforms reachable with normal jumps, movement and drop-through at 30
    assert.ok(b.x>=0&&b.x+b.w<=m.width&&b.y<574,info);
    assert.ok(reached.has(b),info);
    // Even a -1000 high jump needs a full body of space at the apex.
-   if(m.height>720)assert.ok(b.y-m.cameraTop-1000**2/(2*1550)>120,info);
+   if(m.height>720)assert.ok(b.y-m.cameraTop+(m.cameraOverscan||0)-1000**2/(2*1550)>120,info);
   }
  }
 });
@@ -93,17 +93,17 @@ test('camera projects the hero, art and world targets once and resets after the 
   assert.equal(c.lift(),0);
   c.focus(m.cameraTop);c.tick(m,1);assert.equal(c.lift(),m.height-720);
   const screen=c.screen(p.x,m.cameraTop+200);
-  assert.deepEqual([screen.x,screen.y],[1120,200]);
+  assert.deepEqual([screen.x,screen.y],[1120+(m.highlands?0:w.cam%2),200]);
   const world=c.world(screen.x,screen.y);assert.deepEqual([world.x,world.y],[p.x,m.cameraTop+200]);
   c.focus(null);c.enter(m);assert.equal(c.lift(),0);
  }
  const patch=rules.map(a=>a[2]).filter(v=>v.includes('function drawStarterBackdrop(){')).at(-1);
  assert.ok(patch.indexOf('highlands.draw(')>0&&patch.indexOf('highlands.draw(')<patch.indexOf('field.draw('));
 });
-test('expanded flower sites accept an arbitrary order and survive reload, then return to the stream',()=>{
+test('compact grove flower sites accept an arbitrary order and survive reload, then return to the stream',()=>{
  const {w,p,s,enter}=setup(),m=enter('flowers');s.accept(true);
  for(const k of ['actorCue','actorPlace','actorPlayerX','actorFrom'])delete p.story[k];
- assert.ok(s.flowerPath.some(([x,y])=>x>1930&&y<-720));
+ assert.deepEqual(JSON.parse(JSON.stringify(s.flowerPath)),[[390,574],[650,474],[1375,274],[1750,174],[1040,-26]]);
  for(const index of [3,0,4,2,1]){
   [p.x,p.y]=s.flowerPath[index];
   assert.ok(p.y===574||m.platforms.some(b=>p.y===b.y&&b.x<=p.x&&b.x+b.w>=p.x));
@@ -116,7 +116,12 @@ test('known hunting IDs have distinct grounded homes in both axes with populatio
  for(const [id,q,n,species] of [['wind','patrol',25,'grass_slime'],['training','drill',14,'grass_slime'],
    ['mushroom','watch',40,'mushroom_slime'],['mushroom','hunt',40,'mushroom_slime'],['crystal','test',25,'crystal_slime'],['cave','boss',1,'corrupted_crystal_slime']]){
   const {p,w,s,enter}=setup();
-  p.story={id:q,place:id,status:'active',count:0,items:[]};
+  p.story={id:q==='patrol'?q:'patrol',place:id,status:'active',count:0,items:[]};
+  if(q!=='patrol'){
+   const row=w.LeafEquipment.huntDrops().find(r=>r.scene===id);
+   p.story.huntTrip=row.itemId;
+   vm.runInContext('Math.random=()=>.95',w);
+  }
   const m=enter(id);assert.equal(w.mobs.length,n,id);
   assert.equal(new Set(w.mobs.map(m=>m.x+'/'+m.y)).size,n);
   for(const actor of w.mobs){
@@ -139,7 +144,7 @@ test('last ledges render on the real camera plane, including maps that bind thei
     draws.push([x+r[4],y+r[5],r[6]]);
   }
  },{get:(o,k)=>o[k]??(()=>{})});
- for(const id of ['wind','training','flowers','mushroom','crystal','cave']){
+ for(const id of ['wind','training','flowers','mushroom','crystal']){
   const m=enter(id),b=m.platforms.reduce((a,c)=>a.y<c.y?a:c);
   p.x=b.x+100;p.y=b.y;w.cam=Math.floor(Math.min(m.width-1280,Math.max(0,p.x-512))/2)*2;
   s.camera.tick(m,1);draws=[];
@@ -151,7 +156,7 @@ test('last ledges render on the real camera plane, including maps that bind thei
  }
 });
 
-test('27 stages on expanded maps use playable portals, supported targets and persisted reports',
+test('17 opening stages on expanded maps use playable portals, supported targets and persisted reports',
  {skip:!process.env.LEAF_TEST_DIST},async()=>{
  const {w,p,s}=setup();
  let src=fs.readFileSync(path.join(process.env.LEAF_TEST_DIST,'game.js'),'utf8');
@@ -166,27 +171,41 @@ test('27 stages on expanded maps use playable portals, supported targets and per
  vm.runInContext(src.slice(src.indexOf('const jobLevelXp ='),src.indexOf('function characterLevelCap(')),w);
  vm.runInContext(['characterLevelCap','gainXP'].map(name=>src.split('\n').find(l=>l.startsWith('function '+name+'('))).join('\n'),w);
  Object.assign(w,{skillBudget:()=>0,jobBudget:()=>0,advancementPoints:()=>0,levelUpPending:false,JOB_GATE:100,KING_COURT:201,KING_LOBBY:202,kingFight:null,action:null,
-  StoryRewards:{show(){}},cameraForPlayer:()=>0,StoryEvents:{play:async()=>'skip'},
-  StoryDialogue:{open(q,mode,done){assert.ok(['offer','report'].includes(mode),q.id);done()}},
+  StoryRewards:{show(){}},cameraForPlayer:()=>0,StoryEvents:{active:()=>false,play:async()=>'skip'},
+  StoryDialogue:{active:()=>false,open(q,mode,done){assert.ok(['offer','report'].includes(mode),q.id);done()}},
   StoryActors:{tick(){}},StoryRaid:{tick(){}},
   StoryTrial:{active:()=>false,open(){s.accept(true);s.complete()}},
   loadMap(index,right=false){
    const m=w.MAPS[index];w.WORLD=m.width;w.platforms=m.platforms;w.mobs=[];
    Object.assign(p,{map:index,x:right?m.width-210:220,y:574,vy:0});s.arrive();
   }});
- w.MAPS[w.JOB_GATE]={name:'갈림길',min:10,width:1400};
+ w.MAPS[w.JOB_GATE]={name:'네 영웅의 전당',min:10,width:1510};
+ for(const file of ['events/consumables','gear/host'])vm.runInContext(read('dist/'+file+'.js'),w);
+ vm.runInContext('Math.random=()=>.98',w);
+ const trade=()=>{
+  let api;
+  const close=w.attachLeafGearHost({...vm.runInContext('StoryLedger.session(p,0)',w),
+   ui:{bind:host=>{api=host;return ()=>{}}},quote:()=>5,changed(){},manualEquip(){}});
+  p.x=s.marker();p.y=574;
+  assert(api.open(s.shopAt()));
+  assert(api.perform('sell',{uid:p.story.saleIds[0],quoted:5,shop:'duncan'}));
+  assert.equal(p.story.count,1);assert(api.perform('buy',{itemId:'straw_hat',quoted:5,shop:'duncan'}));
+  assert.equal(p.story.count,2);api.close();assert(api.perform('equip',{uid:p.story.hatUid}));close();
+ };
  function reload(){
   p.story=JSON.parse(JSON.stringify(p.story));s.restore();vm.runInContext('StoryLedger.restore(p)',w);
   w.loadMap(p.map);
  }
  function travel(to,left=false){
   assert.equal(s.exit(),to,s.current().id);
-  const goal=left?150:w.WORLD-150;
+  const edge=s.localPortals().find(e=>s.ids[e.to]===to);
+  const goal=edge?.x??(left?150:w.WORLD-150);
   assert.equal(s.portalX(),goal);
-  assert.match(s.instruction(),left?/왼쪽 포탈/:/오른쪽/);
+  if(edge)assert(s.instruction().includes(w.MAPS[to].name),s.instruction());
+  else assert.match(s.instruction(),left?/왼쪽 포탈/:/오른쪽/);
   p.x=goal;p.y=457;assert.equal(w.travelPortal(),false);
   p.y=574;assert(w.travelPortal());assert.equal(p.map,to);
-  assert.equal(p.x,left?w.WORLD-210:220);
+  assert.equal(p.x,edge?.arrival??(left?w.WORLD-210:220));
  }
  function interact(){
   const x=s.marker();assert.ok(x>0&&x<w.WORLD,s.current().id);
@@ -203,6 +222,7 @@ test('27 stages on expanded maps use playable portals, supported targets and per
   if(p.story.raidEnd==='farewell'){
    assert.equal(s.exit(),undefined);w.loadMap(s.ids.ruins);
   }
+  if(s.codexLesson())s.viewedCodex();
   if(!s.match())travel(s.ids[q.place],['heal','farewell','gate'].includes(q.id));
   assert.equal(p.map,s.ids[q.place]);assert.equal(p.story.status,'ready');
   interact();
@@ -211,20 +231,14 @@ test('27 stages on expanded maps use playable portals, supported targets and per
    if(q.id==='farm')s.practice('farm');
    if(q.id==='stone')p.skills.rock=1;
    for(let k=0;k<q.total;k++){
-    if(q.id==='test'){
-     let n=0;
-     while(p.level<10){
-      assert.equal(s.instruction(),'10레벨 달성하기');assert(++n<=113);hit(q);
-      if(n===70)reload();
-     }
-     assert.equal(n,79);assert.equal(s.exit(),undefined);
-    }else if(['처치','돌'].includes(q.goal))hit(q);
+    if(['처치','돌'].includes(q.goal))hit(q);
     else if(q.id==='heal')s.healed();
-    else if(q.id==='knife')assert(s.wearKnife(p.story.knifeUid));
-    else if(q.id==='stat')s.practice('stat');
-    else if(q.id==='gear'){
-     const uid=p.story.blades[1];assert(w.LeafEquipment.create({player:p,slot:0}).equip(uid));s.practice('gear',uid);
-    }else{
+    else if(q.id==='miaMana'){
+     if(k===0)assert(w.LeafConsumables.buy('mp_potion',1,0).ok);
+     else {p.mp=10;assert(w.LeafConsumables.use('mp_potion',0).ok)}
+    }else if(q.id==='knife')assert(s.wearKnife(p.story.knifeUid));
+    else if(q.id==='veronTrade'){trade();k=2}
+    else {
      const [x,y]=s.target();assert(x>=0&&x<w.WORLD);
      assert(y===574||w.platforms.some(b=>b.y===y&&b.x<=x&&x<=b.x+b.w),q.id);
      p.x=x;p.y=y;s.talk();
@@ -238,13 +252,13 @@ test('27 stages on expanded maps use playable portals, supported targets and per
   }
   assert(p.story.history[q.id],q.id);
  }
- assert.equal(Object.keys(p.story.history).length,27);assert.equal(p.level,10);
- reload();travel(w.JOB_GATE);
+ assert.equal(Object.keys(p.story.history).length,17);assert.equal(p.level,5);
+ reload();assert.equal(s.exit(),undefined);assert.equal(p.story.status,'done');
 });
 
 test('highland jumps track continuously through landing at 30, 60 and 120 Hz',()=>{
  function trace(hz){
-  const {s,p,enter}=setup(),m=enter('flowers'),c=s.camera,track=[];
+  const {s,p,enter}=setup(),m=enter('wind'),c=s.camera,track=[];
   for(let i=0;i<=2*hz;i++){
    const t=i/hz;
    p.y=t<.6?-200-650*t+775*t*t:-311;
@@ -261,7 +275,7 @@ test('highland jumps track continuously through landing at 30, 60 and 120 Hz',()
  for(const hz of [30,60,120])trace(hz).forEach((y,i)=>assert.ok(Math.abs(y-base[i])<=2));
 });
 test('fast falls stay on screen and horizontal follow settles without projection drift',()=>{
- const {w,p,s,enter}=setup(),m=enter('flowers'),c=s.camera;
+ const {w,p,s,enter}=setup(),m=enter('wind'),c=s.camera;
  p.y=-950;c.tick(m,0);
  for(let i=1;i<=120;i++){
   p.y=Math.min(574,p.y+35);
@@ -291,8 +305,11 @@ test('extended training field draws one solid path with a clipped edge and conti
 
 test('the crystal cavern uses its full panorama without a second wing or outdoor trees',()=>{
  const {enter}=setup(),m=enter('cave');
- m.highlands.extend({drawImage(){assert.fail('unexpected outdoor layer')}},720,1280,0);
- assert.ok(m.highlands.images().some(img=>img.url.endsWith('heart.webp')));
+ assert.equal(m.highlands,undefined);assert.equal(m.platforms.length,0);
+ const calls=[],g=new Proxy({drawImage:(img,...args)=>calls.push([img.url,...args]),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})});
+ m.leafField.draw(g,720,1280,0);
+ assert.deepEqual(calls.map(c=>c[0]),['assets/story/crystal-heart/seal.webp','assets/story/crystal-heart/seal.webp']);
+ assert.deepEqual(calls[1].slice(-4),[-720,574,2000,146]);
 });
 
 test('open hunting maps mix short stepping ledges and wide combat decks',()=>{
@@ -315,7 +332,9 @@ test('minimap returns only remaining fixed quest collection positions',()=>{
  const {w,p,s}=setup();
  const set=(id,place,count=0,status='active',extra={})=>{
   p.map=s.ids[place];p.story={id,place,count,status,items:[],...extra};
-  return JSON.parse(JSON.stringify(s.minimapCollectibles()));
+  const pins=JSON.parse(JSON.stringify(s.minimapCollectibles()));
+  for(const [, ,key,label] of pins){ assert.equal(key,id);assert.equal(label,s.current().goal) }
+  return pins.map(pt=>pt.slice(0,2));
  };
  const flowers=JSON.parse(JSON.stringify(s.flowerPath));
  assert.deepEqual(set('flower','flowers'),flowers);
@@ -324,20 +343,25 @@ test('minimap returns only remaining fixed quest collection positions',()=>{
  assert.deepEqual(set('flower','flowers',5,'active',{flowers:[0,1,2,3,4]}),[]);
  assert.deepEqual(set('flower','flowers',0,'ready'),[]);
  assert.deepEqual(set('flower','village'),[]);
- assert.deepEqual(set('farm','farm',1),[[867,574],[1044,574]]);
+ assert.deepEqual(set('farm','farm',1),[[780,574],[870,574],[960,574],[1050,574]]);
  assert.deepEqual(set('fruit','hill'),[[758,457]]);
- assert.deepEqual(set('avoid','training'),[[758,457]]);
+ assert.deepEqual(set('avoid','training'),[]);
  assert.deepEqual(set('ash','ruins'),[[690,574]]);
  for(const [id,place] of [['grass','farm'],['stone','hill'],['patrol','wind'],['knife','village'],['test','crystal']])
   assert.deepEqual(set(id,place),[]);
  assert.deepEqual(set('flower','flowers',0,'active',{huntTrip:'grass_slime'}),[]);
- const rule=rules.find(r=>r[2].includes('Story.minimapCollectibles()'));
- assert.ok(rule&&rule[2].includes('xPos(x)')&&rule[2].includes('yPos(y)'));
+ const rule=rules.find(r=>r[2].includes('LeafMinimap.render'));
+ assert.ok(rule&&rule[2].includes('collectibles:Story.minimapCollectibles()')&&rule[2].includes('LeafMinimap.render'));
 });
 test('expanded terrain stays populated through the penultimate kill, then clears',()=>{
  for(const [id,q] of [['wind','patrol'],['training','drill'],['mushroom','hunt'],['crystal','test']]){
   const {w,p,s,enter}=setup();
-  p.story={id:q,place:id,status:'active',count:0,items:[]};
+  p.story={id:q==='patrol'?q:'patrol',place:id,status:'active',count:0,items:[]};
+  if(q!=='patrol'){
+   const row=w.LeafEquipment.huntDrops().find(r=>r.scene===id);
+   p.story.huntTrip=row.itemId;
+   vm.runInContext('Math.random=()=>.95',w);
+  }
   const map=enter(id),size=w.mobs.length;
   for(const b of map.platforms)assert.ok(w.mobs.some(m=>Math.abs(m.x-b.x-b.w/2)<594&&Math.abs(m.base-b.y)<270),id+' '+b.x+'/'+b.y);
   const top=map.platforms.reduce((a,b)=>a.y<b.y?a:b);
@@ -406,7 +430,7 @@ test('training shadow follows both live platforms in the registered map',()=>{
 
 test('compact maps have no upper collisions, preserve arrivals, and keep the camp pier covered',()=>{
  const {w,p,s,enter}=setup();
- for(const [id,edge,arrival] of [['homeYard',2022,1962],['fire',1900,1840],['ruins',1900,1840],['camp',1650,1590],['trial',1500,1440]]){
+ for(const [id,edge,arrival] of [['homeYard',2022,1962],['fire',2925,2865],['ruins',2925,2865],['cave',1850,1790],['camp',1650,1590],['trial',1500,1440]]){
   const m=enter(id);
   assert.deepEqual([m.platforms.length,m.height,m.cameraTop],[0,720,0],id);
   assert.deepEqual([m.width-150,m.width-210],[edge,arrival],id);
@@ -421,7 +445,8 @@ test('compact maps have no upper collisions, preserve arrivals, and keep the cam
  assert.equal(camp.shop.x-66,856);assert.equal(s.shopAt(922,574).target,'camp');
  assert.deepEqual(Array.from(camp.highlands.images(),a=>a.url),['assets/story/highlands/jetty.webp','assets/story/yard/oak.webp']);
  const jetty=camp.highlands.images()[0],file=fs.readFileSync(path.join(__dirname,"dist",jetty.url));
- jetty.naturalWidth=file.readUInt16LE(26);jetty.naturalHeight=file.readUInt16LE(28);
+ assert.equal(file.toString('ascii',12,16),'VP8L');
+ jetty.naturalWidth=1+(file.readUInt32LE(21)&16383);jetty.naturalHeight=1+((file.readUInt32LE(21)>>>14)&16383);
  assert.deepEqual([jetty.naturalWidth,jetty.naturalHeight],[1774,442]);
  const draws=[],ink={addColorStop(){}};
  const ctx=new Proxy({createLinearGradient:()=>ink,createRadialGradient:()=>ink,
@@ -440,7 +465,7 @@ test('compact maps have no upper collisions, preserve arrivals, and keep the cam
 });
 test('highest ledge jumps retain headroom, then settle without moving the hill on normal jumps',()=>{
  const {w,p,s,enter}=setup(),c=s.camera;
- for(const id of ['hill','flowers','wind','training','mushroom','crystal','cave'])
+ for(const id of ['hill','flowers','wind','training','mushroom','crystal'])
  for(const hz of [30,40,60,120])for(const initial of [-650,-1000]){
   const m=enter(id),dt=Math.min(.033,1/hz);
   const deck=m.platforms.reduce((a,b)=>a.y<b.y?a:b);
@@ -473,10 +498,10 @@ test('patched engine honors both foot margins, ascent and drop-through on every 
  {skip:!process.env.LEAF_TEST_DIST},()=>{
  let game=fs.readFileSync(path.join(process.env.LEAF_TEST_DIST,'game.js'),'utf8');
  for(const [file,a,b] of rules)if(file==='game.js')game=game.replace(a,()=>b);
- const start=game.indexOf('let floor=GROUND;for(const b of platforms)');
+ const start=game.indexOf('let floor=terrainMap.harborFloor');
  const stop=game.indexOf('if(p.y>=floor)',start);
  assert.ok(start>=0&&stop>start);
- const floor=vm.runInNewContext('(platforms,p,old)=>{'+game.slice(start,stop)+'return floor}',{GROUND:574});
+ const floor=vm.runInNewContext('(platforms,p,old)=>{'+game.slice(start,stop)+'return floor}',{GROUND:574,terrainMap:{}});
  const {w}=setup();
  for(const m of w.MAPS)for(const b of m.platforms){
   const label=[m.name,b.x,b.y].join('/');

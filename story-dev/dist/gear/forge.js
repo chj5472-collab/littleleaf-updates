@@ -67,8 +67,8 @@ window.LeafForge=(()=>{
    const type=jobGear?{key:stat.key}:types[part],coins=player.coins;
    const material=jobGear&&shards===true;
    const balance=gear.forgeShards??0;
-   const required=jobGear&&!locked?window.LeafFirstJob.plan(window.LeafFirstJob.get(row.itemId)).rank*(level+1):0;
-   const cost=locked||material?0:jobGear?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId))*(level+1):costs[tier][level];
+   const required=jobGear&&!locked?E.gradeOf(row)*(level+1):0;
+   const cost=locked||material?0:jobGear?window.LeafFirstJob.price(window.LeafFirstJob.get(row.itemId),row)*(level+1):costs[tier][level];
    return {uid:row.uid,itemId:row.itemId,slot,index,tier,grade:E.gradeOf(row),baseRoll:row.baseRoll,baseColor:E.intrinsic(row)?.color,baseText:E.intrinsic(row)?.text,part,level,worn,coins,cost,
     ...(jobGear?{material,required,...(material?{balance}:{})}:{}),
     stat:type?.key,value:type&&level<=limit?(jobGear?window.LeafFirstJob.power(stat,level):E.intrinsic(row).value+level):null,

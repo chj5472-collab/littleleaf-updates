@@ -11,7 +11,8 @@
   const trial=state.current();if(trial)return trial;
   const look=window.LeafFirstJob?.load(p);
   if(look?.visible?.weapon?.starter||look?.visible?.weapon?.warriorBasic)return null;
-  return art.enhanced(look?.visible?.weapon??null,look?.weaponLevel);
+  const weapon=look?.visible?.weapon;
+  return art.enhanced(weapon?.artId?window.LeafFirstWeapons.get(weapon.artId,p.job):weapon??null,look?.weaponLevel);
  }
  let cached=null,revision=0;
  const idle=window.requestIdleCallback?fn=>window.requestIdleCallback(fn,{timeout:160}):fn=>setTimeout(fn,20);

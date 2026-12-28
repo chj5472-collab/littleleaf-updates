@@ -19,21 +19,24 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   return null;
  }
  // These entries are display-only. Keep them outside the adventurer bonus IDs.
- function laterGroups(job,known){
+ function laterGroups(job,known,player){
   const armor=window.LeafSharedArmor,first=window.LeafFirstJob;
   if(!armor||!first)return [];
   const groups=new Map();
   const warrior=job==='warrior';
   const pool=warrior?[...first.stock,...armor.items.filter(it=>it.set),...first.legacy.filter(it=>known.includes(it.id))]:[...armor.items];
   if(Object.hasOwn(jobs,job))pool.push(...armor.exclusive,...window.LeafFirstWeapons.list(job));
+  if(!warrior&&job)pool.push(...(first.roadStock||[]).filter(it=>it.job===job));
+  if(job)pool.push(...(first.trophies||[]).filter(it=>it.job===job&&window.LeafFirstJobDrops?.get(it)));
+  if(first.advanced?.(player))pool.push(...first.late.filter(it=>it.job===job&&(!it.kit||it.kit===first.kitFor(player))));
   for(const item of pool){
    if(item.job&&item.job!==job||item.set&&!first.wearable(item))continue;
    const plan=first.plan(item);
-   if(!item.set&&plan.rarity!=='common')continue;
-   const key=item.warriorBasic?item.group:item.set||'ordinary';
+   if(!item.set&&!item.chapter&&(!known.includes(item.id)||plan.rarity!=='common'))continue;
+   const key=item.roadBasic||item.warriorBasic?item.group:item.chapter?'trophy':item.set||'ordinary';
    if(!groups.has(key))groups.set(key,{
-    title:item.warriorBasic?item.group+' 기본 장비':item.set?setTitle(item.group):warrior?'기존 일반 장비':'일반 장비',
-    basic:item.warriorBasic,level:item.set||item.warriorBasic?plan.level:0,job:item.job,rows:[]
+    title:item.roadBasic||item.warriorBasic?item.group+' 기본 장비':item.chapter?'보스 고유 망토':item.set?setTitle(item.group):warrior?'기존 일반 장비':'일반 장비',
+    basic:item.roadBasic||item.warriorBasic,level:item.set||item.warriorBasic?plan.level:0,job:item.job,rows:[]
    });
    groups.get(key).rows.push({item,plan});
   }
@@ -107,7 +110,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   // Choosing a destination sizes the hidden class sets. Only landing reveals outlines.
   const arrived=arrivalJob(player.story);
   const route=arrived||player.story?.journal?.windhaven?.destinationJob;
-  const groups=laterGroups(advanced?player.job:route,player.gear?.collection||[]);
+  const groups=laterGroups(advanced?player.job:route,player.gear?.collection||[],player);
   const entries=groups.flatMap(group=>group.rows.map(row=>({...row,group})));
   const collection=new Set((player.gear?.collection||[]).filter(id=>advanced||window.LeafFirstJob?.offer?.(id)));
   const total=ids.length+entries.length;
@@ -132,8 +135,8 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
    const best=window.LeafEquipment.bestGrade(player.gear,item.id);
    return {title:item.name,icon:()=>first.icon(item),
     tag:'Lv.'+plan.level+' · '+(best?window.LeafEquipment.gradeNames[best-1]:plan.rarityName)+' · '+(item.label||parts[item.slot]),
-    detail:plan.statText+(item.id==='shared_vampire_cape'?' · 20년 동안 한 가족을 지켜 온 낡은 망토. 안쪽에는 서툰 글씨로 한 사람의 이름이 수없이 적혀 있다.':''),source:item.id==='shared_vampire_cape'?'보리여울 · 돌아오지 않는 아버지 마지막 의뢰':plan.level===10||item.set==='vampire'||item.warriorBasic&&[15,20,25].includes(plan.level)?first.source(player,item,true):plan.questTitle,
-    facts:[...(item.job?[['착용 직업',jobs[item.job]]]:[]),
+    detail:plan.statText+(item.id==='shared_vampire_cape'?' · 20년 동안 한 가족을 지켜 온 낡은 망토. 안쪽에는 서툰 글씨로 한 사람의 이름이 수없이 적혀 있다.':''),source:item.late||item.roadBasic||item.chapter?first.source(player,item,true):item.id==='shared_vampire_cape'?'보리여울 · 돌아오지 않는 아버지 마지막 의뢰':plan.level===10||item.set==='vampire'||item.warriorBasic&&[15,20,25].includes(plan.level)?first.source(player,item,true):plan.questTitle,
+    facts:[...(item.chapter?[[item.skill,item.description]]:[]),...(item.job?[['착용 직업',jobs[item.job]]]:[]),
      ...(item.set?[['세트',group.title]]:[]),
      ...setRows(item,plan)]};
   }
@@ -150,6 +153,14 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
    const stats=el('div','ll-compare');
    if(data.source)stats.append(sourceRow(data.source));
    stats.append(el('div','lc-base',data.detail),info.facts(data));
+   if(advanced&&first.rewards){
+    for(const r of first.rewards(player).filter(x=>x.ready)){
+     const take=btn(r.name+' · 강화석 +'+r.amount,()=>{
+      if(active()&&side.contains(take)&&first.claimReward(player,slot,r.id))designDetail(i);
+     });
+     stats.append(take);
+    }
+   }
    side.replaceChildren(line,scene,stats);
    side.scrollTop=0;
   }
@@ -302,8 +313,8 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   const tabs=el('div','lc-library-tabs');
   tabs.setAttribute('role','group');tabs.setAttribute('aria-label','도감 종류');
   const content=el('div','lc-library-content'),summary=progress(book.size);
-  const empty=el('p','lc-placeholder');
-  const modes=[['known','장비 도감'],['monster','몬스터 도감'],['achievement','업적']];
+  const empty=el('p','lc-placeholder'),extra=el('section','lc-life');
+  const modes=[['known','장비 도감'],['monster','몬스터 도감'],['gather','채집 도감'],['explore','탐험 도감'],['craft','제작'],['achievement','업적']];
   const tools=root.closest('#inventoryPanel').querySelector('.lc-search');
   const input=tools.querySelector('input');
   input.value=view.query||'';
@@ -313,12 +324,14 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
    const equipment=mode==='known';
    for(const b of tabs.children)pressed(b,b.dataset.mode===mode);
    layout.hidden=summary.hidden=tools.hidden=!equipment;
-   empty.hidden=equipment;
+   empty.hidden=mode!=='intro';
+   extra.hidden=equipment||mode==='intro';
+   extra.replaceChildren();
    if(equipment){
     list();
     if(clicked)Story.viewedCodex();
-   }else empty.textContent=mode==='intro'?'장비 도감 탭을 눌러 수집한 장비를 확인하세요.':
-    modes.find(([id])=>id===mode)[1]+' · 준비 중입니다.';
+   }else if(mode==='intro')empty.textContent='장비 도감 탭을 눌러 수집한 장비를 확인하세요.';
+   else window.LeafLife.mount(extra,mode,view,()=>live()&&view.catalogMode===mode,select);
   }
   for(const [id,title] of modes){
    const b=btn(title,()=>select(id,true),'ll-button lc-library-tab');
@@ -332,7 +345,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   }
   input.oninput=search;
   tools.querySelector('button').onclick=()=>{search();input.focus();input.select()};
-  content.append(layout,empty);box.append(summary,tabs,content);root.replaceChildren(box);
+  content.append(layout,empty,extra);box.append(summary,tabs,content);root.replaceChildren(box);
   grid.onscroll=side.onscroll=root.onscroll=info.hide;
   select(view.catalogMode||(Story.codexLesson()?'intro':'known'));
  };

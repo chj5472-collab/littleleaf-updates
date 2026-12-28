@@ -273,6 +273,7 @@ window.LeafFieldOutfit=(()=>{
    metal,s.job==='warrior'?metal:cape?.rgb];
   let head=hat&&(!hat.starter||pack.hatArt?.naturalWidth)&&window.LeafHatFit.job(s,k);
   const profile=hatIndex(hat),direction=facing(s,k);
+  const banded=hat?.roadBasic&&(s.job==='fighter'||s.job==='mage'&&hat.index===6);
   // The brow joint sits toward the leading temple on a turn. Centre
   // the skull before mirroring and keep a rear band level with the nape.
   if(head&&profile>=0&&direction!=='side'){
@@ -288,7 +289,7 @@ window.LeafFieldOutfit=(()=>{
   if(wrap&&direction==='side'&&head.angle<-.1)head={...head,angle:-.1+(head.angle+.1)*.35};
   const cs=head&&Math.cos(head.angle),sn=head&&Math.sin(head.angle);
   function stamp(it,x,y,width,height,cut=96){
-   if(it.kit&&it.set==="lion"){window.LeafFirstJob.draw(g,it,x,y,width);return}
+   if(it.kit&&(it.roadBasic||it.set==="lion")){window.LeafFirstJob.draw(g,it,x,y,width);return}
    if(it.warriorBasic){
     const [a,b]=it.rect;g.drawImage(atlas,a,b,96,cut,x,y,width,height);
    }else window.LeafSharedArmor.stamp(g,it,x,y,width,height,cut);
@@ -338,7 +339,7 @@ window.LeafFieldOutfit=(()=>{
     const i=4*(y*w+x);if(!d[i+3])continue;
     const id=mask[row+Math.floor((x+.5)/sx)],rgb=palettes[id];
     const ax=l+x/sx,ay=t+y/sy;
-    if(head&&profile!==8&&(id===1||s.job==='warrior'&&id===0&&d[i+3]<170)){
+    if(head&&!banded&&profile!==8&&(id===1||s.job==='warrior'&&id===0&&d[i+3]<170)){
      const dx=ax-head.x,dy=ay-head.y;
      const across=dx*cs+dy*sn,down=dy*cs-dx*sn;
      if(wrap){
@@ -477,7 +478,20 @@ window.LeafFieldOutfit=(()=>{
    const width=stance?Math.max(head.width*.92,Math.min(head.width,cap)):head.width;
    head={...head,width:Math.max(head.width*.805,width*ratio),x:head.x+head.width*dx,y:head.y-head.width*lift};
   }
-  if(head&&hat.starter&&direction!=='front'&&s.move!=='front'){
+  if(head&&hat.roadBasic){
+   // Headbands follow the brow and leave the hair above them intact.
+   const width=head.width*1.26;
+   g.save();g.translate(head.x,head.y-.035*width);g.rotate(head.angle);
+   if(banded){
+    g.beginPath();g.rect(-width*.49,-width*.26,width,width*.29);g.clip();
+    stamp(hat,-width*.49,-width*(.26+.29*10/42),width,width*.29*52/42,52);
+   }else{
+    if((s.job==='archer'&&hat.index===0)!==(direction==='left'))g.scale(-1,1);
+    const height=width*hat.cut/113;
+    stamp(hat,-width*.5,-height,width,height,hat.cut);
+   }
+   g.restore();
+  }else if(head&&hat.starter&&direction!=='front'&&s.move!=='front'){
    g.save();
    if(direction==='left'){g.translate(head.x*2,0);g.scale(-1,1)}
    g.globalCompositeOperation='destination-over';window.LeafHatFit.draw(g,head,hat.id,true,pack.hatArt);
@@ -535,13 +549,14 @@ window.LeafFieldOutfit=(()=>{
  function prepare(actor,sex,items){
   const job=actor.job,kit=job==='fighter'?'unarmed':actor.equipment?.weapon||'unarmed';
   const stages=Object.values(items).filter(it=>it.starter).map(it=>it.stage);
-  const key=job+'/'+sex+'/'+kit+'/'+[...new Set(stages)].sort().join('')+'/'+(items.hat?.starter?items.hat.id:'')+'/'+(items.weapon?.starter||items.weapon?.set==='lion'?items.weapon.id:'');
+  const key=job+'/'+sex+'/'+kit+'/'+[...new Set(stages)].sort().join('')+'/'+(items.hat?.starter?items.hat.id:'')+'/'+(items.weapon?.starter||items.weapon?.roadBasic||items.weapon?.set==='lion'?items.weapon.id:'')+'/'+Number(Object.values(items).some(it=>it.job&&!it.warriorBasic&&!it.kit));
   if(pack?.key!==key){
    pack?.controller.abort();
    const profile=parts[job],controller=new AbortController();
    const next=pack={key,controller};
    next.ready=Promise.all([(profile.loadPack??profile.load)(sex,kit,controller.signal),
-    job==='warrior'?window.LeafFirstJob.basicIcons():null,window.LeafSharedArmor.ready,loadProfiles(),window.LeafFirstJob.starterReady?.(items),items.weapon?.set==="lion"?window.LeafFirstJob.weaponIcons():null])
+    job==='warrior'?window.LeafFirstJob.basicIcons():null,window.LeafSharedArmor.ready,loadProfiles(),window.LeafFirstJob.starterReady?.(items),items.weapon?.roadBasic||items.weapon?.set==="lion"?window.LeafFirstJob.weaponIcons():null,
+    Object.values(items).some(it=>it.job&&!it.warriorBasic&&!it.kit)?window.LeafSharedArmor.prepare(job):null])
     .then(([index,atlas,,,art])=>{if(pack===next)Object.assign(next,{index,atlas,...art})})
     .catch(e=>{if(!controller.signal.aborted)console.warn('필드 장비 원본 로드 실패',key,e)});
   }
@@ -610,7 +625,7 @@ window.LeafFieldOutfit=(()=>{
  function scene(signal){
   const actor=p;
   if(!actor?.job||actor.secondJob||!parts[actor.job])return null;
-  const items=window.LeafFirstJob.load(actor).items;
+  const items=window.LeafFirstJob.load(actor).visible;
   if(!Object.keys(items).length)return null;
   const sex=custom.gender==='female'?'female':'male',slot=activeCharacterSlot;
   const ready=prepare(actor,sex,items);
@@ -620,7 +635,7 @@ window.LeafFieldOutfit=(()=>{
   const valid=()=>{
    if(signal?.aborted||actor!==p||slot!==activeCharacterSlot||p.secondJob||
       sex!==(custom.gender==='female'?'female':'male'))return false;
-   const current=window.LeafFirstJob.load(actor).items;
+   const current=window.LeafFirstJob.load(actor).visible;
    if(owner===frames&&current===items)return true;
    if(frames?.pack!==owner.pack||frames.actor!==actor||frames.uniform!==owner.uniform||
       frames.items!==current||Object.keys(current).length!==Object.keys(items).length||
@@ -675,7 +690,7 @@ window.LeafFieldOutfit=(()=>{
      StoryEvents.drawOutfit?.(g,x,y,scale))return;
   if(npc||front||painting||!p?.job||p.secondJob||!parts[p.job]||window.LeafSharedWear.preview()||window.LeafWeaponWear?.preview())
    return native.apply(this,arguments);
-  const items=window.LeafFirstJob.load(p).items;
+  const items=window.LeafFirstJob.load(p).visible;
   if(!Object.keys(items).length){pack?.controller.abort();pack=frames=null;return native.apply(this,arguments)}
   prepare(p,custom.gender==='female'?'female':'male',items);
   painting=true;

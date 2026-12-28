@@ -175,7 +175,7 @@ test('contact, skill and shield hits fail even after healing, dodging succeeds',
   Object.assign(c,{m:start(),oni:false,action:null,StoryCrystal:{tick:()=>skill},immune,dt:.02,mobArt:true,time:1,
    incomingDamage:n=>n,absorbIceDamage:n=>absorb?0:n,recordAdventurerHit(){},showPlayerDamage(){}});
   Object.assign(c.p,{x,y:574});
-  vm.runInContext(code,c);
+  vm.runInContext('(function(){'+code+'})()',c);
   c.p.hp=90;assert.equal(kill(c.m),success);
  }
 });

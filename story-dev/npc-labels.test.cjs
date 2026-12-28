@@ -25,22 +25,22 @@ test('town NPC and merchant names do not change when approached; portal tags rem
  f.foreground(ctx,'windhaven',0,5400,0);const first=calls.splice(0);
  p.x=3050;f.foreground(ctx,'windhaven',0,5400,0);assert.deepEqual(calls.splice(0),first);
  const labels=first.filter(x=>x[0]==='text').map(x=>x[1]);
- assert.deepEqual(labels,['로한 · 무기 상점','아스트리드 · 방어구 상점','네리 · 잡화 상점','보든 · 대장간','레온']);
+ assert.deepEqual(labels,['로한 · 무기 상점','아스트리드 · 방어구 상점','네리 · 잡화상점','보든 · 대장간','레온']);
  assert(portalTags.length>0);
  const n={npcName:'베론',target:'veron',role:'상점',x:448,y:574};
  f.merchantTag(ctx,n,0,1280);assert.equal(calls.at(-1)[1],'베론 · 농장 상점');
 });
 test('legacy NPCs, mentors, job-town NPCs and Leon use the common name renderer',()=>{
- assert(roads.includes("Story.npcName?.(g,name,actorX(),438)"));
- assert(roads.includes("Story.npcName?.(g,'대장장이 · 대장간',smithX,438)"));
- assert(trial.includes("Story.npcName?.(ctx,'레온',x,GROUND-154)"));
+ assert(roads.includes("Story.npcName?.(g,name,actorX(),438,undefined,'offer')"));
+ assert(roads.includes("Story.npcName?.(g,'대장장이 · 보급품',smithX,438)"));
+ assert(roads.includes("Story.npcName?.(g,'레온',actorX(),438)"));
  assert(!story.includes("const action=ready?'대화':report?'보고':'도움말'"));
  let code=fs.readFileSync(__dirname+'/../overlay/dist/game.js','utf8');
  for(const [file,a,b] of require('./rules.json'))if(file==='game.js'){
   assert.equal(code.split(a).length,2,a);code=code.replace(a,()=>b);
  }
- assert(code.includes('Story.npcName(ctx,fieldNpcName(),350,npcTop-16)'));
- assert(code.includes('Story.npcName(ctx,name,x,GROUND-124*fieldArtScale.npc-13)'));
+ assert(code.includes('Story.npcName(ctx,fieldNpcName(),350,npcTop-16,undefined,p.rewards[p.map]?null:'));
+ assert(code.includes('Story.npcName(ctx,name,x,GROUND-120-16)'));
  assert(!code.includes("text(ctx,keyName(bindings.talk)+' · 대화',350"));
  new vm.Script(code);
 });

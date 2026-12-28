@@ -212,9 +212,9 @@ const Windhaven=(()=>{
   if(l&&l.x>=view-90&&l.x<=view+width+90)StoryActors.sprite('레온',l.x,p.x<l.x?-1:1);
   if(StoryDialogue.active()||StoryEvents.active())return;
   for(const n of residents){
-   if(n.x<view-130||n.x>view+width+130)continue;
+   if(n.x<view||n.x>view+width)continue;
    const label=n.npcName+(n.npcId==='leon'?'':' · '+n.role);
-   Story.npcName?.(g,label,n.x,n.y-146,undefined,n.npcId==='windhaven_smith'&&window.LeafChapter?.current()?.targetNpcId===n.npcId?'active':null);
+   Story.npcName?.(g,label,labelCenter(n.x,label,view,width),n.y-146,undefined,n.npcId==='windhaven_smith'&&window.LeafChapter?.current()?.targetNpcId===n.npcId?'active':null);
   }
   for(const e of current().portals){
    if(e.x<view-110||e.x>view+width+110)continue;
@@ -222,12 +222,17 @@ const Windhaven=(()=>{
    TownArt.tag(g,e.x,362,e.label+(ok?'':' · 잠김'),ok?'#bfffe9':'#ffda98',view,width);
   }
  }
+ function labelCenter(x,label,view,width){
+  const margin=Math.min(width/2,16+label.length*8);
+  return Math.min(view+width-margin,Math.max(view+margin,x));
+ }
  function merchantTag(g,n,view,width){
   if(StoryDialogue.active()||StoryEvents.active())return;
-  if(n.x<view-130||n.x>view+width+130)return;
+  if(n.x<view||n.x>view+width)return;
   const role=n.target==='veron'?'농장 상점':n.role;
   const offer=n.target==='camp'&&window.LeafChapter?.current()?.targetNpcId==='camp';
-  Story.npcName?.(g,n.npcName+' · '+role,n.x,n.y-146,undefined,offer?'offer':null);
+  const label=n.npcName+' · '+role;
+  Story.npcName?.(g,label,labelCenter(n.x,label,view,width),n.y-146,undefined,offer?'offer':null);
  }
  function npc(id){return people.find(n=>n.npcId===id)}
  function say(person,finish){

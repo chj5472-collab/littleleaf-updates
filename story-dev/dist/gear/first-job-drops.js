@@ -73,7 +73,7 @@
   if(item?.id==='shared_vampire_cape')return null;
   if(isHarvestBasic(item))return harvestPlan(item,true);
   if(gateArmor.includes(item?.id))return harvestPlan(item,false);
-  if(root.LeafFirstJob?.enabled===false)return null;
+  if(root.LeafFirstJob?.enabled===false&&!item?.chapter)return null;
   const plan=root.LeafFirstJobGearData?.get(item);
   if(!plan||!Array.isArray(roads)||!roads.length)return null;
   if(item.chapter){

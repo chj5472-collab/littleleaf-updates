@@ -1,0 +1,117 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+function world(){
+ let now=1_000_000;
+ const math=Object.create(Math);math.random=()=>.5;
+ const c={Math:math,Date:class extends Date{static now(){return now}},performance,
+  p:{x:1100,y:574,level:60,map:0,hp:90,job:'warrior',secondJob:'paladin',coins:0,gear:{version:1,inventory:[],collection:[]},story:{}},
+  started:true,activeCharacterSlot:0,menuOpen:null,GROUND:574,cam:0,W:1280,MAPS:[],mobs:[],keys:new Set(),action:null,
+  bindings:{left:'ArrowLeft',right:'ArrowRight'},Story:{paused:false,control:()=> 'SPACE'},
+  save(){c.saved=JSON.stringify(c.p);return true},msg(t){c.last=t},hud(){},Image:class{naturalWidth=20;async decode(){}cloneNode(){return new this.constructor()}},
+  ctx:new Proxy({measureText:()=>({width:88}),ellipse(...args){assert.equal(args.length,7)}},{get:(o,k)=>o[k]??(()=>{})})};
+ c.window=c;vm.createContext(c);
+ for(const file of ['gear/materials','events/consumables','maps/roads30','events/life'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/'+file+'.js','utf8'),c,{filename:file});
+ for(let chapter=0;chapter<6;chapter++)for(let stage=0;stage<5;stage++)c.MAPS.push({
+  storyId:'finale_'+chapter+'_'+stage,finale:{chapter,stage},width:3200+((chapter+stage)%3)*260,
+  name:'field '+stage,min:30+chapter*5,groundY:574});
+ const road=c.LeafRoads,life=c.LeafLife,p=c.p;
+ function gather(map,kind){
+  p.map=map;const field=c.MAPS[map],n=road.gatherNodes(field).find(n=>n.kind===kind);
+  c.cam=n.x-280;p.x=n.x-35;
+  assert(road.beginGather());road.sign();
+  for(let i=0;i<23;i++)road.tick(.1);
+  return n;
+ }
+ return {c,road,life,p,gather,advance:ms=>now+=ms};
+}
+test('eighteen expedition fields have a full set of reachable resources, never at portals or clues',()=>{
+ const {c,road}=world();
+ const ids=new Set();
+ for(const map of c.MAPS){
+  const nodes=road.gatherNodes(map);
+  if([0,4].includes(map.finale.stage)){assert.equal(nodes.length,0);continue}
+  assert.equal(nodes.length,4);
+  for(const n of nodes){
+   ids.add(n.itemId);assert(c.LeafMaterials.get(n.itemId).image.src.startsWith('data:image/'));
+   assert(n.x>=330&&n.x<=map.width-330&&n.y===574);
+   assert(!nodes.some(other=>other!==n&&Math.abs(other.x-n.x)<150));
+   if(map.finale.stage===2)assert(![740,1590,2430].some(x=>Math.abs(x-n.x)<190));
+  }
+ }
+ assert.equal(ids.size,19);
+});
+test('gather, reload, cooldown, craft, stacked supplies, optional rewards and no extra payment',()=>{
+ const {c,life,p,gather,advance}=world();
+ const node=gather(1,0);
+ p.story=JSON.parse(c.saved).story;gather(1,0);
+ assert.equal(p.story.materials[node.itemId],1);
+ assert(life.craft(p,0,4,'heal'));assert.equal(p.story.consumables.counts.hp_potion,4);
+ assert.equal(p.story.materials[node.itemId],0);assert.equal(p.story.life.counts[node.itemId],1);
+ assert(!life.craft(p,0,4,'heal'));
+ advance(60000);gather(1,0);assert(life.craft(p,0,4,'heal'));assert.equal(p.story.consumables.counts.hp_potion,8);
+ gather(1,1);gather(1,2);assert(life.reward(p,0,'field'));assert(!life.reward(p,0,'field'));assert.equal(p.coins,40);
+ assert(life.craft(p,0,4,'forge'));assert.equal(p.gear.forgeShards,4);
+ c.Math.random=()=>.1;gather(1,3);assert.equal(p.story.materials.gather_amber,1);
+ assert(life.reward(p,0,'amber'));assert.equal(p.coins,120);
+});
+test('cancel, unsupported slots, stack limits and failed storage never destroy materials',()=>{
+ const {p,c,road,life,gather}=world();
+ p.map=2;p.x=road.gatherNodes(c.MAPS[2])[0].x;assert(road.beginGather());c.activeCharacterSlot=1;
+ road.tick(.1);c.activeCharacterSlot=0;assert(!p.story.materials);
+ gather(1,0);assert(!life.craft(p,2,4,'heal'));
+ c.save=()=>false;assert(!life.craft(p,0,4,'heal'));assert.equal(p.story.materials.gather_4_herb,1);
+ assert(!p.story.consumables);gather(1,1);assert(!p.story.materials.gather_4_ore);
+ c.save=()=>true;p.story.consumables={version:1,counts:{hp_potion:999},until:{},visited:{}};
+ assert(!life.craft(p,0,4,'heal'));assert.equal(p.story.materials.gather_4_herb,1);
+});
+test('craft routes use real slot and max level rules; rollback keeps live ledger references',()=>{
+ const {p,c,life}=world();
+ p.story.materials={gather_9_ore:10,gather_9_crystal:6,gather_wood:2};
+ const inv=p.gear.inventory,collection=p.gear.collection;
+ c.LeafFirstJob={craftPool:(hero,l)=>l===60?[{id:'blade',name:'검'}]:[],craft(hero,slot,id){
+  assert.equal(slot,0);assert.equal(id,'blade');collection.push(id);return inv.push({itemId:id});
+ }};
+ p.level=59;assert(!life.craft(p,0,9,'gear/blade'));
+ p.level=60;c.save=()=>false;assert(!life.craft(p,0,9,'gear/blade'));assert.equal(inv.length,0);
+ assert.equal(collection.length,0);assert.equal(p.story.materials.gather_9_ore,10);
+ c.save=()=>true;assert(life.craft(p,0,9,'gear/blade'));assert.equal(inv.length,1);
+ assert.equal(p.story.materials.gather_9_ore,6);assert.equal(p.gear.inventory,inv);
+});
+test('warrior harvesting works after the harvest village, and east road fields share existing icons',()=>{
+ const {c,p,road,gather}=world();
+ p.secondJob=null;p.level=19;
+ c.LeafHarvest={unlocked:()=>true};
+ const i=c.MAPS.push({harvest:{},journey:{hunt:{},job:'warrior',key:'ashgate'},storyId:'barleyWaves',width:4500,min:15})-1;
+ const n=road.gatherNodes(c.MAPS[i])[0];p.map=i;p.x=n.x;assert(road.beginGather());
+ c.MAPS.push({storyId:'dewbrookMeadow',width:4500,prairie:'dewFrog',min:13});
+ p.map=i+1;road.tick(.1);gather(i+1,0);
+ assert.equal(p.story.materials.gather_0_herb,1);assert.equal(p.story.materials[n.itemId],undefined);
+});
+test('monster journal only accepts settled kills from this expedition field',()=>{
+ const {c,p,life,road}=world();p.map=4;
+ const m={monsterId:'finale_0_4_mob',finale:true,alive:false,paid:true},id='finale/'+m.monsterId;
+ life.recordKill(m);assert(!p.story.monsterBook);
+ c.mobs.push(m);life.recordKill(m);assert.equal(road.knowledge(p,id).kills,1);
+ p.map=3;life.recordKill(m);assert.equal(road.knowledge(p,id).kills,1);
+});
+test('craft with actual ledger · materials, grade, rollback, save and equipment',()=>{
+ const {c,p,life}=world();p.equipment={weapon:'swordShield',armor:false};
+ Object.assign(c,{maxHP:()=>500,maxMP:()=>500,currentWeapons:()=>({swordShield:{}}),refreshMenus(){}});
+ for(const name of ['model','ledger','weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','options']){
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/'+name+'.js','utf8'),c);
+ }
+ const ledger=vm.runInContext('StoryLedger',c),session=ledger.session(p,0);
+ const rows=life.recipes(p,9).filter(r=>r.gear?.level===60);
+ assert.equal(rows.length,7);const row=rows.find(r=>r.gear.slot==='weapon');
+ assert.equal(row.gear.kit,'swordShield');
+ p.story.materials={gather_9_ore:4,gather_9_crystal:3,gather_wood:1};
+ const save=c.save;c.save=()=>false;assert(!life.craft(p,0,9,row.key));
+ assert.equal(session.gear.inventory.length,0);assert(!session.gear.collection.includes(row.gear.id));
+ assert.equal(p.story.materials.gather_9_crystal,3);
+ c.save=save;assert(life.craft(p,0,9,row.key));assert.equal(session.gear.inventory.length,1);
+ const saved=JSON.parse(c.saved),weapon=saved.gear.inventory[0];
+ assert.equal(c.LeafEquipment.gradeOf(weapon),2);assert.equal(weapon.itemId,row.gear.id);
+ assert.equal(saved.story.materials.gather_9_ore,0);assert(saved.gear.collection.includes(row.gear.id));
+ c.menuOpen='inventory';assert(c.LeafFirstJob.equip(p,0,'weapon',weapon.uid));assert.equal(p.equipment.weapon,'swordShield');
+});

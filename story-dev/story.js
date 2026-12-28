@@ -15,7 +15,7 @@ const StoryCamera=(()=>{
  function tick(map,t){
   if(scene!==map)enter(map);
   // The short hill needs overscan only above the apex of a regular jump.
-  const ceiling=focusY==null&&jumpRoom?jumpRoom:limit;
+  const ceiling=focusY==null?(jumpRoom||limit+(map?.cameraOverscan||0)):limit;
   if(!ceiling)return;
   const dt=last==null?0:Math.min(.08,Math.max(0,t-last));
   const target=jumpRoom?220-p.y:390-p.y;
@@ -500,6 +500,7 @@ const Story=(()=>{
    // A full recovery makes the use button unavailable. Keep the action manual.
    if(p.hp>=maxHP()&&p.mp>=maxMP())p.hp=Math.max(1,p.hp-1);
   }
+  if(MAPS[p.map].finale)return LeafFinale.enter();
   if(MAPS[p.map].journey)return LeafRoads.enter();
   if(here()){
    MAPS[p.map].groveArt?.enter();
@@ -1439,6 +1440,7 @@ const Story=(()=>{
  }
  function scenery(){
   npcLabel=null;
+  if(MAPS[p.map].finale)return;
   if(MAPS[p.map].albertArena){
    drawTravelPortal(75,'보리여울 마을','전투 이탈');
    return;
@@ -1552,7 +1554,7 @@ const Story=(()=>{
    const label=q.npc+(q.npc==='던컨'&&shop?.target==='duncan'?' · 장비 상점':'');
    const width=Math.max(36,16+label.length*16);
    if(place==='cave')npcLabel={left:x-width/2,right:x+width/2,top:GROUND-158,bottom:GROUND-134};
-   npcName(ctx,label,x,GROUND-146,undefined,npcQuestState(x));ctx.restore()}
+   npcName(ctx,label,Math.min(view+W-width/2,Math.max(view+width/2,x)),GROUND-146,undefined,npcQuestState(x));ctx.restore()}
   }
   let pt=target();
   if(pt&&groveArt){

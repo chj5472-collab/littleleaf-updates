@@ -49,7 +49,7 @@
   dragon:[[2,'치명타 데미지 +12%'],[4,'스킬 피해 +5%'],[6,'보스 피해 +6%'],[7,'궁극기 피해 +8%']]
  });
  function applySet(id,worn,plus){
-  for(const [required,,key,value] of effects[id]||[])
+  for(const [required,,key,value] of highSets.get(id)||effects[id]||[])
    if(key&&worn>=required)plus(key,value);
  }
  function sharedPlan(item){
@@ -69,10 +69,62 @@
   weapon:[8,10,12,15,18],hat:[1,1,2,2,3],shirt:[3,4,5,6,8],pants:[20,30,40,50,65],
   gloves:[1,1,2,2,3],boots:[1,2,2,3,3],cape:[5,7,9,11,13]
  };
+ // Each expedition has a distinct seven-piece loadout. Use the published atlas
+ // coordinates directly; the two old outfit series remain readable in legacy saves.
+ const tiers=[31,35,40,45,50,55,60];
+ const family={
+  warrior:['lion','citadel'],mage:['stars','sun'],archer:['grove','falcon'],fighter:['tiger','dragon']
+ };
+ const specialties={
+  warrior:[['방어력 +8%','guard',8],['받는 피해 −4%','reduce',4]],
+  mage:[['최대 MP +10%','mpPct',10],['스킬 재사용 대기시간 −5%','cooldown',5]],
+  archer:[['치명타 확률 +4%p','critChancePct',4],['공중 피해 +10%','air',10]],
+  fighter:[['기본 공격 피해 +5%','basic',5],['연속 타격 피해 +8%','chain',8]]
+ };
+ const highStats={weapon:[21,25,30,36,42,49,57],hat:[3,4,4,5,5,6,7],shirt:[9,11,13,15,17,19,22],
+  pants:[70,85,100,115,130,150,175],boots:[3,4,4,5,5,6,7],gloves:[3,4,4,5,5,6,7],cape:[14,15,16,18,20,22,25]};
+ const endgameNames=['길잡이','안개 너머','별자리','깊은 맹세','밤의 파수','새벽의 불꽃','마지막 잎새'];
+ const highSets=new Map();
+ const firstNames={
+  mage:['마법 견습생','물결 서기','별의 기록관','유성의 술사','아르카나 현자'],
+  archer:['숲길 정찰병','백각 추적자','갈대 파수꾼','소금바람 사수','솔바람 대장'],
+  fighter:['수련 문도','불씨 권사','파도 무사','강철 투사','청운도 사범']
+ };
+ function roadSeries(armor,weapons){
+  const stock=[];
+  for(const [job,groups] of Object.entries(firstNames))for(const [tier,group] of groups.entries()){
+   const source=family[job][tier>=3?1:0],level=10+5*tier;
+   for(const it of [...armor.exclusive,...weapons].filter(it=>it.set===source)){
+    const label=it.label||it.name.slice(it.group.length).trim();
+    stock.push(Object.freeze({...it,group,tier,level,set:'basic_'+level,roadBasic:true,artId:it.id,
+     id:job+'_basic_'+level+'_'+(it.kit||it.slot),name:group+'의 '+label}));
+   }
+  }
+  return Object.freeze(stock);
+ }
+ function expedition(armor,weapons){
+  const list=[];
+  for(const [job,sets] of Object.entries(family))for(const [tier,level] of tiers.entries()){
+   const source=sets[tier<3?0:1],set='trail_'+job+'_'+level;
+   const spec=specialties[job],bonus=2+Math.floor(tier/2);
+   const lines=[[2,'공격력 +'+bonus+'%','attackPct',bonus],[4,...spec[0]],[6,...spec[1]],[7,'보스 피해 +'+(5+tier)+'%','boss',5+tier]];
+   highSets.set(set,lines);
+   const originals=[...armor.exclusive,...weapons].filter(it=>it.set===source);
+   for(const it of originals){
+    const kit=it.kit==='spellbook'?'broom':it.kit;
+    const group=endgameNames[tier]+' · '+it.group;
+    const label=kit==='broom'?'마법 빗자루':it.label;
+    list.push(Object.freeze({...it,kit,label,job,set,level,tier,late:true,artId:it.id,group,
+     name:endgameNames[tier]+'의 '+(label||it.name.slice(it.group.length).trim()),
+     id:set+'_'+(kit||it.slot)}));
+   }
+  }
+  return Object.freeze(list);
+ }
  function get(item){
   if(!item||!slots[item.slot])return null;
-  const [rarityId,level]=item.warriorBasic?['common',item.level]:item.caldeonBasic?['common',11]:item.chapter?[item.level===14?'rare':item.level===29?'relic':'heroic',item.level]:item.job?(plans[item.set]||['heroic',20]):sharedPlan(item);
-  const quality=rarity[rarityId],stat=slots[item.slot],value=item.warriorBasic?basicStats[item.slot][item.tier]:stat[2][quality.rank-1];
+  const [rarityId,level]=item.roadBasic||item.late||item.warriorBasic?['common',item.level]:item.caldeonBasic?['common',11]:item.chapter?[item.level===14?'rare':item.level===29?'relic':'heroic',item.level]:item.job?(plans[item.set]||['heroic',20]):sharedPlan(item);
+  const quality=rarity[rarityId],stat=slots[item.slot],value=item.late?highStats[item.slot][item.tier]:item.roadBasic||item.warriorBasic?basicStats[item.slot][item.tier]:stat[2][quality.rank-1];
   // The quest title is independent of the active journal entry and its hidden reward.
   const questTitle=item.id==='shared_vampire_cape'?(globalThis.LeafFather?'돌아오지 않는 아버지 · 보고 있었다':'어둠을 머금은 망토'):item.id==='shared_rabbit_gloves'?globalThis.LeafMilly?.title:undefined;
   const unit=stat[1]==='critChancePct'?'%p':['attackPct','walkPct','critDamagePct'].includes(stat[1])?'%':'';
@@ -80,7 +132,7 @@
    id:item.id,level,rarity:quality.id,rarityName:quality.name,rank:quality.rank,
    stat:Object.freeze({key:stat[1],label:stat[0],value,unit}),
    statText:stat[0]+' +'+value+unit,
-   questTitle,acquisition:questTitle??(item.warriorBasic?'칼데온 '+(item.kit?'무기':'방어구')+' 상점':acquisition(level,quality.rank,item)),
+   questTitle,acquisition:item.roadBasic?'직업별 사냥터 · 지역 보스':item.late?'원정 지역 전리품 · 제작':questTitle??(item.warriorBasic?'칼데온 '+(item.kit?'무기':'방어구')+' 상점':acquisition(level,quality.rank,item)),
    enhancement:'최대 +3 · 단계마다 '+stat[0]+' +'+(stat[1]==='maxHp'?5:1)+unit,
    randomOption:'공격력 30% · 보행 속도 50% · 치명타 20%',
    setEffects:set(item),
@@ -99,10 +151,15 @@
    count,text:lines.join(' · '),lines:Object.freeze(lines)
   }))));
  }
- const set=item=>thresholds.get(item?.set)||none;
+ function set(item){
+  if(item?.late&&!thresholds.has(item.set)){
+   thresholds.set(item.set,Object.freeze(highSets.get(item.set).map(([count,text])=>Object.freeze({count,text,lines:Object.freeze([text])}))));
+  }
+  return thresholds.get(item?.set)||none;
+ }
  function validate(armor,weapons){
   const rows=[...armor,...weapons],ids=new Set(rows.map(r=>r.id));
   return Object.freeze({count:rows.length,unique:ids.size,complete:rows.length===125&&ids.size===125&&rows.every(r=>!!get(r))});
  }
- return Object.freeze({rarity,slots,get,set,validate,currentSet,applySet});
+ return Object.freeze({rarity,slots,roadSeries,expedition,get,set,validate,currentSet,applySet});
 });

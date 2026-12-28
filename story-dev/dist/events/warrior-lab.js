@@ -103,12 +103,12 @@ window.LeafWarriorLab=(()=>{
   if(!p.job){
    const sword=LeafChapter.debugRoutes().find(q=>q.id==='caldeon:firstSword');
    if(!sword||!LeafChapter.debugRouteStart(sword))return false;
-   setFirstJob('warrior');p.equipment.weapon='greatsword';
    if(p.story.hotbar){
     window.LeafHotbar?.learn('basic');
     window.LeafHotbar?.learn('potion');
     if(p.skills.rock)window.LeafHotbar?.learn('rock');
    }
+   setFirstJob('warrior');p.equipment.weapon='greatsword';
    jobCooldowns={};jobEvents=[];jobFX=[];guardTime=0;selectedJob=null;skillTab='job';
    prepareChangedPlayerArt();
   }
