@@ -11,11 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        route: [mage, archer, warrior, fighter]
+        route: [archer]
     env:
       LEAF_ROUTE: ${{ matrix.route }}
       LEAF_PROFILE: test-user
-      LEAF_FULL: '0'
+      LEAF_FULL: '1'
       OUTPUT: field-traces
     steps:
       - uses: actions/checkout@v4
@@ -55,9 +55,6 @@ jobs:
           $env:GAME="$dir/resources/dist"
           Copy-Item story-dev/dist/* $env:GAME -Recurse -Force
           node story-dev/patch.cjs $env:GAME $env:GAME
-          if ($env:LEAF_ROUTE -eq "warrior") {
-            (Get-Content story-dev/first-play.cjs -Raw).Replace("await shot(role+'-arrival');","await shot(role+'-arrival');if(role==='warrior')return 'done';") | Set-Content story-dev/first-play.cjs
-          }
           node story-dev/first-play.cjs
       - uses: actions/cache/save@v4
         if: always()

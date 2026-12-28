@@ -77,7 +77,7 @@ if (!app.requestSingleInstanceLock()) {
     win.on('enter-full-screen',notifyScreen);
     win.on('leave-full-screen',notifyScreen);
     win.webContents.on('before-input-event', (event, key) => {
-      if (key.key !== 'F11') return;
+      if (key.key !== 'F11' && key.code !== 'F11') return;
       event.preventDefault();
       if (key.type === 'keyDown' && !key.isAutoRepeat) toggleFullscreen();
     });

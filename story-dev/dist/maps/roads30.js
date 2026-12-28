@@ -2100,7 +2100,7 @@ window.LeafRoads=(()=>{
       const x=siteX(n,q.total),key=q.target+'_'+n,done=(LeafJobChapters.eligible?.(current().journey?.key)?LeafJobChapters.seen(current().journey.key):status()?.seen)?.includes(key),next=!done&&(!q.order||q.order[count()]===key);
       g.save();g.translate(x,514+Math.sin(t*2+n)*6);g.rotate(Math.PI/4);
       g.fillStyle=done?'#4c6973':next?a[4]:a[2];g.fillRect(-19,-19,38,38);g.strokeStyle=a[3];g.lineWidth=3;g.strokeRect(-25,-25,50,50);g.restore();
-      tag(g,x,440,done?'✓':n+'번'+(next?'  '+Story.control('talk'):''),next?'#ffe688':'#abcfdf');
+      tag(g,x,440,done?'✓':(q.sites?.[n-1]||n+'번')+(next?'  '+Story.control('talk'):''),next?'#ffe688':'#abcfdf');
      }
     }
     if(q.kind!=='talk'&&count()===q.total)tag(g,p.x,Math.max(120,p.y-205),ground()?'대화로 마무리  '+Story.control('talk'):'바닥으로 내려오세요');

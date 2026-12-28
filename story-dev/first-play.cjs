@@ -26,7 +26,9 @@ async function start(){
  }else{
  await click('text=새로 만들기');
  await click('#newCharacterName');await key('Control+a');await page.keyboard.insertText({mage:'나래',archer:'이슬궁',fighter:'해강',warrior:'여울'}[role]);await click('text=여성 모험가');await click('#createCharacter');
- await wait(1400);await key('Enter');await wait(1200);
+ await page.waitForFunction(()=>started||Array.from(document.querySelectorAll('dialog[open] video')).some(v=>v.currentTime>=10),null,{timeout:60000});
+ if(!await read(()=>started))await key('Enter');
+ await page.waitForFunction(()=>started&&!window.leafLoading,null,{timeout:60000});
  }
  const state=()=>read(()=>{
   const map=MAPS[p.map],a=p.story||{},q=typeof LeafChapter!=='undefined'&&LeafChapter.current(),w=a.journal?.windhaven;
@@ -130,8 +132,8 @@ async function start(){
    const need=await read(()=>p.gear.inventory.some(g=>g.itemId==='steel_hunting_knife'&&g.enhance&&p.gear.equipped.blade!==g.uid));
    if(need){
     if(!s.menu)return move(s.x,'KeyI');
-    if(!await page.locator('#inventoryDetails .ll-cell[aria-label*="강철 사냥칼"]:visible').count())return click('#inventoryDetails .skill-tab:has-text("장비")');
-    return dbl('#inventoryDetails .ll-cell[aria-label*="강철 사냥칼"]')
+    if(!await page.locator('#inventoryDetails .ll-cell[aria-label*="강철 사냥칼 +1"]:visible').count())return click('#inventoryDetails .skill-tab:has-text("장비")');
+    return dbl('#inventoryDetails .ll-cell[aria-label*="강철 사냥칼 +1"]')
    }
   }
   if(s.menu==='inventory')return key('Escape');
