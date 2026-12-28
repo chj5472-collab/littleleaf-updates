@@ -81,6 +81,19 @@ window.LeafAtlas=(()=>{
    if(a.y===b.y)return 'M'+a.x+' '+a.y+' H'+b.x;
    return 'M'+a.x+' '+a.y+' Q'+((a.x+b.x)/2+(b.y-a.y)*.16)+' '+((a.y+b.y)/2-(b.x-a.x)*.16)+' '+b.x+' '+b.y;
   }).join(' ');
+  // One-way exits are different from traversable field roads. Draw the
+  // expedition return below the stage row, away from the grove markers.
+  let shortcut='',trail='';
+  if(page.shortcut){
+   const {from,to,both,arc}=page.shortcut,a=byKey.get(from),b=byKey.get(to);
+   const x=(a.x+b.x)/2,y=arc?373:(a.y+b.y)/2;
+   const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+   trail='M'+a.x+' '+a.y+(arc?' Q'+x+' '+(2*y-(a.y+b.y)/2):' L')+' '+b.x+' '+b.y;
+   shortcut='<path d="'+trail+'" fill="none" stroke="#203e45" stroke-width="8"/>'+
+    '<path d="'+trail+'" fill="none" stroke="#8feee6" stroke-width="4" stroke-dasharray="8 5"/>'+
+    '<g transform="translate('+x+' '+y+') rotate('+angle+')" fill="#c0fff4" stroke="#173739" stroke-width="3" stroke-linejoin="round">'+
+    '<path d="M13 0 -3 -11 -3 11Z"/>'+(both?'<path d="M-22 0 -6 -11 -6 11Z"/>':'')+'</g>';
+  }
   const side=branches.join(' ');
   const woods=[[46,194],[81,173],[230,74],[256,126],[372,264],[297,322],[447,272],[543,120],[591,308],[737,183],[576,379],[463,390],[183,296],[58,334],[369,120],[638,51],[713,332]];
   const ridge=[[58,90],[111,83],[401,67],[611,94],[266,373],[403,361],[605,262],[747,298]];
@@ -92,7 +105,7 @@ window.LeafAtlas=(()=>{
    '<radialGradient id="la-mist"><stop offset=".65" stop-color="black"/><stop offset="1" stop-color="black" stop-opacity="0"/></radialGradient>'+
    '<pattern id="la-sea" width="48" height="25" patternUnits="userSpaceOnUse"><rect width="48" height="25" fill="#487c76"/><path fill="none" stroke="#8fb8a0" d="M5 8q6 4 12 0m1 0q6 4 12 0"/></pattern>'+
    '<mask id="la-fog"><rect width="800" height="460" fill="white"/>'+patches+
-   '<path d="'+roads+'" stroke="black" stroke-width="94" fill="none"/></mask>'+
+   '<path d="'+roads+' '+trail+'" stroke="black" stroke-width="94" fill="none"/></mask>'+
    '<g id="la-fir" stroke-linejoin="round"><ellipse fill="#624327" opacity=".22" rx="13" ry="4"/><path stroke="#564427" stroke-width="4" d="M0 0v-11"/><path d="M0-39-10-21h5l-9 15H14L5-21h5Z" fill="#427855" stroke="#2d573c" stroke-width="1.5"/><path d="M0-36-8-22h6l-8 13L0-14Z" fill="#92b95e"/></g>'+
    '<g id="la-crag"><path d="M-35 0 0-48 31 0 9-5-6 0-18-5Z" fill="#93714d" stroke="#715837" stroke-width="2"/><path fill="#dbb871" d="M-29-5 0-45-8-12-19-10Z"/><path d="M-13-27 0-47 12-27 2-31-4-25-6-31Z" fill="#fff2bd"/></g></defs>'+
    '<rect width="800" height="460" fill="url(#la-sea)"/><path d="'+coast+'" fill="url(#la-land)" stroke="#d1e3ba" stroke-width="9"/>'+
@@ -103,9 +116,9 @@ window.LeafAtlas=(()=>{
    '<rect width="800" height="460" fill="#324d46" opacity=".82" mask="url(#la-fog)"/>'+
    '<path d="'+side+'" stroke="#ffefc5" stroke-width="6" fill="none"/><path d="'+side+'" stroke="#915c32" stroke-width="2.6" stroke-dasharray="4 4" fill="none"/>'+
    '<path d="'+roads+'" stroke="#fce8a9" stroke-width="9" fill="none"/><path d="'+roads+'" stroke="#90572e" stroke-width="4" stroke-dasharray="7 5" fill="none"/>'+
-   '<g transform="translate(48 47)" fill="#ffebad" stroke="#4a3820"><circle r="19" fill="#173c34"/><path d="M0-27 5-5 22 0 5 4 0 22-5 4-22 0-5-5Z"/><path d="M0-27 0 0 5-5Z" fill="#cb5843"/></g>');
+   shortcut+'<g transform="translate(48 47)" fill="#ffebad" stroke="#4a3820"><circle r="19" fill="#173c34"/><path d="M0-27 5-5 22 0 5 4 0 22-5 4-22 0-5-5Z"/><path d="M0-27 0 0 5-5Z" fill="#cb5843"/></g>');
  }
- let pages=[],selected,timer;
+ let pages=[],selected,timer,legend;
  function vista(el,j,pin){
   el.style.backgroundImage='url("assets/story/roads30/vista-'+j.style+j.part+'.webp")';
   el.style.backgroundSize=pin?'232% 700%':'100% 700%';
@@ -118,6 +131,7 @@ window.LeafAtlas=(()=>{
   put(find('.la-meta small'),(node.current?'현재 위치'+(node.caption?' · '+node.caption:''):node.zoom?'클릭하여 확대':node.preview?'위치 안내':'방문한 지역')+
    (node.place==='village'&&node.id!=='village'?' · 햇살잎 마을':''));
   put(find('h3'),node.name);
+  put(find('footer small'),node.exits?.length?'다른 지역으로 · '+node.exits.join(' / '):legend);
   const empty=node.preview||node.zoom?'—':'없음';
   put(enemy,node.zoom?empty:node.monster?node.monster+' (Lv.'+node.level+')':node.landscapePosition?'없음':empty);
   put(people,node.zoom?empty:node.npcs.join(' · ')||empty);
@@ -141,7 +155,9 @@ window.LeafAtlas=(()=>{
   chart.classList.toggle('la-warrior',!!root.warrior);
   chart.classList.toggle('la-overview',!!root.warrior&&!detail);
   chart.classList.toggle('la-barley',detail==='barley');
-  put(find('footer small'),root.warrior?(detail?'지점을 선택하면 정보를 볼 수 있어요':'보리여울이나 칼데온을 눌러 확대하세요'):'마우스를 올리거나 지점을 선택하세요');
+  legend=root.warrior?(detail?'지점을 선택하면 정보를 볼 수 있어요':'보리여울이나 칼데온을 눌러 확대하세요'):
+   page.shortcut?(page.shortcut.both?'청록색 양방향 길 · 보스 재도전과 마을 귀환':'청록색 화살표 · 보스 구역에서 마을로 귀환'):'마우스를 올리거나 지점을 선택하세요';
+  put(find('footer small'),legend);
   put(find('.la-title'),page.title);
   put(find('footer span'),detail?page.title:'탐험한 지역 '+root.nodes.length+'곳');
   chart.innerHTML=terrain(page);
@@ -166,7 +182,7 @@ window.LeafAtlas=(()=>{
     const icon=b.querySelector('svg');icon.classList.add('leaf-landmark');vista(icon,n.journey,true);
    }
    b.querySelector('span').textContent=n.place==='village'?'햇살잎 마을':n.name;
-   b.setAttribute('aria-label',n.name+(n.current?' · 현재 위치':'')+(n.zoom?' · 확대':''));
+   b.setAttribute('aria-label',n.name+(n.current?' · 현재 위치':'')+(n.zoom?' · 확대':'')+(n.exits?.length?' · 연결 지역 '+n.exits.join(', '):''));
    b.setAttribute('aria-pressed','false');
    b.onmouseenter=b.onfocus=b.onclick=()=>show(n,b);
    if(n.zoom){

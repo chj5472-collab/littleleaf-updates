@@ -175,6 +175,16 @@ test('six expedition regions track thirty distinct sites, adjacent roads, NPCs, 
  for(const [c,page] of pages.entries()){
   assert.equal(page.title,g.LastLeaf.rows[c].places[0]);
   assert.equal(page.nodes.length,5);assert.equal(page.road.length,4);
+  if(c===5){
+   assert.equal(page.shortcut.from,'finale_5_4');
+   assert.equal(page.shortcut.to,'finale_5_0');
+   assert.equal(page.shortcut.both,false);
+  }else assert(!page.shortcut);
+  for(const node of page.nodes){
+   const links=g.MAPS[s.ids[node.id]].localLinks;
+   for(const link of links)if(!page.nodes.some(n=>n.id===link.to))
+    assert(node.exits.includes(g.MAPS[s.ids[link.to]].name));
+  }
   assert.equal(new Set(page.nodes.map(n=>n.x)).size,5);
   page.road.forEach(([a,b],i)=>{
    assert.equal(a,'finale_'+c+'_'+i);assert.equal(b,'finale_'+c+'_'+(i+1));
@@ -186,4 +196,46 @@ test('six expedition regions track thirty distinct sites, adjacent roads, NPCs, 
  assert.deepEqual(reload.ids(),ids());
  reload.g.activeCharacterSlot=1;reload.enter('finale_0_0','pilgrimage');
  assert.deepEqual(reload.ids(),['finale_0_0']);
+});
+
+for(const job of ['mage','archer','fighter','warrior'])test(job+' atlas follows open field portals, boss exit and earned rematch',()=>{
+ const c=require('./second-sim.cjs').world(job);
+ Object.assign(c,{characterCreated:true,secondJobTestVisit:false,StoryTrial:{active:()=>false}});
+ Object.assign(c.Story,{stages:[],current:()=>null});
+ c.p.job=job;
+ const progress=c.p.story.journal.pilgrimage={};
+ const atlas=vm.runInContext(read('dist/gear/world-data.js')+';LeafAtlasData',c);
+ const enter=m=>{c.p.map=c.MAPS.indexOf(m);atlas.visit()};
+ for(const key of c.LeafJobChapters.paths[job]){
+  const api=c.LeafJobChapters.active(),rows=api.plan().rows;
+  assert.equal(api.key,key);
+  const group=c.MAPS.filter(m=>m.journey?.key===key),town=group[0],boss=group.at(-1);
+  const ids=group.map(m=>m.storyId);
+  const page=()=>atlas.pages().find(v=>v.nodes.some(n=>n.id===key));
+  function compare(both){
+   const chart=page(),connections=[],live=[];
+   for(const [from,to] of chart.road)connections.push(from+'>'+to,to+'>'+from);
+   const ret=chart.shortcut;
+   assert.equal(ret.from,boss.storyId);assert.equal(ret.to,key);assert.equal(ret.both,both);
+   connections.push(ret.from+'>'+ret.to);
+   if(ret.both)connections.push(ret.to+'>'+ret.from);
+   for(const m of group){
+    c.p.map=c.MAPS.indexOf(m);
+    for(const gate of c.LeafRoads.gates()){
+     const dest=c.MAPS[gate.to].storyId;
+     if(ids.includes(dest))live.push(m.storyId+'>'+dest);
+    }
+   }
+   assert.deepEqual(connections.sort(),live.sort(),key);
+  }
+  enter(town);enter(group[2]);
+  assert.equal(page().road.length,0,'Never bridge an undiscovered stop');
+  assert(!page().shortcut);
+  for(const m of group)enter(m);
+  c.p.level=rows[0].level+4;
+  compare(false);
+  progress[key]={step:rows.length,count:0,seen:[]};
+  c.p.level--;compare(false);
+  c.p.level++;compare(true);
+ }
 });

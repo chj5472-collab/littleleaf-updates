@@ -492,6 +492,13 @@ const Story=(()=>{
   if(typeof Windhaven!=='undefined')Windhaven.arrive(MAPS[p.map]);
   // Direct stage starts in the forest use the same gates as a regular save.
   if(locations()==='wind'&&p.story&&!p.story.chapter)window.LeafChapter?.restore();
+  // loadMap saves immediately after arrive. Complete only the previous owner's
+  // requested boss pickups, even if travel interrupted their toss or flight.
+  for(const d of pickups){
+   if(d.bossOwner!==p||d.slot!==activeCharacterSlot||!(d.requested||d.flight))continue;
+   const notice=credit(d);
+   if(notice)window.LeafHuntLog?.push(notice);
+  }
   pickups=[];pickupQueued=false;reach=0;
   if(MAPS[p.map]?.albertArena)return LeafFather.combat.enter();
   window.LeafHuntLog?.sync();
@@ -849,7 +856,8 @@ const Story=(()=>{
   if(!loot)return;
   const add=(type,value,offset,tile)=>{
    const x=m.x,y=m.base??m.y??GROUND;
-   pickups.push({type,value,offset,tile,x,y:y-15,ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map});
+   const bossOwner=m.finaleBoss&&(type==='gear'||type==='coin')?p:null;
+   pickups.push({type,value,offset,tile,x,y:y-15,ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map,bossOwner});
   };
   // The gate material has its own roll, including on a main quest cog drop.
   const shadow=window.LeafHarvestErrands?.roll(m);
@@ -888,7 +896,13 @@ const Story=(()=>{
   }
  }
  const nearDrop=(d,floor=d.oy)=>Math.abs(p.x-d.x)<=112+(window.LeafFirstJob?.stat(p,"radius")||0)&&Math.abs(p.y-floor)<=58;
- function pickup(){pickupQueued=true}
+ function pickup(){
+  pickupQueued=true;
+  // Two inputs (pickup, then return) can arrive before the next simulation frame.
+  for(const d of pickups){
+   if(d.bossOwner===p&&d.slot===activeCharacterSlot&&d.map===p.map&&!d.flight&&nearDrop(d))d.requested=true;
+  }
+ }
  function firstPickup(){
   const a=get();
   if(a?.id!=='grass'||a.pickupTaught)return;

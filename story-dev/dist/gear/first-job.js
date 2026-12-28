@@ -102,14 +102,28 @@ window.LeafFirstJob=(()=>{
  function stampStarter(g,it,x,y,w,h){
   if(sheet?.naturalWidth)g.drawImage(sheet,it.index%7*84,it.stage*84,84,84,x,y,w,h);
  }
+ // The advancement menu replaces the native weapon kit before its first stat refresh.
+ // Only detach a mismatched roll. Keep its inventory row, options and collection entry.
+ function reconcileWeapon(a){
+  const g=a?.gear,uid=g?.firstEquipped?.weapon;
+  if(!uid||!advanced(a)||!Array.isArray(g.inventory))return;
+  const row=g.inventory.find(r=>r.uid===uid&&!r.pending);
+  if(piece(row?.itemId)?.kit!==kitFor(a)){
+   delete g.firstEquipped.weapon;
+   cache.delete(a);
+  }
+ }
  function inherit(a){
+  reconcileWeapon(a);
   const g=a?.gear;
   if(!eligible(a)||!g?.equipped||!Array.isArray(g.inventory))return;
   for(const part of window.LeafEquipment.slots){
    const uid=g.equipped[part];if(!uid)continue;
    const slot=part==='blade'?'weapon':part;
    const row=g.inventory.find(r=>r.uid===uid&&!r.pending),it=piece(row?.itemId);
-   if(!it?.starter||it.slot!==slot||!usable(a,it))continue;
+   if(!it?.starter||it.slot!==slot)continue;
+   if(slot==='weapon'&&advanced(a)){g.equipped[part]=null;continue}
+   if(!usable(a,it))continue;
    const worn=g.firstEquipped??={};
    if(!worn[slot]&&!(slot==='weapon'&&a.equipment?.weapon||slot==='shirt'&&a.equipment?.armor))worn[slot]=uid;
    g.equipped[part]=null;
@@ -139,6 +153,10 @@ window.LeafFirstJob=(()=>{
   if(!advanced(a)||!Number.isFinite(level)||level<31||level>60)return [];
   const target=Math.max(31,Math.floor(level/5)*5);
   return late.filter(it=>it.level===target&&it.job===a.job&&(!it.kit||it.kit===kitFor(a)));
+ }
+ function expeditionPool(a,chapter,stage){
+  if(!Number.isInteger(chapter)||chapter<0||chapter>5||![1,2,3,4].includes(stage))return [];
+  return craftPool(a,Math.max(31,30+5*chapter+(stage===4?5:0)));
  }
  function craft(a,slot,id){
   const item=get(id);
@@ -214,6 +232,7 @@ window.LeafFirstJob=(()=>{
   }
   if(!eligible(a)||!a.gear?.firstEquipped&&!a.gear?.firstStyle)return empty;
   let l=cache.get(a);
+  if(!preview&&advanced(a)&&(l?.secondJob!==a.secondJob||l?.gear!==a.gear))reconcileWeapon(a);
   if(l&&l.gear===a.gear&&l.style===a.gear.firstStyle&&l.job===a.job&&l.secondJob===a.secondJob&&l.level===a.level&&l.policy===window.LeafOptions&&l.kit===a.equipment?.weapon&&l.uniform===a.equipment?.armor)return l;
   const stats={},counts={},selected={},buffs=l?.gear===a.gear&&l.job===a.job?l.buffs:{};
   const plus=(k,n)=>stats[k]=(stats[k]||0)+n;
@@ -388,8 +407,7 @@ window.LeafFirstJob=(()=>{
    const rate=firstClear?1:m.finaleBoss?.35:.018;
    const chance=random();
    if(!(chance>=0&&chance<rate))return [];
-   const level=Math.max(31,30+5*chapter+(m.finaleBoss?5:0));
-   const pool=craftPool(a,level);
+   const pool=expeditionPool(a,chapter,stage);
    const fresh=pool.filter(item=>!a.gear?.collection?.includes(item.id));
    const entries=m.finaleBoss&&fresh.length?fresh:pool;
    if(!entries.length)return [];
@@ -699,5 +717,5 @@ window.LeafFirstJob=(()=>{
   return {title:item.name,tag:rarity+' · Lv. '+d.level,icon:()=>icon(item),quality,rarity,
    facts,base,source:item.starter?null:source(a,item),card:{level,options},detail:base.text+(option.rank?' · '+option.text:'')};
  }
- return Object.freeze({roadStock,advanced,craftPool,craft,late,kitFor,piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,harvestStock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
+ return Object.freeze({roadStock,advanced,craftPool,expeditionPool,craft,late,kitFor,piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,harvestStock,tradeStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon});
 })();

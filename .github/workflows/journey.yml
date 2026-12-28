@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        route: [archer]
+        route: [mage, warrior]
     env:
       LEAF_ROUTE: ${{ matrix.route }}
       LEAF_PROFILE: test-user
@@ -27,10 +27,10 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: 'test-user/Default/Local Storage'
-          key: journey-v1-${{ matrix.route }}-${{ github.run_id }}
-          restore-keys: journey-v1-${{ matrix.route }}-
+          key: journey-v2-${{ matrix.route }}-${{ github.run_id }}
+          restore-keys: journey-v2-${{ matrix.route }}-
       - name: Play from character creation or the most recent in-game save
-        timeout-minutes: 337
+        timeout-minutes: 300
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -60,7 +60,7 @@ jobs:
         if: always()
         with:
           path: 'test-user/Default/Local Storage'
-          key: journey-v1-${{ matrix.route }}-${{ github.run_id }}
+          key: journey-v2-${{ matrix.route }}-${{ github.run_id }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
