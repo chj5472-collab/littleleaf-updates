@@ -481,6 +481,7 @@ const Story=(()=>{
   // Direct stage starts in the forest use the same gates as a regular save.
   if(locations()==='wind'&&p.story&&!p.story.chapter)window.LeafChapter?.restore();
   pickups=[];pickupQueued=false;reach=0;
+  if(MAPS[p.map]?.albertArena)return LeafFather.combat.enter();
   window.LeafHuntLog?.sync();
   if(get()){
    get().place=MAPS[window.LeafPerfect?.home()]?.storyId||locations()||null;
@@ -1438,6 +1439,10 @@ const Story=(()=>{
  }
  function scenery(){
   npcLabel=null;
+  if(MAPS[p.map].albertArena){
+   drawTravelPortal(75,'보리여울 마을','전투 이탈');
+   return;
+  }
   if(MAPS[p.map].journey)return;
   if(MAPS[p.map].yard){
    const view=StoryCamera.left();

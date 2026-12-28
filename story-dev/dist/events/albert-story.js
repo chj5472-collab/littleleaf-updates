@@ -190,48 +190,111 @@ window.LeafFather=(()=>{
   for(const k of ['night','forest','memory']){const img=new Image();img.src='assets/story/albert/'+k+'.webp';await img.decode();art[k]=img}
   return art;
  }
- function boss(){
-  const max=LeafRoads.encounter(20,false,2).hp*12;
-  return {hp:max,max,maxHP:max,storyBoss:true,x:905,dir:-1,action:'idle',age:0,next:0,phase:0,marks:[],target:440};
+ // The only overlay is the film/investigation. Combat is a regular field with a single live mob.
+ let arena;
+ const active=b=>!!arena&&arena.mob===b&&arena.owner===p&&arena.slot===activeCharacterSlot&&arena.story===p.story&&arena.map===MAPS[p.map];
+ function release(){
+  if(!arena)return;
+  arena.audio?.pause();arena=null;
  }
- function cast(s,action){
-  const b=s.b;b.action=action;b.age=0;b.marks=[];b.target=s.x;b.from=b.x;b.dir=Math.sign(s.x-b.x)||-1;
-  s.audio?.pause();s.audio=LeafAlbert.sound(action,typeof leafSound!=='undefined'?(leafSound.storyEffectsVolume?.()??1)*.72:.72);
- }
- function fight(s,dt,strike){
-  const b=s.b,a=b.action;
-  b.age+=dt;
-  if(a==='collapse'){if(b.age>=1.14){entry(5).counts[0]=1;finish(5);s.film('reunion')}return}
-  if(a==='humanity'){if(b.age>=3)cast(s,'idle');return}
-  const hidden=a==='bats'&&b.age>=.47&&b.age<.99;
-  if(strike&&!hidden&&Math.abs(b.x-s.x)<176&&(b.x-s.x)*s.dir>=-26){
-   const hit=Math.max(1,Math.round(LeafFirstJob.hit(p,b,'basic',damage('basic'))*(StoryLedger.criticalHit(p)?1+StoryLedger.critDamage(p)/100:1)));
-   const floor=Math.ceil(b.max*[.5,.2,.05][b.phase]);
-   s.float=[Math.min(b.hp-floor,hit),b.x,.55];b.hp=Math.max(floor,b.hp-hit);
-   if(b.hp===floor){b.phase++;cast(s,b.phase===3?'collapse':'humanity');return}
+ function beginFight(art){
+  if(step()!==5||!entry(5)||area()!==home||p.hp<=0)return;
+  let map=MAPS.find(m=>m?.albertArena);
+  if(!map){
+   map={albertArena:true,storyId:maps[1].id,name:maps[1].name,range:'Lv.20',width:1280,height:720,skin:0,min:0,goal:0,xp:0,platforms:[],npcs:[],
+    music:MAPS[p.map].music,localLinks:[{x:75,to:home,dir:1,arrival:xFor(B)}],
+    leafField:{images:()=>[art.forest,art.boss],draw(g,left,w,t){
+     g.drawImage(art.forest,0,0,1280,720);
+     g.fillStyle='#fce782af';
+     for(let j=0;j<33;j++)g.fillRect((j*177+t*9)%1280,290+(j*61)%234+Math.sin(t+j)*13,3,3);
+     return true;
+    }}};
+   MAPS.push(map);
   }
+  map.albertHome=p.map;
+  arena={map,owner:p,slot:activeCharacterSlot,story:p.story,art};
+  loadMap(MAPS.indexOf(map));
+ }
+ function enter(){
+  if(!arena||arena.map!==MAPS[p.map]||arena.owner!==p||arena.slot!==activeCharacterSlot||arena.story!==p.story||step()!==5){
+   loadMap(index(home));return;
+  }
+  arena.audio?.pause();
+  const maxHP=LeafRoads.encounter(20,false,2).hp*12;
+  const b=arena.mob=Object.assign(spawn(905,GROUND),{albert:true,storyMob:true,storyBoss:true,boss:true,monsterId:'albert',source:'albert',
+   hp:maxHP,maxHP,level:20,name:'이성을 잃은 흡혈귀',xp:0,touch:0,dir:-1,action:'idle',age:0,next:0,phase:0,marks:[],target:440});
+  mobs.length=0;mobs.push(b);
+  Object.assign(p,{x:440,y:GROUND,vx:0,vy:0,dir:1});cam=0;
+ }
+ function cast(b,action){
+  b.action=action;b.age=0;b.marks=[];b.target=p.x;b.from=b.x;b.dir=Math.sign(p.x-b.x)||-1;
+  arena.audio?.pause();arena.audio=LeafAlbert.sound(action,typeof leafSound!=='undefined'?(leafSound.storyEffectsVolume?.()??1)*.72:.72);
+ }
+ function protectedPhase(b){
+  return !active(b)||b.action==='collapse'||b.action==='humanity'||(b.action==='bats'&&b.age>=.47&&b.age<.99);
+ }
+ // Apply the floor after equipment and critical multipliers, before life steal and damage numbers.
+ function limitHit(b,amount){
+  if(protectedPhase(b)||!(amount>0))return 0;
+  const floor=Math.ceil(b.maxHP*[.5,.2,.05][b.phase]);
+  if(amount<b.hp-floor)return amount;
+  b.phase++;cast(b,b.phase===3?'collapse':'humanity');
+  return b.hp-floor;
+ }
+ function strike(b,dt){
+  if(!active(b)||p.hp<=0)return false;
+  const a=b.action;b.age+=dt;
+  if(a==='collapse'){
+   if(b.age>=1.14&&step()===5){
+    entry(5).counts[0]=1;finish(5);
+    const village=arena.map.albertHome;
+    release();loadMap(village);p.x=xFor(B);cam=cameraForPlayer();run('reunion');
+   }
+   return false;
+  }
+  if(a==='humanity'){if(b.age>=3)cast(b,'idle');return false}
   if(a==='idle'){
-   b.dir=Math.sign(s.x-b.x)||1;
-   if(Math.abs(b.x-s.x)>112)b.x+=b.dir*dt*165;
-   if(b.age>=1.15)cast(s,['claw','bats','drain'][b.next++%3]);return;
+   b.dir=Math.sign(p.x-b.x)||1;
+   if(Math.abs(b.x-p.x)>112)b.x+=b.dir*dt*165;
+   if(b.age>=1.15)cast(b,['claw','bats','drain'][b.next++%3]);
+   return false;
   }
   if(a==='bats'){
    b.x=b.from+(clamp(b.target-b.dir*95,73,1207)-b.from)*clamp((b.age-.47)/.52);
    if(b.age>=.99)b.dir=Math.sign(b.target-b.x)||1;
   }
-  const marks=a==='claw'?[.4,.8]:a==='bats'?[1.32]:[.8,1.2,1.6,2,2.4];
-  for(const at of marks){
+  for(const at of LeafAlbert.impacts[a]){
    if(b.age<at||b.marks.includes(at))continue;
    b.marks.push(at);
-   const dx=(s.x-b.x)*b.dir;
-   if(s.inv>0||s.jump>86||!(a==='drain'?Math.abs(s.x-b.target)<=103:dx>=-15&&dx<=(a==='claw'?197:176)))continue;
-   const hit=Math.max(1,Math.ceil(incomingDamage(a==='claw'?31:a==='bats'?46:17)));
-   s.life=Math.max(0,s.life-hit);s.hurt=.23;
-   if(a==='drain')b.hp=Math.min(b.max,b.hp+hit*2);
-   if(!s.life){s.mode='lost';s.audio?.pause();return}
+   const dx=(p.x-b.x)*b.dir;
+   if(immune>0||GROUND-p.y>86||!(a==='drain'?Math.abs(p.x-b.target)<=103:dx>=-15&&dx<=(a==='claw'?197:176)))continue;
+   b.touch=a==='claw'?31:a==='bats'?46:17;
+   return true;
   }
-  if(b.age>=LeafAlbert.clips.boss[a].seconds)cast(s,'idle');
+  if(b.age>=LeafAlbert.clips.boss[a].seconds)cast(b,'idle');
+  return false;
  }
+ function drawBoss(g,b){
+  if(!active(b))return;
+  g.save();
+  LeafAlbert.draw(g,arena.art,'boss',b.action,b.age,b.x,GROUND,b.dir,b.target);
+  if(b.action==='claw'||b.action==='bats'&&b.age>.99){
+   g.fillStyle='#ff475bcc';g.fillRect(b.x-15*b.dir,GROUND-7,(b.action==='claw'?212:191)*b.dir,6);
+  }
+  g.restore();
+ }
+ function bar(g){
+  const b=arena?.mob;if(!b||!active(b))return;
+  g.save();
+  function label(str,y,n,c){
+   g.font='bold '+n+'px "Malgun Gothic",sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#0c1023';g.strokeText(str,640,y);g.fillStyle=c;g.fillText(str,640,y);
+  }
+  label('Lv.20  이성을 잃은 흡혈귀',69,24,'#ffddd5');label('잊혀지지 않는 이름',94,17,'#fff6df');
+  g.fillStyle='#1b1023';g.fillRect(334,104,612,19);g.fillStyle='#d43555';g.fillRect(337,107,606*b.hp/b.maxHP,13);
+  if(b.action==='humanity')label(b.phase===1?'안 돼…… 사람을…… 해쳐서는……':'브루노…… 도망쳐……',185,27,'#ffd08d');
+  g.restore();
+ }
+ const combat=Object.freeze({enter,release,protectedPhase,limitHit,strike,drawBoss,bar});
  async function run(start){
   if(current)return;
   const owner=p,story=p.story,slot=activeCharacterSlot,loc=p.map;
@@ -239,7 +302,7 @@ window.LeafFather=(()=>{
   const c=document.createElement('canvas');c.width=1280;c.height=720;
   c.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;z-index:2147483646;background:#060a16';
   (document.fullscreenElement||document.body).appendChild(c);
-  const g=c.getContext('2d'),held=new Set(),s=current={mode:'loading',x:180,dir:1,zone:0,jump:0,vy:0,dist:0,t:0,atk:0,inv:0,hurt:0,a:0};
+  const g=c.getContext('2d'),held=new Set(),s=current={mode:'loading',x:180,dir:1,zone:0,jump:0,vy:0,dist:0,t:0,inv:0,hurt:0,a:0};
   Story.paused=true;clearHeldInputs();
   const clear=()=>held.clear();
   function exit(){
@@ -247,14 +310,12 @@ window.LeafFather=(()=>{
    current=null;for(const cue of s.cues||[])cue.stop();s.restore?.();s.audio?.pause();c.remove();window.removeEventListener('keydown',input,true);window.removeEventListener('keyup',input,true);window.removeEventListener('blur',clear);
    Story.paused=false;clearHeldInputs();document.getElementById('world')?.focus({preventScroll:true});
   }
-  function film(id){s.walk=false;s.atk=s.jump=s.vy=s.hurt=s.inv=0;s.mode=id;s.a=0;s.n=0;s.audio?.pause();clear()}
-  s.film=film;
+  function film(id){s.walk=false;s.jump=s.vy=s.hurt=s.inv=0;s.mode=id;s.a=0;s.n=0;s.audio?.pause();clear()}
   function roam(zone,x){s.mode='search';s.zone=zone;s.x=x;s.jump=s.vy=0;clear()}
-  function battle(){roam(1,440);s.mode='battle';s.life=maxHP();s.float=null;s.b=boss();s.dir=1;s.inv=s.atk=s.hurt=0}
   function endFilm(){
    const a=s.mode;
    if(a==='watch'){entry(4).watched=true;sync();return roam(0,166)}
-   if(a==='forest')return battle();
+   if(a==='forest'){exit();beginFight(s.art);return}
    if(a==='knot')finish(1);
    if(a==='past'){entry(2).counts[0]=1;finish(2,false)}
    if(a==='reunion'){entry(6).counts[0]=1;sync()}
@@ -302,7 +363,6 @@ window.LeafFather=(()=>{
    const yes=k==='Space'||k==='Enter'||k===bindings.talk;
    if(films[s.mode]){if(k==='Enter')endFilm();else if(yes)advance();return}
    if(s.mode==='read'){if(yes)read();return}
-   if(s.mode==='lost'){if(yes)battle();return}
    if(s.mode==='search'&&(yes||k==='ArrowUp')){use();return}
    if((k==='KeyC'||k===bindings.jump||k==='Space')&&s.jump===0)s.vy=650;
    if(k==='ShiftLeft'&&s.inv<=-.8)s.inv=.32;
@@ -311,26 +371,20 @@ window.LeafFather=(()=>{
   function update(dt){
    s.t+=dt;s.a+=dt;
    if(films[s.mode]){if(s.a>=films[s.mode][s.n][0])advance();return}
-   if(!['battle','search'].includes(s.mode))return;
-   s.inv-=dt;s.hurt-=dt;s.atk-=dt;
-   if(s.float)s.float[2]-=dt;
+   if(s.mode!=='search')return;
+   s.inv-=dt;s.hurt-=dt;
    const move=Number(held.has('ArrowRight'))-Number(held.has('ArrowLeft'));
    if(move)s.dir=move;
    const x=s.x;s.x=clamp(x+dt*(s.inv>0?s.dir*516:move*240),45,1235);
    s.walk=x!==s.x;s.dist+=Math.abs(s.x-x);
    s.vy-=dt*1550;s.jump=Math.max(0,s.jump+dt*s.vy);if(!s.jump)s.vy=0;
-   if(s.mode==='battle'){
-    const attack=s.atk<=0&&(held.has('KeyX')||held.has(bindings.basic));
-    if(attack)s.atk=.42;
-    fight(s,dt,s.atk<=.26&&s.atk+dt>.26);
-   }
   }
   let last=performance.now();
   function frame(now){
    if(current!==s)return;
    if(!valid())return exit();
    try{
-    const dt=document.hidden?0:clamp((now-last)/1000,0,.05);last=now;
+    const dt=document.hidden||window.leafLoading?0:clamp((now-last)/1000,0,.05);last=now;
     update(dt);if(current!==s)return;paint(g,s);requestAnimationFrame(frame);
    }catch(error){exit();console.error(error);msg('장면이 중단됐어요. 브루노 또는 의뢰인에게 다시 말을 걸어 주세요.')}
   }
@@ -365,12 +419,7 @@ window.LeafFather=(()=>{
    try{
     p.dir=dir;p.vy=-s.vy;p.vx=s.walk?dir*240:0;
     if(s.hurt>0||s.inv>0)g.globalAlpha=.55;
-    const hit=s.atk>0?{kind:'basic',elapsed:.42-s.atk,duration:.42,impactAt:.16,dir,dualBladeAttack:'leftSlash',greatswordMotion:'down',swordShieldBasic:true}:null;
-    if(hit||s.jump>0||!s.outfit?.draw?.(g,motion,x,y-s.jump,.85,dir))hero(g,x,y-s.jump,.85,s.walk?motion.cycle*6.283+.001:0,hit);
-    if(hit){
-     const a=clamp(hit.elapsed/.3);g.translate(x,y-s.jump-66);g.scale(dir,1);g.globalAlpha=Math.sin(a*Math.PI);
-     for(let k=0;k<3;k++){g.beginPath();g.ellipse(25,0,149-k*5,84-k*3,0,-1.3+1.2*a,-1.2+2.7*a);g.lineWidth=7-k*2;g.strokeStyle=['#4795c7','#a2f1ff','#fffedc'][k];g.stroke()}
-    }
+    if(s.jump>0||!s.outfit?.draw?.(g,motion,x,y-s.jump,.85,dir))hero(g,x,y-s.jump,.85,s.walk?motion.cycle*6.283+.001:0,null);
    }finally{[p.dir,p.vy,p.vx]=old;g.restore()}
   }
   function panel(i){
@@ -439,17 +488,6 @@ window.LeafFather=(()=>{
     rect(32,109,349,7,'#102935');for(const x of zone?[75]:[75,1205])rect(32+x*.27,105,6,14,'#5dfcd5');
     if(site)rect(32+site*.27,105,6,14,'#ffd558');rect(32+s.x*.27,106,7,12,'white');
     label('← → 이동     Space 조사 · 이동     Esc 마을로',640,680,19);
-   }else{
-    const b=s.b;
-    actor('boss',b.action,b.x,b.dir,b.age,b.target);
-    if(b.action==='claw'||b.action==='bats'&&b.age>.99)rect(b.x-15*b.dir,y-7,(b.action==='claw'?212:191)*b.dir,6,'#ff475bcc');
-    label('Lv.20  이성을 잃은 흡혈귀',640,39,25,'#ffddd5');label('잊혀지지 않는 이름',640,68,17);
-    rect(232,79,816,21,'#1b1023');rect(235,82,810*b.hp/b.max,15,'#d43555');
-    if(b.action==='humanity')label(b.phase===1?'안 돼…… 사람을…… 해쳐서는……':'브루노…… 도망쳐……',640,185,27,'#ffd08d');
-    if(s.float?.[2]>0)label(String(s.float[0]),s.float[1],y-246+s.float[2]*65,25,'#ffda80');
-    rect(31,608,262,25,'#220f29');rect(34,611,256*s.life/maxHP(),19,'#c83a42');label('HP  '+s.life+' / '+maxHP(),162,628,17);
-    label('← → 이동     X 공격     Space 점프     왼쪽 Shift 회피     Esc 이탈',640,686,18);
-    if(mode==='lost'){rect(0,0,1280,720,'#090818c9');label('아직, 이름을 잊지 않았어.',640,338,32);label('Space  전투 재도전     Esc  마을로',640,398,22,'#ffe3a2')}
    }
    player(s.x,s.dir);
    if(mode==='read'){
@@ -468,5 +506,5 @@ window.LeafFather=(()=>{
    g.fillStyle='#77a640';g.fillRect(11,6,5,10);g.fillRect(19,15,9,5)}
   return twig;
  }
- return Object.freeze({hasNpc,speakAt,quests,draw,talk,collect,items,needed,hunt,ownsCape,maps,art,nameOf:id=>id===wood?'튼튼한 나뭇가지':undefined});
+ return Object.freeze({combat,hasNpc,speakAt,quests,draw,talk,collect,items,needed,hunt,ownsCape,maps,art,nameOf:id=>id===wood?'튼튼한 나뭇가지':undefined});
 })();

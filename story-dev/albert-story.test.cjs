@@ -2,6 +2,34 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const {setup}=require('./harvest-maps.test.cjs'),{dimensions}=require('./check-map.cjs');
 const flush=()=>new Promise(r=>setImmediate(r));
+function field(c){
+ const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
+ let game=read('../overlay/dist/game.js');
+ for(const [file,a,b] of JSON.parse(read('rules.json')))if(file==='game.js'){
+  assert.equal(game.split(a).length,2,a.slice(0,60));game=game.replace(a,()=>b)
+ }
+ new vm.Script(game);
+ function part(a,b){const start=game.indexOf(a),end=game.indexOf(b,start);assert(start>=0&&end>start,a);return game.slice(start,end)}
+ const noop=()=>{};
+ Object.assign(c,{custom:{},MAP_LAYOUT_VERSION:1,kingFight:null,characterSlotKey:i=>'slot'+i,localStorage:{setItem:(k,v)=>{c.stored=JSON.parse(v).p}}});
+ vm.runInContext(part('function save(){','function round(').replace('function save(){','function saveSlot(){'),c);
+ Object.assign(c,{atob,time:0,immune:0,action:null,floats:[],cam:0,leafSound:{play:noop},isPaladin:()=>false,isBreaker:()=>false,
+  tickBurn:noop,showPlayerDamage:noop,recordAdventurerHit:noop,absorbIceDamage:n=>n,LeafFieldReaction:{active:()=>false,begin:cb=>cb()},
+  JOB_SKILLS:{doubleAttack:{}},JOBS:{warrior:{skills:[]}},basicPower:()=>100});
+ c.Story.healed=noop;
+ c.loadMap=i=>{
+  if(c.MAPS[c.p.map]?.albertArena&&c.p.map!==i)c.LeafFather.combat.release();
+  c.p.map=i;c.mobs=[];c.immune=1;
+  if(c.MAPS[i].albertArena)c.LeafFather.combat.enter()
+ };
+ vm.runInContext(part('function damageMob(','function launchRock(')+part('function monsterHitHeight(','function segmentCrossesMonster(')+
+  part('function potion(){','function travelPortal()')+
+  'function fieldTick(dt){immune=Math.max(0,immune-dt);time+=dt;const oni=false,mobArt=null;'+part('for(const m of mobs){\nif(m.albert){','updateWeaponIdle(dt);')+'}',c);
+ for(const file of ['gear/golden-cross','gear/crescent','events/consumables'])vm.runInContext(read('dist/'+file+'.js'),c);
+ c.p.jobSkills={doubleAttack:1,crescentSlash:1};c.p.mp=17;c.p.potions=3;
+ return n=>{for(let i=0;i<n;i++)c.fieldTick(.05)}
+}
+
 function world(){
  const c=setup(),p=c.p,keys={},texts=[],sounds=[];
  let now=0,callback,clock=0;
@@ -32,7 +60,7 @@ test('Night farm and forest native dimensions and illustration panels',()=>{
 test('Fence to epilogue, investigation resume, two-way travel, battle and one gift',async()=>{
  const {c,a,p,j,talk,tap,frames,walk,hold,texts,sounds}=world();
  assert(!a.quests().some(q=>['side:shadow-cloak','side:boar-glen'].includes(q.id)));
- talk(620);c.go('boarGlen');
+ const tick=field(c);talk(620);c.go('boarGlen');
  for(let i=0;i<30;i++){
   const m={road:true,source:'ashgate',roadMap:'boarGlen',monsterId:'maneBoar',paid:true,alive:false,roadSlot:0};
   const drop=a.roll(m,()=>0);assert(!a.roll(m,()=>0));if(drop)assert(a.collect(drop));
@@ -47,9 +75,20 @@ test('Fence to epilogue, investigation resume, two-way travel, battle and one gi
  walk(-8);tap();frames(1);assert(texts.includes('보리여울 농장 · 밤'));
  walk(9);tap();walk(8);tap();tap();walk(20);tap();tap();walk(22);tap();for(let i=0;i<7;i++){frames(1);tap()}
  assert(j['side:albert-5'].receipt);walk(24);tap();frames(360);
- frames(400);assert(sounds.some(n=>n.includes('drain')));assert(texts.includes('아직, 이름을 잊지 않았어.'));
- assert.equal(sounds.filter(n=>n.includes('humanity')).length,1);sounds.length=0;tap();hold('KeyX');walk(25);frames(600);
+ assert(!c.Story.paused);assert(c.MAPS[p.map].albertArena);assert.equal(p.hp,100);assert.equal(p.mp,17);
+ c.potion();assert.equal(p.hp,150);assert.equal(p.mp,40);assert.equal(p.potions,2);
+ assert(c.saveSlot());assert.equal(c.stored.map,c.Story.ids.boriyeoul);assert.equal(c.stored.potions,2);assert.equal(c.stored.hp,150);
+ const initial=c.mobs[0];for(let i=0;i<400&&c.mobs[0]===initial;i++)tick(1);assert(sounds.some(n=>n.includes('drain')));
+ assert.notEqual(initial,c.mobs[0]);assert.equal(p.hp,200);assert.equal(p.potions,2);
+ const boss=c.mobs[0];sounds.length=0;p.x=boss.x-120;
+ c.action={kind:'doubleAttack',dir:1,elapsed:.46,duration:.5,impactAt:.15};
+ c.LeafGoldenCross.step(c.action);assert.equal(c.floats.length,2);assert(boss.hp<boss.maxHP);
+ c.damageMob(boss,'megaSlash',1,1e6);const half=boss.hp;
+ c.damageMob(boss,'burn',1,1e6);assert.equal(boss.hp,half);assert.equal(half,Math.ceil(boss.maxHP*.5));tick(61);
+ c.damageMob(boss,'earthQuake',1,1e6);assert.equal(boss.hp,Math.ceil(boss.maxHP*.2));tick(61);
+ c.damageMob(boss,'basic',1,1e6);assert.equal(boss.hp,Math.ceil(boss.maxHP*.05));assert(boss.alive);tick(24);await flush();
  assert(j['side:albert-6'].receipt);assert.equal(sounds.filter(n=>n.includes('humanity')).length,2);
+ assert.equal(c.MAPS[p.map].storyId,'boriyeoul');
  frames(2900);assert(!c.Story.paused);talk(620);
  assert(j['side:albert-7'].receipt);assert(p.story.history.albert);assert(p.gear.claimed['side:albert-7']);
  assert.equal(p.coins,900);talk(620);assert.equal(p.coins,900);
@@ -87,4 +126,24 @@ test('Resume after interruption between battle and sunrise, and skip without a d
  j['side:albert-7']={counts:[0]};talk(620);await flush();frames(45);tap('Escape');
  assert(!c.Story.paused);assert(!j['side:albert-7'].counts[0]);
  talk(620);await flush();tap('Enter');assert(!c.Story.paused);talk(620);talk(620);assert.equal(p.coins,500);
+});
+test('All three weapon kits can use a piercing crescent, potions and the usual mana pool',async()=>{
+ for(const kit of ['greatsword','dualBlades','swordShield']){
+  const {c,p,j,talk,tap}=world(),tick=field(c);
+  for(let i=1;i<=5;i++)j['side:albert-'+i]={receipt:{},counts:[1]};
+  j['side:albert-6']={counts:[0]};p.equipment.weapon=kit;p.level=22;
+  talk(620);await flush();tap('Enter');
+  const b=c.mobs[0];assert(b.albert&&!c.Story.paused);
+  assert(c.LeafConsumables.use('mixed_potion',0).ok);
+  const a=c.action={kind:'crescentSlash',dir:1,elapsed:.32};
+  c.LeafCrescent.step(a);c.LeafCrescent.tick(1.1);assert(b.hp<b.maxHP,kit);
+  p.story.consumables.counts.small_mp_potion=1;p.mp=2;c.menuOpen='inventory';
+  assert(c.LeafConsumables.use('small_mp_potion',0).ok);
+  assert.equal(p.mp,40);c.menuOpen=null;
+  tick(24);assert.equal(b.action,'claw');tick(25);
+  tick(24);assert.equal(b.action,'bats');tick(12);
+  const hp=b.hp;c.damageMob(b,'basic',1,9999);assert.equal(b.hp,hp);
+  c.loadMap(c.MAPS[p.map].albertHome);assert.equal(c.MAPS[p.map].storyId,'boriyeoul');
+  assert(!j['side:albert-6'].receipt);
+ }
 });

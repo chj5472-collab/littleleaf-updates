@@ -708,5 +708,20 @@
   ["index.html", "<script src=\"lab.js\"></script>", "<script src=\"events/low-health.js\"></script><script src=\"lab.js\"></script>"],
   ["game.js", "draw(); StoryRaid.draw();", "draw(); window.LeafLowHealth?.draw(ctx,now); StoryRaid.draw();"],
   ["audio.js", "  if(name==='leafText'){", "  if(name==='leafHeart'||name==='leafHeartEcho'){\n   const echo=name==='leafHeartEcho',v=echo?.105:.155;\n   lowImpact(at,echo?.123:.175,echo?126:104,echo?63:46,v*motion);\n   lowImpact(at+.008,.082,echo?186:158,92,v*motion*.24);\n   return;\n  }\n  if(name==='leafText'){"],
-  ["game.js", "ctx.save();ctx.translate(-StoryCamera.left(),StoryCamera.lift()+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action));", "const questViewX=StoryCamera.left(),questViewY=StoryCamera.lift()+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action);\nwindow.LeafQuestOverlap?.(p.x-questViewX,p.y+questViewY,fieldArtScale.player);\nctx.save();ctx.translate(-questViewX,questViewY);"]
+  ["game.js", "ctx.save();ctx.translate(-StoryCamera.left(),StoryCamera.lift()+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action));", "const questViewX=StoryCamera.left(),questViewY=StoryCamera.lift()+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action);\nwindow.LeafQuestOverlap?.(p.x-questViewX,p.y+questViewY,fieldArtScale.player);\nctx.save();ctx.translate(-questViewX,questViewY);"],
+  ["game.js", "map:kingFight?.returnMap??p.map", "map:kingFight?.returnMap??MAPS[p.map]?.albertHome??p.map"],
+  ["game.js", " WORLD=MAPS[index].width??DEFAULT_WORLD_WIDTH;", " if(MAPS[p.map]?.albertArena&&index!==p.map)window.LeafFather?.combat.release();\n WORLD=MAPS[index].width??DEFAULT_WORLD_WIDTH;"],
+  ["game.js", "if(!m.alive||m.dust&&!LeafChapter.sweep(m,kind))return;", "if(!m.alive||m.albert&&LeafFather.combat.protectedPhase(m)||m.dust&&!LeafChapter.sweep(m,kind))return;"],
+  ["game.js", "window.LeafFirstJob?.drain(p,m,amount);", "if(m.albert)amount=LeafFather.combat.limitHit(m,amount);\nwindow.LeafFirstJob?.drain(p,m,amount);"],
+  ["game.js", "function monsterHitHeight(m){", "function monsterHitHeight(m){\n if(m.albert)return 171;"],
+  ["game.js", "function monsterHitHalfWidth(m,height){", "function monsterHitHalfWidth(m,height){\n if(m.albert)return 47;"],
+  ["game.js", "for(const m of mobs){if(m.trialTarget){m.x=m.home;", "for(const m of mobs){\nif(m.albert){\n m.knock=m.stun=0;m.hurt=Math.max(0,m.hurt-dt);m.recoil=0;tickBurn(m,dt);\n}else{\nif(m.trialTarget){m.x=m.home;"],
+  ["game.js", "const attackHit=oni&&updateOniStrike(m,oni,dt);", "}\nconst attackHit=oni&&updateOniStrike(m,oni,dt);"],
+  ["game.js", "const touchesPlayer=m.harvest?", "const touchesPlayer=m.albert?false:m.harvest?"],
+  ["game.js", "const crystalHit=m.roadBoss?", "const crystalHit=m.albert?LeafFather.combat.strike(m,dt):m.roadBoss?"],
+  ["game.js", "if((touchesPlayer||crystalHit)&&!Story.god)", "if(m.albert&&Story.paused)return;\nif((touchesPlayer||crystalHit)&&!Story.god)"],
+  ["game.js", "immune=1.2;showPlayerDamage(dmg);", "if(m.albert&&m.action==='drain')m.hp=Math.min(m.maxHP,m.hp+2*dmg);\nimmune=m.albert ? .28 : 1.2;showPlayerDamage(dmg);"],
+  ["game.js", "p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패", "p.hp=maxHP();p.mp=maxMP();if(m.albert&&MAPS[p.map]?.albertArena){loadMap(p.map);return}if(kingFight)leaveKingCourt('토벌 실패"],
+  ["game.js", "if(m.king){drawKingSlime(m);", "if(m.albert){LeafFather.combat.drawBoss(ctx,m);continue}if(m.king){drawKingSlime(m);"],
+  ["game.js", "if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);", "if(currentMap.albertArena)LeafFather.combat.bar(ctx);if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);"]
 ]
