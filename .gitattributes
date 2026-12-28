@@ -2,3 +2,4 @@ overlay/** -text
 # Keep generated manifests and updater payload byte-identical on Windows.
 story-dev/** -text
 art-source/story/gear/first-jobs/** -text
+prototypes/LittleLeaf-UI.html -text
