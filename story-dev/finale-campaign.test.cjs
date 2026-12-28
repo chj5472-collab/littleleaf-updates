@@ -47,3 +47,18 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' progress, reco
  go(5,4);await talk(1270);assert(c.mobs[0].deep);api.tick(15);kill();assert.equal(c.p.story.journal.finale.books[5].best,15);await talk(1270);api.tick(30);kill();assert.equal(c.p.story.journal.finale.books[5].best,15);
  go(5,0);await talk(265);assert.equal(c.p.coins,6600);assert(!api.begin());
 });
+test('each decision has two distinct journal outcomes, and cancelling preserves the last unclaimed clue',async()=>{
+ const c=setup(),{p,LeafFinale:api}=c,s=p.story.journal.finale;
+ for(let i=0;i<6;i++){
+  const q=c.LastLeaf.choices[i];assert.equal(q.options.length,2);assert.notEqual(q.replies[0],q.replies[1]);
+  assert(fs.statSync(__dirname+'/dist/'+q.image).size>10000);
+  for(const reply of [0,1]){
+   s.chapter=i;s.books[i]={step:2,clues:[0,1],first:60,last:0,boss:0};
+   c.loadMap(c.Story.ids['finale_'+i+'_2']);Object.assign(p,{x:2430,y:574});
+   c.StoryEvents.play=async steps=>{steps.at(-1).select(reply);return 'cancel'};
+   assert(api.talk());await settle();assert.equal(s.books[i].step,2);assert.equal(s.books[i].response,undefined);
+   c.StoryEvents.play=async steps=>{steps.at(-1).select(reply);return 'complete'};
+   assert(api.talk());await settle();assert.equal(s.books[i].step,3);assert.equal(s.books[i].response,reply);
+  }
+ }
+});

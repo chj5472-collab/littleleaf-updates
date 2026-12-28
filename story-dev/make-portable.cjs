@@ -38,4 +38,3 @@ try{
  console.log('Portable snapshot',test.id,rows.length);
 }finally{fs.rmSync(cache,{recursive:true,force:true})}
 fs.writeFileSync(path.join(dir,'Offline.cmd'),'@echo off\r\nsetlocal\r\nset "LITTLELEAF_OFFLINE=1"\r\nstart "" "%~dp0LittleLeaf.exe"\r\n');
-

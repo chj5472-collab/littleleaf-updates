@@ -421,7 +421,11 @@ window.LeafLife=(()=>{
      const {chapter,stage}=m.finale;
      if(m.finale.grove&&window.LeafGroves)summary.push(LeafGroves.summary(hero,m));
      const entry=hero.story.journal?.finale?.books?.[chapter],story=window.LastLeaf?.rows[chapter];
-     if(stage===4&&entry?.boss)summary.push(m.mob+' 처치 '+entry.boss+'회');
+     if(stage===4&&entry?.boss)summary.push(m.mob+' 처치 '+entry.boss+'회'+(entry.best?' · 심층 최고 '+entry.best.toFixed(1)+'초':''));
+     if(stage===2&&entry?.response!=null){
+      const scene=window.LastLeaf?.choices?.[chapter];
+      if(scene?.options[entry.response])summary.push(scene.title+' · '+scene.options[entry.response]);
+     }
      if(stage===0&&entry?.step>0&&story){
       summary.push('「'+story.title+'」');
       const opening=LastLeaf.lines(story.begin)[0];
