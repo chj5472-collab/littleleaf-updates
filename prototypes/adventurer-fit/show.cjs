@@ -27,8 +27,8 @@ async function main(){
   text(g,'0'+(i+1),x+18,y+35,17,gold);text(g,names[m],x+55,y+36,21,light)
   for(let [j,sex] of actors.entries())draw(g,frames[sex][m][k],m,k,x+[102,303][j]+(m==='attack'?-38:m==='death'?27:m==='jump'?-40:m==='hit'?(j?-15:39):0),y+249,m==='hit'?.73:m==='attack'?.76:m==='death'?.75:m==='rope'?.68:.87)
  }
- fs.writeFileSync('LittleLeaf-Militia.png',a.toBuffer('image/png'))
- const ff=spawn('ffmpeg',['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','1280x720','-r','24','-i','-','-an','-c:v','libx264','-threads','4','-preset','veryfast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart','LittleLeaf-Militia.mp4'],{stdio:['pipe','inherit','inherit']})
+ fs.writeFileSync('LittleLeaf-Militia-Fit.png',a.toBuffer('image/png'))
+ const ff=spawn('ffmpeg',['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','1280x720','-r','24','-i','-','-an','-c:v','libx264','-threads','4','-preset','veryfast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart','LittleLeaf-Militia-Fit.mp4'],{stdio:['pipe','inherit','inherit']})
  const close=once(ff,'close')
  a=createCanvas(1280,720);g=a.getContext('2d')
  for(let [i,m] of order.entries()){
@@ -43,7 +43,7 @@ async function main(){
     text(g,j?'여자 모험가':'남자 모험가',x+27,182,21,light)
     draw(g,frames[sex][m][k],m,k,x+295+(m==='attack'?-32:m==='death'?22:0),541,m==='rope'?1.30:1.48)
    }
-   text(g,['가죽모와 후드 망토','손잡이와 망토 자락','도약과 착지','철 대검의 궤적','맨손 전환','투척하는 손과 모자','등에 멘 대검과 망토','피격 시 장비 위치','넘어질 때의 장비 위치'][i],42,645,22,light)
+   text(g,['가죽모와 어깨를 덮는 후드 망토','손잡이와 망토 자락','도약과 착지','철 대검의 궤적','맨손 전환','투척하는 손과 모자','등에 멘 대검과 망토','피격 시 장비 위치','넘어질 때의 장비 위치'][i],42,645,22,light)
    text(g,(k+1)+'  /  '+n+' 프레임',1235,645,19,mint,'right')
    for(let t=0;t<n;t++)box(g,40+1200*t/n,673,1200/n-6,6,3,t<=k?gold:'#36534a')
    let buf=Buffer.from(g.getImageData(0,0,1280,720).data.buffer)

@@ -1,4 +1,4 @@
-const {createCanvas}=require('@napi-rs/canvas'),fs=require('fs'),{setup}=require('./militia.cjs'),d=require('./frames.json'),{pose}=require('./wardrobe.js')
+const {createCanvas}=require('@napi-rs/canvas'),fs=require('fs'),{setup}=require('./cap.cjs'),d=require('./frames.json'),{pose}=require('./wardrobe.js')
 const names={idle:'대기',walk:'걷기',jump:'점프',attack:'대검 공격',punch:'주먹 공격',rock:'돌 던지기',rope:'밧줄 등반',hit:'피격',death:'사망'}
 const order=Object.keys(names)
 const actors=['male','female']
