@@ -16,14 +16,17 @@ async function main(){
  await page.keyboard.press('F8');
  await page.waitForTimeout(500);
  assert.equal(await page.locator('#lab-box,#lab-badge,script[src$="lab.js"]').count(),0);
+ await app.evaluate(({BrowserWindow})=>{const win=BrowserWindow.getAllWindows()[0];win.show();win.focus()});
+ const screen=()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFullScreen());
+ console.log('window',await screen(),await page.evaluate(()=>typeof window.leafFullscreen));
  for(const on of [true,false]){
    await page.keyboard.press('F11');await page.waitForTimeout(1250);
-   assert.equal(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFullScreen()),on);
+   console.log('F11',await screen());assert.equal(await screen(),on);
  }
  await page.click('#titleStart');await page.click('text=새로 만들기');
  await page.locator('#newCharacterName').fill('온새미');await page.click('text=여성 모험가');await page.click('#createCharacter');
  await page.waitForTimeout(2000);await page.keyboard.press('Enter');await page.waitForTimeout(3000);
- console.log('Candidate',await page.title(),await page.evaluate(()=>[started,custom.name,p.level,map.storyId]));
+ console.log('Candidate',await page.title(),await page.evaluate(()=>[started,custom.name,p.level,MAPS[p.map].storyId]));
  assert(await page.evaluate(()=>started&&custom.name==='온새미'&&p.level===1));
  assert.deepEqual(errors,[]);
  }finally{await app.close()}
