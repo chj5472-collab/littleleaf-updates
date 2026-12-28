@@ -135,15 +135,20 @@ async function continueRoad(page,job){
   const dx=target.x-s.x,d=Math.abs(dx),dir=dx<0?'ArrowLeft':'ArrowRight';
   const mark=[s.map,target.lane,Math.ceil(target.hp)].join('/');
   if(mark!==lastTarget){lastHit=now;lastTarget=mark}
-  const reach=now-lastHit>3800?48:job==='fighter'?68:target.boss?280:245;
+  const reach=job==='fighter'?68:target.boss?280:230;
   lastPosition={x:target.x,map:s.map,kills:s.kills};
+  if(d<46&&(job==='archer'||job==='mage')){
+   const back=s.x>s.width-245?'ArrowLeft':s.x<245?'ArrowRight':dx<0?'ArrowRight':'ArrowLeft';
+   await hold(back,540);await hold(back==='ArrowRight'?'ArrowLeft':'ArrowRight',40);
+   await key('KeyA');await wait(220);return;
+  }
   if(d>reach){
    await hold(dir,Math.min(590,Math.max(65,(d-reach+28)*3)));return;
   }
   if(dx*s.dir<0&&d>4){await hold(dir,56);return}
   if(!s.busy){
    const ability=s.actions.find(o=>o.code&&o.learned&&o.ready&&o.id!=='windStep');
-   if(ability&&now-lastHit<2600)await key(ability.code);else await hold('KeyX',260);
+   if(ability)await key(ability.code);else await hold('KeyX',260);
   }
   await key('KeyZ');await wait(100);
  };
