@@ -77,7 +77,7 @@ window.LeafFinale=(()=>{
     if(k===1&&(stage+c)%2===0)platforms.push({x:x+80,y:GROUND-295,w:Math.round(lane*1.55)});
    }
    const m={storyId:key,name:r.places[stage],mob:r.monsters[n],range:'Lv.'+min(c,stage),min:min(c,stage),width,platforms,
-    music:stage===4&&c===5?'memory6':stage===4?'kingCourt':'memory'+c,finale:{chapter:c,stage,field,region:r.places[0]},skin:0,groundY:GROUND,npcs:[],localLinks:[]};
+    music:stage===0?'rest'+c:stage===4&&c===5?'memory6':stage===4?'kingCourt':'memory'+c,finale:{chapter:c,stage,field,region:r.places[0]},skin:0,groundY:GROUND,npcs:[],localLinks:[]};
    if(!stage){
     m.npcs=[{x:400,y:GROUND,npcId:'otto',npcName:'원정 대장간'},{x:650,y:GROUND,npcId:r.speaker[0],npcName:r.speaker[1]},{x:850,y:GROUND,npcId:letters[c][0],npcName:letters[c][1]}];
     window.LeafExpeditionShop?.install(m);
@@ -375,6 +375,7 @@ window.LeafFinale=(()=>{
   const owner=p,slot=activeCharacterSlot,map=p.map,s=current(),token={};pending=token;
   let card;
   try{
+   if(final&&typeof leafSound!=='undefined')leafSound.setTheme(map,'tomorrow');
    if(final&&typeof document!=='undefined'){
     card=document.createElement('div');card.id='lastleaf-credits';
     card.style.cssText='position:absolute;inset:0;background:#071a19;color:#ffe8ac;font:bold clamp(18px,3vw,48px) Georgia,serif;display:grid;place-content:center;white-space:pre-line;line-height:1.8;text-align:center;opacity:0;pointer-events:none;z-index:30';
@@ -384,7 +385,14 @@ window.LeafFinale=(()=>{
    const result=await StoryEvents.play(steps);
    if(!['complete','skip'].includes(result)||p!==owner||activeCharacterSlot!==slot||p.map!==map||current()!==s)return;
    commit();save();hud();
-  }finally{card?.remove();if(pending===token)pending=null}
+  }finally{
+   card?.remove();
+   if(pending===token){
+    pending=null;
+    if(final&&started&&p===owner&&slot===activeCharacterSlot&&p.map===map&&typeof leafSound!=='undefined')
+     leafSound.setTheme(map,now().music);
+   }
+  }
  }
  function epilogue(){
   const written=current().books[5]?.response;
