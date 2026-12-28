@@ -137,6 +137,9 @@ window.LeafFinale=(()=>{
  }
  function enter(){
   const map=now(),{stage,chapter:c}=map.finale,s=current();mobs=[];
+  // Spawn between the forge and the guide, outside both interaction zones.
+  // Local links still set their explicit arrival coordinates after enter().
+  if(stage===0&&p.x===220)p.x=520;
   if(!s||!stage||map.finale.grove)return;
   const a=record(s,c);
   if(stage===4){

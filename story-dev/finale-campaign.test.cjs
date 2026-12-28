@@ -81,3 +81,13 @@ test('a distinct score for each outpost, travel area and ending, restoring music
   assert.deepEqual(t.splice(0),['tomorrow','rest5']);
  }
 });
+
+test('default expedition arrivals are clear of the return gate and town NPCs',()=>{
+ const c=setup();
+ for(let i=0;i<6;i++){
+  c.p.x=220;c.loadMap(c.Story.ids['finale_'+i+'_0']);
+  assert(c.p.x-150>140);
+  assert(c.MAPS[c.p.map].npcs.every(n=>Math.abs(n.x-c.p.x)>98));
+  c.p.x=1530;c.LeafFinale.enter();assert.equal(c.p.x,1530);
+ }
+});
