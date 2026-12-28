@@ -91,3 +91,19 @@ test('default expedition arrivals are clear of the return gate and town NPCs',()
   c.p.x=1530;c.LeafFinale.enter();assert.equal(c.p.x,1530);
  }
 });
+
+test('new patrols introduce distinct echoes without increasing old contracts',async()=>{
+ for(let c=0;c<6;c++){
+  const g=setup(),s=g.p.story.journal.finale,api=g.LeafFinale;
+  s.chapter=c;g.loadMap(g.Story.ids['finale_'+c+'_0']);const a=s.books[c];
+  a.step=1;assert.equal(api.goal(c,1),42+4*c);
+  a.step=0;Object.assign(g.p,{x:650,y:574,level:30+c*5});assert(api.talk());await settle();
+  assert.equal(api.goal(c,1),95+10*c);
+  g.loadMap(g.Story.ids['finale_'+c+'_1']);a.trail=[0,24,0,0];
+  const m=g.mobs[0];m.alive=false;api.killed(m);
+  const captain=g.mobs.find(t=>t.echo);assert.ok(captain&&captain.elite);assert.equal(captain.mode,c);
+  captain.alive=false;api.killed(captain);api.killed(captain);
+  assert.equal(a.first,4);
+  assert.equal(g.p.kills,2);
+ }
+});
