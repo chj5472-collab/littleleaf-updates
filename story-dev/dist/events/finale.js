@@ -226,9 +226,9 @@ window.LeafFinale=(()=>{
   $('questText').textContent=q.region+' · '+o.label;$('count').textContent=o.count+' / '+o.total;
   $('questProgress').max=o.total;$('questProgress').value=o.count;return true;
  }
- function next(s,c,a){
+ function next(s,c,a,xp=0){
   if(a.step>=6)return;
-  a.step++;save();hud();
+  a.step++;if(xp)gainXP(xp);save();hud();
   if(a.step<6)msg(rows[c].places[dest(c,a)]+' · '+stepHint(c,a));
  }
  function killed(m){
@@ -244,22 +244,26 @@ window.LeafFinale=(()=>{
     if(best)a.best=score;
     msg((best?'최고 기록 갱신':'심층 도전 성공')+' · '+score.toFixed(1)+'초');save();hud();return;
    }
-   if(a.step===4&&c===s.chapter){gainXP(reward(c));next(s,c,a)}
+   if(a.step===4&&c===s.chapter)next(s,c,a,reward(c));
    else{msg('재도전 승리 · 전리품을 확인하세요.');save()}
   }else{
+   // gainXP serializes the character. Update every counter before awarding
+   // experience, including on the last kill where the stage also changes.
+   const gap=Math.max(0,p.level-m.level-3);
+   let xp=Math.max(1,Math.round(m.xp*(m.elite?1.65:1)*Math.max(.1,1-gap*.15)));
+   const bonus=Math.round(xpToNextLevel(now().min)*.2);
    if(!a.trail)a.trail=[0,0,0,0];
    if(a.step>=1&&a.step<5&&stage>=1&&stage<=3){
     const progress=++a.trail[stage];
     if(progress===20||progress===40){
-     gainXP(Math.round(xpToNextLevel(now().min)*.2));msg(now().name+' · 생태 조사 '+progress+'/40 · 경험치 획득');save();
+     xp+=bonus;msg(now().name+' · 생태 조사 '+progress+'/40 · 경험치 획득');
     }
    }
-   const gap=Math.max(0,p.level-m.level-3);
-   gainXP(Math.max(1,Math.round(m.xp*(m.elite?1.65:1)*Math.max(.1,1-gap*.15))));
    if(a.step===stage&&(stage===1||stage===3)){
     const key=stage===1?'first':'last';
-    if(++a[key]===goal(c,stage)){gainXP(Math.round(xpToNextLevel(now().min)*.2));next(s,c,a)}
+    if(++a[key]>=goal(c,stage))return next(s,c,a,xp+bonus);
    }
+   if(p.level>=60)save();else gainXP(xp);
   }
  }
  function tick(dt){
@@ -440,9 +444,10 @@ window.LeafFinale=(()=>{
     const reply=LastLeaf.choices[c].replies[a.response];
     void play([dialogue(r.report),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
      if(a.step!==5)return;
-     a.step=6;p.coins+=600+c*200;gainXP(reward(c));
-     if(final){s.ended=true;msg('엔딩 · 내일을 고르는 사람  |  모험을 계속할 수 있습니다.')}
-     else{record(s,++s.chapter);msg(rows[s.chapter].places[0]+' · 기억의 길로 이동하세요.')}
+     a.step=6;p.coins+=600+c*200;
+     if(final)s.ended=true;else record(s,++s.chapter);
+     gainXP(reward(c));
+     msg(final?'엔딩 · 내일을 고르는 사람  |  모험을 계속할 수 있습니다.':rows[s.chapter].places[0]+' · 기억의 길로 이동하세요.');
     },final);
    }else msg(a.step===6?'오늘의 이야기는 기록에 남았습니다.':stepHint(c,a));
    return true;
@@ -459,8 +464,10 @@ window.LeafFinale=(()=>{
    if(i<0)return false;
    const claim=()=>{
     if(a.clues.includes(i))return;
-    a.clues.push(i);gainXP(Math.round(xpToNextLevel(r.level+2)*.12));
-    if(a.clues.length===3)next(s,c,a);else{msg(relics[c]+' '+a.clues.length+' / 3');save();hud()}
+    a.clues.push(i);
+    const xp=Math.round(xpToNextLevel(r.level+2)*.12);
+    if(a.clues.length===3)next(s,c,a,xp);
+    else{gainXP(xp);msg(relics[c]+' '+a.clues.length+' / 3');save();hud()}
    };
    if(a.clues.length===2){
     let response;

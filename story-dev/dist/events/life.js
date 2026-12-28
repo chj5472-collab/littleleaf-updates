@@ -437,15 +437,11 @@ window.LeafLife=(()=>{
   }else if(mode==='monster'){
    const api=window.LeafRoads;
    const rows=(api?.monsterBook()||[]).map(r=>({...r,...api.knowledge(hero,r.id)})).filter(r=>r.seen);
-   for(const m of MAPS)if(m?.finale?.stage){
-    const info=api?.knowledge(hero,'finale/'+m.storyId+'_mob');
-    if(info?.seen)rows.push({...info,name:(m.finale.stage===4?'보스 · ':'')+m.mob,sources:[{name:m.name,level:m.min}]});
-   }
    title.textContent='발견 '+rows.length+'종';
    notice.textContent='전직 후 사냥터에서 만난 몬스터를 기록합니다. 상세 도감에서 서식지와 드롭 목록을 볼 수 있어요.';
    if(hero.story.chapter&&hero.job&&api)link('상세 도감',()=>api.openFieldBook());
    for(const row of rows.sort((a,b)=>b.kills-a.kills)){
-    card(row.name,row.sources.map(s=>'Lv.'+s.level+' '+s.name).join(' · '),row.kills+'마리');
+    card((row.kind==='boss'?'보스 · ':'')+row.name,row.sources.map(s=>'Lv.'+s.level+' '+s.name).join(' · '),row.kills+'마리');
    }
   }else if(mode==='achievement'){
    const rows=window.LeafAchievements?.read(hero,slot)||[];
