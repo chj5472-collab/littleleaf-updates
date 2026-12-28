@@ -56,12 +56,17 @@ window.LeafChapter=(()=>{
   // Half-XP units keep every full cycle at 45%, even across a save or level-up.
   return (Math.floor(units*(count+1)/total)-Math.floor(units*count/total))/2;
  }
- // Carry integer remainders so 150 ordinary kills award one full bar, even after reloading.
- function fieldXP(level){
-  if(!p.job||!p.story||p.level<10||p.level>=15||level<10||level>15)return;
-  const units=xpToNextLevel(p.level)+(p.story.fieldXPRemainder||0);
-  p.story.fieldXPRemainder=units%150;
-  return Math.floor(units/150);
+ // Previewing a spawn never spends the slot's fractional XP. Each five-level
+ // band has its own denominator, so legacy remainders stay in their original units.
+ function fieldXP(level,credit=true){
+  if(!p.job||!p.story||p.level<10||p.level>=20||level<10||level>=20)return;
+  const barley=p.level>=15;
+  if(barley?level!==p.level:level>15)return;
+  const kills=150+50*Math.floor((p.level-10)/5);
+  const key=barley?'barleyXPRemainder':'fieldXPRemainder';
+  const units=xpToNextLevel(p.level)+(p.story[key]||0);
+  if(credit)p.story[key]=units%kills;
+  return Math.floor(units/kills);
  }
  function reward(i){
   if(rows[i]?.id===api.trialId)return {coins:0,xp:0,items:[],itemLabel:'선택한 마을행 승선권 × 1'};

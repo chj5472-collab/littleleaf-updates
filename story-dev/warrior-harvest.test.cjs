@@ -450,6 +450,8 @@ test('15 to 25 rehearsal uses level XP, actual field spawns, simultaneous boar o
  c.Story.ids.caldeonAcademy=c.MAPS.push({storyId:'caldeonAcademy',width:2200,fieldLinks:[]})-1;
  const game=fs.readFileSync(__dirname+'/../overlay/dist/game.js','utf8');
  c.xpToNextLevel=vm.runInContext(game.slice(game.indexOf('const jobLevelXp ='),game.indexOf('const advancementArt='))+';xpToNextLevel',c);
+ c.LeafWindhaven={list:()=>[]};
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/chapter.js','utf8'),c);
  p.xp=0;
  const need=()=>c.xpToNextLevel(p.level);
  c.gainXP=n=>{p.xp+=n;while(p.xp>=need()){p.xp-=need();p.level++}};
@@ -475,12 +477,14 @@ test('15 to 25 rehearsal uses level XP, actual field spawns, simultaneous boar o
   const q=h.debugStages().find(row=>row.id===stage.id);
   assert.equal(h.log().at(-1).id,q.id);
   if(q.i===23){
-   assert(p.level>=19);speak('boriyeoul',620);
+   let training=0;
+   while(p.level<19&&training++<200)fight('goatRidge');
+   assert.equal(p.level,19);speak('boriyeoul',620);
   }
   if(q.i===11||q.i===19){
    const gate=q.i===11?20:25;let extra=0;
-   while(p.level<gate&&extra<50){fight(gate===20?'boarGlen':'ag_span');extra++}
-   assert.equal(p.level,gate);assert.equal(extra,0);
+   while(p.level<gate&&extra<200){fight(gate===20?'boarGlen':'ag_span');extra++}
+   assert.equal(p.level,gate);if(gate===25)assert.equal(extra,0);
   }
   if(q.auto){visit(q.home,q.x);h.tick();await flush();continue}
   if(q.order)await talk(q.home,q.x);
@@ -512,4 +516,34 @@ test('older saves past the inserted hunts keep only outstanding reports, without
  assert(!api.debugStages().some(q=>q.id.startsWith('side:ashgate-')));
  j.harvest={i:22,paid:[],accepted:false,items:0,sites:[],kills:0};
  assert(c.LeafHarvest.log().every(q=>q.status==='completed'));
+});
+
+test('200 paid field kills per level from 15 through 19, with previews, duplicate calls and reload',()=>{
+ const c=require('./harvest-maps.test.cjs').setup(),p=c.p;
+ c.LeafWindhaven={list:()=>[]};
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/chapter.js','utf8'),c);
+ const game=fs.readFileSync(__dirname+'/../overlay/dist/game.js','utf8');
+ c.xpToNextLevel=vm.runInContext(game.slice(game.indexOf('const jobLevelXp ='),game.indexOf('const advancementArt='))+';xpToNextLevel',c);
+ p.story.fieldXPRemainder=130;
+ p.level=15;p.xp=0;
+ c.gainXP=n=>{p.xp+=n;if(p.xp>=c.xpToNextLevel(p.level))p.xp-=c.xpToNextLevel(p.level++)};
+ for(const id of ['barleyWaves','sparrowField','windmillHill','goatRidge','brookwoodTrail']){
+  const level=p.level;
+  let kills=0;
+  while(kills<200){
+   c.go(id);c.LeafRoads.tick(.16);
+   assert(c.mobs.length);
+   for(const m of c.mobs){
+    assert.equal(m.level,level);
+    m.hp=0;m.alive=false;c.LeafRoads.killed(m);c.LeafRoads.killed(m);
+    kills++;
+    if(kills===73)p.story=JSON.parse(JSON.stringify(p.story));
+    if(kills===200)break;
+    assert.equal(p.level,level);
+    assert.equal(p.xp,Math.floor(c.xpToNextLevel(level)*kills/200));
+   }
+  }
+  assert.equal(p.level,level+1);assert.equal(p.xp,0);
+ }
+ assert.equal(p.story.fieldXPRemainder,130);
 });

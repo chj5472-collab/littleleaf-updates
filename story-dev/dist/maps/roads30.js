@@ -107,9 +107,13 @@ window.LeafRoads=(()=>{
  }
  // Harvest chapters award 20% of each recommended level on report.
  // Size the remaining combat budget by the monster's level, including free hunts.
- function harvestXP(level,boss){
+ function harvestXP(level,boss,credit=false){
   if(boss)return Math.round(xpToNextLevel(level)*.1);
-  const base=Math.round(xpToNextLevel(level)/(level<20?130:110));
+  if(level===p.level&&level>=15&&level<20){
+   const exact=window.LeafChapter?.fieldXP?.(level,credit);
+   if(exact!=null)return exact;
+  }
+  const base=Math.round(xpToNextLevel(level)/(level<20?200:110));
   return Math.max(1,Math.round(base*(p.level>level+4 ? .1 : 1)));
  }
  const rematchSeconds=24;
@@ -1369,7 +1373,7 @@ window.LeafRoads=(()=>{
   if(m.roadRematch)rememberRespawn(current().storyId,cooldown[m.lane]);
   p.kills=(p.kills||0)+1;
   if(!m.roadRematch){
-   m.xp=m.harvest?harvestXP(m.level,m.roadBoss):(!m.roadBoss&&m.level===p.level?window.LeafChapter?.fieldXP?.(m.level):undefined)??killXP(books.get(j.key),m.roadBoss,m.level,target);
+   m.xp=m.harvest?harvestXP(m.level,m.roadBoss,true):(!m.roadBoss&&m.level===p.level?window.LeafChapter?.fieldXP?.(m.level):undefined)??killXP(books.get(j.key),m.roadBoss,m.level,target);
    gainXP(m.xp);
   }
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,current(),m);
