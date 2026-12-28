@@ -502,7 +502,7 @@ window.LeafHarvest=(()=>{
  }
  function owns(id){
   const s=state(),q=current(s);
-  return !!q&&q.npc===id&&q.base===location()&&(!issued(s,q)||ready(s,q));
+  return !!q&&q.npc===id&&q.base===location()&&!(blocked(q)&&window.LeafFather?.hasNpc(id))&&(!issued(s,q)||ready(s,q));
  }
  function talk(){
   const s=state(),q=current(s);if(!q||q.auto||busy()||Math.abs(p.y-GROUND)>22)return false;

@@ -132,7 +132,7 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
    const best=window.LeafEquipment.bestGrade(player.gear,item.id);
    return {title:item.name,icon:()=>first.icon(item),
     tag:'Lv.'+plan.level+' · '+(best?window.LeafEquipment.gradeNames[best-1]:plan.rarityName)+' · '+(item.label||parts[item.slot]),
-    detail:plan.statText,source:plan.level===10||item.set==='vampire'||item.warriorBasic&&[15,20,25].includes(plan.level)?first.source(player,item,true):plan.questTitle,
+    detail:plan.statText+(item.id==='shared_vampire_cape'?' · 20년 동안 한 가족을 지켜 온 낡은 망토. 안쪽에는 서툰 글씨로 한 사람의 이름이 수없이 적혀 있다.':''),source:item.id==='shared_vampire_cape'?'보리여울 · 돌아오지 않는 아버지 마지막 의뢰':plan.level===10||item.set==='vampire'||item.warriorBasic&&[15,20,25].includes(plan.level)?first.source(player,item,true):plan.questTitle,
     facts:[...(item.job?[['착용 직업',jobs[item.job]]]:[]),
      ...(item.set?[['세트',group.title]]:[]),
      ...setRows(item,plan)]};

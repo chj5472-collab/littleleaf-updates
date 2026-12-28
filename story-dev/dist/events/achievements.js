@@ -65,7 +65,9 @@ window.LeafAchievements=(()=>{
   const atlas=LeafAtlasData.visit();
   const values=metrics(hero,v.quests,MAPS,atlas?.slot===v.slot&&atlas.owner===hero?atlas.maps:null);
   const records=hero.achievements?.records||{};
-  return defs.concat(window.LeafPerfect?.list(hero)||[]).map(d=>{
+  const family=hero.story?.history?.albert?[{category:'이야기',id:'story-albert',title:'매일 밤, 그 자리에서',hint:'돌아오지 않는 아버지 완료',metric:'albert',goal:1,coins:5}]:[];
+  values.albert=family.length;
+  return defs.concat(family,window.LeafPerfect?.list(hero)||[]).map(d=>{
    const state=records[d.id],n=Math.min(d.goal,values[d.metric]??0);
    const claimed=state===2,earned=claimed||state===1||n===d.goal;
    return {...d,n:earned?d.goal:n,earned,claimed,fresh:earned&&!claimed&&state!==1};

@@ -91,6 +91,7 @@ window.LeafHarvestErrands=(()=>{
   if(!p?.story||!p.job)return null;
   if(paid(d))return 'completed';
   if(d.legacy&&(!entry(d)||!LeafHarvest.passed(d.legacy)||p.story.journal.harvest?.transferred?.[d.legacy]))return null;
+  if(window.LeafFather&&!entry(d)&&(d===cloak||d.id==='side:boar-glen'))return null;
   if(entry(d))return count(d)>=d.total?'ready':'active';
   if(p.level<d.level||!LeafHarvest.unlocked()||index(d.home)<0)return null;
   if((d===cloak||d.monster)?area()!==d.home:!LeafHarvest.connected())return null;
@@ -98,7 +99,7 @@ window.LeafHarvestErrands=(()=>{
  }
  function reward(d){
   const xp=Math.round(xpToNextLevel(d.level)*(d===cloak ? .1 : .15));
-  return d===cloak?{xp,items:[cape]}:{xp,coins:d===flock?500:700};
+  return d===cloak?(window.LeafFather?.ownsCape()?{xp,coins:500}:{xp,items:[cape]}):{xp,coins:d===flock?500:700};
  }
  function quests(){
   const list=[];
@@ -115,11 +116,11 @@ window.LeafHarvestErrands=(()=>{
     targetNpcId:status==='active'?null:d.npcId,objectives:[{kind:d.monster?'kill':d===cloak?'collect':'inspect',monsterId:d.monster,label:d.label,
      itemId:d===cloak?dark:undefined,count:count(d),total:d.total}],status,claimed:paid(d),reward:entry(d)?.receipt||reward(d)});
   }
-  return list;
+  return list.concat(window.LeafFather?.quests()||[]);
  }
- const nameOf=id=>id===dark?cloak.label:undefined;
- const needed=id=>id===dark&&phase(cloak)==='active';
- const items=()=>needed(dark)||phase(cloak)==='ready'?[{id:dark,name:cloak.label,count:count(cloak),sellable:false,usable:false}]:[];
+ const nameOf=id=>id===dark?cloak.label:window.LeafFather?.nameOf(id);
+ const needed=id=>id===dark?phase(cloak)==='active':!!window.LeafFather?.needed(id);
+ const items=()=>(needed(dark)||phase(cloak)==='ready'?[{id:dark,name:cloak.label,count:count(cloak),sellable:false,usable:false}]:[]).concat(window.LeafFather?.items()||[]);
  const seen=new WeakSet();
  function roll(m,random=Math.random){
   const j=MAPS[p.map]?.journey;
@@ -131,9 +132,11 @@ window.LeafHarvestErrands=(()=>{
    const progress=++entry(hunt).counts[0];
    if(progress===hunt.total)msg(hunt.label+' 완료 · '+hunt.npc+'에게 보고하세요.');
   }
+  const twig=window.LeafFather?.hunt(m,random);if(twig)return twig;
   if(gateField()&&['ram','beak','rust','coil','hound','pike'].includes(m.monsterId)&&needed(dark)&&random()<.10)return dark;
  }
  function collect(id){
+  if(id!==dark)return !!window.LeafFather?.collect(id);
   if(!needed(id)||!gateField())return false;
   entry(cloak).counts[0]++;return true;
  }
@@ -142,7 +145,7 @@ window.LeafHarvestErrands=(()=>{
  function report(d){
   if(phase(d)!=='ready')return;
   const e=entry(d),r=reward(d);
-  if(d===cloak){
+  if(d===cloak&&r.items?.length){
    const live=StoryLedger.session(p,activeCharacterSlot);
    if(!live||!window.LeafFirstJob?.get(cape))return msg('장비 정보를 확인한 뒤 다시 말을 걸어 주세요.');
    const row=live.model.receive(cape);
@@ -188,16 +191,19 @@ window.LeafHarvestErrands=(()=>{
   return x+chase.dx*progress(performance.now(),chase.start);
  }
  function hasNpc(id){
+  if(window.LeafFather?.hasNpc(id))return true;
   const d=defs.find(q=>q.npcId===id&&q.home===area());
   return !!d&&!!phase(d)&&phase(d)!=='completed';
  }
  function speakAt(id){
   if(!hasNpc(id))return false;
+  if(window.LeafFather?.hasNpc(id)&&!defs.some(q=>q.npcId===id&&entry(q)&&phase(q)==='ready'))return LeafFather.speakAt(id);
   const d=defs.find(q=>q.npcId===id);
   return Math.abs(p.x-at(d))<=88&&speak(d,phase(d));
  }
  function talk(){
   if(!started||!p?.story||p.hp<=0||menuOpen||Story.paused||window.leafLoading||StoryDialogue.active()||Math.abs(p.y-GROUND)>22)return false;
+  if(window.LeafFather&&!defs.some(q=>q.home===area()&&Math.abs(p.x-at(q))<=88&&phase(q)==='ready')&&LeafFather.talk())return true;
   for(const d of [flock,trail]){
    if(phase(d)!=='active')continue;
    const i=d.sites.findIndex(([map],n)=>map===area()&&(d===trail?n===count(d):!entry(d).found.includes(n))&&Math.abs(p.x-(d===flock?sheepX(n):point(d,n)))<86);
@@ -294,6 +300,7 @@ window.LeafHarvestErrands=(()=>{
  }
  function draw(g){
   if(!p?.story||!p.job)return;
+  window.LeafFather?.draw(g);
   const map=area(),now=performance.now(),t=now/1000;
   const visible=x=>x>=cam-76&&x<=cam+W+76;
   for(const d of defs){
@@ -347,7 +354,7 @@ window.LeafHarvestErrands=(()=>{
  }
  let orb;
  function art(id){
-  if(id!==dark)return;
+  if(id!==dark)return window.LeafFather?.nameOf(id)?LeafFather.art():undefined;
   if(orb)return orb;
   orb=document.createElement('canvas');orb.width=orb.height=32;
   const g=orb.getContext('2d');
@@ -361,7 +368,7 @@ window.LeafHarvestErrands=(()=>{
   return orb;
  }
  function debugStages(){
-  return defs.filter(d=>!d.legacy).map(d=>({id:d.id,title:d.title,npcId:d.npcId,level:d.level,home:d.home,x:d.x,ordered:d===trail,
+  return defs.filter(d=>!d.legacy&&(!window.LeafFather||d!==cloak&&d.id!=='side:boar-glen')).map(d=>({id:d.id,title:d.title,npcId:d.npcId,level:d.level,home:d.home,x:d.x,ordered:d===trail,
    sites:d.sites?.map(([id,f])=>[id,Math.round(MAPS[index(id)].width*f)]),field:d===cloak?'ag_road':d.field}));
  }
  return Object.freeze({debugStages,hasNpc,speakAt,quests,items,roll,collect,needed,nameOf,talk,draw,art});
