@@ -55,13 +55,13 @@ try{
  await click('#titleStart');await wait(400);
  await t.waitForFunction(()=>!window.leafLoading);await click('.save-slot:not(.empty-slot)');await click('#enterSlot');await wait(1300);
  await t.waitForFunction(()=>started&&!window.leafLoading);
- const results=await t.evaluate(async()=>{
+ t.on('console',m=>{if(m.text().startsWith('CAST'))console.log(m.text())});const results=await t.evaluate(async()=>{
   const out=[];
   for(const dir of [-1,1])for(const offset of [0,14,95]){
    p.x=710;p.y=GROUND;p.dir=dir;
    const m=Object.assign(spawn(p.x+dir*offset,GROUND),{alive:true,hp:10000,maxHP:10000,stun:10,home:p.x+dir*offset});
-   mobs=[m];launchMagicBolt(dir,120);await new Promise(r=>setTimeout(r,420));
-   out.push([dir,offset,m.hp]);
+   mobs=[m];launchMagicBolt(dir,120);const b=projectiles.at(-1);console.log('CAST',dir,offset,b.x,b.y,b.forwardOrigin,!!b.target,b.trail.length,m.y,p.y,p.x,!!m.alive,b.dir,b.kind);await new Promise(r=>setTimeout(r,1100));
+   out.push([dir,offset,m.hp,m.x,m.y,p.x,p.y,b.x,b.y,b.trail.length,b.life]);
   }
   return out;
  });
