@@ -100,6 +100,11 @@ async function continueFinale(page,job,options={}){
   if(Math.abs(s.y-s.ground)>2)return tap('ArrowDown',270);
   const dx=x-s.x;
   if(Math.abs(dx)>radius){
+   if(s.stage>0&&s.stage<4&&Math.abs(dx)>290&&s.enemies.some(e=>Math.sign(dx)*(e.x-s.x)>10&&Math.sign(dx)*(e.x-s.x)<170)){
+    const dir=dx>0?'ArrowRight':'ArrowLeft';
+    await page.keyboard.down(dir);try{await press('ArrowUp');await wait(740)}finally{await page.keyboard.up(dir)}
+    return;
+   }
    const dir=dx>0?'ArrowRight':'ArrowLeft';
    return hold(dir,Math.min(580,Math.max(50,Math.abs(dx)*3.1)));
   }
@@ -162,9 +167,9 @@ async function continueFinale(page,job,options={}){
    await press('ArrowUp');lastJump=elapsed();return wait(80);
   }
   if(s.y!==s.ground&&Math.abs(s.vy)<.01)return tap('ArrowDown',230);
-  if(dist>(ranged?247:64)){
+  if(dist>(ranged?(s.coins<400&&s.potions<15?72:247):64)){
    await page.keyboard.down('KeyZ');
-   try{await hold(dir,Math.min(target.boss?255:455,Math.max(55,(dist-(ranged?205:45))*3.2)))}
+   try{await hold(dir,Math.min(target.boss?255:455,Math.max(55,(dist-(ranged&&s.coins>=400?205:45))*3.2)))}
    finally{await page.keyboard.up('KeyZ')}
    return;
   }
@@ -218,6 +223,7 @@ async function continueFinale(page,job,options={}){
   if(!s.stage){
    if(s.region!==s.chapter)return act(s,1340);
    if(!s.step)return act(s,650);
+   if(s.step<5&&!s.posted&&s.seals?.length===3)return act(s,850);
    if(s.step===5){
     if(!s.posted&&s.seals?.length===3)return act(s,850);
     return act(s,650);
@@ -236,6 +242,10 @@ async function continueFinale(page,job,options={}){
    if(s.step===5&&s.boss)return act(s,760);
    if(!s.enemies.length)return act(s,150,'ArrowDown');
    await photo('keeper-'+(s.chapter+1));
+   return fight(s);
+  }
+  if(s.stage===1&&s.step>1&&s.potions<12){
+   if(s.coins>=320||s.hp<s.max*.32&&s.coins>=48)return act(s,150,'ArrowDown');
    return fight(s);
   }
   if(s.stage===1&&s.step===1)return fight(s);
