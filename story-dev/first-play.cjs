@@ -34,7 +34,7 @@ async function start(){
   const map=MAPS[p.map],a=p.story||{},q=typeof LeafChapter!=='undefined'&&LeafChapter.current(),w=a.journal?.windhaven;
   const get=fn=>{try{return fn()}catch{return null}};
   return {id:q?.id||a.id,status:q?.status||a.status,progress:q?.objectives?.map(o=>o.count+'/'+o.total)||a.count,
-   level:p.level,xp:p.xp,hp:p.hp,mp:p.mp,money:p.coins,job:p.job,map:map.storyId,x:Math.round(p.x),y:Math.round(p.y),dir:p.dir,
+   level:p.level,xp:p.xp,hp:p.hp,mp:p.mp,money:p.coins,job:p.job,map:map.pathHall?'hall':map.storyId,x:Math.round(p.x),y:Math.round(p.y),dir:p.dir,
    loaded:started&&!window.leafLoading,paused:Story.paused,menu:menuOpen,dialogue:StoryDialogue.active(),scene:StoryEvents.active(),
    marker:get(()=>Story.marker()),target:get(()=>Story.target()),portal:get(()=>Story.portalX()),focus:get(()=>LeafChapter.focus()),
    hint:get(()=>Story.instruction()),lesson:get(()=>Story.lesson()),hotbar:a.hotbar,skills:p.skills,
@@ -58,7 +58,7 @@ async function start(){
    tag=stage;const row={at,stage,xp:s.xp,hp:s.hp,previousMs:at-phase};phase=at;
    console.log('stage',JSON.stringify(row));save('stages.jsonl',row);
   }
-  const signature=JSON.stringify([stage,s.progress,s.xp]);
+  const signature=JSON.stringify([s.id,s.status,s.progress,s.xp,s.chapter,s.destination,s.arrived,s.id==='windhaven:four-statues'?null:s.map]);
   if(lastProgress!==signature){lastProgress=signature;lastChange=now()}
   if(now()-lastChange>120000)throw Error('Progress stalled at '+signature);
   return s;
@@ -73,7 +73,12 @@ async function start(){
   const move=async(x,k)=>{await walk(x);await key(k);await wait(210)};
   const say=x=>move(x,'Space'),go=x=>move(x,'ArrowDown');
   if(!s.loaded)return;
-  if(s.job||s.map==='landing_'+role&&!s.paused&&!s.job){
+  if(s.map==='hall'&&await page.locator('#leaf-trial:visible').count()){
+    const next=await read(()=>[...document.querySelectorAll('#leaf-trial nav button')].findIndex(b=>!b.classList.contains('tested')));
+    if(next<0){await key('Escape');await wait(620);return}
+    await key('Digit'+(next+1));await wait(370);await key('KeyA');await wait(820);await key('KeyX');await wait(470);return
+  }
+  if(s.map!=='hall'&&(s.job||s.map==='landing_'+role&&!s.paused&&!s.job)){
    await shot(role+'-arrival');
    const full=process.env.LEAF_FULL==='1';
    if(!s.job&&role!=='warrior')await require('./second-play.cjs').continueJob(page,role);
@@ -88,15 +93,10 @@ async function start(){
    return 'done';
   }
   if(s.map==='hall'&&!s.paused){
-   if(await page.locator('#leaf-trial:visible').count()){
-    const next=await read(()=>[...document.querySelectorAll('#leaf-trial nav button')].findIndex(b=>!b.classList.contains('tested')));
-    if(next<0){await key('Escape');await wait(580);return}
-    await key('Digit'+(next+1));await wait(360);await key('KeyA');await wait(980);return
-   }
-   if(s.progress.every(t=>t==='1/1'))return go(1360);
+   if(s.status==='ready'||Array.isArray(s.progress)&&s.progress.length===4&&s.progress.every(t=>t==='1/1'))return go(1360);
    return say(290)
   }
-  if(s.ui.some(d=>d[0]==='leaf-paths')&&await page.locator('.lp-destinations:visible').count()){
+  if(await page.locator('.lp-destinations:visible').count()){
    await click('.lp-destinations button:has-text("'+label+'")');await wait(330);return
   }
   if(s.dialogue){await key('Space');return}

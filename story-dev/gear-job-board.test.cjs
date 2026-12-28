@@ -61,11 +61,11 @@ test('native change and isolated seven-slot fitting dialogs use separate action 
   getContext(){return {drawImage(){},clearRect(){}}}
  }
  const details=new Element('div'),actor={equipment:{weapon:'greatsword',armor:true},gear:{inventory:[]}};
- let nativeCalls=[],draws=0;
+ let nativeCalls=[],draws=0,portraits=0;const timers=[];
  const ctx=()=>({actor,slot:0,sex:'male',job:'warrior',kit:actor.equipment.weapon,armor:actor.equipment.armor,secondJob:null});
  const fakeArmor={...armor,ready:Promise.resolve(),prepare:async()=>{},stamp(){},render(){return {image:new Element('canvas'),rect:[0,0,100,100,0,0]}}};
  const fakeProfile={load:async(sex,kit)=>new Map([['front',{move:'front',kit,width:100,height:100,path:'assets/test.webp'}]]),render:()=>null};
- const sandbox={module:{exports:{}},document:{currentScript:{src:'https://test.invalid/gear/job-board.js'},createElement:t=>new Element(t)},URL,AbortController,Set,Map,setTimeout:()=>0,
+ const sandbox={module:{exports:{}},document:{currentScript:{src:'https://test.invalid/gear/job-board.js'},createElement:t=>new Element(t)},URL,AbortController,Set,Map,setTimeout:fn=>timers.push(fn),
   LeafSharedArmor:fakeArmor,LeafFirstWeapons:weapons,LeafWarriorParts:fakeProfile,LeafSharedWear:null,LeafWeaponWear:null,
   LeafWeaponArt:{render:(image,sheet,k,item,piece)=>piece||{image:new Element('canvas'),rect:[0,0,100,100,0,0]}},
   LeafJobLayers:{frame:()=>({ref:100,w:100,h:100}),draw:()=>{draws++}},
@@ -74,8 +74,14 @@ test('native change and isolated seven-slot fitting dialogs use separate action 
  vm.runInNewContext(fs.readFileSync(base+'/job-board.js','utf8'),sandbox);
  const api=sandbox.module.exports,el=(t,c,s)=>new Element(t,c,s),btn=(s,fn,c)=>{const b=el('button',c,s);b.onclick=fn;return b};
  let hero;
- function refresh(){hero=el('div');details.replaceChildren(hero);api.render({hero,details,context:ctx,character:{name:'검수',level:10,jobName:'전사'},weaponItems:{greatsword:{name:'대검'},dualBlades:{name:'쌍검'}},uniform:'수련용 흉갑',icon:()=>el('img'),changeNative:(kind,value)=>{nativeCalls.push([kind,value]);actor.equipment[kind]=value},portrait:()=>el('canvas'),refresh,el,btn})}
+ function refresh(){hero=el('div');details.replaceChildren(hero);api.render({hero,details,context:ctx,character:{name:'검수',level:10,jobName:'전사'},weaponItems:{greatsword:{name:'대검'},dualBlades:{name:'쌍검'}},uniform:'수련용 흉갑',icon:()=>el('img'),changeNative:(kind,value)=>{nativeCalls.push([kind,value]);actor.equipment[kind]=value},portrait:()=>{portraits++;return el('canvas')},refresh,el,btn})}
  const slot=key=>hero.querySelectorAll('.ljb-slot').find(n=>n.dataset.slot===key);
+ refresh();
+ assert.equal(timers.length,3);
+ timers.shift()();assert.equal(portraits,2);
+ api.reset(); // A hidden equipment panel can remain attached after closing.
+ for(const fn of timers.splice(0))fn();
+ assert.equal(portraits,2);
  refresh();assert.equal(hero.querySelectorAll('.ljb-slot').length,7);assert.equal(hero.querySelectorAll('.ljb-slot').filter(x=>x.disabled).length,5);
  slot('weapon').click();let dialog=details.querySelector('.ljb-dialog');assert.ok(dialog.open);
  assert.equal(dialog.querySelector('.ljb-confirm').disabled,true);
