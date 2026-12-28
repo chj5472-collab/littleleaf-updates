@@ -7,11 +7,17 @@ permissions:
 jobs:
   review:
     runs-on: windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout: |
+            story-dev
+            prototypes
+            art-source/story
+            overlay
+            automation
       - uses: actions/setup-node@v4
         with:
           node-version: 24
