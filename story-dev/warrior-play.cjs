@@ -38,7 +38,7 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
    })):[];
    return {map:place,width:m.width,level:p.level,xp:p.xp,job:p.job,second:p.secondJob,x:Math.round(p.x),y:Math.round(p.y),
     hp:p.hp,max:maxHP(),mp:p.mp,dir:p.dir,potions:p.potions,coins:p.coins,started,loading,reading,scene,paused:!!Story.paused,menu,
-    cut:document.querySelector('#leaf-scene canvas')?.dataset.cut,action:!!action,attacking:cool>0,
+    cut:document.querySelector('#leaf-scene canvas[data-cut]')?.dataset.cut,action:!!action,attacking:cool>0,
     rock:typeof rockCool!=='undefined'&&rockCool<=0,skills:p.jobSkills,canDouble,
     palace:w.palaceStep,rabbits:w.rabbitKills,rabbitScene:w.rabbitScene,dust:[w.roomDust,w.atonementDust,w.dustCleared,w.academyDust],
     broom:awake&&!p.job&&LeafChapter.needsBroom()&&!LeafChapter.broomWorn(),
@@ -126,7 +126,7 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
  }
  async function step(s){
   if(!s.started||s.loading)return wait(230);
-  if(s.reading||s.scene){await key('Space');return wait(275)}
+  if(s.reading||s.scene&&s.harvest!==10){await key('Space');return wait(275)}
   if(s.menu==='secondJob'){await click('#chooseDarkKnight');return wait(900)}
   if(s.shop&&shopping)return purchase(s);
   if(s.workshop&&shopping)return resupply(s);
