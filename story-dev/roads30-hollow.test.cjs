@@ -83,8 +83,8 @@ test('64 ordinary fields still allow round trips and exactly one payout per kill
    p.x=d.x;assert(f.portal());assert.equal(p.map,d.to);
    for(let n=0;n<10;n++)f.tick(.15);
    const m=c.mobs[0];assert(m?.alive);m.alive=false;
-   const before=xp;f.killed(m);f.killed(m);
-   assert.equal(coins,++fields);assert.equal(xp,before+m.xp);
+   const before=xp,previous=coins;f.killed(m);f.killed(m);
+   fields++;assert.equal(coins-previous,[3,4,5,6][town.journey.part]);assert.equal(xp,before+m.xp);
    assert.equal(p.story[key].count,0);
    p.x=126;assert(f.portal());assert.equal(p.map,home);
   }
