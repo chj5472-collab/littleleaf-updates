@@ -56,6 +56,9 @@ window.LeafQuestLog=(()=>{
   return {...d,requestMap:d.map,targetMap:d.targetMap??d.map,map,objectives,region:MAPS[map]?.name||'',claimed:!!e?.receipt,reward:e?.receipt||d.reward,
    status:status(!!e,ready,!!e?.receipt)};
  }
+ function splitTracking(){
+  return !!(p.job&&(p.secondJob||p.story?.journal?.windhaven?.palaceStep>=17||window.LeafJobChapters?.active?.()));
+ }
  function snapshot(){
   if(!usable())return {slot:null,completedIds:[],dailyHistory:{},quests:[],tracked:[],guidance:null};
   const a=p.story,j=journal(),today=day(),quests=[],current=Story.current();
@@ -82,7 +85,7 @@ window.LeafQuestLog=(()=>{
   const focus=live.find(q=>q.type==='main');
   const tracked=[...new Set(j.pins.filter(id=>live.some(q=>q.id===id)))].slice(0,3);
   if(focus&&tracked.length<3&&!tracked.includes(focus.id)&&!j.muted.includes(focus.id))tracked.unshift(focus.id);
-  const split=!!p.job&&a.journal?.windhaven?.palaceStep>=17;
+  const split=splitTracking();
   if(split){
    const running=live.filter(q=>q.status==='active'||q.status==='ready');
    const picked=['main','side'].map(type=>{
@@ -140,7 +143,7 @@ window.LeafQuestLog=(()=>{
   }
   return commit(j);
  }
- return Object.freeze({snapshot,track,register,accept:(id,slot)=>change('accept',id,slot),
+ return Object.freeze({snapshot,splitTracking,track,register,accept:(id,slot)=>change('accept',id,slot),
   progress:(id,index,count,slot)=>change('progress',id,slot,index,count),report:(id,slot)=>change('report',id,slot)});
 })();
 // Counts are also the quest bag. No saleable materials or separate inventory copies.

@@ -51,7 +51,24 @@ window.LeafFinale=(()=>{
  const home=()=>MAPS.findIndex(m=>m.journey?.key===homes[p.job]&&m.journey.i===0);
  const id=(c,s)=>'finale_'+c+'_'+s,idx=(c,s)=>Story.ids[id(c,s)];
  const now=()=>MAPS[p.map],near=x=>Math.abs(p.x-x)<=98&&Math.abs(p.y-GROUND)<20;
- const pos=[740,1590,2430],min=(c,s)=>30+c*5+[0,0,2,3,5][s],goal=(c,s)=>[0,42+c*4,0,55+c*5,1][s];
+ const pos=[740,1590,2430],min=(c,s)=>30+c*5+[0,0,2,3,5][s],goal=(c,s)=>current()?.books?.[c]?.patrols?[0,95+c*10,0,115+c*15,1][s]:[0,42+c*4,0,55+c*5,1][s];
+ // Existing assignments retain their counts, field toughness and reward schedule.
+ const echoes=[
+  ['둑을 두드리는 발','여울을 가르는 등껍질','종을 품은 진흙'],
+  ['지워진 번지','금 간 유리 종','돌아온 소인'],
+  ['마지막 보초','돌개바람','고갯길의 선봉'],
+  ['끊어진 호각','녹슨 면갑','무너진 깃대'],
+  ['서리 먹은 가지','잃어버린 별자리','잠든 불씨'],
+  ['지워진 첫 줄','검은 여백','동틀 녘의 파수꾼']
+ ];
+ const warnings=[
+  '물속에서 종이 세 번 울리면 발밑을 봐요. 둑을 타고 파도가 올라와요.',
+  '먹물이 튀면 얼룩이 세 군데 생겨요. 제일 가까운 빈 곳으로 피하세요.',
+  '뒤에서 날갯소리가 들리면 한 발 비켜요. 한번 달려들면 방향을 못 틀거든요.',
+  '창병들이 양쪽을 동시에 찌른다. 창끝을 보지 말고 그 사이로 들어가.',
+  '붉은 자국을 봐. 발을 떼면 원래 서 있던 자리에 떨어지거든.',
+  '잉크가 네 그림자를 베낄 거야. 반대편까지 살펴. 빈자리가 보일 거다.'
+ ];
  const current=()=>p.story?.journal?.finale;
  const permitted=()=>!!(p.story&&p.job&&p.secondJob&&p.level>=30);
  const record=(s,c)=>s.books[c]??={step:0,first:0,last:0,clues:[],boss:0};
@@ -129,10 +146,11 @@ window.LeafFinale=(()=>{
  }
  function monster(map,x,y,k,boss=false){
   const {chapter:c,stage}=map.finale,level=map.min,l=level-30;
-  const hp=boss?[21000,33000,50000,71000,98000,152000][c]:Math.round((390+l*25+l*l*.95)*(k%11===10?1.65:1));
+  const patrols=current()?.books?.[c]?.patrols;
+  const hp=boss?[21000,33000,50000,71000,98000,152000][c]:Math.round((390+l*25+l*l*.95)*(k%11===10?1.65:1)*(patrols?2.3+.22*c:1));
   const foe=c*3+stage-1,elite=!boss&&k%11===10;
   return {...spawn(x,y),foe,role:boss?'keeper':roles[foe],elite,name:(elite?'정예 ':'')+map.mob.replace('기록관이안','기록관 이안'),level,monsterId:map.storyId+'_mob',finale:true,finaleBoss:boss,boss,
-   hp,maxHP:hp,touch:boss?[41,50,61,71,83,96][c]:Math.round(23+l*1.18),xp:Math.ceil(xpToNextLevel(level)/(58+5*c)),paid:false,
+   hp,maxHP:hp,touch:boss?[41,50,61,71,83,96][c]:Math.round(23+l*1.18),xp:Math.ceil(xpToNextLevel(level)/(patrols?145+14*c:58+5*c)),paid:false,
    finaleRematch:!!current()?.books[c]?.boss,cd:boss?2.5:2+k%4,cycle:k,mode:stage===4?c:(stage+c)%6};
  }
  function enter(){
@@ -200,9 +218,10 @@ window.LeafFinale=(()=>{
    const gate=step===4&&p.level<min(c,4),d=gate?3:dest(c,a),map=idx(c,d);
    const count=gate?p.level:step===1?a.first:step===3?a.last:step===2?a.clues.length:done?1:0;
    const total=gate?min(c,4):step===2?3:goal(c,d)||1;
+   const eliteCredit=!!(a.patrols&&(step===1||step===3));
    const label=done?'기록 복원':stepHint(c,a);
    return {id:'lastleaf:'+c,type:'main',title:r.title,level:r.level,map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
-    status:done?'completed':step===5?'ready':'active',claimed:done,description:label,objectives:[{kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
+    status:done?'completed':step===5?'ready':'active',claimed:done,description:eliteCredit?label+' · 일반 1점, 무리 대장 3점':label,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
     reward:{xp:reward(c),coins:600+200*c,items:[]}};
   });
  }
@@ -253,21 +272,32 @@ window.LeafFinale=(()=>{
    // gainXP serializes the character. Update every counter before awarding
    // experience, including on the last kill where the stage also changes.
    const gap=Math.max(0,p.level-m.level-3);
-   let xp=Math.max(1,Math.round(m.xp*(m.elite?1.65:1)*Math.max(.1,1-gap*.15)));
+   let xp=Math.max(1,Math.round(m.xp*(m.echo?3:m.elite?1.65:1)*Math.max(.1,1-gap*.15)));
    const bonus=Math.round(xpToNextLevel(now().min)*.2);
    if(!a.trail)a.trail=[0,0,0,0];
    if(a.step>=1&&a.step<5&&stage>=1&&stage<=3){
     const progress=++a.trail[stage];
+    if(a.patrols&&progress%25===0)promoteEcho(c,stage,m);
     if(progress===20||progress===40){
      xp+=bonus;msg(now().name+' · 생태 조사 '+progress+'/40 · 경험치 획득');
     }
    }
    if(a.step===stage&&(stage===1||stage===3)){
     const key=stage===1?'first':'last';
-    if(++a[key]>=goal(c,stage))return next(s,c,a,xp+bonus);
+    a[key]=Math.min(goal(c,stage),a[key]+(m.echo?3:1));if(a[key]>=goal(c,stage))return next(s,c,a,xp+bonus);
    }
    if(p.level>=60)save();else gainXP(xp);
   }
+ }
+ function promoteEcho(c,stage,fallen){
+  if(mobs.some(m=>m.alive&&m.echo))return;
+  const foe=mobs.filter(m=>m.alive&&m.finale&&!m.boss&&m.base===fallen.base)
+   .sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
+  if(!foe)return;
+  foe.echo=true;foe.mode=c;foe.elite=true;foe.name=echoes[c][stage-1];
+  foe.maxHP=Math.round(foe.maxHP*2.2);foe.hp=Math.round(foe.hp*2.2);
+  foe.cd=1.1;foe.warn=null;foe.ward=0;
+  msg(foe.name+' 등장 · '+['충격파를 뛰어넘으세요','세 줄의 먹물 사이로 피하세요','돌진을 피하세요','두 창날 사이로 이동하세요','발밑의 표식에서 벗어나세요','거울 낙인 밖으로 이동하세요'][c]);
  }
  function tick(dt){
   if(!now().finale||!current())return;
@@ -280,10 +310,10 @@ window.LeafFinale=(()=>{
  }
  function absorb(m,amount){
   if(!m.finaleBoss)return m.ward>time?amount*.6:amount;
-  const cap=m.maxHP*.1,tank=Math.min(cap,(m.budget??cap)+Math.max(0,time-(m.lastDamageTime??time))*m.maxHP*.04);
+  const cap=m.maxHP*.1,tank=Math.min(cap,(m.budget??cap)+Math.max(0,time-(m.lastDamageTime??time))*m.maxHP*(m.deep ? .04 : .013));
   const full=Math.min(tank,amount);m.lastDamageTime=time;m.budget=tank-full;
   if(full<amount)m.barrier=time+1.1;
-  return full+.2*(amount-full);
+  return full+(m.deep ? .2 : .075)*(amount-full);
  }
  function strike(m,dt){
   if(!m.alive||m.stun>0&&!m.boss)return false;
@@ -294,7 +324,7 @@ window.LeafFinale=(()=>{
    if((m.cd-=dt)>0||Math.abs(p.x-m.x)>(boss?1120:380)||!boss&&Math.abs(p.y-m.y)>90)return false;
    const patterns=[[2,0,2,3],[4,0,3,4],[1,5,1,2],[2,1,6,0],[4,6,5,3],[3,5,6,4,1,2]];
    const order=patterns[m.mode];
-   if(!boss){
+   if(!boss&&!m.echo){
     if(m.role==='guard'&&m.cycle++%2===0){m.ward=time+1.8;m.cd=2.2;return false}
     if(m.role==='light'){
      const ally=mobs.find(a=>a!==m&&a.alive&&a.hp<a.maxHP*.77&&Math.abs(a.x-m.x)<290&&a.base===m.base&&!(a.mend>time));
@@ -302,8 +332,8 @@ window.LeafFinale=(()=>{
     }
     if(['close','ambush'].includes(m.role)&&Math.abs(p.x-m.x)>155)return false;
    }
-   const k=boss?order[(m.cycle++ +phase)%order.length]:m.role==='rush'||m.role==='fly'?1:m.role==='guard'||m.role==='close'?2:0;
-   const delay=boss?1.38-phase*.12:.95;
+   const k=m.echo?[2,3,1,5,0,6][m.mode]:boss?order[(m.cycle++ +phase)%order.length]:m.role==='rush'||m.role==='fly'?1:m.role==='guard'||m.role==='close'?2:0;
+   const delay=m.echo?1.25:boss?1.38-phase*.12:.95;
    const gap=Math.max(210,Math.min(WORLD-210,p.x+(p.x>WORLD/2?-170:170)));
    const zones=k===4?[[gap/2-70,gap/2-20],[(WORLD+gap)/2+70,(WORLD-gap)/2-20]]:k===5?[[m.x-280,160],[m.x+280,160]]:k===6?[[m.x,125],[p.x,100],[WORLD-p.x,90]]:k===0?[[p.x,boss?116:60]]:k===1?[[m.x+(p.x<m.x?-1:1)*120,140]]:k===2?[[m.x,boss?440:110]]:[[p.x,78],[p.x-220,78],[p.x+220,78]];
    m.warn={zones,delay,t:delay,k,y:m.y};if(boss){m.facing=Math.sign(p.x-m.x)||1;m.strikeFacing=m.facing}return false;
@@ -441,7 +471,7 @@ window.LeafFinale=(()=>{
    if(c>s.chapter){msg('먼저 '+rows[s.chapter].places[0]+'의 기록을 복원하세요.');return true}
    if(a.step===0){
     const intro=c===0?'나 '+origins[p.job]+'|':'';
-    void play([dialogue(intro+r.begin)],()=>next(s,c,a));
+    void play([dialogue(intro+r.begin+'|'+r.guide+' '+warnings[c]+'|나 알겠어요. 무리를 이끄는 녀석은 제가 맡을게요.')],()=>{a.patrols=true;next(s,c,a)});
    }else if(a.step===5){
     const final=c===5;
     const reply=LastLeaf.choices[c].replies[a.response];
@@ -472,14 +502,15 @@ window.LeafFinale=(()=>{
     if(a.clues.length===3)next(s,c,a,xp);
     else{gainXP(xp);msg(relics[c]+' '+a.clues.length+' / 3');save();hud()}
    };
+   const trace=dialogue(LastLeaf.traces[c][i]);
    if(a.clues.length===2){
     let response;
     const choice={...LastLeaf.choices[c],type:'choice',select:i=>{response=i}};
-    void play([dialogue(memory(c,r.clue)),choice],()=>{
+    void play([trace,dialogue(memory(c,r.clue)),choice],()=>{
      if(response===0||response===1)a.response=response;
      claim();
     });
-   }else claim();
+   }else void play([trace],claim);
    return true;
   }
   if(stage===4&&!mobs.some(m=>m.alive)&&a.boss){

@@ -91,3 +91,65 @@ test('default expedition arrivals are clear of the return gate and town NPCs',()
   c.p.x=1530;c.LeafFinale.enter();assert.equal(c.p.x,1530);
  }
 });
+
+test('new patrols introduce distinct echoes without increasing old contracts',async()=>{
+ for(let c=0;c<6;c++){
+  const g=setup(),s=g.p.story.journal.finale,api=g.LeafFinale;
+  s.chapter=c;api.log();g.loadMap(g.Story.ids['finale_'+c+'_0']);const a=s.books[c];
+  a.step=1;assert.equal(api.goal(c,1),42+4*c);
+  a.step=0;Object.assign(g.p,{x:650,y:574,level:30+c*5});assert(api.talk());await settle();
+  assert.equal(api.goal(c,1),95+10*c);
+  g.loadMap(g.Story.ids['finale_'+c+'_1']);a.trail=[0,24,0,0];
+  const m=g.mobs[0];m.alive=false;api.killed(m);
+  const captain=g.mobs.find(t=>t.echo);assert.ok(captain&&captain.elite);assert.equal(captain.mode,c);
+  captain.alive=false;api.killed(captain);api.killed(captain);
+  assert.equal(a.first,4);
+  assert.equal(g.p.kills,2);
+ }
+});
+
+test('every field trace has its own scene and is paid only after the scene finishes in the same slot',async()=>{
+ const seen=new Set();
+ for(let i=0;i<6;i++){
+  const c=setup(),s=c.p.story.journal.finale;
+  s.chapter=i;const a=s.books[i]={step:2,clues:[],first:0,last:0,boss:0};
+  c.loadMap(c.Story.ids['finale_'+i+'_2']);
+  const order=i%2?[2,0,1]:[1,2,0];
+  for(const k of order){
+   Object.assign(c.p,{x:[740,1590,2430][k],y:574});
+   const before=c.p.xp;
+   c.StoryEvents.play=async()=> 'cancel';
+   assert(c.LeafFinale.talk());await settle();assert(!a.clues.includes(k));assert.equal(c.p.xp,before);
+   c.StoryEvents.play=async steps=>{
+    const first=steps[0].lines;
+    assert(first.length>=2&&first.every(l=>l.speaker&&l.line&&l.npcId));
+    assert.equal(first[0].line,c.LastLeaf.traces[i][k].split('|')[0].slice(2));
+    seen.add(first[0].line);if(a.clues.length===2)steps.at(-1).select(0);
+    return 'complete';
+   };
+   assert(c.LeafFinale.talk());await settle();assert(a.clues.includes(k));assert(!c.LeafFinale.talk());
+  }
+  assert.equal(a.response,0);assert.equal(a.step,3);
+ }
+ assert.equal(seen.size,18);
+});
+
+test('split main and side tracking does not require warrior flags on other routes',()=>{
+ for(const job of ['warrior','fighter','mage','archer']){
+  const c=setup(job),s=c.p.story.journal.finale;
+  Object.assign(c.Story,{stages:[],current:()=>null});
+  Object.assign(c.p.story,{chapter:1,status:'done'});
+  Object.assign(c.p.story.journal,{entries:{},pins:[],muted:[]});
+  Object.assign(c,{LeafChapter:{log:()=>[]},LeafJobChapters:{log:()=>[]}});
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/quest-log.js','utf8'),c);
+  c.LeafMilly={quest:()=>null};c.LeafErrands={quests:()=>[]};
+  Object.assign(s.books[0],{step:1,first:32,patrols:true,seals:[]});
+  c.loadMap(c.Story.ids.finale_0_1);
+  const v=c.LeafQuestLog.snapshot();assert(v.split);
+  assert.deepEqual(Array.from(v.tracked),['lastleaf:0','lastleaf:post:0']);
+  assert(v.quests[0].objectives[0].eliteCredit);
+  c.p.secondJob=null;c.LeafJobChapters.active=()=>({});
+  assert(c.LeafQuestLog.splitTracking());
+  c.p.job=null;assert(!c.LeafQuestLog.splitTracking());
+ }
+});
