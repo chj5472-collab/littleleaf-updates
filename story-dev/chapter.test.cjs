@@ -1064,6 +1064,17 @@ function labWorld(){
  delete c.addEventListener; // Use the headless field after binding the F8 key.
  return {s,c,L,p,get,f8};
 }
+test('F8 farm accept opens the offer and waits for dialogue confirmation',()=>{
+ const {s,c,p,get,f8}=labWorld();
+ s.jump('farm');
+ let confirm;
+ c.StoryDialogue.open=(q,mode,finish)=>{
+  assert.equal(q.id,'farm');assert.equal(mode,'offer');confirm=finish;
+ };
+ f8();get('lab-accept').onclick();
+ assert.equal(typeof confirm,'function');assert.equal(p.story.status,'ready');
+ confirm();assert.equal(p.story.status,'active');
+});
 test('F8 map travel keeps the original route first and includes trial and harbor',()=>{
  const {s,c,L,p,get,f8}=labWorld(),select=get('lab-map');
  const route=['homeYard','home','village','farm','hill','flowers','fire','ruins','wind','windhaven',

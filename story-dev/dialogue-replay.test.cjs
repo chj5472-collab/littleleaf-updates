@@ -43,10 +43,10 @@ test('optional merchant greeting can still skip after its first completed introd
  assert.equal(called,1);assert.equal(c.p.helpSeen.npcs['상인'],true);
  api.open(q,'field',()=>called++);assert.equal(called,2);assert.equal(box.open,false);
 });
-test('chapter replay on paid Leon quest shows dialogue without advancing or paying twice',()=>{
- const receipt={xp:30,coins:0};
+test('paid Leon dialogue replay grants nothing and a fresh F8 hunt pays once',()=>{
+ const receipt={xp:30,coins:0},xp=[],rewards=[];
  const c={p:{story:{id:'patrol',status:'ready',history:{'windhaven:03':receipt}},x:480,y:574,hp:100,coins:5,level:5,map:0},MAPS:[{storyId:'wind'}],GROUND:574,activeCharacterSlot:0,started:true,menuOpen:false,
- Story:{refreshChapter(){},paused:false},StoryTrial:{active:()=>false},StoryDialogue:{open(q,m,fn){c.card=q;c.mode=m;c.finish=fn}},StoryRewards:{show(){throw Error('duplicate reward')}},xpToNextLevel:()=>100,gainXP(){throw Error('duplicate XP')},save(){},hud(){}};
+ mobs:[],Story:{ids:{wind:0},refreshChapter(){},paused:false},StoryTrial:{active:()=>false},StoryDialogue:{open(q,m,fn){c.card=q;c.mode=m;c.finish=fn}},StoryRewards:{show(q,r){rewards.push([q.id,r.xp])}},xpToNextLevel:()=>100,gainXP(v){xp.push(v)},save(){},hud(){}};
  c.window=c;vm.runInNewContext(read('dist/events/windhaven-quests.js')+'\n'+read('dist/events/chapter.js'),c);
  const a=c.LeafChapter;
  for(const [id,number] of [['rage',1],['rescue',2],['patrol',3]]){
@@ -58,15 +58,18 @@ test('chapter replay on paid Leon quest shows dialogue without advancing or payi
  assert.equal(a.current().status,'available');
  assert.equal(a.talk('leon'),true);assert.equal(c.mode,'offer');assert.equal(a.current().status,'available');
  c.finish();assert.equal(a.current().status,'active');
- const state=c.p.story.journal.windhaven;c.p.story.journal.windhaven={...state,active:{counts:[30],seen:[]}};
- assert.equal(c.LeafWindhaven.report(0,'windhaven:03','leon'),true);
+ assert.deepEqual(xp,[]);assert.deepEqual(rewards,[]);
+ const w=c.LeafWindhaven;
+ for(let i=0;i<30;i++){
+  const mob={storyMob:true,source:'story',alive:false,monsterId:'grass_slime',uid:i+1};
+  c.mobs.push(mob);
+  assert.equal(w.record(0,'windhaven:03',{kind:'kill',key:mob.monsterId,mob}),true);
+ }
+ assert.deepEqual(xp,[]);assert.deepEqual(rewards,[]);
+ assert.equal(w.report(0,'windhaven:03','leon'),true);
+ assert.equal(w.report(0,'windhaven:03','leon'),false);
+ assert.deepEqual(xp,[30]);assert.deepEqual(rewards,[['windhaven:03',30]]);
  assert.equal(c.p.story.history['windhaven:03'],receipt);assert.equal(c.p.coins,5);
  assert.equal(c.p.story.journal.windhaven.index,3);
  assert.equal(c.p.story.journal.windhaven.debugReplay,undefined);
-});
-test('developer accept shortcut opens a quest dialogue, never calls direct acceptance',()=>{
- const lab=read('lab.js'),start=lab.indexOf("wire('jump',"),end=lab.indexOf("wire('reset',",start);
- const handlers={},c={wire:(id,fn)=>handlers[id]=fn,s:{converse(){c.opens++},accept(){throw Error('silent accept')},complete(){}},p:{story:{id:'farm'}},opens:0};
- c.window=c;vm.runInNewContext(lab.slice(start,end),c);handlers.accept();
- assert.equal(c.opens,1);
 });
