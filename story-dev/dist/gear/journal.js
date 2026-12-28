@@ -185,13 +185,13 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   hud.innerHTML=tracked.map(q=>{
    const side=q.type==='side',ready=q.status==='ready';
    const late=q.id.startsWith('lastleaf:');
-   const harvest=late||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
+   const harvest=late||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('mastery:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
    const via=late?window.LeafFinale?.nextStop?.(MAPS[q.map]):harvest&&window.LeafHarvest?.nextStop?.(MAPS[q.map]);
    const goals=q.objectives.map(o=>{
-    const tally=number(o.count)+' / '+number(o.total)+(o.kind==='kill'?'마리':'');
+    const tally=number(o.count)+' / '+number(o.total)+(o.eliteCredit?'점':o.kind==='kill'?'마리':'');
     const width=Math.min(100,Math.max(0,100*o.count/(o.total||1)));
     return '<span class="jrline"><span>'+escape(o.label)+'</span><b>'+tally+'</b></span>'+
-     '<span class="jrtrack"><i style="width:'+width+'%"></i></span>';
+     '<span class="jrtrack"><i style="width:'+width+'%"></i></span>'+(o.eliteCredit?'<span class="jrturn">일반 1점 · 무리 대장 3점</span>':'');
    }).join('');
    return '<button class="jrsection '+(side?'jrside':'jrmain')+'" data-id="'+escape(q.id)+'">'+
     '<span class="jrkind">'+symbol(q.type)+(side?'일반 퀘스트':'메인 퀘스트')+'</span>'+
@@ -257,7 +257,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(lastKey!==key){lastKey=key;nav.firstElementChild.hidden=!key;nav.firstElementChild.textContent=key}
   const mode=board.dataset.ready||'';
   const special=mode.startsWith('route-')||p.story.huntTrip||Story.finished()&&mode==='story';
-  const split=!!p.job&&p.story.journal?.windhaven?.palaceStep>=17&&!mode.startsWith('route-')&&!p.story.huntTrip;
+  const split=log.splitTracking()&&!mode.startsWith('route-')&&!p.story.huntTrip;
   const hint=split+'|'+$('count').textContent+'|'+$('questText').textContent+'|'+mode+'|'+p.map+'|'+key+'|'+board.classList.contains('la-hunt');
   const now=performance.now();
   // Native HUD updates can run every frame. Poll only as a backstop for side-quest changes.
