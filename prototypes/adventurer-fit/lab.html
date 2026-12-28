@@ -1,0 +1,89 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>리틀리프 · 모험가 장비 검수</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1080px;color:#fff3d6;background:#102525;font:15px/1.6 system-ui,sans-serif}header{color:#9ce2c2;letter-spacing:4px;font-size:12px;font-weight:bold}h1{font-size:26px;margin:6px 0 20px}button,select{border:1px solid #42615a;border-radius:7px;background:#203936;color:#e1e9de;cursor:pointer;font:inherit;padding:7px 13px}button.on,button:hover{color:#102525;background:#a2e4c9}nav,section{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:13px 0}main{display:flex;gap:10px}article{flex:1;min-width:0;text-align:center;border-radius:12px;padding-top:14px;background:radial-gradient(ellipse,#345653,#193431);border:1px solid #3c5650}canvas{width:100%;display:block}input{accent-color:#9deacc}input[type=range]{flex:1;min-width:80px}small,p{color:#b1c7c0}label{padding:6px;cursor:pointer}i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}#gear button:not(.on){opacity:.6}#gear button.on{background:#253e39;border-color:#86ba9c;color:white}output{font-variant-numeric:tabular-nums}p{font-size:13px}hr{border:0;border-top:1px solid #34534c}
+</style>
+<header>LITTLE LEAF　/　01</header><h1>모험가 장비 검수</h1>
+<nav id="moves"></nav>
+<main><article>남자 모험가<canvas width="600" height="440"></canvas></article><article>여자 모험가<canvas width="600" height="440"></canvas></article></main>
+<section><button id="play">일시정지</button><button id="prev">‹</button><input type="range" min="0" value="0" id="seek" aria-label="프레임"><button id="next">›</button><output id="count"></output></section>
+<hr><section id="views"></section><section id="gear"></section>
+<section><label><input type="checkbox" id="marks"> 기준점</label><label><input type="checkbox" id="flip"> 좌우 반전</label><select id="parts" aria-label="부위 선택"></select><select id="sex"><option value="0">남</option><option value="1">여</option></select><button id="png">부위 PNG 저장</button><button id="json">기준점 저장</button></section>
+<p id="info"></p><p>색으로 구분한 시험용 장비입니다. 주먹과 돌 던지기에서는 무기를 숨기고 밧줄에서는 등에 멥니다. 사망은 피격 자세를 회전시킨 시안입니다. 가려진 부위는 비어 있을 수 있으며 관절 위치는 추정값을 포함합니다.</p>
+<script type="application/json" id="data">__DATA__</script><script>
+__JS__
+const el=id=>document.getElementById(id),d=JSON.parse(el('data').textContent)
+const create=(width,height)=>Object.assign(document.createElement('canvas'),{width,height})
+const kit=wardrobe(d,create),actors=Object.values(d.actors),screens=document.querySelectorAll('canvas')
+const state={enabled:Object.fromEntries(Object.keys(labels).map(k=>[k,true])),mode:'gear',part:0}
+let m='walk',k=0,running=true,timer,serial=0
+const cache=new WeakMap()
+function load(f){
+ if(!cache.has(f))cache.set(f,(async()=>{
+  let a={mask:unpack(f,d)}
+  await Promise.all(['body','hatBack','hat','cape','grip','blade'].map(async key=>{
+   if(!f[key])return
+   let im=new Image();im.src='data:image/png;base64,'+f[key];await im.decode();a[key]=im
+  }))
+  return a
+ })())
+ return cache.get(f)
+}
+function buttons(id,items,selected,action){
+ if(el(id).childElementCount){for(let b of el(id).children)b.classList.toggle("on",selected(b.dataset.key));return}
+ el(id).replaceChildren()
+ for(let [key,title] of Object.entries(items)){
+  let b=document.createElement('button');b.textContent=title;b.dataset.key=key
+  if(id==='gear')b.insertAdjacentHTML('afterbegin','<i style="background:'+colors[key]+'"></i>')
+  b.classList.toggle('on',selected(key));b.onclick=()=>{action(key);draw()};el(id).append(b)
+ }
+}
+const lengthOf=name=>name==='death'?10:actors[0][name].frames.length
+async function draw(){
+ const tick=++serial;clearTimeout(timer)
+ const poses=actors.map(a=>pose(a,m,k)),layers=await Promise.all(poses.map(p=>load(p.f)))
+ if(tick!==serial)return
+ const n=lengthOf(m)
+ el('seek').max=n-1;el('seek').value=k;el('count').value=(k+1)+' / '+n
+ el('play').textContent=running?'일시정지':'재생'
+ buttons('moves',motions,key=>key===m,key=>{m=key;k=0})
+ buttons('views',{base:'원본',parts:'부위 분리',gear:'시험 장비'},key=>state.mode===key,key=>{state.mode=key;state.part=0;el('parts').value=0})
+ buttons('gear',labels,key=>state.mode==='gear'&&state.enabled[key],key=>{state.enabled[key]=state.mode==='gear'?!state.enabled[key]:true;state.part=0;el('parts').value=0;state.mode='gear'})
+ screens.forEach((screen,j)=>{
+  const {f,height,x,y,r}=poses[j],g=screen.getContext('2d'),s=(m==='death'?222:294)/height
+  g.clearRect(0,0,600,440);g.save();g.translate(300,383);g.scale(el('flip').checked?-1:1,1)
+  if(m==='rope'){g.fillStyle='#b68647';g.fillRect(-6,-383,12,440)}
+  g.translate(2*x,2*y);g.rotate(r);g.scale(s,s);g.translate(-140,-236);g.imageSmoothingEnabled=false
+  const b=create(d.W,d.H)
+  kit.paint(b.getContext('2d'),layers[j],m,state);g.drawImage(b,0,0)
+  if(el('marks').checked)kit.marks(g,f.joints)
+  g.restore()
+ })
+ el('info').textContent=state.part?'현재 부위만 분리해 표시합니다. PNG는 반전과 사망 회전 전의 원본 색상으로 저장합니다.':'프레임을 앞뒤로 이동하면 재생이 멈춥니다. 부위를 선택하면 해당 영역만 볼 수 있습니다.'
+ if(running)timer=setTimeout(()=>{k=(k+1)%n;draw()},m==='death'?k===9?650:76:1000/actors[0][m].fps)
+}
+el('play').onclick=()=>{running=!running;draw()}
+function seek(i){running=false;k=(i+lengthOf(m))%lengthOf(m);draw()}
+el('next').onclick=()=>seek(k+1);el('prev').onclick=()=>seek(k-1);el('seek').oninput=e=>seek(+e.target.value)
+for(let id of ['marks','flip'])el(id).onchange=draw
+;['전체','뒷머리','얼굴','앞머리','몸통','골반',...['A','B'].flatMap(s=>['위팔','아래팔','손목','손'].map(t=>t+' '+s)),...['A','B'].flatMap(s=>['허벅지','정강이','발'].map(t=>t+' '+s))].forEach((v,i)=>el('parts').add(new Option(v,i)))
+el('parts').onchange=e=>{state.part=+e.target.value;state.mode='parts';draw()}
+function save(name,href){let a=document.createElement('a');a.download=name;a.href=href;a.click()}
+el('png').onclick=async()=>{
+ running=false;draw()
+ const sex=+el('sex').value,part=state.part,key=[sex?'female':'male',m,k,d.names[part]&&part?d.names[part]:'body'].join('-')
+ const {f}=pose(actors[sex],m,k)
+ save(key+'.png',kit.layer(await load(f),'base',{},part).toDataURL())
+}
+el('json').onclick=()=>{
+ const rig={width:d.W,height:d.H,pivot:[140,236],slots:d.slots,names:d.names}
+ for(let [sex,actor] of Object.entries(d.actors)){
+  rig[sex]={}
+  for(let name of Object.keys(motions))rig[sex][name]=Array.from({length:lengthOf(name)},(_,i)=>{
+   const {f,...transform}=pose(actor,name,i)
+   return {...transform,joints:f.joints,unit:f.unit,tilt:f.tilt,bladeAngle:f.bladeAngle}
+  })
+ }
+ save('Adventurer-Rig.json','data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(rig)))
+}
+draw()
+</script></html>
