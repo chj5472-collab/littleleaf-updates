@@ -4,7 +4,13 @@
 // Levels 15, 20, 25 and promote are independent saves. KILLS sets a combat sample.
 const path=require('node:path'),{pathToFileURL}=require('node:url'),os=require('node:os');
 const {chromium}=require('playwright');
-async function checkpoint(job,segment){
+const promotions={
+ warrior:{DarkKnight:'darkKnight',BladeDancer:'bladeDancer',Paladin:'paladin'},
+ mage:{Druid:'druid',Elemental:'elementalMaster',Scholar:'scholar',Yokai:'yokai'},
+ fighter:{Qi:'qigong',Wildcard:'wildcard',Breaker:'breaker'},
+ archer:{Mechanic:'mechanic',ShadowArcher:'shadowArcher',HeavyArcher:'heavyArcher'}
+};
+async function checkpoint(job,segment,card){
 if(!['mage','archer','fighter','warrior'].includes(job)||!['dock','10','15','20','25','promote'].includes(segment))throw Error('Invalid checkpoint');
 
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files']});
@@ -48,12 +54,23 @@ try{
  },{job,segment});await wait(650);await t.reload();await wait(900);
  await click('#titleStart');await wait(400);
  await t.waitForFunction(()=>!window.leafLoading);await click('.save-slot:not(.empty-slot)');await click('#enterSlot');await wait(1300);
- await continueJob(t,job,segment);
+ await continueJob(t,job,segment,card);
+ if(card){
+  const read=()=>t.evaluate(()=>[p.job,p.secondJob,p.level,MAPS[p.map].storyId,p.equipment.weapon]);
+  const before=await read();
+  if(before[1]!==promotions[job][card]||before[3]!=='finale_0_0')throw Error('Wrong class '+JSON.stringify(before));
+  await wait(800);await t.reload();await click('#titleStart');await wait(400);
+  await click('.save-slot:not(.empty-slot)');await click('#enterSlot');
+  await t.waitForFunction(()=>started&&!window.leafLoading,null,{timeout:25000});await wait(700);
+  const after=await read();
+  if(JSON.stringify(before)!==JSON.stringify(after))throw Error('Save mismatch '+JSON.stringify([before,after]));
+  console.log('PROMOTION_OK',JSON.stringify(after));
+ }
  if(errors.length)throw Error(errors[0]);
 }finally{await b.close()}
 }
 // Reuse the current page after first-play reaches the dock, without reloading or writing a save.
-async function continueJob(t,job,segment='dock'){
+async function continueJob(t,job,segment='dock',card){
  const wait=x=>t.waitForTimeout(x),key=x=>t.keyboard.press(x),click=x=>t.click(x,{timeout:4000});
  const stage=job==='warrior'&&['10','15','20'].includes(segment);
  const state=()=>t.evaluate(()=>({started,x:Math.round(p.x),y:Math.round(p.y),job:p.job,lv:p.level,map:MAPS[p.map].storyId,loading:window.leafLoading,paused:Story.paused,menuOpen,skill:p.jobSkills?.[JOBS[p.job]?.skills[0]],task:LeafJobChapters.active()?.current()?.id,survey:!!p.story?.journal?.surveys,second:p.secondJob,hp:p.hp}));
@@ -87,7 +104,7 @@ async function continueJob(t,job,segment='dock'){
   if(!issued)throw Error('Quest not accepted');
   console.log('quest accepted',job,segment);await show();
  }else if(segment==='promote'){
-  await speak(1440);await show();await click('#choose'+({warrior:'DarkKnight',archer:'ShadowArcher',mage:'Druid',fighter:'Qi'})[job]);await t.waitForFunction(()=>p.secondJob&&MAPS[p.map].storyId==='finale_0_0',{},{timeout:12000});await ready();await show();
+  await speak(1440);await show();await click('#choose'+(card||({warrior:'DarkKnight',archer:'ShadowArcher',mage:'Druid',fighter:'Qi'})[job]));await t.waitForFunction(()=>p.secondJob&&MAPS[p.map].storyId==='finale_0_0',{},{timeout:12000});await ready();await show();
  }else{
   if(job!=='warrior'&&['dock','10'].includes(segment))await speak(350);
   await show();
@@ -118,7 +135,16 @@ async function continueJob(t,job,segment='dock'){
   const result=await combat();if(result.count<Math.min(target,result.goal))throw Error('combat stalled '+JSON.stringify(result));
   if(result.count===result.goal)await speak(Math.round(result.x));
  }
- await t.screenshot({path:path.join(process.env.OUTPUT||os.tmpdir(),'second-'+job+'-'+segment+'.png')});
+ await t.screenshot({path:path.join(process.env.OUTPUT||os.tmpdir(),'second-'+job+'-'+(card||segment)+'.png')});
 }
 module.exports={continueJob};
-if(require.main===module)checkpoint(process.argv[2]||'mage',process.argv[3]||'dock').catch(e=>{console.error(e);process.exitCode=1});
+async function verifyPromotions(){
+ const failures=[];
+ for(const [job,cards] of Object.entries(promotions))for(const card of Object.keys(cards)){
+  try{await checkpoint(job,'promote',card)}
+  catch(e){console.error('PROMOTION_ERROR',job,card,e.stack.slice(0,450));failures.push(card)}
+ }
+ if(failures.length)throw Error(failures.join(' '));
+}
+if(require.main===module&&process.argv[2]==='promotions')verifyPromotions().catch(e=>{console.error(e);process.exitCode=1});
+else if(require.main===module)checkpoint(process.argv[2]||'mage',process.argv[3]||'dock').catch(e=>{console.error(e);process.exitCode=1});
