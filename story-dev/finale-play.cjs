@@ -93,13 +93,18 @@ async function continueFinale(page,job,options={}){
  const visible=sel=>page.locator(sel+':visible').first();
  const click=async sel=>{await visible(sel).click({timeout:4500});await wait(160)};
  let lastPotion=-Infinity,lastAttack=-Infinity,lastJump=-Infinity,lastMark='',changed=0,stageName='',stageTime=0;
- let stockRequested=false,lastStockKills=0,stockAttempted='',upgraded='',sampleAt=-1e4,character,lastSeen,creditsSeen=false;
+ let lastBuy=-9000,stockRequested=false,lastStockKills=0,stockAttempted='',upgraded='',sampleAt=-1e4,character,lastSeen,creditsSeen=false;
  let lastSavedStage='',lastLevel=0,unstick=0;
  const act=async(s,x,code='Space',radius=32)=>{
   if(Math.abs(s.vy)>.01)return wait(100);
   if(Math.abs(s.y-s.ground)>2)return tap('ArrowDown',270);
   const dx=x-s.x;
   if(Math.abs(dx)>radius){
+   if(s.stage>0&&s.stage<4&&Math.abs(dx)>290&&s.enemies.some(e=>Math.sign(dx)*(e.x-s.x)>10&&Math.sign(dx)*(e.x-s.x)<170)){
+    const dir=dx>0?'ArrowRight':'ArrowLeft';
+    await page.keyboard.down(dir);try{await press('ArrowUp');await wait(740)}finally{await page.keyboard.up(dir)}
+    return;
+   }
    const dir=dx>0?'ArrowRight':'ArrowLeft';
    return hold(dir,Math.min(580,Math.max(50,Math.abs(dx)*3.1)));
   }
@@ -141,7 +146,7 @@ async function continueFinale(page,job,options={}){
   const input=visible('.lm-count');
   if(await input.count()){
    const max=Number(await input.getAttribute('max'));
-   const n=Math.min(max,160-s.potions);
+   const n=Math.min(max,160-s.potions,Math.floor(s.coins/8));
    if(!(n>0)){stockRequested=false;return tap('Escape')}
    await input.click();await press('Control+a');await page.keyboard.type(String(n));
    await click('.lm-confirm');stockRequested=false;log('purchase',{amount:n});return;
@@ -162,9 +167,9 @@ async function continueFinale(page,job,options={}){
    await press('ArrowUp');lastJump=elapsed();return wait(80);
   }
   if(s.y!==s.ground&&Math.abs(s.vy)<.01)return tap('ArrowDown',230);
-  if(dist>(ranged?247:64)){
+  if(dist>(ranged?(s.coins<400&&s.potions<15?72:247):64)){
    await page.keyboard.down('KeyZ');
-   try{await hold(dir,Math.min(target.boss?255:455,Math.max(55,(dist-(ranged?205:45))*3.2)))}
+   try{await hold(dir,Math.min(target.boss?255:455,Math.max(55,(dist-(ranged&&s.coins>=400?205:45))*3.2)))}
    finally{await page.keyboard.up('KeyZ')}
    return;
   }
@@ -205,7 +210,7 @@ async function continueFinale(page,job,options={}){
   }
   if(s.credits){creditsSeen=true;await photo('ending-credits')}
   if(s.dialog)return tap('Space',165);
-  if(s.shop)return shopping(s);
+  if(s.shop){log('shop',{requested:stockRequested,stock:s.potions,money:s.coins});return shopping(s)}
   if(s.scene||s.paused)return wait(140);
   if(s.menu)return tap('Escape',260);
   if(s.stage==null||s.chapter==null)return wait(200);
@@ -218,6 +223,7 @@ async function continueFinale(page,job,options={}){
   if(!s.stage){
    if(s.region!==s.chapter)return act(s,1340);
    if(!s.step)return act(s,650);
+   if(s.step<5&&!s.posted&&s.seals?.length===3)return act(s,850);
    if(s.step===5){
     if(!s.posted&&s.seals?.length===3)return act(s,850);
     return act(s,650);
@@ -225,9 +231,9 @@ async function continueFinale(page,job,options={}){
    if(s.step===1&&!s.seals)return act(s,850);
    if(s.spring!=='spring_'+s.area||s.hp<s.max*.9)return act(s,1040);
    if(upgraded!==s.job+'-'+s.level)return invest(s);
-   if(s.potions<20&&s.coins>=8&&stockAttempted===s.area&&s.kills>lastStockKills)stockAttempted='';
+   if(s.potions<20&&s.coins>=8&&stockAttempted===s.area&&(s.kills>lastStockKills||s.potions===0&&elapsed()-lastBuy>8000))stockAttempted='';
    if(s.potions<105&&s.coins>=8&&stockAttempted!==s.area){
-    if(Math.abs(s.x-1530)<36){stockRequested=true;stockAttempted=s.area;lastStockKills=s.kills}
+    if(Math.abs(s.x-1530)<=32&&Math.abs(s.y-s.ground)<=2&&Math.abs(s.vy)<=.01){lastBuy=elapsed();log('visit',{x:s.x,hp:s.hp,level:s.level,coins:s.coins});stockRequested=true;stockAttempted=s.area;lastStockKills=s.kills}
     return act(s,1530);
    }
    return act(s,s.width-150,'ArrowDown');
@@ -236,6 +242,10 @@ async function continueFinale(page,job,options={}){
    if(s.step===5&&s.boss)return act(s,760);
    if(!s.enemies.length)return act(s,150,'ArrowDown');
    await photo('keeper-'+(s.chapter+1));
+   return fight(s);
+  }
+  if(s.stage===1&&s.step>1&&s.potions<12){
+   if(s.coins>=320||s.hp<s.max*.32&&s.coins>=48)return act(s,150,'ArrowDown');
    return fight(s);
   }
   if(s.stage===1&&s.step===1)return fight(s);

@@ -501,14 +501,15 @@ window.LeafFinale=(()=>{
     if(a.clues.length===3)next(s,c,a,xp);
     else{gainXP(xp);msg(relics[c]+' '+a.clues.length+' / 3');save();hud()}
    };
+   const trace=dialogue(LastLeaf.traces[c][i]);
    if(a.clues.length===2){
     let response;
     const choice={...LastLeaf.choices[c],type:'choice',select:i=>{response=i}};
-    void play([dialogue(memory(c,r.clue)),choice],()=>{
+    void play([trace,dialogue(memory(c,r.clue)),choice],()=>{
      if(response===0||response===1)a.response=response;
      claim();
     });
-   }else claim();
+   }else void play([trace],claim);
    return true;
   }
   if(stage===4&&!mobs.some(m=>m.alive)&&a.boss){

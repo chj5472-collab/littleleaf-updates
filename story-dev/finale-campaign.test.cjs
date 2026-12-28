@@ -107,3 +107,29 @@ test('new patrols introduce distinct echoes without increasing old contracts',as
   assert.equal(g.p.kills,2);
  }
 });
+
+test('every field trace has its own scene and is paid only after the scene finishes in the same slot',async()=>{
+ const seen=new Set();
+ for(let i=0;i<6;i++){
+  const c=setup(),s=c.p.story.journal.finale;
+  s.chapter=i;const a=s.books[i]={step:2,clues:[],first:0,last:0,boss:0};
+  c.loadMap(c.Story.ids['finale_'+i+'_2']);
+  const order=i%2?[2,0,1]:[1,2,0];
+  for(const k of order){
+   Object.assign(c.p,{x:[740,1590,2430][k],y:574});
+   const before=c.p.xp;
+   c.StoryEvents.play=async()=> 'cancel';
+   assert(c.LeafFinale.talk());await settle();assert(!a.clues.includes(k));assert.equal(c.p.xp,before);
+   c.StoryEvents.play=async steps=>{
+    const first=steps[0].lines;
+    assert(first.length>=2&&first.every(l=>l.speaker&&l.line&&l.npcId));
+    assert.equal(first[0].line,c.LastLeaf.traces[i][k].split('|')[0].slice(2));
+    seen.add(first[0].line);if(a.clues.length===2)steps.at(-1).select(0);
+    return 'complete';
+   };
+   assert(c.LeafFinale.talk());await settle();assert(a.clues.includes(k));assert(!c.LeafFinale.talk());
+  }
+  assert.equal(a.response,0);assert.equal(a.step,3);
+ }
+ assert.equal(seen.size,18);
+});
