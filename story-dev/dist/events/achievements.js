@@ -67,7 +67,15 @@ window.LeafAchievements=(()=>{
   const records=hero.achievements?.records||{};
   const family=hero.story?.history?.albert?[{category:'이야기',id:'story-albert',title:'매일 밤, 그 자리에서',hint:'돌아오지 않는 아버지 완료',metric:'albert',goal:1,coins:5}]:[];
   values.albert=family.length;
-  return defs.concat(family,window.LeafPerfect?.list(hero)||[]).map(d=>{
+  const arc=hero.story?.journal?.finale,after=[];
+  if(Array.isArray(arc?.books)){
+   for(const [id,title,hint,goal,n,coins] of [
+    ['first-dawn','다시 아침으로','마지막 샘에서 레온에게 돌아가기',1,+!!arc.ended,1000],
+    ['all-letters','여섯 통의 답장','여섯 거점의 주민 의뢰 완료',6,arc.books.filter(b=>b?.posted).length,1500],
+    ['deep-watch','시간을 새기는 사람','엔딩 이후 심층 수호자 6종 격파',6,arc.books.filter(b=>b?.best>0).length,3000]
+   ]){values[id]=n;after.push({category:id==='deep-watch'?'전투':'이야기',id,title,hint,metric:id,goal,coins})}
+  }
+  return defs.concat(family,after,window.LeafPerfect?.list(hero)||[]).map(d=>{
    const state=records[d.id],n=Math.min(d.goal,values[d.metric]??0);
    const claimed=state===2,earned=claimed||state===1||n===d.goal;
    return {...d,n:earned?d.goal:n,earned,claimed,fresh:earned&&!claimed&&state!==1};

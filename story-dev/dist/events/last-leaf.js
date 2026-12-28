@@ -1,7 +1,7 @@
 'use strict';
 // Dialogue belongs to the same journal entry as the field objectives.
 window.LastLeaf=(()=>{
- const speakers={린:['lin','신호수 린'],렌:['ren','마부 렌'],피:['pio','종이장이 피오'],에:['edda','성문대장 에다'],가:['gara','퇴역병 가람'],나:['player','모험가'],레:['leon','레온'],엘:['elina','엘리나'],목:['unknown','기록관 이안']};
+ const speakers={린:['lin','신호수 린'],렌:['ren','마부 렌'],피:['pio','종이장이 피오'],에:['edda','성문대장 에다'],가:['gara','퇴역병 가람'],나:['player','모험가'],레:['leon','레온'],엘:['elina','엘리나'],목:['ian','기록관 이안']};
  const lines=text=>text.split('|').map(row=>{
   const [npcId,speaker]=speakers[row[0]];
   return {npcId,speaker,expression:row[1]==='+'?'happy':row[1]==='*'?'serious':'neutral',line:row.slice(2)};

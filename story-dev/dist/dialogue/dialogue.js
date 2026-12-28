@@ -368,6 +368,7 @@ const StoryDialogue=(()=>{
   ['mol','수리공 몰'],['otto','기관사 오토','칼데온의 오토'],
   ['pio','종이장이 피오'],['gara','퇴역병 가람']
  ]);
+ registerFaces('ian',[['ian','기록관 이안']]);
  registerFaces('black-cloak',[['black_cloak','검은 망토의 남자']]);
  function portraitMap(){
   return typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map]?.storyId;
