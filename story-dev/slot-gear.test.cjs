@@ -178,7 +178,8 @@ test('field reaction keeps the equipped actor through impact and recovers once a
 test('rear rope frames follow equipment, sex, and the eight climbing phases',()=>{
  const {c}=boot();
  let last;
- const g=new Proxy({drawImage(img){last=img},getImageData(){return {data:[]}}},{get:(o,k)=>o[k]??(()=>{})});
+ const scales=[];
+ const g=new Proxy({scale(x,y){if(y>0&&y<1)scales.push([x,y])},drawImage(img){last=img},getImageData(){return {data:[]}}},{get:(o,k)=>o[k]??(()=>{})});
  c.document.createElement=()=>({getContext:()=>g});
  c.Image=class{constructor(){this.naturalWidth=640}};
  c.clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
@@ -195,6 +196,24 @@ test('rear rope frames follow equipment, sex, and the eight climbing phases',()=
  assert.equal(new Set(phases).size,8);assert.equal(phases[0],phases[8]);
  assert.notEqual(phases[0],paint({...kit,sex:'male'}));
  assert.notEqual(last,paint({...kit,sex:'male',items:{}}));
+ // The second half mirrors the torso, but keeps the crown upright.
+ c.LeafFieldOutfit={rearHat:()=>true};
+ const hats=[...[1,8,15].map(index=>({starter:true,index})),
+  ...[0,1,2,3,4].map(tier=>({warriorBasic:true,tier})),...['rabbit','rage','lion'].map(set=>({set}))];
+ for(const hat of hats){
+  let male;
+  for(const sex of ['male','female']){
+   const f={items:{hat},sex};
+   scales.length=0;
+   for(let i=0;i<8;i++){p.y=150-i*10;paint(f)}
+   assert.equal(scales.length,8);
+   const size=scales[0][1];
+   assert.ok(size>=.67&&size<=.83);
+   if(sex==='male')male=size;
+   else assert.ok(size<male);
+   scales.forEach(([x,y],i)=>{assert.equal(y,size);assert.equal(x,i<4?size:-size)});
+  }
+ }
  t.detach();assert.equal(t.climber(g,map,p,kit),false);
 });
 

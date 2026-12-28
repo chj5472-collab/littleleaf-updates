@@ -575,18 +575,28 @@ const TerrainTraversal=(()=>{
   if(phase>=4){g.translate(backX*2,0);g.scale(-1,1)}
   backWeapon(g,gear.weapon,tier(1),kit,backX,backY+4);
   g.restore();
-  // Keep the feather on the same side when the leading arm changes.
-  if(phase>=4){g.translate(hx*2,0);g.scale(-1,1)}
-  if(gear.hat&&!window.LeafFieldOutfit?.rearHat?.(g,gear.hat,hx,hy+9)){
-   const h=gear.hat,basic=h.warriorBasic;
-   const w=basic?[53,55,63,63,53][h.tier]:53;
-   const height=basic?[30,31,35,31,40][h.tier]:h.set==='rabbit'||h.set==='fairy'?47:32;
-   const cut=basic?[54,57,65,49,60][h.tier]:86;
-   stamp(g,h,hx-w/2,hy+20-height,w,height,cut);
+  if(gear.hat||hat){
+   // Pivot at the skull, not the visible tip of the feather or horns.
+   // Mirror the body only: the feather stays on the same side in both strides.
+   const h=gear.hat;
+   const [size,dy]=h?.warriorBasic?[[.72,4],[.74,3],[.73,1],[.73,0],[.72,0]][h.tier]:
+    !h?[[.82,0],[.80,0],[.77,0]][hat-1]:
+    h.set==='rabbit'?[.74,0]:h.set==='rage'?[.77,2]:[.72,0];
+   const scale=size*(female ? .94 : 1);
+   g.save();g.translate(hx,hy+9+dy);g.scale(phase>=4?-scale:scale,scale);
+   if(h&&!window.LeafFieldOutfit?.rearHat?.(g,h,0,0)){
+    const basic=h.warriorBasic;
+    const w=basic?[53,55,63,63,53][h.tier]:53;
+    const height=basic?[30,31,35,31,40][h.tier]:h.set==='rabbit'||h.set==='fairy'?47:32;
+    const cut=basic?[54,57,65,49,60][h.tier]:86;
+    stamp(g,h,-w/2,11-height,w,height,cut);
+   }else if(!h){
+    if(hat===1)accessory(0,-28,-13,65,30,57,28);
+    if(hat===2)accessory(1,-29,-15,65,33,59,31);
+    if(hat===3)accessory(2,-23,-24,51,41,47,38);
+   }
+   g.restore();
   }
-  if(hat===1)accessory(0,hx-28,hy-4,65,30,57,28);
-  if(hat===2)accessory(1,hx-29,hy-6,65,33,59,31);
-  if(hat===3)accessory(2,hx-23,hy-15,51,41,47,38);
   return canvas;
  }
  function climber(g,map,p,frame){
