@@ -478,7 +478,7 @@ test('15 to 25 rehearsal uses level XP, actual field spawns, simultaneous boar o
   assert.equal(h.log().at(-1).id,q.id);
   if(q.i===23){
    let training=0;
-   while(p.level<19&&training++<200)fight('goatRidge');
+   while(p.level<19&&training++<230)fight('goatRidge');
    assert.equal(p.level,19);speak('boriyeoul',620);
   }
   if(q.i===11||q.i===19){
@@ -486,7 +486,7 @@ test('15 to 25 rehearsal uses level XP, actual field spawns, simultaneous boar o
    const fields={19:'brookwoodTrail',20:'ag_road',21:'ag_roost',22:'ag_lock',23:'ag_kennel',24:'ag_span'};
    while(p.level<gate&&extra<750){fight(fields[p.level]);extra++}
    assert.equal(p.level,gate);
-   if(gate===25)assert.equal(extra,324);
+   assert.equal(extra,gate===20?98:474);
   }
   if(q.auto){visit(q.home,q.x);h.tick();await flush();continue}
   if(q.order)await talk(q.home,q.x);
@@ -523,7 +523,7 @@ test('older saves past the inserted hunts keep only outstanding reports, without
  assert(c.LeafHarvest.log().every(q=>q.status==='completed'));
 });
 
-test('200 and 250 paid field kills per level from 15 through 24, with previews, duplicate calls and reload',()=>{
+test('230 and 310 paid field kills per level from 15 through 24, with previews, duplicate calls and reload',()=>{
  const c=require('./harvest-maps.test.cjs').setup(),p=c.p;
  c.LeafWindhaven={list:()=>[]};
  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/chapter.js','utf8'),c);
@@ -533,7 +533,7 @@ test('200 and 250 paid field kills per level from 15 through 24, with previews, 
  p.level=15;p.xp=0;
  c.gainXP=n=>{p.xp+=n;if(p.xp>=c.xpToNextLevel(p.level))p.xp-=c.xpToNextLevel(p.level++)};
  for(const id of ['barleyWaves','sparrowField','windmillHill','goatRidge','brookwoodTrail','boarGlen','ag_roost','ag_wall','ag_kennel','ag_span']){
-  const level=p.level,goal=level<20?200:250;
+  const level=p.level,goal=level<20?230:310;
   let kills=0;
   while(kills<goal){
    const next={boarGlen:'ag_road',ag_wall:'ag_lock'};

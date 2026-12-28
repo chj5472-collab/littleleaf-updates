@@ -2714,13 +2714,13 @@ test('이별과 폐허에서 양쪽 주인공의 표정은 대사와 감정 순�
  }
 });
 
-test('150, 200 and 250 equal-level kills fill the respective Lv.10–14, 15–19 and 20–24 bars even across reloads',engine,()=>{
+test('150, 230 and 310 equal-level kills fill the respective Lv.10–14, 15–19 and 20–24 bars even across reloads',engine,()=>{
  const {c,L}=world(),p=c.p;
  const src=installTravel(c);
  c.xpToNextLevel=vm.runInContext(src.slice(src.indexOf('const jobLevelXp ='),src.indexOf('const advancementArt='))+';xpToNextLevel',c);
  p.job='warrior';p.level=10;p.xp=0;
  for(let level=10;level<25;level++){
-  const goal=level<15?150:level<20?200:250;
+  const goal=level<15?150:level<20?230:310;
   for(let i=1;i<=goal;i++){
    if(i===73)p.story=JSON.parse(JSON.stringify(p.story));
    const preview=L.fieldXP(level,false);
@@ -3419,4 +3419,24 @@ test('Boriyeoul • return from the boar field lands in the village without anot
  const result=api.use(id,c.activeCharacterSlot);
  assert(result.ok,result.message);
  assert.equal(p.map,s.ids.boriyeoul);assert.equal(api.snapshot().counts[id],0);
+});
+
+test('legacy field XP carry converts once on credit and leaves earned XP intact',engine,()=>{
+ const {c,L}=world(),p=c.p;
+ p.job='warrior';p.xp=316;
+ for(const [level,key,oldGoal,goal] of [[15,'barleyXPRemainder',200,230],[20,'ashgateXPRemainder',250,310]]){
+  p.level=level;p.story[key]=oldGoal/2;
+  c.xpToNextLevel=()=>goal*5+goal/2;
+  assert.equal(L.fieldXP(level,false),6);
+  assert.equal(p.story[key],oldGoal/2);
+  assert.equal(p.story[key+'Goal'],undefined);
+  assert.equal(L.fieldXP(level),6);
+  assert.equal(p.story[key],0);
+  assert.equal(p.story[key+'Goal'],goal);
+  assert.equal(L.fieldXP(level),5);
+  p.story=JSON.parse(JSON.stringify(p.story));
+  assert.equal(L.fieldXP(level),6);
+  assert.equal(p.story[key],0);
+  assert.equal(p.xp,316);
+ }
 });

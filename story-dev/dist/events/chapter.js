@@ -57,15 +57,20 @@ window.LeafChapter=(()=>{
   return (Math.floor(units*(count+1)/total)-Math.floor(units*count/total))/2;
  }
  // Previewing a spawn never spends the slot's fractional XP. Each five-level
- // band has its own denominator, so legacy remainders stay in their original units.
+ // band stores its own fraction. Untagged saves used 150, 200 and 250 kills.
  function fieldXP(level,credit=true){
   if(!p.job||!p.story||p.level<10||p.level>=25||level<10||level>=25)return;
   const band=Math.floor((p.level-10)/5);
   if(band===0 ? level>15 : level!==p.level)return;
-  const kills=150+50*band;
+  const kills=150+80*band;
   const key=band===0?'fieldXPRemainder':band===1?'barleyXPRemainder':'ashgateXPRemainder';
-  const units=xpToNextLevel(p.level)+(p.story[key]||0);
-  if(credit)p.story[key]=units%kills;
+  const oldGoal=p.story[key+'Goal']||150+50*band;
+  const carry=Math.floor((p.story[key]||0)*kills/oldGoal);
+  const units=xpToNextLevel(p.level)+carry;
+  if(credit){
+   p.story[key]=units%kills;
+   if(band)p.story[key+'Goal']=kills;
+  }
   return Math.floor(units/kills);
  }
  function reward(i){

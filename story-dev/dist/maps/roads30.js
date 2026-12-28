@@ -113,7 +113,7 @@ window.LeafRoads=(()=>{
    const exact=window.LeafChapter?.fieldXP?.(level,credit);
    if(exact!=null)return exact;
   }
-  const base=Math.round(xpToNextLevel(level)/(level<20?200:250));
+  const base=Math.round(xpToNextLevel(level)/(level<20?230:310));
   return Math.max(1,Math.round(base*(p.level>level+4 ? .1 : 1)));
  }
  const rematchSeconds=24;
