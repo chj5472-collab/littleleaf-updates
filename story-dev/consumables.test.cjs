@@ -65,8 +65,9 @@ test('blocked states, failed move, and a real story exit',()=>{
  const move=c.loadMap;c.loadMap=()=>{};assert(!a.use(scroll,0).ok);assert.equal(a.snapshot().counts[scroll],2);
  c.loadMap=move;assert(a.use(scroll,0).ok);assert.equal(c.p.map,0);
 });
-test('patched game respects existing Q, rebind, repeat and deliberate unbind', {skip:!process.env.LEAF_TEST_DIST},()=>{
- let src=fs.readFileSync(process.env.LEAF_TEST_DIST+'/game.js','utf8');
+const dist=process.env.LEAF_TEST_DIST||__dirname+'/../overlay/dist';
+function keyboardGame(){
+ let src=fs.readFileSync(dist+'/game.js','utf8');
  for(const [file,a,b] of JSON.parse(read('rules.json')))if(file==='game.js'){
   assert.equal(src.split(a).length,2,a.slice(0,60));src=src.replace(a,()=>b);
  }
@@ -81,6 +82,10 @@ test('patched game respects existing Q, rebind, repeat and deliberate unbind', {
   part('function controlOnKey(','const keys=new Set()')+
   part('const ACTIONS={pickup:',',jump,jumpLeft:')+'};'+part('function handleKeyDown(',"window.addEventListener('keydown',handleKeyDown)")+
   'this.get=()=>bindings;',c);
+ return {c,part,events};
+}
+test('patched game respects existing Q, rebind, repeat and deliberate unbind',()=>{
+ const {c,events}=keyboardGame();
  const key=(code,repeat=false)=>c.handleKeyDown({code,repeat,preventDefault(){}});
  c.restore();assert.equal(c.get().questLog,'KeyQ');key('KeyQ');key('KeyQ',true);
  assert.equal(events.length,1);assert.equal(events[0].type,'leaf:quest-toggle');
@@ -88,13 +93,42 @@ test('patched game respects existing Q, rebind, repeat and deliberate unbind', {
  assert(c.assignKey('questLog','KeyU'));key('KeyU');assert.equal(events.length,2);
  assert(c.clearKeyboardKey('KeyU'));c.p.bindings={...c.get()};c.restore();assert.equal(c.get().questLog,null);
 });
-test('unassigned journal control is available in the settings palette',()=>{
- const buttons=[],palette={append:b=>buttons.push(b)};
- const c={ACTION_NAMES:{},bindings:{questLog:null},menuOpen:'settings',renderKeyboard(){buttons.length=0},
-  $:()=>({querySelector:()=>palette}),document:{createElement:()=>({})},dragControl:(b,id)=>b.action=id,selectedQuickSkill:null};
- vm.runInNewContext(read('dist/events/quest-key.js'),c);c.renderKeyboard();
- assert.equal(buttons[0].action,'questLog');buttons[0].onclick();assert.equal(c.selectedQuickSkill,'questLog');
- c.bindings.questLog='KeyU';c.renderKeyboard();assert.equal(buttons.length,0);
+test('settings can restore an unbound journal, reassign it and clear it without duplicating controls',()=>{
+ const {c,part}=keyboardGame();
+ function node(){
+  const classes=new Set();
+  return {children:[],dataset:{},setAttribute(k,v){this[k]=v},
+   classList:{add:v=>classes.add(v),contains:v=>classes.has(v)},
+   append(...xs){for(const x of xs)if(typeof x==='object'&&!this.children.includes(x))this.children.push(x)},
+   replaceChildren(){this.children=[]},
+   querySelectorAll(sel){return this.children.flatMap(n=>[...(n.className===sel.slice(1)?[n]:[]),...n.querySelectorAll(sel)])},
+   querySelector(sel){return this.querySelectorAll(sel)[0]}};
+ }
+ const board=node(),settings=node();
+ Object.assign(c,{ACTION_NAMES:{},JOB_SKILLS:{},SLOT_IDS:{},activeJobSkills:()=>[],
+  document:{createElement:node},$:id=>id==='bindingRows'?board:settings,
+  refreshMenus:()=>c.renderKeyboard(),hud(){}});
+ const ui=fs.readFileSync(dist+'/ui.js','utf8');
+ const base=ui.slice(ui.indexOf('let selectedQuickSkill=null;'),ui.indexOf('function renderExtraSlots('));
+ vm.runInContext(part('function keyName(','function controlOnKey(')+base,c);
+ c.restore();vm.runInContext("menuOpen='settings'",c);
+ vm.runInContext(read('dist/events/quest-key.js'),c);
+ const journal=()=>{
+  const buttons=board.querySelector('.key-palette').querySelectorAll('.leaf-key-group')
+   .flatMap(row=>row.children).filter(b=>b.dataset.control==='questLog');
+  assert.equal(buttons.length,1);return buttons[0];
+ };
+ const key=code=>board.querySelectorAll('.key-cap').find(b=>b.dataset.code===code);
+ c.renderKeyboard();assert.equal(journal().title,'퀘스트 목록 · Q');
+ key('KeyQ').oncontextmenu({preventDefault(){}});
+ assert.equal(c.get().questLog,null);assert.equal(journal().title,'퀘스트 목록 · 미지정');
+ journal().onclick();assert.equal(journal()['aria-pressed'],'true');
+ key('KeyU').onclick();assert.equal(c.get().questLog,'KeyU');
+ assert.equal(journal().title,'퀘스트 목록 · U');
+ journal().onclick();assert(key('KeyU').classList.contains('leaf-key-current'));
+ journal().onclick();assert.equal(journal()['aria-pressed'],'false');
+ key('KeyU').oncontextmenu({preventDefault(){}});assert.equal(c.get().questLog,null);
+ journal().onclick();key('KeyQ').onclick();assert.equal(c.get().questLog,'KeyQ');
 });
 
 test('new Windhaven item retains old icon and saved binding, general merchant only',()=>{
@@ -128,27 +162,38 @@ test('preview is read-only and the actual scroll rechecks live routes',()=>{
  assert.equal(a.previewReturn(scroll,0).code,'cooldown');
 });
 
-test('Windhaven gear host rechecks category, merchant and character for actual purchases',()=>{
- const c={activeCharacterSlot:0,p:{coins:100},Story:{shopAt:()=>c.at}};
+function shopHost(c){
+ c.window=c;c.hud=()=>{};c.save=()=>{c.saved=JSON.stringify(c.p);return true};
+ const ledger=vm.runInNewContext(read('dist/gear/ledger.js')+'\n;StoryLedger',c);
+ let h;
+ ledger.connect({bind(host){h=host;return ()=>{}}},c.p,0,'male');
+ return {h,model:ledger.session(c.p,0).model};
+}
+test('Windhaven filters new stock, allows cross-counter resale and rejects stale quotes and visitors',()=>{
+ const c={activeCharacterSlot:0,started:true,p:{hp:100,level:7,story:{},coins:100},Story:{shopAt:()=>c.at}};
  c.window=c;
  vm.runInNewContext(read('dist/gear/model.js')+'\n'+read('dist/gear/host.js'),c);
- const model=c.LeafEquipment.create({player:c.p,catalogIds:c.LeafEquipment.allIds});
- let h;
- c.attachLeafGearHost({model,link:c.createStoryEquipmentLink(model),ui:{bind(host){h=host;return ()=>{}}},
-  quote:()=>10,changed(){},manualEquip(){}});
+ const {h,model}=shopHost(c);
  const visit=target=>(c.at={scene:'windhaven',target});
  const weapon='windhaven_weapon',armor='windhaven_armor',smith='windhaven_smith';
  const itemId='steel_hunting_knife',hat='traveler_leather_hat';
  assert(h.open(visit(weapon)));assert.equal(h.price('buy',weapon,hat),null);
  assert.equal(h.price('buy',weapon,'amethyst_fang'),null);
- assert(h.perform('buy',{itemId,shop:weapon,quoted:10}));
+ assert(h.perform('buy',{itemId,shop:weapon,quoted:48}));
  const uid=model.bag()[0].uid;
- visit(armor);assert(!h.perform('sell',{uid,shop:weapon,quoted:10}));h.close();
- assert(h.open(c.at));assert(!h.perform('sell',{uid,shop:armor,quoted:10}));
+ visit(armor);assert(!h.perform('sell',{uid,shop:weapon,quoted:24}));h.close();
+ // The counter filters new stock. Both merchants accept owned equipment.
+ assert(h.open(c.at));assert.equal(h.price('buy',armor,itemId),null);
+ assert.equal(h.price('sell',armor,itemId),24);
+ assert(!h.perform('sell',{uid,shop:armor,quoted:10}));
+ assert.equal(c.p.coins,52);assert.equal(model.bag()[0].uid,uid);
+ assert(h.perform('sell',{uid,shop:armor,quoted:24}));
+ assert(!h.perform('sell',{uid,shop:armor,quoted:24}));
+ assert.equal(c.p.coins,76);assert.equal(model.bag().length,0);
  c.activeCharacterSlot=1;assert.equal(h.price('buy',armor,hat),null);
  c.activeCharacterSlot=0;assert(h.perform('buy',{itemId:hat,shop:armor,quoted:10}));h.close();
  assert(h.open(visit(smith)));assert.equal(h.price('sell',smith,hat),null);
- assert.equal(h.price('buy',smith,itemId),null);assert.equal(c.p.coins,80);h.close();
+ assert.equal(h.price('buy',smith,itemId),null);assert.equal(c.p.coins,66);h.close();
  assert(!h.open(visit('windhaven_general')));
 });
 
@@ -218,38 +263,45 @@ test('Caldeon sells two return scrolls and honors their destinations',()=>{
  c.now+=11000;c.loadMap(3);assert.equal(a.previewReturn(id,0).map,5);assert(a.use(id,0).ok);
  assert.equal(c.p.map,5);assert.equal(a.snapshot().counts[id],0);
 });
-test('Caldeon post-10 basic gear and resale, independent of Windhaven',()=>{
- const c={activeCharacterSlot:0,started:true,p:{hp:10,story:{},level:10,coins:40000},Story:{shopAt:()=>c.at},Image:class{decode(){return Promise.resolve()}}};
+test('Caldeon warrior stock at levels 10–30, exact 400-coin steps and rounded 15% resale',()=>{
+ const c={activeCharacterSlot:0,started:true,p:{hp:10,job:'warrior',story:{},level:10,coins:150000},Story:{shopAt:()=>c.at},Image:class{decode(){return Promise.resolve()}}};
  c.window=c;
  for(const file of ['model','weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','host','buyback'])
   vm.runInNewContext(read('dist/gear/'+file+'.js'),c,{filename:file});
- const E=c.LeafEquipment,F=c.LeafFirstJob,model=E.create({player:c.p,capacity:50});
- let h;c.attachLeafGearHost({model,link:c.createStoryEquipmentLink(model),ui:{bind(host){h=host;return ()=>{}}},quote:()=>10,changed(){},manualEquip(){}});
+ const E=c.LeafEquipment,F=c.LeafFirstJob,{h,model}=shopHost(c);
  const weapon='windhaven_weapon',armor='windhaven_armor';
  for(const shop of [weapon,armor]){
   c.at={scene:'caldeonCity',target:shop};assert(h.open(c.at));
   for(const id of E.allIds)assert.equal(h.price('buy',shop,id),null);
   const rows=F.stock.filter(x=>h.price('buy',shop,x.id));
-  assert.equal(rows.length,shop===weapon?3:17);
+  const bases=shop===weapon?{greatsword:1500,dualBlades:1500,swordShield:1500}:
+   {hat:1050,shirt:1200,pants:1100,gloves:1000,boots:1000,cape:1100};
+  const levels=[10,15,20,25,30];
+  const expected=levels.flatMap(level=>Object.keys(bases).map(part=>'warrior_basic_'+level+'_'+part));
+  assert.deepEqual(Array.from(rows,r=>r.id).sort(),expected.sort());
+  for(const retired of F.legacy)assert.equal(h.price('buy',shop,retired.id),null);
   for(const item of rows){
    const itemId=item.id,quoted=h.price('buy',shop,itemId),coins=c.p.coins;
-   assert(!item.set&&F.plan(item).level>10&&F.plan(item).rarity==='common');
+   const level=F.plan(item).level,part=item.kit||item.slot;
+   assert(item.warriorBasic&&levels.includes(level)&&F.plan(item).rarity==='common');
+   assert.equal(itemId,'warrior_basic_'+level+'_'+part);
    assert.equal(item.slot==='weapon',shop===weapon);
-   assert(quoted>=1000&&quoted<2000);
+   assert.equal(quoted,bases[part]+400*levels.indexOf(level));
    c.p.coins=quoted-1;assert(!h.perform('buy',{shop,itemId,quoted}));
    assert.equal(c.p.coins,quoted-1);assert.equal(model.bag().length,0);c.p.coins=coins;
    assert(!h.perform('buy',{shop,itemId,quoted:1}));
-   assert(h.perform('buy',{shop,itemId,quoted}));
+   assert(h.perform('buy',{shop,itemId,quoted}),itemId+' '+c.p.coins+' '+quoted);
    const source=model.bag()[0],sell=h.price('sell',shop,itemId);
-   assert.equal(sell,quoted*.15);assert.equal(c.p.coins,coins-quoted);
+   assert.equal(sell,Math.round(quoted*.15));assert.equal(c.p.coins,coins-quoted);
    assert(h.checkout(shop,[{kind:'sell',source,uid:source.uid,itemId,quantity:1,quoted:sell,signature:JSON.stringify([source.options,source.enhance])}]));
    assert.equal(c.p.coins,coins-quoted+sell);assert(c.p.gear.collection.includes(itemId));
   }
   c.at.scene='windhaven';assert.equal(h.price('buy',shop,rows[0].id),null);h.close();
-  assert(h.open(c.at));assert.equal(h.price('buy',shop,rows[0].id),null);
-  assert(h.price('buy',shop,shop===weapon?'iron_dagger':'straw_hat'));h.close();
+  assert(!h.open(c.at)); // The first-job host must not reuse the adventurer counter.
  }
- assert.equal(E.restoreGear(JSON.parse(JSON.stringify(c.p.gear)),E.allIds,10).collection.length,20);
+ const restored=E.restoreGear(JSON.parse(c.saved).gear,E.allIds,10);
+ assert.equal(restored.inventory.length,0);
+ assert.deepEqual(Array.from(restored.collection).sort(),Array.from(F.stock,it=>it.id).sort());
 });
 
 test('Boriyeoul gift survives reload, Rosie sells refills, named scroll returns once',()=>{
