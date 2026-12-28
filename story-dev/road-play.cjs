@@ -175,7 +175,7 @@ async function continueRoad(page,job){
   if(s.menu==='secondJob'||s.promotion&&s.level>=30&&await page.locator('#choose'+choices[job]+':visible').count()){
    await shot('choices');await click('#choose'+choices[job]);await wait(550);return;
   }
-  if(s.scene){await key('Escape');await wait(310);return}
+  if(s.scene&&!s.dialogue){if(await page.locator('.ls-caption:visible').count())await key('Space');await wait(310);return}
   if(s.dialogue){await key('Space');await wait(135);return}
   if(s.menu){await key('Escape');await wait(280);return}
   if(s.paused)return;

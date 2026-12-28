@@ -211,7 +211,7 @@ async function continueFinale(page,job,options={}){
   if(s.credits){creditsSeen=true;await photo('ending-credits')}
   if(s.dialog)return tap('Space',165);
   if(s.shop){log('shop',{requested:stockRequested,stock:s.potions,money:s.coins});return shopping(s)}
-  if(s.scene||s.paused)return wait(140);
+  if(s.scene&&await page.locator('.ls-caption:visible').count())return tap('Space',165);if(s.scene||s.paused)return wait(140);
   if(s.menu)return tap('Escape',260);
   if(s.stage==null||s.chapter==null)return wait(200);
   if(elapsed()-changed>75000&&unstick===0){

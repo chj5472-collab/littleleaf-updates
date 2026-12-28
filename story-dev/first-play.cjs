@@ -17,6 +17,25 @@ async function start(){
  const hold=async(k,ms)=>{await down(k);try{await wait(ms)}finally{await up(k)}};
  const shot=(name='current')=>page.screenshot({path:path.join(output,name+'.png')});
  page.on('pageerror',err=>{console.log(err.stack.slice(0,420));save('errors.jsonl',{at:now(),error:err.stack})});
+ const normal=page.keyboard.press.bind(page.keyboard);
+ page.keyboard.press=async function(k,...args){
+  if(k==='Space'&&await page.locator('#ld-line:visible, .ls-caption:visible span').count()){
+   const begin=Date.now();
+   let prior='',current='',stable=0;
+   while(Date.now()-begin<15000){
+    await wait(150);
+    current=await read(()=>Array.from(document.querySelectorAll('#ld-line,.ls-caption span')).find(e=>e.getClientRects().length)?.textContent||'');
+    if(current&&current===prior)stable++;else stable=0;
+    if(stable>=2)break;
+    prior=current;
+   }
+   const pause=Math.max(0,Math.ceil(current.length*1000/7+550)-(Date.now()-begin));
+   await wait(pause);
+   const record={time:Date.now(),chars:current.length,ms:Date.now()-begin};
+   save('reading.jsonl',record);console.log('dialogue-time',record.chars,record.ms);
+  }
+  return normal(k,...args)
+ };
  await page.goto(pathToFileURL(path.resolve(process.env.GAME||'.','index.html')).href);
  await wait(1000);await click('#titleStart');const begin=now();
  await page.waitForSelector('.save-slot');
@@ -26,7 +45,7 @@ async function start(){
  }else{
  await click('text=새로 만들기');
  await click('#newCharacterName');await key('Control+a');await page.keyboard.insertText({mage:'나래',archer:'이슬궁',fighter:'해강',warrior:'여울'}[role]);await click('text=여성 모험가');await click('#createCharacter');
- await page.waitForFunction(()=>started||Array.from(document.querySelectorAll('dialog[open] video')).some(v=>v.currentTime>=10),null,{timeout:60000});
+ await page.waitForFunction(()=>started||Array.from(document.querySelectorAll('dialog[open] video')).some(v=>v.ended),null,{timeout:60000});
  if(!await read(()=>started))await key('Enter');
  await page.waitForFunction(()=>started&&!window.leafLoading,null,{timeout:60000});
  }
@@ -60,7 +79,7 @@ async function start(){
   }
   const signature=JSON.stringify([s.id,s.status,s.progress,s.xp,s.chapter,s.destination,s.arrived,s.id==='windhaven:four-statues'?null:s.map]);
   if(lastProgress!==signature){lastProgress=signature;lastChange=now()}
-  if(now()-lastChange>120000)throw Error('Progress stalled at '+signature);
+  if(now()-lastChange>300000)throw Error('Progress stalled at '+signature);
   return s;
  }
  // DRIVER
@@ -100,7 +119,7 @@ async function start(){
    await click('.lp-destinations button:has-text("'+label+'")');await wait(330);return
   }
   if(s.dialogue){await key('Space');return}
-  if(s.scene){await key('Escape');return}
+  if(s.scene){if(await page.locator('.ls-caption:visible').count())await key('Space');await wait(320);return}
   if((s.map==='windhaven'&&s.chapter>=4||s.map==='camp'&&s.chapter>=12)&&!s.job){
    const isCamp=s.map==='camp',stock=isCamp?35:20;
    const supplies=await read(()=>p.potions);
