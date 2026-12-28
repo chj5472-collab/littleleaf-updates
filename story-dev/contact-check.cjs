@@ -56,7 +56,8 @@ try{
  await t.waitForFunction(()=>!window.leafLoading);await click('.save-slot:not(.empty-slot)');await click('#enterSlot');await wait(1300);
  await t.waitForFunction(()=>started&&!window.leafLoading);
  t.on('console',m=>{if(m.text().startsWith('CAST'))console.log(m.text())});const results=await t.evaluate(async()=>{
-  const out=[];
+  const out=[];const check=leafMuzzleTarget;
+  leafMuzzleTarget=(shot,x)=>{const hit=check(shot,x);if(shot.kind==='lightning'&&shot.trail.length<3)console.log('CAST detect',x,shot.x,shot.y,shot.trail.length,shot.dir,!!shot.target,!!hit,mobs[0].x,mobs[0].y);return hit};
   for(const dir of [-1,1])for(const offset of [0,14,95]){
    p.x=710;p.y=GROUND;p.dir=dir;
    const m=Object.assign(spawn(p.x+dir*offset,GROUND),{alive:true,hp:10000,maxHP:10000,stun:10,home:p.x+dir*offset});
