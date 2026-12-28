@@ -78,7 +78,7 @@ async function start(){
     if(next<0){await key('Escape');await wait(620);return}
     await key('Digit'+(next+1));await wait(370);await key('KeyA');await wait(820);await key('KeyX');await wait(470);return
   }
-  if(s.map!=='hall'&&(s.job||s.map==='landing_'+role&&!s.paused&&!s.job)){
+  if(s.map!=='hall'&&(s.job||role==='warrior'&&s.map?.startsWith('caldeon')||s.map==='landing_'+role&&!s.paused&&!s.job)){
    await shot(role+'-arrival');
    const full=process.env.LEAF_FULL==='1';
    if(!s.job&&role!=='warrior')await require('./second-play.cjs').continueJob(page,role);

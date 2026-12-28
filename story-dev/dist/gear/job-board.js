@@ -89,7 +89,8 @@
   contextNow=context;state??=makeState();
   const here=context(),mode=state.mode(),styling=mode==='style',fitting=mode==='fit',selection=state.selection(),owner={...here};
   // Rendering is tied to this fresh DOM and active actor. Never let an old dialog write a different save slot.
-  const alive=()=>hero.isConnected&&same(owner,context())&&details.contains(hero);
+  const renderState=state;
+  const alive=()=>renderState===state&&hero.isConnected&&same(owner,context())&&details.contains(hero);
   cleanup();
   let armor=null,ready=null;
   const head=el('div','ljb-header'),title=el('div','ljb-ident');
