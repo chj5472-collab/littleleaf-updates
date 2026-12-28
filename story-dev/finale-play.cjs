@@ -205,7 +205,7 @@ async function continueFinale(page,job,options={}){
   }
   if(s.credits){creditsSeen=true;await photo('ending-credits')}
   if(s.dialog)return tap('Space',165);
-  if(s.shop)return shopping(s);
+  if(s.shop){log('shop',{requested:stockRequested,stock:s.potions,money:s.coins});return shopping(s)}
   if(s.scene||s.paused)return wait(140);
   if(s.menu)return tap('Escape',260);
   if(s.stage==null||s.chapter==null)return wait(200);
@@ -227,7 +227,7 @@ async function continueFinale(page,job,options={}){
    if(upgraded!==s.job+'-'+s.level)return invest(s);
    if(s.potions<20&&s.coins>=8&&stockAttempted===s.area&&(s.kills>lastStockKills||s.potions===0&&elapsed()-lastBuy>8000))stockAttempted='';
    if(s.potions<105&&s.coins>=8&&stockAttempted!==s.area){
-    if(Math.abs(s.x-1530)<=32&&Math.abs(s.y-s.ground)<=2&&Math.abs(s.vy)<=.01){lastBuy=elapsed();stockRequested=true;stockAttempted=s.area;lastStockKills=s.kills}
+    if(Math.abs(s.x-1530)<=32&&Math.abs(s.y-s.ground)<=2&&Math.abs(s.vy)<=.01){lastBuy=elapsed();log('visit',{x:s.x,hp:s.hp,level:s.level,coins:s.coins});stockRequested=true;stockAttempted=s.area;lastStockKills=s.kills}
     return act(s,1530);
    }
    return act(s,s.width-150,'ArrowDown');
