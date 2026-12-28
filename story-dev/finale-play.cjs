@@ -93,7 +93,7 @@ async function continueFinale(page,job,options={}){
  const visible=sel=>page.locator(sel+':visible').first();
  const click=async sel=>{await visible(sel).click({timeout:4500});await wait(160)};
  let lastPotion=-Infinity,lastAttack=-Infinity,lastJump=-Infinity,lastMark='',changed=0,stageName='',stageTime=0;
- let stockRequested=false,lastStockKills=0,stockAttempted='',upgraded='',sampleAt=-1e4,character,lastSeen,creditsSeen=false;
+ let lastBuy=-9000,stockRequested=false,lastStockKills=0,stockAttempted='',upgraded='',sampleAt=-1e4,character,lastSeen,creditsSeen=false;
  let lastSavedStage='',lastLevel=0,unstick=0;
  const act=async(s,x,code='Space',radius=32)=>{
   if(Math.abs(s.vy)>.01)return wait(100);
@@ -141,7 +141,7 @@ async function continueFinale(page,job,options={}){
   const input=visible('.lm-count');
   if(await input.count()){
    const max=Number(await input.getAttribute('max'));
-   const n=Math.min(max,160-s.potions);
+   const n=Math.min(max,160-s.potions,Math.floor(s.coins/8));
    if(!(n>0)){stockRequested=false;return tap('Escape')}
    await input.click();await press('Control+a');await page.keyboard.type(String(n));
    await click('.lm-confirm');stockRequested=false;log('purchase',{amount:n});return;
@@ -225,9 +225,9 @@ async function continueFinale(page,job,options={}){
    if(s.step===1&&!s.seals)return act(s,850);
    if(s.spring!=='spring_'+s.area||s.hp<s.max*.9)return act(s,1040);
    if(upgraded!==s.job+'-'+s.level)return invest(s);
-   if(s.potions<20&&s.coins>=8&&stockAttempted===s.area&&s.kills>lastStockKills)stockAttempted='';
+   if(s.potions<20&&s.coins>=8&&stockAttempted===s.area&&(s.kills>lastStockKills||s.potions===0&&elapsed()-lastBuy>8000))stockAttempted='';
    if(s.potions<105&&s.coins>=8&&stockAttempted!==s.area){
-    if(Math.abs(s.x-1530)<36){stockRequested=true;stockAttempted=s.area;lastStockKills=s.kills}
+    if(Math.abs(s.x-1530)<=32&&Math.abs(s.y-s.ground)<=2&&Math.abs(s.vy)<=.01){lastBuy=elapsed();stockRequested=true;stockAttempted=s.area;lastStockKills=s.kills}
     return act(s,1530);
    }
    return act(s,s.width-150,'ArrowDown');

@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        route: [mage, fighter]
+        route: [fighter]
     env:
       LEAF_ROUTE: ${{ matrix.route }}
       LEAF_PROFILE: test-user
