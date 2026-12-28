@@ -110,7 +110,7 @@ for(const job of jobs)for(const branch of [0,3,4]){
     if(branch)c.keys.add('KeyZ');else s.pickup();
     for(let i=0;i<23;i++)s.collectField(1/30);
     c.keys.clear();p.y=574;
-    const amount=m.roadBoss?10+map().journey.part*5:1;
+    const amount=m.roadBoss?10+map().journey.part*5:[3,4,5,6][map().journey.part];
     assert.equal(p.coins,before+amount,q.id);coins+=amount;items+=bag().length-old;
    },
    reload(q){
