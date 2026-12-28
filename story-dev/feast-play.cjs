@@ -77,6 +77,19 @@ try{
   console.log('report',JSON.stringify(await info()));
  }
  console.log('loaded',JSON.stringify(await info()));
+ await t.evaluate(()=>{
+  const open=window.LeafFeastStage.open;
+  window.LeafFeastStage.open=function(...args){
+   const stage=open.apply(this,args),frame=stage.frame;
+   stage.frame=function(...params){
+    const result=frame.apply(this,params);
+    const canvas=document.querySelector('#leaf-scene canvas');
+    if(canvas?.isConnected&&canvas.width&&canvas.height)canvas.dataset.cut=params[0];
+    return result;
+   };
+   return stage;
+  };
+ });
  await report(10);
  const award=(await info()).award;assert.ok(award>0);
  const ids=await t.evaluate(()=>LeafFeast.cuts.map(row=>row[0]));

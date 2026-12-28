@@ -19,8 +19,10 @@ function observe(){
  // Some layouts have no ground spawns. Lane centers are on platforms. A normal
  // jump reaches the first tier from below, away from the ladders at their edges.
  const lanes=j.hunt?.slots||[];
- const ledge=lanes.length&&!lanes.some(l=>l.y===GROUND)
-  ?lanes.map((l,i)=>({lane:i,x:l.x,y:l.y})).filter(l=>l.y>=GROUND-110).at(-1):null;
+ const live=mobs.filter(m=>m.alive&&m.road);
+ const accessible=live.filter(m=>m.base>=GROUND-110);
+ const closest=accessible.sort((a,b)=>(a.base===p.y?0:360)+Math.abs(a.x-p.x)-(b.base===p.y?0:360)-Math.abs(b.x-p.x))[0];
+ const ledge=closest&&closest.base<GROUND-70&&lanes[closest.lane]?{lane:closest.lane,x:lanes[closest.lane].x,y:closest.base}:null;
  const goal=MAPS[Story.ids[q.map]]?.journey;
  const doors=LeafRoads.gates().map(d=>({x:d.x,map:MAPS[d.to].storyId}));
  const actions=activeJobSkills().map((id,i)=>({id,code:bindings['job'+(i+1)],learned:p.jobSkills[id]||0,
@@ -52,13 +54,19 @@ async function continueRoad(page,job){
   if(Math.abs(s.y-574)>1){await hold('ArrowDown',320);return false}
   const d=x-s.x;
   if(Math.abs(d)<=margin)return true;
-  await hold(d<0?'ArrowLeft':'ArrowRight',Math.min(720,Math.max(52,Math.abs(d)*3.05)));return false;
+  await hold(d<0?'ArrowLeft':'ArrowRight',Math.min(s.hunt?210:720,Math.max(52,Math.abs(d)*3.05)));return false;
  };
  const talk=async(s,x)=>{
   if(await move(s,x)){await key('Space');await wait(310)}
  };
  const travel=async(s,x)=>{
   if(!s.doors.some(d=>d.x===x))throw Error('No open door at '+x+' in '+s.map);
+  const facing=x>s.x?1:-1;
+  if(s.hunt && s.y===574 && Math.abs(x-s.x)>220 && s.foes.some(m=>(m.x-s.x)*facing>0&&(m.x-s.x)*facing<185)){
+   const dir=facing>0?'ArrowRight':'ArrowLeft';
+   await page.keyboard.down(dir);try{await key('ArrowUp');await wait(850)}finally{await page.keyboard.up(dir)}
+   return;
+  }
   if(await move(s,x,35)){await key('ArrowDown');await wait(470)}
  };
  const buy=async s=>{
@@ -112,6 +120,7 @@ async function continueRoad(page,job){
  const fight=async s=>{
   const target=s.foes.sort((a,b)=>Math.abs(a.x-s.x)-Math.abs(b.x-s.x))[0];
   const now=Date.now();
+  if(now-changed>30000&&now-lastReport>25000){lastReport=now;console.log('slow combat',JSON.stringify([s.map,s.x,s.y,s.ledge,target,s.busy,s.actions,s.hp,s.potions]))}
   if(s.ledge&&Math.abs(s.y-s.ledge.y)>1){
    if(await move(s,s.ledge.x,14)){await key('ArrowUp');await wait(880)}
    return;
@@ -128,23 +137,28 @@ async function continueRoad(page,job){
    }
    loot=null;
   }
-  if(!target){await key('KeyZ');await wait(220);return}
+  if(!target){await key('KeyZ');await hold(s.x>s.width/2?'ArrowLeft':'ArrowRight',450);return}
   const dx=target.x-s.x,d=Math.abs(dx),dir=dx<0?'ArrowLeft':'ArrowRight';
   const mark=[s.map,target.lane,Math.ceil(target.hp)].join('/');
   if(mark!==lastTarget){lastHit=now;lastTarget=mark}
-  const reach=now-lastHit>3800?48:job==='fighter'?68:target.boss?280:245;
+  const reach=job==='fighter'?68:target.boss?280:230;
   lastPosition={x:target.x,map:s.map,kills:s.kills};
+  if(d<46&&now-lastHit>2900&&(job==='archer'||job==='mage')){
+   const back=s.x>s.width-245?'ArrowLeft':s.x<245?'ArrowRight':dx<0?'ArrowRight':'ArrowLeft';
+   await hold(back,540);await hold(back==='ArrowRight'?'ArrowLeft':'ArrowRight',40);
+   await key('KeyA');await wait(220);return;
+  }
   if(d>reach){
    await hold(dir,Math.min(590,Math.max(65,(d-reach+28)*3)));return;
   }
   if(dx*s.dir<0&&d>4){await hold(dir,56);return}
   if(!s.busy){
    const ability=s.actions.find(o=>o.code&&o.learned&&o.ready&&o.id!=='windStep');
-   await key(ability?.code||'KeyX');
+   if(ability)await key(ability.code);else await hold('KeyX',260);
   }
   await key('KeyZ');await wait(100);
  };
- let trained=0,nextEquip=0,stage='',snapshot='',changed=start,returning=false,fallen=false;
+ let lastReport=0,trained=0,nextEquip=0,stage='',snapshot='',changed=start,returning=false,fallen=false;
  const gathered=new Map();
  async function step(s){
   if(s.job!==job)throw Error('Unexpected job: '+s.job);
@@ -207,6 +221,7 @@ async function continueRoad(page,job){
     return talk(s,Math.round(520+(s.width-1040)*n/(s.total+1)));
    }
   }
+  if(!returning&&s.area===1&&s.targetArea>1&&s.potions<4&&s.coins<120&&s.hp>s.max*.38)return fight(s);
   if(s.area&&s.area<6&&!s.potions&&(s.coins>=40||s.hp<s.max*.36))returning=true;
   if(returning)return travel(s,s.width-150);
   if(!s.area&&s.region!==s.targetRegion)return travel(s,2040);
@@ -235,7 +250,7 @@ async function continueRoad(page,job){
   for(;;){
    const s=await page.evaluate(observe);
    if(errors.length)throw Error('Browser exception: '+errors[0]);
-   const progress=[s.quest,s.count,s.level,s.xp,s.kills,s.second].join('/');
+   const progress=[s.quest,s.count,s.level,s.xp,s.kills,s.second,s.coins].join('/');
    if(!s.loading&&progress!==snapshot){snapshot=progress;changed=Date.now()}
    if(Date.now()-changed>240000)throw Error('No objective or combat progress for 240s: '+JSON.stringify(s));
    if(await step(s)===true)return {job,secondJob:s.second,level:s.level,map:s.map,kills:s.kills,elapsedMs:Date.now()-start};
