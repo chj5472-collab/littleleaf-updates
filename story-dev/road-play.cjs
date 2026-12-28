@@ -54,13 +54,19 @@ async function continueRoad(page,job){
   if(Math.abs(s.y-574)>1){await hold('ArrowDown',320);return false}
   const d=x-s.x;
   if(Math.abs(d)<=margin)return true;
-  await hold(d<0?'ArrowLeft':'ArrowRight',Math.min(720,Math.max(52,Math.abs(d)*3.05)));return false;
+  await hold(d<0?'ArrowLeft':'ArrowRight',Math.min(s.hunt?210:720,Math.max(52,Math.abs(d)*3.05)));return false;
  };
  const talk=async(s,x)=>{
   if(await move(s,x)){await key('Space');await wait(310)}
  };
  const travel=async(s,x)=>{
   if(!s.doors.some(d=>d.x===x))throw Error('No open door at '+x+' in '+s.map);
+  const facing=x>s.x?1:-1;
+  if(s.hunt && s.y===574 && Math.abs(x-s.x)>220 && s.foes.some(m=>(m.x-s.x)*facing>0&&(m.x-s.x)*facing<185)){
+   const dir=facing>0?'ArrowRight':'ArrowLeft';
+   await page.keyboard.down(dir);try{await key('ArrowUp');await wait(850)}finally{await page.keyboard.up(dir)}
+   return;
+  }
   if(await move(s,x,35)){await key('ArrowDown');await wait(470)}
  };
  const buy=async s=>{
@@ -215,6 +221,7 @@ async function continueRoad(page,job){
     return talk(s,Math.round(520+(s.width-1040)*n/(s.total+1)));
    }
   }
+  if(!returning&&s.area===1&&s.targetArea>1&&s.potions<4&&s.coins<120&&s.hp>s.max*.38)return fight(s);
   if(s.area&&s.area<6&&!s.potions&&(s.coins>=40||s.hp<s.max*.36))returning=true;
   if(returning)return travel(s,s.width-150);
   if(!s.area&&s.region!==s.targetRegion)return travel(s,2040);
