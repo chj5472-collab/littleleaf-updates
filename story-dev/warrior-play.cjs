@@ -18,7 +18,7 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
   const {foes,...summary}=state||{};
   const entry={time:new Date().toISOString(),seconds:Math.round((Date.now()-start)/1000),event,...summary,detail};
   fs.appendFileSync(path.join(output,'warrior-play.jsonl'),JSON.stringify(entry)+'\n');
-  console.log('warrior',entry.seconds,event,entry.map,entry.level,entry.palace,entry.patrol,entry.harvest,entry.task,entry.xp,entry.hp,detail||'');
+  console.log('warrior',entry.seconds,event,entry.map,entry.level,entry.palace,entry.patrol,entry.harvest,entry.task,entry.xp,entry.hp,entry.coins,entry.potions,detail||'');
  }
  async function snapshot(){
   return page.evaluate(()=>{
@@ -43,7 +43,7 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
     palace:w.palaceStep,rabbits:w.rabbitKills,rabbitScene:w.rabbitScene,dust:[w.roomDust,w.atonementDust,w.dustCleared,w.academyDust],
     broom:awake&&!p.job&&LeafChapter.needsBroom()&&!LeafChapter.broomWorn(),
     patrol:w.patrol?.stage,n:w.patrol?.count,harvest:h?.i,accepted:h?.accepted,kills:h?.kills,items:h?.items,sites:h?.sites,
-    award:h?.paid?.[10],guide,focus,foes:enemies,vendor:vendor?.x,spring:m.spring&&!p.story.springs?.active?.[m.spring.id]?m.spring.x:null,
+    award:h?.paid?.[10],guide,focus,foes:enemies,vendor:place==='ashgate'?330:vendor?.x,spring:m.spring&&!p.story.springs?.active?.[m.spring.id]?m.spring.x:null,
     road:dawn?m.journey.i:null,task:q?.id,target:q?.map,kind:q?.kind,total:q?.total,promotion:q?.promotion,
     count:dawn?LeafJobChapters.tally('dawnwall'):null,door:chapter?LeafRoads.gates().at(-1)?.x:null,
     archive:a&&(!a.rows||a.rows.some(row=>['ready','available'].includes(row.status)))?a.x:null,
@@ -54,6 +54,11 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
   if(!Number.isFinite(x))throw Error('Missing destination '+button);
   if(s.y<554){await hold('ArrowDown',400);return}
   const d=x-s.x;
+  if(button==='ArrowDown'&&s.y===574&&Math.abs(d)>235&&s.foes.some(m=>(m.x-s.x)*Math.sign(d)>0&&(m.x-s.x)*Math.sign(d)<181)){
+   const dir=d>0?'ArrowRight':'ArrowLeft';
+   await page.keyboard.down(dir);try{await key('ArrowUp');await wait(830)}finally{await page.keyboard.up(dir)}
+   return;
+  }
   if(Math.abs(d)>21)return hold(d<0?'ArrowLeft':'ArrowRight',Math.min(720,Math.max(48,Math.abs(d)*3.5)));
   await key(button);await wait(button==='ArrowDown'?600:300);
  }
@@ -139,9 +144,14 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
    trained=s.level;return invest();
   }
   if(s.job&&s.spring!=null&&['ashgate','boriyeoul','dawnwall'].includes(s.map))return move(s,s.spring,'Space');
-  if(s.job&&(s.vendor!=null||s.road===0)&&s.potions<40&&s.coins>=80&&skipShop!==s.map){
+  if(s.job&&(s.vendor!=null||s.road===0)&&s.potions<40&&s.coins>=40&&skipShop!==s.map){
    shopping=true;return move(s,s.vendor??330,'Space');
   }
+  if(s.map==='ag_road'&&s.potions<5&&s.harvest!==22&&s.guide?.[5]){
+   if(s.coins>=160||s.coins>=40&&s.hp<s.max*.45)return move(s,s.width-150,'ArrowDown');
+   if(s.coins<40||s.hp>s.max*.45)return fight(s);
+  }
+  if(s.road===1&&s.potions<4&&s.coins<120&&s.target!=='dawnwall'&&s.hp>s.max*.35)return fight(s);
   if(s.focus?.length)return move(s,s.focus[0],s.focus[2]==='dropThrough'?'ArrowDown':'Space');
   if(s.guide?.length)return move(s,s.guide[2],s.guide[0]==='pickup'?'KeyZ':s.guide[5]?'ArrowDown':'Space');
   if(s.harvest===22&&!s.second){
@@ -180,7 +190,7 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
    if(errors.length)throw Error(errors[0]);
    if(s.map!==lastMap){lastMap=s.map;skipShop='';shopping=false}
    const k=[s.map,s.job,s.level,s.palace,s.patrol,s.harvest,s.accepted,s.rabbitScene,s.task].join('/');
-   const progress=JSON.stringify([s.map,s.job,s.level,s.xp,s.palace,s.dust,s.patrol,s.n,s.rabbits,s.harvest,s.accepted,s.items,s.kills,s.sites,s.count,s.cut]);
+   const progress=JSON.stringify([s.coins,s.potions,s.job,s.level,s.xp,s.palace,s.dust,s.patrol,s.n,s.rabbits,s.harvest,s.accepted,s.items,s.kills,s.sites,s.count,s.cut]);
    if(progress!==signature){signature=progress;change=now}
    if(!s.loading&&!s.reading&&!s.scene&&k!==stage){stage=k;log('stage');heartbeat=now}
    if(now-heartbeat>=60000){log('running');heartbeat=now}
