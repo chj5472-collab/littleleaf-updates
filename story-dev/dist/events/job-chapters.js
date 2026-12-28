@@ -56,6 +56,22 @@ window.LeafJobChapters=(()=>{
    '마차 자국이 병영 쪽으로 이어진다.','바위 틈에 명령서의 붉은 봉인이 끼어 있다.','초소 일지에 햇살잎 마을의 이름이 있다.','병영 벽에 아르덴의 서명이 남았다.','명령은 문을 닫으라는 것이었다. 주민들이 아직 밖에 있는데.',
    '볼트가 명령을 어겨 동문을 열었다. 그 덕에 살아남은 아이가 바로 나야. 자네 역시 검을 들기 전에 누구를 살릴지부터 정해야 한다.']
  };
+ // Ordered by field, not by discovery order. The three objects share one scene.
+ const evidence={
+  stillwater:['젖은 등잔|떨어진 종추|대출 대장|금 간 유리|물속의 거울','회원증|대출 도장|반납함','물기를 닦으니 이름이 바로 읽힌다. 이나 씨 동생의 이름이다.|종추에 작은 글자가 새겨져 있다. 도서관 청구 기호잖아?|대출 날짜는 내일. 반납 날짜는… 내가 태어난 날이다.|빗방울을 한데 모으자 호수 바닥으로 가는 길이 비쳤다.|내가 한 번도 부른 적 없는 노래다. 그런데 다음 소절을 알고 있어.|이제 이름을 불러도 내 목소리만 돌아온다. 명부를 말리러 가자.'],
+  wordfall:['과일 껍질|망가진 피리|인쇄판|망원경|교정쇄','피리 마개|갈대 관|바람구멍','껍질을 펴 보니 편지의 첫 줄이 나타났다. 엄마, 잘 지내죠?|구멍 하나를 막자 낯선 사람이 울음을 삼키는 소리가 났다.|판 아래에 두 장이 겹쳐 있다. 살아 있는 사람과 죽은 사람의 편지다.|렌즈 너머로 작은 활자들이 줄지어 기어간다.|뒤에서부터 읽으니 목소리의 주인이 어디 있는지 알겠어.|봉투 속에서 다시 잉크 냄새가 난다. 나림 씨의 편지를 돌려드리자.'],
+  unbound:['뜯긴 종이|청동 거울|마른 풀잎|책등|빈 동화책','뒤집힌 판|검은 실|접지선','종이마다 모서리가 닳았다. 누군가 매일 펼치던 페이지였어.|이 글씨… 아주머니가 내 도시락에 붙여 주던 쪽지와 똑같아.|잎을 빛에 대 보니 잎맥 사이에 글자가 빼곡하다.|그날을 기점으로 사람들의 첫 장이 바뀌었구나.|책을 덮자 소리가 멎는다. 열면 다시 뛴다. 안에 누가 있어!|페이지가 저마다 다른 책으로 돌아간다. 내 손엔 한 장만 남았다.'],
+  vowelspring:['부르는 잎|조개껍데기|어린 발자국|빈 객석|검은 잎더미','무대 대본|작은 의자|객석 표','내 이름을 부르는 쪽으로 걸을수록 다른 사람의 기억이 떠올라.|아주 어릴 적 내 목소리다. 웃고 있구나.|그때 누가 내 손을 잡아 줬더라. 따뜻했던 것만은 기억나.|아이의 자리에는 표가 두 장 놓여 있다. 한 장은 내 몫이다.|목소리마다 잎 하나가 떨린다. 그걸 한데 잡아당기는 실이 보여.|내 목소리가 자꾸 떨린다. 그래도 이번엔 끝까지 내 말로 해냈어.'],
+  pinewatch:['깃줄|젖은 모래|신호 나팔|발목 고리|흰 털','꺼진 화로|연통|횃불걸이','매듭이 세 개다. 정찰병이 남긴 구조 신호와 같아.|발끝이 전부 물을 향한다. 돌아온 자국은 어디 있지?|불어 보지 않아도 바람만 불면 소리가 난다. 저 새 울음이다.|고리를 달아 놓고 새가 어느 쪽으로 나는지 지켜본 건가?|털이 아직 따뜻하다. 여기서 실랑이를 벌인 지 얼마 안 됐어.|고리를 자르자 울음이 딱 두 번 들렸다. 이번엔 무사하다는 신호다.'],
+  reedveil:['버들잎 꾸러미|둥지|그물 매듭|치료 기록|모래 속 쇠창살','새 깃털|치료 일지|빠진 바늘','화살촉 끝이 뭉툭하다. 산 채로 잡으려 했구나.|피가 굳은 쪽은 언제나 왼쪽 발목 자리다.|실 한 가닥을 당겼더니 먼 둥지까지 한꺼번에 흔들렸다.|다친 새들이 마지막으로 날아간 날이 전부 같아.|물이 차오르고 있어. 저 안에 아직 새가 남아 있다!|새 한 마리가 날지 않고 내 옆에 앉는다. 천천히 가자.'],
+  saltflight:['군화 자국|흰 깃털|거래 장부|접힌 돛|그을린 살대','낙찰표|노선도|돈주머니','누가 신발을 거꾸로 신고 걸었어. 추적을 따돌리려고.|깃대가 잘렸다. 바람을 타는 방향을 바꿔 놓은 거야.|사람 수보다 배가 몇 척인지 더 비싸게 쳐 주고 있어.|돛을 펼치면 멀리 있는 등대에서도 보일 크기다.|셋을 포개 보니 등대가 한 바퀴 도는 사이에 뱃길이 드러난다.|등대가 멎었다. 이제 이 명단을 유라에게 가져가야 해.'],
+  nightpine:['작은 발자국|신호기|밥그릇|가려진 등불|돛줄','빈 바구니|밥상|숨은 쪽문','두 걸음마다 어른 발자국이 멈춘다. 아이를 기다린 거야.|빨간 천을 올리자 멀리서 추적선이 뱃머리를 돌렸다.|밥상 밑에 아이가 그린 작은 배가 있다. 모두 웃고 있어.|불을 끈 쪽으로 노 젓는 소리가 지나간다. 숨을 죽이자.|돛줄 하나만 끊으면 바람을 타고 저쪽을 가릴 수 있어.|배 한 척에서 작은 손이 올라왔다. 나도 활을 내려놓고 손을 흔들었다.'],
+  emberstep:['울리는 바닥|금 간 옹기|손바닥 자국|거꾸로 흐르는 물|돌계단','불씨통|재 더미|가마 문','땅이 울릴 때마다 가슴이 조여 온다.|손가락으로 금을 쓸자 가마 쪽에서 대답하듯 불꽃이 튄다.|작은 손 옆에 더 큰 손자국이 있다. 누군가 꺼내려 했어.|물에 손을 넣으니 손목에서 뛰던 맥이 자꾸 느려진다.|두 번 사이의 짧은 틈. 저때 숨을 내쉬면 돼.|쌓인 재 위에 작고 동그란 숨 자국이 생겼다. 아이가 숨을 쉰다!'],
+  tidebreak:['젖은 갯돌|잔교 틈|쓰러진 물풀|뱃고동|그림자 드리운 둑','고동관|가루 봉지|풀무','첫 소리는 파도다. 두 번째는 파도를 흉내 낸 북소리다.|물결이 멎는 순간만 내 몸이 가볍다.|물풀에 걸린 끈이 공방 쪽으로 팽팽히 당겨져 있다.|가루가 목에 달라붙자 나도 같은 장단을 내뱉게 된다.|북채가 내려오기 직전에 손을 펴자 숨을 돌릴 틈이 생겼다.|파도가 밀려온다. 이번엔 기다렸다가 내가 먼저 내디뎠다.'],
+  cinderpit:['감긴 붕대|연습 목인|부러진 북채|낡은 도복|아이의 편지','목인의 축|매달린 추|연습 일지','붕대에 오늘 날짜가 세 번이나 적혀 있다.|목인의 팔을 내려도 추 하나가 자꾸 도로 잡아당긴다.|부러진 끝에 피가 묻어 있다. 치는 사람도 멈출 수 없었나 봐.|옷 안쪽 주머니가 다 닳았다. 자주 꺼내 읽었겠지.|글씨가 꾹꾹 눌려 있다. 이 편지는 내가 직접 전해야겠어.|강철이 천천히 무릎을 꿇었다. 편지를 건네자 처음으로 눈을 감았다.'],
+  openhand:['손도장|갈라진 벽|출석부|깎인 북채|팽팽한 북가죽','출석부|빈 방석|등잔 밑 쪽지','손 모양은 다 다른데 손가락이 굽은 각도까지 똑같아.|벽을 두드렸다. 반대편에서 제각기 다른 박자로 대답이 온다.|지운 이름 옆에 매일 출석 표시가 남아 있다.|북채를 쥐니 손이 저절로 오므라든다. 내려놓자.|내 손을 펴면 소리가 조금씩 약해진다. 손바닥으로 울림을 막자.|아무도 구령을 외치지 않는다. 제자들이 하나둘 스스로 일어섰다.'],
+  dawnwall:['바퀴 자국|붉은 봉인|초소 일지|긁힌 서명|찢긴 명령서','낡은 군번줄|녹슨 열쇠|교대 일지','짐을 가득 실었는데도 성 밖으로 나간 흔적이 없다. 성문 앞에서 돌렸어.|인장이 반으로 갈라졌다. 다른 절반은 명령을 받은 쪽에 있을 거야.|실종자 명단 뒤에 작은 글씨가 있다. 동문으로 아이부터.|서명 밑에 한 줄이 더 긁혀 있다. 책임은 내가 진다.|빗장을 건드린 흔적은 안쪽에 있다. 누군가 일부러 문을 열었구나.|문턱에 작은 칼자국이 남았다. 아이들 키를 재던 눈금이다. 브란 교관님께 여쭤보자.']
+ };
  const all=new Map();
  const journal=()=>p.story?.journal;
  const job=()=>p.job||journal()?.windhaven?.arrivedJob;
@@ -85,6 +101,7 @@ window.LeafJobChapters=(()=>{
    const speaker=Object.keys(plan.people).find(n=>plan.people[n]===who);
    if(!speaker)throw Error(key+' '+who);
    plan.people.teacher=teachers[book.job];
+   const [items,sites,insights]=evidence[key].map(part=>part.split('|'));
    let rows=plan.rows=[];
    function add(map,level,kind,label,line,target,total=1){
     rows.push({id:'vow:'+key+':'+rows.length,title:rows.length?title+' · '+plan.places[map]:title,map,level,kind,label,line,target,total,who:speaker});
@@ -93,11 +110,15 @@ window.LeafJobChapters=(()=>{
    for(let i=1;i<=5;i++){
     const id=book.areas[i],lv=base+i-1,area=plan.places[id],inspect=i===scene;
     const n=inspect?3:[60,70,80,90][book.part];
-    add(id,lv,inspect?'inspect':'kill',area+(inspect?' 단서 조사':' 몬스터 토벌'),lines[i-1],inspect?key+'_clue':'*',n);
-    add(id,lv,'inspect',area+'의 기록 확인',i<5?plan.places[book.areas[i+1]]+' 쪽으로 흔적이 이어진다.':plan.places[book.areas[6]]+'에서 누군가 기다리고 있다.',key+'_seal',1);
+    const hunt=book.hunts?.find(h=>h.id===id);
+    const targets=Array.from(new Set((hunt?.slots||[]).map(m=>plan.enemies[m.monsterId])));
+    add(id,lv,inspect?'inspect':'kill',inspect?area+' 단서 조사':(targets.join(' · ')||area)+' 토벌',lines[i-1],inspect?key+'_clue':'*',n);
+    if(inspect)rows.at(-1).sites=sites;
+    add(id,lv,'inspect',items[i-1]+' 살펴보기',insights[i-1],key+'_seal',1);
+    rows.at(-1).sites=[items[i-1]];
    }
    const boss=Object.keys(plan.enemies).at(-1);
-   add(book.areas[6],base+4,'kill',plan.enemies[boss]+' 처치','검은 잎이 떨어지자 숨소리가 돌아왔다. 이 사실을 알려야 해.',boss);
+   add(book.areas[6],base+4,'kill',plan.enemies[boss]+' 처치',insights[5],boss);
    add(key,base+4,'talk',who+'에게 보고',lines.at(-1),speaker);
    return true;
   }
@@ -122,7 +143,7 @@ window.LeafJobChapters=(()=>{
  function describe(q,done){
   const key=mapKey(q),id=Story.ids[q.map],count=done?q.total:tally(key),leveling=q.promotion&&p.level<30;
   return {id:q.id,type:'main',title:q.title,level:q.level,npc:all.get(key)?.plan().people[q.who||q.target]||teachers[job()],map:id,
-   region:MAPS[id]?.name||q.map,description:q.label,status:done?'completed':!leveling&&ready(q)?'ready':'active',
+   region:MAPS[id]?.name||q.map,description:done?q.line:q.sites?.length===3?q.sites.join(' · ')+' 조사':q.label,status:done?'completed':!leveling&&ready(q)?'ready':'active',
    objectives:[{kind:leveling?'level':q.kind,label:q.label,count:leveling?p.level:count,total:leveling?30:q.total}],
    claimed:done,reward:q.promotion?null:{xp:levelXP(q.level),coins:0,items:[]}};
  }

@@ -10,6 +10,20 @@ try{
  const t=await b.newPage({viewport:{width:1280,height:720}}),wait=x=>t.waitForTimeout(x),key=x=>t.keyboard.press(x),click=x=>t.click(x,{timeout:4000});
  const errors=[];t.on('response',r=>{if(r.status()>=400)console.warn('asset',r.status(),r.url().split('assets/').at(-1))});t.on('pageerror',err=>{if(!errors.length)console.log(err.stack.slice(0,350));errors.push(err.message)});
  await t.goto(pathToFileURL(path.resolve(process.env.GAME||'.','index.html')).href);await wait(900);
+ const tracks=await t.evaluate(async()=>{
+   const audio=new AudioContext(),durations=[];
+   try{
+    const names=Array.from({length:7},(_,i)=>'memory-'+i).concat(Array.from({length:6},(_,i)=>'rest-'+i),'tomorrow');
+    for(const id of names){
+     const data=await fetch('assets/music/'+id+'.ogg').then(r=>r.arrayBuffer());
+     const clip=await audio.decodeAudioData(data);
+     if(clip.duration<50||!clip.getChannelData(0).some(v=>Math.abs(v)>.01))throw Error(id+' audio');
+     durations.push([id,Math.round(clip.duration)]);
+    }
+    return durations;
+   }finally{await audio.close()}
+ });
+ assert.equal(tracks.length,14);console.log('Decoded 14 tracks',JSON.stringify(tracks));
  // Only the start fixture writes state. The rest of this test uses read-only observations and physical inputs.
  await t.evaluate(({job,segment})=>{
   started=true;characterCreated=true;activeCharacterSlot=0;custom.name='여정확인';

@@ -62,3 +62,22 @@ test('each decision has two distinct journal outcomes, and cancelling preserves 
   }
  }
 });
+test('a distinct score for each outpost, travel area and ending, restoring music on replay or cancellation',async()=>{
+ const c=setup(),api=c.LeafFinale,s=c.p.story.journal.finale,t=[];
+ const settings=JSON.stringify(require('./rules.json'));
+ const songs=new Set(['tomorrow']);
+ for(const m of c.MAPS)if(m.finale.stage!==4||m.finale.chapter===5)songs.add(m.music);
+ assert.equal(songs.size,14);
+ for(const key of songs){
+  const file=settings.split(key+":{file:'")[1]?.split("'")[0];assert(file,key);
+  const src=fs.readFileSync(__dirname+'/dist/assets/music/'+file);
+  assert.equal(src.subarray(0,4).toString(),'OggS');
+ }
+ c.leafSound={setTheme:(_,name)=>t.push(name)};
+ c.loadMap(c.Story.ids.finale_5_0);s.chapter=5;s.ended=true;c.p.x=265;c.p.y=574;
+ for(const reason of ['complete','skip','cancel']){
+  c.StoryEvents.play=async()=>reason;
+  assert(api.talk());await new Promise(r=>setImmediate(r));
+  assert.deepEqual(t.splice(0),['tomorrow','rest5']);
+ }
+});
