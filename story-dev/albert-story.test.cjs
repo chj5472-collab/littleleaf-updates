@@ -147,3 +147,22 @@ test('All three weapon kits can use a piercing crescent, potions and the usual m
   assert(!j['side:albert-6'].receipt);
  }
 });
+
+test('Scene loading verifies loaded WebP pixels after decode rejection and still rejects broken assets',async()=>{
+ const rule=require('./rules.json').find(([file,needle])=>file==='title-screen.js'&&needle.includes('decodedImages.has'));
+ let closed=0;
+ const verify=vm.runInNewContext('(async image=>{'+rule[2]+'})',{
+  decodedImages:new WeakSet(),
+  createImageBitmap:async image=>{
+   if(image.corrupt)throw Error('broken bitmap');
+   return {close(){closed++}};
+  }
+ });
+ const image={complete:true,naturalWidth:1672,async decode(){throw Error('decode failed')}};
+ await verify(image);
+ assert.equal(closed,1);
+ await assert.rejects(verify({...image,naturalWidth:0}),/decode failed/);
+ await assert.rejects(verify({...image,corrupt:true}),/broken bitmap/);
+ await verify({complete:true,naturalWidth:200});
+ assert.equal(closed,1);
+});

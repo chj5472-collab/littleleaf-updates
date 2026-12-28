@@ -289,6 +289,8 @@ window.LeafFather=(()=>{
   function label(str,y,n,c){
    g.font='bold '+n+'px "Malgun Gothic",sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#0c1023';g.strokeText(str,640,y);g.fillStyle=c;g.fillText(str,640,y);
   }
+  // Leave the top menu and development badge unobstructed.
+  g.translate(0,40);
   label('Lv.20  이성을 잃은 흡혈귀',69,24,'#ffddd5');label('잊혀지지 않는 이름',94,17,'#fff6df');
   g.fillStyle='#1b1023';g.fillRect(334,104,612,19);g.fillStyle='#d43555';g.fillRect(337,107,606*b.hp/b.maxHP,13);
   if(b.action==='humanity')label(b.phase===1?'안 돼…… 사람을…… 해쳐서는……':'브루노…… 도망쳐……',185,27,'#ffd08d');
@@ -481,7 +483,7 @@ window.LeafFather=(()=>{
      g.save();g.translate(site,y-16);g.rotate(-.24);
      if(k===0||k===2){for(let j=0;j<3;j++)rect(-12+j*8,-24,4,33,k?'#ffe9a3':'#94502f')}
      else{rect(-16,-17,32,25,['','#9e2046','','#eed29d','#823f26'][k]);if(k===3)g.drawImage(s.art.memory,0,120,510,735,-14,-16,28,22);if(k===4)rect(-12,-16,3,24,'#f5d07a')}
-     g.restore();label('✦',site,y-46+Math.sin(t*4)*4,29,'#ffe07b');label(clues[k][0],site,y-96,18);
+     g.restore();label('✦',site,y-46+Math.sin(t*4)*4,29,'#ffe07b');label(clues[k][0],site,y-156,18);
     }else if(k===5&&zone){actor('vampire','rest',1090,-1,t);label('알베르트 · Space',1090,y-153,18)}
     rect(20,20,378,81,'#071c28da');label(map.name,209,48,19,'#ffda86');
     label('단서 '+k+'/5   '+(site?clues[k][0]:zone?(k===5?'오른쪽의 알베르트에게 접근':'← 농장으로 돌아가기'):'오른쪽 숲으로 →'),209,82,17);
