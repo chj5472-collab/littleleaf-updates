@@ -32,17 +32,22 @@ jobs:
             $exe = Get-ChildItem $dir -Filter *.exe | Where-Object Name -NotMatch '^(Uninstall|unins|elevate|chrome)' | Select-Object -First 1
             Copy-Item $exe.FullName "$dir/LittleLeaf.exe"
           }
-          npm install --ignore-scripts --no-save playwright@1.56.1 @napi-rs/canvas@0.1.80
+          npm install --ignore-scripts --no-save playwright@1.56.1 @napi-rs/canvas@0.1.100
           $env:CHROME="C:\Program Files\Google\Chrome\Application\chrome.exe"
           $env:LEAF_TEST_DIST="$dir/resources/dist"
           node -e "require('@napi-rs/canvas')"
-          node --test story-dev/gear-warrior-sets.test.cjs
           node story-dev/make-portable.cjs $dir review
           node story-dev/verify-online.cjs
           $env:GAME="$dir/resources/dist"
           Copy-Item story-dev/dist/* $env:GAME -Recurse -Force
           node story-dev/patch.cjs $env:GAME $env:GAME
           node story-dev/first-play.cjs
+      - name: Verify warrior field sprites with the matching canvas runtime
+        if: always()
+        shell: pwsh
+        run: |
+          $env:LEAF_TEST_DIST=Join-Path $env:RUNNER_TEMP 'leaf675/resources/dist'
+          node --test story-dev/gear-warrior-sets.test.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
