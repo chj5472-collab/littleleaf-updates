@@ -43,3 +43,13 @@ jobs:
           if ($p.ExitCode) {throw 'Candidate install failed'}
           node ../story-dev/candidate-check.cjs "$testdir/LittleLeaf.exe"
           Pop-Location
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOT-PUBLISHED-Player-Candidate
+          path: |
+            game/release/LittleLeaf-Setup-2.0.0-x64.exe
+            game/release/LittleLeaf-Setup-2.0.0-x64.exe.blockmap
+            game/release/latest.yml
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
