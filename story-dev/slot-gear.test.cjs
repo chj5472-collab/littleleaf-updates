@@ -602,3 +602,22 @@ test('slot and equipment front portraits fit all warrior crowns at the brow',asy
   assert.ok(fits[0]>=.76&&fits[0]<=.88,hat.id);
  }
 });
+
+test('cutscene accepts the first lion atlas refresh but stops after a helmet change',async()=>{
+ const {api,c,g}=await warriorRenderer();
+ const sex='female',actor=c.p;
+ c.custom={gender:sex};actor.equipment={weapon:null};
+ const wear=id=>{actor.gear={version:1,inventory:[{uid:'hat',itemId:id}],firstEquipped:{hat:'hat'}}};
+ wear('warrior_lion_hat');
+ const sheets=await c.LeafWarriorParts.load(sex,'unarmed');
+ c.portraitLayer=id=>{
+  const sheet=[...sheets.values()].find(s=>s.path.endsWith('/'+id+'.webp'));
+  return {src:sheet.path,naturalWidth:sheet.width,naturalHeight:sheet.height};
+ };
+ const scene=c.LeafFieldOutfit.scene();
+ await scene.ready;
+ assert.equal(scene.failed,false);
+ for(const state of ['walk','idle'])assert.ok(scene.draw(g,{state,index:0}));
+ wear(api.stock.find(it=>it.slot==='hat').id);
+ assert.equal(scene.draw(g,{state:'walk',index:1}),false);
+});

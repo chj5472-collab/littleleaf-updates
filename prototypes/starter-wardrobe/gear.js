@@ -527,8 +527,22 @@ function sprite(sex,m,k,mask,frame={}){
  g.translate(280-w/2,472-base);
  g.lineJoin='round';g.save();g.scale(2,2);
  if(mask&64)cloak(g,o,high&64,wild&64);
- if(mask&2)hat(g,o,true,high&2,wild&2);
+ // Recoil and falling share the hit sheet. Dialogue uses idle and walk.
+ // Apply one brow transform to both passes without scaling the other slots.
+ const fitted=(mask&2)&&['hit','idle','walk'].includes(m);
+ const crown=fitted?{...o,u:o.u*(sex==='female' ? .84 : .87),
+  hx:o.hx-o.u,hy:o.hy-((high&2)?6:1)*o.u}:o;
+ if(mask&2)hat(g,crown,true,high&2,wild&2);
  g.restore();
+ if(fitted){
+  g.save();
+  const angle=tilts[m][k],x=2*o.hx,y=2*o.hy;
+  g.translate(x,y);g.rotate(angle);g.scale(o.u,o.u);
+  g.beginPath();g.rect(-500,-500,1000,1000);
+  g.moveTo(-64,-84);g.lineTo(60,-84);g.lineTo(60,-7);
+  g.quadraticCurveTo(0,-26,-64,-7);g.closePath();g.clip('evenodd');
+  g.scale(1/o.u,1/o.u);g.rotate(-angle);g.translate(-x,-y);
+ }
  let body;
  if((mask&60)||!weaponVisible){
   body=layer;
@@ -537,9 +551,10 @@ function sprite(sex,m,k,mask,frame={}){
   g.drawImage(body,0,0,w,h,0,0,w,h)
  }
  else g.drawImage(data[mask&1],w*k,0,w,h,0,0,w,h);
+ if(fitted)g.restore();
  g.scale(2,2);
  if(mask&64)clasp(g,o,high&64,wild&64);
- if(mask&2)hat(g,o,false,high&2,wild&2);
+ if(mask&2)hat(g,crown,false,high&2,wild&2);
  // The stone / throwing hand passes in front of the rear brim.
  if((mask&2)&&m==='rock'&&k===2){
   g.save();g.beginPath();g.ellipse(41,68,15,14,0,0,Math.PI*2);g.clip();

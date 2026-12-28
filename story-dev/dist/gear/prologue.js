@@ -55,14 +55,17 @@ window.PrologueInspector=(()=>{
   ctx.putImageData(img,0,0);
   if(paths.size)hardware(ctx,f,paths,wild);
  }
- function brim(g,f,back,mask){
-  // Fold the brim up as the head approaches the ground. Keep the supporting arm clear.
+ // Use the pose's brow for the hair mask and both halves of the brim.
+ function crown(g,f,mask){
   const rest=Math.min(1,Math.max(0,(f.brow[1]-274)/50));
-  // The sprout cap has a deeper front lip than the two shop hats.
-  const sprout=!!(mask&32768);
-  g.save();g.translate(f.brow[0]-(sprout?8:0),f.brow[1]-16*rest-(sprout?14:0));
-  g.scale(1,1-.38*rest);g.rotate(f.hatRad);
-  g.scale(1.84,1.84);hat(g,{hx:0,hy:0,u:1,m:'idle',k:0},back,mask&256,mask&32768);g.restore();
+  const sprout=!!(mask&32768),leather=!!(mask&256);
+  g.translate(...f.brow);g.rotate(f.hatRad);
+  g.translate(-11, -8*rest-(sprout?8:leather?11:4));
+  g.scale(1.54,1.54*(1-.24*rest));
+ }
+ function brim(g,f,back,mask){
+  g.save();crown(g,f,mask);
+  hat(g,{hx:0,hy:0,u:1,m:'idle',k:0},back,mask&256,mask&32768);g.restore();
  }
  function mantle(g,f,mask){
   const [x,y]=f.cape, k=f.k;
@@ -86,6 +89,13 @@ window.PrologueInspector=(()=>{
    b.clearRect(0,0,400,400);
    b.drawImage(sheet,frame.sx,frame.sy,400,400,0,0,400,400);
    tint(b,frame,mask,inspect);
+   if(mask&2){
+    b.save();crown(b,frame,mask);
+    b.beginPath();b.moveTo(-64,-75);b.lineTo(58,-75);b.lineTo(58,2);
+    b.quadraticCurveTo(0,-19,-64,2);b.closePath();b.clip();
+    b.clearRect(-64,-75,122,78);
+    b.restore();
+   }
    const g=target.getContext('2d');
    g.clearRect(0,0,560,520);
    // The packed cell was extracted above. k=0 now addresses the one-cell scratch canvas.

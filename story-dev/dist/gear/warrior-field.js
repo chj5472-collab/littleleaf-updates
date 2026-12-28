@@ -469,7 +469,13 @@ window.LeafFieldOutfit=(()=>{
     hat.set==='lion' ? .92 : profile===8 ? 1 : .88;
    const lift=hat.starter&&!straight&&hat.stage===1 ? .105 : 0;
    const dx=straight||rear?0:(direction==='left'?1:-1)*.025;
-   head={...head,width:head.width*ratio,x:head.x+head.width*dx,y:head.y-head.width*lift};
+   // The hit/fall and story renderers reuse the same cached cells.
+   // Limit extra hair width in a long stride so the band stays close
+   // to its resting width when switching between standing and walking.
+   const stance=['idle','side','walk','front'].includes(s.move);
+   const cap=R*(s.sex==='female' ? .319 : .33);
+   const width=stance?Math.max(head.width*.92,Math.min(head.width,cap)):head.width;
+   head={...head,width:Math.max(head.width*.805,width*ratio),x:head.x+head.width*dx,y:head.y-head.width*lift};
   }
   if(head&&hat.starter&&direction!=='front'&&s.move!=='front'){
    g.save();
@@ -607,9 +613,20 @@ window.LeafFieldOutfit=(()=>{
   const items=window.LeafFirstJob.load(actor).items;
   if(!Object.keys(items).length)return null;
   const sex=custom.gender==='female'?'female':'male',slot=activeCharacterSlot;
-  const ready=prepare(actor,sex,items),owner=frames;
-  const valid=()=>!signal?.aborted&&owner===frames&&actor===p&&slot===activeCharacterSlot&&
-   !p.secondJob&&sex===(custom.gender==='female'?'female':'male')&&window.LeafFirstJob.load(actor).items===items;
+  const ready=prepare(actor,sex,items);
+  let owner=frames;
+  // Decoding a job atlas may invalidate the inventory cache once. Accept
+  // the refreshed frame owner only if every equipped piece is unchanged.
+  const valid=()=>{
+   if(signal?.aborted||actor!==p||slot!==activeCharacterSlot||p.secondJob||
+      sex!==(custom.gender==='female'?'female':'male'))return false;
+   const current=window.LeafFirstJob.load(actor).items;
+   if(owner===frames&&current===items)return true;
+   if(frames?.pack!==owner.pack||frames.actor!==actor||frames.uniform!==owner.uniform||
+      frames.items!==current||Object.keys(current).length!==Object.keys(items).length||
+      !Object.keys(items).every(key=>items[key]===current[key]))return false;
+   owner=frames;return true;
+  };
   const record={clips:{},failed:false};
   async function clip(s){
    const image=portraitLayer(s.path.split('/').pop().slice(0,-5),s.job);
