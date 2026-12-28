@@ -483,8 +483,10 @@ test('15 to 25 rehearsal uses level XP, actual field spawns, simultaneous boar o
   }
   if(q.i===11||q.i===19){
    const gate=q.i===11?20:25;let extra=0;
-   while(p.level<gate&&extra<200){fight(gate===20?'boarGlen':'ag_span');extra++}
-   assert.equal(p.level,gate);if(gate===25)assert.equal(extra,0);
+   const fields={19:'brookwoodTrail',20:'ag_road',21:'ag_roost',22:'ag_lock',23:'ag_kennel',24:'ag_span'};
+   while(p.level<gate&&extra<750){fight(fields[p.level]);extra++}
+   assert.equal(p.level,gate);
+   if(gate===25)assert.equal(extra,324);
   }
   if(q.auto){visit(q.home,q.x);h.tick();await flush();continue}
   if(q.order)await talk(q.home,q.x);
@@ -498,7 +500,10 @@ test('15 to 25 rehearsal uses level XP, actual field spawns, simultaneous boar o
     assert.equal(side.status,'ready');assert.equal(side.objectives[0].count,50);
    }
   }
+  const reward=Math.round(c.xpToNextLevel(q.level)*.2);
+  assert.equal(h.log().at(-1).reward.xp,reward);
   await talk(q.home,q.x);
+  assert.equal(p.story.journal.harvest.paid[q.i],reward);
   assert.equal(p.story.journal.harvest.i,q.next,q.title);
  }
  assert.equal(total,651);assert.equal(h.log().length,27);
@@ -518,7 +523,7 @@ test('older saves past the inserted hunts keep only outstanding reports, without
  assert(c.LeafHarvest.log().every(q=>q.status==='completed'));
 });
 
-test('200 paid field kills per level from 15 through 19, with previews, duplicate calls and reload',()=>{
+test('200 and 250 paid field kills per level from 15 through 24, with previews, duplicate calls and reload',()=>{
  const c=require('./harvest-maps.test.cjs').setup(),p=c.p;
  c.LeafWindhaven={list:()=>[]};
  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/chapter.js','utf8'),c);
@@ -527,20 +532,21 @@ test('200 paid field kills per level from 15 through 19, with previews, duplicat
  p.story.fieldXPRemainder=130;
  p.level=15;p.xp=0;
  c.gainXP=n=>{p.xp+=n;if(p.xp>=c.xpToNextLevel(p.level))p.xp-=c.xpToNextLevel(p.level++)};
- for(const id of ['barleyWaves','sparrowField','windmillHill','goatRidge','brookwoodTrail']){
-  const level=p.level;
+ for(const id of ['barleyWaves','sparrowField','windmillHill','goatRidge','brookwoodTrail','boarGlen','ag_roost','ag_wall','ag_kennel','ag_span']){
+  const level=p.level,goal=level<20?200:250;
   let kills=0;
-  while(kills<200){
-   c.go(id);c.LeafRoads.tick(.16);
+  while(kills<goal){
+   const next={boarGlen:'ag_road',ag_wall:'ag_lock'};
+   c.go(kills>=100&&next[id]||id);c.LeafRoads.tick(.16);
    assert(c.mobs.length);
    for(const m of c.mobs){
     assert.equal(m.level,level);
     m.hp=0;m.alive=false;c.LeafRoads.killed(m);c.LeafRoads.killed(m);
     kills++;
     if(kills===73)p.story=JSON.parse(JSON.stringify(p.story));
-    if(kills===200)break;
+    if(kills===goal)break;
     assert.equal(p.level,level);
-    assert.equal(p.xp,Math.floor(c.xpToNextLevel(level)*kills/200));
+    assert.equal(p.xp,Math.floor(c.xpToNextLevel(level)*kills/goal));
    }
   }
   assert.equal(p.level,level+1);assert.equal(p.xp,0);

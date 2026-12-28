@@ -59,11 +59,11 @@ window.LeafChapter=(()=>{
  // Previewing a spawn never spends the slot's fractional XP. Each five-level
  // band has its own denominator, so legacy remainders stay in their original units.
  function fieldXP(level,credit=true){
-  if(!p.job||!p.story||p.level<10||p.level>=20||level<10||level>=20)return;
-  const barley=p.level>=15;
-  if(barley?level!==p.level:level>15)return;
-  const kills=150+50*Math.floor((p.level-10)/5);
-  const key=barley?'barleyXPRemainder':'fieldXPRemainder';
+  if(!p.job||!p.story||p.level<10||p.level>=25||level<10||level>=25)return;
+  const band=Math.floor((p.level-10)/5);
+  if(band===0 ? level>15 : level!==p.level)return;
+  const kills=150+50*band;
+  const key=band===0?'fieldXPRemainder':band===1?'barleyXPRemainder':'ashgateXPRemainder';
   const units=xpToNextLevel(p.level)+(p.story[key]||0);
   if(credit)p.story[key]=units%kills;
   return Math.floor(units/kills);

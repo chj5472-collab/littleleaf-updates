@@ -2714,13 +2714,13 @@ test('이별과 폐허에서 양쪽 주인공의 표정은 대사와 감정 순�
  }
 });
 
-test('150 and 200 equal-level kills fill the respective Lv.10–14 and Lv.15–19 bars even across reloads',engine,()=>{
+test('150, 200 and 250 equal-level kills fill the respective Lv.10–14, 15–19 and 20–24 bars even across reloads',engine,()=>{
  const {c,L}=world(),p=c.p;
  const src=installTravel(c);
  c.xpToNextLevel=vm.runInContext(src.slice(src.indexOf('const jobLevelXp ='),src.indexOf('const advancementArt='))+';xpToNextLevel',c);
  p.job='warrior';p.level=10;p.xp=0;
- for(let level=10;level<20;level++){
-  const goal=level<15?150:200;
+ for(let level=10;level<25;level++){
+  const goal=level<15?150:level<20?200:250;
   for(let i=1;i<=goal;i++){
    if(i===73)p.story=JSON.parse(JSON.stringify(p.story));
    const preview=L.fieldXP(level,false);
@@ -2731,7 +2731,7 @@ test('150 and 200 equal-level kills fill the respective Lv.10–14 and Lv.15–1
   }
   assert.equal(p.xp,0);
  }
- assert.equal(L.fieldXP(20),undefined);
+ assert.equal(L.fieldXP(25),undefined);
 });
 
 function loadFirstJobGear(c){

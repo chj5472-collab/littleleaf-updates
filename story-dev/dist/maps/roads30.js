@@ -109,11 +109,11 @@ window.LeafRoads=(()=>{
  // Size the remaining combat budget by the monster's level, including free hunts.
  function harvestXP(level,boss,credit=false){
   if(boss)return Math.round(xpToNextLevel(level)*.1);
-  if(level===p.level&&level>=15&&level<20){
+  if(level===p.level&&level>=15&&level<25){
    const exact=window.LeafChapter?.fieldXP?.(level,credit);
    if(exact!=null)return exact;
   }
-  const base=Math.round(xpToNextLevel(level)/(level<20?200:110));
+  const base=Math.round(xpToNextLevel(level)/(level<20?200:250));
   return Math.max(1,Math.round(base*(p.level>level+4 ? .1 : 1)));
  }
  const rematchSeconds=24;
