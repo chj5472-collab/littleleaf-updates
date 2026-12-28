@@ -4,7 +4,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 function scene(still=false){
  const urls=[],frames=[],rotations=[];
- const p={x:440,y:574,level:5,coins:0,story:{id:'rage',status:'ready',place:'wind',count:0,items:[]}};
+ const p={x:440,y:574,level:5,coins:0,story:{id:'patrol',status:'ready',place:'wind',count:0,items:[]}};
  const w=vm.createContext({
   MAPS:[],WORLD:2320,W:1280,GROUND:574,ElinaHome:{},p,mobs:[],activeCharacterSlot:0,
   started:true,menuOpen:false,matchMedia:()=>({matches:still}),
@@ -48,15 +48,15 @@ test('wind alone loads the full route, two platform tiles and four rows of poses
 test('grass slimes keep their IDs and one kill per reward through respawns and reentry',()=>{
  const {w,s,p,map}=scene();
  s.accept(true);
- assert.equal(w.mobs.length,5);assert.deepEqual(new Set(w.mobs.map(m=>m.base)),new Set([574,457,363]));
- for(let i=0;i<10;i++){
+ assert.equal(w.mobs.length,8);assert.deepEqual(new Set(w.mobs.map(m=>m.base)),new Set([574,457,363]));
+ for(let i=0;i<30;i++){
   assert.equal(new Set(w.mobs.map(m=>m.home)).size,w.mobs.length);
   const m=w.mobs[0];
   assert.deepEqual([m.monsterId,m.level,m.hp,m.touch],['grass_slime',5,54,5]);
   if(m.base!==574)assert.ok(map.platforms.some(b=>b.y===m.base&&b.x+50<=m.home&&m.home+50<=b.x+b.w));
   p.x=i%2?1850:440;
   m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
-  assert.equal(p.story.count,i+1);assert.equal(p.story.paidKills.rage,i+1);
+  assert.equal(p.story.count,i+1);assert.equal(p.story.paidKills.patrol,i+1);
   if(i===3)s.arrive();
  }
  assert.equal(w.mobs.length,0);

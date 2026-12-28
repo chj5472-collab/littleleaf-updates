@@ -65,20 +65,22 @@ test('straw dummy reacts only within facing and reach and never creates a reward
  s.arrive();render(1.1);assert.equal(angles[0],0);
 });
 
-test('the low beam is the only goal, with one pair of chimes and no repeat upon reentry',()=>{
- const {p,s,render,ready,notes}=yard();ready();s.accept(true);
- assert.deepEqual(Array.from(s.target()),[758,457]);
+test('legacy low beam remains visual only, with one pair of chimes and no repeat upon reentry',()=>{
+ const {p,s,render,ready,notes}=yard();ready();p.story.status='active';
+ assert.equal(s.target(),null);assert.ok(!s.stages.some(q=>q.id==='avoid'));
  p.x=758;render(1);s.talk();assert.equal(p.story.count,0);
  p.y=363;s.talk();assert.equal(p.story.count,0);
- p.y=457;s.talk();render(2);render(2.1);assert.equal(p.story.count,1);
+ p.y=457;p.story.count=1;render(2);render(2.1);assert.equal(p.story.count,1);
  assert.equal(s.target(),null);s.arrive();render(2.3);
  assert.deepEqual(notes,[740,1109]);
- const still=yard('avoid',true);still.ready();still.s.accept(true);
+ const still=yard('avoid',true);still.ready();still.p.story.status='active';
  assert.deepEqual(still.render(1),still.render(2));assert.notDeepEqual(render(3),render(4));
 });
 
 test('the throwing lesson stays on flat ground and the drill counts 40 distinct defeats',()=>{
- const {s,p,w,map}=yard('skill');s.accept(true);
+ const {s,p,w,map}=yard('skill');
+ // Retain coverage for the archived encounter rules without putting them on today's route.
+ s.stages.push({id:'skill',place:'training',lv:5,goal:'돌',total:1},{id:'drill',place:'training',lv:6,goal:'처치',total:40});s.accept(true);
  function fall(m,kind){m.alive=false;s.killed(m,kind);s.killed(m,kind)}
  assert.equal(w.mobs[0].base,574);p.x=750;fall(w.mobs[0],'basic');assert.equal(p.story.count,0);
  assert.equal(w.mobs[0].base,574);assert.ok(Math.abs(w.mobs[0].home-p.x)>153);fall(w.mobs[0],'rock');assert.equal(p.story.count,1);

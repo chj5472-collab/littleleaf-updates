@@ -18,7 +18,7 @@ test('quest XP reaches each milestone and receipts survive a save round trip',()
  p.story={id:'dream',items:[]};
  let coins=p.coins;
  for(const q of s.stages){
-  assert.ok(p.level>=q.lv);assert.equal(p.story.id,q.id);
+  assert.ok(p.level>=q.lv,q.id);assert.equal(p.story.id,q.id);
   p.map=s.ids[q.place];p.story.status='active';p.story.count=q.total;
   if(q.id==='test'){
    p.story.count=0;s.arrive();
@@ -30,7 +30,7 @@ test('quest XP reaches each milestone and receipts survive a save round trip',()
   const rate={patrol:2,drill:4,hunt:4,watch:4}[q.id];
   if(rate)world.gainXP(rate*q.total);
   const before=p.level;
-  s.complete();coins+=5*q.lv;
+  s.complete();coins+=5*(['fruit','stone'].includes(q.id)?2:q.lv);
   if(q.id==='drill'){
    assert.equal(p.level,7);assert.equal(p.story.id,'hunt');
   }else if(q.lv>=5)assert.equal(p.level,before);
@@ -63,6 +63,7 @@ test('force and replay cannot mint a second reward',()=>{
 test('practice actions gate harvest and NPC reports across saves',()=>{
  const {s,world}=setup(),p=world.p;
  for(const id of ['farm','stat']){
+  if(id==='stat')s.stages.push({id,place:'training',total:1}); // Archived lesson contract.
   const q=s.stages.find(x=>x.id===id);
   p.map=s.ids[q.place];p.story={id,status:'active',count:0,items:[]};
   assert.ok(s.lesson());assert.equal(s.target(),null);

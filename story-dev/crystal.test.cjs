@@ -100,7 +100,7 @@ test('boss warnings do not reveal time remaining or skill names',()=>{
    return ops;
   }
   const start=render(1);
-  assert(start.some(([op,x,y,w,h])=>op==='rect'&&x===300&&w===width&&h===height));
+  assert(start.some(([op,x,y,w,h])=>op==='rect'&&x===300&&y===518&&w===width&&h===62));
   assert.deepEqual(render(.01),start);
  }
 });

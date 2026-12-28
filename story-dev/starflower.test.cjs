@@ -29,8 +29,8 @@ test('only the forest requests the grove plate, sprites and theme, once per page
  assert.equal(art.images(),art.images());
  assert.deepEqual(urls,['assets/story/starflower/grove.webp','assets/story/starflower/botany.webp','assets/story/wind-forest/boughs.webp','assets/story/starflower/canopy.webp']);
  const data=fs.readFileSync(path.join(__dirname,'dist',urls[0]));
- assert.equal(data.readUInt16LE(26)&16383,map.width);
- assert.equal(data.readUInt16LE(28)&16383,720);
+ assert.equal(webp(data)[0],map.width);
+ assert.equal(webp(data)[1],720);
  for(const file of ['assets/music/five-white-stars.ogg','assets/story/starflower/brook.ogg'])
   assert.equal(fs.readFileSync(path.join(__dirname,'dist',file)).toString('ascii',0,4),'OggS');
 });
@@ -114,14 +114,14 @@ for(const fps of [30,60,120]){
   createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})});
  for(const img of art.images())img.naturalWidth=1;
  for(let i=0;i<=240;i++){
-  p.y=574-Math.min(1120,i*5);camera.tick(map,i/60);art.draw(g,0,1280,i/60,p.story,camera.lift());
+  p.y=574-Math.min(736,i*5);camera.tick(map,i/60);art.draw(g,0,1280,i/60,p.story,camera.lift());
   assert(p.y+camera.lift()>=184&&p.y+camera.lift()<=596);
  }
- assert(camera.lift()>850);assert(sky.at(-1)-sky[0]<camera.lift());
+ assert(camera.lift()===360);assert(sky.at(-1)-sky[0]<camera.lift());
  world.cam=183;
- const {x,y}=camera.screen(600,-546);assert.equal(x,418);assert(Math.abs(y-374)<=2);
- assert.deepEqual({...camera.world(x,y)},{x:600,y:-546});
- camera.focus(-120);assert.equal(camera.lift(),480);camera.focus(null);
- camera.tick({platforms:[{y:-340}]},5);assert.equal(camera.lift(),730);
+ const {x,y}=camera.screen(600,-162);assert.equal(x,418);assert(Math.abs(y-198)<=2);
+ assert.deepEqual({...camera.world(x,y)},{x:600,y:-162});
+ camera.focus(-120);assert.equal(camera.lift(),360);camera.focus(null);
+ p.y=-340;camera.tick({platforms:[{y:-340}]},5);assert.equal(camera.lift(),730);
  camera.tick({platforms:[{y:160}]},6);assert.equal(camera.lift(),0);
 });

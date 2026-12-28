@@ -140,7 +140,10 @@ for(const job of jobs){
   assert.equal(p.level,11);assert.equal(p.xp,628);assert.equal(p.coins,54);assert.equal(p.potions,7);
   assert.equal(p.equipment.weapon,'saved');assert(p.rewards[2]);assert(!f.migrateLegacy());
   if(history)assert.equal(p.story.history['windhaven:24'],reward);
-  if(job==='warrior')assert.equal(c.LeafChapter.patrol().stage,0);
+  if(job==='warrior'){
+   assert.equal(c.LeafChapter.patrol().stage,0);
+   assert(p.story.springs.active.spring_caldeon);
+  }
   else assert.equal(c.LeafJobChapters.active().current().map,c.MAPS[p.map].storyId);
  });
  test(job+' · cancelled transfer and stale slot never settle another player',{skip:!available},async()=>{

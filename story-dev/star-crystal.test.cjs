@@ -1,4 +1,4 @@
-const {webp,expedition}=require('./field-fixtures.cjs');
+const {webp,checkTraining}=require('./field-fixtures.cjs');
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
@@ -92,45 +92,8 @@ test('all 16 cels play on the existing body anchor, respecting hidden, debug and
  assert.ok(!render(2.59).some(d=>d[0]===2));
  art.burst(dead,3,1.1);s.arrive();assert.ok(!render(3).some(d=>d[0]===2));
 });
-test('last test counts each kill once, keeps all 12 homes and unlocks the cave at level 10',()=>{
-  const {p,w,s,map}=forest(),n=12,total=79;
-  w.StoryRewards={show(){}};
-  w.gainXP=x=>{p.xp+=x;if(p.xp>=450){p.xp-=450;p.level++}};
-  s.accept(true);
-  assert.equal(s.target(),null);
-  for(let i=0;i<total;i++){
-   assert.notEqual(s.exit(),s.ids.cave);
-   assert.equal(w.mobs.length,n);
-   const m=w.mobs[0];
-   assert.deepEqual([m.monsterId,m.hp,m.touch,m.level],['crystal_slime',98,8,9]);
-   if(m.base!==574)assert.ok(map.platforms.some(b=>b.y===m.base&&b.x<m.home&&m.home<b.x+b.w));
-   assert.equal(new Set(w.mobs.map(a=>a.home+'/'+a.base)).size,w.mobs.length);
-   p.x=i%2?1370:430;m.alive=false;
-   const before=p.coins;
-   s.killed(m,'basic');
-   assert.equal(p.coins,before);p.x=m.x;p.y=m.base;s.pickup();s.collectField(.25);
-   const paid=p.coins;
-   assert.ok(paid>before);
-   s.killed(m,'basic');
-   assert.equal(p.coins,paid);
-   assert.equal(p.story.xpKills.test,i+1);
-   assert.equal(p.story.count,Number(p.level>=10));
-   assert.equal(p.xp,((i+1)*4+(i>=69?135:0))%450);
-   // 70 kills award the one-off XP bonus. Keep all spawn sites until level 10.
-   if(i===69){
-    assert.equal(p.story.crystalBonus,true);
-    assert.equal(p.xp,415);s.complete();
-    assert.deepEqual([p.story.id,p.story.status,p.level],['test','active',9]);
-   }
-   if(i===18)s.arrive();
-  }
-  assert.equal(w.mobs.length,0);
-  assert.equal(p.xp,1);
-  assert.equal(p.level,10);
-  const coins=p.coins;
-  s.complete();
-  assert.deepEqual([p.coins-coins,p.xp],[45,1]);
-  assert.deepEqual([p.story.id,p.level,s.exit()],['boss',10,s.ids.cave]);
+test('crystal training counts each kill once, keeps 25 homes and advances to the otter hunt',()=>{
+ assert.equal(checkTraining('06',25,35,['crystal_slime',72,7,6]),'windhaven:training-07');
 });
 test('the music and crystal chimes loop at complete granules and use separate mixer channels',()=>{
  for(const [file,seconds] of [['music/fractured-stars',60],['story/star-crystal/resonance',24]]){

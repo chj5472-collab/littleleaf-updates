@@ -281,7 +281,7 @@ window.LeafJobChapters=(()=>{
   const hero=p,slot=activeCharacterSlot,room=p.map,story=p.story;
   playing=true;
   try{
-   const result=await StoryEvents.play([{type:'dialogue',lines:lines.map(([speaker,line,expression='neutral'])=>({speaker,line,expression,npcId:speaker==='모험가'?'player':speaker}))}]);
+   const result=await StoryEvents.play([{type:'dialogue',lines:lines.map(([speaker,line,expression='neutral'])=>({speaker,line,expression,npcId:speaker==='모험가'?'player':speaker,roadSpeaker:speaker!=='모험가'}))}]);
    if((result==='complete'||result==='skip')&&started&&slot===activeCharacterSlot&&p===hero&&p.map===room&&p.story===story&&p.hp>0)finish();
   }finally{playing=false}
  }

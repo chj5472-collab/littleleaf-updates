@@ -410,7 +410,15 @@ const StoryDialogue=(()=>{
   const last=portrait.dataset.face;
   const guide=hero&&job.mode==='guide'?({ash:'serious',rage:'angry',flower:'neutral'})[job.q.id]:null;
   const face=entry.caldeonFace??job.q.caldeonFace,capital=Number.isInteger(face)&&face>=0&&face<15;
-  if(!paintExpression(portrait,actor,full,entry.expression??guide)&&(capital||!paintHarvest(portrait,speaker,speakerId))){
+  const road=entry.roadSpeaker&&window.LeafRoads?.dialogueFace?.(speaker);
+  portrait.style.aspectRatio=road?'136 / 160':'';
+  if(road){
+   const cell=road.y/160*5+road.x/136;
+   setPortrait(road.url,5,road.page===0?6:7,cell);
+   portrait.style.transform='none';
+   portrait.dataset.face='road-'+road.page+'-'+cell;
+   portrait.dataset.expression='neutral';
+  }else if(!paintExpression(portrait,actor,full,entry.expression??guide)&&(capital||!paintHarvest(portrait,speaker,speakerId))){
    const person=typeof Windhaven!=='undefined'&&
     (Windhaven.npc(npcId)||Windhaven.data.windhaven.npcs.find(n=>n.npcName===speaker));
    const merchant=person&&person.npcId!=='leon'&&(person.npcName===speaker||(!entry.speaker&&job.q.npc===speaker));

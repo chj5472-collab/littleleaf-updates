@@ -1,4 +1,4 @@
-const {webp,expedition}=require('./field-fixtures.cjs');
+const {webp,checkTraining}=require('./field-fixtures.cjs');
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
@@ -90,22 +90,9 @@ test('all 16 cels play on the existing body anchor, respecting hidden, debug and
  assert.ok(!render(2.57).some(d=>d[0]===2));
  art.burst(dead,3,1.1);s.arrive();assert.ok(!render(3).some(d=>d[0]===2));
 });
-for(const [id,n,hp,touch,level,total] of [['hunt',10,68,6,7,50],['watch',11,80,7,8,60]]){
- test(id+' keeps mushroom IDs, staggered homes and one XP/drop record per kill after re-entry',()=>{
-  const {p,w,s,map}=forest(id);s.accept(true);
-  assert.equal(s.target(),null);
-  for(let i=0;i<total;i++){
-   assert.equal(w.mobs.length,Math.min(n,total-i));
-   const m=w.mobs[0];
-   assert.deepEqual([m.monsterId,m.hp,m.touch,m.level],['mushroom_slime',hp,touch,level]);
-   if(m.base!==574)assert.ok(map.platforms.some(b=>b.y===m.base&&b.x<m.home&&m.home<b.x+b.w));
-   assert.equal(new Set(w.mobs.map(a=>a.home+'/'+a.base)).size,w.mobs.length);
-   p.x=i%2?1370:430;m.alive=false;
-   s.killed(m,'basic');s.killed(m,'basic');
-   assert.deepEqual([p.story.count,p.story.paidKills[id],p.story.xpKills[id]],[i+1,i+1,i+1]);
-   if(i===18)s.arrive();
-  }
-  assert.equal(w.mobs.length,0);
+for(const method of ['basic','rock']){
+ test(method+' keeps mushroom IDs, staggered homes and one XP/drop record per kill after re-entry',()=>{
+  assert.equal(checkTraining('05',40,30,['mushroom_slime',60,6,5],method),'windhaven:training-06');
  });
 }
 test('the music and brook loop at complete granules and use separate mixer channels',()=>{

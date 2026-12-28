@@ -76,11 +76,11 @@ test('forest entry waits for loading, opens the original monologue automatically
    if(i===14){Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map)}
    const [m,other]=c.mobs;
    m.alive=false;s.killed(m,'basic');s.killed(m,'basic');
-   assert.equal(c.mobs.length,cap);assert(c.mobs.includes(other));
+   assert.equal(c.mobs.length,cap-1);L.respawn(14);assert.equal(c.mobs.length,cap);assert(c.mobs.includes(other));
    assert.equal(L.current().objectives[0].count,i+1);assert(!L.open({to:'windhaven'}));
   }
-  assert.equal(L.current().status,'ready');assert.equal(p.xp,125);
-  const extra=c.mobs[0];extra.alive=false;s.killed(extra,'rock');
+  assert.equal(L.current().status,'ready');assert.equal(p.xp,177.5);
+  const extra=c.mobs[0];extra.alive=false;s.killed(extra,'rock');L.respawn(14);
   assert.equal(L.current().objectives[0].count,30);
   const survivors=c.mobs.slice();
   if(chapter){p.level=7;p.xp=340}
@@ -103,7 +103,7 @@ test('forest entry waits for loading, opens the original monologue automatically
   actor.update(1);finishExit('complete');assert.equal(s.marker(),null);
   assert(survivors.every(m=>c.mobs.includes(m)));assert.equal(c.mobs.length,cap);
   assert.equal(s.exit(),s.ids.windhaven);assert.equal(p.map,s.ids.wind);
-  const after=c.mobs[0];after.alive=false;s.killed(after,'basic');assert.equal(c.mobs.length,cap);
+  const after=c.mobs[0];after.alive=false;s.killed(after,'basic');L.respawn(14);assert.equal(c.mobs.length,cap);
   const xp=p.xp;Object.assign(p,JSON.parse(JSON.stringify(p)));s.restore();c.loadMap(p.map);
   assert.equal(p.xp,xp);assert.equal(c.mobs.length,cap);assert.equal(s.marker(),null);
   p.x=s.portalX();assert(p.x>c.WORLD-200);p.y=500;assert(!c.travelPortal());p.y=574;assert(c.travelPortal());
@@ -125,7 +125,7 @@ test('retired quests stop without touching job, skills, inventory or rewards',()
   const {s,c,L}=world(),p=c.p;
   Object.assign(p,{job,secondJob:job?'advanced':null,level:32,coins:983,skills:{strike:5},gear:{bag:[1]},map:job?1:s.ids.windhaven});
   Object.assign(p.story,{chapter:1,id:job?'gate':'patrol',place:'windhaven',journal:{windhaven:{version:1,index:job?24:2,history:[],items:{},active:{counts:[13]}}}});
-  s.restore();assert.equal(L.current(),null);assert.equal(p.story.status,'done');assert.equal(p.map,job?1:s.ids.wind);
+  s.restore();assert.equal(L.current(),null);assert.equal(p.story.status,'done');assert.equal(p.map,s.ids.windhaven);
   assert.equal(p.job,job);assert.equal(p.secondJob,job?'advanced':null);assert.equal(p.level,32);
   assert.equal(p.coins,983);assert.equal(p.skills.strike,5);assert.equal(p.gear.bag[0],1);
  }

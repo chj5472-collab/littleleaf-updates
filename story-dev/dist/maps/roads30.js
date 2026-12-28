@@ -462,7 +462,11 @@ window.LeafRoads=(()=>{
    const w=j.windhaven??={items:{},version:1,pace:2};
    Object.assign(w,{index:rows.length,history:rows.map(q=>q.id),destinationJob:p.job,arrivedJob:p.job,
     passageJob:p.job,farewellJob:p.job,active:null});
-   if(p.job==='warrior')Object.assign(w,{palaceStep:17,gatePermit:true,cityIntro:true});
+   if(p.job==='warrior'){
+    Object.assign(w,{palaceStep:17,gatePermit:true,cityIntro:true});
+    const springs=a.springs??={};(springs.active??={}).spring_caldeon=true;
+    springs.last??='spring_caldeon';
+   }
    a.chapter=1;a.legacyRoadMigration=true;
    return true;
   }
@@ -2145,7 +2149,7 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
 })();
 
 

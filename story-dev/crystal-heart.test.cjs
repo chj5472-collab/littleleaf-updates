@@ -10,7 +10,7 @@ function scene(reduced=false){
   facing:1,hurt:0,stun:0,alive:true,seed:0};
  const w=vm.createContext({mobs:[m],GROUND:574,WORLD:2000,cam:0,W:1280,ctx:g,Story:{god:false},
   bindings:{jump:'KeyG'},keyName:code=>code.slice(3),text:(g,...args)=>labels.push(args),
-  immune:0,p:{x:272,y:574},WindForest:{makeAmbience:()=>()=>{}},leafSound:{play(){}},
+  immune:0,p:{x:583,y:574},WindForest:{makeAmbience:()=>()=>{}},leafSound:{play(){}},
   matchMedia:()=>({matches:reduced}),Image:class{set src(url){this.url=url;urls.push(url);this.naturalWidth=576}}});
  for(const file of ['maps/crystal-heart','events/crystal'])vm.runInContext(read('dist/'+file+'.js').toString(),w);
  const [a,event]=vm.runInContext('[CrystalHeart,StoryCrystal]',w);
@@ -21,14 +21,14 @@ function scene(reduced=false){
 test('cave atlas loads once and the ordinary F8 slime stays on its default renderer',()=>{
  const {g,a,m,urls,calls}=scene();
  assert.equal(urls.length,0);assert.equal(a.images(),a.images());
- assert.deepEqual(urls,['boss','spells'].map(id=>'assets/story/crystal-heart/'+id+'.webp'));
+ assert.deepEqual(urls,['mossback','seal'].map(id=>'assets/story/crystal-heart/'+id+'.webp'));
  assert.equal(a.slime(g,{...m,storyBoss:false,monsterId:'crystal_slime'},1,0,1280),false);
  assert.equal(a.slime(g,m,1,970,1150),true);assert.equal(calls.length,0);
  assert(a.slime(g,m,1,827,1150)); // A wide pose can still enter at this edge.
  const [body]=calls.filter(c=>c[0]===a.images()[0]);
- assert.deepEqual(body.slice(3),[224,224,-56,-104,112,112]);
+ assert.deepEqual(body.slice(3),[320,320,-128,-252.8,256,256]);
 });
-test('double the boss around its foot and keep the same field scale during the break',()=>{
+test('anchor the boss around its foot and keep the same field scale during the break',()=>{
  const {g,a,m,w,effects}=scene(),[boss]=a.images();
  const stack=[],feet=[];
  let sx=1,sy=1,x=0,y=0;
@@ -37,72 +37,60 @@ test('double the boss around its foot and keep the same field scale during the b
  g.translate=(dx,dy)=>{x+=sx*dx;y+=sy*dy};
  g.scale=(dx,dy)=>{sx*=dx;sy*=dy};
  g.drawImage=(image,ix,iy,iw,ih,dx,dy,dw,dh)=>{
-  if(image===boss)feet.push([Math.round(x+sx*(dx+dw/2)),Math.round(y+sy*(dy+dh*208/224)),Math.abs(sx),sy]);
+  if(image===boss)feet.push([Math.round(x+sx*(dx+dw/2)),Math.round(y+sy*(dy+dh*316/320)),Math.abs(sx),sy]);
  };
  for(const facing of [1,-1]){
   g.save();g.translate(m.x,m.y);g.scale(1.1,1.1);g.translate(-m.x,-m.y);
   a.slime(g,{...m,facing},0,0,1280);g.restore();
  }
  m.alive=false;w.mobs=[];a.burst(m,1,1.1);effects(1.01);
- assert.deepEqual(feet,Array(3).fill([725,574,2.2,2.2]));
- assert.equal(stack.length,0);assert.equal(a.bodyScale,2);
+ assert.deepEqual(feet,Array(3).fill([725,574,1.1,1.1]));
+ assert.equal(stack.length,0);assert.equal(a.bodyScale,2.32);
 });
-test('warnings clear the HP bar and keep the real danger zone and jump key',()=>{
- const {a,m,effects,labels,rects}=scene();
- a.images();
- m.crystal={phase:'warn',wave:false,x:725,duration:1.15,left:.5};
- assert(effects(1));
- assert(rects.some(r=>r.join() === '641,462,168,112'));
- assert(rects.some(r=>r.join() === '609,274,232,36'));
- assert(274+36<574-112*1.1*a.bodyScale);
- Object.assign(m.crystal,{x:1260,wave:true});
- assert(effects(2));
- assert.deepEqual(labels.map(l=>l.slice(0,3)),[['수정 가시  ·  붉은 영역 피하기',725,297],['충격파  ·  G 점프',1152,297]]);
-});
-test('all poses, tell intervals and impact regions follow the encounter without changing its clock',()=>{
- const {w,g,a,m,event,effects,tones,sound,calls}=scene(),frames=new Set();
- const [boss,fx]=a.images();
- function collect(){
-  for(const [image,x,y] of calls)if(image===boss)frames.add(y/224*4+x/224);
-  calls.length=0;
+test('danger strip matches each attack and warnings stay on-screen at map edges',()=>{
+ const {a,g,labels,rects}=scene(),anchors=[];
+ g.translate=(...v)=>anchors.push(v);
+ for(const [lo,hi,x] of [[0,150,112],[490,980,735],[1170,1440,1168]]){
+  a.zone(g,{phase:'warn',lo,hi},{height:78},574,0,1280);
+  assert(rects.some(r=>r.join() === [lo,564,hi-lo,13].join()));
+  assert.deepEqual(anchors.at(-1),[x,488]);
  }
- let red=0,waves=0;
- for(let i=0;i<540;i++){
+ assert.deepEqual(labels,[]);
+});
+test('all mossback poses, cues and impact regions follow the encounter without changing its clock',()=>{
+ const {w,g,a,m,event,effects,tones,sound,calls}=scene(),frames=new Set();
+ const [boss]=a.images(),strikes=new Set();
+ w.document={createElement:()=>({getContext:()=>g})};
+ for(let i=0;i<730;i++){
+  if(i===480)m.hp=90;
   const t=i/60;event.tick(m,1/60);
   const snapshot=JSON.stringify(m);
-  sound();sound();a.slime(g,m,t,0,1280);collect();
-  const override=effects(t);
-  assert.equal(snapshot,JSON.stringify(m));
-  assert.equal(override,m.crystal.phase!=='rest');
-  if(m.crystal.phase==='warn'){collect();continue}
-  const rects=calls.filter(c=>c[0]===fx&&c[2]<288);
-  if(override&&m.crystal.wave){
-   if(m.crystal.r<500)assert.equal(rects.length,2);
-   for(const r of rects)assert.deepEqual(r.slice(-4),[-26,-42,52,42]);
-   waves++;
-  }else if(override){
-   assert.deepEqual(rects.map(r=>r.slice(-2)),[[66,82],[66,82],[92,112]]);red++;
+  sound();sound();a.slime(g,m,t,0,1280);event.draw();
+  assert.equal(snapshot,JSON.stringify(m));assert.equal(effects(t),false);
+  for(const [image,x,y] of calls)if(image===boss)frames.add(y/320*3+x/320);
+  const attack=m.crystal;
+  if(attack.phase==='strike'){
+   const height={slam:78,vine:164,burst:310}[attack.kind];
+   const effect=calls.find(c=>c[0]!==boss);
+   assert.deepEqual(effect.slice(-4),[attack.lo,574-height,attack.hi-attack.lo,height+16]);
+   strikes.add(attack.kind);
   }
-  collect();
+  calls.length=0;
  }
- assert(red&&waves);assert.deepEqual(tones,[74,68,62,69,76,81]);
- m.crystal=null;
- for(const walking of [true,false]){
-  m.walking=walking;
-  for(let j=0;j<180;j++){a.slime(g,m,j/60,0,1280);collect()}
- }
- for(const hurt of [.32,.23,.15,.07]){a.slime(g,{...m,hurt},0,0,1280);collect()}
- m.alive=false;w.mobs=[];a.burst(m,10,1.1);
- for(const dt of [.01,.12,.25,.36]){assert(effects(10+dt));collect()}
- assert.deepEqual([...frames].sort((x,y)=>x-y),Array.from({length:32},(_,i)=>i));
- assert.equal(effects(10.48),false); // The director takes over the crystal and leaf.
- a.burst(m,11,1.1);a.enter();assert.equal(effects(11.1),false);
+ assert.deepEqual([...strikes],['slam','vine','burst']);
+ assert.deepEqual(tones,[62,55,48,69,76,81,45,49,52,57,61,64]);
+ assert.deepEqual([...frames].sort(),[0,1,2,3,4,5]);
+ m.alive=false;w.mobs=[];a.burst(m,13,1.1);
+ for(const dt of [.01,.2,.45]){effects(13+dt);assert(calls.length);calls.length=0}
+ effects(15.59);assert.equal(calls.length,0);
+ a.burst(m,16,1.1);a.enter();effects(16.1);assert.equal(calls.length,0);
 });
 test('reduced motion preserves attack size and omits the particle trail',()=>{
- const {a,m,effects,calls}=scene(true);
- a.images();m.crystal={phase:'strike',wave:true,x:780,r:100};
- assert(effects(1));assert.equal(calls.length,2);
- for(const call of calls)assert.deepEqual(call.slice(-2),[52,42]);
+ const {a,w,g,calls}=scene(true);
+ w.document={createElement:()=>({getContext:()=>g})};
+ const zone=phase=>a.zone(g,{phase,kind:'vine',lo:705,hi:855,left:.2},{height:164,active:.35,rest:.3},574,0,1280);
+ zone('strike');zone('rest');assert.equal(calls.length,1);
+ assert.deepEqual(calls[0].slice(-4),[705,410,150,180]);
 });
 test('the dev patch connects the cave before registration and carries complete image and audio streams',()=>{
  const rules=require('./rules.json');
@@ -111,10 +99,9 @@ test('the dev patch connects the cave before registration and carries complete i
  const ref='maps/crystal-heart.js';
  assert.equal(page.split(ref).length,2);
  assert(page.indexOf('maps/wind-forest.js')<page.indexOf(ref)&&page.indexOf(ref)<page.indexOf('maps/highlands.js'));
- for(const [key,w,h] of [['boss',896,1792],['spells',576,432]]){
+ for(const [key,w,h] of [['mossback',960,640],['seal',1774,887],['boss',896,1792],['spells',576,432]]){
   const b=read('dist/assets/story/crystal-heart/'+key+'.webp'),v=b.readUInt32LE(21);
-  assert.equal(b.toString('ascii',12,16),'VP8L');
-  assert.deepEqual([(v&16383)+1,(v>>>14&16383)+1],[w,h]);
+  assert.deepEqual(require('./field-fixtures.cjs').webp(b),[w,h,Number(key!=='seal')]);
  }
  for(const [key,d] of [['music/pulse-below',60],['story/crystal-heart/echoes',18]]){
   const b=read('dist/assets/'+key+'.ogg'),last=b.lastIndexOf('OggS');

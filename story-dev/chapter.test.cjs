@@ -3451,3 +3451,20 @@ test('legacy field XP carry converts once on credit and leaves earned XP intact'
   assert.equal(p.xp,316);
  }
 });
+test('job instructors and the archivist use the correct portrait cell and restore the hero proportions',()=>{
+ const {c}=world(),{box,key,node}=dialogue(c);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/roads30.js','utf8'),c);
+ const face=node('.ld-portrait');
+ for(const speaker of ['세라','브란','리안','단','기록관 마렌','제본사 루']){
+  const crop=c.LeafRoads.dialogueFace(speaker);assert(crop);
+  box.open({id:'job-test',fieldLines:[{speaker,roadSpeaker:true,line:'이 길을 기억하자.'},
+   {speaker:'모험가',npcId:'player',line:'네.'}]},'field',()=>{});
+  assert(face.style.backgroundImage.includes(crop.url));
+  assert.equal(face.style.backgroundSize,crop.page?'500% 700%':'500% 600%');
+  assert.equal(face.style.aspectRatio,'136 / 160');
+  assert.equal(face.dataset.face,'road-'+crop.page+'-'+(crop.x/136+5*crop.y/160));
+  key();key();assert.equal(face.style.aspectRatio,'');assert.equal(face.style.backgroundSize,'400% 300%');
+  key('Backspace');assert(face.style.backgroundImage.includes(crop.url));
+  key('Escape');
+ }
+});
