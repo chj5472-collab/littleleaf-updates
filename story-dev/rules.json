@@ -588,7 +588,7 @@
   ["game.js", "  if(map.room)return fields[0];", "  const town=window.LeafRoads?.resumeTown?.();\n  if(map.room)return town??window.LeafRoads?.firstTown?.()??(p.story&&!p.secondJob?undefined:fields[0]);\n  if(p.story&&!p.secondJob&&map.stage!=null&&['warrior','mage','archer','fighter'].includes(p.job))return town??Story.ids.windhaven;\n  if(town!=null&&window.LeafRoads.legacyField(map))return town;"],
   ["game.js", " if(p.map===KING_LOBBY)return routeEnd(p.job);", " if(p.map===KING_LOBBY)return window.LeafRoads?.resumeTown?.()??routeEnd(p.job);"],
   ["game.js", "custom,p:{story:p.story,gear:p.gear,", "custom,p:{story:p.story,achievements:p.achievements,helpSeen:p.helpSeen,buyback:p.buyback,gear:p.gear,"],
-  ["game.js", "stats:p.stats}}));}catch{}}", "stats:p.stats}}));return true;}catch{return false}}"],
+  ["game.js", "stats:p.stats}}));}catch{}}", "stats:p.stats}}));globalThis.LeafSaveHealth?.recovered(activeCharacterSlot);return true;}catch{globalThis.LeafSaveHealth?.failed(activeCharacterSlot);return false}}"],
   ["index.html", "<script src=\"gear/world-map.js\"></script>", "<script src=\"gear/world-map.js\"></script><link rel=\"stylesheet\" href=\"events/medals.css\"><script src=\"events/achievements.js\"></script><script src=\"events/medals.js\"></script>"],
   ["game.js", "p.hp-=dmg;recordAdventurerHit(dmg);", "window.LeafPerfect?.hit();p.hp-=dmg;recordAdventurerHit(dmg);"],
   ["game.js", "window.LeafSprings?.revive()||", "window.LeafPerfect?.retreat()||window.LeafSprings?.revive()||"],
@@ -747,5 +747,7 @@
   ["audio.js","kingCourt:{file:'crown-in-motion.mp3'},","memory0:{file:'memory-0.ogg'},memory1:{file:'memory-1.ogg'},memory2:{file:'memory-2.ogg'},memory3:{file:'memory-3.ogg'},memory4:{file:'memory-4.ogg'},memory5:{file:'memory-5.ogg'},memory6:{file:'memory-6.ogg'},rest0:{file:'rest-0.ogg'},rest1:{file:'rest-1.ogg'},rest2:{file:'rest-2.ogg'},rest3:{file:'rest-3.ogg'},rest4:{file:'rest-4.ogg'},rest5:{file:'rest-5.ogg'},tomorrow:{file:'tomorrow.ogg'},kingCourt:{file:'crown-in-motion.mp3'},"],
   ["game.js","window.LeafFirstJob?.drain(p,m,amount);","if(m.finale&&amount>0)amount=LeafFinale.absorb(m,amount);window.LeafFirstJob?.drain(p,m,amount);"],
   ["game.js","function travelPortal(){","function travelPortal(){if(started&&!menuOpen&&MAPS[p.map]?.finale?.trail&&window.LeafFinale?.portal())return true;"],
-  ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');","{window.LeafAchievements?.display?.(ctx,p,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14));text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');}"]
+  ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');","{window.LeafAchievements?.display?.(ctx,p,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14));text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');}"],
+  ["index.html","<script src=\"events/last-leaf.js\"></script>","<script src=\"events/save-health.js\"></script><script src=\"events/last-leaf.js\"></script>"],
+  ["game.js","localStorage.removeItem(characterSlotKey(index));","localStorage.removeItem(characterSlotKey(index));globalThis.LeafSaveHealth?.recovered(index);"]
 ]

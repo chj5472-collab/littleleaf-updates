@@ -807,10 +807,10 @@ window.LeafRoads=(()=>{
  }
 
  // Main catalog remains unchanged (gear drop distribution depends on its 80 entries).
- let fieldBookRows,fieldBookIndex,fieldDrops;
+ let fieldBookRows,fieldBookIndex,fieldDrops,bookMapCount;
  function monsterBook(){
-  if(fieldBookRows)return fieldBookRows;
-  if(!books.size)return [];
+  if(fieldBookRows&&bookMapCount===MAPS.length)return fieldBookRows;
+  if(!books.size&&!MAPS.some(m=>m?.finale))return [];
   const out=[];
   for(const book of books.values()){
    const names=Object.entries(book.plan.enemies),maps=book.key==='ashgate'&&window.LeafHarvestMaps&&Story.ids.ag_roost!=null?
@@ -832,6 +832,18 @@ window.LeafRoads=(()=>{
      kind:'field',sources:Object.freeze([{id:m.storyId,name:m.name,level}])}));
    }
   }
+  // Expedition encounters are shared by all four classes. Reuse the save keys
+  // written by LeafLife so existing kills and character switches need no migration.
+  for(const m of MAPS){
+   const f=m?.finale;
+   if(!f||![1,2,3,4].includes(f.stage)||!m.mob)continue;
+   const {chapter,stage}=f,boss=stage===4,monsterId=m.storyId+'_mob';
+   const sprite=(boss?'boss-'+chapter:'foe-'+(chapter*3+stage-1))+'.webp';
+   out.push(Object.freeze({id:'finale/'+monsterId,monsterId,key:'finale',job:null,chapter,stage,
+    name:m.mob.replace('기록관이안','기록관 이안'),kind:boss?'boss':'field',sprite:'assets/story/finale/'+sprite,
+    coins:boss?220+45*chapter:7+chapter,sources:Object.freeze([{id:m.storyId,name:m.name,level:m.min,boss}])}));
+  }
+  bookMapCount=MAPS.length;
   fieldBookRows=Object.freeze(out);fieldBookIndex=new Map(out.map(row=>[row.id,row]));return fieldBookRows;
  }
  function knowledge(hero,id){
@@ -856,6 +868,8 @@ window.LeafRoads=(()=>{
   if(dirty)save();
  }
  function getFieldDrops(row){
+  // The equipment pool depends on the active character's second job, never cache it by map.
+  if(row.key==='finale')return (window.LeafFirstJob?.expeditionPool?.(p,row.chapter,row.stage)||[]).map(({id,name})=>({id,name}));
   if(!fieldDrops){
    const armor=window.LeafSharedArmor,weapon=window.LeafFirstWeapons,api=window.LeafFirstJobDrops;
    if(!armor||!weapon||!api)return [];
@@ -935,27 +949,31 @@ window.LeafRoads=(()=>{
     if(serial!==bookSerial||!bookOwner||bookOwner.hero!==hero)return;
     const g=portrait.getContext('2d'),boss=row.kind==='boss',w=boss?192:112,h=boss?172:100,sx=boss?672:112*row.species,sy=boss?0:72;
     if(!g)return;g.imageSmoothingEnabled=false;const scale=Math.min(130/w,112/h);
-    if(harvest){
+    if(row.sprite){
+     const cell=boss?288:192;
+     g.drawImage(image,0,0,cell,cell,9,0,124,124);
+    }else if(harvest){
      const cell=boss?320:144;
      g.drawImage(image,0,0,cell,cell,9,0,124,124);
     }else g.drawImage(image,sx,sy,w,h,(142-w*scale)/2,120-h*scale,w*scale,h*scale);
-   };image.src=harvest?'assets/story/harvest/'+row.monsterId+'.webp':'assets/story/roads30/cast-'+row.style+row.part+'.webp';
+   };image.src=row.sprite?row.sprite:harvest?'assets/story/harvest/'+row.monsterId+'.webp':'assets/story/roads30/cast-'+row.style+row.part+'.webp';
    const levels=row.sources.map(v=>v.level),lo=Math.min(...levels),hi=Math.max(...levels);
    const name=element('h3',row.name,'margin:0 0 6px;text-align:center;color:#f1e6bc;font-size:19px');
-   const facts=element('p',jobLabels[row.job]+' · '+kindLabels[row.kind]+' · Lv.'+lo+(hi===lo?'':'~'+hi)+' · '+(k.seen?'발견 완료':'미발견'),'text-align:center;color:#adc7be;margin:0 0 12px');
+   const facts=element('p',(jobLabels[row.job]||'원정 공통')+' · '+kindLabels[row.kind]+' · Lv.'+lo+(hi===lo?'':'~'+hi)+' · '+(k.seen?'발견 완료':'미발견'),'text-align:center;color:#adc7be;margin:0 0 12px');
    const tally=element('strong','누적 처치 '+k.kills.toLocaleString('ko')+'마리','display:block;text-align:center;color:#9be1b1;margin-bottom:12px');
    const where=element('div');where.append(element('strong','서식지','color:#dce6bd'));
    for(const s of row.sources)where.append(element('div',s.name+' · Lv.'+s.level,'margin:5px 0;color:#cfdfd9'));
    const drops=element('div',null,'margin-top:13px;border-top:1px solid #45645f;padding-top:10px');
    drops.append(element('strong','획득 가능 아이템','color:#dce6bd'));
-   const items=getFieldDrops(row);if(!items.length)drops.append(element('p','등록된 장비·재료 드롭 없음','color:#aac1ba;margin:6px 0'));
+   const items=getFieldDrops(row);if(!items.length)drops.append(element('p',row.key==='finale'?'2차 전직 후 직업별 장비 목록이 표시돼요.':'등록된 장비·재료 드롭 없음','color:#aac1ba;margin:6px 0'));
    for(const item of items)drops.append(element('div',item.name,'color:#d8e9e1;margin:5px 0'));
-   const coins=row.kind==='boss'?10+row.part*5:1;
-   drops.append(element('p','코인 '+coins+(row.kind==='boss'?' · 재도전 제외':''),'color:#e9cf8b;margin:8px 0 0'));
+   const coins=row.coins??(row.kind==='boss'?10+row.part*5:1);
+   const rule=row.kind!=='boss'?'':row.key==='finale'?' · 첫 승리 장비 1개 확정, 재도전 35%':' · 재도전 제외';
+   drops.append(element('p','코인 '+coins+rule,'color:#e9cf8b;margin:8px 0 0'));
    detail.replaceChildren(portrait,name,facts,tally,where,drops);
   }
   function render(){
-   const base=all.filter(r=>(job.value==='all'||r.job===job.value)&&(kind.value==='all'||r.kind===kind.value));
+   const base=all.filter(r=>(job.value==='all'||r.key==='finale'||r.job===job.value)&&(kind.value==='all'||r.kind===kind.value));
    const seen=base.filter(r=>knowledge(hero,r.id).seen).length;
    summary.textContent='발견 '+seen+' / '+base.length+'종 · 처치 '+base.reduce((n,r)=>n+knowledge(hero,r.id).kills,0).toLocaleString('ko')+'마리';
    const q=search.value.trim().toLocaleLowerCase('ko');

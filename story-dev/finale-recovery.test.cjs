@@ -1,0 +1,148 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+
+function game(){
+ const math=Object.create(Math);math.random=()=>.55; // Guaranteed first clear, no random rematch drops.
+ let saves=[];
+ const p={x:1530,y:574,level:60,xp:0,job:'warrior',secondJob:'paladin',hp:500,mp:500,potions:0,coins:3000,
+  story:{id:'patrol',status:'done',history:{},journal:{finale:{chapter:5,books:Array.from({length:6},()=>({step:4,first:0,last:0,clues:[],boss:0}))}}},
+  equipment:{weapon:'swordShield',armor:false}};
+ const c=vm.createContext({p,started:true,activeCharacterSlot:0,menuOpen:null,GROUND:574,MAPS:[],mobs:[],
+  Windhaven:{data:{springs:{}},arrive(){}},ElinaHome:{},Math:math,cam:0,cameraForPlayer:()=>0,
+  dispatchEvent(){},CustomEvent:class{},performance,StoryTrial:{active:()=>false},
+  spawn:(x,y)=>({x,y,base:y,home:x,alive:true}),maxHP:()=>500,maxMP:()=>500,hud(){},msg(){},refreshMenus(){},
+  currentWeapons:()=>({swordShield:{}}),xpToNextLevel:()=>5000,Image:class{async decode(){}cloneNode(){return new this.constructor()}},
+  keys:new Set(),action:null,bindings:{left:'ArrowLeft',right:'ArrowRight',pickup:'KeyZ'}});
+ c.window=c;
+ for(const file of ['dist/maps/story-field','dist/maps/elina-yard','story',...['model','ledger','weapon-catalog','first-job-data','first-job-drops',
+  'shared-armor','first-job','options','materials','expedition-shop'].map(s=>'dist/gear/'+s),
+  'dist/events/life','dist/events/consumables','dist/events/springs','dist/events/last-leaf','dist/events/memory-groves','dist/events/finale'])
+  vm.runInContext(fs.readFileSync(__dirname+'/'+file+'.js','utf8'),c,{filename:file});
+ const [s,ledger]=vm.runInContext('[Story,StoryLedger]',c);
+ const model=ledger.session(p,0).model;
+ c.LeafFinale.install(c.MAPS,s.ids);
+ c.save=()=>{saves.push(JSON.parse(JSON.stringify(c.p)));return true};
+ // As in game.js, gainXP saves immediately unless the hero is already capped.
+ c.gainXP=n=>{if(c.p.level>=60)return;c.p.xp+=n;c.save()};
+ c.loadMap=i=>{c.p.map=i;s.arrive();c.save()};
+ const enter=stage=>c.loadMap(s.ids['finale_5_'+stage]);
+ const kill=()=>{const m=c.mobs[0];assert(m.alive);p.x=m.x;p.y=m.y;m.alive=false;c.LeafFinale.killed(m);c.LeafFinale.killed(m)};
+ const tick=n=>{for(let i=0;i<n;i++)s.collectField(.02)};
+ enter(0);assert(c.LeafConsumables.buy('return_nearest',1,0).ok);
+ const back=()=>{assert(c.LeafConsumables.use('return_nearest',0).ok);assert.equal(p.map,s.ids.finale_5_0)};
+ const clear=()=>{saves=[]};
+ return {p,c,s,ledger,model,enter,kill,tick,back,clear,saves:()=>saves};
+}
+
+for(const n of [0,1,26,50])test('first clear Z then town scroll after '+n+' frames settles exactly once',()=>{
+ const g=game(),{p,c,s}=g,coins=p.coins;
+ g.enter(4);g.kill();s.pickup();g.tick(n);g.back();
+ const saved=g.saves().at(-1);
+ assert.equal(saved.gear.inventory.length,1);assert.equal(saved.coins,coins+445);
+ assert.equal(saved.story.journal.finale.books[5].boss,1);
+ assert.equal(saved.story.journal.finale.books[5].step,5);
+ assert(c.LeafEquipment.gradeOf(p.gear.inventory[0])>=3);
+ g.enter(4);p.x=1010;assert(c.LeafFinale.talk());assert(c.mobs[0].finaleRematch);
+ g.kill();s.pickup();g.tick(1);p.x=760;assert(c.LeafFinale.talk());
+ assert.equal(p.gear.inventory.length,1);assert.equal(p.coins,coins+890);
+});
+
+test('no automatic equipment or coins without a nearby pickup input',()=>{
+ for(const key of ['none','far','slot','newHero']){
+  const g=game(),{p,c,s}=g,coins=p.coins;
+  g.enter(4);g.kill();
+  if(key==='far')p.x=100;
+  if(key!=='none')s.pickup();
+  g.tick(1);
+  if(key==='slot')c.activeCharacterSlot=1;
+  if(key==='newHero')c.p=JSON.parse(JSON.stringify(p));
+  g.enter(0);
+  assert.equal(c.p.gear.inventory.length,0,key);assert.equal(c.p.coins,coins,key);
+ }
+});
+
+test('a full bag keeps the requested boss item pending across reload until there is room',()=>{
+ const g=game(),{p,c,s,model,ledger}=g;
+ const id=c.LeafFirstJob.craftPool(p,60)[0].id;
+ for(let i=0;i<ledger.capacity;i++)assert(model.receive(id));
+ g.enter(4);g.kill();s.pickup();g.tick(25);g.back();
+ assert.equal(model.pending().length,1);
+ const restored=c.p=g.saves().at(-1);ledger.restore(restored);
+ const after=ledger.session(restored,0).model;
+ assert.equal(after.pending().length,1);
+ const drop=after.pending()[0];assert(c.LeafEquipment.gradeOf(drop)>=3);
+ assert(after.discardBatch([after.bag()[0]]));
+ after.collectPending();assert.equal(after.pending().length,0);
+ assert.equal(after.bag().filter(row=>row.uid===drop.uid).length,1);
+});
+
+for(const stage of [1,3])test('the first saved frame of each stage '+stage+' kill has matching XP, tally and step',()=>{
+ const g=game(),{p,c}=g,q=p.story.journal.finale.books[5],key=stage===1?'first':'last';
+ const goal=c.LeafFinale.goal(5,stage);
+ for(const [level,count] of [[55,0],[55,19],[55,39],[55,goal-1],[60,1],[60,goal-1]]){
+  p.level=level;p.xp=0;q.step=stage;q[key]=count;q.trail=[0,0,0,0];q.trail[stage]=count;
+  g.enter(stage);g.clear();const base=c.mobs[0].xp;g.kill();
+  const bonus=count===19||count===39||count===goal-1?1000:0;
+  assert.equal(p.xp,level===60?0:base+bonus);
+  assert(g.saves().length>0);
+  for(const snapshot of g.saves()){
+   const saved=snapshot.story.journal.finale.books[5];
+   assert.equal(saved[key],count+1);assert.equal(saved.trail[stage],count+1);
+   assert.equal(saved.step,count+1===goal?stage+1:stage);
+   assert.equal(snapshot.xp,p.xp);assert.equal(snapshot.kills,p.kills);
+  }
+ }
+});
+
+test('deep encounter blocks scroll, death returns to registered spring, next victory saves the best time only',()=>{
+ const g=game(),{p,c}=g,journey=p.story.journal.finale,q=journey.books[5];
+ journey.ended=true;q.step=6;q.boss=1;
+ p.x=1040;assert(c.LeafSprings.interact());
+ const spring=p.map;
+ const challenge=()=>{g.enter(4);p.x=1270;assert(c.LeafFinale.talk());assert(c.mobs[0].deep)};
+ challenge();assert.equal(c.LeafConsumables.use('return_nearest',0).code,'blocked');
+ p.hp=0;assert(c.LeafSprings.revive());
+ assert.equal(p.map,spring);assert.equal(p.x,1040);assert.equal(p.hp,c.maxHP());
+ assert.equal(q.boss,1);assert.equal(q.best,undefined);
+ challenge();c.LeafFinale.tick(15);g.kill();assert.equal(q.best,15);
+ challenge();c.LeafFinale.tick(25);g.kill();
+ assert.equal(g.saves().at(-1).story.journal.finale.books[5].best,15);
+ g.back();assert.equal(p.map,spring);
+});
+
+test('hidden grove: return and reload keep collected materials and prevent duplicate claims',()=>{
+ const g=game(),{p,c,s}=g;
+ g.enter(3);
+ const trail=c.MAPS[p.map].finale.trail;
+ Object.assign(p,{x:trail.x,y:trail.y});assert(c.LeafFinale.portal());
+ const grove=c.MAPS[p.map];assert(grove.finale.grove);
+ for(const b of grove.platforms){Object.assign(p,{x:b.x+b.w/2,y:b.y});assert(c.LeafFinale.talk())}
+ Object.assign(p,{x:1450,y:c.GROUND});assert(c.LeafFinale.talk());
+ assert.equal(p.story.materials.gather_amber,1);
+ g.back();c.p=g.saves().at(-1);c.LeafFinale.restore();
+ assert.equal(c.p.map,s.ids.finale_5_0);
+ c.loadMap(s.ids[grove.storyId]);Object.assign(c.p,{x:1450,y:c.GROUND});
+ assert(c.LeafFinale.talk());assert.equal(c.p.story.materials.gather_amber,1);
+});
+
+test('the first save of a third clue or paid report already points to the next objective',async()=>{
+ const g=game(),{p,c,s}=g,journey=p.story.journal.finale;
+ const q=journey.books[4];p.level=55;journey.chapter=4;journey.books.length=5;
+ q.step=2;q.clues=[0,1];
+ c.StoryEvents={active:()=>false,play:async steps=>{steps.find(row=>row.type==='choice')?.select(1);return 'complete'}};
+ const talk=async(stage,x)=>{
+  c.loadMap(s.ids['finale_4_'+stage]);p.x=x;g.clear();
+  assert(c.LeafFinale.talk());await new Promise(r=>setImmediate(r));
+  assert(g.saves().length);return g.saves()[0];
+ };
+ const clues=await talk(2,2430);
+ assert.equal(clues.story.journal.finale.books[4].response,1);
+ assert.equal(clues.story.journal.finale.books[4].step,3);
+ assert.equal(clues.xp,600);
+ q.boss=1;q.step=5;
+ const coins=p.coins,report=await talk(0,650);
+ assert.equal(report.story.journal.finale.books[4].step,6);
+ assert.equal(report.story.journal.finale.chapter,5);
+ assert.equal(report.story.journal.finale.books[5].step,0);
+ assert.equal(report.coins,coins+1400);
+});
