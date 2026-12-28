@@ -20,7 +20,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          git -c core.autocrlf=false checkout-index --force --all
+          git -c core.autocrlf=false restore --source=HEAD --worktree -- story-dev art-source/story/gear/first-jobs
           $base = Join-Path $env:RUNNER_TEMP 'leaf675.exe'
           Invoke-WebRequest 'https://github.com/chj5472-collab/littleleaf-updates/releases/download/v1.0.675/LittleLeaf-Setup-1.0.675-x64.exe' -OutFile $base
           if ((Get-FileHash $base).Hash -ne 'cfaaa771bc3fe6e3923d2464345387c8d51845a7a1348d52e31a0f982457a488') {throw 'Wrong installer'}
@@ -49,7 +49,7 @@ jobs:
             Start-Sleep -Seconds 18
             $game.Refresh()
             Write-Host $game.MainWindowTitle
-            if ($game.HasExited -or !$game.Responding -or !$game.MainWindowTitle) {throw 'Launcher failed'}
+            if ($game.HasExited -or !$game.Responding -or $game.MainWindowTitle -notmatch '리틀리프|LittleLeaf') {throw 'Launcher failed'}
           } finally { if (!$game.HasExited) { $game.Kill($true) } }
       - uses: actions/upload-artifact@v4
         if: always()
