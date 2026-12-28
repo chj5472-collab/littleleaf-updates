@@ -11,7 +11,6 @@ body.leaf-reading #game>*:not(#world),body.leaf-reading #lab-badge{visibility:hi
 .ld-card:after{right:-.065em;bottom:-.065em;rotate:180deg}
 .ld-paper:before{left:-.505em;bottom:-.505em;scale:1 -1}
 .ld-paper:after{right:-.505em;top:-.505em;scale:-1 1}
-.ld-motif{position:absolute;right:1.2em;top:.68em;background:url('twig.svg') center/contain no-repeat;opacity:.16;width:6.1em;height:4.7em}
 /* Reserve space for both the nameplate ornament and the portrait's entrance. */
 .ld-portrait{position:absolute;bottom:.47em;left:.48em;background:center bottom/contain no-repeat;width:calc(var(--name-edge) - 1.55em);aspect-ratio:1;filter:drop-shadow(0 .025em .05em #623c2d33)}
 .ld-right .ld-portrait{left:auto;right:.48em}
@@ -20,7 +19,6 @@ body.leaf-reading #game>*:not(#world),body.leaf-reading #lab-badge{visibility:hi
 .ld-nameplate:before,.ld-nameplate:after{content:"";position:absolute;background:url('leaves.svg') center/contain no-repeat;width:1.6em;height:1.5em;left:-.95em;top:-.18em}
 .ld-nameplate:after{left:auto;right:-.8em;scale:-.72 .72;top:.07em}
 .ld-right .ld-nameplate{left:auto;right:var(--name-edge)}
-.ld-right .ld-motif{right:auto;left:1em;scale:-1 1}
 #ld-line{position:absolute;top:22%;left:30%;right:5%;margin:0;letter-spacing:-.025em;font:inherit;color:inherit;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-line;text-shadow:0 .04em #fff7dd}
 .ld-right #ld-line{left:5%;right:30%}
 #leaf-dialogue button{font:inherit;outline:0;cursor:pointer;margin:0;color:inherit;min-height:0;width:auto}

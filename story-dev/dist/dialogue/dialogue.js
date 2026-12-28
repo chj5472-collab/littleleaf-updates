@@ -5,7 +5,7 @@ const StoryDialogue=(()=>{
  box.setAttribute('aria-labelledby','ld-name');
  box.setAttribute('aria-describedby','ld-line');
  box.innerHTML=`<button type="button" class="ld-skip" hidden>건너뛰기　Esc</button><section class="ld-card">
-  <div class="ld-paper"></div><div class="ld-motif"></div>
+  <div class="ld-paper"></div>
   <div class="ld-portrait"></div>
   <div class="ld-nameplate"><b id="ld-name"></b></div>
   <p id="ld-line"></p>
