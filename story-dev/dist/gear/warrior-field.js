@@ -338,7 +338,7 @@ window.LeafFieldOutfit=(()=>{
     const i=4*(y*w+x);if(!d[i+3])continue;
     const id=mask[row+Math.floor((x+.5)/sx)],rgb=palettes[id];
     const ax=l+x/sx,ay=t+y/sy;
-    if(head&&profile!==8&&(id===1||wrap&&id===0&&d[i+3]<170)){
+    if(head&&profile!==8&&(id===1||s.job==='warrior'&&id===0&&d[i+3]<170)){
      const dx=ax-head.x,dy=ay-head.y;
      const across=dx*cs+dy*sn,down=dy*cs-dx*sn;
      if(wrap){
@@ -350,7 +350,7 @@ window.LeafFieldOutfit=(()=>{
        (forward>.415*head.width&&down<-.065*head.width)||
        (forward>.485*head.width&&down<.17*head.width));
       if(Math.abs(across)<.68*head.width&&(down<-.215*head.width||curl))d[i+3]=0;
-     }else if(down<-.18*head.width&&Math.abs(across)<.56*head.width)d[i+3]=0;
+     }else if(down<-.18*head.width&&Math.abs(across)<(s.job==='warrior' ? .65 : .56)*head.width)d[i+3]=0;
     }
     if(rgb){
      const v=(3*d[i]+5*d[i+1]+2*d[i+2])*.1;
@@ -459,6 +459,17 @@ window.LeafFieldOutfit=(()=>{
     g.clip(new Path2D(outline));g.drawImage(pack.bladeArt,...crop,0,0,170,170);
    }else stamp(weapon,-59,-20,84,84);
    g.restore();
+  }
+  // Fit the crown independently of the original hair mask. The brow stays
+  // fixed while brims, horns and plumes extend beyond the fitted band.
+  if(head&&s.job==='warrior'&&!wrap){
+   const straight=direction==='front',rear=direction==='back';
+   const ratio=hat.starter?(straight?[.92,.90,.89]:[.82,.82,.84])[hat.stage]:
+    hat.warriorBasic?(straight?[.91,.92,.91,.88,.93]:[.84,.90,.86,.82,.85])[profile]:
+    hat.set==='lion' ? .92 : profile===8 ? 1 : .88;
+   const lift=hat.starter&&!straight&&hat.stage===1 ? .105 : 0;
+   const dx=straight||rear?0:(direction==='left'?1:-1)*.025;
+   head={...head,width:head.width*ratio,x:head.x+head.width*dx,y:head.y-head.width*lift};
   }
   if(head&&hat.starter&&direction!=='front'&&s.move!=='front'){
    g.save();

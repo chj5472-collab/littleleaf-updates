@@ -227,12 +227,12 @@ async function warriorRenderer(){
   calls.length=0;c.hero(g,0,0,1);return image;
  }};
 }
-test('desert turban stays fitted across warrior stances and other hats keep their original band',async()=>{
+test('warrior helmet bands stay inside the hair width across idle, walk and jump frames',async()=>{
  const {api,c,calls,profiles,draw}=await warriorRenderer();
  for(const gender of ['male','female'])for(const kit of ['swordShield','dualBlades','greatsword','unarmed']){
   c.custom={gender};c.p.equipment={weapon:kit==='unarmed'?null:kit};
   const sheets=await c.LeafWarriorParts.load(gender,kit);
-  for(const tier of [1,0]){
+  for(const tier of [0,1,2,3,4]){
    const hat=api.stock.find(it=>it.slot==='hat'&&it.tier===tier);
    c.p.gear={version:1,inventory:[{uid:'hat',itemId:hat.id}],firstEquipped:{hat:'hat'}};
    await c.LeafFieldOutfit.prepare(c.p,gender,api.load(c.p).items);
@@ -245,7 +245,7 @@ test('desert turban stays fitted across warrior stances and other hats keep thei
      const msg=[gender,kit,s.move,i].join('/');
      assert.ok(at>0&&calls[at-1][0]==='scale',msg);
      const band=calls[at-1][1]*88,head=c.LeafHatFit.job(s,i);
-     if(tier===0)assert.ok(Math.abs(band-head.width)<1e-6,msg);
+     if(tier!==1)assert.ok(band>=head.width*.80&&band<=head.width*.89,msg);
      else{
       assert.ok(band>=head.width*.799&&band<=head.width*.931,msg);
       if(s.move!=='jump')bands.push(band/s.ref);
