@@ -37,6 +37,24 @@ jobs:
           npm install --no-save --ignore-scripts playwright@1.56.1 @napi-rs/canvas@0.1.100
           node -e "require('@napi-rs/canvas')"
           $env:LEAF_TEST_DIST="$dir/resources/dist"
+          $tests=Get-ChildItem story-dev -Filter '*.test.cjs' | ForEach-Object FullName
+          Push-Location story-dev
+          try {
+            node --test --test-concurrency=3 --test-reporter=spec @tests > ../tests.log
+          } finally {
+            Pop-Location
+            Get-Content tests.log -Tail 80 | ForEach-Object { $_.Substring(0,[Math]::Min(380,$_.Length)) }
+            Select-String -Path tests.log -Pattern '✖|ℹ fail|ℹ pass|^Error:|claimed title|ℹ skipped' | Select-Object -First 50 | ForEach-Object { $_.Line.Substring(0,[Math]::Min(280,$_.Line.Length)) }
+          }
+          
+          $env:LITTLELEAF_OFFLINE='1'
+          $game=Start-Process (Resolve-Path 'review/LittleLeaf.exe') -PassThru
+          try {
+            Start-Sleep -Seconds 18
+            $game.Refresh()
+            Write-Host $game.MainWindowTitle
+            if ($game.HasExited -or !$game.Responding -or $game.MainWindowTitle -notmatch '리틀리프|LittleLeaf') {throw 'Launcher failed'}
+          } finally { if (!$game.HasExited) { $game.Kill($true) } }
           $env:CHROME="C:\Program Files\Google\Chrome\Application\chrome.exe"
           $env:GAME="$dir/resources/dist"
           Copy-Item story-dev/dist/* $env:GAME -Recurse -Force
