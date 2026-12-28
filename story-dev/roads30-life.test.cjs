@@ -10,7 +10,7 @@ function fixture(){
  for(const file of [...files,'maps/roads30.js','gear/world-data.js'])vm.runInContext(fs.readFileSync(__dirname+'/dist/'+file,'utf8'),c);
  c.LeafRoads.install();c.atlas=vm.runInContext('LeafAtlasData',c);return c;
 }
-test('112 map arrangements and 16 journals with visited-only radial routes',()=>{
+test('112 map arrangements and 16 journals with visited-only adjacent routes',()=>{
  const c=fixture(),score=c.LeafRoads.score(),songs=new Set();
  assert.equal(c.atlas.pages()[0].nodes.length,1);
  for(const [i,m] of c.MAPS.entries()){

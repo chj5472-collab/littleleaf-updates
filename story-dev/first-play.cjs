@@ -132,8 +132,8 @@ async function start(){
    const need=await read(()=>p.gear.inventory.some(g=>g.itemId==='steel_hunting_knife'&&g.enhance&&p.gear.equipped.blade!==g.uid));
    if(need){
     if(!s.menu)return move(s.x,'KeyI');
-    if(!await page.locator('#inventoryDetails .ll-cell[aria-label*="강철 사냥칼"]:visible').count())return click('#inventoryDetails .skill-tab:has-text("장비")');
-    return dbl('#inventoryDetails .ll-cell[aria-label*="강철 사냥칼"]')
+    if(!await page.locator('#inventoryDetails .ll-cell[aria-label*="강철 사냥칼 +1"]:visible').count())return click('#inventoryDetails .skill-tab:has-text("장비")');
+    return dbl('#inventoryDetails .ll-cell[aria-label*="강철 사냥칼 +1"]')
    }
   }
   if(s.menu==='inventory')return key('Escape');

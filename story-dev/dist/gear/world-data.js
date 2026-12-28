@@ -182,6 +182,38 @@ const LeafAtlasData=(()=>{
    pin('landing_warrior','항구',670,222,'anchor','landings/warrior')
   ],road:[['barley','castle'],['castle','landing_warrior']]};
  }
+ // Gates between regions cannot be drawn across separate atlas pages.
+ // Show their destinations on the selected pin only after both ends were visited.
+ function exits(node,ids,maps){
+  const names=ids.filter(id=>maps.has(id)).map(id=>MAPS[Story.ids[id]]?.name).filter(Boolean);
+  if(names.length)node.exits=[...new Set(names)];
+ }
+ function districtPage(title,nodes,maps){
+  const road=[],byStop=new Map(nodes.map(n=>[n.journey.i,n]));
+  const town=byStop.get(0),boss=byStop.get(6);
+  const coords=[[117,202],[247,85],[454,85],[660,154],[648,315],[437,344],[218,324]];
+  for(const [i,node] of byStop){
+   const [x,y]=coords[i];
+   Object.assign(node,{x,y,kind:i===0?'house':node.monster?'peak':'tree'});
+   const prev=byStop.get(i-1);
+   if(prev)road.push([prev.place,node.place]);
+  }
+  const page={title,nodes,road};
+  if(town){
+   const {key,job,part}=town.journey,route=window.LeafJobChapters?.paths?.[job]||[];
+   const volume=window['Leaf'+key[0].toUpperCase()+key.slice(1)];
+   const index=route.indexOf(key),finished=job===p.job&&!!volume?.completed();
+   const destinations=[index>0?route[index-1]:job==='warrior'?'caldeonAcademy':'landing_'+job];
+   if(index>=0&&finished)destinations.push(route[index+1]);
+   const chapter=p.story?.journal?.finale?.chapter;
+   if(p.secondJob&&Number.isInteger(chapter))destinations.push('finale_'+chapter+'_0');
+   exits(town,destinations,maps);
+   // A first visit allows leaving the arena only. The reverse portal needs
+   // the town report and the boss level, exactly as for roadGates/rematch.
+   if(boss)page.shortcut={from:boss.place,to:town.place,both:finished&&p.level>=14+part*5};
+  }
+  return page;
+ }
  function pages(){
   const journal=visit();
   if(!journal)return [];
@@ -199,8 +231,11 @@ const LeafAtlasData=(()=>{
   });
   const result=[];
   for(const [title,list] of groups){
+   if(list[0].journey&&title!=='보리여울 너머'){
+    result.push(districtPage(title,list,maps));continue;
+   }
    if(MAPS[Story.ids?.[list[0].id]]?.finale){
-    const road=[];
+    const road=[],keys=new Set(list.map(n=>n.id));
     for(const node of list){
      const f=MAPS[Story.ids[node.id]].finale;
      if(f.grove){
@@ -210,11 +245,23 @@ const LeafAtlasData=(()=>{
       Object.assign(node,{x:90+154*parent.stage,y:84,kind:'tree'});
       continue;
      }
-     const i=f.stage,prev='finale_'+f.chapter+'_'+(i-1);
-     if(list.some(n=>n.id===prev))road.push([prev,node.id]);
+     const i=f.stage,links=MAPS[Story.ids[node.id]].localLinks;
+     const cross=[];
+     for(const link of links){
+      if(keys.has(link.to)){
+       if(link.dir===-1)road.push([link.to,node.id]);
+      }else cross.push(link.to);
+     }
+     const chapter=p.story?.journal?.finale?.chapter;
+     if(!i&&chapter>0)cross.push('finale_'+(f.chapter===chapter?0:chapter)+'_0');
+     if(!f.chapter&&!i)cross.push(window.LeafJobChapters?.paths?.[p.job]?.at(-1));
+     exits(node,cross,maps);
      Object.assign(node,{x:90+154*i,y:208+(i%2)*65,kind:i?'peak':'house'});
     }
-    result.push({title,nodes:list,road});continue;
+    const page={title,nodes:list,road};
+    if(keys.has('finale_5_4')&&keys.has('finale_5_0'))
+     page.shortcut={from:'finale_5_4',to:'finale_5_0',both:false,arc:true};
+    result.push(page);continue;
    }
    if(title==='보리여울 너머'){
     const route=LeafHarvestMaps.route.slice(2),keys=new Set(list.map(n=>n.id)),road=[];
@@ -245,12 +292,6 @@ const LeafAtlasData=(()=>{
      const row=Math.floor(k/4),cols=Math.min(4,nodes.length-row*4);
      const fallback=[400+((row%2?cols-1-k%4:k%4)-(cols-1)/2)*182,204+(row-(rows-1)/2)*137,node.monster?'peak':'house'];
      const [x,y,kind,art,parent]=places[node.place]||fallback;
-     if(node.journey){
-      const j=node.journey;
-      if(j.i&&keys.has(j.key))road.push([j.key,node.place]);
-      const [cx,cy]=[[400,208],[132,115],[400,65],[668,115],[132,310],[400,345],[668,310]][j.i];
-      Object.assign(node,{x:cx,y:cy,kind});return;
-     }
      Object.assign(node,{x,y,kind,art:town[node.id]||art});
      // Indoor rooms branch off their own entrance, never through to the next field.
      if(parent){

@@ -86,6 +86,42 @@ try{
   let result=await t.evaluate(i=>[p.story.journal.finale.books[i].response,p.story.journal.finale.books[i].step,Story.paused],i);
   console.log('decision',i,result);assert.deepEqual(result,[i%2,3,false]);
  }
+ // Separate endgame fixture. Play both the first report and the optional replay with ordinary controls.
+ await t.evaluate(()=>{
+  const s=p.story.journal.finale;
+  for(const a of s.books){a.boss=1;a.step=6;a.posted=true}
+  s.books[5].step=5;
+  loadMap(Story.ids.finale_5_0);
+ });
+ await t.waitForFunction(()=>!window.leafLoading&&!Story.paused);
+ for(const [n,x] of [650,265].entries()){
+  await t.evaluate(x=>{p.x=x;p.y=GROUND;p.vy=0;cam=cameraForPlayer()},x);
+  await wait(400);await key('Space');
+  let art=false,roll=false,lines=0;
+  for(let i=0;i<260;i++){
+   const info=await t.evaluate(()=>[StoryDialogue.active(),Number(document.querySelector('.ls-still')?.style.opacity),Number(document.querySelector('#lastleaf-credits')?.style.opacity),Story.paused,p.story.journal.finale.ended]);
+   if(info[0]){await key('Space');lines++}
+   if(info[1]>.6)art=true;
+   if(info[2]>.6)roll=true;
+   if(!info[3]&&info[4]&&roll)break;
+   await wait(210);
+  }
+  const result=await t.evaluate(()=>[p.story.journal.finale.ended,Story.paused,p.coins]);
+  console.log('CREDITS',n,art,roll,lines,result);
+  assert(art&&roll&&lines>=9&&result[0]&&!result[1]);
+  if(!n)checkpoint.coins=result[2];else assert.equal(result[2],checkpoint.coins);
+ }
+ await click('.topnav button:has-text("몬스터 도감")');
+ const input=t.locator('input[aria-label="몬스터 검색"]:visible');
+ await input.fill('세계수의 심장');await wait(600);
+ const detail=await t.locator('dialog[aria-label="몬스터 도감"] section').innerText();
+ console.log('BESTIARY',detail.slice(0,240));
+ assert(detail.includes('이안')&&detail.includes('35%'));
+ await key('Escape');await wait(300);
+ await t.reload();await wait(750);await click('#titleStart');await click('.save-slot:not(.empty-slot)');await click('#enterSlot');
+ await t.waitForFunction(()=>started&&!window.leafLoading);
+ assert.deepEqual(await t.evaluate(()=>[p.level,p.story.journal.finale.ended,p.coins]),[60,true,checkpoint.coins]);
+ console.log('POSTGAME SAVE PASSED');
  assert.deepEqual(errors,[]);
  console.log('ALL SIX STORY DECISIONS PASSED');
 }finally{await b.close()}
