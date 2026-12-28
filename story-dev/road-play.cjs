@@ -137,7 +137,7 @@ async function continueRoad(page,job){
   if(mark!==lastTarget){lastHit=now;lastTarget=mark}
   const reach=job==='fighter'?68:target.boss?280:230;
   lastPosition={x:target.x,map:s.map,kills:s.kills};
-  if(d<46&&(job==='archer'||job==='mage')){
+  if(d<46&&now-lastHit>2900&&(job==='archer'||job==='mage')){
    const back=s.x>s.width-245?'ArrowLeft':s.x<245?'ArrowRight':dx<0?'ArrowRight':'ArrowLeft';
    await hold(back,540);await hold(back==='ArrowRight'?'ArrowLeft':'ArrowRight',40);
    await key('KeyA');await wait(220);return;
