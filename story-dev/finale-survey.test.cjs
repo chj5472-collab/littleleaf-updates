@@ -61,3 +61,36 @@ test('현재 지역의 미완료 조사 우선, 이전 저장 데이터와 후�
  g.LeafFieldRescue={hint:()=>({active:true,short:'피난길 돕기',long:'주민을 안전한 곳으로 안내하세요.'})};
  const rescue=readView();assert(rescue.html.includes('피난길 돕기'));assert(!rescue.q.surveyTip);
 });
+
+test('수호자 이름은 토벌 목표와 지역·도감 원본에서 같고, 기억의 단서는 첫 전투 전에만 표시한다',()=>{
+ const names=['종을 삼킨 고목','활자지기','산길의 문지기','왕관의 잔향','겨울의 정원사','기록관 이안'];
+ const words=['물결','봉투','바퀴','불씨','햇살','새싹'];
+ for(const [i,name] of names.entries()){
+  const {g,current,readView}=setup(i);
+  const area=g.MAPS[g.Story.ids['finale_'+i+'_4']];
+  assert.equal(area.mob,name);
+  assert.equal(g.LastLeaf.rows[i].monsters.length,4);
+  assert(!readView().q.description.includes('1.5초'));
+  g.p.level=35+i*5;
+  const {q,html}=readView();
+  assert.equal(q.objectives[0].label,name+' 저지');
+  assert.equal(q.level,area.min);
+  assert(!html.includes('1마리'));
+  assert(q.description.includes(words[i])&&q.description.includes('1.5초'));
+  assert(html.includes(name+' 저지')&&!html.includes('1.5초'));
+  current.boss=1;current.step=5;
+  const entry=g.LeafFinale.log().find(v=>v.id==='lastleaf:'+i);
+  assert(!entry.description.includes('1.5초'));
+ }
+});
+test('원정 권장 레벨은 현재 목표를 따르고 수호자 보고 때에도 되돌아가지 않는다',()=>{
+ for(let c=0;c<6;c++){
+  const {g,current}=setup(c);
+  for(const [step,offset] of [0,0,2,3,5,5,5].entries()){
+   current.step=step;
+   const q=g.LeafFinale.log().find(v=>v.id==='lastleaf:'+c);
+   assert.equal(q.level,30+5*c+offset);
+   if(step===4)assert.equal(q.objectives[0].kind,'level');
+  }
+ }
+});

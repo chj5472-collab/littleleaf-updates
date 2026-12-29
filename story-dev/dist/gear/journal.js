@@ -214,7 +214,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const localFinish=vow&&ready&&(q.objectives[0].kind!=='talk'||q.id.endsWith(':11'));
    const report=ready&&!localFinish&&!q.objectives.some(o=>o.label.includes('에게 보고'));
    const goals=q.objectives.map(o=>{
-    const tally=number(o.count)+' / '+number(o.total)+(o.eliteCredit?'점':o.kind==='kill'?'마리':'');
+    const tally=number(o.count)+' / '+number(o.total)+(o.eliteCredit?'점':o.kind==='kill'&&!(late&&!side&&o.total===1)?'마리':'');
     const width=Math.min(100,Math.max(0,100*o.count/(o.total||1)));
     return '<span class="jrline"><span>'+escape(o.label)+'</span><b>'+tally+'</b></span>'+
      '<span class="jrtrack"><i style="width:'+width+'%"></i></span>'+(o.eliteCredit?'<span class="jrturn">일반 1점 · 무리 대장 3점</span>':'');

@@ -1103,7 +1103,7 @@ window.LeafRoads=(()=>{
    const {chapter,stage}=f,boss=stage===4,monsterId=m.storyId+'_mob';
    const sprite=(boss?'boss-'+chapter:'foe-'+(chapter*3+stage-1))+'.webp';
    out.push(Object.freeze({id:'finale/'+monsterId,monsterId,key:'finale',job:null,chapter,stage,
-    name:m.mob.replace('기록관이안','기록관 이안'),kind:boss?'boss':'field',sprite:'assets/story/finale/'+sprite,
+    name:m.mob,kind:boss?'boss':'field',sprite:'assets/story/finale/'+sprite,
     coins:boss?220+45*chapter:7+chapter,sources:Object.freeze([{id:m.storyId,name:m.name,level:m.min,boss}])}));
   }
   bookMapCount=MAPS.length;

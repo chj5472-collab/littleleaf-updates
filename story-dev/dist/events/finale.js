@@ -266,7 +266,7 @@ window.LeafFinale=(()=>{
   const patrols=book?.patrols||!(book?.step>0&&book.step<6);
   const hp=boss?[21000,33000,50000,71000,98000,152000][c]:Math.round((390+l*25+l*l*.95)*(k%11===10?1.65:1)*(patrols?2.3+.22*c:1));
   const foe=c*3+stage-1,elite=!boss&&k%11===10;
-  return {...spawn(x,y),foe,role:boss?'keeper':roles[foe],elite,name:(elite?'정예 ':'')+map.mob.replace('기록관이안','기록관 이안'),level,monsterId:map.storyId+'_mob',finale:true,finaleBoss:boss,boss,
+  return {...spawn(x,y),foe,role:boss?'keeper':roles[foe],elite,name:(elite?'정예 ':'')+map.mob,level,monsterId:map.storyId+'_mob',finale:true,finaleBoss:boss,boss,
    hp,maxHP:hp,touch:boss?[41,50,61,71,83,96][c]:Math.round(23+l*1.18),xp:Math.ceil(xpToNextLevel(level)/(patrols?145+14*c:58+5*c)),paid:false,
    finaleRematch:!!current()?.books[c]?.boss,cd:boss?2.5:2+k%4,cycle:k,mode:stage===4?c:(stage+c)%6};
  }
@@ -329,6 +329,16 @@ window.LeafFinale=(()=>{
   }
   return Story.useLocalPortal();
  }
+ // Hints in the journal describe the two memories in a first encounter.
+ // Keep the short tracker label and the player's route to the boss separate.
+ const memoryTips=[
+  '물 위에 이름이 빛나면 뛰어올라요. 발소리가 들릴 땐 두 물결을 차례로 지나가세요.',
+  '잉크를 말릴 때는 빛 속에 잠깐 서 있어요. 봉투가 날아오면 뛰어올라 받으세요.',
+  '굴러가는 바퀴를 따라 달리세요. 두 불빛이 보이면 멀리 있는 빛을 지나 작은 빛으로 돌아와요.',
+  '뛰어올라 불씨를 잡고 화로에 내려서세요. 글씨가 나타나면 빛 안에서 잠시 기다려요.',
+  '떨어지는 햇살을 받으세요. 두 번째 기억은 멀리 있는 빛을 지난 뒤 몸을 돌려 가까운 빛으로 돌아와요.',
+  '첫 잎을 지나 다음 잎으로 뛰어올라요. 마지막에는 떠오른 잎에 닿고 뒤돌아 새싹 위에 내려서세요.'
+ ];
  function stepHint(c,a){
   const r=rows[c],s=a.step;
   if(s===0)return r.speaker[1]+' 만나기';
@@ -376,8 +386,9 @@ window.LeafFinale=(()=>{
    const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
     (rescue?'\n'+rescue.long:'')+
     (survey?'\n'+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'')+location+
+    (step===4&&!gate&&!a.boss?'\n'+memoryTips[c]+' 기억을 모으고 붉은 경고까지 피하면 반격할 시간이 1.5초 늘어나요.':'')+
     (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
-   return {practice,id:'lastleaf:'+c,type:'main',title:r.title,level:r.level,map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
+   return {practice,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
     status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:errand||(rescue?.active?rescue.short:survey||rescue?.short||''),objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
     reward:{xp:reward(c),coins:600+200*c,items:[]},...window.LeafPassage?.log(c)};
@@ -743,7 +754,7 @@ window.LeafFinale=(()=>{
    const letter=a.posted?'의뢰 완료':a.seals?.length===3?'보고 가능':a.seals?'조사 '+a.seals.length+'/3':'새 의뢰';
    add(text,'small',letters[i][1]+' · '+letter);
    const enemy=add(line,'div','');
-   add(enemy,'strong',r.monsters[3].replace('기록관이안','기록관 이안'));
+   add(enemy,'strong',r.monsters[3]);
    add(enemy,'small',a.best?'심층 최고 '+a.best.toFixed(1)+'초':'심층 기록 없음');
    const town=button(line,'거점',()=>revisit(i,false));
    town.disabled=i===c;town.setAttribute('aria-label',r.places[0]+' 거점 이동');
