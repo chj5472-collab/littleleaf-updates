@@ -91,7 +91,7 @@ window.LeafQuestLog=(()=>{
    const picked=['main','side'].map(type=>{
     const rows=running.filter(q=>q.type===type&&!j.muted.includes(q.id));
     if(type==='main')return rows.at(-1);
-    return j.pins.map(id=>rows.find(q=>q.id===id)).find(Boolean)??rows[0];
+    return j.pins.map(id=>rows.find(q=>q.id===id)).find(Boolean)??rows.find(q=>q.id.startsWith('dispatch:')&&q.map===p.map)??rows[0];
    });
    tracked.splice(0,tracked.length,...picked.filter(Boolean).map(q=>q.id));
   }

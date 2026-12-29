@@ -103,6 +103,24 @@ test('the lead stays for advice, faces the hero across a gap, and never pays twi
  }
  assert.equal(answers.size,26);
 });
+const requests={
+ vowelspring_1:[2,4],vowelspring_2:[1,9],vowelspring_3:[3,13],vowelspring_5:[2,9],
+ nightpine_1:[2,10],nightpine_2:[2,8],nightpine_4:[4,5],nightpine_5:[4,9],
+ openhand_1:[6,12],openhand_2:[4,3],openhand_4:[4,7],openhand_5:[3,12]
+};
+test('the twelve regional objectives have the intended icon in the field and the investigation panel',()=>{
+ const {c,roads,start,draw}=world();
+ for(const [id,[page,cell]] of Object.entries(requests)){
+  start(id.split('_')[0]);c.p.map=c.Story.ids[id];c.cam=c.MAPS[c.p.map].width-1080;
+  c.LeafDispatch={spot:()=>({x:c.cam+500,name:'조사',field:true})};
+  const icon=[atlas(page*2),cell%4*104,(cell>>2)*104,104,104];
+  const calls=draw();
+  assert(calls.some(row=>row.slice(0,5).join()===icon.join()),id);
+  const log=[];
+  roads.caseArt(true).icon({drawImage:(image,...points)=>log.push([image.src,...points])});
+  assert.deepEqual(log,[[...icon,0,0,104,104]],id);
+ }
+});
 test('all 91 areas preload the right atlases and all referenced WebP resources',()=>{
  const {c}=world();let maps=0;
  for(const map of c.MAPS){
@@ -112,6 +130,7 @@ test('all 91 areas preload the right atlases and all referenced WebP resources',
   assert(images.every(img=>img.naturalWidth>0&&img.naturalHeight>0),map.storyId);
   assert.equal(new Set(paths).size,paths.length,map.storyId);
   const required=new Set(i>0&&i<6?[atlas(n)]:[]);if(story)required.add(atlas(12));
+  if(requests[map.storyId])required.add(atlas(requests[map.storyId][0]*2));
   assert.deepEqual(new Set(paths.filter(s=>s.includes('/clues'))),required,map.storyId);
   for(const src of required)assert.deepEqual(dimensions(src),[416,416]);
   assert.equal(paths.some(s=>s.includes('/cast-')),!!hunt||i===6);

@@ -763,5 +763,6 @@
   ["index.html", "<script src=\"events/road-voices.js\"></script>", "<script src=\"events/witnesses.js\"></script><script src=\"events/field-stories.js\"></script><script src=\"events/road-voices.js\"></script>"],
   ["game.js", "r.hits??=new Set();const targets=atHand", "if(MAPS[p.map]?.journey&&window.LeafFieldStories?.projectile(r,oldX,oldY)){r.life=0;continue;}\n r.hits??=new Set();const targets=atHand"],
   ["game.js", "if(a.kind==='basic'&&!p.job&&MAPS[p.map].storyId==='training')LeonTraining.strike", "if((a.kind==='basic'||a.kind==='punch')&&p.job==='fighter'&&MAPS[p.map]?.journey)window.LeafFieldStories?.hand(a.dir,reach);\n if(a.kind==='basic'&&!p.job&&MAPS[p.map].storyId==='training')LeonTraining.strike"],
-  ["index.html","<script src=\"gear/host.js\"></script>","<script src=\"gear/host.js\"></script><script src=\"events/practice.js\"></script>"]
+  ["index.html","<script src=\"gear/host.js\"></script>","<script src=\"gear/host.js\"></script><script src=\"events/practice.js\"></script>"],
+  ["index.html","<script src=\"events/road-cases.js\"></script>","<script src=\"events/road-cases.js\"></script><script src=\"events/dispatch.js\"></script><script src=\"events/dispatch-mage.js\"></script><script src=\"events/dispatch-archer.js\"></script><script src=\"events/dispatch-fighter.js\"></script>"]
 ]

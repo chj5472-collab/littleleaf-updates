@@ -694,7 +694,7 @@ window.LeafRoads=(()=>{
  }
  function routeGate(goal){
   const map=current(),j=map?.journey;
-  if(!goal?.journey||goal===map||p.secondJob||goal.journey.job!==p.job)return;
+  if(!goal?.journey||goal===map||(p.secondJob&&!j)||goal.journey.job!==p.job)return;
   if(!j)return approach();
   if(!LeafJobChapters.eligible?.(j.key))return;
   const doors=roadGates(j,{map:goal.storyId});
@@ -1403,7 +1403,7 @@ window.LeafRoads=(()=>{
  }
  function talk(){
   if(!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return;
-  if(LeafJobChapters.speak?.()||window.LeafRoadCases?.talk())return true;
+  if(window.LeafDispatch?.talk()||LeafJobChapters.speak?.()||window.LeafRoadCases?.talk())return true;
   if(current().harvest&&LeafHarvestMaps.inspect())return true;
   if(atSmith()&&window.LeafFirstWorkshop)return window.LeafFirstWorkshop.open(smithX);
   if(current().spring&&LeafSprings.interact())return;
@@ -1534,6 +1534,8 @@ window.LeafRoads=(()=>{
   if(!current().journey)return markers;
   const archive=LeafJobChapters.archive?.();
   if(archive)add(archive.x,archive.rows?(archive.mark?'questNpc':'npc'):'quest',archive.mark?'#6fcaff':'#ffe7bf',GROUND,archive.name);
+  const request=window.LeafDispatch?.spot();
+  if(request)add(request.x,request.field?'quest':request.mark?'questNpc':'npc',request.mark?'#6fcaff':'#ffe7bf',GROUND,request.name);
   if(current().journey.i===0)add(smithX,'npc','#ffc372',GROUND,'대장장이');
   for(const n of current().harvest?.people||[])add(n.x,'npc','#ffe7bf',n.y,n.npcName);
   for(const obj of current().harvest?.objects||[])add(obj.x,'quest','#ffcf86',obj.y,obj.label);
@@ -2289,21 +2291,21 @@ window.LeafRoads=(()=>{
  const districtsInAtlas=Object.keys(rangeArt);
  // Five individual finds followed by a cluster of three per chapter.
  const cluesByChapter=['stillwater','wordfall','unbound','vowelspring','pinewatch','reedveil','saltflight','nightpine','emberstep','tidebreak','cinderpit','openhand','dawnwall'];
- function clue(g,j,x,t,n,total,done,copy=false){
-  const art=scenery(j),atlas=copy?art.copy:art.clues;
+ function clue(g,j,x,t,n,total,done,copy=false,side=false){
+  const art=scenery(j),atlas=side?art.prop:copy?art.copy:art.clues;
   if(!atlas?.naturalWidth)return;
-  const c=copy?8:art.first+(total===3?4+n:j.i-1);
+  const c=side?art.cell:copy?8:art.first+(total===3?4+n:j.i-1);
   const h=copy?71:total===3?78:66;
   g.save();g.translate(x,566);
   g.fillStyle='#11121c77';g.beginPath();g.ellipse(0,6,27,5,0,0,Math.PI*2);g.fill();
   if(done)g.globalAlpha=.4;
   else{
    const shine=g.createRadialGradient(0,-22,0,0,-22,50);
-   shine.addColorStop(0,copy?'#8adfffbc':'#ffed9cb5');shine.addColorStop(1,'#ffda7e00');
+   shine.addColorStop(0,copy||side?'#8adfffbc':'#ffed9cb5');shine.addColorStop(1,'#ffda7e00');
    g.fillStyle=shine;g.fillRect(-50,-72,100,100);
    for(let i=0;i<3;i++){
     const s=(t*.43+i/3)%1,y=-Math.round(72*s),xx=Math.round(28*Math.sin(n+i*2.2+2*s));
-    g.fillStyle=copy?'#bcf9ff':'#fff7bf';g.globalAlpha=Math.sin(s*Math.PI);
+    g.fillStyle=copy||side?'#bcf9ff':'#fff7bf';g.globalAlpha=Math.sin(s*Math.PI);
     g.fillRect(xx-3,y,8,2);g.fillRect(xx,y-3,2,8);
    }
    g.globalAlpha=1;
@@ -2331,6 +2333,11 @@ window.LeafRoads=(()=>{
   f:['water','courtyard',16,13,8,10],v:['water','village',7,14,7,9]
  };
  const bankBounds=[[12,280],[350,618],[694,968],[2,298],[412,616],[687,954],[139,328],[376,610],[655,927]];
+ const fieldProps={
+  vowelspring:{1:[2,4],2:[1,9],3:[3,13],5:[2,9]},
+  nightpine:{1:[2,10],2:[2,8],4:[4,5],5:[4,9]},
+  openhand:{1:[6,12],2:[4,3],4:[4,7],5:[3,12]}
+ };
  const scenes=new Map();
  function scenery(j){
   const uid=j.key+'-'+j.i;
@@ -2355,7 +2362,10 @@ window.LeafRoads=(()=>{
   const clues=clueRow>=0&&i>0&&i<6?texture(root+'clues'+(clueRow>>1)):null;
   const copy=j.story&&clues?(clueRow===12?clues:texture(root+'clues6')):null;
   const images=[...new Set([vista,near,floor,ledge,clues,copy].filter(Boolean))];
-  const art={images,vista,near,bank,mat,floor,ledge,clues,copy,first:(clueRow&1)*8,
+  const prop=fieldProps[j.key]?.[i];
+  const extra=prop&&texture(root+'clues'+prop[0]);
+  if(extra&&!images.includes(extra))images.push(extra);
+  const art={images,vista,near,bank,mat,floor,ledge,clues,copy,prop:extra,cell:prop?.[1],first:(clueRow&1)*8,
    top:page?(index%2?521:7):120,offset:47*i+179*(n+1)};
   if(scenes.size>=3)scenes.delete(scenes.keys().next().value);
   scenes.set(uid,art);return lastScene=art;
@@ -2716,6 +2726,19 @@ window.LeafRoads=(()=>{
     actor(g,resident.name,actorX(),t);
     Story.npcName?.(g,resident.name,actorX(),412);
    }
+   const request=window.LeafDispatch?.spot();
+   if(request&&Math.abs(request.x-cam-W/2)<W/2+160){
+    const {x,name,mark,field}=request;
+    const nearby=close(x,field?108:144);
+    if(field){
+     clue(g,j,x,t,1,1,false,false,true);
+     if(canPrompt)tag(g,x,nearby?387:452,name+(nearby?' · '+Story.control('talk'):' · 조사'),'#95e2ff');
+    }else{
+     actor(g,name,x,t);
+     Story.npcName?.(g,name,x,412,undefined,mark);
+     if(canPrompt&&nearby)tag(g,x,321,Story.control('talk')+' · '+request.pack.title,'#95e2ff');
+    }
+   }
    const meeting=window.LeafFieldStories?.field();
    if(meeting)witness(g,meeting,map,t,canPrompt);
    if(q?.map===map.storyId&&(!meeting||!meeting.choice&&count()===0)){
@@ -2784,7 +2807,7 @@ window.LeafRoads=(()=>{
   const canvas=document.createElement('canvas');canvas.width=416;canvas.height=332;
   canvas.setAttribute('aria-label',current().name+' · '+name);
   const g=canvas.getContext('2d'),j=current().journey,art=scenery(j);
-  const f=face(name),head=f&&fieldPage(f.page),c=art.first+j.i-1;
+  const f=face(name),head=f&&fieldPage(f.page),c=art.first+Math.max(0,j.i-1);
   g.imageSmoothingEnabled=false;
   function render(){
    g.fillStyle='#18353e';g.fillRect(0,0,416,332);
@@ -2865,10 +2888,10 @@ window.LeafRoads=(()=>{
   }
  }
 
- function caseArt(){
-  const art=scenery(current().journey),cell=art.first+6;
+ function caseArt(side=false){
+  const art=scenery(current().journey),sheet=side?art.prop:art.clues,cell=side?art.cell:art.first+6;
   return {
-   icon(g){if(art.clues?.naturalWidth)g.drawImage(art.clues,cell%4*104,Math.floor(cell/4)*104,104,104,0,0,104,104)},
+   icon(g){if(sheet?.naturalWidth)g.drawImage(sheet,cell%4*104,Math.floor(cell/4)*104,104,104,0,0,104,104)},
    draw(g){if(art.vista?.naturalWidth)g.drawImage(art.vista,Math.floor((art.vista.naturalWidth-960)/2),art.top+54,960,376,0,0,960,376)}
   };
  }

@@ -1,0 +1,100 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const vm=require('node:vm'),fs=require('node:fs');
+const {world,flush}=require('./second-sim.cjs');
+const roles=['mage','archer','fighter'];
+function setup(job){
+ const c=world(job),j=c.p.story.journal,route=c.LeafJobChapters.paths[job],key=route.at(-1);
+ Object.assign(c.p,{job,x:1830,y:574,level:25,hp:150});
+ j.pilgrimage=Object.fromEntries(route.slice(0,3).map(k=>[k,{step:13,count:0,seen:[]}]));
+ c.save=()=>true;c.immune=0;
+ for(const id of ['dispatch',...roles.map(r=>'dispatch-'+r)]){
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/'+id+'.js','utf8'),c,{filename:id});
+ }
+ c.StoryEvents.play=async steps=>{
+  steps.filter(s=>s.type==='choice').forEach(s=>s.select(c.option??0));
+  return c.outcome||'complete';
+ };
+ c.LeafRoads={...c.LeafRoads,caseArt:()=>({})};
+ c.LeafEpisodes={open:async(id,a,valid,_,f)=>{
+  assert(valid());assert.equal(f.scene.goals.length,3);assert.equal(id,'dispatch:'+key+':'+c.MAPS[c.p.map].journey.i);
+  if(c.partial)a.episode.state={step:1};else a.episode.won=true;
+  return !c.partial;
+ }};
+ const enter=(i=0)=>{
+  c.loadMap(c.Story.ids[key+(i?'_'+i:'')]);
+  c.p.y=574;c.p.x=c.LeafDispatch.spot()?.x??1830;
+ };
+ enter();
+ const say=async()=>{assert.equal(c.LeafRoads.talk(),true);await flush()};
+ return {c,key,enter,say,rows:()=>c.LeafJobChapters.log().filter(q=>q.id.startsWith('dispatch:')),book:()=>c.p.story.journal.dispatch?.[key]};
+}
+for(const job of roles){
+ test(job+' dispatch · prior saves, unlock and optional acceptance',async()=>{
+  const {c,key,rows,book,say,enter}=setup(job);
+  assert.equal(c.LeafDispatch.spot().mark,'sideOffer');
+  assert.equal(rows().length,4);assert(rows().every(q=>q.status==='available'&&q.id.includes(key)));
+  assert(c.LeafRoads.dialogueFace(c.LeafDispatch.spot().name));
+  c.p.level=24;assert(!rows().length&&!c.LeafDispatch.spot());c.p.level=25;
+  const prior=c.p.story.journal.pilgrimage[c.LeafJobChapters.paths[job][2]];
+  prior.step=12;assert(!rows().length&&!c.LeafDispatch.spot());prior.step=13;
+  enter(1);assert(!c.LeafDispatch.spot());enter();
+  c.option=1;await say();assert(!book());c.option=0;
+  c.outcome='skip';await say();assert(!book());c.outcome='complete';
+  c.save=()=>false;await say();assert(!book());c.save=()=>true;
+  await say();assert(rows().every(q=>q.status==='active'));
+  const start=JSON.stringify(book());await say();assert.equal(JSON.stringify(book()),start);
+  assert.equal(c.xp,0);
+ });
+ test(job+' dispatch · 4 sites out of order, resume, partial and combined reports, return after promotion',async()=>{
+  const {c,key,enter,say,rows,book}=setup(job);
+  const chapter=JSON.stringify(c.p.story.journal.pilgrimage);
+  await say();
+  const sites=rows().map(q=>c.MAPS[q.map].journey.i).reverse();
+  assert.equal(new Set(sites).size,4);
+  for(const i of [0,1,2,3,4,5,6]){
+   enter(i);const site=c.LeafDispatch.spot(),map=c.MAPS[c.p.map];
+   if(!i)continue;
+   if(!map.journey.hunt){assert(!site);continue}
+   assert.equal(site.field.i,i);assert.equal(site.key,key);
+   assert(c.LeafRoads.miniMarkers().some(m=>m.x===site.x&&m.name===site.name));
+   assert(c.LeafRoads.gatherNodes(map).every(n=>Math.abs(n.x-site.x)>155));
+   assert((map.traversal?.climbs||[]).every(n=>Math.abs(n.x-site.x)>110));
+  }
+  enter(5);c.partial=true;await say();assert.equal(c.immune,1.8);
+  assert.equal(rows().at(-1).objectives[0].count,1);
+  assert(!book().marks[5].won);c.partial=false;c.p.story=JSON.parse(JSON.stringify(c.p.story));
+  for(const [n,i] of sites.entries()){
+   enter(i);const site=c.LeafDispatch.spot();
+   c.p.x=site.x+130;assert.equal(c.LeafDispatch.talk(),false);c.p.x=site.x;
+   await say();assert(!c.LeafDispatch.spot());assert(book().marks[i].won);assert(!book().paid[i]);
+   assert.equal(rows().find(q=>q.level===24+i).status,'ready');
+   if(!n){
+    assert.equal(c.xp,0);enter();assert.equal(c.LeafDispatch.spot().mark,'report');
+    c.p.level=29;
+    c.outcome='skip';await say();assert.equal(c.xp,580);
+    await say();assert.equal(c.xp,580);assert.equal(rows().at(-1).status,'completed');
+    c.outcome='complete';
+   }
+  }
+  enter();c.p.level=30;c.p.secondJob='advanced';
+  assert.equal(rows().filter(q=>q.status==='ready').length,3);
+  const reward=rows().reduce((sum,q)=>sum+q.reward.xp,0);
+  await say();assert.equal(c.xp,reward);assert(rows().every(q=>q.claimed));
+  assert.equal(c.LeafDispatch.spot().mark,null);await say();assert.equal(c.xp,reward);
+  assert.equal(JSON.stringify(c.p.story.journal.pilgrimage),chapter);
+  assert.equal(Object.keys(book().paid).length,4);
+ });
+ test(job+' dispatch · no report on death, cancel, slot change, interrupted dialogue or duplicate input',async()=>{
+  const {c,book,say,enter}=setup(job);await say();enter(1);await say();enter();
+  c.outcome='cancel';await say();assert.equal(c.xp,0);c.outcome='complete';
+  for(const prop of ['activeCharacterSlot','hp','map','story']){
+   const target=prop==='activeCharacterSlot'?c:c.p,old=target[prop];
+   assert(c.LeafDispatch.talk());assert.equal(c.LeafDispatch.talk(),false);
+   target[prop]=prop==='story'?structuredClone(old):prop==='hp'?0:old+1;
+   await flush();target[prop]=old;
+   assert.equal(c.xp,0);assert(!book().paid[1]);
+  }
+  await say();assert.equal(c.xp,500);
+ });
+}

@@ -422,6 +422,7 @@ window.LeafJobChapters=(()=>{
    rows.push({id:'oath:'+job(),level:10,type:'main',title:'첫 번째 맹세',npc:who,map:id,region:MAPS[id]?.name,
     description:who+' 교관과 대화',status:'active',objectives:[{kind:'talk',label:who+' 교관과 대화',count:0,total:1}],claimed:false,reward:null});
   }
+  rows.push(...(window.LeafDispatch?.log()||[]));
   for(const key of paths[job()])if(journal().surveys?.[key]||at(key))rows.push(...(survey(key)||[]));
   return rows.concat(masteryLog());
  }

@@ -1,0 +1,132 @@
+'use strict';
+// Independent of the chapter counter. Each field can be solved in any order.
+// Only a return to the client turns a win into a one-time XP receipt.
+window.LeafDispatch=(()=>{
+ const packs=new Map(),anchors=new WeakMap(),clientX=1830;
+ let busy=false;
+ function register(key,pack){
+  if(!key||packs.has(key)||!pack.npc||!pack.intro?.length||!pack.ending?.length||
+    pack.fields?.length!==4||new Set(pack.fields.map(f=>f.i)).size!==4||
+    pack.fields.some(f=>!Number.isInteger(f.i)||f.i<1||f.i>5||!f.object||!f.scene?.goals?.length||!f.done?.length||!f.lead?.length))
+   throw Error('지역 의뢰 등록 오류 '+key);
+  packs.set(key,pack);
+ }
+ const journal=()=>p.story?.journal;
+ const receipt=key=>journal()?.dispatch?.[key];
+ const unlocked=key=>p.level>=25&&packs.has(key)&&LeafJobChapters.eligible(key);
+ const pending=(book,f)=>book?.marks?.[f.i]?.won===true&&!book.paid?.[f.i];
+ const id=(key,f)=>'dispatch:'+key+':'+f.i;
+ const amount=f=>Math.round(xpToNextLevel(24+f.i)*.2);
+ function log(){
+  const rows=[];
+  for(const [key,pack] of packs){
+   const book=receipt(key),town=Story.ids[key];
+   if((!book&&town!==p.map)||!unlocked(key))continue;
+   for(const f of pack.fields){
+    const mark=book?.marks?.[f.i],claimed=!!book?.paid?.[f.i],ready=pending(book,f);
+    const status=claimed?'completed':!book?'available':ready?'ready':'active';
+    const field=Story.ids[key+'_'+f.i],map=status==='active'?field:town;
+    const total=f.scene.goals.length,done=ready||claimed;
+    const count=done?total:Math.max(0,Math.min(total-1,Number(mark?.state?.step)||0));
+    const npc=pack.npc,label=ready?npc+'에게 보고':f.object+' 조사';
+    const description=pack.title+'\n'+MAPS[field].name+' 오른쪽 입구 근처에서 '+f.object+' 조사.\n'+
+     '순서는 자유예요. 마친 일부터 '+npc+'에게 보고하세요.';
+    rows.push({id:id(key,f),type:'side',npc,level:24+f.i,title:f.scene.title,map,requestMap:town,region:MAPS[map].name,
+     status,claimed,description,reward:{xp:amount(f),coins:0,items:[]},objectives:[{kind:ready?'talk':'inspect',label,count,total}]});
+   }
+  }
+  return rows;
+ }
+ function anchor(map){
+  if(anchors.has(map))return anchors.get(map);
+  const avoid=[...LeafRoads.gatherNodes(map),...(map.traversal?.climbs||[])];
+  const gaps=[560,640,475,730,415];
+  const score=d=>Math.min(210,...avoid.map(n=>Math.abs(map.width-d-n.x)));
+  gaps.sort((a,b)=>score(b)-score(a));
+  const x=map.width-gaps[0];anchors.set(map,x);return x;
+ }
+ function spot(){
+  const map=MAPS[p.map],j=map?.journey;
+  if(!j||!unlocked(j.key))return;
+  const {key,i}=j,pack=packs.get(key),book=receipt(key);
+  if(!i)return {key,pack,book,x:clientX,name:pack.npc,mark:!book?'sideOffer':pack.fields.some(f=>pending(book,f))?'report':null};
+  if(!book||!j.hunt||book.paid?.[i]||book.marks?.[i]?.won)return;
+  const field=pack.fields.find(f=>f.i===i);
+  if(field)return {key,pack,book,x:anchor(map),name:field.object,field,mark:'sideOffer'};
+ }
+ function dialogue(pack,lines,ending=false){
+  return {type:'dialogue',lines:lines.map((s,n)=>{
+   const me=s.startsWith('@'),speaker=me?'모험가':pack.npc;
+   return {speaker,npcId:me?'player':speaker,line:me?s.slice(1):s,roadSpeaker:!me,
+    expression:ending&&!me&&n===lines.length-1?'happy':'neutral'};
+  })};
+ }
+ const ok=result=>result==='complete'||result==='skip';
+ function meet(pack,lines,ending){
+  const side=p.x<clientX?-1:1,d=94-Math.abs(p.x-clientX),steps=[];
+  if(d>2)steps.push({type:'walk',x:clientX+94*side,ms:Math.max(90,Math.round(d*1000/260))});
+  steps.push({type:'face',dir:-side},dialogue(pack,lines,ending));
+  return StoryEvents.play(steps);
+ }
+ async function town({key,pack,book},valid){
+  if(!book){
+   if(!ok(await meet(pack,pack.intro))||!valid())return;
+   let pick=-1;
+   const result=await StoryEvents.play([{type:'choice',title:pack.title,
+    prompt:'사냥터 네 곳에서 부탁을 들어줄까요? 마친 곳부터 따로 보고할 수 있어요.',
+    options:['도울게요','나중에 올게요'],select:n=>{pick=n},landscape:()=>LeafRoads.witnessArt(pack.npc)}]);
+   if(result!=='complete'||pick!==0||!valid())return;
+   const ledger=journal().dispatch??={};
+   ledger[key]={version:1,marks:{},paid:{}};
+   if(save()===false){delete ledger[key];msg('의뢰를 저장하지 못했어요. 다시 말을 걸어 주세요.');return}
+   hud();msg(pack.title+' · 네 곳 중 어디부터 가도 좋아요.');return;
+  }
+  const ready=pack.fields.filter(f=>pending(book,f));
+  const next=pack.fields.find(f=>!book.paid[f.i]&&!ready.includes(f));
+  if(!ready.length){
+   msg(next?MAPS[Story.ids[key+'_'+next.i]].name+' · 오른쪽 입구 근처에서 '+next.object+' 조사':pack.title+' · 모두 마쳤어요.');return;
+  }
+  const lines=ready.flatMap(f=>f.done);
+  if(!next)lines.push(...pack.ending);
+  if(!ok(await meet(pack,lines,!next))||!valid())return;
+  let xp=0,n=0;
+  for(const f of ready)if(pending(book,f)){
+   book.paid[f.i]=amount(f);xp+=book.paid[f.i];n++;
+  }
+  if(!n)return;
+  gainXP(xp);save();hud();msg(pack.title+' · '+n+'건 보고  +'+xp+' EXP');
+ }
+ async function visit({key,pack,book,field:f},valid){
+  const mark=book.marks[f.i]??={version:1};
+  const check=()=>valid()&&book.marks[f.i]===mark&&!book.paid[f.i];
+  if(!mark.read){
+   if(!ok(await StoryEvents.play([dialogue(pack,f.lead)]))||!check())return;
+   mark.read=true;
+  }
+  const reward=pack.npc+'에게 돌아가 보고하세요. 다른 곳을 먼저 둘러봐도 좋아요.';
+  const art={...LeafRoads.caseArt(true),scene:f.scene,area:MAPS[p.map].name+' · '+pack.title,reward};
+  await LeafEpisodes.open(id(key,f),{episode:mark},check,null,art);
+  if(!check())return;
+  hud();msg(mark.won?reward:f.object+' · 이 자리에서 이어 할 수 있어요.');
+ }
+ async function play(site){
+  const hero=p,slot=activeCharacterSlot,room=p.map,story=p.story,log=journal();
+  const valid=()=>started&&p===hero&&p.story===story&&p.map===room&&activeCharacterSlot===slot&&p.hp>0&&
+   !window.leafLoading&&journal()===log&&receipt(site.key)===site.book&&unlocked(site.key);
+  busy=true;
+  try{
+   if(site.field)await visit(site,valid);
+   else await town(site,valid);
+  }finally{
+   busy=false;
+   if(site.field&&valid()&&typeof immune==='number')immune=Math.max(immune,1.8);
+  }
+ }
+ function talk(){
+  const site=spot();
+  if(!site||Math.abs(p.y-GROUND)>=20||Math.abs(p.x-site.x)>(site.field?108:144))return false;
+  if(busy||!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return false;
+  void play(site);return true;
+ }
+ return Object.freeze({register,log,spot,talk});
+})();
