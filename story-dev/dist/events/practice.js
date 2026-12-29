@@ -102,6 +102,12 @@ window.LeafPractice=(()=>{
  const original=castJobSkill;
  castJobSkill=function(id){
   const actor=p,slot=activeCharacterSlot,room=p?.map;
+  if(actor?.job&&!actor.secondJob&&window.LeafFirstTrails){
+   const event=LeafFirstTrails.start(id),prior=action,mp=actor.mp;
+   const accepted=original(id);
+   if(event&&accepted===true&&actor===p&&activeCharacterSlot===slot&&p.map===room&&action!==prior&&action?.kind===id&&p.mp<mp)LeafFirstTrails.found(event);
+   return accepted;
+  }
   if(!eligible()||!actor.jobSkills?.[id]||JOB_SKILLS[id]?.type!=='active'||!advancementSkills().includes(id)||jobCooldowns[id]>0)return original(id);
   const mp=actor.mp,previous=action;
   const accepted=original(id);
