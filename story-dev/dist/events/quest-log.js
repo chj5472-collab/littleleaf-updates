@@ -93,7 +93,8 @@ window.LeafQuestLog=(()=>{
     if(type==='main')return rows.at(-1);
     return j.pins.map(id=>rows.find(q=>q.id===id)).find(Boolean)??rows.find(q=>q.id.startsWith('dispatch:')&&q.map===p.map)??
      rows.find(q=>q.status==='active'&&q.fieldNote&&q.map===p.map)??
-     rows.find(q=>q.status==='ready'&&q.map===p.map)??rows[0];
+     rows.find(q=>q.status==='ready'&&q.map===p.map)??
+     rows.find(q=>q.id.startsWith('lastleaf:post:')&&q.map===p.map)??rows[0];
    });
    tracked.splice(0,tracked.length,...picked.filter(Boolean).map(q=>q.id));
   }

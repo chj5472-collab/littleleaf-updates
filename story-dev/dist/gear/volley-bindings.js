@@ -16,7 +16,10 @@ window.LeafVolleyBindings=(()=>{
   const old=p.bindings??{},keys={...old};
   for(let n=last-1;n>=first;n--){
    const src='job'+n;
-   keys['job'+(n+1)]=Object.hasOwn(old,src)?old[src]:defaults[src]??null;
+   // The original binding loader ignores the old DigitN placeholders.
+   // Resolve them before moving jobN or they claim a numbered quick slot.
+   const placeholder=p.bindingVersion!==3&&p.bindingVersion!==4&&n<=8&&old[src]==='Digit'+n;
+   keys['job'+(n+1)]=!placeholder&&Object.hasOwn(old,src)?old[src]:defaults[src]??null;
   }
   keys['job'+first]=null;
   p.bindings=keys;

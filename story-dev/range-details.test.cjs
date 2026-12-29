@@ -309,3 +309,14 @@ test('the paladin orb draws just once behind the player, leaving shield and spea
  assert.equal(code.split('drawHolyOrb(g);').length,2);
  assert.match(code,/function drawHolyWorld\(g\)\{\s*drawRevelationWorld\(g\);\s*drawGungnir\(g\);/);
 });
+test('at level 60 a rubbing is still accepted and recorded exactly once without promising more experience',async()=>{
+ const {c,start,roads,api}=world(),notes=[];start('stillwater');c.p.level=60;
+ c.msg=t=>notes.push(t);const j=c.p.story.journal;j.rubbings={stillwater:true};
+ const talk=async()=>{assert(roads.talk());await new Promise(setImmediate)};
+ await talk();const row=()=>api.archive().rows[2];
+ assert.equal(row().status,'ready');assert.equal(row().reward.xp,0);
+ await talk();assert.equal(row().status,'completed');assert.equal(row().reward.xp,0);
+ assert(!notes.join(' ').includes('EXP'));const receipt=j.surveys.stillwater;
+ const i=row().id.split(':')[2];assert.equal(receipt.paid[i],200);assert.equal(receipt.atCap[i],true);
+ const copy=JSON.stringify(receipt);await talk();assert.equal(c.p.xp,0);assert.equal(JSON.stringify(receipt),copy);
+});

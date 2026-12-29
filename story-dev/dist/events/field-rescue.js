@@ -241,7 +241,9 @@ window.LeafFieldRescue=(()=>{
    if(typeof levelUpPending!=='undefined')levelUpPending=pending;
    msg('피난길 보상을 저장하지 못했어요. 다시 말을 걸어 주세요.');return;
   }
-  const next=r.book.step!==stage?(stage===1?' · 두 번째 사냥터로 이동':' · 수호자 입구 확인'):'';
+  const target=35+5*r.chapter;
+  const next=r.book.step===stage?'':stage===1?' · 두 번째 사냥터로 이동':
+   p.level<target?' · '+target+'레벨 필요 · Q에서 의뢰 확인':' · 수호자 입구 확인';
   notice(r.title+' 완료 · 토벌 +'+points+'점'+next,true);hud();
  }
  function talk(play,credit){
