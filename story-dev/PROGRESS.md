@@ -2,6 +2,10 @@
 
 ## 2026-12-30 개발판 d57fa773 · 스킬 창
 
+[Windows 실행 파일과 검증 결과](checks/continuity/SKILL-CARDS.md) · [화면과 단축키 검사 기록](checks/continuity/compass/controls.json)
+
+Windows 자동 검사 2,104건 통과. c33bfa29에서 게임 파일 1개를 받았고, 다시 열 때 추가 다운로드는 없었다. 개발판은 v1.0.675와 별도 저장을 사용한다.
+
 마법사와 궁수가 22레벨에 1 SP를 회수해 새 기술을 배우고 스킬 창을 확인했다. 960×540, 1024×600, 1280×720, 1366×768, 1440×900에서 투자와 퀵슬롯 버튼이 스크롤 없이 보이고 다른 창에 가리지 않는지 브라우저에서 확인했다. 기존 2차 전직 단축키와 격투가 스킬은 유지했다.
 
 [스킬 창 검사](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52618790137) · [직전 버전 검사](checks/continuity/COMPASS.md)
