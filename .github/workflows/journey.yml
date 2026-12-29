@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        route: [warrior]
+        route: [archer]
     env:
       LEAF_ROUTE: ${{ matrix.route }}
       LEAF_PROFILE: test-user
@@ -27,10 +27,10 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: 'test-user/Default/Local Storage'
-          key: journey-v2-${{ matrix.route }}-${{ github.run_id }}
+          key: journey-v2-archer-52396502257
           restore-keys: journey-v2-${{ matrix.route }}-
-      - name: Play from character creation or the most recent in-game save
-        timeout-minutes: 300
+      - name: Check a copy of the completed archer save without replacing it
+        timeout-minutes: 14
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -55,12 +55,7 @@ jobs:
           $env:GAME="$dir/resources/dist"
           Copy-Item story-dev/dist/* $env:GAME -Recurse -Force
           node story-dev/patch.cjs $env:GAME $env:GAME
-          node story-dev/first-play.cjs
-      - uses: actions/cache/save@v4
-        if: always()
-        with:
-          path: 'test-user/Default/Local Storage'
-          key: journey-v2-${{ matrix.route }}-${{ github.run_id }}
+          node story-dev/postgame-play.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
