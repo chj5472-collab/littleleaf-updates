@@ -220,6 +220,19 @@ function atJob(job,keys){
  if(job!=='warrior'){assert.equal(motion.events,20);data.moving+=motion.walkSec;data.interaction+=motion.reserveSec+motion.actionSec}
  return data;
 }
+const duel=require('../return-journey/duels.json').battles;
+const careers={warrior:'darkKnight',mage:'druid',archer:'shadowArcher',fighter:'qigong'};
+// Convert the measured kill samples to basic-HP equivalents once.
+// Samples have no ecology bonus. Captains are treated as ordinary-origin.
+function units(v,xp){
+ const echo=(v.points-v.kills)/2;
+ const elite=(v.xp-v.points*xp)/(Math.round(1.65*xp)-xp);
+ assert([echo,elite,v.kills-echo-elite].every(n=>Number.isInteger(n)&&n>=0),'Unmatched sample '+v.job);
+ return v.kills+1.2*echo+.65*elite;
+}
+const skipCopy=ev('passage').match(/prompt:inRoom\?'([^']+)'[^\n]*\n\s*options:\[inRoom\?'([^']+)'[^\n]*?,'([^']+)'\]/);
+assert(skipCopy,'Check the in-room skip prompt');
+const skipChars=[...skipCopy.slice(1).join('')].length;
 const passage=LeafPassageStory.chapters.map((r,i)=>{
  const parts=(main?['brief','room1']:['brief','room1','room2','room3','finish','report']).flatMap(k=>LeafPassageStory.steps(i,k,{}));
  const words=parts.flatMap(v=>v.lines||[]);return {chars:sum(words.map(v=>v.line.length)),lines:words.length,duration:sum(parts.map(v=>v.ms||0))/1000};
@@ -234,19 +247,21 @@ function model(job,e,l,extra,mode){
  const pace=prev.earlyKpm[job]*knobs.earlySpeed[trial],rate=knobs.cps[trial],portalSeconds=knobs.portalSec[trial];
  const read=t=>t.chars/rate+advance*t.lines;
  const mix=mode==='slow'?1.5:mode==='fast'?.75:1;
- const rates=l.map((row,i)=>{
-  if(!i)return hist.combat.summary.kpm;
+ const rawRates=[],rates=l.map((row,i)=>{
+  if(!i)return rawRates[i]=hist.combat.summary.kpm;
   const sub=sample.find(s=>s.start===row.level);assert(sub);
   const paired=i===5?[sub,prior.samples.find(v=>v.job===job)]:[sub];
   const wall=sum(paired.map(v=>v.wall)),kills=sum(paired.map(v=>v.kills));
-  return kills*60/wall;
+  rawRates[i]=kills*60/wall;
+  return sum(paired.map(v=>units(v,row.xp)))*60/wall;
  });
  const dungeon=main?[]:l.map((r,i)=>sum(coefficients.map((factor,k)=>{
    const seconds=factor*60/rates[i]*mix,used=k<5?Math.min(8,seconds/1.42):0;
    return seconds-.42*used;
  })));
- const dWalk=main?0:6*((2400-285-128)*2+2400-285-150)/walk;
- const dStory=sum(passage.map(t=>read(t)+t.duration+(main?3:7*.86)));
+ const dWalk=main?0:6*((2400-310-128)*2+2400-310-150)/walk;
+ // Read shared copy once. Each menu title and confirmation cost another input.
+ const dStory=sum(passage.map((t,i)=>read(t)+t.duration+(main?read({chars:[...LeafPassageStory.chapters[i].title].length+(i?0:skipChars),lines:1}):7*.86)));
  const origins=story.originChars[job]-story.originChars.mage;
  const report=LastLeaf.homecoming[job].flatMap(t=>LastLeaf.lines(t));
  const bookText={chars:sum(report.map(t=>t.line.length))+origins,lines:report.length};
@@ -263,14 +278,16 @@ function model(job,e,l,extra,mode){
  // Town → 1 → 2 → 3 → keeper → town. New chapter from
  // the golden marker takes one transition, not two. Two for each return
  // story, one additional passage entrance per chapter, one initial arrival.
- const lateWalk=5*6+5+1+(main?0:2*5+6)+(earlyReport?4*l.length:0);
+ const lateWalk=5*6+5+1+6+(main?0:2*5)+(earlyReport?4*l.length:0);
+ // Count direct transfers separately. No load-only duration has been measured.
+ const skipTransfers=main?6:0,charged=lateWalk-skipTransfers;
  const lateFight=sum(l.map((r,i)=>r.equivalent*60/rates[i]*mix));
- const baseUnits=sum(l.map((r,i)=>sum(r.kills)*60/rates[i]*mix));
+ const baseUnits=sum(l.map((r,i)=>sum(r.kills)*60/rawRates[i]*mix));
  const q=knobs.goalSec[trial],act=knobs.interactSec[trial],detour=2*knobs.detoursPerArea[trial];
  const manage=knobs.manageSec[trial],shops=knobs.equipmentStops[trial],train=knobs.extraPromotionStops[trial];
  const earlyBoss=job==='warrior'?3:4;
  const earlyBosses=earlyBoss*knobs.bossSec[trial];
- const lateBosses=sum(l.slice(0,5).map((v,i)=>knobs.bossSec[trial]*(knobs.lateBossStartFactor[trial]+i*knobs.lateBossIncrement[trial])))+prior.boss[job].seconds;
+ const lateBosses=sum(l.slice(0,5).map((v,i)=>knobs.bossSec[trial]*(knobs.lateBossStartFactor[trial]+i*knobs.lateBossIncrement[trial])))+duel[careers[job]].win.seconds;
  const m={
    dock:sum(prev.observedOpeningSec.flatMap(t=>Object.values(t))),
    earlyHunt:sum(e.regular)*60/pace,earlyBosses,
@@ -281,7 +298,7 @@ function model(job,e,l,extra,mode){
    earlyPrep:(4*shops+2*train)*manage,
    lateFight,lateBosses,
    lateText:sum(story.late.map(t=>read(t)+(t.cutSec||0)))+read(bookText)+read(story.lastMemory[job]),
-   latePortal:(lateWalk+6*detour)*portalSeconds,
+   latePortal:(charged+6*detour)*portalSeconds,
    // In addition to rescue posts the player must accept and hand in each
    // rescue, then request and deliver each villager errand. Only direct inputs.
    lateEvents:main?6*4*act:sum(late.map(t=>t.actions))*act+(12*2+6*2)*1.5,
@@ -292,12 +309,12 @@ function model(job,e,l,extra,mode){
    ...(escort?{lateEscort:sum(escort.map(t=>read(t)+t.moves*moveSeconds[trial]+escortUseSeconds))}:{}),
    latePrep:6*shops*manage,
    dungeonStory:dStory,dungeonWalk:dWalk,dungeonFight:sum(dungeon),
-   retry:knobs.failedBossesPerChapter[trial]*(earlyBosses+lateBosses+(earlyWalk+lateWalk)/2*portalSeconds)
+   retry:knobs.failedBossesPerChapter[trial]*(earlyBosses+lateBosses+(earlyWalk+charged)/2*portalSeconds)
  };
  const byPart=Object.fromEntries(Object.entries(m).map(([k,v])=>[k,v/60]));
  const minutes=sum(Object.values(m))/60;
  const byZone=Object.fromEntries(['dock','early','late','dungeon','retry'].map(k=>[k,sum(Object.entries(byPart).filter(([key])=>key.startsWith(k)).map(([,n])=>n))]));
- return {minutes,byPart,byZone,earlyWalk,lateWalk,rates,evenHPMinutes:baseUnits/60,lateHuntOld:sum(late.map(t=>t.hunt))/60,rate,portalSeconds};
+ return {minutes,byPart,byZone,earlyWalk,lateWalk,skipTransfers,rates,rawRates,evenHPMinutes:baseUnits/60,lateHuntOld:sum(late.map(t=>t.hunt))/60,rate,portalSeconds};
 }
 (async()=>{
  const output={...(main?{route:'main'}:{}),inputs:{cps,advance,walk,portal,lateSamples:field.length,lateWall:sum(field.map(v=>v.wall)),lateKills:sum(field.map(v=>v.kills)),
@@ -308,7 +325,7 @@ function model(job,e,l,extra,mode){
   const e=await early(job),arr=await late(job,e.carry,main?0:40),noHunt=main?arr:await late(job,e.carry,0),text=atJob(job,e.keys);
   const cases=Object.fromEntries(['fast','base','slow'].map(k=>[k,model(job,e,arr,text,k)]));
   const {minutes,byPart,byZone,earlyWalk,lateWalk,rates}=cases.base;
-  const secondary=Object.fromEntries([['noField2',model(job,e,noHunt,text,'base').minutes],['allPortals',(earlyWalk+lateWalk+20)*portal/60],
+  const secondary=Object.fromEntries([['noField2',model(job,e,noHunt,text,'base').minutes],['allPortals',(earlyWalk+lateWalk-cases.base.skipTransfers+20)*portal/60],
    ['noHPRatio',minutes-byPart.lateFight+cases.base.evenHPMinutes],['huntScaled1_5',minutes+.5*(byPart.lateFight+byPart.dungeonFight)]]);
   if(main){
    assert(arr.every(r=>r.kills[1]===0));assert.equal(e.dispatch,0);

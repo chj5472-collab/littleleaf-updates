@@ -784,15 +784,58 @@ window.LeafFinale=(()=>{
   }
  }
  const dialogue=text=>({type:'dialogue',lines:lines(text)});
+ // Draw the remembered room behind the dialogue, under the existing
+ // letterbox and fades. The real map and the saved position stay at the well.
+ function supperScene(steps){
+  if(typeof ElinaHome==='undefined'||typeof StoryField==='undefined'||typeof hero!=='function')return;
+  const root=document.getElementById('leaf-scene');
+  const visit=steps.find(s=>s.supper==='in'),leave=steps.find(s=>s.supper==='out');
+  if(!root||!visit||!leave)return;
+  const [room,elina]=ElinaHome.images();
+  const plate=document.createElement('canvas');
+  plate.id='lastleaf-supper';plate.width=1280;plate.height=720;
+  plate.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#100f12;pointer-events:none';
+  plate.setAttribute('aria-hidden','true');
+  const g=plate.getContext('2d');
+  let raf=0,ended=false,last=-Infinity;
+  function clear(){ended=true;cancelAnimationFrame(raf);plate.remove()}
+  function draw(t){
+   if(ended)return;
+   raf=requestAnimationFrame(draw);
+   if(t-last<33||!room.naturalWidth||!elina.naturalWidth)return;
+   last=t;
+   g.save();
+   try{
+    g.imageSmoothingEnabled=false;
+    g.scale(1.16,1.16);g.translate(-99,-190);
+    ElinaHome.draw(g);
+    for(const x of [510,794]){
+     g.fillStyle='#421a0a67';g.beginPath();g.ellipse(x,567,39,7,0,0,Math.PI*2);g.fill();
+    }
+    g.save();g.translate(794,567);g.scale(ElinaHome.actorScale,ElinaHome.actorScale);
+    StoryField.drawElina(g,0,0,-1,t*.001);g.restore();
+    const scale=ElinaHome.actorScale*(typeof fieldArtScale==='undefined'?1:fieldArtScale.player);
+    g.translate(510,567);g.scale(p.dir<0?-scale:scale,scale);
+    hero(g,0,0,.85,0,null);
+    if(!plate.isConnected)root.prepend(plate);
+   }catch(error){
+    // Keep the scene and its normal skip controls usable on a missing layer.
+    clear();console.warn('Supper scene unavailable',error);
+   }finally{g.restore()}
+  }
+  visit.update=()=>{if(!raf&&!ended)draw(performance.now())};
+  leave.update=u=>{if(u>=1)clear()};
+  return clear;
+ }
  function credits(){
-  return [{type:'fade',opacity:1,ms:1100},{type:'actor',ms:4200,update:t=>{
+  return [{type:'fade',opacity:1,ms:1100,supper:'out'},{type:'actor',ms:4200,update:t=>{
    const el=document.getElementById('lastleaf-credits');if(el)el.style.opacity=String(Math.min(1,t*6,(1-t)*6));
   }},{type:'fade',opacity:0,ms:900}];
  }
  async function play(steps,commit,final=false){
   if(pending)return;
   const owner=p,slot=activeCharacterSlot,map=p.map,s=current(),token={};pending=token;
-  let card;
+  let card,closeRoom;
   try{
    if(now().finale?.stage===0&&p.y===GROUND&&steps[0]?.type==='dialogue'){
     const x=[650,850].find(near);
@@ -804,6 +847,7 @@ window.LeafFinale=(()=>{
    }
    if(final&&typeof leafSound!=='undefined')leafSound.setTheme(map,'tomorrow');
    if(final&&typeof document!=='undefined'){
+    closeRoom=supperScene(steps);
     card=document.createElement('div');card.id='lastleaf-credits';
     card.style.cssText='position:absolute;inset:0;background:#071a19;color:#ffe8ac;font:bold clamp(18px,3vw,48px) Georgia,serif;display:grid;place-content:center;white-space:pre-line;line-height:1.8;text-align:center;opacity:0;pointer-events:none;z-index:30';
     card.textContent='LITTLE LEAF\n내일, 다시 햇살잎에서\n\n기획 · 제작   효진\n모험가   '+custom.name;
@@ -813,7 +857,7 @@ window.LeafFinale=(()=>{
    if(!['complete','skip'].includes(result)||p!==owner||activeCharacterSlot!==slot||p.map!==map||current()!==s)return;
    commit();save();hud();return true;
   }finally{
-   card?.remove();
+   closeRoom?.();card?.remove();
    if(pending===token){
     pending=null;
     if(final&&started&&p===owner&&slot===activeCharacterSlot&&p.map===map&&typeof leafSound!=='undefined')
@@ -844,7 +888,7 @@ window.LeafFinale=(()=>{
   }
   let response;
   const choice={...LastLeaf.choices[c],type:'choice',select:n=>{response=n}};
-  const discovery=dialogue(LastLeaf.discoveries[c]||memory(c,rows[c].clue));
+  const discovery=dialogue((scene&&LastLeaf.afterPuzzle?.[c])||LastLeaf.discoveries[c]||memory(c,rows[c].clue));
   // A cutscene skip must still show the player's decision. The separate
   // decision panel retains its explicit "Esc 지나가기" control.
   if(scene){
@@ -864,11 +908,14 @@ window.LeafFinale=(()=>{
   const memory=gift?.choice===0?'나 아주머니, 이것 좀 보세요. 이제는 발끝도 안 들어가요.|엘+그 실내화를 아직 갖고 있었니? 일부러 한 치 크게 만들었는데.|나 다음에는 제가 아주머니 신을 사 올게요. 발 크기 좀 재도 돼요?|엘 그래. 저기 실타래 좀 가져오렴.':
    gift?.choice===1?'엘 문 너머에 있던 아이한테 뭐라고 했니?|나 천천히 와도 된다고요. 그랬더니 뛰어가는 소리가 났어요.|엘+너도 늘 그랬어. 천천히 오란 말만 들으면 뛰어오더라.|나 ……문을 열어 두고 기다려 주셨으니까요.':'';
   const notebook=window.LeafGroves?.ending?.(p);
+  const tea=current().books[4]?.episode;
   const allLetters=current().books.filter(b=>b?.posted).length===6;
   const walk=p.y===GROUND?[{type:'walk',x:545,ms:Math.max(480,Math.abs(p.x-545)*5)}]:[];
-  return [...walk,{type:'focus',x:600,zoom:1.15,ms:640},dialogue(ending[0]),
+  return [...walk,{type:'focus',x:600,zoom:1.15,ms:640},
+   {type:'fade',opacity:1,ms:470},{type:'fade',opacity:0,ms:610,supper:'in'},dialogue(ending[0]),
    {type:'fade',opacity:1,ms:650},{type:'wait',ms:4800,still:'assets/story/finale/homecoming.webp'},
    {type:'fade',opacity:0,ms:850},dialogue(ending[1]),
+   ...(tea?.won&&tea.state?.extra===true?[dialogue('엘 작은 잔을 하나 더 꺼내 놨더구나. 누가 오기로 했니?|나 아주머니 거예요. 맨날 제가 다 먹고 나서야 앉으셨잖아요.|엘 그럼 빵부터 잘라 줄게.|나 오늘은 제가 자를게요. 차 식기 전에 앉아요.')]:[]),
    ...(window.LeafEscort?.finished?.(current().books[5])?
     [dialogue('엘 심부름을 보내면 넌 꼭 두 번씩 인사를 했잖니.|나 아주머니도 두 번째엔 반대 손으로 흔들어 주셨잖아요.|엘+네가 모퉁이를 돌 때쯤엔 나도 팔이 아팠거든.|나+……저도 오늘 그랬어요.')]:[]),
    ...(memory?[dialogue(memory)]:[]),
@@ -1040,7 +1087,8 @@ window.LeafFinale=(()=>{
     const reply=LastLeaf.choices[c].replies[a.response];
     const memoryOfHome=LastLeaf.homecoming[p.job]?.[c];
     const passage=window.LeafPassage?.scene(c,'report');
-    void play([...(passage?.steps||[]),dialogue(r.report),...(memoryOfHome?[dialogue(memoryOfHome)]:[]),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
+    const report=final&&passage&&LastLeaf.remembered||r.report;
+    void play([...(passage?.steps||[]),dialogue(report),...(memoryOfHome?[dialogue(memoryOfHome)]:[]),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
      if(a.step!==5)return;
      if(p.level>=60)a.reportAtCap=true;
      a.step=6;p.coins+=600+c*200;
