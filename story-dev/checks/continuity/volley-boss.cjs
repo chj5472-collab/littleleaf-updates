@@ -45,9 +45,9 @@ async function check(browser,job){
   assert.equal(state.h,128);assert.equal(state.w,59);
   if(!mage)await page.keyboard.press(state.up,{delay:32});
   await page.keyboard.press(state.code,{delay:38});await page.waitForTimeout(1260);
-  const hits=await page.evaluate(id=>({events:events47,mp:p.mp,cd:jobCooldowns[id],ready:bombReady}),id);
+  const hits=await page.evaluate(id=>({volt:elementalStatusRemaining(mobs.find(m=>m.alive&&m.roadBoss),"volt"),events:events47,mp:p.mp,cd:jobCooldowns[id],ready:bombReady}),id);
   console.log('VOLLEYBOSS',job,map,JSON.stringify(hits));
-  assert(hits.mp<state.mp&&hits.cd>0);
+  assert(hits.mp<state.mp&&hits.cd>0);assert.equal(hits.volt>0,mage);
   assert.deepEqual(hits.events.map(x=>x.kind),mage?[id]:[id,'bombArrow']);
   assert(hits.events.every(x=>x.delta>0));
   if(!mage){assert(hits.events[0].height>50);assert(!hits.ready)}

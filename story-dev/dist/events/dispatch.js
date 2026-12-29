@@ -31,7 +31,11 @@ window.LeafDispatch=(()=>{
     const total=f.scene.goals.length,done=ready||claimed;
     const count=done?total:Math.max(0,Math.min(total-1,Number(mark?.state?.step)||0));
     const npc=pack.npc,label=waiting?'25레벨에 '+npc+'에게 보고':ready?npc+'에게 보고':f.object+' 조사';
-    const description=pack.title+'\n'+MAPS[field].name+' 오른쪽 입구 근처에서 '+f.object+' 조사.\n'+
+    const description=claimed?npc+'에게 보고를 마쳤어요.':ready?pack.title+'\n'+
+     (waiting?'25레벨이 되면 ':'')+MAPS[town].name+' 교관 오른쪽의 '+npc+'에게 보고하세요.':
+     !book?pack.title+'\n'+MAPS[town].name+' 교관 오른쪽의 '+npc+'에게 먼저 부탁을 받으세요.\n'+
+       MAPS[field].name+' 오른쪽 입구 근처에서 '+f.object+' 조사.':
+     pack.title+'\n'+MAPS[field].name+' 오른쪽 입구 근처에서 '+f.object+' 조사.\n'+
      '순서는 자유예요. 25레벨부터 마친 일들을 '+npc+'에게 보고하세요.';
     rows.push({id:id(key,f),type:'side',npc,level:24+f.i,title:f.scene.title,map,requestMap:town,region:MAPS[map].name,
      status,claimed,description,reward:{xp:(claimed?book.atCap?.[f.i]:p.level>=60)?0:amount(f),coins:0,items:[]},objectives:[waiting?{kind:'level',label,count:p.level,total:25}:{kind:ready?'talk':'inspect',label,count,total}]});
@@ -47,11 +51,16 @@ window.LeafDispatch=(()=>{
   gaps.sort((a,b)=>score(b)-score(a));
   const x=map.width-gaps[0];anchors.set(map,x);return x;
  }
+ function client(key){
+  if(!unlocked(key))return;
+  const pack=packs.get(key),book=receipt(key);
+  return {key,pack,book,x:clientX,name:pack.npc,mark:!book?'sideOffer':p.level>=25&&pack.fields.some(f=>pending(book,f))?'report':null};
+ }
  function spot(){
   const map=MAPS[p.map],j=map?.journey;
   if(!j||!unlocked(j.key))return;
   const {key,i}=j,pack=packs.get(key),book=receipt(key);
-  if(!i)return {key,pack,book,x:clientX,name:pack.npc,mark:!book?'sideOffer':p.level>=25&&pack.fields.some(f=>pending(book,f))?'report':null};
+  if(!i)return client(key);
   if(!book||!j.hunt||book.paid?.[i]||book.marks?.[i]?.won)return;
   const field=pack.fields.find(f=>f.i===i);
   if(field)return {key,pack,book,x:anchor(map),name:field.object,field,mark:'sideOffer'};
@@ -133,5 +142,5 @@ window.LeafDispatch=(()=>{
   if(busy||!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return false;
   void play(site);return true;
  }
- return Object.freeze({register,log,spot,talk});
+ return Object.freeze({register,log,spot,talk,client});
 })();
