@@ -5,6 +5,7 @@ const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), a
 // The story route accepts choices offered during a main report, but no
 // side-quest XP. Keep the optional co-op combat separate from that route.
 const main=process.env.MAIN_JOURNEY==='1';
+const practice=process.env.WAYBOARD==='1';
 const earlyReport=!main&&process.env.EARLY_REPORT==='1';
 // Each chapter contains three boards. A move includes thinking time. Travel
 // to the boards is part of the regular field route, only add direct inputs.
@@ -59,11 +60,34 @@ function caldeon(){
  return {promotion,counts,gates,kills:30+sum(counts.map(r=>r[0]))+sum(gates),left:p.xp};
 }
 const city=caldeon(),grain=harvest({side:!main,spawnXP:city.left});
+// Count just the exercises needed for the last promotion. Use each live
+// journal amount and solve the scene with its own hint before crediting XP.
+// This is a simulation, not a keyboard speed measurement.
+function boardPractice(c,key,result){
+ vm.runInContext(ev('wayboard'),c);
+ c.LeafEpisodes={};
+ c.p.story.journal.wayboard={[key]:{}};
+ const client=c.LeafWayboard;
+ while(c.p.level<30){
+  const task=client.client(key);
+  if(!task)break;
+  const i=task.i,row=client.log().at(-1),xp=row.reward.xp;
+  assert.equal(row.status,'available');assert.equal(row.requestMap,c.p.map);
+  const scene=client.sceneFor(c.p.job,i),s=scene.initial();
+  let moves=0;
+  do{assert(++moves<=90,'Board hint loop')}while(!scene.act(s,scene.advice(s)).won);
+  const dialogue=story.board[c.p.job][i].slice(1,4);
+  const before=[c.p.level,c.p.xp];
+  c.p.story.journal.wayboard[key][i]={version:1,won:true,paid:xp,state:s};
+  c.gainXP(xp);
+  result.push({title:scene.title,moves,chars:[...dialogue.join('')].length,lines:dialogue.length,xp,before:before,after:[c.p.level,c.p.xp]});
+ }
+}
 async function early(job){
  const c=world(job);nativeXP(c);c.p.xp=job==='warrior'?grain.xp:launchXP;
  const keys=c.LeafJobChapters.paths[job],last=keys.at(-1),totals=keys.map(()=>0);
  const gain=c.gainXP;let dispatch=0;
- const training29={kills:0,remaining:0};
+ const board=[],training29={kills:0,remaining:0};
  c.gainXP=x=>{
   gain(x);
   const s=c.p.story.journal.surveys?.[last];
@@ -76,7 +100,11 @@ async function early(job){
  // chapter opens on a completed story, not a multiple of five. The only
  // remaining level check in this route is the second promotion at 30.
  const {levels,kills,extra}=await journey(c,0,{
-  get train(){return !!c.LeafJobChapters.active()?.current()?.promotion},
+  get train(){
+   const lastReport=!!c.LeafJobChapters.active()?.current()?.promotion;
+   if(practice&&lastReport&&c.p.level<30&&!board.length)boardPractice(c,last,board);
+   return lastReport;
+  },
   survey:!main,trainingCap:main?3000:700,
   hit(m){
    if(c.p.level===29&&c.LeafJobChapters.active()?.current()?.promotion){
@@ -93,7 +121,7 @@ async function early(job){
  const regular=totals.map((n,i)=>n-1+extra[i]);
  if(job==='warrior')regular.unshift(city.kills,grain.kills[0],grain.kills[1]-1);
  else assert(main?dispatch===0:dispatch>0);
- return {keys:[...keys],levels,extra,dispatch,regular,training29,carry:levels.at(-1)[1]};
+ return {keys:[...keys],levels,extra,dispatch,regular,training29,board,carry:levels.at(-1)[1]};
 }
 async function late(job,carry,sideKills=40,echo=true){
  const c=world(job);nativeXP(c);const {p}=c;
@@ -295,6 +323,8 @@ function model(job,e,l,extra,mode){
    earlyPortal:(earlyWalk+4*detour)*portalSeconds,
    earlyEvents:sum(mid.map(t=>t.actions))*act+extra.moving+extra.interaction+extra.choices*2,
    earlyPuzzles:q*sum(midScript.map(t=>t.goals||0))+extra.steps*[15,30,60][trial],
+   // Same puzzle input assumption as the escort route, plus two talks.
+   earlyPractice:sum(e.board.map(t=>read(t)+t.moves*moveSeconds[trial]+2*act)),
    earlyPrep:(4*shops+2*train)*manage,
    lateFight,lateBosses,
    lateText:sum(story.late.map(t=>read(t)+(t.cutSec||0)))+read(bookText)+read(story.lastMemory[job]),
