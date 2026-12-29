@@ -1,5 +1,16 @@
 # 리틀리프 개발판 진행 검수
 
+## 2026-12-30 개발판 a864f443
+
+[Windows 다운로드와 검증 범위](checks/continuity/VILLAGES.md) · [마을 13곳](checks/continuity/village-offers.json) · [전직 13종](checks/continuity/all-promotions.json)
+
+[Windows 빌드와 자동 업데이트 검증](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52569279736/job/162656779009)에서 전체 자동 검사 2,065건이 통과했다. 실패와 생략은 0건이다. 게임 창이 정상적으로 응답했고 두 패키지의 실행 데이터 919개가 서버와 일치했다. 0578caf7에서 파일 2개 49,368바이트를 받았고, 다시 열었을 때는 추가 다운로드가 없었다.
+
+[처음 실패한 검사](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52568474810)는 첫 숲의 출구 안내를 검사하면서 인접한 새 의뢰 안내 함수까지 함께 읽었다. 이 때문에 시험 코드만 문법 오류가 났다. 안내 함수의 마지막 줄에서 추출을 끝내도록 수정한 뒤 다시 검사했다. 게임 속 첫 숲 안내와 보상은 그대로다.
+
+- 직업별 의뢰 안내와 보고 경험치 합계를 확인했다. 기록관과 주민이 동시에 있을 때 각자 다른 의뢰로 연결되고, 열어 보기만 하면 수락 상태와 보상은 그대로 유지된다.
+- 분리한 30레벨 슬롯에서 2차 직업 13종을 선택하고 원정 6장과 엔딩 저장까지 확인했다. 키 입력 자동화와 보조 기능을 함께 썼다. 새 캐릭터 4개의 이전 검증과 함께 봐야 한다.
+
 ## 2026-12-30 개발판 0578caf7
 
 [실행 파일과 첫 사냥터 화면](checks/continuity/FIRST-HUNTS.md) · [네 캐릭터의 신규 생성과 엔딩](checks/continuity/new-game.json) · [일반 의뢰 유무에 따른 시간 추정](checks/continuity/pace/README.md)

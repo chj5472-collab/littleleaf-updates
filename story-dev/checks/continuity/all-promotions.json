@@ -1,0 +1,358 @@
+{
+  "build": "a864f443",
+  "mode": "staged-level-30-with-accelerated-story",
+  "skillLevels": [
+    {
+      "name": "초승달 베기",
+      "id": "crescentSlash",
+      "requirements": [
+        22,
+        5,
+        18,
+        5
+      ],
+      "power": [
+        190,
+        230,
+        270,
+        310,
+        350
+      ]
+    },
+    {
+      "name": "라이트닝 체인",
+      "id": "lightningChain",
+      "requirements": [
+        22,
+        5,
+        18,
+        5
+      ],
+      "power": [
+        190,
+        230,
+        270,
+        310,
+        350
+      ]
+    },
+    {
+      "name": "부채살 사격",
+      "id": "fanShot",
+      "requirements": [
+        22,
+        5,
+        18,
+        5
+      ],
+      "power": [
+        190,
+        230,
+        270,
+        310,
+        350
+      ]
+    }
+  ],
+  "routes": {
+    "qigong": {
+      "start": [
+        "fighter",
+        "qigong",
+        30,
+        "finale_0_0",
+        "handWrap"
+      ],
+      "end": [
+        "fighter",
+        "qigong",
+        60,
+        "finale_5_0",
+        "handWrap"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654914395
+    },
+    "wildcard": {
+      "start": [
+        "fighter",
+        "wildcard",
+        30,
+        "finale_0_0",
+        "leatherFist"
+      ],
+      "end": [
+        "fighter",
+        "wildcard",
+        60,
+        "finale_5_0",
+        "leatherFist"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654914395
+    },
+    "breaker": {
+      "start": [
+        "fighter",
+        "breaker",
+        30,
+        "finale_0_0",
+        "ironFist"
+      ],
+      "end": [
+        "fighter",
+        "breaker",
+        60,
+        "finale_5_0",
+        "ironFist"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654914395
+    },
+    "darkKnight": {
+      "start": [
+        "warrior",
+        "darkKnight",
+        30,
+        "finale_0_0",
+        "greatsword"
+      ],
+      "end": [
+        "warrior",
+        "darkKnight",
+        60,
+        "finale_5_0",
+        "greatsword"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654914269
+    },
+    "bladeDancer": {
+      "start": [
+        "warrior",
+        "bladeDancer",
+        30,
+        "finale_0_0",
+        "dualBlades"
+      ],
+      "end": [
+        "warrior",
+        "bladeDancer",
+        60,
+        "finale_5_0",
+        "dualBlades"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654914269
+    },
+    "paladin": {
+      "start": [
+        "warrior",
+        "paladin",
+        30,
+        "finale_0_0",
+        "swordShield"
+      ],
+      "end": [
+        "warrior",
+        "paladin",
+        60,
+        "finale_5_0",
+        "swordShield"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654914269
+    },
+    "mechanic": {
+      "start": [
+        "archer",
+        "mechanic",
+        30,
+        "finale_0_0",
+        "crossbow"
+      ],
+      "end": [
+        "archer",
+        "mechanic",
+        60,
+        "finale_5_0",
+        "crossbow"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654914307
+    },
+    "shadowArcher": {
+      "start": [
+        "archer",
+        "shadowArcher",
+        30,
+        "finale_0_0",
+        "shortbow"
+      ],
+      "end": [
+        "archer",
+        "shadowArcher",
+        60,
+        "finale_5_0",
+        "shortbow"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654914307
+    },
+    "heavyArcher": {
+      "start": [
+        "archer",
+        "heavyArcher",
+        30,
+        "finale_0_0",
+        "longbow"
+      ],
+      "end": [
+        "archer",
+        "heavyArcher",
+        60,
+        "finale_5_0",
+        "longbow"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654914307
+    },
+    "druid": {
+      "start": [
+        "mage",
+        "druid",
+        30,
+        "finale_0_0",
+        "staff"
+      ],
+      "end": [
+        "mage",
+        "druid",
+        60,
+        "finale_5_0",
+        "staff"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654913704
+    },
+    "elementalMaster": {
+      "start": [
+        "mage",
+        "elementalMaster",
+        30,
+        "finale_0_0",
+        "distanceStaff"
+      ],
+      "end": [
+        "mage",
+        "elementalMaster",
+        60,
+        "finale_5_0",
+        "distanceStaff"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654913704
+    },
+    "scholar": {
+      "start": [
+        "mage",
+        "scholar",
+        30,
+        "finale_0_0",
+        "broom"
+      ],
+      "end": [
+        "mage",
+        "scholar",
+        60,
+        "finale_5_0",
+        "broom"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654913704
+    },
+    "yokai": {
+      "start": [
+        "mage",
+        "yokai",
+        30,
+        "finale_0_0",
+        "orb"
+      ],
+      "end": [
+        "mage",
+        "yokai",
+        60,
+        "finale_5_0",
+        "orb"
+      ],
+      "chapters": 6,
+      "portals": 35,
+      "keys": 107,
+      "credits": true,
+      "reloaded": true,
+      "action": 52568749838,
+      "jobId": 162654913704
+    }
+  }
+}

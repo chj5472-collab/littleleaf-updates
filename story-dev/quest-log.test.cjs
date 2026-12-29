@@ -312,7 +312,10 @@ test('first forest exit shows a destination until the spring route opens without
  delete c.p.story.journal.windhaven.route;
  assert(c.LeafWindhaven.report(0,id,'leon'));
  const paid=c.xp,before=JSON.stringify(c.p.story),js=fs.readFileSync(__dirname+'/dist/gear/journal.js','utf8');
- const direction=vm.runInContext('('+js.slice(js.indexOf(' function windDirection('),js.indexOf(' function showDetail('))+')',c);
+ // Isolate this function by its closing line, independent of the next HUD helper.
+ const start=js.indexOf(' function windDirection('),close=js.indexOf('\n }',start);
+ assert(start>=0&&close>start);
+ const direction=vm.runInContext('('+js.slice(start,close+3)+')',c);
  assert.equal(direction(),'오른쪽 포탈로 바람결 마을 이동 · ↓');
  assert.equal(JSON.stringify(c.p.story),before);
  assert.equal(c.log.snapshot().tracked.length,0);

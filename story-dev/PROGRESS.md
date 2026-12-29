@@ -1,5 +1,13 @@
 # 리틀리프 완성 작업 기록
 
+## 2026-12-30 개발판 a864f443
+
+[Windows 다운로드와 검증 범위](checks/continuity/VILLAGES.md) · [마을 13곳](checks/continuity/village-offers.json) · [전직 13종](checks/continuity/all-promotions.json)
+
+마법사와 궁수의 신규 기술을 전사와 같은 22레벨, 최대 5단계로 맞췄다. 격투가 추가 기술은 보류한다. [직업별 첫 사냥터 12편과 신규 슬롯 4개](checks/continuity/FIRST-HUNTS.md)를 확인했다. 2차 전직 전 보고하지 않은 일반 의뢰와 받을 수 있는 경험치를 안내한다. 원정 6장과 엔딩 후 재접속은 13개 전직별로 보조 기능을 써서 검사했다. 정식판은 그대로다.
+
+다음 검수는 30레벨 이후 지역별 진행 시간과 보조 없이 플레이할 때의 전투·보급 부담, 대사와 음향의 일치 여부에 집중한다. [직업별 소요 시간](checks/continuity/pace/README.md)은 10시간에 미달하며 추가 사냥만으로 부족한 시간을 채우지 않는다. 사용자 승인 전 정식판을 배포하지 않는다.
+
 ## 2026-12-29 · 개발판 9c5666ee
 
 [원정 기록과 기술 재검사](checks/continuity/TRAILS.md) · [실행 방법](FINALE.md)

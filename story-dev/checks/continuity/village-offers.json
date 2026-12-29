@@ -1,0 +1,282 @@
+{
+  "build": "a864f443",
+  "run": 52567637732,
+  "routes": [
+    {
+      "job": "mage",
+      "chapter": 1,
+      "width": 960,
+      "before": {
+        "key": "stillwater",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:stillwater:1"
+        ],
+        "active": "vow:stillwater:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:stillwater:0",
+      "labels": [
+        "마법도시 아르카나 · 마렌에게 현장 조사 받기 (4건 완료 시 740 EXP)\n›"
+      ],
+      "payout": "마법도시 아르카나 · 마렌에게 2건 보고 +420 EXP\n›"
+    },
+    {
+      "job": "mage",
+      "chapter": 2,
+      "width": 1024,
+      "before": {
+        "key": "wordfall",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:wordfall:1"
+        ],
+        "active": "vow:wordfall:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:wordfall:0",
+      "labels": [
+        "별활자 마을 · 마렌에게 현장 조사 받기 (4건 완료 시 1,168 EXP)\n›"
+      ],
+      "payout": "별활자 마을 · 마렌에게 2건 보고 +644 EXP\n›"
+    },
+    {
+      "job": "mage",
+      "chapter": 3,
+      "width": 1600,
+      "before": {
+        "key": "unbound",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:unbound:1"
+        ],
+        "active": "vow:unbound:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:unbound:0",
+      "labels": [
+        "무명성 제본소 · 마렌에게 현장 조사 받기 (4건 완료 시 1,676 EXP)\n›"
+      ],
+      "payout": "무명성 제본소 · 마렌에게 2건 보고 +908 EXP\n›"
+    },
+    {
+      "job": "mage",
+      "chapter": 4,
+      "width": 1280,
+      "before": {
+        "key": "vowelspring",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:vowelspring:1"
+        ],
+        "active": "vow:vowelspring:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:vowelspring:0",
+      "labels": [
+        "첫숨의 샘 · 인형사 토리에게 부탁 받기 (4건 완료 시 2,266 EXP)\n›",
+        "첫숨의 샘 · 마렌에게 현장 조사 받기 (4건 완료 시 2,266 EXP)\n›"
+      ],
+      "payout": "첫숨의 샘 · 마렌에게 2건 보고 +1,214 EXP\n›"
+    },
+    {
+      "job": "archer",
+      "chapter": 1,
+      "width": 960,
+      "before": {
+        "key": "pinewatch",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:pinewatch:1"
+        ],
+        "active": "vow:pinewatch:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:pinewatch:0",
+      "labels": [
+        "솔바람 초소 · 마렌에게 현장 조사 받기 (4건 완료 시 740 EXP)\n›"
+      ],
+      "payout": "솔바람 초소 · 마렌에게 2건 보고 +420 EXP\n›"
+    },
+    {
+      "job": "archer",
+      "chapter": 2,
+      "width": 1024,
+      "before": {
+        "key": "reedveil",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:reedveil:1"
+        ],
+        "active": "vow:reedveil:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:reedveil:0",
+      "labels": [
+        "갈대나루 · 마렌에게 현장 조사 받기 (4건 완료 시 1,168 EXP)\n›"
+      ],
+      "payout": "갈대나루 · 마렌에게 2건 보고 +644 EXP\n›"
+    },
+    {
+      "job": "archer",
+      "chapter": 3,
+      "width": 1600,
+      "before": {
+        "key": "saltflight",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:saltflight:1"
+        ],
+        "active": "vow:saltflight:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:saltflight:0",
+      "labels": [
+        "흰벌 염전 · 마렌에게 현장 조사 받기 (4건 완료 시 1,676 EXP)\n›"
+      ],
+      "payout": "흰벌 염전 · 마렌에게 2건 보고 +908 EXP\n›"
+    },
+    {
+      "job": "archer",
+      "chapter": 4,
+      "width": 1280,
+      "before": {
+        "key": "nightpine",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:nightpine:1"
+        ],
+        "active": "vow:nightpine:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:nightpine:0",
+      "labels": [
+        "밤솔섬 · 전령 해솔에게 부탁 받기 (4건 완료 시 2,299 EXP)\n›",
+        "밤솔섬 · 마렌에게 현장 조사 받기 (4건 완료 시 2,266 EXP)\n›"
+      ],
+      "payout": "밤솔섬 · 마렌에게 2건 보고 +1,214 EXP\n›"
+    },
+    {
+      "job": "fighter",
+      "chapter": 1,
+      "width": 960,
+      "before": {
+        "key": "emberstep",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:emberstep:1"
+        ],
+        "active": "vow:emberstep:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:emberstep:0",
+      "labels": [
+        "청운도 · 마렌에게 현장 조사 받기 (4건 완료 시 740 EXP)\n›"
+      ],
+      "payout": "청운도 · 마렌에게 2건 보고 +420 EXP\n›"
+    },
+    {
+      "job": "fighter",
+      "chapter": 2,
+      "width": 1024,
+      "before": {
+        "key": "tidebreak",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:tidebreak:1"
+        ],
+        "active": "vow:tidebreak:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:tidebreak:0",
+      "labels": [
+        "물굽이 도장 · 마렌에게 현장 조사 받기 (4건 완료 시 1,168 EXP)\n›"
+      ],
+      "payout": "물굽이 도장 · 마렌에게 2건 보고 +644 EXP\n›"
+    },
+    {
+      "job": "fighter",
+      "chapter": 3,
+      "width": 1600,
+      "before": {
+        "key": "cinderpit",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:cinderpit:1"
+        ],
+        "active": "vow:cinderpit:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:cinderpit:0",
+      "labels": [
+        "잔불 투기장 · 마렌에게 현장 조사 받기 (4건 완료 시 1,676 EXP)\n›"
+      ],
+      "payout": "잔불 투기장 · 마렌에게 2건 보고 +908 EXP\n›"
+    },
+    {
+      "job": "fighter",
+      "chapter": 4,
+      "width": 1280,
+      "before": {
+        "key": "openhand",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:openhand:1"
+        ],
+        "active": "vow:openhand:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:openhand:0",
+      "labels": [
+        "흙꽃 수련원 · 수련생 아루에게 부탁 받기 (4건 완료 시 2,299 EXP)\n›",
+        "흙꽃 수련원 · 마렌에게 현장 조사 받기 (4건 완료 시 2,266 EXP)\n›"
+      ],
+      "payout": "흙꽃 수련원 · 마렌에게 2건 보고 +1,214 EXP\n›"
+    },
+    {
+      "job": "warrior",
+      "chapter": 1,
+      "width": 960,
+      "before": {
+        "key": "dawnwall",
+        "story": false,
+        "offers": 0,
+        "tracked": [
+          "vow:dawnwall:1"
+        ],
+        "active": "vow:dawnwall:1",
+        "pins": [],
+        "xp": 0
+      },
+      "id": "survey:dawnwall:0",
+      "labels": [
+        "동문 아랫마을 · 마렌에게 현장 조사 받기 (4건 완료 시 2,266 EXP)\n›"
+      ],
+      "payout": "동문 아랫마을 · 마렌에게 2건 보고 +1,214 EXP\n›"
+    }
+  ]
+}
