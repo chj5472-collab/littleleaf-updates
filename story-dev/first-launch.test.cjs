@@ -17,6 +17,7 @@ test('empty cache uses packaged files, and retries only missing changes',async t
  const {create,hash}=require(path.join(dir,'update.cjs'));
  const rows=require(path.join(dir,'snapshot.json'));
  const files=rows.filter(r=>!core.includes(r.name));
+ assert.deepEqual(files.map(r=>r.name),files.map(r=>r.name).sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b))));
  assert(files.length>=60);
  const sha='a'.repeat(40),list=rows.filter(r=>core.includes(r.name)).map(r=>({...r,type:'file'}));
  list.push({name:'dist',type:'dir',sha});

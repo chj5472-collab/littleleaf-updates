@@ -14,5 +14,7 @@ function walk(relative){
 }
 for(const name of ['story.js','lab.js','rules.json'])add(name,path.join(__dirname,name));
 walk('');
+// Match Git's recursive tree order, including a file and folder with the same stem.
+rows.push(...rows.splice(3).sort((a,b)=>Buffer.compare(Buffer.from(a.name),Buffer.from(b.name))));
 fs.writeFileSync(path.join(__dirname,'snapshot.json'),JSON.stringify(rows));
 console.log('Packaged',rows.length,'files',hash(Buffer.from(JSON.stringify(rows))).slice(0,8));

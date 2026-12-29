@@ -250,3 +250,13 @@ test('overlapping field labels avoid hero, gathering hint and each other, then r
  }
  assert.equal(new Set(rows).size,3);
 });
+
+test('the paladin orb draws just once behind the player, leaving shield and spears in front',()=>{
+ const code=fs.readFileSync(dist+'paladin.js','utf8');
+ const calls=[],c={drawJudgmentLight:()=>calls.push('judgment'),drawHolyOrb:()=>calls.push('orb')};
+ new vm.Script(code);
+ vm.runInNewContext(code.match(/function drawHolyWorldBack\(g\)\{[^}]+\}/)[0]+';drawHolyWorldBack({})',c);
+ assert.deepEqual(calls,['judgment','orb']);
+ assert.equal(code.split('drawHolyOrb(g);').length,2);
+ assert.match(code,/function drawHolyWorld\(g\)\{\s*drawRevelationWorld\(g\);\s*drawGungnir\(g\);/);
+});
