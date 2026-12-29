@@ -39,7 +39,7 @@ window.LeafGroves=(()=>{
   const where=high.x<target.width*.36?'왼쪽':high.x>target.width*.64?'오른쪽':'가운데';
   const key=typeof Story.control==='function'?Story.control('dropThrough'):'↓';
   const page=state(hero,c);
-  return region+where+' 위층 꽃에서 '+key+' · '+(page.claimed?r.name+' ✓':page.step?'쉼터 '+page.step+'/3':'숨은 쉼터');
+  return region+where+' 위층 꽃에서 '+key+' · '+(answered(page)?r.name+' ✓':page.claimed?'큰 꽃 다시 조사 · 엘리나에게 답하기':page.step?'쉼터 '+page.step+'/3':'숨은 쉼터');
  }
  const textures=new Map(),key=c=>'memory_grove_'+c;
  function image(file){
@@ -186,6 +186,7 @@ window.LeafGroves=(()=>{
  };
 
  const answered=a=>a.claimed===true&&(a.reply===0||a.reply===1);
+ const replies=hero=>gardens.reduce((n,_,i)=>n+Number(answered(state(hero,i))),0);
  function pages(hero,c){
   const a=state(hero,c);if(!answered(a)||!recollections[c])return;
   const [name,open,,,replies]=recollections[c],text=c===5?craft[hero.secondJob]:jobNotes[hero.job]?.[c];
@@ -314,5 +315,5 @@ window.LeafGroves=(()=>{
   }
   g.restore();return true;
  }
- return Object.freeze({install,portal,talk,draw,summary,guide,treeX,pages,ending});
+ return Object.freeze({install,portal,talk,draw,summary,guide,treeX,pages,ending,replies});
 })();

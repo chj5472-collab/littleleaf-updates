@@ -44,7 +44,7 @@ window.LeafFinale=(()=>{
   ['barley_theo','테오','뒤처진 짐마차','바퀴의 흔적','아버지 마차만 아직 안 왔어요. 산길 높은 바위에 바퀴 자국이 있는지 살펴 주세요.','가운데가 한번 끊겼다고요? 그게 아버지 바퀴예요! 저 고갯길로 가면 되겠네요!'],
   ['lin','신호수 린','마지막 당번','초병의 인식표','마지막까지 성을 지킨 분들 이름을 알고 싶어요. 무너진 감시탑에 남은 인식표를 찾아 줄래요?','이제 실종자 대신 한 사람씩 이름을 적을 수 있어요. 그분들 가족에게 제가 갈게요.'],
   ['barley_marta','요리사 마르타','겨울에 여는 찻집','설화나무 열매','언 손을 녹여 줄 차를 끓이려는데, 설화나무는 꼭 높은 데서만 자라네. 서리 맺힌 열매를 세 알 따 줄래?','한 잔은 자네 거야. 차가 식을 때까지는 여기 앉아 쉬어도 좋단다.'],
-  ['gara','퇴역병 가람','내일로 보낸 편지','빈 편지함','나무가 우리 편지를 오늘 아침으로만 되돌려 보내. 가지 끝의 편지함 셋을 내일 쪽으로 돌려 놓겠나?','첫 편지는 내 몫일세. 자네가 살아서 돌아왔다고 온 마을에 알려야지.']
+  ['gara','퇴역병 가람','내일로 보낸 편지','빈 편지함','나무가 우리 편지를 오늘 아침으로만 되돌려 보내. 가지 끝의 편지함 셋을 내일 쪽으로 돌려 놓겠나?','자네가 돌아오면 내가 제일 먼저 편지를 부치겠네. 기다리는 사람이 한둘이어야지.']
  ];
  const sites=map=>map.platforms.filter(b=>b.y>GROUND-140).slice(0,3).map(b=>[b.x+b.w/2,b.y]);
  const homes={warrior:'dawnwall',mage:'vowelspring',archer:'nightpine',fighter:'openhand'};
@@ -369,6 +369,12 @@ window.LeafFinale=(()=>{
   for(let level=p.level;level<target;level++)left+=xpToNextLevel(level);
   return Math.max(0,left).toLocaleString('ko-KR');
  }
+ function openRescues(book){
+  return [1,3].filter(i=>{
+   const note=book.rescue?.[i];
+   return note?.v===1&&note.points===0&&!note.done;
+  });
+ }
  function log(){
   const s=current();if(!s||!permitted())return [];
   return rows.slice(0,s.chapter+1).map((r,c)=>{
@@ -379,10 +385,7 @@ window.LeafFinale=(()=>{
    const eliteCredit=!!(a.patrols&&(step===1||step===3));
    const label=done?'기록 복원':stepHint(c,a);
    const rescue=now()?.finale?.chapter===c&&window.LeafFieldRescue?.hint(now())||eliteCredit&&window.LeafFieldRescue?.hint(MAPS[map]);
-   const awayRescues=done?[]:[1,3].filter(i=>{
-    const note=a.rescue?.[i];
-    return note?.v===1&&note.points===0&&!note.done&&(!rescue||now()!==MAPS[idx(c,i)]);
-   });
+   const awayRescues=openRescues(a).filter(i=>!rescue||now()!==MAPS[idx(c,i)]);
    const escort=window.LeafEscort?.tip?.(c,a);
    const walkHere=escort&&now()?.finale?.stage===3&&now().finale.chapter===c&&!now().finale.grove&&!now().finale.passage;
    const guide=surveyHint(c,a,gate),survey=guide?.line||'';
@@ -614,6 +617,7 @@ window.LeafFinale=(()=>{
  const roadHome=(s,c)=>s.chapter>0||c>s.chapter;
  function townMark(n,a,c){
   if(c>current().chapter)return null;
+  if(n.x===650&&window.LeafPassage?.canResume?.(c))return 'offer';
   if(n.x===850&&a?.step&&!a.posted)return a.seals?.length===3?'report':a.seals?null:'sideOffer';
   return n.x===650&&a&&(a.step===0||a.step===5)?a.step?'report':'offer':null;
  }
@@ -626,6 +630,8 @@ window.LeafFinale=(()=>{
   const point=(x,y,name)=>{if(Number.isFinite(x)&&Number.isFinite(y)&&name)pins.push({x,y,kind:'quest',name})};
   for(const e of map.localLinks)gate(e.x,gateName(e),stage===3&&e.dir===1);
   if(!stage){
+   const mentor=window.LeafJobChapters?.mentorPin?.();
+   if(mentor)pins.push(mentor);
    const back=!c&&MAPS[home()];
    if(back)gate(150,back.name);
    for(const n of map.npcs){
@@ -843,7 +849,8 @@ window.LeafFinale=(()=>{
   add(top,'h2','기억의 길').id='expedition-routes-title';
   button(top,'닫기',()=>{});
   const count=key=>rows.filter((_,i)=>s.books[i]?.[key]).length;
-  add(panel,'p','주민 의뢰 '+count('posted')+'/6  ·  두 길, 한 걸음 '+s.books.reduce((n,b)=>n+(b?.escort?.i||0),0)+'/18  ·  심층 수호자 '+count('best')+'/6  ·  거점 오른쪽에서 남은 전갈을, 놓친 기억에서 협력 던전을 이어가세요.');
+  const groves=window.LeafGroves;
+  add(panel,'p','주민 의뢰 '+count('posted')+'/6  ·  두 길, 한 걸음 '+s.books.reduce((n,b)=>n+(b?.escort?.i||0),0)+'/18  ·  엘리나에게 답한 기억 '+(groves?.replies?.(p)||0)+'/6  ·  심층 수호자 '+count('best')+'/6');
   const list=add(panel,'section','');
   for(const [i,r] of rows.entries()){
    const a=s.books[i];if(a?.step!==6)continue;
@@ -852,6 +859,13 @@ window.LeafFinale=(()=>{
    const letter=a.posted?'의뢰 완료':a.seals?.length===3?'보고 가능':a.seals?'조사 '+a.seals.length+'/3':'새 의뢰';
    const remaining=window.LeafAfterword?.pending?.(i+1);
    add(text,'small',letters[i][1]+' · '+letter+(remaining?' · 전갈 '+remaining.step+'/3':''));
+   const grove=groves?.guide?.(p,MAPS[idx(i,0)]);
+   if(grove&&!grove.endsWith('✓')){
+    const note=add(text,'small',grove.includes('큰 꽃')?'큰 꽃에서 엘리나에게 답하기':'꽃길 · '+grove.split(' · ')[0]);
+    note.title=grove;
+   }
+   const unfinished=openRescues(a);
+   if(unfinished.length)add(text,'small','피난길 · '+unfinished.map(stage=>r.places[stage]).join(' / '));
    const enemy=add(line,'div','');
    add(enemy,'strong',r.monsters[3]);
    add(enemy,'small',a.best?'심층 최고 '+a.best.toFixed(1)+'초':'심층 기록 없음');
@@ -868,12 +882,17 @@ window.LeafFinale=(()=>{
    boss.disabled=!a.boss;boss.setAttribute('aria-label',r.places[4]+' 심층 입구 이동');
   }
   const prize=window.LeafLife?.deepReady?.(p)?'도감 → 제작에서 전설 장비 한 부위를 선택하세요.':
-   p.story.life?.deepPiece?'전설 장비 제작 완료. 마지막 샘 왼쪽에서 에필로그를 다시 볼 수 있어요.':'여섯 수호자를 모두 이기면 도감에서 전설 장비 한 부위를 제작할 수 있어요.';
-  add(panel,'p','심층 입구의 금빛 표식에서 '+keyLabel('talk','SPACE')+'로 도전하세요. '+prize);
+   p.story.life?.deepPiece?'전설 장비 제작 완료.':'여섯 수호자를 모두 이기면 도감에서 전설 장비 한 부위를 제작할 수 있어요.';
+  add(panel,'p','거점 오른쪽에서 전갈을 이어 하고 마지막 샘 왼쪽에서 에필로그를 다시 볼 수 있어요. 심층 입구의 금빛 표식에서 '+keyLabel('talk','SPACE')+'로 도전하세요. '+prize);
   const foot=add(panel,'footer','');
   const unclaimed=window.LeafAchievements?.read(p,slot)?.reduce((sum,row)=>sum+(row.earned&&!row.claimed?row.coins:0),0);
   const medals=button(foot,'업적 · '+keyLabel('medals','퀘스트 → 업적')+(unclaimed?'  ('+unclaimed.toLocaleString('ko-KR')+'코인 수령 가능)':''),()=>window.LeafMedals?.toggle());
   const codex=button(foot,'도감 보기 · '+keyLabel('codex','도감'),()=>window.LeafGearUI?.openBook());
+  const currentBook=s.books[c],visit=LastLeaf.reunion(c,currentBook.response,window.LeafAfterword?.help?.(c+1));
+  if(visit)button(foot,'대화 · '+rows[c].speaker[1],()=>{
+   if(s.books[c]===currentBook&&currentBook.step===6&&!window.leafLoading&&!menuOpen&&!Story.paused)
+    void play([dialogue(visit)],()=>{});
+  }).setAttribute('data-reunion',String(c));
   panel.oncancel=e=>{e.preventDefault();close()};
   panel.onkeydown=e=>{
    e.stopPropagation();
@@ -961,7 +980,7 @@ window.LeafFinale=(()=>{
      msg(final?'엔딩 · 내일을 고르는 사람  |  레온에게 다시 말을 걸면 거점과 심층 입구로 이동할 수 있어요.':rows[s.chapter].places[0]+' · 기억의 길로 이동하세요.');
     },final).finally(()=>passage?.leave());
    }else if(a.step===6){
-    const visit=LastLeaf.reunion(c,a.response);
+    const visit=LastLeaf.reunion(c,a.response,window.LeafAfterword?.help?.(c+1));
     if(visit)void play([dialogue(visit)],()=>{});
     else msg('오늘의 이야기는 기록에 남았습니다.');
    }else msg(stepHint(c,a));
