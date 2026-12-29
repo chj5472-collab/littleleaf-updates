@@ -487,7 +487,9 @@ window.LeafFinale=(()=>{
   if(!m.alive||m.stun>0&&!m.boss)return false;
   if(!m.finaleBoss&&(p.x<365||p.x>WORLD-365)){m.warn=null;return false}
   const boss=m.finaleBoss,phase=m.hp>m.maxHP*.66?0:m.hp>m.maxHP*.33?1:2;
-  if(boss&&phase>(m.phase||0)&&!m.warn){m.phase=phase;m.cd=0;msg(m.name+' · '+(phase===1?'두 번째 기억':'마지막 기억'))}
+  if(boss&&phase>(m.phase||0)&&!m.warn){
+   m.phase=phase;m.cd=window.LeafKeepers?.carry(m)||0;
+   if(!window.LeafKeepers?.planned(m,phase))msg(m.name+' · '+(phase===1?'두 번째 기억':'마지막 기억'))}
   if(!m.warn){
    if((m.cd-=dt)>0||Math.abs(p.x-m.x)>(boss?1120:380)||!boss&&Math.abs(p.y-m.y)>90)return false;
    const patterns=[[2,0,2,3],[4,0,3,4],[1,5,1,2],[2,1,6,0],[4,6,5,3],[3,5,6,4,1,2]];
@@ -504,9 +506,15 @@ window.LeafFinale=(()=>{
    const delay=m.echo?1.25:boss?1.38-phase*.12:.95;
    const gap=Math.max(210,Math.min(WORLD-210,p.x+(p.x>WORLD/2?-170:170)));
    const zones=k===4?[[gap/2-70,gap/2-20],[(WORLD+gap)/2+70,(WORLD-gap)/2-20]]:k===5?[[m.x-280,160],[m.x+280,160]]:k===6?[[m.x,125],[p.x,100],[WORLD-p.x,90]]:k===0?[[p.x,boss?116:60]]:k===1?[[m.x+(p.x<m.x?-1:1)*120,140]]:k===2?[[m.x,boss?440:110]]:[[p.x,78],[p.x-220,78],[p.x+220,78]];
-   m.warn={zones,delay,t:delay,k,y:m.y};if(boss){m.facing=Math.sign(p.x-m.x)||1;m.strikeFacing=m.facing}return false;
+   m.warn={zones,delay,t:delay,k,y:m.y};if(boss){
+    m.facing=Math.sign(p.x-m.x)||1;m.strikeFacing=m.facing;
+    window.LeafKeepers?.begin(m,phase);
+   }
+   return false;
   }
-  const w=m.warn;w.t-=dt;if(w.t>0)return false;
+  const w=m.warn;w.t-=dt;
+  if(boss)window.LeafKeepers?.step(m,w,dt);
+  if(w.t>0)return false;
   m.warn=null;m.strikeEnd=time+.4;m.strikeFacing=m.facing=Math.sign(p.x-m.x)||1;m.cd=boss?(m.deep?2.15:2.8)-phase*.55:4.4;
   if(w.k===1){
    const ledge=m.base===GROUND?null:platforms.find(b=>b.y===m.base&&m.home>=b.x&&m.home<=b.x+b.w);
@@ -514,6 +522,7 @@ window.LeafFinale=(()=>{
    m.x=x;if(m.boss)m.home=x;
   }
   if(!boss)window.LeafFieldRescue?.hit(m,w);
+  else window.LeafKeepers?.end(m,w);
   if(immune<=0&&Math.abs(p.y-w.y)<(w.k===2?28:74)&&w.zones.some(([x,r])=>Math.abs(x-p.x)<r)){
    if(m.role==='ink'){p.mp=Math.max(0,p.mp-6);msg('먹물에 물들어 MP가 6 줄었어요.')}leafSound.play('hit');return true
   }
@@ -532,6 +541,7 @@ window.LeafFinale=(()=>{
   }
   drawKeeper(m,f.chapter);drawFireballBurn(m);drawMobHealth(m,m.boss?192:98);
   if(!m.boss||!m.alive)return;
+  if(m.finaleBoss)window.LeafKeepers?.paint(ctx,m,artFor);
   ctx.save();ctx.translate(StoryCamera.left(),46);
   ctx.fillStyle='#180f24ed';ctx.fillRect(W/2-258,38,516,38);
   ctx.fillStyle='#a73150';ctx.fillRect(W/2-254,62,508*m.hp/m.maxHP,9);
@@ -748,7 +758,10 @@ window.LeafFinale=(()=>{
   if(window.LeafGroves?.talk())return true;
   if(window.LeafFieldRescue?.talk(play,patrolCredit))return true;
   const {chapter:c,stage}=now().finale,s=current(),a=record(s,c),r=rows[c];
-  if(stage===4&&window.LeafReturnRoad?.use(mobs[0]))return true;
+  if(stage===4&&window.LeafReturnRoad?.use(mobs[0])){
+   window.LeafKeepers?.gift(mobs[0]);
+   return true;
+  }
   if(stage===3&&window.LeafReturnRoad?.activate(play))return true;
   if(stage===0){
    if(window.LeafAfterword?.talk(play))return true;

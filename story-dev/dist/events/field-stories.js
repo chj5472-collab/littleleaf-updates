@@ -61,7 +61,9 @@ window.LeafFieldStories=(()=>{
    cy:pos.y-76+(moving&&!lateral?Math.round(52*drift):0),
    turn:turn?(mode===1?-1:1):0,rhythm,open:!rhythm||drift>=-.32,drift,moving};
  }
+ const unarmed=()=>!!p.equipment&&!p.equipment.weapon&&(p.job==='archer'||p.job==='mage');
  function tip(t){
+  if(unarmed())return (t.turn===1?'왼쪽에서 ':t.turn===-1?'오른쪽에서 ':'')+'가까이서 맨손 공격';
   if(t.turn)return t.turn===1?'왼쪽에서 오른쪽으로 마법 쏘기':'오른쪽에서 왼쪽으로 마법 쏘기';
   if(t.rhythm)return '고리가 열릴 때 가까이서 타격';
   return p.job==='archer'?(t.moving?'움직이는 과녁 맞히기':'과녁을 향해 화살 쏘기'):
@@ -75,7 +77,7 @@ window.LeafFieldStories=(()=>{
    return [near()?'talk':p.x>hub()?'left':'right',label,speakerX(),GROUND-235];
   }
   const dx=t.x-p.x,dy=t.y-p.y;
-  if(Math.abs(dx)>(p.job==='fighter'?126:405)||Math.abs(dy)>48&&Math.abs(dx)>80)return [dx>0?'right':'left',a.choice.target+' 쪽으로 이동',t.x,t.y-175];
+  if(Math.abs(dx)>(p.job==='fighter'?126:unarmed()?110:405)||Math.abs(dy)>48&&Math.abs(dx)>80)return [dx>0?'right':'left',a.choice.target+' 쪽으로 이동',t.x,t.y-175];
   if(dy<-48)return ['jump','발판 위에서 조준',t.x,t.y-175];
   if(dy>48)return ['dropThrough','아래쪽으로 이동',t.x,t.y-175];
   if(t.turn&&dx*t.turn<60)return [t.turn===1?'left':'right',t.turn===1?'표식 왼쪽에 서기':'표식 오른쪽에 서기',t.x-t.turn*125,t.y-165];
@@ -177,7 +179,7 @@ window.LeafFieldStories=(()=>{
   return strike(a,t,r.dir);
  }
  function hand(dir,reach){
-  if(!live()||p.secondJob||p.job!=='fighter'||!here()?.journey)return false;
+  if(!live()||p.secondJob||(p.job!=='fighter'&&!unarmed())||!here()?.journey)return false;
   const a=field(),t=target(a);if(!t)return false;
   const dx=(t.cx-p.x)*dir;
   if(dx< -30||dx>reach+29||Math.abs(p.y-t.y)>56)return false;
