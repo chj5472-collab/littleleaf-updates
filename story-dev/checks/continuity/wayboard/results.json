@@ -1,0 +1,433 @@
+{
+  "id": "4112a687",
+  "build": "52a1c04c485d76da93d331113dc04c585188d263",
+  "previous": "9d520b4667107c5bd8d641bc5588cdec2886630d",
+  "checks": {
+    "combat48": {
+      "run": 52605002420,
+      "commit": "5ac4a5f03877ce469e99677a8b28c5fb57ebf3be",
+      "status": "success"
+    },
+    "secondboard48": {
+      "run": 52607620426,
+      "commit": "93f92586b93c11db91e07855a32900606a700472",
+      "status": "success"
+    },
+    "suiteafter48": {
+      "run": 52607523239,
+      "commit": "77d92599a78dac4188c9fc06ad116c6e7c687b3a",
+      "status": "success"
+    },
+    "linkedC48": {
+      "run": 52610860856,
+      "commit": "b277799b3c1a8369e4f3a235c9279501c394bc0b",
+      "status": "success"
+    },
+    "arc48": {
+      "run": 52609451159,
+      "commit": "0afaa449cef7dde10292d26524fbf8ebcdabe0f9",
+      "status": "success"
+    },
+    "win48": {
+      "run": 52608809294,
+      "commit": "9de71a37ba04f7cfc54b76beacd460d877a89e70",
+      "status": "success"
+    }
+  },
+  "cases": {
+    "solo": [
+      {
+        "key": "elementalMaster-60",
+        "seconds": 58,
+        "usedHP": 9,
+        "usedMP": 7,
+        "price": 160,
+        "mp": 533.9584999999606,
+        "hp": 430,
+        "abilities": {
+          "glacierRain": 6,
+          "emberBloom": 7,
+          "earthBarrage": 5,
+          "lightningJudgment": 4,
+          "lightningChain": 5,
+          "elementBurst": 9,
+          "fireball": 4,
+          "magicBolt": 2
+        },
+        "signals": [
+          3,
+          5,
+          6,
+          4,
+          2,
+          1
+        ]
+      }
+    ],
+    "party": [
+      {
+        "key": "archer",
+        "n": 4,
+        "moves": 86,
+        "xp": 2363,
+        "level": 30,
+        "oldGuardian": 4,
+        "paid": 4,
+        "receipt": true,
+        "resume": true
+      },
+      {
+        "key": "mage",
+        "n": 4,
+        "moves": 110,
+        "xp": 2363,
+        "level": 30,
+        "oldGuardian": 4,
+        "paid": 4,
+        "receipt": true,
+        "resume": true
+      },
+      {
+        "key": "warrior",
+        "n": 2,
+        "moves": 76,
+        "xp": 1247,
+        "level": 30,
+        "oldGuardian": 1,
+        "paid": 2,
+        "receipt": true,
+        "resume": true
+      },
+      {
+        "key": "fighter",
+        "n": 4,
+        "moves": 114,
+        "xp": 2363,
+        "level": 30,
+        "oldGuardian": 4,
+        "paid": 4,
+        "receipt": true,
+        "resume": true
+      }
+    ],
+    "marens": [
+      {
+        "key": "mage",
+        "town": "vowelspring",
+        "teacher": "세라",
+        "portals": 5,
+        "xp": 3552,
+        "from": 29,
+        "to": 31,
+        "paid": 9
+      },
+      {
+        "key": "archer",
+        "town": "nightpine",
+        "teacher": "리안",
+        "portals": 5,
+        "xp": 3552,
+        "from": 27,
+        "to": 28,
+        "paid": 9
+      },
+      {
+        "key": "fighter",
+        "town": "openhand",
+        "teacher": "단",
+        "portals": 5,
+        "xp": 3552,
+        "from": 27,
+        "to": 28,
+        "paid": 9
+      },
+      {
+        "key": "warrior",
+        "town": "dawnwall",
+        "teacher": "브란",
+        "portals": 5,
+        "xp": 1724,
+        "from": 29,
+        "to": 29,
+        "paid": 3
+      }
+    ],
+    "towns": [
+      "VILLAGE mage 0 960",
+      "VILLAGE mage 1 1024",
+      "VILLAGE mage 2 1600",
+      "VILLAGE mage 3 1280",
+      "VILLAGE archer 0 960",
+      "VILLAGE archer 1 1024",
+      "VILLAGE archer 2 1600",
+      "VILLAGE archer 3 1280",
+      "VILLAGE fighter 0 960",
+      "VILLAGE fighter 1 1024",
+      "VILLAGE fighter 2 1600",
+      "VILLAGE fighter 3 1280",
+      "VILLAGE warrior 0 960"
+    ],
+    "rematch": [
+      {
+        "key": "archer saltflight_6",
+        "volt": 0,
+        "events": [
+          {
+            "kind": "fanShot",
+            "delta": 305.9279999999999,
+            "x": 152,
+            "height": 121,
+            "charged": false
+          },
+          {
+            "kind": "bombArrow",
+            "delta": 174.8159999999998,
+            "x": 152,
+            "height": 121,
+            "charged": false
+          }
+        ],
+        "mp": 368.2015000000009,
+        "cd": 3.75969999999999,
+        "ready": false
+      },
+      {
+        "key": "mage unbound_6",
+        "volt": 3.004500000000001,
+        "events": [
+          {
+            "kind": "lightningChain",
+            "delta": 312.22800000000007,
+            "x": 178,
+            "height": 0,
+            "charged": false
+          }
+        ],
+        "mp": 408.2175000000011,
+        "cd": 3.756499999999989,
+        "ready": false
+      }
+    ],
+    "linked": [
+      {
+        "key": "archer",
+        "atlas": {
+          "open": true,
+          "pins": 1,
+          "area": "finale_0_0",
+          "title": "물안개 종나루"
+        },
+        "start": 27,
+        "xp": 706.5,
+        "reported": 8756,
+        "carry": 357.5,
+        "paid": 4,
+        "second": "heavyArcher",
+        "area": "finale_0_0"
+      },
+      {
+        "key": "mage",
+        "atlas": {
+          "open": true,
+          "pins": 1,
+          "area": "finale_0_0",
+          "title": "물안개 종나루"
+        },
+        "start": 27,
+        "xp": 860.5,
+        "reported": 8723,
+        "carry": 478.5,
+        "paid": 4,
+        "second": "elementalMaster",
+        "area": "finale_0_0"
+      },
+      {
+        "key": "warrior",
+        "atlas": {
+          "open": true,
+          "pins": 1,
+          "area": "finale_0_0",
+          "title": "물안개 종나루"
+        },
+        "start": 29,
+        "xp": 1062.5,
+        "reported": 2266,
+        "carry": 128.5,
+        "paid": 0,
+        "second": "paladin",
+        "area": "finale_0_0"
+      },
+      {
+        "key": "fighter",
+        "atlas": {
+          "open": true,
+          "pins": 1,
+          "area": "finale_0_0",
+          "title": "물안개 종나루"
+        },
+        "start": 27,
+        "xp": 734.5,
+        "reported": 8756,
+        "carry": 385.5,
+        "paid": 4,
+        "second": "qigong",
+        "area": "finale_0_0"
+      }
+    ],
+    "combo": [
+      {
+        "key": "",
+        "before": {
+          "target": 1,
+          "skill": 1,
+          "power": 112.11999999999999,
+          "remaining": 3.0237000000000003
+        },
+        "result": {
+          "events": [
+            {
+              "kind": "lightningChain",
+              "delta": 353.1779999999999,
+              "x": 167,
+              "height": 0,
+              "charged": false
+            },
+            {
+              "kind": "elementBurst",
+              "delta": 252.26999999999998,
+              "x": 137,
+              "height": 0,
+              "charged": false
+            }
+          ],
+          "mp": 390.6110000000014
+        },
+        "expired": 0
+      }
+    ],
+    "board": [
+      {
+        "key": "archer",
+        "n": 4,
+        "moves": 86,
+        "xp": 2363,
+        "level": 30,
+        "oldGuardian": 4,
+        "paid": 4,
+        "receipt": true,
+        "resume": true
+      },
+      {
+        "key": "mage",
+        "n": 4,
+        "moves": 110,
+        "xp": 2363,
+        "level": 30,
+        "oldGuardian": 4,
+        "paid": 4,
+        "receipt": true,
+        "resume": true
+      },
+      {
+        "key": "warrior",
+        "n": 2,
+        "moves": 76,
+        "xp": 1247,
+        "level": 30,
+        "oldGuardian": 1,
+        "paid": 2,
+        "receipt": true,
+        "resume": true
+      },
+      {
+        "key": "fighter",
+        "n": 4,
+        "moves": 114,
+        "xp": 2363,
+        "level": 30,
+        "oldGuardian": 4,
+        "paid": 4,
+        "receipt": true,
+        "resume": true
+      }
+    ]
+  },
+  "estimates": [
+    {
+      "key": "",
+      "job": "mage",
+      "atGate": [
+        27,
+        860.5
+      ],
+      "recorded": 2978,
+      "remainingAfterRecords": 5266.5,
+      "fieldRequests": 2266,
+      "localRubbingAndGather": 1116,
+      "drill": 2363,
+      "margin": 478.5,
+      "extraTo30": 0
+    },
+    {
+      "key": "",
+      "job": "archer",
+      "atGate": [
+        27,
+        706.5
+      ],
+      "recorded": 2978,
+      "remainingAfterRecords": 5420.5,
+      "fieldRequests": 2299,
+      "localRubbingAndGather": 1116,
+      "drill": 2363,
+      "margin": 357.5,
+      "extraTo30": 0
+    },
+    {
+      "key": "",
+      "job": "fighter",
+      "atGate": [
+        27,
+        734.5
+      ],
+      "recorded": 2978,
+      "remainingAfterRecords": 5392.5,
+      "fieldRequests": 2299,
+      "localRubbingAndGather": 1116,
+      "drill": 2363,
+      "margin": 385.5,
+      "extraTo30": 0
+    },
+    {
+      "key": "",
+      "job": "warrior",
+      "atGate": [
+        29,
+        1062.5
+      ],
+      "recorded": 1150,
+      "remainingAfterRecords": 987.5,
+      "fieldRequests": 0,
+      "localRubbingAndGather": 1116,
+      "drill": 1247,
+      "margin": 1375.5,
+      "extraTo30": 0
+    }
+  ],
+  "tests": [
+    "ℹ tests 2101",
+    "ℹ suites 0",
+    "ℹ pass 2101",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 68379.7362"
+  ],
+  "updates": [
+    "verified updater and reopen",
+    "UPGRADE 47a522d8 to 4112a687 downloads 7 bytes 391652 reopen 0",
+    "리틀리프 2.0 · 스토리 개발판",
+    "verified tester 4112a687"
+  ]
+}
