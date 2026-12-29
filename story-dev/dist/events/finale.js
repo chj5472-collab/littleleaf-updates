@@ -844,7 +844,7 @@ window.LeafFinale=(()=>{
   }
   let response;
   const choice={...LastLeaf.choices[c],type:'choice',select:n=>{response=n}};
-  const discovery=dialogue(LastLeaf.discoveries[c]||memory(c,rows[c].clue));
+  const discovery=dialogue((scene&&LastLeaf.afterPuzzle?.[c])||LastLeaf.discoveries[c]||memory(c,rows[c].clue));
   // A cutscene skip must still show the player's decision. The separate
   // decision panel retains its explicit "Esc 지나가기" control.
   if(scene){
@@ -864,11 +864,13 @@ window.LeafFinale=(()=>{
   const memory=gift?.choice===0?'나 아주머니, 이것 좀 보세요. 이제는 발끝도 안 들어가요.|엘+그 실내화를 아직 갖고 있었니? 일부러 한 치 크게 만들었는데.|나 다음에는 제가 아주머니 신을 사 올게요. 발 크기 좀 재도 돼요?|엘 그래. 저기 실타래 좀 가져오렴.':
    gift?.choice===1?'엘 문 너머에 있던 아이한테 뭐라고 했니?|나 천천히 와도 된다고요. 그랬더니 뛰어가는 소리가 났어요.|엘+너도 늘 그랬어. 천천히 오란 말만 들으면 뛰어오더라.|나 ……문을 열어 두고 기다려 주셨으니까요.':'';
   const notebook=window.LeafGroves?.ending?.(p);
+  const tea=current().books[4]?.episode;
   const allLetters=current().books.filter(b=>b?.posted).length===6;
   const walk=p.y===GROUND?[{type:'walk',x:545,ms:Math.max(480,Math.abs(p.x-545)*5)}]:[];
   return [...walk,{type:'focus',x:600,zoom:1.15,ms:640},dialogue(ending[0]),
    {type:'fade',opacity:1,ms:650},{type:'wait',ms:4800,still:'assets/story/finale/homecoming.webp'},
    {type:'fade',opacity:0,ms:850},dialogue(ending[1]),
+   ...(tea?.won&&tea.state?.extra===true?[dialogue('엘 작은 잔을 하나 더 꺼내 놨더구나. 누가 오기로 했니?|나 아주머니 거예요. 맨날 제가 다 먹고 나서야 앉으셨잖아요.|엘 그럼 빵부터 잘라 줄게.|나 오늘은 제가 자를게요. 차 식기 전에 앉아요.')]:[]),
    ...(window.LeafEscort?.finished?.(current().books[5])?
     [dialogue('엘 심부름을 보내면 넌 꼭 두 번씩 인사를 했잖니.|나 아주머니도 두 번째엔 반대 손으로 흔들어 주셨잖아요.|엘+네가 모퉁이를 돌 때쯤엔 나도 팔이 아팠거든.|나+……저도 오늘 그랬어요.')]:[]),
    ...(memory?[dialogue(memory)]:[]),
@@ -1040,7 +1042,8 @@ window.LeafFinale=(()=>{
     const reply=LastLeaf.choices[c].replies[a.response];
     const memoryOfHome=LastLeaf.homecoming[p.job]?.[c];
     const passage=window.LeafPassage?.scene(c,'report');
-    void play([...(passage?.steps||[]),dialogue(r.report),...(memoryOfHome?[dialogue(memoryOfHome)]:[]),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
+    const report=final&&passage&&LastLeaf.remembered||r.report;
+    void play([...(passage?.steps||[]),dialogue(report),...(memoryOfHome?[dialogue(memoryOfHome)]:[]),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
      if(a.step!==5)return;
      if(p.level>=60)a.reportAtCap=true;
      a.step=6;p.coins+=600+c*200;
