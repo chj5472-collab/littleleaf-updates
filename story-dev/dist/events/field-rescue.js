@@ -82,16 +82,22 @@ window.LeafFieldRescue=(()=>{
  const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
  const page=r=>r.book.rescue?.[r.stage];
  const left=r=>Math.min(r.stage===1?20:30,r.goal-r.book[phaseKey(r.stage)]);
+ // If the final patrol kill also freed a post, keep that work and the
+ // return conversation. A completed patrol must never award more credit.
+ const finishing=(r,a)=>r.book.step>r.stage&&r.book.step<=6&&left(r)===0&&
+  !!a&&(a.step>0||a.ready===true)&&!a.done;
  const talkAt=(x,y,span=85)=>Math.abs(p.x-x)<=span&&Math.abs(p.y-y)<=14;
  function valid(r){
   if(!r||r!==room||!started||r.owner!==p||r.slot!==activeCharacterSlot||p.hp<=0||!p.secondJob||
-    !Number.isInteger(r.slot)||r.slot<0||p.level<30||r.arc.ended||
-    r.map!==MAPS[p.map]||r.mobs!==mobs||r.arc!==p.story?.journal?.finale||r.arc.chapter!==r.chapter||
-    r.arc.books[r.chapter]!==r.book||r.book.patrols!==true||r.book.step!==r.stage||
+    !Number.isInteger(r.slot)||r.slot<0||p.level<30||
+    r.map!==MAPS[p.map]||r.mobs!==mobs||r.arc!==p.story?.journal?.finale||r.arc.chapter<r.chapter||
+    r.arc.books[r.chapter]!==r.book||r.book.patrols!==true||
     !Number.isSafeInteger(r.goal)||!Number.isSafeInteger(r.book[phaseKey(r.stage)])||
-    r.book[phaseKey(r.stage)]<0||left(r)<=0||
+    r.book[phaseKey(r.stage)]<0||
     (r.book.rescue!=null&&!object(r.book.rescue)))return false;
   const a=page(r);
+  const underway=!r.arc.ended&&r.arc.chapter===r.chapter&&r.book.step===r.stage&&left(r)>0;
+  if(!underway&&!finishing(r,a)||a?.done)return false;
   return a===undefined||object(a)&&a.v===1&&Number.isInteger(a.step)&&a.step>=0&&a.step<=r.posts.length&&
    typeof a.ready==='boolean'&&a.points===0;
  }
@@ -122,7 +128,7 @@ window.LeafFieldRescue=(()=>{
  function enter(map,book,goal){
   room=null;
   const {stage,chapter}=map.finale;
-  if(![1,3].includes(stage)||!book?.patrols||book.step!==stage)return;
+  if(![1,3].includes(stage)||!book?.patrols||book.step!==stage&&!book.rescue?.[stage])return;
   const script=routes[chapter]?.[stage===1?0:1];
   if(!script)return;
   const [id,name,title,request,plan,thanks,list]=script,posts=list.map(v=>post(map,v));
@@ -149,6 +155,7 @@ window.LeafFieldRescue=(()=>{
  function detail(r){
   const a=page(r),b=point(r);
   if(!a)return r.title+' · 입구에서 '+r.name+'에게 말을 걸면 토벌 일부를 대신할 수 있어요. 그냥 사냥해도 돼요.';
+  if(!b&&left(r)===0)return '토벌 완료 · 오른쪽 출구에서 '+r.name+'에게 구조 소식을 전하세요.';
   if(!b)return '오른쪽 출구에서 '+r.name+'에게 말을 걸어 주세요. 남은 토벌 중 '+left(r)+'점이 인정돼요.';
   if(a.ready||![guard,breakSeal].includes(b.action))return b.name+' 앞에서 '+key()+' · '+task(r);
   return b.action===guard?'푸른 별표가 붙은 적을 쓰러뜨린 뒤 '+b.name+' 앞에서 '+key():
@@ -216,7 +223,12 @@ window.LeafFieldRescue=(()=>{
  // so the journal receipt, patrol progress, and experience must agree already.
  function settle(r,credit){
   const a=page(r),points=left(r),stage=r.stage;
-  if(a.step!==r.posts.length||points<=0||a.points)return;
+  if(a.step!==r.posts.length||a.points||a.done)return;
+  if(points===0&&finishing(r,a)){
+   if(write(r,{...a,done:true})){notice(r.title+' 완료 · 구조 소식을 전했어요.',true);hud()}
+   return;
+  }
+  if(points<=0)return;
   const old=r.book.rescue,kind=phaseKey(stage),count=r.book[kind],step=r.book.step;
   const before={level:p.level,xp:p.xp,hp:p.hp,mp:p.mp};
   const pending=typeof levelUpPending!=='undefined'&&levelUpPending;

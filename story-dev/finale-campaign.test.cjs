@@ -299,3 +299,22 @@ for(const job of ['warrior','mage','archer','fighter']){
   assert.equal(g.p.coins,6600);
  });
 }
+
+test('마지막 전갈을 마친 선택만 엘리나와의 첫 만남과 재감상에 남고 보상은 한 번이다',async()=>{
+ for(const [choice,steps,match] of [[0,3,'실내화'],[1,3,'문 너머'],[0,2,null],[null,3,null]]){
+  const c=setup('fighter'),s=c.p.story.journal.finale;
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/afterword.js','utf8'),c);
+  c.p.level=60;s.chapter=5;
+  s.books[4]={step:6,response:choice};s.books[5]={step:5,boss:1,response:0,afterword:{choice,step:steps}};
+  c.loadMap(c.Story.ids.finale_5_0);
+  let seen;
+  c.StoryEvents.play=async list=>{seen=list.flatMap(v=>v.lines||[]).filter(v=>v.npcId==='elina').map(v=>v.line).join(' ');return 'complete'};
+  for(const x of [650,265]){
+   Object.assign(c.p,{x,y:574});seen='';
+   assert(c.LeafFinale.talk());await settle();assert(s.ended);
+   assert(seen.includes('식겠다'));
+   if(match)assert(seen.includes(match));else assert.doesNotMatch(seen,/실내화|문 너머/);
+   assert.equal(c.p.coins,1600);
+  }
+ }
+});

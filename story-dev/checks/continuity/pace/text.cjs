@@ -49,7 +49,7 @@ for(const [job,keys] of Object.entries(jobs)){
 }
 const late=parse('events/last-leaf'),finale=parse('events/finale');
 const [q,traces,choices,discoveries,news,end,origins]=['rows','traces','choices','discoveries','news','ending','origins'].map(k=>variable(late,k));
-const rescue=variable(parse('events/field-rescue'),'routes'),letters=variable(finale,'letters');
+const rescue=variable(parse('events/field-rescue'),'routes'),letters=variable(finale,'letters'),desks=variable(parse('events/field-letters'),'rows');
 const warnings=variable(finale,'warnings');
 const episodes={};
 const after=variable(parse('events/afterword'),'stories').map(x=>x[0]);
@@ -62,7 +62,7 @@ if(process.env.PEEK)console.error(q?.[0]?.length,choices?.[0]?.length,news?.map(
 story.originChars=Object.fromEntries(Object.entries(origins).map(([job,s])=>[job,s.length]));
 for(let i=0;i<6;i++){
  const ep=episodes[i],r=q[i],tasks=rescue[i];
- const lines=[...spoken([i?news[i-1][0]:origins.mage,r[9],i<5?r[10]:'',r[11],warnings[i],traces[i],discoveries[i],choices[i][3][0],i===5?[...end,...finalOption]:[]].filter(Boolean)),...rows(choices[i].slice(0,3)),...rows([ep.intro,ep.outro]).map(x=>x.replace(/^[@#+*]+/,'')), ...letters[i].slice(4,6),...tasks.flatMap(r=>r.slice(3,6))];
+ const lines=[...spoken([i?news[i-1][0]:origins.mage,r[9],i<5?r[10]:'',r[11],warnings[i],traces[i],discoveries[i],choices[i][3][0],i===5?[...end,...finalOption]:[]].filter(Boolean)),...rows(choices[i].slice(0,3)),...rows([ep.intro,ep.outro]).map(x=>x.replace(/^[@#+*]+/,'')), ...letters[i].slice(4,6),desks[i].offer,...desks[i].thanks,...tasks.flatMap(r=>r.slice(3,6))];
  const af=after[i-1],lettersBack=af?[...spoken([af.request,af.open,af.thanks]),...(af.puzzle?.slice(0,3)||[])]:[];
  lines.push(...lettersBack);
  story.late.push({id:r[0],afterword:{...total(lettersBack),steps:af?.path?.length||0,puzzle:+!!af?.puzzle},...total(lines),goals:ep.goals.length,posts:tasks.reduce((a,n)=>a+n[6].length,0),cutSec:i===5?13.62:0});

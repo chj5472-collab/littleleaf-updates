@@ -212,3 +212,15 @@ test('After the credits skipped chapters and saves from earlier builds may earn 
   assert.equal(api.recover(c),false);
  }
 });
+
+test('발자국 경고는 그려진 높이만 맞고 발판 아래로 통과한 뒤에는 피할 수 있다',async()=>{
+ const {g,enter,f}=world(5);
+ await enter();const m=g.mobs[0];m.cd=0;
+ Object.assign(g.p,{x:m.x,y:m.y});f.strike(m,.05);assert(m.warn);
+ const w=JSON.parse(JSON.stringify(m.warn)),v={...w.zones[0],y:460,h:72};
+ g.immune=0;
+ for(const [height,hit] of [[460,true],[389,true],[388,false],[461,false],[492,false],[574,false]]){
+  m.warn={...w,t:.001,zones:[v]};
+  Object.assign(g.p,{x:v.x,y:height});assert.equal(f.strike(m,.05),hit,'feet '+height);
+ }
+});

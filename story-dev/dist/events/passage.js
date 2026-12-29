@@ -364,7 +364,7 @@ window.LeafPassage=(()=>{
   if(m.chief)noise(sounds[r.c]);
   // Match the red floor strip in both axes. Native incomingDamage,
   // immunity, potions, armor, reactions and spring revival stay in charge.
-  return immune<=0&&w.zones.some(v=>Math.abs(p.x-v.x)<=v.r&&Math.abs(p.y-v.y)<=v.h);
+  return immune<=0&&w.zones.some(v=>Math.abs(p.x-v.x)<=v.r&&p.y<=v.y&&p.y>v.y-v.h);
  }
  function ally(r,dt){
   const pad=r.pad;if(!pad)return;
