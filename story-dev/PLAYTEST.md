@@ -2,6 +2,10 @@
 
 ## 2026-12-30 개발판 c33bfa29 · 수호자를 만나기 전과 마지막 샘 이후
 
+[개발 기록과 내려받기](checks/continuity/COMPASS.md) · [검사 원본](checks/continuity/compass/results.json)
+
+기존 개발판 4112a687에서 13개 파일을 내려받았고, 다시 열 때 다운로드는 0건이었다. Windows에서 무설치판을 실행해 창의 응답을 확인했다.
+
 [검사 실행](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52616006470) · [모험 안내](FINALE.md)
 
 자동 검사 2,104건 통과. Windows의 Chrome에서 장별 저장을 만들고 Q와 월드맵을 열어 보상 및 위치를 대조했다. 6개 거점에서 실제 대화 범위 양끝으로 캐릭터를 옮기고 키보드와 마우스로 12번 구매했다. 저장을 다시 불러온 다음 거점 6곳에서 대화를 재생해 보상 중복이 없는지 확인했다.

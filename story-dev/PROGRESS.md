@@ -2,6 +2,10 @@
 
 ## 2026-12-30 개발판 c33bfa29 · 수호자를 만나기 전과 마지막 샘 이후
 
+[개발 기록과 내려받기](checks/continuity/COMPASS.md) · [검사 원본](checks/continuity/compass/results.json)
+
+기존 개발판 4112a687에서 13개 파일을 내려받았고, 다시 열 때 다운로드는 0건이었다. Windows에서 무설치판을 실행해 창의 응답을 확인했다.
+
 [검사 실행](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52616006470) · [모험 안내](FINALE.md)
 
 - 수호자 앞에서 성장이 모자라면 Q에서 주민 의뢰, 동행, 조사 보상과 마지막 사냥터의 예상 사냥량을 확인한다. 레벨 요구량, 사냥 경험치, 보고 보상 수치는 그대로다.

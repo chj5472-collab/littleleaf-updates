@@ -1,0 +1,273 @@
+{
+  "tag": "c33bfa29",
+  "build": "7d68d035933e9149e83f460b035b85b0c21d12ee",
+  "previous": "3bec52380b3a5a35769c2445f4b6fa919438a7fe",
+  "runs": {
+    "keeperB49": {
+      "sha": "818c9421edd13f3a68cc3054fad364f6cd43adad",
+      "run": 52614289455,
+      "result": "success"
+    },
+    "prep49": {
+      "sha": "57e457f669b3e085dc09cb2b97ce980c72acca90",
+      "run": 52615347698,
+      "result": "success"
+    },
+    "allB49": {
+      "sha": "00f5735dbbc99bf121cbd411874d8876d1f07a3b",
+      "run": 52616006470,
+      "result": "success"
+    },
+    "art49": {
+      "sha": "e28f20bf76ed566a9b560d980b23953c352bca79",
+      "run": 52616367623,
+      "result": "success"
+    },
+    "win49": {
+      "sha": "2f5cb553d05fe0972a3e015e68bb9b67535572d6",
+      "run": 52617308666,
+      "result": "success"
+    },
+    "live49": {
+      "run": 52617522639,
+      "result": "success",
+      "sha": "dedfcf2401b01baafb7846915443b3c017b4cd37"
+    }
+  },
+  "tests": [
+    "ℹ tests 2104",
+    "ℹ suites 0",
+    "ℹ pass 2104",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 60427.0121"
+  ],
+  "update": [
+    "verified updater and reopen",
+    "UPGRADE 4112a687 to c33bfa29 downloads 13 bytes 464091 reopen 0",
+    "리틀리프 2.0 · 스토리 개발판",
+    "verified tester c33bfa29"
+  ],
+  "hubs": [
+    "GROWTH 30 {\"before\":{\"level\":29,\"xp\":3199.5,\"text\":\"EXP 3199.5 / 3200 · 99.9%\",\"reader\":\"EXP 3199.5 / 3200 · 99.9%\",\"width\":139.84375},\"after\":{\"level\":30,\"xp\":0,\"text\":\"EXP 0 / 3375 · 0.0%\",\"reader\":\"EXP 0 / 3375 · 0.0%\",\"width\":104.640625}}",
+    "GROWTH 35 {\"before\":{\"level\":34,\"xp\":4074.5,\"text\":\"EXP 4074.5 / 4075 · 99.9%\",\"reader\":\"EXP 4074.5 / 4075 · 99.9%\",\"width\":141.828125},\"after\":{\"level\":35,\"xp\":0,\"text\":\"EXP 0 / 4250 · 0.0%\",\"reader\":\"EXP 0 / 4250 · 0.0%\",\"width\":104.875}}",
+    "GROWTH 60 {\"before\":{\"level\":59,\"xp\":8449.5,\"text\":\"EXP 8449.5 / 8450 · 99.9%\",\"reader\":\"EXP 8449.5 / 8450 · 99.9%\",\"width\":141.828125},\"after\":{\"level\":60,\"xp\":0,\"text\":\"EXP · MAX\",\"reader\":\"EXP · MAX\",\"width\":57.46875}}",
+    "PREP49 0 mage 4,074.5 EXP 남음 찬합이 돌아오는 둑",
+    "GATES49 mage 24",
+    "PREP49 1 archer 4,949.5 EXP 남음 계산대 밑의 종이",
+    "GATES49 archer 24",
+    "PREP49 2 fighter 5,824.5 EXP 남음 첫 돌이 떨어진 곳",
+    "GATES49 fighter 24",
+    "PREP49 3 warrior 6,699.5 EXP 남음 교대종이 울리면",
+    "GATES49 warrior 20",
+    "PREP49 4 mage 7,574.5 EXP 남음 다섯 송이 뒤에",
+    "GATES49 mage 24",
+    "PREP49 5 archer 8,449.5 EXP 남음 검이 멎은 자리",
+    "GATES49 archer 24",
+    "FORGE49 0 earlier",
+    "FORGE49 1 earlier",
+    "FORGE49 2 earlier",
+    "FORGE49 3 earlier",
+    "FORGE49 4 세라 교관 · 보고",
+    "FORGE49 5 세라 교관 · 보고",
+    "REUNION49 5",
+    "REUNION49 4",
+    "REUNION49 3",
+    "REUNION49 2",
+    "REUNION49 1",
+    "REUNION49 0",
+    "ENDING49 ok"
+  ],
+  "skills": [
+    "LEARN mage 라이트닝 체인 [ 1, 4, 0, 22, 5 ]",
+    "LEARN archer 부채살 사격 [ 1, 4, 0, 22, 5 ]",
+    "VOLLEYBOSS archer saltflight_6 {\"volt\":0,\"events\":[{\"kind\":\"fanShot\",\"delta\":305.9279999999999,\"x\":148,\"height\":119,\"charged\":false},{\"kind\":\"bombArrow\",\"delta\":174.8159999999998,\"x\":148,\"height\":119,\"charged\":false}],\"mp\":368.21450000000107,\"cd\":3.7570999999999897,\"ready\":false}",
+    "VOLLEYBOSS mage unbound_6 {\"volt\":2.904200000000002,\"events\":[{\"kind\":\"lightningChain\",\"delta\":312.22800000000007,\"x\":197,\"height\":0,\"charged\":false}],\"mp\":408.7185000000006,\"cd\":3.6562999999999914,\"ready\":false}"
+  ],
+  "oldKeys": [
+    "KEYSAVE mage 2 1 {\"key\":\"job1\",\"id\":\"broomFlight\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"magicBolt\",\"job6\"],[\"magicBolt\",\"job6\"]],\"level\":36,\"career\":\"scholar\"}",
+    "KEYSAVE mage 2 2 {\"key\":\"job1\",\"id\":\"broomFlight\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"magicBolt\",\"job6\"],[\"magicBolt\",\"job6\"]],\"level\":36,\"career\":\"scholar\"}",
+    "KEYPRESS mage Digit5 [ 'magicBolt' ]",
+    "KEYSAVE mage 3 1 {\"key\":\"job6\",\"id\":\"broomFlight\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"magicBolt\",\"job6\"],[\"magicBolt\",\"job6\"]],\"level\":36,\"career\":\"scholar\"}",
+    "KEYSAVE mage 3 2 {\"key\":\"job6\",\"id\":\"broomFlight\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"magicBolt\",\"job6\"],[\"magicBolt\",\"job6\"]],\"level\":36,\"career\":\"scholar\"}",
+    "KEYSAVE mage 4 1 {\"key\":\"job6\",\"id\":\"broomFlight\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"magicBolt\",\"job6\"],[\"magicBolt\",\"job6\"]],\"level\":36,\"career\":\"scholar\"}",
+    "KEYSAVE mage 4 2 {\"key\":\"job6\",\"id\":\"broomFlight\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"magicBolt\",\"job6\"],[\"magicBolt\",\"job6\"]],\"level\":36,\"career\":\"scholar\"}",
+    "KEYSAVE archer 2 1 {\"key\":\"job1\",\"id\":\"siegeMode\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"twinShot\",\"job7\"],[\"twinShot\",\"job7\"]],\"level\":36,\"career\":\"heavyArcher\"}",
+    "KEYSAVE archer 2 2 {\"key\":\"job1\",\"id\":\"siegeMode\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"twinShot\",\"job7\"],[\"twinShot\",\"job7\"]],\"level\":36,\"career\":\"heavyArcher\"}",
+    "KEYPRESS archer Digit6 [ 'twinShot' ]",
+    "KEYSAVE archer 3 1 {\"key\":\"job7\",\"id\":\"siegeMode\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"twinShot\",\"job7\"],[\"twinShot\",\"job7\"]],\"level\":36,\"career\":\"heavyArcher\"}",
+    "KEYSAVE archer 3 2 {\"key\":\"job7\",\"id\":\"siegeMode\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"twinShot\",\"job7\"],[\"twinShot\",\"job7\"]],\"level\":36,\"career\":\"heavyArcher\"}",
+    "KEYSAVE archer 4 1 {\"key\":\"job7\",\"id\":\"siegeMode\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"twinShot\",\"job7\"],[\"twinShot\",\"job7\"]],\"level\":36,\"career\":\"heavyArcher\"}",
+    "KEYSAVE archer 4 2 {\"key\":\"job7\",\"id\":\"siegeMode\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"twinShot\",\"job7\"],[\"twinShot\",\"job7\"]],\"level\":36,\"career\":\"heavyArcher\"}",
+    "ARCRESULT {\"before\":{\"target\":1,\"skill\":1,\"power\":112.11999999999999,\"remaining\":3.1238000000000015},\"result\":{\"events\":[{\"kind\":\"lightningChain\",\"delta\":353.1779999999999,\"x\":196,\"height\":0,\"charged\":false},{\"kind\":\"elementBurst\",\"delta\":252.26999999999998,\"x\":199,\"height\":0,\"charged\":false}],\"mp\":389.93650000000105},\"expired\":0}"
+  ],
+  "shots": {
+    "mage": {
+      "field": {
+        "map": "unbound_4",
+        "field": "책등 미로",
+        "control": "job5",
+        "rank": 1,
+        "level": 22,
+        "skill": "라이트닝 체인"
+      },
+      "last": {
+        "wall": 300.22,
+        "elapsed": 293.41,
+        "x": 3647,
+        "d": 1,
+        "act": "lightningChain",
+        "ready": false,
+        "mp": 382.6620000000002,
+        "hp": 147,
+        "potions": 56,
+        "kills": 132,
+        "hits": 175,
+        "casts": 55,
+        "basic": 307,
+        "xp": 906,
+        "level": 22,
+        "menu": null,
+        "stop": false
+      },
+      "perMinute": 181.07
+    },
+    "archer": {
+      "field": {
+        "map": "saltflight_4",
+        "field": "말린 돛 언덕",
+        "control": "job6",
+        "rank": 1,
+        "level": 22,
+        "skill": "부채살 사격"
+      },
+      "last": {
+        "wall": 300.05,
+        "elapsed": 293.16,
+        "x": 3175,
+        "d": -1,
+        "act": "basic",
+        "ready": false,
+        "mp": 260,
+        "hp": 125,
+        "potions": 32,
+        "kills": 100,
+        "hits": 120,
+        "casts": 56,
+        "basic": 514,
+        "xp": 687,
+        "level": 22,
+        "menu": null,
+        "stop": false
+      },
+      "perMinute": 137.38
+    }
+  },
+  "live": [
+    {
+      "last": {
+        "wall": 16.01,
+        "elapsed": 16,
+        "x": 1076,
+        "d": 1,
+        "act": "basic",
+        "ready": true,
+        "mp": 260,
+        "hp": 154,
+        "potions": 65,
+        "kills": 4,
+        "hits": 7,
+        "casts": 3,
+        "basic": 30,
+        "xp": 27,
+        "level": 22,
+        "menu": null,
+        "stop": false
+      },
+      "perMinute": 101.19,
+      "totals": {
+        "bursts": [
+          1,
+          4,
+          2
+        ],
+        "charges": [
+          [
+            0.299,
+            18
+          ],
+          [
+            5.593,
+            18
+          ],
+          [
+            10.923,
+            18
+          ]
+        ]
+      },
+      "errors": []
+    },
+    {
+      "last": {
+        "wall": 16.15,
+        "elapsed": 16.15,
+        "x": 1311,
+        "d": 1,
+        "ready": true,
+        "mp": 400,
+        "hp": 123,
+        "potions": 65,
+        "kills": 5,
+        "hits": 10,
+        "casts": 3,
+        "basic": 19,
+        "xp": 34,
+        "level": 22,
+        "menu": null,
+        "stop": false
+      },
+      "perMinute": 126.32,
+      "totals": {
+        "bursts": [
+          1,
+          6,
+          3
+        ],
+        "charges": [
+          [
+            0.466,
+            18
+          ],
+          [
+            5.564,
+            18
+          ],
+          [
+            10.874,
+            18
+          ]
+        ]
+      },
+      "errors": []
+    }
+  ],
+  "packages": [
+    {
+      "name": "LittleLeaf-Windows-Review",
+      "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52617308666/artifacts/18186032806",
+      "digest": "sha256:bb643e5689480a753eb40058db8bafc7b0e76f995d475586e7332f30715df98a",
+      "size": 1201353894,
+      "expires": "2027-01-12T21:42:18Z"
+    },
+    {
+      "name": "LittleLeaf-Dev-Tester",
+      "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52617308666/artifacts/18184679937",
+      "digest": "sha256:864b16c6cd5e718f41cb943eca6b6ac67e8bdfb22d17fa2c3d6ce888502e4c09",
+      "size": 354705765,
+      "expires": "2027-01-12T21:42:06Z"
+    }
+  ]
+}
