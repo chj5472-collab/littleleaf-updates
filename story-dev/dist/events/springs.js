@@ -92,7 +92,7 @@ window.LeafSprings=(()=>{
  function draw(g){
   const s=current().spring;
   if(!valid(s)||!p.story||dry(current())||!near(s)||Story.paused)return;
-  const label='생명의 샘 · '+(unlocked(s)?'회복':'활성화')+'  '+Story.control('talk');
+  const label='생명의 샘 · '+(unlocked(s)?p.job&&p.story?.springs?.last!==s.id?'회복 · 부활 지점 변경':'회복':'활성화')+'  '+Story.control('talk');
   const y=s.y-(s.id==='spring_sunleaf'?318:s.id==='spring_caldeon'?234:185);
   // Use the same backing as the field signs, even across the brightest water.
   g.save();g.font='600 16px system-ui';g.textAlign='center';g.textBaseline='alphabetic';
