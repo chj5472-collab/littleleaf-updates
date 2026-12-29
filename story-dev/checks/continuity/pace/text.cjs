@@ -64,6 +64,11 @@ for(const [job,keys] of Object.entries(jobs)){
 }
 const late=parse('events/last-leaf'),finale=parse('events/finale');
 const [q,traces,choices,discoveries,news,end,origins]=['rows','traces','choices','discoveries','news','ending','origins'].map(k=>variable(late,k));
+// Dynamic ending variants share authored text. Count the actual report
+// and the solved investigation responses on the modern campaign route.
+q[5][11]=[variable(late,'yuna'),...(!main?[val(decl(late,'remembered').callee.object)[1]]:[]),variable(late,'promise')].join('|');
+const afterPuzzle=variable(late,'afterPuzzle');
+discoveries[1]=afterPuzzle[1];discoveries[2]=afterPuzzle[2];
 const rescue=variable(parse('events/field-rescue'),'routes'),letters=variable(finale,'letters'),desks=variable(parse('events/field-letters'),'rows');
 const warnings=variable(finale,'warnings');
 const episodes={};
@@ -87,8 +92,8 @@ story.lastMemory=Object.fromEntries(Object.keys(origins).map(job=>{
 story.originChars=Object.fromEntries(Object.entries(origins).map(([job,s])=>[job,s.length]));
 for(let i=0;i<6;i++){
  const ep=episodes[i],r=q[i],tasks=rescue[i];
- const lines=[...spoken([i?news[i-1][0]:origins.mage,r[9],i<5?r[10]:'',r[11],warnings[i],traces[i],discoveries[i],choices[i][3][0],i===5?[...end,...finalOption]:[]].filter(Boolean)),...rows(choices[i].slice(0,3)),...rows([ep.intro,ep.outro]).map(x=>x.replace(/^[@#+*]+/,'')), ...(main?[]:[letters[i][4],desks[i].offer,...desks[i].thanks,...tasks.flatMap(r=>r.slice(3,6))])];
- const af=!main&&after[i-1],lettersBack=af?[...spoken([af.request,af.open,af.thanks]),...(af.puzzle?.slice(0,3)||[])]:[];
+ const lines=[...spoken([i?news[i-1][0]:origins.mage,r[9],i<5?r[10]:'',r[11],warnings[i],traces[i],discoveries[i],choices[i][3][0],i===5?[...end,...finalOption]:[]].filter(Boolean)),rows(choices[i].slice(0,3)).join(''),...rows([ep.intro,ep.outro]).map(x=>x.replace(/^[@#+*]+/,'')), ...(main?[]:[letters[i][4],desks[i].offer,...desks[i].thanks,...tasks.flatMap(r=>r.slice(3,6))])];
+ const af=!main&&after[i-1],lettersBack=af?[...spoken([af.request,af.open,af.thanks]),...(af.puzzle?[[af.title,...af.puzzle.slice(0,3)].join('')]:[])]:[];
  lines.push(...lettersBack);
  story.late.push({id:r[0],afterword:{...total(lettersBack),steps:af?.path?.length||0,puzzle:+!!af?.puzzle},...total(lines),goals:ep.goals.length,posts:tasks.reduce((a,n)=>a+n[6].length,0),cutSec:i===5?13.62:0});
 }
