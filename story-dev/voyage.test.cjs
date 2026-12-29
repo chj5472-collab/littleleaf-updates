@@ -44,6 +44,14 @@ function harbor(job,sex='female'){
  });
  c.window=c;
  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/sequence.js','utf8'),c);
+ // End the short dock approach synchronously. The clock below only drives
+ // the ship and both streams, not the separate field conversation.
+ vm.runInContext('StoryEvents',c).play=steps=>{
+  assert.deepEqual(Array.from(steps,s=>s.type),['walk','face']);
+  assert.equal(steps[0].x,steps[1].dir===1?353:340);
+  Object.assign(p,{x:steps[0].x,dir:steps[1].dir});
+  return {then:cb=>cb('complete')};
+ };
  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/windhaven-quests.js','utf8'),c);
  for(const name of ['voyage','harbor']){
   const path=__dirname+'/dist/maps/'+name+'.js';

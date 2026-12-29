@@ -259,7 +259,10 @@ window.LeafFinale=(()=>{
  }
  function monster(map,x,y,k,boss=false){
   const {chapter:c,stage}=map.finale,level=map.min,l=level-30;
-  const patrols=current()?.books?.[c]?.patrols;
+  // Only an unfinished legacy contract keeps the old monster stats. Visiting
+  // the field before meeting the guide must not reward skipping the story.
+  const book=current()?.books?.[c];
+  const patrols=book?.patrols||!(book?.step>0&&book.step<6);
   const hp=boss?[21000,33000,50000,71000,98000,152000][c]:Math.round((390+l*25+l*l*.95)*(k%11===10?1.65:1)*(patrols?2.3+.22*c:1));
   const foe=c*3+stage-1,elite=!boss&&k%11===10;
   return {...spawn(x,y),foe,role:boss?'keeper':roles[foe],elite,name:(elite?'정예 ':'')+map.mob.replace('기록관이안','기록관 이안'),level,monsterId:map.storyId+'_mob',finale:true,finaleBoss:boss,boss,
@@ -328,6 +331,22 @@ window.LeafFinale=(()=>{
   if(s===4)return p.level<min(c,4)?min(c,4)+'레벨 달성':r.monsters[3]+' 저지';
   return r.speaker[1]+'에게 보고';
  }
+ function surveyHint(c,a,gate){
+  if(a.step<1||a.step>4)return '';
+  const field=now()?.finale;
+  const local=field?.chapter===c&&field.stage>=1&&field.stage<=3&&!field.grove?field.stage:0;
+  const tally=k=>a.trail?.[k]||0;
+  if(local&&tally(local)<40){
+   const n=tally(local),next=n<20?20:40;
+   const xp=Math.round(xpToNextLevel(now().min)*.2);
+   return '선택 · 생태 조사 '+n+'/'+next+'마리 · +'+xp+' EXP';
+  }
+  if(gate){
+   const k=[2,3,1].find(i=>tally(i)<40);
+   if(k)return '선택 · '+rows[c].places[k]+' 생태 조사 '+tally(k)+'/'+(tally(k)<20?20:40);
+  }
+  return '';
+ }
  function log(){
   const s=current();if(!s||!permitted())return [];
   return rows.slice(0,s.chapter+1).map((r,c)=>{
@@ -337,8 +356,11 @@ window.LeafFinale=(()=>{
    const total=gate?min(c,4):step===2?3:goal(c,d)||1;
    const eliteCredit=!!(a.patrols&&(step===1||step===3));
    const label=done?'기록 복원':stepHint(c,a);
+   const survey=surveyHint(c,a,gate);
+   const description=(eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
+    (survey?' · '+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'');
    return {id:'lastleaf:'+c,type:'main',title:r.title,level:r.level,map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
-    status:done?'completed':step===5?'ready':'active',claimed:done,description:eliteCredit?label+' · 일반 1점, 무리 대장 3점':label,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
+    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
     reward:{xp:reward(c),coins:600+200*c,items:[]}};
   });
  }
@@ -507,6 +529,7 @@ window.LeafFinale=(()=>{
     Story.npcName(ctx,n.npcName,n.x,GROUND-148,undefined,n.x===850&&a?.step&&!a.posted?(a.seals?.length===3?'report':a.seals?null:'sideOffer'):n.x===650&&a&&(a.step===0||a.step===5)?a.step?'report':'offer':null);
    }
    
+   if(pending||StoryEvents.active())return;
    if(s.chapter>0)mark(1340,GROUND-78,'기억의 길 · '+rows[c===s.chapter?0:s.chapter].places[0]);
    if(s.ended&&a?.step===6)mark(650,GROUND-195,'거점·심층 안내 · '+keyLabel('talk','SPACE'));
    if(s.ended&&c===5)mark(265,GROUND-75,'에필로그 다시 보기');
@@ -661,8 +684,9 @@ window.LeafFinale=(()=>{
    if(c>s.chapter){msg('먼저 '+rows[s.chapter].places[0]+'의 기록을 복원하세요.');return true}
    if(s.ended&&a.step===6){openRoutes(c);return true}
    if(a.step===0){
-    const intro=c===0?'나 '+origins[p.job]+'|':'';
-    void play([dialogue(intro+r.begin+'|'+r.guide+' '+warnings[c]+'|나 알겠어요. 무리를 이끄는 녀석은 제가 맡을게요.')],()=>{a.patrols=true;next(s,c,a)});
+    const prior=c?LastLeaf.news[c-1][s.books[c-1]?.response]:'나 '+origins[p.job];
+    const briefing=[prior,r.begin,c<5?r.clue:null,r.guide+' '+warnings[c]].filter(Boolean);
+    void play([dialogue(briefing.join('|'))],()=>{a.patrols=true;next(s,c,a)});
    }else if(a.step===5){
     const final=c===5;
     const reply=LastLeaf.choices[c].replies[a.response];
@@ -697,7 +721,7 @@ window.LeafFinale=(()=>{
    if(a.clues.length===2){
     let response;
     const choice={...LastLeaf.choices[c],type:'choice',select:i=>{response=i}};
-    void play([trace,dialogue(memory(c,r.clue)),choice],()=>{
+    void play([trace,dialogue(LastLeaf.discoveries[c]||memory(c,r.clue)),choice],()=>{
      if(response===0||response===1)a.response=response;
      claim();
     });

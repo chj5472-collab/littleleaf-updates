@@ -182,7 +182,9 @@ window.LeafHarvest=(()=>{
   row(20,'잊을 수 없는 흔적','ren',1240,[line('ren','손 조심해요! 그 잎이 닿은 자리마다 나무가 시커멓게 변했어요.'),me('이 검은 잎…….' ,'serious'),
    me('우리 마을이 습격당했을 때도 있었어.','serious'),me('렌 씨, 관문으로 가세요. 에다 대장님께 제가 직접 말씀드릴게요.')],{base:'ag_road'}),
   row(20,'잿빛 관문','edda',1350,[captain('승객 셋이 아직 안 왔다. 성벽 아래에서 구조 신호가 보였는데 권양기가 멎었어.'),
-   me('검은 잎을 가지고 있던 사람은 못 보셨습니까?'),captain('지금은 사람부터 꺼내야 한다. 피오가 밧줄을 실어 오다 고개에서 발이 묶였어. 피오부터 만나 봐라.')],{base:gate}),
+   me('검은 잎을 가지고 있던 사람은 못 보셨습니까?'),captain('지금은 사람부터 꺼내야 한다. 피오가 밧줄을 실어 오다 고개에서 발이 묶였어. 피오부터 만나 봐라.'),
+   line('lin','기사님, 길에서 금빛 표식이 달린 밧줄을 보시면 위를 좀 봐 주실래요? 구조대가 돌아올 길을 밝히는 등불이 여섯 군데나 꺼졌어요.'),
+   me('일단 길부터 열고, 손이 닿는 곳은 제가 다시 켜 놓을게요.')],{base:gate}),
   row(22,'멈춰 버린 권양기','otto',990,[line('otto','마지막 톱니까지 맞았어. 손 떼고, 밧줄 꽉 잡아! 성벽 아래로 내려갈 수 있을 거야.')],
    {...hunt('ag_lock','톱니지네',0,'옛 권양소에서 톱니지네를 잡고, 녀석들이 떨어뜨린 맞물림 톱니 5개를 주워 와 줘. 그거면 권양기를 고칠 수 있어.',{item:'hoist_cog',itemName:'맞물림 톱니',collectLabel:'톱니지네를 잡고 맞물림 톱니 줍기'}),base:gate}),
   row(23,'살아남은 사람들','edda',1350,[captain('세 사람 모두 올라왔다. 그런데 누가 밧줄을 베려 했다는군. 오토가 끊어진 밧줄을 가져갔으니 살펴보고 와라.')],
@@ -497,7 +499,56 @@ window.LeafHarvest=(()=>{
   const s=state(),q=current(s);
   return !!q&&q.npc===id&&q.base===location()&&!(blocked(q)&&window.LeafFather?.hasNpc(id))&&(!issued(s,q)||ready(s,q));
  }
+ // Optional rescue beacons. Anchor to real ground ropes, not camera positions.
+ // Each relay stays on one continuous ledge. Echoes have no timing window.
+ const beacons={
+  ag_road:{quest:24,rope:3,offset:78,to:238,prop:'rope',actions:['예비 밧줄 집기','끊어진 줄 잇기'],reply:'고개 너머에 등불이 켜졌다.'},
+  ag_roost:{quest:25,rope:3,offset:120,actions:['망루에서 신호 보내기','답신에 맞춰 깃발 들기'],reply:'망루에 흰 깃발이 올랐다.'},
+  ag_wall:{quest:26,rope:3,offset:260,dir:-1,actions:['성벽 쪽으로 등불 비추기'],reply:'성벽 아래 돌계단이 드러났다.'},
+  ag_lock:{quest:15,rope:1,offset:-243,to:-383,prop:'wheel',actions:['도르래 챙기기','등불 끌어올리기'],reply:'권양소 지붕 위로 불빛이 솟았다.'},
+  ag_kennel:{quest:27,rope:4,offset:-233,dir:1,actions:['마구간 쪽으로 깃발 들기'],reply:'재 너머로 횃불이 따라 움직인다.'},
+  ag_span:{quest:18,rope:2,offset:326,actions:['다리 건너로 신호 보내기','답신을 받고 길 밝히기'],reply:'사슬을 따라 불빛이 이어진다.'}
+ };
+ const beaconIds=Object.keys(beacons);
+ function signal(){
+  const id=location(),b=beacons[id],j=journal();
+  if(!b||!j||p.job!=='warrior'||p.level<20)return;
+  const rope=MAPS[p.map]?.traversal?.climbs?.find(r=>r.id===id+'-rope-'+b.rope&&r.bottom===GROUND);
+  if(!rope)return;
+  const q=rows[b.quest],monster=ids[q.target][0],s=j.harvest,book=j.ashgateSignals,record=book?.[id];
+  const step=record?.started?1:0,done=record?.paid!=null;
+  // Accept earlier journal credit as well as live field kills. A pre-book
+  // character can return after the chapter without replaying a single quest.
+  const legacy=j.entries?.['side:ashgate-'+monster];
+  const ready=!!(done||step||s?.i===22||s?.paid?.[b.quest]!=null||
+   s?.i===b.quest&&(s.kills>0||s.items>0)||legacy?.receipt||legacy?.counts?.[0]>0||
+   window.LeafRoads?.knowledge?.(p,gate+'/'+monster)?.kills>0);
+  const x=rope.x+(step&&b.to!=null?b.to:b.offset),y=rope.top;
+  return {id,x,y,rope:rope.x,dir:b.dir,step,done,ready,target:q.target,action:b.actions[step],
+   near:Math.abs(p.x-x)<=58&&Math.abs(p.y-y)<1&&Math.abs(p.vy??0)<.01,
+   count:beaconIds.filter(k=>book?.[k]?.paid!=null).length,award:xp(q)};
+ }
+ function signalTalk(){
+  const a=signal();
+  if(!a?.near||a.done||busy())return false;
+  if(!a.ready){msg(a.target+'부터 막아 길을 열자.');return true}
+  if(a.dir&&p.dir!==a.dir){msg((a.dir===1?'오른쪽':'왼쪽')+'을 보고 다시 신호를 보내자.');return true}
+  const b=beacons[a.id],book=journal().ashgateSignals??={};
+  if(!a.step&&b.actions.length>1){
+   book[a.id]={started:true};
+   save();msg(b.prop?'같은 발판 위 등불로 가자.':'건너편에서 답신이 왔다. 한 번 더 신호를 보내자.');
+   return true;
+  }
+  // Write the receipt before gainXP, which can itself trigger saving on level-up.
+  book[a.id]={paid:a.award};
+  gainXP(a.award);save();hud();
+  if(typeof leafSound!=='undefined')leafSound.play('questDone');
+  msg((a.count+1===beaconIds.length?'여섯 등불이 모두 켜졌다. 구조대가 돌아올 길이 보인다!':b.reply)+
+   '  '+(a.count+1)+'/'+beaconIds.length+'  +'+a.award+' EXP');
+  return true;
+ }
  function talk(){
+  if(signalTalk())return true;
   const s=state(),q=current(s);if(!q||q.auto||busy()||Math.abs(p.y-GROUND)>22)return false;
   const near=x=>Math.abs(p.x-x)<=100;
   if(q.sites&&issued(s,q)&&location()===(q.field||q.base)){
@@ -561,7 +612,103 @@ window.LeafHarvest=(()=>{
   }
   return canvas;
  }
+ // Two-pixel brass lantern with a glass core. Paint each state once.
+ const lanterns=[];
+ function lantern(lit){
+  const slot=Number(lit);
+  if(lanterns[slot])return lanterns[slot];
+  const canvas=document.createElement('canvas');canvas.width=46;canvas.height=100;
+  const g=canvas.getContext('2d');
+  const palette={o:'#281a26',r:'#643533',b:'#9e5231',a:'#d88c3c',s:'#fcbc61',h:'#fff4ae',
+   w:'#4c2e2c',d:'#321f28',g:lit?'#0d6c6a':'#443238',l:lit?'#44e6bc':'#875343',
+   m:lit?'#b1ffdb':'#d58144',i:lit?'#fffde4':'#ffca5a'};
+  let y=0;
+  const paint=row=>{
+   const left=Math.floor((23-row.length)/2);
+   for(let i=0;i<row.length;i++)if(palette[row[i]]){
+    g.fillStyle=palette[row[i]];g.fillRect(2*(left+i),2*y,2,2);
+   }
+   y++;
+  };
+  for(const row of [
+   'o','oho','ohsao','osabo','oro','oao','ooaoo','ooshsaroo',
+   'ooasabaarrroo','oosabrrsrrbrrroo','oohaaabrsarrbbabroo','oossassasssassassasoo',
+   'obbbbrrbbbbbbrrbbbrbo','ooaoooooooooooooaoo','ohoagggggggaro','osroggggggggoro',
+   'oarogggglgggoro','oarogggllgggoro','oarogglmmglgoro','osroglmmillgoro',
+   'oaroglimimlgoro','obrogglimlggoro','oarooggggggooro','oossssssaasssaaoo',
+   'obrrrbbbbrrrrbo','ooohsaaarrroo','orawrbo','oorrroo','osahaaao','obrrrbo'
+  ])paint(row);
+  for(let i=0;i<12;i++)paint(i===4||i===8?'obwrdo':'oabwwdo');
+  for(const row of ['osarbro','osaaabboo','orrwrrrro','oorbbwwrrrooo','oohhsaaaaaarroo','osaaabrrbrbbrrrro','obrrrwwwwwwrrrrro','ooooooooooooooooo'])paint(row);
+  return lanterns[slot]=canvas;
+ }
+ function drawSignal(g){
+  const a=signal();if(!a)return;
+  const b=beacons[a.id],x=a.rope+(b.to??b.offset),t=performance.now()/1000;
+  if(Math.max(x,a.rope)<cam-100||Math.min(x,a.rope)>cam+W+100)return;
+  g.save();
+  const rect=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  function diamond(x,y){
+   const cy=y+Math.round(3*Math.sin(t*4));
+   for(let i=-4;i<=4;i++){
+    const d=4-Math.abs(i);
+    rect('#593021',x-3*d-2,cy+3*i,6*d+4,3);
+    if(d)rect('#ffc44a',x-3*d+1,cy+3*i,6*d-2,3);
+    if(d>1)rect('#fffac0',x-3*d+5,cy+3*i,6*d-10,3);
+   }
+  }
+  if(!a.done){
+   // The traversal layer draws the rope itself in front of this ribbon.
+   rect('#623329',a.rope-23,GROUND-103,46,12);
+   rect('#ffba38',a.rope-20,GROUND-101,40,7);
+   diamond(a.rope+24,GROUND-98);
+   if(b.prop&&!a.step)window.LeafHarvestProps?.draw(g,b.prop,a.x,a.y,t);
+   diamond(a.x,a.y-(b.prop&&!a.step?104:116));
+  }
+  g.translate(x,a.y);
+  const lit=a.done||!b.prop&&a.step===1,wood='#512e2a',light=lit?'#a5ffdc':'#ffd469';
+  g.imageSmoothingEnabled=false;
+  g.drawImage(lantern(lit),-23,-100);
+  if(lit){
+   const glow=g.createRadialGradient(0,-62,3,0,-62,39+3*Math.sin(t*4));
+   glow.addColorStop(0,'#b6ffe9aa');glow.addColorStop(1,'#00cbba00');
+   rect(glow,-44,-106,88,88);
+   for(let i=0;i<4;i++)rect(light,(i%2?-1:1)*(16+3*i),-63-Math.round((t*24+i*14)%54),3,3);
+  }
+  if(a.done||b.dir){
+   g.scale(b.dir||1,1);
+   const wave=Math.round(2*Math.sin(t*4));
+   rect(wood,6,-48,33,21);rect(wood,39,-48+wave,9,15);
+   rect(a.done?'#288678':'#b64328',6,-45,30,15);rect(light,9,-45,3,15);
+   rect(a.done?'#94f7ce':'#ffc860',36,-45+wave,9,9);
+  }
+  g.restore();
+ }
+ // Screen-space prompt outside the main tracker. Never become its navigation target.
+ function signalHint(g){
+  const a=signal();if(!a||a.done||busy())return;
+  const key=(id,fallback)=>Story.control?.(id)||fallback;
+  const arrow=x=>x>p.x?'→':'←';
+  let text;
+  if(!a.ready)text=a.target+' 처치 후 금빛 밧줄 오르기';
+  else if(a.near){
+   const face=a.dir===1?'오른쪽':'왼쪽';
+   text=(a.dir&&p.dir!==a.dir?face+'을 보고 ':'')+a.action+'  ·  '+key('talk','SPACE');
+  }else if(Math.abs(p.y-a.y)<2)text=arrow(a.x)+'  '+a.action;
+  else if(Math.abs(a.rope-p.x)<=30&&p.y>=a.y)text=key('jump','↑')+'  밧줄 오르기';
+  else text=arrow(a.rope)+'  금빛 표식이 달린 밧줄 찾기';
+  const toast=typeof document!=='undefined'&&document.getElementById?.('medals-toast');
+  const x=Math.round(W/2),y=toast&&!toast.hidden?146:73;
+  g.save();g.font='bold 15px "Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#58331e';g.fillRect(x-255,y-2,510,36);
+  g.fillStyle='#e2b35b';g.fillRect(x-254,y-1,508,34);
+  g.fillStyle='#153b34';g.fillRect(x-252,y+1,504,30);
+  g.fillStyle='#ffdc85';g.fillText('선택 · 끊어진 구조 신호  '+a.count+'/'+beaconIds.length,x-140,y+16,206);
+  g.fillStyle='#cd9955';g.fillRect(x-28,y+7,1,18);
+  g.fillStyle='#fff9db';g.fillText(text,x+111,y+16,262);g.restore();
+ }
  function draw(g){
+  drawSignal(g);
   const s=state(),q=current(s);if(!q)return;
   const map=location(),t=performance.now()/1000,r=scene?.owner===p&&scene.map===p.map?scene:null;
   if(!r&&map!==q.base&&(!q.sites||map!==q.field))return;
@@ -637,5 +784,5 @@ window.LeafHarvest=(()=>{
   const s=state();
   return s?.i===19&&connected()&&s.accepted&&!s.kills&&p.level>=25&&location()==='ag_keep';
  }
- return Object.freeze({passed,nextStop,instruction,board,guidance,debugStages,festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,nameOf:id=>items[id]});
+ return Object.freeze({passed,nextStop,instruction,board,guidance,debugStages,festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,signal,signalHint,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,nameOf:id=>items[id]});
 })();

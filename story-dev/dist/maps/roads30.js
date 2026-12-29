@@ -5,7 +5,9 @@ window.LeafRoads=(()=>{
   archer:['pinewatch','reedveil','saltflight','nightpine'],fighter:['emberstep','tidebreak','cinderpit','openhand']};
  const books=new Map(),ids=new Map(),sheets=new Map();
  // Keep the five-potion shop bundle within reach after a difficult crossing.
- const roadCoins=(part,boss,rematch=false)=>rematch?0:boss?10+5*part:3+part;
+ // The gate and the valley share the harvest combat chapter, but have
+ // different supply budgets. Keep the chapter ID and boss payout stable.
+ const roadCoins=(part,boss,rematch=false,field)=>rematch?0:boss?10+5*part:window.LeafHarvestMaps?.gateFields?.includes(field)?5:3+part;
  const current=()=>MAPS[p.map],ground=()=>Math.abs(p.y-GROUND)<20,close=(x,r=110)=>ground()&&Math.abs(p.x-x)<=r;
  const actorX=()=>current().width/2;
  const siteX=(n,total)=>Math.round(520+(current().width-1040)*n/(total+1));
@@ -1101,7 +1103,7 @@ window.LeafRoads=(()=>{
    drops.append(element('strong','획득 가능 아이템','color:#dce6bd'));
    const items=getFieldDrops(row);if(!items.length)drops.append(element('p',row.key==='finale'?'2차 전직 후 직업별 장비 목록이 표시돼요.':'등록된 장비·재료 드롭 없음','color:#aac1ba;margin:6px 0'));
    for(const item of items)drops.append(element('div',item.name,'color:#d8e9e1;margin:5px 0'));
-   const coins=row.coins??roadCoins(row.part,row.kind==='boss');
+   const coins=row.coins??roadCoins(row.part,row.kind==='boss',false,row.sources[0]?.id);
    const rule=row.kind!=='boss'?'':row.key==='finale'?' · 첫 승리 장비 1개 확정, 재도전 35%':' · 재도전 제외';
    drops.append(element('p','코인 '+coins+rule,'color:#e9cf8b;margin:8px 0 0'));
    detail.replaceChildren(portrait,name,facts,tally,where,drops);
@@ -1660,7 +1662,7 @@ window.LeafRoads=(()=>{
    gainXP(m.xp);
   }
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,current(),m);
-  Story.scatter(m,{coins:roadCoins(j.part,m.roadBoss,m.roadRematch),first});
+  Story.scatter(m,{coins:roadCoins(j.part,m.roadBoss,m.roadRematch,m.roadMap),first});
   save();hud();
   if(m.harvest)LeafHarvestMaps.defeated(m);
   if(target&&count()===q.total)msg('목표 달성 · '+Story.control('talk')+' 키로 대화하세요.');
@@ -2318,14 +2320,16 @@ window.LeafRoads=(()=>{
   if(!j&&extraField(map)){drawGather(ctx,map,performance.now()/1000);return}
   if(!j&&!entry()&&!LeafJobChapters.intro?.())return;
   const t=performance.now()/1000,g=ctx;
+  const canPrompt=!Story.paused&&!(typeof menuOpen!=='undefined'&&menuOpen)&&!window.leafLoading&&
+   !(typeof StoryDialogue!=='undefined'&&StoryDialogue.active?.())&&!(typeof StoryEvents!=='undefined'&&StoryEvents.active?.());
   g.save();
   if(LeafJobChapters.landing?.()){
    const name=LeafJobChapters.teachers[map.landingJob];
    actor(g,name,350,t);
    Story.npcName(g,name+' · '+JOBS[map.landingJob].name+' 교관',350,430,undefined,'offer');
-   if(close(350,145))tag(g,350,365,Story.control('talk')+'  교관에게 배우기','#ffecb8');
+   if(canPrompt&&close(350,145))tag(g,350,365,Story.control('talk')+'  교관에게 배우기','#ffecb8');
   }
-  if(j?.hunt)drawGather(g,map,t);
+  if(j?.hunt&&canPrompt)drawGather(g,map,t);
   for(const o of map.harvest?.objects||[]){
    if(!['ag_road','ag_under'].includes(map.storyId)&&Math.abs(o.x-p.x)<420)tag(g,o.x,455,o.label+(close(o.x,92)?'  '+Story.control('talk'):''),'#ffe5a1');
   }
@@ -2356,7 +2360,7 @@ window.LeafRoads=(()=>{
      Story.npcName?.(g,archive.name,archive.x,412,undefined,archive.mark);
     }else{
      clue(g,j,archive.x,t,1,1,false,true);
-     tag(g,archive.x,close(archive.x,126)?390:460,archive.name+' · '+Story.control('talk'),'#87d5ff');
+     if(canPrompt)tag(g,archive.x,close(archive.x,126)?390:460,archive.name+' · '+Story.control('talk'),'#87d5ff');
     }
    }
    if(j.i===0){
@@ -2397,10 +2401,11 @@ window.LeafRoads=(()=>{
      for(let n=1;n<=q.total;n++){
       const x=siteX(n,q.total),key=q.target+'_'+n,done=(LeafJobChapters.eligible?.(current().journey?.key)?LeafJobChapters.seen(current().journey.key):status()?.seen)?.includes(key),next=!done&&(!q.order||q.order[count()]===key);
       clue(g,j,x,t,n,q.total,done);
-      tag(g,x,close(x,130)?395:456,done?'✓':(q.sites?.[n-1]||n+'번')+(next?'  '+Story.control('talk'):''),next?'#ffe688':'#abcfdf');
+      if(canPrompt)tag(g,x,close(x,130)?395:456,done?'✓':(q.sites?.[n-1]||n+'번')+(next?'  '+Story.control('talk'):''),next?'#ffe688':'#abcfdf');
      }
     }
-    if(q.kind!=='talk'&&count()===q.total)tag(g,p.x,Math.max(120,p.y-205),ground()?'대화로 마무리  '+Story.control('talk'):'바닥으로 내려오세요');
+    if(q.kind!=='talk'&&count()===q.total&&canPrompt)
+     tag(g,p.x,Math.max(120,p.y-205),ground()?'대화로 마무리  '+Story.control('talk'):'바닥으로 내려오세요');
    }
    if(j.hunt)for(const m of mobs)if(m.road&&!m.harvest)intent(g,m,a[3]);
    for(const m of mobs)if(m.roadBoss&&m.alive){

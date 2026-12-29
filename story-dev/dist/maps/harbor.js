@@ -274,8 +274,18 @@ const LeafHarbor=(()=>{
   p.dir=p.x>n.x?-1:1;
   const valid=()=>owner===p&&slot===activeCharacterSlot&&job===destination()&&s===journal()&&MAPS[p.map]?.storyId===id;
   function say(key,fieldLines,accept=()=>{},confirmLabel){
-   StoryDialogue.open({id:'harbor-'+key,npc:n.npcName,npcId:n.npcId,fieldLines,confirmLabel,alwaysShow:true},
-    'field',()=>{if(valid())accept()});
+   const open=()=>{
+    if(!valid()||!started||menuOpen||window.leafLoading||StoryDialogue.active())return;
+    StoryDialogue.open({id:'harbor-'+key,npc:n.npcName,npcId:n.npcId,fieldLines,confirmLabel,alwaysShow:true},
+     'field',()=>{if(valid())accept()});
+   };
+   // Stand between Leon and Mira when handing over a ticket. Neither the
+   // foot of the boarding ramp nor the return portal is a conversation spot.
+   if(Math.abs(p.x-n.x)<79&&p.y===574&&typeof StoryEvents!=='undefined'&&StoryEvents.play){
+    const dir=n===leon?-1:1,x=n.x-92*dir;
+    StoryEvents.play([{type:'walk',x,ms:Math.max(95,Math.round(Math.abs(x-p.x)*4))},{type:'face',dir}])
+     .then(result=>{if(result==='complete'||result==='skip')open()});
+   }else open();
    return true;
   }
   if(!job)return say('ticket',[n===leon?'아직 갈 곳을 정하지 못했니? 바람결 마을의 성소에서 네 길을 찾아보렴.':

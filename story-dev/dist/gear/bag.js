@@ -231,6 +231,7 @@ window.LeafBag=(()=>{
   const g=player.gear,story=player.story,api=window.LeafFirstJob;
   if(!Array.isArray(g?.inventory)||!Number.isSafeInteger(player.coins)||player.coins<0)return null;
   const reserved=new Set([...Object.values(g.equipped||{}),...Object.values(g.firstEquipped||{}),window.LeafEquipment.lessonKnifeUid(story)]);
+  if(story?.forgeBladeUid)reserved.add(story.forgeBladeUid);
   if(story?.id==='gear')for(const uid of story.blades||[])reserved.add(uid);
   for(const uid of story?.saleIds||[])reserved.add(uid);
   for(const entry of g.firstPresets||[])for(const piece of entry?.pieces||[])if(piece)reserved.add(piece.uid);
@@ -249,12 +250,16 @@ window.LeafBag=(()=>{
    if(!Number.isSafeInteger(amount)||amount<=0)continue;
    const safe=group.filter(r=>!(window.LeafEquipment.intrinsic(r)?.rank>1)&&!reserved.has(r.uid)&&!protectedItem(player,slot,r)&&(r.enhance??0)===0&&
     (r.options===undefined||Array.isArray(r.options)&&(!r.options.length||window.LeafOptions?.describe(r.options).protected===false)));
-   const variants=new Set();
+   const variants=new Set(),retained=new Set();
+   if(group.length!==safe.length){
+    const eligible=new Set(safe);
+    for(const row of group)if(!eligible.has(row))retained.add(window.LeafEquipment.intrinsic(row)?.value);
+   }
    for(const r of safe){
-    const rank=window.LeafEquipment.gradeOf(r);
-    const variant=JSON.stringify(r.options||[]),option=r.options?.length?window.LeafOptions.describe(r.options).text:'';
-    const spare=variants.has(variant)||(!option&&safe.length<group.length);
-    offers.push({id,uid:r.uid,amount,rank,owned:group.length,variant,option,spare});
+    const rank=window.LeafEquipment.gradeOf(r),base=window.LeafEquipment.intrinsic(r);
+    const variant=JSON.stringify([base?.value,r.options||[]]),option=r.options?.length?window.LeafOptions.describe(r.options).text:'';
+    const spare=variants.has(variant)||(!option&&retained.has(base?.value));
+    offers.push({id,uid:r.uid,amount,rank,owned:group.length,variant,option,spare,stat:base?.text});
     variants.add(variant);
    }
   }
@@ -280,8 +285,10 @@ window.LeafBag=(()=>{
  function sellButton({player,slot,shop,host,current,items,btn,done,first=false}){
   if(!host.batchSale)return null;
   const price=id=>host.price('sell',shop,id);
-  if(!quoteSale(player,slot,price,first))return null;
-  const name=r=>first?window.LeafFirstJob.get(r.id).name:items[ids.indexOf(r.id)].name;
+  const initial=quoteSale(player,slot,price,first);
+  if(!initial)return null;
+  const carried=shop==='adventurer',title=carried?'모험가 장비 판매':'장비 일괄 판매';
+  const name=r=>carried?window.LeafFirstJob.piece(r.id).name:first?window.LeafFirstJob.get(r.id).name:items[ids.indexOf(r.id)].name;
   const grade=r=>window.LeafEquipment.gradeNames[r.rank-1];
   const selected=new Set();
   let busy=false;
@@ -297,7 +304,7 @@ window.LeafBag=(()=>{
    const dialog=el('dialog','lb-sale'),list=el('div','lb-sale-list'),tools=el('div','lb-sale-tools');
    const heading=el('strong','lb-sale-head'),note=el('small','lb-sale-note'),sum=el('strong','lb-sale-sum');
    const actions=el('div','lb-sale-tools');
-   dialog.setAttribute('aria-label','장비 일괄 판매');sum.setAttribute('role','status');
+   dialog.setAttribute('aria-label',title);sum.setAttribute('role','status');
    dialog.append(heading,note,tools,list,sum,actions);
    function close(){
     if(!busy)return;
@@ -315,7 +322,7 @@ window.LeafBag=(()=>{
     const counts=new Map();
     for(const r of chosen)counts.set(r.id,(counts.get(r.id)||0)+1);
     const last=chosen.some(r=>counts.get(r.id)===r.owned);
-    heading.textContent=review?'판매 내역 확인':'장비 일괄 판매';
+    heading.textContent=review?'판매 내역 확인':title;
     note.textContent=review?(last?'마지막 한 개까지 판매하는 품목이 있어요. 목록을 확인해 주세요.':'판매한 장비는 가방에서 사라져요.'):
      '착용·강화·희귀 이상 옵션·잠금·즐겨찾기·퀘스트·프리셋·보스 고유 장비는 제외해요. 빠른 선택은 종류별로 한 개 이상 남기며 서로 다른 일반 옵션도 보관해요.';
     if(review&&window.LeafBuyback)note.textContent+=' 재구매는 상점을 닫기 전까지만 가능하며 수수료가 10% 붙어요.';
@@ -335,7 +342,7 @@ window.LeafBag=(()=>{
      const warn=review?counts.get(r.id)===r.owned:!r.spare;
      const line=button('',()=>{if(!selected.delete(r.uid))selected.add(r.uid);render()},'lb-sale-row');
      line.disabled=review;line.setAttribute('aria-pressed',String(selected.has(r.uid)));
-     line.append(el('span','',(selected.has(r.uid)?'✓ ':'')+(i+1)+'. '+name(r)+(r.option?' · '+r.option:'')+(warn?' · '+(review?'전량':'보관 추천'):'')),
+     line.append(el('span','',(selected.has(r.uid)?'✓ ':'')+(i+1)+'. '+name(r)+(carried&&r.stat?' · '+r.stat:'')+(r.option?' · '+r.option:'')+(warn?' · '+(review?'전량':'보관 추천'):'')),
       el('b','','+'+r.amount+' 코인'));
      list.append(line);
     }
@@ -348,7 +355,7 @@ window.LeafBag=(()=>{
      close();
      if(!current()||!trigger.isConnected)return;
      const ok=host.batchSale(shop,ticket,chosen.map(r=>r.uid));
-     done(ok?'':'가방이나 가격이 바뀌어 판매하지 않았어요. 다시 확인하세요.');
+     done(ok?(carried?'모험가 장비 '+chosen.length+'개 판매 · +'+total+' 코인':''):'가방이나 가격이 바뀌어 판매하지 않았어요. 다시 확인하세요.');
     },'lb-sale-ok');
     next.disabled=!chosen.length||!Number.isSafeInteger(coins+total);
     actions.append(next);
@@ -356,7 +363,7 @@ window.LeafBag=(()=>{
    (trigger.closest('dialog[open]')||document.body).append(dialog);
    render();dialog.showModal();
   }
-  const trigger=btn('일괄 판매',open,'ll-button lb-bulk');
+  const trigger=btn(carried?title+' · '+initial.offers.length+'개':'일괄 판매',open,'ll-button lb-bulk');
   return trigger;
  }
  return Object.freeze({start,sync,reset,arrange,protectedItem,controls,sellButton,workshopOrder,settleSale});

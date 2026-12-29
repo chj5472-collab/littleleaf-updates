@@ -219,6 +219,7 @@ const StoryTutorial=(()=>{
  }
  function frame(){
   if(started)window.LeafRoads?.gatherHint?.();
+  if(started)window.LeafHarvest?.signalHint?.(ctx);
   const item=enabled&&started&&!menuOpen&&!Story.paused&&!window.leafLoading&&(Story.here()||window.LeafChapter?.on()&&LeafChapter.number()===24)&&guide();
   if(item?.[6]==='hand'){
    panel.hidden=true;
@@ -265,7 +266,9 @@ const StoryRewards=(()=>{
  function show(q,r){
   clearTimeout(timer);
   const hunt=q.objectives?.[0]?.kind==='kill'&&q.id!==window.LeafWindhaven?.bossId&&q.id.startsWith('windhaven:');
-  if(!hunt)return present(q,r);
+  // Reporting the guardian also accepts the statue trial in this turn.
+  // Resolve its destination only after that acceptance has committed.
+  if(!hunt&&q.id!==window.LeafWindhaven?.bossId)return present(q,r);
   // A follow-up dialogue can open in the same tick as the payout.
   const owner=p,slot=activeCharacterSlot;
   function afterReport(){
@@ -273,7 +276,7 @@ const StoryRewards=(()=>{
    if(window.leafLoading||StoryDialogue.active()||StoryEvents.active()||Story.paused){
     timer=setTimeout(afterReport,120);return;
    }
-   present(q,r,' (Lv.'+q.level+' 기준 30%)');
+   present(q,r,hunt?' (Lv.'+q.level+' 기준 30%)':'');
   }
   timer=setTimeout(afterReport,0);
  }

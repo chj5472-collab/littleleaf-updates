@@ -54,6 +54,13 @@ const StoryLedger=(()=>{
  const capacity=50;
  const prices=[12,5,8,8,6,6,9,48,10,16,16,24,24,18];
  const resale=[24,2,4,3,5,6,9];
+ // Carried equipment keeps the original shop value after promotion.
+ function adventurerSale(id){
+  const hunt=E.huntIds.indexOf(id);
+  if(hunt>=0)return resale[hunt];
+  const i=E.itemIds.indexOf(id);
+  return i<0?null:Math.floor(prices[i]/2);
+ }
  const lessonPants='farm_pants';
  const hunts=E.huntDrops();
  // Leon's extra assignments keep their original drops. One event, one roll.
@@ -328,9 +335,8 @@ const StoryLedger=(()=>{
   const {model,link,gear}=live;
   const detach=attachLeafGearHost({ui,model,link,optionPolicy:window.LeafOptions,
    quote({kind,itemId}){
-    if(E.huntIds.includes(itemId))return kind==='sell'?resale[E.huntIds.indexOf(itemId)]:null;
-    const price=prices[E.itemIds.indexOf(itemId)];
-    return kind==='sell'?Math.floor(price/2):price;
+    if(kind==='sell')return adventurerSale(itemId);
+    return prices[E.itemIds.indexOf(itemId)]??null;
    },
    manualEquip({uid}){
     if(player.story?.id==='gear'&&player.story.status==='active'&&!player.story.count&&
@@ -410,5 +416,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({session,prepareSale,fieldGear,militiaGear,eastRoadGear,eastRoadSource,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,lessonBlade,grantLeonBlade,beginKnife,beginComparison,resume,wear});
+ return Object.freeze({session,adventurerSale,prepareSale,fieldGear,militiaGear,eastRoadGear,eastRoadSource,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,lessonBlade,grantLeonBlade,beginKnife,beginComparison,resume,wear});
 })();

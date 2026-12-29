@@ -139,6 +139,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    (complete||v.split&&(q.status==='available'||!['main','side'].includes(q.type))?'':'<button class="jrpin" '+(full?'disabled':'')+'>'+ico('flag',17)+(pinned?'추적 해제':'퀘스트 추적')+'</button>')+'</footer>';
   if(area&&views.has(area.id))find('.jrhero').style.setProperty('--scenery','url("../assets/story/world-atlas/views/'+area.id+'.webp")');
   find('.leon').style.background='#e0bb7f url(dialogue/'+portrait(q);
+  if(typeof StoryDialogue!=='undefined')StoryDialogue.paintSpeaker?.(find('.leon'),q.npcName||q.npc,q.description,'neutral',q.npcId);
   if(q.npcId==='caravanDriver')find('.leon').style.background='#e0bb7f url(assets/story/remorse/rowen-face.webp) center bottom / contain no-repeat';
   if(q.npcId==='tomas'||q.npcId==='gatherer')find('.leon').style.background='#e0bb7f url(assets/story/caldeon/portraits.webp) 0 '+(q.npcId==='tomas'?'66.666%':'100%')+' / 400% 400% no-repeat';
   if(q.npcId==='caldeonMilly')find('.leon').style.background='#e0bb7f url(assets/story/caldeon/milly-face.webp) center bottom / contain no-repeat';
@@ -200,6 +201,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const vow=q.id.startsWith('vow:');
    const gate=(vow||q.id.startsWith('survey:'))&&window.LeafRoads?.routeGate?.(MAPS[q.map]);
    const via=gate?MAPS[gate.to]?.name:late?window.LeafFinale?.nextStop?.(MAPS[q.map]):harvest&&window.LeafHarvest?.nextStop?.(MAPS[q.map]);
+   const interact=late&&(via==='기억의 길'||via==='중앙 금빛 표식 · 거점 귀환');
    const place=gate?(gate.x<600?'← 왼쪽':gate.x>MAPS[p.map].width-420?'오른쪽 →':'중앙')+' 포탈 · '+via:q.region;
    const localFinish=vow&&ready&&q.objectives[0].kind!=='talk';
    const report=ready&&!localFinish&&!q.objectives.some(o=>o.label.includes('에게 보고'));
@@ -214,7 +216,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     '<strong>'+escape(q.title)+'</strong>'+
     (harvest&&q.region?'<span class="jrturn">'+escape(gate&&via===q.region?place:q.region)+'</span>'+
      (gate&&via!==q.region?'<span class="jrturn">'+escape(place)+'</span>':
-      via&&via!==q.region?'<span class="jrturn">다음 포탈 · '+escape(via)+'</span>':''):'')+goals+
+      via&&via!==q.region?'<span class="jrturn">'+(interact?escape(Story.control('talk')):'다음 포탈')+' · '+escape(via)+'</span>':''):'')+goals+
+    (q.survey&&late&&!side?'<span class="jrguide">'+escape(q.survey)+'</span>':'')+
     (localFinish?'<span class="jrturn">바닥에서 '+escape(Story.control('talk'))+' · 조사 마무리</span>':
      report?'<span class="jrturn">'+escape(q.npc)+'에게 보고하기</span>':'')+'</button>';
   }).join('');
@@ -242,7 +245,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    // Keep directions and prompts, including counts for objectives outside the visible rows.
    const repeatsProgress=q.status==='active'&&shown.some(({o})=>
     guidance===o.label+' · '+o.count+' / '+o.total);
-   const report=ready?reportLine(q):'';
+   const guidedReport=ready&&guidance&&reporter(q)&&guidance.includes(reporter(q)+'에게 보고');
+   const report=ready&&!guidedReport?reportLine(q):'';
    const repeatsReport=report&&[reporter(q)+'과 대화',reporter(q)+'와 대화'].includes(guidance);
    const hint=repeatsProgress||repeatsReport?'':guidance;
    const objectives=shown.map(g=>goal(g.o,g.just)).join('');
@@ -252,7 +256,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     (ongoing.length>shown.length?'<b>진행 중 +'+(ongoing.length-shown.length)+'</b>':'')+'</span>':'';
    return '<button class="jrcard'+(ready?' ready':'')+'" data-id="'+escape(q.id)+'">'+
     '<span class="jrquest">'+symbol(q.type)+'<span>'+escape(q.title)+'</span><small>'+
-    (ready?'완료 가능':q.status==='available'?'수락 가능':'Lv. '+number(q.level))+'</small></span>'+
+    (ready?(guidedReport?'보고 대기':'완료 가능'):q.status==='available'?'수락 가능':'Lv. '+number(q.level))+'</small></span>'+
     (q.status==='available'&&hint?'':objectives+progress+report)+(hint?'<span class="jrguide">'+escape(hint)+'</span>':'')+'</button>';
   }).join('');
   const trip=direction?'<button class="jrcard" data-id="windhaven:03"><span class="jrquest">'+ico('pin',17)+

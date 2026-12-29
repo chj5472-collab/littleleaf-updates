@@ -32,4 +32,9 @@ test('ready card keeps a single report line and preserves destination details',(
  assert.match(html,/레온에게 보고 · 지금 가능/);
  assert.doesNotMatch(html,/레온과 대화/);
  assert.match(render('바람결 마을에서 레온과 대화','ready'),/바람결 마을에서 레온과 대화/);
+ const trip=render('바람결 마을의 레온에게 보고 · 검게 물든 성소 입장','ready');
+ assert.equal(trip.split('레온에게 보고').length,2);
+ assert.match(trip,/보고 대기/);
+ assert.match(trip,/검게 물든 성소 입장/);
+ assert.doesNotMatch(trip,/지금 가능/);
 });

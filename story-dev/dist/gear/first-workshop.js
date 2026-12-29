@@ -83,11 +83,14 @@ window.LeafFirstWorkshop=(()=>{
    a.gear.forgeShards=now[0].balance+ticket.count;
    live.model.collectPending();save();hud();return true;
   }
-  const priceFor=id=>api.plan(api.get(id)).rank*5;
+  const priceFor=id=>api.get(id)?api.plan(api.get(id)).rank*5:null;
+  // Keep carried gear out of the job forge, reroll and dismantling catalogs.
+  const rate=shop=>shop==='workshop'?priceFor:!late&&shop==='adventurer'?StoryLedger.adventurerSale:null;
   const counter={
-   price:(_kind,_shop,id)=>priceFor(id),
-   batchSale(_shop,ticket,uids){
-    if(!current()||!window.LeafBag.settleSale(live.model,priceFor,true,ticket,uids))return false;
+   price:(kind,shop,id)=>kind==='sell'&&current()?rate(shop)?.(id)??null:null,
+   batchSale(shop,ticket,uids){
+    const price=rate(shop);
+    if(!price||!current()||!window.LeafBag.settleSale(live.model,price,shop==='workshop',ticket,uids))return false;
     live.model.collectPending();api.changed(a);return true;
    }
   };
@@ -233,18 +236,35 @@ window.LeafFirstWorkshop=(()=>{
    }
    if(supplies){supplyList(message);detail.scrollTop=supplyOffset;return}
    if(bulk)return bulkPanel(rows,offset);
+   const stored=x===330?window.LeafEquipment.bagUsage(p).stored:0;
    if(!pending){
-    const sale=window.LeafBag?.sellButton?.({player:p,slot:activeCharacterSlot,shop:'workshop',host:v.counter,
-     current:()=>dialog.open&&v.current()&&!pending&&!bulk&&!supplies,first:true,done:draw,
+    const saleFor=shop=>window.LeafBag?.sellButton?.({player:p,slot:activeCharacterSlot,shop,host:v.counter,
+     current:()=>dialog.open&&v.current()&&!pending&&!bulk&&!supplies&&!buyback,first:shop==='workshop',done:draw,
      btn:(label,fn,cls)=>{const b=button(label,fn);b.className=cls;return b}});
-    if(sale)list.append(sale);
+    if(stored){
+     const carried=saleFor('adventurer')||button('모험가 장비 · 판매 가능 0개',()=>{},true);
+     carried.classList.add('lfw-adventurer');
+     list.append(el('small','','모험가 장비 '+stored+'개 보관 중'),carried);
+    }
+    const sale=saleFor('workshop');
+    if(sale){
+     if(stored)sale.textContent='직업 장비 일괄 판매';
+     list.append(sale);
+    }
    }
    for(const [index,row] of rows.entries()){
     const item=api.get(row.itemId),b=button((index+1)+'번 · '+(api.equipped(p,row)?'✓ ':'')+item.name+' +'+row.enhance,()=>{selected=row;draw()},!!pending);
     b.prepend(api.icon(item));b.setAttribute('aria-pressed',String(selected===row));list.append(b);
    }
    list.scrollTop=offset;
-   if(!selected){detail.append(el('p','',message||'사냥터에서 장비를 주워 오세요.'));return}
+   if(!selected){
+    if(message)detail.append(el('p','lfw-result',message));
+    if(stored)detail.append(el('h3','','아직 직업 장비가 없어요.'),
+     el('p','lfw-tip','모험가 장비는 별도 보관되어 가방 칸을 차지하지 않아요. 왼쪽에서 판매할 장비와 가격을 확인할 수 있어요.'),
+     el('small','','착용·강화·잠금·즐겨찾기·프리셋·퀘스트 장비와 희귀 이상 장비·옵션은 판매 목록에서 제외해요.'));
+    else if(!message)detail.append(el('p','','사냥터에서 장비를 주워 오세요.'));
+    return;
+   }
    const r=selected,item=api.get(r.itemId),d=api.detail(p,r),plan=api.plan(item);
    detail.append(api.icon(item),el('h3','',(rows.indexOf(r)+1)+'번 · '+d.title),el('p','',d.tag),el('p','',d.detail));
    if(item.chapter)detail.append(el('p','lfw-result',item.skill+' · '+item.description+' (옵션 재설정 시 유지)'));

@@ -1,4 +1,10 @@
 /* Keep game dimensions, bindings, cooldowns and visibility under the original controls. */
+/* The fighter renderer also composites a live character above the cut-in.
+   Keep both layers in place while the clip runs. Do not unhide closed menus. */
+#game.spirit-playing>:not(#world,#spiritCutin),
+body:has(#game.spirit-playing) :is(#lab-badge,#leaf-hunt-log,#questPanel,#quickRack,.topnav,.status.panel){
+ visibility:hidden!important;pointer-events:none!important
+}
 #leaf-gear-dev{
  position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;
  box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;color:#fff1c7;background:#122b24;

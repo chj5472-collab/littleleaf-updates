@@ -44,7 +44,11 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' route from the
  }
  assert.equal(j.active().current().promotion,true);assert.equal(j.promotionReady(),false);
  p.level=30;assert(j.promotionReady());assert(r.talk());await flush();assert.equal(c.menuOpen,'secondJob');
+ const history=()=>j.log().filter(q=>q.type==='main'&&q.claimed).map(q=>[q.id,q.status,q.objectives[0].count]);
+ const before=history();assert.equal(before.length,j.paths[job].length*13);
  p.secondJob='selected';assert(!j.promotionReady());assert(!j.active());assert(r.gates().length>=2);
+ assert.deepEqual(history(),before);
+ p.story=JSON.parse(JSON.stringify(p.story));assert.deepEqual(history(),before);
 });
 test('an interrupted field contract cannot settle into another slot',async()=>{
  const c=world('mage'),j=c.LeafJobChapters;

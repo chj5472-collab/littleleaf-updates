@@ -515,8 +515,11 @@ window.LeafChapter=(()=>{
   if(completed()&&!on()&&state().destinationJob&&place()==='windhaven')return state().farewellJob===state().destinationJob?'바람잎 항구에서 미라와 대화':'바람잎 항구에서 레온과 만나기';
   if(completed()&&!on())return state().route?'':place()==='wind'?'오른쪽 포탈로 바람결 마을 이동':'';
   if(!on())return '';
-  if(current().id===api.bossId&&current().status==='ready')
-   return place()==='windhaven'?focus()[3]:'바람결 마을의 레온에게 보고 · '+(focus()[3]||'바람결 마을로 이동');
+  if(current().id===api.bossId&&current().status==='ready'){
+   if(place()==='windhaven')return focus()[3];
+   const path=focus()[3]||'바람결 마을로 이동';
+   return '바람결 마을의 레온에게 보고 · '+path+(place()==='camp'?' 또는 타라의 바람결 마을 귀환 주문서 사용':'');
+  }
   if(current().id===api.levelId&&current().status==='active')return '사냥터에서 10레벨 달성 · 현재 Lv.'+p.level;
   if(current().id===api.bossId&&current().status==='active'&&place()==='darkSanctum')return '오른쪽 붉은 포탈로 암흑잎의 봉인전 입장';
   if(awaitingScroll())return place()==='windhaven'?'마을 밖에서 주문서로 바람결 마을 귀환':'야영지나 사냥터에서 주문서로 바람결 마을 귀환';

@@ -349,8 +349,11 @@ const TerrainTraversal=(()=>{
   for(const c of active.climbs){
    if(!visible(c.x-25,50)||!shown(c.top,c.bottom))continue;
    if(c.type==='ladder')ladder(g,c);else climbingRope(g,c);
-   if(c.type==='ladder'&&Math.abs(p.x-c.x)<95&&p.y>=c.top-40&&p.y<=c.bottom+30&&!active.climbing)
-    label(g,'사다리 · '+keys,c.x,clamp(p.y-145,c.top-30,c.bottom-30));
+   if(c.type==='ladder'&&Math.abs(p.x-c.x)<95&&p.y>=c.top-40&&p.y<=c.bottom+30&&!active.climbing){
+    // Keep the hint on the ladder shaft, below the deck when the hero steps off.
+    const y=p.y<c.top+115?p.y+65:p.y-145;
+    label(g,'사다리 · '+keys,c.x,y);
+   }
   }
   for(const b of active.movers){
    const lo=Math.min(b.startX,b.toX),hi=Math.max(b.startX,b.toX)+b.w;

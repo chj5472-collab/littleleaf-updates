@@ -144,6 +144,14 @@ test('ropes have no label, and ladders still show their controls',()=>{
  T.draw(g,map,{x:2600,y:415},2400,500,0,'↑ / ↓');
  assert.deepEqual(labels,['사다리 · ↑ / ↓']);
 });
+test('the top rung hint stays clear of boots, torso and nameplate',()=>{
+ const {T,map}=setup(),points=[];
+ const g=new Proxy({fillText(s,x,y){if(s.startsWith('사다리'))points.push(y)},measureText(){return {width:100}}},{get:(o,k)=>o[k]??(()=>{})});
+ for(const y of [366,574])T.draw(g,map,{x:2600,y},2400,500,0,'↑ / ↓');
+ assert.equal(points.length,2);
+ assert.ok(points[0]>366+36&&points[0]<574-24);
+ assert.ok(points[1]<574-125);
+});
 for(const hz of [30,60,120])test('airborne rope grabs, diagonal carry, high jump and release at '+hz+' Hz',()=>{
  const {T,map}=setup(),dt=1/hz;
  for(const vy of [-1000,-450,0,365]){

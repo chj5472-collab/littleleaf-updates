@@ -225,11 +225,11 @@ window.LeafJobChapters=(()=>{
    log:()=>plan.rows.slice(0,serial(key)).map(q=>describe(q,true))});
   all.set(key,api);return api;
  }
- const ready=q=>q.kind==='talk'||tally(active().key)>=q.total;
+ const ready=q=>q.kind==='talk'||tally(mapKey(q))>=q.total;
  function describe(q,done){
   const key=mapKey(q),id=Story.ids[q.map],count=done?q.total:tally(key),leveling=q.promotion&&p.level<30;
   const report=q.kind==='talk'&&!q.promotion&&q.id.endsWith(':12');
-  const canFinish=!leveling&&(q.kind!=='talk'&&ready(q)||report);
+  const canFinish=!done&&!leveling&&(q.kind!=='talk'&&ready(q)||report);
   return {id:q.id,type:'main',title:q.title,level:q.level,npc:all.get(key)?.plan().people[q.who||q.target]||teachers[job()],map:id,
    region:MAPS[id]?.name||q.map,description:done?q.line:q.sites?.length===3?q.sites.join(' · ')+' 조사':q.label,status:done?'completed':canFinish?'ready':'active',
    objectives:[{kind:leveling?'level':q.kind,label:q.label,count:leveling?p.level:count,total:leveling?30:q.total}],

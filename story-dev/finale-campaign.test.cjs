@@ -22,6 +22,26 @@ test('thirty unique maps, stable ids, reversible edges, no gated walking',()=>{
   c.loadMap(c.Story.ids[m.storyId]);if(m.finale.stage===4)assert.equal(c.mobs.length,0);
  }
 });
+test('free travel and a new expedition use the same mobs, with old contracts protected',async()=>{
+ const g=setup('archer'),s=g.p.story.journal.finale;
+ assert.equal(g.MAPS[g.Story.ids.finale_0_0].name,'물안개 종나루');
+ for(let c=0;c<6;c++){
+  s.chapter=c;g.p.level=30+5*c;
+  const stats=()=>[1,2,3].map(i=>{
+   g.loadMap(g.Story.ids['finale_'+c+'_'+i]);
+   return g.mobs.map(m=>[m.maxHP,m.xp,m.touch]);
+  });
+  const preview=stats(),book=s.books[c];
+  assert.equal(book.step,0);
+  g.loadMap(g.Story.ids['finale_'+c+'_0']);
+  Object.assign(g.p,{x:650,y:574});assert(g.LeafFinale.talk());await settle();
+  assert(book.patrols);assert.deepEqual(stats(),preview);
+  delete book.patrols;book.step=1;book.first=16;
+  const old=stats()[0][0];assert.ok(old[0]<preview[0][0][0]&&old[1]>preview[0][0][1]);
+  assert.equal(g.LeafFinale.goal(c,1),42+4*c);assert.equal(book.first,16);
+  book.step=6;assert.deepEqual(stats(),preview);
+ }
+});
 test('changing slots during the acceptance scene never pays or advances another character',async()=>{
  const c=setup();Object.assign(c.p,{x:650,y:574});assert(c.LeafFinale.talk());c.activeCharacterSlot++;await settle();assert.equal(c.p.story.journal.finale.books[0].step,0)
 });
@@ -148,8 +168,57 @@ test('split main and side tracking does not require warrior flags on other route
   const v=c.LeafQuestLog.snapshot();assert(v.split);
   assert.deepEqual(Array.from(v.tracked),['lastleaf:0','lastleaf:post:0']);
   assert(v.quests[0].objectives[0].eliteCredit);
+  assert.match(v.quests[0].survey,/생태 조사 0\/20마리/);
+  const js=fs.readFileSync(__dirname+'/dist/gear/journal.js','utf8');
+  const render=vm.runInContext('(()=>{const hud={},summary={},ico=()=>"",symbol=()=>"",escape=String,number=String;'+
+    js.slice(js.indexOf(' function splitHud('),js.indexOf(' function renderHud('))+
+    'return v=>{splitHud(v.tracked.map(k=>v.quests.find(q=>q.id===k)));return hud.innerHTML}})()',c);
+  assert.equal(render(v).split('생태 조사').length,2);
+  c.loadMap(c.Story.ids.finale_0_2);
+  const a=s.books[0];Object.assign(a,{step:2,trail:[0,95,20,0]});
+  assert.match(c.LeafFinale.log()[0].survey,/20\/40마리 · \+745 EXP/);
+  a.trail[2]=40;assert.equal(c.LeafFinale.log()[0].survey,'');
+  a.step=4;a.trail=[0,95,12,115];c.loadMap(c.Story.ids.finale_0_3);
+  assert.match(c.LeafFinale.log()[0].survey,/세 갈래 둑 생태 조사 12\/20/);
+  c.p.level=35;assert.equal(c.LeafFinale.log()[0].survey,'');
   c.p.secondJob=null;c.LeafJobChapters.active=()=>({});
   assert(c.LeafQuestLog.splitTracking());
   c.p.job=null;assert(!c.LeafQuestLog.splitTracking());
+ }
+});
+
+test('postgame travel labels step out of the epilogue, returning after skip or completion',async()=>{
+ const c=setup(),s=c.p.story.journal.finale,seen=[];
+ const noop=()=>{};
+ Object.assign(c,{ctx:new Proxy({}, {get:()=>noop}),time:1,W:1280,StoryCamera:{left:()=>0},drawTravelPortal:noop,
+  LeafSprings:{draw:noop},StoryActors:{sprite:noop},LeafGateCast:{draw:noop}});
+ c.Story.npcName=(g,text)=>seen.push(text);c.Windhaven.fieldSpring=noop;
+ s.chapter=5;s.ended=true;c.loadMap(c.Story.ids.finale_5_0);
+ s.books[5]={step:6,posted:true};Object.assign(c.p,{x:265,y:574});
+ const marks=()=>{seen.length=0;c.LeafFinale.draw();return seen.filter(t=>/거점·심층 안내|에필로그 다시 보기|기억의 길/.test(t))};
+ for(const result of ['complete','skip']){
+  let finish;c.StoryEvents.play=()=>new Promise(resolve=>finish=resolve);
+  assert.equal(marks().length,3);
+  assert(c.LeafFinale.talk());assert.deepEqual(marks(),[]);
+  finish(result);await settle();assert.equal(marks().length,3);
+ }
+});
+
+test('each later expedition remembers the previous choice without requiring it on migrated saves',async()=>{
+ for(let i=1;i<=5;i++){
+  const openers=new Set();
+  for(const response of [0,1,undefined]){
+   const g=setup('mage'),s=g.p.story.journal.finale;
+   s.chapter=i;s.books[i-1]={step:6,response,boss:1};
+   Object.assign(g.p,{level:30+5*i,x:650,y:574});
+   g.loadMap(g.Story.ids['finale_'+i+'_0']);
+   let said;
+   g.StoryEvents.play=async steps=>{said=steps.flatMap(row=>row.lines);return 'complete'};
+   assert(g.LeafFinale.talk());await settle();
+   assert(said.every(l=>l.npcId&&l.line&&!l.line.includes('undefined')));
+   if(i!==5)assert(said.some(l=>l.line===g.LastLeaf.lines(g.LastLeaf.rows[i].clue)[0].line));
+   assert.equal(s.books[i].step,1);openers.add(said[0].line);
+  }
+  assert.equal(openers.size,3);
  }
 });
