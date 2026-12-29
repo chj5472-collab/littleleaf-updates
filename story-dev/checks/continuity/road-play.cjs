@@ -127,7 +127,7 @@ async function checkVolley(page,id,shot){
 }
 
 async function continueRoad(page,job){
- if(!Object.hasOwn(choices,job))throw Error('Unsupported route: '+job);
+ if(!['mage','archer','fighter'].includes(job))throw Error('Unsupported route: '+job);
  const [card,secondJob]=promotion(job),start=Date.now();
  const output=process.env.OUTPUT||os.tmpdir(),prefix=path.join(output,'road-'+job);
  fs.mkdirSync(output,{recursive:true});
