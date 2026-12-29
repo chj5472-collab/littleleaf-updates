@@ -1,0 +1,221 @@
+{
+  "town": [
+    {
+      "c": 0,
+      "title": "린이 타는 막배",
+      "moves": 31,
+      "chars": 367,
+      "lines": 13,
+      "seconds": [
+        86.7,
+        148.92,
+        247.4
+      ]
+    },
+    {
+      "c": 1,
+      "title": "유리등 거리 소식지",
+      "moves": 37,
+      "chars": 393,
+      "lines": 14,
+      "seconds": [
+        95.85,
+        168.19,
+        283.15
+      ]
+    },
+    {
+      "c": 2,
+      "title": "두 바퀴가 닿는 길",
+      "moves": 32,
+      "chars": 427,
+      "lines": 14,
+      "seconds": [
+        94.25,
+        160.55,
+        264.95
+      ]
+    },
+    {
+      "c": 3,
+      "title": "대장 없는 당직표",
+      "moves": 27,
+      "chars": 444,
+      "lines": 14,
+      "seconds": [
+        90.95,
+        150.47,
+        243.35
+      ]
+    },
+    {
+      "c": 4,
+      "title": "모종의 첫겨울",
+      "moves": 20,
+      "chars": 268,
+      "lines": 8,
+      "seconds": [
+        63.05,
+        104.53,
+        169.85
+      ]
+    },
+    {
+      "c": 5,
+      "title": "마중 나온 사람들",
+      "moves": 34,
+      "chars": 260,
+      "lines": 8,
+      "seconds": [
+        76.25,
+        138.39,
+        238.25
+      ]
+    }
+  ],
+  "guide": [
+    {
+      "c": 0,
+      "stations": 9,
+      "extraPixels": 1900,
+      "chars": 55,
+      "lines": 2
+    },
+    {
+      "c": 1,
+      "stations": 9,
+      "extraPixels": 1142,
+      "chars": 63,
+      "lines": 2
+    },
+    {
+      "c": 2,
+      "stations": 9,
+      "extraPixels": 1090,
+      "chars": 59,
+      "lines": 2
+    },
+    {
+      "c": 3,
+      "stations": 9,
+      "extraPixels": 1134,
+      "chars": 49,
+      "lines": 2
+    },
+    {
+      "c": 4,
+      "stations": 9,
+      "extraPixels": 1170,
+      "chars": 52,
+      "lines": 2
+    },
+    {
+      "c": 5,
+      "stations": 9,
+      "extraPixels": 1052,
+      "chars": 46,
+      "lines": 2
+    }
+  ],
+  "bands": [
+    {
+      "speed": "fast",
+      "secondsPerInput": 1,
+      "cps": 10,
+      "guideMinutes": 2.48,
+      "optionalTownMinutes": 8.45,
+      "cases": {
+        "warrior": {
+          "combatPath": 376.06,
+          "removedCombat": 2.5,
+          "difference": -0.02,
+          "companionPath": 376.05
+        },
+        "mage": {
+          "combatPath": 358.69,
+          "removedCombat": 2.77,
+          "difference": -0.29,
+          "companionPath": 358.39
+        },
+        "archer": {
+          "combatPath": 356.55,
+          "removedCombat": 2.5,
+          "difference": -0.02,
+          "companionPath": 356.53
+        },
+        "fighter": {
+          "combatPath": 332.65,
+          "removedCombat": 1.88,
+          "difference": 0.6,
+          "companionPath": 333.25
+        }
+      }
+    },
+    {
+      "speed": "base",
+      "secondsPerInput": 2.5,
+      "cps": 7,
+      "guideMinutes": 4.06,
+      "optionalTownMinutes": 14.52,
+      "cases": {
+        "warrior": {
+          "combatPath": 529.61,
+          "removedCombat": 3.38,
+          "difference": 0.68,
+          "companionPath": 530.29
+        },
+        "mage": {
+          "combatPath": 490.03,
+          "removedCombat": 3.77,
+          "difference": 0.29,
+          "companionPath": 490.32
+        },
+        "archer": {
+          "combatPath": 486.63,
+          "removedCombat": 3.38,
+          "difference": 0.68,
+          "companionPath": 487.31
+        },
+        "fighter": {
+          "combatPath": 454.4,
+          "removedCombat": 2.55,
+          "difference": 1.52,
+          "companionPath": 455.92
+        }
+      }
+    },
+    {
+      "speed": "slow",
+      "secondsPerInput": 5,
+      "cps": 5,
+      "guideMinutes": 6.62,
+      "optionalTownMinutes": 24.12,
+      "cases": {
+        "warrior": {
+          "combatPath": 793.93,
+          "removedCombat": 5.3,
+          "difference": 1.32,
+          "companionPath": 795.25
+        },
+        "mage": {
+          "combatPath": 713.42,
+          "removedCombat": 5.96,
+          "difference": 0.66,
+          "companionPath": 714.07
+        },
+        "archer": {
+          "combatPath": 707.5,
+          "removedCombat": 5.3,
+          "difference": 1.32,
+          "companionPath": 708.81
+        },
+        "fighter": {
+          "combatPath": 660.39,
+          "removedCombat": 3.87,
+          "difference": 2.75,
+          "companionPath": 663.14
+        }
+      }
+    }
+  ]
+}
