@@ -35,6 +35,7 @@ window.LeafVolley=(()=>{
   v.contacts.push({from,at,start});
   if(v.seen.size===1)leafSound.play(v.mage?'lightningShock':'arrowImpact');
   damageMob(m,v.id,v.dir,v.amount,0,false);
+  if(v.mage&&m.alive&&typeof applyElementalStatus==='function')applyElementalStatus(m,'volt');
   if(v.bombPower&&valid(v))burstHeavyBomb(v,m);
  }
  function jump(v){
