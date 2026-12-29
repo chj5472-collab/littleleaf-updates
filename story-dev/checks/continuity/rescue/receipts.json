@@ -1,0 +1,722 @@
+[
+  {
+    "cfg": {
+      "id": "lightningChain",
+      "skill": "라이트닝 체인",
+      "rank": 5,
+      "key": "job5",
+      "second": "druid",
+      "level": 34,
+      "stage": 1,
+      "c": 0,
+      "field": "finale_0_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 564,
+          "hp": 897,
+          "x": 532.4320201184801,
+          "y": 463,
+          "aim": 677.4320201184801,
+          "dir": -1,
+          "goal": 564
+        },
+        "hp": 267,
+        "mp": 403.90300000000025,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · [R] 태양꽃 광선으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 20,
+      "points": 20,
+      "heard": true,
+      "expected": "토끼를 막아 주신 사이에 안개 속에서도 보이게 말뚝에 제 흰 앞치마를 묶었어요."
+    },
+    "errors": []
+  },
+  {
+    "cfg": {
+      "id": "fanShot",
+      "skill": "부채살 사격",
+      "rank": 5,
+      "key": "job6",
+      "second": "heavyArcher",
+      "level": 34,
+      "stage": 3,
+      "c": 0,
+      "field": "finale_0_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 681,
+          "hp": 1089,
+          "x": 659.4348052650321,
+          "y": 461,
+          "aim": 514.4348052650321,
+          "dir": 1,
+          "goal": 681
+        },
+        "hp": 311,
+        "mp": 364.40050000000036,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "푸른 별표가 붙은 적을 쓰러뜨린 뒤 막힌 통로 앞에서 SPACE\n다른 방법 · [T] 오연사로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 30,
+      "points": 30,
+      "heard": true,
+      "expected": "길이 열린 틈에 수문 밑으로 손을 뻗었더니 누가 제 새끼손가락을 꼭 쥐더라고요."
+    },
+    "errors": []
+  },
+  {
+    "cfg": {
+      "id": "fanShot",
+      "skill": "부채살 사격",
+      "rank": 5,
+      "key": "job6",
+      "second": "heavyArcher",
+      "level": 39,
+      "stage": 1,
+      "c": 1,
+      "field": "finale_1_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 2775,
+          "hp": 1358,
+          "x": 2730.63850880225,
+          "y": 346,
+          "aim": 2585.63850880225,
+          "dir": 1,
+          "goal": 2775
+        },
+        "hp": 324,
+        "mp": 414.31750000000034,
+        "post": {
+          "v": 1,
+          "step": 2,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · [T] 오연사로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 2,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 3,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 20,
+      "points": 20,
+      "heard": true,
+      "expected": "네가 먹물이 튀는 걸 막아 줘서 저 집 문고리에 붙은 종이를 떼어 냈어."
+    },
+    "errors": []
+  },
+  {
+    "cfg": {
+      "id": "lightningChain",
+      "skill": "라이트닝 체인",
+      "rank": 5,
+      "key": "job5",
+      "second": "druid",
+      "level": 39,
+      "stage": 3,
+      "c": 1,
+      "field": "finale_1_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 612,
+          "hp": 2706,
+          "x": 579.8328898699401,
+          "y": 352,
+          "aim": 724.8328898699401,
+          "dir": -1,
+          "goal": 594
+        },
+        "hp": 302,
+        "mp": 453.41400000000016,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · [R] 태양꽃 광선으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 30,
+      "points": 30,
+      "heard": true,
+      "expected": "불똥이 잦아드니 책장 틈으로 흙 묻은 구두코가 비죽 나오지 뭔가."
+    },
+    "errors": []
+  },
+  {
+    "cfg": {
+      "id": "lightningChain",
+      "skill": "라이트닝 체인",
+      "rank": 5,
+      "key": "job5",
+      "second": "druid",
+      "level": 44,
+      "stage": 1,
+      "c": 2,
+      "field": "finale_2_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 693,
+          "hp": 2014,
+          "x": 683.8832887660384,
+          "y": 462,
+          "aim": 538.8832887660384,
+          "dir": 1,
+          "goal": 693
+        },
+        "hp": 337,
+        "mp": 503.413,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "푸른 별표가 붙은 적을 쓰러뜨린 뒤 거짓 바퀴 자국 앞에서 SPACE\n다른 방법 · [R] 태양꽃 광선으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 20,
+      "points": 20,
+      "heard": true,
+      "expected": "정찰병이 주춤하길래 얼른 아버지처럼 손가락을 입에 넣고 휘파람을 불었어요."
+    },
+    "errors": []
+  },
+  {
+    "cfg": {
+      "id": "fanShot",
+      "skill": "부채살 사격",
+      "rank": 5,
+      "key": "job6",
+      "second": "heavyArcher",
+      "level": 44,
+      "stage": 3,
+      "c": 2,
+      "field": "finale_2_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 589,
+          "hp": 2399,
+          "x": 550.4055160264054,
+          "y": 460,
+          "aim": 695.4055160264054,
+          "dir": -1,
+          "goal": 589
+        },
+        "hp": 391,
+        "mp": 464.16000000000037,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · [T] 오연사로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 30,
+      "points": 30,
+      "heard": true,
+      "expected": "날갯짓이 멎으니까 제 어깨에 코를 묻고 있던 말이 슬며시 귀를 세우더라고요."
+    },
+    "errors": []
+  },
+  {
+    "cfg": {
+      "id": "fanShot",
+      "skill": "부채살 사격",
+      "rank": 5,
+      "key": "job6",
+      "second": "heavyArcher",
+      "level": 49,
+      "stage": 1,
+      "c": 3,
+      "field": "finale_3_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 2079,
+          "hp": 2897,
+          "x": 2034.9561657453557,
+          "y": 229,
+          "aim": 1889.9561657453557,
+          "dir": 1,
+          "goal": 2079
+        },
+        "hp": 392,
+        "mp": 514.2389999999994,
+        "post": {
+          "v": 1,
+          "step": 2,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 3,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · [T] 오연사로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 2,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 3,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 20,
+      "points": 20,
+      "heard": true,
+      "expected": "앞을 막아 주신 덕에 환자분 눈에 재가 안 들어가게 모자를 씌워 드렸어요."
+    },
+    "errors": []
+  },
+  {
+    "cfg": {
+      "id": "lightningChain",
+      "skill": "라이트닝 체인",
+      "rank": 5,
+      "key": "job5",
+      "second": "druid",
+      "level": 49,
+      "stage": 3,
+      "c": 3,
+      "field": "finale_3_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 555,
+          "hp": 3397,
+          "x": 554.9050320594782,
+          "y": 462,
+          "aim": 699.9050320594782,
+          "dir": -1,
+          "goal": 555
+        },
+        "hp": 372,
+        "mp": 553.4069999999996,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 2,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · [R] 태양꽃 광선으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 30,
+      "points": 30,
+      "heard": true,
+      "expected": "창병들이 물러선 틈에 왕좌의 방석을 빼다가 다친 이의 머리 밑에 받쳐 줬다."
+    },
+    "errors": []
+  },
+  {
+    "cfg": {
+      "id": "lightningChain",
+      "skill": "라이트닝 체인",
+      "rank": 5,
+      "key": "job5",
+      "second": "druid",
+      "level": 54,
+      "stage": 1,
+      "c": 4,
+      "field": "finale_4_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 670,
+          "hp": 4039,
+          "x": 711.0210110073718,
+          "y": 461,
+          "aim": 566.0210110073718,
+          "dir": 1,
+          "goal": 670
+        },
+        "hp": 407,
+        "mp": 603.2384999999997,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "푸른 별표가 붙은 적을 쓰러뜨린 뒤 뒤엉킨 뿌리 앞에서 SPACE\n다른 방법 · [R] 태양꽃 광선으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 20,
+      "points": 20,
+      "heard": true,
+      "expected": "네가 뿌리를 막아 준 덕에 꽁꽁 언 손마다 따끈한 군밤을 쥐여 줬지."
+    },
+    "errors": []
+  },
+  {
+    "cfg": {
+      "id": "fanShot",
+      "skill": "부채살 사격",
+      "rank": 5,
+      "key": "job6",
+      "second": "heavyArcher",
+      "level": 54,
+      "stage": 3,
+      "c": 4,
+      "field": "finale_4_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 747,
+          "hp": 4667,
+          "x": 752.376884863606,
+          "y": 344,
+          "aim": 607.376884863606,
+          "dir": 1,
+          "goal": 747
+        },
+        "hp": 471,
+        "mp": 564.4824999999993,
+        "post": {
+          "v": 1,
+          "step": 1,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "푸른 별표가 붙은 적을 쓰러뜨린 뒤 망루의 파수꾼 앞에서 SPACE\n다른 방법 · [T] 오연사로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 1,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 2,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 30,
+      "points": 30,
+      "heard": true,
+      "expected": "초소 쪽이 조용해지니 잿더미 속에서 솔방울이 톡톡 튀는 소리가 들리더군."
+    },
+    "errors": []
+  },
+  {
+    "cfg": {
+      "id": "fanShot",
+      "skill": "부채살 사격",
+      "rank": 5,
+      "key": "job6",
+      "second": "heavyArcher",
+      "level": 59,
+      "stage": 1,
+      "c": 5,
+      "field": "finale_5_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 850,
+          "hp": 5470,
+          "x": 879.5876865923004,
+          "y": 463,
+          "aim": 734.5876865923004,
+          "dir": 1,
+          "goal": 850
+        },
+        "hp": 516,
+        "mp": 614.2419999999992,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · [T] 오연사로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 20,
+      "points": 20,
+      "heard": true,
+      "expected": "벌레가 물러간 새에 다들 제 밥그릇에 이름 대신 꽃이며 달을 그려 넣었네."
+    },
+    "errors": []
+  },
+  {
+    "cfg": {
+      "id": "lightningChain",
+      "skill": "라이트닝 체인",
+      "rank": 5,
+      "key": "job5",
+      "second": "druid",
+      "level": 59,
+      "stage": 3,
+      "c": 5,
+      "field": "finale_5_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 567,
+          "hp": 6238,
+          "x": 554.1419505072666,
+          "y": 461,
+          "aim": 699.1419505072666,
+          "dir": -1,
+          "goal": 567
+        },
+        "hp": 447,
+        "mp": 653.4084999999995,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "푸른 별표가 붙은 적을 쓰러뜨린 뒤 어제의 그림자 앞에서 SPACE\n다른 방법 · [R] 태양꽃 광선으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 30,
+      "points": 30,
+      "heard": true,
+      "expected": "자네가 길을 터 준 뒤에도 자네 그림자만은 난간을 꼭 붙들고 있더군."
+    },
+    "errors": []
+  }
+]

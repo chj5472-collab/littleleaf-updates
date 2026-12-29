@@ -26,6 +26,10 @@ const routes={
  mage:['mage','staff','lightningChain',5,1,'druid'],
  archer:['archer','longbow','fanShot',5,3,'heavyArcher']
 };
+for(let i=0;i<6;i++)for(const stage of [1,3]){
+ const mage=(i+(stage===1?0:1))%2===0;
+ routes['field'+i+stage]=mage?['mage','staff','lightningChain',i,stage,'druid']:['archer','longbow','fanShot',i,stage,'heavyArcher'];
+}
 function configure({c,stage,id}){
  const field='finale_'+c+'_'+stage;
  const book=p.story.journal.finale.books[c];book.step=stage;

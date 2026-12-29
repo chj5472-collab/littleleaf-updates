@@ -1,0 +1,864 @@
+{
+  "darkKnight": {
+    "cfg": {
+      "id": "crossfire",
+      "skill": "흑염십자참",
+      "rank": 14,
+      "key": "job6",
+      "second": "darkKnight",
+      "level": 34,
+      "stage": 1,
+      "c": 0,
+      "field": "finale_0_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 564,
+          "hp": 897,
+          "x": 543.5837317483927,
+          "y": 463,
+          "aim": 478.58373174839267,
+          "dir": 1,
+          "goal": 564
+        },
+        "hp": 375,
+        "mp": 359.742000000001,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · 흑염십자참으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "bladeDancer": {
+    "cfg": {
+      "id": "bladeFlurry",
+      "skill": "섬광 연참",
+      "rank": 17,
+      "key": "job6",
+      "second": "bladeDancer",
+      "level": 39,
+      "stage": 1,
+      "c": 1,
+      "field": "finale_1_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 2775,
+          "hp": 1358,
+          "x": 2808.454460296119,
+          "y": 346,
+          "aim": 2743.454460296119,
+          "dir": 1,
+          "goal": 2775
+        },
+        "hp": 394,
+        "mp": 411.1610000000002,
+        "post": {
+          "v": 1,
+          "step": 2,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · 섬광 연참으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 2,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 3,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "paladin": {
+    "cfg": {
+      "id": "holySword",
+      "skill": "홀리 소드",
+      "rank": 14,
+      "key": "job6",
+      "second": "paladin",
+      "level": 34,
+      "stage": 3,
+      "c": 0,
+      "field": "finale_0_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 681,
+          "hp": 1089,
+          "x": 640.1377549400711,
+          "y": 461,
+          "aim": 575.1377549400711,
+          "dir": 1,
+          "goal": 681
+        },
+        "hp": 375,
+        "mp": 361.9940000000004,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "푸른 별표가 붙은 적을 쓰러뜨린 뒤 막힌 통로 앞에서 SPACE\n다른 방법 · 홀리 소드로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "elementalMaster": {
+    "cfg": {
+      "id": "emberBloom",
+      "skill": "익스플로젼",
+      "rank": 20,
+      "key": "job7",
+      "second": "elementalMaster",
+      "level": 39,
+      "stage": 3,
+      "c": 1,
+      "field": "finale_1_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 612,
+          "hp": 2706,
+          "x": 650.2061066189239,
+          "y": 352,
+          "aim": 505.20610661892385,
+          "dir": 1,
+          "goal": 594
+        },
+        "hp": 302,
+        "mp": 423.0735000000003,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · 익스플로젼으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "druid": {
+    "cfg": {
+      "id": "druidLinkBeam",
+      "skill": "태양꽃 광선",
+      "rank": 17,
+      "key": "job6",
+      "second": "druid",
+      "level": 44,
+      "stage": 1,
+      "c": 2,
+      "field": "finale_2_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 693,
+          "hp": 2014,
+          "x": 661.3676740638522,
+          "y": 462,
+          "aim": 516.3676740638522,
+          "dir": 1,
+          "goal": 693
+        },
+        "hp": 337,
+        "mp": 500.55700000000087,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "푸른 별표가 붙은 적을 쓰러뜨린 뒤 거짓 바퀴 자국 앞에서 SPACE\n다른 방법 · 태양꽃 광선으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "scholar": {
+    "cfg": {
+      "id": "constellation",
+      "skill": "별자리 잇기",
+      "rank": 17,
+      "key": "job7",
+      "second": "scholar",
+      "level": 44,
+      "stage": 3,
+      "c": 2,
+      "field": "finale_2_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 589,
+          "hp": 2399,
+          "x": 622.2082424265203,
+          "y": 460,
+          "aim": 477.2082424265203,
+          "dir": 1,
+          "goal": 589
+        },
+        "hp": 337,
+        "mp": 489.2365000000007,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · 별자리 잇기로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "yokai": {
+    "cfg": {
+      "id": "foxSummon",
+      "skill": "구미호 소환",
+      "rank": 15,
+      "key": "job6",
+      "second": "yokai",
+      "level": 49,
+      "stage": 1,
+      "c": 3,
+      "field": "finale_3_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 2079,
+          "hp": 2897,
+          "x": 2123.098026138992,
+          "y": 229,
+          "aim": 1978.0980261389918,
+          "dir": 1,
+          "goal": 2079
+        },
+        "hp": 372,
+        "mp": 605,
+        "post": {
+          "v": 1,
+          "step": 2,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 3,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · 별표 적 곁에서 구미호 소환을 쓰세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 2,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 3,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "shadowArcher": {
+    "cfg": {
+      "id": "spiralVolley",
+      "skill": "그림자 회전사격",
+      "rank": 15,
+      "key": "job8",
+      "second": "shadowArcher",
+      "level": 49,
+      "stage": 3,
+      "c": 3,
+      "field": "finale_3_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 555,
+          "hp": 3397,
+          "x": 538.8678514143472,
+          "y": 462,
+          "aim": 683.8678514143472,
+          "dir": -1,
+          "goal": 555
+        },
+        "hp": 431,
+        "mp": 510.16200000000015,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 2,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · 그림자 회전사격으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "heavyArcher": {
+    "cfg": {
+      "id": "fiveVolley",
+      "skill": "오연사",
+      "rank": 17,
+      "key": "job8",
+      "second": "heavyArcher",
+      "level": 54,
+      "stage": 1,
+      "c": 4,
+      "field": "finale_4_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 670,
+          "hp": 4039,
+          "x": 628.8127468963405,
+          "y": 461,
+          "aim": 483.8127468963405,
+          "dir": 1,
+          "goal": 670
+        },
+        "hp": 471,
+        "mp": 552.737999999999,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "푸른 별표가 붙은 적을 쓰러뜨린 뒤 뒤엉킨 뿌리 앞에서 SPACE\n다른 방법 · 오연사로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "mechanic": {
+    "cfg": {
+      "id": "laserArm",
+      "skill": "자동조준 레이저 암",
+      "rank": 16,
+      "key": "job7",
+      "second": "mechanic",
+      "level": 54,
+      "stage": 3,
+      "c": 4,
+      "field": "finale_4_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 747,
+          "hp": 4667,
+          "x": 793.0598277157246,
+          "y": 344,
+          "aim": 648.0598277157246,
+          "dir": 1,
+          "goal": 747
+        },
+        "hp": 471,
+        "mp": 564.6389999999965,
+        "post": {
+          "v": 1,
+          "step": 1,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "푸른 별표가 붙은 적을 쓰러뜨린 뒤 망루의 파수꾼 앞에서 SPACE\n다른 방법 · 자동조준 레이저 암으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 1,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 2,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "qigong": {
+    "cfg": {
+      "id": "qiWave",
+      "skill": "기공파",
+      "rank": 15,
+      "key": "job5",
+      "second": "qigong",
+      "level": 59,
+      "stage": 1,
+      "c": 5,
+      "field": "finale_5_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 850,
+          "hp": 5470,
+          "x": 889.1288225314399,
+          "y": 463,
+          "aim": 824.1288225314399,
+          "dir": 1,
+          "goal": 850
+        },
+        "hp": 585,
+        "mp": 612.1599999999992,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 2,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · 기공파로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "wildcard": {
+    "cfg": {
+      "id": "cardSnap",
+      "skill": "카드 스냅",
+      "rank": 19,
+      "key": "job5",
+      "second": "wildcard",
+      "level": 59,
+      "stage": 3,
+      "c": 5,
+      "field": "finale_5_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 567,
+          "hp": 6238,
+          "x": 543.6708805665584,
+          "y": 461,
+          "aim": 688.6708805665584,
+          "dir": -1,
+          "goal": 567
+        },
+        "hp": 585,
+        "mp": 611.6634999999993,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "푸른 별표가 붙은 적을 쓰러뜨린 뒤 어제의 그림자 앞에서 SPACE\n다른 방법 · 별표 적에게 카드를 박고 카드 스냅을 쓰세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "breaker": {
+    "cfg": {
+      "id": "deadBolt",
+      "skill": "데드 볼트",
+      "rank": 14,
+      "key": "job5",
+      "second": "breaker",
+      "level": 34,
+      "stage": 1,
+      "c": 0,
+      "field": "finale_0_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 564,
+          "hp": 897,
+          "x": 583.0806342084975,
+          "y": 463,
+          "aim": 518.0806342084975,
+          "dir": 1,
+          "goal": 564
+        },
+        "hp": 355,
+        "mp": 361.7425000000002,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · 데드 볼트로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "warrior": {
+    "cfg": {
+      "id": "crescentSlash",
+      "skill": "초승달 베기",
+      "rank": 5,
+      "key": "job5",
+      "second": "darkKnight",
+      "level": 54,
+      "stage": 3,
+      "c": 4,
+      "field": "finale_4_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 747,
+          "hp": 4667,
+          "x": 771.7575530169036,
+          "y": 344,
+          "aim": 626.7575530169036,
+          "dir": 1,
+          "goal": 747
+        },
+        "hp": 555,
+        "mp": 562.9989999999996,
+        "post": {
+          "v": 1,
+          "step": 1,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "푸른 별표가 붙은 적을 쓰러뜨린 뒤 망루의 파수꾼 앞에서 SPACE\n다른 방법 · 흑염십자참으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 1,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 2,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "errors": []
+  },
+  "mage": {
+    "cfg": {
+      "id": "lightningChain",
+      "skill": "라이트닝 체인",
+      "rank": 5,
+      "key": "job5",
+      "second": "druid",
+      "level": 59,
+      "stage": 1,
+      "c": 5,
+      "field": "finale_5_1"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 850,
+          "hp": 5470,
+          "x": 815.3927292349887,
+          "y": 463,
+          "aim": 670.3927292349887,
+          "dir": 1,
+          "goal": 850
+        },
+        "hp": 447,
+        "mp": 653.4059999999996,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 2,
+        "kills": 0
+      }
+    ],
+    "hint": "표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.\n다른 방법 · [R] 태양꽃 광선으로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 20,
+      "points": 20,
+      "heard": true,
+      "expected": "벌레가 물러간 새에 다들 제 밥그릇에 이름 대신 꽃이며 달을 그려 넣었네."
+    },
+    "errors": []
+  },
+  "archer": {
+    "cfg": {
+      "id": "fanShot",
+      "skill": "부채살 사격",
+      "rank": 5,
+      "key": "job6",
+      "second": "heavyArcher",
+      "level": 59,
+      "stage": 3,
+      "c": 5,
+      "field": "finale_5_3"
+    },
+    "attempts": [
+      {
+        "target": {
+          "home": 567,
+          "hp": 6238,
+          "x": 599.617551855775,
+          "y": 461,
+          "aim": 454.617551855775,
+          "dir": 1,
+          "goal": 567
+        },
+        "hp": 516,
+        "mp": 614.3149999999994,
+        "post": {
+          "v": 1,
+          "step": 0,
+          "ready": true,
+          "points": 0,
+          "breakthrough": true
+        },
+        "stunned": 1,
+        "kills": 0
+      }
+    ],
+    "hint": "푸른 별표가 붙은 적을 쓰러뜨린 뒤 어제의 그림자 앞에서 SPACE\n다른 방법 · [T] 오연사로 별표가 붙은 적을 맞히세요. 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.",
+    "restored": {
+      "v": 1,
+      "step": 0,
+      "ready": true,
+      "points": 0,
+      "breakthrough": true
+    },
+    "next": {
+      "v": 1,
+      "step": 1,
+      "ready": false,
+      "points": 0,
+      "breakthrough": true
+    },
+    "receipt": {
+      "before": 0,
+      "after": 30,
+      "points": 30,
+      "heard": true,
+      "expected": "자네가 길을 터 준 뒤에도 자네 그림자만은 난간을 꼭 붙들고 있더군."
+    },
+    "errors": []
+  }
+}
