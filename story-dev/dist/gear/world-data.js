@@ -255,6 +255,11 @@ const LeafAtlasData=(()=>{
     const road=[],keys=new Set(list.map(n=>n.id));
     for(const node of list){
      const f=MAPS[Story.ids[node.id]].finale;
+     if(f.twins){
+      if(keys.has(f.host))road.push([f.host,node.id]);
+      Object.assign(node,{x:532,y:383,kind:'tree'});
+      continue;
+     }
      if(f.passage){
       const next='finale_'+f.chapter+'_2',prev='finale_'+f.chapter+'_1';
       if(keys.has(prev))road.push([prev,node.id]);

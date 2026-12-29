@@ -10,7 +10,7 @@ const plans={
  warrior:['darkKnight','greatsword',['crossfire','shadowBlade','deathRoar','abyssGrasp','ironGuard','doubleAttack','vitality','earthQuake']],
  fighter:['qigong','handWrap',['energyPalm','qiWave','qiVolley','qiVortex','innerQi','fistChain','solidBody','skybreaker']]
 };
-function prep({job,second,weapon,level,c,skills}){
+function prep({job,second,weapon,level,c,skills,field=3}){
  if(!window.LeafPassage||!window.LeafPassageStory||Story.ids.passage_0==null)throw Error('GAME must include passage-story.js, passage.js and the integration hooks');
  started=true;characterCreated=true;activeCharacterSlot=0;custom.name='원정검수';
  p.story={id:'patrol',items:[],history:{},status:'done',chapter:1,journal:{windhaven:{},pins:[],entries:{},muted:[]}};
@@ -44,7 +44,7 @@ function prep({job,second,weapon,level,c,skills}){
  p.story.consumables={counts:{return_windhaven:0,hp_potion:30,mp_potion:30},visited:{windhaven:true},until:{}};
  const books=Array.from({length:c+1},(_,i)=>({step:i===c?4:6,boss:i===c?0:1,first:i===c?0:300,last:i===c?0:315,clues:[0,1,2],patrols:true,response:i%2,posted:true}));
  j.finale={version:1,chapter:c,books,ended:false};
- loadMap(Story.ids['finale_'+c+'_3']);p.x=315;p.y=GROUND;
+ loadMap(Story.ids['finale_'+c+'_'+field]);p.x=315;p.y=GROUND;
  StoryLedger.session(p,0);save();
 }
 async function check(){
@@ -82,4 +82,5 @@ async function check(){
   }finally{await page.close()}
  }}finally{await browser.close()}
 }
-check().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={plans,prep};
+if(require.main===module)check().catch(e=>{console.error(e);process.exitCode=1});

@@ -490,6 +490,7 @@ window.LeafLife=(()=>{
     if(m.finale){
      const {chapter,stage}=m.finale;
      if(m.finale.grove&&window.LeafGroves)summary.push(LeafGroves.summary(hero,m));
+     if(m.finale.twins&&window.LeafTwins)summary.push(LeafTwins.summary(hero,chapter));
      const entry=hero.story.journal?.finale?.books?.[chapter],story=window.LastLeaf?.rows[chapter];
      if(stage===4&&entry?.boss)summary.push(m.mob+' 처치 '+entry.boss+'회'+(entry.best?' · 심층 최고 '+entry.best.toFixed(1)+'초':''));
      if(stage===2&&entry?.response!=null){

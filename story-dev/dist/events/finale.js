@@ -167,6 +167,7 @@ window.LeafFinale=(()=>{
   }
   window.LeafGroves?.install(maps,ids,renderer);
   window.LeafPassage?.install(maps,ids,renderer,artFor);
+  window.LeafTwinRoads?.install(maps,ids,renderer);
  }
  // Native source rows at the walking surface (floor, large ledge).
  // The grass and stone silhouettes above the surface are decoration.
@@ -275,6 +276,7 @@ window.LeafFinale=(()=>{
   // Spawn between the forge and the guide, outside both interaction zones.
   // Local links still set their explicit arrival coordinates after enter().
   if(stage===0&&p.x===220)p.x=520;
+  if(window.LeafTwins?.enter(map))return;
   if(window.LeafPassage?.enter(map))return;
   if(!s||!stage||map.finale.grove)return;
   const a=record(s,c);
@@ -318,6 +320,7 @@ window.LeafFinale=(()=>{
    const x=returnGate();if(x==null||!atTravelGate(x))return false;
    loadMap(idx(current().chapter,0));return true;
   }
+  if(window.LeafTwinRoads?.portal())return true;
   if(window.LeafGroves?.portal())return true;
   if(window.LeafPassage?.portal())return true;
   const {chapter:c,stage}=now().finale;
@@ -385,6 +388,7 @@ window.LeafFinale=(()=>{
    const practice=c===0?window.LeafPractice?.hint():undefined;
    const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
     (rescue?'\n'+rescue.long:'')+
+    (step===2&&window.LeafTwins&&a.twins?.n!==3?'\n선택 · '+r.places[2]+'의 두 사람의 발자국에서 기억을 되찾으면 수호자전에서 체력이 한 번 회복돼요.':'')+
     (survey?'\n'+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'')+location+
     (step===4&&!gate&&!a.boss?'\n'+memoryTips[c]+' 기억을 모으고 붉은 경고까지 피하면 반격할 시간이 1.5초 늘어나요.':'')+
     (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
@@ -404,7 +408,7 @@ window.LeafFinale=(()=>{
     status:done?'completed':ready?'ready':a.seals?'active':'available',claimed:done,description:letters[c][4],
     objectives:[{kind:'inspect',label:item+' · 발판 위에서 SPACE',count:a.seals?.length||0,total:3}],
     reward:{xp:Math.round(xpToNextLevel(r.level+2)*.2),coins:400+c*100,items:[]}}]
-  });
+  }).concat(window.LeafTwins?.log()||[]);
  }
  const reward=c=>Math.round(xpToNextLevel(min(c,4))*.2);
  function board(){
@@ -485,12 +489,14 @@ window.LeafFinale=(()=>{
  }
  function tick(dt){
   if(!now().finale||!current())return;
+  if(now().finale.twins)return window.LeafTwins?.tick(dt);
   if(now().finale.passage)return window.LeafPassage?.tick(dt,play);
   const {stage,chapter:c}=now().finale;
   if(stage&&stage<4)for(let i=0;i<mobs.length;i++){
    const m=mobs[i];if(!m.alive&&m.t<=0)mobs[i]=monster(now(),m.home,m.base,i);
   }
   window.LeafFieldRescue?.tick(dt);
+  if(stage===4&&mobs[0])window.LeafTwins?.aid(c,mobs[0]);
   if(stage===4&&mobs[0]?.deep&&mobs[0].alive)mobs[0].elapsed+=dt;
   if(stage===4&&!mobs.length&&current().books[c]?.step===4&&p.level>=min(c,4))enter();
  }
@@ -584,6 +590,7 @@ window.LeafFinale=(()=>{
   if(!permitted()||!current())return;
   const map=now(),f=map.finale,s=current();
   if(!f){const x=returnGate();if(x!=null)drawTravelPortal(x,rows[s.chapter].places[0]);return}
+  if(window.LeafTwinRoads?.draw())return window.LeafTwins?.draw(ctx,time);
   if(window.LeafGroves?.draw(ctx,time))return;
   if(f.passage)return window.LeafPassage?.draw(ctx,time);
   window.LeafFieldRescue?.draw(ctx,time);
@@ -789,6 +796,7 @@ window.LeafFinale=(()=>{
  }
  function talk(){
   if(!now().finale||!permitted()||!current()||Story.paused||window.leafLoading||menuOpen||pending)return false;
+  if(now().finale.twins)return !!window.LeafTwins?.talk(play);
   if(window.LeafGroves?.talk())return true;
   if(window.LeafPassage?.talk(play))return true;
   if(window.LeafFieldRescue?.talk(play,patrolCredit))return true;
